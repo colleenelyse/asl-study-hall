@@ -31,6 +31,12 @@
 :root[data-show="easthigh"]:not([data-contrast="1"]):not([data-accent]) { --accent: #b3121f; --accent-ink: #ffffff; }
 :root[data-show="easthigh"][data-dark="1"]:not([data-contrast="1"]) { --bg: #1a1113; --card: #2a1a1e; --line: #4b2d33; --muted: #c9b3b7; --show-bar: #6e0b14; }
 :root[data-show="easthigh"][data-dark="1"]:not([data-contrast="1"]):not([data-accent]) { --accent: #ff7078; --accent-ink: #1a1113; }
+/* Cinderella's storybook look (2026-12-01): midnight blue and silver, a little gold, a classic serif for titles */
+:root[data-show="storybook"] { --font-show: 'Cinzel', Georgia, serif; --show-1: #3a5fa8; --show-dark: #1f2f63; --show-gold: #f3d27a; --show-2: #dfe7f7; }
+:root[data-show="storybook"]:not([data-contrast="1"]) { --bg: #f5f7fc; --line: #d6dcee; --show-bar: #2a4280; --show-bar-ink: #ffffff; }
+:root[data-show="storybook"]:not([data-contrast="1"]):not([data-accent]) { --accent: #3a5fa8; --accent-ink: #ffffff; }
+:root[data-show="storybook"][data-dark="1"]:not([data-contrast="1"]) { --bg: #10142a; --card: #1b2140; --line: #333c66; --muted: #b8bfdc; --show-bar: #18224a; }
+:root[data-show="storybook"][data-dark="1"]:not([data-contrast="1"]):not([data-accent]) { --accent: #9db6ff; --accent-ink: #10142a; }
 
 /* high contrast: black and white, thick outlines */
 :root[data-contrast="1"] { --bg: #ffffff; --card: #ffffff; --ink: #000000; --muted: #000000; --line: #000000; --accent: #0000c8; --accent-ink: #ffffff; --hi: #ffe600; --shadow: none; }
@@ -308,6 +314,8 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
 .showhero-art .ball { fill: #f08a24; stroke: #3b1a05; stroke-width: 2.5; }
 .showhero-art .seam { fill: none; stroke: #3b1a05; stroke-width: 2.5; stroke-linecap: round; }
 .showhero-art .star { fill: var(--show-gold, #ffd34d); }
+.showhero-art .slipper { fill: rgba(220,236,255,.85); stroke: #ffffff; stroke-width: 2.5; stroke-linejoin: round; }
+.showhero-art .shine { fill: none; stroke: #ffffff; stroke-width: 2.5; stroke-linecap: round; opacity: .9; }
 .showhero-kicker { font: 700 .8em var(--font-head); letter-spacing: .12em; text-transform: uppercase; opacity: .92; }
 .showhero-title { font: 1.7em/1.1 var(--font-show); letter-spacing: .02em; margin: 2px 0; }
 .showhero-cheer { font: 700 1em var(--font-head); color: var(--show-gold, #ffd34d); }

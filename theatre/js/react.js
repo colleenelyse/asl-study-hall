@@ -140,7 +140,8 @@
   function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function mine(x) { return !st.teacher && x.char && T.me && (T.me.chars || []).indexOf(x.char) >= 0; }      // on the projector nobody's role comes first
   function deck() {
-    var l = ALL.map(function (x, i) { return i; }).filter(function (i) { return ALL[i].level === st.level; });
+    var here = {}; (T.O().characters || []).forEach(function (c) { here[c.id] = 1; });      // a card about one show's character (Troy) only in that show
+    var l = ALL.map(function (x, i) { return i; }).filter(function (i) { return ALL[i].level === st.level && (!ALL[i].char || here[ALL[i].char]); });
     shuffle(l);
     if (st.level === 3) l.sort(function (a, b) { return (mine(ALL[b]) ? 1 : 0) - (mine(ALL[a]) ? 1 : 0); });      // my own character's cards first
     return l;
@@ -166,7 +167,7 @@
       (camOK ? '<label class="switch"><span>' + sym('🪞') + 'Camera mirror: see your face while you react, then watch it back<br><span class="muted small">The video stays on this screen and is gone when you move on. Nothing is saved or sent.</span></span><input type="checkbox" id="rcm"' + (st.cam ? ' checked' : '') + (st.mode === 'name' ? ' disabled' : '') + '></label>' : '') +
       '<p class="muted small">More than one feeling can fit, and your character might feel something different. That’s OK. The app never grades your face: you look, compare, and try again.</p></div>' +
       '<h3>Pick a level</h3><div class="grid">' + LEVELS.map(function (L) {
-        var n = ALL.filter(function (x) { return x.level === L[0]; }).length, done = ALL.filter(function (x, i) { return x.level === L[0] && seen[i]; }).length;
+        var okC = function (x) { return !x.char || (T.O().characters || []).some(function (c) { return c.id === x.char; }); }, n = ALL.filter(function (x) { return x.level === L[0] && okC(x); }).length, done = ALL.filter(function (x, i) { return x.level === L[0] && okC(x) && seen[i]; }).length;
         return '<button class="tile" data-l="' + L[0] + '" style="min-height:120px' + (st.level === L[0] ? ';border-color:var(--accent)' : '') + '"><span style="font-size:2em">' + L[2] + '</span><b>' + esc(L[1]) + '</b><span>' + esc(L[3]) + '</span><span class="small">' + done + ' of ' + n + ' practiced</span></button>';
       }).join('') + '</div>';
     app.querySelectorAll('#rm [data-v]').forEach(function (b) { b.onclick = function () { st.mode = b.dataset.v; keep(); start(back); }; });

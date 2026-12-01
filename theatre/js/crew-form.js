@@ -3,9 +3,10 @@
    theatre:crewDraft) so a volunteer can come back and change their answers; sending again replaces the earlier ones (same email). See js/crew.js. */
 (function () {
   'use strict';
-  var C = window.CrewCore, app = document.getElementById('app'), API = '/theatre/api/', F = null;
+  var NS = (function () { var x = location.pathname.split('/')[1]; return ['theatre', 'cinderella'].indexOf(x) >= 0 ? x : 'theatre'; })();      // which show's crew form (asl.cool/theatre/crew or /cinderella/crew)
+  var C = window.CrewCore, app = document.getElementById('app'), API = '/' + NS + '/api/', F = null;
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var ls = function (k, v) { try { if (v === undefined) { var s = localStorage.getItem('theatre:' + k); return s ? JSON.parse(s) : null; } if (v === null) localStorage.removeItem('theatre:' + k); else localStorage.setItem('theatre:' + k, JSON.stringify(v)); } catch (e) { return null; } };
+  var ls = function (k, v) { try { if (v === undefined) { var s = localStorage.getItem(NS + ':' + k); return s ? JSON.parse(s) : null; } if (v === null) localStorage.removeItem(NS + ':' + k); else localStorage.setItem(NS + ':' + k, JSON.stringify(v)); } catch (e) { return null; } };
   var a = ls('crewDraft') || { ans: {}, why: {}, jobs: [] };
   a.ans = a.ans || {}; a.why = a.why || {}; a.jobs = a.jobs || []; if (!Array.isArray(a.src)) a.src = [];      // a draft from the first version had one choice
   var longDay = function (d) { return new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }); };

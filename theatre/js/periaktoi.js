@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   var T = window.T, PK = window.PK, esc = T.esc, app = document.getElementById('app');
-  var TW = PK.TOWERS, P = null, cur = 0, sel = null, undo = [], redo = [], saveTimer = 0, LS = 'theatre-periaktoi';
+  var TW = PK.TOWERS, P = null, cur = 0, sel = null, undo = [], redo = [], saveTimer = 0, LS = (window.THEATRE_NS || 'theatre') + '-periaktoi';
   var V = { proj: 'real', pics: true, zoom: 'stage', person: true, view: 'aud', labels: true, spikes: false, paths: true, sweep: false, rim: true, routes: true, clear: false, speed: 1, loop: false };
   var anim = null;      // { from, to, ch, u, playing, dur, last }
   var fname = function (id) { return PK.faceName(P, id); };      // her face names (setup session) or the built-in ones

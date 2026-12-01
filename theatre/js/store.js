@@ -5,7 +5,9 @@
    Saving needs the teacher password too: the page sends PBKDF2(teacherPw, vsalt) as proof, never the password. */
 (function (root) {
   'use strict';
-  var ITER = 250000, API = '/theatre/api/';
+  /* which show this is (asl.cool/theatre or asl.cool/cinderella, Colleen 2026-12-01): its own server storage, browser database and settings */
+  var NS = root.THEATRE_NS = (function () { var s = location.pathname.split('/')[1]; return ['theatre', 'cinderella'].indexOf(s) >= 0 ? s : 'theatre'; })();
+  var ITER = 250000, API = '/' + NS + '/api/';
   var te = new TextEncoder(), td = new TextDecoder();
   function b64(bytes) { var s = '', a = new Uint8Array(bytes); for (var i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000)); return btoa(s); }
   function unb64(s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); }
@@ -15,7 +17,7 @@
   var dbp = null;
   function db() {
     if (!dbp) dbp = new Promise(function (ok, no) {
-      var r = indexedDB.open('theatre', 1);
+      var r = indexedDB.open(NS, 1);
       r.onupgradeneeded = function () { r.result.createObjectStore('kv'); };
       r.onsuccess = function () { ok(r.result); };
       r.onerror = function () { no(r.error); };
@@ -187,17 +189,17 @@
     /* a note that can wait: on a field trip there is often no Wi-Fi. Kept on this iPad (sealed) and sent when it is back online. */
     queueNote: function (key, obj) {
       return seal(key, te.encode(JSON.stringify(obj))).then(function (box) {
-        var q; try { q = JSON.parse(localStorage.getItem('theatre:noteQueue') || '[]'); } catch (e) { q = []; }
-        q.push(box); try { localStorage.setItem('theatre:noteQueue', JSON.stringify(q.slice(-300))); } catch (e) {}
+        var q; try { q = JSON.parse(localStorage.getItem(NS + ':noteQueue') || '[]'); } catch (e) { q = []; }
+        q.push(box); try { localStorage.setItem(NS + ':noteQueue', JSON.stringify(q.slice(-300))); } catch (e) {}
         return Store.flushNotes();
       });
     },
     flushNotes: function () {
-      var q; try { q = JSON.parse(localStorage.getItem('theatre:noteQueue') || '[]'); } catch (e) { q = []; }
+      var q; try { q = JSON.parse(localStorage.getItem(NS + ':noteQueue') || '[]'); } catch (e) { q = []; }
       if (!q.length || !navigator.onLine) return Promise.resolve(q.length);
       var left = q.slice();
       return q.reduce(function (p, box) { return p.then(function () { return postJSON('notes', { box: box }).then(function () { left.shift(); }); }); }, Promise.resolve())
-        .catch(function () {}).then(function () { try { localStorage.setItem('theatre:noteQueue', JSON.stringify(left)); } catch (e) {} return left.length; });
+        .catch(function () {}).then(function () { try { localStorage.setItem(NS + ':noteQueue', JSON.stringify(left)); } catch (e) {} return left.length; });
     },
     getNotes: function (key, proof) { if (!proof) return noProof();
       return fetch(API + 'notes', { headers: { 'x-proof': proof }, cache: 'no-store' }).then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || ('The server said ' + r.status)); return d.notes || []; }); })

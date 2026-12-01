@@ -159,10 +159,10 @@
 (function () {
   'use strict';
   if (typeof document === 'undefined' || !window.T || !window.Store) return;
-  var T = window.T, C = window.CrewCore, esc = T.esc, icon = T.icon, app = document.getElementById('app'), API = '/theatre/api/';
+  var T = window.T, C = window.CrewCore, esc = T.esc, icon = T.icon, app = document.getElementById('app'), API = '/' + (window.THEATRE_NS || 'theatre') + '/api/';
   var sym = function (s) { return '<span class="sym" aria-hidden="true">' + s + '</span> '; };
   function S() { var c = T.show.crew = T.show.crew || {}; c.form = c.form || C.def(); if (c.form.intro === C.OLD_INTRO) c.form.intro = C.def().intro; c.need = c.need || {}; c.people = c.people || []; return c; }      // the first wording becomes the application wording
-  var formUrl = function () { return location.origin + '/theatre/crew/'; };
+  var formUrl = function () { return location.origin + '/' + (window.THEATRE_NS || 'theatre') + '/crew/'; };
   var P = function () { return C.publicForm(S().form, T.O().title); };
   var jsonOf = function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw new Error(d.error || ('The server said ' + r.status)); return d; }); };
   /* the keys: made once, the private one kept in the vault */

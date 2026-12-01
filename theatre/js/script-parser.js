@@ -155,6 +155,7 @@
 
   function parse(pages, opts) {
     opts = opts || {};
+    if (isConcord(pages)) return parseConcord(pages, opts);      // a Concord Theatricals acting edition (Cinderella)
     var songNums = opts.songNumbers ? opts.songNumbers.map(String) : null;
     var stop = opts.stopPatterns || [/^actor[’']?s glossary$/i, /^show glossary$/i, /^credits and copyrights$/i];
     var scenes = [], scene = null, speaker = null, block = null, depth = 0, done = false;
@@ -488,6 +489,149 @@
       s.items.forEach(function (it) { delete it._open; it.text && (it.text = it.text.replace(/\s+/g, ' ').trim()); if (it.type === 'song') { it.lyrics = poetic(readingOrder(it.lyrics, pages)); pairStarts(it.lyrics, pages); } });
     });
     return { scenes: scenes, speakers: speakers, pages: pages.map(function (pg) { return { n: pg.num, w: pg.width, h: pg.height }; }) };
+  }
+
+  /* ---------- Concord Theatricals acting editions (Colleen 2026-12-01: Rodgers + Hammerstein's Cinderella, for asl.cool/cinderella) ----------
+     A different layout from MTI's: a speaker's name in capitals ends with a period ("ELLA. Hello…"); a name on a line of its own is a singer,
+     and the lyrics follow in capitals; stage directions are in ( ); "[MUSIC NO. 04 "IN MY OWN LITTLE CORNER"]" is a music cue (a number in
+     opts.songNumbers starts a song); "Scene One" starts a scene, the place on the next line; scenes are numbered in order through both acts.
+     The text comes from a scanned page, so small misreadings are allowed for: "N0." for NO., "058" for 05B, a dot inside a name (EL.LA).
+     Words spoken while a song is on (between its lyrics) join the song as spoken lines, as with MTI songs. */
+  var CC_SCENE = /^(prologue|scene\s+(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|\d{1,2}))\s*$/i;
+  var CC_CUE = /\[\s*MUSIC\s*N[O0]\.?\s*([0-9]{2,3}[A-Z]?)\s*(?:["“”'‘’~]+\s*)?([^\]]*?)\s*(?:["“”'‘’]+)?\s*\]/i;
+  var ccNum = function (n) { n = String(n).toUpperCase(); return /^\d\d8$/.test(n) ? n.slice(0, 2) + 'B' : n; };
+  var ccName = function (n) { return String(n || '').replace(/\.(?=[A-Z])/g, '').replace(/\s+/g, ' ').trim(); };
+  function isConcord(pages) {
+    for (var i = 0; i < Math.min(pages.length, 30); i++) { var ls = toLines(pages[i]); for (var j = 0; j < ls.length; j++) if (/\[\s*MUSIC\s*N[O0]\.?\s*\d/i.test(ls[j].text)) return true; }
+    return false;
+  }
+  function parseConcord(pages, opts) {
+    var songNums = (opts.songNumbers || []).map(function (x) { return ccNum(x); });
+    /* names are matched without their spaces: the browser's PDF reader sometimes runs words together ("LORDPINKLETON"); the show's own spelling
+       (opts.labels, added first) wins */
+    var nkey = function (n) { return String(n).toUpperCase().replace(/\s*\([^)]*\)/g, '').replace(/[^A-Z0-9]/g, ''); };
+    var known = {}, add = function (n) { n = ccName(n).toUpperCase().replace(/\s*\([^)]*\)/g, '').trim(); var k = nkey(n); if (k && !known[k]) known[k] = n; };
+    (opts.labels || []).forEach(add);
+    var LAB = /^([A-Z][A-Z0-9 .’'\-]*?(?:\s*\([^)]*\))?(?:\s*(?:,|&|\bAND\b)\s*[A-Z][A-Z0-9 .’'\-]*?(?:\s*\([^)]*\))?)*)\.\s*(.*)$/;
+    var all = pages.map(function (pg) { return { pg: pg, lines: toLines(pg) }; });
+    /* first: every name that starts a spoken line ("TOPHER. Let's go.") is a speaker */
+    all.forEach(function (P) { P.lines.forEach(function (l) { var m = l.text.replace(/\u00ad/g, '-').replace(/^([A-Z]{1,3})\.([A-Z]{2,}[ .,&])/, '$1$2').match(LAB); if (m && m[2] && /[a-z]/.test(m[2]) && m[1].length <= 40) splitNames(m[1]).forEach(add); }); });
+    /* scanning slips in speaker names: "EL.LA." for ELLA., "L.ORD" for LORD, a soft hyphen in JEAN-MICHEL, a missing period ("JEAN-MICHEL I shall…") */
+    var knownList = function () { return Object.keys(known).map(function (k) { return known[k]; }).filter(function (k) { return k.length >= 4; }).sort(function (a, b) { return b.length - a.length; }); };
+    var noDot = null;
+    function fixScan(t) {
+      t = t.replace(/\u00ad/g, '-').replace(/^([A-Z]{1,3})\.([A-Z]{2,}[ .,&])/, '$1$2');
+      if (!noDot) noDot = new RegExp('^(' + knownList().map(function (k) { return k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|') + ')\\s+(?=[A-Z][a-z’\']|I\\s)');
+      return t.replace(noDot, '$1. ');
+    }
+    var nameOk = function (n) { var ps = splitNames(ccName(n)); return ps.length > 0 && ps.every(function (x) { return known[nkey(x)]; }); };
+    var canon = function (n) { var out = []; splitNames(ccName(n)).forEach(function (x) { var c = known[nkey(x)] || x.replace(/\s*\([^)]*\)/g, '').trim(); if (out.indexOf(c) < 0) out.push(c); }); return out.join(' & '); };
+    var scenes = [], scene = null, speakers = {}, depth = 0, dir = null, block = null, mode = '', who = '', song = null, pending = [], printed = null, wantPlace = false, cueBuf = null, pageMap = [];
+    var boxOf = function (l, n) { var sz = l.size || 11; return { n: n, x: +(l.x0 - 1).toFixed(1), y: +(l.y - sz * 0.95).toFixed(1), w: +(l.x1 - l.x0 + 2).toFixed(1), h: +(sz * 1.25).toFixed(1) }; };
+    var sylOf = function (l) { var out = []; (l.parts || []).forEach(function (p) { var str = p.str, w = Math.max(1, (p.str.length) * (p.size || 11) * 0.5), re = /[A-Za-z’'][A-Za-z’',.!?\-]*/g, m; while ((m = re.exec(str))) out.push({ x: +(p.x + w * m.index / Math.max(1, str.length)).toFixed(1), w: +(w * m[0].length / Math.max(1, str.length)).toFixed(1), t: m[0] }); }); return out; };
+    function emit(it) { if (!scene) return null; it.page = printed; scene.items.push(it); return it; }
+    function flushOne(x) { if (x.dir) emit({ type: 'dir', text: x.text }); else emit({ type: 'line', who: x.who, text: x.text, boxes: x.boxes }); }
+    function closeSong() {      // dialogue held while the song was on, with no more singing after it, is ordinary dialogue after the song
+      if (!song) return;
+      // a song that ran on into later scenes belongs to the scene where most of it is sung (the Town Square, not the Throne Room)
+      if (song._from) {
+        var marks = [{ at: 0 }].concat(song._from).concat([{ at: song.lyrics.length }]), most = -1, where = null;
+        for (var q = 0; q < marks.length - 1; q++) { var cnt = marks[q + 1].at - marks[q].at; if (cnt > most) { most = cnt; where = q; } }
+        if (where > 0) { var to = marks[where].scene; scenes.forEach(function (sc) { var i2 = sc.items.indexOf(song); if (i2 >= 0) sc.items.splice(i2, 1); }); to.items.unshift(song); }
+        delete song._from;
+      }
+      var held = pending; pending = []; song = null; block = null;
+      held.forEach(flushOne);
+    }
+    function lyric(text, l, n) {
+      if (!song) { block = emit({ type: 'line', who: who, text: text, boxes: [boxOf(l, n)], sung: true }); return; }      // singing outside a listed song: kept as a line
+      pending.forEach(function (x) { if (!x.dir) song.lyrics.push({ who: x.who, text: x.text, spoken: true, page: x.page, box: x.boxes[0], boxes: x.boxes.length > 1 ? x.boxes : undefined, syl: [] }); });
+      pending = [];
+      var t = cleanLyric(text); if (!t.replace(/[^A-Za-z]/g, '')) return;
+      song.lyrics.push({ who: who, text: t, page: printed, box: boxOf(l, n), syl: sylOf(l) });
+      if (song.singers.indexOf(who) < 0) song.singers.push(who);
+      block = null;
+    }
+    all.forEach(function (P) {
+      var pg = P.pg, n = pg.num;
+      P.lines.forEach(function (l, li) {
+        var t = fixScan(l.text.trim()); if (!t) return;
+        var edge = l.y > pg.height * 0.92 || l.y < pg.height * 0.06;
+        if (edge) {      // the running head: "2 CINDERELLA", "CINDERELLA 3", or a page number alone
+          var hm = t.match(/^(\d{1,3})(?:\s+[A-Z][A-Z .’'+&]*)?$/) || t.match(/^[A-Z][A-Z .’'+&]*?\s+(\d{1,3})$/);
+          if (hm) { printed = +hm[1]; pageMap.push([n, +hm[1]]); return; }
+          if (/^[A-Z][A-Z .’'+&]{3,}$/.test(t) && l.y < pg.height * 0.06) return;
+        }
+        if (cueBuf != null) { cueBuf += ' ' + t; if (t.indexOf(']') < 0) return; t = cueBuf; cueBuf = null; }
+        else if (/^\[\s*MUSIC/i.test(t) && t.indexOf(']') < 0) { cueBuf = t; return; }
+        var cm = t.match(CC_CUE);
+        if (cm) {
+          var num = ccNum(cm[1]), title = cm[2].replace(/["“”'‘’~]+/g, '').trim();
+          closeSong();
+          if (songNums.indexOf(num) >= 0) { song = emit({ type: 'song', num: num, title: title, singers: [], lyrics: [] }); mode = ''; }
+          dir = null; depth = 0;
+          return;
+        }
+        if (/^ACT\s*(I{1,3}|[12])\s*$/i.test(t)) return;
+        if (CC_SCENE.test(t)) {
+          // a song cued just before the heading, with no singing yet, belongs to the new scene (and the singer named above the heading still sings)
+          // a song still being sung when the scene changes (nothing spoken since its last lyric, or "Music continues underneath") goes on in the new scene
+          var carry = song && !song.lyrics.length ? song : null, spans = song && !carry && (!pending.length || pending.some(function (x) { return x.dir && /music (continues|under)/i.test(x.text); }));
+          if (carry) { var held = pending; pending = []; song = null; held.forEach(flushOne); var pi0 = scene.items.indexOf(carry); if (pi0 >= 0) scene.items.splice(pi0, 1); }
+          else if (!spans) closeSong();
+          scene = { num: scenes.length + 1, heading: t, place: '', page: n, items: [] }; scenes.push(scene);
+          wantPlace = true; dir = null; depth = 0; block = null;
+          if (carry) { carry.page = printed; scene.items.push(carry); song = carry; } else if (!spans) { mode = ''; who = ''; }
+          if (spans) { song._from = song._from || []; song._from.push({ scene: scene, at: song.lyrics.length }); }
+          return;
+        }
+        if (wantPlace) { wantPlace = false; if (!/^[\[(]/.test(t)) { scene.place = t; scene.heading += ' · ' + t; return; } }
+        if (!scene) return;
+        /* stage directions ( … ), over several lines */
+        if (depth > 0 || /^\(/.test(t)) {
+          depth += parenDelta(t); if (depth < 0) depth = 0;
+          if (!song) { if (dir) dir.text += ' ' + t; else dir = emit({ type: 'dir', text: t }); if (depth === 0) dir = null; }
+          else if (pending.length) { if (dir) dir.text += ' ' + t; else pending.push(dir = { dir: true, text: t }); if (depth === 0) dir = null; }      // directions while people talk mid-song: kept if the song turns out to be over
+          block = null;
+          return;
+        }
+        dir = null;
+        var m = t.match(LAB);
+        if (m && nameOk(m[1])) {
+          who = canon(m[1]); speakers[who] = (speakers[who] || 0) + 1;
+          var rest = m[2].trim();
+          // two singers' names side by side ("WOMEN. MEN.", "MARIE. ENSEMBLE."): they sing together
+          if (rest && /^([A-Z][A-Z .’'\-]*?(?:\s*\([^)]*\))?\.\s*)+$/.test(rest)) {
+            var more = rest.split(/\.\s*/).filter(function (x) { return x.trim(); });
+            if (more.every(nameOk)) { who = canon([who].concat(more).join(' & ')); speakers[who] = (speakers[who] || 0) + 1; rest = ''; }
+          }
+          if (!rest) { mode = 'sing'; block = null; return; }
+          mode = 'talk';
+          if (song) { pending.push(block = { who: who, text: rest, page: printed, boxes: [boxOf(l, n)] }); if (pending.filter(function (x) { return !x.dir; }).length > 14) { var keep = pending; pending = []; var s0 = song; song = null; keep.forEach(flushOne); song = s0; } }
+          else block = emit({ type: 'line', who: who, text: rest, boxes: [boxOf(l, n)] });
+          return;
+        }
+        if (isCaps(t) && who && t.replace(/[^A-Za-z]/g, '').length >= 3) { mode = 'sing'; lyric(t, l, n); return; }      // capitals are sung, even straight after a spoken line
+        if (block) { block.text += ' ' + t; (block.boxes = block.boxes || []).push(boxOf(l, n)); return; }
+        if (isCaps(t) && who) { mode = 'sing'; lyric(t, l, n); return; }
+      });
+    });
+    closeSong();
+    // printed page: the offset most page numbers agree on
+    var offs = {}, best = 0, bestN = 0;
+    pageMap.forEach(function (pr) { var o = pr[0] - pr[1]; offs[o] = (offs[o] || 0) + 1; if (offs[o] > bestN) { bestN = offs[o]; best = o; } });
+    scenes.forEach(function (s) { s.page = bestN ? s.page - best : s.page; s.items.forEach(function (it) { if (it.page == null && it.boxes && it.boxes[0]) it.page = bestN ? it.boxes[0].n - best : null; }); });
+    // a song cued at the very end of a scene (only directions after it) opens the next scene, as with MTI scripts
+    for (var si = 0; si < scenes.length - 1; si++) {
+      var its = scenes[si].items;
+      for (var k = its.length - 1; k >= 0; k--) {
+        if (its[k].type === 'song') { if (its.slice(k + 1).every(function (x) { return x.type === 'dir'; }) && !its[k].lyrics.length) { var sg = its.splice(k, 1)[0]; scenes[si + 1].items.unshift(sg); } break; }
+        if (its[k].type === 'line') break;
+      }
+    }
+    // a song whose lyrics come after a scene heading: the lyrics went to the song in the scene before (closeSong runs on a heading), so nothing more here
+    scenes.forEach(function (s) { s.items.forEach(function (it) { it.text && (it.text = it.text.replace(/\s+/g, ' ').trim()); }); });
+    return { scenes: scenes, speakers: speakers, format: 'concord', pages: pages.map(function (pg) { return { n: pg.num, w: pg.width, h: pg.height }; }) };
   }
 
   /* pdf.js page -> the plain shape parse() expects. Call after page.getOperatorList() so font names resolve. */

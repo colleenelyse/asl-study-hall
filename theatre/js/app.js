@@ -11,7 +11,7 @@
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   T.esc = esc;
   function ls(k, v) {
-    try { if (v === undefined) { var s = localStorage.getItem('theatre:' + k); return s ? JSON.parse(s) : null; } localStorage.setItem('theatre:' + k, JSON.stringify(v)); } catch (e) { return null; }
+    try { if (v === undefined) { var s = localStorage.getItem((window.THEATRE_NS || 'theatre') + ':' + k); return s ? JSON.parse(s) : null; } localStorage.setItem((window.THEATRE_NS || 'theatre') + ':' + k, JSON.stringify(v)); } catch (e) { return null; }
   }
   T.ls = ls;
   function toast(msg, ms) {
@@ -91,6 +91,8 @@
   T.sceneById = sceneById; T.songById = songById;
   function scriptScene(scene) { var sc = T.show.script; return sc && sc.scenes.find(function (s) { return s.num === scene.num; }); }
   T.scriptScene = scriptScene;
+  /* every speaker label the show knows (characters' aliases and group labels), so a reader can tell a singer's name from a lyric */
+  T.scriptLabels = function () { var O = T.O(), out = []; (O.characters || []).forEach(function (c) { (c.aliases || []).forEach(function (a) { out.push(a); }); }); Object.keys(O.labelGroups || {}).forEach(function (k) { out.push(k); }); return out; };
 
   /* a script label ("TROY", "ALL", "TROY, GABRIELLA") -> character ids; '*' = everyone on stage */
   function labelChars(label) {
@@ -212,13 +214,17 @@
     var m = document.getElementById('themecolor'); if (m) m.content = th && th.color ? th.color : '#1d1a2e';
   }
   T.applyTheme = applyTheme; applyTheme();
-  /* the banner on the home pages: the show's title on its school colors, with a basketball and a spotlight (drawn for this app) */
+  /* the banner on the home pages: the show's title on its colors, with a picture and a spotlight (drawn for this app) */
   T.showBanner = function () {
     var th = showTheme(); if (!th) return '';
+    var stars = '<path class="star" d="M22 22 l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/><path class="star" d="M98 30 l2 5 5 .5-4 3.5 1 5-4-2.5-4 2.5 1-5-4-3.5 5-.5z"/>';
+    // the picture: a basketball for East High; a glass slipper for the storybook look (Cinderella, 2026-12-01). Both drawn for this app.
+    var art = th.id === 'storybook'
+      ? '<path class="beam" d="M60 0 L20 120 H100 Z"/><path class="slipper" d="M24 84 C30 70 44 66 54 72 C64 78 74 80 92 74 C100 72 104 80 98 86 C86 96 60 98 38 96 L36 108 H30 L32 95 C26 93 22 89 24 84 Z"/>' +
+        '<path class="shine" d="M40 78 C48 74 56 78 62 82"/>' + stars + '<path class="star" d="M70 40 l2 5 5 .5-4 3.5 1 5-4-2.5-4 2.5 1-5-4-3.5 5-.5z"/>'
+      : '<path class="beam" d="M60 0 L20 120 H100 Z"/><circle cx="60" cy="74" r="30" class="ball"/><path class="seam" d="M30 74 H90 M60 44 V104 M39 53 C52 64 52 84 39 95 M81 53 C68 64 68 84 81 95"/>' + stars;
     return '<div class="showhero" role="img" aria-label="' + esc(O().title) + '">' +
-      '<svg class="showhero-art" viewBox="0 0 120 120" aria-hidden="true"><path class="beam" d="M60 0 L20 120 H100 Z"/>' +
-      '<circle cx="60" cy="74" r="30" class="ball"/><path class="seam" d="M30 74 H90 M60 44 V104 M39 53 C52 64 52 84 39 95 M81 53 C68 64 68 84 81 95"/>' +
-      '<path class="star" d="M22 22 l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/><path class="star" d="M98 30 l2 5 5 .5-4 3.5 1 5-4-2.5-4 2.5 1-5-4-3.5 5-.5z"/></svg>' +
+      '<svg class="showhero-art" viewBox="0 0 120 120" aria-hidden="true">' + art + '</svg>' +
       '<div class="showhero-text"><div class="showhero-kicker">' + esc(th.presents || '') + '</div><div class="showhero-title">' + esc(O().title) + '</div>' +
       (th.cheer ? '<div class="showhero-cheer">' + esc(th.cheer) + '</div>' : '') + '</div></div>';
   };
@@ -549,7 +555,7 @@
     var multi = pickChars || pw === 'parent';      // tap several, then Continue: a parent's children, or a role plus a group (Kelsi and the Brainiacs)
     h += pw === 'parent' ? '<h2>Which Company members are yours?</h2><p class="muted">' + (pickChars ? 'Tap your Company member’s character (more than one if they play more than one part)' : 'Tap each of your Company members (brothers and sisters too)') + ', then Continue.</p>' :
       pw === 'helper' ? '<h2>Which Artist are you working with today?</h2><p class="muted">Tap the Artist' + (pickChars ? '’s character' : '') + '. Switch any time from the home page.</p>' :
-      '<h2>' + (pickChars ? 'Pick your character' : hasEmails ? 'Or tap your picture' : 'Who are you?') + '</h2><p class="muted">' + (pickChars ? 'Tap your character. Playing more than one part (like Kelsi and the Brainiacs)? Tap each one, then Continue.' : 'Tap your picture.') + '</p>';
+      '<h2>' + (pickChars ? 'Pick your character' : hasEmails ? 'Or tap your picture' : 'Who are you?') + '</h2><p class="muted">' + (pickChars ? 'Tap your character. Playing more than one part (like a lead who also sings with a group)? Tap each one, then Continue.' : 'Tap your picture.') + '</p>';
     if (!pickChars) {
       h += '<div class="choose">' + cast.map(function (c) {
         return '<button class="person" data-cast="' + esc(c.id) + '">' + face(c) + '<b>' + esc(c.name) + '</b><span>' + ((c.chars || []).map(function (id) { var x = charById(id); return x ? esc(x.short) : ''; }).join(', ') || 'Role coming soon') + '</span></button>';

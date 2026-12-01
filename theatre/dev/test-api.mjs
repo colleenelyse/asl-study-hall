@@ -142,4 +142,12 @@ ok((await call('DELETE', 'crew/in', JSON.stringify({ ids: [ci[0].id] }), { 'x-pr
 for (let i = 0; i < 5; i++) await call('POST', 'check', JSON.stringify({ proof: wrong }));
 ok((await call('POST', 'check', JSON.stringify({ proof }))).status === 429, 'five wrong guesses lock this address for 10 minutes');
 ok(!JSON.stringify([...kv.entries()].filter(([k]) => k === 'theatre:show')).includes('teach'), 'no password is stored');
+/* asl.cool/cinderella (2026-12-01): a second show on the same code, with its own data and its own teacher password */
+const callC = (method, p, body, headers) => { const url = new URL('https://asl.cool/cinderella/api/' + p); return theatreApi(new Request(url, { method, body, headers: Object.assign({ 'cf-connecting-ip': '2.3.4.5' }, headers || {}) }), env, url, url.pathname, 'cinderella'); };
+ok((await callC('GET', 'show')).status === 404, 'cinderella: starts empty, apart from the first show');
+ok((await callC('POST', 'show', JSON.stringify({ enc, newVsalt: vs, newVhash: await hashOf(proof), setup: 'test-code-1234' }))).status === 200, 'cinderella: set up with the same setup code');
+ok([...kv.keys()].some(k => k === 'cinderella:show') && kv.get('theatre:show') !== kv.get('cinderella:show'), 'cinderella: saved under its own name, the first show untouched');
+ok((await callC('GET', 'notes', undefined, { 'x-proof': proof })).status === 200 && (await (await callC('GET', 'notes', undefined, { 'x-proof': proof })).json()).notes.length === 0, 'cinderella: the first show’s notes are not here');
+const odd = new URL('https://asl.cool/other/api/show');
+ok((await theatreApi(new Request(odd), env, odd, '/theatre/api/show', 'other')).status === 200, 'an unknown show name falls back to the first show');
 process.exit(bad ? 1 : 0);

@@ -305,7 +305,8 @@
     /* Colleen: teach the whole-cast numbers in week 1 and use that as the audition (time spent learning what everyone needs for the show anyway),
        starting with the finale, plus a short vocal selection each student chooses. */
     var both = function (n, where) { return [g('vocals', [SONG(n)], where), g('dance', [SONG(n)])]; };
-    var plan = [
+    var O = T.O(), ws = O.starterSongs;
+    var plan = !ws ? [
       ['Welcome! Learn the big finish: the end of the Megamix, everyone’s part (vocals)', [g('vocals', [SONG('41')])], 'Welcome to the company! We start with the finale, because everyone is in it. This week’s songs are your audition: just learn with us and have fun.'],
       ['Finale dance: the Megamix’s big finish (Breaking Free), everyone’s part', [g('dance', [SONG('41')])], 'Wear shoes you can move in. Watching your teacher, or a buddy, is a great way to learn the moves.'],
       ['“We’re All in This Together” (vocals)', [g('vocals', [SONG('40')])], 'Another song the whole cast sings.'],
@@ -316,7 +317,23 @@
       ['Vocal selections (the other half) · finale dance for everyone else', [g('vocals', [], 'your vocal selection, one at a time with the teacher'), g('dance', [SONG('41')])], 'Vocal selections today for the other half. Take a deep breath: you have got this!', 'B'],
       ['Callbacks (reading scenes) · everyone else: “We’re All in This Together”', [Object.assign(g('acting', [], 'Stage'), { everyone: false, callbacks: true }), g('vocals', [SONG('40')])], 'Callbacks are in the app. Not called back? That is OK: everyone gets a role.'],
       ['Run the whole-cast numbers · the cast list goes up!', [g('run', [SONG('41'), SONG('40'), SONG('1')])], 'Great work this week! Look for the cast list in the app after class.']
-    ];
+
+    ] : (function () {      // another show (Cinderella, 2026-12-01): the same two weeks with its own whole-cast numbers (show file: starterSongs)
+      var t = function (n) { var x = O.songs.find(function (y) { return y.num === n; }); return x ? '“' + x.title + '”' : 'the song'; };
+      var F = ws.finale, A = ws.second, B = ws.opener;
+      return [
+        ['Welcome! Learn the finale, ' + t(F) + ', everyone’s part (vocals)', [g('vocals', [SONG(F)])], 'Welcome to the company! We start with the finale, because everyone is in it. This week’s songs are your audition: just learn with us and have fun.'],
+        ['Finale dance: ' + t(F) + ', everyone’s part', [g('dance', [SONG(F)])], 'Wear shoes you can move in. Watching your teacher, or a buddy, is a great way to learn the moves.'],
+        [t(A) + ' (vocals)', [g('vocals', [SONG(A)])], 'Another song the whole cast sings.'],
+        [t(B) + ' (movement)', [g('dance', [SONG(B)])], 'The opening number! Loud, proud, and together.'],
+        ['Run all three songs, then crew tours', [g('run', [SONG(F), SONG(A), SONG(B)])], 'We run the songs we learned, then visit each crew (set, costumes, props).'],
+        ['Pick your vocal selection, and finale review', [g('vocals', [SONG(F)])], 'Open Auditions in the app: pick your roles and about 30 seconds of any song from the show. Practice it with My Songs (the loop button helps).'],
+        ['Vocal selections (half the class) · finale dance for everyone else', [g('vocals', [], 'your vocal selection, one at a time with the teacher'), g('dance', [SONG(F)])], 'Vocal selections today for half of us. Every audition is a good audition!', 'A'],
+        ['Vocal selections (the other half) · finale dance for everyone else', [g('vocals', [], 'your vocal selection, one at a time with the teacher'), g('dance', [SONG(F)])], 'Vocal selections today for the other half. Take a deep breath: you have got this!', 'B'],
+        ['Callbacks (reading scenes) · everyone else: ' + t(A), [Object.assign(g('acting', [], 'Stage'), { everyone: false, callbacks: true }), g('vocals', [SONG(A)])], 'Callbacks are in the app. Not called back? That is OK: everyone gets a role.'],
+        ['Run the whole-cast numbers · the cast list goes up!', [g('run', [SONG(F), SONG(A), SONG(B)])], 'Great work this week! Look for the cast list in the app after class.']
+      ];
+    })();
     /* Colleen: watch the movie early, after the title is announced (day one) and before rehearsals begin in earnest */
     for (var mv = movie; mv > 0; mv--) plan.splice(1, 0, ['Watch the movie (part ' + mv + ' of ' + movie + ')', [g('watch', [], 'Everyone together')], 'We watch the movie together! Notice how each character changes, and listen for your favorite song.']);
     classDays.forEach(function (s, i) { var p = plan[i]; if (p) out.push({ date: s, label: p[0], groups: p[1], notes: p[2], half: p[3] }); });

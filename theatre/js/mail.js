@@ -300,7 +300,7 @@
       if (!vm.url || !vm.key) throw new Error('Set up the email script first (Teacher mode › Emails).');
       var list = C.plan(events, picks, people(vm));
       if (!list.length) return { sent: 0, skipped: 0, none: true };
-      var base = location.origin + '/theatre/';
+      var base = location.origin + '/' + (window.THEATRE_NS || 'theatre') + '/';
       return Promise.all(list.map(function (r) { return sig(vm.key, r.to).then(function (s) { return C.compose(r, { title: T.O().title, base: base, sign: M().sign || '', unsub: vm.url + '?u=' + s }); }); }))
         .then(function (msgs) { return post(vm, msgs); })
         .then(function (res) {
@@ -328,7 +328,7 @@
       var it = p.kind === 'meal' && (p.items || []).find(function (i) { return i.id === s.item; });
       return { to: c.contact, name: c.name, date: p.when, title: p.title, what: it ? 'bringing ' + it.name : '', qty: s.qty, note: s.note, page: p.kind === 'meal' ? '#/help/dinner/' + p.id : '#/help' };
     }).filter(Boolean).concat(T.crewSignups ? T.crewSignups(vm) : []);      // crew.js: Tech Week Crew volunteers, each date they can come
-    return C.reminders({ today: today, days: remDays(), horizon: 35, dates: remDates(), title: T.O().title, base: location.origin + '/theatre/', sign: M().sign || '', families: families, signups: signups });
+    return C.reminders({ today: today, days: remDays(), horizon: 35, dates: remDates(), title: T.O().title, base: location.origin + '/' + (window.THEATRE_NS || 'theatre') + '/', sign: M().sign || '', families: families, signups: signups });
   }
   /* forms still To do, for every Company member (portal.js: T.formDue, T.FORM_LABELS) */
   var formDays = function () { return M().formDays && M().formDays.length ? M().formDays : [7, 2, 1, -1]; };
@@ -340,7 +340,7 @@
       Object.keys(due).forEach(function (k) { done[k] = k === 'contact' ? !!(r.contacts || []).length : !!r[k]; });
       return { actor: a.id, name: String(a.name).split(/\s+/)[0], done: done, parents: (r.contacts || []).filter(function (c) { return c.opts && (c.opts.general || c.opts.mine || c.opts.copies); }), student: (vm.student || {})[a.id] || '' };
     });
-    return C.formReminders({ today: today, days: formDays(), horizon: 35, title: T.O().title, base: location.origin + '/theatre/', sign: M().sign || '', due: due, labels: T.FORM_LABELS || {}, kids: kids });
+    return C.formReminders({ today: today, days: formDays(), horizon: 35, title: T.O().title, base: location.origin + '/' + (window.THEATRE_NS || 'theatre') + '/', sign: M().sign || '', due: due, labels: T.FORM_LABELS || {}, kids: kids });
   }
   var remBusy = null;
   T.syncReminders = function (force) {
@@ -563,7 +563,7 @@
         if (!C.okEmail(to)) { st.textContent = 'Type an email address first.'; return; }
         if (!vm.url || !vm.key) { st.textContent = 'Save the web app address and key first.'; return; }
         st.textContent = 'Sending…';
-        sig(vm.key, to).then(function (s) { return post(vm, [C.compose({ to: to, name: '', items: [{ e: { title: 'A test email', text: 'If you can read this, notification emails work.', page: '#/home' }, copyOf: '' }] }, { title: T.O().title, base: location.origin + '/theatre/', sign: M().sign || '', unsub: vm.url + '?u=' + s })]); })
+        sig(vm.key, to).then(function (s) { return post(vm, [C.compose({ to: to, name: '', items: [{ e: { title: 'A test email', text: 'If you can read this, notification emails work.', page: '#/home' }, copyOf: '' }] }, { title: T.O().title, base: location.origin + '/' + (window.THEATRE_NS || 'theatre') + '/', sign: M().sign || '', unsub: vm.url + '?u=' + s })]); })
           .then(function (r) { st.textContent = r.sent ? '✅ Sent. Check that inbox (and its spam folder).' + (r.quota != null ? ' You can send about ' + r.quota + ' more today.' : '') : 'Not sent: that address unsubscribed.'; }, function (e) { st.textContent = e.message || String(e); });
       };
       document.getElementById('wgo').onclick = function () {

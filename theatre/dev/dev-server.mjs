@@ -20,10 +20,11 @@ const LOCKS = { async get(k, type) { const v = kv.get(k); if (v == null) return 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.pdf': 'application/pdf', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.webmanifest': 'application/manifest+json', '.webp': 'image/webp' };
 http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost:' + PORT);
-  if (url.pathname.startsWith('/theatre/api/')) {
+  const show = url.pathname.startsWith('/cinderella/') ? 'cinderella' : 'theatre';      // asl.cool/cinderella: the same app with its own data (worker.js showCopy)
+  if (url.pathname.startsWith('/' + show + '/api/')) {
     const chunks = []; for await (const c of req) chunks.push(c);
     const body = chunks.length ? Buffer.concat(chunks) : undefined;
-    const r = await (await api())(new Request(url, { method: req.method, headers: req.headers, body: req.method === 'GET' || req.method === 'HEAD' ? undefined : body }), { LOCKS, THEATRE_SETUP: process.env.THEATRE_SETUP || 'DEV', THEATRE_DEV_GOOGLE: '1' }, url, url.pathname);
+    const r = await (await api())(new Request(url, { method: req.method, headers: req.headers, body: req.method === 'GET' || req.method === 'HEAD' ? undefined : body }), { LOCKS, THEATRE_SETUP: process.env.THEATRE_SETUP || 'DEV', THEATRE_DEV_GOOGLE: '1' }, url, url.pathname, show);
     res.writeHead(r.status, Object.fromEntries(r.headers)); res.end(Buffer.from(await r.arrayBuffer())); return;
   }
   if (url.pathname === '/__mail') {      // a stand-in for theatre/mail-script (key "devkey"): records emails in <private>/dev-mail.json instead of sending
@@ -39,6 +40,10 @@ http.createServer(async (req, res) => {
     save(); return out({ ok: true, sent, skipped, quota: 1500 - box.sent.length });
   }
   let base = ROOT, p = url.pathname;
+  if (show === 'cinderella') {
+    p = '/theatre/' + p.slice('/cinderella/'.length);
+    if (p === '/theatre/' || p === '/theatre/index.html') { res.writeHead(200, { 'content-type': TYPES['.html'], 'cache-control': 'no-store' }); res.end(fs.readFileSync(path.join(ROOT, 'theatre/index.html'), 'utf8').replace('js/show-hsm-jr.js', 'js/show-cinderella.js')); return; }
+  }
   if (PRIV && p.startsWith('/__private/')) { base = PRIV; p = p.slice('/__private'.length); }      // test-only files outside the repo (the licensed PDF)
   let f = path.join(base, decodeURIComponent(p));
   if (!f.startsWith(base)) { res.writeHead(403); res.end(); return; }

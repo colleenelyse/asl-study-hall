@@ -112,7 +112,7 @@
   function recoverPdf() {
     var sc = T.show.script; if (!sc || sc.pdfVer || !sc.pages || recoverPdf.tried) return; recoverPdf.tried = true;
     var ctl = new AbortController();
-    fetch('/theatre/api/pdf', { cache: 'no-store', signal: ctl.signal }).then(function (r) {
+    fetch('/' + (window.THEATRE_NS || 'theatre') + '/api/pdf', { cache: 'no-store', signal: ctl.signal }).then(function (r) {
       ctl.abort(); if (!r.ok) return;
       sc.pdfVer = 'r' + Date.now().toString(36);
       return save('Script pages reconnected').then(function () { if (/^#\/teacher\/?$/.test(location.hash)) home(); });
@@ -128,7 +128,7 @@
     T.Pages.doc().then(function (pdf) {
       return ScriptParser.fromPdfJs(pdf, function (n, N) { note(sym('🔄') + 'Updating how the script is read (the app got better at it)… page ' + n + ' of ' + N); });
     }).then(function (pages) {
-      var r = ScriptParser.parse(pages, { songNumbers: T.O().songs.map(function (s) { return s.num; }) });
+      var r = ScriptParser.parse(pages, { songNumbers: T.O().songs.map(function (s) { return s.num; }), labels: T.scriptLabels() });
       var n = applyImport(r, sc.file, null, true);
       return save('Script re-read: ' + n + ' lines').then(function () { rereadScript.busy = false; note(sym('✅') + 'The script was read again with the newest reader (' + n + ' lines). Songs whose lines changed need their lyrics timing found again (Songs & tracks).'); });
     }).catch(function (e) { note(''); rereadScript.busy = false; T.toast('Could not re-read the script: ' + (e.message || e), 5000); });
@@ -229,7 +229,7 @@
   T.readScript = function (bytes, onProgress) {
     return loadPdfJs().then(function (lib) { return lib.getDocument({ data: bytes }).promise; })
       .then(function (pdf) { return ScriptParser.fromPdfJs(pdf, onProgress); })
-      .then(function (pages) { return ScriptParser.parse(pages, { songNumbers: T.O().songs.map(function (s) { return s.num; }) }); });
+      .then(function (pages) { return ScriptParser.parse(pages, { songNumbers: T.O().songs.map(function (s) { return s.num; }), labels: T.scriptLabels() }); });
   };
   function scriptPage(args) {
     if (args[0]) return sceneEdit(args[0]);
@@ -1392,7 +1392,7 @@
       if (!confirm('Put “' + song.title + '” back the way the script reads it? Its sections and their timing are replaced; your ✎ singer fixes stay.')) return;
       var m = document.getElementById('sresetmsg'), btn = document.getElementById('sreset'); btn.disabled = true;
       T.Pages.doc().then(function (pdf) { return ScriptParser.fromPdfJs(pdf, function (n, N) { if (m) m.textContent = 'Reading the script… page ' + n + ' of ' + N; }); }).then(function (pages) {
-        var r = ScriptParser.parse(pages, { songNumbers: T.O().songs.map(function (x) { return x.num; }) });
+        var r = ScriptParser.parse(pages, { songNumbers: T.O().songs.map(function (x) { return x.num; }), labels: T.scriptLabels() });
         var fresh = null; r.scenes.forEach(function (sc) { sc.items.forEach(function (it) { if (it.type === 'song' && String(it.num) === String(song.num)) fresh = it; }); });
         if (!fresh) throw new Error('This song was not found in the script.');
         var W = (T.show.lyricWho || {})[song.num] || {};

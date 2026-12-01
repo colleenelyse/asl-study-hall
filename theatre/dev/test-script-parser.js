@@ -4,8 +4,9 @@
    Never commit a script PDF or items.json: the script is licensed to this cast only. */
 const P = require('../js/script-parser.js');
 const pages = require(require('path').resolve(process.argv[2]));
-const songNumbers = (window => window.DEFAULT_SHOW.songs.map(s => s.num))({ get DEFAULT_SHOW() { global.window = {}; require('../js/show-hsm-jr.js'); return global.window.DEFAULT_SHOW; } });
-const r = P.parse(pages, { songNumbers });
+const songNumbers = (window => window.DEFAULT_SHOW.songs.map(s => s.num))({ get DEFAULT_SHOW() { global.window = {}; require(process.env.SHOW || '../js/show-hsm-jr.js'); return global.window.DEFAULT_SHOW; } });
+const labels = (w => { const O = w; const out = []; O.characters.forEach(c => (c.aliases || []).forEach(a => out.push(a))); Object.keys(O.labelGroups || {}).forEach(k => out.push(k)); return out; })(global.window.DEFAULT_SHOW);
+const r = P.parse(pages, { songNumbers, labels });
 let lines = 0, lyr = 0;
 for (const s of r.scenes) {
   const by = {}, songs = [];

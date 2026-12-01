@@ -44,8 +44,8 @@ const okMore = m => m === undefined || (Array.isArray(m) && m.length <= 30 && m.
 const okEnc = e => e && e.iter >= 100000 && okStr(e.salt, 100) && okStr(e.iv, 100) && okStr(e.data, MAX_SHOW) && okWrap(e.wrap) && okMore(e.more);
 
 /* the teacher's proof; counts wrong guesses per address */
-async function proven(env, req, proof, st) {
-  const ip = req.headers.get('cf-connecting-ip') || 'unknown', failKey = 'theatre:fail:' + ip;
+async function proven(env, req, proof, st, NS) {
+  const ip = req.headers.get('cf-connecting-ip') || 'unknown', failKey = NS + ':fail:' + ip;
   const fails = +(await env.LOCKS.get(failKey) || 0);
   if (fails >= MAX_FAILS) return json({ error: 'Too many wrong passwords. Wait 10 minutes and try again.' }, 429);
   let ok = false; try { ok = same(await sha256hex(b64(proof || '')), st.vhash); } catch (e) {}
@@ -69,12 +69,17 @@ async function googleClaims(token, clientId, env) {
   if (!good || claims.aud !== clientId || ['accounts.google.com', 'https://accounts.google.com'].indexOf(claims.iss) < 0 || !(claims.exp * 1000 > Date.now()) || claims.email_verified !== true || !claims.email) return null;
   return claims;
 }
-export async function theatreApi(req, env, url, p) {
+/* more than one show (Colleen 2026-12-01: "running a new script through this builder for use with general education students … in a new code",
+   asl.cool/cinderella): the same app at another address keeps everything under its own name (cinderella:show, cinderella:track:…), so the two
+   shows never share data, passwords or recordings. Only the names listed here are allowed. */
+export const SHOWS = ['theatre', 'cinderella'];
+export async function theatreApi(req, env, url, p, ns) {
+  const NS = SHOWS.indexOf(ns) > 0 ? ns : 'theatre';
   if (!env.LOCKS) return json({ error: 'Saving is not set up yet (no KV).' }, 503);
-  const rest = p.slice('/theatre/api/'.length);
+  const rest = p.slice(('/' + NS + '/api/').length);
   if (rest === 'show') {
-    const st = await env.LOCKS.get('theatre:show', 'json');
-    const gated = ((await env.LOCKS.get('theatre:google', 'json')) || {}).gated || [];
+    const st = await env.LOCKS.get(NS + ':show', 'json');
+    const gated = ((await env.LOCKS.get(NS + ':google', 'json')) || {}).gated || [];
     if (req.method === 'GET') {
       if (!st) return json({ none: true }, 404);
       const more = (st.enc.more || []).filter(m => gated.indexOf(m.id) < 0), e = Object.assign({}, st.enc); if (st.enc.more) e.more = more;      // parent passwords that need Google sign-in: only through gpass
@@ -85,10 +90,10 @@ export async function theatreApi(req, env, url, p) {
     const newPw = body.newVsalt !== undefined;
     if (newPw && (!okStr(body.newVsalt, 100) || !/^[0-9a-f]{64}$/.test(body.newVhash || ''))) return json({ error: 'The new teacher password was not right.' }, 400);
     if (!okEnc(body.enc)) return json({ error: 'Something in the show was not right.' }, 400);
-    if (st && st.vhash) { const bad = await proven(env, req, body.proof, st); if (bad) return bad; }
+    if (st && st.vhash) { const bad = await proven(env, req, body.proof, st, NS); if (bad) return bad; }
     else {
       if (!newPw) return json({ error: 'Choose a teacher password first.' }, 400);
-      const ip = req.headers.get('cf-connecting-ip') || 'unknown', failKey = 'theatre:fail:' + ip, fails = +(await env.LOCKS.get(failKey) || 0);
+      const ip = req.headers.get('cf-connecting-ip') || 'unknown', failKey = NS + ':fail:' + ip, fails = +(await env.LOCKS.get(failKey) || 0);
       if (fails >= MAX_FAILS) return json({ error: 'Too many wrong codes. Wait 10 minutes and try again.' }, 429);
       const code = String(body.setup || '').trim().toUpperCase();
       const ok = env.THEATRE_SETUP ? same(code, String(env.THEATRE_SETUP).toUpperCase()) : same(await sha256hex(new TextEncoder().encode(code)), SETUP_SHA);
@@ -101,28 +106,28 @@ export async function theatreApi(req, env, url, p) {
     const drop = Array.isArray(body.drop) ? body.drop : [];
     if (st && st.enc && st.enc.more) st.enc.more.forEach(m => { if (gated.indexOf(m.id) >= 0 && drop.indexOf(m.id) < 0 && !next.enc.more.some(x => x.id === m.id)) next.enc.more.push(m); });
     if (next.enc.more.length > 30) return json({ error: 'Too many passwords.' }, 400);
-    await env.LOCKS.put('theatre:show', JSON.stringify(next));
-    if (drop.some(id => gated.indexOf(id) >= 0)) { const g = (await env.LOCKS.get('theatre:google', 'json')) || {}; g.gated = (g.gated || []).filter(id => drop.indexOf(id) < 0); await env.LOCKS.put('theatre:google', JSON.stringify(g)); }
+    await env.LOCKS.put(NS + ':show', JSON.stringify(next));
+    if (drop.some(id => gated.indexOf(id) >= 0)) { const g = (await env.LOCKS.get(NS + ':google', 'json')) || {}; g.gated = (g.gated || []).filter(id => drop.indexOf(id) < 0); await env.LOCKS.put(NS + ':google', JSON.stringify(g)); }
     return json({ ok: true, updated: next.updated });
   }
   if (rest === 'google') {      // the Client ID (public) and which passwords need Google sign-in; the teacher sets them
-    const g = (await env.LOCKS.get('theatre:google', 'json')) || {};
+    const g = (await env.LOCKS.get(NS + ':google', 'json')) || {};
     if (req.method === 'GET') return json({ clientId: g.clientId || '', gated: (g.gated || []).length > 0 });
     if (req.method !== 'POST') return json({ error: 'GET or POST' }, 405);
-    const st = await env.LOCKS.get('theatre:show', 'json'); if (!st || !st.vhash) return json({ error: 'The show is not set up yet.' }, 400);
+    const st = await env.LOCKS.get(NS + ':show', 'json'); if (!st || !st.vhash) return json({ error: 'The show is not set up yet.' }, 400);
     let body; try { body = JSON.parse(await req.text()); } catch (e) { return json({ error: 'That request was not readable.' }, 400); }
-    const bad = await proven(env, req, body.proof, st); if (bad) return bad;
+    const bad = await proven(env, req, body.proof, st, NS); if (bad) return bad;
     if (body.clientId !== undefined) { const c = String(body.clientId).trim(); if (c && !/^[\w.-]{10,200}\.apps\.googleusercontent\.com$|^dev$/.test(c)) return json({ error: 'That does not look like a Google Client ID (it ends in .apps.googleusercontent.com).' }, 400); g.clientId = c; }
     if (Array.isArray(body.gated)) g.gated = body.gated.filter(id => okStr(id, 40)).slice(0, 30);
-    await env.LOCKS.put('theatre:google', JSON.stringify(g));
+    await env.LOCKS.put(NS + ':google', JSON.stringify(g));
     return json({ ok: true, clientId: g.clientId || '', gated: (g.gated || []).length > 0 });
   }
   if (rest === 'gpass') {      // a parent signed in with Google: the parent passwords' key wraps (the parent password still opens them)
     if (req.method !== 'POST') return json({ error: 'POST only' }, 405);
-    const ip = req.headers.get('cf-connecting-ip') || 'unknown', rk = 'theatre:grate:' + ip, n = +(await env.LOCKS.get(rk) || 0);
+    const ip = req.headers.get('cf-connecting-ip') || 'unknown', rk = NS + ':grate:' + ip, n = +(await env.LOCKS.get(rk) || 0);
     if (n >= 30) return json({ error: 'Too many sign-ins from here. Wait an hour and try again.' }, 429);
     await env.LOCKS.put(rk, String(n + 1), { expirationTtl: 3600 });
-    const g = (await env.LOCKS.get('theatre:google', 'json')) || {}, st = await env.LOCKS.get('theatre:show', 'json');
+    const g = (await env.LOCKS.get(NS + ':google', 'json')) || {}, st = await env.LOCKS.get(NS + ':show', 'json');
     if (!g.clientId || !st) return json({ error: 'Google sign-in is not set up yet. Tell the teacher.' }, 400);
     let body; try { body = JSON.parse(await req.text()); } catch (e) { return json({ error: 'That request was not readable.' }, 400); }
     let c = null; try { c = await googleClaims(String(body.token || ''), g.clientId, env); } catch (e) { c = null; }
@@ -134,56 +139,56 @@ export async function theatreApi(req, env, url, p) {
      crew/in: the answers, each sealed in the volunteer's browser with that public key (RSA-OAEP wraps a fresh AES-GCM key), so only the teacher's
      private key (in the vault, teacher password) opens them. Anyone may add one (small, limited per address); only the teacher reads and clears them. */
   if (rest === 'crew/form') {
-    if (req.method === 'GET') { const f = await env.LOCKS.get('theatre:crewform', 'json'); return f ? json(f) : json({ none: true }, 404); }
+    if (req.method === 'GET') { const f = await env.LOCKS.get(NS + ':crewform', 'json'); return f ? json(f) : json({ none: true }, 404); }
     if (req.method !== 'POST') return json({ error: 'GET or POST' }, 405);
-    const st = await env.LOCKS.get('theatre:show', 'json'); if (!st || !st.vhash) return json({ error: 'The show is not set up yet.' }, 400);
+    const st = await env.LOCKS.get(NS + ':show', 'json'); if (!st || !st.vhash) return json({ error: 'The show is not set up yet.' }, 400);
     let body; try { const t = await req.text(); if (t.length > 20000) throw 0; body = JSON.parse(t); } catch (e) { return json({ error: 'That form is too big or not readable.' }, 400); }
-    const bad = await proven(env, req, body.proof, st); if (bad) return bad;
+    const bad = await proven(env, req, body.proof, st, NS); if (bad) return bad;
     const f = body.form;
     if (!f || typeof f !== 'object' || !f.pub || f.pub.kty !== 'RSA' || !okStr(f.pub.n, 1000) || !okStr(f.pub.e, 10)) return json({ error: 'Something in the form was not right.' }, 400);
-    delete f.proof; await env.LOCKS.put('theatre:crewform', JSON.stringify(f));
+    delete f.proof; await env.LOCKS.put(NS + ':crewform', JSON.stringify(f));
     return json({ ok: true });
   }
   if (rest === 'crew/in') {
-    const list = (await env.LOCKS.get('theatre:crewin', 'json')) || [];
+    const list = (await env.LOCKS.get(NS + ':crewin', 'json')) || [];
     if (req.method === 'POST') {
-      const ip = req.headers.get('cf-connecting-ip') || 'unknown', rk = 'theatre:crewrate:' + ip, n = +(await env.LOCKS.get(rk) || 0);
+      const ip = req.headers.get('cf-connecting-ip') || 'unknown', rk = NS + ':crewrate:' + ip, n = +(await env.LOCKS.get(rk) || 0);
       if (n >= NOTES_PER_HOUR) return json({ error: 'Too many answers from here this hour. Try again later.' }, 429);
-      if (!(await env.LOCKS.get('theatre:crewform'))) return json({ error: 'This form is not open yet.' }, 400);
+      if (!(await env.LOCKS.get(NS + ':crewform'))) return json({ error: 'This form is not open yet.' }, 400);
       let body; try { const t = await req.text(); if (t.length > 16000) throw 0; body = JSON.parse(t); } catch (e) { return json({ error: 'That is too long. Make the answers a little shorter.' }, 400); }
       const b = body.box; if (!b || !okStr(b.k, 800) || !okStr(b.iv, 100) || !okStr(b.data, 15000)) return json({ error: 'Those answers were not readable.' }, 400);
       if (list.length >= 400) return json({ error: 'The teacher has too many answers waiting. Please tell the teacher.' }, 507);
       const id = crypto.randomUUID();
       list.push({ id, at: new Date().toISOString(), box: { k: b.k, iv: b.iv, data: b.data } });
-      await env.LOCKS.put('theatre:crewin', JSON.stringify(list));
+      await env.LOCKS.put(NS + ':crewin', JSON.stringify(list));
       await env.LOCKS.put(rk, String(n + 1), { expirationTtl: 3600 });
       return json({ ok: true, id });
     }
-    const st = await env.LOCKS.get('theatre:show', 'json'); if (!st || !st.vhash) return json({ error: 'The show is not set up yet.' }, 400);
-    const bad = await proven(env, req, req.headers.get('x-proof'), st); if (bad) return bad;
+    const st = await env.LOCKS.get(NS + ':show', 'json'); if (!st || !st.vhash) return json({ error: 'The show is not set up yet.' }, 400);
+    const bad = await proven(env, req, req.headers.get('x-proof'), st, NS); if (bad) return bad;
     if (req.method === 'GET') return json({ answers: list });
     if (req.method === 'DELETE') {      // the teacher took these into the vault
       let ids; try { ids = JSON.parse(await req.text()).ids; } catch (e) { ids = null; }
       if (!Array.isArray(ids)) return json({ error: 'Which answers?' }, 400);
-      await env.LOCKS.put('theatre:crewin', JSON.stringify(list.filter(x => ids.indexOf(x.id) < 0)));
+      await env.LOCKS.put(NS + ':crewin', JSON.stringify(list.filter(x => ids.indexOf(x.id) < 0)));
       return json({ ok: true });
     }
     return json({ error: 'GET, POST or DELETE' }, 405);
   }
   if (rest === 'check') {      // is this the teacher password? (Teacher mode asks once per visit)
     if (req.method !== 'POST') return json({ error: 'POST only' }, 405);
-    const st = await env.LOCKS.get('theatre:show', 'json');
+    const st = await env.LOCKS.get(NS + ':show', 'json');
     if (!st || !st.vhash) return json({ error: 'The show is not set up yet.' }, 400);
     let body; try { body = JSON.parse(await req.text()); } catch (e) { return json({ error: 'That request was not readable.' }, 400); }
-    const bad = await proven(env, req, body.proof, st); if (bad) return bad;
+    const bad = await proven(env, req, body.proof, st, NS); if (bad) return bad;
     return json({ ok: true });
   }
   const bm = rest.match(/^board\/([a-z0-9-]{3,40})$/);
   if (bm) {
-    const bk = 'theatre:board:' + bm[1], list = (await env.LOCKS.get(bk, 'json')) || [];
+    const bk = NS + ':board:' + bm[1], list = (await env.LOCKS.get(bk, 'json')) || [];
     if (req.method === 'GET') return json({ msgs: list });
     if (req.method === 'POST') {
-      const ip = req.headers.get('cf-connecting-ip') || 'unknown', rk = 'theatre:boardrate:' + ip, n = +(await env.LOCKS.get(rk) || 0);
+      const ip = req.headers.get('cf-connecting-ip') || 'unknown', rk = NS + ':boardrate:' + ip, n = +(await env.LOCKS.get(rk) || 0);
       if (n >= NOTES_PER_HOUR) return json({ error: 'Too many messages from here. Try again later.' }, 429);
       let body; try { const t = await req.text(); if (t.length > 4000) throw 0; body = JSON.parse(t); } catch (e) { return json({ error: 'That message is too long.' }, 400); }
       const b = body.box; if (!b || !okStr(b.iv, 100) || !okStr(b.data, 3500)) return json({ error: 'That message was not readable.' }, 400);
@@ -195,8 +200,8 @@ export async function theatreApi(req, env, url, p) {
       return json({ ok: true, id });
     }
     if (req.method === 'DELETE') {      // the teacher removes messages (or the whole board)
-      const st = await env.LOCKS.get('theatre:show', 'json'); if (!st || !st.vhash) return json({ error: 'The show is not set up yet.' }, 400);
-      const bad = await proven(env, req, req.headers.get('x-proof'), st); if (bad) return bad;
+      const st = await env.LOCKS.get(NS + ':show', 'json'); if (!st || !st.vhash) return json({ error: 'The show is not set up yet.' }, 400);
+      const bad = await proven(env, req, req.headers.get('x-proof'), st, NS); if (bad) return bad;
       let ids; try { ids = JSON.parse(await req.text()).ids; } catch (e) { ids = null; }
       if (ids === 'all') { await env.LOCKS.delete(bk); return json({ ok: true }); }
       if (!Array.isArray(ids)) return json({ error: 'Which messages?' }, 400);
@@ -206,27 +211,27 @@ export async function theatreApi(req, env, url, p) {
     return json({ error: 'GET, POST or DELETE' }, 405);
   }
   if (rest === 'notes') {
-    const list = (await env.LOCKS.get('theatre:notes', 'json')) || [];
+    const list = (await env.LOCKS.get(NS + ':notes', 'json')) || [];
     if (req.method === 'POST') {      // a student's iPad sends a note (no password: it is encrypted, small, and limited per address)
-      const ip = req.headers.get('cf-connecting-ip') || 'unknown', rk = 'theatre:noterate:' + ip, n = +(await env.LOCKS.get(rk) || 0);
+      const ip = req.headers.get('cf-connecting-ip') || 'unknown', rk = NS + ':noterate:' + ip, n = +(await env.LOCKS.get(rk) || 0);
       if (n >= NOTES_PER_HOUR) return json({ error: 'Too many notes from this iPad. Try again later, or tell your teacher.' }, 429);
       let body; try { const t = await req.text(); if (t.length > 6000) throw 0; body = JSON.parse(t); } catch (e) { return json({ error: 'That note is too long.' }, 400); }
       const b = body.box; if (!b || !okStr(b.iv, 100) || !okStr(b.data, 5000)) return json({ error: 'That note was not readable.' }, 400);
       if (list.length >= MAX_NOTES) return json({ error: 'Your teacher has too many notes waiting. Tell your teacher in person.' }, 507);
       const id = crypto.randomUUID();
       list.push({ id, at: new Date().toISOString(), box: { iv: b.iv, data: b.data } });
-      await env.LOCKS.put('theatre:notes', JSON.stringify(list));
+      await env.LOCKS.put(NS + ':notes', JSON.stringify(list));
       await env.LOCKS.put(rk, String(n + 1), { expirationTtl: 3600 });
       return json({ ok: true, id });
     }
-    const st = await env.LOCKS.get('theatre:show', 'json');
+    const st = await env.LOCKS.get(NS + ':show', 'json');
     if (!st || !st.vhash) return json({ error: 'The show is not set up yet.' }, 400);
-    const bad = await proven(env, req, req.headers.get('x-proof'), st); if (bad) return bad;
+    const bad = await proven(env, req, req.headers.get('x-proof'), st, NS); if (bad) return bad;
     if (req.method === 'GET') return json({ notes: list });
     if (req.method === 'DELETE') {      // the teacher took these notes into the show
       let ids; try { ids = JSON.parse(await req.text()).ids; } catch (e) { ids = null; }
       if (!Array.isArray(ids)) return json({ error: 'Which notes?' }, 400);
-      await env.LOCKS.put('theatre:notes', JSON.stringify(list.filter(x => ids.indexOf(x.id) < 0)));
+      await env.LOCKS.put(NS + ':notes', JSON.stringify(list.filter(x => ids.indexOf(x.id) < 0)));
       return json({ ok: true });
     }
     return json({ error: 'GET, POST or DELETE' }, 405);
@@ -235,12 +240,12 @@ export async function theatreApi(req, env, url, p) {
      (student, parent, helper), the page, how many opens and seconds, added up by month. No name, student, device or address is kept. */
   if (rest === 'usage') {
     if (req.method === 'POST') {
-      const ip = req.headers.get('cf-connecting-ip') || 'unknown', rk = 'theatre:userate:' + ip, n = +(await env.LOCKS.get(rk) || 0);
+      const ip = req.headers.get('cf-connecting-ip') || 'unknown', rk = NS + ':userate:' + ip, n = +(await env.LOCKS.get(rk) || 0);
       if (n >= 400) return json({ ok: true });      // a school's iPads share one address: quietly stop counting for the hour
       let body; try { const t = await req.text(); if (t.length > 4000) throw 0; body = JSON.parse(t); } catch (e) { return json({ error: 'Not readable.' }, 400); }
       const k = String(body.k || ''), pages = body.pages;
       if (['student', 'parent', 'helper'].indexOf(k) < 0 || !pages || typeof pages !== 'object') return json({ error: 'Not readable.' }, 400);
-      const month = new Date().toISOString().slice(0, 7), key = 'theatre:usage:' + month, all = (await env.LOCKS.get(key, 'json')) || {}, mine = all[k] = all[k] || {};
+      const month = new Date().toISOString().slice(0, 7), key = NS + ':usage:' + month, all = (await env.LOCKS.get(key, 'json')) || {}, mine = all[k] = all[k] || {};
       for (const p of Object.keys(pages).slice(0, 40)) {
         const v = pages[p]; if (!/^[a-z][a-z-]{0,23}$/.test(p) || !Array.isArray(v)) continue;
         const opens = Math.max(0, Math.min(200, v[0] | 0)), secs = Math.max(0, Math.min(3600, v[1] | 0)), x = mine[p] = mine[p] || [0, 0];
@@ -251,36 +256,36 @@ export async function theatreApi(req, env, url, p) {
       return json({ ok: true });
     }
     if (req.method !== 'GET') return json({ error: 'GET or POST' }, 405);
-    const st = await env.LOCKS.get('theatre:show', 'json');
+    const st = await env.LOCKS.get(NS + ':show', 'json');
     if (!st || !st.vhash) return json({ error: 'The show is not set up yet.' }, 400);
-    const bad = await proven(env, req, req.headers.get('x-proof'), st); if (bad) return bad;
+    const bad = await proven(env, req, req.headers.get('x-proof'), st, NS); if (bad) return bad;
     const out = {}; let cursor;
     do {
-      const page = await env.LOCKS.list({ prefix: 'theatre:usage:', cursor });
-      for (const x of page.keys) out[x.name.slice('theatre:usage:'.length)] = await env.LOCKS.get(x.name, 'json');
+      const page = await env.LOCKS.list({ prefix: NS + ':usage:', cursor });
+      for (const x of page.keys) out[x.name.slice(NS + ':usage:'.length)] = await env.LOCKS.get(x.name, 'json');
       cursor = page.list_complete ? null : page.cursor;
     } while (cursor);
     return json({ months: out });
   }
   if (rest === 'progress') {      // the teacher: everyone's records
     if (req.method !== 'GET') return json({ error: 'GET only' }, 405);
-    const st = await env.LOCKS.get('theatre:show', 'json');
+    const st = await env.LOCKS.get(NS + ':show', 'json');
     if (!st || !st.vhash) return json({ error: 'The show is not set up yet.' }, 400);
-    const bad = await proven(env, req, req.headers.get('x-proof'), st); if (bad) return bad;
+    const bad = await proven(env, req, req.headers.get('x-proof'), st, NS); if (bad) return bad;
     const out = []; let cursor;
     do {
-      const page = await env.LOCKS.list({ prefix: 'theatre:progress:', cursor });
-      for (const k of page.keys) { const v = await env.LOCKS.get(k.name, 'json'); if (v) out.push({ actor: k.name.slice('theatre:progress:'.length), box: v.box, at: v.at }); }
+      const page = await env.LOCKS.list({ prefix: NS + ':progress:', cursor });
+      for (const k of page.keys) { const v = await env.LOCKS.get(k.name, 'json'); if (v) out.push({ actor: k.name.slice(NS + ':progress:'.length), box: v.box, at: v.at }); }
       cursor = page.list_complete ? null : page.cursor;
     } while (cursor && out.length < 200);
     return json({ records: out });
   }
   const pm = rest.match(/^progress\/([a-z0-9]{2,16})$/);
   if (pm) {
-    const key = 'theatre:progress:' + pm[1];
+    const key = NS + ':progress:' + pm[1];
     if (req.method === 'GET') { const v = await env.LOCKS.get(key, 'json'); return v ? json(v) : json({ none: true }, 404); }
     if (req.method !== 'POST') return json({ error: 'GET or POST' }, 405);
-    const rk = 'theatre:prograte:' + pm[1], n = +(await env.LOCKS.get(rk) || 0);
+    const rk = NS + ':prograte:' + pm[1], n = +(await env.LOCKS.get(rk) || 0);
     if (n >= 40) return json({ error: 'Saving practice too often. It will try again later.' }, 429);
     let body; try { const t = await req.text(); if (t.length > 120000) throw 0; body = JSON.parse(t); } catch (e) { return json({ error: 'That record is too big.' }, 400); }
     const b = body.box; if (!b || !okStr(b.iv, 100) || !okStr(b.data, 115000)) return json({ error: 'That record was not readable.' }, 400);
@@ -289,83 +294,83 @@ export async function theatreApi(req, env, url, p) {
     return json({ ok: true });
   }
   /* costume and prop photos */
-  if (rest === 'photo/index') return json({ photos: (await env.LOCKS.get('theatre:photoindex', 'json')) || [] });
+  if (rest === 'photo/index') return json({ photos: (await env.LOCKS.get(NS + ':photoindex', 'json')) || [] });
   const ph = rest.match(/^photo\/([a-z0-9-]{6,24})(?:\/(ok)|\/([a-z0-9-]{1,40})\/(costume|prop|build|research|board)\/([a-z0-9-]{1,40})\/([a-z0-9-]{1,60}))?$/);
   if (ph) {
-    const id = ph[1], pkey = 'theatre:photo:' + id;
+    const id = ph[1], pkey = NS + ':photo:' + id;
     if (req.method === 'GET' && !ph[2] && !ph[3]) { const v = await env.LOCKS.get(pkey, 'arrayBuffer'); return v ? new Response(v, { headers: { 'content-type': 'application/octet-stream', 'cache-control': 'no-store' } }) : json({ none: true }, 404); }
     if (req.method === 'POST' && ph[3]) {      // a Company member's iPad sends a photo (no password: sealed, small, limited)
-      const ip = req.headers.get('cf-connecting-ip') || 'unknown', rk = 'theatre:photorate:' + ip, n = +(await env.LOCKS.get(rk) || 0);
+      const ip = req.headers.get('cf-connecting-ip') || 'unknown', rk = NS + ':photorate:' + ip, n = +(await env.LOCKS.get(rk) || 0);
       if (n >= 120) return json({ error: 'Too many photos from here this hour. Try again later.' }, 429);
       const buf = await req.arrayBuffer();
       if (buf.byteLength < 100 || buf.byteLength > MAX_PHOTO) return json({ error: 'That photo is empty or too big.' }, 413);
-      const list = (await env.LOCKS.get('theatre:photoindex', 'json')) || [];
+      const list = (await env.LOCKS.get(NS + ':photoindex', 'json')) || [];
       if (list.some(x => x.id === id)) return json({ error: 'That photo is already here.' }, 409);
       if (list.length >= MAX_PHOTOS) return json({ error: 'Your teacher has too many photos. Ask them to remove some.' }, 507);
       await env.LOCKS.put(pkey, buf);
       list.push({ id, actor: ph[3], kind: ph[4], char: ph[5], ref: ph[6], at: new Date().toISOString(), ok: false });
-      await env.LOCKS.put('theatre:photoindex', JSON.stringify(list));
+      await env.LOCKS.put(NS + ':photoindex', JSON.stringify(list));
       await env.LOCKS.put(rk, String(n + 1), { expirationTtl: 3600 });
       return json({ ok: true });
     }
     if ((req.method === 'POST' && ph[2]) || (req.method === 'DELETE' && !ph[3])) {      // the teacher: OK a photo, or remove it
-      const st = await env.LOCKS.get('theatre:show', 'json'); if (!st || !st.vhash) return json({ error: 'The show is not set up yet.' }, 400);
-      const bad = await proven(env, req, req.headers.get('x-proof'), st); if (bad) return bad;
-      const list = (await env.LOCKS.get('theatre:photoindex', 'json')) || [];
-      if (req.method === 'DELETE') { await env.LOCKS.delete(pkey); await env.LOCKS.put('theatre:photoindex', JSON.stringify(list.filter(x => x.id !== id))); return json({ ok: true }); }
+      const st = await env.LOCKS.get(NS + ':show', 'json'); if (!st || !st.vhash) return json({ error: 'The show is not set up yet.' }, 400);
+      const bad = await proven(env, req, req.headers.get('x-proof'), st, NS); if (bad) return bad;
+      const list = (await env.LOCKS.get(NS + ':photoindex', 'json')) || [];
+      if (req.method === 'DELETE') { await env.LOCKS.delete(pkey); await env.LOCKS.put(NS + ':photoindex', JSON.stringify(list.filter(x => x.id !== id))); return json({ ok: true }); }
       const x = list.find(y => y.id === id); if (!x) return json({ error: 'That photo is gone.' }, 404);
-      x.ok = true; await env.LOCKS.put('theatre:photoindex', JSON.stringify(list));
+      x.ok = true; await env.LOCKS.put(NS + ':photoindex', JSON.stringify(list));
       return json({ ok: true });
     }
     return json({ error: 'Not allowed' }, 405);
   }
   /* line audio */
-  const index = async (h, src, val) => { const ix = (await env.LOCKS.get('theatre:voiceindex', 'json')) || {}; ix[h] = ix[h] || {}; if (val) ix[h][src] = val; else delete ix[h][src]; if (!Object.keys(ix[h]).length) delete ix[h]; await env.LOCKS.put('theatre:voiceindex', JSON.stringify(ix)); };
-  if (rest === 'voice/index') return json({ lines: (await env.LOCKS.get('theatre:voiceindex', 'json')) || {}, check: (await env.LOCKS.get('theatre:autorec')) === '0' });
+  const index = async (h, src, val) => { const ix = (await env.LOCKS.get(NS + ':voiceindex', 'json')) || {}; ix[h] = ix[h] || {}; if (val) ix[h][src] = val; else delete ix[h][src]; if (!Object.keys(ix[h]).length) delete ix[h]; await env.LOCKS.put(NS + ':voiceindex', JSON.stringify(ix)); };
+  if (rest === 'voice/index') return json({ lines: (await env.LOCKS.get(NS + ':voiceindex', 'json')) || {}, check: (await env.LOCKS.get(NS + ':autorec')) === '0' });
   if (rest === 'voice/settings') {
     if (req.method !== 'POST') return json({ error: 'POST only' }, 405);
-    const st = await env.LOCKS.get('theatre:show', 'json'); if (!st || !st.vhash) return json({ error: 'The show is not set up yet.' }, 400);
+    const st = await env.LOCKS.get(NS + ':show', 'json'); if (!st || !st.vhash) return json({ error: 'The show is not set up yet.' }, 400);
     let body; try { body = JSON.parse(await req.text()); } catch (e) { body = {}; }
-    const bad = await proven(env, req, body.proof, st); if (bad) return bad;
-    await env.LOCKS.put('theatre:autorec', body.check ? '0' : '1');
+    const bad = await proven(env, req, body.proof, st, NS); if (bad) return bad;
+    await env.LOCKS.put(NS + ':autorec', body.check ? '0' : '1');
     return json({ ok: true });
   }
   if (rest === 'voice/pending') {      // the teacher: recordings waiting
-    const st = await env.LOCKS.get('theatre:show', 'json'); if (!st || !st.vhash) return json({ error: 'The show is not set up yet.' }, 400);
-    const bad = await proven(env, req, req.headers.get('x-proof'), st); if (bad) return bad;
-    return json({ pending: (await env.LOCKS.get('theatre:pendinglist', 'json')) || [] });
+    const st = await env.LOCKS.get(NS + ':show', 'json'); if (!st || !st.vhash) return json({ error: 'The show is not set up yet.' }, 400);
+    const bad = await proven(env, req, req.headers.get('x-proof'), st, NS); if (bad) return bad;
+    return json({ pending: (await env.LOCKS.get(NS + ':pendinglist', 'json')) || [] });
   }
   const vp = rest.match(/^voice\/([a-z0-9]{6,20})\/(pending|approve)\/([a-z0-9]{2,16})$/);
   if (vp) {
-    const pkey = 'theatre:pending:' + vp[1] + ':' + vp[3];
+    const pkey = NS + ':pending:' + vp[1] + ':' + vp[3];
     if (vp[2] === 'pending' && req.method === 'POST') {      // a student's iPad sends a recording (no password: sealed, small, limited)
-      const ip = req.headers.get('cf-connecting-ip') || 'unknown', rk = 'theatre:recrate:' + ip, n = +(await env.LOCKS.get(rk) || 0);
+      const ip = req.headers.get('cf-connecting-ip') || 'unknown', rk = NS + ':recrate:' + ip, n = +(await env.LOCKS.get(rk) || 0);
       if (n >= 200) return json({ error: 'Too many recordings from here this hour. Try again later.' }, 429);
       const buf = await req.arrayBuffer();
       if (buf.byteLength < 100 || buf.byteLength > MAX_REC) return json({ error: 'That recording is empty or too long (keep it under about 30 seconds).' }, 413);
-      const list = (await env.LOCKS.get('theatre:pendinglist', 'json')) || [];
+      const list = (await env.LOCKS.get(NS + ':pendinglist', 'json')) || [];
       if (list.length >= 600 && !list.some(x => x.h === vp[1] && x.actor === vp[3])) return json({ error: 'Your teacher has too many recordings waiting.' }, 507);
-      const live = (await env.LOCKS.get('theatre:autorec')) !== '0', at = new Date().toISOString();
-      if (live) { await env.LOCKS.put('theatre:voice:' + vp[1] + ':rec', buf); await index(vp[1], 'rec', { at, actor: vp[3] }); }
+      const live = (await env.LOCKS.get(NS + ':autorec')) !== '0', at = new Date().toISOString();
+      if (live) { await env.LOCKS.put(NS + ':voice:' + vp[1] + ':rec', buf); await index(vp[1], 'rec', { at, actor: vp[3] }); }
       else await env.LOCKS.put(pkey, buf);
       const next = list.filter(x => !(x.h === vp[1] && x.actor === vp[3])); next.push({ h: vp[1], actor: vp[3], at, live });
       if (next.length > 600) next.splice(0, next.length - 600);
-      await env.LOCKS.put('theatre:pendinglist', JSON.stringify(next));
+      await env.LOCKS.put(NS + ':pendinglist', JSON.stringify(next));
       await env.LOCKS.put(rk, String(n + 1), { expirationTtl: 3600 });
       return json({ ok: true, live });
     }
-    const st = await env.LOCKS.get('theatre:show', 'json'); if (!st || !st.vhash) return json({ error: 'The show is not set up yet.' }, 400);
-    const bad = await proven(env, req, req.headers.get('x-proof'), st); if (bad) return bad;
-    const drop = async () => { const list = (await env.LOCKS.get('theatre:pendinglist', 'json')) || []; await env.LOCKS.put('theatre:pendinglist', JSON.stringify(list.filter(x => !(x.h === vp[1] && x.actor === vp[3])))); await env.LOCKS.delete(pkey); };
-    if (vp[2] === 'pending' && req.method === 'GET') { const v = (await env.LOCKS.get(pkey, 'arrayBuffer')) || (await env.LOCKS.get('theatre:voice:' + vp[1] + ':rec', 'arrayBuffer')); return v ? new Response(v, { headers: { 'content-type': 'application/octet-stream', 'cache-control': 'no-store' } }) : json({ none: true }, 404); }
+    const st = await env.LOCKS.get(NS + ':show', 'json'); if (!st || !st.vhash) return json({ error: 'The show is not set up yet.' }, 400);
+    const bad = await proven(env, req, req.headers.get('x-proof'), st, NS); if (bad) return bad;
+    const drop = async () => { const list = (await env.LOCKS.get(NS + ':pendinglist', 'json')) || []; await env.LOCKS.put(NS + ':pendinglist', JSON.stringify(list.filter(x => !(x.h === vp[1] && x.actor === vp[3])))); await env.LOCKS.delete(pkey); };
+    if (vp[2] === 'pending' && req.method === 'GET') { const v = (await env.LOCKS.get(pkey, 'arrayBuffer')) || (await env.LOCKS.get(NS + ':voice:' + vp[1] + ':rec', 'arrayBuffer')); return v ? new Response(v, { headers: { 'content-type': 'application/octet-stream', 'cache-control': 'no-store' } }) : json({ none: true }, 404); }
     if (vp[2] === 'pending' && req.method === 'DELETE') {      // reject a waiting one, or take down a live one from that student
-      const ix = (await env.LOCKS.get('theatre:voiceindex', 'json')) || {}, r = ix[vp[1]] && ix[vp[1]].rec;
-      if (r && r.actor === vp[3]) { await env.LOCKS.delete('theatre:voice:' + vp[1] + ':rec'); await index(vp[1], 'rec', null); }
+      const ix = (await env.LOCKS.get(NS + ':voiceindex', 'json')) || {}, r = ix[vp[1]] && ix[vp[1]].rec;
+      if (r && r.actor === vp[3]) { await env.LOCKS.delete(NS + ':voice:' + vp[1] + ':rec'); await index(vp[1], 'rec', null); }
       await drop(); return json({ ok: true });
     }
     if (vp[2] === 'approve' && req.method === 'POST') {
       const v = await env.LOCKS.get(pkey, 'arrayBuffer'); if (!v) return json({ error: 'That recording is gone.' }, 404);
-      await env.LOCKS.put('theatre:voice:' + vp[1] + ':rec', v); await index(vp[1], 'rec', { at: new Date().toISOString(), actor: vp[3] }); await drop();
+      await env.LOCKS.put(NS + ':voice:' + vp[1] + ':rec', v); await index(vp[1], 'rec', { at: new Date().toISOString(), actor: vp[3] }); await drop();
       return json({ ok: true });
     }
     return json({ error: 'Not allowed' }, 405);
@@ -373,15 +378,15 @@ export async function theatreApi(req, env, url, p) {
   const vm = rest.match(/^voice\/([a-z0-9]{6,20})\/(tts|rec)$/);
   const m = vm ? ['voice'] : rest === 'pdf' ? ['pdf'] : rest.match(/^track\/([a-z0-9_-]{1,24})\/(rehearsal|performance)$/);
   if (m) {
-    const key = vm ? 'theatre:voice:' + vm[1] + ':' + vm[2] : rest === 'pdf' ? 'theatre:pdf' : 'theatre:track:' + m[1] + ':' + m[2];
+    const key = vm ? NS + ':voice:' + vm[1] + ':' + vm[2] : rest === 'pdf' ? NS + ':pdf' : NS + ':track:' + m[1] + ':' + m[2];
     if (req.method === 'GET') {
       const v = await env.LOCKS.get(key, 'arrayBuffer');
       return v ? new Response(v, { headers: { 'content-type': 'application/octet-stream', 'cache-control': 'no-store' } }) : json({ none: true }, 404);
     }
     if (req.method !== 'POST' && req.method !== 'DELETE') return json({ error: 'GET, POST or DELETE' }, 405);
-    const st = await env.LOCKS.get('theatre:show', 'json');
+    const st = await env.LOCKS.get(NS + ':show', 'json');
     if (!st || !st.vhash) return json({ error: 'Save the show once before adding tracks.' }, 400);
-    const bad = await proven(env, req, req.headers.get('x-proof'), st); if (bad) return bad;
+    const bad = await proven(env, req, req.headers.get('x-proof'), st, NS); if (bad) return bad;
     if (req.method === 'DELETE') { await env.LOCKS.delete(key); if (vm) await index(vm[1], vm[2], null); return json({ ok: true }); }
     const len = +(req.headers.get('content-length') || 0);
     if (len > MAX_TRACK) return json({ error: 'That track is too big (24 MB at most). Try an MP3.' }, 413);

@@ -16,9 +16,10 @@
   var THEME = { 1: 'A', 2: 'V', 3: 'A', 4: 'D' };
   var THEME_NAME = { 1: 'Character Monday', 2: 'Music Tuesday', 3: 'Scene Work Wednesday', 4: 'Dance Thursday', 5: 'Full-Out Friday' };
   /* numbers where the ensemble reacts in the background: a movie lab (watch a short clip, name the background reactions) before they are first staged */
-  var MOVIE = { m1: 'the first-day-of-school opening', m9: 'the basketball practice (teammates without the ball)', m16: 'the auditions (the students waiting their turn)', m21: 'the cafeteria (everyone reacting to each confession)', m38: 'the callbacks (the crowd that runs in from the gym and the lab)', s16: 'the championship game and the scholastic decathlon' };
+  var MOVIE_HSM = { m1: 'the first-day-of-school opening', m9: 'the basketball practice (teammates without the ball)', m16: 'the auditions (the students waiting their turn)', m21: 'the cafeteria (everyone reacting to each confession)', m38: 'the callbacks (the crowd that runs in from the gym and the lab)', s16: 'the championship game and the scholastic decathlon' };
 
   function plan(S, cfg) {
+    var MOVIE = S.id && S.id !== 'hsm-jr' ? (S.movie || {}) : MOVIE_HSM;      // the movie notes are about HSM's film; another show brings its own (or none)
     var smallRole = function (c) { return !!c && (c.group === 'ensemble' || c.group === 'featured' || !!c.small); };
     var charById = function (id) { return S.characters.find(function (c) { return c.id === id; }); };
     var ALL = S.characters.filter(function (c) { return c.group !== 'helpers'; }).map(function (c) { return c.id; });
@@ -413,7 +414,7 @@
     notes: { name: 'Notes team', two: 'Watch the run with glow and grow cards: one group each.', mentors: 'Watch the run with glow and grow cards; a Mentor helps write or pick the words.', done: 'two glows and a grow for your group, written or picked' },
   };
 
-  var api = { plan: plan, KIND: KIND, THEME_NAME: THEME_NAME, MOVIE: MOVIE, CARDS: CARDS };
+  var api = { plan: plan, KIND: KIND, THEME_NAME: THEME_NAME, MOVIE: MOVIE_HSM, CARDS: CARDS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root && root.T) root.T.RehearsalPlan = api;
   else if (root) root.RehearsalPlan = api;

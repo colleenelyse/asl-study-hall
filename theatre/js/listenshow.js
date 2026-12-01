@@ -123,7 +123,7 @@
     if ($('lsfl')) $('lsfl').onclick = function () {
       var F = T.show.voiceFlag = T.show.voiceFlag || {};
       if (F[st.l.h]) { if (confirm('Clear the flag on this line?')) { delete F[st.l.h]; save('Flag cleared'); draw(); } return; }
-      var note = prompt('What needs fixing? (for example: too flat, wrong word, say “Darbus” differently). You can leave it empty.', '');
+      var note = prompt('What needs fixing? (for example: too flat, wrong word, say a name differently). You can leave it empty.', '');
       if (note == null) return; F[st.l.h] = { note: note.trim(), at: new Date().toISOString() }; save('Flagged'); draw();
     };
     if ($('lsag')) $('lsag').onclick = function () {
