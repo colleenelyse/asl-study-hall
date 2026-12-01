@@ -10,6 +10,10 @@ window.DEFAULT_SHOW = {
   subtitle: 'Rodgers + Hammerstein’s Cinderella · Concord Theatricals',
   licenseNote: 'Performed under license from Concord Theatricals. Script lines and lyrics are for this cast only.',
   links: {},
+  /* an open show (Colleen 2026-12-01: "none of this needs passwords. this is for general education students and a show i'm not directing…
+     anyone to be able to access things, even without a @d204.lths.net email address"): this built-in cast password opens the show by itself,
+     so nobody is asked for one; the teacher password is the only password, shared with anyone who will use the teacher tools */
+  openCast: 'cinderella-open-to-all',
   lowVoices: ['topher', 'sebastian', 'jeanmichel', 'pinkleton', 'knights', 'duke', 'earl', 'sam'],
   groups: [
     { id: 'leads', name: 'Leads' }, { id: 'family', name: 'Ella’s house' }, { id: 'palace', name: 'The palace' },

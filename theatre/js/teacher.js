@@ -64,15 +64,16 @@
     if (T.loadError) { app.innerHTML = '<div class="card"><p class="err">' + esc(T.loadError) + '</p><p>Check the internet connection, then reload.</p></div>'; return; }
     app.innerHTML = '<form class="card" id="f" style="max-width:640px;margin:auto"><h2>Set up the show</h2>' +
       '<p>Show: <b>' + esc(window.DEFAULT_SHOW.title) + '</b></p>' +
+      (T.OPEN ? '<p class="muted">Anyone with the link can open this show: no cast password and no school sign-in. The <b>teacher password</b> is the only password: give it to anyone who will use the teacher tools. Nobody can get it back, so write it down.</p>' :
       '<p class="muted">Two passwords. Company members use the <b>cast password</b> to open the show on their devices. The <b>teacher password</b> is only for you: it is needed to change anything. Nobody can get these back, so write them down.</p>' +
-      '<label class="f">Cast password (for the Company)<input id="c1" type="text" autocomplete="off" autocapitalize="off" minlength="4" required></label>' +
+      '<label class="f">Cast password (for the Company)<input id="c1" type="text" autocomplete="off" autocapitalize="off" minlength="4" required></label>') +
       '<label class="f">Teacher password<input id="t1" type="password" autocomplete="new-password" minlength="8" required></label>' +
       '<label class="f">Teacher password again<input id="t2" type="password" autocomplete="new-password" required></label>' +
       '<label class="f">Setup code (only for the first setup)<input id="sc" type="text" autocomplete="off" autocapitalize="characters" required placeholder="XXXX-XXXX-XXXX"></label>' +
       '<p class="err" id="msg" role="alert"></p><div class="row end"><button class="btn primary" type="submit">Set up</button></div></form>';
     document.getElementById('f').onsubmit = function (e) {
       e.preventDefault();
-      var c1 = val('c1'), t1 = val('t1'), t2 = val('t2'), msg = document.getElementById('msg');
+      var c1 = T.OPEN || val('c1'), t1 = val('t1'), t2 = val('t2'), msg = document.getElementById('msg');
       if (t1 !== t2) { msg.textContent = 'The two teacher passwords are not the same.'; return; }
       if (c1 === t1) { msg.textContent = 'Use a different password for Company members and for you.'; return; }
       msg.textContent = 'Setting up…';
@@ -91,7 +92,7 @@
   function signIn() {
     T.setBar('Teacher mode', '#/');
     app.innerHTML = '<form class="card" id="f" style="max-width:560px;margin:40px auto"><h2>Teacher mode</h2>' +
-      (T.show ? '' : '<label class="f">Cast password<input id="cp" type="password" autocapitalize="off" required></label>') +
+      (T.show || T.OPEN ? '' : '<label class="f">Cast password<input id="cp" type="password" autocapitalize="off" required></label>') +
       '<label class="f">Teacher password<input id="tp" type="password" autocomplete="current-password" required></label>' +
       '<p class="err" id="msg" role="alert"></p><div class="row end"><button class="btn primary" type="submit">Open Teacher mode</button></div></form>';
     setTimeout(function () { var box = document.getElementById(T.show ? 'tp' : 'cp'); if (box) box.focus({ preventScroll: true }); }, 50);      // ready to type (Colleen)
@@ -99,7 +100,7 @@
       e.preventDefault();
       var msg = document.getElementById('msg'); msg.textContent = 'Checking…';
       var open = T.show && T.pass ? Store.decryptShow(T.key, T.saved.enc).then(function (doc) { T.show = doc; T.pass = null; T.setMe(T.ls('me')); }) :      // a parent's or helper's iPad: the full show (full names) for the teacher
-        T.show ? Promise.resolve() : Store.unlock(T.saved.enc, val('cp')).then(function (key) {
+        T.show ? Promise.resolve() : Store.unlock(T.saved.enc, T.OPEN || val('cp')).then(function (key) {
         return Store.decryptShow(key, T.saved.enc).then(function (doc) { T.key = key; T.show = doc; Store.remember(key); T.setMe(T.ls('me')); });
       }).catch(function () { throw new Error('That is not the cast password.'); });
       open.then(function () { return Store.proof(val('tp'), T.saved.vsalt); })
@@ -1912,6 +1913,7 @@
 
   /* ---------- Passwords & backup ---------- */
   function passwordsPage() {
+    if (T.OPEN) setTimeout(function () { ['sif', 'cf'].forEach(function (id) { var e = document.getElementById(id); if (e) e.hidden = true; }); }, 0);      // an open show: no cast password, no school sign-in
     T.setBar('Passwords & backup', '#/teacher');
     setTimeout(function () {
       var f = document.getElementById('sif'); if (!f) return;

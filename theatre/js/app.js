@@ -449,12 +449,23 @@
   window.addEventListener('hashchange', route);
 
   /* ---------- Unlock ---------- */
+  T.OPEN = (window.DEFAULT_SHOW && window.DEFAULT_SHOW.openCast) || null;      // an open show: no cast password to type (show-cinderella.js)
   function unlockPage() {
     setBar('Theatre');
     if (!T.saved) {
       app.innerHTML = '<div class="card center" style="max-width:560px;margin:40px auto"><h2>' + sym('🎭') + 'Theatre</h2>' +
         (T.loadError ? '<p class="err">' + esc(T.loadError) + '</p>' : '<p>The show is not set up yet.</p><p class="muted">Teacher: set up the show and choose the passwords.</p>') +
         '<p><a class="btn primary" href="#/teacher/setup">Teacher setup</a></p></div>';
+      return;
+    }
+    if (T.OPEN) {      // an open show opens by itself
+      app.innerHTML = '<div class="card center" style="max-width:560px;margin:40px auto"><h2>' + sym('🎭') + 'Welcome to the show!</h2><p class="muted">Opening…</p></div>';
+      Store.unlockAny(T.saved.enc, T.OPEN).then(function (r) {
+        return Store.decryptShow(r.key, T.saved.enc).then(function (doc) {
+          T.show = doc; ls('passId', r.access); T.key = r.key; Store.remember(r.key);
+          setMe(ls('me')); T.go(T.me ? '#/home' : '#/who');
+        });
+      }).catch(function () { app.innerHTML = '<div class="card center" style="max-width:560px;margin:40px auto"><p class="err">The show would not open. Reload the page to try again.</p></div>'; });
       return;
     }
     app.innerHTML = '<form class="card" id="unlock" style="max-width:560px;margin:40px auto"><h2>' + sym('🎭') + 'Welcome to the show!</h2>' +
