@@ -531,7 +531,7 @@ body.quickmode #toolBox>.card{border:0;padding:0;box-shadow:none;background:tran
    plan how they'll use resource time, and list upcoming tests. The teacher sees everyone.
    A Google Sheet + Apps Script web app. How to set it up: SETUP.md. */
 
-var VERSION = '2.93'
+var VERSION = '2.94'
 var SHOW_BENCH_ = false;          // 2.20: IEP benchmarks hidden for now (Colleen: focus on goals); the tabs keep their data;
 
 // Data tabs and their columns. Dates are stored as text (yyyy-mm-dd).
@@ -2549,7 +2549,8 @@ function checkBoot_(today, st) {
   return { checkDay: info.day, checkSince: info.since, checkOv: ov.day === today ? ov : null, checkNext: nextCheck_(today, st.checkDay), checkName: st.checkDay };
 }
 // the final exam slot for a class period ("5A" → 5th period's final), or null
-function finalSlot_(period, sched) { var n = parseInt(String(period), 10); return isNaN(n) ? null : (sched || finalSched_()).filter(function (s) { return s.period === String(n); })[0] || null; }
+function finalSlot_(period, sched) { var m = /\d+/.exec(String(period || '')), n = m ? +m[0] : NaN;   // 2.94: "Period 2", "P2", "2nd", "02" all mean 2
+  return isNaN(n) ? null : (sched || finalSched_()).filter(function (s) { return s.period === String(n); })[0] || null; }
 // LTHS counselors 2026-27 (by graduating class and the first letters of the student's last name)
 // LTHS special ed teachers 2026-27 (Teacher Schedule Report, Department: Special Ed; placeholders TBA/TBD left out)
 var CASEMGR_DEFAULT = [
@@ -7459,7 +7460,8 @@ function ggSave() {
 }
 // Finals planner: when each final is (from the school's final exam schedule), what the teacher said, and the accommodations
 // the student plans to use on it, with a countdown to finals.
-function finalSlot(period) { var n = parseInt(String(period), 10); return isNaN(n) ? null : (B.finalSched || []).filter(function (s) { return s.period === String(n); })[0] || null; }
+function finalSlot(period) { var m = /\d+/.exec(String(period || '')), n = m ? +m[0] : NaN;   // 2.94: "Period 2", "P2", "2nd" all mean 2
+  return isNaN(n) ? null : (B.finalSched || []).filter(function (s) { return s.period === String(n); })[0] || null; }
 function finalsCard() {
   if (!F('finals') || !graded().length) return '';
   var fin = D.finals || {}, sched = B.finalSched || [], days = sched.map(function (s) { return s.date; }).sort();
@@ -7495,7 +7497,7 @@ function finWhenText(s) {
   return days[d.getUTCDay()] + ', ' + mons[d.getUTCMonth()] + ' ' + d.getUTCDate() + ' · ' + s.start + '–' + s.end + ' · ' + (/^\d/.test(s.period) ? 'Period ' + s.period : s.period);
 }
 // the final exam slots of this student's BASE/ARC periods (set aside for accommodations like extended time) (1.94)
-function finMine() { var per = resPeriods().map(function (p) { return String(parseInt(p, 10)); }); return (B.finalSched || []).filter(function (s) { return per.indexOf(s.period) >= 0; }); }
+function finMine() { var per = resPeriods().map(function (p) { var m = /\d+/.exec(String(p)); return m ? String(+m[0]) : ''; }); return (B.finalSched || []).filter(function (s) { return per.indexOf(s.period) >= 0; }); }
 function finWhenOpts() {
   return (B.finalSched || []).slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : clockMin(a.start) - clockMin(b.start); }).map(finWhenText)
     .concat(['Right after the exam, the same day', 'Not sure yet']);
