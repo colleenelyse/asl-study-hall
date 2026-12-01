@@ -66,8 +66,8 @@
       '<p>Show: <b>' + esc(window.DEFAULT_SHOW.title) + '</b></p>' +
       (T.OPEN ? '<p class="muted">Anyone with the link can open this show: no cast password and no school sign-in. The <b>teacher password</b> is the only password: give it to anyone who will use the teacher tools. Nobody can get it back, so write it down.</p>' :
       '<p class="muted">Two passwords. Company members use the <b>cast password</b> to open the show on their devices. The <b>teacher password</b> is only for you: it is needed to change anything. Nobody can get these back, so write them down.</p>' +
-      '<label class="f">Cast password (for the Company)<input id="c1" type="text" autocomplete="off" autocapitalize="off" minlength="4" required></label>') +
-      '<label class="f">Teacher password<input id="t1" type="password" autocomplete="new-password" minlength="' + (T.OPEN ? 1 : 8) + '" required></label>' +
+      '<label class="f">Cast password (for the Company)<input id="c1" type="text" autocomplete="off" autocapitalize="off" minlength="1" required></label>') +
+      '<label class="f">Teacher password<input id="t1" type="password" autocomplete="new-password" minlength="1" required></label>' +
       '<label class="f">Teacher password again<input id="t2" type="password" autocomplete="new-password" required></label>' +
       '<label class="f">Setup code (only for the first setup)<input id="sc" type="text" autocomplete="off" autocapitalize="characters" required placeholder="XXXX-XXXX-XXXX"></label>' +
       '<p class="err" id="msg" role="alert"></p><div class="row end"><button class="btn primary" type="submit">Set up</button></div></form>';
@@ -1926,8 +1926,8 @@
       '<div class="row end"><button type="button" class="btn" id="sitest">Test the school sign-in</button></div>' +
       '<p class="small muted">Test it any time, even before there is a cast: it goes to the school sign-in page and back. The first time, Google asks you to allow it; press Allow.</p></form>' +
       '<form class="card" id="cf"><h2>Cast password</h2><p class="muted">Devices that already remember the show stay open. Use Settings › Lock this device on any you want closed.</p>' +
-      '<label class="f">New cast password<input id="nc" type="text" autocomplete="off" autocapitalize="off" minlength="4" required></label><div class="row end"><button class="btn primary" data-save>Change the cast password</button></div></form>' +
-      '<form class="card" id="tf"><h2>Teacher password</h2><label class="f">New teacher password<input id="nt1" type="password" minlength="' + (T.OPEN ? 1 : 8) + '" autocomplete="new-password" required></label>' +
+      '<label class="f">New cast password<input id="nc" type="text" autocomplete="off" autocapitalize="off" minlength="1" required></label><div class="row end"><button class="btn primary" data-save>Change the cast password</button></div></form>' +
+      '<form class="card" id="tf"><h2>Teacher password</h2><label class="f">New teacher password<input id="nt1" type="password" minlength="1" autocomplete="new-password" required></label>' +
       '<label class="f">Again<input id="nt2" type="password" autocomplete="new-password" required></label><div class="row end"><button class="btn primary" data-save>Change the teacher password</button></div></form>' +
       '<div class="card"><h2>Backup</h2><p>The backup file is encrypted: it needs the cast password it had when you made it.</p><div class="row"><button class="btn" id="dl">Download a backup</button>' +
       '<label class="btn">Restore a backup<input type="file" id="ul" accept=".json,application/json" hidden></label></div></div>';
@@ -2098,7 +2098,7 @@
       if (!name) { msg.textContent = 'Give it a name (who uses it).'; return; }
       var change = pw && pw !== oldPw;
       if (isNew && !pw) { msg.textContent = 'Type a password, or press Make one.'; return; }
-      if (change && pw.length < (T.OPEN ? 1 : 4)) { msg.textContent = 'Use at least 4 characters.'; return; }      // an open show (Cinderella): any length (Colleen 2026-12-01)
+      if (change && !pw.length) { msg.textContent = 'Type a password.'; return; }      // any length (Colleen 2026-12-01: "i want passwords to be as short as i want", every show)
       var used = [V.teacher, V.cast].concat(Object.keys(V.extra).filter(function (k) { return !p || k !== p.id; }).map(function (k) { return V.extra[k]; }));
       if (change && used.indexOf(pw) >= 0) { msg.textContent = 'That password is already used. Each kind of person needs a different one.'; return; }
       msg.textContent = 'Saving…'; d.querySelector('#pok').disabled = true;
