@@ -96,8 +96,10 @@ export async function theatreApi(req, env, url, p, ns) {
       const ip = req.headers.get('cf-connecting-ip') || 'unknown', failKey = NS + ':fail:' + ip, fails = +(await env.LOCKS.get(failKey) || 0);
       if (fails >= MAX_FAILS) return json({ error: 'Too many wrong codes. Wait 10 minutes and try again.' }, 429);
       const code = String(body.setup || '').trim().toUpperCase();
-      const ok = env.THEATRE_SETUP ? same(code, String(env.THEATRE_SETUP).toUpperCase()) : same(await sha256hex(new TextEncoder().encode(code)), SETUP_SHA);
+      // either code works: the THEATRE_SETUP secret (if one is set in Cloudflare) or the code whose fingerprint is SETUP_SHA (2026-12-02: a secret, if set, used to hide the new code)
+      const ok = (env.THEATRE_SETUP && same(code, String(env.THEATRE_SETUP).toUpperCase())) || same(await sha256hex(new TextEncoder().encode(code)), SETUP_SHA);
       if (!ok) { await env.LOCKS.put(failKey, String(fails + 1), { expirationTtl: FAIL_WINDOW }); return json({ error: 'The setup code is not right.' }, 403); }
+      if (body.checkOnly) return json({ ok: true, checkOnly: true });      // a test of the code only: nothing is saved
     }
     const e = body.enc, next = { enc: { v: 1, iter: e.iter, salt: e.salt, iv: e.iv, data: e.data, wrap: { iv: e.wrap.iv, data: e.wrap.data },
       more: (e.more || []).map(x => ({ id: x.id, iter: x.iter, salt: x.salt, wrap: { iv: x.wrap.iv, data: x.wrap.data } })) },
