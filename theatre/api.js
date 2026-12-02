@@ -75,6 +75,9 @@ async function googleClaims(token, clientId, env) {
 export const SHOWS = ['theatre', 'cinderella'];
 export async function theatreApi(req, env, url, p, ns) {
   const NS = SHOWS.indexOf(ns) > 0 ? ns : 'theatre';
+  /* one-time clean-up (2026-12-02): a test of the new setup code by Claude saved a dummy Cinderella show (teacher fingerprint 64 'a's, data "data").
+     Removed the first time anyone opens Cinderella, so Colleen can do the real setup. Safe to delete this block once Cinderella is set up. */
+  if (NS === 'cinderella') { const d = await env.LOCKS.get('cinderella:show', 'json'); if (d && d.vhash === 'a'.repeat(64) && d.enc && d.enc.data === 'ZGF0YQ==') await env.LOCKS.delete('cinderella:show'); }
   if (!env.LOCKS) return json({ error: 'Saving is not set up yet (no KV).' }, 503);
   const rest = p.slice(('/' + NS + '/api/').length);
   if (rest === 'show') {
