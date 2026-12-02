@@ -53,12 +53,16 @@
      the class roster (Teacher mode › Cast › Paste a class list). The sign-up code stays for a later show; SIGNUPS turns it back on. */
   var SIGNUPS = false;
   var tab = 'notes';
+  var cfAt = 0;      // when the families' conflict notes were last loaded
   T.teacherPages = T.teacherPages || {};
   T.teacherPages.casting = function (args) {
     if (args[0] === 'student') return notesPage(args[1]);
     overview();
     (T.pullNotes ? T.pullNotes() : Promise.resolve(0)).then(function (n) { if (n) overview(); }).catch(function () {});
-    if (T.loadConflictNotes) T.loadConflictNotes().then(function () { if (/^#\/teacher\/casting/.test(location.hash) && !document.querySelector('dialog[open]')) T.route(); });      // the families' words about each conflict
+    /* the families' conflict notes: loaded at most once a minute, then this page is redrawn in place. (2026-12-02: it used to open the whole page
+       again, which loaded the notes again, round and round: the page jumped to the top many times a second, could not be scrolled, and its
+       buttons were replaced before a click landed.) */
+    if (T.loadConflictNotes && Date.now() - cfAt > 60000) { cfAt = Date.now(); T.loadConflictNotes().then(function () { if (/^#\/teacher\/casting\/?$/.test(location.hash) && !document.querySelector('dialog[open]')) { var y = window.scrollY; overview(); window.scrollTo(0, y); } }).catch(function () {}); }      // the families' words about each conflict
   };
   function overview() {
     T.setBar('Casting', '#/teacher');
