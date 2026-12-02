@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Grade Calculator</title>
 <link rel="icon" type="image/png" sizes="512x512" href="../img/logo-512.png">
@@ -105,6 +105,34 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
 .confetti { position: fixed; top: -12px; width: 10px; height: 14px; z-index: 60; pointer-events: none; animation: fall 2.6s ease-in forwards }
 @keyframes fall { to { transform: translateY(105vh) rotate(540deg); opacity: .8 } }
 @media (prefers-reduced-motion: reduce) { .confetti { display: none } }
+/* 2026-12-02 phone app layout (Colleen: "optimize the grade calculator app for installation on a phone's home screen ... visually appealing and logical to follow"):
+   on a narrow screen a top bar (logo, class picker, grade) and a bottom tab bar show one part at a time; a wide screen keeps the whole page. */
+button, select, a, input { touch-action: manipulation }
+textarea { font-size: 16px }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0) }
+.appbar, .tabbar { display: none }
+@media (max-width: 759px) {
+  .appbar { display: flex; position: sticky; top: 0; z-index: 40; align-items: center; gap: 10px; background: #002450; color: #fff;
+    padding: calc(env(safe-area-inset-top, 0px) + 8px) max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px)); box-shadow: 0 2px 10px rgba(0,0,0,.25) }
+  .appbar img { width: 36px; height: 36px; border-radius: 9px; flex: none }
+  .appbar select { flex: 1; min-width: 0; background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.3); font-weight: 800; font-size: 16px; padding: 7px 10px; border-radius: 10px }
+  .appbar select option { color: #1B1E3C }
+  .bargr { flex: none; text-align: right; font: 600 1.15rem/1.05 "Fredoka", sans-serif; font-variant-numeric: tabular-nums }
+  .bargr small { display: block; font: 700 .72rem "Nunito", sans-serif; opacity: .8 }
+  .tabbar { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: var(--surface); border-top: 1px solid var(--line);
+    padding: 4px max(4px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 4px) max(4px, env(safe-area-inset-left, 0px)); box-shadow: 0 -4px 16px rgba(0,0,0,.08) }
+  .tabbar button { border: 0; background: none; color: var(--muted); font: 800 .72rem "Nunito", sans-serif; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 2px; border-radius: 12px; cursor: pointer }
+  .tabbar button span { font-size: 1.35rem; line-height: 1.1; filter: grayscale(.6); opacity: .8 }
+  .tabbar button[aria-current="page"] { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent) }
+  .tabbar button[aria-current="page"] span { filter: none; opacity: 1 }
+  main { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 92px); padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)) }
+  body[data-tab="classes"] main [data-tab]:not([data-tab="classes"]):not([data-tab="all"]),
+  body[data-tab="what"] main [data-tab]:not([data-tab="what"]),
+  body[data-tab="need"] main [data-tab]:not([data-tab="need"]),
+  body[data-tab="retake"] main [data-tab]:not([data-tab="retake"]),
+  body[data-tab="final"] main [data-tab]:not([data-tab="final"]) { display: none !important }
+  .grid2 { display: flex; flex-direction: column }
+}
 /* home-screen steps (same look as asl.cool/study) */
 #appsteps { position: fixed; inset: 0; z-index: 9999; overflow-y: auto; background: #0B2A4E; color: #fff; font: 500 17px/1.5 "Nunito", system-ui, sans-serif;
   padding: calc(env(safe-area-inset-top, 0px) + 24px) max(16px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 32px) max(16px, env(safe-area-inset-left, 0px)) }
@@ -151,8 +179,9 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
   <button class="go" type="button" id="appstepsgo">Go to the Grade Calculator</button>
   <div class="stripes" aria-hidden="true"><i style="background:#F2766A"></i><i style="background:#F6C24B"></i><i style="background:#6FCB9F"></i><i style="background:#A884E0"></i><i style="background:#5DB6F2"></i></div>
 </main></div>
+<header class="appbar" id="appbar"><img src="icon-180.png" alt="" width="36" height="36"><label class="sr" for="barcls">Class</label><select id="barcls" aria-label="Your class"></select><span class="bargr" id="bargr"></span></header>
 <main>
-  <section class="card">
+  <section data-tab="classes" class="card">
     <div class="head"><span class="ic"><svg viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><path d="M32 40 8 30v6l24 10 24-10v-6z" fill="#f2b705"/><path d="M8 30l24 10 24-10-24-10z" fill="#ffd34d"/><path d="M32 30 8 20v6l24 10 24-10v-6z" fill="#1fa88a"/><path d="M8 20l24 10 24-10L32 10z" fill="#3fd6b0"/><path d="M32 20 8 10v6l24 10 24-10v-6z" fill="#6d3fd1"/><path d="M8 10l24 10 24-10L32 0z" fill="#a98bff"/></svg></span>
       <div><h1>Grade Calculator</h1><p class="small muted">For any class on the 90 / 10 system: Assessments count 90%, Coursework 10%.</p></div></div>
     <p>Paste or type your numbers from Infinite Campus. Then try a score (<b>What if I get…?</b>) or work backwards (<b>What do I need?</b>). Paste again every week or two to see how you’re doing.</p>
@@ -160,21 +189,22 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
     <a class="link small phonebtn" id="phonebtn" href="?help">📲 Put the Grade Calculator on your phone</a>
   </section>
 
-  <section class="card wins" id="wins" hidden></section>
+  <section data-tab="classes" class="card wins" id="wins" hidden></section>
 
-  <section class="card">
+  <section data-tab="classes" class="card">
     <h2>📋 Paste from Infinite Campus</h2>
     <p class="small">In Infinite Campus <b>Grades</b>, <b>click a class</b> so every assignment is listed, press <kbd>Ctrl</kbd> + <kbd>A</kbd>, <kbd>Ctrl</kbd> + <kbd>C</kbd>, and paste it here with <kbd>Ctrl</kbd> + <kbd>V</kbd>. Then do your next class. Each one goes with its own class.</p>
+    <p class="small phonetip" id="phonetip" hidden>📱 <b>On a phone?</b> Copying a whole page is hard on a phone, so <b>type your four numbers in step 1</b> below (the picture shows where they are). Or paste on a Chromebook, sign in there and here, and your classes show up on your phone too.</p>
     <textarea id="paste" placeholder="Paste one class’s page here (Ctrl + V)" style="min-height:54px"></textarea>
     <div id="pres" style="display:flex;flex-direction:column;gap:8px"></div>
   </section>
 
-  <section class="card">
+  <section data-tab="classes" class="card">
     <h2>📚 My classes</h2>
     <div class="cgrid" id="cgrid"></div>
   </section>
 
-  <section class="card">
+  <section data-tab="classes" class="card">
     <h2><span class="step">1</span><span id="cname">Your numbers</span></h2>
     <div class="classes" id="classes"></div>
     <div id="pasted"></div>
@@ -240,10 +270,10 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
     <div id="now"></div>
   </section>
 
-  <section class="card" id="prog" hidden></section>
+  <section data-tab="classes" class="card" id="prog" hidden></section>
 
   <div class="grid2">
-    <section class="card">
+    <section data-tab="what" class="card">
       <h2><span class="step">2</span>What if I get…?</h2>
       <p class="small muted">Type a score you might get. Add more than one if you have several things coming up.</p>
       <div id="wlist" style="display:flex;flex-direction:column;gap:10px"></div>
@@ -251,7 +281,7 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
       <div id="wout" style="display:flex;flex-direction:column;gap:10px"></div>
     </section>
 
-    <section class="card">
+    <section data-tab="need" class="card">
       <h2><span class="step">3</span>What do I need?</h2>
       <p class="small muted">Tell it about the test that's coming. It works out the lowest score that keeps each grade.</p>
       <div class="wrow"><span><b>The test is out of</b></span><input id="np" inputmode="decimal" autocomplete="off" placeholder="100"><span><b>points</b></span></div>
@@ -262,14 +292,14 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
     </section>
   </div>
 
-  <section class="card" id="rtcard">
+  <section data-tab="retake" class="card" id="rtcard">
     <h2><span class="step">4</span>🔁 I’m doing a retake</h2>
     <p class="small muted">At LTHS a retake replaces your old score on a summative (Assessments, 90%). The old score is thrown out and the test keeps the same points possible.</p>
     <div class="verdict warn small"><b>📋 To use this, paste your whole class page from Infinite Campus</b> into the paste box at the top. Typing your numbers in step 1 isn’t enough: the retake calculator needs each test’s score, and those only come from the pasted page.</div>
     <div id="rt" style="display:flex;flex-direction:column;gap:10px"></div>
   </section>
 
-  <section class="card" id="plcard">
+  <section data-tab="final" class="card" id="plcard">
     <h2><span class="step">5</span>🧮 Put it all together</h2>
     <p class="small muted">For the end of the semester: your final, the work still to come, and any what-ifs or retake from steps 2 and 4, all in one grade. Then see how many more Coursework points you'd need to reach the next letter.</p>
     <div id="pluse" style="display:flex;flex-direction:column;gap:6px"></div>
@@ -290,8 +320,15 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
     <div id="plout" style="display:flex;flex-direction:column;gap:10px"></div>
   </section>
 
-  <p class="small muted">An estimate from your numbers, using the 90% / 10% weights and nothing else changing. Letter grades use A 89.5, B 79.5, C 69.5, D 59.5. Infinite Campus is your official grade. Not signed in: your numbers stay on this device only. Signed in: they are saved with your school Google account, in a file in Ms. Gibbons’s LTHS Google Drive, so you can open them on any device. They are only used to show them back to you.</p>
+  <p data-tab="all" class="small muted">An estimate from your numbers, using the 90% / 10% weights and nothing else changing. Letter grades use A 89.5, B 79.5, C 69.5, D 59.5. Infinite Campus is your official grade. Not signed in: your numbers stay on this device only. Signed in: they are saved with your school Google account, in a file in Ms. Gibbons’s LTHS Google Drive, so you can open them on any device. They are only used to show them back to you.</p>
 </main>
+<nav class="tabbar" id="tabbar" aria-label="Sections">
+  <button type="button" data-t="classes"><span aria-hidden="true">📚</span>Classes</button>
+  <button type="button" data-t="what"><span aria-hidden="true">🤔</span>What if</button>
+  <button type="button" data-t="need"><span aria-hidden="true">🎯</span>I need</button>
+  <button type="button" data-t="retake"><span aria-hidden="true">🔁</span>Retake</button>
+  <button type="button" data-t="final"><span aria-hidden="true">🧮</span>Final</button>
+</nav>
 
 <script>
 (function () {
@@ -327,7 +364,8 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
       .then(function (r) { return r.json(); }).then(function (j) { if (j && 'e' in j) throw new Error(j.e); return j ? j.r : null; });
   }
   var SV = { state: '', msg: '', timer: 0, busy: false, again: false };
-  function sync() { if (!tok()) return; clearTimeout(SV.timer); SV.state = 'wait'; paintAcct(); SV.timer = setTimeout(push, 2000); }
+  function sync() { if (!tok()) return; clearTimeout(SV.timer); SV.state = 'wait'; paintAcct(); SV.timer = setTimeout(push, 4000); }      // 4.528: 4 seconds after the last change (was 2), and right away when the app is closed or hidden
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && SV.state === 'wait') { clearTimeout(SV.timer); push(); } });
   function push() {
     if (!tok()) return; if (SV.busy) { SV.again = true; return; }
     SV.busy = true; SV.state = 'saving'; paintAcct();
@@ -675,10 +713,10 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
   function paintSeg() { [].forEach.call($('ncat').children, function (b) { b.classList.toggle('on', b.dataset.c === cls().ncat); }); }
 
   function out() {
-    var c = cls(), B = baseOf(c); rtOut(); plOut();
+    var c = cls(), B = baseOf(c); rtOut(); plOut(); paintBar();
     if (B.msg) {
       $('now').innerHTML = '<p class="small muted">' + B.msg + '</p>';
-      $('wout').innerHTML = $('nout').innerHTML = '<p class="small muted">Fill in your numbers in step 1 first (or paste the class page above).</p>';
+      $('wout').innerHTML = $('nout').innerHTML = '<p class="small muted">Fill in your numbers in step 1 first (or paste the class page above).</p><button class="btn alt" type="button" data-go="cname">📚 Go to step 1</button>';
       return;
     }
     var only = !(B.b > 0 && B.d > 0) ? '<p class="small muted">Only ' + (B.b > 0 ? 'Assessments' : 'Coursework') + ' has points so far, so your grade is that category alone for now.</p>' : '';
@@ -818,7 +856,7 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
     var t = (c.tests || [])[+(c.rt && c.rt.i)], re = c.rt ? num(c.rt.e) : null, hasRt = !!t && c.rt.i !== '' && re !== null && !isNaN(re) && re >= 0;
     $('pluse').innerHTML = (whats.length ? '<label class="small"><input type="checkbox" data-u="w"' + (P.w !== false ? ' checked' : '') + '> Include my what-if score' + (whats.length > 1 ? 's' : '') + ' from step 2 (' + whats.map(function (w) { return round2(w.e) + ' / ' + w.p; }).join(', ') + ')</label>' : '') +
       (hasRt ? '<label class="small"><input type="checkbox" data-u="r"' + (P.r !== false ? ' checked' : '') + '> Include my retake from step 4 (' + esc(t.n) + ': ' + round2(re) + ' / ' + t.p + ')</label>' : '');
-    if (B.msg) { o.innerHTML = '<p class="small muted">Fill in your numbers in step 1 first (or paste the class page above).</p>'; return; }
+    if (B.msg) { o.innerHTML = '<p class="small muted">Fill in your numbers in step 1 first (or paste the class page above).</p><button class="btn alt" type="button" data-go="cname" style="align-self:flex-start">📚 Go to step 1</button>'; return; }
     var a = B.a, b = B.b, cc = B.c, d = B.d, used = [], notes = [], bad = [];
     var hasF = fe !== null || fp !== null;
     if (hasF && (fe === null || fp === null || isNaN(fe) || isNaN(fp) || fe < 0 || fp <= 0)) { bad.push('The final needs a score and an “out of” (more than 0).'); hasF = false; }
@@ -837,7 +875,7 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
       if (cat === 'a' && hasF && !finalTaken && pp === fp && n >= 1) { finalTaken = true; n -= 1; notes.push('One of your summatives still to come is worth ' + pp + ' points, the same as your final, so we took it to be the final and counted it once.'); }
       if (!n) return;
       if (cat === 'a') { a += n * pp * x / 100; b += n * pp; } else { cc += n * pp * x / 100; d += n * pp; }
-      used.push((cat === 'a' ? '📚 ' : '✏️ ') + n + ' ' + nm.toLowerCase() + ' × ' + pp + ' points at ' + round2(x) + '%');
+      used.push((cat === 'a' ? '📚 ' : '✏️ ') + n + ' ' + (n === 1 ? nm.toLowerCase().replace(/s$/, '') : nm.toLowerCase()) + ' × ' + pp + ' points at ' + round2(x) + '%');
     };
     left(P.sn, P.sp, P.sx, 'Summatives', 'a'); left(P.cn, P.cp, P.cx, 'Formatives', 'c');
     var html = bad.length ? '<p class="small">⚠️ ' + bad.join(' ') + '</p>' : '';
@@ -868,6 +906,29 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
     o.innerHTML = html;
   }
 
+
+  /* 2026-12-02 phone app layout: tabs and the top bar */
+  var TABS = ['classes', 'what', 'need', 'retake', 'final'], narrow = matchMedia('(max-width: 759px)');
+  function setTab(t, keep) {
+    if (TABS.indexOf(t) < 0) t = 'classes';
+    document.body.dataset.tab = t; put('gradecalc-tab', t);
+    [].forEach.call($('tabbar').children, function (b) { if (b.dataset.t === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    if (!keep && narrow.matches) window.scrollTo(0, 0);
+  }
+  $('tabbar').addEventListener('click', function (ev) { var b = ev.target.closest('button[data-t]'); if (b) setTab(b.dataset.t); });
+  document.addEventListener('click', function (ev) {      // "Go to step 1" buttons in empty parts
+    var b = ev.target.closest('[data-go]'); if (!b) return;
+    if (narrow.matches) setTab('classes'); var el = $(b.dataset.go); if (el) setTimeout(function () { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30);
+  });
+  function paintBar() {
+    var sel = $('barcls');
+    sel.innerHTML = st.classes.map(function (c, i) { return '<option value="' + i + '"' + (i === st.cur ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('') + '<option value="add">+ Add a class</option>';
+    var g = gradeOf(cls());
+    $('bargr').innerHTML = g == null ? '<small>No grade yet</small>' : f2(g) + '%<small>' + letter(g) + ' now</small>';
+  }
+  $('barcls').addEventListener('change', function () { if (this.value === 'add') { this.value = String(st.cur); addClass(); return; } st.cur = +this.value; save(); paintAll(); });
+  try { if (matchMedia('(pointer: coarse)').matches) $('phonetip').hidden = false; } catch (e) {}
+
   function paintAll() {
     st.cur = Math.min(Math.max(0, st.cur | 0), st.classes.length - 1);
     var c = cls();
@@ -881,6 +942,8 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
     SV.state = 'loading'; paintAcct();
     call('api_appClaim', [code]).then(function (r) { put(TK, r.tok); if (!tok()) throw new Error('Use Sign in with Google to save your grades.'); toast('✓ Signed in'); return load(); }).catch(function (e) { put(TK, null); SV.state = 'out'; SV.msg = String((e && e.message) || e).replace(/^APPSIGNIN:\s*/, ''); paintAcct(); });
   }
+  var qt = /[?&]tab=(\w+)/.exec(location.search);
+  setTab(qt ? qt[1] : get('gradecalc-tab', 'classes'), true);
   paintAll();
   if (claim) { history.replaceState(null, '', location.pathname + location.search); claimCode(claim[1]); }
   else if (tok()) load();
