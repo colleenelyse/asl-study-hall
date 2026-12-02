@@ -46,11 +46,11 @@ const okEnc = e => e && e.iter >= 100000 && okStr(e.salt, 100) && okStr(e.iv, 10
 /* the teacher's proof; counts wrong guesses per address */
 async function proven(env, req, proof, st, NS) {
   const ip = req.headers.get('cf-connecting-ip') || 'unknown', failKey = NS + ':fail:' + ip;
-  const fails = +(await env.LOCKS.get(failKey) || 0);
+  let fails = 0; try { fails = +(await env.LOCKS.get(failKey) || 0); } catch (e) {}      // a storage hiccup never blocks the teacher (2026-12-02: a 500 at sign-in)
   if (fails >= MAX_FAILS) return json({ error: 'Too many wrong passwords. Wait 10 minutes and try again.' }, 429);
   let ok = false; try { ok = same(await sha256hex(b64(proof || '')), st.vhash); } catch (e) {}
-  if (!ok) { await env.LOCKS.put(failKey, String(fails + 1), { expirationTtl: FAIL_WINDOW }); return json({ error: 'The teacher password is not right.' }, 403); }
-  await env.LOCKS.delete(failKey);
+  if (!ok) { try { await env.LOCKS.put(failKey, String(fails + 1), { expirationTtl: FAIL_WINDOW }); } catch (e) {} return json({ error: 'The teacher password is not right.' }, 403); }
+  if (fails) try { await env.LOCKS.delete(failKey); } catch (e) {}
   return null;
 }
 
