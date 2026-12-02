@@ -29,7 +29,7 @@
    Saving needs the teacher password: the browser sends PBKDF2(teacherPw, vsalt) as proof; the Worker compares SHA-256 of it with vhash.
    The first save sets vsalt/vhash, only while none exists (and with the THEATRE_SETUP secret, if one is set). */
 /* first-time setup needs Colleen's setup code (given to her privately; only its SHA-256 is here), or the THEATRE_SETUP secret if one is set */
-const SETUP_SHA = '34f8cca6a9bd1ccfcf06a776a7dff687337235afa18b37051bea0f3da54b7c6b';
+const SETUP_SHA = 'd5bf77169a688d92ba2f168114d2b8c4eebf860e3bb918d59004f316e39f05d6';      // new code 2026-12-02 (Colleen could not find the October one)
 const MAX_REC = 800000;
 const MAX_PHOTO = 900000, MAX_PHOTOS = 800;      // a photo is made smaller on the iPad first (about 1280 px)      // a recorded line: about 30 seconds at most
 const MAX_FAILS = 5, FAIL_WINDOW = 600, MAX_SHOW = 8e6, MAX_TRACK = 24e6, MAX_NOTES = 300, NOTES_PER_HOUR = 60;      // a school's iPads often share one address
