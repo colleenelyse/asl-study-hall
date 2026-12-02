@@ -141,7 +141,7 @@
   T.makeSemesterPlan = makePlan;
 
   /* ---------- the two-block plan (Colleen, 2026-10-24): every class day in two blocks, every track placed in every block ---------- */
-  var minutesOf = function (d) { var t = P().term; if ((t.sip || []).indexOf(d) >= 0) return t.sipMin || 20; if (t.lateWd !== undefined && t.lateWd !== '' && parse(d).getDay() === +t.lateWd) return t.lateMin || 35; return t.minutes || 48; };
+  var minutesOf = function (d) { var t = P().term; if (T.AS && T.prod && T.prod.rehMinutes) return T.prod.rehMinutes(d); if ((t.sip || []).indexOf(d) >= 0) return t.sipMin || 20; if (t.lateWd !== undefined && t.lateWd !== '' && parse(d).getDay() === +t.lateWd) return t.lateMin || 35; return t.minutes || 48; };
   T.periodMinutes = minutesOf;
   function makePlan2(showMon, withAuditions, movieDays) {
     var RP = T.RehearsalPlan; if (!RP) return makePlan(showMon, withAuditions, movieDays);
@@ -202,15 +202,15 @@
   T.seasonView = function () {
     var p = P(), t = p.term;
     if (!t.first) return '<div class="card"><p>' + sym('📅') + 'Set the first and last day of class first (Calendar & crew).</p><button class="btn primary" data-goto="setup">Go to Calendar & crew</button></div>';
-    var mon = p.showMonday || defaultShowMonday(), withAud = !(T.show.casting && T.show.casting.posted), movie = p.movieDays === undefined ? 3 : p.movieDays, L = layout(mon, withAud, movie);
+    var mon = p.showMonday || defaultShowMonday(), withAud = !T.AS && !(T.show.casting && T.show.casting.posted), movie = T.AS ? 0 : p.movieDays === undefined ? 3 : p.movieDays, L = layout(mon, withAud, movie);
     var order = units(); order.songs.sort(function (a, b) { return b.diff - a.diff; }); order.scenes.sort(function (a, b) { return b.diff - a.diff; });
     var gen = Object.keys(p.days).filter(function (d) { return p.days[d].gen; }).length;
     return '<div class="card"><h3>' + sym('🗓️') + 'Plan the semester</h3><p class="muted">Fills every empty class day from your school calendar, for every track, before anyone is cast. You can change any day after; days you already planned stay as they are.</p>' +
       '<label class="f">Monday of show week<input type="date" id="smon" value="' + mon + '"></label>' +
-      '<label class="switch"><span>Start with the two audition weeks</span><input type="checkbox" id="saud"' + (withAud ? ' checked' : '') + '></label>' +
+      (T.AS ? '' : '<label class="switch"><span>Start with the two audition weeks</span><input type="checkbox" id="saud"' + (withAud ? ' checked' : '') + '></label>') +
       (T.RehearsalPlan ? '<label class="f">Group C (students not in a teacher room) is led by<select id="sstaff"><option value="two"' + (p.staffing !== 'mentors' ? ' selected' : '') + '>Two teachers only: task cards students already know, in sight of an adult</option><option value="mentors"' + (p.staffing === 'mentors' ? ' selected' : '') + '>Trained Company Mentors</option></select></label>' +
         '<p class="muted small">Each day runs in two blocks (or one on short days): two teacher rooms and Group C, every track placed in every block, the weekday themes (Monday Character, Tuesday Music, Wednesday Scenes, Thursday Dance, Friday Perform), no track doing the same kind of work three days in a row, and a weekly crew day for all but the leads. Period lengths come from Calendar & crew.</p>' : '') +
-      '<label class="f">🎬 Watch the movie: class periods, right after day one <span class="muted small">(about 98 minutes; 0 to skip)</span><input id="smov" inputmode="numeric" value="' + movie + '" style="width:90px"></label>' +
+      (T.AS ? '' : '<label class="f">🎬 Watch the movie: class periods, right after day one <span class="muted small">(about 98 minutes; 0 to skip)</span><input id="smov" inputmode="numeric" value="' + movie + '" style="width:90px"></label>') +
       '<details style="margin:6px 0"><summary class="btn quiet small">Teaching order: hardest first</summary><p class="muted small">Taught in this order, and the hardest ones come back on Wednesdays as easier things are added.</p><p class="small"><b>Songs:</b> ' + order.songs.map(function (x) { return esc(x.title); }).join(' → ') + '</p><p class="small"><b>Scenes:</b> ' + order.scenes.map(function (x) { return 'Scene ' + x.num; }).join(' → ') + '</p></details>' +
       '<table class="tbl" style="margin:8px 0"><tbody>' +
       '<tr><td>Audition weeks</td><td>' + L.auditions.length + ' days</td><td class="muted small">' + (L.auditions[0] ? esc(X().dayName(L.auditions[0], true)) + ' – ' + esc(X().dayName(L.auditions[L.auditions.length - 1], true)) : '') + '</td></tr>' +
@@ -227,9 +227,9 @@
     b.onclick = function () {
       var mon = document.getElementById('smon').value; if (!mon || parse(mon).getDay() !== 1) { T.toast('Pick the Monday of show week.'); return; }
       p.showMonday = mon;
-      p.movieDays = Math.max(0, Math.min(6, +document.getElementById('smov').value || 0));
+      p.movieDays = T.AS ? 0 : Math.max(0, Math.min(6, +document.getElementById('smov').value || 0));
       var st = document.getElementById('sstaff'); if (st) p.staffing = st.value;
-      var n = (T.RehearsalPlan ? makePlan2 : makePlan)(mon, document.getElementById('saud').checked, p.movieDays);
+      var n = (T.RehearsalPlan ? makePlan2 : makePlan)(mon, !T.AS && document.getElementById('saud').checked, p.movieDays);
       T.saveShow(n + ' days planned').then(redraw);
     };
     var c = document.getElementById('sclear'); if (c) c.onclick = function () { if (!confirm('Clear every day the semester plan made? Days you planned yourself stay.')) return; Object.keys(p.days).forEach(function (d) { if (p.days[d].gen) delete p.days[d]; }); T.saveShow('Cleared').then(redraw); };
@@ -289,7 +289,7 @@
     var sw = canAll && me ? '<label class="switch card"><span><b>Show everyone</b><br><span class="muted small">Everything happening each day, not just ' + esc(T.me.name) + '’s part</span></span><input type="checkbox" id="calall"' + (all ? ' checked' : '') + '></label>' : '';
     app.innerHTML = '<h2>' + sym('🗓️') + (T.pass ? 'Calendar' : 'My calendar') + '</h2>' + sw + (!days.length ? '<div class="card"><p>Your teacher has not shown the next weeks yet.</p></div>' :
       all ? days.map(function (d) { return T.dayBoard(d, T.pass.who === 'parent'); }).join('') :
-      days.map(function (d) { var j = T.prodTask(me, d); return '<div class="card row" style="margin-bottom:8px"><b style="min-width:150px">' + esc(X().dayName(d)) + '</b><span class="grow">' + sym(j.icon) + esc(j.text) + '</span>' + (j.href && !T.pass ? '<a class="btn small" href="' + j.href + '">Start</a>' : '') + '</div>'; }).join(''));
+      days.map(function (d) { var j = T.prodTask(me, d); return '<div class="card row" style="margin-bottom:8px"><b style="min-width:150px">' + esc(X().dayName(d)) + (X().timeText(d) ? '<br><span class="muted small">' + X().timeText(d) + '</span>' : '') + '</b><span class="grow">' + sym(j.icon) + esc(j.text) + '</span>' + (j.href && !T.pass ? '<a class="btn small" href="' + j.href + '">Start</a>' : '') + '</div>'; }).join(''));
     var c = document.getElementById('calall'); if (c) c.onchange = function () { T.ls('calAll', c.checked); T.studentPages.calendar(); };
   };
 

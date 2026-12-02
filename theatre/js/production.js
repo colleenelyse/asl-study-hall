@@ -44,9 +44,18 @@
   function dayName(s, short) { return parse(s).toLocaleDateString('en-US', short ? { weekday: 'short', month: 'short', day: 'numeric' } : { weekday: 'long', month: 'long', day: 'numeric' }); }
   T.prodDay = dayName;
   /* class days: Monday to Friday from the first day to the last, minus the days off */
-  function isClassDay(s) { var t = P().term, w = parse(s).getDay(); return !!t.first && s >= t.first && s <= t.last && w > 0 && w < 6 && t.off.indexOf(s) < 0; }
+  /* an after-school show (T.AS) rehearses on the weekdays the director picks, each with its own times: term.week = { 1: { from: '15:30', to: '18:00' }, … } */
+  var DAYS7 = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  function rehTime(s) { var wk = P().term.week; return T.AS && wk ? wk[parse(s).getDay()] || null : null; }
+  var mins = function (hm) { var a = String(hm || '').split(':'); return +a[0] * 60 + (+a[1] || 0); };
+  function rehMinutes(s) { var r = rehTime(s); var m = r ? mins(r.to) - mins(r.from) : 0; return m >= 15 ? m : 120; }
+  function clock(hm) { var m = mins(hm), h = Math.floor(m / 60), mm = m % 60; return ((h + 11) % 12 + 1) + (mm ? ':' + pad(mm) : '') + (h < 12 ? ' AM' : ' PM'); }
+  function timeText(s) { var r = rehTime(s); return r && r.from && r.to ? clock(r.from) + '–' + clock(r.to) : ''; }
+  T.rehTimeText = timeText;
+  var tt = function (s) { var x = timeText(s); return x ? ' <span class="muted">· ' + x + '</span>' : ''; };
+  function isClassDay(s) { var t = P().term, w = parse(s).getDay(); return !!t.first && s >= t.first && s <= t.last && (T.AS && t.week ? !!t.week[w] : w > 0 && w < 6) && t.off.indexOf(s) < 0; }
   function classDays() { var t = P().term, out = []; if (!t.first || !t.last) return out; for (var s = t.first; s <= t.last && out.length < 400; s = addDays(s, 1)) if (isClassDay(s)) out.push(s); return out; }
-  function weekDays(mon) { var out = []; for (var i = 0; i < 5; i++) out.push(addDays(mon, i)); return out; }
+  function weekDays(mon) { var out = []; for (var i = 0; i < (T.AS ? 7 : 5); i++) out.push(addDays(mon, i)); return out; }
   var shown = function (s) { return P().shown.indexOf(monday(s)) >= 0; };
 
   /* no-school dates pasted from a district calendar: one per line (or comma), ranges with a dash or "to".
@@ -216,7 +225,7 @@
   }
   T.prodTask = task;
   /* shared with season.js (the semester plan and track calendars) */
-  T.prod = { groupChars: groupChars, classDays: classDays, isClassDay: isClassDay, plan: plan, newGroup: newGroup, focus: focus, groupName: groupName, monday: monday, addDays: addDays, dayName: dayName, today: today, bookingsOn: function (s) { return (P().bookings || []).filter(function (b) { return b.date === s; }); } };
+  T.prod = { rehMinutes: rehMinutes, timeText: timeText, groupChars: groupChars, classDays: classDays, isClassDay: isClassDay, plan: plan, newGroup: newGroup, focus: focus, groupName: groupName, monday: monday, addDays: addDays, dayName: dayName, today: today, bookingsOn: function (s) { return (P().bookings || []).filter(function (b) { return b.date === s; }); } };
 
   /* ---------- days away sent from iPads ---------- */
   /* notes from iPads: each kind has a handler (here: conflict, video; casting.js adds audition). A handler returns true when it added something.
@@ -278,6 +287,7 @@
 
   function setupView() {
     var p = P(), t = p.term, n = classDays().length;
+    if (T.AS) return asCalendar(p, t, n) + setupRest(p);
     return '<div class="card"><h2>School calendar</h2><p class="muted">Class meets every school day, Monday to Friday, from the first day to the last, except the days off.</p>' +
       '<div class="row"><label class="f grow">First day of class<input type="date" id="t1" value="' + (t.first || '') + '"></label><label class="f grow">Last day of class<input type="date" id="t2" value="' + (t.last || '') + '"></label></div>' +
       '<label class="f">Paste the district’s no-school days<textarea id="t3" placeholder="One per line. Ranges work too:&#10;9/7/2026&#10;Nov 25 – Nov 27&#10;12/21/2026 - 1/1/2027"></textarea></label>' +
@@ -289,8 +299,22 @@
       '<label class="f" style="margin:0">Late-start period (minutes)<input id="plmin" inputmode="numeric" value="' + (t.lateMin || 35) + '" style="width:90px"></label></div>' +
       '<label class="f">Early-dismissal days (shorter periods), one per line<textarea id="psip" placeholder="9/22/2027&#10;11/17/2027">' + esc((t.sip || []).join('\n')) + '</textarea></label>' +
       '<label class="f">Early-dismissal period (minutes)<input id="psmin" inputmode="numeric" value="' + (t.sipMin || 20) + '" style="width:90px"></label>' +
-      '<div class="row end"><button class="btn primary" id="tsv" data-save>Save the calendar</button></div></div>' +
-      '<div class="card"><h2>Bookings in our theatre</h2><p class="muted">Concerts, other shows, assemblies: anything that needs the stage. They show as ⚠️ on those days, so the set is never in someone’s way (or theirs in ours) during tech week.</p>' +
+      '<div class="row end"><button class="btn primary" id="tsv" data-save>Save the calendar</button></div></div>' + setupRest(p);
+  }
+  function asCalendar(p, t, n) {
+    var wk = t.week || {}, ord = [1, 2, 3, 4, 5, 6, 0];
+    return '<div class="card"><h2>Rehearsal calendar</h2><p class="muted">Rehearsals run on the days you tick, at those times, from the first rehearsal to the last, except the days off.</p>' +
+      '<div class="row"><label class="f grow">First rehearsal<input type="date" id="t1" value="' + (t.first || '') + '"></label><label class="f grow">Last rehearsal (or the last show)<input type="date" id="t2" value="' + (t.last || '') + '"></label></div>' +
+      '<h3>Rehearsal days and times</h3>' + ord.map(function (w) { var r = wk[w]; return '<div class="row" style="align-items:center;margin:4px 0"><label class="switch" style="border:0;min-width:150px;margin:0"><span>' + DAYS7[w] + '</span><input type="checkbox" data-wd="' + w + '"' + (r ? ' checked' : '') + '></label>' +
+        '<label class="f" style="margin:0">From<input type="time" data-from="' + w + '" value="' + esc((r && r.from) || '15:30') + '"></label><label class="f" style="margin:0">To<input type="time" data-to="' + w + '" value="' + esc((r && r.to) || '18:00') + '"></label></div>'; }).join('') +
+      '<label class="f">Days with no rehearsal (holidays, breaks, a school event)<textarea id="t3" placeholder="One per line. Ranges work too:&#10;12/24/2026 - 1/1/2027&#10;Jan 19"></textarea></label>' +
+      '<p class="err" id="tm"></p>' +
+      (t.off.length ? '<details><summary class="btn quiet small">' + t.off.length + ' days off saved</summary><p class="muted small">Tap one to make it a rehearsal day again.</p><div class="row">' + t.off.map(function (s) { return '<button class="btn small" data-off="' + s + '">' + esc(dayName(s, true)) + ' ✕</button>'; }).join('') + '</div></details>' : '') +
+      '<p>' + (n ? '<b>' + n + ' rehearsals</b>' : 'Set the first and last rehearsal and tick the rehearsal days.') + '</p>' +
+      '<div class="row end"><button class="btn primary" id="tsv" data-save>Save the calendar</button></div></div>';
+  }
+  function setupRest(p) {
+    return '<div class="card"><h2>Bookings in our theatre</h2><p class="muted">Concerts, other shows, assemblies: anything that needs the stage. They show as ⚠️ on those days, so the set is never in someone’s way (or theirs in ours) during tech week.</p>' +
       '<label class="f">Our theatre<input id="vn" value="' + esc(p.venueName || '') + '" placeholder="e.g. Reber Center"></label>' +
       '<label class="f">Paste bookings, one per line<textarea id="bk" placeholder="12/8/2026 Jazz Band Concert 7:30pm&#10;Dec 3 Fanfares and Carols 7pm"></textarea></label><p class="err" id="bm"></p>' +
       ((p.bookings || []).length ? '<details><summary class="btn quiet small">' + p.bookings.length + ' bookings saved</summary>' + p.bookings.slice().sort(function (a, b) { return a.date.localeCompare(b.date); }).map(function (b) { return '<div class="switch"><span><b>' + esc(dayName(b.date, true)) + '</b> ' + esc(b.text) + '</span><button class="btn small quiet" data-rmbk="' + b.id + '">Remove</button></div>'; }).join('') + '</details>' : '') +
@@ -318,9 +342,20 @@
       if (!a || !b || b < a) { m.textContent = 'Pick the first day and a last day after it.'; return; }
       var r = pasteDates(document.getElementById('t3').value, a);
       p.term.first = a; p.term.last = b;
-      var num = function (id, lo, hi, d) { var v = +document.getElementById(id).value; return v >= lo && v <= hi ? v : d; };
-      p.term.minutes = num('pmin', 15, 120, 48); p.term.lateMin = num('plmin', 10, 120, 35); p.term.sipMin = num('psmin', 5, 120, 20);
-      p.term.lateWd = document.getElementById('plate').value; p.term.sip = pasteDates(document.getElementById('psip').value, a).dates;
+      if (T.AS) {      // rehearsal days and times
+        var wk = {}, bad = '';
+        app.querySelectorAll('[data-wd]').forEach(function (c) {
+          if (!c.checked) return; var w = c.dataset.wd, f = app.querySelector('[data-from="' + w + '"]').value, to = app.querySelector('[data-to="' + w + '"]').value;
+          if (!f || !to || to <= f) bad = DAYS7[w]; else wk[w] = { from: f, to: to };
+        });
+        if (bad) { m.textContent = bad + ': the end time must be after the start time.'; return; }
+        if (!Object.keys(wk).length) { m.textContent = 'Tick at least one rehearsal day.'; return; }
+        p.term.week = wk;
+      } else {
+        var num = function (id, lo, hi, d) { var v = +document.getElementById(id).value; return v >= lo && v <= hi ? v : d; };
+        p.term.minutes = num('pmin', 15, 120, 48); p.term.lateMin = num('plmin', 10, 120, 35); p.term.sipMin = num('psmin', 5, 120, 20);
+        p.term.lateWd = document.getElementById('plate').value; p.term.sip = pasteDates(document.getElementById('psip').value, a).dates;
+      }
       r.dates.forEach(function (s) { if (p.term.off.indexOf(s) < 0) p.term.off.push(s); }); p.term.off.sort();
       T.saveShow(r.dates.length ? r.dates.length + ' days off added' : 'Calendar saved').then(function () {
         tab = 'setup'; overview();
@@ -355,10 +390,10 @@
       '<div class="card row"><label class="switch grow" style="border:0"><span><b>Show this week to Company members</b><br><span class="muted small">' + (isShown ? 'Company members can see this week on Today.' : 'Hidden: Company members see “Coming soon” for these days.') + '</span></span><input type="checkbox" id="shw"' + (isShown ? ' checked' : '') + '></label>' +
       '<a class="btn small" href="#/teacher/production/callboard/' + week + '">Call board</a></div>';
     return h + weekDays(week).map(function (s) {
-      if (!isClassDay(s)) return '<div class="card" style="opacity:.6">' + esc(dayName(s)) + ' · ' + (p.term.off.indexOf(s) >= 0 ? 'No school' : 'Not a class day') + '</div>';
+      if (!isClassDay(s)) return '<div class="card" style="opacity:.6">' + esc(dayName(s)) + ' · ' + (p.term.off.indexOf(s) >= 0 ? (T.AS ? 'No rehearsal' : 'No school') : (T.AS ? 'No rehearsal' : 'Not a class day')) + '</div>';
       var r = plan(s), n = { stage: 0, crew: 0, practice: 0, away: 0, custom: 0, off: 0, trip: 0, watch: 0 };
       people.forEach(function (a) { n[task(a, s).type]++; });
-      return '<a class="card" style="display:block;text-decoration:none;color:inherit" href="#/teacher/production/day/' + s + '"><div class="row"><b class="grow">' + esc(dayName(s)) + '</b>' + (p.attendance[s] ? '<span class="tag">attendance ✓</span>' : '') + '</div>' + bookingLine(s) +
+      return '<a class="card" style="display:block;text-decoration:none;color:inherit" href="#/teacher/production/day/' + s + '"><div class="row"><b class="grow">' + esc(dayName(s)) + tt(s) + '</b>' + (p.attendance[s] ? '<span class="tag">attendance ✓</span>' : '') + '</div>' + bookingLine(s) +
         (r && r.groups.length ? r.groups.map(function (g) { return '<div>' + sym(focus(g.focus)[1]) + esc(groupName(g)) + (g.where ? ' <span class="muted">· ' + esc(g.where) + '</span>' : '') + '</div>'; }).join('') : '<div class="muted">Not planned yet: Company members go to their crew (leads practice in the app)</div>') +
         '<div class="muted small">' + (n.trip ? n.trip + ' on the trip · ' : '') + n.stage + ' on stage · ' + n.crew + ' crew · ' + n.practice + ' practicing' + (n.custom ? ' · ' + n.custom + ' other' : '') + (n.away ? ' · <span class="err">' + n.away + ' away</span>' : '') + '</div></a>';
     }).join('');
@@ -624,7 +659,7 @@
       groups[k].push(t.type === 'custom' ? a.name + ' (' + t.text + ')' : a.name);
     });
     order.sort(function (x, y) { var rank = function (k) { return /^📱|^🙋|^🛠️|^📝/.test(k) ? 1 : 0; }; return rank(x) - rank(y); });
-    return '<div class="card"><h3>' + esc(dayName(s)) + '</h3>' + bookingLine(s) + (r && r.notes && !pub ? '<p class="muted">' + esc(r.notes) + '</p>' : '') +
+    return '<div class="card"><h3>' + esc(dayName(s)) + tt(s) + '</h3>' + bookingLine(s) + (r && r.notes && !pub ? '<p class="muted">' + esc(r.notes) + '</p>' : '') +
       (order.length ? order.map(function (k) { return '<p><b>' + esc(k) + ':</b> ' + groups[k].map(esc).join(' · ') + '</p>'; }).join('') : '<p class="muted">Nothing planned yet.</p>') + '</div>';
   }
   T.dayBoard = dayBoard;
@@ -639,10 +674,10 @@
     var days = classDays().filter(function (s) { return s >= now; }).slice(0, 15);
     var sent = (T.ls('sentAway') || []).filter(function (x) { return x.actor === me.id && x.date >= now; });
     var card = function (s, big) {
-      if (!shown(s)) return '<div class="card" style="opacity:.7"><b>' + esc(dayName(s)) + '</b><br><span class="muted">Coming soon</span></div>';
+      if (!shown(s)) return '<div class="card" style="opacity:.7"><b>' + esc(dayName(s)) + tt(s) + '</b><br><span class="muted">Coming soon</span></div>';
       var t = task(me, s), r = plan(s), pend = !away(me, s) && sent.some(function (x) { return x.date === s; });
       return '<div class="card"' + (big ? ' style="border:3px solid ' + T.color(me.chars[0]) + '"' : '') + '>' + (big ? '<span class="tag">' + (s === now ? 'Today' : 'Next class') + '</span>' : '') +
-        '<h3 style="margin-top:6px">' + esc(dayName(s)) + '</h3>' + (t.blocks ? t.blocks.map(function (b, k) { return '<p style="' + (big ? 'font-size:1.2em;font-weight:700;' : '') + 'margin:6px 0"><span class="tag">Block ' + (k + 1) + '</span> ' + sym(b.icon) + esc(b.text) + (b.href && big ? ' <a class="btn small" href="' + b.href + '">Start</a>' : '') + '</p>'; }).join('') :
+        '<h3 style="margin-top:6px">' + esc(dayName(s)) + tt(s) + '</h3>' + (t.blocks ? t.blocks.map(function (b, k) { return '<p style="' + (big ? 'font-size:1.2em;font-weight:700;' : '') + 'margin:6px 0"><span class="tag">Block ' + (k + 1) + '</span> ' + sym(b.icon) + esc(b.text) + (b.href && big ? ' <a class="btn small" href="' + b.href + '">Start</a>' : '') + '</p>'; }).join('') :
           '<p style="' + (big ? 'font-size:1.35em;font-weight:700;' : '') + 'margin:4px 0">' + sym(t.icon) + esc(t.text) + '</p>') +
         (r && r.notes ? '<p class="card" style="background:var(--hi);margin:8px 0">' + sym('📌') + esc(r.notes) + '</p>' : '') +
         '<div class="row" style="margin-top:8px">' + (t.href && !(t.blocks && big) ? '<a class="btn' + (big ? ' primary' : ' small') + '" href="' + t.href + '">Start</a>' : '') +

@@ -14,6 +14,7 @@ window.DEFAULT_SHOW = {
      anyone to be able to access things, even without a @d204.lths.net email address"): this built-in cast password opens the show by itself,
      so nobody is asked for one; the teacher password is the only password, shared with anyone who will use the teacher tools */
   openCast: 'cinderella-open-to-all',
+  afterSchool: true,      // an after-school club show: rehearsal days and times instead of a bell schedule, no class supports (2026-12-02)
   lowVoices: ['topher', 'sebastian', 'jeanmichel', 'pinkleton', 'knights', 'duke', 'earl', 'sam'],
   groups: [
     { id: 'leads', name: 'Leads' }, { id: 'family', name: 'Ella’s house' }, { id: 'palace', name: 'The palace' },
@@ -69,7 +70,7 @@ window.DEFAULT_SHOW = {
   /* the whole-cast numbers the first two weeks teach (the audition weeks, Teacher › Casting › Plan the first two weeks) */
   starterSongs: { finale: '28', second: '05', opener: '01' },
 
-  theme: { id: 'storybook', color: '#3a5fa8', presents: 'Our class presents', cheer: 'Happily ever after!' },
+  theme: { id: 'storybook', color: '#3a5fa8', presents: 'Our company presents', cheer: 'Happily ever after!' },
   groupMembers: {},
   micPlot: { n: 10, pin: {} },
 

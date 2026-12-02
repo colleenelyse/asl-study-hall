@@ -138,9 +138,9 @@
      clarity"): the home page shows a few big groups; each opens a page with its own cards. Every card lives in one group. */
   var MENUS = [
     { id: 'script', icon: 'book', name: 'The script', sub: 'Import it, read it, who is on stage when' },
-    { id: 'people', icon: 'star', name: 'Casting and the cast', sub: 'Sign-ups, callbacks, the cast list' },
-    { id: 'rehearse', icon: 'sched', name: 'Rehearsals', sub: 'The plan, attendance, progress, warmups, bows, partner classes' },
-    { id: 'music', icon: 'songs', name: 'Music and voices', sub: 'Tracks, ElevenLabs voices, lines for AAC' },
+    { id: 'people', icon: 'star', name: 'Casting and the cast', sub: T.AS ? 'Sign-ups, callbacks, the cast list, announcements' : 'Sign-ups, callbacks, the cast list' },
+    { id: 'rehearse', icon: 'sched', name: 'Rehearsals', sub: T.AS ? 'The plan, attendance, progress' : 'The plan, attendance, progress, warmups, bows, partner classes' },
+    { id: 'music', icon: 'songs', name: 'Music and voices', sub: T.AS ? 'Tracks and ElevenLabs voices' : 'Tracks, ElevenLabs voices, lines for AAC' },
     { id: 'tech', icon: 'bulb', name: 'Tech and the show', sub: 'Cues, stage manager script, mics, open captions' },
     { id: 'costumes', icon: 'shirt', name: 'Costumes', sub: 'Costumes and sizes' },
     { id: 'family', icon: 'hand', name: 'Families and helpers', sub: 'Family portal, announcements, emails, volunteers, Tech Week Crew' },
@@ -206,12 +206,13 @@
       ['people', t('#/teacher/casting', 'star', 'Casting', 'Sign-ups, callbacks, cast list')],
       ['rehearse', t('#/teacher/production', 'sched', 'Production', 'Rehearsals, who is called, attendance')],
       ['app', t('#/teacher/passwords', 'lock', 'Passwords & backup', 'Change, download, restore')],
-    ].filter(function (x) { return x[1]; });
+    ].filter(function (x) { return x[1] && !(T.AS && /#\/teacher\/(partners|aac|react|family|emails|crew|volunteers|set|profiles|bows)'/.test(x[1].replace(/"/g, "'"))); });
+    if (T.AS) all.forEach(function (x) { if (x[0] === 'family') x[0] = 'people'; });      // an after-school show: announcements sit with the cast; no family pages
     lastAll = all;
     app.innerHTML = T.showBanner() + '<p class="card small" id="reread"' + (T.show.script && T.Pages && T.Pages.ready() && T.show.script.reader !== ScriptParser.VERSION ? '' : ' hidden') + '>' + sym('🔄') + 'Updating how the script is read…</p><p class="muted">Last saved ' + (T.saved.updated ? new Date(T.saved.updated).toLocaleString() : 'never') + '</p>' + (T.sizeReminder ? T.sizeReminder('home') : '') + (T.readyList ? T.readyList() : '') + '<div class="tiles">' + MENUS.map(function (m) { return menuTile(m, all); }).join('') +
       '</div><p class="center" style="margin-top:20px"><a class="btn" href="#/who">See it as a Company member</a></p>';
-    if (T.portalMigrate) T.portalMigrate();      // portal.js: the full dress moved to Wed Dec 8 (once)
-    if (T.syncReminders) setTimeout(function () { T.syncReminders().catch(function () {}); if (T.reminderPrompt) T.reminderPrompt(); }, 1500);      // mail.js: reminder emails (asks for the teacher's OK first), to the school-account script
+    if (T.portalMigrate && !T.AS) T.portalMigrate();      // portal.js: the full dress moved to Wed Dec 8 (once)
+    if (T.syncReminders && !T.AS) setTimeout(function () { T.syncReminders().catch(function () {}); if (T.reminderPrompt) T.reminderPrompt(); }, 1500);      // mail.js: reminder emails (asks for the teacher's OK first), to the school-account script
     if (T.portalWaiting) T.portalWaiting().then(function (n) { var el = document.getElementById('famwait'); if (n && el) el.textContent = n + ' new family form' + (n === 1 ? '' : 's') + ' waiting'; });
   }
 
@@ -567,19 +568,19 @@
     var d = dialog('<h2>' + (isNew ? 'Add an actor' : 'Edit actor') + '</h2>' +
       '<div class="row">' + '<span id="ph">' + T.face(a, 80) + '</span><label class="btn small">Photo<input type="file" accept="image/*" id="pf" hidden></label><button class="btn small quiet" id="pr">No photo</button></div>' +
       '<label class="f">Name<input id="nm" value="' + esc(a.name) + '" autocomplete="off"></label>' +
-      '<div class="switch"><span><b>In the Company</b></span><div class="seg" id="co">' + [['artist', 'Artist'], ['mentor', 'Mentor'], ['', 'Not set']].map(function (o) { return '<button type="button" data-co="' + o[0] + '" aria-pressed="' + ((a.company || '') === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div>' +
-      '<label class="f">School email (for Sign in with Google)<input id="em" type="email" autocomplete="off" autocapitalize="off" placeholder="' + (a.emailHash ? 'saved (' + esc(a.emailHint || 'hidden') + '): type a new one to change it' : 'e.g. jsmith@school.org') + '"></label>' +
+      (T.AS ? '' : '<div class="switch"><span><b>In the Company</b></span><div class="seg" id="co">' + [['artist', 'Artist'], ['mentor', 'Mentor'], ['', 'Not set']].map(function (o) { return '<button type="button" data-co="' + o[0] + '" aria-pressed="' + ((a.company || '') === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div>') +
+      (T.AS ? '' : '<label class="f">School email (for Sign in with Google)<input id="em" type="email" autocomplete="off" autocapitalize="off" placeholder="' + (a.emailHash ? 'saved (' + esc(a.emailHint || 'hidden') + '): type a new one to change it' : 'e.g. jsmith@school.org') + '"></label>') +
       (a.emailHash ? '<label class="switch"><span>Remove the saved school email</span><input type="checkbox" id="emx"></label>' : '') +
       '<label class="f">Sizes, for costume shopping (optional)<input id="sz" value="' + esc(a.sizes || '') + '" placeholder="e.g. shirt M, pants 10, shoes 7"></label>' +
-      '<label class="switch"><span><b>Guest</b> (not in the class, e.g. a dancer who joins for tech week): only on run-through, tech, dress and show days, or days you call them</span><input type="checkbox" id="gu"' + (a.guest ? ' checked' : '') + '></label>' +
+      (T.AS ? '' : '<label class="switch"><span><b>Guest</b> (not in the class, e.g. a dancer who joins for tech week): only on run-through, tech, dress and show days, or days you call them</span><input type="checkbox" id="gu"' + (a.guest ? ' checked' : '') + '></label>') +
       '<p><b>Plays</b></p><div style="max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:4px 10px">' + O.characters.map(function (c) {
         return '<label class="switch"><span>' + T.chip(c.id) + '</span><input type="checkbox" value="' + c.id + '"' + (a.chars.indexOf(c.id) >= 0 ? ' checked' : '') + '></label>';
       }).join('') + '</div>' +
       '<p style="margin-top:14px"><b>Practice Lines for this actor</b></p>' +
       '<div class="switch"><span>My line on the screen</span>' + seg('show', [['auto', 'Fade'], ['line', 'Show'], ['hint', 'Hint'], ['hidden', 'Hide']]) + '</div>' +
-      sw('echo', 'Echo first (the app says the line, then the actor repeats it)') +
+      (T.AS ? '' : sw('echo', 'Echo first (the app says the line, then the actor repeats it)') +
       sw('didIt', '“I did it” button instead of the microphone (AAC, sign, or no mic)') +
-      sw('sayForMe', 'Allow “Say it for me”') +
+      sw('sayForMe', 'Allow “Say it for me”')) +
       '<div class="switch"><span>How close it must be</span>' + seg('strict', [['loose', 'Loose'], ['medium', 'Medium'], ['exact', 'Exact']]) + '</div>' +
       '<div class="row end" style="margin-top:14px">' + (isNew ? '' : '<button class="btn quiet" id="del">Remove</button><span class="grow"></span>') + '<button class="btn" id="cn">Cancel</button><button class="btn primary" id="ok" data-save>Save</button></div>');
     d.querySelectorAll('#co button').forEach(function (b) { b.onclick = function () { if (b.dataset.co) a.company = b.dataset.co; else delete a.company; d.querySelectorAll('#co button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); }; });
@@ -592,11 +593,11 @@
     if (!isNew) d.querySelector('#del').onclick = function () { if (!confirm('Remove ' + a.name + ' from the cast?')) return; T.show.cast = cast.filter(function (c) { return c.id !== a.id; }); save().then(function () { d.close(); castPage(); }); };
     d.querySelector('#ok').onclick = function () {
       a.name = d.querySelector('#nm').value.trim();
-      if (d.querySelector('#gu').checked) a.guest = true; else delete a.guest;
+      var gu = d.querySelector('#gu'); if (gu) { if (gu.checked) a.guest = true; else delete a.guest; }
       a.sizes = d.querySelector('#sz').value.trim(); if (!a.sizes) delete a.sizes;
       a.chars = Array.from(d.querySelectorAll('input[type=checkbox][value]:checked')).map(function (x) { return x.value; });
       if (!a.name) { T.toast('Type a name.'); return; }
-      var em = d.querySelector('#em').value.trim(), rm = d.querySelector('#emx');
+      var em = d.querySelector('#em') ? d.querySelector('#em').value.trim() : '', rm = d.querySelector('#emx');
       if (em && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { T.toast('That email does not look right.'); return; }
       if (rm && rm.checked) { delete a.emailHash; delete a.emailHint; }
       (em ? T.emailHash(em).then(function (h) { a.emailHash = h; a.emailHint = emailHint(em); }) : Promise.resolve()).then(function () {
@@ -1913,7 +1914,7 @@
 
   /* ---------- Passwords & backup ---------- */
   function passwordsPage() {
-    if (T.OPEN) setTimeout(function () { ['sif', 'cf'].forEach(function (id) { var e = document.getElementById(id); if (e) e.hidden = true; }); }, 0);      // an open show: no cast password, no school sign-in
+    if (T.OPEN) setTimeout(function () { ['sif', 'cf', 'pwlist'].forEach(function (id) { var e = document.getElementById(id); if (e) e.hidden = true; }); }, 0);      // an open show: no cast password, no school sign-in
     T.setBar('Passwords & backup', '#/teacher');
     setTimeout(function () {
       var f = document.getElementById('sif'); if (!f) return;

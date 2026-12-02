@@ -247,6 +247,7 @@
       else if (D.warmup === 'company') blocks = [{ b: 1, from: 13, to: 27 }, { b: 2, from: 29, to: 42 }];
       else if (day.wd === 4) blocks = [{ b: 1, from: 12, to: 26 }, { b: 2, from: 28, to: 40 }];
       else blocks = [{ b: 1, from: 10, to: 25 }, { b: 2, from: 27, to: 41 }];
+      if (day.min > 48) { var grow = day.min / 48; blocks = blocks.map(function (bl) { return { b: bl.b, from: Math.round(bl.from * grow), to: Math.round(bl.to * grow) }; }); }      // a longer rehearsal (after school): the same two blocks, stretched to fill it
       D.blocks = blocks;
       var rooms = [], groupC = [];
       var len = function (bl) { return bl.to - bl.from; };
@@ -276,7 +277,7 @@
         } else { runSet = worked; runTitle = 'Full out: this week’s work in show order'; }
         runSet = runSet.filter(function (p, k, a) { return a.indexOf(p) === k; }).sort(function (a, b) { return a.order - b.order; });
         /* keep what fits in about 24 minutes of running (a song or scene takes about 1.5 times its length with entrances) */
-        var t = 0, keep = []; runSet.forEach(function (p) { var m = (p.type === 'scene' ? p.min : p.min) * 1.5; if (t + m <= 24 || !keep.length) { keep.push(p); t += m; } });
+        var t = 0, keep = []; runSet.forEach(function (p) { var m = (p.type === 'scene' ? p.min : p.min) * 1.5; if (t + m <= 24 * Math.max(1, day.min / 48) || !keep.length) { keep.push(p); t += m; } });
         var ppl = []; keep.forEach(function (p) { p.people.forEach(function (c) { if (ppl.indexOf(c) < 0) ppl.push(c); }); });
         keep.forEach(function (p) { if (p.type === 'scene') { p.done += p.min * 2; p.last = i; } else { p.done += p.min * 1.5; p.last = i; } });
         D.kind = 'friday'; D.title = runTitle;

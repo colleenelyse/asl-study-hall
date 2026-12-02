@@ -174,7 +174,7 @@
   }
 
   /* ---------- preferences (this iPad) ---------- */
-  var DEF_PREFS = { size: 1, contrast: false, theme: 'auto', rate: 1, symbols: true, motion: true, font: 'atkinson', spacing: 'normal', lines: 'normal', accent: '', tint: '' };
+  var DEF_PREFS = { size: 1, contrast: false, theme: 'auto', rate: 1, symbols: !(window.DEFAULT_SHOW && window.DEFAULT_SHOW.afterSchool), motion: true, font: 'atkinson', spacing: 'normal', lines: 'normal', accent: '', tint: '' };
   T.prefs = Object.assign({}, DEF_PREFS, ls('prefs') || {});
   /* reading fonts: Atkinson Hyperlegible (made for low vision), Lexend (made for reading fluency), Andika (made for new readers), Comic Neue, the device's own */
   var FONTS = { atkinson: ["'Atkinson Hyperlegible'", "'Lexend'"], lexend: ["'Lexend'", "'Lexend'"], andika: ["'Andika'", "'Andika'"], comic: ["'Comic Neue'", "'Comic Neue'"], system: ['system-ui', 'system-ui'] };
@@ -450,6 +450,30 @@
 
   /* ---------- Unlock ---------- */
   T.OPEN = (window.DEFAULT_SHOW && window.DEFAULT_SHOW.openCast) || null;      // an open show: no cast password to type (show-cinderella.js)
+  T.AS = !!(window.DEFAULT_SHOW && window.DEFAULT_SHOW.afterSchool);      // an after-school show (show-cinderella.js): rehearsal times, no class supports, plain wording
+
+  /* an after-school show speaks plainly: cast members, the director, rehearsals (not Company members, the teacher, class days).
+     Every bit of app text is reworded as it appears; the script, the lyrics and anything typed are never touched. */
+  if (T.AS) (function () {
+    var W = [[/\bCompany Mentors\b/g, 'cast leaders'], [/\bCompany Mentor\b/g, 'cast leader'], [/\bwhole period\b/g, 'whole rehearsal'], [/\bPeriod lengths\b/g, 'Rehearsal times'], [/\bCompany members\b/g, 'cast members'], [/\bCompany member\b/g, 'cast member'], [/\b(the|The|whole|our|Our) Company\b/g, '$1 cast'],
+      [/\bTeacher mode\b/g, 'Director mode'], [/\bteachers\b/g, 'directors'], [/\bTeachers\b/g, 'Directors'], [/\bteacher\b/g, 'director'], [/\bTeacher\b/g, 'Director'],
+      [/\bclass days\b/g, 'rehearsal days'], [/\bclass day\b/g, 'rehearsal day'], [/\bClass days\b/g, 'Rehearsal days'], [/\bNext class\b/g, 'Next rehearsal'],
+      [/\bin class\b/g, 'at rehearsal'], [/\bclass periods?\b/g, 'rehearsals'], [/\bclass (list|roster)\b/g, 'cast list'], [/\b(the|your|our) class\b/g, '$1 cast'],
+      [/\bschool calendar\b/g, 'rehearsal calendar'], [/\bNo school\b/g, 'No rehearsal'], [/\bclass\b/g, 'rehearsal'], [/\bClass\b/g, 'Rehearsal'],
+      [/\bstudents\b/g, 'cast members'], [/\bstudent\b/g, 'cast member'], [/\bStudents\b/g, 'Cast members'], [/\bStudent\b/g, 'Cast member']];
+    var SKIP = '.lyrics,.lyric,.bow-lyric,.pages,.pdfpage,.pline,.script,.say,.text,.ls-line,.ls-text,textarea,input,script,style,[contenteditable],.nowords';
+    var fix = function (t) { var v = t.nodeValue, o = v; if (!/[A-Za-z]/.test(v)) return; W.forEach(function (w) { v = v.replace(w[0], w[1]); }); if (v !== o) t.nodeValue = v; };
+    var walk = function (n) {
+      if (n.nodeType === 3) { if (!(n.parentElement && n.parentElement.closest(SKIP))) fix(n); return; }
+      if (n.nodeType !== 1) return;
+      ['placeholder', 'title', 'aria-label'].forEach(function (k) { var v = n.getAttribute(k); if (v) { var o = v; W.forEach(function (w) { v = v.replace(w[0], w[1]); }); if (v !== o) n.setAttribute(k, v); } });
+      if (n.matches(SKIP)) return;
+      for (var c = n.firstChild; c; c = c.nextSibling) walk(c);
+    };
+    T.asWords = walk;
+    var start = function () { walk(document.body); new MutationObserver(function (ms) { ms.forEach(function (m) { m.addedNodes.forEach(walk); }); }).observe(document.body, { childList: true, subtree: true }); };
+    if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+  })();
   function unlockPage() {
     setBar('Theatre');
     if (!T.saved) {
@@ -629,12 +653,12 @@
       tile('#/lines', 'lines', 'Practice Lines', 'Listen and say my lines') +
       tile('#/songs', 'songs', 'My Songs', 'Sing with the tracks') +
       tile('#/costumes', 'shirt', 'My Costumes', 'What I wear') +
-      (T.shopTile && T.shopTile() ? tile('#/shop', 'shirt', 'Shopping list', T.shopTile()) : '') +
+      (!T.AS && T.shopTile && T.shopTile() ? tile('#/shop', 'shirt', 'Shopping list', T.shopTile()) : '') +
       (T.photosTile && T.photosTile() ? tile('#/photos', 'camera', 'Costume photos', T.photosTile()) : '') +
-      tile('#/react', 'star', 'React to That!', 'Practice reacting') +
-      (T.studentPages && T.studentPages.bow ? tile('#/bow', 'star', 'My bow', 'The curtain call') : '') +
-      (T.aacTile && T.aacTile() ? tile('#/aac', 'speak', 'My AAC lines', 'Sound files for my device') : '') +
-      (pw === 'parent' ? tile('#/help', 'hand', 'Volunteer and donate', 'What the show needs') : '') +
+      (T.AS ? '' : tile('#/react', 'star', 'React to That!', 'Practice reacting')) +
+      (!T.AS && T.studentPages && T.studentPages.bow ? tile('#/bow', 'star', 'My bow', 'The curtain call') : '') +
+      (!T.AS && T.aacTile && T.aacTile() ? tile('#/aac', 'speak', 'My AAC lines', 'Sound files for my device') : '') +
+      (pw === 'parent' && !T.AS ? tile('#/help', 'hand', 'Volunteer and donate', 'What the show needs') : '') +
       tile('#/story', 'book', 'The Story', 'What happens') +
       (T.Pages && T.Pages.ready() ? tile('#/script', 'book', 'The Script', 'The real pages, with my notes') : '') +
       (T.Pages && T.Pages.ready() && T.me.chars.length ? tile('#/print', 'print', 'My script', 'Print it with my highlights') : '') +
@@ -1376,14 +1400,14 @@
         var ids = who(s), mine = ids.filter(function (id) { return T.me.chars.indexOf(id) >= 0; });
         return '<div class="card" data-s="' + s.id + '"' + (mine.length ? ' style="border-left:10px solid ' + color(mine[0]) + '"' : '') + '><div class="row"><h3 class="grow">' + sym(SCENE_SYM[s.icon] || '🎬') + 'Scene ' + s.num + ': ' + esc(s.place) + '</h3><button class="btn small noprint" data-read="' + s.id + '">' + icon('speak') + 'Read</button></div>' +
           '<p class="muted small">' + esc(s.when) + (mine.length ? ' · <span class="tag">You are in this scene</span>' : '') + '</p><p>' + esc(s.story) + '</p>' +
-          (s.sensory && s.sensory.length ? '<p class="small"><b>' + sym('⚠️') + 'Heads up:</b> ' + s.sensory.map(esc).join(' · ') + '</p>' : '') +
+          (!T.AS && s.sensory && s.sensory.length ? '<p class="small"><b>' + sym('⚠️') + 'Heads up:</b> ' + s.sensory.map(esc).join(' · ') + '</p>' : '') +
           '<div>' + ids.map(chip).join('') + '</div></div>';
       }).join('') +
       '<h2 id="who-is-who" style="margin-top:28px">Who is who</h2><div class="grid">' + O().characters.map(function (c) {
         return '<div class="card"' + (T.me.chars.indexOf(c.id) >= 0 ? ' style="border:3px solid ' + color(c.id) + '"' : '') + '>' + chip(c.id) + '<p>' + esc(c.desc) + '</p></div>';
       }).join('') + '</div>';
     var reading = 0;
-    var text = function (s) { return 'Scene ' + s.num + '. ' + s.place + '. ' + s.story + (s.sensory && s.sensory.length ? ' Heads up: ' + s.sensory.join('. ') + '.' : ''); };
+    var text = function (s) { return 'Scene ' + s.num + '. ' + s.place + '. ' + s.story + (!T.AS && s.sensory && s.sensory.length ? ' Heads up: ' + s.sensory.join('. ') + '.' : ''); };
     app.querySelectorAll('[data-read]').forEach(function (b) { b.onclick = function () { var r = ++reading; Speech.stop(); var s = sceneById(b.dataset.read); if (r === reading) Speech.say(text(s)); }; });
     document.getElementById('readall').onclick = function () {
       var r = ++reading; Speech.stop();

@@ -62,12 +62,12 @@
     /* the families' conflict notes: loaded at most once a minute, then this page is redrawn in place. (2026-12-02: it used to open the whole page
        again, which loaded the notes again, round and round: the page jumped to the top many times a second, could not be scrolled, and its
        buttons were replaced before a click landed.) */
-    if (T.loadConflictNotes && Date.now() - cfAt > 60000) { cfAt = Date.now(); T.loadConflictNotes().then(function () { if (/^#\/teacher\/casting\/?$/.test(location.hash) && !document.querySelector('dialog[open]')) { var y = window.scrollY; overview(); window.scrollTo(0, y); } }).catch(function () {}); }      // the families' words about each conflict
+    if (T.loadConflictNotes && !T.AS && Date.now() - cfAt > 60000) { cfAt = Date.now(); T.loadConflictNotes().then(function () { if (/^#\/teacher\/casting\/?$/.test(location.hash) && !document.querySelector('dialog[open]')) { var y = window.scrollY; overview(); window.scrollTo(0, y); } }).catch(function () {}); }      // the families' words about each conflict
   };
   function overview() {
     T.setBar('Casting', '#/teacher');
-    var c = C(), tabs = (SIGNUPS ? [['signups', 'Sign-ups']] : []).concat([['notes', 'Audition notes'], ['callbacks', 'Callbacks'], ['cast', 'Cast list'], ['double', 'Doubling'], ['start', 'First two weeks']]);
-    if (!SIGNUPS && tab === 'signups') tab = 'notes';
+    var c = C(), tabs = (SIGNUPS ? [['signups', 'Sign-ups']] : []).concat([['notes', 'Audition notes'], ['callbacks', 'Callbacks'], ['cast', 'Cast list'], ['double', 'Doubling']].concat(T.AS ? [] : [['start', 'First two weeks']]));
+    if ((!SIGNUPS && tab === 'signups') || (T.AS && tab === 'start')) tab = 'notes';
     var h = '<div class="row noprint" style="margin-bottom:14px"><div class="seg">' + tabs.map(function (t) { return '<button data-v="' + t[0] + '" aria-pressed="' + (tab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div></div>';
     if (!students().length) h += '<p class="card">' + sym('📋') + '<b>Casting starts from your class roster.</b> Paste it in Teacher mode › Casting and the cast › Cast › Paste a class list, and every tab here fills in with your Company members.</p>';
     h += { signups: signupsView, notes: notesView, callbacks: callbacksView, cast: castView, start: startView, double: function () { return T.doublingView(); } }[tab]();
@@ -77,8 +77,8 @@
     app.querySelectorAll('[data-stu]').forEach(function (el) { el.onclick = function () { T.go('#/teacher/casting/student/' + el.dataset.stu); }; });
   }
   /* show-week conflicts from families (portal.js; Colleen 2026-10-25: decide case by case, but "make it known to the team when casting") */
-  var cf = function (a) { return T.conflictBadge ? T.conflictBadge(a.id) : ''; }, cfm = function (a) { return T.conflictMark ? T.conflictMark(a.id) : ''; };
-  var cfWarn = function (id) { var a = actor(id), t = T.conflictText && T.conflictText(id); if (a && t) T.toast('⚠️ ' + a.name + ' has a show-week conflict: ' + t, 7000); };
+  var cf = function (a) { return T.conflictBadge && !T.AS ? T.conflictBadge(a.id) : ''; }, cfm = function (a) { return T.conflictMark && !T.AS ? T.conflictMark(a.id) : ''; };
+  var cfWarn = function (id) { var a = actor(id), t = !T.AS && T.conflictText && T.conflictText(id); if (a && t) T.toast('⚠️ ' + a.name + ' has a show-week conflict: ' + t, 7000); };
   var chips = function (ids) { return ids.map(function (id) { return T.charById(id) ? T.chip(id) : ''; }).join(''); };
   var comfortTxt = function (s) { var w = { yes: 'yes', maybe: 'maybe', notyet: 'not yet' }; return 'Lines: ' + w[s.lines] + ' · Solo singing: ' + w[s.solo] + ' · Dancing: ' + w[s.dance]; };
 
@@ -232,7 +232,7 @@
     if (!Object.keys(d).length) list.forEach(function (a) { (a.chars || []).forEach(function (ch) { (d[ch] = d[ch] || []).push(a.id); }); });      // start from the roles students already have
     var roleOf = function (a) { return Object.keys(d).filter(function (ch) { return d[ch].indexOf(a.id) >= 0; }); };
     var none = list.filter(function (a) { return !roleOf(a).length; });
-    return (T.conflictSummary ? T.conflictSummary() : '') + '<div class="card"><p>' + (c.posted ? sym('✅') + 'Posted ' + new Date(c.posted).toLocaleDateString() + '. Changes here go to Company members when you post again.' : 'This is a draft. Company members see it only when you post it.') + '</p>' +
+    return (T.conflictSummary && !T.AS ? T.conflictSummary() : '') + '<div class="card"><p>' + (c.posted ? sym('✅') + 'Posted ' + new Date(c.posted).toLocaleDateString() + '. Changes here go to Company members when you post again.' : 'This is a draft. Company members see it only when you post it.') + '</p>' +
       '<div class="row"><button class="btn" id="auto">Fill in a draft for me</button><button class="btn" id="ens">Put everyone without a role in the ensemble</button><span class="grow"></span><button class="btn primary" id="post" data-save>Post the cast list</button></div>' +
       (none.length ? '<p class="err" style="margin-top:10px">' + none.length + ' student' + (none.length === 1 ? '' : 's') + ' without a role: ' + none.map(function (a) { return esc(a.name); }).join(', ') + '</p>' : '<p style="margin-top:10px">' + sym('🎉') + '<b>Everyone has a role.</b></p>') + '</div>' +
       T.O().groups.map(function (g) {
@@ -304,7 +304,7 @@
   var SONG = function (n) { var s = T.O().songs.find(function (x) { return x.num === n; }); return s ? s.id : null; };
   function starter(movie) {
     var P = T.production(), out = [], d = P.term.first; movie = Math.max(0, movie === undefined ? (P.movieDays === undefined ? 3 : P.movieDays) : movie || 0);
-    var classDays = []; for (var i = 0; classDays.length < 10 + movie && i < 60; i++) { var s = addDays(d, i), w = parseD(s).getDay(); if (s <= P.term.last && w > 0 && w < 6 && P.term.off.indexOf(s) < 0) classDays.push(s); }
+    var classDays = []; for (var i = 0; classDays.length < 10 + movie && i < 60; i++) { var s = addDays(d, i), w = parseD(s).getDay(); if (s <= P.term.last && (T.AS && T.prod ? T.prod.isClassDay(s) : w > 0 && w < 6) && P.term.off.indexOf(s) < 0) classDays.push(s); }
     var g = function (focus, songs, where) { return { id: 'g' + Math.random().toString(36).slice(2, 8), focus: focus, scenes: [], songs: songs.filter(Boolean), everyone: true, where: where || '', only: '' }; };
     /* Colleen: teach the whole-cast numbers in week 1 and use that as the audition (time spent learning what everyone needs for the show anyway),
        starting with the finale, plus a short vocal selection each student chooses. */
