@@ -26,11 +26,12 @@
   document.body.appendChild(tabs);
   /* 2026-11-12 (Colleen: sort by Learn / Practice / Games / Check yourself): each tab is one group of the games page (#/games/learn ...);
      plain #/games (every Back button) returns to the group the student was in */
-  var last = 'learn'; try { last = localStorage.getItem('pa-grp') || 'learn'; } catch (e) {}
+  var GRP = /^(learn|practice|games|check|play)$/, last = 'learn'; try { last = localStorage.getItem('pa-grp') || 'learn'; } catch (e) {}
+  if (!GRP.test(last) || (last === 'play' && !H.classList.contains('pa-next'))) last = 'learn';      /* 'play' is the new layout's tab (next.js); back on the classic tabs it means Learn */
   function mark() {
     if (!location.hash || location.hash === '#' || location.hash === '#/' || location.hash === '#/games') { location.replace('#/games/' + last); return; }      // any link back to the welcome page or to Games goes to the student's group
     var h = location.hash, best = null, g = /^#\/games\/(\w+)/.exec(h);
-    if (g) { last = g[1]; try { localStorage.setItem('pa-grp', last); } catch (e) {} }
+    if (g && GRP.test(g[1])) { last = g[1]; try { localStorage.setItem('pa-grp', last); } catch (e) {} }
     P.tabs.forEach(function (t, i) { if (h === t[0] || h.indexOf(t[0] + '/') === 0) best = i; });
     if (best === null && !/^#\/progress/.test(h)) P.tabs.forEach(function (t, i) { if (t[0] === '#/games/' + last) best = i; });      // inside an activity: its group stays lit
     [].forEach.call(tabs.children, function (a, i) { a.classList.toggle('on', i === best); });
