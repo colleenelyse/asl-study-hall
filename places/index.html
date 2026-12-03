@@ -239,7 +239,7 @@
         onclick: function () { pick.type = t[0]; menu(); } }, [el('b', { text: t[1] })]));
     });
     var list = el('div', { class: 'list' });
-    var all = TC.puzzles.filter(function (p) { return p.format === pick.format && (pick.type === 'any' || p.type === pick.type); });
+    var all = TC.puzzles.filter(function (p) { return !p.generated && p.format === pick.format && (pick.type === 'any' || p.type === pick.type); });
     var found = all.filter(function (p) { return !(safe && TC.isMature(p)); }), hidden = all.length - found.length;
     // 2026-12-02 Colleen: "Surprise me" gives only STANDARD puzzles; special puzzles must be chosen on purpose
     var std = found.filter(function (p) { return p.style !== 'themed'; });
@@ -523,13 +523,15 @@
   // 2026-12-03: approved days come from her planning calendar (asl.cool/colleen/places-calendar). The server sends only today and earlier.
   function loadSchedule() {
     if (!/^https?:$/.test(location.protocol)) return;
-    fetch('/places/schedule.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
-      if (!j || !j.days) return; TC.calendar = j.days; if (!S) { var y = window.scrollY; menu(); window.scrollTo(0, y); }
+    fetch('/places/schedule.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j || !j.days) return; Object.keys(j.boards || {}).forEach(function (k) { TC.addBoard(j.boards[k]); });
+      TC.calendar = j.days; if (!S) { var y = window.scrollY; menu(); window.scrollTo(0, y); }
     }).catch(function () {});
   }
   // Preview: asl.cool/places/?play=<puzzle id> opens one board straight away (her calendar's "Play it" button). Nothing is saved.
   var PLAY = (location.search.match(/[?&]play=([\w-]+)/) || [])[1];
   var playP = PLAY && TC.puzzles.filter(function (p) { return p.id === PLAY; })[0];
+  if (PLAY && !playP) { try { playP = TC.addBoard(JSON.parse(localStorage.getItem('places.board.' + PLAY) || 'null')); } catch (e) {} }      // a generated draft her calendar handed over
   if (playP) start(playP, null, true); else menu();
   loadSchedule();
 })();

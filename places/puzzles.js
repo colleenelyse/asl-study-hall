@@ -311,7 +311,7 @@ window.TC.dayNumber = function (date) {
 window.TC.daily = function (date, safeMode) {
   var TC = window.TC, n = TC.dayNumber(date), set = TC.calendar[date] || {}, out = { no: n, date: date, picks: {} };
   var ok = function (p) { return p && p.format === 'mainstage' && p.style !== 'themed' && p.status !== 'retired' && !(safeMode && TC.isMature(p)); };
-  var all = TC.puzzles.filter(ok);
+  var all = TC.puzzles.filter(function (p) { return ok(p) && !p.generated; });      // repeats use hand-made boards only; generated boards come only from her calendar
   TC.LEVELS.forEach(function (L, i) {
     var lv = L[0], byId = TC.puzzles.filter(function (p) { return p.id === set[lv]; })[0];
     if (ok(byId)) { out.picks[lv] = { p: byId, repeat: false }; return; }
@@ -322,4 +322,12 @@ window.TC.daily = function (date, safeMode) {
     out.picks[lv] = { p: pool[k], repeat: true };
   });
   return out;
+};
+
+// A generated board carries its own categories (board.cats). Add it once; used by her calendar, previews, and the approved days players receive.
+window.TC.addBoard = function (b) {
+  var TC = window.TC; if (!b || !b.id || !b.groups) return null;
+  if (b.cats) Object.keys(b.cats).forEach(function (k) { TC.categories[k] = b.cats[k]; });
+  var have = TC.puzzles.filter(function (p) { return p.id === b.id; })[0];
+  if (have) return have; TC.puzzles.push(b); return b;
 };
