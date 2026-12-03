@@ -51,6 +51,14 @@
   .theme .ribbon { display: inline-block; background: var(--gold); color: var(--ink); font-weight: 800; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; border-radius: 999px; padding: 2px 10px; margin-bottom: 4px; }
   .theme-reveal { color: var(--gold); margin: 0 0 6px; }
   .empty { color: var(--dim); font-size: 14px; margin: 6px 0 0; }
+  .felt { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; margin: 12px 0; padding: 10px; border: 1px solid var(--gold); border-radius: 12px; }
+  .felt b { width: 100%; text-align: center; color: var(--gold); } .felt small { width: 100%; text-align: center; color: var(--dim); }
+  .preview-note { text-align: center; font-size: 13px; color: var(--ink); background: var(--gold); border-radius: 8px; padding: 6px 10px; margin: 0 0 10px; }
+  .arch { display: grid; gap: 6px; }
+  .arow { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; font-size: 14px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .arow-b { display: flex; gap: 6px; }
+  .abtn { border-radius: 999px; padding: 5px 11px; border: 1px solid var(--line); background: transparent; color: var(--text); font-size: 13px; }
+  .abtn.won { border-color: var(--green); color: var(--green); } .abtn.lost { color: var(--dim); }
   .more-h { font-family: var(--serif); font-weight: normal; font-size: 21px; margin: 22px 2px 0; color: var(--gold); }
   .safe { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   .safe p { margin: 4px 0 0; color: var(--dim); font-size: 13px; }
@@ -244,6 +252,7 @@
         [el('span', { text: label }), el('small', { text: TC.formats[p.format].name + (p.style === 'themed' ? ' · Special puzzle' : ' · Standard') })]));
     });
     app.appendChild(todayPanel());
+    app.appendChild(archivePanel());
     app.appendChild(el('h2', { class: 'more-h', text: 'More puzzles' }));
     app.appendChild(el('section', { class: 'panel' }, [el('h2', { text: 'Board size' }), fm]));
     app.appendChild(SCHOOL_LINK
@@ -285,10 +294,59 @@
     try { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify({ won: !!S.won, mistakes: S.mistakes, history: S.history, puzzle: S.p.id })); } catch (e) {}
   }
 
+  // 2026-12-03 Colleen: she plays a board BEFORE seeing its answers; her calendar reads this (same site, same browser)
+  function previewKey(id) { return 'places.preview.' + id; }
+  function savePreview(felt) {
+    if (!S.preview) return;
+    try { var k = previewKey(S.p.id), old = JSON.parse(localStorage.getItem(k) || 'null') || {};
+      var rec = old.at ? old : { won: !!S.won, mistakes: S.mistakes, at: new Date().toISOString() };
+      if (felt) rec.felt = felt; localStorage.setItem(k, JSON.stringify(rec)); } catch (e) {}
+  }
+  function feltBox() {
+    if (!S.preview) return null;
+    var cur = null; try { cur = (JSON.parse(localStorage.getItem(previewKey(S.p.id)) || 'null') || {}).felt; } catch (e) {}
+    var box = el('div', { class: 'felt', role: 'group', 'aria-label': 'How hard did it feel?' }, [el('b', { text: 'How hard did it feel?' })]);
+    TC.LEVELS.forEach(function (L) {
+      var b = el('button', { class: 'btn' + (cur === L[0] ? ' primary' : ''), 'aria-pressed': String(cur === L[0]), text: L[1], onclick: function () {
+        savePreview(L[0]); [].forEach.call(box.querySelectorAll('button'), function (x) { x.className = 'btn'; x.setAttribute('aria-pressed', 'false'); });
+        b.className = 'btn primary'; b.setAttribute('aria-pressed', 'true'); say('Saved: felt ' + L[1] + '.'); } });
+      box.appendChild(b);
+    });
+    box.appendChild(el('small', { text: 'It’s marked ' + S.p.knowledge + '. Your answer shows on your calendar.' }));
+    return box;
+  }
+
+  // ---------- past days (open archive, no sign-in: Colleen 2026-12-03, "option 1") ----------
+  var archiveShown = 14;
+  function archivePanel() {
+    var today = todayStr(), rows = el('div', { class: 'arch' }), d = new Date(), n = 0, more = false;
+    for (var i = 1; ; i++) {
+      var x = new Date(d.getFullYear(), d.getMonth(), d.getDate() - i);
+      var date = x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
+      if (date < TC.LAUNCH) break;
+      if (n >= archiveShown) { more = true; break; }
+      n++;
+      (function (date, x) {
+        var D = TC.daily(date, safe), btns = el('div', { class: 'arow-b' });
+        TC.LEVELS.forEach(function (L) {
+          var pick = D.picks[L[0]]; if (!pick) return; var r = dayResult(date, L[0]);
+          btns.appendChild(el('button', { class: 'abtn' + (r ? (r.won ? ' won' : ' lost') : ''),
+            'aria-label': 'No. ' + D.no + ' ' + L[1] + (r ? (r.won ? ', solved' : ', played') : ''),
+            onclick: function () { start(pick.p, { date: date, level: L[0], name: L[1], no: D.no }); } },
+            [L[1] + (r ? (r.won ? ' ✓' : ' •') : '')]));
+        });
+        rows.appendChild(el('div', { class: 'arow' }, [el('span', { text: 'No. ' + D.no + ' · ' + x.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) }), btns]));
+      })(date, x);
+    }
+    return el('section', { class: 'panel' }, [el('h2', { text: 'Past puzzles' }),
+      n ? rows : el('p', { class: 'empty', text: 'Yesterday’s puzzles will appear here starting tomorrow.' }),
+      more ? el('button', { class: 'link', text: 'Show older days', onclick: function () { archiveShown += 30; var y = window.scrollY; menu(); window.scrollTo(0, y); } }) : null]);
+  }
+
   // ---------- game ----------
-  function start(p, daily) {
+  function start(p, daily, preview) {
     var f = TC.formats[p.format];
-    S = { p: p, f: f, daily: daily || null, left: shuffle(p.groups.flatMap(function (g) { return g.tiles; })), sel: [], solved: [],
+    S = { p: p, f: f, daily: daily || null, preview: !!preview, left: shuffle(p.groups.flatMap(function (g) { return g.tiles; })), sel: [], solved: [],
           mistakes: 0, tried: {}, history: [], over: false, msg: '', msgClass: '' };
     render(); var first = app.querySelector('.tile'); if (first) first.focus();
     say(f.name + ' board: ' + S.left.length + ' tiles. Find ' + f.groups + ' groups of ' + f.size + '.');
@@ -352,6 +410,7 @@
       el('button', { class: 'link', onclick: menu, text: '← All puzzles' }),
       el('span', { class: 'tag', text: (S.daily ? 'No. ' + S.daily.no + ' · ' + S.daily.name + ' · ' : '') + f.name + ' · ' + p.type + (p.style === 'themed' ? ' · ★ Special' : '') })]));
     // 2026-12-02 Colleen: a special puzzle must SAY it's special (she got one from "Surprise me" and couldn't tell)
+    if (S.preview) app.appendChild(el('p', { class: 'preview-note', role: 'note', text: 'Preview only: this game is not saved or counted.' }));
     if (p.style === 'themed') app.appendChild(el('div', { class: 'theme', role: 'note' }, [
       el('small', { class: 'ribbon', text: '★ Special puzzle ★' }),
       p.theme.revealBefore ? el('b', { text: p.theme.title }) : el('b', { text: 'Secret theme' }),
@@ -401,7 +460,7 @@
   function endScreen() {
     var p = S.p;
     var share = S.history.map(function (row) { return row.map(function (l) { return GLYPH[l]; }).join(''); }).join('\n');
-    saveDaily();
+    saveDaily(); savePreview();
     var shareText = (S.daily ? 'Places, Please No. ' + S.daily.no + ' \u00b7 ' + S.daily.name + '\n' : 'Places, Please\n') + share + '\nasl.cool/places';
     var copyBtn = el('button', { class: 'btn', text: 'Copy my result', onclick: function () {
       var done = function () { copyBtn.textContent = 'Copied!'; say('Result copied.'); };
@@ -412,6 +471,7 @@
       (p.style === 'themed' && !p.theme.revealBefore) ? el('p', { class: 'theme-reveal', text: 'The theme was ' + p.theme.title + ': ' + p.theme.description }) : null,
       el('p', { class: 'sub', text: S.won ? 'Solved with ' + S.mistakes + ' mistake' + (S.mistakes === 1 ? '' : 's') + '.' : 'Here are the groups you were missing. Open "Why?" on any row.' }),
       el('div', { class: 'share', 'aria-label': 'Your guesses, as shapes', text: share }),
+      feltBox(),
       (p.herrings || []).length ? el('h3', { text: 'The red herrings' }) : null, herr,
       el('div', { class: 'controls', style: 'margin-top:14px' }, [
         copyBtn,
@@ -460,7 +520,18 @@
     return el('details', { class: 'fb' }, [el('summary', { text: 'Spot a mistake? Report a grouping' }), form]);
   }
 
-  menu();
+  // 2026-12-03: approved days come from her planning calendar (asl.cool/colleen/places-calendar). The server sends only today and earlier.
+  function loadSchedule() {
+    if (!/^https?:$/.test(location.protocol)) return;
+    fetch('/places/schedule.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j || !j.days) return; TC.calendar = j.days; if (!S) { var y = window.scrollY; menu(); window.scrollTo(0, y); }
+    }).catch(function () {});
+  }
+  // Preview: asl.cool/places/?play=<puzzle id> opens one board straight away (her calendar's "Play it" button). Nothing is saved.
+  var PLAY = (location.search.match(/[?&]play=([\w-]+)/) || [])[1];
+  var playP = PLAY && TC.puzzles.filter(function (p) { return p.id === PLAY; })[0];
+  if (playP) start(playP, null, true); else menu();
+  loadSchedule();
 })();
 </script>
 </body>
