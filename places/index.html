@@ -63,6 +63,14 @@
   .arow-b { display: flex; gap: 6px; }
   .abtn { border-radius: 999px; padding: 5px 11px; border: 1px solid var(--line); background: transparent; color: var(--text); font-size: 13px; }
   .abtn.won { border-color: var(--green); color: var(--green); } .abtn.lost { color: var(--dim); }
+  .more-link { display: grid; gap: 2px; margin: 14px 0 0; padding: 14px 18px; border-radius: 14px; border: 1px solid var(--gold); color: var(--gold); text-decoration: none; background: rgba(255,255,255,.03); }
+  .more-link b { font-family: var(--serif); font-weight: normal; font-size: 20px; }
+  .more-link small { color: var(--dim); font-size: 13px; }
+  .more-link:hover, .more-link:focus-visible { background: rgba(255,255,255,.07); }
+  .back-link { display: inline-block; margin: 4px 2px 0; color: var(--gold); text-decoration: none; font-size: 15px; }
+  .holiday { color: var(--gold); font-weight: 600; margin: 4px 0 8px; }
+  .today .day { padding: 22px 8px; }
+  .today .day b { font-size: clamp(16px, 5vw, 22px); }
   .more-h { font-family: var(--serif); font-weight: normal; font-size: 21px; margin: 22px 2px 0; color: var(--gold); }
   .safe { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   .safe p { margin: 4px 0 0; color: var(--dim); font-size: 13px; }
@@ -204,6 +212,7 @@
   <div id="live" class="sr" aria-live="polite"></div>
 </div>
 <script src="puzzles.js"></script>
+<script src="events.js"></script>
 <script>
 (function () {
   var TC = window.TC, app = document.getElementById('app'), live = document.getElementById('live');
@@ -213,6 +222,18 @@
   // School-safe: a link with ?school=1 (the student link) turns it on and hides the switch.
   // Otherwise the player's own choice is remembered on this device.
   var SCHOOL_LINK = /[?&]school=1\b/.test(location.search);
+  var MORE = /[?&]more\b/.test(location.search);      // the "More puzzles" page
+  function pageUrl(more) { var q = [SCHOOL_LINK ? 'school=1' : '', more ? 'more' : ''].filter(Boolean).join('&'); return location.pathname + (q ? '?' + q : ''); }
+  // a holiday on purpose (gen/seasonal.json -> events.js): the day's board has that holiday's group, so the results say so
+  function holidayFor(p, date) {
+    if (!p || !date) return null; var md = date.slice(5);
+    var keys = p.groups.map(function (g) { return p.type + '|' + ((TC.categories[g.cat] || {}).name || ''); });
+    var e = (window.TC_EVENTS || []).filter(function (e) { var r = e.days.split('..'), a = r[0], b = r[1] || r[0]; return a <= b ? md >= a && md <= b : md >= a || md <= b; })[0];
+    if (!e) return null;
+    var k = e.groups.filter(function (x) { return keys.indexOf(x) >= 0; })[0], hit = k && p.groups[keys.indexOf(k)];      // the holiday's main group first (its order in seasonal.json)
+    if (!hit && p.event !== e.key) return null;
+    return { greeting: e.greeting, group: hit ? (TC.categories[hit.cat] || {}).name : null };
+  }
   var safe = SCHOOL_LINK;
   if (!SCHOOL_LINK) { try { safe = localStorage.getItem('cue.schoolSafe') === '1'; } catch (e) {} }
   function setSafe(v) { safe = v; try { localStorage.setItem('cue.schoolSafe', v ? '1' : '0'); } catch (e) {} }
@@ -260,17 +281,25 @@
       list.appendChild(el('button', { class: 'pz', onclick: function () { start(p); } },
         [el('span', { text: label }), el('small', { text: TC.formats[p.format].name + (p.style === 'themed' ? ' · Special puzzle' : ' · Standard') })]));
     });
-    app.appendChild(todayPanel());
-    app.appendChild(archivePanel());
-    app.appendChild(el('h2', { class: 'more-h', text: 'More puzzles' }));
-    app.appendChild(el('section', { class: 'panel' }, [el('h2', { text: 'Board size' }), fm]));
-    app.appendChild(SCHOOL_LINK
+    // Colleen 2026-12-03: the daily puzzles are the front page; everything else is on its own page (/places/?more)
+    var safePanel = SCHOOL_LINK
       ? el('section', { class: 'panel safe' }, [el('div', {}, [el('h2', { text: 'School-safe is on' }),
           el('p', { text: 'Puzzles with mature topics or explicit song titles are hidden.' })])])
       : el('section', { class: 'panel safe' }, [el('div', {}, [el('h2', { text: 'School-safe' }),
           el('p', { text: 'Hides puzzles with mature topics or explicit song titles.' })]),
           el('button', { class: 'switch', role: 'switch', 'aria-checked': String(safe), 'aria-label': 'School-safe',
-            onclick: function () { setSafe(!safe); menu(); say(safe ? 'School-safe on.' : 'School-safe off.'); }, text: safe ? 'On' : 'Off' })]));
+            onclick: function () { setSafe(!safe); menu(); say(safe ? 'School-safe on.' : 'School-safe off.'); }, text: safe ? 'On' : 'Off' })]);
+    if (!MORE) {
+      app.appendChild(todayPanel());
+      app.appendChild(el('a', { class: 'more-link', href: pageUrl(true) }, [el('b', { text: 'More puzzles \u2192' }), el('small', { text: 'Past days, practice puzzles and special puzzles' })]));
+      app.appendChild(safePanel);
+      return;
+    }
+    app.appendChild(el('a', { class: 'back-link', href: pageUrl(false), text: '\u2190 Today\u2019s puzzles' }));
+    app.appendChild(el('h2', { class: 'more-h', text: 'More puzzles' }));
+    app.appendChild(archivePanel());
+    app.appendChild(el('section', { class: 'panel' }, [el('h2', { text: 'Board size' }), fm]));
+    app.appendChild(safePanel);
     app.appendChild(el('section', { class: 'panel' }, [el('h2', { text: 'Tiles' }), tm]));
     app.appendChild(el('section', { class: 'panel' }, [el('h2', { text: 'Practice and special puzzles' }), list,
       found.length ? null : el('p', { class: 'empty', text: 'No sample puzzle for this combination yet. Try another size or type.' }),
@@ -301,7 +330,7 @@
     var none = scheduleLoaded && !Object.keys(D.picks).length;
     return el('section', { class: 'panel today' }, [el('h2', { text: 'Today\u2019s puzzles' }),
       el('p', { class: 'when', text: 'No. ' + D.no + ' \u00b7 ' + nice + ' \u00b7 Mainstage, 4 groups of 3' }), cards,
-      none ? el('p', { class: 'note', text: 'There\u2019s no daily puzzle today. Come back tomorrow, or try a practice puzzle below.' }) : null]);
+      none ? el('p', { class: 'note', text: 'There\u2019s no daily puzzle today. Come back tomorrow, or try a practice puzzle.' }) : null]);
   }
   function saveDaily() {
     if (!S.daily) return; var k = dayKey(S.daily.date, S.daily.level);
@@ -533,6 +562,7 @@
     var box = el('section', { class: 'panel end', tabindex: '-1' }, [
       el('h2', { text: S.won ? 'Bravo!' : 'Curtain.' }),
       (p.style === 'themed' && !p.theme.revealBefore) ? el('p', { class: 'theme-reveal', text: 'The theme was ' + p.theme.title + ': ' + p.theme.description }) : null,
+      (function () { var h = holidayFor(p, S.daily ? S.daily.date : (S.preview ? PLAY_DAY : null)); return h ? el('p', { class: 'holiday', text: h.greeting + (h.group ? ' The \u201c' + h.group + '\u201d group was picked for the day.' : '') }) : null; })(),
       el('p', { class: 'sub', text: S.won ? 'Solved with ' + S.mistakes + ' mistake' + (S.mistakes === 1 ? '' : 's') + (S.hints ? ' and ' + S.hints + ' hint' + (S.hints === 1 ? '' : 's') : '') + '.' : 'Here are the groups you were missing. Open "Why?" on any row.' }),
       el('div', { class: 'share', 'aria-label': 'Your guesses, as shapes', text: share }),
       feltBox(),
@@ -540,7 +570,7 @@
       el('div', { class: 'controls', style: 'margin-top:14px' }, [
         copyBtn,
         el('button', { class: 'btn', onclick: function () { start(p, S.daily); }, text: 'Play again' }),
-        el('button', { class: 'btn primary', onclick: menu, text: 'More puzzles' })]),
+        el('button', { class: 'btn primary', onclick: menu, text: MORE ? 'More puzzles' : 'Today\u2019s puzzles' })]),
       feedbackBox(p)]);
     app.appendChild(box); box.focus();
     say(S.won ? 'Solved!' : 'Out of mistakes. All groups are shown.');
@@ -595,7 +625,7 @@
     }).catch(function () { scheduleLoaded = true; if (!S) menu(); });
   }
   // Preview: asl.cool/places/?play=<puzzle id> opens one board straight away (her calendar's "Play it" button). Nothing is saved.
-  var PLAY = (location.search.match(/[?&]play=([\w-]+)/) || [])[1];
+  var PLAY = (location.search.match(/[?&]play=([\w-]+)/) || [])[1], PLAY_DAY = (location.search.match(/[?&]day=(\d{4}-\d{2}-\d{2})/) || [])[1];      // her calendar says which day she is testing
   var playP = PLAY && TC.puzzles.filter(function (p) { return p.id === PLAY; })[0];
   if (PLAY && !playP) { try { playP = TC.addBoard(JSON.parse(localStorage.getItem('places.board.' + PLAY) || 'null')); } catch (e) {} }      // a generated draft her calendar handed over
   if (playP) start(playP, null, true); else menu();
