@@ -70,7 +70,9 @@ button { font: inherit; cursor: pointer; border: 0; }
 #word { display: flex; align-items: stretch; gap: 2.4vw; width: 96vw; height: 84vh; text-shadow: 0 .06em 0 rgba(0,0,0,.25); padding: 3vh; border-radius: 4vh; background: rgba(255,255,255,.14); box-shadow: 0 1.4vh 0 rgba(0,0,0,.18); transform-origin: 50% 50%; transition: transform .07s linear; backface-visibility: hidden; }
 /* a picture of the person or character, for the group (Colleen: "an image on each ... as realistic as possible": real photos and portraits from Wikipedia) */
 /* every card the same (Colleen: "image on the left and the text on the right. the text should be the priority for space use") */
-#word:empty { display: none; }      /* 2026-12-02 Colleen: "doesn't show the countdown on the screen, it's beneath": the empty card took the whole screen and pushed the 3-2-1 below it */
+#word:empty { display: none; }
+#word { position: relative; } #word:has(.cat) { padding-bottom: 7vh; } #word .cat { position: absolute; left: 4%; right: 4%; bottom: 1.6vh; text-align: center; font: 800 max(3.4vh, 13px)/1.2 Nunito, sans-serif; opacity: .85; text-shadow: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }      /* which deck a mixed card came from */
+.bzcat { margin-top: 6px; font: 800 15px Nunito, sans-serif; opacity: .75; text-align: center; }      /* 2026-12-02 Colleen: "doesn't show the countdown on the screen, it's beneath": the empty card took the whole screen and pushed the 3-2-1 below it */
 #word .pic { flex: 0 0 auto; align-self: center; border-radius: 2.6vh; background: rgba(255,255,255,.18) 50% 20% / cover no-repeat; box-shadow: 0 1vh 0 rgba(0,0,0,.2); display: grid; place-items: center; font-size: 16vh; }
 #word .pic.has { background-color: #fff; }
 #word .pic.cut { background-color: transparent; background-size: contain; background-position: 50% 50%; box-shadow: none; filter: drop-shadow(0 1vh 0 rgba(0,0,0,.18)); }
@@ -432,9 +434,11 @@ function mixCount() { const ids = mixPicked(), n = new Set([].concat(...DECKS.fi
   $('#mixGo').disabled = !ids.length; $('#mixGo').style.opacity = ids.length ? 1 : .5; $('#mixGo').textContent = ids.length ? 'Next: ' + ids.length + (ids.length === 1 ? ' deck, ' : ' decks, ') + n + ' cards ›' : 'Tick at least one deck'; }
 document.addEventListener('change', e => { if (e.target.closest && e.target.closest('#mixList')) mixCount(); });
 $('#mixGo').onclick = () => { const ids = mixPicked(); if (!ids.length) return; put('ff-mix', JSON.stringify(ids)); const L = DECKS.filter(d => ids.includes(d.id)), seen = new Set(), words = [];
-  L.forEach(d => d.words.forEach(w => { const k = String(w).toLowerCase(); if (!seen.has(k)) { seen.add(k); words.push(w); } }));
-  deck = L.length === 1 ? L[0] : { id: 'mix:' + ids.slice().sort().join('+'), name: L.length === DECKS.length ? 'All decks mixed' : L.length <= 2 ? L.map(d => d.name).join(' + ') : 'Mix of ' + L.length + ' decks', emoji: '🔀', color: '#5B3FD6', words, imgs: Object.assign({}, ...L.map(x => x.imgs || {})) };
+  const from = {}; L.forEach(d => d.words.forEach(w => { const k = String(w).toLowerCase(); (from[k] = from[k] || []).includes(d.name) || from[k].push(d.name); if (!seen.has(k)) { seen.add(k); words.push(w); } }));
+  deck = L.length === 1 ? L[0] : { id: 'mix:' + ids.slice().sort().join('+'), name: L.length === DECKS.length ? 'All decks mixed' : L.length <= 2 ? L.map(d => d.name).join(' + ') : 'Mix of ' + L.length + ' decks', emoji: '🔀', color: '#5B3FD6', words, from, imgs: Object.assign({}, ...L.map(x => x.imgs || {})) };
   openReady(); };
+/* 2026-12-03 Colleen: "when people choose to mix categories, show what category its from small on the bottom; if its more than one, separate with a semicolon" */
+const catOf = w => (deck && deck.from && deck.from[String(w).toLowerCase()] || []).join('; ');
 function paintMode() { $$('#modes .chip').forEach(c => c.classList.toggle('on', c.dataset.mode === mode)); $('#teamSet').hidden = mode === 'solo'; $('#perWrap').hidden = mode !== 'teams'; $('#bzWrap').hidden = mode !== 'buzz'; $('#go').textContent = mode === 'solo' ? '▶ Start' : '▶ Start the game'; if (mode !== 'solo') paintNames(); }
 /* ---- suggestions ---- */
 let sgKind = 'card';
@@ -576,7 +580,7 @@ function bzStart(keepTeams) {
   const teams = keepTeams ? keepTeams.map(t => Object.assign({}, t, { score: 0, rounds: [] })) : TCOL.slice(0, nT).map((c, i) => ({ em: c[0], name: (names[i] || c[1]).trim() || c[1], color: c[2], score: 0, rounds: [] }));
   B = { teams, only, list: bag(words), i: 0, n: Math.min(bzN, words.length), locked: new Set(), who: -1, state: 'open', log: [], over: false, last: '' };
   show('buzz'); bzPaint(); }
-function bzCardHtml(w, big) { const pic = picOf(w); return `<div class="bzcard">${pic ? `<div class="bzpic" data-pic="${esc(pic)}" style="background-image:url('${esc(pic)}')"></div>` : ''}${B.only && !big ? '' : `<div class="bzname">${esc(w)}</div>`}</div>`; }
+function bzCardHtml(w, big) { const pic = picOf(w); return `<div class="bzcard">${pic ? `<div class="bzpic" data-pic="${esc(pic)}" style="background-image:url('${esc(pic)}')"></div>` : ''}${B.only && !big ? '' : `<div class="bzname">${esc(w)}</div>`}</div>${catOf(w) ? `<div class="bzcat">${esc(catOf(w))}</div>` : ''}`; }
 function bzCut() { $$('#bzStage [data-pic]').forEach(el => cutout(el.dataset.pic).then(r => { if (r && el.isConnected) { el.style.backgroundImage = "url('" + r.src + "')"; el.classList.toggle('cut', !!r.cut); } })); }
 function bzPaint() {
   if (!B) return; const w = B.list[B.i], st = $('#bzStage');
@@ -682,7 +686,7 @@ let ALLPICS = null;
 const picOf = w => { const m = deck && deck.imgs; let u = m && m[w];
   if (!u && !(deck && (deck.apart || []).includes(w))) {      /* 2026-11-24 a card she keeps apart (a show poster) never borrows the character's picture */ if (!ALLPICS) { ALLPICS = {}; DECKS.forEach(d => Object.keys(d.imgs || {}).forEach(x => { if ((d.apart || []).includes(x)) return; const k = x.trim().toLowerCase().replace(/^the /, ''); if (!ALLPICS[k]) ALLPICS[k] = d.imgs[x]; })); } u = ALLPICS[String(w).trim().toLowerCase().replace(/^the /, '')]; }      /* the same character in another deck */
   return typeof u === 'string' && (/^https:/.test(u) || /^data:image\//.test(u)) ? u : ''; };      /* 2026-11-24 small pictures packed into the link count too */
-function next() { if (!R) return; R.i++; if (R.i >= R.list.length) { R.list = R.list.concat(bag(R.list)); } const w = R.list[R.i]; const el = $('#word'), pic = picOf(w); el.className = R.only ? 'only' : ''; el.style.transform = ''; el.innerHTML = `<div class="pic${pic ? ' has' : ''}"${pic ? ` style="background-image:url('${esc(pic)}');visibility:hidden"` : ''}>${pic ? '' : esc(deck.emoji || '🃏')}</div><div class="txt"><span>${esc(w)}</span></div>`;
+function next() { if (!R) return; R.i++; if (R.i >= R.list.length) { R.list = R.list.concat(bag(R.list)); } const w = R.list[R.i]; const el = $('#word'), pic = picOf(w); el.className = R.only ? 'only' : ''; el.style.transform = ''; el.innerHTML = `<div class="pic${pic ? ' has' : ''}"${pic ? ` style="background-image:url('${esc(pic)}');visibility:hidden"` : ''}>${pic ? '' : esc(deck.emoji || '🃏')}</div><div class="txt"><span>${esc(w)}</span></div>${catOf(w) ? `<div class="cat">${esc(catOf(w))}</div>` : ''}`;
   if (pic) { const pe = el.querySelector('.pic'), me = R.i, put = r => { if (!R || R.i !== me || !pe.isConnected) return; if (r) { pe.style.backgroundImage = "url('" + r.src + "')"; pe.classList.toggle('cut', !!r.cut); } pe.style.visibility = ''; };
     cutout(pic).then(put); setTimeout(() => { if (pe.style.visibility) pe.style.visibility = ''; }, 900); }      /* wait up to 0.9 s for the cut-out, then show the picture anyway */ $('#credit').textContent = /wikimedia\.org/.test(pic) ? 'Picture: Wikipedia' : ''; el.style.display = ''; fit(); void el.offsetWidth; el.classList.add('fin');
   [1, 2].forEach(k => { const nx = R.list[R.i + k], np = nx && picOf(nx); if (np) cutout(np); });      /* get the next two ready */ R.armed = false; R.shown = Date.now(); }
@@ -698,7 +702,7 @@ function loop() {
   $('#turn').classList.toggle('on', R.tilt && !side && R.phase !== 'over');
   if (!R.tilt && tiltOK && !tiltDenied && R.phase === 'hold') { R.tilt = true; $('#game').className = 'on'; $('#taps').classList.remove('on'); msg('Put it on your forehead!', 'Screen facing your group. Hold still…'); }      /* the phone's tilt started late: switch to tilt */
   if (R.tilt && up !== null) {
-    if (R.phase === 'hold') { if (side && Math.abs(up) < .4) { R.still = R.still || now; if (now - R.still > 700) countdown(); } else R.still = 0; }
+    if (R.phase === 'hold') { if (side && Math.abs(up) < .6) { R.still = R.still || now; if (now - R.still > 300) countdown(); }      /* 2026-12-03 Colleen: "it takes too long from put it on your head to the countdown": a looser, shorter hold (was 0.4 and 0.7 s) */ else R.still = 0; }
     if (R.phase === 'play' && !R.busy && R.armed && now - R.shown > 300) $('#word').style.transform = 'rotateX(' + Math.max(-40, Math.min(40, up * 40)).toFixed(1) + 'deg)';      /* the card leans with the phone */
     if (R.phase === 'play' && !R.busy) { if (!R.armed) { if (Math.abs(up) < .32 && now - R.shown > 250) R.armed = true; } else if (up < -.55) answer(true); else if (up > .55) answer(false); }
   }
