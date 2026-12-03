@@ -70,6 +70,7 @@ button { font: inherit; cursor: pointer; border: 0; }
 #word { display: flex; align-items: stretch; gap: 2.4vw; width: 96vw; height: 84vh; text-shadow: 0 .06em 0 rgba(0,0,0,.25); padding: 3vh; border-radius: 4vh; background: rgba(255,255,255,.14); box-shadow: 0 1.4vh 0 rgba(0,0,0,.18); transform-origin: 50% 50%; transition: transform .07s linear; backface-visibility: hidden; }
 /* a picture of the person or character, for the group (Colleen: "an image on each ... as realistic as possible": real photos and portraits from Wikipedia) */
 /* every card the same (Colleen: "image on the left and the text on the right. the text should be the priority for space use") */
+#word:empty { display: none; }      /* 2026-12-02 Colleen: "doesn't show the countdown on the screen, it's beneath": the empty card took the whole screen and pushed the 3-2-1 below it */
 #word .pic { flex: 0 0 auto; align-self: center; border-radius: 2.6vh; background: rgba(255,255,255,.18) 50% 20% / cover no-repeat; box-shadow: 0 1vh 0 rgba(0,0,0,.2); display: grid; place-items: center; font-size: 16vh; }
 #word .pic.has { background-color: #fff; }
 #word .pic.cut { background-color: transparent; background-size: contain; background-position: 50% 50%; box-shadow: none; filter: drop-shadow(0 1vh 0 rgba(0,0,0,.18)); }
