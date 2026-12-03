@@ -79,6 +79,8 @@
   .day .lvl { color: #9a7a2c; font-size: 11px; letter-spacing: 3px; }
   .day .done { font-weight: 700; color: #3c6b34; } .day .lost { font-weight: 700; color: #8a3b2c; }
   .today .note { color: var(--dim); font-size: 12px; margin: 10px 0 0; }
+  .day.none { opacity: .7; border: 1px dashed var(--dim); background: transparent; color: var(--dim); }
+  .day.none small { color: var(--dim); }
   /* board */
   .topline { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 6px 0 10px; }
   .link { background: none; border: 0; color: var(--dim); text-decoration: underline; padding: 4px 0; }
@@ -284,17 +286,22 @@
     var nice = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
     var cards = el('div', { class: 'days', role: 'group', 'aria-label': 'Today\u2019s puzzles' });
     TC.LEVELS.forEach(function (L) {
-      var pick = D.picks[L[0]]; if (!pick) return;
+      var pick = D.picks[L[0]], dots = el('span', { class: 'lvl', 'aria-hidden': 'true', text: { easy: '●', medium: '●●', hard: '●●●' }[L[0]] });
+      if (!pick) {      // Colleen 2026-12-03: say so, instead of repeating an old puzzle
+        cards.appendChild(el('div', { class: 'day none ' + L[0], role: 'note', 'aria-label': 'No ' + L[1] + ' puzzle today' },
+          [dots, el('b', { text: L[1] }), el('small', { text: D.hidden[L[0]] ? 'Not school-safe today' : (scheduleLoaded ? 'No puzzle today' : 'Loading…') })]));
+        return;
+      }
       var r = dayResult(date, L[0]), p = pick.p;
       var status = r ? el('small', { class: r.won ? 'done' : 'lost', text: r.won ? '\u2713 Solved' + (r.mistakes ? ', ' + r.mistakes + ' mistake' + (r.mistakes === 1 ? '' : 's') : '') : 'Played' }) : el('small', { text: 'Play' });
       cards.appendChild(el('button', { class: 'day ' + L[0], onclick: function () { start(p, { date: date, level: L[0], name: L[1], no: D.no }); },
         'aria-label': L[1] + ': ' + p.type + (r ? (r.won ? ', solved' : ', played') : '') },
-        [el('span', { class: 'lvl', 'aria-hidden': 'true', text: { easy: '●', medium: '●●', hard: '●●●' }[L[0]] }), el('b', { text: L[1] }), el('small', { text: p.type.charAt(0).toUpperCase() + p.type.slice(1) }), status]));
+        [dots, el('b', { text: L[1] }), el('small', { text: p.type.charAt(0).toUpperCase() + p.type.slice(1) }), status]));
     });
-    var repeats = TC.LEVELS.some(function (L) { return D.picks[L[0]] && D.picks[L[0]].repeat; });
+    var none = scheduleLoaded && !Object.keys(D.picks).length;
     return el('section', { class: 'panel today' }, [el('h2', { text: 'Today\u2019s puzzles' }),
       el('p', { class: 'when', text: 'No. ' + D.no + ' \u00b7 ' + nice + ' \u00b7 Mainstage, 4 groups of 3' }), cards,
-      repeats ? el('p', { class: 'note', text: 'New puzzles are on the way. Until then, the daily boards repeat.' }) : null]);
+      none ? el('p', { class: 'note', text: 'There\u2019s no daily puzzle today. Come back tomorrow, or try a practice puzzle below.' }) : null]);
   }
   function saveDaily() {
     if (!S.daily) return; var k = dayKey(S.daily.date, S.daily.level);
@@ -351,6 +358,7 @@
       n++;
       (function (date, x) {
         var D = TC.daily(date, safe), btns = el('div', { class: 'arow-b' });
+        if (!Object.keys(D.picks).length) btns.appendChild(el('small', { class: 'empty', text: 'No puzzles that day' }));
         TC.LEVELS.forEach(function (L) {
           var pick = D.picks[L[0]]; if (!pick) return; var r = dayResult(date, L[0]);
           btns.appendChild(el('button', { class: 'abtn' + (r ? (r.won ? ' won' : ' lost') : ''),
@@ -577,12 +585,14 @@
   }
 
   // 2026-12-03: approved days come from her planning calendar (asl.cool/colleen/places-calendar). The server sends only today and earlier.
+  var scheduleLoaded = false;      // until the day's schedule arrives, empty days say "Loading…"
   function loadSchedule() {
-    if (!/^https?:$/.test(location.protocol)) return;
+    if (!/^https?:$/.test(location.protocol)) { scheduleLoaded = true; return; }
     fetch('/places/schedule.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
-      if (!j || !j.days) return; Object.keys(j.boards || {}).forEach(function (k) { TC.addBoard(j.boards[k]); });
+      scheduleLoaded = true;
+      if (!j || !j.days) { if (!S) menu(); return; } Object.keys(j.boards || {}).forEach(function (k) { TC.addBoard(j.boards[k]); });
       TC.calendar = j.days; if (!S) { var y = window.scrollY; menu(); window.scrollTo(0, y); }
-    }).catch(function () {});
+    }).catch(function () { scheduleLoaded = true; if (!S) menu(); });
   }
   // Preview: asl.cool/places/?play=<puzzle id> opens one board straight away (her calendar's "Play it" button). Nothing is saved.
   var PLAY = (location.search.match(/[?&]play=([\w-]+)/) || [])[1];

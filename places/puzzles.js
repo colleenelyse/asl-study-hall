@@ -309,17 +309,14 @@ window.TC.dayNumber = function (date) {
   return Math.round((Date.UTC(b[0], b[1] - 1, b[2]) - Date.UTC(a[0], a[1] - 1, a[2])) / 864e5) + 1;
 };
 window.TC.daily = function (date, safeMode) {
-  var TC = window.TC, n = TC.dayNumber(date), set = TC.calendar[date] || {}, out = { no: n, date: date, picks: {} };
-  var ok = function (p) { return p && p.format === 'mainstage' && p.style !== 'themed' && p.status !== 'retired' && !(safeMode && TC.isMature(p)); };
-  var all = TC.puzzles.filter(function (p) { return ok(p) && !p.generated; });      // repeats use hand-made boards only; generated boards come only from her calendar
-  TC.LEVELS.forEach(function (L, i) {
+  // Colleen 2026-12-03: no repeats. A day has a puzzle only if she approved one on her calendar; otherwise players see "no puzzle".
+  var TC = window.TC, n = TC.dayNumber(date), set = TC.calendar[date] || {}, out = { no: n, date: date, picks: {}, hidden: {} };
+  var ok = function (p) { return p && p.format === 'mainstage' && p.style !== 'themed' && p.status !== 'retired'; };
+  TC.LEVELS.forEach(function (L) {
     var lv = L[0], byId = TC.puzzles.filter(function (p) { return p.id === set[lv]; })[0];
-    if (ok(byId)) { out.picks[lv] = { p: byId, repeat: false }; return; }
-    var pool = all.filter(function (p) { return p.knowledge === lv; });
-    if (!pool.length) pool = all;              // nothing at this level yet: borrow from the others
-    if (!pool.length) return;
-    var k = ((n - 1) + (pool === all ? i : 0)) % pool.length; if (k < 0) k += pool.length;
-    out.picks[lv] = { p: pool[k], repeat: true };
+    if (!ok(byId)) return;
+    if (safeMode && TC.isMature(byId)) { out.hidden[lv] = true; return; }      // school-safe: this one is not shown
+    out.picks[lv] = { p: byId, repeat: false };
   });
   return out;
 };
