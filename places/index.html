@@ -415,12 +415,29 @@
   function cat(g) { return TC.categories[g.cat]; }
 
   // ---------- hints (Colleen 2026-12-03: steps; free to use, but the result says how many) ----------
-  // 1st hint on a group names it; the 2nd outlines one of its tiles; the 3rd outlines a second tile. Then the next easiest group.
+  // Colleen 2026-12-03: hints are hints, not answers. 1st hint on a group: a nudge about what KIND of group it is;
+  // 2nd: outlines one of its tiles; 3rd: outlines a second tile; only the 4th names the group. Then the next easiest group.
   var ORDER = ['yellow', 'green', 'blue', 'purple'];
+  var NUDGE = {
+    characters: { 'Adoption and guardianship': 'who raised whom', 'Animals and creatures': 'what kind of creature they are', 'Casting': 'who usually plays the role',
+      'Criminal activity': 'breaking the law', 'Deaths': 'how things end for them', 'Disguise': 'hiding who they really are', 'Family': 'family',
+      'Historical figures': 'history', 'Jobs': 'what they do for a living', 'Parents and family': 'family', 'Performer and casting history': 'a Broadway star who played them',
+      'Physical differences': 'how they look', 'Real people': 'history', 'Same-show characters': 'where these characters come from', 'School': 'school',
+      'Show business': 'show business', 'Social standing': 'rank and title', 'Source material': 'where their stories first came from', 'Storytelling roles': 'who tells the story',
+      'Supernatural': 'the supernatural', 'Technical theatre and staging': 'stage magic', 'Wordplay and titles': 'the show titles' },
+    shows: { 'Adaptations': 'where the story came from', 'Source material': 'where the story came from', 'Casting': 'who is in the cast', 'Characters': 'the characters',
+      'Composers': 'who wrote the music', 'Era': 'when the show first opened', 'Producers': 'who produced the show', 'Production history': 'the show\'s history',
+      'Score style': 'the style of the music', 'Setting': 'where the show is set', 'Staging': 'how the show is staged', 'Story': 'what happens in the story',
+      'Structure': 'how the show is put together', 'Tony Best Musical and Best Revival': 'awards', 'Words in the title': 'the words in the titles', 'Writers': 'who wrote the show' },
+    songs: { 'Placement within a musical': 'where the song comes in the show', 'Revivals': 'the show\'s history', 'Same-show songs': 'where the songs come from',
+      'Song types': 'what kind of song it is', 'Stage-versus-film differences': 'stage versus film', 'Who sings it': 'who sings it',
+      'Wordplay and titles': 'the show titles', 'Words in the title': 'the words in the song titles' }
+  };
+  function nudge(g) { var c = cat(g), n = (NUDGE[c.round] || {})[c.family]; return 'One group is about ' + (n || 'something its ' + (c.round || 'tiles') + ' share') + '.'; }
   function hintTarget() {
     var open = S.p.groups.filter(function (g) { return S.solved.indexOf(g) < 0; })
       .sort(function (a, b) { return ORDER.indexOf(a.level) - ORDER.indexOf(b.level); });
-    var cur = S.clue && open.indexOf(S.clue.g) >= 0 && S.clue.step < 3 ? S.clue.g : null;
+    var cur = S.clue && open.indexOf(S.clue.g) >= 0 && S.clue.step < 4 ? S.clue.g : null;
     if (cur) return cur;
     return open.filter(function (g) { return !S.clue || g !== S.clue.g; })[0] || null;
   }
@@ -429,17 +446,26 @@
     if (!S.clue || S.clue.g !== g) S.clue = { g: g, step: 1 };
     else {
       S.clue.step++;
-      var t = g.tiles.filter(function (x) { return S.hinted.indexOf(x) < 0 && S.left.indexOf(x) >= 0; })[0];
-      if (t) S.hinted.push(t);
+      if (S.clue.step <= 3) {
+        var t = g.tiles.filter(function (x) { return S.hinted.indexOf(x) < 0 && S.left.indexOf(x) >= 0; })[0];
+        if (t) S.hinted.push(t);
+      }
     }
     S.hints++; S.msg = ''; render();
-    say(S.clue.step === 1 ? 'Hint: one group is ' + cat(g).name + '.' : 'Hint: ' + S.hinted[S.hinted.length - 1] + ' belongs to ' + cat(g).name + '.');
+    say('Hint: ' + hintText());
+  }
+  function hintText() {
+    var g = S.clue.g, tiles = S.hinted.filter(function (t) { return g.tiles.indexOf(t) >= 0; });
+    var s = S.clue.step >= 4 ? 'The group is ' + cat(g).name + '.' : nudge(g);
+    if (tiles.length) s += ' ' + tiles.join(' and ') + (tiles.length > 1 ? ' are' : ' is') + ' in it (outlined).';
+    return s;
   }
   function hintBox() {
     if (!S.clue || S.solved.indexOf(S.clue.g) >= 0) return null;
     var g = S.clue.g, tiles = S.hinted.filter(function (t) { return g.tiles.indexOf(t) >= 0; });
+    var first = S.clue.step >= 4 ? ['The group is ', el('b', { text: cat(g).name }), '.'] : [nudge(g)];
     return el('div', { class: 'clue', role: 'note' }, [el('span', { class: 'bulb', 'aria-hidden': 'true', text: '💡' }),
-      el('span', {}, ['One group is ', el('b', { text: cat(g).name }), tiles.length ? '. It includes ' + tiles.join(' and ') + ' (outlined).' : '.'])]);
+      el('span', {}, first.concat(tiles.length ? [' ' + tiles.join(' and ') + (tiles.length > 1 ? ' are' : ' is') + ' in it (outlined).'] : []))]);
   }
   function hintLine() { return S.hints ? '💡 ' + S.hints + ' hint' + (S.hints === 1 ? '' : 's') : ''; }
 
