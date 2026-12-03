@@ -222,8 +222,10 @@
     var list = el('div', { class: 'list' });
     var all = TC.puzzles.filter(function (p) { return p.format === pick.format && (pick.type === 'any' || p.type === pick.type); });
     var found = all.filter(function (p) { return !(safe && TC.isMature(p)); }), hidden = all.length - found.length;
-    if (found.length > 1) list.appendChild(el('button', { class: 'pz random', onclick: function () { start(found[Math.floor(Math.random() * found.length)]); } },
-      [el('span', { text: 'Surprise me' }), el('small', { text: 'a random puzzle from this list' })]));
+    // 2026-12-02 Colleen: "Surprise me" gives only STANDARD puzzles; special puzzles must be chosen on purpose
+    var std = found.filter(function (p) { return p.style !== 'themed'; });
+    if (std.length && found.length > 1) list.appendChild(el('button', { class: 'pz random', onclick: function () { start(std[Math.floor(Math.random() * std.length)]); } },
+      [el('span', { text: 'Surprise me' }), el('small', { text: 'a random standard puzzle' })]));
     found.forEach(function (p) {
       var label = p.style === 'themed' ? (p.theme.revealBefore ? '★ Special: ' + p.theme.title : '★ Special (theme revealed at the end)')
                                         : p.type.charAt(0).toUpperCase() + p.type.slice(1);
