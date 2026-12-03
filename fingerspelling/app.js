@@ -337,7 +337,9 @@ function gamesInit() {
     + camSub('Check yourself', 'No hints, timed.') + camAct(false, [['check', '✅', 'The Check: Letters', 'A timed check of all 26 letters (or words). No hints.', 1]])
     + camSub('Camera games', 'Fingerspell to play.');
   const camGames = (kind, L) => L.map(([g, em, t, d]) => '<a class="gcard" data-cam' + (kind ? ' data-camnum' : '') + ' href="reader.html?' + (kind ? 'kind=numbers&' : '') + 'g=' + g + '" data-q="' + (kind ? 'kind=numbers&' : '') + 'g=' + g + '"><span class="gi" aria-hidden="true">' + em + '</span><b>' + t + '</b><span>' + d + '</span>' + ((!kind && STK_CAM.indexOf(g) >= 0) || (kind && /^(math|count|clock)$/.test(g)) ? stkBadge() : '') + '</a>').join('');      /* each camera game has its own card (Colleen, 2026-10-17) */
-  $('#g-exprfs').innerHTML += camGames('', [['def', '📖', 'Definition to Word', 'Read what it means, then fingerspell the word.'], ['echo', '🔁', 'Echo', 'The hand spells a word. Spell it back.'], ['speed', '⏱️', 'Speed Spell', 'How many words can you spell in 60 seconds?'], ['ladder', '🪜', 'Spelling Ladder', 'Every word you spell, the next one is longer.'], ['hang', '🎯', 'Camera Hangman', 'Sign letters to find the hidden word.'], ['wordle', '🟩', 'ASL Wordle', 'Fingerspell five-letter guesses. Six tries.'], ['names', '🙋', 'Name Game', 'Fingerspell names. In your class app: your classmates\u2019 names.']]);
+  $('#g-exprfs').innerHTML += camGames('', [['def', '📖', 'Definition to Word', 'Read what it means, then fingerspell the word.'], ['echo', '🔁', 'Echo', 'The hand spells a word. Spell it back.'], ['speed', '⏱️', 'Speed Spell', 'How many words can you spell in 60 seconds?'], ['ladder', '🪜', 'Spelling Ladder', 'Every word you spell, the next one is longer.'], ['hang', '🎯', 'Camera Hangman', 'Sign letters to find the hidden word.'], ['wordle', '🟩', 'ASL Wordle', 'Fingerspell five-letter guesses. Six tries.'], ['names', '🙋', 'Name Game', 'Fingerspell names. In your class app: your classmates\u2019 names.'],
+    /* 2026-12-03 (audit fix): these 11 games were only reachable from inside the camera page; now each has its own card too */
+    ['rain', '🌧️', 'Letter Rain', 'Letters fall from the sky. Sign each one before it lands!'], ['whack', '🔨', 'Whack-a-Letter', 'Moles pop up holding letters. Sign the letter to bonk the mole.'], ['racer', '🏎️', 'Fingerspell Racer', 'Every letter moves your car. Beat your own ghost car.'], ['boss', '👾', 'Boss Battle', 'Every word you spell hits the boss. Beat it before it gets you!'], ['picture', '🖼️', 'Picture Spell', 'A picture shows up. Fingerspell what it is.'], ['chain', '🔗', 'Word Chain', 'Each word starts with the last letter of the one before.'], ['scramble', '🔀', 'Unscramble', 'The letters are mixed up. Fingerspell the real word.'], ['blitz', '⚡', 'Category Blitz', 'Spell as many words in the category as you can in 60 seconds.'], ['r50', '📷', 'Race to 50', 'How fast can you sign 10, 25 or 50 words?'], ['jar', '🫙', 'Fill the Jar', 'Every word drops a marble in your jar. Two minutes.'], ['bee', '🐝', 'Spelling Bee', 'One miss and you sit down. How far can you go?']]);
   if (!document.documentElement.classList.contains('papp')) {      /* 2026-11-12 (Colleen: "take pronouns off of these apps"): not in ASL Spellbound / ASL Numberwise */
     $('#g-exprfs').innerHTML += camSub('Pronouns', 'Point or flat hand, toward you or toward them.');
     $('#g-exprfs').innerHTML += '<a class="gcard" data-cam href="pronouns.html" data-page="pronouns.html"><span class="gi" aria-hidden="true">👉</span><b>Pronoun Signs: ME, MY, YOU, YOUR</b><span>Sign the right pronoun at the right word: point or flat hand, toward you or toward them.</span></a>';      /* the pronoun drills (Colleen, 2026-10-17) */
@@ -347,7 +349,9 @@ function gamesInit() {
     + camSub('Practice', 'Sign at your own pace. The camera helps you fix your hand.') + camAct(true, [['number', '🔢', 'Sign the Number', 'See a number, sign it to your camera: 0 to 9, moving numbers, rocking numbers, hundreds.', 1]])
     + camSub('Check yourself', 'No hints, timed.') + camAct(true, [['check', '✅', 'The Check: Numbers', 'A timed check of 10 numbers. No hints.', 1]])
     + camSub('Camera games', 'Sign numbers to play.');
-  $('#g-exprnum').innerHTML += camGames('n', [['math', '➗', 'Math Answer', 'Solve the problem (easy to hard), then sign the answer.'], ['count', '🔢', 'Count Up', 'Sign 1 to 20 in order, as fast as you can.'], ['clock', '⏰', 'Beat the Clock', 'Sign each number before time runs out.']]);
+  $('#g-exprnum').innerHTML += camGames('n', [['math', '➗', 'Math Answer', 'Solve the problem (easy to hard), then sign the answer.'], ['count', '🔢', 'Count Up', 'Sign 1 to 20 in order, as fast as you can.'], ['clock', '⏰', 'Beat the Clock', 'Sign each number before time runs out.'],
+    /* 2026-12-03 (audit fix): these 8 were only inside the camera page */
+    ['hilo', '🔼', 'Higher or Lower', 'Find the secret number from 1 to 100. Sign each guess.'], ['price', '🏷️', 'Price Is Right', 'Guess the price, then sign it. Closest without going over!'], ['cases', '💼', 'Cash or Crash', 'Sign a case number to open it. Cash out before an Ink Splat!'], ['charlie', '🧑', 'How Old Is Charlie? Sign It', 'Pick Charlie\u2019s age, then sign it as an AGE (start at the chin).'], ['years', '📜', 'When Did It Happen? Sign It', 'See the event, pick the year, then sign the year.'], ['guessage', '🎂', 'Guess My Age', 'Guess Charlie\u2019s age, then sign it. Closer guesses score more.'], ['r50', '📷', 'Race to 50', 'How fast can you sign 10, 25 or 50 numbers?'], ['jar', '🫙', 'Fill the Jar', 'Every number drops a marble in your jar. Two minutes.']]);
   $$('#g-exprnum .gcard').forEach(a => { a.onclick = openCamera; });
   if (STK && STKONLY) document.body.classList.add('stkonly');      /* 4.441 only the cards that count */
   if (STK) { document.body.classList.add('stkmode'); $$('.gamegrid .gcard').forEach(c => c.classList.toggle('stkyes', !!c.querySelector('.stk'))); }      /* 4.447 (Colleen: "make the what counts indicator more obvious"): counting cards glow gold; the rest fade */
@@ -1917,7 +1921,7 @@ function mailDeliver(i) {
   const pick = i === -1 ? null : R.names[i], ok = i === -1 ? R.wrong : !R.wrong && pick === R.target, pts = ok ? mailScore(R) + (R.wrong ? 3 : 0) : 0; MAIL.stamps += pts;
   $$('#mail-boxes .mbox').forEach((b, k) => { if (R.names[k] === R.target && !R.wrong) b.classList.add('ok'); else if (k === i) b.classList.add('no'); });
   mailPaint((ok ? (i === -1 ? '📮 Right! Nobody here is named ' + R.target + '. ' : '✅ Delivered to ' + R.target + '! ') + '<b>+' + pts + '</b> stamps' : '❌ ' + (R.wrong ? 'Nobody here was named ' + R.target + ': that one goes back with 📮 Return to Sender.' : 'It was for ' + R.target + (pick ? ', not ' + pick : '') + '.')) + ' <button class="btn" id="mail-go">' + (MAIL.n >= 12 ? 'See my stamps' : 'Next letter') + '</button>');
-  if (ok && window.confetti && pts >= 6) window.confetti({ particleCount: 50, spread: 55, origin: { y: 0.6 } });
+  if (ok && pts >= 6) cheer({ particleCount: 50, spread: 55, origin: { y: 0.6 } });
 }
 function mailEnd() {
   const isNew = MAIL.stamps > MAIL.best; if (isNew) { MAIL.best = MAIL.stamps; try { localStorage.setItem('fs-mail-best', String(MAIL.best)); } catch (e) {} }
@@ -1981,7 +1985,7 @@ function apPick(tile) {
   const span = st[2] === st[3] ? String(st[2]) : st[2] + ' to ' + st[3];
   $('#ap-msg').textContent = (good ? 'Right! ' : 'Not this time. The hand that fits signed ' + AP.cur.right + '. ') + R0.NAME + ' looks about ' + st[1] + ' here, so any age from ' + span + ' fits.';
   $('#ap-score').textContent = AP.right + ' of ' + AP.tries + ' right so far.'; $('#ap-next').hidden = false;
-  if (good && window.confetti) window.confetti({ particleCount: 60, spread: 60, origin: { y: 0.6 } });
+  if (good) cheer({ particleCount: 60, spread: 60, origin: { y: 0.6 } });
 }
 function apShow() { $('#ap-speed').value = Math.round(S.speed * 100); if (!AP.cur) setTimeout(apDraw, 50); else $$('#ap-grid .ap-choice').forEach((t, k) => tileHand(k, t, 'age', AP.tone)); }      /* the shared hands come back to this page */
 function agepicsInit() {
@@ -2057,7 +2061,7 @@ function ckWatch(k) { const R = CK.cur, H = CK.hands[k]; if (!R || !H || H.busy)
 function ckScore(good, text) {
   CK.tries++; if (good) CK.right++; CK.cur.done = true;
   $('#ck-msg').textContent = (good ? '✅ Right! ' : '❌ Not this time. ') + text; $('#ck-next').hidden = false; $('#ck-score').textContent = CK.right + ' of ' + CK.tries + ' right so far.';
-  if (good && window.confetti) window.confetti({ particleCount: 60, spread: 60, origin: { y: 0.6 } });
+  if (good) cheer({ particleCount: 60, spread: 60, origin: { y: 0.6 } });
 }
 /* Set the Clock: the student drags the hands; the hour hand snaps to the hours and moves with the minutes like a real clock */
 function ckSetPaint() { const s = CK.cur.set; $('#ck-set').innerHTML = ckFace((s.h % 12) * 30 + s.m * 0.5, s.m * 6, { knobs: true }) + '<p class="ck-readout">' + s.h + ':' + String(s.m).padStart(2, '0') + '</p>'; }
@@ -2190,7 +2194,7 @@ function lnAnswer(b) {
   const L = LN.cur, q = LN.q; if (!q || q.answered) return; q.answered = true; const good = b.dataset.v === String(q.v); if (good) LN.right++;
   $$('#ln-choices button').forEach(x => { x.disabled = true; if (x.dataset.v === String(q.v)) x.classList.add('ok'); }); if (!good) b.classList.add('no');
   if (LN.n < 5) { $('#ln-msg').textContent = (good ? 'Right! ' : 'It was ' + lnLabel(L, q.v) + '. ') + 'Next one coming…'; setTimeout(() => { if (LN.cur === L) lnAsk(); }, 1600); }
-  else { $('#ln-msg').textContent = (good ? 'Right! ' : 'It was ' + lnLabel(L, q.v) + '. ') + 'You got ' + LN.right + ' of 5.' + (LN.right >= 4 ? ' Lesson done!' : ' Watch the examples again, then try once more.'); if (LN.right >= 4) { lnMark(L.id); if (window.confetti) window.confetti({ particleCount: 70, spread: 70, origin: { y: 0.6 } }); } $('#ln-start').hidden = false; $('#ln-start').textContent = 'Try again'; $('#ln-replay').hidden = true; }
+  else { $('#ln-msg').textContent = (good ? 'Right! ' : 'It was ' + lnLabel(L, q.v) + '. ') + 'You got ' + LN.right + ' of 5.' + (LN.right >= 4 ? ' Lesson done!' : ' Watch the examples again, then try once more.'); if (LN.right >= 4) { lnMark(L.id); cheer({ particleCount: 70, spread: 70, origin: { y: 0.6 } }); } $('#ln-start').hidden = false; $('#ln-start').textContent = 'Try again'; $('#ln-replay').hidden = true; }
 }
 function lnShow() {
   const id = (location.hash.split('/')[2] || ''), LIST = LESSONS_FS.some(l => l.id === id) ? LESSONS_FS : LESSONS, k = Math.max(0, LIST.findIndex(l => l.id === id)), L = LN.cur = LIST[k];
@@ -2311,7 +2315,7 @@ function mtFinish(good) {      /* the problem is over: right, or the answer was 
     else { const inp = $('#mt-in'); inp.classList.remove('ok', 'no'); inp.classList.add(mark); inp.disabled = true; $('#mt-check').disabled = true; }
     mtSay((good ? '✔ Right! ' : 'Here is the answer. ') + (S.mtStyle === 'insert' ? 'The hand signed ' + mtOrder(p).join(', ') + ': ' + (p.eqFirst ? p.r + ' = ' + p.a + ' ' + MT_SYM[p.op] + ' ' + p.b : p.a + ' ' + MT_SYM[p.op] + ' ' + p.b + ' = ' + p.r) + '.' : 'The hand signed ' + mtText(p) + '.' + (S.mtStyle === 'write' ? '' : ' The answer is ' + p.r + '.')), good ? 'good' : 'bad');
   }
-  if (good && window.confetti) window.confetti({ particleCount: 60, spread: 60, origin: { y: 0.6 } });
+  if (good) cheer({ particleCount: 60, spread: 60, origin: { y: 0.6 } });
 }
 function mtAnswer(v, btn) {
   const p = MT.cur; if (!p || MT.answered) return;
@@ -2417,7 +2421,7 @@ function eyPick(k) {
     t.insertAdjacentHTML('beforeend', '<span class="ap-age">' + c.y + '</span>'); b.textContent = EY_WHY[c.kind]; b.classList.add('ey-whybtn'); });      /* the reason replaces the Pick label, so nothing grows taller */
   $('#ey-msg').textContent = (good ? 'Right! ' : 'Not this time. ') + R.e.title + ': ' + R.e.year + '.';
   $('#ey-score').textContent = EY.right + ' of ' + EY.tries + ' right so far.'; $('#ey-next').hidden = false;
-  if (good && window.confetti) window.confetti({ particleCount: 60, spread: 60, origin: { y: 0.6 } });
+  if (good) cheer({ particleCount: 60, spread: 60, origin: { y: 0.6 } });
   if (good) { const was = EY.cur; $('#ey-msg').textContent += ' Next one coming…'; setTimeout(() => { if (EY.cur === was && location.hash.indexOf('eventyear') >= 0) eyDraw(); }, 2600); }      /* right answers move on by themselves (Colleen); a miss waits for Next so they can read why */
 }
 function eyShow() { $('#ey-speed').value = Math.round(S.speed * 100); if (!EY.cur) setTimeout(eyDraw, 50); else $$('#ey-grid .ap-choice').forEach((t, k) => tileHand(k, t, '', EY.tone)); }
@@ -2493,7 +2497,7 @@ function tlCheck() {
     'Checked! Years in the right spot: ' + yr + ' of ' + n + '. Events above the right year: ' + evn + ' of ' + n + '. Green ✓ is right; red ✗ needs another look.';
   TL.checked = true; tlPairMarks();
   $('#tl-show').hidden = false;
-  if (yr === n && evn === n && window.confetti) window.confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+  if (yr === n && evn === n) cheer({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
 }
 function tlPairMarks() {      /* after Check: each picture and the hand under it get a green line if they are the same year (even out of order), a red X if not (Colleen); redrawn with the lines */
   const svg = $('#tl-links'); if (!svg) return; svg.querySelectorAll('.tl-x').forEach(x => x.remove()); svg.querySelectorAll('line').forEach(l => l.classList.remove('pair-ok', 'pair-no')); if (!TL.checked) return;
@@ -2838,7 +2842,28 @@ function scBingo(celebrate) {
   if (celebrate && more) confettiBurst(SC.g.c);
   SC.lines = now;
 }
+/* 2026-12-03 (audit fix): the games called window.confetti, but only Bingo ever loaded it, so wins showed nothing. cheer() loads it the first time
+   (from lib/ in the TpT and phone copies) and skips it for anyone whose device asks for reduced motion. */
+/* 2026-12-03 (Colleen: "make sure that the confetti has the ily hand emojis in different skin tones like we've done before"): ASL Study's ILY rain
+   (Index.html celebrate): 24 I-love-you hands, 4 of each of the 6 tones the emoji has, falling and turning with the confetti. */
+const ILY_TONES = ['\u{1F91F}', '\u{1F91F}\u{1F3FB}', '\u{1F91F}\u{1F3FC}', '\u{1F91F}\u{1F3FD}', '\u{1F91F}\u{1F3FE}', '\u{1F91F}\u{1F3FF}'];
+function ilyRain() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const fx = document.createElement('div'); fx.className = 'ily-fx'; fx.setAttribute('aria-hidden', 'true');
+  let html = '';
+  for (let i = 0; i < 24; i++) html += '<i style="left:' + (Math.random() * 96).toFixed(1) + '%;animation-duration:' + (2 + Math.random() * 1.4).toFixed(2) + 's;animation-delay:' + (Math.random() * .7).toFixed(2) + 's;font-size:' + Math.round(22 + Math.random() * 18) + 'px">' + ILY_TONES[i % ILY_TONES.length] + '</i>';
+  fx.innerHTML = html; document.body.appendChild(fx); setTimeout(() => fx.remove(), 4300);
+}
+async function cheer(o) {
+  try {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    ilyRain();
+    if (!window.confetti) await loadScript('https:' + '//cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js');
+    window.confetti(o);
+  } catch (e) {}
+}
 async function confettiBurst(color) {
+  ilyRain();      /* Bingo's win gets the ILY hands too */
   try {
     if (!window.confetti) await loadScript('https:' + '//cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js');
     const colors = [color || '#2F6BFF', '#FFC83D', '#14804D', '#ffffff', '#be185d'];

@@ -16,9 +16,9 @@ html.papp header.top .brand .logo { display: none; }
   border-top: 1px solid var(--line, #E3D9CC); padding: 6px max(6px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-left, 0px));
   box-shadow: 0 -2px 12px rgba(0,0,0,.08); }
 #pa-tabs a { flex: 1; max-width: 120px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 2px; border-radius: 12px;
-  text-decoration: none; color: var(--muted, #5A6185); font: 700 12px/1.1 var(--body, system-ui); }
+  text-decoration: none; color: var(--muted, #5A6185); font: 700 13px/1.1 var(--body, system-ui); }
 #pa-tabs a .i { font-size: 22px; line-height: 1; filter: grayscale(.6); opacity: .8; }
-#pa-tabs a.on { color: var(--accent, #2F6BFF); background: color-mix(in srgb, var(--accent, #2F6BFF) 12%, transparent); }
+#pa-tabs a.on { color: var(--link, var(--accent, #2F6BFF)); background: color-mix(in srgb, var(--accent, #2F6BFF) 12%, transparent); }
 #pa-tabs a.on .i { filter: none; opacity: 1; }
 html.papp.pa-play #pa-tabs { display: none; }
 html.papp.pa-play body { padding-bottom: env(safe-area-inset-bottom, 0px); }

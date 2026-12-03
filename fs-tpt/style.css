@@ -4,13 +4,15 @@
   --bg: #F6F2EA; --surface: #FFFFFF; --surface2: #EFE8DC; --ink: #1B1E3C; --muted: #5A6185; --line: #E3D9CC;
   --accent: #2F6BFF; --accent-ink: #FFFFFF; --sun: #FFC83D; --good: #14804D; --good-soft: #DCF4E7; --bad: #C7362E; --bad-soft: #FBE3E1;
   --display: 'Fredoka', system-ui, sans-serif; --body: 'Nunito', system-ui, sans-serif; --r: 18px;
+  --link: #1F4FD0;      /* 2026-12-03 (audit fix): link text a shade darker than --accent, so it passes contrast on the cream page (4.0:1 before) */
 }
+body.dark, body.contrast, body[class*="sch-"] { --link: var(--accent); }      /* the other color schemes keep their own accent for links */
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }      /* buttons set their own display; hidden must still win */
 body { margin: 0; background: var(--bg); color: var(--ink); font: 500 17px/1.45 var(--body); }
 h1, h2 { font-family: var(--display); font-weight: 600; margin: 0 0 12px; line-height: 1.15; }
 h1 { font-size: clamp(30px, 5vw, 46px); } h2 { font-size: 26px; }
-a { color: var(--accent); }
+a { color: var(--link, var(--accent)); }
 button, input, select { font: inherit; color: inherit; }
 
 .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 20px; max-width: 1140px; margin: 0 auto; }
@@ -26,7 +28,7 @@ main { max-width: 1140px; margin: 0 auto; padding: 0 16px 24px; }
 .btn:hover { filter: brightness(1.06); } .btn:disabled { opacity: .45; cursor: default; }
 .btn.ghost { background: var(--surface2); color: var(--ink); }
 .btn.big { font-size: 20px; padding: 14px 30px; }
-.link { background: none; border: 0; color: var(--accent); cursor: pointer; padding: 2px 4px; font-weight: 700; }
+.link { background: none; border: 0; color: var(--link, var(--accent)); cursor: pointer; padding: 2px 4px; font-weight: 700; }
 .link.danger { color: var(--bad); margin-top: 12px; }
 .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 10px 0; } .row.between { justify-content: space-between; }
 .hint { color: var(--muted); font-size: 15px; margin: 4px 0; }
@@ -745,3 +747,18 @@ html.papp body:not([data-grp="games"]) .sec-tools { display: none !important; } 
 .pf-foot { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 14px; font-size: 13px; color: #5A6185 } .pf-foot b { font-family: ui-monospace, Menlo, monospace; color: #1B1E3C; letter-spacing: .08em }
 @media (max-width: 560px) { .pf-sheet { padding: 18px 14px } .pf-tot { grid-template-columns: repeat(2, 1fr) } .pf-tab th:nth-child(5), .pf-tab td:nth-child(5) { display: none } .pf-name { font-size: 26px } }
 .pf-split { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px } .pf-kind { display: inline-block; border-radius: 999px; padding: 3px 10px; font-size: 13px; font-weight: 700; white-space: nowrap } .pf-split .pf-kind { font-size: 14px; white-space: normal } .pf-kind.rc { background: #E7F0FF; color: #1B4FD8 } .pf-kind.ex { background: #FFF0D6; color: #8A4B00 }
+
+/* 2026-12-03 (audit fix, Colleen OK'd): on touch screens (phones, tablets) small controls grow to a comfortable finger size; mouse screens keep today's look */
+@media (pointer: coarse) {
+  .link { min-height: 44px; padding: 8px 10px; }
+  .seg button { min-height: 44px; }
+  .seg.sm button { min-height: 40px; padding: 6px 12px; }
+  .chips button { min-height: 40px; }
+  .tones button.sw { width: 40px; height: 40px; }
+  .tones button.rnd { min-height: 40px; }
+}
+
+/* 2026-12-03: the ILY rain on wins (app.js ilyRain), the same look as ASL Study's */
+.ily-fx { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 200; }
+.ily-fx i { position: absolute; top: -40px; font-style: normal; line-height: 1; animation: ily-fall linear forwards; }
+@keyframes ily-fall { to { transform: translateY(110vh) rotate(540deg); } }

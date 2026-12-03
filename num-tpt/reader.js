@@ -1269,6 +1269,16 @@ $('#rd-gbtns').onclick = e => { const b = e.target.closest('[data-gb]'); if (!b 
 const setHand = h => { LEFT = h === 'left'; document.body.classList.toggle('lefty', LEFT); $('#rd-handname').textContent = LEFT ? 'left' : 'right'; try { localStorage.setItem('fs-reader-hand', h); } catch (e) {} };
 $$('[data-hand]').forEach(b => b.onclick = () => { setHand(b.dataset.hand); start(); });      /* asks first: right or left hand (Colleen) */
 $('#rd-switch').onclick = () => setHand(LEFT ? 'right' : 'left');
+/* 2026-12-03 (Colleen OK'd the audit fixes): the hand was saved but never read back, so every visit asked again. A saved hand now
+   shows "You sign with your right hand" with one Turn on the camera button and a smaller button for the other hand. */
+try { const h0 = localStorage.getItem('fs-reader-hand'); if (h0 === 'left' || h0 === 'right') {
+  setHand(h0); const other = h0 === 'left' ? 'right' : 'left', box = $('#rd-camsg > div'), q = box && box.querySelector('p'), row = box && box.querySelector('.rd-row');
+  if (q && row) {
+    q.innerHTML = 'You sign with your <b>' + h0 + '</b> hand.';
+    row.innerHTML = '<button class="btn big" type="button" id="rd-camgo">Turn on the camera</button><button class="btn ghost" type="button" id="rd-camother">I sign with my ' + other + ' hand</button>';
+    $('#rd-camgo').onclick = () => start();
+    $('#rd-camother').onclick = () => { setHand(other); start(); };
+  } } } catch (e) {}
 $('#rd-skip').onclick = () => { if (WORD) { if (done) return newWord(); wi++; if (wi >= WORD.length) wordDone(); else showWord(); } else go(cur + 1); }; $('#rd-prev').onclick = () => { if (WORD) { if (wi > 0 && !done) { wi--; showWord(); } } else go(cur - 1); }; $('#rd-rand').onclick = () => { if (WORD) newWord(); else go(Math.floor(Math.random() * SET.length)); };
 $('#rd-alpha').onclick = e => { const b = e.target.closest('button'); if (b) go(+b.dataset.i); };
 $('#rd-teachbtn').onclick = () => { if (!landmarker) return; if (NUMS && SET[cur].length > 1) { $('#rd-status').textContent = 'Teaching works for 0 to 9. Moving numbers are read from the movement.'; return; } if (!NUMS && MOVING[SET[cur]]) { $('#rd-status').textContent = 'J and Z are read from the motion, so they don\u2019t need teaching.'; return; } teachBuf = []; teaching = 30; $('#rd-teachbtn').disabled = true; $('#rd-teachbtn').textContent = 'Hold still…'; };
