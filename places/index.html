@@ -99,6 +99,19 @@
   .end h3 { font-size: 15px; margin: 16px 0 6px; color: var(--gold); }
   .end ul { margin: 0; padding-left: 18px; } .end li { margin: 6px 0; font-size: 14px; line-height: 1.4; }
   .share { font-size: 22px; letter-spacing: 3px; line-height: 1.25; margin: 8px 0; white-space: pre-line; }
+  /* feedback at the end (2026-12-02): players report a wrong or doubtful grouping; no names */
+  .fb { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 12px; }
+  .fb summary { cursor: pointer; color: var(--gold); font-weight: 700; }
+  .fb label, .fb legend { display: block; font-size: 14px; margin: 12px 0 6px; color: var(--text); }
+  .fb fieldset { border: 0; padding: 0; margin: 0; }
+  .fb select, .fb textarea { width: 100%; font: inherit; font-size: 15px; border-radius: 8px; border: 1px solid var(--line); background: var(--ink); color: var(--text); padding: 8px; }
+  .fb textarea { min-height: 80px; resize: vertical; }
+  .fb .opt { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; margin: 6px 0; color: var(--text); }
+  .fb .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .fb .chip { border-radius: 999px; padding: 6px 10px; border: 1px solid var(--line); background: transparent; color: var(--text); font-size: 13px; }
+  .fb .chip[aria-pressed="true"] { border-color: var(--gold); background: rgba(217,180,91,.18); color: var(--gold); }
+  .fb .note { font-size: 12px; color: var(--dim); margin: 6px 0 0; }
+  .fb .sent { color: var(--green); } .fb .err { color: var(--bad); }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   /* ---------- the stage (2026-12-02): the board is a stage seen from above ---------- */
   .stage { margin: 4px -4px 0; }
@@ -350,9 +363,48 @@
       (p.herrings || []).length ? el('h3', { text: 'The red herrings' }) : null, herr,
       el('div', { class: 'controls', style: 'margin-top:14px' }, [
         el('button', { class: 'btn', onclick: function () { start(p); }, text: 'Play again' }),
-        el('button', { class: 'btn primary', onclick: menu, text: 'More puzzles' })])]);
+        el('button', { class: 'btn primary', onclick: menu, text: 'More puzzles' })]),
+      feedbackBox(p)]);
     app.appendChild(box); box.focus();
     say(S.won ? 'Solved!' : 'Out of mistakes. All groups are shown.');
+  }
+
+  // ---------- feedback: "Spot a mistake?" (sent to asl.cool, read by the puzzle maker; no names) ----------
+  var FEEDBACK_URL = '/places/feedback';
+  function feedbackBox(p) {
+    var picked = [], kind = '', msg = el('p', { class: 'note', role: 'status' });
+    var grp = el('select', { id: 'fb-group' }, [el('option', { value: '', text: 'The whole puzzle' })].concat(p.groups.map(function (g) {
+      return el('option', { value: g.cat, text: (TC.categories[g.cat] || {}).name || g.cat }); })));
+    var KINDS = [['wrong-group', 'A tile belongs in a different group'], ['second-answer', 'Another grouping also works'],
+                 ['fact', 'A fact or explanation is wrong'], ['other', 'Something else']];
+    var kinds = el('fieldset', {}, [el('legend', { text: 'What’s wrong?' })].concat(KINDS.map(function (k) {
+      var r = el('input', { type: 'radio', name: 'fb-kind', value: k[0], onchange: function () { kind = k[0]; } });
+      return el('label', { class: 'opt' }, [r, k[1]]); })));
+    var chips = el('div', { class: 'chips', role: 'group', 'aria-label': 'Tiles this is about' }, p.groups.flatMap(function (g) { return g.tiles; }).map(function (t) {
+      var c = el('button', { type: 'button', class: 'chip', 'aria-pressed': 'false', text: t, onclick: function () {
+        var i = picked.indexOf(t); if (i < 0) picked.push(t); else picked.splice(i, 1);
+        c.setAttribute('aria-pressed', String(i < 0)); } }); return c; }));
+    var text = el('textarea', { id: 'fb-text', maxlength: '2000', placeholder: 'For example: "Tony could also go in the West Side Story group."' });
+    var send = el('button', { type: 'submit', class: 'btn primary', text: 'Send' });
+    var form = el('form', { onsubmit: function (e) {
+      e.preventDefault();
+      if (!kind) { msg.className = 'note err'; msg.textContent = 'Pick what’s wrong first.'; return; }
+      if (text.value.trim().length < 3 && !picked.length) { msg.className = 'note err'; msg.textContent = 'Pick the tiles or write a few words.'; return; }
+      send.disabled = true; msg.className = 'note'; msg.textContent = 'Sending…';
+      fetch(FEEDBACK_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({
+        puzzle: p.id, format: p.format, type: p.type, group: grp.value, kind: kind, tiles: picked, text: text.value.trim(),
+        won: !!S.won, mistakes: S.mistakes, school: !!safe }) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.ok) throw new Error(j.error || 'not sent'); }); })
+        .then(function () { form.replaceWith(el('p', { class: 'sent', text: 'Thank you! Your note was sent. Every report gets checked before puzzles are fixed.' })); say('Feedback sent.'); })
+        .catch(function (e) { send.disabled = false; msg.className = 'note err';
+          msg.textContent = /a lot of feedback/.test(e.message) ? e.message : 'It didn’t send. Check your connection and try again.'; });
+    } }, [
+      el('label', { for: 'fb-group', text: 'Which group?' }), grp, kinds,
+      el('label', { text: 'Which tiles? (optional)' }), chips,
+      el('label', { for: 'fb-text', text: 'Tell us more (optional)' }), text,
+      el('p', { class: 'note', text: 'Please don’t include your name or anyone else’s.' }),
+      el('div', { class: 'controls', style: 'margin-top:10px' }, [send]), msg]);
+    return el('details', { class: 'fb' }, [el('summary', { text: 'Spot a mistake? Report a grouping' }), form]);
   }
 
   menu();
