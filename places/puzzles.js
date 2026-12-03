@@ -304,6 +304,7 @@ window.TC.isMature = function (p) {
 window.TC.LAUNCH = '2026-12-03';
 window.TC.calendar = {};
 window.TC.LEVELS = [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']];
+window.TC.LEVEL_SIZE = { easy: 'matinee', medium: 'mainstage', hard: 'showstopper' };      // the daily board size for each level (Colleen 2026-12-03)
 window.TC.dayNumber = function (date) {
   var a = TC.LAUNCH.split('-').map(Number), b = date.split('-').map(Number);
   return Math.round((Date.UTC(b[0], b[1] - 1, b[2]) - Date.UTC(a[0], a[1] - 1, a[2])) / 864e5) + 1;
@@ -311,7 +312,7 @@ window.TC.dayNumber = function (date) {
 window.TC.daily = function (date, safeMode) {
   // Colleen 2026-12-03: no repeats. A day has a puzzle only if she approved one on her calendar; otherwise players see "no puzzle".
   var TC = window.TC, n = TC.dayNumber(date), set = TC.calendar[date] || {}, out = { no: n, date: date, picks: {}, hidden: {} };
-  var ok = function (p) { return p && p.format === 'mainstage' && p.style !== 'themed' && p.status !== 'retired'; };
+  var ok = function (p) { return p && TC.formats[p.format] && p.style !== 'themed' && p.status !== 'retired'; };      // any size: Easy 3x3, Medium 4x3, Hard 4x4 (2026-12-03)
   TC.LEVELS.forEach(function (L) {
     var lv = L[0], byId = TC.puzzles.filter(function (p) { return p.id === set[lv]; })[0];
     if (!ok(byId)) return;

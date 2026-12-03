@@ -325,11 +325,11 @@
       var status = r ? el('small', { class: r.won ? 'done' : 'lost', text: r.won ? '\u2713 Solved' + (r.mistakes ? ', ' + r.mistakes + ' mistake' + (r.mistakes === 1 ? '' : 's') : '') : 'Played' }) : el('small', { text: 'Play' });
       cards.appendChild(el('button', { class: 'day ' + L[0], onclick: function () { start(p, { date: date, level: L[0], name: L[1], no: D.no }); },
         'aria-label': L[1] + ': ' + p.type + (r ? (r.won ? ', solved' : ', played') : '') },
-        [dots, el('b', { text: L[1] }), el('small', { text: p.type.charAt(0).toUpperCase() + p.type.slice(1) }), status]));
+        [dots, el('b', { text: L[1] }), el('small', { text: p.type.charAt(0).toUpperCase() + p.type.slice(1) + ' \u00b7 ' + TC.formats[p.format].groups + '\u00d7' + TC.formats[p.format].size }), status]));
     });
     var none = scheduleLoaded && !Object.keys(D.picks).length;
     return el('section', { class: 'panel today' }, [el('h2', { text: 'Today\u2019s puzzles' }),
-      el('p', { class: 'when', text: 'No. ' + D.no + ' \u00b7 ' + nice + ' \u00b7 Mainstage, 4 groups of 3' }), cards,
+      el('p', { class: 'when', text: 'No. ' + D.no + ' \u00b7 ' + nice + ' \u00b7 Easy 3\u00d73, Medium 4\u00d73, Hard 4\u00d74' }), cards,
       none ? el('p', { class: 'note', text: 'There\u2019s no daily puzzle today. Come back tomorrow, or try a practice puzzle.' }) : null]);
   }
   function saveDaily() {
