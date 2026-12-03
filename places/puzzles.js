@@ -92,6 +92,46 @@ window.TC = {
       { t: 'Shrek', show: 'Shrek the Musical', why: 'An ogre.' },
       { t: 'Audrey II', show: 'Little Shop of Horrors', why: 'A plant.' } ] },
 
+    // ---------- 2026-12-02 Colleen's idea: lost their mother (ONE group on standard boards, not a special puzzle) ----------
+    // Counts a mother who dies before OR during the show (so Johanna and Jack count). Sources in categories.md.
+    'lost-mother': { round: 'characters', family: 'Parents and family', name: 'Their mother has died', members: [
+      { t: 'Lydia', show: 'Beetlejuice', why: 'She is grieving her mother; she sings "Dead Mom".' },
+      { t: 'Cosette', show: 'Les Misérables', why: 'Her mother, Fantine, dies in Act 1.' },
+      { t: 'Ariel', show: 'The Little Mermaid', why: 'On Broadway, King Triton sings "If Only", wishing her late mother were there to guide her.' },
+      { t: 'Elphaba', show: 'Wicked', why: 'Her mother died giving birth to Nessarose.' },
+      { t: 'Nessarose', show: 'Wicked', why: 'Their mother died giving birth to her.' },
+      { t: 'Cinderella', show: 'Into the Woods', why: 'She asks for help at her mother\'s grave.' },
+      { t: 'Jack', show: 'Into the Woods', why: 'His mother is killed in Act 2.' },
+      { t: 'Anna', show: 'Frozen', why: 'Her parents are lost at sea.' },
+      { t: 'Elsa', show: 'Frozen', why: 'Her parents are lost at sea.' },
+      { t: 'Aladdin', show: 'Aladdin', why: 'He sings "Proud of Your Boy" to his late mother.' },
+      { t: 'Alexander Hamilton', show: 'Hamilton', why: 'His mother dies of fever in the opening number.' },
+      { t: 'Mary Lennox', show: 'The Secret Garden', why: 'Cholera kills both her parents.' },
+      { t: 'Colin', show: 'The Secret Garden', why: 'His mother, Lily, died when he was born.' },
+      { t: 'Billy', show: 'Billy Elliot', why: 'His mum died; her letter is read in "The Letter".' },
+      { t: 'Miss Honey', show: 'Matilda', why: 'Her mother, the Acrobat, died.' },
+      { t: 'Anya', show: 'Anastasia', why: 'Her family was killed.' },
+      { t: 'Usnavi', show: 'In the Heights', why: 'His parents died; Abuela Claudia raised him.' },
+      { t: 'Ponyboy', show: 'The Outsiders', why: 'His parents died in a car crash.' },
+      { t: 'Sodapop', show: 'The Outsiders', why: 'His parents died in a car crash.' },
+      { t: 'Darry', show: 'The Outsiders', why: 'His parents died in a car crash.' },
+      { t: 'Oliver', show: 'Oliver!', why: 'His mother died giving birth to him.' },
+      { t: 'Kim', show: 'Miss Saigon', why: 'Her parents were killed in the war.' },
+      { t: 'Liesl', show: 'The Sound of Music', why: 'The Captain is a widower.' },
+      { t: 'Annie', show: 'Annie', why: 'She learns her parents died long ago.' },
+      { t: 'Johanna', show: 'Sweeney Todd', why: 'Her mother, the Beggar Woman, is killed in the show.' } ] },
+    'show-footloose': { round: 'characters', family: 'Same-show characters', name: 'Characters in Footloose', members: [
+      { t: 'Ren', show: 'Footloose', why: 'Ren McCormack, the new kid from Chicago.' },
+      { t: 'Willard', show: 'Footloose', why: 'Willard Hewitt, who learns to dance.' },
+      { t: 'Rusty', show: 'Footloose', why: 'Ariel\'s friend; "Let\'s Hear It for the Boy".' },
+      { t: 'Ariel', show: 'Footloose', why: 'Ariel Moore, the minister\'s daughter.' },
+      { t: 'Chuck', show: 'Footloose', why: 'Chuck Cranston, Ariel\'s bad-news boyfriend.' },
+      { t: 'Wendy Jo', show: 'Footloose', why: 'One of Ariel\'s friends.' },
+      { t: 'Urleen', show: 'Footloose', why: 'One of Ariel\'s friends.' },
+      { t: 'Reverend Moore', show: 'Footloose', why: 'Shaw Moore, Ariel\'s father.' },
+      { t: 'Vi', show: 'Footloose', why: 'Vi Moore, Ariel\'s mother.' },
+      { t: 'Ethel', show: 'Footloose', why: 'Ethel McCormack, Ren\'s mother.' } ] },
+
     // ---------- HOW THEY DIED (special) ----------
     'died-shot': { round: 'characters', family: 'Deaths', name: 'Shot', members: [
       { t: 'Tony', show: 'West Side Story', why: 'Shot by Chino.' },
@@ -218,6 +258,18 @@ window.TC = {
         { tile: 'Seymour', note: 'Seymour Krelborn runs Little Shop, but Little Shop already has four here. This Seymour is Jane Seymour, Henry VIII\'s third wife.' },
         { tile: 'Elphaba', note: 'Green like Fiona, but there\'s no green group. She flies at the end of Act 1.' },
         { tile: 'Wendy', note: 'Sutton Foster never played Wendy; she flies with Peter.' } ] },
+
+    { id: 'm-char-2', format: 'mainstage', type: 'characters', style: 'standard', knowledge: 'medium', status: 'draft', title: 'Characters',
+      groups: [
+        { cat: 'show-footloose', level: 'yellow', tiles: ['Ren', 'Willard', 'Rusty'] },
+        { cat: 'they-fly', level: 'green', tiles: ['Peter Pan', 'Mary Poppins', 'Elphaba'] },
+        { cat: 'sutton-foster', level: 'blue', tiles: ['Millie', 'Reno Sweeney', 'Fiona'] },
+        { cat: 'lost-mother', level: 'purple', tiles: ['Lydia', 'Cosette', 'Ariel'] } ],
+      herrings: [
+        { tile: 'Ariel', note: 'Footloose has an Ariel too (Ariel Moore), and her mother Vi is alive. But Footloose already has three here. This is the Little Mermaid\'s Ariel, whose mother has died.' },
+        { tile: 'Elphaba', note: 'Her mother died giving birth to Nessarose, so she fits the mothers group too. But the flyers need her: she rises on her broom in "Defying Gravity".' },
+        { tile: 'Peter Pan', note: 'He has no mother in Neverland, which is why he wants Wendy, but the show never says his mother died.' },
+        { tile: 'Fiona', note: 'Green like Elphaba, but there\'s no green group. Sutton Foster was the original Broadway Fiona.' } ] },
 
     { id: 'm-death-1', format: 'mainstage', type: 'characters', style: 'themed', knowledge: 'medium', status: 'draft', allowRepeatFamilies: true,
       theme: { title: 'Death Becomes Them', description: 'Every group is a way characters die.', revealBefore: true }, title: 'Death Becomes Them',
