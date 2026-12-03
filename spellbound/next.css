@@ -1,5 +1,5 @@
 /* The new layout (next.js): only when html.pa-next is on. Her colors: navy bar, cream page, Fredoka headings, the brand stripe colors. */
-html.pa-next { --pa-cyan: #14B4F0; --pa-cyan-d: #0A86BF; --pa-ink: var(--ink, #1B1E3C); --pa-line: var(--line, #E3D9CC); }
+html.pa-next { --pa-cyan: #14B4F0; --pa-cyan-d: #0A86BF; }      /* ink and line colors are read where they are used: dark mode sets them on body */
 html.pa-next.pa-root #pa-back { display: none; }
 html.pa-next #pa-linkcard, html.pa-next .proofbar, html.pa-next #grpnav, html.pa-next .grpnext { display: none !important; }
 html.pa-next #pa-tabs a .i { font-size: 24px; }
@@ -14,9 +14,9 @@ html.pa-next.pa-onhome header.top { box-shadow: none; }
 .pa-chip b { font: 600 20px/1.1 var(--display, system-ui); display: block; } .pa-chip small { display: block; color: #C9D4F2 !important; font-size: 14px; opacity: 1; }
 .pa-flame { font-size: 24px; }
 .pa-goal { flex-direction: column; align-items: stretch; gap: 8px; justify-content: center; }
-.pa-row1 { display: flex; justify-content: space-between; gap: 6px; color: #C9D4F2; font-size: 14px; } .pa-row1 b { display: inline; font: 800 15px var(--body, system-ui); color: #fff; white-space: nowrap; }
+.pa-row1 { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 6px; color: #C9D4F2; font-size: 14px; } .pa-row1 b { display: inline; font: 800 15px var(--body, system-ui); color: #fff; white-space: nowrap; }
 .pa-bar { height: 9px; border-radius: 99px; background: rgba(255,255,255,.18); overflow: hidden; } .pa-bar i { display: block; height: 100%; background: #F6C24B; border-radius: 99px; }
-.pa-card { background: var(--surface, #fff); color: var(--pa-ink); border: 0; border-radius: 20px; padding: 14px; box-shadow: 0 2px 0 var(--pa-line); text-decoration: none; display: flex; flex-direction: column; gap: 10px; text-align: left; font: inherit; }
+.pa-card { background: var(--surface, #fff); color: var(--ink, #1B1E3C); border: 0; border-radius: 20px; padding: 14px; box-shadow: 0 2px 0 var(--line, #E3D9CC); text-decoration: none; display: flex; flex-direction: column; gap: 10px; text-align: left; font: inherit; }
 .pa-kicker { font: 800 13px var(--body, system-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--link, var(--accent)); }
 .pa-usual h2 { margin: 2px 0; font: 600 24px/1.15 var(--display, system-ui); } .pa-usual p { margin: 0; color: var(--muted, #5A6185); }
 .pa-urow { display: flex; gap: 14px; align-items: center; } .pa-urow2 { display: flex; gap: 10px; }
@@ -24,18 +24,18 @@ html.pa-next.pa-onhome header.top { box-shadow: none; }
 .pa-upic { width: 76px; height: 76px; border-radius: 16px; font-size: 40px; } .pa-upic img, .pa-mpic img { width: 100%; height: 100%; object-fit: cover; }
 .pa-play { flex: 1; min-height: 56px; border: 0; border-radius: 999px; background: var(--pa-cyan); color: #011B5C; font: 600 24px var(--display, system-ui); box-shadow: 0 5px 0 var(--pa-cyan-d); cursor: pointer; }
 .pa-play:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--pa-cyan-d); }
-.pa-change { min-height: 56px; padding: 0 20px; border-radius: 999px; background: var(--surface2, #EFE8DC); color: var(--pa-ink); font: 800 17px var(--body, system-ui); display: inline-flex; align-items: center; text-decoration: none; }
+.pa-change { min-height: 56px; padding: 0 20px; border-radius: 999px; background: var(--surface2, #EFE8DC); color: var(--ink, #1B1E3C); font: 800 17px var(--body, system-ui); display: inline-flex; align-items: center; text-decoration: none; }
 .pa-next, .pa-class { flex-direction: row; align-items: center; gap: 12px; cursor: pointer; }
 .pa-class { flex-wrap: wrap; border: 2px solid var(--accent, #0FA3B1); } .pa-class b { flex-basis: 100%; } .pa-class span:not(.pa-chev) { flex: 1; color: var(--muted, #5A6185); }
 .pa-nic { font-size: 30px; } .pa-next > span:nth-child(2) { flex: 1; display: flex; flex-direction: column; } .pa-next small { color: var(--muted, #5A6185); font-size: 14px; } .pa-next b { font-size: 17px; }
 .pa-chev { font-size: 28px; color: var(--muted, #5A6185); line-height: 1; }
-#pa-home h3, #pa-prog h3 { margin: 6px 0 0; font: 600 20px var(--display, system-ui); color: var(--pa-ink); }
+#pa-home h3, #pa-prog h3 { margin: 6px 0 0; font: 600 20px var(--display, system-ui); color: var(--ink, #1B1E3C); }
 .pa-h3row { display: flex; justify-content: space-between; align-items: baseline; } .pa-h3row a { font-weight: 800; color: var(--link, var(--accent)); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
 .pa-recent { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.pa-mini { border: 0; padding: 0; background: var(--surface, #fff); border-radius: 16px; overflow: hidden; box-shadow: 0 2px 0 var(--pa-line); cursor: pointer; display: flex; flex-direction: column; text-align: left; color: var(--pa-ink); font: inherit; }
+.pa-mini { border: 0; padding: 0; background: var(--surface, #fff); border-radius: 16px; overflow: hidden; box-shadow: 0 2px 0 var(--line, #E3D9CC); cursor: pointer; display: flex; flex-direction: column; text-align: left; color: var(--ink, #1B1E3C); font: inherit; }
 .pa-mpic { width: 100%; aspect-ratio: 4 / 3; font-size: 36px; } .pa-mini b { padding: 8px 10px 10px; font-size: 14px; line-height: 1.2; }
 .pa-path { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.pa-step { background: var(--surface, #fff); border-radius: 16px; padding: 10px 4px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-decoration: none; color: var(--pa-ink); font-weight: 800; font-size: 13px; text-align: center; box-shadow: 0 2px 0 var(--pa-line); min-height: 44px; }
+.pa-step { background: var(--surface, #fff); border-radius: 16px; padding: 10px 4px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-decoration: none; color: var(--ink, #1B1E3C); font-weight: 800; font-size: 13px; text-align: center; box-shadow: 0 2px 0 var(--line, #E3D9CC); min-height: 44px; }
 .pa-step span { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: #011B5C; font: 600 17px var(--display, system-ui); }
 .pa-step.s1 span { background: #F2766A; } .pa-step.s2 span { background: #F6C24B; } .pa-step.s3 span { background: #6FCB9F; } .pa-step.s4 span { background: #A884E0; }
 
@@ -52,7 +52,7 @@ html.pa-next.pa-onplaylist .grpsub { display: none; }
 
 /* The game sheet: Speed and Words; the rest under More settings; playing is the game alone */
 html.pa-next #s-fold { display: none; }
-#pa-more { border: 1.5px solid var(--pa-line); border-radius: 16px; background: var(--surface, #fff); padding: 0; }
+#pa-more { border: 1.5px solid var(--line, #E3D9CC); border-radius: 16px; background: var(--surface, #fff); padding: 0; }
 #pa-more > summary { list-style: none; cursor: pointer; padding: 12px 44px 12px 14px; position: relative; min-height: 44px; }
 #pa-more > summary::-webkit-details-marker { display: none; }
 #pa-more > summary::after { content: '⌄'; position: absolute; right: 16px; top: 8px; font-size: 24px; color: var(--muted, #5A6185); }
@@ -73,13 +73,23 @@ html.pa-next #pa-prog { display: flex; flex-direction: column; gap: 14px; max-wi
 .pa-mix { display: flex; gap: 8px; flex-wrap: wrap; } .pa-mix span { background: #FBE3E1; color: #8E2620; border-radius: 999px; padding: 6px 12px; font-weight: 800; }
 .pa-soft { align-self: flex-start; min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 999px; background: #E3F5F6; color: #0B6B74; font-weight: 800; text-decoration: none; }
 .pa-badges { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
-.pa-badges div { display: flex; flex-direction: column; align-items: center; gap: 4px; opacity: .4; text-align: center; } .pa-badges div.got { opacity: 1; }
+.pa-badges div { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.pa-badges div:not(.got) span { background: transparent !important; border: 2px dashed var(--muted, #5A6185); color: var(--muted, #5A6185); }      /* not earned yet: an outline, text at full strength (no faded text) */
+.pa-badges div:not(.got) small { color: var(--muted, #5A6185); }
 .pa-badges span { width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; color: #011B5C; font: 700 16px var(--display, system-ui); }
 .pa-badges .b0 { background: #F2766A; } .pa-badges .b1 { background: #F6C24B; } .pa-badges .b2 { background: #5DB6F2; } .pa-badges .b3 { background: #6FCB9F; } .pa-badges .b4 { background: #A884E0; }
 .pa-badges small { font-size: 12px; font-weight: 800; line-height: 1.2; }
 .pa-rows { padding: 0; gap: 0; overflow: hidden; }
-.pa-rowi { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 14px; border: 0; border-bottom: 1px solid var(--pa-line); background: none; color: var(--pa-ink); text-decoration: none; font: inherit; text-align: left; cursor: pointer; width: 100%; }
+.pa-rowi { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 14px; border: 0; border-bottom: 1px solid var(--line, #E3D9CC); background: none; color: var(--ink, #1B1E3C); text-decoration: none; font: inherit; text-align: left; cursor: pointer; width: 100%; }
 .pa-rowi:last-child { border-bottom: 0; } .pa-rowi .sw { width: 30px; height: 30px; border-radius: 10px; flex: none; }
 .pa-rowi .tx { flex: 1; display: flex; flex-direction: column; } .pa-rowi b { font-size: 16px; } .pa-rowi small { color: var(--muted, #5A6185); font-size: 13px; }
 html.pa-next section[data-screen="progress"] > .card > h2, html.pa-next section[data-screen="progress"] > .card > .hint:first-of-type { display: none; }
 @media (min-width: 600px) { .pa-hero, .pa-phead, html.pa-next.pa-onplaylist .pa-playhead { border-radius: 26px; margin: 10px 0; } }
+
+/* screen readers only */
+.pa-sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: -1px; padding: 0; border: 0; }
+/* high contrast: every box gets the white outline the other cards have */
+body.contrast .pa-card, body.contrast .pa-mini, body.contrast .pa-step, body.contrast #pa-more, body.contrast .pa-chip, body.contrast .pa-stats div { border: 2px solid #fff; }
+body.contrast .pa-kicker, body.contrast .pa-h3row a { color: var(--accent); }
+html.pa-next :focus-visible { outline: 3px solid var(--accent, #0FA3B1); outline-offset: 2px; }
+html.pa-next body.big .speed .marks span { font-size: 12px; }      /* Large text: the four speed names stay apart */

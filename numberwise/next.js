@@ -102,14 +102,14 @@
     var recent = (get('pa-recent', []) || []).map(card).filter(Boolean).slice(0, 3);
     var linkOn = window.paLinkOn && window.paLinkOn(), signed = linkOn && window.paLink && window.paLink.signedIn(), later = get('pa-link-later', 0);
     box.innerHTML =
-      '<div class="pa-hero"><div class="pa-chip"><span class="pa-flame" aria-hidden="true">🔥</span><span><b>' + st + ' day' + (st === 1 ? '' : 's') + '</b><small>streak</small></span></div>' +
+      '<h1 class="pa-sr">' + esc(P.name || '') + ' home</h1><div class="pa-hero"><div class="pa-chip"><span class="pa-flame" aria-hidden="true">🔥</span><span><b>' + st + ' day' + (st === 1 ? '' : 's') + '</b><small>streak</small></span></div>' +
       '<div class="pa-chip pa-goal"><span class="pa-row1"><span>Today</span><b>' + Math.min(td, 999) + ' / ' + GOAL + ' ' + WORD + '</b></span><span class="pa-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + GOAL + '" aria-valuenow="' + td + '" aria-label="Today’s goal"><i style="width:' + pct + '%"></i></span></div></div>' +
       (linkOn && !signed && !later ? '<button class="pa-card pa-class" type="button" data-open="sheet"><b>In an ASL class?</b><span>Sign in so your practice counts for your teacher.</span><span class="pa-chev" aria-hidden="true">›</span></button>' : '') +
       (a ? '<div class="pa-card pa-usual">' + '<div class="pa-urow">' + picHtml(a, 'pa-upic') + '<div><div class="pa-kicker">' + (first ? 'Start here' : 'Your usual') + '</div><h2>' + esc(name) + '</h2><p>' + esc(sub) + '</p></div></div>' +
-        '<div class="pa-urow2"><button class="pa-play" type="button" data-play="' + esc(g || '') + '">▶ Play</button>' + (g ? '<a class="pa-change" href="#/setup/' + esc(g) + '">Change</a>' : '') + '</div></div>' : '') +
+        '<div class="pa-urow2"><button class="pa-play" type="button" data-play="' + esc(g || '') + '" aria-label="Play ' + esc(name) + '"><span aria-hidden="true">▶</span> Play</button>' + (g ? '<a class="pa-change" href="#/setup/' + esc(g) + '" aria-label="Change the settings for ' + esc(name) + '">Change</a>' : '') + '</div></div>' : '') +
       (nl ? '<a class="pa-card pa-next" href="#/learn/' + esc(nl.L.id) + '"><span class="pa-nic" aria-hidden="true">' + esc(nl.L.icon || '📘') + '</span><span><small>' + (nl.done ? 'Pick up where you left off' : 'Your first tutorial') + '</small><b>' + esc(nl.L.name) + ' · ' + (nl.i + 1) + ' of ' + nl.n + '</b></span><span class="pa-chev" aria-hidden="true">›</span></a>' : '') +
       (recent.length ? '<div class="pa-h3row"><h3>Recently played</h3><a href="#/games/play">All games</a></div><div class="pa-recent">' + recent.map(function (c, i) { return '<button type="button" class="pa-mini" data-recent="' + i + '">' + picHtml(c, 'pa-mpic') + '<b>' + esc(cardName(c)) + '</b></button>'; }).join('') + '</div>' : '') +
-      '<h3>Your path</h3><div class="pa-path">' + [['learn', 'Learn', '#/games/learn'], ['practice', 'Practice', '#/games/practice'], ['games', 'Games', '#/games/games'], ['check', 'Check yourself', '#/games/check']].map(function (s, i) { return '<a href="' + s[2] + '" class="pa-step s' + (i + 1) + '"><span>' + (i + 1) + '</span>' + s[1] + '</a>'; }).join('') + '</div>';
+      '<h3>Your path</h3><div class="pa-path">' + [['learn', 'Learn', '#/games/learn'], ['practice', 'Practice', '#/games/practice'], ['games', 'Games', '#/games/games'], ['check', 'Check yourself', '#/games/check']].map(function (s, i) { return '<a href="' + s[2] + '" class="pa-step s' + (i + 1) + '" aria-label="Step ' + (i + 1) + ': ' + s[1] + '"><span aria-hidden="true">' + (i + 1) + '</span>' + s[1] + '</a>'; }).join('') + '</div>';
     var pb = $('[data-play]', box); if (pb) pb.onclick = function () { if (g) startGame(g); else if (a) a.click(); };
     $$('[data-recent]', box).forEach(function (b) { b.onclick = function () { recent[+b.dataset.recent].click(); }; });
     $$('[data-open="sheet"]', box).forEach(function (b) { b.onclick = function () { var x = $('#pa-gear'); if (x) x.click(); }; });
@@ -133,9 +133,9 @@
       ['#5A6185', 'Help and privacy', 'Put the app on your home screen, privacy', 'sheet']
     ].filter(Boolean);
     box.innerHTML =
-      '<div class="pa-phead"><div class="pa-stats"><div><b class="y">' + st + '</b><span>day streak</span></div><div><b>' + words + '</b><span>' + WORD + ' read</span></div><div><b class="g">' + (words ? Math.round(right / words * 100) + '%' : '–') + '</b><span>right</span></div></div></div>' +
+      '<h1 class="pa-sr">Progress</h1><div class="pa-phead"><div class="pa-stats"><div><b class="y">' + st + '</b><span>day streak</span></div><div><b>' + words + '</b><span>' + WORD + ' read</span></div><div><b class="g">' + (words ? Math.round(right / words * 100) + '%' : '–') + '</b><span>right</span></div></div></div>' +
       (mx.length ? '<div class="pa-card"><h3>Letters you mix up</h3><div class="pa-mix">' + mx.map(function (m) { return '<span>' + esc(m) + '</span>'; }).join('') + '</div>' + (card('#/setup/pairs') ? '<a class="pa-soft" href="#/setup/pairs">Practice these</a>' : '') + '</div>' : '') +
-      '<div class="pa-card"><h3>Badges</h3><div class="pa-badges">' + badges.map(function (b, i) { return '<div class="' + (b[2] ? 'got' : '') + '"><span class="b' + i + '">' + esc(b[0]) + '</span><small>' + esc(b[1]) + '</small></div>'; }).join('') + '</div></div>' +
+      '<div class="pa-card"><h3>Badges</h3><div class="pa-badges" role="list">' + badges.map(function (b, i) { return '<div role="listitem" class="' + (b[2] ? 'got' : '') + '" aria-label="' + esc(b[1]) + (b[2] ? ': earned' : ': not earned yet') + '"><span class="b' + i + '" aria-hidden="true">' + esc(b[0]) + '</span><small aria-hidden="true">' + esc(b[1]) + '</small></div>'; }).join('') + '</div></div>' +
       '<div class="pa-card pa-rows">' + rows.map(function (r) { return (r[3] === 'sheet' ? '<button type="button" data-open="sheet"' : '<a href="' + r[3] + '"') + ' class="pa-rowi"><span class="sw" style="background:' + r[0] + '"></span><span class="tx"><b>' + esc(r[1]) + '</b><small>' + esc(r[2]) + '</small></span><span class="pa-chev" aria-hidden="true">›</span>' + (r[3] === 'sheet' ? '</button>' : '</a>'); }).join('') + '</div>' +
       '<h3 class="pa-detail">All the details</h3>';
     $$('[data-open="sheet"]', box).forEach(function (b) { b.onclick = function () { var x = $('#pa-gear'); if (x) x.click(); }; });
@@ -184,6 +184,14 @@
       if (document.body.classList.contains('nocam')) $('#pa-switch').hidden = true;
     }
     foldSetup();
+    var brand = $('header.top .brand'); if (brand) brand.setAttribute('href', '#/home');      // the app's name goes Home
+    /* the phone's own dark mode, until a color is chosen in Settings (look.js keeps the choice in simulatorColors) */
+    var dm = window.matchMedia && matchMedia('(prefers-color-scheme: dark)'), follow = function () {
+      var saved = null; try { saved = localStorage.getItem('simulatorColors'); } catch (e) {}
+      if (saved) return;
+      document.body.classList.toggle('dark', !!(dm && dm.matches)); var sel = $('#lookColors'); if (sel) sel.value = dm && dm.matches ? 'dark' : 'light';
+    };
+    follow(); if (dm && dm.addEventListener) dm.addEventListener('change', follow);
     window.addEventListener('hashchange', onRoute); window.addEventListener('pa-link', function () { if (location.hash === '#/home') drawHome(); });
     onRoute();
   });
