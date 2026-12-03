@@ -225,7 +225,7 @@ window.TC = {
         { tile: 'The Witch', note: 'She raised Rapunzel, who isn\'t hers, so she fits "raised a child who isn\'t their own". But Bernadette Peters needs her: the original Witch in 1987.' },
         { tile: 'Marian Paroo', note: 'Marian has been played on Broadway by Barbara Cook, Rebecca Luker and Sutton Foster, but never by Bernadette Peters.' } ] },
 
-    { id: 'm-song-1', format: 'mainstage', type: 'songs', style: 'standard', knowledge: 'medium', status: 'draft', allowRepeatFamilies: true,
+    { id: 'm-song-1', format: 'mainstage', type: 'songs', style: 'standard', knowledge: 'easy', status: 'draft', allowRepeatFamilies: true,
       repeatReason: 'Act 1 closers and Act 2 openers are both placement groups on purpose: the Hamilton decoys depend on the pair.', title: 'Songs',
       groups: [
         { cat: 'show-hamilton-songs', level: 'yellow', tiles: ['Helpless', 'Satisfied', 'Burn'] },
@@ -259,7 +259,7 @@ window.TC = {
         { tile: 'Elphaba', note: 'Green like Fiona, but there\'s no green group. She flies at the end of Act 1.' },
         { tile: 'Wendy', note: 'Sutton Foster never played Wendy; she flies with Peter.' } ] },
 
-    { id: 'm-char-2', format: 'mainstage', type: 'characters', style: 'standard', knowledge: 'medium', status: 'draft', title: 'Characters',
+    { id: 'm-char-2', format: 'mainstage', type: 'characters', style: 'standard', knowledge: 'hard', status: 'draft', title: 'Characters',
       groups: [
         { cat: 'show-footloose', level: 'yellow', tiles: ['Ren', 'Willard', 'Rusty'] },
         { cat: 'they-fly', level: 'green', tiles: ['Peter Pan', 'Mary Poppins', 'Elphaba'] },
@@ -295,4 +295,31 @@ window.TC.isMature = function (p) {
     if (c.rating === 'mature') return true;
     return g.tiles.some(function (t) { return (c.members || []).some(function (m) { return m.t === t && m.mature; }); });
   });
+};
+
+// ---------- DAILY PUZZLES (2026-12-02, Colleen: one Easy, one Medium, one Hard every day, like Connections; all three Mainstage) ----------
+// No. 1 is the launch day. A new set starts at midnight on the player's own clock.
+// TC.calendar['YYYY-MM-DD'] = { easy: 'id', medium: 'id', hard: 'id' } schedules a day by hand (an approved puzzle).
+// A day with no entry REPEATS existing boards in rotation: standard Mainstage boards of that knowledge level.
+window.TC.LAUNCH = '2026-12-03';
+window.TC.calendar = {};
+window.TC.LEVELS = [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']];
+window.TC.dayNumber = function (date) {
+  var a = TC.LAUNCH.split('-').map(Number), b = date.split('-').map(Number);
+  return Math.round((Date.UTC(b[0], b[1] - 1, b[2]) - Date.UTC(a[0], a[1] - 1, a[2])) / 864e5) + 1;
+};
+window.TC.daily = function (date, safeMode) {
+  var TC = window.TC, n = TC.dayNumber(date), set = TC.calendar[date] || {}, out = { no: n, date: date, picks: {} };
+  var ok = function (p) { return p && p.format === 'mainstage' && p.style !== 'themed' && p.status !== 'retired' && !(safeMode && TC.isMature(p)); };
+  var all = TC.puzzles.filter(ok);
+  TC.LEVELS.forEach(function (L, i) {
+    var lv = L[0], byId = TC.puzzles.filter(function (p) { return p.id === set[lv]; })[0];
+    if (ok(byId)) { out.picks[lv] = { p: byId, repeat: false }; return; }
+    var pool = all.filter(function (p) { return p.knowledge === lv; });
+    if (!pool.length) pool = all;              // nothing at this level yet: borrow from the others
+    if (!pool.length) return;
+    var k = ((n - 1) + (pool === all ? i : 0)) % pool.length; if (k < 0) k += pool.length;
+    out.picks[lv] = { p: pool[k], repeat: true };
+  });
+  return out;
 };
