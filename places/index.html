@@ -53,6 +53,10 @@
   .empty { color: var(--dim); font-size: 14px; margin: 6px 0 0; }
   .felt { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; margin: 12px 0; padding: 10px; border: 1px solid var(--gold); border-radius: 12px; }
   .felt b { width: 100%; text-align: center; color: var(--gold); } .felt small { width: 100%; text-align: center; color: var(--dim); }
+  .gfelt { width: 100%; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-end; padding: 6px 0; border-top: 1px solid rgba(255,255,255,.12); }
+  .gfelt .gname { flex: 1 1 100%; text-align: left; font-weight: 600; } .btn.small { padding: 5px 10px; font-size: .85rem; }
+  .gdot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+  .gdot.yellow { background: var(--yellow); } .gdot.green { background: var(--green); } .gdot.blue { background: var(--blue); } .gdot.purple { background: var(--purple); }
   .preview-note { text-align: center; font-size: 13px; color: var(--ink); background: var(--gold); border-radius: 8px; padding: 6px 10px; margin: 0 0 10px; }
   .arch { display: grid; gap: 6px; }
   .arow { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; font-size: 14px; padding: 6px 0; border-bottom: 1px solid var(--line); }
@@ -300,7 +304,9 @@
     if (!S.preview) return;
     try { var k = previewKey(S.p.id), old = JSON.parse(localStorage.getItem(k) || 'null') || {};
       var rec = old.at ? old : { won: !!S.won, mistakes: S.mistakes, at: new Date().toISOString() };
-      if (felt) rec.felt = felt; localStorage.setItem(k, JSON.stringify(rec)); } catch (e) {}
+      if (felt && felt.group) { rec.groups = rec.groups || {}; rec.groups[felt.group] = felt.level; }      // 2026-12-03: how hard each GROUP felt
+      else if (felt) rec.felt = felt;
+      localStorage.setItem(k, JSON.stringify(rec)); } catch (e) {}
   }
   function feltBox() {
     if (!S.preview) return null;
@@ -308,11 +314,25 @@
     var box = el('div', { class: 'felt', role: 'group', 'aria-label': 'How hard did it feel?' }, [el('b', { text: 'How hard did it feel?' })]);
     TC.LEVELS.forEach(function (L) {
       var b = el('button', { class: 'btn' + (cur === L[0] ? ' primary' : ''), 'aria-pressed': String(cur === L[0]), text: L[1], onclick: function () {
-        savePreview(L[0]); [].forEach.call(box.querySelectorAll('button'), function (x) { x.className = 'btn'; x.setAttribute('aria-pressed', 'false'); });
+        savePreview(L[0]); [].forEach.call(box.querySelectorAll(':scope > button'), function (x) { x.className = 'btn'; x.setAttribute('aria-pressed', 'false'); });
         b.className = 'btn primary'; b.setAttribute('aria-pressed', 'true'); say('Saved: felt ' + L[1] + '.'); } });
       box.appendChild(b);
     });
     box.appendChild(el('small', { text: 'It’s marked ' + S.p.knowledge + '. Your answer shows on your calendar.' }));
+    // Colleen 2026-12-03: after a test game, ask about EACH group too, not just the whole puzzle
+    var gl = {}; try { gl = (JSON.parse(localStorage.getItem(previewKey(S.p.id)) || 'null') || {}).groups || {}; } catch (e) {}
+    box.appendChild(el('b', { text: 'How hard was each group?', style: 'margin-top:10px' }));
+    S.p.groups.forEach(function (g) {
+      var cat = TC.categories[g.cat] || {}, row = el('div', { class: 'gfelt', role: 'group', 'aria-label': 'How hard was ' + cat.name + '?' },
+        [el('span', { class: 'gname' }, [el('i', { class: 'gdot ' + g.level, 'aria-hidden': 'true' }), cat.name])]);
+      TC.LEVELS.forEach(function (L) {
+        var b = el('button', { class: 'btn small' + (gl[g.cat] === L[0] ? ' primary' : ''), 'aria-pressed': String(gl[g.cat] === L[0]), text: L[1], onclick: function () {
+          savePreview({ group: g.cat, level: L[0] }); [].forEach.call(row.querySelectorAll('button'), function (x) { x.className = 'btn small'; x.setAttribute('aria-pressed', 'false'); });
+          b.className = 'btn small primary'; b.setAttribute('aria-pressed', 'true'); say('Saved: ' + cat.name + ' felt ' + L[1] + '.'); } });
+        row.appendChild(b);
+      });
+      box.appendChild(row);
+    });
     return box;
   }
 
