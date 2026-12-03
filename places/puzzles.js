@@ -216,27 +216,16 @@ window.TC = {
   puzzles: [
     { id: 'm-char-1', format: 'mainstage', type: 'characters', style: 'standard', knowledge: 'medium', status: 'draft', title: 'Characters',
       groups: [
-        { cat: 'show-music-man', level: 'yellow', tiles: ['Marian Paroo', 'Winthrop Paroo', 'Mayor Shinn'] },
-        { cat: 'con-artists', level: 'green', tiles: ['Harold Hill', 'Max Bialystock', 'Frank Abagnale Jr.'] },
+        { cat: 'show-music-man', level: 'yellow', tiles: ['Marian Paroo', 'Winthrop Paroo', 'Harold Hill'] },
+        { cat: 'con-artists', level: 'green', tiles: ['Rooster Hannigan', 'Max Bialystock', 'Frank Abagnale Jr.'] },
         { cat: 'raised-another-child', level: 'blue', tiles: ['Jean Valjean', 'Oliver Warbucks', 'Miss Honey'] },
         { cat: 'bernadette-peters', level: 'purple', tiles: ['The Witch', 'Dot', 'Rose'] } ],
       herrings: [
-        { tile: 'Harold Hill', note: 'He IS in The Music Man, but that group already has three without him, and he\'s the only con artist left for the con artists.' },
+        { tile: 'Harold Hill', note: 'He IS a con artist, but The Music Man needs him as its third character.' },
         { tile: 'The Witch', note: 'She raised Rapunzel, who isn\'t hers, so she fits "raised a child who isn\'t their own". But Bernadette Peters needs her: the original Witch in 1987.' },
         { tile: 'Marian Paroo', note: 'Marian has been played on Broadway by Barbara Cook, Rebecca Luker and Sutton Foster, but never by Bernadette Peters.' } ] },
 
-    { id: 'm-song-1', format: 'mainstage', type: 'songs', style: 'standard', knowledge: 'easy', status: 'draft', allowRepeatFamilies: true,
-      repeatReason: 'Act 1 closers and Act 2 openers are both placement groups on purpose: the Hamilton decoys depend on the pair.', title: 'Songs',
-      groups: [
-        { cat: 'show-hamilton-songs', level: 'yellow', tiles: ['Helpless', 'Satisfied', 'Burn'] },
-        { cat: 'act1-closers', level: 'green', tiles: ['Defying Gravity', 'One Day More', 'Non-Stop'] },
-        { cat: 'act2-openers', level: 'blue', tiles: ['Seasons of Love', 'Thank Goodness', 'What\'d I Miss'] },
-        { cat: 'disney-stage-only', level: 'purple', tiles: ['Proud of Your Boy', 'If I Can\'t Love Her', 'Monster'] } ],
-      herrings: [
-        { tile: 'Non-Stop', note: 'A Hamilton song, but it\'s needed as the third Act 1 closer.' },
-        { tile: 'What\'d I Miss', note: 'Another Hamilton song, and the third Act 2 opener.' },
-        { tile: 'If I Can\'t Love Her', note: 'It really does close Act 1 of Beauty and the Beast, but it was written for Broadway, and the Disney group needs it.' },
-        { tile: 'Seasons of Love', note: 'It feels like an opening number, and it is one: for Act 2.' } ] },
+    // m-song-1 removed 2026-12-03: five of its songs are not on Colleen's well-known songs list (gen/famous-songs.json)
 
     { id: 't-show-1', format: 'matinee', type: 'shows', style: 'standard', knowledge: 'hard', status: 'draft', title: 'Shows',
       groups: [
