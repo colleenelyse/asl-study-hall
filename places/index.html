@@ -107,6 +107,9 @@
   .tile:active { transform: scale(.97); }
   .tile[aria-pressed="true"] { background: #3d3348; color: var(--paper); border-color: var(--gold); }
   .tile.shake { animation: shake .35s; }
+  /* a hinted tile: dashed gold outline (hints, 2026-12-03) */
+  .tile.hinted { outline: 3px dashed var(--gold); outline-offset: 2px; }
+  .clue { display: flex; gap: 8px; align-items: flex-start; margin: 10px auto 0; max-width: 560px; padding: 8px 12px; border: 1px dashed var(--gold); border-radius: 10px; font-size: .95rem; }
   @keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
 
   .status { min-height: 24px; text-align: center; margin: 12px 0 6px; font-size: 15px; }
@@ -295,7 +298,7 @@
   }
   function saveDaily() {
     if (!S.daily) return; var k = dayKey(S.daily.date, S.daily.level);
-    try { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify({ won: !!S.won, mistakes: S.mistakes, history: S.history, puzzle: S.p.id })); } catch (e) {}
+    try { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify({ won: !!S.won, mistakes: S.mistakes, hints: S.hints, history: S.history, puzzle: S.p.id })); } catch (e) {}
   }
 
   // 2026-12-03 Colleen: she plays a board BEFORE seeing its answers; her calendar reads this (same site, same browser)
@@ -303,7 +306,7 @@
   function savePreview(felt) {
     if (!S.preview) return;
     try { var k = previewKey(S.p.id), old = JSON.parse(localStorage.getItem(k) || 'null') || {};
-      var rec = old.at ? old : { won: !!S.won, mistakes: S.mistakes, at: new Date().toISOString() };
+      var rec = old.at ? old : { won: !!S.won, mistakes: S.mistakes, hints: S.hints, at: new Date().toISOString() };
       if (felt && felt.group) { rec.groups = rec.groups || {}; rec.groups[felt.group] = felt.level; }      // 2026-12-03: how hard each GROUP felt
       else if (felt) rec.felt = felt;
       localStorage.setItem(k, JSON.stringify(rec)); } catch (e) {}
@@ -367,12 +370,41 @@
   function start(p, daily, preview) {
     var f = TC.formats[p.format];
     S = { p: p, f: f, daily: daily || null, preview: !!preview, left: shuffle(p.groups.flatMap(function (g) { return g.tiles; })), sel: [], solved: [],
-          mistakes: 0, tried: {}, history: [], over: false, msg: '', msgClass: '' };
+          mistakes: 0, tried: {}, history: [], over: false, msg: '', msgClass: '', hints: 0, hinted: [], clue: null };
     render(); var first = app.querySelector('.tile'); if (first) first.focus();
     say(f.name + ' board: ' + S.left.length + ' tiles. Find ' + f.groups + ' groups of ' + f.size + '.');
   }
   function groupOf(tile) { return S.p.groups.filter(function (g) { return g.tiles.indexOf(tile) >= 0; })[0]; }
   function cat(g) { return TC.categories[g.cat]; }
+
+  // ---------- hints (Colleen 2026-12-03: steps; free to use, but the result says how many) ----------
+  // 1st hint on a group names it; the 2nd outlines one of its tiles; the 3rd outlines a second tile. Then the next easiest group.
+  var ORDER = ['yellow', 'green', 'blue', 'purple'];
+  function hintTarget() {
+    var open = S.p.groups.filter(function (g) { return S.solved.indexOf(g) < 0; })
+      .sort(function (a, b) { return ORDER.indexOf(a.level) - ORDER.indexOf(b.level); });
+    var cur = S.clue && open.indexOf(S.clue.g) >= 0 && S.clue.step < 3 ? S.clue.g : null;
+    if (cur) return cur;
+    return open.filter(function (g) { return !S.clue || g !== S.clue.g; })[0] || null;
+  }
+  function useHint() {
+    if (S.over) return; var g = hintTarget(); if (!g) return;
+    if (!S.clue || S.clue.g !== g) S.clue = { g: g, step: 1 };
+    else {
+      S.clue.step++;
+      var t = g.tiles.filter(function (x) { return S.hinted.indexOf(x) < 0 && S.left.indexOf(x) >= 0; })[0];
+      if (t) S.hinted.push(t);
+    }
+    S.hints++; S.msg = ''; render();
+    say(S.clue.step === 1 ? 'Hint: one group is ' + cat(g).name + '.' : 'Hint: ' + S.hinted[S.hinted.length - 1] + ' belongs to ' + cat(g).name + '.');
+  }
+  function hintBox() {
+    if (!S.clue || S.solved.indexOf(S.clue.g) >= 0) return null;
+    var g = S.clue.g, tiles = S.hinted.filter(function (t) { return g.tiles.indexOf(t) >= 0; });
+    return el('div', { class: 'clue', role: 'note' }, [el('span', { class: 'bulb', 'aria-hidden': 'true', text: '💡' }),
+      el('span', {}, ['One group is ', el('b', { text: cat(g).name }), tiles.length ? '. It includes ' + tiles.join(' and ') + ' (outlined).' : '.'])]);
+  }
+  function hintLine() { return S.hints ? '💡 ' + S.hints + ' hint' + (S.hints === 1 ? '' : 's') : ''; }
 
   function toggle(t) {
     if (S.over) return;
@@ -454,7 +486,8 @@
       var grid = el('div', { class: 'grid', role: 'group', 'aria-label': 'Tiles. Arrow keys move, Enter or Space selects.' });
       grid.style.gridTemplateColumns = 'repeat(' + f.cols + ', minmax(0, 1fr))'; if (f.cols === 4) grid.classList.add('c4');
       S.left.forEach(function (t, i) {
-        var b = el('button', { class: 'tile' + (t.length > 17 ? ' long' : ''), 'aria-pressed': String(S.sel.indexOf(t) >= 0),
+        var b = el('button', { class: 'tile' + (t.length > 17 ? ' long' : '') + (S.hinted.indexOf(t) >= 0 ? ' hinted' : ''), 'aria-pressed': String(S.sel.indexOf(t) >= 0),
+          'aria-description': S.hinted.indexOf(t) >= 0 ? 'hinted' : null,
           'data-i': i, onclick: function () { toggle(t); } }, [t]);
         b.addEventListener('keydown', function (e) {
           var d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -f.cols, ArrowDown: f.cols }[e.key];
@@ -464,6 +497,7 @@
         grid.appendChild(b);
       });
       deck.insertBefore(grid, deck.lastChild);
+      var hb = hintBox(); if (hb) app.appendChild(hb);
       app.appendChild(el('div', { class: 'status ' + (S.msgClass || ''), text: S.msg }));
       var dots = el('div', { class: 'mistakes', 'aria-label': (f.mistakes - S.mistakes) + ' mistakes remaining' }, ['Mistakes left:']);
       for (var k = 0; k < f.mistakes; k++) dots.appendChild(el('span', { class: 'dot' + (k < S.mistakes ? ' used' : ''), 'aria-hidden': 'true' }));
@@ -471,6 +505,7 @@
       app.appendChild(el('div', { class: 'controls' }, [
         el('button', { class: 'btn', onclick: function () { shuffle(S.left); S.msg = ''; render(); say('Shuffled.'); }, text: 'Shuffle' }),
         el('button', { class: 'btn', onclick: function () { S.sel = []; S.msg = ''; render(); }, text: 'Deselect all', disabled: S.sel.length ? null : 'disabled' }),
+        el('button', { class: 'btn', onclick: useHint, text: '💡 Hint', title: 'Hints are free, but your result shows how many you used.', disabled: hintTarget() ? null : 'disabled' }),
         el('button', { class: 'btn primary', onclick: submit, text: 'Submit', disabled: S.sel.length === f.size ? null : 'disabled' })]));
       if (focusTile) { var again = [].filter.call(grid.children, function (b) { return b.textContent === focusTile; })[0]; if (again) again.focus(); }
     }
@@ -481,6 +516,7 @@
     var p = S.p;
     var share = S.history.map(function (row) { return row.map(function (l) { return GLYPH[l]; }).join(''); }).join('\n');
     saveDaily(); savePreview();
+    if (S.hints) share += '\n' + hintLine();      // hints are free, but the result says so
     var shareText = (S.daily ? 'Places, Please No. ' + S.daily.no + ' \u00b7 ' + S.daily.name + '\n' : 'Places, Please\n') + share + '\nasl.cool/places';
     var copyBtn = el('button', { class: 'btn', text: 'Copy my result', onclick: function () {
       var done = function () { copyBtn.textContent = 'Copied!'; say('Result copied.'); };
@@ -489,7 +525,7 @@
     var box = el('section', { class: 'panel end', tabindex: '-1' }, [
       el('h2', { text: S.won ? 'Bravo!' : 'Curtain.' }),
       (p.style === 'themed' && !p.theme.revealBefore) ? el('p', { class: 'theme-reveal', text: 'The theme was ' + p.theme.title + ': ' + p.theme.description }) : null,
-      el('p', { class: 'sub', text: S.won ? 'Solved with ' + S.mistakes + ' mistake' + (S.mistakes === 1 ? '' : 's') + '.' : 'Here are the groups you were missing. Open "Why?" on any row.' }),
+      el('p', { class: 'sub', text: S.won ? 'Solved with ' + S.mistakes + ' mistake' + (S.mistakes === 1 ? '' : 's') + (S.hints ? ' and ' + S.hints + ' hint' + (S.hints === 1 ? '' : 's') : '') + '.' : 'Here are the groups you were missing. Open "Why?" on any row.' }),
       el('div', { class: 'share', 'aria-label': 'Your guesses, as shapes', text: share }),
       feltBox(),
       (p.herrings || []).length ? el('h3', { text: 'The red herrings' }) : null, herr,
