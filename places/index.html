@@ -468,7 +468,12 @@
       S.msg = best === S.f.size - 1 ? 'One away…' : 'Not a group.'; S.msgClass = best === S.f.size - 1 ? 'warn' : 'bad';
       say(S.msg + ' ' + (S.f.mistakes - S.mistakes) + ' mistakes left.');
       if (S.mistakes >= S.f.mistakes) { S.over = true; S.won = false; revealRest(); }
-      else { render(); app.querySelectorAll('.tile[aria-pressed="true"]').forEach(function (b) { b.classList.add('shake'); }); return; }
+      else {
+        render(); app.querySelectorAll('.tile[aria-pressed="true"]').forEach(function (b) { b.classList.add('shake'); });
+        // Colleen 2026-12-03: a wrong guess deselects by itself, right after the shake
+        var mine = S, wrong = S.sel.join('|'); setTimeout(function () { if (S === mine && !S.over && S.sel.join('|') === wrong) { S.sel = []; render(); } }, 450);      // only if they haven't started a new pick
+        return;
+      }
     }
     render();
   }
