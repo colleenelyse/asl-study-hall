@@ -48,6 +48,7 @@
   .theme { text-align: center; border: 1px solid var(--gold); border-radius: 12px; padding: 8px 12px; margin: 0 0 10px; }
   .theme b { display: block; font-family: var(--serif); font-weight: normal; font-size: 20px; color: var(--gold); }
   .theme span { font-size: 13px; color: var(--dim); }
+  .theme .ribbon { display: inline-block; background: var(--gold); color: var(--ink); font-weight: 800; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; border-radius: 999px; padding: 2px 10px; margin-bottom: 4px; }
   .theme-reveal { color: var(--gold); margin: 0 0 6px; }
   .empty { color: var(--dim); font-size: 14px; margin: 6px 0 0; }
   .safe { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
@@ -224,10 +225,10 @@
     if (found.length > 1) list.appendChild(el('button', { class: 'pz random', onclick: function () { start(found[Math.floor(Math.random() * found.length)]); } },
       [el('span', { text: 'Surprise me' }), el('small', { text: 'a random puzzle from this list' })]));
     found.forEach(function (p) {
-      var label = p.style === 'themed' ? (p.theme.revealBefore ? 'Themed: ' + p.theme.title : 'Themed (revealed at the end)')
+      var label = p.style === 'themed' ? (p.theme.revealBefore ? '★ Special: ' + p.theme.title : '★ Special (theme revealed at the end)')
                                         : p.type.charAt(0).toUpperCase() + p.type.slice(1);
       list.appendChild(el('button', { class: 'pz', onclick: function () { start(p); } },
-        [el('span', { text: label }), el('small', { text: TC.formats[p.format].name + (p.style === 'themed' ? ' · Themed' : ' · Standard') })]));
+        [el('span', { text: label }), el('small', { text: TC.formats[p.format].name + (p.style === 'themed' ? ' · Special puzzle' : ' · Standard') })]));
     });
     app.appendChild(el('section', { class: 'panel' }, [el('h2', { text: 'Board size' }), fm]));
     app.appendChild(SCHOOL_LINK
@@ -308,8 +309,13 @@
     var p = S.p, f = S.f; app.innerHTML = '';
     app.appendChild(el('div', { class: 'topline' }, [
       el('button', { class: 'link', onclick: menu, text: '← All puzzles' }),
-      el('span', { class: 'tag', text: f.name + ' · ' + p.type })]));
-    if (p.style === 'themed' && p.theme.revealBefore) app.appendChild(el('div', { class: 'theme' }, [el('b', { text: p.theme.title }), el('span', { text: p.theme.description })]));
+      el('span', { class: 'tag', text: f.name + ' · ' + p.type + (p.style === 'themed' ? ' · ★ Special' : '') })]));
+    // 2026-12-02 Colleen: a special puzzle must SAY it's special (she got one from "Surprise me" and couldn't tell)
+    if (p.style === 'themed') app.appendChild(el('div', { class: 'theme', role: 'note' }, [
+      el('small', { class: 'ribbon', text: '★ Special puzzle ★' }),
+      p.theme.revealBefore ? el('b', { text: p.theme.title }) : el('b', { text: 'Secret theme' }),
+      el('span', { text: p.theme.revealBefore ? p.theme.description + ' Every group shares this theme on purpose.'
+                                              : 'Every group shares one theme. Can you name it? It\u2019s revealed at the end.' })]));
     if (!S.over) app.appendChild(el('p', { class: 'hint', text: 'Find ' + f.groups + ' groups of ' + f.size + '.' }));
     // the stage: curtain at the top, the deck (solved rows + tiles), footlights, the audience
     var deck = el('div', { class: 'deck' }, [
