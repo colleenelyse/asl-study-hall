@@ -928,6 +928,17 @@ textarea { font-size: 16px }
   }
   $('barcls').addEventListener('change', function () { if (this.value === 'add') { this.value = String(st.cur); addClass(); return; } st.cur = +this.value; save(); paintAll(); });
   try { if (matchMedia('(pointer: coarse)').matches) $('phonetip').hidden = false; } catch (e) {}
+  /* 4.529 (Colleen: "i also want to see visits even when someone doesn't log in"; 4.530 "i want it to show every visit"): every time the page opens,
+     tell the server. Nothing about the person goes with it: no name, email, grades or device id, only yes / no for first time on this device,
+     home-screen app, phone, signed in. */
+  (function () {
+    if (location.hostname !== 'asl.cool') return;
+    var phone = false; try { phone = matchMedia('(pointer: coarse)').matches; } catch (e) {}
+    var o = { first: !get('gradecalc-visit', ''), home: HOME, phone: phone, signed: !!tok() };
+    setTimeout(function () {
+      call('api_gcVisit', ['', o]).then(function (r) { if (r && r.ok) put('gradecalc-visit', '1'); }).catch(function () {});
+    }, 3000);
+  })();
 
   function paintAll() {
     st.cur = Math.min(Math.max(0, st.cur | 0), st.classes.length - 1);
