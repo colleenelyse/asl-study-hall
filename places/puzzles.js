@@ -316,7 +316,7 @@ window.TC.daily = function (date, safeMode) {
 window.TC.addBoard = function (b) {
   var TC = window.TC; if (!b || !b.id || !b.groups) return null;
   // Colleen 2026-12-03: the f-word is always shown as f**k (a board saved on her calendar earlier may still spell it out)
-  b = JSON.parse(JSON.stringify(b).replace(/Fuck/g, 'F**k').replace(/fuck/g, 'f**k'));
+  b = JSON.parse(JSON.stringify(b).replace(/Fuck/g, 'F**k').replace(/fuck/g, 'f**k').replace(/Porn/g, 'P**n').replace(/Bitch/g, 'B**ch'));      // and P**n, B**ch (her ask, 2026-12-03)
   if (b.cats) Object.keys(b.cats).forEach(function (k) { TC.categories[k] = b.cats[k]; });
   var have = TC.puzzles.filter(function (p) { return p.id === b.id; })[0];
   if (have) return have; TC.puzzles.push(b); return b;
