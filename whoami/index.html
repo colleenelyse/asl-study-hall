@@ -81,6 +81,7 @@ button { font: inherit; cursor: pointer; border: 0; }
 @media (orientation: portrait) { #word { flex-direction: column; } }      /* a phone held tall (laptop buttons, or rotation lock): picture on top, name below */
 .fontchip { font-size: 19px; }
 #word .txt span { display: block; max-width: 100%; overflow-wrap: normal; word-break: normal; hyphens: none; }
+#word .txt .note { display: block; margin-top: .25em; font: 700 .3em/1.2 Nunito, sans-serif; opacity: .9; text-shadow: none; }
 /* picture only (Colleen: "a picture only mode to challenge students without words") */
 #word.only { width: min(92vw, 66vh); }
 #game.taps #word { height: 68vh; margin-bottom: 12vh; }      /* laptops: room for the Pass / Got it buttons */
@@ -435,9 +436,10 @@ function mixCount() { const ids = mixPicked(), n = new Set([].concat(...DECKS.fi
 document.addEventListener('change', e => { if (e.target.closest && e.target.closest('#mixList')) mixCount(); });
 $('#mixGo').onclick = () => { const ids = mixPicked(); if (!ids.length) return; put('ff-mix', JSON.stringify(ids)); const L = DECKS.filter(d => ids.includes(d.id)), seen = new Set(), words = [];
   const from = {}; L.forEach(d => d.words.forEach(w => { const k = String(w).toLowerCase(); (from[k] = from[k] || []).includes(d.name) || from[k].push(d.name); if (!seen.has(k)) { seen.add(k); words.push(w); } }));
-  deck = L.length === 1 ? L[0] : { id: 'mix:' + ids.slice().sort().join('+'), name: L.length === DECKS.length ? 'All decks mixed' : L.length <= 2 ? L.map(d => d.name).join(' + ') : 'Mix of ' + L.length + ' decks', emoji: '🔀', color: '#5B3FD6', words, from, imgs: Object.assign({}, ...L.map(x => x.imgs || {})) };
+  deck = L.length === 1 ? L[0] : { id: 'mix:' + ids.slice().sort().join('+'), name: L.length === DECKS.length ? 'All decks mixed' : L.length <= 2 ? L.map(d => d.name).join(' + ') : 'Mix of ' + L.length + ' decks', emoji: '🔀', color: '#5B3FD6', words, from, imgs: Object.assign({}, ...L.map(x => x.imgs || {})), notes: Object.assign({}, ...L.map(x => x.notes || {})) };
   openReady(); };
 /* 2026-12-03 Colleen: "when people choose to mix categories, show what category its from small on the bottom; if its more than one, separate with a semicolon" */
+const noteOf = w => (deck && deck.notes && deck.notes[w]) || '';      /* 2026-12-04 Colleen: presidents get "their number and the years they were in office" in a smaller font */
 const catOf = w => (deck && deck.from && deck.from[String(w).toLowerCase()] || []).join('; ');
 function paintMode() { $$('#modes .chip').forEach(c => c.classList.toggle('on', c.dataset.mode === mode)); $('#teamSet').hidden = mode === 'solo'; $('#perWrap').hidden = mode !== 'teams'; $('#bzWrap').hidden = mode !== 'buzz'; $('#go').textContent = mode === 'solo' ? '▶ Start' : '▶ Start the game'; if (mode !== 'solo') paintNames(); }
 /* ---- suggestions ---- */
@@ -686,7 +688,7 @@ let ALLPICS = null;
 const picOf = w => { const m = deck && deck.imgs; let u = m && m[w];
   if (!u && !(deck && (deck.apart || []).includes(w))) {      /* 2026-11-24 a card she keeps apart (a show poster) never borrows the character's picture */ if (!ALLPICS) { ALLPICS = {}; DECKS.forEach(d => Object.keys(d.imgs || {}).forEach(x => { if ((d.apart || []).includes(x)) return; const k = x.trim().toLowerCase().replace(/^the /, ''); if (!ALLPICS[k]) ALLPICS[k] = d.imgs[x]; })); } u = ALLPICS[String(w).trim().toLowerCase().replace(/^the /, '')]; }      /* the same character in another deck */
   return typeof u === 'string' && (/^https:/.test(u) || /^data:image\//.test(u)) ? u : ''; };      /* 2026-11-24 small pictures packed into the link count too */
-function next() { if (!R) return; R.i++; if (R.i >= R.list.length) { R.list = R.list.concat(bag(R.list)); } const w = R.list[R.i]; const el = $('#word'), pic = picOf(w); el.className = R.only ? 'only' : ''; el.style.transform = ''; el.innerHTML = `<div class="pic${pic ? ' has' : ''}"${pic ? ` style="background-image:url('${esc(pic)}');visibility:hidden"` : ''}>${pic ? '' : esc(deck.emoji || '🃏')}</div><div class="txt"><span>${esc(w)}</span></div>${catOf(w) ? `<div class="cat">${esc(catOf(w))}</div>` : ''}`;
+function next() { if (!R) return; R.i++; if (R.i >= R.list.length) { R.list = R.list.concat(bag(R.list)); } const w = R.list[R.i]; const el = $('#word'), pic = picOf(w); el.className = R.only ? 'only' : ''; el.style.transform = ''; el.innerHTML = `<div class="pic${pic ? ' has' : ''}"${pic ? ` style="background-image:url('${esc(pic)}');visibility:hidden"` : ''}>${pic ? '' : esc(deck.emoji || '🃏')}</div><div class="txt"><span>${esc(w)}${noteOf(w) ? `<small class="note">${esc(noteOf(w))}</small>` : ''}</span></div>${catOf(w) ? `<div class="cat">${esc(catOf(w))}</div>` : ''}`;
   if (pic) { const pe = el.querySelector('.pic'), me = R.i, put = r => { if (!R || R.i !== me || !pe.isConnected) return; if (r) { pe.style.backgroundImage = "url('" + r.src + "')"; pe.classList.toggle('cut', !!r.cut); } pe.style.visibility = ''; };
     cutout(pic).then(put); setTimeout(() => { if (pe.style.visibility) pe.style.visibility = ''; }, 900); }      /* wait up to 0.9 s for the cut-out, then show the picture anyway */ $('#credit').textContent = /wikimedia\.org/.test(pic) ? 'Picture: Wikipedia' : ''; el.style.display = ''; fit(); void el.offsetWidth; el.classList.add('fin');
   [1, 2].forEach(k => { const nx = R.list[R.i + k], np = nx && picOf(nx); if (np) cutout(np); });      /* get the next two ready */ R.armed = false; R.shown = Date.now(); }
