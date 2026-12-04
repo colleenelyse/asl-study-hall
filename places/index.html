@@ -24,6 +24,7 @@
   .marquee { font-family: var(--serif); font-size: clamp(30px, 7vw, 42px); letter-spacing: .02em; margin: 0; }
   .marquee span { color: var(--gold); }
   .sub { color: var(--dim); font-size: 14px; margin: 4px 0 0; }
+  .kidnote { color: var(--dim); font-size: 14px; margin: -4px 0 10px; line-height: 1.4; }
   button { font: inherit; cursor: pointer; }
   :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 
@@ -550,6 +551,8 @@
       el('span', { text: p.theme.revealBefore ? p.theme.description + ' Every group shares this theme on purpose.'
                                               : 'Every group shares one theme. Can you name it? It\u2019s revealed at the end.' })]));
     if (!S.over) app.appendChild(el('p', { class: 'hint', text: 'Find ' + f.groups + ' groups of ' + f.size + '.' }));
+    // Not a Theatre Kid (Colleen 2026-12-03): say that no theatre knowledge is needed
+    if (!S.over && S.p.knowledge === 'kid') app.appendChild(el('p', { class: 'kidnote', text: 'Every answer comes from a musical, but you can sort them with everyday knowledge, even if you\u2019ve never seen a musical in your life.' }));
     // the stage: curtain at the top, the deck (solved rows + tiles), footlights, the audience
     var deck = el('div', { class: 'deck' }, [
       el('span', { class: 'edge up', 'aria-hidden': 'true', text: 'Upstage' }),

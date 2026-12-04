@@ -37,7 +37,8 @@ window.TC = {
       { t: 'Frank Abagnale Jr.', show: 'Catch Me If You Can', why: 'Passes as a pilot, a doctor and a lawyer while cashing fake checks.' },
       { t: 'Thénardier', show: 'Les Misérables', why: 'Innkeeper, swindler and grave robber.' },
       { t: 'Rooster Hannigan', show: 'Annie', why: 'Poses as Annie\'s father to collect the reward.' },
-      { t: 'Lawrence Jameson', show: 'Dirty Rotten Scoundrels', why: 'Swindles rich women on the Riviera.' } ] },
+      { t: 'Lawrence Jameson', show: 'Dirty Rotten Scoundrels', why: 'Swindles rich women on the Riviera.' },
+      { t: 'Gordy', show: 'Shucked', why: 'A con man from Tampa who poses as a corn doctor to cheat Maizy\'s town.' } ] },
     'raised-another-child': { round: 'characters', family: 'Adoption and guardianship', name: 'Raised a child who isn\'t their own', members: [
       { t: 'Jean Valjean', show: 'Les Misérables', why: 'Raises Cosette after promising Fantine he would.' },
       { t: 'Oliver Warbucks', show: 'Annie', why: 'Adopts Annie.' },
@@ -45,7 +46,8 @@ window.TC = {
       { t: 'The Witch', show: 'Into the Woods', why: 'Raised Rapunzel, the baby she took from the Baker\'s parents.' },
       { t: 'Aunt Eller', show: 'Oklahoma!', why: 'Raises her niece Laurey.' },
       { t: 'Archibald Craven', show: 'The Secret Garden', why: 'Takes in his orphaned niece Mary.' },
-      { t: 'Mother', show: 'Ragtime', why: 'Takes in Sarah\'s baby, then raises him.' } ] },
+      { t: 'Mother', show: 'Ragtime', why: 'Takes in Sarah\'s baby, then raises him.' },
+      { t: 'Kala', show: 'Tarzan', why: 'The gorilla who raises the orphaned baby Tarzan as her own.' } ] },
     'bernadette-peters': { round: 'characters', family: 'Performer and casting history', name: 'Played on Broadway by Bernadette Peters', members: [
       { t: 'The Witch', show: 'Into the Woods', why: 'Original Broadway cast, 1987.' },
       { t: 'Dot', show: 'Sunday in the Park with George', why: 'Original Broadway cast, 1984.' },
@@ -86,7 +88,9 @@ window.TC = {
       { t: 'Marian Paroo', show: 'The Music Man', why: '2022 Broadway revival.' },
       { t: 'The Baker\'s Wife', show: 'Into the Woods', why: '2022 Broadway revival.' },
       { t: 'Mrs. Lovett', show: 'Sweeney Todd', why: 'Took over the role in the 2023 revival, in 2024.' },
-      { t: 'Jo March', show: 'Little Women', why: 'Original Broadway cast, 2005.' } ] },
+      { t: 'Jo March', show: 'Little Women', why: 'Original Broadway cast, 2005.' },
+      { t: 'Janet Van De Graaff', show: 'The Drowsy Chaperone', why: 'Original Broadway cast, 2006.' },
+      { t: 'Inga', show: 'Young Frankenstein', why: 'Original Broadway cast, 2007.' } ] },
     'green-skin': { round: 'characters', family: 'Physical differences', name: 'Green-skinned', members: [
       { t: 'Elphaba', show: 'Wicked', why: 'Born green.' },
       { t: 'Fiona', show: 'Shrek the Musical', why: 'An ogre after sunset (and at the end).' },
