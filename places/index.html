@@ -229,7 +229,7 @@
   var STAR_COLOR = { yellow: '#bdd73f', green: '#16b5a8', blue: '#5b63ae', purple: '#e8177f' };   // her palette (2026-12-03), easiest to hardest: lime, teal, purple, pink; not the Connections colors
   var TEXT_GLYPH = { yellow: '\ud83d\udfe2', green: '\ud83d\udd35', blue: '\ud83d\udfe3', purple: '\ud83e\ude77' };      // only when a picture can't be copied (plain text can't color a star)
   var LVL_DOTS = { kid: '\u25cb', easy: '\u25cf', medium: '\u25cf\u25cf', hard: '\u25cf\u25cf\u25cf' };
-  var LEVEL = { yellow: 'Lime, easiest', green: 'Teal', blue: 'Purple', purple: 'Pink, hardest' };
+  var LEVEL = { yellow: 'Lime, easiest', green: 'Teal', blue: 'Purple', purple: 'Pink, most difficult' };
   var pick = { format: 'mainstage', type: 'any' }, S = null;
   // School-safe: a link with ?school=1 (the student link) turns it on and hides the switch.
   // Otherwise the player's own choice is remembered on this device.
@@ -362,19 +362,19 @@
   function feltBox() {
     if (!S.preview) return null;
     var cur = null; try { cur = (JSON.parse(localStorage.getItem(previewKey(S.p.id)) || 'null') || {}).felt; } catch (e) {}
-    var box = el('div', { class: 'felt', role: 'group', 'aria-label': 'How hard did it feel?' }, [el('b', { text: 'How hard did it feel?' })]);
+    var box = el('div', { class: 'felt', role: 'group', 'aria-label': 'How difficult did it feel?' }, [el('b', { text: 'How difficult did it feel?' })]);
     TC.LEVELS.forEach(function (L) {
       var b = el('button', { class: 'btn' + (cur === L[0] ? ' primary' : ''), 'aria-pressed': String(cur === L[0]), text: L[1], onclick: function () {
         savePreview(L[0]); [].forEach.call(box.querySelectorAll(':scope > button'), function (x) { x.className = 'btn'; x.setAttribute('aria-pressed', 'false'); });
         b.className = 'btn primary'; b.setAttribute('aria-pressed', 'true'); say('Saved: felt ' + L[1] + '.'); } });
       box.appendChild(b);
     });
-    box.appendChild(el('small', { text: 'It’s marked ' + S.p.knowledge + '. Your answer shows on your calendar.' }));
+    box.appendChild(el('small', { text: 'It’s marked ' + ((TC.LEVELS.filter(function (L) { return L[0] === S.p.knowledge; })[0] || [0, S.p.knowledge])[1]) + '. Your answer shows on your calendar.' }));
     // Colleen 2026-12-03: after a test game, ask about EACH group too, not just the whole puzzle
     var gl = {}; try { gl = (JSON.parse(localStorage.getItem(previewKey(S.p.id)) || 'null') || {}).groups || {}; } catch (e) {}
-    box.appendChild(el('b', { text: 'How hard was each group?', style: 'margin-top:10px' }));
+    box.appendChild(el('b', { text: 'How difficult was each group?', style: 'margin-top:10px' }));
     S.p.groups.forEach(function (g) {
-      var cat = TC.categories[g.cat] || {}, row = el('div', { class: 'gfelt', role: 'group', 'aria-label': 'How hard was ' + cat.name + '?' },
+      var cat = TC.categories[g.cat] || {}, row = el('div', { class: 'gfelt', role: 'group', 'aria-label': 'How difficult was ' + cat.name + '?' },
         [el('span', { class: 'gname' }, [el('i', { class: 'gdot ' + g.level, 'aria-hidden': 'true' }), cat.name])]);
       TC.LEVELS.forEach(function (L) {
         var b = el('button', { class: 'btn small' + (gl[g.cat] === L[0] ? ' primary' : ''), 'aria-pressed': String(gl[g.cat] === L[0]), text: L[1], onclick: function () {

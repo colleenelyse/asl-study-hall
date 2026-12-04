@@ -293,7 +293,7 @@ window.TC.isMature = function (p) {
 // A day with no entry REPEATS existing boards in rotation: standard Mainstage boards of that knowledge level.
 window.TC.LAUNCH = '2026-12-03';
 window.TC.calendar = {};
-window.TC.LEVELS = [['kid', 'Not a Theatre Kid'], ['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']];      // kid (2026-12-03): all wordplay, no theatre knowledge needed
+window.TC.LEVELS = [['kid', 'Not a Theatre Kid'], ['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Difficult']];      // she says Difficult, not Hard (2026-12-03)      // kid (2026-12-03): all wordplay, no theatre knowledge needed
 window.TC.LEVEL_SIZE = { kid: 'showstopper', easy: 'matinee', medium: 'mainstage', hard: 'showstopper' };      // the daily board size for each level (Colleen 2026-12-03)
 window.TC.dayNumber = function (date) {
   var a = TC.LAUNCH.split('-').map(Number), b = date.split('-').map(Number);
