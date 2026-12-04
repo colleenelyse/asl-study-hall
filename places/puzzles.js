@@ -13,10 +13,11 @@
 // ANY of those touch the board; school-safe mode never shows those puzzles.
 
 window.TC = {
+  // wrong guesses allowed (Colleen 2026-12-03: harder boards get more): Easy/Matinee 4, Medium/Mainstage 5, Hard/Showstopper 6
   formats: {
-    matinee:     { name: 'Matinee',     groups: 3, size: 3, cols: 3, mistakes: 3, levels: ['yellow', 'green', 'purple'] },
-    mainstage:   { name: 'Mainstage',   recommended: true, groups: 4, size: 3, cols: 3, mistakes: 4, levels: ['yellow', 'green', 'blue', 'purple'] },
-    showstopper: { name: 'Showstopper', groups: 4, size: 4, cols: 4, mistakes: 4, levels: ['yellow', 'green', 'blue', 'purple'] }
+    matinee:     { name: 'Matinee',     groups: 3, size: 3, cols: 3, mistakes: 4, levels: ['yellow', 'green', 'purple'] },
+    mainstage:   { name: 'Mainstage',   recommended: true, groups: 4, size: 3, cols: 3, mistakes: 5, levels: ['yellow', 'green', 'blue', 'purple'] },
+    showstopper: { name: 'Showstopper', groups: 4, size: 4, cols: 4, mistakes: 6, levels: ['yellow', 'green', 'blue', 'purple'] }
   },
 
   categories: {
