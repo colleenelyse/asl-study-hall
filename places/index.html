@@ -86,6 +86,7 @@
   .showcards { display: grid; gap: 8px; margin: 8px 0 4px; padding: 0; list-style: none; }
   .showcards li { background: rgba(255,255,255,.06); border-radius: 10px; padding: 10px 12px; font-size: 14px; line-height: 1.4; }
   .showcards b { font-family: var(--serif); font-weight: normal; font-size: 17px; }
+  .showcards .fact { margin: 4px 0 2px; }
   .showcards .from { color: var(--dim); font-size: 13px; }
   .day { border-radius: 12px; border: 0; padding: 12px 8px; text-align: center; color: var(--ink); background: var(--paper); display: grid; gap: 2px; }
   .day b { font-family: var(--serif); font-weight: normal; font-size: 19px; }
@@ -609,7 +610,8 @@
         return el('li', {}, [
           it.tile ? el('div', {}, [el('b', { text: it.tile }), el('span', { class: 'from', text: ' \u2014 ' + (p.type === 'songs' ? 'a song' : 'a character') + ' from ' + it.show + (I.year ? ' (' + I.year + ')' : '') })])
                   : el('div', {}, [el('b', { text: it.show }), I.year ? el('span', { class: 'from', text: ' \u00b7 ' + I.year }) : null]),
-          I.based ? el('div', { text: I.based }) : null,
+          it.tile && window.TC_FACTS && TC_FACTS[it.show + '|' + it.tile] ? el('div', { class: 'fact', text: TC_FACTS[it.show + '|' + it.tile] }) : null,
+          I.based ? el('div', { class: it.tile ? 'from' : '', text: I.based }) : null,
           songs.length ? el('div', { class: 'from', text: 'Famous songs: ' + songs.join(', ') }) : null]); }))]);
   }
 
