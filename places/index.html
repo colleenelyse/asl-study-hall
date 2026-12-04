@@ -11,7 +11,7 @@
   :root {
     --ink: #16131c; --ink2: #221d2b; --line: #3a3245; --paper: #f5eee2; --paper2: #ebe1d0;
     --text: #f5eee2; --dim: #b9aec8; --gold: #d9b45b; --bad: #e07a6a;
-    --yellow: #e8c35a; --green: #86bd7c; --blue: #79a9dc; --purple: #b791dd;
+    --yellow: #bdd73f; --green: #16b5a8; --blue: #5b63ae; --purple: #e8177f;
     --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
     --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   }
@@ -80,7 +80,13 @@
   /* today's three (2026-12-02) */
   .today h2 { margin-bottom: 2px; }
   .today .when { color: var(--dim); font-size: 13px; margin: 0 0 12px; }
-  .days { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .days { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  @media (max-width: 620px) { .days { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .share .st { display: inline-block; }
+  .showcards { display: grid; gap: 8px; margin: 8px 0 4px; padding: 0; list-style: none; }
+  .showcards li { background: rgba(255,255,255,.06); border-radius: 10px; padding: 10px 12px; font-size: 14px; line-height: 1.4; }
+  .showcards b { font-family: var(--serif); font-weight: normal; font-size: 17px; }
+  .showcards .from { color: var(--dim); font-size: 13px; }
   .day { border-radius: 12px; border: 0; padding: 12px 8px; text-align: center; color: var(--ink); background: var(--paper); display: grid; gap: 2px; }
   .day b { font-family: var(--serif); font-weight: normal; font-size: 19px; }
   .day small { font-size: 12px; color: #5d536a; }
@@ -103,7 +109,7 @@
   .row summary { cursor: pointer; text-align: center; font-size: 12px; opacity: .8; }
   .row ul { margin: 6px 0 0; padding-left: 18px; }
   .lv-yellow { background: var(--yellow); } .lv-green { background: var(--green); }
-  .lv-blue { background: var(--blue); } .lv-purple { background: var(--purple); }
+  .lv-blue { background: var(--blue); color: #fff; } .lv-purple { background: var(--purple); color: #fff; }
   .glyph { font-size: 12px; }
   @keyframes pop { from { transform: scale(.96); opacity: .4; } to { transform: none; opacity: 1; } }
 
@@ -213,11 +219,16 @@
 </div>
 <script src="puzzles.js"></script>
 <script src="events.js"></script>
+<script src="showinfo.js"></script>
 <script>
 (function () {
   var TC = window.TC, app = document.getElementById('app'), live = document.getElementById('live');
-  var GLYPH = { yellow: '●', green: '▲', blue: '◆', purple: '★' };
-  var LEVEL = { yellow: 'Yellow, easiest', green: 'Green', blue: 'Blue', purple: 'Purple, hardest' };
+  // results: colored stars, all the same shape (Colleen 2026-12-03: "i prefer it to be colors all of the same shape. let's use stars")
+  var GLYPH = { yellow: '\u2605', green: '\u2605', blue: '\u2605', purple: '\u2605' };
+  var STAR_COLOR = { yellow: '#bdd73f', green: '#16b5a8', blue: '#5b63ae', purple: '#e8177f' };   // her palette (2026-12-03), easiest to hardest: lime, teal, purple, pink; not the Connections colors
+  var TEXT_GLYPH = { yellow: '\ud83d\udfe2', green: '\ud83d\udd35', blue: '\ud83d\udfe3', purple: '\ud83e\ude77' };      // only when a picture can't be copied (plain text can't color a star)
+  var LVL_DOTS = { kid: '\u25cb', easy: '\u25cf', medium: '\u25cf\u25cf', hard: '\u25cf\u25cf\u25cf' };
+  var LEVEL = { yellow: 'Lime, easiest', green: 'Teal', blue: 'Purple', purple: 'Pink, hardest' };
   var pick = { format: 'mainstage', type: 'any' }, S = null;
   // School-safe: a link with ?school=1 (the student link) turns it on and hides the switch.
   // Otherwise the player's own choice is remembered on this device.
@@ -315,7 +326,7 @@
     var nice = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
     var cards = el('div', { class: 'days', role: 'group', 'aria-label': 'Today\u2019s puzzles' });
     TC.LEVELS.forEach(function (L) {
-      var pick = D.picks[L[0]], dots = el('span', { class: 'lvl', 'aria-hidden': 'true', text: { easy: '●', medium: '●●', hard: '●●●' }[L[0]] });
+      var pick = D.picks[L[0]], dots = el('span', { class: 'lvl', 'aria-hidden': 'true', text: LVL_DOTS[L[0]] });
       if (!pick) {      // Colleen 2026-12-03: say so, instead of repeating an old puzzle
         cards.appendChild(el('div', { class: 'day none ' + L[0], role: 'note', 'aria-label': 'No ' + L[1] + ' puzzle today' },
           [dots, el('b', { text: L[1] }), el('small', { text: D.hidden[L[0]] ? 'Not school-safe today' : (scheduleLoaded ? 'No puzzle today' : 'Loading…') })]));
@@ -329,7 +340,7 @@
     });
     var none = scheduleLoaded && !Object.keys(D.picks).length;
     return el('section', { class: 'panel today' }, [el('h2', { text: 'Today\u2019s puzzles' }),
-      el('p', { class: 'when', text: 'No. ' + D.no + ' \u00b7 ' + nice + ' \u00b7 Easy 3\u00d73, Medium 4\u00d73, Hard 4\u00d74' }), cards,
+      el('p', { class: 'when', text: 'No. ' + D.no + ' \u00b7 ' + nice }), cards,
       none ? el('p', { class: 'note', text: 'There\u2019s no daily puzzle today. Come back tomorrow, or try a practice puzzle.' }) : null]);
   }
   function saveDaily() {
@@ -406,6 +417,7 @@
   // ---------- game ----------
   function start(p, daily, preview) {
     var f = TC.formats[p.format];
+    if (p.knowledge === 'kid') f = Object.assign({}, f, { mistakes: 4 });      // Not a Theatre Kid: 4 wrong guesses (Colleen 2026-12-03)
     S = { p: p, f: f, daily: daily || null, preview: !!preview, left: shuffle(p.groups.flatMap(function (g) { return g.tiles; })), sel: [], solved: [],
           mistakes: 0, tried: {}, history: [], over: false, msg: '', msgClass: '', hints: 0, hinted: [], clue: null };
     render(); var first = app.querySelector('.tile'); if (first) first.focus();
@@ -515,7 +527,7 @@
       var m = c.members.filter(function (x) { return x.t === t; })[0] || {};
       return { t: t, show: m.show, why: m.why };
     });
-    var names = mems.map(function (m) { return m.t + (m.show ? ' (' + m.show + ')' : ''); }).join(' · ');
+    var names = mems.map(function (m) { return m.t + (m.show && m.show !== m.t ? ' (' + m.show + ')' : ''); }).join(' · ');
     var why = el('ul', {}, mems.filter(function (m) { return m.why; }).map(function (m) {
       return el('li', {}, [el('b', { text: m.t + ': ' }), m.why]); }));
     return el('div', { class: 'row lv-' + g.level + ((S.fresh || []).indexOf(g) >= 0 ? ' new' : ''), role: 'group', 'aria-label': LEVEL[g.level] + ' group: ' + c.name },
@@ -580,22 +592,72 @@
     if (S.over) endScreen();
   }
 
+  // Not a Theatre Kid: after the results, a little card about each show on the board (Colleen 2026-12-03)
+  function showCards(p) {
+    if (p.knowledge !== 'kid' || !window.TC_SHOWINFO) return null;
+    var seen = [], items = [];
+    p.groups.forEach(function (g) { var c = TC.categories[g.cat] || {}; g.tiles.forEach(function (t) {
+      var m = (c.members || []).filter(function (x) { return x.t === t; })[0] || {}, show = p.type === 'shows' ? t : m.show;
+      if (!show || !TC_SHOWINFO[show]) return;
+      if (p.type === 'shows') { if (seen.indexOf(show) < 0) { seen.push(show); items.push({ show: show }); } }
+      else items.push({ show: show, tile: t });
+    }); });
+    if (!items.length) return null;
+    return el('div', {}, [el('h3', { text: p.type === 'shows' ? 'Meet the shows' : 'Where they come from' }),
+      el('ul', { class: 'showcards' }, items.map(function (it) { var I = TC_SHOWINFO[it.show];
+        var songs = I.songs.filter(function (x) { return x !== it.tile; }).slice(0, 3);
+        return el('li', {}, [
+          it.tile ? el('div', {}, [el('b', { text: it.tile }), el('span', { class: 'from', text: ' \u2014 ' + (p.type === 'songs' ? 'a song' : 'a character') + ' from ' + it.show + (I.year ? ' (' + I.year + ')' : '') })])
+                  : el('div', {}, [el('b', { text: it.show }), I.year ? el('span', { class: 'from', text: ' \u00b7 ' + I.year }) : null]),
+          I.based ? el('div', { text: I.based }) : null,
+          songs.length ? el('div', { class: 'from', text: 'Famous songs: ' + songs.join(', ') }) : null]); }))]);
+  }
+
   function endScreen() {
     var p = S.p;
     var share = S.history.map(function (row) { return row.map(function (l) { return GLYPH[l]; }).join(''); }).join('\n');
     saveDaily(); savePreview();
     if (S.hints) share += '\n' + hintLine();      // hints are free, but the result says so
-    var shareText = (S.daily ? 'Places, Please No. ' + S.daily.no + ' \u00b7 ' + S.daily.name + '\n' : 'Places, Please\n') + share + '\nasl.cool/places';
-    var copyBtn = el('button', { class: 'btn', text: 'Copy my result', onclick: function () {
-      var done = function () { copyBtn.textContent = 'Copied!'; say('Result copied.'); };
-      if (navigator.clipboard) navigator.clipboard.writeText(shareText).then(done, function () { copyBtn.textContent = 'Could not copy'; }); else copyBtn.textContent = 'Could not copy'; } });
+    var head = S.daily ? 'Places, Please No. ' + S.daily.no + ' \u00b7 ' + S.daily.name : 'Places, Please';
+    var textShare = S.history.map(function (row) { return row.map(function (l) { return TEXT_GLYPH[l]; }).join(''); }).join('\n') + (S.hints ? '\n' + hintLine() : '');
+    var shareText = head + '\n' + textShare + '\nasl.cool/places';
+    // the result as a PICTURE of colored stars (plain text can't color a star); text only where a picture can't be shared
+    function starPicture(cb) {
+      var rows = S.history, n = Math.max.apply(null, rows.map(function (r) { return r.length; }).concat([4])), cell = 56, pad = 28;
+      var cv = document.createElement('canvas'); cv.width = pad * 2 + n * cell; cv.height = 70 + rows.length * cell + (S.hints ? 34 : 0) + 44;
+      var x = cv.getContext('2d'); x.fillStyle = '#1c1426'; x.fillRect(0, 0, cv.width, cv.height);
+      x.fillStyle = '#f4ead8'; x.font = 'bold 20px Georgia, serif'; x.textAlign = 'center'; x.fillText(head, cv.width / 2, 40);
+      rows.forEach(function (r, i) { r.forEach(function (l, j) {
+        var cx = pad + j * cell + cell / 2, cy = 70 + i * cell + cell / 2, R = 22, r2 = 9.5;
+        x.beginPath(); for (var k = 0; k < 10; k++) { var a = Math.PI / 5 * k - Math.PI / 2, rr = k % 2 ? r2 : R; x[k ? 'lineTo' : 'moveTo'](cx + rr * Math.cos(a), cy + rr * Math.sin(a)); }
+        x.closePath(); x.fillStyle = STAR_COLOR[l]; x.fill(); }); });
+      x.fillStyle = '#c9bdd6'; x.font = '16px system-ui, sans-serif';
+      if (S.hints) x.fillText(hintLine(), cv.width / 2, 70 + rows.length * cell + 24);
+      x.fillText('asl.cool/places', cv.width / 2, cv.height - 16);
+      cv.toBlob(cb, 'image/png');
+    }
+    var copyBtn = el('button', { class: 'btn', text: 'Share my result', onclick: function () {
+      var done = function (how) { copyBtn.textContent = how; say('Result ' + how.toLowerCase()); };
+      var asText = function () { if (navigator.clipboard) navigator.clipboard.writeText(shareText).then(function () { done('Copied!'); }, function () { copyBtn.textContent = 'Could not copy'; }); else copyBtn.textContent = 'Could not copy'; };
+      starPicture(function (blob) {
+        if (!blob) return asText();
+        var file = new File([blob], 'places-please.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] }) && /Mobi|Android|iPhone|iPad/.test(navigator.userAgent)) {
+          navigator.share({ files: [file], text: head + ' \u00b7 asl.cool/places' }).then(function () { done('Shared!'); }, function () {});
+        } else if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+          navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(function () { done('Picture copied!'); }, asText);
+        } else asText();
+      }); } });
+    var starsBox = el('div', { class: 'share', role: 'img', 'aria-label': 'Your guesses, as colored stars' }, S.history.map(function (row) {
+      return el('div', {}, row.map(function (l) { return el('span', { class: 'st', style: 'color:' + STAR_COLOR[l], text: '\u2605' }); })); }).concat(S.hints ? [el('div', { text: hintLine() })] : []));
     var herr = el('ul', {}, (p.herrings || []).map(function (h) { return el('li', {}, [el('b', { text: h.tile + ': ' }), h.note]); }));
     var box = el('section', { class: 'panel end', tabindex: '-1' }, [
       el('h2', { text: S.won ? 'Bravo!' : 'Curtain.' }),
       (p.style === 'themed' && !p.theme.revealBefore) ? el('p', { class: 'theme-reveal', text: 'The theme was ' + p.theme.title + ': ' + p.theme.description }) : null,
       (function () { var h = holidayFor(p, S.daily ? S.daily.date : (S.preview ? PLAY_DAY : null)); return h ? el('p', { class: 'holiday', text: h.greeting + (h.group ? ' The \u201c' + h.group + '\u201d group was picked for the day.' : '') }) : null; })(),
       el('p', { class: 'sub', text: S.won ? 'Solved with ' + S.mistakes + ' mistake' + (S.mistakes === 1 ? '' : 's') + (S.hints ? ' and ' + S.hints + ' hint' + (S.hints === 1 ? '' : 's') : '') + '.' : 'Here are the groups you were missing. Open "Why?" on any row.' }),
-      el('div', { class: 'share', 'aria-label': 'Your guesses, as shapes', text: share }),
+      starsBox,
+      showCards(p),
       feltBox(),
       (p.herrings || []).length ? el('h3', { text: 'The red herrings' }) : null, herr,
       el('div', { class: 'controls', style: 'margin-top:14px' }, [
