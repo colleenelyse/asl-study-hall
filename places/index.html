@@ -127,6 +127,8 @@
   .tile.shake { animation: shake .35s; }
   /* a hinted tile: dashed gold outline (hints, 2026-12-03) */
   .tile.hinted { outline: 3px dashed var(--gold); outline-offset: 2px; }
+  .tile:has(.tnote) { flex-direction: column; }
+  .tile .tnote { display: block; font-size: 11px; font-weight: 400; line-height: 1.2; margin-top: 3px; opacity: .75; }
   .clue { display: flex; gap: 8px; align-items: flex-start; margin: 10px auto 0; max-width: 560px; padding: 8px 12px; border: 1px dashed var(--gold); border-radius: 10px; font-size: .95rem; }
   @keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
 
@@ -471,7 +473,7 @@
   function hintText() {
     var g = S.clue.g, tiles = S.hinted.filter(function (t) { return g.tiles.indexOf(t) >= 0; });
     var s = S.clue.step >= 4 ? 'The group is ' + cat(g).name + '.' : nudge(g);
-    if (tiles.length) s += ' ' + tiles.join(' and ') + (tiles.length > 1 ? ' are' : ' is') + ' in it (outlined).';
+    if (tiles.length) s += ' ' + tiles.map(function (t) { var n = tileNote(t); return t + (n ? ' (' + n + ')' : ''); }).join(' and ') + (tiles.length > 1 ? ' are' : ' is') + ' in it (outlined).';
     return s;
   }
   function hintBox() {
@@ -479,7 +481,15 @@
     var g = S.clue.g, tiles = S.hinted.filter(function (t) { return g.tiles.indexOf(t) >= 0; });
     var first = S.clue.step >= 4 ? ['The group is ', el('b', { text: cat(g).name }), '.'] : [nudge(g)];
     return el('div', { class: 'clue', role: 'note' }, [el('span', { class: 'bulb', 'aria-hidden': 'true', text: '💡' }),
-      el('span', {}, first.concat(tiles.length ? [' ' + tiles.join(' and ') + (tiles.length > 1 ? ' are' : ' is') + ' in it (outlined).'] : []))]);
+      el('span', {}, first.concat(tiles.length ? [' ' + tiles.map(function (t) { var n = tileNote(t); return t + (n ? ' (' + n + ')' : ''); }).join(' and ') + (tiles.length > 1 ? ' are' : ' is') + ' in it (outlined).'] : []))]);
+  }
+  // Colleen 2026-12-03: a hinted tile also shows a little helpful note right on the card: "from <musical>" on character and song boards,
+  // the opening year on show boards.
+  function tileNote(t) {
+    if (S.hinted.indexOf(t) < 0) return '';
+    if (S.p.type === 'shows') { var I = (window.TC_SHOWINFO || {})[t]; return I && I.year ? 'opened ' + I.year : ''; }
+    var g = groupOf(t), m = g && (cat(g).members || []).filter(function (x) { return x.t === t || x.alt === t; })[0];
+    return m && m.show && m.show !== t ? 'from ' + m.show : '';
   }
   function hintLine() { return S.hints ? '💡 ' + S.hints + ' hint' + (S.hints === 1 ? '' : 's') : ''; }
 
@@ -572,7 +582,7 @@
       S.left.forEach(function (t, i) {
         var b = el('button', { class: 'tile' + (t.length > 17 ? ' long' : '') + (S.hinted.indexOf(t) >= 0 ? ' hinted' : ''), 'aria-pressed': String(S.sel.indexOf(t) >= 0),
           'aria-description': S.hinted.indexOf(t) >= 0 ? 'hinted' : null,
-          'data-i': i, onclick: function () { toggle(t); } }, [t]);
+          'data-i': i, onclick: function () { toggle(t); } }, tileNote(t) ? [t, el('small', { class: 'tnote', text: tileNote(t) })] : [t]);
         b.addEventListener('keydown', function (e) {
           var d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -f.cols, ArrowDown: f.cols }[e.key];
           if (d === undefined) return; e.preventDefault();
