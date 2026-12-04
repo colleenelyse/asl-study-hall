@@ -612,6 +612,7 @@
                   : el('div', {}, [el('b', { text: it.show }), I.year ? el('span', { class: 'from', text: ' \u00b7 ' + I.year }) : null]),
           it.tile && window.TC_FACTS && TC_FACTS[it.show + '|' + it.tile] ? el('div', { class: 'fact', text: TC_FACTS[it.show + '|' + it.tile] }) : null,
           I.based ? el('div', { class: it.tile ? 'from' : '', text: I.based }) : null,
+          I.movie ? el('div', { class: it.tile ? 'from' : '', text: '\ud83c\udfac ' + I.movie }) : null,
           songs.length ? el('div', { class: 'from', text: 'Famous songs: ' + songs.join(', ') }) : null]); }))]);
   }
 
