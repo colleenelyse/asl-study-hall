@@ -276,6 +276,8 @@ button { font: inherit; cursor: pointer; border: 0; }
       </div>
       <p style="margin:12px 0 6px">What’s on the card?</p>
       <div class="row" id="shows"><button class="chip on" data-show="both">🖼️ Picture and name</button><button class="chip" data-show="pic">🖼️ Picture only (harder)</button></div>
+      <p style="margin:12px 0 6px">Cards without a picture</p>
+      <div class="row" id="nopics"><button class="chip on" data-nopic="skip">🚫 Leave them out</button><button class="chip" data-nopic="use">➕ Use them too</button></div>
       <p class="note" id="showNote" style="margin:6px 0 0"></p>
       <p style="margin:12px 0 6px">Card font <span class="note">(this device remembers it)</span></p>
       <div class="row" id="fonts"></div>
@@ -359,7 +361,7 @@ let DECKS = [], deck = null, secs = +(get('ff-secs') || 90); if (!(secs >= 0 && 
 /* teams (Colleen 2026-11-23: "add a teams scoreboard so groups can take turns"). T is saved on this phone, so a closed tab doesn't lose the scores. */
 const TCOL = [['🔴', 'Red Team', '#E53935'], ['🔵', 'Blue Team', '#1E63E9'], ['🟢', 'Green Team', '#14A35B'], ['🟣', 'Purple Team', '#7C3AED'], ['🟠', 'Orange Team', '#F26B0F'], ['🟡', 'Gold Team', '#C99700']];
 const readJ = (k, d) => { try { return JSON.parse(get(k) || 'null') || d; } catch (e) { return d; } };
-let cardShow = get('ff-show') === 'pic' ? 'pic' : 'both', mode = 'solo', nT = 2, per = 1, R_TEAM = -1, names = readJ('ff-names', []), T = readJ('ff-teams', null);
+let cardShow = get('ff-show') === 'pic' ? 'pic' : 'both', noPic = get('ff-nopic') === 'use' ? 'use' : 'skip',      /* 2026-12-04 Colleen: "default to only showing items in lists that have an image" */ mode = 'solo', nT = 2, per = 1, R_TEAM = -1, names = readJ('ff-names', []), T = readJ('ff-teams', null);
 const saveT = () => put('ff-teams', JSON.stringify(T));
 function paintNames() { $('#tNames').innerHTML = TCOL.slice(0, nT).map((c, i) => `<label><span aria-hidden="true">${c[0]}</span><input class="tname" data-tn="${i}" value="${esc(names[i] || c[1])}" aria-label="Team ${i + 1} name" maxlength="24"></label>`).join(''); }
 function boardHtml(cur, TT) { const rows = (TT || T.teams).map((t, i) => ({ t, i })).sort((a, b) => b.t.score - a.t.score);
@@ -400,6 +402,7 @@ document.addEventListener('click', e => {
   const bd = e.target.closest('[data-bad]'); if (bd) { badSnd = bd.dataset.bad; put('ff-bad', badSnd); $$('#bads .chip').forEach(c => c.classList.toggle('on', c === bd)); try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (x) {} BAD[badSnd](); hap('pass'); }
   const sn = e.target.closest('[data-snd]'); if (sn) { goodSnd = sn.dataset.snd; put('ff-snd', goodSnd); $$('#snds .chip').forEach(c => c.classList.toggle('on', c === sn)); try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (x) {} GOOD[goodSnd](); hap('good'); }
   const hp = e.target.closest('[data-hap]'); if (hp) { hapOn = hp.dataset.hap === 'on'; put('ff-hap', hapOn ? 'on' : 'off'); paintHap(); if (hapOn) hap('end'); }
+  const np = e.target.closest('[data-nopic]'); if (np) { noPic = np.dataset.nopic; put('ff-nopic', noPic); paintShow(); }
   const sh = e.target.closest('[data-show]'); if (sh && !sh.disabled) { cardShow = sh.dataset.show; put('ff-show', cardShow); paintShow(); }
   const md = e.target.closest('[data-mode]'); if (md) { mode = md.dataset.mode; put('ff-mode', mode); paintMode(); }
   const nt = e.target.closest('[data-nt]'); if (nt) { nT = +nt.dataset.nt; $$('#nTeams .chip').forEach(c => c.classList.toggle('on', c === nt)); paintNames(); }
@@ -426,8 +429,10 @@ $('#minsIn').addEventListener('change', () => { const n = secsOfDigits(digitsOf(
 $('#minsIn').addEventListener('focus', () => { const inp = $('#minsIn'); setTimeout(() => inp.setSelectionRange && inp.setSelectionRange(inp.value.length, inp.value.length), 0); });
 document.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.tn !== undefined) { names[+e.target.dataset.tn] = e.target.value; put('ff-names', JSON.stringify(names)); } });
 const picCount = () => deck.words.filter(w => picOf(w)).length;
+const picOnlyOn = () => (cardShow === 'pic' && picCount() >= 5) || (noPic === 'skip' && picCount() >= 20);      // a deck with only a few pictures (Video Games has 5) plays all its cards
 function paintShow() { const n = picCount(), b = document.querySelector('[data-show="pic"]'); b.disabled = n < 5; b.style.opacity = n < 5 ? .45 : 1; if (n < 5 && cardShow === 'pic') cardShow = 'both';
-  $$('#shows .chip').forEach(c => c.classList.toggle('on', c.dataset.show === cardShow));
+  $$('#shows .chip').forEach(c => c.classList.toggle('on', c.dataset.show === cardShow)); $$('#nopics .chip').forEach(c => c.classList.toggle('on', c.dataset.nopic === noPic));
+  const nn = deck.words.length - n; $('#rdCount').textContent = picOnlyOn() && nn ? n + ' cards with pictures (' + nn + ' without)' : deck.words.length + ' cards';
   $('#showNote').textContent = n < 5 ? 'Picture only needs at least 5 cards with pictures (this deck has ' + n + ').' : cardShow === 'pic' ? 'Only the ' + n + ' cards with a picture are used. The names show at the end.' : ''; }
 function openMix() { const keep = readJ('ff-mix', null);
   $('#mixList').innerHTML = DECKS.map((d, i) => `<label style="--c:${esc(d.color || COLORS[i % COLORS.length])}"><input type="checkbox" value="${esc(d.id)}" ${!keep || keep.includes(d.id) ? 'checked' : ''}><span class="em2" aria-hidden="true">${esc(d.emoji || '🃏')}</span><span>${esc(d.name)}<small>${d.words.length} cards</small></span></label>`).join('');
@@ -580,7 +585,7 @@ let B = null, bzN = 15;
 const BUZZ = () => { tone(140, 0, .5, 'square', .14); tone(147, 0, .5, 'square', .12); tone(70, 0, .5, 'sawtooth', .08); };
 function bzStart(keepTeams) {
   try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {}
-  const only = cardShow === 'pic' && picCount() >= 5, words = deck.words.map(w => String(w).trim()).filter(w => w && (!only || picOf(w)));
+  const only = cardShow === 'pic' && picCount() >= 5, words = deck.words.map(w => String(w).trim()).filter(w => w && (!picOnlyOn() || picOf(w)));
   const teams = keepTeams ? keepTeams.map(t => Object.assign({}, t, { score: 0, rounds: [] })) : TCOL.slice(0, nT).map((c, i) => ({ em: c[0], name: (names[i] || c[1]).trim() || c[1], color: c[2], score: 0, rounds: [] }));
   B = { teams, only, list: bag(words), i: 0, n: Math.min(bzN, words.length), locked: new Set(), who: -1, state: 'open', log: [], over: false, last: '' };
   show('buzz'); bzPaint(); }
@@ -624,7 +629,7 @@ document.addEventListener('keydown', e => { if (B && !B.over && $('#buzz').class
 $('#bzQuit').onclick = () => { if (B && B.log.length) bzEnd(); else { B = null; show('ready'); } };
 async function startRound() {
   try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {}
-  const only = cardShow === 'pic' && picCount() >= 5, words = deck.words.map(w => String(w).trim()).filter(w => w && (!only || picOf(w)));
+  const only = cardShow === 'pic' && picCount() >= 5, words = deck.words.map(w => String(w).trim()).filter(w => w && (!picOnlyOn() || picOf(w)));
   const hasTilt = await askTilt(); await fontReady();
   R = { only, list: bag(words), i: -1, got: [], log: [], left: secs, tilt: hasTilt, armed: false, phase: 'hold', busy: false };
   try { const el = document.documentElement; if (el.requestFullscreen) await el.requestFullscreen({ navigationUI: 'hide' }); } catch (e) {}
