@@ -4,7 +4,30 @@
 #scene { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; transition: filter .6s ease; background: #0b0709; }
 body.lights-dim #scene { filter: brightness(.55); }
 body.lights-bows #scene { filter: brightness(1.15); }
-#scene .pl-img, #scene .pl-fill { position: absolute; background: url(backstage/plate.webp) center / 100% 100% no-repeat; }
+#scene .pl-img { position: absolute; overflow: hidden; }
+#scene .pl-fill { position: absolute; background: url(backstage/plate.webp) center / 100% 100% no-repeat; }
+/* the picture at its own size (1536 x 1024 picture pixels), scaled as one piece by scene.js */
+#scene .pl-set { position: absolute; left: 0; top: 0; width: 1536px; height: 1024px; transform-origin: 0 0; }
+#scene .pl-set > div { position: absolute; background: url(backstage/plate.webp) no-repeat; background-size: 1536px 1024px; }
+#scene .pl-base { inset: 0; }
+/* the wall just right of the sign, copied over where the sign's right end was (same rows, so the pipes line up) */
+#scene .pl-set > .pl-patch { background: none; overflow: hidden;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 10px), transparent), linear-gradient(transparent, #000 10px);
+  -webkit-mask-composite: source-in;
+  mask: linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 10px), transparent), linear-gradient(transparent, #000 10px);
+  mask-composite: intersect; }
+#scene .pl-patch i { position: absolute; left: 0; right: 0; height: 28px; background: url(backstage/plate.webp) no-repeat; background-size: 1536px 1024px; }
+/* the marquee sign, cut out along its outline and moved left to sit centered over the board */
+#scene .pl-set > .pl-mq { left: calc(330px - var(--shift)); top: 0; width: 800px; height: 346px; background-position: -330px 0;
+  clip-path: polygon(8px 222px, 88px 210px, 88px 110px, 206px 100px, 212px 56px, 348px 36px, 356px 4px, 544px 4px, 552px 36px, 674px 56px, 682px 100px,
+    744px 110px, 744px 210px, 796px 222px, 798px 316px, 776px 346px, 26px 346px, 6px 316px); }
+/* her tagline on the sign's cream letter board, covering the painted words */
+#scene .pl-tag { position: absolute; left: 78px; top: 272px; width: 668px; height: 46px; transform: rotate(.62deg); border-radius: 3px;
+  display: flex; align-items: center; justify-content: center; gap: 22px;
+  background: repeating-linear-gradient(180deg, transparent 0 13px, rgba(120,90,60,.07) 13px 14px), linear-gradient(#fbf2e2, #f2e3c9 55%, #ead6b6);
+  box-shadow: inset 0 0 6px rgba(190,140,80,.35); color: #1c1d3b; font: 700 27px/1 "Avenir Next", "Segoe UI", Helvetica, Arial, sans-serif;
+  letter-spacing: .07em; text-transform: uppercase; white-space: nowrap; }
+#scene .pl-tag span { font-size: 24px; }
 #scene .pl-fill { inset: -40px; background-size: cover; filter: blur(26px) brightness(.4) saturate(1.1); }   /* only shows on screens wider than the picture */
 #scene .pl-shade { display: none; }
 
@@ -33,7 +56,7 @@ body.pl-narrow::before { content: ""; position: fixed; inset: -40px; z-index: -1
 body.pl-narrow { background: #0b0709; }
 body.pl-narrow #scene { position: absolute; height: var(--hh); background: none; }
 body.pl-narrow #scene .pl-fill { display: none; }
-body.pl-narrow #scene::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 40%; background: linear-gradient(transparent, #0b0709); }
+body.pl-narrow #scene::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 12%; background: linear-gradient(transparent, #0b0709); }
 body.pl-narrow .wrap { padding-top: calc(var(--hh) - 18px); }
 body.pl-narrow header h1, body.pl-narrow header .sub { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); margin: 0; }
 body.pl-narrow header { margin: 0 0 6px; }

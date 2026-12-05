@@ -8,7 +8,11 @@
   // where things are painted in the picture (picture pixels, measured from her file)
   var BOARD = { x0: 296, y0: 342, x1: 1098, y1: 962 };    // painted board + its buttons: the live game covers this
   var WIN = { x0: 1180, y0: 30, x1: 1505, y1: 615 };       // the window: opens Broadway Through the Years
-  var MQ = { x0: 330, y0: 8, x1: 1125, y1: 340 };          // the TYPECAST marquee sign (phone header)
+  // Colleen 2026-12-05: the marquee centered over the board, with her tagline. The sign is cut out of the picture itself and moved
+  // SHIFT picture pixels left (its middle was about 43 px right of the board's middle); a strip of the wall beside it covers
+  // where its right end used to be; the painted tagline is covered by a cream letter board with "There's a musical for that!"
+  var SHIFT = 43;
+  var MQ = { x0: 330 - SHIFT, y0: 8, x1: 1125 - SHIFT, y1: 340 };   // the TYPECAST marquee sign after the move (phone header)
 
   var q = location.search, body = document.body;
   if (/[?&]scene=debug\b/.test(q)) body.classList.add('scene-debug');
@@ -16,8 +20,18 @@
 
   var scene = document.getElementById('scene');
   if (!scene) return;
-  scene.innerHTML = '<div class="pl-fill"></div><div class="pl-img"></div><div class="pl-shade"></div>';
-  var img = scene.querySelector('.pl-img');
+  // covers where the sign's right end used to be with the wall above it: the wall there is vertical pipes and seams, so a band of
+  // its top rows (0-28, above the horizontal pipe) repeated downward lines up with the pipes around it
+  function patch(x, y, w, h) {
+    var out = '<div class="pl-patch" style="left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px">';
+    for (var t = 0; t < h; t += 28) out += '<i style="top:' + t + 'px;background-position:-' + x + 'px 0"></i>';
+    return out + '</div>';
+  }
+  scene.innerHTML = '<div class="pl-fill"></div><div class="pl-img"><div class="pl-set">' +
+    '<div class="pl-base"></div>' + patch(958, 30, 56, 92) + patch(1024, 86, 100, 260) +
+    '<div class="pl-mq" style="--shift:' + SHIFT + 'px"><div class="pl-tag"><span>★</span><b>There’s a musical for that!</b><span>★</span></div></div>' +
+    '</div></div>';
+  var img = scene.querySelector('.pl-img'), set = scene.querySelector('.pl-set');
 
   var win = document.createElement('button');
   win.type = 'button'; win.className = 'pl-window';
@@ -43,6 +57,7 @@
     body.classList.toggle('no-window', !wide);
     if (wide) {
       img.style.cssText = 'left:' + px(ix) + ';top:0;width:' + px(iw) + ';height:' + px(ih);
+      set.style.transform = 'scale(' + s + ')';
       root.style.setProperty('--gx', px(ix + BOARD.x0 * s));
       root.style.setProperty('--gy', px(top));
       root.style.setProperty('--gw', px(bw));
@@ -55,6 +70,7 @@
       // the marquee sign, full width, as the header; the rest of the picture dark and soft behind the page
       var k = Math.min(vw / (MQ.x1 - MQ.x0), 1.1), hh = (MQ.y1 - MQ.y0) * k;
       img.style.cssText = 'left:' + px(vw / 2 - ((MQ.x0 + MQ.x1) / 2) * k) + ';top:' + px(-MQ.y0 * k) + ';width:' + px(W * k) + ';height:' + px(H * k);
+      set.style.transform = 'scale(' + k + ')';
       root.style.setProperty('--hh', px(hh));
       body.classList.remove('pl-short');
       win.style.cssText = '';
