@@ -189,6 +189,7 @@
 
   .end h2 { font-family: var(--serif); font-weight: normal; margin: 0 0 6px; font-size: 24px; }
   .end h3 { font-size: 15px; margin: 16px 0 6px; color: var(--gold); }
+  .row .cat { flex-wrap: wrap; } .cat .csub { flex-basis: 100%; display: block; font-size: 12px; font-weight: 400; opacity: .8; text-transform: none; letter-spacing: 0; }
   .notice { margin: 14px 0 4px; border: 1px solid var(--gold); border-radius: 12px; padding: 8px 12px; text-align: left; }
   .notice summary { cursor: pointer; color: var(--gold); font-weight: 700; font-family: var(--serif); font-size: 17px; }
   .notice ul { list-style: none; padding-left: 0; } .notice li b { display: block; color: var(--gold); font-size: 13.5px; } .notice li span { font-size: 14px; }
@@ -505,12 +506,12 @@
     var gl = {}; try { gl = (JSON.parse(localStorage.getItem(previewKey(S.p.id)) || 'null') || {}).groups || {}; } catch (e) {}
     box.appendChild(el('b', { text: 'How difficult was each group?', style: 'margin-top:10px' }));
     S.p.groups.forEach(function (g) {
-      var cat = TC.categories[g.cat] || {}, row = el('div', { class: 'gfelt', role: 'group', 'aria-label': 'How difficult was ' + cat.name + '?' },
-        [el('span', { class: 'gname' }, [el('i', { class: 'gdot ' + g.level, 'aria-hidden': 'true' }), cat.name])]);
+      var cat = TC.categories[g.cat] || {}, row = el('div', { class: 'gfelt', role: 'group', 'aria-label': 'How difficult was ' + TC.title(cat) + '?' },
+        [el('span', { class: 'gname' }, [el('i', { class: 'gdot ' + g.level, 'aria-hidden': 'true' }), TC.title(cat)])]);
       TC.LEVELS.forEach(function (L) {
         var b = el('button', { class: 'btn small' + (gl[g.cat] === L[0] ? ' primary' : ''), 'aria-pressed': String(gl[g.cat] === L[0]), text: L[1], onclick: function () {
           savePreview({ group: g.cat, level: L[0] }); [].forEach.call(row.querySelectorAll('button'), function (x) { x.className = 'btn small'; x.setAttribute('aria-pressed', 'false'); });
-          b.className = 'btn small primary'; b.setAttribute('aria-pressed', 'true'); say('Saved: ' + cat.name + ' felt ' + L[1] + '.'); } });
+          b.className = 'btn small primary'; b.setAttribute('aria-pressed', 'true'); say('Saved: ' + TC.title(cat) + ' felt ' + L[1] + '.'); } });
         row.appendChild(b);
       });
       box.appendChild(row);
@@ -618,7 +619,7 @@
   }
   function hintText() {
     var g = S.clue.g, tiles = S.hinted.filter(function (t) { return g.tiles.indexOf(t) >= 0; });
-    var s = S.clue.step >= 4 ? 'The group is ' + cat(g).name + '.' : nudge(g);
+    var s = S.clue.step >= 4 ? 'The group is ' + TC.title(cat(g)) + '.' : nudge(g);
     if (tiles.length) s += ' ' + tiles.map(function (t) { var n = tileNote(t); return t + (n ? ' (' + n + ')' : ''); }).join(' and ') + (tiles.length > 1 ? ' are' : ' is') + ' in it (outlined).';
     return s;
   }
@@ -659,7 +660,7 @@
     S.history.push(S.sel.map(function (t) { return groupOf(t).level; }));
     if (hit) {
       S.solved.push(g); S.fresh = [g]; S.left = S.left.filter(function (t) { return S.sel.indexOf(t) < 0; }); S.sel = [];
-      S.msg = ''; say('Correct: ' + cat(g).name + '.');
+      S.msg = ''; say('Correct: ' + TC.title(cat(g)) + '.');
       if (S.solved.length === S.p.groups.length) { S.over = true; S.won = true; }
     } else {
       S.mistakes++;
@@ -701,8 +702,8 @@
     var obvious = c.family === 'Words in the title' || c.family === 'Same-show songs' || /^Songs from /.test(c.name) || NOWHY.indexOf(c.name) >= 0;
     var why = el('ul', {}, obvious || !mems.some(function (m) { return m.why; }) ? [] : mems.map(function (m) {
       return el('li', {}, [el('b', { text: label(m) + (m.why ? ': ' : '') }), m.why || '']); }));
-    return el('div', { class: 'row lv-' + g.level + ((S.fresh || []).indexOf(g) >= 0 ? ' new' : ''), role: 'group', 'aria-label': LEVEL[g.level] + ' group: ' + c.name },
-      [el('div', { class: 'cat' }, [el('span', { class: 'glyph', 'aria-hidden': 'true', text: GLYPH[g.level] }), c.name]),
+    return el('div', { class: 'row lv-' + g.level + ((S.fresh || []).indexOf(g) >= 0 ? ' new' : ''), role: 'group', 'aria-label': LEVEL[g.level] + ' group: ' + TC.title(c) },
+      [el('div', { class: 'cat' }, [el('span', { class: 'glyph', 'aria-hidden': 'true', text: GLYPH[g.level] }), TC.title(c), TC.subtitle(c) ? el('small', { class: 'csub', text: TC.subtitle(c) }) : null]),
        el('div', { class: 'mem', text: names }),
        why.children.length ? el('details', {}, [el('summary', { text: 'Why?' }), why]) : null]);
   }
@@ -862,13 +863,38 @@
   // only when there is something worth saying. Hand-written observations first, then the hidden theme, the intentional red herrings,
   // and the tempting alternate groupings the generator recorded.
   function noticeList(p) {
-    var out = [], seen = {};
-    var add = function (head, text, tiles) { if (!text || seen[text]) return; seen[text] = 1; out.push({ head: head, text: text, tiles: tiles || [] }); };
-    (p.didYouNotice || []).forEach(function (o) { add(o.heading, o.text, o.involvedTiles); });
+    var out = [], seen = {}, onBoard = {};
+    p.groups.forEach(function (g) { g.tiles.forEach(function (t) { onBoard[t] = 1; }); });
+    // her brief: never an observation about a tile that is not in this puzzle; group names in the notes use the player-facing titles
+    var titled = function (t) { Object.keys(TC.TITLES).forEach(function (k) { t = t.split('\u201c' + k + '\u201d').join('\u201c' + TC.TITLES[k] + '\u201d').split('"' + k + '"').join('"' + TC.TITLES[k] + '"'); }); return t; };
+    var add = function (head, text, tiles) { tiles = tiles || [];
+      if (!text || seen[text] || tiles.some(function (t) { return !onBoard[t]; })) return;
+      seen[text] = 1; out.push({ head: head, text: titled(text), tiles: tiles }); };
+    (p.didYouNotice || []).forEach(function (o) { add(o.observationHeading || o.heading, o.postGameExplanation || o.text, o.involvedTileIds || o.involvedTiles); });
     var th = p.overarchingTheme;
     if (th) add('The hidden theme' + (th.title ? ': ' + th.title : ''), typeof th === 'string' ? th : th.text);
-    (p.intentionalRedHerrings || []).forEach(function (h) { add(h.heading || 'Red herring', h.postGameExplanation || h.misleadingConnection, h.involvedTiles); });
-    (p.herrings || []).forEach(function (h) { add((/ also fits /.test(h.note) ? 'Double-cast: ' : 'Red herring: ') + h.tile, h.note, [h.tile]); });
+    (p.intentionalRedHerrings || []).forEach(function (h) { add(h.observationHeading || h.heading || 'Red herring', h.postGameExplanation || h.misleadingConnection, h.involvedTileIds || h.involvedTiles); });
+    // generated notes read 'X also fits "A": <trivia>. Here it belongs with "B".' The trivia did not explain the connection (her brief:
+    // explanations address the connection), so tiles that are tempting for the same group are told together, without it.
+    var tempt = {}, order = [];
+    (p.herrings || []).forEach(function (h) {
+      var m = /^(.+?) also fits "(.+?)"(?::.*?)?\. Here it belongs with "(.+?)"\.$/.exec(h.note || '');
+      if (!m) { add('Red herring: ' + h.tile, h.note, [h.tile]); return; }
+      if (!onBoard[h.tile]) return;
+      if (!tempt[m[2]]) { tempt[m[2]] = []; order.push(m[2]); }
+      tempt[m[2]].push({ t: h.tile, home: m[3] });
+    });
+    var T = function (n) { return '\u201c' + TC.title({ name: n }) + '\u201d'; };
+    var list = function (a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; };
+    order.forEach(function (alt) {
+      var xs = tempt[alt], homes = {}, ho = [];
+      xs.forEach(function (x) { if (!homes[x.home]) { homes[x.home] = []; ho.push(x.home); } homes[x.home].push(x.t); });
+      var onIt = p.groups.some(function (g) { var c = cat(g); return c && c.name === alt; });
+      var names = list(xs.map(function (x) { return x.t; })), homesTxt = ho.map(function (hm) { return list(homes[hm]) + (homes[hm].length > 1 ? ' belong' : ' belongs') + ' with ' + T(hm); }).join('; ');
+      var text = onIt ? names + (xs.length > 1 ? ' also fit ' : ' also fits ') + T(alt) + ', but ' + homesTxt + '.'
+                      : names + (xs.length > 1 ? ' could also be grouped as ' : ' could also go in ') + T(alt) + ', but that isn\u2019t one of this puzzle\u2019s groups: ' + homesTxt + '.';
+      add('Tempting: ' + TC.title({ name: alt }), text, xs.map(function (x) { return x.t; }));
+    });
     return out;
   }
   function noticeBox(p) {

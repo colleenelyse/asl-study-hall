@@ -727,6 +727,44 @@ window.TC.daily = function (date, safeMode) {
 
 // A generated board carries its own categories (board.cats). Add it once; used by her calendar, previews, and the approved days players receive.
 // Colleen 2026-12-05: renamed groups. Boards saved earlier (her calendar, practice list) keep their old copy of each group, so rename them as they load.
+// Colleen 2026-12-05 (Puzzle Quality brief): the PLAYER-FACING title is kept apart from the group's internal name, which tools,
+// saved boards, hints and Whys use as its key. Only renames that keep the same members are here; the others wait for her review
+// (theater-connections/WORDING-REVIEW.md).
+window.TC.TITLES = {
+ "A color in the name": "A Color in Their Name",
+ "A three-letter name": "Three-Letter Names",
+ "Alliterative names (same first sound)": "Alliterative Names",
+ "An animal in the name": "An Animal in Their Name",
+ "Known by just one name": "Known by a Single Name",
+ "Starts with \"The\"": "Begins With \"The\"",
+ "The name ends in \"ie\"": "Names Ending in \"IE\"",
+ "Dr., Doctor or Doc in the name": "Characters Titled Doctor",
+ "Rank or position in the name": "Has a Title of Rank or Authority",
+ "Sailors and pirates": "Seafaring Characters",
+ "The queens of Six, by surname": "The Six Wives of Henry VIII",
+ "Animals": "Animal Characters",
+ "Con artists": "The Art of the Con",
+ "Crooks and con artists": "On the Wrong Side of the Law",
+ "Die offstage": "Die Offstage",
+ "Real people": "Based on Real People",
+ "Their mother has died": "Have Lost Their Mothers",
+ "They fly over the stage": "Characters Who Fly on Stage",
+ "Title characters": "Title Characters",
+ "Villains": "The Bad Guys"
+};
+Object.assign(window.TC.TITLES, {"Not human: objects, plants and creatures": "Not Quite Human", "Performers in the story": "Performers Within the Story", "Played by kids": "Roles Played by Children", "Raised a child who isn't their own": "Raised Someone Else's Child"});      // round 2 (2026-12-05)
+window.TC.SUBTITLES = { 'Con artists': 'Swindlers and con men' };
+// performer groups (round 2): natural possessive wording; the internal name keeps the exact rule (originated / opening cast / any credit)
+window.TC.poss = function (who) { return who + (/s$/.test(who) ? '\u2019' : '\u2019s'); };
+window.TC.PERF_TITLES = [
+  [/^Roles originated on Broadway by (.+)$/, function (w) { return window.TC.poss(w) + ' Original Broadway Roles'; }],
+  [/^Roles opened on Broadway by (.+) \(original or revival\)$/, function (w) { return window.TC.poss(w) + ' Broadway Roles'; }, 'Original casts and revival opening casts'],
+  [/^Sung on Broadway by (.+)$/, function (w) { return window.TC.poss(w) + ' Broadway Numbers'; }, function (w) { return 'Songs ' + w + ' sang on Broadway'; }],
+  [/^(.+) was in the Broadway cast$/, function (w) { return window.TC.poss(w) + ' Broadway Shows'; }]];
+window.TC.title = function (c) { if (!c) return ''; var TC = window.TC; if (TC.TITLES[c.name]) return TC.TITLES[c.name];
+  for (var i = 0; i < TC.PERF_TITLES.length; i++) { var m = TC.PERF_TITLES[i][0].exec(c.name); if (m) return TC.PERF_TITLES[i][1](m[1]); } return c.name; };
+window.TC.subtitle = function (c) { if (!c) return ''; var TC = window.TC; if (TC.SUBTITLES[c.name]) return TC.SUBTITLES[c.name];
+  for (var i = 0; i < TC.PERF_TITLES.length; i++) { var P = TC.PERF_TITLES[i], m = P[0].exec(c.name); if (m) return typeof P[2] === 'function' ? P[2](m[1]) : (P[2] || ''); } return ''; };
 window.TC.RENAME = { 'Captain, Professor, Officer or another rank in the name': 'Rank or position in the name' };
 window.TC.addBoard = function (b) {
   var TC = window.TC; if (!b || !b.id || !b.groups) return null;
