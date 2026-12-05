@@ -71,7 +71,16 @@
     'shuffle-along-or-the-making-of-the-musical-sensation-of-1921-and-all-that-followed-2016-music-box', 'bob-fosse-s-dancin-2023-music-box',
     'suffs-2024-music-box', 'billy-elliot-the-musical-2008-imperial', 'ain-t-too-proud-2019-imperial', 'bad-cinderella-2023-imperial',
     'water-for-elephants-2024-imperial'];      // her batch 8
-  if (inside && WORDMARKS.indexOf(inside.id) >= 0) inside.wordmark = 'wordmarks/' + inside.id + '.webp';
+  // Sprint 1 test scenes (her five dates): ?scene45=1..5. Her scene selector at asl.cool/colleen/typecast-scenes opens these.
+  var TS = window.TC_TEST_SCENES || [], tn = +((location.search.match(/[?&]scene45=(\d)/) || [])[1] || 0), jac = null;
+  var byId = function (id) { return L.filter(function (q) { return q.id === id; })[0] || null; };
+  if (tn && TS[tn - 1]) { var sc0 = TS[tn - 1]; feat = byId(sc0.schoenfeld) || feat; jac = byId(sc0.jacobs); inside = byId(sc0.inside) || inside;
+    window.Backstage.feature = feat; window.Backstage.sceneDate = sc0.date; window.Backstage.sceneN = tn; }
+  window.Backstage.jacobs = jac;
+  // her art for each production comes from the asset manifest (assets.js, built by gen/build-scenes.js); the lists below are the fallback
+  var AS = window.TC_ASSETS && inside && window.TC_ASSETS[inside.id];
+  if (AS) { if (AS.wordmark) inside.wordmark = AS.wordmark; if (AS.title_page) { inside.binder = AS.title_page; if (AS.title_page_aged) inside.binderAged = true; } }
+  else if (inside && WORDMARKS.indexOf(inside.id) >= 0) inside.wordmark = 'wordmarks/' + inside.id + '.webp';
   // Colleen 2026-12-05 (her Typecast_Binder_Pages_Batch_09): the prompt book's title page for the inside show, laid on the open script
   var BINDER = ['chess-2025-imperial', 'dear-evan-hansen-2016-music-box', 'natasha-pierre-and-the-great-comet-of-1812-2016-imperial',
     'les-miserables-2014-imperial', 'pippin-2013-music-box', 'side-by-side-by-sondheim-1977-music-box',
@@ -82,8 +91,7 @@
     'shuffle-along-or-the-making-of-the-musical-sensation-of-1921-and-all-that-followed-2016-music-box', 'suffs-2024-music-box',      // her batch 12
     'bad-cinderella-2023-imperial', 'ain-t-too-proud-2019-imperial', 'water-for-elephants-2024-imperial', 'billy-elliot-the-musical-2008-imperial',
     'bob-fosse-s-dancin-2023-music-box'];
-  if (inside && BINDER.indexOf(inside.id) >= 0) inside.binder = 'binder/' + inside.id + '.webp';
-  if (inside && inside.binder && BINDER.indexOf(inside.id) >= 6) inside.binderAged = true;      // batch 10 pages are already cream paper: lighter tint
+  if (!AS && inside && BINDER.indexOf(inside.id) >= 0) { inside.binder = 'binder/' + inside.id + '.webp'; if (BINDER.indexOf(inside.id) >= 6) inside.binderAged = true; }      // batch 10+ pages are already cream paper: lighter tint
   window.Backstage.inside = inside;      // scene.js puts it on the red marquee out the window
   var at = function (th) { return L.filter(function (p) { return p.theatre === th; }); };
   var mb = feat.theatre === 'Music Box' ? feat : pick(at('Music Box'), 991, 3);

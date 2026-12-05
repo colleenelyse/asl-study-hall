@@ -203,3 +203,26 @@ body.scene-debug .pl-hot { outline: 2px dashed #ff5fd2; }
 #scene .pl-headset img { display: block; width: 100%; height: 100%; filter: drop-shadow(2px 4px 4px rgba(60,30,15,.45)); }
 #scene .pl-set > .pl-lx { left: 1330px; top: 906px; width: 128px; height: 38px; background: none; display: flex; align-items: center; justify-content: center; pointer-events: none; transform: rotate(-1.2deg); }
 #scene .pl-lx b { font: 700 25px/1 "Marker Felt", "Chalkboard SE", "Segoe Print", "Comic Sans MS", cursive; color: #1a1412; letter-spacing: .02em; opacity: .88; filter: blur(.25px); }
+
+/* Sprint 1 (2026-12-05): positions come from scene.js LAYOUT (inline styles); these rules are only the look. */
+/* the Schoenfeld's poster on the billboard: a box in perspective; the poster covers it without stretching; street light and haze on top */
+#scene .pl-set > .pl-poster { left: 0; top: 0; width: 1536px; height: 1024px; background: none; pointer-events: none; }
+#scene .pl-poster > div { position: absolute; left: 0; top: 0; width: 400px; height: 549px; transform-origin: 0 0; background: #0b1240; overflow: hidden; }
+#scene .pl-poster img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%;
+  filter: blur(1.6px) brightness(1.02) contrast(.9) saturate(1.12); }
+#scene .pl-poster i { position: absolute; inset: 0;
+  background: linear-gradient(115deg, rgba(255,255,255,.14), rgba(255,255,255,0) 40%), radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 55%, rgba(10,5,40,.45) 100%),
+              linear-gradient(rgba(70,60,190,.12), rgba(150,60,170,.1)); }
+/* the Jacobs's show in the lit marquee box: the poster at its true shape, centered, with a soft blurred copy of itself filling the box */
+#scene .pl-set > .pl-lightbox { background: #fff6e0; overflow: hidden; border-radius: 1px; pointer-events: none; }
+/* a backlit marquee panel: the poster (its own shape, never stretched) and the title in black marquee letters */
+#scene .pl-lightbox img { position: absolute; left: 3px; top: 3px; height: calc(100% - 6px); width: auto; filter: blur(.4px) brightness(1.08) saturate(1.1); }
+#scene .pl-lightbox b { position: absolute; left: 40px; right: 3px; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; text-align: center;
+  font: 700 10px/1.05 "Arial Narrow", "Helvetica Neue", Arial, sans-serif; letter-spacing: .02em; text-transform: uppercase; color: #1d1410; filter: blur(.25px); }
+#scene .pl-lightbox i { position: absolute; inset: 0; box-shadow: inset 0 0 6px 2px rgba(255,236,190,.65); background: rgba(255,240,200,.08); }
+/* the wordmark printed on the case: the case's grain and scuffs show back through it */
+#scene .pl-stencil { position: absolute; }
+#scene .pl-stencil i { position: absolute; inset: 0; background: url(backstage/plate.webp) no-repeat; background-size: 1536px 1024px;
+  -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center;
+  mix-blend-mode: overlay; opacity: .75; pointer-events: none; }
+#scene .pl-stencil img { opacity: .9; filter: blur(.35px) sepia(.18) brightness(.9) contrast(.95); }

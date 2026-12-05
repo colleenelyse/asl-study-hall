@@ -146,14 +146,18 @@
   // ---------- Tonight on 45th Street ----------
   function overview() {
     var B = window.Backstage || {}, feat = B.feature && D.productions[B.feature.id], ins = B.inside && D.productions[B.inside.id];
+    var jx = B.jacobs && D.productions[B.jacobs.id], SD = B.sceneDate;
     var fs = feat && [t0(feat.here_from), feat.here_to ? t0(feat.here_to) : Date.now()], is = ins && [t0(ins.here_from), ins.here_to ? t0(ins.here_to) : Date.now()];
     var ov = fs && is ? Math.min(fs[1], is[1]) - Math.max(fs[0], is[0]) : -1, exact = ov > 0;
     var ref = exact ? (Math.max(fs[0], is[0]) + Math.min(fs[1], is[1])) / 2 : fs ? (fs[0] + fs[1]) / 2 : Date.now();
     var rd = new Date(ref), when = exact ? MONTH[rd.getUTCMonth()] + ' ' + rd.getUTCFullYear() : 'around ' + rd.getUTCFullYear();
+    if (SD) { ref = Date.parse(SD + 'T12:00:00Z'); rd = new Date(ref); exact = true;
+      when = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][rd.getUTCDay()] + ', ' + MONTH[rd.getUTCMonth()] + ' ' + rd.getUTCDate() + ', ' + rd.getUTCFullYear(); }
     var here = ins ? ins.theatreId : (B.inside && /Music Box/.test(B.inside.theatre) ? 'music-box' : 'imperial');
     // across the street: the poster's show, and what our collection has at the other theatre at that time
     var across = ['schoenfeld', 'jacobs'].map(function (tid) {
       if (feat && feat.theatreId === tid) return { tid: tid, p: feat, live: true };
+      if (jx && jx.theatreId === tid) return { tid: tid, p: jx, live: true };
       var best = null; Object.keys(D.productions).forEach(function (k) { var p = D.productions[k]; if (p.theatreId !== tid) return;
         var a = t0(p.here_from), b = p.here_to ? t0(p.here_to) : Date.now(); if (a <= ref && ref <= b) best = p; });
       return { tid: tid, p: best };
@@ -164,7 +168,9 @@
            : '<p class="s45-none">' + (extra || 'Nothing from our collection was playing here then.') + '</p>') + '</div>';
     }
     var body = '<p class="s45-sub">Tonight’s scene: ' + esc(when) + '</p>' +
-      '<p class="s45-p ' + (exact ? 'exact' : 'approx') + '">' + (exact
+      '<p class="s45-p ' + (exact ? 'exact' : 'approx') + '">' + (SD
+        ? 'All three productions were running on West 45th Street on this date: it falls inside each one’s engagement at its theatre. We have not confirmed that every show gave a performance that night.'
+        : exact
         ? 'These two productions really were playing on West 45th Street at the same time.'
         : 'An approximate pairing: these productions did not play at the same time. The years are close, so the scene imagines them side by side. It is not an exact moment in history.') + '</p>' +
       slot('You are standing inside the', here, ins) +

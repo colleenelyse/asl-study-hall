@@ -13,6 +13,24 @@
   // where its right end used to be; the painted tagline is covered by a cream letter board with "There's a musical for that!"
   var SHIFT = 43;
   var MQ = { x0: 330 - SHIFT, y0: 8, x1: 1125 - SHIFT, y1: 340 };   // the TYPECAST marquee sign after the move (phone header)
+  // Colleen 2026-12-05 (Sprint 1): every piece of scenery that changes with the production, in picture pixels (the same 1536 x 1024
+  // coordinates as everything else). Production data never holds positions; changing the show never moves the set.
+  // Quads are four corners: top-left, top-right, bottom-right, bottom-left.
+  var LAYOUT = {
+    billboard: [[1265, 281], [1367, 272], [1367, 415], [1265, 417]],     // the poster face beside SCHOENFELD (the Schoenfeld's show)
+    lightbox: { x0: 1290, y0: 471, x1: 1387, y1: 517 },                   // the lit marquee box below, left of the window bar (the Jacobs's show)
+    leftPage: [[1184, 684], [1327, 690], [1265, 838], [1108, 821]],      // the script's left page: the show's title page
+    rightPage: [[1329, 697], [1524, 714], [1501, 856], [1266, 843]],     // the script's right page: her universal cue page
+    headset: { x0: 1256, y0: 676, x1: 1536, y1: 884 },                    // the headset cut from the picture, laid back on top of the pages
+    wordmark: { x0: 1214, y0: 882, x1: 1312, y1: 936 },                   // the road case front, left of the tape: the show's wordmark
+    lx: { x0: 1330, y0: 906, x1: 1458, y1: 944 },                         // the yellow tape: LX–012 (never changes)
+    signS: { x0: 1186, y0: 46, x1: 1262, y1: 440 }, signJ: { x0: 1412, y0: 234, x1: 1466, y1: 482 },   // the blade signs (never change)
+    tape: { x0: 1326, y0: 898, x1: 1462, y1: 948 }
+  };
+  function box(b) { return 'left:' + b.x0 + 'px;top:' + b.y0 + 'px;width:' + (b.x1 - b.x0) + 'px;height:' + (b.y1 - b.y0) + 'px'; }
+  function hull(Q) { var xs = Q.map(function (q) { return q[0]; }), ys = Q.map(function (q) { return q[1]; });
+    return { x0: Math.min.apply(0, xs), y0: Math.min.apply(0, ys), x1: Math.max.apply(0, xs), y1: Math.max.apply(0, ys) }; }
+  function poly(Q) { return 'polygon(' + Q.map(function (q) { return q[0] + 'px ' + q[1] + 'px'; }).join(', ') + ')'; }
 
   var q = location.search, body = document.body;
   if (/[?&]scene=debug\b/.test(q)) body.classList.add('scene-debug');
@@ -41,32 +59,46 @@
     '<div class="pl-base"></div>' + patch(958, 30, 56, 92) + patch(1024, 86, 100, 260) +
     // Colleen 2026-12-05: today's poster (her art) on the billboard across the street (backstage.js Backstage.feature), lit like the
     // painted one: a soft glow around it, a little haze for the distance, the street's blue-purple light on it
-    '<div class="pl-bloom"><img alt=""></div><div class="pl-bb"><img alt=""><i></i></div>' +
-    '<div class="pl-page"><div><img alt=""><i></i></div></div>' +      // her prompt-book title page on the script's left page
+    '<div class="pl-bloom"><img alt=""></div><div class="pl-poster pl-s" style="clip-path:' + poly(LAYOUT.billboard) + '"><div><img alt=""><i></i></div></div>' +
+    // Sprint 1 test scenes: the Jacobs's show in the lit marquee box below (true proportions, a soft blurred copy fills the rest of the box)
+    '<div class="pl-lightbox" style="' + box(LAYOUT.lightbox) + '"><img class="fg" alt=""><b></b><i></i></div>' +
+    '<div class="pl-page" style="clip-path:' + poly(LAYOUT.leftPage.slice(0, 2).concat([[1310, 736], [1298, 746], [1292, 764], [1293, 784], [1288, 792]], LAYOUT.leftPage.slice(2))) + '"><div><img alt=""><i></i></div></div>' +      // her prompt-book title page on the script's left page
     // Colleen 2026-12-05: her universal annotated right-hand page under the headset (the headset is cut from the picture and laid back on top)
-    '<div class="pl-rpage"><div><img alt="" src="binder/universal-right-page.webp"><i></i></div></div><div class="pl-headset"><img alt="" src="backstage/headset.webp"></div>' +
-    '<div class="pl-lx"><b>LX–012</b></div>' +      // the road case's permanent equipment label, in marker on its yellow tape
+    '<div class="pl-rpage" style="clip-path:' + poly(LAYOUT.rightPage) + '"><div><img alt="" src="binder/universal-right-page.webp"><i></i></div></div><div class="pl-headset"><img alt="" src="backstage/headset.webp"></div>' +
+    '<div class="pl-lx" style="' + box(LAYOUT.lx) + '"><b>LX–012</b></div>' +      // the road case's permanent equipment label, in marker on its yellow tape
     '<div class="pl-script"><b></b></div>' +
-    '<div class="pl-stencil"><img alt=""></div>' +      // her wordmark for the inside show, printed on the road case (when she has made one)      // Colleen 2026-12-05: the show playing in our theatre, typed on the script (backstage.js Backstage.inside)
+    '<div class="pl-stencil" style="' + box(LAYOUT.wordmark) + '"><img alt=""><i></i></div>' +      // her wordmark for the inside show, printed on the road case (when she has made one)      // Colleen 2026-12-05: the show playing in our theatre, typed on the script (backstage.js Backstage.inside)
     '<div class="pl-mq" style="--shift:' + SHIFT + 'px"><div class="pl-tag"><span>★</span><b>There’s a musical for that!</b><span>★</span></div></div>' +
     '</div></div>';
   var img = scene.querySelector('.pl-img'), set = scene.querySelector('.pl-set');
   var F = window.Backstage && window.Backstage.feature;
-  if (F && F.art) scene.querySelectorAll('.pl-bb img, .pl-bloom img').forEach(function (im) { im.src = F.art; });
-  else scene.querySelectorAll('.pl-bb, .pl-bloom').forEach(function (e) { e.remove(); });      // no poster: the painted billboard stays
+  if (F && F.art) {
+    scene.querySelectorAll('.pl-s img, .pl-bloom img').forEach(function (im) { im.src = F.art; });
+    // a 2:3-ish box laid on the billboard in perspective; the poster fills it without stretching (object-fit: cover trims the edges)
+    scene.querySelector('.pl-s > div').style.transform = quad(400, 549, LAYOUT.billboard);
+    var hb = hull(LAYOUT.billboard); scene.querySelector('.pl-bloom').style.cssText = box({ x0: hb.x0 - 14, y0: hb.y0 - 12, x1: hb.x1 + 14, y1: hb.y1 + 12 });
+  } else scene.querySelectorAll('.pl-s, .pl-bloom').forEach(function (e) { e.remove(); });      // no poster: the painted billboard stays
+  var JX = window.Backstage && window.Backstage.jacobs, lb = scene.querySelector('.pl-lightbox');
+  if (JX && JX.art) { lb.querySelector('img').src = JX.art; lb.querySelector('b').textContent = JX.title.replace(/,? or,? The Making.*$/i, '').replace(/^Bob Fosse.s /, ''); } else lb.remove();
   var IN = window.Backstage && window.Backstage.inside, sc = scene.querySelector('.pl-script');
-  if (IN) sc.querySelector('b').textContent = IN.title.split(/,\s*or,|:/)[0];      // short title on the script (Shuffle Along, Billy Elliot) else sc.remove();
+  if (IN) sc.querySelector('b').textContent = IN.title.split(/,\s*or,|:/)[0];      // short title on the script (Shuffle Along, Billy Elliot)
+  else sc.remove();
   var pg = scene.querySelector('.pl-page');
   if (IN && IN.binder) {
     pg.querySelector('img').src = IN.binder;
     if (IN.binderAged) pg.classList.add('aged');
     // the left page's four corners in the picture (top-left, top-right at the spine, bottom-right at the spine, bottom-left)
-    pg.firstChild.style.transform = quad(440, 602, [[1184, 684], [1327, 690], [1265, 838], [1108, 821]]);
+    pg.firstChild.style.transform = quad(440, 602, LAYOUT.leftPage);
     if (sc.parentNode) sc.remove();      // the title page names the show; no typed label
   } else pg.remove();
-  scene.querySelector('.pl-rpage > div').style.transform = quad(440, 569, [[1329, 697], [1524, 714], [1501, 856], [1266, 843]]);
+  scene.querySelector('.pl-rpage > div').style.transform = quad(440, 569, LAYOUT.rightPage);
   var st = scene.querySelector('.pl-stencil');
-  if (IN && IN.wordmark) st.querySelector('img').src = IN.wordmark; else st.remove();
+  if (IN && IN.wordmark) {
+    st.querySelector('img').src = IN.wordmark;
+    // printed on the case: the case's own scuffs and grain show back through the lettering (a copy of the case, masked to the wordmark)
+    var ti = st.querySelector('i'); ti.style.webkitMaskImage = ti.style.maskImage = 'url("' + IN.wordmark + '")';
+    ti.style.backgroundPosition = -LAYOUT.wordmark.x0 + 'px ' + -LAYOUT.wordmark.y0 + 'px';
+  } else st.remove();
 
   var win = document.createElement('button');
   win.type = 'button'; win.className = 'pl-window';
@@ -85,18 +117,19 @@
   }
   var S = window.Street45, TH = { 'Music Box': 'music-box', Imperial: 'imperial' };
   if (S) {
-    if (F && F.art) hot('button', { x0: 1258, y0: 262, x1: 1374, y1: 424 }, 'About this production: ' + F.title, function () { S.production(F.id); });
-    hot('button', { x0: 1186, y0: 46, x1: 1262, y1: 440 }, 'About the Gerald Schoenfeld Theatre', function () { S.theatre('schoenfeld'); });
-    hot('button', { x0: 1412, y0: 234, x1: 1466, y1: 482 }, 'About the Bernard B. Jacobs Theatre', function () { S.theatre('jacobs'); });
+    if (F && F.art) hot('button', hull(LAYOUT.billboard), 'About this production: ' + F.title, function () { S.production(F.id); });
+    if (JX && JX.art) hot('button', LAYOUT.lightbox, 'About this production: ' + JX.title, function () { S.production(JX.id); });
+    hot('button', LAYOUT.signS, 'About the Gerald Schoenfeld Theatre', function () { S.theatre('schoenfeld'); });
+    hot('button', LAYOUT.signJ, 'About the Bernard B. Jacobs Theatre', function () { S.theatre('jacobs'); });
     if (IN) {
       // the left page (same corners as the title page) as a polygon inside its box
-      var PB = { x0: 1106, y0: 680, x1: 1330, y1: 842 }, pw = PB.x1 - PB.x0, ph = PB.y1 - PB.y0;
-      var poly = [[1184, 684], [1327, 690], [1265, 838], [1108, 821]].map(function (q) { return ((q[0] - PB.x0) / pw * 100).toFixed(1) + '% ' + ((q[1] - PB.y0) / ph * 100).toFixed(1) + '%'; }).join(', ');
+      var PB = hull(LAYOUT.leftPage), pw = PB.x1 - PB.x0, ph = PB.y1 - PB.y0;
+      var pp = LAYOUT.leftPage.map(function (q) { return ((q[0] - PB.x0) / pw * 100).toFixed(1) + '% ' + ((q[1] - PB.y0) / ph * 100).toFixed(1) + '%'; }).join(', ');
       var showIn = function () { S.production(IN.id); };
-      hot('button', PB, 'About the show in our theatre: ' + IN.title, showIn, 'polygon(' + poly + ')');
-      if (IN.wordmark) hot('button', { x0: 1210, y0: 878, x1: 1316, y1: 940 }, 'About the show in our theatre: ' + IN.title, showIn);
+      hot('button', PB, 'About the show in our theatre: ' + IN.title, showIn, 'polygon(' + pp + ')');
+      if (IN.wordmark) hot('button', LAYOUT.wordmark, 'About the show in our theatre: ' + IN.title, showIn);
       var tid = TH[IN.theatre] || 'imperial';
-      hot('button', { x0: 1326, y0: 898, x1: 1462, y1: 948 }, 'About our theatre, the ' + (tid === 'music-box' ? 'Music Box' : 'Imperial') + ' Theatre (equipment case LX–012)', function () { S.theatre(tid); });
+      hot('button', LAYOUT.tape, 'About our theatre, the ' + (tid === 'music-box' ? 'Music Box' : 'Imperial') + ' Theatre (equipment case LX–012)', function () { S.theatre(tid); });
     }
   }
 
