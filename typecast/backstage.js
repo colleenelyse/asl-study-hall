@@ -18,6 +18,7 @@
   var lightMode = 'warm';
   function lights(mode) { body.classList.remove('lights-warm', 'lights-dim', 'lights-off', 'lights-bows'); body.classList.add('lights-' + mode); }
   window.Backstage = { lights: function (m) { lightMode = m; lights(m); } };
+  window.Backstage.dim = function (on) { lights(on ? 'dim' : lightMode); };      // Tonight on 45th Street cards dim the stage while open
   if (!L.length) { var w0 = document.getElementById('bsWindow'); if (w0) w0.hidden = true; return; }
 
   var FULL = { Schoenfeld: 'Gerald Schoenfeld Theatre', 'Music Box': 'Music Box Theatre', Imperial: 'Imperial Theatre', Jacobs: 'Bernard B. Jacobs Theatre' };
@@ -115,7 +116,7 @@
 
   var chip = document.getElementById('bsChip');
   if (chip) { var cc = card(feat);
-    chip.innerHTML = '<span class="mini" style="' + cc.style + '">' + (feat.art ? cc.html : '') + '</span><span><b>Broadway Through the Years</b> · ' + esc(feat.title) + '</span>'; }
+    chip.innerHTML = '<span class="mini" style="' + cc.style + '">' + (feat.art ? cc.html : '') + '</span><span><b>Tonight on 45th Street</b> · ' + esc(feat.title) + '</span>'; }
 
   var dlg = document.getElementById('bsAbout');
   // Colleen 2026-12-05: the script's title page (and the wordmark on the road case) opens a card for the show playing INSIDE our theatre
@@ -162,7 +163,8 @@
     dlg.addEventListener('close', function () { lights(lightMode); });
     dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });   // click outside the box
   }
-  [document.getElementById('bsWindow'), chip].forEach(function (b) { if (b) b.addEventListener('click', open); });
+  // Colleen 2026-12-05: the window and the chip open Tonight on 45th Street (street45.js); the old box only if that file is missing
+  [document.getElementById('bsWindow'), chip].forEach(function (b) { if (b) b.addEventListener('click', function () { if (window.Street45) window.Street45.overview(); else open(); }); });
 
   // her wall's fly ropes hang IN FRONT of the window (typecast/backstage/01b-ropes-front.webp, cut from the wall picture): clipped to the window's box
   var ropes = document.getElementById('bsRopes'), win = document.getElementById('bsWindow');

@@ -190,3 +190,16 @@ body.pl-wide .pl-hot:hover, body.pl-wide .pl-hot:focus-visible { background: rgb
 body.pl-wide .pl-hot[style*="clip-path"]:hover, body.pl-wide .pl-hot[style*="clip-path"]:focus-visible { background: rgba(255,214,130,.22); }
 body.scene-only .pl-hot { visibility: hidden; }
 body.scene-debug .pl-hot { outline: 2px dashed #ff5fd2; }
+
+/* Colleen 2026-12-05: her universal right-hand script page (scene.js quad) under the headset cut-out; the road case's LX–012 label */
+#scene .pl-set > .pl-rpage { left: 0; top: 0; width: 1536px; height: 1024px; background: none; pointer-events: none;
+  clip-path: polygon(1329px 697px, 1524px 714px, 1501px 856px, 1266px 843px); }
+#scene .pl-rpage > div { position: absolute; left: 0; top: 0; width: 440px; height: 569px; transform-origin: 0 0; }
+#scene .pl-rpage img { display: block; width: 100%; height: 100%; filter: contrast(.9) blur(.35px); }
+#scene .pl-rpage i { position: absolute; inset: 0; mix-blend-mode: multiply;
+  background: linear-gradient(90deg, rgba(150,90,60,.4) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 85%, rgba(150,95,70,.25) 100%),
+              linear-gradient(180deg, rgba(0,0,0,0) 75%, rgba(160,105,70,.3) 100%), rgb(252, 212, 192); }
+#scene .pl-set > .pl-headset { left: 1256px; top: 676px; width: 280px; height: 208px; background: none; pointer-events: none; }
+#scene .pl-headset img { display: block; width: 100%; height: 100%; filter: drop-shadow(2px 4px 4px rgba(60,30,15,.45)); }
+#scene .pl-set > .pl-lx { left: 1330px; top: 906px; width: 128px; height: 38px; background: none; display: flex; align-items: center; justify-content: center; pointer-events: none; transform: rotate(-1.2deg); }
+#scene .pl-lx b { font: 700 25px/1 "Marker Felt", "Chalkboard SE", "Segoe Print", "Comic Sans MS", cursive; color: #1a1412; letter-spacing: .02em; opacity: .88; filter: blur(.25px); }

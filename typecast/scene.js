@@ -43,6 +43,9 @@
     // painted one: a soft glow around it, a little haze for the distance, the street's blue-purple light on it
     '<div class="pl-bloom"><img alt=""></div><div class="pl-bb"><img alt=""><i></i></div>' +
     '<div class="pl-page"><div><img alt=""><i></i></div></div>' +      // her prompt-book title page on the script's left page
+    // Colleen 2026-12-05: her universal annotated right-hand page under the headset (the headset is cut from the picture and laid back on top)
+    '<div class="pl-rpage"><div><img alt="" src="binder/universal-right-page.webp"><i></i></div></div><div class="pl-headset"><img alt="" src="backstage/headset.webp"></div>' +
+    '<div class="pl-lx"><b>LX–012</b></div>' +      // the road case's permanent equipment label, in marker on its yellow tape
     '<div class="pl-script"><b></b></div>' +
     '<div class="pl-stencil"><img alt=""></div>' +      // her wordmark for the inside show, printed on the road case (when she has made one)      // Colleen 2026-12-05: the show playing in our theatre, typed on the script (backstage.js Backstage.inside)
     '<div class="pl-mq" style="--shift:' + SHIFT + 'px"><div class="pl-tag"><span>★</span><b>There’s a musical for that!</b><span>★</span></div></div>' +
@@ -61,12 +64,13 @@
     pg.firstChild.style.transform = quad(440, 602, [[1184, 684], [1327, 690], [1265, 838], [1108, 821]]);
     if (sc.parentNode) sc.remove();      // the title page names the show; no typed label
   } else pg.remove();
+  scene.querySelector('.pl-rpage > div').style.transform = quad(440, 569, [[1329, 697], [1524, 714], [1501, 856], [1266, 843]]);
   var st = scene.querySelector('.pl-stencil');
   if (IN && IN.wordmark) st.querySelector('img').src = IN.wordmark; else st.remove();
 
   var win = document.createElement('button');
   win.type = 'button'; win.className = 'pl-window';
-  win.setAttribute('aria-label', 'Broadway Through the Years (the window)');
+  win.setAttribute('aria-label', 'Tonight on 45th Street (the window)');
   win.addEventListener('click', function () { var c = document.getElementById('bsChip'); if (c) c.click(); });
   body.appendChild(win);
 
@@ -79,15 +83,21 @@
     if (clip) e.style.clipPath = clip;
     body.appendChild(e); HOT.push({ e: e, b: box });
   }
-  if (F && F.art && B.showPoster) hot('button', { x0: 1258, y0: 262, x1: 1374, y1: 424 }, 'About this poster: ' + F.title, B.showPoster);
-  if (V.Schoenfeld) hot('a', { x0: 1186, y0: 46, x1: 1262, y1: 440 }, 'The Gerald Schoenfeld Theatre on IBDB (opens a new tab)', V.Schoenfeld);
-  if (V.Jacobs) hot('a', { x0: 1412, y0: 234, x1: 1466, y1: 482 }, 'The Bernard B. Jacobs Theatre on IBDB (opens a new tab)', V.Jacobs);
-  if (IN && B.showInside) {
-    // the left page (same corners as the title page) as a polygon inside its box
-    var PB = { x0: 1106, y0: 680, x1: 1330, y1: 842 }, pw = PB.x1 - PB.x0, ph = PB.y1 - PB.y0;
-    var poly = [[1184, 684], [1327, 690], [1265, 838], [1108, 821]].map(function (q) { return ((q[0] - PB.x0) / pw * 100).toFixed(1) + '% ' + ((q[1] - PB.y0) / ph * 100).toFixed(1) + '%'; }).join(', ');
-    hot('button', PB, 'About the show in our theatre: ' + IN.title, B.showInside, 'polygon(' + poly + ')');
-    if (IN.wordmark) hot('button', { x0: 1210, y0: 878, x1: 1316, y1: 940 }, 'About the show in our theatre: ' + IN.title, B.showInside);
+  var S = window.Street45, TH = { 'Music Box': 'music-box', Imperial: 'imperial' };
+  if (S) {
+    if (F && F.art) hot('button', { x0: 1258, y0: 262, x1: 1374, y1: 424 }, 'About this production: ' + F.title, function () { S.production(F.id); });
+    hot('button', { x0: 1186, y0: 46, x1: 1262, y1: 440 }, 'About the Gerald Schoenfeld Theatre', function () { S.theatre('schoenfeld'); });
+    hot('button', { x0: 1412, y0: 234, x1: 1466, y1: 482 }, 'About the Bernard B. Jacobs Theatre', function () { S.theatre('jacobs'); });
+    if (IN) {
+      // the left page (same corners as the title page) as a polygon inside its box
+      var PB = { x0: 1106, y0: 680, x1: 1330, y1: 842 }, pw = PB.x1 - PB.x0, ph = PB.y1 - PB.y0;
+      var poly = [[1184, 684], [1327, 690], [1265, 838], [1108, 821]].map(function (q) { return ((q[0] - PB.x0) / pw * 100).toFixed(1) + '% ' + ((q[1] - PB.y0) / ph * 100).toFixed(1) + '%'; }).join(', ');
+      var showIn = function () { S.production(IN.id); };
+      hot('button', PB, 'About the show in our theatre: ' + IN.title, showIn, 'polygon(' + poly + ')');
+      if (IN.wordmark) hot('button', { x0: 1210, y0: 878, x1: 1316, y1: 940 }, 'About the show in our theatre: ' + IN.title, showIn);
+      var tid = TH[IN.theatre] || 'imperial';
+      hot('button', { x0: 1326, y0: 898, x1: 1462, y1: 948 }, 'About our theatre, the ' + (tid === 'music-box' ? 'Music Box' : 'Imperial') + ' Theatre (equipment case LX–012)', function () { S.theatre(tid); });
+    }
   }
 
   var dbg = null;
