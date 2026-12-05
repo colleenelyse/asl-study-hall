@@ -41,7 +41,7 @@
   if (F && F.art) scene.querySelectorAll('.pl-bb img, .pl-bloom img').forEach(function (im) { im.src = F.art; });
   else scene.querySelectorAll('.pl-bb, .pl-bloom').forEach(function (e) { e.remove(); });      // no poster: the painted billboard stays
   var IN = window.Backstage && window.Backstage.inside, sc = scene.querySelector('.pl-script');
-  if (IN) sc.querySelector('b').textContent = IN.title; else sc.remove();
+  if (IN) sc.querySelector('b').textContent = IN.title.split(/,\s*or,|:/)[0];      // short title on the script (Shuffle Along, Billy Elliot) else sc.remove();
   var st = scene.querySelector('.pl-stencil');
   if (IN && IN.wordmark) st.querySelector('img').src = IN.wordmark; else st.remove();
 

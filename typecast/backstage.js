@@ -46,7 +46,10 @@
     'annie-get-your-gun-1946-imperial', 'gypsy-1959-imperial', 'oliver-1963-imperial', 'fiddler-on-the-roof-1964-imperial', 'cabaret-1966-imperial',
     'pippin-1972-imperial', 'dreamgirls-1981-imperial', 'cabaret-1987-imperial', 'chess-1988-imperial', 'les-miserables-1987-imperial',
     'les-miserables-2014-imperial', 'natasha-pierre-and-the-great-comet-of-1812-2016-imperial', 'chess-2025-imperial',
-    'they-re-playing-our-song-1979-imperial', 'the-boy-from-oz-2003-imperial'];      // added with her wordmarks batch 7
+    'they-re-playing-our-song-1979-imperial', 'the-boy-from-oz-2003-imperial',      // added with her wordmarks batch 7
+    'shuffle-along-or-the-making-of-the-musical-sensation-of-1921-and-all-that-followed-2016-music-box', 'bob-fosse-s-dancin-2023-music-box',
+    'suffs-2024-music-box', 'billy-elliot-the-musical-2008-imperial', 'ain-t-too-proud-2019-imperial', 'bad-cinderella-2023-imperial',
+    'water-for-elephants-2024-imperial'];      // batch 8
   function span(p) { var a = Date.parse(p.from || (p.year + '-06-01')), b = p.to ? Date.parse(p.to) : (new Date().getFullYear() - p.year > 3 ? a + 2 * 365 * 864e5 : Date.now()); return [a, Math.max(a, b)]; }      // no closing date: still running only if it opened recently
   // every inside show running at the same time as the billboard's show takes turns by day; if none overlaps, the nearest in time
   var inside = null, bestScore = -Infinity, fs = span(feat), same = [];
@@ -55,13 +58,18 @@
     if (ov > 0) same.push(p);
     if (ov > bestScore) { bestScore = ov; inside = p; } });
   if (same.length > 1) inside = same[((today % same.length) + same.length) % same.length];
+  var wantI = (location.search.match(/[?&]inside=([\w-]+)/) || [])[1];      // ?inside=<id> shows one inside show (for checking her wordmarks)
+  if (wantI) inside = L.filter(function (q) { return q.id === wantI; })[0] || inside;
   // Colleen 2026-12-05 (her Typecast_Wordmarks_Batch_05): the inside show's own wordmark, printed on the road case under the script
   var WORDMARKS = ['les-miserables-2014-imperial', 'chess-2025-imperial', 'dear-evan-hansen-2016-music-box',
     'natasha-pierre-and-the-great-comet-of-1812-2016-imperial', 'pippin-2013-music-box',
     'annie-get-your-gun-1946-imperial', 'gypsy-1959-imperial', 'oliver-1963-imperial', 'fiddler-on-the-roof-1964-imperial',      // her batch 6
     'side-by-side-by-sondheim-1977-music-box', 'dreamgirls-1981-imperial',
     'pippin-1972-imperial', 'chess-1988-imperial', 'the-boy-from-oz-2003-imperial', 'cabaret-1987-imperial',      // her batch 7
-    'les-miserables-1987-imperial', 'cabaret-1966-imperial', 'they-re-playing-our-song-1979-imperial'];
+    'les-miserables-1987-imperial', 'cabaret-1966-imperial', 'they-re-playing-our-song-1979-imperial',
+    'shuffle-along-or-the-making-of-the-musical-sensation-of-1921-and-all-that-followed-2016-music-box', 'bob-fosse-s-dancin-2023-music-box',
+    'suffs-2024-music-box', 'billy-elliot-the-musical-2008-imperial', 'ain-t-too-proud-2019-imperial', 'bad-cinderella-2023-imperial',
+    'water-for-elephants-2024-imperial'];      // her batch 8
   if (inside && WORDMARKS.indexOf(inside.id) >= 0) inside.wordmark = 'wordmarks/' + inside.id + '.webp';
   window.Backstage.inside = inside;      // scene.js puts it on the red marquee out the window
   var at = function (th) { return L.filter(function (p) { return p.theatre === th; }); };
