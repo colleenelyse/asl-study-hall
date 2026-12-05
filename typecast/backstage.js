@@ -76,6 +76,29 @@
   var byId = function (id) { return L.filter(function (q) { return q.id === id; })[0] || null; };
   if (tn && TS[tn - 1]) { var sc0 = TS[tn - 1]; feat = byId(sc0.schoenfeld) || feat; jac = byId(sc0.jacobs); inside = byId(sc0.inside) || inside;
     window.Backstage.feature = feat; window.Backstage.sceneDate = sc0.date; window.Backstage.sceneN = tn; }
+  // Colleen 2026-12-05 (her finalized preferences): a different approved scene on every full reload or fresh launch, the SAME scene
+  // while she moves around the game (More puzzles, Find your level, a puzzle: those are page loads too, so the scene is kept for
+  // this tab in sessionStorage; only a reload or a new tab picks again). Never the last scene twice in a row; every production
+  // about equally often (TC_SCENE.pick). Her on/off choices come from asl.cool (her scene manager), saved on the device for the next load.
+  var CS = window.TC_SCENE, PIDS = window.TC_PIDS || [], SC = (window.TC_SCENES || []).map(function (a) {
+    return { i: PIDS[a[0]], s: PIDS[a[1]], j: PIDS[a[2]], tier: a[3], gap: a[4], from: a[5] || null, to: a[6] || null }; });
+  function ls(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
+  var MINE = ls('typecast-scene-status') || {};      // { status: { id: 'on'|'off' }, custom: [ { i, s, j, tier, gap, from, to } ] }
+  (MINE.custom || []).forEach(function (c) { if (c && c.i && c.s && c.j) SC.push(c); });
+  SC.forEach(function (x) { x.id = CS ? CS.id(x.i, x.s, x.j) : x.i + '|' + x.s + '|' + x.j; });
+  try { fetch('/typecast/scenes.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j && j.status) ls('typecast-scene-status', j); }).catch(function () {}); } catch (e) {}
+  var wantS = decodeURIComponent((location.search.match(/[?&]scene=([^&]+)/) || [])[1] || '');      // ?scene=<id>: her scene manager's preview (any scene)
+  var live = CS ? SC.filter(function (x) { return CS.enabled(x, MINE.status); }) : [];
+  window.Backstage.scenes = live;      // the archive's list of approved scenes
+  if (!tn && !wantP && !wantI && CS && SC.length) {
+    var navType = ''; try { navType = (performance.getEntriesByType('navigation')[0] || {}).type || ''; } catch (e) {}
+    var kept = null; try { kept = sessionStorage.getItem('typecast-scene'); } catch (e) {}
+    var sc = wantS ? SC.filter(function (x) { return x.id === wantS; })[0] || (function (a) { return a.length === 3 ? { id: wantS, i: a[0], s: a[1], j: a[2], tier: 5 } : null; })(wantS.split('|')) : null;
+    if (!sc && kept && navType !== 'reload') sc = live.filter(function (x) { return x.id === kept; })[0];
+    if (!sc) { sc = CS.pick(live, ls('typecast-scene-last')); if (sc) { ls('typecast-scene-last', sc.id); try { sessionStorage.setItem('typecast-scene', sc.id); } catch (e) {} } }
+    if (sc && byId(sc.i) && byId(sc.s) && byId(sc.j)) { inside = byId(sc.i); feat = byId(sc.s); jac = byId(sc.j);
+      window.Backstage.feature = feat; window.Backstage.scene = sc; }
+  }
   window.Backstage.jacobs = jac;
   // her art for each production comes from the asset manifest (assets.js, built by gen/build-scenes.js); the lists below are the fallback
   var AS = window.TC_ASSETS && inside && window.TC_ASSETS[inside.id];
@@ -132,7 +155,7 @@
     var p = inside, pic = p.binder || p.wordmark;
     dlg.innerHTML = '<div class="in">' +
       '<h2 id="bsAboutH">Playing in our theatre</h2>' +
-      '<p>The stage manager’s script on the road case is the prompt book for the show playing inside our theatre, the ' + esc(FULL[p.theatre] || p.theatre) + '. It changes with the poster across the street, to a show from about the same years.</p>' +
+      '<p>The stage manager’s script on the road case is the prompt book for the show playing inside our theatre, the ' + esc(FULL[p.theatre] || p.theatre) + '. It changes with the scene.</p>' +
       '<div class="feat"><div class="card"' + (p.binder ? '' : ' style="background:#1d1a22"') + '>' + (pic ? '<img src="' + esc(pic) + '" alt="" style="object-fit:contain">' : '<b>' + esc(p.title) + '</b>') + '</div><div><div class="t">' + esc(p.title) + '</div><dl>' +
         '<dt>Theatre</dt><dd>' + esc(theatreName(p)) + '</dd>' +
         '<dt>Production</dt><dd>' + (p.kind === 'revival' ? 'Broadway revival' : 'Original Broadway production') + '</dd>' +
@@ -153,7 +176,7 @@
     var cb = card(feat, true);
     dlg.innerHTML = '<div class="in">' +
       '<h2 id="bsAboutH">Broadway Through the Years</h2>' +
-      '<p>Our backstage is a made-up corner of the ' + esc(inside ? FULL[inside.theatre] || inside.theatre : 'Music Box Theatre') + ' on West 45th Street. Out the window, across the street, are the Gerald Schoenfeld and the Jacobs. Every day the billboard across the street shows a different show from their history. They didn’t all play at the same time: it celebrates the street’s history, not one night.</p>' +
+      '<p>Our backstage is a made-up corner of the ' + esc(inside ? FULL[inside.theatre] || inside.theatre : 'Music Box Theatre') + ' on West 45th Street. Out the window, across the street, are the Gerald Schoenfeld and the Jacobs. Each visit shows a different scene from their history.</p>' +
       '<div class="feat"><div class="card" style="' + cb.style + '">' + cb.html + '</div><div><div class="t">' + esc(feat.title) + '</div><dl>' +
         '<dt>Theatre</dt><dd>' + esc(theatreName(feat)) + '</dd>' +
         '<dt>Production</dt><dd>' + (feat.kind === 'revival' ? 'Broadway revival' : 'Original Broadway production') + '</dd>' +

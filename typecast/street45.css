@@ -64,18 +64,41 @@
 #s45 .s45-tile .s45-art.sm.mark { aspect-ratio: 1; padding: 4px; } #s45 .s45-tile .s45-art.none.sm { font-size: 8px; padding: 3px; }
 #s45 .s45-tile span { display: grid; gap: 2px; min-width: 0; } #s45 .s45-tile i { font: italic 15px/1.2 var(--serif, Georgia, serif); }
 #s45 .s45-tile small { font-size: 12px; color: var(--s45-dim); }
-#s45 .s45-tile.seen::after { content: '✓'; margin-left: auto; color: var(--s45-gold); font-size: 13px; }
 #s45 .s45-tile.big .s45-art.sm { width: 64px; }
 /* overview */
 #s45 .s45-slot { margin: 8px 0; } #s45 .s45-lab { margin: 0 0 6px; font-size: 13px; color: var(--s45-dim); }
 #s45 .s45-across { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } #s45 .s45-none { margin: 0; font-size: 14px; color: var(--s45-dim); font-style: italic; }
-#s45 .s45-disc { list-style: none; margin: 6px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; }
-#s45 .s45-disc li { font-size: 14px; display: flex; justify-content: space-between; gap: 8px; } #s45 .s45-disc span { color: var(--s45-dim); }
 @media (max-width: 560px) {
   #s45 { width: 100vw; max-width: 100vw; max-height: 100dvh; height: 100dvh; border-radius: 0; border-width: 0; }
   #s45 .s45-in { max-height: 100dvh; padding: 12px 18px 28px; } #s45 .s45-bar { margin: -12px -18px 4px; }
   #s45 h2 { font-size: 24px; }
   #s45 .s45-prod { grid-template-columns: 110px 1fr; gap: 12px; }
-  #s45 .s45-across, #s45 .s45-disc { grid-template-columns: 1fr; }
+  #s45 .s45-across { grid-template-columns: 1fr; }
 }
 @media (max-width: 380px) { #s45 .s45-prod { grid-template-columns: 1fr; } #s45 .s45-art.poster { width: 60%; } }
+
+/* 2026-12-05 her finalized preferences: sections that open, and the archive */
+#s45 .s45-more { margin-top: 10px; border-top: 1px solid var(--s45-line); padding-top: 8px; }
+#s45 .s45-more summary { cursor: pointer; color: var(--s45-gold); font: 600 15px/1.4 var(--serif, Georgia, serif); padding: 4px 0; }
+#s45 .s45-more summary:focus-visible { outline: 2px solid var(--s45-gold); outline-offset: 2px; }
+#s45 .s45-more > div { padding: 4px 0 6px; }
+#s45 .s45-more .s45-src { margin-top: 6px; }
+#s45 .s45-arc { margin: 16px 0 4px; font-size: 14px; }
+#s45 .s45-tabs { display: flex; gap: 6px; margin: 10px 0 12px; flex-wrap: wrap; }
+#s45 .s45-tab { border: 1px solid var(--s45-line); background: transparent; color: var(--s45-ivory); border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 14px; cursor: pointer; }
+#s45 .s45-tab.on { background: rgba(201,164,92,.2); border-color: var(--s45-gold); color: var(--s45-gold-hi); }
+#s45 .s45-tab:focus-visible { outline: 2px solid var(--s45-gold); outline-offset: 2px; }
+#s45 .s45-filters { display: flex; flex-wrap: wrap; gap: 8px 12px; margin: 0 0 12px; }
+#s45 .s45-f { display: grid; gap: 3px; font-size: 12px; color: var(--s45-dim); }
+#s45 .s45-f select { background: #1d1218; color: var(--s45-ivory); border: 1px solid var(--s45-line); border-radius: 6px; padding: 5px 8px; font: inherit; font-size: 14px; max-width: 240px; }
+#s45 .s45-grid.th .s45-art.house { width: 64px; aspect-ratio: 4 / 3; } #s45 .s45-grid.th .s45-art.house img { height: 100%; object-fit: cover; }
+#s45 .s45-scenes { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+#s45 .s45-scene { width: 100%; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-items: center; text-align: left; padding: 8px; border-radius: 8px; cursor: pointer;
+  background: rgba(0,0,0,.25); border: 1px solid rgba(201,164,92,.25); color: inherit; font: inherit; }
+#s45 .s45-scene:hover, #s45 .s45-scene:focus-visible { border-color: var(--s45-gold); background: rgba(201,164,92,.12); outline: 0; }
+#s45 .s45-scene .s45-badge { grid-column: 1 / -1; justify-self: start; }
+#s45 .s45-scene .trio { display: flex; gap: 4px; } #s45 .s45-scene .trio .s45-art.sm { width: 34px; box-shadow: none; }
+#s45 .s45-scene .trio .s45-art.sm.mark { aspect-ratio: 1; padding: 3px; }
+#s45 .s45-scene .names { font-size: 14px; } #s45 .s45-scene .names i { font-family: var(--serif, Georgia, serif); }
+#s45 .s45-badge { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; border-radius: 999px; padding: 2px 8px; border: 1px solid var(--s45-line); color: var(--s45-dim); }
+#s45 .s45-badge.t1 { color: #1a1210; background: var(--s45-gold); border-color: var(--s45-gold); }
