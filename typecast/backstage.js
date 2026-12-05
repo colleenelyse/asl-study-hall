@@ -58,6 +58,8 @@
   if (wc) { wc.setAttribute('style', c.style); wc.innerHTML = c.html; }
   var set = function (id, t) { var e = document.getElementById(id); if (e) e.textContent = t || ''; };
   set('bsMb', mb && mb.title); set('bsImp', imp && imp.title);
+  // 2026-12-05 her original window (Booth, Schoenfeld, Jacobs across the street): the Schoenfeld's marquee shows one of ITS musicals
+  var sf = pick(at('Schoenfeld').filter(function (p) { return p !== feat; }), 2609, 7);   // never the same show as the card in our window set('bsSf', sf && sf.title);
   // Colleen 2026-12-05: no show titles on the road cases; real stage-crew stencils (from her first layer sheet)
   set('bsCase1', 'Props'); set('bsCase1s', 'Stage right'); set('bsCase2', 'LX-014'); set('bsCase2s', '26\u00b0 / 36\u00b0');
 
@@ -70,7 +72,7 @@
     var cb = card(feat, true);
     dlg.innerHTML = '<div class="in">' +
       '<h2 id="bsAboutH">Broadway Through the Years</h2>' +
-      '<p>Our backstage is a made-up corner of the Gerald Schoenfeld Theatre on West 45th Street. Out the window are its neighbors across the street, the Music Box and the Imperial. Every day a different musical from these three theatres’ history hangs in the window. They didn’t all play at the same time: the window celebrates the street’s history, not one night.</p>' +
+      '<p>Our backstage is a made-up corner of the Music Box Theatre on West 45th Street. Out the window, across the street, are the Booth, the Gerald Schoenfeld and the Jacobs. The Schoenfeld’s marquee shows a musical from its history, and every day a different musical from the history of the Schoenfeld, the Music Box and the Imperial hangs in our window. They didn’t all play at the same time: the window celebrates the street’s history, not one night.</p>' +
       '<div class="feat"><div class="card" style="' + cb.style + '">' + cb.html + '</div><div><div class="t">' + esc(feat.title) + '</div><dl>' +
         '<dt>Theatre</dt><dd>' + esc(theatreName(feat)) + '</dd>' +
         '<dt>Production</dt><dd>' + (feat.kind === 'revival' ? 'Broadway revival' : 'Original Broadway production') + '</dd>' +
@@ -94,7 +96,13 @@
   function clipRopes() { if (!ropes || !win) return; var r = win.getBoundingClientRect();
     if (!r.width || getComputedStyle(win).display === 'none') { ropes.style.display = 'none'; return; }
     ropes.style.display = ''; ropes.style.clipPath = 'inset(' + r.top + 'px ' + (innerWidth - r.right) + 'px ' + (innerHeight - r.bottom) + 'px ' + r.left + 'px)'; }
-  clipRopes(); addEventListener('resize', clipRopes); setTimeout(clipRopes, 400);
+  // 2026-12-05 her sheet: the right curtain's velvet covers the window's right edge (a copy of the leg, shown only over the window)
+  var cf = document.getElementById('bsCurtainFront');
+  function clipFront() { if (!cf || !win) return; var r = win.getBoundingClientRect(), c = cf.getBoundingClientRect();
+    if (!r.width || !c.width) return; var x = Math.max(0, r.right - 44 - c.left);
+    cf.style.clipPath = 'inset(' + Math.max(0, r.top - 14) + 'px 0 ' + Math.max(0, innerHeight - r.bottom - 6) + 'px ' + x + 'px)'; }
+  function clipBoth() { clipRopes(); clipFront(); }
+  clipBoth(); addEventListener('resize', clipBoth); setTimeout(clipBoth, 400);
 
   // bows: when a game ends, the lights come up for a moment
   var app = document.getElementById('app');

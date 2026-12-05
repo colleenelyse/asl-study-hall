@@ -528,10 +528,11 @@ body.has-street #bsWindow .blade { left: 86.9%; width: 6.1%; top: 13.6%; height:
    the script on a music stand, the headset resting on the road cases ---------- */
 :root { --leg: clamp(80px, 14vw, 260px); }
 #bsWindow { left: calc(50vw + var(--bw) / 2 + 16px); right: auto; top: 108px;
-  width: min(calc(var(--gut) - 16px - var(--leg) * .12), calc((100vh - 370px) * .8), 380px); }
+  width: min(calc(var(--gut) - 16px + var(--leg) * .3), calc((100vh - 170px) * .78), 460px); }
 @media (max-height: 640px) and (min-width: 1240px) { #bsWindow { top: 96px; } }
 /* the cases move to the left side, in front of the left curtain */
 .bs-cases, body.has-curtain-right .bs-cases { right: auto; left: calc(var(--leg) * .45); z-index: 3; }
+:root { --casew: clamp(150px, min(calc(var(--gut) - var(--leg) * .45 - 24px), calc((100vh - 200px) * .55)), 340px); }
 /* the music stand stands on the right, in front of the right curtain and the bottom of the window */
 .bs-desk, body.has-curtain-left .bs-desk { left: auto; right: calc(var(--leg) * .4); z-index: 3; height: auto; aspect-ratio: 300 / 470;
   width: clamp(130px, min(calc(var(--pw) * .95), calc((100vh - 420px) * .64)), 280px); }
@@ -539,5 +540,32 @@ body.has-street #bsWindow .blade { left: 86.9%; width: 6.1%; top: 13.6%; height:
 .bs-desk svg.bs-stand { display: block !important; position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; filter: drop-shadow(0 8px 14px rgba(0,0,0,.6)); }
 /* the headset rests on top of the small road case */
 body.has-headset .bs-cases .bs-headset { display: block; position: absolute; left: 17%; right: auto; width: 66%; height: auto; aspect-ratio: 700 / 600;
-  bottom: calc(clamp(150px, var(--pw), 300px) * .93); background: url(backstage/13-headset.webp) center bottom / contain no-repeat; z-index: 1;
+  bottom: calc(var(--casew) * .93); background: url(backstage/13-headset.webp) center bottom / contain no-repeat; z-index: 1;
   filter: drop-shadow(0 4px 5px rgba(0,0,0,.6)); }
+
+/* ---------- 2026-12-05 "look like this" (her layer-package sheet): her original window, big and tall, its right edge behind the right curtain ---------- */
+#bsWindow { width: min(calc(var(--gut) - 26px), calc((100vh - 150px) * .68), 420px); }
+#bsWindow .frame { aspect-ratio: .68; }
+body.has-street #bsWindow .view { background: url(backstage/03-street-45th.webp) center / cover no-repeat; filter: brightness(.9) saturate(1.05); }
+body.has-street #bsWindow .blade, body.has-street #bsWindow .imp { display: none; }
+body.has-street #bsWindow .sf { position: absolute; inset: 0; }
+body.has-street #bsWindow .mq { position: absolute; display: flex; align-items: center; justify-content: center; text-align: center; transform: none; }
+body.has-street #bsWindow .mb .mq { display: none; }                 /* the Booth's marquee stays blank (no data for it) */
+body.has-street #bsWindow .sf .mq { left: 47.6%; width: 25.6%; top: 63.6%; height: 5.6%; }
+body.has-street #bsWindow .sf .mq b { font: 800 clamp(8px, .85vw, 13px)/1.05 var(--sans); color: #2b0f08; letter-spacing: .02em; text-transform: uppercase; padding: 0 2px; }
+/* the right curtain hangs in front of the window's right edge (backstage.js sets the clip to the window) */
+.bs-curtain-front { display: none; }
+@media (min-width: 1240px) {
+  body.has-curtain-right .bs-curtain-front { display: block; position: fixed; top: 0; bottom: 0; right: 0; width: clamp(80px, 14vw, 260px); z-index: 2; pointer-events: none;
+    background: url(backstage/07-curtain-right.webp) right top / auto 100% no-repeat; }
+}
+/* bigger road cases, like the sheet, in front of the left curtain */
+:root { --casew: clamp(150px, min(calc(var(--gut) - 34px), calc((100vh - 200px) * .55)), 340px); }
+.bs-cases, body.has-curtain-right .bs-cases { left: 12px; width: var(--casew); height: calc(var(--casew) * 1.25); }
+body.has-case-2 .bs-case.c2 { bottom: calc(var(--casew) * .58); }
+body.has-headset .bs-cases .bs-headset { bottom: calc(var(--casew) * .93); }
+#bsWindow .wcard { right: auto; left: 7%; transform: rotate(-3deg); }   /* the card stands at the left end of the sill, clear of the curtain */
+/* the music stand stands IN FRONT of the window (moved out of #bs so it can overlap the window's bottom, like the script on her sheet) */
+.bs-stand-wrap { position: fixed; inset: 0; z-index: 3; pointer-events: none; }
+.bs-stand-wrap .bs-desk { position: absolute; width: clamp(130px, min(calc(var(--pw) * .95), calc((100vh - 360px) * .7)), 280px); }
+@media (max-width: 1239px) { .bs-stand-wrap { display: none; } }
