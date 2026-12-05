@@ -398,7 +398,6 @@ body.has-curtain-left .bs-leg.l { background-position: left top; }
 body.has-curtain-right .bs-leg.r { background-position: right top; }
 @media (min-width: 1000px) {
   body.has-curtain-left .bs-leg.l, body.has-curtain-right .bs-leg.r { width: clamp(80px, 14vw, 260px); }
-  body.has-curtain-left #bsWindow { left: calc(clamp(80px, 14vw, 260px) * .55); }
 }
 body.has-curtain-left .bs-desk, body.has-curtain-right .bs-cases { z-index: 3; }        /* props stand in front of the curtain legs */
 .bs-curtain { z-index: 2; }
@@ -519,3 +518,26 @@ body.has-street #bsWindow .view::after { content: ""; position: absolute; inset:
   box-shadow: 0 0 0 1px #b8933f, 0 0 0 4px #f6eedc, 0 0 0 5px #b8933f, 0 6px 14px rgba(0,0,0,.5); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 #bsAbout .card i { font: 600 6px/1.2 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: #8a6a2a; font-style: normal; margin-bottom: 5px; border-bottom: 1px solid #b8933f; padding-bottom: 3px; }
 .bs-chip .mini:not(:has(img)) { background: linear-gradient(#f6eedc, #e9dcc0) !important; box-shadow: 0 0 0 1px #b8933f; }
+
+/* ---------- 2026-12-05 reference pack: her simpler curtains and the new street ---------- */
+body.has-street #bsWindow .mb .mq { left: 7.8%; width: 39.5%; top: 50.6%; height: 10%; }
+body.has-street #bsWindow .imp .mq { left: 59.2%; width: 34.8%; top: 51.8%; height: 9%; }
+body.has-street #bsWindow .blade { left: 86.9%; width: 6.1%; top: 13.6%; height: 26.8%; }
+
+/* ---------- 2026-12-05 her layout (reference pack): big window to the RIGHT of the puzzle, road cases on the LEFT,
+   the script on a music stand, the headset resting on the road cases ---------- */
+:root { --leg: clamp(80px, 14vw, 260px); }
+#bsWindow { left: calc(50vw + var(--bw) / 2 + 16px); right: auto; top: 108px;
+  width: min(calc(var(--gut) - 16px - var(--leg) * .12), calc((100vh - 370px) * .8), 380px); }
+@media (max-height: 640px) and (min-width: 1240px) { #bsWindow { top: 96px; } }
+/* the cases move to the left side, in front of the left curtain */
+.bs-cases, body.has-curtain-right .bs-cases { right: auto; left: calc(var(--leg) * .45); z-index: 3; }
+/* the music stand stands on the right, in front of the right curtain and the bottom of the window */
+.bs-desk, body.has-curtain-left .bs-desk { left: auto; right: calc(var(--leg) * .4); z-index: 3; height: auto; aspect-ratio: 300 / 470;
+  width: clamp(130px, min(calc(var(--pw) * .95), calc((100vh - 420px) * .64)), 280px); }
+.bs-desk .top, .bs-desk .lamp, .bs-desk > svg:not(.bs-stand), body.has-script .bs-script { display: none !important; }
+.bs-desk svg.bs-stand { display: block !important; position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; filter: drop-shadow(0 8px 14px rgba(0,0,0,.6)); }
+/* the headset rests on top of the small road case */
+body.has-headset .bs-cases .bs-headset { display: block; position: absolute; left: 17%; right: auto; width: 66%; height: auto; aspect-ratio: 700 / 600;
+  bottom: calc(clamp(150px, var(--pw), 300px) * .93); background: url(backstage/13-headset.webp) center bottom / contain no-repeat; z-index: 1;
+  filter: drop-shadow(0 4px 5px rgba(0,0,0,.6)); }
