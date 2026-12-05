@@ -76,7 +76,7 @@
         '<dt>Opened on Broadway</dt><dd>' + esc(feat.year) + '</dd>' +
         '<dt>Here</dt><dd>' + esc(dates(feat)) + '</dd></dl></div></div>' +
       (feat.ibdb ? '<p><a href="' + esc(feat.ibdb) + '" target="_blank" rel="noopener">This production on IBDB (Internet Broadway Database) ↗</a></p>' : '') +
-      '<p class="fine">' + (feat.art ? 'Window card from the production.' : 'Window card: our own design in this production’s colors, not the show’s logo.') + ' A new musical goes up in the window every day.</p>' +
+      '<p class="fine">' + (feat.art ? 'Window card from the production.' : 'Window card: our own design, not the show’s artwork.') + ' A new musical goes up in the window every day.</p>' +
       '<button type="button" class="btn close">Close</button></div>';
     dlg.querySelector('.close').onclick = function () { dlg.close(); };
     lights('dim');
