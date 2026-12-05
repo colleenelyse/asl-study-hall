@@ -864,7 +864,7 @@
     return el('details', { class: 'fb' }, [el('summary', { text: 'Spot a mistake? Report a grouping' }), form]);
   }
 
-  // 2026-12-03: approved days come from her planning calendar (asl.cool/colleen/places-calendar). The server sends only today and earlier.
+  // 2026-12-03: approved days come from her planning calendar (asl.cool/typecast-calendar). The server sends only today and earlier.
   var scheduleLoaded = false;      // until the day's schedule arrives, empty days say "Loading…"
   function levelName(k) { return (TC.LEVELS.filter(function (L) { return L[0] === k; })[0] || [0, k])[1]; }
   // practice puzzles she approved (2026-12-05): any level, any board size
