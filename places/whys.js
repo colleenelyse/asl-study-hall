@@ -2244,7 +2244,6 @@ window.TC_WHY = {"characters|Orphans|Aladdin":"poses as Prince Ali; his late mot
 "songs|Big dance numbers|Black or White":"A big dance number led by the whole company.",
 "songs|Big dance numbers|Welcome to the Moulin Rouge!":"A big dance number led by Zidler, Lady M's, Christian, Toulouse-Lautrec and Santiago with the company.",
 "songs|Big dance numbers|El Tango de Roxanne":"A big dance number led by Christian with the company.",
-"songs|Big dance numbers|Easy Peasy":"A big dance number led by Daniel Hillard with the company.",
 "songs|Big dance numbers|Get Me to the Church on Time":"A big dance number led by Alfred P. Doolittle with the company.",
 "songs|Big dance numbers|Carrying the Banner":"A big dance number led by Newsies and Nuns with the company.",
 "songs|Big dance numbers|Seize the Day":"A big dance number led by Davey, Jack and Newsies with the company.",

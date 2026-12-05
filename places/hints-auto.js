@@ -260,7 +260,6 @@ window.TC_HINTS_AUTO = {"characters|Characters in 13":"One group’s characters 
 "songs|Songs from Merrily We Roll Along":"One group’s songs all come from the same show, one that first opened in 1981.",
 "songs|Songs from MJ the Musical":"One group’s songs all come from the same show, one that first opened in 2022.",
 "songs|Songs from Moulin Rouge!":"One group’s songs all come from the same show, one that first opened in 2019.",
-"songs|Songs from Mrs. Doubtfire":"One group’s songs all come from the same show, one that first opened in 2021.",
 "songs|Songs from My Fair Lady":"One group’s songs all come from the same show, one that first opened in 1956.",
 "songs|Songs from Newsies":"One group’s songs all come from the same show, one that first opened in 2012.",
 "songs|Songs from Next to Normal":"One group’s songs all come from the same show, one that first opened in 2008.",
