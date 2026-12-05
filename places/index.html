@@ -224,6 +224,8 @@
 <script src="puzzles.js"></script>
 <script src="events.js"></script>
 <script src="showinfo.js"></script>
+<script src="hints.js"></script>
+<script src="hints-auto.js"></script>
 <script>
 (function () {
   var TC = window.TC, app = document.getElementById('app'), live = document.getElementById('live');
@@ -449,7 +451,12 @@
       'Song types': 'what kind of song it is', 'Stage-versus-film differences': 'stage versus film', 'Who sings it': 'who sings it',
       'Wordplay and titles': 'the show titles', 'Words in the title': 'the words in the song titles', 'Song topics': 'what the songs are about' }
   };
-  function nudge(g) { var c = cat(g), n = (NUDGE[c.round] || {})[c.family]; return 'One group is about ' + (n || 'something its ' + (c.round || 'tiles') + ' share') + '.'; }
+  // 2026-12-04: every group has its own first hint (hints.js by hand, hints-auto.js for the one-show / one-star / one-composer groups); the family phrase is only a last resort.
+  // Colleen 2026-12-04: Sparklejollytwinklejingley didn't fit on a card. Very long words get soft hyphens: a hyphen shows only where the word has to break.
+  var BREAKS = { Sparklejollytwinklejingley: 'Sparkle-jolly-twinkle-jingley', Skimbleshanks: 'Skimble-shanks', Mistoffelees: 'Mistof-felees', Rumpleteazer: 'Rumple-teazer',
+    Escapologist: 'Escapol-ogist', Frankenstein: 'Franken-stein', Confrontation: 'Confron-tation', Transvestite: 'Trans-vestite', Independently: 'Independ-ently', Cholmondeley: 'Cholmon-deley' };
+  function showT(t) { return t.replace(/[A-Za-z]{12,}/g, function (w) { return BREAKS[w] ? BREAKS[w].replace(/-/g, '\u00ad') : w; }); }
+  function nudge(g) { var c = cat(g), k = c.round + '|' + c.name, h = (window.TC_HINTS || {})[k] || (window.TC_HINTS_AUTO || {})[k]; if (h) return h; var n = (NUDGE[c.round] || {})[c.family]; return 'One group is about ' + (n || 'something its ' + (c.round || 'tiles') + ' share') + '.'; }
   function hintTarget() {
     var open = S.p.groups.filter(function (g) { return S.solved.indexOf(g) < 0; })
       .sort(function (a, b) { return ORDER.indexOf(a.level) - ORDER.indexOf(b.level); });
@@ -582,7 +589,7 @@
       S.left.forEach(function (t, i) {
         var b = el('button', { class: 'tile' + (t.length > 17 ? ' long' : '') + (S.hinted.indexOf(t) >= 0 ? ' hinted' : ''), 'aria-pressed': String(S.sel.indexOf(t) >= 0),
           'aria-description': S.hinted.indexOf(t) >= 0 ? 'hinted' : null,
-          'data-i': i, onclick: function () { toggle(t); } }, tileNote(t) ? [t, el('small', { class: 'tnote', text: tileNote(t) })] : [t]);
+          'data-i': i, 'data-t': t, onclick: function () { toggle(t); } }, tileNote(t) ? [showT(t), el('small', { class: 'tnote', text: tileNote(t) })] : [showT(t)]);
         b.addEventListener('keydown', function (e) {
           var d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -f.cols, ArrowDown: f.cols }[e.key];
           if (d === undefined) return; e.preventDefault();
@@ -601,7 +608,7 @@
         el('button', { class: 'btn', onclick: function () { S.sel = []; S.msg = ''; render(); }, text: 'Deselect all', disabled: S.sel.length ? null : 'disabled' }),
         el('button', { class: 'btn', onclick: useHint, text: '💡 Hint', title: 'Hints are free, but your result shows how many you used.', disabled: hintTarget() ? null : 'disabled' }),
         el('button', { class: 'btn primary', onclick: submit, text: 'Submit', disabled: S.sel.length === f.size ? null : 'disabled' })]));
-      if (focusTile) { var again = [].filter.call(grid.children, function (b) { return b.textContent === focusTile; })[0]; if (again) again.focus(); }
+      if (focusTile) { var again = [].filter.call(grid.children, function (b) { return b.getAttribute('data-t') === focusTile; })[0]; if (again) again.focus(); }
     }
     if (S.over) endScreen();
   }
