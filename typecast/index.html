@@ -671,6 +671,10 @@
     S.left = []; S.sel = [];
   }
 
+  // groups you can check just by reading the names (Colleen 2026-12-05: "A three-letter name" needs no Why?; the rank group is obvious)
+  var NOWHY = ['A three-letter name', 'Rank or position in the name', 'Mr., Mrs., Miss or Ms. in the name', 'King, Queen, Prince or Princess in the name',
+    'Starts with "The"', 'Dr., Doctor or Doc in the name', 'Sir, Lord or Lady in the name', 'Jr., Sr. or a Roman numeral in the name',
+    'First and last name start with the same letter', 'The name ends in "ie"'];
   function solvedRow(g) {
     var c = cat(g);
     var mems = g.tiles.map(function (t) {
@@ -680,8 +684,9 @@
     // Colleen 2026-12-05: on character and song boards every name is followed by its show, even a title character or title song
     var label = function (m) { return m.t + (m.show && S.p.type !== 'shows' ? ' (' + m.show + ')' : ''); };
     var names = mems.map(label).join(' · ');
-    // Colleen 2026-12-05: a Why? lists EVERY tile of the group; the obvious groups (words in a title, all from one show) have no Why?
-    var obvious = c.family === 'Words in the title' || c.family === 'Same-show characters' || c.family === 'Same-show songs' || /^(Songs from|Characters in) /.test(c.name);
+    // Colleen 2026-12-05: a Why? lists EVERY tile of the group; the obvious groups (words in a title, songs all from one show, a word you
+    // can read in the name) have no Why?. "Characters in <show>" has one: a short description of each character (her ask, 2026-12-05).
+    var obvious = c.family === 'Words in the title' || c.family === 'Same-show songs' || /^Songs from /.test(c.name) || NOWHY.indexOf(c.name) >= 0;
     var why = el('ul', {}, obvious || !mems.some(function (m) { return m.why; }) ? [] : mems.map(function (m) {
       return el('li', {}, [el('b', { text: label(m) + (m.why ? ': ' : '') }), m.why || '']); }));
     return el('div', { class: 'row lv-' + g.level + ((S.fresh || []).indexOf(g) >= 0 ? ' new' : ''), role: 'group', 'aria-label': LEVEL[g.level] + ' group: ' + c.name },

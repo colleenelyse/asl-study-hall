@@ -47,6 +47,7 @@ window.TC_HINTS = {
   'characters|Animals': 'One group isn’t human: they walk on four legs, fly or swim.',
   'characters|Artists': 'One group paints, sculpts, draws or makes pictures.',
   'characters|Captain, Professor, Officer or another rank in the name': 'A job title or rank comes first in every name in one group.',
+  'characters|Rank or position in the name': 'A job title or rank comes first in every name in one group.',      // her new name (2026-12-05)
   'characters|Clergy and nuns': 'One group works for a church or a convent.',
   'characters|Con artists': 'One group tricks people out of their money.',
   'characters|Crooks and con artists': 'One group steals, swindles or cheats to get ahead.',
