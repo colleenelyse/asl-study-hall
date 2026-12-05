@@ -536,6 +536,19 @@
     if (p.knowledge === 'kid') f = Object.assign({}, f, { mistakes: 4 });      // Not a Theatre Kid: 4 wrong guesses (Colleen 2026-12-03)
     S = { p: p, f: f, daily: daily || null, preview: !!preview, left: shuffle(p.groups.flatMap(function (g) { return g.tiles; })), sel: [], solved: [],
           mistakes: 0, tried: {}, history: [], over: false, msg: '', msgClass: '', hints: 0, hinted: [], clue: null, titles: false, titlesUsed: false };
+    // Colleen 2026-12-05: a daily puzzle already finished on this device opens to its results, not a fresh board
+    var done = daily && dayResult(daily.date, daily.level);
+    if (done && (!done.puzzle || done.puzzle === p.id)) {
+      S.history = done.history || []; S.mistakes = done.mistakes || 0; S.hints = done.hints || 0; S.titlesUsed = !!done.titles;
+      S.history.forEach(function (row) {      // a guess whose stars are all one color was a group found, in that order
+        if (!row.length || row.some(function (l) { return l !== row[0]; })) return;
+        var g = p.groups.filter(function (x) { return x.level === row[0]; })[0]; if (g && S.solved.indexOf(g) < 0) S.solved.push(g);
+      });
+      p.groups.forEach(function (g) { if (S.solved.indexOf(g) < 0) S.solved.push(g); });      // the rest were shown at the end
+      S.left = []; S.over = true; S.won = !!done.won; S.fresh = [];
+      render(); window.scrollTo(0, 0); say('You already played this puzzle. Here are your results.');
+      return;
+    }
     render(); var first = app.querySelector('.tile'); if (first) first.focus();
     say(f.name + ' board: ' + S.left.length + ' tiles. Find ' + f.groups + ' groups of ' + f.size + '.');
   }
