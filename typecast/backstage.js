@@ -73,14 +73,14 @@
     var cb = card(feat, true);
     dlg.innerHTML = '<div class="in">' +
       '<h2 id="bsAboutH">Broadway Through the Years</h2>' +
-      '<p>Our backstage is a made-up corner of the Music Box Theatre on West 45th Street. Out the window, across the street, are the Gerald Schoenfeld and the Jacobs. Every day the big red marquee shows a different musical from the history of the Schoenfeld, the Music Box and the Imperial. They didn’t all play at the same time: the marquee celebrates the street’s history, not one night.</p>' +
+      '<p>Our backstage is a made-up corner of the Music Box Theatre on West 45th Street. Out the window, across the street, are the Gerald Schoenfeld and the Jacobs. Every day this window features a different musical from the history of the Schoenfeld, the Music Box and the Imperial. They didn’t all play at the same time: it celebrates the street’s history, not one night.</p>' +
       '<div class="feat"><div class="card" style="' + cb.style + '">' + cb.html + '</div><div><div class="t">' + esc(feat.title) + '</div><dl>' +
         '<dt>Theatre</dt><dd>' + esc(theatreName(feat)) + '</dd>' +
         '<dt>Production</dt><dd>' + (feat.kind === 'revival' ? 'Broadway revival' : 'Original Broadway production') + '</dd>' +
         '<dt>Opened on Broadway</dt><dd>' + esc(feat.year) + '</dd>' +
         '<dt>Here</dt><dd>' + esc(dates(feat)) + '</dd></dl></div></div>' +
       (feat.ibdb ? '<p><a href="' + esc(feat.ibdb) + '" target="_blank" rel="noopener">This production on IBDB (Internet Broadway Database) ↗</a></p>' : '') +
-      '<p class="fine">' + (feat.art ? 'Window card from the production.' : 'Window card: our own design, not the show’s artwork.') + ' A new musical goes up on the marquee every day.</p>' +
+      '<p class="fine">' + (feat.art ? 'Window card from the production.' : 'Window card: our own design, not the show’s artwork.') + ' A new musical is featured every day.</p>' +
       '<button type="button" class="btn close">Close</button></div>';
     dlg.querySelector('.close').onclick = function () { dlg.close(); };
     lights('dim');
