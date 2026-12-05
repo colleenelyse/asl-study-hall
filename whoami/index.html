@@ -75,13 +75,14 @@ button { font: inherit; cursor: pointer; border: 0; }
 .bzcat { margin-top: 6px; font: 800 15px Nunito, sans-serif; opacity: .75; text-align: center; }      /* 2026-12-02 Colleen: "doesn't show the countdown on the screen, it's beneath": the empty card took the whole screen and pushed the 3-2-1 below it */
 #word .pic { flex: 0 0 auto; align-self: center; border-radius: 2.6vh; background: rgba(255,255,255,.18) 50% 20% / cover no-repeat; box-shadow: 0 1vh 0 rgba(0,0,0,.2); display: grid; place-items: center; font-size: 16vh; }
 #word .pic.has { background-color: #fff; }
+#word .pic.tall { background-size: contain; background-position: 50% 50%; background-color: transparent; }      /* 2026-12-04 Colleen: posters are tall; show the whole poster, as big as it fits, not a square crop */
 #word .pic.cut { background-color: transparent; background-size: contain; background-position: 50% 50%; box-shadow: none; filter: drop-shadow(0 1vh 0 rgba(0,0,0,.18)); }
 .res li img.cut { background: transparent; object-fit: contain; }
 #word .txt { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; text-align: center; font: 700 12vw/1.02 var(--cardfont, Fredoka), sans-serif; overflow: hidden; }
 @media (orientation: portrait) { #word { flex-direction: column; } }      /* a phone held tall (laptop buttons, or rotation lock): picture on top, name below */
 .fontchip { font-size: 19px; }
 #word .txt span { display: block; max-width: 100%; overflow-wrap: normal; word-break: normal; hyphens: none; }
-#word .txt .note { display: block; margin-top: .25em; font: 800 .32em/1.2 Nunito, sans-serif; color: #fff; opacity: 1; text-shadow: 0 .06em 0 rgba(0,0,0,.25); }
+#word .txt .note { display: block; margin-top: .3em; font: 800 .2em/1.2 Nunito, sans-serif; color: #fff; opacity: 1; text-shadow: 0 .06em 0 rgba(0,0,0,.25); }
 /* picture only (Colleen: "a picture only mode to challenge students without words") */
 #word.only { width: min(92vw, 66vh); }
 #game.taps #word { height: 68vh; margin-bottom: 12vh; }      /* laptops: room for the Pass / Got it buttons */
@@ -134,6 +135,7 @@ button { font: inherit; cursor: pointer; border: 0; }
 .peek { user-select: none; -webkit-user-select: none; touch-action: none; }
 .bzcard { display: flex; gap: 20px; align-items: center; justify-content: center; flex-wrap: wrap; }
 .bzcard .bzpic { width: clamp(140px, 24vw, 260px); aspect-ratio: 1; border-radius: 20px; background: #fff 50% 20% / cover no-repeat; box-shadow: 0 6px 0 rgba(27,19,64,.15); }
+.bzcard .bzpic.tall { aspect-ratio: var(--ar); width: auto; height: clamp(200px, 40vh, 440px); background-size: contain; background-position: 50% 50%; background-color: transparent; }
 .bzcard .bzpic.cut { background-color: transparent; background-size: contain; background-position: 50% 50%; box-shadow: none; }
 .bzcard .bzname { font: 700 clamp(34px, 6vw, 72px)/1.05 var(--cardfont, Fredoka), sans-serif; max-width: 100%; }
 .homeTip { display: none; margin: 16px 0 0; background: #fff; border-radius: 18px; padding: 12px 14px; gap: 12px; align-items: center; }
@@ -583,7 +585,7 @@ function bzStart(keepTeams) {
   B = { teams, only, list: bag(words), i: 0, n: Math.min(bzN, words.length), locked: new Set(), who: -1, state: 'open', log: [], over: false, last: '' };
   show('buzz'); bzPaint(); }
 function bzCardHtml(w, big) { const pic = picOf(w); return `<div class="bzcard">${pic ? `<div class="bzpic" data-pic="${esc(pic)}" style="background-image:url('${esc(pic)}')"></div>` : ''}${B.only && !big ? '' : `<div class="bzname">${esc(w)}</div>`}</div>${catOf(w) ? `<div class="bzcat">${esc(catOf(w))}</div>` : ''}`; }
-function bzCut() { $$('#bzStage [data-pic]').forEach(el => cutout(el.dataset.pic).then(r => { if (r && el.isConnected) { el.style.backgroundImage = "url('" + r.src + "')"; el.classList.toggle('cut', !!r.cut); } })); }
+function bzCut() { $$('#bzStage [data-pic]').forEach(el => cutout(el.dataset.pic).then(r => { if (r && el.isConnected) { el.style.backgroundImage = "url('" + r.src + "')"; el.classList.toggle('cut', !!r.cut); if (r.ar && r.ar < .9) { el.classList.add('tall'); el.style.setProperty('--ar', r.ar); } } })); }
 function bzPaint() {
   if (!B) return; const w = B.list[B.i], st = $('#bzStage');
   $('#bzWhich').textContent = (deck.emoji || '') + ' ' + deck.name + ' · card ' + Math.min(B.i + 1, B.n) + ' of ' + B.n;
@@ -646,10 +648,11 @@ function countdown() { if (!R || R.phase !== 'hold') return; R.phase = 'count'; 
 function fit() {
   const card = $('#word'), t = $('#word .txt'), sp = t && t.firstChild, pic = $('#word .pic'); if (!sp || !pic) return;
   const cs = getComputedStyle(card), tall = cs.flexDirection === 'column', iw = card.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), ih = card.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-  if (card.classList.contains('only')) { const side = Math.min(iw, ih); pic.style.width = pic.style.height = side + 'px'; pic.style.fontSize = side * .5 + 'px'; return; }
-  const gap = parseFloat(cs.columnGap || cs.gap) || 0, best = side => { pic.style.width = pic.style.height = side + 'px'; pic.style.fontSize = side * .5 + 'px';
+  const ar = +pic.dataset.ar || 1, size = side => { pic.style.height = side + 'px'; pic.style.width = side * ar + 'px'; pic.style.fontSize = side * .5 + 'px'; };      /* side = the picture's height; a tall poster is narrower */
+  if (card.classList.contains('only')) { size(Math.min(iw / ar, ih)); return; }
+  const gap = parseFloat(cs.columnGap || cs.gap) || 0, best = side => { size(side);
     let lo = 8, hi = Math.min(ih, iw) * .9; for (let k = 0; k < 14; k++) { const m = (lo + hi) / 2; t.style.fontSize = m + 'px'; if (sp.scrollWidth <= t.clientWidth && sp.offsetHeight <= t.clientHeight) lo = m; else hi = m; } return lo; };
-  const full = tall ? Math.min(iw, ih * .55) : Math.min(ih, iw * .5), good = (tall ? ih : ih) * .2;
+  const full = tall ? Math.min(iw / ar, ih * (ar < 1 ? .62 : .55)) : Math.min(ih, iw * .5 / ar), good = (tall ? ih : ih) * .2;
   let pick = null; for (const f of [1, .82, .66, .5]) { const fs = best(full * f); if (!pick || fs > pick.fs) pick = { f, fs }; if (fs >= good) { pick = { f, fs }; break; } }
   best(full * pick.f); t.style.fontSize = pick.fs + 'px';
 }
@@ -661,9 +664,10 @@ let POSTERS = null; const posterPics = () => POSTERS || (POSTERS = new Set(DECKS
 function loadImg(src) { return new Promise((ok, no) => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => ok(im); im.onerror = no; im.src = src; }); }
 function cutout(url) {
   if (!url) return Promise.resolve(null); if (CUT.has(url)) return CUT.get(url);
-  if (posterPics().has(url)) return Promise.resolve({ src: url, cut: false });      /* 2026-11-25 Colleen: "don't remove white backgrounds on the broadway images because they're posters" */
+  if (posterPics().has(url)) { const pj = loadImg(url).catch(() => loadImg('img?u=' + encodeURIComponent(url))).then(im => ({ src: url, cut: false, ar: im.naturalWidth / im.naturalHeight }), () => ({ src: url, cut: false })); CUT.set(url, pj); return pj; }      /* 2026-11-25 Colleen: "don't remove white backgrounds on the broadway images because they're posters" */
   const job = (async () => {
     let im; try { im = await loadImg(url); } catch (e) { try { im = await loadImg('img?u=' + encodeURIComponent(url)); } catch (e2) { return { src: url, cut: false }; } }
+    const ar = im.naturalWidth / im.naturalHeight;
     try {
       const k = Math.min(1, 640 / Math.max(im.naturalWidth, im.naturalHeight)), W = Math.max(1, Math.round(im.naturalWidth * k)), H = Math.max(1, Math.round(im.naturalHeight * k));
       const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, W, H);
@@ -671,16 +675,16 @@ function cutout(url) {
       const edge = []; for (let x = 0; x < W; x++) { edge.push(x, (H - 1) * W + x); } for (let y = 1; y < H - 1; y++) { edge.push(y * W, y * W + W - 1); }
       let clear = 0, white = 0; const isW = i => { const r = a[i * 4], gg = a[i * 4 + 1], b = a[i * 4 + 2], lo = Math.min(r, gg, b), hi = Math.max(r, gg, b); return a[i * 4 + 3] > 200 && lo > 226 && hi - lo < 24; };
       edge.forEach(i => { if (a[i * 4 + 3] < 200) clear++; else if (isW(i)) white++; });
-      if (clear > edge.length * .1) return { src: url, cut: true };      // already transparent
-      if (white < edge.length * .55) return { src: url, cut: false };      // a real background: leave it
+      if (clear > edge.length * .1) return { src: url, cut: true, ar };      // already transparent
+      if (white < edge.length * .55) return { src: url, cut: false, ar };      // a real background: leave it
       const seen = new Uint8Array(N), q = []; edge.forEach(i => { if (!seen[i] && isW(i)) { seen[i] = 1; q.push(i); } });
       const soft = i => { const r = a[i * 4], gg = a[i * 4 + 1], b = a[i * 4 + 2], lo = Math.min(r, gg, b), hi = Math.max(r, gg, b); return lo > 200 && hi - lo < 34; };
       while (q.length) { const i = q.pop(), x = i % W, y = (i - x) / W; const nb = [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, y > 0 ? i - W : -1, y < H - 1 ? i + W : -1];
         for (const j of nb) if (j >= 0 && !seen[j] && soft(j)) { seen[j] = 1; q.push(j); } }
       for (let i = 0; i < N; i++) if (seen[i]) { const lo = Math.min(a[i * 4], a[i * 4 + 1], a[i * 4 + 2]); a[i * 4 + 3] = lo >= 240 ? 0 : Math.round(255 * (240 - lo) / 40); }      // soft edge, no white halo
       g.putImageData(d, 0, 0);
-      const blob = await new Promise(r => c.toBlob(r, 'image/png')); return blob ? { src: URL.createObjectURL(blob), cut: true } : { src: url, cut: false };
-    } catch (e) { return { src: url, cut: false }; }
+      const blob = await new Promise(r => c.toBlob(r, 'image/png')); return blob ? { src: URL.createObjectURL(blob), cut: true, ar } : { src: url, cut: false, ar };
+    } catch (e) { return { src: url, cut: false, ar }; }
   })();
   CUT.set(url, job); return job;
 }
@@ -689,7 +693,7 @@ const picOf = w => { const m = deck && deck.imgs; let u = m && m[w];
   if (!u && !(deck && (deck.apart || []).includes(w))) {      /* 2026-11-24 a card she keeps apart (a show poster) never borrows the character's picture */ if (!ALLPICS) { ALLPICS = {}; DECKS.forEach(d => Object.keys(d.imgs || {}).forEach(x => { if ((d.apart || []).includes(x)) return; const k = x.trim().toLowerCase().replace(/^the /, ''); if (!ALLPICS[k]) ALLPICS[k] = d.imgs[x]; })); } u = ALLPICS[String(w).trim().toLowerCase().replace(/^the /, '')]; }      /* the same character in another deck */
   return typeof u === 'string' && (/^https:/.test(u) || /^data:image\//.test(u)) ? u : ''; };      /* 2026-11-24 small pictures packed into the link count too */
 function next() { if (!R) return; R.i++; if (R.i >= R.list.length) { R.list = R.list.concat(bag(R.list)); } const w = R.list[R.i]; const el = $('#word'), pic = picOf(w); el.className = R.only ? 'only' : ''; el.style.transform = ''; el.innerHTML = `<div class="pic${pic ? ' has' : ''}"${pic ? ` style="background-image:url('${esc(pic)}');visibility:hidden"` : ''}>${pic ? '' : esc(deck.emoji || '🃏')}</div><div class="txt"><span>${esc(w)}${noteOf(w) ? `<small class="note">${esc(noteOf(w))}</small>` : ''}</span></div>${catOf(w) ? `<div class="cat">${esc(catOf(w))}</div>` : ''}`;
-  if (pic) { const pe = el.querySelector('.pic'), me = R.i, put = r => { if (!R || R.i !== me || !pe.isConnected) return; if (r) { pe.style.backgroundImage = "url('" + r.src + "')"; pe.classList.toggle('cut', !!r.cut); } pe.style.visibility = ''; };
+  if (pic) { const pe = el.querySelector('.pic'), me = R.i, put = r => { if (!R || R.i !== me || !pe.isConnected) return; if (r) { pe.style.backgroundImage = "url('" + r.src + "')"; pe.classList.toggle('cut', !!r.cut); if (r.ar && r.ar < .9) { pe.classList.add('tall'); pe.dataset.ar = r.ar; fit(); } } pe.style.visibility = ''; };
     cutout(pic).then(put); setTimeout(() => { if (pe.style.visibility) pe.style.visibility = ''; }, 900); }      /* wait up to 0.9 s for the cut-out, then show the picture anyway */ $('#credit').textContent = /wikimedia\.org/.test(pic) ? 'Picture: Wikipedia' : ''; el.style.display = ''; fit(); void el.offsetWidth; el.classList.add('fin');
   [1, 2].forEach(k => { const nx = R.list[R.i + k], np = nx && picOf(nx); if (np) cutout(np); });      /* get the next two ready */ R.armed = false; R.shown = Date.now(); }
 function answer(ok) {
