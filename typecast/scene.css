@@ -125,3 +125,21 @@ body.pl-wide .board .deck .grid { gap: max(7px, calc(var(--ps) * 11px)); }
 body.pl-wide .board .bdiv { display: none; }
 body.pl-wide .board .bpills, body.pl-wide .board .deck { margin-bottom: max(8px, calc(var(--ps) * 12px)); }
 body.pl-wide .board .bstatus { margin-bottom: max(8px, calc(var(--ps) * 12px)); }
+
+/* Submit (Colleen 2026-12-05): bigger, bright gold, on its own row ABOVE Shuffle, Deselect all, Show titles and Hint */
+body .board .controls { row-gap: max(10px, calc(var(--ps, 1) * 14px)); }
+body .board .controls .btn.primary.submit { order: -1; flex: 0 0 100%; min-height: 58px; font-size: 21px; letter-spacing: .14em; gap: 10px;
+  flex: 0 0 auto; width: min(100%, 460px); max-width: none; margin: 0 max(0px, calc((100% - 460px) / 2));   /* its width plus its side margins fill the row, so the others wrap below */
+  background: linear-gradient(#fff1b8, #ffd45c 42%, #e8a92a); color: #3a0d16; border: 2px solid #fff4c8;
+  box-shadow: 0 0 0 1px rgba(90,45,0,.6), 0 4px 0 #8a5a14, 0 0 22px rgba(255,205,90,.45), 0 8px 16px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.7); }
+body .board .controls .btn.primary.submit .ico { width: 24px; height: 24px; stroke-width: 2.4; }
+body .board .controls .btn.primary.submit .cnt { font-size: 14px; padding: 4px 9px; background: rgba(58,13,22,.14); color: #3a0d16; }
+/* before four are picked it stays gold (so it is easy to find), just softer and not glowing */
+body .board .controls .btn.primary.submit:disabled { opacity: 1; filter: none; cursor: default; border: 2px solid #f7e6b0;
+  background: linear-gradient(#f7ebc4, #ead38c 45%, #d6b260); color: rgba(58,13,22,.55); box-shadow: 0 0 0 1px rgba(90,45,0,.45), 0 3px 0 #7a5a24, inset 0 1px 0 rgba(255,255,255,.5); }
+body .board .controls .btn.primary.submit:disabled .cnt { background: rgba(58,13,22,.14); color: #3a0d16; }
+body.pl-short .board .controls .btn.primary.submit { min-height: 48px; font-size: 18px; }
+/* phones: Submit across the top row (side by side, not stacked); the four small buttons share the row below */
+@media (max-width: 560px) { body .board .controls { flex-wrap: wrap; }
+  body .board .controls .btn:not(.submit) { flex: 1 1 0; }
+  body .board .controls .btn.primary.submit { min-height: 52px; font-size: 18px; flex-direction: row; gap: 10px; border-radius: 999px; } }
