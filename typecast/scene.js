@@ -56,6 +56,7 @@
   var pg = scene.querySelector('.pl-page');
   if (IN && IN.binder) {
     pg.querySelector('img').src = IN.binder;
+    if (IN.binderAged) pg.classList.add('aged');
     // the left page's four corners in the picture (top-left, top-right at the spine, bottom-right at the spine, bottom-left)
     pg.firstChild.style.transform = quad(440, 602, [[1184, 684], [1327, 690], [1265, 838], [1108, 821]]);
     if (sc.parentNode) sc.remove();      // the title page names the show; no typed label
@@ -68,6 +69,26 @@
   win.setAttribute('aria-label', 'Broadway Through the Years (the window)');
   win.addEventListener('click', function () { var c = document.getElementById('bsChip'); if (c) c.click(); });
   body.appendChild(win);
+
+  // Colleen 2026-12-05: click spots on the picture (picture pixels): the poster opens its show card, the SCHOENFELD and JACOBS blade signs
+  // open the theatres on IBDB, the script's title page opens a card for the show playing in our theatre
+  var B = window.Backstage || {}, V = B.venue || {}, HOT = [];
+  function hot(tag, box, label, act, clip) {
+    var e = document.createElement(tag); e.className = 'pl-hot'; e.setAttribute('aria-label', label); e.title = label;
+    if (tag === 'a') { e.href = act; e.target = '_blank'; e.rel = 'noopener'; } else { e.type = 'button'; e.addEventListener('click', act); }
+    if (clip) e.style.clipPath = clip;
+    body.appendChild(e); HOT.push({ e: e, b: box });
+  }
+  if (F && F.art && B.showPoster) hot('button', { x0: 1258, y0: 262, x1: 1374, y1: 424 }, 'About this poster: ' + F.title, B.showPoster);
+  if (V.Schoenfeld) hot('a', { x0: 1186, y0: 46, x1: 1262, y1: 440 }, 'The Gerald Schoenfeld Theatre on IBDB (opens a new tab)', V.Schoenfeld);
+  if (V.Jacobs) hot('a', { x0: 1412, y0: 234, x1: 1466, y1: 482 }, 'The Bernard B. Jacobs Theatre on IBDB (opens a new tab)', V.Jacobs);
+  if (IN && B.showInside) {
+    // the left page (same corners as the title page) as a polygon inside its box
+    var PB = { x0: 1106, y0: 680, x1: 1330, y1: 842 }, pw = PB.x1 - PB.x0, ph = PB.y1 - PB.y0;
+    var poly = [[1184, 684], [1327, 690], [1265, 838], [1108, 821]].map(function (q) { return ((q[0] - PB.x0) / pw * 100).toFixed(1) + '% ' + ((q[1] - PB.y0) / ph * 100).toFixed(1) + '%'; }).join(', ');
+    hot('button', PB, 'About the show in our theatre: ' + IN.title, B.showInside, 'polygon(' + poly + ')');
+    if (IN.wordmark) hot('button', { x0: 1210, y0: 878, x1: 1316, y1: 940 }, 'About the show in our theatre: ' + IN.title, B.showInside);
+  }
 
   var dbg = null;
   if (body.classList.contains('scene-debug')) { dbg = document.createElement('div'); dbg.className = 'pl-debug'; dbg.setAttribute('data-label', 'game box'); body.appendChild(dbg); }
@@ -94,6 +115,7 @@
       root.style.setProperty('--gh', px(bot - top));
       root.style.setProperty('--ps', s.toFixed(4));
       body.classList.toggle('pl-short', bot - top < 520);
+      HOT.forEach(function (h) { h.e.style.left = px(ix + h.b.x0 * s); h.e.style.top = px(h.b.y0 * s); h.e.style.width = px((h.b.x1 - h.b.x0) * s); h.e.style.height = px((h.b.y1 - h.b.y0) * s); });
       win.style.cssText = 'left:' + px(ix + WIN.x0 * s) + ';top:' + px(WIN.y0 * s) + ';width:' + px((WIN.x1 - WIN.x0) * s) + ';height:' + px((WIN.y1 - WIN.y0) * s);
       if (dbg) dbg.style.cssText = 'left:' + px(ix + BOARD.x0 * s) + ';top:' + px(top) + ';width:' + px(bw) + ';height:' + px(bot - top);
     } else {

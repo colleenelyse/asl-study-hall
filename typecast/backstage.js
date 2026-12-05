@@ -73,8 +73,11 @@
   if (inside && WORDMARKS.indexOf(inside.id) >= 0) inside.wordmark = 'wordmarks/' + inside.id + '.webp';
   // Colleen 2026-12-05 (her Typecast_Binder_Pages_Batch_09): the prompt book's title page for the inside show, laid on the open script
   var BINDER = ['chess-2025-imperial', 'dear-evan-hansen-2016-music-box', 'natasha-pierre-and-the-great-comet-of-1812-2016-imperial',
-    'les-miserables-2014-imperial', 'pippin-2013-music-box', 'side-by-side-by-sondheim-1977-music-box'];
+    'les-miserables-2014-imperial', 'pippin-2013-music-box', 'side-by-side-by-sondheim-1977-music-box',
+    'annie-get-your-gun-1946-imperial', 'cabaret-1966-imperial', 'dreamgirls-1981-imperial', 'fiddler-on-the-roof-1964-imperial',      // her batch 10
+    'gypsy-1959-imperial', 'oliver-1963-imperial'];
   if (inside && BINDER.indexOf(inside.id) >= 0) inside.binder = 'binder/' + inside.id + '.webp';
+  if (inside && inside.binder && BINDER.indexOf(inside.id) >= 6) inside.binderAged = true;      // batch 10 pages are already cream paper: lighter tint
   window.Backstage.inside = inside;      // scene.js puts it on the red marquee out the window
   var at = function (th) { return L.filter(function (p) { return p.theatre === th; }); };
   var mb = feat.theatre === 'Music Box' ? feat : pick(at('Music Box'), 991, 3);
@@ -110,6 +113,28 @@
     chip.innerHTML = '<span class="mini" style="' + cc.style + '">' + (feat.art ? cc.html : '') + '</span><span><b>Broadway Through the Years</b> · ' + esc(feat.title) + '</span>'; }
 
   var dlg = document.getElementById('bsAbout');
+  // Colleen 2026-12-05: the script's title page (and the wordmark on the road case) opens a card for the show playing INSIDE our theatre
+  function openInside() {
+    var p = inside, pic = p.binder || p.wordmark;
+    dlg.innerHTML = '<div class="in">' +
+      '<h2 id="bsAboutH">Playing in our theatre</h2>' +
+      '<p>The stage manager’s script on the road case is the prompt book for the show playing inside our theatre, the ' + esc(FULL[p.theatre] || p.theatre) + '. It changes with the poster across the street, to a show from about the same years.</p>' +
+      '<div class="feat"><div class="card"' + (p.binder ? '' : ' style="background:#1d1a22"') + '>' + (pic ? '<img src="' + esc(pic) + '" alt="" style="object-fit:contain">' : '<b>' + esc(p.title) + '</b>') + '</div><div><div class="t">' + esc(p.title) + '</div><dl>' +
+        '<dt>Theatre</dt><dd>' + esc(theatreName(p)) + '</dd>' +
+        '<dt>Production</dt><dd>' + (p.kind === 'revival' ? 'Broadway revival' : 'Original Broadway production') + '</dd>' +
+        '<dt>Opened on Broadway</dt><dd>' + esc(p.year) + '</dd>' +
+        '<dt>Here</dt><dd>' + esc(dates(p)) + '</dd></dl></div></div>' +
+      (p.ibdb ? '<p><a href="' + esc(p.ibdb) + '" target="_blank" rel="noopener">This production on IBDB (Internet Broadway Database) ↗</a></p>' : '') +
+      '<p class="fine">' + (pic ? 'Title page and road-case lettering: our own artwork, not the show’s.' : '') + '</p>' +
+      '<button type="button" class="btn close">Close</button></div>';
+    dlg.querySelector('.close').onclick = function () { dlg.close(); };
+    lights('dim');
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+  }
+  // the blade signs across the street link to each theatre's page on IBDB
+  window.Backstage.venue = { Schoenfeld: 'https://www.ibdb.com/theatre/gerald-schoenfeld-theatre-1327', Jacobs: 'https://www.ibdb.com/theatre/bernard-b-jacobs-theatre-1346' };
+  window.Backstage.showPoster = function () { if (dlg) open(); };
+  window.Backstage.showInside = function () { if (dlg && inside) openInside(); };
   function open() {
     var cb = card(feat, true);
     dlg.innerHTML = '<div class="in">' +
