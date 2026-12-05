@@ -71,6 +71,10 @@
     'suffs-2024-music-box', 'billy-elliot-the-musical-2008-imperial', 'ain-t-too-proud-2019-imperial', 'bad-cinderella-2023-imperial',
     'water-for-elephants-2024-imperial'];      // her batch 8
   if (inside && WORDMARKS.indexOf(inside.id) >= 0) inside.wordmark = 'wordmarks/' + inside.id + '.webp';
+  // Colleen 2026-12-05 (her Typecast_Binder_Pages_Batch_09): the prompt book's title page for the inside show, laid on the open script
+  var BINDER = ['chess-2025-imperial', 'dear-evan-hansen-2016-music-box', 'natasha-pierre-and-the-great-comet-of-1812-2016-imperial',
+    'les-miserables-2014-imperial', 'pippin-2013-music-box', 'side-by-side-by-sondheim-1977-music-box'];
+  if (inside && BINDER.indexOf(inside.id) >= 0) inside.binder = 'binder/' + inside.id + '.webp';
   window.Backstage.inside = inside;      // scene.js puts it on the red marquee out the window
   var at = function (th) { return L.filter(function (p) { return p.theatre === th; }); };
   var mb = feat.theatre === 'Music Box' ? feat : pick(at('Music Box'), 991, 3);

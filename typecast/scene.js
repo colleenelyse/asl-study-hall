@@ -27,11 +27,22 @@
     for (var t = 0; t < h; t += 28) out += '<i style="top:' + t + 'px;background-position:-' + x + 'px 0"></i>';
     return out + '</div>';
   }
+  // CSS transform that lays a w x h box onto four picture points (a flat page seen in perspective)
+  function quad(w, h, P) {
+    var x0 = P[0][0], y0 = P[0][1], x1 = P[1][0], y1 = P[1][1], x2 = P[2][0], y2 = P[2][1], x3 = P[3][0], y3 = P[3][1];
+    var dx1 = x1 - x2, dx2 = x3 - x2, dy1 = y1 - y2, dy2 = y3 - y2, sx = x0 - x1 + x2 - x3, sy = y0 - y1 + y2 - y3;
+    var den = dx1 * dy2 - dx2 * dy1, g = (sx * dy2 - dx2 * sy) / den, k = (dx1 * sy - sx * dy1) / den;
+    var a = x1 - x0 + g * x1, b = x3 - x0 + k * x3, d = y1 - y0 + g * y1, e = y3 - y0 + k * y3;
+    // unit square to the quad, then scale the box down to the unit square
+    var m = [a / w, d / w, 0, g / w, b / h, e / h, 0, k / h, 0, 0, 1, 0, x0, y0, 0, 1];
+    return 'matrix3d(' + m.map(function (v) { return +v.toFixed(8); }).join(',') + ')';
+  }
   scene.innerHTML = '<div class="pl-fill"></div><div class="pl-img"><div class="pl-set">' +
     '<div class="pl-base"></div>' + patch(958, 30, 56, 92) + patch(1024, 86, 100, 260) +
     // Colleen 2026-12-05: today's poster (her art) on the billboard across the street (backstage.js Backstage.feature), lit like the
     // painted one: a soft glow around it, a little haze for the distance, the street's blue-purple light on it
     '<div class="pl-bloom"><img alt=""></div><div class="pl-bb"><img alt=""><i></i></div>' +
+    '<div class="pl-page"><div><img alt=""><i></i></div></div>' +      // her prompt-book title page on the script's left page
     '<div class="pl-script"><b></b></div>' +
     '<div class="pl-stencil"><img alt=""></div>' +      // her wordmark for the inside show, printed on the road case (when she has made one)      // Colleen 2026-12-05: the show playing in our theatre, typed on the script (backstage.js Backstage.inside)
     '<div class="pl-mq" style="--shift:' + SHIFT + 'px"><div class="pl-tag"><span>★</span><b>There’s a musical for that!</b><span>★</span></div></div>' +
@@ -42,6 +53,13 @@
   else scene.querySelectorAll('.pl-bb, .pl-bloom').forEach(function (e) { e.remove(); });      // no poster: the painted billboard stays
   var IN = window.Backstage && window.Backstage.inside, sc = scene.querySelector('.pl-script');
   if (IN) sc.querySelector('b').textContent = IN.title.split(/,\s*or,|:/)[0];      // short title on the script (Shuffle Along, Billy Elliot) else sc.remove();
+  var pg = scene.querySelector('.pl-page');
+  if (IN && IN.binder) {
+    pg.querySelector('img').src = IN.binder;
+    // the left page's four corners in the picture (top-left, top-right at the spine, bottom-right at the spine, bottom-left)
+    pg.firstChild.style.transform = quad(440, 602, [[1184, 684], [1327, 690], [1265, 838], [1108, 821]]);
+    if (sc.parentNode) sc.remove();      // the title page names the show; no typed label
+  } else pg.remove();
   var st = scene.querySelector('.pl-stencil');
   if (IN && IN.wordmark) st.querySelector('img').src = IN.wordmark; else st.remove();
 
