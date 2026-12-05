@@ -628,10 +628,7 @@ window.TC = {
       { t: 'Fun Home', show: '', why: 'Music by Tesori, book and lyrics by Lisa Kron.' },
       { t: 'Kimberly Akimbo', show: '', why: 'Music by Tesori, book and lyrics by David Lindsay-Abaire.' },
       { t: 'Thoroughly Modern Millie', show: '', why: '' }, { t: 'Caroline, or Change', show: '', why: '' }, { t: 'Violet', show: '', why: '' } ] },
-    'public-theater': { round: 'shows', family: 'Production history', name: 'Began at the Public Theater', members: [
-      { t: 'Hamilton', show: '', why: 'The Public, early 2015.' }, { t: 'A Chorus Line', show: '', why: 'The Public, 1975.' },
-      { t: 'Hair', show: '', why: 'Opened the Public\'s first home on Lafayette Street, 1967.' },
-      { t: 'Fun Home', show: '', why: 'The Public, 2013.' }, { t: 'Caroline, or Change', show: '', why: '' } ] },
+    // 'public-theater' removed 2026-12-05: no groups about specific theatres or venues (Colleen's difficulty guide)
     'best-musical': { round: 'shows', family: 'Tony Best Musical and Best Revival', name: 'Won the Tony for Best Musical', members: [
       { t: 'Hamilton', show: '', why: '2016' }, { t: 'Fun Home', show: '', why: '2015' }, { t: 'Kimberly Akimbo', show: '', why: '2023' },
       { t: 'A Chorus Line', show: '', why: '1976' }, { t: 'The Lion King', show: '', why: '1998' } ] }
@@ -651,15 +648,7 @@ window.TC = {
 
     // m-song-1 removed 2026-12-03: five of its songs are not on Colleen's well-known songs list (gen/famous-songs.json)
 
-    { id: 't-show-1', format: 'matinee', type: 'shows', style: 'standard', knowledge: 'hard', status: 'draft', title: 'Shows',
-      groups: [
-        { cat: 'disney-shows', level: 'yellow', tiles: ['Newsies', 'Aladdin', 'Frozen'] },
-        { cat: 'tesori', level: 'green', tiles: ['Shrek the Musical', 'Fun Home', 'Kimberly Akimbo'] },
-        { cat: 'public-theater', level: 'purple', tiles: ['Hamilton', 'A Chorus Line', 'Hair'] } ],
-      herrings: [
-        { tile: 'Shrek the Musical', note: 'Based on an animated film like Aladdin and Frozen, but it\'s DreamWorks. If Shrek joined them, Newsies would have no Disney partners left.' },
-        { tile: 'Fun Home', note: 'It began at the Public too, but Tesori needs it.' },
-        { tile: 'Hamilton', note: 'Hamilton, Fun Home, Kimberly Akimbo and A Chorus Line all won Best Musical, but any three of them leaves the other groups unsolvable.' } ] },
+    // t-show-1 removed 2026-12-05: its purple group was 'Began at the Public Theater' (a venue)
 
     { id: 's-char-1', format: 'showstopper', type: 'characters', style: 'standard', knowledge: 'medium', status: 'draft', title: 'Characters',
       groups: [
@@ -716,8 +705,8 @@ window.TC.isMature = function (p) {
 // A day with no entry REPEATS existing boards in rotation: standard Mainstage boards of that knowledge level.
 window.TC.LAUNCH = '2026-12-03';
 window.TC.calendar = {};
-window.TC.LEVELS = [['kid', 'Not a Theatre Kid'], ['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Difficult']];      // she says Difficult, not Hard (2026-12-03)      // kid (2026-12-03): all wordplay, no theatre knowledge needed
-window.TC.LEVEL_SIZE = { kid: 'showstopper', easy: 'matinee', medium: 'mainstage', hard: 'showstopper' };      // the daily board size for each level (Colleen 2026-12-03)
+window.TC.LEVELS = [['kid', 'Not a Theatre Kid'], ['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Difficult'], ['expert', 'Expert']];      // Expert added 2026-12-05 (her difficulty guide)      // she says Difficult, not Hard (2026-12-03)      // kid (2026-12-03): all wordplay, no theatre knowledge needed
+window.TC.LEVEL_SIZE = { kid: 'showstopper', easy: 'matinee', medium: 'mainstage', hard: 'showstopper', expert: 'showstopper' };      // the daily board size for each level (Colleen 2026-12-03)
 window.TC.dayNumber = function (date) {
   var a = TC.LAUNCH.split('-').map(Number), b = date.split('-').map(Number);
   return Math.round((Date.UTC(b[0], b[1] - 1, b[2]) - Date.UTC(a[0], a[1] - 1, a[2])) / 864e5) + 1;

@@ -81,8 +81,8 @@
   /* today's three (2026-12-02) */
   .today h2 { margin-bottom: 2px; }
   .today .when { color: var(--dim); font-size: 13px; margin: 0 0 12px; }
-  .days { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-  @media (max-width: 620px) { .days { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .days { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  @media (max-width: 620px) { .days { grid-template-columns: repeat(2, minmax(0, 1fr)); } .days > :last-child:nth-child(odd) { grid-column: 1 / -1; } }
   .share .st { display: inline-block; }
   .showcards { display: grid; gap: 8px; margin: 8px 0 4px; padding: 0; list-style: none; }
   .showcards li { background: rgba(255,255,255,.06); border-radius: 10px; padding: 10px 12px; font-size: 14px; line-height: 1.4; }
@@ -97,6 +97,39 @@
   .today .note { color: var(--dim); font-size: 12px; margin: 10px 0 0; }
   .day.none { opacity: .7; border: 1px dashed var(--dim); background: transparent; color: var(--dim); }
   .day.none small { color: var(--dim); }
+  /* Find your level (her brief, 2026-12-05): tabs, a familiarity bar, one solved sample board per level */
+  .choices.levels { grid-template-columns: repeat(3, 1fr); }
+  .choice .lvl { display: block; color: var(--gold); font-size: 11px; letter-spacing: 3px; min-height: 13px; }
+  .guide-link { display: inline-block; margin: 12px 2px 0; color: var(--gold); text-decoration: none; font-size: 14px; }
+  .guide-link:hover b, .guide-link:focus-visible b { text-decoration: underline; }
+  .home-guide { display: block; text-align: center; margin: 12px 0 0; }
+  .lg-intro p { margin: 0 0 8px; line-height: 1.45; font-size: 15px; }
+  .lg-intro p:last-child { margin-bottom: 0; }
+  .lg-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 0 0 14px; }
+  .lg-tab { background: var(--ink2); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 8px 4px; text-align: center; line-height: 1.15; font-size: 14px; }
+  .lg-tab .lvl { display: block; color: var(--gold); font-size: 11px; letter-spacing: 3px; min-height: 13px; }
+  .lg-tab[aria-selected="true"] { border-color: var(--gold); background: rgba(217,180,91,.12); }
+  @media (max-width: 520px) { .lg-tabs { grid-template-columns: repeat(6, minmax(0, 1fr)); } .lg-tab { grid-column: span 2; font-size: 13px; } .lg-tab:nth-child(4) { grid-column: 2 / span 2; } }
+  .lg-name { font-family: var(--serif); font-weight: normal; font-size: 24px; color: var(--gold); margin: 0 0 4px; }
+  .lg-desc { margin: 0 0 14px; line-height: 1.45; font-size: 15px; }
+  .lg-h { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); margin: 0 0 6px; }
+  .fbar { display: flex; height: 26px; border-radius: 999px; overflow: hidden; border: 1px solid var(--line); background: rgba(255,255,255,.04); }
+  .fbar span { display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; }
+  .f-main { background: #d9b45b; color: #2a1a0c; } .f-fam { background: #6f9a5c; color: #13200c; } .f-know { background: #4f78b8; color: #fff; } .f-deep { background: #8559a8; color: #fff; }
+  .flegend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 8px 0 16px; padding: 0; list-style: none; font-size: 12.5px; color: var(--dim); }
+  .flegend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  .sample { display: grid; gap: 10px; }
+  .sg-name { font-weight: 700; font-size: 14px; margin: 0 0 4px; display: flex; align-items: center; gap: 6px; }
+  .sg-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .stile { border-radius: 9px; padding: 8px 4px; min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+           font-weight: 650; font-size: 13.5px; line-height: 1.15; overflow-wrap: anywhere; }
+  .stile small { display: block; font-weight: 500; font-size: 10.5px; opacity: .8; margin-top: 3px; }
+  @media (max-width: 420px) { .sg-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .lg-key { font-size: 12.5px; color: var(--dim); margin: 10px 0 0; line-height: 1.4; }
+  .lg-play { display: inline-block; margin-top: 14px; text-decoration: none; }
+  .lg-end { text-align: center; }
+  .lg-end p { margin: 0 0 8px; line-height: 1.45; }
+  .lg-tag { font-family: var(--serif); font-size: 26px; color: var(--gold); margin: 8px 0 0 !important; }
   /* board */
   .topline { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 6px 0 10px; }
   .link { background: none; border: 0; color: var(--dim); text-decoration: underline; padding: 4px 0; }
@@ -324,12 +357,13 @@
   var GLYPH = { yellow: '\u2605', green: '\u2605', blue: '\u2605', purple: '\u2605' };
   var STAR_COLOR = { yellow: '#eccb86', green: '#e0875f', blue: '#2e9a90', purple: '#b83d72' };   // 2026-12-05 (her ask: match the backstage), easiest to hardest: champagne, copper, teal, raspberry; still not the Connections colors
   var TEXT_GLYPH = { yellow: '\ud83d\udfe1', green: '\ud83d\udfe0', blue: '\ud83d\udfe2', purple: '\ud83d\udd34' };      // only when a picture can't be copied (plain text can't color a star)
-  var LVL_DOTS = { kid: '\u25cb', easy: '\u25cf', medium: '\u25cf\u25cf', hard: '\u25cf\u25cf\u25cf' };
+  var LVL_DOTS = { kid: '\u25cb', easy: '\u25cf', medium: '\u25cf\u25cf', hard: '\u25cf\u25cf\u25cf', expert: '\u2605' };
   var LEVEL = { yellow: 'Champagne, easiest', green: 'Copper', blue: 'Teal', purple: 'Raspberry, most difficult' };
-  var pick = { format: 'mainstage', type: 'any' }, S = null;
+  var pick = { format: 'mainstage', type: 'any', level: 'any' }, S = null;      // level: practice at any level and any size (2026-12-05)
   // Colleen 2026-12-04: no student mode. Every show is for every player; curse words are starred (TC.addBoard).
   // An old student link (?school=1) still opens the game, just the same game as everyone else.
   var MORE = /[?&]more\b/.test(location.search);      // the "More puzzles" page
+  (function () { var lv = (location.search.match(/[?&]level=(\w+)/) || [])[1]; if (lv && TC.LEVELS.some(function (L) { return L[0] === lv; })) pick.level = lv; })();      // ?more&level=x, from Find your level
   function pageUrl(more) { var q = [more ? 'more' : ''].filter(Boolean).join('&'); return location.pathname + (q ? '?' + q : ''); }
   // a holiday on purpose (gen/seasonal.json -> events.js): the day's board has that holiday's group, so the results say so
   function holidayFor(p, date) {
@@ -368,6 +402,7 @@
 
   // ---------- menu ----------
   function menu() {
+    if (GUIDE) { var gy = window.scrollY; levelGuide(); window.scrollTo(0, gy); return; }
     S = null; app.innerHTML = ''; window.scrollTo(0, 0);
     var fm = el('div', { class: 'choices', role: 'group', 'aria-label': 'Board size' });
     Object.keys(TC.formats).forEach(function (k) {
@@ -382,8 +417,14 @@
       tm.appendChild(el('button', { class: 'choice', 'aria-pressed': String(pick.type === t[0]),
         onclick: function () { pick.type = t[0]; menu(); } }, [el('b', { text: t[1] })]));
     });
+    var lm = el('div', { class: 'choices levels', role: 'group', 'aria-label': 'Level' });
+    [['any', 'Any level']].concat(TC.LEVELS).forEach(function (L) {
+      lm.appendChild(el('button', { class: 'choice', 'aria-pressed': String(pick.level === L[0]), onclick: function () { pick.level = L[0]; menu(); } },
+        [el('span', { class: 'lvl', 'aria-hidden': 'true', text: LVL_DOTS[L[0]] || '' }), el('b', { text: L[1] })]));
+    });
     var list = el('div', { class: 'list' });
-    var all = TC.puzzles.filter(function (p) { return !p.generated && p.format === pick.format && (pick.type === 'any' || p.type === pick.type); });
+    // practice puzzles: her hand-made samples, plus the boards she approved for practice (/typecast/practice.json, 2026-12-05)
+    var all = TC.puzzles.filter(function (p) { return (!p.generated || p.practice) && p.format === pick.format && (pick.type === 'any' || p.type === pick.type) && (pick.level === 'any' || p.knowledge === pick.level); });
     var found = all.filter(function (p) { return !(safe && TC.isMature(p)); }), hidden = all.length - found.length;
     // 2026-12-02 Colleen: "Surprise me" gives only STANDARD puzzles; special puzzles must be chosen on purpose
     var std = found.filter(function (p) { return p.style !== 'themed'; });
@@ -393,22 +434,81 @@
       var label = p.style === 'themed' ? (p.theme.revealBefore ? '★ Special: ' + p.theme.title : '★ Special (theme revealed at the end)')
                                         : p.type.charAt(0).toUpperCase() + p.type.slice(1);
       list.appendChild(el('button', { class: 'pz', onclick: function () { start(p); } },
-        [el('span', { text: label }), el('small', { text: TC.formats[p.format].name + (p.style === 'themed' ? ' · Special puzzle' : ' · Standard') })]));
+        [el('span', { text: label }), el('small', { text: TC.formats[p.format].name + ' · ' + levelName(p.knowledge) + (p.style === 'themed' ? ' · Special puzzle' : '') })]));
     });
     // Colleen 2026-12-03: the daily puzzles are the front page; everything else is on its own page (/typecast/?more)
     if (!MORE) {
       app.appendChild(todayPanel());
       app.appendChild(el('a', { class: 'more-link', href: pageUrl(true) }, [el('b', { text: 'More puzzles \u2192' }), el('small', { text: 'Past days, practice puzzles and special puzzles' })]));
+      app.appendChild(el('a', { class: 'guide-link home-guide', href: location.pathname + '?levels' }, ['Which level is right for me? ', el('b', { text: 'Find your level \u2192' })]));
       return;
     }
     app.appendChild(el('a', { class: 'back-link', href: pageUrl(false), text: '\u2190 Today\u2019s puzzles' }));
     app.appendChild(el('h2', { class: 'more-h', text: 'More puzzles' }));
     app.appendChild(archivePanel());
     app.appendChild(el('section', { class: 'panel' }, [el('h2', { text: 'Board size' }), fm]));
+    app.appendChild(el('section', { class: 'panel' }, [el('h2', { text: 'Level' }), lm,
+      el('a', { class: 'guide-link', href: location.pathname + '?levels' }, ['Not sure? ', el('b', { text: 'Find your level \u2192' })])]));
     app.appendChild(el('section', { class: 'panel' }, [el('h2', { text: 'Tiles' }), tm]));
     app.appendChild(el('section', { class: 'panel' }, [el('h2', { text: 'Practice and special puzzles' }), list,
-      found.length ? null : el('p', { class: 'empty', text: 'No sample puzzle for this combination yet. Try another size or type.' }),
+      found.length ? null : el('p', { class: 'empty', text: practiceLoaded ? 'No practice puzzle for this combination yet. Try another level, size or type.' : 'Loading practice puzzles\u2026' }),
       hidden ? el('p', { class: 'empty', text: 'School-safe is hiding ' + hidden + (hidden === 1 ? ' puzzle' : ' puzzles') + ' here.' }) : null]));
+  }
+
+  // ---------- Find your level (her brief, 2026-12-05). Each sample was checked against the database: exactly one answer, no tile that also fits another group on its board ----------
+  var GUIDE = /[?&]levels\b/.test(location.search), guideTab = 'medium';
+  var FAMIL = [['main', 'Mainstream', 'known well beyond theatre'], ['fam', 'Familiar', 'known to people who enjoy a musical now and then'],
+               ['know', 'Theatre knowledge', 'known to people who follow theatre'], ['deep', 'Deep cuts', 'for devoted fans']];
+  var GUIDE_LV = {
+    kid:    { mix: [100, 0, 0, 0], desc: 'Never seen a musical? Start here. Every tile comes from the big family movies and shows nearly everyone knows, and you get an extra wrong guess.' },
+    easy:   { mix: [70, 30, 0, 0], desc: 'The hits. Shows you’ve heard of and songs you’ve sung along to, with a few favorites that musical fans will know.' },
+    medium: { mix: [45, 45, 10, 0], desc: 'Half hits, half fan favorites, with a little real theatre knowledge. A good place to start if you’ve seen a few shows.' },
+    hard:   { mix: [25, 40, 30, 5], desc: 'For people who know their shows. Fewer hits, more theatre knowledge, a deep cut now and then, and red herrings that pull harder.' },
+    expert: { mix: [15, 30, 40, 15], desc: 'For the true theatre kid: who wrote it, who starred in it, how it was staged. Many of the tiles are famous. The connections are not.' }
+  };
+  var GUIDE_SAMPLE = {"kid": {"type": "characters", "groups": [{"n": "Royalty", "t": [["Ariel", "The Little Mermaid"], ["Jasmine", "Aladdin"], ["Princess Fiona", "Shrek the Musical"], ["Anna", "Frozen"]]}, {"n": "Animals", "t": [["Donkey", "Shrek the Musical"], ["Flounder", "The Little Mermaid"], ["Sven", "Frozen"], ["Toto", "The Wiz"]]}, {"n": "Title characters", "t": [["Shrek", "Shrek the Musical"], ["Annie"], ["Peter Pan"], ["Oliver Twist", "Oliver!"]]}, {"n": "Witches and magic-users", "t": [["Jafar", "Aladdin"], ["Ursula", "The Little Mermaid"], ["Genie", "Aladdin"], ["Tinker Bell", "Peter Pan"]]}]}, "easy": {"type": "characters", "groups": [{"n": "Characters in Wicked", "t": [["Elphaba", "Wicked"], ["Glinda", "Wicked"], ["Fiyero", "Wicked"], ["Nessarose", "Wicked"]]}, {"n": "Have a dog", "t": [["Annie"], ["Dorothy", "The Wiz"], ["Elle Woods", "Legally Blonde"], ["Wendy Darling", "Peter Pan"]]}, {"n": "Nannies and governesses", "t": [["Mary Poppins"], ["Maria Rainer", "The Sound of Music"], ["Anna Leonowens", "The King and I"], ["Nana", "Peter Pan"]]}, {"n": "Uses a false name or identity", "t": [["Aladdin"], ["Dewey Finn", "School of Rock"], ["Jean Valjean", "Les Mis\u00e9rables"], ["Frank Abagnale Jr.", "Catch Me If You Can"]]}]}, "medium": {"type": "characters", "groups": [{"n": "Business owners", "t": [["Usnavi de la Vega", "In the Heights"], ["Mr. Mushnik", "Little Shop of Horrors"], ["Horace Vandergelder", "Hello, Dolly!"], ["Charlie Price", "Kinky Boots"]]}, {"n": "Seen again after they die", "t": [["Connor Murphy", "Dear Evan Hansen"], ["Gabe Goodman", "Next to Normal"], ["Moritz Stiefel", "Spring Awakening"], ["Mufasa", "The Lion King"]]}, {"n": "Their true love dies during the show", "t": [["Maria", "West Side Story"], ["Christian", "Moulin Rouge!"], ["Tom Collins", "Rent"], ["Julie Jordan", "Carousel"]]}, {"n": "Play an instrument in the story", "t": [["Dewey Finn", "School of Rock"], ["Roger Davis", "Rent"], ["Carole King", "Beautiful: The Carole King Musical"], ["Bob Gaudio", "Jersey Boys"]]}]}, "hard": {"type": "characters", "groups": [{"n": "Arrested or jailed", "t": [["Leo Frank", "Parade"], ["Joseph", "Joseph and the Amazing Technicolor Dreamcoat"], ["Hunyak", "Chicago"], ["Tracy Turnblad", "Hairspray"]]}, {"n": "Gamblers and bettors", "t": [["Sky Masterson", "Guys and Dolls"], ["Nathan Detroit", "Guys and Dolls"], ["Henry Higgins", "My Fair Lady"], ["Colonel Pickering", "My Fair Lady"]]}, {"n": "Pregnant during the story", "t": [["Jenna Hunterson", "Waitress"], ["Wendla Bergmann", "Spring Awakening"], ["Sally Bowles", "Cabaret"], ["Eliza Hamilton", "Hamilton"]]}, {"n": "Change their name for good", "t": [["Louise", "Gypsy"], ["Lola", "Kinky Boots"], ["Tateh", "Ragtime"], ["Glinda", "Wicked"]]}]}, "expert": {"type": "shows", "groups": [{"n": "Use puppets", "t": [["Boop! The Musical"], ["Frozen"], ["Beetlejuice"], ["The Lion King"]]}, {"n": "Performed with no intermission", "t": [["Once on This Island"], ["13"], ["The Last Five Years"], ["Come From Away"]]}, {"n": "Andrew Rannells was in the Broadway cast", "t": [["The Book of Mormon"], ["Hamilton"], ["Falsettos"], ["Hairspray"]]}, {"n": "First produced in the 1980s", "t": [["The Phantom of the Opera"], ["Carrie"], ["Into the Woods"], ["Dreamgirls"]]}]}};
+  function levelGuide() {
+    if (!GUIDE) { location.href = location.pathname + '?levels'; return; }
+    S = null; app.innerHTML = '';
+    app.appendChild(el('a', { class: 'back-link', href: pageUrl(false), text: '← Today’s puzzles' }));
+    app.appendChild(el('h2', { class: 'more-h', text: 'Find your level' }));
+    app.appendChild(el('section', { class: 'panel lg-intro' }, [
+      el('p', { text: 'Every level asks the same thing: find the groups. What changes is how well known the material is, from shows nearly everyone has seen to the ones only devoted fans know.' }),
+      el('p', { text: 'How familiar the tiles are is not the same as how difficult the connection is. A level can use famous names and still hide a tricky link, so try a sample before you decide.' }),
+      el('p', { text: 'Board size is separate from level. A bigger board is more tiles to sort, not a harder level.' })]));
+    var tabs = el('div', { class: 'lg-tabs', role: 'tablist', 'aria-label': 'Levels' }), body = el('div', { role: 'tabpanel', id: 'lg-panel' });
+    TC.LEVELS.forEach(function (L) {
+      tabs.appendChild(el('button', { class: 'lg-tab', role: 'tab', id: 'lg-tab-' + L[0], 'aria-controls': 'lg-panel', 'aria-selected': String(guideTab === L[0]), tabindex: guideTab === L[0] ? '0' : '-1',
+        onclick: function () { guideTab = L[0]; draw(); this.focus(); },
+        onkeydown: function (e) { var i = TC.LEVELS.map(function (x) { return x[0]; }).indexOf(L[0]), n = TC.LEVELS.length;
+          var j = e.key === 'ArrowRight' ? (i + 1) % n : e.key === 'ArrowLeft' ? (i + n - 1) % n : e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : -1;
+          if (j < 0) return; e.preventDefault(); guideTab = TC.LEVELS[j][0]; draw(); document.getElementById('lg-tab-' + guideTab).focus(); } },
+        [el('span', { class: 'lvl', 'aria-hidden': 'true', text: LVL_DOTS[L[0]] }), L[1]]));
+    });
+    function draw() {
+      [].forEach.call(tabs.children, function (b) { var on = b.id === 'lg-tab-' + guideTab; b.setAttribute('aria-selected', String(on)); b.setAttribute('tabindex', on ? '0' : '-1'); });
+      body.setAttribute('aria-labelledby', 'lg-tab-' + guideTab); body.innerHTML = '';
+      var G = GUIDE_LV[guideTab], X = GUIDE_SAMPLE[guideTab], name = levelName(guideTab);
+      var bar = el('div', { class: 'fbar', role: 'img', 'aria-label': 'Familiarity of the material: ' + FAMIL.map(function (f, i) { return G.mix[i] + '% ' + f[1]; }).filter(function (t, i) { return G.mix[i]; }).join(', ') });
+      FAMIL.forEach(function (f, i) { if (G.mix[i]) bar.appendChild(el('span', { class: 'f-' + f[0], style: 'width:' + G.mix[i] + '%', title: f[1] + ' ' + G.mix[i] + '%', text: G.mix[i] >= 10 ? G.mix[i] + '%' : '' })); });
+      var sample = el('div', { class: 'sample' });
+      X.groups.forEach(function (g, i) { var lv = ORDER[i];
+        sample.appendChild(el('div', { role: 'group', 'aria-label': LEVEL[lv] + ' group: ' + g.n + ': ' + g.t.map(function (t) { return t[0]; }).join(', ') }, [
+          el('p', { class: 'sg-name' }, [el('span', { class: 'gdot ' + lv, 'aria-hidden': 'true' }), g.n]),
+          el('div', { class: 'sg-tiles', 'aria-hidden': 'true' }, g.t.map(function (t) { return el('div', { class: 'stile lv-' + lv }, [t[0], t[1] ? el('small', { text: t[1] }) : null]); }))])); });
+      body.appendChild(el('section', { class: 'panel' }, [
+        el('h3', { class: 'lg-name', text: name }), el('p', { class: 'lg-desc', text: G.desc }),
+        el('p', { class: 'lg-h', text: 'How familiar the material is' }), bar,
+        el('ul', { class: 'flegend' }, FAMIL.map(function (f) { return el('li', { title: f[2] }, [el('i', { class: 'f-' + f[0] }), f[1]]); })),
+        el('p', { class: 'lg-h', text: 'A solved sample: ' + X.type }), sample,
+        el('p', { class: 'lg-key', text: 'In every puzzle, the colors show which groups are easier or harder to find on that board: champagne is the easiest, then copper, teal, and raspberry, the most difficult.' }),
+        el('a', { class: 'btn primary lg-play', href: location.pathname + '?more&level=' + guideTab, text: 'Play ' + name + ' puzzles →' })]));
+    }
+    draw();
+    app.appendChild(tabs); app.appendChild(body);
+    app.appendChild(el('section', { class: 'panel lg-end' }, [
+      el('p', { text: 'There’s no wrong level. Start where you feel comfortable, move up or down whenever you like, and play the ones you enjoy.' }),
+      el('p', { class: 'lg-tag', text: 'There’s a musical for that!' })]));
   }
 
   // ---------- today's Easy, Medium and Hard (all Mainstage), a new set at midnight ----------
@@ -827,6 +927,16 @@
 
   // 2026-12-03: approved days come from her planning calendar (asl.cool/colleen/places-calendar). The server sends only today and earlier.
   var scheduleLoaded = false;      // until the day's schedule arrives, empty days say "Loading…"
+  function levelName(k) { return (TC.LEVELS.filter(function (L) { return L[0] === k; })[0] || [0, k])[1]; }
+  // practice puzzles she approved (2026-12-05): any level, any board size
+  var practiceLoaded = false;
+  function loadPractice() {
+    if (!/^https?:$/.test(location.protocol)) { practiceLoaded = true; return; }
+    fetch('/typecast/practice.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      practiceLoaded = true; ((j && j.boards) || []).forEach(function (b) { var p = TC.addBoard(b); if (p) p.practice = true; });
+      if (!S && MORE) { var y = window.scrollY; menu(); window.scrollTo(0, y); }
+    }).catch(function () { practiceLoaded = true; if (!S && MORE) menu(); });
+  }
   function loadSchedule() {
     if (!/^https?:$/.test(location.protocol)) { scheduleLoaded = true; return; }
     fetch('/typecast/schedule.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -840,7 +950,7 @@
   var playP = PLAY && TC.puzzles.filter(function (p) { return p.id === PLAY; })[0];
   if (PLAY && !playP) { try { playP = TC.addBoard(JSON.parse(localStorage.getItem('places.board.' + PLAY) || 'null')); } catch (e) {} }      // a generated draft her calendar handed over
   if (playP) start(playP, null, true); else menu();
-  loadSchedule();
+  loadSchedule(); loadPractice();
 })();
 </script>
 </body>
