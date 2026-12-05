@@ -1,7 +1,7 @@
 // Sample puzzles for the prototype (2026-12-02).
 // A category lists EVERY known member (not just the ones on the board), so the
 // checker (node game/check-puzzles.js) can prove each board has one answer.
-// Puzzle fields: format, type, style ('standard' or 'themed'), theme {title, description,
+// Puzzle fields: format, type, style ('standard'; 'themed' retired 2026-12-05), overarchingTheme {title, text}, didYouNotice [{heading, text, involvedTiles}], intentionalRedHerrings, theme {title, description,
 // revealBefore}, allowRepeatFamilies (+ repeatReason), knowledge (easy/medium/hard),
 // status (draft, needs facts, checked, playtested, approved, published, retired).
 // Category status: every sample category is 'draft' (written from memory, not yet sourced).
@@ -673,8 +673,9 @@ window.TC = {
         { tile: 'Peter Pan', note: 'He has no mother in Neverland, which is why he wants Wendy, but the show never says his mother died.' },
         { tile: 'Fiona', note: 'Green like Elphaba, but there\'s no green group. Sutton Foster was the original Broadway Fiona.' } ] },
 
-    { id: 'm-death-1', format: 'mainstage', type: 'characters', style: 'themed', knowledge: 'medium', status: 'draft', allowRepeatFamilies: true,
-      theme: { title: 'Death Becomes Them', description: 'Every group is a way characters die.', revealBefore: true }, title: 'Death Becomes Them',
+    // 2026-12-05 her brief: no special puzzles. Themed boards are regular Difficult/Expert puzzles; the theme stays hidden and is told in Did You Notice?
+    { id: 'm-death-1', format: 'mainstage', type: 'characters', style: 'standard', knowledge: 'hard', status: 'draft', allowRepeatFamilies: true, title: 'Characters',
+      overarchingTheme: { title: 'Death Becomes Them', text: 'Every group on this board is a way characters die: eaten by Audrey II, shot, taken by illness, and killed with a blade.' },
       rating: 'all', ratingNote: 'Colleen, 2026-12-02: keep visible in school-safe (school-show deaths, no suicide).',
       groups: [
         { cat: 'died-eaten', level: 'yellow', tiles: ['Mushnik', 'Audrey', 'Seymour'] },
@@ -714,7 +715,7 @@ window.TC.dayNumber = function (date) {
 window.TC.daily = function (date, safeMode) {
   // Colleen 2026-12-03: no repeats. A day has a puzzle only if she approved one on her calendar; otherwise players see "no puzzle".
   var TC = window.TC, n = TC.dayNumber(date), set = TC.calendar[date] || {}, out = { no: n, date: date, picks: {}, hidden: {} };
-  var ok = function (p) { return p && TC.formats[p.format] && p.style !== 'themed' && p.status !== 'retired'; };      // any size: Easy 3x3, Medium 4x3, Hard 4x4 (2026-12-03)
+  var ok = function (p) { return p && TC.formats[p.format] && p.status !== 'retired'; };      // any size: Easy 3x3, Medium 4x3, Hard 4x4 (2026-12-03)
   TC.LEVELS.forEach(function (L) {
     var lv = L[0], byId = TC.puzzles.filter(function (p) { return p.id === set[lv]; })[0];
     if (!ok(byId)) return;

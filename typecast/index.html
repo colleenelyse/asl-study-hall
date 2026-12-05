@@ -25,6 +25,17 @@
   .marquee span { color: var(--gold); }
   .sub { color: var(--dim); font-size: 14px; margin: 4px 0 0; }
   .kidnote { color: var(--dim); font-size: 14px; margin: -4px 0 10px; line-height: 1.4; }
+  /* short screens (fitBoard): tighter spacing so the whole board fits */
+  body.pl-wide .board.tight .bpills, body.pl-wide .board.tight .deck, body.pl-wide .board.tight .bstatus { margin-bottom: 5px; }
+  body.pl-wide .board.tight .preview-note, body.pl-wide .board.tight .kidnote { margin: 4px 0; padding-top: 2px; padding-bottom: 2px; font-size: 13px; }
+  body.pl-wide .board.tight .bpill { padding-top: 3px; padding-bottom: 3px; min-height: 0; font-size: 13px; }
+  body.pl-wide .board.tight .bstatus { min-height: 30px; padding: 2px 12px; }
+  body.pl-wide .board.tight .controls { row-gap: 6px; }
+  body.pl-wide .board.tight .deck .tile { font-size: max(13px, calc(var(--ps) * 22px)); line-height: 1.02; }
+  body.pl-wide .board.tight .deck .tile.long { font-size: max(11px, calc(var(--ps) * 18px)); }
+  body.pl-wide .board.tight .controls .btn { padding-top: 5px; padding-bottom: 5px; min-height: 0; }
+  body.pl-wide .board.tight .controls .btn.primary.submit { min-height: 40px; font-size: 17px; }
+  .grid[style*="--th"] .tile, .board .deck .grid[style*="--th"] .tile { min-height: var(--th) !important; height: var(--th); padding-top: 2px; padding-bottom: 2px; }
   button { font: inherit; cursor: pointer; }
   :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 
@@ -178,6 +189,9 @@
 
   .end h2 { font-family: var(--serif); font-weight: normal; margin: 0 0 6px; font-size: 24px; }
   .end h3 { font-size: 15px; margin: 16px 0 6px; color: var(--gold); }
+  .notice { margin: 14px 0 4px; border: 1px solid var(--gold); border-radius: 12px; padding: 8px 12px; text-align: left; }
+  .notice summary { cursor: pointer; color: var(--gold); font-weight: 700; font-family: var(--serif); font-size: 17px; }
+  .notice ul { list-style: none; padding-left: 0; } .notice li b { display: block; color: var(--gold); font-size: 13.5px; } .notice li span { font-size: 14px; }
   .end ul { margin: 0; padding-left: 18px; } .end li { margin: 6px 0; font-size: 14px; line-height: 1.4; }
   .share { font-size: 22px; letter-spacing: 3px; line-height: 1.25; margin: 8px 0; white-space: pre-line; }
   /* feedback at the end (2026-12-02): players report a wrong or doubtful grouping; no names */
@@ -351,21 +365,19 @@
     // practice puzzles: her hand-made samples, plus the boards she approved for practice (/typecast/practice.json, 2026-12-05)
     var all = TC.puzzles.filter(function (p) { return (!p.generated || p.practice) && p.format === pick.format && (pick.type === 'any' || p.type === pick.type) && (pick.level === 'any' || p.knowledge === pick.level); });
     var found = all.filter(function (p) { return !(safe && TC.isMature(p)); }), hidden = all.length - found.length;
-    // 2026-12-02 Colleen: "Surprise me" gives only STANDARD puzzles; special puzzles must be chosen on purpose
-    var std = found.filter(function (p) { return p.style !== 'themed'; });
-    if (std.length && found.length > 1) list.appendChild(el('button', { class: 'pz random', onclick: function () { start(std[Math.floor(Math.random() * std.length)]); } },
-      [el('span', { text: 'Surprise me' }), el('small', { text: 'a random standard puzzle' })]));
+    // 2026-12-05 her brief: no special puzzles; themed boards are ordinary Difficult/Expert puzzles with the theme hidden
+    if (found.length > 1) list.appendChild(el('button', { class: 'pz random', onclick: function () { start(found[Math.floor(Math.random() * found.length)]); } },
+      [el('span', { text: 'Surprise me' }), el('small', { text: 'a random puzzle' })]));
     found.forEach(function (p) {
-      var label = p.style === 'themed' ? (p.theme.revealBefore ? '★ Special: ' + p.theme.title : '★ Special (theme revealed at the end)')
-                                        : p.type.charAt(0).toUpperCase() + p.type.slice(1);
+      var label = p.type.charAt(0).toUpperCase() + p.type.slice(1);
       list.appendChild(el('button', { class: 'pz', onclick: function () { start(p); } },
-        [el('span', { text: label }), el('small', { text: TC.formats[p.format].name + ' · ' + levelName(p.knowledge) + (p.style === 'themed' ? ' · Special puzzle' : '') })]));
+        [el('span', { text: label }), el('small', { text: TC.formats[p.format].name + ' · ' + levelName(p.knowledge) })]));
     });
     // Colleen 2026-12-03: the daily puzzles are the front page; everything else is on its own page (/typecast/?more)
     if (!MORE) {
       // 2026-12-05 her brief: the daily puzzles, More puzzles and the level guide read as ONE interface
       app.appendChild(el('div', { class: 'home-card' }, [todayPanel(),
-        el('a', { class: 'more-link', href: pageUrl(true) }, [el('b', { text: 'More puzzles \u2192' }), el('small', { text: 'Past days, practice puzzles and special puzzles' })]),
+        el('a', { class: 'more-link', href: pageUrl(true) }, [el('b', { text: 'More puzzles \u2192' }), el('small', { text: 'Past days and practice puzzles' })]),
         el('a', { class: 'guide-link home-guide', href: location.pathname + '?levels' }, ['Which level is right for me? ', el('b', { text: 'Find your level \u2192' })])]));
       return;
     }
@@ -376,7 +388,7 @@
     app.appendChild(el('section', { class: 'panel' }, [el('h2', { text: 'Level' }), lm,
       el('a', { class: 'guide-link', href: location.pathname + '?levels' }, ['Not sure? ', el('b', { text: 'Find your level \u2192' })])]));
     app.appendChild(el('section', { class: 'panel' }, [el('h2', { text: 'Tiles' }), tm]));
-    app.appendChild(el('section', { class: 'panel' }, [el('h2', { text: 'Practice and special puzzles' }), list,
+    app.appendChild(el('section', { class: 'panel' }, [el('h2', { text: 'Practice puzzles' }), list,
       found.length ? null : el('p', { class: 'empty', text: practiceLoaded ? 'No practice puzzle for this combination yet. Try another level, size or type.' : 'Loading practice puzzles\u2026' }),
       hidden ? el('p', { class: 'empty', text: 'School-safe is hiding ' + hidden + (hidden === 1 ? ' puzzle' : ' puzzles') + ' here.' }) : null]));
   }
@@ -703,17 +715,11 @@
     var star = function () { return el('div', { class: 'bdiv', 'aria-hidden': 'true' }, [el('i', { text: '✦' })]); };
     board.appendChild(el('div', { class: 'bpills' }, [
       el('button', { class: 'bpill', onclick: menu, text: '← All puzzles' }),
-      el('span', { class: 'bpill tag', text: (S.daily ? 'No. ' + S.daily.no + ' · ' + S.daily.name + ' · ' : '') + f.name + ' · ' + p.type + (p.style === 'themed' ? ' · ★ Special' : '') }),
+      el('span', { class: 'bpill tag', text: (S.daily ? 'No. ' + S.daily.no + ' · ' + S.daily.name : levelName(p.knowledge)) + ' · ' + f.name + ' · ' + p.type }),      // Colleen 2026-12-05: the puzzle's difficulty always shows
       el('span', { class: 'bpill', text: S.over ? (S.won ? 'Bravo!' : 'Final curtain') : 'Find ' + f.groups + ' groups of ' + f.size })]));
-    // 2026-12-02 Colleen: a special puzzle must SAY it's special (she got one from "Surprise me" and couldn't tell)
     if (S.preview) board.appendChild(el('p', { class: 'preview-note', role: 'note', text: 'Preview only: this game is not saved or counted.' }));
-    if (p.style === 'themed') board.appendChild(el('div', { class: 'theme', role: 'note' }, [
-      el('small', { class: 'ribbon', text: '★ Special puzzle ★' }),
-      p.theme.revealBefore ? el('b', { text: p.theme.title }) : el('b', { text: 'Secret theme' }),
-      el('span', { text: p.theme.revealBefore ? p.theme.description + ' Every group shares this theme on purpose.'
-                                              : 'Every group shares one theme. Can you name it? It’s revealed at the end.' })]));
     // Not a Theatre Kid (Colleen 2026-12-03): say that no theatre knowledge is needed
-    if (!S.over && S.p.knowledge === 'kid') board.appendChild(el('p', { class: 'kidnote', text: 'Every answer comes from a musical, but you can sort them with everyday knowledge, even if you’ve never seen a musical in your life.' }));
+    if (!S.over && S.p.knowledge === 'kid') board.appendChild(el('p', { class: 'kidnote', text: 'No theatre knowledge needed: everyday knowledge sorts every group.' }));      // one line (2026-12-05: the board must fit without scrolling)
     board.appendChild(star());
     var deck = el('div', { class: 'deck' });
     board.appendChild(deck);
@@ -753,7 +759,26 @@
       if (focusTile) { var again = [].filter.call(grid.children, function (b) { return b.getAttribute('data-t') === focusTile; })[0]; if (again) again.focus(); }
     }
     if (S.over) endScreen();
+    fitBoard();
   }
+  // Colleen 2026-12-05: "I don't like that I have to scroll to see the clue and the controls". On the big backstage screen the
+  // tiles get shorter until the whole board (pills, tiles, hint, mistakes, Submit and the buttons) fits in the painted panel.
+  function fitBoard() {
+    var grid = app.querySelector('.grid'), wrap = document.querySelector('.wrap');
+    if (!grid || !wrap) return;
+    var board = app.querySelector('.board');
+    grid.style.removeProperty('--th'); grid.style.rowGap = ''; if (board) board.classList.remove('tight');
+    if (!document.body.classList.contains('pl-wide')) return;
+    var tiles = grid.children.length, cols = (S.f && S.f.cols) || 4, rows = Math.ceil(tiles / cols), over = wrap.scrollHeight - wrap.clientHeight;
+    if (over <= 0 || !rows) return;
+    var h = grid.firstElementChild.offsetHeight;
+    if (board && h - Math.ceil(over / rows) < 46) { board.classList.add('tight'); over = wrap.scrollHeight - wrap.clientHeight; h = grid.firstElementChild.offsetHeight; if (over <= 0) return; }      // short screens: tighter spacing first
+    var gap = parseFloat(getComputedStyle(grid).rowGap) || 0;
+    var cut = Math.ceil((over + 1) / rows), newH = Math.max(40, h - cut);
+    if (h - cut < 40) gap = Math.max(4, gap - Math.ceil((40 - (h - cut)) * rows / Math.max(1, rows - 1)));
+    grid.style.setProperty('--th', newH + 'px'); grid.style.rowGap = gap + 'px';
+  }
+  var fitT = 0; window.addEventListener('resize', function () { clearTimeout(fitT); fitT = setTimeout(fitBoard, 120); });
 
   // Not a Theatre Kid: after the results, a little card about each show on the board (Colleen 2026-12-03)
   function showCards(p) {
@@ -815,16 +840,14 @@
       }); } });
     var starsBox = el('div', { class: 'share', role: 'img', 'aria-label': 'Your guesses, as colored stars' }, S.history.map(function (row) {
       return el('div', {}, row.map(function (l) { return el('span', { class: 'st', style: 'color:' + STAR_COLOR[l], text: '\u2605' }); })); }).concat(hintLine() ? [el('div', { text: hintLine() })] : []));
-    var herr = el('ul', {}, (p.herrings || []).map(function (h) { return el('li', {}, [el('b', { text: h.tile + ': ' }), h.note]); }));
     var box = el('section', { class: 'panel end', tabindex: '-1' }, [
       el('h2', { text: S.won ? 'Bravo!' : 'Curtain.' }),
-      (p.style === 'themed' && !p.theme.revealBefore) ? el('p', { class: 'theme-reveal', text: 'The theme was ' + p.theme.title + ': ' + p.theme.description }) : null,
       (function () { var h = holidayFor(p, S.daily ? S.daily.date : (S.preview ? PLAY_DAY : null)); return h ? el('p', { class: 'holiday', text: h.greeting + (h.group ? ' The \u201c' + h.group + '\u201d group was picked for the day.' : '') }) : null; })(),
       el('p', { class: 'sub', text: S.won ? 'Solved with ' + S.mistakes + ' mistake' + (S.mistakes === 1 ? '' : 's') + (S.hints ? ' and ' + S.hints + ' hint' + (S.hints === 1 ? '' : 's') : '') + (S.titlesUsed ? ', with show titles on' : '') + '.' : 'Here are the groups you were missing. Open "Why?" on any row.' }),
       starsBox,
       showCards(p),
       feltBox(),
-      (p.herrings || []).length ? el('h3', { text: 'The red herrings' }) : null, herr,
+      noticeBox(p),
       el('div', { class: 'controls', style: 'margin-top:14px' }, [
         copyBtn,
         el('button', { class: 'btn', onclick: function () { start(p, S.daily); }, text: 'Play again' }),
@@ -833,6 +856,26 @@
     // the page stays where it is, so the last group solved stays in view; the results sit below (Colleen 2026-12-04: the jump hid the last group)
     app.appendChild(box); box.focus({ preventScroll: true });
     say(S.won ? 'Solved!' : 'Out of mistakes. All groups are shown.');
+  }
+
+ // ---------- Did You Notice? (approved core feature, Colleen 2026-12-05): collapsed, after wins and losses, never during play,
+  // only when there is something worth saying. Hand-written observations first, then the hidden theme, the intentional red herrings,
+  // and the tempting alternate groupings the generator recorded.
+  function noticeList(p) {
+    var out = [], seen = {};
+    var add = function (head, text, tiles) { if (!text || seen[text]) return; seen[text] = 1; out.push({ head: head, text: text, tiles: tiles || [] }); };
+    (p.didYouNotice || []).forEach(function (o) { add(o.heading, o.text, o.involvedTiles); });
+    var th = p.overarchingTheme;
+    if (th) add('The hidden theme' + (th.title ? ': ' + th.title : ''), typeof th === 'string' ? th : th.text);
+    (p.intentionalRedHerrings || []).forEach(function (h) { add(h.heading || 'Red herring', h.postGameExplanation || h.misleadingConnection, h.involvedTiles); });
+    (p.herrings || []).forEach(function (h) { add((/ also fits /.test(h.note) ? 'Double-cast: ' : 'Red herring: ') + h.tile, h.note, [h.tile]); });
+    return out;
+  }
+  function noticeBox(p) {
+    var list = noticeList(p);
+    if (!list.length) return null;
+    return el('details', { class: 'notice' }, [el('summary', { text: 'Did You Notice? (' + list.length + ')' }),
+      el('ul', {}, list.map(function (o) { return el('li', {}, [el('b', { text: o.head }), el('span', { text: o.text })]); }))]);
   }
 
   // ---------- feedback: "Spot a mistake?" (sent to asl.cool, read by the puzzle maker; no names) ----------

@@ -96,7 +96,12 @@
     var dl = '';
     function row(k, v) { if (v) dl += '<dt>' + esc(k) + '</dt><dd>' + v + '</dd>'; }
     row('Theatre', theatreLink(p.theatreId, p.theatre_now));
-    row('Here', esc(range(p.here_from, p.here_to)));
+    row('At this theatre', esc(range(p.here_from, p.here_to)));
+    // Colleen 2026-12-05: one performance number, previews and regular performances together (never split)
+    var pf = p.perf;
+    if (pf && pf.still_running) row('Performances', 'Still running');
+    else if (pf && pf.total != null) row('Performances', esc(Number(pf.total).toLocaleString('en-US')) +
+      (pf.moved || !pf.previews_known ? ' <span class="s45-dim">(' + [pf.moved ? 'the whole Broadway run, every theatre' : '', pf.previews_known ? '' : 'previews not counted: that number isn’t known'].filter(Boolean).join('; ') + ')</span>' : ''));
     row('Production', esc(p.designation || ''));
     if (p.broadway_opening && p.broadway_opening !== p.here_from) row('Opened on Broadway', esc(fmt(p.broadway_opening)));
     var body = '<div class="s45-prod">' + artFig(p) + '<dl class="s45-dl">' + dl + '</dl></div>';

@@ -45,7 +45,8 @@ body.pl-wide .wrap { position: fixed; z-index: 2; left: var(--gx); top: var(--gy
 body.pl-wide .wrap > main { margin: auto 0; }                        /* short pages sit in the middle of the board */
 body.pl-wide header { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); margin: 0; }   /* the painted marquee is the title */
 body.pl-wide .pl-window { display: block; position: fixed; z-index: 1; background: transparent; border: 0; border-radius: 6px; padding: 0; cursor: pointer; }
-body.pl-wide .pl-window:hover, body.pl-wide .pl-window:focus-visible { box-shadow: 0 0 0 3px rgba(255,214,130,.7), 0 0 30px 6px rgba(255,190,90,.35); outline: 0; }
+/* Colleen 2026-12-05: the easter eggs stay hidden: no frame or glow on hover; only a thin ring while tabbing with the keyboard */
+body.pl-wide .pl-window:focus-visible { outline: 2px solid rgba(255,214,130,.8); outline-offset: 2px; }
 body.scene-only .wrap, body.scene-only .pl-window { visibility: hidden; }
 body.scene-debug .pl-debug { display: block; position: fixed; z-index: 50; pointer-events: none; outline: 2px dashed #3dff8a; }
 body.scene-debug .pl-debug::before { content: attr(data-label); position: absolute; left: 6px; top: -22px; font: 700 13px sans-serif; color: #3dff8a; text-shadow: 0 0 3px #000; }
@@ -186,8 +187,10 @@ body.pl-short .board .controls .btn.primary.submit { min-height: 48px; font-size
 /* Colleen 2026-12-05: click spots on the picture (scene.js hot): poster, blade signs, the script's title page, the road-case lettering */
 .pl-hot { display: none; }
 body.pl-wide .pl-hot { display: block; position: fixed; z-index: 2; background: transparent; border: 0; padding: 0; margin: 0; cursor: pointer; border-radius: 4px; }
-body.pl-wide .pl-hot:hover, body.pl-wide .pl-hot:focus-visible { background: rgba(255,214,130,.16); box-shadow: inset 0 0 0 2px rgba(255,214,130,.75); outline: 0; }
-body.pl-wide .pl-hot[style*="clip-path"]:hover, body.pl-wide .pl-hot[style*="clip-path"]:focus-visible { background: rgba(255,214,130,.22); }
+body.pl-wide .pl-hot:hover { background: transparent; box-shadow: none; outline: 0; }
+body.pl-wide .pl-hot:focus { outline: 0; }
+body.pl-wide .pl-hot:focus-visible { box-shadow: inset 0 0 0 2px rgba(255,214,130,.8); }
+body.pl-wide .pl-hot[style*="clip-path"]:focus-visible { background: rgba(255,214,130,.2); box-shadow: none; }
 body.scene-only .pl-hot { visibility: hidden; }
 body.scene-debug .pl-hot { outline: 2px dashed #ff5fd2; }
 
