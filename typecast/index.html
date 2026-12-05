@@ -607,7 +607,7 @@
     if (S.hinted.indexOf(t) < 0 && !(S.titles && S.p.type !== 'shows')) return '';
     if (S.p.type === 'shows') { var I = (window.TC_SHOWINFO || {})[t]; return I && I.year ? 'opened ' + I.year : ''; }
     var g = groupOf(t), m = g && (cat(g).members || []).filter(function (x) { return x.t === t || x.alt === t; })[0];
-    return m && m.show && m.show !== t ? 'from ' + m.show : '';
+    return m && m.show ? 'from ' + m.show : '';      // Colleen 2026-12-05: even a title character or title song names its show
   }
   function hintLine() { var a = [];
     if (S.hints) a.push('💡 ' + S.hints + ' hint' + (S.hints === 1 ? '' : 's'));
@@ -660,9 +660,13 @@
       var m = c.members.filter(function (x) { return x.t === t; })[0] || {};
       return { t: t, show: m.show, why: (window.TC_WHY || {})[c.round + '|' + c.name + '|' + t + '|' + m.show] || m.why };      // whys.js: the latest reason (2026-12-04)
     });
-    var names = mems.map(function (m) { return m.t + (m.show && m.show !== m.t ? ' (' + m.show + ')' : ''); }).join(' · ');
-    var why = el('ul', {}, mems.filter(function (m) { return m.why; }).map(function (m) {
-      return el('li', {}, [el('b', { text: m.t + ': ' }), m.why]); }));
+    // Colleen 2026-12-05: on character and song boards every name is followed by its show, even a title character or title song
+    var label = function (m) { return m.t + (m.show && S.p.type !== 'shows' ? ' (' + m.show + ')' : ''); };
+    var names = mems.map(label).join(' · ');
+    // Colleen 2026-12-05: a Why? lists EVERY tile of the group; the obvious groups (words in a title, all from one show) have no Why?
+    var obvious = c.family === 'Words in the title' || c.family === 'Same-show characters' || c.family === 'Same-show songs' || /^(Songs from|Characters in) /.test(c.name);
+    var why = el('ul', {}, obvious || !mems.some(function (m) { return m.why; }) ? [] : mems.map(function (m) {
+      return el('li', {}, [el('b', { text: label(m) + (m.why ? ': ' : '') }), m.why || '']); }));
     return el('div', { class: 'row lv-' + g.level + ((S.fresh || []).indexOf(g) >= 0 ? ' new' : ''), role: 'group', 'aria-label': LEVEL[g.level] + ' group: ' + c.name },
       [el('div', { class: 'cat' }, [el('span', { class: 'glyph', 'aria-hidden': 'true', text: GLYPH[g.level] }), c.name]),
        el('div', { class: 'mem', text: names }),
