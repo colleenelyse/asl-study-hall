@@ -290,7 +290,8 @@ window.TC = {
       { t: 'Effie Melody White', show: 'Dreamgirls', why: 'Pushed out of the Dreams and replaced.' },
       { t: 'Dewey Finn', show: 'School of Rock', why: 'Kicked out of his band, No Vacancy.' },
       { t: 'Billy Bigelow', show: 'Carousel', why: 'Mrs. Mullin fires him from the carousel.' },
-      { t: 'Daniel Hillard', show: 'Mrs. Doubtfire', why: 'Fired from his voice-acting job at the start.' } ] },
+      { t: 'Daniel Hillard', show: 'Mrs. Doubtfire', why: 'Fired from his voice-acting job at the start.' },
+      { t: 'George Banks', show: 'Mary Poppins', why: 'Dismissed by the bank over a loan decision, then brought back and made a partner.' } ] },
     'business-owners': { round: 'characters', family: 'Jobs', name: 'Business owners', members: [
       { t: 'Mr. Mushnik', show: 'Little Shop of Horrors', why: 'Owns Mushnik’s Skid Row Florists.' },
       { t: 'Willy Wonka', show: 'Charlie and the Chocolate Factory', why: 'Owns the chocolate factory.' },

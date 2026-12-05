@@ -4398,6 +4398,7 @@ window.TC_WHY = {"characters|Orphans|Aladdin|Aladdin":"A street kid with no pare
 "characters|Fired from a job|Dewey Finn|School of Rock":"Kicked out of his band, No Vacancy.",
 "characters|Fired from a job|Billy Bigelow|Carousel":"Mrs. Mullin fires him from the carousel.",
 "characters|Fired from a job|Daniel Hillard|Mrs. Doubtfire":"Fired from his voice-acting job at the start.",
+"characters|Fired from a job|George Banks|Mary Poppins":"Dismissed by the bank over a loan decision, then brought back and made a partner.",
 "characters|Business owners|Mr. Mushnik|Little Shop of Horrors":"Owns Mushnik’s Skid Row Florists.",
 "characters|Business owners|Willy Wonka|Charlie and the Chocolate Factory":"Owns the chocolate factory.",
 "characters|Business owners|Charlie Price|Kinky Boots":"Takes over his father’s shoe factory, Price & Son.",
