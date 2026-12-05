@@ -246,92 +246,12 @@
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 <link rel="stylesheet" href="backstage.css">
+<link rel="stylesheet" href="scene.css">
 </head>
 <body class="lights-warm">
-<!-- the backstage scene (backstage.css / backstage.js): decorative layers behind the game; only the window is a button -->
-<div id="bs" aria-hidden="true">
-  <div class="bs-wall"></div>
-  <div class="bs-light">
-    <div class="bs-haze"></div>
-    <i class="bs-beam wide" style="left:9%;transform:rotate(14deg)"></i>
-    <i class="bs-beam" style="left:27%;transform:rotate(7deg)"></i>
-    <i class="bs-beam cool" style="left:50%"></i>
-    <i class="bs-beam" style="left:73%;transform:rotate(-7deg)"></i>
-    <i class="bs-beam wide" style="left:91%;transform:rotate(-14deg)"></i>
-    <div class="bs-pipe"></div>
-    <span class="bs-inst wide" style="left:9%;transform:rotate(14deg)"><i class="yoke"></i><i class="body"></i><i class="lens"></i></span>
-    <span class="bs-inst" style="left:27%;transform:rotate(7deg)"><i class="yoke"></i><i class="body"></i><i class="lens"></i></span>
-    <span class="bs-inst" style="left:50%"><i class="yoke"></i><i class="body"></i><i class="lens"></i></span>
-    <span class="bs-inst" style="left:73%;transform:rotate(-7deg)"><i class="yoke"></i><i class="body"></i><i class="lens"></i></span>
-    <span class="bs-inst wide" style="left:91%;transform:rotate(-14deg)"><i class="yoke"></i><i class="body"></i><i class="lens"></i></span>
-  </div>
-  <div class="bs-fly"><div class="ropes"></div><div class="locks"></div><div class="tape"></div><div class="rail"></div><div class="bags"></div></div>
-  <div class="bs-cases"><div class="bs-headset"></div>
-    <div class="bs-case c2"><div class="stencil"><b id="bsCase2">Props</b><small id="bsCase2s">Stage left</small></div><i class="latch a"></i><i class="latch b"></i></div>
-    <div class="bs-case c1"><div class="stencil"><b id="bsCase1">Wardrobe</b><small id="bsCase1s">West 45th St.</small></div><i class="latch a"></i><i class="latch b"></i><i class="wheel a"></i><i class="wheel b"></i></div>
-  </div>
-  <div class="bs-floor"></div>
-  <div class="bs-cables"></div>
-  <div class="bs-curtain"><div class="bs-leg l"></div><div class="bs-leg r"></div><div class="bs-valance"></div></div>
-</div>
-<div class="bs-teaser" aria-hidden="true"><i></i></div>
-<button type="button" id="bsWindow" aria-haspopup="dialog" aria-label="Broadway Through the Years: today's featured production">
-  <span class="frame">
-    <span class="view">
-      <span class="imp"><span class="blade">IMPERIAL</span><span class="mq"><i>Imperial</i><b id="bsImp"></b></span></span>
-      <span class="mb"><span class="mq"><i>Music Box</i><b id="bsMb"></b></span></span>
-      <span class="sf"><span class="mq"><b id="bsSf"></b></span></span>
-      <span class="street"></span>
-    </span>
-    <span class="mull"></span><span class="mull h"></span><span class="glass"></span>
-  </span>
-  <span class="sill"><span class="wcard" id="bsCard"></span></span>
-</button>
-<div class="bs-ropes" id="bsRopes" aria-hidden="true"></div>
-<div class="bs-curtain-front" id="bsCurtainFront" aria-hidden="true"></div>
-<div class="bs-stand-wrap" aria-hidden="true">
-  <div class="bs-desk"><div class="lamp"></div><div class="top"></div><div class="bs-script"></div>
-    <svg class="bs-stand" viewBox="0 0 300 470" preserveAspectRatio="xMidYMax meet" role="presentation"><!-- 2026-12-05: the stage manager's script on a music stand (her layout) -->
-      <defs><linearGradient id="bsStandG" x1="0" x2="1"><stop offset="0" stop-color="#0d0c0d"/><stop offset=".5" stop-color="#3a3638"/><stop offset="1" stop-color="#0d0c0d"/></linearGradient>
-        <linearGradient id="bsTrayG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#211e20"/><stop offset="1" stop-color="#0e0d0e"/></linearGradient></defs>
-      <ellipse cx="150" cy="462" rx="128" ry="8" fill="rgba(0,0,0,.6)"/>
-      <g stroke="#1b191a" stroke-width="7" stroke-linecap="round"><line x1="150" y1="396" x2="34" y2="458"/><line x1="150" y1="396" x2="266" y2="458"/><line x1="150" y1="396" x2="158" y2="450"/></g>
-      <g stroke="#55504f" stroke-width="1.4" stroke-linecap="round"><line x1="148" y1="398" x2="36" y2="456"/><line x1="152" y1="398" x2="264" y2="456"/></g>
-      <rect x="145" y="196" width="10" height="206" rx="3" fill="url(#bsStandG)"/>
-      <rect x="140" y="300" width="20" height="16" rx="3" fill="#232022"/><circle cx="163" cy="308" r="5" fill="#2e2a2c" stroke="#6a6463" stroke-width="1.2"/>
-      <rect x="132" y="188" width="36" height="16" rx="4" fill="#1d1a1c"/>
-      <rect x="30" y="36" width="240" height="160" rx="5" fill="url(#bsTrayG)" stroke="#3a3537" stroke-width="2"/>
-      <image href="backstage/12-script.webp" x="4" y="6" width="292" height="195" transform="rotate(-1.5 150 110)"/>
-      <rect x="18" y="190" width="264" height="13" rx="4" fill="#1a1819" stroke="#4a4446" stroke-width="1.5"/>
-      <rect x="22" y="191" width="256" height="2" rx="1" fill="#6e6767" opacity=".6"/>
-    </svg>
-    <svg viewBox="0 0 300 150" role="presentation">
-      <g class="draw-script" transform="rotate(-3 120 80)">
-        <rect x="18" y="28" width="196" height="112" rx="4" fill="#1d2a4a"/>
-        <rect x="24" y="32" width="90" height="104" fill="#efe8d8"/><rect x="118" y="32" width="90" height="104" fill="#f5efe2"/>
-        <g fill="#b9b1a2"><rect x="30" y="42" width="70" height="2"/><rect x="30" y="50" width="62" height="2"/><rect x="30" y="58" width="74" height="2"/><rect x="30" y="66" width="56" height="2"/><rect x="30" y="80" width="70" height="2"/><rect x="30" y="88" width="66" height="2"/><rect x="30" y="96" width="72" height="2"/><rect x="30" y="110" width="60" height="2"/><rect x="30" y="118" width="70" height="2"/>
-          <rect x="124" y="42" width="70" height="2"/><rect x="124" y="50" width="74" height="2"/><rect x="124" y="58" width="52" height="2"/><rect x="124" y="72" width="70" height="2"/><rect x="124" y="80" width="64" height="2"/><rect x="124" y="94" width="74" height="2"/><rect x="124" y="102" width="60" height="2"/><rect x="124" y="116" width="70" height="2"/><rect x="124" y="124" width="48" height="2"/></g>
-        <g fill="#f4ec4f" opacity=".75"><rect x="29" y="47.5" width="64" height="6"/><rect x="29" y="85.5" width="68" height="6"/><rect x="123" y="69.5" width="72" height="6"/><rect x="123" y="99.5" width="62" height="6"/></g>
-        <g fill="#5aa9e6" opacity=".6"><rect x="123" y="113.5" width="72" height="6"/></g>
-        <g font-family="'Marker Felt','Comic Sans MS',cursive" font-size="8" fill="#c0392b"><text x="96" y="52" transform="rotate(-6 96 52)">LX 41</text><text x="198" y="74" transform="rotate(-8 198 74)">GO</text><text x="98" y="92" transform="rotate(-5 98 92)">SQ 17</text></g>
-        <path d="M100 76 L114 76" stroke="#c0392b" stroke-width="1.4"/><path d="M194 104 L206 104" stroke="#1f6fb5" stroke-width="1.4"/>
-        <g fill="#9aa0a6"><circle cx="116" cy="50" r="3"/><circle cx="116" cy="84" r="3"/><circle cx="116" cy="118" r="3"/></g>
-        <rect class="extra" x="40" y="138" width="88" height="5" rx="2" fill="#e8b43a" transform="rotate(4 84 140)"/>
-      </g>
-      <g class="draw-headset" transform="translate(222 30)">
-        <path d="M8 52 C8 8 66 8 66 52" fill="none" stroke="#3a3a40" stroke-width="7" stroke-linecap="round"/>
-        <path d="M9 50 C9 11 65 11 65 50" fill="none" stroke="#8a8a94" stroke-width="1.6"/>
-        <ellipse cx="9" cy="60" rx="11" ry="14" fill="#26262b" stroke="#77777f" stroke-width="2"/>
-        <ellipse cx="9" cy="60" rx="6" ry="8" fill="#2f2f34"/>
-        <rect x="61" y="46" width="8" height="12" rx="3" fill="#2b2b2e"/>
-        <path d="M14 70 C24 92 48 96 62 88" fill="none" stroke="#6b6b73" stroke-width="3.5" stroke-linecap="round"/>
-        <rect x="58" y="83" width="11" height="8" rx="3" fill="#2a2a2e" stroke="#77777f"/>
-        <circle cx="16" cy="56" r="2" fill="#4ade80"/>
-        <path d="M6 74 C0 96 30 104 18 118 C10 126 36 128 44 120" fill="none" stroke="#4a4a52" stroke-width="2.4" class="extra"/>
-      </g>
-    </svg>
-  </div>
-</div>
+<!-- 2026-12-05 the backstage scene (scene.css / scene.js): one 1600 x 1000 set built from assemblies, all decorative.
+     ?scene=debug shows every picture's box, its visible edges, anchors, the floor line and the game's safe area; ?scene=only hides the game. -->
+<div id="scene" aria-hidden="true"></div>
 <dialog id="bsAbout" aria-labelledby="bsAboutH"></dialog>
 <div class="wrap">
   <header>
@@ -350,6 +270,7 @@
 <script src="whys.js" async></script>
 <script src="marquee.js"></script>
 <script src="backstage.js"></script>
+<script src="scene.js"></script>
 <script>
 (function () {
   var TC = window.TC, app = document.getElementById('app'), live = document.getElementById('live');
@@ -438,9 +359,10 @@
     });
     // Colleen 2026-12-03: the daily puzzles are the front page; everything else is on its own page (/typecast/?more)
     if (!MORE) {
-      app.appendChild(todayPanel());
-      app.appendChild(el('a', { class: 'more-link', href: pageUrl(true) }, [el('b', { text: 'More puzzles \u2192' }), el('small', { text: 'Past days, practice puzzles and special puzzles' })]));
-      app.appendChild(el('a', { class: 'guide-link home-guide', href: location.pathname + '?levels' }, ['Which level is right for me? ', el('b', { text: 'Find your level \u2192' })]));
+      // 2026-12-05 her brief: the daily puzzles, More puzzles and the level guide read as ONE interface
+      app.appendChild(el('div', { class: 'home-card' }, [todayPanel(),
+        el('a', { class: 'more-link', href: pageUrl(true) }, [el('b', { text: 'More puzzles \u2192' }), el('small', { text: 'Past days, practice puzzles and special puzzles' })]),
+        el('a', { class: 'guide-link home-guide', href: location.pathname + '?levels' }, ['Which level is right for me? ', el('b', { text: 'Find your level \u2192' })])]));
       return;
     }
     app.appendChild(el('a', { class: 'back-link', href: pageUrl(false), text: '\u2190 Today\u2019s puzzles' }));

@@ -5,7 +5,7 @@
 // Data: game/marquee.js (window.TC_MARQUEE, made by gen/build-marquee.js). Picture: p.art (her images only), else our own card.
 // Lights: Backstage.lights('warm' | 'dim' | 'off' | 'bows').
 (function () {
-  var HAVE = ['wall', 'street', 'frame', 'curtain-left', 'curtain-right', 'curtain-top', 'light', 'beam', 'case-1', 'case-2', 'script', 'headset'];      // add a layer's name here when her picture for it is saved in typecast/backstage/
+  var HAVE = [];      // 2026-12-05: scene.js builds the backstage now and loads only the pictures it uses      // add a layer's name here when her picture for it is saved in typecast/backstage/
   // her layer pictures (typecast/backstage/): each one that exists replaces the drawn version (backstage.css, body.has-<name>)
   [['wall', '01-backstage-wall.webp'], ['floor', '02-floor.webp'], ['street', '03-street.webp'], ['frame', '05-window-frame.webp'],
    ['curtain-left', '06-curtain-left.webp'], ['curtain-right', '07-curtain-right.webp'], ['curtain-top', '08-curtain-top.webp'],
@@ -34,6 +34,7 @@
     return list[o[((n % list.length) + list.length) % list.length]]; }
 
   var feat = pick(L, 4517);
+  window.Backstage.feature = feat;      // scene.js puts it on the red marquee out the window
   var at = function (th) { return L.filter(function (p) { return p.theatre === th; }); };
   var mb = feat.theatre === 'Music Box' ? feat : pick(at('Music Box'), 991, 3);
   var imp = feat.theatre === 'Imperial' ? feat : pick(at('Imperial'), 1777, 5);
@@ -72,14 +73,14 @@
     var cb = card(feat, true);
     dlg.innerHTML = '<div class="in">' +
       '<h2 id="bsAboutH">Broadway Through the Years</h2>' +
-      '<p>Our backstage is a made-up corner of the Music Box Theatre on West 45th Street. Out the window, across the street, are the Booth, the Gerald Schoenfeld and the Jacobs. The Schoenfeld’s marquee shows a musical from its history, and every day a different musical from the history of the Schoenfeld, the Music Box and the Imperial hangs in our window. They didn’t all play at the same time: the window celebrates the street’s history, not one night.</p>' +
+      '<p>Our backstage is a made-up corner of the Music Box Theatre on West 45th Street. Out the window, across the street, are the Gerald Schoenfeld and the Jacobs. Every day the big red marquee shows a different musical from the history of the Schoenfeld, the Music Box and the Imperial. They didn’t all play at the same time: the marquee celebrates the street’s history, not one night.</p>' +
       '<div class="feat"><div class="card" style="' + cb.style + '">' + cb.html + '</div><div><div class="t">' + esc(feat.title) + '</div><dl>' +
         '<dt>Theatre</dt><dd>' + esc(theatreName(feat)) + '</dd>' +
         '<dt>Production</dt><dd>' + (feat.kind === 'revival' ? 'Broadway revival' : 'Original Broadway production') + '</dd>' +
         '<dt>Opened on Broadway</dt><dd>' + esc(feat.year) + '</dd>' +
         '<dt>Here</dt><dd>' + esc(dates(feat)) + '</dd></dl></div></div>' +
       (feat.ibdb ? '<p><a href="' + esc(feat.ibdb) + '" target="_blank" rel="noopener">This production on IBDB (Internet Broadway Database) ↗</a></p>' : '') +
-      '<p class="fine">' + (feat.art ? 'Window card from the production.' : 'Window card: our own design, not the show’s artwork.') + ' A new musical goes up in the window every day.</p>' +
+      '<p class="fine">' + (feat.art ? 'Window card from the production.' : 'Window card: our own design, not the show’s artwork.') + ' A new musical goes up on the marquee every day.</p>' +
       '<button type="button" class="btn close">Close</button></div>';
     dlg.querySelector('.close').onclick = function () { dlg.close(); };
     lights('dim');

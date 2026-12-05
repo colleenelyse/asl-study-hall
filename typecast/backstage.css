@@ -569,3 +569,4 @@ body.has-headset .bs-cases .bs-headset { bottom: calc(var(--casew) * .93); }
 .bs-stand-wrap { position: fixed; inset: 0; z-index: 3; pointer-events: none; }
 .bs-stand-wrap .bs-desk { position: absolute; width: clamp(130px, min(calc(var(--pw) * .95), calc((100vh - 360px) * .7)), 280px); }
 @media (max-width: 1239px) { .bs-stand-wrap { display: none; } }
+
