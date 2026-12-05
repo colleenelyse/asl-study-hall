@@ -29,9 +29,18 @@
   }
   scene.innerHTML = '<div class="pl-fill"></div><div class="pl-img"><div class="pl-set">' +
     '<div class="pl-base"></div>' + patch(958, 30, 56, 92) + patch(1024, 86, 100, 260) +
+    // Colleen 2026-12-05: today's poster (her art) on the billboard across the street (backstage.js Backstage.feature), lit like the
+    // painted one: a soft glow around it, a little haze for the distance, the street's blue-purple light on it
+    '<div class="pl-bloom"><img alt=""></div><div class="pl-bb"><img alt=""><i></i></div>' +
+    '<div class="pl-script"><b></b></div>' +      // Colleen 2026-12-05: the show playing in our theatre, typed on the script (backstage.js Backstage.inside)
     '<div class="pl-mq" style="--shift:' + SHIFT + 'px"><div class="pl-tag"><span>★</span><b>There’s a musical for that!</b><span>★</span></div></div>' +
     '</div></div>';
   var img = scene.querySelector('.pl-img'), set = scene.querySelector('.pl-set');
+  var F = window.Backstage && window.Backstage.feature;
+  if (F && F.art) scene.querySelectorAll('.pl-bb img, .pl-bloom img').forEach(function (im) { im.src = F.art; });
+  else scene.querySelectorAll('.pl-bb, .pl-bloom').forEach(function (e) { e.remove(); });      // no poster: the painted billboard stays
+  var IN = window.Backstage && window.Backstage.inside, sc = scene.querySelector('.pl-script');
+  if (IN) sc.querySelector('b').textContent = IN.title; else sc.remove();
 
   var win = document.createElement('button');
   win.type = 'button'; win.className = 'pl-window';
@@ -83,6 +92,32 @@
     var v = app.firstElementChild && app.firstElementChild.className;
     if (v !== last) { last = v; wrap.scrollTop = 0; }
   }).observe(app, { childList: true });
+  // Colleen 2026-12-05: "doesn't scroll from anywhere on the page". In the wide layout only the board scrolls, so the mouse wheel
+  // (and Page Up/Down, arrows, space) anywhere on the picture scrolls the board too. Pop-ups that scroll themselves keep their own wheel.
+  function selfScrolls(t) {
+    for (var n = t; n && n !== document.body && n.nodeType === 1; n = n.parentElement) {
+      if (n === wrap) return true;
+      var o = getComputedStyle(n).overflowY;
+      if ((o === 'auto' || o === 'scroll') && n.scrollHeight > n.clientHeight) return true;
+    }
+    return false;
+  }
+  if (wrap) {
+    window.addEventListener('wheel', function (e) {
+      if (!body.classList.contains('pl-wide') || e.ctrlKey || selfScrolls(e.target)) return;
+      var dy = e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? wrap.clientHeight : 1);
+      if (!dy) return;
+      wrap.scrollTop += dy; e.preventDefault();
+    }, { passive: false });
+    window.addEventListener('keydown', function (e) {
+      if (!body.classList.contains('pl-wide') || e.altKey || e.ctrlKey || e.metaKey) return;
+      var a = document.activeElement;
+      if (a && a !== body && a !== document.documentElement && (wrap.contains(a) || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(a.tagName) || a.isContentEditable)) return;
+      var h = wrap.clientHeight, step = { ArrowDown: 40, ArrowUp: -40, PageDown: h * .9, PageUp: -h * .9, ' ': e.shiftKey ? -h * .9 : h * .9, End: 1e6, Home: -1e6 }[e.key];
+      if (step == null) return;
+      wrap.scrollTop += step; e.preventDefault();
+    });
+  }
   layout();
   window.addEventListener('resize', layout);
   setTimeout(layout, 300);

@@ -143,3 +143,25 @@ body.pl-short .board .controls .btn.primary.submit { min-height: 48px; font-size
 @media (max-width: 560px) { body .board .controls { flex-wrap: wrap; }
   body .board .controls .btn:not(.submit) { flex: 1 1 0; }
   body .board .controls .btn.primary.submit { min-height: 52px; font-size: 18px; flex-direction: row; gap: 10px; border-radius: 999px; } }
+
+/* Colleen 2026-12-05: the show playing inside our theatre, typed across the top of the script's left page (above ACT I),
+   following the page's tilt. Picture pixels: the page's top margin runs about 1186,690 to 1322,684. */
+#scene .pl-set > .pl-script { left: 1182px; top: 686px; width: 150px; height: 16px; background: none; display: flex; align-items: center; justify-content: center;
+  transform: rotate(-2.4deg) skewX(-6deg); transform-origin: 0 50%; filter: blur(.25px); }
+#scene .pl-script b { font: 700 9.5px/1 "Courier New", Courier, monospace; color: #2a2220; letter-spacing: .02em; text-transform: uppercase; white-space: nowrap;
+  border-bottom: 1px solid rgba(42,34,32,.7); padding-bottom: 1px; opacity: .9; }
+
+/* Colleen 2026-12-05: today's poster (her art) on the billboard across the street, fitted to the painted billboard (picture pixels
+   about 1265-1367 x 272-416, its top edge rising a little to the right) and lit to match the night scene. */
+#scene .pl-set > .pl-bb { left: 1264px; top: 270px; width: 104px; height: 148px; background: #0b1240; overflow: hidden;
+  clip-path: polygon(1px 11px, 103px 2px, 103px 145px, 1px 147px); }
+#scene .pl-bb img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%;
+  filter: blur(.6px) brightness(1.02) contrast(.9) saturate(1.12); }
+/* the street's light on the poster: blue-purple cast, darker edges, a faint sheen on the glass */
+#scene .pl-bb i { position: absolute; inset: 0;
+  background: linear-gradient(115deg, transparent 32%, rgba(255,255,255,.07) 46%, transparent 60%),
+    radial-gradient(ellipse 75% 70% at 50% 45%, transparent 55%, rgba(6,8,40,.5) 100%),
+    linear-gradient(rgba(70,80,220,.16), rgba(130,50,170,.14)); }
+/* the lightbox glow spilling around it (a blurred copy of the poster) */
+#scene .pl-set > .pl-bloom { left: 1250px; top: 258px; width: 132px; height: 172px; background: none; opacity: .6; mix-blend-mode: screen; }
+#scene .pl-bloom img { display: block; width: 100%; height: 100%; object-fit: cover; filter: blur(9px) saturate(1.4) brightness(1.1); }

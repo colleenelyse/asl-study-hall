@@ -20,7 +20,7 @@
   window.Backstage = { lights: function (m) { lightMode = m; lights(m); } };
   if (!L.length) { var w0 = document.getElementById('bsWindow'); if (w0) w0.hidden = true; return; }
 
-  var FULL = { Schoenfeld: 'Gerald Schoenfeld Theatre', 'Music Box': 'Music Box Theatre', Imperial: 'Imperial Theatre' };
+  var FULL = { Schoenfeld: 'Gerald Schoenfeld Theatre', 'Music Box': 'Music Box Theatre', Imperial: 'Imperial Theatre', Jacobs: 'Bernard B. Jacobs Theatre' };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function dayNum(d) { return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); }
   var today = dayNum(new Date()), START = dayNum(new Date(2026, 11, 4));   // day one shows the first entry: A Chorus Line (2006)
@@ -33,8 +33,25 @@
   function pick(list, seed, offset) { if (!list.length) return null; var o = shuffled(list.length, seed), n = today - START + (offset || 0);
     return list[o[((n % list.length) + list.length) % list.length]]; }
 
-  var feat = pick(L, 4517);
-  window.Backstage.feature = feat;      // scene.js puts it on the red marquee out the window
+  // Colleen 2026-12-05: the billboard across the street shows HER poster art (typecast/marquee/<id>.webp), one show a day in turn,
+  // only from the theatres across the street (the Schoenfeld and the Jacobs). Before she has any, the show painted there: Come From Away.
+  var ACROSS = L.filter(function (p) { return p.art && (p.theatre === 'Schoenfeld' || p.theatre === 'Jacobs'); });
+  var feat = ACROSS.length ? pick(ACROSS, 4517) : (L.filter(function (p) { return p.id === 'come-from-away-2017-schoenfeld'; })[0] || pick(L, 4517));
+  var wantP = (location.search.match(/[?&]poster=([\w-]+)/) || [])[1];      // ?poster=<id> shows one poster (for checking her art)
+  if (wantP) feat = L.filter(function (p) { return p.id === wantP; })[0] || feat;
+  window.Backstage.feature = feat;
+  // Colleen 2026-12-05: the show playing INSIDE our theatre (her list of Music Box and Imperial productions), typed on the stage
+  // manager's script; picked to match the years of the show across the street (most overlap, else the nearest in time)
+  var OURS = ['side-by-side-by-sondheim-1977-music-box', 'pippin-2013-music-box', 'dear-evan-hansen-2016-music-box',
+    'annie-get-your-gun-1946-imperial', 'gypsy-1959-imperial', 'oliver-1963-imperial', 'fiddler-on-the-roof-1964-imperial', 'cabaret-1966-imperial',
+    'pippin-1972-imperial', 'dreamgirls-1981-imperial', 'cabaret-1987-imperial', 'chess-1988-imperial', 'les-miserables-1987-imperial',
+    'les-miserables-2014-imperial', 'natasha-pierre-and-the-great-comet-of-1812-2016-imperial', 'chess-2025-imperial'];
+  function span(p) { var a = Date.parse(p.from || (p.year + '-06-01')), b = p.to ? Date.parse(p.to) : (new Date().getFullYear() - p.year > 3 ? a + 2 * 365 * 864e5 : Date.now()); return [a, Math.max(a, b)]; }      // no closing date: still running only if it opened recently
+  var inside = null, bestScore = -Infinity, fs = span(feat);
+  OURS.forEach(function (id) { var p = L.filter(function (q) { return q.id === id; })[0]; if (!p || p === feat) return;
+    var ps = span(p), ov = Math.min(fs[1], ps[1]) - Math.max(fs[0], ps[0]);      // overlap in ms (negative = the gap between them)
+    if (ov > bestScore) { bestScore = ov; inside = p; } });
+  window.Backstage.inside = inside;      // scene.js puts it on the red marquee out the window
   var at = function (th) { return L.filter(function (p) { return p.theatre === th; }); };
   var mb = feat.theatre === 'Music Box' ? feat : pick(at('Music Box'), 991, 3);
   var imp = feat.theatre === 'Imperial' ? feat : pick(at('Imperial'), 1777, 5);
@@ -73,14 +90,15 @@
     var cb = card(feat, true);
     dlg.innerHTML = '<div class="in">' +
       '<h2 id="bsAboutH">Broadway Through the Years</h2>' +
-      '<p>Our backstage is a made-up corner of the Music Box Theatre on West 45th Street. Out the window, across the street, are the Gerald Schoenfeld and the Jacobs. Every day this window features a different musical from the history of the Schoenfeld, the Music Box and the Imperial. They didn’t all play at the same time: it celebrates the street’s history, not one night.</p>' +
+      '<p>Our backstage is a made-up corner of the ' + esc(inside ? FULL[inside.theatre] || inside.theatre : 'Music Box Theatre') + ' on West 45th Street. Out the window, across the street, are the Gerald Schoenfeld and the Jacobs. Every day the billboard across the street shows a different show from their history. They didn’t all play at the same time: it celebrates the street’s history, not one night.</p>' +
       '<div class="feat"><div class="card" style="' + cb.style + '">' + cb.html + '</div><div><div class="t">' + esc(feat.title) + '</div><dl>' +
         '<dt>Theatre</dt><dd>' + esc(theatreName(feat)) + '</dd>' +
         '<dt>Production</dt><dd>' + (feat.kind === 'revival' ? 'Broadway revival' : 'Original Broadway production') + '</dd>' +
         '<dt>Opened on Broadway</dt><dd>' + esc(feat.year) + '</dd>' +
         '<dt>Here</dt><dd>' + esc(dates(feat)) + '</dd></dl></div></div>' +
       (feat.ibdb ? '<p><a href="' + esc(feat.ibdb) + '" target="_blank" rel="noopener">This production on IBDB (Internet Broadway Database) ↗</a></p>' : '') +
-      '<p class="fine">' + (feat.art ? 'Window card from the production.' : 'Window card: our own design, not the show’s artwork.') + ' A new musical is featured every day.</p>' +
+      (inside ? '<p>Inside our theatre, the stage manager’s script on the road case is for <i>' + esc(inside.title) + '</i> (' + esc(theatreName(inside)) + ', ' + esc(dates(inside)) + ').</p>' : '') +
+      '<p class="fine">' + (feat.art ? 'Poster: our own artwork for this production.' : 'Window card: our own design, not the show’s artwork.') + '</p>' +
       '<button type="button" class="btn close">Close</button></div>';
     dlg.querySelector('.close').onclick = function () { dlg.close(); };
     lights('dim');
