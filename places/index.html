@@ -681,7 +681,8 @@
         el('button', { class: 'btn', onclick: function () { start(p, S.daily); }, text: 'Play again' }),
         el('button', { class: 'btn primary', onclick: menu, text: MORE ? 'More puzzles' : 'Today\u2019s puzzles' })]),
       feedbackBox(p)]);
-    app.appendChild(box); box.focus();
+    // the page stays where it is, so the last group solved stays in view; the results sit below (Colleen 2026-12-04: the jump hid the last group)
+    app.appendChild(box); box.focus({ preventScroll: true });
     say(S.won ? 'Solved!' : 'Out of mistakes. All groups are shown.');
   }
 
