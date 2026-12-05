@@ -318,24 +318,24 @@ body.has-street #bsWindow .view { background: url(backstage/03-street.webp) cent
 body.has-street #bsWindow .mb, body.has-street #bsWindow .imp { background: none; border: 0; }
 body.has-street #bsWindow .blade { display: none; }
 body.has-frame #bsWindow .frame { background: none; box-shadow: none; }
-body.has-frame #bsWindow .frame::after { content: ""; position: absolute; inset: -4%; background: url(backstage/05-window-frame.png) center / 100% 100% no-repeat; pointer-events: none; }
+body.has-frame #bsWindow .frame::after { content: ""; position: absolute; inset: -4%; background: url(backstage/05-window-frame.webp) center / 100% 100% no-repeat; pointer-events: none; }
 body.has-frame #bsWindow .mull, body.has-frame #bsWindow .glass { display: none; }
 body.has-curtain-left .bs-leg.l { background: url(backstage/06-curtain-left.webp) right top / auto 100% no-repeat; box-shadow: none; width: calc(var(--cw) * 1.9); }
 body.has-curtain-right .bs-leg.r { background: url(backstage/07-curtain-right.webp) left top / auto 100% no-repeat; box-shadow: none; width: calc(var(--cw) * 1.9); }
 body.has-curtain-left .bs-leg.l::after, body.has-curtain-right .bs-leg.r::after { display: none; }
-body.has-curtain-top .bs-valance { background: url(backstage/08-curtain-top.png) center top / auto 100% repeat-x; box-shadow: none; height: 64px; }
+body.has-curtain-top .bs-valance { background: url(backstage/08-curtain-top.webp) center top / auto 100% repeat-x; box-shadow: none; height: 64px; }
 body.has-curtain-top .bs-valance::after { display: none; }
 body.has-light .bs-inst { width: 54px; height: 62px; margin-left: -27px; background: url(backstage/09-light.webp) center top / contain no-repeat; }
 body.has-light .bs-inst i { display: none; }
-body.has-beam .bs-beam { clip-path: none; filter: none; background: url(backstage/10-beam.png) center top / 100% 100% no-repeat; }
+body.has-beam .bs-beam { clip-path: none; filter: none; background: url(backstage/10-beam.webp) center top / 100% 100% no-repeat; }
 body.has-case-1 .bs-case.c1, body.has-case-2 .bs-case.c2 { box-shadow: none; }
 body.has-case-1 .bs-case.c1 { background: url(backstage/11-road-case-1.webp) center bottom / 100% 100% no-repeat; }
-body.has-case-2 .bs-case.c2 { background: url(backstage/11-road-case-2.png) center bottom / 100% 100% no-repeat; }
+body.has-case-2 .bs-case.c2 { background: url(backstage/11-road-case-2.webp) center bottom / 100% 100% no-repeat; }
 body.has-case-1 .bs-case.c1 > i, body.has-case-1 .bs-case.c1::before, body.has-case-1 .bs-case.c1::after,
 body.has-case-2 .bs-case.c2 > i, body.has-case-2 .bs-case.c2::before, body.has-case-2 .bs-case.c2::after { display: none; }
 body.has-script .bs-script { display: block; position: absolute; left: 0; bottom: 30px; width: 70%; height: 150px; background-image: url(backstage/12-script.webp); }
 body.has-script .draw-script { display: none; }
-body.has-headset .bs-headset { display: block; position: absolute; right: 0; bottom: 40px; width: 34%; height: 120px; background-image: url(backstage/13-headset.png); }
+body.has-headset .bs-headset { display: block; position: absolute; right: 0; bottom: 40px; width: 34%; height: 120px; background-image: url(backstage/13-headset.webp); }
 body.has-headset .draw-headset { display: none; }
 body.has-cables .bs-cables { display: block; left: 30%; right: 30%; bottom: 0; height: 9%; background-image: url(backstage/14-cables.png); background-position: center bottom; }
 @media (max-width: 1239px) { body.has-cables .bs-cables { display: none; } }
@@ -386,17 +386,13 @@ body.has-cables .bs-cables { display: block; left: 30%; right: 30%; bottom: 0; h
 .bs-beam.cool { background: linear-gradient(to bottom, rgba(170,195,255,.2), rgba(170,195,255,.06) 55%, transparent 88%); }
 .bs-wall { box-shadow: inset 0 0 220px 60px rgba(0,0,0,.7); }
 
-/* ---------- 2026-12-05: pictures cut from her layer-package sheet (art/from-colleen/cut-sheet.py) ---------- */
+/* ---------- 2026-12-05: her backstage pictures (Typecast_Backstage_Assets.zip; first tried as cut-outs from her layer sheet) ---------- */
 body.has-wall .bs-wall { background-position: center bottom; }
 body.has-wall .bs-wall::before { display: none; }                          /* her wall picture has its own floor */
 body.has-wall .bs-wall { filter: brightness(.82) saturate(1.05); }
 body.has-curtain-left .bs-leg.l, body.has-curtain-right .bs-leg.r { filter: drop-shadow(0 0 18px rgba(0,0,0,.6)); }
 body.has-curtain-left .bs-leg.l::before, body.has-curtain-right .bs-leg.r::before { display: none; }
 body.has-light .bs-inst { width: 70px; height: 82px; margin-left: -35px; }
-body.has-case-1 .bs-case.c1 { top: auto; height: auto; aspect-ratio: 290 / 311; background-size: contain; border: 0; }
-body.has-case-1 .bs-case.c1 .stencil, body.has-case-1 .bs-case.c2 { display: none; }   /* the picture has its own two cases and labels */
-body.has-script .bs-script { width: 100%; height: 170px; bottom: 6px; }
-body.has-script .bs-desk > :not(.bs-script) { display: none; }                 /* the picture has the script AND the headset */
 
 body.has-curtain-left .bs-leg.l { background-position: left top; }
 body.has-curtain-right .bs-leg.r { background-position: right top; }
@@ -413,3 +409,81 @@ body.has-curtain-left .bs-desk, body.has-curtain-right .bs-cases { z-index: 3; }
 body.has-light .bs-light span.bs-inst:nth-of-type(3) { display: none; }          /* never a light on the title */
 @media (max-width: 1239px) { body.has-light .bs-light span.bs-inst:nth-of-type(2), body.has-light .bs-light span.bs-inst:nth-of-type(4) { display: none; } }
 @media (max-width: 760px) { body.has-light .bs-light span.bs-inst { display: none; } }
+
+/* her street photo: the show names go ON its blank marquees (positions measured on 03-street, 1000 x 1250) */
+body.has-street #bsWindow .mb, body.has-street #bsWindow .imp { left: 0; right: 0; top: 0; bottom: 0; width: auto; }
+body.has-street #bsWindow .street { display: none; }
+body.has-street #bsWindow .mq { background: none; border: 0; box-shadow: none; height: auto; }
+body.has-street #bsWindow .mq::before, body.has-street #bsWindow .mq i { display: none; }
+body.has-street #bsWindow .mq b { color: #2b120a; text-shadow: none; font: 800 9px/1.05 var(--sans); letter-spacing: .02em; white-space: normal;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+body.has-street #bsWindow .mb .mq { left: 29.5%; width: 27.5%; top: 53.6%; height: 5.4%; transform: skewY(2.5deg); }
+body.has-street #bsWindow .imp .mq { left: 65.5%; width: 14.5%; top: 57.8%; height: 4.6%; }
+body.has-street #bsWindow .imp .mq b { font-size: 7px; }
+body.has-street #bsWindow .blade { display: flex; left: 78.8%; right: auto; top: 20%; width: 7.6%; height: 27.6%;
+  background: none; border: 0; box-shadow: none; color: #5a1a10; text-shadow: none; font: 900 8px/1 var(--sans); letter-spacing: 0; }
+
+/* her road cases: true proportions, the small one stacked on the big one, the stencil on the blank front */
+body.has-case-1 .bs-case.c1 { height: auto; aspect-ratio: 1200 / 800; bottom: 0; background-size: contain; }
+body.has-case-2 .bs-case.c2 { left: 14%; right: 14%; height: auto; aspect-ratio: 900 / 560; background-size: contain;
+  bottom: calc(clamp(150px, var(--pw), 300px) * .58); }
+body.has-case-1 .bs-case .stencil { left: 20%; right: 20%; top: 34%; opacity: .7; }
+body.has-case-1 .bs-case .stencil b { font-size: clamp(9px, .9vw, 13px); }
+body.has-case-1 .bs-case .stencil small { font-size: clamp(6px, .5vw, 8px); }
+body.has-case-2 .bs-case.c2 .stencil { top: 36%; }
+
+/* her script and headset replace the drawn desk */
+body.has-script .bs-desk .top, body.has-script .bs-desk .lamp, body.has-script .bs-desk svg { display: none; }
+body.has-script .bs-script { left: 0; bottom: 0; width: 86%; height: 190px; background-position: left bottom; }
+body.has-headset .bs-headset { right: -4%; bottom: 8px; width: 40%; height: 150px; background-position: right bottom; }
+
+/* ---------- Submit (Colleen 2026-12-05: "make the submit button better") ---------- */
+.board .controls .btn.submit { flex: 1.5 1 0; position: relative; overflow: hidden; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; font-size: 15px;
+  background: linear-gradient(#ffe7a3, #e9bf57 45%, #c48f2c); color: #2a0c16; border: 1.5px solid #fff0bd;
+  box-shadow: 0 0 0 1px rgba(80,40,0,.5), 0 4px 0 #7a5418, 0 6px 14px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.6); }
+.board .controls .btn.submit .cnt { font: 700 12px/1 var(--sans); letter-spacing: 0; padding: 3px 7px; border-radius: 999px; background: rgba(42,12,22,.16); }
+.board .controls .btn.submit:disabled { opacity: 1; background: linear-gradient(#3b1522, #210a12); color: #d9b45b; border: 1.5px dashed rgba(217,180,91,.7);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.06); cursor: default; }
+.board .controls .btn.submit:disabled .cnt { background: rgba(217,180,91,.16); color: #f3e3b5; }
+.board .controls .btn.submit.ready { animation: tc-ready 1.6s ease-in-out infinite; }
+.board .controls .btn.submit.ready::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent); animation: tc-shine 2.2s ease-in-out infinite; }
+.board .controls .btn.submit.ready:hover { filter: brightness(1.06); }
+.board .controls .btn.submit.ready:active { transform: translateY(3px); box-shadow: 0 0 0 1px rgba(80,40,0,.5), 0 1px 0 #7a5418, 0 3px 8px rgba(0,0,0,.5); }
+@keyframes tc-ready { 50% { box-shadow: 0 0 0 1px rgba(80,40,0,.5), 0 4px 0 #7a5418, 0 0 22px rgba(255,210,110,.65), inset 0 1px 0 rgba(255,255,255,.6); } }
+@keyframes tc-shine { 0%, 55% { left: -60%; } 100% { left: 130%; } }
+@media (prefers-reduced-motion: reduce) { .board .controls .btn.submit.ready, .board .controls .btn.submit.ready::after { animation: none; } }
+@media (max-width: 560px) { .board .controls .btn.submit { font-size: 12px; letter-spacing: .03em; } .board .controls .btn.submit .cnt { font-size: 10px; padding: 2px 5px; } }
+
+/* ---------- short windows (a Chromebook at 100%): the whole board, buttons included, fits without scrolling ---------- */
+@media (min-width: 561px) and (max-height: 900px) {
+  body:has(.board) .wrap { padding-top: 42px; padding-bottom: 10px; }
+  body:has(.board) .bs-teaser { height: 36px; }
+  body:has(.board) .bs-teaser i { -webkit-mask: linear-gradient(#000 0 20px, transparent 20px), radial-gradient(ellipse 50% 15px at 50% 20px, #000 97%, transparent 100%) 0 0 / 80px 36px repeat-x;
+                                          mask: linear-gradient(#000 0 20px, transparent 20px), radial-gradient(ellipse 50% 15px at 50% 20px, #000 97%, transparent 100%) 0 0 / 80px 36px repeat-x; }
+  body:has(.board) header h1.marquee { font-size: 38px; line-height: 1; margin: 0; }
+  body:has(.board) header .sub.tagline { font-size: 14px; margin-top: 2px; }
+  body:has(.board) header { margin-bottom: 8px; }
+  .board { padding: 12px 14px 12px; }
+  .board .bdiv { margin: 5px 4px; font-size: 11px; }
+  .board .bpills > * { min-height: 32px; padding-top: 5px; padding-bottom: 5px; }
+  .board .bstatus { min-height: 0; padding: 4px 14px; }
+  .board .controls .btn { padding-top: 8px; padding-bottom: 8px; }
+  .board .grid { gap: 9px; }
+  /* tile height from the window height: four rows always fit (header ~80, board chrome ~205, page margins ~20) */
+  .board .tile, .board .grid.c4 .tile { min-height: clamp(44px, calc((100vh - 365px) / 4), 100px); padding-top: 4px; padding-bottom: 4px; }
+}
+
+/* her top border (08-curtain-top, 2400 x 300): it replaces the drawn scallops of the teaser */
+body.has-curtain-top .bs-teaser { height: 84px; filter: drop-shadow(0 6px 8px rgba(0,0,0,.55)); }
+body.has-curtain-top .bs-teaser i { background: url(backstage/08-curtain-top.webp) center top / auto 100% repeat-x; -webkit-mask: none; mask: none; }
+@media (max-width: 760px) { body.has-curtain-top .bs-teaser { height: 56px; } }
+@media (min-width: 561px) and (max-height: 900px) { body.has-curtain-top:has(.board) .bs-teaser { height: 50px; } }
+/* her beam (10-beam): soft and see-through, so a little stronger than the drawn one */
+body.has-beam .bs-beam { opacity: .9; }
+
+/* her final street (2026-12-05, 1122 x 1402): Music Box marquee on the left, Imperial marquee + blade on the right (measured on the picture) */
+body.has-street #bsWindow .mb .mq { left: 4.4%; width: 45.6%; top: 49.4%; height: 10.4%; transform: none; justify-content: center; }
+body.has-street #bsWindow .imp .mq { left: 57.4%; width: 38.9%; top: 51.2%; height: 10%; }
+body.has-street #bsWindow .mq b, body.has-street #bsWindow .imp .mq b { font: 800 11px/1.08 var(--sans); letter-spacing: .03em; color: #2b0f08; padding: 0 3px; }
+body.has-street #bsWindow .blade { left: 87.2%; width: 6.4%; top: 6%; height: 35.5%; font: 900 10px/1 var(--sans); color: #6a1a0e; letter-spacing: -.5px; }

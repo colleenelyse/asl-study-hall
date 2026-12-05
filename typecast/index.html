@@ -328,7 +328,8 @@
   var ICONS = { shuffle: 'M3 7h3.5c2 0 3 1 4.2 2.7l2.6 4.6c1.2 1.7 2.2 2.7 4.2 2.7H21M3 17h3.5c1.3 0 2.2-.4 3-1.2M14 8.2c.8-.8 1.7-1.2 3-1.2H21M18.5 4.5 21 7l-2.5 2.5M18.5 14.5 21 17l-2.5 2.5',
     clear: 'M20 12a8 8 0 0 1-14.3 4.9M4 12a8 8 0 0 1 14.3-4.9M18.6 3.6v3.6H15M5.4 20.4v-3.6H9',
     bulb: 'M9.5 18h5M10.5 21h3M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.4 1.1 2.2h5c0-.8.4-1.6 1.1-2.2A6 6 0 0 0 12 3z',
-    ticket: 'M3.5 7h17v3.2a1.8 1.8 0 0 0 0 3.6V17h-17v-3.2a1.8 1.8 0 0 0 0-3.6zM14.5 7.5v1.5m0 2v2m0 2v1.5' };
+    ticket: 'M3.5 7h17v3.2a1.8 1.8 0 0 0 0 3.6V17h-17v-3.2a1.8 1.8 0 0 0 0-3.6zM14.5 7.5v1.5m0 2v2m0 2v1.5',
+    check: 'M4.5 12.5l5 5L19.5 7' };
   function icon(n) { var NS = 'http' + ':/' + '/www.w3.org/2000/svg', sv = document.createElementNS(NS, 'svg'), pa = document.createElementNS(NS, 'path');
     sv.setAttribute('viewBox', '0 0 24 24'); sv.setAttribute('aria-hidden', 'true'); sv.setAttribute('class', 'ico');
     pa.setAttribute('d', ICONS[n]); sv.appendChild(pa); return sv; }
@@ -680,7 +681,8 @@
         S.p.type !== 'shows' ? el('button', { class: 'btn' + (S.titles ? ' on' : ''), 'aria-pressed': String(S.titles), title: 'Shows which musical each card comes from. Your result says you used it.',
           onclick: function () { S.titles = !S.titles; if (S.titles) S.titlesUsed = true; S.msg = ''; render(); say(S.titles ? 'Show titles on.' : 'Show titles off.'); } }, [icon('ticket'), S.titles ? 'Hide titles' : 'Show titles']) : null,
         el('button', { class: 'btn', onclick: useHint, title: 'Hints are free, but your result shows how many you used.', disabled: hintTarget() ? null : 'disabled' }, [icon('bulb'), 'Hint']),
-        el('button', { class: 'btn primary', onclick: submit, disabled: S.sel.length === f.size ? null : 'disabled' }, ['Submit'])]));
+        el('button', { class: 'btn primary submit' + (S.sel.length === f.size ? ' ready' : ''), onclick: submit, disabled: S.sel.length === f.size ? null : 'disabled',
+          'aria-label': 'Submit (' + S.sel.length + ' of ' + f.size + ' picked)' }, [icon('check'), el('span', { text: 'Submit' }), el('small', { class: 'cnt', text: S.sel.length + '/' + f.size })])]));
       if (focusTile) { var again = [].filter.call(grid.children, function (b) { return b.getAttribute('data-t') === focusTile; })[0]; if (again) again.focus(); }
     }
     if (S.over) endScreen();

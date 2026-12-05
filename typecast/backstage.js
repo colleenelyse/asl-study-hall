@@ -5,12 +5,12 @@
 // Data: game/marquee.js (window.TC_MARQUEE, made by gen/build-marquee.js). Picture: p.art (her images only), else our own card.
 // Lights: Backstage.lights('warm' | 'dim' | 'off' | 'bows').
 (function () {
-  var HAVE = ['wall', 'curtain-left', 'curtain-right', 'light', 'case-1', 'script'];      // add a layer's name here when her picture for it is saved in typecast/backstage/
+  var HAVE = ['wall', 'street', 'frame', 'curtain-left', 'curtain-right', 'curtain-top', 'light', 'beam', 'case-1', 'case-2', 'script', 'headset'];      // add a layer's name here when her picture for it is saved in typecast/backstage/
   // her layer pictures (typecast/backstage/): each one that exists replaces the drawn version (backstage.css, body.has-<name>)
-  [['wall', '01-backstage-wall.webp'], ['floor', '02-floor.webp'], ['street', '03-street.webp'], ['frame', '05-window-frame.png'],
-   ['curtain-left', '06-curtain-left.webp'], ['curtain-right', '07-curtain-right.webp'], ['curtain-top', '08-curtain-top.png'],
-   ['light', '09-light.webp'], ['beam', '10-beam.png'], ['case-1', '11-road-case-1.webp'], ['case-2', '11-road-case-2.png'],
-   ['script', '12-script.webp'], ['headset', '13-headset.png'], ['cables', '14-cables.png']].forEach(function (a) {
+  [['wall', '01-backstage-wall.webp'], ['floor', '02-floor.webp'], ['street', '03-street.webp'], ['frame', '05-window-frame.webp'],
+   ['curtain-left', '06-curtain-left.webp'], ['curtain-right', '07-curtain-right.webp'], ['curtain-top', '08-curtain-top.webp'],
+   ['light', '09-light.webp'], ['beam', '10-beam.webp'], ['case-1', '11-road-case-1.webp'], ['case-2', '11-road-case-2.webp'],
+   ['script', '12-script.webp'], ['headset', '13-headset.webp'], ['cables', '14-cables.png']].forEach(function (a) {
     if (HAVE.indexOf(a[0]) < 0) return;      // only the pictures she has sent (no missing-file requests)
     var im = new Image(); im.onload = function () { document.body.classList.add('has-' + a[0]); }; im.src = 'backstage/' + a[1]; });
   var L = (window.TC_MARQUEE || []).filter(function (p) { return p && p.title; });
