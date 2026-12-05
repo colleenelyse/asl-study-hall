@@ -39,8 +39,7 @@ window.TC = {
       { t: 'Rooster Hannigan', show: 'Annie', why: 'Poses as Annie\'s father to collect the reward.' },
       { t: 'Lawrence Jameson', show: 'Dirty Rotten Scoundrels', why: 'Swindles rich women on the Riviera.' },
       { t: 'Gordy', show: 'Shucked', why: 'A real foot doctor (a "corn doctor") who lets Maizy\'s town think he means corn, so he can cheat them.' },
-      { t: 'The King and the Duke', show: 'Big River', why: 'Two swindlers who pose as a dead man\'s brothers to steal his family\'s money.' },
-      { t: 'Leo Bloom', show: 'The Producers', why: 'An accountant who helps Max sell more than 100% of a show they plan to flop.' } ] },
+      { t: 'The King and the Duke', show: 'Big River', why: 'Two swindlers who pose as a dead man\'s brothers to steal his family\'s money.' } ] },
     'raised-another-child': { round: 'characters', family: 'Adoption and guardianship', name: 'Raised a child who isn\'t their own', members: [
       { t: 'Jean Valjean', show: 'Les Misérables', why: 'Raises Cosette after promising Fantine he would.' },
       { t: 'Oliver Warbucks', show: 'Annie', why: 'Adopts Annie.' },
@@ -59,13 +58,11 @@ window.TC = {
       { t: 'Abuela Claudia', show: 'In the Heights', why: 'Raised Usnavi after his parents died.' },
       { t: 'Aunt Em', show: 'The Wiz', why: 'Raises her niece, Dorothy.' },
       { t: 'Darrel Curtis', show: 'The Outsiders', why: 'Raises his younger brothers after their parents die.' } ] },
-    'bernadette-peters': { round: 'characters', family: 'Performer and casting history', name: 'Played on Broadway by Bernadette Peters', members: [
+    'bernadette-peters': { round: 'characters', family: 'Performer and casting history', name: 'Roles opened on Broadway by Bernadette Peters (original or revival)', members: [
       { t: 'The Witch', show: 'Into the Woods', why: 'Original Broadway cast, 1987.' },
       { t: 'Dot', show: 'Sunday in the Park with George', why: 'Original Broadway cast, 1984.' },
-      { t: 'Rose', show: 'Gypsy', why: '2003 Broadway revival.' },
-      { t: 'Annie Oakley', show: 'Annie Get Your Gun', why: '1999 Broadway revival.' },
-      { t: 'Dolly Gallagher Levi', show: 'Hello, Dolly!', why: 'Took over the role in the 2017 revival, in 2018.' },
-      { t: 'Desirée Armfeldt', show: 'A Little Night Music', why: 'Took over the role in the 2009 revival, in 2010.' },
+      { t: 'Rose', show: 'Gypsy', why: 'Opening cast of the 2003 Broadway revival.' },
+      { t: 'Annie Oakley', show: 'Annie Get Your Gun', why: 'Opening cast of the 1999 Broadway revival.' },
       { t: 'Mabel Normand', show: 'Mack & Mabel', why: 'Original Broadway cast, 1974.' } ] },
 
     'show-little-shop': { round: 'characters', family: 'Same-show characters', name: 'Characters in Little Shop of Horrors', members: [
@@ -91,14 +88,23 @@ window.TC = {
       { t: 'Elphaba', show: 'Wicked', why: 'Rises on her broom at the end of "Defying Gravity".' },
       { t: 'John Darling', show: 'Peter Pan', why: 'Flies to Neverland.' },
       { t: 'Michael Darling', show: 'Peter Pan', why: 'Flies to Neverland.' } ] },
-    'sutton-foster': { round: 'characters', family: 'Performer and casting history', name: 'Played on Broadway by Sutton Foster', members: [
-      { t: 'Millie', show: 'Thoroughly Modern Millie', why: 'Original Broadway cast, 2002.' },
+    'sutton-foster': { round: 'characters', family: 'Performer and casting history', name: 'Roles opened on Broadway by Sutton Foster (original or revival)', members: [
+      { t: 'Millie Dillmount', show: 'Thoroughly Modern Millie', why: 'Original Broadway cast, 2002.' },
       { t: 'Fiona', show: 'Shrek the Musical', why: 'Original Broadway cast, 2008.' },
-      { t: 'Reno Sweeney', show: 'Anything Goes', why: '2011 Broadway revival.' },
-      { t: 'Winnifred', show: 'Once Upon a Mattress', why: '2024 Broadway revival.' },
-      { t: 'Marian Paroo', show: 'The Music Man', why: '2022 Broadway revival.' },
-      { t: 'The Baker\'s Wife', show: 'Into the Woods', why: '2022 Broadway revival.' },
-      { t: 'Mrs. Lovett', show: 'Sweeney Todd', why: 'Took over the role in the 2023 revival, in 2024.' },
+      { t: 'Reno Sweeney', show: 'Anything Goes', why: 'Opening cast of the 2011 Broadway revival.' },
+      { t: 'Winnifred', show: 'Once Upon a Mattress', why: 'Opening cast of the 2024 Broadway revival.' },
+      { t: 'Marian Paroo', show: 'The Music Man', why: 'Opening cast of the 2022 Broadway revival.' },
+      { t: 'Jo March', show: 'Little Women', why: 'Original Broadway cast, 2005.' },
+      { t: 'Janet Van De Graaff', show: 'The Drowsy Chaperone', why: 'Original Broadway cast, 2006.' },
+      { t: 'Inga', show: 'Young Frankenstein', why: 'Original Broadway cast, 2007.' } ] },
+    // 2026-12-04 (casting check): original Broadway casts only
+    'bernadette-peters-orig': { round: 'characters', family: 'Performer and casting history', name: 'Roles originated on Broadway by Bernadette Peters', members: [
+      { t: 'The Witch', show: 'Into the Woods', why: 'Original Broadway cast, 1987.' },
+      { t: 'Dot', show: 'Sunday in the Park with George', why: 'Original Broadway cast, 1984.' },
+      { t: 'Mabel Normand', show: 'Mack & Mabel', why: 'Original Broadway cast, 1974.' } ] },
+    'sutton-foster-orig': { round: 'characters', family: 'Performer and casting history', name: 'Roles originated on Broadway by Sutton Foster', members: [
+      { t: 'Millie Dillmount', show: 'Thoroughly Modern Millie', why: 'Original Broadway cast, 2002.' },
+      { t: 'Fiona', show: 'Shrek the Musical', why: 'Original Broadway cast, 2008.' },
       { t: 'Jo March', show: 'Little Women', why: 'Original Broadway cast, 2005.' },
       { t: 'Janet Van De Graaff', show: 'The Drowsy Chaperone', why: 'Original Broadway cast, 2006.' },
       { t: 'Inga', show: 'Young Frankenstein', why: 'Original Broadway cast, 2007.' } ] },
@@ -259,7 +265,7 @@ window.TC = {
         { cat: 'show-little-shop', level: 'yellow', tiles: ['Audrey', 'Mushnik', 'Orin', 'Crystal'] },
         { cat: 'they-fly', level: 'green', tiles: ['Peter Pan', 'Wendy', 'Mary Poppins', 'Elphaba'] },
         { cat: 'six-queens', level: 'blue', tiles: ['Boleyn', 'Parr', 'Howard', 'Seymour'] },
-        { cat: 'sutton-foster', level: 'purple', tiles: ['Millie', 'Fiona', 'Reno Sweeney', 'Winnifred'] } ],
+        { cat: 'sutton-foster', level: 'purple', tiles: ['Millie Dillmount', 'Fiona', 'Reno Sweeney', 'Winnifred'] } ],
       herrings: [
         { tile: 'Seymour', note: 'Seymour Krelborn runs Little Shop, but Little Shop already has four here. This Seymour is Jane Seymour, Henry VIII\'s third wife.' },
         { tile: 'Elphaba', note: 'Green like Fiona, but there\'s no green group. She flies at the end of Act 1.' },
@@ -269,7 +275,7 @@ window.TC = {
       groups: [
         { cat: 'show-footloose', level: 'yellow', tiles: ['Ren', 'Willard', 'Rusty'] },
         { cat: 'they-fly', level: 'green', tiles: ['Peter Pan', 'Mary Poppins', 'Elphaba'] },
-        { cat: 'sutton-foster', level: 'blue', tiles: ['Millie', 'Reno Sweeney', 'Fiona'] },
+        { cat: 'sutton-foster', level: 'blue', tiles: ['Millie Dillmount', 'Reno Sweeney', 'Fiona'] },
         { cat: 'lost-mother', level: 'purple', tiles: ['Lydia', 'Cosette', 'Ariel'] } ],
       herrings: [
         { tile: 'Ariel', note: 'Footloose has an Ariel too (Ariel Moore), and her mother Vi is alive. But Footloose already has three here. This is the Little Mermaid\'s Ariel, whose mother has died.' },
