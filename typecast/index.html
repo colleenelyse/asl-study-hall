@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Places, Please · Put every song, star, or show in its place.</title>
+<title>Typecast · There’s a musical for that!</title>
 <link rel="icon" type="image/png" href="/img/logo-512.png">
 <link rel="apple-touch-icon" href="/img/logo-512.png">
 <meta name="description" content="Sort musical theatre characters, songs and shows into hidden groups. Watch for red herrings: every tile has exactly one right place on stage.">
@@ -212,12 +212,80 @@
   @media (min-width: 560px) { .tile { min-height: 82px; } }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
+<link rel="stylesheet" href="backstage.css">
 </head>
-<body>
+<body class="lights-warm">
+<!-- the backstage scene (backstage.css / backstage.js): decorative layers behind the game; only the window is a button -->
+<div id="bs" aria-hidden="true">
+  <div class="bs-wall"></div>
+  <div class="bs-light">
+    <div class="bs-haze"></div>
+    <i class="bs-beam wide" style="left:9%;transform:rotate(14deg)"></i>
+    <i class="bs-beam" style="left:27%;transform:rotate(7deg)"></i>
+    <i class="bs-beam cool" style="left:50%"></i>
+    <i class="bs-beam" style="left:73%;transform:rotate(-7deg)"></i>
+    <i class="bs-beam wide" style="left:91%;transform:rotate(-14deg)"></i>
+    <div class="bs-pipe"></div>
+    <span class="bs-inst wide" style="left:9%;transform:rotate(14deg)"><i class="yoke"></i><i class="body"></i><i class="lens"></i></span>
+    <span class="bs-inst" style="left:27%;transform:rotate(7deg)"><i class="yoke"></i><i class="body"></i><i class="lens"></i></span>
+    <span class="bs-inst" style="left:50%"><i class="yoke"></i><i class="body"></i><i class="lens"></i></span>
+    <span class="bs-inst" style="left:73%;transform:rotate(-7deg)"><i class="yoke"></i><i class="body"></i><i class="lens"></i></span>
+    <span class="bs-inst wide" style="left:91%;transform:rotate(-14deg)"><i class="yoke"></i><i class="body"></i><i class="lens"></i></span>
+  </div>
+  <div class="bs-fly"><div class="ropes"></div><div class="locks"></div><div class="tape"></div><div class="rail"></div><div class="bags"></div></div>
+  <div class="bs-desk"><div class="lamp"></div><div class="top"></div><div class="bs-script"></div><div class="bs-headset"></div>
+    <svg viewBox="0 0 300 150" role="presentation">
+      <g class="draw-script" transform="rotate(-3 120 80)">
+        <rect x="18" y="28" width="196" height="112" rx="4" fill="#1d2a4a"/>
+        <rect x="24" y="32" width="90" height="104" fill="#efe8d8"/><rect x="118" y="32" width="90" height="104" fill="#f5efe2"/>
+        <g fill="#b9b1a2"><rect x="30" y="42" width="70" height="2"/><rect x="30" y="50" width="62" height="2"/><rect x="30" y="58" width="74" height="2"/><rect x="30" y="66" width="56" height="2"/><rect x="30" y="80" width="70" height="2"/><rect x="30" y="88" width="66" height="2"/><rect x="30" y="96" width="72" height="2"/><rect x="30" y="110" width="60" height="2"/><rect x="30" y="118" width="70" height="2"/>
+          <rect x="124" y="42" width="70" height="2"/><rect x="124" y="50" width="74" height="2"/><rect x="124" y="58" width="52" height="2"/><rect x="124" y="72" width="70" height="2"/><rect x="124" y="80" width="64" height="2"/><rect x="124" y="94" width="74" height="2"/><rect x="124" y="102" width="60" height="2"/><rect x="124" y="116" width="70" height="2"/><rect x="124" y="124" width="48" height="2"/></g>
+        <g fill="#f4ec4f" opacity=".75"><rect x="29" y="47.5" width="64" height="6"/><rect x="29" y="85.5" width="68" height="6"/><rect x="123" y="69.5" width="72" height="6"/><rect x="123" y="99.5" width="62" height="6"/></g>
+        <g fill="#5aa9e6" opacity=".6"><rect x="123" y="113.5" width="72" height="6"/></g>
+        <g font-family="'Marker Felt','Comic Sans MS',cursive" font-size="8" fill="#c0392b"><text x="96" y="52" transform="rotate(-6 96 52)">LX 41</text><text x="198" y="74" transform="rotate(-8 198 74)">GO</text><text x="98" y="92" transform="rotate(-5 98 92)">SQ 17</text></g>
+        <path d="M100 76 L114 76" stroke="#c0392b" stroke-width="1.4"/><path d="M194 104 L206 104" stroke="#1f6fb5" stroke-width="1.4"/>
+        <g fill="#9aa0a6"><circle cx="116" cy="50" r="3"/><circle cx="116" cy="84" r="3"/><circle cx="116" cy="118" r="3"/></g>
+        <rect class="extra" x="40" y="138" width="88" height="5" rx="2" fill="#e8b43a" transform="rotate(4 84 140)"/>
+      </g>
+      <g class="draw-headset" transform="translate(222 30)">
+        <path d="M8 52 C8 8 66 8 66 52" fill="none" stroke="#3a3a40" stroke-width="7" stroke-linecap="round"/>
+        <path d="M9 50 C9 11 65 11 65 50" fill="none" stroke="#8a8a94" stroke-width="1.6"/>
+        <ellipse cx="9" cy="60" rx="11" ry="14" fill="#26262b" stroke="#77777f" stroke-width="2"/>
+        <ellipse cx="9" cy="60" rx="6" ry="8" fill="#2f2f34"/>
+        <rect x="61" y="46" width="8" height="12" rx="3" fill="#2b2b2e"/>
+        <path d="M14 70 C24 92 48 96 62 88" fill="none" stroke="#6b6b73" stroke-width="3.5" stroke-linecap="round"/>
+        <rect x="58" y="83" width="11" height="8" rx="3" fill="#2a2a2e" stroke="#77777f"/>
+        <circle cx="16" cy="56" r="2" fill="#4ade80"/>
+        <path d="M6 74 C0 96 30 104 18 118 C10 126 36 128 44 120" fill="none" stroke="#4a4a52" stroke-width="2.4" class="extra"/>
+      </g>
+    </svg>
+  </div>
+  <div class="bs-cases">
+    <div class="bs-case c2"><div class="stencil"><b id="bsCase2">Props</b><small id="bsCase2s">Stage left</small></div><i class="latch a"></i><i class="latch b"></i></div>
+    <div class="bs-case c1"><div class="stencil"><b id="bsCase1">Wardrobe</b><small id="bsCase1s">West 45th St.</small></div><i class="latch a"></i><i class="latch b"></i><i class="wheel a"></i><i class="wheel b"></i></div>
+  </div>
+  <div class="bs-floor"></div>
+  <div class="bs-cables"></div>
+  <div class="bs-curtain"><div class="bs-leg l"></div><div class="bs-leg r"></div><div class="bs-valance"></div></div>
+</div>
+<div class="bs-teaser" aria-hidden="true"><i></i></div>
+<button type="button" id="bsWindow" aria-haspopup="dialog" aria-label="Broadway Through the Years: today's featured production">
+  <span class="frame">
+    <span class="view">
+      <span class="imp"><span class="blade">IMPERIAL</span><span class="mq"><i>Imperial</i><b id="bsImp"></b></span></span>
+      <span class="mb"><span class="mq"><i>Music Box</i><b id="bsMb"></b></span></span>
+      <span class="street"></span>
+    </span>
+    <span class="mull"></span><span class="mull h"></span><span class="glass"></span>
+  </span>
+  <span class="sill"><span class="wcard" id="bsCard"></span></span>
+</button>
+<dialog id="bsAbout" aria-labelledby="bsAboutH"></dialog>
 <div class="wrap">
   <header>
-    <h1 class="marquee">Places, <span>Please</span></h1>
-    <p class="sub">Put every song, star, or show in its place.</p>
+    <h1 class="marquee">Type<span>cast</span></h1>
+    <p class="sub tagline">There’s a musical for that!</p>
+    <button type="button" class="bs-chip" id="bsChip" aria-haspopup="dialog"></button>
   </header>
   <main id="app"></main>
   <div id="live" class="sr" aria-live="polite"></div>
@@ -228,6 +296,8 @@
 <script src="hints.js"></script>
 <script src="hints-auto.js"></script>
 <script src="whys.js" async></script>
+<script src="marquee.js"></script>
+<script src="backstage.js"></script>
 <script>
 (function () {
   var TC = window.TC, app = document.getElementById('app'), live = document.getElementById('live');
@@ -254,6 +324,14 @@
   }
   var safe = false;      // no student mode (2026-12-04)
 
+  // line icons for the board buttons (gold, drawn by the page)
+  var ICONS = { shuffle: 'M3 7h3.5c2 0 3 1 4.2 2.7l2.6 4.6c1.2 1.7 2.2 2.7 4.2 2.7H21M3 17h3.5c1.3 0 2.2-.4 3-1.2M14 8.2c.8-.8 1.7-1.2 3-1.2H21M18.5 4.5 21 7l-2.5 2.5M18.5 14.5 21 17l-2.5 2.5',
+    clear: 'M20 12a8 8 0 0 1-14.3 4.9M4 12a8 8 0 0 1 14.3-4.9M18.6 3.6v3.6H15M5.4 20.4v-3.6H9',
+    bulb: 'M9.5 18h5M10.5 21h3M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.4 1.1 2.2h5c0-.8.4-1.6 1.1-2.2A6 6 0 0 0 12 3z',
+    ticket: 'M3.5 7h17v3.2a1.8 1.8 0 0 0 0 3.6V17h-17v-3.2a1.8 1.8 0 0 0 0-3.6zM14.5 7.5v1.5m0 2v2m0 2v1.5' };
+  function icon(n) { var NS = 'http' + ':/' + '/www.w3.org/2000/svg', sv = document.createElementNS(NS, 'svg'), pa = document.createElementNS(NS, 'path');
+    sv.setAttribute('viewBox', '0 0 24 24'); sv.setAttribute('aria-hidden', 'true'); sv.setAttribute('class', 'ico');
+    pa.setAttribute('d', ICONS[n]); sv.appendChild(pa); return sv; }
   function el(tag, attrs, kids) {
     var e = document.createElement(tag);
     for (var k in (attrs || {})) {
@@ -297,7 +375,7 @@
       list.appendChild(el('button', { class: 'pz', onclick: function () { start(p); } },
         [el('span', { text: label }), el('small', { text: TC.formats[p.format].name + (p.style === 'themed' ? ' · Special puzzle' : ' · Standard') })]));
     });
-    // Colleen 2026-12-03: the daily puzzles are the front page; everything else is on its own page (/places/?more)
+    // Colleen 2026-12-03: the daily puzzles are the front page; everything else is on its own page (/typecast/?more)
     if (!MORE) {
       app.appendChild(todayPanel());
       app.appendChild(el('a', { class: 'more-link', href: pageUrl(true) }, [el('b', { text: 'More puzzles \u2192' }), el('small', { text: 'Past days, practice puzzles and special puzzles' })]));
@@ -551,31 +629,29 @@
 
   function render(focusTile) {
     var p = S.p, f = S.f; app.innerHTML = '';
-    app.appendChild(el('div', { class: 'topline' }, [
-      el('button', { class: 'link', onclick: menu, text: '← All puzzles' }),
-      el('span', { class: 'tag', text: (S.daily ? 'No. ' + S.daily.no + ' · ' + S.daily.name + ' · ' : '') + f.name + ' · ' + p.type + (p.style === 'themed' ? ' · ★ Special' : '') })]));
+    // the board (Colleen's design 2026-12-04): a gold-framed panel; three pills on top, star dividers, a wide status pill, icon buttons.
+    // Everything here is real interface, drawn by the page (no pictures). Cards stay off-white.
+    var board = el('section', { class: 'board', 'aria-label': 'Puzzle' });
+    var star = function () { return el('div', { class: 'bdiv', 'aria-hidden': 'true' }, [el('i', { text: '✦' })]); };
+    board.appendChild(el('div', { class: 'bpills' }, [
+      el('button', { class: 'bpill', onclick: menu, text: '← All puzzles' }),
+      el('span', { class: 'bpill tag', text: (S.daily ? 'No. ' + S.daily.no + ' · ' + S.daily.name + ' · ' : '') + f.name + ' · ' + p.type + (p.style === 'themed' ? ' · ★ Special' : '') }),
+      el('span', { class: 'bpill', text: S.over ? (S.won ? 'Bravo!' : 'Final curtain') : 'Find ' + f.groups + ' groups of ' + f.size })]));
     // 2026-12-02 Colleen: a special puzzle must SAY it's special (she got one from "Surprise me" and couldn't tell)
-    if (S.preview) app.appendChild(el('p', { class: 'preview-note', role: 'note', text: 'Preview only: this game is not saved or counted.' }));
-    if (p.style === 'themed') app.appendChild(el('div', { class: 'theme', role: 'note' }, [
+    if (S.preview) board.appendChild(el('p', { class: 'preview-note', role: 'note', text: 'Preview only: this game is not saved or counted.' }));
+    if (p.style === 'themed') board.appendChild(el('div', { class: 'theme', role: 'note' }, [
       el('small', { class: 'ribbon', text: '★ Special puzzle ★' }),
       p.theme.revealBefore ? el('b', { text: p.theme.title }) : el('b', { text: 'Secret theme' }),
       el('span', { text: p.theme.revealBefore ? p.theme.description + ' Every group shares this theme on purpose.'
-                                              : 'Every group shares one theme. Can you name it? It\u2019s revealed at the end.' })]));
-    if (!S.over) app.appendChild(el('p', { class: 'hint', text: 'Find ' + f.groups + ' groups of ' + f.size + '.' }));
+                                              : 'Every group shares one theme. Can you name it? It’s revealed at the end.' })]));
     // Not a Theatre Kid (Colleen 2026-12-03): say that no theatre knowledge is needed
-    if (!S.over && S.p.knowledge === 'kid') app.appendChild(el('p', { class: 'kidnote', text: 'Every answer comes from a musical, but you can sort them with everyday knowledge, even if you\u2019ve never seen a musical in your life.' }));
-    // the stage: curtain at the top, the deck (solved rows + tiles), footlights, the audience
-    var deck = el('div', { class: 'deck' }, [
-      el('span', { class: 'edge up', 'aria-hidden': 'true', text: 'Upstage' }),
-      el('span', { class: 'edge sright', 'aria-hidden': 'true', text: 'Stage right' }),
-      el('span', { class: 'edge sleft', 'aria-hidden': 'true', text: 'Stage left' }),
-      el('span', { class: 'edge down', 'aria-hidden': 'true', text: 'Downstage' })]);
-    var lights = el('div', { class: 'footlights', 'aria-hidden': 'true' });
-    for (var L = 0; L < 7; L++) lights.appendChild(el('i'));
-    app.appendChild(el('div', { class: 'stage' }, [el('div', { class: 'valance', 'aria-hidden': 'true' }), deck, lights,
-      el('div', { class: 'house', 'aria-hidden': 'true', text: 'AUDIENCE' })]));
+    if (!S.over && S.p.knowledge === 'kid') board.appendChild(el('p', { class: 'kidnote', text: 'Every answer comes from a musical, but you can sort them with everyday knowledge, even if you’ve never seen a musical in your life.' }));
+    board.appendChild(star());
+    var deck = el('div', { class: 'deck' });
+    board.appendChild(deck);
     var solved = el('div', { class: 'solved' }); S.solved.forEach(function (g) { solved.appendChild(solvedRow(g)); }); S.fresh = [];
-    deck.insertBefore(solved, deck.lastChild);
+    deck.appendChild(solved);
+    app.appendChild(board);
 
     if (S.left.length) {
       var grid = el('div', { class: 'grid', role: 'group', 'aria-label': 'Tiles. Arrow keys move, Enter or Space selects.' });
@@ -591,19 +667,20 @@
         });
         grid.appendChild(b);
       });
-      deck.insertBefore(grid, deck.lastChild);
-      var hb = hintBox(); if (hb) app.appendChild(hb);
-      app.appendChild(el('div', { class: 'status ' + (S.msgClass || ''), text: S.msg }));
+      deck.appendChild(grid);
+      board.appendChild(star());
+      var hb = hintBox(); if (hb) board.appendChild(hb);
       var dots = el('div', { class: 'mistakes', 'aria-label': (f.mistakes - S.mistakes) + ' mistakes remaining' }, ['Mistakes left:']);
       for (var k = 0; k < f.mistakes; k++) dots.appendChild(el('span', { class: 'dot' + (k < S.mistakes ? ' used' : ''), 'aria-hidden': 'true' }));
-      app.appendChild(dots);
-      app.appendChild(el('div', { class: 'controls' }, [
-        el('button', { class: 'btn', onclick: function () { shuffle(S.left); S.msg = ''; render(); say('Shuffled.'); }, text: 'Shuffle' }),
-        el('button', { class: 'btn', onclick: function () { S.sel = []; S.msg = ''; render(); }, text: 'Deselect all', disabled: S.sel.length ? null : 'disabled' }),
+      board.appendChild(el('div', { class: 'bstatus' }, [el('div', { class: 'status ' + (S.msgClass || ''), text: S.msg }), dots]));
+      board.appendChild(star());
+      board.appendChild(el('div', { class: 'controls' }, [
+        el('button', { class: 'btn', onclick: function () { shuffle(S.left); S.msg = ''; render(); say('Shuffled.'); } }, [icon('shuffle'), 'Shuffle']),
+        el('button', { class: 'btn', onclick: function () { S.sel = []; S.msg = ''; render(); }, disabled: S.sel.length ? null : 'disabled' }, [icon('clear'), 'Deselect all']),
         S.p.type !== 'shows' ? el('button', { class: 'btn' + (S.titles ? ' on' : ''), 'aria-pressed': String(S.titles), title: 'Shows which musical each card comes from. Your result says you used it.',
-          onclick: function () { S.titles = !S.titles; if (S.titles) S.titlesUsed = true; S.msg = ''; render(); say(S.titles ? 'Show titles on.' : 'Show titles off.'); }, text: '🎭 ' + (S.titles ? 'Hide titles' : 'Show titles') }) : null,
-        el('button', { class: 'btn', onclick: useHint, text: '💡 Hint', title: 'Hints are free, but your result shows how many you used.', disabled: hintTarget() ? null : 'disabled' }),
-        el('button', { class: 'btn primary', onclick: submit, text: 'Submit', disabled: S.sel.length === f.size ? null : 'disabled' })]));
+          onclick: function () { S.titles = !S.titles; if (S.titles) S.titlesUsed = true; S.msg = ''; render(); say(S.titles ? 'Show titles on.' : 'Show titles off.'); } }, [icon('ticket'), S.titles ? 'Hide titles' : 'Show titles']) : null,
+        el('button', { class: 'btn', onclick: useHint, title: 'Hints are free, but your result shows how many you used.', disabled: hintTarget() ? null : 'disabled' }, [icon('bulb'), 'Hint']),
+        el('button', { class: 'btn primary', onclick: submit, disabled: S.sel.length === f.size ? null : 'disabled' }, ['Submit'])]));
       if (focusTile) { var again = [].filter.call(grid.children, function (b) { return b.getAttribute('data-t') === focusTile; })[0]; if (again) again.focus(); }
     }
     if (S.over) endScreen();
@@ -637,9 +714,9 @@
     var share = S.history.map(function (row) { return row.map(function (l) { return GLYPH[l]; }).join(''); }).join('\n');
     saveDaily(); savePreview();
     if (hintLine()) share += '\n' + hintLine();      // hints are free, but the result says so
-    var head = S.daily ? 'Places, Please No. ' + S.daily.no + ' \u00b7 ' + S.daily.name : 'Places, Please';
+    var head = S.daily ? 'Typecast No. ' + S.daily.no + ' \u00b7 ' + S.daily.name : 'Typecast';
     var textShare = S.history.map(function (row) { return row.map(function (l) { return TEXT_GLYPH[l]; }).join(''); }).join('\n') + (hintLine() ? '\n' + hintLine() : '');
-    var shareText = head + '\n' + textShare + '\nasl.cool/places';
+    var shareText = head + '\n' + textShare + '\nasl.cool/typecast';
     // the result as a PICTURE of colored stars (plain text can't color a star); text only where a picture can't be shared
     function starPicture(cb) {
       var rows = S.history, n = Math.max.apply(null, rows.map(function (r) { return r.length; }).concat([4])), cell = 56, pad = 28;
@@ -652,7 +729,7 @@
         x.closePath(); x.fillStyle = STAR_COLOR[l]; x.fill(); }); });
       x.fillStyle = '#c9bdd6'; x.font = '16px system-ui, sans-serif';
       if (hintLine()) x.fillText(hintLine(), cv.width / 2, 70 + rows.length * cell + 24);
-      x.fillText('asl.cool/places', cv.width / 2, cv.height - 16);
+      x.fillText('asl.cool/typecast', cv.width / 2, cv.height - 16);
       cv.toBlob(cb, 'image/png');
     }
     var copyBtn = el('button', { class: 'btn', text: 'Share my result', onclick: function () {
@@ -660,9 +737,9 @@
       var asText = function () { if (navigator.clipboard) navigator.clipboard.writeText(shareText).then(function () { done('Copied!'); }, function () { copyBtn.textContent = 'Could not copy'; }); else copyBtn.textContent = 'Could not copy'; };
       starPicture(function (blob) {
         if (!blob) return asText();
-        var file = new File([blob], 'places-please.png', { type: 'image/png' });
+        var file = new File([blob], 'typecast.png', { type: 'image/png' });
         if (navigator.canShare && navigator.canShare({ files: [file] }) && /Mobi|Android|iPhone|iPad/.test(navigator.userAgent)) {
-          navigator.share({ files: [file], text: head + ' \u00b7 asl.cool/places' }).then(function () { done('Shared!'); }, function () {});
+          navigator.share({ files: [file], text: head + ' \u00b7 asl.cool/typecast' }).then(function () { done('Shared!'); }, function () {});
         } else if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
           navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(function () { done('Picture copied!'); }, asText);
         } else asText();
@@ -690,7 +767,7 @@
   }
 
   // ---------- feedback: "Spot a mistake?" (sent to asl.cool, read by the puzzle maker; no names) ----------
-  var FEEDBACK_URL = '/places/feedback';
+  var FEEDBACK_URL = '/typecast/feedback';
   function feedbackBox(p) {
     var picked = [], kind = '', msg = el('p', { class: 'note', role: 'status' });
     var grp = el('select', { id: 'fb-group' }, [el('option', { value: '', text: 'The whole puzzle' })].concat(p.groups.map(function (g) {
@@ -731,13 +808,13 @@
   var scheduleLoaded = false;      // until the day's schedule arrives, empty days say "Loading…"
   function loadSchedule() {
     if (!/^https?:$/.test(location.protocol)) { scheduleLoaded = true; return; }
-    fetch('/places/schedule.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+    fetch('/typecast/schedule.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
       scheduleLoaded = true;
       if (!j || !j.days) { if (!S) menu(); return; } Object.keys(j.boards || {}).forEach(function (k) { TC.addBoard(j.boards[k]); });
       TC.calendar = j.days; if (!S) { var y = window.scrollY; menu(); window.scrollTo(0, y); }
     }).catch(function () { scheduleLoaded = true; if (!S) menu(); });
   }
-  // Preview: asl.cool/places/?play=<puzzle id> opens one board straight away (her calendar's "Play it" button). Nothing is saved.
+  // Preview: asl.cool/typecast/?play=<puzzle id> opens one board straight away (her calendar's "Play it" button). Nothing is saved.
   var PLAY = (location.search.match(/[?&]play=([\w-]+)/) || [])[1], PLAY_DAY = (location.search.match(/[?&]day=(\d{4}-\d{2}-\d{2})/) || [])[1];      // her calendar says which day she is testing
   var playP = PLAY && TC.puzzles.filter(function (p) { return p.id === PLAY; })[0];
   if (PLAY && !playP) { try { playP = TC.addBoard(JSON.parse(localStorage.getItem('places.board.' + PLAY) || 'null')); } catch (e) {} }      // a generated draft her calendar handed over

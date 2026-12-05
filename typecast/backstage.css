@@ -1,0 +1,386 @@
+/* Typecast: the backstage scene (Colleen's page design, 2026-12-04).
+   Separate layers behind the game, all decorative (aria-hidden) except the window, which is a real button:
+     #bs (fixed, behind everything)
+       .bs-wall      back wall + stage floor            (stays the same)
+       .bs-light     pipe, instruments, beams            (body.lights-off / lights-dim / lights-bows change it)
+       .bs-fly       fly rail with rope lines (right)
+       .bs-desk      stage manager's desk: script + headset (left)
+       .bs-cases     road cases; their stencils come from backstage.js (change on their own)
+       .bs-curtain   red velvet legs + top valance       (frames everything)
+     #bsWindow       the window onto West 45th Street; its marquees and window card rotate daily (backstage.js)
+     .wrap           the game: a flat, ordinary layer on top. Nothing functional is drawn into the scene.
+   Wide screens get the whole scene; narrower screens drop props in order (desk, cases, window, fly rail),
+   and phones keep only a theatrical header (valance, lights) and a small window button by the title. */
+
+:root {
+  --bw: 640px;                                   /* the game column */
+  --cw: clamp(16px, 5vw, 104px);                 /* curtain leg width */
+  --gut: calc((100vw - var(--bw)) / 2);          /* room beside the game */
+  --pw: calc(var(--gut) - var(--cw) - 34px);     /* room for a prop */
+  --velvet: #8e1526;
+}
+@media (min-width: 1000px) { :root { --bw: 720px; } }
+@media (min-width: 1240px) { :root { --bw: 760px; } }
+
+body { background: #0d0a0e; }
+.wrap { position: relative; z-index: 2; max-width: var(--bw); padding-top: 64px; }
+@media (min-width: 1000px) {
+  .tile { min-height: 92px; font-size: 16.5px; }
+  .tile.long { font-size: 14.5px; }
+  .grid.c4 .tile { font-size: 15.5px; } .grid.c4 .tile.long { font-size: 13.5px; }
+}
+@media (min-width: 1240px) { .tile { min-height: 100px; font-size: 17.5px; } .grid.c4 .tile { font-size: 16.5px; } }
+.sub.tagline { font-family: var(--serif); font-style: italic; color: var(--gold); font-size: 17px; }
+.sub.tagline + .sub { margin-top: 2px; }
+
+#bs { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+#bs > div, #bs svg { position: absolute; }
+
+/* ---------- the wall and the floor ---------- */
+.bs-wall { inset: 0;
+  background:
+    radial-gradient(ellipse 46% 60% at 50% 42%, rgba(255,214,150,.07), transparent 70%),
+    linear-gradient(to bottom, transparent 82%, rgba(0,0,0,.55) 82.2%, transparent 83.5%),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.028) 0 1px, transparent 1px 21px),
+    linear-gradient(to bottom, #171117 0%, #120d12 60%, #0b080b 82%, #1a1613 82%, #120f0d 100%); }
+.bs-wall::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 18%;   /* floor boards */
+  background: repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0 1px, transparent 1px 64px),
+              linear-gradient(to bottom, rgba(0,0,0,.5), transparent 40%); }
+.bs-wall::after { content: ""; position: absolute; left: 8%; right: 8%; bottom: 7%; height: 3px;       /* glow-tape line */
+  background: repeating-linear-gradient(90deg, rgba(207,232,107,.55) 0 18px, transparent 18px 140px); opacity: .55; }
+
+/* ---------- lights ---------- */
+.bs-light { left: 0; right: 0; top: 0; height: 100%; }
+.bs-pipe { position: absolute; left: 0; right: 0; top: 50px; height: 7px; border-radius: 4px;
+  background: linear-gradient(#77737a, #3b383e 60%, #222024); box-shadow: 0 2px 4px rgba(0,0,0,.6); }
+.bs-inst { position: absolute; top: 52px; width: 30px; height: 42px; margin-left: -15px; transform-origin: 50% 0; }
+.bs-inst i { position: absolute; }
+.bs-inst .yoke { left: 4px; right: 4px; top: 0; height: 18px; border: 3px solid #2c2a2f; border-top-width: 4px; border-radius: 2px 2px 6px 6px; }
+.bs-inst .body { left: 5px; top: 8px; width: 20px; height: 30px; border-radius: 4px 4px 7px 7px;
+  background: linear-gradient(90deg, #1d1b1f, #4a474e 45%, #232125); box-shadow: inset 0 -3px 0 #121013; }
+.bs-inst .lens { left: 7px; bottom: 0; width: 16px; height: 7px; border-radius: 50%;
+  background: radial-gradient(#fff6dc, #ffd98c 55%, #b8822f); box-shadow: 0 2px 12px 3px rgba(255,214,140,.7); }
+.bs-beam { position: absolute; top: 90px; width: 360px; height: calc(100% - 90px); margin-left: -180px;
+  clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%);
+  background: linear-gradient(to bottom, rgba(255,226,170,.17), rgba(255,226,170,.06) 55%, transparent 85%);
+  mix-blend-mode: screen; filter: blur(5px); transform-origin: 50% 0; }
+.bs-beam.cool { background: linear-gradient(to bottom, rgba(160,190,255,.14), rgba(160,190,255,.04) 55%, transparent 85%); }
+.bs-haze { position: absolute; inset: 0;
+  background: radial-gradient(ellipse 80% 30% at 50% 30%, rgba(255,230,190,.035), transparent 70%); }
+body.lights-dim .bs-beam { opacity: .45; } body.lights-dim .bs-inst .lens { opacity: .6; }
+body.lights-off .bs-beam, body.lights-off .bs-haze { opacity: 0; } body.lights-off .bs-inst .lens { background: #3a352e; box-shadow: none; }
+body.lights-bows .bs-beam { opacity: 1.6; filter: blur(3px) brightness(1.4); }
+.bs-beam, .bs-inst .lens { transition: opacity .8s, filter .8s; }
+
+/* ---------- curtains ---------- */
+.bs-curtain { inset: 0; }
+.bs-leg { position: absolute; top: 0; bottom: 0; width: var(--cw);
+  background:
+    linear-gradient(to bottom, rgba(0,0,0,.45), transparent 16%, transparent 78%, rgba(0,0,0,.6)),
+    repeating-linear-gradient(90deg, #3c0710 0, #6e0f1d 14%, #a51b30 28%, #c4283e 34%, #8e1526 48%, #560b16 70%, #3c0710 100%) 0 0 / 46px 100%;
+  box-shadow: 0 0 40px 14px rgba(0,0,0,.65); }
+.bs-leg.l { left: 0; } .bs-leg.r { right: 0; }
+.bs-leg.l::after, .bs-leg.r::after { content: ""; position: absolute; top: 0; bottom: 0; width: 18px;
+  background: linear-gradient(90deg, rgba(0,0,0,.5), transparent); }
+.bs-leg.l::after { right: -18px; } .bs-leg.r::after { left: -18px; transform: scaleX(-1); }
+.bs-valance { position: absolute; left: 0; right: 0; top: 0; height: 44px; z-index: 2;
+  background:
+    linear-gradient(to bottom, rgba(0,0,0,.35), transparent 40%, rgba(0,0,0,.3)),
+    repeating-linear-gradient(90deg, #4a0912 0, #9a1a2d 30%, #c4283e 42%, #7c1222 65%, #4a0912 100%) 0 0 / 34px 100%;
+  box-shadow: 0 6px 16px rgba(0,0,0,.6); }
+.bs-valance::after { content: ""; position: absolute; left: 0; right: 0; bottom: -9px; height: 10px;   /* gold fringe */
+  background: repeating-linear-gradient(90deg, #e2bf68 0 2px, #9c7a2c 2px 3px, transparent 3px 4px);
+  -webkit-mask: linear-gradient(#000 60%, transparent); mask: linear-gradient(#000 60%, transparent); }
+
+/* ---------- fly rail (right side) ---------- */
+.bs-fly { top: 44px; bottom: 0; right: calc(var(--cw) + 14px); width: clamp(40px, calc(var(--pw) * .55), 132px); }
+.bs-fly .ropes { position: absolute; top: 0; bottom: 18%; left: 10%; right: 10%;
+  background: repeating-linear-gradient(90deg, transparent 0 9px, #8a7656 9px 10px, #c9b48a 10px 12px, #6c5b40 12px 13px, transparent 13px 22px);
+  -webkit-mask: linear-gradient(to bottom, transparent, #000 12%); mask: linear-gradient(to bottom, transparent, #000 12%); }
+.bs-fly .rail { position: absolute; left: 0; right: 0; bottom: 30%; height: 12px; border-radius: 3px;
+  background: linear-gradient(#5a554f, #2b2724 70%); box-shadow: 0 3px 6px rgba(0,0,0,.7); }
+.bs-fly .locks { position: absolute; left: 6%; right: 6%; bottom: calc(30% + 12px); height: 26px;
+  background: repeating-linear-gradient(90deg, transparent 0 4px, #d2c3a3 4px 6px, #1d1b1c 6px 18px, transparent 18px 22px); opacity: .9; }
+.bs-fly .tape { position: absolute; left: 8%; right: 8%; bottom: calc(30% + 40px); height: 10px;
+  background: repeating-linear-gradient(90deg, #f5eee2 0 18px, transparent 18px 22px); opacity: .75;
+  font: 700 7px/10px var(--sans); color: #222; letter-spacing: .1em; }
+.bs-fly .bags { position: absolute; left: 14%; bottom: 8%; width: 70%; height: 16%;
+  background:
+    radial-gradient(ellipse 22% 40% at 18% 70%, #6b5a3d 0 60%, transparent 62%),
+    radial-gradient(ellipse 22% 40% at 50% 74%, #5d4e35 0 60%, transparent 62%),
+    radial-gradient(ellipse 22% 40% at 82% 70%, #6b5a3d 0 60%, transparent 62%); }
+
+/* ---------- stage manager's desk (left, bottom) ---------- */
+.bs-desk { left: calc(var(--cw) + 8px); bottom: 0; width: clamp(170px, calc(var(--pw) + 20px), 360px); height: 240px; }
+.bs-desk .top { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; border-radius: 4px 4px 0 0;
+  background: linear-gradient(#2a2420, #1a1613 30%, #0e0c0b); box-shadow: 0 -2px 0 #3d342c inset, 0 -10px 30px rgba(0,0,0,.6); }
+.bs-desk .lamp { position: absolute; left: 38%; bottom: 30px; width: 90%; height: 190px; margin-left: -45%;
+  background: radial-gradient(ellipse 50% 55% at 50% 78%, rgba(170,195,255,.30), transparent 72%); }
+.bs-desk svg { left: 2%; bottom: 22px; width: 98%; height: auto; overflow: visible; }
+
+/* ---------- road cases (right, bottom) ---------- */
+.bs-cases { right: calc(var(--cw) + 10px); bottom: 0; width: clamp(150px, var(--pw), 300px); height: 250px; }
+.bs-case { position: absolute; border-radius: 5px; color: rgba(245,238,226,.82);
+  background:
+    linear-gradient(90deg, #9a9ca0 0 5px, transparent 5px calc(100% - 5px), #9a9ca0 calc(100% - 5px)),
+    linear-gradient(#a3a5a9 0 5px, transparent 5px calc(100% - 5px), #8d8f93 calc(100% - 5px)),
+    repeating-linear-gradient(45deg, rgba(255,255,255,.02) 0 2px, transparent 2px 5px),
+    linear-gradient(#232226, #141316);
+  box-shadow: 0 8px 18px rgba(0,0,0,.7); }
+.bs-case::before, .bs-case::after { content: ""; position: absolute; top: 4px; width: 14px; height: 14px; border-radius: 3px;   /* corner caps */
+  background: radial-gradient(circle at 40% 40%, #e8e8ea, #8f9095 60%, #5e5f63); box-shadow: 0 0 0 1px #3b3b3f; }
+.bs-case::before { left: 4px; } .bs-case::after { right: 4px; }
+.bs-case .stencil { position: absolute; left: 10%; right: 10%; top: 26%; text-align: center; text-transform: uppercase;
+  font-family: "Stencil", "Stencil Std", "Arial Black", Impact, sans-serif; letter-spacing: .12em; line-height: 1.15;
+  opacity: .78; filter: blur(.2px); }
+.bs-case .stencil b { display: block; font-weight: 900; font-size: clamp(11px, 1.15vw, 16px); }
+.bs-case .stencil small { display: block; font-size: clamp(7px, .62vw, 9px); letter-spacing: .2em; margin-top: 3px; }
+.bs-case .latch { position: absolute; bottom: 12px; width: 18px; height: 10px; border-radius: 2px;
+  background: linear-gradient(#d9dadc, #7d7e82); }
+.bs-case .latch.a { left: 22%; } .bs-case .latch.b { right: 22%; }
+.bs-case .wheel { position: absolute; bottom: -12px; width: 16px; height: 16px; border-radius: 50%; background: #0a0a0a; border: 3px solid #333; }
+.bs-case .wheel.a { left: 10%; } .bs-case .wheel.b { right: 10%; }
+.bs-case.c1 { left: 0; right: 0; bottom: 14px; height: 120px; }
+.bs-case.c2 { left: 9%; right: 16%; bottom: 140px; height: 84px; }
+.bs-case.c2 .wheel { display: none; }
+.bs-case.c2 .stencil { top: 22%; }
+
+/* ---------- the window onto West 45th Street (a real button: Broadway Through the Years) ---------- */
+#bsWindow { position: fixed; z-index: 1; left: calc(var(--cw) + 18px); top: 108px;
+  width: clamp(150px, var(--pw), 250px); padding: 0; border: 0; background: none; cursor: pointer; color: inherit; text-align: left; }
+#bsWindow .frame { display: block; position: relative; aspect-ratio: 4 / 5; border-radius: 3px; padding: 9px;
+  background: linear-gradient(#3b302a, #241c18); box-shadow: 0 10px 30px rgba(0,0,0,.7), inset 0 0 0 2px #4b3d34; }
+#bsWindow .view { display: block; position: absolute; inset: 9px; overflow: hidden; border-radius: 1px;
+  background: radial-gradient(ellipse 70% 30% at 70% 72%, rgba(255,150,90,.35), transparent 70%),
+    radial-gradient(circle, rgba(255,255,255,.55) 0 .6px, transparent 1px) 0 0 / 23px 17px,
+    linear-gradient(to bottom, #0b1330 0%, #1d1a3e 40%, #4a2846 70%, #120e18 71%); }
+/* across the street: the Music Box (columns, its own small marquee) and the Imperial (a tall blade sign) */
+#bsWindow .mb { position: absolute; left: 4%; width: 52%; top: 22%; bottom: 29%;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 14%, rgba(255,240,215,.16) 14% 18%, transparent 18% 25%),
+    linear-gradient(#5e4f45, #463a33); border-top: 4px solid #6f5e51; }
+#bsWindow .imp { position: absolute; right: 2%; width: 40%; top: 10%; bottom: 29%;
+  background: repeating-linear-gradient(0deg, transparent 0 9px, rgba(255,220,150,.22) 9px 11px, transparent 11px 14px),
+              linear-gradient(#3b3138, #2a2229); }
+#bsWindow .blade { position: absolute; right: 30%; top: 4%; width: 15%; height: 54%; border-radius: 2px;
+  background: #1a1016; border: 1.5px solid #e9c873; box-shadow: 0 0 10px rgba(255,200,110,.6);
+  writing-mode: vertical-rl; text-orientation: upright; font: 800 7px/1 var(--sans); letter-spacing: -.5px;
+  color: #ffe3a1; text-shadow: 0 0 4px #ffb84a; display: flex; align-items: center; justify-content: center; }
+#bsWindow .mq { position: absolute; left: -4%; right: -4%; height: 23%; border-radius: 2px;
+  background: #140f12; border: 1.5px solid #f1d28a;
+  box-shadow: 0 0 0 2px rgba(255,214,140,.25), 0 0 14px rgba(255,200,110,.55);
+  display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; overflow: hidden; }
+#bsWindow .mb .mq { top: -2%; }
+#bsWindow .imp .mq { top: 58%; }
+#bsWindow .mq::before { content: ""; position: absolute; inset: 1px;
+  background: radial-gradient(circle, #ffe7a6 0 1px, transparent 1.4px) 0 0 / 5px 5px; opacity: .55;
+  -webkit-mask: linear-gradient(#000 0 2px, transparent 2px calc(100% - 2px), #000 calc(100% - 2px));
+  mask: linear-gradient(#000 0 2px, transparent 2px calc(100% - 2px), #000 calc(100% - 2px)); }
+#bsWindow .mq i { font-style: normal; font: 800 6px/1.1 var(--sans); letter-spacing: .14em; color: #f1d28a; text-transform: uppercase; }
+#bsWindow .mq b { font: 700 8px/1.05 var(--serif); color: #fff3d6; text-transform: uppercase; letter-spacing: .03em;
+  padding: 0 4px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#bsWindow .street { position: absolute; left: 0; right: 0; bottom: 0; height: 29%;
+  background:
+    linear-gradient(90deg, transparent 8%, rgba(255,210,90,.7) 8% 26%, transparent 26% 60%, rgba(255,80,60,.55) 60% 72%, transparent 72%) 0 62% / 100% 2px no-repeat,
+    linear-gradient(#1c1820, #0d0b10); }
+#bsWindow .street::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: #2e2a30; }
+#bsWindow .glass { position: absolute; inset: 9px; pointer-events: none;
+  background: linear-gradient(125deg, rgba(255,255,255,.10), transparent 30%, transparent 70%, rgba(255,255,255,.05)); }
+#bsWindow .mull { position: absolute; left: 50%; top: 9px; bottom: 9px; width: 6px; margin-left: -3px; background: #2f2520; }
+#bsWindow .mull.h { left: 9px; right: 9px; top: 46%; bottom: auto; width: auto; height: 6px; margin: 0; }
+#bsWindow .sill { display: block; position: relative; height: 16px; margin: 0 -10px; border-radius: 2px;
+  background: linear-gradient(#4b3d34, #2a211c); box-shadow: 0 6px 12px rgba(0,0,0,.6); }
+/* the window card leaning on the sill: the featured production (her picture when she has one, else our own card) */
+#bsWindow .wcard { position: absolute; right: 9%; bottom: 8px; width: 23%; aspect-ratio: 3 / 4.2; transform: rotate(3deg);
+  border-radius: 2px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,.65); border: 2px solid #f3ead8;
+  display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 3px; }
+#bsWindow .wcard img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#bsWindow .wcard b { font: 700 clamp(7px, .62vw, 9px)/1.05 var(--serif); text-transform: uppercase; letter-spacing: .04em; }
+#bsWindow .wcard small { font: 600 5px/1.2 var(--sans); letter-spacing: .12em; text-transform: uppercase; margin-top: 3px; opacity: .85; }
+#bsWindow:hover .frame, #bsWindow:focus-visible .frame { box-shadow: 0 10px 30px rgba(0,0,0,.7), inset 0 0 0 2px #d9b45b; }
+#bsWindow:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
+
+/* the small window button by the title (when the window itself has no room) */
+.bs-chip { display: none; align-items: center; gap: 8px; margin: 10px auto 0; padding: 5px 12px 5px 5px; border-radius: 999px;
+  border: 1px solid rgba(217,180,91,.55); background: rgba(20,15,20,.7); color: var(--dim); font-size: 12px; max-width: 100%; }
+.bs-chip .mini { flex: none; width: 22px; height: 30px; border-radius: 2px; border: 1.5px solid #f3ead8; overflow: hidden;
+  display: flex; align-items: center; justify-content: center; font: 700 5px/1 var(--serif); text-transform: uppercase; position: relative; }
+.bs-chip .mini img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.bs-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bs-chip b { color: var(--gold); font-weight: 600; }
+
+/* ---------- the pop-up ---------- */
+#bsAbout { max-width: min(440px, calc(100vw - 32px)); border: 1px solid var(--gold); border-radius: 14px; padding: 0;
+  background: #1b161e; color: var(--text); box-shadow: 0 20px 60px rgba(0,0,0,.8); }
+#bsAbout::backdrop { background: rgba(5,3,6,.7); }
+#bsAbout .in { padding: 20px 22px 18px; display: grid; gap: 10px; }
+#bsAbout h2 { font-family: var(--serif); font-weight: normal; font-size: 22px; margin: 0; color: var(--gold); }
+#bsAbout p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--dim); }
+#bsAbout .feat { display: flex; gap: 14px; align-items: center; padding: 12px; border-radius: 10px; background: rgba(255,255,255,.05); }
+#bsAbout .card { flex: none; width: 72px; aspect-ratio: 3 / 4.2; border-radius: 3px; border: 2px solid #f3ead8; overflow: hidden; position: relative;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 4px; }
+#bsAbout .card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#bsAbout .card b { font: 700 10px/1.05 var(--serif); text-transform: uppercase; }
+#bsAbout .t { font-family: var(--serif); font-size: 20px; color: var(--text); }
+#bsAbout dl { margin: 4px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: 13px; }
+#bsAbout dt { color: var(--dim); } #bsAbout dd { margin: 0; }
+#bsAbout a { color: var(--gold); }
+#bsAbout .fine { font-size: 12px; }
+#bsAbout .close { justify-self: end; }
+
+/* ---------- smaller screens: drop props in order, never shrink the whole picture ---------- */
+@media (max-width: 1399px) { .bs-desk svg .extra { display: none; } }
+@media (max-width: 1239px) { .bs-desk, .bs-cases, #bsWindow { display: none; } .bs-chip { display: inline-flex; } }
+@media (max-width: 999px) { .bs-fly { display: none; } }
+@media (max-width: 999px), (max-height: 560px) {
+  .bs-beam { width: 240px; margin-left: -120px; }
+}
+@media (max-width: 760px) {
+  :root { --cw: 10px; }
+  .bs-leg { box-shadow: 0 0 16px 4px rgba(0,0,0,.6); }
+  .bs-valance { height: 30px; }
+  .bs-pipe { top: 34px; height: 5px; }
+  .bs-inst { top: 35px; transform: scale(.62) !important; }
+  .bs-beam { top: 58px; height: 460px; opacity: .75; }
+  .bs-inst.wide, .bs-beam.wide { display: none; }
+  .bs-wall::after { display: none; }
+  .wrap { padding-top: 76px; }
+}
+@media (max-height: 640px) and (min-width: 1240px) { #bsWindow { top: 96px; width: clamp(140px, var(--pw), 200px); } .bs-desk { height: 180px; } }
+@media (prefers-reduced-motion: reduce) { .bs-beam, .bs-inst .lens { transition: none; } }
+
+/* ---------- the board (Colleen's design, 2026-12-04): gold frame, burgundy panel, pills, star dividers; off-white cards ---------- */
+.board { position: relative; margin: 6px 0 0; padding: 16px 16px 18px; border-radius: 22px;
+  background:
+    linear-gradient(115deg, rgba(120,16,34,.55) 0 7%, transparent 7.2%) top left / 50% 40% no-repeat,
+    linear-gradient(245deg, rgba(120,16,34,.55) 0 7%, transparent 7.2%) top right / 50% 40% no-repeat,
+    radial-gradient(ellipse 80% 50% at 50% 0, rgba(130,24,46,.35), transparent 70%),
+    linear-gradient(#2a0c16, #170810);
+  border: 3px solid #c9a24a;
+  box-shadow: 0 0 0 1px #5a3f12, inset 0 0 0 3px #1c0a11, inset 0 0 0 4.5px rgba(217,180,91,.5), 0 20px 60px rgba(0,0,0,.75); }
+.bpills { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 10px; align-items: stretch; }
+.bpill { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 38px; padding: 6px 12px; border-radius: 999px;
+  border: 1.5px solid #d9b45b; background: linear-gradient(#3b1522, #210a12); color: #f3e6c8; font-size: 13.5px; line-height: 1.2;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 2px 6px rgba(0,0,0,.5); }
+button.bpill { font: inherit; font-size: 13.5px; cursor: pointer; }
+button.bpill:hover { background: linear-gradient(#4a1b2b, #2a0d17); }
+.bpill.tag { color: #d9c9a8; text-transform: none; }
+.bdiv { display: flex; align-items: center; gap: 10px; margin: 12px 4px; color: #e2bf68; font-size: 14px; line-height: 1; }
+.bdiv::before, .bdiv::after { content: ""; flex: 1; height: 1.5px; }
+.bdiv::before { background: linear-gradient(90deg, transparent, #d9b45b); } .bdiv::after { background: linear-gradient(90deg, #d9b45b, transparent); }
+.bdiv i { font-style: normal; text-shadow: 0 0 6px rgba(255,210,120,.7); }
+.board .deck { padding: 2px 4px; background: none; border: 0; border-radius: 0; box-shadow: none; }
+.board .deck .tile::before, .board .deck .tile::after { display: none; }
+.board .deck .tile { border-radius: 10px; background: #f5eee2; border: 2px solid #e4d6bd;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.7), 0 3px 0 #8f7a5c, 0 6px 12px rgba(0,0,0,.45); }
+.board .deck .tile:hover { background: #fbf5ea; }
+.board .deck .tile[aria-pressed="true"] { background: #fff8e8; border-color: #d9b45b;
+  box-shadow: 0 0 0 2px #d9b45b, 0 0 22px 6px rgba(255,220,140,.35); transform: translateY(-2px); }
+.board .solved .row { border-radius: 10px; }
+.board .preview-note, .board .theme, .board .kidnote { margin: 12px 0 0; }
+.board .clue { margin: 0 0 10px; background: rgba(0,0,0,.2); }
+.bstatus { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 52px; padding: 8px 14px;
+  border-radius: 999px; border: 1.5px solid #d9b45b; background: linear-gradient(#3b1522, #210a12); box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
+.bstatus .status { margin: 0; min-height: 0; font-weight: 600; } .bstatus .status:empty { display: none; }
+.bstatus .mistakes { margin: 0; color: #e7d7b5; }
+.bstatus .dot { background: #f5eee2; } .bstatus .dot.used { border-color: #8b6f3a; }
+.board .controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.board .controls .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; flex: 1 1 0; min-width: max-content;
+  border-radius: 14px; padding: 10px 14px; border: 1.5px solid #d9b45b; background: linear-gradient(#3b1522, #210a12); color: #f3e3b5;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 2px 6px rgba(0,0,0,.5); }
+.board .controls .btn:hover:not(:disabled) { background: linear-gradient(#4a1b2b, #2a0d17); }
+.board .controls .btn.on { background: linear-gradient(#5a2232, #34101c); box-shadow: 0 0 0 2px rgba(217,180,91,.5); }
+.board .controls .btn.primary { background: linear-gradient(#f3d27a, #c99a35); color: #2a0c16; border-color: #f6dd96; font-weight: 800; }
+.board .controls .btn.primary:disabled { opacity: .45; }
+.ico { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+/* the menu panels in the same burgundy and gold */
+.panel { background: linear-gradient(#25101a, #170a10); border-color: rgba(217,180,91,.42); }
+@media (max-width: 560px) {
+  .board { padding: 12px 10px 14px; border-radius: 18px; }
+  .bpills { gap: 6px; grid-template-columns: .8fr 1.4fr .9fr; }
+  .bpill, button.bpill { font-size: 11.5px; padding: 5px 7px; min-height: 34px; }
+  .bdiv { margin: 10px 2px; }
+  .board .controls { gap: 6px; flex-wrap: nowrap; }
+  .board .controls .btn { flex-direction: column; gap: 3px; min-width: 0; padding: 7px 3px; font-size: 11px; line-height: 1.1; border-radius: 12px; }
+  .board .controls .btn.primary { font-size: 13px; }
+}
+
+/* ---------- picture slots (her layer package): typecast/backstage/<file>. backstage.js adds body.has-<name> once a picture loads;
+   until then the drawn version above shows. Functional interface is never a picture. ---------- */
+.bs-script, .bs-headset, .bs-floor, .bs-cables { display: none; background: center / contain no-repeat; }
+body.has-wall .bs-wall { background: url(backstage/01-backstage-wall.webp) center top / cover no-repeat; }
+body.has-wall .bs-wall::after { display: none; }
+body.has-wall .bs-fly { display: none; }                                    /* the wall picture has the fly system */
+body.has-floor .bs-floor { display: block; left: 0; right: 0; bottom: 0; height: 20%; background: url(backstage/02-floor.webp) center top / cover no-repeat; }
+body.has-floor .bs-wall::before { display: none; }
+body.has-street #bsWindow .view { background: url(backstage/03-street.webp) center / cover no-repeat; }
+body.has-street #bsWindow .mb, body.has-street #bsWindow .imp { background: none; border: 0; }
+body.has-street #bsWindow .blade { display: none; }
+body.has-frame #bsWindow .frame { background: none; box-shadow: none; }
+body.has-frame #bsWindow .frame::after { content: ""; position: absolute; inset: -4%; background: url(backstage/05-window-frame.png) center / 100% 100% no-repeat; pointer-events: none; }
+body.has-frame #bsWindow .mull, body.has-frame #bsWindow .glass { display: none; }
+body.has-curtain-left .bs-leg.l { background: url(backstage/06-curtain-left.png) right top / auto 100% no-repeat; box-shadow: none; width: calc(var(--cw) * 1.9); }
+body.has-curtain-right .bs-leg.r { background: url(backstage/07-curtain-right.png) left top / auto 100% no-repeat; box-shadow: none; width: calc(var(--cw) * 1.9); }
+body.has-curtain-left .bs-leg.l::after, body.has-curtain-right .bs-leg.r::after { display: none; }
+body.has-curtain-top .bs-valance { background: url(backstage/08-curtain-top.png) center top / auto 100% repeat-x; box-shadow: none; height: 64px; }
+body.has-curtain-top .bs-valance::after { display: none; }
+body.has-light .bs-inst { width: 54px; height: 62px; margin-left: -27px; background: url(backstage/09-light.png) center top / contain no-repeat; }
+body.has-light .bs-inst i { display: none; }
+body.has-beam .bs-beam { clip-path: none; filter: none; background: url(backstage/10-beam.png) center top / 100% 100% no-repeat; }
+body.has-case-1 .bs-case.c1, body.has-case-2 .bs-case.c2 { box-shadow: none; }
+body.has-case-1 .bs-case.c1 { background: url(backstage/11-road-case-1.png) center bottom / 100% 100% no-repeat; }
+body.has-case-2 .bs-case.c2 { background: url(backstage/11-road-case-2.png) center bottom / 100% 100% no-repeat; }
+body.has-case-1 .bs-case.c1 > i, body.has-case-1 .bs-case.c1::before, body.has-case-1 .bs-case.c1::after,
+body.has-case-2 .bs-case.c2 > i, body.has-case-2 .bs-case.c2::before, body.has-case-2 .bs-case.c2::after { display: none; }
+body.has-script .bs-script { display: block; position: absolute; left: 0; bottom: 30px; width: 70%; height: 150px; background-image: url(backstage/12-script.png); }
+body.has-script .draw-script { display: none; }
+body.has-headset .bs-headset { display: block; position: absolute; right: 0; bottom: 40px; width: 34%; height: 120px; background-image: url(backstage/13-headset.png); }
+body.has-headset .draw-headset { display: none; }
+body.has-cables .bs-cables { display: block; left: 30%; right: 30%; bottom: 0; height: 9%; background-image: url(backstage/14-cables.png); background-position: center bottom; }
+@media (max-width: 1239px) { body.has-cables .bs-cables { display: none; } }
+
+/* ---------- the teaser (top curtain), 2026-12-04 Colleen: "i don't like the teaser cutting a straight line through the title text".
+   It scrolls away with the page (never over the title) and hangs in swags, not a straight edge. ---------- */
+.bs-valance { display: none; }
+.bs-teaser { position: absolute; left: 0; right: 0; top: 0; height: 58px; z-index: 3; pointer-events: none;
+  filter: drop-shadow(0 2px 0 #d9b45b) drop-shadow(0 3px 0 #8a6a24) drop-shadow(0 8px 10px rgba(0,0,0,.65)); }
+.bs-teaser i { position: absolute; inset: 0;
+  background:
+    linear-gradient(to bottom, rgba(0,0,0,.4), transparent 45%, rgba(0,0,0,.35)),
+    repeating-linear-gradient(90deg, #4a0912 0, #9a1a2d 30%, #c4283e 42%, #7c1222 65%, #4a0912 100%) 0 0 / 34px 100%;
+  -webkit-mask: linear-gradient(#000 0 36px, transparent 36px), radial-gradient(ellipse 50% 22px at 50% 36px, #000 97%, transparent 100%) 0 0 / 120px 58px repeat-x;
+          mask: linear-gradient(#000 0 36px, transparent 36px), radial-gradient(ellipse 50% 22px at 50% 36px, #000 97%, transparent 100%) 0 0 / 120px 58px repeat-x; }
+.bs-pipe { top: 6px; } .bs-inst { top: 8px; } .bs-beam { top: 46px; height: calc(100% - 46px); }
+.wrap { padding-top: 74px; }
+@media (max-width: 760px) {
+  .bs-teaser { height: 44px; }
+  .bs-teaser i { -webkit-mask: linear-gradient(#000 0 26px, transparent 26px), radial-gradient(ellipse 50% 18px at 50% 26px, #000 97%, transparent 100%) 0 0 / 84px 44px repeat-x;
+                         mask: linear-gradient(#000 0 26px, transparent 26px), radial-gradient(ellipse 50% 18px at 50% 26px, #000 97%, transparent 100%) 0 0 / 84px 44px repeat-x; }
+  .bs-pipe { top: 4px; } .bs-inst { top: 5px; } .bs-beam { top: 30px; }
+  .wrap { padding-top: 60px; }
+}
+
+/* ---------- warmth (2026-12-04 Colleen: "this got very sterile looking"): velvet, metallic gold, paper cards, stronger light ---------- */
+:root { --grain: url("data:image/svg+xml,%3Csvg xmlns='http:%2F%2Fwww.w3.org%2F2000%2Fsvg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  --grain2: url("data:image/svg+xml,%3Csvg xmlns='http:%2F%2Fwww.w3.org%2F2000%2Fsvg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45  0 0 0 0 .35  0 0 0 0 .2  0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  --goldedge: linear-gradient(135deg, #7a5a1c, #f3d98b 22%, #a67c2e 45%, #f6e2a1 66%, #8a6a24 85%, #e9c873); }
+.board { border: 3px solid transparent;
+  background:
+    var(--grain) 0 0 / 160px 160px,
+    radial-gradient(ellipse 70% 38% at 50% 0, rgba(255,196,140,.16), transparent 70%),
+    radial-gradient(ellipse 120% 80% at 50% 50%, transparent 55%, rgba(0,0,0,.45)),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.16) 0, rgba(255,255,255,.03) 22px, rgba(0,0,0,.16) 44px),
+    linear-gradient(#3a0f1d, #220913) padding-box,
+    var(--goldedge) border-box;
+  background-blend-mode: soft-light, normal, normal, normal, normal, normal; }
+.bpill, .bstatus, .board .controls .btn:not(.primary) { border-color: transparent;
+  background: radial-gradient(ellipse 80% 70% at 50% 0, rgba(255,210,160,.12), transparent 70%) padding-box,
+              linear-gradient(#45182a, #250b15) padding-box, var(--goldedge) border-box; }
+.board .controls .btn.primary { background: linear-gradient(#f6dc8c, #d4a443 55%, #b98a2c); box-shadow: 0 0 14px rgba(255,210,120,.35), inset 0 1px 0 rgba(255,255,255,.5); }
+.board .deck .tile { background: var(--grain2) 0 0 / 160px 160px, linear-gradient(#fbf7ef, #f3ebdc);
+  border-color: #d8c6a2; }
+.board .deck .tile:hover { background: var(--grain2) 0 0 / 160px 160px, linear-gradient(#fffcf6, #f7f0e3); }
+.board .deck .tile[aria-pressed="true"] { background: var(--grain2) 0 0 / 160px 160px, linear-gradient(#fff6dc, #f7e4b4); }
+.bs-beam { background: linear-gradient(to bottom, rgba(255,222,160,.26), rgba(255,222,160,.09) 55%, transparent 88%); }
+.bs-beam.cool { background: linear-gradient(to bottom, rgba(170,195,255,.2), rgba(170,195,255,.06) 55%, transparent 88%); }
+.bs-wall { box-shadow: inset 0 0 220px 60px rgba(0,0,0,.7); }
