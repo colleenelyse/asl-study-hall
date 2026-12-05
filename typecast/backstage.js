@@ -50,15 +50,16 @@
   function card(p, big) {
     var bg = p.bg || '#1d1a22', ink = p.ink || '#f5eee2';
     if (p.art) return { style: '', html: '<img src="' + esc(p.art) + '" alt="' + (big ? esc('Window card for ' + p.title + ' (' + p.year + ')') : '') + '">' };
-    return { style: 'background:' + bg + ';color:' + ink, html: '<b>' + esc(p.title) + '</b>' + (big ? '' : '<small>' + esc(p.theatre) + ' · ' + esc(p.year) + '</small>') };
+    // Colleen 2026-12-05 ("the blue poster is weird"): one look for every production, a cream playbill-style card, never a random color
+    return { style: '', html: '<i>Now playing in our window</i><b>' + esc(p.title) + '</b>' + (big ? '' : '<small>' + esc(p.year) + '</small>') };
   }
 
   var wc = document.getElementById('bsCard'), c = card(feat);
   if (wc) { wc.setAttribute('style', c.style); wc.innerHTML = c.html; }
   var set = function (id, t) { var e = document.getElementById(id); if (e) e.textContent = t || ''; };
   set('bsMb', mb && mb.title); set('bsImp', imp && imp.title);
-  if (case1) { set('bsCase1', case1.title); set('bsCase1s', (FULL[case1.theatre] || case1.theatre) + ' · ' + case1.year); }
-  if (case2) { set('bsCase2', case2.title); set('bsCase2s', 'Props · ' + case2.year); }
+  // Colleen 2026-12-05: no show titles on the road cases; real stage-crew stencils (from her first layer sheet)
+  set('bsCase1', 'Props'); set('bsCase1s', 'Stage right'); set('bsCase2', 'LX-014'); set('bsCase2s', '26\u00b0 / 36\u00b0');
 
   var chip = document.getElementById('bsChip');
   if (chip) { var cc = card(feat);
@@ -87,6 +88,13 @@
     dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });   // click outside the box
   }
   [document.getElementById('bsWindow'), chip].forEach(function (b) { if (b) b.addEventListener('click', open); });
+
+  // her wall's fly ropes hang IN FRONT of the window (typecast/backstage/01b-ropes-front.webp, cut from the wall picture): clipped to the window's box
+  var ropes = document.getElementById('bsRopes'), win = document.getElementById('bsWindow');
+  function clipRopes() { if (!ropes || !win) return; var r = win.getBoundingClientRect();
+    if (!r.width || getComputedStyle(win).display === 'none') { ropes.style.display = 'none'; return; }
+    ropes.style.display = ''; ropes.style.clipPath = 'inset(' + r.top + 'px ' + (innerWidth - r.right) + 'px ' + (innerHeight - r.bottom) + 'px ' + r.left + 'px)'; }
+  clipRopes(); addEventListener('resize', clipRopes); setTimeout(clipRopes, 400);
 
   // bows: when a game ends, the lights come up for a moment
   var app = document.getElementById('app');

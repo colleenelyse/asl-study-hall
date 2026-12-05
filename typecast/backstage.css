@@ -487,3 +487,35 @@ body.has-street #bsWindow .mb .mq { left: 4.4%; width: 45.6%; top: 49.4%; height
 body.has-street #bsWindow .imp .mq { left: 57.4%; width: 38.9%; top: 51.2%; height: 10%; }
 body.has-street #bsWindow .mq b, body.has-street #bsWindow .imp .mq b { font: 800 11px/1.08 var(--sans); letter-spacing: .03em; color: #2b0f08; padding: 0 3px; }
 body.has-street #bsWindow .blade { left: 87.2%; width: 6.4%; top: 6%; height: 35.5%; font: 900 10px/1 var(--sans); color: #6a1a0e; letter-spacing: -.5px; }
+
+/* ---------- 2026-12-05: the window sits IN the wall (her "the window isn't integrated at all") ---------- */
+/* the wall's own gold fly ropes hang in front of the window: same picture position as the wall, clipped to the window (backstage.js clipRopes) */
+.bs-ropes { display: none; }
+body.has-wall .bs-ropes { display: block; position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  background: url(backstage/01b-ropes-front.webp) center bottom / cover no-repeat; filter: brightness(.82) saturate(1.05) drop-shadow(3px 4px 3px rgba(0,0,0,.55)); }
+@media (max-width: 1239px) { body.has-wall .bs-ropes { display: none; } }
+/* the street is outside at night: darker and warmer than the room, with a soft vignette inside the glass */
+body.has-street #bsWindow .view { filter: brightness(.78) saturate(.9) sepia(.12); }
+body.has-street #bsWindow .view::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, transparent 45%, rgba(10,4,2,.55) 100%), linear-gradient(rgba(20,8,4,.25), transparent 30%); }
+/* set into the brick: a deep shadow around the frame and the street's warm glow spilling onto the wall */
+#bsWindow .frame { box-shadow: 0 0 0 3px rgba(12,6,4,.65), 0 14px 28px rgba(0,0,0,.75), 0 0 60px 10px rgba(255,170,90,.10); }
+#bsWindow::before { content: ""; position: absolute; left: -30%; right: -30%; top: 30%; height: 110%; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 20%, rgba(255,176,96,.16), transparent 65%); }
+/* a real wooden sill: thicker, lit from the window, with its shadow on the wall */
+#bsWindow .sill { height: 18px; margin: -2px -14px 0; border-radius: 2px;
+  background: linear-gradient(#7a5a3e 0, #5a3f2a 25%, #3a281b 70%, #231811 100%);
+  box-shadow: inset 0 1px 0 rgba(255,214,160,.35), 0 10px 16px rgba(0,0,0,.7); }
+
+/* the card on the sill: one cream playbill look for every production (no more random-color posters) */
+#bsWindow .wcard { background: linear-gradient(#f6eedc, #e9dcc0) !important; color: #6d1020 !important; border: 0;
+  box-shadow: 0 0 0 1px #b8933f, 0 0 0 3px #f6eedc, 0 0 0 4px #b8933f, 2px 5px 8px rgba(0,0,0,.6);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 3px 2px; overflow: hidden; }
+#bsWindow .wcard i { font: 600 4px/1.1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: #8a6a2a; font-style: normal; margin-bottom: 3px;
+  border-bottom: 1px solid #b8933f; padding-bottom: 2px; }
+#bsWindow .wcard b { color: #6d1020; }
+#bsWindow .wcard small { color: #6d1020; opacity: .8; }
+#bsAbout .card:not(:has(img)) { background: linear-gradient(#f6eedc, #e9dcc0) !important; color: #6d1020 !important;
+  box-shadow: 0 0 0 1px #b8933f, 0 0 0 4px #f6eedc, 0 0 0 5px #b8933f, 0 6px 14px rgba(0,0,0,.5); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+#bsAbout .card i { font: 600 6px/1.2 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: #8a6a2a; font-style: normal; margin-bottom: 5px; border-bottom: 1px solid #b8933f; padding-bottom: 3px; }
+.bs-chip .mini:not(:has(img)) { background: linear-gradient(#f6eedc, #e9dcc0) !important; box-shadow: 0 0 0 1px #b8933f; }

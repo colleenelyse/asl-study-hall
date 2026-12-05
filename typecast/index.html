@@ -11,7 +11,7 @@
   :root {
     --ink: #16131c; --ink2: #221d2b; --line: #3a3245; --paper: #f5eee2; --paper2: #ebe1d0;
     --text: #f5eee2; --dim: #b9aec8; --gold: #d9b45b; --bad: #e07a6a;
-    --yellow: #bdd73f; --green: #16b5a8; --blue: #5b63ae; --purple: #e8177f;
+    --yellow: #eccb86; --green: #e0875f; --blue: #2e9a90; --purple: #b83d72;   /* 2026-12-05 backstage palette: champagne, copper, teal, raspberry */
     --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
     --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   }
@@ -110,7 +110,7 @@
   .row details { text-align: left; font-size: 13px; margin-top: 6px; }
   .row summary { cursor: pointer; text-align: center; font-size: 12px; opacity: .8; }
   .row ul { margin: 6px 0 0; padding-left: 18px; }
-  .lv-yellow { background: var(--yellow); } .lv-green { background: var(--green); }
+  .lv-yellow { background: var(--yellow); color: #2a1a0c; } .lv-green { background: var(--green); color: #2a1208; }
   .lv-blue { background: var(--blue); color: #fff; } .lv-purple { background: var(--purple); color: #fff; }
   .glyph { font-size: 12px; }
   @keyframes pop { from { transform: scale(.96); opacity: .4; } to { transform: none; opacity: 1; } }
@@ -280,6 +280,7 @@
   </span>
   <span class="sill"><span class="wcard" id="bsCard"></span></span>
 </button>
+<div class="bs-ropes" id="bsRopes" aria-hidden="true"></div>
 <dialog id="bsAbout" aria-labelledby="bsAboutH"></dialog>
 <div class="wrap">
   <header>
@@ -303,10 +304,10 @@
   var TC = window.TC, app = document.getElementById('app'), live = document.getElementById('live');
   // results: colored stars, all the same shape (Colleen 2026-12-03: "i prefer it to be colors all of the same shape. let's use stars")
   var GLYPH = { yellow: '\u2605', green: '\u2605', blue: '\u2605', purple: '\u2605' };
-  var STAR_COLOR = { yellow: '#bdd73f', green: '#16b5a8', blue: '#5b63ae', purple: '#e8177f' };   // her palette (2026-12-03), easiest to hardest: lime, teal, purple, pink; not the Connections colors
-  var TEXT_GLYPH = { yellow: '\ud83d\udfe2', green: '\ud83d\udd35', blue: '\ud83d\udfe3', purple: '\ud83e\ude77' };      // only when a picture can't be copied (plain text can't color a star)
+  var STAR_COLOR = { yellow: '#eccb86', green: '#e0875f', blue: '#2e9a90', purple: '#b83d72' };   // 2026-12-05 (her ask: match the backstage), easiest to hardest: champagne, copper, teal, raspberry; still not the Connections colors
+  var TEXT_GLYPH = { yellow: '\ud83d\udfe1', green: '\ud83d\udfe0', blue: '\ud83d\udfe2', purple: '\ud83d\udd34' };      // only when a picture can't be copied (plain text can't color a star)
   var LVL_DOTS = { kid: '\u25cb', easy: '\u25cf', medium: '\u25cf\u25cf', hard: '\u25cf\u25cf\u25cf' };
-  var LEVEL = { yellow: 'Lime, easiest', green: 'Teal', blue: 'Purple', purple: 'Pink, most difficult' };
+  var LEVEL = { yellow: 'Champagne, easiest', green: 'Copper', blue: 'Teal', purple: 'Raspberry, most difficult' };
   var pick = { format: 'mainstage', type: 'any' }, S = null;
   // Colleen 2026-12-04: no student mode. Every show is for every player; curse words are starred (TC.addBoard).
   // An old student link (?school=1) still opens the game, just the same game as everyone else.
