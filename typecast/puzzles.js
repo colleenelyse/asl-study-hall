@@ -108,7 +108,7 @@ window.TC = {
       { t: 'Jo March', show: 'Little Women', why: 'Original Broadway cast, 2005.' },
       { t: 'Janet Van De Graaff', show: 'The Drowsy Chaperone', why: 'Original Broadway cast, 2006.' },
       { t: 'Inga', show: 'Young Frankenstein', why: 'Original Broadway cast, 2007.' } ] },
-    'green-skin': { round: 'characters', family: 'Physical differences', name: 'Green-skinned', members: [
+    'green-skin': { round: 'characters', family: 'Physical differences', name: 'Green characters', members: [
       { t: 'Elphaba', show: 'Wicked', why: 'Born green.' },
       { t: 'Fiona', show: 'Shrek the Musical', why: 'An ogre after sunset (and at the end).' },
       { t: 'Shrek', show: 'Shrek the Musical', why: 'An ogre.' },
@@ -173,7 +173,7 @@ window.TC = {
       { t: 'Fantine', show: 'Les Misérables', why: 'Dies of illness in Act 1.' },
       { t: 'Angel', show: 'Rent', why: 'Dies of an AIDS-related illness.' },
       { t: 'Eva Perón', show: 'Evita', why: 'Dies of cancer.' } ] },
-    'died-eaten': { round: 'characters', family: 'Deaths', name: 'Fed to Audrey II', members: [
+    'died-eaten': { round: 'characters', family: 'Deaths', name: 'Eaten by Audrey II', members: [
       { t: 'Mushnik', show: 'Little Shop of Horrors', why: 'Seymour leads him into the plant.' },
       { t: 'Audrey', show: 'Little Shop of Horrors', why: 'Dying, she asks Seymour to feed her to the plant.' },
       { t: 'Seymour', show: 'Little Shop of Horrors', why: 'Goes into the plant to kill it, and loses.' },
