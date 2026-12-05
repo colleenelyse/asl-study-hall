@@ -141,6 +141,7 @@
   .btn { border-radius: 999px; padding: 10px 18px; border: 1px solid var(--paper); background: transparent; color: var(--paper); }
   .btn.primary { background: var(--paper); color: var(--ink); font-weight: 700; }
   .btn:disabled { opacity: .35; cursor: default; }
+  .btn.on { background: rgba(255,255,255,.14); border-color: var(--gold, #e6c35c); }
 
   .end h2 { font-family: var(--serif); font-weight: normal; margin: 0 0 6px; font-size: 24px; }
   .end h3 { font-size: 15px; margin: 16px 0 6px; color: var(--gold); }
@@ -352,7 +353,7 @@
   }
   function saveDaily() {
     if (!S.daily) return; var k = dayKey(S.daily.date, S.daily.level);
-    try { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify({ won: !!S.won, mistakes: S.mistakes, hints: S.hints, history: S.history, puzzle: S.p.id })); } catch (e) {}
+    try { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify({ won: !!S.won, mistakes: S.mistakes, hints: S.hints, titles: S.titlesUsed || undefined, history: S.history, puzzle: S.p.id })); } catch (e) {}
   }
 
   // 2026-12-03 Colleen: she plays a board BEFORE seeing its answers; her calendar reads this (same site, same browser)
@@ -426,7 +427,7 @@
     var f = TC.formats[p.format];
     if (p.knowledge === 'kid') f = Object.assign({}, f, { mistakes: 4 });      // Not a Theatre Kid: 4 wrong guesses (Colleen 2026-12-03)
     S = { p: p, f: f, daily: daily || null, preview: !!preview, left: shuffle(p.groups.flatMap(function (g) { return g.tiles; })), sel: [], solved: [],
-          mistakes: 0, tried: {}, history: [], over: false, msg: '', msgClass: '', hints: 0, hinted: [], clue: null };
+          mistakes: 0, tried: {}, history: [], over: false, msg: '', msgClass: '', hints: 0, hinted: [], clue: null, titles: false, titlesUsed: false };
     render(); var first = app.querySelector('.tile'); if (first) first.focus();
     say(f.name + ' board: ' + S.left.length + ' tiles. Find ' + f.groups + ' groups of ' + f.size + '.');
   }
@@ -494,12 +495,16 @@
   // Colleen 2026-12-03: a hinted tile also shows a little helpful note right on the card: "from <musical>" on character and song boards,
   // the opening year on show boards.
   function tileNote(t) {
-    if (S.hinted.indexOf(t) < 0) return '';
+    // Colleen 2026-12-04: the "Show titles" button puts "from <musical>" on EVERY card of a character or song board (never on show boards)
+    if (S.hinted.indexOf(t) < 0 && !(S.titles && S.p.type !== 'shows')) return '';
     if (S.p.type === 'shows') { var I = (window.TC_SHOWINFO || {})[t]; return I && I.year ? 'opened ' + I.year : ''; }
     var g = groupOf(t), m = g && (cat(g).members || []).filter(function (x) { return x.t === t || x.alt === t; })[0];
     return m && m.show && m.show !== t ? 'from ' + m.show : '';
   }
-  function hintLine() { return S.hints ? '💡 ' + S.hints + ' hint' + (S.hints === 1 ? '' : 's') : ''; }
+  function hintLine() { var a = [];
+    if (S.hints) a.push('💡 ' + S.hints + ' hint' + (S.hints === 1 ? '' : 's'));
+    if (S.titlesUsed) a.push('🎭 show titles on');
+    return a.join(' · '); }
 
   function toggle(t) {
     if (S.over) return;
@@ -545,7 +550,7 @@
     var c = cat(g);
     var mems = g.tiles.map(function (t) {
       var m = c.members.filter(function (x) { return x.t === t; })[0] || {};
-      return { t: t, show: m.show, why: (window.TC_WHY || {})[c.round + '|' + c.name + '|' + t] || m.why };      // whys.js: the latest reason (2026-12-04)
+      return { t: t, show: m.show, why: (window.TC_WHY || {})[c.round + '|' + c.name + '|' + t + '|' + m.show] || m.why };      // whys.js: the latest reason (2026-12-04)
     });
     var names = mems.map(function (m) { return m.t + (m.show && m.show !== m.t ? ' (' + m.show + ')' : ''); }).join(' · ');
     var why = el('ul', {}, mems.filter(function (m) { return m.why; }).map(function (m) {
@@ -607,6 +612,8 @@
       app.appendChild(el('div', { class: 'controls' }, [
         el('button', { class: 'btn', onclick: function () { shuffle(S.left); S.msg = ''; render(); say('Shuffled.'); }, text: 'Shuffle' }),
         el('button', { class: 'btn', onclick: function () { S.sel = []; S.msg = ''; render(); }, text: 'Deselect all', disabled: S.sel.length ? null : 'disabled' }),
+        S.p.type !== 'shows' ? el('button', { class: 'btn' + (S.titles ? ' on' : ''), 'aria-pressed': String(S.titles), title: 'Shows which musical each card comes from. Your result says you used it.',
+          onclick: function () { S.titles = !S.titles; if (S.titles) S.titlesUsed = true; S.msg = ''; render(); say(S.titles ? 'Show titles on.' : 'Show titles off.'); }, text: '🎭 ' + (S.titles ? 'Hide titles' : 'Show titles') }) : null,
         el('button', { class: 'btn', onclick: useHint, text: '💡 Hint', title: 'Hints are free, but your result shows how many you used.', disabled: hintTarget() ? null : 'disabled' }),
         el('button', { class: 'btn primary', onclick: submit, text: 'Submit', disabled: S.sel.length === f.size ? null : 'disabled' })]));
       if (focusTile) { var again = [].filter.call(grid.children, function (b) { return b.getAttribute('data-t') === focusTile; })[0]; if (again) again.focus(); }
@@ -641,14 +648,14 @@
     var p = S.p;
     var share = S.history.map(function (row) { return row.map(function (l) { return GLYPH[l]; }).join(''); }).join('\n');
     saveDaily(); savePreview();
-    if (S.hints) share += '\n' + hintLine();      // hints are free, but the result says so
+    if (hintLine()) share += '\n' + hintLine();      // hints are free, but the result says so
     var head = S.daily ? 'Places, Please No. ' + S.daily.no + ' \u00b7 ' + S.daily.name : 'Places, Please';
-    var textShare = S.history.map(function (row) { return row.map(function (l) { return TEXT_GLYPH[l]; }).join(''); }).join('\n') + (S.hints ? '\n' + hintLine() : '');
+    var textShare = S.history.map(function (row) { return row.map(function (l) { return TEXT_GLYPH[l]; }).join(''); }).join('\n') + (hintLine() ? '\n' + hintLine() : '');
     var shareText = head + '\n' + textShare + '\nasl.cool/places';
     // the result as a PICTURE of colored stars (plain text can't color a star); text only where a picture can't be shared
     function starPicture(cb) {
       var rows = S.history, n = Math.max.apply(null, rows.map(function (r) { return r.length; }).concat([4])), cell = 56, pad = 28;
-      var cv = document.createElement('canvas'); cv.width = pad * 2 + n * cell; cv.height = 70 + rows.length * cell + (S.hints ? 34 : 0) + 44;
+      var cv = document.createElement('canvas'); cv.width = pad * 2 + n * cell; cv.height = 70 + rows.length * cell + (hintLine() ? 34 : 0) + 44;
       var x = cv.getContext('2d'); x.fillStyle = '#1c1426'; x.fillRect(0, 0, cv.width, cv.height);
       x.fillStyle = '#f4ead8'; x.font = 'bold 20px Georgia, serif'; x.textAlign = 'center'; x.fillText(head, cv.width / 2, 40);
       rows.forEach(function (r, i) { r.forEach(function (l, j) {
@@ -656,7 +663,7 @@
         x.beginPath(); for (var k = 0; k < 10; k++) { var a = Math.PI / 5 * k - Math.PI / 2, rr = k % 2 ? r2 : R; x[k ? 'lineTo' : 'moveTo'](cx + rr * Math.cos(a), cy + rr * Math.sin(a)); }
         x.closePath(); x.fillStyle = STAR_COLOR[l]; x.fill(); }); });
       x.fillStyle = '#c9bdd6'; x.font = '16px system-ui, sans-serif';
-      if (S.hints) x.fillText(hintLine(), cv.width / 2, 70 + rows.length * cell + 24);
+      if (hintLine()) x.fillText(hintLine(), cv.width / 2, 70 + rows.length * cell + 24);
       x.fillText('asl.cool/places', cv.width / 2, cv.height - 16);
       cv.toBlob(cb, 'image/png');
     }
@@ -673,13 +680,13 @@
         } else asText();
       }); } });
     var starsBox = el('div', { class: 'share', role: 'img', 'aria-label': 'Your guesses, as colored stars' }, S.history.map(function (row) {
-      return el('div', {}, row.map(function (l) { return el('span', { class: 'st', style: 'color:' + STAR_COLOR[l], text: '\u2605' }); })); }).concat(S.hints ? [el('div', { text: hintLine() })] : []));
+      return el('div', {}, row.map(function (l) { return el('span', { class: 'st', style: 'color:' + STAR_COLOR[l], text: '\u2605' }); })); }).concat(hintLine() ? [el('div', { text: hintLine() })] : []));
     var herr = el('ul', {}, (p.herrings || []).map(function (h) { return el('li', {}, [el('b', { text: h.tile + ': ' }), h.note]); }));
     var box = el('section', { class: 'panel end', tabindex: '-1' }, [
       el('h2', { text: S.won ? 'Bravo!' : 'Curtain.' }),
       (p.style === 'themed' && !p.theme.revealBefore) ? el('p', { class: 'theme-reveal', text: 'The theme was ' + p.theme.title + ': ' + p.theme.description }) : null,
       (function () { var h = holidayFor(p, S.daily ? S.daily.date : (S.preview ? PLAY_DAY : null)); return h ? el('p', { class: 'holiday', text: h.greeting + (h.group ? ' The \u201c' + h.group + '\u201d group was picked for the day.' : '') }) : null; })(),
-      el('p', { class: 'sub', text: S.won ? 'Solved with ' + S.mistakes + ' mistake' + (S.mistakes === 1 ? '' : 's') + (S.hints ? ' and ' + S.hints + ' hint' + (S.hints === 1 ? '' : 's') : '') + '.' : 'Here are the groups you were missing. Open "Why?" on any row.' }),
+      el('p', { class: 'sub', text: S.won ? 'Solved with ' + S.mistakes + ' mistake' + (S.mistakes === 1 ? '' : 's') + (S.hints ? ' and ' + S.hints + ' hint' + (S.hints === 1 ? '' : 's') : '') + (S.titlesUsed ? ', with show titles on' : '') + '.' : 'Here are the groups you were missing. Open "Why?" on any row.' }),
       starsBox,
       showCards(p),
       feltBox(),
