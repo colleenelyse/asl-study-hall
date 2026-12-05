@@ -77,7 +77,10 @@
     'annie-get-your-gun-1946-imperial', 'cabaret-1966-imperial', 'dreamgirls-1981-imperial', 'fiddler-on-the-roof-1964-imperial',      // her batch 10
     'gypsy-1959-imperial', 'oliver-1963-imperial',
     'les-miserables-1987-imperial', 'chess-1988-imperial', 'cabaret-1987-imperial', 'pippin-1972-imperial',      // her batch 11
-    'the-boy-from-oz-2003-imperial', 'they-re-playing-our-song-1979-imperial'];
+    'the-boy-from-oz-2003-imperial', 'they-re-playing-our-song-1979-imperial',
+    'shuffle-along-or-the-making-of-the-musical-sensation-of-1921-and-all-that-followed-2016-music-box', 'suffs-2024-music-box',      // her batch 12
+    'bad-cinderella-2023-imperial', 'ain-t-too-proud-2019-imperial', 'water-for-elephants-2024-imperial', 'billy-elliot-the-musical-2008-imperial',
+    'bob-fosse-s-dancin-2023-music-box'];
   if (inside && BINDER.indexOf(inside.id) >= 0) inside.binder = 'binder/' + inside.id + '.webp';
   if (inside && inside.binder && BINDER.indexOf(inside.id) >= 6) inside.binderAged = true;      // batch 10 pages are already cream paper: lighter tint
   window.Backstage.inside = inside;      // scene.js puts it on the red marquee out the window
