@@ -38,7 +38,9 @@ window.TC = {
       { t: 'Thénardier', show: 'Les Misérables', why: 'Innkeeper, swindler and grave robber.' },
       { t: 'Rooster Hannigan', show: 'Annie', why: 'Poses as Annie\'s father to collect the reward.' },
       { t: 'Lawrence Jameson', show: 'Dirty Rotten Scoundrels', why: 'Swindles rich women on the Riviera.' },
-      { t: 'Gordy', show: 'Shucked', why: 'A con man from Tampa who poses as a corn doctor to cheat Maizy\'s town.' } ] },
+      { t: 'Gordy', show: 'Shucked', why: 'A real foot doctor (a "corn doctor") who lets Maizy\'s town think he means corn, so he can cheat them.' },
+      { t: 'The King and the Duke', show: 'Big River', why: 'Two swindlers who pose as a dead man\'s brothers to steal his family\'s money.' },
+      { t: 'Leo Bloom', show: 'The Producers', why: 'An accountant who helps Max sell more than 100% of a show they plan to flop.' } ] },
     'raised-another-child': { round: 'characters', family: 'Adoption and guardianship', name: 'Raised a child who isn\'t their own', members: [
       { t: 'Jean Valjean', show: 'Les Misérables', why: 'Raises Cosette after promising Fantine he would.' },
       { t: 'Oliver Warbucks', show: 'Annie', why: 'Adopts Annie.' },
@@ -47,7 +49,16 @@ window.TC = {
       { t: 'Aunt Eller', show: 'Oklahoma!', why: 'Raises her niece Laurey.' },
       { t: 'Archibald Craven', show: 'The Secret Garden', why: 'Takes in his orphaned niece Mary.' },
       { t: 'Mother', show: 'Ragtime', why: 'Takes in Sarah\'s baby, then raises him.' },
-      { t: 'Kala', show: 'Tarzan', why: 'The gorilla who raises the orphaned baby Tarzan as her own.' } ] },
+      { t: 'Kala', show: 'Tarzan', why: 'The gorilla who raises the orphaned baby Tarzan as her own.' },
+      { t: 'Mama Euralie', show: 'Once on This Island', why: 'Adopts the orphaned Ti Moune after the storm.' },
+      { t: 'Tonton Julian', show: 'Once on This Island', why: 'Adopts the orphaned Ti Moune with Mama Euralie.' },
+      { t: 'Aunt May', show: 'Spider-Man: Turn Off the Dark', why: 'Raises her orphaned nephew, Peter Parker.' },
+      { t: 'Uncle Ben', show: 'Spider-Man: Turn Off the Dark', why: 'Raises his orphaned nephew, Peter Parker.' },
+      { t: 'Widow Douglas', show: 'Big River', why: 'Takes Huck in and tries to raise him properly.' },
+      { t: 'J. M. Barrie', show: 'Finding Neverland', why: 'Looks after the Llewelyn Davies boys after their mother dies.' },
+      { t: 'Abuela Claudia', show: 'In the Heights', why: 'Raised Usnavi after his parents died.' },
+      { t: 'Aunt Em', show: 'The Wiz', why: 'Raises her niece, Dorothy.' },
+      { t: 'Darrel Curtis', show: 'The Outsiders', why: 'Raises his younger brothers after their parents die.' } ] },
     'bernadette-peters': { round: 'characters', family: 'Performer and casting history', name: 'Played on Broadway by Bernadette Peters', members: [
       { t: 'The Witch', show: 'Into the Woods', why: 'Original Broadway cast, 1987.' },
       { t: 'Dot', show: 'Sunday in the Park with George', why: 'Original Broadway cast, 1984.' },
@@ -124,7 +135,8 @@ window.TC = {
       { t: 'Kim', show: 'Miss Saigon', why: 'Her parents were killed in the war.' },
       { t: 'Liesl', show: 'The Sound of Music', why: 'The Captain is a widower.' },
       { t: 'Annie', show: 'Annie', why: 'She learns her parents died long ago.' },
-      { t: 'Johanna', show: 'Sweeney Todd', why: 'Her mother, the Beggar Woman, is killed in the show.' } ] },
+      { t: 'Johanna', show: 'Sweeney Todd', why: 'Her mother, the Beggar Woman, is killed in the show.' },
+      { t: 'Tarzan', show: 'Tarzan', why: 'His parents are killed by a leopard when he is a baby.' } ] },
     'show-footloose': { round: 'characters', family: 'Same-show characters', name: 'Characters in Footloose', members: [
       { t: 'Ren', show: 'Footloose', why: 'Ren McCormack, the new kid from Chicago.' },
       { t: 'Willard', show: 'Footloose', why: 'Willard Hewitt, who learns to dance.' },
@@ -320,7 +332,7 @@ window.TC.daily = function (date, safeMode) {
 window.TC.addBoard = function (b) {
   var TC = window.TC; if (!b || !b.id || !b.groups) return null;
   // Colleen 2026-12-03: the f-word is always shown as f**k (a board saved on her calendar earlier may still spell it out)
-  b = JSON.parse(JSON.stringify(b).replace(/Fuck/g, 'F**k').replace(/fuck/g, 'f**k').replace(/Porn/g, 'P**n').replace(/Bitch/g, 'B**ch'));      // and P**n, B**ch (her ask, 2026-12-03)
+  b = JSON.parse(JSON.stringify(b).replace(/Fuck/g, 'F**k').replace(/fuck/g, 'f**k').replace(/Porn/g, 'P**n').replace(/Bitch/g, 'B**ch').replace(/bitch/g, 'b**ch').replace(/\bShit/g, 'Sh*t').replace(/\bshit/g, 'sh*t').replace(/\bAsshole/g, 'A**hole').replace(/\basshole/g, 'a**hole'));      // 2026-12-04: no student mode, so every curse word is starred instead      // and P**n, B**ch (her ask, 2026-12-03)
   if (b.cats) Object.keys(b.cats).forEach(function (k) { TC.categories[k] = b.cats[k]; });
   var have = TC.puzzles.filter(function (p) { return p.id === b.id; })[0];
   if (have) return have; TC.puzzles.push(b); return b;

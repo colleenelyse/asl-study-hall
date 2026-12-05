@@ -238,11 +238,10 @@
   var LVL_DOTS = { kid: '\u25cb', easy: '\u25cf', medium: '\u25cf\u25cf', hard: '\u25cf\u25cf\u25cf' };
   var LEVEL = { yellow: 'Lime, easiest', green: 'Teal', blue: 'Purple', purple: 'Pink, most difficult' };
   var pick = { format: 'mainstage', type: 'any' }, S = null;
-  // School-safe: a link with ?school=1 (the student link) turns it on and hides the switch.
-  // Otherwise the player's own choice is remembered on this device.
-  var SCHOOL_LINK = /[?&]school=1\b/.test(location.search);
+  // Colleen 2026-12-04: no student mode. Every show is for every player; curse words are starred (TC.addBoard).
+  // An old student link (?school=1) still opens the game, just the same game as everyone else.
   var MORE = /[?&]more\b/.test(location.search);      // the "More puzzles" page
-  function pageUrl(more) { var q = [SCHOOL_LINK ? 'school=1' : '', more ? 'more' : ''].filter(Boolean).join('&'); return location.pathname + (q ? '?' + q : ''); }
+  function pageUrl(more) { var q = [more ? 'more' : ''].filter(Boolean).join('&'); return location.pathname + (q ? '?' + q : ''); }
   // a holiday on purpose (gen/seasonal.json -> events.js): the day's board has that holiday's group, so the results say so
   function holidayFor(p, date) {
     if (!p || !date) return null; var md = date.slice(5);
@@ -253,9 +252,7 @@
     if (!hit && p.event !== e.key) return null;
     return { greeting: e.greeting, group: hit ? (TC.categories[hit.cat] || {}).name : null };
   }
-  var safe = SCHOOL_LINK;
-  if (!SCHOOL_LINK) { try { safe = localStorage.getItem('cue.schoolSafe') === '1'; } catch (e) {} }
-  function setSafe(v) { safe = v; try { localStorage.setItem('cue.schoolSafe', v ? '1' : '0'); } catch (e) {} }
+  var safe = false;      // no student mode (2026-12-04)
 
   function el(tag, attrs, kids) {
     var e = document.createElement(tag);
@@ -301,24 +298,15 @@
         [el('span', { text: label }), el('small', { text: TC.formats[p.format].name + (p.style === 'themed' ? ' · Special puzzle' : ' · Standard') })]));
     });
     // Colleen 2026-12-03: the daily puzzles are the front page; everything else is on its own page (/places/?more)
-    var safePanel = SCHOOL_LINK
-      ? el('section', { class: 'panel safe' }, [el('div', {}, [el('h2', { text: 'School-safe is on' }),
-          el('p', { text: 'Puzzles with mature topics or explicit song titles are hidden.' })])])
-      : el('section', { class: 'panel safe' }, [el('div', {}, [el('h2', { text: 'School-safe' }),
-          el('p', { text: 'Hides puzzles with mature topics or explicit song titles.' })]),
-          el('button', { class: 'switch', role: 'switch', 'aria-checked': String(safe), 'aria-label': 'School-safe',
-            onclick: function () { setSafe(!safe); menu(); say(safe ? 'School-safe on.' : 'School-safe off.'); }, text: safe ? 'On' : 'Off' })]);
     if (!MORE) {
       app.appendChild(todayPanel());
       app.appendChild(el('a', { class: 'more-link', href: pageUrl(true) }, [el('b', { text: 'More puzzles \u2192' }), el('small', { text: 'Past days, practice puzzles and special puzzles' })]));
-      app.appendChild(safePanel);
       return;
     }
     app.appendChild(el('a', { class: 'back-link', href: pageUrl(false), text: '\u2190 Today\u2019s puzzles' }));
     app.appendChild(el('h2', { class: 'more-h', text: 'More puzzles' }));
     app.appendChild(archivePanel());
     app.appendChild(el('section', { class: 'panel' }, [el('h2', { text: 'Board size' }), fm]));
-    app.appendChild(safePanel);
     app.appendChild(el('section', { class: 'panel' }, [el('h2', { text: 'Tiles' }), tm]));
     app.appendChild(el('section', { class: 'panel' }, [el('h2', { text: 'Practice and special puzzles' }), list,
       found.length ? null : el('p', { class: 'empty', text: 'No sample puzzle for this combination yet. Try another size or type.' }),
