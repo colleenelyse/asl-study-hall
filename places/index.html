@@ -226,6 +226,7 @@
 <script src="showinfo.js"></script>
 <script src="hints.js"></script>
 <script src="hints-auto.js"></script>
+<script src="whys.js" async></script>
 <script>
 (function () {
   var TC = window.TC, app = document.getElementById('app'), live = document.getElementById('live');
@@ -544,7 +545,7 @@
     var c = cat(g);
     var mems = g.tiles.map(function (t) {
       var m = c.members.filter(function (x) { return x.t === t; })[0] || {};
-      return { t: t, show: m.show, why: m.why };
+      return { t: t, show: m.show, why: (window.TC_WHY || {})[c.round + '|' + c.name + '|' + t] || m.why };      // whys.js: the latest reason (2026-12-04)
     });
     var names = mems.map(function (m) { return m.t + (m.show && m.show !== m.t ? ' (' + m.show + ')' : ''); }).join(' · ');
     var why = el('ul', {}, mems.filter(function (m) { return m.why; }).map(function (m) {
