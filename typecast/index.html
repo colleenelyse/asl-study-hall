@@ -753,7 +753,7 @@
   function hintBox() {
     if (!S.clue || S.solved.indexOf(S.clue.g) >= 0) return null;
     var g = S.clue.g, tiles = S.hinted.filter(function (t) { return g.tiles.indexOf(t) >= 0; });
-    var first = S.clue.step >= 4 ? ['The group is ', el('b', { text: cat(g).name }), '.'] : [nudge(g)];
+    var first = S.clue.step >= 4 ? ['The group is ', el('b', { text: TC.title(cat(g)) }), '.'] : [nudge(g)];
     return el('div', { class: 'clue', role: 'note' }, [el('span', { class: 'bulb', 'aria-hidden': 'true', text: '💡' }),
       el('span', {}, first.concat(tiles.length ? [tilesPhrase(g, tiles)] : [])),
       el('button', { class: 'again', type: 'button', onclick: replayHint, title: 'Read this hint again' + (S.lastTile ? ' and light up its tile' : '') + '. It does not count as another hint.' }, [S.lastTile ? 'Show again' : 'Read again'])]);
