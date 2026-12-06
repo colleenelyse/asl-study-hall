@@ -40,6 +40,8 @@
   /* 2026-12-06 her screenshot ("this sizing looks ridiculous too"): the board never cuts through the TYPECAST sign (it sits below the whole
      sign, or on a short screen covers it cleanly), the cards keep a sensible shape (the board is only as wide as they need), and the
      mistakes and every button share short rows so the height goes to the cards. fitBoard sets --playtop and --playw. */
+  /* 2026-12-06 her report: the script title page's click spot (scene.css .pl-hot, z-index 2) sat over Submit and opened by mistake. The board is on top while playing. */
+  body.pl-wide.tc-play .wrap { z-index: 3; }
   body.pl-wide.tc-play .wrap { left: calc(50vw - var(--playw, 1100px) / 2); width: var(--playw, 1100px); top: var(--playtop, 10px); height: calc(100vh - var(--playtop, 10px) - 10px); }
   body.pl-wide.tc-play .board .bstatus { flex-direction: row; gap: 24px; min-height: 0; padding: 5px 14px; }
   body.pl-wide.tc-play .board .controls { flex-wrap: nowrap; }
