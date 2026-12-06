@@ -784,7 +784,7 @@ window.TC.TITLES = {
  "Title characters": "Title Characters",
  "Villains": "The Bad Guys"
 };
-Object.assign(window.TC.TITLES, {"Not human: objects, plants and creatures": "Not Quite Human", "Performers in the story": "Performers Within the Story", "Played by kids": "Roles Played by Children", "Raised a child who isn't their own": "Raise Children Who Aren't Biologically Theirs", "Took in a child who isn't their own": "Took In Someone Else's Child"});      // round 2 (2026-12-05)
+Object.assign(window.TC.TITLES, {"Sun, moon, star or sky in the title": "Celestial Words in the Title", "Not human: objects, plants and creatures": "Not Quite Human", "Performers in the story": "Performers Within the Story", "Played by kids": "Roles Played by Children", "Raised a child who isn't their own": "Raise Children Who Aren't Biologically Theirs", "Took in a child who isn't their own": "Took In Someone Else's Child"});      // round 2 (2026-12-05)
 window.TC.SUBTITLES = { 'Con artists': 'Swindlers and con men' };
 // performer groups (round 2): natural possessive wording; the internal name keeps the exact rule (originated / opening cast / any credit)
 window.TC.poss = function (who) { return who + (/s$/.test(who) ? '\u2019' : '\u2019s'); };
