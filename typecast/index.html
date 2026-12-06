@@ -114,6 +114,7 @@
   @keyframes nbIn { from { opacity: 0; transform: translate(-50%, 30px); } to { opacity: 1; transform: translate(-50%, 0); } }
   @media (prefers-reduced-motion: reduce) { .nextbar { animation: none; } }
   @media (max-width: 420px) { .nextbar span { display: none; } }
+  .pairs-note { margin: 10px 2px 0; font-size: 13.5px; color: var(--dim); line-height: 1.4; }
   .tstrip { margin: 12px 0 4px; text-align: center; } .tdone { color: var(--dim); font-size: 13px; margin: 6px 0 0; }
   .tchips { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 0; margin: 0 0 8px; }
   .tchip { font-size: 12px; border: 1px solid #5a2a50; border-radius: 999px; padding: 2px 10px 2px 6px; color: var(--dim); display: inline-flex; gap: 5px; align-items: center; }
@@ -214,6 +215,7 @@
   @keyframes pop { from { transform: scale(.96); opacity: .4; } to { transform: none; opacity: 1; } }
 
   .grid { display: grid; gap: 8px; }
+  .tile.pair { white-space: pre-line; }      /* pair tiles (Pairs puzzles): one name per line */
   .tile { background: var(--paper); color: var(--ink); border: 2px solid transparent; border-radius: 10px; min-height: 72px;
           padding: 6px 5px; font-weight: 650; font-size: clamp(13px, 3.6vw, 16px); line-height: 1.15;
           display: flex; align-items: center; justify-content: center; text-align: center; hyphens: manual; overflow-wrap: normal; word-break: normal;
@@ -442,7 +444,7 @@
          f.recommended ? el('small', { class: 'rec', text: 'Recommended' }) : null]));
     });
     var tm = el('div', { class: 'choices types', role: 'group', 'aria-label': 'Puzzle type' });
-    [['any', 'Random'], ['characters', 'Characters'], ['songs', 'Songs'], ['shows', 'Shows']].forEach(function (t) {
+    [['any', 'Random'], ['characters', 'Characters'], ['songs', 'Songs'], ['shows', 'Shows']].concat(TC.puzzles.some(function (p) { return p.type === 'pairs' && !OFF_PRACTICE[p.id] && (!p.generated || p.practice); }) ? [['pairs', 'Pairs']] : []).forEach(function (t) {      // the button shows once a Pairs puzzle is approved      // Pairs: Colleen's specialty puzzle (2026-12-06), on this page only
       tm.appendChild(el('button', { class: 'choice', 'aria-pressed': String(pick.type === t[0]),
         onclick: function () { pick.type = t[0]; menu(); } }, [el('b', { text: t[1] })]));
     });
@@ -453,7 +455,7 @@
     });
     var list = el('div', { class: 'list' });
     // practice puzzles: her hand-made samples, plus the boards she approved for practice (/typecast/practice.json, 2026-12-05)
-    var all = TC.puzzles.filter(function (p) { return !OFF_PRACTICE[p.id] && (!p.generated || p.practice) && p.format === pick.format && (pick.type === 'any' || p.type === pick.type) && (pick.level === 'any' || p.knowledge === pick.level); });
+    var all = TC.puzzles.filter(function (p) { return !OFF_PRACTICE[p.id] && (!p.generated || p.practice) && p.format === pick.format && (pick.type === 'any' ? p.type !== 'pairs' : p.type === pick.type) && (pick.type === 'pairs' || pick.level === 'any' || p.knowledge === pick.level); });
     var found = all.filter(function (p) { return !(safe && TC.isMature(p)); }), hidden = all.length - found.length;
     // 2026-12-05 her brief: no special puzzles; themed boards are ordinary Difficult/Expert puzzles with the theme hidden
     if (found.length > 1) list.appendChild(el('button', { class: 'pz random', onclick: function () { start(found[Math.floor(Math.random() * found.length)]); } },
@@ -461,7 +463,7 @@
     found.forEach(function (p) {
       var label = p.type.charAt(0).toUpperCase() + p.type.slice(1);
       list.appendChild(el('button', { class: 'pz', onclick: function () { start(p); } },
-        [el('span', { text: label }), el('small', { text: TC.formats[p.format].name + ' · ' + levelName(p.knowledge) + (progFor(null, p.id) ? ' \u00b7 \u25d0 in progress' : '') })]));
+        [el('span', { text: label }), el('small', { text: TC.formats[p.format].name + ' · ' + (p.type === 'pairs' ? 'Specialty' : levelName(p.knowledge)) + (progFor(null, p.id) ? ' \u00b7 \u25d0 in progress' : '') })]));
     });
     // Colleen 2026-12-03: the daily puzzles are the front page; everything else is on its own page (/typecast/?more)
     if (!MORE) {
@@ -478,9 +480,10 @@
     app.appendChild(el('h2', { class: 'more-h', text: 'More puzzles' }));
     app.appendChild(archivePanel());
     app.appendChild(el('section', { class: 'panel' }, [el('h2', { text: 'Board size' }), fm]));
-    app.appendChild(el('section', { class: 'panel' }, [el('h2', { text: 'Level' }), lm,
+    if (pick.type !== 'pairs') app.appendChild(el('section', { class: 'panel' }, [el('h2', { text: 'Level' }), lm,
       el('a', { class: 'guide-link', href: location.pathname + '?levels' }, ['Not sure? ', el('b', { text: 'Find your level \u2192' })])]));
-    app.appendChild(el('section', { class: 'panel' }, [el('h2', { text: 'Tiles' }), tm]));
+    app.appendChild(el('section', { class: 'panel' }, [el('h2', { text: 'Tiles' }), tm,
+      pick.type === 'pairs' ? el('p', { class: 'pairs-note', text: 'A specialty puzzle: every card is two characters from the same musical. Find how each pair is related: brothers, business partners, rivals in love\u2026' }) : null]));
     app.appendChild(el('section', { class: 'panel' }, [el('h2', { text: 'Practice puzzles' }), list,
       found.length ? null : el('p', { class: 'empty', text: practiceLoaded ? (TC.puzzles.some(function (p) { return !OFF_PRACTICE[p.id] && (!p.generated || p.practice); }) ? 'No practice puzzle for this combination yet. Try another level, size or type.' : 'New practice puzzles are on their way. Past daily puzzles are open to play any time.') : 'Loading practice puzzles\u2026' }),
       hidden ? el('p', { class: 'empty', text: 'School-safe is hiding ' + hidden + (hidden === 1 ? ' puzzle' : ' puzzles') + ' here.' }) : null]));
@@ -752,13 +755,16 @@
       'Structure': 'how the show is put together', 'Tony Best Musical and Best Revival': 'awards', 'Words in the title': 'the words in the titles', 'Writers': 'who wrote the show' },
     songs: { 'Placement within a musical': 'where the song comes in the show', 'Revivals': 'the show\'s history', 'Same-show songs': 'where the songs come from',
       'Song types': 'what kind of song it is', 'Stage-versus-film differences': 'stage versus film', 'Who sings it': 'who sings it',
-      'Wordplay and titles': 'the show titles', 'Words in the title': 'the words in the song titles', 'Song topics': 'what the songs are about' }
+      'Wordplay and titles': 'the show titles', 'Words in the title': 'the words in the song titles', 'Song topics': 'what the songs are about' },
+    pairs: { 'Siblings': 'brothers and sisters', 'Parents and children': 'parents and their children', 'Extended family': 'the wider family', 'Work': 'how they work together',
+      'Couples': 'couples', 'Matters of the heart': 'love that gets complicated', 'Friends': 'friendship', 'Conflict': 'who is against whom' }      // Pairs (2026-12-06)
   };
   // 2026-12-04: every group has its own first hint (hints.js by hand, hints-auto.js for the one-show / one-star / one-composer groups); the family phrase is only a last resort.
   // Colleen 2026-12-04: Sparklejollytwinklejingley didn't fit on a card. Very long words get soft hyphens: a hyphen shows only where the word has to break.
   var BREAKS = { Sparklejollytwinklejingley: 'Sparkle-jolly-twinkle-jingley', Skimbleshanks: 'Skimble-shanks', Mistoffelees: 'Mistof-felees', Rumpleteazer: 'Rumple-teazer',
     Escapologist: 'Escapol-ogist', Frankenstein: 'Franken-stein', Confrontation: 'Confron-tation', Transvestite: 'Trans-vestite', Independently: 'Independ-ently', Cholmondeley: 'Cholmon-deley' };
-  function showT(t) { return t.replace(/[A-Za-z]{12,}/g, function (w) { return BREAKS[w] ? BREAKS[w].replace(/-/g, '\u00ad') : w; }); }
+  function showT(t) { if (S && S.p && S.p.type === 'pairs') t = t.replace(' & ', '\n& ');      // a pair: one name per line
+    return t.replace(/[A-Za-z]{12,}/g, function (w) { return BREAKS[w] ? BREAKS[w].replace(/-/g, '\u00ad') : w; }); }
   function nudge(g) { var c = cat(g), k = c.round + '|' + c.name, h = (window.TC_HINTS || {})[k] || (window.TC_HINTS_AUTO || {})[k]; if (h) return h; var n = (NUDGE[c.round] || {})[c.family]; return 'One group is about ' + (n || 'something its ' + (c.round || 'tiles') + ' share') + '.'; }
   function hintTarget() {
     var open = S.p.groups.filter(function (g) { return S.solved.indexOf(g) < 0; })
@@ -974,7 +980,7 @@
     var star = function () { return el('div', { class: 'bdiv', 'aria-hidden': 'true' }, [el('i', { text: '✦' })]); };
     board.appendChild(el('div', { class: 'bpills' }, [
       el('button', { class: 'bpill', onclick: menu, text: '← All puzzles' }),
-      el('span', { class: 'bpill tag', text: (S.daily ? 'No. ' + S.daily.no + ' · ' + S.daily.name : levelName(p.knowledge)) + ' · ' + f.name + ' · ' + p.type }),      // Colleen 2026-12-05: the puzzle's difficulty always shows
+      el('span', { class: 'bpill tag', text: (S.daily ? 'No. ' + S.daily.no + ' · ' + S.daily.name : p.type === 'pairs' ? 'Specialty' : levelName(p.knowledge)) + ' · ' + f.name + ' · ' + p.type }),      // Colleen 2026-12-05: the puzzle's difficulty always shows
       el('span', { class: 'bpill', text: S.over ? (S.won ? 'Bravo!' : 'Final curtain') : 'Find ' + f.groups + ' groups of ' + f.size })]));
     if (S.preview) board.appendChild(el('p', { class: 'preview-note', role: 'note', text: 'Preview only: this game is not saved or counted.' }));
     if (S.corrected && !S.over) board.appendChild(el('p', { class: 'preview-note', role: 'note', text: 'This puzzle was corrected after you started it. You\u2019re finishing the version you began.' }));
@@ -994,7 +1000,7 @@
       grid.style.gridTemplateColumns = 'repeat(' + f.cols + ', minmax(0, 1fr))'; if (f.cols === 4) grid.classList.add('c4');
       S.left.forEach(function (t, i) {
         var pz = S.pulse && S.pulse.t === t ? Date.now() - S.pulse.at : -1, glow = pz >= 0 && pz < 1800;
-        var b = el('button', { class: 'tile' + (t.length > 17 ? ' long' : '') + (glow ? ' pulse' : ''), 'aria-pressed': String(S.sel.indexOf(t) >= 0),
+        var b = el('button', { class: 'tile' + (S.p.type === 'pairs' ? ' pair' : '') + (t.length > 17 ? ' long' : '') + (glow ? ' pulse' : ''), 'aria-pressed': String(S.sel.indexOf(t) >= 0),
           'aria-description': S.hinted.indexOf(t) >= 0 ? 'hinted' : null,
           'data-i': i, 'data-t': t, onclick: function () { toggle(t); } }, tileNote(t, true) ? [showT(t), el('small', { class: 'tnote', text: tileNote(t, true) })] : [showT(t)]);
         if (canSort()) { var mk = (S.hunches || []).map(function (h, hi) { return h.tiles.indexOf(t) >= 0 ? hi : -1; }).filter(function (x) { return x >= 0; });
@@ -1101,7 +1107,7 @@
       el('ul', { class: 'showcards' }, items.map(function (it) { var I = TC_SHOWINFO[it.show];
         var songs = I.songs.filter(function (x) { return x !== it.tile; }).slice(0, 3);
         return el('li', {}, [
-          it.tile ? el('div', {}, [el('b', { text: it.tile }), el('span', { class: 'from', text: ' \u2014 ' + (p.type === 'songs' ? 'a song' : 'a character') + ' from ' + it.show + (I.year ? ' (' + I.year + ')' : '') })])
+          it.tile ? el('div', {}, [el('b', { text: it.tile }), el('span', { class: 'from', text: ' \u2014 ' + (p.type === 'songs' ? 'a song' : p.type === 'pairs' ? 'a pair' : 'a character') + ' from ' + it.show + (I.year ? ' (' + I.year + ')' : '') })])
                   : el('div', {}, [el('b', { text: it.show }), I.year ? el('span', { class: 'from', text: ' \u00b7 ' + I.year }) : null]),
           it.tile && window.TC_FACTS && TC_FACTS[it.show + '|' + it.tile] ? el('div', { class: 'fact', text: TC_FACTS[it.show + '|' + it.tile] }) : null,
           I.based ? el('div', { class: it.tile ? 'from' : '', text: I.based }) : null,
@@ -1127,7 +1133,7 @@
   }
   function dropNextBar() { var b = document.getElementById('nextBar'); if (b) b.remove(); }
   function nextUpBox() {
-    if (!S.won || S.review || S.preview) return null;
+    if (!S.won || S.review || S.preview || S.p.type === 'pairs') return null;
     var n = nextUp(); if (!n) return null;
     var go = function () { dropNextBar(); n.go(); };
     var bar = el('div', { class: 'nextbar', id: 'nextBar', role: 'region', 'aria-label': 'Next level' }, [
