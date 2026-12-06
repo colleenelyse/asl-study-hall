@@ -169,8 +169,13 @@
   .tile:active { transform: scale(.97); }
   .tile[aria-pressed="true"] { background: #3d3348; color: var(--paper); border-color: var(--gold); }
   .tile.shake { animation: shake .35s; }
-  /* a hinted tile: dashed gold outline (hints, 2026-12-03) */
-  .tile.hinted { outline: 3px dashed var(--gold); outline-offset: 2px; }
+  /* Colleen 2026-12-06: a hint no longer marks a tile. The tile it names glows plum (the palette's purple) for about 1.8 seconds,
+     then looks normal again. An inset glow, so a selected tile keeps its own look under it. Reduced motion: a still glow, then gone. */
+  @keyframes hintPulse { 0% { box-shadow: inset 0 0 0 999px rgba(162,79,136,0), 0 2px 0 rgba(0,0,0,.35); }
+    35%, 60% { box-shadow: inset 0 0 0 999px rgba(162,79,136,.55), 0 0 14px 2px rgba(162,79,136,.7), 0 2px 0 rgba(0,0,0,.35); }
+    100% { box-shadow: inset 0 0 0 999px rgba(162,79,136,0), 0 2px 0 rgba(0,0,0,.35); } }
+  .tile.pulse { animation: hintPulse 1.8s ease-in-out both; }
+  @media (prefers-reduced-motion: reduce) { .tile.pulse { animation: none; box-shadow: inset 0 0 0 999px rgba(162,79,136,.5), 0 2px 0 rgba(0,0,0,.35); } }
   .tile:has(.tnote) { flex-direction: column; }
   .tile .tnote { display: block; font-size: 11px; font-weight: 400; line-height: 1.2; margin-top: 3px; opacity: .75; }
   .clue { display: flex; gap: 8px; align-items: flex-start; margin: 10px auto 0; max-width: 560px; padding: 8px 12px; border: 1px dashed var(--gold); border-radius: 10px; font-size: .95rem; }
@@ -612,7 +617,7 @@
       S.clue.step++;
       if (S.clue.step <= 3) {
         var t = g.tiles.filter(function (x) { return S.hinted.indexOf(x) < 0 && S.left.indexOf(x) >= 0; })[0];
-        if (t) S.hinted.push(t);
+        if (t) { S.hinted.push(t); S.pulse = { t: t, at: Date.now() }; }      // only the newly named tile glows
       }
     }
     S.hints++; S.msg = ''; render();
@@ -621,7 +626,7 @@
   function hintText() {
     var g = S.clue.g, tiles = S.hinted.filter(function (t) { return g.tiles.indexOf(t) >= 0; });
     var s = S.clue.step >= 4 ? 'The group is ' + TC.title(cat(g)) + '.' : nudge(g);
-    if (tiles.length) s += ' ' + tiles.map(function (t) { var n = tileNote(t); return t + (n ? ' (' + n + ')' : ''); }).join(' and ') + (tiles.length > 1 ? ' are' : ' is') + ' in it (outlined).';
+    if (tiles.length) s += ' ' + tiles.map(function (t) { var n = tileNote(t); return t + (n ? ' (' + n + ')' : ''); }).join(' and ') + (tiles.length > 1 ? ' are' : ' is') + ' in it.';
     return s;
   }
   function hintBox() {
@@ -629,13 +634,13 @@
     var g = S.clue.g, tiles = S.hinted.filter(function (t) { return g.tiles.indexOf(t) >= 0; });
     var first = S.clue.step >= 4 ? ['The group is ', el('b', { text: cat(g).name }), '.'] : [nudge(g)];
     return el('div', { class: 'clue', role: 'note' }, [el('span', { class: 'bulb', 'aria-hidden': 'true', text: '💡' }),
-      el('span', {}, first.concat(tiles.length ? [' ' + tiles.map(function (t) { var n = tileNote(t); return t + (n ? ' (' + n + ')' : ''); }).join(' and ') + (tiles.length > 1 ? ' are' : ' is') + ' in it (outlined).'] : []))]);
+      el('span', {}, first.concat(tiles.length ? [' ' + tiles.map(function (t) { var n = tileNote(t); return t + (n ? ' (' + n + ')' : ''); }).join(' and ') + (tiles.length > 1 ? ' are' : ' is') + ' in it.'] : []))]);
   }
   // Colleen 2026-12-03: a hinted tile also shows a little helpful note right on the card: "from <musical>" on character and song boards,
   // the opening year on show boards.
-  function tileNote(t) {
+  function tileNote(t, onCard) {
     // Colleen 2026-12-04: the "Show titles" button puts "from <musical>" on EVERY card of a character or song board (never on show boards)
-    if (S.hinted.indexOf(t) < 0 && !(S.titles && S.p.type !== 'shows')) return '';
+    if (onCard ? !(S.titles && S.p.type !== 'shows') : (S.hinted.indexOf(t) < 0 && !(S.titles && S.p.type !== 'shows'))) return '';   // 2026-12-06: no note left on a hinted card
     if (S.p.type === 'shows') { var I = (window.TC_SHOWINFO || {})[t]; return I && I.year ? 'opened ' + I.year : ''; }
     var g = groupOf(t), m = g && (cat(g).members || []).filter(function (x) { return x.t === t || x.alt === t; })[0];
     return m && m.show ? 'from ' + m.show : '';      // Colleen 2026-12-05: even a title character or title song names its show
@@ -733,9 +738,11 @@
       var grid = el('div', { class: 'grid', role: 'group', 'aria-label': 'Tiles. Arrow keys move, Enter or Space selects.' });
       grid.style.gridTemplateColumns = 'repeat(' + f.cols + ', minmax(0, 1fr))'; if (f.cols === 4) grid.classList.add('c4');
       S.left.forEach(function (t, i) {
-        var b = el('button', { class: 'tile' + (t.length > 17 ? ' long' : '') + (S.hinted.indexOf(t) >= 0 ? ' hinted' : ''), 'aria-pressed': String(S.sel.indexOf(t) >= 0),
+        var pz = S.pulse && S.pulse.t === t ? Date.now() - S.pulse.at : -1, glow = pz >= 0 && pz < 1800;
+        var b = el('button', { class: 'tile' + (t.length > 17 ? ' long' : '') + (glow ? ' pulse' : ''), 'aria-pressed': String(S.sel.indexOf(t) >= 0),
           'aria-description': S.hinted.indexOf(t) >= 0 ? 'hinted' : null,
-          'data-i': i, 'data-t': t, onclick: function () { toggle(t); } }, tileNote(t) ? [showT(t), el('small', { class: 'tnote', text: tileNote(t) })] : [showT(t)]);
+          'data-i': i, 'data-t': t, onclick: function () { toggle(t); } }, tileNote(t, true) ? [showT(t), el('small', { class: 'tnote', text: tileNote(t, true) })] : [showT(t)]);
+        if (glow) { b.style.animationDelay = (-pz) + 'ms'; setTimeout(function () { b.classList.remove('pulse'); b.style.animationDelay = ''; if (S.pulse && S.pulse.t === t && Date.now() - S.pulse.at >= 1790) S.pulse = null; }, 1800 - pz); }   // a redraw mid-glow carries on where it was
         b.addEventListener('keydown', function (e) {
           var d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -f.cols, ArrowDown: f.cols }[e.key];
           if (d === undefined) return; e.preventDefault();
