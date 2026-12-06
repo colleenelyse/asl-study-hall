@@ -500,7 +500,7 @@ window.TC = {
       { t: 'Sweeney Todd', show: 'Sweeney Todd', why: 'Judge Turpin takes his baby daughter Johanna.' },
       { t: 'Celie', show: 'The Color Purple', why: 'Pa takes both of her babies away.' },
       { t: 'Daniel Hillard', show: 'Mrs. Doubtfire', why: 'Loses custody of his children in the divorce.' } ] },
-    'never-knew-parent': { round: 'characters', family: 'Parents and family', name: 'Never knew a parent', members: [
+    'never-knew-parent': { round: 'characters', family: 'Parents and family', name: 'Grew up not knowing a parent', members: [
       { t: 'Sophie Sheridan', show: 'Mamma Mia!', why: 'Has never met her father; she invites three men who might be him.' },
       { t: 'Buddy', show: 'Elf', why: 'Raised by elves; he’s never met his real father.' },
       { t: 'Johanna', show: 'Sweeney Todd', why: 'Taken from her parents as a baby.' },

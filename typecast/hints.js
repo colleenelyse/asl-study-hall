@@ -83,6 +83,7 @@ window.TC_HINTS = {
   'characters|Grandparents and grandparent figures': 'One group is a generation above the parents.',
   'characters|Separated from their children': 'One group is kept apart from their own kids.',
   'characters|Never knew a parent': 'One group grew up missing a mom or dad they never met.',
+  'characters|Grew up not knowing a parent': 'One group grew up missing a mom or dad they never met.',
   'characters|Live in Paris': 'One group calls the City of Light home.',
   'characters|Live in London': 'One group lives along the Thames.',
   'characters|Live in the American South': 'One group’s home is below the Mason-Dixon line.',
