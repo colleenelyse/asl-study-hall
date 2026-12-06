@@ -573,8 +573,35 @@
       render(); window.scrollTo(0, 0); say('You already played this puzzle. Here are your results.');
       return;
     }
+    var resumed = resume();
     render(); var first = app.querySelector('.tile'); if (first) first.focus();
+    if (resumed) { say('Welcome back. Your game is just as you left it.'); return; }
     say(f.name + ' board: ' + S.left.length + ' tiles. Find ' + f.groups + ' groups of ' + f.size + '.');
+  }
+  // Colleen 2026-12-06: an unfinished game is kept on this device and picks up where it was, hint progress included. Not in preview.
+  function progKey() { return 'places.prog.' + (S.daily ? S.daily.date + '.' + S.daily.level : S.p.id); }
+  function saveProg() {
+    if (!S || S.preview) return;
+    try {
+      if (S.over || (!S.history.length && !S.hints && !S.sel.length && !S.titlesUsed)) { localStorage.removeItem(progKey()); return; }
+      var gi = function (g) { return S.p.groups.indexOf(g); };
+      localStorage.setItem(progKey(), JSON.stringify({ v: 1, puzzle: S.p.id, left: S.left, sel: S.sel, solved: S.solved.map(gi), mistakes: S.mistakes, tried: S.tried,
+        history: S.history, hints: S.hints, hinted: S.hinted, clue: S.clue ? { g: gi(S.clue.g), step: S.clue.step } : null, lastTile: S.lastTile || null,
+        titles: S.titles, titlesUsed: S.titlesUsed, at: Date.now() }));
+    } catch (e) {}
+  }
+  function resume() {
+    if (S.preview) return false;
+    try {
+      var d = JSON.parse(localStorage.getItem(progKey()) || 'null'), p = S.p;
+      if (!d || d.v !== 1 || d.puzzle !== p.id) return false;
+      var all = p.groups.flatMap(function (g) { return g.tiles; }), solved = d.solved.map(function (i) { return p.groups[i]; });
+      if (solved.some(function (g) { return !g; }) || d.left.some(function (t) { return all.indexOf(t) < 0; })) return false;      // the board changed: start fresh
+      S.solved = solved; S.left = d.left; S.sel = d.sel.filter(function (t) { return d.left.indexOf(t) >= 0; }); S.mistakes = d.mistakes; S.tried = d.tried || {};
+      S.history = d.history || []; S.hints = d.hints || 0; S.hinted = d.hinted || []; S.clue = d.clue && p.groups[d.clue.g] ? { g: p.groups[d.clue.g], step: d.clue.step } : null;
+      S.lastTile = d.lastTile; S.titles = !!d.titles; S.titlesUsed = !!d.titlesUsed; S.fresh = []; S.pulse = null;
+      return true;
+    } catch (e) { return false; }
   }
   function groupOf(tile) { return S.p.groups.filter(function (g) { return g.tiles.indexOf(tile) >= 0; })[0]; }
   function cat(g) { return TC.categories[g.cat]; }
@@ -631,10 +658,18 @@
     S.pulse = S.lastTile && S.left.indexOf(S.lastTile) >= 0 ? { t: S.lastTile, at: Date.now() } : null;
     render(); say('Hint: ' + hintText());
   }
+  function tilesPhrase(g, tiles) {
+    if (!tiles.length) return '';
+    var oneShow = (cat(g).members || []).filter(function (m) { return g.tiles.indexOf(m.t) >= 0; }).every(function (m, i, a) { return m.show && m.show === a[0].show; });
+    var notes = tiles.map(function (t) { return oneShow && S.p.type !== 'shows' ? '' : tileNote(t); });
+    var same = tiles.length > 1 && notes[0] && notes.every(function (n) { return n === notes[0]; });
+    var names = tiles.map(function (t, i) { return t + (!same && notes[i] ? ' (' + notes[i] + ')' : ''); }).join(' and ');
+    return ' ' + names + (same ? ' (both ' + notes[0] + ')' : '') + (tiles.length > 1 ? ' are' : ' is') + ' in it.';
+  }
   function hintText() {
     var g = S.clue.g, tiles = S.hinted.filter(function (t) { return g.tiles.indexOf(t) >= 0; });
     var s = S.clue.step >= 4 ? 'The group is ' + TC.title(cat(g)) + '.' : nudge(g);
-    if (tiles.length) s += ' ' + tiles.map(function (t) { var n = tileNote(t); return t + (n ? ' (' + n + ')' : ''); }).join(' and ') + (tiles.length > 1 ? ' are' : ' is') + ' in it.';
+    s += tilesPhrase(g, tiles);
     return s;
   }
   function hintBox() {
@@ -642,7 +677,7 @@
     var g = S.clue.g, tiles = S.hinted.filter(function (t) { return g.tiles.indexOf(t) >= 0; });
     var first = S.clue.step >= 4 ? ['The group is ', el('b', { text: cat(g).name }), '.'] : [nudge(g)];
     return el('div', { class: 'clue', role: 'note' }, [el('span', { class: 'bulb', 'aria-hidden': 'true', text: '💡' }),
-      el('span', {}, first.concat(tiles.length ? [' ' + tiles.map(function (t) { var n = tileNote(t); return t + (n ? ' (' + n + ')' : ''); }).join(' and ') + (tiles.length > 1 ? ' are' : ' is') + ' in it.'] : [])),
+      el('span', {}, first.concat(tiles.length ? [tilesPhrase(g, tiles)] : [])),
       el('button', { class: 'again', type: 'button', onclick: replayHint, title: 'Read this hint again' + (S.lastTile ? ' and light up its tile' : '') + '. It does not count as another hint.' }, [S.lastTile ? 'Show again' : 'Read again'])]);
   }
   // Colleen 2026-12-03: a hinted tile also shows a little helpful note right on the card: "from <musical>" on character and song boards,
@@ -668,12 +703,13 @@
   function submit() {
     if (S.sel.length !== S.f.size || S.over) return;
     var key = S.sel.slice().sort().join('|');
-    if (S.tried[key]) { S.msg = 'You already tried that group.'; S.msgClass = 'warn'; say(S.msg); return render(); }
+    if (S.tried[key]) { S.msg = 'You already tried that group. It doesn\u2019t count again.'; S.msgClass = 'warn'; say(S.msg); render(); clearMsgSoon(); return; }
     S.tried[key] = true;
     var g = groupOf(S.sel[0]);
     var hit = S.sel.every(function (t) { return groupOf(t) === g; });
     S.history.push(S.sel.map(function (t) { return groupOf(t).level; }));
     if (hit) {
+      if (S.clue && S.clue.g === g) { S.pulse = null; S.lastTile = null; }      // its hint is done
       S.solved.push(g); S.fresh = [g]; S.left = S.left.filter(function (t) { return S.sel.indexOf(t) < 0; }); S.sel = [];
       S.msg = ''; say('Correct: ' + TC.title(cat(g)) + '.');
       if (S.solved.length === S.p.groups.length) { S.over = true; S.won = true; }
@@ -685,14 +721,15 @@
       say(S.msg + ' ' + (S.f.mistakes - S.mistakes) + ' mistakes left.');
       if (S.mistakes >= S.f.mistakes) { S.over = true; S.won = false; revealRest(); }
       else {
-        render(); app.querySelectorAll('.tile[aria-pressed="true"]').forEach(function (b) { b.classList.add('shake'); });
-        // Colleen 2026-12-03: a wrong guess deselects by itself, right after the shake
-        var mine = S, wrong = S.sel.join('|'); setTimeout(function () { if (S === mine && !S.over && S.sel.join('|') === wrong) { S.sel = []; render(); } }, 450);      // only if they haven't started a new pick
+        render(); app.querySelectorAll('.tile[aria-pressed="true"]').forEach(function (b) { b.classList.add('shake'); setTimeout(function () { b.classList.remove('shake'); }, 400); });
+        // Colleen 2026-12-06 (replaces her 12-03 auto-deselect): the guess STAYS selected so the player can swap one tile; the message fades after 4 seconds
+        clearMsgSoon();
         return;
       }
     }
     render();
   }
+  function clearMsgSoon() { var mine = S, m = S.msg; setTimeout(function () { if (S === mine && S.msg === m && !S.over) { S.msg = ''; var st = app.querySelector('.status'); if (st) { st.textContent = ''; st.className = 'status'; } } }, 4000); }
   function revealRest() {
     S.fresh = S.p.groups.filter(function (g) { return S.solved.indexOf(g) < 0; });
     S.p.groups.forEach(function (g) { if (S.solved.indexOf(g) < 0) S.solved.push(g); });
@@ -724,7 +761,7 @@
   }
 
   function render(focusTile) {
-    var p = S.p, f = S.f; app.innerHTML = '';
+    var p = S.p, f = S.f; app.innerHTML = ''; saveProg();
     // the board (Colleen's design 2026-12-04): a gold-framed panel; three pills on top, star dividers, a wide status pill, icon buttons.
     // Everything here is real interface, drawn by the page (no pictures). Cards stay off-white.
     var board = el('section', { class: 'board', 'aria-label': 'Puzzle' });
