@@ -215,7 +215,9 @@
   // Other pages (lists, results) keep the picture's scale and scroll.
   var SC = 0, fitting = false;
   function fitBoard() {
-    if (!app || !wrap || !SC || fitting) return; fitting = true;
+    if (!app || !wrap || !SC || fitting) return;
+    if (body.classList.contains('tc-play')) return;      // Colleen 2026-12-06: no zooming while a puzzle is played; the game sizes its cards to the screen
+    fitting = true;
     var z = SC; app.style.setProperty('--ps', '1'); app.style.zoom = z;      // inside the board the zoom does the scaling, so its own sizes stay at the picture's 1:1
     if (app.querySelector('section.board button.tile')) {      // only while a puzzle is being played; results and lists scroll
       var cs = getComputedStyle(wrap), room = wrap.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);

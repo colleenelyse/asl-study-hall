@@ -36,6 +36,23 @@
   body.pl-wide .board.tight .controls .btn { padding-top: 5px; padding-bottom: 5px; min-height: 0; }
   body.pl-wide .board.tight .controls .btn.primary.submit { min-height: 40px; font-size: 17px; }
   .grid[style*="--th"] .tile, .board .deck .grid[style*="--th"] .tile { min-height: var(--th) !important; height: var(--th); padding-top: 2px; padding-bottom: 2px; }
+  /* Colleen 2026-12-06: while playing, the board takes most of the screen (fitBoard sizes the cards to fill it) */
+  body.pl-wide.tc-play .wrap { left: max(12px, calc(50vw - 680px)); width: min(calc(100vw - 24px), 1360px); top: var(--playtop); height: calc(100vh - var(--playtop) - 10px); }
+  :root { --playtop: clamp(70px, 24vh, 250px); }
+  body.tc-play .board .deck .tile { padding: 4px 8px; }
+  body.tc-play .board .bdiv { display: none; }
+  .mistakes .mlabel { font-weight: 600; font-size: 16px; color: #f3e3b5; }
+  .mistakes .mcount { min-width: 1.6em; padding: 1px 8px; border-radius: 999px; background: #f3d27a; color: #2a0c16; font-size: 20px; text-align: center; }
+  .mistakes.low .mcount { background: #e07a6a; color: #fff; }
+  .mistakes .pips { display: inline-flex; gap: 8px; margin-left: 4px; }
+  .bstatus .mistakes, .mistakes { gap: 10px; }
+  .mistakes .pip { width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff4c8, #f3d27a 45%, #c99a35); box-shadow: 0 0 6px rgba(255,210,120,.55);
+    display: inline-flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; line-height: 1; }
+  .mistakes .pip.used { background: transparent; box-shadow: none; border: 1.5px solid rgba(224,122,106,.55); color: rgba(224,122,106,.8); }
+  .mistakes .pip.lost { animation: pipLost .7s ease-out; }
+  .mistakes .mcount.bump { animation: pipLost .5s ease-out; }
+  @keyframes pipLost { 0% { transform: scale(1.6); background: #e07a6a; color: #fff; } 100% { transform: scale(1); } }
+  @media (prefers-reduced-motion: reduce) { .mistakes .pip.lost, .mistakes .mcount.bump { animation: none; } }
   button { font: inherit; cursor: pointer; }
   :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 
@@ -765,7 +782,7 @@
       S.msg = ''; say('Correct: ' + TC.title(cat(g)) + '.');
       if (S.solved.length === S.p.groups.length) { S.over = true; S.won = true; }
     } else {
-      S.mistakes++;
+      S.mistakes++; S.lost = true;
       var best = Math.max.apply(null, S.p.groups.map(function (gg) {
         return S.sel.filter(function (t) { return gg.tiles.indexOf(t) >= 0; }).length; }));
       S.msg = best === S.f.size - 1 ? 'One away…' : 'Not a group.'; S.msgClass = best === S.f.size - 1 ? 'warn' : 'bad';
@@ -853,8 +870,13 @@
       deck.appendChild(grid);
       board.appendChild(star());
       var hb = hintBox(); if (hb) board.appendChild(hb);
-      var dots = el('div', { class: 'mistakes', 'aria-label': (f.mistakes - S.mistakes) + ' mistakes remaining' }, ['Mistakes left:']);
-      for (var k = 0; k < f.mistakes; k++) dots.appendChild(el('span', { class: 'dot' + (k < S.mistakes ? ' used' : ''), 'aria-hidden': 'true' }));
+      // Colleen 2026-12-06: "my mistakes left aren't depleting appropriately. it should be visually much more clear". A big number,
+      // full gold marks for the guesses left and faded crosses for the ones used (they go from the right), and the one just lost pops.
+      var leftM = f.mistakes - S.mistakes, dots = el('div', { class: 'mistakes' + (leftM <= 1 ? ' low' : ''), role: 'img', 'aria-label': leftM + ' mistake' + (leftM === 1 ? '' : 's') + ' left' },
+        [el('span', { class: 'mlabel', text: 'Mistakes left' }), el('b', { class: 'mcount' + (S.lost ? ' bump' : ''), text: String(leftM) })]);
+      var pips = el('span', { class: 'pips', 'aria-hidden': 'true' });
+      for (var k = 0; k < f.mistakes; k++) pips.appendChild(el('span', { class: 'pip' + (k >= leftM ? ' used' : '') + (S.lost && k === leftM ? ' lost' : ''), text: k >= leftM ? '\u2715' : '' }));
+      dots.appendChild(pips); S.lost = false;
       board.appendChild(el('div', { class: 'bstatus' }, [el('div', { class: 'status ' + (S.msgClass || ''), text: S.msg }), dots]));
       board.appendChild(star());
       board.appendChild(el('div', { class: 'controls' }, [
@@ -868,45 +890,50 @@
       if (focusTile) { var again = [].filter.call(grid.children, function (b) { return b.getAttribute('data-t') === focusTile; })[0]; if (again) again.focus(); }
     }
     if (S.over) endScreen();
-    fitBoard(); fitText();
+    fitBoard();
   }
-  // Colleen 2026-12-05: "I don't like that I have to scroll to see the clue and the controls". On the big backstage screen the
-  // tiles get shorter until the whole board (pills, tiles, hint, mistakes, Submit and the buttons) fits in the painted panel.
+  // Colleen 2026-12-06: "I still hate the way the page is zooming and fitting fonts ... I want the cards to fill up most of the screen,
+  // be the biggest part to allow the font to be as big as possible". While a puzzle is being played the board takes the screen (no
+  // zooming): every card row gets an equal share of the height left after the buttons, worked out ONCE for the puzzle (a solved group
+  // takes exactly one card row's height, so nothing moves or resizes as groups are found). The words get the biggest size at which
+  // every card's words fit, the same on every card, and never grow back during the game (they only step down, e.g. when titles go on).
   function fitBoard() {
-    var grid = app.querySelector('.grid'), wrap = document.querySelector('.wrap');
-    if (!grid || !wrap) return;
-    var board = app.querySelector('.board');
-    // Colleen 2026-12-06: "I want the card size and font size to maintain the size it starts with". The size is worked out ONCE, on the
-    // first draw of the puzzle, and kept for the whole game (solving a group no longer shrinks or grows the cards). Only a window resize
-    // before any group is solved works it out again.
-    if (S.fitLock && (S.solved.length || !S.fitLock.fresh)) { var L = S.fitLock;
-      if (L.th) grid.style.setProperty('--th', L.th + 'px'); else grid.style.removeProperty('--th');
-      grid.style.rowGap = L.gap ? L.gap + 'px' : ''; if (board) board.classList.toggle('tight', !!L.tight); return; }
-    var lock = function (th, gap) { S.fitLock = { th: th || 0, gap: gap || 0, tight: !!(board && board.classList.contains('tight')), scale: S.fitLock && !S.fitLock.fresh ? S.fitLock.scale : 1 }; };
-    grid.style.removeProperty('--th'); grid.style.rowGap = ''; if (board) board.classList.remove('tight');
-    if (!document.body.classList.contains('pl-wide')) return lock();
-    var tiles = grid.children.length, cols = (S.f && S.f.cols) || 4, rows = Math.ceil(tiles / cols), over = wrap.scrollHeight - wrap.clientHeight;
-    if (over <= 0 || !rows) return lock();
-    var h = grid.firstElementChild.offsetHeight;
-    if (board && h - Math.ceil(over / rows) < 46) { board.classList.add('tight'); over = wrap.scrollHeight - wrap.clientHeight; h = grid.firstElementChild.offsetHeight; if (over <= 0) return lock(); }      // short screens: tighter spacing first
-    var gap = parseFloat(getComputedStyle(grid).rowGap) || 0;
-    var cut = Math.ceil((over + 1) / rows), newH = Math.max(40, h - cut);
-    if (h - cut < 40) gap = Math.max(4, gap - Math.ceil((40 - (h - cut)) * rows / Math.max(1, rows - 1)));
-    grid.style.setProperty('--th', newH + 'px'); grid.style.rowGap = gap + 'px'; lock(newH, gap);
+    var grid = app.querySelector('.grid'), board = app.querySelector('section.board'), body = document.body;
+    var play = !!(grid && board && !S.over);
+    body.classList.toggle('tc-play', play);
+    if (!play) return;
+    app.style.zoom = ''; if (body.classList.contains('pl-wide')) app.style.setProperty('--ps', '1'); else app.style.removeProperty('--ps');      // no zooming while playing
+    var rows = S.p.groups.length, solvedBox = board.querySelector('.solved'), wide = body.classList.contains('pl-wide');
+    var key = innerWidth + 'x' + innerHeight + (wide ? 'w' : 'n');
+    var L = S.fitLock && S.fitLock.key === key ? S.fitLock : null;
+    if (!L) {
+      // measure everything that is not a card row, with the rows squashed flat
+      grid.style.setProperty('--th', '1px'); [].forEach.call(board.querySelectorAll('.solved .row'), function (r) { r.style.height = '1px'; r.style.minHeight = '0'; r.style.overflow = 'hidden'; });
+      var gap = Math.max(6, Math.min(12, Math.round(innerHeight / 90)));
+      grid.style.rowGap = grid.style.columnGap = gap + 'px'; if (solvedBox) { solvedBox.style.gap = gap + 'px'; solvedBox.style.marginBottom = S.solved.length && S.left.length ? gap + 'px' : '0'; }
+      var room = wide ? (function () { var w = document.querySelector('.wrap'), cs = getComputedStyle(w); return w.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom); })()
+                      : innerHeight - 12;
+      var flat = board.getBoundingClientRect().height - S.left.length / S.f.cols - S.solved.length;      // the board with every row 1px tall, minus those pixels
+      var th = Math.floor((room - flat - gap * (rows - 1)) / rows);
+      th = Math.max(wide ? 64 : 58, Math.min(wide ? 230 : 170, th));
+      L = S.fitLock = { key: key, th: th, gap: gap, font: Math.min(54, Math.round(th * .46)) };
+      if (!wide && !S.scrolled) { S.scrolled = true; requestAnimationFrame(function () { var b = app.querySelector('section.board'); if (b) window.scrollTo(0, b.getBoundingClientRect().top + scrollY - 6); }); }
+    }
+    grid.style.setProperty('--th', L.th + 'px'); grid.style.rowGap = grid.style.columnGap = L.gap + 'px';
+    if (solvedBox) { solvedBox.style.gap = L.gap + 'px'; solvedBox.style.marginBottom = S.solved.length ? L.gap + 'px' : '0'; }
+    [].forEach.call(board.querySelectorAll('.solved .row'), function (r) { r.style.height = ''; r.style.overflow = ''; r.style.minHeight = L.th + 'px'; });
+    fitText();
   }
-  // Colleen 2026-12-06 (her screenshot: long song titles spilled out of the cards with show titles on): the words shrink to fit the
-  // card, the same amount on every card, and never grow back during the game (the size only ever steps down, e.g. when titles go on).
   function fitText() {
-    var grid = app.querySelector('.grid'); if (!grid || !S.fitLock) return;
-    var tiles = [].slice.call(grid.children), base = tiles.map(function (b) { var n = b.querySelector('.tnote');
-      return [parseFloat(getComputedStyle(b).fontSize), n ? parseFloat(getComputedStyle(n).fontSize) : 0]; });
-    var apply = function (k) { tiles.forEach(function (b, i) { b.style.fontSize = (base[i][0] * k).toFixed(1) + 'px'; var n = b.querySelector('.tnote'); if (n) n.style.fontSize = Math.max(9, base[i][1] * k).toFixed(1) + 'px'; }); };
+    var grid = app.querySelector('.grid'), L = S.fitLock; if (!grid || !L || S.over) return;
+    var tiles = [].slice.call(grid.children);
+    var apply = function (f) { tiles.forEach(function (b) { b.style.fontSize = f + 'px'; b.style.lineHeight = '1.12'; var n = b.querySelector('.tnote'); if (n) n.style.fontSize = Math.max(11, Math.round(f * .5)) + 'px'; }); };
     var spills = function () { return tiles.some(function (b) { return b.scrollHeight > b.clientHeight + 1 || b.scrollWidth > b.clientWidth + 1; }); };
-    var k = S.fitLock.scale || 1; apply(k);
-    while (spills() && k > 0.55) { k = Math.round((k - 0.04) * 100) / 100; apply(k); }
-    S.fitLock.scale = k;
+    var f = L.font; apply(f);
+    while (spills() && f > 11) { f--; apply(f); }
+    L.font = f;
   }
-  var fitT = 0; window.addEventListener('resize', function () { clearTimeout(fitT); fitT = setTimeout(function () { if (S && S.fitLock && !S.solved.length) { S.fitLock.fresh = true; S.fitLock.scale = 1; } fitBoard(); fitText(); }, 120); });
+  var fitT = 0; window.addEventListener('resize', function () { clearTimeout(fitT); fitT = setTimeout(function () { if (S && S.fitLock) S.fitLock.key = ''; fitBoard(); }, 150); });
 
   // Not a Theatre Kid: after the results, a little card about each show on the board (Colleen 2026-12-03)
   function showCards(p) {
