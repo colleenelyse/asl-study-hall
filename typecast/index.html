@@ -69,6 +69,7 @@
   .gfelt .gname { flex: 1 1 100%; text-align: left; font-weight: 600; } .btn.small { padding: 5px 10px; font-size: .85rem; }
   .gdot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
   .gdot.yellow { background: var(--yellow); } .gdot.green { background: var(--green); } .gdot.blue { background: var(--blue); } .gdot.purple { background: var(--purple); }
+  .day small.going { color: var(--gold); font-weight: 700; } .panel.continue { text-align: center; } .panel.continue .btn { margin: 4px; }
   .outcome { text-align: center; margin: -4px 0 6px; font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--gold); }
   .outcome.revealed { color: var(--dim); }
   .tstrip { margin: 12px 0 4px; text-align: center; } .tdone { color: var(--dim); font-size: 13px; margin: 6px 0 0; }
@@ -387,12 +388,15 @@
     found.forEach(function (p) {
       var label = p.type.charAt(0).toUpperCase() + p.type.slice(1);
       list.appendChild(el('button', { class: 'pz', onclick: function () { start(p); } },
-        [el('span', { text: label }), el('small', { text: TC.formats[p.format].name + ' · ' + levelName(p.knowledge) })]));
+        [el('span', { text: label }), el('small', { text: TC.formats[p.format].name + ' · ' + levelName(p.knowledge) + (progFor(null, p.id) ? ' \u00b7 \u25d0 in progress' : '') })]));
     });
     // Colleen 2026-12-03: the daily puzzles are the front page; everything else is on its own page (/typecast/?more)
     if (!MORE) {
       // 2026-12-05 her brief: the daily puzzles, More puzzles and the level guide read as ONE interface
-      app.appendChild(el('div', { class: 'home-card' }, [todayPanel(),
+      var older = olderUnfinished();
+      app.appendChild(el('div', { class: 'home-card' }, [older.length ? el('section', { class: 'panel continue' }, [el('h2', { text: 'Pick up where you left off' })].concat(older.slice(0, 5).map(function (d) {
+          return el('button', { class: 'btn', onclick: function () { resumeOlder(d); } }, ['\u25d0 No. ' + d.daily.no + ' \u00b7 ' + d.daily.name]); }))) : null,
+        todayPanel(),
         el('a', { class: 'more-link', href: pageUrl(true) }, [el('b', { text: 'More puzzles \u2192' }), el('small', { text: 'Past days and practice puzzles' })]),
         el('a', { class: 'guide-link home-guide', href: location.pathname + '?levels' }, ['Which level is right for me? ', el('b', { text: 'Find your level \u2192' })])]));
       return;
@@ -480,10 +484,10 @@
           [dots, el('b', { text: L[1] }), el('small', { text: D.hidden[L[0]] ? 'Not school-safe today' : (scheduleLoaded ? 'No puzzle today' : 'Loading…') })]));
         return;
       }
-      var r = dayResult(date, L[0]), p = pick.p;
-      var status = r ? el('small', { class: r.won ? 'done' : 'lost', text: r.won ? '\u2713 ' + (outcome(r) === 'perfect' ? 'Perfect' : 'Solved') + (r.mistakes ? ', ' + r.mistakes + ' mistake' + (r.mistakes === 1 ? '' : 's') : '') + (outcome(r) === 'assisted' ? ', with help' : '') : 'Answers shown' }) : el('small', { text: 'Play' });
+      var r = dayResult(date, L[0]), p = pick.p, going = !r && progFor({ date: date, level: L[0] });
+      var status = r ? el('small', { class: r.won ? 'done' : 'lost', text: r.won ? '\u2713 ' + (outcome(r) === 'perfect' ? 'Perfect' : 'Solved') + (r.mistakes ? ', ' + r.mistakes + ' mistake' + (r.mistakes === 1 ? '' : 's') : '') + (outcome(r) === 'assisted' ? ', with help' : '') : 'Answers shown' }) : going ? el('small', { class: 'going', text: '\u25d0 Resume' }) : el('small', { text: 'Play' });
       cards.appendChild(el('button', { class: 'day ' + L[0], onclick: function () { start(p, { date: date, level: L[0], name: L[1], no: D.no }); },
-        'aria-label': L[1] + ': ' + p.type + (r ? (r.won ? ', solved' : ', played') : '') },
+        'aria-label': L[1] + ': ' + p.type + (r ? (r.won ? ', solved' : ', played') : going ? ', in progress' : ', not started') },
         [dots, el('b', { text: L[1] }), el('small', { text: p.type.charAt(0).toUpperCase() + p.type.slice(1) + ' \u00b7 ' + TC.formats[p.format].groups + '\u00d7' + TC.formats[p.format].size }), status]));
     });
     var none = scheduleLoaded && !Object.keys(D.picks).length;
@@ -553,11 +557,11 @@
         var D = TC.daily(date, safe), btns = el('div', { class: 'arow-b' });
         if (!Object.keys(D.picks).length) btns.appendChild(el('small', { class: 'empty', text: 'No puzzles that day' }));
         TC.LEVELS.forEach(function (L) {
-          var pick = D.picks[L[0]]; if (!pick) return; var r = dayResult(date, L[0]);
+          var pick = D.picks[L[0]]; if (!pick) return; var r = dayResult(date, L[0]), going = !r && progFor({ date: date, level: L[0] });
           btns.appendChild(el('button', { class: 'abtn' + (r ? (r.won ? ' won' : ' lost') : ''),
-            'aria-label': 'No. ' + D.no + ' ' + L[1] + (r ? (r.won ? ', solved' : ', played') : ''),
+            'aria-label': 'No. ' + D.no + ' ' + L[1] + (r ? (r.won ? ', solved' : ', played') : going ? ', in progress' : ', not started'),
             onclick: function () { start(pick.p, { date: date, level: L[0], name: L[1], no: D.no }); } },
-            [L[1] + (r ? (r.won ? ' ✓' : ' •') : '')]));
+            [L[1] + (r ? (r.won ? ' ✓' : ' •') : going ? ' \u25d0' : '')]));
         });
         rows.appendChild(el('div', { class: 'arow' }, [el('span', { text: 'No. ' + D.no + ' · ' + x.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) }), btns]));
       })(date, x);
@@ -593,29 +597,57 @@
   }
   // Colleen 2026-12-06: an unfinished game is kept on this device and picks up where it was, hint progress included. Not in preview.
   function progKey() { return 'places.prog.' + (S.daily ? S.daily.date + '.' + S.daily.level : S.p.id); }
+  // Colleen 2026-12-06 (continuity): the saved game keeps its OWN copy of the board, so a later database correction never changes
+  // the answers of a game already under way. If the board was corrected since, the player is told and finishes the version they began.
+  function boardCopy(p) { var b = JSON.parse(JSON.stringify(p)); b.cats = {}; p.groups.forEach(function (g) { if (TC.categories[g.cat]) b.cats[g.cat] = TC.categories[g.cat]; }); return b; }
+  function sameBoard(a, b) { var k = function (p) { return p.groups.map(function (g) { return g.level + ':' + g.tiles.slice().sort().join('|'); }).sort().join('/'); }; return k(a) === k(b); }
   function saveProg() {
-    if (!S || S.preview) return;
+    if (!S || S.preview || S.review) return;
     try {
       if (S.over || (!S.history.length && !S.hints && !S.sel.length && !S.titlesUsed)) { localStorage.removeItem(progKey()); return; }
       var gi = function (g) { return S.p.groups.indexOf(g); };
-      localStorage.setItem(progKey(), JSON.stringify({ v: 1, puzzle: S.p.id, left: S.left, sel: S.sel, solved: S.solved.map(gi), mistakes: S.mistakes, tried: S.tried,
+      localStorage.setItem(progKey(), JSON.stringify({ v: 2, puzzle: S.p.id, board: S.board || (S.board = boardCopy(S.p)), daily: S.daily, practice: !!S.practice,
+        left: S.left, sel: S.sel, solved: S.solved.map(gi), mistakes: S.mistakes, tried: S.tried,
         history: S.history, hints: S.hints, hinted: S.hinted, clue: S.clue ? { g: gi(S.clue.g), step: S.clue.step } : null, lastTile: S.lastTile || null,
         titles: S.titles, titlesUsed: S.titlesUsed, at: Date.now() }));
     } catch (e) {}
   }
+  function readProg(key) { try { var d = JSON.parse(localStorage.getItem(key) || 'null'); return d && (d.v === 1 || d.v === 2) ? d : null; } catch (e) { return null; } }
+  function progFor(daily, id) { return readProg('places.prog.' + (daily ? daily.date + '.' + daily.level : id)); }
   function resume() {
     if (S.preview) return false;
     try {
-      var d = JSON.parse(localStorage.getItem(progKey()) || 'null'), p = S.p;
-      if (!d || d.v !== 1 || d.puzzle !== p.id) return false;
+      var d = readProg(progKey()), p = S.p;
+      if (!d || d.puzzle !== p.id) return false;
+      if (d.board && !sameBoard(d.board, p)) {      // corrected since this game began: keep the player's version, under its own names
+        var b = JSON.parse(JSON.stringify(d.board)), cats = b.cats || {}; delete b.cats;
+        b.groups.forEach(function (g) { var k = 'saved:' + p.id + ':' + g.cat; TC.categories[k] = cats[g.cat] || TC.categories[g.cat]; g.cat = k; });
+        S.p = p = b; S.corrected = true;
+      }
+      S.board = d.board || null;
       var all = p.groups.flatMap(function (g) { return g.tiles; }), solved = d.solved.map(function (i) { return p.groups[i]; });
-      if (solved.some(function (g) { return !g; }) || d.left.some(function (t) { return all.indexOf(t) < 0; })) return false;      // the board changed: start fresh
+      if (solved.some(function (g) { return !g; }) || d.left.some(function (t) { return all.indexOf(t) < 0; })) return false;
       S.solved = solved; S.left = d.left; S.sel = d.sel.filter(function (t) { return d.left.indexOf(t) >= 0; }); S.mistakes = d.mistakes; S.tried = d.tried || {};
       S.history = d.history || []; S.hints = d.hints || 0; S.hinted = d.hinted || []; S.clue = d.clue && p.groups[d.clue.g] ? { g: p.groups[d.clue.g], step: d.clue.step } : null;
-      S.lastTile = d.lastTile; S.titles = !!d.titles; S.titlesUsed = !!d.titlesUsed; S.fresh = []; S.pulse = null;
+      S.lastTile = d.lastTile; S.titles = !!d.titles; S.titlesUsed = !!d.titlesUsed; S.fresh = []; S.pulse = null; S.msg = '';      // no old glow, no old message
+      if (d.practice) S.practice = true;
       return true;
     } catch (e) { return false; }
   }
+  // unfinished daily puzzles from earlier days (the player can finish yesterday's after midnight)
+  function olderUnfinished() {
+    var today = todayStr(), out = [];
+    try { Object.keys(localStorage).forEach(function (k) {
+      if (k.indexOf('places.prog.') !== 0) return; var d = readProg(k);
+      if (d && d.daily && d.daily.date < today && !dayResult(d.daily.date, d.daily.level) && d.board) out.push(d);
+    }); } catch (e) {}
+    return out.sort(function (a, b) { return b.at - a.at; });
+  }
+  function resumeOlder(d) {
+    var live = TC.puzzles.filter(function (p) { return p.id === d.puzzle; })[0] || TC.addBoard(JSON.parse(JSON.stringify(d.board)));
+    start(live, d.daily);
+  }
+  addEventListener('pagehide', function () { saveProg(); });      // closing or leaving the page (every move is saved already; this is a last safety net)
   function groupOf(tile) { return S.p.groups.filter(function (g) { return g.tiles.indexOf(tile) >= 0; })[0]; }
   function cat(g) { return TC.categories[g.cat]; }
 
@@ -653,6 +685,7 @@
   }
   function useHint() {
     if (S.over) return; var g = hintTarget(); if (!g) return;
+    if (Date.now() - (S.hintAt || 0) < 600) return; S.hintAt = Date.now();      // 2026-12-06: a quick double tap is ONE hint
     S.pulse = null; S.lastTile = null;      // 2026-12-06: a new hint stops any glow still running from the last one
     if (!S.clue || S.clue.g !== g) S.clue = { g: g, step: 1 };
     else {
@@ -784,7 +817,8 @@
       el('span', { class: 'bpill tag', text: (S.daily ? 'No. ' + S.daily.no + ' · ' + S.daily.name : levelName(p.knowledge)) + ' · ' + f.name + ' · ' + p.type }),      // Colleen 2026-12-05: the puzzle's difficulty always shows
       el('span', { class: 'bpill', text: S.over ? (S.won ? 'Bravo!' : 'Final curtain') : 'Find ' + f.groups + ' groups of ' + f.size })]));
     if (S.preview) board.appendChild(el('p', { class: 'preview-note', role: 'note', text: 'Preview only: this game is not saved or counted.' }));
-    else if (S.practice) board.appendChild(el('p', { class: 'preview-note', role: 'note', text: 'Practice replay: this doesn\u2019t change your result for the day.' }));
+    if (S.corrected && !S.over) board.appendChild(el('p', { class: 'preview-note', role: 'note', text: 'This puzzle was corrected after you started it. You\u2019re finishing the version you began.' }));
+    if (S.practice) board.appendChild(el('p', { class: 'preview-note', role: 'note', text: 'Practice replay: this doesn\u2019t change your result for the day.' }));
     else if (S.review) board.appendChild(el('p', { class: 'preview-note', role: 'note', text: 'Looking back at a puzzle you finished. Nothing here changes your results.' }));
     // Not a Theatre Kid (Colleen 2026-12-03): say that no theatre knowledge is needed
     if (!S.over && S.p.knowledge === 'kid') board.appendChild(el('p', { class: 'kidnote', text: 'No theatre knowledge needed: everyday knowledge sorts every group.' }));      // one line (2026-12-05: the board must fit without scrolling)
