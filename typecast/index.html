@@ -165,6 +165,8 @@
   .flegend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 8px 0 16px; padding: 0; list-style: none; font-size: 12.5px; color: var(--dim); }
   .flegend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
   .sample { display: grid; gap: 10px; }
+  .lg-groups { margin: 0 0 10px; padding-left: 20px; line-height: 1.45; }
+  .lg-groups li { margin: 2px 0; }
   .sg-name { font-weight: 700; font-size: 14px; margin: 0 0 4px; display: flex; align-items: center; gap: 6px; }
   .sg-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
   .stile { border-radius: 9px; padding: 8px 4px; min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
@@ -185,7 +187,8 @@
   .row { border-radius: 12px; padding: 10px 12px; color: var(--ink); text-align: center; }
   .row.new { animation: pop .35s ease; }
   .row .cat { font-weight: 700; font-size: 18px; display: flex; justify-content: center; align-items: center; gap: 6px; }
-  .row .mem { font-size: 16px; margin-top: 3px; }      /* Colleen 2026-12-06: the solved group bigger, the Why? smaller */
+  .row .mem { font-size: 16px; margin-top: 3px; }
+  .row .cat a.ibdb, .row details a.ibdb { color: inherit; text-decoration: underline; text-underline-offset: 2px; }      /* Colleen 2026-12-06: the solved group bigger, the Why? smaller */
   .row details { text-align: left; font-size: 12px; line-height: 1.35; margin-top: 5px; }
   .row summary { cursor: pointer; text-align: center; font-size: 11px; opacity: .8; }
   .row ul { margin: 6px 0 0; padding-left: 18px; }
@@ -332,6 +335,7 @@
 <script src="hints-auto.js"></script>
 <script src="whys.js" async></script>
 <script src="alsoin.js" async></script>
+<script src="ibdb-people.js" async></script>
 <script src="marquee.js"></script>
 <script src="scenecore.js"></script>
 <script src="assets.js"></script>
@@ -450,11 +454,16 @@
   var FAMIL = [['main', 'Mainstream', 'known well beyond theatre'], ['fam', 'Familiar', 'known to people who enjoy a musical now and then'],
                ['know', 'Theatre knowledge', 'known to people who follow theatre'], ['deep', 'Deep cuts', 'for devoted fans']];
   var GUIDE_LV = {
-    kid:    { mix: [100, 0, 0, 0], desc: 'Never seen a musical? Start here. Every tile comes from the big family movies and shows nearly everyone knows, and you get an extra wrong guess.' },
-    easy:   { mix: [70, 30, 0, 0], desc: 'The hits. Shows you’ve heard of and songs you’ve sung along to, with a few favorites that musical fans will know.' },
-    medium: { mix: [45, 45, 10, 0], desc: 'Half hits, half fan favorites, with a little real theatre knowledge. A good place to start if you’ve seen a few shows.' },
-    hard:   { mix: [25, 40, 30, 5], desc: 'For people who know their shows. Fewer hits, more theatre knowledge, a deep cut now and then, and red herrings that pull harder.' },
-    expert: { mix: [15, 30, 40, 15], desc: 'For the true theatre kid: who wrote it, who starred in it, how it was staged. Many of the tiles are famous. The connections are not.' }
+    kid:    { mix: [100, 0, 0, 0], desc: 'Never seen a musical? Start here. Every tile comes from the big family movies and shows nearly everyone knows, and you get an extra wrong guess.',
+              groups: ['Groups you can solve without knowing the shows: word patterns in the names or titles, and everyday ideas like royalty or animals.', 'Only shows nearly everyone knows, and no group that needs you to know the plot.'] },
+    easy:   { mix: [70, 30, 0, 0], desc: 'The hits. Shows you’ve heard of and songs you’ve sung along to, with a few favorites that musical fans will know.',
+              groups: ['At least one word-pattern group on every board.', 'The other groups are broad: villains, orphans, songs from one show. Big groups with lots of possible answers.'] },
+    medium: { mix: [45, 45, 10, 0], desc: 'Half hits, half fan favorites, with a little real theatre knowledge. A good place to start if you’ve seen a few shows.',
+              groups: ['One or two word-pattern groups.', 'The rest ask about the story: what characters do, who they are, what a song is about.', 'Some groups start here, like business owners and characters who play an instrument.'] },
+    hard:   { mix: [25, 40, 30, 5], desc: 'For people who know their shows. Fewer hits, more theatre knowledge, a deep cut now and then, and red herrings that pull harder.',
+              groups: ['No word-pattern groups: every group needs you to know the shows.', 'Groups get narrower. Instead of all writers, a group might be only the journalists. Instead of all villains, only the villains who change their ways.', 'A tile can fit a broad group on the board and still belong in a narrower one, so check every tile.', 'Facts from a later Broadway revival and lesser-known songs can appear.'] },
+    expert: { mix: [15, 30, 40, 15], desc: 'For the true theatre kid: who wrote it, who starred in it, how it was staged. Many of the tiles are famous. The connections are not.',
+              groups: ['The narrowest groups, and the deepest cuts.', 'Groups about the real world of Broadway: who wrote the songs, who played a role, Tony Awards, the decade a show opened, how it was staged.', 'A board can hold one planned trap: a tile that looks like it belongs in a group but doesn’t quite fit its exact definition.'] }
   };
   var GUIDE_SAMPLE = {"kid": {"type": "characters", "groups": [{"n": "Royalty", "t": [["Ariel", "The Little Mermaid"], ["Jasmine", "Aladdin"], ["Princess Fiona", "Shrek the Musical"], ["Anna", "Frozen"]]}, {"n": "Animals", "t": [["Donkey", "Shrek the Musical"], ["Flounder", "The Little Mermaid"], ["Sven", "Frozen"], ["Toto", "The Wiz"]]}, {"n": "Title characters", "t": [["Shrek", "Shrek the Musical"], ["Annie"], ["Peter Pan"], ["Oliver Twist", "Oliver!"]]}, {"n": "Witches and magic-users", "t": [["Jafar", "Aladdin"], ["Ursula", "The Little Mermaid"], ["Genie", "Aladdin"], ["Tinker Bell", "Peter Pan"]]}]}, "easy": {"type": "characters", "groups": [{"n": "Characters in Wicked", "t": [["Elphaba", "Wicked"], ["Glinda", "Wicked"], ["Fiyero", "Wicked"], ["Nessarose", "Wicked"]]}, {"n": "Have a dog", "t": [["Annie"], ["Dorothy", "The Wiz"], ["Elle Woods", "Legally Blonde"], ["Wendy Darling", "Peter Pan"]]}, {"n": "Nannies and governesses", "t": [["Mary Poppins"], ["Maria Rainer", "The Sound of Music"], ["Anna Leonowens", "The King and I"], ["Nana", "Peter Pan"]]}, {"n": "Uses a false name or identity", "t": [["Aladdin"], ["Dewey Finn", "School of Rock"], ["Jean Valjean", "Les Mis\u00e9rables"], ["Frank Abagnale Jr.", "Catch Me If You Can"]]}]}, "medium": {"type": "characters", "groups": [{"n": "Business owners", "t": [["Usnavi de la Vega", "In the Heights"], ["Mr. Mushnik", "Little Shop of Horrors"], ["Horace Vandergelder", "Hello, Dolly!"], ["Charlie Price", "Kinky Boots"]]}, {"n": "Seen again after they die", "t": [["Connor Murphy", "Dear Evan Hansen"], ["Gabe Goodman", "Next to Normal"], ["Moritz Stiefel", "Spring Awakening"], ["Mufasa", "The Lion King"]]}, {"n": "Their true love dies during the show", "t": [["Maria", "West Side Story"], ["Christian", "Moulin Rouge!"], ["Tom Collins", "Rent"], ["Julie Jordan", "Carousel"]]}, {"n": "Play an instrument in the story", "t": [["Dewey Finn", "School of Rock"], ["Roger Davis", "Rent"], ["Carole King", "Beautiful: The Carole King Musical"], ["Bob Gaudio", "Jersey Boys"]]}]}, "hard": {"type": "characters", "groups": [{"n": "Arrested or jailed", "t": [["Leo Frank", "Parade"], ["Joseph", "Joseph and the Amazing Technicolor Dreamcoat"], ["Hunyak", "Chicago"], ["Tracy Turnblad", "Hairspray"]]}, {"n": "Gamblers and bettors", "t": [["Sky Masterson", "Guys and Dolls"], ["Nathan Detroit", "Guys and Dolls"], ["Henry Higgins", "My Fair Lady"], ["Colonel Pickering", "My Fair Lady"]]}, {"n": "Pregnant during the story", "t": [["Jenna Hunterson", "Waitress"], ["Wendla Bergmann", "Spring Awakening"], ["Sally Bowles", "Cabaret"], ["Eliza Hamilton", "Hamilton"]]}, {"n": "Change their name for good", "t": [["Louise", "Gypsy"], ["Lola", "Kinky Boots"], ["Tateh", "Ragtime"], ["Glinda", "Wicked"]]}]}, "expert": {"type": "shows", "groups": [{"n": "Use puppets", "t": [["Boop! The Musical"], ["Frozen"], ["Beetlejuice"], ["The Lion King"]]}, {"n": "Performed with no intermission", "t": [["Once on This Island"], ["13"], ["The Last Five Years"], ["Come From Away"]]}, {"n": "Andrew Rannells was in the Broadway cast", "t": [["The Book of Mormon"], ["Hamilton"], ["Falsettos"], ["Hairspray"]]}, {"n": "First produced in the 1980s", "t": [["The Phantom of the Opera"], ["Carrie"], ["Into the Woods"], ["Dreamgirls"]]}]}};
   function levelGuide() {
@@ -465,6 +474,7 @@
     app.appendChild(el('section', { class: 'panel lg-intro' }, [
       el('p', { text: 'Every level asks the same thing: find the groups. What changes is how well known the material is, from shows nearly everyone has seen to the ones only devoted fans know.' }),
       el('p', { text: 'How familiar the tiles are is not the same as how difficult the connection is. A level can use famous names and still hide a tricky link, so try a sample before you decide.' }),
+      el('p', { text: 'Higher levels also use narrower groups. An easy board might ask for all the writers; a harder one asks for only the journalists, and puts the other writers on the board as red herrings.' }),
       el('p', { text: 'Board size is separate from level. A bigger board is more tiles to sort, not a harder level.' })]));
     var tabs = el('div', { class: 'lg-tabs', role: 'tablist', 'aria-label': 'Levels' }), body = el('div', { role: 'tabpanel', id: 'lg-panel' });
     TC.LEVELS.forEach(function (L) {
@@ -488,6 +498,7 @@
           el('div', { class: 'sg-tiles', 'aria-hidden': 'true' }, g.t.map(function (t) { return el('div', { class: 'stile lv-' + lv }, [t[0], t[1] ? el('small', { text: t[1] }) : null]); }))])); });
       body.appendChild(el('section', { class: 'panel' }, [
         el('h3', { class: 'lg-name', text: name }), el('p', { class: 'lg-desc', text: G.desc }),
+        el('p', { class: 'lg-h', text: 'How the groups work at this level' }), el('ul', { class: 'lg-groups' }, G.groups.map(function (t) { return el('li', { text: t }); })),
         el('p', { class: 'lg-h', text: 'How familiar the material is' }), bar,
         el('ul', { class: 'flegend' }, FAMIL.map(function (f) { return el('li', { title: f[2] }, [el('i', { class: 'f-' + f[0] }), f[1]]); })),
         el('p', { class: 'lg-h', text: 'A solved sample: ' + X.type }), sample,
@@ -826,6 +837,22 @@
   var NOWHY = ['A three-letter name', 'Rank or position in the name', 'Mr., Mrs., Miss or Ms. in the name', 'King, Queen, Prince or Princess in the name',
     'Starts with "The"', 'Dr., Doctor or Doc in the name', 'Sir, Lord or Lady in the name', 'Jr., Sr. or a Roman numeral in the name',
     'First and last name start with the same letter', 'The name ends in "ie"'];
+  // Colleen 2026-12-06: in performer groups (roles, songs and shows of one actor) every performer's name in the Why? links to their IBDB page
+  // (ibdb-people.js, looked up one by one; a name with no page found stays plain text)
+  function ibdbLinks(text) {
+    var P = window.TC_IBDB || {}, names = Object.keys(P).filter(function (n) { return text.indexOf(n) >= 0; }).sort(function (a, b) { return b.length - a.length; });
+    if (!names.length) return [text];
+    var out = [], rest = text;
+    while (rest) {
+      var at = -1, who = null;
+      names.forEach(function (n) { var i = rest.indexOf(n); if (i >= 0 && (at < 0 || i < at)) { at = i; who = n; } });
+      if (at < 0) { out.push(rest); break; }
+      if (at) out.push(rest.slice(0, at));
+      out.push(el('a', { href: P[who], target: '_blank', rel: 'noopener', class: 'ibdb', title: who + ' on IBDB (opens a new tab)', text: who }));
+      rest = rest.slice(at + who.length);
+    }
+    return out;
+  }
   function solvedRow(g) {
     var c = cat(g);
     var mems = g.tiles.map(function (t) {
@@ -839,9 +866,9 @@
     // can read in the name) have no Why?. "Characters in <show>" has one: a short description of each character (her ask, 2026-12-05).
     var obvious = c.family === 'Words in the title' || c.family === 'Same-show songs' || /^Songs from /.test(c.name) || NOWHY.indexOf(c.name) >= 0;
     var why = el('ul', {}, obvious || !mems.some(function (m) { return m.why; }) ? [] : mems.map(function (m) {
-      return el('li', {}, [el('b', { text: label(m) + (m.why ? ': ' : '') }), m.why || '']); }));
+      return el('li', {}, [el('b', { text: label(m) + (m.why ? ': ' : '') })].concat(c.family === 'Performer and casting history' ? ibdbLinks(m.why || '') : [m.why || ''])); }));
     return el('div', { class: 'row lv-' + g.level + ((S.fresh || []).indexOf(g) >= 0 ? ' new' : ''), role: 'group', 'aria-label': LEVEL[g.level] + ' group: ' + TC.title(c) },
-      [el('div', { class: 'cat' }, [el('span', { class: 'glyph', 'aria-hidden': 'true', text: GLYPH[g.level] }), TC.title(c), TC.subtitle(c) ? el('small', { class: 'csub', text: TC.subtitle(c) }) : null]),
+      [el('div', { class: 'cat' }, [el('span', { class: 'glyph', 'aria-hidden': 'true', text: GLYPH[g.level] })].concat([c.family === 'Performer and casting history' ? el('span', {}, ibdbLinks(TC.title(c))) : TC.title(c)]).concat([TC.subtitle(c) ? el('small', { class: 'csub', text: TC.subtitle(c) }) : null])),
        el('div', { class: 'mem', text: names }),
        why.children.length ? el('details', {}, [el('summary', { text: 'Why?' }), why]) : null]);
   }
