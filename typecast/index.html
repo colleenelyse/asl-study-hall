@@ -207,6 +207,21 @@
   .tile:active { transform: scale(.97); }
   .tile[aria-pressed="true"] { background: #3d3348; color: var(--paper); border-color: var(--gold); }
   .tile.shake { animation: shake .35s; }
+  /* Sort / hunches (Colleen 2026-12-06): letter marks in colors outside the four group colors */
+  .tile { position: relative; }
+  .hmarks { position: absolute; top: 3px; right: 4px; display: flex; gap: 2px; }
+  .hmarks i, .hchip .hl { font-style: normal; font-weight: 800; font-size: 11px; line-height: 16px; min-width: 16px; height: 16px; border-radius: 8px; text-align: center; color: #fff; padding: 0 3px; }
+  .h0 .hl, .hmarks i.h0 { background: #2a8c80; } .h1 .hl, .hmarks i.h1 { background: #3f6fb0; } .h2 .hl, .hmarks i.h2 { background: #b8860b; } .h3 .hl, .hmarks i.h3 { background: #5b8c3a; }
+  .tile.sorting { outline: 2px dashed rgba(212,175,55,.55); outline-offset: -4px; }
+  .deck .tile.sorting[aria-pressed="true"], .tile.sorting.inh { background: #e9f4f1; color: var(--ink); border-color: #2a8c80; }
+  .sortbar { margin: 6px 0; padding: 6px 8px; border: 1px solid rgba(212,175,55,.45); border-radius: 10px; display: grid; gap: 6px; }
+  .hchips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+  .hchip { display: inline-flex; align-items: center; gap: 6px; background: transparent; color: var(--paper); border: 1px solid rgba(212,175,55,.6); border-radius: 999px; padding: 3px 10px 3px 4px; font: inherit; font-size: 13px; cursor: pointer; }
+  .hchip.act { background: rgba(212,175,55,.22); border-color: var(--gold); }
+  .hchip.new { padding-left: 10px; border-style: dashed; }
+  .hrow { display: flex; gap: 6px; align-items: center; justify-content: center; flex-wrap: wrap; }
+  .hname { flex: 1 1 160px; max-width: 260px; font: inherit; font-size: 14px; padding: 4px 8px; border-radius: 8px; border: 1px solid rgba(212,175,55,.6); background: var(--paper); color: var(--ink); }
+  .hhelp { font-size: 13px; color: var(--paper); }
   /* Colleen 2026-12-06: a hint no longer marks a tile. The tile it names glows plum (the palette's purple) for about 1.8 seconds,
      then looks normal again. An inset glow, so a selected tile keeps its own look under it. Reduced motion: a still glow, then gone. */
   @keyframes hintPulse { 0% { box-shadow: inset 0 0 0 999px rgba(162,79,136,0), 0 2px 0 rgba(0,0,0,.35); }
@@ -619,7 +634,7 @@
     var f = TC.formats[p.format];
     if (p.knowledge === 'kid') f = Object.assign({}, f, { mistakes: 4 });      // Not a Theatre Kid: 4 wrong guesses (Colleen 2026-12-03)
     S = { p: p, f: f, daily: daily || null, preview: !!preview, left: shuffle(p.groups.flatMap(function (g) { return g.tiles; })), sel: [], solved: [],
-          mistakes: 0, tried: {}, history: [], over: false, msg: '', msgClass: '', hints: 0, hinted: [], clue: null, titles: false, titlesUsed: false, practice: !!practice };
+          mistakes: 0, tried: {}, history: [], over: false, msg: '', msgClass: '', hints: 0, hinted: [], clue: null, titles: false, titlesUsed: false, practice: !!practice, hunches: [], sorting: false, hunch: -1 };
     // Colleen 2026-12-05: a daily puzzle already finished on this device opens to its results, not a fresh board
     var done = daily && dayResult(daily.date, daily.level);
     if (done && (!done.puzzle || done.puzzle === p.id)) {
@@ -647,12 +662,12 @@
   function saveProg() {
     if (!S || S.preview || S.review) return;
     try {
-      if (S.over || (!S.history.length && !S.hints && !S.sel.length && !S.titlesUsed)) { localStorage.removeItem(progKey()); return; }
+      if (S.over || (!S.history.length && !S.hints && !S.sel.length && !S.titlesUsed && !(S.hunches || []).length)) { localStorage.removeItem(progKey()); return; }
       var gi = function (g) { return S.p.groups.indexOf(g); };
       localStorage.setItem(progKey(), JSON.stringify({ v: 2, puzzle: S.p.id, board: S.board || (S.board = boardCopy(S.p)), daily: S.daily, practice: !!S.practice,
         left: S.left, sel: S.sel, solved: S.solved.map(gi), mistakes: S.mistakes, tried: S.tried,
         history: S.history, hints: S.hints, hinted: S.hinted, clue: S.clue ? { g: gi(S.clue.g), step: S.clue.step } : null, lastTile: S.lastTile || null,
-        titles: S.titles, titlesUsed: S.titlesUsed, at: Date.now() }));
+        titles: S.titles, titlesUsed: S.titlesUsed, hunches: S.hunches || [], at: Date.now() }));
     } catch (e) {}
   }
   function readProg(key) { try { var d = JSON.parse(localStorage.getItem(key) || 'null'); return d && (d.v === 1 || d.v === 2) ? d : null; } catch (e) { return null; } }
@@ -672,6 +687,7 @@
       if (solved.some(function (g) { return !g; }) || d.left.some(function (t) { return all.indexOf(t) < 0; })) return false;
       S.solved = solved; S.left = d.left; S.sel = d.sel.filter(function (t) { return d.left.indexOf(t) >= 0; }); S.mistakes = d.mistakes; S.tried = d.tried || {};
       S.history = d.history || []; S.hints = d.hints || 0; S.hinted = d.hinted || []; S.clue = d.clue && p.groups[d.clue.g] ? { g: p.groups[d.clue.g], step: d.clue.step } : null;
+      S.hunches = (d.hunches || []).map(function (h) { return { name: h.name || '', tiles: (h.tiles || []).filter(function (t) { return d.left.indexOf(t) >= 0; }) }; }).slice(0, 4); S.sorting = false; S.hunch = -1;
       S.lastTile = d.lastTile; S.titles = !!d.titles; S.titlesUsed = !!d.titlesUsed; S.fresh = []; S.pulse = null; S.msg = '';      // no old glow, no old message
       if (d.practice) S.practice = true;
       return true;
@@ -791,8 +807,40 @@
     if (S.titlesUsed) a.push('🎭 show titles on');
     return a.join(' · '); }
 
+  // Colleen 2026-12-06 (Difficult and Expert): "help me sort through red herrings". Sort mode: up to 4 hunches (A-D), each any number
+  // of tiles, an optional name, a letter mark on its tiles; Done lines each hunch's tiles up together. Saved with the game. Never a hint.
+  var HL = ['A', 'B', 'C', 'D'];
+  function canSort() { return S && (S.p.knowledge === 'hard' || S.p.knowledge === 'expert') && !S.over; }
+  function lineUp() { var out = []; (S.hunches || []).forEach(function (h) { h.tiles.forEach(function (t) { if (out.indexOf(t) < 0 && S.left.indexOf(t) >= 0) out.push(t); }); });
+    S.left = out.concat(S.left.filter(function (t) { return out.indexOf(t) < 0; })); }
+  function sortBar() {
+    if (!canSort() || (!S.sorting && !(S.hunches || []).length)) return null;
+    var bar = el('div', { class: 'sortbar' + (S.sorting ? ' on' : ''), role: 'group', 'aria-label': 'Your hunches' });
+    var chips = el('div', { class: 'hchips' });
+    S.hunches.forEach(function (h, i) {
+      chips.appendChild(el('button', { class: 'hchip h' + i + (S.sorting && S.hunch === i ? ' act' : ''), 'aria-pressed': String(S.sorting && S.hunch === i),
+        onclick: function () { S.sorting = true; S.hunch = i; S.sel = []; render(); say('Hunch ' + HL[i] + ' chosen. Tap tiles to add or remove them.'); } },
+        [el('b', { class: 'hl', text: HL[i] }), (h.name || 'Hunch ' + HL[i]) + ' (' + h.tiles.length + ')']));
+    });
+    if (S.sorting && S.hunches.length < 4) chips.appendChild(el('button', { class: 'hchip new', onclick: function () {
+      S.hunches.push({ name: '', tiles: [] }); S.hunch = S.hunches.length - 1; render(); say('New hunch ' + HL[S.hunch] + '. Tap tiles to add them.'); } }, ['+ New hunch']));
+    bar.appendChild(chips);
+    if (S.sorting && S.hunch >= 0 && S.hunches[S.hunch]) {
+      var h = S.hunches[S.hunch];
+      var inp = el('input', { class: 'hname', type: 'text', maxlength: '30', placeholder: 'Name hunch ' + HL[S.hunch] + ' (optional)', 'aria-label': 'Name for hunch ' + HL[S.hunch], value: h.name });
+      inp.addEventListener('input', function () { h.name = inp.value; saveProg(); var c = bar.querySelector('.hchip.act'); if (c) c.lastChild.textContent = (h.name || 'Hunch ' + HL[S.hunch]) + ' (' + h.tiles.length + ')'; });
+      bar.appendChild(el('div', { class: 'hrow' }, [inp,
+        el('button', { class: 'btn small', onclick: function () { S.hunches.splice(S.hunch, 1); S.hunch = S.hunches.length ? 0 : -1; render(); say('Hunch removed.'); } }, ['Remove hunch']),
+        el('button', { class: 'btn small primary', onclick: function () { S.sorting = false; S.hunch = -1; lineUp(); render(); say('Hunches lined up together.'); } }, ['Done'])]));
+    } else if (S.sorting) bar.appendChild(el('div', { class: 'hrow' }, [el('span', { class: 'hhelp', text: 'Start a hunch, then tap the tiles you think belong together. A tile can be in more than one hunch.' }),
+      el('button', { class: 'btn small primary', onclick: function () { S.sorting = false; lineUp(); render(); } }, ['Done'])]));
+    return bar;
+  }
   function toggle(t) {
     if (S.over) return;
+    if (S.sorting) { var h = S.hunches[S.hunch]; if (!h) { say('Start a hunch first.'); return; }
+      var k = h.tiles.indexOf(t); if (k >= 0) h.tiles.splice(k, 1); else h.tiles.push(t);
+      render(t); say((k >= 0 ? 'Removed from' : 'Added to') + ' hunch ' + HL[S.hunch] + '.'); return; }
     var i = S.sel.indexOf(t);
     if (i >= 0) S.sel.splice(i, 1); else if (S.sel.length < S.f.size) S.sel.push(t);
     S.msg = ''; render(t);
@@ -808,6 +856,7 @@
     if (hit) {
       if (S.clue && S.clue.g === g) { S.pulse = null; S.lastTile = null; }      // its hint is done
       S.solved.push(g); S.fresh = [g]; S.left = S.left.filter(function (t) { return S.sel.indexOf(t) < 0; }); S.sel = [];
+      (S.hunches || []).forEach(function (h) { h.tiles = h.tiles.filter(function (t) { return S.left.indexOf(t) >= 0; }); });
       S.msg = ''; say('Correct: ' + TC.title(cat(g)) + '.');
       if (S.solved.length === S.p.groups.length) { S.over = true; S.won = true; }
     } else {
@@ -904,6 +953,10 @@
         var b = el('button', { class: 'tile' + (t.length > 17 ? ' long' : '') + (glow ? ' pulse' : ''), 'aria-pressed': String(S.sel.indexOf(t) >= 0),
           'aria-description': S.hinted.indexOf(t) >= 0 ? 'hinted' : null,
           'data-i': i, 'data-t': t, onclick: function () { toggle(t); } }, tileNote(t, true) ? [showT(t), el('small', { class: 'tnote', text: tileNote(t, true) })] : [showT(t)]);
+        if (canSort()) { var mk = (S.hunches || []).map(function (h, hi) { return h.tiles.indexOf(t) >= 0 ? hi : -1; }).filter(function (x) { return x >= 0; });
+          if (mk.length) { b.appendChild(el('span', { class: 'hmarks', 'aria-hidden': 'true' }, mk.map(function (hi) { return el('i', { class: 'h' + hi, text: HL[hi] }); })));
+            b.setAttribute('aria-description', ((b.getAttribute('aria-description') || '') + ' in hunch ' + mk.map(function (hi) { return HL[hi] + (S.hunches[hi].name ? ' ' + S.hunches[hi].name : ''); }).join(' and ')).trim()); }
+          if (S.sorting) { b.classList.add('sorting'); if (S.hunches[S.hunch] && S.hunches[S.hunch].tiles.indexOf(t) >= 0) b.classList.add('inh'); b.setAttribute('aria-pressed', String(!!(S.hunches[S.hunch] && S.hunches[S.hunch].tiles.indexOf(t) >= 0))); } }
         if (glow) { b.style.animationDelay = (-pz) + 'ms'; setTimeout(function () { b.classList.remove('pulse'); b.style.animationDelay = ''; if (S.pulse && S.pulse.t === t && Date.now() - S.pulse.at >= 1790) S.pulse = null; }, 1800 - pz); }   // a redraw mid-glow carries on where it was
         b.addEventListener('keydown', function (e) {
           var d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -f.cols, ArrowDown: f.cols }[e.key];
@@ -915,6 +968,7 @@
       deck.appendChild(grid);
       board.appendChild(star());
       var hb = hintBox(); if (hb) board.appendChild(hb);
+      var sb = sortBar(); if (sb) board.appendChild(sb);
       // Colleen 2026-12-06: "my mistakes left aren't depleting appropriately. it should be visually much more clear". A big number,
       // full gold marks for the guesses left and faded crosses for the ones used (they go from the right), and the one just lost pops.
       var leftM = f.mistakes - S.mistakes, dots = el('div', { class: 'mistakes' + (leftM <= 1 ? ' low' : ''), role: 'img', 'aria-label': leftM + ' mistake' + (leftM === 1 ? '' : 's') + ' left' },
@@ -927,6 +981,8 @@
       board.appendChild(el('div', { class: 'controls' }, [
         el('button', { class: 'btn', onclick: function () { shuffle(S.left); S.msg = ''; render(); say('Shuffled.'); } }, [icon('shuffle'), 'Shuffle']),
         el('button', { class: 'btn', onclick: function () { S.sel = []; S.msg = ''; render(); }, disabled: S.sel.length ? null : 'disabled' }, [icon('clear'), 'Deselect all']),
+        canSort() ? el('button', { class: 'btn' + (S.sorting ? ' on' : ''), 'aria-pressed': String(!!S.sorting), title: 'Sort tiles into your own hunches before you guess. It doesn\u2019t count as a hint.',
+          onclick: function () { S.sorting = !S.sorting; S.sel = []; if (S.sorting) { if (!S.hunches.length) S.hunches.push({ name: '', tiles: [] }); S.hunch = Math.max(0, S.hunch); } else { S.hunch = -1; lineUp(); } S.msg = ''; render(); say(S.sorting ? 'Sorting on. Tap tiles to add them to a hunch.' : 'Sorting off. Hunches lined up together.'); } }, [icon('shuffle'), S.sorting ? 'Done sorting' : 'Sort']) : null,
         S.p.type !== 'shows' ? el('button', { class: 'btn' + (S.titles ? ' on' : ''), 'aria-pressed': String(S.titles), title: 'Shows which musical each card comes from. Your result says you used it.',
           onclick: function () { S.titles = !S.titles; if (S.titles) S.titlesUsed = true; S.msg = ''; render(); say(S.titles ? 'Show titles on.' : 'Show titles off.'); } }, [icon('ticket'), S.titles ? 'Hide titles' : 'Show titles']) : null,
         el('button', { class: 'btn', onclick: useHint, title: 'Hints are free, but your result shows how many you used.', disabled: hintTarget() ? null : 'disabled' }, [icon('bulb'), 'Hint']),

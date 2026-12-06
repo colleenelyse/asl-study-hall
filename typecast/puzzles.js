@@ -806,7 +806,12 @@ window.TC.BOARD_FIXES = {
   'g261206ez-ch96': [      // No. 4 Difficult, 2026-12-06: Frollo and Turpin had custody but didn't raise the child
     ["Raised a child who isn't their own", "Took in a child who isn't their own"],
     ["Johanna's guardian, who raised her as his ward.", "Johanna's guardian, who keeps her shut away as his ward."],
-    ["Takes in the baby Quasimodo and raises him in the cathedral.", "Takes in the baby Quasimodo and keeps him hidden in the cathedral bell tower."]]
+    ["Takes in the baby Quasimodo and raises him in the cathedral.", "Takes in the baby Quasimodo and keeps him hidden in the cathedral bell tower."]],
+  'g261206ez-ch92': [      // No. 5 Difficult, 2026-12-07 (Colleen 2026-12-06): Billy is a dancer but not a professional; nobody knows Maggie Jones
+    ['"Velma Kelly","Billy Elliot","Mrs. Wilkinson"]', '"Velma Kelly","Cassie","Mrs. Wilkinson"]'],
+    ['{"t":"Billy Elliot","show":"Billy Elliot","why":"Billy trains in ballet with Mrs. Wilkinson for, and is accepted to, the Royal Ballet School."}', '{"t":"Cassie","show":"A Chorus Line","why":"Cassie is a professional dancer, once a featured star, auditioning for a Broadway chorus line."}'],
+    ['"tiles":["Karen","Maggie Jones","Frankie Valli"', '"tiles":["Karen","Nick Bottom","Frankie Valli"'],
+    ['{"t":"Maggie Jones","show":"42nd Street","why":"Maggie and Bert Barry are co-writers and co-producers of Pretty Lady."}', '{"t":"Nick Bottom","show":"Something Rotten!","why":"Nick runs a struggling theatre troupe with his brother Nigel."}']]
 };
 window.TC.addBoard = function (b) {
   var TC = window.TC; if (!b || !b.id || !b.groups) return null;
