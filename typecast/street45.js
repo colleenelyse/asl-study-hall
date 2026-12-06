@@ -143,7 +143,17 @@
       return '<li><b>' + esc(n.name) + '</b> <span>' + esc(n.from ? fmt(n.from).replace(/^.*?(\d{4})$/, '$1') : '') + (n.to ? '–' + esc(fmt(n.to).replace(/^.*?(\d{4})$/, '$1')) : '–today') + '</span></li>'; }).join('') + '</ul>' : '';
     var list = Object.keys(D.productions).map(function (k) { return D.productions[k]; }).filter(function (p) { return p.theatreId === tid; })
       .sort(function (a, b) { return (t0(a.here_from) || 0) - (t0(b.here_from) || 0); });
-    var body = '<figure class="s45-house"><img src="theatres/' + esc(tid) + '.webp" alt="' + esc('The ' + t.name + ' from the street') + '" onerror="this.parentNode.classList.add(\'none\');this.remove()"><span>' + esc(t.name) + '</span></figure>' +
+    // Colleen 2026-12-06: the theatre card says what is playing there tonight (tonight's scene on 45th Street), or "Dark".
+    // Only the three theatres in tonight's scene get the line; any other theatre is not part of tonight's scene.
+    var B = window.Backstage || {}, ins = B.inside && D.productions[B.inside.id], hereT = ins ? ins.theatreId : 'music-box', now = null, inScene = true;
+    if (tid === 'schoenfeld') now = B.feature && D.productions[B.feature.id];
+    else if (tid === 'jacobs') now = B.jacobs && D.productions[B.jacobs.id];
+    else if (tid === hereT) now = ins;
+    else inScene = false;
+    var tonightRow = !inScene ? '' : '<div class="s45-tonight"><p class="s45-lab">Playing in this theatre tonight</p>' + (now
+      ? '<button type="button" class="s45-tile big" data-s45="p:' + esc(now.id) + '">' + artFig(now, true) + '<span><i>' + esc(now.title) + '</i><small>' + esc(range(now.here_from, now.here_to)) + '</small></span></button>'
+      : '<p class="s45-dark">Dark</p><p class="s45-fine">No show is playing here tonight.</p>') + '</div>';
+    var body = tonightRow + '<figure class="s45-house"><img src="theatres/' + esc(tid) + '.webp" alt="' + esc('The ' + t.name + ' from the street') + '" onerror="this.parentNode.classList.add(\'none\');this.remove()"><span>' + esc(t.name) + '</span></figure>' +
       '<p class="s45-fine cap">Illustration: our own artistic interpretation of the front of the theatre, not a photograph.</p>' +
       '<dl class="s45-dl wide">' + dl + '</dl>' + nm +
       (t.renamed_note ? '<p class="s45-note">' + esc(t.renamed_note) + '</p>' : '') +

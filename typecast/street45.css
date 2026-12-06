@@ -102,3 +102,6 @@
 #s45 .s45-scene .names { font-size: 14px; } #s45 .s45-scene .names i { font-family: var(--serif, Georgia, serif); }
 #s45 .s45-badge { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; border-radius: 999px; padding: 2px 8px; border: 1px solid var(--s45-line); color: var(--s45-dim); }
 #s45 .s45-badge.t1 { color: #1a1210; background: var(--s45-gold); border-color: var(--s45-gold); }
+#s45 .s45-tonight { margin: 0 0 14px; padding: 10px 12px; border: 1px solid rgba(243,210,122,.35); border-radius: 8px; background: rgba(243,210,122,.06); }
+#s45 .s45-tonight .s45-lab { color: var(--s45-gold); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+#s45 .s45-dark { margin: 2px 0; font: 700 26px/1.1 var(--serif, Georgia, serif); letter-spacing: .2em; color: var(--s45-dim); text-transform: uppercase; }
