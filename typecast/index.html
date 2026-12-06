@@ -11,7 +11,7 @@
   :root {
     --ink: #16131c; --ink2: #221d2b; --line: #3a3245; --paper: #f5eee2; --paper2: #ebe1d0;
     --text: #f5eee2; --dim: #b9aec8; --gold: #d9b45b; --bad: #e07a6a;
-    --yellow: #f6e7a8; --green: #8fc3b5; --blue: #3f7d8c; --purple: #273a5e;   /* 2026-12-06 her pick "Spotlight to night sky": spotlight, sea glass, deep teal, navy (darker = more difficult; no red, not the Connections colors) */
+    --yellow: #efd5dc; --green: #c58fab; --blue: #8b3f73; --purple: #451a3d;   /* 2026-12-06 her pick "Velvet seats": blush, mauve, plum, aubergine (darker = more difficult; no red, no browns, not the Connections colors; matches the board's pink neon) */
     --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
     --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   }
@@ -154,8 +154,8 @@
   .row details { text-align: left; font-size: 13px; margin-top: 6px; }
   .row summary { cursor: pointer; text-align: center; font-size: 12px; opacity: .8; }
   .row ul { margin: 6px 0 0; padding-left: 18px; }
-  .lv-yellow { background: var(--yellow); color: #3a300a; } .lv-green { background: var(--green); color: #10342b; }
-  .lv-blue { background: var(--blue); color: #fff; } .lv-purple { background: var(--purple); color: #f5eee2; box-shadow: inset 0 0 0 1px rgba(217,180,91,.45); }
+  .lv-yellow { background: var(--yellow); color: #3d1426; } .lv-green { background: var(--green); color: #35102a; }
+  .lv-blue { background: var(--blue); color: #fbeaf5; } .lv-purple { background: var(--purple); color: #f6e3f0; box-shadow: inset 0 0 0 1px rgba(217,180,91,.45); }
   .glyph { font-size: 12px; }
   @keyframes pop { from { transform: scale(.96); opacity: .4; } to { transform: none; opacity: 1; } }
 
@@ -295,10 +295,10 @@
   var TC = window.TC, app = document.getElementById('app'), live = document.getElementById('live');
   // results: colored stars, all the same shape (Colleen 2026-12-03: "i prefer it to be colors all of the same shape. let's use stars")
   var GLYPH = { yellow: '\u2605', green: '\u2605', blue: '\u2605', purple: '\u2605' };
-  var STAR_COLOR = { yellow: '#f6e7a8', green: '#8fc3b5', blue: '#3f7d8c', purple: '#4a6496' };   // 2026-12-06 her pick, easiest to hardest: spotlight, sea glass, deep teal, navy (the star is a lighter navy so it shows on the dark card)
-  var TEXT_GLYPH = { yellow: '\ud83d\udfe1', green: '\ud83d\udfe2', blue: '\ud83d\udd35', purple: '\ud83c\udf11' };      // only when a picture can't be copied (plain text can't color a star)
+  var STAR_COLOR = { yellow: '#efd5dc', green: '#c58fab', blue: '#a24f88', purple: '#6e2f62' };   // 2026-12-06 her pick "Velvet seats", easiest to hardest: blush, mauve, plum, aubergine (the last two a touch lighter so they show on the dark card)
+  var TEXT_GLYPH = { yellow: '\ud83e\udd0d', green: '\ud83e\ude77', blue: '\ud83d\udc9c', purple: '\ud83d\udda4' };      // only when a picture can't be copied (plain text can't color a star)
   var LVL_DOTS = { kid: '\u25cb', easy: '\u25cf', medium: '\u25cf\u25cf', hard: '\u25cf\u25cf\u25cf', expert: '\u2605' };
-  var LEVEL = { yellow: 'Spotlight, easiest', green: 'Sea glass', blue: 'Deep teal', purple: 'Navy, most difficult' };
+  var LEVEL = { yellow: 'Blush, easiest', green: 'Mauve', blue: 'Plum', purple: 'Aubergine, most difficult' };
   var pick = { format: 'mainstage', type: 'any', level: 'any' }, S = null;      // level: practice at any level and any size (2026-12-05)
   // Colleen 2026-12-04: no student mode. Every show is for every player; curse words are starred (TC.addBoard).
   // An old student link (?school=1) still opens the game, just the same game as everyone else.
@@ -440,7 +440,7 @@
         el('p', { class: 'lg-h', text: 'How familiar the material is' }), bar,
         el('ul', { class: 'flegend' }, FAMIL.map(function (f) { return el('li', { title: f[2] }, [el('i', { class: 'f-' + f[0] }), f[1]]); })),
         el('p', { class: 'lg-h', text: 'A solved sample: ' + X.type }), sample,
-        el('p', { class: 'lg-key', text: 'In every puzzle, the colors show which groups are easier or harder to find on that board: spotlight is the easiest, then sea glass, deep teal, and navy, the most difficult.' }),
+        el('p', { class: 'lg-key', text: 'In every puzzle, the colors show which groups are easier or harder to find on that board: blush is the easiest, then mauve, plum, and aubergine, the most difficult.' }),
         el('a', { class: 'btn primary lg-play', href: location.pathname + '?more&level=' + guideTab, text: 'Play ' + name + ' puzzles →' })]));
     }
     draw();

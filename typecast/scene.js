@@ -141,8 +141,11 @@
 
   function layout() {
     var vw = root.clientWidth, vh = window.innerHeight;
-    // fill the screen, but never crop more than ~12% off the bottom, and keep the painted board on screen
-    var s = Math.min(Math.max(vw / W, vh / H), vh / 900, (vw - 24) / 830);
+    // Colleen 2026-12-06: "the whole image to fill the whole screen at 100% zoom in chrome with the whole game board visible".
+    // The picture fills the window (cropping only the bottom, so the marquee stays whole); it gives up a little width only when
+    // that would leave less than ~70% of the painted board on screen. The game then scales as one piece to fit (fitBoard).
+    var s = Math.max(vw / W, vh / H), keep = BOARD.y0 + (BOARD.y1 - BOARD.y0) * .7;
+    if (keep * s > vh - 10) s = Math.max(vh / H, (vh - 10) / keep);
     var iw = W * s, ih = H * s, ix = (vw - iw) / 2;
     var bw = (BOARD.x1 - BOARD.x0) * s, top = BOARD.y0 * s, bot = Math.min(BOARD.y1 * s, vh - 10);
     var wide = vw >= 760 && vw / vh >= 1.15 && bw >= 500 && bot - top >= 330;
@@ -157,10 +160,11 @@
       root.style.setProperty('--gw', px(bw));
       root.style.setProperty('--gh', px(bot - top));
       root.style.setProperty('--ps', s.toFixed(4));
-      body.classList.toggle('pl-short', bot - top < 520);
+      body.classList.remove('pl-short');      // 2026-12-06: no more squeezing; the board scales as one piece instead (fitBoard)
       HOT.forEach(function (h) { h.e.style.left = px(ix + h.b.x0 * s); h.e.style.top = px(h.b.y0 * s); h.e.style.width = px((h.b.x1 - h.b.x0) * s); h.e.style.height = px((h.b.y1 - h.b.y0) * s); });
       win.style.cssText = 'left:' + px(ix + WIN.x0 * s) + ';top:' + px(WIN.y0 * s) + ';width:' + px((WIN.x1 - WIN.x0) * s) + ';height:' + px((WIN.y1 - WIN.y0) * s);
       if (dbg) dbg.style.cssText = 'left:' + px(ix + BOARD.x0 * s) + ';top:' + px(top) + ';width:' + px(bw) + ';height:' + px(bot - top);
+      SC = s; fitBoard();
     } else {
       // the marquee sign, full width, as the header; the rest of the picture dark and soft behind the page
       var k = Math.min(vw / (MQ.x1 - MQ.x0), 1.1), hh = (MQ.y1 - MQ.y0) * k;
@@ -170,6 +174,7 @@
       body.classList.remove('pl-short');
       win.style.cssText = '';
       if (dbg) dbg.style.cssText = 'display:none';
+      SC = 0; if (app) { app.style.zoom = ''; app.style.removeProperty('--ps'); }
     }
   }
   // a new page in the game starts at the top of the board (the board scrolls, not the window)
@@ -204,6 +209,21 @@
       wrap.scrollTop += step; e.preventDefault();
     });
   }
+  // 2026-12-06: everything on the board is drawn at the picture's own scale (SC), like the scenery, so text never reflows or
+  // changes size against the picture. A puzzle must fit whole on the board: if it is taller, the whole game shrinks evenly to fit.
+  // Other pages (lists, results) keep the picture's scale and scroll.
+  var SC = 0, fitting = false;
+  function fitBoard() {
+    if (!app || !wrap || !SC || fitting) return; fitting = true;
+    var z = SC; app.style.setProperty('--ps', '1'); app.style.zoom = z;      // inside the board the zoom does the scaling, so its own sizes stay at the picture's 1:1
+    if (app.querySelector('section.board button.tile')) {      // only while a puzzle is being played; results and lists scroll
+      var cs = getComputedStyle(wrap), room = wrap.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      for (var i = 0; i < 3; i++) { var h = app.getBoundingClientRect().height; if (h <= room + 1) break; z = z * room / h; app.style.zoom = z; }
+    }
+    fitting = false;
+  }
+  if (app && window.ResizeObserver) { var lastH = 0; new ResizeObserver(function () { var h = Math.round(app.scrollHeight); if (Math.abs(h - lastH) > 2) { lastH = h; requestAnimationFrame(fitBoard); } }).observe(app); }
+  if (app && window.MutationObserver) new MutationObserver(function () { requestAnimationFrame(fitBoard); }).observe(app, { childList: true });
   layout();
   window.addEventListener('resize', layout);
   setTimeout(layout, 300);

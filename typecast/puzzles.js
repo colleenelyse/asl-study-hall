@@ -721,7 +721,7 @@ window.TC.isMature = function (p) {
 window.TC.LAUNCH = '2026-12-03';
 window.TC.calendar = {};
 window.TC.LEVELS = [['kid', 'Not a Theatre Kid'], ['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Difficult'], ['expert', 'Expert']];      // Expert added 2026-12-05 (her difficulty guide)      // she says Difficult, not Hard (2026-12-03)      // kid (2026-12-03): all wordplay, no theatre knowledge needed
-window.TC.LEVEL_SIZE = { kid: 'showstopper', easy: 'matinee', medium: 'mainstage', hard: 'showstopper', expert: 'showstopper' };      // the daily board size for each level (Colleen 2026-12-03)
+window.TC.LEVEL_SIZE = { kid: 'matinee', easy: 'matinee', medium: 'mainstage', hard: 'showstopper', expert: 'showstopper' };      // the daily board size for each level (Colleen 2026-12-03; Not a Theatre Kid 3x3 since 2026-12-06)
 window.TC.dayNumber = function (date) {
   var a = TC.LAUNCH.split('-').map(Number), b = date.split('-').map(Number);
   return Math.round((Date.UTC(b[0], b[1] - 1, b[2]) - Date.UTC(a[0], a[1] - 1, a[2])) / 864e5) + 1;
