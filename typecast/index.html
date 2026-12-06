@@ -100,6 +100,20 @@
   .day small.going { color: var(--gold); font-weight: 700; } .panel.continue { text-align: center; } .panel.continue .btn { margin: 4px; }
   .outcome { text-align: center; margin: -4px 0 6px; font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--gold); }
   .outcome.revealed { color: var(--dim); }
+  /* Colleen 2026-12-06: after a win, the next level up is a big, obvious invitation (a card at the top of the results and a bar on the screen) */
+  .nextup { margin: 12px 0 6px; padding: 14px 16px; border: 2px solid var(--gold); border-radius: 14px; background: #3a1634; text-align: center; }
+  .nextup .nu-k { margin: 0 0 4px; font-family: var(--serif); font-size: 20px; color: var(--gold); }
+  .nextup .nu-t { margin: 0 0 10px; font-size: 14px; color: var(--text); }
+  .nextup .btn { font-size: 18px; padding: 10px 22px; }
+  .nextbar { position: fixed; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: 10px;
+    padding: 10px 10px 10px 18px; border: 2px solid var(--gold); border-radius: 999px; background: #2a1026; box-shadow: 0 8px 28px rgba(0,0,0,.55); max-width: calc(100vw - 24px);
+    animation: nbIn .45s ease-out both; }
+  .nextbar span { color: var(--gold); font-family: var(--serif); font-size: 16px; white-space: nowrap; }
+  .nextbar .btn { font-size: 16px; padding: 8px 16px; margin: 0; white-space: nowrap; }
+  .nextbar .nb-x { background: none; border: 0; color: var(--dim); font-size: 20px; padding: 2px 6px; cursor: pointer; }
+  @keyframes nbIn { from { opacity: 0; transform: translate(-50%, 30px); } to { opacity: 1; transform: translate(-50%, 0); } }
+  @media (prefers-reduced-motion: reduce) { .nextbar { animation: none; } }
+  @media (max-width: 420px) { .nextbar span { display: none; } }
   .tstrip { margin: 12px 0 4px; text-align: center; } .tdone { color: var(--dim); font-size: 13px; margin: 6px 0 0; }
   .tchips { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 0; margin: 0 0 8px; }
   .tchip { font-size: 12px; border: 1px solid #5a2a50; border-radius: 999px; padding: 2px 10px 2px 6px; color: var(--dim); display: inline-flex; gap: 5px; align-items: center; }
@@ -416,6 +430,7 @@
 
   // ---------- menu ----------
   function menu() {
+    dropNextBar();
     if (GUIDE) { var gy = window.scrollY; levelGuide(); window.scrollTo(0, gy); return; }
     S = null; app.innerHTML = ''; window.scrollTo(0, 0);
     var fm = el('div', { class: 'choices', role: 'group', 'aria-label': 'Board size' });
@@ -638,6 +653,7 @@
 
   // ---------- game ----------
   function start(p, daily, preview, practice) {
+    dropNextBar();
     var f = TC.formats[p.format];
     if (p.knowledge === 'kid') f = Object.assign({}, f, { mistakes: 4 });      // Not a Theatre Kid: 4 wrong guesses (Colleen 2026-12-03)
     else if (p.knowledge === 'hard' || p.knowledge === 'expert') f = Object.assign({}, f, { mistakes: f.mistakes + 1 });      // Colleen 2026-12-06: one extra wrong guess, for the stronger red herrings
@@ -1093,6 +1109,40 @@
           songs.length ? el('div', { class: 'from', text: 'Famous songs: ' + songs.join(', ') }) : null]); }))]);
   }
 
+  // Colleen 2026-12-06: "the encouragement to play the next level after successfully completing one should be more obvious". After a WIN the
+  // next level UP gets a card at the top of the results and a bar fixed to the screen (the page stays on the board, so the card alone was out of
+  // view). Daily: today's next level up not played yet. Practice / More puzzles: the practice list at the next level up.
+  var NEXT_WORDS = { easy: 'Easy adds real theatre to the wordplay.', medium: 'Medium asks for a little more show knowledge.',
+    hard: 'Difficult brings fewer hits and red herrings that pull harder.', expert: 'Expert is for people who know their shows inside out.' };
+  function nextUp() {
+    var LV = TC.LEVELS, ids = LV.map(function (L) { return L[0]; });
+    if (S.daily) {
+      var D = TC.daily(S.daily.date, safe), at = ids.indexOf(S.daily.level);
+      for (var k = at + 1; k < LV.length; k++) { var pk = D.picks[LV[k][0]]; if (pk && !dayResult(S.daily.date, LV[k][0])) return { L: LV[k], go: function (L, p) { return function () { start(p, { date: S.daily.date, level: L[0], name: L[1], no: D.no }); }; }(LV[k], pk.p) }; }
+      return null;
+    }
+    var j = ids.indexOf(S.p.knowledge);
+    if (j < 0 || j >= LV.length - 1) return null;
+    var L = LV[j + 1]; return { L: L, go: function () { location.href = location.pathname + '?more&level=' + L[0]; } };
+  }
+  function dropNextBar() { var b = document.getElementById('nextBar'); if (b) b.remove(); }
+  function nextUpBox() {
+    if (!S.won || S.review || S.preview) return null;
+    var n = nextUp(); if (!n) return null;
+    var go = function () { dropNextBar(); n.go(); };
+    var bar = el('div', { class: 'nextbar', id: 'nextBar', role: 'region', 'aria-label': 'Next level' }, [
+      el('span', { text: 'Ready for ' + n.L[1] + '?' }),
+      el('button', { class: 'btn primary', onclick: go, text: 'Play ' + n.L[1] + ' \u2192' }),
+      el('button', { class: 'nb-x', 'aria-label': 'Hide', onclick: dropNextBar, text: '\u00d7' })]);
+    dropNextBar(); setTimeout(function () { if (S.over) document.body.appendChild(bar); }, 900);
+    var card = el('div', { class: 'nextup' }, [
+      el('p', { class: 'nu-k', text: S.mistakes === 0 ? 'Flawless! Time to level up.' : 'You\u2019ve got this. Try the next level!' }),
+      el('p', { class: 'nu-t', text: NEXT_WORDS[n.L[0]] || '' }),
+      el('button', { class: 'btn primary', onclick: go, text: 'Play ' + n.L[1] + ' \u2192' })]);
+    if (window.IntersectionObserver) new IntersectionObserver(function (es) { bar.style.visibility = es[0].isIntersecting ? 'hidden' : ''; }).observe(card);      // no double invitation
+    return card;
+  }
+
   // Colleen 2026-12-06: after a daily puzzle, today's five levels at a glance and a button straight to the next one not played yet
   function todayStrip() {
     if (!S.daily) return null;
@@ -1152,6 +1202,7 @@
       (function () { var h = holidayFor(p, S.daily ? S.daily.date : (S.preview ? PLAY_DAY : null)); return h ? el('p', { class: 'holiday', text: h.greeting + (h.group ? ' The \u201c' + h.group + '\u201d group was picked for the day.' : '') }) : null; })(),
       el('p', { class: 'sub', text: S.won ? 'Solved with ' + S.mistakes + ' mistake' + (S.mistakes === 1 ? '' : 's') + (S.hints ? ' and ' + S.hints + ' hint' + (S.hints === 1 ? '' : 's') : '') + (S.titlesUsed ? ', with show titles on' : '') + '.' : 'Here are the groups you were missing. Open "Why?" on any row.' }),
       starsBox,
+      nextUpBox(),
       noticeBox(p),      // Colleen 2026-12-06: Did You Notice? right under the result, above everything else, so more people open it
       S.practice ? null : todayStrip(),
       showCards(p),
