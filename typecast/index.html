@@ -925,7 +925,7 @@
       var flat = board.getBoundingClientRect().height - S.left.length / S.f.cols - S.solved.length;      // the board with every row 1px tall, minus those pixels
       var th = Math.floor((room - flat - gap * (rows - 1)) / rows);
       th = Math.max(wide ? 64 : 58, Math.min(wide ? 230 : 170, th));
-      L = S.fitLock = { key: key, th: th, gap: gap, font: Math.min(54, Math.round(th * .46)) };
+      L = S.fitLock = { key: key, th: th, gap: gap, font: Math.min(30, Math.round(th * .34)) };      // 2026-12-06 "still ridiculous sizing": 54px cards shouted; capped at 30px
       if (wide) { var cols = S.f.cols, pad = board.getBoundingClientRect().width - grid.getBoundingClientRect().width + 60;      // the cards at most ~2.3 times as wide as tall
         var gw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gw')) || 0;      // never narrower than the painted board (its painted cards must stay covered)
         L.w = Math.max(660, gw + 30, Math.min(innerWidth - 24, Math.round(cols * th * 2.3 + (cols - 1) * gap + pad))); L.w = Math.min(L.w, innerWidth - 24); }
