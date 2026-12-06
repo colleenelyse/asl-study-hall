@@ -331,6 +331,7 @@
 <script src="hints.js"></script>
 <script src="hints-auto.js"></script>
 <script src="whys.js" async></script>
+<script src="alsoin.js" async></script>
 <script src="marquee.js"></script>
 <script src="scenecore.js"></script>
 <script src="assets.js"></script>
@@ -764,6 +765,14 @@
     if (onCard ? !(S.titles && S.p.type !== 'shows') : (S.hinted.indexOf(t) < 0 && !(S.titles && S.p.type !== 'shows'))) return '';   // 2026-12-06: no note left on a hinted card
     if (S.p.type === 'shows') { var I = (window.TC_SHOWINFO || {})[t]; return I && I.year ? 'opened ' + I.year : ''; }
     var g = groupOf(t), m = g && (cat(g).members || []).filter(function (x) { return x.t === t || x.alt === t; })[0];
+    if (m && m.show && S.hinted.indexOf(t) < 0 && (S.p.knowledge === 'hard' || S.p.knowledge === 'expert')) {
+      // Colleen 2026-12-06: on Difficult and Expert, Show titles never settles a red herring: a name found in more than one musical
+      // lists them all, in A-Z order (Paul: A Chorus Line, Company, ...). Data: alsoin.js (theater-connections/gen/build-alsoin.js).
+      var A = window.TC_ALSOIN, nk = String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2019']/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+      var list = A && (S.p.type === 'songs' ? A.s[nk.replace(/^the /, '')] : A.c[nk]);
+      if (list && list.length > 1) { list = list.indexOf(m.show) < 0 ? list.concat([m.show]).sort(function (a, b) { return a.localeCompare(b); }) : list;
+        return 'from ' + list.slice(0, -1).join(', ') + ' or ' + list[list.length - 1]; }
+    }
     return m && m.show ? 'from ' + m.show : '';      // Colleen 2026-12-05: even a title character or title song names its show
   }
   function hintLine() { var a = [];
