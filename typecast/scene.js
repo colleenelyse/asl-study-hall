@@ -142,29 +142,29 @@
 
   function layout() {
     var vw = root.clientWidth, vh = window.innerHeight;
-    // Colleen 2026-12-06: "the whole image to fill the whole screen at 100% zoom in chrome with the whole game board visible".
-    // The picture fills the window (cropping only the bottom, so the marquee stays whole); it gives up a little width only when
-    // that would leave less than ~70% of the painted board on screen. The game then scales as one piece to fit (fitBoard).
-    var s = Math.max(vw / W, vh / H), keep = BOARD.y0 + (BOARD.y1 - BOARD.y0) * .7;
-    if (keep * s > vh - 10) s = Math.max(vh / H, (vh - 10) / keep);
-    var iw = W * s, ih = H * s, ix = (vw - iw) / 2;
-    var bw = (BOARD.x1 - BOARD.x0) * s, top = BOARD.y0 * s, bot = Math.min(BOARD.y1 * s, vh - 10);
-    var wide = vw >= 760 && vw / vh >= 1.15 && bw >= 500 && bot - top >= 330;
+    // Colleen 2026-12-06 (evening, replaces the morning's fill-the-screen): "i want to see the whole background with the game filling most
+    // of the center". The WHOLE picture is shown (never cropped; any spare room is the blurred copy behind it), and the game area is
+    // wider and taller than the painted board: from just under the marquee to near the bottom, centered on the board.
+    var s = Math.min(vw / W, vh / H);
+    var iw = W * s, ih = H * s, ix = (vw - iw) / 2, iy = Math.max(0, (vh - ih) / 2);
+    var G = { x0: BOARD.x0 - 150, x1: BOARD.x1 + 150, y0: BOARD.y0 - 4, y1: H - 22 };
+    var bw = (G.x1 - G.x0) * s, top = iy + G.y0 * s, bot = iy + G.y1 * s;
+    var wide = vw >= 760 && vw / vh >= 1.15 && bw >= 500 && bot - top >= 330;      // (bw, top, bot: the game area above)
     body.classList.toggle('pl-wide', wide);
     body.classList.toggle('pl-narrow', !wide);
     body.classList.toggle('no-window', !wide);
     if (wide) {
-      img.style.cssText = 'left:' + px(ix) + ';top:0;width:' + px(iw) + ';height:' + px(ih);
+      img.style.cssText = 'left:' + px(ix) + ';top:' + px(iy) + ';width:' + px(iw) + ';height:' + px(ih);
       set.style.transform = 'scale(' + s + ')';
-      root.style.setProperty('--gx', px(ix + BOARD.x0 * s));
+      root.style.setProperty('--gx', px(ix + G.x0 * s));
       root.style.setProperty('--gy', px(top));
       root.style.setProperty('--gw', px(bw));
       root.style.setProperty('--gh', px(bot - top));
       root.style.setProperty('--ps', s.toFixed(4));
       body.classList.remove('pl-short');      // 2026-12-06: no more squeezing; the board scales as one piece instead (fitBoard)
-      HOT.forEach(function (h) { h.e.style.left = px(ix + h.b.x0 * s); h.e.style.top = px(h.b.y0 * s); h.e.style.width = px((h.b.x1 - h.b.x0) * s); h.e.style.height = px((h.b.y1 - h.b.y0) * s); });
-      win.style.cssText = 'left:' + px(ix + WIN.x0 * s) + ';top:' + px(WIN.y0 * s) + ';width:' + px((WIN.x1 - WIN.x0) * s) + ';height:' + px((WIN.y1 - WIN.y0) * s);
-      if (dbg) dbg.style.cssText = 'left:' + px(ix + BOARD.x0 * s) + ';top:' + px(top) + ';width:' + px(bw) + ';height:' + px(bot - top);
+      HOT.forEach(function (h) { h.e.style.left = px(ix + h.b.x0 * s); h.e.style.top = px(iy + h.b.y0 * s); h.e.style.width = px((h.b.x1 - h.b.x0) * s); h.e.style.height = px((h.b.y1 - h.b.y0) * s); });
+      win.style.cssText = 'left:' + px(ix + WIN.x0 * s) + ';top:' + px(iy + WIN.y0 * s) + ';width:' + px((WIN.x1 - WIN.x0) * s) + ';height:' + px((WIN.y1 - WIN.y0) * s);
+      if (dbg) dbg.style.cssText = 'left:' + px(ix + G.x0 * s) + ';top:' + px(top) + ';width:' + px(bw) + ';height:' + px(bot - top);
       SC = s; fitBoard();
     } else {
       // the marquee sign, full width, as the header; the rest of the picture dark and soft behind the page
@@ -218,7 +218,7 @@
     if (!app || !wrap || !SC || fitting) return;
     if (body.classList.contains('tc-play')) return;      // Colleen 2026-12-06: no zooming while a puzzle is played; the game sizes its cards to the screen
     fitting = true;
-    var z = SC; app.style.setProperty('--ps', '1'); app.style.zoom = z;      // inside the board the zoom does the scaling, so its own sizes stay at the picture's 1:1
+    var z = SC * 1.25; app.style.setProperty('--ps', '1');      // 2026-12-06 evening: the game area is ~1.35x the painted board's width, so pages are drawn 1.25x larger to fill it app.style.zoom = z;      // inside the board the zoom does the scaling, so its own sizes stay at the picture's 1:1
     if (app.querySelector('section.board button.tile')) {      // only while a puzzle is being played; results and lists scroll
       var cs = getComputedStyle(wrap), room = wrap.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
       for (var i = 0; i < 3; i++) { var h = app.getBoundingClientRect().height; if (h <= room + 1) break; z = z * room / h; app.style.zoom = z; }

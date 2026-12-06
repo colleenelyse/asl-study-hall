@@ -42,7 +42,9 @@
      mistakes and every button share short rows so the height goes to the cards. fitBoard sets --playtop and --playw. */
   /* 2026-12-06 her report: the script title page's click spot (scene.css .pl-hot, z-index 2) sat over Submit and opened by mistake. The board is on top while playing. */
   body.pl-wide.tc-play .wrap { z-index: 3; }
-  body.pl-wide.tc-play .wrap { left: calc(50vw - var(--playw, 1100px) / 2); width: var(--playw, 1100px); top: var(--playtop, 10px); height: calc(100vh - var(--playtop, 10px) - 10px); }
+  /* Colleen 2026-12-06 evening: "i want to see the whole background with the game filling most of the center": while playing, the board uses
+     the same centered game area as every other page (scene.js: whole picture shown, area from under the marquee to near the bottom) */
+  body.pl-wide.tc-play .wrap { left: var(--gx); width: var(--gw); top: var(--gy); height: var(--gh); }
   body.pl-wide.tc-play .board .bstatus { flex-direction: row; gap: 24px; min-height: 0; padding: 5px 14px; }
   body.pl-wide.tc-play .board .controls { flex-wrap: nowrap; }
   body.pl-wide.tc-play .board .controls .btn { padding-top: 8px; padding-bottom: 8px; }
@@ -269,6 +271,8 @@
   .fb textarea { min-height: 80px; resize: vertical; }
   .fb .opt { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; margin: 6px 0; color: var(--text); }
   .fb .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .owner-link { text-align: center; margin: 22px 0 6px; font-size: 12px; opacity: .55; } .owner-link a { color: var(--dim); }
+  .fbnote { font-size: 12px; color: var(--dim); margin: 8px 0 0; }
   .fb .chip { border-radius: 999px; padding: 6px 10px; border: 1px solid var(--line); background: transparent; color: var(--text); font-size: 13px; }
   .fb .chip[aria-pressed="true"] { border-color: var(--gold); background: rgba(217,180,91,.18); color: var(--gold); }
   .fb .note { font-size: 12px; color: var(--dim); margin: 6px 0 0; }
@@ -342,7 +346,10 @@
   </header>
   <main id="app"></main>
   <div id="live" class="sr" aria-live="polite"></div>
+  <!-- 2026-12-06 Colleen: a quiet link to her calendar, shown only on a device that has her password cookie (/typecast/me) -->
+  <p class="owner-link" id="ownerLink" hidden><a href="/typecast-calendar">Calendar</a></p>
 </div>
+<script>try { fetch('/typecast/me', { cache: 'no-store', credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) { if (j && j.me === true) document.getElementById('ownerLink').hidden = false; }).catch(function () {}); } catch (e) {}</script>
 <script src="puzzles.js"></script>
 <script src="events.js"></script>
 <script src="showinfo.js"></script>
@@ -668,7 +675,7 @@
       localStorage.setItem(progKey(), JSON.stringify({ v: 2, puzzle: S.p.id, board: S.board || (S.board = boardCopy(S.p)), daily: S.daily, practice: !!S.practice,
         left: S.left, sel: S.sel, solved: S.solved.map(gi), mistakes: S.mistakes, tried: S.tried,
         history: S.history, hints: S.hints, hinted: S.hinted, clue: S.clue ? { g: gi(S.clue.g), step: S.clue.step } : null, lastTile: S.lastTile || null,
-        titles: S.titles, titlesUsed: S.titlesUsed, hunches: S.hunches || [], at: Date.now() }));
+        titles: S.titles, titlesUsed: S.titlesUsed, hunches: S.hunches || [], hlog: S.hlog || [], at: Date.now() }));
     } catch (e) {}
   }
   function readProg(key) { try { var d = JSON.parse(localStorage.getItem(key) || 'null'); return d && (d.v === 1 || d.v === 2) ? d : null; } catch (e) { return null; } }
@@ -689,6 +696,7 @@
       S.solved = solved; S.left = d.left; S.sel = d.sel.filter(function (t) { return d.left.indexOf(t) >= 0; }); S.mistakes = d.mistakes; S.tried = d.tried || {};
       S.history = d.history || []; S.hints = d.hints || 0; S.hinted = d.hinted || []; S.clue = d.clue && p.groups[d.clue.g] ? { g: p.groups[d.clue.g], step: d.clue.step } : null;
       S.hunches = (d.hunches || []).map(function (h) { return { name: h.name || '', tiles: (h.tiles || []).filter(function (t) { return d.left.indexOf(t) >= 0; }) }; }).slice(0, 4); S.sorting = false; S.hunch = -1;
+      S.hlog = (d.hlog || []).slice(0, 16);
       S.lastTile = d.lastTile; S.titles = !!d.titles; S.titlesUsed = !!d.titlesUsed; S.fresh = []; S.pulse = null; S.msg = '';      // no old glow, no old message
       if (d.practice) S.practice = true;
       return true;
@@ -850,7 +858,7 @@
     if (S.sel.length !== S.f.size || S.over) return;
     var key = S.sel.slice().sort().join('|');
     if (S.tried[key]) { S.msg = 'You already tried that group. It doesn\u2019t count again.'; S.msgClass = 'warn'; say(S.msg); render(); clearMsgSoon(); return; }
-    S.tried[key] = true;
+    S.tried[key] = true; logHunches();
     var g = groupOf(S.sel[0]);
     var hit = S.sel.every(function (t) { return groupOf(t) === g; });
     S.history.push(S.sel.map(function (t) { return groupOf(t).level; }));
@@ -859,14 +867,14 @@
       S.solved.push(g); S.fresh = [g]; S.left = S.left.filter(function (t) { return S.sel.indexOf(t) < 0; }); S.sel = [];
       (S.hunches || []).forEach(function (h) { h.tiles = h.tiles.filter(function (t) { return S.left.indexOf(t) >= 0; }); });
       S.msg = ''; say('Correct: ' + TC.title(cat(g)) + '.');
-      if (S.solved.length === S.p.groups.length) { S.over = true; S.won = true; }
+      if (S.solved.length === S.p.groups.length) { S.over = true; S.won = true; reportGroupings(); }
     } else {
       S.mistakes++; S.lost = true;
       var best = Math.max.apply(null, S.p.groups.map(function (gg) {
         return S.sel.filter(function (t) { return gg.tiles.indexOf(t) >= 0; }).length; }));
       S.msg = best === S.f.size - 1 ? 'One away…' : 'Not a group.'; S.msgClass = best === S.f.size - 1 ? 'warn' : 'bad';
       say(S.msg + ' ' + (S.f.mistakes - S.mistakes) + ' mistakes left.');
-      if (S.mistakes >= S.f.mistakes) { S.over = true; S.won = false; revealRest(); }
+      if (S.mistakes >= S.f.mistakes) { S.over = true; S.won = false; reportGroupings(); revealRest(); }
       else {
         render(); app.querySelectorAll('.tile[aria-pressed="true"]').forEach(function (b) { b.classList.add('shake'); setTimeout(function () { b.classList.remove('shake'); }, 400); });
         // Colleen 2026-12-06 (replaces her 12-03 auto-deselect): the guess STAYS selected so the player can swap one tile; the message fades after 4 seconds
@@ -875,6 +883,25 @@
       }
     }
     render();
+  }
+  // Colleen 2026-12-06: "watch the way people group and label cards as they play". When a game ends, its wrong guesses and the player's
+  // named Sort groups go to asl.cool (no names, once per puzzle per device). Claude checks each grouping against the database: a known
+  // red herring, one missing from the puzzle's list, or not in the data (a player mistake OR a missing fact; never added on players' say-so).
+  function logHunches() { S.hlog = S.hlog || [];
+    (S.hunches || []).forEach(function (h) { if (!h.tiles || h.tiles.length < 2) return;
+      var nm = String(h.name || '').trim().slice(0, 30), k = nm.toLowerCase() + '#' + h.tiles.slice().sort().join('|');
+      if (S.hlog.length < 16 && !S.hlog.some(function (x) { return x.k === k; })) S.hlog.push({ k: k, name: nm, tiles: h.tiles.slice() }); }); }
+  function reportGroupings() {
+    if (!S || S.preview || S.review || S.reported) return; S.reported = true; logHunches();
+    var right = {}; S.p.groups.forEach(function (g) { right[g.tiles.slice().sort().join('|')] = 1; });
+    var wrong = Object.keys(S.tried || {}).filter(function (k) { return !right[k]; }).map(function (k) { return k.split('|'); }).slice(0, 12);
+    var hunches = (S.hlog || []).map(function (h) { return { name: h.name, tiles: h.tiles }; });
+    if (!wrong.length && !hunches.length) return;
+    var k = 'places.sent.' + S.p.id + (S.daily ? '.' + S.daily.date : '');
+    try { if (localStorage.getItem(k)) return; localStorage.setItem(k, '1'); } catch (e) {}
+    try { fetch('/typecast/groupings', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({
+      puzzle: S.p.id, level: S.p.knowledge, type: S.p.type, format: S.p.format, daily: S.daily ? S.daily.date : '', won: !!S.won, mistakes: S.mistakes,
+      wrong: wrong, hunches: hunches }) }).catch(function () {}); } catch (e) {}
   }
   function clearMsgSoon() { var mine = S, m = S.msg; setTimeout(function () { if (S === mine && S.msg === m && !S.over) { S.msg = ''; var st = app.querySelector('.status'); if (st) { st.textContent = ''; st.className = 'status'; } } }, 4000); }
   function revealRest() {
@@ -1236,7 +1263,8 @@
       el('label', { for: 'fb-text', text: 'Tell us more (optional)' }), text,
       el('p', { class: 'note', text: 'Please don’t include your name or anyone else’s.' }),
       el('div', { class: 'controls', style: 'margin-top:10px' }, [send]), msg]);
-    return el('details', { class: 'fb' }, [el('summary', { text: 'Spot a mistake? Report a grouping' }), form]);
+    return el('div', {}, [el('details', { class: 'fb' }, [el('summary', { text: 'Spot a mistake? Report a grouping' }), form]),
+      el('p', { class: 'note fbnote', text: 'To make the puzzles better, Typecast keeps your wrong guesses and your named Sort groups. No names or accounts are collected.' })]);
   }
 
   // 2026-12-03: approved days come from her planning calendar (asl.cool/typecast-calendar). The server sends only today and earlier.
