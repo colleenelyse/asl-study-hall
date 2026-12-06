@@ -40,7 +40,7 @@ window.TC = {
       { t: 'Lawrence Jameson', show: 'Dirty Rotten Scoundrels', why: 'Swindles rich women on the Riviera.' },
       { t: 'Gordy', show: 'Shucked', why: 'A real foot doctor (a "corn doctor") who lets Maizy\'s town think he means corn, so he can cheat them.' },
       { t: 'The King and the Duke', show: 'Big River', why: 'Two swindlers who pose as a dead man\'s brothers to steal his family\'s money.' } ] },
-    'raised-another-child': { round: 'characters', family: 'Adoption and guardianship', name: 'Raised a child who isn\'t their own', members: [
+    'raised-another-child': { round: 'characters', family: 'Adoption and guardianship', name: 'Took in a child who isn\'t their own', members: [      // Colleen 2026-12-06: the UMBRELLA (custody, guardianship, adoption, a stepchild); "Raised a child who isn't their own" is now its subgroup (brought-up-another-child)
       { t: 'Jean Valjean', show: 'Les Misérables', why: 'Raises Cosette after promising Fantine he would.' },
       { t: 'Oliver Warbucks', show: 'Annie', why: 'Adopts Annie.' },
       { t: 'Miss Honey', show: 'Matilda', why: 'Takes Matilda in at the end.' },
@@ -58,6 +58,24 @@ window.TC = {
       { t: 'Abuela Claudia', show: 'In the Heights', why: 'Raised Usnavi after his parents died.' },
       { t: 'Aunt Em', show: 'The Wiz', why: 'Raises her niece, Dorothy.' },
       { t: 'Darrel Curtis', show: 'The Outsiders', why: 'Raises his younger brothers after their parents die.' } ] },
+    // Colleen 2026-12-06: "a distinction between someone who raised someone else's child like JVJ and someone who was given custody ... but didn't raise them like Frollo".
+    // Only people the story shows actually bringing the child up as a parent. All are also in the umbrella above (her umbrella rule).
+    'brought-up-another-child': { round: 'characters', family: 'Adoption and guardianship', name: 'Raised a child who isn\'t their own', members: [
+      { t: 'Jean Valjean', show: 'Les Misérables', why: 'Raises Cosette after promising Fantine he would.' },
+      { t: 'Bulda', show: 'Frozen', why: 'Kristoff’s adoptive mother, who brings him up among the trolls.' },
+      { t: 'Maria Rainer', show: 'The Sound of Music', why: 'Becomes the governess of the von Trapp children and mothers them, then marries their father.' },
+      { t: 'Aunt Eller', show: 'Oklahoma!', why: 'Raises her niece Laurey.' },
+      { t: 'Kala', show: 'Tarzan', why: 'The gorilla who raises the orphaned baby Tarzan as her own.' },
+      { t: 'Mama Euralie', show: 'Once on This Island', why: 'Adopts the orphaned Ti Moune after the storm and raises her.' },
+      { t: 'Tonton Julian', show: 'Once on This Island', why: 'Adopts the orphaned Ti Moune with Mama Euralie and raises her.' },
+      { t: 'Aunt May', show: 'Spider-Man: Turn Off the Dark', why: 'Raises her orphaned nephew, Peter Parker.' },
+      { t: 'Uncle Ben', show: 'Spider-Man: Turn Off the Dark', why: 'Raises his orphaned nephew, Peter Parker.' },
+      { t: 'Abuela Claudia', show: 'In the Heights', why: 'Raised Usnavi after his parents died.' },
+      { t: 'Aunt Em', show: 'The Wiz', why: 'Raises her niece, Dorothy.' },
+      { t: 'Darrel Curtis', show: 'The Outsiders', why: 'Raises his younger brothers after their parents die.' },
+      { t: 'The Witch', show: 'Into the Woods', why: 'Raised Rapunzel from a baby, the child she took from the Baker’s parents.' },
+      { t: 'Mother', show: 'Ragtime', why: 'Takes in Sarah’s baby, cares for him through the story and adopts him.' },
+      { t: 'Widow Douglas', show: 'Big River', why: 'Takes Huck in and tries to raise him properly.' } ] },
     'bernadette-peters': { round: 'characters', family: 'Performer and casting history', name: 'Roles opened on Broadway by Bernadette Peters (original or revival)', members: [
       { t: 'The Witch', show: 'Into the Woods', why: 'Original Broadway cast, 1987.' },
       { t: 'Dot', show: 'Sunday in the Park with George', why: 'Original Broadway cast, 1984.' },
@@ -657,7 +675,7 @@ window.TC = {
         { cat: 'bernadette-peters', level: 'purple', tiles: ['The Witch', 'Dot', 'Rose'] } ],
       herrings: [
         { tile: 'Harold Hill', note: 'He IS a con artist, but The Music Man needs him as its third character.' },
-        { tile: 'The Witch', note: 'She raised Rapunzel, who isn\'t hers, so she fits "raised a child who isn\'t their own". But Bernadette Peters needs her: the original Witch in 1987.' },
+        { tile: 'The Witch', note: 'She raised Rapunzel, who isn\'t hers, so she fits "took in someone else\'s child". But Bernadette Peters needs her: the original Witch in 1987.' },
         { tile: 'Marian Paroo', note: 'Marian has been played on Broadway by Barbara Cook, Rebecca Luker and Sutton Foster, but never by Bernadette Peters.' } ] },
 
     // m-song-1 removed 2026-12-03: five of its songs are not on Colleen's well-known songs list (gen/famous-songs.json)
@@ -766,7 +784,7 @@ window.TC.TITLES = {
  "Title characters": "Title Characters",
  "Villains": "The Bad Guys"
 };
-Object.assign(window.TC.TITLES, {"Not human: objects, plants and creatures": "Not Quite Human", "Performers in the story": "Performers Within the Story", "Played by kids": "Roles Played by Children", "Raised a child who isn't their own": "Raised Someone Else's Child"});      // round 2 (2026-12-05)
+Object.assign(window.TC.TITLES, {"Not human: objects, plants and creatures": "Not Quite Human", "Performers in the story": "Performers Within the Story", "Played by kids": "Roles Played by Children", "Raised a child who isn't their own": "Raise Children Who Aren't Biologically Theirs", "Took in a child who isn't their own": "Took In Someone Else's Child"});      // round 2 (2026-12-05)
 window.TC.SUBTITLES = { 'Con artists': 'Swindlers and con men' };
 // performer groups (round 2): natural possessive wording; the internal name keeps the exact rule (originated / opening cast / any credit)
 window.TC.poss = function (who) { return who + (/s$/.test(who) ? '\u2019' : '\u2019s'); };

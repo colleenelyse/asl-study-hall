@@ -158,10 +158,10 @@
   .solved { display: grid; gap: 8px; margin-bottom: 8px; }
   .row { border-radius: 12px; padding: 10px 12px; color: var(--ink); text-align: center; }
   .row.new { animation: pop .35s ease; }
-  .row .cat { font-weight: 700; font-size: 15px; display: flex; justify-content: center; align-items: center; gap: 6px; }
-  .row .mem { font-size: 14px; margin-top: 3px; }
-  .row details { text-align: left; font-size: 13px; margin-top: 6px; }
-  .row summary { cursor: pointer; text-align: center; font-size: 12px; opacity: .8; }
+  .row .cat { font-weight: 700; font-size: 18px; display: flex; justify-content: center; align-items: center; gap: 6px; }
+  .row .mem { font-size: 16px; margin-top: 3px; }      /* Colleen 2026-12-06: the solved group bigger, the Why? smaller */
+  .row details { text-align: left; font-size: 12px; line-height: 1.35; margin-top: 5px; }
+  .row summary { cursor: pointer; text-align: center; font-size: 11px; opacity: .8; }
   .row ul { margin: 6px 0 0; padding-left: 18px; }
   .lv-yellow { background: var(--yellow); color: #3d1426; } .lv-green { background: var(--green); color: #35102a; }
   .lv-blue { background: var(--blue); color: #fbeaf5; } .lv-purple { background: var(--purple); color: #f6e3f0; box-shadow: inset 0 0 0 1px rgba(217,180,91,.45); }
@@ -205,6 +205,11 @@
   .end h2 { font-family: var(--serif); font-weight: normal; margin: 0 0 6px; font-size: 24px; }
   .end h3 { font-size: 15px; margin: 16px 0 6px; color: var(--gold); }
   .row .cat { flex-wrap: wrap; } .cat .csub { flex-basis: 100%; display: block; font-size: 12px; font-weight: 400; opacity: .8; text-transform: none; letter-spacing: 0; }
+  .notice-h { margin: 0 0 4px; text-align: center; color: var(--gold); font-family: var(--serif); font-size: 19px; letter-spacing: .03em; }
+  .notice-part { margin-top: 8px; } .notice-part h4 { margin: 0 0 2px; font-size: 11.5px; text-transform: uppercase; letter-spacing: .12em; color: var(--dim); display: flex; align-items: center; gap: 8px; }
+  .notice-part h4::after { content: ""; flex: 1; border-top: 1px solid rgba(217,180,91,.35); }
+  .notice-part ul { margin: 4px 0 0; } .notice-part li { padding: 6px 0 6px 10px; border-left: 2px solid rgba(217,180,91,.5); margin: 0 0 6px; line-height: 1.4; }
+  .notice-part.theme li { border-left-color: var(--gold); background: rgba(217,180,91,.08); border-radius: 0 8px 8px 0; }
   .notice { margin: 14px 0 4px; border: 1px solid var(--gold); border-radius: 12px; padding: 8px 12px; text-align: left; }
   .notice summary { cursor: pointer; color: var(--gold); font-weight: 700; font-family: var(--serif); font-size: 17px; }
   .notice ul { list-style: none; padding-left: 0; } .notice li b { display: block; color: var(--gold); font-size: 13.5px; } .notice li span { font-size: 14px; }
@@ -863,7 +868,7 @@
       if (focusTile) { var again = [].filter.call(grid.children, function (b) { return b.getAttribute('data-t') === focusTile; })[0]; if (again) again.focus(); }
     }
     if (S.over) endScreen();
-    fitBoard();
+    fitBoard(); fitText();
   }
   // Colleen 2026-12-05: "I don't like that I have to scroll to see the clue and the controls". On the big backstage screen the
   // tiles get shorter until the whole board (pills, tiles, hint, mistakes, Submit and the buttons) fits in the painted panel.
@@ -871,18 +876,37 @@
     var grid = app.querySelector('.grid'), wrap = document.querySelector('.wrap');
     if (!grid || !wrap) return;
     var board = app.querySelector('.board');
+    // Colleen 2026-12-06: "I want the card size and font size to maintain the size it starts with". The size is worked out ONCE, on the
+    // first draw of the puzzle, and kept for the whole game (solving a group no longer shrinks or grows the cards). Only a window resize
+    // before any group is solved works it out again.
+    if (S.fitLock && (S.solved.length || !S.fitLock.fresh)) { var L = S.fitLock;
+      if (L.th) grid.style.setProperty('--th', L.th + 'px'); else grid.style.removeProperty('--th');
+      grid.style.rowGap = L.gap ? L.gap + 'px' : ''; if (board) board.classList.toggle('tight', !!L.tight); return; }
+    var lock = function (th, gap) { S.fitLock = { th: th || 0, gap: gap || 0, tight: !!(board && board.classList.contains('tight')), scale: S.fitLock && !S.fitLock.fresh ? S.fitLock.scale : 1 }; };
     grid.style.removeProperty('--th'); grid.style.rowGap = ''; if (board) board.classList.remove('tight');
-    if (!document.body.classList.contains('pl-wide')) return;
+    if (!document.body.classList.contains('pl-wide')) return lock();
     var tiles = grid.children.length, cols = (S.f && S.f.cols) || 4, rows = Math.ceil(tiles / cols), over = wrap.scrollHeight - wrap.clientHeight;
-    if (over <= 0 || !rows) return;
+    if (over <= 0 || !rows) return lock();
     var h = grid.firstElementChild.offsetHeight;
-    if (board && h - Math.ceil(over / rows) < 46) { board.classList.add('tight'); over = wrap.scrollHeight - wrap.clientHeight; h = grid.firstElementChild.offsetHeight; if (over <= 0) return; }      // short screens: tighter spacing first
+    if (board && h - Math.ceil(over / rows) < 46) { board.classList.add('tight'); over = wrap.scrollHeight - wrap.clientHeight; h = grid.firstElementChild.offsetHeight; if (over <= 0) return lock(); }      // short screens: tighter spacing first
     var gap = parseFloat(getComputedStyle(grid).rowGap) || 0;
     var cut = Math.ceil((over + 1) / rows), newH = Math.max(40, h - cut);
     if (h - cut < 40) gap = Math.max(4, gap - Math.ceil((40 - (h - cut)) * rows / Math.max(1, rows - 1)));
-    grid.style.setProperty('--th', newH + 'px'); grid.style.rowGap = gap + 'px';
+    grid.style.setProperty('--th', newH + 'px'); grid.style.rowGap = gap + 'px'; lock(newH, gap);
   }
-  var fitT = 0; window.addEventListener('resize', function () { clearTimeout(fitT); fitT = setTimeout(fitBoard, 120); });
+  // Colleen 2026-12-06 (her screenshot: long song titles spilled out of the cards with show titles on): the words shrink to fit the
+  // card, the same amount on every card, and never grow back during the game (the size only ever steps down, e.g. when titles go on).
+  function fitText() {
+    var grid = app.querySelector('.grid'); if (!grid || !S.fitLock) return;
+    var tiles = [].slice.call(grid.children), base = tiles.map(function (b) { var n = b.querySelector('.tnote');
+      return [parseFloat(getComputedStyle(b).fontSize), n ? parseFloat(getComputedStyle(n).fontSize) : 0]; });
+    var apply = function (k) { tiles.forEach(function (b, i) { b.style.fontSize = (base[i][0] * k).toFixed(1) + 'px'; var n = b.querySelector('.tnote'); if (n) n.style.fontSize = Math.max(9, base[i][1] * k).toFixed(1) + 'px'; }); };
+    var spills = function () { return tiles.some(function (b) { return b.scrollHeight > b.clientHeight + 1 || b.scrollWidth > b.clientWidth + 1; }); };
+    var k = S.fitLock.scale || 1; apply(k);
+    while (spills() && k > 0.55) { k = Math.round((k - 0.04) * 100) / 100; apply(k); }
+    S.fitLock.scale = k;
+  }
+  var fitT = 0; window.addEventListener('resize', function () { clearTimeout(fitT); fitT = setTimeout(function () { if (S && S.fitLock && !S.solved.length) { S.fitLock.fresh = true; S.fitLock.scale = 1; } fitBoard(); fitText(); }, 120); });
 
   // Not a Theatre Kid: after the results, a little card about each show on the board (Colleen 2026-12-03)
   function showCards(p) {
@@ -966,10 +990,10 @@
       (function () { var h = holidayFor(p, S.daily ? S.daily.date : (S.preview ? PLAY_DAY : null)); return h ? el('p', { class: 'holiday', text: h.greeting + (h.group ? ' The \u201c' + h.group + '\u201d group was picked for the day.' : '') }) : null; })(),
       el('p', { class: 'sub', text: S.won ? 'Solved with ' + S.mistakes + ' mistake' + (S.mistakes === 1 ? '' : 's') + (S.hints ? ' and ' + S.hints + ' hint' + (S.hints === 1 ? '' : 's') : '') + (S.titlesUsed ? ', with show titles on' : '') + '.' : 'Here are the groups you were missing. Open "Why?" on any row.' }),
       starsBox,
+      noticeBox(p),      // Colleen 2026-12-06: Did You Notice? right under the result, above everything else, so more people open it
       S.practice ? null : todayStrip(),
       showCards(p),
       feltBox(),
-      noticeBox(p),
       el('div', { class: 'controls', style: 'margin-top:14px' }, [
         copyBtn,
         el('button', { class: 'btn', onclick: function () { start(p, null, S.preview, !!S.daily || S.review); }, text: S.daily || S.review ? 'Play again for practice' : 'Play again' }),
@@ -988,19 +1012,19 @@
     p.groups.forEach(function (g) { g.tiles.forEach(function (t) { onBoard[t] = 1; }); });
     // her brief: never an observation about a tile that is not in this puzzle; group names in the notes use the player-facing titles
     var titled = function (t) { Object.keys(TC.TITLES).forEach(function (k) { t = t.split('\u201c' + k + '\u201d').join('\u201c' + TC.TITLES[k] + '\u201d').split('"' + k + '"').join('"' + TC.TITLES[k] + '"'); }); return t; };
-    var add = function (head, text, tiles) { tiles = tiles || [];
+    var add = function (head, text, tiles, kind) { tiles = tiles || [];
       if (!text || seen[text] || tiles.some(function (t) { return !onBoard[t]; })) return;
-      seen[text] = 1; out.push({ head: head, text: titled(text), tiles: tiles }); };
-    (p.didYouNotice || []).forEach(function (o) { add(o.observationHeading || o.heading, o.postGameExplanation || o.text, o.involvedTileIds || o.involvedTiles); });
+      seen[text] = 1; out.push({ head: head, text: titled(text), tiles: tiles, kind: kind || 'more' }); };
+    (p.didYouNotice || []).forEach(function (o) { add(o.observationHeading || o.heading, o.postGameExplanation || o.text, o.involvedTileIds || o.involvedTiles, 'more'); });
     var th = p.overarchingTheme;
-    if (th) add('The hidden theme' + (th.title ? ': ' + th.title : ''), typeof th === 'string' ? th : th.text);
-    (p.intentionalRedHerrings || []).forEach(function (h) { add(h.observationHeading || h.heading || 'Red herring', h.postGameExplanation || h.misleadingConnection, h.involvedTileIds || h.involvedTiles); });
+    if (th) add(th.title || 'The hidden theme', typeof th === 'string' ? th : th.text, [], 'theme');
+    (p.intentionalRedHerrings || []).forEach(function (h) { add(h.observationHeading || h.heading || 'Red herring', h.postGameExplanation || h.misleadingConnection, h.involvedTileIds || h.involvedTiles, 'trap'); });
     // generated notes read 'X also fits "A": <trivia>. Here it belongs with "B".' The trivia did not explain the connection (her brief:
     // explanations address the connection), so tiles that are tempting for the same group are told together, without it.
     var tempt = {}, order = [];
     (p.herrings || []).forEach(function (h) {
       var m = /^(.+?) also fits "(.+?)"(?::.*?)?\. Here it belongs with "(.+?)"\.$/.exec(h.note || '');
-      if (!m) { add('Red herring: ' + h.tile, h.note, [h.tile]); return; }
+      if (!m) { add('Red herring: ' + h.tile, h.note, [h.tile], 'trap'); return; }
       if (!onBoard[h.tile]) return;
       if (!tempt[m[2]]) { tempt[m[2]] = []; order.push(m[2]); }
       tempt[m[2]].push({ t: h.tile, home: m[3] });
@@ -1025,7 +1049,7 @@
       var tried = Object.keys(S.tried || {}).some(function (k) { var ts = k.split('|'), g0 = groupOf(ts[0]);
         if (ts.every(function (t) { return groupOf(t) === g0; })) return false;
         return ts.some(function (t) { return xs.some(function (x) { return x.t === t; }); }) && ts.filter(function (t) { return pool.indexOf(t) >= 0; }).length >= 2; });
-      add(head, text, xs.map(function (x) { return x.t; }));
+      add(head, text, xs.map(function (x) { return x.t; }), altG && mates.length ? 'trap' : 'also');
       if (tried && out.length && out[out.length - 1].head === head) out[out.length - 1].tried = true;
     });
     return out;
@@ -1033,8 +1057,13 @@
   function noticeBox(p) {
     var list = noticeList(p);
     if (!list.length) return null;
-    return el('details', { class: 'notice' }, [el('summary', { text: 'Did You Notice? (' + list.length + ')' }),
-      el('ul', {}, list.map(function (o) { return el('li', {}, [el('b', { text: o.head }), o.tried ? el('em', { class: 'tried', text: 'You tried this' }) : null, el('span', { text: o.text })].filter(Boolean)); }))]);
+    // Colleen 2026-12-06: always open, and sorted under headings so it reads like a programme note
+    var PARTS = [['theme', 'The hidden theme'], ['trap', 'The traps on this board'], ['also', 'These fit somewhere else too'], ['more', 'More to notice']];
+    return el('section', { class: 'notice', 'aria-label': 'Did You Notice?' }, [el('h3', { class: 'notice-h', text: 'Did You Notice?' })].concat(PARTS.map(function (P) {
+      var items = list.filter(function (o) { return o.kind === P[0]; }); if (!items.length) return null;
+      return el('div', { class: 'notice-part ' + P[0] }, [el('h4', { text: P[1] }), el('ul', {}, items.map(function (o) {
+        return el('li', {}, [el('b', { text: o.head }), o.tried ? el('em', { class: 'tried', text: 'You tried this' }) : null, el('span', { text: o.text })].filter(Boolean)); }))]);
+    })).filter(Boolean));
   }
 
   // ---------- feedback: "Spot a mistake?" (sent to asl.cool, read by the puzzle maker; no names) ----------

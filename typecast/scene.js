@@ -78,7 +78,8 @@
     scene.querySelector('.pl-s > div').style.transform = quad(400, 549, LAYOUT.billboard);
     var hb = hull(LAYOUT.billboard); scene.querySelector('.pl-bloom').style.cssText = box({ x0: hb.x0 - 14, y0: hb.y0 - 12, x1: hb.x1 + 14, y1: hb.y1 + 12 });
   } else scene.querySelectorAll('.pl-s, .pl-bloom').forEach(function (e) { e.remove(); });      // no poster: the painted billboard stays
-  var JX = window.Backstage && window.Backstage.jacobs, lb = scene.querySelector('.pl-lightbox');
+  // Colleen 2026-12-06: "the cards on the large marquee out the window look great. the smaller ones ... are unnecessary": no small Jacobs show card
+  var JX = null, lb = scene.querySelector('.pl-lightbox');
   if (JX && JX.art) { lb.querySelector('img').src = JX.art; lb.querySelector('b').textContent = JX.title.replace(/,? or,? The Making.*$/i, '').replace(/^Bob Fosse.s /, ''); } else lb.remove();
   var IN = window.Backstage && window.Backstage.inside, sc = scene.querySelector('.pl-script');
   if (IN) sc.querySelector('b').textContent = IN.title.split(/,\s*or,|:/)[0];      // short title on the script (Shuffle Along, Billy Elliot)
