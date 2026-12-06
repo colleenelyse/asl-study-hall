@@ -798,8 +798,18 @@ window.TC.title = function (c) { if (!c) return ''; var TC = window.TC; if (TC.T
 window.TC.subtitle = function (c) { if (!c) return ''; var TC = window.TC; if (TC.SUBTITLES[c.name]) return TC.SUBTITLES[c.name];
   for (var i = 0; i < TC.PERF_TITLES.length; i++) { var P = TC.PERF_TITLES[i], m = P[0].exec(c.name); if (m) return typeof P[2] === 'function' ? P[2](m[1]) : (P[2] || ''); } return ''; };
 window.TC.RENAME = { 'Captain, Professor, Officer or another rank in the name': 'Rank or position in the name' };
+// Colleen 2026-12-06 (raised vs. custody split; "Yes, start 1 and 2"): scheduled boards keep their own copy of each group, so a fact fixed
+// later is corrected here, board by board. Each pair is [old text, new text] inside that board's saved copy.
+window.TC.BOARD_FIXES = {
+  'g261206ez-ch96': [      // No. 4 Difficult, 2026-12-06: Frollo and Turpin had custody but didn't raise the child
+    ["Raised a child who isn't their own", "Took in a child who isn't their own"],
+    ["Johanna's guardian, who raised her as his ward.", "Johanna's guardian, who keeps her shut away as his ward."],
+    ["Takes in the baby Quasimodo and raises him in the cathedral.", "Takes in the baby Quasimodo and keeps him hidden in the cathedral bell tower."]]
+};
 window.TC.addBoard = function (b) {
   var TC = window.TC; if (!b || !b.id || !b.groups) return null;
+  // a correction to a board already on her calendar (TC.BOARD_FIXES): the same board, with the wrong words replaced
+  var fx = (TC.BOARD_FIXES || {})[b.id]; if (fx) b = JSON.parse(fx.reduce(function (s, r) { return s.split(r[0]).join(r[1]); }, JSON.stringify(b)));
   // Colleen 2026-12-03: the f-word is always shown as f**k (a board saved on her calendar earlier may still spell it out)
   b = JSON.parse(JSON.stringify(b).replace(/Fuck/g, 'F**k').replace(/fuck/g, 'f**k').replace(/Porn/g, 'P**n').replace(/Bitch/g, 'B**ch').replace(/bitch/g, 'b**ch').replace(/\bShit/g, 'Sh*t').replace(/\bshit/g, 'sh*t').replace(/\bAsshole/g, 'A**hole').replace(/\basshole/g, 'a**hole'));      // 2026-12-04: no student mode, so every curse word is starred instead      // and P**n, B**ch (her ask, 2026-12-03)
   if (b.cats) Object.keys(b.cats).forEach(function (k) { var c = b.cats[k]; if (c && TC.RENAME[c.name]) c.name = TC.RENAME[c.name]; TC.categories[k] = c; });
