@@ -193,6 +193,7 @@
   .notice { margin: 14px 0 4px; border: 1px solid var(--gold); border-radius: 12px; padding: 8px 12px; text-align: left; }
   .notice summary { cursor: pointer; color: var(--gold); font-weight: 700; font-family: var(--serif); font-size: 17px; }
   .notice ul { list-style: none; padding-left: 0; } .notice li b { display: block; color: var(--gold); font-size: 13.5px; } .notice li span { font-size: 14px; }
+  .notice li em.tried { display: table; font-style: normal; font-size: 12px; font-weight: 700; border: 1px solid var(--gold); color: var(--gold); border-radius: 999px; padding: 0 8px; margin: 2px 0 3px; }
   .end ul { margin: 0; padding-left: 18px; } .end li { margin: 6px 0; font-size: 14px; line-height: 1.4; }
   .share { font-size: 22px; letter-spacing: 3px; line-height: 1.25; margin: 8px 0; white-space: pre-line; }
   /* feedback at the end (2026-12-02): players report a wrong or doubtful grouping; no names */
@@ -891,9 +892,21 @@
       xs.forEach(function (x) { if (!homes[x.home]) { homes[x.home] = []; ho.push(x.home); } homes[x.home].push(x.t); });
       var onIt = p.groups.some(function (g) { var c = cat(g); return c && c.name === alt; });
       var names = list(xs.map(function (x) { return x.t; })), homesTxt = ho.map(function (hm) { return list(homes[hm]) + (homes[hm].length > 1 ? ' belong' : ' belongs') + ' with ' + T(hm); }).join('; ');
-      var text = onIt ? names + (xs.length > 1 ? ' also fit ' : ' also fits ') + T(alt) + ', but ' + homesTxt + '.'
+      // Colleen 2026-12-06: when the tempting group IS on the board, the note reads "If you grouped Elphaba with Glinda and Nessarose…
+      // …Elphaba fits "Witches" too, but here Elphaba belongs with "Characters in Wicked"." The other notes keep today's wording.
+      var altG = p.groups.filter(function (g) { var c = cat(g); return c && c.name === alt; })[0];
+      var mates = altG ? altG.tiles.filter(function (t) { return !xs.some(function (x) { return x.t === t; }); }) : [];
+      var head = altG && mates.length ? 'If you grouped ' + names + ' with ' + list(mates) + '\u2026' : 'Tempting: ' + TC.title({ name: alt });
+      var text = altG && mates.length ? '\u2026' + names + (xs.length > 1 ? ' fit ' : ' fits ') + T(alt) + ' too, but here ' + (xs.length > 1 && ho.length === 1 ? 'they belong with ' + T(ho[0]) : homesTxt) + '.'
+               : onIt ? names + (xs.length > 1 ? ' also fit ' : ' also fits ') + T(alt) + ', but ' + homesTxt + '.'
                       : names + (xs.length > 1 ? ' could also be grouped as ' : ' could also go in ') + T(alt) + ', but that isn\u2019t one of this puzzle\u2019s groups: ' + homesTxt + '.';
-      add('Tempting: ' + TC.title({ name: alt }), text, xs.map(function (x) { return x.t; }));
+      // "You tried this" (her approved extra): one of the player's own wrong guesses held a tempting tile and another tile of this note
+      var pool = xs.map(function (x) { return x.t; }).concat(mates);
+      var tried = Object.keys(S.tried || {}).some(function (k) { var ts = k.split('|'), g0 = groupOf(ts[0]);
+        if (ts.every(function (t) { return groupOf(t) === g0; })) return false;
+        return ts.some(function (t) { return xs.some(function (x) { return x.t === t; }); }) && ts.filter(function (t) { return pool.indexOf(t) >= 0; }).length >= 2; });
+      add(head, text, xs.map(function (x) { return x.t; }));
+      if (tried && out.length && out[out.length - 1].head === head) out[out.length - 1].tried = true;
     });
     return out;
   }
@@ -901,7 +914,7 @@
     var list = noticeList(p);
     if (!list.length) return null;
     return el('details', { class: 'notice' }, [el('summary', { text: 'Did You Notice? (' + list.length + ')' }),
-      el('ul', {}, list.map(function (o) { return el('li', {}, [el('b', { text: o.head }), el('span', { text: o.text })]); }))]);
+      el('ul', {}, list.map(function (o) { return el('li', {}, [el('b', { text: o.head }), o.tried ? el('em', { class: 'tried', text: 'You tried this' }) : null, el('span', { text: o.text })].filter(Boolean)); }))]);
   }
 
   // ---------- feedback: "Spot a mistake?" (sent to asl.cool, read by the puzzle maker; no names) ----------
