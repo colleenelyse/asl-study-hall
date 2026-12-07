@@ -801,7 +801,7 @@
   function picImg(t, cls) { var x = picOf(t); return x ? el('img', { src: x.file, alt: x.alt, class: cls || null, draggable: 'false', decoding: 'async' }) : null; }
   function showT(t) { if (S && S.p && S.p.type === 'pairs') t = t.replace(' & ', '\n& ');      // a pair: one name per line
     return t.replace(/[A-Za-z]{12,}/g, function (w) { return BREAKS[w] ? BREAKS[w].replace(/-/g, '\u00ad') : w; }); }
-  function nudge(g) { if (S.p.type === 'pictures') return 'Each group is ' + g.tiles.length + ' things from one musical.'; var c = cat(g), k = c.round + '|' + c.name, h = (window.TC_HINTS || {})[k] || (window.TC_HINTS_AUTO || {})[k]; if (h) return h; var n = (NUDGE[c.round] || {})[c.family]; return 'One group is about ' + (n || 'something its ' + (c.round || 'tiles') + ' share') + '.'; }
+  function nudge(g) { if (S.p.type === 'pictures') return 'Here is one group.'; var c = cat(g), k = c.round + '|' + c.name, h = (window.TC_HINTS || {})[k] || (window.TC_HINTS_AUTO || {})[k]; if (h) return h; var n = (NUDGE[c.round] || {})[c.family]; return 'One group is about ' + (n || 'something its ' + (c.round || 'tiles') + ' share') + '.'; }
   function hintTarget() {
     var open = S.p.groups.filter(function (g) { return S.solved.indexOf(g) < 0; })
       .sort(function (a, b) { return ORDER.indexOf(a.level) - ORDER.indexOf(b.level); });
@@ -813,8 +813,10 @@
     if (S.over) return; var g = hintTarget(); if (!g) return;
     if (Date.now() - (S.hintAt || 0) < 600) return; S.hintAt = Date.now();      // 2026-12-06: a quick double tap is ONE hint
     S.pulse = null; S.lastTile = null;      // 2026-12-06: a new hint stops any glow still running from the last one
-    if (!S.clue || S.clue.g !== g) S.clue = { g: g, step: 1 };
-    else {
+    // Colleen 2026-12-06: on picture boards the first hint ("Each group is 4 things from one musical") is true for every group, so it is skipped:
+    // the first hint already lights up a picture.
+    var fresh = !S.clue || S.clue.g !== g; if (fresh) S.clue = { g: g, step: 1 };
+    if (!fresh || S.p.type === 'pictures') {
       S.clue.step++;
       if (S.clue.step <= 3) {
         var t = g.tiles.filter(function (x) { return S.hinted.indexOf(x) < 0 && S.left.indexOf(x) >= 0; })[0];
