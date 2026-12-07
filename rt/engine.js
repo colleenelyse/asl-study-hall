@@ -9,7 +9,7 @@ import { SpreadsheetApp, CacheService, PropertiesService, LockService, Session, 
  * then choose ASL Study > Set up or repair this sheet.
  */
 
-var VERSION = '4.531';
+var VERSION = '4.532';
 /* What this edition includes. The trial edition leaves out Sign of the Day (an ASL feature) and the A to Z letters:
    students pick any avatar from the teacher's avatar folder, or upload their own picture for the teacher to approve.
    The code for both stays, so Colleen's own build and the older tests can still switch them on. */
@@ -5038,7 +5038,7 @@ function groupFiles_(files) {
 /** A file name without its extension, and without a version number at the end when it is one of several: "break- vacation 2.gif" gives "break- vacation". */
 function fileStem_(name, grouped) {
   var s = String(name).replace(/\.[A-Za-z0-9]{2,4}$/, '').replace(/\s*\(\d+\)\s*$/, '');
-  return (grouped ? s.replace(/[\s_]+\d{1,2}$/, '') : s).trim();
+  return (grouped ? s.replace(/[\s_\-]+\d{1,2}$/, '') : s).trim();                  // 4.532: "bed-2.gif" is "bed" too (Colleen: the number stayed in the word)
 }
 /**
  * The English for a word built from a file name. A dash separates meanings of the same sign:
@@ -5059,14 +5059,19 @@ function autoWords_(vals) {
   var files = [], rowOf = {}, out = {};
   vals.forEach(function (v, i) { var f = str_(v[3]); if (str_(v[1]) && f && !/^https?:/i.test(f) && !/^[-\w]{25,}$/.test(f)) { files.push({ id: 'row' + i, name: f }); rowOf['row' + i] = i; } });
   if (!files.length) return out;
-  var asSpace = dashIsSpace_(files);
+  // 4.532: each subunit decides on its own files whether a dash means a space (5.6's "go-to-bed.gif") or separate meanings (5.2's "break- vacation.gif")
+  var bySub = {}; files.forEach(function (f) { var k = str_(vals[rowOf[f.id]][0]); (bySub[k] = bySub[k] || []).push(f); });
+  var spaceSub = {}; Object.keys(bySub).forEach(function (k) { spaceSub[k] = dashIsSpace_(bySub[k]); });
   function same(a, b) { return normName_(a).replace(/ /g, '') === normName_(b).replace(/ /g, ''); }
   groupFiles_(files).forEach(function (g) {
-    var nice = meaningName_(g.raw, asSpace);
+    var nice = meaningName_(g.raw, spaceSub[str_(vals[rowOf[g.files[0].id]][0])]);
     g.files.forEach(function (f) {
       var i = rowOf[f.id], en = str_(vals[i][1]);
       if (/[A-Za-z]-[A-Za-z]/.test(en) && en !== fileStem_(f.name, false) && en !== fileStem_(f.name, true)) return;      // 3.97 (Colleen: COPY-ME showed as "Me"): a hyphenated word the teacher typed is one word, kept as it is
+      var numEn = g.files.length > 1 && /[\s_\-]+\d{1,2}$/.test(en) && same(en.replace(/[\s_\-]+\d{1,2}$/, ''), g.raw);   // 4.532: "Bed 1" on bed-2.gif's row (imported before the fix)
+      if (numEn) { out[i] = { en: nice.indexOf(' / ') >= 0 && en.indexOf('/') < 0 ? nice : en.replace(/[\s_\-]+\d{1,2}$/, ''), label: str_(vals[i][8]) ? '' : f.label }; return; }   // keeps a Variant she already set (her ★ marks)
       if (!(same(en, f.name) || same(en, g.raw) || same(en, nice))) return;
+      if (en.indexOf(' / ') >= 0 && nice.indexOf(' / ') < 0 && same(en, nice)) { out[i] = { en: nice, label: '' }; return; }   // 4.532: "Go / To / Bed" made by the older Tidy goes back to "Go to bed"
       // change as little as possible: split meanings where the file used dashes, drop a version number, and otherwise keep the teacher's own capitals
       var word = nice.indexOf(' / ') >= 0 && en.indexOf('/') < 0 ? nice : (f.label && new RegExp('[\\s_]+0?' + f.label + '$').test(en) ? en.replace(/[\s_]+\d{1,2}$/, '') : en);
       out[i] = { en: word, label: f.label };
