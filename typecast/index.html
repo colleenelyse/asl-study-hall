@@ -221,6 +221,22 @@
           display: flex; align-items: center; justify-content: center; text-align: center; hyphens: manual; overflow-wrap: normal; word-break: normal;
           transition: transform .08s, background .15s; user-select: none; }
   .tile.long { font-size: clamp(11.5px, 3.1vw, 14px); }
+  /* picture puzzles (2026-12-06): the picture only, no name under it. Cream cards (her pick; black looked too dark). The pictures are saved on
+     this same color (theater-connections/visual/export-pics.sh CARD=f7efe0), so it never changes, even when picked. */
+  .tile.pic, .tile.pic:hover, .board .deck .tile.pic, .board .deck .tile.pic:hover, .board .deck .tile.pic[aria-pressed="true"] { background: #f7efe0 !important; padding: 3px !important; }
+  .tile.pic img { display: block; width: 100%; height: 100%; max-height: 100%; object-fit: contain; pointer-events: none; }
+  .tile.pic[aria-pressed="true"], .board .deck .tile.pic[aria-pressed="true"] { border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold) inset, 0 0 22px 6px rgba(255,230,160,.4); }
+  .tile.pic[aria-pressed="true"] img { opacity: .8; }
+  /* 2026-12-06 check before the demo: on a Chromebook the 4x4 picture cards are only ~60px tall (the stage layout she chose keeps the whole
+     picture showing), so with a mouse a picture grows when the pointer rests on it. Touch screens have big cards already. */
+  @media (hover: hover) and (pointer: fine) {
+    .tile.pic { overflow: visible !important; position: relative; }
+    .tile.pic img { width: auto; aspect-ratio: 1; margin: 0 auto; transition: transform .15s ease .25s; transform-origin: center; }
+    .tile.pic:hover { z-index: 5; }
+    .tile.pic:hover img { transform: scale(2.4); background: #f7efe0; border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,.55); outline: 2px solid var(--gold); }
+  }
+  .mem .thumbs { display: flex; gap: 4px; justify-content: center; margin-bottom: 3px; }
+  .mem .thumbs img { width: 44px; height: 44px; border-radius: 6px; background: #f7efe0; object-fit: contain; }
   .tile:hover { background: var(--paper2); }
   .tile:active { transform: scale(.97); }
   .tile[aria-pressed="true"] { background: #3d3348; color: var(--paper); border-color: var(--gold); }
@@ -462,7 +478,7 @@
          f.recommended ? el('small', { class: 'rec', text: 'Recommended' }) : null]));
     });
     var tm = el('div', { class: 'choices types', role: 'group', 'aria-label': 'Puzzle type' });
-    [['any', 'Random'], ['characters', 'Characters'], ['songs', 'Songs'], ['shows', 'Shows']].concat(TC.puzzles.some(function (p) { return p.type === 'pairs' && !OFF_PRACTICE[p.id] && (!p.generated || p.practice); }) ? [['pairs', 'Pairs']] : []).forEach(function (t) {      // the button shows once a Pairs puzzle is approved      // Pairs: Colleen's specialty puzzle (2026-12-06), on this page only
+    [['any', 'Random'], ['characters', 'Characters'], ['songs', 'Songs'], ['shows', 'Shows']].concat(TC.puzzles.some(function (p) { return p.type === 'pictures' && !OFF_PRACTICE[p.id] && (!p.generated || p.practice); }) ? [['pictures', 'Pictures']] : []).concat(TC.puzzles.some(function (p) { return p.type === 'pairs' && !OFF_PRACTICE[p.id] && (!p.generated || p.practice); }) ? [['pairs', 'Pairs']] : []).forEach(function (t) {      // the button shows once a Pairs puzzle is approved      // Pairs: Colleen's specialty puzzle (2026-12-06), on this page only
       tm.appendChild(el('button', { class: 'choice', 'aria-pressed': String(pick.type === t[0]),
         onclick: function () { pick.type = t[0]; menu(); } }, [el('b', { text: t[1] })]));
     });
@@ -781,9 +797,13 @@
   // Colleen 2026-12-04: Sparklejollytwinklejingley didn't fit on a card. Very long words get soft hyphens: a hyphen shows only where the word has to break.
   var BREAKS = { Sparklejollytwinklejingley: 'Sparkle-jolly-twinkle-jingley', Skimbleshanks: 'Skimble-shanks', Mistoffelees: 'Mistof-felees', Rumpleteazer: 'Rumple-teazer',
     Escapologist: 'Escapol-ogist', Frankenstein: 'Franken-stein', Confrontation: 'Confron-tation', Transvestite: 'Trans-vestite', Independently: 'Independ-ently', Cholmondeley: 'Cholmon-deley' };
+  // picture puzzles (type 'pictures', 2026-12-06): a tile is a picture id; p.pictures[id] = { alt, file }. Words for it come from tname().
+  function picOf(t) { return S && S.p && S.p.type === 'pictures' && S.p.pictures ? S.p.pictures[t] || null : null; }
+  function tname(t) { var x = picOf(t); return x ? x.alt : t; }
+  function picImg(t, cls) { var x = picOf(t); return x ? el('img', { src: x.file, alt: x.alt, class: cls || null, draggable: 'false', decoding: 'async' }) : null; }
   function showT(t) { if (S && S.p && S.p.type === 'pairs') t = t.replace(' & ', '\n& ');      // a pair: one name per line
     return t.replace(/[A-Za-z]{12,}/g, function (w) { return BREAKS[w] ? BREAKS[w].replace(/-/g, '\u00ad') : w; }); }
-  function nudge(g) { var c = cat(g), k = c.round + '|' + c.name, h = (window.TC_HINTS || {})[k] || (window.TC_HINTS_AUTO || {})[k]; if (h) return h; var n = (NUDGE[c.round] || {})[c.family]; return 'One group is about ' + (n || 'something its ' + (c.round || 'tiles') + ' share') + '.'; }
+  function nudge(g) { if (S.p.type === 'pictures') return 'Each group is ' + g.tiles.length + ' things from one musical.'; var c = cat(g), k = c.round + '|' + c.name, h = (window.TC_HINTS || {})[k] || (window.TC_HINTS_AUTO || {})[k]; if (h) return h; var n = (NUDGE[c.round] || {})[c.family]; return 'One group is about ' + (n || 'something its ' + (c.round || 'tiles') + ' share') + '.'; }
   function hintTarget() {
     var open = S.p.groups.filter(function (g) { return S.solved.indexOf(g) < 0; })
       .sort(function (a, b) { return ORDER.indexOf(a.level) - ORDER.indexOf(b.level); });
@@ -817,7 +837,7 @@
     var oneShow = (cat(g).members || []).filter(function (m) { return g.tiles.indexOf(m.t) >= 0; }).every(function (m, i, a) { return m.show && m.show === a[0].show; });
     var notes = tiles.map(function (t) { return oneShow && S.p.type !== 'shows' ? '' : tileNote(t); });
     var same = tiles.length > 1 && notes[0] && notes.every(function (n) { return n === notes[0]; });
-    var names = tiles.map(function (t, i) { return t + (!same && notes[i] ? ' (' + notes[i] + ')' : ''); }).join(' and ');
+    var names = tiles.map(function (t, i) { return tname(t) + (!same && notes[i] ? ' (' + notes[i] + ')' : ''); }).join(' and ');
     return ' ' + names + (same ? ' (both ' + notes[0] + ')' : '') + (tiles.length > 1 ? ' are' : ' is') + ' in it.';
   }
   function hintText() {
@@ -977,7 +997,7 @@
       return { t: t, show: m.show, why: (window.TC_WHY || {})[c.round + '|' + c.name + '|' + t + '|' + m.show] || m.why };      // whys.js: the latest reason (2026-12-04)
     });
     // Colleen 2026-12-05: on character and song boards every name is followed by its show, even a title character or title song
-    var label = function (m) { return m.t + (m.show && S.p.type !== 'shows' ? ' (' + m.show + ')' : ''); };
+    var label = function (m) { return S.p.type === 'pictures' ? tname(m.t) : m.t + (m.show && S.p.type !== 'shows' ? ' (' + m.show + ')' : ''); };      // pictures: the group IS the show
     var names = mems.map(label).join(' · ');
     // Colleen 2026-12-05: a Why? lists EVERY tile of the group; the obvious groups (words in a title, songs all from one show, a word you
     // can read in the name) have no Why?. "Characters in <show>" has one: a short description of each character (her ask, 2026-12-05).
@@ -986,7 +1006,7 @@
       return el('li', {}, [el('b', { text: label(m) + (m.why ? ': ' : '') })].concat(c.family === 'Performer and casting history' ? ibdbLinks(m.why || '') : [m.why || ''])); }));
     return el('div', { class: 'row lv-' + g.level + ((S.fresh || []).indexOf(g) >= 0 ? ' new' : ''), role: 'group', 'aria-label': LEVEL[g.level] + ' group: ' + TC.title(c) },
       [el('div', { class: 'cat' }, [el('span', { class: 'glyph', 'aria-hidden': 'true', text: GLYPH[g.level] })].concat([c.family === 'Performer and casting history' ? el('span', {}, ibdbLinks(TC.title(c))) : TC.title(c)]).concat([TC.subtitle(c) ? el('small', { class: 'csub', text: TC.subtitle(c) }) : null])),
-       el('div', { class: 'mem', text: names }),
+       S.p.type === 'pictures' ? el('div', { class: 'mem' }, [el('div', { class: 'thumbs', 'aria-hidden': 'true' }, g.tiles.map(function (t) { return picImg(t); })), names]) : el('div', { class: 'mem', text: names }),
        why.children.length ? el('details', {}, [el('summary', { text: 'Why?' }), why]) : null]);
   }
 
@@ -1018,9 +1038,9 @@
       grid.style.gridTemplateColumns = 'repeat(' + f.cols + ', minmax(0, 1fr))'; if (f.cols === 4) grid.classList.add('c4');
       S.left.forEach(function (t, i) {
         var pz = S.pulse && S.pulse.t === t ? Date.now() - S.pulse.at : -1, glow = pz >= 0 && pz < 1800;
-        var b = el('button', { class: 'tile' + (S.p.type === 'pairs' ? ' pair' : '') + (t.length > 17 ? ' long' : '') + (glow ? ' pulse' : ''), 'aria-pressed': String(S.sel.indexOf(t) >= 0),
+        var pic = picOf(t), b = el('button', { class: 'tile' + (S.p.type === 'pairs' ? ' pair' : '') + (pic ? ' pic' : t.length > 17 ? ' long' : '') + (glow ? ' pulse' : ''), 'aria-pressed': String(S.sel.indexOf(t) >= 0), 'aria-label': pic ? pic.alt : null,
           'aria-description': S.hinted.indexOf(t) >= 0 ? 'hinted' : null,
-          'data-i': i, 'data-t': t, onclick: function () { toggle(t); } }, tileNote(t, true) ? [showT(t), el('small', { class: 'tnote', text: tileNote(t, true) })] : [showT(t)]);
+          'data-i': i, 'data-t': t, onclick: function () { toggle(t); } }, pic ? [picImg(t)] : tileNote(t, true) ? [showT(t), el('small', { class: 'tnote', text: tileNote(t, true) })] : [showT(t)]);
         if (canSort()) { var mk = (S.hunches || []).map(function (h, hi) { return h.tiles.indexOf(t) >= 0 ? hi : -1; }).filter(function (x) { return x >= 0; });
           if (mk.length) { b.appendChild(el('span', { class: 'hmarks', 'aria-hidden': 'true' }, mk.map(function (hi) { return el('i', { class: 'h' + hi, text: HL[hi] }); })));
             b.setAttribute('aria-description', ((b.getAttribute('aria-description') || '') + ' in hunch ' + mk.map(function (hi) { return HL[hi] + (S.hunches[hi].name ? ' ' + S.hunches[hi].name : ''); }).join(' and ')).trim()); }
@@ -1051,7 +1071,7 @@
         el('button', { class: 'btn', onclick: function () { S.sel = []; S.msg = ''; render(); }, disabled: S.sel.length ? null : 'disabled' }, [icon('clear'), 'Deselect all']),
         canSort() ? el('button', { class: 'btn' + (S.sorting ? ' on' : ''), 'aria-pressed': String(!!S.sorting), title: 'Sort tiles into your own hunches before you guess. It doesn\u2019t count as a hint.',
           onclick: function () { S.sorting = !S.sorting; S.sel = []; if (S.sorting) { if (!S.hunches.length) S.hunches.push({ name: '', tiles: [] }); S.hunch = Math.max(0, S.hunch); } else { S.hunch = -1; lineUp(); } S.msg = ''; render(); say(S.sorting ? 'Sorting on. Tap tiles to add them to a hunch.' : 'Sorting off. Hunches lined up together.'); } }, [icon('shuffle'), S.sorting ? 'Done sorting' : 'Sort']) : null,
-        S.p.type !== 'shows' ? el('button', { class: 'btn' + (S.titles ? ' on' : ''), 'aria-pressed': String(S.titles), title: 'Shows which musical each card comes from. Your result says you used it.',
+        S.p.type !== 'shows' && S.p.type !== 'pictures' ? el('button', { class: 'btn' + (S.titles ? ' on' : ''), 'aria-pressed': String(S.titles), title: 'Shows which musical each card comes from. Your result says you used it.',
           onclick: function () { S.titles = !S.titles; if (S.titles) S.titlesUsed = true; S.msg = ''; render(); say(S.titles ? 'Show titles on.' : 'Show titles off.'); } }, [icon('ticket'), S.titles ? 'Hide titles' : 'Show titles']) : null,
         el('button', { class: 'btn', onclick: useHint, title: 'Hints are free, but your result shows how many you used.', disabled: hintTarget() ? null : 'disabled' }, [icon('bulb'), 'Hint']),
         el('button', { class: 'btn primary submit' + (S.sel.length === f.size ? ' ready' : ''), onclick: submit, disabled: S.sel.length === f.size ? null : 'disabled',
@@ -1262,7 +1282,7 @@
     var tempt = {}, order = [];
     (p.herrings || []).forEach(function (h) {
       var m = /^(.+?) also fits "(.+?)"(?::.*?)?\. Here it belongs with "(.+?)"\.$/.exec(h.note || '');
-      if (!m) { add('Red herring: ' + h.tile, h.note, [h.tile], 'trap'); return; }
+      if (!m) { add('Red herring: ' + (p.pictures && p.pictures[h.tile] ? p.pictures[h.tile].alt : h.tile), h.note, [h.tile], 'trap'); return; }      // a picture tile: its name, not its id
       if (!onBoard[h.tile]) return;
       if (!tempt[m[2]]) { tempt[m[2]] = []; order.push(m[2]); }
       tempt[m[2]].push({ t: h.tile, home: m[3] });
@@ -1316,7 +1336,7 @@
       var r = el('input', { type: 'radio', name: 'fb-kind', value: k[0], onchange: function () { kind = k[0]; } });
       return el('label', { class: 'opt' }, [r, k[1]]); })));
     var chips = el('div', { class: 'chips', role: 'group', 'aria-label': 'Tiles this is about' }, p.groups.flatMap(function (g) { return g.tiles; }).map(function (t) {
-      var c = el('button', { type: 'button', class: 'chip', 'aria-pressed': 'false', text: t, onclick: function () {
+      var c = el('button', { type: 'button', class: 'chip', 'aria-pressed': 'false', text: tname(t), onclick: function () {
         var i = picked.indexOf(t); if (i < 0) picked.push(t); else picked.splice(i, 1);
         c.setAttribute('aria-pressed', String(i < 0)); } }); return c; }));
     var text = el('textarea', { id: 'fb-text', maxlength: '2000', placeholder: 'For example: "Tony could also go in the West Side Story group."' });
