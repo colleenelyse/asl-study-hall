@@ -206,6 +206,7 @@ window.TC_HINTS = {
   'shows|Disney musicals': 'One group comes from the same famous family-entertainment company.',
   'shows|Ghosts in the story': 'Someone in each show in one group comes back from the dead.',
   'shows|Has a dream ballet': 'Each show in one group stops for a dance that shows someone’s dream.',
+  'shows|Has a story ballet': 'Each show in one group stops the story for a big ballet: a dream, a memory or a vision.',
   'shows|Has a show within the show': 'Each show in one group puts on a performance inside its story.',
   'shows|Has a song with the same name as the show': 'Each show in one group has a song you’d recognize from its title.',
   'shows|Jukebox musicals': 'One group’s songs were hits on the radio before the show existed.',
