@@ -368,6 +368,7 @@
 <script>try { fetch('/typecast/me', { cache: 'no-store', credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) { if (j && j.me === true) document.getElementById('ownerLink').hidden = false; }).catch(function () {}); } catch (e) {}</script>
 <script src="puzzles.js"></script>
 <script src="events.js"></script>
+<script src="days.js"></script>
 <script src="showinfo.js"></script>
 <script src="hints.js"></script>
 <script src="hints-auto.js"></script>
@@ -404,6 +405,23 @@
     var k = e.groups.filter(function (x) { return keys.indexOf(x) >= 0; })[0], hit = k && p.groups[keys.indexOf(k)];      // the holiday's main group first (its order in seasonal.json)
     if (!hit && p.event !== e.key) return null;
     return { greeting: e.greeting, group: hit ? (TC.categories[hit.cat] || {}).name : null };
+  }
+  // birthdays and Broadway opening nights (Colleen 2026-12-06; days.js from theater-connections/gen/build-days.js): when the day's board has a
+  // group that honors someone born that day, or a show that opened on Broadway that day, the results say so
+  function dedicationsFor(p, date) {
+    if (!p || !date) return []; var md = date.slice(5), yr = +date.slice(0, 4);
+    var keys = p.groups.map(function (g) { return p.type + '|' + ((TC.categories[g.cat] || {}).name || ''); });
+    var MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    function nice(d, withYear) { return MON[+d.slice(5, 7) - 1] + ' ' + (+d.slice(8, 10)) + (withYear ? ', ' + d.slice(0, 4) : ''); }
+    return (window.TC_DAYS || []).filter(function (x) { return x.date.slice(5) === md; }).map(function (x) {
+      var k = x.groups.filter(function (g) { return keys.indexOf(g) >= 0; })[0], grp = k ? (TC.categories[p.groups[keys.indexOf(k)].cat] || {}).name : null;
+      var tile = !grp && x.kind === 'anniversary' && p.type === 'shows' && p.groups.some(function (g) { return g.tiles.indexOf(x.show) >= 0; });
+      if (!grp && !tile) return null;
+      var why = grp ? ' The \u201c' + grp + '\u201d group is here to celebrate.' : ' ' + x.show + ' is on today\u2019s board to celebrate.';
+      if (x.kind === 'birthday') return '\ud83c\udf82 Happy birthday, ' + x.who + ', born ' + nice(x.date, x.year) + '!' + why;
+      var n = yr - +x.date.slice(0, 4);
+      return '\ud83c\udf89 Happy anniversary, ' + x.show + '! It opened on Broadway on ' + nice(x.date, true) + (n > 0 ? ', ' + n + (n === 1 ? ' year' : ' years') + ' ago today' : '') + '.' + why;
+    }).filter(Boolean);
   }
   var safe = false;      // no student mode (2026-12-04)
 
@@ -1206,6 +1224,7 @@
       el('h2', { text: S.won ? 'Bravo!' : 'Curtain.' }),
       el('p', { class: 'outcome ' + outcome({ won: S.won, mistakes: S.mistakes, hints: S.hints, titles: S.titlesUsed }), text: OUTCOME[outcome({ won: S.won, mistakes: S.mistakes, hints: S.hints, titles: S.titlesUsed })] + (S.practice ? ' (practice)' : '') }),
       (function () { var h = holidayFor(p, S.daily ? S.daily.date : (S.preview ? PLAY_DAY : null)); return h ? el('p', { class: 'holiday', text: h.greeting + (h.group ? ' The \u201c' + h.group + '\u201d group was picked for the day.' : '') }) : null; })(),
+      (function () { var d = dedicationsFor(p, S.daily ? S.daily.date : (S.preview ? PLAY_DAY : null)); return d.length ? el('div', {}, d.map(function (t) { return el('p', { class: 'holiday', text: t }); })) : null; })(),
       el('p', { class: 'sub', text: S.won ? 'Solved with ' + S.mistakes + ' mistake' + (S.mistakes === 1 ? '' : 's') + (S.hints ? ' and ' + S.hints + ' hint' + (S.hints === 1 ? '' : 's') : '') + (S.titlesUsed ? ', with show titles on' : '') + '.' : 'Here are the groups you were missing. Open "Why?" on any row.' }),
       starsBox,
       nextUpBox(),
