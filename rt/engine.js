@@ -9,7 +9,7 @@ import { SpreadsheetApp, CacheService, PropertiesService, LockService, Session, 
  * then choose ASL Study > Set up or repair this sheet.
  */
 
-var VERSION = '4.532';
+var VERSION = '4.534';
 /* What this edition includes. The trial edition leaves out Sign of the Day (an ASL feature) and the A to Z letters:
    students pick any avatar from the teacher's avatar folder, or upload their own picture for the teacher to approve.
    The code for both stays, so Colleen's own build and the older tests can still switch them on. */
@@ -5073,7 +5073,8 @@ function autoWords_(vals) {
       if (!(same(en, f.name) || same(en, g.raw) || same(en, nice))) return;
       if (en.indexOf(' / ') >= 0 && nice.indexOf(' / ') < 0 && same(en, nice)) { out[i] = { en: nice, label: '' }; return; }   // 4.532: "Go / To / Bed" made by the older Tidy goes back to "Go to bed"
       // change as little as possible: split meanings where the file used dashes, drop a version number, and otherwise keep the teacher's own capitals
-      var word = nice.indexOf(' / ') >= 0 && en.indexOf('/') < 0 ? nice : (f.label && new RegExp('[\\s_]+0?' + f.label + '$').test(en) ? en.replace(/[\s_]+\d{1,2}$/, '') : en);
+      // 4.533 (Colleen: "paper fold" showed as "Paper / Fold"): a dash in the file splits meanings only while the word itself still has the dash; a word she typed with spaces stays whole
+      var word = nice.indexOf(' / ') >= 0 && en.indexOf('/') < 0 && /-/.test(en) ? nice : (f.label && new RegExp('[\\s_]+0?' + f.label + '$').test(en) ? en.replace(/[\s_]+\d{1,2}$/, '') : en);
       out[i] = { en: word, label: f.label };
     });
   });
