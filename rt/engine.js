@@ -9,7 +9,7 @@ import { SpreadsheetApp, CacheService, PropertiesService, LockService, Session, 
  * then choose ASL Study > Set up or repair this sheet.
  */
 
-var VERSION = '4.535';
+var VERSION = '4.544';
 /* What this edition includes. The trial edition leaves out Sign of the Day (an ASL feature) and the A to Z letters:
    students pick any avatar from the teacher's avatar folder, or upload their own picture for the teacher to approve.
    The code for both stays, so Colleen's own build and the older tests can still switch them on. */
@@ -5089,14 +5089,18 @@ function autoWords_(vals) {
  * Menu: rewrites words that still look exactly like their file name. Takes version numbers out of the word ("Birthday 2" becomes "Birthday", Variant 2)
  * and turns dashes into separate meanings. Words you have already edited are left alone. (The student app already reads them this way; this makes the sheet match.)
  */
+/* 4.536 (Colleen 2026-12-07, "do it for me"): phrases a file name had split into separate meanings with a slash, so the app showed only one piece
+   ("in" for in-law). Tidy word list puts these back as one phrase, on any unit tab. Only an English cell that is exactly the key changes. */
+var EN_PHRASE_FIX_ = { 'in / law': 'in-law', 'us / two': 'us two', 'you / two': 'you two', 'for / for': 'for' };
 function tidyWordList() {
   requireTeacher_();
   var ui = SpreadsheetApp.getUi(), u = activeUnit_(), sh = u.sheet, C = unitCols_(sh), vals = unitRows_(sh, C), auto = autoWords_(vals), changed = 0;
   Object.keys(auto).forEach(function (k) {
-    var v = vals[Number(k)], a = auto[k];
-    if (str_(v[1]) !== a.en) { v[1] = a.en; changed++; }
+    var v = vals[Number(k)], a = auto[k], en = EN_PHRASE_FIX_[str_(a.en).toLowerCase().replace(/\s+/g, ' ')] || a.en;      /* 4.536 a later Tidy keeps the fix */
+    if (str_(v[1]) !== en) { v[1] = en; changed++; }
     if (a.label && str_(v[8]) !== a.label) v[8] = a.label;
   });
+  vals.forEach(function (v) { var f = EN_PHRASE_FIX_[str_(v[1]).toLowerCase().replace(/\s+/g, ' ')]; if (f && str_(v[1]) !== f) { v[1] = f; changed++; } });      /* 4.536 */
   writeUnitCol_(sh, C, 1, vals); writeUnitCol_(sh, C, 8, vals);
   cacheDrop_('static');
   ui.alert('Tidy word list for ' + sh.getName(), changed + ' words were rewritten from their file names. Version numbers moved to the Variant column, and dashes became separate meanings (shown with a slash). Words you had already edited were left alone.', ui.ButtonSet.OK);
