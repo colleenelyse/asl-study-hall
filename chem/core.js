@@ -265,7 +265,26 @@
               ans (num): number, tol: allowed difference, unit: 'mL', fb(v): message for a wrong number (or ''),
               hint: html, why: html (shown once it is right), after(): called once it is right (update a drawing) }
      o = { example: true (Watch an example: every answer is shown with its why), onDone(stars), onNext, nextLabel } */
+  /* ---------- the step-by-step pop-up ---------- */
+  var coachEl = null, coachGo = null;
+  function coachKey(e) { if (!coachEl || coachEl.hidden) return; if (e.key === 'Escape') C.coachClose(); else if (e.key === 'Enter' && coachGo && !/INPUT|SUMMARY/.test((e.target || {}).tagName || '')) { e.preventDefault(); coachGo(); } }
+  C.coachOpen = function (html, go) {
+    if (!coachEl) {
+      coachEl = document.createElement('div'); coachEl.className = 'coach-bg'; coachEl.setAttribute('role', 'dialog'); coachEl.setAttribute('aria-modal', 'true');
+      coachEl.innerHTML = '<div class="coach"></div>'; document.body.appendChild(coachEl);
+      coachEl.addEventListener('click', function (e) { if (e.target === coachEl) C.coachClose(); });
+      document.addEventListener('keydown', coachKey);
+    }
+    coachGo = go; coachEl.hidden = false; document.body.classList.add('coach-on');
+    var c = coachEl.querySelector('.coach'); c.innerHTML = html; c.scrollTop = 0;
+    c.querySelector('[data-x]').onclick = C.coachClose;
+    c.querySelector('[data-n]').onclick = go;
+    setTimeout(function () { try { c.querySelector('[data-n]').focus({ preventScroll: true }); } catch (e) {} }, 30);
+  };
+  window.addEventListener('hashchange', function () { C.coachClose(); });
+  C.coachClose = function () { if (coachEl) { coachEl.hidden = true; coachGo = null; } document.body.classList.remove('coach-on'); };
   C.flow = function (box, prob, o) {
+    C.coachClose();
     o = o || {};
     var at = 0, mistakes = 0, hints = 0, reveals = 0, finished = false;
     box.innerHTML = '<div class="prob-intro">' + prob.intro + '</div><ol class="done-steps"></ol><div class="cur-step"></div><div class="prob-end"></div>';
@@ -277,14 +296,36 @@
       doneEl.appendChild(li);
       if (s.after) s.after();
     }
+    /* a wrong answer in practice: the same problem becomes a worked example, one pop-up per step */
+    function walk() {
+      C.flow(box, prob, { example: true, walk: true, nextLabel: 'Now try a new one →', onNext: o.onNext });
+      try { box.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+    }
+    /* the pop-up for one example step: the problem, what we are doing, how, the answer, why */
+    function coach(s, n, total, go) {
+      var h = '<div class="coach-head"><span class="steptag">Step ' + n + ' of ' + total + '</span>' + (s.label ? '<b>' + s.label.replace(/:$/, '') + '</b>' : '') + '<button class="coach-x" data-x aria-label="Close">✕</button></div>' +
+        (o.walk && n === 1 ? '<p class="coach-walk">Let’s solve this one together, one step at a time.</p>' : '') +
+        '<details class="coach-prob"' + (n === 1 ? ' open' : '') + '><summary>🔎 The problem</summary><div class="prob-intro">' + prob.intro + '</div></details>' +
+        (s.art ? '<div class="art center">' + s.art + '</div>' : '') +
+        '<div class="cs cs-what"><div class="csh">What we’re doing</div>' + s.q + '</div>' +
+        (s.hint ? '<div class="cs cs-how"><div class="csh">How to do it</div>' + s.hint + '</div>' : '') +
+        '<div class="cs cs-ans"><div class="csh">The answer</div><div class="exans">' + answerHtml(s) + '</div></div>' +
+        (s.why ? '<div class="cs cs-why"><div class="csh">Why</div>' + s.why + '</div>' : '') +
+        '<div class="actions"><button class="btn primary" data-n>' + (n === total ? 'Finish ✓' : 'Next step →') + '</button></div>';
+      C.coachOpen(h, go);
+    }
     function next() {
       if (at >= prob.steps.length) return finish();
       var s = prob.steps[at], n = at + 1, total = prob.steps.length;
       var h = '<div class="step-card' + (o.example ? ' ex' : '') + '"><div class="steptag">Step ' + n + ' of ' + total + '</div>' + (s.art ? '<div class="art">' + s.art + '</div>' : '') + '<div class="q">' + s.q + '</div>';
       if (o.example) {
-        h += '<div class="exans">' + answerHtml(s) + '</div>' + (s.why ? '<div class="why">' + s.why + '</div>' : '') + '<div class="actions left"><button class="btn primary" data-go>Next step →</button></div></div>';
+        h += '<div class="exans">' + answerHtml(s) + '</div>' + (s.why ? '<div class="why">' + s.why + '</div>' : '') + '<div class="actions left"><button class="btn small" data-explain>📖 Explain this step</button><button class="btn primary" data-go>Next step →</button></div></div>';
         cur.innerHTML = h;
-        cur.querySelector('[data-go]').onclick = function () { cur.innerHTML = ''; addDone(s); at++; next(); };
+        var used = false, go = function () { if (used) return; used = true; C.coachClose(); cur.innerHTML = ''; addDone(s); at++; next(); };
+        var explain = function () { coach(s, n, total, go); };
+        cur.querySelector('[data-go]').onclick = go;
+        cur.querySelector('[data-explain]').onclick = explain;
+        explain();
         return;
       }
       if (s.type === 'custom') h += '<div class="custom"></div>';
@@ -293,7 +334,12 @@
       h += '<div class="fb"></div><div class="actions left"><button class="btn small" data-hint>Hint</button><button class="btn small" data-show hidden>Show me</button></div></div>';
       cur.innerHTML = h;
       var fb = cur.querySelector('.fb'), card = cur.querySelector('.step-card');
-      function bad(t) { mistakes++; fb.className = 'fb show warn'; fb.innerHTML = t || 'Not quite. Try again, or press Hint.'; card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); }
+      function bad(t) {
+        mistakes++; fb.className = 'fb show warn'; fb.innerHTML = (t || 'Not quite. Try again, or press Hint.') +
+          '<div class="walkrow"><button class="btn small walk" data-walk>🧭 Walk me through this problem</button></div>';
+        fb.querySelector('[data-walk]').onclick = walk;
+        card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+      }
       function good(how) { cur.innerHTML = ''; addDone(s, how); at++; next(); }
       if (s.type === 'num') {
         var inp = cur.querySelector('.numin');
@@ -318,7 +364,7 @@
       if (finished) return; finished = true;
       var stars = o.example ? 0 : reveals ? 1 : (mistakes + hints) === 0 ? 3 : (mistakes + hints) <= 2 ? 2 : 1;
       var d = typeof prob.done === 'function' ? prob.done(stars) : (prob.done || '');
-      end.innerHTML = '<div class="msg show win">' + (o.example ? '<b>That’s the whole example.</b> ' : '<b>' + C.pick(['Great work!', 'You got it!', 'Nice job!', 'Solid!', 'Well done!']) + '</b> ' + C.starRow(stars)) + (d ? '<div class="donebox">' + d + '</div>' : '') +
+      end.innerHTML = '<div class="msg show win">' + (o.example ? (o.walk ? '<b>That’s how you solve it.</b> Now try one on your own. ' : '<b>That’s the whole example.</b> ') : '<b>' + C.pick(['Great work!', 'You got it!', 'Nice job!', 'Solid!', 'Well done!']) + '</b> ' + C.starRow(stars)) + (d ? '<div class="donebox">' + d + '</div>' : '') +
         '</div><div class="actions"><button class="btn good" data-next>' + (o.nextLabel || (o.example ? 'Now you try →' : 'Next problem →')) + '</button></div>';
       end.querySelector('[data-next]').onclick = function () { if (o.onNext) o.onNext(); };
       if (!o.example && stars === 3) C.confetti();

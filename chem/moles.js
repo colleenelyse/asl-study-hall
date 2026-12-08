@@ -10,6 +10,7 @@
   var SOLUTES = ['NaCl', 'NaOH', 'KCl', 'CuSO4', 'KNO3', 'MgCl2', 'CaCl2', 'C6H12O6', 'NaHCO3', 'C12H22O11'];
   function mass(s) { return parseFloat(C.ptBy[s].m); }
   function mm(f) { var p = C.parseFormula(f); return p.order.reduce(function (t, e) { return t + p.atoms[e] * mass(e); }, 0); }
+  C.molarMass = mm;
   function r2(x) { return Math.round(x * 100) / 100; }
   function f2(x) { return r2(x).toFixed(2); }
   function sig(x) { return x >= 100 ? x.toFixed(1) : x >= 1 ? x.toFixed(2) : x.toFixed(3); }
