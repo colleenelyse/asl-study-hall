@@ -120,15 +120,57 @@
       done: '<div class="final">' + ({ D: 'D', m: 'm', V: 'V' })[find] + ' = ' + r2(ans) + ' ' + UN[find] + '</div>'
     };
   }
+  /* ---------- mass vs. volume graph (1.2: "the graphical relationship of mass and volume") ---------- */
+  function graph(lines) {
+    var W = 340, H = 260, x0 = 50, y0 = 220, gw = 270, gh = 190, vmax = 20, dmax = 0;
+    lines.forEach(function (l) { dmax = Math.max(dmax, l[1]); });
+    var step = [5, 10, 20, 25, 50][[50, 100, 200, 250, 500].findIndex(function (m) { return m >= dmax * vmax; })] || 50, ymax = step * 10;
+    var X = function (v) { return x0 + v / vmax * gw; }, Y = function (m) { return y0 - m / ymax * gh; }, h = '';
+    for (var i = 0; i <= 10; i++) { var yy = Y(i * step); h += '<line x1="' + x0 + '" x2="' + (x0 + gw) + '" y1="' + yy + '" y2="' + yy + '" stroke="#353a62"/>' + (i % 2 === 0 ? '<text x="' + (x0 - 6) + '" y="' + (yy + 4) + '" text-anchor="end" font-size="11" fill="currentColor" font-family="system-ui,sans-serif">' + i * step + '</text>' : ''); }
+    for (var v = 0; v <= vmax; v += 2) { var xx = X(v); h += '<line x1="' + xx + '" x2="' + xx + '" y1="' + (y0 - gh) + '" y2="' + y0 + '" stroke="#353a62"/>' + (v % 4 === 0 ? '<text x="' + xx + '" y="' + (y0 + 16) + '" text-anchor="middle" font-size="11" fill="currentColor" font-family="system-ui,sans-serif">' + v + '</text>' : ''); }
+    h += '<line x1="' + x0 + '" y1="' + y0 + '" x2="' + (x0 + gw) + '" y2="' + y0 + '" stroke="currentColor" stroke-width="2"/><line x1="' + x0 + '" y1="' + y0 + '" x2="' + x0 + '" y2="' + (y0 - gh) + '" stroke="currentColor" stroke-width="2"/>' +
+      '<text x="' + (x0 + gw / 2) + '" y="' + (H - 4) + '" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor" font-family="system-ui,sans-serif">Volume (cm³)</text>' +
+      '<text x="14" y="' + (y0 - gh / 2) + '" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor" font-family="system-ui,sans-serif" transform="rotate(-90 14 ' + (y0 - gh / 2) + ')">Mass (g)</text>';
+    var cols = ['#f2668b', '#4ab0f5'];
+    lines.forEach(function (l, k) {
+      var vEnd = Math.min(vmax, ymax / l[1]);
+      h += '<line x1="' + X(0) + '" y1="' + Y(0) + '" x2="' + X(vEnd) + '" y2="' + Y(l[1] * vEnd) + '" stroke="' + cols[k] + '" stroke-width="3"/>';
+      [4, 8, 12, 16, 20].forEach(function (vv) { if (vv <= vEnd + 1e-9) h += '<circle cx="' + X(vv) + '" cy="' + Y(l[1] * vv) + '" r="4" fill="' + cols[k] + '"/>'; });
+      h += '<text x="' + (X(vEnd) - 4) + '" y="' + (Y(l[1] * vEnd) - 8) + '" text-anchor="end" font-size="13" font-weight="800" fill="' + cols[k] + '" font-family="system-ui,sans-serif">' + l[0] + '</text>';
+    });
+    return { svg: '<svg class="lab" viewBox="0 0 ' + W + ' ' + H + '" width="' + W * 1.25 + '" height="' + H * 1.25 + '" role="img" aria-label="Mass versus volume graph">' + h + '</svg>', step: step };
+  }
+  function graphProb(a, b) {
+    var pool = SUB.filter(function (s) { return s[1] <= 9; });
+    a = a || C.pick(pool);
+    b = b || C.pick(pool.concat(FLOAT).filter(function (s) { return Math.abs(s[1] - a[1]) > 1.5; }));
+    var two = [['A', a[1]], ['B', b[1]]], g = graph(two), vR = 8, mR = a[1] * vR, dense = a[1] > b[1] ? 'A' : 'B';
+    return {
+      intro: '<p class="given-line">A class measured the mass and volume of different-sized pieces of two substances, <b>A</b> and <b>B</b>, and graphed them.</p><div class="art center">' + g.svg + '</div>',
+      steps: [
+        { type: 'num', label: 'Read the graph:', q: 'Find <b>8 cm³</b> on the bottom. Go up to line <b>A</b>. What is the mass?', unit: 'g', ans: mR, tol: g.step * 0.6,
+          hint: 'Start at 8 on the Volume axis, go straight up to line A, then straight left to the Mass axis. Each gridline on the Mass axis is ' + g.step + ' g.', why: 'At 8 cm³, line A is at about <b>' + r1(mR) + ' g</b>.' },
+        { type: 'num', label: 'Density of A:', q: 'The <b>slope</b> of the line is the density. Use your point: what is the density of A?', unit: 'g/cm³', ans: a[1], tol: Math.max(0.25, g.step * 0.5 / 8),
+          hint: 'Density = mass ÷ volume = (your mass) ÷ 8.', fb: function (v) { return Math.abs(v - 8 / mR) < 0.05 ? 'Upside down: mass ÷ volume.' : ''; },
+          why: r1(mR) + ' g ÷ 8 cm³ ≈ <b>' + a[1].toFixed(2) + ' g/cm³</b>. Every point on the line gives the same answer, because density doesn’t depend on size.' },
+        idStep(a, a[1]),
+        { type: 'choice', label: 'Denser:', q: 'Which substance is <b>denser</b>?', cols: 2, opts: C.opts('Substance ' + dense, [{ h: 'Substance ' + (dense === 'A' ? 'B' : 'A'), fb: 'Look at the steepness. Which line has more mass for the same volume?' }]),
+          hint: 'The <b>steeper</b> line has more mass in each cm³, so it is denser.', why: 'Line ' + dense + ' is <b>steeper</b>: more grams in every cm³.' },
+        { type: 'choice', label: 'B in water:', q: 'Water’s line would have a slope of 1 g/cm³. Would <b>B</b> float or sink in water?', cols: 2, opts: C.opts(b[1] > 1 ? 'Sink' : 'Float', [{ h: b[1] > 1 ? 'Float' : 'Sink', fb: 'Find B’s density from its line: mass ÷ volume. Compare it with 1.00.' }]),
+          hint: 'Find B’s density from any point on its line. Bigger than 1.00 sinks.', why: 'B is about ' + b[1].toFixed(2) + ' g/cm³, ' + (b[1] > 1 ? 'more than water, so it <b>sinks</b>.' : 'less than water, so it <b>floats</b>.') }
+      ],
+      done: '<div class="final">A = ' + a[0] + ' (' + a[1].toFixed(2) + ' g/cm³), B = ' + b[0] + ' (' + b[1].toFixed(2) + ' g/cm³)</div>'
+    };
+  }
   var MODE_KEY = 'aslcool-chem-density', mode = 'mix'; try { mode = localStorage.getItem(MODE_KEY) || 'mix'; } catch (e) {}
-  var exN = 0, EX = [function () { return displacement(SUB[3]); }, function () { return word('m', SUB[0]); }, function () { return blockProb(FLOAT[0]); }];
+  var exN = 0, EX = [function () { return displacement(SUB[3]); }, function () { return word('m', SUB[0]); }, function () { return graphProb(SUB[0], FLOAT[0]); }, function () { return blockProb(FLOAT[0]); }];
   C.ACT_DENSITY = {
-    id: 'density', title: 'Density Lab', icon: '⚖️', unit: [1], blurb: 'Read a balance and a graduated cylinder, use water displacement, and solve D = m ÷ V for any letter.',
-    top: '<div class="chips" id="dnMode">' + [['mix', 'Mixed'], ['lab', 'Lab: water displacement'], ['block', 'Lab: measure a block'], ['word', 'Word problems']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
+    id: 'density', title: 'Density Lab', icon: '⚖️', unit: [1], blurb: 'Read a balance and a graduated cylinder, use water displacement, read mass vs. volume graphs, and solve D = m ÷ V for any letter.',
+    top: '<div class="chips" id="dnMode">' + [['mix', 'Mixed'], ['lab', 'Lab: water displacement'], ['block', 'Lab: measure a block'], ['graph', 'Graphs'], ['word', 'Word problems']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return EX[exN++ % EX.length](); },
     make: function () {
-      var m = mode === 'mix' ? C.pick(['lab', 'lab', 'block', 'word', 'word']) : mode;
-      return m === 'lab' ? displacement() : m === 'block' ? blockProb() : word();
+      var m = mode === 'mix' ? C.pick(['lab', 'lab', 'block', 'graph', 'word', 'word']) : mode;
+      return m === 'lab' ? displacement() : m === 'block' ? blockProb() : m === 'graph' ? graphProb() : word();
     },
     mount: function (stage) {
       var b = stage.querySelector('#dnMode'); if (!b) return;

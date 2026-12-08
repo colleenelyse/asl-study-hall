@@ -17,6 +17,10 @@
       whyAcross: 'Moving right, <b>more protons</b> hold the electrons tighter, so it takes <b>more energy</b> to pull one off.',
       whyDown: 'Moving down, the outer electron is <b>farther away</b> and easier to pull off, so ionization energy <b>goes down</b>.' }
   };
+  var REACT = {
+    metal: { down: [['Li', 'Na', 'K', 'Cs'], ['Be', 'Mg', 'Ca', 'Sr', 'Ba']], across: [['Na', 'Mg', 'Al'], ['K', 'Ca']] },
+    nonmetal: { down: [['F', 'Cl', 'Br', 'I'], ['O', 'S', 'Se']], across: [['N', 'O', 'F'], ['P', 'S', 'Cl']] }
+  };
   function el(s) { return C.ptBy[s]; }
   function mini(list) {
     var cw = 17, chh = 17, h = '';
@@ -52,17 +56,59 @@
           hint: 'Atomic radius gets bigger going down and to the LEFT. Electronegativity and ionization energy are the opposite: bigger going up and to the RIGHT (toward fluorine).',
           why: how === 'down' ? t.whyDown : t.whyAcross },
         { type: 'custom', label: 'Your ranking:', q: 'Tap them in order, from <b>smallest</b> ' + t.n + ' to <b>largest</b>.', show: order.join(' &lt; '),
-          render: function (box, ok, bad) { ranker(box, pick, order, ok, bad, t, how); },
+          render: function (box, ok, bad) { ranker(box, pick, order, ok, bad); },
           hint: (how === 'down' ? 'Down the column the ' + t.n + ' ' + upDown + '. So the ' + (dir > 0 ? 'top' : 'bottom') + ' one is smallest.' : 'Left to right the ' + t.n + ' ' + upDown + '. So the ' + (dir > 0 ? 'leftmost' : 'rightmost') + ' one is smallest.'),
           why: order.map(nameOf).join(' &lt; ') }
       ],
       done: '<div class="final">' + t.n.charAt(0).toUpperCase() + t.n.slice(1) + ': ' + order.join(' &lt; ') + '</div>'
     };
   }
-  function ranker(box, pick, order, ok, bad, t, how) {
-    var chosen = [];
+  function reactProb(how, set) {
+    var pick;
+    if (set) pick = set.slice();
+    else {
+      var kind0 = C.pick(['metal', 'nonmetal']), list = C.pick(REACT[kind0][how]);
+      pick = C.shuffle(list).slice(0, Math.min(3, list.length));
+    }
+    var e0 = el(pick[0]), metal = ['Li', 'Na', 'K', 'Cs', 'Be', 'Mg', 'Ca', 'Sr', 'Ba', 'Al'].indexOf(pick[0]) >= 0;
+    /* metals: more reactive down and to the left. nonmetals: more reactive up and to the right. */
+    var key = function (s) { var e = el(s); return how === 'down' ? (metal ? e.per : -e.per) : (metal ? -e.g : e.g); };
+    var order = pick.slice().sort(function (a, b) { return key(a) - key(b); });   /* least reactive first */
+    var where = how === 'down' ? 'group ' + e0.g + ' (the same column)' : 'period ' + e0.per + ' (the same row)';
+    var trendRight = metal ? (how === 'down' ? 'more reactive' : 'less reactive') : (how === 'down' ? 'less reactive' : 'more reactive');
+    var trendWrong = trendRight === 'more reactive' ? 'less reactive' : 'more reactive';
+    var why = metal
+      ? (how === 'down' ? 'Metals react by <b>losing</b> electrons. Going down, there are more rings, so more <b>shielding</b> and the outer electron is <b>farther</b> from the nucleus. The <b>nuclear pull</b> on it is weaker, so it comes off more easily: <b>more reactive</b>.'
+        : 'Metals react by <b>losing</b> electrons. Going right, there are <b>more protons</b> but the same rings, so the <b>nuclear pull</b> is stronger and the electrons are harder to lose: <b>less reactive</b>.')
+      : (how === 'down' ? 'Nonmetals react by <b>gaining</b> electrons. Going down, more rings mean more <b>shielding</b> and the new electron lands <b>farther</b> from the nucleus. The <b>nuclear pull</b> is weaker, so it is harder to grab one: <b>less reactive</b>.'
+        : 'Nonmetals react by <b>gaining</b> electrons. Going right, <b>more protons</b> and the same rings give a stronger <b>nuclear pull</b>, so they grab electrons more easily: <b>more reactive</b>.');
+    var nameOf = function (s) { return el(s).n + ' (' + s + ')'; };
+    return {
+      intro: '<p class="given-line">Rank these from <b>least</b> to <b>most reactive</b>: ' + C.shuffle(pick).map(function (s) { return '<b>' + s + '</b>'; }).join(', ') + '</p><div class="art center">' + mini(pick) + '</div>',
+      steps: [
+        { type: 'choice', label: 'Where are they?', q: 'Are they in the same <b>period</b> (row) or the same <b>group</b> (column)?', cols: 2,
+          opts: C.opts(how === 'down' ? 'Same group (column)' : 'Same period (row)', [{ h: how === 'down' ? 'Same period (row)' : 'Same group (column)', fb: 'Periods go across (rows). Groups go up and down (columns).' }]),
+          hint: 'Periods are rows (left to right). Groups are columns (top to bottom).', why: 'They are all in ' + where + '.' },
+        { type: 'choice', label: 'Metal or nonmetal?', q: 'Are these <b>metals</b> or <b>nonmetals</b>? (It changes which way the trend goes.)', cols: 2,
+          opts: C.opts(metal ? 'Metals' : 'Nonmetals', [{ h: metal ? 'Nonmetals' : 'Metals', fb: 'Find the staircase on the periodic table. Metals are on the left of it, nonmetals on the right.' }]),
+          hint: 'Metals are on the left side of the staircase. Nonmetals are on the right side.',
+          why: metal ? 'They are metals. Metals react by <b>losing</b> electrons.' : 'They are nonmetals. Nonmetals react by <b>gaining</b> electrons.' },
+        { type: 'choice', label: 'The trend:', q: 'For ' + (metal ? 'metals' : 'nonmetals') + ', moving ' + (how === 'down' ? '<b>down</b> a group' : '<b>right</b> across a period') + ', the atoms get…', cols: 2,
+          opts: C.opts(trendRight, [{ h: trendWrong, fb: metal ? 'Metals want to LOSE electrons. Which way does the nuclear pull get weaker?' : 'Nonmetals want to GAIN electrons. Which way does the nuclear pull get stronger?' }]),
+          hint: 'Metals: most reactive at the bottom LEFT (francium, cesium). Nonmetals: most reactive at the top RIGHT (fluorine).',
+          why: why },
+        { type: 'custom', label: 'Your ranking:', q: 'Tap them in order, from <b>least</b> reactive to <b>most</b> reactive.', show: order.join(' &lt; '),
+          render: function (box, ok, bad) { ranker(box, pick, order, ok, bad, 'least', 'most'); },
+          hint: 'The ' + (trendRight === 'more reactive' ? (how === 'down' ? 'bottom' : 'rightmost') : (how === 'down' ? 'top' : 'leftmost')) + ' one is the most reactive.',
+          why: order.map(nameOf).join(' &lt; ') }
+      ],
+      done: '<div class="final">Reactivity: ' + order.join(' &lt; ') + '</div>'
+    };
+  }
+  function ranker(box, pick, order, ok, bad, lo, hi) {
+    var chosen = []; lo = lo || 'smallest'; hi = hi || 'largest';
     function draw() {
-      box.innerHTML = '<div class="rankrow">' + [0, 1, 2].map(function (i) { return '<span class="rankslot' + (chosen[i] ? ' on' : '') + '">' + (chosen[i] || (i === 0 ? 'smallest' : i === 2 ? 'largest' : '')) + '</span>' + (i < 2 ? '<span class="lt2">&lt;</span>' : ''); }).join('') + '</div>' +
+      box.innerHTML = '<div class="rankrow">' + pick.map(function (_, i) { return '<span class="rankslot' + (chosen[i] ? ' on' : '') + '">' + (chosen[i] || (i === 0 ? lo : i === pick.length - 1 ? hi : '')) + '</span>' + (i < pick.length - 1 ? '<span class="lt2">&lt;</span>' : ''); }).join('') + '</div>' +
         '<div class="choices c3">' + pick.map(function (s) { return '<button class="choice" data-s="' + s + '"' + (chosen.indexOf(s) >= 0 ? ' disabled' : '') + '><b>' + s + '</b><br><small>' + C.ptBy[s].n + '</small></button>'; }).join('') + '</div>' +
         '<div class="actions left"><button class="btn small" data-undo>↺ Start over</button></div>';
       box.querySelectorAll('[data-s]').forEach(function (b) {
@@ -79,12 +125,12 @@
     draw();
   }
   var MODE_KEY = 'aslcool-chem-trends', mode = 'mix'; try { mode = localStorage.getItem(MODE_KEY) || 'mix'; } catch (e) {}
-  var exN = 0, EX = [function () { return prob('rad', 'across', ['Na', 'P', 'Cl']); }, function () { return prob('en', 'down', ['F', 'Cl', 'I']); }, function () { return prob('ie', 'across', ['Li', 'C', 'F']); }];
+  var exN = 0, EX = [function () { return prob('rad', 'across', ['Na', 'P', 'Cl']); }, function () { return prob('en', 'down', ['F', 'Cl', 'I']); }, function () { return prob('ie', 'across', ['Li', 'C', 'F']); }, function () { return reactProb('down', ['Li', 'Na', 'K']); }, function () { return reactProb('down', ['F', 'Cl', 'Br']); }];
   C.ACT_TRENDS = {
-    id: 'trends', title: 'Trend Ranker', icon: '📈', unit: [2], blurb: 'Rank elements by atomic radius, electronegativity or ionization energy, and say why.',
-    top: '<div class="chips" id="trMode">' + [['mix', 'Mixed'], ['rad', 'Atomic radius'], ['en', 'Electronegativity'], ['ie', 'Ionization energy']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
+    id: 'trends', title: 'Trend Ranker', icon: '📈', unit: [2], blurb: 'Rank elements by atomic radius, electronegativity, ionization energy or reactivity, and say why.',
+    top: '<div class="chips" id="trMode">' + [['mix', 'Mixed'], ['rad', 'Atomic radius'], ['en', 'Electronegativity'], ['ie', 'Ionization energy'], ['react', 'Reactivity']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return EX[exN++ % EX.length](); },
-    make: function () { return prob(mode === 'mix' ? C.pick(['rad', 'rad', 'en', 'ie']) : mode, C.pick(['down', 'across'])); },
+    make: function () { var tk = mode === 'mix' ? C.pick(['rad', 'rad', 'en', 'ie', 'react', 'react']) : mode, how = C.pick(['down', 'across']); return tk === 'react' ? reactProb(how) : prob(tk, how); },
     mount: function (stage) {
       var b = stage.querySelector('#trMode'); if (!b) return;
       b.querySelectorAll('.chipbtn').forEach(function (x) { x.onclick = function () { mode = x.dataset.v; try { localStorage.setItem(MODE_KEY, mode); } catch (e) {} b.querySelectorAll('.chipbtn').forEach(function (y) { y.classList.toggle('on', y === x); }); C.ACT_TRENDS.rerun(); }; });
@@ -93,6 +139,8 @@
       '<li><b>Atomic radius</b> (size): bigger going <b>down</b> (more rings) and to the <b>left</b> (fewer protons pulling). Biggest: bottom left (Cs, Fr).</li>' +
       '<li><b>Electronegativity</b> (pull on shared electrons): bigger going <b>up</b> and to the <b>right</b>. Fluorine is the highest. Noble gases are left out.</li>' +
       '<li><b>Ionization energy</b> (energy to pull off an electron): bigger going <b>up</b> and to the <b>right</b>. Noble gases are highest.</li>' +
+      '<li><b>Reactivity</b>: <b>metals</b> (lose electrons) are most reactive at the bottom <b>left</b>. <b>Nonmetals</b> (gain electrons) are most reactive at the top <b>right</b> (fluorine). Noble gases barely react.</li>' +
+      '<li><b>Shielding</b>: inner rings of electrons block the outer electrons from the nucleus. More rings, more shielding. <b>Nuclear pull</b>: how hard the protons pull on the outer electrons.</li>' +
       '<li>Why? Across a row: more protons, same rings → stronger pull. Down a column: more rings → electrons farther away and shielded.</li>' +
       '<li>Tip: open the 🧪 Periodic Table and pick Electronegativity to see the pattern in color.</li></ul></details>'
   };
