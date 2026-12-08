@@ -130,6 +130,7 @@
     return '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r.toFixed(1) + '" fill="url(#' + grad(e) + ')" stroke="rgba(0,0,0,.35)" stroke-width="1"/>' +
       (label ? '<text x="' + x.toFixed(1) + '" y="' + (y + r * 0.36).toFixed(1) + '" text-anchor="middle" font-size="' + (r * (e.length > 1 ? 0.9 : 1.05)).toFixed(1) + '" font-weight="800" fill="' + C.textOn(e) + '" font-family="system-ui,sans-serif">' + e + '</text>' : '');
   }
+  C.ball = ball;
   /* one atom: a shaded ball with its symbol */
   C.atom = function (e, px) {
     px = px || 22; var r = px / 2 - 1;

@@ -32,10 +32,11 @@
   function box(groups) {
     var W = 260, H = 200, pad = 10, placed = [], out = [];
     groups.forEach(function (g) {
-      var s = SP[g.sp], p = C.parseFormula(s.f), svg = C.molecule(p.atoms, p.order, { px: 36, label: s.f });
+      var f = g.f || SP[g.sp].f, p = C.parseFormula(f), svg = C.molecule(p.atoms, p.order, { px: g.px || 36, label: f });
       var w = +(/width="(\d+)"/.exec(svg)[1]), h = +(/height="(\d+)"/.exec(svg)[1]), r = Math.max(w, h) / 2 + 2;
       var rg = g.region || [0, 0, 1, 1];
       for (var k = 0; k < g.n; k++) {
+        if (g.grid) { var gc = g.grid, gx = (W - gc * (2 * r + 2)) / 2 + r + 1 + (k % gc) * (2 * r + 2), gy = (H - Math.ceil(g.n / gc) * (2 * r + 2)) / 2 + r + 1 + Math.floor(k / gc) * (2 * r + 2); placed.push({ x: gx, y: gy, r: r }); out.push(svg.replace('<svg class="mol-svg"', '<svg x="' + (gx - w / 2).toFixed(1) + '" y="' + (gy - h / 2).toFixed(1) + '"')); continue; }
         for (var t = 0; t < 300; t++) {
           var x = pad + r + (rg[0] + Math.random() * (rg[2] - rg[0])) * (W - 2 * pad - 2 * r), y = pad + r + (rg[1] + Math.random() * (rg[3] - rg[1])) * (H - 2 * pad - 2 * r);
           if (placed.every(function (q) { return Math.hypot(q.x - x, q.y - y) > q.r + r; })) {
@@ -49,6 +50,7 @@
     return '<svg class="pbox" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="A box of particles">' +
       '<rect x="2" y="2" width="' + (W - 4) + '" height="' + (H - 4) + '" rx="14" fill="#151833" stroke="#5d6390" stroke-width="3"/>' + out.join('') + '</svg>';
   }
+  C.particleBox = box;
   function drawProb(kind) {
     var a, b, groups, desc;
     if (kind === 'el') { a = C.pick(ELS); groups = [{ sp: a, n: SP[a].two ? 8 : 10 }]; desc = 'Every particle is ' + SP[a].n.replace(/s$/, '').replace(/ molecule$/, ' molecule').replace(/ atoms$/, ' atom') ; }

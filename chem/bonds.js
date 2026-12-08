@@ -1,0 +1,108 @@
+/* asl.cool/chem: Bond Type Detective (Chem Prep Unit 4: ionic, covalent and metallic bonding and their properties).
+   From a formula, from lab data, or from a particle picture. */
+(function () {
+  'use strict';
+  var C = window.Chem;
+  var BT = { i: 'Ionic', c: 'Covalent', m: 'Metallic' };
+  var MADE = { i: 'A metal and a nonmetal', c: 'Only nonmetals', m: 'Only metals' };
+  var PROP = { i: 'High melting point, brittle crystals, conducts only when melted or dissolved', c: 'Low melting point, often a gas or liquid, does not conduct', m: 'Shiny, bendable, conducts electricity even as a solid' };
+  var HOW = { i: 'The metal <b>gives</b> electrons to the nonmetal. The + and − ions stick together.', c: 'The nonmetals <b>share</b> electrons.', m: 'The metal atoms share a <b>“sea” of electrons</b> that move freely.' };
+  /* formula (as typed for C.fmt), name, type */
+  var SUBS = [['NaCl', 'sodium chloride (table salt)', 'i'], ['MgO', 'magnesium oxide', 'i'], ['KBr', 'potassium bromide', 'i'], ['CaCl2', 'calcium chloride (road salt)', 'i'],
+    ['Al2O3', 'aluminum oxide', 'i'], ['LiF', 'lithium fluoride', 'i'], ['K2S', 'potassium sulfide', 'i'], ['CaO', 'calcium oxide', 'i'], ['NaF', 'sodium fluoride', 'i'], ['MgCl2', 'magnesium chloride', 'i'],
+    ['H2O', 'water', 'c'], ['CO2', 'carbon dioxide', 'c'], ['CH4', 'methane', 'c'], ['NH3', 'ammonia', 'c'], ['HCl', 'hydrogen chloride', 'c'], ['SO2', 'sulfur dioxide', 'c'],
+    ['CCl4', 'carbon tetrachloride', 'c'], ['PCl3', 'phosphorus trichloride', 'c'], ['C12H22O11', 'sugar (sucrose)', 'c'], ['N2O', 'dinitrogen monoxide', 'c'],
+    ['Cu', 'copper', 'm'], ['Fe', 'iron', 'm'], ['Al', 'aluminum', 'm'], ['Au', 'gold', 'm'], ['Zn', 'zinc', 'm'], ['Mg', 'magnesium', 'm'], ['Ag', 'silver', 'm'],
+    ['Cu + Zn', 'brass (copper and zinc mixed)', 'm'], ['Cu + Sn', 'bronze (copper and tin mixed)', 'm']];
+  var NONMETAL = ['H', 'C', 'N', 'O', 'F', 'P', 'S', 'Cl', 'Se', 'Br', 'I'];
+  function els(f) { return f.split(' + ').map(function (x) { return C.parseFormula(x).order; }).reduce(function (a, b) { return a.concat(b); }, []); }
+  function show(f) { return f.split(' + ').map(C.fmt).join(' + '); }
+  function opts3(right, table, fbf) { return C.opts(table[right], Object.keys(table).filter(function (k) { return k !== right; }).map(function (k) { return { h: table[k], fb: fbf(k) }; })); }
+  function propStep(k) {
+    return { type: 'choice', label: 'Properties:', q: 'Which properties would you expect?', cols: 1,
+      opts: opts3(k, PROP, function (x) { return 'Those are the properties of ' + BT[x].toLowerCase() + ' substances.'; }),
+      hint: 'Ionic: hard, brittle, high melting point, conducts only when its ions can move (melted or dissolved). Covalent: separate molecules, low melting point. Metallic: free electrons → conducts as a solid, shiny, bendable.',
+      why: k === 'i' ? 'Strong + and − attractions all through the crystal → <b>high melting point</b>. The ions can move only when melted or dissolved, so that is when it conducts.' : k === 'c' ? 'The molecules are only weakly attracted to each other → <b>low melting point</b>. No ions or free electrons → <b>doesn’t conduct</b>.' : 'The free-moving electrons carry current → <b>conducts as a solid</b>. The atoms can slide past each other → bendable.' };
+  }
+  function formulaProb(t) {
+    var k = t[2], list = els(t[0]), metals = list.filter(function (e) { return NONMETAL.indexOf(e) < 0; }), non = list.filter(function (e) { return NONMETAL.indexOf(e) >= 0; });
+    var nm = function (e) { return C.ptBy[e].n; };
+    var whyMade = (metals.length ? metals.map(nm).join(' and ') + ' ' + (metals.length > 1 ? 'are metals' : 'is a metal') : '') + (metals.length && non.length ? '; ' : '') + (non.length ? non.map(nm).join(' and ') + ' ' + (non.length > 1 ? 'are nonmetals' : 'is a nonmetal') : '') + '.';
+    return {
+      intro: '<p class="given-line">What kind of bonding holds this together?</p><p class="big"><b>' + show(t[0]) + '</b>, ' + t[1] + '</p>',
+      steps: [
+        { type: 'choice', label: 'Made of:', q: 'What kinds of elements is it made of?', cols: 3,
+          opts: opts3(k, MADE, function () { return 'Find each element on the periodic table. Metals are left of the staircase; nonmetals are right of it (plus hydrogen).'; }),
+          hint: 'Metals are on the left and middle of the table. Nonmetals are on the right, plus H. Use the 🧪 Periodic Table button and pick “Metals & nonmetals.”', why: whyMade },
+        { type: 'choice', label: 'Bond type:', q: 'So what kind of bonding is it?', cols: 3,
+          opts: opts3(k, BT, function () { return 'Metal + nonmetal → ionic. Only nonmetals → covalent. Only metals → metallic.'; }),
+          hint: 'Metal + nonmetal → ionic. Nonmetals only → covalent. Metals only → metallic.', why: '<b>' + BT[k] + '</b>. ' + HOW[k] },
+        propStep(k)
+      ],
+      done: '<div class="final">' + show(t[0]) + ': ' + BT[k] + '</div>'
+    };
+  }
+  function r(a, b) { return Math.round(a + Math.random() * (b - a)); }
+  function labProb(k) {
+    var mp = k === 'i' ? r(60, 280) * 10 : k === 'c' ? r(-18, 18) * 10 : r(40, 160) * 10;
+    var row = function (a, b) { return '<tr><th>' + a + '</th><td>' + b + '</td></tr>'; };
+    var dis = k === 'm' ? 'Doesn’t dissolve' : k === 'i' ? 'Yes, conducts' : C.pick(['No, doesn’t conduct', 'Doesn’t dissolve']);
+    var look = k === 'i' ? 'Hard crystals that shatter when hit' : k === 'm' ? 'Shiny; bends without breaking' : mp < 20 ? 'A gas or liquid at room temperature' : 'Soft, waxy solid';
+    var table = '<table class="dtab labnote">' + row('Melting point', mp + ' °C') + row('Conducts as a solid?', k === 'm' ? 'Yes' : 'No') + row('Conducts when dissolved in water?', dis) + row('What it looks like', look) + '</table>';
+    var steps = [{ type: 'choice', label: 'Solid conducts?', q: 'Look at the notebook. Does it conduct electricity as a <b>solid</b>?', cols: 2,
+      opts: C.opts(k === 'm' ? 'Yes' : 'No', [{ h: k === 'm' ? 'No' : 'Yes', fb: 'Read the “Conducts as a solid?” row.' }]), hint: 'Read the second row of the notebook.',
+      why: k === 'm' ? 'Only <b>metals</b> conduct as solids: their electrons move freely.' : 'It doesn’t, so it is <b>not metallic</b>.' }];
+    if (k !== 'm') steps.push({ type: 'choice', label: 'Melting point:', q: 'Is the melting point high (hundreds of degrees) or low?', cols: 2,
+      opts: C.opts(k === 'i' ? 'High' : 'Low', [{ h: k === 'i' ? 'Low' : 'High', fb: 'Room temperature is about 20 °C. Water boils at 100 °C.' }]), hint: 'Hundreds or thousands of °C is high. Below about 200 °C is low.',
+      why: k === 'i' ? mp + ' °C is high: strong + and − attractions hold the crystal together.' : mp + ' °C is low: the molecules are only weakly held to each other.' });
+    steps.push({ type: 'choice', label: 'Bond type:', q: 'What kind of bonding does it have?', cols: 3, opts: opts3(k, BT, function (x) { return x === 'm' ? 'Metals conduct as solids. This one doesn’t.' : x === 'i' ? 'Ionic solids have HIGH melting points and conduct when dissolved.' : 'Covalent substances have LOW melting points and don’t conduct.'; }),
+      hint: 'Conducts as a solid → metallic. High melting point and conducts when dissolved → ionic. Low melting point, no conducting → covalent.', why: '<b>' + BT[k] + '</b>. ' + HOW[k] });
+    return { intro: '<p class="given-line">A mystery substance was tested in the lab. What kind of bonding does it have?</p>' + table, steps: steps, done: '<div class="final">' + BT[k] + ' bonding</div>' };
+  }
+  var PIC = { i: 'Positive and negative ions packed in a repeating pattern', c: 'Separate molecules made of atoms sharing electrons', m: 'Positive metal ions in a sea of moving electrons' };
+  function picture(k) {
+    if (k === 'c') return C.particleBox([{ f: C.pick(['H2O', 'CO2', 'NH3', 'CH4']), n: 8 }]);
+    var W = 260, H = 200, h = '<rect x="2" y="2" width="' + (W - 4) + '" height="' + (H - 4) + '" rx="14" fill="#151833" stroke="#5d6390" stroke-width="3"/>';
+    function ion(x, y, rr, fill, t) { return '<circle cx="' + x + '" cy="' + y + '" r="' + rr + '" fill="' + fill + '" stroke="rgba(0,0,0,.4)"/><text x="' + x + '" y="' + (y + rr * 0.4) + '" text-anchor="middle" font-size="' + rr * 1.1 + '" font-weight="900" fill="#fff" font-family="system-ui,sans-serif">' + t + '</text>'; }
+    for (var row = 0; row < 4; row++) for (var c = 0; c < 6; c++) {
+      var x = 35 + c * 38, y = 40 + row * 40;
+      if (k === 'i') h += (row + c) % 2 ? ion(x, y, 16, '#22a35a', '−') : ion(x, y, 10, '#e8456f', '+');
+      else h += ion(x, y, 14, '#8a94b8', '+');
+    }
+    if (k === 'm') for (var e = 0; e < 26; e++) h += '<circle cx="' + r(14, 246) + '" cy="' + r(14, 186) + '" r="4" fill="#4ab0f5"/>';
+    return '<svg class="pbox" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="Particles">' + h + '</svg>';
+  }
+  function picProb(k) {
+    return {
+      intro: '<p class="given-line">This is a zoomed-in view of a substance. What kind of bonding is it?</p><div class="art center">' + picture(k) + '</div>' + (k === 'c' ? '' : '<p class="tsub" style="text-align:center">' + (k === 'i' ? 'Pink + = positive ions. Green − = negative ions.' : 'Gray + = metal ions. Blue dots = electrons.') + '</p>'),
+      steps: [
+        { type: 'choice', label: 'What you see:', q: 'What does the picture show?', cols: 1, opts: opts3(k, PIC, function () { return 'Look again: are there separate clusters, an alternating + and − pattern, or + ions with loose electrons?'; }),
+          hint: 'Alternating + and − in a grid → ions. Separate clusters → molecules. A grid of + with loose electrons everywhere → metal.', why: PIC[k] + '.' },
+        { type: 'choice', label: 'Bond type:', q: 'So what kind of bonding is it?', cols: 3, opts: opts3(k, BT, function () { return 'Ions in a pattern → ionic. Molecules → covalent. Electron sea → metallic.'; }), hint: 'Ions in a pattern → ionic. Molecules → covalent. Electron sea → metallic.', why: '<b>' + BT[k] + '</b>. ' + HOW[k] },
+        propStep(k)
+      ],
+      done: '<div class="final">' + BT[k] + ' bonding</div>'
+    };
+  }
+  var MODE_KEY = 'aslcool-chem-bonds', mode = 'mix'; try { mode = localStorage.getItem(MODE_KEY) || 'mix'; } catch (e) {}
+  var exN = 0, EX = [function () { return formulaProb(SUBS[0]); }, function () { return labProb('c'); }, function () { return picProb('m'); }];
+  C.ACT_BONDS = {
+    id: 'bonds', title: 'Bond Type Detective', icon: '🔍', unit: [4], blurb: 'Ionic, covalent or metallic? Decide from the formula, from lab clues, or from a particle picture.',
+    top: '<div class="chips" id="bdMode">' + [['mix', 'Mixed'], ['f', 'From the formula'], ['lab', 'Lab clues'], ['pic', 'Particle pictures']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
+    example: function () { return EX[exN++ % EX.length](); },
+    make: function () {
+      var m = mode === 'mix' ? C.pick(['f', 'f', 'lab', 'pic']) : mode, k = C.pick(['i', 'c', 'm']);
+      return m === 'f' ? formulaProb(C.pick(SUBS.filter(function (s) { return s[2] === k; }))) : m === 'lab' ? labProb(k) : picProb(k);
+    },
+    mount: function (stage) {
+      var b = stage.querySelector('#bdMode'); if (!b) return;
+      b.querySelectorAll('.chipbtn').forEach(function (x) { x.onclick = function () { mode = x.dataset.v; try { localStorage.setItem(MODE_KEY, mode); } catch (e) {} b.querySelectorAll('.chipbtn').forEach(function (y) { y.classList.toggle('on', y === x); }); C.ACT_BONDS.rerun(); }; });
+    },
+    ref: '<details class="card help"><summary>Cheat sheet: three kinds of bonds</summary><table class="dtab"><tr><th></th><th>Ionic</th><th>Covalent</th><th>Metallic</th></tr>' +
+      '<tr><th>Made of</th><td>metal + nonmetal</td><td>nonmetals only</td><td>metals only</td></tr>' +
+      '<tr><th>Electrons</th><td>given away (transferred)</td><td>shared</td><td>a free-moving “sea”</td></tr>' +
+      '<tr><th>Melting point</th><td>high</td><td>low</td><td>usually high</td></tr>' +
+      '<tr><th>Conducts?</th><td>only melted or dissolved</td><td>no</td><td>yes, even solid</td></tr>' +
+      '<tr><th>Other</th><td>hard, brittle crystals</td><td>often gas or liquid</td><td>shiny, bendable</td></tr></table></details>'
+  };
+})();
