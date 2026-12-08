@@ -114,14 +114,66 @@
       done: '<div class="final">' + right + '</div>'
     };
   }
+  /* ---------- ⚡ limiting reactant (Accel) ---------- */
+  var LIM = ['N2 + H2 -> NH3', 'H2 + O2 -> H2O', 'CH4 + O2 -> CO2 + H2O', 'Mg + HCl -> MgCl2 + H2', 'Al + O2 -> Al2O3', 'Zn + HCl -> ZnCl2 + H2',
+    'AgNO3 + NaCl -> AgCl + NaNO3', 'Al + CuCl2 -> AlCl3 + Cu', 'Na + Cl2 -> NaCl', 'Fe2O3 + CO -> Fe + CO2', 'Mg + O2 -> MgO', 'C3H8 + O2 -> CO2 + H2O'];
+  function uni(f) { return String(f).replace(/\d/g, function (d) { return '₀₁₂₃₄₅₆₇₈₉'[d]; }); }
+  function bars(e, a, b, ra, rb, lim) {
+    var mx = Math.max(ra, rb), W = 200;
+    function bar(i, r, y) {
+      var w = Math.max(8, r / mx * W), isL = i === lim, used = Math.min(ra, rb) / mx * W;
+      return '<text x="0" y="' + (y + 17) + '" font-size="13" font-weight="700" fill="#eef0fa">' + uni(e.comps[i].f) + '</text>' +
+        '<rect x="70" y="' + y + '" width="' + w + '" height="24" rx="6" fill="' + (isL ? '#f5c537' : lim < 0 ? '#6b7bd6' : '#4a5380') + '"/>' +
+        (isL || lim < 0 ? '' : '<rect x="70" y="' + y + '" width="' + used + '" height="24" rx="6" fill="#8a94b8"/>') +
+        '<text x="' + (76 + w) + '" y="' + (y + 17) + '" font-size="12" fill="' + (isL ? '#f5c537' : '#a4aaca') + '">' + sig(r) + (lim < 0 ? ' runs' : isL ? ' ← runs out first' : ' (some left over)') + '</text>';
+    }
+    return '<svg viewBox="0 0 400 86" width="400" height="86" style="max-width:100%" role="img" aria-label="how many times the reaction can run with each reactant">' +
+      '<text x="70" y="10" font-size="11" fill="#a4aaca">how many times the reaction can run</text>' + bar(a, ra, 18) + bar(b, rb, 54) + '</svg>';
+  }
+  function limProb(str) {
+    var e = eq(str || C.pick(LIM)), R = [], P = [];
+    e.comps.forEach(function (c, i) { (c.side ? P : R).push(i); });
+    var a = R[0], b = R[1], p = C.pick(P), ca = e.answer[a], cb = e.answer[b], cp = e.answer[p];
+    var Ma = mm(e.comps[a].f), Mb = mm(e.comps[b].f), Mp = mm(e.comps[p].f);
+    var useG = Math.random() < 0.6, ra0 = 0.2 + Math.random() * 1.6, rb0 = ra0 * C.pick([0.4, 0.55, 0.7, 1.4, 1.8, 2.5]);
+    var molA, molB, gA, gB;
+    if (useG) { gA = Math.round(ra0 * ca * Ma * 10) / 10; gB = Math.round(rb0 * cb * Mb * 10) / 10; molA = gA / Ma; molB = gB / Mb; }
+    else { molA = Math.round(ra0 * ca * 100) / 100 || 0.1; molB = Math.round(rb0 * cb * 100) / 100 || 0.1; }
+    var ra = molA / ca, rb = molB / cb, lim = ra < rb ? a : b, ex = lim === a ? b : a, rl = Math.min(ra, rb), molP = rl * cp, gP = molP * Mp;
+    var steps = [];
+    if (useG) steps.push(
+      { type: 'num', label: 'Moles of ' + C.fmt(e.comps[a].f) + ':', q: 'Grams → moles: ' + gA + ' g ÷ ' + f2(Ma) + ' g/mol = ?', unit: 'mol', ans: molA, tol: tolOf(molA), hint: 'Divide the grams by the molar mass: ' + gA + ' ÷ ' + f2(Ma) + '.', why: gA + ' ÷ ' + f2(Ma) + ' = <b>' + sig(molA) + ' mol</b>' },
+      { type: 'num', label: 'Moles of ' + C.fmt(e.comps[b].f) + ':', q: 'Grams → moles: ' + gB + ' g ÷ ' + f2(Mb) + ' g/mol = ?', unit: 'mol', ans: molB, tol: tolOf(molB), hint: 'Divide the grams by the molar mass: ' + gB + ' ÷ ' + f2(Mb) + '.', why: gB + ' ÷ ' + f2(Mb) + ' = <b>' + sig(molB) + ' mol</b>' });
+    steps.push(
+      { type: 'num', label: 'Runs with ' + C.fmt(e.comps[a].f) + ':', q: 'Each run of the reaction uses <b>' + ca + ' mol ' + F(e, a) + '</b>. How many runs can ' + sig(molA) + ' mol make?', unit: 'runs', ans: ra, tol: tolOf(ra),
+        hint: 'Divide the moles by the coefficient: ' + sig(molA) + ' ÷ ' + ca + '.', why: sig(molA) + ' ÷ ' + ca + ' = <b>' + sig(ra) + ' runs</b>' },
+      { type: 'num', label: 'Runs with ' + C.fmt(e.comps[b].f) + ':', q: 'Each run uses <b>' + cb + ' mol ' + F(e, b) + '</b>. How many runs can ' + sig(molB) + ' mol make?', unit: 'runs', ans: rb, tol: tolOf(rb),
+        hint: 'Divide the moles by the coefficient: ' + sig(molB) + ' ÷ ' + cb + '.', why: sig(molB) + ' ÷ ' + cb + ' = <b>' + sig(rb) + ' runs</b>' },
+      { type: 'choice', label: 'Limiting reactant:', q: 'Which reactant runs out first (the <b>limiting reactant</b>)?', cols: 2,
+        art: '<div class="art center">' + bars(e, a, b, ra, rb, -1) + '</div>',
+        opts: C.opts(F(e, lim), [{ h: F(e, ex), fb: 'That one can run the reaction MORE times, so some of it is left over. It is the excess reactant.' }]),
+        hint: 'The one with <b>fewer runs</b> runs out first. Compare ' + sig(ra) + ' and ' + sig(rb) + '. (Not the one with fewer grams!)',
+        why: F(e, lim) + ' can only run the reaction <b>' + sig(rl) + '</b> times, so it runs out first. ' + F(e, ex) + ' is the <b>excess</b> reactant.' },
+      { type: 'num', label: 'Moles of ' + C.fmt(e.comps[p].f) + ':', q: 'The reaction runs ' + sig(rl) + ' times. Each run makes <b>' + cp + ' mol ' + F(e, p) + '</b>. How many moles of ' + F(e, p) + '?', unit: 'mol', ans: molP, tol: tolOf(molP),
+        hint: 'Use the LIMITING reactant’s runs: ' + sig(rl) + ' × ' + cp + '.', fb: function (v) { return Math.abs(v - Math.max(ra, rb) * cp) < tolOf(Math.max(ra, rb) * cp) ? 'That used the excess reactant. The reaction stops when the limiting reactant is gone.' : ''; },
+        why: sig(rl) + ' × ' + cp + ' = <b>' + sig(molP) + ' mol</b>' });
+    if (useG) steps.push({ type: 'num', label: 'Grams of ' + C.fmt(e.comps[p].f) + ':', q: 'Moles → grams: ' + sig(molP) + ' mol × ' + f2(Mp) + ' g/mol = ?', unit: 'g', ans: gP, tol: Math.max(0.05, gP * 0.025), hint: 'Multiply the moles by the molar mass: ' + sig(molP) + ' × ' + f2(Mp) + '.', why: sig(molP) + ' × ' + f2(Mp) + ' = <b>' + sig(gP) + ' g</b>' });
+    var have = useG ? gA + ' g of ' + F(e, a) + '</b> and <b>' + gB + ' g of ' + F(e, b) : sig(molA) + ' mol ' + F(e, a) + '</b> and <b>' + sig(molB) + ' mol ' + F(e, b);
+    return {
+      intro: '<p class="given-line">' + C.eqHtml(e.str) + '</p><p class="given-line">You mix <b>' + have + '</b>. Which runs out first, and how much <b>' + F(e, p) + '</b> can you make' + (useG ? ' (in grams)' : '') + '?</p>',
+      steps: steps,
+      done: '<div class="art center">' + bars(e, a, b, ra, rb, lim) + '</div><div class="final">Limiting: ' + F(e, lim) + ' → ' + (useG ? sig(gP) + ' g ' : sig(molP) + ' mol ') + F(e, p) + '</div><p class="labnote">Like making sandwiches: you run out of whichever thing makes the <b>fewest</b> sandwiches, even if you have more of it.</p>'
+    };
+  }
   var MODE_KEY = 'aslcool-chem-stoich', mode = 'mix'; try { mode = localStorage.getItem(MODE_KEY) || 'mix'; } catch (e) {}
   var exN = 0, EX = [function () { return molProb('N2 + H2 -> NH3', 0, 2, 3); }, function () { return ggProb('H2 + O2 -> H2O', 0, 2, 8); }, function () { return pyProb(50, 42.5); }, function () { return thProb(THERMO[0], false); }];
   C.ACT_STOICH = {
     id: 'stoich', title: 'Stoichiometry', icon: '🌉', unit: [7],
     blurb: 'Mole ratios, the grams → moles → moles → grams bridge, percent yield, and endothermic or exothermic.',
-    top: '<div class="chips" id="stMode">' + [['mix', 'Mixed'], ['mol', 'Mole to mole'], ['gg', 'Grams to grams'], ['py', 'Percent yield'], ['th', 'Endo or exo']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
+    top: '<div class="chips" id="stMode">' + [['mix', 'Mixed'], ['mol', 'Mole to mole'], ['gg', 'Grams to grams'], ['py', 'Percent yield'], ['th', 'Endo or exo'], ['lim', '⚡ Limiting reactant']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return EX[exN++ % EX.length](); },
-    make: function () { var m = mode === 'mix' ? C.pick(['mol', 'gg', 'gg', 'py', 'th']) : mode; return m === 'mol' ? molProb() : m === 'gg' ? ggProb() : m === 'py' ? pyProb() : thProb(); },
+    make: function () { var m = mode === 'mix' ? C.pick(['mol', 'gg', 'gg', 'py', 'th']) : mode; return m === 'lim' ? limProb() : m === 'mol' ? molProb() : m === 'gg' ? ggProb() : m === 'py' ? pyProb() : thProb(); },
+    accelMake: function () { return limProb(); },
     mount: function (stage) {
       var b = stage.querySelector('#stMode'); if (!b) return;
       b.querySelectorAll('.chipbtn').forEach(function (x) { x.onclick = function () { mode = x.dataset.v; try { localStorage.setItem(MODE_KEY, mode); } catch (e) {} b.querySelectorAll('.chipbtn').forEach(function (y) { y.classList.toggle('on', y === x); }); C.ACT_STOICH.rerun(); }; });
@@ -130,6 +182,7 @@
       '<li>The <b>mole ratio</b> comes from the coefficients in the <b>balanced</b> equation.</li>' +
       '<li>Grams to grams: g A ÷ molar mass A → mol A × (coef B / coef A) → mol B × molar mass B → g B.</li>' +
       '<li>Put what you <b>want</b> on top of the ratio, so the units cancel.</li>' +
+      '<li>⚡ <b>Limiting reactant</b>: moles ÷ coefficient = how many runs. Fewest runs = runs out first. Use it to find the product.</li>' +
       '<li><b>Percent yield</b> = actual ÷ theoretical × 100.</li>' +
       '<li><b>Endothermic</b>: takes in heat, feels cold, ΔH +. <b>Exothermic</b>: gives off heat, feels hot, ΔH −.</li></ul></details>'
   };

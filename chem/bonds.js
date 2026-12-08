@@ -66,15 +66,15 @@
     function ion(x, y, rr, fill, t) { return '<circle cx="' + x + '" cy="' + y + '" r="' + rr + '" fill="' + fill + '" stroke="rgba(0,0,0,.4)"/><text x="' + x + '" y="' + (y + rr * 0.4) + '" text-anchor="middle" font-size="' + rr * 1.1 + '" font-weight="900" fill="#fff" font-family="system-ui,sans-serif">' + t + '</text>'; }
     for (var row = 0; row < 4; row++) for (var c = 0; c < 6; c++) {
       var x = 35 + c * 38, y = 40 + row * 40;
-      if (k === 'i') h += (row + c) % 2 ? ion(x, y, 16, '#22a35a', '−') : ion(x, y, 10, '#e8456f', '+');
-      else h += ion(x, y, 14, '#8a94b8', '+');
+      if (k === 'i') h += (row + c) % 2 ? ion(x, y, 16, '#2563eb', '−') : ion(x, y, 10, '#dc2626', '+');
+      else h += ion(x, y, 14, '#dc2626', '+');
     }
-    if (k === 'm') for (var e = 0; e < 26; e++) h += '<circle cx="' + r(14, 246) + '" cy="' + r(14, 186) + '" r="4" fill="#4ab0f5"/>';
+    if (k === 'm') for (var e = 0; e < 26; e++) h += '<circle cx="' + r(14, 246) + '" cy="' + r(14, 186) + '" r="4" fill="#60a5fa" stroke="#1e3a8a"/>';
     return '<svg class="pbox" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="Particles">' + h + '</svg>';
   }
   function picProb(k) {
     return {
-      intro: '<p class="given-line">This is a zoomed-in view of a substance. What kind of bonding is it?</p><div class="art center">' + picture(k) + '</div>' + (k === 'c' ? '' : '<p class="tsub" style="text-align:center">' + (k === 'i' ? 'Pink + = positive ions. Green − = negative ions.' : 'Gray + = metal ions. Blue dots = electrons.') + '</p>'),
+      intro: '<p class="given-line">This is a zoomed-in view of a substance. What kind of bonding is it?</p><div class="art center">' + picture(k) + '</div>' + (k === 'c' ? '' : '<p class="tsub" style="text-align:center">' + (k === 'i' ? 'Red + = positive ions. Blue − = negative ions.' : 'Red + = metal ions. Blue dots = electrons.') + '</p>'),
       steps: [
         { type: 'choice', label: 'What you see:', q: 'What does the picture show?', cols: 1, opts: opts3(k, PIC, function () { return 'Look again: are there separate clusters, an alternating + and − pattern, or + ions with loose electrons?'; }),
           hint: 'Alternating + and − in a grid → ions. Separate clusters → molecules. A grid of + with loose electrons everywhere → metal.', why: PIC[k] + '.' },
@@ -90,10 +90,10 @@
     function ion(x, y, rr, fill, t) { return '<circle cx="' + x + '" cy="' + y + '" r="' + rr + '" fill="' + fill + '" stroke="rgba(0,0,0,.4)"/><text x="' + x + '" y="' + (y + rr * 0.4) + '" text-anchor="middle" font-size="' + rr * 1.1 + '" font-weight="900" fill="#fff" font-family="system-ui,sans-serif">' + t + '</text>'; }
     for (var row = 0; row < 4; row++) for (var c = 0; c < 6; c++) {
       var x = 40 + c * 38 + (shift && row < 2 ? 38 : 0), y = 40 + row * 40;
-      if (k === 'i') h += (row + c) % 2 ? ion(x, y, 16, '#22a35a', '−') : ion(x, y, 10, '#e8456f', '+');
-      else h += ion(x, y, 14, '#8a94b8', '+');
+      if (k === 'i') h += (row + c) % 2 ? ion(x, y, 16, '#2563eb', '−') : ion(x, y, 10, '#dc2626', '+');
+      else h += ion(x, y, 14, '#dc2626', '+');
     }
-    if (k === 'm') { var seed = 7; for (var i = 0; i < 30; i++) { seed = (seed * 37 + 11) % 101; var ex = 14 + (seed * 2.7) % (W - 28), ey = 14 + ((seed * 13) % 97) / 97 * (H - 28); h += '<circle cx="' + ex.toFixed(0) + '" cy="' + ey.toFixed(0) + '" r="4" fill="#4ab0f5"/>'; } }
+    if (k === 'm') { var seed = 7; for (var i = 0; i < 30; i++) { seed = (seed * 37 + 11) % 101; var ex = 14 + (seed * 2.7) % (W - 28), ey = 14 + ((seed * 13) % 97) / 97 * (H - 28); h += '<circle cx="' + ex.toFixed(0) + '" cy="' + ey.toFixed(0) + '" r="4" fill="#60a5fa" stroke="#1e3a8a"/>'; } }
     if (shift) {
       h += '<line x1="12" y1="98" x2="' + (W - 12) + '" y2="98" stroke="#f5c537" stroke-width="2" stroke-dasharray="5 4"/>';
       if (k === 'i') for (var c2 = 0; c2 < 5; c2++) h += '<text x="' + (78 + c2 * 38) + '' + '" y="104" text-anchor="middle" font-size="18" font-weight="900" fill="#ff4d4d">✕</text>';

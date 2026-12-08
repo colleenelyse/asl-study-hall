@@ -95,14 +95,71 @@
     return { intro: '<p class="given-line">' + intro + '</p><div class="art center">' + pics + '</div>', steps: steps,
       done: '<div class="final">' + C.fmtNum(Math.round(ans * 100) / 100) + ' ' + unit + '</div><p class="labnote">Check: does the answer make sense with the picture? (Hotter → bigger or more pressure. More pressure → smaller.)</p>' };
   }
+  /* ---------- ⚡ ideal gas law and STP (Accel) ---------- */
+  var R = 0.0821, GASES = [['O2', 'oxygen'], ['N2', 'nitrogen'], ['CO2', 'carbon dioxide'], ['CH4', 'methane'], ['He', 'helium'], ['H2', 'hydrogen'], ['NH3', 'ammonia'], ['Ar', 'argon']];
+  function r3(x) { return C.fmtNum(Math.round(x * 1000) / 1000); }
+  var REARR = {
+    V: ['V = nRT ÷ P', 'V = P ÷ (nRT)', 'V = nRP ÷ T'], P: ['P = nRT ÷ V', 'P = V ÷ (nRT)', 'P = nRV ÷ T'],
+    n: ['n = PV ÷ (RT)', 'n = RT ÷ (PV)', 'n = PVRT'], T: ['T = PV ÷ (nR)', 'T = nR ÷ (PV)', 'T = PVnR'] };
+  function idealProb(unk) {
+    unk = unk || C.pick(['V', 'V', 'P', 'n', 'T']);
+    var g = C.pick(GASES), M = C.molarMass(g[0]), useG = unk !== 'n' && Math.random() < 0.4;
+    var n = C.pick([0.25, 0.5, 1, 1.5, 2, 3]), Tc = C.pick([0, 25, 27, 37, 100, 127, -23]), T = Tc + 273, P = C.pick([0.5, 1, 1.5, 2, 3]), V = n * R * T / P;
+    var gr = useG ? Math.round(n * M * 10) / 10 : 0; if (useG) n = gr / M, V = n * R * T / P;
+    if (unk !== 'V') V = Math.round(V * 10) / 10;
+    var ans = unk === 'V' ? V : unk === 'P' ? n * R * T / V : unk === 'n' ? P * V / (R * T) : P * V / (n * R), unit = { V: 'L', P: 'atm', n: 'mol', T: 'K' }[unk];
+    var giv = [], steps = [];
+    if (unk !== 'P') giv.push('<b>' + P + ' atm</b>');
+    if (unk !== 'V') giv.push('<b>' + V + ' L</b>');
+    if (unk !== 'T') giv.push('<b>' + Tc + ' °C</b>');
+    if (unk !== 'n') giv.push(useG ? '<b>' + gr + ' g of ' + C.fmt(g[0]) + '</b>' : '<b>' + n + ' mol of ' + C.fmt(g[0]) + '</b>');
+    var whatQ = { V: 'What volume does it take up', P: 'What is the pressure', n: 'How many moles of gas are there', T: 'What is the temperature in kelvin' }[unk];
+    if (useG) steps.push({ type: 'num', label: 'Moles:', q: 'PV = nRT needs <b>moles</b>. Change ' + gr + ' g of ' + C.fmt(g[0]) + ' to moles (molar mass ' + M.toFixed(2) + ' g/mol).', unit: 'mol', ans: n, tol: Math.max(0.005, n * 0.015),
+      hint: 'Grams → moles: divide by the molar mass. ' + gr + ' ÷ ' + M.toFixed(2) + '.', why: gr + ' ÷ ' + M.toFixed(2) + ' = <b>' + r3(n) + ' mol</b>' });
+    if (unk !== 'T') steps.push({ type: 'num', label: 'T in kelvin:', q: 'Gas laws need <b>kelvin</b>. Change ' + Tc + ' °C to K.', unit: 'K', ans: T, hint: 'K = °C + 273.', fb: function (v) { return v === Tc ? 'Add 273.' : ''; }, why: Tc + ' + 273 = <b>' + T + ' K</b>' });
+    steps.push({ type: 'choice', label: 'Rearrange:', q: 'PV = nRT. Get <b>' + unk + '</b> by itself. Which is right?', cols: 1,
+      opts: C.opts(REARR[unk][0], REARR[unk].slice(1).map(function (h) { return { h: h, fb: 'Divide BOTH sides by everything that is with ' + unk + '.' }; })),
+      hint: unk + ' is on the ' + (unk === 'P' || unk === 'V' ? 'left with ' + (unk === 'P' ? 'V' : 'P') : 'right with ' + (unk === 'n' ? 'R and T' : 'n and R')) + '. Divide both sides by ' + (unk === 'P' ? 'V' : unk === 'V' ? 'P' : unk === 'n' ? 'RT' : 'nR') + '.', why: '<b>' + REARR[unk][0] + '</b>' });
+    var sub = unk === 'V' ? r3(n) + ' × 0.0821 × ' + T + ' ÷ ' + P : unk === 'P' ? r3(n) + ' × 0.0821 × ' + T + ' ÷ ' + V : unk === 'n' ? P + ' × ' + V + ' ÷ (0.0821 × ' + T + ')' : P + ' × ' + V + ' ÷ (' + r3(n) + ' × 0.0821)';
+    steps.push({ type: 'num', label: unk + ':', q: 'Plug in (R = 0.0821 L·atm/mol·K). ' + whatQ + '?', unit: unit, ans: ans, tol: Math.max(0.01, ans * 0.02),
+      fb: function (v) { return unk !== 'T' && Math.abs(v - ans * (Tc / T)) < ans * 0.03 ? 'Use kelvin, not °C.' : ''; },
+      hint: sub + '.', why: sub + ' = <b>' + r3(ans) + ' ' + unit + '</b>' });
+    var cnt = Math.max(4, Math.min(18, Math.round((unk === 'n' ? ans : n) * 6))), temp = (unk === 'T' ? ans : T) > 330 ? 'hot' : (unk === 'T' ? ans : T) < 285 ? 'cold' : 'warm';
+    return {
+      intro: '<p class="given-line">A sample of ' + g[1] + ' gas: ' + giv.join(', ') + '. ' + whatQ + '?</p><div class="art center">' + cyl(0.75, temp, [unk === 'P' ? '? atm' : P + ' atm', unk === 'V' ? '? L' : V + ' L', unk === 'T' ? '? K' : Tc + ' °C', unk === 'n' ? '? mol' : useG ? gr + ' g' : n + ' mol'].join(' · '), cnt) + '</div>',
+      steps: steps,
+      done: '<div class="final">' + unk + ' = ' + r3(ans) + ' ' + unit + '</div><p class="labnote">R = 0.0821 L·atm/(mol·K) only works with liters, atm, moles and kelvin.</p>'
+    };
+  }
+  function stpProb(dir) {
+    dir = dir || C.pick(['toL', 'toL', 'toMol', 'gToL']);
+    var g = C.pick(GASES), M = C.molarMass(g[0]), steps = [], intro, ans, unit, n;
+    if (dir === 'toMol') { var L = C.pick([11.2, 44.8, 67.2, 5.6, 33.6, 89.6, 2.24]); n = L / 22.4; ans = n; unit = 'mol'; intro = 'How many <b>moles</b> of ' + g[1] + ' are in <b>' + L + ' L</b> at STP?';
+      steps.push({ type: 'num', label: 'Moles:', q: 'At STP, 1 mol of any gas = 22.4 L. ' + L + ' L ÷ 22.4 L/mol = ?', unit: 'mol', ans: n, tol: 0.01, hint: 'Liters → moles: divide by 22.4.', fb: function (v) { return v > L ? 'You multiplied. Liters → moles: divide by 22.4.' : ''; }, why: L + ' ÷ 22.4 = <b>' + r3(n) + ' mol</b>' }); }
+    else {
+      n = C.pick([0.25, 0.5, 1.5, 2, 3, 0.1, 4]);
+      var gr = Math.round(n * M * 10) / 10; if (dir === 'gToL') n = gr / M;
+      ans = n * 22.4; unit = 'L';
+      intro = 'What volume do <b>' + (dir === 'gToL' ? gr + ' g' : n + ' mol') + '</b> of ' + g[1] + ' (' + C.fmt(g[0]) + ') take up at STP?';
+      if (dir === 'gToL') steps.push({ type: 'num', label: 'Moles:', q: 'Change ' + gr + ' g to moles (molar mass ' + M.toFixed(2) + ' g/mol).', unit: 'mol', ans: n, tol: Math.max(0.005, n * 0.015), hint: 'Grams → moles: divide. ' + gr + ' ÷ ' + M.toFixed(2) + '.', why: gr + ' ÷ ' + M.toFixed(2) + ' = <b>' + r3(n) + ' mol</b>' });
+      steps.push({ type: 'num', label: 'Liters:', q: 'At STP, 1 mol of any gas = 22.4 L. ' + r3(n) + ' mol × 22.4 L/mol = ?', unit: 'L', ans: ans, tol: Math.max(0.05, ans * 0.015), hint: 'Moles → liters: multiply by 22.4.', fb: function (v) { return v < n ? 'You divided. Moles → liters: multiply by 22.4.' : ''; }, why: r3(n) + ' × 22.4 = <b>' + r3(ans) + ' L</b>' });
+    }
+    steps.unshift({ type: 'choice', label: 'STP:', q: 'What does <b>STP</b> (standard temperature and pressure) mean?', cols: 1,
+      opts: C.opts('0 °C (273 K) and 1 atm', [{ h: '25 °C (room temperature) and 1 atm', fb: 'Room temperature is not standard. STP is the freezing point of water.' }, { h: '0 °C and 0 atm', fb: 'Standard pressure is normal air pressure at sea level: 1 atm.' }, { h: '100 °C and 1 atm', fb: 'That is boiling water. STP uses freezing: 0 °C.' }]),
+      hint: 'Standard temperature = the freezing point of water. Standard pressure = air pressure at sea level.', why: 'STP = <b>0 °C (273 K) and 1 atm</b>. There, 1 mol of any gas fills 22.4 L.' });
+    var pic = '<div class="valrow">' + cyl(0.5, 'cold', '1 mol = 22.4 L', 6) + cyl(Math.max(0.3, Math.min(1, 0.5 * Math.min(n, 2))), 'cold', (dir === 'toMol' ? '? mol' : '? L') + ' at STP', Math.max(3, Math.min(18, Math.round(n * 6)))) + '</div>';
+    return { intro: '<p class="given-line">' + intro + '</p><div class="art center">' + pic + '</div>', steps: steps,
+      done: '<div class="final">' + r3(ans) + ' ' + unit + '</div><p class="labnote">Every gas, big or small molecules, fills 22.4 L per mole at STP. Only the number of particles matters.</p>' };
+  }
   var MODE_KEY = 'aslcool-chem-gases', mode = 'mix'; try { mode = localStorage.getItem(MODE_KEY) || 'mix'; } catch (e) {}
   var exN = 0, EX = [function () { return relProb(REL[0]); }, function () { return graphProb('inverse', 'pressure (y) and volume (x)'); }, function () { return calcProb('boyle'); }, function () { return calcProb('charles'); }, function () { return calcProb('comb'); }];
   C.ACT_GASES = {
     id: 'gases', title: 'Gas Laws', icon: '🎈', unit: [9],
     blurb: 'What gas particles do, direct or inverse, and Boyle, Charles, Gay-Lussac and combined gas law problems.',
-    top: '<div class="chips" id="gaMode">' + [['mix', 'Mixed'], ['rel', 'What happens?'], ['graph', 'Graphs'], ['calc', 'Calculations']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
+    top: '<div class="chips" id="gaMode">' + [['mix', 'Mixed'], ['rel', 'What happens?'], ['graph', 'Graphs'], ['calc', 'Calculations'], ['ideal', '⚡ PV = nRT'], ['stp', '⚡ STP (22.4 L)']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return EX[exN++ % EX.length](); },
-    make: function () { var m = mode === 'mix' ? C.pick(['rel', 'rel', 'graph', 'calc', 'calc', 'calc']) : mode; return m === 'rel' ? relProb() : m === 'graph' ? graphProb() : calcProb(); },
+    make: function () { var m = mode === 'mix' ? C.pick(['rel', 'rel', 'graph', 'calc', 'calc', 'calc']) : mode; return m === 'ideal' ? idealProb() : m === 'stp' ? stpProb() : m === 'rel' ? relProb() : m === 'graph' ? graphProb() : calcProb(); },
+    accelMake: function () { return Math.random() < 0.6 ? idealProb() : stpProb(); },
     mount: function (stage) {
       var b = stage.querySelector('#gaMode'); if (!b) return;
       b.querySelectorAll('.chipbtn').forEach(function (x) { x.onclick = function () { mode = x.dataset.v; try { localStorage.setItem(MODE_KEY, mode); } catch (e) {} b.querySelectorAll('.chipbtn').forEach(function (y) { y.classList.toggle('on', y === x); }); C.ACT_GASES.rerun(); }; });
@@ -111,6 +168,8 @@
       '<li>Gas particles move all the time. Hotter = faster. Pressure comes from particles hitting the walls.</li>' +
       '<li><b>Boyle</b>: P₁V₁ = P₂V₂ (inverse). <b>Charles</b>: V₁/T₁ = V₂/T₂ (direct). <b>Gay-Lussac</b>: P₁/T₁ = P₂/T₂ (direct). <b>Combined</b>: P₁V₁/T₁ = P₂V₂/T₂.</li>' +
       '<li>Always use <b>kelvin</b>: K = °C + 273.</li>' +
+      '<li>⚡ <b>Ideal gas law</b>: PV = nRT, R = 0.0821 L·atm/(mol·K). Use L, atm, mol and K.</li>' +
+      '<li>⚡ <b>STP</b> = 0 °C (273 K) and 1 atm. 1 mol of any gas = <b>22.4 L</b> at STP.</li>' +
       '<li>Direct: straight line going up. Inverse: curve going down.</li></ul></details>'
   };
 })();
