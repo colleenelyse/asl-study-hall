@@ -185,6 +185,16 @@
   g('Exothermic', 'Gives OFF heat. The surroundings feel warm. ΔH is negative. Products lower on the energy diagram.', 7, { also: 'exo' });
   g('Enthalpy change (ΔH)', 'The heat taken in (+) or given off (−) by a reaction, in kJ, for the coefficients as written.', 7, { eq: 'heat = mol × (ΔH ÷ coefficient)', also: 'delta h kj' });
   g('Energy diagram', 'A graph of energy during a reaction: reactants, a hill (activation energy), then products.', 7);
+  g('Activation energy (Ea)', 'The energy needed to get a reaction started: the hill on an energy diagram.', 7, { eq: 'Ea = top of the hill − reactants', also: 'ea hill' });
+  g('Catalyst', 'Speeds up a reaction by lowering the activation energy. It is not used up, and ΔH stays the same.', 7);
+  g('Heat', 'Energy that moves from a hotter thing to a colder thing. It always flows hot → cold.', 7, { also: 'heat flow' });
+  g('System', 'The part you are studying (the reaction, the ice cube). Everything else is the surroundings.', 7);
+  g('Surroundings', 'Everything around the system. In an endothermic change the surroundings feel cold; in an exothermic change they feel warm.', 7);
+  g('Specific heat (c)', 'The heat needed to warm 1 g of a substance by 1 °C. Water: 4.18 J/g·°C. Small c heats up fast.', 7, { also: 'specific heat capacity' });
+  g('q = m·c·ΔT', 'Heat taken in or given off when a substance changes temperature.', 7, { eq: 'q = m × c × ΔT', also: 'mcat calorimetry heat equation' });
+  g('ΔT (change in temperature)', 'How many degrees the temperature changed.', 7, { eq: 'ΔT = final − initial (use the size)', also: 'delta t' });
+  g('Heating curve', 'A graph of temperature as heat is added. Sloped parts: one phase warming up. Flat parts: a phase change, where the temperature stays the same.', 7);
+  g('Phase change', 'Changing between solid, liquid and gas. The temperature stays the same while it happens. Melting and boiling take in heat; freezing and condensing give it off.', 7, { also: 'melting freezing boiling condensing' });
   /* ---------- Unit 8: Acids & Bases ---------- */
   g('Acid', 'Makes H⁺ (H₃O⁺) ions in water. Sour, pH below 7, turns blue litmus red. Formula usually starts with H.', 8);
   g('Base', 'Makes OH⁻ ions in water. Bitter, slippery, pH above 7, turns red litmus blue. Formula often ends in OH.', 8);
