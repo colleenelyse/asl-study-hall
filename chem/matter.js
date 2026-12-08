@@ -47,7 +47,7 @@
       }
     });
     return '<svg class="pbox" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="A box of particles">' +
-      '<rect x="2" y="2" width="' + (W - 4) + '" height="' + (H - 4) + '" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="3"/>' + out.join('') + '</svg>';
+      '<rect x="2" y="2" width="' + (W - 4) + '" height="' + (H - 4) + '" rx="14" fill="#151833" stroke="#5d6390" stroke-width="3"/>' + out.join('') + '</svg>';
   }
   function drawProb(kind) {
     var a, b, groups, desc;

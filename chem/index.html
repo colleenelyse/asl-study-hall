@@ -7,15 +7,15 @@
 <title>Chemistry Practice · asl.cool</title>
 <link rel="icon" type="image/png" sizes="512x512" href="../img/logo-512.png">
 <style>
-:root{--bg:#f4f6fb;--card:#fff;--ink:#1d2433;--mute:#5b6478;--line:#e3e7ef;--good:#15803d;--goodbg:#e7f6ec;--bad:#c2410c;--badbg:#fff1e8;--accent:#4f46e5;--accent2:#eef0ff}
+:root{color-scheme:dark;--pink:#f2668b;--yellow:#f5c537;--green:#3ecf8e;--purple:#a685f2;--blue:#4ab0f5;--bg:#12142a;--card:#1b1e3a;--card2:#232749;--ink:#eef0fa;--mute:#a4aaca;--line:#353a62;--good:#3ecf8e;--goodbg:rgba(62,207,142,.15);--goodink:#9ff0c9;--bad:#f2668b;--badbg:rgba(242,102,139,.15);--badink:#ffc2d2;--accent:#a685f2;--accent2:rgba(166,133,242,.18);--accentink:#d9ccff;--warnbg:rgba(245,197,55,.15);--warnink:#ffe49a;--infobg:rgba(74,176,245,.15);--infoink:#bfe3ff}
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.4}
 button{font:inherit;cursor:pointer;color:inherit}
-a{color:var(--accent)}
-header{background:#1e1b4b;color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px}
+a{color:var(--blue)}
+header{background:#0c0d1f;color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;border-bottom:4px solid;border-image:linear-gradient(90deg,var(--pink) 0 20%,var(--yellow) 20% 40%,var(--green) 40% 60%,var(--purple) 60% 80%,var(--blue) 80%) 1}
 header a{color:#fff;text-decoration:none;display:flex;align-items:center;gap:10px}
 header h1{font-size:21px;margin:0}
-header .sub{font-size:13px;color:#c7d2fe}
+header .sub{font-size:13px;color:var(--mute)}
 main{max-width:1040px;margin:0 auto;padding:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
 h2{margin:0;font-size:20px}
@@ -23,35 +23,101 @@ h2{margin:0;font-size:20px}
 /* home */
 .hero{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 .hero .txt{flex:1;min-width:240px}
+.heroimg{width:170px;height:auto;border-radius:14px}
 .hero h2{font-size:24px}
-.review{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;border-radius:14px;padding:16px 18px;text-decoration:none;margin-bottom:14px}
+.review{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#d9466f,#8a5ee8 55%,#2f8fd6);color:#fff;border-radius:14px;padding:16px 18px;text-decoration:none;margin-bottom:14px}
 .review b{font-size:20px;display:block}
 .review span.big{font-size:34px}
 .sem{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:18px 2px 8px}
 .units{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
-.unit{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.unit{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 .unit h3{margin:0 0 2px;font-size:17px}
 .unit .ut{color:var(--mute);font-size:13px;margin-bottom:10px}
-.act{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-bottom:8px;text-decoration:none;color:var(--ink);background:#fafbff}
+.act{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-bottom:8px;text-decoration:none;color:var(--ink);background:var(--card2)}
 .act:hover{border-color:var(--accent);background:var(--accent2)}
 .act .ai{font-size:24px}
 .act .an{font-weight:700}
 .act .ap{font-size:12px;color:var(--mute)}
-.act .lt{margin-left:auto;font-size:12px;font-weight:700;color:var(--accent);background:var(--accent2);border-radius:999px;padding:2px 8px;white-space:nowrap}
+.act .lt{margin-left:auto;font-size:12px;font-weight:700;color:var(--accentink);background:var(--accent2);border-radius:999px;padding:2px 8px;white-space:nowrap}
 .soon{font-size:13px;color:var(--mute);padding:4px 2px}
-.soon span{display:inline-block;background:#f1f5f9;border-radius:999px;padding:2px 9px;margin:2px 4px 2px 0}
+.soon span{display:inline-block;background:var(--card2);border-radius:999px;padding:2px 9px;margin:2px 4px 2px 0}
 .note{color:var(--mute);font-size:13px;margin-top:16px;text-align:center}
+.ptbtn{margin-left:auto;border:2px solid var(--yellow);background:transparent;color:var(--yellow);border-radius:999px;padding:7px 14px;font-weight:800;font-size:15px;white-space:nowrap}
+.ptbtn:hover{background:var(--yellow);color:#2a1f00}
+@media (max-width:520px){.ptbtn span{display:none}}
+/* unit tiles + unit page */
+.utiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.utile{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-decoration:none;color:var(--ink);transition:transform .15s,border-color .15s}
+.utile:hover{border-color:var(--uc);transform:translateY(-2px)}
+.uicon{width:100%;aspect-ratio:1;border-radius:14px;display:flex;align-items:center;justify-content:center;flex-direction:column;background:linear-gradient(150deg,var(--uc),color-mix(in srgb,var(--uc) 45%,#12142a));color:#14102b;margin-bottom:10px;overflow:hidden}
+.uicon.pic{background:radial-gradient(circle at 50% 45%,#0a2a5e,#011330 70%);border:3px solid var(--uc);box-shadow:0 0 14px color-mix(in srgb,var(--uc) 45%,transparent)}
+.uicon img{width:100%;height:100%;object-fit:contain}
+.uicon .un{font-size:64px;font-weight:900;line-height:1}
+.uicon .ul{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+.utile h3{margin:0 0 6px;font-size:17px}
+.utools{list-style:none;padding:0;margin:0;font-size:14px}
+.utools li{padding:3px 0;color:var(--ink)}
+.utools li.later{color:var(--mute)}
+.unithead{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.unithead .uicon{width:110px;margin:0}
+.unithead .uicon .un{font-size:52px}
+.acards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.acard{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--uc);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.acard.later{border-top-color:var(--line);opacity:.75}
+.acard .ah{display:flex;align-items:center;gap:10px}
+.acard .ai{font-size:30px}
+.acard h3{margin:0;font-size:18px}
+.acard .lt{font-size:12px;font-weight:700;color:var(--accentink);background:var(--accent2);border-radius:999px;padding:2px 8px;margin-left:auto;white-space:nowrap}
+.acard ul{margin:0;padding-left:20px;font-size:14px;line-height:1.5;color:var(--ink)}
+.acard .ap{font-size:13px;color:var(--mute)}
+.acard .btn{align-self:flex-start;margin-top:auto;text-decoration:none}
+/* periodic table */
+.pt-modal{position:fixed;inset:0;background:rgba(6,7,18,.78);z-index:40;display:none;align-items:flex-start;justify-content:center;padding:14px;overflow:auto}
+.pt-modal.show{display:flex}
+.pt-panel{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px 16px;width:100%;max-width:1180px}
+.pt-head{display:flex;align-items:center;margin-bottom:8px}
+.pt-x{margin-left:auto;border:none;background:var(--card2);color:var(--ink);width:40px;height:40px;border-radius:50%;font-size:18px}
+.pt-chips{margin-bottom:8px}
+.pt-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin:4px 0}
+.pt-k{display:inline-flex;align-items:center;gap:6px}
+.pt-k i{width:16px;height:16px;border-radius:4px;display:inline-block}
+.pt-k i.pt-heat{width:120px;background:linear-gradient(90deg,#2c3a7a,#a685f2,#f2668b)}
+.pt-note{color:var(--mute);font-size:14px;margin:4px 0 8px}
+.pt-scroll{overflow-x:auto;padding-bottom:6px}
+.pt-grid{display:grid;grid-template-columns:22px repeat(18,minmax(52px,1fr));grid-template-rows:20px repeat(7,auto) 14px auto auto;gap:3px;min-width:980px}
+.pt-gn,.pt-pn{font-size:11px;color:var(--mute);font-weight:700;display:flex;align-items:center;justify-content:center}
+.pt-el{position:relative;aspect-ratio:1/1.1;border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:6px;padding:3px 2px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;overflow:hidden}
+.pt-el.lit{color:#14102b;border-color:rgba(0,0,0,.25)}
+.pt-el:hover{outline:2px solid var(--ink);z-index:1}
+.pt-el.sel{outline:3px solid #fff;z-index:2}
+.pt-el .pz{position:absolute;top:2px;left:4px;font-size:10px;font-weight:700}
+.pt-el .pb{position:absolute;top:2px;right:2px;font-size:9px;letter-spacing:-.02em;font-weight:900;background:rgba(255,255,255,.55);color:#14102b;border-radius:4px;padding:0 3px}
+.pt-el .ps{font-size:19px;font-weight:800;margin-top:6px}
+.pt-el .pn{font-size:8.5px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pt-el .pm{font-size:8.5px;opacity:.85}
+.pt-fill{display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--mute);border:1px dashed var(--line);border-radius:6px}
+.pt-flabel{display:flex;align-items:center;justify-content:flex-end;padding-right:6px;font-size:11px;color:var(--mute);font-weight:700}
+.pt-detail{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.pt-detail.empty{color:var(--mute);justify-content:center}
+.pt-big{position:relative;width:120px;height:132px;border:2px solid var(--yellow);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--card2)}
+.pt-big .pz{position:absolute;top:6px;left:9px;font-weight:800}
+.pt-big .ps{font-size:44px;font-weight:900;line-height:1}
+.pt-big .pn{font-size:14px}.pt-big .pm{font-size:13px;color:var(--mute)}
+.pt-facts{border-collapse:collapse;font-size:15px}
+.pt-facts th{text-align:left;color:var(--mute);font-weight:600;padding:3px 14px 3px 0}
+.pt-facts td{font-weight:700;padding:3px 0}
+.pt-bohr{margin-left:auto}
 /* shared activity parts */
 .levelhead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-bottom:10px}
 .levelhead .blurb{color:var(--mute);font-size:14px;flex-basis:100%}
 .back{font-size:14px;text-decoration:none;font-weight:600}
 .modebar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
-.mode{border:2px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;font-weight:700}
-.mode.on{border-color:var(--accent);background:var(--accent2);color:#312e81}
+.mode{border:2px solid var(--line);background:var(--card2);border-radius:10px;padding:8px 14px;font-weight:700}
+.mode.on{border-color:var(--accent);background:var(--accent2);color:var(--accentink)}
 .sess{margin-left:auto;font-size:14px;color:var(--mute);font-weight:600}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-.chipbtn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:14px}
-.chipbtn.on{background:#1e1b4b;color:#fff;border-color:#1e1b4b}
+.chipbtn{border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:5px 12px;font-size:14px}
+.chipbtn.on{background:var(--purple);color:#14102b;border-color:var(--purple);font-weight:700}
 .probbox{border-top:1px solid var(--line);padding-top:12px}
 .given-line{font-size:18px;margin:4px 0 10px}
 .big{font-size:24px}
@@ -59,53 +125,54 @@ h2{margin:0;font-size:20px}
 .art.center{display:flex;justify-content:center}
 .done-steps{list-style:none;padding:0;margin:10px 0}
 .dstep{border-left:4px solid var(--good);background:var(--goodbg);border-radius:8px;padding:7px 12px;margin-bottom:6px}
-.dstep.shown{border-left-color:#f59e0b;background:#fffbeb}
+.dstep.shown{border-left-color:var(--yellow);background:var(--warnbg)}
 .dq{font-size:15px}
 .da{font-size:17px;margin-left:4px}
-.dwhy{font-size:14px;color:#14532d;margin-top:2px}
-.dstep.shown .dwhy{color:#78350f}
-.tag{font-size:11px;background:#fde68a;border-radius:999px;padding:1px 7px;font-weight:700;color:#78350f}
-.step-card{border:2px solid var(--accent);border-radius:12px;padding:12px 14px;background:#fff}
-.step-card.ex{border-color:#0ea5e9;background:#f0f9ff}
-.steptag{font-size:12px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.dwhy{font-size:14px;color:var(--goodink);margin-top:2px}
+.dstep.shown .dwhy{color:var(--warnink)}
+.tag{font-size:11px;background:var(--yellow);border-radius:999px;padding:1px 7px;font-weight:700;color:#3a2a00}
+.step-card{border:2px solid var(--accent);border-radius:12px;padding:12px 14px;background:var(--card2)}
+.step-card.ex{border-color:var(--blue);background:var(--infobg)}
+.steptag{font-size:12px;font-weight:800;color:var(--accentink);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
 .step-card .q{font-size:18px;margin-bottom:10px}
-.exans{font-size:22px;font-weight:800;color:#075985;margin:4px 0}
-.why{background:#e0f2fe;border-radius:8px;padding:8px 12px;margin:6px 0;color:#0c4a6e}
+.exans{font-size:22px;font-weight:800;color:var(--infoink);margin:4px 0}
+.why{background:var(--infobg);border-radius:8px;padding:8px 12px;margin:6px 0;color:var(--infoink)}
 .choices{display:grid;grid-template-columns:1fr;gap:8px}
 .choices.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .choices.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .choices.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
-.choice{border:2px solid var(--line);background:#fafbff;border-radius:10px;padding:10px 12px;font-size:17px;text-align:center;min-height:48px}
+.choice{border:2px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;font-size:17px;text-align:center;min-height:48px}
 .choice:hover:not(:disabled){border-color:var(--accent);background:var(--accent2)}
-.choice.no{border-color:#fca5a5;background:#fef2f2;color:#9ca3af;text-decoration:line-through}
+.choice{color:var(--ink)}
+.choice.no{border-color:rgba(242,102,139,.5);background:var(--badbg);color:#7d83a6;text-decoration:line-through}
 .numrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.numin{width:130px;font-size:22px;font-weight:700;padding:8px 10px;border:2px solid var(--line);border-radius:10px}
+.numin{width:130px;font-size:22px;font-weight:700;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
 .numin:focus{outline:none;border-color:var(--accent)}
 .unit-l,.unit{}
 .numrow .unit{font-size:18px;font-weight:700;color:var(--mute);border:none;padding:0;background:none}
 .fb{display:none;margin-top:10px;padding:8px 12px;border-radius:8px}
 .fb.show{display:block}
-.fb.warn{background:var(--badbg);color:#7c2d12}
-.fb.info{background:#fef9c3;color:#713f12}
+.fb.warn{background:var(--badbg);color:var(--badink)}
+.fb.info{background:var(--warnbg);color:var(--warnink)}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .shake{animation:shake .3s}
 .actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
 .actions.left{justify-content:flex-start}
-.btn{border:none;border-radius:10px;padding:10px 18px;font-weight:700;font-size:16px;background:#e5e7eb;color:var(--ink)}
+.btn{border:none;border-radius:10px;padding:10px 18px;font-weight:700;font-size:16px;background:var(--line);color:var(--ink)}
 .btn.small{padding:6px 12px;font-size:14px}
-.btn.primary{background:var(--accent);color:#fff}
-.btn.good{background:var(--good);color:#fff}
+.btn.primary{background:var(--accent);color:#14102b}
+.btn.good{background:var(--good);color:#06281a}
 .btn[hidden]{display:none}
 .msg{margin-top:12px;padding:10px 14px;border-radius:10px;display:none;text-align:center}
 .msg.show{display:block}
-.msg.info{background:var(--accent2);color:#312e81}
-.msg.warn{background:var(--badbg);color:#7c2d12}
-.msg.win{background:var(--goodbg);color:#14532d}
+.msg.info{background:var(--accent2);color:var(--accentink)}
+.msg.warn{background:var(--badbg);color:var(--badink)}
+.msg.win{background:var(--goodbg);color:var(--goodink)}
 .final{font-size:22px;font-weight:700;margin-top:6px}
 .donebox{margin-top:8px}
-.stars{font-size:24px;letter-spacing:3px;color:#f59e0b}
-.stars .off{color:#d1d5db}
-.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(calc(100% + 40px));visibility:hidden;background:#1f2937;color:#fff;padding:12px 18px;border-radius:12px;max-width:540px;width:calc(100% - 32px);font-size:15px;transition:transform .25s,visibility .25s;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.stars{font-size:24px;letter-spacing:3px;color:var(--yellow)}
+.stars .off{color:#454a74}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(calc(100% + 40px));visibility:hidden;background:#2c3058;color:#fff;border:1px solid var(--line);padding:12px 18px;border-radius:12px;max-width:540px;width:calc(100% - 32px);font-size:15px;transition:transform .25s,visibility .25s;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .toast.show{transform:translateX(-50%) translateY(0);visibility:visible}
 .confetti{position:fixed;top:-12px;width:10px;height:14px;border-radius:2px;z-index:30;pointer-events:none;animation:fall linear forwards}
 .confetti.ily{width:auto;height:auto;background:none;font-size:24px;line-height:1}
@@ -115,29 +182,29 @@ h2{margin:0;font-size:20px}
 .help li{margin-bottom:4px}
 /* balancer */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
-.tile{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-decoration:none;color:var(--ink);background:#fafbff}
+.tile{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-decoration:none;color:var(--ink);background:var(--card2)}
 .tile:hover{border-color:var(--accent);background:var(--accent2)}
-.ticon{font-size:26px}.tsub{font-size:13px;color:var(--mute)}.tprog{font-size:12px;font-weight:700;color:var(--accent);margin-top:4px}
+.ticon{font-size:26px}.tsub{font-size:13px;color:var(--mute)}.tprog{font-size:12px;font-weight:700;color:var(--accentink);margin-top:4px}
 .pdots{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
-.pdot{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:13px;color:var(--mute);display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
-.pdot.on{border:2px solid var(--accent);color:var(--accent);font-weight:700}
-.pdot.s1{background:#fef3c7}.pdot.s2{background:#fde68a}.pdot.s3{background:#fbbf24;color:#5b3a00}.pdot.seen{background:#e5e7eb}
+.pdot{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--card2);font-size:13px;color:var(--mute);display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.pdot.on{border:2px solid var(--accent);color:var(--accentink);font-weight:700}
+.pdot.s1{background:rgba(245,197,55,.25);color:var(--warnink)}.pdot.s2{background:rgba(245,197,55,.5);color:#fff4cf}.pdot.s3{background:var(--yellow);color:#3a2a00}.pdot.seen{background:var(--line)}
 .equation{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:center;gap:10px 6px;padding:10px 0 4px}
 .comp{display:flex;flex-direction:column;align-items:center;min-width:92px}
 .coefbox{display:flex;align-items:center;gap:4px}
-.step{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--accent2);color:var(--accent);font-size:20px;line-height:1;font-weight:700;padding:0}
+.step{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--accent2);color:var(--accentink);font-size:20px;line-height:1;font-weight:700;padding:0}
 .step:disabled{opacity:.35;cursor:default}
-.coef{width:50px;height:46px;text-align:center;font-size:28px;font-weight:800;border:2px solid var(--line);border-radius:10px;color:var(--accent);-moz-appearance:textfield;background:#fff}
+.coef{width:50px;height:46px;text-align:center;font-size:28px;font-weight:800;border:2px solid var(--line);border-radius:10px;color:var(--accentink);-moz-appearance:textfield;background:var(--card)}
 .coef::-webkit-outer-spin-button,.coef::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-.coef.one{color:#b4b9c6}
+.coef.one{color:#5d6390}
 .formula{font-size:30px;font-weight:600;margin-top:8px;padding:2px 8px;border-radius:8px;cursor:help;user-select:none}
-.formula:hover{background:#f3f4f6}
+.formula:hover{background:var(--card2)}
 .formula sub,.final sub,.choice sub,.da sub,.exans sub{font-size:62%}
 .state{font-size:15px;color:var(--mute);margin-left:2px;font-weight:600}
 .op{font-size:30px;color:var(--mute);padding-top:46px}
 .arrow{font-size:34px;padding:40px 6px 0}
 .mols{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;margin-top:8px;max-width:210px}
-.mol{display:inline-flex;align-items:center;padding:2px;border:1px dashed #cbd2df;border-radius:8px}
+.mol{display:inline-flex;align-items:center;padding:2px;border:1px dashed #4a5080;border-radius:8px}
 .chips .chip,.chip{font-size:11px;font-weight:700;border-radius:6px;padding:2px 5px;border:1px solid rgba(0,0,0,.2);margin:1px}
 .more{font-size:12px;color:var(--mute);align-self:center}
 .count-label{font-size:12px;color:var(--mute);margin-top:4px}
@@ -162,16 +229,16 @@ h2{margin:0;font-size:20px}
 .tmid .mark{font-size:12px;font-weight:700}
 @keyframes pop{50%{transform:scale(1.1)}}
 .pop{animation:pop .4s ease}
-.own textarea{width:100%;font-size:20px;padding:10px;border-radius:10px;border:2px solid var(--line);font-family:inherit;min-height:56px}
+.own textarea{width:100%;font-size:20px;padding:10px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;min-height:56px}
 .own .tip{color:var(--mute);font-size:14px}
 .err{color:var(--bad);font-weight:600;margin-top:8px}
 /* isotope table */
 .tablewrap{overflow-x:auto}
 .isotab{border-collapse:collapse;font-size:15px;min-width:100%}
-.isotab th{background:#1e1b4b;color:#fff;padding:6px 8px;font-size:13px}
-.isotab td{border:1px solid var(--line);text-align:center;padding:6px 8px;font-size:18px;font-weight:700;color:#9ca3af;min-width:70px}
-.isotab td.given{background:#eef2ff;color:#312e81}
-.isotab td.filled{background:var(--goodbg);color:#14532d}
+.isotab th{background:#0c0d1f;color:#fff;padding:6px 8px;font-size:13px}
+.isotab td{border:1px solid var(--line);text-align:center;padding:6px 8px;font-size:18px;font-weight:700;color:#5d6390;min-width:70px}
+.isotab td.given{background:var(--accent2);color:var(--accentink)}
+.isotab td.filled{background:var(--goodbg);color:var(--goodink)}
 .iso{display:inline-flex;align-items:center;font-weight:800;vertical-align:middle}
 .iso-n{display:inline-flex;flex-direction:column;align-items:flex-end;font-size:.62em;line-height:1.05;margin-right:2px}
 .iso-s{font-size:1.25em}
@@ -179,7 +246,7 @@ h2{margin:0;font-size:20px}
 .bohrbox{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
 .bohrkey{font-size:14px;color:var(--mute);text-align:left}
 .k{display:inline-flex;width:16px;height:16px;border-radius:50%;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:11px;margin:0 3px 0 8px;vertical-align:middle}
-.k.p{background:#dc2626}.k.n{background:#9ca3af}.k.e{background:#2563eb}
+.k.p{background:#e8456f}.k.n{background:#9ca3af}.k.e{background:#3b9be8}
 .bohr .shell{transform-origin:50% 50%;transform-box:view-box;animation:spin linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.bohr .shell{animation:none}}
@@ -191,8 +258,8 @@ h2{margin:0;font-size:20px}
 .bn{font-size:26px;font-weight:800;min-width:26px}
 .bpics{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;min-height:44px}
 .chargebar{margin-top:10px;padding:8px 12px;border-radius:8px;font-size:16px;text-align:center}
-.chargebar.ok{background:var(--goodbg);color:#14532d}
-.chargebar.off{background:var(--badbg);color:#7c2d12}
+.chargebar.ok{background:var(--goodbg);color:var(--goodink)}
+.chargebar.off{background:var(--badbg);color:var(--badink)}
 .ionrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin:8px 0}
 .ionrow .plus{font-size:24px;color:var(--mute);margin:0 4px}
 .eq0{font-size:14px;color:var(--mute);margin-left:10px}
@@ -200,7 +267,7 @@ h2{margin:0;font-size:20px}
 .pbox{width:100%;max-width:460px;height:auto}
 .flowchart{margin-top:8px}
 .fc-row{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-bottom:8px}
-.fc{border:2px solid #1e1b4b;border-radius:10px;padding:6px 12px;font-weight:700;text-align:center;background:#fff}
+.fc{border:2px solid var(--line);border-radius:10px;padding:6px 12px;font-weight:700;text-align:center;background:var(--card2)}
 .fc small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
 .fc.leaf{border-color:var(--accent);background:var(--accent2)}
 /* density */
@@ -208,8 +275,8 @@ h2{margin:0;font-size:20px}
 .lab{max-width:100%;height:auto}
 .dtab{border-collapse:collapse;font-size:14px;margin:4px 0}
 .dtab th,.dtab td{border:1px solid var(--line);padding:3px 10px}
-.dtab th{background:#f1f5f9}
-.dtab tr.hl td{background:#fef9c3}
+.dtab th{background:var(--card2)}
+.dtab tr.hl td{background:var(--warnbg);color:var(--warnink)}
 .tri{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--mute)}
 @media (max-width:620px){
   .choices.c3,.choices.c4{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -219,55 +286,86 @@ h2{margin:0;font-size:20px}
 </style>
 </head>
 <body>
-<header><a href="#/"><span id="hdrAtom"></span><span><h1>Chemistry Practice</h1><span class="sub">Step-by-step help for Chem Prep</span></span></a></header>
+<header><a href="#/"><span id="hdrAtom"></span><span><h1>Chemistry Practice</h1><span class="sub">Step-by-step help for Chem Prep</span></span></a><button class="ptbtn" id="ptBtn">🧪 <span>Periodic Table</span></button></header>
 <main id="stage"></main>
-<script src="core.js?v=7"></script>
-<script src="balance.js?v=7"></script>
-<script src="isotope.js?v=7"></script>
-<script src="names.js?v=7"></script>
-<script src="matter.js?v=7"></script>
-<script src="density.js?v=7"></script>
+<script src="core.js?v=9"></script>
+<script src="balance.js?v=9"></script>
+<script src="isotope.js?v=9"></script>
+<script src="names.js?v=9"></script>
+<script src="matter.js?v=9"></script>
+<script src="density.js?v=9"></script>
+<script src="ptable.js?v=9"></script>
 <script>
 (function () {
   'use strict';
   var C = window.Chem, stage = document.getElementById('stage');
   document.getElementById('hdrAtom').innerHTML = C.bohr(3, 4, [2, 1], 44);
   var A = { isotope: C.ACT_ISOTOPE, names: C.ACT_NAMES, matter: C.ACT_MATTER, density: C.ACT_DENSITY };
-  /* what is built, by unit (their learning targets); "soon" = planned, not built yet */
-  var UNITS = [
-    { sem: 1, n: 1, name: 'Atoms & Matter', t: 'Classify matter, physical and chemical changes, density, parts of an atom', acts: [['matter', '1.1'], ['density', '1.2'], ['isotope', '1.3']], soon: ['Physical or Chemical?'] },
-    { sem: 1, n: 2, name: 'Periodic Table & Ions', t: 'Ions, groups and periods, metals and nonmetals, trends', acts: [['isotope', '2.1 ions']], soon: ['Ion Maker', 'Periodic Table Explorer', 'Trend Ranker'] },
-    { sem: 1, n: 3, name: 'Covalent Compounds', t: 'Naming, Lewis dot structures, shapes, polarity', acts: [['names', '3.1']], soon: ['Lewis Structures & Shapes'] },
-    { sem: 1, n: 4, name: 'Ionic & Metallic Bonding', t: 'Ionic formulas and names, properties of each bond type', acts: [['names', '4.1']], soon: ['Bond Type Detective'] },
-    { sem: 2, n: 5, name: 'Chemical Reactions', t: 'Types of reactions, predicting products, balancing', acts: [['balance', '5.3']], soon: ['Predict the Products'] },
-    { sem: 2, n: 6, name: 'Solutions & Moles', t: 'Solubility, molar mass, moles, molarity, dilution', acts: [], soon: ['coming later'] },
-    { sem: 2, n: 7, name: 'Stoichiometry', t: 'Mole ratios, grams to grams, percent yield', acts: [], soon: ['coming later'] },
-    { sem: 2, n: 8, name: 'Acids & Bases', t: 'Properties, strong and weak, pH and pOH, neutralization', acts: [], soon: ['coming later'] },
-    { sem: 2, n: 9, name: 'Gas Laws', t: 'Pressure, volume, temperature', acts: [], soon: ['coming later'] }];
+  document.getElementById('ptBtn').onclick = function () { C.ptOpen(); };
+  var PT = { title: 'Periodic Table', icon: '🗂️', open: true };
   var BAL = { title: 'Balance It!', icon: '⚖️' };
+  function actOf(id) { return id === 'balance' ? BAL : id === 'ptable' ? PT : A[id]; }
+  /* what each activity card says on a unit page */
+  var DO = {
+    matter: ['Look at particle drawings: element, compound or mixture?', 'Sort everyday things like salt water, air and trail mix', 'Follow the flow chart one question at a time'],
+    density: ['Read a balance and a graduated cylinder (eye level, bottom of the meniscus)', 'Find volume by water displacement', 'Figure out what an object is made of and if it floats', 'Solve D = m ÷ V for any letter with the density triangle'],
+    isotope: ['Fill in protons, neutrons, electrons and mass number', 'Read and write isotope symbols', 'Ions: lose electrons → positive, gain electrons → negative', 'See a Bohr model of the first 20 elements'],
+    names: ['Decide: ionic or covalent?', 'Ionic: cancel the charges; Roman numerals for transition metals', 'Covalent: the prefixes mono-, di-, tri- …', 'Go both ways: name → formula and formula → name'],
+    balance: ['Change only the big numbers in front', 'The Atom Counter shows every element on both sides', 'Synthesis, decomposition, single and double replacement, combustion, and a challenge set'],
+    ptable: ['A plain table: atomic number, symbol, name and mass', 'Color it by metals and nonmetals, families, valence electrons, ion charges, states, blocks or electronegativity', 'Tap any element for its protons, neutrons, electrons and more', 'Also opens from the 🧪 button at the top of every page']
+  };
+  var SOON = { 'Physical or Chemical?': 'Sort changes: is a new substance made?', 'Ion Maker': 'Add and take away electrons to build ions.', 'Trend Ranker': 'Rank elements by size, electronegativity and more.',
+    'Lewis Structures & Shapes': 'Draw dot structures and find the shape.', 'Bond Type Detective': 'Ionic, covalent or metallic? Decide from the properties.', 'Predict the Products': 'Finish a reaction, then balance it.' };
+  /* what is built, by unit (their learning targets); "soon" = planned, not built yet. img: her square unit picture (coming) */
+  var UNITS = [
+    { sem: 1, n: 1, img: 'img/u1.png', name: 'Atoms & Matter', t: 'Classify matter, physical and chemical changes, density, parts of an atom', acts: [['matter', '1.1'], ['density', '1.2'], ['isotope', '1.3']], soon: ['Physical or Chemical?'] },
+    { sem: 1, n: 2, img: 'img/u2.png', name: 'Periodic Table & Ions', t: 'Ions, groups and periods, metals and nonmetals, trends', acts: [['ptable', '2.2'], ['isotope', '2.1 ions']], soon: ['Ion Maker', 'Trend Ranker'] },
+    { sem: 1, n: 3, img: 'img/u3.png', name: 'Covalent Compounds', t: 'Naming, Lewis dot structures, shapes, polarity', acts: [['names', '3.1']], soon: ['Lewis Structures & Shapes'] },
+    { sem: 1, n: 4, img: 'img/u4.png', name: 'Ionic & Metallic Bonding', t: 'Ionic formulas and names, properties of each bond type', acts: [['names', '4.1']], soon: ['Bond Type Detective'] },
+    { sem: 2, n: 5, img: 'img/u5.png', name: 'Chemical Reactions', t: 'Types of reactions, predicting products, balancing', acts: [['balance', '5.3']], soon: ['Predict the Products'] },
+    { sem: 2, n: 6, img: 'img/u6.png', name: 'Solutions & Moles', t: 'Solubility, molar mass, moles, molarity, dilution', acts: [], soon: [] },
+    { sem: 2, n: 7, img: 'img/u7.png', name: 'Stoichiometry', t: 'Mole ratios, grams to grams, percent yield', acts: [], soon: [] },
+    { sem: 2, n: 8, img: 'img/u8.png', name: 'Acids & Bases', t: 'Properties, strong and weak, pH and pOH, neutralization', acts: [], soon: [] },
+    { sem: 2, n: 9, img: 'img/u9.png', name: 'Gas Laws', t: 'Pressure, volume, temperature', acts: [], soon: [] }];
+  var UC = ['#f2668b', '#f5c537', '#3ecf8e', '#a685f2', '#4ab0f5'];
+  function ucol(u) { return UC[(u.n - 1) % UC.length]; }
+  function uicon(u) { return '<div class="uicon' + (u.img ? ' pic' : '') + '">' + (u.img ? '<img src="' + u.img + '" alt="">' : '<span class="ul">Unit</span><span class="un">' + u.n + '</span>') + '</div>'; }
   function prog(id) {
+    if (id === 'ptable') return '';
     if (id === 'balance') { var c = C.count('bal:'); return c.n ? c.n + ' done · ★ ' + c.s : ''; }
     var t = C.tallyOf(id); return t[0] ? t[0] + ' solved · ★ ' + t[1] : '';
   }
   function home() {
-    var h = '<div class="card hero"><div>' + C.bohr(6, 6, [2, 4], 120) + '</div><div class="txt"><h2>Make chemistry make sense</h2>' +
-      '<p class="lead">Every activity starts with <b>👀 Watch an example</b>: a problem worked one step at a time, with the reason for each step. Then <b>✏️ Practice</b> gives you new problems, checked step by step, with hints when you’re stuck.</p></div></div>' +
-      '<a class="review" href="#/review"><span class="big">🎯</span><span><b>Semester 1 Final Review</b>A mix of everything below from Units 1–4</span></a>';
+    var h = '<div class="card hero"><img class="heroimg" src="img/chem.png" alt=""><div class="txt"><h2>Make chemistry make sense</h2>' +
+      '<p class="lead">Pick your unit. Every activity starts with <b>👀 Watch an example</b>: a problem worked one step at a time, with the reason for each step. Then <b>✏️ Practice</b> gives you new problems, checked step by step, with hints when you’re stuck.</p></div></div>' +
+      '<a class="review" href="#/review"><span class="big">🎯</span><span><b>Semester 1 Final Review</b>A mix of the activities from Units 1–4</span></a>';
     [1, 2].forEach(function (sem) {
-      h += '<div class="sem">Semester ' + sem + '</div><div class="units">';
+      h += '<div class="sem">Semester ' + sem + '</div><div class="utiles">';
       UNITS.filter(function (u) { return u.sem === sem; }).forEach(function (u) {
-        h += '<div class="unit"><h3>Unit ' + u.n + ': ' + u.name + '</h3><div class="ut">' + u.t + '</div>';
-        u.acts.forEach(function (a) {
-          var x = a[0] === 'balance' ? BAL : A[a[0]], p = prog(a[0]);
-          h += '<a class="act" href="#/' + a[0] + '"><span class="ai">' + x.icon + '</span><span><span class="an">' + x.title + '</span>' + (p ? '<br><span class="ap">' + p + '</span>' : '') + '</span><span class="lt">' + a[1] + '</span></a>';
-        });
-        if (u.soon.length) h += '<div class="soon">' + (u.acts.length ? 'Coming: ' : '') + u.soon.map(function (s) { return '<span>' + s + '</span>'; }).join('') + '</div>';
-        h += '</div>';
+        var tools = u.acts.map(function (a) { var x = actOf(a[0]); return '<li>' + x.icon + ' ' + x.title + '</li>'; }).join('');
+        if (!u.acts.length) tools = '<li class="later">Coming later</li>';
+        h += '<a class="utile" style="--uc:' + ucol(u) + '" href="#/unit/' + u.n + '">' + uicon(u) + '<h3>' + u.name + '</h3><ul class="utools">' + tools + '</ul></a>';
       });
       h += '</div>';
     });
     h += '<p class="note">No sign-in. Your stars are saved on this device only.</p>';
     stage.innerHTML = h;
+  }
+  function unitPage(n) {
+    var u = UNITS.filter(function (x) { return x.n === n; })[0];
+    if (!u) return home();
+    var h = '<div class="card unithead" style="--uc:' + ucol(u) + '">' + uicon(u) + '<div><a class="back" href="#/">← All units</a><h2>Unit ' + u.n + ': ' + u.name + '</h2><p class="lead">' + u.t + '</p></div></div><div class="acards">';
+    u.acts.forEach(function (a) {
+      var x = actOf(a[0]), p = prog(a[0]);
+      h += '<div class="acard" style="--uc:' + ucol(u) + '"><div class="ah"><span class="ai">' + x.icon + '</span><h3>' + x.title + '</h3><span class="lt">' + a[1] + '</span></div>' +
+        (x.blurb ? '<div>' + x.blurb + '</div>' : '') + '<ul>' + (DO[a[0]] || []).map(function (d) { return '<li>' + d + '</li>'; }).join('') + '</ul>' +
+        (p ? '<div class="ap">' + p + '</div>' : '') +
+        (a[0] === 'ptable' ? '<button class="btn primary" data-pt="1">Open the table</button>' : '<a class="btn primary" href="#/' + a[0] + '">' + (p ? 'Keep going' : 'Start') + ' →</a>') + '</div>';
+    });
+    u.soon.forEach(function (s) { h += '<div class="acard later"><div class="ah"><span class="ai">🔜</span><h3>' + s + '</h3><span class="lt">Coming</span></div><div class="ap">' + (SOON[s] || '') + '</div></div>'; });
+    if (!u.acts.length && !u.soon.length) h += '<div class="acard later"><h3>Coming later</h3><div class="ap">Activities for this unit will show up here before you get to it.</div></div>';
+    stage.innerHTML = h + '</div>';
+    var b = stage.querySelector('[data-pt]'); if (b) b.onclick = function () { C.ptOpen(); };
   }
   var REVIEW = {
     id: 'review', title: 'Semester 1 Final Review', icon: '🎯', blurb: 'A random mix: matter, density, atoms and isotopes, ions, and naming compounds.',
@@ -278,7 +376,9 @@ h2{margin:0;font-size:20px}
     var p = (location.hash.replace(/^#\/?/, '') || '').split('/');
     window.scrollTo(0, 0);
     if (!p[0]) return home();
+    if (p[0] === 'table') { home(); return C.ptOpen(); }
     if (p[0] === 'balance') return C.pageBalance(stage, p[1], p[2] == null ? null : parseInt(p[2], 10));
+    if (p[0] === 'unit') return unitPage(parseInt(p[1], 10));
     if (p[0] === 'review') return C.activity(stage, REVIEW, 'go');
     if (A[p[0]]) return C.activity(stage, A[p[0]]);
     home();

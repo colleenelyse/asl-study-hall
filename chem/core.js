@@ -99,7 +99,7 @@
   C.chargeTxt = function (q) { var a = Math.abs(q); return (a > 1 ? a : '') + (q > 0 ? '+' : '−'); };
 
   /* ---------- atom colors (close to the usual model-kit colors) ---------- */
-  var COLORS = { H: '#f4f4f5', C: '#3f3f46', O: '#ef4444', N: '#3b82f6', Cl: '#22c55e', F: '#a3e635', Br: '#9f1239', I: '#7c3aed',
+  var COLORS = { H: '#f4f4f5', C: '#55555f', O: '#ef4444', N: '#3b82f6', Cl: '#22c55e', F: '#a3e635', Br: '#9f1239', I: '#7c3aed',
     Na: '#a855f7', K: '#8b5cf6', Li: '#c084fc', S: '#facc15', P: '#f97316', Fe: '#ea580c', Mg: '#14b8a6', Al: '#94a3b8', Ca: '#0ea5e9',
     Cu: '#c2763a', Zn: '#64748b', Ag: '#cbd5e1', Ba: '#10b981', Pb: '#475569', Mn: '#db2777', Hg: '#9ca3af', Au: '#eab308' };
   var EXTRA = ['#f472b6', '#2dd4bf', '#fb923c', '#818cf8', '#a78bfa', '#4ade80'];
@@ -188,7 +188,7 @@
       out.push('<circle cx="' + n.x.toFixed(1) + '" cy="' + n.y.toFixed(1) + '" r="' + pr.toFixed(1) + '" fill="url(#' + grad(n.p ? '_p' : '_n') + ')" stroke="rgba(0,0,0,.3)"/>' +
         (n.p ? '<text x="' + n.x.toFixed(1) + '" y="' + (n.y + pr * 0.4).toFixed(1) + '" text-anchor="middle" font-size="' + (pr * 1.3).toFixed(1) + '" font-weight="900" fill="#fff" font-family="system-ui,sans-serif">+</text>' : ''));
     });
-    if (sym) out.push('<text x="' + c + '" y="' + (px - 4) + '" text-anchor="middle" font-size="14" font-weight="800" fill="#475569" font-family="system-ui,sans-serif">' + C.esc(sym) + '</text>');
+    if (sym) out.push('<text x="' + c + '" y="' + (px - 4) + '" text-anchor="middle" font-size="14" font-weight="800" fill="currentColor" font-family="system-ui,sans-serif">' + C.esc(sym) + '</text>');
     function ballE(x, y) { return '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="5" fill="url(#' + grad('_e') + ')" stroke="rgba(0,0,0,.3)"/><text x="' + x.toFixed(1) + '" y="' + (y + 2.2).toFixed(1) + '" text-anchor="middle" font-size="8" font-weight="900" fill="#fff" font-family="system-ui,sans-serif">−</text>'; }
     return '<svg class="bohr" width="' + px + '" height="' + px + '" viewBox="0 0 ' + px + ' ' + px + '" role="img" aria-label="Atom model">' + out.join('') + '</svg>';
   };
@@ -247,7 +247,7 @@
     el.innerHTML = t; el.classList.add('show'); clearTimeout(tt); tt = setTimeout(function () { el.classList.remove('show'); }, 5200);
   };
   C.confetti = function () {
-    var cs = ['#4f46e5', '#16a34a', '#f59e0b', '#ef4444', '#06b6d4', '#a855f7'];
+    var cs = ['#f2668b', '#f5c537', '#3ecf8e', '#a685f2', '#4ab0f5'];
     /* Colleen: "include the different skin tone ILY handshapes as a subtle nod to where this actually came from" */
     var ily = ['🤟🏻', '🤟🏼', '🤟🏽', '🤟🏾', '🤟🏿'];
     for (var i = 0; i < 60; i++) {
@@ -339,7 +339,7 @@
      a = { id, title, icon, unit, blurb, example(): prob, make(): prob, top: extra html (settings) } */
   C.activity = function (stage, a, mode) {
     var solved = 0, starsT = 0;
-    stage.innerHTML = '<div class="card"><div class="levelhead"><a class="back" href="#/">← All units</a><h2>' + a.icon + ' ' + a.title + '</h2><span class="blurb">' + a.blurb + '</span></div>' +
+    stage.innerHTML = '<div class="card"><div class="levelhead"><a class="back" href="#/' + (a.unit ? 'unit/' + a.unit[0] : '') + '">' + (a.unit ? '← Unit ' + a.unit[0] : '← All units') + '</a><h2>' + a.icon + ' ' + a.title + '</h2><span class="blurb">' + a.blurb + '</span></div>' +
       '<div class="modebar"><button class="mode" data-m="ex">👀 Watch an example</button><button class="mode" data-m="go">✏️ Practice</button><span class="sess"></span></div>' + (a.top || '') +
       '<div class="probbox"></div></div>' + (a.ref || '');
     var box = stage.querySelector('.probbox'), sess = stage.querySelector('.sess');

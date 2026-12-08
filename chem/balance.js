@@ -184,13 +184,12 @@
   var esc = C.esc;
   C.pageBalance = function (stage, lvId, pz) {
     var lv = C.BAL_LEVELS.filter(function (l) { return l.id === lvId; })[0];
-    if (lvId === 'own') return own(stage);
     if (!lv) {      /* the level list */
-      stage.innerHTML = '<div class="card"><h2>⚖️ Balance It!</h2><p class="lead">Atoms are never made or destroyed in a reaction. Make the same atoms show up on both sides by changing <b>only the big numbers in front</b>.</p>' +
+      stage.innerHTML = '<div class="card"><a class="back" href="#/unit/5">← Unit 5</a><h2>⚖️ Balance It!</h2><p class="lead">Atoms are never made or destroyed in a reaction. Make the same atoms show up on both sides by changing <b>only the big numbers in front</b>.</p>' +
         '<div class="grid">' + C.BAL_LEVELS.map(function (l) {
           var t = 0, done = 0; l.eqs.forEach(function (e) { var s = C.stars(C.balId(l.id, e)); if (s !== null) { done++; t += s; } });
           return '<a class="tile" href="#/balance/' + l.id + '"><span class="ticon">' + l.icon + '</span><b>' + l.name + '</b><span class="tsub">' + esc(l.blurb) + '</span><span class="tprog">' + done + ' of ' + l.eqs.length + ' done · ★ ' + t + '</span></a>';
-        }).join('') + '<a class="tile own" href="#/balance/own"><span class="ticon">✏️</span><b>Type your own</b><span class="tsub">An equation from your worksheet or homework.</span></a></div></div>' + helpCard();
+        }).join('') + '</div></div>' + helpCard();
       return;
     }
     if (pz == null || isNaN(pz)) { var f = lv.eqs.findIndex(function (e) { return C.stars(C.balId(lv.id, e)) === null; }); pz = f < 0 ? 0 : f; }
@@ -216,18 +215,6 @@
     var any = lv.eqs.some(function (e) { return C.stars(C.balId(lv.id, e)) !== null; });
     if (!any && pz === 0) example(); else practice();
   };
-  function own(stage) {
-    stage.innerHTML = '<div class="card own"><div class="levelhead"><a class="back" href="#/balance">← All types</a><h2>✏️ Type your own</h2></div>' +
-      '<textarea id="ownIn" placeholder="Fe + O2 -> Fe2O3" spellcheck="false"></textarea>' +
-      '<p class="tip">Type the equation from your worksheet. Use <b>-&gt;</b> for the arrow and <b>+</b> between substances. Type numbers normally (H2O); they become small by themselves. Capital letters matter: Co is cobalt, CO is carbon monoxide.</p>' +
-      '<div class="actions left"><button class="btn primary" id="ownGo">Balance this one</button></div><div class="err" id="ownErr"></div><div id="ownBal"></div></div>';
-    var inp = document.getElementById('ownIn'), err = document.getElementById('ownErr');
-    document.getElementById('ownGo').onclick = function () {
-      var line = inp.value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean)[0] || '';
-      try { C.parseEquation(line); err.textContent = ''; C.balancer(document.getElementById('ownBal'), line, {}); }
-      catch (e) { err.textContent = String(e); document.getElementById('ownBal').innerHTML = ''; }
-    };
-  }
   function helpCard() {
     return '<details class="card help"><summary>How do I balance an equation?</summary><ol>' +
       '<li>Change only the <b>big numbers in front</b> (coefficients). Use the + and − buttons.</li>' +

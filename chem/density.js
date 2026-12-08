@@ -28,11 +28,11 @@
     for (var v = 0; v <= 50; v++) {
       var yy = y(v), len = v % 10 === 0 ? 16 : v % 5 === 0 ? 11 : 6;
       h.push('<line x1="' + x0 + '" x2="' + (x0 + len) + '" y1="' + yy.toFixed(1) + '" y2="' + yy.toFixed(1) + '" stroke="#1e293b" stroke-width="' + (v % 10 === 0 ? 1.6 : 1) + '"/>');
-      if (v % 10 === 0 && v) h.push('<text x="' + (x0 - 4) + '" y="' + (yy + 4).toFixed(1) + '" text-anchor="end" font-size="11" font-weight="700" fill="#1e293b" font-family="system-ui,sans-serif">' + v + '</text>');
+      if (v % 10 === 0 && v) h.push('<text x="' + (x0 - 4) + '" y="' + (yy + 4).toFixed(1) + '" text-anchor="end" font-size="11" font-weight="700" fill="currentColor" font-family="system-ui,sans-serif">' + v + '</text>');
     }
-    h.push('<path d="M' + (x0 - 8) + ' ' + bot + ' L' + (x1 + 8) + ' ' + bot + ' L' + (x1 + 14) + ' ' + (bot + 10) + ' L' + (x0 - 14) + ' ' + (bot + 10) + ' Z" fill="#64748b"/>');
-    h.push('<text x="60" y="' + (bot + 26) + '" text-anchor="middle" font-size="13" font-weight="800" fill="#334155" font-family="system-ui,sans-serif">' + label + '</text>');
-    h.push('<text x="' + (x1 + 4) + '" y="' + (top + 12) + '" font-size="10" fill="#475569" font-family="system-ui,sans-serif">mL</text>');
+    h.push('<path d="M' + (x0 - 8) + ' ' + bot + ' L' + (x1 + 8) + ' ' + bot + ' L' + (x1 + 14) + ' ' + (bot + 10) + ' L' + (x0 - 14) + ' ' + (bot + 10) + ' Z" fill="#7a82b0"/>');
+    h.push('<text x="60" y="' + (bot + 26) + '" text-anchor="middle" font-size="13" font-weight="800" fill="currentColor" font-family="system-ui,sans-serif">' + label + '</text>');
+    h.push('<text x="' + (x1 + 4) + '" y="' + (top + 12) + '" font-size="10" fill="currentColor" font-family="system-ui,sans-serif">mL</text>');
     return '<svg class="lab cyl" viewBox="0 0 120 300" width="168" height="420" role="img" aria-label="Graduated cylinder: ' + label + '">' + h.join('') + '</svg>';
   }
   function block(l, w, hgt, color) {
@@ -41,9 +41,9 @@
       '<path d="M' + x + ' ' + y + ' l' + D + ' ' + (-D) + ' h' + L + ' l' + (-D) + ' ' + D + ' z" fill="' + color + '" stroke="#334155" stroke-width="2" style="filter:brightness(1.15)"/>' +
       '<path d="M' + (x + L) + ' ' + y + ' l' + D + ' ' + (-D) + ' v' + H + ' l' + (-D) + ' ' + D + ' z" fill="' + color + '" stroke="#334155" stroke-width="2" style="filter:brightness(.8)"/>' +
       '<rect x="' + x + '" y="' + y + '" width="' + L + '" height="' + H + '" fill="' + color + '" stroke="#334155" stroke-width="2"/>' +
-      '<text x="' + (x + L / 2) + '" y="' + (y + H + 22) + '" text-anchor="middle" font-size="15" font-weight="800" fill="#1e293b" font-family="system-ui,sans-serif">' + l + ' cm</text>' +
-      '<text x="' + (x + L + D + 6) + '" y="' + (y - D + H / 2 + 5) + '" font-size="15" font-weight="800" fill="#1e293b" font-family="system-ui,sans-serif">' + hgt + ' cm</text>' +
-      '<text x="' + (x + L + D / 2 + 8) + '" y="' + (y - D / 2 - 2) + '" font-size="15" font-weight="800" fill="#1e293b" font-family="system-ui,sans-serif">' + w + ' cm</text></svg>';
+      '<text x="' + (x + L / 2) + '" y="' + (y + H + 22) + '" text-anchor="middle" font-size="15" font-weight="800" fill="currentColor" font-family="system-ui,sans-serif">' + l + ' cm</text>' +
+      '<text x="' + (x + L + D + 6) + '" y="' + (y - D + H / 2 + 5) + '" font-size="15" font-weight="800" fill="currentColor" font-family="system-ui,sans-serif">' + hgt + ' cm</text>' +
+      '<text x="' + (x + L + D / 2 + 8) + '" y="' + (y - D / 2 - 2) + '" font-size="15" font-weight="800" fill="currentColor" font-family="system-ui,sans-serif">' + w + ' cm</text></svg>';
   }
   function table(hl) {
     return '<table class="dtab"><tr><th>Substance</th><th>Density (g/cm³ = g/mL)</th></tr>' + SUB.concat(FLOAT).map(function (s) { return '<tr' + (s[0] === hl ? ' class="hl"' : '') + '><td>' + s[0] + '</td><td>' + s[1].toFixed(2) + '</td></tr>'; }).join('') + '<tr><td>Water</td><td>1.00</td></tr></table>';
@@ -105,7 +105,7 @@
     if (find === 'D') { text = 'A piece of ' + nm + ' has a mass of <b>' + f1(m) + ' g</b> and a volume of <b>' + f1(V) + ' cm³</b>. What is its density?'; ans = m / V; setup = f1(m) + ' ÷ ' + f1(V); wrongSetups = [f1(V) + ' ÷ ' + f1(m), f1(m) + ' × ' + f1(V)]; }
     else if (find === 'm') { text = 'A piece of ' + nm + ' has a volume of <b>' + f1(V) + ' cm³</b>. The density of ' + nm + ' is <b>' + D.toFixed(2) + ' g/cm³</b>. What is its mass?'; ans = D * V; setup = D.toFixed(2) + ' × ' + f1(V); wrongSetups = [D.toFixed(2) + ' ÷ ' + f1(V), f1(V) + ' ÷ ' + D.toFixed(2)]; }
     else { var mm = r1(D * V); text = 'A piece of ' + nm + ' has a mass of <b>' + f1(mm) + ' g</b>. The density of ' + nm + ' is <b>' + D.toFixed(2) + ' g/cm³</b>. What is its volume?'; ans = mm / D; setup = f1(mm) + ' ÷ ' + D.toFixed(2); wrongSetups = [D.toFixed(2) + ' ÷ ' + f1(mm), f1(mm) + ' × ' + D.toFixed(2)]; }
-    var tri = '<div class="tri"><svg viewBox="0 0 160 120" width="150" height="112" role="img" aria-label="Density triangle: m on top, D and V on the bottom"><path d="M80 6 L154 114 L6 114 Z" fill="#eef2ff" stroke="#4f46e5" stroke-width="3"/><line x1="40" y1="64" x2="120" y2="64" stroke="#4f46e5" stroke-width="3"/><line x1="80" y1="64" x2="80" y2="114" stroke="#4f46e5" stroke-width="3"/><text x="80" y="54" text-anchor="middle" font-size="26" font-weight="800" fill="#312e81" font-family="system-ui,sans-serif">m</text><text x="50" y="102" text-anchor="middle" font-size="26" font-weight="800" fill="#312e81" font-family="system-ui,sans-serif">D</text><text x="110" y="102" text-anchor="middle" font-size="26" font-weight="800" fill="#312e81" font-family="system-ui,sans-serif">V</text></svg><small>Cover what you want to find.<br>m on top = divide by what’s below.<br>D and V side by side = multiply.</small></div>';
+    var tri = '<div class="tri"><svg viewBox="0 0 160 120" width="150" height="112" role="img" aria-label="Density triangle: m on top, D and V on the bottom"><path d="M80 6 L154 114 L6 114 Z" fill="rgba(166,133,242,.15)" stroke="#a685f2" stroke-width="3"/><line x1="40" y1="64" x2="120" y2="64" stroke="#a685f2" stroke-width="3"/><line x1="80" y1="64" x2="80" y2="114" stroke="#a685f2" stroke-width="3"/><text x="80" y="54" text-anchor="middle" font-size="26" font-weight="800" fill="#d9ccff" font-family="system-ui,sans-serif">m</text><text x="50" y="102" text-anchor="middle" font-size="26" font-weight="800" fill="#d9ccff" font-family="system-ui,sans-serif">D</text><text x="110" y="102" text-anchor="middle" font-size="26" font-weight="800" fill="#d9ccff" font-family="system-ui,sans-serif">V</text></svg><small>Cover what you want to find.<br>m on top = divide by what’s below.<br>D and V side by side = multiply.</small></div>';
     return {
       intro: '<p class="given-line">' + text + '</p>',
       steps: [
