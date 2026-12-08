@@ -9,7 +9,7 @@ import { SpreadsheetApp, CacheService, PropertiesService, LockService, Session, 
  * then choose ASL Study > Set up or repair this sheet.
  */
 
-var VERSION = '4.534';
+var VERSION = '4.535';
 /* What this edition includes. The trial edition leaves out Sign of the Day (an ASL feature) and the A to Z letters:
    students pick any avatar from the teacher's avatar folder, or upload their own picture for the teacher to approve.
    The code for both stays, so Colleen's own build and the older tests can still switch them on. */
@@ -2361,8 +2361,13 @@ function api_submitRound(auth, r) {
    Entries saved before 4.286 have no p[14]: a sign missed before and not mastered starts at min(HARD.seed, misses). ───────── */
 var HARD = { miss: 2, right: 1, max: 8, seed: 3, fadeDays: 14, list: 5 };
 function hardOf_(p) { if (!(p instanceof Array)) return 0; if (p.length > 14 && typeof p[14] === 'number') return p[14]; return num_(p[2]) > 0 && num_(p[0]) < MASTERED_BOX ? Math.min(HARD.seed, num_(p[2])) : 0; }
-function hardStep_(p, ok, tn) { var h = hardOf_(p), last = num_(p[15]) || num_(p[3]); while (p.length < 16) p.push(0); if (!(p[13] instanceof Array)) p[13] = 0;
-  if (ok) p[14] = Math.max(0, h - HARD.right); else { p[14] = Math.min(HARD.max, h + HARD.miss); p[15] = tn; } if (ok && !p[15]) p[15] = last; }
+/* 4.535 p[16] = right answers since the last miss (Colleen's "My missed signs for the final": a missed sign stays on that list until it is right 3 times
+   since). Entries from before 4.535 start at 0 if the sign is on the hardest list now, else at FINAL_MISSED_RIGHTS (already off). Index.html finalSince matches. */
+var FINAL_MISSED_RIGHTS = 3;
+function hardStep_(p, ok, tn) { var h = hardOf_(p), last = num_(p[15]) || num_(p[3]); var since = p.length > 16 && typeof p[16] === 'number' ? p[16] : (h > 0 ? 0 : FINAL_MISSED_RIGHTS);
+  while (p.length < 17) p.push(0); if (!(p[13] instanceof Array)) p[13] = 0;
+  if (ok) p[14] = Math.max(0, h - HARD.right); else { p[14] = Math.min(HARD.max, h + HARD.miss); p[15] = tn; } if (ok && !p[15]) p[15] = last;
+  p[16] = ok ? Math.min(99, since + 1) : 0; }
 /** How hard a sign is today (after the fade). */
 function hardNow_(p, tn) { var h = hardOf_(p); if (!h) return 0; var last = num_(p[15]) || num_(p[3]); return Math.max(0, h - Math.floor(Math.max(0, tn - last) / HARD.fadeDays)); }
 /** The ids of a student's hardest signs: hardest first, then the most recent miss. ok(id) can leave signs out (no GIF, another course). */
