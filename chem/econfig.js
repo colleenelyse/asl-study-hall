@@ -4,8 +4,8 @@
 (function () {
   'use strict';
   var C = window.Chem;
-  var ORDER = [['1s', 2], ['2s', 2], ['2p', 6], ['3s', 2], ['3p', 6], ['4s', 2], ['3d', 10], ['4p', 6]];
-  var NOBLE = [[2, 'He'], [10, 'Ne'], [18, 'Ar'], [36, 'Kr']];
+  var ORDER = [['1s', 2], ['2s', 2], ['2p', 6], ['3s', 2], ['3p', 6], ['4s', 2], ['3d', 10], ['4p', 6], ['5s', 2], ['4d', 10], ['5p', 6]];
+  var NOBLE = [[2, 'He'], [10, 'Ne'], [18, 'Ar'], [36, 'Kr'], [54, 'Xe']];
   function byZ(z) { return C.PT[z - 1]; }
   function config(n) { var out = []; for (var i = 0; i < ORDER.length && n > 0; i++) { var k = Math.min(n, ORDER[i][1]); out.push([ORDER[i][0], k]); n -= k; } return out; }
   function txt(cfg) { return cfg.map(function (p) { return p[0] + '<sup>' + p[1] + '</sup>'; }).join(' '); }
@@ -46,28 +46,28 @@
     return '<svg class="ecbox" viewBox="0 0 ' + Math.max(W, 120) + ' ' + (y - 4) + '" width="' + Math.max(W, 120) + '" style="max-width:100%;height:auto" role="img" aria-label="Orbital boxes">' +
       '<text x="' + (Math.max(W, 120) - 4) + '" y="12" text-anchor="end" font-size="10" fill="#a4aaca" font-family="system-ui,sans-serif">↑ higher energy</text>' + h + '</svg>';
   }
-  function rings(z, n, label) { return C.bohr(z, Math.round(parseFloat(byZ(z).m)) - z, shells(config(n)), 170, label, { outer: true }); }
-  /* periods 1–4 colored by block, with the element outlined */
+  function rings(z, n, label) { if (z > 36) { if (n !== z) return ''; var vp = C.valencePic(byZ(z).s, 170); return vp || ''; } return C.bohr(z, Math.round(parseFloat(byZ(z).m)) - z, shells(config(n)), 170, label, { outer: true }); }
+  /* periods 1–5 colored by block, with the element outlined */
   function blocks(sym) {
     var cw = 20, h = '';
     C.PT.forEach(function (e) {
-      if (!e.g || e.per > 4) return;
+      if (!e.g || e.per > 5) return;
       var b = e.g <= 2 || e.s === 'He' ? 's' : e.g >= 13 ? 'p' : 'd', on = e.s === sym, x = (e.g - 1) * cw, y = (e.per - 1) * cw;
       h += '<rect x="' + (x + 1) + '" y="' + (y + 1) + '" width="' + (cw - 2) + '" height="' + (cw - 2) + '" rx="3" fill="' + COLORS[b] + '" fill-opacity="' + (on ? 1 : 0.35) + '"' + (on ? ' stroke="#f5c537" stroke-width="3"' : '') + '/>' +
         '<text x="' + (x + cw / 2) + '" y="' + (y + cw / 2 + 4) + '" text-anchor="middle" font-size="9" font-weight="800" fill="' + (on ? '#140b2e' : '#e6e8f5') + '" font-family="system-ui,sans-serif">' + e.s + '</text>';
     });
-    var lab = '<text x="' + cw + '" y="' + (4 * cw + 14) + '" text-anchor="middle" font-size="11" font-weight="800" fill="' + COLORS.s + '" font-family="system-ui,sans-serif">s</text>' +
-      '<text x="' + (7.5 * cw) + '" y="' + (4 * cw + 14) + '" text-anchor="middle" font-size="11" font-weight="800" fill="' + COLORS.d + '" font-family="system-ui,sans-serif">d (row − 1)</text>' +
-      '<text x="' + (15 * cw) + '" y="' + (4 * cw + 14) + '" text-anchor="middle" font-size="11" font-weight="800" fill="' + COLORS.p + '" font-family="system-ui,sans-serif">p</text>';
-    for (var p = 1; p <= 4; p++) lab += '<text x="-5" y="' + ((p - 1) * cw + cw / 2 + 4) + '" text-anchor="end" font-size="9" fill="#a4aaca" font-family="system-ui,sans-serif">' + p + '</text>';
-    return '<svg viewBox="-14 -2 ' + (18 * cw + 16) + ' ' + (4 * cw + 20) + '" width="' + (18 * cw + 16) * 1.3 + '" style="max-width:100%;height:auto" role="img" aria-label="Periodic table blocks">' + h + lab + '</svg>';
+    var lab = '<text x="' + cw + '" y="' + (5 * cw + 14) + '" text-anchor="middle" font-size="11" font-weight="800" fill="' + COLORS.s + '" font-family="system-ui,sans-serif">s</text>' +
+      '<text x="' + (7.5 * cw) + '" y="' + (5 * cw + 14) + '" text-anchor="middle" font-size="11" font-weight="800" fill="' + COLORS.d + '" font-family="system-ui,sans-serif">d (row − 1)</text>' +
+      '<text x="' + (15 * cw) + '" y="' + (5 * cw + 14) + '" text-anchor="middle" font-size="11" font-weight="800" fill="' + COLORS.p + '" font-family="system-ui,sans-serif">p</text>';
+    for (var p = 1; p <= 5; p++) lab += '<text x="-5" y="' + ((p - 1) * cw + cw / 2 + 4) + '" text-anchor="end" font-size="9" fill="#a4aaca" font-family="system-ui,sans-serif">' + p + '</text>';
+    return '<svg viewBox="-14 -2 ' + (18 * cw + 16) + ' ' + (5 * cw + 20) + '" width="' + (18 * cw + 16) * 1.3 + '" style="max-width:100%;height:auto" role="img" aria-label="Periodic table blocks">' + h + lab + '</svg>';
   }
   /* ---------- atoms ---------- */
-  var ATOMS = []; for (var z = 1; z <= 36; z++) if (z !== 24 && z !== 29) ATOMS.push(z);
+  var ATOMS = []; for (var z = 1; z <= 54; z++) if ([24, 29, 41, 42, 44, 45, 46, 47].indexOf(z) < 0) ATOMS.push(z);      /* not the exceptions (Cr, Cu, Nb, Mo, Ru, Rh, Pd, Ag) */
   function atomProb(z) {
     var e = byZ(z), cfg = config(z), last = cfg[cfg.length - 1], t = last[0].charAt(1), isD = t === 'd';
     var subs = ORDER.map(function (o) { return o[0]; }), li = subs.indexOf(last[0]);
-    var subW = [subs[li - 1], subs[li + 1], isD ? '4d' : t === 'p' ? last[0].charAt(0) + 'd' : (+last[0].charAt(0) + 1) + 's', isD ? '3p' : null].filter(Boolean)
+    var subW = [subs[li - 1], subs[li + 1], isD ? e.per + 'd' : t === 'p' ? last[0].charAt(0) + 'd' : (+last[0].charAt(0) + 1) + 's', isD ? (e.per - 1) + 'p' : null].filter(Boolean)
       .map(function (s) { return { h: s, fb: 'Find ' + e.s + ' on the colored table. Its color is the letter (s, p or d). Its row is the number' + (isD ? ', but for the d block it is the row minus 1' : '') + '.' }; });
     var wrongCfg = [txt(config(z - 1)), txt(config(z + 1))].filter(Boolean);
     if (z > 20) wrongCfg.push(txt(cfg.filter(function (p) { return p[0] !== '4s'; }).map(function (p) { return p[0] === '3d' ? ['3d', p[1] + 2] : p; })));
@@ -92,7 +92,7 @@
       why: 'Level ' + shells(cfg).length + ': ' + cfg.filter(function (p) { return +p[0].charAt(0) === shells(cfg).length; }).map(function (p) { return p[0] + '<sup>' + p[1] + '</sup>'; }).join(' + ') + ' → <b>' + valence(z) + '</b>.' });
     var c = core(z);
     if (c) {
-      var other = NOBLE.filter(function (g) { return g[0] !== c[0] && g[0] < 36; })[0];
+      var other = NOBLE.filter(function (g) { return g[0] !== c[0]; })[0];
       var restT = txt(config(z).slice(config(c[0]).length)), sw = ['[' + other[1] + '] ' + restT].concat([config(z).slice(config(c[0]).length)].map(function (rest) { return '[' + c[1] + '] ' + txt(rest.slice(1).length ? rest.slice(1) : rest.map(function (p) { return [p[0], p[1] + 1]; })); }));
       steps.push({ type: 'choice', label: 'Noble gas shorthand:', q: 'Write the <b>noble gas shorthand</b>.', cols: 1,
         opts: C.opts(shortTxt(z), sw.map(function (w) { return { h: w, fb: 'Use the noble gas at the end of the row <b>above</b> ' + e.s + ' (' + c[1] + ', ' + c[0] + ' electrons). Then write everything that comes after it.' }; })),
@@ -100,11 +100,11 @@
         why: '[' + c[1] + '] covers ' + txt(config(c[0])) + ' (' + c[0] + ' electrons). What’s left: <b>' + shortTxt(z) + '</b>.' });
     }
     return { intro: '<p class="given-line">Write the electron configuration for <b>' + e.n + ' (' + e.s + ')</b>.</p>', steps: steps,
-      done: '<div class="final">' + e.s + ': ' + txt(cfg) + (c ? '<br><small>' + shortTxt(z) + '</small>' : '') + '</div><div class="art center valrow"><figure>' + boxes(z) + '<figcaption>Orbital boxes</figcaption></figure><figure>' + rings(z, z, e.s) + '<figcaption>The same electrons on rings</figcaption></figure></div>' };
+      done: '<div class="final">' + e.s + ': ' + txt(cfg) + (c ? '<br><small>' + shortTxt(z) + '</small>' : '') + '</div><div class="art center valrow"><figure>' + boxes(z) + '<figcaption>Orbital boxes</figcaption></figure>' + (rings(z, z, e.s) ? '<figure>' + rings(z, z, e.s) + '<figcaption>' + (z > 36 ? 'The outer ring' : 'The same electrons on rings') + '</figcaption></figure>' : '') + '</div>' };
   }
   /* ---------- ions ---------- */
-  var IONS = ['Li', 'Na', 'K', 'Be', 'Mg', 'Ca', 'Al', 'N', 'O', 'S', 'F', 'Cl', 'Br', 'P', 'Se'];
-  var ICH = { Li: 1, Na: 1, K: 1, Be: 2, Mg: 2, Ca: 2, Al: 3, N: -3, P: -3, O: -2, S: -2, Se: -2, F: -1, Cl: -1, Br: -1 };
+  var IONS = ['Li', 'Na', 'K', 'Rb', 'Be', 'Mg', 'Ca', 'Sr', 'Al', 'N', 'O', 'S', 'F', 'Cl', 'Br', 'I', 'P', 'Se'];
+  var ICH = { Rb: 1, Sr: 2, I: -1, Li: 1, Na: 1, K: 1, Be: 2, Mg: 2, Ca: 2, Al: 3, N: -3, P: -3, O: -2, S: -2, Se: -2, F: -1, Cl: -1, Br: -1 };
   function ionProb(sym) {
     var e = C.ptBy[sym], q = ICH[sym], n = e.z - q, lab = sym + '<sup>' + C.chargeTxt(q) + '</sup>', gas = NOBLE.filter(function (g) { return g[0] === n; })[0];
     var steps = [
@@ -115,22 +115,105 @@
       { type: 'choice', label: 'Configuration:', q: 'Write the configuration for <b>' + n + '</b> electrons.', art: ladder(null), cols: 1,
         opts: C.opts(txt(config(n)), [txt(config(e.z)), txt(config(e.z + q)), txt(config(n + 1))].map(function (w) { return { h: w, fb: 'The ion has ' + n + ' electrons, not ' + e.z + '. Fill the ladder until the small numbers add to ' + n + '.' }; })),
         hint: 'Same ladder as an atom, but stop at ' + n + ' electrons.', why: '<b>' + txt(config(n)) + '</b>' + (q > 0 ? ': the outer ' + q + ' electron' + (q > 1 ? 's are' : ' is') + ' gone.' : ': the outer level is now full.') },
-      { type: 'choice', label: 'Same as:', q: 'Which <b>noble gas</b> has this exact configuration?', art: '<div class="valrow"><figure>' + rings(e.z, e.z, sym + ' atom') + '<figcaption>' + sym + ' atom</figcaption></figure><figure>' + rings(e.z, n, lab.replace(/<\/?sup>/g, '')) + '<figcaption>' + lab + ' ion</figcaption></figure></div>', cols: 4,
+      { type: 'choice', label: 'Same as:', q: 'Which <b>noble gas</b> has this exact configuration?', art: e.z > 36 ? '' : '<div class="valrow"><figure>' + rings(e.z, e.z, sym + ' atom') + '<figcaption>' + sym + ' atom</figcaption></figure><figure>' + rings(e.z, n, lab.replace(/<\/?sup>/g, '')) + '<figcaption>' + lab + ' ion</figcaption></figure></div>', cols: 4,
         opts: C.opts(gas[1], NOBLE.filter(function (g) { return g !== gas; }).map(function (g) { return { h: g[1], fb: g[1] + ' has ' + g[0] + ' electrons. The ion has ' + n + '.' }; })),
-        hint: 'He has 2, Ne has 10, Ar has 18, Kr has 36 electrons. Which one has ' + n + '?',
+        hint: 'He has 2, Ne has 10, Ar has 18, Kr has 36, Xe has 54 electrons. Which one has ' + n + '?',
         why: gas[1] + ' also has ' + n + ' electrons. ' + lab + ' is <b>isoelectronic</b> with ' + gas[1] + ' (same electrons). That full outer ring is why ' + sym + ' makes this ion.' }
     ];
     return { intro: '<p class="given-line">Write the electron configuration for the ion <b>' + lab + '</b>.</p>', steps: steps,
       done: '<div class="final">' + lab + ': ' + txt(config(n)) + ' <small>(same as ' + gas[1] + ')</small></div>' };
   }
+  /* ---------- break down one sublevel: 4p² ---------- */
+  function breakProb(sub, k) {
+    if (!sub) { var o = C.pick(ORDER); sub = o[0]; k = 1 + Math.floor(Math.random() * o[1]); }
+    var lvl = +sub.charAt(0), t = sub.charAt(1), cap = { s: 2, p: 6, d: 10 }[t], nb = cap / 2;
+    var bx = function (fill) {
+      var h = '', bw = 40;
+      for (var b = 0; b < nb; b++) {
+        var x = 10 + b * (bw + 8);
+        h += '<rect x="' + x + '" y="8" width="' + bw + '" height="36" rx="8" fill="rgba(18,20,42,.6)" stroke="' + COLORS[t] + '" stroke-width="2"/>';
+        [0, 1].forEach(function (s) { var on = fill && (s === 0 ? b < k : b < k - nb), cx = x + 12 + s * 16; h += on ? '<circle cx="' + cx + '" cy="26" r="7" fill="#2563eb"/><text x="' + cx + '" y="30" text-anchor="middle" font-size="11" font-weight="900" fill="#fff" font-family="system-ui,sans-serif">' + (s ? '↓' : '↑') + '</text>' : '<circle cx="' + cx + '" cy="26" r="7" fill="none" stroke="#7d84b0" stroke-dasharray="2 1.6"/>'; });
+      }
+      return '<svg viewBox="0 0 ' + (20 + nb * 48) + ' 52" width="' + (20 + nb * 48) * 1.2 + '" style="max-width:100%;height:auto" role="img" aria-label="' + sub + ' boxes">' + h + '</svg>';
+    };
+    var big = '<div class="final eqbig"><span style="color:' + COLORS[t] + '">' + sub + '</span><sup>' + k + '</sup></div>';
+    return { intro: '<p class="given-line">Break this down:</p>' + big + '<p class="labnote">The big number = energy level (ring). The letter = sublevel. The small raised number = electrons in it.</p>', steps: [
+      { type: 'num', label: 'Energy level:', q: 'What <b>energy level</b> is it in?', ans: lvl, fb: function (v) { return v === k ? 'That’s the electrons (the small raised number). The level is the big number in front.' : ''; }, hint: 'The big number in front is the energy level (which ring).', why: 'The big number: <b>level ' + lvl + '</b>.' },
+      { type: 'choice', label: 'Sublevel:', q: 'What <b>sublevel</b> is it?', cols: 3, opts: C.opts(t, ['s', 'p', 'd'].filter(function (x) { return x !== t; }).map(function (x) { return { h: x, fb: 'The sublevel is the letter.' }; })), hint: 'The letter is the sublevel.', why: 'The letter: <b>' + t + '</b>.' },
+      { type: 'num', label: 'Electrons:', q: 'How many <b>electrons</b> are in it?', ans: k, art: bx(true), hint: 'The small raised number counts the electrons. Count the blue balls.', why: '<b>' + k + '</b> electron' + (k > 1 ? 's' : '') + '.' },
+      { type: 'num', label: 'Room for more:', q: 'A ' + t + ' sublevel holds <b>' + cap + '</b>. How many more electrons could fit?', ans: cap - k, art: bx(true), hint: t + ' has ' + nb + ' box' + (nb > 1 ? 'es' : '') + ' × 2 = ' + cap + '. Count the dotted spots: ' + cap + ' − ' + k + '.', why: cap + ' − ' + k + ' = <b>' + (cap - k) + '</b> empty spot' + (cap - k === 1 ? '' : 's') + '.' }
+    ], done: big + '<div class="art center">' + bx(true) + '</div><p class="labnote">Level ' + lvl + ', ' + t + ' sublevel, ' + k + ' of ' + cap + ' spots filled.</p>' };
+  }
+  /* ---------- which ion has this configuration? ---------- */
+  var IDE = { N: 'nitride', P: 'phosphide', O: 'oxide', S: 'sulfide', Se: 'selenide', F: 'fluoride', Cl: 'chloride', Br: 'bromide', I: 'iodide' };
+  function whichProb(sym) {
+    sym = sym || C.pick(IONS);
+    var e = C.ptBy[sym], q = ICH[sym], n = e.z - q, cfg = config(n), lab = sym + '<sup>' + C.chargeTxt(q) + '</sup>';
+    var nm = q > 0 ? e.n.toLowerCase() + ' ion' : IDE[sym];
+    var near = C.PT.filter(function (x) { return Math.abs(x.z - e.z) <= 2 && x.z !== e.z && x.z > 0; }).map(function (x) { return x.s; });
+    return { intro: '<p class="given-line">An ion with a <b>' + C.chargeTxt(q) + '</b> charge has this configuration. Which ion is it?</p><div class="final">' + txt(cfg) + '</div>', steps: [
+      { type: 'num', label: 'Electrons:', q: 'Add up the small numbers. How many <b>electrons</b> does the ion have?', ans: n, hint: 'Add every small raised number: ' + cfg.map(function (p) { return p[1]; }).join(' + ') + '.', why: cfg.map(function (p) { return p[1]; }).join(' + ') + ' = <b>' + n + '</b>.' },
+      { type: 'num', label: 'Protons:', q: 'The charge is ' + C.chargeTxt(q) + '. How many <b>protons</b> (the atom’s electrons) does it have?', ans: e.z,
+        fb: function (v) { return v === n - q ? (q > 0 ? 'A + ion LOST electrons, so the atom had MORE. Add.' : 'A − ion GAINED electrons, so the atom had FEWER. Subtract.') : ''; },
+        hint: q > 0 ? 'A ' + C.chargeTxt(q) + ' ion lost ' + q + '. Put them back: ' + n + ' + ' + q + '.' : 'A ' + C.chargeTxt(q) + ' ion gained ' + (-q) + '. Take them off: ' + n + ' − ' + (-q) + '.',
+        why: n + (q > 0 ? ' + ' + q : ' − ' + (-q)) + ' = <b>' + e.z + '</b> protons.' },
+      { type: 'choice', label: 'Element:', q: 'Which element has atomic number ' + e.z + '?', cols: 4, opts: C.opts(sym, near.slice(0, 3).map(function (s) { return { h: s, fb: 'Find atomic number ' + e.z + ' on the periodic table.' }; })),
+        hint: 'Look for ' + e.z + ' on the 🧪 Periodic Table.', why: 'Atomic number ' + e.z + ' = <b>' + e.n + '</b>.' },
+      { type: 'choice', label: 'Name:', q: 'What is the ion’s <b>symbol and name</b>?', cols: 2,
+        opts: C.opts(lab + ' ' + nm, [sym + '<sup>' + C.chargeTxt(-q) + '</sup> ' + nm, lab + ' ' + (q > 0 ? e.n.toLowerCase() + 'ide' : e.n.toLowerCase() + ' ion')].map(function (h) { return { h: h, fb: 'Positive ions keep the element name + “ion.” Negative ions change the ending to <b>-ide</b>.' }; })),
+        hint: 'Positive ions: the element name + “ion” (calcium ion). Negative ions: change the ending to -ide (sulfide).', why: '<b>' + lab + ', ' + nm + '</b>.' }
+    ], done: '<div class="final">' + lab + ' (' + nm + ')</div>' };
+  }
+  /* ---------- flame tests and light (Accel 1.4 flame test lab) ---------- */
+  var FLAME = [['Li', 'crimson red', '#e0203f', 'red'], ['Na', 'bright yellow-orange', '#ffb31a', 'yellow'], ['K', 'lilac (light purple)', '#c58cff', 'violet'], ['Ca', 'orange-red', '#ff5a1f', 'orange'],
+    ['Sr', 'deep red', '#d4002a', 'red'], ['Ba', 'pale green', '#9be36b', 'green'], ['Cu', 'blue-green', '#19c4b0', 'blue-green']];
+  var RAINBOW = ['red', 'orange', 'yellow', 'green', 'blue-green', 'blue', 'violet'];
+  function flame(col) {
+    return '<svg viewBox="0 0 120 170" width="110" role="img" aria-label="flame"><defs><radialGradient id="fg' + col.slice(1) + '" cx="50%" cy="70%" r="60%"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="' + col + '"/><stop offset="1" stop-color="' + col + '" stop-opacity=".15"/></radialGradient></defs>' +
+      '<path d="M60 8 C70 40 100 62 98 105 C96 140 78 160 60 160 C42 160 24 140 22 105 C20 70 52 50 60 8 Z" fill="url(#fg' + col.slice(1) + ')"/><rect x="45" y="158" width="30" height="10" rx="3" fill="#8a94b8"/></svg>';
+  }
+  function flameProb(f) {
+    f = f || C.pick(FLAME); var e = C.ptBy[f[0]];
+    return { intro: '<p class="given-line">A salt is held in a flame and the flame turns <b>' + f[1] + '</b>.</p><div class="art center">' + flame(f[2]) + '</div>', steps: [
+      { type: 'choice', label: 'Metal:', q: 'Which metal is in the salt?', cols: 4, opts: C.opts(f[0], C.shuffle(FLAME.filter(function (x) { return x !== f && x[3] !== f[3]; })).slice(0, 3).map(function (x) { return { h: x[0], fb: x[0] + ' burns ' + x[1] + '.' }; })),
+        hint: 'Li crimson red, Na yellow-orange, K lilac, Ca orange-red, Sr deep red, Ba pale green, Cu blue-green.', why: '<b>' + e.n + '</b> gives a ' + f[1] + ' flame. The metal ion makes the color, not the other part of the salt.' }
+    ], done: '<div class="final">' + e.n + ' (' + f[0] + '): ' + f[1] + '</div>' };
+  }
+  function glowProb(sym) {
+    sym = sym || C.pick(['Li', 'Na', 'K']); var e = C.ptBy[sym], sh = C.shellsOf(e.z), ex = sh.slice(); ex[ex.length - 1]--; ex.push(1);
+    var nN = Math.round(parseFloat(e.m)) - e.z, f = FLAME.filter(function (x) { return x[0] === sym; })[0];
+    var pic = function (s, lab) { return '<figure>' + C.bohr(e.z, nN, s, 150, sym, { outer: true }) + '<figcaption>' + lab + '</figcaption></figure>'; };
+    return { intro: '<p class="given-line">Why does <b>' + e.n + '</b> make a ' + f[1] + ' flame? Follow its outer electron.</p><div class="art center valrow">' + pic(sh, 'Ground state (normal)') + '</div>', steps: [
+      { type: 'choice', label: 'Heat:', q: 'The flame gives the outer electron energy. Where does it go?', cols: 1, art: '<div class="valrow">' + pic(ex, 'Excited state') + '</div>',
+        opts: C.opts('It jumps out to a higher ring (energy level)', [{ h: 'It leaves the atom for good', fb: 'It only absorbs a little energy: enough to jump up, not to escape.' }, { h: 'It falls into the nucleus', fb: 'Energy moves it AWAY from the nucleus.' }]),
+        hint: 'Absorbing energy moves an electron to a higher energy level, farther out.', why: 'It absorbs energy and jumps to a <b>higher energy level</b>: the <b>excited state</b>.' },
+      { type: 'choice', label: 'Falling back:', q: 'The excited state is unstable, so the electron falls back. What comes out?', cols: 1, art: '<div class="valrow">' + pic(sh, 'Back to ground state') + '<figure>' + flame(f[2]) + '<figcaption>Light given off</figcaption></figure></div>',
+        opts: C.opts('Light, with exactly the energy of the jump', [{ h: 'A proton', fb: 'The nucleus doesn’t change in a flame test.' }, { h: 'Nothing: the energy disappears', fb: 'Energy can’t disappear. It leaves as something you can see.' }]),
+        hint: 'Energy can’t vanish. The electron gives back the same energy it took in.', why: 'It gives the energy back as <b>light</b>. The size of the drop decides the color.' },
+      { type: 'choice', label: 'Its own color:', q: 'Why does each element give its own color?', cols: 1,
+        opts: C.opts('Each element has different energy levels, so different-sized drops', [{ h: 'Each flame is a different temperature', fb: 'Same burner, different colors. The difference is inside the atoms.' }, { h: 'The salts are different colors', fb: 'Most of these salts are white. The color comes from the electrons.' }]),
+        hint: 'Different numbers of protons and electrons → different energy levels.', why: 'Every element has its own set of energy levels, so its drops (and colors) are its own, like a fingerprint.' }
+    ], done: '<div class="final">Absorb energy → jump up → fall back → give off light</div>' };
+  }
+  function colorProb() {
+    var p = C.shuffle(FLAME.filter(function (x, i, a) { return a.findIndex(function (y) { return y[3] === x[3]; }) === i; })).slice(0, 2), a = p[0], b = p[1];
+    var hi = RAINBOW.indexOf(a[3]) > RAINBOW.indexOf(b[3]) ? a : b, lo = hi === a ? b : a;
+    return { intro: '<p class="given-line">' + C.ptBy[a[0]].n + ' makes a <b>' + a[1] + '</b> flame. ' + C.ptBy[b[0]].n + ' makes a <b>' + b[1] + '</b> flame. Whose electrons make the <b>bigger drop</b>?</p><div class="art center valrow"><figure>' + flame(a[2]) + '<figcaption>' + a[0] + '</figcaption></figure><figure>' + flame(b[2]) + '<figcaption>' + b[0] + '</figcaption></figure></div>' +
+      '<div class="rainbow">' + RAINBOW.map(function (c) { return '<span>' + c + '</span>'; }).join('') + '</div><p class="labnote" style="text-align:center">less energy ← → more energy</p>', steps: [
+      { type: 'choice', label: 'More energy:', q: 'Which color of light carries <b>more energy</b>?', cols: 2, opts: C.opts(hi[3], [{ h: lo[3], fb: 'Red is the lowest energy. Violet is the highest. Find both on the rainbow.' }]),
+        hint: 'Red → orange → yellow → green → blue → violet: energy goes UP.', why: hi[3] + ' is farther toward violet → <b>more energy</b>.' },
+      { type: 'choice', label: 'Bigger drop:', q: 'So whose electrons fall the bigger distance?', cols: 2, opts: C.opts(hi[0], [{ h: lo[0], fb: 'More energy in the light means a bigger drop.' }]),
+        hint: 'Bigger drop → more energy → bluer light.', why: 'More energetic light = bigger drop: <b>' + hi[0] + '</b>.' }
+    ], done: '<div class="final">' + hi[0] + ' (' + hi[3] + ') has the bigger drop</div>' };
+  }
   var MODE_KEY = 'aslcool-chem-econfig', mode = 'mix'; try { mode = localStorage.getItem(MODE_KEY) || 'mix'; } catch (x) {}
-  var exN = 0, EX = [function () { return atomProb(15); }, function () { return atomProb(26); }, function () { return ionProb('Mg'); }, function () { return ionProb('Cl'); }];
+  var exN = 0, EX = [function () { return atomProb(15); }, function () { return atomProb(26); }, function () { return ionProb('Mg'); }, function () { return ionProb('Cl'); }, function () { return breakProb('4p', 2); }, function () { return whichProb('P'); }];
   C.ACT_ECONFIG = {
     id: 'econfig', title: 'Electron Configurations', icon: '🪜', unit: [2], accel: true,
-    blurb: 'Fill 1s, 2s, 2p … in order, read it off the table, write the noble gas shorthand, and do ions too.',
-    top: '<div class="chips" id="ecMode">' + [['mix', 'Mixed'], ['atom', 'Atoms'], ['ion', 'Ions']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
-    example: function () { return EX[exN++ % EX.length](); },
-    make: function () { var m = mode === 'mix' ? C.pick(['atom', 'atom', 'ion']) : mode; return m === 'ion' ? ionProb(C.pick(IONS)) : atomProb(C.pick(ATOMS)); },
+    blurb: 'Fill 1s, 2s, 2p … in order, read it off the table, write the noble gas shorthand, do ions, and see why flames glow colors.',
+    top: '<div class="chips" id="ecMode">' + [['mix', 'Mixed'], ['atom', 'Atoms'], ['ion', 'Ions'], ['break', 'Break it down'], ['which', 'Which ion?'], ['flame', 'Flame tests']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
+    example: function () { return mode === 'flame' ? [function () { return glowProb('Na'); }, function () { return flameProb(FLAME[5]); }, colorProb][exN++ % 3]() : EX[exN++ % EX.length](); },
+    make: function () { var m = mode === 'mix' ? C.pick(['atom', 'atom', 'atom', 'ion', 'ion', 'break', 'which']) : mode; return m === 'ion' ? ionProb(C.pick(IONS)) : m === 'break' ? breakProb() : m === 'which' ? whichProb() : m === 'flame' ? C.pick([flameProb, flameProb, glowProb, colorProb])() : atomProb(C.pick(ATOMS)); },
     mount: function (stage) {
       var b = stage.querySelector('#ecMode'); if (!b) return;
       b.querySelectorAll('.chipbtn').forEach(function (x) { x.onclick = function () { mode = x.dataset.v; try { localStorage.setItem(MODE_KEY, mode); } catch (y) {} b.querySelectorAll('.chipbtn').forEach(function (y) { y.classList.toggle('on', y === x); }); C.ACT_ECONFIG.rerun(); }; });

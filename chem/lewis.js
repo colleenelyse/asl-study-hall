@@ -132,12 +132,64 @@
       done: '<div class="final">' + C.fmt(m[0]) + ': ' + I.shape.toLowerCase() + ', ' + (I.polar ? 'polar' : 'nonpolar') + '</div>'
     };
   }
+  /* ---------- Accel 3.2: expanded octets (5 and 6 electron groups) ---------- */
+  var VALX = { P: 5, S: 6, Se: 6, Cl: 7, Br: 7, I: 7, Xe: 8, F: 7 };
+  var EXP = [['PCl5', 'phosphorus pentachloride', 'P', 'Cl', 5, 0], ['SF4', 'sulfur tetrafluoride', 'S', 'F', 4, 1], ['SeCl4', 'selenium tetrachloride', 'Se', 'Cl', 4, 1],
+    ['ClF3', 'chlorine trifluoride', 'Cl', 'F', 3, 2], ['BrF3', 'bromine trifluoride', 'Br', 'F', 3, 2], ['XeF2', 'xenon difluoride', 'Xe', 'F', 2, 3], ['SF6', 'sulfur hexafluoride', 'S', 'F', 6, 0],
+    ['BrF5', 'bromine pentafluoride', 'Br', 'F', 5, 1], ['IF5', 'iodine pentafluoride', 'I', 'F', 5, 1], ['XeF4', 'xenon tetrafluoride', 'Xe', 'F', 4, 2], ['XeCl4', 'xenon tetrachloride', 'Xe', 'Cl', 4, 2]];
+  var XSHAPE = { '5,0': 'Trigonal bipyramidal', '4,1': 'Seesaw', '3,2': 'T-shaped', '2,3': 'Linear', '6,0': 'Octahedral', '5,1': 'Square pyramidal', '4,2': 'Square planar' };
+  var XANG = { 'Trigonal bipyramidal': '90° and 120°', Seesaw: 'about 90° and 120°', 'T-shaped': 'about 90°', Linear: '180°', Octahedral: '90°', 'Square pyramidal': 'about 90°', 'Square planar': '90°' };
+  var XPOLAR = { 'Trigonal bipyramidal': 0, Seesaw: 1, 'T-shaped': 1, Linear: 0, Octahedral: 0, 'Square pyramidal': 1, 'Square planar': 0 };
+  /* positions: 5 groups = 2 axial + 3 equatorial (lone pairs go equatorial); 6 groups = 2 axial + 4 equatorial (1 lone pair: bottom; 2: top and bottom) */
+  function xModel(m) {
+    var W = 260, H = 230, cx = 130, cy = 115, L = 72, nb = m[4], lp = m[5], groups = nb + lp, pos = [], h = '';
+    var eqP = function (deg) { var a = deg * Math.PI / 180; return [cx + Math.cos(a) * L, cy + Math.sin(a) * L * 0.38, Math.sin(a)]; };
+    if (groups === 5) { var eq = [eqP(0), eqP(120), eqP(240)], ax = [[cx, cy - L, 0], [cx, cy + L, 0]]; pos = { lone: eq.slice(0, lp), atoms: ax.concat(eq.slice(lp)) }; }
+    else { var eq4 = [eqP(45), eqP(135), eqP(225), eqP(315)], ax2 = [[cx, cy - L, 0], [cx, cy + L, 0]]; pos = lp === 0 ? { lone: [], atoms: ax2.concat(eq4) } : lp === 1 ? { lone: [ax2[1]], atoms: [ax2[0]].concat(eq4) } : { lone: ax2, atoms: eq4 }; }
+    pos.lone.forEach(function (p) { var ang = Math.atan2(p[1] - cy, p[0] - cx) * 180 / Math.PI + 90, mx = cx + (p[0] - cx) * 0.62, my = cy + (p[1] - cy) * 0.62; h += '<ellipse cx="' + mx + '" cy="' + my + '" rx="15" ry="24" fill="rgba(245,197,55,.25)" stroke="#f5c537" stroke-dasharray="3 3" transform="rotate(' + ang + ' ' + mx + ' ' + my + ')"/>'; });
+    var back = pos.atoms.filter(function (p) { return p[2] < -0.1; }), front = pos.atoms.filter(function (p) { return p[2] >= -0.1; });
+    back.forEach(function (p) { h += '<line x1="' + cx + '" y1="' + cy + '" x2="' + p[0] + '" y2="' + p[1] + '" stroke="#c7cbe6" stroke-width="5" stroke-dasharray="4 3"/>' + C.ball(m[3], p[0], p[1], 15, true); });
+    front.forEach(function (p) { h += '<line x1="' + cx + '" y1="' + cy + '" x2="' + p[0] + '" y2="' + p[1] + '" stroke="#c7cbe6" stroke-width="6" stroke-linecap="round"/>'; });
+    h += C.ball(m[2], cx, cy, 22, true);
+    front.forEach(function (p) { h += C.ball(m[3], p[0], p[1], p[2] > 0.5 ? 19 : 17, true); });
+    return '<svg class="lewis" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="' + XSHAPE[nb + ',' + lp] + ' shape">' + h + '</svg>';
+  }
+  function low(x) { return x === 'T-shaped' ? x : x.toLowerCase(); }
+  function expProb(m) {
+    m = m || C.pick(EXP);
+    var tot = VALX[m[2]] + m[4] * VALX[m[3]], outer = m[4] * 6, left = tot - 2 * m[4] - outer, shape = XSHAPE[m[4] + ',' + m[5]], g = m[4] + m[5], polar = XPOLAR[shape];
+    var id = 'xp' + (++uid);
+    return { intro: '<p class="given-line">Find the shape of <b>' + C.fmt(m[0]) + '</b> (' + m[1] + '). The center can hold <b>more than 8</b> electrons.</p><div class="art center" id="' + id + '"></div>', steps: [
+      { type: 'num', label: 'Valence electrons:', q: 'Add up the valence electrons: 1 ' + m[2] + ' + ' + m[4] + ' ' + m[3] + '.', ans: tot, art: '<div class="valrow"><figure>' + C.valencePic(m[2], 120) + '<figcaption>' + m[2] + ' (' + VALX[m[2]] + ')</figcaption></figure><figure>' + C.valencePic(m[3], 120) + '<figcaption>' + m[4] + ' × ' + m[3] + ' (' + VALX[m[3]] + ' each)</figcaption></figure></div>',
+        hint: m[2] + ' has ' + VALX[m[2]] + '. Each ' + m[3] + ' has 7. ' + VALX[m[2]] + ' + ' + m[4] + ' × 7 = ?', why: VALX[m[2]] + ' + ' + m[4] + ' × 7 = <b>' + tot + '</b>.' },
+      { type: 'num', label: 'Left for the center:', q: 'Single bonds to each ' + m[3] + ' (2 each), then 6 more on each ' + m[3] + ' to fill it. How many are left over?', ans: left,
+        hint: tot + ' − ' + 2 * m[4] + ' (bonds) − ' + outer + ' (outer lone pairs) = ?', why: tot + ' − ' + 2 * m[4] + ' − ' + outer + ' = <b>' + left + '</b>' + (left ? ': they go on ' + m[2] + ' as ' + left / 2 + ' lone pair' + (left > 2 ? 's' : '') + '.' : '. Nothing extra.') },
+      { type: 'num', label: 'Electron groups:', q: 'Count the <b>electron groups</b> on ' + m[2] + ': bonded atoms + lone pairs.', ans: g,
+        hint: m[4] + ' bonded atoms + ' + m[5] + ' lone pair' + (m[5] === 1 ? '' : 's') + '.', why: m[4] + ' + ' + m[5] + ' = <b>' + g + ' groups</b>. That’s ' + 2 * g + ' electrons around ' + m[2] + ': an <b>expanded octet</b> (allowed from row 3 down).' },
+      { type: 'choice', label: 'Shape:', q: 'What is the shape? (Name it by the atoms only.)', cols: 2,
+        opts: C.opts(shape, Object.keys(XSHAPE).map(function (k) { return XSHAPE[k]; }).filter(function (x) { return x !== shape; }).sort(function () { return Math.random() - 0.5; }).slice(0, 3).map(function (x) { return { h: x, fb: 'Use the chart: ' + g + ' groups with ' + m[5] + ' lone pair' + (m[5] === 1 ? '' : 's') + '.' }; })),
+        hint: '5 groups: 0 lone pairs → trigonal bipyramidal, 1 → seesaw, 2 → T-shaped, 3 → linear. 6 groups: 0 → octahedral, 1 → square pyramidal, 2 → square planar.',
+        why: g + ' groups, ' + m[5] + ' lone pair' + (m[5] === 1 ? '' : 's') + ' → <b>' + low(shape) + '</b> (' + XANG[shape] + ').' + (g === 5 && m[5] ? ' Lone pairs take the roomy middle (equatorial) spots.' : ''),
+        after: function () { var el = document.getElementById(id); if (el) el.innerHTML = xModel(m); } },
+      { type: 'choice', label: 'Polarity:', q: 'All the outer atoms are ' + m[3] + '. Is the molecule polar or nonpolar?', cols: 2,
+        opts: C.opts(polar ? 'Polar' : 'Nonpolar', [{ h: polar ? 'Nonpolar' : 'Polar', fb: polar ? 'Look at the picture: the lone pair' + (m[5] > 1 ? 's' : '') + ' leave' + (m[5] > 1 ? '' : 's') + ' it lopsided.' : 'The lone pairs (if any) sit opposite each other, so everything balances.' }]),
+        hint: 'Look at the 3D picture. Is it the same on every side? Lone pairs opposite each other still balance.',
+        why: polar ? 'Lopsided → the pulls don’t cancel → <b>polar</b>.' : (m[5] ? 'The lone pairs sit opposite each other, and the atoms are evenly spread → <b>nonpolar</b>.' : 'Same atoms, evenly spread, no lone pairs → <b>nonpolar</b>.') }
+    ], done: '<div class="final">' + C.fmt(m[0]) + ': ' + low(shape) + ', ' + (polar ? 'polar' : 'nonpolar') + '</div>' };
+  }
+  var LMODE_KEY = 'aslcool-chem-lewis', lmode = 'oct'; try { lmode = localStorage.getItem(LMODE_KEY) || 'oct'; } catch (x) {}
   C.LEWIS = { MOLS: MOLS, model: model, shapeOf: shapeOf };
   var exN = 0, EX = ['H2O', 'CO2', 'NH3', 'CH4'];
   C.ACT_LEWIS = {
     id: 'lewis', title: 'Lewis Structures & Shapes', icon: '🔗', unit: [3], blurb: 'Count electrons, draw the Lewis structure, then find the shape and polarity.',
-    example: function () { var f = EX[exN++ % EX.length]; return prob(MOLS.filter(function (m) { return m[0] === f; })[0]); },
-    make: function () { return prob(C.pick(MOLS)); },
+    top: '<div class="chips" id="lwMode">' + [['oct', 'Octet (up to 4 groups)'], ['exp', '⚡ Expanded octets (5–6 groups)'], ['both', 'Both']].map(function (m) { return '<button class="chipbtn' + (m[0] === lmode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
+    example: function () { if (lmode === 'exp') return expProb(EXP[[2, 10, 3][exN++ % 3]]); var f = EX[exN++ % EX.length]; return prob(MOLS.filter(function (m) { return m[0] === f; })[0]); },
+    make: function () { var m = lmode === 'both' ? C.pick(['oct', 'oct', 'exp']) : lmode; return m === 'exp' ? expProb() : prob(C.pick(MOLS)); },
+    accelMake: function () { return expProb(); },
+    mount: function (stage) {
+      var b = stage.querySelector('#lwMode'); if (!b) return;
+      b.querySelectorAll('.chipbtn').forEach(function (x) { x.onclick = function () { lmode = x.dataset.v; try { localStorage.setItem(LMODE_KEY, lmode); } catch (y) {} b.querySelectorAll('.chipbtn').forEach(function (y) { y.classList.toggle('on', y === x); }); C.ACT_LEWIS.rerun(); }; });
+    },
     ref: '<details class="card help"><summary>Cheat sheet: Lewis structures and shapes</summary><ol>' +
       '<li>Add up the valence electrons (H 1, C 4, N 5, O 6, F and Cl 7).</li><li>Put the central atom in the middle (never H).</li>' +
       '<li>Single bonds to each outer atom, then fill outer atoms to 8 (H gets 2). Leftovers go on the center.</li>' +

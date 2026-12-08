@@ -30,7 +30,7 @@ h2{margin:0;font-size:20px}
 .review{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#d9466f,#8a5ee8 55%,#2f8fd6);color:#fff;border-radius:14px;padding:16px 18px;text-decoration:none;margin-bottom:14px}
 .review b{font-size:20px;display:block}
 .review span.big{font-size:34px}
-.review.r2{background:linear-gradient(135deg,#1f9d6b,#2f8fd6 55%,#8a5ee8)}
+.review.ra{background:linear-gradient(135deg,#b8860b,#e0a21a 50%,#f2668b);margin-top:12px}.review.r2{background:linear-gradient(135deg,#1f9d6b,#2f8fd6 55%,#8a5ee8)}
 .cylfig{margin:0;text-align:center}.cylfig figcaption{font-size:13px;color:var(--mute);font-weight:700;max-width:150px}.cylarrow{font-size:28px;color:var(--mute);align-self:center}
 .sem{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:18px 2px 8px}
 .units{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
@@ -167,7 +167,7 @@ h2{margin:0;font-size:20px}
 .ecl-c{display:flex;flex-direction:column;align-items:center;border:2px solid var(--bc);border-radius:10px;padding:4px 8px;opacity:.55;min-width:46px}
 .ecl-c b{font-size:17px;color:var(--bc)}.ecl-c small{font-size:11px;color:#a4aaca}.ecl-c.on{opacity:1;background:color-mix(in srgb,var(--bc) 18%,transparent)}
 .ecl-a{color:#a4aaca;font-weight:800}
-.howtip{display:block;margin-top:6px;font-weight:700;color:#cdbcff}.btn.showhow.glow{animation:howglow 1.2s ease-in-out 3}@keyframes howglow{0%,100%{box-shadow:0 4px 14px #0006}50%{box-shadow:0 0 0 6px #a685f288,0 0 22px #a685f2}}.avgtbl{border-collapse:collapse;margin:8px auto;font-size:17px}.avgtbl th,.avgtbl td{padding:6px 16px;border-bottom:1px solid #ffffff22;text-align:center}.avgtbl th{color:#a4aaca;font-size:14px}.walkrow{margin-top:8px}.btn.showhow{background:var(--purple);color:#140b2e;border:3px solid #fff3;font-weight:900;font-size:19px;padding:11px 20px;display:inline-flex;align-items:center;gap:10px;box-shadow:0 4px 14px #0006}.btn.showhow .q{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#140b2e;color:var(--purple);font-size:20px;font-weight:900}.fb .btn.showhow{font-size:17px}.actions:has(.showhow){align-items:center}.btn.walk{background:var(--purple);color:#140b2e;border-color:var(--purple);font-weight:800}
+.howtip{display:block;margin-top:6px;font-weight:700;color:#cdbcff}.btn.showhow.glow{animation:howglow 1.2s ease-in-out 3}@keyframes howglow{0%,100%{box-shadow:0 4px 14px #0006}50%{box-shadow:0 0 0 6px #a685f288,0 0 22px #a685f2}}.avgtbl{border-collapse:collapse;margin:8px auto;font-size:17px}.avgtbl th,.avgtbl td{padding:6px 16px;border-bottom:1px solid #ffffff22;text-align:center}.avgtbl th{color:#a4aaca;font-size:14px}.famcol{display:flex;flex-direction:column;align-items:center;gap:4px;margin:6px auto}.famchip{display:flex;gap:8px;align-items:baseline;border:2px solid #ffffff22;border-radius:10px;padding:4px 14px;min-width:150px}.famchip b{font-size:18px}.famchip small{color:#a4aaca}.famchip.fa{border-color:#f5c537;background:#f5c53722}.famchip.fb{border-color:#3ecf8e;background:#3ecf8e22}.rainbow{display:flex;max-width:460px;margin:8px auto 0;border-radius:10px;overflow:hidden}.rainbow span{flex:1;text-align:center;font-size:11px;font-weight:800;padding:6px 0;color:#111}.rainbow span:nth-child(1){background:#e0203f}.rainbow span:nth-child(2){background:#ff7a1f}.rainbow span:nth-child(3){background:#ffd21a}.rainbow span:nth-child(4){background:#7bd85b}.rainbow span:nth-child(5){background:#19c4b0}.rainbow span:nth-child(6){background:#3d7bff;color:#fff}.rainbow span:nth-child(7){background:#9b5cff;color:#fff}.walkrow{margin-top:8px}.btn.showhow{background:var(--purple);color:#140b2e;border:3px solid #fff3;font-weight:900;font-size:19px;padding:11px 20px;display:inline-flex;align-items:center;gap:10px;box-shadow:0 4px 14px #0006}.btn.showhow .q{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#140b2e;color:var(--purple);font-size:20px;font-weight:900}.fb .btn.showhow{font-size:17px}.actions:has(.showhow){align-items:center}.btn.walk{background:var(--purple);color:#140b2e;border-color:var(--purple);font-weight:800}
 .valrow{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center}.valrow figure{margin:0;text-align:center}.valrow figcaption{font-size:13px;color:var(--mute);font-weight:700}
 .given-line{font-size:18px;margin:4px 0 10px}
 .big{font-size:24px}
@@ -338,34 +338,34 @@ h2{margin:0;font-size:20px}
 <body>
 <header><a href="#/"><img class="hdrlogo" src="img/chem.png?v=3" alt=""><span><h1>Chemistry Practice</h1><span class="sub">Step-by-step help for Chem Prep</span></span></a><button class="ptbtn" id="ptBtn"><b>🧪</b><span>Periodic Table</span></button></header>
 <main id="stage"></main>
-<script src="core.js?v=17"></script>
-<script src="balance.js?v=17"></script>
-<script src="isotope.js?v=17"></script>
-<script src="names.js?v=17"></script>
-<script src="matter.js?v=17"></script>
-<script src="density.js?v=17"></script>
-<script src="ptable.js?v=17"></script>
-<script src="physchem.js?v=17"></script>
-<script src="ionmaker.js?v=17"></script>
-<script src="trends.js?v=17"></script>
-<script src="bonds.js?v=17"></script>
-<script src="lewis.js?v=17"></script>
-<script src="separate.js?v=17"></script>
-<script src="classify.js?v=17"></script>
-<script src="polarity.js?v=17"></script>
-<script src="imf.js?v=17"></script>
-<script src="rxtypes.js?v=17"></script>
-<script src="predict.js?v=17"></script>
-<script src="moles.js?v=17"></script>
-<script src="solbasics.js?v=17"></script>
-<script src="solcurves.js?v=17"></script>
-<script src="stoich.js?v=17"></script>
-<script src="acids.js?v=17"></script>
-<script src="ph.js?v=17"></script>
-<script src="gases.js?v=17"></script>
-<script src="econfig.js?v=17"></script>
-<script src="coulomb.js?v=17"></script>
-<script src="avgmass.js?v=17"></script>
+<script src="core.js?v=18"></script>
+<script src="balance.js?v=18"></script>
+<script src="isotope.js?v=18"></script>
+<script src="names.js?v=18"></script>
+<script src="matter.js?v=18"></script>
+<script src="density.js?v=18"></script>
+<script src="ptable.js?v=18"></script>
+<script src="physchem.js?v=18"></script>
+<script src="ionmaker.js?v=18"></script>
+<script src="trends.js?v=18"></script>
+<script src="bonds.js?v=18"></script>
+<script src="lewis.js?v=18"></script>
+<script src="separate.js?v=18"></script>
+<script src="classify.js?v=18"></script>
+<script src="polarity.js?v=18"></script>
+<script src="imf.js?v=18"></script>
+<script src="rxtypes.js?v=18"></script>
+<script src="predict.js?v=18"></script>
+<script src="moles.js?v=18"></script>
+<script src="solbasics.js?v=18"></script>
+<script src="solcurves.js?v=18"></script>
+<script src="stoich.js?v=18"></script>
+<script src="acids.js?v=18"></script>
+<script src="ph.js?v=18"></script>
+<script src="gases.js?v=18"></script>
+<script src="econfig.js?v=18"></script>
+<script src="coulomb.js?v=18"></script>
+<script src="avgmass.js?v=18"></script>
 
 <script>
 (function () {
@@ -400,7 +400,7 @@ h2{margin:0;font-size:20px}
     stoich: ['Mole ratios from the balanced equation', 'Mole to mole, then grams to grams across the mole bridge', 'Percent yield: actual ÷ theoretical × 100', 'Endothermic or exothermic, from clues and energy diagrams'],
     acids: ['Acid or base from properties and formulas', 'Strong vs. weak and concentrated vs. dilute, in zoomed-in particle pictures', 'Neutralization: acid + base → salt + water', 'Titration: M<sub>a</sub>V<sub>a</sub> = M<sub>b</sub>V<sub>b</sub>'],
     ph: ['pH from [H⁺] and pOH from [OH⁻]', 'pH + pOH = 14', 'Back from pH to [H⁺]', 'Read the pH scale: each step is 10 times'],
-    econfig: ['Fill 1s, 2s, 2p … in order on the ladder', 'Find the last sublevel from the s, p and d blocks', 'See it as orbital boxes and as Bohr rings', 'Noble gas shorthand like [Ne] 3s² 3p³', 'Ions: lose or gain electrons, end up like a noble gas'],
+    econfig: ['Fill 1s, 2s, 2p … in order on the ladder', 'Find the last sublevel from the s, p and d blocks', 'See it as orbital boxes and as Bohr rings', 'Noble gas shorthand like [Ne] 3s² 3p³', 'Ions: lose or gain electrons, end up like a noble gas', 'Break down 4p², and name the ion from its configuration', 'Flame tests: why each metal glows its own color'],
     avgmass: ['Guess first: the most common isotope pulls the average its way', 'Percent → decimal, mass × decimal, add', 'See the isotopes on a number line, sized by how common they are', 'Find a missing percent with x and 1 − x'],
     coulomb: ['F = k·q₁·q₂ / d²: charges pull, distance weakens', 'Inside the atom: why atoms shrink across a row and grow down a group', 'Why metals get more reactive going down and nonmetals going up', 'Ion pairs: bigger charges and smaller ions → higher melting point', 'What happens when you double the charge or the distance'],
     gases: ['Watch what gas particles do in a cylinder with a piston', 'Direct or inverse, from real-life examples and graphs', 'Boyle, Charles, Gay-Lussac and combined gas law problems', 'Always change °C to kelvin first'],
@@ -412,7 +412,7 @@ h2{margin:0;font-size:20px}
   var UNITS = [
     { sem: 1, n: 1, img: 'img/u1.png?v=3', name: 'Atoms & Matter', t: 'Classify matter, physical and chemical changes, density, parts of an atom', acts: [['matter', '1.1'], ['separate', '1.1–1.2'], ['physchem', '1.2'], ['density', '1.2'], ['isotope', '1.3'], ['avgmass', '1.3', 1]], soon: [] },
     { sem: 1, n: 2, img: 'img/u2.png?v=3', name: 'Periodic Table & Ions', t: 'Ions, groups and periods, metals and nonmetals, trends', acts: [['ionmaker', '2.1'], ['isotope', '2.1 ions'], ['ptable', '2.2'], ['classify', '2.2'], ['trends', '2.3'], ['econfig', '1.4, 2.1', 1], ['coulomb', '2.2', 1]], soon: [] },
-    { sem: 1, n: 3, img: 'img/u3.png?v=3', name: 'Covalent Compounds', t: 'Naming, bond polarity, Lewis dot structures, shapes, intermolecular forces', acts: [['names', '3.1'], ['polarity', '3.1 (⚡ 3.3)'], ['lewis', '3.2'], ['imf', '3.3 (⚡ 3.4)']], soon: [] },
+    { sem: 1, n: 3, img: 'img/u3.png?v=3', name: 'Covalent Compounds', t: 'Naming, bond polarity, Lewis dot structures, shapes, intermolecular forces', acts: [['names', '3.1'], ['polarity', '3.1 (⚡ 3.3)'], ['lewis', '3.2 (⚡ 5–6 groups)'], ['imf', '3.3 (⚡ 3.4)']], soon: [] },
     { sem: 1, n: 4, img: 'img/u4.png?v=3', name: 'Ionic & Metallic Bonding', t: 'Ionic formulas and names, properties of each bond type', acts: [['names', '4.1'], ['bonds', '4.2–4.3'], ['coulomb', '4.2', 1]], soon: [] },
     { sem: 2, n: 5, img: 'img/u5.png?v=3', name: 'Chemical Reactions', t: 'Types of reactions, predicting products, balancing', acts: [['rxtypes', '5.1'], ['predict', '5.2 (⚡ more)'], ['balance', '5.3']], soon: [] },
     { sem: 2, n: 6, img: 'img/u6.png?v=4', name: 'Solutions & Moles', t: 'Solubility, molar mass, moles, molarity, dilution', acts: [['solbasics', '6.1'], ['solcurves', '6.2'], ['moles', '6.3']], soon: [] },
@@ -434,8 +434,9 @@ h2{margin:0;font-size:20px}
       '<a class="review r2" href="#/review2"><span class="big">🏁</span><span><b>Semester 2 Final Review</b>A mix of the activities from Units 5–9</span></a>' +
       '<details class="card accelcard"><summary><b>⚡ In Chem Accel?</b> Same units, faster pace, a few extra skills.</summary><ul>' +
       '<li>Accel covers Units 1–5 in Semester 1 (reactions before winter break), then Units 6–9 in Semester 2.</li>' +
-      '<li>Extra Accel skills here: <a href="#/avgmass">⚖️ Average Atomic Mass</a>, <a href="#/econfig">🪜 Electron Configurations</a>, <a href="#/coulomb">🧲 Coulomb’s Law</a>, and ⚡ buttons inside <a href="#/polarity">🌓 Bond Polarity</a> (whole molecule), <a href="#/imf">💧 Intermolecular Forces</a> (liquids, cohesion and adhesion) and <a href="#/predict">🔮 Predict the Products</a> (synthesis, decomposition, combustion with states).</li>' +
-      '<li>Look for the ⚡ Accel tag on the unit pages.</li></ul></details>';
+      '<li>Extra Accel activities: <a href="#/avgmass">⚖️ Average Atomic Mass</a>, <a href="#/econfig">🪜 Electron Configurations</a> (with flame tests) and <a href="#/coulomb">🧲 Coulomb’s Law</a>.</li>' +
+      '<li>⚡ buttons inside: <a href="#/trends">📈 Trend Ranker</a> (best replacement), <a href="#/lewis">🔗 Lewis Structures</a> (expanded octets), <a href="#/polarity">🌓 Bond Polarity</a> (whole molecule), <a href="#/imf">💧 Intermolecular Forces</a> (liquids, cohesion), <a href="#/names">🧪 Formula & Name Builder</a> (-ite ions, acetate, Mn, Cr), <a href="#/bonds">🔍 Bond Type Detective</a> (explain with the model) and <a href="#/predict">🔮 Predict the Products</a> (synthesis, decomposition, combustion).</li>' +
+      '<li>Look for the ⚡ Accel tag on the unit pages.</li></ul><a class="review ra" href="#/reviewa"><span class="big">⚡</span><span><b>Accel Semester 1 Final Review</b>Units 1–5 mixed, with the Accel skills</span></a></details>';
     [1, 2].forEach(function (sem) {
       h += '<div class="sem">Semester ' + sem + '</div><div class="utiles">';
       UNITS.filter(function (u) { return u.sem === sem; }).forEach(function (u) {
@@ -474,6 +475,16 @@ h2{margin:0;font-size:20px}
     example: function () { return C.pick([C.ACT_RXTYPES, C.ACT_PREDICT, C.ACT_MOLES, C.ACT_SOLBASICS, C.ACT_SOLCURVES, C.ACT_STOICH, C.ACT_ACIDS, C.ACT_PH, C.ACT_GASES]).example(); },
     make: function () { return C.pick([C.ACT_RXTYPES, C.ACT_PREDICT, C.ACT_PREDICT, C.ACT_MOLES, C.ACT_MOLES, C.ACT_SOLBASICS, C.ACT_SOLCURVES, C.ACT_STOICH, C.ACT_STOICH, C.ACT_ACIDS, C.ACT_PH, C.ACT_GASES, C.ACT_GASES]).make(); }
   };
+  var REVIEWA = {
+    id: 'reviewa', title: '⚡ Accel Semester 1 Review', icon: '⚡', blurb: 'Chem Accel’s Semester 1 final covers Units 1–5. A random mix of all of it, with the extra Accel skills.',
+    example: function () { return C.pick([C.ACT_AVGMASS, C.ACT_ECONFIG, C.ACT_COULOMB, C.ACT_LEWIS, C.ACT_PREDICT]).example(); },
+    make: function () {
+      var plain = [C.ACT_MATTER, C.ACT_ISOTOPE, C.ACT_CLASSIFY, C.ACT_TRENDS, C.ACT_NAMES, C.ACT_LEWIS, C.ACT_POLARITY, C.ACT_IMF, C.ACT_BONDS, C.ACT_RXTYPES, C.ACT_PREDICT];
+      var acc = [C.ACT_AVGMASS, C.ACT_ECONFIG, C.ACT_ECONFIG, C.ACT_COULOMB, C.ACT_LEWIS, C.ACT_PREDICT, C.ACT_POLARITY, C.ACT_IMF, C.ACT_TRENDS, C.ACT_BONDS, C.ACT_NAMES];
+      if (Math.random() < 0.55) { var a = C.pick(acc); return a.accelMake ? a.accelMake() : a.make(); }
+      return C.pick(plain).make();
+    }
+  };
   function route() {
     var p = (location.hash.replace(/^#\/?/, '') || '').split('/');
     window.scrollTo(0, 0);
@@ -483,6 +494,7 @@ h2{margin:0;font-size:20px}
     if (p[0] === 'unit') return unitPage(parseInt(p[1], 10));
     if (p[0] === 'review') return C.activity(stage, REVIEW, 'go');
     if (p[0] === 'review2') return C.activity(stage, REVIEW2, 'go');
+    if (p[0] === 'reviewa') return C.activity(stage, REVIEWA, 'go');
     if (A[p[0]]) return C.activity(stage, A[p[0]]);
     home();
   }

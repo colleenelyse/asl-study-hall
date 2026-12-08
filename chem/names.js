@@ -19,7 +19,13 @@
     { s: 'O', n: 'oxide', el: 'oxygen', q: -2, g: 'Oxygen is in group 16, so it gains 2 electrons' }, { s: 'S', n: 'sulfide', el: 'sulfur', q: -2, g: 'Sulfur is in group 16, so it gains 2 electrons' },
     { s: 'N', n: 'nitride', el: 'nitrogen', q: -3, g: 'Nitrogen is in group 15, so it gains 3 electrons' }, { s: 'P', n: 'phosphide', el: 'phosphorus', q: -3, g: 'Phosphorus is in group 15, so it gains 3 electrons' },
     { s: 'OH', n: 'hydroxide', q: -1, poly: 1 }, { s: 'NO3', n: 'nitrate', q: -1, poly: 1 }, { s: 'SO4', n: 'sulfate', q: -2, poly: 1 }, { s: 'CO3', n: 'carbonate', q: -2, poly: 1 }, { s: 'PO4', n: 'phosphate', q: -3, poly: 1 }];
-  var FAKE = { NO3: ['NO2', 'N'], SO4: ['SO3', 'S'], CO3: ['CO2', 'C'], PO4: ['PO3', 'P'], OH: ['O', 'H'] };      // look-alikes students mix up
+  /* Accel 3.5/4.1 extras: more ions, -ite ions, acetate, more metals with Roman numerals */
+  var ACC_CAT = [{ s: 'Rb', n: 'rubidium', q: 1, g: 'Rubidium is in group 1, so it loses 1 electron' }, { s: 'Sr', n: 'strontium', q: 2, g: 'Strontium is in group 2, so it loses 2 electrons' },
+    { s: 'Cr', n: 'chromium', q: [2, 3], tm: 1 }, { s: 'Mn', n: 'manganese', q: [2, 3, 4], tm: 1 }];
+  var ACC_AN = [{ s: 'NO2', n: 'nitrite', q: -1, poly: 1 }, { s: 'SO3', n: 'sulfite', q: -2, poly: 1 }, { s: 'PO3', n: 'phosphite', q: -3, poly: 1 }, { s: 'C2H3O2', n: 'acetate', q: -1, poly: 1 },
+    { s: 'Se', n: 'selenide', el: 'selenium', q: -2, g: 'Selenium is in group 16, so it gains 2 electrons' }];
+  var ALLAN = AN.concat(ACC_AN);
+  var FAKE = { NO2: ['NO3', 'N'], SO3: ['SO4', 'S'], PO3: ['PO4', 'P'], C2H3O2: ['CO3', 'OH'], NO3: ['NO2', 'N'], SO4: ['SO3', 'S'], CO3: ['CO2', 'C'], PO4: ['PO3', 'P'], OH: ['O', 'H'] };      // look-alikes students mix up
   var COV = [['C', 1, 'O', 1], ['C', 1, 'O', 2], ['N', 2, 'O', 1], ['N', 1, 'O', 1], ['N', 1, 'O', 2], ['N', 2, 'O', 3], ['N', 2, 'O', 4], ['N', 2, 'O', 5], ['S', 1, 'O', 2], ['S', 1, 'O', 3],
     ['C', 1, 'Cl', 4], ['P', 1, 'Cl', 3], ['P', 1, 'Cl', 5], ['S', 1, 'F', 6], ['P', 2, 'O', 5], ['Si', 1, 'O', 2], ['C', 1, 'S', 2], ['N', 1, 'F', 3], ['B', 1, 'F', 3], ['Cl', 2, 'O', 7],
     ['I', 1, 'F', 7], ['Xe', 1, 'F', 4], ['O', 1, 'F', 2], ['Si', 1, 'Cl', 4], ['P', 4, 'O', 10], ['P', 1, 'Br', 3], ['C', 1, 'Br', 4], ['B', 1, 'Cl', 3], ['N', 2, 'F', 4], ['S', 2, 'Cl', 2]];
@@ -44,11 +50,11 @@
   }
 
   /* ---------- ionic ---------- */
-  function ionic(dir, mixed) {
-    var cat, an, q, tries = 0;
+  function ionic(dir, mixed, acc) {
+    var cat, an, q, tries = 0, cats = acc ? CAT.concat(ACC_CAT) : CAT, ans = acc ? ALLAN : AN;
     do {
-      cat = C.pick(CAT); an = C.pick(AN); q = Array.isArray(cat.q) ? C.pick(cat.q) : cat.q; tries++;
-    } while (tries < 50 && (
+      cat = C.pick(cats); an = C.pick(ans); q = Array.isArray(cat.q) ? C.pick(cat.q) : cat.q; tries++;
+    } while (tries < 80 && ((acc && ACC_CAT.indexOf(cat) < 0 && ACC_AN.indexOf(an) < 0) ||
       (an.s === 'N' || an.s === 'P') && (cat.tm || cat.poly || cat.s === 'Ag') ||
       q === 4 && (an.poly || an.q === -3) || (cat.s === 'Ag' && an.s === 'OH') || ((cat.s === 'Al' || (cat.s === 'Fe' && q === 3) || cat.s === 'Co') && an.s === 'CO3') ||
       (cat.s === 'NH4' && (an.s === 'OH')) || (cat.s === 'Cu' && q === 1 && an.poly)));
@@ -90,8 +96,8 @@
     /* formula -> name */
     if (mixed) steps.push(typeStep(true, C.fmt(f), parts));
     steps.push({ type: 'choice', label: 'Negative ion:', q: 'What is the <b>negative ion</b> in ' + C.fmt(f) + '? (Start with this one: its charge never changes.)', cols: 2, show: ionTxt(an.s, an.q) + ' ' + an.n,
-      opts: C.opts(ionTxt(an.s, an.q) + ' ' + an.n, an.poly ? FAKE[an.s].map(function (x, i) { var real = AN.filter(function (z) { return z.s === x; })[0]; return { h: ionTxt(x, real ? real.q : an.q) + ' ' + (real ? real.n : C.NAMES[x] || x), fb: 'Look for the whole group of atoms in ( ) or after the metal: ' + C.fmt(an.s) + '.' }; })
-        .concat([{ h: ionTxt(an.s, an.q) + ' ' + an.n.replace(/ate$/, 'ite').replace(/ide$/, 'ite'), fb: '-ate and -ite are different ions. Check your polyatomic ion list.' }])
+      opts: C.opts(ionTxt(an.s, an.q) + ' ' + an.n, an.poly ? FAKE[an.s].map(function (x, i) { var real = ALLAN.filter(function (z) { return z.s === x; })[0]; return { h: ionTxt(x, real ? real.q : an.q) + ' ' + (real ? real.n : C.NAMES[x] || x), fb: 'Look for the whole group of atoms in ( ) or after the metal: ' + C.fmt(an.s) + '.' }; })
+        .concat([{ h: ionTxt(an.s, an.q) + ' ' + (/ite$/.test(an.n) ? an.n.replace(/ite$/, 'ate') : an.n.replace(/ate$/, 'ite').replace(/ide$/, 'ite')), fb: '-ate and -ite are different ions. Check your polyatomic ion list.' }])
         : [{ h: ionTxt(an.s, an.q) + ' ' + an.el, fb: 'As an ion, ' + an.el + ' gets the ending <b>-ide</b>.' }, { h: ionTxt(an.s, -an.q) + ' ' + an.n, fb: 'Nonmetal ions are negative.' }]),
       hint: an.poly ? 'Is there a group of atoms (often in parentheses)? That’s a polyatomic ion. Find its name on your list.' : 'A single nonmetal at the end gets the ending -ide.', why: anWhy });
     if (cat.tm) {
@@ -188,11 +194,12 @@
     function () { return covalent('toN', false, ['P', 1, 'Cl', 5]); }];
   C.ACT_NAMES = {
     id: 'names', title: 'Formula & Name Builder', icon: '🧪', unit: [3, 4], blurb: 'Ionic and covalent compounds: name → formula and formula → name.',
-    top: '<div class="chips" id="nmMode">' + [['mix', 'Mixed (tell ionic from covalent)'], ['ion', 'Ionic only (4.1)'], ['cov', 'Covalent only (3.1)']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
+    accelMake: function () { return ionic(Math.random() < 0.5 ? 'toF' : 'toN', false, true); },
+    top: '<div class="chips" id="nmMode">' + [['mix', 'Mixed (tell ionic from covalent)'], ['ion', 'Ionic only (4.1)'], ['cov', 'Covalent only (3.1)'], ['acc', '⚡ More ions: -ite, acetate, Mn, Cr']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return EXAMPLES[exN++ % EXAMPLES.length](); },
     make: function () {
-      var dir = Math.random() < 0.5 ? 'toF' : 'toN', mixed = mode === 'mix', ionicOne = mode === 'ion' || (mode === 'mix' && Math.random() < 0.6);
-      return ionicOne ? ionic(dir, mixed) : covalent(dir, mixed);
+      var dir = Math.random() < 0.5 ? 'toF' : 'toN', mixed = mode === 'mix', ionicOne = mode === 'ion' || mode === 'acc' || (mode === 'mix' && Math.random() < 0.6);
+      return ionicOne ? ionic(dir, mixed, mode === 'acc') : covalent(dir, mixed);
     },
     mount: function (stage) {
       var box = stage.querySelector('#nmMode'); if (!box) return;

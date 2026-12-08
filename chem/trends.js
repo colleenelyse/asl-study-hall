@@ -124,13 +124,35 @@
     }
     draw();
   }
+  /* ---------- Accel 2.3: the best replacement (same family, one step more or less reactive) ---------- */
+  var FAMS = [['Li', 'Na', 'K', 'Rb', 'Cs'], ['Be', 'Mg', 'Ca', 'Sr', 'Ba'], ['F', 'Cl', 'Br', 'I'], ['O', 'S', 'Se', 'Te']];
+  function famCol(fam, a, ans, show) {
+    return '<div class="famcol">' + fam.map(function (s) { return '<span class="famchip' + (s === a ? ' fa' : show && s === ans ? ' fb' : '') + '"><b>' + s + '</b><small>' + C.ptBy[s].n + '</small></span>'; }).join('') + '</div>';
+  }
+  function replProb(fam, i, more) {
+    if (!fam) { fam = C.pick(FAMS); more = Math.random() < 0.5; do { i = Math.floor(Math.random() * fam.length); } while (!fam[i + ((fam === FAMS[0] || fam === FAMS[1]) === more ? 1 : -1)]); }
+    var a = fam[i], metal = C.ptBy[a].g <= 2, dir = metal === more ? 1 : -1, ans = fam[i + dir], word = more ? 'more' : 'less';
+    var row = C.PT.filter(function (x) { return x.per === C.ptBy[a].per && x.g && Math.abs(x.g - C.ptBy[a].g) === 1; }).map(function (x) { return x.s; });
+    return { intro: '<p class="given-line">Find the best replacement: an element in the same family that is <b>' + word + ' reactive than ' + C.ptBy[a].n + ' (' + a + ')</b>.</p>', steps: [
+      { type: 'choice', label: 'Metal?', q: 'Is ' + a + ' a metal or a nonmetal?', cols: 2, opts: C.opts(metal ? 'Metal' : 'Nonmetal', [{ h: metal ? 'Nonmetal' : 'Metal', fb: 'Groups 1 and 2 are metals. Groups 16 and 17 are nonmetals.' }]),
+        hint: 'Left side (groups 1–2) = metals. Right side (groups 16–17) = nonmetals.', why: a + ' is in group ' + C.ptBy[a].g + ' → <b>' + (metal ? 'metal' : 'nonmetal') + '</b>.' },
+      { type: 'choice', label: 'Which way?', q: 'Which way in the family gets <b>more</b> reactive for a ' + (metal ? 'metal' : 'nonmetal') + '?', cols: 2, art: famCol(fam, a),
+        opts: C.opts(metal ? 'Down' : 'Up', [{ h: metal ? 'Up' : 'Down', fb: metal ? 'Metals LOSE electrons. Lower down, the outer electron is farther away and easier to lose.' : 'Nonmetals GAIN electrons. Higher up, the nucleus is closer and pulls new electrons in harder.' }]),
+        hint: 'Metals lose electrons: easiest at the bottom (far from the nucleus). Nonmetals gain electrons: easiest at the top (strong pull).',
+        why: metal ? 'Metals get more reactive going <b>down</b>.' : 'Nonmetals get more reactive going <b>up</b>.' },
+      { type: 'choice', label: 'Replacement:', q: 'So which element is <b>' + word + '</b> reactive than ' + a + '? (Stay in the same family, one step.)', cols: 4, art: famCol(fam, a),
+        opts: C.opts(ans, [fam[i - dir]].concat(row).filter(Boolean).map(function (s) { return { h: s, fb: s === fam[i - dir] ? 'That way is ' + (more ? 'LESS' : 'MORE') + ' reactive.' : 'A replacement has to be in the same family (column), so it acts alike.' }; })),
+        hint: (more ? 'More' : 'Less') + ' reactive → go ' + ((dir === 1) ? 'down' : 'up') + ' one in the same column.', why: 'One ' + (dir === 1 ? 'down' : 'up') + ' from ' + a + ': <b>' + ans + '</b> (' + C.ptBy[ans].n + ').' }
+    ], done: '<div class="final">' + word.charAt(0).toUpperCase() + word.slice(1) + ' reactive than ' + a + ': ' + ans + '</div>' + famCol(fam, a, ans, true) };
+  }
   var MODE_KEY = 'aslcool-chem-trends', mode = 'mix'; try { mode = localStorage.getItem(MODE_KEY) || 'mix'; } catch (e) {}
   var exN = 0, EX = [function () { return prob('rad', 'across', ['Na', 'P', 'Cl']); }, function () { return prob('en', 'down', ['F', 'Cl', 'I']); }, function () { return prob('ie', 'across', ['Li', 'C', 'F']); }, function () { return reactProb('down', ['Li', 'Na', 'K']); }, function () { return reactProb('down', ['F', 'Cl', 'Br']); }];
   C.ACT_TRENDS = {
     id: 'trends', title: 'Trend Ranker', icon: '📈', unit: [2], blurb: 'Rank elements by atomic radius, electronegativity, ionization energy or reactivity, and say why.',
-    top: '<div class="chips" id="trMode">' + [['mix', 'Mixed'], ['rad', 'Atomic radius'], ['en', 'Electronegativity'], ['ie', 'Ionization energy'], ['react', 'Reactivity']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
-    example: function () { return EX[exN++ % EX.length](); },
-    make: function () { var tk = mode === 'mix' ? C.pick(['rad', 'rad', 'en', 'ie', 'react', 'react']) : mode, how = C.pick(['down', 'across']); return tk === 'react' ? reactProb(how) : prob(tk, how); },
+    accelMake: function () { return replProb(); },
+    top: '<div class="chips" id="trMode">' + [['mix', 'Mixed'], ['rad', 'Atomic radius'], ['en', 'Electronegativity'], ['ie', 'Ionization energy'], ['react', 'Reactivity'], ['repl', '⚡ Best replacement']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
+    example: function () { return mode === 'repl' ? replProb(FAMS[2], 2, true) : EX[exN++ % EX.length](); },
+    make: function () { var tk = mode === 'mix' ? C.pick(['rad', 'rad', 'en', 'ie', 'react', 'react']) : mode, how = C.pick(['down', 'across']); return tk === 'repl' ? replProb() : tk === 'react' ? reactProb(how) : prob(tk, how); },
     mount: function (stage) {
       var b = stage.querySelector('#trMode'); if (!b) return;
       b.querySelectorAll('.chipbtn').forEach(function (x) { x.onclick = function () { mode = x.dataset.v; try { localStorage.setItem(MODE_KEY, mode); } catch (e) {} b.querySelectorAll('.chipbtn').forEach(function (y) { y.classList.toggle('on', y === x); }); C.ACT_TRENDS.rerun(); }; });

@@ -233,6 +233,7 @@
   var EXA = [function () { return synth('Al', 'O'); }, function () { return decomp('Ca', 'CO3'); }, function () { return comb(FUELS[2]); }, function () { return comb(FUELS[1]); }], exA = 0;
   C.ACT_PREDICT = {
     id: 'predict', title: 'Predict the Products', icon: '🔮', unit: [5],
+    accelMake: function () { return C.pick([synth, decomp, comb, dr, srMetal])(); },
     blurb: 'Single replacement with the activity series, double replacement with the solubility rules. Or no reaction! Accel (⚡): synthesis, decomposition and combustion, with states.',
     top: '<div class="chips" id="prMode">' + [['mix', 'Mixed'], ['sr', 'Single replacement'], ['dr', 'Double replacement'], ['syn', '⚡ Synthesis'], ['dec', '⚡ Decomposition'], ['comb', '⚡ Combustion'], ['all', '⚡ All five']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return ['syn', 'dec', 'comb', 'all'].indexOf(mode) >= 0 ? EXA[exA++ % EXA.length]() : EX[exN++ % EX.length](); },

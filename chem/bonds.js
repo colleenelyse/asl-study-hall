@@ -84,14 +84,66 @@
       done: '<div class="final">' + BT[k] + ' bonding</div>'
     };
   }
+  /* ---------- Accel 4.2: explain the properties with the bonding models ---------- */
+  function lattice(k, shift, e) {
+    var W = 290, H = 200, h = '<rect x="2" y="2" width="' + (W - 4) + '" height="' + (H - 4) + '" rx="14" fill="#151833" stroke="#5d6390" stroke-width="3"/>';
+    function ion(x, y, rr, fill, t) { return '<circle cx="' + x + '" cy="' + y + '" r="' + rr + '" fill="' + fill + '" stroke="rgba(0,0,0,.4)"/><text x="' + x + '" y="' + (y + rr * 0.4) + '" text-anchor="middle" font-size="' + rr * 1.1 + '" font-weight="900" fill="#fff" font-family="system-ui,sans-serif">' + t + '</text>'; }
+    for (var row = 0; row < 4; row++) for (var c = 0; c < 6; c++) {
+      var x = 40 + c * 38 + (shift && row < 2 ? 38 : 0), y = 40 + row * 40;
+      if (k === 'i') h += (row + c) % 2 ? ion(x, y, 16, '#22a35a', '−') : ion(x, y, 10, '#e8456f', '+');
+      else h += ion(x, y, 14, '#8a94b8', '+');
+    }
+    if (k === 'm') { var seed = 7; for (var i = 0; i < 30; i++) { seed = (seed * 37 + 11) % 101; var ex = 14 + (seed * 2.7) % (W - 28), ey = 14 + ((seed * 13) % 97) / 97 * (H - 28); h += '<circle cx="' + ex.toFixed(0) + '" cy="' + ey.toFixed(0) + '" r="4" fill="#4ab0f5"/>'; } }
+    if (shift) {
+      h += '<line x1="12" y1="98" x2="' + (W - 12) + '" y2="98" stroke="#f5c537" stroke-width="2" stroke-dasharray="5 4"/>';
+      if (k === 'i') for (var c2 = 0; c2 < 5; c2++) h += '<text x="' + (78 + c2 * 38) + '' + '" y="104" text-anchor="middle" font-size="18" font-weight="900" fill="#ff4d4d">✕</text>';
+      else h += '<text x="' + (W / 2) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="12" font-weight="800" fill="#3ecf8e">electrons slide along too</text>';
+    }
+    if (shift === 0) h += '<text x="18" y="26" font-size="20">🔨</text><line x1="40" y1="20" x2="80" y2="20" stroke="#f5c537" stroke-width="4" stroke-linecap="round"/><polygon points="90,20 78,13 78,27" fill="#f5c537"/>';
+    if (e) h += e;
+    return '<svg class="pbox" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width:100%;height:auto" role="img" aria-label="ions in a crystal">' + h + '</svg>';
+  }
+  var MODELQ = [
+    function () { return { intro: '<p class="given-line">Hit an <b>ionic</b> crystal (like salt) with a hammer. Use the model to explain what happens.</p><div class="art center valrow"><figure>' + lattice('i', 0) + '<figcaption>Before: the top layers get pushed →</figcaption></figure></div>', steps: [
+      { type: 'choice', label: 'After the push:', q: 'The top layers slide over by one ion. Now what lines up across the yellow line?', cols: 1, art: lattice('i', true),
+        opts: C.opts('+ next to + and − next to −', [{ h: '+ next to −, like before', fb: 'Look straight across the dashed line. Before, every + touched a −. After sliding one spot, what sits on each + now?' }, { h: 'Nothing changes', fb: 'Compare the two pictures across the dashed line.' }]),
+        hint: 'Look at the ions right above and below the dashed line. Same charges or opposite?', why: 'After the slide, <b>+ sits on + and − sits on −</b> (the red ✕ marks).' },
+      { type: 'choice', label: 'So:', q: 'Like charges push apart. What happens to the crystal?', cols: 1,
+        opts: C.opts('It shatters: ionic solids are brittle', [{ h: 'It bends: ionic solids are malleable', fb: 'Like charges repel. Does that hold the layers together or push them apart?' }, { h: 'It melts', fb: 'A hammer tap doesn’t add enough heat. Think about the charges.' }]),
+        hint: 'Same charges repel.', why: 'The layers <b>repel</b> and split apart: ionic solids are <b>brittle</b>.' }
+    ], done: '<div class="final">Ionic: brittle. A slide lines up like charges, which repel.</div>' }; },
+    function () { return { intro: '<p class="given-line">Hit a <b>metal</b> with a hammer. Use the model to explain what happens.</p><div class="art center valrow"><figure>' + lattice('m', 0) + '<figcaption>Before: + metal ions in a sea of electrons</figcaption></figure></div>', steps: [
+      { type: 'choice', label: 'After the push:', q: 'The top layers slide over. What is between the + ions now?', cols: 1, art: lattice('m', true),
+        opts: C.opts('Still the sea of electrons: they move along with them', [{ h: 'Nothing: the + ions now touch and repel', fb: 'The electrons are free to move. Where do they go when the layers slide?' }, { h: 'Negative ions', fb: 'Metals don’t have negative ions. Look for the blue electrons.' }]),
+        hint: 'The blue electrons are free to move anywhere.', why: 'The free electrons flow right along, so they <b>stay between the + ions</b> and keep holding them.' },
+      { type: 'choice', label: 'So:', q: 'What happens to the metal?', cols: 1,
+        opts: C.opts('It bends: metals are malleable', [{ h: 'It shatters: metals are brittle', fb: 'Nothing lines up to repel. The electron sea keeps holding the ions in their new spots.' }, { h: 'It dissolves', fb: 'Think about the hammer and the electron sea.' }]),
+        hint: 'Is there anything that repels after the slide?', why: 'No repulsion, so the shape just changes: metals are <b>malleable</b> (and ductile).' }
+    ], done: '<div class="final">Metallic: malleable. The electron sea moves with the ions.</div>' }; },
+    function () { var k = C.pick(['i', 'm']); return { intro: '<p class="given-line">Does a solid <b>' + (k === 'i' ? 'ionic compound' : 'metal') + '</b> conduct electricity? Use the model.</p><div class="art center">' + lattice(k) + '</div>', steps: [
+      { type: 'choice', label: 'Moving charges:', q: 'To conduct, charged particles must be able to <b>move</b>. In this solid, what charged particles can move?', cols: 1,
+        opts: C.opts(k === 'i' ? 'None: the ions are locked in place' : 'The electrons in the sea', [{ h: k === 'i' ? 'The + and − ions' : 'The + metal ions', fb: k === 'i' ? 'They are charged, but in a solid crystal they are stuck in their spots.' : 'The + ions are stuck in place. What else is charged and free?' }, { h: k === 'i' ? 'Free electrons' : 'Nothing moves', fb: k === 'i' ? 'Ionic solids have no free electrons: they were given to the nonmetal.' : 'Look at the blue electrons.' }]),
+        hint: 'Charged AND free to move. In a solid, ions can’t move. Electrons in a metal can.', why: k === 'i' ? 'Every ion is charged, but they are <b>locked in the crystal</b>.' : 'The <b>electrons</b> are charged and free to flow.' },
+      { type: 'choice', label: 'Conducts?', q: 'So does it conduct as a solid?', cols: 2, opts: C.opts(k === 'i' ? 'No' : 'Yes', [{ h: k === 'i' ? 'Yes' : 'No', fb: 'Moving charges = conducting.' }]), hint: 'Moving charges → conducts.', why: k === 'i' ? 'No moving charges → <b>does not conduct</b> (until it melts or dissolves).' : 'Moving electrons → <b>conducts</b>.' }
+    ], done: '<div class="final">' + (k === 'i' ? 'Solid ionic: no (ions stuck)' : 'Solid metal: yes (electrons move)') + '</div>' }; },
+    function () { return { intro: '<p class="given-line">Salt (NaCl) dissolves in water. Does the salt water conduct? Use the model.</p>', steps: [
+      { type: 'choice', label: 'Dissolving:', q: 'Water is polar. Which end of a water molecule pulls on the <b>negative</b> Cl⁻ ions?', cols: 2,
+        opts: C.opts('The δ+ end (the H side)', [{ h: 'The δ− end (the O side)', fb: 'Opposites attract. A negative ion is pulled by the positive end.' }]), hint: 'Opposites attract.', why: 'The <b>δ+ H side</b> of water grabs Cl⁻, and the δ− O side grabs Na⁺, pulling the ions out of the crystal.' },
+      { type: 'choice', label: 'Conducts?', q: 'Now the Na⁺ and Cl⁻ ions are spread through the water. Does it conduct?', cols: 1,
+        opts: C.opts('Yes: the ions are charged and can move now', [{ h: 'No: ions never conduct', fb: 'Solid ions can’t move. Dissolved ions can.' }, { h: 'No: water blocks electricity', fb: 'Pure water barely conducts, but the free ions carry the current.' }]),
+        hint: 'Charged + free to move = conducts.', why: 'Dissolved ions are <b>free to move</b>, so the solution <b>conducts</b>. That is why ionic compounds are electrolytes.' }
+    ], done: '<div class="final">Dissolved ionic: conducts (ions move)</div>' }; }
+  ];
   var MODE_KEY = 'aslcool-chem-bonds', mode = 'mix'; try { mode = localStorage.getItem(MODE_KEY) || 'mix'; } catch (e) {}
   var exN = 0, EX = [function () { return formulaProb(SUBS[0]); }, function () { return labProb('c'); }, function () { return picProb('m'); }];
   C.ACT_BONDS = {
     id: 'bonds', title: 'Bond Type Detective', icon: '🔍', unit: [4], blurb: 'Ionic, covalent or metallic? Decide from the formula, from lab clues, or from a particle picture.',
-    top: '<div class="chips" id="bdMode">' + [['mix', 'Mixed'], ['f', 'From the formula'], ['lab', 'Lab clues'], ['pic', 'Particle pictures']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
-    example: function () { return EX[exN++ % EX.length](); },
+    accelMake: function () { return C.pick(MODELQ)(); },
+    top: '<div class="chips" id="bdMode">' + [['mix', 'Mixed'], ['f', 'From the formula'], ['lab', 'Lab clues'], ['pic', 'Particle pictures'], ['model', '⚡ Explain with the model']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
+    example: function () { return mode === 'model' ? MODELQ[exN++ % MODELQ.length]() : EX[exN++ % EX.length](); },
     make: function () {
       var m = mode === 'mix' ? C.pick(['f', 'f', 'lab', 'pic']) : mode, k = C.pick(['i', 'c', 'm']);
+      if (m === 'model') return C.pick(MODELQ)();
       return m === 'f' ? formulaProb(C.pick(SUBS.filter(function (s) { return s[2] === k; }))) : m === 'lab' ? labProb(k) : picProb(k);
     },
     mount: function (stage) {
