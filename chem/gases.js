@@ -284,14 +284,14 @@
   var NS = 'http:' + '//www.w3.org/2000/svg';
   function setup(svg) {
     var b = svg.getAttribute('data-b').split(',').map(Number), col = svg.getAttribute('data-col');
-    var v = b[4] * 5; // px per second: cold 30, warm 55, hot 80
+    var v = b[4] >= 16 ? 115 : b[4] >= 11 ? 45 : 12; // px per second: cold 12, warm 45, hot 115 (big gaps so the difference is obvious)
     var ps = [];
     svg.querySelectorAll('.gp').forEach(function (g) {
       var c = g.querySelector('circle'), l = g.querySelector('line'), a = +g.getAttribute('data-a');
       l.removeAttribute('marker-end'); l.setAttribute('stroke-opacity', '.45'); l.setAttribute('stroke-width', '3'); l.setAttribute('stroke-linecap', 'round');
       ps.push({ c: c, l: l, x: +c.getAttribute('cx'), y: +c.getAttribute('cy'), vx: Math.cos(a) * v, vy: Math.sin(a) * v });
     });
-    svg._g = { b: b, col: col, ps: ps, tail: b[4] * 0.9, flashes: [] };
+    svg._g = { b: b, col: col, ps: ps, tail: Math.max(3, v * 0.16), flashes: [] };
   }
   function flash(svg, G, x1, y1, x2, y2, now) {
     var f = document.createElementNS(NS, 'line');
