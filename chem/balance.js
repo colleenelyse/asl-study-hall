@@ -1,0 +1,241 @@
+/* asl.cool/chem: Balance It! The balancer is one piece (Chem.balancer) so Predict the Products can finish with it too. */
+(function () {
+  'use strict';
+  var C = window.Chem;
+
+  /* grouped by the five reaction types from their notes (5.2), plus a mixed Challenge set */
+  C.BAL_LEVELS = [
+    { id: 'syn', name: 'Synthesis', icon: '➕', blurb: 'A + B → AB. Two things join into one.', eqs: [
+      'H2 + O2 -> H2O', 'Na + Cl2 -> NaCl', 'Mg + O2 -> MgO', 'N2 + H2 -> NH3', 'K + Br2 -> KBr', 'Li + O2 -> Li2O',
+      'Al + O2 -> Al2O3', 'Fe + O2 -> Fe2O3', 'Ca + N2 -> Ca3N2', 'P4 + O2 -> P2O5'] },
+    { id: 'dec', name: 'Decomposition', icon: '✂️', blurb: 'AB → A + B. One thing breaks apart.', eqs: [
+      'H2O -> H2 + O2', 'H2O2 -> H2O + O2', 'HgO -> Hg + O2', 'NaCl -> Na + Cl2', 'KClO3 -> KCl + O2',
+      'KNO3 -> KNO2 + O2', 'Al2O3 -> Al + O2', 'NaN3 -> Na + N2'] },
+    { id: 'sr', name: 'Single Replacement', icon: '🔄', blurb: 'A + BC → AC + B. One element kicks another out.', eqs: [
+      'Zn + HCl -> ZnCl2 + H2', 'Na + H2O -> NaOH + H2', 'Mg + AgNO3 -> Mg(NO3)2 + Ag', 'Cl2 + NaBr -> NaCl + Br2', 'Al + HCl -> AlCl3 + H2',
+      'K + H2O -> KOH + H2', 'Al + CuCl2 -> AlCl3 + Cu', 'Al + Fe2O3 -> Al2O3 + Fe'] },
+    { id: 'dr', name: 'Double Replacement', icon: '👯', blurb: 'AB + CD → AD + CB. The partners swap.', eqs: [
+      'BaCl2 + Na2SO4 -> BaSO4 + NaCl', 'Pb(NO3)2 + KI -> PbI2 + KNO3', 'CaCl2 + AgNO3 -> AgCl + Ca(NO3)2', 'H2SO4 + KOH -> K2SO4 + H2O',
+      'AgNO3 + Na2CO3 -> Ag2CO3 + NaNO3', 'FeCl3 + NaOH -> Fe(OH)3 + NaCl', 'H3PO4 + NaOH -> Na3PO4 + H2O', 'Na3PO4 + CaCl2 -> Ca3(PO4)2 + NaCl'] },
+    { id: 'com', name: 'Combustion', icon: '🔥', blurb: 'Fuel + O₂ → CO₂ + H₂O. Balance C, then H, then O last.', eqs: [
+      'CH4 + O2 -> CO2 + H2O', 'C3H8 + O2 -> CO2 + H2O', 'C2H5OH + O2 -> CO2 + H2O', 'C2H6 + O2 -> CO2 + H2O', 'C2H2 + O2 -> CO2 + H2O',
+      'C6H12O6 + O2 -> CO2 + H2O', 'C4H10 + O2 -> CO2 + H2O', 'C8H18 + O2 -> CO2 + H2O'] },
+    { id: 'hard', name: 'Challenge', icon: '🏆', blurb: 'Bigger numbers and more substances. Take it slow.', eqs: [
+      'NH3 + O2 -> NO + H2O', 'Fe2O3 + CO -> Fe + CO2', 'Al2(SO4)3 + Ca(OH)2 -> Al(OH)3 + CaSO4', 'Ca3(PO4)2 + H2SO4 -> CaSO4 + H3PO4',
+      'Cu + HNO3 -> Cu(NO3)2 + NO + H2O', 'KMnO4 + HCl -> KCl + MnCl2 + Cl2 + H2O'] }
+  ];
+  /* worked examples, one per type: the numbers in front at each step and why */
+  C.BAL_EXAMPLES = {
+    syn: { eq: 'H2 + O2 -> H2O', steps: [
+      [[1, 1, 1], 'Count every element on both sides. H: 2 and 2, it matches. O: <b>2 on the left, 1 on the right</b>. O doesn’t match.'],
+      [[1, 1, 2], 'The right side needs 2 O. We can’t write H₂O₂ (that’s a different substance), so put a <b>2 in front of H₂O</b>. O matches now, but H is 2 on the left and <b>4 on the right</b>.'],
+      [[2, 1, 2], 'The left side needs 4 H. Each H₂ has 2, so put a <b>2 in front of H₂</b>. 2 × 2 = 4. Every row is green: <b>2 H₂ + O₂ → 2 H₂O</b>.']] },
+    dec: { eq: 'KClO3 -> KCl + O2', steps: [
+      [[1, 1, 1], 'Count. K: 1 and 1. Cl: 1 and 1. O: <b>3 on the left, 2 on the right</b>.'],
+      [[2, 1, 3], 'O comes in 3s on the left and 2s on the right. The smallest number both reach is <b>6</b>: 2 × 3 = 6 and 3 × 2 = 6. Put <b>2 in front of KClO₃</b> and <b>3 in front of O₂</b>. Now K and Cl are 2 on the left but only 1 on the right.'],
+      [[2, 2, 3], 'Put a <b>2 in front of KCl</b>. K: 2 and 2. Cl: 2 and 2. O: 6 and 6. Balanced: <b>2 KClO₃ → 2 KCl + 3 O₂</b>.']] },
+    sr: { eq: 'Zn + HCl -> ZnCl2 + H2', steps: [
+      [[1, 1, 1, 1], 'Count. Zn: 1 and 1. Cl: <b>1 on the left, 2 on the right</b>. H: <b>1 on the left, 2 on the right</b>.'],
+      [[1, 2, 1, 1], 'HCl has both H and Cl, so one change can fix both. Put a <b>2 in front of HCl</b>. Cl: 2 and 2. H: 2 and 2. Balanced: <b>Zn + 2 HCl → ZnCl₂ + H₂</b>.']] },
+    dr: { eq: 'BaCl2 + Na2SO4 -> BaSO4 + NaCl', steps: [
+      [[1, 1, 1, 1], 'SO₄ is on both sides, so count it as <b>one piece</b>. Ba: 1 and 1. SO₄: 1 and 1. Na: <b>2 and 1</b>. Cl: <b>2 and 1</b>.'],
+      [[1, 1, 1, 2], 'Na and Cl are both in NaCl. Put a <b>2 in front of NaCl</b>. Na: 2 and 2. Cl: 2 and 2. Balanced: <b>BaCl₂ + Na₂SO₄ → BaSO₄ + 2 NaCl</b>.']] },
+    com: { eq: 'CH4 + O2 -> CO2 + H2O', steps: [
+      [[1, 1, 1, 1], 'Combustion order: <b>C first, then H, then O last</b> (O is in three places). C: 1 and 1. H: <b>4 on the left, 2 on the right</b>.'],
+      [[1, 1, 1, 2], 'Put a <b>2 in front of H₂O</b>: 2 × 2 = 4 H. Now count the O on the right: CO₂ has 2, and 2 H₂O has 2. That’s <b>4 O on the right</b>, but only 2 on the left.'],
+      [[1, 2, 1, 2], 'O₂ comes in pairs: 4 ÷ 2 = 2. Put a <b>2 in front of O₂</b>. Balanced: <b>CH₄ + 2 O₂ → CO₂ + 2 H₂O</b>.']] },
+    hard: { eq: 'Fe2O3 + CO -> Fe + CO2', steps: [
+      [[1, 1, 1, 1], 'Count. Fe: <b>2 on the left, 1 on the right</b>. C: 1 and 1. O: 3 + 1 = <b>4 on the left</b>, 2 on the right.'],
+      [[1, 1, 2, 1], 'Put a <b>2 in front of Fe</b>. Fe matches. O is still off.'],
+      [[1, 3, 2, 3], 'Think about what happens: each CO grabs <b>one</b> O and becomes CO₂. Fe₂O₃ has <b>3</b> O to give away, so it takes <b>3 CO</b> to make <b>3 CO₂</b>. O: 3 + 3 = 6 and 3 × 2 = 6. Balanced: <b>Fe₂O₃ + 3 CO → 2 Fe + 3 CO₂</b>.']] }
+  };
+  C.balId = function (lv, eq) { return 'bal:' + lv + ':' + eq.replace(/\s/g, ''); };
+
+  var SUBTIP = 'Don’t change the small numbers (subscripts). They tell what the substance IS: H₂O is water, but H₂O₂ is hydrogen peroxide. Change the big number in front instead.';
+
+  /* el: where to draw it. eq: 'H2 + O2 -> H2O'. o = { onWin(stars, shown), states: ['(s)', ...] shown after each formula, next: label for a Next button, onNext } */
+  C.balancer = function (el, eq, o) {
+    o = o || {};
+    var P = C.parseEquation(eq), coefs = P.comps.map(function () { return 1; }), hints = 0, solved = false, shown = false;
+    var h = '<div class="equation">', last = 0;
+    P.comps.forEach(function (c, i) {
+      if (i > 0) h += c.side !== last ? '<div class="arrow">→</div>' : '<div class="op">+</div>';
+      last = c.side;
+      h += '<div class="comp"><div class="coefbox"><button class="step" data-i="' + i + '" data-d="-1" aria-label="less">−</button>' +
+        '<input class="coef" type="number" min="1" max="99" inputmode="numeric" data-i="' + i + '" value="1" aria-label="number in front of ' + c.f + '">' +
+        '<button class="step" data-i="' + i + '" data-d="1" aria-label="more">+</button></div>' +
+        '<div class="formula" data-i="' + i + '" title="Why can’t I change this?">' + C.fmt(c.f) + (o.states && o.states[i] ? '<span class="state">' + o.states[i] + '</span>' : '') + '</div>' +
+        '<div class="mols" data-m="' + i + '"></div><div class="count-label" data-l="' + i + '"></div></div>';
+    });
+    h += '</div><div class="actions"><button class="btn primary" data-a="check">Check</button><button class="btn" data-a="hint">Hint</button>' +
+      '<button class="btn" data-a="show" hidden>Show answer</button><button class="btn" data-a="reset">Start over</button>' +
+      '<button class="btn good" data-a="next" hidden>' + (o.next || 'Next →') + '</button></div><div class="msg"></div>' +
+      '<div class="tally"><h3>Atom Counter</h3><div class="sub">Atoms = big number × small number. A row turns green when both sides match.</div>' +
+      '<div class="thead"><div>Left side (reactants)</div><div>Element</div><div>Right side (products)</div></div><div class="rows"></div></div>';
+    el.innerHTML = h;
+    var q = function (s) { return el.querySelector(s); }, qa = function (s) { return el.querySelectorAll(s); };
+
+    function msg(t, kind) { var m = q('.msg'); m.className = 'msg' + (t ? ' show ' + kind : ''); m.innerHTML = t; }
+    function totals() {
+      var L = {}, R = {}, math = {};
+      P.els.forEach(function (e) { L[e] = 0; R[e] = 0; math[e] = [[], []]; });
+      P.comps.forEach(function (c, i) { c.order.forEach(function (e) { (c.side ? R : L)[e] += coefs[i] * c.atoms[e]; math[e][c.side].push(coefs[i] + '×' + c.atoms[e]); }); });
+      return { L: L, R: R, math: math };
+    }
+    function dots(e, n) { var cap = 24, s = ''; for (var k = 0; k < Math.min(n, cap); k++) s += C.atom(e, 18); if (n > cap) s += '<span class="more">+' + (n - cap) + '</span>'; return s; }
+    function update(typing) {
+      var T = totals();
+      P.comps.forEach(function (c, i) {
+        var inp = q('.coef[data-i="' + i + '"]');
+        if (!typing || document.activeElement !== inp) inp.value = coefs[i];
+        inp.classList.toggle('one', coefs[i] === 1);
+        var one = C.molecule(c.atoms, c.order, { px: 40, label: c.f });
+        if (!one) one = '<span class="chips">' + c.order.map(function (e) { return '<span class="chip" style="background:' + C.col(e) + ';color:' + C.textOn(e) + '">' + c.atoms[e] + ' ' + e + '</span>'; }).join('') + '</span>';
+        var n = coefs[i], show = Math.min(n, 6), m = '';
+        for (var k = 0; k < show; k++) m += '<span class="mol">' + one + '</span>';
+        if (n > show) m += '<span class="more">+' + (n - show) + ' more</span>';
+        q('[data-m="' + i + '"]').innerHTML = m;
+        q('[data-l="' + i + '"]').textContent = n + (n === 1 ? ' molecule' : ' molecules');
+      });
+      q('.rows').innerHTML = P.els.map(function (e) {
+        var ok = T.L[e] === T.R[e];
+        return '<div class="trow' + (ok ? ' ok' : '') + '"><div class="tside left"><div class="tdots">' + dots(e, T.L[e]) + '</div><div class="tmath">' + T.math[e][0].join(' + ') + ' = ' + T.L[e] + '</div></div>' +
+          '<div class="tmid"><div class="el">' + e + '</div><div class="nums">' + T.L[e] + ' | ' + T.R[e] + '</div><div class="mark">' + (ok ? '✓ matches' : T.L[e] < T.R[e] ? 'left needs more' : 'right needs more') + '</div></div>' +
+          '<div class="tside right"><div class="tdots">' + dots(e, T.R[e]) + '</div><div class="tmath">' + T.math[e][1].join(' + ') + ' = ' + T.R[e] + '</div></div></div>';
+      }).join('');
+      if (!solved && q('.msg').classList.contains('win')) msg('', '');
+    }
+    function setCoef(i, v) {
+      if (solved) return;
+      if (v < 1) { C.toast('The smallest number in front is 1. Every substance has to be in the reaction.'); v = 1; }
+      coefs[i] = Math.min(v, 99); update();
+      var inp = q('.coef[data-i="' + i + '"]'); inp.classList.remove('pop'); void inp.offsetWidth; inp.classList.add('pop');
+    }
+    function status() { var T = totals(); return { T: T, bad: P.els.filter(function (e) { return T.L[e] !== T.R[e]; }), g: coefs.reduce(C.gcd) }; }
+    function eqHtml() {
+      var parts = []; P.comps.forEach(function (c, i) { if (i > 0) parts.push(c.side !== P.comps[i - 1].side ? '→' : '+'); parts.push((coefs[i] > 1 ? coefs[i] + ' ' : '') + C.fmt(c.f) + (o.states && o.states[i] ? '<span class="state">' + o.states[i] + '</span>' : '')); });
+      return parts.join(' ');
+    }
+    function check() {
+      if (solved) return;
+      var st = status();
+      if (st.bad.length) { msg('Not balanced yet. ' + st.bad.map(function (e) { return '<b>' + e + '</b> (' + st.T.L[e] + ' left, ' + st.T.R[e] + ' right)'; }).join(', ') + (st.bad.length > 1 ? ' don’t' : ' doesn’t') + ' match.', 'warn'); return; }
+      if (st.g > 1) { msg('Every element matches. Nice! But these aren’t the smallest numbers: every number can be divided by <b>' + st.g + '</b>. Divide them all and check again.', 'info'); return; }
+      win();
+    }
+    function win() {
+      solved = true;
+      var stars = shown ? 0 : hints === 0 ? 3 : hints === 1 ? 2 : 1;
+      msg((shown ? 'Here is the balanced equation. Study it, then try the next one on your own.' : '<b>Balanced!</b> ' + C.pick(['Great work!', 'You got it!', 'Nailed it!', 'Atoms conserved!', 'Perfect balance!']) + ' ' + C.starRow(stars)) +
+        '<div class="final">' + eqHtml() + '</div>', 'win');
+      ['check', 'hint', 'show'].forEach(function (a) { q('[data-a="' + a + '"]').hidden = true; });
+      q('[data-a="next"]').hidden = !o.onNext;
+      qa('.step').forEach(function (b) { b.disabled = true; }); qa('.coef').forEach(function (b) { b.disabled = true; });
+      if (!shown) C.confetti();
+      if (o.onWin) o.onWin(stars, shown);
+    }
+    function hint() {
+      var st = status(), ans = P.answer;
+      if (!st.bad.length) { msg(st.g > 1 ? 'Hint: all the atoms match. Now divide every number by ' + st.g + ' to get the smallest numbers.' : 'Everything matches. Press <b>Check</b>!', 'info'); return; }
+      hints++;
+      var appear = {}; P.els.forEach(function (e) { appear[e] = P.comps.filter(function (c) { return c.atoms[e]; }).length; });
+      var pick = st.bad.slice().sort(function (a, b) { function s(e) { return appear[e] + (e === 'H' ? 2 : 0) + (e === 'O' ? 3 : 0); } return s(a) - s(b); })[0];
+      if (hints === 1) { msg('Hint 1: Look at <b>' + pick + '</b>. The left side has <b>' + st.T.L[pick] + '</b> and the right side has <b>' + st.T.R[pick] + '</b>.' + (pick === 'O' || pick === 'H' ? '' : ' Fix ' + pick + ' before H and O.'), 'info'); return; }
+      var wrong = P.comps.map(function (c, i) { return i; }).filter(function (i) { return coefs[i] !== ans[i]; });
+      var withEl = wrong.filter(function (i) { return P.comps[i].atoms[pick]; }), i = (withEl.length ? withEl : wrong)[0];
+      if (i === undefined) { msg('Hint: compare the rows in the Atom Counter.', 'info'); return; }
+      msg('Hint ' + hints + ': Put <b>' + ans[i] + '</b> in front of <b>' + C.fmt(P.comps[i].f) + '</b>. Then watch what changes in the Atom Counter.', 'info');
+      q('[data-a="show"]').hidden = false;
+    }
+    qa('.step').forEach(function (b) { b.onclick = function () { setCoef(+b.dataset.i, coefs[+b.dataset.i] + (+b.dataset.d)); }; });
+    qa('.coef').forEach(function (inp) {
+      inp.oninput = function () { var v = parseInt(inp.value, 10); if (v >= 1 && v <= 99) { coefs[+inp.dataset.i] = v; update(true); } };
+      inp.onblur = function () { inp.value = coefs[+inp.dataset.i]; };
+      inp.onfocus = function () { inp.select(); };
+    });
+    qa('.formula').forEach(function (f) { f.onclick = function () { C.toast(SUBTIP); }; });
+    q('[data-a="check"]').onclick = check;
+    q('[data-a="hint"]').onclick = hint;
+    q('[data-a="show"]').onclick = function () { coefs = P.answer.slice(); shown = true; update(); win(); };
+    q('[data-a="reset"]').onclick = function () { if (solved && !shown) return; coefs = coefs.map(function () { return 1; }); solved = false; shown = false; update(); msg('', '');
+      ['check', 'hint'].forEach(function (a) { q('[data-a="' + a + '"]').hidden = false; }); q('[data-a="next"]').hidden = true;
+      qa('.step').forEach(function (b) { b.disabled = false; }); qa('.coef').forEach(function (b) { b.disabled = false; }); };
+    q('[data-a="next"]').onclick = function () { if (o.onNext) o.onNext(); };
+    update();
+    /* Watch an example: the controls are locked and a Next step button walks through o.demo = [[coefs], 'why'] */
+    if (o.demo) {
+      var at = 0;
+      ['check', 'hint', 'reset'].forEach(function (a) { q('[data-a="' + a + '"]').hidden = true; });
+      qa('.step').forEach(function (b) { b.disabled = true; }); qa('.coef').forEach(function (b) { b.disabled = true; });
+      qa('.formula').forEach(function (f) { f.onclick = null; });
+      var nb = q('[data-a="next"]');
+      var go = function () {
+        var s = o.demo[at]; coefs = s[0].slice(); update();
+        P.comps.forEach(function (c, i) { var inp = q('.coef[data-i="' + i + '"]'); inp.classList.remove('pop'); void inp.offsetWidth; inp.classList.add('pop'); });
+        msg('<div class="steptag">Step ' + (at + 1) + ' of ' + o.demo.length + '</div>' + s[1], at === o.demo.length - 1 ? 'win' : 'info');
+        nb.hidden = false; nb.textContent = at === o.demo.length - 1 ? (o.next || 'Now you try →') : 'Next step →';
+      };
+      nb.onclick = function () { if (at < o.demo.length - 1) { at++; go(); } else if (o.onNext) o.onNext(); };
+      go();
+    }
+  };
+
+  /* ---------- the Balance It! pages ---------- */
+  var esc = C.esc;
+  C.pageBalance = function (stage, lvId, pz) {
+    var lv = C.BAL_LEVELS.filter(function (l) { return l.id === lvId; })[0];
+    if (lvId === 'own') return own(stage);
+    if (!lv) {      /* the level list */
+      stage.innerHTML = '<div class="card"><h2>⚖️ Balance It!</h2><p class="lead">Atoms are never made or destroyed in a reaction. Make the same atoms show up on both sides by changing <b>only the big numbers in front</b>.</p>' +
+        '<div class="grid">' + C.BAL_LEVELS.map(function (l) {
+          var t = 0, done = 0; l.eqs.forEach(function (e) { var s = C.stars(C.balId(l.id, e)); if (s !== null) { done++; t += s; } });
+          return '<a class="tile" href="#/balance/' + l.id + '"><span class="ticon">' + l.icon + '</span><b>' + l.name + '</b><span class="tsub">' + esc(l.blurb) + '</span><span class="tprog">' + done + ' of ' + l.eqs.length + ' done · ★ ' + t + '</span></a>';
+        }).join('') + '<a class="tile own" href="#/balance/own"><span class="ticon">✏️</span><b>Type your own</b><span class="tsub">An equation from your worksheet or homework.</span></a></div></div>' + helpCard();
+      return;
+    }
+    if (pz == null || isNaN(pz)) { var f = lv.eqs.findIndex(function (e) { return C.stars(C.balId(lv.id, e)) === null; }); pz = f < 0 ? 0 : f; }
+    pz = Math.max(0, Math.min(lv.eqs.length - 1, pz));
+    var eq = lv.eqs[pz], id = C.balId(lv.id, eq);
+    stage.innerHTML = '<div class="card"><div class="levelhead"><a class="back" href="#/balance">← All types</a><h2>' + lv.icon + ' ' + lv.name + '</h2><span class="blurb">' + esc(lv.blurb) + '</span>' +
+      '<div class="pdots">' + lv.eqs.map(function (e, i) { var s = C.stars(C.balId(lv.id, e)); return '<a class="pdot' + (s === null ? '' : s === 0 ? ' seen' : ' s' + s) + (i === pz ? ' on' : '') + '" href="#/balance/' + lv.id + '/' + i + '">' + (i + 1) + '</a>'; }).join('') + '</div></div>' +
+      '<div class="modebar"><button class="mode" data-m="ex">👀 Watch an example</button><button class="mode" data-m="go">✏️ Practice</button></div><div id="bal"></div></div>' + helpCard();
+    var last = pz === lv.eqs.length - 1, idx = C.BAL_LEVELS.indexOf(lv), nextLv = C.BAL_LEVELS[idx + 1], ex = C.BAL_EXAMPLES[lv.id];
+    function mode(m) { stage.querySelectorAll('.mode').forEach(function (b) { b.classList.toggle('on', b.dataset.m === m); }); }
+    function practice() {
+      mode('go');
+      C.balancer(document.getElementById('bal'), eq, {
+        next: last ? (nextLv ? 'Next: ' + nextLv.name + ' →' : 'Back to all types') : 'Next puzzle →',
+        onWin: function (stars) { C.setStars(id, stars); var d = stage.querySelector('.pdot.on'); if (d) d.className = 'pdot on ' + (stars ? 's' + stars : 'seen'); },
+        onNext: function () { location.hash = last ? (nextLv ? '#/balance/' + nextLv.id + '/0' : '#/balance') : '#/balance/' + lv.id + '/' + (pz + 1); }
+      });
+    }
+    function example() { mode('ex'); C.balancer(document.getElementById('bal'), ex.eq, { demo: ex.steps, next: 'Now you try →', onNext: practice }); }
+    stage.querySelector('[data-m="ex"]').onclick = example;
+    stage.querySelector('[data-m="go"]').onclick = practice;
+    /* first visit to a type: start with its worked example */
+    var any = lv.eqs.some(function (e) { return C.stars(C.balId(lv.id, e)) !== null; });
+    if (!any && pz === 0) example(); else practice();
+  };
+  function own(stage) {
+    stage.innerHTML = '<div class="card own"><div class="levelhead"><a class="back" href="#/balance">← All types</a><h2>✏️ Type your own</h2></div>' +
+      '<textarea id="ownIn" placeholder="Fe + O2 -> Fe2O3" spellcheck="false"></textarea>' +
+      '<p class="tip">Type the equation from your worksheet. Use <b>-&gt;</b> for the arrow and <b>+</b> between substances. Type numbers normally (H2O); they become small by themselves. Capital letters matter: Co is cobalt, CO is carbon monoxide.</p>' +
+      '<div class="actions left"><button class="btn primary" id="ownGo">Balance this one</button></div><div class="err" id="ownErr"></div><div id="ownBal"></div></div>';
+    var inp = document.getElementById('ownIn'), err = document.getElementById('ownErr');
+    document.getElementById('ownGo').onclick = function () {
+      var line = inp.value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean)[0] || '';
+      try { C.parseEquation(line); err.textContent = ''; C.balancer(document.getElementById('ownBal'), line, {}); }
+      catch (e) { err.textContent = String(e); document.getElementById('ownBal').innerHTML = ''; }
+    };
+  }
+  function helpCard() {
+    return '<details class="card help"><summary>How do I balance an equation?</summary><ol>' +
+      '<li>Change only the <b>big numbers in front</b> (coefficients). Use the + and − buttons.</li>' +
+      '<li><b>Never change the small numbers</b> (subscripts). H<sub>2</sub>O is water, but H<sub>2</sub>O<sub>2</sub> is hydrogen peroxide.</li>' +
+      '<li>Watch the <b>Atom Counter</b>. Each row turns green when that element matches on both sides.</li>' +
+      '<li>Start with an element that is in only one substance on each side. Save H and O for last.</li>' +
+      '<li>Count with <b>big number × small number</b>. 3 H<sub>2</sub>O has 3 × 2 = 6 H atoms and 3 × 1 = 3 O atoms.</li>' +
+      '<li>Keep groups like SO<sub>4</sub> together when they show up on both sides. Count them as one piece.</li>' +
+      '<li>When every row is green, use the smallest whole numbers, then press <b>Check</b>.</li></ol></details>';
+  }
+})();

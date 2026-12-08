@@ -1,0 +1,142 @@
+/* asl.cool/chem: Density Lab (Chem Prep 1.2: define density, solve D = m / V, water displacement).
+   A drawn balance and graduated cylinders; word problems that solve for density, mass or volume; a block measured with a ruler. */
+(function () {
+  'use strict';
+  var C = window.Chem;
+  var SUB = [['Aluminum', 2.70, '#cbd5e1'], ['Zinc', 7.14, '#9ca3af'], ['Iron', 7.87, '#6b7280'], ['Copper', 8.96, '#c2763a'], ['Silver', 10.5, '#e5e7eb'],
+    ['Lead', 11.3, '#64748b'], ['Gold', 19.3, '#eab308'], ['Glass', 2.50, '#a5f3fc'], ['Granite', 2.75, '#a8a29e']];
+  var FLOAT = [['Oak wood', 0.75, '#b45309'], ['Ice', 0.92, '#e0f2fe'], ['Cork', 0.24, '#d6a46b'], ['Plastic (HDPE)', 0.95, '#f5f5f4']];
+  function r1(x) { return Math.round(x * 10) / 10; }
+  function r2(x) { return Math.round(x * 100) / 100; }
+  function f1(x) { return (Math.round(x * 10) / 10).toFixed(1); }
+
+  /* ---------- drawings ---------- */
+  function balance(mass, color, shape) {
+    var obj = shape === 'block' ? '<rect x="70" y="22" width="60" height="38" rx="4" fill="' + color + '" stroke="#334155" stroke-width="2"/>' :
+      '<path d="M78 60 Q72 30 100 24 Q128 22 124 46 Q126 60 112 60 Z" fill="' + color + '" stroke="#334155" stroke-width="2"/>';
+    return '<svg class="lab" viewBox="0 0 200 140" width="200" height="140" role="img" aria-label="A balance reading ' + f1(mass) + ' grams">' +
+      '<ellipse cx="100" cy="64" rx="62" ry="7" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>' + obj +
+      '<rect x="92" y="68" width="16" height="16" fill="#94a3b8"/><rect x="18" y="84" width="164" height="48" rx="10" fill="#334155"/>' +
+      '<rect x="52" y="94" width="96" height="28" rx="5" fill="#bbf7d0"/><text x="140" y="115" text-anchor="end" font-family="ui-monospace,Menlo,monospace" font-size="20" font-weight="700" fill="#14532d">' + f1(mass) + ' g</text></svg>';
+  }
+  function cylinder(level, label, objColor, objH) {
+    var top = 20, bot = 270, per = (bot - top) / 50, x0 = 34, x1 = 86, y = function (v) { return bot - v * per; }, h = [];
+    h.push('<rect x="' + x0 + '" y="' + top + '" width="' + (x1 - x0) + '" height="' + (bot - top) + '" fill="#fff" stroke="#64748b" stroke-width="2"/>');
+    var wy = y(level);
+    h.push('<path d="M' + x0 + ' ' + (wy - 5) + ' Q' + (x0 + 4) + ' ' + wy + ' ' + (x0 + 14) + ' ' + wy + ' L' + (x1 - 14) + ' ' + wy + ' Q' + (x1 - 4) + ' ' + wy + ' ' + x1 + ' ' + (wy - 5) + ' L' + x1 + ' ' + bot + ' L' + x0 + ' ' + bot + ' Z" fill="#93c5fd" opacity=".75"/>');
+    if (objColor) h.push('<rect x="' + (x0 + 12) + '" y="' + (bot - objH) + '" width="' + (x1 - x0 - 24) + '" height="' + (objH - 2) + '" rx="4" fill="' + objColor + '" stroke="#334155" stroke-width="1.5"/>');
+    for (var v = 0; v <= 50; v++) {
+      var yy = y(v), len = v % 10 === 0 ? 16 : v % 5 === 0 ? 11 : 6;
+      h.push('<line x1="' + x0 + '" x2="' + (x0 + len) + '" y1="' + yy.toFixed(1) + '" y2="' + yy.toFixed(1) + '" stroke="#1e293b" stroke-width="' + (v % 10 === 0 ? 1.6 : 1) + '"/>');
+      if (v % 10 === 0 && v) h.push('<text x="' + (x0 - 4) + '" y="' + (yy + 4).toFixed(1) + '" text-anchor="end" font-size="11" font-weight="700" fill="#1e293b" font-family="system-ui,sans-serif">' + v + '</text>');
+    }
+    h.push('<path d="M' + (x0 - 8) + ' ' + bot + ' L' + (x1 + 8) + ' ' + bot + ' L' + (x1 + 14) + ' ' + (bot + 10) + ' L' + (x0 - 14) + ' ' + (bot + 10) + ' Z" fill="#64748b"/>');
+    h.push('<text x="60" y="' + (bot + 26) + '" text-anchor="middle" font-size="13" font-weight="800" fill="#334155" font-family="system-ui,sans-serif">' + label + '</text>');
+    h.push('<text x="' + (x1 + 4) + '" y="' + (top + 12) + '" font-size="10" fill="#475569" font-family="system-ui,sans-serif">mL</text>');
+    return '<svg class="lab cyl" viewBox="0 0 120 300" width="168" height="420" role="img" aria-label="Graduated cylinder: ' + label + '">' + h.join('') + '</svg>';
+  }
+  function block(l, w, hgt, color) {
+    var s = 22, L = l * s, H = hgt * s, D = w * s * 0.5, x = 30, y = 20 + D;
+    return '<svg class="lab" viewBox="0 0 ' + (L + D + 90) + ' ' + (H + D + 60) + '" width="' + (L + D + 90) + '" height="' + (H + D + 60) + '" role="img" aria-label="A rectangular block">' +
+      '<path d="M' + x + ' ' + y + ' l' + D + ' ' + (-D) + ' h' + L + ' l' + (-D) + ' ' + D + ' z" fill="' + color + '" stroke="#334155" stroke-width="2" style="filter:brightness(1.15)"/>' +
+      '<path d="M' + (x + L) + ' ' + y + ' l' + D + ' ' + (-D) + ' v' + H + ' l' + (-D) + ' ' + D + ' z" fill="' + color + '" stroke="#334155" stroke-width="2" style="filter:brightness(.8)"/>' +
+      '<rect x="' + x + '" y="' + y + '" width="' + L + '" height="' + H + '" fill="' + color + '" stroke="#334155" stroke-width="2"/>' +
+      '<text x="' + (x + L / 2) + '" y="' + (y + H + 22) + '" text-anchor="middle" font-size="15" font-weight="800" fill="#1e293b" font-family="system-ui,sans-serif">' + l + ' cm</text>' +
+      '<text x="' + (x + L + D + 6) + '" y="' + (y - D + H / 2 + 5) + '" font-size="15" font-weight="800" fill="#1e293b" font-family="system-ui,sans-serif">' + hgt + ' cm</text>' +
+      '<text x="' + (x + L + D / 2 + 8) + '" y="' + (y - D / 2 - 2) + '" font-size="15" font-weight="800" fill="#1e293b" font-family="system-ui,sans-serif">' + w + ' cm</text></svg>';
+  }
+  function table(hl) {
+    return '<table class="dtab"><tr><th>Substance</th><th>Density (g/cm³ = g/mL)</th></tr>' + SUB.concat(FLOAT).map(function (s) { return '<tr' + (s[0] === hl ? ' class="hl"' : '') + '><td>' + s[0] + '</td><td>' + s[1].toFixed(2) + '</td></tr>'; }).join('') + '<tr><td>Water</td><td>1.00</td></tr></table>';
+  }
+  function idStep(sub, d) {
+    var near = SUB.filter(function (s) { return s[0] !== sub[0]; }).sort(function (a, b) { return Math.abs(a[1] - d) - Math.abs(b[1] - d); }).slice(0, 3);
+    return { type: 'choice', label: 'Mystery substance:', q: 'Use the density table. What is the object made of?', art: table(), cols: 2,
+      opts: C.opts(sub[0], near.map(function (s) { return { h: s[0], fb: s[0] + ' is ' + s[1].toFixed(2) + ' g/mL. Find the one closest to ' + r2(d) + '.' }; })),
+      hint: 'Density is a property of the substance: the same for a tiny piece or a huge one. Find the closest match in the table.',
+      why: r2(d) + ' g/mL is closest to <b>' + sub[0] + '</b> (' + sub[1].toFixed(2) + '). Small differences come from measuring.' };
+  }
+  function floatStep(d) {
+    var sinks = d > 1;
+    return { type: 'choice', label: 'In water:', q: 'Would it <b>float or sink</b> in water? (Water is 1.00 g/mL.)', cols: 2, opts: C.opts(sinks ? 'Sink' : 'Float', [{ h: sinks ? 'Float' : 'Sink', fb: 'Compare with water: 1.00 g/mL. Denser than water sinks.' }]),
+      hint: 'More dense than water (bigger than 1.00) sinks. Less dense floats.', why: r2(d) + (sinks ? ' > 1.00, so it is denser than water and <b>sinks</b>.' : ' < 1.00, so it is less dense than water and <b>floats</b>.') };
+  }
+  var dFb = function (m, V) { return function (v) { return Math.abs(v - V / m) < 0.02 ? 'Upside down! Density = <b>mass ÷ volume</b> (grams on top).' : Math.abs(v - m * V) < 0.5 ? 'You multiplied. Density = mass <b>÷</b> volume.' : ''; }; };
+
+  /* ---------- problems ---------- */
+  function displacement(sub) {
+    sub = sub || C.pick(SUB);
+    var V = 3 + Math.floor(Math.random() * 13), v0 = 18 + Math.floor(Math.random() * 12), v1 = v0 + V, m = r1(sub[1] * V * (0.98 + Math.random() * 0.04)), d = m / V, oh = Math.min(70, 18 + V * 3);
+    var art = '<div class="labrow">' + balance(m, sub[2]) + cylinder(v0, 'Before', '', 0) + cylinder(v1, 'After', sub[2], oh) + '</div>';
+    return {
+      intro: '<p class="given-line">A mystery object is weighed, then dropped into a graduated cylinder of water. Find its density and what it’s made of.</p><div class="art center">' + art + '</div>',
+      steps: [
+        { type: 'num', label: 'Mass:', q: 'What is the object’s <b>mass</b>?', unit: 'g', ans: m, tol: 0.05, hint: 'Read the balance’s screen.', why: 'The balance reads <b>' + f1(m) + ' g</b>.' },
+        { type: 'num', label: 'Water before:', q: 'Read the cylinder <b>before</b> the object goes in.', unit: 'mL', ans: v0, tol: 0.3, hint: 'Read at the <b>bottom of the curve</b> (the meniscus), at eye level. Long lines are every 10 mL, medium every 5, small every 1.', why: 'The bottom of the meniscus is at <b>' + v0 + ' mL</b>.' },
+        { type: 'num', label: 'Water after:', q: 'Read the cylinder <b>after</b> the object goes in.', unit: 'mL', ans: v1, tol: 0.3, hint: 'Count up from the closest 10 mL line. Read the bottom of the curve.', why: 'Now the water is at <b>' + v1 + ' mL</b>. The object pushed the water up.' },
+        { type: 'num', label: 'Object’s volume:', q: 'What is the <b>volume of the object</b>?', unit: 'mL', ans: V, tol: 0.3, hint: 'The water rose because the object takes up space. Volume = after − before.',
+          fb: function (v) { return v === v1 ? 'That’s the water and the object together. Subtract the water that was already there.' : v === v0 + v1 ? 'Subtract, don’t add: after − before.' : ''; },
+          why: 'Water displacement: ' + v1 + ' − ' + v0 + ' = <b>' + V + ' mL</b>. (1 mL = 1 cm³.)' },
+        { type: 'num', label: 'Density:', q: 'What is its <b>density</b>? (Round to 2 decimal places.)', unit: 'g/mL', ans: d, tol: 0.015 + d * 0.005, hint: 'Density = mass ÷ volume = ' + f1(m) + ' ÷ ' + V + '.', fb: dFb(m, V),
+          why: 'D = m ÷ V = ' + f1(m) + ' g ÷ ' + V + ' mL = <b>' + r2(d).toFixed(2) + ' g/mL</b>.' },
+        idStep(sub, d), floatStep(d)],
+      done: '<div class="final">' + sub[0] + ': ' + r2(d).toFixed(2) + ' g/mL</div>'
+    };
+  }
+  function blockProb(sub) {
+    sub = sub || C.pick(SUB.concat(FLOAT.slice(0, 1)));
+    var l = 2 + Math.floor(Math.random() * 4), w = 1 + Math.floor(Math.random() * 3), h = 1 + Math.floor(Math.random() * 3), V = l * w * h, m = r1(sub[1] * V), d = m / V;
+    return {
+      intro: '<p class="given-line">A rectangular block is measured with a ruler and weighed. Find its density.</p><div class="art center"><div class="labrow">' + block(l, w, h, sub[2]) + balance(m, sub[2], 'block') + '</div></div>',
+      steps: [
+        { type: 'num', label: 'Volume:', q: 'What is the block’s <b>volume</b>?', unit: 'cm³', ans: V, hint: 'For a rectangular block: volume = length × width × height.',
+          fb: function (v) { return v === l + w + h ? 'You added. Volume = length <b>×</b> width <b>×</b> height.' : ''; }, why: 'V = ' + l + ' × ' + w + ' × ' + h + ' = <b>' + V + ' cm³</b>.' },
+        { type: 'num', label: 'Mass:', q: 'What is its <b>mass</b>?', unit: 'g', ans: m, tol: 0.05, hint: 'Read the balance.', why: 'The balance reads <b>' + f1(m) + ' g</b>.' },
+        { type: 'num', label: 'Density:', q: 'What is its <b>density</b>? (Round to 2 decimal places.)', unit: 'g/cm³', ans: d, tol: 0.015 + d * 0.005, hint: 'Density = mass ÷ volume.', fb: dFb(m, V),
+          why: 'D = ' + f1(m) + ' g ÷ ' + V + ' cm³ = <b>' + r2(d).toFixed(2) + ' g/cm³</b>.' },
+        floatStep(d)],
+      done: '<div class="final">' + r2(d).toFixed(2) + ' g/cm³' + (d < 1 ? ': it floats! (' + sub[0] + ')' : ' (' + sub[0] + ')') + '</div>'
+    };
+  }
+  function word(find, sub) {
+    sub = sub || C.pick(SUB.concat(FLOAT)); find = find || C.pick(['D', 'm', 'V']);
+    var D = sub[1], V = r1(2 + Math.random() * 40), m = r1(D * V), nm = sub[0].toLowerCase();
+    var EQ = { D: 'D = m ÷ V', m: 'm = D × V', V: 'V = m ÷ D' }, UN = { D: 'g/cm³', m: 'g', V: 'cm³' };
+    var text, ans, setup, wrongSetups;
+    if (find === 'D') { text = 'A piece of ' + nm + ' has a mass of <b>' + f1(m) + ' g</b> and a volume of <b>' + f1(V) + ' cm³</b>. What is its density?'; ans = m / V; setup = f1(m) + ' ÷ ' + f1(V); wrongSetups = [f1(V) + ' ÷ ' + f1(m), f1(m) + ' × ' + f1(V)]; }
+    else if (find === 'm') { text = 'A piece of ' + nm + ' has a volume of <b>' + f1(V) + ' cm³</b>. The density of ' + nm + ' is <b>' + D.toFixed(2) + ' g/cm³</b>. What is its mass?'; ans = D * V; setup = D.toFixed(2) + ' × ' + f1(V); wrongSetups = [D.toFixed(2) + ' ÷ ' + f1(V), f1(V) + ' ÷ ' + D.toFixed(2)]; }
+    else { var mm = r1(D * V); text = 'A piece of ' + nm + ' has a mass of <b>' + f1(mm) + ' g</b>. The density of ' + nm + ' is <b>' + D.toFixed(2) + ' g/cm³</b>. What is its volume?'; ans = mm / D; setup = f1(mm) + ' ÷ ' + D.toFixed(2); wrongSetups = [D.toFixed(2) + ' ÷ ' + f1(mm), f1(mm) + ' × ' + D.toFixed(2)]; }
+    var tri = '<div class="tri"><svg viewBox="0 0 160 120" width="150" height="112" role="img" aria-label="Density triangle: m on top, D and V on the bottom"><path d="M80 6 L154 114 L6 114 Z" fill="#eef2ff" stroke="#4f46e5" stroke-width="3"/><line x1="40" y1="64" x2="120" y2="64" stroke="#4f46e5" stroke-width="3"/><line x1="80" y1="64" x2="80" y2="114" stroke="#4f46e5" stroke-width="3"/><text x="80" y="54" text-anchor="middle" font-size="26" font-weight="800" fill="#312e81" font-family="system-ui,sans-serif">m</text><text x="50" y="102" text-anchor="middle" font-size="26" font-weight="800" fill="#312e81" font-family="system-ui,sans-serif">D</text><text x="110" y="102" text-anchor="middle" font-size="26" font-weight="800" fill="#312e81" font-family="system-ui,sans-serif">V</text></svg><small>Cover what you want to find.<br>m on top = divide by what’s below.<br>D and V side by side = multiply.</small></div>';
+    return {
+      intro: '<p class="given-line">' + text + '</p>',
+      steps: [
+        { type: 'choice', label: 'Equation:', q: 'Which form of the density equation do you need?', art: tri, cols: 3, opts: C.opts(EQ[find], ['D', 'm', 'V'].filter(function (k) { return k !== find; }).map(function (k) { return { h: EQ[k], fb: 'That one finds ' + ({ D: 'density', m: 'mass', V: 'volume' })[k] + '. What does the question ask for?' }; })),
+          hint: 'What are you looking for: density, mass or volume? Cover it on the triangle.', why: 'We want ' + ({ D: 'density', m: 'mass', V: 'volume' })[find] + ': <b>' + EQ[find] + '</b>.' },
+        { type: 'choice', label: 'Plug in:', q: 'Put the numbers in. Which setup is right?', cols: 3, opts: C.opts(setup, wrongSetups.map(function (w) { return { h: w, fb: 'Match each number to its letter in ' + EQ[find] + '.' }; })),
+          hint: 'Mass is in grams (g). Volume is in cm³ or mL. Density is in g/cm³.', why: EQ[find] + ' → <b>' + setup + '</b>' },
+        { type: 'num', label: 'Answer:', q: 'Work it out. (Round to 2 decimal places.)', unit: UN[find], ans: ans, tol: 0.015 + Math.abs(ans) * 0.005, hint: 'Type ' + setup + ' into a calculator.',
+          why: setup + ' = <b>' + r2(ans) + ' ' + UN[find] + '</b>' },
+        { type: 'choice', label: 'Units:', q: 'What <b>unit</b> goes with your answer?', cols: 3, opts: C.opts(UN[find], ['g', 'cm³', 'g/cm³'].filter(function (u) { return u !== UN[find]; }).map(function (u) { return { h: u, fb: 'Think: which quantity did you find?' }; })),
+          hint: 'Mass → g. Volume → cm³ (or mL). Density → g/cm³ (grams per one cm³).', why: ({ D: 'Density', m: 'Mass', V: 'Volume' })[find] + ' is measured in <b>' + UN[find] + '</b>.' }],
+      done: '<div class="final">' + ({ D: 'D', m: 'm', V: 'V' })[find] + ' = ' + r2(ans) + ' ' + UN[find] + '</div>'
+    };
+  }
+  var MODE_KEY = 'aslcool-chem-density', mode = 'mix'; try { mode = localStorage.getItem(MODE_KEY) || 'mix'; } catch (e) {}
+  var exN = 0, EX = [function () { return displacement(SUB[3]); }, function () { return word('m', SUB[0]); }, function () { return blockProb(FLOAT[0]); }];
+  C.ACT_DENSITY = {
+    id: 'density', title: 'Density Lab', icon: '⚖️', unit: [1], blurb: 'Read a balance and a graduated cylinder, use water displacement, and solve D = m ÷ V for any letter.',
+    top: '<div class="chips" id="dnMode">' + [['mix', 'Mixed'], ['lab', 'Lab: water displacement'], ['block', 'Lab: measure a block'], ['word', 'Word problems']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
+    example: function () { return EX[exN++ % EX.length](); },
+    make: function () {
+      var m = mode === 'mix' ? C.pick(['lab', 'lab', 'block', 'word', 'word']) : mode;
+      return m === 'lab' ? displacement() : m === 'block' ? blockProb() : word();
+    },
+    mount: function (stage) {
+      var b = stage.querySelector('#dnMode'); if (!b) return;
+      b.querySelectorAll('.chipbtn').forEach(function (x) { x.onclick = function () { mode = x.dataset.v; try { localStorage.setItem(MODE_KEY, mode); } catch (e) {} b.querySelectorAll('.chipbtn').forEach(function (y) { y.classList.toggle('on', y === x); }); C.ACT_DENSITY.rerun(); }; });
+    },
+    ref: '<details class="card help"><summary>Cheat sheet: density</summary><ul><li><b>Density</b> = how much mass is packed into each cm³. <b>D = m ÷ V</b>, <b>m = D × V</b>, <b>V = m ÷ D</b>.</li>' +
+      '<li>Units: mass in g, volume in mL or cm³ (1 mL = 1 cm³), density in g/mL or g/cm³.</li><li><b>Water displacement</b>: volume of an object = water level after − water level before.</li>' +
+      '<li>Read a graduated cylinder at the <b>bottom of the meniscus</b> (the curve), at eye level.</li><li>Density doesn’t depend on size: a small and a large piece of gold have the same density.</li>' +
+      '<li>Denser than water (1.00 g/mL) sinks; less dense floats. On a mass vs. volume graph, the slope of the line is the density.</li></ul></details>'
+  };
+})();
