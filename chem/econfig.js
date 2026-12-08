@@ -170,7 +170,7 @@
   var RAINBOW = ['red', 'orange', 'yellow', 'green', 'blue-green', 'blue', 'violet'];
   function flame(col) {
     return '<svg viewBox="0 0 120 170" width="110" role="img" aria-label="flame"><defs><radialGradient id="fg' + col.slice(1) + '" cx="50%" cy="70%" r="60%"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="' + col + '"/><stop offset="1" stop-color="' + col + '" stop-opacity=".15"/></radialGradient></defs>' +
-      '<path d="M60 8 C70 40 100 62 98 105 C96 140 78 160 60 160 C42 160 24 140 22 105 C20 70 52 50 60 8 Z" fill="url(#fg' + col.slice(1) + ')"/><rect x="45" y="158" width="30" height="10" rx="3" fill="#8a94b8"/></svg>';
+      '<path d="M60 8 C70 40 100 62 98 105 C96 140 78 160 60 160 C42 160 24 140 22 105 C20 70 52 50 60 8 Z" fill="url(#fg' + col.slice(1) + ')"><animate attributeName="d" dur="1.1s" repeatCount="indefinite" values="M60 8 C70 40 100 62 98 105 C96 140 78 160 60 160 C42 160 24 140 22 105 C20 70 52 50 60 8 Z;M56 14 C72 44 98 64 97 106 C95 140 78 160 60 160 C42 160 25 140 23 106 C22 72 48 50 56 14 Z;M64 12 C68 42 101 60 99 104 C97 140 78 160 60 160 C42 160 23 140 21 104 C19 68 56 48 64 12 Z;M60 8 C70 40 100 62 98 105 C96 140 78 160 60 160 C42 160 24 140 22 105 C20 70 52 50 60 8 Z"/></path><rect x="45" y="158" width="30" height="10" rx="3" fill="#8a94b8"/></svg>';
   }
   function flameProb(f) {
     f = f || C.pick(FLAME); var e = C.ptBy[f[0]];
@@ -178,6 +178,34 @@
       { type: 'choice', label: 'Metal:', q: 'Which metal is in the salt?', cols: 4, opts: C.opts(f[0], C.shuffle(FLAME.filter(function (x) { return x !== f && x[3] !== f[3]; })).slice(0, 3).map(function (x) { return { h: x[0], fb: x[0] + ' burns ' + x[1] + '.' }; })),
         hint: 'Li crimson red, Na yellow-orange, K lilac, Ca orange-red, Sr deep red, Ba pale green, Cu blue-green.', why: '<b>' + e.n + '</b> gives a ' + f[1] + ' flame. The metal ion makes the color, not the other part of the salt.' }
     ], done: '<div class="final">' + e.n + ' (' + f[0] + '): ' + f[1] + '</div>' };
+  }
+
+  /* the whole flame-test story, moving: heat in → the outer electron jumps out a ring → falls back → a packet of
+     light in the flame's color flies out. Loops every 5 s (SMIL, no script). */
+  function glowCycle(e, sh, f) {
+    var cx = 100, cy = 112, n = sh.length, R = [], i, k, h = '', T = 'dur="5s" repeatCount="indefinite"';
+    for (i = 0; i < n; i++) R.push(20 + i * 14);
+    var rOut = R[n - 1], rEx = rOut + 24;
+    h += '<circle cx="' + cx + '" cy="' + cy + '" r="9" fill="#dc2626"/><text x="' + cx + '" y="' + (cy + 4) + '" text-anchor="middle" font-size="9" font-weight="900" fill="#fff">' + e.s + '</text>';
+    for (i = 0; i < n; i++) {
+      h += '<circle cx="' + cx + '" cy="' + cy + '" r="' + R[i] + '" fill="none" stroke="#5d6390" stroke-width="1.5"/>';
+      var cnt = i === n - 1 ? sh[i] - 1 : sh[i];
+      for (k = 0; k < cnt; k++) { var a = (k / Math.max(cnt, 1)) * 6.283 + 1.2 + i; h += '<circle cx="' + (cx + Math.cos(a) * R[i]).toFixed(1) + '" cy="' + (cy + Math.sin(a) * R[i]).toFixed(1) + '" r="3" fill="#60a5fa"/>'; }
+    }
+    h += '<circle cx="' + cx + '" cy="' + cy + '" r="' + rEx + '" fill="none" stroke="#5d6390" stroke-width="1.5" stroke-dasharray="3 4"/>';
+    var ang = -0.8, gx = (cx + Math.cos(ang) * rOut).toFixed(1), gy = (cy + Math.sin(ang) * rOut).toFixed(1), ex = (cx + Math.cos(ang) * rEx).toFixed(1), ey = (cy + Math.sin(ang) * rEx).toFixed(1);
+    var kt = 'keyTimes="0;.18;.32;.58;.66;1"';
+    h += '<circle r="5" fill="#f5c537" stroke="#fff" stroke-width="1.5"><animate attributeName="cx" values="' + [gx, gx, ex, ex, gx, gx].join(';') + '" ' + kt + ' ' + T + '/><animate attributeName="cy" values="' + [gy, gy, ey, ey, gy, gy].join(';') + '" ' + kt + ' ' + T + '/></circle>';
+    // heat coming in from the flame below
+    h += '<text x="' + cx + '" y="216" text-anchor="middle" font-size="18" opacity="0">🔥<animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.06;.3;.36;1" ' + T + '/></text>';
+    // the light packet: a little wave in the flame color flying away
+    var wave = 'M0 0 q4 -6 8 0 t8 0 t8 0 t8 0';
+    h += '<g opacity="0"><path d="' + wave + '" fill="none" stroke="' + f[2] + '" stroke-width="3" stroke-linecap="round"/>' +
+      '<animateTransform attributeName="transform" type="translate" values="' + gx + ' ' + gy + ';' + gx + ' ' + gy + ';' + (+gx + 52) + ' ' + (+gy - 40) + ';' + (+gx + 52) + ' ' + (+gy - 40) + '" keyTimes="0;.64;.92;1" ' + T + '/>' +
+      '<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.63;.66;.88;.95" ' + T + '/></g>';
+    var lab = function (txt, a, b, col) { return '<text x="10" y="18" font-size="12" font-weight="800" fill="' + col + '" opacity="0">' + txt + '<animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;' + a + ';' + (a + 0.03) + ';' + (b - 0.03) + ';' + b + ';1" ' + T + '/></text>'; };
+    h += lab('1. Heat goes in', 0.02, 0.2, '#f5c537') + lab('2. It jumps out a level (excited)', 0.2, 0.6, '#f5c537') + lab('3. It falls back and gives off light', 0.6, 0.98, f[2] === '#ffffff' ? '#eef0fa' : f[2]);
+    return '<figure style="margin:0"><svg viewBox="0 0 250 222" width="250" height="222" style="max-width:100%" role="img" aria-label="an electron jumping up and falling back to give off light">' + h + '</svg><figcaption>' + e.n + ': absorb → jump → fall → light</figcaption></figure>';
   }
   function glowProb(sym) {
     sym = sym || C.pick(['Li', 'Na', 'K']); var e = C.ptBy[sym], sh = C.shellsOf(e.z), ex = sh.slice(); ex[ex.length - 1]--; ex.push(1);
@@ -193,7 +221,7 @@
       { type: 'choice', label: 'Its own color:', q: 'Why does each element give its own color?', cols: 1,
         opts: C.opts('Each element has different energy levels, so different-sized drops', [{ h: 'Each flame is a different temperature', fb: 'Same burner, different colors. The difference is inside the atoms.' }, { h: 'The salts are different colors', fb: 'Most of these salts are white. The color comes from the electrons.' }]),
         hint: 'Different numbers of protons and electrons → different energy levels.', why: 'Every element has its own set of energy levels, so its drops (and colors) are its own, like a fingerprint.' }
-    ], done: '<div class="final">Absorb energy → jump up → fall back → give off light</div>' };
+    ], done: '<div class="art center">' + glowCycle(e, sh, f) + '</div><div class="final">Absorb energy → jump up → fall back → give off light</div>' };
   }
   function colorProb() {
     var p = C.shuffle(FLAME.filter(function (x, i, a) { return a.findIndex(function (y) { return y[3] === x[3]; }) === i; })).slice(0, 2), a = p[0], b = p[1];

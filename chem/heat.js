@@ -15,9 +15,12 @@
       '<text transform="translate(14 86) rotate(-90)" text-anchor="middle" font-size="11" fill="#a4aaca">Energy (kJ)</text>' +
       '<text x="165" y="178" text-anchor="middle" font-size="11" fill="#a4aaca">Reaction progress →</text>';
     for (var t = 0; t <= mx; t += 50) s += '<line x1="36" y1="' + y(t) + '" x2="40" y2="' + y(t) + '" stroke="#a4aaca"/><text x="33" y="' + (y(t) + 4) + '" text-anchor="end" font-size="9" fill="#a4aaca">' + t + '</text>';
-    if (o.cat) { var yC = y(Math.max(R, P) + (T - Math.max(R, P)) * 0.4); s += '<path d="M100 ' + yR + ' C130 ' + yR + ' 135 ' + yC + ' 155 ' + yC + ' C175 ' + yC + ' 180 ' + yP + ' 210 ' + yP + '" fill="none" stroke="#3ecf8e" stroke-width="3" stroke-dasharray="6 4"/>' +
+    var dMain = 'M50 ' + yR + ' H100 C130 ' + yR + ' 130 ' + yT + ' 155 ' + yT + ' C180 ' + yT + ' 180 ' + yP + ' 210 ' + yP + ' H280', dCat = '';
+    /* a ball rolls from the reactants, over the hill, down to the products (SMIL, so it needs no script) */
+    function ball(d, col, begin) { return '<g transform="translate(0 -7)"><circle r="6" fill="' + col + '" stroke="#141833" stroke-width="1.5" opacity="0"><animateMotion dur="4.5s" begin="' + begin + '" repeatCount="indefinite" path="' + d + '"/><animate attributeName="opacity" values="0;1;1;1;0" keyTimes="0;.05;.5;.95;1" dur="4.5s" begin="' + begin + '" repeatCount="indefinite"/></circle></g>'; }
+    if (o.cat) { var yC = y(Math.max(R, P) + (T - Math.max(R, P)) * 0.4); dCat = 'M50 ' + yR + ' H100 C130 ' + yR + ' 135 ' + yC + ' 155 ' + yC + ' C175 ' + yC + ' 180 ' + yP + ' 210 ' + yP + ' H280'; s += '<path d="M100 ' + yR + ' C130 ' + yR + ' 135 ' + yC + ' 155 ' + yC + ' C175 ' + yC + ' 180 ' + yP + ' 210 ' + yP + '" fill="none" stroke="#3ecf8e" stroke-width="3" stroke-dasharray="6 4"/>' +
       '<line x1="196" y1="16" x2="220" y2="16" stroke="#3ecf8e" stroke-width="3" stroke-dasharray="6 4"/><text x="224" y="20" font-size="10" fill="#3ecf8e">with a catalyst</text>'; }
-    s += '<path d="M50 ' + yR + ' H100 C130 ' + yR + ' 130 ' + yT + ' 155 ' + yT + ' C180 ' + yT + ' 180 ' + yP + ' 210 ' + yP + ' H280" fill="none" stroke="#f5c537" stroke-width="3"/>' +
+    s += '<path d="' + dMain + '" fill="none" stroke="#f5c537" stroke-width="3"/>' + ball(dMain, '#ffffff', '0s') + (dCat ? ball(dCat, '#3ecf8e', '0s') : '') +
       '<text x="75" y="' + (yR - 6) + '" text-anchor="middle" font-size="10" fill="#eef0fa">reactants ' + R + '</text>' +
       '<text x="245" y="' + (yP - 6) + '" text-anchor="middle" font-size="10" fill="#eef0fa">products ' + P + '</text>' +
       '<text x="155" y="' + (yT - 6) + '" text-anchor="middle" font-size="10" fill="#eef0fa">top of the hill ' + T + '</text>';
@@ -76,10 +79,16 @@
       '<text x="' + (x + 55) + '" y="48" text-anchor="middle" font-size="12" font-weight="700" fill="#eef0fa">' + (hot ? 'warmer' : 'colder') + '</text>' +
       '<text x="' + (x + 55) + '" y="66" text-anchor="middle" font-size="10" fill="#eef0fa">' + label + '</text>';
   }
+  /* little dots of heat travel from the warmer box to the colder one */
+  function heatDots(hotL) {
+    var a = hotL ? 70 : 230, b = hotL ? 230 : 70, o = '';
+    for (var i = 0; i < 4; i++) o += '<circle r="4" cy="' + (36 + i * 10) + '" fill="#f5c537" opacity="0"><animate attributeName="cx" from="' + a + '" to="' + b + '" dur="1.8s" begin="' + (i * 0.45) + 's" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.15;.85;1" dur="1.8s" begin="' + (i * 0.45) + 's" repeatCount="indefinite"/></circle>';
+    return o;
+  }
   function flowPic(x, show) {
     var hotL = Math.random() < 0.5 || show === 'fixed', L = hotL ? x[1] : x[2], R = hotL ? x[2] : x[1];
     return '<svg viewBox="0 0 300 100" width="300" height="100" role="img" aria-label="heat flow picture">' + blob(10, L, hotL) + blob(180, R, !hotL) +
-      (show ? '<defs><marker id="fArr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#f5c537"/></marker></defs><line x1="' + (hotL ? 124 : 176) + '" y1="52" x2="' + (hotL ? 174 : 126) + '" y2="52" stroke="#f5c537" stroke-width="4" marker-end="url(#fArr)"/><text x="150" y="40" text-anchor="middle" font-size="10" fill="#f5c537">heat</text>' : '<text x="150" y="56" text-anchor="middle" font-size="20" fill="#a4aaca">?</text>') + '</svg>';
+      (show ? heatDots(hotL) + '<defs><marker id="fArr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#f5c537"/></marker></defs><line x1="' + (hotL ? 124 : 176) + '" y1="52" x2="' + (hotL ? 174 : 126) + '" y2="52" stroke="#f5c537" stroke-width="4" marker-end="url(#fArr)"/><text x="150" y="40" text-anchor="middle" font-size="10" fill="#f5c537">heat</text>' : '<text x="150" y="56" text-anchor="middle" font-size="20" fill="#a4aaca">?</text>') + '</svg>';
   }
   function flowProb(x) {
     x = x || C.pick(FLOW);
@@ -117,13 +126,28 @@
     }
     return s + '</svg>';
   }
+
+  /* zoomed-in particles for each part of the heating curve (they move: see the animator in core.js).
+     Solid vibrates in place; liquid slides around close together; gas flies fast; phase changes show both. */
+  function zoom(k) {
+    var W = 170, H = 130, h = '<rect x="2" y="2" width="' + (W - 4) + '" height="' + (H - 4) + '" rx="12" fill="#151833" stroke="#5d6390" stroke-width="2.5"/>';
+    function p(x, y, m, b, sp, amp) { return '<g class="wp" data-c="' + x + ',' + y + '" data-m="' + m + '"' + (b ? ' data-b="' + b + '"' : '') + ' data-sp="' + (sp || 15) + '" data-amp="' + (amp || 1.4) + '"><circle cx="' + x + '" cy="' + y + '" r="7" fill="#4ab0f5" stroke="#dff1ff" stroke-width="1"/></g>'; }
+    var i, LIQ = '16,154,62,114', ALL = '14,156,14,116';
+    if (k === 'A' || k === 'B') { var nC = k === 'A' ? 5 : 3; for (var rw = 0; rw < 3; rw++) for (i = 0; i < nC; i++) h += p(28 + i * 17, 78 + rw * 17, 'v', '', 0, k === 'A' ? 1.2 : 2.4); }
+    if (k === 'B') for (i = 0; i < 7; i++) h += p(100 + (i % 4) * 15, 84 + Math.floor(i / 4) * 16, 'w', '84,154,66,114', 14);
+    if (k === 'C' || k === 'D') for (i = 0; i < (k === 'C' ? 13 : 9); i++) h += p(24 + (i % 7) * 19, 82 + Math.floor(i / 7) * 18, 'w', LIQ, 18);
+    if (k === 'D') for (i = 0; i < 4; i++) h += p(30 + i * 34, 30 + (i % 2) * 14, 'b', ALL, 60);
+    if (k === 'E') for (i = 0; i < 9; i++) h += p(24 + (i % 5) * 28, 30 + Math.floor(i / 5) * 50, 'b', ALL, 75);
+    var cap = { A: 'Solid: particles vibrate in place', B: 'Melting: some break free and slide', C: 'Liquid: particles slide past each other', D: 'Boiling: some escape and fly as gas', E: 'Gas: particles fly fast and far apart' }[k];
+    return '<figure class="cylfig" style="margin:6px auto"><svg class="wander" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="particles in part ' + k + '">' + h + '</svg><figcaption style="max-width:190px">Zoomed in on part ' + k + ': ' + cap + '</figcaption></figure>';
+  }
   function curveProb(seg) {
     var sg = seg || C.pick(SEG);
     var steps = [
       { type: 'choice', label: 'Phase:', q: 'What is in the container during part <b>' + sg.k + '</b>?', cols: 1,
         opts: C.opts(sg.ph, C.shuffle(SEG.filter(function (z) { return z !== sg; })).slice(0, 3).map(function (z) { return { h: z.ph, fb: 'That is part ' + z.k + '.' }; })),
         hint: 'Sloped parts = one phase warming up (solid, then liquid, then gas). Flat parts = a phase change: two phases at once. The flat part at 0 °C is melting; the flat part at 100 °C is boiling.',
-        why: 'Part ' + sg.k + ': <b>' + sg.ph + '</b>' },
+        why: 'Part ' + sg.k + ': <b>' + sg.ph + '</b>' + '<div class="art center">' + zoom(sg.k) + '</div>' },
       { type: 'choice', label: 'Temperature:', q: 'During part <b>' + sg.k + '</b>, is the temperature changing?', cols: 1,
         opts: C.opts(sg.temp ? 'Yes: it goes up (the line slopes up)' : 'No: it stays the same (the line is flat)', [{ h: sg.temp ? 'No: it stays the same (the line is flat)' : 'Yes: it goes up (the line slopes up)', fb: 'Look at the line for part ' + sg.k + ': does it slope up or is it flat?' }]),
         hint: 'Up = hotter. A flat line means the temperature stays the same even though heat is still being added.', why: sg.temp ? 'The line slopes up: the temperature rises.' : 'The line is flat: the temperature stays the same during a phase change.' },
@@ -133,7 +157,7 @@
     return {
       intro: '<p class="given-line">Heat is added to ice at −50 °C until it is steam. Look at part <b>' + sg.k + '</b> of the heating curve.</p><div class="art center">' + curve(sg.k) + '</div>',
       steps: steps,
-      done: '<div class="final">Part ' + sg.k + ': ' + sg.ph + '</div><p class="labnote">Sloped = warming one phase. Flat = changing phase (0 °C melting, 100 °C boiling).</p>'
+      done: '<div class="art center">' + zoom(sg.k) + '</div><div class="final">Part ' + sg.k + ': ' + sg.ph + '</div><p class="labnote">Sloped = warming one phase. Flat = changing phase (0 °C melting, 100 °C boiling).</p>'
     };
   }
   /* ---------- q = m·c·ΔT ---------- */

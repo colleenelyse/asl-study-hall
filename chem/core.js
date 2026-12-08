@@ -451,6 +451,48 @@
   };
   function fmtNum(v) { return (Math.round(v * 1000) / 1000).toString(); }
   C.fmtNum = fmtNum;
+
+  /* ---------- moving particles for any picture (dissolving, heating curve, …). Put class="wander" on the <svg> and
+     wrap each particle in <g class="wp" data-c="cx,cy" data-m="w|v|b" data-b="x0,x1,y0,y1" data-sp="20" data-amp="2">:
+     w = wanders like a dissolved particle, v = vibrates in place (a solid), b = flies straight and bounces (a gas).
+     data-b on the <svg> is the default box. Reduced-motion users keep the still picture. */
+  (function () {
+    var reduce = false; try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    if (reduce || !window.requestAnimationFrame) return;
+    function nums(s) { return String(s || '').split(',').map(Number); }
+    function setup(svg) {
+      var box = nums(svg.getAttribute('data-b') || '0,0,0,0'), ps = [];
+      svg.querySelectorAll('.wp').forEach(function (g) {
+        var c = nums(g.getAttribute('data-c')), b = g.getAttribute('data-b') ? nums(g.getAttribute('data-b')) : box;
+        var sp = +(g.getAttribute('data-sp') || 18), a = Math.random() * 6.283;
+        ps.push({ g: g, cx: c[0], cy: c[1], x: c[0], y: c[1], b: b, m: g.getAttribute('data-m') || 'w', sp: sp, amp: +(g.getAttribute('data-amp') || 1.5),
+          vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, ph: Math.random() * 6.283, f: 18 + Math.random() * 8 });
+      });
+      svg._w = ps;
+    }
+    var last = 0;
+    function tick(now) {
+      var dt = last ? Math.min(0.05, (now - last) / 1000) : 0, t = now / 1000; last = now;
+      var list = document.querySelectorAll('svg.wander');
+      for (var i = 0; i < list.length; i++) {
+        if (!list[i]._w) setup(list[i]);
+        list[i]._w.forEach(function (p) {
+          var dx, dy;
+          if (p.m === 'v') { dx = Math.sin(t * p.f + p.ph) * p.amp; dy = Math.cos(t * (p.f * 0.83) + p.ph * 1.7) * p.amp; }
+          else {
+            if (p.m === 'w') { p.vx += (Math.random() - 0.5) * p.sp * 6 * dt; p.vy += (Math.random() - 0.5) * p.sp * 6 * dt; var s = Math.sqrt(p.vx * p.vx + p.vy * p.vy) || 1; p.vx = p.vx / s * p.sp; p.vy = p.vy / s * p.sp; }
+            p.x += p.vx * dt; p.y += p.vy * dt;
+            if (p.x < p.b[0]) { p.x = 2 * p.b[0] - p.x; p.vx = Math.abs(p.vx); } if (p.x > p.b[1]) { p.x = 2 * p.b[1] - p.x; p.vx = -Math.abs(p.vx); }
+            if (p.y < p.b[2]) { p.y = 2 * p.b[2] - p.y; p.vy = Math.abs(p.vy); } if (p.y > p.b[3]) { p.y = 2 * p.b[3] - p.y; p.vy = -Math.abs(p.vy); }
+            dx = p.x - p.cx; dy = p.y - p.cy;
+          }
+          p.g.setAttribute('transform', 'translate(' + dx.toFixed(1) + ' ' + dy.toFixed(1) + ')');
+        });
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  })();
   /* wrong answers for a choice question: [right, wrong, wrong...] -> shuffled options */
   C.opts = function (right, wrongs) {
     var seen = {}, list = [{ h: right, ok: true }];

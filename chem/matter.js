@@ -35,19 +35,22 @@
       var f = g.f || SP[g.sp].f, p = C.parseFormula(f), svg = C.molecule(p.atoms, p.order, { px: g.px || 36, label: f });
       var w = +(/width="(\d+)"/.exec(svg)[1]), h = +(/height="(\d+)"/.exec(svg)[1]), r = Math.max(w, h) / 2 + 2;
       var rg = g.region || [0, 0, 1, 1];
+      /* moving: loose particles wander inside their own region; a grid (a solid) only vibrates in place */
+      var bx = [pad + r + rg[0] * (W - 2 * pad - 2 * r), pad + r + rg[2] * (W - 2 * pad - 2 * r), pad + r + rg[1] * (H - 2 * pad - 2 * r), pad + r + rg[3] * (H - 2 * pad - 2 * r)].map(function (v) { return v.toFixed(1); }).join(',');
+      var wrap = function (x, y, m) { return '<g class="wp" data-c="' + x.toFixed(1) + ',' + y.toFixed(1) + '" data-m="' + m + '" data-b="' + bx + '" data-sp="' + (g.sp === undefined && g.px && g.px < 20 ? 22 : 16) + '" data-amp="1.6">'; };
       for (var k = 0; k < g.n; k++) {
-        if (g.grid) { var gc = g.grid, gx = (W - gc * (2 * r + 2)) / 2 + r + 1 + (k % gc) * (2 * r + 2), gy = (H - Math.ceil(g.n / gc) * (2 * r + 2)) / 2 + r + 1 + Math.floor(k / gc) * (2 * r + 2); placed.push({ x: gx, y: gy, r: r }); out.push(svg.replace('<svg class="mol-svg"', '<svg x="' + (gx - w / 2).toFixed(1) + '" y="' + (gy - h / 2).toFixed(1) + '"')); continue; }
+        if (g.grid) { var gc = g.grid, gx = (W - gc * (2 * r + 2)) / 2 + r + 1 + (k % gc) * (2 * r + 2), gy = (H - Math.ceil(g.n / gc) * (2 * r + 2)) / 2 + r + 1 + Math.floor(k / gc) * (2 * r + 2); placed.push({ x: gx, y: gy, r: r }); out.push(wrap(gx, gy, 'v') + svg.replace('<svg class="mol-svg"', '<svg x="' + (gx - w / 2).toFixed(1) + '" y="' + (gy - h / 2).toFixed(1) + '"') + '</g>'); continue; }
         for (var t = 0; t < 300; t++) {
           var x = pad + r + (rg[0] + Math.random() * (rg[2] - rg[0])) * (W - 2 * pad - 2 * r), y = pad + r + (rg[1] + Math.random() * (rg[3] - rg[1])) * (H - 2 * pad - 2 * r);
           if (placed.every(function (q) { return Math.hypot(q.x - x, q.y - y) > q.r + r; })) {
             placed.push({ x: x, y: y, r: r });
-            out.push(svg.replace('<svg class="mol-svg"', '<svg x="' + (x - w / 2).toFixed(1) + '" y="' + (y - h / 2).toFixed(1) + '"'));
+            out.push(wrap(x, y, 'w') + svg.replace('<svg class="mol-svg"', '<svg x="' + (x - w / 2).toFixed(1) + '" y="' + (y - h / 2).toFixed(1) + '"') + '</g>');
             break;
           }
         }
       }
     });
-    return '<svg class="pbox" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="A box of particles">' +
+    return '<svg class="pbox wander" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="A box of particles">' +
       '<rect x="2" y="2" width="' + (W - 4) + '" height="' + (H - 4) + '" rx="14" fill="#151833" stroke="#5d6390" stroke-width="3"/>' + out.join('') + '</svg>';
   }
   C.particleBox = box;

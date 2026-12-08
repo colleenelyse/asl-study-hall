@@ -128,11 +128,14 @@
     parts.forEach(function (pt, i) {
       var cx = 26 + (i % cols + 0.5) * (118 / cols) + (pt.t === 'pair' ? 0 : (rnd() - 0.5) * 8), cy = 50 + (Math.floor(i / cols) + 0.5) * (72 / Math.ceil(n / cols)) + (rnd() - 0.5) * 8;
       if (pt.bottom) { cx = 36 + (i % 5) * 21 + (Math.floor(i / 5) % 2) * 10; cy = 117 - Math.floor(i / 5) * 17; }
+      /* a dissolved particle wanders through the water; a solid on the bottom only jiggles in place */
+      h += '<g class="wp" data-c="' + cx.toFixed(1) + ',' + cy.toFixed(1) + '" data-m="' + (pt.bottom ? 'v' : 'w') + '" data-sp="' + (pt.t === 'pair' ? 14 : 17) + '"' + (pt.t === 'pair' ? ' data-b="40,130,52,118"' : '') + '>';
       if (pt.t === 'm') h += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="10" fill="#a685f2" stroke="#fff6" stroke-width="1.5"/>';
       else if (pt.t === 'pair') h += '<circle cx="' + (cx - 6).toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="7.5" fill="#dc2626"/><circle cx="' + (cx + 6).toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="7.5" fill="#2563eb"/>';
       else h += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + (pt.t === '+' ? 9 : 10) + '" fill="' + (pt.t === '+' ? '#dc2626' : '#2563eb') + '"/><text x="' + cx.toFixed(1) + '" y="' + (cy + 4).toFixed(1) + '" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">' + (pt.t === '+' ? '+' : '−') + '</text>';
+      h += '</g>';
     });
-    return '<figure class="cylfig"><svg viewBox="0 0 170 140" width="158" height="130" role="img" aria-label="particles in a beaker of water">' +
+    return '<figure class="cylfig"><svg class="wander" data-b="30,140,48,120" viewBox="0 0 170 140" width="158" height="130" role="img" aria-label="particles in a beaker of water">' +
       '<rect x="18" y="38" width="134" height="92" fill="rgba(74,176,245,.18)"/><path d="M14 14 V126 a6 6 0 0 0 6 6 H150 a6 6 0 0 0 6 -6 V14" fill="none" stroke="#a4aaca" stroke-width="3"/>' + h + '</svg><figcaption>' + label + '</figcaption></figure>';
   }
   function rep(t, m) { var a = []; for (var i = 0; i < m; i++) a.push({ t: t }); return a; }
@@ -185,14 +188,17 @@
   /* ---------- chromatography ---------- */
   var DYES = [['red', '#e0203f'], ['blue', '#3d7bff'], ['yellow', '#ffd21a'], ['green', '#3ecf8e'], ['purple', '#9b5cff'], ['orange', '#ff7a1f']];
   /* lanes: [{label, spots:[[colorIndex, height 0-1]]}], front 0-1 */
+  var paperN = 0;
   function paper(lanes, cm) {
+    var pid = 'pp' + (++paperN), go = 'begin="0s;' + pid + '.click"', D = 3;
     var W = Math.max(cm ? 260 : 200, 70 * lanes.length + 50), H = 230, base = 200, top = 30, h = '';
     h += '<rect x="20" y="10" width="' + (W - 30) + '" height="210" rx="4" fill="#f4f1e8"/>';
-    h += '<line x1="20" y1="' + top + '" x2="' + (W - 10) + '" y2="' + top + '" stroke="#3d7bff" stroke-width="2" stroke-dasharray="6 4"/><text x="' + (W - 12) + '" y="' + (top - 5) + '" text-anchor="end" font-size="10" fill="#2a3a7a">solvent front</text>';
+    h += '<rect x="20" y="' + top + '" width="' + (W - 30) + '" height="' + (base + 18 - top) + '" fill="#9cc4ff" opacity=".28"><animate attributeName="y" from="' + (base + 18) + '" to="' + top + '" dur="' + D + 's" ' + go + ' fill="freeze"/><animate attributeName="height" from="0" to="' + (base + 18 - top) + '" dur="' + D + 's" ' + go + ' fill="freeze"/></rect>';
+    h += '<line x1="20" y1="' + top + '" x2="' + (W - 10) + '" y2="' + top + '" stroke="#3d7bff" stroke-width="2" stroke-dasharray="6 4"><animate attributeName="y1" from="' + (base + 18) + '" to="' + top + '" dur="' + D + 's" ' + go + ' fill="freeze"/><animate attributeName="y2" from="' + (base + 18) + '" to="' + top + '" dur="' + D + 's" ' + go + ' fill="freeze"/></line><text x="' + (W - 12) + '" y="' + (top - 5) + '" text-anchor="end" font-size="10" fill="#2a3a7a">solvent front</text>';
     h += '<line x1="20" y1="' + base + '" x2="' + (W - 10) + '" y2="' + base + '" stroke="#555" stroke-width="1.5"/><text x="' + (W - 12) + '" y="' + (base + 13) + '" text-anchor="end" font-size="10" fill="#444">pencil line (start)</text>';
     lanes.forEach(function (L, i) {
       var x = 55 + i * 70;
-      L.spots.forEach(function (sp) { var y = base - sp[1] * (base - top); h += '<ellipse cx="' + x + '" cy="' + y.toFixed(1) + '" rx="11" ry="8" fill="' + DYES[sp[0]][1] + '" opacity=".9"/>'; });
+      L.spots.forEach(function (sp) { var y = base - sp[1] * (base - top); h += '<ellipse cx="' + x + '" cy="' + y.toFixed(1) + '" rx="11" ry="8" fill="' + DYES[sp[0]][1] + '" opacity=".9"><animate attributeName="cy" from="' + base + '" to="' + y.toFixed(1) + '" dur="' + D + 's" ' + go + ' fill="freeze"/></ellipse>'; });
       h += '<circle cx="' + x + '" cy="' + base + '" r="2.5" fill="#555"/><text x="' + x + '" y="' + (H - 0) + '" text-anchor="middle" font-size="13" font-weight="800" fill="#eef0fa">' + L.label + '</text>';
     });
     if (cm) {
@@ -201,7 +207,7 @@
       h += '<line x1="' + ax + '" y1="' + (base - 3) + '" x2="' + ax + '" y2="' + (sy + 3) + '" stroke="#7a3fd1" stroke-width="2.5" marker-start="url(#chA)" marker-end="url(#chA)"/><text x="' + (ax + 6) + '" y="' + ((base + sy) / 2 + 4) + '" font-size="13" font-weight="800" fill="#7a3fd1">' + cm[0] + ' cm</text>';
       h += '<line x1="' + bx + '" y1="' + (base - 3) + '" x2="' + bx + '" y2="' + (top + 3) + '" stroke="#2a3a7a" stroke-width="2.5" marker-start="url(#chA)" marker-end="url(#chA)"/><text x="' + (bx + 6) + '" y="' + ((base + top) / 2 + 4) + '" font-size="13" font-weight="800" fill="#2a3a7a">' + cm[1] + ' cm</text>';
     }
-    return '<svg viewBox="0 0 ' + W + ' ' + (H + 6) + '" width="' + W + '" height="' + (H + 6) + '" style="max-width:100%" role="img" aria-label="paper chromatography">' + h + '</svg>';
+    return '<svg id="' + pid + '" viewBox="0 0 ' + W + ' ' + (H + 6) + '" width="' + W + '" height="' + (H + 6) + '" style="max-width:100%;cursor:pointer" role="img" aria-label="paper chromatography (tap to watch it again)">' + h + '</svg><p class="labnote" style="text-align:center;margin:2px 0 0">Tap the paper to watch it run again.</p>';
   }
   var CHQ = [
     ['Why is the starting line drawn in PENCIL, not pen?', 'Pencil (graphite) won’t dissolve and run up the paper with the solvent', [['Pencil is easier to erase', 'The real reason: ink is a mixture of dyes, so a pen line would separate and run too.'], ['Pen would tear the paper', 'The real reason: pen ink would dissolve and move with the solvent.']]],
@@ -242,7 +248,7 @@
       };
     }
     var x = C.pick(CHQ);
-    return { intro: '<p class="given-line">' + x[0] + '</p><div class="art center">' + paper([{ label: 'ink', spots: [[1, 0.3], [0, 0.6], [2, 0.82]] }]) + '</div>',
+    return { intro: '<p class="given-line">' + x[0] + '</p><div class="art center">' + paper([{ label: 'ink', spots: /ONE spot/.test(x[0]) ? [[2, 0.55]] : [[1, 0.3], [0, 0.6], [2, 0.82]] }]) + '</div>',
       steps: [{ type: 'choice', label: 'Chromatography:', q: x[0], cols: 1, opts: C.opts(x[1], x[2].map(function (w) { return { h: w[0], fb: w[1] }; })),
         hint: 'The solvent climbs the paper and carries each dye. Dyes that dissolve better and stick to the paper less go farther.', why: x[1] + '.' }],
       done: '<div class="final">' + x[1] + '</div>' };

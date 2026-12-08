@@ -252,9 +252,9 @@
   function mixBox(gs) {
     var seed = 11, h = '', W = 220;
     function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
-    gs.forEach(function (g) { for (var i = 0; i < g[2]; i++) h += '<circle cx="' + (24 + rnd() * 172).toFixed(1) + '" cy="' + (24 + rnd() * 112).toFixed(1) + '" r="6" fill="' + g[1] + '"/>'; });
+    gs.forEach(function (g) { for (var i = 0; i < g[2]; i++) { var mx = (24 + rnd() * 172).toFixed(1), my = (24 + rnd() * 112).toFixed(1); h += '<g class="wp" data-c="' + mx + ',' + my + '" data-m="b" data-sp="55"><circle cx="' + mx + '" cy="' + my + '" r="6" fill="' + g[1] + '"/></g>'; } });
     var leg = gs.map(function (g, i) { return '<circle cx="' + (18 + i * 70) + '" cy="164" r="6" fill="' + g[1] + '"/><text x="' + (28 + i * 70) + '" y="169" font-size="13" fill="#eef0fa" font-weight="700">' + g[0] + '</text>'; }).join('');
-    return '<svg viewBox="0 0 ' + W + ' 178" width="' + W + '" height="178" role="img" aria-label="a mixture of gases"><rect x="10" y="10" width="200" height="140" rx="8" fill="none" stroke="#5d6390" stroke-width="3"/>' + h + leg + '</svg>';
+    return '<svg class="wander" data-b="18,202,18,142" viewBox="0 0 ' + W + ' 178" width="' + W + '" height="178" role="img" aria-label="a mixture of gases"><rect x="10" y="10" width="200" height="140" rx="8" fill="none" stroke="#5d6390" stroke-width="3"/>' + h + leg + '</svg>';
   }
   function daltonProb() {
     var gs = C.shuffle(DG.slice()).slice(0, C.pick([2, 3])), unit = C.pick(['atm', 'kPa', 'mmHg']);

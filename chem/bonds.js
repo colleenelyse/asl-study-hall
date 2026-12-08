@@ -63,14 +63,14 @@
   function picture(k) {
     if (k === 'c') return C.particleBox([{ f: C.pick(['H2O', 'CO2', 'NH3', 'CH4']), n: 8 }]);
     var W = 260, H = 200, h = '<rect x="2" y="2" width="' + (W - 4) + '" height="' + (H - 4) + '" rx="14" fill="#151833" stroke="#5d6390" stroke-width="3"/>';
-    function ion(x, y, rr, fill, t) { return '<circle cx="' + x + '" cy="' + y + '" r="' + rr + '" fill="' + fill + '" stroke="rgba(0,0,0,.4)"/><text x="' + x + '" y="' + (y + rr * 0.4) + '" text-anchor="middle" font-size="' + rr * 1.1 + '" font-weight="900" fill="#fff" font-family="system-ui,sans-serif">' + t + '</text>'; }
+    function ion(x, y, rr, fill, t) { return '<g class="wp" data-c="' + x + ',' + y + '" data-m="v" data-amp="1.3"><circle cx="' + x + '" cy="' + y + '" r="' + rr + '" fill="' + fill + '" stroke="rgba(0,0,0,.4)"/><text x="' + x + '" y="' + (y + rr * 0.4) + '" text-anchor="middle" font-size="' + rr * 1.1 + '" font-weight="900" fill="#fff" font-family="system-ui,sans-serif">' + t + '</text></g>'; }
     for (var row = 0; row < 4; row++) for (var c = 0; c < 6; c++) {
       var x = 35 + c * 38, y = 40 + row * 40;
       if (k === 'i') h += (row + c) % 2 ? ion(x, y, 16, '#2563eb', '−') : ion(x, y, 10, '#dc2626', '+');
       else h += ion(x, y, 14, '#dc2626', '+');
     }
-    if (k === 'm') for (var e = 0; e < 26; e++) h += '<circle cx="' + r(14, 246) + '" cy="' + r(14, 186) + '" r="4" fill="#60a5fa" stroke="#1e3a8a"/>';
-    return '<svg class="pbox" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="Particles">' + h + '</svg>';
+    if (k === 'm') for (var e = 0; e < 26; e++) { var ex1 = r(14, 246), ey1 = r(14, 186); h += '<g class="wp" data-c="' + ex1 + ',' + ey1 + '" data-m="w" data-sp="45"><circle cx="' + ex1 + '" cy="' + ey1 + '" r="4" fill="#60a5fa" stroke="#1e3a8a"/></g>'; }
+    return '<svg class="pbox wander" data-b="12,248,12,188" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="Particles">' + h + '</svg>';
   }
   function picProb(k) {
     return {
@@ -87,13 +87,13 @@
   /* ---------- Accel 4.2: explain the properties with the bonding models ---------- */
   function lattice(k, shift, e) {
     var W = 290, H = 200, h = '<rect x="2" y="2" width="' + (W - 4) + '" height="' + (H - 4) + '" rx="14" fill="#151833" stroke="#5d6390" stroke-width="3"/>';
-    function ion(x, y, rr, fill, t) { return '<circle cx="' + x + '" cy="' + y + '" r="' + rr + '" fill="' + fill + '" stroke="rgba(0,0,0,.4)"/><text x="' + x + '" y="' + (y + rr * 0.4) + '" text-anchor="middle" font-size="' + rr * 1.1 + '" font-weight="900" fill="#fff" font-family="system-ui,sans-serif">' + t + '</text>'; }
+    function ion(x, y, rr, fill, t) { return '<g class="wp" data-c="' + x + ',' + y + '" data-m="v" data-amp="1.3"><circle cx="' + x + '" cy="' + y + '" r="' + rr + '" fill="' + fill + '" stroke="rgba(0,0,0,.4)"/><text x="' + x + '" y="' + (y + rr * 0.4) + '" text-anchor="middle" font-size="' + rr * 1.1 + '" font-weight="900" fill="#fff" font-family="system-ui,sans-serif">' + t + '</text></g>'; }
     for (var row = 0; row < 4; row++) for (var c = 0; c < 6; c++) {
       var x = 40 + c * 38 + (shift && row < 2 ? 38 : 0), y = 40 + row * 40;
       if (k === 'i') h += (row + c) % 2 ? ion(x, y, 16, '#2563eb', '−') : ion(x, y, 10, '#dc2626', '+');
       else h += ion(x, y, 14, '#dc2626', '+');
     }
-    if (k === 'm') { var seed = 7; for (var i = 0; i < 30; i++) { seed = (seed * 37 + 11) % 101; var ex = 14 + (seed * 2.7) % (W - 28), ey = 14 + ((seed * 13) % 97) / 97 * (H - 28); h += '<circle cx="' + ex.toFixed(0) + '" cy="' + ey.toFixed(0) + '" r="4" fill="#60a5fa" stroke="#1e3a8a"/>'; } }
+    if (k === 'm') { var seed = 7; for (var i = 0; i < 30; i++) { seed = (seed * 37 + 11) % 101; var ex = 14 + (seed * 2.7) % (W - 28), ey = 14 + ((seed * 13) % 97) / 97 * (H - 28); h += '<g class="wp" data-c="' + ex.toFixed(0) + ',' + ey.toFixed(0) + '" data-m="w" data-sp="45"><circle cx="' + ex.toFixed(0) + '" cy="' + ey.toFixed(0) + '" r="4" fill="#60a5fa" stroke="#1e3a8a"/></g>'; } }
     if (shift) {
       h += '<line x1="12" y1="98" x2="' + (W - 12) + '" y2="98" stroke="#f5c537" stroke-width="2" stroke-dasharray="5 4"/>';
       if (k === 'i') for (var c2 = 0; c2 < 5; c2++) h += '<text x="' + (78 + c2 * 38) + '' + '" y="104" text-anchor="middle" font-size="18" font-weight="900" fill="#ff4d4d">✕</text>';
@@ -101,7 +101,7 @@
     }
     if (shift === 0) h += '<text x="18" y="26" font-size="20">🔨</text><line x1="40" y1="20" x2="80" y2="20" stroke="#f5c537" stroke-width="4" stroke-linecap="round"/><polygon points="90,20 78,13 78,27" fill="#f5c537"/>';
     if (e) h += e;
-    return '<svg class="pbox" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width:100%;height:auto" role="img" aria-label="ions in a crystal">' + h + '</svg>';
+    return '<svg class="pbox wander" data-b="12,' + (W - 12) + ',12,188" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width:100%;height:auto" role="img" aria-label="ions in a crystal">' + h + '</svg>';
   }
   var MODELQ = [
     function () { return { intro: '<p class="given-line">Hit an <b>ionic</b> crystal (like salt) with a hammer. Use the model to explain what happens.</p><div class="art center valrow"><figure>' + lattice('i', 0) + '<figcaption>Before: the top layers get pushed →</figcaption></figure></div>', steps: [
