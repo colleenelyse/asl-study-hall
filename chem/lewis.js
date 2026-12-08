@@ -81,7 +81,7 @@
     return {
       intro: '<p class="given-line">Draw the Lewis structure of <b>' + C.fmt(m[0]) + '</b> (' + m[1] + ') and find its shape.</p><div class="art center" id="' + id + '"></div>',
       steps: [
-        { type: 'num', label: 'Valence electrons:', q: 'Add up the <b>valence electrons</b> of every atom in ' + C.fmt(m[0]) + '.', ans: I.total,
+        { type: 'num', label: 'Valence electrons:', q: 'Add up the <b>valence electrons</b> of every atom in ' + C.fmt(m[0]) + '. (Count the electrons on each yellow outer ring, then multiply by how many of that atom.)', art: '<div class="valrow">' + elems.map(function (e) { return '<figure>' + C.valencePic(e, 136) + '<figcaption>' + I.p.atoms[e] + ' × ' + e + ' (' + VAL[e] + ' each)</figcaption></figure>'; }).join('') + '</div>', ans: I.total,
           fb: function (v) { return v === elems.reduce(function (a, e) { return a + VAL[e]; }, 0) ? 'Remember to count EVERY atom. ' + C.fmt(m[0]) + ' has more than one of some atoms.' : 'Use the group number: H 1, C and Si 4, N and P 5, O and S 6, F and Cl 7.'; },
           hint: 'Valence electrons: H 1, C 4, N 5, O 6, F 7 (same group = same number). Multiply by how many of each atom.', why: I.parts.join(' + ').replace(/ × /g, '×') + ' = <b>' + I.total + '</b>' },
         { type: 'choice', label: 'Central atom:', q: 'Which atom goes in the <b>middle</b>?', cols: Math.min(elems.length, 3),

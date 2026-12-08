@@ -17,7 +17,7 @@
     var g = grp(z);
     var fullShells = metal ? sh.slice(0, -1) : sh.slice(0, -1).concat([8]);
     return {
-      intro: '<p class="given-line">Turn a <b>' + nm + '</b> atom (' + sym + ') into an ion.</p><div class="bohrbox"><div>' + C.bohr(z, nn, sh, 190, sym) + '</div><div class="bohrkey"><b>' + nm.charAt(0).toUpperCase() + nm.slice(1) + ' atom</b><br>' + z + ' protons <span class="k p">+</span><br>' + nn + ' neutrons <span class="k n"></span><br>' + z + ' electrons <span class="k e">−</span><br>Charge: 0 (protons = electrons)</div></div>',
+      intro: '<p class="given-line">Turn a <b>' + nm + '</b> atom (' + sym + ') into an ion.</p><div class="bohrbox"><div>' + C.bohr(z, nn, sh, 190, sym, { outer: true }) + '</div><div class="bohrkey"><b>' + nm.charAt(0).toUpperCase() + nm.slice(1) + ' atom</b><br>' + z + ' protons <span class="k p">+</span><br>' + nn + ' neutrons <span class="k n"></span><br>' + z + ' electrons <span class="k e">−</span><br>Charge: 0 (protons = electrons)</div></div>',
       steps: [
         { type: 'num', label: 'Valence electrons:', q: 'How many <b>valence electrons</b> (electrons in the outer ring) does ' + sym + ' have?', ans: val,
           fb: function (v) { return v === z ? 'That’s ALL the electrons. Count only the outer ring.' : 'Count the dots on the outermost ring only. Group ' + g + ' → ' + (g > 12 ? g - 10 : g) + '.'; },
@@ -47,7 +47,7 @@
     function total() { return shells.reduce(function (a, b) { return a + b; }, 0); }
     function draw() {
       var e = total(), q = z - e, outer = shells[shells.length - 1];
-      box.innerHTML = '<div class="bohrbox"><div>' + C.bohr(z, nn, shells, 190, sym + (q ? ' ' + ch(q) : '')) + '</div>' +
+      box.innerHTML = '<div class="bohrbox"><div>' + C.bohr(z, nn, shells, 190, sym + (q ? ' ' + ch(q) : ''), { outer: true }) + '</div>' +
         '<div class="bohrkey">' + z + ' protons <span class="k p">+</span><br>' + e + ' electrons <span class="k e">−</span><br><b>Charge: ' + ch(q) + '</b><br>Outer ring: ' + outer + (outer === 8 || (shells.length === 1 && outer === 2) ? ' ✓ full' : '') + '</div></div>' +
         '<div class="actions"><button class="btn" data-rm>➖ Take away an electron</button><button class="btn" data-add>➕ Add an electron</button><button class="btn" data-reset>↺ Reset</button><button class="btn primary" data-ck>Check</button></div>';
       box.querySelector('[data-rm]').onclick = function () { if (total() <= 1) return; shells[shells.length - 1]--; if (!shells[shells.length - 1]) shells.pop(); draw(); };

@@ -171,13 +171,25 @@
     return '<svg class="mol-svg" width="' + w.toFixed(0) + '" height="' + h.toFixed(0) + '" viewBox="0 0 ' + w.toFixed(1) + ' ' + h.toFixed(1) + '" role="img" aria-label="' + C.esc(o.label || order.join('')) + '">' + parts.join('') + badge + '</svg>';
   };
   /* a Bohr model: protons (+) and neutrons in the middle, electrons on rings that turn slowly. shells = [2, 8, 1] */
-  C.bohr = function (p, nN, shells, px, sym) {
+  /* electron rings for the first 20 elements: 2, 8, 8, 2 */
+  C.shellsOf = function (n) { var caps = [2, 8, 8, 8], out = []; for (var i = 0; n > 0; i++) { var k = Math.min(n, caps[i] || 8); out.push(k); n -= k; } return out; };
+  /* a Bohr model. Every ring shows all its spots as dotted circles (2 on the first ring, 8 on the others); electrons fill them
+     one per side first, then in pairs, like Lewis dots. o = { outer: true } highlights the outer (valence) ring. */
+  C.bohr = function (p, nN, shells, px, sym, o) {
+    o = o || {};
     px = px || 200; var c = px / 2, out = [], nuc = [], i;
     var gap = (c - 16) / (shells.length + 0.8), nr = Math.min(gap * 0.9, 28);
     for (i = 0; i < shells.length; i++) {
-      var rr = nr + gap * (i + 0.8);
-      out.push('<g class="shell" style="animation-duration:' + (18 + i * 10) + 's"><circle cx="' + c + '" cy="' + c + '" r="' + rr.toFixed(1) + '" fill="none" stroke="#94a3b8" stroke-dasharray="3 4"/>');
-      for (var k = 0; k < shells[i]; k++) { var a = 2 * Math.PI * k / shells[i] - Math.PI / 2; out.push(ballE(c + Math.cos(a) * rr, c + Math.sin(a) * rr)); }
+      var rr = nr + gap * (i + 0.8), cap = i === 0 ? 2 : Math.max(8, shells[i]), outer = o.outer && i === shells.length - 1;
+      out.push('<g class="shell" style="animation-duration:' + (18 + i * 10) + 's"><circle cx="' + c + '" cy="' + c + '" r="' + rr.toFixed(1) + '" fill="none" stroke="' + (outer ? '#f5c537' : '#94a3b8') + '" stroke-width="' + (outer ? 2.5 : 1) + '" stroke-dasharray="3 4"/>');
+      var spots = [];
+      if (cap === 2) spots = [-Math.PI / 2, Math.PI / 2];
+      else if (cap === 8) { var off = Math.min(0.28, 7.5 / rr); [0, 1].forEach(function (half) { for (var j = 0; j < 4; j++) spots.push(-Math.PI / 2 + j * Math.PI / 2 + (half ? off : -off)); }); }
+      else for (var k0 = 0; k0 < cap; k0++) spots.push(2 * Math.PI * k0 / cap - Math.PI / 2);
+      spots.forEach(function (a, k) {
+        var x = c + Math.cos(a) * rr, y = c + Math.sin(a) * rr;
+        out.push(k < shells[i] ? ballE(x, y) : '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="5" fill="rgba(18,20,42,.6)" stroke="' + (outer ? '#f5c537' : '#7d84b0') + '" stroke-width="1.2" stroke-dasharray="2 1.6"/>');
+      });
       out.push('</g>');
     }
     var total = Math.min(p + nN, 14), pr = Math.max(4, nr / 3.2), pp = Math.max(1, Math.round(total * p / (p + nN)));      // a big nucleus is drawn with up to 14 balls, protons and neutrons mixed
@@ -192,6 +204,29 @@
     if (sym) out.push('<text x="' + c + '" y="' + (px - 4) + '" text-anchor="middle" font-size="14" font-weight="800" fill="currentColor" font-family="system-ui,sans-serif">' + C.esc(sym) + '</text>');
     function ballE(x, y) { return '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="5" fill="url(#' + grad('_e') + ')" stroke="rgba(0,0,0,.3)"/><text x="' + x.toFixed(1) + '" y="' + (y + 2.2).toFixed(1) + '" text-anchor="middle" font-size="8" font-weight="900" fill="#fff" font-family="system-ui,sans-serif">−</text>'; }
     return '<svg class="bohr" width="' + px + '" height="' + px + '" viewBox="0 0 ' + px + ' ' + px + '" role="img" aria-label="Atom model">' + out.join('') + '</svg>';
+  };
+  /* the valence picture for any main-group element: full rings up to Ca, otherwise the inner rings packed into a core
+     and the same outer ring (8 dotted spots, valence electrons filled in). Same look as C.bohr. */
+  C.valencePic = function (sym, px) {
+    var e = C.ptBy && C.ptBy[sym]; if (!e) return '';
+    px = px || 160;
+    var v = e.s === 'He' ? 2 : e.g <= 2 ? e.g : e.g >= 13 ? e.g - 10 : null;
+    if (e.z <= 20) return C.bohr(e.z, Math.round(parseFloat(e.m)) - e.z, C.shellsOf(e.z), px, sym, { outer: true });
+    if (v == null) return '';
+    var c = px / 2, rr = px * 0.36, cr = px * 0.2, out = [];
+    out.push('<circle cx="' + c + '" cy="' + c + '" r="' + cr.toFixed(1) + '" fill="#2a2f57" stroke="#94a3b8" stroke-dasharray="3 4"/>');
+    out.push('<text x="' + c + '" y="' + (c - 2) + '" text-anchor="middle" font-size="' + (cr * 0.62).toFixed(1) + '" font-weight="900" fill="#eef0fa" font-family="system-ui,sans-serif">' + sym + '</text>');
+    out.push('<text x="' + c + '" y="' + (c + cr * 0.5) + '" text-anchor="middle" font-size="' + (cr * 0.3).toFixed(1) + '" fill="#a4aaca" font-family="system-ui,sans-serif">+ inner rings</text>');
+    out.push('<g class="shell" style="animation-duration:40s"><circle cx="' + c + '" cy="' + c + '" r="' + rr.toFixed(1) + '" fill="none" stroke="#f5c537" stroke-width="2.5" stroke-dasharray="3 4"/>');
+    var off = Math.min(0.28, 7.5 / rr), spots = [];
+    [0, 1].forEach(function (half) { for (var j = 0; j < 4; j++) spots.push(-Math.PI / 2 + j * Math.PI / 2 + (half ? off : -off)); });
+    spots.forEach(function (a, k) {
+      var x = c + Math.cos(a) * rr, y = c + Math.sin(a) * rr;
+      out.push(k < v ? '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="5" fill="url(#' + grad('_e') + ')" stroke="rgba(0,0,0,.3)"/><text x="' + x.toFixed(1) + '" y="' + (y + 2.2).toFixed(1) + '" text-anchor="middle" font-size="8" font-weight="900" fill="#fff" font-family="system-ui,sans-serif">−</text>'
+        : '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="5" fill="rgba(18,20,42,.6)" stroke="#f5c537" stroke-width="1.2" stroke-dasharray="2 1.6"/>');
+    });
+    out.push('</g>');
+    return '<svg class="bohr" width="' + px + '" height="' + px + '" viewBox="0 0 ' + px + ' ' + px + '" role="img" aria-label="' + sym + ' with ' + v + ' valence electrons">' + out.join('') + '</svg>';
   };
   COLORS._p = '#dc2626'; COLORS._n = '#9ca3af'; COLORS._e = '#2563eb';
 
@@ -265,24 +300,58 @@
               ans (num): number, tol: allowed difference, unit: 'mL', fb(v): message for a wrong number (or ''),
               hint: html, why: html (shown once it is right), after(): called once it is right (update a drawing) }
      o = { example: true (Watch an example: every answer is shown with its why), onDone(stars), onNext, nextLabel } */
-  /* ---------- the step-by-step pop-up ---------- */
-  var coachEl = null, coachGo = null;
-  function coachKey(e) { if (!coachEl || coachEl.hidden) return; if (e.key === 'Escape') C.coachClose(); else if (e.key === 'Enter' && coachGo && !/INPUT|SUMMARY/.test((e.target || {}).tagName || '')) { e.preventDefault(); coachGo(); } }
-  C.coachOpen = function (html, go) {
-    if (!coachEl) {
-      coachEl = document.createElement('div'); coachEl.className = 'coach-bg'; coachEl.setAttribute('role', 'dialog'); coachEl.setAttribute('aria-modal', 'true');
-      coachEl.innerHTML = '<div class="coach"></div>'; document.body.appendChild(coachEl);
-      coachEl.addEventListener('click', function (e) { if (e.target === coachEl) C.coachClose(); });
-      document.addEventListener('keydown', coachKey);
+  /* ---------- the step-by-step pop-up: a bubble beside the part of the problem it explains, with an arrow.
+     No dark cover: the page stays visible and scrolls. ---------- */
+  var coachEl = null, coachGo = null, coachT = null, coachCard = null;
+  function coachKey(e) { if (!coachEl || coachEl.hidden) return; if (e.key === 'Escape') C.coachClose(); else if (e.key === 'Enter' && coachGo && !/INPUT|SUMMARY|BUTTON/.test((e.target || {}).tagName || '')) { e.preventDefault(); coachGo(); } }
+  function coachPlace() {
+    if (!coachEl || coachEl.hidden || !coachT) return;
+    var vw = document.documentElement.clientWidth, sx = window.scrollX, sy = window.scrollY;
+    var t = coachT.getBoundingClientRect(), bw, x, y, side;
+    var roomR = vw - t.right - 28, roomL = t.left - 28;
+    if (roomR >= 280) { side = 'left'; bw = Math.min(380, roomR); x = t.right + 18; }
+    else if (roomL >= 280) { side = 'right'; bw = Math.min(380, roomL); x = t.left - 18 - bw; }
+    if (side) {
+      coachEl.style.width = bw + 'px'; coachEl.className = 'coach ar-' + side;
+      var h = coachEl.offsetHeight, mid = t.top + Math.min(t.height, 260) / 2;
+      y = Math.max(8, mid - 44);
+      coachEl.style.left = (x + sx) + 'px'; coachEl.style.top = (y + sy) + 'px';
+      coachEl.style.setProperty('--ay', Math.max(16, Math.min(h - 24, mid - y)) + 'px');
+    } else {
+      /* not enough room beside it (phones): right under the spot, arrow pointing up at it */
+      var c = t.height > window.innerHeight * 0.6 && coachCard ? coachCard.getBoundingClientRect() : t; bw = Math.min(560, vw - 20);
+      x = Math.max(10, Math.min(vw - bw - 10, c.left + (c.width - bw) / 2)); y = c.bottom + 16;
+      coachEl.style.width = bw + 'px'; coachEl.className = 'coach ar-up';
+      coachEl.style.left = (x + sx) + 'px'; coachEl.style.top = (y + sy) + 'px';
+      var tx = c.left + c.width / 2;
+      coachEl.style.setProperty('--ax', Math.max(20, Math.min(bw - 20, tx - x)) + 'px');
     }
-    coachGo = go; coachEl.hidden = false; document.body.classList.add('coach-on');
-    var c = coachEl.querySelector('.coach'); c.innerHTML = html; c.scrollTop = 0;
-    c.querySelector('[data-x]').onclick = C.coachClose;
-    c.querySelector('[data-n]').onclick = go;
-    setTimeout(function () { try { c.querySelector('[data-n]').focus({ preventScroll: true }); } catch (e) {} }, 30);
+  }
+  /* html: the bubble. go: Next. target: what it points at. card: the step card (for the fallback under it) */
+  C.coachOpen = function (html, go, target, card) {
+    if (!coachEl) {
+      coachEl = document.createElement('div'); coachEl.className = 'coach'; coachEl.setAttribute('role', 'dialog'); coachEl.setAttribute('aria-live', 'polite');
+      document.body.appendChild(coachEl);
+      document.addEventListener('keydown', coachKey);
+      window.addEventListener('resize', coachPlace);
+    }
+    if (coachT) coachT.classList.remove('coach-spot');
+    coachGo = go; coachT = target || card; coachCard = card; coachEl.hidden = false;
+    coachEl.innerHTML = '<div class="coach-in">' + html + '</div>';
+    coachEl.querySelector('[data-x]').onclick = C.coachClose;
+    coachEl.querySelector('[data-n]').onclick = go;
+    if (coachT) coachT.classList.add('coach-spot');
+    coachPlace();
+    setTimeout(function () {
+      coachPlace();
+      try {
+        var r = coachEl.getBoundingClientRect(), tr = coachT.getBoundingClientRect(), top = Math.min(r.top, tr.top), bot = Math.max(r.bottom, tr.bottom), vh = window.innerHeight;
+        if (top < 70 || bot > vh - 10) window.scrollBy({ top: bot - top < vh - 90 ? Math.min(Math.max(bot - vh + 20, top < 70 ? -1e9 : 0), top - 80) : top - 80, behavior: 'smooth' });
+      } catch (e) {}
+    }, 40);
   };
   window.addEventListener('hashchange', function () { C.coachClose(); });
-  C.coachClose = function () { if (coachEl) { coachEl.hidden = true; coachGo = null; } document.body.classList.remove('coach-on'); };
+  C.coachClose = function () { if (coachEl) { coachEl.hidden = true; coachGo = null; } if (coachT) coachT.classList.remove('coach-spot'); coachT = null; };
   C.flow = function (box, prob, o) {
     C.coachClose();
     o = o || {};
@@ -302,17 +371,24 @@
       try { box.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
     }
     /* the pop-up for one example step: the problem, what we are doing, how, the answer, why */
+    /* what the bubble points at: the step's own picture, else the problem's picture or equation, else the problem text */
+    function spotOf(s, cardEl) {
+      var pick = function (sel) { var el = sel && box.querySelector(sel); return el && el.offsetParent !== null ? el : null; };
+      if (s.spot) { var el0 = s.spot === 'card' ? cardEl : pick(s.spot); if (el0) return el0; }
+      if (s.art) { var a1 = cardEl && cardEl.querySelector('.art'); if (a1) { var svgs = a1.querySelectorAll('svg'); return svgs.length === 1 && !a1.querySelector('figcaption') ? svgs[0] : (a1.firstElementChild || a1); } }
+      var art = pick('.prob-intro .art');
+      if (art) { var only = art.children.length === 1 ? art.firstElementChild : null; return only && only.tagName.toLowerCase() === 'svg' ? only : (only || art); }
+      return pick('.prob-intro svg') || pick('.prob-intro .eqbig') || pick('.prob-intro .bridge') || pick('.prob-intro .final') || pick('.prob-intro .given-line') || cardEl;
+    }
     function coach(s, n, total, go) {
       var h = '<div class="coach-head"><span class="steptag">Step ' + n + ' of ' + total + '</span>' + (s.label ? '<b>' + s.label.replace(/:$/, '') + '</b>' : '') + '<button class="coach-x" data-x aria-label="Close">✕</button></div>' +
         (o.walk && n === 1 ? '<p class="coach-walk">Let’s solve this one together, one step at a time.</p>' : '') +
-        '<details class="coach-prob"' + (n === 1 ? ' open' : '') + '><summary>🔎 The problem</summary><div class="prob-intro">' + prob.intro + '</div></details>' +
-        (s.art ? '<div class="art center">' + s.art + '</div>' : '') +
-        '<div class="cs cs-what"><div class="csh">What we’re doing</div>' + s.q + '</div>' +
-        (s.hint ? '<div class="cs cs-how"><div class="csh">How to do it</div>' + s.hint + '</div>' : '') +
+        (s.hint ? '<div class="cs cs-how"><div class="csh">How to do it</div>' + s.hint + '</div>' : '<div class="cs cs-what"><div class="csh">What we’re doing</div>' + s.q + '</div>') +
         '<div class="cs cs-ans"><div class="csh">The answer</div><div class="exans">' + answerHtml(s) + '</div></div>' +
         (s.why ? '<div class="cs cs-why"><div class="csh">Why</div>' + s.why + '</div>' : '') +
-        '<div class="actions"><button class="btn primary" data-n>' + (n === total ? 'Finish ✓' : 'Next step →') + '</button></div>';
-      C.coachOpen(h, go);
+        '<div class="actions left"><button class="btn primary" data-n>' + (n === total ? 'Finish ✓' : 'Next step →') + '</button></div>';
+      var cardEl = cur.querySelector('.step-card');
+      C.coachOpen(h, go, spotOf(s, cardEl), cardEl);
     }
     function next() {
       if (at >= prob.steps.length) return finish();
@@ -331,20 +407,19 @@
       if (s.type === 'custom') h += '<div class="custom"></div>';
       else if (s.type === 'num') h += '<div class="numrow"><input class="numin" type="text" inputmode="decimal" autocomplete="off" aria-label="answer">' + (s.unit ? '<span class="unit">' + s.unit + '</span>' : '') + '<button class="btn primary" data-ck>Check</button></div>';
       else h += '<div class="choices' + (s.cols ? ' c' + s.cols : '') + '">' + s.opts.map(function (x, i) { return '<button class="choice" data-i="' + i + '">' + x.h + '</button>'; }).join('') + '</div>';
-      h += '<div class="fb"></div><div class="actions left"><button class="btn small" data-hint>Hint</button><button class="btn small" data-show hidden>Show me</button></div></div>';
+      h += '<div class="fb"></div><div class="actions left"><button class="btn showhow" data-how><span class="q">?</span> Show me how</button><button class="btn small" data-hint>Hint</button><button class="btn small" data-show hidden>Show me the answer</button></div></div>';
       cur.innerHTML = h;
       var fb = cur.querySelector('.fb'), card = cur.querySelector('.step-card');
       function bad(t) {
-        mistakes++; fb.className = 'fb show warn'; fb.innerHTML = (t || 'Not quite. Try again, or press Hint.') +
-          '<div class="walkrow"><button class="btn small walk" data-walk>🧭 Walk me through this problem</button></div>';
-        fb.querySelector('[data-walk]').onclick = walk;
+        mistakes++; fb.className = 'fb show warn'; fb.innerHTML = (t || 'Not quite.') + ' <span class="howtip">Stuck? Press <b>? Show me how</b> below.</span>';
+        var hb = cur.querySelector('[data-how]'); if (hb) { hb.classList.remove('glow'); void hb.offsetWidth; hb.classList.add('glow'); }
         card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
       }
       function good(how) { cur.innerHTML = ''; addDone(s, how); at++; next(); }
       if (s.type === 'num') {
         var inp = cur.querySelector('.numin');
         var ck = function () {
-          var raw = inp.value.replace(/[, ]/g, '').replace(/−/g, '-'); if (raw === '') return;
+          var raw = inp.value.replace(/[, ]/g, '').replace(/[−–]/g, '-').replace(/^(-?[\d.]+)?(?:[×xX*·]|)10\^\(?(-?\d+)\)?$/, function (m, a, e) { return (a || '1') + 'e' + e; }); if (raw === '') return;
           var v = parseFloat(raw); if (isNaN(v)) { bad('Type a number.'); return; }
           if (Math.abs(v - s.ans) <= (s.tol == null ? 1e-9 : s.tol)) good(); else bad(s.fb ? s.fb(v) : '');
         };
@@ -359,6 +434,7 @@
       }
       cur.querySelector('[data-hint]').onclick = function () { if (!this._used) { hints++; this._used = 1; } fb.className = 'fb show info'; fb.innerHTML = '💡 ' + (s.hint || 'Look back at the steps above.'); cur.querySelector('[data-show]').hidden = false; };
       cur.querySelector('[data-show]').onclick = function () { reveals++; good('shown'); };
+      cur.querySelector('[data-how]').onclick = walk;
     }
     function finish() {
       if (finished) return; finished = true;
