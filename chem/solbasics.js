@@ -119,14 +119,50 @@
     ['use a sugar packet (granules)', 'use a sugar cube', 'Granules have more surface area than a cube.'],
     ['shake the jar', 'let the jar sit', 'Shaking is like stirring: it mixes in fresh solvent.']
   ];
+
+  /* a side-by-side race: the same solid dissolving in two beakers. Particles break off and spread into the water,
+     FAST on the left (a big, obvious difference in speed is the whole lesson), slow on the right. 8 s loop. */
+  function race(kind, fastLab, slowLab) {
+    var D = 8, h = '';
+    function one(x0, fast) {
+      var o = '', i, seed = fast ? 7 : 13, T = 'dur="' + D + 's" repeatCount="indefinite"';
+      function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+      var hot = kind === 'hot' && fast, cold = kind === 'hot' && !fast;
+      var body = '<rect x="' + (x0 + 16) + '" y="58" width="98" height="92" fill="' + (hot ? 'rgba(242,102,139,.22)' : cold ? 'rgba(96,165,250,.3)' : 'rgba(74,176,245,.22)') + '"/>' +
+        '<path d="M' + (x0 + 14) + ' 34 V146 a6 6 0 0 0 6 6 H' + (x0 + 110) + ' a6 6 0 0 0 6 -6 V34" fill="none" stroke="#a4aaca" stroke-width="3"/>';
+      var grains = kind === 'crush' || kind === 'gran';
+      for (i = 0; i < 12; i++) {
+        var sx = grains && fast ? x0 + 24 + i * 7.5 : x0 + 48 + (i % 4) * 8, sy = grains && fast ? 141 - (i % 2) * 3 : 122 + Math.floor(i / 4) * 8;
+        var tx = x0 + 24 + rnd() * 80, ty = 64 + rnd() * 72;
+        /* FAST: every piece is gone in about 1.5 s. slow: only 3 pieces drift off, lazily, in the whole 8 s */
+        if (!fast && i >= 3) { o += '<rect x="' + sx + '" y="' + sy + '" width="6" height="6" rx="1" fill="#f1f5f9"/>'; continue; }
+        var t0 = fast ? 0.2 + i * 0.07 : 1.5 + i * 1.9, tr = fast ? 0.5 : 2.6;
+        var a = (t0 / D).toFixed(3), b = Math.min(0.9, (t0 + tr) / D).toFixed(3);
+        o += '<rect width="6" height="6" rx="1" fill="#f1f5f9"><animate attributeName="x" values="' + sx + ';' + sx + ';' + tx.toFixed(1) + ';' + tx.toFixed(1) + '" keyTimes="0;' + a + ';' + b + ';1" ' + T + '/>' +
+          '<animate attributeName="y" values="' + sy + ';' + sy + ';' + ty.toFixed(1) + ';' + ty.toFixed(1) + '" keyTimes="0;' + a + ';' + b + ';1" ' + T + '/>' +
+          '<animate attributeName="opacity" values="1;1;' + (0.55) + ';0" keyTimes="0;' + b + ';.94;1" ' + T + '/></rect>';
+      }
+      o += fast ? '<text x="' + (x0 + 65) + '" y="13" text-anchor="middle" font-size="12" font-weight="800" fill="#3ecf8e" opacity="0">✓ dissolved!<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.22;.25;.94;1" ' + T + '/></text>'
+        : '<text x="' + (x0 + 65) + '" y="13" text-anchor="middle" font-size="11" font-weight="700" fill="#a4aaca" opacity="0">still going…<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.22;.25;.94;1" ' + T + '/></text>';
+      if (kind === 'stir' && fast) o += '<line x1="' + (x0 + 65) + '" y1="22" x2="' + (x0 + 65) + '" y2="136" stroke="#c7cbe6" stroke-width="4" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" values="-14 ' + (x0 + 65) + ' 22;14 ' + (x0 + 65) + ' 22;-14 ' + (x0 + 65) + ' 22" dur=".7s" repeatCount="indefinite"/></line>';
+      if (kind === 'hot') o += fast ? '<text x="' + (x0 + 65) + '" y="168" text-anchor="middle" font-size="16">🔥</text>' : '<text x="' + (x0 + 65) + '" y="168" text-anchor="middle" font-size="15">❄️</text>';
+      var g = '<g>' + body + o + '</g>';
+      if (kind === 'shake' && fast) g = '<g>' + body + o + '<animateTransform attributeName="transform" type="translate" values="-4 0;4 0;-4 0" dur=".18s" repeatCount="indefinite"/></g>';
+      return g + '<text x="' + (x0 + 65) + '" y="' + (kind === 'hot' ? 186 : 172) + '" text-anchor="middle" font-size="12" font-weight="800" fill="' + (fast ? '#3ecf8e' : '#a4aaca') + '">' + (fast ? 'FAST: ' : 'slow: ') + (fast ? fastLab : slowLab) + '</text>';
+    }
+    h = one(0, true) + one(140, false);
+    return '<figure class="cylfig" style="margin:0"><svg viewBox="0 0 270 ' + (kind === 'hot' ? 192 : 178) + '" width="270" style="max-width:100%" role="img" aria-label="the same solid dissolving fast on the left and slow on the right">' + h + '</svg><figcaption style="max-width:270px">Watch the white solid break up and spread into the water.</figcaption></figure>';
+  }
   function fastProb(x) {
     x = x || C.pick(FAST);
+    var kind = ['stir', 'hot', 'crush', 'gran', 'shake'][FAST.indexOf(x)];
+    var pic = race(kind, { stir: 'stirred', hot: 'hot water', crush: 'powder', gran: 'granules', shake: 'shaken' }[kind], { stir: 'not stirred', hot: 'cold water', crush: 'one lump', gran: 'sugar cube', shake: 'sitting still' }[kind]);
     return {
       intro: '<p class="given-line">You want a solid to dissolve <b>faster</b>.</p>',
       steps: [{ type: 'choice', label: 'Faster:', q: 'Which will make it dissolve faster?', cols: 2,
         opts: C.opts('You ' + x[0], [{ h: 'You ' + x[1], fb: 'Think about what brings more solvent in contact with the solid, or makes particles move faster.' }]),
-        hint: 'Three ways to speed it up: stir (or shake), heat it, or make the pieces smaller (more surface area).', why: x[2] }],
-      done: '<div class="final">Faster: ' + x[0] + '</div><p class="labnote">These change how <b>fast</b> it dissolves. Only temperature changes how <b>much</b> can dissolve.</p>'
+        hint: 'Three ways to speed it up: stir (or shake), heat it, or make the pieces smaller (more surface area).', why: x[2] + '<div class="art center">' + pic + '</div>' }],
+      done: '<div class="art center">' + pic + '</div><div class="final">Faster: ' + x[0] + '</div><p class="labnote">These change how <b>fast</b> it dissolves. Only temperature changes how <b>much</b> can dissolve.</p>'
     };
   }
   /* ---------- the dissolving equation, with a particle picture ---------- */

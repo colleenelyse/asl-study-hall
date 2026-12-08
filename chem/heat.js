@@ -134,10 +134,10 @@
     function p(x, y, m, b, sp, amp) { return '<g class="wp" data-c="' + x + ',' + y + '" data-m="' + m + '"' + (b ? ' data-b="' + b + '"' : '') + ' data-sp="' + (sp || 15) + '" data-amp="' + (amp || 1.4) + '"><circle cx="' + x + '" cy="' + y + '" r="7" fill="#4ab0f5" stroke="#dff1ff" stroke-width="1"/></g>'; }
     var i, LIQ = '16,154,62,114', ALL = '14,156,14,116';
     if (k === 'A' || k === 'B') { var nC = k === 'A' ? 5 : 3; for (var rw = 0; rw < 3; rw++) for (i = 0; i < nC; i++) h += p(28 + i * 17, 78 + rw * 17, 'v', '', 0, k === 'A' ? 1.2 : 2.4); }
-    if (k === 'B') for (i = 0; i < 7; i++) h += p(100 + (i % 4) * 15, 84 + Math.floor(i / 4) * 16, 'w', '84,154,66,114', 14);
-    if (k === 'C' || k === 'D') for (i = 0; i < (k === 'C' ? 13 : 9); i++) h += p(24 + (i % 7) * 19, 82 + Math.floor(i / 7) * 18, 'w', LIQ, 18);
-    if (k === 'D') for (i = 0; i < 4; i++) h += p(30 + i * 34, 30 + (i % 2) * 14, 'b', ALL, 60);
-    if (k === 'E') for (i = 0; i < 9; i++) h += p(24 + (i % 5) * 28, 30 + Math.floor(i / 5) * 50, 'b', ALL, 75);
+    if (k === 'B') for (i = 0; i < 7; i++) h += p(100 + (i % 4) * 15, 84 + Math.floor(i / 4) * 16, 'w', '84,154,66,114', 6);
+    if (k === 'C' || k === 'D') for (i = 0; i < (k === 'C' ? 13 : 9); i++) h += p(24 + (i % 7) * 19, 82 + Math.floor(i / 7) * 18, 'w', LIQ, 7);
+    if (k === 'D') for (i = 0; i < 4; i++) h += p(30 + i * 34, 30 + (i % 2) * 14, 'b', ALL, 210);
+    if (k === 'E') for (i = 0; i < 9; i++) h += p(24 + (i % 5) * 28, 30 + Math.floor(i / 5) * 50, 'b', ALL, 230);
     var cap = { A: 'Solid: particles vibrate in place', B: 'Melting: some break free and slide', C: 'Liquid: particles slide past each other', D: 'Boiling: some escape and fly as gas', E: 'Gas: particles fly fast and far apart' }[k];
     return '<figure class="cylfig" style="margin:6px auto"><svg class="wander" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="particles in part ' + k + '">' + h + '</svg><figcaption style="max-width:190px">Zoomed in on part ' + k + ': ' + cap + '</figcaption></figure>';
   }

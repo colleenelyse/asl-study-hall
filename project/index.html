@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Project Breaker · asl.cool</title>
+<link rel="icon" type="image/png" sizes="512x512" href="../img/logo-512.png">
+<!-- BUILT by dev/build-project.py from dev/project-page.html: edit the template, then run python3 dev/build-project.py.
+     2026-12-08 Project Breaker for any high schooler (Colleen's student helper apps). No AI, no sign-in: it reads the directions with the SAME code as
+     Resource Check-In's 🔍 Assignment Decoder (decodeText + planBasic_, copied in by the build), and saves projects only in this browser (localStorage aslcool-project-v1). -->
+<style>
+:root{color-scheme:dark;--pink:#f2668b;--yellow:#f5c537;--green:#3ecf8e;--purple:#a685f2;--blue:#4ab0f5;--bg:#12142a;--card:#1b1e3a;--card2:#232749;--ink:#eef0fa;--mute:#a4aaca;--line:#353a62;--goodbg:rgba(62,207,142,.15);--goodink:#9ff0c9;--badbg:rgba(242,102,139,.15);--badink:#ffc2d2;--accent2:rgba(166,133,242,.18);--warnbg:rgba(245,197,55,.13);--warnink:#ffe49a}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
+header{background:#0c0d1f;padding:10px 16px;display:flex;align-items:center;gap:12px;border-bottom:4px solid;border-image:linear-gradient(90deg,var(--pink) 0 20%,var(--yellow) 20% 40%,var(--green) 40% 60%,var(--purple) 60% 80%,var(--blue) 80%) 1}
+header img{width:56px;height:56px}header h1{font-size:28px;margin:0;line-height:1.1}header .sub{color:var(--mute);font-size:15px}
+header a.home{margin-left:auto;color:var(--ink);text-decoration:none;font-weight:700;border:1px solid var(--line);border-radius:10px;padding:7px 12px}
+main{max-width:900px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+h2{margin:0 0 8px;font-size:21px}h3{margin:0 0 6px;font-size:17px}
+.mute{color:var(--mute)}.small{font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.grow{flex:1 1 220px;min-width:0}
+.in{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:9px 11px;min-width:0}
+textarea.in{width:100%;min-height:180px;resize:vertical}
+.in:focus{outline:2px solid var(--purple);border-color:transparent}
+.btn{border:1px solid var(--line);background:var(--card2);border-radius:10px;padding:9px 14px;font-weight:700;white-space:nowrap;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--purple);background:var(--accent2)}
+.btn.main{background:var(--purple);border-color:var(--purple);color:#140c2e}.btn.main:hover{filter:brightness(1.1)}
+.btn.sm{padding:5px 10px;font-size:14px}.btn.quiet{background:none;color:var(--mute);font-weight:600;border-color:transparent}
+.btn.x{background:none;border:none;color:var(--mute);padding:4px 8px}.btn.x:hover{color:var(--badink);background:var(--badbg)}
+.note{background:var(--warnbg);color:var(--warnink);border-radius:10px;padding:9px 12px;font-size:14px}
+.good{background:var(--goodbg);color:var(--goodink);border-radius:10px;padding:9px 12px;font-weight:700}
+.proj{display:block;border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:12px 14px;margin-top:10px;cursor:pointer;color:var(--ink);text-align:left;width:100%}
+.proj:hover{border-color:var(--purple)}
+.bar{height:10px;border-radius:6px;background:#2c3058;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--blue))}
+.today{border-left:6px solid var(--yellow)}
+.dec-q{margin-top:14px}.dec-q>b{display:block;margin-bottom:4px}
+.li{display:flex;gap:6px;align-items:flex-start;padding:5px 0;border-bottom:1px solid var(--line)}.li:last-child{border:none}
+.pts{background:var(--accent2);border-radius:6px;padding:1px 7px;font-size:13px;font-weight:700}
+.step{display:grid;grid-template-columns:34px minmax(0,1fr) 150px 34px;gap:8px;align-items:start;padding:8px 0;border-bottom:1px solid var(--line)}
+.step input[type=checkbox]{width:24px;height:24px;margin:6px 0 0 4px;accent-color:var(--green)}
+.step textarea{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:7px 9px;resize:vertical;min-height:40px}
+.step input[type=date]{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:7px}
+.step.done textarea{text-decoration:line-through;opacity:.55}.step.late input[type=date]{border-color:var(--pink);color:var(--badink)}
+.step.now{background:rgba(245,197,55,.07);border-radius:8px}
+@media (max-width:620px){.step{grid-template-columns:34px minmax(0,1fr) 34px}.step input[type=date]{grid-column:2}}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(120px);background:#fff;color:#111;font-weight:700;padding:10px 18px;border-radius:12px;transition:transform .25s;z-index:50;max-width:92vw}
+.toast.on{transform:translateX(-50%) translateY(0)}
+.foot{text-align:center;color:var(--mute);font-size:13px;margin:6px 0 24px}
+@media print{header,.noprint,.foot,.toast{display:none!important}body{background:#fff;color:#000}.card{border:none;background:#fff;color:#000;padding:0}.step{grid-template-columns:30px 1fr 120px}.step textarea,.step input{border:none;background:none;color:#000}.btn{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <img src="../img/logo-512.png" alt="">
+  <div><h1>Project Breaker</h1><div class="sub">Big project? Paste the directions. Get small steps with dates.</div></div>
+  <a class="home noprint" href="#/" id="homeBtn">📋 My projects</a>
+</header>
+<main id="main"></main>
+<p class="foot">🔒 Your projects are saved only in this browser on this computer. Nothing is sent anywhere, and no AI is used.</p>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+var PDFJS = 'https:' + '/' + '/cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function iso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function addDays(s, n) { var d = new Date(s + 'T12:00:00'); d.setDate(d.getDate() + n); return iso(d); }
+function fmtDay(s) { return new Date(s + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); }
+function toast(m) { var t = $('toast'); t.textContent = m; t.className = 'toast on'; clearTimeout(toast.t); toast.t = setTimeout(function () { t.className = 'toast'; }, 2800); }
+function copy(txt, msg) { (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { toast(msg); }, function () { prompt('Copy this (Ctrl + C):', txt); }); }
+var B = { today: iso(new Date()) }, PJT = { date: '', dec: null };
+// ---- copied from Resource Check-In Index.html (decodeText), by dev/build-project.py: ----
+var DEC_PRODUCTS = ['research paper', 'lab report', 'essay', 'presentation', 'slideshow', 'slide show', 'poster', 'infographic', 'brochure', 'video', 'podcast', 'speech', 'diorama', 'model', 'timeline', 'letter', 'poem', 'short story', 'website', 'comic', 'journal', 'portfolio', 'report', 'paragraph', 'worksheet', 'project'];
+function decodeText(t) {
+  t = String(t || '').replace(/\r/g, ''); var low = t.toLowerCase(), lines = t.split('\n').map(function (l) { return l.replace(/\s+/g, ' ').trim(); }).filter(function (l) { return l.length > 2; });
+  var prod = '', at = 1e9; DEC_PRODUCTS.forEach(function (p) { var i = low.search(new RegExp('\\b' + p + 's?\\b')); if (i >= 0 && p !== 'project' && (i < at || (i === at && p.length > prod.length))) { prod = p; at = i; } });          // 2.85: the one named first (a poster, not the presentation in its rubric)
+  if (!prod && /\bproject\b/.test(low)) prod = 'project';
+  var size = [], re = /(\d+)\s*(?:-|–|to)?\s*(\d+)?\s*(pages?|words?|slides?|paragraphs?|sources?|citations?|minutes?|sentences?|images?|pictures?|examples?)\b/gi, m;
+  while ((m = re.exec(t)) && size.length < 6) { var sz = m[1] + (m[2] ? '–' + m[2] : '') + ' ' + m[3].toLowerCase(); if (size.indexOf(sz) < 0) size.push(sz); }
+  var PTS = /^(.*?)[\s:–—-]*\(?(\d{1,3})\s*(?:points?|pts?)\)?\s*$|^(.*?)\s*\/\s*(\d{1,3})\s*$|^(.*?)\s*\((\d{1,3})\)\s*$/i, LEVEL = /^(exceeds|meets|approaching|beginning|exemplary|proficient|developing|emerging|excellent|good|fair|poor|advanced|basic|below|total)\b/i;
+  var rubric = [], include = [], seen = {};
+  lines.forEach(function (l) {
+    var pm = PTS.exec(l);
+    if (pm && !LEVEL.test(l) && !/\b(due|date|deadline)\b/i.test(l)) { var name = (pm[1] || pm[3] || pm[5] || '').replace(/^[\-\*•·▪◦●■➢→\d.)\s]+/, '').replace(/[:–—-]+$/, '').trim(), pts = pm[2] || pm[4] || pm[6]; if (name && name.length < 80 && rubric.length < 15) rubric.push({ name: name, pts: pts }); return; }          // 2.85: “Due 11/9” is not a 9-point rubric row
+    var bullet = /^([\-\*•·▪◦●■➢→]|\(?\d{1,2}[.)]|\(?[a-h][.)])\s+/.test(l), must = /\b(must|should|include|needs? to|required|be sure|at least|make sure|you will|remember to)\b/i.test(l);
+    if ((bullet || must) && l.length < 220 && !/:$/.test(l)) { var s = l.replace(/^([\-\*•·▪◦●■➢→]|\(?\d{1,2}[.)]|\(?[a-h][.)])\s+/, '').trim(), k = s.toLowerCase().slice(0, 50); if (s.length > 3 && !seen[k] && include.length < 20) { seen[k] = 1; include.push(s); } }          // 2.85: “Your poster must include:” is a heading
+  });
+  var ask = [], VAGUE = /\b(appropriate|creative|creatively|neat|neatly|etc\.?|as needed|several|a few|TBD|to be determined|discussed in class|see me|your choice|optional|approximately)\b/i;
+  lines.forEach(function (l) { var v = VAGUE.exec(l); if (v && ask.length < 5) { var q = 'What does “' + v[1] + '” mean here? (“' + (l.length > 70 ? l.slice(0, 67) + '…' : l) + '”)'; if (ask.indexOf(q) < 0) ask.push(q); } });
+  var due = '', dm = /\bdue\b[^\n.]{0,30}?\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/i.exec(t) || null, mn = /\bdue\b[^\n.]{0,30}?\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})/i.exec(t);
+  var yr = +B.today.slice(0, 4), iso = function (mo, d) { var s = yr + '-' + ('0' + mo).slice(-2) + '-' + ('0' + d).slice(-2); return s < B.today ? (yr + 1) + s.slice(4) : s; };
+  if (dm) due = iso(+dm[1], +dm[2]); else if (mn) due = iso(['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'].indexOf(mn[1].toLowerCase()) + 1, +mn[2]);
+  if (!due && !PJT.date) ask.push('When is it due?'); if (!size.length) ask.push('How long or how big should it be?'); if (!rubric.length) ask.push('Is there a rubric? How will it be graded?');
+  return { product: prod ? (/^[aeiou]/.test(prod) ? 'an ' : 'a ') + prod : '', size: size, include: include, rubric: rubric, ask: ask.slice(0, 8), due: due };
+}
+// ---- copied from Resource Check-In Code.gs (planBasic_), by dev/build-project.py: ----
+function planBasic_(text, days, due) {
+  var lines = text.split('\n').map(function (l) { return l.replace(/\s+/g, ' ').trim(); }).filter(function (l) { return l.length > 3; });
+  var level = /^(exceeds|meets|approaching|beginning|exemplary|proficient|developing|emerging|excellent|good|fair|poor|advanced|basic|below)\b/i;
+  var req = [], rub = [], seen = {};
+  var add = function (list, s) { s = s.replace(/^[\-\*•·▪◦○●■□➢➤→]+\s*/, '').replace(/^(\(?[0-9]{1,2}[\.\)]|\(?[a-hA-H][\.\)])\s+/, '').trim(); if (s.length < 4) return; var k = s.toLowerCase().slice(0, 60); if (seen[k]) return; seen[k] = true; list.push(s.length > 140 ? s.slice(0, 137) + '…' : s); };
+  lines.forEach(function (l) {
+    var pts = /(\d+)\s*(points?|pts?)\b|\/\s*\d+\s*$|\(\s*\d+\s*\)\s*$/i.exec(l);
+    var cells = l.split(/\t+/);
+    if (level.test(l) || /:$/.test(l)) return;          // 2.85: headings (“Your poster must include:”) aren't steps
+    if ((pts || cells.length > 2) && !/\b(due|date|deadline)\b/i.test(l)) { add(rub, cells[0].replace(/[:\-–]\s*$/, '').replace(/\(?\s*\d+\s*(points?|pts?)\s*\)?/i, '').trim() + (pts && pts[1] ? ' (' + pts[1] + ' pts)' : '')); return; }          // 2.85: “Due 11/9” is not a rubric row
+    if (/^([\-\*•·▪◦○●■□➢➤→]|\(?[0-9]{1,2}[\.\)]\s|\(?[a-hA-H][\.\)]\s)/.test(l) || /\b(must|include|includes|including|need to|needs to|should|required|at least|minimum|cite|create|write|research|explain|describe|design|present|submit)\b/i.test(l)) add(req, l);
+  });
+  var steps = [{ step: 'Read the directions and rubric, and highlight everything you have to do' }];
+  var work = req.length ? req : rub.map(function (r) { return 'Work on: ' + r; });
+  if (work.length > 9) {          // too many to do one a day: group them
+    var g = Math.ceil(work.length / 8), grouped = [];
+    for (var i = 0; i < work.length; i += g) grouped.push(work.slice(i, i + g).join('; '));
+    work = grouped;
+  }
+  if (!work.length) work = ['Gather what you need (sources, materials, notes)', 'Make a first draft', 'Finish the draft'];
+  work.forEach(function (w) { steps.push({ step: w.length > 150 ? w.slice(0, 147) + '…' : w }); });
+  steps.push({ step: rub.length ? 'Check your work against every rubric row: ' + rub.slice(0, 6).map(function (r) { return r.replace(/ \(\d+ pts\)$/, ''); }).join(', ').slice(0, 110) : 'Check your work against the directions and fix anything missing' });
+  var n = steps.length;
+  steps.forEach(function (s, k) { s.step = s.step.slice(0, 150); s.due = days[Math.min(days.length - 1, Math.floor(k * days.length / n))]; });
+  steps[n - 1].due = days[days.length - 1];
+  return steps.concat([{ step: 'Turn it in', due: due }]);
+}
+// ---- end of copied code ----
+
+var KEY = 'aslcool-project-v1', P = [], CUR = null;
+try { P = JSON.parse(localStorage.getItem(KEY) || '[]') || []; } catch (e) { P = []; }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { toast('Couldn’t save in this browser.'); } }
+function byId(id) { return P.filter(function (p) { return p.id === id; })[0]; }
+function weekdays(a, b) { var out = []; for (var d = a; d <= b; d = addDays(d, 1)) { var w = new Date(d + 'T12:00:00').getDay(); if (w > 0 && w < 6) out.push(d); } return out; }
+function planDays(from, due) { var d = weekdays(from, addDays(due, -1)); return d.length ? d : [from]; }
+function daysLeft(due) { return Math.round((new Date(due + 'T12:00:00') - new Date(B.today + 'T12:00:00')) / 864e5); }
+function left(n) { return n < 0 ? 'was due ' + (-n) + ' day' + (n === -1 ? '' : 's') + ' ago' : n === 0 ? 'due today' : n === 1 ? 'due tomorrow' : 'due in ' + n + ' days'; }
+function prog(p) { var s = (p.plan || []).filter(function (x) { return x.step.trim(); }), d = s.filter(function (x) { return x.done; }).length; return { n: s.length, d: d, pct: s.length ? Math.round(d / s.length * 100) : 0 }; }
+function nextStep(p) { return (p.plan || []).filter(function (x) { return !x.done && x.step.trim(); }).sort(function (a, b) { return a.due < b.due ? -1 : 1; })[0]; }
+
+// ---------- My projects ----------
+function home() {
+  CUR = null; $('homeBtn').style.visibility = 'hidden';
+  var act = P.filter(function (p) { return prog(p).pct < 100 || daysLeft(p.due) >= 0; }).sort(function (a, b) { return a.due < b.due ? -1 : 1; }), done = P.filter(function (p) { return act.indexOf(p) < 0; });
+  var todo = []; act.forEach(function (p) { (p.plan || []).forEach(function (s) { if (!s.done && s.step.trim() && s.due <= B.today) todo.push({ p: p, s: s }); }); });
+  var h = '';
+  if (todo.length) h += '<div class="card today"><h2>📌 To do today</h2>' + todo.slice(0, 8).map(function (t) { return '<div class="li"><span class="grow"><b>' + esc(t.p.name) + ':</b> ' + esc(t.s.step) + (t.s.due < B.today ? ' <span class="pts" style="background:var(--badbg);color:var(--badink)">from ' + esc(fmtDay(t.s.due)) + '</span>' : '') + '</span><button class="btn sm" onclick="go(\'' + t.p.id + '\')">Open</button></div>'; }).join('') + '</div>';
+  h += '<div class="card"><div class="row"><h2 style="margin:0 auto 0 0">📋 My projects</h2><button class="btn main" onclick="newProject()">➕ Break down a new project</button></div>';
+  if (!P.length) h += '<p>Paste a project’s directions and rubric. You’ll see what it needs, how it’s graded, and a plan of small steps with a date for each one.</p><button class="btn" onclick="newProject(true)">👀 Try it with a sample project</button>';
+  h += act.map(card).join('') + (done.length ? '<details style="margin-top:14px"><summary class="mute" style="cursor:pointer">Finished projects (' + done.length + ')</summary>' + done.map(card).join('') + '</details>' : '') + '</div>';
+  h += '<div class="card"><h3>How it works</h3><ol class="small mute" style="margin:0;padding-left:20px"><li>Paste the directions and the rubric (or open the PDF).</li><li>🔍 See what you’re making, what to include, how it’s graded, and what to ask your teacher.</li><li>🗓️ Get small steps spread out until the due date. Change anything.</li><li>✅ Check steps off as you go. Fell behind? One button spreads out what’s left.</li></ol></div>';
+  $('main').innerHTML = h; window.scrollTo(0, 0);
+}
+function card(p) {
+  var g = prog(p), n = daysLeft(p.due), nx = nextStep(p);
+  return '<button class="proj" onclick="go(\'' + p.id + '\')"><div class="row"><b class="grow" style="font-size:17px">' + esc(p.name || 'Project') + '</b><span class="small ' + (n < 0 && g.pct < 100 ? '' : 'mute') + '" style="' + (n <= 1 && g.pct < 100 ? 'color:var(--yellow);font-weight:700' : '') + '">' + (g.pct === 100 ? '✅ Done' : esc(left(n))) + ' · ' + esc(fmtDay(p.due)) + '</span></div>' +
+    '<div class="bar" aria-label="' + g.pct + '% done"><i style="width:' + g.pct + '%"></i></div><div class="small mute" style="margin-top:6px">' + g.d + ' of ' + g.n + ' steps done' + (nx && g.pct < 100 ? ' · Next: ' + esc(nx.step.slice(0, 80)) + (nx.step.length > 80 ? '…' : '') : '') + '</div></button>';
+}
+function go(id) { location.hash = '#/p/' + id; }
+function newProject(sample) {
+  var p = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: '', due: '', spread: '', text: '', dec: null, plan: null, created: B.today };
+  if (sample) { var due = weekdays(addDays(B.today, 10), addDays(B.today, 16))[0], md = (+due.slice(5, 7)) + '/' + (+due.slice(8, 10)); p.name = 'Endangered animal poster (sample)'; p.text = 'Endangered Animal Poster Project\nDue ' + md + '\n\nChoose an endangered animal and create a poster that teaches your classmates about it.\n\nYour poster must include:\n1. The animal’s name and at least 3 pictures\n2. Where it lives (habitat) and a map\n3. Why it is endangered\n4. Two things people can do to help\n5. At least 2 sources, cited in MLA format\n\nBe creative and make it neat!\n\nRubric\nContent and accuracy (40 points)\nPictures and map (20 points)\nSources and citations (20 points)\nNeatness and design (10 points)\nPresentation to the class (10 points)'; }
+  P.push(p); save(); go(p.id);
+}
+
+// ---------- one project ----------
+function view(id) {
+  var p = byId(id); if (!p) return home(); CUR = p; $('homeBtn').style.visibility = 'visible';
+  PJT = { date: p.due, dec: p.dec };
+  var h = '<div class="card noprint"><div class="row"><input type="text" class="in grow" id="name" maxlength="120" placeholder="Project name (Civil War research paper)" value="' + esc(p.name) + '" oninput="CUR.name=this.value;save()">' +
+    '<label class="small row" style="gap:6px"><b>Due</b> <input type="date" class="in" id="due" min="' + addDays(B.today, 1) + '" value="' + esc(p.due) + '" onchange="CUR.due=this.value;save()"></label></div>' +
+    '<details' + (p.plan ? '' : ' open') + ' style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">' + (p.plan ? '📄 The directions you pasted' : '📄 Paste the directions and rubric') + '</summary>' +
+    '<textarea class="in" id="text" style="margin-top:8px" placeholder="Paste the directions and the rubric here (Ctrl + V)" oninput="CUR.text=this.value;save()">' + esc(p.text) + '</textarea>' +
+    '<div class="row" style="margin-top:6px"><label class="btn sm" style="cursor:pointer">📄 Open a PDF instead<input type="file" accept=".pdf,.txt,application/pdf,text/plain" style="display:none" onchange="readFile(this.files[0]);this.value=\'\'"></label><span class="small mute" id="fileSt"></span></div>' +
+    '<div class="row" style="margin-top:10px"><span class="small"><b>Spread the work over</b></span><select class="in" id="spread" onchange="CUR.spread=this.value;save()">' +
+    [['', 'every school day until it’s due'], ['2', 'the last 2 school days'], ['3', 'the last 3 school days'], ['5', 'the last 5 school days (a week)'], ['7', 'the last 7 school days'], ['10', 'the last 10 school days (two weeks)']].map(function (o) { return '<option value="' + o[0] + '"' + (String(p.spread || '') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div>' +
+    '<div class="row" style="margin-top:12px"><button class="btn" onclick="decGo()">🔍 Decode it</button><button class="btn main" onclick="planGo()">' + (p.plan ? '🔄 Make a new plan' : '🗓️ Make my plan') + '</button><button class="btn quiet" onclick="delProject()">🗑 Delete this project</button></div></details></div>' +
+    '<div id="planBox"></div><div id="decBox"></div>';
+  $('main').innerHTML = h; decDraw(); planDraw(); window.scrollTo(0, 0);
+}
+function grab() { var t = $('text'); CUR.text = t ? t.value : CUR.text; CUR.due = $('due').value; PJT.date = CUR.due; return CUR.text; }
+function decGo() {
+  var t = grab(); if (t.trim().length < 20) return alert('Paste the directions (and the rubric), or open a PDF.');
+  CUR.dec = PJT.dec = decodeText(t);
+  if (CUR.dec.due && !CUR.due) { CUR.due = PJT.date = CUR.dec.due; $('due').value = CUR.dec.due; toast('Found the due date: ' + fmtDay(CUR.dec.due) + '. Check it.'); }
+  save(); decDraw(); $('decBox').scrollIntoView({ block: 'start', behavior: 'smooth' });
+}
+function decDraw() {
+  var d = CUR.dec; if (!d) { $('decBox').innerHTML = ''; return; }
+  var list = function (k, items, fmt) { return items.map(function (x, i) { return '<div class="li"><span class="grow">' + fmt(x) + '</span><button class="btn x" title="Not right? Take it out" aria-label="Take this out" onclick="CUR.dec.' + k + '.splice(' + i + ',1);save();decDraw()">✕</button></div>'; }).join('') + '<div class="row noprint" style="margin-top:6px"><input type="text" class="in grow" id="add_' + k + '" placeholder="Add something it missed" onkeydown="if(event.key===\'Enter\')decAdd(\'' + k + '\')"><button class="btn sm" onclick="decAdd(\'' + k + '\')">Add</button></div>'; };
+  var pts = d.rubric.reduce(function (a, r) { return a + (+r.pts || 0); }, 0), big = d.rubric.filter(function (r) { return typeof r !== 'string'; }).sort(function (a, b) { return b.pts - a.pts; })[0];
+  $('decBox').innerHTML = '<div class="card"><h2>🔍 What this project needs</h2><p class="small mute" style="margin:0">Read from the directions. Fix anything that’s wrong (✕ takes it out).</p>' +
+    '<div class="dec-q"><b>What am I making?</b><input type="text" class="in" style="width:100%" value="' + esc(d.product) + '" placeholder="a poster, an essay, a slideshow…" oninput="CUR.dec.product=this.value;save()">' + (d.size.length ? '<div class="small mute" style="margin-top:4px">Size: ' + esc(d.size.join(', ')) + '</div>' : '') + '</div>' +
+    '<div class="dec-q"><b>What do I need to include? <span class="small mute">(' + d.include.length + ')</span></b>' + list('include', d.include, esc) + '</div>' +
+    '<div class="dec-q"><b>How will I be graded?</b>' + list('rubric', d.rubric, function (r) { return typeof r === 'string' ? esc(r) : esc(r.name) + ' <span class="pts">' + esc(r.pts) + ' pts' + (pts ? ' · ' + Math.round(r.pts / pts * 100) + '%' : '') + '</span>'; }) + (big ? '<div class="small" style="margin-top:6px">Total: ' + pts + ' points. Biggest part: <b>' + esc(big.name) + '</b>. Spend the most time there.</div>' : '') + '</div>' +
+    '<div class="dec-q"><b>What should I ask my teacher?</b>' + list('ask', d.ask, esc) + (d.ask.length ? '<button class="btn sm noprint" style="margin-top:8px" onclick="copyAsk()">📋 Copy the questions</button>' : '') + '</div></div>';
+}
+function decAdd(k) { var el = $('add_' + k), v = el && el.value.trim(); if (!v) return; CUR.dec[k].push(k === 'rubric' ? v : v); save(); decDraw(); var n = $('add_' + k); if (n) n.focus(); }
+function copyAsk() { copy('My questions about ' + (CUR.name || 'the project') + ':\n' + CUR.dec.ask.map(function (q) { return '- ' + q; }).join('\n'), 'Questions copied. Paste them into an email to your teacher.'); }
+function planGo() {
+  var t = grab(), due = CUR.due;
+  if (t.trim().length < 20) return alert('Paste the directions (and the rubric), or open a PDF.');
+  if (!due) { var f = decodeText(t).due; if (f) { due = CUR.due = PJT.date = f; $('due').value = f; toast('Found the due date: ' + fmtDay(f) + '. Check it.'); } }
+  if (!due) return alert('Pick the due date first.'); if (due <= B.today) return alert('Pick a due date after today.');
+  if (CUR.plan && CUR.plan.some(function (s) { return s.done; }) && !confirm('Make a brand-new plan? The steps you checked off will be replaced.')) return;
+  if (!CUR.dec) CUR.dec = PJT.dec = decodeText(t);
+  var days = planDays(addDays(B.today, 1), due), sp = Math.round(+CUR.spread || 0); if (sp >= 1 && sp < days.length) days = days.slice(-sp);
+  CUR.plan = planBasic_(t.replace(/\r/g, '').trim().slice(0, 30000), days, due).map(function (s) { return { step: s.step, due: s.due, done: false }; });
+  save(); view(CUR.id); toast('Here’s your plan. Change anything you want.');
+}
+function planDraw() {
+  var p = CUR; if (!p.plan) { $('planBox').innerHTML = ''; return; }
+  var g = prog(p), n = daysLeft(p.due), nx = nextStep(p), late = p.plan.filter(function (s) { return !s.done && s.step.trim() && s.due < B.today; }).length;
+  $('planBox').innerHTML = '<div class="card"><div class="row"><h2 style="margin:0 auto 0 0">🗓️ ' + esc(p.name || 'My plan') + '</h2><span class="small" style="' + (n <= 1 && g.pct < 100 ? 'color:var(--yellow);font-weight:700' : '') + '">' + esc(left(n)) + ' · ' + esc(fmtDay(p.due)) + '</span></div>' +
+    '<div class="bar"><i style="width:' + g.pct + '%"></i></div><div class="small mute" style="margin-top:6px">' + g.d + ' of ' + g.n + ' steps done</div>' +
+    (g.pct === 100 ? '<div class="good" style="margin-top:10px">🎉 Every step is done. Check the rubric one last time, then turn it in!</div>' : '') +
+    (late ? '<div class="note noprint" style="margin-top:10px">⏰ ' + late + (late > 1 ? ' steps are past their dates' : ' step is past its date') + '. That’s OK. <button class="btn sm" onclick="respread()">Spread out what’s left</button></div>' : '') +
+    p.plan.map(function (s, i) { var cls = (s.done ? ' done' : '') + (!s.done && s.due < B.today ? ' late' : '') + (s === nx ? ' now' : '');
+      return '<div class="step' + cls + '"><input type="checkbox" aria-label="Done" ' + (s.done ? 'checked ' : '') + 'onchange="CUR.plan[' + i + '].done=this.checked;save();planDraw();if(this.checked)cheer()"><textarea rows="' + Math.max(1, Math.ceil(s.step.length / 55)) + '" aria-label="Step ' + (i + 1) + '" oninput="CUR.plan[' + i + '].step=this.value;save()">' + esc(s.step) + '</textarea><input type="date" aria-label="Date for step ' + (i + 1) + '" value="' + esc(s.due) + '" onchange="CUR.plan[' + i + '].due=this.value;save();planDraw()"><button class="btn x" title="Take this step out" aria-label="Take this step out" onclick="CUR.plan.splice(' + i + ',1);save();planDraw()">✕</button></div>'; }).join('') +
+    '<div class="row noprint" style="margin-top:12px"><button class="btn sm" onclick="addStep()">➕ Add a step</button><button class="btn sm" onclick="planSort()">Sort by date</button><button class="btn sm" onclick="ics()">📅 Add to my calendar</button><button class="btn sm" onclick="copyPlan()">📋 Copy</button><button class="btn sm" onclick="window.print()">🖨️ Print</button></div></div>';
+}
+var CHEERS = ['Nice! One step closer.', 'Done! Keep it rolling.', 'Checked off. You’ve got this.', 'Another one down!', 'Good work. Small steps add up.'];
+function cheer() { var g = prog(CUR); toast(g.pct === 100 ? '🎉 All done!' : CHEERS[Math.floor(Math.random() * CHEERS.length)]); }
+function addStep() { var last = CUR.plan.length ? CUR.plan[CUR.plan.length - 1].due : addDays(B.today, 1); CUR.plan.push({ step: '', due: last, done: false }); save(); planDraw(); var t = document.querySelectorAll('.step textarea'); t[t.length - 1].focus(); }
+function planSort() { CUR.plan.sort(function (a, b) { return a.due < b.due ? -1 : a.due > b.due ? 1 : 0; }); save(); planDraw(); }
+function respread() {      // unfinished steps keep their order; spread over the school days from today until the day before it's due
+  if (daysLeft(CUR.due) < 1) { alert('The due date has passed. Change the due date first if your teacher gave you more time.'); return; }
+  var rest = CUR.plan.filter(function (s) { return !s.done && s.step.trim() && s.due < CUR.due; }), days = planDays(B.today, CUR.due);      // steps on the due day (Turn it in) stay there
+  rest.forEach(function (s, i) { s.due = days[Math.min(days.length - 1, Math.floor(i * days.length / rest.length))]; });
+  save(); planDraw(); toast('Spread out ' + rest.length + ' steps until ' + fmtDay(CUR.due) + '.');
+}
+function copyPlan() { copy((CUR.name || 'My plan') + ' (due ' + fmtDay(CUR.due) + ')\n' + CUR.plan.filter(function (s) { return s.step.trim(); }).map(function (s, i) { return (s.done ? '✓ ' : '☐ ') + fmtDay(s.due) + ': ' + s.step.trim(); }).join('\n'), 'Plan copied.'); }
+function ics() {      // all-day events, one per unfinished step, plus the due date; opens in Google Calendar, Apple Calendar or Outlook
+  var stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''), d8 = function (s) { return s.replace(/-/g, ''); }, e = function (s) { return String(s).replace(/\\/g, '\\\\').replace(/[,;]/g, '\\$&').replace(/\n/g, '\\n'); };
+  var ev = function (day, sum, uid) { return ['BEGIN:VEVENT', 'UID:' + uid + '@asl.cool', 'DTSTAMP:' + stamp, 'DTSTART;VALUE=DATE:' + d8(day), 'DTEND;VALUE=DATE:' + d8(addDays(day, 1)), 'SUMMARY:' + e(sum), 'TRANSP:TRANSPARENT', 'END:VEVENT'].join('\r\n'); };
+  var nm = CUR.name || 'Project', out = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//asl.cool//Project Breaker//EN', 'CALSCALE:GREGORIAN'];
+  CUR.plan.forEach(function (s, i) { if (!s.done && s.step.trim()) out.push(ev(s.due, nm + ': ' + s.step.trim(), CUR.id + '-' + i)); });
+  out.push(ev(CUR.due, '⭐ DUE: ' + nm, CUR.id + '-due')); out.push('END:VCALENDAR');
+  var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([out.join('\r\n')], { type: 'text/calendar' })); a.download = nm.replace(/[^A-Za-z0-9 -]/g, '').trim().replace(/\s+/g, '-').slice(0, 40) + '-plan.ics'; document.body.appendChild(a); a.click(); a.remove();
+  toast('Calendar file downloaded. Open it to add the steps.');
+}
+function delProject() { if (!confirm('Delete “' + (CUR.name || 'this project') + '”? This can’t be undone.')) return; P = P.filter(function (p) { return p !== CUR; }); save(); location.hash = '#/'; }
+
+// ---------- reading a PDF (the same way as the Decoder page) ----------
+function pdfLib(cb, bad) {
+  if (window.pdfjsLib) return cb();
+  var s = document.createElement('script'); s.src = PDFJS + 'pdf.min.js';
+  s.onload = function () { try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js'; } catch (e) {} cb(); };
+  s.onerror = function () { bad('The PDF reader didn’t load. Copy the text from the PDF and paste it instead.'); }; document.head.appendChild(s);
+}
+function readFile(file) {
+  if (!file) return; var st = $('fileSt'), done = function (t) { t = String(t || '').replace(/[ \t]+\n/g, '\n').trim(); $('text').value = t; CUR.text = t; save(); st.textContent = t ? '✓ Read ' + file.name + '. Check the text, then press 🔍 Decode it.' : 'No text found in that file (it may be a scanned picture). Copy and paste the directions instead.'; };
+  var bad = function (m) { st.textContent = m; };
+  if (/\.txt$/i.test(file.name)) { var r = new FileReader(); r.onload = function () { done(r.result); }; r.readAsText(file); return; }
+  st.textContent = 'Reading ' + file.name + '…';
+  pdfLib(function () {
+    file.arrayBuffer().then(function (buf) { return window.pdfjsLib.getDocument({ data: buf }).promise; }).then(function (pdf) {
+      var pages = [], n = Math.min(pdf.numPages, 30), go2 = function (i) {
+        if (i > n) return done(pages.join('\n\n'));
+        pdf.getPage(i).then(function (pg) { return pg.getTextContent(); }).then(function (tc) { pages.push(tc.items.map(function (it) { return it.str + (it.hasEOL ? '\n' : ' '); }).join('')); go2(i + 1); }).catch(function () { go2(i + 1); });
+      }; go2(1);
+    }).catch(function () { bad('That PDF couldn’t be read. Copy the text from it and paste it instead.'); });
+  }, bad);
+}
+
+function route() { var m = location.hash.match(/^#\/p\/([a-z0-9]+)/); if (m) view(m[1]); else home(); }
+window.addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>
