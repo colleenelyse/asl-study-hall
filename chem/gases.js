@@ -11,10 +11,10 @@
     var sp = temp === 'hot' ? 16 : temp === 'warm' ? 11 : 6, col = temp === 'hot' ? '#f2668b' : temp === 'warm' ? '#f5c537' : '#4ab0f5';
     var h = '<rect x="' + x0 + '" y="20" width="' + (x1 - x0) + '" height="' + (yb - 20) + '" fill="none" stroke="#5d6390" stroke-width="3" rx="4"/>' +
       '<rect x="' + (x0 + 2) + '" y="' + (top - 10) + '" width="' + (x1 - x0 - 4) + '" height="10" fill="#a4aaca"/><rect x="' + (W / 2 - 4) + '" y="4" width="8" height="' + (top - 14) + '" fill="#a4aaca"/>';
-    var seed = 7;
-    function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+    var cols = Math.ceil(Math.sqrt(n * 1.4)), rows = Math.ceil(n / cols), cw = (x1 - x0 - 24) / cols, rh = (yb - top - 20) / rows, k = 0;
+    function rnd() { k++; var v = Math.sin(k * 12.9898 + n * 78.233) * 43758.5453; return v - Math.floor(v); }
     for (var i = 0; i < n; i++) {
-      var px = x0 + 12 + rnd() * (x1 - x0 - 24), py = top + 10 + rnd() * (yb - top - 20), a = rnd() * 6.28;
+      var px = x0 + 12 + (i % cols + 0.15 + rnd() * 0.7) * cw, py = top + 10 + (Math.floor(i / cols) + 0.15 + rnd() * 0.7) * rh, a = rnd() * 6.28;
       h += '<line x1="' + px.toFixed(1) + '" y1="' + py.toFixed(1) + '" x2="' + (px + Math.cos(a) * sp).toFixed(1) + '" y2="' + (py + Math.sin(a) * sp).toFixed(1) + '" stroke="' + col + '" stroke-width="2" marker-end="url(#' + id + 'a)"/>' +
         '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="5" fill="' + col + '"/>';
     }
@@ -151,15 +151,140 @@
     return { intro: '<p class="given-line">' + intro + '</p><div class="art center">' + pic + '</div>', steps: steps,
       done: '<div class="final">' + r3(ans) + ' ' + unit + '</div><p class="labnote">Every gas, big or small molecules, fills 22.4 L per mole at STP. Only the number of particles matters.</p>' };
   }
+  /* ---------- gas particles (kinetic molecular theory) ---------- */
+  var KMT = [
+    ['Gas particles are ALWAYS…', 'Moving (constant, random motion)', ['Standing still until they are heated', 'Moving only upward'], 'Gas particles never stop moving. They zoom in straight lines until they hit something.'],
+    ['Gas particles are very…', 'Far apart, with very little attraction to each other', ['Close together and stuck to each other', 'Packed in a neat pattern'], 'Most of a gas is empty space. The particles barely pull on each other.'],
+    ['Gases can be compressed (squished into a smaller space) because…', 'There is lots of empty space between the particles', ['The particles shrink when you squeeze them', 'Some particles disappear'], 'Pushing makes the particles closer together. The particles themselves don’t change size.'],
+    ['You add 10 gas particles to an empty container. They…', 'Spread out to fill the whole container', ['Sink to the bottom', 'Stay together in a clump'], 'A gas takes the shape and volume of its container. Its volume = the space of the container.'],
+    ['Raising the temperature makes gas particles…', 'Move faster', ['Move slower', 'Get bigger'], 'Temperature measures how fast the particles move. Hotter = faster.'],
+    ['Lowering the temperature makes gas particles…', 'Move slower', ['Move faster', 'Get smaller'], 'Colder = slower particles.'],
+    ['When gas particles move faster, they hit the walls…', 'Harder and more often', ['Softer and less often', 'Exactly the same'], 'Faster particles hit with more force, and they reach the walls more often.'],
+    ['More collisions with the walls of the container means…', 'Higher pressure', ['Lower pressure', 'A lower temperature'], 'Pressure is the push of particles hitting the walls. More hits = more pressure.'],
+    ['What is gas pressure?', 'Gas particles hitting the walls of the container', ['How heavy the gas is', 'How fast the container moves'], 'Every hit on the wall is a tiny push. All those pushes together = pressure.'],
+    ['You blow more air into a sealed bag (same size, same temperature). The pressure…', 'Goes up (more particles = more hits)', ['Goes down', 'Stays the same'], 'More particles hit the walls more often: pressure goes up. Number of particles and pressure are <b>directly</b> related.'],
+    ['Some air leaks out of a sealed ball. The pressure inside…', 'Goes down (fewer particles = fewer hits)', ['Goes up', 'Stays the same'], 'Fewer particles, fewer hits on the walls: <b>less pressure</b>. Particles and pressure are directly related.']
+  ];
+  var UNITS = [['Pressure', ['atm', 'kPa', 'mmHg']], ['Volume', ['L', 'mL']], ['Temperature', ['K', '°C']], ['Number of particles', ['mol']]];
+  function kmtProb() {
+    var r = Math.random();
+    if (r < 0.45) {
+      var x = C.pick(KMT);
+      return { intro: '<p class="given-line">' + x[0].replace(/…$/, '…?') + '</p><div class="art center">' + cyl(0.85, 'warm', 'gas particles', 9) + '</div>',
+        steps: [{ type: 'choice', label: 'Gas particles:', q: x[0], cols: 1, opts: C.opts(x[1], x[2].map(function (h) { return { h: h, fb: 'Picture the particles: always moving, far apart, hitting the walls.' }; })),
+          hint: 'Gas particles: always moving, far apart (lots of empty space), barely attracted. Hotter = faster. Hits on the walls = pressure.', why: x[3] }],
+        done: '<div class="final">' + x[1] + '</div>' };
+    }
+    if (r < 0.8) {
+      var k = C.pick(['n', 'v', 't']), hiB = Math.random() < 0.5, A, B, why;
+      if (k === 'n') { A = cyl(0.7, 'warm', 'A', hiB ? 5 : 14); B = cyl(0.7, 'warm', 'B', hiB ? 14 : 5); why = 'Same size and temperature, but <b>more particles</b> means more hits on the walls.'; }
+      else if (k === 'v') { A = cyl(hiB ? 0.95 : 0.4, 'warm', 'A', 9); B = cyl(hiB ? 0.4 : 0.95, 'warm', 'B', 9); why = 'Same particles in a <b>smaller space</b>: they reach the walls more often (Boyle’s law).'; }
+      else { A = cyl(0.7, hiB ? 'cold' : 'hot', 'A', 9); B = cyl(0.7, hiB ? 'hot' : 'cold', 'B', 9); why = 'The <b>hotter</b> particles (longer arrows) move faster and hit harder and more often (Gay-Lussac’s law).'; }
+      var right = hiB ? 'B' : 'A', REASON = { n: 'It has more particles', v: 'Its particles have less room', t: 'Its particles move faster' };
+      return { intro: '<p class="given-line">Which container has the <b>higher pressure</b>?</p><div class="art center"><div class="valrow">' + A + B + '</div></div>',
+        steps: [
+          { type: 'choice', label: 'What is different:', q: 'Look closely. What is different between A and B?', cols: 1,
+            opts: C.opts({ n: 'The number of particles', v: 'The volume (size of the space)', t: 'The temperature (speed of the particles)' }[k], Object.keys(REASON).filter(function (q) { return q !== k; }).map(function (q) { return { h: { n: 'The number of particles', v: 'The volume (size of the space)', t: 'The temperature (speed of the particles)' }[q], fb: 'Count the particles, compare the piston height, and compare the arrow lengths (speed).' }; })),
+            hint: 'Count the particles. Check where the piston is. Longer arrows = faster = hotter.', why: { n: 'The <b>number of particles</b> is different.', v: 'The <b>volume</b> is different.', t: 'The <b>temperature</b> is different (look at the arrow lengths).' }[k] },
+          { type: 'choice', label: 'Higher pressure:', q: 'So which one has the <b>higher pressure</b>?', cols: 2, opts: C.opts(right, [{ h: right === 'A' ? 'B' : 'A', fb: 'Which one has more hits on the walls?' }]),
+            hint: 'Higher pressure = more hits on the walls. More particles, less room, or faster particles all mean more hits.', why: '<b>' + right + '</b>. ' + why }],
+        done: '<div class="final">' + right + ': ' + REASON[k].toLowerCase() + '</div>' };
+    }
+    var v = C.pick(UNITS), u = C.pick(v[1]);
+    return { intro: '<p class="given-line">A gas problem gives a value in <b>' + u + '</b>. Which variable is that?</p>',
+      steps: [{ type: 'choice', label: 'Variable:', q: 'Which variable is measured in <b>' + u + '</b>?', cols: 2, opts: C.opts(v[0], UNITS.filter(function (x) { return x !== v; }).map(function (x) { return { h: x[0], fb: x[0] + ' is measured in ' + x[1].join(', ') + '.' }; })),
+        hint: 'Pressure: atm, kPa, mmHg. Volume: L, mL. Temperature: K, °C. Number of particles: mol.', why: '<b>' + u + '</b> measures <b>' + v[0].toLowerCase() + '</b>. ' + v[0] + ' units: ' + v[1].join(', ') + '.' }],
+      done: '<div class="final">' + u + ' → ' + v[0] + '</div>' };
+  }
+  /* ---------- data tables ---------- */
+  function dataProb(law) {
+    law = law || C.pick(['boyle', 'charles', 'gay']);
+    var rows, h1, h2, kind, k, xs, miss, ans, rule, fmt = function (v) { return C.fmtNum(Math.round(v * 100) / 100); };
+    if (law === 'boyle') { k = C.pick([6, 12, 24, 18]); xs = C.shuffle([1, 2, 3, 4, 6]).slice(0, 4).sort(function (a, b) { return a - b; }); rows = xs.map(function (p) { return [p, k / p]; }); h1 = 'Pressure (atm)'; h2 = 'Volume (L)'; kind = 'inverse'; rule = 'P × V'; }
+    else { k = law === 'charles' ? C.pick([0.01, 0.02]) : C.pick([0.004, 0.005]); xs = C.shuffle([200, 250, 300, 400, 500, 600]).slice(0, 4).sort(function (a, b) { return a - b; }); rows = xs.map(function (t) { return [t, t * k]; }); h1 = 'Temperature (K)'; h2 = law === 'charles' ? 'Volume (L)' : 'Pressure (atm)'; kind = 'direct'; rule = (law === 'charles' ? 'V' : 'P') + ' ÷ T'; }
+    miss = 3; ans = rows[miss][1];
+    var tbl = '<table class="avgtbl"><tr><th>' + h1 + '</th><th>' + h2 + '</th></tr>' + rows.map(function (r, i) { return '<tr><td>' + fmt(r[0]) + '</td><td>' + (i === miss ? '<b style="color:#f5c537">?</b>' : fmt(r[1])) + '</td></tr>'; }).join('') + '</table>';
+    var kTxt = kind === 'inverse' ? fmt(rows[0][0]) + ' × ' + fmt(rows[0][1]) + ' = ' + fmt(k) : fmt(rows[0][1]) + ' ÷ ' + rows[0][0] + ' = ' + k;
+    return {
+      intro: '<p class="given-line">A class measured a gas. Use the data.</p>' + tbl,
+      steps: [
+        { type: 'choice', label: 'Relationship:', q: 'As ' + h1.split(' ')[0].toLowerCase() + ' goes up, ' + h2.split(' ')[0].toLowerCase() + '…', cols: 1,
+          opts: C.opts(kind === 'direct' ? 'Goes up too: a direct relationship' : 'Goes down: an inverse relationship', [{ h: kind === 'direct' ? 'Goes down: an inverse relationship' : 'Goes up too: a direct relationship', fb: 'Read down the table. Does the second column get bigger or smaller?' }]),
+          hint: 'Read down both columns. Both get bigger = direct. One bigger, one smaller = inverse.', why: kind === 'direct' ? 'Both go up together: <b>direct</b>.' : 'One goes up, the other goes down: <b>inverse</b>.' },
+        { type: 'num', label: 'The pattern:', q: (kind === 'inverse' ? 'For an inverse relationship, <b>' + rule + '</b> stays the same. ' : 'For a direct relationship, <b>' + rule + '</b> stays the same. ') + 'Use the first row: what is ' + rule + '?', ans: k, tol: k * 0.01,
+          hint: 'First row: ' + (kind === 'inverse' ? fmt(rows[0][0]) + ' × ' + fmt(rows[0][1]) : fmt(rows[0][1]) + ' ÷ ' + rows[0][0]) + '.', why: kTxt + '. Check another row: it gives the same number.' },
+        { type: 'num', label: 'Missing value:', q: 'Now find the <b>?</b> when ' + h1.split(' (')[0].toLowerCase() + ' = ' + fmt(rows[miss][0]) + '.', unit: h2.match(/\((.*)\)/)[1], ans: ans, tol: Math.max(0.01, ans * 0.015),
+          hint: kind === 'inverse' ? fmt(k) + ' ÷ ' + fmt(rows[miss][0]) + ' (the product stays ' + fmt(k) + ').' : k + ' × ' + rows[miss][0] + ' (the ratio stays ' + k + ').',
+          why: (kind === 'inverse' ? fmt(k) + ' ÷ ' + fmt(rows[miss][0]) : k + ' × ' + rows[miss][0]) + ' = <b>' + fmt(ans) + '</b>' }],
+      done: '<div class="art center">' + graphOf(kind) + '</div><div class="final">' + (kind === 'direct' ? 'Direct' : 'Inverse') + ': ? = ' + fmt(ans) + '</div>'
+    };
+  }
+  /* ---------- solve for a different unknown ---------- */
+  function calc2Prob(which) {
+    which = which || C.pick(['boyleP', 'charlesT', 'gayT']);
+    var intro, steps = [], ans, unit, show, eq, pics;
+    if (which === 'boyleP') {
+      var V1 = C.pick([25, 40, 73, 12, 60]), P1 = C.pick([1, 1.3, 1.5, 2]), V2 = C.pick([10, 15, 20, 30, 43, 50].filter(function (v) { return v !== V1; }));
+      ans = P1 * V1 / V2; unit = 'atm'; eq = 'P₁V₁ = P₂V₂'; show = 'P₂ = P₁V₁ ÷ V₂ = ' + P1 + ' × ' + V1 + ' ÷ ' + V2;
+      intro = 'A balloon holds <b>' + V1 + ' L</b> of air at <b>' + P1 + ' atm</b>. What pressure is needed to change the volume to <b>' + V2 + ' L</b>? (Same temperature.)';
+      pics = pair(cyl(Math.min(1, 0.6 * V1 / Math.max(V1, V2) + 0.3), 'warm', V1 + ' L, ' + P1 + ' atm'), cyl(Math.min(1, 0.6 * V2 / Math.max(V1, V2) + 0.3), 'warm', V2 + ' L, ? atm'));
+    } else {
+      var ch = which === 'charlesT', A1 = C.pick([2.5, 4, 8.3, 3, 5]), T1 = C.pick([250, 290, 298, 300, 350]), f = C.pick([1.25, 1.5, 0.8, 1.64, 2]), A2 = Math.round(A1 * f * 10) / 10;
+      ans = T1 * A2 / A1; unit = 'K'; eq = ch ? 'V₁/T₁ = V₂/T₂' : 'P₁/T₁ = P₂/T₂';
+      var L = ch ? 'V' : 'P', u = ch ? 'L' : 'atm';
+      show = 'T₂ = T₁ × ' + L + '₂ ÷ ' + L + '₁ = ' + T1 + ' × ' + A2 + ' ÷ ' + A1;
+      intro = 'A gas ' + (A2 > A1 ? (ch ? 'expands' : 'builds up') : (ch ? 'shrinks' : 'drops')) + ' from <b>' + A1 + ' ' + u + '</b> at <b>' + T1 + ' K</b> to <b>' + A2 + ' ' + u + '</b> (' + (ch ? 'same pressure' : 'same volume') + '). What is the new temperature?';
+      pics = pair(cyl(ch ? 0.55 : 0.6, 'warm', A1 + ' ' + u + ', ' + T1 + ' K'), cyl(ch ? Math.max(0.3, Math.min(1, 0.55 * f)) : 0.6, A2 > A1 ? 'hot' : 'cold', A2 + ' ' + u + ', ? K'));
+    }
+    steps.push({ type: 'choice', label: 'Which law:', q: 'Which formula fits? (What changes, and what stays the same?)', cols: 2,
+      opts: C.opts(eq, ['P₁V₁ = P₂V₂', 'V₁/T₁ = V₂/T₂', 'P₁/T₁ = P₂/T₂', 'P₁V₁/T₁ = P₂V₂/T₂'].filter(function (x) { return x !== eq; }).map(function (x) { return { h: x, fb: 'Use only the letters that change in the problem.' }; })),
+      hint: 'P and V change (T same) → P₁V₁ = P₂V₂. V and T → V₁/T₁ = V₂/T₂. P and T → P₁/T₁ = P₂/T₂.', why: '<b>' + eq + '</b>' });
+    steps.push({ type: 'choice', label: 'Get it alone:', q: 'Rearrange to get the unknown by itself.', cols: 1,
+      opts: C.opts(show.split(' = ').slice(0, 2).join(' = '), which === 'boyleP' ? [{ h: 'P₂ = V₂ ÷ (P₁V₁)', fb: 'Divide both sides by V₂ to get P₂ alone.' }, { h: 'P₂ = P₁V₂ ÷ V₁', fb: 'Start from P₁V₁ = P₂V₂, then divide both sides by V₂.' }] :
+        [{ h: 'T₂ = T₁ × ' + (which === 'charlesT' ? 'V₁ ÷ V₂' : 'P₁ ÷ P₂'), fb: 'Flip both sides: T₁/' + (which === 'charlesT' ? 'V₁' : 'P₁') + ' = T₂/' + (which === 'charlesT' ? 'V₂' : 'P₂') + ', then multiply.' }, { h: 'T₂ = ' + (which === 'charlesT' ? 'V₂ ÷ (V₁T₁)' : 'P₂ ÷ (P₁T₁)'), fb: 'Flip both fractions first, then multiply both sides.' }]),
+      hint: which === 'boyleP' ? 'P₁V₁ = P₂V₂. Divide both sides by V₂.' : 'Flip both fractions (T on top), then multiply both sides by the new ' + (which === 'charlesT' ? 'volume' : 'pressure') + '.', why: '<b>' + show.split(' = ').slice(0, 2).join(' = ') + '</b>' });
+    steps.push({ type: 'num', label: 'Answer:', q: 'Solve.', unit: unit, ans: ans, tol: Math.max(0.02, ans * 0.015), hint: show + '.', why: show + ' = <b>' + C.fmtNum(Math.round(ans * 100) / 100) + ' ' + unit + '</b>' });
+    return { intro: '<p class="given-line">' + intro + '</p><div class="art center">' + pics + '</div>', steps: steps,
+      done: '<div class="final">' + C.fmtNum(Math.round(ans * 100) / 100) + ' ' + unit + '</div><p class="labnote">Check: does it make sense? Smaller volume → more pressure. Bigger volume or more pressure (same container) → hotter.</p>' };
+  }
+  /* ---------- ⚡ Dalton's law of partial pressures (Accel) ---------- */
+  var DG = [['N₂', '#6b7bd6'], ['O₂', '#3fb5a3'], ['Ar', '#e0a03a'], ['CO₂', '#b277d9'], ['He', '#f2668b'], ['H₂', '#a4aaca']];
+  function mixBox(gs) {
+    var seed = 11, h = '', W = 220;
+    function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+    gs.forEach(function (g) { for (var i = 0; i < g[2]; i++) h += '<circle cx="' + (24 + rnd() * 172).toFixed(1) + '" cy="' + (24 + rnd() * 112).toFixed(1) + '" r="6" fill="' + g[1] + '"/>'; });
+    var leg = gs.map(function (g, i) { return '<circle cx="' + (18 + i * 70) + '" cy="164" r="6" fill="' + g[1] + '"/><text x="' + (28 + i * 70) + '" y="169" font-size="13" fill="#eef0fa" font-weight="700">' + g[0] + '</text>'; }).join('');
+    return '<svg viewBox="0 0 ' + W + ' 178" width="' + W + '" height="178" role="img" aria-label="a mixture of gases"><rect x="10" y="10" width="200" height="140" rx="8" fill="none" stroke="#5d6390" stroke-width="3"/>' + h + leg + '</svg>';
+  }
+  function daltonProb() {
+    var gs = C.shuffle(DG.slice()).slice(0, C.pick([2, 3])), unit = C.pick(['atm', 'kPa', 'mmHg']);
+    var ps = gs.map(function () { return unit === 'atm' ? C.pick([0.2, 0.25, 0.4, 0.5, 0.6, 0.75, 1.2]) : unit === 'kPa' ? C.pick([12, 20, 25, 30, 41, 55]) : C.pick([120, 150, 200, 240, 310, 380]); });
+    var tot = ps.reduce(function (a, b) { return a + b; }, 0), r = function (v) { return C.fmtNum(Math.round(v * 100) / 100); };
+    var miss = Math.random() < 0.5 ? -1 : Math.floor(Math.random() * gs.length);
+    var art = '<div class="art center">' + mixBox(gs.map(function (g, i) { return [g[0], g[1], Math.max(2, Math.round(ps[i] / tot * 16))]; })) + '</div>';
+    var given = gs.map(function (g, i) { return i === miss ? null : g[0] + ' = <b>' + r(ps[i]) + ' ' + unit + '</b>'; }).filter(Boolean).join(', ');
+    var ans = miss < 0 ? tot : ps[miss], q = miss < 0 ? 'What is the <b>total pressure</b>?' : 'The total pressure is <b>' + r(tot) + ' ' + unit + '</b>. What is the partial pressure of <b>' + gs[miss][0] + '</b>?';
+    var how = miss < 0 ? ps.map(r).join(' + ') : r(tot) + ' − ' + ps.filter(function (p, i) { return i !== miss; }).map(r).join(' − ');
+    return {
+      intro: '<p class="given-line">A container holds a mixture of gases: ' + given + '. ' + q + '</p>' + art,
+      steps: [
+        { type: 'choice', label: 'Dalton’s law:', q: 'How do the pressures of the gases in a mixture combine?', cols: 1,
+          opts: C.opts('P<sub>total</sub> = P₁ + P₂ + P₃ … (add them)', [{ h: 'P<sub>total</sub> = P₁ × P₂ × P₃ …', fb: 'Each gas pushes on the walls on its own. The pushes add up.' }, { h: 'P<sub>total</sub> = the biggest one', fb: 'Every gas hits the walls, so every gas adds pressure.' }]),
+          hint: 'Each gas hits the walls on its own, as if the others weren’t there. All the hits together = total pressure.', why: 'Dalton’s law: <b>P<sub>total</sub> = P₁ + P₂ + P₃ …</b>' },
+        { type: 'num', label: miss < 0 ? 'Total pressure:' : 'Partial pressure:', q: miss < 0 ? 'Add the partial pressures.' : 'Subtract the gases you know from the total.', unit: unit, ans: ans, tol: Math.max(0.01, ans * 0.01),
+          hint: how + '.', why: how + ' = <b>' + r(ans) + ' ' + unit + '</b>' }],
+      done: '<div class="final">' + (miss < 0 ? 'P<sub>total</sub>' : 'P(' + gs[miss][0] + ')') + ' = ' + r(ans) + ' ' + unit + '</div><p class="labnote">More particles of a gas = a bigger share of the pressure.</p>'
+    };
+  }
   var MODE_KEY = 'aslcool-chem-gases', mode = 'mix'; try { mode = localStorage.getItem(MODE_KEY) || 'mix'; } catch (e) {}
   var exN = 0, EX = [function () { return relProb(REL[0]); }, function () { return graphProb('inverse', 'pressure (y) and volume (x)'); }, function () { return calcProb('boyle'); }, function () { return calcProb('charles'); }, function () { return calcProb('comb'); }];
   C.ACT_GASES = {
     id: 'gases', title: 'Gas Laws', icon: '🎈', unit: [9],
-    blurb: 'What gas particles do, direct or inverse, and Boyle, Charles, Gay-Lussac and combined gas law problems.',
-    top: '<div class="chips" id="gaMode">' + [['mix', 'Mixed'], ['rel', 'What happens?'], ['graph', 'Graphs'], ['calc', 'Calculations'], ['ideal', '⚡ PV = nRT'], ['stp', '⚡ STP (22.4 L)']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
+    blurb: 'What gas particles do, direct or inverse from graphs and data tables, and Boyle, Charles, Gay-Lussac and combined gas law problems.',
+    top: '<div class="chips" id="gaMode">' + [['mix', 'Mixed'], ['kmt', 'Gas particles'], ['rel', 'What happens?'], ['graph', 'Graphs'], ['data', 'Data tables'], ['calc', 'Calculations'], ['ideal', '⚡ PV = nRT'], ['stp', '⚡ STP (22.4 L)'], ['dal', '⚡ Partial pressures']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return EX[exN++ % EX.length](); },
-    make: function () { var m = mode === 'mix' ? C.pick(['rel', 'rel', 'graph', 'calc', 'calc', 'calc']) : mode; return m === 'ideal' ? idealProb() : m === 'stp' ? stpProb() : m === 'rel' ? relProb() : m === 'graph' ? graphProb() : calcProb(); },
-    accelMake: function () { return Math.random() < 0.6 ? idealProb() : stpProb(); },
+    make: function () { var m = mode === 'mix' ? C.pick(['kmt', 'rel', 'rel', 'graph', 'data', 'calc', 'calc', 'calc']) : mode; return m === 'kmt' ? kmtProb() : m === 'data' ? dataProb() : m === 'dal' ? daltonProb() : m === 'ideal' ? idealProb() : m === 'stp' ? stpProb() : m === 'rel' ? relProb() : m === 'graph' ? graphProb() : Math.random() < 0.3 ? calc2Prob() : calcProb(); },
+    accelMake: function () { var r = Math.random(); return r < 0.45 ? idealProb() : r < 0.75 ? stpProb() : daltonProb(); },
     mount: function (stage) {
       var b = stage.querySelector('#gaMode'); if (!b) return;
       b.querySelectorAll('.chipbtn').forEach(function (x) { x.onclick = function () { mode = x.dataset.v; try { localStorage.setItem(MODE_KEY, mode); } catch (e) {} b.querySelectorAll('.chipbtn').forEach(function (y) { y.classList.toggle('on', y === x); }); C.ACT_GASES.rerun(); }; });
@@ -168,6 +293,9 @@
       '<li>Gas particles move all the time. Hotter = faster. Pressure comes from particles hitting the walls.</li>' +
       '<li><b>Boyle</b>: P₁V₁ = P₂V₂ (inverse). <b>Charles</b>: V₁/T₁ = V₂/T₂ (direct). <b>Gay-Lussac</b>: P₁/T₁ = P₂/T₂ (direct). <b>Combined</b>: P₁V₁/T₁ = P₂V₂/T₂.</li>' +
       '<li>Always use <b>kelvin</b>: K = °C + 273.</li>' +
+      '<li>Units: pressure in atm, kPa or mmHg; volume in L or mL; temperature in K or °C; particles in mol.</li>' +
+      '<li>Data table: if P × V stays the same, it is inverse. If V ÷ T (or P ÷ T) stays the same, it is direct.</li>' +
+      '<li>⚡ <b>Dalton</b>: P<sub>total</sub> = P₁ + P₂ + P₃ …</li>' +
       '<li>⚡ <b>Ideal gas law</b>: PV = nRT, R = 0.0821 L·atm/(mol·K). Use L, atm, mol and K.</li>' +
       '<li>⚡ <b>STP</b> = 0 °C (273 K) and 1 atm. 1 mol of any gas = <b>22.4 L</b> at STP.</li>' +
       '<li>Direct: straight line going up. Inverse: curve going down.</li></ul></details>'

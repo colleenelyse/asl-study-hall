@@ -104,14 +104,59 @@
       done: '<div class="final">' + C.fmtNum(ans) + (want === 'Mb' ? ' M NaOH' : ' mL of NaOH') + '</div><p class="labnote">At the end point, moles of H⁺ = moles of OH⁻. The indicator changes color.</p>'
     };
   }
+  /* ---------- ⚡ Brønsted-Lowry conjugate pairs (Accel) ---------- */
+  var PAIRS = { HCl: [['HCl', 0], ['Cl', -1]], HNO3: [['HNO3', 0], ['NO3', -1]], HF: [['HF', 0], ['F', -1]], CH3COOH: [['CH3COOH', 0], ['CH3COO', -1]],
+    H2SO4: [['H2SO4', 0], ['HSO4', -1]], HSO4: [['HSO4', -1], ['SO4', -2]], H3PO4: [['H3PO4', 0], ['H2PO4', -1]], H2PO4: [['H2PO4', -1], ['HPO4', -2]],
+    H2CO3: [['H2CO3', 0], ['HCO3', -1]], HCO3: [['HCO3', -1], ['CO3', -2]], H2O: [['H2O', 0], ['OH', -1]], H3O: [['H3O', 1], ['H2O', 0]], NH4: [['NH4', 1], ['NH3', 0]] };
+  var REACT = [['HCl', 'H3O'], ['HNO3', 'H3O'], ['HF', 'H3O'], ['CH3COOH', 'H3O'], ['H2SO4', 'H3O'], ['H2O', 'NH4'], ['H2O', 'HCO3'], ['HCl', 'NH4'], ['HCO3', 'H2O'], ['H3PO4', 'H3O'], ['NH4', 'H2O'], ['HSO4', 'H2O']];
+  function sp(x) { var q = x[1], a = Math.abs(q); return C.fmt(x[0]) + (q ? '<sup>' + (a > 1 ? a : '') + (q > 0 ? '+' : '−') + '</sup>' : ''); }
+  function hop(from, to, word) { return '<div class="bridge"><span class="bx on">' + from + '</span><span class="barrow">' + word + '</span><span class="bx">' + to + '</span></div>'; }
+  function conjProb() {
+    if (Math.random() < 0.45) {
+      var k = C.pick(Object.keys(PAIRS)), pr = PAIRS[k], wantBase = Math.random() < 0.5;
+      var from = wantBase ? pr[0] : pr[1], to = wantBase ? pr[1] : pr[0];
+      var wr = [[to[0], from[1]], [to[0], wantBase ? from[1] - 2 : from[1] + 2]];
+      return {
+        intro: '<p class="given-line">What is the <b>conjugate ' + (wantBase ? 'base' : 'acid') + '</b> of ' + sp(from) + '?</p>' + hop(sp(from), '?', wantBase ? 'gives away H⁺ →' : 'takes an H⁺ →'),
+        steps: [{ type: 'choice', label: 'Conjugate ' + (wantBase ? 'base:' : 'acid:'), q: wantBase ? 'Take away one H⁺ (one H, and the charge goes down by 1).' : 'Add one H⁺ (one more H, and the charge goes up by 1).', cols: 3,
+          opts: C.opts(sp(to), wr.map(function (w) { return { h: sp(w), fb: 'H⁺ carries a + charge. ' + (wantBase ? 'Losing it makes the charge 1 lower.' : 'Gaining it makes the charge 1 higher.') }; })),
+          hint: wantBase ? 'Remove one H from the formula, then make the charge 1 lower (0 → −, − → 2−, + → 0).' : 'Add one H to the formula, then make the charge 1 higher (2− → −, − → 0, 0 → +).',
+          why: sp(from) + (wantBase ? ' loses' : ' gains') + ' one H⁺ → <b>' + sp(to) + '</b>' }],
+        done: hop(sp(from), sp(to), wantBase ? 'gives away H⁺ →' : 'takes an H⁺ →') + '<div class="final">' + sp(to) + '</div>'
+      };
+    }
+    var r = C.pick(REACT), A = PAIRS[r[0]], B = PAIRS[r[1]];
+    var acid = A[0], cbase = A[1], base = B[1], cacid = B[0], flip = Math.random() < 0.3;
+    var L = flip ? [base, acid] : [acid, base], R = Math.random() < 0.5 ? [cbase, cacid] : [cacid, cbase];
+    var eq = sp(L[0]) + ' + ' + sp(L[1]) + ' → ' + sp(R[0]) + ' + ' + sp(R[1]);
+    function same(a, b) { return a[0] === b[0] && a[1] === b[1]; }
+    return {
+      intro: '<p class="given-line">Label the acid, the base and their conjugates.</p><div class="final eqbig">' + eq + '</div>',
+      steps: [
+        { type: 'choice', label: 'Acid:', q: 'Which reactant is the <b>acid</b> (it gives away an H⁺)?', cols: 2,
+          opts: C.opts(sp(acid), [{ h: sp(base), fb: 'Compare each reactant with the products. Which one LOST an H?' }]),
+          hint: 'Match each reactant with the product that looks almost the same. The acid’s partner has one FEWER H (and a charge 1 lower).', why: sp(acid) + ' gives away an H⁺ and becomes ' + sp(cbase) + '. It is the <b>acid</b>.' },
+        { type: 'choice', label: 'Conjugate base:', q: 'What does the acid ' + sp(acid) + ' turn into (its <b>conjugate base</b>)?', cols: 2,
+          opts: C.opts(sp(cbase), [{ h: sp(cacid), fb: 'That one has an EXTRA H. The acid LOST an H.' }]),
+          hint: 'Take one H off ' + sp(acid) + ' and lower the charge by 1.', why: sp(acid) + ' − H⁺ = <b>' + sp(cbase) + '</b>' },
+        { type: 'choice', label: 'Conjugate acid:', q: 'The base ' + sp(base) + ' takes the H⁺. What does it become (its <b>conjugate acid</b>)?', cols: 2,
+          opts: C.opts(sp(cacid), [{ h: sp(cbase), fb: 'That came from the acid. The base GAINED an H.' }]),
+          hint: 'Add one H to ' + sp(base) + ' and raise the charge by 1.', why: sp(base) + ' + H⁺ = <b>' + sp(cacid) + '</b>' },
+        { type: 'choice', label: 'Conjugate pair:', q: 'Which two are a <b>conjugate acid–base pair</b>?', cols: 1,
+          opts: C.opts(sp(acid) + ' and ' + sp(cbase), [{ h: sp(acid) + ' and ' + sp(base), fb: 'Those are the two reactants. A conjugate pair is ONE substance before and after the H⁺ moves.' }, { h: sp(acid) + ' and ' + sp(cacid), fb: 'A conjugate pair differs by exactly one H⁺: the same substance before and after.' }]),
+          hint: 'A conjugate pair is the same substance with and without one H⁺. One is on the left, one on the right.', why: '<b>' + sp(acid) + ' / ' + sp(cbase) + '</b> is one pair, and ' + sp(cacid) + ' / ' + sp(base) + ' is the other.' }],
+      done: hop(sp(acid), sp(base), 'H⁺ jumps →') + '<div class="conjrow">' + L.concat(R).map(function (x, i) { var isA = same(x, acid) || same(x, cbase), nm = same(x, acid) ? 'acid' : same(x, base) ? 'base' : same(x, cbase) ? 'conjugate base' : 'conjugate acid'; return (i === 2 ? '<span class="cjarrow">→</span>' : i ? '<span class="cjarrow">+</span>' : '') + '<span class="cjchip' + (isA ? ' a' : '') + '"><b>' + sp(x) + '</b><small>' + nm + '</small></span>'; }).join('') + '</div><p class="labnote">Same color = a conjugate pair (one H⁺ apart).</p><p class="labnote">Water can be an acid OR a base, depending on what it reacts with.</p>'
+    };
+  }
   var MODE_KEY = 'aslcool-chem-acids', mode = 'mix'; try { mode = localStorage.getItem(MODE_KEY) || 'mix'; } catch (e) {}
   var exN = 0, EX = [function () { return propProb(PROPS[3]); }, function () { return formProb(FORMS[0]); }, function () { return swProb(SW[3]); }, function () { return neutProb(ACIDS[0], BASES[0]); }, function () { return neutProb(ACIDS[2], BASES[1]); }, function () { return titProb(0.1, 25, null); }];
   C.ACT_ACIDS = {
     id: 'acids', title: 'Acids & Bases', icon: '🍋', unit: [8],
     blurb: 'Acid or base, strong vs. weak and concentrated vs. dilute, neutralization and titration.',
-    top: '<div class="chips" id="abMode">' + [['mix', 'Mixed'], ['ab', 'Acid or base?'], ['sw', 'Strong or weak'], ['neut', 'Neutralization'], ['tit', 'Titration']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
+    top: '<div class="chips" id="abMode">' + [['mix', 'Mixed'], ['ab', 'Acid or base?'], ['sw', 'Strong or weak'], ['neut', 'Neutralization'], ['tit', 'Titration'], ['conj', '⚡ Conjugate pairs']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return EX[exN++ % EX.length](); },
-    make: function () { var m = mode === 'mix' ? C.pick(['ab', 'ab', 'sw', 'neut', 'neut', 'tit']) : mode; return m === 'ab' ? (Math.random() < 0.5 ? propProb() : formProb()) : m === 'sw' ? swProb() : m === 'neut' ? neutProb() : titProb(); },
+    make: function () { var m = mode === 'mix' ? C.pick(['ab', 'ab', 'sw', 'neut', 'neut', 'tit']) : mode; return m === 'ab' ? (Math.random() < 0.5 ? propProb() : formProb()) : m === 'sw' ? swProb() : m === 'neut' ? neutProb() : m === 'conj' ? conjProb() : titProb(); },
+    accelMake: function () { return conjProb(); },
     mount: function (stage) {
       var b = stage.querySelector('#abMode'); if (!b) return;
       b.querySelectorAll('.chipbtn').forEach(function (x) { x.onclick = function () { mode = x.dataset.v; try { localStorage.setItem(MODE_KEY, mode); } catch (e) {} b.querySelectorAll('.chipbtn').forEach(function (y) { y.classList.toggle('on', y === x); }); C.ACT_ACIDS.rerun(); }; });
@@ -121,6 +166,7 @@
       '<li><b>Bases</b>: bitter, slippery, pH &gt; 7, red litmus → blue, make OH⁻. Formula usually ends in OH.</li>' +
       '<li><b>Strong</b> = breaks completely into ions (HCl, HNO₃, H₂SO₄, NaOH, KOH). <b>Weak</b> = only a little (vinegar, NH₃). <b>Concentrated/dilute</b> = how much is dissolved.</li>' +
       '<li><b>Neutralization</b>: acid + base → salt + water.</li>' +
+      '<li>⚡ <b>Brønsted-Lowry</b>: acid = gives away H⁺, base = takes H⁺. Conjugate base = acid minus one H⁺; conjugate acid = base plus one H⁺.</li>' +
       '<li><b>Titration</b> (1 to 1): M<sub>a</sub>V<sub>a</sub> = M<sub>b</sub>V<sub>b</sub>.</li></ul></details>'
   };
 })();
