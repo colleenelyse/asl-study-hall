@@ -68,23 +68,53 @@
   /* ---------- neutralization ---------- */
   var ACIDS = [['HCl', 'Cl'], ['HNO3', 'NO3'], ['H2SO4', 'SO4'], ['H3PO4', 'PO4']], BASES = [['NaOH', 'Na'], ['KOH', 'K'], ['Ca(OH)2', 'Ca'], ['Ba(OH)2', 'Ba'], ['Mg(OH)2', 'Mg']];
   function salt(cat, an) { return C.compound(cat, an); }
+
+  /* neutralization, moving: each H⁺ meets an OH⁻ and they become one H₂O; the metal ion and the acid's ion just wander
+     (spectators: they are the salt). Uses SMIL for the meeting and the core animator for the wanderers. */
+  function neutPic(cat, an, nw, ks) {
+    var T = 'dur="4.5s" repeatCount="indefinite"', kt = 'keyTimes="0;.1;.45;.5;1"', h = '', i, ys = [];
+    nw = Math.max(1, Math.min(6, nw || 3)); for (i = 0; i < nw; i++) ys.push(Math.round(24 + (i + 0.5) * 112 / nw));
+    var sc = nw > 3 ? 0.75 : 1;
+    function ion(x, y, r, col, lab, fs) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + col + '"/><text x="' + x + '" y="' + (y + fs * 0.35) + '" text-anchor="middle" font-size="' + fs + '" font-weight="800" fill="#fff">' + lab + '</text>'; }
+    var subD = function (t) { return t.replace(/\d/g, function (d) { return '₀₁₂₃₄₅₆₇₈₉'[d]; }); };
+    var supQ = function (q) { var n = Math.abs(q); return (n > 1 ? '⁰¹²³⁴⁵⁶⁷⁸⁹'[n] : '') + (q > 0 ? '⁺' : '⁻'); };
+    var cl = subD(cat), al = subD(an), cq = supQ(C.ION[cat]), aq = supQ(C.ION[an]);
+    for (i = 0; i < nw; i++) {
+      var y = ys[i];
+      h += '<g>' + '<g transform="scale(' + sc + ')">' + ion(0, 0, 9, '#dc2626', 'H⁺', 8) + '</g>' + '<animateTransform attributeName="transform" type="translate" values="30 ' + y + ';30 ' + y + ';121 ' + y + ';121 ' + y + ';121 ' + y + '" ' + kt + ' ' + T + '/><animate attributeName="opacity" values="1;1;1;0;0" ' + kt + ' ' + T + '/></g>';
+      h += '<g>' + '<g transform="scale(' + sc + ')">' + ion(0, 0, 12, '#2563eb', 'OH⁻', 8) + '</g>' + '<animateTransform attributeName="transform" type="translate" values="230 ' + y + ';230 ' + y + ';141 ' + y + ';141 ' + y + ';141 ' + y + '" ' + kt + ' ' + T + '/><animate attributeName="opacity" values="1;1;1;0;0" ' + kt + ' ' + T + '/></g>';
+      h += '<g transform="translate(131 ' + y + ') scale(' + sc + ')" opacity="0"><circle r="10" fill="#ef4444"/><circle cx="-10" cy="-8" r="6" fill="#f1f5f9"/><circle cx="10" cy="-8" r="6" fill="#f1f5f9"/><text y="20" text-anchor="middle" font-size="9" font-weight="800" fill="#eef0fa">H₂O</text>' +
+        '<animate attributeName="opacity" values="0;0;0;1;1;0" keyTimes="0;.1;.45;.5;.92;1" ' + T + '/></g>';
+    }
+    /* spectators: exactly the ions in the salt from the balanced equation */
+    var cn = C.counts(cat, an), nc = cn[0] * (ks || 1), na = cn[1] * (ks || 1);
+    var spec = []; for (i = 0; i < nc; i++) spec.push(true); for (i = 0; i < na; i++) spec.push(false);
+    var ci = 0, ai = 0;
+    for (i = 0; i < spec.length; i++) {
+      var pos = spec[i], x = pos ? 72 : 190, yy = Math.round(24 + ((pos ? ci++ : ai++) + 0.5) * 112 / Math.max(pos ? nc : na, 1));
+      h += '<g class="wp" data-c="' + x + ',' + yy + '" data-m="w" data-sp="12" data-b="' + (pos ? '58,100,26,130' : '160,206,26,130') + '" opacity=".75">' + ion(x, yy, 11, pos ? '#dc2626' : '#2563eb', pos ? cl + cq : al + aq, 7) + '</g>';
+    }
+    return '<figure class="cylfig" style="margin:0"><svg class="wander" viewBox="0 0 260 150" width="260" height="150" style="max-width:100%" role="img" aria-label="H+ and OH- joining into water">' +
+      '<rect x="4" y="12" width="252" height="134" rx="10" fill="rgba(74,176,245,.12)" stroke="#5d6390" stroke-width="2"/>' + h + '</svg>' +
+      '<figcaption style="max-width:260px">H⁺ + OH⁻ → H₂O. The ' + cl + cq + ' and ' + al + aq + ' don’t react: they are the salt.</figcaption></figure>';
+  }
   function neutProb(a, b) {
     a = a || C.pick(ACIDS); b = b || C.pick(BASES);
     var s = salt(b[1], a[1]), eq = a[0] + ' + ' + b[0] + ' -> ' + s + ' + H2O';
-    var n = C.counts(b[1], a[1]);
+    var n = C.counts(b[1], a[1]), pe = C.parseEquation(eq), nW = pe.answer[pe.answer.length - 1];
     var wrongs = [C.formulaOf(b[1], 1, a[1], 1), C.formulaOf(b[1], n[1], a[1], n[0]), C.formulaOf(b[1], 2, a[1], 1)].filter(function (x, i, arr) { return x !== s && arr.indexOf(x) === i; }).slice(0, 2);
     return {
       intro: '<p class="given-line">Neutralization: <b>' + C.fmt(a[0]) + '</b> + <b>' + C.fmt(b[0]) + '</b> → ?</p>',
       steps: [
         { type: 'choice', label: 'Products:', q: 'An acid plus a base always makes…', cols: 1,
           opts: C.opts('A salt + water', [{ h: 'Hydrogen gas + a salt', fb: 'That’s an acid with a METAL. With a base, the H⁺ and OH⁻ make water.' }, { h: 'Carbon dioxide + water', fb: 'That’s combustion (or an acid with a carbonate).' }]),
-          hint: 'Acid + base → salt + water. The H⁺ from the acid and the OH⁻ from the base join into H₂O.', why: 'H⁺ + OH⁻ → H₂O, and the leftover ions make a <b>salt</b>. It is a double replacement.' },
+          hint: 'Acid + base → salt + water. The H⁺ from the acid and the OH⁻ from the base join into H₂O.', why: 'H⁺ + OH⁻ → H₂O, and the leftover ions make a <b>salt</b>. It is a double replacement.<div class="art center">' + neutPic(b[1], a[1], nW, pe.answer[2]) + '</div>' },
         { type: 'choice', label: 'The salt:', q: 'The salt is the base’s metal ion (' + C.fmt(b[1]) + '<sup>' + C.chargeTxt(C.ION[b[1]]) + '</sup>) with the acid’s negative ion (' + C.fmt(a[1]) + '<sup>' + C.chargeTxt(C.ION[a[1]]) + '</sup>). What is its formula?', cols: 3,
           opts: C.opts(C.fmt(s), wrongs.map(function (w) { return { h: C.fmt(w), fb: 'Balance the charges so the total is zero.' }; })),
           hint: 'Use the charges, then cross the numbers: ' + C.fmt(b[1]) + '<sup>' + C.chargeTxt(C.ION[b[1]]) + '</sup> and ' + C.fmt(a[1]) + '<sup>' + C.chargeTxt(C.ION[a[1]]) + '</sup>.',
           why: '<b>' + C.fmt(s) + '</b>' }
       ],
-      done: '<div class="final eqbig">' + C.eqHtml(eq) + '</div><p class="labnote">Balanced with the smallest whole numbers.</p>'
+      done: '<div class="art center">' + neutPic(b[1], a[1], nW, pe.answer[2]) + '</div><div class="final eqbig">' + C.eqHtml(eq) + '</div><p class="labnote">Balanced with the smallest whole numbers.</p>'
     };
   }
   function titProb(Ma, Va, Mb) {

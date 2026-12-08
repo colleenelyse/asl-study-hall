@@ -118,11 +118,33 @@
     if ((va > vb) !== p.hi) return;                                        /* real data must follow the rule */
     LPAIRS.push([i, j, pi]);
   }); }); });
+
+  /* the molecules in each liquid picture jiggle; weaker forces = they wander farther from each other, stronger = held
+     close. The dashed pull lines stretch with them. */
+  (function () {
+    var reduce = false; try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    if (reduce || !window.requestAnimationFrame) return;
+    function tick(now) {
+      var t = now / 1000;
+      document.querySelectorAll('svg.imfanim').forEach(function (svg) {
+        if (!svg._m) {
+          var k = +svg.getAttribute('data-k') || 3, ms = [];
+          svg.querySelectorAll('circle[data-i]').forEach(function (c) { ms[+c.getAttribute('data-i')] = { c: c, x: +c.getAttribute('cx'), y: +c.getAttribute('cy'), ph: Math.random() * 6.3, f: 1.6 + Math.random() * 1.2 }; });
+          svg._m = { ms: ms, amp: Math.max(1.2, 8 - k * 1.3), ls: [].slice.call(svg.querySelectorAll('line[data-a]')) };
+        }
+        var M = svg._m;
+        M.ms.forEach(function (m) { m.cx = m.x + Math.sin(t * m.f + m.ph) * M.amp; m.cy = m.y + Math.cos(t * m.f * 0.8 + m.ph * 1.3) * M.amp; m.c.setAttribute('cx', m.cx.toFixed(1)); m.c.setAttribute('cy', m.cy.toFixed(1)); });
+        M.ls.forEach(function (l) { var a = M.ms[+l.getAttribute('data-a')], b = M.ms[+l.getAttribute('data-b')]; l.setAttribute('x1', a.cx.toFixed(1)); l.setAttribute('y1', a.cy.toFixed(1)); l.setAttribute('x2', b.cx.toFixed(1)); l.setAttribute('y2', b.cy.toFixed(1)); });
+      });
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  })();
   function liqPic(L) {
     var th = 0.8 + L[3] * 0.9, pts = [[30, 30], [62, 22], [94, 34], [22, 62], [56, 58], [90, 66], [40, 92], [76, 92]], h = '';
-    pts.forEach(function (p, i) { pts.forEach(function (q, j) { if (j <= i) return; var d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (d < 42) h += '<line x1="' + p[0] + '" y1="' + p[1] + '" x2="' + q[0] + '" y2="' + q[1] + '" stroke="#f5c537" stroke-width="' + th.toFixed(1) + '" stroke-dasharray="3 3" opacity=".85"/>'; }); });
-    pts.forEach(function (p) { h += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="10" fill="#4ab0f5" fill-opacity=".8" stroke="rgba(0,0,0,.3)"/>'; });
-    return '<svg viewBox="0 0 116 116" width="130" role="img" aria-label="molecules of ' + L[0] + ' attracting">' + h + '</svg>';
+    pts.forEach(function (p, i) { pts.forEach(function (q, j) { if (j <= i) return; var d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (d < 42) h += '<line data-a="' + i + '" data-b="' + j + '" x1="' + p[0] + '" y1="' + p[1] + '" x2="' + q[0] + '" y2="' + q[1] + '" stroke="#f5c537" stroke-width="' + th.toFixed(1) + '" stroke-dasharray="3 3" opacity=".85"/>'; }); });
+    pts.forEach(function (p, i) { h += '<circle data-i="' + i + '" cx="' + p[0] + '" cy="' + p[1] + '" r="10" fill="#4ab0f5" fill-opacity=".8" stroke="rgba(0,0,0,.3)"/>'; });
+    return '<svg class="imfanim" data-k="' + L[3] + '" viewBox="0 0 116 116" width="130" role="img" aria-label="molecules of ' + L[0] + ' attracting">' + h + '</svg>';
   }
   function liqProb(tr) {
     tr = tr || C.pick(LPAIRS); var a = LIQ[tr[0]], b = LIQ[tr[1]], p = LPROP[tr[2]];
@@ -151,9 +173,12 @@
     if (kind === 'read') h += '<line x1="20" y1="' + (top) + '" x2="100" y2="' + (top) + '" stroke="#f5c537" stroke-width="2" stroke-dasharray="4 3"/><text x="104" y="' + (top + 4) + '" font-size="11" fill="#f5c537" font-family="system-ui,sans-serif">eye level</text>';
     return '<svg viewBox="0 0 160 140" width="160" role="img" aria-label="liquid in a tube">' + h + '</svg>';
   }
+  var capN = 0;
   function cap() {
-    return '<svg viewBox="0 0 200 140" width="200" role="img" aria-label="thin tubes in water"><rect x="10" y="80" width="180" height="50" fill="#4ab0f5" fill-opacity=".45"/>' +
-      [[50, 12, 40], [100, 8, 25], [150, 5, 8]].map(function (t) { return '<rect x="' + (t[0] - t[1]) + '" y="10" width="' + 2 * t[1] + '" height="115" fill="none" stroke="#c7cbe6" stroke-width="2"/><rect x="' + (t[0] - t[1] + 2) + '" y="' + (80 - t[2] - 20 + 20) + '" width="' + (2 * t[1] - 4) + '" height="' + (t[2] + 45) + '" fill="#4ab0f5" fill-opacity=".7"/>'; }).join('') + '</svg>';
+    var id = 'cap' + (++capN), go = 'dur="2.5s" begin="0s;' + id + '.click" fill="freeze"';
+    return '<svg id="' + id + '" style="cursor:pointer" viewBox="0 0 200 140" width="200" role="img" aria-label="thin tubes in water: the thinnest tube has the highest water"><rect x="10" y="80" width="180" height="50" fill="#4ab0f5" fill-opacity=".45"/>' +
+      [[50, 12, 8], [100, 8, 25], [150, 5, 52]].map(function (t) { return '<rect x="' + (t[0] - t[1]) + '" y="10" width="' + 2 * t[1] + '" height="115" fill="none" stroke="#c7cbe6" stroke-width="2"/><rect x="' + (t[0] - t[1] + 2) + '" y="' + (80 - t[2]) + '" width="' + (2 * t[1] - 4) + '" height="' + (t[2] + 45) + '" fill="#4ab0f5" fill-opacity=".7">' +
+        '<animate attributeName="y" values="80;' + (80 - t[2]) + '" ' + go + '/><animate attributeName="height" values="45;' + (t[2] + 45) + '" ' + go + '/></rect>'; }).join('') + '</svg>';
   }
   function bead() {
     return '<svg viewBox="0 0 200 90" width="200" role="img" aria-label="water drops on wax paper"><rect x="5" y="62" width="190" height="14" rx="3" fill="#e6e8f5" fill-opacity=".7"/>' +

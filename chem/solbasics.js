@@ -65,15 +65,26 @@
     ['C12H22O11', 'sugar (sucrose)', 'non', 'molecular'], ['C2H5OH', 'ethanol', 'non', 'molecular'], ['C6H12O6', 'glucose', 'non', 'molecular'], ['CH3OH', 'methanol', 'non', 'molecular']
   ];
   var ELN = { strong: 'Strong electrolyte', weak: 'Weak electrolyte', non: 'Nonelectrolyte' };
+  /* inside the tester: + ions drift to the − wire and − ions to the + wire (that moving charge IS the current);
+     molecules just wander and carry nothing. Strong = many ions, weak = a few, non = none. */
+  function elParts(k) {
+    var o = '', nI = k === 'strong' ? 8 : k === 'weak' ? 2 : 0, nM = k === 'strong' ? 0 : k === 'weak' ? 5 : 7, i;
+    for (i = 0; i < nI; i++) { var pos = i % 2 === 0, x = 46 + (i * 23) % 68, y = 120 + (i * 13) % 34;
+      o += '<g class="wp" data-c="' + x + ',' + y + '" data-m="d" data-dir="' + (pos ? -1 : 1) + '" data-sp="16" data-b="44,116,118,154"><circle cx="' + x + '" cy="' + y + '" r="5" fill="' + (pos ? '#dc2626' : '#2563eb') + '"/><text x="' + x + '" y="' + (y + 3.5) + '" text-anchor="middle" font-size="8" font-weight="900" fill="#fff">' + (pos ? '+' : '−') + '</text></g>'; }
+    for (i = 0; i < nM; i++) { var mx = 48 + (i * 17) % 64, my = 122 + (i * 11) % 30;
+      o += '<g class="wp" data-c="' + mx + ',' + my + '" data-m="w" data-sp="10" data-b="46,114,120,154"><circle cx="' + mx + '" cy="' + my + '" r="5" fill="#a685f2" stroke="#fff6"/></g>'; }
+    return '<g class="wander-in">' + o + '</g>';
+  }
   function bulb(k) {
     var glow = k === 'strong' ? 1 : k === 'weak' ? 0.4 : 0, fill = k === 'non' ? '#3a3f66' : '#f5c537';
-    return '<svg viewBox="0 0 160 170" width="160" height="170" role="img" aria-label="conductivity tester: ' + (k === 'strong' ? 'bright' : k === 'weak' ? 'dim' : 'off') + '">' +
+    return '<svg class="wander" viewBox="0 0 160 170" width="160" height="170" role="img" aria-label="conductivity tester: ' + (k === 'strong' ? 'bright' : k === 'weak' ? 'dim' : 'off') + '">' +
       (glow ? '<circle cx="80" cy="42" r="' + (26 + 18 * glow) + '" fill="#f5c537" opacity="' + (0.18 + 0.25 * glow) + '"/>' : '') +
       '<path d="M80 12 a26 26 0 0 1 16 46 v10 h-32 v-10 a26 26 0 0 1 16 -46z" fill="' + fill + '" opacity="' + (k === 'weak' ? 0.65 : 1) + '" stroke="#a4aaca" stroke-width="2"/>' +
       '<rect x="66" y="68" width="28" height="10" rx="2" fill="#a4aaca"/>' +
-      '<path d="M68 78 V108 M92 78 V108" stroke="#a4aaca" stroke-width="3"/>' +
       '<path d="M40 98 h80 v56 a6 6 0 0 1 -6 6 h-68 a6 6 0 0 1 -6 -6z" fill="rgba(74,176,245,.25)" stroke="#a4aaca" stroke-width="2"/>' +
-      '<rect x="40" y="112" width="80" height="48" fill="rgba(74,176,245,.35)"/></svg>';
+      '<rect x="40" y="112" width="80" height="48" fill="rgba(74,176,245,.35)"/>' +
+      '<path d="M68 78 V150 M92 78 V150" stroke="#a4aaca" stroke-width="3"/><text x="62" y="148" text-anchor="end" font-size="11" font-weight="900" fill="#2563eb">−</text><text x="98" y="148" font-size="11" font-weight="900" fill="#dc2626">+</text>' +
+      elParts(k) + '</svg>';
   }
   function elProb(x) {
     x = x || C.pick(EL);

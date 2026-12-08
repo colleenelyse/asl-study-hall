@@ -479,6 +479,14 @@
         list[i]._w.forEach(function (p) {
           var dx, dy;
           if (p.m === 'v') { dx = Math.sin(t * p.f + p.ph) * p.amp; dy = Math.cos(t * (p.f * 0.83) + p.ph * 1.7) * p.amp; }
+          else if (p.m === 'd') {
+            /* drift: data-dir="1" moves right, "-1" left, with a little jiggle; wraps to the other side */
+            if (p.dir == null) p.dir = +(p.g.getAttribute('data-dir') || 1);
+            p.x += (p.dir * p.sp + Math.sin(t * 3 + p.ph) * 6) * dt; p.y += Math.cos(t * 2.3 + p.ph) * 10 * dt;
+            if (p.x > p.b[1]) p.x = p.b[0]; if (p.x < p.b[0]) p.x = p.b[1];
+            if (p.y < p.b[2]) p.y = p.b[2]; if (p.y > p.b[3]) p.y = p.b[3];
+            dx = p.x - p.cx; dy = p.y - p.cy;
+          }
           else {
             if (p.m === 'w') { p.vx += (Math.random() - 0.5) * p.sp * 6 * dt; p.vy += (Math.random() - 0.5) * p.sp * 6 * dt; var s = Math.sqrt(p.vx * p.vx + p.vy * p.vy) || 1; p.vx = p.vx / s * p.sp; p.vy = p.vy / s * p.sp; }
             p.x += p.vx * dt; p.y += p.vy * dt;
