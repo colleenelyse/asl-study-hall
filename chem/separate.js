@@ -42,6 +42,55 @@
     if (k === 'dis') s += '<circle cx="28" cy="62" r="18" fill="rgba(255,255,255,.08)" stroke="#c7cbe6" stroke-width="2"/><path d="M14 66 a18 18 0 0 0 28 0 z" fill="#4ab0f5" opacity=".7"/><path d="M28 44 v-14 l62 30" stroke="#c7cbe6" stroke-width="4" fill="none"/><path d="M46 36 l40 19" stroke="#4ab0f5" stroke-width="8" opacity=".5"/><path d="M88 62 v18 h-12 v22 h28 v-22 h-12" fill="none" stroke="#c7cbe6" stroke-width="2"/><rect x="77" y="92" width="26" height="9" fill="#4ab0f5" opacity=".7"/><path d="M22 96 q-6 -8 0 -14 q6 -6 0 -12 M34 96 q-6 -8 0 -14" stroke="#f5c537" stroke-width="3" fill="none"/>';
     return s + '</svg>';
   }
+
+  /* the four techniques as small moving lab scenes (SMIL, 4 s loops). Still art() is kept for small spots. */
+  function lab(k) {
+    var T4 = 'dur="4s" repeatCount="indefinite"', h = '', i, cap = '';
+    function dots(n, x0, x1, y0, y1, col, r, seed) { var o = '', q = seed || 3; for (var j = 0; j < n; j++) { q = (q * 37 + 17) % 101; var x = x0 + (q / 101) * (x1 - x0); q = (q * 53 + 29) % 101; o += '<circle cx="' + x.toFixed(1) + '" cy="' + (y0 + (q / 101) * (y1 - y0)).toFixed(1) + '" r="' + r + '" fill="' + col + '"/>'; } return o; }
+    function flame(x, y) { return '<g transform="translate(' + x + ' ' + y + ')"><path d="M-8 0 q8 -22 16 0 z" fill="#f5c537"><animateTransform attributeName="transform" type="scale" values="1 1;1 1.15;1 .92;1 1" dur=".6s" repeatCount="indefinite"/></path></g>'; }
+    if (k === 'mag') {
+      h += dots(16, 60, 180, 132, 146, '#d6b97a', 3.2, 5);
+      var mk = 'keyTimes="0;.28;.45;.62;.88;1"';
+      for (i = 0; i < 8; i++) {
+        var fx = 66 + i * 15, fy = 140 - (i % 2) * 4, tx = (i < 4 ? 96 + i * 3 : 136 + (i - 4) * 3), ty = 66 + (i % 2) * 3;
+        h += '<g><rect x="' + (fx - 4) + '" y="' + (fy - 1.5) + '" width="8" height="3" rx="1" fill="#4b5563" transform="rotate(' + (i * 37 % 90 - 45) + ' ' + fx + ' ' + fy + ')"/>' +
+          '<animateTransform attributeName="transform" type="translate" values="0 0;0 0;' + (tx - fx) + ' ' + (ty - fy) + ';' + (tx - fx) + ' ' + (ty - fy) + ';' + (tx - fx) + ' ' + (ty - fy - 60) + ';' + (tx - fx) + ' ' + (ty - fy - 60) + '" ' + mk + ' ' + T4 + '/>' +
+          '<animate attributeName="opacity" values="1;1;1;1;1;0" ' + mk + ' ' + T4 + '/></g>';
+      }
+      h += '<g><path d="M90 62 v-27 a30 30 0 0 1 60 0 v27 h-16 v-27 a14 14 0 0 0 -28 0 v27 z" fill="#dc2626" stroke="#fff" stroke-width="2"/><rect x="90" y="52" width="16" height="10" fill="#e5e7eb"/><rect x="134" y="52" width="16" height="10" fill="#e5e7eb"/>' +
+        '<animateTransform attributeName="transform" type="translate" values="0 -60;0 0;0 0;0 0;0 -60;0 -60" ' + mk + ' ' + T4 + '/></g>';
+      cap = 'The magnet pulls up only the iron. The sand stays.';
+    }
+    if (k === 'fil') {
+      h += '<path d="M80 22 h80 l-32 42 v28 h-16 v-28 z" fill="rgba(255,255,255,.06)" stroke="#c7cbe6" stroke-width="2"/><path d="M88 26 h64 l-32 36 z" fill="#f5f5f4" opacity=".9"/>';
+      h += '<path d="M92 30 h56 l-28 31 z" fill="#4ab0f5" opacity=".45"><animate attributeName="opacity" values=".55;.15;.55" keyTimes="0;.9;1" ' + T4 + '/></path>';
+      for (i = 0; i < 7; i++) { var sx = 104 + (i % 4) * 9, sy = 44 + Math.floor(i / 4) * 6; h += '<circle cx="' + sx + '" cy="' + sy + '" r="3" fill="#b45309"><animate attributeName="cy" values="20;' + sy + ';' + sy + '" keyTimes="0;.2;1" ' + T4 + '/></circle>'; }
+      for (i = 0; i < 3; i++) h += '<circle cx="120" r="3" fill="#4ab0f5"><animate attributeName="cy" values="94;132" dur=".9s" begin="' + (i * 0.3) + 's" repeatCount="indefinite"/><animate attributeName="opacity" values="1;1;0" keyTimes="0;.85;1" dur=".9s" begin="' + (i * 0.3) + 's" repeatCount="indefinite"/></circle>';
+      h += '<path d="M96 104 v42 a4 4 0 0 0 4 4 h40 a4 4 0 0 0 4 -4 v-42" fill="none" stroke="#c7cbe6" stroke-width="2"/>';
+      h += '<rect x="98" width="44" fill="#4ab0f5" opacity=".7"><animate attributeName="y" values="148;128" ' + T4 + '/><animate attributeName="height" values="0;20" ' + T4 + '/></rect>';
+      cap = 'The water passes through. The sand gets caught in the filter.';
+    }
+    if (k === 'cry') {
+      h += '<path d="M60 70 q60 50 120 0 z" fill="#e5e7eb"/>';
+      h += '<path d="M68 72 q52 42 104 0 z" fill="#4ab0f5" opacity=".55"><animate attributeName="d" values="M68 72 q52 42 104 0 z;M96 92 q24 12 48 0 z;M96 92 q24 12 48 0 z" keyTimes="0;.8;1" ' + T4 + '/></path>';
+      [[100, 92], [116, 96], [132, 93], [124, 88], [108, 88]].forEach(function (c, j) { h += '<polygon points="' + (c[0] - 4) + ',' + c[1] + ' ' + c[0] + ',' + (c[1] - 5) + ' ' + (c[0] + 4) + ',' + c[1] + ' ' + c[0] + ',' + (c[1] + 5) + '" fill="#fff" opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;' + (0.45 + j * 0.06).toFixed(2) + ';' + (0.6 + j * 0.06).toFixed(2) + ';1" ' + T4 + '/></polygon>'; });
+      for (i = 0; i < 3; i++) h += '<path d="M' + (96 + i * 24) + ' 64 q5 -8 0 -16 q-5 -8 0 -16" stroke="#c7cbe6" stroke-width="2.5" fill="none" opacity="0"><animateTransform attributeName="transform" type="translate" values="0 6;0 -16" dur="1.5s" begin="' + (i * 0.5) + 's" repeatCount="indefinite"/><animate attributeName="opacity" values="0;.9;0" dur="1.5s" begin="' + (i * 0.5) + 's" repeatCount="indefinite"/></path>';
+      h += '<rect x="100" y="116" width="40" height="5" fill="#8a94b8"/>' + flame(112, 140) + flame(128, 140);
+      cap = 'The water evaporates. The dissolved solid is left as crystals.';
+    }
+    if (k === 'dis') {
+      h += '<circle cx="58" cy="104" r="26" fill="rgba(255,255,255,.06)" stroke="#c7cbe6" stroke-width="2"/><rect x="52" y="54" width="12" height="26" fill="#1e2340" stroke="#c7cbe6" stroke-width="2"/>';
+      h += '<path d="M36 110 a26 26 0 0 0 44 0 z" fill="#4ab0f5" opacity=".7"/>' + dots(6, 42, 74, 114, 124, '#ffffff', 2, 7);
+      for (i = 0; i < 4; i++) h += '<circle cx="' + (48 + i * 7) + '" r="2" fill="#dff1ff"><animate attributeName="cy" values="126;108" dur=".8s" begin="' + (i * 0.2) + 's" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur=".8s" begin="' + (i * 0.2) + 's" repeatCount="indefinite"/></circle>';
+      h += '<path d="M58 56 V40 L172 92" stroke="#c7cbe6" stroke-width="5" fill="none" stroke-linejoin="round"/><path d="M84 52 L160 87" stroke="#38bdf8" stroke-width="14" opacity=".3" stroke-linecap="round"/><text x="122" y="60" text-anchor="middle" font-size="9" fill="#9ccdf5" transform="rotate(24 122 60)">cold water</text>';
+      for (i = 0; i < 3; i++) h += '<circle r="3.5" fill="#dff1ff" opacity="0"><animateMotion path="M58 80 V40 L172 92" dur="1.8s" begin="' + (i * 0.6) + 's" repeatCount="indefinite"/><animate attributeName="opacity" values="0;.9;.9;0" keyTimes="0;.1;.85;1" dur="1.8s" begin="' + (i * 0.6) + 's" repeatCount="indefinite"/><animate attributeName="fill" values="#ffffff;#ffffff;#4ab0f5" keyTimes="0;.55;1" dur="1.8s" begin="' + (i * 0.6) + 's" repeatCount="indefinite"/></circle>';
+      h += '<circle cx="172" r="3" fill="#4ab0f5"><animate attributeName="cy" values="96;128" dur=".6s" repeatCount="indefinite"/></circle>';
+      h += '<path d="M152 110 v36 a4 4 0 0 0 4 4 h32 a4 4 0 0 0 4 -4 v-36" fill="none" stroke="#c7cbe6" stroke-width="2"/><rect x="154" width="36" fill="#4ab0f5" opacity=".7"><animate attributeName="y" values="148;130" ' + T4 + '/><animate attributeName="height" values="0;18" ' + T4 + '/></rect>';
+      h += flame(58, 152);
+      cap = 'Boil → the vapor travels up and cools back into a liquid → pure water drips out. The salt stays behind.';
+    }
+    return '<figure class="cylfig" style="margin:0"><svg viewBox="0 0 240 160" width="240" height="160" style="max-width:100%" role="img" aria-label="' + T[k].n + ' in action">' + h + '</svg><figcaption style="max-width:240px">' + cap + '</figcaption></figure>';
+  }
   var DIFFS = ['mag', 'fil', 'cry', 'dis'];
   function oneProb(t) {
     var k = t[1];
@@ -53,9 +102,9 @@
           hint: 'Ask: Is anything magnetic? Is there a solid that does NOT dissolve? Is a solid dissolved? Are there two liquids, or do you want the liquid back?', why: t[3] },
         { type: 'choice', label: 'Technique:', q: 'Which technique should you use to get <b>' + t[2] + '</b>?', cols: 2,
           opts: C.opts(T[k].n, DIFFS.filter(function (x) { return x !== k; }).map(function (x) { return { h: T[x].n, fb: T[x].n + ': ' + T[x].d + '. Does that fit?' }; })),
-          hint: 'Magnet → magnetic parts. Filtration → undissolved solid in a liquid. Evaporation → keep the dissolved solid. Distillation → keep the liquid.', why: '<b>' + T[k].n + '</b>: ' + T[k].d + '.' }
+          hint: 'Magnet → magnetic parts. Filtration → undissolved solid in a liquid. Evaporation → keep the dissolved solid. Distillation → keep the liquid.', why: '<b>' + T[k].n + '</b>: ' + T[k].d + '.<div class="art center">' + lab(k) + '</div>' }
       ],
-      done: '<div class="bohrbox">' + art(k) + '<div class="final">' + T[k].n + '</div></div>'
+      done: '<div class="bohrbox">' + lab(k) + '<div class="final">' + T[k].n + '</div></div>'
     };
   }
   function multiProb(m) {
@@ -84,7 +133,7 @@
           },
           hint: 'Magnet first (dry). Then dissolve in water and filter out what doesn’t dissolve. Evaporate or distill last.', why: m.why.map(function (w, i) { return (i + 1) + '. ' + w; }).join('<br>') }
       ],
-      done: '<div class="bohrbox">' + m.order.map(art).join('<span class="lt2">→</span>') + '</div>'
+      done: '<div class="bohrbox">' + m.order.map(function (x, i) { return '<div style="text-align:center"><b>' + (i + 1) + '. ' + T[x].n + '</b>' + lab(x) + '</div>'; }).join('') + '</div>'
     };
   }
   var MODE_KEY = 'aslcool-chem-separate', mode = 'mix'; try { mode = localStorage.getItem(MODE_KEY) || 'mix'; } catch (e) {}
