@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Citation Helper · asl.cool</title>
+<link rel="icon" type="image/png" sizes="512x512" href="../img/logo-512.png">
+<style>
+:root{color-scheme:dark;--pink:#f2668b;--yellow:#f5c537;--green:#3ecf8e;--purple:#a685f2;--blue:#4ab0f5;--bg:#12142a;--card:#1b1e3a;--card2:#232749;--ink:#eef0fa;--mute:#a4aaca;--line:#353a62;--goodbg:rgba(62,207,142,.15);--goodink:#9ff0c9;--badbg:rgba(242,102,139,.15);--badink:#ffc2d2;--accent2:rgba(166,133,242,.18);--accentink:#d9ccff;--warnbg:rgba(245,197,55,.13);--warnink:#ffe49a}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.4}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--blue)}
+header{background:#0c0d1f;padding:10px 16px;display:flex;align-items:center;gap:12px;border-bottom:4px solid;border-image:linear-gradient(90deg,var(--pink) 0 20%,var(--yellow) 20% 40%,var(--green) 40% 60%,var(--purple) 60% 80%,var(--blue) 80%) 1}
+header img{width:56px;height:56px}
+header h1{font-size:28px;margin:0;line-height:1.1}
+header .sub{color:var(--mute);font-size:15px}
+main{max-width:1150px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:16px;align-items:start}
+@media (max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+h2{margin:0 0 6px;font-size:20px}
+.step{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--card2);border-radius:10px;padding:8px 12px;font-weight:700}
+.chip:hover{border-color:var(--purple)}
+.chip.on{background:var(--purple);border-color:var(--purple);color:#140c2e}
+.chip.style{font-size:18px;padding:10px 18px}
+.chip.style small{display:block;font-size:11px;font-weight:600}
+.f{margin-top:14px}
+.f>label,.flab{display:block;font-weight:700;margin-bottom:4px}
+.f .hint{font-size:13px;color:var(--mute);margin-top:3px}
+.in{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%;min-width:0}
+.in:focus,select:focus{outline:2px solid var(--purple);border-color:transparent}
+select.in{padding:8px}
+.date{display:grid;grid-template-columns:90px minmax(0,1fr) 80px auto;gap:6px;align-items:center}
+.date.yr{grid-template-columns:110px}
+.arow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 34px;gap:6px;margin-top:6px}
+.x{background:none;border:none;color:var(--mute);font-size:18px;width:34px;height:38px;border-radius:8px}
+.x:hover{background:var(--badbg);color:var(--badink)}
+.btn{border:1px solid var(--line);background:var(--card2);border-radius:10px;padding:9px 14px;font-weight:700}
+.btn:hover{border-color:var(--purple);background:var(--accent2)}
+.btn.main{background:var(--purple);border-color:var(--purple);color:#140c2e}
+.btn.main:hover{filter:brightness(1.1)}
+.btn.sm{padding:5px 10px;font-size:14px}
+.btn.quiet{background:none;color:var(--mute);font-weight:600}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#left{grid-column:1;grid-row:1}#listwrap{grid-column:1;grid-row:2}
+#side{grid-column:2;grid-row:1/span 2;align-self:stretch}
+#side>.card{position:sticky;top:12px}
+.foot{grid-row:3}
+@media (max-width:900px){#left,#side,#listwrap,.foot{grid-column:1;grid-row:auto}#side>.card{position:static}}
+.paper{background:#fff;color:#111;border-radius:10px;padding:14px 16px;font-family:"Times New Roman",Times,serif;font-size:18px;line-height:1.6;padding-left:calc(16px + 1.6em);text-indent:-1.6em;word-wrap:break-word;overflow-wrap:anywhere}
+.paper.it{padding-left:16px;text-indent:0}
+.miss{background:#ffd6e2;color:#a0153e;border-radius:4px;padding:0 4px;font-family:system-ui,sans-serif;font-size:14px;font-style:normal;font-weight:700}
+.lab{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:14px 0 6px}
+.lab:first-child{margin-top:0}
+.note{background:var(--warnbg);color:var(--warnink);border-radius:10px;padding:9px 12px;font-size:14px;margin-top:10px}
+.ok{background:var(--goodbg);color:var(--goodink);border-radius:10px;padding:8px 12px;font-size:14px;margin-top:10px;font-weight:700}
+.small{font-size:13px;color:var(--mute)}
+.list .item{display:flex;gap:8px;align-items:flex-start;border-top:1px solid var(--line);padding:8px 0}
+.list .item .paper{flex:1;font-size:16px;padding:8px 12px;padding-left:calc(12px + 1.6em)}
+.list .item .acts{display:flex;flex-direction:column;gap:4px}
+.seg{display:inline-flex;gap:4px;flex-wrap:wrap}
+details summary{cursor:pointer;font-weight:800}
+ol.how{padding-left:20px;margin:8px 0}
+ol.how li{margin-bottom:4px}
+.foot{grid-column:1/-1;text-align:center;color:var(--mute);font-size:13px;margin:0 0 20px}
+</style>
+</head>
+<body>
+<header>
+  <img src="../img/logo-512.png" alt="">
+  <div><h1>Citation Helper</h1><div class="sub">MLA and APA citations, filled in for you</div></div>
+</header>
+
+<main>
+  <div id="left">
+    <div class="card">
+      <div class="step">1 · Which style does your teacher want?</div>
+      <div class="chips" id="styles"></div>
+      <div class="small" style="margin-top:8px">Not sure? English and history classes usually use <b>MLA</b>. Science and social science classes often use <b>APA</b>. Ask your teacher!</div>
+    </div>
+    <div class="card">
+      <div class="step">2 · What kind of source is it?</div>
+      <div class="chips" id="types"></div>
+    </div>
+    <div class="card">
+      <div class="step">3 · Fill in what you can find</div>
+      <div class="small">Type things the way they're spelled in the source. Leave a box blank if you can't find it.</div>
+      <div id="form"></div>
+      <div class="btns"><button class="btn quiet" id="clear">Clear the boxes</button></div>
+    </div>
+  </div>
+
+  <div id="side">
+    <div class="card">
+      <div class="lab" id="outLab">Your citation</div>
+      <div class="paper" id="out"></div>
+      <div id="warn"></div>
+      <div class="btns">
+        <button class="btn main" id="copy">📋 Copy</button>
+        <button class="btn" id="save">➕ Add to my list</button>
+      </div>
+      <div id="copied"></div>
+
+      <div class="lab">In your paper (in-text citation)</div>
+      <div class="paper it" id="intext"></div>
+      <div class="f" style="margin-top:8px"><label for="qpage" style="font-weight:600;font-size:14px">Quoting a page? Page number:</label><input class="in" id="qpage" inputmode="numeric" style="max-width:120px" placeholder="e.g. 42"></div>
+      <div class="small" id="intextTip" style="margin-top:6px"></div>
+    </div>
+
+    </div>
+  </div>
+
+  <div id="listwrap">
+    <div class="card">
+      <div class="lab" id="listLab">My list</div>
+      <div class="list" id="list"></div>
+      <div class="btns" id="listBtns"></div>
+      <details style="margin-top:10px">
+        <summary>How to set up the last page of your paper</summary>
+        <ol class="how" id="howList"></ol>
+      </details>
+  </div>
+
+  <p class="foot">Always double-check with your teacher's directions. Based on the MLA Handbook (9th edition) and the APA Publication Manual (7th edition). Your citations are saved only on this computer.</p>
+</main>
+
+<script>
+(function () {
+  var KEY = 'aslcool-cite-v1';
+  var MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var MLAMON = ['Jan.', 'Feb.', 'Mar.', 'Apr.', 'May', 'June', 'July', 'Aug.', 'Sept.', 'Oct.', 'Nov.', 'Dec.'];
+  var TYPES = {
+    web: { name: 'Website page', icon: '🌐', fields: ['title', 'site', 'publisher', 'date', 'url', 'accessed'] },
+    news: { name: 'News or magazine article', icon: '📰', fields: ['title', 'pubname', 'date', 'url', 'page'] },
+    book: { name: 'Book', icon: '📚', fields: ['title', 'edition', 'bpub', 'year'] },
+    journal: { name: 'Journal article (from a database)', icon: '🎓', fields: ['title', 'journal', 'vol', 'iss', 'year', 'pages', 'db', 'doi'] },
+    video: { name: 'Online video', icon: '▶️', fields: ['title', 'platform', 'date', 'url'] }
+  };
+  var TITLE_LAB = { web: 'Title of the page', news: 'Headline (title of the article)', book: 'Book title', journal: 'Title of the article', video: 'Title of the video' };
+  var TITLE_HINT = { web: 'The big heading at the top of the page, not the website name.', news: '', book: 'Include the subtitle after a colon if there is one, like Wonder: A Novel.', journal: '', video: '' };
+  var FIELDS = {
+    site: { lab: 'Name of the website', hint: 'For example: National Geographic, NASA, History.com.', req: 1 },
+    publisher: { lab: 'Publisher', hint: 'Only if it is different from the website name. Look at the very bottom of the page, next to ©.', mla: 1 },
+    pubname: { lab: 'Name of the newspaper or magazine', hint: 'For example: The New York Times, Time, Chicago Tribune.', req: 1 },
+    url: { lab: 'Link (URL)', hint: 'Copy it from the address bar at the top of the browser.' },
+    page: { lab: 'Page (only for a printed paper copy)', hint: 'Leave blank if you read it online.' },
+    edition: { lab: 'Edition', hint: 'Only if the book says 2nd edition, 3rd edition and so on. Type just the number.', ph: 'e.g. 2' },
+    bpub: { lab: 'Publisher', hint: 'Look on the title page or on the back of it (the copyright page).', req: 1 },
+    journal: { lab: 'Name of the journal', hint: 'The publication the article came from.', req: 1 },
+    vol: { lab: 'Volume', hint: 'Usually written as vol. or Volume.', ph: 'e.g. 12', short: 1 },
+    iss: { lab: 'Issue', hint: 'Usually written as no., Issue or Number.', ph: 'e.g. 3', short: 1 },
+    pages: { lab: 'Pages', hint: 'The first and last page of the article.', ph: 'e.g. 45-67', short: 1 },
+    db: { lab: 'Database name', hint: 'Where you found it: JSTOR, Gale, EBSCO, ProQuest and so on.', mla: 1 },
+    doi: { lab: 'DOI or link', hint: 'A DOI starts with 10. and is the best link to use. APA: leave this blank if there is no DOI and you found it in a school database.' },
+    platform: { lab: 'Website where it was posted', hint: '', ph: 'YouTube' }
+  };
+
+  function blank() {
+    return { mode: 'people', authors: [{ f: '', l: '' }], org: '', title: '', site: '', publisher: '', pubname: '', url: '', page: '', edition: '', bpub: '', journal: '', vol: '', iss: '', pages: '', db: '', doi: '', platform: 'YouTube', y: '', m: '', d: '', ay: '', am: '', ad: '' };
+  }
+  var S;
+  try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
+  if (!S || !S.cur) S = { style: 'mla', type: 'web', cur: blank(), list: [], qpage: '' };
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  var C = function () { return S.cur; };
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function tx(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
+  function plain(html) { var d = document.createElement('div'); d.innerHTML = html; return d.textContent; }
+  function lastCh(html) { var p = plain(html).replace(/[”"’\s]+$/, ''); return p.slice(-1); }
+  function dot(html) { return !html ? '' : (/[.?!]/.test(lastCh(html)) ? html : html + '.'); }
+  function endsQ(t) { return /[?!]$/.test(t); }
+  function miss(l) { return '<span class="miss">' + esc(l) + '</span>'; }
+  function same(a, b) { return tx(a).toLowerCase() === tx(b).toLowerCase() && tx(a) !== ''; }
+  function ordinal(n) { var x = tx(n); if (!/^\d+$/.test(x)) return x; var k = +x % 100, e = (k > 10 && k < 14) ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[+x % 10] || 'th'); return x + e; }
+  function doiLink(s) { var v = tx(s); var m = /(10\.\d{4,}\/\S+)/.exec(v); return m ? 'https://doi.org/' + m[1] : v; }
+  function noProto(u) { return tx(u).replace(/^https?:\/\//i, ''); }
+  function pagesTxt(p, dash) { var v = tx(p).replace(/\s*[-–—]\s*/, dash); return v; }
+
+  // MLA capitalizes major words. Words the student typed with inside capitals (NASA, iPhone) are left alone.
+  var MINOR = ('a an the and but or nor for so yet as at by in of off on per to up via from into onto with than vs vs. about above across after against along among around before behind below beneath beside between beyond down during except inside like near out outside over past since through throughout till toward towards under underneath until upon within without').split(' ');
+  function mlaCase(t) {
+    t = tx(t); if (!t) return t;
+    if (t === t.toUpperCase() && /[A-Z]{3}/.test(t)) t = t.toLowerCase();
+    var w = t.split(' '), afterColon = true;
+    return w.map(function (word, i) {
+      var first = afterColon, last = i === w.length - 1; afterColon = /[:?!—]$/.test(word);
+      if (/[A-Z]/.test(word.slice(1)) || /\d/.test(word) || /^https?:/i.test(word)) return word;
+      var core = word.toLowerCase().replace(/^[“"‘'(\[]+|[”"’'),.:;?!\]]+$/g, '');
+      if (!first && !last && MINOR.indexOf(core) >= 0) return word.toLowerCase();
+      return word.replace(/[a-z]/i, function (c) { return c.toUpperCase(); }).replace(/-([a-z])/g, function (m, c) { return '-' + c.toUpperCase(); });
+    }).join(' ');
+  }
+
+  function people() { return C().authors.map(function (a) { return { f: tx(a.f), l: tx(a.l) }; }).filter(function (a) { return a.f || a.l; }); }
+  function containerName() { var c = C(); return { web: c.publisher || c.site, news: c.pubname, book: c.bpub, journal: c.journal, video: c.platform }[S.type]; }
+  function full(a) { return (a.f + ' ' + a.l).trim(); }
+  function inits(f) { return f.split(/\s+/).filter(Boolean).map(function (p) { return p.split('-').map(function (x) { return x ? x.charAt(0).toUpperCase() + '.' : ''; }).join('-'); }).join(' '); }
+
+  // ---------- MLA 9 ----------
+  function mlaAuthor() {
+    var c = C();
+    if (c.mode === 'none') return '';
+    if (c.mode === 'org') {
+      if (!tx(c.org)) return miss('Organization');
+      if (same(c.org, containerName()) || same(c.org, c.site)) return '';   // MLA: an organization that is also the publisher is listed only once, as publisher
+      return dot(esc(tx(c.org)));
+    }
+    var p = people(); if (!p.length) return miss('Author');
+    var one = function (a) { return a.l ? esc(a.l) + (a.f ? ', ' + esc(a.f) : '') : esc(a.f); };
+    if (p.length === 1) return dot(one(p[0]));
+    if (p.length === 2) return dot(one(p[0]) + ', and ' + esc(full(p[1])));
+    return one(p[0]) + ', et al.';
+  }
+  function mlaDate(y, m, d) {
+    y = tx(y); if (!y) return '';
+    var mi = +m; if (!mi) return esc(y);
+    return (tx(d) ? esc(tx(d)) + ' ' : '') + MLAMON[mi - 1] + ' ' + esc(y);
+  }
+  function list(parts) { return dot(parts.filter(Boolean).join(', ')); }
+  function mla() {
+    var c = C(), t = mlaCase(c.title), T, url = c.url ? esc(noProto(c.url)) : '';
+    var quoted = function () { return t ? '“' + esc(t) + (endsQ(t) ? '' : '.') + '”' : miss('Title'); };
+    var ital = function () { return t ? '<i>' + esc(t) + '</i>' + (endsQ(t) ? '' : '.') : miss('Title'); };
+    var A = mlaAuthor(), out = [];
+    if (S.type === 'web') {
+      var pub = tx(c.publisher) && !same(c.publisher, c.site) ? esc(tx(c.publisher)) : '';
+      out = [A, quoted(), list([c.site ? '<i>' + esc(tx(c.site)) + '</i>' : miss('Website name'), pub, mlaDate(c.y, c.m, c.d), url])];
+      if (tx(c.ay)) out.push('Accessed ' + mlaDate(c.ay, c.am, c.ad) + '.');
+    } else if (S.type === 'news') {
+      var loc = url || (tx(c.page) ? (/[-–]/.test(c.page) ? 'pp. ' : 'p. ') + esc(pagesTxt(c.page, '-')) : '');
+      out = [A, quoted(), list([c.pubname ? '<i>' + esc(tx(c.pubname)) + '</i>' : miss('Newspaper or magazine'), mlaDate(c.y, c.m, c.d), loc])];
+    } else if (S.type === 'book') {
+      out = [A, ital(), list([tx(c.edition) ? esc(ordinal(c.edition)) + ' ed.' : '', c.bpub ? esc(tx(c.bpub)) : miss('Publisher'), esc(tx(c.y))])];
+    } else if (S.type === 'journal') {
+      var pg = tx(c.pages) ? (/[-–]/.test(c.pages) ? 'pp. ' : 'p. ') + esc(pagesTxt(c.pages, '-')) : '';
+      out = [A, quoted(), list([c.journal ? '<i>' + esc(tx(c.journal)) + '</i>' : miss('Journal'), tx(c.vol) ? 'vol. ' + esc(tx(c.vol)) : '', tx(c.iss) ? 'no. ' + esc(tx(c.iss)) : '', esc(tx(c.y)), pg])];
+      var link = tx(c.doi) ? esc(/10\.\d/.test(c.doi) ? doiLink(c.doi) : noProto(c.doi)) : '';
+      if (tx(c.db) || link) out.push(list([tx(c.db) ? '<i>' + esc(tx(c.db)) + '</i>' : '', link]));
+    } else if (S.type === 'video') {
+      out = [A, quoted(), list(['<i>' + esc(tx(c.platform) || 'YouTube') + '</i>', mlaDate(c.y, c.m, c.d), url])];
+    }
+    return out.filter(Boolean).join(' ');
+  }
+
+  // ---------- APA 7 ----------
+  function apaAuthor() {
+    var c = C();
+    if (c.mode === 'none') return '';
+    if (c.mode === 'org') return tx(c.org) ? dot(esc(tx(c.org))) : miss('Organization');
+    var p = people(); if (!p.length) return miss('Author');
+    var n = p.map(function (a) { return a.l ? esc(a.l) + (a.f ? ', ' + esc(inits(a.f)) : '') : esc(a.f); });
+    var s;
+    if (n.length === 1) s = n[0];
+    else if (n.length === 2) s = n[0] + ', &amp; ' + n[1];
+    else if (n.length <= 20) s = n.slice(0, -1).join(', ') + ', &amp; ' + n[n.length - 1];
+    else s = n.slice(0, 19).join(', ') + ', . . . ' + n[n.length - 1];
+    return dot(s);
+  }
+  function apaDate(fullDate) {
+    var c = C(), y = tx(c.y);
+    if (!y) return '(n.d.).';
+    if (fullDate && +c.m) return '(' + esc(y) + ', ' + MON[+c.m - 1] + (tx(c.d) ? ' ' + esc(tx(c.d)) : '') + ').';
+    return '(' + esc(y) + ').';
+  }
+  function apa() {
+    var c = C(), t = tx(c.title), url = c.url ? esc(tx(c.url)) : '';
+    var ital = function (extra) { return t ? '<i>' + esc(t) + '</i>' + (extra || '') + (endsQ(t) && !extra ? '' : '.') : miss('Title'); };
+    var pl = function () { return t ? dot(esc(t)) : miss('Title'); };
+    var A = apaAuthor(), none = c.mode === 'none', T, D, rest = [];
+    if (S.type === 'web') {
+      T = ital(); D = apaDate(true);
+      var site = tx(c.site) && !(c.mode === 'org' && same(c.org, c.site)) ? dot(esc(tx(c.site))) : '';
+      rest = [site, url];
+    } else if (S.type === 'news') {
+      T = pl(); D = apaDate(true);
+      var pn = c.pubname ? '<i>' + esc(tx(c.pubname)) + '</i>' : miss('Newspaper or magazine');
+      rest = url ? [pn + '.', url] : [pn + (tx(c.page) ? ', ' + esc(pagesTxt(c.page, '–')) : '') + '.'];
+    } else if (S.type === 'book') {
+      T = t ? '<i>' + esc(t) + '</i>' + (tx(c.edition) ? ' (' + esc(ordinal(c.edition)) + ' ed.)' : '') : miss('Title'); T = dot(T); D = apaDate(false);
+      rest = [c.mode === 'org' && same(c.org, c.bpub) ? '' : (c.bpub ? dot(esc(tx(c.bpub))) : miss('Publisher'))];
+    } else if (S.type === 'journal') {
+      T = pl(); D = apaDate(false);
+      var j = c.journal ? esc(tx(c.journal)) : miss('Journal'), vol = tx(c.vol);
+      var src = '<i>' + j + (vol ? ', ' + esc(vol) : '') + '</i>' + (vol && tx(c.iss) ? '(' + esc(tx(c.iss)) + ')' : '') + (tx(c.pages) ? ', ' + esc(pagesTxt(c.pages, '–')) : '') + '.';
+      rest = [src, tx(c.doi) ? esc(doiLink(c.doi)) : ''];
+    } else if (S.type === 'video') {
+      T = ital(' [Video]'); D = apaDate(true);
+      rest = [dot(esc(tx(c.platform) || 'YouTube')), url];
+    }
+    var parts = none ? [T, D].concat(rest) : [A, D, T].concat(rest);
+    return parts.filter(Boolean).join(' ');
+  }
+
+  // ---------- in-text ----------
+  function shortTitle(apaStyle) {
+    var c = C(), t = S.style === 'mla' ? mlaCase(c.title) : mlaCase(c.title), q = (S.type === 'news' || S.type === 'journal' || (S.style === 'mla' && S.type !== 'book'));
+    if (S.style === 'apa' && S.type === 'news') q = true;
+    if (S.style === 'apa' && (S.type === 'web' || S.type === 'video')) q = false;
+    if (!t) return { html: miss('Title'), q: q };
+    return { html: q ? '“' + esc(t) : '<i>' + esc(t) + '</i>', q: q };
+  }
+  function intext() {
+    var c = C(), p = people(), pg = tx(S.qpage), name, h;
+    if (c.mode === 'org') name = tx(c.org) ? esc(tx(c.org)) : miss('Organization');
+    else if (c.mode === 'none') name = null;
+    else if (!p.length) name = miss('Author');
+    else {
+      var L = p.map(function (a) { return esc(a.l || a.f); });
+      name = L.length === 1 ? L[0] : L.length === 2 ? L[0] + (S.style === 'mla' ? ' and ' : ' &amp; ') + L[1] : L[0] + ' et al.';
+    }
+    if (S.style === 'mla') {
+      if (c.mode === 'org' && tx(c.org) && mlaAuthor() === '') name = null;   // the organization was left off the front, so the title leads
+      if (name === null) { var st = shortTitle(); name = st.html + (st.q ? '”' : ''); }
+      h = '(' + name + (pg ? ' ' + esc(pg) : '') + ')';
+      return { h: h, tip: 'Put it at the end of the sentence, before the period: …the end of the sentence ' + h + '.' + (c.mode === 'none' ? ' With no author, shorten a long title to its first few words.' : '') + (pg ? '' : ' Add the page number if the source has pages.') };
+    }
+    var y = tx(c.y) ? esc(tx(c.y)) : 'n.d.', pgt = pg ? ', ' + (/[-–]/.test(pg) ? 'pp. ' : 'p. ') + esc(pg) : '';
+    if (name === null) { var s2 = shortTitle(); h = '(' + s2.html + (s2.q ? ',” ' : ', ') + y + pgt + ')'; }
+    else h = '(' + name + ', ' + y + pgt + ')';
+    var narr = name === null ? '' : ' Or name them in your sentence: ' + name.replace(' &amp; ', ' and ') + ' (' + y + ') found that…';
+    return { h: h, tip: 'Put it at the end of the sentence, before the period.' + narr + (pg ? '' : ' When you quote word for word, add the page number.') };
+  }
+
+  // ---------- form ----------
+  function dateHtml(pre, yrOnly, label, hint, today) {
+    var c = C(), y = c[pre + 'y'], m = c[pre + 'm'], d = c[pre + 'd'];
+    if (yrOnly) return '<div class="f"><span class="flab">' + label + '</span><div class="date yr"><input class="in" data-f="' + pre + 'y" value="' + esc(y) + '" inputmode="numeric" placeholder="Year" aria-label="Year"></div>' + (hint ? '<div class="hint">' + hint + '</div>' : '') + '</div>';
+    var opts = '<option value="">Month</option>' + MON.map(function (n, i) { return '<option value="' + (i + 1) + '"' + (+m === i + 1 ? ' selected' : '') + '>' + n + '</option>'; }).join('');
+    return '<div class="f"><span class="flab">' + label + '</span><div class="date"><input class="in" data-f="' + pre + 'y" value="' + esc(y) + '" inputmode="numeric" placeholder="Year" aria-label="Year">' +
+      '<select class="in" data-f="' + pre + 'm" aria-label="Month">' + opts + '</select>' +
+      '<input class="in" data-f="' + pre + 'd" value="' + esc(d) + '" inputmode="numeric" placeholder="Day" aria-label="Day">' +
+      (today ? '<button class="btn sm" data-today="' + pre + '">Today</button>' : '<span></span>') + '</div>' + (hint ? '<div class="hint">' + hint + '</div>' : '') + '</div>';
+  }
+  function input(k, lab, hint, ph, req) {
+    var short = FIELDS[k] && FIELDS[k].short;
+    return '<div class="f"><label for="f_' + k + '">' + lab + (req ? '' : ' <span class="small">(if you can find it)</span>') + '</label><input class="in" id="f_' + k + '" data-f="' + k + '" value="' + esc(C()[k]) + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : '') + (short ? ' style="max-width:160px"' : '') + '>' + (hint ? '<div class="hint">' + hint + '</div>' : '') + '</div>';
+  }
+  function renderForm() {
+    var c = C(), h = '', vid = S.type === 'video';
+    h += '<div class="f"><span class="flab">' + (vid ? 'Who made it?' : 'Who wrote it?') + '</span><div class="seg">' +
+      [['people', vid ? 'A person' : 'A person or people'], ['org', vid ? 'A channel or organization' : 'An organization'], ['none', 'No author listed']].map(function (o) {
+        return '<button class="chip' + (c.mode === o[0] ? ' on' : '') + '" data-mode="' + o[0] + '">' + o[1] + '</button>';
+      }).join('') + '</div>';
+    if (c.mode === 'people') {
+      c.authors.forEach(function (a, i) {
+        h += '<div class="arow"><input class="in" data-af="' + i + '.f" value="' + esc(a.f) + '" placeholder="First name" aria-label="First name">' +
+          '<input class="in" data-af="' + i + '.l" value="' + esc(a.l) + '" placeholder="Last name" aria-label="Last name">' +
+          (c.authors.length > 1 ? '<button class="x" data-ax="' + i + '" aria-label="Remove this author">✕</button>' : '<span></span>') + '</div>';
+      });
+      h += '<div class="btns" style="margin-top:6px"><button class="btn sm" id="addA">➕ Another author</button></div><div class="hint">Put the authors in the same order the source lists them. Include a middle name or initial if the source shows one.</div>';
+    } else if (c.mode === 'org') {
+      h += '<input class="in" data-f="org" value="' + esc(c.org) + '" style="margin-top:6px" placeholder="' + (vid ? 'e.g. TED-Ed or Crash Course' : 'e.g. American Heart Association') + '" aria-label="Organization name">';
+    } else {
+      h += '<div class="hint">Check the top and bottom of the page first. No name anywhere? That\'s OK, the citation will start with the title.</div>';
+    }
+    h += '</div>';
+    TYPES[S.type].fields.forEach(function (k) {
+      var F = FIELDS[k] || {};
+      if (F.mla && S.style !== 'mla') return;
+      if (k === 'title') h += input('title', TITLE_LAB[S.type], TITLE_HINT[S.type], '', 1);
+      else if (k === 'date') h += dateHtml('', false, S.type === 'video' ? 'Date it was posted' : 'Date it was published', 'Look under the title or at the bottom of the page. Leave it blank if there\'s no date.' + (S.style === 'apa' && S.type !== 'news' ? '' : ''));
+      else if (k === 'year') h += dateHtml('', true, 'Year it was published', S.type === 'book' ? 'On the back of the title page, next to ©. If there are several years, use the newest one.' : '');
+      else if (k === 'accessed') h += dateHtml('a', false, 'Date you looked at it <span class="small">(MLA asks for this when the page has no date)</span>', '', true);
+      else h += input(k, F.lab, F.hint, F.ph, F.req);
+    });
+    document.getElementById('form').innerHTML = h;
+  }
+
+  // ---------- output ----------
+  function cite() { return S.style === 'mla' ? mla() : apa(); }
+  function sortKey(html, style) { return plain(html).toLowerCase().replace(/^[“"‘'\s]+/, '').replace(style === 'mla' ? /^(a|an|the)\s+/ : /^$/, ''); }
+  function renderOut() {
+    var html = cite();
+    document.getElementById('out').innerHTML = html;
+    var it = intext(); document.getElementById('intext').innerHTML = it.h; document.getElementById('intextTip').innerHTML = it.tip;
+    var w = '';
+    if (/class="miss"/.test(html)) w += '<div class="note">Fill in the <b>pink</b> parts, or pick “No author listed” if there isn\'t one.</div>';
+    var t = tx(C().title), caps = t.split(' ').slice(1).filter(function (x) { return /^[A-Z][a-z]/.test(x); }).length;
+    if (S.style === 'apa' && caps >= 2) w += '<div class="note">APA tip: in a title, capitalize only the first word, the first word after a colon, and names (people, places, brands). Fix the title box if you need to.</div>';
+    document.getElementById('warn').innerHTML = w;
+    document.getElementById('copied').innerHTML = '';
+  }
+  // Saved citations keep what was typed, so the list follows the MLA / APA switch.
+  function citeOf(x) { var kc = S.cur, kt = S.type; S.cur = Object.assign(blank(), x.data); S.type = x.type; var h = cite(); S.cur = kc; S.type = kt; return h; }
+  function mineSorted() {
+    return S.list.map(function (x) { var h = citeOf(x); return { id: x.id, html: h, key: sortKey(h, S.style) }; }).sort(function (a, b) { return a.key < b.key ? -1 : a.key > b.key ? 1 : 0; });
+  }
+  function renderList() {
+    var mine = mineSorted();
+    var head = S.style === 'mla' ? 'Works Cited' : 'References';
+    document.getElementById('listLab').textContent = 'My list · ' + head + ' (' + mine.length + ')';
+    document.getElementById('list').innerHTML = mine.length ? mine.map(function (x) {
+      return '<div class="item"><div class="paper">' + x.html + '</div><div class="acts"><button class="btn sm" data-edit="' + x.id + '" title="Move it back up to the boxes to fix it">✏️ Fix</button><button class="btn sm" data-del="' + x.id + '">🗑</button></div></div>';
+    }).join('') : '<div class="small">Citations you add will show up here in ABC order, ready for the last page of your paper. Switch between MLA and APA any time: the whole list changes with it.</div>';
+    document.getElementById('listBtns').innerHTML = mine.length ? '<button class="btn main" id="copyAll">📋 Copy the whole ' + head + ' list</button><span id="copiedAll"></span>' : '';
+    document.getElementById('howList').innerHTML = (S.style === 'mla'
+      ? ['Start a new page at the end of your paper.', 'Type <b>Works Cited</b> at the top, centered. Not bold, no quotes.', 'Paste your list. It is already in ABC order.', 'Double-space it, like the rest of your paper.', 'Hanging indent: select the list, then in Google Docs go to <b>Format › Align &amp; indent › Indentation options</b>, pick <b>Hanging</b> under Special indent, and click Apply.']
+      : ['Start a new page at the end of your paper.', 'Type <b>References</b> at the top, centered and bold.', 'Paste your list. It is already in ABC order.', 'Double-space it, like the rest of your paper.', 'Hanging indent: select the list, then in Google Docs go to <b>Format › Align &amp; indent › Indentation options</b>, pick <b>Hanging</b> under Special indent, and click Apply.']
+    ).map(function (s) { return '<li>' + s + '</li>'; }).join('');
+  }
+  function renderTop() {
+    document.getElementById('styles').innerHTML = [['mla', 'MLA', '9th edition'], ['apa', 'APA', '7th edition']].map(function (s) {
+      return '<button class="chip style' + (S.style === s[0] ? ' on' : '') + '" data-style="' + s[0] + '">' + s[1] + '<small>' + s[2] + '</small></button>';
+    }).join('');
+    document.getElementById('types').innerHTML = Object.keys(TYPES).map(function (k) {
+      return '<button class="chip' + (S.type === k ? ' on' : '') + '" data-type="' + k + '">' + TYPES[k].icon + ' ' + TYPES[k].name + '</button>';
+    }).join('');
+    document.getElementById('outLab').textContent = 'Your citation (' + (S.style === 'mla' ? 'MLA' : 'APA') + ')';
+    document.getElementById('qpage').value = S.qpage || '';
+  }
+  function renderAll() { renderTop(); renderForm(); renderOut(); renderList(); }
+
+  // ---------- copying ----------
+  function copyHtml(html, text, done) {
+    function fallback() {
+      var d = document.createElement('div'); d.innerHTML = html; d.style.position = 'fixed'; d.style.left = '-9999px'; d.style.color = '#000'; d.style.background = '#fff';
+      document.body.appendChild(d); var r = document.createRange(); r.selectNodeContents(d); var sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} sel.removeAllRanges(); d.remove(); done(ok);
+    }
+    try {
+      if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+        navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([text], { type: 'text/plain' }) })]).then(function () { done(true); }, fallback);
+      } else fallback();
+    } catch (e) { fallback(); }
+  }
+  var FONT = 'font-family:\'Times New Roman\',serif;font-size:12pt;';
+  function para(h) { return '<p style="' + FONT + 'margin:0 0 0 0.5in;text-indent:-0.5in;line-height:2">' + h + '</p>'; }
+
+  // ---------- events ----------
+  document.getElementById('styles').onclick = function (e) { var b = e.target.closest('[data-style]'); if (!b) return; S.style = b.dataset.style; save(); renderAll(); };
+  document.getElementById('types').onclick = function (e) { var b = e.target.closest('[data-type]'); if (!b) return; S.type = b.dataset.type; save(); renderTop(); renderForm(); renderOut(); };
+  var form = document.getElementById('form');
+  form.addEventListener('input', function (e) {
+    var t = e.target, d = t.dataset;
+    if (d.f) C()[d.f] = t.value;
+    else if (d.af) { var p = d.af.split('.'); C().authors[+p[0]][p[1]] = t.value; }
+    else return;
+    save(); renderOut();
+  });
+  form.addEventListener('change', function (e) { if (e.target.dataset.f) { C()[e.target.dataset.f] = e.target.value; save(); renderOut(); } });
+  form.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return; var c = C();
+    if (b.dataset.mode) { c.mode = b.dataset.mode; }
+    else if (b.id === 'addA') { c.authors.push({ f: '', l: '' }); save(); renderForm(); renderOut(); var ins = form.querySelectorAll('[data-af$=".f"]'); ins[ins.length - 1].focus(); return; }
+    else if (b.dataset.ax) { c.authors.splice(+b.dataset.ax, 1); }
+    else if (b.dataset.today != null) { var n = new Date(), p = b.dataset.today; c[p + 'y'] = String(n.getFullYear()); c[p + 'm'] = String(n.getMonth() + 1); c[p + 'd'] = String(n.getDate()); }
+    else return;
+    save(); renderForm(); renderOut();
+  });
+  document.getElementById('qpage').addEventListener('input', function () { S.qpage = this.value; save(); renderOut(); });
+  document.getElementById('clear').onclick = function () { S.cur = blank(); S.qpage = ''; save(); renderAll(); };
+  document.getElementById('copy').onclick = function () {
+    var html = cite(), warn = /class="miss"/.test(html);
+    copyHtml(para(html), plain(html), function (ok) {
+      document.getElementById('copied').innerHTML = ok ? '<div class="ok">Copied! Paste it into your paper.' + (warn ? ' (It still has pink parts to fill in.)' : '') + '</div>' : '<div class="note">Your browser wouldn\'t copy. Select the citation with your mouse and press Ctrl+C.</div>';
+    });
+  };
+  document.getElementById('save').onclick = function () {
+    S.list.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), type: S.type, data: JSON.parse(JSON.stringify(S.cur)) });
+    S.cur = blank(); save(); renderAll();
+    document.getElementById('copied').innerHTML = '<div class="ok">Added to your list below. The boxes are cleared for your next source.</div>';
+  };
+  document.getElementById('listwrap').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.del) {
+      if (!confirm('Remove this citation from your list?')) return;
+      S.list = S.list.filter(function (x) { return x.id !== b.dataset.del; }); save(); renderList();
+    } else if (b.dataset.edit) {
+      var it = S.list.filter(function (x) { return x.id === b.dataset.edit; })[0]; if (!it) return;
+      var c = C(), busy = tx(c.title) || tx(c.org) || c.authors.some(function (a) { return tx(a.f) || tx(a.l); });
+      if (busy && !confirm('The boxes above already have a citation in them. Replace it with this one?')) return;
+      S.cur = it.data; S.type = it.type; S.list = S.list.filter(function (x) { return x !== it; }); save(); renderAll();
+      document.getElementById('left').scrollIntoView({ behavior: 'smooth' });
+    } else if (b.id === 'copyAll') {
+      var mine = mineSorted();
+      copyHtml(mine.map(function (x) { return para(x.html); }).join(''), mine.map(function (x) { return plain(x.html); }).join('\n'), function (ok) {
+        document.getElementById('copiedAll').innerHTML = ok ? ' <span class="small" style="color:var(--goodink)">Copied!</span>' : ' <span class="small">Select the list and press Ctrl+C.</span>';
+      });
+    }
+  });
+
+  window.citeTest = function (style, type, cur, qpage) { var keep = S; S = { style: style, type: type, cur: Object.assign(blank(), cur), list: [], qpage: qpage || '' }; var r = [plain(cite()), plain(intext().h)]; S = keep; return r; };
+  renderAll();
+})();
+</script>
+</body>
+</html>
