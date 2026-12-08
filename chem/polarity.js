@@ -102,7 +102,7 @@
   var MODE_KEY = 'aslcool-chem-polarity', mode = 'mix'; try { mode = localStorage.getItem(MODE_KEY) || 'mix'; } catch (e) {}
   var exN = 0, EX = [function () { return bondProb(['H', 'Cl']); }, function () { return bondProb(['Na', 'Cl']); }, function () { return bondProb(['C', 'H']); }, function () { return compareProb([['O', 'H'], ['N', 'H']]); }];
   C.ACT_POLARITY = {
-    id: 'polarity', title: 'Bond Polarity', icon: '⚖️', unit: [3],
+    id: 'polarity', title: 'Bond Polarity', icon: '🌓', unit: [3],
     blurb: 'Use electronegativity to decide if a bond is nonpolar, polar or ionic, and which end is δ−.',
     top: '<div class="chips" id="poMode">' + [['mix', 'Mixed'], ['bond', 'Name the bond'], ['compare', 'Which is more polar?']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return EX[exN++ % EX.length](); },
