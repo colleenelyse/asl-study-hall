@@ -53,7 +53,7 @@
     return '<svg class="lewis" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="Lewis structure of ' + m[0] + '">' + out.join('') + '</svg>';
   }
   /* ball-and-stick picture of the shape */
-  function model(m, shape) {
+  function model(m, shape, arrows) {
     var W = 240, H = 200, cx = 120, cy = 100, L = 62, pts, lobes = [];
     var D = function (a, s) { return [cx + Math.cos(a * Math.PI / 180) * L * (s || 1), cy + Math.sin(a * Math.PI / 180) * L * (s || 1)]; };
     if (shape === 'Linear') pts = [D(0), D(180)];
@@ -64,11 +64,32 @@
     var outer = m[3].map(function (o) { return o[0]; }), h = '';
     lobes.forEach(function (p) { h += '<ellipse cx="' + p[0] + '" cy="' + p[1] + '" rx="15" ry="22" fill="rgba(245,197,55,.25)" stroke="#f5c537" stroke-dasharray="3 3" transform="rotate(' + (Math.atan2(p[1] - cy, p[0] - cx) * 180 / Math.PI + 90) + ' ' + p[0] + ' ' + p[1] + ')"/>'; });
     pts.forEach(function (p) { h += '<line x1="' + cx + '" y1="' + cy + '" x2="' + p[0] + '" y2="' + p[1] + '" stroke="#c7cbe6" stroke-width="6" stroke-linecap="round"/>'; });
+    var arr = '';
+    if (arrows) m[3].forEach(function (o, i) {
+      var a = C.ptBy[m[2]].en, b = C.ptBy[o[0]].en; if (Math.abs(a - b) < 0.5) return;
+      var p0 = [cx, cy], p1 = pts[i], dx = p1[0] - p0[0], dy = p1[1] - p0[1], len = Math.sqrt(dx * dx + dy * dy), ux = dx / len, uy = dy / len, nx = -uy * 15, ny = ux * 15;
+      var from = b > a ? 0.3 : 0.85, to = b > a ? 0.85 : 0.3, x1 = cx + dx * from + nx, y1 = cy + dy * from + ny, x2 = cx + dx * to + nx, y2 = cy + dy * to + ny, sx = (x2 - x1) / len / Math.abs(to - from), sy = (y2 - y1) / len / Math.abs(to - from);
+      arr += '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + (x2 - sx * 7).toFixed(1) + '" y2="' + (y2 - sy * 7).toFixed(1) + '" stroke="#f2668b" stroke-width="3.5" stroke-linecap="round"/>' +
+        '<polygon points="' + x2.toFixed(1) + ',' + y2.toFixed(1) + ' ' + (x2 - sx * 11 - sy * 6).toFixed(1) + ',' + (y2 - sy * 11 + sx * 6).toFixed(1) + ' ' + (x2 - sx * 11 + sy * 6).toFixed(1) + ',' + (y2 - sy * 11 - sx * 6).toFixed(1) + '" fill="#f2668b"/>' +
+        '<line x1="' + (x1 - sy * 6 + sx * 4).toFixed(1) + '" y1="' + (y1 + sx * 6 + sy * 4).toFixed(1) + '" x2="' + (x1 + sy * 6 + sx * 4).toFixed(1) + '" y2="' + (y1 - sx * 6 + sy * 4).toFixed(1) + '" stroke="#f2668b" stroke-width="3" stroke-linecap="round"/>';
+    });
+    if (arrows) {
+      var same = m[3].every(function (o) { return o[0] === m[3][0][0]; }), sx0 = 0, sy0 = 0;
+      m[3].forEach(function (o, i) { var a = C.ptBy[m[2]].en, b = C.ptBy[o[0]].en; if (Math.abs(a - b) < 0.5) return; var k = b > a ? 1 : -1, dx = pts[i][0] - cx, dy = pts[i][1] - cy, l = Math.sqrt(dx * dx + dy * dy); sx0 += k * dx / l; sy0 += k * dy / l; });
+      var mag = Math.sqrt(sx0 * sx0 + sy0 * sy0);
+      if (!(same && m[4] === 0) && mag > 0.3) {
+        var ux0 = sx0 / mag, uy0 = sy0 / mag, bx = W - 34, by = 46, ax0 = bx - ux0 * 24, ay0 = by - uy0 * 24, ax1 = bx + ux0 * 24, ay1 = by + uy0 * 24;
+        arr += '<line x1="' + ax0.toFixed(1) + '" y1="' + ay0.toFixed(1) + '" x2="' + (ax1 - ux0 * 10).toFixed(1) + '" y2="' + (ay1 - uy0 * 10).toFixed(1) + '" stroke="#f2668b" stroke-width="7" stroke-linecap="round"/>' +
+          '<polygon points="' + ax1.toFixed(1) + ',' + ay1.toFixed(1) + ' ' + (ax1 - ux0 * 16 - uy0 * 10).toFixed(1) + ',' + (ay1 - uy0 * 16 + ux0 * 10).toFixed(1) + ' ' + (ax1 - ux0 * 16 + uy0 * 10).toFixed(1) + ',' + (ay1 - uy0 * 16 - ux0 * 10).toFixed(1) + '" fill="#f2668b"/>' +
+          '<text x="' + bx + '" y="' + (by + 42) + '" text-anchor="middle" font-size="12" font-weight="800" fill="#f2668b" font-family="system-ui,sans-serif">net pull</text>';
+      }
+    }
     var order = pts.map(function (p, i) { return i; }).sort(function (a, b) { return pts[a][1] - pts[b][1]; });
     var front = shape === 'Tetrahedral' ? 3 : shape === 'Trigonal pyramidal' ? 2 : -1;
     order.forEach(function (i) { if (i !== front) h += C.ball(outer[i], pts[i][0], pts[i][1], outer[i] === 'H' ? 13 : 18, true); });
     h += C.ball(m[2], cx, cy, 22, true);
     if (front >= 0) h += C.ball(outer[front], pts[front][0], pts[front][1], outer[front] === 'H' ? 15 : 20, true);
+    h += arr;
     return '<svg class="lewis" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="' + shape + ' shape">' + h + '</svg>';
   }
   var uid = 0;
@@ -111,6 +132,7 @@
       done: '<div class="final">' + C.fmt(m[0]) + ': ' + I.shape.toLowerCase() + ', ' + (I.polar ? 'polar' : 'nonpolar') + '</div>'
     };
   }
+  C.LEWIS = { MOLS: MOLS, model: model, shapeOf: shapeOf };
   var exN = 0, EX = ['H2O', 'CO2', 'NH3', 'CH4'];
   C.ACT_LEWIS = {
     id: 'lewis', title: 'Lewis Structures & Shapes', icon: '🔗', unit: [3], blurb: 'Count electrons, draw the Lewis structure, then find the shape and polarity.',

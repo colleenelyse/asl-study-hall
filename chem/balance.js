@@ -49,6 +49,34 @@
       [[1, 1, 2, 1], 'Put a <b>2 in front of Fe</b>. Fe matches. O is still off.'],
       [[1, 3, 2, 3], 'Think about what happens: each CO grabs <b>one</b> O and becomes CO₂. Fe₂O₃ has <b>3</b> O to give away, so it takes <b>3 CO</b> to make <b>3 CO₂</b>. O: 3 + 3 = 6 and 3 × 2 = 6. Balanced: <b>Fe₂O₃ + 3 CO → 2 Fe + 3 CO₂</b>.']] }
   };
+
+  /* a worked walk-through for ANY equation: fix one element at a time (the ones in the fewest substances first,
+     H and O last), putting the final number in front of each substance that holds it. [[coefs], 'why'] like BAL_EXAMPLES. */
+  C.balSteps = function (eq) {
+    var P = C.parseEquation(eq), ans = P.answer, n = P.comps.length, co = P.comps.map(function () { return 1; }), fixed = [], out = [];
+    var F = function (i) { return C.fmt(P.comps[i].f); };
+    function tot(c) { var L = {}, R = {}; P.els.forEach(function (e) { L[e] = 0; R[e] = 0; }); P.comps.forEach(function (cp, i) { cp.order.forEach(function (e) { (cp.side ? R : L)[e] += c[i] * cp.atoms[e]; }); }); return { L: L, R: R }; }
+    var appear = {}; P.els.forEach(function (e) { appear[e] = P.comps.filter(function (c) { return c.atoms[e]; }).length; });
+    var rank = function (e) { return appear[e] + (e === 'H' ? 2 : 0) + (e === 'O' ? 3 : 0); };
+    var T = tot(co), bad = P.els.filter(function (e) { return T.L[e] !== T.R[e]; });
+    out.push([co.slice(), 'Count every element on both sides (big number × small number). ' + P.els.map(function (e) { return e + ': ' + T.L[e] + ' and ' + T.R[e]; }).join('. ') + '. ' +
+      (bad.length ? '<b>' + bad.join(', ') + '</b> ' + (bad.length > 1 ? 'don’t' : 'doesn’t') + ' match yet.' + (bad.some(function (e) { return e === 'H' || e === 'O'; }) && bad.some(function (e) { return e !== 'H' && e !== 'O'; }) ? ' Fix the others first and save H and O for last.' : '') : 'It is already balanced!')]);
+    var guard = 0;
+    while (co.join() !== ans.join() && guard++ < 12) {
+      T = tot(co); bad = P.els.filter(function (e) { return T.L[e] !== T.R[e]; }).sort(function (a, b) { return rank(a) - rank(b); });
+      var e = bad[0], idx;
+      if (e) idx = P.comps.map(function (c, i) { return i; }).filter(function (i) { return P.comps[i].atoms[e] && co[i] !== ans[i] && fixed.indexOf(i) < 0; });
+      if (!e || !idx.length) { e = null; idx = P.comps.map(function (c, i) { return i; }).filter(function (i) { return co[i] !== ans[i]; }); }
+      var before = e ? 'Look at <b>' + e + '</b>: ' + T.L[e] + ' on the left, ' + T.R[e] + ' on the right. ' : '';
+      idx.forEach(function (i) { co[i] = ans[i]; fixed.push(i); });
+      var T2 = tot(co);
+      var put = idx.map(function (i) { return '<b>' + ans[i] + ' in front of ' + F(i) + '</b>' + (e && P.comps[i].atoms[e] ? ' (' + ans[i] + ' × ' + P.comps[i].atoms[e] + ' = ' + ans[i] * P.comps[i].atoms[e] + ' ' + e + ')' : ''); }).join(' and ');
+      var stillBad = P.els.filter(function (x) { return T2.L[x] !== T2.R[x]; });
+      out.push([co.slice(), before + 'Put ' + put + '. ' + (e ? e + ' now: ' + T2.L[e] + ' and ' + T2.R[e] + '. ' : '') +
+        (stillBad.length ? 'Still off: ' + stillBad.map(function (x) { return x + ' (' + T2.L[x] + ' and ' + T2.R[x] + ')'; }).join(', ') + '.' : 'Every element matches. Balanced: <b>' + C.eqHtml(eq) + '</b>.')]);
+    }
+    return out;
+  };
   C.balId = function (lv, eq) { return 'bal:' + lv + ':' + eq.replace(/\s/g, ''); };
 
   var SUBTIP = 'Don’t change the small numbers (subscripts). They tell what the substance IS: H₂O is water, but H₂O₂ is hydrogen peroxide. Change the big number in front instead.';
@@ -67,7 +95,7 @@
         '<div class="formula" data-i="' + i + '" title="Why can’t I change this?">' + C.fmt(c.f) + (o.states && o.states[i] ? '<span class="state">' + o.states[i] + '</span>' : '') + '</div>' +
         '<div class="mols" data-m="' + i + '"></div><div class="count-label" data-l="' + i + '"></div></div>';
     });
-    h += '</div><div class="actions"><button class="btn primary" data-a="check">Check</button><button class="btn" data-a="hint">Hint</button>' +
+    h += '</div><div class="actions">' + (o.how ? '<button class="btn showhow" data-a="how"><span class="q">?</span> Show me how</button>' : '') + '<button class="btn primary" data-a="check">Check</button><button class="btn" data-a="hint">Hint</button>' +
       '<button class="btn" data-a="show" hidden>Show answer</button><button class="btn" data-a="reset">Start over</button>' +
       '<button class="btn good" data-a="next" hidden>' + (o.next || 'Next →') + '</button></div><div class="msg"></div>' +
       '<div class="tally"><h3>Atom Counter</h3><div class="sub">Atoms = big number × small number. A row turns green when both sides match.</div>' +
@@ -119,7 +147,7 @@
     function check() {
       if (solved) return;
       var st = status();
-      if (st.bad.length) { msg('Not balanced yet. ' + st.bad.map(function (e) { return '<b>' + e + '</b> (' + st.T.L[e] + ' left, ' + st.T.R[e] + ' right)'; }).join(', ') + (st.bad.length > 1 ? ' don’t' : ' doesn’t') + ' match.', 'warn'); return; }
+      if (st.bad.length) { var hb = q('[data-a="how"]'); if (hb) { hb.classList.remove('glow'); void hb.offsetWidth; hb.classList.add('glow'); } msg('Not balanced yet. ' + st.bad.map(function (e) { return '<b>' + e + '</b> (' + st.T.L[e] + ' left, ' + st.T.R[e] + ' right)'; }).join(', ') + (st.bad.length > 1 ? ' don’t' : ' doesn’t') + ' match.', 'warn'); return; }
       if (st.g > 1) { msg('Every element matches. Nice! But these aren’t the smallest numbers: every number can be divided by <b>' + st.g + '</b>. Divide them all and check again.', 'info'); return; }
       win();
     }
@@ -128,7 +156,7 @@
       var stars = shown ? 0 : hints === 0 ? 3 : hints === 1 ? 2 : 1;
       msg((shown ? 'Here is the balanced equation. Study it, then try the next one on your own.' : '<b>Balanced!</b> ' + C.pick(['Great work!', 'You got it!', 'Nailed it!', 'Atoms conserved!', 'Perfect balance!']) + ' ' + C.starRow(stars)) +
         '<div class="final">' + eqHtml() + '</div>', 'win');
-      ['check', 'hint', 'show'].forEach(function (a) { q('[data-a="' + a + '"]').hidden = true; });
+      ['check', 'hint', 'show', 'how'].forEach(function (a) { var b = q('[data-a="' + a + '"]'); if (b) b.hidden = true; });
       q('[data-a="next"]').hidden = !o.onNext;
       qa('.step').forEach(function (b) { b.disabled = true; }); qa('.coef').forEach(function (b) { b.disabled = true; });
       if (!shown) C.confetti();
@@ -155,6 +183,7 @@
     });
     qa('.formula').forEach(function (f) { f.onclick = function () { C.toast(SUBTIP); }; });
     q('[data-a="check"]').onclick = check;
+    if (o.how) q('[data-a="how"]').onclick = o.how;
     q('[data-a="hint"]').onclick = hint;
     q('[data-a="show"]').onclick = function () { coefs = P.answer.slice(); shown = true; update(); win(); };
     q('[data-a="reset"]').onclick = function () { if (solved && !shown) return; coefs = coefs.map(function () { return 1; }); solved = false; shown = false; update(); msg('', '');
@@ -203,6 +232,7 @@
     function practice() {
       mode('go');
       C.balancer(document.getElementById('bal'), eq, {
+        how: function () { C.balancer(document.getElementById('bal'), eq, { demo: C.balSteps(eq), next: 'Now try it yourself →', onNext: practice }); },
         next: last ? (nextLv ? 'Next: ' + nextLv.name + ' →' : 'Back to all types') : 'Next puzzle →',
         onWin: function (stars) { C.setStars(id, stars); var d = stage.querySelector('.pdot.on'); if (d) d.className = 'pdot on ' + (stars ? 's' + stars : 'seen'); },
         onNext: function () { location.hash = last ? (nextLv ? '#/balance/' + nextLv.id + '/0' : '#/balance') : '#/balance/' + lv.id + '/' + (pz + 1); }

@@ -100,13 +100,45 @@
     };
   }
   var MODE_KEY = 'aslcool-chem-polarity', mode = 'mix'; try { mode = localStorage.getItem(MODE_KEY) || 'mix'; } catch (e) {}
+  /* ---------- Accel 3.3: the whole molecule, from its shape and symmetry ---------- */
+  var MOLP = ['CH4', 'NH3', 'H2O', 'CO2', 'CCl4', 'PCl3', 'CH2O', 'SiH4', 'OF2', 'CS2', 'SCl2', 'CHCl3'];
+  function molProb(f) {
+    f = f || C.pick(MOLP);
+    var L = C.LEWIS, m = L.MOLS.filter(function (x) { return x[0] === f; })[0], shape = L.shapeOf(m[3].length, m[4]);
+    var bonds = m[3].map(function (o) { return Math.abs(en(m[2]) - en(o[0])); }), np = bonds.filter(function (d) { return d >= 0.5; }).length;
+    var bondAns = np === 0 ? 'All nonpolar' : np === bonds.length ? 'All polar' : 'Some polar, some not';
+    var same = m[3].every(function (o) { return o[0] === m[3][0][0]; }), sym = same && m[4] === 0, polar = np > 0 && !sym;
+    var outers = m[3].map(function (o) { return o[0]; }).filter(function (x, i, a) { return a.indexOf(x) === i; });
+    var diffs = outers.map(function (o) { return m[2] + '–' + o + ': ' + f2(Math.abs(en(m[2]) - en(o))); }).join(', ');
+    var steps = [
+      { type: 'choice', label: 'Bonds:', q: 'First the bonds. Find each electronegativity difference. Are the bonds polar (0.5 or more)?', cols: 3,
+        opts: C.opts(bondAns, ['All polar', 'All nonpolar', 'Some polar, some not'].filter(function (x) { return x !== bondAns; }).map(function (x) { return { h: x, fb: 'Subtract the electronegativities for each kind of bond: ' + outers.map(function (o) { return m[2] + '–' + o; }).join(' and ') + '. Under 0.5 is nonpolar.' }; })),
+        hint: 'Use the 🧪 Periodic Table with Electronegativity on. For each bond: bigger − smaller. 0.5 or more → polar.', why: diffs + ' → <b>' + bondAns.toLowerCase() + '</b>.' },
+      { type: 'choice', label: 'Symmetry:', q: 'Now the shape. Is it <b>symmetric</b>? (All outer atoms the same, AND no lone pairs on ' + m[2] + '.)', cols: 2, art: L.model(m, shape),
+        opts: C.opts(sym ? 'Yes, symmetric' : 'No, lopsided', [{ h: sym ? 'No, lopsided' : 'Yes, symmetric', fb: sym ? 'Every outer atom is ' + m[3][0][0] + ' and ' + m[2] + ' has no lone pairs: it looks the same from every side.' : (m[4] ? m[2] + ' has a lone pair' + (m[4] > 1 ? 's' : '') + ' pushing on one side.' : 'The outer atoms are not all the same.') }]),
+        hint: 'Two things break symmetry: a lone pair on the center (the yellow puff), or different outer atoms.',
+        why: sym ? 'Same outer atoms, no lone pairs: <b>symmetric</b> (' + shape.toLowerCase() + ').' : (m[4] ? 'The lone pair' + (m[4] > 1 ? 's' : '') + ' on ' + m[2] + ' make' + (m[4] > 1 ? '' : 's') + ' it <b>lopsided</b> (' + shape.toLowerCase() + ').' : 'Different outer atoms (' + outers.join(', ') + '): <b>lopsided</b>.') },
+      { type: 'choice', label: 'Cancel?', q: np ? 'The pink arrows are the bond pulls (each points to the δ− end). Do they <b>cancel out</b>?' : 'There are no pulls to show. What does that mean?', cols: 1, art: L.model(m, shape, true),
+        opts: np ? C.opts(sym ? 'Yes: equal pulls in opposite directions cancel' : 'No: they add up to a pull toward one side', [{ h: sym ? 'No: they add up to a pull toward one side' : 'Yes: equal pulls in opposite directions cancel', fb: 'Picture a tug-of-war. Equal teams pulling from evenly spaced sides go nowhere. A lopsided shape leaves a pull left over.' }])
+          : C.opts('Nothing to cancel: no bond pulls at all', [{ h: 'The pulls add up to one side', fb: 'With no polar bonds, there are no pulls.' }]),
+        hint: 'Tug-of-war: in a symmetric shape, equal pulls from every side cancel. In a lopsided shape (lone pairs, or different atoms), there is a pull left over.',
+        why: np === 0 ? 'No polar bonds → no pulls.' : sym ? 'Same pulls, evenly spaced → they <b>cancel</b>.' : 'The shape is lopsided, so the pulls <b>add up</b> toward one side.' },
+      { type: 'choice', label: 'Molecule:', q: 'So is <b>' + C.fmt(m[0]) + '</b> a polar or nonpolar molecule?', cols: 2,
+        opts: C.opts(polar ? 'Polar' : 'Nonpolar', [{ h: polar ? 'Nonpolar' : 'Polar', fb: 'Polar molecule = polar bonds AND pulls that don’t cancel.' }]),
+        hint: 'Polar molecule needs BOTH: polar bonds, and a lopsided shape so the pulls don’t cancel.',
+        why: polar ? 'Polar bonds + lopsided shape → <b>polar</b>.' : np === 0 ? 'No polar bonds → <b>nonpolar</b>.' : 'Polar bonds, but they cancel → <b>nonpolar</b>. (Polar bonds don’t always make a polar molecule!)' }
+    ];
+    return { intro: '<p class="given-line">Is <b>' + C.fmt(m[0]) + '</b> (' + m[1] + ') a polar or nonpolar molecule? Its shape is <b>' + shape.toLowerCase() + '</b>.</p>', steps: steps,
+      done: '<div class="final">' + C.fmt(m[0]) + ': ' + (polar ? 'polar' : 'nonpolar') + ' molecule</div><div class="art center">' + L.model(m, shape, true) + '</div>' };
+  }
   var exN = 0, EX = [function () { return bondProb(['H', 'Cl']); }, function () { return bondProb(['Na', 'Cl']); }, function () { return bondProb(['C', 'H']); }, function () { return compareProb([['O', 'H'], ['N', 'H']]); }];
+  var EXM = ['CO2', 'H2O', 'CHCl3', 'CCl4'], exM = 0;
   C.ACT_POLARITY = {
     id: 'polarity', title: 'Bond Polarity', icon: '🌓', unit: [3],
     blurb: 'Use electronegativity to decide if a bond is nonpolar, polar or ionic, and which end is δ−.',
-    top: '<div class="chips" id="poMode">' + [['mix', 'Mixed'], ['bond', 'Name the bond'], ['compare', 'Which is more polar?']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
-    example: function () { return EX[exN++ % EX.length](); },
-    make: function () { var m = mode === 'mix' ? C.pick(['bond', 'bond', 'compare']) : mode; return m === 'compare' ? compareProb() : bondProb(); },
+    top: '<div class="chips" id="poMode">' + [['mix', 'Mixed'], ['bond', 'Name the bond'], ['compare', 'Which is more polar?'], ['mol', '⚡ Whole molecule']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
+    example: function () { return mode === 'mol' ? molProb(EXM[exM++ % EXM.length]) : EX[exN++ % EX.length](); },
+    make: function () { var m = mode === 'mix' ? C.pick(['bond', 'bond', 'compare']) : mode; return m === 'mol' ? molProb() : m === 'compare' ? compareProb() : bondProb(); },
     mount: function (stage) {
       var b = stage.querySelector('#poMode'); if (!b) return;
       b.querySelectorAll('.chipbtn').forEach(function (x) { x.onclick = function () { mode = x.dataset.v; try { localStorage.setItem(MODE_KEY, mode); } catch (e) {} b.querySelectorAll('.chipbtn').forEach(function (y) { y.classList.toggle('on', y === x); }); C.ACT_POLARITY.rerun(); }; });
@@ -116,6 +148,6 @@
       '<li><b>Difference</b> = bigger − smaller.</li>' +
       '<li>Under <b>0.5</b>: <b>nonpolar covalent</b> (shared evenly). <b>0.5 to 1.7</b>: <b>polar covalent</b> (shared unevenly). Over <b>1.7</b>: <b>ionic</b> (electron moves over). Your teacher’s chart may use slightly different cutoffs. Go with your teacher.</li>' +
       '<li>In a polar bond, the atom with higher electronegativity is <b>δ−</b>; the other is <b>δ+</b>. The dipole arrow (+→) points to δ−.</li>' +
-      '<li><b>Whole molecule</b>: if every bond is nonpolar, the molecule is nonpolar. If there are polar bonds, the molecule is <b>polar</b> when the outside atoms are different or the central atom has a lone pair; otherwise it is nonpolar. (Practice that in Lewis Structures.)</li></ul></details>'
+      '<li><b>Whole molecule</b>: if every bond is nonpolar, the molecule is nonpolar. If there are polar bonds, the molecule is <b>polar</b> when the outside atoms are different or the central atom has a lone pair; otherwise it is nonpolar. (Practice that in Lewis Structures, or with ⚡ Whole molecule here: the pull arrows show when they cancel.)</li></ul></details>'
   };
 })();

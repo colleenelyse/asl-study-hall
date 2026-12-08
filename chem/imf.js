@@ -94,14 +94,101 @@
   }
   /* sanity: the forces must explain the boiling points */
   PAIRS = PAIRS.filter(function (p) { var a = p[0], b = p[1], d = RANK[force(a)] - RANK[force(b)]; return d === 0 || (d > 0) === (M[a][3] > M[b][3]); });
+  /* ---------- Accel 3.4: properties of liquids (real everyday liquids, real data at 20 °C) ---------- */
+  /* name, formula, force, how strong (rank), surface tension mN/m, viscosity mPa·s, vapor pressure kPa, boiling point °C, why */
+  var LIQ = [
+    ['hexane', 'C6H14', 'ldf', 1, 18.4, 0.31, 17.6, 69, 'only C and H: nonpolar, London dispersion only'],
+    ['acetone (nail polish remover)', 'C3H6O', 'dd', 2, 23.7, 0.32, 24.6, 56, 'polar C=O, but no H on O: dipole-dipole'],
+    ['ethanol', 'C2H5OH', 'hb', 3, 22.3, 1.20, 5.9, 78, 'one O–H group: hydrogen bonding'],
+    ['rubbing alcohol (isopropanol)', 'C3H7OH', 'hb', 3.5, 23.0, 2.04, 4.4, 82, 'one O–H group, and bigger than ethanol'],
+    ['water', 'H2O', 'hb', 4, 72.8, 1.00, 2.3, 100, 'two H on O: each molecule can make up to 4 hydrogen bonds'],
+    ['glycerol', 'C3H8O3', 'hb', 5, 63.0, 1412, 0.0001, 290, 'THREE O–H groups: hydrogen bonds everywhere']
+  ];
+  var LPROP = [
+    { k: 4, q: 'has the <b>higher surface tension</b>', hi: true, unit: 'mN/m', why: 'Stronger forces pull the surface molecules together tighter: a tougher “skin.”' },
+    { k: 5, q: 'is <b>thicker</b> (pours more slowly: higher viscosity)', hi: true, unit: 'mPa·s', why: 'Stronger forces make the molecules cling as they slide past each other, so it flows slowly.' },
+    { k: 6, q: 'has the <b>higher vapor pressure</b>', hi: false, unit: 'kPa', why: 'Weaker forces let more molecules escape into the gas above the liquid.' },
+    { k: 6, q: '<b>evaporates faster</b>', hi: false, unit: 'kPa vapor pressure', why: 'Weaker forces let molecules break free into the air sooner.' },
+    { k: 7, q: 'has the <b>higher boiling point</b>', hi: true, unit: '°C', why: 'Stronger forces take more heat to pull apart.' }
+  ];
+  var LPAIRS = [];
+  LIQ.forEach(function (a, i) { LIQ.forEach(function (b, j) { if (j <= i) return; LPROP.forEach(function (p, pi) {
+    var hiRank = a[3] > b[3] ? a : b, loRank = hiRank === a ? b : a, va = hiRank[p.k], vb = loRank[p.k];
+    if (Math.max(va, vb) / Math.min(va, vb) < 1.1) return;                 /* too close to call */
+    if ((va > vb) !== p.hi) return;                                        /* real data must follow the rule */
+    LPAIRS.push([i, j, pi]);
+  }); }); });
+  function liqPic(L) {
+    var th = 0.8 + L[3] * 0.9, pts = [[30, 30], [62, 22], [94, 34], [22, 62], [56, 58], [90, 66], [40, 92], [76, 92]], h = '';
+    pts.forEach(function (p, i) { pts.forEach(function (q, j) { if (j <= i) return; var d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (d < 42) h += '<line x1="' + p[0] + '" y1="' + p[1] + '" x2="' + q[0] + '" y2="' + q[1] + '" stroke="#f5c537" stroke-width="' + th.toFixed(1) + '" stroke-dasharray="3 3" opacity=".85"/>'; }); });
+    pts.forEach(function (p) { h += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="10" fill="#4ab0f5" fill-opacity=".8" stroke="rgba(0,0,0,.3)"/>'; });
+    return '<svg viewBox="0 0 116 116" width="130" role="img" aria-label="molecules of ' + L[0] + ' attracting">' + h + '</svg>';
+  }
+  function liqProb(tr) {
+    tr = tr || C.pick(LPAIRS); var a = LIQ[tr[0]], b = LIQ[tr[1]], p = LPROP[tr[2]];
+    if (Math.random() < 0.5) { var t = a; a = b; b = t; }
+    var strong = a[3] > b[3] ? a : b, weak = strong === a ? b : a, ans = p.hi ? strong : weak, other = ans === a ? b : a, same = a[2] === b[2];
+    var nm = function (L) { return L[0].replace(/ \(.*\)/, ''); };
+    var val = function (L) { return (L[p.k] < 0.01 ? 'almost 0' : L[p.k]) + ' ' + p.unit; };
+    var steps = [
+      { type: 'choice', label: 'Stronger forces:', q: 'Which liquid has the <b>stronger</b> forces between its molecules?', cols: 2,
+        opts: C.opts(nm(strong), [{ h: nm(weak), fb: same ? 'Both have hydrogen bonding. Which one has more O–H groups (or is bigger)?' : 'Hydrogen bonding > dipole-dipole > London dispersion.' }]),
+        hint: same ? 'Both have hydrogen bonding. More O–H groups → more hydrogen bonds. With the same number, the bigger molecule wins.' : 'Hydrogen bonding > dipole-dipole > London dispersion.',
+        why: nm(strong) + ': ' + strong[8] + '. ' + nm(weak) + ': ' + weak[8] + '. → <b>' + nm(strong) + '</b>.' },
+      { type: 'choice', label: 'So…', q: 'Which one ' + p.q + '?', cols: 2,
+        opts: C.opts(nm(ans), [{ h: nm(other), fb: p.hi ? 'Stronger forces → MORE of this.' : 'Stronger forces hold the molecules back → LESS of this.' }]),
+        hint: p.hi ? 'Stronger forces → more of this.' : 'Stronger forces → less of this (the molecules are held back).',
+        why: p.why + ' Real data: ' + nm(a) + ' ' + val(a) + ', ' + nm(b) + ' ' + val(b) + '.' }
+    ];
+    return { intro: '<p class="given-line"><b>' + a[0] + '</b> or <b>' + b[0] + '</b>: which one ' + p.q + '?</p><div class="art center valrow"><figure>' + liqPic(a) + '<figcaption>' + nm(a) + ' (' + F[a[2]] + ')</figcaption></figure><figure>' + liqPic(b) + '<figcaption>' + nm(b) + ' (' + F[b[2]] + ')</figcaption></figure></div><p class="labnote">Dashed yellow lines = the pull between molecules. Thicker = stronger.</p>',
+      steps: steps, done: '<div class="final">' + nm(ans) + ' ' + p.q.replace(/<\/?b>/g, '') + '.</div>' };
+  }
+  /* cohesion, adhesion, meniscus, capillary action, surface tension, ice */
+  function tube(kind) {
+    var water = kind !== 'hg', h = '<rect x="30" y="10" width="60" height="120" rx="6" fill="none" stroke="#c7cbe6" stroke-width="3"/>';
+    var top = 60, path = water ? 'M33 ' + (top - 14) + ' Q60 ' + (top + 14) + ' 87 ' + (top - 14) + ' L87 127 L33 127 Z' : 'M33 ' + (top + 8) + ' Q60 ' + (top - 16) + ' 87 ' + (top + 8) + ' L87 127 L33 127 Z';
+    h += '<path d="' + path + '" fill="' + (water ? '#4ab0f5' : '#c7cbe6') + '" fill-opacity="' + (water ? '.55' : '.85') + '"/>';
+    if (kind === 'read') h += '<line x1="20" y1="' + (top) + '" x2="100" y2="' + (top) + '" stroke="#f5c537" stroke-width="2" stroke-dasharray="4 3"/><text x="104" y="' + (top + 4) + '" font-size="11" fill="#f5c537" font-family="system-ui,sans-serif">eye level</text>';
+    return '<svg viewBox="0 0 160 140" width="160" role="img" aria-label="liquid in a tube">' + h + '</svg>';
+  }
+  function cap() {
+    return '<svg viewBox="0 0 200 140" width="200" role="img" aria-label="thin tubes in water"><rect x="10" y="80" width="180" height="50" fill="#4ab0f5" fill-opacity=".45"/>' +
+      [[50, 12, 40], [100, 8, 25], [150, 5, 8]].map(function (t) { return '<rect x="' + (t[0] - t[1]) + '" y="10" width="' + 2 * t[1] + '" height="115" fill="none" stroke="#c7cbe6" stroke-width="2"/><rect x="' + (t[0] - t[1] + 2) + '" y="' + (80 - t[2] - 20 + 20) + '" width="' + (2 * t[1] - 4) + '" height="' + (t[2] + 45) + '" fill="#4ab0f5" fill-opacity=".7"/>'; }).join('') + '</svg>';
+  }
+  function bead() {
+    return '<svg viewBox="0 0 200 90" width="200" role="img" aria-label="water drops on wax paper"><rect x="5" y="62" width="190" height="14" rx="3" fill="#e6e8f5" fill-opacity=".7"/>' +
+      '<ellipse cx="60" cy="50" rx="22" ry="13" fill="#4ab0f5" fill-opacity=".8"/><ellipse cx="130" cy="54" rx="15" ry="9" fill="#4ab0f5" fill-opacity=".8"/><ellipse cx="170" cy="56" rx="9" ry="6" fill="#4ab0f5" fill-opacity=".8"/></svg>';
+  }
+  var CONCEPTS = [
+    { pic: function () { return tube('w'); }, q: 'Water in a glass tube curves <b>up</b> at the edges. Why?', a: 'Adhesion: water sticks to the glass more than to itself', w: ['Cohesion: water sticks to itself more than to the glass', 'Gravity pulls the middle down', 'Surface tension pushes the edges up'],
+      hint: '<b>Cohesion</b> = a liquid sticking to itself. <b>Adhesion</b> = a liquid sticking to something else. Water climbing the glass is sticking to the glass.', why: 'Water hydrogen bonds to the glass (adhesion) and climbs it, so the surface curves up at the sides: a <b>concave meniscus</b>.' },
+    { pic: function () { return tube('hg'); }, q: 'Mercury in a glass tube curves <b>down</b> at the edges (it bulges up in the middle). Why?', a: 'Cohesion: mercury sticks to itself more than to the glass', w: ['Adhesion: mercury sticks to the glass more than to itself', 'Mercury is lighter than water', 'Mercury has hydrogen bonds'],
+      hint: 'Which is stronger here: sticking to itself (cohesion) or to the glass (adhesion)? It pulls AWAY from the glass.', why: 'Mercury atoms pull on each other much more than on glass (<b>cohesion</b>), so it pulls away from the walls: a <b>convex meniscus</b>.' },
+    { pic: function () { return tube('read'); }, q: 'Where do you read the volume of water in a graduated cylinder?', a: 'At the bottom of the curve, at eye level', w: ['At the top edge where it touches the glass', 'Halfway between the top and bottom of the curve', 'From above, looking down'],
+      hint: 'Water’s meniscus curves down in the middle. Get your eye level with it.', why: 'Read the <b>bottom of the meniscus</b> with your eye at the same level, so you don’t read it too high or low.' },
+    { pic: cap, q: 'Water climbs up inside thin glass tubes, highest in the thinnest one. What is this called?', a: 'Capillary action', w: ['Surface tension', 'Evaporation', 'Viscosity'],
+      hint: 'Adhesion pulls water up the walls, and cohesion drags the rest of the water along. Narrow tubes = more wall for the amount of water.', why: '<b>Capillary action</b>: adhesion to the walls pulls the water up, cohesion brings the rest along. It is how paper towels soak up spills and how plants pull water up.' },
+    { pic: bead, q: 'Water forms round beads on wax paper. Why?', a: 'Cohesion: water sticks to itself more than to the nonpolar wax', w: ['Adhesion: water sticks to the wax', 'The wax repels gravity', 'Water has low surface tension'],
+      hint: 'Wax is nonpolar. Can water hydrogen bond to it? If not, what does water stick to instead?', why: 'Water can’t hydrogen bond to nonpolar wax, so it pulls in on itself (<b>cohesion</b>) into the roundest shape it can.' },
+    { pic: function () { return '<svg viewBox="0 0 200 90" width="200" role="img" aria-label="a paper clip resting on water"><rect x="5" y="40" width="190" height="45" fill="#4ab0f5" fill-opacity=".45"/><path d="M5 40 Q100 52 195 40" fill="none" stroke="#9fd6ff" stroke-width="2"/><rect x="65" y="38" width="70" height="10" rx="5" fill="none" stroke="#c7cbe6" stroke-width="3"/></svg>'; },
+      q: 'A steel paper clip can rest on top of water without sinking. What holds it up?', a: 'Surface tension', w: ['Capillary action', 'Vapor pressure', 'The paper clip is less dense than water'],
+      hint: 'Steel is denser than water, so something at the surface is holding it.', why: 'Hydrogen bonds pull the surface molecules tight into a “skin”: <b>surface tension</b>. The clip dents it but doesn’t break through.' },
+    { pic: function () { return ''; }, q: 'Ice floats on liquid water. Why?', a: 'Hydrogen bonds lock ice into an open pattern, so ice is less dense', w: ['Ice has air bubbles in it', 'Ice molecules are lighter', 'Cold things always float'],
+      hint: 'Floating means less dense. What do hydrogen bonds do when water freezes?', why: 'When water freezes, hydrogen bonds hold the molecules in an open, honeycomb pattern with more space than the liquid. Ice is <b>less dense</b>, so it floats. Most solids sink in their own liquid.' }
+  ];
+  function conceptProb(c) {
+    c = c || C.pick(CONCEPTS); var pic = c.pic();
+    return { intro: (pic ? '<div class="art center">' + pic + '</div>' : ''), steps: [{ type: 'choice', label: 'Answer:', q: c.q, cols: 1,
+      opts: C.opts(c.a, c.w.map(function (w) { return { h: w, fb: c.hint }; })), hint: c.hint, why: c.why }], done: '<div class="final">' + c.a + '</div>' };
+  }
   var MODE_KEY = 'aslcool-chem-imf', mode = 'mix'; try { mode = localStorage.getItem(MODE_KEY) || 'mix'; } catch (e) {}
   var exN = 0, EX = [function () { return classProb('H2O'); }, function () { return classProb('CO2'); }, function () { return classProb('CH2O'); }, function () { return compareProb(['NH3', 'CH4'], 0); }, function () { return compareProb(['I2', 'F2'], 1); }];
   C.ACT_IMF = {
     id: 'imf', title: 'Intermolecular Forces', icon: '💧', unit: [3],
     blurb: 'Find the strongest force between molecules, then predict boiling point, evaporation and surface tension.',
-    top: '<div class="chips" id="imMode">' + [['mix', 'Mixed'], ['class', 'Name the force'], ['compare', 'Compare two']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
-    example: function () { return EX[exN++ % EX.length](); },
-    make: function () { var m = mode === 'mix' ? C.pick(['class', 'compare']) : mode; return m === 'compare' ? compareProb() : classProb(); },
+    top: '<div class="chips" id="imMode">' + [['mix', 'Mixed'], ['class', 'Name the force'], ['compare', 'Compare two'], ['liq', '⚡ Liquids'], ['stick', '⚡ Cohesion & adhesion']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
+    example: function () { return mode === 'liq' ? liqProb() : mode === 'stick' ? conceptProb(CONCEPTS[exN++ % CONCEPTS.length]) : EX[exN++ % EX.length](); },
+    make: function () { var m = mode === 'mix' ? C.pick(['class', 'compare']) : mode; return m === 'liq' ? liqProb() : m === 'stick' ? conceptProb() : m === 'compare' ? compareProb() : classProb(); },
     mount: function (stage) {
       var b = stage.querySelector('#imMode'); if (!b) return;
       b.querySelectorAll('.chipbtn').forEach(function (x) { x.onclick = function () { mode = x.dataset.v; try { localStorage.setItem(MODE_KEY, mode); } catch (e) {} b.querySelectorAll('.chipbtn').forEach(function (y) { y.classList.toggle('on', y === x); }); C.ACT_IMF.rerun(); }; });
@@ -113,6 +200,7 @@
       '<li><b>Hydrogen bonding</b>: the strongest. Only when H is attached right to <b>N, O or F</b>.</li>' +
       '<li>Strength: hydrogen bonding &gt; dipole-dipole &gt; London dispersion.</li>' +
       '<li><b>Stronger forces</b> → higher boiling point, higher surface tension, slower evaporation, lower vapor pressure.</li>' +
+      '<li>⚡ <b>Viscosity</b> (thickness): stronger forces → pours more slowly. <b>Cohesion</b> = sticking to itself; <b>adhesion</b> = sticking to something else. Water’s meniscus curves up (adhesion to glass); read the bottom of it. <b>Capillary action</b>: adhesion pulls water up thin tubes.</li>' +
       '<li>A molecule can have polar bonds and still be nonpolar if they cancel (CO<sub>2</sub>, CCl<sub>4</sub>).</li></ul></details>'
   };
 })();
