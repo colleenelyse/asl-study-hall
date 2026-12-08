@@ -95,7 +95,7 @@ h2{margin:0;font-size:20px}
 .gl-eq{display:inline-block;font-size:18px;font-weight:800;color:var(--yellow);background:rgba(245,197,55,.1);border:1px solid rgba(245,197,55,.4);border-radius:8px;padding:4px 12px;margin:4px 0}
 .gl-units{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.gl-units a{font-size:12.5px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:2px 10px;text-decoration:none}.gl-units a:hover{color:var(--ink);border-color:var(--purple)}
 .gl-item mark{background:rgba(245,197,55,.35);color:inherit;border-radius:3px}.gl-none{color:var(--mute);padding:20px 0}
-.btn.glu{margin-top:8px;border-color:var(--purple);color:var(--accentink)}
+.uhbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.btn.glu{border-color:var(--purple);color:var(--accentink)}
 @media (max-width:520px){.glbtn{margin-right:6px}.gl-letter{scroll-margin-top:175px}.chips.gl-chips,.gl-az{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.gl-chips .chipbtn,.gl-az button{flex:none}.gl-search{font-size:17px;padding:10px 12px}.gl-top .pt-head h2{font-size:20px}}
 .pt-modal{position:fixed;inset:0;background:rgba(6,7,18,.78);z-index:40;display:none;align-items:flex-start;justify-content:center;padding:14px;overflow:auto}
 .pt-modal.show{display:flex;z-index:1000}
@@ -350,36 +350,36 @@ h2{margin:0;font-size:20px}
 <body>
 <header><a href="#/"><img class="hdrlogo" src="img/chem.png?v=3" alt=""><span><h1>Chemistry Practice</h1><span class="sub">Step-by-step help for Chem Prep</span></span></a><button class="ptbtn glbtn" id="glBtn"><b>📖</b><span>Glossary</span></button><button class="ptbtn" id="ptBtn"><b>🧪</b><span>Periodic Table</span></button></header>
 <main id="stage"></main>
-<script src="core.js?v=21"></script>
-<script src="balance.js?v=21"></script>
-<script src="isotope.js?v=21"></script>
-<script src="names.js?v=21"></script>
-<script src="matter.js?v=21"></script>
-<script src="density.js?v=21"></script>
-<script src="ptable.js?v=21"></script>
-<script src="physchem.js?v=21"></script>
-<script src="ionmaker.js?v=21"></script>
-<script src="trends.js?v=21"></script>
-<script src="bonds.js?v=21"></script>
-<script src="lewis.js?v=21"></script>
-<script src="separate.js?v=21"></script>
-<script src="classify.js?v=21"></script>
-<script src="polarity.js?v=21"></script>
-<script src="imf.js?v=21"></script>
-<script src="rxtypes.js?v=21"></script>
-<script src="predict.js?v=21"></script>
-<script src="moles.js?v=21"></script>
-<script src="solbasics.js?v=21"></script>
-<script src="solcurves.js?v=21"></script>
-<script src="stoich.js?v=21"></script>
-<script src="acids.js?v=21"></script>
-<script src="ph.js?v=21"></script>
-<script src="gases.js?v=21"></script>
-<script src="econfig.js?v=21"></script>
-<script src="coulomb.js?v=21"></script>
-<script src="avgmass.js?v=21"></script>
-<script src="eqbasics.js?v=21"></script>
-<script src="glossary.js?v=21"></script>
+<script src="core.js?v=22"></script>
+<script src="balance.js?v=22"></script>
+<script src="isotope.js?v=22"></script>
+<script src="names.js?v=22"></script>
+<script src="matter.js?v=22"></script>
+<script src="density.js?v=22"></script>
+<script src="ptable.js?v=22"></script>
+<script src="physchem.js?v=22"></script>
+<script src="ionmaker.js?v=22"></script>
+<script src="trends.js?v=22"></script>
+<script src="bonds.js?v=22"></script>
+<script src="lewis.js?v=22"></script>
+<script src="separate.js?v=22"></script>
+<script src="classify.js?v=22"></script>
+<script src="polarity.js?v=22"></script>
+<script src="imf.js?v=22"></script>
+<script src="rxtypes.js?v=22"></script>
+<script src="predict.js?v=22"></script>
+<script src="moles.js?v=22"></script>
+<script src="solbasics.js?v=22"></script>
+<script src="solcurves.js?v=22"></script>
+<script src="stoich.js?v=22"></script>
+<script src="acids.js?v=22"></script>
+<script src="ph.js?v=22"></script>
+<script src="gases.js?v=22"></script>
+<script src="econfig.js?v=22"></script>
+<script src="coulomb.js?v=22"></script>
+<script src="avgmass.js?v=22"></script>
+<script src="eqbasics.js?v=22"></script>
+<script src="glossary.js?v=22"></script>
 
 <script>
 (function () {
@@ -410,7 +410,7 @@ h2{margin:0;font-size:20px}
     rxtypes: ['Count what goes in and what comes out', 'Spot the clue: an element alone? a fuel burning in O₂?', 'Name it: synthesis, decomposition, single or double replacement, combustion', 'See every equation drawn as molecules'],
     predict: ['Single replacement: check the activity series (or no reaction!)', 'Build the new compound from the charges', 'Double replacement: swap partners', 'Use the solubility rules to find the solid (precipitate)'],
     moles: ['What a mole is: 6.02 × 10²³ particles', 'Molar mass, one element at a time', 'Grams → moles (divide) and moles → grams (multiply)', 'Molarity: moles ÷ liters (change mL to L first)', 'How to make a solution with a volumetric flask', 'Small rounding differences are OK'],
-    solbasics: ['Find the solute and the solvent', 'Like dissolves like: polar, ionic or nonpolar?', 'Strong, weak or nonelectrolyte, with a light-bulb tester', 'The dissolving equation and its particle picture', 'What makes something dissolve faster'],
+    solbasics: ['Find the solute and the solvent', 'Like dissolves like: polar, ionic or nonpolar?', 'Strong, weak or nonelectrolyte, with a light-bulb tester', 'The dissolving equation and its particle picture', 'Chromatography: match the dyes, find R<sub>f</sub>', 'What makes something dissolve faster'],
     solcurves: ['Read a solubility curve at any temperature', 'Unsaturated, saturated or supersaturated', 'How much more dissolves, and how much crystallizes when cooled', 'Dilution: M₁V₁ = M₂V₂ and how much water to add'],
     stoich: ['Mole ratios from the balanced equation', 'Mole to mole, then grams to grams across the mole bridge', 'Percent yield: actual ÷ theoretical × 100, from the starting grams', 'Heat from a reaction: ΔH with the mole ratio', 'Endothermic or exothermic, from clues and energy diagrams'],
     acids: ['Acid or base from properties and formulas', 'Strong vs. weak and concentrated vs. dilute, in zoomed-in particle pictures', 'Neutralization: acid + base → salt + water', 'Titration: M<sub>a</sub>V<sub>a</sub> = M<sub>b</sub>V<sub>b</sub>'],
@@ -469,7 +469,7 @@ h2{margin:0;font-size:20px}
   function unitPage(n) {
     var u = UNITS.filter(function (x) { return x.n === n; })[0];
     if (!u) return home();
-    var h = '<div class="card unithead" style="--uc:' + ucol(u) + '">' + uicon(u) + '<div><a class="back" href="#/">← All units</a><h2>Unit ' + u.n + ': ' + u.name + '</h2><p class="lead">' + u.t + '</p><button class="btn glu" data-gl="' + u.n + '">📖 Unit ' + u.n + ' words and equations</button></div></div><div class="acards">';
+    var h = '<div class="card unithead" style="--uc:' + ucol(u) + '">' + uicon(u) + '<div><a class="back" href="#/">← All units</a><h2>Unit ' + u.n + ': ' + u.name + '</h2><p class="lead">' + u.t + '</p><div class="uhbtns">' + (u.acts.length > 1 ? '<a class="btn primary" href="#/ureview/' + u.n + '">🎯 Unit ' + u.n + ' Review</a>' : '') + '<button class="btn glu" data-gl="' + u.n + '">📖 Unit ' + u.n + ' words and equations</button></div></div></div><div class="acards">';
     u.acts.forEach(function (a) {
       var x = actOf(a[0]), p = prog(a[0]);
       h += '<div class="acard" style="--uc:' + ucol(u) + '"><div class="ah"><span class="ai">' + x.icon + '</span><h3>' + x.title + '</h3><span class="lt">' + a[1] + '</span></div>' +
@@ -491,8 +491,15 @@ h2{margin:0;font-size:20px}
   var REVIEW2 = {
     id: 'review2', title: 'Semester 2 Final Review', icon: '🏁', blurb: 'A random mix of Units 5–9: reaction types, products, moles, solutions, stoichiometry, acids and bases, pH and gas laws.',
     example: function () { return C.pick([C.ACT_RXTYPES, C.ACT_PREDICT, C.ACT_MOLES, C.ACT_SOLBASICS, C.ACT_SOLCURVES, C.ACT_STOICH, C.ACT_ACIDS, C.ACT_PH, C.ACT_GASES]).example(); },
-    make: function () { return C.pick([C.ACT_RXTYPES, C.ACT_PREDICT, C.ACT_PREDICT, C.ACT_MOLES, C.ACT_MOLES, C.ACT_SOLBASICS, C.ACT_SOLCURVES, C.ACT_STOICH, C.ACT_STOICH, C.ACT_ACIDS, C.ACT_PH, C.ACT_GASES, C.ACT_GASES]).make(); }
+    make: function () { return C.pick([C.ACT_EQBASICS, C.ACT_RXTYPES, C.ACT_PREDICT, C.ACT_PREDICT, C.ACT_MOLES, C.ACT_MOLES, C.ACT_SOLBASICS, C.ACT_SOLCURVES, C.ACT_STOICH, C.ACT_STOICH, C.ACT_ACIDS, C.ACT_PH, C.ACT_GASES, C.ACT_GASES]).make(); }
   };
+  function unitReview(n) {
+    var u = UNITS.filter(function (x) { return x.n === n; })[0]; if (!u) return null;
+    var acts = u.acts.filter(function (a) { return !a[2] && A[a[0]] && A[a[0]].make; }).map(function (a) { return A[a[0]]; });
+    if (!acts.length) return null;
+    return { id: 'ureview' + n, title: 'Unit ' + n + ' Review', icon: '🎯', unit: [n], blurb: 'A random mix of every Unit ' + n + ' activity (' + u.name + '), for test prep.',
+      example: function () { return C.pick(acts).example(); }, make: function () { return C.pick(acts).make(); } };
+  }
   var REVIEWA = {
     id: 'reviewa', title: 'Accel Semester 1 Review', icon: '⚡', blurb: 'Chem Accel’s Semester 1 final covers Units 1–5. A random mix of all of it, with the extra Accel skills.',
     example: function () { return C.pick([C.ACT_AVGMASS, C.ACT_ECONFIG, C.ACT_COULOMB, C.ACT_LEWIS, C.ACT_PREDICT]).example(); },
@@ -513,6 +520,7 @@ h2{margin:0;font-size:20px}
     if (p[0] === 'review') return C.activity(stage, REVIEW, 'go');
     if (p[0] === 'review2') return C.activity(stage, REVIEW2, 'go');
     if (p[0] === 'reviewa') return C.activity(stage, REVIEWA, 'go');
+    if (p[0] === 'ureview') { var ur = unitReview(parseInt(p[1], 10)); if (ur) return C.activity(stage, ur, 'go'); }
     if (A[p[0]]) return C.activity(stage, A[p[0]]);
     home();
   }

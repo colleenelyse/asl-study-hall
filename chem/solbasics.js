@@ -182,14 +182,79 @@
       done: '<div class="art center">' + rightPic.replace('<figcaption></figcaption>', '<figcaption>' + C.fmt(f) + '(aq)</figcaption>') + '</div><div class="final eqbig">' + eqR + '</div><p class="labnote">' + (mol ? 'No ions → it does not conduct electricity (nonelectrolyte).' : 'Red + and blue − ions spread out → it conducts electricity (electrolyte).') + '</p>'
     };
   }
+  /* ---------- chromatography ---------- */
+  var DYES = [['red', '#e0203f'], ['blue', '#3d7bff'], ['yellow', '#ffd21a'], ['green', '#3ecf8e'], ['purple', '#9b5cff'], ['orange', '#ff7a1f']];
+  /* lanes: [{label, spots:[[colorIndex, height 0-1]]}], front 0-1 */
+  function paper(lanes, cm) {
+    var W = Math.max(cm ? 260 : 200, 70 * lanes.length + 50), H = 230, base = 200, top = 30, h = '';
+    h += '<rect x="20" y="10" width="' + (W - 30) + '" height="210" rx="4" fill="#f4f1e8"/>';
+    h += '<line x1="20" y1="' + top + '" x2="' + (W - 10) + '" y2="' + top + '" stroke="#3d7bff" stroke-width="2" stroke-dasharray="6 4"/><text x="' + (W - 12) + '" y="' + (top - 5) + '" text-anchor="end" font-size="10" fill="#2a3a7a">solvent front</text>';
+    h += '<line x1="20" y1="' + base + '" x2="' + (W - 10) + '" y2="' + base + '" stroke="#555" stroke-width="1.5"/><text x="' + (W - 12) + '" y="' + (base + 13) + '" text-anchor="end" font-size="10" fill="#444">pencil line (start)</text>';
+    lanes.forEach(function (L, i) {
+      var x = 55 + i * 70;
+      L.spots.forEach(function (sp) { var y = base - sp[1] * (base - top); h += '<ellipse cx="' + x + '" cy="' + y.toFixed(1) + '" rx="11" ry="8" fill="' + DYES[sp[0]][1] + '" opacity=".9"/>'; });
+      h += '<circle cx="' + x + '" cy="' + base + '" r="2.5" fill="#555"/><text x="' + x + '" y="' + (H - 0) + '" text-anchor="middle" font-size="13" font-weight="800" fill="#eef0fa">' + L.label + '</text>';
+    });
+    if (cm) {
+      var sy = base - cm[0] / cm[1] * (base - top), ax = 120, bx = 175;
+      h += '<defs><marker id="chA" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8z" fill="#7a3fd1"/></marker></defs>';
+      h += '<line x1="' + ax + '" y1="' + (base - 3) + '" x2="' + ax + '" y2="' + (sy + 3) + '" stroke="#7a3fd1" stroke-width="2.5" marker-start="url(#chA)" marker-end="url(#chA)"/><text x="' + (ax + 6) + '" y="' + ((base + sy) / 2 + 4) + '" font-size="13" font-weight="800" fill="#7a3fd1">' + cm[0] + ' cm</text>';
+      h += '<line x1="' + bx + '" y1="' + (base - 3) + '" x2="' + bx + '" y2="' + (top + 3) + '" stroke="#2a3a7a" stroke-width="2.5" marker-start="url(#chA)" marker-end="url(#chA)"/><text x="' + (bx + 6) + '" y="' + ((base + top) / 2 + 4) + '" font-size="13" font-weight="800" fill="#2a3a7a">' + cm[1] + ' cm</text>';
+    }
+    return '<svg viewBox="0 0 ' + W + ' ' + (H + 6) + '" width="' + W + '" height="' + (H + 6) + '" style="max-width:100%" role="img" aria-label="paper chromatography">' + h + '</svg>';
+  }
+  var CHQ = [
+    ['Why is the starting line drawn in PENCIL, not pen?', 'Pencil (graphite) won’t dissolve and run up the paper with the solvent', [['Pencil is easier to erase', 'The real reason: ink is a mixture of dyes, so a pen line would separate and run too.'], ['Pen would tear the paper', 'The real reason: pen ink would dissolve and move with the solvent.']]],
+    ['Why must the solvent start BELOW the spots?', 'Otherwise the spots dissolve into the solvent pool instead of moving up the paper', [['So the solvent moves faster', 'If the spots sit IN the solvent, they wash out into the beaker.'], ['It doesn’t matter where the solvent is', 'It matters: spots under the solvent dissolve away into the pool.']]],
+    ['A dye travels FARTHEST up the paper. Why?', 'It dissolves best in the solvent and sticks to the paper the least', [['It is the heaviest dye', 'It’s about attraction: more attracted to the solvent, less to the paper → travels farther.'], ['It was put on the paper first', 'All the spots start together on the pencil line.']]],
+    ['An ink makes ONE spot that doesn’t split. What does that tell you?', 'It is probably a single dye (a pure substance in that solvent)', [['It is a mixture of many dyes', 'A mixture would split into more than one spot.'], ['The experiment didn’t work', 'One spot is a real result: likely just one dye.']]],
+    ['What does chromatography separate?', 'The parts of a mixture, by how well each one dissolves and moves with the solvent', [['The atoms inside a compound', 'Chromatography is a PHYSICAL separation: it can’t break bonds.'], ['Solids from liquids', 'That’s filtration. Chromatography separates dissolved parts (like ink dyes).']]]
+  ];
+  function chromProb() {
+    var r = Math.random();
+    if (r < 0.4) {
+      var dyes = C.shuffle([0, 1, 2, 3, 4, 5]).slice(0, 4), hts = C.shuffle([0.22, 0.4, 0.58, 0.78]), inX = C.shuffle([0, 1, 2, 3]).slice(0, 2).sort();
+      var lanes = [{ label: 'X', spots: inX.map(function (i) { return [dyes[i], hts[i]]; }) }].concat(dyes.map(function (d, i) { return { label: 'ABCD'[i], spots: [[d, hts[i]]] }; }));
+      var right = 'ABCD'[inX[0]] + ' and ' + 'ABCD'[inX[1]], far = hts.indexOf(Math.max.apply(null, hts));
+      var pairs = []; for (var i = 0; i < 4; i++) for (var j = i + 1; j < 4; j++) pairs.push('ABCD'[i] + ' and ' + 'ABCD'[j]);
+      return {
+        intro: '<p class="given-line">Ink <b>X</b> was run next to four pure dyes <b>A–D</b>. Which dyes are in ink X?</p><div class="art center">' + paper(lanes) + '</div>',
+        steps: [
+          { type: 'choice', label: 'Spots in X:', q: 'How many spots did ink X split into?', cols: 3, opts: C.opts('2', [{ h: '1', fb: 'Count the colored spots in lane X.' }, { h: '3', fb: 'Count the colored spots in lane X.' }]), hint: 'Count the spots above the pencil line in lane X.', why: '<b>2 spots</b>: ink X is a mixture of two dyes.' },
+          { type: 'choice', label: 'Which dyes:', q: 'Match each spot in X to a pure dye at the SAME color and height. Which dyes are in X?', cols: 2,
+            opts: C.opts(right, C.shuffle(pairs.filter(function (p) { return p !== right; })).slice(0, 3).map(function (p) { return { h: p, fb: 'A match needs the same color AND the same height as the spot in X.' }; })),
+            hint: 'Slide across from each spot in X. The pure dye with a spot at the same height and color is in X.', why: 'Ink X has <b>' + right + '</b>.' },
+          { type: 'choice', label: 'Farthest:', q: 'Which pure dye is the MOST attracted to the solvent?', cols: 4, opts: C.opts('ABCD'[far], 'ABCD'.split('').filter(function (l, i) { return i !== far; }).map(function (l) { return { h: l, fb: 'More attracted to the solvent → carried farther up the paper.' }; })),
+            hint: 'The dye that traveled the farthest up dissolves best in the solvent.', why: '<b>' + 'ABCD'[far] + '</b> traveled the farthest.' }],
+        done: '<div class="final">X = ' + right + '</div><p class="labnote">Chromatography is a physical separation: the dyes don’t change, they just travel different distances.</p>'
+      };
+    }
+    if (r < 0.75) {
+      var dc = C.pick([0, 1, 2, 3, 4, 5]), D = C.pick([8, 9, 10, 12]), d = Math.round(D * (0.2 + Math.random() * 0.65) * 10) / 10, Rf = d / D;
+      return {
+        intro: '<p class="given-line">The solvent traveled <b>' + D + ' cm</b> from the pencil line. The ' + DYES[dc][0] + ' spot traveled <b>' + d + ' cm</b>. What is its R<sub>f</sub> value?</p><div class="art center">' + paper([{ label: DYES[dc][0], spots: [[dc, d / D]] }], [d, D]) + '</div>',
+        steps: [
+          { type: 'num', label: 'R<sub>f</sub>:', q: 'R<sub>f</sub> = distance the spot moved ÷ distance the solvent moved.', ans: Rf, tol: 0.011, hint: d + ' ÷ ' + D + '. Both measured from the pencil line.',
+            fb: function (v) { return v > 1 ? 'Upside down: the spot’s distance goes on top. R<sub>f</sub> is always less than 1.' : ''; }, why: d + ' ÷ ' + D + ' = <b>' + Rf.toFixed(2) + '</b>' },
+          { type: 'choice', label: 'What it means:', q: 'A bigger R<sub>f</sub> means the dye…', cols: 1, opts: C.opts('Traveled farther: more attracted to the solvent', [{ h: 'Traveled less: more attracted to the paper', fb: 'Bigger R<sub>f</sub> = closer to the solvent front.' }, { h: 'Is a heavier dye', fb: 'R<sub>f</sub> is about attraction to the solvent vs. the paper.' }]),
+            hint: 'R<sub>f</sub> near 1 = almost all the way to the solvent front.', why: 'Bigger R<sub>f</sub> = <b>traveled farther</b> with the solvent.' }],
+        done: '<div class="final">R<sub>f</sub> = ' + Rf.toFixed(2) + '</div><p class="labnote">R<sub>f</sub> has no units and is always between 0 and 1. The same dye in the same solvent always has the same R<sub>f</sub>.</p>'
+      };
+    }
+    var x = C.pick(CHQ);
+    return { intro: '<p class="given-line">' + x[0] + '</p><div class="art center">' + paper([{ label: 'ink', spots: [[1, 0.3], [0, 0.6], [2, 0.82]] }]) + '</div>',
+      steps: [{ type: 'choice', label: 'Chromatography:', q: x[0], cols: 1, opts: C.opts(x[1], x[2].map(function (w) { return { h: w[0], fb: w[1] }; })),
+        hint: 'The solvent climbs the paper and carries each dye. Dyes that dissolve better and stick to the paper less go farther.', why: x[1] + '.' }],
+      done: '<div class="final">' + x[1] + '</div>' };
+  }
   var MODE_KEY = 'aslcool-chem-solbasics', mode = 'mix'; try { mode = localStorage.getItem(MODE_KEY) || 'mix'; } catch (e) {}
   var exN = 0, EX = [function () { return ssProb(SS[0]); }, function () { return likeProb(SOL[0], SOLV[0]); }, function () { return likeProb(SOL[8], SOLV[0]); }, function () { return elProb(EL[0]); }, function () { return elProb(EL[7]); }, function () { return elProb(EL[9]); }];
   C.ACT_SOLBASICS = {
     id: 'solbasics', title: 'Solution Basics', icon: '🥤', unit: [6],
     blurb: 'Solute or solvent, like dissolves like, and strong, weak or nonelectrolytes.',
-    top: '<div class="chips" id="sbMode">' + [['mix', 'Mixed'], ['ss', 'Solute & solvent'], ['like', 'Like dissolves like'], ['el', 'Electrolytes'], ['dis', 'Dissolving equation'], ['fast', 'Dissolve faster']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
+    top: '<div class="chips" id="sbMode">' + [['mix', 'Mixed'], ['ss', 'Solute & solvent'], ['like', 'Like dissolves like'], ['el', 'Electrolytes'], ['dis', 'Dissolving equation'], ['chrom', 'Chromatography'], ['fast', 'Dissolve faster']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return EX[exN++ % EX.length](); },
-    make: function () { var m = mode === 'mix' ? C.pick(['ss', 'like', 'like', 'el', 'el', 'dis', 'dis', 'fast']) : mode; return m === 'ss' ? ssProb() : m === 'like' ? likeProb() : m === 'el' ? elProb() : m === 'dis' ? disProb() : fastProb(); },
+    make: function () { var m = mode === 'mix' ? C.pick(['ss', 'like', 'like', 'el', 'el', 'dis', 'dis', 'chrom', 'fast']) : mode; return m === 'ss' ? ssProb() : m === 'like' ? likeProb() : m === 'el' ? elProb() : m === 'dis' ? disProb() : m === 'chrom' ? chromProb() : fastProb(); },
     mount: function (stage) {
       var b = stage.querySelector('#sbMode'); if (!b) return;
       b.querySelectorAll('.chipbtn').forEach(function (x) { x.onclick = function () { mode = x.dataset.v; try { localStorage.setItem(MODE_KEY, mode); } catch (e) {} b.querySelectorAll('.chipbtn').forEach(function (y) { y.classList.toggle('on', y === x); }); C.ACT_SOLBASICS.rerun(); }; });
@@ -199,6 +264,7 @@
       '<li><b>Like dissolves like</b>: polar and ionic dissolve in polar (water). Nonpolar dissolves in nonpolar (oil, hexane).</li>' +
       '<li><b>Electrolytes</b> make ions in water and conduct electricity. Strong: soluble ionic compounds and strong acids. Weak: weak acids (vinegar), ammonia. Non: sugars, alcohols.</li>' +
       '<li><b>Dissolving equation</b>: CaCl₂(s) → Ca²⁺(aq) + 2 Cl⁻(aq). Polyatomic ions stay together. Molecular: C₆H₁₂O₆(s) → C₆H₁₂O₆(aq).</li>' +
+      '<li><b>Chromatography</b>: separates a mixture’s dyes. R<sub>f</sub> = spot distance ÷ solvent distance. Farther = more attracted to the solvent.</li>' +
       '<li>Dissolve <b>faster</b>: stir, heat, smaller pieces.</li></ul></details>'
   };
 })();

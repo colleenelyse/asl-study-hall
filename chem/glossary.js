@@ -168,7 +168,8 @@
   g('Moles ⇄ particles', 'Moles to particles: multiply by 6.02 × 10²³. Particles to moles: divide.', 6, { eq: 'particles = mol × 6.02 × 10²³' });
   g('Molarity (M)', 'Concentration: moles of solute per liter of SOLUTION. Change mL to L first.', '6,8', { eq: 'M = mol ÷ L', also: 'molar concentration' });
   g('Volumetric flask', 'A flask with one line that marks an exact volume. Put the solute in, then add water up to the line.', 6);
-  g('Chromatography', 'Separating the parts of a mixture (like ink colors) by how far each travels up paper with a solvent.', 6);
+  g('Chromatography', 'Separating the parts of a mixture (like ink colors) by how far each travels up paper with a solvent. Farther = more attracted to the solvent.', 6);
+  g('Rf value', 'How far a spot moved compared with the solvent in chromatography. Always between 0 and 1.', 6, { eq: 'R_f = spot distance ÷ solvent distance', also: 'retention factor' });
   g('Percent composition', 'The percent of a compound’s mass that comes from each element.', 6, { a: 1, eq: '% = mass of element in 1 mol ÷ molar mass × 100' });
   g('Empirical formula', 'The simplest whole-number ratio of atoms (CH₂O). Percent → grams → moles → ÷ smallest → × to whole numbers.', 6, { a: 1 });
   /* ---------- Unit 7: Stoichiometry ---------- */
