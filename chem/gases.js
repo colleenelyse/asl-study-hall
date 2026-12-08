@@ -15,10 +15,10 @@
     function rnd() { k++; var v = Math.sin(k * 12.9898 + n * 78.233) * 43758.5453; return v - Math.floor(v); }
     for (var i = 0; i < n; i++) {
       var px = x0 + 12 + (i % cols + 0.15 + rnd() * 0.7) * cw, py = top + 10 + (Math.floor(i / cols) + 0.15 + rnd() * 0.7) * rh, a = rnd() * 6.28;
-      h += '<line x1="' + px.toFixed(1) + '" y1="' + py.toFixed(1) + '" x2="' + (px + Math.cos(a) * sp).toFixed(1) + '" y2="' + (py + Math.sin(a) * sp).toFixed(1) + '" stroke="' + col + '" stroke-width="2" marker-end="url(#' + id + 'a)"/>' +
-        '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="5" fill="' + col + '"/>';
+      h += '<g class="gp" data-a="' + a.toFixed(2) + '"><line x1="' + px.toFixed(1) + '" y1="' + py.toFixed(1) + '" x2="' + (px + Math.cos(a) * sp).toFixed(1) + '" y2="' + (py + Math.sin(a) * sp).toFixed(1) + '" stroke="' + col + '" stroke-width="2" marker-end="url(#' + id + 'a)"/>' +
+        '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="5" fill="' + col + '"/></g>';
     }
-    return '<figure class="cylfig"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="gas in a cylinder"><defs><marker id="' + id + 'a" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6z" fill="' + col + '"/></marker></defs>' + h + '</svg><figcaption>' + label + '</figcaption></figure>';
+    return '<figure class="cylfig"><svg class="gasanim" data-b="' + [x0 + 8, x1 - 8, top + 8, yb - 8, sp].join(',') + '" data-col="' + col + '" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="moving gas particles in a cylinder"><defs><marker id="' + id + 'a" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6z" fill="' + col + '"/></marker></defs>' + h + '</svg><figcaption>' + label + '</figcaption></figure>';
   }
   function pair(a, b) { return '<div class="valrow">' + a + '<div class="cylarrow">→</div>' + b + '</div>'; }
   function graphOf(kind) {
@@ -276,6 +276,52 @@
       done: '<div class="final">' + (miss < 0 ? 'P<sub>total</sub>' : 'P(' + gs[miss][0] + ')') + ' = ' + r(ans) + ' ' + unit + '</div><p class="labnote">More particles of a gas = a bigger share of the pressure.</p>'
     };
   }
+
+  /* ---------- moving particles: every cylinder on the page comes alive. Speed comes from the temperature
+     (cold slow, hot fast); a particle that hits a wall or the piston makes a short flash there, so students
+     can SEE pressure as hits on the walls. Reduced-motion users keep the still picture with arrows. */
+  var reduce = false; try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  var NS = 'http:' + '//www.w3.org/2000/svg';
+  function setup(svg) {
+    var b = svg.getAttribute('data-b').split(',').map(Number), col = svg.getAttribute('data-col');
+    var v = b[4] * 5; // px per second: cold 30, warm 55, hot 80
+    var ps = [];
+    svg.querySelectorAll('.gp').forEach(function (g) {
+      var c = g.querySelector('circle'), l = g.querySelector('line'), a = +g.getAttribute('data-a');
+      l.removeAttribute('marker-end'); l.setAttribute('stroke-opacity', '.45'); l.setAttribute('stroke-width', '3'); l.setAttribute('stroke-linecap', 'round');
+      ps.push({ c: c, l: l, x: +c.getAttribute('cx'), y: +c.getAttribute('cy'), vx: Math.cos(a) * v, vy: Math.sin(a) * v });
+    });
+    svg._g = { b: b, col: col, ps: ps, tail: b[4] * 0.9, flashes: [] };
+  }
+  function flash(svg, G, x1, y1, x2, y2, now) {
+    var f = document.createElementNS(NS, 'line');
+    f.setAttribute('x1', x1); f.setAttribute('y1', y1); f.setAttribute('x2', x2); f.setAttribute('y2', y2);
+    f.setAttribute('stroke', '#fff'); f.setAttribute('stroke-width', '4'); f.setAttribute('stroke-linecap', 'round');
+    svg.appendChild(f); G.flashes.push({ el: f, t: now });
+  }
+  var last = 0;
+  function tick(now) {
+    var dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now;
+    var list = document.querySelectorAll('svg.gasanim');
+    for (var i = 0; i < list.length; i++) {
+      var svg = list[i]; if (!svg._g) setup(svg);
+      var G = svg._g, b = G.b;
+      G.ps.forEach(function (p) {
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        if (p.x < b[0]) { p.x = 2 * b[0] - p.x; p.vx = -p.vx; flash(svg, G, b[0] - 7, p.y - 6, b[0] - 7, p.y + 6, now); }
+        if (p.x > b[1]) { p.x = 2 * b[1] - p.x; p.vx = -p.vx; flash(svg, G, b[1] + 7, p.y - 6, b[1] + 7, p.y + 6, now); }
+        if (p.y < b[2]) { p.y = 2 * b[2] - p.y; p.vy = -p.vy; flash(svg, G, p.x - 6, b[2] - 7, p.x + 6, b[2] - 7, now); }
+        if (p.y > b[3]) { p.y = 2 * b[3] - p.y; p.vy = -p.vy; flash(svg, G, p.x - 6, b[3] + 7, p.x + 6, b[3] + 7, now); }
+        var sp = Math.sqrt(p.vx * p.vx + p.vy * p.vy) || 1;
+        p.c.setAttribute('cx', p.x.toFixed(1)); p.c.setAttribute('cy', p.y.toFixed(1));
+        p.l.setAttribute('x1', p.x.toFixed(1)); p.l.setAttribute('y1', p.y.toFixed(1));
+        p.l.setAttribute('x2', (p.x - p.vx / sp * G.tail).toFixed(1)); p.l.setAttribute('y2', (p.y - p.vy / sp * G.tail).toFixed(1));
+      });
+      G.flashes = G.flashes.filter(function (f) { var age = now - f.t; if (age > 250) { f.el.remove(); return false; } f.el.setAttribute('opacity', (1 - age / 250).toFixed(2)); return true; });
+    }
+    requestAnimationFrame(tick);
+  }
+  if (!reduce && window.requestAnimationFrame) requestAnimationFrame(tick);
   var MODE_KEY = 'aslcool-chem-gases', mode = 'mix'; try { mode = localStorage.getItem(MODE_KEY) || 'mix'; } catch (e) {}
   var exN = 0, EX = [function () { return relProb(REL[0]); }, function () { return graphProb('inverse', 'pressure (y) and volume (x)'); }, function () { return calcProb('boyle'); }, function () { return calcProb('charles'); }, function () { return calcProb('comb'); }];
   C.ACT_GASES = {
