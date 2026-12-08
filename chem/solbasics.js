@@ -118,14 +118,78 @@
       done: '<div class="final">Faster: ' + x[0] + '</div><p class="labnote">These change how <b>fast</b> it dissolves. Only temperature changes how <b>much</b> can dissolve.</p>'
     };
   }
+  /* ---------- the dissolving equation, with a particle picture ---------- */
+  var DIS = [['Na', 'Cl'], ['K', 'Br'], ['Ca', 'Cl'], ['Mg', 'Cl'], ['K', 'NO3'], ['Na', 'SO4'], ['Mg', 'SO4'], ['Al', 'Cl'], ['K', 'CO3'], ['Ca', 'NO3'], ['Li', 'F'], ['NH4', 'Cl'], ['Ba', 'OH'], ['K', 'PO4'], ['MOL', 'C12H22O11'], ['MOL', 'C6H12O6'], ['MOL', 'C2H5OH']];
+  function ionH(s) { return C.fmt(s) + '<sup>' + C.chargeTxt(C.ION[s]) + '</sup>'; }
+  function beaker(parts, label) {
+    var h = '', n = parts.length, cols = Math.ceil(Math.sqrt(n * 1.6)), k = 0;
+    if (n && parts[0].t === 'pair') cols = Math.min(cols, 3);
+    function rnd() { k++; var v = Math.sin(k * 91.7 + n * 7.3) * 9137.1; return v - Math.floor(v); }
+    parts.forEach(function (pt, i) {
+      var cx = 26 + (i % cols + 0.5) * (118 / cols) + (pt.t === 'pair' ? 0 : (rnd() - 0.5) * 8), cy = 50 + (Math.floor(i / cols) + 0.5) * (72 / Math.ceil(n / cols)) + (rnd() - 0.5) * 8;
+      if (pt.bottom) { cx = 36 + (i % 5) * 21 + (Math.floor(i / 5) % 2) * 10; cy = 117 - Math.floor(i / 5) * 17; }
+      if (pt.t === 'm') h += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="10" fill="#a685f2" stroke="#fff6" stroke-width="1.5"/>';
+      else if (pt.t === 'pair') h += '<circle cx="' + (cx - 6).toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="7.5" fill="#dc2626"/><circle cx="' + (cx + 6).toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="7.5" fill="#2563eb"/>';
+      else h += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + (pt.t === '+' ? 9 : 10) + '" fill="' + (pt.t === '+' ? '#dc2626' : '#2563eb') + '"/><text x="' + cx.toFixed(1) + '" y="' + (cy + 4).toFixed(1) + '" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">' + (pt.t === '+' ? '+' : '−') + '</text>';
+    });
+    return '<figure class="cylfig"><svg viewBox="0 0 170 140" width="158" height="130" role="img" aria-label="particles in a beaker of water">' +
+      '<rect x="18" y="38" width="134" height="92" fill="rgba(74,176,245,.18)"/><path d="M14 14 V126 a6 6 0 0 0 6 6 H150 a6 6 0 0 0 6 -6 V14" fill="none" stroke="#a4aaca" stroke-width="3"/>' + h + '</svg><figcaption>' + label + '</figcaption></figure>';
+  }
+  function rep(t, m) { var a = []; for (var i = 0; i < m; i++) a.push({ t: t }); return a; }
+  function disProb(x) {
+    x = x || C.pick(DIS);
+    var mol = x[0] === 'MOL', f, nc, na, units = mol ? 4 : 2;
+    if (mol) f = x[1]; else { var c = C.counts(x[0], x[1]); nc = c[0]; na = c[1]; f = C.formulaOf(x[0], nc, x[1], na); if (nc + na > 4) units = 1; if (nc + na === 2) units = 3; }
+    var right, wrongPics, rightPic, steps = [], eqR, eqW;
+    if (mol) {
+      rightPic = beaker(rep('m', units), '');
+      wrongPics = [beaker(rep('+', 2).concat(rep('-', 2)), ''), beaker(rep('m', units).map(function (p) { p.bottom = true; return p; }), '')];
+      eqR = C.fmt(f) + '(s) → ' + C.fmt(f) + '(aq)';
+      eqW = [[C.fmt(f) + '(s) → ' + C.fmt(f) + '<sup>+</sup>(aq) + OH<sup>−</sup>(aq)', 'It is a molecular (covalent) compound. It makes no ions.'], [C.fmt(f) + '(aq) → ' + C.fmt(f) + '(s)', 'Dissolving starts with the solid and ends dissolved (aq).']];
+    } else {
+      var parts = []; for (var u = 0; u < units; u++) parts = parts.concat(rep('+', nc), rep('-', na));
+      rightPic = beaker(parts, '');
+      var pairs = []; for (var v = 0; v < Math.max(nc, na) * units; v++) pairs.push({ t: 'pair' });
+      var wrongRatio = []; for (var w = 0; w < units; w++) wrongRatio = wrongRatio.concat(rep('+', 1), rep('-', 1));
+      wrongPics = [beaker(pairs, ''), nc === na ? beaker(parts.map(function (p) { return { t: p.t, bottom: true }; }), '') : beaker(wrongRatio, '')];
+      var co = function (n) { return n > 1 ? n + ' ' : ''; };
+      eqR = C.fmt(f) + '(s) → ' + co(nc) + ionH(x[0]) + '(aq) + ' + co(na) + ionH(x[1]) + '(aq)';
+      var noCh = C.fmt(f) + '(s) → ' + co(nc) + C.fmt(x[0]) + '(aq) + ' + co(na) + C.fmt(x[1]) + '(aq)';
+      var w2 = na > 1 && !C.POLY[x[1]] ? [C.fmt(f) + '(s) → ' + co(nc) + ionH(x[0]) + '(aq) + ' + C.fmt(x[1] + na) + '<sup>' + C.chargeTxt(C.ION[x[1]] * na) + '</sup>(aq)', 'The ' + x[1] + ' come off as separate ions, each ' + C.chargeTxt(C.ION[x[1]]) + ': ' + na + ' ' + ionH(x[1]) + '.'] :
+        C.POLY[x[1]] ? [C.fmt(f) + '(s) → ' + co(nc) + ionH(x[0]) + '(aq) + ' + C.parseFormula(x[1]).order.map(function (e) { return co(C.parseFormula(x[1]).atoms[e] * na) + e + '(aq)'; }).join(' + '), 'A polyatomic ion like ' + ionH(x[1]) + ' stays together as one ion.'] :
+        [C.fmt(f) + '(s) → ' + co(nc) + C.fmt(x[0]) + '<sup>' + C.chargeTxt(-C.ION[x[0]]) + '</sup>(aq) + ' + co(na) + C.fmt(x[1]) + '<sup>' + C.chargeTxt(-C.ION[x[1]]) + '</sup>(aq)', 'The metal (or NH₄) is the + ion; the nonmetal part is the − ion.'];
+      eqW = [[noCh, 'The pieces are IONS: write their charges.'], w2];
+      steps.push({ type: 'num', label: 'Ions from one:', q: 'One ' + C.fmt(f) + ' breaks into how many ions in all?', ans: nc + na,
+        hint: C.fmt(f) + ' has ' + nc + ' ' + C.fmt(x[0]) + ' and ' + na + ' ' + C.fmt(x[1]) + (C.POLY[x[1]] ? ' (a polyatomic ion counts as ONE ion)' : '') + '. Add them.', why: nc + ' ' + ionH(x[0]) + ' + ' + na + ' ' + ionH(x[1]) + ' = <b>' + (nc + na) + ' ions</b>' });
+    }
+    steps.unshift({ type: 'choice', label: 'What forms:', q: 'When ' + C.fmt(f) + ' dissolves in water, what particles spread out?', cols: 1,
+      opts: C.opts(mol ? 'Whole ' + C.fmt(f) + ' molecules (no ions)' : ionH(x[0]) + ' and ' + ionH(x[1]) + ' ions', [
+        { h: mol ? 'Positive and negative ions' : 'Whole ' + C.fmt(f) + ' molecules (no ions)', fb: mol ? 'It is molecular (made of nonmetals). Molecules spread out but stay whole.' : 'It is ionic (metal + nonmetal, or NH₄⁺). The ions come apart in water.' },
+        { h: 'Single neutral atoms', fb: 'Dissolving does not break things into atoms. Ionic compounds give ions; molecular ones stay as molecules.' }]),
+      hint: 'Ionic (metal + nonmetal, or a polyatomic ion) → it breaks into its ions. Molecular (only nonmetals) → the molecules spread out but stay whole.',
+      why: mol ? C.fmt(f) + ' is molecular: the <b>molecules stay whole</b> (a nonelectrolyte).' : C.fmt(f) + ' is ionic: it splits into <b>' + ionH(x[0]) + ' and ' + ionH(x[1]) + '</b> ions.' });
+    steps.push({ type: 'choice', label: 'Dissolving equation:', q: 'Which is the <b>dissolving equation</b>?', cols: 1,
+      opts: C.opts(eqR, eqW.map(function (w) { return { h: w[0], fb: w[1] }; })),
+      hint: mol ? 'Molecular: (s) on the left, the same formula (aq) on the right.' : 'Solid on the left. On the right: each ion with its charge, (aq), and a coefficient for how many.', why: '<b>' + eqR + '</b>' });
+    var order = C.shuffle([0, 1, 2]), pics = [rightPic].concat(wrongPics), L = ['A', 'B', 'C'], ri = order.indexOf(0);
+    var row = '<div class="art center"><div class="valrow">' + order.map(function (o, i) { return pics[o].replace('<figcaption></figcaption>', '<figcaption>' + L[i] + '</figcaption>'); }).join('') + '</div></div>';
+    steps.push({ type: 'choice', label: 'Particle picture:', q: 'Which beaker shows ' + C.fmt(f) + ' dissolved in water?', cols: 3, art: row,
+      opts: C.opts(L[ri], L.filter(function (l, i) { return i !== ri; }).map(function (l) { return { h: l, fb: mol ? 'Molecular: whole molecules (purple), spread through the water, no + or −.' : 'Look for separate + and − ions spread out, in a ' + nc + ' to ' + na + ' ratio, not stuck together or sitting on the bottom.' }; })),
+      hint: mol ? 'Molecules spread out evenly and stay whole. No charges.' : 'Separate ions, spread out, not touching, and ' + nc + ' red + for every ' + na + ' blue −.', why: '<b>' + L[ri] + '</b>' });
+    return {
+      intro: '<p class="given-line">' + C.fmt(f) + ' dissolves in water. What happens to the particles?</p>',
+      steps: steps,
+      done: '<div class="art center">' + rightPic.replace('<figcaption></figcaption>', '<figcaption>' + C.fmt(f) + '(aq)</figcaption>') + '</div><div class="final eqbig">' + eqR + '</div><p class="labnote">' + (mol ? 'No ions → it does not conduct electricity (nonelectrolyte).' : 'Red + and blue − ions spread out → it conducts electricity (electrolyte).') + '</p>'
+    };
+  }
   var MODE_KEY = 'aslcool-chem-solbasics', mode = 'mix'; try { mode = localStorage.getItem(MODE_KEY) || 'mix'; } catch (e) {}
   var exN = 0, EX = [function () { return ssProb(SS[0]); }, function () { return likeProb(SOL[0], SOLV[0]); }, function () { return likeProb(SOL[8], SOLV[0]); }, function () { return elProb(EL[0]); }, function () { return elProb(EL[7]); }, function () { return elProb(EL[9]); }];
   C.ACT_SOLBASICS = {
     id: 'solbasics', title: 'Solution Basics', icon: '🥤', unit: [6],
     blurb: 'Solute or solvent, like dissolves like, and strong, weak or nonelectrolytes.',
-    top: '<div class="chips" id="sbMode">' + [['mix', 'Mixed'], ['ss', 'Solute & solvent'], ['like', 'Like dissolves like'], ['el', 'Electrolytes'], ['fast', 'Dissolve faster']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
+    top: '<div class="chips" id="sbMode">' + [['mix', 'Mixed'], ['ss', 'Solute & solvent'], ['like', 'Like dissolves like'], ['el', 'Electrolytes'], ['dis', 'Dissolving equation'], ['fast', 'Dissolve faster']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return EX[exN++ % EX.length](); },
-    make: function () { var m = mode === 'mix' ? C.pick(['ss', 'like', 'like', 'el', 'el', 'fast']) : mode; return m === 'ss' ? ssProb() : m === 'like' ? likeProb() : m === 'el' ? elProb() : fastProb(); },
+    make: function () { var m = mode === 'mix' ? C.pick(['ss', 'like', 'like', 'el', 'el', 'dis', 'dis', 'fast']) : mode; return m === 'ss' ? ssProb() : m === 'like' ? likeProb() : m === 'el' ? elProb() : m === 'dis' ? disProb() : fastProb(); },
     mount: function (stage) {
       var b = stage.querySelector('#sbMode'); if (!b) return;
       b.querySelectorAll('.chipbtn').forEach(function (x) { x.onclick = function () { mode = x.dataset.v; try { localStorage.setItem(MODE_KEY, mode); } catch (e) {} b.querySelectorAll('.chipbtn').forEach(function (y) { y.classList.toggle('on', y === x); }); C.ACT_SOLBASICS.rerun(); }; });
@@ -134,6 +198,7 @@
       '<li><b>Solute</b>: what gets dissolved (less of it). <b>Solvent</b>: what does the dissolving (more of it). Water is the “universal solvent.”</li>' +
       '<li><b>Like dissolves like</b>: polar and ionic dissolve in polar (water). Nonpolar dissolves in nonpolar (oil, hexane).</li>' +
       '<li><b>Electrolytes</b> make ions in water and conduct electricity. Strong: soluble ionic compounds and strong acids. Weak: weak acids (vinegar), ammonia. Non: sugars, alcohols.</li>' +
+      '<li><b>Dissolving equation</b>: CaCl₂(s) → Ca²⁺(aq) + 2 Cl⁻(aq). Polyatomic ions stay together. Molecular: C₆H₁₂O₆(s) → C₆H₁₂O₆(aq).</li>' +
       '<li>Dissolve <b>faster</b>: stir, heat, smaller pieces.</li></ul></details>'
   };
 })();

@@ -41,7 +41,7 @@
   function ggProb(str, a, b, g) {
     var e = eq(str || C.pick(EQS)); if (a == null) { var p = pair(e); a = p[0]; b = p[1]; }
     var Ma = mm(e.comps[a].f), Mb = mm(e.comps[b].f);
-    g = g || Math.round(Ma * C.pick([0.5, 1, 1.5, 2, 2.5, 3, 0.25]) * (0.9 + Math.random() * 0.2));
+    if (!g) { g = Ma * C.pick([0.5, 1, 1.5, 2, 2.5, 3, 0.25]) * (0.9 + Math.random() * 0.2); g = g >= 10 ? Math.round(g) : Math.round(g * 10) / 10; }
     var molA = g / Ma, molB = molA * e.answer[b] / e.answer[a], gB = molB * Mb;
     return {
       intro: '<p class="given-line">' + C.eqHtml(e.str) + '</p><p class="given-line">How many <b>grams of ' + F(e, b) + '</b> go with <b>' + g + ' g of ' + F(e, a) + '</b>?</p>' +
@@ -114,6 +114,53 @@
       done: '<div class="final">' + right + '</div>'
     };
   }
+  /* ---------- heat from a reaction (stoichiometry with ΔH) ---------- */
+  var HEAT = [['CH4 + O2 -> CO2 + H2O', -890, 'burning methane (natural gas)'], ['H2 + O2 -> H2O', -572, 'burning hydrogen'], ['C3H8 + O2 -> CO2 + H2O', -2220, 'burning propane in a grill'],
+    ['CaCO3 -> CaO + CO2', 178, 'heating limestone'], ['N2 + H2 -> NH3', -92, 'making ammonia'], ['Mg + O2 -> MgO', -1204, 'burning magnesium ribbon'], ['H2O -> H2 + O2', 572, 'splitting water'],
+    ['C6H12O6 + O2 -> CO2 + H2O', -2803, 'your cells burning glucose'], ['N2 + O2 -> NO', 181, 'lightning making nitrogen monoxide']];
+  function heatProb(x) {
+    x = x || C.pick(HEAT);
+    var e = eq(x[0]), dH = x[1], exo = dH < 0, R = [];
+    e.comps.forEach(function (c, i) { if (!c.side) R.push(i); });
+    var a = C.pick(R), ca = e.answer[a], Ma = mm(e.comps[a].f), useG = Math.random() < 0.6;
+    var mol = C.pick([0.5, 1, 2, 3, 0.25, 1.5, 4]) * ca, g = Math.round(mol * Ma * 10) / 10; if (useG) mol = g / Ma;
+    var q = Math.abs(dH) * mol / ca;
+    var steps = [
+      { type: 'choice', label: 'Endo or exo:', q: 'ΔH = ' + (exo ? '−' : '+') + Math.abs(dH) + ' kJ. Does the reaction give off heat or take it in?', cols: 1,
+        opts: C.opts(exo ? 'Gives off heat (exothermic)' : 'Takes in heat (endothermic)', [{ h: exo ? 'Takes in heat (endothermic)' : 'Gives off heat (exothermic)', fb: 'Negative ΔH = heat leaves (exo). Positive ΔH = heat goes in (endo).' }]),
+        hint: 'ΔH negative (−) → exothermic, heat comes OUT. ΔH positive (+) → endothermic, heat goes IN.', why: exo ? 'ΔH is negative: <b>exothermic</b>.' : 'ΔH is positive: <b>endothermic</b>.' }];
+    if (useG) steps.push({ type: 'num', label: 'Moles of ' + C.fmt(e.comps[a].f) + ':', q: 'Grams → moles: ' + g + ' g ÷ ' + f2(Ma) + ' g/mol = ?', unit: 'mol', ans: mol, tol: tolOf(mol), hint: 'Divide by the molar mass: ' + g + ' ÷ ' + f2(Ma) + '.', why: '<b>' + sig(mol) + ' mol</b>' });
+    steps.push({ type: 'num', label: 'Heat:', q: 'The equation says <b>' + ca + ' mol ' + F(e, a) + '</b> ↔ <b>' + Math.abs(dH) + ' kJ</b>. How much heat for ' + sig(mol) + ' mol?', unit: 'kJ', ans: q, tol: Math.max(0.5, q * 0.02),
+      hint: 'Use it like a mole ratio, with kJ on top: ' + sig(mol) + ' × ' + Math.abs(dH) + ' ÷ ' + ca + '.', fb: function (v) { return Math.abs(v - Math.abs(dH) * mol) < q * 0.05 && ca > 1 ? 'The ' + Math.abs(dH) + ' kJ goes with ' + ca + ' mol, not 1. Divide by ' + ca + '.' : ''; },
+      why: sig(mol) + ' × ' + Math.abs(dH) + ' ÷ ' + ca + ' = <b>' + sig(q) + ' kJ</b> ' + (exo ? 'given off' : 'taken in') });
+    return {
+      intro: '<p class="given-line">' + x[2][0].toUpperCase() + x[2].slice(1) + ':</p><p class="given-line">' + C.eqHtml(e.str) + '</p><p class="given-line"><b>ΔH = ' + (exo ? '−' : '+') + Math.abs(dH) + ' kJ</b></p>' +
+        '<p class="given-line">How much heat is ' + (exo ? 'given off' : 'taken in') + ' when <b>' + (useG ? g + ' g' : sig(mol) + ' mol') + ' of ' + F(e, a) + '</b> react?</p>' +
+        '<div class="art center">' + diagram(exo ? 'exo' : 'endo') + '</div>',
+      steps: steps,
+      done: '<div class="final">' + sig(q) + ' kJ ' + (exo ? 'given off' : 'taken in') + '</div><p class="labnote">ΔH in the equation is for the coefficients as written. Twice the moles = twice the heat.</p>'
+    };
+  }
+  /* ---------- percent yield from the start: grams → theoretical yield → % ---------- */
+  var PYQ = [['Mg + O2 -> MgO', 0, 2, 'burning magnesium ribbon'], ['Zn + HCl -> ZnCl2 + H2', 0, 2, 'zinc in hydrochloric acid'], ['Al + CuCl2 -> AlCl3 + Cu', 0, 3, 'aluminum foil in copper(II) chloride'],
+    ['CaCO3 -> CaO + CO2', 0, 1, 'heating calcium carbonate'], ['AgNO3 + NaCl -> AgCl + NaNO3', 0, 2, 'a silver chloride precipitate lab'], ['Fe2O3 + CO -> Fe + CO2', 0, 2, 'making iron from rust']];
+  function pyFullProb(x) {
+    x = x || C.pick(PYQ);
+    var e = eq(x[0]), a = x[1], b = x[2], Ma = mm(e.comps[a].f), Mb = mm(e.comps[b].f);
+    var g = Math.round(Ma * C.pick([0.1, 0.2, 0.25, 0.5]) * e.answer[a] * 10) / 10 || 1, molA = g / Ma, molB = molA * e.answer[b] / e.answer[a], th = molB * Mb;
+    var act = Math.round(th * (0.6 + Math.random() * 0.35) * 100) / 100, pct = act / th * 100;
+    return {
+      intro: '<p class="given-line">In ' + x[3] + ', you start with <b>' + g + ' g of ' + F(e, a) + '</b> and collect <b>' + act + ' g of ' + F(e, b) + '</b>. What is the percent yield?</p><p class="given-line">' + C.eqHtml(e.str) + '</p>' +
+        '<div class="bridge"><span class="bx on">g ' + F(e, a) + '</span><span class="barrow">→ mol → ratio → mol →</span><span class="bx">theoretical g ' + F(e, b) + '</span><span class="barrow">actual ÷ theoretical × 100</span><span class="bx">% yield</span></div>',
+      steps: [
+        { type: 'num', label: 'Moles of ' + C.fmt(e.comps[a].f) + ':', q: g + ' g ÷ ' + f2(Ma) + ' g/mol = ?', unit: 'mol', ans: molA, tol: tolOf(molA), hint: 'Grams → moles: divide by the molar mass.', why: '<b>' + sig(molA) + ' mol</b>' },
+        { type: 'num', label: 'Moles of ' + C.fmt(e.comps[b].f) + ':', q: sig(molA) + ' mol × (' + e.answer[b] + ' / ' + e.answer[a] + ') = ?', unit: 'mol', ans: molB, tol: tolOf(molB), hint: 'Mole ratio from the coefficients, with ' + F(e, b) + ' on top: × ' + e.answer[b] + ' ÷ ' + e.answer[a] + '.', why: '<b>' + sig(molB) + ' mol</b>' },
+        { type: 'num', label: 'Theoretical yield:', q: 'Moles → grams: ' + sig(molB) + ' mol × ' + f2(Mb) + ' g/mol. This is the <b>theoretical yield</b> (what the math predicts).', unit: 'g', ans: th, tol: Math.max(0.05, th * 0.025), hint: 'Multiply: ' + sig(molB) + ' × ' + f2(Mb) + '.', why: '<b>' + sig(th) + ' g</b> theoretical yield' },
+        { type: 'num', label: 'Percent yield:', q: 'Percent yield = actual ÷ theoretical × 100 = ' + act + ' ÷ ' + sig(th) + ' × 100.', unit: '%', ans: pct, tol: Math.max(0.3, pct * 0.02),
+          hint: 'Actual (' + act + ' g, what you collected) on top.', fb: function (v) { return v > 100 ? 'Upside down: actual goes on top.' : v < 1.5 ? 'Multiply by 100.' : ''; }, why: act + ' ÷ ' + sig(th) + ' × 100 = <b>' + pct.toFixed(1) + '%</b>' }],
+      done: '<div class="final">Theoretical ' + sig(th) + ' g → ' + pct.toFixed(1) + '% yield</div><p class="labnote">Under 100% is normal: some product is lost or the reaction doesn’t finish.</p>'
+    };
+  }
   /* ---------- ⚡ limiting reactant (Accel) ---------- */
   var LIM = ['N2 + H2 -> NH3', 'H2 + O2 -> H2O', 'CH4 + O2 -> CO2 + H2O', 'Mg + HCl -> MgCl2 + H2', 'Al + O2 -> Al2O3', 'Zn + HCl -> ZnCl2 + H2',
     'AgNO3 + NaCl -> AgCl + NaNO3', 'Al + CuCl2 -> AlCl3 + Cu', 'Na + Cl2 -> NaCl', 'Fe2O3 + CO -> Fe + CO2', 'Mg + O2 -> MgO', 'C3H8 + O2 -> CO2 + H2O'];
@@ -170,9 +217,9 @@
   C.ACT_STOICH = {
     id: 'stoich', title: 'Stoichiometry', icon: '🌉', unit: [7],
     blurb: 'Mole ratios, the grams → moles → moles → grams bridge, percent yield, and endothermic or exothermic.',
-    top: '<div class="chips" id="stMode">' + [['mix', 'Mixed'], ['mol', 'Mole to mole'], ['gg', 'Grams to grams'], ['py', 'Percent yield'], ['th', 'Endo or exo'], ['lim', '⚡ Limiting reactant']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
+    top: '<div class="chips" id="stMode">' + [['mix', 'Mixed'], ['mol', 'Mole to mole'], ['gg', 'Grams to grams'], ['py', 'Percent yield'], ['th', 'Endo or exo'], ['heat', 'Heat (kJ)'], ['lim', '⚡ Limiting reactant']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return EX[exN++ % EX.length](); },
-    make: function () { var m = mode === 'mix' ? C.pick(['mol', 'gg', 'gg', 'py', 'th']) : mode; return m === 'lim' ? limProb() : m === 'mol' ? molProb() : m === 'gg' ? ggProb() : m === 'py' ? pyProb() : thProb(); },
+    make: function () { var m = mode === 'mix' ? C.pick(['mol', 'gg', 'gg', 'py', 'th', 'heat']) : mode; return m === 'lim' ? limProb() : m === 'heat' ? heatProb() : m === 'mol' ? molProb() : m === 'gg' ? ggProb() : m === 'py' ? (Math.random() < 0.45 ? pyFullProb() : pyProb()) : thProb(); },
     accelMake: function () { return limProb(); },
     mount: function (stage) {
       var b = stage.querySelector('#stMode'); if (!b) return;
@@ -184,6 +231,7 @@
       '<li>Put what you <b>want</b> on top of the ratio, so the units cancel.</li>' +
       '<li>⚡ <b>Limiting reactant</b>: moles ÷ coefficient = how many runs. Fewest runs = runs out first. Use it to find the product.</li>' +
       '<li><b>Percent yield</b> = actual ÷ theoretical × 100.</li>' +
+      '<li><b>Heat</b>: ΔH goes with the coefficients. Use it like a mole ratio: mol × (kJ ÷ coefficient).</li>' +
       '<li><b>Endothermic</b>: takes in heat, feels cold, ΔH +. <b>Exothermic</b>: gives off heat, feels hot, ΔH −.</li></ul></details>'
   };
 })();

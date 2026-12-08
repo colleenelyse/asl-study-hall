@@ -338,40 +338,41 @@ h2{margin:0;font-size:20px}
 <body>
 <header><a href="#/"><img class="hdrlogo" src="img/chem.png?v=3" alt=""><span><h1>Chemistry Practice</h1><span class="sub">Step-by-step help for Chem Prep</span></span></a><button class="ptbtn" id="ptBtn"><b>🧪</b><span>Periodic Table</span></button></header>
 <main id="stage"></main>
-<script src="core.js?v=20"></script>
-<script src="balance.js?v=20"></script>
-<script src="isotope.js?v=20"></script>
-<script src="names.js?v=20"></script>
-<script src="matter.js?v=20"></script>
-<script src="density.js?v=20"></script>
-<script src="ptable.js?v=20"></script>
-<script src="physchem.js?v=20"></script>
-<script src="ionmaker.js?v=20"></script>
-<script src="trends.js?v=20"></script>
-<script src="bonds.js?v=20"></script>
-<script src="lewis.js?v=20"></script>
-<script src="separate.js?v=20"></script>
-<script src="classify.js?v=20"></script>
-<script src="polarity.js?v=20"></script>
-<script src="imf.js?v=20"></script>
-<script src="rxtypes.js?v=20"></script>
-<script src="predict.js?v=20"></script>
-<script src="moles.js?v=20"></script>
-<script src="solbasics.js?v=20"></script>
-<script src="solcurves.js?v=20"></script>
-<script src="stoich.js?v=20"></script>
-<script src="acids.js?v=20"></script>
-<script src="ph.js?v=20"></script>
-<script src="gases.js?v=20"></script>
-<script src="econfig.js?v=20"></script>
-<script src="coulomb.js?v=20"></script>
-<script src="avgmass.js?v=20"></script>
+<script src="core.js?v=21"></script>
+<script src="balance.js?v=21"></script>
+<script src="isotope.js?v=21"></script>
+<script src="names.js?v=21"></script>
+<script src="matter.js?v=21"></script>
+<script src="density.js?v=21"></script>
+<script src="ptable.js?v=21"></script>
+<script src="physchem.js?v=21"></script>
+<script src="ionmaker.js?v=21"></script>
+<script src="trends.js?v=21"></script>
+<script src="bonds.js?v=21"></script>
+<script src="lewis.js?v=21"></script>
+<script src="separate.js?v=21"></script>
+<script src="classify.js?v=21"></script>
+<script src="polarity.js?v=21"></script>
+<script src="imf.js?v=21"></script>
+<script src="rxtypes.js?v=21"></script>
+<script src="predict.js?v=21"></script>
+<script src="moles.js?v=21"></script>
+<script src="solbasics.js?v=21"></script>
+<script src="solcurves.js?v=21"></script>
+<script src="stoich.js?v=21"></script>
+<script src="acids.js?v=21"></script>
+<script src="ph.js?v=21"></script>
+<script src="gases.js?v=21"></script>
+<script src="econfig.js?v=21"></script>
+<script src="coulomb.js?v=21"></script>
+<script src="avgmass.js?v=21"></script>
+<script src="eqbasics.js?v=21"></script>
 
 <script>
 (function () {
   'use strict';
   var C = window.Chem, stage = document.getElementById('stage');
-  var A = { isotope: C.ACT_ISOTOPE, names: C.ACT_NAMES, matter: C.ACT_MATTER, density: C.ACT_DENSITY, physchem: C.ACT_PHYSCHEM, ionmaker: C.ACT_IONMAKER, trends: C.ACT_TRENDS, bonds: C.ACT_BONDS, lewis: C.ACT_LEWIS, separate: C.ACT_SEPARATE, classify: C.ACT_CLASSIFY, polarity: C.ACT_POLARITY, imf: C.ACT_IMF, rxtypes: C.ACT_RXTYPES, predict: C.ACT_PREDICT, moles: C.ACT_MOLES, solbasics: C.ACT_SOLBASICS, solcurves: C.ACT_SOLCURVES, stoich: C.ACT_STOICH, acids: C.ACT_ACIDS, ph: C.ACT_PH, gases: C.ACT_GASES, econfig: C.ACT_ECONFIG, coulomb: C.ACT_COULOMB, avgmass: C.ACT_AVGMASS };
+  var A = { eqbasics: C.ACT_EQBASICS, isotope: C.ACT_ISOTOPE, names: C.ACT_NAMES, matter: C.ACT_MATTER, density: C.ACT_DENSITY, physchem: C.ACT_PHYSCHEM, ionmaker: C.ACT_IONMAKER, trends: C.ACT_TRENDS, bonds: C.ACT_BONDS, lewis: C.ACT_LEWIS, separate: C.ACT_SEPARATE, classify: C.ACT_CLASSIFY, polarity: C.ACT_POLARITY, imf: C.ACT_IMF, rxtypes: C.ACT_RXTYPES, predict: C.ACT_PREDICT, moles: C.ACT_MOLES, solbasics: C.ACT_SOLBASICS, solcurves: C.ACT_SOLCURVES, stoich: C.ACT_STOICH, acids: C.ACT_ACIDS, ph: C.ACT_PH, gases: C.ACT_GASES, econfig: C.ACT_ECONFIG, coulomb: C.ACT_COULOMB, avgmass: C.ACT_AVGMASS };
   document.getElementById('ptBtn').onclick = function () { C.ptOpen(); };
   var PT = { title: 'Periodic Table', icon: '🗂️', open: true };
   var BAL = { title: 'Balance It!', icon: '⚖️' };
@@ -394,16 +395,17 @@ h2{margin:0;font-size:20px}
     imf: ['Polar or nonpolar? H on N, O or F?', 'London dispersion, dipole-dipole or hydrogen bonding', 'Compare two substances: boiling point, evaporation, surface tension, vapor pressure', 'Real boiling points to check your answer'],
     rxtypes: ['Count what goes in and what comes out', 'Spot the clue: an element alone? a fuel burning in O₂?', 'Name it: synthesis, decomposition, single or double replacement, combustion', 'See every equation drawn as molecules'],
     predict: ['Single replacement: check the activity series (or no reaction!)', 'Build the new compound from the charges', 'Double replacement: swap partners', 'Use the solubility rules to find the solid (precipitate)'],
-    moles: ['Molar mass, one element at a time', 'Grams → moles (divide) and moles → grams (multiply)', 'Molarity: moles ÷ liters (change mL to L first)', 'Small rounding differences are OK'],
-    solbasics: ['Find the solute and the solvent', 'Like dissolves like: polar, ionic or nonpolar?', 'Strong, weak or nonelectrolyte, with a light-bulb tester', 'What makes something dissolve faster'],
+    moles: ['What a mole is: 6.02 × 10²³ particles', 'Molar mass, one element at a time', 'Grams → moles (divide) and moles → grams (multiply)', 'Molarity: moles ÷ liters (change mL to L first)', 'How to make a solution with a volumetric flask', 'Small rounding differences are OK'],
+    solbasics: ['Find the solute and the solvent', 'Like dissolves like: polar, ionic or nonpolar?', 'Strong, weak or nonelectrolyte, with a light-bulb tester', 'The dissolving equation and its particle picture', 'What makes something dissolve faster'],
     solcurves: ['Read a solubility curve at any temperature', 'Unsaturated, saturated or supersaturated', 'How much more dissolves, and how much crystallizes when cooled', 'Dilution: M₁V₁ = M₂V₂ and how much water to add'],
-    stoich: ['Mole ratios from the balanced equation', 'Mole to mole, then grams to grams across the mole bridge', 'Percent yield: actual ÷ theoretical × 100', 'Endothermic or exothermic, from clues and energy diagrams'],
+    stoich: ['Mole ratios from the balanced equation', 'Mole to mole, then grams to grams across the mole bridge', 'Percent yield: actual ÷ theoretical × 100, from the starting grams', 'Heat from a reaction: ΔH with the mole ratio', 'Endothermic or exothermic, from clues and energy diagrams'],
     acids: ['Acid or base from properties and formulas', 'Strong vs. weak and concentrated vs. dilute, in zoomed-in particle pictures', 'Neutralization: acid + base → salt + water', 'Titration: M<sub>a</sub>V<sub>a</sub> = M<sub>b</sub>V<sub>b</sub>'],
     ph: ['pH from [H⁺] and pOH from [OH⁻]', 'pH + pOH = 14', 'Back from pH to [H⁺]', 'Read the pH scale: each step is 10 times'],
     econfig: ['Fill 1s, 2s, 2p … in order on the ladder', 'Find the last sublevel from the s, p and d blocks', 'See it as orbital boxes and as Bohr rings', 'Noble gas shorthand like [Ne] 3s² 3p³', 'Ions: lose or gain electrons, end up like a noble gas', 'Break down 4p², and name the ion from its configuration', 'Flame tests: why each metal glows its own color'],
+    eqbasics: ['Count atoms: subscripts, ( ), and the coefficient in front', 'Law of Conservation of Mass: is the equation balanced?', 'What (s), (l), (g), (aq), → and Δ mean', 'Turn a word equation into a balanced formula equation with states'],
     avgmass: ['Guess first: the most common isotope pulls the average its way', 'Percent → decimal, mass × decimal, add', 'See the isotopes on a number line, sized by how common they are', 'Find a missing percent with x and 1 − x'],
     coulomb: ['F = k·q₁·q₂ / d²: charges pull, distance weakens', 'Inside the atom: why atoms shrink across a row and grow down a group', 'Why metals get more reactive going down and nonmetals going up', 'Ion pairs: bigger charges and smaller ions → higher melting point', 'What happens when you double the charge or the distance'],
-    gases: ['Watch what gas particles do in a cylinder with a piston', 'Direct or inverse, from real-life examples and graphs', 'Boyle, Charles, Gay-Lussac and combined gas law problems', 'Always change °C to kelvin first'],
+    gases: ['Watch what gas particles do in a cylinder with a piston', 'Which container has more pressure, and the units for P, V, T and n', 'Direct or inverse, from real-life examples, graphs and data tables', 'Boyle, Charles, Gay-Lussac and combined gas law problems', 'Always change °C to kelvin first'],
     ptable: ['A plain table: atomic number, symbol, name and mass', 'Color it by metals and nonmetals, families, valence electrons, ion charges, states, blocks or electronegativity', 'Tap any element for its protons, neutrons, electrons and more', 'Also opens from the 🧪 button at the top of every page']
   };
   var SOON = { 'Physical or Chemical?': 'Sort changes: is a new substance made?', 'Ion Maker': 'Add and take away electrons to build ions.', 'Trend Ranker': 'Rank elements by size, electronegativity and more.',
@@ -414,7 +416,7 @@ h2{margin:0;font-size:20px}
     { sem: 1, n: 2, img: 'img/u2.png?v=3', name: 'Periodic Table & Ions', t: 'Ions, groups and periods, metals and nonmetals, trends', acts: [['ionmaker', '2.1'], ['isotope', '2.1 ions'], ['ptable', '2.2'], ['classify', '2.2'], ['trends', '2.3'], ['econfig', '1.4, 2.1', 1], ['coulomb', '2.2', 1]], soon: [] },
     { sem: 1, n: 3, img: 'img/u3.png?v=3', name: 'Covalent Compounds', t: 'Naming, bond polarity, Lewis dot structures, shapes, intermolecular forces', acts: [['names', '3.1'], ['polarity', '3.1 (⚡ 3.3)'], ['lewis', '3.2 (⚡ 5–6 groups)'], ['imf', '3.3 (⚡ 3.4)']], soon: [] },
     { sem: 1, n: 4, img: 'img/u4.png?v=3', name: 'Ionic & Metallic Bonding', t: 'Ionic formulas and names, properties of each bond type', acts: [['names', '4.1'], ['bonds', '4.2–4.3'], ['coulomb', '4.2', 1]], soon: [] },
-    { sem: 2, n: 5, img: 'img/u5.png?v=3', name: 'Chemical Reactions', t: 'Types of reactions, predicting products, balancing', acts: [['rxtypes', '5.1'], ['predict', '5.2 (⚡ more)'], ['balance', '5.3']], soon: [] },
+    { sem: 2, n: 5, img: 'img/u5.png?v=3', name: 'Chemical Reactions', t: 'Types of reactions, predicting products, balancing', acts: [['eqbasics', '5.1–5.2'], ['rxtypes', '5.1'], ['predict', '5.2 (⚡ more)'], ['balance', '5.3']], soon: [] },
     { sem: 2, n: 6, img: 'img/u6.png?v=4', name: 'Solutions & Moles', t: 'Solubility, molar mass, moles, molarity, dilution', acts: [['solbasics', '6.1'], ['solcurves', '6.2'], ['moles', '6.3 (⚡ more)']], soon: [] },
     { sem: 2, n: 7, img: 'img/u7.png?v=3', name: 'Stoichiometry', t: 'Mole ratios, grams to grams, percent yield', acts: [['stoich', '7.1–7.2 (⚡ more)']], soon: [] },
     { sem: 2, n: 8, img: 'img/u8.png?v=3', name: 'Acids & Bases', t: 'Properties, strong and weak, pH and pOH, neutralization', acts: [['acids', '8.1, 8.3 (⚡ more)'], ['ph', '8.2']], soon: [] },
