@@ -1,0 +1,298 @@
+/* asl.cool/chem: Glossary. Every term and equation from Units 1-9 (and the ⚡ Accel extras), A to Z, searchable,
+   opened from the 📖 button in the header on every page. Each entry: term, plain definition, units, optional equation,
+   a (Accel only), also (extra words that should find it in a search). */
+(function () {
+  'use strict';
+  var C = window.Chem;
+  var G = [];
+  function g(t, d, u, o) { o = o || {}; G.push({ t: t, d: d, u: String(u).split(',').map(Number), eq: o.eq || '', a: !!o.a, also: o.also || '' }); }
+  /* ---------- Unit 1: Atoms & Matter ---------- */
+  g('Atom', 'The smallest piece of an element that is still that element. Made of protons, neutrons and electrons.', 1);
+  g('Element', 'A pure substance made of only one kind of atom. Every element is on the periodic table (like O, Fe, Na).', 1);
+  g('Compound', 'A pure substance made of two or more elements chemically bonded in a fixed ratio (like H₂O or NaCl).', 1);
+  g('Pure substance', 'Matter with a fixed makeup: either an element or a compound.', 1);
+  g('Mixture', 'Two or more substances mixed together but not bonded. They can be separated by physical means.', 1);
+  g('Homogeneous mixture', 'A mixture that looks the same all the way through, like salt water or air. Also called a solution.', '1,6', { also: 'uniform' });
+  g('Heterogeneous mixture', 'A mixture where you can see the different parts, like trail mix or sand in water.', '1,6');
+  g('Physical change', 'A change in size, shape or state. No new substance is made (melting, cutting, dissolving).', 1);
+  g('Chemical change', 'A change that makes a new substance. Clues: gas bubbles, color change, light or heat, a solid forming, a new smell.', 1, { also: 'chemical reaction clues' });
+  g('Physical property', 'Something you can observe or measure without making a new substance: color, density, melting point, magnetic.', 1);
+  g('Chemical property', 'How a substance reacts to make new substances: flammable, reacts with acid, rusts.', 1);
+  g('Mass', 'How much matter is in something. Measured in grams (g) on a balance.', 1);
+  g('Volume', 'How much space something takes up. Measured in mL, L or cm³.', '1,9');
+  g('Density', 'How much mass is packed into a volume. Something less dense than water floats.', 1, { eq: 'D = m ÷ V', also: 'density triangle float sink' });
+  g('Meniscus', 'The curve at the top of a liquid in a graduated cylinder. Read the bottom of it, at eye level.', 1);
+  g('Water displacement', 'Finding the volume of an object by how much the water level rises when you drop it in.', 1, { eq: 'V = final water level − starting water level' });
+  g('Proton', 'A positive (+) particle in the nucleus. The number of protons = the atomic number and decides the element.', 1);
+  g('Neutron', 'A particle with no charge in the nucleus.', 1, { eq: 'neutrons = mass number − atomic number' });
+  g('Electron', 'A tiny negative (−) particle that moves around the nucleus. A neutral atom has as many electrons as protons.', '1,2');
+  g('Nucleus', 'The tiny center of an atom, where the protons and neutrons are. Almost all of the atom’s mass.', 1);
+  g('Atomic number', 'The number of protons in an atom. Each element has its own (carbon is always 6).', '1,2');
+  g('Mass number', 'The number of protons plus neutrons in one atom.', 1, { eq: 'mass number = protons + neutrons' });
+  g('Isotope', 'Atoms of the same element with different numbers of neutrons, so different mass numbers (carbon-12, carbon-14).', 1);
+  g('Isotope symbol', 'Shows the mass number on top and the atomic number on the bottom, left of the symbol. Also written as a name, like chlorine-35.', 1, { also: 'nuclear symbol notation' });
+  g('Average atomic mass', 'The weighted average of all of an element’s isotopes. The mass on the periodic table.', 1, { a: 1, eq: 'average = (mass₁ × decimal₁) + (mass₂ × decimal₂) + …' });
+  g('Percent abundance', 'How common an isotope is, out of all the atoms of that element. Change it to a decimal before you multiply.', 1, { a: 1 });
+  g('Filtration', 'Separating a solid that doesn’t dissolve from a liquid by pouring it through filter paper.', 1);
+  g('Evaporation', 'Heating a solution so the liquid turns to gas and leaves the dissolved solid behind.', '1,3');
+  g('Distillation', 'Separating liquids by boiling point: boil it, then cool the gas back into a liquid somewhere else.', 1);
+  g('Magnetic separation', 'Pulling out a magnetic material (like iron) with a magnet.', 1);
+  g('States of matter', 'Solid (fixed shape and volume), liquid (fixed volume, takes the container’s shape), gas (fills the whole container).', '1,5,9', { also: 'solid liquid gas' });
+  /* ---------- Unit 2: Periodic Table & Ions ---------- */
+  g('Periodic table', 'All the elements in order of atomic number, arranged in rows (periods) and columns (groups).', 2);
+  g('Period', 'A row across the periodic table. Atoms in the same period have the same number of electron rings (shells).', 2, { also: 'row' });
+  g('Group', 'A column down the periodic table. Elements in a group have the same valence electrons, so they act alike. Also called a family.', 2, { also: 'family column' });
+  g('Metal', 'Left of the staircase. Shiny, conducts heat and electricity, malleable. Loses electrons to make + ions.', '2,4');
+  g('Nonmetal', 'Right of the staircase (plus H). Dull, brittle, does not conduct. Gains electrons to make − ions.', '2,4');
+  g('Metalloid', 'Along the staircase (B, Si, Ge, As, Sb, Te). Has some properties of metals and some of nonmetals.', 2, { also: 'semimetal staircase' });
+  g('Alkali metals', 'Group 1 (not H). 1 valence electron, form +1 ions, very reactive.', 2);
+  g('Alkaline earth metals', 'Group 2. 2 valence electrons, form +2 ions.', 2);
+  g('Transition metals', 'Groups 3–12 in the middle. Many can make more than one charge, so their names use Roman numerals.', '2,4');
+  g('Halogens', 'Group 17. 7 valence electrons, form −1 ions, very reactive nonmetals. All are diatomic (F₂, Cl₂, Br₂, I₂).', '2,5');
+  g('Noble gases', 'Group 18. Full outer shell (8 valence electrons, He has 2), so they almost never react.', 2);
+  g('Valence electrons', 'The electrons in the outer ring (shell). They decide how an atom bonds. Main groups: the last digit of the group number.', '2,3', { also: 'outer shell' });
+  g('Octet rule', 'Atoms gain, lose or share electrons to get 8 in their outer shell (H and He want 2).', '2,3');
+  g('Ion', 'An atom (or group of atoms) with a charge because it gained or lost electrons.', '2,4');
+  g('Cation', 'A positive ion. Made when an atom LOSES electrons. Metals make cations (Na⁺, Ca²⁺).', '2,4', { also: 'positive ion' });
+  g('Anion', 'A negative ion. Made when an atom GAINS electrons. Nonmetals make anions (Cl⁻, O²⁻). Names end in -ide.', '2,4', { also: 'negative ion' });
+  g('Ion charge', 'Protons minus electrons. Lose electrons → positive. Gain electrons → negative.', 2, { eq: 'charge = protons − electrons' });
+  g('Bohr model', 'A drawing of an atom with the nucleus in the middle and electrons on rings: 2 on the first, then 8, then 8.', 2, { also: 'rings shells' });
+  g('Atomic radius', 'The size of an atom. Gets smaller across a period (more protons pull harder) and bigger down a group (more rings).', 2, { also: 'trend size' });
+  g('Electronegativity', 'How strongly an atom pulls on shared electrons. Goes up across a period and up a group. Fluorine is the highest.', '2,3', { also: 'trend' });
+  g('Ionization energy', 'The energy needed to remove an electron. Goes up across a period and up a group.', 2, { also: 'trend' });
+  g('Reactivity', 'How easily an element reacts. Metals: more reactive going down a group. Nonmetals: more reactive going up.', '2,5');
+  g('Nuclear charge', 'The pull of the protons in the nucleus. More protons = a stronger pull on the electrons.', 2, { a: 1 });
+  g('Shielding', 'Inner electrons block some of the nucleus’s pull on the outer electrons. More rings = more shielding.', 2, { a: 1 });
+  g('Coulomb’s law', 'Opposite charges attract. Bigger charges pull harder; more distance makes the pull weaker.', '2,4', { a: 1, eq: 'F = k · q₁ · q₂ ÷ d²', also: 'coulombs law force' });
+  g('Electron configuration', 'Where all of an atom’s electrons are, sublevel by sublevel, like 1s² 2s² 2p⁶ 3s¹.', 2, { a: 1, also: 'config' });
+  g('Sublevel', 'A part of an energy level: s holds 2 electrons, p holds 6, d holds 10, f holds 14.', 2, { a: 1, also: 's p d f' });
+  g('Orbital', 'A space that holds up to 2 electrons. Drawn as a box with arrows.', 2, { a: 1 });
+  g('Aufbau principle', 'Electrons fill the lowest-energy sublevels first: 1s, 2s, 2p, 3s, 3p, 4s, 3d, 4p …', 2, { a: 1, also: 'filling order ladder diagonal' });
+  g('Noble gas shorthand', 'Write the noble gas before the element in brackets, then the rest: Na = [Ne] 3s¹.', 2, { a: 1, also: 'abbreviated configuration' });
+  g('Ground state', 'An atom with all its electrons in the lowest energy levels they can be in.', 2, { a: 1 });
+  g('Excited state', 'An atom with an electron bumped up to a higher energy level (by heat or electricity).', 2, { a: 1 });
+  g('Flame test', 'Heating a metal in a flame makes electrons jump up and fall back, giving off light. Each metal glows its own color.', 2, { a: 1 });
+  /* ---------- Unit 3: Covalent Compounds ---------- */
+  g('Covalent bond', 'Two nonmetal atoms SHARE a pair of electrons.', 3, { also: 'molecular' });
+  g('Molecule', 'A group of atoms held together by covalent bonds (H₂O, CO₂).', 3);
+  g('Molecular formula', 'The real number of each atom in one molecule (C₆H₁₂O₆).', '3,6', { a: 1 });
+  g('Covalent prefixes', 'Used to name covalent compounds: mono-1, di-2, tri-3, tetra-4, penta-5, hexa-6, hepta-7, octa-8, nona-9, deca-10. Skip mono- on the first element.', 3, { also: 'mono di tri tetra penta hexa naming' });
+  g('Lewis structure', 'A drawing of a molecule with every valence electron shown as dots (lone pairs) or lines (bonds).', 3, { also: 'dot structure electron dot' });
+  g('Lone pair', 'A pair of valence electrons that is not shared in a bond.', 3, { also: 'unshared pair' });
+  g('Bonding pair', 'A pair of electrons shared between two atoms. Drawn as a line.', 3);
+  g('Single, double and triple bonds', 'Sharing 1, 2 or 3 pairs of electrons. Use a double or triple bond when there aren’t enough electrons to give every atom an octet.', 3);
+  g('Central atom', 'The atom in the middle of a Lewis structure. Usually the one that can make the most bonds (never H).', 3);
+  g('VSEPR theory', 'Electron groups around the central atom push as far apart as they can. This decides the shape.', 3, { also: 'shape' });
+  g('Linear', 'Atoms in a straight line, 180°. Two groups around the center (CO₂).', 3, { also: 'shape' });
+  g('Bent', 'A V shape, about 105°. Two bonds and two lone pairs on the center (H₂O).', 3, { also: 'shape' });
+  g('Trigonal planar', 'A flat triangle, 120°. Three groups and no lone pairs on the center (BF₃).', 3, { also: 'shape' });
+  g('Trigonal pyramidal', 'A short pyramid, about 107°. Three bonds and one lone pair on the center (NH₃).', 3, { also: 'shape' });
+  g('Tetrahedral', 'Four bonds pointing to the corners of a pyramid, 109.5° (CH₄).', 3, { also: 'shape' });
+  g('Expanded octet', 'A central atom from period 3 or below with more than 8 electrons around it (PCl₅, SF₆).', 3, { a: 1 });
+  g('Trigonal bipyramidal', 'Five groups around the center: three around the middle (120°) and one above and below (90°) (PCl₅).', 3, { a: 1, also: 'shape' });
+  g('Octahedral', 'Six groups around the center, all at 90° (SF₆).', 3, { a: 1, also: 'shape' });
+  g('Nonpolar covalent bond', 'Electrons are shared equally. Electronegativity difference less than 0.4.', 3);
+  g('Polar covalent bond', 'Electrons are shared unequally. Difference 0.4 to 1.7. The more electronegative atom is δ−.', 3);
+  g('Electronegativity difference', 'Bigger minus smaller. It tells the bond type.', '3,4', { eq: 'difference = bigger EN − smaller EN', also: 'polarity bond type 0.4 1.7' });
+  g('Partial charge (δ+ and δ−)', 'The slightly negative end (δ−) of a polar bond is the atom that pulls harder; the other end is δ+.', 3, { also: 'delta' });
+  g('Dipole', 'A molecule or bond with a + end and a − end. The arrow points toward the δ− end.', 3);
+  g('Polar molecule', 'A molecule with an uneven pull, so one side is a little negative. Lone pairs on the center or different outer atoms usually make it polar.', 3, { a: 0 });
+  g('Intermolecular forces (IMF)', 'Attractions BETWEEN molecules. Stronger IMF = higher boiling point and slower evaporation.', 3, { also: 'imf' });
+  g('London dispersion forces', 'The weakest IMF. Every molecule has them. The only IMF in nonpolar molecules. Bigger molecules have more.', 3, { also: 'imf' });
+  g('Dipole-dipole forces', 'The δ+ end of one polar molecule attracts the δ− end of another.', 3, { also: 'imf' });
+  g('Hydrogen bonding', 'The strongest IMF: H bonded to N, O or F attracts a lone pair on another molecule (water).', 3, { also: 'imf' });
+  g('Boiling point', 'The temperature where a liquid turns to gas. Stronger IMF = higher boiling point.', '3,4');
+  g('Vapor pressure', 'How much a liquid evaporates into the space above it. Weaker IMF = higher vapor pressure.', 3, { a: 1 });
+  g('Surface tension', 'How strongly the top layer of a liquid holds together (water beads up). Stronger IMF = more surface tension.', 3, { a: 1 });
+  g('Viscosity', 'How thick a liquid is, how slowly it pours (honey). Stronger IMF = more viscous.', 3, { a: 1 });
+  g('Cohesion', 'Molecules of the SAME liquid sticking to each other.', 3, { a: 1 });
+  g('Adhesion', 'Molecules of a liquid sticking to a DIFFERENT surface (water on glass).', 3, { a: 1 });
+  g('Capillary action', 'A liquid climbing up a thin tube because adhesion pulls it up the walls.', 3, { a: 1 });
+  /* ---------- Unit 4: Ionic & Metallic Bonding ---------- */
+  g('Ionic bond', 'A metal GIVES electrons to a nonmetal. The + and − ions attract. Electronegativity difference over 1.7.', 4);
+  g('Formula unit', 'The smallest ratio of ions in an ionic compound (NaCl is 1 Na⁺ for every 1 Cl⁻).', 4);
+  g('Crystal lattice', 'The repeating pattern of + and − ions in an ionic solid.', 4);
+  g('Criss-cross method', 'To write an ionic formula, the size of each ion’s charge becomes the other ion’s subscript. Reduce if you can. The charges must add to zero.', 4, { also: 'ionic formula crisscross cancel charges' });
+  g('Polyatomic ion', 'A group of atoms that act as one ion: NO₃⁻ nitrate, SO₄²⁻ sulfate, OH⁻ hydroxide, NH₄⁺ ammonium… Keep it in ( ) if you need more than one.', '4,6');
+  g('-ide, -ate and -ite', 'A one-element anion ends in -ide (chloride). Polyatomic ions with oxygen end in -ate (nitrate, NO₃⁻) or -ite with one less O (nitrite, NO₂⁻).', 4, { also: 'ide ate ite naming' });
+  g('Roman numerals in names', 'Show the charge of a transition metal: iron(III) = Fe³⁺, copper(II) = Cu²⁺.', 4, { also: 'stock system' });
+  g('Metallic bond', 'Metal atoms share a “sea” of electrons that move freely around + metal ions.', 4);
+  g('Sea of electrons', 'The free-moving electrons in a metal. They let metals conduct and bend without breaking.', 4);
+  g('Malleable', 'Can be hammered into thin sheets without breaking. Metals are malleable.', 4);
+  g('Ductile', 'Can be pulled into a wire. Metals are ductile.', 4);
+  g('Brittle', 'Shatters when hit. Ionic solids are brittle: shifting a layer puts like charges next to each other.', 4);
+  g('Conductivity', 'Letting electricity flow. Metals conduct as solids. Ionic compounds conduct only when melted or dissolved (ions free to move).', '4,6');
+  g('Melting point', 'The temperature where a solid turns liquid. Ionic compounds: very high. Molecular: low.', 4);
+  g('Alloy', 'A mixture of metals melted together (brass, steel).', 4);
+  /* ---------- Unit 5: Chemical Reactions ---------- */
+  g('Chemical equation', 'Shows a reaction with formulas: reactants → products.', 5);
+  g('Reactant', 'A substance you start with. On the LEFT of the arrow.', 5);
+  g('Product', 'A substance that is made. On the RIGHT of the arrow.', 5);
+  g('Yields', 'The arrow (→). It means “makes” or “produces.”', 5, { also: 'arrow' });
+  g('Coefficient', 'The big number in front of a formula. It tells how many molecules or units. It multiplies every atom in the formula.', '5,7');
+  g('Subscript', 'The small number after a symbol. It tells how many atoms of that element are in one formula. Never change it to balance.', '4,5');
+  g('Law of Conservation of Mass', 'Atoms are not made or destroyed in a reaction, so mass before = mass after. Every element has the same count on both sides.', 5, { also: 'conservation of matter' });
+  g('Balanced equation', 'An equation with the same number of each kind of atom on both sides. Balance by changing coefficients only.', 5);
+  g('Diatomic elements', 'Elements that exist as two-atom molecules by themselves: H₂, N₂, O₂, F₂, Cl₂, Br₂, I₂.', '3,5', { also: 'honclbrif brinclhof' });
+  g('States in equations', '(s) solid, (l) liquid, (g) gas, (aq) aqueous = dissolved in water.', 5, { also: 'state symbols s l g aq' });
+  g('Aqueous (aq)', 'Dissolved in water.', '5,6');
+  g('Precipitate', 'A solid that forms when two solutions are mixed. Written with (s).', '5,6');
+  g('Word equation', 'A reaction written in words (“sodium plus chlorine yields sodium chloride”). Turn it into formulas, then balance.', 5);
+  g('Synthesis', 'Two or more things combine into one product.', 5, { eq: 'A + B → AB', also: 'combination' });
+  g('Decomposition', 'One compound breaks apart into simpler substances.', 5, { eq: 'AB → A + B' });
+  g('Single replacement', 'An element swaps places with one part of a compound.', 5, { eq: 'A + BC → AC + B', also: 'single displacement' });
+  g('Double replacement', 'Two compounds swap partners. Often makes a precipitate, a gas or water.', 5, { eq: 'AB + CD → AD + CB', also: 'double displacement' });
+  g('Combustion', 'A fuel burns in oxygen. Hydrocarbons make carbon dioxide and water.', 5, { eq: 'CₓHᵧ + O₂ → CO₂ + H₂O', also: 'burning' });
+  g('Activity series', 'A list of metals (and halogens) from most to least reactive. An element can replace only one BELOW it in the list.', 5);
+  g('Solubility rules', 'Tell which ionic compounds dissolve in water. Nitrates and Group 1 compounds always dissolve. The one that doesn’t dissolve is the precipitate.', '5,6');
+  g('No reaction (NR)', 'What you write when a single replacement can’t happen (the element is less active).', 5);
+  /* ---------- Unit 6: Solutions & Moles ---------- */
+  g('Solution', 'A homogeneous mixture: one substance dissolved evenly in another.', 6);
+  g('Solute', 'The substance that gets dissolved (usually the smaller amount).', 6);
+  g('Solvent', 'The substance that does the dissolving (usually the bigger amount). Water is the “universal solvent.”', 6);
+  g('Like dissolves like', 'Polar and ionic substances dissolve in polar solvents (water). Nonpolar dissolves in nonpolar (oil).', 6);
+  g('Electrolyte', 'A substance that makes ions in water, so the solution conducts electricity. Strong: lots of ions. Weak: a few. Nonelectrolyte: none (sugar).', 6, { also: 'strong weak nonelectrolyte' });
+  g('Dissolving equation', 'Shows an ionic compound splitting into its ions in water. Polyatomic ions stay together.', 6, { eq: 'CaCl₂(s) → Ca²⁺(aq) + 2 Cl⁻(aq)', also: 'dissociation' });
+  g('Solubility', 'The most solute that can dissolve in an amount of solvent at a given temperature (often g per 100 g water).', 6);
+  g('Solubility curve', 'A graph of solubility vs. temperature. Most solids dissolve more when hotter; gases dissolve less.', 6);
+  g('Saturated', 'Holding the most solute it can at that temperature. A point ON the solubility curve.', 6);
+  g('Unsaturated', 'Holding less than it could: more solute can still dissolve. BELOW the curve.', 6);
+  g('Supersaturated', 'Holding more than it normally could (made by cooling slowly). ABOVE the curve. Unstable.', 6);
+  g('Concentrated', 'Lots of solute in the solution.', '6,8');
+  g('Dilute', 'A little solute in the solution. To dilute = add more solvent.', '6,8');
+  g('Dilution', 'Adding water to make a solution weaker. The moles of solute stay the same.', 6, { eq: 'M₁V₁ = M₂V₂' });
+  g('Mole (mol)', 'A counting number for particles, like a dozen: 1 mole = 6.02 × 10²³ particles.', '6,7');
+  g('Avogadro’s number', 'The number of particles in one mole.', 6, { eq: '6.02 × 10²³ particles = 1 mol', also: 'avogadros' });
+  g('Molar mass', 'The mass of one mole of a substance, in g/mol. Add the atomic masses of every atom in the formula.', '6,7', { also: 'formula mass gram formula mass' });
+  g('Grams ⇄ moles', 'Grams to moles: divide by the molar mass. Moles to grams: multiply.', '6,7', { eq: 'mol = g ÷ molar mass', also: 'grams to moles conversion' });
+  g('Moles ⇄ particles', 'Moles to particles: multiply by 6.02 × 10²³. Particles to moles: divide.', 6, { eq: 'particles = mol × 6.02 × 10²³' });
+  g('Molarity (M)', 'Concentration: moles of solute per liter of SOLUTION. Change mL to L first.', '6,8', { eq: 'M = mol ÷ L', also: 'molar concentration' });
+  g('Volumetric flask', 'A flask with one line that marks an exact volume. Put the solute in, then add water up to the line.', 6);
+  g('Chromatography', 'Separating the parts of a mixture (like ink colors) by how far each travels up paper with a solvent.', 6);
+  g('Percent composition', 'The percent of a compound’s mass that comes from each element.', 6, { a: 1, eq: '% = mass of element in 1 mol ÷ molar mass × 100' });
+  g('Empirical formula', 'The simplest whole-number ratio of atoms (CH₂O). Percent → grams → moles → ÷ smallest → × to whole numbers.', 6, { a: 1 });
+  /* ---------- Unit 7: Stoichiometry ---------- */
+  g('Stoichiometry', 'Using a balanced equation to find how much of one substance goes with another.', 7, { also: 'stoich' });
+  g('Mole ratio', 'The ratio of coefficients in the balanced equation. Put what you WANT on top.', 7, { eq: 'mol B = mol A × (coef B ÷ coef A)' });
+  g('Mole bridge', 'Grams to grams: you can only cross with moles.', 7, { eq: 'g A → ÷ molar mass → mol A → × ratio → mol B → × molar mass → g B', also: 'grams to grams' });
+  g('Theoretical yield', 'The amount of product the math says you should make.', 7);
+  g('Actual yield', 'The amount of product you really collect in the lab (usually less).', 7);
+  g('Percent yield', 'How close you got to the theoretical yield.', 7, { eq: '% yield = actual ÷ theoretical × 100' });
+  g('Limiting reactant', 'The reactant that runs out first and stops the reaction. Find it with moles ÷ coefficient: the smallest number runs out first.', 7, { a: 1 });
+  g('Excess reactant', 'The reactant that is left over when the reaction stops.', 7, { a: 1 });
+  g('Endothermic', 'Takes IN heat. The surroundings feel cold. ΔH is positive. Products higher on the energy diagram.', 7, { also: 'endo' });
+  g('Exothermic', 'Gives OFF heat. The surroundings feel warm. ΔH is negative. Products lower on the energy diagram.', 7, { also: 'exo' });
+  g('Enthalpy change (ΔH)', 'The heat taken in (+) or given off (−) by a reaction, in kJ, for the coefficients as written.', 7, { eq: 'heat = mol × (ΔH ÷ coefficient)', also: 'delta h kj' });
+  g('Energy diagram', 'A graph of energy during a reaction: reactants, a hill (activation energy), then products.', 7);
+  /* ---------- Unit 8: Acids & Bases ---------- */
+  g('Acid', 'Makes H⁺ (H₃O⁺) ions in water. Sour, pH below 7, turns blue litmus red. Formula usually starts with H.', 8);
+  g('Base', 'Makes OH⁻ ions in water. Bitter, slippery, pH above 7, turns red litmus blue. Formula often ends in OH.', 8);
+  g('Neutral', 'pH 7: [H⁺] and [OH⁻] are equal (pure water).', 8);
+  g('pH', 'How acidic a solution is, from 0 to 14. Each step is 10 times. Below 7 acid, 7 neutral, above 7 base.', 8, { eq: 'pH = −log[H⁺]', also: 'ph scale' });
+  g('pOH', 'Like pH, but for OH⁻.', 8, { eq: 'pOH = −log[OH⁻]' });
+  g('pH + pOH', 'They always add to 14.', 8, { eq: 'pH + pOH = 14' });
+  g('[H⁺] from pH', 'Go backward from pH to the concentration of H⁺.', 8, { eq: '[H⁺] = 10⁻ᵖᴴ', also: 'antilog concentration' });
+  g('Hydronium ion (H₃O⁺)', 'What H⁺ really is in water: H⁺ attached to a water molecule.', 8);
+  g('Strong acid or base', 'Breaks apart completely into ions in water (HCl, HNO₃, H₂SO₄, NaOH, KOH).', 8);
+  g('Weak acid or base', 'Only a little of it breaks into ions (acetic acid in vinegar, ammonia).', 8);
+  g('Neutralization', 'An acid and a base react to make a salt and water.', 8, { eq: 'acid + base → salt + water' });
+  g('Salt', 'An ionic compound made from the + ion of a base and the − ion of an acid (NaCl).', 8);
+  g('Titration', 'Adding a base of known molarity to an acid (or the reverse) until it is just neutralized, to find an unknown concentration.', 8, { eq: 'MₐVₐ = M_bV_b' });
+  g('Indicator', 'A dye that changes color with pH: litmus, phenolphthalein (pink in base), universal indicator.', 8, { also: 'litmus phenolphthalein' });
+  g('Brønsted-Lowry acid and base', 'An acid GIVES AWAY an H⁺. A base TAKES an H⁺.', 8, { a: 1, also: 'bronsted lowry proton donor acceptor' });
+  g('Conjugate base', 'What an acid becomes after it gives away H⁺: one less H, charge 1 lower (HCl → Cl⁻).', 8, { a: 1 });
+  g('Conjugate acid', 'What a base becomes after it takes H⁺: one more H, charge 1 higher (NH₃ → NH₄⁺).', 8, { a: 1 });
+  g('Conjugate acid–base pair', 'The same substance with and without one H⁺ (HCl and Cl⁻). One is on each side of the equation.', 8, { a: 1 });
+  /* ---------- Unit 9: Gas Laws ---------- */
+  g('Kinetic molecular theory', 'Gas particles are always moving, far apart, and barely attract. Hotter = faster. Their hits on the walls make pressure.', 9, { also: 'kmt gas particles' });
+  g('Pressure', 'The push of gas particles hitting the walls of their container. More hits = more pressure.', 9);
+  g('Pressure units', 'atm, kPa or mmHg.', 9, { eq: '1 atm = 101.3 kPa = 760 mmHg', also: 'atm kpa mmhg torr' });
+  g('Temperature', 'How fast the particles are moving. Gas laws need kelvin.', 9);
+  g('Kelvin', 'The temperature scale for gas laws. 0 K is absolute zero.', 9, { eq: 'K = °C + 273', also: 'celsius convert' });
+  g('Absolute zero', '0 K (−273 °C): the coldest possible temperature, where particles would stop moving.', 9);
+  g('Compressible', 'Can be squeezed into a smaller space. Gases are, because there is lots of empty space between particles.', 9);
+  g('Direct relationship', 'Both go up together (or down together). Graph: a straight line going up. The ratio stays the same.', 9, { eq: 'y ÷ x stays the same' });
+  g('Inverse relationship', 'One goes up while the other goes down. Graph: a curve going down. The product stays the same.', 9, { eq: 'x × y stays the same', also: 'indirect' });
+  g('Boyle’s law', 'Pressure and volume are inverse (same temperature).', 9, { eq: 'P₁V₁ = P₂V₂', also: 'boyles pv' });
+  g('Charles’s law', 'Volume and temperature (K) are direct (same pressure).', 9, { eq: 'V₁ ÷ T₁ = V₂ ÷ T₂', also: 'charles v/t vt' });
+  g('Gay-Lussac’s law', 'Pressure and temperature (K) are direct (same volume).', 9, { eq: 'P₁ ÷ T₁ = P₂ ÷ T₂', also: 'gay lussac p/t pt' });
+  g('Combined gas law', 'Pressure, volume and temperature all change.', 9, { eq: 'P₁V₁ ÷ T₁ = P₂V₂ ÷ T₂', also: 'pv/t pvt' });
+  g('Ideal gas law', 'Connects pressure, volume, moles and temperature. Use L, atm, mol and K.', 9, { a: 1, eq: 'PV = nRT  (R = 0.0821 L·atm/mol·K)' });
+  g('STP', 'Standard temperature and pressure: 0 °C (273 K) and 1 atm.', 9, { a: 1, also: 'standard temperature pressure' });
+  g('Molar volume', 'At STP, one mole of ANY gas takes up 22.4 L.', 9, { a: 1, eq: '1 mol = 22.4 L at STP' });
+  g('Dalton’s law', 'In a mixture, each gas adds its own pressure.', 9, { a: 1, eq: 'P_total = P₁ + P₂ + P₃ + …', also: 'daltons' });
+  g('Partial pressure', 'The pressure one gas in a mixture pushes on its own.', 9, { a: 1 });
+
+  var UN = { 1: 'Atoms & Matter', 2: 'Periodic Table & Ions', 3: 'Covalent Compounds', 4: 'Ionic & Metallic', 5: 'Chemical Reactions', 6: 'Solutions & Moles', 7: 'Stoichiometry', 8: 'Acids & Bases', 9: 'Gas Laws' };
+  function norm(s) {
+    return String(s).replace(/<[^>]+>/g, '').replace(/[₀-₉]/g, function (c) { return String(c.charCodeAt(0) - 8320); }).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, function (c) { return String('⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)); })
+      .normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’']/g, '').toLowerCase();
+  }
+  function key(t) { return norm(t).replace(/^[^a-z]+/, ''); }
+  G.sort(function (a, b) { return key(a.t) < key(b.t) ? -1 : key(a.t) > key(b.t) ? 1 : 0; });
+  G.forEach(function (e) { e.k = key(e.t); e.s = norm(e.t + ' ' + e.d + ' ' + e.eq + ' ' + e.also); });
+  var box, q = '', unit = 0, onlyEq = false;
+  function esc(s) { return s.replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+  function hi(text, words) {
+    if (!words.length) return text;
+    var out = text;
+    words.forEach(function (w) { if (w.length < 2) return; var re = new RegExp('(' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig'); out = out.replace(re, '<mark>$1</mark>'); });
+    return out;
+  }
+  function list() {
+    var words = norm(q).split(/\s+/).filter(Boolean);
+    var rows = G.filter(function (e) { return (!unit || e.u.indexOf(unit) >= 0) && (!onlyEq || e.eq) && words.every(function (w) { return e.s.indexOf(w) >= 0; }); });
+    if (words.length) rows.sort(function (a, b) { var ta = words.some(function (w) { return a.k.indexOf(w) === 0; }) ? 0 : norm(a.t).indexOf(words[0]) >= 0 ? 1 : 2, tb = words.some(function (w) { return b.k.indexOf(w) === 0; }) ? 0 : norm(b.t).indexOf(words[0]) >= 0 ? 1 : 2; return ta - tb || (a.k < b.k ? -1 : 1); });
+    var h = '', last = '';
+    rows.forEach(function (e) {
+      var L = e.k.charAt(0).toUpperCase();
+      if (!words.length && L !== last) { h += '<div class="gl-letter" id="gl-' + L + '">' + L + '</div>'; last = L; }
+      h += '<div class="gl-item"><div class="gl-term">' + hi(e.t, words) + (e.a ? ' <span class="acc">⚡ Accel</span>' : '') + '</div><div class="gl-def">' + hi(e.d, words) + '</div>' +
+        (e.eq ? '<div class="gl-eq">' + e.eq.replace(/_([a-z]+)/g, '<sub>$1</sub>') + '</div>' : '') +
+        '<div class="gl-units">' + e.u.map(function (u) { return '<a href="#/unit/' + u + '" data-go>Unit ' + u + ': ' + UN[u] + '</a>'; }).join('') + '</div></div>';
+    });
+    if (!rows.length) h = '<p class="gl-none">No match for “' + esc(q) + '”. Try a shorter word, or a different spelling.</p>';
+    box.querySelector('.gl-list').innerHTML = h;
+    box.querySelector('.gl-count').textContent = rows.length + (rows.length === 1 ? ' entry' : ' entries');
+    var have = {}; rows.forEach(function (e) { have[e.k.charAt(0).toUpperCase()] = 1; });
+    box.querySelectorAll('[data-l]').forEach(function (b) { b.disabled = !!words.length || !have[b.dataset.l]; });
+  }
+  function chips() {
+    return '<div class="chips gl-chips"><button class="chipbtn' + (!unit && !onlyEq ? ' on' : '') + '" data-u="0">All units</button>' +
+      Object.keys(UN).map(function (u) { return '<button class="chipbtn' + (unit === +u ? ' on' : '') + '" data-u="' + u + '">Unit ' + u + '</button>'; }).join('') +
+      '<button class="chipbtn' + (onlyEq ? ' on' : '') + '" data-eqonly>🟰 Equations only</button></div>';
+  }
+  function open(start) {
+    if (!box) {
+      box = document.createElement('div');
+      box.className = 'pt-modal gl-modal';
+      box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Glossary');
+      box.innerHTML = '<div class="pt-panel gl-panel"><div class="gl-top"><div class="pt-head"><h2>📖 Glossary</h2><span class="gl-count"></span><button class="pt-x" aria-label="Close">✕</button></div>' +
+        '<input class="gl-search" type="search" placeholder="Search: molarity, ΔH, PV…" aria-label="Search the glossary" autocomplete="off">' +
+        '<div class="gl-chipwrap"></div><div class="gl-az">' + 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(function (L) { return '<button data-l="' + L + '">' + L + '</button>'; }).join('') + '</div></div><div class="gl-list"></div></div>';
+      document.body.appendChild(box);
+      var inp = box.querySelector('.gl-search');
+      inp.addEventListener('input', function () { q = inp.value; list(); box.querySelector('.gl-list').scrollTop = 0; });
+      box.addEventListener('click', function (ev) {
+        var t = ev.target;
+        if (t === box || t.closest('.pt-x')) return close();
+        if (t.closest('[data-go]')) return close();
+        var u = t.closest('[data-u]');
+        if (u) { unit = +u.dataset.u; onlyEq = false; box.querySelector('.gl-chipwrap').innerHTML = chips(); return list(); }
+        if (t.closest('[data-eqonly]')) { onlyEq = !onlyEq; unit = 0; box.querySelector('.gl-chipwrap').innerHTML = chips(); return list(); }
+        var l = t.closest('[data-l]');
+        if (l) { var tgt = box.querySelector('#gl-' + l.dataset.l); if (tgt) tgt.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+      });
+    }
+    if (start && start.unit != null) { unit = start.unit; onlyEq = false; }
+    box.querySelector('.gl-chipwrap').innerHTML = chips();
+    list();
+    box.classList.add('show');
+    document.body.style.overflow = 'hidden';
+    var i = box.querySelector('.gl-search'); if (i && !/Mobi|Android/i.test(navigator.userAgent)) i.focus();
+  }
+  function close() { if (box) box.classList.remove('show'); document.body.style.overflow = ''; }
+  addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && box && box.classList.contains('show')) close(); });
+  C.glOpen = open;
+  C.GLOSSARY = G;
+})();

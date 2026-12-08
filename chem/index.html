@@ -85,8 +85,20 @@ h2{margin:0;font-size:20px}
 .acard .ap{font-size:13px;color:var(--mute)}
 .acard .btn{align-self:flex-start;margin-top:auto;text-decoration:none}
 /* periodic table */
+.glbtn{border-color:var(--purple);background:rgba(166,133,242,.1);color:var(--purple);margin-right:10px}.glbtn:hover{background:var(--purple);color:#140b2e}.ptbtn.glbtn+.ptbtn{margin-left:0}
+.gl-panel{max-width:860px;padding-top:0}.gl-top{position:sticky;top:-14px;background:var(--bg);z-index:2;padding:14px 0 8px;border-bottom:1px solid var(--line)}
+.gl-top .pt-head{gap:12px}.gl-count{color:var(--mute);font-size:14px;margin-left:auto;margin-right:8px}
+.gl-search{width:100%;box-sizing:border-box;font-size:19px;padding:12px 16px;border-radius:12px;border:2px solid var(--purple);background:var(--card);color:var(--ink);margin:4px 0 8px}
+.gl-chips{margin:0 0 6px}.gl-az{display:flex;flex-wrap:wrap;gap:3px}.gl-az button{width:28px;height:28px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;cursor:pointer;padding:0}.gl-az button:disabled{opacity:.25;cursor:default}
+.gl-letter{font-size:26px;font-weight:900;color:var(--purple);margin:18px 0 4px;border-bottom:2px solid var(--line);scroll-margin-top:230px}
+.gl-item{padding:10px 4px;border-bottom:1px solid #ffffff14}.gl-term{font-size:19px;font-weight:900}.gl-def{margin:3px 0;line-height:1.45}
+.gl-eq{display:inline-block;font-size:18px;font-weight:800;color:var(--yellow);background:rgba(245,197,55,.1);border:1px solid rgba(245,197,55,.4);border-radius:8px;padding:4px 12px;margin:4px 0}
+.gl-units{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.gl-units a{font-size:12.5px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:2px 10px;text-decoration:none}.gl-units a:hover{color:var(--ink);border-color:var(--purple)}
+.gl-item mark{background:rgba(245,197,55,.35);color:inherit;border-radius:3px}.gl-none{color:var(--mute);padding:20px 0}
+.btn.glu{margin-top:8px;border-color:var(--purple);color:var(--accentink)}
+@media (max-width:520px){.glbtn{margin-right:6px}.gl-letter{scroll-margin-top:175px}.chips.gl-chips,.gl-az{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.gl-chips .chipbtn,.gl-az button{flex:none}.gl-search{font-size:17px;padding:10px 12px}.gl-top .pt-head h2{font-size:20px}}
 .pt-modal{position:fixed;inset:0;background:rgba(6,7,18,.78);z-index:40;display:none;align-items:flex-start;justify-content:center;padding:14px;overflow:auto}
-.pt-modal.show{display:flex}
+.pt-modal.show{display:flex;z-index:1000}
 .pt-panel{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px 16px;width:100%;max-width:1180px}
 .pt-head{display:flex;align-items:center;margin-bottom:8px}
 .pt-x{margin-left:auto;border:none;background:var(--card2);color:var(--ink);width:40px;height:40px;border-radius:50%;font-size:18px}
@@ -336,7 +348,7 @@ h2{margin:0;font-size:20px}
 </style>
 </head>
 <body>
-<header><a href="#/"><img class="hdrlogo" src="img/chem.png?v=3" alt=""><span><h1>Chemistry Practice</h1><span class="sub">Step-by-step help for Chem Prep</span></span></a><button class="ptbtn" id="ptBtn"><b>🧪</b><span>Periodic Table</span></button></header>
+<header><a href="#/"><img class="hdrlogo" src="img/chem.png?v=3" alt=""><span><h1>Chemistry Practice</h1><span class="sub">Step-by-step help for Chem Prep</span></span></a><button class="ptbtn glbtn" id="glBtn"><b>📖</b><span>Glossary</span></button><button class="ptbtn" id="ptBtn"><b>🧪</b><span>Periodic Table</span></button></header>
 <main id="stage"></main>
 <script src="core.js?v=21"></script>
 <script src="balance.js?v=21"></script>
@@ -367,6 +379,7 @@ h2{margin:0;font-size:20px}
 <script src="coulomb.js?v=21"></script>
 <script src="avgmass.js?v=21"></script>
 <script src="eqbasics.js?v=21"></script>
+<script src="glossary.js?v=21"></script>
 
 <script>
 (function () {
@@ -374,6 +387,7 @@ h2{margin:0;font-size:20px}
   var C = window.Chem, stage = document.getElementById('stage');
   var A = { eqbasics: C.ACT_EQBASICS, isotope: C.ACT_ISOTOPE, names: C.ACT_NAMES, matter: C.ACT_MATTER, density: C.ACT_DENSITY, physchem: C.ACT_PHYSCHEM, ionmaker: C.ACT_IONMAKER, trends: C.ACT_TRENDS, bonds: C.ACT_BONDS, lewis: C.ACT_LEWIS, separate: C.ACT_SEPARATE, classify: C.ACT_CLASSIFY, polarity: C.ACT_POLARITY, imf: C.ACT_IMF, rxtypes: C.ACT_RXTYPES, predict: C.ACT_PREDICT, moles: C.ACT_MOLES, solbasics: C.ACT_SOLBASICS, solcurves: C.ACT_SOLCURVES, stoich: C.ACT_STOICH, acids: C.ACT_ACIDS, ph: C.ACT_PH, gases: C.ACT_GASES, econfig: C.ACT_ECONFIG, coulomb: C.ACT_COULOMB, avgmass: C.ACT_AVGMASS };
   document.getElementById('ptBtn').onclick = function () { C.ptOpen(); };
+  document.getElementById('glBtn').onclick = function () { C.glOpen(); };
   var PT = { title: 'Periodic Table', icon: '🗂️', open: true };
   var BAL = { title: 'Balance It!', icon: '⚖️' };
   function actOf(id) { return id === 'balance' ? BAL : id === 'ptable' ? PT : A[id]; }
@@ -455,7 +469,7 @@ h2{margin:0;font-size:20px}
   function unitPage(n) {
     var u = UNITS.filter(function (x) { return x.n === n; })[0];
     if (!u) return home();
-    var h = '<div class="card unithead" style="--uc:' + ucol(u) + '">' + uicon(u) + '<div><a class="back" href="#/">← All units</a><h2>Unit ' + u.n + ': ' + u.name + '</h2><p class="lead">' + u.t + '</p></div></div><div class="acards">';
+    var h = '<div class="card unithead" style="--uc:' + ucol(u) + '">' + uicon(u) + '<div><a class="back" href="#/">← All units</a><h2>Unit ' + u.n + ': ' + u.name + '</h2><p class="lead">' + u.t + '</p><button class="btn glu" data-gl="' + u.n + '">📖 Unit ' + u.n + ' words and equations</button></div></div><div class="acards">';
     u.acts.forEach(function (a) {
       var x = actOf(a[0]), p = prog(a[0]);
       h += '<div class="acard" style="--uc:' + ucol(u) + '"><div class="ah"><span class="ai">' + x.icon + '</span><h3>' + x.title + '</h3><span class="lt">' + a[1] + '</span></div>' +
@@ -467,6 +481,7 @@ h2{margin:0;font-size:20px}
     if (!u.acts.length && !u.soon.length) h += '<div class="acard later"><h3>Coming later</h3><div class="ap">Activities for this unit will show up here before you get to it.</div></div>';
     stage.innerHTML = h + '</div>';
     var b = stage.querySelector('[data-pt]'); if (b) b.onclick = function () { C.ptOpen(); };
+    var gb = stage.querySelector('[data-gl]'); if (gb) gb.onclick = function () { C.glOpen({ unit: n }); };
   }
   var REVIEW = {
     id: 'review', title: 'Semester 1 Final Review', icon: '🎯', blurb: 'A random mix of everything from Units 1–4: matter, changes, density, atoms, ions, trends, naming, Lewis structures and bonding.',
