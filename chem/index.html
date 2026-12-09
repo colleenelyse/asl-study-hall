@@ -350,38 +350,39 @@ h2{margin:0;font-size:20px}
 <body>
 <header><a href="#/"><img class="hdrlogo" src="img/chem.png?v=3" alt=""><span><h1>Chemistry Practice</h1><span class="sub">Step-by-step help for Chem Prep</span></span></a><button class="ptbtn glbtn" id="glBtn"><b>📖</b><span>Glossary</span></button><button class="ptbtn" id="ptBtn"><b>🧪</b><span>Periodic Table</span></button></header>
 <main id="stage"></main>
-<script src="core.js?v=76"></script>
-<script src="balance.js?v=76"></script>
-<script src="isotope.js?v=76"></script>
-<script src="names.js?v=76"></script>
-<script src="matter.js?v=76"></script>
-<script src="density.js?v=76"></script>
-<script src="ptable.js?v=76"></script>
-<script src="physchem.js?v=76"></script>
-<script src="ionmaker.js?v=76"></script>
-<script src="trends.js?v=76"></script>
-<script src="bonds.js?v=76"></script>
-<script src="lewis.js?v=76"></script>
-<script src="separate.js?v=76"></script>
-<script src="classify.js?v=76"></script>
-<script src="polarity.js?v=76"></script>
-<script src="imf.js?v=76"></script>
-<script src="rxtypes.js?v=76"></script>
-<script src="predict.js?v=76"></script>
-<script src="moles.js?v=76"></script>
-<script src="solbasics.js?v=76"></script>
-<script src="solcurves.js?v=76"></script>
-<script src="stoich.js?v=76"></script>
-<script src="acids.js?v=76"></script>
-<script src="ph.js?v=76"></script>
-<script src="gases.js?v=76"></script>
-<script src="econfig.js?v=76"></script>
-<script src="coulomb.js?v=76"></script>
-<script src="avgmass.js?v=76"></script>
-<script src="eqbasics.js?v=76"></script>
-<script src="heat.js?v=76"></script>
-<script src="words.js?v=76"></script>
-<script src="glossary.js?v=76"></script>
+<script src="core.js?v=77"></script>
+<script src="balance.js?v=77"></script>
+<script src="isotope.js?v=77"></script>
+<script src="names.js?v=77"></script>
+<script src="matter.js?v=77"></script>
+<script src="density.js?v=77"></script>
+<script src="ptable.js?v=77"></script>
+<script src="physchem.js?v=77"></script>
+<script src="ionmaker.js?v=77"></script>
+<script src="trends.js?v=77"></script>
+<script src="bonds.js?v=77"></script>
+<script src="lewis.js?v=77"></script>
+<script src="separate.js?v=77"></script>
+<script src="classify.js?v=77"></script>
+<script src="polarity.js?v=77"></script>
+<script src="imf.js?v=77"></script>
+<script src="rxtypes.js?v=77"></script>
+<script src="predict.js?v=77"></script>
+<script src="moles.js?v=77"></script>
+<script src="solbasics.js?v=77"></script>
+<script src="solcurves.js?v=77"></script>
+<script src="stoich.js?v=77"></script>
+<script src="acids.js?v=77"></script>
+<script src="ph.js?v=77"></script>
+<script src="gases.js?v=77"></script>
+<script src="econfig.js?v=77"></script>
+<script src="coulomb.js?v=77"></script>
+<script src="avgmass.js?v=77"></script>
+<script src="eqbasics.js?v=77"></script>
+<script src="heat.js?v=77"></script>
+<script src="words.js?v=77"></script>
+<script src="glossary.js?v=77"></script>
+<script src="polycards.js?v=77"></script>
 
 <script>
 (function () {
@@ -472,7 +473,7 @@ h2{margin:0;font-size:20px}
   function unitPage(n) {
     var u = UNITS.filter(function (x) { return x.n === n; })[0];
     if (!u) return home();
-    var h = '<div class="card unithead" style="--uc:' + ucol(u) + '">' + uicon(u) + '<div><a class="back" href="#/">← All units</a><h2>Unit ' + u.n + ': ' + u.name + '</h2><p class="lead">' + u.t + '</p><div class="uhbtns">' + (u.acts.length > 1 ? '<a class="btn primary" href="#/ureview/' + u.n + '">🎯 Unit ' + u.n + ' Review</a>' : '') + '<a class="btn glu" href="#/words/' + u.n + '">🃏 Unit ' + u.n + ' word quiz</a>' + '<button class="btn glu" data-gl="' + u.n + '">📖 Unit ' + u.n + ' words and equations</button></div></div></div><div class="acards">';
+    var h = '<div class="card unithead" style="--uc:' + ucol(u) + '">' + uicon(u) + '<div><a class="back" href="#/">← All units</a><h2>Unit ' + u.n + ': ' + u.name + '</h2><p class="lead">' + u.t + '</p><div class="uhbtns">' + (u.acts.length > 1 ? '<a class="btn primary" href="#/ureview/' + u.n + '">🎯 Unit ' + u.n + ' Review</a>' : '') + '<a class="btn glu" href="#/words/' + u.n + '">🃏 Unit ' + u.n + ' word quiz</a>' + (u.n === 4 || u.n === 6 ? '<a class="btn glu" href="#/ions">🃏 Polyatomic ion flashcards</a>' : '') + '<button class="btn glu" data-gl="' + u.n + '">📖 Unit ' + u.n + ' words and equations</button></div></div></div><div class="acards">';
     u.acts.forEach(function (a) {
       var x = actOf(a[0]), p = prog(a[0]);
       h += '<div class="acard" style="--uc:' + ucol(u) + '"><div class="ah"><span class="ai">' + x.icon + '</span><h3>' + x.title + '</h3><span class="lt">' + a[1] + '</span></div>' +
@@ -518,6 +519,7 @@ h2{margin:0;font-size:20px}
     window.scrollTo(0, 0);
     if (!p[0]) return home();
     if (p[0] === 'table') { home(); return C.ptOpen(); }
+    if (p[0] === 'ions') return C.pageIons(stage);
     if (p[0] === 'balance') return C.pageBalance(stage, p[1], p[2] == null ? null : parseInt(p[2], 10));
     if (p[0] === 'unit') return unitPage(parseInt(p[1], 10));
     if (p[0] === 'review') return C.activity(stage, REVIEW, 'go');
