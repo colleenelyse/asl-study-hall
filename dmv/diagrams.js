@@ -273,7 +273,7 @@
     s += '<circle cx="270" cy="150" r="12" fill="#d62828" opacity=".25" class="flash"/>';
     s += t(296, 161, 'Lights flashing', 12, 'start', true);
     s += bracketH(60, 270, 196) + t(165, 214, '500 feet: no photos or phone', 13, 'middle', true);
-    s += t(200, 233, 'Can&#8217;t change lanes? Slow down and go carefully.', 12);
+    s += t(200, 233, 'Always slow down. Can&#8217;t change lanes? Slow even more.', 12);
     return svg(400, 240, 'Two-lane highway going one way. A police car with flashing lights is stopped on the right shoulder. A car has moved from the right lane to the left lane to pass it. Within 500 feet: no photos or phone.', s);
   };
 
