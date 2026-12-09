@@ -26,6 +26,43 @@
       why: breakdown(f) };
   }
   /* ---------- molar mass, one element at a time ---------- */
+  /* molar mass, acted out: the atoms of one formula drop onto a scale, one element at a time; the display adds each
+     element's share and a line "2 H × 1.01 = 2.02" joins the list, until the total. 9 s loop. */
+  function weighPic(f) {
+    var p = C.parseFormula(f), W = 320, H = 226, D = 9, h = '', tot = 0, nAll = 0, g0 = 0.5, gd = Math.min(1.5, 5.6 / p.order.length);
+    p.order.forEach(function (e) { nAll += p.atoms[e]; });
+    function k(t) { return (Math.max(0, Math.min(D, t)) / D).toFixed(4); }
+    function an(attr, vals, ts) { return '<animate attributeName="' + attr + '" values="' + vals.join(';') + '" keyTimes="' + ts.map(k).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/>'; }
+    function win(a, b) { return an('opacity', [0, 0, 1, 1, 0, 0], [0, a, a + 0.15, b - 0.01, b, D]); }
+    var sx = 74, panY = 150, cols = 10, sp = 10.5, idx = 0, subs = [0], tEnds = [];
+    /* scale body */
+    h += '<rect x="' + (sx - 70) + '" y="' + (panY + 6) + '" width="140" height="52" rx="8" fill="#2a2f57" stroke="#a4aaca"/><rect x="' + (sx - 46) + '" y="' + (panY + 18) + '" width="92" height="26" rx="4" fill="#0b1f14"/>' +
+      '<rect x="' + (sx - 62) + '" y="' + panY + '" width="124" height="7" rx="2" fill="#a4aaca"/>' +
+      '<text x="' + (sx + 58) + '" y="' + (panY + 36) + '" text-anchor="end" font-size="9" fill="#a4aaca" font-family="system-ui,sans-serif">g</text>';
+    var rows = Math.ceil(nAll / cols);
+    p.order.forEach(function (e, gi) {
+      var n = p.atoms[e], tg = g0 + gi * gd, st = Math.min(0.09, (gd - 0.6) / n), m = parseFloat(C.ptBy[e].m), r = n > 20 ? 4 : 4.6;
+      for (var i = 0; i < n; i++, idx++) {
+        var row = Math.floor(idx / cols), c = idx % cols, inRow = Math.min(cols, nAll - row * cols), x = sx - (inRow - 1) * sp / 2 + c * sp, y = panY - 5 - row * 9.5, tt = tg + i * st;
+        h += '<circle cx="' + x.toFixed(1) + '" cy="' + (y - 90).toFixed(1) + '" r="' + r + '" fill="' + C.col(e) + '" stroke="rgba(0,0,0,.35)" opacity="0">' + an('opacity', [0, 0, 1, 1, 0, 0], [0, tt, tt + 0.05, D - 0.4, D - 0.3, D]) + an('cy', [(y - 90).toFixed(1), (y - 90).toFixed(1), y.toFixed(1), y.toFixed(1)], [0, tt, tt + 0.3, D]) + '</circle>';
+      }
+      tot += n * m; subs.push(tot);
+      var te = tg + (n - 1) * st + 0.35; tEnds.push(te);
+      h += '<text x="152" y="' + (58 + gi * 22) + '" font-size="12" font-weight="800" fill="#eef0fa" font-family="system-ui,sans-serif" opacity="0">' + an('opacity', [0, 0, 1, 1, 0, 0], [0, te, te + 0.2, D - 0.4, D - 0.3, D]) +
+        '<tspan fill="' + C.col(e) + '">●</tspan> ' + n + ' ' + e + ' × ' + m.toFixed(2) + ' = ' + (n * m).toFixed(2) + '</text>';
+    });
+    /* the display: 0.00, then each running subtotal */
+    var ts = [0].concat(tEnds);
+    subs.forEach(function (v, i) {
+      var a = ts[i], b = i < subs.length - 1 ? ts[i + 1] : D - 0.3;
+      h += '<text x="' + (sx + 8) + '" y="' + (panY + 36) + '" text-anchor="middle" font-size="14" font-weight="800" fill="#4ade80" font-family="ui-monospace,monospace" opacity="' + (i ? 0 : 1) + '">' + (i ? win(a, b) : an('opacity', [1, 1, 0, 0, 1], [0, b - 0.01, b, D - 0.3, D])) + v.toFixed(2) + '</text>';
+    });
+    var tF = tEnds[tEnds.length - 1] + 0.3, ly = 58 + p.order.length * 22;
+    h += '<g opacity="0">' + an('opacity', [0, 0, 1, 1, 0, 0], [0, tF, tF + 0.2, D - 0.4, D - 0.3, D]) + '<line x1="152" x2="316" y1="' + (ly - 12) + '" y2="' + (ly - 12) + '" stroke="#a4aaca"/>' +
+      '<text x="152" y="' + (ly + 6) + '" font-size="14" font-weight="800" fill="#f5c537" font-family="system-ui,sans-serif">Total: ' + tot.toFixed(2) + ' g/mol</text></g>';
+    h += '<text x="' + W / 2 + '" y="20" text-anchor="middle" font-size="12.5" font-weight="800" fill="#eef0fa" font-family="system-ui,sans-serif">Add every atom in ' + f.replace(/\d/g, function (d) { return '₀₁₂₃₄₅₆₇₈₉'[d]; }) + ' → grams in 1 mole</text>';
+    return '<div class="art center"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width:100%;height:auto" role="img" aria-label="Adding up the molar mass">' + h + '</svg></div>';
+  }
   function mmProb(f) {
     f = f || C.pick(POOL)[0];
     var p = C.parseFormula(f), steps = [];
@@ -42,7 +79,7 @@
     return {
       intro: '<p class="given-line">Find the <b>molar mass</b> of ' + C.fmt(f) + ' (' + nameOf(f) + ').</p>' + (C.molecule(p.atoms, p.order, { px: 60, label: f }) ? '<div class="art center">' + C.molecule(p.atoms, p.order, { px: 60, label: f }) + '</div>' : ''),
       steps: steps,
-      done: '<div class="final">' + C.fmt(f) + ': ' + f2(mm(f)) + ' g/mol</div><p class="labnote">One mole of ' + nameOf(f) + ' has a mass of ' + f2(mm(f)) + ' grams.</p>'
+      done: '<div class="final">' + C.fmt(f) + ': ' + f2(mm(f)) + ' g/mol</div><p class="labnote">One mole of ' + nameOf(f) + ' has a mass of ' + f2(mm(f)) + ' grams.</p>' + weighPic(f)
     };
   }
   /* ---------- grams to moles and back ---------- */

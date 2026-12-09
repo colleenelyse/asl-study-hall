@@ -448,7 +448,8 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
       education: [blankItem('education')], experience: [], activities: [], volunteer: [], projects: [], skills: [{ group: 'Skills', items: '' }, { group: 'Languages', items: '' }], awards: [],
       refs: { list: [] }, target: { kind: '', title: '', biz: '', posting: '', paid: '' }, evidence: {}, guide: { on: true, step: 0, str: [] },
       letter: { job: '', co: '', mgr: '', why: '', ex: '', exWhat: '', text: '' }, after: { ty: { greet: '', job: '', co: '', when: 'today', topic: '' }, fu: { greet: '', job: '', co: '', date: '' } },
-      app: { pos: '', start: '', hours: '', why: '', grid: {}, school: '', grad: '', work: [blankJob()], refs: [{ name: '', rel: '', contact: '' }, { name: '', rel: '', contact: '' }] }, interview: {} };
+      app: { pos: '', start: '', hours: '', why: '', grid: {}, school: '', grad: '', work: [blankJob()], refs: [{ name: '', rel: '', contact: '' }, { name: '', rel: '', contact: '' }] }, interview: {},
+      phone: { job: '', co: '' }, pitch: { grade: '', picks: [], str: [], ex: '', why: '', text: '' } };
   }
   function blankRef() { return { hon: '', first: '', last: '', job: '', org: '', rel: '', email: '', phone: '', status: 'not_asked', family: '', mail: { greet: '', mode: 'one', jobT: '', jobB: '', reason: '' } }; }
   function migrate(s) {
@@ -465,7 +466,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     r.target = Object.assign(fresh().target, s.target || {}); r.guide = Object.assign(fresh().guide, s.guide || {}); if (!r.guide.str) r.guide.str = [];
     if (old) r.guide.on = false;
     r.names = r.names || {}; r.evidence = r.evidence || {}; var F = fresh();
-    r.contact = Object.assign(F.contact, s.contact || {}); r.letter = Object.assign(F.letter, s.letter || {}); r.after = { ty: Object.assign(F.after.ty, (s.after || {}).ty || {}), fu: Object.assign(F.after.fu, (s.after || {}).fu || {}) }; r.app = Object.assign(F.app, s.app || {}); r.interview = s.interview || {};
+    r.contact = Object.assign(F.contact, s.contact || {}); r.letter = Object.assign(F.letter, s.letter || {}); r.after = { ty: Object.assign(F.after.ty, (s.after || {}).ty || {}), fu: Object.assign(F.after.fu, (s.after || {}).fu || {}) }; r.app = Object.assign(F.app, s.app || {}); r.interview = s.interview || {}; r.phone = Object.assign(F.phone, s.phone || {}); r.pitch = Object.assign(F.pitch, s.pitch || {});
     ['experience', 'activities', 'volunteer', 'projects', 'awards', 'education'].forEach(function (k) { if (!Array.isArray(r[k])) r[k] = []; });
     DEF_ORDER.forEach(function (k) { if (r.order.indexOf(k) < 0) { var at = r.order.indexOf('skills'); r.order.splice(at < 0 ? r.order.length : at, 0, k); } });
     r.order = r.order.filter(function (k) { return DEF_ORDER.indexOf(k) >= 0; });
@@ -608,14 +609,14 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     return '<div class="card"><div class="modebar"><div class="seg" role="group" aria-label="How do you want to work?"><button data-mode="guide" class="' + (g ? 'on' : '') + '" aria-pressed="' + g + '">🧭 Step by step</button><button data-mode="form" class="' + (g ? '' : 'on') + '" aria-pressed="' + !g + '">📝 All the boxes</button></div>' +
       '<span class="hint" style="margin:0">Both fill in the same résumé.</span></div>' +
       '<div class="btns" style="margin-top:10px"><span class="hint" style="margin:6px 4px 0 0">See an example:</span><button class="btn sm" data-ex="steve">👀 Steve (has jobs)</button><button class="btn sm" data-ex="rory">👀 Rory (no paid job yet)</button><button class="btn sm" data-ex="peter">👀 Peter (several jobs)</button></div>' +
-      '<div class="btns" style="margin-top:6px"><span class="hint" style="margin:6px 4px 0 0">More tools:</span>' + [['letter', '✉️ Cover letter'], ['after', '📬 After you apply'], ['app', '📝 Practice application'], ['interview', '🎤 Interview practice']].map(function (t) { return '<button class="btn sm' + (TOOL === t[0] ? ' main' : '') + '" data-tool="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="btns" style="margin-top:6px"><span class="hint" style="margin:6px 4px 0 0">More tools:</span>' + [['match', '🔎 Match a job posting'], ['letter', '✉️ Cover letter'], ['pitch', '🗣️ Tell me about yourself'], ['interview', '🎤 Interview practice'], ['phone', '📞 Phone scripts'], ['app', '📝 Practice application'], ['after', '📬 After you apply']].map(function (t) { return '<button class="btn sm' + (TOOL === t[0] ? ' main' : '') + '" data-tool="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
       '<div class="btns" style="margin-top:6px;align-items:center"><button class="btn sm" id="undo"' + (UNDO.length ? '' : ' disabled') + ' title="Undo (Ctrl+Z)">↩ Undo</button>' +
       '<details class="help" style="margin:0"><summary>🎤 Type with your voice</summary><ul><li><b>Chromebook:</b> turn it on once in Settings › Accessibility › Keyboard and text input › Dictation. Then click in a box, press <b>Search + D</b> (or the 🎤 at the bottom of the screen) and talk.</li><li><b>Mac:</b> press the <b>Fn</b> key twice (or the 🎤 key). <b>Windows:</b> press <b>Windows + H</b>.</li><li>Say “period” and “comma” for punctuation. Always read it over: voice typing makes mistakes.</li></ul></details></div></div>';
   }
   function renderForm() {
     if (EX) { $('#left').innerHTML = exampleCard(); return; }
     var h = modeBar();
-    if (TOOL) { $('#left').innerHTML = h + toolHtml(); if (TOOL === 'after') afterPreview(); return; }
+    if (TOOL) { $('#left').innerHTML = h + toolHtml(); if (TOOL === 'after') afterPreview(); if (TOOL === 'phone') phonePreview(); if (TOOL === 'pitch') pitchPreview(); return; }
     if (R.guide.on) { $('#left').innerHTML = h + guideHtml(); return; }
     h += '<div class="card"><h2>👤 About you</h2>' + contactFields() + '</div>';
     h += '<div class="card" id="sec_summary"><div class="shead"><h2>✍️ ' + esc(secName(R, 'summary')) + ' (optional)</h2><select class="in" style="width:auto;padding:5px 8px;font-size:14px" data-rename="summary" aria-label="Heading name">' + SECS.summary.names.map(function (o) { return '<option' + (secName(R, 'summary') === o ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select></div>' + area('One or two sentences', 'summary', 'High school student seeking a part-time customer service position. Strengths include teamwork and reliability.', 'What job you want and two strengths you can back up. Skip “I”. The step-by-step mode can suggest a few.') + '</div>';
@@ -1174,6 +1175,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     IQ.forEach(function (q, i) {
       var ideas = iqIdeas(q[1]);
       h += '<div class="entry"><div class="shead"><b id="iq' + i + '" style="font-size:16px">' + (i + 1) + '. ' + esc(q[0]) + '</b>' + sayBtn('iq' + i, 'Hear it') + '</div><div class="hint">💡 ' + esc(q[2]) + '</div>' +
+        (i === 0 ? '<div class="btns" style="margin-top:4px"><button class="btn sm" data-tool="pitch">🗣️ Build this answer step by step</button></div>' : '') +
         (ideas.length ? '<div class="hint" style="color:var(--goodink)">From your résumé, you could mention: ' + ideas.map(esc).join('; ') + '</div>' : '') +
         '<textarea class="in" style="min-height:64px;margin-top:6px" data-iq="' + i + '" aria-label="Your notes for question ' + (i + 1) + '" placeholder="A few words to remind you what to say">' + esc(R.interview[i] || '') + '</textarea></div>';
     });
@@ -1192,7 +1194,105 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
       afterBox('ty') + afterBox('fu') +
       '<div class="entry"><h3>📝 Practice job application</h3><p class="hint">Fill in a pretend online application with your résumé next to you.</p><div class="btns"><button class="btn" data-tool="app">Open the practice application</button></div></div></div>';
   }
-  function toolHtml() { return TOOL === 'letter' ? toolLetter() : TOOL === 'after' ? toolAfter() : TOOL === 'app' ? toolApp() : TOOL === 'interview' ? toolInterview() : ''; }
+  // ---------------- job posting match, phone scripts, tell me about yourself ----------------
+  var REQS = [
+    [/\b(1[4-8])\s*(\+|years? (of age )?(old )?or older|or older)/i, function (m) { return 'You must be ' + m[1] + ' or older.'; }],
+    [/\bweekends?\b/i, 'They want people who can work weekends.'], [/\bevenings?\b|\bnights?\b|\bclos(e|ing) shifts?\b/i, 'They want people who can work evenings or closing shifts.'],
+    [/\bholidays?\b/i, 'They may need you on holidays.'], [/\bflexib/i, 'They want a flexible schedule.'],
+    [/\blift\w*\b[^.]{0,30}?\b(\d{2,3})\s*(lb|lbs|pounds)/i, function (m) { return 'You need to be able to lift about ' + m[1] + ' pounds.'; }],
+    [/\bstand\w*\b[^.]{0,25}\b(long periods|hours|entire shift)/i, 'You may stand for most of your shift.'],
+    [/\bdriver'?s licen[cs]e\b/i, 'You need a driver’s license.'], [/\bfood handler/i, 'You may need a food handler card (often a short online course).'],
+    [/\bwork permit\b|\bemployment certificate\b/i, 'Students under 16 may need a work permit from school.'], [/\buniform\b|\bdress code\b|\bslip.resistant\b|\bnon.slip\b/i, 'There is a uniform or dress code (check the shoes too).'],
+    [/\bbackground check\b/i, 'They do a background check.'], [/\bbilingual\b|\bspanish\b/i, 'Speaking another language is a plus here. Is it on your résumé?']
+  ];
+  function postingMatch() {
+    var post = String(R.target.posting || ''), low = post.toLowerCase(), mine = plainText().toLowerCase(), found = {}, has = [], maybe = [], reqs = [];
+    Object.keys(POST_WORDS).forEach(function (w) { if (low.indexOf(w) >= 0) (found[POST_WORDS[w]] = found[POST_WORDS[w]] || []).push(w); });
+    Object.keys(found).forEach(function (sk) { var onIt = hasSkill(sk) || found[sk].some(function (w) { return mine.indexOf(w) >= 0; }); (onIt ? has : maybe).push(sk); });
+    REQS.forEach(function (r) { var m = post.match(r[0]); if (m) reqs.push(typeof r[1] === 'function' ? r[1](m) : r[1]); });
+    return { has: has, maybe: maybe, reqs: reqs, words: Object.keys(found).reduce(function (a, k) { return a.concat(found[k]); }, []) };
+  }
+  function postingMarked() {
+    var post = String(R.target.posting || ''), M = postingMatch(); if (!M.words.length) return esc(post);
+    var re = new RegExp('(' + M.words.map(function (w) { return w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|') + ')', 'gi');
+    return post.split(re).map(function (part, i) { return i % 2 ? '<mark>' + esc(part) + '</mark>' : esc(part); }).join('');
+  }
+  function matchResults() {
+    if (!String(R.target.posting || '').trim()) return '<div class="hint">Paste a posting above and the results show up here.</div>';
+    var M = postingMatch(), h = '';
+    h += '<h3 style="margin-top:14px">✅ Already on your résumé</h3>' + (M.has.length ? '<ul class="checks">' + M.has.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul>' : '<div class="hint">None of the posting’s skill words are on your résumé yet.</div>');
+    h += '<h3 style="margin-top:14px">🤔 The posting asks for these. Have you really done them?</h3>';
+    h += M.maybe.length ? '<div class="hint">Add one only if it’s true and you could give an example in an interview. Tap to add it to your skills.</div><div class="chips" style="margin-top:6px">' + M.maybe.map(function (s) { return '<button class="chip sm" data-gskill="' + esc(s) + '">➕ ' + esc(s) + '</button>'; }).join('') + '</div>' : '<div class="hint">Nothing missing that we could spot.</div>';
+    if (M.reqs.length) h += '<h3 style="margin-top:14px">📋 Check these before you apply</h3><ul class="qlist">' + M.reqs.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul>';
+    h += '<details class="help"><summary>See the posting with the skill words marked</summary><div class="mail">' + postingMarked() + '</div></details>';
+    return h + '<div class="info">This only looks for common words. It can miss things, and it never adds anything to your résumé unless you tap it.</div>';
+  }
+  function toolMatch() {
+    return '<div class="card" id="tool"><div class="shead"><h2 id="tq">🔎 Match a job posting</h2><button class="btn sm quiet" data-tool="">← Back</button></div>' +
+      '<div id="tsay"><p class="why">Paste the job description from the store’s website or the job board. We’ll show which skills it asks for, which ones your résumé already shows, and anything to check before you apply (age, weekends, lifting, uniform).</p></div>' + sayBtn('tsay') +
+      area('Job posting', 'target.posting', 'Paste the job description here…', 'It stays in this browser. Nothing is sent anywhere.') +
+      '<div id="matchres">' + matchResults() + '</div></div>';
+  }
+  // phone scripts
+  function phoneVals() { var P = R.phone, c = R.contact; return { me: c.name.trim().split(/\s+/)[0] ? c.name.trim() : BL, job: P.job.trim() || BL, co: P.co.trim() || BL, num: c.phone.trim() ? phoneFmt(c.phone) : BL, avail: noDot(c.avail) || BL }; }
+  function phoneText(k) {
+    var v = phoneVals();
+    if (k === 'ask') return 'Hi, my name is ' + v.me + '. I’m calling to ask if ' + v.co + ' is hiring for ' + v.job + ' positions.\n\n  If YES: “Great! How should I apply? Is it online, or should I come in?” (Write it down.) “Is there a manager I should ask for?” (Write down the name.)\n\n  If NO: “Okay, thank you. Do you know if you’ll be hiring later this year?”\n\nThank you so much for your time. Have a good day!';
+    if (k === 'vm') return 'Hi, this is ' + v.me + '. I’m calling about the ' + v.job + ' position at ' + v.co + '. Please call me back at ' + v.num + '. Again, that’s ' + v.num + '. Thank you, and have a good day!';
+    return 'Hello, this is ' + v.me + '.\n\n  They say who they are. Then: “Thank you for calling me back! Yes, I’m still very interested in the ' + v.job + ' position.”\n\n  If they ask when you can come in or work: ' + (v.avail === BL ? 'tell them the days and times you can work. (Tip: add “When can you work?” to your résumé and it shows up here.)' : '“I’m available ' + v.avail.replace(/^available\s+/i, '') + '.”') + '\n\n  If they set up an interview: repeat it back. “So that’s [day] at [time], and I should ask for [name]. Is there anything I should bring?”\n\nThank you! I’ll see you then.';
+  }
+  var PHONE_BOX = { ask: ['📞 Calling to ask if they’re hiring', 'Call at a quiet time, like 2 to 4 in the afternoon. Not during lunch or dinner rush.'], vm: ['📼 Leaving a voicemail', 'Say your number slowly, twice. Keep it under 30 seconds.'], back: ['📲 When a manager calls you back', 'Answer calls from numbers you don’t know while you’re applying. Go somewhere quiet first.'] };
+  function phonePreview() { Object.keys(PHONE_BOX).forEach(function (k) { var el = $('#ph_' + k); if (el) el.innerHTML = esc(phoneText(k)).replace(/_{10}/g, '<mark>__________</mark>'); }); }
+  function toolPhone() {
+    return '<div class="card" id="tool"><div class="shead"><h2 id="tq">📞 Phone scripts</h2><button class="btn sm quiet" data-tool="">← Back</button></div>' +
+      '<p class="why">Calling a business can feel scarier than an interview. A script helps. Read it out loud a few times first, then keep it in front of you when you call.</p>' +
+      '<ul class="qlist"><li>Have a pen, paper, your résumé and your schedule ready.</li><li>Smile while you talk. People can hear it.</li><li>Check your own voicemail greeting: a manager may hear it. “Hi, you’ve reached [your name]. Please leave a message.” is perfect.</li></ul>' +
+      '<div class="g2">' + inp('Job', 'phone.job', 'Cashier') + inp('Business', 'phone.co', 'Jewel-Osco') + '</div><div class="hint">Your name, phone number and when you can work come from your résumé.</div>' +
+      Object.keys(PHONE_BOX).map(function (k) { return '<div class="entry"><div class="shead"><h3>' + PHONE_BOX[k][0] + '</h3>' + sayBtn('ph_' + k, 'Hear it') + '</div><div class="hint">💡 ' + PHONE_BOX[k][1] + '</div><div class="mail" id="ph_' + k + '"></div></div>'; }).join('') + '</div>';
+  }
+  // tell me about yourself
+  var GRADES = ['freshman', 'sophomore', 'junior', 'senior'];
+  function pitchLine(o) {
+    var it = o.it, t = (it.title || '').trim(), org = (it.org || '').trim(), self = org === 'Self-employed' || !org;
+    if (o.sec === 'experience') return 'I ' + (it.now ? 'work' : 'worked') + ' as ' + an(t) + ' ' + t + (self ? '' : ' at ' + org);
+    if (o.sec === 'volunteer') return 'I ' + (it.now ? 'volunteer' : 'volunteered') + (self ? ' as ' + an(t) + ' ' + t : ' at ' + org);
+    if (o.sec === 'activities') return (it.now ? 'I’m ' : 'I was ') + an(t) + ' ' + t + (org && org !== (R.education[0] || {}).school ? ' with ' + org : '');
+    return 'I worked on a project: ' + t;
+  }
+  function pitchParts() {
+    var P = R.pitch, e = R.education[0] || {}, es = allEntries(), out = [];
+    out.push('I’m ' + (P.grade ? an(P.grade) + ' ' + P.grade : BL) + ' at ' + ((e.school || '').trim() || BL) + '.');
+    var picks = P.picks.map(function (k) { return es.filter(function (o) { return o.sec + '.' + o.i === k; })[0]; }).filter(Boolean);
+    if (picks.length) out.push(picks.map(pitchLine).join(', and ') + '.');
+    var s = P.str.length ? P.str : [];
+    if (s.length) out.push('I’m good at ' + s.map(function (x) { return x.toLowerCase(); }).join(' and ') + (P.ex.trim() ? ': ' + lc1(noDot(P.ex)) : '') + '.');
+    out.push('I’m interested in this job because ' + (noDot(P.why || R.letter.why) ? lc1(noDot(P.why || R.letter.why)) : BL) + '.');
+    return out;
+  }
+  function pitchText() { return R.pitch.text.trim() || pitchParts().join(' '); }
+  function pitchPreview() {
+    var el = $('#pitchout'); if (!el) return; var t = pitchText(), w = t.split(/\s+/).filter(Boolean).length, sec = Math.round(w / 2.3);
+    el.innerHTML = esc(t).replace(/_{10}/g, '<mark>__________</mark>');
+    var m = $('#pitchlen'); if (m) m.textContent = 'About ' + w + ' words, roughly ' + sec + ' seconds out loud. ' + (sec < 20 ? 'A little short: add one more thing.' : sec > 70 ? 'A little long: try cutting one sentence.' : 'Good length.');
+  }
+  var PT = { t0: 0, timer: 0 };
+  function toolPitch() {
+    var P = R.pitch, es = allEntries().filter(function (o) { return (o.it.title || '').trim(); }), sk = skillList();
+    var h = '<div class="card" id="tool"><div class="shead"><h2 id="tq">🗣️ “Tell me about yourself”</h2><button class="btn sm quiet" data-tool="">← Back</button></div>' +
+      '<div id="tsay"><p class="why">This is usually the first interview question. A good answer is 30 to 60 seconds: who you are, one or two things you do, what you’re good at, and why you want this job. Build it from your résumé, then practice it out loud.</p></div>' + sayBtn('tsay') +
+      '<div class="f"><span class="flab">1. What grade are you in?</span><div class="chips">' + GRADES.map(function (g) { return '<button class="chip sm' + (P.grade === g ? ' on' : '') + '" data-pgrade="' + g + '">' + g + '</button>'; }).join('') + '</div></div>' +
+      '<div class="f"><span class="flab">2. Pick one or two things you do (from your résumé)</span>' + (es.length ? '<div class="chips">' + es.map(function (o) { var k = o.sec + '.' + o.i, on = P.picks.indexOf(k) >= 0; return '<button class="chip sm' + (on ? ' on' : '') + '" data-ppick="' + k + '" aria-pressed="' + on + '">' + esc(o.it.title + (o.it.org && o.it.org !== 'Self-employed' ? ', ' + o.it.org : '')) + '</button>'; }).join('') + '</div>' : '<div class="hint">Add jobs, activities or volunteering to your résumé first.</div>') + '</div>' +
+      '<div class="f"><span class="flab">3. Pick two strengths (from your skills)</span>' + (sk.length ? '<div class="chips">' + sk.map(function (s) { var on = P.str.indexOf(s) >= 0; return '<button class="chip sm' + (on ? ' on' : '') + '" data-pstr="' + esc(s) + '" aria-pressed="' + on + '">' + esc(s) + '</button>'; }).join('') + '</div>' : '<div class="hint">Add skills to your résumé first.</div>') + '</div>' +
+      inp('A quick example of a strength (optional)', 'pitch.ex', 'I keep three kids on schedule every Saturday', 'It finishes “I’m good at … and …: ______.”') +
+      inp('4. Why do you want this job?', 'pitch.why', R.letter.why || 'I like helping people and want to learn how a store runs', R.letter.why ? 'Leave blank to use the reason from your cover letter.' : 'One true sentence.') +
+      '<h3 style="margin-top:14px">Your answer</h3><div class="mail" id="pitchout"></div><div class="hint" id="pitchlen"></div>' +
+      '<div class="btns">' + sayBtn('pitchout', 'Hear it') + (P.text ? '<button class="btn sm" data-prebuild="1">↺ Rebuild from my picks</button>' : '<button class="btn sm" data-pedit="1">✏️ Say it in my own words</button>') + '<button class="btn sm main" id="ptime">⏱️ Practice out loud</button></div>' +
+      (P.text ? area('Your words (this is what you’ll practice)', 'pitch.text', '', 'Don’t memorize it word for word. Know the main points and say them naturally.') : '') +
+      '<div id="ptimer"></div><div class="info">Your answer stays in this browser and never prints.</div></div>';
+    return h;
+  }
+  function toggleIn(arr, v, max) { var i = arr.indexOf(v); if (i >= 0) arr.splice(i, 1); else { arr.push(v); if (arr.length > max) arr.shift(); } }
+  function toolHtml() { return TOOL === 'match' ? toolMatch() : TOOL === 'phone' ? toolPhone() : TOOL === 'pitch' ? toolPitch() : TOOL === 'letter' ? toolLetter() : TOOL === 'after' ? toolAfter() : TOOL === 'app' ? toolApp() : TOOL === 'interview' ? toolInterview() : ''; }
 
   // ---------------- events ----------------
   function refreshRefStatus() { R.refs.list.forEach(function (r, i) { var el = $('#rs' + i), nm = $('#rn' + i); if (el) el.innerHTML = refStatusHtml(r); if (nm) nm.textContent = refName(r); }); var s = $('#rsum'); if (s) s.innerHTML = refSummary(); }
@@ -1206,6 +1306,9 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     if (/\.mail\./.test(p)) { mailPreview(); return; }
     if (/^after\./.test(p)) { afterPreview(); return; }
     if (/^app\./.test(p)) return;
+    if (/^phone\./.test(p)) { phonePreview(); return; }
+    if (/^pitch\./.test(p)) { pitchPreview(); return; }
+    if (p === 'target.posting' && TOOL === 'match') { var mr = $('#matchres'); if (mr) mr.innerHTML = matchResults(); return; }
     renderPaper();
     if (/^refs\.|^contact\.name/.test(p)) refreshRefStatus();
     var m = p.match(/^(experience|activities|volunteer|projects)\.(\d+)\.bullets$/); if (m) { var it = R[m[1]][+m[2]], hb = $('[data-hints="' + m[1] + '.' + m[2] + '"]'); if (hb) hb.innerHTML = bulletHints(it.bullets, it.now); }
@@ -1245,10 +1348,24 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
       if (TOOL === 'letter') { var LL = R.letter; if (!LL.job) LL.job = R.target.title || ''; if (!LL.co) LL.co = R.target.biz || ''; PV = 'letter'; save(); }
       else if (PV === 'letter') PV = 'resume';
       if (TOOL === 'after') ['ty', 'fu'].forEach(function (k) { var A = R.after[k]; if (!A.job) A.job = R.letter.job || R.target.title || ''; if (!A.co) A.co = R.letter.co || R.target.biz || ''; if (!A.greet && k === 'fu') A.greet = R.letter.mgr || 'Hiring Manager'; });
+      if (TOOL === 'phone') { if (!R.phone.job) R.phone.job = R.letter.job || R.target.title || ''; if (!R.phone.co) R.phone.co = R.letter.co || R.target.biz || ''; }
+      if (TOOL !== 'pitch') { clearInterval(PT.timer); }
       if (TOOL === 'app' && !R.app.pos) R.app.pos = R.letter.job || R.target.title || '';
       all(); var tq = $('#tq') || $('#gq'); if (tq) { tq.setAttribute('tabindex', '-1'); tq.focus(); } window.scrollTo(0, 0); return;
     }
     if (b.id === 'undo') { undo(); return; }
+    if (d.pgrade) { R.pitch.grade = R.pitch.grade === d.pgrade ? '' : d.pgrade; save(); renderForm(); return; }
+    if (d.ppick) { toggleIn(R.pitch.picks, d.ppick, 2); save(); var y2 = window.scrollY; renderForm(); window.scrollTo(0, y2); return; }
+    if (d.pstr) { toggleIn(R.pitch.str, d.pstr, 2); save(); var y3 = window.scrollY; renderForm(); window.scrollTo(0, y3); return; }
+    if (d.pedit) { R.pitch.text = pitchParts().join(' '); save(); renderForm(); var pt = $('[data-p="pitch.text"]'); if (pt) { pt.style.minHeight = '150px'; pt.focus(); } return; }
+    if (d.prebuild) { if (!confirm('Go back to the answer built from your picks? Your own wording will be gone.')) return; R.pitch.text = ''; save(); renderForm(); return; }
+    if (b.id === 'ptime') {
+      clearInterval(PT.timer); PT.t0 = Date.now();
+      $('#ptimer').innerHTML = '<div class="entry" style="border-color:var(--yellow)"><div class="lab">Say it out loud, like the interviewer just asked</div><div style="font-size:28px;font-weight:800" id="ptt">0:00</div><div class="hint">Aim for 30 to 60 seconds.</div><div class="btns"><button class="btn" id="pstop">I’m done</button></div></div>';
+      PT.timer = setInterval(function () { var el = $('#ptt'); if (!el) { clearInterval(PT.timer); return; } var s2 = Math.round((Date.now() - PT.t0) / 1000); el.textContent = Math.floor(s2 / 60) + ':' + ('0' + s2 % 60).slice(-2); }, 250);
+      return;
+    }
+    if (b.id === 'pstop') { clearInterval(PT.timer); var s3 = Math.round((Date.now() - PT.t0) / 1000); $('#ptimer').innerHTML = '<div class="' + (s3 >= 25 && s3 <= 70 ? 'good' : 'tip') + '">' + s3 + ' seconds. ' + (s3 < 25 ? 'A bit quick: slow down, or add one more thing about yourself.' : s3 > 70 ? 'A bit long: try cutting one sentence.' : 'Nice length! Try it again tomorrow so it feels natural.') + '</div>'; return; }
     if (d.why) { R.letter.why = WHY_STARTERS[+d.why]; save(); renderForm(); renderPaper(); var wt = $('[data-p="letter.why"]'); if (wt) { wt.focus(); wt.setSelectionRange(wt.value.length, wt.value.length); } return; }
     if (d.ledit) { R.letter.text = letterParas(R).join('\n\n'); save(); renderForm(); renderPaper(); var lt = $('[data-p="letter.text"]'); if (lt) { lt.style.minHeight = '320px'; lt.focus(); } return; }
     if (d.lrebuild) { if (!confirm('Go back to the letter built from your answers? Your own wording changes will be gone.')) return; R.letter.text = ''; save(); renderForm(); renderPaper(); return; }
