@@ -47,6 +47,49 @@
     do { k = C.pick(SOLIDS); T = 10 * Math.floor(Math.random() * 11); t++; } while (t < 100 && sol(k, T) > (maxG || 140));
     return [k, T];
   }
+  /* reading the curve, acted out on that one curve alone: a dot walks up from the temperature to the curve, then left
+     to the grams. 'sat' then shades the three zones and drops the solution's dot into one; 'more' grows a bracket from
+     what is dissolved up to the curve. 8 s loop. */
+  var walkN = 0;
+  function walkPic(k, T, Y, mode) {
+    var s = sol(k, T), W = 320, H = 232, L = 40, Rt = 300, Tp = 22, Bt = 192, D = 8, id = 'wk' + (++walkN), h = '', col = CUR[k].c;
+    var ymax = [10, 20, 25, 50, 75, 100, 150, 200, 250].filter(function (v) { return v >= Math.max(s, Y || 0) * 1.3; })[0] || 250, X = function (t) { return L + t / 100 * (Rt - L); }, Yp = function (g) { return Bt - g / ymax * (Bt - Tp); };
+    function k8(t) { return (Math.max(0, Math.min(D, t)) / D).toFixed(4); }
+    function win(a1, b1) { return '<animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="' + [0, a1, a1 + 0.2, b1 - 0.2, b1, D].map(k8).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/>'; }
+    var TX = ' font-family="system-ui,sans-serif" font-weight="800"', fk = k.replace(/\d/g, function (d) { return '₀₁₂₃₄₅₆₇₈₉'[d]; });
+    var step = ymax <= 10 ? 2 : ymax <= 25 ? 5 : ymax <= 60 ? 10 : ymax <= 150 ? 25 : 50;
+    for (var t = 0; t <= 100; t += 20) h += '<line x1="' + X(t) + '" x2="' + X(t) + '" y1="' + Tp + '" y2="' + Bt + '" stroke="#2a2f57"/><text x="' + X(t) + '" y="' + (Bt + 14) + '" text-anchor="middle" font-size="10.5" fill="#a4aaca">' + t + '</text>';
+    for (var g = 0; g <= ymax; g += step) h += '<line x1="' + L + '" x2="' + Rt + '" y1="' + Yp(g).toFixed(1) + '" y2="' + Yp(g).toFixed(1) + '" stroke="#2a2f57"/><text x="' + (L - 5) + '" y="' + (Yp(g) + 4).toFixed(1) + '" text-anchor="end" font-size="10.5" fill="#a4aaca">' + g + '</text>';
+    h += '<text x="' + ((L + Rt) / 2) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="11" fill="#a4aaca">Temperature (°C)</text>';
+    var pts = CUR[k].d.map(function (v, i) { return X(i * 10).toFixed(1) + ',' + Yp(v).toFixed(1); });
+    h += '<clipPath id="' + id + '"><rect x="' + L + '" y="' + Tp + '" width="' + (Rt - L) + '" height="' + (Bt - Tp) + '"/></clipPath><g clip-path="url(#' + id + ')">';
+    if (mode === 'sat') {
+      var area = 'M' + X(0) + ' ' + Bt + ' L' + pts.join(' L') + ' L' + X(100) + ' ' + Bt + ' Z', above = 'M' + X(0) + ' ' + Tp + ' L' + pts.join(' L') + ' L' + X(100) + ' ' + Tp + ' Z';
+      h += '<path d="' + area + '" fill="#4ab0f5" opacity="0">' + '<animate attributeName="opacity" values="0;0;.22;.22;0;0" keyTimes="' + [0, 3.4, 3.7, D - 0.4, D - 0.2, D].map(k8).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/></path>' +
+        '<path d="' + above + '" fill="#f2668b" opacity="0"><animate attributeName="opacity" values="0;0;.18;.18;0;0" keyTimes="' + [0, 3.4, 3.7, D - 0.4, D - 0.2, D].map(k8).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/></path>';
+    }
+    h += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="' + col + '" stroke-width="3" stroke-linejoin="round"/></g>';
+    h += '<text x="' + (L + 6) + '" y="' + (Tp + 12) + '" font-size="12" fill="' + col + '"' + TX + '>' + fk + '</text>';
+    /* the walk: up from T, then left to the axis */
+    var xT = X(T), yS = Yp(s);
+    h += '<line x1="' + xT + '" x2="' + xT + '" y1="' + Bt + '" y2="' + Bt + '" stroke="#eef0fa" stroke-width="2" stroke-dasharray="4 3"><animate attributeName="y2" values="' + Bt + ';' + Bt + ';' + yS.toFixed(1) + ';' + yS.toFixed(1) + ';' + Bt + '" keyTimes="' + [0, 0.4, 1.6, D - 0.2, D].map(k8).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/></line>' +
+      '<line x1="' + xT + '" x2="' + xT + '" y1="' + yS.toFixed(1) + '" y2="' + yS.toFixed(1) + '" stroke="#eef0fa" stroke-width="2" stroke-dasharray="4 3"><animate attributeName="x2" values="' + xT + ';' + xT + ';' + L + ';' + L + ';' + xT + '" keyTimes="' + [0, 1.7, 2.7, D - 0.2, D].map(k8).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/></line>';
+    h += '<circle r="5.5" fill="#fff" stroke="#14162b" stroke-width="2" cx="' + xT + '" cy="' + Bt + '"><animate attributeName="cy" values="' + Bt + ';' + Bt + ';' + yS.toFixed(1) + ';' + yS.toFixed(1) + '" keyTimes="' + [0, 0.4, 1.6, D].map(k8).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/>' +
+      '<animate attributeName="cx" values="' + xT + ';' + xT + ';' + L + ';' + L + '" keyTimes="' + [0, 1.7, 2.7, D].map(k8).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/></circle>';
+    h += '<text x="' + (xT + (T > 70 ? -6 : 6)) + '" y="' + (Bt - 6) + '" text-anchor="' + (T > 70 ? 'end' : 'start') + '" font-size="11.5" fill="#eef0fa"' + TX + ' opacity="0">' + win(0.2, D - 0.2) + T + ' °C</text>' +
+      '<g opacity="0">' + win(2.7, D - 0.2) + '<rect x="' + (L + 4) + '" y="' + (yS - 20).toFixed(1) + '" width="' + (String(s).length * 7 + 20) + '" height="16" rx="4" fill="#14162b"/><text x="' + (L + 8) + '" y="' + (yS - 8).toFixed(1) + '" font-size="12" fill="#f5c537"' + TX + '>' + s + ' g</text></g>';
+    if (mode === 'sat') {
+      var kind = Y < s ? 'Unsaturated: room for more' : Y === s ? 'Saturated: full' : 'Supersaturated: more than it should hold', kc = Y < s ? '#4ab0f5' : Y === s ? '#f5c537' : '#f2668b';
+      h += '<g opacity="0">' + win(3.9, D - 0.2) + '<circle cx="' + xT + '" cy="' + Yp(Y).toFixed(1) + '" r="7" fill="' + kc + '" stroke="#fff" stroke-width="2"/><text x="' + (xT + (T > 60 ? -11 : 11)) + '" y="' + (Yp(Y) + 4).toFixed(1) + '" text-anchor="' + (T > 60 ? 'end' : 'start') + '" font-size="11.5" fill="#eef0fa"' + TX + '>' + Y + ' g</text></g>' +
+        '<text x="' + ((L + Rt) / 2) + '" y="14" text-anchor="middle" font-size="12.5" fill="' + kc + '"' + TX + ' opacity="0">' + win(4.4, D - 0.2) + kind + '</text>';
+    } else if (mode === 'more') {
+      var yY = Yp(Y), bx = xT + (T > 60 ? -14 : 14);
+      h += '<g opacity="0">' + win(3.2, D - 0.2) + '<circle cx="' + xT + '" cy="' + yY.toFixed(1) + '" r="6" fill="#4ab0f5" stroke="#fff" stroke-width="2"/><text x="' + (Rt - 4) + '" y="' + (Tp + 13) + '" text-anchor="end" font-size="11.5" fill="#eef0fa"' + TX + '><tspan fill="#4ab0f5">●</tspan> ' + Y + ' g dissolved now</text></g>' +
+        '<line x1="' + bx + '" x2="' + bx + '" y1="' + yY.toFixed(1) + '" y2="' + yY.toFixed(1) + '" stroke="#3ecf8e" stroke-width="3"><animate attributeName="y2" values="' + yY.toFixed(1) + ';' + yY.toFixed(1) + ';' + yS.toFixed(1) + ';' + yS.toFixed(1) + ';' + yY.toFixed(1) + '" keyTimes="' + [0, 3.8, 5.0, D - 0.2, D].map(k8).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/></line>' +
+        '<text x="' + (bx + (T > 60 ? -6 : 6)) + '" y="' + ((yY + yS) / 2 + 4).toFixed(1) + '" text-anchor="' + (T > 60 ? 'end' : 'start') + '" font-size="12.5" fill="#3ecf8e"' + TX + ' opacity="0">' + win(5.0, D - 0.2) + '+ ' + (s - Y) + ' g more</text>';
+    }
+    return '<div class="art center"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width:100%;height:auto" role="img" aria-label="Reading the ' + k + ' curve at ' + T + ' degrees">' + h + '</svg></div>';
+  }
   function readStep(k, T) {
     return { type: 'num', label: 'Read the curve:', q: 'Find the <b>' + C.fmt(k) + '</b> curve. At <b>' + T + ' °C</b>, how many grams dissolve in 100 g of water?', unit: 'g', ans: sol(k, T), tol: 3,
       hint: 'Go up from ' + T + ' °C on the bottom until you hit the ' + C.fmt(k) + ' line, then go straight left to read the grams.', why: 'About <b>' + sol(k, T) + ' g</b> per 100 g of water.' };
@@ -54,7 +97,7 @@
   function readProb(k, T) {
     if (!k) { var p = pickKT(); k = p[0]; T = p[1]; }
     return { intro: '<p class="given-line">What is the solubility of <b>' + C.fmt(k) + '</b> at <b>' + T + ' °C</b>?</p><div class="art center">' + graph() + '</div>', steps: [readStep(k, T)],
-      done: '<div class="final">' + C.fmt(k) + ' at ' + T + ' °C: about ' + sol(k, T) + ' g per 100 g water</div>' };
+      done: '<div class="final">' + C.fmt(k) + ' at ' + T + ' °C: about ' + sol(k, T) + ' g per 100 g water</div>' + walkPic(k, T, 0, 'read') };
   }
   var SATN = { un: 'Unsaturated', sat: 'Saturated', sup: 'Supersaturated' };
   function satProb(k, T, kind) {
@@ -72,7 +115,7 @@
           opts: C.opts(SATN[kind], Object.keys(SATN).filter(function (x) { return x !== kind; }).map(function (x) { return { h: SATN[x], fb: 'Below = unsaturated (room for more). On = saturated (full). Above, all dissolved = supersaturated (more than it should hold).' }; })),
           hint: 'Below the curve: unsaturated. On it: saturated. Above it (and all dissolved): supersaturated.',
           why: kind === 'un' ? '<b>Unsaturated</b>: ' + (s - Y) + ' g more could still dissolve.' : kind === 'sat' ? '<b>Saturated</b>: it holds all it can at this temperature.' : '<b>Supersaturated</b>: it holds more than it normally can. It is unstable; one seed crystal makes the extra come out.' }],
-      done: '<div class="final">' + SATN[kind] + '</div>'
+      done: '<div class="final">' + SATN[kind] + '</div>' + walkPic(k, T, Y, 'sat')
     };
   }
   function moreProb(k, T) {
@@ -83,7 +126,7 @@
       intro: '<p class="given-line">You have <b>' + Y + ' g</b> of ' + C.fmt(k) + ' dissolved in 100 g of water at <b>' + T + ' °C</b>. How many <b>more</b> grams can dissolve?</p><div class="art center">' + graph([T, Y]) + '</div>',
       steps: [readStep(k, T),
         { type: 'num', label: 'More:', q: 'How many more grams can dissolve?', unit: 'g', ans: s - Y, tol: 3, hint: 'Subtract: what the curve allows − what is already dissolved. ' + s + ' − ' + Y + '.', why: s + ' − ' + Y + ' = <b>' + (s - Y) + ' g</b> more' }],
-      done: '<div class="final">About ' + (s - Y) + ' g more</div>'
+      done: '<div class="final">About ' + (s - Y) + ' g more</div>' + walkPic(k, T, Y, 'more')
     };
   }
   /* shared beaker for the two moving pictures below */
