@@ -54,6 +54,32 @@
       '<rect x="2" y="2" width="' + (W - 4) + '" height="' + (H - 4) + '" rx="14" fill="#151833" stroke="#5d6390" stroke-width="3"/>' + out.join('') + '</svg>';
   }
   C.particleBox = box;
+  /* the sorting flow chart, acted out: everything starts dim; the path to the answer lights up one question at a time
+     (Matter → pure or mixture → the answer) while the other branches stay dim. 7 s loop. */
+  function treePic(kind) {
+    var W = 320, H = 214, D = 7, h = '', pure = kind === 'el' || kind === 'cmp';
+    function k(t) { return (Math.max(0, Math.min(D, t)) / D).toFixed(4); }
+    function lit(t, dim) { return '<animate attributeName="opacity" values="' + dim + ';' + dim + ';1;1;' + dim + '" keyTimes="' + [0, t, t + 0.3, D - 0.3, D].map(k).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/>'; }
+    var T = ' text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800"';
+    var N = { m: [160, 24, 'Matter'], p: [82, 88, 'Pure substance'], x: [238, 88, 'Mixture'], el: [38, 160, 'Element'], cmp: [114, 160, 'Compound'], homo: [204, 160, 'Homo-', 'geneous'], hetero: [280, 160, 'Hetero-', 'geneous'] };
+    var E = [['m', 'p', 'one kind of particle'], ['m', 'x', '2+ kinds of particles'], ['p', 'el', 'one kind', 'of atom'], ['p', 'cmp', '2+ kinds', 'bonded'], ['x', 'homo', 'spread', 'evenly'], ['x', 'hetero', 'clumps or', 'layers']];
+    var mid = pure ? 'p' : 'x', path = { m: 0.3 }; path[mid] = 1.9; path[kind] = 3.5;
+    E.forEach(function (e) {
+      var a = N[e[0]], b = N[e[1]], on = path[e[0]] != null && path[e[1]] != null, t = on ? path[e[1]] - 0.6 : 0, y1 = a[1] + 13, y2 = b[1] - (b[3] ? 17 : 13), lx = (a[0] + b[0]) / 2, ly = (y1 + y2) / 2;
+      var dx = b[0] > a[0] ? 1 : -1, lxx = lx + dx * 8, anc = dx > 0 ? 'start' : 'end';
+      h += '<g opacity=".25">' + (on ? lit(t, 0.25) : '') + '<line x1="' + a[0] + '" y1="' + y1 + '" x2="' + b[0] + '" y2="' + y2 + '" stroke="' + (on ? '#f5c537' : '#a4aaca') + '" stroke-width="' + (on ? 3 : 2) + '"/>' +
+        '<text x="' + lxx + '" y="' + (ly + (e[3] ? -2 : 3)) + '" font-size="9.5" fill="' + (on ? '#f5c537' : '#a4aaca') + '" text-anchor="' + anc + '" font-family="system-ui,sans-serif" font-weight="800">' + e[2] + (e[3] ? '<tspan x="' + lxx + '" dy="11">' + e[3] + '</tspan>' : '') + '</text></g>';
+    });
+    Object.keys(N).forEach(function (id) {
+      var n = N[id], on = path[id] != null, end = id === kind, w = id === 'm' ? 66 : id === 'p' ? 104 : id === 'x' ? 70 : 68, hh = n[3] ? 32 : 24;
+      h += '<g opacity="' + (on ? 0.25 : 0.25) + '">' + (on ? lit(path[id], 0.25) : '') +
+        '<rect x="' + (n[0] - w / 2) + '" y="' + (n[1] - hh / 2) + '" width="' + w + '" height="' + hh + '" rx="8" fill="' + (end ? '#f5c537' : '#232747') + '" stroke="' + (on ? '#f5c537' : '#5d6390') + '" stroke-width="2"/>' +
+        '<text x="' + n[0] + '" y="' + (n[1] + (n[3] ? -2 : 4)) + '" font-size="11" fill="' + (end ? '#14162b' : '#eef0fa') + '"' + T + '>' + n[2] + (n[3] ? '<tspan x="' + n[0] + '" dy="12">' + n[3] + '</tspan>' : '') + '</text></g>';
+    });
+    var why = { el: 'one kind of particle, made of one kind of atom', cmp: 'one kind of particle, with 2+ kinds of atoms bonded', homo: 'two kinds, mixed the same all through', hetero: 'two kinds, in separate clumps or layers' }[kind];
+    h += '<text x="' + W / 2 + '" y="' + (H - 6) + '" font-size="12" fill="#eef0fa"' + T + ' opacity="0">' + lit(3.9, 0) + why + '</text>';
+    return '<div class="art center"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width:100%;height:auto" role="img" aria-label="The matter flow chart, path to ' + kind + '">' + h + '</svg></div>';
+  }
   function drawProb(kind) {
     var a, b, groups, desc;
     if (kind === 'el') { a = C.pick(ELS); groups = [{ sp: a, n: SP[a].two ? 8 : 10 }]; desc = 'Every particle is ' + SP[a].n.replace(/s$/, '').replace(/ molecule$/, ' molecule').replace(/ atoms$/, ' atom') ; }
@@ -77,7 +103,7 @@
       opts: C.opts(kind === 'homo' ? 'Spread evenly → homogeneous mixture' : 'Separated → heterogeneous mixture', [{ h: kind === 'homo' ? 'Separated → heterogeneous mixture' : 'Spread evenly → homogeneous mixture', fb: kind === 'homo' ? 'Would every part of the box have the same mix?' : 'Look at where each kind is. Are they in different areas?' }]),
       hint: 'Homo = same: every part of the box has the same mix. Hetero = different: one kind is in one area, the other kind somewhere else.',
       why: kind === 'homo' ? 'Both kinds are mixed all through the box. Any part looks the same → <b>homogeneous mixture</b> (like salt water or air).' : 'Each kind stays in its own area, like layers or clumps → <b>heterogeneous mixture</b> (like sand in water).' };
-    return { intro: '<p class="given-line">What kind of matter is in the box?</p><div class="art center">' + pic + '</div>', steps: [s1, s2], done: '<div class="final">' + LBL[kind] + '</div>' };
+    return { intro: '<p class="given-line">What kind of matter is in the box?</p><div class="art center">' + pic + '</div>', steps: [s1, s2], done: '<div class="final">' + LBL[kind] + '</div>' + treePic(kind) };
   }
   function wordProb(t) {
     var kind = t[1], pure = kind === 'el' || kind === 'cmp';
@@ -89,7 +115,7 @@
       hint: 'Element = one kind of atom (on the periodic table). Compound = two or more elements bonded together.', why: t[2] + ' → <b>' + LBL[kind].toLowerCase() + '</b>.' }
       : { type: 'choice', label: 'Homo or hetero?', q: 'Homogeneous or heterogeneous?', cols: 2, opts: C.opts(LBL[kind], [{ h: LBL[kind === 'homo' ? 'hetero' : 'homo'], fb: kind === 'homo' ? 'Can you see separate parts? Is every sip or piece the same?' : 'Can you see different parts?' }]),
       hint: 'Homogeneous = looks the same all the way through (solutions, air, alloys). Heterogeneous = you can see different parts.', why: t[2] + ' → <b>' + LBL[kind].toLowerCase() + '</b>.' };
-    return { intro: '<p class="given-line">Classify: <b class="big">' + t[0] + '</b></p>', steps: [s1, s2], done: '<div class="final">' + t[0] + ': ' + LBL[kind] + '</div>' };
+    return { intro: '<p class="given-line">Classify: <b class="big">' + t[0] + '</b></p>', steps: [s1, s2], done: '<div class="final">' + t[0] + ': ' + LBL[kind] + '</div>' + treePic(kind) };
   }
   var MODE_KEY = 'aslcool-chem-matter', mode = 'mix'; try { mode = localStorage.getItem(MODE_KEY) || 'mix'; } catch (e) {}
   var exN = 0, EX = [function () { return drawProb('cmp'); }, function () { return drawProb('el'); }, function () { return drawProb('hetero'); }, function () { return wordProb(THINGS[12]); }];
