@@ -70,7 +70,7 @@
       '<p class="lead">Short notes, flashcards, quizzes that explain every answer, and hands-on practice for every unit. Tap 🔊 anywhere to hear it read aloud.</p>' + sayBtn('Car Care Essentials: study for the final. Short notes, flashcards, quizzes that explain every answer, and hands-on practice for every unit. Tap the speaker button anywhere to hear it read aloud.', 'Read this') + '</div></div>' +
       '<a class="review" href="#final"><span class="big">🏁</span><div><b>Final Exam Review</b>Mixed questions from every unit, like the real final.' + (fb !== undefined ? ' Your best: ' + fb + '%.' : '') + '</div></a>' +
       '<a class="review r2" href="#partid"><span class="big">🔎</span><div><b>Part ID round</b>Name the part from a word bank, like the last section of the final.</div></a>' +
-      '<div class="quick"><a href="#vin" class="qk">🔢 VIN decoder</a><a href="#tirecode" class="qk">🛞 Tire code reader</a><a href="#oilgrade" class="qk">🛢️ What does 5W-30 mean?</a><a href="#dash" class="qk">🚨 Dashboard lights</a><a href="#tools" class="qk">🔧 Tool ID</a></div>' +
+      '<div class="quick"><a href="#vin" class="qk">🔢 VIN decoder</a><a href="#tirecode" class="qk">🛞 Tire code reader</a><a href="#oilgrade" class="qk">🛢️ What does 5W-30 mean?</a><a href="#dash" class="qk">🚨 Dashboard lights</a><a href="#bench" class="qk">🧰 Workbench</a><a href="#tools" class="qk">🔧 Tool ID</a></div>' +
       '<div class="sem">Units</div><div class="utiles">' + tiles + '</div>' +
       '<p class="note">Made for studying, not by the class. Where the class slides say something confusing or wrong, the notes point it out in <i>italics</i>. Your scores stay on this device only.</p>';
     window.scrollTo(0, 0);
@@ -93,7 +93,7 @@
     if (id === 'tires') acts.unshift(['#tirecode', '🛞', 'Tire code reader', 'Read P215/65R15 and the DOT date']);
     if (id === 'oil') acts.unshift(['#oilgrade', '🛢️', 'Oil grades (5W-30)', 'Which is thicker? What does W mean?']);
     if (id === 'road') acts.unshift(['#dash', '🚨', 'Dashboard lights', 'What each light means']);
-    if (id === 'tools') acts.unshift(['#tools', '🔧', 'Tool ID', 'Pictures with a word bank, like the test']);
+    if (id === 'tools') { acts.unshift(['#tools', '🔧', 'Tool ID', 'Pictures with a word bank, like the test']); acts.unshift(['#bench', '🧰', 'Workbench', 'Pick up each tool and learn what it’s for', best('bench')]); }
     var actHtml = acts.map(function (a) { return '<a class="act" href="' + a[0] + '"><span class="ai">' + a[1] + '</span><span><span class="an">' + esc(a[2]) + '</span><br><span class="ap">' + esc(a[3]) + '</span></span>' + (a[4] !== undefined ? '<span class="lt">' + a[4] + '%</span>' : '') + '</a>'; }).join('');
     page('<span class="unum" style="background:' + u.color + '">' + u.n + '</span> ' + esc(u.name), esc(u.test), ['#', 'All units'],
       '<div class="ucols"><div class="card"><h3 class="ch">📖 Study notes</h3>' + notes + '</div><div class="card"><h3 class="ch">🎯 Practice</h3>' + actHtml + '</div></div>');
@@ -294,7 +294,7 @@
     var t = pick(CC.tools), others = shuffle(CC.tools.filter(function (x) { return x !== t; })).slice(0, bank ? 5 : 3);
     var ch = shuffle([t].concat(others)).map(function (x) { return { t: x[1], why: x === t ? '' : 'A ' + x[1].toLowerCase() + ' is different: ' + x[2], ok: x === t }; });
     var ans = 0; ch.forEach(function (c, k) { if (c.ok) ans = k; });
-    return { q: 'What tool is this?', pic: CC.toolSvg(t, 240), choices: ch, ans: ans, why: t[1] + ': ' + t[2], unit: 'tools' };
+    return { q: 'What tool is this?', pic: CC.toolPic(t, 240), choices: ch, ans: ans, why: t[1] + ': ' + t[2], unit: 'tools' };
   }
   function dashQ() {
     var d = pick(CC.dash), others = shuffle(CC.dash.filter(function (x) { return x !== d; })).slice(0, 3);
@@ -310,7 +310,7 @@
     app.querySelectorAll('.mode').forEach(function (b) { b.onclick = function () { app.querySelectorAll('.mode').forEach(function (x) { x.classList.toggle('on', x === b); }); mode = b.getAttribute('data-m'); run(); }; });
     function run() {
       stopTalk();
-      if (mode === 'see') box.innerHTML = '<div class="tgrid">' + CC.tools.map(function (t) { return '<div class="tcell">' + CC.toolSvg(t, 180) + '<b>' + esc(t[1]) + '</b><span>' + esc(t[2]) + '</span>' + sayBtn(t[1] + '. ' + t[2]) + '</div>'; }).join('') + '</div>';
+      if (mode === 'see') box.innerHTML = '<div class="tgrid">' + CC.tools.map(function (t) { return '<div class="tcell">' + CC.toolPic(t, 180) + '<b>' + esc(t[1]) + '</b><span>' + esc(t[2]) + '</span>' + sayBtn(t[1] + '. ' + t[2]) + '</div>'; }).join('') + '</div>';
       else (function go() { var qs = shuffle(CC.tools).slice(0, 12).map(function (t) { var q = toolQ(true); return q; }); runQuiz(box, qs, { id: 'tools', again: go }); })();
     }
     run();
@@ -326,6 +326,75 @@
       else (function go() { var qs = []; for (var k = 0; k < 10; k++) qs.push(dashQ()); runQuiz(box, qs, { id: 'dash', again: go }); })();
     }
     run();
+  }
+
+
+  /* ---------- the workbench: click a tool, it lifts off the bench into the foreground ---------- */
+  function benchPage() {
+    var mode = 'explore';
+    page('🧰 Workbench', 'Click a tool to pick it up and learn about it. Click “Put it back” (or anywhere outside) to set it down.', ['#u/tools', 'Tools'],
+      '<div class="modebar"><button class="mode on" data-m="explore">👆 Pick up tools</button><button class="mode" data-m="find">🎯 Find the tool</button><span class="benchmsg" id="bmsg"></span></div><div class="bench" id="bench"></div>');
+    var bench = document.getElementById('bench'), msg = document.getElementById('bmsg');
+    var tools = shuffle(CC.tools), lifted = null, round = null;
+    bench.innerHTML = tools.map(function (t) {
+      var info = CC.toolInfo[t[0]] || ['', '', 1], w = Math.round(150 * info[2]);
+      return '<button class="btool" data-k="' + t[0] + '" style="--w:' + w + 'px;--r:' + (Math.random() * 14 - 7).toFixed(1) + 'deg" aria-label="' + esc(t[1]) + '">' + CC.toolPic(t, w) + '</button>';
+    }).join('');
+    app.querySelectorAll('.mode').forEach(function (b) { b.onclick = function () { app.querySelectorAll('.mode').forEach(function (x) { x.classList.toggle('on', x === b); }); mode = b.getAttribute('data-m'); putBack(true); if (mode === 'find') startFind(); else { round = null; msg.innerHTML = ''; } }; });
+    bench.querySelectorAll('.btool').forEach(function (b) { b.onclick = function () { if (!lifted) lift(b); }; });
+    function tool(k) { return CC.tools.filter(function (t) { return t[0] === k; })[0]; }
+    function lift(b) {
+      stopTalk();
+      var t = tool(b.getAttribute('data-k')), info = CC.toolInfo[t[0]] || ['', '', 1];
+      var r = b.querySelector('svg,img').getBoundingClientRect();
+      var ov = el('<div class="liftov"><div class="liftback"></div><div class="lifter"><div class="liftin">' + CC.toolPic(t, Math.round(r.width)) + '</div></div><div class="liftcard"></div></div>');
+      document.body.appendChild(ov);
+      var lf = ov.querySelector('.lifter');
+      lf.style.left = r.left + 'px'; lf.style.top = r.top + 'px'; lf.style.width = r.width + 'px'; lf.style.height = r.height + 'px';
+      lf.style.transform = 'rotate(' + getComputedStyle(b).getPropertyValue('--r') + ')';
+      b.classList.add('gone');
+      var W = Math.min(window.innerWidth * 0.78, 460), s = W / r.width;
+      if (r.height * s > window.innerHeight * 0.34) s = window.innerHeight * 0.34 / r.height;
+      var cx = window.innerWidth / 2, cy = Math.max(r.height * s / 2 + 20, window.innerHeight * 0.24);
+      var dx = cx - (r.left + r.width / 2), dy = cy - (r.top + r.height / 2);
+      var card = ov.querySelector('.liftcard'), verdict = '';
+      if (round) {
+        var want = tool(round.want);
+        if (t[0] === round.want) { round.right += round.miss ? 0 : 1; verdict = '<div class="msg good"><b>✓ Yes! That’s the ' + esc(t[1]) + '.</b></div>'; round.done = true; }
+        else { round.miss = true; verdict = '<div class="msg bad"><b>✗ That’s the ' + esc(t[1]) + ', not the ' + esc(want[1]) + '.</b><div class="rightans">Look for the <b>' + esc(want[1]) + '</b>: ' + esc(want[2]) + '</div></div>'; }
+      }
+      var talk = (round ? (round.done ? 'Yes! ' : 'That is the ' + t[1] + ', not the ' + tool(round.want)[1] + '. Look for the ' + tool(round.want)[1] + ': ' + tool(round.want)[2] + ' ') : '') + t[1] + '. ' + t[2] + ' Use it for: ' + info[0] + ' Tip: ' + info[1];
+      card.innerHTML = verdict + '<h3>' + esc(t[1]) + '</h3><p>' + esc(t[2]) + '</p><p><b>Use it for:</b> ' + esc(info[0]) + '</p><p class="tip"><b>💡 Tip:</b> ' + esc(info[1]) + '</p>' +
+        '<div class="actions">' + sayBtn(talk, 'Read aloud') + '<button class="btn primary" id="putback">' + (round && round.done ? 'Next tool →' : 'Put it back') + '</button></div>';
+      lifted = { ov: ov, lf: lf, b: b, rot: lf.style.transform };
+      requestAnimationFrame(function () { requestAnimationFrame(function () {
+        ov.classList.add('up');
+        lf.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + s + ') rotate(0deg)';
+      }); });
+      ov.querySelector('.liftback').onclick = function () { putBack(); };
+      ov.querySelector('#putback').onclick = function () { putBack(); };
+      ov.querySelector('#putback').focus({ preventScroll: true });
+    }
+    function putBack(now) {
+      if (!lifted) return;
+      stopTalk();
+      var L = lifted; lifted = null;
+      L.ov.classList.remove('up'); L.lf.style.transform = L.rot;
+      setTimeout(function () { L.ov.remove(); L.b.classList.remove('gone'); if (round && round.done) nextFind(); }, now ? 0 : 480);
+    }
+    document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') putBack(); if (!document.getElementById('bench')) document.removeEventListener('keydown', esc); });
+    function startFind() { round = { order: shuffle(CC.tools).slice(0, 10).map(function (t) { return t[0]; }), i: -1, right: 0 }; nextFind(); }
+    function nextFind() {
+      round.i++; round.done = false; round.miss = false;
+      if (round.i >= round.order.length) {
+        msg.innerHTML = '<b>' + round.right + ' / ' + round.order.length + '</b> on the first try! ' + sayBtn('You found ' + round.right + ' out of ' + round.order.length + ' on the first try.') + ' <button class="btn" id="fagain">Again</button>';
+        setBest('bench', Math.round(round.right / round.order.length * 100)); if (round.right >= 8) confetti();
+        document.getElementById('fagain').onclick = startFind; round = null; return;
+      }
+      round.want = round.order[round.i];
+      var w = tool(round.want);
+      msg.innerHTML = '<span class="qn">' + (round.i + 1) + ' of ' + round.order.length + '</span> Pick up the <b>' + esc(w[1]) + '</b>. ' + sayBtn('Pick up the ' + w[1]);
+    }
   }
 
   /* ---------- VIN ---------- */
@@ -578,6 +647,7 @@
       case 'tirecode': return tirePage();
       case 'oilgrade': return oilPage();
       case 'tools': return toolsPage();
+      case 'bench': return benchPage();
       case 'dash': return dashPage();
       default: return home();
     }
