@@ -1,0 +1,588 @@
+/* asl.cool/carcare: the app (2026-12-09).
+   Colleen's rules: every wrong answer gets a clear, short "why that's wrong" and "why the right one is right";
+   every part has a read-aloud (🔊) button. No sign-in; scores stay in this browser (localStorage aslcool-carcare-v1). */
+(function () {
+  'use strict';
+  var app = document.getElementById('app');
+  var KEY = 'aslcool-carcare-v1', store = {};
+  try { store = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { store = {}; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
+  function best(id) { return store[id]; }
+  function setBest(id, pct) { if (store[id] === undefined || pct > store[id]) { store[id] = pct; save(); } }
+
+  /* ---------- helpers ---------- */
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function unit(id) { for (var i = 0; i < CC.units.length; i++) if (CC.units[i].id === id) return CC.units[i]; return null; }
+  function el(html) { var d = document.createElement('div'); d.innerHTML = html; return d.firstElementChild; }
+
+  /* ---------- read aloud ---------- */
+  var voice = null;
+  function pickVoice() {
+    if (!window.speechSynthesis) return;
+    var vs = speechSynthesis.getVoices().filter(function (v) { return /^en[-_]US/i.test(v.lang); });
+    voice = vs.filter(function (v) { return /Samantha|Google US English|Aria|Jenny|Natural/i.test(v.name); })[0] || vs[0] || null;
+  }
+  if (window.speechSynthesis) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+  function plain(html) {
+    var d = document.createElement('div'); d.innerHTML = String(html).replace(/<br\s*\/?>/g, '. ').replace(/<\/(li|p|div|h\d)>/g, '. ');
+    var t = d.textContent || '';
+    t = t.replace(/\b(LT|P)?(\d{3})\/(\d{2})\s?R(\d{2})\b/g, function (m, p, w, a, r) { return (p ? p.split('').join(' ') + ' ' : '') + w + ' slash ' + a + ' R ' + r; })
+      .replace(/\b(\d{1,2})W-(\d{2})\b/g, '$1 W $2')
+      .replace(/(\d)\/(\d{1,2})"/g, '$1 $2ths of an inch').replace(/1 8ths of an inch/g, 'one eighth inch').replace(/1 16ths of an inch/g, 'one sixteenth inch').replace(/2 32ths of an inch/g, 'two thirty-seconds of an inch')
+      .replace(/(\d)\/(\d{1,2}) inch/g, function (m, a, b) { var n = { '1/8': 'one eighth', '1/16': 'one sixteenth', '2/32': 'two thirty-seconds', '4/32': 'four thirty-seconds', '1/2': 'one half' }[a + '/' + b]; return (n || a + ' over ' + b) + ' inch'; })
+      .replace(/ft-lb/g, 'foot pounds').replace(/→/g, ', then ').replace(/[✓✗🔊★•]/g, ' ').replace(/\bvs\.?/g, 'versus').replace(/\s+/g, ' ').trim();
+    return t;
+  }
+  var speakingBtn = null;
+  function say(text, btn) {
+    if (!window.speechSynthesis) { alert('Read aloud isn’t available in this browser.'); return; }
+    if (speechSynthesis.speaking && speakingBtn === btn) { speechSynthesis.cancel(); mark(null); return; }
+    speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(plain(text)); u.rate = 0.95; if (voice) u.voice = voice; u.lang = 'en-US';
+    u.onend = u.onerror = function () { if (speakingBtn === btn) mark(null); };
+    mark(btn); speechSynthesis.speak(u);
+  }
+  function mark(b) { if (speakingBtn) speakingBtn.classList.remove('on'); speakingBtn = b; if (b) b.classList.add('on'); }
+  function sayBtn(text, label) { return '<button class="say" type="button" data-say="' + esc(text) + '" aria-label="Read aloud">🔊' + (label ? ' <span>' + label + '</span>' : '') + '</button>'; }
+  document.addEventListener('click', function (e) { var b = e.target.closest('.say'); if (b) { e.preventDefault(); e.stopPropagation(); say(b.getAttribute('data-say'), b); } }, true);
+  function stopTalk() { if (window.speechSynthesis) speechSynthesis.cancel(); mark(null); }
+
+  /* ---------- page frame ---------- */
+  function page(title, sub, back, body) {
+    app.innerHTML = '<div class="crumbs">' + (back ? '<a href="' + back[0] + '" class="back">← ' + esc(back[1]) + '</a>' : '') + '</div>' +
+      '<div class="ptitle"><h2>' + title + '</h2>' + (sub ? '<p class="lead">' + sub + '</p>' : '') + '</div>' + body;
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- home ---------- */
+  function home() {
+    var tiles = CC.units.map(function (u) {
+      var b = best('quiz:' + u.id);
+      return '<a class="utile" href="#u/' + u.id + '" style="--uc:' + u.color + '"><div class="uicon"><span class="un">' + u.n + '</span><span class="ue">' + u.icon + '</span></div>' +
+        '<h3>' + esc(u.name) + '</h3><div class="ut">' + esc(u.test) + '</div>' + (b !== undefined ? '<div class="best">Best quiz: ' + b + '%</div>' : '') + '</a>';
+    }).join('');
+    var fb = best('final');
+    app.innerHTML =
+      '<div class="card hero"><div class="txt"><h2>Car Care Essentials: study for the final</h2>' +
+      '<p class="lead">Short notes, flashcards, quizzes that explain every answer, and hands-on practice for every unit. Tap 🔊 anywhere to hear it read aloud.</p>' + sayBtn('Car Care Essentials: study for the final. Short notes, flashcards, quizzes that explain every answer, and hands-on practice for every unit. Tap the speaker button anywhere to hear it read aloud.', 'Read this') + '</div></div>' +
+      '<a class="review" href="#final"><span class="big">🏁</span><div><b>Final Exam Review</b>Mixed questions from every unit, like the real final.' + (fb !== undefined ? ' Your best: ' + fb + '%.' : '') + '</div></a>' +
+      '<a class="review r2" href="#partid"><span class="big">🔎</span><div><b>Part ID round</b>Name the part from a word bank, like the last section of the final.</div></a>' +
+      '<div class="quick"><a href="#vin" class="qk">🔢 VIN decoder</a><a href="#tirecode" class="qk">🛞 Tire code reader</a><a href="#oilgrade" class="qk">🛢️ What does 5W-30 mean?</a><a href="#dash" class="qk">🚨 Dashboard lights</a><a href="#tools" class="qk">🔧 Tool ID</a></div>' +
+      '<div class="sem">Units</div><div class="utiles">' + tiles + '</div>' +
+      '<p class="note">Made for studying, not by the class. Where the class slides say something confusing or wrong, the notes point it out in <i>italics</i>. Your scores stay on this device only.</p>';
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- unit page ---------- */
+  function unitPage(id) {
+    var u = unit(id); if (!u) return home();
+    var notes = u.notes.map(function (sec, i) {
+      var txt = sec[0] + '. ' + sec[1].join(' ');
+      return '<details class="nsec"' + (i === 0 ? ' open' : '') + '><summary>' + esc(sec[0]) + '</summary><div class="nbody">' + sayBtn(txt, 'Read this section') + '<ul>' + sec[1].map(function (p) { return '<li>' + p + '</li>'; }).join('') + '</ul></div></details>';
+    }).join('');
+    var acts = [];
+    acts.push(['#cards/' + id, '🃏', 'Flashcards', u.cards.length + ' cards']);
+    acts.push(['#quiz/' + id, '✅', 'Unit quiz', '10 questions, every answer explained', best('quiz:' + id)]);
+    CC.diagrams.filter(function (d) { return d.unit === id; }).forEach(function (d) { acts.push(['#parts/' + d.id, '🔎', 'Parts: ' + d.title, 'Explore, name it, find it', best('parts:' + d.id)]); });
+    CC.orders.filter(function (o) { return o.unit === id; }).forEach(function (o) { acts.push(['#order/' + o.id, '🔢', 'In order: ' + o.title, o.steps.length + ' steps', best('order:' + o.id)]); });
+    CC.sorts.filter(function (s) { return s.unit === id; }).forEach(function (s) { acts.push(['#sort/' + s.id, '🗂️', 'Sort it: ' + s.title, s.items.length + ' items', best('sort:' + s.id)]); });
+    if (id === 'vin') acts.unshift(['#vin', '🔢', 'VIN decoder', 'Tap each character; then practice']);
+    if (id === 'tires') acts.unshift(['#tirecode', '🛞', 'Tire code reader', 'Read P215/65R15 and the DOT date']);
+    if (id === 'oil') acts.unshift(['#oilgrade', '🛢️', 'Oil grades (5W-30)', 'Which is thicker? What does W mean?']);
+    if (id === 'road') acts.unshift(['#dash', '🚨', 'Dashboard lights', 'What each light means']);
+    if (id === 'tools') acts.unshift(['#tools', '🔧', 'Tool ID', 'Pictures with a word bank, like the test']);
+    var actHtml = acts.map(function (a) { return '<a class="act" href="' + a[0] + '"><span class="ai">' + a[1] + '</span><span><span class="an">' + esc(a[2]) + '</span><br><span class="ap">' + esc(a[3]) + '</span></span>' + (a[4] !== undefined ? '<span class="lt">' + a[4] + '%</span>' : '') + '</a>'; }).join('');
+    page('<span class="unum" style="background:' + u.color + '">' + u.n + '</span> ' + esc(u.name), esc(u.test), ['#', 'All units'],
+      '<div class="ucols"><div class="card"><h3 class="ch">📖 Study notes</h3>' + notes + '</div><div class="card"><h3 class="ch">🎯 Practice</h3>' + actHtml + '</div></div>');
+  }
+
+  /* ---------- flashcards ---------- */
+  function cards(id) {
+    var u = unit(id); if (!u) return home();
+    var deck = u.cards.slice(), i = 0, flipped = false;
+    page('🃏 Flashcards: ' + esc(u.name), 'Tap the card to flip it.', ['#u/' + id, u.name], '<div class="card"><div id="fc"></div></div>');
+    var box = document.getElementById('fc');
+    function draw() {
+      var c = deck[i];
+      box.innerHTML = '<div class="fcount">' + (i + 1) + ' of ' + deck.length + '</div>' +
+        '<button class="flash' + (flipped ? ' back' : '') + '" id="flip"><span class="side">' + (flipped ? 'Answer' : 'Term') + '</span><span class="ftxt">' + (flipped ? c[1] : c[0]) + '</span></button>' +
+        '<div class="actions">' + sayBtn(flipped ? c[0] + '. ' + c[1] : c[0], 'Read') + '<button class="btn" id="prev">← Back</button><button class="btn" id="flip2">Flip</button><button class="btn primary" id="next">Next →</button><button class="btn ghost" id="shuf">🔀 Shuffle</button></div>';
+      document.getElementById('flip').onclick = document.getElementById('flip2').onclick = function () { flipped = !flipped; draw(); };
+      document.getElementById('next').onclick = function () { i = (i + 1) % deck.length; flipped = false; draw(); };
+      document.getElementById('prev').onclick = function () { i = (i - 1 + deck.length) % deck.length; flipped = false; draw(); };
+      document.getElementById('shuf').onclick = function () { deck = shuffle(deck); i = 0; flipped = false; draw(); };
+    }
+    draw();
+  }
+
+  /* ---------- the question engine ----------
+     q = { q: html, pic: html (optional), choices: [{t, why}], ans: index, why: html, unit: id, tag: short label } */
+  function fromBank(row, uid) {
+    var seen = {}; seen[row[1]] = 1;
+    var ch = [{ t: row[1], why: row[2], ok: true }].concat(row[3].filter(function (w) { if (seen[w[0]]) return false; seen[w[0]] = 1; return true; }).map(function (w) { return { t: w[0], why: w[1] }; }));
+    ch = shuffle(ch);
+    var ans = 0; ch.forEach(function (c, k) { if (c.ok) ans = k; });
+    return { q: esc(row[0]), choices: ch, ans: ans, why: row[2], unit: uid };
+  }
+  function runQuiz(box, qs, opt) {
+    var i = 0, right = 0, missed = [];
+    function show() {
+      var q = qs[i];
+      var readText = plain(q.q) + '. ' + q.choices.map(function (c, k) { return 'Choice ' + 'ABCDEFGH'[k] + ': ' + c.t + '.'; }).join(' ');
+      box.innerHTML = '<div class="qtop"><span class="qn">Question ' + (i + 1) + ' of ' + qs.length + '</span><span class="qs">' + right + ' right</span></div>' +
+        '<div class="bar"><i style="width:' + Math.round(i / qs.length * 100) + '%"></i></div>' +
+        (q.pic ? '<div class="qpic">' + q.pic + '</div>' : '') +
+        '<div class="qq">' + q.q + '</div>' + sayBtn(readText, 'Read question and choices') +
+        '<div class="choices">' + q.choices.map(function (c, k) { return '<button class="choice" data-k="' + k + '"><b>' + 'ABCDEFGH'[k] + '</b><span>' + esc(c.t) + '</span></button>'; }).join('') + '</div><div id="fb"></div>';
+      if (q.after) q.after(box);
+      box.querySelectorAll('.choice').forEach(function (b) { b.onclick = function () { answer(+b.getAttribute('data-k')); }; });
+    }
+    function answer(k) {
+      var q = qs[i], ok = k === q.ans, fb = box.querySelector('#fb');
+      box.querySelectorAll('.choice').forEach(function (b, j) { b.disabled = true; if (j === q.ans) b.classList.add('right'); else if (j === k) b.classList.add('wrong'); else b.classList.add('dim'); });
+      if (q.reveal) q.reveal(box, ok);
+      var html, talk;
+      if (ok) {
+        right++;
+        html = '<div class="msg good"><b>✓ Right!</b> ' + q.why + '</div>';
+        talk = 'Right! ' + q.why;
+      } else {
+        missed.push(q);
+        var picked = q.choices[k], good = q.choices[q.ans];
+        html = '<div class="msg bad"><div><b>✗ Not quite.</b> You picked <b>' + esc(picked.t) + '</b>: ' + (picked.why || 'that isn’t it.') + '</div>' +
+          '<div class="rightans"><b>✓ The answer is ' + esc(good.t) + '.</b> ' + q.why + '</div></div>';
+        talk = 'Not quite. You picked ' + picked.t + '. ' + (picked.why || '') + ' The answer is ' + good.t + '. ' + q.why;
+      }
+      fb.innerHTML = html + '<div class="actions">' + sayBtn(talk, 'Read why') + '<button class="btn primary" id="nx">' + (i + 1 < qs.length ? 'Next →' : 'See my score') + '</button></div>';
+      var nx = document.getElementById('nx'); nx.focus({ preventScroll: true });
+      fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      nx.onclick = function () { stopTalk(); i++; if (i < qs.length) show(); else done(); };
+    }
+    function done() {
+      var pct = Math.round(right / qs.length * 100);
+      if (opt.id) setBest(opt.id, pct);
+      var msg = pct === 100 ? 'Perfect!' : pct >= 80 ? 'Great work!' : pct >= 60 ? 'Getting there!' : 'Keep practicing. You’ll get it.';
+      var by = '';
+      if (opt.byUnit && missed.length) {
+        var cnt = {}; missed.forEach(function (q) { if (q.unit) cnt[q.unit] = (cnt[q.unit] || 0) + 1; });
+        by = '<div class="card inner"><b>Study these next:</b><div class="chips">' + Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; }).map(function (u) { var U = unit(u); return '<a class="chipbtn" href="#u/' + u + '">' + U.icon + ' ' + esc(U.name) + ' (' + cnt[u] + ' missed)</a>'; }).join('') + '</div></div>';
+      }
+      box.innerHTML = '<div class="score"><div class="big">' + right + ' / ' + qs.length + '</div><div>' + pct + '% · ' + msg + '</div>' + sayBtn('You got ' + right + ' out of ' + qs.length + '. ' + msg, 'Read') + '</div>' + by +
+        (missed.length ? '<h3>What you missed</h3><div class="missed">' + missed.map(function (q) { return '<div class="mrow">' + (q.pic ? '<div class="mpic">' + q.pic + '</div>' : '') + '<div><div class="mq">' + q.q + '</div><div class="ma">✓ ' + esc(q.choices[q.ans].t) + '</div><div class="mw">' + q.why + '</div>' + sayBtn(plain(q.q) + '. The answer is ' + q.choices[q.ans].t + '. ' + q.why, 'Read') + '</div></div>'; }).join('') + '</div>' : '') +
+        '<div class="actions">' + (missed.length ? '<button class="btn primary" id="redo">Try the ones I missed</button>' : '') + '<button class="btn" id="again">New set</button>' + (opt.back ? '<a class="btn ghost" href="' + opt.back + '">Done</a>' : '') + '</div>';
+      if (pct >= 80) confetti();
+      var r = document.getElementById('redo'); if (r) r.onclick = function () { runQuiz(box, shuffle(missed).map(reshuffle), { back: opt.back }); };
+      document.getElementById('again').onclick = function () { opt.again(); };
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    show();
+  }
+  function reshuffle(q) {
+    var good = q.choices[q.ans], ch = shuffle(q.choices), n = Object.assign({}, q); n.choices = ch; n.ans = ch.indexOf(good); return n;
+  }
+
+  /* ---------- unit quiz ---------- */
+  function unitQuestions(id) {
+    var u = unit(id), qs = u.quiz.map(function (r) { return fromBank(r, id); });
+    if (id === 'vin') qs = qs.concat([vinQ(), vinQ(), vinQ()]);
+    if (id === 'tires') qs = qs.concat([tireQ(), tireQ(), tireQ()]);
+    if (id === 'oil') qs = qs.concat([oilQ(), oilQ()]);
+    if (id === 'road') qs = qs.concat([dashQ(), dashQ(), dashQ()]);
+    if (id === 'tools') qs = qs.concat([toolQ(), toolQ(), toolQ(), toolQ(), toolQ()]);
+    CC.diagrams.filter(function (d) { return d.unit === id; }).forEach(function (d) { qs.push(partQ(d)); qs.push(partQ(d)); });
+    return qs;
+  }
+  function quiz(id) {
+    var u = unit(id); if (!u) return home();
+    page('✅ Quiz: ' + esc(u.name), 'Every answer comes with the why.', ['#u/' + id, u.name], '<div class="card" id="qz"></div>');
+    var box = document.getElementById('qz');
+    (function go() { runQuiz(box, shuffle(unitQuestions(id)).slice(0, 10), { id: 'quiz:' + id, back: '#u/' + id, again: go }); })();
+  }
+
+  /* ---------- final review ---------- */
+  var FINAL_MIX = [['safety', 4], ['tools', 2], ['vin', 4], ['road', 4], ['oil', 4], ['brakes', 4], ['tires', 2], ['detail', 3], ['usedcar', 3]];
+  function finalReview() {
+    page('🏁 Final Exam Review', 'Questions from every unit, mixed like the final. The teacher’s review list: Safety, VIN, Roadside, Oil, Brakes, Detailing, Used Car, and Part ID. Tools and Tires were tested this semester too, so they’re mixed in.', ['#', 'Home'], '<div class="card" id="qz"></div>');
+    var box = document.getElementById('qz');
+    (function go() {
+      var qs = [];
+      FINAL_MIX.forEach(function (m) { qs = qs.concat(shuffle(unitQuestions(m[0])).slice(0, m[1])); });
+      runQuiz(box, shuffle(qs), { id: 'final', back: '#', again: go, byUnit: true });
+    })();
+  }
+  function partIdRound() {
+    page('🔎 Part ID round', 'Name the glowing part (or the picture) using the word bank, like the last part of the final.', ['#', 'Home'], '<div class="card" id="qz"></div>');
+    var box = document.getElementById('qz');
+    (function go() {
+      var qs = [];
+      CC.diagrams.forEach(function (d) { qs.push(partQ(d, true)); qs.push(partQ(d, true)); });
+      for (var k = 0; k < 3; k++) { qs.push(toolQ(true)); qs.push(dashQ()); }
+      runQuiz(box, shuffle(qs).slice(0, 15), { id: 'partid', back: '#', again: go, byUnit: true });
+    })();
+  }
+
+  /* ---------- diagrams ---------- */
+  function diagSvg(d, cls) { return '<svg class="dg ' + (cls || '') + '" viewBox="' + d.vb + '" role="img" aria-label="' + esc(d.title) + ' diagram">' + d.svg + '</svg>'; }
+  function partQ(d, bank) {
+    var p = pick(d.parts), others = shuffle(d.parts.filter(function (x) { return x !== p; })).slice(0, bank ? 5 : 3);
+    var ch = shuffle([p].concat(others)).map(function (x) { return { t: x[1], why: x === p ? '' : 'That’s not the glowing part. ' + x[1] + ': ' + x[2], ok: x === p }; });
+    var ans = 0; ch.forEach(function (c, k) { if (c.ok) ans = k; });
+    return { q: 'What is the glowing part? <span class="small">(' + esc(d.title) + ')</span>', pic: diagSvg(d, 'focus small'), choices: ch, ans: ans, why: p[1] + ': ' + p[2], unit: d.unit,
+      after: function (box) { box.querySelectorAll('.qpic [data-p="' + p[0] + '"]').forEach(function (n) { n.classList.add('hl'); }); } };
+  }
+  function partsPage(did) {
+    var d = null; CC.diagrams.forEach(function (x) { if (x.id === did) d = x; }); if (!d) return home();
+    var u = unit(d.unit), mode = 'explore';
+    page('🔎 Parts: ' + esc(d.title), '', ['#u/' + u.id, u.name], '<div class="card"><div class="modebar"><button class="mode on" data-m="explore">👆 Explore</button><button class="mode" data-m="name">🏷️ Name it</button><button class="mode" data-m="find">🎯 Find it</button></div><div id="pz"></div></div>');
+    var box = document.getElementById('pz');
+    app.querySelectorAll('.mode').forEach(function (b) { b.onclick = function () { app.querySelectorAll('.mode').forEach(function (x) { x.classList.toggle('on', x === b); }); mode = b.getAttribute('data-m'); run(); }; });
+    function run() {
+      stopTalk();
+      if (mode === 'explore') {
+        box.innerHTML = '<p class="lead">Tap any part (or a name below) to see what it is and what it does.</p><div class="dgwrap">' + diagSvg(d, 'tap') + '</div><div id="info" class="info">Tap a part.</div><div class="chips">' + d.parts.map(function (p) { return '<button class="chipbtn" data-p="' + p[0] + '">' + esc(p[1]) + '</button>'; }).join('') + '</div>';
+        var svg = box.querySelector('svg');
+        function showP(key) {
+          var p = d.parts.filter(function (x) { return x[0] === key; })[0]; if (!p) return;
+          svg.classList.add('focus'); svg.querySelectorAll('[data-p]').forEach(function (n) { n.classList.toggle('hl', n.getAttribute('data-p') === key); });
+          box.querySelectorAll('.chipbtn').forEach(function (c) { c.classList.toggle('on', c.getAttribute('data-p') === key); });
+          box.querySelector('#info').innerHTML = '<b>' + esc(p[1]) + '</b>: ' + esc(p[2]) + ' ' + sayBtn(p[1] + '. ' + p[2]);
+        }
+        svg.querySelectorAll('[data-p]').forEach(function (n) { n.addEventListener('click', function () { showP(n.getAttribute('data-p')); }); });
+        box.querySelectorAll('.chipbtn').forEach(function (c) { c.onclick = function () { showP(c.getAttribute('data-p')); }; });
+      } else if (mode === 'name') {
+        (function go() { var qs = []; shuffle(d.parts).forEach(function () { qs.push(partQ(d, true)); }); runQuiz(box, qs.slice(0, 8), { id: 'parts:' + d.id, again: go }); })();
+      } else {
+        findIt();
+      }
+    }
+    function findIt() {
+      var order = shuffle(d.parts), i = 0, right = 0, tries = 0;
+      function next() {
+        if (i >= order.length) { var pct = Math.round(right / order.length * 100); setBest('parts:' + d.id, pct); box.innerHTML = '<div class="score"><div class="big">' + right + ' / ' + order.length + '</div><div>found on the first try</div>' + sayBtn('You found ' + right + ' out of ' + order.length + ' on the first try.', 'Read') + '</div><div class="actions"><button class="btn primary" id="again">Again</button></div>'; if (pct >= 80) confetti(); document.getElementById('again').onclick = findIt; return; }
+        var p = order[i]; tries = 0;
+        box.innerHTML = '<div class="qtop"><span class="qn">' + (i + 1) + ' of ' + order.length + '</span><span class="qs">' + right + ' first try</span></div><div class="qq">Tap the <b>' + esc(p[1]) + '</b>.</div>' + sayBtn('Tap the ' + p[1]) + '<div class="dgwrap">' + diagSvg(d, 'tap') + '</div><div id="fb"></div>';
+        var svg = box.querySelector('svg');
+        svg.querySelectorAll('[data-p]').forEach(function (n) {
+          n.addEventListener('click', function () {
+            var k = n.getAttribute('data-p'), fb = box.querySelector('#fb');
+            if (svg.classList.contains('done')) return;
+            if (k === p[0]) {
+              if (!tries) right++;
+              svg.classList.add('focus', 'done'); svg.querySelectorAll('[data-p="' + k + '"]').forEach(function (x) { x.classList.add('hl'); });
+              fb.innerHTML = '<div class="msg good"><b>✓ Yes, that’s the ' + esc(p[1]) + '.</b> ' + esc(p[2]) + '</div><div class="actions">' + sayBtn('Yes. ' + p[1] + '. ' + p[2], 'Read why') + '<button class="btn primary" id="nx">Next →</button></div>';
+              document.getElementById('nx').onclick = function () { i++; next(); };
+            } else {
+              tries++;
+              var wp = d.parts.filter(function (x) { return x[0] === k; })[0];
+              fb.innerHTML = '<div class="msg bad"><b>✗ That’s the ' + esc(wp[1]) + '.</b> ' + esc(wp[2]) + '<div class="rightans">Look for the <b>' + esc(p[1]) + '</b>: ' + esc(p[2]) + '</div></div>' + sayBtn('That is the ' + wp[1] + '. ' + wp[2] + ' Look for the ' + p[1] + '. ' + p[2], 'Read why') +
+                (tries >= 2 ? ' <button class="btn" id="show">Show me</button>' : '');
+              var s = document.getElementById('show'); if (s) s.onclick = function () { svg.classList.add('focus'); svg.querySelectorAll('[data-p="' + p[0] + '"]').forEach(function (x) { x.classList.add('hl'); }); };
+            }
+          });
+        });
+      }
+      next();
+    }
+    run();
+  }
+
+  /* ---------- tools + dash pictures ---------- */
+  function toolQ(bank) {
+    var t = pick(CC.tools), others = shuffle(CC.tools.filter(function (x) { return x !== t; })).slice(0, bank ? 5 : 3);
+    var ch = shuffle([t].concat(others)).map(function (x) { return { t: x[1], why: x === t ? '' : 'A ' + x[1].toLowerCase() + ' is different: ' + x[2], ok: x === t }; });
+    var ans = 0; ch.forEach(function (c, k) { if (c.ok) ans = k; });
+    return { q: 'What tool is this?', pic: CC.toolSvg(t, 240), choices: ch, ans: ans, why: t[1] + ': ' + t[2], unit: 'tools' };
+  }
+  function dashQ() {
+    var d = pick(CC.dash), others = shuffle(CC.dash.filter(function (x) { return x !== d; })).slice(0, 3);
+    var ch = shuffle([d].concat(others)).map(function (x) { return { t: x[1], why: x === d ? '' : 'The ' + x[1].toLowerCase() + ' light looks different. It means: ' + x[3], ok: x === d }; });
+    var ans = 0; ch.forEach(function (c, k) { if (c.ok) ans = k; });
+    var col = d[2] === '#ff4b4b' ? 'Red' : d[2] === '#ffb21a' ? 'Yellow' : d[2] === '#4a9bff' ? 'Blue' : 'Green';
+    return { q: 'What does this dashboard light mean?', pic: '<div class="dashbox">' + CC.dashSvg(d, 130) + '</div>', choices: ch, ans: ans, why: d[1] + ' (' + col + '): ' + d[3], unit: 'road' };
+  }
+  function toolsPage() {
+    var mode = 'quiz';
+    page('🔧 Tool ID', 'Like the Tools test: look at the picture and pick its name from the word bank.', ['#u/tools', 'Tools'], '<div class="card"><div class="modebar"><button class="mode on" data-m="quiz">🏷️ Name it</button><button class="mode" data-m="see">👀 See them all</button></div><div id="tz"></div></div>');
+    var box = document.getElementById('tz');
+    app.querySelectorAll('.mode').forEach(function (b) { b.onclick = function () { app.querySelectorAll('.mode').forEach(function (x) { x.classList.toggle('on', x === b); }); mode = b.getAttribute('data-m'); run(); }; });
+    function run() {
+      stopTalk();
+      if (mode === 'see') box.innerHTML = '<div class="tgrid">' + CC.tools.map(function (t) { return '<div class="tcell">' + CC.toolSvg(t, 180) + '<b>' + esc(t[1]) + '</b><span>' + esc(t[2]) + '</span>' + sayBtn(t[1] + '. ' + t[2]) + '</div>'; }).join('') + '</div>';
+      else (function go() { var qs = shuffle(CC.tools).slice(0, 12).map(function (t) { var q = toolQ(true); return q; }); runQuiz(box, qs, { id: 'tools', again: go }); })();
+    }
+    run();
+  }
+  function dashPage() {
+    var mode = 'see';
+    page('🚨 Dashboard lights', 'Red = stop soon and safely. Yellow = check soon. Green or blue = just information.', ['#u/road', 'Roadside Safety'], '<div class="card"><div class="modebar"><button class="mode on" data-m="see">👀 Learn them</button><button class="mode" data-m="quiz">✅ Quiz me</button></div><div id="dz"></div></div>');
+    var box = document.getElementById('dz');
+    app.querySelectorAll('.mode').forEach(function (b) { b.onclick = function () { app.querySelectorAll('.mode').forEach(function (x) { x.classList.toggle('on', x === b); }); mode = b.getAttribute('data-m'); run(); }; });
+    function run() {
+      stopTalk();
+      if (mode === 'see') box.innerHTML = sayBtn('Dashboard light colors. Red means stop soon and safely. Yellow means check soon. Green or blue is just information.', 'Read the colors') + '<div class="tgrid">' + CC.dash.map(function (d) { return '<div class="tcell dark">' + CC.dashSvg(d, 110) + '<b>' + esc(d[1]) + '</b><span>' + esc(d[3]) + '</span>' + sayBtn(d[1] + ' light. ' + d[3]) + '</div>'; }).join('') + '</div>';
+      else (function go() { var qs = []; for (var k = 0; k < 10; k++) qs.push(dashQ()); runQuiz(box, qs, { id: 'dash', again: go }); })();
+    }
+    run();
+  }
+
+  /* ---------- VIN ---------- */
+  var VALID = 'ABCDEFGHJKLMNPRSTUVWXYZ0123456789', YEARS = 'ABCDEFGHJKLMNPRSTVWXY123456789';
+  var WMI = [['1FA', 'the United States', 'Ford'], ['1G1', 'the United States', 'Chevrolet'], ['1HG', 'the United States', 'Honda'], ['4T1', 'the United States', 'Toyota'], ['5YJ', 'the United States', 'Tesla'], ['1C4', 'the United States', 'Jeep/Chrysler'],
+    ['2T1', 'Canada', 'Toyota'], ['2HG', 'Canada', 'Honda'], ['3VW', 'Mexico', 'Volkswagen'], ['3FA', 'Mexico', 'Ford'], ['JTD', 'Japan', 'Toyota'], ['JHM', 'Japan', 'Honda'], ['JN1', 'Japan', 'Nissan'],
+    ['KMH', 'South Korea', 'Hyundai'], ['KNA', 'South Korea', 'Kia'], ['WBA', 'Germany', 'BMW'], ['WVW', 'Germany', 'Volkswagen'], ['SAJ', 'the United Kingdom', 'Jaguar']];
+  var COUNTRY1 = { '1': 'the United States', '4': 'the United States', '5': 'the United States', '2': 'Canada', '3': 'Mexico', 'J': 'Japan', 'K': 'South Korea', 'W': 'Germany', 'S': 'the United Kingdom' };
+  function yearCode(y) { return YEARS[(y - 1980) % 30]; }
+  function checkDigit(v) {
+    var tr = { A: 1, B: 2, C: 3, D: 4, E: 5, F: 6, G: 7, H: 8, J: 1, K: 2, L: 3, M: 4, N: 5, P: 7, R: 9, S: 2, T: 3, U: 4, V: 5, W: 6, X: 7, Y: 8, Z: 9 };
+    var w = [8, 7, 6, 5, 4, 3, 2, 10, 0, 9, 8, 7, 6, 5, 4, 3, 2], s = 0;
+    for (var i = 0; i < 17; i++) { var c = v[i]; s += (/\d/.test(c) ? +c : tr[c]) * w[i]; }
+    var r = s % 11; return r === 10 ? 'X' : String(r);
+  }
+  function makeVin() {
+    var m = pick(WMI), y = rnd(2001, 2030), s = m[0];
+    for (var i = 0; i < 5; i++) s += pick('ABCDEFGHJKLMNPRSTUVWXYZ123456789');
+    s += '0' + yearCode(y) + pick('ABCDEFGHJKLMNPRSTUVWXYZ0123456789');
+    for (var j = 0; j < 6; j++) s += rnd(0, 9);
+    s = s.slice(0, 8) + checkDigit(s) + s.slice(9);
+    return { vin: s, maker: m, year: y };
+  }
+  var VINPOS = [
+    [[0], 'Character 1', 'Country or region where it was built.'], [[1, 2], 'Characters 2–3', 'Manufacturer and vehicle type (1–3 together are the WMI).'],
+    [[3, 4, 5, 6], 'Characters 4–7', 'The maker’s codes for model, body style, restraints and trim.'], [[7], 'Character 8', 'Very often the engine code.'],
+    [[8], 'Character 9', 'The check digit (0–9 or X), worked out from the other 16 characters to catch fake or mistyped VINs.'],
+    [[9], 'Character 10', 'Model year.'], [[10], 'Character 11', 'Assembly plant.'], [[11, 12, 13, 14, 15, 16], 'Characters 12–17', 'Serial number: the order it came off the line.']];
+  function vinDecode(v, gi) {
+    var V = v.vin;
+    switch (gi) {
+      case 0: return '<b>' + V[0] + '</b> = built in ' + v.maker[1] + '.';
+      case 1: return '<b>' + V.slice(0, 3) + '</b> = ' + v.maker[2] + ', built in ' + v.maker[1] + '.';
+      case 2: return '<b>' + V.slice(3, 7) + '</b> = ' + v.maker[2] + '’s own codes (model, body, trim).';
+      case 3: return '<b>' + V[7] + '</b> = the engine code for this car.';
+      case 4: return '<b>' + V[8] + '</b> = check digit. It matches the math, so this VIN is real.';
+      case 5: return '<b>' + V[9] + '</b> = model year ' + v.year + '.';
+      case 6: return '<b>' + V[10] + '</b> = the plant that built it.';
+      default: return '<b>' + V.slice(11) + '</b> = serial number.';
+    }
+  }
+  function vinBoxes(V, cls) { var out = '', colors = ['#f2668b', '#f2668b', '#f2668b', '#a685f2', '#a685f2', '#a685f2', '#a685f2', '#f5c537', '#3ecf8e', '#4ab0f5', '#e0a21a', '#8d94a8', '#8d94a8', '#8d94a8', '#8d94a8', '#8d94a8', '#8d94a8']; for (var i = 0; i < 17; i++) out += '<button class="vb ' + (cls || '') + '" data-i="' + i + '" style="--vc:' + colors[i] + '"><small>' + (i + 1) + '</small>' + V[i] + '</button>'; return '<div class="vinrow">' + out + '</div>'; }
+  function vinQ() {
+    var v = makeVin(), V = v.vin, type = rnd(0, 4), q, right, wrongs, why;
+    if (type === 0) {
+      q = 'What model year is this car?'; right = String(v.year); why = 'Look at character 10: <b>' + V[9] + '</b>. ' + V[9] + ' = ' + v.year + '. (Years 2001–2009 are the digits 1–9. From 2010 it starts again at A, skipping I, O, Q, U and Z.)';
+      var ys = shuffle([v.year - 1, v.year + 1, v.year - 10, v.year + 10, v.year - 2].filter(function (y) { return y >= 2001 && y <= 2030; })).slice(0, 3);
+      wrongs = ys.map(function (y) { return [String(y), 'That would be the code ' + yearCode(y) + ', not ' + V[9] + '.']; });
+    } else if (type === 1) {
+      q = 'Where was this car built?'; right = v.maker[1].replace(/^the /, '').replace(/^./, function (c) { return c.toUpperCase(); }); why = 'Character 1 is <b>' + V[0] + '</b>. ' + V[0] + ' = ' + v.maker[1] + '. (1, 4, 5 USA · 2 Canada · 3 Mexico · J Japan · K Korea · W Germany · S UK)';
+      var cs = shuffle(['United States', 'Canada', 'Mexico', 'Japan', 'South Korea', 'Germany', 'United Kingdom'].filter(function (c) { return c !== right; })).slice(0, 3);
+      var codeFor = { 'United States': '1, 4 or 5', 'Canada': '2', 'Mexico': '3', 'Japan': 'J', 'South Korea': 'K', 'Germany': 'W', 'United Kingdom': 'S' };
+      wrongs = cs.map(function (c) { return [c, c + ' would start with ' + codeFor[c] + '.']; });
+    } else if (type === 2) {
+      var pos = pick([[8, 'the engine code (usually)'], [9, 'the check digit'], [10, 'the model year'], [11, 'the assembly plant']]);
+      q = 'Which character is <b>' + pos[1] + '</b>?'; right = 'Character ' + pos[0] + ' (' + V[pos[0] - 1] + ')'; why = 'Character ' + pos[0] + ' is ' + pos[1] + '.';
+      var names = { 8: 'the engine code', 9: 'the check digit', 10: 'the model year', 11: 'the assembly plant', 1: 'the country', 3: 'the vehicle type' };
+      wrongs = shuffle([1, 3, 8, 9, 10, 11].filter(function (n) { return n !== pos[0]; })).slice(0, 3).map(function (n) { return ['Character ' + n + ' (' + V[n - 1] + ')', 'Character ' + n + ' is ' + names[n] + '.']; });
+    } else if (type === 3) {
+      q = 'What does the check digit in this VIN look like?'; right = V[8]; why = 'The check digit is character 9: <b>' + V[8] + '</b>. It’s always a number 0–9 or the letter X.';
+      wrongs = [[V[9], 'That’s character 10, the year.'], [V[7], 'That’s character 8, usually the engine.'], [V[10], 'That’s character 11, the plant.']];
+      var seen = {}; seen[right] = 1; wrongs = wrongs.filter(function (w) { if (seen[w[0]]) return false; seen[w[0]] = 1; return true; });
+    } else {
+      q = 'Who made this car?'; right = v.maker[2]; why = 'Characters 1–3 (<b>' + V.slice(0, 3) + '</b>) are the World Manufacturer Identifier: ' + v.maker[2] + '.';
+      var ms = shuffle(WMI.filter(function (m) { return m[2] !== right; })); var used = {}; wrongs = [];
+      ms.forEach(function (m) { if (wrongs.length < 3 && !used[m[2]]) { used[m[2]] = 1; wrongs.push([m[2], m[2] + ' would start with something like ' + m[0] + '.']); } });
+    }
+    var row = [q, right, why, wrongs];
+    var Q = fromBank(row, 'vin'); Q.q = q; Q.pic = '<div class="vinq">' + vinBoxes(V, 'small') + '</div>'; return Q;
+  }
+  function vinPage() {
+    var v = makeVin(), mode = 'explore';
+    page('🔢 VIN decoder', 'Every car since 1981 has a 17-character VIN. Tap any character to see what it means.', ['#u/vin', 'VIN & Under the Hood'], '<div class="card"><div class="modebar"><button class="mode on" data-m="explore">👆 Explore</button><button class="mode" data-m="quiz">✅ Practice</button><button class="mode" data-m="years">📅 Year codes</button></div><div id="vz"></div></div>');
+    var box = document.getElementById('vz');
+    app.querySelectorAll('.mode').forEach(function (b) { b.onclick = function () { app.querySelectorAll('.mode').forEach(function (x) { x.classList.toggle('on', x === b); }); mode = b.getAttribute('data-m'); run(); }; });
+    function run() {
+      stopTalk();
+      if (mode === 'explore') {
+        box.innerHTML = '<div class="vinwrap">' + vinBoxes(v.vin) + '</div><div class="legend">' + VINPOS.map(function (p, gi) { return '<button class="lg" data-g="' + gi + '" style="--vc:' + ['#f2668b', '#f2668b', '#a685f2', '#f5c537', '#3ecf8e', '#4ab0f5', '#e0a21a', '#8d94a8'][gi] + '">' + p[1] + '</button>'; }).join('') + '</div><div id="info" class="info">Tap a character.</div><div class="actions"><button class="btn" id="newv">🔄 New VIN</button>' + sayBtn('A VIN has 17 characters. 1 is the country. 2 and 3 are the manufacturer. 1 through 3 together are the World Manufacturer Identifier. 4 through 7 are the maker’s model codes. 8 is usually the engine. 9 is the check digit. 10 is the model year. 11 is the plant. 12 through 17 are the serial number. The letters I, O and Q are never used.', 'Read the whole VIN rule') + '</div>' +
+          '<p class="small">Never used in a VIN: <b>I, O, Q</b> (they look like 1 and 0).</p>';
+        function showG(gi) {
+          box.querySelectorAll('.vb').forEach(function (b) { b.classList.toggle('on', VINPOS[gi][0].indexOf(+b.getAttribute('data-i')) >= 0); });
+          var t = VINPOS[gi][1] + ': ' + VINPOS[gi][2] + ' ' + vinDecode(v, gi);
+          box.querySelector('#info').innerHTML = '<b>' + VINPOS[gi][1] + '</b>: ' + VINPOS[gi][2] + '<br>In this VIN: ' + vinDecode(v, gi) + ' ' + sayBtn(t);
+        }
+        box.querySelectorAll('.vb').forEach(function (b) { b.onclick = function () { var i = +b.getAttribute('data-i'); VINPOS.forEach(function (p, gi) { if (p[0].indexOf(i) >= 0) showG(gi); }); }; });
+        box.querySelectorAll('.lg').forEach(function (b) { b.onclick = function () { showG(+b.getAttribute('data-g')); }; });
+        document.getElementById('newv').onclick = function () { v = makeVin(); run(); };
+      } else if (mode === 'quiz') {
+        (function go() { var qs = []; for (var k = 0; k < 10; k++) qs.push(vinQ()); runQuiz(box, qs, { id: 'vinq', again: go }); })();
+      } else {
+        var rows = ''; for (var y = 2001; y <= 2030; y++) rows += '<div class="yc"><b>' + yearCode(y) + '</b><span>' + y + '</span></div>';
+        box.innerHTML = '<p class="lead">Character 10. 2001–2009 are the digits 1–9. Starting in 2010 the letters begin again at A (no I, O, Q, U, Z). 1980–2000 used A–Y, and the pattern repeats every 30 years.</p>' + sayBtn('Character 10 is the model year. 2001 to 2009 are the digits 1 to 9. Starting in 2010 the letters begin again at A, skipping I, O, Q, U and Z. So A is 2010, B is 2011, L is 2020, R is 2024, S is 2025, and T is 2026.', 'Read') + '<div class="ygrid">' + rows + '</div>';
+      }
+    }
+    run();
+  }
+
+  /* ---------- tire code ---------- */
+  var SPEED = { S: 112, T: 118, H: 130, V: 149, W: 168, Y: 186 };
+  function makeTire() {
+    var t = { p: Math.random() < 0.8 ? 'P' : 'LT', w: pick([185, 195, 205, 215, 225, 235, 245, 255, 265, 275]), a: pick([40, 45, 50, 55, 60, 65, 70, 75]), r: pick([15, 16, 17, 18, 19, 20]), li: rnd(85, 110), sp: pick(['S', 'T', 'H', 'V', 'W']), wk: rnd(1, 52), yr: rnd(19, 26) };
+    t.code = t.p + t.w + '/' + t.a + 'R' + t.r + ' ' + t.li + t.sp; t.dot = ('0' + t.wk).slice(-2) + t.yr; t.sw = Math.round(t.w * t.a / 100); return t;
+  }
+  function tirePic(t) { return '<div class="tirepic"><div class="tring"><span class="tc">' + t.code + '</span><span class="td">DOT XX4R 6TY ' + t.dot + '</span></div></div>'; }
+  function tireQ() {
+    var t = makeTire(), type = rnd(0, 5), row;
+    if (type === 0) row = ['How wide is this tire?', t.w + ' millimeters', 'The first number (' + t.w + ') is the width in mm.', [[t.r + ' inches', t.r + ' is the rim (wheel) size.'], [t.a + ' millimeters', t.a + ' is the aspect ratio, a percent.'], [t.w + ' inches', 'It’s millimeters, not inches. A 215-inch tire would be 18 feet wide!']]];
+    else if (type === 1) row = ['What size wheel (rim) does it fit?', t.r + ' inches', 'The number after R (' + t.r + ') is the rim diameter in inches.', [[t.a + ' inches', t.a + ' is the aspect ratio.'], [t.w + ' millimeters', 'That’s the width.'], [t.li + ' inches', t.li + ' is the load index.']]];
+    else if (type === 2) row = ['What does the ' + t.a + ' mean?', 'The sidewall is ' + t.a + '% as tall as the tire is wide', 'It’s the aspect ratio. Here the sidewall is about ' + t.sw + ' mm tall (' + t.a + '% of ' + t.w + ').', [[t.a + ' mm sidewall height', 'It’s a percent of the width, not mm.'], ['Max ' + t.a + ' psi', 'Pressure isn’t in the size code.'], ['Made in 20' + t.a, 'The date is in the DOT code.']]];
+    else if (type === 3) row = ['When was this tire made?', 'Week ' + t.wk + ' of 20' + t.yr, 'The last 4 digits of the DOT code: ' + t.dot + ' = week ' + t.wk + ', year 20' + t.yr + '.', [['Month ' + (t.wk % 12 + 1) + ' of 20' + t.yr, 'The first two digits are the WEEK, not the month.'], ['Week ' + t.yr + ' of 20' + ('0' + t.wk).slice(-2), 'Backward: week first, then year.'], ['20' + t.r, 'The ' + t.r + ' is the rim size.']]];
+    else if (type === 4) row = ['What does the "' + t.p + '" mean?', t.p === 'P' ? 'Passenger car tire' : 'Light truck tire', t.p === 'P' ? 'P = passenger car.' : 'LT = light truck.', [[t.p === 'P' ? 'Light truck tire' : 'Passenger car tire', t.p === 'P' ? 'That would be LT.' : 'That would be P.'], ['Performance tire', 'Not what the letter means.'], ['Pressure', 'Not what the letter means.']]];
+    else row = ['What does the R mean?', 'Radial construction', 'R = radial: cords run straight across with steel belts on top.', [['Rim', 'The rim is the number after R.'], ['Rear tire', 'No.'], ['Racing', 'No.']]];
+    var Q = fromBank(row, 'tires'); Q.pic = tirePic(t); return Q;
+  }
+  function tirePage() {
+    var t = makeTire(), mode = 'explore';
+    page('🛞 Tire code reader', 'Read the size on the sidewall and the DOT date.', ['#u/tires', 'Tires'], '<div class="card"><div class="modebar"><button class="mode on" data-m="explore">👆 Explore</button><button class="mode" data-m="quiz">✅ Practice</button></div><div id="tz"></div></div>');
+    var box = document.getElementById('tz');
+    app.querySelectorAll('.mode').forEach(function (b) { b.onclick = function () { app.querySelectorAll('.mode').forEach(function (x) { x.classList.toggle('on', x === b); }); mode = b.getAttribute('data-m'); run(); }; });
+    function run() {
+      stopTalk();
+      if (mode === 'quiz') { (function go() { var qs = []; for (var k = 0; k < 10; k++) qs.push(tireQ()); runQuiz(box, qs, { id: 'tireq', again: go }); })(); return; }
+      var parts = [[t.p, t.p === 'P' ? 'P = passenger car (LT = light truck).' : 'LT = light truck (P = passenger car).'], [String(t.w), 'Width: ' + t.w + ' millimeters across.'], ['/' + t.a, 'Aspect ratio: the sidewall is ' + t.a + '% as tall as the width (about ' + t.sw + ' mm).'], ['R', 'Radial construction.'], [String(t.r), 'Fits a ' + t.r + '-inch wheel (rim).'], [String(t.li), 'Load index: how much weight the tire can carry.'], [t.sp, 'Speed rating: ' + t.sp + ' = up to ' + SPEED[t.sp] + ' mph.'], ['DOT ' + t.dot, 'Made week ' + t.wk + ' of 20' + t.yr + ' (last 4 digits of the DOT code).']];
+      box.innerHTML = tirePic(t) + '<div class="tparts">' + parts.map(function (p, i) { return '<button class="tp" data-i="' + i + '">' + esc(p[0]) + '</button>'; }).join('') + '</div><div id="info" class="info">Tap a piece of the code.</div><div class="actions"><button class="btn" id="newt">🔄 New tire</button>' + sayBtn('Example: P 215 slash 65 R 15. P is passenger car. 215 is the width in millimeters. 65 is the aspect ratio: the sidewall is 65 percent as tall as the tire is wide. R is radial. 15 is the rim size in inches. On the DOT code, the last four digits are the week and year it was made.', 'Read how to read it') + '</div>' +
+        '<p class="small">Fill to the pressure on the <b>door sticker</b>, not the sidewall: the sidewall number is the tire’s maximum.</p>';
+      box.querySelectorAll('.tp').forEach(function (b) { b.onclick = function () { box.querySelectorAll('.tp').forEach(function (x) { x.classList.toggle('on', x === b); }); var p = parts[+b.getAttribute('data-i')]; box.querySelector('#info').innerHTML = '<b>' + esc(p[0]) + '</b>: ' + esc(p[1]) + ' ' + sayBtn(p[0] + '. ' + p[1]); }; });
+      document.getElementById('newt').onclick = function () { t = makeTire(); run(); };
+    }
+    run();
+  }
+
+  /* ---------- oil grades ---------- */
+  var GRADES = ['0W-16', '0W-20', '5W-20', '5W-30', '10W-30', '10W-40', '15W-40', '20W-50', '0W-40', '5W-40'];
+  function gp(s) { var m = s.match(/(\d+)W-(\d+)/); return { c: +m[1], h: +m[2] }; }
+  function oilQ() {
+    var a = pick(GRADES), b, A = gp(a), B, type = rnd(0, 3), row;
+    if (type === 0) { do { b = pick(GRADES); B = gp(b); } while (B.h === A.h); var thick = A.h > B.h ? a : b, thin = thick === a ? b : a;
+      row = ['Which oil is thicker when the engine is HOT: ' + a + ' or ' + b + '?', thick, 'Compare the second (hot) numbers: ' + gp(thick).h + ' is higher than ' + gp(thin).h + ', and higher = thicker.', [[thin, 'Its hot number (' + gp(thin).h + ') is lower, so it’s thinner when hot.'], ['They’re the same when hot', 'The second numbers are different.'], ['You can’t tell from the label', 'You can: the second number is the hot rating.']]]; }
+    else if (type === 1) { do { b = pick(GRADES); B = gp(b); } while (B.c === A.c); var fast = A.c < B.c ? a : b, slow = fast === a ? b : a;
+      row = ['Which oil flows more easily on a COLD start: ' + a + ' or ' + b + '?', fast, 'Compare the first (W, winter) numbers: ' + gp(fast).c + ' is lower than ' + gp(slow).c + ', and lower = thinner = flows faster when cold.', [[slow, 'Its cold number (' + gp(slow).c + 'W) is higher, so it’s thicker when cold.'], ['They flow the same', 'The W numbers are different.'], ['The one with the bigger second number', 'The second number is about HOT, not cold.']]]; }
+    else if (type === 2) row = ['In ' + a + ', what does the ' + A.c + 'W tell you?', 'How it flows when cold (W = winter)', 'The number before W is the cold rating. Lower = flows better when cold.', [['How it protects when hot', 'That’s the second number (' + A.h + ').'], ['Its weight in pounds', 'W means winter, not weight.'], ['How many quarts to add', 'No.']]];
+    else row = ['What does ' + a + ' mean?', 'Flows like a ' + A.c + ' when cold and protects like a ' + A.h + ' when hot', 'Multigrade: first number = cold (winter), second = hot (running).', [['Flows like a ' + A.h + ' when cold and a ' + A.c + ' when hot', 'Backward: the W number is the cold one.'], ['It’s ' + A.c + '% water', 'Oil has no water in it.'], ['Change it every ' + A.c + ',000 miles', 'It’s a thickness rating, not a schedule.']]];
+    return fromBank(row, 'oil');
+  }
+  function oilPage() {
+    page('🛢️ What does 5W-30 mean?', 'Oil grades from SAE: how thick (viscous) the oil is.', ['#u/oil', 'Oil & Lubrication'],
+      '<div class="card"><div class="oilex"><div class="og"><span class="ogc">5W</span><small>cold / winter<br>lower = flows faster cold</small></div><div class="ogd">–</div><div class="og hot"><span class="ogc">30</span><small>hot / running<br>higher = thicker hot</small></div></div>' +
+      sayBtn('5 W 30. The 5 W is the cold, or winter, rating. W stands for winter, not weight. A lower W number flows faster on a cold start. The 30 is the hot rating, at running temperature. A higher number is thicker when hot. Viscosity means resistance to flow. The higher the number, the thicker the oil.', 'Read this') +
+      '<ul class="bul"><li><b>Viscosity</b> = resistance to flow (thickness).</li><li><b>Higher number = thicker.</b></li><li><b>W = winter</b>, not weight.</li><li>Use the grade in the <b>owner’s manual</b> (often printed on the oil fill cap).</li><li>The <b>donut</b> on the bottle: API rating on top (S = gas, C = diesel), SAE grade in the middle.</li></ul></div>' +
+      '<div class="card" id="oz"></div>');
+    var box = document.getElementById('oz');
+    (function go() { var qs = []; for (var k = 0; k < 8; k++) qs.push(oilQ()); runQuiz(box, qs, { id: 'oilq', again: go }); })();
+  }
+
+  /* ---------- put it in order ---------- */
+  function orderPage(oid) {
+    var o = null; CC.orders.forEach(function (x) { if (x.id === oid) o = x; }); if (!o) return home();
+    var u = unit(o.unit);
+    page('🔢 In order: ' + esc(o.title), 'Tap the steps in the right order. A wrong tap tells you why.', ['#u/' + u.id, u.name], '<div class="card" id="oz"></div>');
+    var box = document.getElementById('oz');
+    (function go() {
+      var placed = 0, mistakes = 0, pool = shuffle(o.steps.map(function (s, i) { return { s: s, i: i }; }));
+      function draw(fbHtml) {
+        box.innerHTML = '<div class="qtop"><span class="qn">Step ' + Math.min(placed + 1, o.steps.length) + ' of ' + o.steps.length + '</span><span class="qs">' + mistakes + ' wrong taps</span></div>' +
+          '<ol class="placed">' + o.steps.slice(0, placed).map(function (s) { return '<li><b>' + esc(s[0]) + '</b><span>' + esc(s[1]) + '</span></li>'; }).join('') + '</ol>' +
+          (placed < o.steps.length ? '<div class="qq">What comes ' + (placed ? 'next' : 'first') + '?</div>' + sayBtn('What comes ' + (placed ? 'next' : 'first') + '? The choices are: ' + pool.filter(function (p) { return p.i >= placed; }).map(function (p) { return p.s[0]; }).join('. ') + '.', 'Read the choices') +
+            '<div class="choices">' + pool.filter(function (p) { return p.i >= placed; }).map(function (p) { return '<button class="choice" data-i="' + p.i + '"><span>' + esc(p.s[0]) + '</span></button>'; }).join('') + '</div>' : '') +
+          '<div id="fb">' + (fbHtml || '') + '</div>';
+        box.querySelectorAll('.choice').forEach(function (b) {
+          b.onclick = function () {
+            var i = +b.getAttribute('data-i');
+            if (i === placed) { placed++; if (placed === o.steps.length) finish(); else draw('<div class="msg good"><b>✓ Right.</b> ' + esc(o.steps[i][1]) + '</div>'); }
+            else {
+              mistakes++;
+              var need = o.steps[placed], t = 'Not yet. “' + o.steps[i][0] + '” is step ' + (i + 1) + ', so it comes ' + (i > placed ? 'later' : 'earlier') + '. Right now you need: “' + need[0] + '”, because: ' + need[1];
+              draw('<div class="msg bad"><b>✗ Not yet.</b> “' + esc(o.steps[i][0]) + '” is step ' + (i + 1) + '. It comes later.<div class="rightans">Next is <b>' + esc(need[0]) + '</b>: ' + esc(need[1]) + '</div></div>' + sayBtn(t, 'Read why'));
+              box.querySelectorAll('.choice').forEach(function (c) { if (+c.getAttribute('data-i') === placed) c.classList.add('right'); });
+            }
+          };
+        });
+      }
+      function finish() {
+        var pct = Math.max(0, Math.round(100 - mistakes / o.steps.length * 100)); setBest('order:' + o.id, pct);
+        draw('<div class="msg good"><b>✓ All in order!</b> ' + (mistakes ? mistakes + ' wrong tap' + (mistakes > 1 ? 's' : '') + '.' : 'No mistakes!') + '</div><div class="actions">' + sayBtn(o.title + '. ' + o.steps.map(function (s, k) { return 'Step ' + (k + 1) + ': ' + s[0] + '.'; }).join(' '), 'Read all the steps') + '<button class="btn primary" id="again">Again</button><a class="btn ghost" href="#u/' + u.id + '">Done</a></div>');
+        if (!mistakes) confetti();
+        document.getElementById('again').onclick = go;
+      }
+      draw();
+    })();
+  }
+
+  /* ---------- sort it ---------- */
+  function sortPage(sid) {
+    var s = null; CC.sorts.forEach(function (x) { if (x.id === sid) s = x; }); if (!s) return home();
+    var u = unit(s.unit);
+    page('🗂️ Sort it: ' + esc(s.title), 'Pick the group each one belongs in.', ['#u/' + u.id, u.name], '<div class="card" id="sz"></div>');
+    var box = document.getElementById('sz');
+    (function go() {
+      var items = shuffle(s.items), i = 0, right = 0;
+      function draw() {
+        if (i >= items.length) {
+          var pct = Math.round(right / items.length * 100); setBest('sort:' + s.id, pct);
+          box.innerHTML = '<div class="score"><div class="big">' + right + ' / ' + items.length + '</div><div>' + pct + '%</div>' + sayBtn('You got ' + right + ' out of ' + items.length + '.', 'Read') + '</div><h3>All of them</h3><div class="bins">' + s.bins.map(function (b, bi) { return '<div class="binlist"><b>' + esc(b) + '</b><ul>' + s.items.filter(function (it) { return it[1] === bi; }).map(function (it) { return '<li>' + esc(it[0]) + '</li>'; }).join('') + '</ul></div>'; }).join('') + '</div><div class="actions"><button class="btn primary" id="again">Again</button><a class="btn ghost" href="#u/' + u.id + '">Done</a></div>';
+          if (pct >= 80) confetti(); document.getElementById('again').onclick = go; return;
+        }
+        var it = items[i];
+        box.innerHTML = '<div class="qtop"><span class="qn">' + (i + 1) + ' of ' + items.length + '</span><span class="qs">' + right + ' right</span></div><div class="bar"><i style="width:' + Math.round(i / items.length * 100) + '%"></i></div>' +
+          '<div class="sortitem">' + esc(it[0]) + '</div>' + sayBtn(it[0] + '. Is it ' + s.bins.join(', or ') + '?', 'Read') +
+          '<div class="choices bins2">' + s.bins.map(function (b, bi) { return '<button class="choice" data-b="' + bi + '"><span>' + esc(b) + '</span></button>'; }).join('') + '</div><div id="fb"></div>';
+        box.querySelectorAll('.choice').forEach(function (bt) {
+          bt.onclick = function () {
+            var b = +bt.getAttribute('data-b'), ok = b === it[1], fb = box.querySelector('#fb');
+            box.querySelectorAll('.choice').forEach(function (c, j) { c.disabled = true; if (j === it[1]) c.classList.add('right'); else if (j === b) c.classList.add('wrong'); else c.classList.add('dim'); });
+            var talk;
+            if (ok) { right++; fb.innerHTML = '<div class="msg good"><b>✓ Right: ' + esc(s.bins[it[1]]) + '.</b> ' + esc(it[2]) + '</div>'; talk = 'Right. ' + s.bins[it[1]] + '. ' + it[2]; }
+            else { fb.innerHTML = '<div class="msg bad"><b>✗ Not ' + esc(s.bins[b]) + '.</b><div class="rightans"><b>✓ It’s ' + esc(s.bins[it[1]]) + '.</b> ' + esc(it[2]) + '</div></div>'; talk = 'Not ' + s.bins[b] + '. It is ' + s.bins[it[1]] + '. ' + it[2]; }
+            fb.innerHTML += '<div class="actions">' + sayBtn(talk, 'Read why') + '<button class="btn primary" id="nx">Next →</button></div>';
+            document.getElementById('nx').onclick = function () { stopTalk(); i++; draw(); };
+          };
+        });
+      }
+      draw();
+    })();
+  }
+
+  /* ---------- confetti ---------- */
+  function confetti() {
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var c = document.createElement('div'); c.className = 'confetti'; document.body.appendChild(c);
+    var cols = ['#f2668b', '#f5c537', '#3ecf8e', '#a685f2', '#4ab0f5'];
+    for (var i = 0; i < 60; i++) { var p = document.createElement('i'); p.style.left = Math.random() * 100 + 'vw'; p.style.background = pick(cols); p.style.animationDelay = Math.random() * 0.6 + 's'; p.style.transform = 'rotate(' + rnd(0, 360) + 'deg)'; c.appendChild(p); }
+    setTimeout(function () { c.remove(); }, 3000);
+  }
+
+  /* ---------- router ---------- */
+  function route() {
+    stopTalk();
+    var h = location.hash.replace(/^#/, ''), parts = h.split('/');
+    switch (parts[0]) {
+      case 'u': return unitPage(parts[1]);
+      case 'cards': return cards(parts[1]);
+      case 'quiz': return quiz(parts[1]);
+      case 'final': return finalReview();
+      case 'partid': return partIdRound();
+      case 'parts': return partsPage(parts[1]);
+      case 'order': return orderPage(parts[1]);
+      case 'sort': return sortPage(parts[1]);
+      case 'vin': return vinPage();
+      case 'tirecode': return tirePage();
+      case 'oilgrade': return oilPage();
+      case 'tools': return toolsPage();
+      case 'dash': return dashPage();
+      default: return home();
+    }
+  }
+  window.addEventListener('hashchange', route);
+  CC.units.sort(function (a, b) { return a.n - b.n; });
+  route();
+})();
