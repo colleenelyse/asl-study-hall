@@ -57,9 +57,7 @@
     page(null,
       '<div class="card hero"><h2>English 3 Grammar Practice</h2><p class="lead">Skills 5–8: transitions, pronouns, sentence structure, appositives and dashes. Read the notes for a skill, then practice. Every wrong answer tells you why. Tap 🔊 to hear anything read aloud.</p>' +
       '<a class="review" href="#mix"><img class="rimg" src="img/test.svg" alt=""><span><b>Skills 5–8 Test Practice</b>20 mixed questions from all four skills' + (best('mix:all') !== undefined ? ' · best ' + best('mix:all') + '%' : '') + '</span></a></div>' +
-      trickCard() + '<div class="utiles">' + tiles + '</div>' +
-      '<a class="review r4" href="#pos"><span class="big">' + ico('pos-noun', 'rvimg') + '</span><span><b>Parts of speech refresher</b>Noun, verb, adjective, adverb, pronoun, preposition, conjunction, interjection + a quick quiz</span></a>' +
-      '<a class="review r3" href="#traps"><span class="big">' + ico('pg-traps', 'rvimg') + '</span><span><b>Grammar Traps</b>The ' + TRAPS.length + ' most common mistakes, by name, with practice for each</span></a>');
+      trickCard() + '<div class="utiles">' + tiles + '</div>' + toolbox());
   }
 
   function trickCard() {
@@ -120,7 +118,7 @@
         var k = +b.getAttribute('data-k'), c = choices[k], right = choices.filter(function (x) { return x.ok; })[0];
         if (!c.ok && ctl.first && choices.length > 2) { b.disabled = true; b.classList.add('wrong'); return ctl.retry(c.why); }
         box.querySelectorAll('.choice').forEach(function (bb, j) { bb.disabled = true; bb.classList.add(choices[j].ok ? 'right' : j === k ? 'wrong' : 'dim'); });
-        if (hasBlank) box.querySelector('.qq').innerHTML = blanked(it[0], right.t);
+        if (hasBlank) box.querySelector('.qq').innerHTML = blanked(it[0], Q.act.fill ? Q.act.fill[right.t] : right.t);
         if (c.ok) done(true, c.why, right.t, c.t);
         else done(false, c.why + '<div class="rightans">✅ Right answer: <b>' + esc(right.t) + '</b>' + (/[.!?]$/.test(right.t) ? ' ' : '. ') + right.why + '</div>', right.t, c.t);
       };
@@ -444,7 +442,8 @@
       if (aid === 'pick') return TMAP[String(item[1]).toLowerCase()] || null;
       if (aid === 'punct' || aid === 'comma' || aid === 'combine') return skelKind(item[1]);
       if (aid === 'ess') return item[5] ? item[5].ess : null;
-      if (aid === 'pos' || aid === 'runon') return item[1];
+      if (aid === 'pos' || aid === 'runon' || aid === 'punc') return item[1];
+      if (aid === 'mix' || aid === 'more') return item[5].grp;
     }
     return null;
   }
@@ -600,6 +599,203 @@
       }).join('') + '</div>');
   }
 
+  /* ---------- punctuation refresher (Colleen's mark icons, 2026-12-09) ---------- */
+  var PUNC = [
+    ['period', 'm-period', 'Period', '.', 'ends a statement or a command', 'We left at noon. Please close the door.', ''],
+    ['question', 'm-question-mark', 'Question mark', '?', 'ends a question', 'Did you finish the reading?', ''],
+    ['exclaim', 'm-exclamation-mark', 'Exclamation mark', '!', 'ends a sentence with strong feeling (use it rarely in essays)', 'Watch out! The pan is hot.', ''],
+    ['comma', 'u-comma', 'Comma', ',', 'makes a short pause: between items in a list (including the Oxford comma before “and”), before a FANBOYS word joining two sentences, after an opening dependent clause, around extra information', 'After school, we went to the park, and we played soccer.', 'Skills 5, 7 and 8'],
+    ['semi', 'u-semi', 'Semicolon', ';', 'joins two complete sentences without a FANBOYS word, and goes before however, therefore…', 'The bus was late; we missed first period.', 'Skills 5 and 7'],
+    ['colon', 'm-colon', 'Colon', ':', 'comes after a complete sentence to introduce a list, an explanation, or a big reveal (and in times like 3:30)', 'Bring three things: a pencil, a notebook, and your book.', ''],
+    ['dash', 'u-dash', 'Dash', '—', 'makes a strong break: around an interruption, or before a sudden turn at the end', 'My cousins—Ella, Max, and Rio—came over.', 'Skill 8'],
+    ['apos', 'm-apostrophe', 'Apostrophe', '’', 'shows who owns something (Maya’s book) or a missing letter (can’t = cannot)', 'It’s Maya’s turn. (its = belongs to it; it’s = it is)', 'Skill 6: its vs. it’s'],
+    ['quote', 'm-quotation-marks', 'Quotation marks', '“ ”', 'go around someone’s exact words, or the title of a song, poem, or article', 'Leo said, “Let’s get pizza.”', ''],
+    ['paren', 'm-parentheses', 'Parentheses', '( )', 'hold extra information quietly, more softly than commas or dashes', 'The test (on Friday) covers Skills 5–8.', 'Skill 8: another way to set off extra words'],
+    ['caps', 'm-capitalization', 'Capital letters', 'A', 'start every sentence, the word I, and names of people, places, and titles', 'My friend and I visited Chicago.', '']
+  ];
+  var PUN = {}; PUNC.forEach(function (p) { PUN[p[0]] = p; });
+  var PUNQ = [      /* [sentence with ___, right mark, why, marks that would also be OK (never offered), mark to always offer] */
+    ['We ate lunch outside today___', 'period', 'It’s a plain statement.', ['exclaim']],
+    ['Please close the door___', 'period', 'It’s a calm command.', ['exclaim']],
+    ['Did you finish the reading___', 'question', 'It asks something.'],
+    ['Where is the gym___', 'question', 'It asks something.'],
+    ['Watch out___ The pan is hot.', 'exclaim', 'It’s a sudden, strong warning.', ['period']],
+    ['We won the championship___ I can’t believe it!', 'exclaim', 'It shows big excitement.', ['period']],
+    ['After school___ we went to the park.', 'comma', 'A dependent clause comes first, so a comma goes after it (Skill 7).'],
+    ['I was tired___ but I finished my essay.', 'comma', 'Two complete sentences + “but” (FANBOYS): comma before “but” (Skill 7).'],
+    ['Mr. Ortiz___ the drama teacher, directed the show.', 'comma', 'Extra information in the middle gets a comma on both sides (Skill 8).', ['dash', 'paren']],
+    ['The bus was late___ we missed first period.', 'semi', 'Two complete sentences and no FANBOYS word → semicolon. (A comma here would be a comma splice.)', ['period', 'dash', 'colon'], 'comma'],
+    ['I studied all night___ therefore, I passed.', 'semi', 'Semicolon before “therefore,” comma after (Skill 5).', ['period'], 'comma'],
+    ['Bring three things to class___ a pencil, a notebook, and your book.', 'colon', 'A complete sentence introduces a list → colon.', ['dash']],
+    ['The game starts at 3___30.', 'colon', 'Times use a colon.'],
+    ['My cousins___Ella, Max, and Rio—came over.', 'dash', 'The list inside already has commas, so dashes go around it (Skill 8).'],
+    ['The brownies___my grandma’s recipe—disappeared fast.', 'dash', 'There’s a dash after “recipe,” so the opening mark must be a dash too (they come in pairs).'],
+    ['This is my sister___s backpack.', 'apos', 'It shows the backpack belongs to my sister.'],
+    ['I can___t find my phone.', 'apos', '“Can’t” = cannot. The apostrophe replaces the missing letters.'],
+    ['The dog wagged it___s tail.', 'apos', 'Trick question! There is NO apostrophe in “its” when it means “belongs to it.” But of these marks, only an apostrophe could ever go inside a word… so the real answer is: leave it out! “its tail.”'],
+    ['I packed chips, cookies___ and grapes.', 'comma', 'That’s the <b>Oxford comma</b>: the comma before “and” at the end of a list of three or more.'],
+    ['Do you want pizza, tacos___ or burgers?', 'comma', 'That’s the <b>Oxford comma</b>: the comma before “or” at the end of a list of three or more.'],
+    ['Leo said, ___Let’s get pizza.”', 'quote', 'Leo’s exact words go inside quotation marks; the closing one is already there.'],
+    ['Our class read the poem ___Mother to Son” by Langston Hughes.', 'quote', 'Poem titles go in quotation marks.'],
+    ['The test ___on Friday) covers Skills 5–8.', 'paren', 'The closing parenthesis is already there, so the opening one must be a parenthesis.'],
+    ['Bring a snack ___optional) for the field trip.', 'paren', 'The closing parenthesis is already there, so the opening one must be a parenthesis.']
+  ].filter(function (q) { return q[1] !== 'apos' || !/it___s tail/.test(q[0]); });
+  var PUNACT = { id: 'punc', type: 'mc', icon: '✏️', title: 'Which mark goes here?', prompt: 'Which punctuation mark belongs in the blank?', cimg: {}, fill: {}, items: PUNQ.map(function (q) {
+    var r = PUN[q[1]], ok = q[3] || [];
+    var pool = shuffle(PUNC.filter(function (p) { return p[0] !== q[1] && p[0] !== 'caps' && ok.indexOf(p[0]) < 0 && p[0] !== q[4]; })).slice(0, q[4] ? 2 : 3);
+    if (q[4]) pool.unshift(PUN[q[4]]);
+    return [q[0], r[2], 'A ' + r[2].toLowerCase() + ' ' + r[4] + '. ' + q[2], pool.map(function (p) { return [p[2], 'Not ' + an(p[2].toLowerCase()) + ' here. ' + (q[4] === p[0] && q[1] === 'semi' ? 'A comma alone can’t join two complete sentences: that’s a comma splice.' : 'A ' + p[2].toLowerCase() + ' ' + p[4] + '.')]; })];
+  }) };
+  PUNC.forEach(function (p) { PUNACT.cimg[p[2]] = p[1]; PUNACT.fill[p[2]] = p[3]; });
+  PUNACT.fill['Quotation marks'] = '“'; PUNACT.fill['Parentheses'] = '(';
+  var PUNSKILL = { id: 'punc', num: '', name: 'Punctuation', full: 'Punctuation', color: '#a685f2', icon: '✏️' };
+  function oxford() {      /* Colleen 2026-12-09: explain the Oxford comma */
+    var say = 'The Oxford comma. It is the comma before and, or or, at the end of a list of three or more. We need eggs, milk, and bread. Leaving it out can change the meaning. I had lunch with my cousins, a doctor and a firefighter, sounds like your cousins are a doctor and a firefighter. With the Oxford comma, I had lunch with my cousins, a doctor, and a firefighter, it is a list of different people. Some style guides skip it, so check what your teacher wants.';
+    return '<div class="card oxf">' + ico('u-comma', 'posimg') + '<div style="flex:1"><h3 class="ch">✨ The Oxford comma</h3>' + sayBtn(say, 'Read') +
+      '<p>The comma before <b>and</b> or <b>or</b> at the end of a list of three or more.</p><p class="oxex">We need eggs, milk<b class="oxc">,</b> and bread.</p>' +
+      '<div class="oxcmp"><div class="oxbox bad"><span class="dtag bad">Without it</span><p>I had lunch with my cousins, a doctor and a firefighter.</p><p class="small">😕 Sounds like your cousins <b>are</b> a doctor and a firefighter (it reads like an appositive, Skill 8).</p><div class="oxppl">👥 = 👩‍⚕️ + 🧑‍🚒</div></div>' +
+      '<div class="oxbox good"><span class="dtag good">With it</span><p>I had lunch with my cousins, a doctor<b class="oxc">,</b> and a firefighter.</p><p class="small">✅ A list of different people: your cousins, plus a doctor, plus a firefighter.</p><div class="oxppl">👥 + 👩‍⚕️ + 🧑‍🚒</div></div></div>' +
+      '<p class="small posrel">Some style guides skip it, so check what your teacher wants. Every list on this site uses it.</p></div></div>';
+  }
+  function puncPage() {
+    var b = best('punc');
+    page(['#', 'All skills'], '<div class="card"><h2>' + ico('m-quotation-marks', 'h2img') + 'Punctuation refresher</h2><p class="lead">Every mark and what it does. The comma, semicolon and dash are the stars of Skills 5–8.</p>' +
+      '<div class="actions"><a class="btn primary" href="#puncquiz">🎯 Quiz me (10 questions)' + (b !== undefined ? ' · best ' + b + '%' : '') + '</a></div></div>' +
+      oxford() + '<div class="posgrid">' + PUNC.map(function (p) {
+        return '<div class="card pos">' + ico(p[1], 'posimg') + '<div><h3 class="ch">' + p[2] + '</h3>' + sayBtn((p[0] === 'caps' ? 'Capital letters ' : an(p[2]) + ' ') + p[4] + '. Example: ' + p[5], 'Read') + '<p>' + (p[0] === 'caps' ? 'Capital letters' : (/^[AEIOU]/.test(p[2]) ? 'An ' : 'A ') + p[2].toLowerCase()) + ' <b>' + p[4] + '</b>.</p><p class="small">' + esc(p[5]) + '</p>' + (p[6] ? '<p class="small posrel">📍 ' + p[6] + '</p>' : '') + '</div></div>';
+      }).join('') + '</div>');
+  }
+
+  /* ---------- mix-ups: commonly confused words (Colleen's pictures, 2026-12-09) ---------- */
+  var MDEF = { accept: 'to say yes to or take something', except: 'not including, other than', affect: 'to influence or change something (a verb)', effect: 'the result (a noun)', its: 'belongs to it', 'it’s': 'it is (or it has)',
+    their: 'belongs to them', there: 'a place (or “there is / there are”)', 'they’re': 'they are', then: 'at that time, or next', than: 'used to compare two things', to: 'toward, or part of a verb (to eat)', too: 'also, or very / more than enough', two: 'the number 2',
+    whose: 'belongs to whom', 'who’s': 'who is (or who has)', your: 'belongs to you', 'you’re': 'you are' };
+  var MIX = [
+    ['its', 'cw-its-vs-its-contraction', 'Its / It’s', ['its', 'it’s'], 'Try saying “it is.” If it works, use <b>it’s</b>. If not, use <b>its</b>. (Skill 6!)'],
+    ['their', 'cw-their-there-theyre', 'Their / There / They’re', ['their', 'there', 'they’re'], '<b>there</b> has “here” inside it: a place. <b>their</b> has “heir” (someone who owns things). <b>they’re</b> = they are.'],
+    ['your', 'cw-your-youre', 'Your / You’re', ['your', 'you’re'], 'Try saying “you are.” If it works, use <b>you’re</b>.'],
+    ['to', 'cw-to-too-two', 'To / Too / Two', ['to', 'too', 'two'], '<b>too</b> has an extra o: it means “also” or “more than enough.” <b>two</b> is a number (two, twin, twelve all start with tw).'],
+    ['then', 'cw-then-than', 'Then / Than', ['then', 'than'], 'th<b>A</b>n comp<b>A</b>res. th<b>E</b>n is about tim<b>E</b> (first, th<b>e</b>n, n<b>e</b>xt).'],
+    ['whose', 'cw-whose-whos', 'Whose / Who’s', ['whose', 'who’s'], 'Try saying “who is.” If it works, use <b>who’s</b>.'],
+    ['affect', 'cw-affect-effect', 'Affect / Effect', ['affect', 'effect'], '<b>A</b>ffect is an <b>A</b>ction (verb). <b>E</b>ffect is the <b>E</b>nd result (noun).'],
+    ['accept', 'cw-accept-except', 'Accept / Except', ['accept', 'except'], '<b>EX</b>cept <b>EX</b>cludes. <b>Ac</b>cept = say yes.']
+  ];
+  var MIXQ = [
+    ['its', 'The cat licked ___ paw.', 'its'], ['its', '___ going to rain later.', 'it’s'], ['its', 'The school changed ___ bell schedule.', 'its'], ['its', 'I think ___ time to go.', 'it’s'],
+    ['their', 'The players grabbed ___ helmets.', 'their'], ['their', 'Put your backpack over ___.', 'there'], ['their', '___ going to the game tonight.', 'they’re'], ['their', '___ are three cookies left.', 'there'],
+    ['your', 'Is this ___ jacket?', 'your'], ['your', '___ going to love this book.', 'you’re'], ['your', 'Don’t forget ___ lunch.', 'your'], ['your', 'Text me when ___ ready.', 'you’re'],
+    ['to', 'I have ___ tests tomorrow.', 'two'], ['to', 'Can I come ___?', 'too'], ['to', 'We walked ___ the library.', 'to'], ['to', 'This soup is ___ hot to eat.', 'too'],
+    ['then', 'My brother is taller ___ me.', 'than'], ['then', 'We ate dinner, and ___ we watched a movie.', 'then'], ['then', 'I would rather walk ___ ride the bus.', 'than'], ['then', 'Finish your homework, and ___ you can play.', 'then'],
+    ['whose', '___ backpack is this?', 'whose'], ['whose', '___ coming to the party?', 'who’s'], ['whose', 'I know ___ turn it is.', 'whose'], ['whose', 'Tell me ___ ready to start.', 'who’s'],
+    ['affect', 'The rain did not ___ our plans.', 'affect'], ['affect', 'The new rule had a big ___ on lunch.', 'effect'], ['affect', 'Lack of sleep can ___ your grades.', 'affect'], ['affect', 'What ___ did the storm have on the town?', 'effect'],
+    ['accept', 'Will you ___ my apology?', 'accept'], ['accept', 'Everyone passed ___ Jordan, who was absent.', 'except'], ['accept', 'I ___ your invitation to the party.', 'accept'], ['accept', 'All the stores were open ___ the bakery.', 'except']
+  ];
+  var MIXG = {}; MIX.forEach(function (m) { MIXG[m[0]] = m; });
+  function cap(w) { return w.charAt(0).toUpperCase() + w.slice(1); }
+  var MIXACT = { id: 'mix', type: 'mc', icon: '🔀', title: 'Pick the right word', prompt: 'Which word fits the blank?', items: MIXQ.map(function (q) {
+    var g = MIXG[q[0]], start = /^___/.test(q[1]), C = function (w) { return start ? cap(w) : w; };
+    return [q[1], C(q[2]), '“' + C(q[2]) + '” means <b>' + MDEF[q[2]] + '</b>. ' + g[4], g[3].filter(function (w) { return w !== q[2]; }).map(function (w) { return [C(w), '“' + C(w) + '” means ' + MDEF[w] + '. ' + g[4].replace(/<\/?b>/g, '')]; }), '', { grp: q[0] }];
+  }) };
+  var MIXSKILL = { id: 'mixups', num: '', name: 'Mix-ups', full: 'Mix-ups', color: '#f5c537', icon: '🔀' };
+  function mixPage() {
+    var b = best('mixups');
+    page(['#', 'All skills'], '<div class="card"><h2>' + ico('cw-their-there-theyre', 'h2img') + 'Mix-ups: words that sound alike</h2><p class="lead">Spell-check won’t catch these, because both words are real words. Learn the trick for each one.</p>' +
+      '<div class="actions"><a class="btn primary" href="#mixquiz">🎯 Quiz me (10 questions)' + (b !== undefined ? ' · best ' + b + '%' : '') + '</a></div></div>' +
+      '<div class="posgrid">' + MIX.map(function (m) {
+        return '<div class="card pos">' + ico(m[1], 'miximg') + '<div><h3 class="ch">' + m[2] + '</h3>' + sayBtn(m[3].map(function (w) { return w + ' means ' + MDEF[w] + '.'; }).join(' ') + ' Trick: ' + plain(m[4]), 'Read') +
+          '<ul class="small mixdefs">' + m[3].map(function (w) { return '<li><b>' + w + '</b> = ' + esc(MDEF[w]) + '</li>'; }).join('') + '</ul><p class="small posrel">💡 ' + m[4] + '</p></div></div>';
+      }).join('') + '</div>');
+  }
+
+  /* ---------- more grammar rules (Colleen's pictures, 2026-12-09) ---------- */
+  var MORE = [
+    ['sva', 'gr-subject-verb-agreement', 'Subject-verb agreement', 'The verb matches the subject. One → <b>runs, is, has</b>. More than one → <b>run, are, have</b>. Skip the words in between to find the real subject.', 'The box of crayons are on the desk.', 'The box of crayons is on the desk.', 'Like pronoun agreement in Skill 6: “Each of the players <b>has</b>…”'],
+    ['tense', 'gr-verb-tenses', 'Verb tenses', 'Past, present, future. Stay in the same tense unless the time really changes.', 'Yesterday I go to the store and bought milk.', 'Yesterday I went to the store and bought milk.', ''],
+    ['irreg', 'gr-irregular-verbs', 'Irregular verbs', 'Most verbs add <b>-ed</b> for the past. Irregular verbs change their own way: go → went, see → saw, do → did, bring → brought, eat → ate, run → ran.', 'I bringed my lunch.', 'I brought my lunch.', ''],
+    ['plural', 'gr-singular-plural-nouns', 'Singular & plural nouns', 'Singular = one. Plural = more than one. Most add <b>-s</b> or <b>-es</b>; some change: child → children, mouse → mice, person → people.', 'Three childs played outside.', 'Three children played outside.', ''],
+    ['dneg', 'gr-double-negatives', 'Double negatives', 'Use only <b>one</b> negative word (not, no, never, nothing, nobody, can’t, don’t) for one idea.', 'I don’t have no homework.', 'I don’t have any homework.', ''],
+    ['mod', 'gr-modifiers', 'Modifiers', 'A modifier describes. Adjectives describe nouns (a <b>careful</b> driver); adverbs describe verbs (drive <b>carefully</b>). Don’t double up: not “more smaller.”', 'Drive careful on icy roads.', 'Drive carefully on icy roads.', 'Parts of speech: adjective vs. adverb.'],
+    ['misp', 'gr-misplaced-modifier', 'Misplaced modifiers', 'Put describing words <b>right next to</b> the word they describe, or the sentence can say something silly.', 'She served sandwiches to the children on paper plates.', 'She served sandwiches on paper plates to the children.', 'Like an appositive (Skill 8), it belongs right beside its noun.'],
+    ['para', 'gr-parallel-structure', 'Parallel structure', 'Items in a list or a pair should be in the <b>same form</b>.', 'I like to swim, biking, and to run.', 'I like to swim, to bike, and to run.', '']
+  ];
+  var MOREG = {}; MORE.forEach(function (m) { MOREG[m[0]] = m; });
+  function G(g, r, why, w) { return ['Which sentence is correct?', r, why, w, '', { grp: g }]; }
+  var MOREQ = [
+    G('dneg', 'I don’t have any homework tonight.', 'Only one negative (“don’t”).', [['I don’t have no homework tonight.', '“Don’t” and “no” are two negatives.'], ['I don’t have none homework tonight.', '“Don’t” and “none” are two negatives.']]),
+    G('dneg', 'Nobody ever tells me anything.', 'Only one negative (“Nobody”).', [['Nobody never tells me nothing.', 'Three negatives: nobody, never, nothing.'], ['Nobody ever tells me nothing.', '“Nobody” and “nothing” are two negatives.']]),
+    G('dneg', 'She can’t find her phone anywhere.', 'Only one negative (“can’t”).', [['She can’t find her phone nowhere.', '“Can’t” and “nowhere” are two negatives.'], ['She can’t not find her phone anywhere.', '“Can’t” and “not” cancel each other out.']]),
+    G('dneg', 'We didn’t see anyone at the park.', 'Only one negative (“didn’t”).', [['We didn’t see nobody at the park.', '“Didn’t” and “nobody” are two negatives.'], ['We didn’t not see anyone at the park.', '“Didn’t” and “not” cancel each other out.']]),
+    G('irreg', 'Yesterday I brought my lunch.', '“Bring” is irregular: bring → <b>brought</b>.', [['Yesterday I bringed my lunch.', '“Bring” doesn’t take -ed.'], ['Yesterday I brung my lunch.', '“Brung” isn’t a word. The past of bring is brought.']]),
+    G('irreg', 'We ran two miles in gym.', '“Run” is irregular: run → <b>ran</b>.', [['We runned two miles in gym.', '“Run” doesn’t take -ed.'], ['We ranned two miles in gym.', '“Ran” is already past; don’t add -ed.']]),
+    G('irreg', 'She has eaten all the cookies.', 'After “has,” use <b>eaten</b>.', [['She has ate all the cookies.', 'After “has,” you need “eaten,” not “ate.”'], ['She has eated all the cookies.', '“Eat” doesn’t take -ed.']]),
+    G('irreg', 'I saw that movie last week.', '“See” is irregular: see → <b>saw</b>.', [['I seen that movie last week.', '“Seen” needs a helper: I have seen. Alone, use “saw.”'], ['I seed that movie last week.', '“See” doesn’t take -d.']]),
+    G('mod', 'She sang beautifully at the concert.', '“Beautifully” is an adverb: it describes HOW she sang.', [['She sang beautiful at the concert.', '“Beautiful” describes a noun. To describe “sang,” use the adverb “beautifully.”'], ['She sang beautifuller at the concert.', '“Beautifuller” isn’t a word.']]),
+    G('mod', 'This is the best pizza in town.', '“Best” is already the top. No “most” needed.', [['This is the most best pizza in town.', 'Don’t double up: “best” already means “most good.”'], ['This is the goodest pizza in town.', '“Good” is irregular: good, better, best.']]),
+    G('mod', 'My dog is smaller than yours.', 'Comparing two things: <b>smaller</b>.', [['My dog is more smaller than yours.', 'Don’t double up: “smaller” already means “more small.”'], ['My dog is smallest than yours.', '“Smallest” is for three or more. Two dogs → smaller.']]),
+    G('mod', 'Drive carefully on icy roads.', '“Carefully” is an adverb: it describes HOW to drive.', [['Drive careful on icy roads.', 'To describe the verb “drive,” use the adverb “carefully.”'], ['Drive more careful on icy roads.', 'You need the adverb “carefully.”']]),
+    G('misp', 'We bought a cake with chocolate frosting for my sister.', '“With chocolate frosting” sits right next to <b>cake</b>.', [['We bought a cake for my sister with chocolate frosting.', 'Now it sounds like your sister is covered in frosting!']]),
+    G('misp', 'Running to the bus, I dropped my phone.', 'The person running is “I,” right after the comma.', [['Running to the bus, my phone fell out of my pocket.', 'This says the phone was running to the bus!']]),
+    G('misp', 'Wearing my new boots, I walked through the snow.', '“Wearing my new boots” describes <b>I</b>, right next to it.', [['Wearing my new boots, the snow was deep.', 'This says the snow was wearing your boots!']]),
+    G('misp', 'She served sandwiches on paper plates to the children.', '“On paper plates” sits right next to <b>sandwiches</b>.', [['She served sandwiches to the children on paper plates.', 'Now it sounds like the children are sitting on paper plates!']]),
+    G('para', 'I like to swim, to bike, and to run.', 'All three match: to swim, to bike, to run.', [['I like to swim, biking, and to run.', '“Biking” doesn’t match “to swim” and “to run.”'], ['I like swimming, to bike, and running.', '“To bike” doesn’t match “swimming” and “running.”']]),
+    G('para', 'Our coach told us to stretch, drink water, and rest.', 'All three match: stretch, drink, rest.', [['Our coach told us to stretch, drinking water, and rest.', '“Drinking” doesn’t match “stretch” and “rest.”'], ['Our coach told us to stretch, drink water, and resting.', '“Resting” doesn’t match “stretch” and “drink.”']]),
+    G('para', 'She is smart, funny, and kind.', 'All three are adjectives.', [['She is smart, funny, and has kindness.', '“Has kindness” doesn’t match the adjectives “smart” and “funny.”'], ['She is smart, funny, and a kind person.', '“A kind person” doesn’t match the adjectives.']]),
+    G('para', 'Reading books is more fun than watching TV.', 'Both match: reading, watching.', [['Reading books is more fun than to watch TV.', '“To watch” doesn’t match “reading.”'], ['To read books is more fun than watching TV.', '“To read” doesn’t match “watching.”']]),
+    G('plural', 'Three children played on the swings.', 'Child → <b>children</b>.', [['Three childs played on the swings.', '“Child” changes: children.'], ['Three childrens played on the swings.', '“Children” is already plural; no -s.']]),
+    G('plural', 'We saw two mice in the garage.', 'Mouse → <b>mice</b>.', [['We saw two mouses in the garage.', '“Mouse” changes: mice.'], ['We saw two mices in the garage.', '“Mice” is already plural; no -s.']]),
+    G('plural', 'Many people came to the game.', 'Person → <b>people</b>.', [['Many peoples came to the game.', '“People” is already plural.'], ['Many person came to the game.', '“Many” needs a plural: people.']]),
+    G('plural', 'I need two boxes for my books.', 'Words ending in x add <b>-es</b>: boxes.', [['I need two boxs for my books.', 'Words ending in x add -es.'], ['I need two boxies for my books.', 'Just add -es: boxes.']]),
+    G('sva', 'She runs every morning.', 'One person (she) → <b>runs</b>.', [['She run every morning.', 'One person needs “runs.”'], ['She running every morning.', '“Running” needs a helper like “is.”']]),
+    G('sva', 'The box of crayons is on the desk.', 'The subject is <b>box</b> (one), not crayons → is.', [['The box of crayons are on the desk.', 'Skip “of crayons”: the box is on the desk.'], ['The box of crayons be on the desk.', '“Be” doesn’t work here; use “is.”']]),
+    G('sva', 'My friends are coming over.', 'More than one friend → <b>are</b>.', [['My friends is coming over.', '“Friends” is plural → are.'], ['My friends am coming over.', '“Am” only goes with “I.”']]),
+    G('sva', 'Each of the players has a jersey.', '“Each” means one → <b>has</b>.', [['Each of the players have a jersey.', 'The subject is “Each” (one), not “players.”'], ['Each of the players having a jersey.', '“Having” needs a helper verb; use “has.”']]),
+    G('tense', 'Yesterday I went to the store and bought milk.', 'Both verbs are past: went, bought.', [['Yesterday I go to the store and bought milk.', '“Yesterday” is past: went, not go.'], ['Yesterday I went to the store and buy milk.', 'Stay in the past: bought.']]),
+    G('tense', 'Tomorrow we will visit my grandma.', '“Tomorrow” is future → <b>will visit</b>.', [['Tomorrow we visited my grandma.', '“Visited” is past, but tomorrow hasn’t happened.'], ['Tomorrow we visiting my grandma.', '“Visiting” needs a helper: we are visiting / we will visit.']]),
+    G('tense', 'Last summer, we swam in the lake every day.', '“Last summer” is past → <b>swam</b>.', [['Last summer, we swim in the lake every day.', '“Swim” is present, but last summer is past.'], ['Last summer, we will swim in the lake every day.', '“Will swim” is future, but last summer is past.']]),
+    G('tense', 'When the bell rang, everyone left.', 'Both verbs are past: rang, left.', [['When the bell rings, everyone left.', 'Don’t switch tenses: rang … left.'], ['When the bell rang, everyone leaves.', 'Don’t switch tenses: rang … left.']])
+  ];
+  var MOREACT = { id: 'more', type: 'mc', icon: '📏', title: 'Which sentence is correct?', prompt: 'Pick the sentence with no mistake.', items: MOREQ };
+  var MORESKILL = { id: 'more', num: '', name: 'More grammar', full: 'More grammar rules', color: '#3ecf8e', icon: '📏' };
+  function morePage() {
+    var b = best('more');
+    page(['#', 'All skills'], '<div class="card"><h2>' + ico('gr-parallel-structure', 'h2img') + 'More grammar rules</h2><p class="lead">Eight everyday rules that show up in all your writing, not just Skills 5–8.</p>' +
+      '<div class="actions"><a class="btn primary" href="#morequiz">🎯 Quiz me (10 questions)' + (b !== undefined ? ' · best ' + b + '%' : '') + '</a></div></div>' +
+      '<div class="posgrid">' + MORE.map(function (m) {
+        return '<div class="card pos">' + ico(m[1], 'miximg') + '<div><h3 class="ch">' + m[2] + '</h3>' + sayBtn(m[2] + '. ' + plain(m[3]) + ' Wrong: ' + m[4] + ' Right: ' + m[5], 'Read') + '<p class="small">' + m[3] + '</p>' +
+          '<p class="small"><span class="dtag bad">✗</span> ' + esc(m[4]) + '<br><span class="dtag good">✓</span> ' + esc(m[5]) + '</p>' + (m[6] ? '<p class="small posrel">📍 ' + m[6] + '</p>' : '') + '</div></div>';
+      }).join('') + '</div>');
+  }
+
+  /* ---------- check your own writing (Colleen's editing icons, 2026-12-09) ---------- */
+  var EDIT = [
+    ['reread', 'ed-reread', 'Reread', 'Read your whole piece slowly, out loud or in a whisper. Does every sentence make sense?', ['If you run out of breath, the sentence may be a run-on (comma splice or fused sentence).', 'If a sentence sounds unfinished (“Because I was late.”), it’s a fragment: hook it to a complete sentence.']],
+    ['spell', 'ed-check-spelling', 'Check spelling', 'Look for words with red underlines, and words spell-check misses (its/it’s, their/there/they’re, then/than).', ['its = belongs to it · it’s = it is', 'their = belongs to them · there = a place · they’re = they are']],
+    ['proof', 'ed-proofread', 'Proofread', 'Go back through just for punctuation and grammar. Use the Skills 5–8 rules:', ['Skill 5: semicolon BEFORE however/therefore when it joins two sentences, comma AFTER it.', 'Skill 6: every pronoun matches its noun (team → its, students → their).', 'Skill 7: dependent clause first → comma. Two sentences + FANBOYS → comma before the FANBOYS word.', 'Skill 8: extra appositives get commas on BOTH sides; essential ones get none.']],
+    ['insert', 'ed-insert', 'Insert', 'Add what’s missing: a transition to connect two ideas, a missing word, or a detail.', ['Ideas feel choppy? Add a transition: for example, as a result, however.', 'Add an appositive to tell more about a noun: My aunt, a nurse, works nights.']],
+    ['delete', 'ed-delete', 'Delete', 'Take out anything that’s off topic or said twice.', ['Read each sentence and ask: does this help my point?']],
+    ['replace', 'ed-replace', 'Replace', 'Swap a weak or wrong word for a better one.', ['A pronoun that could mean two people? Replace it with the name (Skill 6).', 'A transition that doesn’t fit the meaning? Pick one from the right type (Skill 5).']],
+    ['rearrange', 'ed-rearrange', 'Rearrange', 'Move sentences or ideas into a better order.', ['Try putting the dependent clause first for variety: Because it rained, the game moved inside.', 'Mix simple, compound, and complex sentences so your writing doesn’t sound choppy (Skill 7).']],
+    ['trim', 'ed-remove-unnecessary-words', 'Remove unnecessary words', 'Keep it clear and short: cut words like very, really, just, kind of.', ['“very really good” → “excellent”', '“due to the fact that” → “because”']]
+  ];
+  function editPage() {
+    var done = store.edit || {};
+    page(['#', 'All skills'], '<div class="card"><h2>' + ico('ed-proofread', 'h2img') + 'Check your own writing</h2><p class="lead">Finished an essay or paragraph? Go through these 8 steps. Tick each one off as you do it.</p>' +
+      '<div class="actions"><button class="btn" id="edclr">↺ Start a new piece of writing</button></div></div>' +
+      EDIT.map(function (e, i) {
+        return '<div class="card edstep' + (done[e[0]] ? ' did' : '') + '"><label class="edtick"><input type="checkbox" data-e="' + e[0] + '"' + (done[e[0]] ? ' checked' : '') + '><span class="ednum">' + (i + 1) + '</span></label>' + ico(e[1], 'edimg') +
+          '<div class="edbody"><h3 class="ch">' + e[2] + '</h3>' + sayBtn(e[2] + '. ' + e[3] + ' ' + e[4].join(' '), 'Read') + '<p>' + e[3] + (e[0] === 'spell' ? ' <a href="#mixups">See all the Mix-ups →</a>' : '') + '</p><ul class="small">' + e[4].map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div></div>';
+      }).join('') + '<div class="card" id="eddone" style="text-align:center' + (EDIT.every(function (e) { return done[e[0]]; }) ? '' : ';display:none') + '"><img class="scimg" src="img/great.svg" alt=""><div class="big" style="font-size:24px">All 8 steps done!</div><p>Your writing is ready to turn in.</p></div>');
+    document.querySelectorAll('.edtick input').forEach(function (c) {
+      c.onchange = function () { var d = store.edit || (store.edit = {}); d[c.getAttribute('data-e')] = c.checked; save(); c.closest('.edstep').classList.toggle('did', c.checked);
+        var all = EDIT.every(function (e) { return d[e[0]]; }); document.getElementById('eddone').style.display = all ? '' : 'none'; if (all) confetti(); };
+    });
+    document.getElementById('edclr').onclick = function () { store.edit = {}; save(); editPage(); };
+  }
+  function toolbox() {
+    var T = [['#pos', 'pos-noun', 'Parts of speech', 'Noun, verb, adverb… + quiz'], ['#punc', 'm-quotation-marks', 'Punctuation', 'Every mark + quiz'], ['#mixups', 'cw-their-there-theyre', 'Mix-ups', 'their/there/they’re… + quiz'], ['#more', 'gr-subject-verb-agreement', 'More grammar rules', 'verbs, plurals, modifiers… + quiz'], ['#edit', 'ed-proofread', 'Check your writing', '8-step editing checklist'], ['#traps', 'pg-traps', 'Grammar Traps', TRAPS.length + ' common mistakes']];
+    return '<h3 class="ch" style="margin:18px 0 8px">🧰 Toolbox</h3><div class="tools">' + T.map(function (t) { return '<a class="tool" href="' + t[0] + '">' + ico(t[1], 'toolimg') + '<b>' + t[2] + '</b><span>' + t[3] + '</span></a>'; }).join('') + '</div>';
+  }
+
   /* ---------- the runner ---------- */
   function run(qs, opt) {
     var i = 0, right = 0, fixed = 0, fT = 0, fR = 0, missed = [], roundTraps = {}, total = qs.length, used = qs.map(function (q) { return q.item; });
@@ -696,6 +892,13 @@
     }
     if (h[0] === 'traps') return trapsPage();
     if (h[0] === 'pos') return posPage();
+    if (h[0] === 'punc') return puncPage();
+    if (h[0] === 'edit') return editPage();
+    if (h[0] === 'mixups') return mixPage();
+    if (h[0] === 'more') return morePage();
+    if (h[0] === 'morequiz') { var goR = function () { run(shuffle(MOREQ).slice(0, 10).map(function (it) { return q(MORESKILL, MOREACT, it); }), { title: '📏 More grammar', key: 'more', back: ['#more', 'More grammar rules'], again: goR }); }; return goR(); }
+    if (h[0] === 'mixquiz') { var goM = function () { run(shuffle(MIXACT.items).slice(0, 10).map(function (it) { return q(MIXSKILL, MIXACT, it); }), { title: '🔀 Mix-ups', key: 'mixups', back: ['#mixups', 'Mix-ups'], again: goM }); }; return goM(); }
+    if (h[0] === 'puncquiz') { var goU = function () { run(shuffle(PUNACT.items).slice(0, 10).map(function (it) { return q(PUNSKILL, PUNACT, it); }), { title: '✏️ Punctuation', key: 'punc', back: ['#punc', 'Punctuation refresher'], again: goU }); }; return goU(); }
     if (h[0] === 'posquiz') { var goP = function () { run(shuffle(POSACT.items).slice(0, 10).map(function (it) { return q(POSSKILL, POSACT, it); }), { title: '🧩 Parts of speech', key: 'pos', back: ['#pos', 'Parts of speech'], again: goP }); }; return goP(); }
     if (h[0] === 'trap' && TRAP[h[1]]) {
       var T = TRAP[h[1]];

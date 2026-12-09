@@ -213,7 +213,7 @@ GR.skills = [
       ['Several of the teachers brought ____ dogs to the fundraiser.', 'their', '<b>Several</b> is plural → their.', [['her', '“Several” means more than one teacher.'], ['its', 'Teachers are people.']]],
       ['The dog wagged ____ tail.', 'its', 'One animal (not named) → its.', [['it’s', '“It’s” means “it is.” “The dog wagged it is tail” doesn’t make sense.'], ['their', 'There is only one dog.']]]
     ]},
-    { id: 'fix', type: 'mc', icon: '🛠️', title: 'Fix the mistake', desc: 'Is it correct? If not, pick the fix', prompt: 'Find and fix any pronoun mistake.', items: [
+    { id: 'fix', img: 'ed-replace', type: 'mc', icon: '🛠️', title: 'Fix the mistake', desc: 'Is it correct? If not, pick the fix', prompt: 'Find and fix any pronoun mistake.', items: [
       ['“The jury reached their verdict after several hours.”', 'The jury reached its verdict after several hours.', 'A jury acts as one group, so it gets <b>its</b>.', [['Correct as written', 'Your class treats a group like a jury as ONE thing, so “their” is a mistake here.'], ['The jury reached it’s verdict after several hours.', '“It’s” means “it is.” You need “its” (belongs to it).']]],
       ['“Each of the novels has their own theme.”', 'Each of the novels has its own theme.', 'The antecedent is <b>Each</b> (one novel) → its.', [['Correct as written', '“Each” is singular, so “their” doesn’t match.'], ['Each of the novels have their own theme.', 'This changes the verb, but “Each” is still singular, so it needs “has” and “its.”']]],
       ['“Neither the coach nor the players forgot his uniform.”', 'Neither the coach nor the players forgot their uniforms.', 'With <b>nor</b>, match the closer noun: players → their.', [['Correct as written', 'The closer noun is “players,” which is plural, so “his” doesn’t match.'], ['Neither the coach nor the players forgot its uniform.', 'Players are people, not “it.”']]],
@@ -360,7 +360,7 @@ GR.skills = [
       ['Which is correct?', 'The bell rang, so the students left.', 'Two ICs + “so” → comma before “so.”', [['The bell rang so, the students left.', 'The comma goes BEFORE “so.”'], ['The bell rang, so, the students left.', 'Only one comma, before “so.”']]],
       ['Which is correct?', 'I studied all night; I passed the exam.', 'Two ICs with no conjunction → use a <b>semicolon</b>.', [['I studied all night, I passed the exam.', 'A comma alone can’t join two complete sentences (comma splice).'], ['I studied all night I passed the exam.', 'Two complete sentences jammed together with nothing between them is a run-on.']]]
     ]},
-    { id: 'combine', type: 'mc', icon: '🔀', title: 'Combine the sentences', desc: 'Pick the best way to join two sentences', prompt: 'Which sentence combines the two the best?', items: [
+    { id: 'combine', img: 'ed-rearrange', type: 'mc', icon: '🔀', title: 'Combine the sentences', desc: 'Pick the best way to join two sentences', prompt: 'Which sentence combines the two the best?', items: [
       ['Combine: “He didn’t go to practice. He was sick.”', 'He didn’t go to practice because he was sick.', '“Because” shows the real <b>reason</b>: he was sick, so he skipped practice.', [['When he didn’t go to practice, he was sick.', 'This changes the meaning: it sounds like skipping practice made him sick.'], ['He didn’t go to practice, because, he was sick.', 'No commas are needed here (IC first), and never put one right after “because.”']]],
       ['Combine: “I will text you. I arrive at school.”', 'I will text you when I arrive at school.', '“When” shows the <b>time</b> you will text.', [['I will text you although I arrive at school.', '“Although” shows contrast, but there’s nothing surprising here.'], ['When I will text you, I arrive at school.', 'This mixes up which part is the condition; it doesn’t make sense.']]],
       ['Combine: “We will go outside. It stops raining.”', 'We will go outside if it stops raining.', '“If” shows the <b>condition</b>: only when the rain stops.', [['We will go outside unless it stops raining.', '“Unless” means you’d go outside only if it KEEPS raining. That’s backwards.'], ['We will go outside, if it stops raining.', 'The IC comes first, so you don’t need a comma.']]],
@@ -444,6 +444,12 @@ GR.skills = [
       '<img class="nico" src="img/s-bookends.webp" alt="">If the appositive is in the <b>middle</b> of the sentence, put a mark on <b>both sides</b>: two commas or two dashes. <br>Mr. Ortiz<b>,</b> the drama teacher<b>,</b> directed the musical.',
       'If it’s at the <b>end</b>, you only need one: I finished my project<b>,</b> a model of the solar system.',
       'Don’t mix them: one comma and one dash is wrong.'
+    ]],
+    ['Watch out: the Oxford comma', [
+      '<img class="nico" src="img/u-comma.webp" alt="">The <b>Oxford comma</b> is the comma before <b>and</b> (or <b>or</b>) at the end of a list of three or more: <br>We need eggs, milk<b>,</b> and bread.',
+      'Leaving it out can make a list look like an <b>appositive</b>: <br><i>I had lunch with my cousins, a doctor and a firefighter.</i> Now it sounds like your cousins ARE a doctor and a firefighter!',
+      'With the Oxford comma, it’s clearly a list of different people: <br><i>I had lunch with my cousins, a doctor<b>,</b> and a firefighter.</i>',
+      'Some style guides skip it, so check what your teacher wants. Every list on this site uses it, because it prevents mix-ups like the one above.'
     ]],
     ['Dashes', [
       'A dash (—) is <b>stronger</b> than a comma. It makes the reader pause and notice.',
