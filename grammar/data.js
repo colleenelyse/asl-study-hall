@@ -1,0 +1,492 @@
+/* English 2 Grammar practice (asl.cool/grammar). Skills 5-8 from the class scope and sequence.
+   All sentences and notes are written fresh for this site (the class slides were read for WHAT to practice, not copied).
+   Item formats:
+     mc:     [question, rightAnswer, whyRight, [[wrong, whyWrong], ...], context?]
+     sort:   [word, 'bin' or 'bin1 bin2', why]
+     tap:    'text with {target words} and [highlighted words]', why      -> [text, why]
+     clause: 'DC:clause|, |IC:clause|.'  ('|' splits pieces; IC:/DC: pieces get labeled)
+     gaps:   'Word^ word^ word.'  (^ = a mark belongs right after that word)  -> [text, why] */
+var GR = {};
+
+GR.skills = [
+/* ================= SKILL 5 ================= */
+{ id: 'trans', num: 5, name: 'Transitions', full: 'Transitions and Transitional Adverbs', icon: '🔗', color: '#4ab0f5',
+  blurb: 'Words like however, therefore and for example that connect ideas.',
+  notes: [
+    ['What a transition does', [
+      'A <b>transition</b> is a word or phrase that connects one idea to the next, so the reader knows how the ideas are related.',
+      'Ask yourself: <b>what does the second idea do to the first?</b> Does it add more? Give an example? Show a result? Say the opposite? Come next in time?',
+      'Example: <b>The bus was late. As a result,</b> we missed first period. (The late bus <i>caused</i> the missed class.)'
+    ]],
+    ['The 8 types to know', [
+      '<b>Addition</b> (adds another point): also, in addition, furthermore, moreover, besides, additionally',
+      '<b>Illustration</b> (gives an example): for example, for instance, such as, namely, to illustrate',
+      '<b>Cause &amp; Effect</b> (shows a result): therefore, as a result, consequently, thus, hence, accordingly',
+      '<b>Comparison</b> (shows two things are alike): similarly, likewise, in the same way, just as',
+      '<b>Contrast</b> (shows a difference or a surprise): however, on the other hand, in contrast, nevertheless, instead, otherwise',
+      '<b>Emphasis</b> (makes a point stronger): indeed, in fact, of course, certainly, above all, most importantly',
+      '<b>Time &amp; Sequence</b> (shows order): first, next, then, meanwhile, afterward, later, finally, eventually',
+      '<b>Direction &amp; Place</b> (shows where): here, there, nearby, beyond, above, below, next to, in the distance'
+    ]],
+    ['Transitional adverbs and punctuation', [
+      'A <b>transitional adverb</b> (also called a <b>conjunctive adverb</b>) is a transition like however, therefore, furthermore, consequently, meanwhile.',
+      '<b>Starting a sentence:</b> put a comma after it. <br>The essay is organized. <b>Furthermore,</b> it has strong evidence.',
+      '<b>Joining two complete sentences:</b> semicolon BEFORE, comma AFTER. <br>She studied every night<b>; therefore,</b> her grade went up.',
+      '<b>In the middle of one sentence:</b> commas on both sides. <br>The test<b>, however,</b> was easier than we thought.',
+      '<b>Never</b> join two complete sentences with just a comma: <i>“She studied, therefore she passed.”</i> is wrong (it is a comma splice). Use a semicolon or a period.'
+    ]],
+    ['Quick tricks', [
+      'If the second idea is the <b>opposite</b> or a <b>surprise</b>, you need contrast (however, nevertheless).',
+      'If the second idea <b>happened because of</b> the first, you need cause &amp; effect (therefore, as a result).',
+      'If the second idea is <b>one case of</b> the first, you need illustration (for example).',
+      '<b>Similarly</b> and <b>likewise</b> only work when the two ideas are truly alike.'
+    ]]
+  ],
+  acts: [
+    { id: 'pick', type: 'mc', icon: '✏️', title: 'Pick the transition', desc: 'Fill the blank with the word that fits the meaning', prompt: 'Choose the transition that makes the meaning clear.', items: [
+      ['The weather was terrible. ____, the soccer game was canceled.', 'As a result', 'The bad weather <b>caused</b> the cancellation, so you need a cause &amp; effect word.', [['However', '“However” signals a surprise or opposite, but canceling a game in bad weather is not a surprise.'], ['For example', 'A canceled game is not an <i>example</i> of bad weather; it is a <i>result</i> of it.']]],
+      ['My brother loves scary movies. ____, my sister can’t watch them at all.', 'In contrast', 'The two siblings are <b>opposite</b>, so you need a contrast word.', [['Therefore', 'The brother liking scary movies does not <i>cause</i> the sister to dislike them.'], ['Similarly', '“Similarly” means they are alike, but they are opposite.']]],
+      ['He forgot his charger at home; ____, his phone died by lunch.', 'consequently', 'The dead phone is the <b>result</b> of forgetting the charger: cause &amp; effect.', [['likewise', '“Likewise” compares two things that are alike. Nothing is being compared here.'], ['for instance', 'A dead phone is not an <i>example</i> of forgetting a charger; it is what happened <i>because</i> of it.']]],
+      ['Our team lost the first three games. ____, we won the championship.', 'Nevertheless', 'Winning after losing is a <b>surprise</b>. “Nevertheless” means “even so” (contrast).', [['Therefore', 'Losing games does not <i>cause</i> a team to win the championship.'], ['Similarly', 'Losing and winning are opposites, not similar.']]],
+      ['Exercise is good for your body. ____, it can improve your mood.', 'In addition', 'The second sentence <b>adds</b> another benefit of exercise.', [['However', 'Nothing opposite is happening: both sentences say exercise is good.'], ['Instead', '“Instead” means one thing replaces another. A better mood doesn’t replace a healthy body.']]],
+      ['Many fruits are high in vitamin C. ____, oranges and strawberries have plenty.', 'For example', 'Oranges and strawberries are <b>examples</b> of fruits with vitamin C (illustration).', [['In contrast', 'Oranges agree with the first sentence; they are not different from it.'], ['Meanwhile', '“Meanwhile” means “at the same time.” No time is being shown.']]],
+      ['First, preheat the oven. ____, mix the flour and the sugar.', 'Next', 'These are steps in order, so you need a time &amp; sequence word.', [['In contrast', 'The steps are not opposites.'], ['For instance', 'Mixing flour is not an example of preheating the oven; it is the next step.']]],
+      ['Practice your lines every night. ____, you might forget them on stage.', 'Otherwise', '“Otherwise” means “if you don’t.” If you don’t practice, you might forget.', [['Furthermore', '“Furthermore” adds a second good thing, but forgetting your lines is a warning, not an extra point.'], ['Similarly', 'Practicing and forgetting are not alike.']]],
+      ['Dogs need a walk every day. ____, most cats are happy to stay inside.', 'On the other hand', 'Dogs and cats are being shown as <b>different</b> (contrast).', [['Likewise', '“Likewise” would mean cats are the same as dogs, but they are different here.'], ['As a result', 'Dogs needing walks does not <i>cause</i> cats to stay inside.']]],
+      ['Lena practiced piano for two hours every day. ____, she won first place at the recital.', 'As a result', 'Winning came <b>because of</b> all that practice: cause &amp; effect.', [['Nevertheless', '“Nevertheless” signals a surprise. Winning after lots of practice is expected, not surprising.'], ['For instance', 'Winning is not an example of practicing; it is a result.']]],
+      ['The library was completely silent. ____, the cafeteria next door was loud and crowded.', 'Meanwhile', '“Meanwhile” shows two things happening <b>at the same time</b> in different places.', [['Therefore', 'The quiet library did not <i>cause</i> the loud cafeteria.'], ['For example', 'The cafeteria is not an example of the library.']]],
+      ['Volunteering looks great on college applications. ____, it helps you meet new people.', 'Moreover', '“Moreover” <b>adds</b> a second reason volunteering is good.', [['Otherwise', '“Otherwise” means “if not,” which doesn’t fit here.'], ['In contrast', 'Both sentences say good things about volunteering; nothing is opposite.']]],
+      ['The trail ends at a wooden bridge. ____, a waterfall drops into the river.', 'Beyond the bridge', 'This tells <b>where</b> the waterfall is: direction &amp; place.', [['Therefore', 'The bridge does not cause the waterfall.'], ['For instance', 'A waterfall is not an example of a bridge.']]],
+      ['The new park has a big playground. ____, there is a dog park with benches.', 'Next to it', 'This tells <b>where</b> the dog park is: direction &amp; place.', [['However', 'A dog park is not the opposite of a playground; it is another thing in the park.'], ['As a result', 'The playground did not cause the dog park.']]],
+      ['The test was not just hard. ____, it was the hardest test of the year.', 'In fact', '“In fact” makes the point <b>stronger</b> (emphasis).', [['For example', 'The second sentence is not an example; it makes the first idea stronger.'], ['Similarly', 'Nothing is being compared.']]],
+      ['Bring water, snacks, and sunscreen. ____, don’t forget your permission slip.', 'Most importantly', 'The permission slip is the <b>most important</b> thing (emphasis).', [['In contrast', 'The slip is not the opposite of the snacks; it is one more, very important item.'], ['Similarly', 'This is not a comparison.']]],
+      ['Mr. Lopez gives a quiz every Friday. ____, Ms. Reed tests us at the end of each week.', 'Similarly', 'Both teachers do the <b>same</b> thing, so this is comparison.', [['However', '“However” would mean the teachers do different things, but they do the same thing.'], ['As a result', 'Mr. Lopez’s quizzes don’t cause Ms. Reed’s tests.']]],
+      ['Plants need sunlight to grow. ____, people need sleep to stay healthy.', 'In the same way', 'Plants and people are being shown as <b>alike</b>: both need something to stay healthy.', [['Therefore', 'Plants needing sun does not <i>cause</i> people to need sleep.'], ['Instead', 'Sleep does not replace sunlight; the two ideas are being compared.']]],
+      ['Some animals are most active at night. ____, owls hunt after dark.', 'For instance', 'Owls are <b>one example</b> of a night animal (illustration).', [['Meanwhile', '“Meanwhile” shows something at the same time, not an example.'], ['However', 'Owls agree with the first sentence; they are not the opposite.']]],
+      ['We waited in line for over an hour. ____, the doors opened.', 'Finally', 'The doors opened at the <b>end</b> of a long wait: time &amp; sequence.', [['For example', 'The doors opening is not an example of waiting.'], ['Similarly', 'Nothing is being compared.']]],
+      ['I wanted to go to the movies. ____, I stayed home to study.', 'Instead', 'Studying <b>replaced</b> the movies. “Instead” is a contrast word.', [['Likewise', '“Likewise” would mean the two ideas are the same, but studying is the opposite of going out.'], ['For example', 'Staying home is not an example of going to the movies.']]],
+      ['The roads were icy; ____, school started two hours late.', 'therefore', 'The late start is the <b>result</b> of icy roads: cause &amp; effect.', [['similarly', 'Nothing is being compared.'], ['for example', 'A late start is not an example of icy roads.']]],
+      ['The book was over 400 pages long; ____, I finished it in two days.', 'however', 'Finishing a long book that fast is a <b>surprise</b>, so you need contrast.', [['therefore', 'A long book doesn’t <i>cause</i> you to read it quickly.'], ['for instance', 'Finishing it is not an example of the book being long.']]],
+      ['Before the show, the cast warmed up their voices. ____, they put on their costumes.', 'Afterward', 'This shows what happened <b>next</b>: time &amp; sequence.', [['In contrast', 'Putting on costumes is not the opposite of warming up.'], ['For instance', 'Costumes are not an example of warming up.']]],
+      ['Our school has many clubs, ____ chess, robotics, and art.', 'such as', '“Such as” introduces <b>examples</b> of clubs (illustration).', [['however', 'Chess and robotics agree with “many clubs”; nothing is opposite.'], ['therefore', 'Chess club is not a result of having many clubs; it is an example.']]],
+      ['Sleep is important for teenagers. ____, doctors say it matters as much as healthy food.', 'Indeed', '“Indeed” makes the point <b>stronger</b> (emphasis): sleep isn’t just important, it’s as important as food.', [['Instead', '“Instead” would mean doctors’ advice replaces sleep, which doesn’t make sense.'], ['Meanwhile', '“Meanwhile” shows time, but nothing is happening at the same time.']]]
+    ]},
+    { id: 'types', type: 'sort', icon: '🗂️', title: 'Name the type', desc: 'Sort each transition into one of the 8 types', prompt: 'Which type of transition is this?',
+      bins: [['add', 'Addition'], ['illus', 'Illustration'], ['cause', 'Cause & Effect'], ['comp', 'Comparison'], ['contr', 'Contrast'], ['emph', 'Emphasis'], ['time', 'Time & Sequence'], ['place', 'Direction & Place']],
+      items: [
+        ['furthermore', 'add', '“Furthermore” adds another point.'],
+        ['in addition', 'add', '“In addition” adds another point.'],
+        ['moreover', 'add', '“Moreover” adds another point, a little more formally.'],
+        ['additionally', 'add', '“Additionally” adds another point.'],
+        ['also', 'add emph', '“Also” adds another point (some charts list it under emphasis too).'],
+        ['for example', 'illus', '“For example” gives an example.'],
+        ['for instance', 'illus', '“For instance” gives an example.'],
+        ['such as', 'illus', '“Such as” introduces examples.'],
+        ['namely', 'illus', '“Namely” names exactly which ones you mean, like an example.'],
+        ['therefore', 'cause', '“Therefore” shows a result.'],
+        ['as a result', 'cause', '“As a result” shows a result.'],
+        ['consequently', 'cause', '“Consequently” shows a result (a consequence).'],
+        ['thus', 'cause', '“Thus” shows a result.'],
+        ['hence', 'cause', '“Hence” shows a result.'],
+        ['similarly', 'comp', '“Similarly” shows two things are alike.'],
+        ['likewise', 'comp', '“Likewise” shows two things are alike.'],
+        ['in the same way', 'comp', '“In the same way” shows two things are alike.'],
+        ['however', 'contr', '“However” shows a difference or a surprise.'],
+        ['on the other hand', 'contr', '“On the other hand” shows the other side, a difference.'],
+        ['nevertheless', 'contr', '“Nevertheless” means “even so,” a surprise.'],
+        ['in contrast', 'contr', '“In contrast” shows a difference.'],
+        ['instead', 'contr', '“Instead” shows one thing replacing another.'],
+        ['indeed', 'emph', '“Indeed” makes a point stronger.'],
+        ['in fact', 'emph', '“In fact” makes a point stronger.'],
+        ['of course', 'emph', '“Of course” stresses that something is obvious or certain.'],
+        ['above all', 'emph', '“Above all” points out the most important thing.'],
+        ['next', 'time', '“Next” shows order.'],
+        ['meanwhile', 'time', '“Meanwhile” means “at the same time.”'],
+        ['afterward', 'time', '“Afterward” means “after that.”'],
+        ['eventually', 'time', '“Eventually” means “after a while.”'],
+        ['finally', 'time', '“Finally” shows the last step in order.'],
+        ['nearby', 'place', '“Nearby” tells where.'],
+        ['beyond', 'place', '“Beyond” tells where (farther than).'],
+        ['in the distance', 'place', '“In the distance” tells where.'],
+        ['above', 'place', '“Above” tells where.'],
+        ['next to', 'place', '“Next to” tells where.']
+      ]},
+    { id: 'punct', type: 'mc', icon: '❗', title: 'Punctuate it', desc: 'Semicolons and commas with transitional adverbs', prompt: 'Which sentence is punctuated correctly?', items: [
+      ['Which is punctuated correctly?', 'She studied all week; therefore, she passed.', 'Two complete sentences joined by “therefore”: <b>semicolon before, comma after</b>.', [['She studied all week, therefore she passed.', 'A comma can’t join two complete sentences (comma splice), and “therefore” needs a comma after it.'], ['She studied all week; therefore she passed.', 'The semicolon is right, but there needs to be a comma after “therefore.”']]],
+      ['Which is punctuated correctly?', 'The bus was late. However, we still made it.', 'A transition starting a sentence gets a <b>comma after it</b>.', [['The bus was late. However we still made it.', 'You need a comma after “However.”'], ['The bus was late, however, we still made it.', 'This joins two complete sentences with only commas (comma splice). Use a period or a semicolon before “however.”']]],
+      ['Which is punctuated correctly?', 'The movie, however, was too long.', 'When the transition interrupts the middle of ONE sentence, put <b>commas on both sides</b>.', [['The movie however, was too long.', 'You need a comma on both sides of “however.”'], ['The movie; however, was too long.', 'A semicolon belongs between two complete sentences. “The movie” is not a complete sentence.']]],
+      ['Which is punctuated correctly?', 'I love pizza; in fact, I could eat it every day.', 'Two complete sentences + “in fact”: <b>semicolon before, comma after</b>.', [['I love pizza, in fact I could eat it every day.', 'A comma alone can’t join two complete sentences.'], ['I love pizza; in fact I could eat it every day.', 'You need a comma after “in fact.”']]],
+      ['Which is punctuated correctly?', 'We missed the bus. As a result, we walked to school.', 'New sentence starting with a transition: <b>comma after</b> “As a result.”', [['We missed the bus, as a result we walked to school.', 'Two complete sentences can’t be joined with just a comma.'], ['We missed the bus. As a result we walked, to school.', 'The comma belongs right after “As a result,” not before “to school.”']]],
+      ['Which is punctuated correctly?', 'Bring a jacket; otherwise, you will be cold.', '“Bring a jacket” and “you will be cold” are both complete, so: <b>semicolon, otherwise, comma</b>.', [['Bring a jacket, otherwise, you will be cold.', 'The first comma should be a semicolon; commas alone can’t join two complete sentences.'], ['Bring a jacket; otherwise you will be cold.', 'You need a comma after “otherwise.”']]],
+      ['Which is punctuated correctly?', 'Several students, for example, stayed after school to help.', '“For example” interrupts one sentence, so it gets <b>commas on both sides</b>.', [['Several students for example, stayed after school to help.', 'You need a comma before “for example” too.'], ['Several students; for example, stayed after school to help.', '“Several students” is not a complete sentence, so a semicolon can’t go there.']]],
+      ['Which is punctuated correctly?', 'It rained all day; nevertheless, the game went on.', 'Two complete sentences + “nevertheless”: <b>semicolon before, comma after</b>.', [['It rained all day, nevertheless the game went on.', 'Comma splice: a comma can’t join two complete sentences.'], ['It rained all day; nevertheless the game, went on.', 'The comma belongs right after “nevertheless.”']]],
+      ['Which is punctuated correctly?', 'The cafeteria was packed. Meanwhile, the library was empty.', 'A transition starting a sentence gets a <b>comma after it</b>.', [['The cafeteria was packed, meanwhile the library was empty.', 'Comma splice: use a period or a semicolon.'], ['The cafeteria was packed. Meanwhile the library, was empty.', 'The comma goes right after “Meanwhile.”']]],
+      ['Which sentence needs a semicolon to be correct?', 'I finished early, consequently, I helped my friend.', 'Both sides are complete sentences, so the comma before “consequently” must be a <b>semicolon</b>: I finished early; consequently, I helped my friend.', [['I finished early. Consequently, I helped my friend.', 'This one is already correct: a period, then a comma after the transition.'], ['My friend, however, still needed help.', 'This one is already correct: “however” interrupts one sentence, so commas on both sides.']]]
+    ]}
+  ]
+},
+
+/* ================= SKILL 6 ================= */
+{ id: 'pron', num: 6, name: 'Pronoun–Antecedent', full: 'Pronoun–Antecedent Agreement', icon: '👉', color: '#a685f2',
+  blurb: 'Find what a pronoun refers to and make them match.',
+  notes: [
+    ['Pronoun and antecedent', [
+      'A <b>pronoun</b> takes the place of a noun (person, place, thing, or idea): he, she, it, they, his, her, its, their, we, our…',
+      'The <b>antecedent</b> is the noun the pronoun replaces. (“Ante” means <i>before</i>; it usually comes before the pronoun.)',
+      '<b>Marcus</b> forgot <b>his</b> lunch. → “his” is the pronoun; “Marcus” is the antecedent.',
+      'To find the antecedent, ask: <b>who or what does this pronoun mean?</b> Then look back for that noun.'
+    ]],
+    ['Pronoun chart', [
+      '<table class="ptab"><tr><th></th><th>Subject</th><th>Object</th><th>Owner</th><th>-self</th></tr>' +
+      '<tr><td>I (1st)</td><td>I</td><td>me</td><td>my / mine</td><td>myself</td></tr>' +
+      '<tr><td>you (2nd)</td><td>you</td><td>you</td><td>your / yours</td><td>yourself</td></tr>' +
+      '<tr><td>he</td><td>he</td><td>him</td><td>his</td><td>himself</td></tr>' +
+      '<tr><td>she</td><td>she</td><td>her</td><td>her / hers</td><td>herself</td></tr>' +
+      '<tr><td>it (thing)</td><td>it</td><td>it</td><td>its</td><td>itself</td></tr>' +
+      '<tr><td>we</td><td>we</td><td>us</td><td>our / ours</td><td>ourselves</td></tr>' +
+      '<tr><td>they</td><td>they</td><td>them</td><td>their / theirs</td><td>themselves</td></tr></table>',
+      '<b>its</b> = belongs to it. <b>it’s</b> = it is. The tree lost <b>its</b> leaves.'
+    ]],
+    ['They have to agree', [
+      'A pronoun must match its antecedent in:',
+      '<b>Number:</b> one → singular (he, she, it, his, her, its). More than one → plural (they, them, their).',
+      '<b>Gender:</b> Sarah → she/her. Marcus → he/his. A thing → it/its.',
+      '<b>Person:</b> don’t switch from “a student” to “you.” <i>A student</i> should bring <i>his or her</i> notebook (not “your” notebook).',
+      '<b>Sarah and Mia</b> finished <b>their</b> project. (two people joined by <b>and</b> = plural)'
+    ]],
+    ['The tricky ones', [
+      '<b>Groups acting as one</b> (team, class, jury, committee, band, family, school) → <b>it / its</b>. <br>The jury reached <b>its</b> verdict.',
+      '<b>Each of…, One of…, Either of…, Neither of…</b> → the antecedent is “each” or “one,” so it’s <b>singular</b>. <br>Each of the novels has <b>its</b> own theme.',
+      '<b>Both, few, many, several</b> → plural. <br>Both of the boys forgot <b>their</b> homework.',
+      '<b>or / nor</b> → match the noun <b>closer</b> to the pronoun. <br>Neither the players nor the coach forgot <b>his</b> whistle. <br>Neither the coach nor the players forgot <b>their</b> uniforms.',
+      '<b>Everyone, everybody, someone, somebody, anyone:</b> your class slides accept <b>their</b>. <br>Someone left <b>their</b> phone on the desk.',
+      '<b>A singular noun like “a student” or “a person”:</b> your class slides change “they” to <b>“he or she.”</b> <i>Your slides corrected “If a student wants to succeed, they must work hard” to “she or he must work hard.” For this class, use “he or she” after a singular noun, or make the noun plural: “If students want to succeed, they must work hard.”</i>',
+      '<b>Things are never “their” when there is only one:</b> The flower lost <b>its</b> petals.'
+    ]],
+    ['Unclear pronouns', [
+      'Sometimes a pronoun could mean two people: “When Maya called Jess, <b>she</b> was upset.” Who was upset? Usually the answer is the <b>most recent noun that makes sense</b>, but good writers fix it: “Jess was upset when Maya called.”',
+      'In a reading passage, look back for the <b>closest noun that fits</b> in number (one or more than one) and makes sense.'
+    ]]
+  ],
+  acts: [
+    { id: 'find', type: 'tap', icon: '👆', title: 'Find the antecedent', desc: 'Tap the word the pronoun refers to', prompt: 'Tap the antecedent of the highlighted pronoun.', items: [
+      ['The {players} forgot [their] equipment in the locker room.', '“Their” means the players (more than one, so plural).'],
+      ['The {committee} presented [its] final decision.', 'The committee acts as one group, so it gets “its.”'],
+      ['{Everyone} in the choir brought [their] music folder.', '“Their” refers to “Everyone.” Your class slides accept “their” for everyone/someone.'],
+      ['Either the girls or {Marcus} will bring [his] speaker to the party.', 'With <b>or</b>, the pronoun matches the closer noun: Marcus → his.'],
+      ['{Grandma} lost [her] glasses again.', '“Her” means Grandma.'],
+      ['After the {dog} ate dinner, [it] fell asleep on the couch.', '“It” means the dog.'],
+      ['{Tyler and Ana} finished [their] science project early.', 'Two people joined by <b>and</b> = plural, so “their” means Tyler and Ana.'],
+      ['The {band} played [its] last song at midnight.', 'The band acts as one group, so “its.”'],
+      ['{Each} of the girls brought [her] own lunch.', 'The antecedent is <b>Each</b> (one girl at a time), not “girls.” That’s why the pronoun is singular.'],
+      ['When {Jordan} called, [he] asked about the homework.', '“He” means Jordan.'],
+      ['The {books} on the top shelf have dust on [them].', '“Them” means the books, not the shelf (only one shelf would be “it”).'],
+      ['Neither the teachers nor the {students} wanted [their] break to end.', 'With <b>nor</b>, match the closer noun: students → their.'],
+      ['{My sister and I} cleaned [our] room.', '“Our” includes me, so it means “my sister and I.”'],
+      ['The {city} cleaned up [its] parks after the storm.', '“Its” means the city.'],
+      ['{Mr. Patel} told the class that [he] would be absent on Friday.', '“He” means Mr. Patel. (The class is “it,” not “he.”)'],
+      ['{One} of the boys forgot [his] jacket on the bus.', 'The antecedent is <b>One</b> (one boy), not “boys.”'],
+      ['The {phone} rang, but nobody answered [it].', '“It” means the phone.'],
+      ['Before {Ava} gave the speech, [she] took a deep breath.', '“She” means Ava.'],
+      ['Because [they] were tired, the {hikers} stopped to rest.', 'Tricky! Here the pronoun comes <b>first</b>. “They” means the hikers.'],
+      ['The {school} updated [its] website over the summer.', 'A school is one thing → “its.”']
+    ]},
+    { id: 'agree', type: 'mc', icon: '🧩', title: 'Make it agree', desc: 'Choose the pronoun that matches', prompt: 'Choose the pronoun that agrees with its antecedent.', items: [
+      ['The jury announced ____ verdict.', 'its', 'A jury acts as <b>one group</b>, so it is singular: its.', [['their', 'The jury is deciding together as one group, so your class uses “its.”'], ['his', 'A jury is a group, not one man.']]],
+      ['Each of the novels has ____ own theme.', 'its', 'The antecedent is <b>Each</b> (one novel at a time) → its.', [['their', '“Novels” is plural, but the real antecedent is “Each,” which is singular.'], ['his', 'A novel is a thing, so it is “its.”']]],
+      ['Sarah and Mia finished ____ project.', 'their', 'Two people joined by <b>and</b> = plural → their.', [['her', '“Her” is only one person, but there are two.'], ['its', '“Its” is for a thing, not people.']]],
+      ['Neither the coach nor the players forgot ____ uniforms.', 'their', 'With <b>nor</b>, match the <b>closer</b> noun: players (plural) → their.', [['his', '“Coach” is farther away. The closer noun, “players,” is plural.'], ['its', 'People are never “its.”']]],
+      ['Neither the players nor the coach forgot ____ whistle.', 'his', 'With <b>nor</b>, match the <b>closer</b> noun: the coach (one person) → his.', [['their', '“Players” is farther away. The closer noun, “coach,” is singular.'], ['its', 'A coach is a person, not “it.”']]],
+      ['Someone left ____ phone on the desk.', 'their', 'Your class slides use <b>their</b> with someone/everyone.', [['its', 'A person is never “its.”'], ['our', '“Our” would include the speaker; nothing in the sentence says “we.”']]],
+      ['The team celebrated ____ victory with pizza.', 'its', 'The team acts as <b>one group</b> → its.', [['their', 'Your class treats a group noun like team or jury as one thing: “its.”'], ['it’s', '“It’s” means “it is.” “It is victory” doesn’t make sense.']]],
+      ['Every girl on the team wore ____ jersey.', 'her', '“Every girl” means one girl at a time → her.', [['its', 'A girl is a person, not “it.”'], ['them', '“Them” is not an owner word; you would need “their.”']]],
+      ['My parents said ____ would pick me up at five.', 'they', 'Parents = two people → they.', [['he', '“He” is one person, but there are two parents.'], ['it', 'Parents are people, not “it.”']]],
+      ['The oak tree lost all of ____ leaves.', 'its', 'One tree → its (belongs to it).', [['their', 'There is only one tree.'], ['it’s', '“It’s” means “it is.” “All of it is leaves” doesn’t make sense.']]],
+      ['Marcus and I studied for ____ test together.', 'our', 'The antecedent includes <b>I</b>, so use the “we” form: our.', [['their', '“Their” leaves me out, but “I” is part of the group.'], ['his', '“His” leaves me out.']]],
+      ['Either Jake or Leo will lend you ____ calculator.', 'his', 'With <b>or</b>, only ONE of them will lend it → his.', [['their', '“Or” means one or the other, not both, so it’s singular.'], ['its', 'Jake and Leo are people.']]],
+      ['The students turned in ____ essays on time.', 'their', 'Students = more than one → their.', [['his', '“His” is one person.'], ['its', 'Students are people.']]],
+      ['One of the girls lost ____ earring.', 'her', 'The antecedent is <b>One</b> (one girl) → her.', [['their', '“Girls” is plural, but the real antecedent is “One.”'], ['its', 'A girl is a person.']]],
+      ['The class held ____ fundraiser in the gym.', 'its', 'The class acts as <b>one group</b> → its.', [['their', 'Your class treats a group noun as one thing: “its.”'], ['her', 'A class is a group, not one girl.']]],
+      ['If students want to succeed, ____ must work hard.', 'they', '“Students” is plural → they.', [['he or she', '“He or she” is for ONE student. “Students” is more than one.'], ['you', 'Don’t switch from “students” to “you.”']]],
+      ['Both of the boys forgot ____ homework.', 'their', '<b>Both</b> is always plural → their.', [['his', '“Both” means two boys, so it’s plural.'], ['its', 'Boys are people.']]],
+      ['A student who wants to pass should review ____ notes every night.', 'his or her', '“A student” is <b>one person</b> in the third person. Your class uses “his or her.”', [['your', 'Don’t switch from “a student” to “you.” Stay in the third person.'], ['its', 'A student is a person, not “it.”']]],
+      ['Several of the teachers brought ____ dogs to the fundraiser.', 'their', '<b>Several</b> is plural → their.', [['her', '“Several” means more than one teacher.'], ['its', 'Teachers are people.']]],
+      ['The dog wagged ____ tail.', 'its', 'One animal (not named) → its.', [['it’s', '“It’s” means “it is.” “The dog wagged it is tail” doesn’t make sense.'], ['their', 'There is only one dog.']]]
+    ]},
+    { id: 'fix', type: 'mc', icon: '🛠️', title: 'Fix the mistake', desc: 'Is it correct? If not, pick the fix', prompt: 'Find and fix any pronoun mistake.', items: [
+      ['“The jury reached their verdict after several hours.”', 'The jury reached its verdict after several hours.', 'A jury acts as one group, so it gets <b>its</b>.', [['Correct as written', 'Your class treats a group like a jury as ONE thing, so “their” is a mistake here.'], ['The jury reached it’s verdict after several hours.', '“It’s” means “it is.” You need “its” (belongs to it).']]],
+      ['“Each of the novels has their own theme.”', 'Each of the novels has its own theme.', 'The antecedent is <b>Each</b> (one novel) → its.', [['Correct as written', '“Each” is singular, so “their” doesn’t match.'], ['Each of the novels have their own theme.', 'This changes the verb, but “Each” is still singular, so it needs “has” and “its.”']]],
+      ['“Neither the coach nor the players forgot his uniform.”', 'Neither the coach nor the players forgot their uniforms.', 'With <b>nor</b>, match the closer noun: players → their.', [['Correct as written', 'The closer noun is “players,” which is plural, so “his” doesn’t match.'], ['Neither the coach nor the players forgot its uniform.', 'Players are people, not “it.”']]],
+      ['“Everybody in the class shared their opinion.”', 'Correct as written', 'Your class slides mark this <b>correct</b>: everybody/everyone/someone can take “their.”', [['Everybody in the class shared its opinion.', 'People are never “its.”'], ['Everybody in the class shared they opinion.', '“They” isn’t an owner word. You need “their.”']]],
+      ['“The puppies chased its tail.”', 'The puppies chased their tails.', '“Puppies” is plural → their.', [['Correct as written', '“Puppies” is more than one, so “its” doesn’t match.'], ['The puppies chased it’s tail.', '“It’s” means “it is,” and it’s still singular.']]],
+      ['“Jenna and Kim brought her lunches.”', 'Jenna and Kim brought their lunches.', 'Two people joined by <b>and</b> → their.', [['Correct as written', '“Her” is only one of them, but the sentence is about both.'], ['Jenna and Kim brought its lunches.', 'Jenna and Kim are people, not “it.”']]],
+      ['“The school updated its website.”', 'Correct as written', 'One school → its. This one is already right.', [['The school updated their website.', 'A school is one thing, so your class uses “its.”'], ['The school updated it’s website.', '“It’s” means “it is.”']]],
+      ['“If a student loses their book, they must pay for it.”', 'If students lose their books, they must pay for them.', 'Your class changes “a student … they.” The easy fix: make it <b>plural</b> so “their” and “they” match.', [['Correct as written', 'Your class slides correct “a student … they.” Use “he or she,” or make the noun plural.'], ['If a student loses its book, it must pay for it.', 'A student is a person, not “it.”']]],
+      ['“Either Maria or Jess will bring their camera.”', 'Either Maria or Jess will bring her camera.', 'With <b>or</b>, only ONE of them brings it → her.', [['Correct as written', '“Or” means one person, not both, so it should be singular.'], ['Either Maria or Jess will bring its camera.', 'Maria and Jess are people.']]],
+      ['“The flowers lost its petals.”', 'The flowers lost their petals.', '“Flowers” is plural → their.', [['Correct as written', '“Flowers” is more than one, so “its” doesn’t match.'], ['The flowers lost it’s petals.', '“It’s” means “it is.”']]],
+      ['“My brother and I forgot their tickets.”', 'My brother and I forgot our tickets.', 'The group includes <b>I</b> → our.', [['Correct as written', '“Their” leaves me out, but I am in the group.'], ['My brother and I forgot his tickets.', '“His” leaves me out.']]],
+      ['“The committee shared its plan with the principal.”', 'Correct as written', 'One committee acting together → its. Already right!', [['The committee shared their plan with the principal.', 'Your class treats a committee as one group: “its.”'], ['The committee shared it’s plan with the principal.', '“It’s” means “it is.”']]]
+    ]},
+    { id: 'read', type: 'mc', icon: '📖', title: 'Who is it? (reading)', desc: 'Pronouns in a short story', prompt: 'Read the story. Who or what does the pronoun mean?', items: (function () {
+      var p = 'Jaylen and his cousin Rosa signed up for the school talent show. They practiced their dance every day after school. One afternoon, Rosa twisted her ankle on the stairs, so Jaylen walked her to the nurse. The nurse wrapped it and told her to rest for a week. Jaylen was worried, but Rosa promised him that she would be ready. On the night of the show, their families sat in the front row and cheered as loudly as they could. When the music started, the two cousins looked at each other and smiled. It was the best night of their year.';
+      var p2 = 'Ms. Kim asked Devon and Priya to carry the class plants to the window. Devon grabbed the big fern, but it was heavier than he expected. Priya laughed and helped him lift it. When they set the pots down, she noticed that one of the leaves was turning brown. “It needs more water,” Ms. Kim told them. Priya filled the watering can and handed it to Devon, who watered every plant on the shelf.';
+      return [
+        ['In “They practiced their dance,” who are “They”?', 'Jaylen and Rosa', 'The last people named before “They” are Jaylen and his cousin Rosa.', [['their families', 'The families aren’t mentioned until later in the story.'], ['the talent show judges', 'No judges are mentioned anywhere.']], p],
+        ['In “The nurse wrapped it,” what is “it”?', 'Rosa’s ankle', 'Rosa twisted her <b>ankle</b>; that’s what a nurse would wrap.', [['the stairs', '“Stairs” is plural (that would be “them”), and you don’t wrap stairs.'], ['the dance', 'You can’t wrap a dance.']], p],
+        ['In “Rosa promised him,” who is “him”?', 'Jaylen', 'Jaylen was the one who was worried, so Rosa promised <b>Jaylen</b>.', [['the nurse', 'The nurse isn’t the one who was worried.'], ['Rosa', 'Rosa is the one making the promise, so she isn’t “him.”']], p],
+        ['In “as loudly as they could,” who are “they”?', 'their families', 'The families were sitting in the front row cheering.', [['Jaylen and Rosa', 'Jaylen and Rosa were on stage performing, not cheering.'], ['the nurse', 'The nurse isn’t at the show, and one nurse would be “she,” not “they.”']], p],
+        ['In “It was the best night of their year,” what is “It”?', 'the night of the show', '“It” means the <b>night of the show</b>, the best night.', [['the music', 'The music isn’t a night.'], ['Rosa’s ankle', 'The ankle isn’t a night.']], p],
+        ['In “it was heavier than he expected,” what is “it”?', 'the big fern', 'Devon grabbed <b>the big fern</b>; that is what was heavy.', [['the window', 'Devon didn’t lift the window.'], ['the class', 'A class isn’t something you carry.']], p2],
+        ['In “Priya laughed and helped him lift it,” who is “him”?', 'Devon', 'Devon was struggling with the fern, so Priya helped <b>Devon</b>.', [['Ms. Kim', 'Ms. Kim is a woman, so she wouldn’t be “him.”'], ['Priya', 'Priya is the one helping.']], p2],
+        ['In the line “It needs more water,” what is “It”?', 'the plant with the brown leaf', 'Priya just noticed a leaf turning brown, so <b>that plant</b> needs water.', [['the watering can', 'The watering can hasn’t been mentioned yet.'], ['the window', 'A window doesn’t need water.']], p2],
+        ['In “handed it to Devon,” what is “it”?', 'the watering can', 'Priya filled <b>the watering can</b> and handed it over.', [['the fern', 'The fern was already set down.'], ['the shelf', 'You can’t hand someone a shelf.']], p2]
+      ];
+    })() }
+  ]
+},
+
+/* ================= SKILL 7 ================= */
+{ id: 'sent', num: 7, name: 'Sentence Structure', full: 'Sentence Structure: Complex, Compound-Complex, Subordinating Conjunctions', icon: '🧱', color: '#3ecf8e',
+  blurb: 'Clauses, the 4 sentence types, and words like because and although.',
+  notes: [
+    ['Clauses', [
+      'A <b>clause</b> is a group of words with a <b>subject</b> and a <b>verb</b>.',
+      'An <b>independent clause (IC)</b> is a complete thought. It can stand alone as a sentence. <br><b>Jane ate pasta.</b>',
+      'A <b>dependent clause (DC)</b> has a subject and a verb but <b>can’t stand alone</b>. It starts with a marker word like because, when, if, although. <br><b>because she was hungry</b> (because she was hungry… what?)',
+      'Test: read the clause out loud by itself. If it sounds unfinished, it’s dependent.'
+    ]],
+    ['The 4 sentence types', [
+      '<b>Simple:</b> 1 IC. <br><i>The dog barked.</i> (Two subjects or two verbs still count as ONE clause: <i>Maria and Jake walked and talked.</i>)',
+      '<b>Compound:</b> 2 or more ICs, no DC. <br><i>The dog barked, <b>and</b> the cat hid.</i>',
+      '<b>Complex:</b> 1 IC + at least 1 DC. <br><i><b>Because</b> I studied, I passed the test.</i>',
+      '<b>Compound-complex:</b> 2 or more ICs + at least 1 DC. <br><i><b>When</b> I got home, nobody was there, <b>so</b> I called Mom.</i>',
+      'Picture it: each IC is a robot that can walk on its own. A DC robot has to hold hands with an IC robot.'
+    ]],
+    ['Joining two independent clauses (compound)', [
+      '<b>Comma + FANBOYS:</b> for, and, nor, but, or, yet, so. <br>I was tired<b>, but</b> I finished my homework.',
+      '<b>Semicolon:</b> I studied all night<b>;</b> I passed the exam.',
+      '<b>Semicolon + transitional adverb + comma</b> (Skill 5): I studied<b>; therefore,</b> I passed.',
+      '<b>Never</b> a comma alone: <i>I studied all night, I passed.</i> ✗'
+    ]],
+    ['Subordinating conjunctions', [
+      'A <b>subordinating conjunction</b> starts a dependent clause and connects it to an independent clause. It makes one clause <b>depend</b> on the other.',
+      'Your slides call the common ones <b>WASABIE</b> words: <b>W</b>hen/While, <b>A</b>lthough, <b>S</b>ince, <b>A</b>s, <b>B</b>ecause, <b>I</b>f, <b>E</b>ven though.',
+      '<b>Time:</b> when, whenever, while, before, after, until, since, as soon as',
+      '<b>Cause:</b> because, since, as',
+      '<b>Contrast:</b> although, even though, though, whereas',
+      '<b>Condition:</b> if, unless, provided that, as long as',
+      '<b>Purpose:</b> so that, in order that',
+      'Watch out: “and, but, so” are FANBOYS (coordinating), not subordinating. “However” and “therefore” are transitional adverbs, not conjunctions.'
+    ]],
+    ['The comma rule', [
+      '<b>DC first → comma.</b> <br>Because it was late<b>,</b> we went home.',
+      '<b>IC first → usually no comma.</b> <br>We went home because it was late.',
+      'Pick the conjunction that keeps the <b>meaning</b>: “We’ll go outside <b>if</b> it stops raining” is very different from “<b>unless</b> it stops raining.”',
+      '<i>Your slides’ answer for “He didn’t go to practice. He was sick.” is “When he didn’t go to practice, he was sick.” That changes the meaning (it sounds like skipping practice made him sick). A clearer answer is “He didn’t go to practice because he was sick.”</i>'
+    ]]
+  ],
+  acts: [
+    { id: 'clauses', type: 'clause', icon: '🏷️', title: 'Label the clauses', desc: 'Tap each part: IC or DC', prompt: 'Tap each colored part to label it IC (independent) or DC (dependent). Then press Check.', items: [
+      'DC:Although it was raining|, |IC:the game continued|.',
+      'IC:I passed the test| |DC:because I studied all week|.',
+      'DC:When the bell rang|, |IC:the students grabbed their bags|, and |IC:they rushed to the bus|.',
+      'IC:Mia finished her essay early|, but |IC:she forgot to submit it|.',
+      'DC:Before the show started|, |IC:the actors warmed up their voices|.',
+      'IC:My dog barks loudly| |DC:whenever the mail carrier comes|.',
+      'DC:Since you finished early|, |IC:you may read quietly|, or |IC:you may start your homework|.',
+      'IC:The cafeteria was crowded|; |IC:we ate lunch outside|.',
+      'IC:Jordan practiced every day| |DC:until he could play the song perfectly|.',
+      'DC:If you want better grades|, |IC:you should read more|, and |IC:you should practice every day|.',
+      'IC:She couldn’t watch TV| |DC:because her brother was using it|, so |IC:she read a book|.',
+      'DC:Even though the hike was long|, |IC:nobody complained|.',
+      'IC:We can go to the beach| |DC:if the storm passes|, or |IC:we can watch a movie at home|.',
+      'IC:The coach smiled| |DC:when the team scored|.'
+    ]},
+    { id: 'type', type: 'stype', icon: '🔍', title: 'Name the sentence type', desc: 'Simple, compound, complex, or compound-complex?', prompt: 'What type of sentence is this?', items: [
+      ['The dog barked at the mail carrier.', 1, 0, 'One subject + verb (dog barked). No other clause.'],
+      ['The dog barked, and the cat hid under the bed.', 2, 0, '“The dog barked” and “the cat hid under the bed” are both complete, joined by “, and.”'],
+      ['The dog barked because the mail carrier knocked.', 1, 1, '“The dog barked” is complete. “because the mail carrier knocked” can’t stand alone.'],
+      ['The dog barked because the mail carrier knocked, so the cat hid under the bed.', 2, 1, 'Two complete clauses (dog barked / cat hid) + one dependent clause (because…).'],
+      ['Maria and her brother walked to school.', 1, 0, 'Two people, but only ONE clause: a compound subject is still a simple sentence.'],
+      ['I wanted to go, but I had too much homework.', 2, 0, 'Two complete clauses joined by “, but.” No dependent clause.'],
+      ['After the game ended, we got pizza.', 1, 1, '“After the game ended” can’t stand alone (DC). “we got pizza” can (IC).'],
+      ['After the game ended, we got pizza, and Jake paid.', 2, 1, 'DC: after the game ended. ICs: we got pizza / Jake paid.'],
+      ['The students laughed and clapped at the end of the play.', 1, 0, 'One subject with two verbs (laughed and clapped) is still ONE clause.'],
+      ['We stayed inside; it was too cold.', 2, 0, 'Two complete clauses joined by a semicolon.'],
+      ['If you finish early, you may leave.', 1, 1, '“If you finish early” is a DC; “you may leave” is an IC.'],
+      ['Although she was nervous, she gave her speech, and everyone cheered.', 2, 1, 'DC: although she was nervous. ICs: she gave her speech / everyone cheered.'],
+      ['He waited outside until the store opened.', 1, 1, '“until the store opened” is a DC.'],
+      ['My phone died, so I borrowed my friend’s charger.', 2, 0, 'Two ICs joined by “, so.”'],
+      ['I will text you when I get home.', 1, 1, '“when I get home” is a DC.'],
+      ['The bus was late; however, we made it to class.', 2, 0, 'Two ICs. “However” is a transitional adverb, not a subordinating conjunction.'],
+      ['Running down the hallway, Sam dropped his books.', 1, 0, '“Running down the hallway” has no subject doing a verb, so it is a phrase, not a clause. Only one clause: Sam dropped his books.'],
+      ['Because of the storm, the game was canceled.', 1, 0, 'Tricky! “Because of the storm” has no verb, so it’s a phrase, not a clause. Only one clause.'],
+      ['I like soccer, but my sister likes tennis because it is quieter.', 2, 1, 'ICs: I like soccer / my sister likes tennis. DC: because it is quieter.'],
+      ['When the concert ended, the crowd cheered, and the band came back for an encore.', 2, 1, 'DC: when the concert ended. ICs: the crowd cheered / the band came back.']
+    ]},
+    { id: 'conj', type: 'tap', icon: '👆', title: 'Find the subordinating conjunction', desc: 'Tap the word that starts the dependent clause', prompt: 'Tap the subordinating conjunction.', items: [
+      ['{If} you set an alarm, you won’t be late.', '“If” starts the dependent clause “if you set an alarm.”'],
+      ['We waited inside {until} the rain stopped.', '“Until” starts “until the rain stopped” (time).'],
+      ['{Although} the movie was long, I loved it.', '“Although” starts the dependent clause (contrast).'],
+      ['She studied hard {because} the test was important.', '“Because” starts “because the test was important” (cause).'],
+      ['{When} the bell rings, line up at the door.', '“When” starts the dependent clause (time).'],
+      ['{Since} you finished early, you may start the next chapter.', '“Since” starts the dependent clause. Here it means “because.”'],
+      ['I can’t go out {unless} my room is clean.', '“Unless” starts the dependent clause (condition).'],
+      ['{After} the students left, we cleaned the classroom.', '“After” starts the dependent clause (time).'],
+      ['{Even though} he was tired, he kept working.', '“Even though” (two words) starts the dependent clause.'],
+      ['You may join the team {provided that} you keep your grades up.', '“Provided that” (two words) means “only if.”'],
+      ['{While} Mom cooked dinner, I set the table.', '“While” starts the dependent clause (time).'],
+      ['Bring a snack {so that} you won’t get hungry.', '“So that” shows purpose. (Plain “so” would be a FANBOYS word, but “so that” is subordinating.)'],
+      ['The game almost got canceled, but we played {because} the sun came out.', '“But” is a FANBOYS (coordinating) word. The subordinating conjunction is “because.”'],
+      ['I was tired, so I went to bed {before} the movie ended.', '“So” is a FANBOYS word. “Before” starts the dependent clause.'],
+      ['{Whenever} it snows, our street turns into a sledding hill.', '“Whenever” starts the dependent clause (time).']
+    ]},
+    { id: 'comma', type: 'mc', icon: '❗', title: 'Comma or no comma?', desc: 'Where the clauses go decides the comma', prompt: 'Which sentence is punctuated correctly?', items: [
+      ['Which is correct?', 'Because it was late, we went home.', 'The <b>DC comes first</b>, so put a comma after it.', [['Because it was late we went home.', 'When the dependent clause comes first, you need a comma after it.'], ['Because, it was late we went home.', 'The comma goes at the END of the dependent clause, not after “Because.”']]],
+      ['Which is correct?', 'We went home because it was late.', 'The <b>IC comes first</b>, so no comma is needed.', [['We went home, because it was late.', 'When the independent clause comes first, you usually don’t need a comma.'], ['We went home because, it was late.', 'Never put a comma right after the conjunction.']]],
+      ['Which is correct?', 'When the bell rings, line up at the door.', 'DC first → comma after “rings.”', [['When the bell rings line up at the door.', 'The DC comes first, so it needs a comma after it.'], ['When, the bell rings line up at the door.', 'The comma belongs after “rings,” not after “When.”']]],
+      ['Which is correct?', 'I will text you when I arrive.', 'IC first → no comma.', [['I will text you, when I arrive.', 'The IC comes first, so no comma.'], ['I will text you when, I arrive.', 'Never put a comma right after the conjunction.']]],
+      ['Which is correct?', 'If it stops raining, we will go outside.', 'DC first → comma after “raining.”', [['If it stops raining we will go outside.', 'The DC comes first, so it needs a comma.'], ['If it stops, raining we will go outside.', 'The comma goes after the WHOLE dependent clause: “If it stops raining,”']]],
+      ['Which is correct?', 'He waited outside until the store opened.', 'IC first → no comma.', [['He waited outside, until the store opened.', 'The IC comes first, so no comma.'], ['Until the store opened he waited outside.', 'This one moved the DC to the front but forgot the comma after “opened.”']]],
+      ['Which is correct?', 'Although the test was hard, most students passed.', 'DC first → one comma at the end of the DC.', [['Although the test was hard most students passed.', 'The DC comes first, so it needs a comma.'], ['Although, the test was hard, most students passed.', 'No comma right after “Although.”']]],
+      ['Which is correct?', 'I was tired, but I finished my homework.', 'Two ICs joined by a FANBOYS word: <b>comma before</b> the FANBOYS word.', [['I was tired but, I finished my homework.', 'The comma goes BEFORE “but,” not after it.'], ['I was tired, but, I finished my homework.', 'Only one comma, before “but.”']]],
+      ['Which is correct?', 'The bell rang, so the students left.', 'Two ICs + “so” → comma before “so.”', [['The bell rang so, the students left.', 'The comma goes BEFORE “so.”'], ['The bell rang, so, the students left.', 'Only one comma, before “so.”']]],
+      ['Which is correct?', 'I studied all night; I passed the exam.', 'Two ICs with no conjunction → use a <b>semicolon</b>.', [['I studied all night, I passed the exam.', 'A comma alone can’t join two complete sentences (comma splice).'], ['I studied all night I passed the exam.', 'Two complete sentences jammed together with nothing between them is a run-on.']]]
+    ]},
+    { id: 'combine', type: 'mc', icon: '🔀', title: 'Combine the sentences', desc: 'Pick the best way to join two sentences', prompt: 'Which sentence combines the two the best?', items: [
+      ['Combine: “He didn’t go to practice. He was sick.”', 'He didn’t go to practice because he was sick.', '“Because” shows the real <b>reason</b>: he was sick, so he skipped practice.', [['When he didn’t go to practice, he was sick.', 'This changes the meaning: it sounds like skipping practice made him sick.'], ['He didn’t go to practice, because, he was sick.', 'No commas are needed here (IC first), and never put one right after “because.”']]],
+      ['Combine: “I will text you. I arrive at school.”', 'I will text you when I arrive at school.', '“When” shows the <b>time</b> you will text.', [['I will text you although I arrive at school.', '“Although” shows contrast, but there’s nothing surprising here.'], ['When I will text you, I arrive at school.', 'This mixes up which part is the condition; it doesn’t make sense.']]],
+      ['Combine: “We will go outside. It stops raining.”', 'We will go outside if it stops raining.', '“If” shows the <b>condition</b>: only when the rain stops.', [['We will go outside unless it stops raining.', '“Unless” means you’d go outside only if it KEEPS raining. That’s backwards.'], ['We will go outside, if it stops raining.', 'The IC comes first, so you don’t need a comma.']]],
+      ['Combine: “You won’t pass the class. You complete the work.”', 'You won’t pass the class unless you complete the work.', '“Unless” means “if you don’t.” You won’t pass if you don’t do the work.', [['You won’t pass the class because you complete the work.', 'Doing the work isn’t a reason to fail.'], ['You won’t pass the class if you complete the work.', 'This says doing the work makes you fail. Backwards!']]],
+      ['Combine: “She was nervous. She gave her presentation.”', 'Although she was nervous, she gave her presentation.', '“Although” shows <b>contrast</b>: nervous, but she did it anyway. DC first → comma.', [['She was nervous, she gave her presentation.', 'Two complete sentences with only a comma = comma splice.'], ['Because she was nervous, she gave her presentation.', 'Being nervous isn’t the reason she gave it.']]],
+      ['Combine: “The power went out. We were watching a movie.”', 'The power went out while we were watching a movie.', '“While” shows these happened <b>at the same time</b>.', [['The power went out unless we were watching a movie.', '“Unless” is a condition; it doesn’t make sense here.'], ['While the power went out we were watching a movie.', 'DC first needs a comma, and the meaning gets mixed up.']]],
+      ['Combine: “I drank soda late at night. I couldn’t fall asleep.”', 'Because I drank soda late at night, I couldn’t fall asleep.', '“Because” shows the <b>cause</b>. DC first → comma.', [['Although I drank soda late at night, I couldn’t fall asleep.', '“Although” shows a surprise, but not sleeping after soda isn’t surprising.'], ['Because I drank soda late at night I couldn’t fall asleep.', 'DC first needs a comma after “night.”']]],
+      ['Combine: “Wait here. The bus arrives.”', 'Wait here until the bus arrives.', '“Until” shows <b>how long</b> to wait.', [['Wait here although the bus arrives.', '“Although” shows contrast; nothing is surprising.'], ['Until the bus arrives wait here.', 'DC first needs a comma after “arrives.”']]],
+      ['Combine: “Lena loves to draw. Her brother loves to sing.”', 'Lena loves to draw, but her brother loves to sing.', 'Two ICs showing a difference: comma + <b>but</b>.', [['Lena loves to draw because her brother loves to sing.', 'Her brother’s singing isn’t the reason she draws.'], ['Lena loves to draw, her brother loves to sing.', 'Comma splice: a comma alone can’t join two complete sentences.']]],
+      ['Combine: “Practice every day. You want to improve.”', 'If you want to improve, practice every day.', '“If” shows the <b>condition</b>. DC first → comma.', [['Practice every day although you want to improve.', '“Although” shows contrast; wanting to improve and practicing go together.'], ['If you want to improve practice every day.', 'DC first needs a comma after “improve.”']]]
+    ]},
+    { id: 'kind', type: 'sort', icon: '🗂️', title: 'Which kind of connector?', desc: 'FANBOYS, subordinating, or transitional adverb', prompt: 'What kind of connecting word is this?',
+      bins: [['coord', 'FANBOYS (coordinating)'], ['sub', 'Subordinating conjunction'], ['adv', 'Transitional adverb']],
+      items: [
+        ['for', 'coord', 'F in FANBOYS. Joins two ICs with a comma before it.'], ['and', 'coord', 'A in FANBOYS.'], ['nor', 'coord', 'N in FANBOYS.'], ['but', 'coord', 'B in FANBOYS.'], ['or', 'coord', 'O in FANBOYS.'], ['yet', 'coord', 'Y in FANBOYS.'], ['so', 'coord', 'S in FANBOYS.'],
+        ['because', 'sub', 'Starts a dependent clause (cause).'], ['although', 'sub', 'Starts a dependent clause (contrast).'], ['if', 'sub', 'Starts a dependent clause (condition).'], ['unless', 'sub', 'Starts a dependent clause (condition).'], ['when', 'sub', 'Starts a dependent clause (time).'], ['while', 'sub', 'Starts a dependent clause (time or contrast).'], ['since', 'sub', 'Starts a dependent clause (time or cause).'], ['until', 'sub', 'Starts a dependent clause (time).'], ['even though', 'sub', 'Starts a dependent clause (contrast).'], ['whereas', 'sub', 'Starts a dependent clause (contrast).'],
+        ['however', 'adv', 'A transitional adverb: needs a semicolon or period before it, and a comma after.'], ['therefore', 'adv', 'A transitional adverb (cause & effect).'], ['moreover', 'adv', 'A transitional adverb (addition).'], ['consequently', 'adv', 'A transitional adverb (cause & effect).'], ['nevertheless', 'adv', 'A transitional adverb (contrast).'], ['furthermore', 'adv', 'A transitional adverb (addition).'], ['meanwhile', 'adv', 'A transitional adverb (time).']
+      ]}
+  ]
+},
+
+/* ================= SKILL 8 ================= */
+{ id: 'appo', num: 8, name: 'Appositives & Dashes', full: 'Punctuation: Appositives and Dashes', icon: '➖', color: '#f2668b',
+  blurb: 'Renaming a noun, and when to use commas or dashes.',
+  notes: [
+    ['What an appositive is', [
+      'An <b>appositive</b> is a noun or noun phrase that <b>renames</b> (or tells more about) the noun <b>right beside it</b>.',
+      'My aunt<b>, a nurse at the hospital,</b> works nights. → “a nurse at the hospital” renames “my aunt.”',
+      'It can come <b>after</b> the noun or <b>before</b> it: <br><b>A talented artist,</b> Jade painted the mural.',
+      'Test: you could put “who is” or “which is” in front of it. My aunt (who is) a nurse at the hospital…'
+    ]],
+    ['Why writers use appositives', [
+      'To <b>add detail</b>, to <b>vary</b> how sentences start, to <b>combine</b> short sentences, and to <b>avoid repeating</b> words.',
+      'Combine: “Saturn has the biggest rings. Saturn is my favorite planet.” → <b>Saturn, the planet with the biggest rings, is my favorite.</b>'
+    ]],
+    ['Essential (restrictive) vs. extra (nonrestrictive)', [
+      '<b>Extra / nonrestrictive:</b> the sentence makes sense without it; it just adds information → <b>use commas</b> (or dashes). <br>My car<b>, a silver Toyota,</b> needs new tires. (You only have one car; you already know which one.)',
+      '<b>Essential / restrictive:</b> you need it to know <b>which one</b> → <b>no commas</b>. <br>The movie <b>Up</b> made me cry. (Which movie? You need the title.)',
+      'Cover-it-up test: cover the appositive. If you can still tell exactly who or what it is, it’s <b>extra</b> → commas.',
+      'Names after a general word (the poet, the singer, the book, my cousin) are usually <b>essential</b>, because there are many poets, books, and cousins.'
+    ]],
+    ['Always in pairs', [
+      'If the appositive is in the <b>middle</b> of the sentence, put a mark on <b>both sides</b>: two commas or two dashes. <br>Mr. Ortiz<b>,</b> the drama teacher<b>,</b> directed the musical.',
+      'If it’s at the <b>end</b>, you only need one: I finished my project<b>,</b> a model of the solar system.',
+      'Don’t mix them: one comma and one dash is wrong.'
+    ]],
+    ['Dashes', [
+      'A dash (—) is <b>stronger</b> than a comma. It makes the reader pause and notice.',
+      'Use a dash to <b>interrupt</b> a sentence: Everyone<b>—</b>even the teacher<b>—</b>laughed.',
+      'Use dashes around an appositive that <b>already has commas</b> inside it: My three cousins<b>—</b>Ella, Max, and Rio<b>—</b>came to my party.',
+      'Use one dash to <b>introduce a list or a point</b> at the end: I packed everything<b>—</b>snacks, a blanket, and a flashlight.',
+      'Use a dash for a <b>sudden turn</b>: I was about to leave<b>—</b>then my phone rang.',
+      'Typing: an em dash (—) or two hyphens (--), with <b>no spaces</b> around it. Your slides use two hyphens.',
+      '<i>Your teacher’s note: lots of dashes can be a sign of AI writing, so use them on purpose, not everywhere.</i>'
+    ]]
+  ],
+  acts: [
+    { id: 'appfind', type: 'tap', icon: '👆', title: 'Find the appositive', desc: 'Tap any word of the appositive', prompt: 'Tap the appositive (the words that rename a noun).', items: [
+      ['Mr. Grant, {our history teacher}, loves trivia.', '“our history teacher” renames Mr. Grant.'],
+      ['We visited Arizona, {a desert state}, last summer.', '“a desert state” renames Arizona.'],
+      ['My cat, {a lazy orange tabby}, sleeps all day.', '“a lazy orange tabby” renames my cat.'],
+      ['The author {Roald Dahl} wrote Matilda.', '“Roald Dahl” renames “the author.” (It’s essential: which author? So no commas.)'],
+      ['{A great listener}, Ms. Ruiz always has time for students.', 'The appositive comes FIRST here: “A great listener” renames Ms. Ruiz.'],
+      ['Our mascot, {a giant blue bear}, shows up at every game.', '“a giant blue bear” renames our mascot.'],
+      ['My little brother {Leo} broke the vase.', '“Leo” renames “my little brother.”'],
+      ['Spanish, {my hardest class}, meets first period.', '“my hardest class” renames Spanish.'],
+      ['Jupiter, {the largest planet}, has dozens of moons.', '“the largest planet” renames Jupiter.'],
+      ['The novel {Holes} is set at a camp in the desert.', '“Holes” renames “the novel.” (Essential: which novel?)'],
+      ['I adopted a puppy, {a fluffy golden retriever}.', 'At the end of the sentence: “a fluffy golden retriever” renames a puppy.'],
+      ['Chicago, {the Windy City}, gets very cold in winter.', '“the Windy City” renames Chicago.']
+    ]},
+    { id: 'appnoun', type: 'tap', icon: '🎯', title: 'Find the noun it renames', desc: 'The appositive is highlighted; tap its noun', prompt: 'The appositive is highlighted. Tap the noun it renames.', items: [
+      ['My {aunt}, [a nurse at the hospital], works nights.', 'The appositive renames “aunt.”'],
+      ['{Mars}, [the fourth planet from the sun], looks red.', 'The appositive renames “Mars.”'],
+      ['Our {coach} [Ms. Diaz] never misses a practice.', '“Ms. Diaz” renames “coach.”'],
+      ['[A champion swimmer], {Katie} trains before school every day.', 'The appositive comes first and renames “Katie.”'],
+      ['We read {The Giver}, [a novel about memory], in eighth grade.', 'The appositive renames the book “The Giver.”'],
+      ['{Pizza}, [my favorite food], is on the lunch menu today.', 'The appositive renames “Pizza.”'],
+      ['The {principal}, [Dr. Lewis], made the announcement.', '“Dr. Lewis” renames “principal.”'],
+      ['I adopted a {puppy}, [a fluffy golden retriever].', 'The appositive renames “puppy.”'],
+      ['My best {friend} [Jada] moved to Texas.', '“Jada” renames “friend.”'],
+      ['The {Titanic}, [a huge passenger ship], sank in 1912.', 'The appositive renames “Titanic.”'],
+      ['[The oldest student in our class], {Marco} turns eighteen in March.', 'The appositive comes first and renames “Marco.”']
+    ]},
+    { id: 'ess', type: 'mc', icon: '⚖️', title: 'Essential or extra?', desc: 'Restrictive (no commas) or nonrestrictive (commas)', prompt: 'Is the appositive essential (no commas) or extra (commas)?', items: (function () {
+      var E = 'Essential: no commas', X = 'Extra: use commas';
+      function ess(s, fixed, why) { return ['“' + s + '”', E, why + '<br>Correct: <b>' + fixed + '</b>', [[X, 'Cover the appositive: you can no longer tell which one, so it’s essential. Commas would make it look like extra information.']]]; }
+      function ext(s, fixed, why) { return ['“' + s + '”', X, why + '<br>Correct: <b>' + fixed + '</b>', [[E, 'Cover the appositive: you can still tell exactly who or what it is, so it’s extra and needs commas.']]]; }
+      return [
+        ext('My sister a high school senior works at the mall.', 'My sister, a high school senior, works at the mall.', '“My sister” already tells who. “a high school senior” is extra.'),
+        ess('The poet Langston Hughes wrote about Harlem.', 'The poet Langston Hughes wrote about Harlem.', 'There are many poets; you need the name to know which one.'),
+        ess('The movie Up made me cry.', 'The movie Up made me cry.', 'Which movie? You need the title.'),
+        ext('My car a silver Toyota needs new tires.', 'My car, a silver Toyota, needs new tires.', 'You have one car, so “a silver Toyota” is extra.'),
+        ext('Mount Everest the tallest mountain in the world is in Nepal.', 'Mount Everest, the tallest mountain in the world, is in Nepal.', 'The name already tells which mountain; the rest is extra.'),
+        ess('My friend Sam is coming over.', 'My friend Sam is coming over.', 'You have more than one friend, so “Sam” tells which one.'),
+        ext('Ms. Lee our band director plays the trumpet.', 'Ms. Lee, our band director, plays the trumpet.', 'Her name already tells who; “our band director” is extra.'),
+        ext('Pizza my favorite food is on the menu today.', 'Pizza, my favorite food, is on the menu today.', '“Pizza” already tells what; the rest is extra.'),
+        ess('The book Wonder is about a boy named Auggie.', 'The book Wonder is about a boy named Auggie.', 'Which book? You need the title.'),
+        ext('My mom a nurse works the night shift.', 'My mom, a nurse, works the night shift.', 'You have one mom, so “a nurse” is extra.'),
+        ess('The actor Tom Holland plays Spider-Man.', 'The actor Tom Holland plays Spider-Man.', 'Which actor? You need the name.'),
+        ext('Lake Michigan one of the Great Lakes borders Chicago.', 'Lake Michigan, one of the Great Lakes, borders Chicago.', 'The name already tells which lake; the rest is extra.'),
+        ess('My cousin Ava lives in Ohio.', 'My cousin Ava lives in Ohio.', 'Most people have more than one cousin, so “Ava” tells which one.'),
+        ext('Chicago the third-largest city in the U.S. has great pizza.', 'Chicago, the third-largest city in the U.S., has great pizza.', '“Chicago” already tells which city; the rest is extra.')
+      ];
+    })() },
+    { id: 'commas', type: 'gaps', mark: ',', icon: '✒️', title: 'Add the commas', desc: 'Tap the spaces where commas belong (some need none!)', prompt: 'Tap between words to add commas around the appositive. If it’s essential, add none.', items: [
+      ['Our dog^ a lazy beagle^ sleeps on my bed.', 'Extra information in the middle: two commas.'],
+      ['Mr. Ortiz^ the drama teacher^ directed the musical.', 'His name already tells who: commas around “the drama teacher.”'],
+      ['The singer Adele has a powerful voice.', 'Essential (which singer?), so <b>no commas</b>.'],
+      ['I finally finished my project^ a model of the solar system.', 'The appositive is at the end, so only ONE comma.'],
+      ['A talented artist^ Jade painted the mural in the hallway.', 'The appositive comes first: one comma after it.'],
+      ['My cousin Liam plays hockey.', 'Essential (which cousin?), so <b>no commas</b>.'],
+      ['Saturn^ the planet with the biggest rings^ is my favorite.', 'Extra information in the middle: two commas.'],
+      ['We ate at Tony’s^ the new pizza place on Main Street.', 'At the end of the sentence: one comma.'],
+      ['The novel Holes was made into a movie.', 'Essential (which novel?), so <b>no commas</b>.'],
+      ['Ms. Carter^ my English teacher^ loves poetry.', 'Extra information in the middle: two commas.'],
+      ['Thanksgiving^ my favorite holiday^ is next week.', 'Extra information in the middle: two commas.'],
+      ['The planet Mars has two small moons.', 'Essential (which planet?), so <b>no commas</b>.']
+    ]},
+    { id: 'dashes', type: 'gaps', mark: '—', icon: '➖', title: 'Add the dashes', desc: 'Tap the spaces where dashes belong', prompt: 'Tap between words to add dashes (—). Some sentences need one, some need two. A dash can replace a comma.', items: [
+      ['My three cousins,^ Ella, Max, and Rio,^ came to my birthday party.', 'The appositive already has commas inside it (a list), so dashes go around it: cousins<b>—</b>Ella, Max, and Rio<b>—</b>came. The dashes replace the commas.'],
+      ['The brownies^ my grandma’s secret recipe^ disappeared in ten minutes.', 'Dashes around the interruption, like strong commas.'],
+      ['His plan was simple, smart, and cheap^ and totally impossible.', 'One dash shows a <b>sudden turn</b>.'],
+      ['I packed everything I needed^ snacks, a blanket, and a flashlight.', 'One dash introduces a <b>list at the end</b>.'],
+      ['She was so hungry she ate pizza, chips, cookies,^ even a whole pickle.', 'One dash for the surprise at the end. It replaces the comma.'],
+      ['Last summer^ and I will never forget it^ I saw a bear.', 'Two dashes around the interruption.'],
+      ['Our school colors,^ green, gold, and white,^ are on every jersey.', 'The appositive has commas inside it, so dashes go around it (and replace the commas).'],
+      ['I was about to leave^ then my phone rang.', 'One dash for a <b>sudden turn</b>.'],
+      ['Everyone^ even the teacher^ laughed at the joke.', 'Two dashes around the interruption.'],
+      ['There is only one thing I want for my birthday^ a puppy.', 'One dash sets up the <b>big point at the end</b>.'],
+      ['My dog^ who is afraid of everything^ hid under the bed during the storm.', 'Two dashes around the interruption.'],
+      ['The answer was right in front of me^ on the board the whole time.', 'One dash adds a strong point at the end.']
+    ]}
+  ]
+}
+];
