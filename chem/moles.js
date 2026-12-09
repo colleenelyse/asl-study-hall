@@ -83,6 +83,37 @@
     };
   }
   /* ---------- grams to moles and back ---------- */
+  /* grams ⇄ moles, acted out: the mass is a bar; one mole is a bag that holds exactly M grams. Grams → moles: the bar
+     is cut every M grams and each piece drops into its own bag (count the bags). Moles → grams: each bag pours its
+     M grams up into the bar (add up the grams). 8 s loop. */
+  function bagPic(f, M, mol, grams, toMol) {
+    var W = 320, H = 232, D = 8, x0 = 20, bw = 280, by = 52, bh = 26, s = bw / grams, n = Math.ceil(mol - 1e-9), h = '';
+    function k(t) { return (Math.max(0, Math.min(D, t)) / D).toFixed(4); }
+    function an(attr, vals, ts) { return '<animate attributeName="' + attr + '" values="' + vals.map(function (v) { return typeof v === 'number' ? v.toFixed(1) : v; }).join(';') + '" keyTimes="' + ts.map(k).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/>'; }
+    var bagW = 58, gap = 14, bx0 = W / 2 - (n * bagW + (n - 1) * gap) / 2, bagTop = 124, bagH = 60, fU = f.replace(/\d/g, function (d) { return '₀₁₂₃₄₅₆₇₈₉'[d]; });
+    /* the bar outline and the bags */
+    h += '<rect x="' + x0 + '" y="' + by + '" width="' + bw + '" height="' + bh + '" rx="4" fill="none" stroke="#5d6390" stroke-dasharray="4 3"/>';
+    for (var i = 0; i < n; i++) {
+      var bx = bx0 + i * (bagW + gap), frac = Math.min(1, mol - i);
+      h += '<path d="M' + bx + ' ' + bagTop + ' V' + (bagTop + bagH) + ' H' + (bx + bagW) + ' V' + bagTop + '" fill="none" stroke="#cfd3ea" stroke-width="2.5"/>';
+      var ta = toMol ? 1.9 + i * 0.55 : 1.5 + i * 0.55, tb = ta + 0.6, sx = x0 + i * M * s, sw = Math.min(M * s, bw - i * M * s);
+      var fx = bx + 2, fw = bagW - 4, fh = (bagH - 3) * frac, fy = bagTop + bagH - 2 - fh;
+      var A = [sx, by + 1, sw, bh - 2], B = [fx, fy, fw, fh];
+      var P = toMol ? [A, A, B, B, A] : [B, B, A, A, B], T = [0, ta, tb, D - 0.4, D];
+      h += '<rect fill="#f5c537" fill-opacity=".85" stroke="#14162b" stroke-width="1.5" rx="3" x="' + P[0][0].toFixed(1) + '" y="' + P[0][1].toFixed(1) + '" width="' + P[0][2].toFixed(1) + '" height="' + P[0][3].toFixed(1) + '">' +
+        an('x', P.map(function (p) { return p[0]; }), T) + an('y', P.map(function (p) { return p[1]; }), T) + an('width', P.map(function (p) { return p[2]; }), T) + an('height', P.map(function (p) { return p[3]; }), T) + '</rect>';
+      var lab = frac >= 1 ? '1 mol' : sig(frac) + ' mol', tl = toMol ? tb : 0.2;
+      h += '<text x="' + (bx + bagW / 2) + '" y="' + (bagTop + bagH + 17) + '" text-anchor="middle" font-size="12" font-weight="800" fill="#eef0fa" font-family="system-ui,sans-serif" opacity="0">' + an('opacity', [0, 0, 1, 1, 0, 0], [0, tl, tl + 0.2, D - 0.4, D - 0.3, D]) + lab + '</text>';
+      if (toMol && i < n - 1) h += '<line x1="' + (sx + sw) + '" x2="' + (sx + sw) + '" y1="' + (by - 6) + '" y2="' + (by + bh + 6) + '" stroke="#f2668b" stroke-width="2.5" opacity="0">' + an('opacity', [0, 0, 1, 1, 0, 0], [0, 1.0 + i * 0.15, 1.1 + i * 0.15, ta, ta + 0.1, D]) + '</line>';
+    }
+    var tEnd = (toMol ? 1.9 : 1.5) + (n - 1) * 0.55 + 0.8;
+    h += '<text x="' + x0 + '" y="' + (by - 10) + '" font-size="12.5" font-weight="800" fill="#f5c537" font-family="system-ui,sans-serif" opacity="' + (toMol ? 1 : 0) + '">' + (toMol ? an('opacity', [1, 1, 0.5, 0.5, 1], [0, 1.8, 2.0, D - 0.4, D]) : an('opacity', [0, 0, 1, 1, 0, 0], [0, tEnd, tEnd + 0.2, D - 0.4, D - 0.3, D])) + sig(grams) + ' g of ' + fU + '</text>' +
+      '<text x="' + (x0 + bw) + '" y="' + (by - 10) + '" text-anchor="end" font-size="11" fill="#a4aaca" font-family="system-ui,sans-serif">1 bag = 1 mol = ' + f2(M) + ' g</text>' +
+      '<text x="' + W / 2 + '" y="' + (H - 6) + '" text-anchor="middle" font-size="13" font-weight="800" fill="#f5c537" font-family="system-ui,sans-serif" opacity="0">' + an('opacity', [0, 0, 1, 1, 0, 0], [0, tEnd, tEnd + 0.2, D - 0.4, D - 0.3, D]) +
+      (toMol ? sig(grams) + ' g ÷ ' + f2(M) + ' g/mol = ' + sig(mol) + ' mol' : mol + ' mol × ' + f2(M) + ' g/mol = ' + sig(grams) + ' g') + '</text>' +
+      '<text x="' + W / 2 + '" y="20" text-anchor="middle" font-size="12.5" font-weight="800" fill="#eef0fa" font-family="system-ui,sans-serif">' + (toMol ? 'Cut the grams into 1-mole bags' : 'Pour each 1-mole bag onto the pile') + '</text>';
+    return '<div class="art center"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width:100%;height:auto" role="img" aria-label="Grams and moles as bags">' + h + '</svg></div>';
+  }
   function gmProb(f, g, toMol) {
     f = f || C.pick(POOL)[0];
     if (toMol == null) toMol = Math.random() < 0.6;
@@ -99,7 +130,7 @@
     return {
       intro: '<p class="given-line">' + (toMol ? 'How many <b>moles</b> are in <b>' + grams + ' g</b> of ' + C.fmt(f) + ' (' + nameOf(f) + ')?' : 'What is the mass of <b>' + mol + ' mol</b> of ' + C.fmt(f) + ' (' + nameOf(f) + ')?') + '</p>' + bridge(toMol ? 'g' : 'mol'),
       steps: steps,
-      done: '<div class="final">' + (toMol ? grams + ' g = ' + sig(mol) + ' mol' : mol + ' mol = ' + sig(grams) + ' g') + '</div>'
+      done: '<div class="final">' + (toMol ? grams + ' g = ' + sig(mol) + ' mol' : mol + ' mol = ' + sig(grams) + ' g') + '</div>' + bagPic(f, M, mol, grams, toMol)
     };
   }
   function bridge(from) {
