@@ -1,6 +1,7 @@
 /* asl.cool shared podcast player (2026-12-08, first used by the permit course at /dmv; made to reuse in Adulting, chem, etc.)
    Use:  <script src="../podcast/player.js"></script>
-         Podcast.mount(element, episode, { key: 'aslcool-permit-pod', safety: 'drive' });
+         Podcast.mount(element, episode, { key: 'aslcool-permit-pod', safety: 'drive', vars: { '--card2': 'var(--bg2)' } });
+   opts.vars = CSS variables for this page's look (--card, --card2, --line, --ink, --mute, --purple = accent, --pod-playink = text on the play button).
    episode = { id, title, sub, audio: 'url.m4a', minutes, draft: true|false,
                hosts: { lane: { name: 'Ms. Lane', color: '#a685f2' }, ... },
                lines: [ { t: 12.3, who: 'lane', text: '…' }, { t: 20, who: 'pause', text: 'Think…' } ] }
@@ -10,10 +11,10 @@
   var CSS = '.pod{background:var(--card,#1b1e3a);border:1px solid var(--line,#353a62);border-radius:14px;padding:14px 16px;margin-bottom:14px;color:var(--ink,#eef0fa)}' +
     '.pod h3{margin:0 0 2px;font-size:19px}.pod .psub{color:var(--mute,#a4aaca);font-size:14px;margin-bottom:8px}' +
     '.pod .psafe{background:rgba(242,102,139,.14);color:#ffc2d2;border-radius:10px;padding:8px 12px;font-size:14px;font-weight:700;margin:6px 0 10px}' +
-    '.pod .pdraft{display:inline-block;background:rgba(245,197,55,.15);color:#ffe49a;border-radius:999px;padding:1px 9px;font-size:12.5px;font-weight:800;margin-left:6px;vertical-align:middle}' +
+    '.pod .pdraft{display:inline-block;background:var(--warnbg,rgba(245,197,55,.15));color:var(--warnink,#ffe49a);border-radius:999px;padding:1px 9px;font-size:12.5px;font-weight:800;margin-left:6px;vertical-align:middle}' +
     '.pod .pbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}' +
     '.pod .pb{border:1px solid var(--line,#353a62);background:var(--card2,#232749);color:inherit;border-radius:10px;padding:8px 12px;font:inherit;font-weight:800;cursor:pointer;min-width:44px;min-height:44px}' +
-    '.pod .pb:hover{border-color:var(--purple,#a685f2)}.pod .pb.play{background:var(--purple,#a685f2);border-color:var(--purple,#a685f2);color:#140c2e;min-width:64px;font-size:20px}' +
+    '.pod .pb:hover{border-color:var(--purple,#a685f2)}.pod .pb.play{background:var(--purple,#a685f2);border-color:var(--purple,#a685f2);color:var(--pod-playink,#140c2e);min-width:64px;font-size:20px}' +
     '.pod .pt{font-variant-numeric:tabular-nums;color:var(--mute,#a4aaca);font-size:14px;white-space:nowrap}' +
     '.pod input[type=range]{flex:1 1 200px;accent-color:var(--purple,#a685f2);min-width:120px;height:28px}' +
     '.pod .ptx{margin-top:12px;max-height:420px;overflow:auto;border-top:1px solid var(--line,#353a62);padding-top:8px}' +
@@ -23,7 +24,7 @@
     '.pod .pl b{margin-right:6px}.pod .pl.pz{color:var(--mute,#a4aaca);font-style:italic}' +
     '.pod .prow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}' +
     '.pod .pq{border:none;background:none;color:var(--mute,#a4aaca);font:inherit;font-size:14px;cursor:pointer;text-decoration:underline}' +
-    '.pod .perr{color:#ffc2d2;font-size:14px;margin-top:6px}' +
+    '.pod .perr{color:var(--pod-err,#ffc2d2);font-size:14px;margin-top:6px}' +
     '@media print{.pod .pbar,.pod .psafe,.pod .prow{display:none}.pod .ptx{max-height:none;border:none}}';
   var SAFETY = {
     drive: '🚫 Not while you drive. Listen at home, on the bus, or as a passenger. With a permit, your eyes and ears belong on the road.'
@@ -42,7 +43,8 @@
     var hosts = ep.hosts || {}, lines = ep.lines || [];
     var timed = lines.length && lines.every(function (l) { return typeof l.t === 'number'; });
     var safety = opts.safety === undefined ? null : (SAFETY[opts.safety] || opts.safety);
-    el.innerHTML = '<div class="pod" role="region" aria-label="Podcast: ' + esc(ep.title) + '">' +
+    var vars = Object.keys(opts.vars || {}).map(function (k) { return k + ':' + opts.vars[k]; }).join(';');
+    el.innerHTML = '<div class="pod"' + (vars ? ' style="' + esc(vars) + '"' : '') + ' role="region" aria-label="Podcast: ' + esc(ep.title) + '">' +
       '<h3>🎧 ' + esc(ep.title) + (ep.draft ? '<span class="pdraft">Draft</span>' : '') + '</h3>' +
       (ep.sub ? '<div class="psub">' + esc(ep.sub) + '</div>' : '') +
       (safety ? '<div class="psafe">' + esc(safety) + '</div>' : '') +

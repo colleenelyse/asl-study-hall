@@ -7,6 +7,39 @@
   var NM = function (e) { return C.ptBy[e].n.toLowerCase(); };
   /* ---------- counting atoms ---------- */
   var CNT = ['H2O', 'CO2', 'NH3', 'CH4', 'O2', 'H2SO4', 'Ca(OH)2', 'Al2(SO4)3', 'C6H12O6', 'Mg(NO3)2', 'NaHCO3', '(NH4)2SO4', 'Fe2O3', 'C3H8', 'Ba(OH)2', 'Cu(NO3)2', 'K3PO4', 'H2O2', 'NaCl', 'CaCO3'];
+  /* counting, acted out: k copies of the formula, each a box of its atoms. The asked-for atoms light up, then hop out of
+     each copy into a counting row while the running total grows (one, then one × 2, …). 9 s loop. */
+  var SUBD = '₀₁₂₃₄₅₆₇₈₉';
+  function countPic(f, k, el, p) {
+    var W = 320, D = 9, list = [], one = p.atoms[el], tot = one * k;
+    p.order.forEach(function (e) { for (var i = 0; i < p.atoms[e]; i++) list.push(e); });
+    var N = list.length, gapB = 10, bw = Math.min(k > 2 ? 110 : 140, (W - 20 - gapB * (k - 1)) / k), sp = k > 2 ? 11 : 16, rr = sp * 0.39, cols = Math.max(2, Math.floor((bw - 8) / sp)), rows = Math.ceil(N / cols);
+    var by = 40, bh = rows * sp + 12, ty = by + bh + 44, tc = Math.min(tot, 15), trows = Math.ceil(tot / tc), H = ty + trows * 13 + 30, h = '';
+    function k_(t) { return (Math.max(0, Math.min(D, t)) / D).toFixed(4); }
+    function an(attr, vals, ts) { return '<animate attributeName="' + attr + '" values="' + vals.join(';') + '" keyTimes="' + ts.map(k_).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/>'; }
+    var x0 = (W - (k * bw + (k - 1) * gapB)) / 2, boxDur = Math.min(1.3, 4.6 / k), st = Math.min(0.16, (boxDur - 0.55) / one), n = 0, fF = f.replace(/\d/g, function (d) { return SUBD[d]; });
+    var ts2 = Math.max(13, rr * 2 + 3), tx0 = W / 2 - (tc - 1) * ts2 / 2;
+    for (var b = 0; b < k; b++) {
+      var bx = x0 + b * (bw + gapB), tb = 1.9 + b * boxDur, iw = Math.min(N, cols) * sp;
+      h += '<rect x="' + bx.toFixed(1) + '" y="' + by + '" width="' + bw.toFixed(1) + '" height="' + bh + '" rx="7" fill="#1e2142" stroke="#5d6390"/>' +
+        '<text x="' + (bx + bw / 2).toFixed(1) + '" y="' + (by - 6) + '" text-anchor="middle" font-size="' + (bw < 70 ? 9.5 : 11.5) + '" font-weight="800" fill="#a4aaca" font-family="system-ui,sans-serif">' + fF + '</text>';
+      var j = 0;
+      list.forEach(function (e, i) {
+        var ax = bx + bw / 2 - iw / 2 + sp / 2 + (i % cols) * sp, ay = by + 6 + sp / 2 + Math.floor(i / cols) * sp, me = e === el;
+        if (!me) { h += '<circle cx="' + ax.toFixed(1) + '" cy="' + ay.toFixed(1) + '" r="' + rr.toFixed(1) + '" fill="' + C.col(e) + '">' + an('opacity', [1, 1, 0.22, 0.22, 1], [0, 1.2, 1.6, D - 0.4, D]) + '</circle>'; return; }
+        var t0 = tb + j * st, ex = tx0 + (n % tc) * ts2, ey = ty + Math.floor(n / tc) * 13; j++; n++;
+        h += '<circle cx="' + ax.toFixed(1) + '" cy="' + ay.toFixed(1) + '" r="' + rr.toFixed(1) + '" fill="' + C.col(e) + '" stroke="#f5c537" stroke-width="0">' + an('stroke-width', [0, 0, 2, 2, 0], [0, 1.2, 1.6, D - 0.4, D]) +
+          an('cx', [ax.toFixed(1), ax.toFixed(1), ex.toFixed(1), ex.toFixed(1), ax.toFixed(1)], [0, t0, t0 + 0.45, D - 0.4, D]) + an('cy', [ay.toFixed(1), ay.toFixed(1), ey.toFixed(1), ey.toFixed(1), ay.toFixed(1)], [0, t0, t0 + 0.45, D - 0.4, D]) + '</circle>';
+      });
+      /* running total after this copy */
+      var tEnd = tb + (one - 1) * st + 0.5, last = b === k - 1;
+      h += '<text x="' + (bx + bw / 2).toFixed(1) + '" y="' + (by + bh + 17) + '" text-anchor="middle" font-size="12" font-weight="800" fill="#f5c537" font-family="system-ui,sans-serif" opacity="0">' + an('opacity', [0, 0, 1, 1, 0, 0], [0, tEnd, tEnd + 0.15, D - 0.4, D - 0.3, D]) + (b ? '+' + one : one) + '</text>';
+    }
+    var tFin = 1.9 + (k - 1) * boxDur + (one - 1) * st + 0.6;
+    h += '<text x="' + W / 2 + '" y="18" text-anchor="middle" font-size="12.5" font-weight="800" fill="#eef0fa" font-family="system-ui,sans-serif">' + (k > 1 ? k + ' copies of ' + fF : 'One ' + fF) + ': count the ' + el + '</text>' +
+      '<text x="' + W / 2 + '" y="' + (H - 8) + '" text-anchor="middle" font-size="14" font-weight="800" fill="#f5c537" font-family="system-ui,sans-serif" opacity="0">' + an('opacity', [0, 0, 1, 1, 0, 0], [0, tFin, tFin + 0.2, D - 0.4, D - 0.3, D]) + (k > 1 ? one + ' × ' + k + ' = ' : '') + tot + ' ' + el + (tot > 1 ? ' atoms' : ' atom') + '</text>';
+    return '<div class="art center"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width:100%;height:auto" role="img" aria-label="Counting the ' + el + ' atoms">' + h + '</svg></div>';
+  }
   function countProb(f, k, el) {
     f = f || C.pick(CNT); k = k || C.pick([1, 2, 2, 3, 4, 5]);
     var p = C.parseFormula(f); el = el || C.pick(p.order);
@@ -23,7 +56,7 @@
     return {
       intro: '<p class="given-line">How many <b>' + NM(el) + ' (' + el + ')</b> atoms are in <b>' + (k > 1 ? k + ' ' : '') + C.fmt(f) + '</b>?</p>' + pic,
       steps: steps,
-      done: '<div class="final">' + (k > 1 ? k + ' ' : '') + C.fmt(f) + ' has ' + tot + ' ' + el + '</div><p class="labnote">Subscript (small number) = atoms in one. Coefficient (big number in front) = how many copies.</p>'
+      done: '<div class="final">' + (k > 1 ? k + ' ' : '') + C.fmt(f) + ' has ' + tot + ' ' + el + '</div><p class="labnote">Subscript (small number) = atoms in one. Coefficient (big number in front) = how many copies.</p>' + countPic(f, k, el, p)
     };
   }
   /* ---------- conservation of mass: balanced or not? ---------- */
