@@ -170,6 +170,7 @@
     blurb: 'Q = m·c·ΔT on the sloped parts and Q = m·H on the flat parts, in calories. Single-step and multi-step heating curve problems.',
     top: '<div class="chips" id="hcMode">' + [['mix', 'Mixed'], ['one', 'One step'], ['multi', 'Multi-step']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return EX[exN++ % EX.length](); },
+    makeMode: function (m) { var keep = mode; mode = m; try { return this.make(); } finally { mode = keep; } },
     make: function () { var md = mode === 'mix' ? C.pick(['one', 'one', 'multi']) : mode; return md === 'one' ? oneProb() : multiProb(); },
     mount: function (stage) {
       var b = stage.querySelector('#hcMode'); if (!b) return;

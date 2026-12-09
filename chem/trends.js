@@ -206,6 +206,7 @@
     accelMake: function () { return replProb(); },
     top: '<div class="chips" id="trMode">' + [['mix', 'Mixed'], ['rad', 'Atomic radius'], ['en', 'Electronegativity'], ['ie', 'Ionization energy'], ['react', 'Reactivity'], ['repl', '⚡ Best replacement']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return mode === 'repl' ? replProb(FAMS[2], 2, true) : EX[exN++ % EX.length](); },
+    makeMode: function (m) { var keep = mode; mode = m; try { return this.make(); } finally { mode = keep; } },
     make: function () { var tk = mode === 'mix' ? C.pick(['rad', 'rad', 'en', 'ie', 'react', 'react']) : mode, how = C.pick(['down', 'across']); return tk === 'repl' ? replProb() : tk === 'react' ? reactProb(how) : prob(tk, how); },
     mount: function (stage) {
       var b = stage.querySelector('#trMode'); if (!b) return;

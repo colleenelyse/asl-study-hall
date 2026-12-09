@@ -441,7 +441,7 @@
       var stars = o.example ? 0 : reveals ? 1 : (mistakes + hints) === 0 ? 3 : (mistakes + hints) <= 2 ? 2 : 1;
       var d = typeof prob.done === 'function' ? prob.done(stars) : (prob.done || '');
       end.innerHTML = '<div class="msg show win">' + (o.example ? (o.walk ? '<b>That’s how you solve it.</b> Now try one on your own. ' : '<b>That’s the whole example.</b> ') : '<b>' + C.pick(['Great work!', 'You got it!', 'Nice job!', 'Solid!', 'Well done!']) + '</b> ' + C.starRow(stars)) + (d ? '<div class="donebox">' + d + '</div>' : '') +
-        '</div><div class="actions"><button class="btn good" data-next>' + (o.nextLabel || (o.example ? 'Now you try →' : 'Next problem →')) + '</button></div>';
+        '</div><div class="actions"><button class="btn good" data-next>' + ((typeof o.nextLabel === 'function' ? o.nextLabel(stars) : o.nextLabel) || (o.example ? 'Now you try →' : 'Next problem →')) + '</button></div>';
       end.querySelector('[data-next]').onclick = function () { if (o.onNext) o.onNext(); };
       if (!o.example && stars === 3) C.confetti();
       if (o.onDone) o.onDone(stars);
@@ -521,7 +521,7 @@
     function run(m) {
       stage.querySelectorAll('.mode').forEach(function (b) { b.classList.toggle('on', b.dataset.m === m); });
       var p = m === 'ex' ? a.example() : a.make();
-      C.flow(box, p, { example: m === 'ex', onDone: function (s) { if (m !== 'ex') { solved++; starsT += s; C.tally(a.id, s); paintSess(); } }, onNext: function () { run('go'); box.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
+      C.flow(box, p, { example: m === 'ex', nextLabel: m === 'ex' ? null : a.nextLabel, onDone: function (s) { if (m !== 'ex') { solved++; starsT += s; C.tally(a.id, s); if (a.onStars) a.onStars(s, p); paintSess(); } }, onNext: function () { run('go'); box.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
     }
     stage.querySelectorAll('.mode').forEach(function (b) { b.onclick = function () { run(b.dataset.m); }; });
     a.rerun = function () { run('go'); };

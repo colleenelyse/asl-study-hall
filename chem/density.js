@@ -240,6 +240,7 @@
     id: 'density', title: 'Density Lab', icon: '⚖️', unit: [1], blurb: 'Read a balance and a graduated cylinder, use water displacement, read mass vs. volume graphs, and solve D = m ÷ V for any letter.',
     top: '<div class="chips" id="dnMode">' + [['mix', 'Mixed'], ['lab', 'Lab: water displacement'], ['block', 'Lab: measure a block'], ['graph', 'Graphs'], ['word', 'Word problems']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return EX[exN++ % EX.length](); },
+    makeMode: function (m) { var keep = mode; mode = m; try { return this.make(); } finally { mode = keep; } },
     make: function () {
       var m = mode === 'mix' ? C.pick(['lab', 'lab', 'block', 'graph', 'word', 'word']) : mode;
       return m === 'lab' ? displacement() : m === 'block' ? blockProb() : m === 'graph' ? graphProb() : word();

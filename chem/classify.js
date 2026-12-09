@@ -119,6 +119,7 @@
     id: 'classify', title: 'Element Classifier', icon: '🗺️', unit: [4], blurb: 'Metal, nonmetal or metalloid? Period, group, family, valence electrons and ion charge from where it sits.',
     top: '<div class="chips" id="clMode">' + [['mix', 'Mixed'], ['loc', 'From the table'], ['prop', 'From properties']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return EX[exN++ % EX.length](); },
+    makeMode: function (m) { var keep = mode; mode = m; try { return this.make(); } finally { mode = keep; } },
     make: function () { var m = mode === 'mix' ? C.pick(['loc', 'loc', 'loc', 'prop']) : mode; return m === 'loc' ? locProb(C.pick(POOL)) : propProb(C.pick(PROPS)); },
     mount: function (stage) {
       var b = stage.querySelector('#clMode'); if (!b) return;

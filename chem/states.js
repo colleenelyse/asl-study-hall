@@ -183,6 +183,7 @@
     blurb: 'Solids, liquids and gases up close, kinetic vs. potential energy, phase-change names, and evaporation vs. boiling.',
     top: '<div class="chips" id="smMode">' + [['mix', 'Mixed'], ['state', 'Solid, liquid or gas?'], ['energy', 'Kinetic & potential energy'], ['evap', 'Evaporation vs. boiling']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return EX[exN++ % EX.length](); },
+    makeMode: function (m) { var keep = mode; mode = m; try { return this.make(); } finally { mode = keep; } },
     make: function () { return pick(mode === 'mix' ? C.pick(['state', 'energy', 'energy', 'evap']) : mode); },
     mount: function (stage) {
       var b = stage.querySelector('#smMode'); if (!b) return;
