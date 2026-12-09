@@ -66,6 +66,37 @@
       done: '<div class="final">' + C.fmtNum(ans) + ' mol ' + F(e, b) + '</div>' + batchPic(e, a, b, n)
     };
   }
+  /* grams to grams, acted out: the straight grams → grams arrow flashes red (the recipe counts moles, not grams),
+     then a cart rides the U-shaped bridge: down (÷ molar mass), across (× mole ratio), up (× molar mass); each box
+     fills in as the cart arrives. 9 s loop. */
+  function bridgePic(e, a, b, g, Ma, Mb, molA, molB, gB) {
+    var W = 320, H = 236, D = 9, h = '', fA = uni(e.comps[a].f), fB = uni(e.comps[b].f), ca = e.answer[a], cb = e.answer[b];
+    function k(t) { return (Math.max(0, Math.min(D, t)) / D).toFixed(4); }
+    function win(a1, b1) { return '<animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="' + [0, a1, a1 + 0.15, b1 - 0.15, b1, D].map(k).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/>'; }
+    var T = ' text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800"';
+    var B = [[14, 30, 'g ' + fA, g + ' g', 0], [210, 30, 'g ' + fB, sig(gB) + ' g', 5.5], [14, 134, 'mol ' + fA, sig(molA) + ' mol', 2.9], [210, 134, 'mol ' + fB, sig(molB) + ' mol', 4.3]];
+    B.forEach(function (x, i) {
+      h += '<rect x="' + x[0] + '" y="' + x[1] + '" width="96" height="46" rx="8" fill="#232747" stroke="' + (i < 2 ? '#f5c537' : '#4ab0f5') + '" stroke-width="2"/>' +
+        '<text x="' + (x[0] + 48) + '" y="' + (x[1] + 18) + '" font-size="11.5" fill="#a4aaca"' + T + '>' + x[2] + '</text>' +
+        '<text x="' + (x[0] + 48) + '" y="' + (x[1] + 37) + '" font-size="13.5" fill="#eef0fa"' + T + (x[4] ? ' opacity="0">' + win(x[4], D - 0.3) : '>') + x[3] + '</text>';
+    });
+    h += '<g opacity="0">' + win(0.3, 1.9) + '<line x1="114" x2="204" y1="53" y2="53" stroke="#f2668b" stroke-width="3" stroke-dasharray="6 4"/><text x="160" y="47" font-size="20" fill="#f2668b"' + T + '>✗</text>' +
+      '<text x="160" y="' + (H - 30) + '" font-size="12.5" fill="#f2668b"' + T + '>No shortcut from grams to grams:</text><text x="160" y="' + (H - 11) + '" font-size="12.5" fill="#f2668b"' + T + '>the recipe counts moles, not grams</text></g>';
+    var arr = '#cfd3ea';
+    h += '<line x1="62" x2="62" y1="78" y2="128" stroke="' + arr + '" stroke-width="2.5"/><path d="M56 122 L62 131 L68 122" fill="' + arr + '"/>' +
+      '<line x1="112" x2="204" y1="157" y2="157" stroke="' + arr + '" stroke-width="2.5"/><path d="M198 151 L207 157 L198 163" fill="' + arr + '"/>' +
+      '<line x1="258" x2="258" y1="130" y2="80" stroke="' + arr + '" stroke-width="2.5"/><path d="M252 86 L258 77 L264 86" fill="' + arr + '"/>';
+    h += '<text x="70" y="108" font-size="11.5" fill="#4ab0f5" text-anchor="start" font-family="system-ui,sans-serif" font-weight="800">÷ ' + f2(Ma) + '</text>' +
+      '<text x="160" y="148" font-size="12" fill="#a685f2"' + T + '>× ' + cb + '/' + ca + ' (recipe)</text>' +
+      '<text x="250" y="108" font-size="11.5" fill="#4ab0f5" text-anchor="end" font-family="system-ui,sans-serif" font-weight="800">× ' + f2(Mb) + '</text>';
+    var ts = [0, 2.0, 2.9, 3.4, 4.3, 4.8, 5.5, D - 0.3, D].map(k).join(';');
+    h += '<circle r="8" fill="#f5c537" stroke="#14162b" stroke-width="2" cx="62" cy="53" opacity="0">' +
+      '<animate attributeName="cx" values="62;62;62;62;258;258;258;258;62" keyTimes="' + ts + '" dur="' + D + 's" repeatCount="indefinite"/>' +
+      '<animate attributeName="cy" values="53;53;157;157;157;157;53;53;53" keyTimes="' + ts + '" dur="' + D + 's" repeatCount="indefinite"/>' + win(1.9, 5.6) + '</circle>';
+    h += '<text x="160" y="' + (H - 30) + '" font-size="12" fill="#eef0fa"' + T + ' opacity="0">' + win(5.6, D - 0.3) + 'grams → moles → recipe → moles → grams</text>' +
+      '<text x="160" y="' + (H - 9) + '" font-size="14" fill="#f5c537"' + T + ' opacity="0">' + win(5.6, D - 0.3) + g + ' g ' + fA + ' → ' + sig(gB) + ' g ' + fB + '</text>';
+    return '<div class="art center"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width:100%;height:auto" role="img" aria-label="The mole bridge from grams to grams">' + h + '</svg></div>';
+  }
   /* ---------- grams to grams ---------- */
   function ggProb(str, a, b, g) {
     var e = eq(str || C.pick(EQS)); if (a == null) { var p = pair(e); a = p[0]; b = p[1]; }
@@ -83,7 +114,7 @@
         { type: 'num', label: 'Molar mass of ' + C.fmt(e.comps[b].f) + ':', q: 'Find the molar mass of <b>' + F(e, b) + '</b>.', unit: 'g/mol', ans: Mb, tol: tolOf(Mb), hint: 'Add the atomic masses of every atom in ' + F(e, b) + '.', why: '<b>' + f2(Mb) + ' g/mol</b>' },
         { type: 'num', label: 'Grams of ' + C.fmt(e.comps[b].f) + ':', q: 'Moles → grams: ' + sig(molB) + ' mol × ' + f2(Mb) + ' g/mol = ?', unit: 'g', ans: gB, tol: Math.max(0.05, gB * 0.025), hint: 'Multiply the moles by the molar mass.', why: sig(molB) + ' × ' + f2(Mb) + ' = <b>' + sig(gB) + ' g</b>' }
       ],
-      done: '<div class="final">' + g + ' g ' + F(e, a) + ' → ' + sig(gB) + ' g ' + F(e, b) + '</div><p class="labnote">The bridge: grams → moles → (mole ratio) → moles → grams. You can only use the ratio with <b>moles</b>.</p>'
+      done: '<div class="final">' + g + ' g ' + F(e, a) + ' → ' + sig(gB) + ' g ' + F(e, b) + '</div><p class="labnote">The bridge: grams → moles → (mole ratio) → moles → grams. You can only use the ratio with <b>moles</b>.</p>' + bridgePic(e, a, b, g, Ma, Mb, molA, molB, gB)
     };
   }
   /* ---------- percent yield ---------- */
