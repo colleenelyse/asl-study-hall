@@ -1,0 +1,125 @@
+{
+  "batch": 19,
+  "scenes": [
+    {
+      "id": "01-broken-yellow",
+      "title": "Single broken yellow",
+      "quiz_image": "quiz/01-broken-yellow.png",
+      "rule": "Opposing traffic. Passing may be started when legal and safe.",
+      "driver": "Blue car, traveling toward top of image",
+      "illustration": "illustrations/01-broken-yellow.png"
+    },
+    {
+      "id": "02-double-solid-yellow",
+      "title": "Double solid yellow",
+      "quiz_image": "quiz/02-double-solid-yellow.png",
+      "rule": "No starting a pass in either direction. A lawful safe left turn across these lines may be allowed.",
+      "driver": "Blue car, traveling toward top of image",
+      "illustration": "illustrations/02-double-solid-yellow.png"
+    },
+    {
+      "id": "03-broken-yellow-nearest",
+      "title": "Broken yellow nearest you",
+      "quiz_image": "quiz/03-broken-yellow-nearest.png",
+      "rule": "The blue driver may start a pass if it is otherwise legal and safe.",
+      "driver": "Blue car, traveling toward top of image",
+      "illustration": "illustrations/03-broken-yellow-nearest.png"
+    },
+    {
+      "id": "04-solid-yellow-nearest",
+      "title": "Solid yellow nearest you",
+      "quiz_image": "quiz/04-solid-yellow-nearest.png",
+      "rule": "The blue driver may not start a pass here. Illinois allows completing a pass begun before the no-passing zone and certain safe left turns.",
+      "driver": "Blue car, traveling toward top of image",
+      "illustration": "illustrations/04-solid-yellow-nearest.png"
+    },
+    {
+      "id": "05-broken-white",
+      "title": "Broken white",
+      "quiz_image": "quiz/05-broken-white.png",
+      "rule": "Same-direction lanes. Change lanes only when safe.",
+      "driver": "Blue car, traveling toward top of image",
+      "illustration": "illustrations/05-broken-white.png"
+    },
+    {
+      "id": "06-solid-white",
+      "title": "Single solid white",
+      "quiz_image": "quiz/06-solid-white.png",
+      "rule": "Same-direction lanes. Crossing is discouraged and requires special care.",
+      "driver": "Blue car, traveling toward top of image"
+    },
+    {
+      "id": "07-double-solid-white",
+      "title": "Double solid white",
+      "quiz_image": "quiz/07-double-solid-white.png",
+      "rule": "Same-direction lanes. Crossing double solid white is prohibited.",
+      "driver": "Blue car, traveling toward top of image",
+      "illustration": "illustrations/07-double-solid-white.png"
+    },
+    {
+      "id": "08-center-left-turn-lane",
+      "title": "Two-way center left-turn lane",
+      "quiz_image": "quiz/08-center-left-turn-lane.png",
+      "rule": "Shared by opposing traffic for preparing or making permitted left turns or lawful U-turns, not passing or through travel.",
+      "driver": "Blue car, traveling toward top of image"
+    },
+    {
+      "id": "09-stop-line",
+      "title": "White stop line",
+      "quiz_image": "quiz/09-stop-line.png",
+      "rule": "When required to stop, stop before any part of the vehicle crosses the line.",
+      "driver": "Blue car, traveling toward top of image",
+      "illustration": "illustrations/09-stop-line.png"
+    },
+    {
+      "id": "10-edge-lines",
+      "title": "Yellow and white edge lines",
+      "quiz_image": "quiz/10-edge-lines.png",
+      "rule": "On a divided or one-way roadway the left edge is yellow and the right edge is white.",
+      "driver": "Blue car, traveling toward top of image"
+    },
+    {
+      "id": "11-bike-lanes",
+      "title": "Bicycle lanes",
+      "quiz_image": "quiz/11-bike-lanes.png",
+      "rule": "Recognize the bike space; watch and yield to cyclists as required when crossing it.",
+      "driver": "Blue car, traveling toward top of image",
+      "illustration": "illustrations/11-bike-lanes.png"
+    },
+    {
+      "id": "12-reversible-lane",
+      "title": "Reversible lane",
+      "quiz_image": "quiz/12-reversible-lane.png",
+      "rule": "Double broken yellow boundaries indicate a reversible lane; obey lane-use controls. Red X: do not enter.",
+      "driver": "Blue car, traveling toward top of image"
+    },
+    {
+      "id": "13-painted-island",
+      "title": "Painted traffic island",
+      "quiz_image": "quiz/13-painted-island.png",
+      "rule": "Diagonal or chevron markings channel traffic around a neutral area or obstruction. Stay in the marked travel lane.",
+      "driver": "Blue car, traveling toward top of image"
+    },
+    {
+      "id": "14-right-turn-only",
+      "title": "Right-turn-only lane",
+      "quiz_image": "quiz/14-right-turn-only.png",
+      "rule": "Follow the lane-use arrow; turn right from the marked right-turn-only lane.",
+      "driver": "Blue car, traveling toward top of image",
+      "illustration": "illustrations/14-right-turn-only.png"
+    },
+    {
+      "id": "15-crosswalk",
+      "title": "White crosswalk",
+      "quiz_image": "quiz/15-crosswalk.png",
+      "rule": "Yield to pedestrians in crosswalks; stop as necessary.",
+      "driver": "Blue car, traveling toward top of image"
+    }
+  ],
+  "quiz_size": [
+    1128,
+    500
+  ],
+  "source": "Illinois Rules of the Road 2026, pp. 79\u201380, lane signals p. 78; MUTCD for reversible lane marking",
+  "source_url": "https://www.ilsos.gov/content/dam/publications/pdf_publications/dsd_a112.pdf"
+}

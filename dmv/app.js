@@ -1,7 +1,7 @@
 /* Illinois Permit Practice (asl.cool/permit), 2026-12-08.
    Course data: window.PERMIT (course.js, built from the 2026 handbook). Signs: window.SIGNS (signs.js, our own drawings).
    Pages (hash routes): #/ course map, #/u/<unit> lesson, #/quiz/<unit>, #/test practice test, #/review smart review, #/numbers,
-   #/shapes, #/who, #/wheel (wheel.js), #/signs, #/teen, #/log, #/bring, #/ready (certificate).
+   #/shapes, #/who, #/wheel (wheel.js), #/mirror (mirror.js), #/road, #/limit, #/signs, #/teen, #/log, #/bring, #/ready (certificate).
    Smart review: every answer anywhere moves that question between boxes 0-4 (wrong = box 0, due now; right = next box,
    due in 0/1/3/7/14 days). Three right in a row = mastered. Saved only in this browser (localStorage aslcool-permit-v1). */
 (function () {
@@ -109,6 +109,7 @@
       T('#/numbers', '🔢', 'Must-know numbers', 'Feet, ages, hours and limits people forget') +
       T('#/who', '🚗', 'Who goes first?', 'Right-of-way puzzles with pictures') +
       T('#/wheel', '🚘', 'Behind the Wheel', 'Use the controls: lights, wipers, signals, brakes') +
+      T('#/mirror', '🪞', 'Mirror Check', 'Where to look before you move: mirrors and blind spots') +
       T('#/signs', '🛑', 'All the signs', 'Every sign in the handbook, with what it means') +
       '</div></div>';
     h += '<div class="card"><h2>🪪 Getting your permit</h2><div class="tools">' +
@@ -513,6 +514,242 @@
     draw();
   }
 
+  // ---------- read the road (2026-12-10): what may the blue car do? Colleen's batch 19 overhead diagrams ----------
+  // [diagram, situation, question, choices, right choice, rule, lesson [unit, screen], labeled picture shown after answering]
+  var ROAD = [
+    [
+    "01-broken-yellow",
+    "A two-way road. The center line is one broken yellow line.",
+    "May you pass the car ahead of you?",
+    [
+    "Yes, if it is safe and the way is clear",
+    "No, never"
+    ],
+    0,
+    "Broken yellow: passing is allowed. Only pass when it is safe.",
+    [
+    "signals-markings",
+    8
+    ],
+    "learn-01-broken-yellow"
+    ],
+    [
+    "02-double-solid-yellow",
+    "A two-way road with two solid yellow lines in the center.",
+    "What may you do?",
+    [
+    "Pass, if the way is clear",
+    "No passing, but you may cross to turn left into a driveway, alley or street",
+    "Never cross these lines for any reason"
+    ],
+    1,
+    "Double solid yellow: no passing. You may cross only to turn left into or out of an alley, driveway, private road, or street.",
+    [
+    "signals-markings",
+    8
+    ],
+    "learn-02-double-solid-yellow"
+    ],
+    [
+    "03-broken-yellow-nearest",
+    "A solid and a broken yellow line. The BROKEN line is on your side.",
+    "May you pass the car ahead of you?",
+    [
+    "Yes, if it is safe",
+    "No"
+    ],
+    0,
+    "Solid and broken yellow together: you may pass only if the broken line is on your side.",
+    [
+    "signals-markings",
+    8
+    ],
+    "learn-03-broken-yellow-nearest"
+    ],
+    [
+    "04-solid-yellow-nearest",
+    "A solid and a broken yellow line. The SOLID line is on your side.",
+    "May you pass the car ahead of you?",
+    [
+    "Yes, if it is safe",
+    "No"
+    ],
+    1,
+    "Solid yellow on your side: no passing.",
+    [
+    "signals-markings",
+    8
+    ],
+    "learn-04-solid-yellow-nearest"
+    ],
+    [
+    "05-broken-white",
+    "Both lanes go the same way. A broken white line is between them.",
+    "May you move into the other lane?",
+    [
+    "Yes, when it is safe (check, signal, then move)",
+    "No, never"
+    ],
+    0,
+    "Broken white: you may cross to change lanes or turn.",
+    [
+    "signals-markings",
+    7
+    ],
+    "learn-05-broken-white"
+    ],
+    [
+    "06-solid-white",
+    "Both lanes go the same way. A solid white line is between them.",
+    "What does the solid white line mean?",
+    [
+    "Crossing is discouraged: use special care",
+    "Cross it any time you like",
+    "The other lane goes the opposite way"
+    ],
+    0,
+    "Solid white: crossing is discouraged; use special care.",
+    [
+    "signals-markings",
+    7
+    ],
+    null
+    ],
+    [
+    "07-double-solid-white",
+    "Both lanes go the same way. Two solid white lines are between them.",
+    "May you cross the lines?",
+    [
+    "No, do not cross",
+    "Yes, with special care",
+    "Only to pass a slow car"
+    ],
+    0,
+    "Double solid white: do not cross.",
+    [
+    "signals-markings",
+    7
+    ],
+    "learn-07-double-solid-white"
+    ],
+    [
+    "08-center-left-turn-lane",
+    "A center lane with yellow lines and white turn arrows.",
+    "What is the center lane for?",
+    [
+    "Only turning left (or a legal U-turn)",
+    "Passing slow cars",
+    "Driving straight when traffic is heavy"
+    ],
+    0,
+    "Two-way left turn lane: use it only to turn left (or make a legal U-turn).",
+    [
+    "signals-markings",
+    9
+    ],
+    null
+    ],
+    [
+    "09-stop-line",
+    "A stop sign with a white stop line.",
+    "Where do you stop?",
+    [
+    "Before any part of your car crosses the stop line",
+    "With your front wheels on the stop line",
+    "In the crosswalk, so you can see"
+    ],
+    0,
+    "White stop line: stop before any part of your car crosses it.",
+    [
+    "signals-markings",
+    9
+    ],
+    "learn-09-stop-line"
+    ],
+    [
+    "10-edge-lines",
+    "You are on one side of a divided road. Look at the lines along the edges.",
+    "What color is the edge line on your LEFT?",
+    [
+    "Yellow",
+    "White"
+    ],
+    0,
+    "A solid white edge line marks the right edge of the road. A solid yellow edge line marks the left edge of a divided road.",
+    [
+    "signals-markings",
+    8
+    ],
+    null
+    ],
+    [
+    "11-bike-lanes",
+    "The lanes at the edges are bike lanes. No bikes are in them right now.",
+    "May you drive or park in a bike lane?",
+    [
+    "No, never, even when it is empty",
+    "Yes, if no bikes are there"
+    ],
+    0,
+    "Never drive, park, idle, or pick up riders in a bike lane, even if no bikes are there.",
+    [
+    "sharing-the-road",
+    4
+    ],
+    "learn-11-bike-lanes"
+    ],
+    [
+    "12-reversible-lane",
+    "Lights hang over the lanes. A red X is lit over one lane.",
+    "What does the red X mean?",
+    [
+    "Never drive in this lane",
+    "This lane is about to close",
+    "Use this lane to turn left"
+    ],
+    0,
+    "Lane signals: a red X means never drive in this lane. A yellow X means it is about to close; a green arrow means you may use it.",
+    [
+    "signals-markings",
+    6
+    ],
+    null
+    ],
+    [
+    "15-crosswalk",
+    "Someone is walking in the crosswalk ahead of you.",
+    "What do you do?",
+    [
+    "Stop and let them cross: they have the right-of-way",
+    "Go first if you can get through quickly",
+    "Honk so they hurry"
+    ],
+    0,
+    "Crosswalk: people walking in it have the right-of-way.",
+    [
+    "signals-markings",
+    9
+    ],
+    null
+    ]
+    ];
+  function roadGame() {
+    var deck = shuffle(ROAD).map(function (q) { var ord = shuffle(q[3].map(function (c, k) { return k; })); q = q.slice(); q[4] = ord.indexOf(q[4]); q[3] = ord.map(function (k) { return q[3][k]; }); return q; }), i = 0, right = 0;      // answer order changes every time
+    function page(r) { var s = ((U[r[0]] || { screens: [] }).screens || [])[r[1]] || {}; return s.page ? '<div class="src">📖 Rules of the Road, page ' + esc(s.page) + ' · <a href="#/u/' + r[0] + '/' + r[1] + '">' + esc(s.title) + '</a></div>' : ''; }
+    function draw(pick) {
+      if (i >= deck.length) { main.innerHTML = '<div class="card"><h2>🛣️ ' + right + ' of ' + deck.length + '</h2><p>' + (right === deck.length ? '🎉 You can read every line on the road!' : 'Play again until you get them all. The order changes every time.') + '</p><div class="row"><a class="btn main" href="#/road?' + now() + '">Play again</a><a class="btn" href="#/u/signals-markings/7">📖 Road markings lesson</a><a class="btn" href="#/">🏠 Course</a></div></div>'; return; }
+      var L = deck[i], done = pick != null, pic = done && L[7] ? 'anim/markings/' + L[7] + '.jpg' : 'anim/markings/' + L[0] + '.png';
+      main.innerHTML = '<div class="card"><div class="top"><span>🛣️ Read the Road · ' + (i + 1) + ' of ' + deck.length + '</span>' + spk('rq') + '</div>' +
+        '<div class="vis pic"><img src="' + pic + '" alt="' + esc(L[1]) + '" style="max-width:' + (done && L[7] ? '560' : '380') + 'px;width:100%;border-radius:12px"></div>' +
+        '<div id="rq"><p class="small mute" style="margin:0">🔵 You are the blue car, driving toward the top.</p><p><b>' + esc(L[1]) + '</b></p><div class="q">' + esc(L[2]) + '</div></div>' +
+        L[3].map(function (c, k) { var cl = !done ? '' : k === L[4] ? ' right' : k === pick ? ' wrong' : ''; return '<button class="opt' + cl + '" data-k="' + k + '"' + (done ? ' disabled' : '') + '><span class="l">' + 'ABC'[k] + '</span><span>' + esc(c) + '</span></button>'; }).join('') +
+        (done ? '<div class="fb ' + (pick === L[4] ? 'ok' : 'no') + '"><b>' + (pick === L[4] ? '✅ Right!' : '❌ The answer is: ' + esc(L[3][L[4]])) + '</b><div>' + esc(L[5]) + '</div>' + page(L[6]) + '</div><div class="row"><span class="grow"></span><button class="btn main" id="rnx">' + (i + 1 < deck.length ? 'Next ➜' : 'See my score') + '</button></div>' : '') + '</div>';
+      main.querySelectorAll('.opt').forEach(function (b) { b.onclick = function () { var k = +b.getAttribute('data-k'); if (k === L[4]) right++; draw(k); }; });
+      var nx = document.getElementById('rnx'); if (nx) nx.onclick = function () { i++; draw(); };
+    }
+    draw();
+  }
+
   // ---------- teen driver rules, practice log, what to bring ----------
   function teen() {
     var t = (D.extras || {}).teenRules || [];
@@ -594,7 +831,7 @@
     if ((m = /^#\/u\/([\w-]+)(?:\/(\d+))?/.exec(h))) return lesson(m[1], +(m[2] || 0));
     if ((m = /^#\/listen(?:\/([\w-]+))?/.exec(h))) return listen(m[1]);
     if ((m = /^#\/quiz\/([\w-]+)/.exec(h))) return quiz(m[1]);
-    var pages = { '#/test': test, '#/review': review, '#/numbers': numbers, '#/shapes': shapes, '#/who': who, '#/limit': limitGame, '#/wheel': function () { if (window.WHEEL) window.WHEEL.play(main); else home(); }, '#/signs': signLib, '#/teen': teen, '#/log': logPage, '#/bring': bring, '#/ready': ready };
+    var pages = { '#/test': test, '#/review': review, '#/numbers': numbers, '#/shapes': shapes, '#/who': who, '#/limit': limitGame, '#/road': roadGame, '#/range': function () { if (window.RANGE) window.RANGE.play(main); else home(); }, '#/mirror': function () { if (window.MIRROR) window.MIRROR.play(main); else home(); }, '#/wheel': function () { if (window.WHEEL) window.WHEEL.play(main); else home(); }, '#/signs': signLib, '#/teen': teen, '#/log': logPage, '#/bring': bring, '#/ready': ready };
     (pages[h] || home)(); window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', route);
