@@ -33,7 +33,7 @@ GR.skills = [
       '<b>Starting a sentence:</b> put a comma after it. <br>The essay is organized. <b>Furthermore,</b> it has strong evidence.',
       '<b>Joining two complete sentences:</b> semicolon BEFORE, comma AFTER. <br>She studied every night<b>; therefore,</b> her grade went up.',
       '<b>In the middle of one sentence:</b> commas on both sides. <br>The test<b>, however,</b> was easier than we thought.',
-      '<b>Never</b> join two complete sentences with just a comma: <i>“She studied, therefore she passed.”</i> is wrong (it is a comma splice). Use a semicolon or a period.'
+      '<b>Never</b> join two complete sentences with just a comma: <i>“She studied, therefore she passed.”</i> is wrong (it is a comma splice). <img class="rnote sm" src="img/r-splice.webp" alt="">Use a semicolon or a period.'
     ]],
     ['Quick tricks', [
       'If the second idea is the <b>opposite</b> or a <b>surprise</b>, you need contrast (however, nevertheless).',
@@ -263,10 +263,17 @@ GR.skills = [
       '<img class="nico" src="img/c-ic.webp" alt=""><img class="nico" src="img/c-dc.webp" alt="">Picture it: an <b>independent clause is a pickup truck</b>: it can drive on its own. A <b>dependent clause is a trailer</b>: it can’t go anywhere unless it’s hooked to a truck.'
     ]],
     ['Joining two independent clauses (compound)', [
-      '<b>Comma + FANBOYS:</b> for, and, nor, but, or, yet, so. <br>I was tired<b>, but</b> I finished my homework.',
-      '<b>Semicolon:</b> I studied all night<b>;</b> I passed the exam.',
-      '<b>Semicolon + transitional adverb + comma</b> (Skill 5): I studied<b>; therefore,</b> I passed.',
-      '<b>Never</b> a comma alone: <i>I studied all night, I passed.</i> ✗'
+      'Two independent clauses are two trucks. Each can drive alone, so you need something strong to hook them together. Here are the <b>4 right ways</b>:',
+      '<img class="rnote" src="img/f-period.webp" alt=""><b>1. Period:</b> make them two sentences. <br>I studied all night<b>.</b> I passed the exam.',
+      '<img class="rnote" src="img/f-and.webp" alt=""><img class="rnote" src="img/f-but.webp" alt=""><b>2. Comma + FANBOYS:</b> for, and, nor, but, or, yet, so. <br>I was tired<b>, but</b> I finished my homework.',
+      '<img class="rnote" src="img/f-semi.webp" alt=""><b>3. Semicolon:</b> I studied all night<b>;</b> I passed the exam.',
+      '<img class="rnote" src="img/f-semitrans.webp" alt=""><b>4. Semicolon + transitional adverb + comma</b> (Skill 5): I studied<b>; therefore,</b> I passed.'
+    ]],
+    ['Run-ons and fragments (the 3 mistakes)', [
+      '<img class="rnote" src="img/r-splice.webp" alt=""><b>✗ Comma splice:</b> two trucks with only a comma between them. A comma is too weak to hold them. <br><i>I studied all night, I passed.</i> ✗',
+      '<img class="rnote" src="img/r-fused.webp" alt=""><b>✗ Fused sentence (run-on):</b> two trucks crashed together with nothing between them. <br><i>I studied all night I passed.</i> ✗',
+      '<img class="rnote" src="img/r-fragment.webp" alt=""><b>✗ Fragment:</b> a trailer with no truck. A dependent clause can’t be a sentence by itself. <br><i>Because I studied all night.</i> ✗ → <i>Because I studied all night, I passed.</i> ✓',
+      'Fix a comma splice or fused sentence with any of the 4 right ways above. Fix a fragment by hooking it to a truck (an independent clause).'
     ]],
     ['Subordinating conjunctions', [
       'A <b>subordinating conjunction</b> starts a dependent clause and connects it to an independent clause. It makes one clause <b>depend</b> on the other.',

@@ -229,7 +229,7 @@
       });
       var ic = clauses.filter(function (c) { return c.lab === 'IC'; }).length, dc = clauses.length - ic;
       var key = clauses.map(function (c) { return '<li><b>' + c.lab + ':</b> ' + esc(c.t) + (c.lab === 'DC' ? ' <span class="small">(starts with a marker word; can’t stand alone)</span>' : ' <span class="small">(complete thought; can stand alone)</span>') + '</li>'; }).join('');
-      var alone = clauses.filter(function (c) { return c.lab === 'DC'; }).map(function (c) { return '<div class="alone">' + ico('c-dc', 'aimg') + '<span class="sk dc">' + esc(c.t) + '…</span>' + ico('s-puzzled', 'aimg') + '<span class="think">…then what? It can’t stand alone, like a trailer with no truck.</span></div>'; }).join('');
+      var alone = clauses.filter(function (c) { return c.lab === 'DC'; }).map(function (c) { return '<div class="alone">' + ico('r-fragment', 'aimg') + '<span class="sk dc">' + esc(c.t) + '…</span>' + ico('s-puzzled', 'aimg') + '<span class="think">…then what? It can’t stand alone, like a trailer with no truck.</span></div>'; }).join('');
       var expl = '<ul class="keylist">' + key + '</ul>' + (alone ? '<div class="vis"><div class="small" style="margin-bottom:4px"><b>Stand-alone test:</b> read each dependent clause by itself.</div>' + alone + '</div>' : '') + formula(ic, dc);
       if (ok) done(true, expl, '');
       else done(false, 'Some labels need fixing (shown in red).<div class="rightans">' + expl + '</div>', clauses.map(function (c) { return c.lab; }).join(', '));
@@ -332,18 +332,18 @@
     for (k = 0; k < words.length; k++) {
       var w = words[k], re = new RegExp('^(.*?)([;.,])\\s+(' + w + '),\\s+(.*)$', 'i'); m = re.exec(s);
       if (m && w.length > 3) {
-        if (m[2] === ';') return sk([blk('ic', m[1], 'complete sentence'), pun(';'), joinW(m[3]), pun(','), blk('ic', m[4], 'complete sentence')], 'Two complete sentences joined by a transition: <b>semicolon before, comma after</b>.');
-        if (m[2] === '.') return sk([blk('ic', m[1] + '.', 'sentence'), joinW(m[3]), pun(','), blk('ic', m[4], 'sentence')], 'A new sentence starting with a transition: <b>comma after it</b>.');
+        if (m[2] === ';') return sk([blk('ic', m[1], 'complete sentence'), pun(';'), joinW(m[3]), pun(','), blk('ic', m[4], 'complete sentence')], 'Two complete sentences joined by a transition: <b>semicolon before, comma after</b>.', 'f-semitrans');
+        if (m[2] === '.') return sk([blk('ic', m[1] + '.', 'sentence'), joinW(m[3]), pun(','), blk('ic', m[4], 'sentence')], 'A new sentence starting with a transition: <b>comma after it</b>.', 'f-period');
         return sk([blk('part', m[1], 'start of the sentence'), pun(','), joinW(m[3]), pun(','), blk('part', m[4], 'rest of the sentence')], 'The transition interrupts ONE sentence: <b>commas on both sides</b>.');
       }
     }
     for (k = 0; k < SUBS.length; k++) if (low.indexOf(SUBS[k] + ' ') === 0) { var c = s.indexOf(','); if (c > 0) return sk([blk('dc', s.slice(0, c), 'can’t stand alone'), pun(','), blk('ic', s.slice(c + 1), 'complete sentence')], '<b>Dependent clause first → comma</b> after it.'); }
-    for (k = 0; k < FANB.length; k++) { var f = s.indexOf(', ' + FANB[k] + ' '); if (f > 0) return sk([blk('ic', s.slice(0, f), 'complete sentence'), pun(','), joinW(FANB[k]), blk('ic', s.slice(f + FANB[k].length + 3), 'complete sentence')], 'Two complete sentences + a FANBOYS word: <b>comma before the FANBOYS word</b>.'); }
-    if (s.indexOf(';') > 0) { var p = s.split(';'); return sk([blk('ic', p[0], 'complete sentence'), pun(';'), blk('ic', p[1], 'complete sentence')], 'Two complete sentences and no joining word: <b>semicolon</b>.'); }
+    for (k = 0; k < FANB.length; k++) { var f = s.indexOf(', ' + FANB[k] + ' '); if (f > 0) return sk([blk('ic', s.slice(0, f), 'complete sentence'), pun(','), joinW(FANB[k]), blk('ic', s.slice(f + FANB[k].length + 3), 'complete sentence')], 'Two complete sentences + a FANBOYS word: <b>comma before the FANBOYS word</b>.', FANB[k] === 'but' ? 'f-but' : FANB[k] === 'and' ? 'f-and' : ''); }
+    if (s.indexOf(';') > 0) { var p = s.split(';'); return sk([blk('ic', p[0], 'complete sentence'), pun(';'), blk('ic', p[1], 'complete sentence')], 'Two complete sentences and no joining word: <b>semicolon</b>.', 'f-semi'); }
     for (k = 0; k < SUBS.length; k++) { var x = low.indexOf(' ' + SUBS[k] + ' '); if (x > 0) return sk([blk('ic', s.slice(0, x), 'complete sentence'), blk('dc', s.slice(x + 1), 'can’t stand alone')], '<b>Independent clause first → no comma</b> needed.'); }
     return '';
   }
-  function sk(parts, rule) { return '<div class="vis skel"><div class="skrow">' + parts.join('') + '</div><div class="skrule">' + rule + '</div></div>'; }
+  function sk(parts, rule, pic) { return '<div class="vis skel">' + (pic ? ico(pic, 'skpic') : '') + '<div class="skrow">' + parts.join('') + '</div><div class="skrule">' + rule + '</div></div>'; }
 
   /* pronoun badges */
   var KIND = { group: '🏛️ one group, acting together', thing: '📦 one thing', many: '👥 more than one', he: '👦 one boy or man', she: '👧 one girl or woman', person: '👤 one person', we: '🙋 a group that includes me', someone: '👤 someone (your class allows “their”)' };
@@ -379,6 +379,10 @@
       var sentQ = it[0].replace(/^“|”$/g, '');
       if (!ok && ['trans.punct', 'pron.fix', 'sent.comma', 'sent.combine'].indexOf(aid) >= 0 && !/^Which sentence needs/.test(it[0]))
         out += diffHtml(pick === 'Correct as written' ? sentQ : pick, right === 'Correct as written' ? sentQ : right);
+      if (!ok && pick && ['trans.punct', 'sent.comma', 'sent.combine'].indexOf(aid) >= 0) {
+        var pw = it[3].filter(function (x) { return x[0] === pick; })[0];
+        if (pw && SPLICE.test(pw[1])) out += '<div class="vis runon">' + ico('r-splice', 'ronimg') + '<div><b class="badink">✗ Comma splice</b><br>Your answer hooked two trucks together with only a comma. A comma is too weak to hold two complete sentences. Use a period, a semicolon, or a comma + FANBOYS.</div></div>';
+      }
       if (['trans.punct', 'sent.comma', 'sent.combine'].indexOf(aid) >= 0 && !/^Which sentence needs/.test(it[0])) out += skeleton(right);
       if (aid === 'appo.ess' && it[5]) {
         var cv = it[5], covered = esc(cv.s).replace(esc(cv.cover), '<span class="sticky">🟨 covered</span>');
@@ -509,7 +513,9 @@
     }
     return ts[0];
   }
-  function trapBadge(id) { var t = TRAP[id]; if (!t) return ''; return '<div class="trap"><span class="ti">' + t.icon + '</span><div><span class="tn">' + esc(t.name) + '</span><div class="tr">' + esc(t.rule) + '</div><a class="tlink" href="#trap/' + t.id + '">Practice this rule →</a></div></div>'; }
+  var TRAPIMG = { splice: 'r-splice', marker: 'r-fragment', semicomma: 'f-semitrans', fanboys: 'f-and', clausecount: 'st-compound-complex' };
+  function tIcon(t) { return TRAPIMG[t.id] ? ico(TRAPIMG[t.id], 'timg') : '<span class="ti">' + t.icon + '</span>'; }
+  function trapBadge(id) { var t = TRAP[id]; if (!t) return ''; return '<div class="trap">' + tIcon(t) + '<div><span class="tn">' + esc(t.name) + '</span><div class="tr">' + esc(t.rule) + '</div><a class="tlink" href="#trap/' + t.id + '">Practice this rule →</a></div></div>'; }
   function trapStats() { return store.traps || (store.traps = {}); }
   function trapNote(id, missedIt) { if (!TRAP[id]) return; var s = trapStats(); var x = s[id] || (s[id] = { m: 0, r: 0 }); if (missedIt) x.m++; else x.r++; save(); }
   function trickiest(n) {
@@ -524,7 +530,7 @@
   }
   function trapRow(id, compact) {
     var t = TRAP[id], s = trapStats()[id], n = trapPool(id).length;
-    return '<div class="trow"><span class="ti">' + t.icon + '</span><div class="tbody"><b>' + esc(t.name) + '</b>' + (s && (s.m || s.r) ? ' <span class="tcount">' + (s.m ? 'missed ' + s.m : '') + (s.m && s.r ? ' · ' : '') + (s.r ? 'right ' + s.r : '') + '</span>' : '') +
+    return '<div class="trow">' + tIcon(t) + '<div class="tbody"><b>' + esc(t.name) + '</b>' + (s && (s.m || s.r) ? ' <span class="tcount">' + (s.m ? 'missed ' + s.m : '') + (s.m && s.r ? ' · ' : '') + (s.r ? 'right ' + s.r : '') + '</span>' : '') +
       '<div class="tr">' + esc(t.rule) + '</div>' + (compact ? '' : '<div class="tex">Example: ' + esc(t.ex) + '</div>') + '</div>' +
       (n ? '<a class="btn small" href="#trap/' + id + '">Practice (' + Math.min(n, 8) + ')</a>' : '') + '</div>';
   }
