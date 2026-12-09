@@ -1,0 +1,212 @@
+[
+  {
+    "file": "learners-permit.png",
+    "title": "Learners Permit",
+    "size": [
+      512,
+      512
+    ],
+    "native_crop_size": [
+      310,
+      332
+    ],
+    "suggested_unlock": "course-defined mastery milestone",
+    "is_official_credential": false
+  },
+  {
+    "file": "drivers-license.png",
+    "title": "Drivers License",
+    "size": [
+      512,
+      512
+    ],
+    "native_crop_size": [
+      307,
+      324
+    ],
+    "suggested_unlock": "course-defined mastery milestone",
+    "is_official_credential": false
+  },
+  {
+    "file": "perfect-parking.png",
+    "title": "Perfect Parking",
+    "size": [
+      512,
+      512
+    ],
+    "native_crop_size": [
+      296,
+      320
+    ],
+    "suggested_unlock": "course-defined mastery milestone",
+    "is_official_credential": false
+  },
+  {
+    "file": "right-of-way-expert.png",
+    "title": "Right Of Way Expert",
+    "size": [
+      512,
+      512
+    ],
+    "native_crop_size": [
+      303,
+      327
+    ],
+    "suggested_unlock": "course-defined mastery milestone",
+    "is_official_credential": false
+  },
+  {
+    "file": "road-sign-master.png",
+    "title": "Road Sign Master",
+    "size": [
+      512,
+      512
+    ],
+    "native_crop_size": [
+      305,
+      322
+    ],
+    "suggested_unlock": "course-defined mastery milestone",
+    "is_official_credential": false
+  },
+  {
+    "file": "hazard-hunter.png",
+    "title": "Hazard Hunter",
+    "size": [
+      512,
+      512
+    ],
+    "native_crop_size": [
+      299,
+      332
+    ],
+    "suggested_unlock": "course-defined mastery milestone",
+    "is_official_credential": false
+  },
+  {
+    "file": "safe-following-distance-champion.png",
+    "title": "Safe Following Distance Champion",
+    "size": [
+      512,
+      512
+    ],
+    "native_crop_size": [
+      304,
+      332
+    ],
+    "suggested_unlock": "course-defined mastery milestone",
+    "is_official_credential": false
+  },
+  {
+    "file": "school-zone-protector.png",
+    "title": "School Zone Protector",
+    "size": [
+      512,
+      512
+    ],
+    "native_crop_size": [
+      299,
+      337
+    ],
+    "suggested_unlock": "course-defined mastery milestone",
+    "is_official_credential": false
+  },
+  {
+    "file": "railroad-safety-expert.png",
+    "title": "Railroad Safety Expert",
+    "size": [
+      512,
+      512
+    ],
+    "native_crop_size": [
+      299,
+      331
+    ],
+    "suggested_unlock": "course-defined mastery milestone",
+    "is_official_credential": false
+  },
+  {
+    "file": "night-driving-expert.png",
+    "title": "Night Driving Expert",
+    "size": [
+      512,
+      512
+    ],
+    "native_crop_size": [
+      302,
+      329
+    ],
+    "suggested_unlock": "course-defined mastery milestone",
+    "is_official_credential": false
+  },
+  {
+    "file": "winter-driving-expert.png",
+    "title": "Winter Driving Expert",
+    "size": [
+      512,
+      512
+    ],
+    "native_crop_size": [
+      309,
+      333
+    ],
+    "suggested_unlock": "course-defined mastery milestone",
+    "is_official_credential": false
+  },
+  {
+    "file": "defensive-driver.png",
+    "title": "Defensive Driver",
+    "size": [
+      512,
+      512
+    ],
+    "native_crop_size": [
+      299,
+      330
+    ],
+    "suggested_unlock": "course-defined mastery milestone",
+    "is_official_credential": false
+  },
+  {
+    "file": "car-care-expert.png",
+    "title": "Car Care Expert",
+    "size": [
+      512,
+      512
+    ],
+    "native_crop_size": [
+      295,
+      337
+    ],
+    "suggested_unlock": "course-defined mastery milestone",
+    "is_official_credential": false
+  },
+  {
+    "file": "perfect-practice-test.png",
+    "title": "Perfect Practice Test",
+    "size": [
+      512,
+      512
+    ],
+    "native_crop_size": [
+      292,
+      338
+    ],
+    "suggested_unlock": "course-defined mastery milestone",
+    "is_official_credential": false
+  },
+  {
+    "file": "road-ready-champion.png",
+    "title": "Road Ready Champion",
+    "size": [
+      512,
+      512
+    ],
+    "native_crop_size": [
+      340,
+      345
+    ],
+    "suggested_unlock": "course-defined mastery milestone",
+    "is_official_credential": false
+  }
+]

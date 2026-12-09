@@ -350,32 +350,124 @@
       if (round) { x = 150 + (x - 150) * 1.15; y = 150 + (y - 150) * 1.15; }
       var big = /bus|truck|ambulance|fire|police|emergency/i.test(c.note || ''), w = 22, h = big ? 50 : 36, col = /bus/i.test(c.note || '') ? '#f5c537' : /ambulance|fire|police|emergency/i.test(c.note || '') ? '#fff' : colors[k % colors.length];
       var turn = c.to === 'turn-left' ? 'M0,-' + (h / 2 + 4) + ' q0,-20 -20,-20' : c.to === 'turn-right' ? 'M0,-' + (h / 2 + 4) + ' q0,-20 20,-20' : 'M0,-' + (h / 2 + 4) + ' l0,-26';
-      g += '<g transform="translate(' + x + ',' + y + ') rotate(' + rot + ')"><path d="' + turn + '" fill="none" stroke="#fff" stroke-width="3" marker-end="url(#ah)"/>' +
+      g += '<g data-who="' + esc(c.id) + '" transform="translate(' + x + ',' + y + ') rotate(' + rot + ')"><path class="warr" d="' + turn + '" fill="none" stroke="#fff" stroke-width="3" marker-end="url(#ah)"/>' +
         '<rect x="' + (-w / 2) + '" y="' + (-h / 2) + '" width="' + w + '" height="' + h + '" rx="5" fill="' + col + '" stroke="#111" stroke-width="1.5"/>' +
         (/ambulance|fire|police|emergency/i.test(c.note || '') ? '<rect x="-8" y="' + (-h / 2 + 4) + '" width="7" height="5" fill="#e00"/><rect x="1" y="' + (-h / 2 + 4) + '" width="7" height="5" fill="#06f"/>' : '') +
         '<text x="0" y="5" text-anchor="middle" font-family="Arial" font-weight="900" font-size="15" fill="#111" transform="rotate(' + (-rot) + ')">' + esc(c.id) + '</text></g>';
     });
     (sc.pedestrians || []).forEach(function (p) {
       var pos = { north: [150, 99], south: [150, 201], east: [201, 150], west: [99, 150] }[(String(p.at).match(/north|south|east|west/) || ['south'])[0]];
-      g += '<circle cx="' + pos[0] + '" cy="' + pos[1] + '" r="8" fill="#ffb347" stroke="#111"/><text x="' + pos[0] + '" y="' + (pos[1] + 4) + '" text-anchor="middle" font-size="10">🚶</text>';
+      g += '<g data-who="P" transform="translate(' + pos[0] + ',' + pos[1] + ')"><circle r="8" fill="#ffb347" stroke="#111"/><text y="4" text-anchor="middle" font-size="10">🚶</text></g>';
     });
     g += '<defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#fff"/></marker></defs>';
     g += '<text x="150" y="14" text-anchor="middle" font-family="Arial" font-size="11" fill="#fff" font-weight="700">N</text></svg>';
     return uniq(g);
   }
   function oct(cx, cy, r) { var a = []; for (var i = 0; i < 8; i++) { var t = Math.PI / 8 + i * Math.PI / 4; a.push((cx + r * Math.cos(t)).toFixed(1) + ',' + (cy + r * Math.sin(t)).toFixed(1)); } return a.join(' '); }
+  // Who goes first (Round 4, 2026-12-09): tap the cars (or the person walking) in the order they go.
+  // Then the picture plays the student's order; a wrong order shows the near miss, and "Watch the right way" plays the answer.
+  function whoPaths(sc) {                                    // world-space paths (300x300) for every car and person
+    var round = sc.setup === 'roundabout', P = {};
+    function dense(pts) { var out = [pts[0]]; for (var k = 1; k < pts.length; k++) { var a = pts[k - 1], b = pts[k], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2)); for (var j = 1; j <= n; j++) out.push([a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n]); } return out; }
+    function arc(cx, cy, r, a0, a1) { var o = [], n = Math.max(2, Math.round(Math.abs(a1 - a0) * r / 2)); for (var j = 0; j <= n; j++) { var a = a0 + (a1 - a0) * j / n; o.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); } return o; }
+    (sc.cars || []).forEach(function (c) {
+      var d = DIR[c.from] || DIR.south, x = d[0], y = d[1], rot = d[2] * Math.PI / 180;
+      if (c.from === 'south') x += 20; if (c.from === 'north') x -= 20; if (c.from === 'east') y -= 20; if (c.from === 'west') y += 20;
+      if (round) {
+        x = 150 + (x - 150) * 1.15; y = 150 + (y - 150) * 1.15;
+        var a0 = { south: Math.PI / 2, west: Math.PI, north: -Math.PI / 2, east: 0 }[c.from] || Math.PI / 2, sw = c.to === 'turn-right' ? Math.PI / 2 : c.to === 'turn-left' ? Math.PI * 1.5 : Math.PI, a1 = a0 - sw;
+        if (/already/.test(c.note || '')) { a0 = Math.PI * 215 / 180; a1 = 0; P[c.id] = dense(arc(150, 150, 44, a0, a1).concat([[350, 150]])); return; }      // already on the ring, reaching the entrance just as the other car would
+        P[c.id] = dense([[x, y]].concat(arc(150, 150, 44, a0, a1)).concat([[150 + 200 * Math.cos(a1), 150 + 200 * Math.sin(a1)]]));
+        return;
+      }
+      var loc = c.to === 'turn-right' ? [[0, 0], [0, -70]].concat(arc(30, -70, 30, Math.PI, Math.PI * 1.5)).concat([[380, -100]]) :
+        c.to === 'turn-left' ? [[0, 0], [0, -100]].concat(arc(-40, -100, 40, 0, -Math.PI / 2)).concat([[-380, -140]]) : [[0, 0], [0, -380]];
+      if (/school bus/i.test(c.note || '') && !c.moves) loc = [[0, 0], [0, -380]];
+      P[c.id] = dense(loc.map(function (p) { return [x + p[0] * Math.cos(rot) - p[1] * Math.sin(rot), y + p[0] * Math.sin(rot) + p[1] * Math.cos(rot)]; }));
+    });
+    (sc.pedestrians || []).forEach(function (p) {
+      var side = (String(p.at).match(/north|south|east|west/) || ['south'])[0], pos = { north: [150, 99], south: [150, 201], east: [201, 150], west: [99, 150] }[side];
+      var v = side === 'east' || side === 'west', a = v ? [pos[0], pos[1] - 38] : [pos[0] - 38, pos[1]], end = v ? [pos[0], pos[1] + 90] : [pos[0] + 90, pos[1]];
+      P.P = []; dense([a, end]).forEach(function (q) { P.P.push(q, q); });     // people walk at half speed, starting at the top of the crosswalk
+    });
+    return P;
+  }
   function who() {
-    var list = shuffle(D.scenarios || []), i = 0, right = 0, pick = null;
+    var list = shuffle(D.scenarios || []), i = 0, right = 0;
     if (!list.length) { main.innerHTML = '<div class="card"><h2>🚗 Who goes first?</h2><p>Coming soon.</p><a class="btn" href="#/">🏠 Course</a></div>'; return; }
+    var only = /[?&]w=(wgf-\d+)/.exec(location.hash); if (only) list = list.filter(function (s) { return s.id === only[1]; });
+    function name(id) { return id === 'P' ? 'The person walking' : 'Car ' + id; }
     function draw() {
       if (i >= list.length) { main.innerHTML = '<div class="card"><h2>🚗 ' + right + ' of ' + list.length + '</h2><p>Right-of-way is one of the hardest parts of the test. Play again until you get them all.</p><a class="btn main" href="#/who?' + now() + '">Play again</a> <a class="btn" href="#/u/right-of-way">📖 Right-of-way lesson</a></div>'; return; }
-      var sc = list[i], arr = (sc.cars || []).map(function (c) { return c.arrived; }).filter(function (v, k, a) { return v && a.indexOf(v) === k; }).length > 1, tie = !arr && (sc.cars || []).length > 1 && (sc.cars || []).every(function (c) { return c.arrived && c.arrived === sc.cars[0].arrived; }) && /stop|uncontrolled/.test(sc.setup), notes = (sc.cars || []).map(function (c) { return '<li><b>Car ' + esc(c.id) + '</b>' + (arr && c.arrived ? ' got there ' + ['', 'first', 'second', 'third', 'fourth'][c.arrived] : '') + (c.note ? (arr && c.arrived ? ', ' : ' ') + esc(c.note) : '') + (c.to ? ' · wants to ' + esc(String(c.to).replace('turn-', 'turn ').replace(/^(north|south|east|west)$/, 'go $1')) : '') + '</li>'; }).join('');
-      main.innerHTML = '<div class="card who"><div class="top"><span>🚗 Who goes first? · ' + (i + 1) + ' of ' + list.length + '</span>' + spk('wq') + '</div>' + scene(sc) +
-        '<div id="wq">' + (notes ? '<ul class="small">' + notes + (tie ? '<li>They got there <b>at the same time</b>.</li>' : '') + '</ul>' : '') + '<div class="q">' + esc(sc.q) + '</div>' +
-        sc.choices.map(function (c, k) { var cls = pick == null ? '' : k === sc.answer ? ' right' : k === pick ? ' wrong' : ''; return '<button class="opt' + cls + '" data-k="' + k + '"' + (pick != null ? ' disabled' : '') + '><span class="l">' + 'ABC'[k] + '</span><span>' + esc(c) + '</span></button>'; }).join('') + '</div>' +
-        (pick != null ? '<div class="fb ' + (pick === sc.answer ? 'ok' : 'no') + '"><b>' + (pick === sc.answer ? '✅ Right!' : '❌ The answer is ' + esc(sc.choices[sc.answer])) + '</b><div>' + esc(sc.why) + '</div>' + (sc.page ? '<div class="src">📖 Rules of the Road, page ' + esc(sc.page) + (sc.quote ? ': <q>' + esc(sc.quote) + '</q>' : '') + '</div>' : '') + '</div><button class="btn main" id="nx">Next ➜</button>' : '') + '</div>';
-      main.querySelectorAll('.opt').forEach(function (b) { b.onclick = function () { pick = +b.getAttribute('data-k'); if (pick === sc.answer) right++; mark(sc.id, pick === sc.answer); draw(); document.getElementById('nx').focus(); }; });
-      var n = document.getElementById('nx'); if (n) n.onclick = function () { pick = null; i++; draw(); };
+      var sc = list[i], picked = [], done = false, items = (sc.cars || []).map(function (c) { return c.id; }).concat((sc.pedestrians || []).length ? ['P'] : []), order = sc.order || [], anim = null;
+      var arr = (sc.cars || []).map(function (c) { return c.arrived; }).filter(function (v, k, a) { return v && a.indexOf(v) === k; }).length > 1, tie = !arr && (sc.cars || []).length > 1 && (sc.cars || []).every(function (c) { return c.arrived && c.arrived === sc.cars[0].arrived; }) && /stop|uncontrolled/.test(sc.setup), notes = (sc.cars || []).map(function (c) { return '<li><b>Car ' + esc(c.id) + '</b>' + (arr && c.arrived ? ' got there ' + ['', 'first', 'second', 'third', 'fourth'][c.arrived] : '') + (c.note ? (arr && c.arrived ? ', ' : ' ') + esc(c.note) : '') + (c.to ? ' · wants to ' + esc(String(c.to).replace('turn-', 'turn ').replace(/^(north|south|east|west)$/, 'go $1')) : '') + '</li>'; }).join('');
+      var ask = sc.tapq || (items.length > 2 ? String(sc.q).replace(/Which car goes first\??/, '') + ' Tap them in the order they go.' : String(sc.q).replace(/(Which car|Which|Who) goes first\??/, 'Tap who goes first.'));
+      main.innerHTML = '<div class="card who"><div class="top"><span>🚗 Who goes first? · ' + (i + 1) + ' of ' + list.length + '</span>' + spk('wq') + '</div><div id="wsv">' + scene(sc) + '</div>' +
+        '<div id="wq">' + (notes ? '<ul class="small">' + notes + (tie ? '<li>They got there <b>at the same time</b>.</li>' : '') + '</ul>' : '') + '<div class="q">' + esc(ask) + '</div></div>' +
+        '<div id="wbt">' + items.map(function (id) { return '<button class="opt" data-id="' + id + '"><span class="l" data-n="' + id + '">' + (id === 'P' ? '🚶' : id) + '</span><span>' + esc(name(id)) + '</span></button>'; }).join('') + '</div><div id="wfb"></div></div>';
+      var svg = main.querySelector('#wsv svg'), paths = whoPaths(sc);
+      svg.style.cursor = 'pointer'; items.forEach(function (id) { put(id, 0); });
+      function badge() {                                       // 1st / 2nd / 3rd marks on the picture and the buttons
+        svg.querySelectorAll('.wnum').forEach(function (n) { n.remove(); });
+        picked.forEach(function (id, k) {
+          var p = paths[id][0], t = document.createElementNS('http:' + '/' + '/www.w3.org/2000/svg', 'g'); t.setAttribute('class', 'wnum');
+          t.innerHTML = '<circle cx="' + (p[0] + 16) + '" cy="' + (p[1] - 16) + '" r="11" fill="#a685f2" stroke="#fff" stroke-width="2"/><text x="' + (p[0] + 16) + '" y="' + (p[1] - 12) + '" text-anchor="middle" font-family="Arial" font-weight="900" font-size="12" fill="#140c2e">' + (k + 1) + '</text>';
+          svg.appendChild(t);
+        });
+        main.querySelectorAll('#wbt .opt').forEach(function (b) { var k = picked.indexOf(b.getAttribute('data-id')); b.querySelector('.l').textContent = k >= 0 ? ['1st', '2nd', '3rd', '4th'][k] : (b.getAttribute('data-id') === 'P' ? '🚶' : b.getAttribute('data-id')); b.disabled = k >= 0 || done; });
+      }
+      function tap(id) {
+        if (done || picked.indexOf(id) >= 0) return;
+        picked.push(id);
+        var left = items.filter(function (x) { return picked.indexOf(x) < 0; });
+        if (left.length === 1) picked.push(left[0]);
+        badge();
+        if (picked.length === items.length) finish();
+      }
+      svg.addEventListener('click', function (e) {
+        var g = e.target.closest('[data-who]'); if (g) return tap(g.getAttribute('data-who'));
+        var pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; var q = pt.matrixTransform(svg.getScreenCTM().inverse()), best = null, bd = 40;
+        items.forEach(function (id) { var p = paths[id][0], dd = Math.hypot(p[0] - q.x, p[1] - q.y); if (dd < bd) { bd = dd; best = id; } });
+        if (best) tap(best);
+      });
+      main.querySelectorAll('#wbt .opt').forEach(function (b) { b.onclick = function () { tap(b.getAttribute('data-id')); }; });
+      function el(id) { return svg.querySelector('[data-who="' + id + '"]'); }
+      function put(id, k) {                                    // move a car/person to step k of its path
+        var p = paths[id], e = el(id); if (!e) return; k = Math.max(0, Math.min(p.length - 1, k));
+        var a = p[Math.min(p.length - 1, k + 1)], b = p[Math.max(0, k - 1)], hd = Math.atan2(a[0] - b[0], b[1] - a[1]) * 180 / Math.PI;
+        e.setAttribute('transform', 'translate(' + p[k][0] + ',' + p[k][1] + ')' + (id === 'P' ? '' : ' rotate(' + hd + ')'));
+      }
+      function reset() { if (anim) cancelAnimationFrame(anim); svg.querySelectorAll('.wboom').forEach(function (n) { n.remove(); }); items.forEach(function (id) { put(id, 0); }); }
+      function run(groups, onEnd) {                            // groups: [[ids moving together], ...] one after another; stops at a near miss
+        reset(); svg.querySelectorAll('.wnum,.warr').forEach(function (n) { n.style.display = 'none'; });
+        var g = 0, k = 0, last = performance.now();
+        function frame(t) {
+          var step = Math.round((t - last) / 16.7 * 2.2); if (step < 1) { anim = requestAnimationFrame(frame); return; } last = t; k += step;
+          var ids = groups[g], allOut = true;
+          ids.forEach(function (id) { put(id, k); if (k < paths[id].length - 1 && inBox(paths[id][Math.min(k, paths[id].length - 1)])) allOut = false; });
+          if (ids.length > 1) for (var kk = k - step + 1; kk <= k; kk++) { var a = paths[ids[0]][Math.min(kk, paths[ids[0]].length - 1)], b = paths[ids[1]][Math.min(kk, paths[ids[1]].length - 1)]; if (Math.hypot(a[0] - b[0], a[1] - b[1]) < (ids.indexOf('P') >= 0 ? 34 : 56)) { ids.forEach(function (id) { put(id, kk); }); boom((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); onEnd(true); return; } }
+          if (allOut) { g++; k = 0; if (g >= groups.length) { onEnd(false); return; } }
+          anim = requestAnimationFrame(frame);
+        }
+        anim = requestAnimationFrame(frame);
+      }
+      function inBox(p) { return p[0] > -30 && p[0] < 330 && p[1] > -30 && p[1] < 330; }
+      function boom(x, y, icon) { var t = document.createElementNS('http:' + '/' + '/www.w3.org/2000/svg', 'g'); t.setAttribute('class', 'wboom'); t.innerHTML = '<circle cx="' + x + '" cy="' + y + '" r="22" fill="#f2668b" fill-opacity=".85" stroke="#fff" stroke-width="3"/><text x="' + x + '" y="' + (y + 7) + '" text-anchor="middle" font-size="20">' + (icon || '💥') + '</text>'; svg.appendChild(t); }
+      function playRight(cb) { run(order.map(function (id) { return [id]; }), function () { if (cb) cb(); }); }
+      function finish() {
+        done = true; badge();
+        var ok = picked.join() === order.join(); if (ok) right++; mark(sc.id, ok);
+        var fb = main.querySelector('#wfb'), wrongFirst = picked[0] !== order[0];
+        fb.innerHTML = '<div class="fb ' + (ok ? 'ok' : 'no') + '"><b>' + (ok ? '✅ Right! Watch it play.' : '❌ ' + (wrongFirst ? esc(name(picked[0])) + ' should have waited for ' + esc(name(order[0]).replace(/^The/, 'the')) + '.' : 'Close: the right order is ' + order.map(name).join(', then ') + '.')) + '</b><div>' + esc(sc.why) + '</div>' + (sc.page ? '<div class="src">📖 Rules of the Road, page ' + esc(sc.page) + (sc.quote ? ': <q>' + esc(sc.quote) + '</q>' : '') + '</div>' : '') + '</div>' +
+          '<div class="row" style="margin-top:10px"><button class="btn" id="wre">' + (ok ? '↺ Watch again' : '▶ Watch the right way') + '</button><span class="grow"></span><button class="btn main" id="nx">Next ➜</button></div>';
+        main.querySelector('#nx').onclick = function () { if (anim) cancelAnimationFrame(anim); i++; draw(); };
+        main.querySelector('#wre').onclick = function () { playRight(); };
+        if (ok) playRight();
+        else if (wrongFirst && sc.setup === 'school-bus') run([[picked[0]]], function () {}), setTimeout(function () { var b = paths[order[0]][0]; boom(b[0] + 26, b[1] + 30, '✋'); }, 700);
+        else if (wrongFirst) run([[picked[0], order[0]]], function (hit) { if (!hit) { var p = paths[picked[0]][Math.round(paths[picked[0]].length / 3)]; boom(p[0], p[1]); } });
+        else playRight();
+      }
+      var auto = /[?&]tap=(\w+)/.exec(location.hash); if (auto && i === 0) auto[1].split('').forEach(tap);      // test switch: #/who?w=wgf-6&tap=AB
       window.scrollTo(0, 0);
     }
     draw();

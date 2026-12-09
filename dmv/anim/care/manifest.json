@@ -1,0 +1,198 @@
+[
+  {
+    "file": "tire-blowout.png",
+    "width": 251,
+    "height": 169,
+    "kind": "still illustration",
+    "transparent": false
+  },
+  {
+    "file": "flat-tire.png",
+    "width": 221,
+    "height": 170,
+    "kind": "still illustration",
+    "transparent": false
+  },
+  {
+    "file": "overheating-engine-steam.png",
+    "width": 226,
+    "height": 170,
+    "kind": "still illustration",
+    "transparent": false
+  },
+  {
+    "file": "vehicle-fire.png",
+    "width": 230,
+    "height": 175,
+    "kind": "still illustration",
+    "transparent": false
+  },
+  {
+    "file": "exhaust-vapor.png",
+    "width": 234,
+    "height": 171,
+    "kind": "still illustration",
+    "transparent": false
+  },
+  {
+    "file": "dark-fluid-leak.png",
+    "width": 151,
+    "height": 120,
+    "kind": "still illustration",
+    "transparent": false
+  },
+  {
+    "file": "green-fluid-leak.png",
+    "width": 147,
+    "height": 119,
+    "kind": "still illustration",
+    "transparent": false
+  },
+  {
+    "file": "red-fluid-leak.png",
+    "width": 145,
+    "height": 119,
+    "kind": "still illustration",
+    "transparent": false
+  },
+  {
+    "file": "cracked-windshield.png",
+    "width": 144,
+    "height": 119,
+    "kind": "still illustration",
+    "transparent": false
+  },
+  {
+    "file": "damaged-headlight.png",
+    "width": 140,
+    "height": 117,
+    "kind": "still illustration",
+    "transparent": false
+  },
+  {
+    "file": "oil-pressure-warning.png",
+    "width": 98,
+    "height": 80,
+    "kind": "still illustration",
+    "transparent": false
+  },
+  {
+    "file": "temperature-warning.png",
+    "width": 99,
+    "height": 81,
+    "kind": "still illustration",
+    "transparent": false
+  },
+  {
+    "file": "charging-system-warning.png",
+    "width": 98,
+    "height": 80,
+    "kind": "still illustration",
+    "transparent": false
+  },
+  {
+    "file": "tire-pressure-warning.png",
+    "width": 98,
+    "height": 80,
+    "kind": "still illustration",
+    "transparent": false
+  },
+  {
+    "file": "check-engine-warning.png",
+    "width": 82,
+    "height": 82,
+    "kind": "still illustration",
+    "transparent": false
+  },
+  {
+    "file": "brake-system-warning.png",
+    "width": 90,
+    "height": 80,
+    "kind": "still illustration",
+    "transparent": false
+  },
+  {
+    "file": "tire-tread-deep.png",
+    "width": 129,
+    "height": 89,
+    "kind": "still illustration",
+    "transparent": false
+  },
+  {
+    "file": "tire-tread-worn.png",
+    "width": 123,
+    "height": 89,
+    "kind": "still illustration",
+    "transparent": false
+  },
+  {
+    "file": "tire-tread-bald.png",
+    "width": 121,
+    "height": 89,
+    "kind": "still illustration",
+    "transparent": false
+  },
+  {
+    "file": "warning-triangle.png",
+    "width": 156,
+    "height": 130,
+    "kind": "still illustration",
+    "transparent": false
+  },
+  {
+    "file": "high-visibility-vest.png",
+    "width": 115,
+    "height": 128,
+    "kind": "still illustration",
+    "transparent": false
+  },
+  {
+    "file": "fire-extinguisher.png",
+    "width": 101,
+    "height": 136,
+    "kind": "still illustration",
+    "transparent": false
+  },
+  {
+    "file": "first-aid-kit.png",
+    "width": 146,
+    "height": 129,
+    "kind": "still illustration",
+    "transparent": false
+  },
+  {
+    "file": "jumper-cables.png",
+    "width": 141,
+    "height": 131,
+    "kind": "still illustration",
+    "transparent": false
+  },
+  {
+    "file": "flashlight.png",
+    "width": 112,
+    "height": 131,
+    "kind": "still illustration",
+    "transparent": false
+  },
+  {
+    "file": "coolant-reservoir.png",
+    "width": 187,
+    "height": 114,
+    "kind": "still illustration",
+    "transparent": false
+  },
+  {
+    "file": "oil-dipstick-handle.png",
+    "width": 187,
+    "height": 113,
+    "kind": "still illustration",
+    "transparent": false
+  },
+  {
+    "file": "washer-fluid-cap.png",
+    "width": 187,
+    "height": 113,
+    "kind": "still illustration",
+    "transparent": false
+  }
+]

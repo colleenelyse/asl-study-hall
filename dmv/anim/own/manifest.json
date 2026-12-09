@@ -1,0 +1,149 @@
+{
+  "batch": 14,
+  "assets": [
+    {
+      "file": "gas-pump-fuel-grades.png",
+      "kind": "illustration",
+      "width": 305,
+      "height": 180
+    },
+    {
+      "file": "ev-charging-station.png",
+      "kind": "illustration",
+      "width": 350,
+      "height": 181
+    },
+    {
+      "file": "fuel-gauge-low.png",
+      "kind": "illustration",
+      "width": 199,
+      "height": 180
+    },
+    {
+      "file": "odometer-trip-meter.png",
+      "kind": "illustration",
+      "width": 255,
+      "height": 136
+    },
+    {
+      "file": "parking-payment-kiosk.png",
+      "kind": "illustration",
+      "width": 265,
+      "height": 229
+    },
+    {
+      "file": "tire-air-pump.png",
+      "kind": "illustration",
+      "width": 265,
+      "height": 231
+    },
+    {
+      "file": "self-service-car-wash.png",
+      "kind": "illustration",
+      "width": 320,
+      "height": 227
+    },
+    {
+      "file": "registration-renewal-icon.png",
+      "kind": "illustration",
+      "width": 112,
+      "height": 87
+    },
+    {
+      "file": "insurance-icon.png",
+      "kind": "illustration",
+      "width": 115,
+      "height": 91
+    },
+    {
+      "file": "maintenance-tools-icon.png",
+      "kind": "illustration",
+      "width": 109,
+      "height": 91
+    },
+    {
+      "file": "inspection-clipboard-icon.png",
+      "kind": "illustration",
+      "width": 107,
+      "height": 91
+    },
+    {
+      "file": "car-ownership-cost-icon.png",
+      "kind": "illustration",
+      "width": 104,
+      "height": 90
+    },
+    {
+      "file": "roadside-safety-kit.png",
+      "kind": "illustration",
+      "width": 392,
+      "height": 181
+    },
+    {
+      "file": "sample-drivers-license.png",
+      "kind": "schematic sample",
+      "width": 900,
+      "height": 540
+    },
+    {
+      "file": "sample-vehicle-registration.png",
+      "kind": "schematic sample",
+      "width": 900,
+      "height": 540
+    },
+    {
+      "file": "sample-insurance-card.png",
+      "kind": "schematic sample",
+      "width": 900,
+      "height": 540
+    },
+    {
+      "file": "sample-parking-ticket.png",
+      "kind": "schematic sample",
+      "width": 900,
+      "height": 540
+    },
+    {
+      "file": "sample-traffic-citation.png",
+      "kind": "schematic sample",
+      "width": 900,
+      "height": 540
+    },
+    {
+      "file": "sample-rental-agreement.png",
+      "kind": "schematic sample",
+      "width": 900,
+      "height": 540
+    },
+    {
+      "file": "sample-repair-order.png",
+      "kind": "schematic sample",
+      "width": 900,
+      "height": 540
+    },
+    {
+      "file": "sample-vehicle-inspection.png",
+      "kind": "schematic sample",
+      "width": 900,
+      "height": 540
+    },
+    {
+      "file": "illinois-toll-payment.png",
+      "kind": "schematic sample",
+      "width": 900,
+      "height": 540
+    },
+    {
+      "file": "sample-plate-current.png",
+      "kind": "schematic sample",
+      "width": 900,
+      "height": 540
+    },
+    {
+      "file": "sample-plate-expired.png",
+      "kind": "schematic sample",
+      "width": 900,
+      "height": 540
+    }
+  ]
+}
