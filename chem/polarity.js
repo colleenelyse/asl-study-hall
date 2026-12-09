@@ -28,9 +28,18 @@
       h += '<text x="' + (x1 + 18) + '" y="' + (cy - 26) + '" font-size="20" font-weight="900" fill="' + (pa === '+' ? '#f2668b' : '#4ab0f5') + '">' + pa + '</text>';
       h += '<text x="' + (x2 + 42) + '" y="' + (cy - 26) + '" font-size="20" font-weight="900" fill="' + (pc === '+' ? '#f2668b' : '#4ab0f5') + '">' + pc + '</text>';
       h += '<text x="150" y="' + (H - 12) + '" text-anchor="middle" font-size="13" fill="#a4aaca" font-family="system-ui,sans-serif">The electron moves all the way over: two ions.</text>';
+      /* the electron hops from the weaker atom to the stronger one, again and again */
+      var from = toRight ? x1 + 14 : x2 - 14, to = toRight ? x2 - 10 : x1 + 10;
+      h += '<circle r="6" cy="' + (cy - 4) + '" fill="#60a5fa" stroke="#fff" stroke-width="1.8"><animate attributeName="cx" values="' + from + ';' + from + ';' + to + ';' + to + '" keyTimes="0;.25;.55;1" dur="3s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;1;1;1;0" keyTimes="0;.25;.55;.92;1" dur="3s" repeatCount="indefinite"/></circle>';
     } else {
       h += '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + (68 - shift / 3) + '" ry="34" fill="rgba(166,133,242,.28)" stroke="rgba(166,133,242,.6)" stroke-dasharray="4 4"/>';
       h += C.ball(a, x1, cy, 26, true) + C.ball(c, x2, cy, 26, true);
+      /* the shared pair in a tug-of-war: it hangs out where the pull is stronger */
+      var amp = k === 'non' ? 26 : 16, pc = cx + (toRight ? 1 : -1) * (k === 'non' ? 0 : 14);
+      [[-1, 0], [1, 0.8]].forEach(function (e) {
+        var y0 = cy + e[0] * 5;
+        h += '<circle r="5" cy="' + y0 + '" cx="' + pc + '" fill="#60a5fa" stroke="#fff" stroke-width="1.8"><animate attributeName="cx" values="' + (pc - amp) + ';' + (pc + amp) + ';' + (pc - amp) + '" dur="1.8s" begin="' + e[1] + 's" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1" keyTimes="0;.5;1"/></circle>';
+      });
       if (k === 'polar') {
         var lx = toRight ? x1 : x2, rx = toRight ? x2 : x1;
         h += '<text x="' + lx + '" y="' + (cy - 38) + '" text-anchor="middle" font-size="16" font-weight="800" fill="#f2668b" font-family="system-ui,sans-serif">δ+</text>';
