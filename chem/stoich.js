@@ -253,6 +253,39 @@
   var HEAT = [['CH4 + O2 -> CO2 + H2O', -890, 'burning methane (natural gas)'], ['H2 + O2 -> H2O', -572, 'burning hydrogen'], ['C3H8 + O2 -> CO2 + H2O', -2220, 'burning propane in a grill'],
     ['CaCO3 -> CaO + CO2', 178, 'heating limestone'], ['N2 + H2 -> NH3', -92, 'making ammonia'], ['Mg + O2 -> MgO', -1204, 'burning magnesium ribbon'], ['H2O -> H2 + O2', 572, 'splitting water'],
     ['C6H12O6 + O2 -> CO2 + H2O', -2803, 'your cells burning glucose'], ['N2 + O2 -> NO', 181, 'lightning making nitrogen monoxide']];
+  /* heat in kJ, acted out: ΔH belongs to one batch of the equation (ca mol of A). The moles are cut into batches; each
+     batch sends its packet of heat up into the "given off" bar (exo) or pulls a packet down from the heat bar (endo).
+     Twice the moles = twice the heat. 8 s loop. */
+  function kjPic(e, a, mol, dH, q) {
+    var last0, ca = e.answer[a], aH = Math.abs(dH), exo = dH < 0, nb = mol / ca, nc = Math.max(1, Math.ceil(nb - 0.02)), W = 320, H = 226, D = 8, h = '';
+    var fA = uni(e.comps[a].f), N = function (x) { return sig(x).replace(/\.?0+$/, ''); }, Q = function (x) { var r = Math.round(x * 4) / 4; return Math.abs(x - r) < 0.03 * Math.max(1, x) ? r : x; }, col = exo ? '#fb923c' : '#4ab0f5';
+    var bx0 = 20, bw = 280, by = 44, bh = 18, gap = 12, cw = Math.min(64, (280 - (nc - 1) * gap) / nc), cx0 = W / 2 - (nc * cw + (nc - 1) * gap) / 2, ctop = 128, st = Math.min(1.1, 4.2 / nc);
+    function k(t) { return (Math.max(0, Math.min(D, t)) / D).toFixed(4); }
+    function win(a1, b1) { return '<animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="' + [0, a1, a1 + 0.15, b1 - 0.15, b1, D].map(k).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/>'; }
+    var T = ' text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800"';
+    h += '<rect x="' + bx0 + '" y="' + by + '" width="' + bw + '" height="' + bh + '" rx="4" fill="none" stroke="#5d6390" stroke-dasharray="4 3"/>';
+    h += '<text x="' + W / 2 + '" y="' + (ctop - 12) + '" font-size="12" fill="#eef0fa"' + T + '>Recipe: ' + ca + ' mol ' + fA + ' ↔ ' + aH + ' kJ</text>';
+    var sx = bx0;
+    for (var i = 0; i < nc; i++) {
+      var fr = i === nc - 1 ? nb - i : 1, x = cx0 + i * (cw + gap), ta = 0.6 + i * st, sw = bw * fr * aH / q, cy = ctop + 30, mx = x + cw / 2;
+      h += '<rect x="' + x.toFixed(1) + '" y="' + ctop + '" width="' + cw.toFixed(1) + '" height="' + (60 * fr + 4).toFixed(1) + '" rx="5" fill="#a685f2" fill-opacity=".85" stroke="#14162b"/>' +
+        '<text x="' + mx.toFixed(1) + '" y="' + (ctop + 76) + '" font-size="11" fill="#eef0fa"' + T + '>' + N(Q(fr * ca)) + ' mol</text>';
+      h += '<rect x="' + x.toFixed(1) + '" y="' + ctop + '" width="' + cw.toFixed(1) + '" height="' + (60 * fr + 4).toFixed(1) + '" rx="5" fill="none" stroke="#f5c537" stroke-width="2.5" opacity="0">' + win(ta, ta + 0.8) + '</rect>';
+      var A1 = [mx, cy], B1 = [sx + sw / 2, by + bh / 2], P = exo ? [A1, B1] : [B1, A1];
+      h += '<g opacity="0"><animateTransform attributeName="transform" type="translate" values="' + [P[0], P[0], P[1], P[1]].map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(';') + '" keyTimes="' + [0, ta, ta + 0.6, D].map(k).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/>' +
+        '<animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="' + [0, ta, ta + 0.05, ta + 0.55, ta + 0.65, D].map(k).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/>' +
+        '<rect x="-27" y="-9" width="54" height="18" rx="9" fill="' + col + '"/><text y="4" font-size="10" fill="#14162b"' + T + '>' + N(Q(fr) * aH) + ' kJ</text></g>';
+      /* the bar segment counts the heat: exo when the packet arrives, endo when it leaves for the batch */
+      h += '<rect x="' + sx.toFixed(1) + '" y="' + (by + 1) + '" width="' + Math.max(0.5, sw - 1).toFixed(1) + '" height="' + (bh - 2) + '" rx="3" fill="' + col + '" opacity="0">' +
+        '<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="' + [0, exo ? ta + 0.6 : ta, exo ? ta + 0.65 : ta + 0.05, D - 0.3, D].map(k).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/></rect>';
+      var tot = (last0 = i === nc - 1) ? q : (i + 1) * aH, last = i === nc - 1;
+      h += '<text x="' + W / 2 + '" y="' + (by - 10) + '" font-size="13" fill="' + (last ? col : '#a4aaca') + '"' + T + ' opacity="0">' + win(ta + 0.6, last ? D - 0.3 : ta + st + 0.6) + 'Heat ' + (exo ? 'given off' : 'taken in') + ': ' + N(tot) + ' kJ</text>';
+      sx += sw;
+    }
+    var te = 0.6 + (nc - 1) * st + 0.9;
+    h += '<text x="' + W / 2 + '" y="' + (H - 6) + '" font-size="13" fill="#f5c537"' + T + ' opacity="0">' + win(te, D - 0.3) + N(mol) + ' mol × ' + aH + ' kJ ÷ ' + ca + ' mol = ' + N(q) + ' kJ</text>';
+    return '<div class="art center"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width:100%;height:auto" role="img" aria-label="Heat for each batch of the equation">' + h + '</svg></div>';
+  }
   function heatProb(x) {
     x = x || C.pick(HEAT);
     var e = eq(x[0]), dH = x[1], exo = dH < 0, R = [];
@@ -273,7 +306,7 @@
         '<p class="given-line">How much heat is ' + (exo ? 'given off' : 'taken in') + ' when <b>' + (useG ? g + ' g' : sig(mol) + ' mol') + ' of ' + F(e, a) + '</b> react?</p>' +
         '<div class="art center">' + diagram(exo ? 'exo' : 'endo') + '</div>',
       steps: steps,
-      done: '<div class="final">' + sig(q) + ' kJ ' + (exo ? 'given off' : 'taken in') + '</div><p class="labnote">ΔH in the equation is for the coefficients as written. Twice the moles = twice the heat.</p>'
+      done: '<div class="final">' + sig(q) + ' kJ ' + (exo ? 'given off' : 'taken in') + '</div><p class="labnote">ΔH in the equation is for the coefficients as written. Twice the moles = twice the heat.</p>' + kjPic(e, a, mol, dH, q)
     };
   }
   /* ---------- percent yield from the start: grams → theoretical yield → % ---------- */
