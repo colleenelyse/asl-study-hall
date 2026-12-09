@@ -55,10 +55,11 @@ button.ghost{background:#EFE8DC;color:#1B1E3C}button.small{padding:5px 12px;font
     <button class="ghost" type="button" id="addprod">+ Add a product</button>
   </div>
   <form class="card" id="step3">
-    <h2>3. New password (optional)</h2>
-    <p class="hint">Leave both empty to keep the current password.</p>
-    <label for="new1">New password</label><input id="new1" type="password" autocomplete="new-password">
-    <label for="new2">Type it again</label><input id="new2" type="password" autocomplete="new-password">
+    <h2>3. Save</h2>
+    <p class="hint">Saving keeps your current password. <button type="button" class="ghost small" id="chpw">Change my password…</button></p>
+    <div id="pwbox" hidden><p class="hint">Type the new password twice. <button type="button" class="ghost small" id="nochpw">Keep my current password</button></p>
+    <label for="new1">New password</label><input id="new1" type="password" autocomplete="off" data-lpignore="true">
+    <label for="new2">Type it again</label><input id="new2" type="password" autocomplete="off" data-lpignore="true"></div>
     <div class="row" style="margin-top:14px"><button type="submit" id="save">Save and put it live</button></div>
     <p class="msg" id="m3" aria-live="polite"></p>
   </form>
@@ -194,9 +195,11 @@ button.ghost{background:#EFE8DC;color:#1B1E3C}button.small{padding:5px 12px;font
       if (added) { const n = document.createElement('div'); n.className = 'card'; n.style.cssText = 'background:#fff7d6;border-color:#f0c64b'; n.innerHTML = added; $('#step2').prepend(n); }
     } catch (err) { $('#m1').textContent = err.message === 'nolock' ? 'Could not reach asl.cool. Check the internet connection.' : "That's not the current password."; }
   };
+  $('#chpw').onclick = () => { $('#pwbox').hidden = false; $('#new1').value = $('#new2').value = ''; $('#new1').focus(); };
+  $('#nochpw').onclick = () => { $('#pwbox').hidden = true; $('#new1').value = $('#new2').value = ''; };
   $('#step3').onsubmit = async e => {
     e.preventDefault(); const m = $('#m3'); m.className = 'msg';
-    const n1 = $('#new1').value, n2 = $('#new2').value;
+    const chg = !$('#pwbox').hidden, n1 = chg ? $('#new1').value : '', n2 = chg ? $('#new2').value : '';      // 2026-12-09: browsers autofilled the hidden-in-plain-sight new-password boxes and blocked Save; now they count only after Change my password
     if (n1 !== n2) { m.className = 'msg bad'; m.textContent = 'The two new passwords do not match.'; return; }
     if (n1 && n1.length < 6) { m.className = 'msg bad'; m.textContent = 'Please use at least 6 characters.'; return; }
     const clean = tools.map(t => ({ icon: String(t.icon || '').trim(), title: String(t.title || '').trim(), desc: String(t.desc || '').trim(), href: String(t.href || '').trim(), alt: t.alt, s: !!t.s, cl: (t.cl || []).filter(c => classes.some(x => x.id === c)), sh: (t.sh || []).filter(c => shares.some(x => x.code === c)) })).filter(t => t.title || t.href);
@@ -206,6 +209,7 @@ button.ghost{background:#EFE8DC;color:#1B1E3C}button.small{padding:5px 12px;font
     const shareOut = shares.map(x => ({ code: x.code, shop: !!x.shop, start: x.start || '', end: x.end || '', tools: clean.filter(t => t.sh.indexOf(x.code) >= 0).map(pub) }));
     const pw = n1 || curPw, cls = classes.map(c => ({ id: c.id, name: String(c.name || '').trim(), pw: String(c.pw || '').trim(), shop: !!c.shop, role: c.role || '' }));      // exact, capitals count (Colleen: LTHS and lths can be two passwords)
     const bad = cls.find(c => c.pw.length < 4) ? 'Each password needs at least 4 characters.' : cls.some(c => c.pw === pw) ? 'Each password must be different from your own password.' : new Set(cls.map(c => c.pw)).size < cls.length ? 'Two passwords are the same. Make each one different.' : '';
+    const empty = cls.find(c => c.pw.length < 4); if (empty) { m.className = 'msg bad'; m.textContent = 'The password "' + (empty.name || 'with no name') + '" under Passwords is ' + (empty.pw ? 'shorter than 4 characters' : 'empty') + '. Type one there (or remove it), then save.'; return; }
     if (bad) { m.className = 'msg bad'; m.textContent = bad; return; }
     const prods = (products || []).map(x => ({ title: String(x.title || '').trim(), link: String(x.link || '').trim(), img: String(x.img || '').trim(), price: String(x.price || '').trim(), desc: String(x.desc || '').trim(), tag: String(x.tag || '').trim() })).filter(x => x.title || x.link);
     const badP = prods.find(x => !x.title || !/^https:\/\//.test(x.link) || (x.img && !/^https:\/\//.test(x.img)));
@@ -216,7 +220,7 @@ button.ghost{background:#EFE8DC;color:#1B1E3C}button.small{padding:5px 12px;font
       const body = { proof: tob64(await pbkdf2(curPw, b64(state.vsalt), ITER)), lock: await encryptList(pw, { seen, tools: clean, shares: shares.map(x => ({ code: x.code, name: String(x.name || '').trim(), shop: !!x.shop, start: x.start || '', end: x.end || '' })), classes: cls }), slocks: await Promise.all(cls.map(c => encryptList(c.pw, { name: c.name, shop: c.shop, tools: clean.filter(t => t.cl.indexOf(c.id) >= 0).map(pub) }, 100000))), vsalt: tob64(vsalt), vhash: hex(await crypto.subtle.digest('SHA-256', await pbkdf2(pw, vsalt, ITER))), mytools: cls.length ? [] : clean.filter(t => t.s).map(pub), shares: shareOut, products: prods, shopOn: $('#shopon').checked };
       const r = await fetch('/admin/save', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }), d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || 'Could not save.');
-      curPw = pw; state = { lock: body.lock, vsalt: body.vsalt }; tools = clean; draw(); drawShares(); $('#new1').value = ''; $('#new2').value = '';
+      curPw = pw; state = { lock: body.lock, vsalt: body.vsalt }; tools = clean; draw(); drawShares(); $('#new1').value = ''; $('#new2').value = ''; $('#pwbox').hidden = true;
       m.className = 'msg good'; m.textContent = 'Saved! ' + (cls.length ? cls.length + ' password' + (cls.length === 1 ? '' : 's') + ' saved' : 'No passwords yet, so only you can open buttons') + (shares.length ? ', and your ' + shares.length + ' teacher link' + (shares.length === 1 ? ' is' : 's are') + ' up to date' : '') + '.' + (n1 ? ' Use the new password from now on.' : '');
     } catch (err) { m.className = 'msg bad'; m.textContent = err.message; }
     $('#save').disabled = false;
