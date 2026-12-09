@@ -257,7 +257,7 @@
   var MODE_KEY = 'aslcool-chem-solcurves', mode = 'mix'; try { mode = localStorage.getItem(MODE_KEY) || 'mix'; } catch (e) {}
   var exN = 0, EX = [function () { return readProb('KNO3', 40); }, function () { return satProb('KCl', 50, 'un'); }, function () { return coolProb('KNO3', 50, 20); }, function () { return gasProb(); }, function () { return dilProb('M2'); }];
   C.ACT_SOLCURVES = {
-    id: 'solcurves', title: 'Solubility Curves & Dilution', icon: '📉', unit: [6],
+    id: 'solcurves', title: 'Solubility Curves & Dilution', icon: '📉', unit: [9],
     blurb: 'Read solubility curves, saturated or not, crystals on cooling, and dilution with M₁V₁ = M₂V₂.',
     top: '<div class="chips" id="scMode">' + [['mix', 'Mixed'], ['curve', 'Solubility curves'], ['dil', 'Dilution']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return EX[exN++ % EX.length](); },

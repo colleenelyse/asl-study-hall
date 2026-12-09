@@ -163,7 +163,7 @@
   var MODE_KEY = 'aslcool-chem-eqbasics', mode = 'mix'; try { mode = localStorage.getItem(MODE_KEY) || 'mix'; } catch (e) {}
   var exN = 0, EX = [function () { return countProb('Ca(OH)2', 3, 'H'); }, function () { return balProb(); }, function () { return wordProb(WORDS[0]); }, function () { return symProb(); }];
   C.ACT_EQBASICS = {
-    id: 'eqbasics', title: 'Equation Basics', icon: '🔢', unit: [5],
+    id: 'eqbasics', title: 'Equation Basics', icon: '🔢', unit: [8],
     blurb: 'Count atoms, check if mass is conserved, read the symbols, and turn word equations into formula equations.',
     top: '<div class="chips" id="ebMode">' + [['mix', 'Mixed'], ['count', 'Count atoms'], ['bal', 'Balanced or not?'], ['sym', 'Symbols'], ['word', 'Word equations']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return EX[exN++ % EX.length](); },

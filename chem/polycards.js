@@ -71,4 +71,5 @@
     fresh(); draw();
   };
   C.ION_LIST = IONS;
+  C.ION_CSS = css;
 })();

@@ -271,7 +271,7 @@
   C.pageBalance = function (stage, lvId, pz) {
     var lv = C.BAL_LEVELS.filter(function (l) { return l.id === lvId; })[0];
     if (!lv) {      /* the level list */
-      stage.innerHTML = '<div class="card"><a class="back" href="#/unit/5">← Unit 5</a><h2>⚖️ Balance It!</h2><p class="lead">Atoms are never made or destroyed in a reaction. Make the same atoms show up on both sides by changing <b>only the big numbers in front</b>.</p>' +
+      stage.innerHTML = '<div class="card"><a class="back" href="#/unit/8">← Unit 8</a><h2>⚖️ Balance It!</h2><p class="lead">Atoms are never made or destroyed in a reaction. Make the same atoms show up on both sides by changing <b>only the big numbers in front</b>.</p>' +
         '<div class="grid">' + C.BAL_LEVELS.map(function (l) {
           var t = 0, done = 0; l.eqs.forEach(function (e) { var s = C.stars(C.balId(l.id, e)); if (s !== null) { done++; t += s; } });
           return '<a class="tile" href="#/balance/' + l.id + '"><span class="ticon">' + l.icon + '</span><b>' + l.name + '</b><span class="tsub">' + esc(l.blurb) + '</span><span class="tprog">' + done + ' of ' + l.eqs.length + ' done · ★ ' + t + '</span></a>';

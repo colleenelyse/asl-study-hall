@@ -434,7 +434,7 @@
   var MODE_KEY = 'aslcool-chem-gases', mode = 'mix'; try { mode = localStorage.getItem(MODE_KEY) || 'mix'; } catch (e) {}
   var exN = 0, EX = [function () { return relProb(REL[0]); }, function () { return graphProb('inverse', 'pressure (y) and volume (x)'); }, function () { return calcProb('boyle'); }, function () { return calcProb('charles'); }, function () { return calcProb('comb'); }];
   C.ACT_GASES = {
-    id: 'gases', title: 'Gas Laws', icon: '🎈', unit: [9],
+    id: 'gases', title: 'Gas Laws', icon: '🎈', unit: [1],
     blurb: 'What gas particles do, direct or inverse from graphs and data tables, and Boyle, Charles, Gay-Lussac and combined gas law problems.',
     top: '<div class="chips" id="gaMode">' + [['mix', 'Mixed'], ['kmt', 'Gas particles'], ['rel', 'What happens?'], ['graph', 'Graphs'], ['data', 'Data tables'], ['calc', 'Calculations'], ['ideal', '⚡ PV = nRT'], ['stp', '⚡ STP (22.4 L)'], ['dal', '⚡ Partial pressures']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return EX[exN++ % EX.length](); },

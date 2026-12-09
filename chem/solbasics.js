@@ -303,7 +303,7 @@
   var MODE_KEY = 'aslcool-chem-solbasics', mode = 'mix'; try { mode = localStorage.getItem(MODE_KEY) || 'mix'; } catch (e) {}
   var exN = 0, EX = [function () { return ssProb(SS[0]); }, function () { return likeProb(SOL[0], SOLV[0]); }, function () { return likeProb(SOL[8], SOLV[0]); }, function () { return elProb(EL[0]); }, function () { return elProb(EL[7]); }, function () { return elProb(EL[9]); }];
   C.ACT_SOLBASICS = {
-    id: 'solbasics', title: 'Solution Basics', icon: '🥤', unit: [6],
+    id: 'solbasics', title: 'Solution Basics', icon: '🥤', unit: [9],
     blurb: 'Solute or solvent, like dissolves like, and strong, weak or nonelectrolytes.',
     top: '<div class="chips" id="sbMode">' + [['mix', 'Mixed'], ['ss', 'Solute & solvent'], ['like', 'Like dissolves like'], ['el', 'Electrolytes'], ['dis', 'Dissolving equation'], ['chrom', 'Chromatography'], ['fast', 'Dissolve faster']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return EX[exN++ % EX.length](); },

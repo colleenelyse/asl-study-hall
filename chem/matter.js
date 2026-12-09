@@ -120,7 +120,7 @@
   var MODE_KEY = 'aslcool-chem-matter', mode = 'mix'; try { mode = localStorage.getItem(MODE_KEY) || 'mix'; } catch (e) {}
   var exN = 0, EX = [function () { return drawProb('cmp'); }, function () { return drawProb('el'); }, function () { return drawProb('hetero'); }, function () { return wordProb(THINGS[12]); }];
   C.ACT_MATTER = {
-    id: 'matter', title: 'Matter Sorter', icon: '🧊', unit: [1], blurb: 'Element, compound, homogeneous or heterogeneous mixture: from particle drawings and everyday things.',
+    id: 'matter', title: 'Matter Sorter', icon: '🧊', unit: [5], blurb: 'Element, compound, homogeneous or heterogeneous mixture: from particle drawings and everyday things.',
     top: '<div class="chips" id="mtMode">' + [['mix', 'Mixed'], ['draw', 'Particle drawings'], ['word', 'Everyday things']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return EX[exN++ % EX.length](); },
     make: function () {

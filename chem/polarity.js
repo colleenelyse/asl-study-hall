@@ -191,7 +191,7 @@
   var exN = 0, EX = [function () { return bondProb(['H', 'Cl']); }, function () { return bondProb(['Na', 'Cl']); }, function () { return bondProb(['C', 'H']); }, function () { return compareProb([['O', 'H'], ['N', 'H']]); }];
   var EXM = ['CO2', 'H2O', 'CHCl3', 'CCl4'], exM = 0;
   C.ACT_POLARITY = {
-    id: 'polarity', title: 'Bond Polarity', icon: '🌓', unit: [3],
+    id: 'polarity', title: 'Bond Polarity', icon: '🌓', unit: [6],
     accelMake: function () { return molProb(); },
     blurb: 'Use electronegativity to decide if a bond is nonpolar, polar or ionic, and which end is δ−.',
     top: '<div class="chips" id="poMode">' + [['mix', 'Mixed'], ['bond', 'Name the bond'], ['compare', 'Which is more polar?'], ['mol', '⚡ Whole molecule']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',

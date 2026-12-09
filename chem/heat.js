@@ -245,7 +245,7 @@
   var exN = 0, EX = [function () { return flowProb(FLOW[0]); }, function () { return diagProb(); }, function () { return curveProb(SEG[1]); }, function () { return qProb('q'); }];
   function pickMode(m) { return m === 'diag' ? diagProb() : m === 'flow' ? flowProb() : m === 'curve' ? curveProb() : m === 'q' ? (Math.random() < 0.2 ? cmpProb() : qProb()) : flowProb(); }
   C.ACT_HEAT = {
-    id: 'heat', title: 'Heat & Energy', icon: '🌡️', unit: [7],
+    id: 'heat', title: 'Heat & Energy', icon: '🌡️', unit: [2, 10],
     blurb: 'Read energy diagrams, follow heat from hot to cold, read the heating curve, and use q = m·c·ΔT.',
     top: '<div class="chips" id="htMode">' + [['mix', 'Mixed'], ['flow', 'Which way does heat flow?'], ['diag', 'Energy diagrams'], ['curve', 'Heating curve'], ['q', 'q = m·c·ΔT']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return EX[exN++ % EX.length](); },

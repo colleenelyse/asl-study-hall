@@ -419,7 +419,7 @@
   var MODE_KEY = 'aslcool-chem-stoich', mode = 'mix'; try { mode = localStorage.getItem(MODE_KEY) || 'mix'; } catch (e) {}
   var exN = 0, EX = [function () { return molProb('N2 + H2 -> NH3', 0, 2, 3); }, function () { return ggProb('H2 + O2 -> H2O', 0, 2, 8); }, function () { return pyProb(50, 42.5); }, function () { return thProb(THERMO[0], false); }];
   C.ACT_STOICH = {
-    id: 'stoich', title: 'Stoichiometry', icon: '🌉', unit: [7],
+    id: 'stoich', title: 'Stoichiometry', icon: '🌉', unit: [10],
     blurb: 'Mole ratios, the grams → moles → moles → grams bridge, percent yield, and endothermic or exothermic.',
     top: '<div class="chips" id="stMode">' + [['mix', 'Mixed'], ['mol', 'Mole to mole'], ['gg', 'Grams to grams'], ['py', 'Percent yield'], ['th', 'Endo or exo'], ['heat', 'Heat (kJ)'], ['lim', '⚡ Limiting reactant']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return EX[exN++ % EX.length](); },

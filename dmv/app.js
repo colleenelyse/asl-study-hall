@@ -114,6 +114,7 @@
       T('#/teen', '🧑‍🎓', 'Teen driver rules', 'What you can and can’t do with a permit') +
       T('#/log', '🗒️', 'Practice driving log', 'Track your hours and print it for a parent') +
       T('#/bring', '🎒', 'What to bring', 'Checklist for your Secretary of State visit') +
+      '<a class="tool" href="rules-of-the-road-2026.pdf" download="Illinois Rules of the Road 2026.pdf" target="_blank" rel="noopener" style="text-decoration:none"><b>📕 Rules of the Road book</b><span>Download the official 2026 handbook (PDF)</span></a>' +
       T('#/ready', '🏅', 'My certificate', r.ready ? 'You earned it!' : 'Unlocks when you’re ready') +
       '</div></div>';
     main.innerHTML = h;

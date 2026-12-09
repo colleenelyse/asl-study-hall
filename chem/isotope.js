@@ -127,7 +127,7 @@
 
   var exN = 0, EXAMPLES = [function () { return make('name', BYZ[6], 14, 0); }, function () { return make('symbol', BYZ[12], 24, 2); }, function () { return make('pne', BYZ[17], 35, -1); }];
   C.ACT_ISOTOPE = {
-    id: 'isotope', title: 'Atom & Isotope Table', icon: '⚛️', unit: [1, 2], blurb: 'Protons, neutrons, electrons, mass number and isotope symbols, one box at a time. Includes ions.',
+    id: 'isotope', title: 'Atom & Isotope Table', icon: '⚛️', unit: [3, 4], blurb: 'Protons, neutrons, electrons, mass number and isotope symbols, one box at a time. Includes ions.',
     example: function () { return EXAMPLES[exN++ % EXAMPLES.length](); },
     make: function () {
       var kind = C.pick(['name', 'symbol', 'symbol', 'pne']), e = C.pick(Math.random() < 0.8 ? EL.slice(0, 20) : EL), A = C.pick(e[3]), q = 0;

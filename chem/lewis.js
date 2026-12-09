@@ -126,6 +126,64 @@
       '<text x="' + cx + '" y="' + (H - 5) + '" text-anchor="middle" font-size="12.5" font-weight="800" fill="#f5c537" font-family="system-ui,sans-serif">→ ' + shape.toLowerCase() + ', ' + ANGLE[shape] + '</text>';
     return '<div class="art center"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width:100%;height:auto" role="img" aria-label="Electron groups spreading out into a ' + shape + ' shape">' + h + '</svg></div>';
   }
+  /* polar or nonpolar, acted out as a tug of war: each bond gets an arrow toward the atom that pulls harder
+     (bigger electronegativity; longer = bigger difference), and each lone pair on the center pulls too (yellow).
+     Then copies of all the arrows line up tip to tail on the right: if they end where they started, the pulls
+     cancel (nonpolar); if not, the red net arrow shows the lopsided pull (polar). 10 s loop. */
+  function polPic(m, I) {
+    var W = 320, H = 240, Dur = 10, h = '', cx = 92, cy = 120, L = 60, S = 34, LPV = 0.5;
+    function k(t) { return (Math.max(0, Math.min(Dur, t)) / Dur).toFixed(4); }
+    function win(a1, b1) { return '<animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="' + [0, a1, a1 + 0.25, b1 - 0.25, b1, Dur].map(k).join(';') + '" dur="' + Dur + 's" repeatCount="indefinite"/>'; }
+    var T = ' text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800"';
+    var AT = { Linear: [0, 180], Bent: [38, 142], 'Trigonal planar': [-90, 30, 150], 'Trigonal pyramidal': [35, 90, 145], Tetrahedral: [-45, 45, 135, 225] };
+    var LPA = { Bent: [-60, -120], 'Trigonal pyramidal': [-90] };
+    var en = function (s) { return C.ptBy[s].en; }, rad = function (a) { return a * Math.PI / 180; };
+    var vecs = [];
+    function arrow(x1, y1, x2, y2, col, w) {
+      var a = Math.atan2(y2 - y1, x2 - x1), hx = x2 - Math.cos(a) * 7, hy = y2 - Math.sin(a) * 7;
+      return '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + hx.toFixed(1) + '" y2="' + hy.toFixed(1) + '" stroke="' + col + '" stroke-width="' + w + '" stroke-linecap="round"/>' +
+        '<path d="M' + x2.toFixed(1) + ' ' + y2.toFixed(1) + ' L' + (hx - Math.sin(a) * 5).toFixed(1) + ' ' + (hy + Math.cos(a) * 5).toFixed(1) + ' L' + (hx + Math.sin(a) * 5).toFixed(1) + ' ' + (hy - Math.cos(a) * 5).toFixed(1) + ' Z" fill="' + col + '"/>';
+    }
+    var ang = AT[I.shape];
+    /* bonds and outer atoms */
+    m[3].forEach(function (o, i) {
+      var a = rad(ang[i]), ux = Math.cos(a), uy = Math.sin(a), x = cx + ux * L, y = cy + uy * L;
+      for (var j = 0; j < o[1]; j++) { var off = (j - (o[1] - 1) / 2) * 5; h += '<line x1="' + (cx - uy * off).toFixed(1) + '" y1="' + (cy + ux * off).toFixed(1) + '" x2="' + (x - uy * off).toFixed(1) + '" y2="' + (y + ux * off).toFixed(1) + '" stroke="#c7cbe6" stroke-width="3"/>'; }
+      h += C.ball(o[0], x, y, o[0] === 'H' ? 11 : 15, true);
+      var d = en(o[0]) - en(m[2]), len = Math.abs(d) * S, sgn = d >= 0 ? 1 : -1;
+      vecs.push([ux * sgn * len, uy * sgn * len, '#4ab0f5']);
+      if (len > 2) {
+        var mx = cx + ux * L * 0.5 - uy * 13, my = cy + uy * L * 0.5 + ux * 13, sx = mx - ux * sgn * len / 2, sy = my - uy * sgn * len / 2;
+        h += '<g opacity="0">' + win(0.6 + i * 0.4, Dur - 0.3) + arrow(sx, sy, sx + ux * sgn * len, sy + uy * sgn * len, '#4ab0f5', 3) + '</g>';
+      }
+    });
+    (LPA[I.shape] || []).forEach(function (deg, i) {
+      var a = rad(deg), ux = Math.cos(a), uy = Math.sin(a), px = cx + ux * 30, py = cy + uy * 30;
+      h += '<ellipse cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" rx="9" ry="14" transform="rotate(' + (deg + 90) + ' ' + px.toFixed(1) + ' ' + py.toFixed(1) + ')" fill="rgba(245,197,55,.28)" stroke="#f5c537" stroke-dasharray="3 2"/>' +
+        '<circle cx="' + (px - uy * 4).toFixed(1) + '" cy="' + (py + ux * 4).toFixed(1) + '" r="2.6" fill="#f5c537"/><circle cx="' + (px + uy * 4).toFixed(1) + '" cy="' + (py - ux * 4).toFixed(1) + '" r="2.6" fill="#f5c537"/>';
+      vecs.push([ux * LPV * S, uy * LPV * S, '#f5c537']);
+      h += '<g opacity="0">' + win(2.2 + i * 0.3, Dur - 0.3) + arrow(px + ux * 14, py + uy * 14, px + ux * (14 + LPV * S), py + uy * (14 + LPV * S), '#f5c537', 3) + '</g>';
+    });
+    h += C.ball(m[2], cx, cy, 18, true);
+    /* tip to tail on the right */
+    var ext = vecs.reduce(function (a, v) { return a + Math.hypot(v[0], v[1]); }, 0), sc = Math.max(1, Math.min(2.2, 120 / Math.max(1, ext * 0.75)));
+    vecs = vecs.map(function (v) { return [v[0] * sc, v[1] * sc, v[2]]; });
+    var pts = [[0, 0]]; vecs.forEach(function (v) { var p = pts[pts.length - 1]; pts.push([p[0] + v[0], p[1] + v[1]]); });
+    var xs = pts.map(function (p) { return p[0]; }), ys = pts.map(function (p) { return p[1]; }), bx = 250 - (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2, by = 128 - (Math.min.apply(null, ys) + Math.max.apply(null, ys)) / 2;
+    h += '<line x1="186" y1="44" x2="186" y2="200" stroke="#353a62" stroke-width="1.5"/><text x="252" y="48" font-size="11.5" fill="#a4aaca"' + T + ' opacity="0">' + win(3.3, Dur - 0.3) + 'Add up the pulls</text>';
+    vecs.forEach(function (v, i) {
+      var p = pts[i], q = pts[i + 1], t0 = 3.6 + i * 0.45;
+      var lin = I.shape === 'Linear' && i % 2 ? 7 : 0;
+      if (Math.abs(v[0]) + Math.abs(v[1]) > 2) h += '<g opacity="0">' + win(t0, Dur - 0.3) + arrow(bx + p[0], by + p[1] + lin, bx + q[0], by + q[1] + lin, v[2], 2.5) + '</g>';
+    });
+    var end = pts[pts.length - 1], net = Math.hypot(end[0], end[1]), tN = 3.6 + vecs.length * 0.45 + 0.3;
+    h += '<circle cx="' + bx.toFixed(1) + '" cy="' + by.toFixed(1) + '" r="3.5" fill="#eef0fa" opacity="0">' + win(3.5, Dur - 0.3) + '</circle>';
+    if (I.polar && net > 3) h += '<g opacity="0">' + win(tN, Dur - 0.3) + arrow(bx, by, bx + end[0], by + end[1], '#f2668b', 4.5) + '</g>';
+    else h += '<circle cx="' + bx.toFixed(1) + '" cy="' + by.toFixed(1) + '" r="9" fill="none" stroke="#3ecf8e" stroke-width="2.5" opacity="0">' + win(tN, Dur - 0.3) + '</circle>';
+    h += '<text x="' + W / 2 + '" y="18" font-size="12.5" fill="#eef0fa"' + T + '>Tug of war: arrows point to the stronger pull</text>' +
+      '<text x="' + W / 2 + '" y="' + (H - 8) + '" font-size="13" fill="' + (I.polar ? '#f2668b' : '#3ecf8e') + '"' + T + ' opacity="0">' + win(tN + 0.3, Dur - 0.3) + (I.polar ? 'The pulls don’t cancel → polar' : 'Back to the start: the pulls cancel → nonpolar') + '</text>';
+    return '<div class="art center"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width:100%;height:auto" role="img" aria-label="' + (I.polar ? 'Polar' : 'Nonpolar') + ': adding up the pulls">' + h + '</svg></div>';
+  }
   var uid = 0;
   function prob(m) {
     var I = info(m), id = 'lw' + (++uid), lpWord = function (k) { return k + ' lone pair' + (k === 1 ? '' : 's'); };
@@ -163,7 +221,7 @@
           hint: 'Nonpolar: no lone pairs on the center AND all outer atoms the same (the pulls cancel). Otherwise, polar.',
           why: I.polar ? (m[4] ? 'The lone pair' + (m[4] > 1 ? 's' : '') + ' on ' + m[2] + ' make' + (m[4] > 1 ? '' : 's') + ' it lopsided, so the pulls don’t cancel → <b>polar</b>.' : 'The outer atoms are different (' + outerNames.join(', ') + '), so the pulls don’t cancel → <b>polar</b>.') : 'All outer atoms are the same and evenly spread, so the pulls cancel → <b>nonpolar</b>.' }
       ],
-      done: '<div class="final">' + C.fmt(m[0]) + ': ' + I.shape.toLowerCase() + ', ' + (I.polar ? 'polar' : 'nonpolar') + '</div>'
+      done: '<div class="final">' + C.fmt(m[0]) + ': ' + I.shape.toLowerCase() + ', ' + (I.polar ? 'polar' : 'nonpolar') + '</div>' + polPic(m, I)
     };
   }
   /* ---------- Accel 3.2: expanded octets (5 and 6 electron groups) ---------- */
@@ -215,7 +273,7 @@
   C.LEWIS = { MOLS: MOLS, model: model, shapeOf: shapeOf };
   var exN = 0, EX = ['H2O', 'CO2', 'NH3', 'CH4'];
   C.ACT_LEWIS = {
-    id: 'lewis', title: 'Lewis Structures & Shapes', icon: '🔗', unit: [3], blurb: 'Count electrons, draw the Lewis structure, then find the shape and polarity.',
+    id: 'lewis', title: 'Lewis Structures & Shapes', icon: '🔗', unit: [6], blurb: 'Count electrons, draw the Lewis structure, then find the shape and polarity.',
     top: '<div class="chips" id="lwMode">' + [['oct', 'Octet (up to 4 groups)'], ['exp', '⚡ Expanded octets (5–6 groups)'], ['both', 'Both']].map(function (m) { return '<button class="chipbtn' + (m[0] === lmode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { if (lmode === 'exp') return expProb(EXP[[2, 10, 3][exN++ % 3]]); var f = EX[exN++ % EX.length]; return prob(MOLS.filter(function (m) { return m[0] === f; })[0]); },
     make: function () { var m = lmode === 'both' ? C.pick(['oct', 'oct', 'exp']) : lmode; return m === 'exp' ? expProb() : prob(C.pick(MOLS)); },

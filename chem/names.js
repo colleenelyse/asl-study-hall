@@ -229,7 +229,7 @@
     function () { return covalent('toF', false, ['N', 2, 'O', 4]); },
     function () { return covalent('toN', false, ['P', 1, 'Cl', 5]); }];
   C.ACT_NAMES = {
-    id: 'names', title: 'Formula & Name Builder', icon: '🧪', unit: [3, 4], blurb: 'Ionic and covalent compounds: name → formula and formula → name.',
+    id: 'names', title: 'Formula & Name Builder', icon: '🧪', unit: [6, 7], blurb: 'Ionic and covalent compounds: name → formula and formula → name.',
     accelMake: function () { return ionic(Math.random() < 0.5 ? 'toF' : 'toN', false, true); },
     top: '<div class="chips" id="nmMode">' + [['mix', 'Mixed (tell ionic from covalent)'], ['ion', 'Ionic only (4.1)'], ['cov', 'Covalent only (3.1)'], ['acc', '⚡ More ions: -ite, acetate, chlorate, Mn, Cr']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return EXAMPLES[exN++ % EXAMPLES.length](); },

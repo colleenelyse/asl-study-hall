@@ -118,7 +118,7 @@
   var MODE_KEY = 'aslcool-chem-avgmass', mode = 'mix'; try { mode = localStorage.getItem(MODE_KEY) || 'mix'; } catch (x) {}
   var exN = 0, EX = [function () { return calcProb('Cl', REAL.Cl); }, function () { return calcProb('Mg', REAL.Mg); }, function () { return missProb('Cu'); }];
   C.ACT_AVGMASS = {
-    id: 'avgmass', title: 'Average Atomic Mass', icon: '⚖️', unit: [1], accel: true,
+    id: 'avgmass', title: 'Average Atomic Mass', icon: '⚖️', unit: [3], accel: true,
     blurb: 'Why the periodic table says 35.45 for chlorine: a weighted average of its isotopes.',
     top: '<div class="chips" id="amMode">' + [['mix', 'Mixed'], ['calc', 'Find the average'], ['miss', 'Find the percent']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return EX[exN++ % EX.length](); },

@@ -202,7 +202,7 @@
   var MODE_KEY = 'aslcool-chem-trends', mode = 'mix'; try { mode = localStorage.getItem(MODE_KEY) || 'mix'; } catch (e) {}
   var exN = 0, EX = [function () { return prob('rad', 'across', ['Na', 'P', 'Cl']); }, function () { return prob('en', 'down', ['F', 'Cl', 'I']); }, function () { return prob('ie', 'across', ['Li', 'C', 'F']); }, function () { return reactProb('down', ['Li', 'Na', 'K']); }, function () { return reactProb('down', ['F', 'Cl', 'Br']); }];
   C.ACT_TRENDS = {
-    id: 'trends', title: 'Trend Ranker', icon: '📈', unit: [2], blurb: 'Rank elements by atomic radius, electronegativity, ionization energy or reactivity, and say why.',
+    id: 'trends', title: 'Trend Ranker', icon: '📈', unit: [4], blurb: 'Rank elements by atomic radius, electronegativity, ionization energy or reactivity, and say why.',
     accelMake: function () { return replProb(); },
     top: '<div class="chips" id="trMode">' + [['mix', 'Mixed'], ['rad', 'Atomic radius'], ['en', 'Electronegativity'], ['ie', 'Ionization energy'], ['react', 'Reactivity'], ['repl', '⚡ Best replacement']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return mode === 'repl' ? replProb(FAMS[2], 2, true) : EX[exN++ % EX.length](); },

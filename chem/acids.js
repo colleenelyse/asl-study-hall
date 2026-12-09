@@ -205,7 +205,7 @@
   var MODE_KEY = 'aslcool-chem-acids', mode = 'mix'; try { mode = localStorage.getItem(MODE_KEY) || 'mix'; } catch (e) {}
   var exN = 0, EX = [function () { return propProb(PROPS[3]); }, function () { return formProb(FORMS[0]); }, function () { return swProb(SW[3]); }, function () { return neutProb(ACIDS[0], BASES[0]); }, function () { return neutProb(ACIDS[2], BASES[1]); }, function () { return titProb(0.1, 25, null); }];
   C.ACT_ACIDS = {
-    id: 'acids', title: 'Acids & Bases', icon: '🍋', unit: [8],
+    id: 'acids', title: 'Acids & Bases', icon: '🍋', unit: [11],
     blurb: 'Acid or base, strong vs. weak and concentrated vs. dilute, neutralization and titration.',
     top: '<div class="chips" id="abMode">' + [['mix', 'Mixed'], ['ab', 'Acid or base?'], ['sw', 'Strong or weak'], ['neut', 'Neutralization'], ['tit', 'Titration'], ['conj', '⚡ Conjugate pairs']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return EX[exN++ % EX.length](); },

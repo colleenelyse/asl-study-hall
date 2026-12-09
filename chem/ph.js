@@ -153,7 +153,7 @@
   var MODE_KEY = 'aslcool-chem-ph', mode = 'mix'; try { mode = localStorage.getItem(MODE_KEY) || 'mix'; } catch (e) {}
   var exN = 0, EX = [function () { return fromH(1e-3); }, function () { return fromH(2.5e-5); }, function () { return fromOH(1e-4); }, function () { return toH(4); }];
   C.ACT_PH = {
-    id: 'ph', title: 'pH & pOH', icon: '🌈', unit: [8],
+    id: 'ph', title: 'pH & pOH', icon: '🌈', unit: [11],
     blurb: 'pH from [H⁺], pOH from [OH⁻], pH + pOH = 14, back to [H⁺], and the pH scale.',
     top: '<div class="chips" id="phMode">' + [['mix', 'Mixed'], ['h', 'From [H⁺]'], ['oh', 'From [OH⁻]'], ['back', 'pH → [H⁺]'], ['cmp', 'pH scale']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return EX[exN++ % EX.length](); },

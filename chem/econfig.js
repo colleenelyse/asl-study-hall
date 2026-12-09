@@ -246,7 +246,7 @@
   var MODE_KEY = 'aslcool-chem-econfig', mode = 'mix'; try { mode = localStorage.getItem(MODE_KEY) || 'mix'; } catch (x) {}
   var exN = 0, EX = [function () { return atomProb(15); }, function () { return atomProb(26); }, function () { return ionProb('Mg'); }, function () { return ionProb('Cl'); }, function () { return breakProb('4p', 2); }, function () { return whichProb('P'); }];
   C.ACT_ECONFIG = {
-    id: 'econfig', title: 'Electron Configurations', icon: '🪜', unit: [2], accel: true,
+    id: 'econfig', title: 'Electron Configurations', icon: '🪜', unit: [4], accel: true,
     blurb: 'Fill 1s, 2s, 2p … in order, read it off the table, write the noble gas shorthand, do ions, and see why flames glow colors.',
     top: '<div class="chips" id="ecMode">' + [['mix', 'Mixed'], ['atom', 'Atoms'], ['ion', 'Ions'], ['break', 'Break it down'], ['which', 'Which ion?'], ['flame', 'Flame tests']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return mode === 'flame' ? [function () { return glowProb('Na'); }, function () { return flameProb(FLAME[5]); }, colorProb][exN++ % 3]() : EX[exN++ % EX.length](); },

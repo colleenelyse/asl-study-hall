@@ -235,7 +235,7 @@
   var MODE_KEY = 'aslcool-chem-bonds', mode = 'mix'; try { mode = localStorage.getItem(MODE_KEY) || 'mix'; } catch (e) {}
   var exN = 0, EX = [function () { return formulaProb(SUBS[0]); }, function () { return labProb('c'); }, function () { return picProb('m'); }];
   C.ACT_BONDS = {
-    id: 'bonds', title: 'Bond Type Detective', icon: '🔍', unit: [4], blurb: 'Ionic, covalent or metallic? Decide from the formula, from lab clues, or from a particle picture.',
+    id: 'bonds', title: 'Bond Type Detective', icon: '🔍', unit: [7], blurb: 'Ionic, covalent or metallic? Decide from the formula, from lab clues, or from a particle picture.',
     accelMake: function () { return C.pick(MODELQ)(); },
     top: '<div class="chips" id="bdMode">' + [['mix', 'Mixed'], ['f', 'From the formula'], ['lab', 'Lab clues'], ['pic', 'Particle pictures'], ['model', '⚡ Explain with the model']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return mode === 'model' ? MODELQ[exN++ % MODELQ.length]() : EX[exN++ % EX.length](); },

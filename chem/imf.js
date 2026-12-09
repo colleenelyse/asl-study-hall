@@ -256,7 +256,7 @@
   var MODE_KEY = 'aslcool-chem-imf', mode = 'mix'; try { mode = localStorage.getItem(MODE_KEY) || 'mix'; } catch (e) {}
   var exN = 0, EX = [function () { return classProb('H2O'); }, function () { return classProb('CO2'); }, function () { return classProb('CH2O'); }, function () { return compareProb(['NH3', 'CH4'], 0); }, function () { return compareProb(['I2', 'F2'], 1); }];
   C.ACT_IMF = {
-    id: 'imf', title: 'Intermolecular Forces', icon: '💧', unit: [3],
+    id: 'imf', title: 'Intermolecular Forces', icon: '💧', unit: [6],
     accelMake: function () { return Math.random() < 0.6 ? liqProb() : conceptProb(); },
     blurb: 'Find the strongest force between molecules, then predict boiling point, evaporation and surface tension.',
     top: '<div class="chips" id="imMode">' + [['mix', 'Mixed'], ['class', 'Name the force'], ['compare', 'Compare two'], ['liq', '⚡ Liquids'], ['stick', '⚡ Cohesion & adhesion']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',

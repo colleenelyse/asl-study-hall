@@ -249,7 +249,7 @@
   var MODE_KEY = 'aslcool-chem-physchem', mode = 'mix'; try { mode = localStorage.getItem(MODE_KEY) || 'mix'; } catch (e) {}
   var exN = 0, EX = [function () { return changeProb(CHANGES[14]); }, function () { return picProb(PICS[4]); }, function () { return propProb(PROPS[12]); }, function () { return changeProb(CHANGES[0]); }];
   C.ACT_PHYSCHEM = {
-    id: 'physchem', title: 'Physical or Chemical?', icon: '🔥', unit: [1], blurb: 'Changes and properties: is something new made? Everyday examples and particle drawings.',
+    id: 'physchem', title: 'Physical or Chemical?', icon: '🔥', unit: [5], blurb: 'Changes and properties: is something new made? Everyday examples and particle drawings.',
     top: '<div class="chips" id="pcMode">' + [['mix', 'Mixed'], ['chg', 'Changes'], ['prop', 'Properties'], ['pic', 'Particle drawings']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return EX[exN++ % EX.length](); },
     make: function () {

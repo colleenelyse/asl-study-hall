@@ -208,7 +208,7 @@
   var MODE_KEY = 'aslcool-chem-coulomb', mode = 'mix'; try { mode = localStorage.getItem(MODE_KEY) || 'mix'; } catch (x) {}
   var exN = 0, EX = [function () { return atomProb('Na', 'K'); }, function () { return pairProb(['Na', 'Cl'], ['Mg', 'O']); }, function () { return calcProb(1, 1, 2); }, function () { return atomProb('Na', 'Cl'); }];
   C.ACT_COULOMB = {
-    id: 'coulomb', title: 'Coulomb’s Law', icon: '🧲', unit: [2, 4], accel: true,
+    id: 'coulomb', title: 'Coulomb’s Law', icon: '🧲', unit: [4, 7], accel: true,
     blurb: 'Bigger charges pull harder, farther apart pulls less. Use it to explain trends, reactivity and melting points.',
     top: '<div class="chips" id="coMode">' + [['mix', 'Mixed'], ['atom', 'Inside the atom'], ['pair', 'Ion pairs'], ['calc', 'Change q or d']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return EX[exN++ % EX.length](); },

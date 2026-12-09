@@ -107,7 +107,7 @@
   }
   var exN = 0, EX = [['syn', 'H2 + O2 -> H2O'], ['dec', 'CaCO3 -> CaO + CO2'], ['sr', 'Zn + HCl -> ZnCl2 + H2'], ['dr', 'AgNO3 + NaCl -> AgCl + NaNO3'], ['com', 'CH4 + O2 -> CO2 + H2O']];
   C.ACT_RXTYPES = {
-    id: 'rxtypes', title: 'Reaction Types', icon: '🧩', unit: [5],
+    id: 'rxtypes', title: 'Reaction Types', icon: '🧩', unit: [8],
     blurb: 'Synthesis, decomposition, single replacement, double replacement or combustion? Count, find the clue, name it.',
     example: function () { return prob(EX[exN++ % EX.length]); },
     make: function () { return prob(); },

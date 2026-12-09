@@ -116,7 +116,7 @@
   var MODE_KEY = 'aslcool-chem-classify', mode = 'mix'; try { mode = localStorage.getItem(MODE_KEY) || 'mix'; } catch (e) {}
   var exN = 0, EX = [function () { return locProb('Ca'); }, function () { return locProb('Cl'); }, function () { return propProb(PROPS[6]); }];
   C.ACT_CLASSIFY = {
-    id: 'classify', title: 'Element Classifier', icon: '🗺️', unit: [2], blurb: 'Metal, nonmetal or metalloid? Period, group, family, valence electrons and ion charge from where it sits.',
+    id: 'classify', title: 'Element Classifier', icon: '🗺️', unit: [4], blurb: 'Metal, nonmetal or metalloid? Period, group, family, valence electrons and ion charge from where it sits.',
     top: '<div class="chips" id="clMode">' + [['mix', 'Mixed'], ['loc', 'From the table'], ['prop', 'From properties']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return EX[exN++ % EX.length](); },
     make: function () { var m = mode === 'mix' ? C.pick(['loc', 'loc', 'loc', 'prop']) : mode; return m === 'loc' ? locProb(C.pick(POOL)) : propProb(C.pick(PROPS)); },

@@ -471,7 +471,7 @@
   var MODE_KEY = 'aslcool-chem-moles', mode = 'mix'; try { mode = localStorage.getItem(MODE_KEY) || 'mix'; } catch (e) {}
   var exN = 0, EX = [function () { return mmProb('H2O'); }, function () { return mmProb('Ca(OH)2'); }, function () { return gmProb('NaCl', 29.2, true); }, function () { return gmProb('CO2', 2, false); }, function () { return mProb('NaOH', 20, 500); }];
   C.ACT_MOLES = {
-    id: 'moles', title: 'Molar Mass & Moles', icon: '🧮', unit: [6],
+    id: 'moles', title: 'Molar Mass & Moles', icon: '🧮', unit: [9],
     blurb: 'Find molar mass from the periodic table, change grams ⇄ moles, and find molarity.',
     top: '<div class="chips" id="moMode">' + [['mix', 'Mixed'], ['mole', 'What is a mole?'], ['mm', 'Molar mass'], ['gm', 'Grams ⇄ moles'], ['m', 'Molarity'], ['make', 'Make a solution'], ['pct', '⚡ Percent composition'], ['emp', '⚡ Empirical formula']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return EX[exN++ % EX.length](); },

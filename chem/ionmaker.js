@@ -64,7 +64,7 @@
   }
   var exN = 0, EXS = ['Na', 'Cl', 'Mg', 'O'];
   C.ACT_IONMAKER = {
-    id: 'ionmaker', title: 'Ion Maker', icon: '⚡', unit: [2], blurb: 'Add or take away electrons until the outer ring is full. Then find the charge and name the ion.',
+    id: 'ionmaker', title: 'Ion Maker', icon: '⚡', unit: [4], blurb: 'Add or take away electrons until the outer ring is full. Then find the charge and name the ion.',
     example: function () { var s = EXS[exN++ % EXS.length]; return prob(ELS.filter(function (x) { return x[0] === s; })[0]); },
     make: function () { return prob(C.pick(ELS)); },
     ref: '<details class="card help"><summary>Cheat sheet: making ions</summary><ul>' +
