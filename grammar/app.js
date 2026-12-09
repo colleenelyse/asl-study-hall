@@ -417,13 +417,56 @@
   var BINHINT = { coord: 'FANBOYS words (for, and, nor, but, or, yet, so) join two complete sentences with a comma before them.', sub: 'A subordinating conjunction starts a part that can’t stand alone (because, when, if…).', adv: 'A transitional adverb (however, therefore…) needs a semicolon or a period before it.' };
   Object.keys(TTYPE).forEach(function (k) { BINHINT[k] = TTYPE[k][1] + ' words ' + TTYPE[k][2] + '.'; });
   var TAPHINT = { find: 'Ask: who or what does the highlighted word mean? Look back for that noun.', appnoun: 'Which noun sits right next to the highlighted words and means the same thing?', conj: 'Find the word that starts the part that can’t stand alone (like because, when, if, although).', appfind: 'Look for words right next to a noun that give it another name.' };
-  var R = { mc: renderMC, sort: renderSort, stype: renderSType, tap: renderTap, clause: renderClause, gaps: renderGaps };
+  /* ---------- build a paragraph: put the sentences in order (2026-12-09) ---------- */
+  var ROLE = { topic: 'Topic sentence', detail: 'Supporting detail', step: 'Step / event', closing: 'Closing sentence' };
+  function renderOrder(Q, box, done, ctl) {
+    var it = Q.item, parts = it[1], ordered = !!it[2], n = parts.length, placed = [], pool = shuffle(parts.map(function (p, k) { return k; }));
+    function okAt(slot, k) { if (ordered) return k === slot; var r = parts[k][0]; return slot === 0 ? r === 'topic' : slot === n - 1 ? r === 'closing' : r !== 'topic' && r !== 'closing'; }
+    function draw() {
+      box.innerHTML = '<div class="qq">' + esc(it[0]) + '</div>' + sayBtn(it[0] + '. ' + parts.map(function (p) { return p[1]; }).join(' '), 'Read the sentences') +
+        '<ol class="oslots">' + parts.map(function (p, s) { return '<li class="oslot' + (placed[s] !== undefined ? ' full' : '') + '" data-s="' + s + '">' + (placed[s] !== undefined ? esc(parts[placed[s]][1]) : '<span class="small">' + (s === 0 ? 'Tap the first sentence' : '…') + '</span>') + '</li>'; }).join('') + '</ol>' +
+        '<div class="opool">' + pool.filter(function (k) { return placed.indexOf(k) < 0; }).map(function (k) { return '<button class="choice osent" data-k="' + k + '"><span>' + esc(parts[k][1]) + '</span></button>'; }).join('') + '</div>' +
+        '<div class="actions"><button class="btn primary" id="ochk"' + (placed.filter(function (x) { return x !== undefined; }).length < n ? ' disabled' : '') + '>Check my order</button></div>';
+      box.querySelectorAll('.osent').forEach(function (b) { b.onclick = function () { for (var s = 0; s < n; s++) if (placed[s] === undefined) { placed[s] = +b.getAttribute('data-k'); break; } draw(); }; });
+      box.querySelectorAll('.oslot.full').forEach(function (li) { li.onclick = function () { placed[+li.getAttribute('data-s')] = undefined; draw(); }; });
+      box.querySelector('#ochk').onclick = check;
+    }
+    function check() {
+      var bad = -1; for (var s = 0; s < n; s++) if (!okAt(s, placed[s])) { bad = s; break; }
+      if (bad >= 0 && ctl.first) {
+        var hint = bad === 0 ? 'The first sentence should be the <b>topic sentence</b>: the one that tells what the WHOLE paragraph is about.' : bad === n - 1 ? 'The last sentence should be the <b>closing sentence</b>: it wraps up the paragraph.' : 'Look at the transition words. They show the order: <b>First → Next → Then → Finally</b>.';
+        placed = []; draw(); return ctl.retry(hint);
+      }
+      box.querySelectorAll('.osent').forEach(function (b) { b.disabled = true; });
+      box.querySelector('#ochk').disabled = true;
+      box.querySelectorAll('.oslot').forEach(function (li, s) { li.classList.add(okAt(s, placed[s]) ? 'right' : 'wrong'); li.onclick = null; });
+      var right = '<ol class="oright">' + parts.map(function (p) { return '<li>' + esc(p[1]) + ' <i>' + ROLE[p[0]] + '</i></li>'; }).join('') + '</ol>';
+      var why = (ordered ? 'The transition words (First, Next, Then, Finally) and the time order tell you the order.' : 'Topic sentence first, supporting details in the middle (any order works there), closing sentence last.') + right;
+      if (bad < 0) done(true, why, it[0]); else done(false, 'Not quite the right order.<div class="rightans">✅ ' + why + '</div>', it[0]);
+    }
+    draw();
+  }
+  var BUILDQ = [
+    ['Build the paragraph about dogs.', [['topic', 'Dogs make great pets for busy families.'], ['detail', 'They are happy to see you no matter how long you were gone.'], ['detail', 'Many dogs learn simple routines, like when it is time for a walk.'], ['detail', 'A dog also gets the whole family outside and moving.'], ['closing', 'For a busy family, a dog can be the best kind of friend.']]],
+    ['Build the paragraph about grilled cheese.', [['topic', 'Making a grilled cheese sandwich is easy.'], ['step', 'First, butter one side of each slice of bread.'], ['step', 'Next, put cheese between the slices with the butter facing out.'], ['step', 'Then, cook it in a pan until both sides are golden.'], ['closing', 'Finally, let it cool for a minute so you don’t burn your mouth.']], true],
+    ['Build the paragraph about the library.', [['topic', 'Our town’s library is more than a place to borrow books.'], ['detail', 'It has free computers for anyone to use.'], ['detail', 'On Saturdays, it hosts game days and craft clubs.'], ['detail', 'Students can get homework help there every weekday afternoon.'], ['closing', 'The library is a place where everyone in town can learn and have fun.']]],
+    ['Build the paragraph about music in class.', [['topic', 'Students should be allowed to listen to music during independent work.'], ['detail', 'Calm music can block out distracting noise.'], ['detail', 'Many students say they focus better with headphones on.'], ['detail', 'Teachers could still ask students to take them off during lessons.'], ['closing', 'With a few simple rules, music could help students get more work done.']]],
+    ['Build the paragraph about bowling.', [['topic', 'Last Saturday turned into a disaster at the bowling alley.'], ['step', 'First, I tripped on my shoelace walking in.'], ['step', 'Then, my ball rolled backward and bumped my brother’s foot.'], ['step', 'After that, I bowled six gutter balls in a row.'], ['closing', 'By the end of the day, I decided bowling might not be my sport.']], true],
+    ['Build the paragraph about sleep.', [['topic', 'Sleep is important for teenagers.'], ['detail', 'Sleep helps your brain store what you learned that day.'], ['detail', 'Teens who get enough sleep often get sick less.'], ['detail', 'Good sleep also makes it easier to stay calm when things go wrong.'], ['closing', 'Getting enough sleep is one of the easiest ways to feel better every day.']]],
+    ['Build the paragraph about recycling.', [['topic', 'Recycling at school is easier than people think.'], ['detail', 'Blue bins are in every hallway.'], ['detail', 'Paper, plastic bottles and cans can all go in the same bin.'], ['detail', 'The student council empties the bins every Friday.'], ['closing', 'If everyone recycles just one thing a day, our school will throw away a lot less trash.']]],
+    ['Build the paragraph about planting a seed.', [['topic', 'Planting a seed takes only a few steps.'], ['step', 'First, fill a small cup with soil.'], ['step', 'Next, poke a hole about as deep as your fingertip.'], ['step', 'Then, drop in the seed and cover it with soil.'], ['closing', 'Finally, water it and set it in a sunny window.']], true],
+    ['Build the paragraph about the field trip.', [['topic', 'Our class field trip to the aquarium was full of surprises.'], ['step', 'When we arrived, a sea lion splashed the whole front row.'], ['step', 'Later, we got to touch a starfish in the tide pool.'], ['step', 'Right before we left, the bus got a flat tire.'], ['closing', 'It was the wettest, strangest and best field trip ever.']], true],
+    ['Build the paragraph about part-time jobs.', [['topic', 'A part-time job can teach teenagers important skills.'], ['detail', 'Workers learn to show up on time.'], ['detail', 'They practice talking politely with customers.'], ['detail', 'They also learn how to save and spend their own money.'], ['closing', 'These skills help long after the job is over.']]]
+  ];
+  var BUILDACT = { id: 'build', type: 'order', icon: '🧱', title: 'Build a paragraph', prompt: 'Tap the sentences in the right order. Tap a placed sentence to take it back.', items: BUILDQ };
+  var R = { order: renderOrder, mc: renderMC, sort: renderSort, stype: renderSType, tap: renderTap, clause: renderClause, gaps: renderGaps };
 
   function qLabel(Q) {
     var it = Q.item;
     if (Q.act.type === 'clause') return Q.item.split('|').map(function (p) { return p.replace(/^(IC|DC):/, ''); }).join('');
     if (Q.act.type === 'tap') return tapPlain(it[0]);
     if (Q.act.type === 'gaps') return it[0].replace(/\^/g, '');
+    if (Q.act.type === 'order') return it[0];
     if (Q.act.hl) return it[0].replace(/\[([^\]]+)\]/, '“$1”');
     if (Q.act.type === 'mc' && /^Which /.test(it[0])) return it[0] + ' (' + it[1] + ')';
     return it[0];
@@ -778,7 +821,7 @@
   }
   function mastered(key) { var b = best(key); return b !== undefined && b >= MASTER; }
   function masteryBadge(key) { return mastered(key) ? ico('nv-mastery', 'mbadge') : ''; }
-  var QUIZZES = [['pos', 'Parts of speech', '#posquiz'], ['punc', 'Punctuation', '#puncquiz'], ['mixups', 'Mix-ups', '#mixquiz'], ['more', 'More grammar rules', '#morequiz'], ['rw', 'Reading and writing words', '#rwquiz'], ['fig', 'Figurative language', '#figquiz']];
+  var QUIZZES = [['pos', 'Parts of speech', '#posquiz'], ['punc', 'Punctuation', '#puncquiz'], ['mixups', 'Mix-ups', '#mixquiz'], ['more', 'More grammar rules', '#morequiz'], ['rw', 'Reading and writing words', '#rwquiz'], ['fig', 'Figurative language', '#figquiz'], ['build', 'Build a paragraph', '#build']];
   var HARD = ['trans:punct', 'pron:fix', 'sent:clauses', 'sent:type', 'sent:comma', 'sent:combine', 'sent:runon', 'appo:ess', 'appo:commas', 'appo:dashes'];
   function challengeQs() {
     var pool = [];
@@ -875,7 +918,7 @@
   var STRATFOR = { 'trans:pick': ['both', 'meaning'], 'trans:types': ['meaning', 'clues'], 'trans:punct': ['rule', 'apart'], 'pron:find': ['clues', 'subject'], 'pron:agree': ['subject', 'slow'], 'pron:fix': ['subject', 'rule'], 'pron:read': ['clues', 'slow'],
     'sent:clauses': ['verb', 'clues'], 'sent:type': ['apart', 'verb'], 'sent:conj': ['clues', 'apart'], 'sent:comma': ['rule', 'apart'], 'sent:combine': ['meaning', 'both'], 'sent:runon': ['verb', 'apart'], 'sent:kind': ['rule', 'clues'],
     'appo:appfind': ['clues', 'meaning'], 'appo:appnoun': ['clues', 'subject'], 'appo:ess': ['meaning', 'rule'], 'appo:commas': ['aloud', 'rule'], 'appo:dashes': ['aloud', 'rule'],
-    'pos:pos': ['meaning', 'elim'], 'punc:punc': ['aloud', 'clues'], 'mixups:mix': ['both', 'rule'], 'more:more': ['subject', 'slow'], 'rw:rw': ['clues', 'elim'], 'fig:fig': ['clues', 'elim'] };
+    'pos:pos': ['meaning', 'elim'], 'punc:punc': ['aloud', 'clues'], 'mixups:mix': ['both', 'rule'], 'more:more': ['subject', 'slow'], 'rw:rw': ['clues', 'elim'], 'fig:fig': ['clues', 'elim'], 'rw:build': ['clues', 'apart'] };
   function stratFor(Q) { var k = STRATFOR[Q.skill.id + ':' + Q.act.id] || ['elim']; return k[Math.floor(Math.random() * k.length)]; }
   function stratChip(id) { var t = STRAT[id]; return '<div class="strat">' + ico(t[0], 'stimgsm') + '<span><b>Strategy: ' + t[1] + '</b><br>' + t[2] + '</span></div>'; }
   function stratPage() {
@@ -950,7 +993,7 @@
     function cards(g) { return '<div class="posgrid">' + RW.filter(function (r) { return r[0] === g; }).map(function (r) {
       return '<div class="card pos">' + ico(r[2], 'miximg') + '<div><h3 class="ch">' + r[3] + '</h3>' + sayBtn(r[3] + '. ' + plain(r[4]) + ' Example: ' + plain(r[5]), 'Read') + '<p class="small">' + r[4] + '</p><p class="small posrel">Example: ' + r[5] + '</p></div></div>'; }).join('') + '</div>'; }
     page(['#', 'All skills'], '<div class="card"><h2>' + ico('rd-main-idea', 'h2img') + 'Reading and writing words</h2><p class="lead">The words teachers use when you read a text or write an essay. Each one has an example, and the bottom of the page shows them working together in one short essay.</p>' +
-      '<div class="actions"><a class="btn primary" href="#rwquiz">🎯 Quiz me (10 questions)' + (b !== undefined ? ' · best ' + b + '%' : '') + '</a></div></div>' +
+      '<div class="actions"><a class="btn primary" href="#rwquiz">🎯 Quiz me (10 questions)' + (b !== undefined ? ' · best ' + b + '%' : '') + '</a><a class="btn" href="#build">' + ico('wr-paragraph-structure', 'btnimg') + 'Build a paragraph (5)' + (best('build') !== undefined ? ' · best ' + best('build') + '%' : '') + '</a></div></div>' +
       '<h3 class="ch" style="margin:16px 0 8px">📖 Reading words</h3>' + cards('read') + '<h3 class="ch" style="margin:16px 0 8px">✍️ Writing words</h3>' + cards('write') +
       '<div class="card"><h3 class="ch">' + ico('wr-paragraph-structure', 'h2img') + 'See it all in one short essay</h3>' + sayBtn(ESSAYTXT, 'Read the essay') + '<p>' + ESSAY.map(function (e) { return '<span class="rwpart" title="' + RWBY[e[0]][3] + '">' + esc(e[1]) + ' <i>' + RWBY[e[0]][3] + '</i></span>'; }).join(' ') + '</p></div>');
   }
@@ -1144,6 +1187,7 @@
     if (h[0] === 'challenge') { var goC = function () { run(challengeQs(), { mixed: true, noSecond: true, noFollow: true, title: '⛰️ Challenge round', key: 'challenge', back: ['#', 'All skills'], again: goC }); }; return goC(); }
     if (h[0] === 'morequiz') { var goR = function () { run(shuffle(MOREQ).slice(0, 10).map(function (it) { return q(MORESKILL, MOREACT, it); }), { title: '📏 More grammar', key: 'more', back: ['#more', 'More grammar rules'], again: goR }); }; return goR(); }
     if (h[0] === 'rw') return rwPage();
+    if (h[0] === 'build') { var goB = function () { run(shuffle(BUILDACT.items).slice(0, 5).map(function (it) { return q(RWSKILL, BUILDACT, it); }), { title: '🧱 Build a paragraph', key: 'build', noFollow: true, back: ['#rw', 'Reading and writing words'], again: goB }); }; return goB(); }
     if (h[0] === 'fig') return figPage();
     if (h[0] === 'figquiz') { var goF = function () { run(shuffle(FIGACT.items).slice(0, 10).map(function (it) { return q(FIGSKILL, FIGACT, it); }), { title: '🎭 Figurative language', key: 'fig', back: ['#fig', 'Figurative language'], again: goF }); }; return goF(); }
     if (h[0] === 'rwquiz') { var goRW = function () { run(shuffle(RWACT.items).slice(0, 10).map(function (it) { return q(RWSKILL, RWACT, it); }), { title: '📖 Reading and writing words', key: 'rw', back: ['#rw', 'Reading and writing words'], again: goRW }); }; return goRW(); }
