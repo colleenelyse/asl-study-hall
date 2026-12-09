@@ -36,6 +36,47 @@
     for (var p = 1; p <= 6; p++) ticks += '<text x="-4" y="' + ((p - 1) * cw + cw / 2 + 3) + '" text-anchor="end" font-size="7" fill="#a4aaca" font-family="system-ui,sans-serif">' + p + '</text>';
     return '<svg viewBox="-12 -10 ' + (18 * cw + 14) + ' ' + (6 * cw + 12) + '" width="' + (18 * cw + 14) * 1.5 + '" style="max-width:100%;height:auto" role="img" aria-label="Periodic table with ' + sym + ' highlighted">' + ticks + h + '</svg>';
   }
+  /* finding it, acted out: a yellow band counts DOWN the rows (period 1, 2, 3 …), then a band counts ACROSS the columns
+     (group 1, 2 …) and lands on the element; then every element of the same kind lights up and the staircase glows.
+     Same table as mini(). 10 s loop. */
+  function findPic(sym) {
+    var e = C.ptBy[sym], k = kind(sym), cw = 17, D = 10, h = '', W = 18 * cw, H6 = 6 * cw;
+    var sr = 0.45, r0 = 0.5, rEnd = r0 + e.per * sr, sc = Math.min(0.22, 2.8 / e.g), c0 = rEnd + 0.35, cEnd = c0 + e.g * sc, tK = cEnd + 0.9;
+    function k_(t) { return (Math.max(0, Math.min(D, t)) / D).toFixed(4); }
+    function an(attr, vals, ts) { return '<animate attributeName="' + attr + '" values="' + vals.join(';') + '" keyTimes="' + ts.map(k_).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/>'; }
+    function win(a, b) { return an('opacity', [0, 0, 1, 1, 0, 0], [0, a, a + 0.01, b - 0.01, b, D]); }
+    var KC = { Metal: '#4ab0f5', Nonmetal: '#4ade80', Metalloid: '#c084fc' };
+    C.PT.forEach(function (el) {
+      if (!el.g || el.per > 6) return;
+      var x = (el.g - 1) * cw, y = (el.per - 1) * cw, same = kind(el.s) === k, me = el.s === sym;
+      h += '<rect x="' + (x + 1) + '" y="' + (y + 1) + '" width="' + (cw - 2) + '" height="' + (cw - 2) + '" rx="2" fill="#2a2f57"/>';
+      if (same) h += '<rect x="' + (x + 1) + '" y="' + (y + 1) + '" width="' + (cw - 2) + '" height="' + (cw - 2) + '" rx="2" fill="' + KC[k] + '" opacity="0">' + an('opacity', [0, 0, 0.55, 0.55, 0], [0, tK, tK + 0.5, D - 0.3, D]) + '</rect>';
+      if (me) h += '<rect x="' + (x + 1) + '" y="' + (y + 1) + '" width="' + (cw - 2) + '" height="' + (cw - 2) + '" rx="2" fill="#f5c537" opacity="0">' + an('opacity', [0, 0, 1, 1, 0], [0, cEnd, cEnd + 0.15, D - 0.3, D]) + '</rect>' +
+        '<text x="' + (x + cw / 2) + '" y="' + (y + cw / 2 + 4) + '" text-anchor="middle" font-size="9" font-weight="800" fill="#1c1400" font-family="system-ui,sans-serif" opacity="0">' + an('opacity', [0, 0, 1, 1, 0], [0, cEnd, cEnd + 0.15, D - 0.3, D]) + sym + '</text>';
+    });
+    var st = [[12, 1], [12, 2], [13, 2], [13, 4], [14, 4], [14, 5], [15, 5], [15, 6]].map(function (p) { return p[0] * cw + ',' + p[1] * cw; }).join(' ');
+    h += '<polyline points="' + st + '" fill="none" stroke="#f2668b" stroke-width="2.5"/><polyline points="' + st + '" fill="none" stroke="#f2668b" stroke-width="7" stroke-opacity=".45" opacity="0">' + an('opacity', [0, 0, 1, 0.4, 1, 0.4, 0], [0, tK, tK + 0.3, tK + 0.8, tK + 1.3, D - 0.3, D]) + '</polyline>';
+    /* row band, stepping down */
+    var ry = [], rt = [];
+    for (var r = 0; r < e.per; r++) { var t = r0 + r * sr; ry.push(r * cw, r * cw); rt.push(t, t + sr - 0.01); }
+    h += '<rect x="0" width="' + W + '" height="' + cw + '" fill="none" stroke="#f5c537" stroke-width="2" rx="3" y="0" opacity="0">' + an('opacity', [0, 0, 1, 1, 0.35, 0.35, 0, 0], [0, r0, r0 + 0.01, rEnd, rEnd + 0.2, cEnd, cEnd + 0.2, D]) +
+      an('y', [0].concat(ry, [ry[ry.length - 1]]), [0].concat(rt, [D])) + '</rect>';
+    /* column band, stepping across */
+    var cx = [], ct = [];
+    for (var c = 0; c < e.g; c++) { var t2 = c0 + c * sc; cx.push(c * cw, c * cw); ct.push(t2, t2 + sc - 0.01); }
+    h += '<rect y="0" width="' + cw + '" height="' + H6 + '" fill="none" stroke="#f5c537" stroke-width="2" rx="3" x="0" opacity="0">' + an('opacity', [0, 0, 1, 1, 0, 0], [0, c0, c0 + 0.01, cEnd + 0.3, cEnd + 0.5, D]) +
+      an('x', [0].concat(cx, [cx[cx.length - 1]]), [0].concat(ct, [D])) + '</rect>';
+    /* counters */
+    var cap = function (txt, a, b, col) { return '<text x="' + W / 2 + '" y="' + (H6 + 26) + '" text-anchor="middle" font-size="13" font-weight="800" fill="' + (col || '#f5c537') + '" font-family="system-ui,sans-serif" opacity="0">' + win(a, b) + txt + '</text>'; };
+    for (r = 0; r < e.per; r++) h += cap('Count DOWN the rows: period ' + (r + 1), r0 + r * sr, r === e.per - 1 ? c0 : r0 + (r + 1) * sr);
+    for (c = 0; c < e.g; c++) h += cap('Period ' + e.per + ', now ACROSS: group ' + (c + 1), c0 + c * sc, c === e.g - 1 ? tK : c0 + (c + 1) * sc);
+    var msg = sym === 'H' ? 'H sits on the left, but it is a nonmetal' : sym + ' is ' + (k === 'Metal' ? 'left of the staircase' : k === 'Metalloid' ? 'along the staircase' : 'right of the staircase') + ' → ' + k.toLowerCase();
+    h += cap(msg, tK, D - 0.3, KC[k]);
+    var ticks = '';
+    for (var g = 1; g <= 18; g++) ticks += '<text x="' + ((g - 1) * cw + cw / 2) + '" y="-3" text-anchor="middle" font-size="7" fill="#a4aaca" font-family="system-ui,sans-serif">' + g + '</text>';
+    for (var p = 1; p <= 6; p++) ticks += '<text x="-4" y="' + ((p - 1) * cw + cw / 2 + 3) + '" text-anchor="end" font-size="7" fill="#a4aaca" font-family="system-ui,sans-serif">' + p + '</text>';
+    return '<div class="art center"><svg viewBox="-12 -10 ' + (W + 14) + ' ' + (H6 + 42) + '" width="' + (W + 14) * 1.5 + '" style="max-width:100%;height:auto" role="img" aria-label="Finding ' + sym + ' on the table">' + ticks + h + '</svg></div>';
+  }
   function locProb(sym) {
     var e = C.ptBy[sym], k = kind(sym), fam = family(e), v = val(e), q = charge(e);
     var steps = [
@@ -56,7 +97,7 @@
       hint: 'Group 1 → 1+, group 2 → 2+, group 13 → 3+, group 15 → 3−, group 16 → 2−, group 17 → 1−, group 18 → 0 (already full).',
       why: q === '0' ? 'Noble gases already have a full outer shell, so they don’t form ions: <b>0</b>.' : (q.indexOf('+') > 0 ? 'It loses ' + q.charAt(0) + ' electron' + (q.charAt(0) === '1' ? '' : 's') : 'It gains ' + q.charAt(0) + ' electron' + (q.charAt(0) === '1' ? '' : 's')) + ' → <b>' + q + '</b>.' });
     return { intro: '<p class="given-line">Find <b>' + e.n + ' (' + sym + ')</b> on the table.</p><div class="art center">' + mini(sym) + '</div>', steps: steps,
-      done: '<div class="final">' + sym + ': ' + k.toLowerCase() + ', period ' + e.per + ', group ' + e.g + ', ' + fam.toLowerCase() + (q ? ', ion ' + q : '') + '</div>' };
+      done: '<div class="final">' + sym + ': ' + k.toLowerCase() + ', period ' + e.per + ', group ' + e.g + ', ' + fam.toLowerCase() + (q ? ', ion ' + q : '') + '</div>' + findPic(sym) };
   }
   var PROPS = [
     ['Shiny, bends without breaking, and conducts electricity and heat well', 'Metal'], ['Silvery luster, can be pulled into wires, conducts electricity', 'Metal'],
