@@ -91,7 +91,7 @@
   function Car(id, color, path, start, o) {
     o = o || {}; this.id = id; this.color = color; this.path = path; this.k = [[start || 0, 0, '']]; this.sig = [];
     this.art = o.art; this.w = o.w || 22; this.h = o.h || 37; this.lights = o.lights; this.label = o.label == null ? id : o.label;   // o.art = a piece in anim/, o.lights = flashing red/blue + siren
-    this.siren = o.siren !== false; this.lbY = o.lbY; this.plain = o.plain; this.hide = o.hide; this.extra = o.extra || ''; this.onDraw = o.onDraw;   // plain = person/tractor (no brake lights or signals), hide = unseen before it starts
+    this.siren = o.siren !== false; this.lbY = o.lbY; this.plain = o.plain; this.hide = o.hide; this.extra = o.extra || ''; this.under = o.under || ''; this.onDraw = o.onDraw;   // plain = person/tractor (no brake lights or signals), hide = unseen before it starts
   }
   Car.prototype.t = function () { return this.k[this.k.length - 1][0]; };
   Car.prototype.d = function () { return this.k[this.k.length - 1][1]; };
@@ -172,7 +172,7 @@
       '<rect class="brk" x="' + (-hx) + '" y="' + by + '" width="5" height="2.5" rx="1" fill="#ff2a2a" opacity=".35"/><rect class="brk" x="' + (hx - 5) + '" y="' + by + '" width="5" height="2.5" rx="1" fill="#ff2a2a" opacity=".35"/>' +
       '<circle class="sL" cx="' + (-hx) + '" cy="' + (-hy) + '" r="2.4" fill="#ffb000" opacity="0"/><circle class="sL" cx="' + (-hx) + '" cy="' + hy + '" r="2.4" fill="#ffb000" opacity="0"/>' +
       '<circle class="sR" cx="' + hx + '" cy="' + (-hy) + '" r="2.4" fill="#ffb000" opacity="0"/><circle class="sR" cx="' + hx + '" cy="' + hy + '" r="2.4" fill="#ffb000" opacity="0"/>';
-    return '<g class="car" data-id="' + c.id + '">' + rings + body + c.extra + lb + lamps +
+    return '<g class="car" data-id="' + c.id + '">' + rings + c.under + body + c.extra + lb + lamps +
       (c.label ? '<g class="lab"><circle r="7.5" fill="#fff" stroke="#111" stroke-width="1"/><text y="4" text-anchor="middle" font-family="Arial" font-weight="900" font-size="11" fill="#111">' + c.label + '</text></g>' : '<g class="lab"></g>') + '</g>';
   }
 
@@ -509,6 +509,212 @@
       } }]
   };
 
+  // ---------- Round 2 scenes (2026-12-09): work zone, school zone, bicyclist, No-Zones, following distance, motorcycle, changing lanes, right on red ----------
+  function tall(kind, y0, y1) {                                  // long roads for scenes where the picture follows a car
+    var h = y1 - y0, g = '<rect x="0" y="' + y0 + '" width="300" height="' + h + '" fill="' + GRASS + '"/>';
+    if (kind === 'one-way') g += '<rect x="130" y="' + y0 + '" width="80" height="' + h + '" fill="' + ROAD + '"/>' + wline(131, y0, 131, y1, YEL, 2) + wline(170, y0, 170, y1, WHT, 2, '12 9') + wline(209, y0, 209, y1);
+    else g += '<rect x="92" y="' + y0 + '" width="116" height="' + h + '" fill="#8d8473"/><rect x="110" y="' + y0 + '" width="80" height="' + h + '" fill="' + ROAD + '"/>' + wline(111, y0, 111, y1) + wline(189, y0, 189, y1) + dashes(150, y0, 150, y1);
+    for (var y = y0 + 60, i = 0; y < y1; y += 150, i++) g += pic(i % 3 === 1 ? 'pine-tree-canopy' : 'deciduous-tree-canopy', i % 2 ? 236 : 22, y, 44, 44);
+    return g;
+  }
+  function hudBox(cls, x, y, w) { return '<g class="' + cls + '"><rect x="' + x + '" y="' + y + '" width="' + w + '" height="22" rx="6" fill="#111a" /><text x="' + (x + w / 2) + '" y="' + (y + 15) + '" text-anchor="middle" font-family="Arial" font-weight="700" font-size="11.5" fill="#fff"></text></g>'; }
+  function hudSet(svg, cls, txt, col) { var g = svg.querySelector('.' + cls); if (!g) return; var tx = g.querySelector('text'); if (tx.textContent !== txt) tx.textContent = txt; g.setAttribute('opacity', txt ? 1 : 0); if (col) tx.setAttribute('fill', col); }
+  function speedOf(c, t) { return Math.max(0, (c.dist(t + 0.05) - c.dist(Math.max(c.k[0][0], t - 0.05))) / (t + 0.05 - Math.max(c.k[0][0], t - 0.05))); }
+  function sign(x, y, lines, top) {                              // small white regulatory sign
+    var g = '<rect x="' + (x - 17) + '" y="' + y + '" width="34" height="' + (12 + lines.length * 9) + '" rx="2" fill="#fff" stroke="#111" stroke-width="1"/>';
+    if (top) g += '<rect x="' + (x - 17) + '" y="' + y + '" width="34" height="10" rx="2" fill="' + top + '" stroke="#111" stroke-width="1"/>';
+    lines.forEach(function (l, i) { var big = /^\d+$/.test(l); g += '<text x="' + x + '" y="' + (y + 9 + i * 9 + (big ? 3 : 0)) + '" text-anchor="middle" font-family="Arial" font-weight="900" font-size="' + (big ? 11 : 6) + '" fill="#111">' + l + '</text>'; });
+    return g;
+  }
+  function dynLight(x, y, rotDeg, cls) { return '<g transform="translate(' + x + ',' + y + ') rotate(' + rotDeg + ')"><rect x="-6" y="-16" width="12" height="32" rx="3" fill="#222"/><circle class="' + cls + 'r" cx="0" cy="-9" r="4"/><circle class="' + cls + 'y" cx="0" cy="0" r="4"/><circle class="' + cls + 'g" cx="0" cy="9" r="4"/></g>'; }
+  function setLight(svg, cls, col) {
+    var on = { r: '#ff4a4a', y: '#ffc21a', g: '#3ef07a' }, off = { r: '#4a1a1a', y: '#5a3a1a', g: '#123d23' };
+    ['r', 'y', 'g'].forEach(function (k) { [].forEach.call(svg.querySelectorAll('.' + cls + k), function (c) { c.setAttribute('fill', col === k ? on[k] : off[k]); }); });
+  }
+
+  S['work-zone'] = {
+    title: 'Driving through a work zone',
+    parts: [{ label: '', make: function () {
+      var A = new Car('A', 'blue', lanePath([[190, 345], [190, 290], 'sig', [190, 262], 'out', [190, 238, 150, 208], 'over', [150, -60], 'end']), 0);
+      A.go('sig', '', 80).go('out', '', 74).go('over', 'out', 58).go('end', '', 50);
+      A.sig = [['L', 0.4, A.when(A.path.m.over)]];
+      var B = new Car('B', 'red', lanePath([[150, 150], [150, -60], 'end']), 0); B.go('end', '', 50);
+      var C2 = new Car('C', 'yellow', lanePath([[150, 345], [150, -60], 'end']), 3.4, { hide: true }); C2.go('end', '', 50);
+      var W1 = new Car('w', 'white', lanePath([[196, 70], [196, 69], 'end']), 0, { art: 'road-construction-worker', w: 17, h: 27, label: '', plain: true });
+      var W2 = new Car('v', 'white', lanePath([[188, 116], [176, 112], [188, 108], 'end']), 3, { art: 'road-construction-worker', w: 17, h: 27, label: '', plain: true }); W2.go('end', '', 6);
+      var g = '<rect width="300" height="300" fill="' + GRASS + '"/><rect x="130" y="0" width="80" height="300" fill="' + ROAD + '"/>' + wline(131, 0, 131, 300, YEL, 2) + wline(170, 0, 170, 300, WHT, 2, '12 9') + wline(209, 0, 209, 300);
+      for (var i = 0; i <= 5; i++) g += pic('traffic-cone', 205 - i * 6.2 - 6, 232 - i * 18 - 7.5, 12, 15);   // taper from the right edge to the lane line
+      for (var y = 128; y > -10; y -= 26) g += pic('work-zone-barrel', 170, y - 9, 13, 18);
+      g += '<g transform="translate(190,262) scale(-1,1)">' + pic('arrow-board-trailer', -15, -19, 30, 38) + '</g>' + sign(108, 196, ['WORK', 'ZONE', 'SPEED', 'LIMIT', '45'], '#ff8a1a');
+      return { under: g, cars: [A, B, C2, W1, W2], hud: hudBox('spd', 8, 8, 92), tick: function (svg, t) { hudSet(svg, 'spd', 'A: ' + Math.round(speedOf(A, t) * 0.81) + ' mph'); }, cap: [
+        [0, 'The right lane is closed ahead for road work. Workers are in the road.'],
+        [0.4, '<b>A</b> slows down, signals, and moves to the lane <b>away from the workers</b>.'],
+        [A.when(A.path.m.over), 'Obey the work zone speed limit, <b>24 hours a day, 7 days a week</b>, even with no workers there.'],
+        [6.4, 'No passing in a work zone, and no phone (under 19: none at all). Yield to workers and work vehicles.']] };
+    } }]
+  };
+
+  S['school-zone'] = {
+    title: 'School zone and crossing guard',
+    parts: [{ label: '', make: function () {
+      var G = new Car('g', 'white', lanePath([[96, 141], [150, 141], 'mid', [150, 142], 'stay', [96, 141], 'end']), 1.2, { art: 'crossing-guard', w: 17, h: 27, label: '', plain: true });
+      var kids = [];
+      G.go('mid', '', 22);
+      var tG = G.t();
+      ['pedestrian-red', 'pedestrian-green', 'pedestrian-purple'].forEach(function (n, i) {
+        var k = new Car('k' + i, 'white', lanePath([[84, 162 + (i % 2) * 4], [222, 163 - (i % 2) * 3], 'end']), tG + 0.4 + i * 1.0, { art: n, w: 11, h: 19, label: '', plain: true, hide: true });
+        k.go('end', '', 24); kids.push(k);
+      });
+      var last = kids[2].when(kids[2].path.len - 4);
+      G.until(last + 0.3).go('end', '', 22);
+      var A = new Car('A', 'blue', lanePath([[170, 345], [170, 262], 'zone', [170, 188], 'stop', [170, -60], 'end']), 0);
+      A.go('zone', '', 72).go('stop', 'out', 40).until(G.t() + 0.4); var tA = A.t(); A.go(A.path.m.stop + 60, 'in', 40).go('end', '', 40);
+      var B = new Car('B', 'red', lanePath([[130, -45], [130, 108], 'stop', [130, 380], 'end']), 1.0);
+      B.go('stop', 'out', 40).until(G.t() + 0.7); B.go('end', 'in', 40);
+      var g = zebra(110, 140, 190, 162) + wline(150, 175, 190, 175, WHT, 3) + wline(110, 126, 150, 126, WHT, 3) + pic('school-roof', 2, 40, 88, 69) +
+        sign(232, 238, ['SCHOOL', 'SPEED', 'LIMIT', '20'], '#e8e04a') + pic('playground-structure', 14, 178, 52, 46);
+      return { road: 'straight', under: g, cars: [A, B, G].concat(kids), hud: hudBox('spd', 8, 268, 92), tick: function (svg, t) { hudSet(svg, 'spd', t < A.t() ? 'A: ' + Math.round(speedOf(A, t) * 0.5) + ' mph' : ''); }, cap: [
+        [0, 'A marked <b>school zone</b> on a school day, with children present.'],
+        [A.when(A.path.m.zone) - 0.3, '<b>A</b> slows to <b>20 mph</b>. No passing and no phone in a school zone.'],
+        [tG - 0.6, 'The crossing guard steps out. Drivers going <b>both ways</b> stop and yield to the children.'],
+        [last, 'Everyone is across and the guard is out of the road. Now the cars may go, still at 20 mph.']] };
+    } }]
+  };
+
+  S['bicyclist'] = {
+    title: 'Passing a bicyclist: 3 feet',
+    parts: [{ label: '', make: function () {
+      var K = new Car('k', 'white', lanePath([[198, 250], [198, -80], 'end']), 0, { art: 'cyclist-blue', w: 12, h: 22, label: '', plain: true }); K.go('end', '', 24);
+      var B = new Car('B', 'red', lanePath([[130, 60], [130, 380], 'end']), 0); B.go('end', '', 70);
+      var tW = 90 / 78, tPass = 3.3, yP = 300 - 24 * (tPass - tW);
+      var A = new Car('A', 'blue', lanePath([[178, 390], [178, 300], 'wait', [178, yP], 'pull', [178, yP - 18, 166, yP - 40], 'side', [166, -10], 'by', [166, -24, 176, -44], [176, -70], 'end']), 0);
+      A.go('wait', 'out', 78).go('pull', '', 24).go('side', '', 50).go('end', '', 62);
+      A.sig = [['L', tPass - 0.7, A.when(A.path.m.side)]];
+      var g = wline(188, 0, 188, 300, WHT, 1) + '<text x="200" y="296" text-anchor="middle" font-family="Arial" font-weight="700" font-size="7" fill="#222">SHOULDER</text>';
+      return { road: 'straight', under: g, cars: [K, A, B], over: '<g class="gap" opacity="0"><line class="gl" stroke="#ffe14a" stroke-width="2"/><text class="gt" font-family="Arial" font-weight="900" font-size="10" fill="#ffe14a" text-anchor="middle">3 ft+</text></g>', tick: function (svg, t) {
+        var a = pos(A.path, A.dist(t)), k = pos(K.path, K.dist(t)), on = Math.abs(a.y - k.y) < 30 && a.x < 172 && t > tPass;
+        var gp = svg.querySelector('.gap'); gp.setAttribute('opacity', on ? 1 : 0);
+        if (on) { var y = (a.y + k.y) / 2, l = svg.querySelector('.gl'), tx = svg.querySelector('.gt'); l.setAttribute('x1', a.x + 11); l.setAttribute('x2', k.x - 6); l.setAttribute('y1', y); l.setAttribute('y2', y); tx.setAttribute('x', (a.x + k.x) / 2 + 2); tx.setAttribute('y', y - 4); }
+      }, cap: [
+        [0, 'A bicyclist is riding on the shoulder. <b>B</b> is coming the other way.'],
+        [1.1, '<b>A</b> slows and waits behind the bike until it can pass safely.'],
+        [tPass, 'Leave at least <b>3 feet</b> when you pass a bicyclist, even on the shoulder or in a bike lane.'],
+        [tPass + 3.4, 'The same goes for people walking: at least 3 feet.']] };
+    } }]
+  };
+
+  S['no-zones'] = {
+    title: 'Big trucks and No-Zones',
+    parts: [{ label: '', make: function () {
+      var vT = 60, T = new Car('T', 'white', lanePath([[190, 160], [190, -2000], 'end']), 0, { art: 'white-semi-truck', w: 26, h: 59, label: '',
+        under: '<g opacity=".32" fill="#ff3b3b"><rect x="-13" y="-79" width="26" height="48"/><rect x="-13" y="30" width="26" height="66"/><rect x="-53" y="-18" width="38" height="56"/><rect x="15" y="-26" width="40" height="92"/></g>' });
+      T.go('end', '', vT);
+      var ty = function (t) { return 160 - vT * t; };
+      var A = new Car('A', 'blue', lanePath([[150, 230], [150, ty(2.6) + 8], 'beside', [150, ty(4.3) - 112], 'ahead', [150, ty(4.3) - 140, 190, ty(4.3) - 190], 'in', [190, -2000], 'end']), 0);
+      A.go('beside', '', (230 - ty(2.6) - 8) / 2.6).go('ahead', '', 108).go('in', '', 92).go('end', '', 72);
+      A.sig = [['R', A.when(A.path.m.ahead) - 0.6, A.when(A.path.m['in'])]];
+      var B = new Car('B', 'red', lanePath([[190, 265], [190, ty(1.2) + 62], 'close', [190, ty(6.2) + 62], 'drop', [190, -2000], 'end']), 0);
+      B.go('close', '', (265 - ty(1.2) - 62) / 1.2).go('drop', '', vT).go('end', '', 46);
+      var tB = A.when(A.path.m.beside), tAh = A.when(A.path.m.ahead);
+      return { end: 9.5, under: tall('one-way', -2100, 600), cars: [T, A, B], cam: function (t) { return 150 - ty(t); }, cap: [
+        [0, 'The red areas are the truck’s <b>No-Zones</b>: blind spots in front, behind and along both sides.'],
+        [1.3, '<b>B</b> is following too close, right behind the truck. The driver cannot see <b>B</b>.'],
+        [tB - 0.4, '<b>A</b> is riding beside the truck, in a No-Zone. Pass quickly. Do not ride beside a truck.'],
+        [tAh - 0.6, '<b>A</b> waits until it is well ahead of the truck before moving back over. Do not cut in close in front.'],
+        [6.4, '<b>B</b> drops back. Stay where the driver can see you in the side mirrors.']] };
+    } }]
+  };
+
+  function follow(lead, gapSec, part) {                         // the counting game for following distance (the picture follows car A)
+    var v = Math.min(60, 190 / gapSec), A, L, yA = function (t) { return 220 - v * t; };
+    var gap = gapSec * v, mark = -150;                           // a tree beside the road at world y = mark
+    L = new Car('L', lead.color || 'white', lanePath([[170, 220 - gap], [170, -2200], 'end']), 0, lead.o); L.go('end', '', v);
+    A = new Car('A', 'blue', lanePath([[170, 220], [170, -2200], 'end']), 0); A.go('end', '', v);
+    var tL = (220 - gap - mark) / v, tA = (220 - mark) / v;
+    var g = tall('two', -2300, 600) + pic('deciduous-tree-canopy', 214, mark - 26, 52, 52) + '<line x1="190" y1="' + mark + '" x2="212" y2="' + mark + '" stroke="#ffe14a" stroke-width="2" stroke-dasharray="4 3"/>';
+    var words = ['', 'one-thousand-one', 'one-thousand-two', 'one-thousand-three', 'one-thousand-four', 'one-thousand-five'];
+    return { end: tA + 2.4, under: g, cars: [L, A], cam: function (t) { return 220 - yA(t); }, hud: hudBox('cnt', 60, 8, 180), tick: function (svg, t) {
+      var s = '';
+      if (t >= tL && t < tA) s = words[Math.min(5, Math.floor(t - tL) + 1)] + '…';
+      else if (t >= tA) s = gapSec < part.need ? 'Only ' + gapSec + ' seconds: too close!' : gapSec + ' seconds: a safe distance.';
+      hudSet(svg, 'cnt', s, t >= tA ? (gapSec < part.need ? '#ff8a8a' : '#7dffa8') : '#fff');
+    }, cap: part.cap(tL, tA) };
+  }
+  S['following'] = {
+    title: 'The three-second rule',
+    parts: [
+      { label: 'Too close', make: function () { return follow({ color: 'red', o: {} }, 1.5, { need: 3, cap: function (tL, tA) { return [
+        [0, '<b>A</b> is following car <b>L</b>. Watch the tree.'],
+        [tL, '<b>L</b> passes the tree. Start counting.'],
+        [tA, '<b>A</b> reached the tree before “one-thousand-three.” That is <b>tailgating</b>, the cause of most rear-end crashes.']]; } }); } },
+      { label: 'Three seconds', make: function () { return follow({ color: 'red', o: {} }, 3, { need: 3, cap: function (tL, tA) { return [
+        [0, 'Now <b>A</b> leaves more room.'],
+        [tL, '<b>L</b> passes the tree. Count.'],
+        [tA, 'Three full seconds: good for dry roads. In rain, snow or fog, leave <b>even more</b>.']]; } }); } }]
+  };
+  S['motorcycle'] = {
+    title: 'Following a motorcycle',
+    parts: [{ label: '', make: function () { return follow({ o: { art: 'motorcyclist-with-helmet', w: 15, h: 28, label: 'M' } }, 4, { need: 3, cap: function (tL, tA) { return [
+      [0, 'A motorcycle (<b>M</b>) is ahead. Motorcycles can stop in a shorter distance than a car.'],
+      [tL, '<b>M</b> passes the tree. Count.'],
+      [tA, 'Leave at least <b>3 to 4 seconds</b> behind a motorcycle.']]; } }); } }]
+  };
+
+  S['lane-change'] = {
+    title: 'Changing lanes',
+    parts: [{ label: '', make: function () {
+      var v = 60, ya = function (t) { return 220 - v * t; };
+      var B = new Car('B', 'red', lanePath([[150, 300], [150, -2200], 'end']), 0); B.go('end', '', 82);
+      var tClear = (300 - 220 + 60) / (82 - v);
+      var y1 = ya(tClear), A = new Car('A', 'blue', lanePath([[190, 220], [190, y1], 'look', [190, y1 - 40], 'go', [190, y1 - 72, 150, y1 - 110], 'in', [150, -2200], 'end']), 0);
+      A.go('look', '', v).go('go', '', v).go('in', '', v).go('end', '', v);
+      var tGo = A.when(A.path.m.look);
+      A.sig = [['L', tGo, A.when(A.path.m['in'])]];
+      return { end: tGo + 4.5, under: tall('one-way', -2300, 600), cars: [A, B], cam: function (t) { return 220 - ya(t); }, hud: hudBox('look', 70, 8, 160), tick: function (svg, t) {
+        hudSet(svg, 'look', t > 0.6 && t < tGo ? '👀 A turns its head to look' : t >= tGo && t < tGo + 1.6 ? '✓ Clear. Signal left.' : '');
+      }, cap: [
+        [0, '<b>A</b> wants to move into the left lane.'],
+        [0.6, 'Mirrors are not enough. <b>Turn your head</b> and check behind you and to the left.'],
+        [1.6, '<b>B</b> is in <b>A</b>’s blind spot! <b>A</b> waits.'],
+        [tGo, 'Now it is clear. <b>A</b> uses the <b>left-turn signal</b> and moves over carefully.'],
+        [tGo + 2.4, '<b>Weaving</b> from lane to lane to go faster is against the law.']] };
+    } }]
+  };
+
+  S['right-on-red'] = {
+    title: 'Turning right on red',
+    parts: [
+      { label: 'Right on red', make: function () {
+        var A = new Car('A', 'blue', cross('south', 'right'), 0), B = new Car('B', 'red', cross('west', 'straight'), 1.0);
+        B.go('end', '', 78);
+        A.go('stop', 'out').wait(1.0); var tS = A.t(); A.until(Math.max(tS, B.when(B.path.m.enter + 150))); var tA = A.t(); A.go('end', 'in');
+        A.sig = [['R', 0, A.t()]];
+        var lights = dynLight(200, 96 + 0, 0, 'Ls') + dynLight(100, 204, 180, 'Ln') + dynLight(204, 200, 90, 'Lw') + dynLight(96, 100, 270, 'Le');
+        return { road: 'cross', under: lights + stopLine('south'), cars: [A, B], tick: function (svg) { setLight(svg, 'Ls', 'r'); setLight(svg, 'Ln', 'r'); setLight(svg, 'Lw', 'g'); setLight(svg, 'Le', 'g'); }, cap: [
+          [0, '<b>A</b> has a <b>red light</b> and wants to turn right. There is no sign saying not to.'],
+          [A.when(A.path.m.stop) - 0.2, 'First, a <b>complete stop</b>.'],
+          [tS, 'Then yield. <b>B</b> has a green light, so <b>A</b> lets <b>B</b> go by.'],
+          [tA, 'Clear. Now <b>A</b> may turn right on red.']] };
+      } },
+      { label: 'NO TURN ON RED', make: function () {
+        var tG = 5.0;
+        var A = new Car('A', 'blue', cross('south', 'right'), 0), B = new Car('B', 'red', cross('west', 'straight'), 0.6);
+        B.go('end', '', 78);
+        A.go('stop', 'out').until(tG + 0.6); var tA = A.t(); A.go('end', 'in');
+        A.sig = [['R', 0, A.t()]];
+        var lights = dynLight(200, 96, 0, 'Ls') + dynLight(100, 204, 180, 'Ln') + dynLight(204, 200, 90, 'Lw') + dynLight(96, 100, 270, 'Le');
+        var nt = '<g transform="translate(216,230)"><rect x="-14" y="-18" width="28" height="36" rx="2" fill="#fff" stroke="#111" stroke-width="1.2"/>' +
+          '<text y="-7" text-anchor="middle" font-family="Arial" font-weight="900" font-size="7.5" fill="#111">NO TURN</text><text y="3" text-anchor="middle" font-family="Arial" font-weight="900" font-size="7.5" fill="#111">ON</text><text y="13" text-anchor="middle" font-family="Arial" font-weight="900" font-size="7.5" fill="#d0021b">RED</text></g>';
+        return { road: 'cross', under: lights + stopLine('south') + nt, cars: [A, B], tick: function (svg, t) {
+          var ns = t < tG ? 'r' : 'g', ew = t < tG - 1.2 ? 'g' : t < tG ? 'y' : 'r';
+          setLight(svg, 'Ls', ns); setLight(svg, 'Ln', ns); setLight(svg, 'Lw', ew); setLight(svg, 'Le', ew);
+        }, cap: [
+          [0, 'This corner has a <b>NO TURN ON RED</b> sign.'],
+          [A.when(A.path.m.stop) - 0.2, '<b>A</b> must stop and <b>wait for the green light</b>, even if the road is clear.'],
+          [tG + 0.6, 'Green. Now <b>A</b> turns right, still yielding to people walking.']] };
+      } }]
+  };
+
   // ---------- player ----------
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function mount(box) {
@@ -526,7 +732,7 @@
       var g = '<svg xmlns="' + NS + '" viewBox="0 0 300 300" role="img" aria-label="' + sc.title + ' animation"><g class="world">' + (data.road ? roads(data.road) : '') + (data.under || '');
       if (data.signs) (data.signs === 'stop' ? ['south', 'west', 'north', 'east'] : data.signs).forEach(function (f) { g += stopLine(f) + stopSign(f); });
       if (data.lights) { g += light('south', 'green') + light('north', 'green') + light('east', 'red') + light('west', 'red'); }
-      g += data.cars.map(carSvg).join('') + (data.over || '') + '</g><text x="292" y="16" text-anchor="end" font-family="Arial" font-size="11" font-weight="700" fill="#fff">N ↑</text></svg>';
+      g += data.cars.map(carSvg).join('') + (data.over || '') + '</g>' + (data.hud || '') + '<text x="292" y="16" text-anchor="end" font-family="Arial" font-size="11" font-weight="700" fill="#fff">N ↑</text></svg>';
       stage.innerHTML = g; svg = stage.firstChild; world = svg.querySelector('.world');
       cars = data.cars.map(function (c) { var n = svg.querySelector('[data-id="' + c.id + '"]'); return { c: c, n: n, lab: n.querySelector('.lab'), brk: n.querySelectorAll('.brk'), L: n.querySelectorAll('.sL'), R: n.querySelectorAll('.sR') }; });
       [].forEach.call(box.querySelectorAll('[data-p]'), function (b) { b.classList.toggle('main', +b.getAttribute('data-p') === part); });

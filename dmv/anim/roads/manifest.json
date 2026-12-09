@@ -1,0 +1,447 @@
+{
+  "tile_size_px": 768,
+  "lane_width_px": 112,
+  "orientation": "north = up; rotate in 90 degree increments for standard connections",
+  "port_center_definition": "pixel coordinate along edge, measured from top or left",
+  "note": "Educational schematic artwork, not dimensioned engineering or vehicle path data. Matching port centers and widths are required for seamless geometry; markings may need transitions.",
+  "assets": [
+    {
+      "file": "road-2lane-broken-yellow.png",
+      "kind": "tile",
+      "ports": {
+        "north": {
+          "center": 384,
+          "width": 224
+        },
+        "south": {
+          "center": 384,
+          "width": 224
+        }
+      },
+      "notes": "Two-way; dashed centerline. Passing only when otherwise legal and safe."
+    },
+    {
+      "file": "road-2lane-double-yellow.png",
+      "kind": "tile",
+      "ports": {
+        "north": {
+          "center": 384,
+          "width": 224
+        },
+        "south": {
+          "center": 384,
+          "width": 224
+        }
+      },
+      "notes": "Two-way; double solid yellow."
+    },
+    {
+      "file": "road-2lane-solid-west-broken-east.png",
+      "kind": "tile",
+      "ports": {
+        "north": {
+          "center": 384,
+          "width": 224
+        },
+        "south": {
+          "center": 384,
+          "width": 224
+        }
+      },
+      "notes": "Northbound lane on right has broken line; southbound lane on left has solid line."
+    },
+    {
+      "file": "road-2lane-broken-west-solid-east.png",
+      "kind": "tile",
+      "ports": {
+        "north": {
+          "center": 384,
+          "width": 224
+        },
+        "south": {
+          "center": 384,
+          "width": 224
+        }
+      },
+      "notes": "Southbound lane on left has broken line; northbound lane on right has solid line."
+    },
+    {
+      "file": "road-2lane-unmarked.png",
+      "kind": "tile",
+      "ports": {
+        "north": {
+          "center": 384,
+          "width": 224
+        },
+        "south": {
+          "center": 384,
+          "width": 224
+        }
+      },
+      "notes": "Unmarked two-way road; use as local street."
+    },
+    {
+      "file": "road-4lane-undivided.png",
+      "kind": "tile",
+      "ports": {
+        "north": {
+          "center": 384,
+          "width": 448
+        },
+        "south": {
+          "center": 384,
+          "width": 448
+        }
+      },
+      "notes": "Two lanes in each direction, undivided."
+    },
+    {
+      "file": "road-4lane-divided.png",
+      "kind": "tile",
+      "ports": {
+        "north": {
+          "carriageways": [
+            {
+              "center": 248,
+              "width": 224
+            },
+            {
+              "center": 520,
+              "width": 224
+            }
+          ]
+        },
+        "south": {
+          "carriageways": [
+            {
+              "center": 248,
+              "width": 224
+            },
+            {
+              "center": 520,
+              "width": 224
+            }
+          ]
+        }
+      },
+      "notes": "Two lanes per direction; yellow inner edge and white outer edge; separate median."
+    },
+    {
+      "file": "road-2lane-one-way.png",
+      "kind": "tile",
+      "ports": {
+        "north": {
+          "center": 384,
+          "width": 224
+        },
+        "south": {
+          "center": 384,
+          "width": 224
+        }
+      },
+      "notes": "Both lanes northbound; add one-way signs in scene."
+    },
+    {
+      "file": "road-center-two-way-left-turn-lane.png",
+      "kind": "tile",
+      "ports": {
+        "north": {
+          "center": 384,
+          "width": 336
+        },
+        "south": {
+          "center": 384,
+          "width": 336
+        }
+      },
+      "notes": "Three lanes total; center turn lane with opposing left-turn arrows."
+    },
+    {
+      "file": "road-curve-north-east.png",
+      "kind": "tile",
+      "ports": {
+        "north": {
+          "center": 384,
+          "width": 224
+        },
+        "east": {
+          "center": 384,
+          "width": 224
+        }
+      },
+      "notes": "90-degree curve with double yellow. Rotate for other corners."
+    },
+    {
+      "file": "intersection-four-way.png",
+      "kind": "tile",
+      "ports": {
+        "north": {
+          "center": 384,
+          "width": 224
+        },
+        "south": {
+          "center": 384,
+          "width": 224
+        },
+        "east": {
+          "center": 384,
+          "width": 224
+        },
+        "west": {
+          "center": 384,
+          "width": 224
+        }
+      },
+      "notes": "Uncontrolled geometry; place signs/signals/stop lines separately."
+    },
+    {
+      "file": "intersection-four-way-crosswalks.png",
+      "kind": "tile",
+      "ports": {
+        "north": {
+          "center": 384,
+          "width": 224
+        },
+        "south": {
+          "center": 384,
+          "width": 224
+        },
+        "east": {
+          "center": 384,
+          "width": 224
+        },
+        "west": {
+          "center": 384,
+          "width": 224
+        }
+      },
+      "notes": "Marked crosswalks and stop bars on incoming lanes; add appropriate traffic controls."
+    },
+    {
+      "file": "intersection-t-south.png",
+      "kind": "tile",
+      "ports": {
+        "east": {
+          "center": 384,
+          "width": 224
+        },
+        "west": {
+          "center": 384,
+          "width": 224
+        },
+        "south": {
+          "center": 384,
+          "width": 224
+        }
+      },
+      "notes": "T-intersection, terminating approach from south. Rotate as needed."
+    },
+    {
+      "file": "roundabout-four-arm-single-lane.png",
+      "kind": "tile",
+      "ports": {
+        "north": {
+          "center": 384,
+          "width": 224
+        },
+        "south": {
+          "center": 384,
+          "width": 224
+        },
+        "east": {
+          "center": 384,
+          "width": 224
+        },
+        "west": {
+          "center": 384,
+          "width": 224
+        }
+      },
+      "notes": "Schematic roundabout footprint, no controls or arrows; use code to place yield controls and guide paths. Non-engineering illustration."
+    },
+    {
+      "file": "road-driveway-east.png",
+      "kind": "tile",
+      "ports": {
+        "north": {
+          "center": 384,
+          "width": 224
+        },
+        "south": {
+          "center": 384,
+          "width": 224
+        },
+        "east": {
+          "center": 384,
+          "width": 118
+        }
+      },
+      "notes": "Driveway/access connection, not full road. Edge line broken at access."
+    },
+    {
+      "file": "road-midblock-crosswalk.png",
+      "kind": "tile",
+      "ports": {
+        "north": {
+          "center": 384,
+          "width": 224
+        },
+        "south": {
+          "center": 384,
+          "width": 224
+        }
+      },
+      "notes": "Marked crosswalk across two-way road; add signs as appropriate."
+    },
+    {
+      "file": "railroad-grade-crossing.png",
+      "kind": "tile",
+      "ports": {
+        "north": {
+          "center": 384,
+          "width": 224
+        },
+        "south": {
+          "center": 384,
+          "width": 224
+        },
+        "rail_east": {
+          "center": 384,
+          "width": 116
+        },
+        "rail_west": {
+          "center": 384,
+          "width": 116
+        }
+      },
+      "notes": "Road and crossing tracks; signals/gates must be added independently; stop-line distances not to scale."
+    },
+    {
+      "file": "road-two-way-bike-lanes.png",
+      "kind": "tile",
+      "ports": {
+        "north": {
+          "center": 384,
+          "width": 352
+        },
+        "south": {
+          "center": 384,
+          "width": 352
+        }
+      },
+      "notes": "Two traffic lanes plus 64px bike lanes each side; add bicycle symbols/signs in game."
+    },
+    {
+      "file": "highway-entrance-ramp.png",
+      "kind": "tile",
+      "ports": {
+        "north": {
+          "center": 384,
+          "width": 224
+        },
+        "south": {
+          "carriageways": [
+            {
+              "center": 384,
+              "width": 224
+            },
+            {
+              "center": 610,
+              "width": 112
+            }
+          ]
+        }
+      },
+      "notes": "Schematic northbound merge ramp from south/right; ramp port is offset. Not a surveyed roadway."
+    },
+    {
+      "file": "highway-exit-ramp.png",
+      "kind": "tile",
+      "ports": {
+        "south": {
+          "center": 384,
+          "width": 224
+        },
+        "north": {
+          "carriageways": [
+            {
+              "center": 384,
+              "width": 224
+            },
+            {
+              "center": 610,
+              "width": 112
+            }
+          ]
+        }
+      },
+      "notes": "Schematic northbound exit ramp toward north/right; offset ramp port."
+    },
+    {
+      "file": "parking-lot-perpendicular.png",
+      "kind": "tile",
+      "ports": {
+        "west": {
+          "center": 384,
+          "width": 208
+        },
+        "east": {
+          "center": 384,
+          "width": 208
+        }
+      },
+      "notes": "Parking stalls and aisle; standalone lot with narrower connections."
+    },
+    {
+      "file": "road-parallel-parking-east.png",
+      "kind": "tile",
+      "ports": {
+        "north": {
+          "center": 384,
+          "width": 224
+        },
+        "south": {
+          "center": 384,
+          "width": 224
+        }
+      },
+      "notes": "Four curbside spaces; parking bay returns to standard road at both ends."
+    },
+    {
+      "file": "overlay-crosswalk.png",
+      "kind": "overlay",
+      "ports": {},
+      "notes": "Center on two-lane road; rotate for horizontal road."
+    },
+    {
+      "file": "overlay-stop-bar-northbound.png",
+      "kind": "overlay",
+      "ports": {},
+      "notes": "Northbound incoming lane at tile center."
+    },
+    {
+      "file": "overlay-straight-arrow.png",
+      "kind": "overlay",
+      "ports": {},
+      "notes": "Direction arrow; rotate as needed."
+    },
+    {
+      "file": "overlay-left-turn-arrow.png",
+      "kind": "overlay",
+      "ports": {},
+      "notes": "Left-turn arrow; rotate as needed."
+    },
+    {
+      "file": "overlay-right-turn-arrow.png",
+      "kind": "overlay",
+      "ports": {},
+      "notes": "Right-turn arrow; rotate as needed."
+    },
+    {
+      "file": "overlay-lane-closure-cones.png",
+      "kind": "overlay",
+      "ports": {},
+      "notes": "Illustrative taper; scale/position in scene. Not a work-zone traffic control plan."
+    }
+  ]
+}
