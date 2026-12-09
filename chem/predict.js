@@ -174,6 +174,72 @@
   var CATS = ['Na', 'K', 'Ag', 'Ba', 'Ca', 'Pb', 'Cu', 'Mg', 'Zn', 'Fe', 'Al'], ANS = ['Cl', 'NO3', 'SO4', 'CO3', 'OH', 'PO4', 'I', 'Br'];
   function solTxt(c, a) { return C.soluble(c, a) ? 'dissolves (aq)' : 'solid (s)'; }
   var RULES = '<div class="solrules"><b>Solubility rules</b><ul><li>Na⁺, K⁺, NH₄⁺ and NO₃⁻ compounds: <b>always dissolve</b>.</li><li>Cl⁻, Br⁻, I⁻: dissolve, <b>except</b> with Ag⁺ and Pb²⁺.</li><li>SO₄²⁻: dissolve, <b>except</b> with Ba²⁺, Pb²⁺, Ca²⁺, Ag⁺.</li><li>OH⁻, CO₃²⁻, PO₄³⁻: <b>solid</b>, except with Na⁺, K⁺, NH₄⁺ (and Ba(OH)₂ dissolves).</li></ul></div>';
+  /* double replacement, acted out: two clear solutions side by side, the wall lifts, the ions mix. Ions that make an
+     insoluble pair stick together and sink as a solid (precipitate); the rest keep wandering (spectators).
+     Ion counts come from the balanced equation. Skipped when that is more than 24 ions. */
+  function drPic(c1, a1, c2, a2) {
+    var e; try { e = C.parseEquation(C.compound(c1, a1) + ' + ' + C.compound(c2, a2) + ' -> ' + C.compound(c1, a2) + ' + ' + C.compound(c2, a1)); } catch (x) { return ''; }
+    var co = e.answer, n1 = C.counts(c1, a1), n2 = C.counts(c2, a2), np1 = C.counts(c1, a2), np2 = C.counts(c2, a1);
+    var tot = co[0] * (n1[0] + n1[1]) + co[1] * (n2[0] + n2[1]); if (tot > 24) return '';
+    var s1 = C.soluble(c1, a2), s2 = C.soluble(c2, a1);
+    var W = 320, H = 262, D = 10, wy = 46, by = 204, xl = 36, xr = 284, mid = (xl + xr) / 2, r = tot > 16 ? 8.5 : 10;
+    function k(t) { return (Math.max(0, Math.min(D, t)) / D).toFixed(4); }
+    function R(a, b) { return a + Math.random() * (b - a); }
+    function sub(sym) { return String(sym).replace(/\d/g, function (d) { return '₀₁₂₃₄₅₆₇₈₉'.charAt(+d); }); }
+    function walk(pts, t1, box) { var x = pts[pts.length - 1][1], y = pts[pts.length - 1][2], t0 = pts[pts.length - 1][0]; for (var t = t0 + 0.5; t < t1 - 0.05; t += 0.5) { x = Math.max(box[0], Math.min(box[1], x + (Math.random() * 2 - 1) * 26)); y = Math.max(wy + r + 4, Math.min(by - r - 4, y + (Math.random() * 2 - 1) * 20)); pts.push([t, x, y]); } return pts; }
+    function mover(pts, inner) {
+      if (pts[pts.length - 1][0] < D) pts.push([D, pts[pts.length - 1][1], pts[pts.length - 1][2]]);
+      return '<g transform="translate(' + pts[0][1].toFixed(1) + ' ' + pts[0][2].toFixed(1) + ')"><animateTransform attributeName="transform" type="translate" values="' + pts.map(function (p) { return p[1].toFixed(1) + ' ' + p[2].toFixed(1); }).join(';') +
+        '" keyTimes="' + pts.map(function (p) { return k(p[0]); }).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/>' + inner + '</g>';
+    }
+    function ball(sym, pos) { return '<circle r="' + r + '" fill="' + (pos ? '#dc2626' : '#2563eb') + '" stroke="#fff" stroke-width="1"/><text y="3.6" text-anchor="middle" font-size="' + (sym.length > 2 ? r * 0.7 : r * 1.02).toFixed(1) + '" font-weight="900" fill="#fff" font-family="system-ui,sans-serif">' + sub(sym) + '</text>'; }
+    var L = [xl + r + 4, mid - r - 6], Rr = [mid + r + 6, xr - r - 4], ALL = [xl + r + 4, xr - r - 4];
+    /* every ion: [symbol, positive?, start side box, which solid (or null)] */
+    var ions = [];
+    function addSide(c, a, n, co0, box) { for (var u = 0; u < co0; u++) { for (var i = 0; i < n[0]; i++) ions.push({ s: c, p: 1, box: box }); for (i = 0; i < n[1]; i++) ions.push({ s: a, p: 0, box: box }); } }
+    addSide(c1, a1, n1, co[0], L); addSide(c2, a2, n2, co[1], Rr);
+    var solids = [], tS = 4.2;
+    [[!s1, c1, a2, np1, co[2]], [!s2, c2, a1, np2, co[3]]].forEach(function (q) {
+      if (!q[0]) return;
+      for (var u = 0; u < q[4]; u++) {
+        var unit = { ions: [], t: tS }; tS += 0.9;
+        [[q[1], q[3][0]], [q[2], q[3][1]]].forEach(function (pair) { for (var i = 0; i < pair[1]; i++) { var ion = ions.filter(function (z) { return z.s === pair[0] && !z.unit; })[0]; if (ion) { ion.unit = unit; unit.ions.push(ion); } } });
+        solids.push(unit);
+      }
+    });
+    /* pile spots on the bottom, left to right */
+    var px = xl + 14;
+    solids.forEach(function (u) { var w = Math.ceil(u.ions.length / 2) * r * 1.8; u.bx = px + w / 2; px += w + 6; if (px > xr - 10) px = xl + 14; });
+    var h = '<rect x="' + xl + '" y="' + wy + '" width="' + (xr - xl) + '" height="' + (by - wy) + '" fill="rgba(56,189,248,.16)"/>' +
+      '<path d="M' + (xl - 6) + ' 26 V' + (by + 6) + ' Q' + (xl - 6) + ' ' + (by + 12) + ' ' + xl + ' ' + (by + 12) + ' H' + xr + ' Q' + (xr + 6) + ' ' + (by + 12) + ' ' + (xr + 6) + ' ' + (by + 6) + ' V26" fill="none" stroke="#a4aaca" stroke-width="2.5"/>' +
+      '<rect x="' + (mid - 2.5) + '" width="5" height="' + (by - 30) + '" y="30" fill="#a4aaca" rx="2"><animate attributeName="y" values="30;30;-' + (by) + ';-' + by + ';30" keyTimes="0;' + k(1.8) + ';' + k(2.4) + ';' + k(D - 0.05) + ';1" dur="' + D + 's" repeatCount="indefinite"/></rect>' +
+      '<text x="' + ((xl + mid) / 2) + '" y="18" text-anchor="middle" font-size="12" font-weight="800" fill="#eef0fa" font-family="system-ui,sans-serif">' + sub(C.compound(c1, a1)) + '(aq)</text>' +
+      '<text x="' + ((mid + xr) / 2) + '" y="18" text-anchor="middle" font-size="12" font-weight="800" fill="#eef0fa" font-family="system-ui,sans-serif">' + sub(C.compound(c2, a2)) + '(aq)</text>';
+    var layer = '';
+    ions.forEach(function (z) {
+      var pts = [[0, R(z.box[0], z.box[1]), R(wy + 16, by - 16)]];
+      walk(pts, 2.2, z.box);
+      if (!z.unit) { walk(pts, D, ALL); }
+      else {
+        var u = z.unit, i = u.ions.indexOf(z), cols = Math.ceil(u.ions.length / 2), ox = (i % cols - (cols - 1) / 2) * r * 1.8, oy = (Math.floor(i / cols) - 0.5) * r * 1.8;
+        if (u.ions.length === 2) { ox = (i - 0.5) * r * 1.9; oy = 0; }
+        if (!u.mx) { u.mx = R(xl + 50, xr - 50); u.my = R(wy + 40, wy + 80); }
+        walk(pts, u.t, ALL);
+        pts.push([u.t + 0.6, u.mx + ox, u.my + oy], [u.t + 0.9, u.mx + ox, u.my + oy], [u.t + 2.1, u.bx + ox, by - r * (u.ions.length > 2 ? 2 : 1) - 3 + oy]);
+      }
+      layer += mover(pts, ball(z.s, z.p));
+    });
+    h += '<g><animate attributeName="opacity" values="1;1;0;0;1" keyTimes="0;' + k(D - 0.6) + ';' + k(D - 0.25) + ';' + k(D - 0.02) + ';1" dur="' + D + 's" repeatCount="indefinite"/>' + layer + '</g>';
+    var solidNames = [[!s1, c1, a2], [!s2, c2, a1]].filter(function (q) { return q[0]; }).map(function (q) { return sub(C.compound(q[1], q[2])); });
+    var spect = []; if (s1) spect.push(c1, a2); if (s2) spect.push(c2, a1);
+    var l1, l2;
+    if (!solidNames.length) { l1 = 'Nothing sticks together: every ion stays dissolved.'; l2 = 'No solid forms → no reaction'; }
+    else { l1 = (spect.length ? sub(spect.join(' and ')) + ' just wander (spectators).' : 'Every ion ends up in a solid.'); l2 = solidNames.length > 1 ? solidNames.join(' and ') + ' both sink (precipitates)' : solidNames[0] + ' sticks together and sinks (precipitate)'; }
+    if (solidNames.length) h += '<text x="' + mid + '" y="' + (by + 28) + '" text-anchor="middle" font-size="11" fill="#a4aaca" font-family="system-ui,sans-serif" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;' + k(6.4) + ';' + k(6.6) + ';' + k(D - 0.6) + ';1" dur="' + D + 's" repeatCount="indefinite"/>↑ solid on the bottom</text>';
+    h += '<text x="' + mid + '" y="' + (H - 18) + '" text-anchor="middle" font-size="11.5" fill="#cfd3ea" font-family="system-ui,sans-serif">' + l1 + '</text>' +
+      '<text x="' + mid + '" y="' + (H - 3) + '" text-anchor="middle" font-size="12" font-weight="800" fill="#f5c537" font-family="system-ui,sans-serif">' + l2 + '</text>';
+    return '<div class="art center"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width:100%;height:auto" role="img" aria-label="Mixing ' + C.compound(c1, a1) + ' and ' + C.compound(c2, a2) + '">' + h + '</svg></div>';
+  }
   function dr(r1, r2) {
     if (!r1) {
       var t = 0;
@@ -196,14 +262,14 @@
         opts: C.opts(ansTxt, [C.fmt(p1) + ' only', C.fmt(p2) + ' only', 'Both', 'Neither: no reaction'].filter(function (x) { return x !== ansTxt; }).map(function (x) {
           return { h: x, fb: 'Check each product on the rules. ' + C.fmt(p1) + ': ' + solTxt(c1, a2) + '? ' + C.fmt(p2) + ': ' + solTxt(c2, a1) + '?' }; })),
         hint: 'Check each product separately. Look at its negative ion first, then the exceptions.',
-        why: C.fmt(p1) + ' ' + solTxt(c1, a2) + '. ' + C.fmt(p2) + ' ' + solTxt(c2, a1) + '.' + (none ? ' Nothing forms a solid, so all the ions just stay dissolved: <b>no reaction</b>.' : ' A solid forms, so the reaction happens.') }
+        why: C.fmt(p1) + ' ' + solTxt(c1, a2) + '. ' + C.fmt(p2) + ' ' + solTxt(c2, a1) + '.' + (none ? ' Nothing forms a solid, so all the ions just stay dissolved: <b>no reaction</b>.' : ' A solid forms, so the reaction happens.') + drPic(c1, a1, c2, a2) }
     ];
     var st = function (c, a) { return C.soluble(c, a) ? '(aq)' : '(s)'; };
     return {
       intro: '<p class="given-line">Predict the products:</p><div class="final eqbig">' + reac + ' → ?</div><p class="labnote">Both reactants are dissolved in water (aq).</p>',
       steps: steps,
-      done: none ? '<div class="final eqbig">' + reac + ' → no reaction</div><p class="labnote">If you mixed them, every ion would stay dissolved. Nothing new forms.</p>'
-        : '<div class="final eqbig">' + C.eqHtml(eq) + '</div>' + C.eqStrip(eq) + '<p class="labnote">' + C.fmt(p1) + ' ' + st(c1, a2) + ', ' + C.fmt(p2) + ' ' + st(c2, a1) + '. Balanced with the smallest whole numbers.</p>'
+      done: none ? '<div class="final eqbig">' + reac + ' → no reaction</div><p class="labnote">If you mixed them, every ion would stay dissolved. Nothing new forms.</p>' + drPic(c1, a1, c2, a2)
+        : '<div class="final eqbig">' + C.eqHtml(eq) + '</div>' + C.eqStrip(eq) + '<p class="labnote">' + C.fmt(p1) + ' ' + st(c1, a2) + ', ' + C.fmt(p2) + ' ' + st(c2, a1) + '. Balanced with the smallest whole numbers.</p>' + drPic(c1, a1, c2, a2)
     };
   }
   /* ---------- Accel 5.2: synthesis, decomposition, combustion (with states) ---------- */
