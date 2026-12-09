@@ -118,6 +118,35 @@
     };
   }
   /* ---------- percent yield ---------- */
+  /* percent yield, acted out: the jar's dashed top line is the theoretical yield (100%, nothing lost). Product pours
+     in while the percent counts up, but it stops at the actual yield; the gap is labeled with where it went (stuck to
+     the glass, spilled, didn't finish reacting). 8 s loop. */
+  function yieldPic(theo, act, pct) {
+    var W = 320, H = 236, D = 8, h = '', jx = 112, jw = 70, top = 46, bot = 186, full = bot - top - 6, lvl = bot - full * Math.min(1, pct / 100), t0 = 0.8, t1 = 4.0;
+    function k(t) { return (Math.max(0, Math.min(D, t)) / D).toFixed(4); }
+    function win(a1, b1) { return '<animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="' + [0, a1, a1 + 0.15, b1 - 0.15, b1, D].map(k).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/>'; }
+    var T = ' font-family="system-ui,sans-serif" font-weight="800"', M = ' text-anchor="middle"';
+    h += '<rect x="' + (jx + 2) + '" width="' + (jw - 4) + '" fill="#f5c537" fill-opacity=".8" y="' + bot + '" height="0">' +
+      '<animate attributeName="y" values="' + bot + ';' + bot + ';' + lvl.toFixed(1) + ';' + lvl.toFixed(1) + ';' + bot + '" keyTimes="' + [0, t0, t1, D - 0.3, D].map(k).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/>' +
+      '<animate attributeName="height" values="0;0;' + (bot - lvl).toFixed(1) + ';' + (bot - lvl).toFixed(1) + ';0" keyTimes="' + [0, t0, t1, D - 0.3, D].map(k).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/></rect>';
+    h += '<rect x="' + (jx + jw / 2 - 3) + '" y="' + (top - 8) + '" width="6" height="' + (bot - top + 8) + '" fill="#f5c537" fill-opacity=".8" opacity="0">' + win(t0 - 0.1, t1) + '</rect>';
+    h += '<path d="M' + jx + ' ' + (top - 6) + ' V' + bot + ' H' + (jx + jw) + ' V' + (top - 6) + '" fill="none" stroke="#cfd3ea" stroke-width="3"/><line x1="20" x2="300" y1="' + (bot + 2) + '" y2="' + (bot + 2) + '" stroke="#5d6390" stroke-width="2"/>';
+    h += '<line x1="' + (jx - 4) + '" x2="' + (jx + jw + 4) + '" y1="' + (top + 0) + '" y2="' + top + '" stroke="#4ade80" stroke-width="2.5" stroke-dasharray="5 4"/>' +
+      '<text x="' + (jx + jw + 8) + '" y="' + (top + 4) + '" font-size="11.5" fill="#4ade80"' + T + '>' + theo + ' g = 100%</text><text x="' + (jx + jw + 8) + '" y="' + (top + 18) + '" font-size="10.5" fill="#a4aaca"' + T + '>theoretical</text>';
+    h += '<g opacity="0">' + win(t1, D - 0.3) + '<text x="' + (jx + jw + 8) + '" y="' + Math.max(lvl + 4, top + 40).toFixed(1) + '" font-size="11.5" fill="#f5c537"' + T + '>' + act + ' g</text><text x="' + (jx + jw + 8) + '" y="' + Math.max(lvl + 18, top + 54).toFixed(1) + '" font-size="10.5" fill="#a4aaca"' + T + '>actual</text></g>';
+    /* where the rest went */
+    var reasons = ['Lost:', 'stuck to glass', 'spilled', 'didn’t finish'];
+    reasons.forEach(function (r, i) { var ta = t1 + 0.3 + i * 0.5; h += '<text x="' + (jx - 8) + '" y="' + (bot - 74 + i * 15) + '" text-anchor="end" font-size="10.5" fill="#f2668b"' + T + ' opacity="0">' + win(ta, D - 0.3) + r + '</text>'; });
+    var dots = [[jx + 5, lvl - 12], [jx + jw - 6, lvl - 26], [jx + 6, lvl - 34], [jx - 22, bot - 3], [jx - 32, bot - 3], [jx - 14, bot - 4]];
+    dots.forEach(function (d, i) { var ta = t1 + 0.3 + (i < 3 ? 0 : 0.5); if (d[1] > top + 5) h += '<circle cx="' + d[0] + '" cy="' + d[1].toFixed(1) + '" r="3.2" fill="#f5c537" opacity="0">' + win(ta, D - 0.3) + '</circle>'; });
+    for (var s = 0; s <= 8; s++) {
+      var v = Math.round(pct * s / 8), ta = t0 + (t1 - t0) * s / 8, tb = s < 8 ? ta + (t1 - t0) / 8 : D - 0.3;
+      h += '<text x="' + (jx + jw / 2) + '" y="' + (top - 14) + '"' + M + ' font-size="' + (s < 8 ? 15 : 17) + '" fill="' + (s < 8 ? '#eef0fa' : '#f5c537') + '"' + T + ' opacity="0">' + win(ta, tb) + (s < 8 ? v : pct.toFixed(1)) + '%</text>';
+    }
+    h += '<g opacity="0">' + win(t1 + 1.5, D - 0.3) + '<text x="' + W / 2 + '" y="' + (H - 26) + '"' + M + ' font-size="12" fill="#a4aaca"' + T + '>actual ÷ theoretical × 100</text>' +
+      '<text x="' + W / 2 + '" y="' + (H - 8) + '"' + M + ' font-size="13.5" fill="#f5c537"' + T + '>' + act + ' ÷ ' + theo + ' × 100 = ' + pct.toFixed(1) + '%</text></g>';
+    return '<div class="art center"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width:100%;height:auto" role="img" aria-label="Percent yield as a jar that fills part way">' + h + '</svg></div>';
+  }
   function pyProb(theo, act) {
     theo = theo || Math.round((10 + Math.random() * 90) * 10) / 10;
     act = act || Math.round(theo * (0.55 + Math.random() * 0.4) * 10) / 10;
@@ -133,7 +162,7 @@
           hint: act + ' ÷ ' + theo + ' × 100.', fb: function (v) { return v > 100 ? 'Upside down: actual goes on top. Percent yield is almost never over 100%.' : v < 1.5 ? 'Don’t forget to multiply by 100.' : ''; },
           why: act + ' ÷ ' + theo + ' × 100 = <b>' + pct.toFixed(1) + '%</b>' }
       ],
-      done: '<div class="final">' + pct.toFixed(1) + '% yield</div><p class="labnote">Less than 100% is normal: some product sticks to the glassware, spills, or the reaction doesn’t finish.</p>'
+      done: '<div class="final">' + pct.toFixed(1) + '% yield</div><p class="labnote">Less than 100% is normal: some product sticks to the glassware, spills, or the reaction doesn’t finish.</p>' + yieldPic(theo, act, pct)
     };
   }
   /* ---------- endothermic or exothermic ---------- */
@@ -218,7 +247,7 @@
         { type: 'num', label: 'Theoretical yield:', q: 'Moles → grams: ' + sig(molB) + ' mol × ' + f2(Mb) + ' g/mol. This is the <b>theoretical yield</b> (what the math predicts).', unit: 'g', ans: th, tol: Math.max(0.05, th * 0.025), hint: 'Multiply: ' + sig(molB) + ' × ' + f2(Mb) + '.', why: '<b>' + sig(th) + ' g</b> theoretical yield' },
         { type: 'num', label: 'Percent yield:', q: 'Percent yield = actual ÷ theoretical × 100 = ' + act + ' ÷ ' + sig(th) + ' × 100.', unit: '%', ans: pct, tol: Math.max(0.3, pct * 0.02),
           hint: 'Actual (' + act + ' g, what you collected) on top.', fb: function (v) { return v > 100 ? 'Upside down: actual goes on top.' : v < 1.5 ? 'Multiply by 100.' : ''; }, why: act + ' ÷ ' + sig(th) + ' × 100 = <b>' + pct.toFixed(1) + '%</b>' }],
-      done: '<div class="final">Theoretical ' + sig(th) + ' g → ' + pct.toFixed(1) + '% yield</div><p class="labnote">Under 100% is normal: some product is lost or the reaction doesn’t finish.</p>'
+      done: '<div class="final">Theoretical ' + sig(th) + ' g → ' + pct.toFixed(1) + '% yield</div><p class="labnote">Under 100% is normal: some product is lost or the reaction doesn’t finish.</p>' + yieldPic(sig(th), act, pct)
     };
   }
   /* ---------- ⚡ limiting reactant (Accel) ---------- */
