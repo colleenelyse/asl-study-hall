@@ -372,6 +372,44 @@ GR.skills = [
       ['Combine: “Lena loves to draw. Her brother loves to sing.”', 'Lena loves to draw, but her brother loves to sing.', 'Two ICs showing a difference: comma + <b>but</b>.', [['Lena loves to draw because her brother loves to sing.', 'Her brother’s singing isn’t the reason she draws.'], ['Lena loves to draw, her brother loves to sing.', 'Comma splice: a comma alone can’t join two complete sentences.']]],
       ['Combine: “Practice every day. You want to improve.”', 'If you want to improve, practice every day.', '“If” shows the <b>condition</b>. DC first → comma.', [['Practice every day although you want to improve.', '“Although” shows contrast; wanting to improve and practicing go together.'], ['If you want to improve practice every day.', 'DC first needs a comma after “improve.”']]]
     ]},
+    (function () {      /* run-ons and fragments (2026-12-09), Colleen's truck pictures */
+      var NAME = { ok: 'Correct', splice: 'Comma splice', fused: 'Fused sentence', frag: 'Fragment' };
+      var DEF = { ok: '“Correct” means every complete sentence is hooked on the right way.', splice: 'A comma splice is two complete sentences joined by only a comma.', fused: 'A fused sentence is two complete sentences crashed together with nothing between them.', frag: 'A fragment is a piece that can’t stand alone, like a trailer with no truck.' };
+      var CLUE = { ok: 'Here, every part is hooked on the right way.', splice: 'Here, look at the comma: is there a complete sentence on BOTH sides of it?', fused: 'Here, read it aloud: one complete sentence runs right into another with no punctuation.', frag: 'Here, read it by itself: it starts with a marker word and never finishes the thought.' };
+      var WHY = { splice: 'Two complete sentences are joined by <b>only a comma</b>. That’s a comma splice.', fused: 'Two complete sentences run together with <b>nothing</b> between them. That’s a fused sentence (a run-on).', frag: 'It starts with a marker word, so it <b>can’t stand alone</b>, and there’s no complete sentence to hook onto. That’s a fragment.' };
+      function r(s, t, fix, note) {
+        return [s, NAME[t], (t === 'ok' ? '✅ ' + note : WHY[t] + (note ? ' ' + note : '') + '<br>One fix: <b>' + fix + '</b>'),
+          Object.keys(NAME).filter(function (k) { return k !== t; }).map(function (k) { return [NAME[k], DEF[k] + ' ' + CLUE[t]]; }), '', { kind: t, fix: fix }];
+      }
+      return { id: 'runon', type: 'mc', icon: '🚚', title: 'Run-on, fragment, or correct?', desc: 'Spot comma splices, fused sentences and fragments', prompt: 'Is this sentence correct, or which mistake does it have?', cwide: true,
+        cimg: { 'Comma splice': 'r-splice', 'Fused sentence': 'r-fused', 'Fragment': 'r-fragment', 'Correct': 'f-period' },
+        items: [
+          r('Because the bus was late, we missed first period.', 'ok', '', 'A dependent clause hooked to a complete sentence with a comma: a complex sentence.'),
+          r('I finished my essay, and then I went to bed.', 'ok', '', 'Two complete sentences joined by a comma + “and.”'),
+          r('The gym was packed; nobody could find a seat.', 'ok', '', 'Two complete sentences joined by a semicolon.'),
+          r('We stayed after school because rehearsal ran late.', 'ok', '', 'A complete sentence, then a dependent clause. Complete sentence first → no comma needed.'),
+          r('Jada loves soccer. Her brother prefers chess.', 'ok', '', 'Two separate sentences, each with its own period.'),
+          r('The power went out; therefore, practice was canceled.', 'ok', '', 'Semicolon before “therefore,” comma after it.'),
+          r('The bell rang, everyone rushed to the door.', 'splice', 'The bell rang, and everyone rushed to the door.'),
+          r('My phone died, I couldn’t call my mom.', 'splice', 'My phone died; I couldn’t call my mom.'),
+          r('It was snowing, however, school stayed open.', 'splice', 'It was snowing; however, school stayed open.', '“However” can’t join two sentences with commas.'),
+          r('Maya studied for hours, she aced the quiz.', 'splice', 'Maya studied for hours, so she aced the quiz.'),
+          r('The cafeteria ran out of pizza, we had sandwiches instead.', 'splice', 'The cafeteria ran out of pizza. We had sandwiches instead.'),
+          r('I love this song, it reminds me of summer.', 'splice', 'I love this song; it reminds me of summer.'),
+          r('The dog barked all night nobody got any sleep.', 'fused', 'The dog barked all night, so nobody got any sleep.'),
+          r('We lost the game we still had fun.', 'fused', 'We lost the game, but we still had fun.'),
+          r('Sam forgot his lunch he borrowed money from Eli.', 'fused', 'Sam forgot his lunch. He borrowed money from Eli.'),
+          r('The movie was long it was worth it.', 'fused', 'The movie was long; it was worth it.'),
+          r('Our team practiced every day we won the championship.', 'fused', 'Our team practiced every day, and we won the championship.'),
+          r('It started to rain the picnic moved inside.', 'fused', 'It started to rain. The picnic moved inside.'),
+          r('Because I forgot my homework.', 'frag', 'Because I forgot my homework, I lost points.'),
+          r('When the game ended.', 'frag', 'When the game ended, we got pizza.'),
+          r('Although the test was hard.', 'frag', 'Although the test was hard, I think I passed.'),
+          r('If you finish early.', 'frag', 'If you finish early, you can read quietly.'),
+          r('Since the store was closed.', 'frag', 'Since the store was closed, we went home.'),
+          r('After we ate dinner at Grandma’s house.', 'frag', 'After we ate dinner at Grandma’s house, we played cards.')
+        ] };
+    })(),
     { id: 'kind', type: 'sort', icon: '🗂️', title: 'Which kind of connector?', desc: 'FANBOYS, subordinating, or transitional adverb', prompt: 'What kind of connecting word is this?',
       bins: [['coord', 'FANBOYS (coordinating)'], ['sub', 'Subordinating conjunction'], ['adv', 'Transitional adverb']],
       items: [

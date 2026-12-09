@@ -114,7 +114,7 @@
     if (Q.act.hl) qhtml = qhtml.replace(/\[([^\]]+)\]/, '<mark class="hl">$1</mark>');
     box.innerHTML = ctx + '<div class="qq">' + qhtml + '</div>' +
       sayBtn(plain(it[0]).replace(/[\[\]]/g, '') + '. ' + choices.map(function (c, k) { return 'Choice ' + 'ABCD'[k] + ': ' + c.t + '.'; }).join(' '), 'Read question') +
-      '<div class="choices">' + choices.map(function (c, k) { return '<button class="choice" data-k="' + k + '"><b>' + 'ABCD'[k] + '</b>' + (Q.act.cimg && Q.act.cimg[c.t] ? ico(Q.act.cimg[c.t], 'cimgsm') : '') + '<span>' + esc(c.t) + '</span></button>'; }).join('') + '</div>';
+      '<div class="choices">' + choices.map(function (c, k) { return '<button class="choice" data-k="' + k + '"><b>' + 'ABCD'[k] + '</b>' + (Q.act.cimg && Q.act.cimg[c.t] ? ico(Q.act.cimg[c.t], Q.act.cwide ? 'cimgwide' : 'cimgsm') : '') + '<span>' + esc(c.t) + '</span></button>'; }).join('') + '</div>';
     box.querySelectorAll('.choice').forEach(function (b) {
       b.onclick = function () {
         var k = +b.getAttribute('data-k'), c = choices[k], right = choices.filter(function (x) { return x.ok; })[0];
@@ -309,7 +309,7 @@
     });
     return out;
   }
-  function diffHtml(mine, right) {      /* word-by-word: red = in yours, not in the right one; green = needed; ^ = something missing here */
+  function diffHtml(mine, right, labA, labB) {      /* word-by-word: red = in yours, not in the right one; green = needed; ^ = something missing here */
     var a = tokens(mine), b = tokens(right), n = a.length, m = b.length, L = [], i, j, la = a.map(function (x) { return x.toLowerCase(); }), lb = b.map(function (x) { return x.toLowerCase(); });
     for (i = 0; i <= n; i++) { L.push([]); for (j = 0; j <= m; j++) L[i].push(0); }
     for (i = n - 1; i >= 0; i--) for (j = m - 1; j >= 0; j--) L[i][j] = la[i] === lb[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
@@ -320,7 +320,7 @@
       else { A.push({ t: a[i], cls: 'ddel' + (/^[^\w]$/.test(a[i]) ? ' dp' : '') }); i++; }
     }
     A = A.filter(function (x, k) { return !(x.cls === 'dmiss' && A[k - 1] && A[k - 1].cls === 'dmiss'); });
-    return '<div class="vis diff"><div class="dl"><span class="dtag bad">Yours</span> ' + joinToks(A) + '</div><div class="dl"><span class="dtag good">Right</span> ' + joinToks(B) + '</div></div>';
+    return '<div class="vis diff"><div class="dl"><span class="dtag bad">' + (labA || 'Yours') + '</span> ' + joinToks(A) + '</div><div class="dl"><span class="dtag good">' + (labB || 'Right') + '</span> ' + joinToks(B) + '</div></div>';
   }
 
   /* the sentence's skeleton in color: complete sentence (blue), dependent clause (pink), joining words and punctuation (yellow) */
@@ -381,6 +381,11 @@
       var sentQ = it[0].replace(/^“|”$/g, '');
       if (!ok && ['trans.punct', 'pron.fix', 'sent.comma', 'sent.combine'].indexOf(aid) >= 0 && !/^Which sentence needs/.test(it[0]))
         out += diffHtml(pick === 'Correct as written' ? sentQ : pick, right === 'Correct as written' ? sentQ : right);
+      if (aid === 'sent.runon' && it[5]) {
+        var RI = { splice: 'r-splice', fused: 'r-fused', frag: 'r-fragment' }, kd = it[5].kind;
+        if (kd === 'ok') out += '<div class="vis runon">' + ico('f-period', 'ronimg') + '<div>' + (!ok ? 'Nothing to fix here. ' : '') + 'Every complete sentence is hooked on the right way.</div></div>';
+        else out += '<div class="vis runon">' + ico(RI[kd], 'ronimg') + '<div style="flex:1">' + diffHtml(it[0], it[5].fix, 'Broken', 'Fixed') + '</div></div>';
+      }
       if (!ok && pick && ['trans.punct', 'sent.comma', 'sent.combine'].indexOf(aid) >= 0) {
         var pw = it[3].filter(function (x) { return x[0] === pick; })[0];
         if (pw && SPLICE.test(pw[1])) out += '<div class="vis runon">' + ico('r-splice', 'ronimg') + '<div><b class="badink">✗ Comma splice</b><br>Your answer hooked two trucks together with only a comma. A comma is too weak to hold two complete sentences. Use a period, a semicolon, or a comma + FANBOYS.</div></div>';
@@ -438,7 +443,7 @@
       if (aid === 'pick') return TMAP[String(item[1]).toLowerCase()] || null;
       if (aid === 'punct' || aid === 'comma' || aid === 'combine') return skelKind(item[1]);
       if (aid === 'ess') return item[5] ? item[5].ess : null;
-      if (aid === 'pos') return item[1];
+      if (aid === 'pos' || aid === 'runon') return item[1];
     }
     return null;
   }
@@ -467,6 +472,8 @@
     ['someone', '🙋', 'Everyone Takes Their', 'pron', 'Your class accepts “their” after everyone, everybody, someone.', 'Someone left their phone on the desk.'],
     ['itsits', '✏️', 'Its vs. It’s', 'pron', 'its = belongs to it. it’s = it is.', 'The dog wagged its tail.'],
     ['lookback', '👀', 'Look Back', 'pron', 'To find what a pronoun means, look back for the closest noun that makes sense and matches.', 'When Jordan called, he asked about the homework.'],
+    ['fused', '💥', 'Fused Sentence', 'sent', 'Two complete sentences with NOTHING between them is a run-on. Add a period, a semicolon, or a comma + FANBOYS.', '✗ We lost we had fun. ✓ We lost, but we had fun.'],
+    ['fragment', '🧷', 'Fragment', 'sent', 'A dependent clause alone is not a sentence. Hook it to a complete sentence.', '✗ Because I was late. ✓ Because I was late, I missed the bus.'],
     ['marker', '🏷️', 'Marker Words', 'sent', 'A clause that starts with because, when, if, although, since, until… can’t stand alone. It’s a DC.', 'I passed the test (IC) because I studied (DC).'],
     ['phrase', '🧩', 'Phrase, Not Clause', 'sent', 'No subject + verb = not a clause. Two subjects or two verbs is still ONE clause.', '“Because of the storm” is a phrase, not a clause.'],
     ['clausecount', '🧮', 'Count the Clauses', 'sent', 'Simple = 1 IC. Compound = 2+ IC. Complex = IC + DC. Compound-complex = 2+ IC + DC.', 'When the bell rang, we left, and Sam stayed = compound-complex.'],
@@ -497,6 +504,7 @@
     else if (aid === 'read') t.unshift('lookback');
     else if (aid === 'clauses' || aid === 'conj') t.unshift('marker');
     else if (aid === 'kind') t.unshift('kinds');
+    else if (aid === 'runon') { var RT = { splice: 'splice', fused: 'fused', frag: 'fragment', ok: /^(Because|When|If|Although|Since|After|While|Until)\b/.test(item[0]) ? 'fragment' : 'splice' }; t = [RT[item[5].kind]]; }
     else if (aid === 'type') t.unshift(/phrase|ONE clause|two verbs|compound subject/i.test(item[3]) ? 'phrase' : 'clausecount');
     else if (aid === 'comma') { var c = skelKind(item[1]); t.unshift(c === 'fan' ? 'fanboys' : c === 'semi' ? 'splice' : 'dcfirst'); }
     else if (aid === 'combine') { t.unshift('meaning'); if (item[3].some(function (w) { return /comma/i.test(w[1]) && !SPLICE.test(w[1]); })) t.push('dcfirst'); }
@@ -508,6 +516,7 @@
   }
   function trapHit(Q, pick) {      /* the trap this particular wrong answer fell into */
     var ts = trapsOf(Q.act, Q.item);
+    if (Q.act.id === 'runon') { var PT = { 'Comma splice': 'splice', 'Fused sentence': 'fused', 'Fragment': 'fragment' }; return Q.item[5].kind === 'ok' ? (PT[pick] || ts[0]) : ts[0]; }
     if (Q.act.type === 'mc' && pick) {
       var w = Q.item[3].filter(function (x) { return x[0] === pick; })[0];
       if (pick === 'it’s' || /^.*it’s/.test(pick) && ts.indexOf('itsits') >= 0) return 'itsits';
@@ -517,7 +526,7 @@
     }
     return ts[0];
   }
-  var TRAPIMG = { splice: 'r-splice', marker: 'r-fragment', semicomma: 'f-semitrans', fanboys: 'f-and', clausecount: 'st-compound-complex' };
+  var TRAPIMG = { splice: 'r-splice', fused: 'r-fused', fragment: 'r-fragment', marker: 'c-dc', semicomma: 'f-semitrans', fanboys: 'f-and', clausecount: 'st-compound-complex' };
   function tIcon(t) { return TRAPIMG[t.id] ? ico(TRAPIMG[t.id], 'timg') : '<span class="ti">' + t.icon + '</span>'; }
   function trapBadge(id) { var t = TRAP[id]; if (!t) return ''; return '<div class="trap">' + tIcon(t) + '<div><span class="tn">' + esc(t.name) + '</span><div class="tr">' + esc(t.rule) + '</div><a class="tlink" href="#trap/' + t.id + '">Practice this rule →</a></div></div>'; }
   function trapStats() { return store.traps || (store.traps = {}); }
