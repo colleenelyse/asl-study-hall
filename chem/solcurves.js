@@ -86,6 +86,47 @@
       done: '<div class="final">About ' + (s - Y) + ' g more</div>'
     };
   }
+  /* shared beaker for the two moving pictures below */
+  function bk(inner, w, h) {
+    return '<path d="M30 24 V' + (h - 14) + ' a8 8 0 0 0 8 8 H' + (w - 38) + ' a8 8 0 0 0 8 -8 V24" fill="none" stroke="#c7cbe6" stroke-width="3"/>' + inner;
+  }
+  function kfs(D, pairs) { return 'values="' + pairs.map(function (q) { return q[1]; }).join(';') + '" keyTimes="' + pairs.map(function (q) { return (q[0] / D).toFixed(3); }).join(';') + '" dur="' + D + 's" repeatCount="indefinite"'; }
+  /* dilution: water pours in, the level rises, the SAME particles spread out and the color gets lighter */
+  function dilPic(M1, V1, V2) {
+    var D = 7, W = 220, H = 190, bot = H - 8, full = 44, lo = bot - Math.max(16, (bot - full) * V1 / V2), N = 12, h = '';
+    var liq = function (y) { return y.toFixed(1); };
+    h += '<rect x="32" width="' + (W - 64) + '" fill="#a685f2"><animate attributeName="y" ' + kfs(D, [[0, liq(lo)], [1, liq(lo)], [4, full], [D, full]]) + '/><animate attributeName="height" ' + kfs(D, [[0, liq(bot - lo)], [1, liq(bot - lo)], [4, bot - full], [D, bot - full]]) + '/><animate attributeName="fill-opacity" ' + kfs(D, [[0, 0.7], [1, 0.7], [4, Math.max(0.12, 0.7 * V1 / V2).toFixed(2)], [D, Math.max(0.12, 0.7 * V1 / V2).toFixed(2)]]) + '/></rect>';
+    for (var i = 0; i < N; i++) {
+      var c = i % 6, r = Math.floor(i / 6), x1 = 48 + c * 22 + (r ? 11 : 0), y1 = bot - 6 - r * 8 - (bot - lo - 16) * ((i * 37 % 10) / 10), y2 = full + 14 + ((i * 53) % 12) / 12 * (bot - full - 24), x2 = 44 + ((i * 71) % 12) / 12 * (W - 88);
+      y1 = Math.max(lo + 5, Math.min(bot - 5, y1));
+      h += '<circle r="4.5" fill="#f5c537" stroke="#0005"><animate attributeName="cx" ' + kfs(D, [[0, x1], [1.2, x1], [4.2, x2.toFixed(1)], [D, x2.toFixed(1)]]) + '/><animate attributeName="cy" ' + kfs(D, [[0, y1.toFixed(1)], [1.2, y1.toFixed(1)], [4.2, y2.toFixed(1)], [D, y2.toFixed(1)]]) + '/></circle>';
+    }
+    /* the water stream */
+    h += '<rect x="' + (W - 64) + '" y="6" width="7" height="0" fill="#4ab0f5" opacity=".8"><animate attributeName="height" ' + kfs(D, [[0, 0], [1, 0], [1.2, bot - 12], [3.8, bot - 12], [4, 0], [D, 0]]) + '/></rect>';
+    function lab(t, c, a, b) { return '<text x="' + W / 2 + '" y="16" text-anchor="middle" font-size="11" font-weight="800" fill="' + c + '" opacity="0">' + t + '<animate attributeName="opacity" ' + kfs(D, [[0, a ? 0 : 1], [a || 0.01, a ? 0 : 1], [(a || 0) + 0.2, 1], [b, 1], [b + 0.2, 0], [D, 0]]) + '/></text>'; }
+    h += lab('before: ' + V1 + ' mL of ' + C.fmtNum(M1) + ' M', '#a685f2', 0, 1) + lab('adding water…', '#4ab0f5', 1.2, 3.8) + lab('after: ' + V2 + ' mL of ' + C.fmtNum(M1 * V1 / V2) + ' M', '#3ecf8e', 4.2, D - 0.3);
+    return '<figure class="cylfig" style="margin:0"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width:100%" role="img" aria-label="water added to a solution: same particles, spread out">' + bk(h, W, H) + '</svg>' +
+      '<figcaption style="max-width:240px">Count the yellow dots: still ' + N + '. Same moles, more water, so weaker.</figcaption></figure>';
+  }
+  /* cooling a saturated solution: the thermometer drops and the extra solute falls out as crystals on the bottom */
+  function coolPic(k, T1, T2, a, b) {
+    var D = 7, W = 220, H = 190, bot = H - 8, top = 50, h = '', N = 14, nOut = Math.max(1, Math.min(N - 1, Math.round(N * (a - b) / a)));
+    h += '<rect x="32" y="' + top + '" width="' + (W - 64) + '" height="' + (bot - top) + '" fill="#4ab0f5" fill-opacity=".25"/>';
+    for (var i = 0; i < N; i++) {
+      var x = 48 + ((i * 71) % 14) / 14 * (W - 96), y = top + 12 + ((i * 37) % 14) / 14 * (bot - top - 30);
+      if (i < nOut) { var cx = W / 2 - (nOut - 1) * 5.5 + i * 11, cy = bot - 6;
+        h += '<rect width="9" height="9" fill="#f1f5f9" stroke="#0005"><animate attributeName="x" ' + kfs(D, [[0, x - 4.5], [1.8 + i * 0.15, x - 4.5], [3 + i * 0.15, cx - 4.5], [D, cx - 4.5]]) + '/><animate attributeName="y" ' + kfs(D, [[0, y - 4.5], [1.8 + i * 0.15, y - 4.5], [3 + i * 0.15, cy - 4.5], [D, cy - 4.5]]) + '/><animate attributeName="rx" ' + kfs(D, [[0, 4.5], [1.8 + i * 0.15, 4.5], [3 + i * 0.15, 0], [D, 0]]) + '/></rect>'; }
+      else h += '<g class="wp" data-c="' + x.toFixed(1) + ',' + y.toFixed(1) + '" data-m="w" data-sp="12"><circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="4.5" fill="#f1f5f9" stroke="#0005"/></g>';
+    }
+    /* thermometer */
+    h += '<rect x="' + (W - 22) + '" y="18" width="10" height="120" rx="5" fill="none" stroke="#c7cbe6" stroke-width="2"/><circle cx="' + (W - 17) + '" cy="144" r="9" fill="#ef4444"/>' +
+      '<rect x="' + (W - 19.5) + '" width="5" fill="#ef4444"><animate attributeName="y" ' + kfs(D, [[0, 30], [1, 30], [3, 80], [D, 80]]) + '/><animate attributeName="height" ' + kfs(D, [[0, 110], [1, 110], [3, 60], [D, 60]]) + '/></rect>';
+    function lab(t, c, a2, b2) { return '<text x="' + (W / 2 - 6) + '" y="16" text-anchor="middle" font-size="11" font-weight="800" fill="' + c + '" opacity="0">' + t + '<animate attributeName="opacity" ' + kfs(D, [[0, a2 ? 0 : 1], [a2 || 0.01, a2 ? 0 : 1], [(a2 || 0) + 0.2, 1], [b2, 1], [b2 + 0.2, 0], [D, 0]]) + '/></text>'; }
+    h += lab(T1 + ' °C: holds ' + a + ' g', '#f2668b', 0, 1) + lab('cooling…', '#4ab0f5', 1.1, 3) + lab(T2 + ' °C: holds only ' + b + ' g', '#3ecf8e', 3.2, D - 0.3);
+    h += '<text x="' + W / 2 + '" y="' + (bot - 16) + '" text-anchor="middle" font-size="10" font-weight="800" fill="#eef0fa" opacity="0">' + (a - b) + ' g of crystals<animate attributeName="opacity" ' + kfs(D, [[0, 0], [4, 0], [4.3, 1], [D - 0.3, 1], [D, 0]]) + '/></text>';
+    return '<figure class="cylfig" style="margin:0"><svg class="wander" data-b="40,' + (W - 40) + ',' + (top + 8) + ',' + (bot - 14) + '" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width:100%" role="img" aria-label="a saturated solution cooled: extra solute falls out as crystals">' + bk(h, W, H) + '</svg>' +
+      '<figcaption style="max-width:240px">Colder water holds less, so the extra solute comes out as crystals.</figcaption></figure>';
+  }
   function coolProb(k, T1, T2) {
     if (!k) { var t = 0; do { k = C.pick(['KNO3', 'NaNO3', 'NH4Cl', 'KCl', 'KClO3']); T1 = 10 * (3 + Math.floor(Math.random() * 8)); T2 = T1 - 10 * (2 + Math.floor(Math.random() * 3)); t++; } while (t < 100 && (T2 < 0 || sol(k, T1) > 140 || sol(k, T1) - sol(k, T2) < 6)); }
     var a = sol(k, T1), b = sol(k, T2);
@@ -93,8 +134,8 @@
       intro: '<p class="given-line">A <b>saturated</b> solution of ' + C.fmt(k) + ' in 100 g of water at <b>' + T1 + ' °C</b> is cooled to <b>' + T2 + ' °C</b>. How many grams come out as crystals?</p><div class="art center">' + graph() + '</div>',
       steps: [readStep(k, T1),
         { type: 'num', label: 'At ' + T2 + ' °C:', q: 'How much can stay dissolved at <b>' + T2 + ' °C</b>?', unit: 'g', ans: b, tol: 3, hint: 'Read the same curve at ' + T2 + ' °C.', why: 'About <b>' + b + ' g</b>.' },
-        { type: 'num', label: 'Crystals:', q: 'How many grams come out of solution (crystallize)?', unit: 'g', ans: a - b, tol: 4, hint: 'It had ' + a + ' g, but can only hold ' + b + ' g now. Subtract.', why: a + ' − ' + b + ' = <b>' + (a - b) + ' g</b> of crystals' }],
-      done: '<div class="final">About ' + (a - b) + ' g crystallize</div><p class="labnote">Cooling a solid’s solution makes it hold less, so the extra comes out as crystals.</p>'
+        { type: 'num', label: 'Crystals:', q: 'How many grams come out of solution (crystallize)?', unit: 'g', ans: a - b, tol: 4, hint: 'It had ' + a + ' g, but can only hold ' + b + ' g now. Subtract.', why: a + ' − ' + b + ' = <b>' + (a - b) + ' g</b> of crystals<div class="art center">' + coolPic(k, T1, T2, a, b) + '</div>' }],
+      done: '<div class="art center">' + coolPic(k, T1, T2, a, b) + '</div><div class="final">About ' + (a - b) + ' g crystallize</div><p class="labnote">Cooling a solid’s solution makes it hold less, so the extra comes out as crystals.</p>'
     };
   }
   function gasProb() {
@@ -131,7 +172,7 @@
     return {
       intro: '<p class="given-line">' + q + '</p><div class="final" style="font-size:18px">M₁V₁ = M₂V₂</div>',
       steps: steps,
-      done: '<div class="final">' + C.fmtNum(ans) + ' ' + unit + '</div><p class="labnote">Adding water doesn’t change the moles of solute; it spreads them out. That’s why M₁V₁ = M₂V₂.</p>'
+      done: '<div class="art center">' + dilPic(M1, V1, V2) + '</div><div class="final">' + C.fmtNum(ans) + ' ' + unit + '</div><p class="labnote">Adding water doesn’t change the moles of solute; it spreads them out. That’s why M₁V₁ = M₂V₂.</p>'
     };
   }
   var MODE_KEY = 'aslcool-chem-solcurves', mode = 'mix'; try { mode = localStorage.getItem(MODE_KEY) || 'mix'; } catch (e) {}
