@@ -19,14 +19,14 @@ GR.skills = [
       'Example: <b>The bus was late. As a result,</b> we missed first period. (The late bus <i>caused</i> the missed class.)'
     ]],
     ['The 8 types to know', [
-      '<b>Addition</b> (adds another point): also, in addition, furthermore, moreover, besides, additionally',
-      '<b>Illustration</b> (gives an example): for example, for instance, such as, namely, to illustrate',
-      '<b>Cause &amp; Effect</b> (shows a result): therefore, as a result, consequently, thus, hence, accordingly',
-      '<b>Comparison</b> (shows two things are alike): similarly, likewise, in the same way, just as',
-      '<b>Contrast</b> (shows a difference or a surprise): however, on the other hand, in contrast, nevertheless, instead, otherwise',
-      '<b>Emphasis</b> (makes a point stronger): indeed, in fact, of course, certainly, above all, most importantly',
-      '<b>Time &amp; Sequence</b> (shows order): first, next, then, meanwhile, afterward, later, finally, eventually',
-      '<b>Direction &amp; Place</b> (shows where): here, there, nearby, beyond, above, below, next to, in the distance'
+      '<img class="nico" src="img/t-add.webp" alt=""><b>Addition</b> (adds another point): also, in addition, furthermore, moreover, besides, additionally',
+      '<img class="nico" src="img/t-illus.webp" alt=""><b>Illustration</b> (gives an example): for example, for instance, such as, namely, to illustrate',
+      '<img class="nico" src="img/t-cause.webp" alt=""><b>Cause &amp; Effect</b> (shows a result): therefore, as a result, consequently, thus, hence, accordingly',
+      '<img class="nico" src="img/t-comp.webp" alt=""><b>Comparison</b> (shows two things are alike): similarly, likewise, in the same way, just as',
+      '<img class="nico" src="img/t-contr.webp" alt=""><b>Contrast</b> (shows a difference or a surprise): however, on the other hand, in contrast, nevertheless, instead, otherwise',
+      '<img class="nico" src="img/t-emph.webp" alt=""><b>Emphasis</b> (makes a point stronger): indeed, in fact, of course, certainly, above all, most importantly',
+      '<img class="nico" src="img/t-time.webp" alt=""><b>Time &amp; Sequence</b> (shows order): first, next, then, meanwhile, afterward, later, finally, eventually',
+      '<img class="nico" src="img/t-place.webp" alt=""><b>Direction &amp; Place</b> (shows where): here, there, nearby, beyond, above, below, next to, in the distance'
     ]],
     ['Transitional adverbs and punctuation', [
       'A <b>transitional adverb</b> (also called a <b>conjunctive adverb</b>) is a transition like however, therefore, furthermore, consequently, meanwhile.',
@@ -152,15 +152,15 @@ GR.skills = [
       '<b>Number:</b> one → singular (he, she, it, his, her, its). More than one → plural (they, them, their).',
       '<b>Gender:</b> Sarah → she/her. Marcus → he/his. A thing → it/its.',
       '<b>Person:</b> don’t switch from “a student” to “you.” <i>A student</i> should bring <i>his or her</i> notebook (not “your” notebook).',
-      '<b>Sarah and Mia</b> finished <b>their</b> project. (two people joined by <b>and</b> = plural)'
+      '<img class="nico" src="img/p-many.webp" alt=""><b>Sarah and Mia</b> finished <b>their</b> project. (two people joined by <b>and</b> = plural)'
     ]],
     ['The tricky ones', [
-      '<b>Groups acting as one</b> (team, class, jury, committee, band, family, school) → <b>it / its</b>. <br>The jury reached <b>its</b> verdict.',
+      '<img class="nico" src="img/p-group.webp" alt=""><b>Groups acting as one</b> (team, class, jury, committee, band, family, school) → <b>it / its</b>. <br>The jury reached <b>its</b> verdict.',
       '<b>Each of…, One of…, Either of…, Neither of…</b> → the antecedent is “each” or “one,” so it’s <b>singular</b>. <br>Each of the novels has <b>its</b> own theme.',
       '<b>Both, few, many, several</b> → plural. <br>Both of the boys forgot <b>their</b> homework.',
       '<b>or / nor</b> → match the noun <b>closer</b> to the pronoun. <br>Neither the players nor the coach forgot <b>his</b> whistle. <br>Neither the coach nor the players forgot <b>their</b> uniforms.',
       '<b>Everyone, everybody, someone, somebody, anyone:</b> your class slides accept <b>their</b>. <br>Someone left <b>their</b> phone on the desk.',
-      '<b>A singular noun like “a student” or “a person”:</b> your class slides change “they” to <b>“he or she.”</b> <i>Your slides corrected “If a student wants to succeed, they must work hard” to “she or he must work hard.” For this class, use “he or she” after a singular noun, or make the noun plural: “If students want to succeed, they must work hard.”</i>',
+      '<img class="nico" src="img/p-person.webp" alt=""><b>A singular noun like “a student” or “a person”:</b> your class slides change “they” to <b>“he or she.”</b> <i>Your slides corrected “If a student wants to succeed, they must work hard” to “she or he must work hard.” For this class, use “he or she” after a singular noun, or make the noun plural: “If students want to succeed, they must work hard.”</i>',
       '<b>Things are never “their” when there is only one:</b> The flower lost <b>its</b> petals.'
     ]],
     ['Unclear pronouns', [
@@ -256,11 +256,11 @@ GR.skills = [
       'Test: read the clause out loud by itself. If it sounds unfinished, it’s dependent.'
     ]],
     ['The 4 sentence types', [
-      '<b>Simple:</b> 1 IC. <br><i>The dog barked.</i> (Two subjects or two verbs still count as ONE clause: <i>Maria and Jake walked and talked.</i>)',
-      '<b>Compound:</b> 2 or more ICs, no DC. <br><i>The dog barked, <b>and</b> the cat hid.</i>',
-      '<b>Complex:</b> 1 IC + at least 1 DC. <br><i><b>Because</b> I studied, I passed the test.</i>',
-      '<b>Compound-complex:</b> 2 or more ICs + at least 1 DC. <br><i><b>When</b> I got home, nobody was there, <b>so</b> I called Mom.</i>',
-      'Picture it: each IC is a robot that can walk on its own. A DC robot has to hold hands with an IC robot.'
+      '<img class="stnote" src="img/st-simple.webp" alt=""><b>Simple:</b> 1 IC. <br><i>The dog barked.</i> (Two subjects or two verbs still count as ONE clause: <i>Maria and Jake walked and talked.</i>)',
+      '<img class="stnote" src="img/st-compound.webp" alt=""><b>Compound:</b> 2 or more ICs, no DC. <br><i>The dog barked, <b>and</b> the cat hid.</i>',
+      '<img class="stnote" src="img/st-complex.webp" alt=""><b>Complex:</b> 1 IC + at least 1 DC. <br><i><b>Because</b> I studied, I passed the test.</i>',
+      '<img class="stnote" src="img/st-compound-complex.webp" alt=""><b>Compound-complex:</b> 2 or more ICs + at least 1 DC. <br><i><b>When</b> I got home, nobody was there, <b>so</b> I called Mom.</i>',
+      '<img class="nico" src="img/c-ic.webp" alt=""><img class="nico" src="img/c-dc.webp" alt="">Picture it: an <b>independent clause is a pickup truck</b>: it can drive on its own. A <b>dependent clause is a trailer</b>: it can’t go anywhere unless it’s hooked to a truck.'
     ]],
     ['Joining two independent clauses (compound)', [
       '<b>Comma + FANBOYS:</b> for, and, nor, but, or, yet, so. <br>I was tired<b>, but</b> I finished my homework.',
@@ -392,11 +392,11 @@ GR.skills = [
     ['Essential (restrictive) vs. extra (nonrestrictive)', [
       '<b>Extra / nonrestrictive:</b> the sentence makes sense without it; it just adds information → <b>use commas</b> (or dashes). <br>My car<b>, a silver Toyota,</b> needs new tires. (You only have one car; you already know which one.)',
       '<b>Essential / restrictive:</b> you need it to know <b>which one</b> → <b>no commas</b>. <br>The movie <b>Up</b> made me cry. (Which movie? You need the title.)',
-      'Cover-it-up test: cover the appositive. If you can still tell exactly who or what it is, it’s <b>extra</b> → commas.',
+      '<img class="nico" src="img/s-hand.webp" alt="">Cover-it-up test: cover the appositive. If you can still tell exactly who or what it is, it’s <b>extra</b> → commas.',
       'Names after a general word (the poet, the singer, the book, my cousin) are usually <b>essential</b>, because there are many poets, books, and cousins.'
     ]],
     ['Always in pairs', [
-      'If the appositive is in the <b>middle</b> of the sentence, put a mark on <b>both sides</b>: two commas or two dashes. <br>Mr. Ortiz<b>,</b> the drama teacher<b>,</b> directed the musical.',
+      '<img class="nico" src="img/s-bookends.webp" alt="">If the appositive is in the <b>middle</b> of the sentence, put a mark on <b>both sides</b>: two commas or two dashes. <br>Mr. Ortiz<b>,</b> the drama teacher<b>,</b> directed the musical.',
       'If it’s at the <b>end</b>, you only need one: I finished my project<b>,</b> a model of the solar system.',
       'Don’t mix them: one comma and one dash is wrong.'
     ]],

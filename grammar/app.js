@@ -57,9 +57,14 @@
     page(null,
       '<div class="card hero"><h2>English 3 Grammar Practice</h2><p class="lead">Skills 5–8: transitions, pronouns, sentence structure, appositives and dashes. Read the notes for a skill, then practice. Every wrong answer tells you why. Tap 🔊 to hear anything read aloud.</p>' +
       '<a class="review" href="#mix"><img class="rimg" src="img/test.svg" alt=""><span><b>Skills 5–8 Test Practice</b>20 mixed questions from all four skills' + (best('mix:all') !== undefined ? ' · best ' + best('mix:all') + '%' : '') + '</span></a></div>' +
-      '<div class="utiles">' + tiles + '</div>');
+      trickCard() + '<div class="utiles">' + tiles + '</div>' +
+      '<a class="review r3" href="#traps"><span class="big">🪤</span><span><b>Grammar Traps</b>The ' + TRAPS.length + ' most common mistakes, by name, with practice for each</span></a>');
   }
 
+  function trickCard() {
+    var tk = trickiest(3); if (!tk.length) return '';
+    return '<div class="card trick"><h3 class="ch">🎯 Your trickiest rules</h3><p class="small" style="margin:0 0 6px">The traps you’ve fallen into most. Practice one until it stops getting you.</p>' + tk.map(function (id) { return trapRow(id, true); }).join('') + '</div>';
+  }
   /* ---------- skill page ---------- */
   function skillPage(id) {
     var s = skill(id); if (!s) return home();
@@ -124,7 +129,7 @@
     var it = Q.item, bins = Q.act.bins, okb = it[1].split(' ');
     function name(id) { for (var i = 0; i < bins.length; i++) if (bins[i][0] === id) return bins[i][1]; return id; }
     box.innerHTML = '<div class="sortitem">' + esc(it[0]) + '</div>' + sayBtn(it[0], 'Say it') +
-      '<div class="choices bins' + (bins.length > 4 ? ' many' : '') + '">' + bins.map(function (b) { return '<button class="choice" data-b="' + b[0] + '"><span>' + esc(b[1]) + '</span></button>'; }).join('') + '</div>';
+      '<div class="choices bins' + (bins.length > 4 ? ' many' : '') + '">' + bins.map(function (b) { return '<button class="choice" data-b="' + b[0] + '">' + (TTYPE[b[0]] ? ico('t-' + b[0], 'ico bin') : '') + '<span>' + esc(b[1]) + '</span></button>'; }).join('') + '</div>';
     box.querySelectorAll('.choice').forEach(function (btn) {
       btn.onclick = function () {
         var pick = btn.getAttribute('data-b'), ok = okb.indexOf(pick) >= 0;
@@ -139,13 +144,14 @@
 
   var TYPES = [['simple', 'Simple'], ['compound', 'Compound'], ['complex', 'Complex'], ['cc', 'Compound-complex']];
   var TYPEWHY = { simple: 'Simple = 1 independent clause and no dependent clause.', compound: 'Compound = 2 or more independent clauses and NO dependent clause.', complex: 'Complex = 1 independent clause + at least 1 dependent clause.', cc: 'Compound-complex = 2 or more independent clauses + at least 1 dependent clause.' };
+  var STIMG = { simple: 'st-simple', compound: 'st-compound', complex: 'st-complex', cc: 'st-compound-complex' };
   function typeOf(ic, dc) { return ic >= 2 ? (dc ? 'cc' : 'compound') : (dc ? 'complex' : 'simple'); }
   function typeName(id) { for (var i = 0; i < TYPES.length; i++) if (TYPES[i][0] === id) return TYPES[i][1]; return id; }
   function countText(ic, dc) { return ic + ' independent clause' + (ic > 1 ? 's' : '') + ' + ' + (dc ? dc + ' dependent clause' + (dc > 1 ? 's' : '') : 'no dependent clause'); }
   function renderSType(Q, box, done, ctl) {
     var it = Q.item, ans = typeOf(it[1], it[2]);
     box.innerHTML = '<div class="qq">' + esc(it[0]) + '</div>' + sayBtn(it[0], 'Read sentence') +
-      '<div class="choices">' + TYPES.map(function (t, k) { return '<button class="choice" data-t="' + t[0] + '"><b>' + 'ABCD'[k] + '</b><span>' + t[1] + '</span></button>'; }).join('') + '</div>';
+      '<div class="choices">' + TYPES.map(function (t, k) { return '<button class="choice stc" data-t="' + t[0] + '"><b>' + 'ABCD'[k] + '</b>' + ico(STIMG[t[0]], 'stimg') + '<span>' + t[1] + '</span></button>'; }).join('') + '</div>';
     box.querySelectorAll('.choice').forEach(function (btn) {
       btn.onclick = function () {
         var pick = btn.getAttribute('data-t');
@@ -223,7 +229,7 @@
       });
       var ic = clauses.filter(function (c) { return c.lab === 'IC'; }).length, dc = clauses.length - ic;
       var key = clauses.map(function (c) { return '<li><b>' + c.lab + ':</b> ' + esc(c.t) + (c.lab === 'DC' ? ' <span class="small">(starts with a marker word; can’t stand alone)</span>' : ' <span class="small">(complete thought; can stand alone)</span>') + '</li>'; }).join('');
-      var alone = clauses.filter(function (c) { return c.lab === 'DC'; }).map(function (c) { return '<div class="alone"><span class="sk dc">' + esc(c.t) + '…</span><span class="think">🤔 …then what? It can’t stand alone.</span></div>'; }).join('');
+      var alone = clauses.filter(function (c) { return c.lab === 'DC'; }).map(function (c) { return '<div class="alone">' + ico('c-dc', 'aimg') + '<span class="sk dc">' + esc(c.t) + '…</span>' + ico('s-puzzled', 'aimg') + '<span class="think">…then what? It can’t stand alone, like a trailer with no truck.</span></div>'; }).join('');
       var expl = '<ul class="keylist">' + key + '</ul>' + (alone ? '<div class="vis"><div class="small" style="margin-bottom:4px"><b>Stand-alone test:</b> read each dependent clause by itself.</div>' + alone + '</div>' : '') + formula(ic, dc);
       if (ok) done(true, expl, '');
       else done(false, 'Some labels need fixing (shown in red).<div class="rightans">' + expl + '</div>', clauses.map(function (c) { return c.lab; }).join(', '));
@@ -262,7 +268,7 @@
       var mk = []; words.forEach(function (x, i) { if (x.need) mk.push(i); });
       var lo = -1, hi = -1;
       if (mk.length >= 2) { lo = mk[0] + 1; hi = mk[1]; } else if (mk.length === 1) { if (mk[0] < words.length / 2 && M === ',') { lo = 0; hi = mk[0]; } else { lo = mk[0] + 1; hi = words.length - 1; } }
-      var book = '<div class="vis bookend">' + words.map(function (x, i) {
+      var book = '<div class="vis bookend">' + (mk.length >= 2 ? ico('s-bookends', 'bimg') : '') + words.map(function (x, i) {
         var w = esc(wordText(i, x.need)), inside = i >= lo && i <= hi;
         var mark = x.need && !(M === ',' && /,$/.test(x.w)) ? '<span class="bk">' + M + '</span>' : '', sp = i < words.length - 1 ? (x.need && M === '—' ? '' : ' ') : '';
         var joinNext = inside && i < hi && !x.need;      /* keep the yellow band unbroken across the spaces */
@@ -289,6 +295,8 @@
   GR.skills[0].acts.forEach(function (a) { if (a.type === 'sort') a.items.forEach(function (x) { TMAP[x[0]] = x[1].split(' ')[0]; }); });
   [['otherwise', 'contr'], ['on the other hand', 'contr'], ['beyond the bridge', 'place'], ['next to it', 'place'], ['most importantly', 'emph'], ['in the same way', 'comp'], ['then', 'time'], ['such as', 'illus']].forEach(function (x) { TMAP[x[0]] = x[1]; });
   function ttype(w) { return TTYPE[TMAP[String(w).toLowerCase()]]; }
+  function ico(name, cls) { return '<img class="' + (cls || 'ico') + '" src="img/' + name + '.webp" alt="">'; }      /* Colleen's pictures, 2026-12-09 */
+  function tico(w, cls) { var k = TMAP[String(w).toLowerCase()]; return k ? ico('t-' + k, cls) : ''; }
 
   function tokens(s) { return String(s).match(/[A-Za-z0-9’'\-]+|[^\sA-Za-z0-9]/g) || []; }
   function joinToks(list) {      /* list of {t, cls} -> html with normal spacing */
@@ -316,7 +324,7 @@
   /* the sentence's skeleton in color: complete sentence (blue), dependent clause (pink), joining words and punctuation (yellow) */
   var SUBS = ['provided that', 'even though', 'so that', 'as soon as', 'although', 'because', 'whenever', 'whereas', 'before', 'though', 'unless', 'after', 'since', 'until', 'while', 'when', 'once', 'if', 'as'];
   var FANB = ['for', 'and', 'nor', 'but', 'or', 'yet', 'so'];
-  function blk(cls, t, lab) { return '<span class="sk ' + cls + '">' + (lab ? '<small>' + lab + '</small>' : '') + esc(t.trim()) + '</span>'; }
+  function blk(cls, t, lab) { return '<span class="sk ' + cls + '">' + (lab ? '<small>' + (cls === 'ic' ? ico('c-ic', 'skimg') : cls === 'dc' ? ico('c-dc', 'skimg') : '') + lab + '</small>' : '') + esc(t.trim()) + '</span>'; }
   function pun(t) { return '<span class="sk pu">' + esc(t) + '</span>'; }
   function joinW(t) { return '<span class="sk jw">' + esc(t) + '</span>'; }
   function skeleton(s) {
@@ -341,17 +349,19 @@
   var KIND = { group: '🏛️ one group, acting together', thing: '📦 one thing', many: '👥 more than one', he: '👦 one boy or man', she: '👧 one girl or woman', person: '👤 one person', we: '🙋 a group that includes me', someone: '👤 someone (your class allows “their”)' };
   var PRON = { its: ['📦 one thing or group', ['group', 'thing']], it: ['📦 one thing', ['group', 'thing']], their: ['👥 more than one', ['many', 'someone']], they: ['👥 more than one', ['many', 'someone']], them: ['👥 more than one', ['many', 'someone']],
     his: ['👦 one boy or man', ['he', 'person']], her: ['👧 one girl or woman', ['she', 'person']], 'his or her': ['👤 one person', ['person', 'he', 'she']], 'he or she': ['👤 one person', ['person', 'he', 'she']], our: ['🙋 includes me', ['we']], 'it’s': ['✏️ means “it is,” not an owner word', []], your: ['🫵 switches to “you”', []], you: ['🫵 switches to “you”', []], he: ['👦 one boy or man', ['he', 'person']], 'their / they': ['👥 more than one', ['many']] };
-  function pb(word, cls, lab) { return '<span class="pb ' + cls + '"><b>' + esc(word) + '</b><small>' + esc(lab) + '</small></span>'; }
+  var KIMG = { group: 'group', thing: 'thing', many: 'many', he: 'he', she: 'she', person: 'person', we: 'we', someone: 'person' };
+  var PIMG = { its: 'thing', it: 'thing', their: 'many', they: 'many', them: 'many', 'their / they': 'many', his: 'he', he: 'he', her: 'she', 'his or her': 'person', 'he or she': 'person', our: 'we' };
+  function pb(word, cls, lab, img) { lab = String(lab || ''); if (img) lab = lab.replace(/^\S+\s/, ''); return '<span class="pb ' + cls + '">' + (img ? ico('p-' + img, 'pimg') : '') + '<span><b>' + esc(word) + '</b><small>' + esc(lab) + '</small></span></span>'; }
   function pronVis(ante, mine, right) {
-    var A = pb(ante[0], 'ante', KIND[ante[1]] || ''), R = PRON[right] || ['', []], M = PRON[mine];
-    var row1 = '<div class="pvrow">' + A + '<span class="parr">⟵ means ⟵</span>' + pb(right, 'ok', R[0]) + '<span class="pmark good">✓ match</span></div>';
-    var row2 = mine && mine !== right && M ? '<div class="pvrow">' + A + '<span class="parr">⟵ ✗ ⟵</span>' + pb(mine, 'no', M[0]) + '<span class="pmark bad">✗ doesn’t match</span></div>' : '';
+    var A = pb(ante[0], 'ante', KIND[ante[1]] || '', KIMG[ante[1]]), R = PRON[right] || ['', []], M = PRON[mine];
+    var row1 = '<div class="pvrow">' + A + '<span class="parr">⟵ means ⟵</span>' + pb(right, 'ok', R[0], PIMG[right]) + '<span class="pmark good">✓ match</span></div>';
+    var row2 = mine && mine !== right && M ? '<div class="pvrow">' + A + '<span class="parr">⟵ ✗ ⟵</span>' + pb(mine, 'no', M[0], PIMG[mine]) + '<span class="pmark bad">✗ doesn’t match</span></div>' : '';
     return '<div class="vis pv">' + row2 + row1 + '</div>';
   }
 
   function formula(ic, dc) {
-    var b = []; for (var i = 0; i < ic; i++) b.push('<span class="fb ic">IC</span>'); var d = []; for (i = 0; i < dc; i++) d.push('<span class="fb dc">DC</span>');
-    return '<div class="vis formula">' + b.join('<span class="fp">+</span>') + (dc ? '<span class="fp">+</span>' + d.join('<span class="fp">+</span>') : '') + '<span class="fp">=</span><b>' + typeName(typeOf(ic, dc)) + '</b></div>';
+    var b = []; for (var i = 0; i < ic; i++) b.push('<span class="fb ic">' + ico('c-ic', 'fimg') + 'IC</span>'); var d = []; for (i = 0; i < dc; i++) d.push('<span class="fb dc">' + ico('c-dc', 'fimg') + 'DC</span>');
+    return '<div class="vis formula">' + b.join('<span class="fp">+</span>') + (dc ? '<span class="fp">+</span>' + d.join('<span class="fp">+</span>') : '') + '<span class="fp">=</span><span class="fres">' + ico(STIMG[typeOf(ic, dc)], 'stimg big') + '<b>' + typeName(typeOf(ic, dc)) + '</b></span></div>';
   }
 
   function visual(Q, ok, pick) {
@@ -361,8 +371,8 @@
       if (blankQ && !ok) out += '<div class="vis swap">' + esc(it[0]).replace(/_{3,}/, '<span class="ddel">' + esc(pick) + '</span> <span class="dadd">' + esc(right) + '</span>') + '</div>';
       if (aid === 'trans.pick') {
         var parts = it[0].split(/_{3,}/), rt = ttype(right), mt = ttype(pick);
-        if (rt) out += '<div class="vis rel"><span class="rcard">' + esc(parts[0].replace(/[;.]\s*$/, '')) + '</span><span class="rarr"><span class="ricon">' + rt[0] + '</span>' + rt[1] + '</span><span class="rcard">' + esc((right + parts[1]).replace(/^\w/, function (c) { return c.toUpperCase(); })) + '</span></div>' +
-          '<div class="rmean">' + (!ok && mt ? '<div class="bad">' + mt[0] + ' “' + esc(pick) + '” ' + mt[2] + '.</div>' : '') + '<div class="good">' + rt[0] + ' “' + esc(right) + '” ' + rt[2] + '.</div></div>';
+        if (rt) out += '<div class="vis rel"><span class="rcard">' + esc(parts[0].replace(/[;.]\s*$/, '')) + '</span><span class="rarr">' + tico(right, 'ricon') + rt[1] + '</span><span class="rcard">' + esc((right + parts[1]).replace(/^\w/, function (c) { return c.toUpperCase(); })) + '</span></div>' +
+          '<div class="rmean">' + (!ok && mt ? '<div class="bad">' + tico(pick, 'ico sm') + ' “' + esc(pick) + '” ' + mt[2] + '.</div>' : '') + '<div class="good">' + tico(right, 'ico sm') + ' “' + esc(right) + '” ' + rt[2] + '.</div></div>';
       }
       if (aid === 'pron.agree' && GR.ante[it[0]]) out += pronVis(GR.ante[it[0]], ok ? null : pick, right);
       if (aid === 'pron.fix' && GR.ante[it[0]]) { var an = GR.ante[it[0]]; out += pronVis(an, an[3] === an[2] ? null : an[3], an[2]); }
@@ -372,8 +382,8 @@
       if (['trans.punct', 'sent.comma', 'sent.combine'].indexOf(aid) >= 0 && !/^Which sentence needs/.test(it[0])) out += skeleton(right);
       if (aid === 'appo.ess' && it[5]) {
         var cv = it[5], covered = esc(cv.s).replace(esc(cv.cover), '<span class="sticky">🟨 covered</span>');
-        out += '<div class="vis cover"><div class="cvq">Cover it up. Can you still tell <b>which one</b>?</div><div class="cvs">' + covered + '</div><div class="cva ' + (cv.ess ? 'bad' : 'good') + '">' +
-          (cv.ess ? '🤷 No! Without “' + esc(cv.cover) + '” you can’t tell which one. It’s <b>essential: no commas</b>.' : '👍 Yes, you can still tell. “' + esc(cv.cover) + '” is just <b>extra: put commas around it</b>.') + '</div></div>';
+        out += '<div class="vis cover">' + ico('s-sticky', 'cimg') + '<div class="cvmain"><div class="cvq">Cover it up. Can you still tell <b>which one</b>?</div><div class="cvs">' + covered + '</div><div class="cva ' + (cv.ess ? 'bad' : 'good') + '">' +
+          (cv.ess ? '🤷 No! Without “' + esc(cv.cover) + '” you can’t tell which one. It’s <b>essential: no commas</b>.' : '👍 Yes, you can still tell. “' + esc(cv.cover) + '” is just <b>extra: put commas around it</b>.') + '</div></div></div>';
       }
     }
     if (Q.act.type === 'stype') out += formula(it[1], it[2]);
@@ -432,9 +442,105 @@
     return { skill: Q.skill, act: Q.act, item: item, follow: true };
   }
 
+  /* ---------- named traps (Colleen 2026-12-09): every kind of mistake has a short name, so students recognize it next time ---------- */
+  var TRAPS = [
+    ['splice', '✂️', 'Comma Splice', 'sent', 'A comma by itself can’t hold two complete sentences together. Use a period, a semicolon, or a comma + a FANBOYS word.', '✗ I studied, I passed. ✓ I studied; I passed.'],
+    ['semicomma', '🥪', 'Semicolon Sandwich', 'trans', 'When however, therefore (and friends) join two complete sentences: semicolon before, comma after.', 'She studied; therefore, she passed.'],
+    ['startcomma', '🚪', 'Comma After the Opener', 'trans', 'A transition that starts a sentence gets a comma after it.', 'The bus was late. However, we made it.'],
+    ['interrupt', '🧱', 'Interrupter Commas', 'trans', 'A transition in the middle of ONE sentence gets commas on both sides.', 'The test, however, was easy.'],
+    ['tmeaning', '🧭', 'What Does It Do?', 'trans', 'Pick the transition by what the second idea does: add ➕, example 💡, result ➡️, alike 🟰, opposite ↔️, stronger ‼️, time ⏱️, place 📍.', 'The roads were icy. As a result, school started late.'],
+    ['group', '🏛️', 'Group-Noun Trap', 'pron', 'A group acting as one (team, jury, class, committee, band, school) takes its.', 'The jury reached its verdict.'],
+    ['eachone', '☝️', 'Each-One Trap', 'pron', '“Each of…” and “One of…” mean ONE, so the pronoun is singular.', 'Each of the novels has its own theme.'],
+    ['closer', '🧲', 'Closer-Noun Rule', 'pron', 'With or / nor, the pronoun matches the noun closer to it.', 'Neither the players nor the coach forgot his whistle.'],
+    ['andplural', '🤝', 'And Makes Plural', 'pron', 'Two nouns joined by and → they / their.', 'Sarah and Mia finished their project.'],
+    ['count', '🔢', 'Count It', 'pron', 'One → singular (he, she, it, its). More than one → plural (they, their).', 'The flowers lost their petals.'],
+    ['person', '🫵', 'Stay in the Same Person', 'pron', 'Don’t switch to “you.” If “I” is in the group, use we / our.', 'My brother and I forgot our tickets.'],
+    ['astudent', '👤', 'A Student = He or She', 'pron', 'Your class uses “he or she” after one person like “a student,” or make it plural.', 'If students want to succeed, they must work hard.'],
+    ['someone', '🙋', 'Everyone Takes Their', 'pron', 'Your class accepts “their” after everyone, everybody, someone.', 'Someone left their phone on the desk.'],
+    ['itsits', '✏️', 'Its vs. It’s', 'pron', 'its = belongs to it. it’s = it is.', 'The dog wagged its tail.'],
+    ['lookback', '👀', 'Look Back', 'pron', 'To find what a pronoun means, look back for the closest noun that makes sense and matches.', 'When Jordan called, he asked about the homework.'],
+    ['marker', '🏷️', 'Marker Words', 'sent', 'A clause that starts with because, when, if, although, since, until… can’t stand alone. It’s a DC.', 'I passed the test (IC) because I studied (DC).'],
+    ['phrase', '🧩', 'Phrase, Not Clause', 'sent', 'No subject + verb = not a clause. Two subjects or two verbs is still ONE clause.', '“Because of the storm” is a phrase, not a clause.'],
+    ['clausecount', '🧮', 'Count the Clauses', 'sent', 'Simple = 1 IC. Compound = 2+ IC. Complex = IC + DC. Compound-complex = 2+ IC + DC.', 'When the bell rang, we left, and Sam stayed = compound-complex.'],
+    ['dcfirst', '🚦', 'DC-First Comma', 'sent', 'Dependent clause first → comma. Independent clause first → no comma.', 'Because it was late, we left. / We left because it was late.'],
+    ['fanboys', '✋', 'FANBOYS Comma', 'sent', 'Two complete sentences + for, and, nor, but, or, yet, so → comma BEFORE the FANBOYS word.', 'I was tired, but I finished.'],
+    ['kinds', '🧰', 'Three Kinds of Joiners', 'sent', 'FANBOYS (comma before), subordinating (starts a DC), transitional adverb (semicolon before, comma after).', 'and = FANBOYS · because = subordinating · however = transitional adverb'],
+    ['meaning', '🔄', 'Keep the Meaning', 'sent', 'Pick the joining word that keeps the meaning: if ≠ unless, because ≠ although.', 'We’ll go outside if it stops raining.'],
+    ['rename', '🪪', 'Renaming Noun', 'appo', 'An appositive renames the noun right next to it.', 'My aunt, a nurse, works nights.'],
+    ['which', '🟨', 'Which-One Test', 'appo', 'Cover the extra words. Can you still tell which one? Yes → commas. No → no commas.', 'The movie Up made me cry. / My car, a silver Toyota, needs tires.'],
+    ['pairs', '📚', 'Bookends', 'appo', 'Extra words in the middle need a mark on BOTH sides. At the end, just one.', 'Mr. Ortiz, the drama teacher, directed the show.'],
+    ['dashlist', '➖', 'Dashes Around a List', 'appo', 'When the extra words already have commas inside, put dashes around them.', 'My cousins—Ella, Max, and Rio—came over.'],
+    ['dashend', '💥', 'One Dash at the End', 'appo', 'One dash sets up a list, a big point, or a sudden turn at the end.', 'I wanted one thing—a puppy.']
+  ];
+  var TRAP = {}; TRAPS.forEach(function (t) { TRAP[t[0]] = { id: t[0], icon: t[1], name: t[2], skill: t[3], rule: t[4], ex: t[5] }; });
+  var SPLICE = /comma splice|can’t join two complete|can’t hold two complete|with only commas|with only a comma/i;
+  var GROUPW = /\b(committee|band|city|school|team|class|jury)\b/i;
+  function trapsOf(act, item) {      /* which traps a question tests (first = main one) */
+    var aid = act.id, t = [];
+    if (act.type === 'mc' && item[3].some(function (w) { return SPLICE.test(w[1]); })) t.push('splice');
+    if (aid === 'pick' || aid === 'types') t.unshift('tmeaning');
+    else if (aid === 'punct') { if (/^Which sentence needs/.test(item[0])) t.unshift('splice'); else { var k = skelKind(item[1]); t.unshift(k === 'semi' ? 'semicomma' : k === 'tstart' ? 'startcomma' : 'interrupt'); } }
+    else if (aid === 'find') { var tg = (/\{([^}]*)\}/.exec(item[0]) || [])[1] || '', plain0 = tapPlain(item[0]); t.unshift(/\b(or|nor)\b/.test(plain0) ? 'closer' : /^(Each|One)$/.test(tg) ? 'eachone' : GROUPW.test(tg) ? 'group' : / and /.test(tg) ? 'andplural' : 'lookback'); }
+    else if (aid === 'agree' || aid === 'fix') {
+      var an = GR.ante[item[0]] || ['', ''], kd = an[1];
+      t.unshift(/\b(or|nor)\b/.test(item[0]) ? 'closer' : /^(Each|One)\b/.test(an[0]) ? 'eachone' : kd === 'group' ? 'group' : kd === 'someone' ? 'someone' : kd === 'person' ? 'astudent' : kd === 'we' ? 'person' : kd === 'many' && / and /.test(an[0]) ? 'andplural' : 'count');
+      if (item[3].some(function (w) { return /it’s/.test(w[0]); }) || /it’s/.test(item[1])) t.push('itsits');
+    }
+    else if (aid === 'read') t.unshift('lookback');
+    else if (aid === 'clauses' || aid === 'conj') t.unshift('marker');
+    else if (aid === 'kind') t.unshift('kinds');
+    else if (aid === 'type') t.unshift(/phrase|ONE clause|two verbs|compound subject/i.test(item[3]) ? 'phrase' : 'clausecount');
+    else if (aid === 'comma') { var c = skelKind(item[1]); t.unshift(c === 'fan' ? 'fanboys' : c === 'semi' ? 'splice' : 'dcfirst'); }
+    else if (aid === 'combine') { t.unshift('meaning'); if (item[3].some(function (w) { return /comma/i.test(w[1]) && !SPLICE.test(w[1]); })) t.push('dcfirst'); }
+    else if (aid === 'appfind' || aid === 'appnoun') t.unshift('rename');
+    else if (aid === 'ess') t.unshift('which');
+    else if (aid === 'commas') t.unshift(/\^/.test(item[0]) ? 'pairs' : 'which');
+    else if (aid === 'dashes') t.unshift(/,\^/.test(item[0]) ? 'dashlist' : (item[0].match(/\^/g) || []).length >= 2 ? 'pairs' : 'dashend');
+    return t.filter(function (x, i) { return x && t.indexOf(x) === i; });
+  }
+  function trapHit(Q, pick) {      /* the trap this particular wrong answer fell into */
+    var ts = trapsOf(Q.act, Q.item);
+    if (Q.act.type === 'mc' && pick) {
+      var w = Q.item[3].filter(function (x) { return x[0] === pick; })[0];
+      if (pick === 'it’s' || /^.*it’s/.test(pick) && ts.indexOf('itsits') >= 0) return 'itsits';
+      if (w && SPLICE.test(w[1])) return 'splice';
+      if (w && Q.act.id === 'combine' && /comma/i.test(w[1])) return 'dcfirst';
+      if (w && Q.act.id === 'punct' && /comma after/i.test(w[1]) && ts[0] === 'splice') return 'semicomma';
+    }
+    return ts[0];
+  }
+  function trapBadge(id) { var t = TRAP[id]; if (!t) return ''; return '<div class="trap"><span class="ti">' + t.icon + '</span><div><span class="tn">' + esc(t.name) + '</span><div class="tr">' + esc(t.rule) + '</div><a class="tlink" href="#trap/' + t.id + '">Practice this rule →</a></div></div>'; }
+  function trapStats() { return store.traps || (store.traps = {}); }
+  function trapNote(id, missedIt) { if (!TRAP[id]) return; var s = trapStats(); var x = s[id] || (s[id] = { m: 0, r: 0 }); if (missedIt) x.m++; else x.r++; save(); }
+  function trickiest(n) {
+    var s = trapStats();
+    return Object.keys(s).filter(function (k) { return TRAP[k] && s[k].m >= 2 && s[k].m > s[k].r / 3; })
+      .sort(function (a, b) { return (s[b].m - s[b].r / 3) - (s[a].m - s[a].r / 3); }).slice(0, n || 3);
+  }
+  function trapPool(id) {
+    var pool = [];
+    GR.skills.forEach(function (s) { s.acts.forEach(function (a) { a.items.forEach(function (it) { if (trapsOf(a, it).indexOf(id) >= 0) pool.push({ skill: s, act: a, item: it }); }); }); });
+    return pool;
+  }
+  function trapRow(id, compact) {
+    var t = TRAP[id], s = trapStats()[id], n = trapPool(id).length;
+    return '<div class="trow"><span class="ti">' + t.icon + '</span><div class="tbody"><b>' + esc(t.name) + '</b>' + (s && (s.m || s.r) ? ' <span class="tcount">' + (s.m ? 'missed ' + s.m : '') + (s.m && s.r ? ' · ' : '') + (s.r ? 'right ' + s.r : '') + '</span>' : '') +
+      '<div class="tr">' + esc(t.rule) + '</div>' + (compact ? '' : '<div class="tex">Example: ' + esc(t.ex) + '</div>') + '</div>' +
+      (n ? '<a class="btn small" href="#trap/' + id + '">Practice (' + Math.min(n, 8) + ')</a>' : '') + '</div>';
+  }
+  function trapsPage() {
+    var bySkill = GR.skills.map(function (sk) {
+      var list = TRAPS.filter(function (t) { return t[3] === sk.id; });
+      return '<div class="card"><h3 class="ch">' + sk.icon + ' Skill ' + sk.num + ': ' + esc(sk.name) + '</h3>' + list.map(function (t) { return trapRow(t[0]); }).join('') + '</div>';
+    }).join('');
+    var tk = trickiest(3);
+    page(['#', 'All skills'], '<div class="card"><h2>🪤 Grammar Traps</h2><p class="lead">Every common mistake has a name. When you fall into one, you’ll see its badge. Learn the names and you’ll spot them before they get you.</p>' +
+      (tk.length ? '<div class="card inner"><b>🎯 Your trickiest right now</b>' + tk.map(function (id) { return trapRow(id, true); }).join('') + '</div>' : '') + '</div>' + bySkill);
+  }
+
   /* ---------- the runner ---------- */
   function run(qs, opt) {
-    var i = 0, right = 0, fixed = 0, fT = 0, fR = 0, missed = [], total = qs.length, used = qs.map(function (q) { return q.item; });
+    var i = 0, right = 0, fixed = 0, fT = 0, fR = 0, missed = [], roundTraps = {}, total = qs.length, used = qs.map(function (q) { return q.item; });
     page(opt.back,
       '<div class="card"><div class="qtop"><span>' + esc(opt.title) + '</span><span id="cnt"></span></div><div class="bar"><i id="bar"></i></div><div id="qbox"></div><div id="fb"></div></div>');
     var qbox = document.getElementById('qbox'), fb = document.getElementById('fb');
@@ -451,11 +557,13 @@
       qbox.innerHTML = tag + prompt + '<div id="qin"></div>';
       var ctl = { first: true, retry: function (hint) {
         ctl.first = false; stopTalk();
-        fb.innerHTML = '<div class="msg hint">' + sayBtn(plain('Not quite. Try again. ' + hint)) + '<b>🤔 Not quite. Try again!</b> ' + hint + '</div>';
+        fb.innerHTML = '<div class="msg hint">' + sayBtn(plain('Not quite. Try again. ' + hint)) + ico('s-puzzled', 'himg') + '<b>Not quite. Try again!</b> ' + hint + '</div>';
         fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       } };
       R[Q.act.type](Q, document.getElementById('qin'), function (ok, html, rightText, pick) {
         var first = ctl.first, pic = ''; try { pic = visual(Q, ok, pick); } catch (e) { pic = ''; }
+        var hitTrap = ok && first ? null : trapHit(Q, pick), mainTrap = trapsOf(Q.act, Q.item)[0];
+        if (hitTrap) { trapNote(hitTrap, true); roundTraps[hitTrap] = (roundTraps[hitTrap] || 0) + 1; } else if (mainTrap) trapNote(mainTrap, false);
         if (Q.follow) { fT++; if (ok) fR++; }
         else if (ok && first) right++;
         else { if (ok) fixed++; missed.push({ Q: Q, right: rightText, html: html + pic, fixed: ok }); }
@@ -463,7 +571,7 @@
         if (!(ok && first) && !Q.follow && !opt.noFollow) { var f = followUp(Q, used); if (f) { used.push(f.item); qs.splice(i + 1, 0, f); follow = '<div class="nextup">🔁 Next: one more question on the same idea.</div>'; } }
         count();
         var head = ok ? (first ? pickCheer() : '✅ Got it on the second try!') : '❌ Not quite.';
-        fb.innerHTML = '<div class="msg ' + (ok ? 'good' : 'bad') + '">' + sayBtn(plain((ok ? 'Right! ' : 'Not quite. ') + html)) + '<b>' + head + '</b> ' + html + '</div>' + pic + follow +
+        fb.innerHTML = '<div class="msg ' + (ok ? 'good' : 'bad') + '">' + sayBtn(plain((ok ? 'Right! ' : 'Not quite. ') + html)) + '<b>' + head + '</b> ' + html + '</div>' + (hitTrap ? trapBadge(hitTrap) : '') + pic + follow +
           '<div class="actions"><button class="btn primary" id="nx">' + (i + 1 < qs.length ? 'Next →' : 'See my score') + '</button></div>';
         var nx = document.getElementById('nx'); nx.focus({ preventScroll: true });
         nx.onclick = function () { i++; if (i < qs.length) show(); else finish(); };
@@ -480,10 +588,11 @@
       var miss = missed.length ? '<div class="card inner missed"><h3 class="ch">Look these over</h3>' + missed.map(function (m) {
         return '<div class="mrow"><div><div class="mq">' + (m.fixed ? '<span class="fixtag">fixed on try 2</span> ' : '') + esc(qLabel(m.Q)) + '</div>' + (m.right ? '<div class="ma">✅ ' + esc(m.right) + '</div>' : '') + '<div class="mw">' + m.html + '</div></div></div>';
       }).join('') + '</div>' : '';
-      var by = '';
+      var rt = Object.keys(roundTraps).sort(function (a, b) { return roundTraps[b] - roundTraps[a]; });
+      var by = rt.length ? '<div class="card inner"><b>🪤 Traps you fell into this round</b>' + rt.map(function (id) { return trapRow(id, true).replace('<b>' + esc(TRAP[id].name) + '</b>', '<b>' + esc(TRAP[id].name) + '</b> <span class="tcount">×' + roundTraps[id] + ' this round</span>'); }).join('') + '</div>' : '';
       if (opt.mixed && missed.length) {
         var cnt = {}; missed.forEach(function (m) { cnt[m.Q.skill.id] = (cnt[m.Q.skill.id] || 0) + 1; });
-        by = '<div class="card inner"><b>Study these next:</b><div class="chips">' + Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; }).map(function (id) { var s = skill(id); return '<a class="chipbtn" href="#s/' + id + '">' + s.icon + ' Skill ' + s.num + ': ' + esc(s.name) + ' (' + cnt[id] + ' missed)</a>'; }).join('') + '</div></div>';
+        by += '<div class="card inner"><b>Study these next:</b><div class="chips">' + Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; }).map(function (id) { var s = skill(id); return '<a class="chipbtn" href="#s/' + id + '">' + s.icon + ' Skill ' + s.num + ': ' + esc(s.name) + ' (' + cnt[id] + ' missed)</a>'; }).join('') + '</div></div>';
       }
       page(opt.back, '<div class="card"><div class="score">' + (pct >= 90 ? '<img class="scimg" src="img/great.svg" alt="">' : pct < 50 ? '<img class="scimg" src="img/tryagain.svg" alt="">' : '') + '<div class="big">' + right + ' / ' + total + '</div><div>' + pct + '% on the first try · ' + msg + '</div>' + (extra ? '<div class="small" style="margin-top:4px">' + extra + '</div>' : '') + '</div>' +
         '<div class="actions" style="justify-content:center">' + (missed.length ? '<button class="btn primary" id="redo">🔁 Practice the ' + missed.length + ' I missed</button>' : '') + '<button class="btn' + (missed.length ? '' : ' primary') + '" id="again">Another round</button><a class="btn" href="' + opt.back[0] + '">' + esc(opt.back[1]) + '</a></div></div>' + by + miss);
@@ -522,6 +631,12 @@
     if (h[0] === 'a') {
       var s = skill(h[1]), a = s && act(s, h[2]);
       if (a) { var go = function () { run(actQuestions(s, a), { title: 'Skill ' + s.num + ' · ' + a.title, key: s.id + ':' + a.id, back: ['#s/' + s.id, 'Skill ' + s.num + ': ' + s.name], again: go }); }; return go(); }
+    }
+    if (h[0] === 'traps') return trapsPage();
+    if (h[0] === 'trap' && TRAP[h[1]]) {
+      var T = TRAP[h[1]];
+      var go3 = function () { var pool = shuffle(trapPool(T.id)).slice(0, 8); run(pool, { mixed: pool.some(function (q) { return q.act !== pool[0].act; }), title: T.icon + ' ' + T.name, key: 'trap:' + T.id, back: ['#traps', 'Grammar Traps'], again: go3 }); };
+      return go3();
     }
     if (h[0] === 'mix') {
       var one = h[1] && skill(h[1]);
