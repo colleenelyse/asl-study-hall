@@ -29,7 +29,7 @@ GR.skills = [
       '<img class="nico" src="img/t-place.webp" alt=""><b>Direction &amp; Place</b> (shows where): here, there, nearby, beyond, above, below, next to, in the distance'
     ]],
     ['Transitional adverbs and punctuation', [
-      '<img class="nico" src="img/pos-adverb.webp" alt="">A <b>transitional adverb</b> (also called a <b>conjunctive adverb</b>) is a transition like however, therefore, furthermore, consequently, meanwhile.',
+      '<img class="nico" src="img/j-adv.webp" alt=""><img class="nico" src="img/pos-adverb.webp" alt="">A <b>transitional adverb</b> (also called a <b>conjunctive adverb</b>) is a transition like however, therefore, furthermore, consequently, meanwhile.',
       '<b>Starting a sentence:</b> put a comma after it. <br>The essay is organized. <b>Furthermore,</b> it has strong evidence.',
       '<b>Joining two complete sentences:</b> semicolon BEFORE, comma AFTER. <br>She studied every night<b>; therefore,</b> her grade went up.',
       '<b>In the middle of one sentence:</b> commas on both sides. <br>The test<b>, however,</b> was easier than we thought.',
@@ -111,7 +111,7 @@ GR.skills = [
         ['above', 'place', '“Above” tells where.'],
         ['next to', 'place', '“Next to” tells where.']
       ]},
-    { id: 'punct', type: 'mc', icon: '❗', title: 'Punctuate it', desc: 'Semicolons and commas with transitional adverbs', prompt: 'Which sentence is punctuated correctly?', items: [
+    { id: 'punct', img: 'u-semi', type: 'mc', icon: '❗', title: 'Punctuate it', desc: 'Semicolons and commas with transitional adverbs', prompt: 'Which sentence is punctuated correctly?', items: [
       ['Which is punctuated correctly?', 'She studied all week; therefore, she passed.', 'Two complete sentences joined by “therefore”: <b>semicolon before, comma after</b>.', [['She studied all week, therefore she passed.', 'A comma can’t join two complete sentences (comma splice), and “therefore” needs a comma after it.'], ['She studied all week; therefore she passed.', 'The semicolon is right, but there needs to be a comma after “therefore.”']]],
       ['Which is punctuated correctly?', 'The bus was late. However, we still made it.', 'A transition starting a sentence gets a <b>comma after it</b>.', [['The bus was late. However we still made it.', 'You need a comma after “However.”'], ['The bus was late, however, we still made it.', 'This joins two complete sentences with only commas (comma splice). Use a period or a semicolon before “however.”']]],
       ['Which is punctuated correctly?', 'The movie, however, was too long.', 'When the transition interrupts the middle of ONE sentence, put <b>commas on both sides</b>.', [['The movie however, was too long.', 'You need a comma on both sides of “however.”'], ['The movie; however, was too long.', 'A semicolon belongs between two complete sentences. “The movie” is not a complete sentence.']]],
@@ -145,7 +145,7 @@ GR.skills = [
       '<tr><td>it (thing)</td><td>it</td><td>it</td><td>its</td><td>itself</td></tr>' +
       '<tr><td>we</td><td>we</td><td>us</td><td>our / ours</td><td>ourselves</td></tr>' +
       '<tr><td>they</td><td>they</td><td>them</td><td>their / theirs</td><td>themselves</td></tr></table>',
-      '<b>its</b> = belongs to it. <b>it’s</b> = it is. The tree lost <b>its</b> leaves.'
+      '<img class="nico" src="img/p-itsits.webp" alt=""><b>its</b> = belongs to it. <b>it’s</b> = it is. The tree lost <b>its</b> leaves.'
     ]],
     ['They have to agree', [
       'A pronoun must match its antecedent in:',
@@ -156,9 +156,9 @@ GR.skills = [
     ]],
     ['The tricky ones', [
       '<img class="nico" src="img/p-group.webp" alt=""><b>Groups acting as one</b> (team, class, jury, committee, band, family, school) → <b>it / its</b>. <br>The jury reached <b>its</b> verdict.',
-      '<b>Each of…, One of…, Either of…, Neither of…</b> → the antecedent is “each” or “one,” so it’s <b>singular</b>. <br>Each of the novels has <b>its</b> own theme.',
+      '<img class="nico" src="img/p-eachone.webp" alt=""><b>Each of…, One of…, Either of…, Neither of…</b> → the antecedent is “each” or “one,” so it’s <b>singular</b>. <br>Each of the novels has <b>its</b> own theme.',
       '<b>Both, few, many, several</b> → plural. <br>Both of the boys forgot <b>their</b> homework.',
-      '<b>or / nor</b> → match the noun <b>closer</b> to the pronoun. <br>Neither the players nor the coach forgot <b>his</b> whistle. <br>Neither the coach nor the players forgot <b>their</b> uniforms.',
+      '<img class="nico" src="img/p-magnet.webp" alt=""><b>or / nor</b> → match the noun <b>closer</b> to the pronoun. <br>Neither the players nor the coach forgot <b>his</b> whistle. <br>Neither the coach nor the players forgot <b>their</b> uniforms.',
       '<b>Everyone, everybody, someone, somebody, anyone:</b> your class slides accept <b>their</b>. <br>Someone left <b>their</b> phone on the desk.',
       '<img class="nico" src="img/p-person.webp" alt=""><b>A singular noun like “a student” or “a person”:</b> your class slides change “they” to <b>“he or she.”</b> <i>Your slides corrected “If a student wants to succeed, they must work hard” to “she or he must work hard.” For this class, use “he or she” after a singular noun, or make the noun plural: “If students want to succeed, they must work hard.”</i>',
       '<b>Things are never “their” when there is only one:</b> The flower lost <b>its</b> petals.'
@@ -265,7 +265,7 @@ GR.skills = [
     ['Joining two independent clauses (compound)', [
       'Two independent clauses are two trucks. Each can drive alone, so you need something strong to hook them together. Here are the <b>4 right ways</b>:',
       '<img class="rnote" src="img/f-period.webp" alt=""><b>1. Period:</b> make them two sentences. <br>I studied all night<b>.</b> I passed the exam.',
-      '<img class="rnote" src="img/f-and.webp" alt=""><img class="rnote" src="img/f-but.webp" alt=""><b>2. Comma + FANBOYS:</b> for, and, nor, but, or, yet, so. <br>I was tired<b>, but</b> I finished my homework.',
+      '<img class="rnote" src="img/f-and.webp" alt=""><img class="rnote" src="img/f-but.webp" alt=""><img class="nico" src="img/j-fanboys.webp" alt=""><b>2. Comma + FANBOYS:</b> for, and, nor, but, or, yet, so. <br>I was tired<b>, but</b> I finished my homework.',
       '<img class="rnote" src="img/f-semi.webp" alt=""><b>3. Semicolon:</b> I studied all night<b>;</b> I passed the exam.',
       '<img class="rnote" src="img/f-semitrans.webp" alt=""><b>4. Semicolon + transitional adverb + comma</b> (Skill 5): I studied<b>; therefore,</b> I passed.'
     ]],
@@ -277,7 +277,7 @@ GR.skills = [
     ]],
     ['Subordinating conjunctions', [
       '<img class="nico" src="img/pos-conjunction.webp" alt="">A <b>subordinating conjunction</b> starts a dependent clause and connects it to an independent clause. It makes one clause <b>depend</b> on the other.',
-      'Your slides call the common ones <b>WASABIE</b> words: <b>W</b>hen/While, <b>A</b>lthough, <b>S</b>ince, <b>A</b>s, <b>B</b>ecause, <b>I</b>f, <b>E</b>ven though.',
+      '<img class="nico" src="img/j-sub.webp" alt="">Your slides call the common ones <b>WASABIE</b> words: <b>W</b>hen/While, <b>A</b>lthough, <b>S</b>ince, <b>A</b>s, <b>B</b>ecause, <b>I</b>f, <b>E</b>ven though.',
       '<b>Time:</b> when, whenever, while, before, after, until, since, as soon as',
       '<b>Cause:</b> because, since, as',
       '<b>Contrast:</b> although, even though, though, whereas',
@@ -348,7 +348,7 @@ GR.skills = [
       ['I was tired, so I went to bed {before} the movie ended.', '“So” is a FANBOYS word. “Before” starts the dependent clause.'],
       ['{Whenever} it snows, our street turns into a sledding hill.', '“Whenever” starts the dependent clause (time).']
     ]},
-    { id: 'comma', type: 'mc', icon: '❗', title: 'Comma or no comma?', desc: 'Where the clauses go decides the comma', prompt: 'Which sentence is punctuated correctly?', items: [
+    { id: 'comma', img: 'u-comma', type: 'mc', icon: '❗', title: 'Comma or no comma?', desc: 'Where the clauses go decides the comma', prompt: 'Which sentence is punctuated correctly?', items: [
       ['Which is correct?', 'Because it was late, we went home.', 'The <b>DC comes first</b>, so put a comma after it.', [['Because it was late we went home.', 'When the dependent clause comes first, you need a comma after it.'], ['Because, it was late we went home.', 'The comma goes at the END of the dependent clause, not after “Because.”']]],
       ['Which is correct?', 'We went home because it was late.', 'The <b>IC comes first</b>, so no comma is needed.', [['We went home, because it was late.', 'When the independent clause comes first, you usually don’t need a comma.'], ['We went home because, it was late.', 'Never put a comma right after the conjunction.']]],
       ['Which is correct?', 'When the bell rings, line up at the door.', 'DC first → comma after “rings.”', [['When the bell rings line up at the door.', 'The DC comes first, so it needs a comma after it.'], ['When, the bell rings line up at the door.', 'The comma belongs after “rings,” not after “When.”']]],
@@ -381,7 +381,7 @@ GR.skills = [
         return [s, NAME[t], (t === 'ok' ? '✅ ' + note : WHY[t] + (note ? ' ' + note : '') + '<br>One fix: <b>' + fix + '</b>'),
           Object.keys(NAME).filter(function (k) { return k !== t; }).map(function (k) { return [NAME[k], DEF[k] + ' ' + CLUE[t]]; }), '', { kind: t, fix: fix }];
       }
-      return { id: 'runon', type: 'mc', icon: '🚚', title: 'Run-on, fragment, or correct?', desc: 'Spot comma splices, fused sentences and fragments', prompt: 'Is this sentence correct, or which mistake does it have?', cwide: true,
+      return { id: 'runon', img: 'e-splice', type: 'mc', icon: '🚚', title: 'Run-on, fragment, or correct?', desc: 'Spot comma splices, fused sentences and fragments', prompt: 'Is this sentence correct, or which mistake does it have?', cwide: true,
         cimg: { 'Comma splice': 'r-splice', 'Fused sentence': 'r-fused', 'Fragment': 'r-fragment', 'Correct': 'f-period' },
         items: [
           r('Because the bus was late, we missed first period.', 'ok', '', 'A dependent clause hooked to a complete sentence with a comma: a complex sentence.'),
@@ -410,7 +410,7 @@ GR.skills = [
           r('After we ate dinner at Grandma’s house.', 'frag', 'After we ate dinner at Grandma’s house, we played cards.')
         ] };
     })(),
-    { id: 'kind', type: 'sort', icon: '🗂️', title: 'Which kind of connector?', desc: 'FANBOYS, subordinating, or transitional adverb', prompt: 'What kind of connecting word is this?',
+    { id: 'kind', img: 'j-fanboys', type: 'sort', icon: '🗂️', title: 'Which kind of connector?', desc: 'FANBOYS, subordinating, or transitional adverb', prompt: 'What kind of connecting word is this?',
       bins: [['coord', 'FANBOYS (coordinating)'], ['sub', 'Subordinating conjunction'], ['adv', 'Transitional adverb']],
       items: [
         ['for', 'coord', 'F in FANBOYS. Joins two ICs with a comma before it.'], ['and', 'coord', 'A in FANBOYS.'], ['nor', 'coord', 'N in FANBOYS.'], ['but', 'coord', 'B in FANBOYS.'], ['or', 'coord', 'O in FANBOYS.'], ['yet', 'coord', 'Y in FANBOYS.'], ['so', 'coord', 'S in FANBOYS.'],
@@ -425,7 +425,7 @@ GR.skills = [
   blurb: 'Renaming a noun, and when to use commas or dashes.',
   notes: [
     ['What an appositive is', [
-      '<img class="nico" src="img/pos-noun.webp" alt="">An <b>appositive</b> is a noun or noun phrase that <b>renames</b> (or tells more about) the noun <b>right beside it</b>.',
+      '<img class="nico" src="img/a-nametag.webp" alt=""><img class="nico" src="img/pos-noun.webp" alt="">An <b>appositive</b> is a noun or noun phrase that <b>renames</b> (or tells more about) the noun <b>right beside it</b>.',
       'My aunt<b>, a nurse at the hospital,</b> works nights. → “a nurse at the hospital” renames “my aunt.”',
       'It can come <b>after</b> the noun or <b>before</b> it: <br><b>A talented artist,</b> Jade painted the mural.',
       'Test: you could put “who is” or “which is” in front of it. My aunt (who is) a nurse at the hospital…'
@@ -436,7 +436,7 @@ GR.skills = [
     ]],
     ['Essential (restrictive) vs. extra (nonrestrictive)', [
       '<b>Extra / nonrestrictive:</b> the sentence makes sense without it; it just adds information → <b>use commas</b> (or dashes). <br>My car<b>, a silver Toyota,</b> needs new tires. (You only have one car; you already know which one.)',
-      '<b>Essential / restrictive:</b> you need it to know <b>which one</b> → <b>no commas</b>. <br>The movie <b>Up</b> made me cry. (Which movie? You need the title.)',
+      '<img class="nico" src="img/a-which.webp" alt=""><b>Essential / restrictive:</b> you need it to know <b>which one</b> → <b>no commas</b>. <br>The movie <b>Up</b> made me cry. (Which movie? You need the title.)',
       '<img class="nico" src="img/s-hand.webp" alt="">Cover-it-up test: cover the appositive. If you can still tell exactly who or what it is, it’s <b>extra</b> → commas.',
       'Names after a general word (the poet, the singer, the book, my cousin) are usually <b>essential</b>, because there are many poets, books, and cousins.'
     ]],
@@ -456,7 +456,7 @@ GR.skills = [
     ]]
   ],
   acts: [
-    { id: 'appfind', type: 'tap', icon: '👆', title: 'Find the appositive', desc: 'Tap any word of the appositive', prompt: 'Tap the appositive (the words that rename a noun).', items: [
+    { id: 'appfind', img: 'a-nametag', type: 'tap', icon: '👆', title: 'Find the appositive', desc: 'Tap any word of the appositive', prompt: 'Tap the appositive (the words that rename a noun).', items: [
       ['Mr. Grant, {our history teacher}, loves trivia.', '“our history teacher” renames Mr. Grant.'],
       ['We visited Arizona, {a desert state}, last summer.', '“a desert state” renames Arizona.'],
       ['My cat, {a lazy orange tabby}, sleeps all day.', '“a lazy orange tabby” renames my cat.'],
@@ -470,7 +470,7 @@ GR.skills = [
       ['I adopted a puppy, {a fluffy golden retriever}.', 'At the end of the sentence: “a fluffy golden retriever” renames a puppy.'],
       ['Chicago, {the Windy City}, gets very cold in winter.', '“the Windy City” renames Chicago.']
     ]},
-    { id: 'appnoun', type: 'tap', icon: '🎯', title: 'Find the noun it renames', desc: 'The appositive is highlighted; tap its noun', prompt: 'The appositive is highlighted. Tap the noun it renames.', items: [
+    { id: 'appnoun', img: 'a-nametag', type: 'tap', icon: '🎯', title: 'Find the noun it renames', desc: 'The appositive is highlighted; tap its noun', prompt: 'The appositive is highlighted. Tap the noun it renames.', items: [
       ['My {aunt}, [a nurse at the hospital], works nights.', 'The appositive renames “aunt.”'],
       ['{Mars}, [the fourth planet from the sun], looks red.', 'The appositive renames “Mars.”'],
       ['Our {coach} [Ms. Diaz] never misses a practice.', '“Ms. Diaz” renames “coach.”'],
@@ -483,7 +483,7 @@ GR.skills = [
       ['The {Titanic}, [a huge passenger ship], sank in 1912.', 'The appositive renames “Titanic.”'],
       ['[The oldest student in our class], {Marco} turns eighteen in March.', 'The appositive comes first and renames “Marco.”']
     ]},
-    { id: 'ess', type: 'mc', icon: '⚖️', title: 'Essential or extra?', desc: 'Restrictive (no commas) or nonrestrictive (commas)', prompt: 'Is the appositive essential (no commas) or extra (commas)?', items: (function () {
+    { id: 'ess', img: 'a-which', type: 'mc', icon: '⚖️', title: 'Essential or extra?', desc: 'Restrictive (no commas) or nonrestrictive (commas)', prompt: 'Is the appositive essential (no commas) or extra (commas)?', items: (function () {
       var E = 'Essential: no commas', X = 'Extra: use commas';
       function ess(s, fixed, why, cov) { return ['“' + s + '”', E, why + '<br>Correct: <b>' + fixed + '</b>', [[X, 'Cover the appositive: you can no longer tell which one, so it’s essential. Commas would make it look like extra information.']]].concat([null, { cover: cov, s: s, ess: true }]); }
       function ext(s, fixed, why) { var cov = fixed.split(', ')[1]; return ['“' + s + '”', X, why + '<br>Correct: <b>' + fixed + '</b>', [[E, 'Cover the appositive: you can still tell exactly who or what it is, so it’s extra and needs commas.']]].concat([null, { cover: cov, s: s, ess: false }]); }
@@ -504,7 +504,7 @@ GR.skills = [
         ext('Chicago the third-largest city in the U.S. has great pizza.', 'Chicago, the third-largest city in the U.S., has great pizza.', '“Chicago” already tells which city; the rest is extra.')
       ];
     })() },
-    { id: 'commas', type: 'gaps', mark: ',', icon: '✒️', title: 'Add the commas', desc: 'Tap the spaces where commas belong (some need none!)', prompt: 'Tap between words to add commas around the appositive. If it’s essential, add none.', items: [
+    { id: 'commas', img: 'u-comma', type: 'gaps', mark: ',', icon: '✒️', title: 'Add the commas', desc: 'Tap the spaces where commas belong (some need none!)', prompt: 'Tap between words to add commas around the appositive. If it’s essential, add none.', items: [
       ['Our dog^ a lazy beagle^ sleeps on my bed.', 'Extra information in the middle: two commas.'],
       ['Mr. Ortiz^ the drama teacher^ directed the musical.', 'His name already tells who: commas around “the drama teacher.”'],
       ['The singer Adele has a powerful voice.', 'Essential (which singer?), so <b>no commas</b>.'],
@@ -518,7 +518,7 @@ GR.skills = [
       ['Thanksgiving^ my favorite holiday^ is next week.', 'Extra information in the middle: two commas.'],
       ['The planet Mars has two small moons.', 'Essential (which planet?), so <b>no commas</b>.']
     ]},
-    { id: 'dashes', type: 'gaps', mark: '—', icon: '➖', title: 'Add the dashes', desc: 'Tap the spaces where dashes belong', prompt: 'Tap between words to add dashes (—). Some sentences need one, some need two. A dash can replace a comma.', items: [
+    { id: 'dashes', img: 'u-dash', type: 'gaps', mark: '—', icon: '➖', title: 'Add the dashes', desc: 'Tap the spaces where dashes belong', prompt: 'Tap between words to add dashes (—). Some sentences need one, some need two. A dash can replace a comma.', items: [
       ['My three cousins,^ Ella, Max, and Rio,^ came to my birthday party.', 'The appositive already has commas inside it (a list), so dashes go around it: cousins<b>—</b>Ella, Max, and Rio<b>—</b>came. The dashes replace the commas.'],
       ['The brownies^ my grandma’s secret recipe^ disappeared in ten minutes.', 'Dashes around the interruption, like strong commas.'],
       ['His plan was simple, smart, and cheap^ and totally impossible.', 'One dash shows a <b>sudden turn</b>.'],

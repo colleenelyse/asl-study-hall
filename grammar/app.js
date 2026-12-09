@@ -59,12 +59,12 @@
       '<a class="review" href="#mix"><img class="rimg" src="img/test.svg" alt=""><span><b>Skills 5–8 Test Practice</b>20 mixed questions from all four skills' + (best('mix:all') !== undefined ? ' · best ' + best('mix:all') + '%' : '') + '</span></a></div>' +
       trickCard() + '<div class="utiles">' + tiles + '</div>' +
       '<a class="review r4" href="#pos"><span class="big">' + ico('pos-noun', 'rvimg') + '</span><span><b>Parts of speech refresher</b>Noun, verb, adjective, adverb, pronoun, preposition, conjunction, interjection + a quick quiz</span></a>' +
-      '<a class="review r3" href="#traps"><span class="big">🪤</span><span><b>Grammar Traps</b>The ' + TRAPS.length + ' most common mistakes, by name, with practice for each</span></a>');
+      '<a class="review r3" href="#traps"><span class="big">' + ico('pg-traps', 'rvimg') + '</span><span><b>Grammar Traps</b>The ' + TRAPS.length + ' most common mistakes, by name, with practice for each</span></a>');
   }
 
   function trickCard() {
     var tk = trickiest(3); if (!tk.length) return '';
-    return '<div class="card trick"><h3 class="ch">🎯 Your trickiest rules</h3><p class="small" style="margin:0 0 6px">The traps you’ve fallen into most. Practice one until it stops getting you.</p>' + tk.map(function (id) { return trapRow(id, true); }).join('') + '</div>';
+    return '<div class="card trick"><h3 class="ch">' + ico('pg-trick', 'h2img') + 'Your trickiest rules</h3><p class="small" style="margin:0 0 6px">The traps you’ve fallen into most. Practice one until it stops getting you.</p>' + tk.map(function (id) { return trapRow(id, true); }).join('') + '</div>';
   }
   /* ---------- skill page ---------- */
   function skillPage(id) {
@@ -75,7 +75,7 @@
     }).join('');
     var acts = s.acts.map(function (a) {
       var b = best(s.id + ':' + a.id);
-      return '<a class="act" href="#a/' + s.id + '/' + a.id + '"><span class="ai">' + a.icon + '</span><span><span class="an">' + esc(a.title) + '</span><br><span class="ap">' + esc(a.desc) + '</span></span>' + (b !== undefined ? '<span class="lt">' + b + '%</span>' : '') + '</a>';
+      return '<a class="act" href="#a/' + s.id + '/' + a.id + '"><span class="ai">' + (a.img ? ico(a.img, 'aiimg') : a.icon) + '</span><span><span class="an">' + esc(a.title) + '</span><br><span class="ap">' + esc(a.desc) + '</span></span>' + (b !== undefined ? '<span class="lt">' + b + '%</span>' : '') + '</a>';
     }).join('');
     var mb = best('mix:' + s.id);
     acts += '<a class="act mixact" href="#mix/' + s.id + '"><span class="ai">🎲</span><span><span class="an">Mixed practice: Skill ' + s.num + '</span><br><span class="ap">15 questions from every activity above</span></span>' + (mb !== undefined ? '<span class="lt">' + mb + '%</span>' : '') + '</a>';
@@ -131,7 +131,7 @@
     var it = Q.item, bins = Q.act.bins, okb = it[1].split(' ');
     function name(id) { for (var i = 0; i < bins.length; i++) if (bins[i][0] === id) return bins[i][1]; return id; }
     box.innerHTML = '<div class="sortitem">' + esc(it[0]) + '</div>' + sayBtn(it[0], 'Say it') +
-      '<div class="choices bins' + (bins.length > 4 ? ' many' : '') + '">' + bins.map(function (b) { return '<button class="choice" data-b="' + b[0] + '">' + (TTYPE[b[0]] ? ico('t-' + b[0], 'ico bin') : '') + '<span>' + esc(b[1]) + '</span></button>'; }).join('') + '</div>';
+      '<div class="choices bins' + (bins.length > 4 ? ' many' : '') + '">' + bins.map(function (b) { return '<button class="choice" data-b="' + b[0] + '">' + (TTYPE[b[0]] ? ico('t-' + b[0], 'ico bin') : KINDIMG[b[0]] ? ico(KINDIMG[b[0]], 'ico bin') : '') + '<span>' + esc(b[1]) + '</span></button>'; }).join('') + '</div>';
     box.querySelectorAll('.choice').forEach(function (btn) {
       btn.onclick = function () {
         var pick = btn.getAttribute('data-b'), ok = okb.indexOf(pick) >= 0;
@@ -415,6 +415,7 @@
     line.appendChild(svg);
   }
 
+  var KINDIMG = { coord: 'j-fanboys', sub: 'j-sub', adv: 'j-adv' };
   var BINHINT = { coord: 'FANBOYS words (for, and, nor, but, or, yet, so) join two complete sentences with a comma before them.', sub: 'A subordinating conjunction starts a part that can’t stand alone (because, when, if…).', adv: 'A transitional adverb (however, therefore…) needs a semicolon or a period before it.' };
   Object.keys(TTYPE).forEach(function (k) { BINHINT[k] = TTYPE[k][1] + ' words ' + TTYPE[k][2] + '.'; });
   var TAPHINT = { find: 'Ask: who or what does the highlighted word mean? Look back for that noun.', appnoun: 'Which noun sits right next to the highlighted words and means the same thing?', conj: 'Find the word that starts the part that can’t stand alone (like because, when, if, although).', appfind: 'Look for words right next to a noun that give it another name.' };
@@ -526,7 +527,9 @@
     }
     return ts[0];
   }
-  var TRAPIMG = { splice: 'r-splice', fused: 'r-fused', fragment: 'r-fragment', marker: 'c-dc', semicomma: 'f-semitrans', fanboys: 'f-and', clausecount: 'st-compound-complex' };
+  var TRAPIMG = { splice: 'e-splice', fused: 'r-fused', fragment: 'r-fragment', marker: 'c-dc', semicomma: 'u-semi', fanboys: 'j-fanboys', clausecount: 'st-compound-complex',
+    kinds: 'j-sub', startcomma: 'u-comma', interrupt: 'u-comma', dcfirst: 'u-comma', pairs: 'u-comma', dashlist: 'u-dash', dashend: 'u-dash', closer: 'p-magnet', eachone: 'p-eachone', itsits: 'p-itsits',
+    rename: 'a-nametag', which: 'a-which', group: 'p-group', andplural: 'p-many', person: 'p-we', astudent: 'p-person', someone: 'p-person', count: 'p-thing', tmeaning: 't-add', lookback: 'pos-pronoun', meaning: 'j-sub', phrase: 'pos-preposition' };
   function tIcon(t) { return TRAPIMG[t.id] ? ico(TRAPIMG[t.id], 'timg') : '<span class="ti">' + t.icon + '</span>'; }
   function trapBadge(id) { var t = TRAP[id]; if (!t) return ''; return '<div class="trap">' + tIcon(t) + '<div><span class="tn">' + esc(t.name) + '</span><div class="tr">' + esc(t.rule) + '</div><a class="tlink" href="#trap/' + t.id + '">Practice this rule →</a></div></div>'; }
   function trapStats() { return store.traps || (store.traps = {}); }
@@ -553,8 +556,8 @@
       return '<div class="card"><h3 class="ch">' + sk.icon + ' Skill ' + sk.num + ': ' + esc(sk.name) + '</h3>' + list.map(function (t) { return trapRow(t[0]); }).join('') + '</div>';
     }).join('');
     var tk = trickiest(3);
-    page(['#', 'All skills'], '<div class="card"><h2>🪤 Grammar Traps</h2><p class="lead">Every common mistake has a name. When you fall into one, you’ll see its badge. Learn the names and you’ll spot them before they get you.</p>' +
-      (tk.length ? '<div class="card inner"><b>🎯 Your trickiest right now</b>' + tk.map(function (id) { return trapRow(id, true); }).join('') + '</div>' : '') + '</div>' + bySkill);
+    page(['#', 'All skills'], '<div class="card"><h2>' + ico('pg-traps', 'h2img') + 'Grammar Traps</h2><p class="lead">Every common mistake has a name. When you fall into one, you’ll see its badge. Learn the names and you’ll spot them before they get you.</p>' +
+      (tk.length ? '<div class="card inner"><b>' + ico('pg-trick', 'himg') + 'Your trickiest right now</b>' + tk.map(function (id) { return trapRow(id, true); }).join('') + '</div>' : '') + '</div>' + bySkill);
   }
 
   /* ---------- parts of speech refresher (Colleen's icons, 2026-12-09) ---------- */
@@ -648,7 +651,7 @@
         return '<div class="mrow"><div><div class="mq">' + (m.fixed ? '<span class="fixtag">fixed on try 2</span> ' : '') + esc(qLabel(m.Q)) + '</div>' + (m.right ? '<div class="ma">✅ ' + esc(m.right) + '</div>' : '') + '<div class="mw">' + m.html + '</div></div></div>';
       }).join('') + '</div>' : '';
       var rt = Object.keys(roundTraps).sort(function (a, b) { return roundTraps[b] - roundTraps[a]; });
-      var by = rt.length ? '<div class="card inner"><b>🪤 Traps you fell into this round</b>' + rt.map(function (id) { return trapRow(id, true).replace('<b>' + esc(TRAP[id].name) + '</b>', '<b>' + esc(TRAP[id].name) + '</b> <span class="tcount">×' + roundTraps[id] + ' this round</span>'); }).join('') + '</div>' : '';
+      var by = rt.length ? '<div class="card inner"><b>' + ico('pg-traps', 'himg') + 'Traps you fell into this round</b>' + rt.map(function (id) { return trapRow(id, true).replace('<b>' + esc(TRAP[id].name) + '</b>', '<b>' + esc(TRAP[id].name) + '</b> <span class="tcount">×' + roundTraps[id] + ' this round</span>'); }).join('') + '</div>' : '';
       if (opt.mixed && missed.length) {
         var cnt = {}; missed.forEach(function (m) { cnt[m.Q.skill.id] = (cnt[m.Q.skill.id] || 0) + 1; });
         by += '<div class="card inner"><b>Study these next:</b><div class="chips">' + Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; }).map(function (id) { var s = skill(id); return '<a class="chipbtn" href="#s/' + id + '">' + s.icon + ' Skill ' + s.num + ': ' + esc(s.name) + ' (' + cnt[id] + ' missed)</a>'; }).join('') + '</div></div>';
