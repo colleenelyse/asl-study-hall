@@ -111,6 +111,54 @@
   var MODE_KEY = 'aslcool-chem-polarity', mode = 'mix'; try { mode = localStorage.getItem(MODE_KEY) || 'mix'; } catch (e) {}
   /* ---------- Accel 3.3: the whole molecule, from its shape and symmetry ---------- */
   var MOLP = ['CH4', 'NH3', 'H2O', 'CO2', 'CCl4', 'PCl3', 'CH2O', 'SiH4', 'OF2', 'CS2', 'SCl2', 'CHCl3'];
+  /* adding the pulls, acted out tip to tail: each polar bond's pull (length = its electronegativity difference, color =
+     the outer atom) is laid down starting where the last one ended. Back at the start = they cancel (nonpolar);
+     a gap left over = the net pull (polar). Uses the real 3D directions, seen at a slant. 8 s loop. */
+  function dir3(shape, i) {
+    var R = function (a, Y) { var r = Math.sqrt(1 - Y * Y), X = r * Math.cos(a * Math.PI / 180), Z = r * Math.sin(a * Math.PI / 180); return [X + 0.25 * Z, Y + 0.45 * Z]; };
+    var A = function (a) { return [Math.cos(a * Math.PI / 180), Math.sin(a * Math.PI / 180)]; };
+    if (shape === 'Linear') return A([0, 180][i]);
+    if (shape === 'Bent') return A([38, 142][i]);
+    if (shape === 'Trigonal planar') return A([-90, 30, 150][i]);
+    if (shape === 'Trigonal pyramidal') return R([210, -30, 90][i], 1 / 3);
+    return i === 0 ? [0, -1] : R([210, -30, 90][i - 1], 1 / 3);
+  }
+  function sumPic(m, shape) {
+    var W = 220, H = 210, D = 8, vs = [], cen = en(m[2]);
+    m[3].forEach(function (o, i) {
+      var d = Math.abs(en(o[0]) - cen); if (d < 0.5) return;
+      var u = dir3(shape, i), s = en(o[0]) > cen ? 1 : -1, L = 34 * d;
+      vs.push({ x: u[0] * L * s, y: u[1] * L * s, c: C.col(o[0]), lab: m[2] + '–' + o[0] });
+    });
+    if (!vs.length) return '';
+    var px = [0], py = [0]; vs.forEach(function (v, i) { px.push(px[i] + v.x); py.push(py[i] + v.y); });
+    var bw0 = Math.max.apply(null, px) - Math.min.apply(null, px), bh0 = Math.max.apply(null, py) - Math.min.apply(null, py), mx = Math.max.apply(null, vs.map(function (v) { return Math.hypot(v.x, v.y); }));
+    var sc = Math.min(72 / mx, 170 / Math.max(1, bw0), 130 / Math.max(1, bh0));
+    vs.forEach(function (v) { v.x *= sc; v.y *= sc; }); px = [0]; py = [0]; vs.forEach(function (v, i) { px.push(px[i] + v.x); py.push(py[i] + v.y); });
+    var x0 = Math.min.apply(null, px), x1 = Math.max.apply(null, px), y0 = Math.min.apply(null, py), y1 = Math.max.apply(null, py);
+    var ox = W / 2 - (x0 + x1) / 2, oy = 112 - (y0 + y1) / 2, net = Math.hypot(px[vs.length], py[vs.length]), polar = net > 12;
+    function k(t) { return (Math.max(0, Math.min(D, t)) / D).toFixed(4); }
+    function an(attr, vals, ts) { return '<animate attributeName="' + attr + '" values="' + vals.join(';') + '" keyTimes="' + ts.map(k).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/>'; }
+    function head(x, y, ux, uy, col, sz) { return '<polygon points="' + x.toFixed(1) + ',' + y.toFixed(1) + ' ' + (x - ux * sz - uy * sz * 0.6).toFixed(1) + ',' + (y - uy * sz + ux * sz * 0.6).toFixed(1) + ' ' + (x - ux * sz + uy * sz * 0.6).toFixed(1) + ',' + (y - uy * sz - ux * sz * 0.6).toFixed(1) + '" fill="' + col + '"/>'; }
+    var h = '<circle cx="' + (ox).toFixed(1) + '" cy="' + oy.toFixed(1) + '" r="4" fill="#eef0fa"/><text x="' + (ox - 8).toFixed(1) + '" y="' + (oy - 8).toFixed(1) + '" text-anchor="end" font-size="10" fill="#a4aaca" font-family="system-ui,sans-serif">start</text>';
+    vs.forEach(function (v, i) {
+      var nud = shape === 'Linear' && i === 1 ? 9 : 0, t0 = 0.5 + i * 0.95, ax = ox + px[i], ay = oy + py[i] + nud, bx = ox + px[i + 1], by = oy + py[i + 1] + nud, l = Math.hypot(v.x, v.y), ux = v.x / l, uy = v.y / l;
+      h += '<g opacity="0">' + an('opacity', [0, 0, 1, 1, 0, 0], [0, t0, t0 + 0.05, D - 0.4, D - 0.3, D]) +
+        '<line x1="' + ax.toFixed(1) + '" y1="' + ay.toFixed(1) + '" x2="' + ax.toFixed(1) + '" y2="' + ay.toFixed(1) + '" stroke="' + v.c + '" stroke-width="4" stroke-linecap="round">' +
+        an('x2', [ax, ax, bx - ux * 8, bx - ux * 8].map(function (q) { return q.toFixed(1); }), [0, t0, t0 + 0.6, D]) + an('y2', [ay, ay, by - uy * 8, by - uy * 8].map(function (q) { return q.toFixed(1); }), [0, t0, t0 + 0.6, D]) + '</line>' +
+        '<g opacity="0">' + an('opacity', [0, 0, 1, 1], [0, t0 + 0.55, t0 + 0.6, D]) + head(bx, by, ux, uy, v.c, 10) + '</g></g>';
+    });
+    var tN = 0.5 + vs.length * 0.95 + 0.2, ex = ox + px[vs.length], ey = oy + py[vs.length];
+    if (polar) {
+      var nx = (ex - ox) / net, ny = (ey - oy) / net;
+      h += '<g opacity="0">' + an('opacity', [0, 0, 1, 1, 0, 0], [0, tN, tN + 0.3, D - 0.4, D - 0.3, D]) + '<line x1="' + ox.toFixed(1) + '" y1="' + oy.toFixed(1) + '" x2="' + (ex - nx * 12).toFixed(1) + '" y2="' + (ey - ny * 12).toFixed(1) + '" stroke="#f2668b" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 0"/>' + head(ex, ey, nx, ny, '#f2668b', 15) + '</g>';
+    } else {
+      h += '<circle cx="' + ox.toFixed(1) + '" cy="' + oy.toFixed(1) + '" r="11" fill="none" stroke="#f5c537" stroke-width="3" opacity="0">' + an('opacity', [0, 0, 1, 1, 0, 0], [0, tN, tN + 0.3, D - 0.4, D - 0.3, D]) + '</circle>';
+    }
+    h += '<text x="' + W / 2 + '" y="18" text-anchor="middle" font-size="12.5" font-weight="800" fill="#eef0fa" font-family="system-ui,sans-serif">Add the pulls, tip to tail</text>' +
+      '<text x="' + W / 2 + '" y="' + (H - 6) + '" text-anchor="middle" font-size="12.5" font-weight="800" fill="' + (polar ? '#f2668b' : '#f5c537') + '" font-family="system-ui,sans-serif" opacity="0">' + an('opacity', [0, 0, 1, 1, 0, 0], [0, tN, tN + 0.3, D - 0.4, D - 0.3, D]) + (polar ? 'A pull is left over → polar' : 'Back to the start → they cancel') + '</text>';
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width:100%;height:auto" role="img" aria-label="Adding the bond pulls tip to tail">' + h + '</svg>';
+  }
   function molProb(f) {
     f = f || C.pick(MOLP);
     var L = C.LEWIS, m = L.MOLS.filter(function (x) { return x[0] === f; })[0], shape = L.shapeOf(m[3].length, m[4]);
@@ -138,7 +186,7 @@
         why: polar ? 'Polar bonds + lopsided shape → <b>polar</b>.' : np === 0 ? 'No polar bonds → <b>nonpolar</b>.' : 'Polar bonds, but they cancel → <b>nonpolar</b>. (Polar bonds don’t always make a polar molecule!)' }
     ];
     return { intro: '<p class="given-line">Is <b>' + C.fmt(m[0]) + '</b> (' + m[1] + ') a polar or nonpolar molecule? Its shape is <b>' + shape.toLowerCase() + '</b>.</p>', steps: steps,
-      done: '<div class="final">' + C.fmt(m[0]) + ': ' + (polar ? 'polar' : 'nonpolar') + ' molecule</div><div class="art center">' + L.model(m, shape, true) + '</div>' };
+      done: '<div class="final">' + C.fmt(m[0]) + ': ' + (polar ? 'polar' : 'nonpolar') + ' molecule</div><div class="art center">' + L.model(m, shape, true) + '</div>' + (np ? '<div class="art center">' + sumPic(m, shape) + '</div>' : '') };
   }
   var exN = 0, EX = [function () { return bondProb(['H', 'Cl']); }, function () { return bondProb(['Na', 'Cl']); }, function () { return bondProb(['C', 'H']); }, function () { return compareProb([['O', 'H'], ['N', 'H']]); }];
   var EXM = ['CO2', 'H2O', 'CHCl3', 'CCl4'], exM = 0;
