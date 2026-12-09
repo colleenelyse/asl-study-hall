@@ -235,7 +235,7 @@
     Li: 1, Na: 1, K: 1, Ag: 1, NH4: 1, H: 1, Mg: 2, Ca: 2, Ba: 2, Zn: 2, Cu: 2, Pb: 2, Fe: 3, Al: 3,
     F: -1, Cl: -1, Br: -1, I: -1, OH: -1, NO3: -1, O: -2, S: -2, SO4: -2, CO3: -2, N: -3, PO4: -3
   };
-  C.POLY = { NH4: 'ammonium', OH: 'hydroxide', NO3: 'nitrate', SO4: 'sulfate', CO3: 'carbonate', PO4: 'phosphate', NO2: 'nitrite', SO3: 'sulfite', PO3: 'phosphite', C2H3O2: 'acetate' };
+  C.POLY = { NH4: 'ammonium', OH: 'hydroxide', NO3: 'nitrate', SO4: 'sulfate', CO3: 'carbonate', PO4: 'phosphate', NO2: 'nitrite', SO3: 'sulfite', PO3: 'phosphite', C2H3O2: 'acetate', ClO3: 'chlorate', ClO2: 'chlorite' };
   C.NAMES = { H: 'hydrogen', Li: 'lithium', Na: 'sodium', K: 'potassium', Ag: 'silver', Mg: 'magnesium', Ca: 'calcium', Ba: 'barium', Zn: 'zinc', Cu: 'copper', Pb: 'lead',
     Fe: 'iron', Al: 'aluminum', F: 'fluorine', Cl: 'chlorine', Br: 'bromine', I: 'iodine', O: 'oxygen', S: 'sulfur', N: 'nitrogen', C: 'carbon' };
   C.DIATOMIC = ['H', 'N', 'O', 'F', 'Cl', 'Br', 'I'];

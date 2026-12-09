@@ -22,10 +22,10 @@
   /* Accel 3.5/4.1 extras: more ions, -ite ions, acetate, more metals with Roman numerals */
   var ACC_CAT = [{ s: 'Rb', n: 'rubidium', q: 1, g: 'Rubidium is in group 1, so it loses 1 electron' }, { s: 'Sr', n: 'strontium', q: 2, g: 'Strontium is in group 2, so it loses 2 electrons' },
     { s: 'Cr', n: 'chromium', q: [2, 3], tm: 1 }, { s: 'Mn', n: 'manganese', q: [2, 3, 4], tm: 1 }];
-  var ACC_AN = [{ s: 'NO2', n: 'nitrite', q: -1, poly: 1 }, { s: 'SO3', n: 'sulfite', q: -2, poly: 1 }, { s: 'PO3', n: 'phosphite', q: -3, poly: 1 }, { s: 'C2H3O2', n: 'acetate', q: -1, poly: 1 },
+  var ACC_AN = [{ s: 'NO2', n: 'nitrite', q: -1, poly: 1 }, { s: 'SO3', n: 'sulfite', q: -2, poly: 1 }, { s: 'PO3', n: 'phosphite', q: -3, poly: 1 }, { s: 'C2H3O2', n: 'acetate', q: -1, poly: 1 }, { s: 'ClO3', n: 'chlorate', q: -1, poly: 1 }, { s: 'ClO2', n: 'chlorite', q: -1, poly: 1 },
     { s: 'Se', n: 'selenide', el: 'selenium', q: -2, g: 'Selenium is in group 16, so it gains 2 electrons' }];
   var ALLAN = AN.concat(ACC_AN);
-  var FAKE = { NO2: ['NO3', 'N'], SO3: ['SO4', 'S'], PO3: ['PO4', 'P'], C2H3O2: ['CO3', 'OH'], NO3: ['NO2', 'N'], SO4: ['SO3', 'S'], CO3: ['CO2', 'C'], PO4: ['PO3', 'P'], OH: ['O', 'H'] };      // look-alikes students mix up
+  var FAKE = { NO2: ['NO3', 'N'], SO3: ['SO4', 'S'], PO3: ['PO4', 'P'], C2H3O2: ['CO3', 'OH'], NO3: ['NO2', 'N'], SO4: ['SO3', 'S'], CO3: ['CO2', 'C'], PO4: ['PO3', 'P'], OH: ['O', 'H'], ClO3: ['ClO2', 'Cl'], ClO2: ['ClO3', 'Cl'] };      // look-alikes students mix up
   var COV = [['C', 1, 'O', 1], ['C', 1, 'O', 2], ['N', 2, 'O', 1], ['N', 1, 'O', 1], ['N', 1, 'O', 2], ['N', 2, 'O', 3], ['N', 2, 'O', 4], ['N', 2, 'O', 5], ['S', 1, 'O', 2], ['S', 1, 'O', 3],
     ['C', 1, 'Cl', 4], ['P', 1, 'Cl', 3], ['P', 1, 'Cl', 5], ['S', 1, 'F', 6], ['P', 2, 'O', 5], ['Si', 1, 'O', 2], ['C', 1, 'S', 2], ['N', 1, 'F', 3], ['B', 1, 'F', 3], ['Cl', 2, 'O', 7],
     ['I', 1, 'F', 7], ['Xe', 1, 'F', 4], ['O', 1, 'F', 2], ['Si', 1, 'Cl', 4], ['P', 4, 'O', 10], ['P', 1, 'Br', 3], ['C', 1, 'Br', 4], ['B', 1, 'Cl', 3], ['N', 2, 'F', 4], ['S', 2, 'Cl', 2]];
@@ -231,7 +231,7 @@
   C.ACT_NAMES = {
     id: 'names', title: 'Formula & Name Builder', icon: '🧪', unit: [3, 4], blurb: 'Ionic and covalent compounds: name → formula and formula → name.',
     accelMake: function () { return ionic(Math.random() < 0.5 ? 'toF' : 'toN', false, true); },
-    top: '<div class="chips" id="nmMode">' + [['mix', 'Mixed (tell ionic from covalent)'], ['ion', 'Ionic only (4.1)'], ['cov', 'Covalent only (3.1)'], ['acc', '⚡ More ions: -ite, acetate, Mn, Cr']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
+    top: '<div class="chips" id="nmMode">' + [['mix', 'Mixed (tell ionic from covalent)'], ['ion', 'Ionic only (4.1)'], ['cov', 'Covalent only (3.1)'], ['acc', '⚡ More ions: -ite, acetate, chlorate, Mn, Cr']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return EXAMPLES[exN++ % EXAMPLES.length](); },
     make: function () {
       var dir = Math.random() < 0.5 ? 'toF' : 'toN', mixed = mode === 'mix', ionicOne = mode === 'ion' || mode === 'acc' || (mode === 'mix' && Math.random() < 0.6);
