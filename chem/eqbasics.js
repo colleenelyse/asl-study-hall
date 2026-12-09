@@ -68,6 +68,38 @@
     e.comps.forEach(function (c, i) { (c.side ? R : L).push((co[i] > 1 ? co[i] + ' ' : '') + C.fmt(c.f)); });
     return L.join(' + ') + ' → ' + R.join(' + ');
   }
+  /* conservation of mass, acted out: every atom on the left drops into the left pan, every atom on the right into the
+     right pan (one dot per atom, colored by element), then the beam tips by the real mass difference. Balanced
+     equation → same atoms → the beam stays level. 8 s loop. */
+  function scalePic(e, co, ok) {
+    var W = 320, H = 254, D = 8, px = 160, py = 62, arm = 100, panY = 140, h = '';
+    function k(t) { return (Math.max(0, Math.min(D, t)) / D).toFixed(4); }
+    function an(attr, vals, ts) { return '<animate attributeName="' + attr + '" values="' + vals.join(';') + '" keyTimes="' + ts.map(k).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/>'; }
+    var sides = [[], []], mass = [0, 0];
+    e.comps.forEach(function (c, i) { c.order.forEach(function (el) { var n = c.atoms[el] * co[i]; for (var j = 0; j < n; j++) sides[c.side].push(el); mass[c.side] += n * parseFloat(C.ptBy[el].m); }); });
+    var diff = mass[1] - mass[0], ang = ok ? 0 : Math.sign(diff) * Math.max(6, Math.min(16, Math.abs(diff) / Math.max(mass[0], mass[1]) * 60));
+    var t0 = 4.0, t1 = 4.9, dy = arm * Math.sin(ang * Math.PI / 180);
+    /* stand and beam */
+    h += '<path d="M' + (px - 30) + ' 206 H' + (px + 30) + ' M' + px + ' 206 V' + py + '" stroke="#a4aaca" stroke-width="5" stroke-linecap="round"/><polygon points="' + (px - 9) + ',' + (py + 10) + ' ' + (px + 9) + ',' + (py + 10) + ' ' + px + ',' + (py - 4) + '" fill="#f5c537"/>';
+    h += '<g><animateTransform attributeName="transform" type="rotate" values="0 ' + px + ' ' + py + ';0 ' + px + ' ' + py + ';' + ang.toFixed(1) + ' ' + px + ' ' + py + ';' + ang.toFixed(1) + ' ' + px + ' ' + py + ';0 ' + px + ' ' + py + '" keyTimes="' + [0, t0, t1, D - 0.4, D].map(k).join(';') + '" dur="' + D + 's" repeatCount="indefinite" calcMode="spline" keySplines="0 0 1 1;.4 0 .2 1;0 0 1 1;.4 0 .6 1"/>' +
+      '<rect x="' + (px - arm - 4) + '" y="' + (py - 3) + '" width="' + (2 * arm + 8) + '" height="7" rx="3" fill="#cfd3ea"/></g>';
+    [-1, 1].forEach(function (s, si) {
+      var cx = px + s * arm, sh = s * dy, list = sides[si], cols = 8, n = list.length, sp = 10;
+      var g = '<line x1="' + (cx - 34) + '" y1="' + (panY) + '" x2="' + cx + '" y2="' + py + '" stroke="#5d6390" stroke-width="1.5"/><line x1="' + (cx + 34) + '" y1="' + panY + '" x2="' + cx + '" y2="' + py + '" stroke="#5d6390" stroke-width="1.5"/>' +
+        '<path d="M' + (cx - 46) + ' ' + panY + ' Q' + cx + ' ' + (panY + 22) + ' ' + (cx + 46) + ' ' + panY + ' Z" fill="#2a2f57" stroke="#a4aaca" stroke-width="2"/>';
+      list.forEach(function (el, i) {
+        var r = Math.floor(i / cols), c = i % cols, rowN = Math.min(cols, n - r * cols), x = cx - (rowN - 1) * sp / 2 + c * sp, y = panY - 5 - r * 9, tt = 0.4 + si * 1.8 + i * Math.min(0.08, 1.5 / n);
+        g += '<circle cx="' + x.toFixed(1) + '" cy="' + (y - 80) + '" r="4.6" fill="' + C.col(el) + '" stroke="rgba(0,0,0,.35)" opacity="0">' + an('opacity', [0, 0, 1, 1, 0, 0], [0, tt, tt + 0.05, D - 0.4, D - 0.3, D]) + an('cy', [y - 80, y - 80, y, y], [0, tt, tt + 0.35, D]) + '</circle>';
+      });
+      var tm = 0.4 + si * 1.8 + 1.6;
+      g += '<text x="' + cx + '" y="' + (panY + 34) + '" text-anchor="middle" font-size="12" font-weight="800" fill="#eef0fa" font-family="system-ui,sans-serif" opacity="0">' + an('opacity', [0, 0, 1, 1, 0, 0], [0, tm, tm + 0.2, D - 0.4, D - 0.3, D]) + n + ' atoms, ' + C.fmtNum(Math.round(mass[si] * 10) / 10) + ' u</text>' +
+        '<text x="' + cx + '" y="' + (panY + 49) + '" text-anchor="middle" font-size="11" font-weight="800" fill="#a4aaca" font-family="system-ui,sans-serif">' + (si ? 'right (products)' : 'left (reactants)') + '</text>';
+      h += '<g><animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 ' + sh.toFixed(1) + ';0 ' + sh.toFixed(1) + ';0 0" keyTimes="' + [0, t0, t1, D - 0.4, D].map(k).join(';') + '" dur="' + D + 's" repeatCount="indefinite" calcMode="spline" keySplines="0 0 1 1;.4 0 .2 1;0 0 1 1;.4 0 .6 1"/>' + g + '</g>';
+    });
+    var leg = e.els.map(function (el, i) { var x = W / 2 - (e.els.length - 1) * 23 + i * 46; return '<circle cx="' + (x - 8) + '" cy="16" r="5" fill="' + C.col(el) + '"/><text x="' + (x - 1) + '" y="20" font-size="11.5" font-weight="800" fill="#eef0fa" font-family="system-ui,sans-serif">' + el + '</text>'; }).join('');
+    h += leg + '<text x="' + W / 2 + '" y="' + (H - 4) + '" text-anchor="middle" font-size="12.5" font-weight="800" fill="' + (ok ? '#4ade80' : '#f2668b') + '" font-family="system-ui,sans-serif" opacity="0">' + an('opacity', [0, 0, 1, 1, 0, 0], [0, t1, t1 + 0.2, D - 0.4, D - 0.3, D]) + (ok ? 'Same atoms on both sides → same mass ✓' : 'The atoms don’t match → the masses don’t either') + '</text>';
+    return '<div class="art center"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width:100%;height:auto" role="img" aria-label="A balance weighing both sides of the equation">' + h + '</svg></div>';
+  }
   function balProb() {
     var e = C.parseEquation(C.pick(BEQ)), co = e.answer.slice(), ok = Math.random() < 0.45;
     if (!ok) { var tries = 0; do { co = e.answer.slice(); var i = Math.floor(Math.random() * co.length); co[i] = Math.max(1, co[i] + C.pick([1, -1, 1])); tries++; } while (co.join() === e.answer.join() || (co.join() !== e.answer.join() && e.els.every(function (el) { return side(e, co, 0)[el] === side(e, co, 1)[el]; })) && tries < 20); }
@@ -83,7 +115,7 @@
         { type: 'choice', label: 'Balanced?', q: 'Check every element the same way. Is the equation <b>balanced</b>?', cols: 1,
           opts: C.opts(ok ? 'Yes: every element has the same number on both sides' : 'No: at least one element doesn’t match', [{ h: ok ? 'No: at least one element doesn’t match' : 'Yes: every element has the same number on both sides', fb: 'Count every element on both sides (the table at the end shows them all).' }]),
           hint: 'Atoms can’t appear or disappear. Balanced = EVERY element has the same count on the left and right.', why: (ok ? '<b>Balanced.</b> ' : '<b>Not balanced.</b> ') + tbl }],
-      done: tbl + '<div class="final">' + (ok ? 'Balanced: mass is conserved' : 'Not balanced') + '</div>' + (ok ? '' : '<p class="labnote">The balanced version: ' + eqText(e, e.answer) + '</p>')
+      done: tbl + '<div class="final">' + (ok ? 'Balanced: mass is conserved' : 'Not balanced') + '</div>' + scalePic(e, co, ok) + (ok ? '' : '<p class="labnote">The balanced version: ' + eqText(e, e.answer) + '</p>')
     };
   }
   /* ---------- symbols ---------- */
