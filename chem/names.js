@@ -91,7 +91,7 @@
       steps.push({ type: 'choice', label: 'Formula:', q: 'Now write the <b>formula</b>.', cols: 2, show: C.fmt(f), opts: C.opts(C.fmt(f), wrong.slice(0, 3)),
         hint: 'Positive ion first. Write the count as a small number after each ion (skip 1). A polyatomic ion with a count of 2 or more goes in parentheses.',
         why: '<b>' + C.fmt(f) + '</b>' + (/\(/.test(f) ? ': the parentheses keep the polyatomic ion together.' : '.') });
-      return { intro: '<p class="given-line">Write the formula for <b class="big">' + name + '</b></p>', steps: steps, done: function () { return '<div class="final">' + name + ' = ' + C.fmt(f) + '</div>' + ionRow(cat.s, q, nc, an.s, an.q, na); } };
+      return { intro: '<p class="given-line">Write the formula for <b class="big">' + name + '</b></p>', steps: steps, done: function () { return '<div class="final">' + name + ' = ' + C.fmt(f) + '</div>' + zeroPic(cat.s, q, nc, an.s, an.q, na, f); } };
     }
     /* formula -> name */
     if (mixed) steps.push(typeStep(true, C.fmt(f), parts));
@@ -115,7 +115,7 @@
     steps.push({ type: 'choice', label: 'Name:', q: 'What is the <b>name</b>?', cols: 2, show: name, opts: C.opts(name, bad.slice(0, 3)),
       hint: 'Name the positive ion (add a Roman numeral only for metals with more than one charge), then the negative ion. No prefixes.',
       why: '<b>' + name + '</b>' + (cat.tm ? ': the Roman numeral shows ' + cat.n + '’s charge.' : '.') });
-    return { intro: '<p class="given-line">Name the compound <b class="big">' + C.fmt(f) + '</b></p>', steps: steps, done: function () { return ionRow(cat.s, q, nc, an.s, an.q, na); } };
+    return { intro: '<p class="given-line">Name the compound <b class="big">' + C.fmt(f) + '</b></p>', steps: steps, done: function () { return zeroPic(cat.s, q, nc, an.s, an.q, na, f); } };
   }
   /* add drawn ions until the charges add to zero */
   function buildStep(cat, q, an, nc, na, f) {
@@ -146,9 +146,45 @@
         paint();
       } };
   }
-  function ionRow(cs, q, nc, as, aq, na) {
-    var h = '<div class="ionrow">'; for (var i = 0; i < nc; i++) h += pic(cs, q, 52); h += '<span class="plus">+</span>'; for (var j = 0; j < na; j++) h += pic(as, aq, 52);
-    return h + '<span class="eq0">charges: ' + (nc * q) + ' − ' + (na * -aq) + ' = 0</span></div>';
+  /* the charges cancelling, acted out: the ions slide in, each red + charge meets one blue − charge and they cancel
+     with a flash, until the total is 0. Then the formula. 8 s loop. */
+  var SUBD = '₀₁₂₃₄₅₆₇₈₉', SUPD = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+  function uniF(s) { return s.replace(/\d/g, function (d) { return SUBD[d]; }); }
+  function uniQ(q) { var a = Math.abs(q); return (a > 1 ? SUPD[a] : '') + (q > 0 ? '⁺' : '⁻'); }
+  function zeroPic(cs, q, nc, as, aq, na, f) {
+    var W = 320, H = 196, D = 8, s0 = 0.8, s1 = 2.2, yc = 52, ya = 168, tc = 82, ta = 138, mid = 110, h = '', sx = 70;
+    function k(t) { return (Math.max(0, Math.min(D, t)) / D).toFixed(4); }
+    function an(attr, vals, ts) { return '<animate attributeName="' + attr + '" values="' + vals.join(';') + '" keyTimes="' + ts.map(k).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/>'; }
+    function row(n, lab, y, sign) {
+      var w = Math.max(40, lab.length * 8.5 + 14), gap = 14, tot = n * w + (n - 1) * gap, out = [];
+      for (var i = 0; i < n; i++) out.push({ x: W / 2 - tot / 2 + w / 2 + i * (w + gap), y: y, w: w });
+      return out;
+    }
+    var cl = uniF(cs) + uniQ(q), al = uniF(as) + uniQ(aq), C1 = row(nc, cl, yc), A1 = row(na, al, ya), plus = [], minus = [];
+    function ion(p, lab, fill, dx) {
+      return '<g opacity="0"><animateTransform attributeName="transform" type="translate" values="' + dx + ' 0;' + dx + ' 0;0 0;0 0" keyTimes="0;' + k(s0) + ';' + k(s1) + ';1" dur="' + D + 's" repeatCount="indefinite"/>' + an('opacity', [0, 1, 1, 0, 0], [0, 0.5, D - 0.5, D - 0.2, D]) +
+        '<rect x="' + (p.x - p.w / 2).toFixed(1) + '" y="' + (p.y - 17) + '" width="' + p.w.toFixed(1) + '" height="34" rx="17" fill="' + fill + '" stroke="rgba(255,255,255,.35)"/>' +
+        '<text x="' + p.x.toFixed(1) + '" y="' + (p.y + 5) + '" text-anchor="middle" font-size="14" font-weight="800" fill="#fff" font-family="system-ui,sans-serif">' + lab + '</text></g>';
+    }
+    C1.forEach(function (p) { h += ion(p, cl, '#dc2626', -sx); for (var j = 0; j < q; j++) plus.push(p.x + (j - (q - 1) / 2) * 17); });
+    A1.forEach(function (p) { h += ion(p, al, '#2563eb', sx); for (var j = 0; j < -aq; j++) minus.push(p.x + (j - (-aq - 1) / 2) * 17); });
+    var T = plus.length, gap2 = Math.min(0.42, 2.4 / T), c0 = s1 + 0.5, cEnd = c0 + (T - 1) * gap2 + 0.45;
+    for (var i = 0; i < T; i++) {
+      var tk = c0 + i * gap2, px = plus[i], mx = minus[i], m = (px + mx) / 2;
+      [[px, tc, -sx, '#dc2626', '+'], [mx, ta, sx, '#2563eb', '−']].forEach(function (z) {
+        h += '<g opacity="0">' + an('opacity', [0, 0, 1, 1, 0, 0], [0, 0.4, 0.6, tk + 0.35, tk + 0.45, D]) +
+          '<animateTransform attributeName="transform" type="translate" values="' + [z[2] + ' 0', z[2] + ' 0', '0 0', '0 0', (m - z[0]).toFixed(1) + ' ' + (mid - z[1]), (m - z[0]).toFixed(1) + ' ' + (mid - z[1])].join(';') + '" keyTimes="' + [0, s0, s1, tk, tk + 0.35, D].map(k).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/>' +
+          '<circle cx="' + z[0].toFixed(1) + '" cy="' + z[1] + '" r="7.5" fill="' + z[3] + '" stroke="#fff" stroke-width="1.2"/><text x="' + z[0].toFixed(1) + '" y="' + (z[1] + 4) + '" text-anchor="middle" font-size="11" font-weight="900" fill="#fff" font-family="system-ui,sans-serif">' + z[4] + '</text></g>';
+      });
+      h += '<circle cx="' + m.toFixed(1) + '" cy="' + mid + '" r="0" fill="#f5c537">' + an('r', [0, 0, 12, 12], [0, tk + 0.33, tk + 0.55, D]) + an('opacity', [0, 0, 0.9, 0, 0], [0, tk + 0.33, tk + 0.36, tk + 0.6, D]) + '</circle>';
+    }
+    var cap = function (txt, a, b, col, y, size) {
+      return '<text x="' + W / 2 + '" y="' + y + '" text-anchor="middle" font-size="' + size + '" font-weight="800" fill="' + col + '" font-family="system-ui,sans-serif" opacity="0">' + an('opacity', [0, 0, 1, 1, 0, 0], [0, a, a + 0.2, b - 0.2, b, D]) + txt + '</text>';
+    };
+    h += cap(nc + ' × (+' + q + ') = +' + nc * q + '   and   ' + na + ' × (−' + (-aq) + ') = −' + na * -aq, 0.4, c0, '#eef0fa', 20, 12.5) +
+      cap('Each + cancels one −', c0, cEnd + 0.3, '#f5c537', 20, 13) +
+      cap('Total charge: 0 ✓', cEnd + 0.3, D - 0.2, '#f5c537', 20, 14) + cap(uniF(f), cEnd + 0.3, D - 0.2, '#eef0fa', mid + 9, 26);
+    return '<div class="art center"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width:100%;height:auto" role="img" aria-label="The charges cancel to zero">' + h + '</svg></div>';
   }
 
   /* ---------- covalent ---------- */
