@@ -194,6 +194,8 @@
     if (an) return window.ANIM && window.ANIM.has(an[1]) ? '<div class="vis anim" data-anim="' + an[1] + '"></div>' : '';
     var im = /^img:([a-z0-9-]+)(\.jpg)?$/.exec(v);
     if (im) return '<div class="vis pic"><img src="img/' + im[1] + (im[2] || '.png') + '" alt="' + esc(alt || '') + '" loading="lazy"></div>';
+    var ga = /^gallery:(.+)$/.exec(v);      // several pictures in a grid: gallery:speed-15-alley.jpg,speed-30-city-town.jpg
+    if (ga) return '<div class="vis gal">' + ga[1].split(',').map(function (f) { f = f.trim(); return /^[a-z0-9-]+\.(jpg|png)$/.test(f) ? '<img src="img/' + f + '" alt="' + esc(alt || '') + '" loading="lazy">' : ''; }).join('') + '</div>';
     var m = /^signs?:(.+)$/.exec(v);
     if (m) return '<div class="vis">' + m[1].split(',').map(function (id) { id = id.trim().replace(/^NEW-/, ''); var s = signHtml(id); return s ? '<div class="sg">' + s + '<div>' + esc(signName(id)) + '</div></div>' : ''; }).join('') + '</div>';
     var d = /^diagram:(.+)$/.exec(v); if (d && window.DIAGRAMS && window.DIAGRAMS[d[1]]) return '<div class="vis who">' + window.DIAGRAMS[d[1]]() + '</div>';
@@ -217,6 +219,7 @@
       (n === 0 && pod(uid) ? '<a class="btn sm noprint" style="float:right;margin:0 0 6px 8px" href="#/listen/' + uid + '">🎧 Listen to this unit</a>' : '') +
       '<div id="lsn">' + (n === 0 && u.cover ? '<div class="cover"><img src="img/' + esc(u.cover) + '.jpg" alt=""></div>' : '') + (n === 0 && u.intro ? '<p class="mute">' + esc(u.intro) + '</p>' : '') + '<h2>' + esc(s.title) + '</h2>' + visual(s.visual, s.title) + '<div class="body">' + md(s.body) + '</div>' +
       (s.remember ? '<div class="remember">🧠 Remember: ' + esc(s.remember) + '</div>' : '') + '</div>' +
+      (s.play && /^#\/[a-z]+$/.test(s.play[0]) ? '<div class="row noprint" style="margin:4px 0 10px"><a class="btn main" href="' + s.play[0] + '">' + esc(s.play[1]) + '</a></div>' : '') +
       (s.page ? '<div class="src">📖 Rules of the Road, page ' + esc(s.page) + '</div>' : '') +
       '<div class="dots" aria-hidden="true">' + scr.map(function (x, k) { return '<i class="' + (k <= n ? 'on' : '') + '"></i>'; }).join('') + '<i></i></div>' +
       '<div class="row"><a class="btn" href="#/u/' + uid + '/' + (n - 1) + '"' + (n ? '' : ' style="visibility:hidden"') + '>⬅ Back</a><span class="grow"></span><a class="btn main" href="#/u/' + uid + '/' + (n + 1) + '">' + (n + 1 < last ? 'Next ➜' : '✅ Quick check') + '</a></div></div>';
@@ -473,6 +476,31 @@
     draw();
   }
 
+  // ---------- what's the limit? (2026-12-09): name the speed limit from the road alone, Colleen's batch 17 pictures ----------
+  var LIMITS = [      // [answer, question picture, picture after answering, situation, rule]
+    [70, 'quiz-70-interstate', '70-interstate', 'An interstate.', 'Interstates and tollways: 70 mph.'],
+    [65, 'quiz-65-divided-four-lane-highway', '65-divided-four-lane-highway', 'A divided four-lane highway, outside a city or town.', 'Highways with four lanes: 65 mph.'],
+    [55, 'quiz-55-rural-road', '55-rural-road', 'A two-lane road in the country.', 'Other highways and rural areas: 55 mph.'],
+    [30, 'quiz-30-city-town', '30-city-town', 'A street in town.', 'City and town areas: 30 mph.'],
+    [15, 'quiz-15-alley', '15-alley', 'An alley.', 'Alleys: 15 mph.'],
+    [20, 'quiz-20-school-zone', '20-school-zone', 'A school zone in town on a school day at 8 a.m. Children are present and the school zone signs are posted.', 'School zones: 20 mph on school days, 6:30 a.m. to 4 p.m., when children are present and signs are posted.'],
+    [30, 'learn-20-school-zone', '20-school-zone', 'The same school zone in town, but it is 6 p.m. on a school day. Read the sign’s hours.', 'The 20 mph school zone limit only applies on school days, 6:30 a.m. to 4 p.m., when children are present. Outside those hours the normal limit for the road applies: city and town areas, 30 mph. Still watch for children.']];
+  function limitGame() {
+    var deck = shuffle(LIMITS), i = 0, right = 0, ref = (U['speed-passing-lanes'] || { screens: [] }).screens[0] || {};
+    function draw(pick) {
+      if (i >= deck.length) { main.innerHTML = '<div class="card"><h2>🎯 ' + right + ' of ' + deck.length + '</h2><p>' + (right === deck.length ? '🎉 You know every Illinois speed limit!' : 'Play again until you get them all. The order changes every time.') + '</p><div class="row"><a class="btn main" href="#/limit?' + now() + '">Play again</a><a class="btn" href="#/u/speed-passing-lanes">📖 Speed lesson</a><a class="btn" href="#/">🏠 Course</a></div></div>'; return; }
+      var L = deck[i], done = pick != null, nums = [15, 20, 30, 55, 65, 70];
+      main.innerHTML = '<div class="card"><div class="top"><span>🎯 What’s the limit? · ' + (i + 1) + ' of ' + deck.length + '</span>' + spk('lq') + '</div>' +
+        '<div class="vis pic"><img src="' + (done ? 'img/speed-' + L[2] : /^learn-/.test(L[1]) ? 'img/speed-' + L[1].slice(6) : 'anim/view/speed/' + L[1]) + '.jpg" alt="' + esc(L[3]) + '"></div>' +
+        '<div id="lq"><p><b>' + esc(L[3]) + '</b> No other speed limit sign is posted.</p><div class="q">What is the speed limit?</div></div>' +
+        '<div class="row" style="flex-wrap:wrap">' + nums.map(function (n) { var c = !done ? '' : n === L[0] ? ' right' : n === pick ? ' wrong' : ''; return '<button class="opt' + c + '" data-n="' + n + '" style="width:auto;flex:1 1 90px;justify-content:center;font-weight:800"' + (done ? ' disabled' : '') + '>' + n + ' mph</button>'; }).join('') + '</div>' +
+        (done ? '<div class="fb ' + (pick === L[0] ? 'ok' : 'no') + '"><b>' + (pick === L[0] ? '✅ Right!' : '❌ It’s ' + L[0] + ' mph.') + '</b><div>' + esc(L[4]) + ' Towns may post different limits: a posted sign always wins.</div>' + (ref.page ? '<div class="src">📖 Rules of the Road, page ' + esc(ref.page) + '</div>' : '') + '</div><div class="row"><span class="grow"></span><button class="btn main" id="lnx">' + (i + 1 < deck.length ? 'Next ➜' : 'See my score') + '</button></div>' : '') + '</div>';
+      main.querySelectorAll('.opt').forEach(function (b) { b.onclick = function () { var n = +b.getAttribute('data-n'); if (n === L[0]) right++; draw(n); }; });
+      var nx = document.getElementById('lnx'); if (nx) nx.onclick = function () { i++; draw(); };
+    }
+    draw();
+  }
+
   // ---------- teen driver rules, practice log, what to bring ----------
   function teen() {
     var t = (D.extras || {}).teenRules || [];
@@ -554,7 +582,7 @@
     if ((m = /^#\/u\/([\w-]+)(?:\/(\d+))?/.exec(h))) return lesson(m[1], +(m[2] || 0));
     if ((m = /^#\/listen(?:\/([\w-]+))?/.exec(h))) return listen(m[1]);
     if ((m = /^#\/quiz\/([\w-]+)/.exec(h))) return quiz(m[1]);
-    var pages = { '#/test': test, '#/review': review, '#/numbers': numbers, '#/shapes': shapes, '#/who': who, '#/wheel': function () { if (window.WHEEL) window.WHEEL.play(main); else home(); }, '#/signs': signLib, '#/teen': teen, '#/log': logPage, '#/bring': bring, '#/ready': ready };
+    var pages = { '#/test': test, '#/review': review, '#/numbers': numbers, '#/shapes': shapes, '#/who': who, '#/limit': limitGame, '#/wheel': function () { if (window.WHEEL) window.WHEEL.play(main); else home(); }, '#/signs': signLib, '#/teen': teen, '#/log': logPage, '#/bring': bring, '#/ready': ready };
     (pages[h] || home)(); window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', route);

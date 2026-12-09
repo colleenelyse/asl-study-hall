@@ -1,0 +1,74 @@
+[
+  {
+    "file": "learn-70-interstate.png",
+    "mode": "learn",
+    "mph": 70,
+    "environment": "interstate"
+  },
+  {
+    "file": "learn-65-divided-four-lane-highway.png",
+    "mode": "learn",
+    "mph": 65,
+    "environment": "divided-four-lane-highway"
+  },
+  {
+    "file": "learn-55-rural-road.png",
+    "mode": "learn",
+    "mph": 55,
+    "environment": "rural-road"
+  },
+  {
+    "file": "learn-30-city-town.png",
+    "mode": "learn",
+    "mph": 30,
+    "environment": "city-town"
+  },
+  {
+    "file": "learn-15-alley.png",
+    "mode": "learn",
+    "mph": 15,
+    "environment": "alley"
+  },
+  {
+    "file": "learn-20-school-zone.png",
+    "mode": "learn",
+    "mph": 20,
+    "environment": "school-zone"
+  },
+  {
+    "file": "quiz-70-interstate.png",
+    "mode": "quiz",
+    "mph": 70,
+    "environment": "interstate"
+  },
+  {
+    "file": "quiz-65-divided-four-lane-highway.png",
+    "mode": "quiz",
+    "mph": 65,
+    "environment": "divided-four-lane-highway"
+  },
+  {
+    "file": "quiz-55-rural-road.png",
+    "mode": "quiz",
+    "mph": 55,
+    "environment": "rural-road"
+  },
+  {
+    "file": "quiz-30-city-town.png",
+    "mode": "quiz",
+    "mph": 30,
+    "environment": "city-town"
+  },
+  {
+    "file": "quiz-15-alley.png",
+    "mode": "quiz",
+    "mph": 15,
+    "environment": "alley"
+  },
+  {
+    "file": "quiz-20-school-zone.png",
+    "mode": "quiz",
+    "mph": 20,
+    "environment": "school-zone"
+  }
+]
