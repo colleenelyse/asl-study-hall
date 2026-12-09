@@ -9,8 +9,8 @@
   var ROAD = '#4a4d57', GRASS = '#3b6b3a', YEL = '#f5c537', WHT = '#f1f1f1';
   var ROT = { south: 0, west: 90, north: 180, east: 270 };   // car coming FROM that side: turn the "from the south" drawing this far
   var COLORS = { blue: '#3d8bfd', red: '#e8505b', yellow: '#f5c537', green: '#3ecf8e', purple: '#a685f2', white: '#f4f4f4' };
-  var ART = { blue: 'anim/car-blue.png' };     // Colleen's top-down pieces (ChatGPT); add car-red.png etc. here as they arrive
-  var TINT = { red: 'hue-rotate(140deg) saturate(1.3)', yellow: 'hue-rotate(195deg) brightness(1.7) saturate(1.5)', green: 'hue-rotate(285deg) brightness(1.15)', purple: 'hue-rotate(45deg) brightness(1.1)' };   // until then: recolor the blue car
+  var ART = { blue: 'anim/blue-sedan.png', red: 'anim/red-sedan.png', yellow: 'anim/yellow-sedan.png', white: 'anim/white-sedan.png',
+    green: 'anim/green-suv.png', purple: 'anim/purple-car.png', gray: 'anim/gray-sedan.png' };   // Colleen's top-down pieces (aslcool-driving-game-pieces-02); more in anim/ for later scenes
 
   // ---------- paths (built as if the car comes from the south, then turned) ----------
   function Path() { this.p = []; this.m = {}; }
@@ -141,8 +141,8 @@
     return g;
   }
   function carSvg(c) {
-    var col = COLORS[c.color] || c.color, art = ART[c.color] || (ART.blue && TINT[c.color] ? ART.blue : ''), tint = ART[c.color] ? '' : TINT[c.color] || '';
-    var body = art ? '<image href="' + art + '" x="-10" y="-18.5" width="20" height="37"' + (tint ? ' style="filter:' + tint + '"' : '') + '/>' :
+    var col = COLORS[c.color] || c.color, art = ART[c.color];
+    var body = art ? '<image href="' + art + '" x="-11" y="-18.5" width="22" height="37"/>' :
       '<rect x="-10" y="-17" width="20" height="34" rx="6" fill="' + col + '" stroke="#111" stroke-width="1.2"/>' +
       '<rect x="-8" y="-9" width="16" height="7" rx="2" fill="#1d2333" opacity=".85"/><rect x="-8" y="8" width="16" height="5" rx="2" fill="#1d2333" opacity=".85"/>' +
       '<rect x="-8" y="-17.5" width="4" height="2" rx="1" fill="#fff8c8"/><rect x="4" y="-17.5" width="4" height="2" rx="1" fill="#fff8c8"/>';
