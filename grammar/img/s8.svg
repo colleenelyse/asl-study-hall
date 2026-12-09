@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600"><defs></defs><rect x="30" y="270" width="200" height="120" rx="28" fill="#4ab0f5"/>
+<text x="130" y="350" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="62" font-weight="900" fill="#06233a">Rex</text>
+<rect x="245" y="315" width="110" height="30" rx="15" fill="#f2668b"/>
+<rect x="370" y="270" width="200" height="120" rx="28" fill="#f5c537"/>
+<text x="470" y="347" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="50" font-weight="900" fill="#2a1f00">my dog</text>
+<path d="M470 255 C 450 140, 150 140, 130 250" fill="none" stroke="#a685f2" stroke-width="16" stroke-linecap="round" stroke-dasharray="2 30"/>
+<path d="M130 262 l-26 -44 l52 0z" fill="#a685f2"/>
+<text x="300" y="165" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="40" font-weight="800" fill="#a685f2">renames</text>
+<text x="300" y="460" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="40" font-weight="900" fill="#f2668b">dash</text></svg>

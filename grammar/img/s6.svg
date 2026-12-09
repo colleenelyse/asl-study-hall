@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600"><defs></defs><rect x="40" y="110" width="290" height="150" rx="30" fill="#a685f2"/>
+<rect x="40" y="110" width="290" height="50" rx="25" fill="#8a5ee8"/><rect x="40" y="135" width="290" height="25" fill="#8a5ee8"/>
+<text x="185" y="145" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="26" font-weight="800" fill="#fff" letter-spacing="2">NOUN</text>
+<text x="185" y="230" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="62" font-weight="900" fill="#fff">Maria</text>
+<path d="M330 400 h180 a40 40 0 0 1 40 40 v60 a40 40 0 0 1 -40 40 h-180 a40 40 0 0 1 -40 -40 v-60 a40 40 0 0 1 40 -40z" fill="#f5c537"/>
+<path d="M330 400 l-30 -40 l70 40z" fill="#f5c537"/>
+<text x="420" y="492" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="66" font-weight="900" fill="#2a1f00">she</text>
+<path d="M480 390 C 520 260, 420 180, 350 185" fill="none" stroke="#f2668b" stroke-width="22" stroke-linecap="round"/>
+<path d="M330 185 l48 -34 l0 68z" fill="#f2668b"/>
+</svg>
