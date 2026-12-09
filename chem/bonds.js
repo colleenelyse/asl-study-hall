@@ -24,6 +24,81 @@
       hint: 'Ionic: hard, brittle, high melting point, conducts only when its ions can move (melted or dissolved). Covalent: separate molecules, low melting point. Metallic: free electrons → conducts as a solid, shiny, bendable.',
       why: k === 'i' ? 'Strong + and − attractions all through the crystal → <b>high melting point</b>. The ions can move only when melted or dissolved, so that is when it conducts.' : k === 'c' ? 'The molecules are only weakly attracted to each other → <b>low melting point</b>. No ions or free electrons → <b>doesn’t conduct</b>.' : 'The free-moving electrons carry current → <b>conducts as a solid</b>. The atoms can slide past each other → bendable.' };
   }
+  /* how the bond forms, acted out with the real atoms. Ionic: each metal's outer electrons jump to the nonmetals,
+     the metals turn red + and the nonmetals blue −, and they pull together. Covalent: two atoms slide together and
+     their two electrons settle between them as a shared pair. Metallic: each metal atom lets go of its outer
+     electrons, which wander through the whole piece (the electron sea). 8 s loop. */
+  var VAL = { Li: 1, Na: 1, K: 1, Mg: 2, Ca: 2, Al: 3, F: 1, Cl: 1, Br: 1, I: 1, O: 2, S: 2 };
+  function supC(n, s) { return (n > 1 ? '⁰¹²³'[n] : '') + s; }
+  function bondPic(k, f) {
+    var W = 320, H = 210, D = 8, h = '', cy = 100;
+    function kt(t) { return (Math.max(0, Math.min(D, t)) / D).toFixed(4); }
+    function an(attr, vals, ts) { return '<animate attributeName="' + attr + '" values="' + vals.join(';') + '" keyTimes="' + ts.map(kt).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/>'; }
+    function win(a1, b1) { return an('opacity', [0, 0, 1, 1, 0, 0], [0, a1, a1 + 0.2, b1 - 0.2, b1, D]); }
+    var T = ' text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800"', EC = '#f5c537';
+    function ring(x, r) { return '<circle cx="' + x + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#5d6390" stroke-dasharray="3 3"/>'; }
+    function slot(x, r, i) { var a = -Math.PI / 2 + i * Math.PI / 4; return [x + r * Math.cos(a), cy + r * Math.sin(a)]; }
+    var cap;
+    if (k === 'i') {
+      var p = C.parseFormula(f), met = p.order[0], non = p.order[1];
+      if (!VAL[met] || !VAL[non]) { met = 'Na'; non = 'Cl'; p = { atoms: { Na: 1, Cl: 1 } }; }
+      var na = p.atoms[met], nn = p.atoms[non], v = VAL[met], w = VAL[non], atoms = [];
+      for (var i = 0; i < na; i++) atoms.push([met, true]);
+      for (i = 0; i < nn; i++) atoms.push([non, false]);
+      var n = atoms.length, gap = Math.min(78, 290 / n), x0 = W / 2 - gap * (n - 1) / 2, R = n > 3 ? 15 : 19, Rr = R + 9, squeeze = n > 3 ? 4 : 10;
+      var xs = atoms.map(function (a, j) { return x0 + j * gap; }), xe = xs.map(function (x) { return W / 2 + (x - W / 2) * (1 - squeeze / gap * 2); });
+      var mt = [0, 4.4, 5.2, D - 0.3, D];
+      /* electrons: each metal gives v; each nonmetal takes w (fills its empty slots) */
+      var take = []; atoms.forEach(function (a, j) { if (!a[1]) for (var q = 0; q < w; q++) take.push([j, 8 - w + q]); });
+      var e = 0;
+      atoms.forEach(function (a, j) {
+        if (a[1]) for (var q = 0; q < v; q++) {
+          var from = slot(xs[j], Rr, q * 2), dest = take[e], to = slot(xs[dest[0]], Rr, dest[1]), toE = slot(xe[dest[0]], Rr, dest[1]), t0 = 0.8 + e * Math.min(0.5, 2.6 / (na * v)), mid = [(from[0] + to[0]) / 2, cy - 46 - (e % 2) * 8];
+          h += '<circle r="3.6" fill="' + EC + '" stroke="#14162b" cx="' + from[0].toFixed(1) + '" cy="' + from[1].toFixed(1) + '">' + an('cx', [from[0], from[0], mid[0], to[0], to[0], toE[0], toE[0], from[0]].map(function (z) { return z.toFixed(1); }), [0, t0, t0 + 0.4, t0 + 0.8, 4.4, 5.2, D - 0.3, D]) +
+            an('cy', [from[1], from[1], mid[1], to[1], to[1], toE[1], toE[1], from[1]].map(function (z) { return z.toFixed(1); }), [0, t0, t0 + 0.4, t0 + 0.8, 4.4, 5.2, D - 0.3, D]) + '</circle>';
+          e++;
+        }
+      });
+      atoms.forEach(function (a, j) {
+        var x = xs[j], X = xe[j], fill0 = a[1] ? '#9ca3af' : '#3ecf8e', fill1 = a[1] ? '#dc2626' : '#2563eb', tC = 0.8 + e * Math.min(0.5, 2.6 / (na * v)) + 0.3;
+        var g = '<circle r="' + R + '" cx="0" cy="' + cy + '" fill="' + fill0 + '" stroke="#14162b" stroke-width="1.5">' + an('fill', [fill0, fill0, fill1, fill1, fill0], [0, tC, tC + 0.3, D - 0.3, D]) + '</circle>' +
+          '<circle cx="0" cy="' + cy + '" r="' + Rr + '" fill="none" stroke="#5d6390" stroke-dasharray="3 3"/>' +
+          '<text x="0" y="' + (cy + 5) + '" font-size="' + (n > 3 ? 12 : 14) + '" fill="#14162b"' + T + '>' + a[0] + '</text>' +
+          '<text x="0" y="' + (cy + Rr + 18) + '" font-size="12.5" fill="' + fill1 + '"' + T + ' opacity="0">' + win(tC, D - 0.3) + a[0] + supC(a[1] ? v : w, a[1] ? '⁺' : '⁻') + '</text>';
+        if (!a[1]) for (var q = 0; q < 8 - w; q++) { var s = slot(0, Rr, q); g += '<circle r="3.6" fill="' + EC + '" stroke="#14162b" cx="' + s[0].toFixed(1) + '" cy="' + s[1].toFixed(1) + '"/>'; }
+        h = '<g><animateTransform attributeName="transform" type="translate" values="' + [x, x, X, X, x].map(function (z) { return z.toFixed(1) + ' 0'; }).join(';') + '" keyTimes="' + mt.map(kt).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/>' + g + '</g>' + h;
+      });
+      cap = ['The metal GIVES electrons to the nonmetal', '+ and − ions attract: an ionic bond'];
+    } else if (k === 'c') {
+      var q2 = C.parseFormula(f.split(' + ')[0]), A = q2.order[0], B = q2.order[1] || q2.order[0];
+      var xa = 104, xb = 216, xa2 = 134, xb2 = 186, Ra = 20, Rra = 29, mt2 = [0, 0.6, 2.2, D - 0.3, D];
+      [[A, xa, xa2, 1], [B, xb, xb2, -1]].forEach(function (s) {
+        var g = '<circle r="' + Ra + '" cx="0" cy="' + cy + '" fill="#3ecf8e" stroke="#14162b" stroke-width="1.5"/><circle cx="0" cy="' + cy + '" r="' + Rra + '" fill="none" stroke="#5d6390" stroke-dasharray="3 3"/><text x="0" y="' + (cy + 5) + '" font-size="14" fill="#14162b"' + T + '>' + s[0] + '</text>';
+        h += '<g><animateTransform attributeName="transform" type="translate" values="' + [s[1], s[1], s[2], s[2], s[1]].map(function (z) { return z + ' 0'; }).join(';') + '" keyTimes="' + mt2.map(kt).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/>' + g + '</g>';
+        var ex0 = s[1] + s[3] * Rra, ex1 = W / 2, ey = s[3] > 0 ? cy - 6 : cy + 6;
+        h += '<circle r="4" fill="' + EC + '" stroke="#14162b" cx="' + ex0 + '" cy="' + cy + '">' + an('cx', [ex0, ex0, ex1, ex1, ex0], [0, 0.6, 2.6, D - 0.3, D]) + an('cy', [cy, cy, ey, ey, cy], [0, 0.6, 2.6, D - 0.3, D]) + '</circle>';
+      });
+      h += '<ellipse cx="' + W / 2 + '" cy="' + cy + '" rx="11" ry="17" fill="none" stroke="' + EC + '" stroke-width="2" opacity="0">' + win(2.8, D - 0.3) + '</ellipse>' +
+        '<text x="' + W / 2 + '" y="' + (cy - 46) + '" font-size="12" fill="' + EC + '"' + T + ' opacity="0">' + win(2.9, D - 0.3) + 'shared pair</text>';
+      cap = ['Nonmetals SHARE a pair of electrons', 'Both atoms hold on to it: a covalent bond'];
+    } else {
+      var ms = f.split(' + ').map(function (x) { return C.parseFormula(x).order[0]; }), cols = 4, rows = 2, gx = 62, gy = 56, mx0 = W / 2 - gx * 1.5, my0 = cy - gy / 2, seed = 5;
+      function rnd() { seed++; var vv = Math.sin(seed * 12.9898) * 43758.5453; return vv - Math.floor(vv); }
+      for (var rr = 0; rr < rows; rr++) for (var cc = 0; cc < cols; cc++) {
+        var X0 = mx0 + cc * gx, Y0 = my0 + rr * gy, sym = ms[(rr + cc) % ms.length];
+        h += '<circle r="17" cx="' + X0 + '" cy="' + Y0 + '" fill="#9ca3af" stroke="#14162b" stroke-width="1.5">' + an('fill', ['#9ca3af', '#9ca3af', '#dc2626', '#dc2626', '#9ca3af'], [0, 1.2, 1.6, D - 0.3, D]) + '</circle>' +
+          '<text x="' + X0 + '" y="' + (Y0 + 5) + '" font-size="12" fill="#14162b"' + T + '>' + sym + '</text>';
+        var path = [[X0 + 22, Y0 - 10]]; for (var s2 = 0; s2 < 5; s2++) path.push([24 + rnd() * 272, cy - 60 + rnd() * 120]);
+        var tt = [0, 1.2, 2.4, 3.6, 4.8, 6.0, D - 0.3, D], xs2 = [path[0][0], path[0][0], path[1][0], path[2][0], path[3][0], path[4][0], path[5][0], path[0][0]], ys2 = [path[0][1], path[0][1], path[1][1], path[2][1], path[3][1], path[4][1], path[5][1], path[0][1]];
+        h += '<circle r="4" fill="' + EC + '" stroke="#14162b">' + an('cx', xs2.map(function (z) { return z.toFixed(1); }), tt) + an('cy', ys2.map(function (z) { return z.toFixed(1); }), tt) + '</circle>';
+      }
+      h += '<text x="' + W / 2 + '" y="' + (cy + gy / 2 + 36) + '" font-size="11.5" fill="#a4aaca"' + T + ' opacity="0">' + win(1.8, D - 0.3) + 'red + = metal ions · yellow = free electrons</text>';
+      cap = ['Metal atoms let their outer electrons go', 'An electron “sea” holds the + ions: metallic'];
+    }
+    h += '<text x="' + W / 2 + '" y="22" font-size="12.5" fill="#eef0fa"' + T + '>' + cap[0] + '</text>' +
+      '<text x="' + W / 2 + '" y="' + (H - 8) + '" font-size="12.5" fill="#f5c537"' + T + ' opacity="0">' + win(k === 'i' ? 5.3 : 3.2, D - 0.3) + cap[1] + '</text>';
+    return '<div class="art center"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width:100%;height:auto" role="img" aria-label="How a ' + BT[k].toLowerCase() + ' bond forms">' + h + '</svg></div>';
+  }
   function formulaProb(t) {
     var k = t[2], list = els(t[0]), metals = list.filter(function (e) { return NONMETAL.indexOf(e) < 0; }), non = list.filter(function (e) { return NONMETAL.indexOf(e) >= 0; });
     var nm = function (e) { return C.ptBy[e].n; };
@@ -39,7 +114,7 @@
           hint: 'Metal + nonmetal → ionic. Nonmetals only → covalent. Metals only → metallic.', why: '<b>' + BT[k] + '</b>. ' + HOW[k] },
         propStep(k)
       ],
-      done: '<div class="final">' + show(t[0]) + ': ' + BT[k] + '</div>'
+      done: '<div class="final">' + show(t[0]) + ': ' + BT[k] + '</div>' + bondPic(k, t[0])
     };
   }
   function r(a, b) { return Math.round(a + Math.random() * (b - a)); }
@@ -57,7 +132,7 @@
       why: k === 'i' ? mp + ' °C is high: strong + and − attractions hold the crystal together.' : mp + ' °C is low: the molecules are only weakly held to each other.' });
     steps.push({ type: 'choice', label: 'Bond type:', q: 'What kind of bonding does it have?', cols: 3, opts: opts3(k, BT, function (x) { return x === 'm' ? 'Metals conduct as solids. This one doesn’t.' : x === 'i' ? 'Ionic solids have HIGH melting points and conduct when dissolved.' : 'Covalent substances have LOW melting points and don’t conduct.'; }),
       hint: 'Conducts as a solid → metallic. High melting point and conducts when dissolved → ionic. Low melting point, no conducting → covalent.', why: '<b>' + BT[k] + '</b>. ' + HOW[k] });
-    return { intro: '<p class="given-line">A mystery substance was tested in the lab. What kind of bonding does it have?</p>' + table, steps: steps, done: '<div class="final">' + BT[k] + ' bonding</div>' };
+    return { intro: '<p class="given-line">A mystery substance was tested in the lab. What kind of bonding does it have?</p>' + table, steps: steps, done: '<div class="final">' + BT[k] + ' bonding</div>' + bondPic(k, ({ i: 'NaCl', c: 'HCl', m: 'Cu' })[k]) };
   }
   var PIC = { i: 'Positive and negative ions packed in a repeating pattern', c: 'Separate molecules made of atoms sharing electrons', m: 'Positive metal ions in a sea of moving electrons' };
   function picture(k) {
@@ -81,7 +156,7 @@
         { type: 'choice', label: 'Bond type:', q: 'So what kind of bonding is it?', cols: 3, opts: opts3(k, BT, function () { return 'Ions in a pattern → ionic. Molecules → covalent. Electron sea → metallic.'; }), hint: 'Ions in a pattern → ionic. Molecules → covalent. Electron sea → metallic.', why: '<b>' + BT[k] + '</b>. ' + HOW[k] },
         propStep(k)
       ],
-      done: '<div class="final">' + BT[k] + ' bonding</div>'
+      done: '<div class="final">' + BT[k] + ' bonding</div>' + bondPic(k, ({ i: 'NaCl', c: 'HCl', m: 'Cu' })[k])
     };
   }
   /* ---------- Accel 4.2: explain the properties with the bonding models ---------- */
