@@ -127,6 +127,50 @@ h2{margin:0;font-size:24px}h3{margin:14px 0 8px}
 @keyframes fall{to{top:105vh;transform:rotate(540deg)}}
 @media (prefers-reduced-motion:reduce){.say.on{animation:none}}
 footer{text-align:center;color:var(--mute);font-size:13px;padding:20px}
+/* explain-the-answer pictures */
+.vis{background:#0f1126;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px;font-size:18px;line-height:1.6}
+.ddel{color:var(--badink);background:var(--badbg);text-decoration:line-through;text-decoration-thickness:3px;text-decoration-color:var(--bad);border-radius:6px;padding:0 4px}
+.dadd{color:#06301c;background:var(--good);border-radius:6px;padding:0 5px;font-weight:800}
+.dp{font-size:1.5em;line-height:1;padding:0 6px}
+.dmiss{color:var(--bad);font-weight:900;font-size:1.3em}
+.diff .dl{margin:4px 0}.dtag{display:inline-block;font-size:12px;font-weight:900;border-radius:6px;padding:1px 7px;margin-right:4px;vertical-align:middle}
+.dtag.bad{background:var(--bad);color:#3a0012}.dtag.good{background:var(--good);color:#06301c}
+.swap{font-size:20px}
+.rel{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap}
+.rcard{flex:1 1 180px;background:var(--card2);border:2px solid var(--blue);border-radius:12px;padding:8px 12px;font-size:16px}
+.rcard:last-child{border-color:var(--green)}
+.rarr{display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:13px;color:var(--yellow);min-width:110px;text-align:center}
+.ricon{font-size:34px;line-height:1.1}
+.rmean{margin-top:8px;font-size:16px}.rmean .bad{color:var(--badink)}.rmean .good{color:var(--goodink);font-weight:700}
+.skrow{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px}
+.sk{display:inline-flex;flex-direction:column;border-radius:10px;padding:4px 10px;font-weight:700;font-size:17px}
+.sk small{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.04em;opacity:.8}
+.sk.ic{background:rgba(74,176,245,.18);border:2px solid var(--blue);color:#cfe9ff}
+.sk.dc{background:rgba(242,102,139,.18);border:2px solid var(--pink);color:var(--badink)}
+.sk.part{background:rgba(166,133,242,.15);border:2px dashed var(--purple);color:#e2d6ff}
+.sk.pu{background:var(--yellow);color:#2a1f00;font-size:30px;line-height:1;padding:2px 10px;font-weight:900}
+.sk.jw{background:rgba(245,197,55,.2);border:2px solid var(--yellow);color:#ffe49a}
+.skrule{margin-top:8px;font-size:16px;color:var(--mute)}.skrule b{color:var(--ink)}
+.pv .pvrow{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:4px 0}
+.pb{display:inline-flex;flex-direction:column;border-radius:10px;padding:4px 12px;border:2px solid}
+.pb b{font-size:19px}.pb small{font-size:13px;opacity:.9}
+.pb.ante{border-color:var(--purple);background:rgba(166,133,242,.15)}
+.pb.ok{border-color:var(--good);background:var(--goodbg);color:var(--goodink)}
+.pb.no{border-color:var(--bad);background:var(--badbg);color:var(--badink)}
+.parr{font-weight:900;color:var(--mute);font-size:14px}.pmark{font-weight:900;font-size:14px}.pmark.good{color:var(--good)}.pmark.bad{color:var(--bad)}
+.formula{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.fb{display:inline-grid;place-items:center;min-width:54px;height:40px;border-radius:9px;font-weight:900}
+.fb.ic{background:var(--blue);color:#06233a}.fb.dc{background:var(--pink);color:#3a0012}
+.fp{font-weight:900;font-size:22px;color:var(--mute)}.formula b{font-size:20px;margin-left:4px}
+.alone{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:4px 0}.think{color:#ffe49a;font-weight:700;font-size:15px}
+.cover .cvq{font-weight:800;color:var(--yellow);font-size:15px}.cover .cvs{font-size:20px;margin:6px 0}
+.sticky{display:inline-block;background:#f5c537;color:#2a1f00;font-weight:900;font-size:14px;border-radius:4px;padding:2px 10px;transform:rotate(-3deg);box-shadow:2px 3px 0 rgba(0,0,0,.4)}
+.cva.good{color:var(--goodink)}.cva.bad{color:var(--badink)}
+.bookend{font-size:20px}.bkin{background:rgba(245,197,55,.25);color:#ffe49a;padding:2px 0}
+.bk{color:var(--pink);font-weight:900;font-size:1.5em;line-height:1;padding:0 3px}
+.tapline{position:relative;padding-top:34px!important}
+.tarrow{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.msg .vis{color:var(--ink)}
 </style>
 </head>
 <body>

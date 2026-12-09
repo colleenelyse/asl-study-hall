@@ -440,22 +440,22 @@ GR.skills = [
     ]},
     { id: 'ess', type: 'mc', icon: '⚖️', title: 'Essential or extra?', desc: 'Restrictive (no commas) or nonrestrictive (commas)', prompt: 'Is the appositive essential (no commas) or extra (commas)?', items: (function () {
       var E = 'Essential: no commas', X = 'Extra: use commas';
-      function ess(s, fixed, why) { return ['“' + s + '”', E, why + '<br>Correct: <b>' + fixed + '</b>', [[X, 'Cover the appositive: you can no longer tell which one, so it’s essential. Commas would make it look like extra information.']]]; }
-      function ext(s, fixed, why) { return ['“' + s + '”', X, why + '<br>Correct: <b>' + fixed + '</b>', [[E, 'Cover the appositive: you can still tell exactly who or what it is, so it’s extra and needs commas.']]]; }
+      function ess(s, fixed, why, cov) { return ['“' + s + '”', E, why + '<br>Correct: <b>' + fixed + '</b>', [[X, 'Cover the appositive: you can no longer tell which one, so it’s essential. Commas would make it look like extra information.']]].concat([null, { cover: cov, s: s, ess: true }]); }
+      function ext(s, fixed, why) { var cov = fixed.split(', ')[1]; return ['“' + s + '”', X, why + '<br>Correct: <b>' + fixed + '</b>', [[E, 'Cover the appositive: you can still tell exactly who or what it is, so it’s extra and needs commas.']]].concat([null, { cover: cov, s: s, ess: false }]); }
       return [
         ext('My sister a high school senior works at the mall.', 'My sister, a high school senior, works at the mall.', '“My sister” already tells who. “a high school senior” is extra.'),
-        ess('The poet Langston Hughes wrote about Harlem.', 'The poet Langston Hughes wrote about Harlem.', 'There are many poets; you need the name to know which one.'),
-        ess('The movie Up made me cry.', 'The movie Up made me cry.', 'Which movie? You need the title.'),
+        ess('The poet Langston Hughes wrote about Harlem.', 'The poet Langston Hughes wrote about Harlem.', 'There are many poets; you need the name to know which one.', 'Langston Hughes'),
+        ess('The movie Up made me cry.', 'The movie Up made me cry.', 'Which movie? You need the title.', 'Up'),
         ext('My car a silver Toyota needs new tires.', 'My car, a silver Toyota, needs new tires.', 'You have one car, so “a silver Toyota” is extra.'),
         ext('Mount Everest the tallest mountain in the world is in Nepal.', 'Mount Everest, the tallest mountain in the world, is in Nepal.', 'The name already tells which mountain; the rest is extra.'),
-        ess('My friend Sam is coming over.', 'My friend Sam is coming over.', 'You have more than one friend, so “Sam” tells which one.'),
+        ess('My friend Sam is coming over.', 'My friend Sam is coming over.', 'You have more than one friend, so “Sam” tells which one.', 'Sam'),
         ext('Ms. Lee our band director plays the trumpet.', 'Ms. Lee, our band director, plays the trumpet.', 'Her name already tells who; “our band director” is extra.'),
         ext('Pizza my favorite food is on the menu today.', 'Pizza, my favorite food, is on the menu today.', '“Pizza” already tells what; the rest is extra.'),
-        ess('The book Wonder is about a boy named Auggie.', 'The book Wonder is about a boy named Auggie.', 'Which book? You need the title.'),
+        ess('The book Wonder is about a boy named Auggie.', 'The book Wonder is about a boy named Auggie.', 'Which book? You need the title.', 'Wonder'),
         ext('My mom a nurse works the night shift.', 'My mom, a nurse, works the night shift.', 'You have one mom, so “a nurse” is extra.'),
-        ess('The actor Tom Holland plays Spider-Man.', 'The actor Tom Holland plays Spider-Man.', 'Which actor? You need the name.'),
+        ess('The actor Tom Holland plays Spider-Man.', 'The actor Tom Holland plays Spider-Man.', 'Which actor? You need the name.', 'Tom Holland'),
         ext('Lake Michigan one of the Great Lakes borders Chicago.', 'Lake Michigan, one of the Great Lakes, borders Chicago.', 'The name already tells which lake; the rest is extra.'),
-        ess('My cousin Ava lives in Ohio.', 'My cousin Ava lives in Ohio.', 'Most people have more than one cousin, so “Ava” tells which one.'),
+        ess('My cousin Ava lives in Ohio.', 'My cousin Ava lives in Ohio.', 'Most people have more than one cousin, so “Ava” tells which one.', 'Ava'),
         ext('Chicago the third-largest city in the U.S. has great pizza.', 'Chicago, the third-largest city in the U.S., has great pizza.', '“Chicago” already tells which city; the rest is extra.')
       ];
     })() },
@@ -490,3 +490,39 @@ GR.skills = [
   ]
 }
 ];
+
+/* Pronoun visuals: antecedent and what kind of thing it is, for Make it agree (key = question) and Fix the mistake (key = question; + right pronoun, pronoun in the sentence) */
+GR.ante = {
+  'The jury announced ____ verdict.': ['The jury', 'group'],
+  'Each of the novels has ____ own theme.': ['Each (one novel)', 'thing'],
+  'Sarah and Mia finished ____ project.': ['Sarah and Mia', 'many'],
+  'Neither the coach nor the players forgot ____ uniforms.': ['the players (the closer noun)', 'many'],
+  'Neither the players nor the coach forgot ____ whistle.': ['the coach (the closer noun)', 'he'],
+  'Someone left ____ phone on the desk.': ['Someone', 'someone'],
+  'The team celebrated ____ victory with pizza.': ['The team', 'group'],
+  'Every girl on the team wore ____ jersey.': ['Every girl', 'she'],
+  'My parents said ____ would pick me up at five.': ['My parents', 'many'],
+  'The oak tree lost all of ____ leaves.': ['The oak tree', 'thing'],
+  'Marcus and I studied for ____ test together.': ['Marcus and I', 'we'],
+  'Either Jake or Leo will lend you ____ calculator.': ['Jake or Leo (just one of them)', 'he'],
+  'The students turned in ____ essays on time.': ['The students', 'many'],
+  'One of the girls lost ____ earring.': ['One (one girl)', 'she'],
+  'The class held ____ fundraiser in the gym.': ['The class', 'group'],
+  'If students want to succeed, ____ must work hard.': ['students', 'many'],
+  'Both of the boys forgot ____ homework.': ['Both of the boys', 'many'],
+  'A student who wants to pass should review ____ notes every night.': ['A student', 'person'],
+  'Several of the teachers brought ____ dogs to the fundraiser.': ['Several of the teachers', 'many'],
+  'The dog wagged ____ tail.': ['The dog', 'thing'],
+  '“The jury reached their verdict after several hours.”': ['The jury', 'group', 'its', 'their'],
+  '“Each of the novels has their own theme.”': ['Each (one novel)', 'thing', 'its', 'their'],
+  '“Neither the coach nor the players forgot his uniform.”': ['the players (the closer noun)', 'many', 'their', 'his'],
+  '“Everybody in the class shared their opinion.”': ['Everybody', 'someone', 'their', 'their'],
+  '“The puppies chased its tail.”': ['The puppies', 'many', 'their', 'its'],
+  '“Jenna and Kim brought her lunches.”': ['Jenna and Kim', 'many', 'their', 'her'],
+  '“The school updated its website.”': ['The school', 'thing', 'its', 'its'],
+  '“If a student loses their book, they must pay for it.”': ['a student', 'person', 'he or she', 'their / they'],
+  '“Either Maria or Jess will bring their camera.”': ['Maria or Jess (just one of them)', 'she', 'her', 'their'],
+  '“The flowers lost its petals.”': ['The flowers', 'many', 'their', 'its'],
+  '“My brother and I forgot their tickets.”': ['My brother and I', 'we', 'our', 'their'],
+  '“The committee shared its plan with the principal.”': ['The committee', 'group', 'its', 'its']
+};

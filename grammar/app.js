@@ -113,8 +113,8 @@
         var k = +b.getAttribute('data-k'), c = choices[k], right = choices.filter(function (x) { return x.ok; })[0];
         box.querySelectorAll('.choice').forEach(function (bb, j) { bb.disabled = true; bb.classList.add(choices[j].ok ? 'right' : j === k ? 'wrong' : 'dim'); });
         if (hasBlank) box.querySelector('.qq').innerHTML = blanked(it[0], right.t);
-        if (c.ok) done(true, c.why, right.t);
-        else done(false, c.why + '<div class="rightans">✅ Right answer: <b>' + esc(right.t) + '</b>. ' + right.why + '</div>', right.t);
+        if (c.ok) done(true, c.why, right.t, c.t);
+        else done(false, c.why + '<div class="rightans">✅ Right answer: <b>' + esc(right.t) + '</b>' + (/[.!?]$/.test(right.t) ? ' ' : '. ') + right.why + '</div>', right.t, c.t);
       };
     });
   }
@@ -181,6 +181,8 @@
         var k = +b.getAttribute('data-k'), ok = toks[k].m === 't';
         box.querySelectorAll('button.tw').forEach(function (bb) { bb.disabled = true; var j = +bb.getAttribute('data-k'); if (toks[j].m === 't') bb.classList.add('right'); });
         if (!ok) b.classList.add('wrong');
+        var hl = box.querySelector('.tw.hl'), tg = box.querySelector('button.tw.right');
+        if (hl && tg) tapArrow(box.querySelector('.tapline'), hl, tg, Q.act.id === 'appnoun' ? 'renames' : 'means');
         if (ok) done(true, it[1], target);
         else done(false, 'You tapped “' + esc(toks[k].w.replace(/[,.;]+$/, '')) + '.”<div class="rightans">✅ The answer is <b>' + esc(target) + '</b>. ' + it[1] + '</div>', target);
       };
@@ -208,11 +210,12 @@
       var ok = true;
       box.querySelectorAll('.seg').forEach(function (b) {
         var p = parts[+b.getAttribute('data-k')]; b.disabled = true;
-        if (p.pick === p.lab) b.classList.add('right'); else { ok = false; b.classList.add('wrong'); b.querySelector('.lab').textContent = p.pick + ' → ' + p.lab; }
+        if (p.pick === p.lab) b.classList.add('right'); else { ok = false; b.className = 'seg ' + p.lab.toLowerCase() + ' wrong'; b.querySelector('.lab').textContent = p.pick + ' → ' + p.lab; }
       });
       var ic = clauses.filter(function (c) { return c.lab === 'IC'; }).length, dc = clauses.length - ic;
       var key = clauses.map(function (c) { return '<li><b>' + c.lab + ':</b> ' + esc(c.t) + (c.lab === 'DC' ? ' <span class="small">(starts with a marker word; can’t stand alone)</span>' : ' <span class="small">(complete thought; can stand alone)</span>') + '</li>'; }).join('');
-      var expl = '<ul class="keylist">' + key + '</ul>So this sentence is <b>' + typeName(typeOf(ic, dc)) + '</b> (' + countText(ic, dc) + ').';
+      var alone = clauses.filter(function (c) { return c.lab === 'DC'; }).map(function (c) { return '<div class="alone"><span class="sk dc">' + esc(c.t) + '…</span><span class="think">🤔 …then what? It can’t stand alone.</span></div>'; }).join('');
+      var expl = '<ul class="keylist">' + key + '</ul>' + (alone ? '<div class="vis"><div class="small" style="margin-bottom:4px"><b>Stand-alone test:</b> read each dependent clause by itself.</div>' + alone + '</div>' : '') + formula(ic, dc);
       if (ok) done(true, expl, '');
       else done(false, 'Some labels need fixing (shown in red).<div class="rightans">' + expl + '</div>', clauses.map(function (c) { return c.lab; }).join(', '));
     };
@@ -241,16 +244,139 @@
     function check() {
       var ok = words.every(function (x) { return x.on === x.need; });
       var right = sentence(true);
+      var mk = []; words.forEach(function (x, i) { if (x.need) mk.push(i); });
+      var lo = -1, hi = -1;
+      if (mk.length >= 2) { lo = mk[0] + 1; hi = mk[1]; } else if (mk.length === 1) { if (mk[0] < words.length / 2 && M === ',') { lo = 0; hi = mk[0]; } else { lo = mk[0] + 1; hi = words.length - 1; } }
+      var book = '<div class="vis bookend">' + words.map(function (x, i) {
+        var w = esc(wordText(i, x.need)), inside = i >= lo && i <= hi;
+        var mark = x.need && !(M === ',' && /,$/.test(x.w)) ? '<span class="bk">' + M + '</span>' : '', sp = i < words.length - 1 ? (x.need && M === '—' ? '' : ' ') : '';
+        var joinNext = inside && i < hi && !x.need;      /* keep the yellow band unbroken across the spaces */
+        return (inside ? '<span class="bkin">' + w + (joinNext ? sp : '') + '</span>' : w) + mark + (joinNext ? '' : sp);
+      }).join('') + (mk.length ? '<div class="small" style="margin-top:6px">' + (mk.length >= 2 ? 'The two marks are <b>bookends</b>: they hold the extra words (yellow) between them.' : 'One mark sets off the extra words (yellow) at the ' + (lo === 0 ? 'start' : 'end') + ' of the sentence.') + '</div>' : '<div class="small" style="margin-top:6px">No marks: these words are needed to tell <b>which one</b>.</div>') + '</div>';
       box.querySelectorAll('.gap').forEach(function (b) {
         var x = words[+b.getAttribute('data-i')]; b.disabled = true;
         if (x.need && x.on) b.classList.add('right'); else if (x.need) { b.classList.add('missing'); b.textContent = M; } else if (x.on) b.classList.add('wrong');
       });
       box.querySelector('.actions').remove();
       var none = !words.some(function (x) { return x.need; });
-      if (ok) done(true, it[1] + '<div class="fixed">' + esc(right) + '</div>', right);
+      if (ok) done(true, it[1] + book, right);
       else done(false, (none ? 'This one needs <b>no</b> ' + (M === ',' ? 'commas' : 'dashes') + '. ' : 'Green = right, red = shouldn’t be there, dashed = you missed one. ') +
-        '<div class="rightans">✅ Correct: <b>' + esc(right) + '</b><br>' + it[1] + '</div>', right);
+        '<div class="rightans">✅ Correct:' + book + it[1] + '</div>', right);
     }
+  }
+
+
+  /* ---------- pictures that explain the answer (2026-12-09 Colleen: "most clear and visual when a student is confused") ---------- */
+  var TTYPE = { add: ['➕', 'Addition', 'adds another point'], illus: ['💡', 'Illustration', 'gives an example'], cause: ['➡️', 'Cause & Effect', 'shows a result: the first thing caused the second'],
+    comp: ['🟰', 'Comparison', 'says the two things are alike'], contr: ['↔️', 'Contrast', 'shows an opposite or a surprise'], emph: ['‼️', 'Emphasis', 'makes the point stronger'],
+    time: ['⏱️', 'Time & Sequence', 'shows when, or what comes next'], place: ['📍', 'Direction & Place', 'tells where'] };
+  var TMAP = {};
+  GR.skills[0].acts.forEach(function (a) { if (a.type === 'sort') a.items.forEach(function (x) { TMAP[x[0]] = x[1].split(' ')[0]; }); });
+  [['otherwise', 'contr'], ['on the other hand', 'contr'], ['beyond the bridge', 'place'], ['next to it', 'place'], ['most importantly', 'emph'], ['in the same way', 'comp'], ['then', 'time'], ['such as', 'illus']].forEach(function (x) { TMAP[x[0]] = x[1]; });
+  function ttype(w) { return TTYPE[TMAP[String(w).toLowerCase()]]; }
+
+  function tokens(s) { return String(s).match(/[A-Za-z0-9’'\-]+|[^\sA-Za-z0-9]/g) || []; }
+  function joinToks(list) {      /* list of {t, cls} -> html with normal spacing */
+    var out = '';
+    list.forEach(function (x, i) {
+      var noSpace = i === 0 || /^[.,;:!?”’)—]$/.test(x.t) || /^[“(—]$/.test(list[i - 1].t);
+      out += (noSpace ? '' : ' ') + (x.cls ? '<span class="' + x.cls + '">' + esc(x.t) + '</span>' : esc(x.t));
+    });
+    return out;
+  }
+  function diffHtml(mine, right) {      /* word-by-word: red = in yours, not in the right one; green = needed; ^ = something missing here */
+    var a = tokens(mine), b = tokens(right), n = a.length, m = b.length, L = [], i, j, la = a.map(function (x) { return x.toLowerCase(); }), lb = b.map(function (x) { return x.toLowerCase(); });
+    for (i = 0; i <= n; i++) { L.push([]); for (j = 0; j <= m; j++) L[i].push(0); }
+    for (i = n - 1; i >= 0; i--) for (j = m - 1; j >= 0; j--) L[i][j] = la[i] === lb[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+    var A = [], B = []; i = 0; j = 0;
+    while (i < n || j < m) {
+      if (i < n && j < m && la[i] === lb[j]) { A.push({ t: a[i] }); B.push({ t: b[j] }); i++; j++; }
+      else if (j < m && (i >= n || L[i][j + 1] >= L[i + 1][j])) { B.push({ t: b[j], cls: 'dadd' + (/^[^\w]$/.test(b[j]) ? ' dp' : '') }); A.push({ t: '‸', cls: 'dmiss' }); j++; }
+      else { A.push({ t: a[i], cls: 'ddel' + (/^[^\w]$/.test(a[i]) ? ' dp' : '') }); i++; }
+    }
+    A = A.filter(function (x, k) { return !(x.cls === 'dmiss' && A[k - 1] && A[k - 1].cls === 'dmiss'); });
+    return '<div class="vis diff"><div class="dl"><span class="dtag bad">Yours</span> ' + joinToks(A) + '</div><div class="dl"><span class="dtag good">Right</span> ' + joinToks(B) + '</div></div>';
+  }
+
+  /* the sentence's skeleton in color: complete sentence (blue), dependent clause (pink), joining words and punctuation (yellow) */
+  var SUBS = ['provided that', 'even though', 'so that', 'as soon as', 'although', 'because', 'whenever', 'whereas', 'before', 'though', 'unless', 'after', 'since', 'until', 'while', 'when', 'once', 'if', 'as'];
+  var FANB = ['for', 'and', 'nor', 'but', 'or', 'yet', 'so'];
+  function blk(cls, t, lab) { return '<span class="sk ' + cls + '">' + (lab ? '<small>' + lab + '</small>' : '') + esc(t.trim()) + '</span>'; }
+  function pun(t) { return '<span class="sk pu">' + esc(t) + '</span>'; }
+  function joinW(t) { return '<span class="sk jw">' + esc(t) + '</span>'; }
+  function skeleton(s) {
+    var low = s.toLowerCase(), m, k, words = Object.keys(TMAP).sort(function (a, b) { return b.length - a.length; });
+    for (k = 0; k < words.length; k++) {
+      var w = words[k], re = new RegExp('^(.*?)([;.,])\\s+(' + w + '),\\s+(.*)$', 'i'); m = re.exec(s);
+      if (m && w.length > 3) {
+        if (m[2] === ';') return sk([blk('ic', m[1], 'complete sentence'), pun(';'), joinW(m[3]), pun(','), blk('ic', m[4], 'complete sentence')], 'Two complete sentences joined by a transition: <b>semicolon before, comma after</b>.');
+        if (m[2] === '.') return sk([blk('ic', m[1] + '.', 'sentence'), joinW(m[3]), pun(','), blk('ic', m[4], 'sentence')], 'A new sentence starting with a transition: <b>comma after it</b>.');
+        return sk([blk('part', m[1], 'start of the sentence'), pun(','), joinW(m[3]), pun(','), blk('part', m[4], 'rest of the sentence')], 'The transition interrupts ONE sentence: <b>commas on both sides</b>.');
+      }
+    }
+    for (k = 0; k < SUBS.length; k++) if (low.indexOf(SUBS[k] + ' ') === 0) { var c = s.indexOf(','); if (c > 0) return sk([blk('dc', s.slice(0, c), 'can’t stand alone'), pun(','), blk('ic', s.slice(c + 1), 'complete sentence')], '<b>Dependent clause first → comma</b> after it.'); }
+    for (k = 0; k < FANB.length; k++) { var f = s.indexOf(', ' + FANB[k] + ' '); if (f > 0) return sk([blk('ic', s.slice(0, f), 'complete sentence'), pun(','), joinW(FANB[k]), blk('ic', s.slice(f + FANB[k].length + 3), 'complete sentence')], 'Two complete sentences + a FANBOYS word: <b>comma before the FANBOYS word</b>.'); }
+    if (s.indexOf(';') > 0) { var p = s.split(';'); return sk([blk('ic', p[0], 'complete sentence'), pun(';'), blk('ic', p[1], 'complete sentence')], 'Two complete sentences and no joining word: <b>semicolon</b>.'); }
+    for (k = 0; k < SUBS.length; k++) { var x = low.indexOf(' ' + SUBS[k] + ' '); if (x > 0) return sk([blk('ic', s.slice(0, x), 'complete sentence'), blk('dc', s.slice(x + 1), 'can’t stand alone')], '<b>Independent clause first → no comma</b> needed.'); }
+    return '';
+  }
+  function sk(parts, rule) { return '<div class="vis skel"><div class="skrow">' + parts.join('') + '</div><div class="skrule">' + rule + '</div></div>'; }
+
+  /* pronoun badges */
+  var KIND = { group: '🏛️ one group, acting together', thing: '📦 one thing', many: '👥 more than one', he: '👦 one boy or man', she: '👧 one girl or woman', person: '👤 one person', we: '🙋 a group that includes me', someone: '👤 someone (your class allows “their”)' };
+  var PRON = { its: ['📦 one thing or group', ['group', 'thing']], it: ['📦 one thing', ['group', 'thing']], their: ['👥 more than one', ['many', 'someone']], they: ['👥 more than one', ['many', 'someone']], them: ['👥 more than one', ['many', 'someone']],
+    his: ['👦 one boy or man', ['he', 'person']], her: ['👧 one girl or woman', ['she', 'person']], 'his or her': ['👤 one person', ['person', 'he', 'she']], 'he or she': ['👤 one person', ['person', 'he', 'she']], our: ['🙋 includes me', ['we']], 'it’s': ['✏️ means “it is,” not an owner word', []], your: ['🫵 switches to “you”', []], you: ['🫵 switches to “you”', []], he: ['👦 one boy or man', ['he', 'person']], 'their / they': ['👥 more than one', ['many']] };
+  function pb(word, cls, lab) { return '<span class="pb ' + cls + '"><b>' + esc(word) + '</b><small>' + esc(lab) + '</small></span>'; }
+  function pronVis(ante, mine, right) {
+    var A = pb(ante[0], 'ante', KIND[ante[1]] || ''), R = PRON[right] || ['', []], M = PRON[mine];
+    var row1 = '<div class="pvrow">' + A + '<span class="parr">⟵ means ⟵</span>' + pb(right, 'ok', R[0]) + '<span class="pmark good">✓ match</span></div>';
+    var row2 = mine && mine !== right && M ? '<div class="pvrow">' + A + '<span class="parr">⟵ ✗ ⟵</span>' + pb(mine, 'no', M[0]) + '<span class="pmark bad">✗ doesn’t match</span></div>' : '';
+    return '<div class="vis pv">' + row2 + row1 + '</div>';
+  }
+
+  function formula(ic, dc) {
+    var b = []; for (var i = 0; i < ic; i++) b.push('<span class="fb ic">IC</span>'); var d = []; for (i = 0; i < dc; i++) d.push('<span class="fb dc">DC</span>');
+    return '<div class="vis formula">' + b.join('<span class="fp">+</span>') + (dc ? '<span class="fp">+</span>' + d.join('<span class="fp">+</span>') : '') + '<span class="fp">=</span><b>' + typeName(typeOf(ic, dc)) + '</b></div>';
+  }
+
+  function visual(Q, ok, pick) {
+    var it = Q.item, aid = Q.skill.id + '.' + Q.act.id, out = '';
+    if (Q.act.type === 'mc') {
+      var right = it[1], blankQ = /_{3,}/.test(it[0]);
+      if (blankQ && !ok) out += '<div class="vis swap">' + esc(it[0]).replace(/_{3,}/, '<span class="ddel">' + esc(pick) + '</span> <span class="dadd">' + esc(right) + '</span>') + '</div>';
+      if (aid === 'trans.pick') {
+        var parts = it[0].split(/_{3,}/), rt = ttype(right), mt = ttype(pick);
+        if (rt) out += '<div class="vis rel"><span class="rcard">' + esc(parts[0].replace(/[;.]\s*$/, '')) + '</span><span class="rarr"><span class="ricon">' + rt[0] + '</span>' + rt[1] + '</span><span class="rcard">' + esc((right + parts[1]).replace(/^\w/, function (c) { return c.toUpperCase(); })) + '</span></div>' +
+          '<div class="rmean">' + (!ok && mt ? '<div class="bad">' + mt[0] + ' “' + esc(pick) + '” ' + mt[2] + '.</div>' : '') + '<div class="good">' + rt[0] + ' “' + esc(right) + '” ' + rt[2] + '.</div></div>';
+      }
+      if (aid === 'pron.agree' && GR.ante[it[0]]) out += pronVis(GR.ante[it[0]], ok ? null : pick, right);
+      if (aid === 'pron.fix' && GR.ante[it[0]]) { var an = GR.ante[it[0]]; out += pronVis(an, an[3] === an[2] ? null : an[3], an[2]); }
+      var sentQ = it[0].replace(/^“|”$/g, '');
+      if (!ok && ['trans.punct', 'pron.fix', 'sent.comma', 'sent.combine'].indexOf(aid) >= 0 && !/^Which sentence needs/.test(it[0]))
+        out += diffHtml(pick === 'Correct as written' ? sentQ : pick, right === 'Correct as written' ? sentQ : right);
+      if (['trans.punct', 'sent.comma', 'sent.combine'].indexOf(aid) >= 0 && !/^Which sentence needs/.test(it[0])) out += skeleton(right);
+      if (aid === 'appo.ess' && it[5]) {
+        var cv = it[5], covered = esc(cv.s).replace(esc(cv.cover), '<span class="sticky">🟨 covered</span>');
+        out += '<div class="vis cover"><div class="cvq">Cover it up. Can you still tell <b>which one</b>?</div><div class="cvs">' + covered + '</div><div class="cva ' + (cv.ess ? 'bad' : 'good') + '">' +
+          (cv.ess ? '🤷 No! Without “' + esc(cv.cover) + '” you can’t tell which one. It’s <b>essential: no commas</b>.' : '👍 Yes, you can still tell. “' + esc(cv.cover) + '” is just <b>extra: put commas around it</b>.') + '</div></div>';
+      }
+    }
+    if (Q.act.type === 'stype') out += formula(it[1], it[2]);
+    return out;
+  }
+
+  /* curved arrow from the highlighted word to the answer word (Find the antecedent, Find the noun it renames) */
+  function tapArrow(line, from, to, label) {
+    if (!from || !to) return;
+    var box = line.getBoundingClientRect(), a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
+    var x1 = a.left + a.width / 2 - box.left, y1 = a.top - box.top, x2 = b.left + b.width / 2 - box.left, y2 = b.top - box.top;
+    var top = Math.min(y1, y2) - 30, mid = (x1 + x2) / 2;
+    var NS = 'http:' + '/' + '/www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'tarrow'); svg.setAttribute('width', box.width); svg.setAttribute('height', box.height);
+    svg.innerHTML = '<path d="M' + x1 + ' ' + (y1 - 2) + ' C ' + x1 + ' ' + top + ', ' + x2 + ' ' + top + ', ' + x2 + ' ' + (y2 - 8) + '" fill="none" stroke="#f2668b" stroke-width="4" stroke-linecap="round"/>' +
+      '<path d="M' + (x2 - 8) + ' ' + (y2 - 16) + ' L' + x2 + ' ' + (y2 - 2) + ' L' + (x2 + 8) + ' ' + (y2 - 16) + 'z" fill="#f2668b"/>' +
+      '<text x="' + mid + '" y="' + (Math.min(y1, y2) - 17) + '" text-anchor="middle" font-size="14" font-weight="800" fill="#f2668b" stroke="#0f1126" stroke-width="6" paint-order="stroke">' + label + '</text>';
+    line.appendChild(svg);
   }
 
   var R = { mc: renderMC, sort: renderSort, stype: renderSType, tap: renderTap, clause: renderClause, gaps: renderGaps };
@@ -279,10 +405,11 @@
       var tag = opt.mixed ? '<div class="qtag" style="--uc:' + Q.skill.color + '">Skill ' + Q.skill.num + ' · ' + esc(Q.act.title) + '</div>' : '';
       var prompt = Q.act.prompt ? '<div class="prompt">' + esc(Q.act.prompt) + '</div>' : '';
       qbox.innerHTML = tag + prompt + '<div id="qin"></div>';
-      R[Q.act.type](Q, document.getElementById('qin'), function (ok, html, rightText) {
-        if (ok) right++; else missed.push({ Q: Q, right: rightText, html: html });
+      R[Q.act.type](Q, document.getElementById('qin'), function (ok, html, rightText, pick) {
+        var pic = ''; try { pic = visual(Q, ok, pick); } catch (e) { pic = ''; }
+        if (ok) right++; else missed.push({ Q: Q, right: rightText, html: html + pic });
         document.getElementById('cnt').textContent = (i + 1) + ' of ' + qs.length + ' · ✅ ' + right;
-        fb.innerHTML = '<div class="msg ' + (ok ? 'good' : 'bad') + '">' + sayBtn(plain((ok ? 'Right! ' : 'Not quite. ') + html)) + '<b>' + (ok ? pickCheer() : '❌ Not quite.') + '</b> ' + html + '</div>' +
+        fb.innerHTML = '<div class="msg ' + (ok ? 'good' : 'bad') + '">' + sayBtn(plain((ok ? 'Right! ' : 'Not quite. ') + html)) + '<b>' + (ok ? pickCheer() : '❌ Not quite.') + '</b> ' + html + '</div>' + pic +
           '<div class="actions"><button class="btn primary" id="nx">' + (i + 1 < qs.length ? 'Next →' : 'See my score') + '</button></div>';
         var nx = document.getElementById('nx'); nx.focus({ preventScroll: true });
         nx.onclick = function () { i++; if (i < qs.length) show(); else finish(); };
