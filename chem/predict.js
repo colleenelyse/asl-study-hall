@@ -145,6 +145,68 @@
         : '<div class="final eqbig">' + A + ' + ' + C.fmt(comp) + ' → no reaction</div>' + srPic(A, B, an, goes)
     };
   }
+  /* halogen single replacement in a beaker: X₂ molecules drop into a solution of M⁺ and Y⁻ ions. If X is more active,
+     each X₂ takes the electrons from two Y⁻: X₂ splits into two X⁻ ions and the two Y atoms pair up as Y₂, which tints the
+     water (Br₂ orange-brown, I₂ purple-brown, the color a lab sees). If not, nothing changes. */
+  var HCOL = { F: '#fde68a', Cl: '#a3e635', Br: '#c2410c', I: '#7e22ce' }, HTINT = { F: 'rgba(253,230,138,.22)', Cl: 'rgba(163,230,53,.22)', Br: 'rgba(194,65,12,.28)', I: 'rgba(126,34,206,.3)' };
+  function halPic(X, M, Y, goes) {
+    var W = 300, H = 250, D = 10, wy = 54, by = 196, box = [62, 238], r = 10;
+    function k(t) { return (Math.max(0, Math.min(D, t)) / D).toFixed(4); }
+    function R(a, b) { return a + Math.random() * (b - a); }
+    function walk(pts, t1, mg) { mg = mg || 0; var x = pts[pts.length - 1][1], y = pts[pts.length - 1][2]; for (var t = pts[pts.length - 1][0] + 0.55; t < t1 - 0.05; t += 0.55) { x = Math.max(box[0] + mg, Math.min(box[1] - mg, x + (Math.random() * 2 - 1) * 24)); y = Math.max(wy + 14, Math.min(by - 12, y + (Math.random() * 2 - 1) * 18)); pts.push([t, x, y]); } return pts; }
+    function mover(pts, inner) {
+      if (pts[pts.length - 1][0] < D) pts.push([D, pts[pts.length - 1][1], pts[pts.length - 1][2]]);
+      return '<g transform="translate(' + pts[0][1].toFixed(1) + ' ' + pts[0][2].toFixed(1) + ')"><animateTransform attributeName="transform" type="translate" values="' + pts.map(function (p) { return p[1].toFixed(1) + ' ' + p[2].toFixed(1); }).join(';') +
+        '" keyTimes="' + pts.map(function (p) { return k(p[0]); }).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/>' + inner + '</g>';
+    }
+    function sw(attr, a, b, t) { return '<animate attributeName="' + attr + '" values="' + a + ';' + a + ';' + b + ';' + b + '" keyTimes="0;' + k(t) + ';' + k(t + 0.15) + ';1" dur="' + D + 's" repeatCount="indefinite"/>'; }
+    function ball(sym, fill, txt, ch) {
+      return '<circle r="' + r + '" fill="' + fill + '" stroke="#fff" stroke-width="1">' + (ch ? sw('fill', fill, ch[1], ch[0]) : '') + '</circle><text y="3.8" text-anchor="middle" font-size="10" font-weight="900" fill="' + txt + '" font-family="system-ui,sans-serif">' + (ch && ch[2] ? sw('fill', txt, ch[2], ch[0]) : '') + sym + '</text>';
+    }
+    function shift(pts, dx) { return pts.map(function (p) { return [p[0], p[1] + dx, p[2]]; }); }
+    var layer = '', i;
+    for (i = 0; i < 4; i++) layer += mover(walk([[0, R(box[0], box[1]), R(wy + 20, by - 20)]], D), ball(M, '#dc2626', '#fff'));
+    var meets = [], mol = [];
+    for (i = 0; i < 2; i++) {
+      var t0 = 1.2 + i * 0.5, tm = 3 + i * 1.8, P = [i ? R(170, 200) : R(100, 130), R(wy + 50, by - 50)];
+      var c = [[0, i ? 190 : 110, 28], [t0, i ? 190 : 110, 28], [t0 + 0.8, i ? 185 : 115, wy + 24]];
+      walk(c, goes ? tm - 0.7 : D, 10);
+      if (goes) c.push([tm, P[0], P[1]]);
+      meets.push({ P: P, t: tm }); mol.push(c);
+    }
+    var ys = [];
+    for (i = 0; i < 4; i++) {
+      var y0 = [[0, R(box[0], box[1]), R(wy + 20, by - 20)]], m = meets[i >> 1];
+      if (!goes) { layer += mover(walk(y0, D), ball(Y, '#2563eb', '#fff')); continue; }
+      walk(y0, m.t - 0.7); y0.push([m.t, m.P[0] + (i % 2 ? 9 : -9), m.P[1] + 20]);
+      ys.push(y0);
+    }
+    for (i = 0; i < 2; i++) {
+      var cpath = mol[i], mt = meets[i];
+      if (!goes) { layer += mover(shift(cpath, -9), ball(X, HCOL[X], '#1e293b')) + mover(shift(cpath, 9), ball(X, HCOL[X], '#1e293b')); continue; }
+      /* the X atoms split off as X⁻ ions */
+      [-1, 1].forEach(function (s) {
+        var p = shift(cpath, 9 * s); p.push([mt.t + 0.6, mt.P[0] + 40 * s, mt.P[1] - 24]); walk(p, D);
+        layer += mover(p, ball(X, HCOL[X], '#1e293b', [mt.t + 0.1, '#2563eb', '#fff']));
+      });
+      /* the two Y atoms join as Y₂ and drift together */
+      var cen = [[mt.t, mt.P[0], mt.P[1] + 20], [mt.t + 0.6, mt.P[0], mt.P[1] + 34]]; walk(cen, D, 10);
+      [ys[2 * i], ys[2 * i + 1]].forEach(function (yp, j) {
+        var s = j ? 9 : -9, full = yp.concat(shift(cen, s).slice(1));
+        layer += mover(full, ball(Y, '#2563eb', '#fff', [mt.t + 0.1, HCOL[Y], Y === 'I' || Y === 'Br' ? '#fff' : '#1e293b']));
+      });
+    }
+    var water = '<rect x="56" y="' + wy + '" width="188" height="' + (by - wy) + '" fill="rgba(56,189,248,.16)">' + (goes ? '<animate attributeName="fill" values="rgba(56,189,248,.16);rgba(56,189,248,.16);' + HTINT[Y] + ';' + HTINT[Y] + ';rgba(56,189,248,.16)" keyTimes="0;' + k(3.4) + ';' + k(6.4) + ';' + k(D - 0.3) + ';1" dur="' + D + 's" repeatCount="indefinite"/>' : '') + '</rect>';
+    var h = water + '<path d="M50 30 V' + (by + 6) + ' Q50 ' + (by + 12) + ' 56 ' + (by + 12) + ' H244 Q250 ' + (by + 12) + ' 250 ' + (by + 6) + ' V30" fill="none" stroke="#a4aaca" stroke-width="2.5"/>' +
+      '<text x="150" y="16" text-anchor="middle" font-size="12" font-weight="800" fill="#eef0fa" font-family="system-ui,sans-serif">add ' + X + '₂ to ' + C.compound(M, Y).replace(/\d/g, function (d) { return '₀₁₂₃₄₅₆₇₈₉'.charAt(+d); }) + '(aq)</text>' +
+      '<g><animate attributeName="opacity" values="1;1;0;0;1" keyTimes="0;' + k(D - 0.6) + ';' + k(D - 0.25) + ';' + k(D - 0.02) + ';1" dur="' + D + 's" repeatCount="indefinite"/>' + layer + '</g>';
+    var l1 = goes ? 'Each ' + X + '₂ takes electrons from two ' + Y + '⁻ → 2 ' + X + '⁻ ions' : X + '₂ is less active than ' + Y + ': it can’t take ' + Y + '’s electrons.';
+    var l2 = goes ? (Y === 'Br' ? 'Br atoms pair up: Br₂ turns it orange-brown' : Y === 'I' ? 'I atoms pair up: I₂ turns it purple-brown' : 'The ' + Y + ' atoms pair up as ' + Y + '₂') : 'Nothing changes: no reaction';
+    h += '<text x="150" y="' + (H - 20) + '" text-anchor="middle" font-size="11.5" fill="#cfd3ea" font-family="system-ui,sans-serif">' + l1 + '</text>' +
+      '<text x="150" y="' + (H - 4) + '" text-anchor="middle" font-size="12" font-weight="800" fill="#f5c537" font-family="system-ui,sans-serif">' + l2 + '</text>';
+    return '<div class="art center"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width:100%;height:auto" role="img" aria-label="' + X + '2 added to ' + C.compound(M, Y) + '">' + h + '</svg></div>' +
+      '<p class="labnote center">Red = ' + M + '⁺ ions: they just watch (spectators). Blue = − ions. ' + X + ' and ' + Y + ' atoms in their element colors.</p>';
+  }
   function srHalogen(X, salt) {
     var H = C.HALOGEN_SERIES;
     if (!X) { var want2 = Math.random() < 0.65, Y; do { X = C.pick(H); Y = C.pick(H); } while (Y === X || (H.indexOf(X) < H.indexOf(Y)) !== want2); salt = [C.pick(['Na', 'K']), Y]; }
@@ -156,7 +218,7 @@
         hint: 'Like replaces like. A metal replaces a metal; a halogen replaces a halogen.', why: 'A halogen replaces the other <b>halogen</b>.' },
       { type: 'choice', label: 'Activity series:', q: 'Can <b>' + X + '</b> replace <b>' + Y2 + '</b>?', cols: 1, art: series(H, X, Y2, 'Halogens (top of group 17 is most active)'),
         opts: C.opts(goes ? 'Yes: ' + X + ' is more active' : 'No: ' + X + ' is less active: no reaction', [{ h: goes ? 'No: ' + X + ' is less active: no reaction' : 'Yes: ' + X + ' is more active', fb: 'Halogens get LESS active going down the group: F > Cl > Br > I.' }]),
-        hint: 'F > Cl > Br > I. A halogen only replaces one below it.', why: goes ? X + ' is above ' + Y2 + ', so it reacts.' : X + ' is below ' + Y2 + ': <b>no reaction</b>.' }
+        hint: 'F > Cl > Br > I. A halogen only replaces one below it.', why: (goes ? X + ' is above ' + Y2 + ', so it reacts.' : X + ' is below ' + Y2 + ': <b>no reaction</b>.') + halPic(X, M, Y2, goes) }
     ];
     if (goes) {
       steps.push({ type: 'choice', label: 'New compound:', q: ionTxt(M) + ' now joins ' + ionTxt(X) + '. What is the new compound?', cols: 2, opts: formOpts(M, X), hint: 'Same charges as before, just a different halogen.', why: chargeWhy(M, X) });
@@ -167,7 +229,7 @@
     return {
       intro: '<p class="given-line">Predict the products:</p><div class="final eqbig">' + C.fmt(X + '2') + ' + ' + C.fmt(comp) + ' → ?</div>',
       steps: steps,
-      done: goes ? '<div class="final eqbig">' + C.eqHtml(eq) + '</div>' + C.eqStrip(eq) : '<div class="final eqbig">' + C.fmt(X + '2') + ' + ' + C.fmt(comp) + ' → no reaction</div>'
+      done: (goes ? '<div class="final eqbig">' + C.eqHtml(eq) + '</div>' + C.eqStrip(eq) : '<div class="final eqbig">' + C.fmt(X + '2') + ' + ' + C.fmt(comp) + ' → no reaction</div>') + halPic(X, M, Y2, goes)
     };
   }
   /* ---------- double replacement ---------- */
