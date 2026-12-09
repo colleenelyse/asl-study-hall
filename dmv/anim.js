@@ -268,7 +268,7 @@
     function frame(now) {
       if (!document.body.contains(box)) { playing = false; return; }
       if (!playing) return;
-      t += Math.min(0.05, (now - last) / 1000); last = now;
+      t += Math.min(0.3, Math.max(0, (now - last) / 1000)); last = now;      // real time, so slow computers keep the right speed
       if (t >= end) { t = end; playing = false; playBtn.textContent = '▶ Play'; }
       draw();
       if (playing) raf = requestAnimationFrame(frame);
