@@ -290,14 +290,16 @@
   // 2026-12-08 Colleen: a podcast episode for each themed WEEK (shared player ../podcast/player.js; episodes in podcast.js,
   // built by dev/podcast/build-adulting.py). Students see an episode only when it is approved and has audio; ?preview=1 shows drafts.
   var POD_NOW = null;
-  function podEp(tid) {
-    var P = window.ADULT_POD; if (!P || !tid) return null;
-    return (P.episodes || []).filter(function (e) { return e.theme === tid && ((e.status === 'approved' && e.audio) || PREVIEW); })[0] || null;
+  // An episode is for a themed week ("theme") or, as a bonus, for one lesson ("lesson", Colleen 2026-12-09). A lesson page plays its own bonus episode first, else its week's.
+  function podEp(tid, lid) {
+    var P = window.ADULT_POD; if (!P) return null;
+    var eps = (P.episodes || []).filter(function (e) { return (e.status === 'approved' && e.audio) || PREVIEW; });
+    return (lid && eps.filter(function (e) { return e.lesson === lid; })[0]) || (tid && eps.filter(function (e) { return e.theme === tid && !e.lesson; })[0]) || null;
   }
-  function podSlot(tid) { return podEp(tid) ? '<div id="podslot" class="noprint" style="margin-top:14px"></div>' : ''; }
-  function podMount(tid) {
-    var e = podEp(tid), el = $('#podslot'), t = TH[tid] || {}; if (!e || !el || !window.Podcast) return;
-    POD_NOW = Podcast.mount(el, { id: 'week-' + tid, title: 'This week’s episode: ' + (e.title || t.name || ''), sub: e.summary, audio: e.audio, minutes: e.minutes,
+  function podSlot(tid, lid) { return podEp(tid, lid) ? '<div id="podslot" class="noprint" style="margin-top:14px"></div>' : ''; }
+  function podMount(tid, lid) {
+    var e = podEp(tid, lid), el = $('#podslot'), t = TH[tid] || {}; if (!e || !el || !window.Podcast) return;
+    POD_NOW = Podcast.mount(el, { id: e.lesson ? 'lesson-' + e.lesson : 'week-' + tid, title: (e.lesson ? 'Bonus episode: ' : 'This week’s episode: ') + (e.title || t.name || ''), sub: e.summary, audio: e.audio, minutes: e.minutes,
       draft: e.status !== 'approved', hosts: window.ADULT_POD.hosts, lines: e.lines }, { key: 'aslcool-adulting-pod', vars: { '--card2': 'var(--bg2)', '--purple': 'var(--acc)', '--pod-playink': 'var(--accink)', '--pod-err': 'var(--bad)' } });
   }
   function viewLesson(id, cardId, from) {
@@ -311,7 +313,7 @@
       '<div class="saywrap" data-say><h1>' + esc(l.title) + '</h1>' + spk() + '</div>' +
       '<div class="saywrap" data-say><div class="intro">' + md(l.intro) + '</div>' + spk() + '</div>' +
       (l.funFact ? '<aside class="funfact saywrap" data-say><div><b class="fl">🤓 Fun fact</b>' + inline(l.funFact) + '</div>' + spk(1) + '</aside>' : '') +      // 2026-12-08 Colleen: a fun fact wherever there is a good one
-      podSlot(tid) +
+      podSlot(tid, id) +
       '<div class="row noprint" style="margin-top:10px">' +
         '<button class="btn sm" type="button" data-savelesson>' + (ME.saved.lessons.indexOf(id) >= 0 ? '★ Saved' : '☆ Save') + '</button>' +
         '<button class="btn sm" type="button" data-share="#/l/' + esc(id) + '">🔗 Share</button>' +
@@ -344,7 +346,7 @@
     page(h, '', l.title);
     (l.activities || []).forEach(function (a) { var el = $('[data-act="' + a.id + '"]'); if (el && window.Acts) Acts.mount(el, a, H); });
     var ch = $('[data-check]'); if (ch && window.Acts) Acts.check(ch, l.check, H);
-    $('#main').dataset.lesson = id; SHOWN = id; podMount(tid);
+    $('#main').dataset.lesson = id; SHOWN = id; podMount(tid, id);
     if (cardId) { var ce = $('#card-' + cardId); if (ce) { flip(ce, true); ce.classList.add('hl'); setTimeout(function () { ce.scrollIntoView({ block: 'center' }); }, 30); } }
     else window.scrollTo(0, 0);
   }

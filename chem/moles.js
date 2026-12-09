@@ -201,6 +201,57 @@
   function sci(x) { var e = Math.floor(Math.log10(x)), m = x / Math.pow(10, e); m = Math.round(m * 100) / 100; if (m >= 10) { m /= 10; e++; } return m.toFixed(2).replace(/\.?0+$/, '') + ' × 10' + String(e).replace(/\d/g, function (d) { return '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]; }).replace('-', '⁻'); }
   var THINGS = [['H2O', 'molecules of water'], ['CO2', 'molecules of carbon dioxide'], ['Fe', 'atoms of iron'], ['Cu', 'atoms of copper'], ['NaCl', 'formula units of salt'], ['C6H12O6', 'molecules of glucose'], ['He', 'atoms of helium'], ['NH3', 'molecules of ammonia']];
   var avBridge = '<div class="bridge"><span class="bx">moles</span><span class="barrow">× ' + AV + ' →<br>← ÷ ' + AV + '</span><span class="bx">particles</span></div>';
+  /* the mole as a counting crate. dozenPic: a carton fills with 12 eggs, then a counter races up past a thousand, a
+     million … to 6.02 × 10²³ (how HUGE a mole is). cratePic: n crates of 1 mol each drop in one at a time; the running
+     count shows particles (mode 'p') or crates = moles (mode 'm'). 8 s loop. */
+  function sup(e) { return String(e).replace(/\d/g, function (d) { return '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]; }); }
+  function mk8(D) {
+    return {
+      k: function (t) { return (Math.max(0, Math.min(D, t)) / D).toFixed(4); },
+      win: function (a, b) { var k = this.k; return '<animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="' + [0, a, a + 0.15, b - 0.15, b, D].map(k).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/>'; }
+    };
+  }
+  var TXT = ' text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800"';
+  function dozenPic() {
+    var W = 320, H = 214, D = 9, A = mk8(D), h = '', i;
+    h += '<text x="80" y="20" font-size="12.5" fill="#eef0fa"' + TXT + '>1 dozen</text><text x="240" y="20" font-size="12.5" fill="#eef0fa"' + TXT + '>1 mole</text>';
+    h += '<rect x="20" y="34" width="120" height="58" rx="6" fill="#3b3f63" stroke="#cfd3ea" stroke-width="2"/>';
+    for (i = 0; i < 12; i++) {
+      var ex = 31 + (i % 6) * 19.6, ey = 50 + Math.floor(i / 6) * 26, t = 0.3 + i * 0.17;
+      h += '<ellipse cx="' + ex.toFixed(1) + '" cy="' + ey + '" rx="7.5" ry="9.5" fill="#fbf3e2" stroke="#14162b" opacity="0">' + A.win(t, D - 0.3) + '</ellipse>';
+    }
+    h += '<text x="80" y="112" font-size="15" fill="#f5c537"' + TXT + ' opacity="0">' + A.win(2.4, D - 0.3) + '= 12 eggs</text>';
+    h += '<rect x="180" y="34" width="120" height="58" rx="6" fill="#3b3f63" stroke="#cfd3ea" stroke-width="2"/>';
+    var seed = 7; function rnd() { seed++; var v = Math.sin(seed * 12.9898) * 43758.5453; return v - Math.floor(v); }
+    for (i = 0; i < 90; i++) h += '<circle cx="' + (186 + rnd() * 108).toFixed(1) + '" cy="' + (40 + rnd() * 46).toFixed(1) + '" r="2.2" fill="#f5c537" opacity="0">' + A.win(2.8 + i * 0.03, D - 0.3) + '</circle>';
+    var steps = ['12', '1,000', '1,000,000', '1 billion', '1 trillion', '10¹⁸', '10²¹', '6.02 × 10²³'];
+    steps.forEach(function (s, j) { var a = 2.8 + j * 0.45, b = j < steps.length - 1 ? a + 0.45 : D - 0.3; h += '<text x="240" y="112" font-size="' + (j < steps.length - 1 ? 14 : 15) + '" fill="' + (j < steps.length - 1 ? '#a4aaca' : '#f5c537') + '"' + TXT + ' opacity="0">' + A.win(a, b) + '= ' + s + '</text>'; });
+    h += '<text x="160" y="148" font-size="11.5" fill="#eef0fa"' + TXT + ' opacity="0">' + A.win(6.6, D - 0.3) + 'Both are counting numbers. A mole is just HUGE:</text>' +
+      '<text x="160" y="170" font-size="12.5" fill="#eef0fa"' + TXT + ' opacity="0">' + A.win(6.6, D - 0.3) + 'counting one per second would take</text>' +
+      '<text x="160" y="194" font-size="14" fill="#f5c537"' + TXT + ' opacity="0">' + A.win(6.6, D - 0.3) + 'about 19 million billion years</text>';
+    return '<div class="art center"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width:100%;height:auto" role="img" aria-label="A dozen and a mole are both counting numbers">' + h + '</svg></div>';
+  }
+  function cratePic(n, mode) {
+    var W = 320, H = 196, D = 8, A = mk8(D), nc = Math.ceil(n - 1e-9), gap = 8, cw = Math.min(58, (300 - (nc - 1) * gap) / nc), ch = 74, x0 = W / 2 - (nc * cw + (nc - 1) * gap) / 2, top = 40, h = '';
+    var st = Math.min(0.9, 4.4 / nc), seed = 3;
+    function rnd() { seed++; var v = Math.sin(seed * 12.9898) * 43758.5453; return v - Math.floor(v); }
+    function num(x) { return String(Math.round(x * 100) / 100); }
+    h += '<text x="' + W / 2 + '" y="20" font-size="12" fill="#a4aaca"' + TXT + '>1 crate = 1 mol = 6.02 × 10²³ particles</text>';
+    for (var i = 0; i < nc; i++) {
+      var fr = Math.min(1, n - i), x = x0 + i * (cw + gap), ta = 0.4 + i * st, nd = Math.max(1, Math.round(30 * fr)), g = '';
+      g += '<rect x="' + x.toFixed(1) + '" y="' + top + '" width="' + cw.toFixed(1) + '" height="' + ch + '" rx="5" fill="#3b3f63" stroke="#cfd3ea" stroke-width="2"/>';
+      for (var d = 0; d < nd; d++) { var r = Math.floor(d / 5), c = d % 5; g += '<circle cx="' + (x + 6 + (c + 0.5) * (cw - 12) / 5 + (rnd() - 0.5) * 3).toFixed(1) + '" cy="' + (top + ch - 7 - (r + 0.5) * (ch - 12) / 6 + (rnd() - 0.5) * 3).toFixed(1) + '" r="3" fill="#f5c537"/>'; }
+      g += '<text x="' + (x + cw / 2).toFixed(1) + '" y="' + (top + ch + 16) + '" font-size="11.5" fill="#eef0fa"' + TXT + '>' + num(fr) + ' mol</text>';
+      h += '<g opacity="0">' + A.win(ta, D - 0.3) + '<animateTransform attributeName="transform" type="translate" values="0 -24;0 -24;0 0;0 0" keyTimes="' + [0, ta, ta + 0.3, D].map(A.k).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/>' + g + '</g>';
+      var tot = Math.min(n, i + 1), b = i < nc - 1 ? ta + st : D - 0.3;
+      h += '<text x="' + W / 2 + '" y="' + (top + ch + 44) + '" font-size="14" fill="' + (i < nc - 1 ? '#a4aaca' : '#f5c537') + '"' + TXT + ' opacity="0">' + A.win(ta + 0.15, b) +
+        (mode === 'p' ? 'Count so far: ' + num(tot * 6.02) + ' × 10²³' : num(tot) + (tot <= 1 ? ' crate' : ' crates') + ' = ' + num(tot) + ' mol') + '</text>';
+    }
+    var te = 0.4 + (nc - 1) * st + 0.6, fin = n * 6.02, ex = Math.floor(Math.log10(fin)), fs = String(Math.round(fin / Math.pow(10, ex) * 100) / 100) + ' × 10' + sup(23 + ex);
+    h += '<text x="' + W / 2 + '" y="' + (H - 8) + '" font-size="13" fill="#eef0fa"' + TXT + ' opacity="0">' + A.win(te, D - 0.3) +
+      (mode === 'p' ? num(n) + ' mol × 6.02 × 10²³ = ' + fs + ' particles' : fs + ' ÷ 6.02 × 10²³ per crate = ' + num(n) + ' mol') + '</text>';
+    return '<div class="art center"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width:100%;height:auto" role="img" aria-label="Moles as crates of particles">' + h + '</svg></div>';
+  }
   function moleProb() {
     var r = Math.random(), t = C.pick(THINGS);
     if (r < 0.2) {
@@ -210,7 +261,7 @@
         ['The molar mass of carbon is 12.01 g/mol. That means…', '6.02 × 10²³ carbon atoms have a mass of 12.01 g', [['One carbon atom has a mass of 12.01 g', 'One atom is far too tiny. 12.01 g is a whole mole of atoms.'], ['12.01 carbon atoms make one mole', 'One mole is always 6.02 × 10²³ particles.']]]]);
       return { intro: '<p class="given-line">' + Q[0].replace(/…$/, '…?') + '</p><p class="labnote">1 dozen = 12 things. 1 mole = ' + AV + ' things.</p>',
         steps: [{ type: 'choice', label: 'The mole:', q: Q[0], cols: 1, opts: C.opts(Q[1], Q[2].map(function (w) { return { h: w[0], fb: w[1] }; })), hint: 'A mole is a counting number, like a dozen: 1 mole = ' + AV + ' particles. Its mass in grams = the molar mass.', why: Q[1] + '.' }],
-        done: '<div class="final">1 mol = ' + AV + ' particles</div>' };
+        done: '<div class="final">1 mol = ' + AV + ' particles</div>' + dozenPic() };
     }
     if (r < 0.55) {
       var n = C.pick([0.5, 1.5, 2, 3, 0.25, 4, 2.5]), front = n * 6.02;
@@ -218,14 +269,14 @@
         steps: [{ type: 'num', label: 'Particles:', q: n + ' mol × ' + AV + ' = <b>?</b> × 10²³', unit: '× 10²³', ans: front, tol: 0.02,
           hint: 'Moles → particles: multiply by ' + AV + '. Just multiply the front numbers: ' + n + ' × 6.02. The × 10²³ stays.', fb: function (v) { return Math.abs(v - 6.02 / n) < 0.05 ? 'Moles → particles: multiply, don’t divide.' : ''; },
           why: n + ' × 6.02 = ' + C.fmtNum(front) + ', so <b>' + C.fmtNum(front) + ' × 10²³</b> = ' + sci(front * 1e23) }],
-        done: '<div class="final">' + sci(front * 1e23) + ' ' + t[1] + '</div>' };
+        done: '<div class="final">' + sci(front * 1e23) + ' ' + t[1] + '</div>' + cratePic(n, 'p') };
     }
     if (r < 0.8) {
       var m = C.pick([0.5, 1.5, 2, 3, 0.25, 5, 0.1]), P = m * 6.02e23;
       return { intro: '<p class="given-line">How many <b>moles</b> are <b>' + sci(P) + '</b> ' + t[1] + '?</p>' + avBridge,
         steps: [{ type: 'num', label: 'Moles:', q: sci(P) + ' ÷ ' + AV + ' = ?', unit: 'mol', ans: m, tol: Math.max(0.005, m * 0.01),
           hint: 'Particles → moles: divide by ' + AV + '. Write ' + sci(P) + ' as ' + C.fmtNum(Math.round(m * 6.02 * 100) / 100) + ' × 10²³, then divide the front numbers: ' + C.fmtNum(Math.round(m * 6.02 * 100) / 100) + ' ÷ 6.02.', why: '<b>' + m + ' mol</b>' }],
-        done: '<div class="final">' + m + ' mol</div>' };
+        done: '<div class="final">' + m + ' mol</div>' + cratePic(m, 'm') };
     }
     var f = C.pick(['H2O', 'CO2', 'NH3', 'CH4', 'C6H12O6', 'H2SO4']), p = C.parseFormula(f), el = C.pick(p.order), k = C.pick([1, 2, 0.5]), am = p.atoms[el] * k;
     return { intro: '<p class="given-line">How many <b>' + el + ' atoms</b> are in <b>' + k + ' mol</b> of ' + C.fmt(f) + '?</p>' + (C.molecule(p.atoms, p.order, { px: 50, label: f }) ? '<div class="art center">' + C.molecule(p.atoms, p.order, { px: 50, label: f }) + '</div>' : ''),
