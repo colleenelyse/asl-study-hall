@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Illinois Permit Practice · asl.cool</title>
+<link rel="icon" type="image/png" sizes="512x512" href="../img/logo-512.png">
+<!-- 2026-12-08 Illinois permit course for any high schooler (Colleen's student helper apps). Lessons, questions and numbers come only from
+     the 2026 Illinois Rules of the Road handbook (dev/permit/*.json -> course.js by dev/build-permit.py). Signs are our own drawings (signs.js).
+     Progress is saved only in this browser (localStorage aslcool-permit-v1). Not affiliated with the Illinois Secretary of State. -->
+<style>
+:root{color-scheme:dark;--pink:#f2668b;--yellow:#f5c537;--green:#3ecf8e;--purple:#a685f2;--blue:#4ab0f5;--bg:#12142a;--card:#1b1e3a;--card2:#232749;--ink:#eef0fa;--mute:#a4aaca;--line:#353a62;--goodbg:rgba(62,207,142,.15);--goodink:#9ff0c9;--badbg:rgba(242,102,139,.15);--badink:#ffc2d2;--accent2:rgba(166,133,242,.18);--warnbg:rgba(245,197,55,.13);--warnink:#ffe49a}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
+header{background:#0c0d1f;padding:10px 16px;display:flex;align-items:center;gap:12px;border-bottom:4px solid;border-image:linear-gradient(90deg,var(--pink) 0 20%,var(--yellow) 20% 40%,var(--green) 40% 60%,var(--purple) 60% 80%,var(--blue) 80%) 1}
+header img{width:52px;height:52px}header h1{font-size:25px;margin:0;line-height:1.1}header .sub{color:var(--mute);font-size:14px}
+header a.home{margin-left:auto;color:var(--ink);text-decoration:none;font-weight:700;border:1px solid var(--line);border-radius:10px;padding:7px 12px;white-space:nowrap}
+main{max-width:920px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+h2{margin:0 0 8px;font-size:22px}h3{margin:0 0 6px;font-size:18px}
+.mute{color:var(--mute)}.small{font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.grow{flex:1 1 200px;min-width:0}
+.btn{border:1px solid var(--line);background:var(--card2);border-radius:10px;padding:9px 14px;font-weight:700;white-space:nowrap;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--purple);background:var(--accent2)}
+.btn.main{background:var(--purple);border-color:var(--purple);color:#140c2e}.btn.main:hover{filter:brightness(1.1)}
+.btn.sm{padding:5px 10px;font-size:14px}.btn.quiet{background:none;border-color:transparent;color:var(--mute)}
+.btn[disabled]{opacity:.45;cursor:default}
+.in{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.unit{border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.unit .t{font-weight:800;font-size:17px;display:flex;gap:8px;align-items:center}.unit .ic{font-size:24px}
+.chip{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12.5px;font-weight:800}
+.chip.new{background:#2c3058;color:var(--mute)}.chip.learn{background:var(--warnbg);color:var(--warnink)}.chip.done{background:var(--goodbg);color:var(--goodink)}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.tool{border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:12px;text-align:left;color:var(--ink)}
+.tool:hover{border-color:var(--purple)}.tool b{display:block;font-size:16px}.tool span{font-size:13.5px;color:var(--mute)}
+.meter{height:14px;border-radius:8px;background:#2c3058;overflow:hidden}.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--yellow),var(--green))}
+.checks{list-style:none;padding:0;margin:8px 0 0}.checks li{padding:3px 0}
+.screen{min-height:300px}.screen .body p{margin:0 0 10px}.screen .body ul{margin:0 0 10px;padding-left:22px}
+.vis{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:10px 0 14px}.vis .sg{width:150px;text-align:center;font-size:13px;color:var(--mute)}.vis svg{width:130px;height:130px}
+.remember{background:var(--warnbg);color:var(--warnink);border-radius:10px;padding:10px 14px;font-weight:700;margin-top:8px}
+.dots{display:flex;gap:5px;justify-content:center;margin:10px 0}.dots i{width:9px;height:9px;border-radius:50%;background:#353a62}.dots i.on{background:var(--purple)}
+.q{font-size:20px;font-weight:700;margin:4px 0 12px}
+.qsign{display:flex;justify-content:center;margin:6px 0 12px}.qsign svg{width:170px;height:170px}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:2px solid var(--line);background:var(--card2);border-radius:12px;padding:12px 14px;margin-bottom:9px;color:var(--ink);font-size:17px}
+.opt:hover:not([disabled]){border-color:var(--purple)}.opt .l{flex:0 0 30px;height:30px;border-radius:50%;background:#2c3058;display:flex;align-items:center;justify-content:center;font-weight:800}
+.opt.pick{border-color:var(--blue);background:rgba(74,176,245,.12)}.opt.right{border-color:var(--green);background:var(--goodbg)}.opt.wrong{border-color:var(--pink);background:var(--badbg)}
+.opt[disabled]{cursor:default}
+.fb{border-radius:10px;padding:10px 14px;margin:6px 0 10px}.fb.ok{background:var(--goodbg);color:var(--goodink)}.fb.no{background:var(--badbg);color:var(--badink)}
+.src{font-size:13.5px;color:var(--mute);margin-top:6px}.src q{font-style:italic}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin-bottom:6px}
+.big{font-size:42px;font-weight:900;line-height:1}
+.pass{color:var(--green)}.fail{color:var(--pink)}
+.flash{animation:fl 1s steps(1) infinite}@keyframes fl{50%{opacity:.15}}
+@media (prefers-reduced-motion:reduce){.flash{animation-duration:2.5s}}
+.flip{min-height:170px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;font-size:21px;font-weight:700;padding:20px}
+.flip .a{color:var(--green);font-size:26px;margin-top:12px}
+table.log{width:100%;border-collapse:collapse;font-size:15px}table.log th,table.log td{border-bottom:1px solid var(--line);padding:6px;text-align:left}
+.signlib{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.signlib .s{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;font-size:13.5px}.signlib svg{width:110px;height:110px}
+.spk{border:none;background:none;font-size:20px;padding:2px 6px;border-radius:8px}.spk:hover{background:var(--accent2)}
+.who svg{width:100%;max-width:360px;height:auto;display:block;margin:0 auto 10px}
+.cert{background:#fffdf5;color:#222;border:10px double #b48a2c;border-radius:6px;padding:36px;text-align:center;font-family:Georgia,serif}
+.cert h2{font-size:32px;color:#7a5a12}.cert .nm{font-size:34px;border-bottom:2px solid #222;display:inline-block;min-width:60%;margin:12px 0}
+.foot{text-align:center;color:var(--mute);font-size:13px;margin:6px 16px 24px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(120px);background:#fff;color:#111;font-weight:700;padding:10px 18px;border-radius:12px;transition:transform .25s;z-index:50;max-width:92vw}
+.toast.on{transform:translateX(-50%) translateY(0)}
+@media print{header,.noprint,.foot,.toast{display:none!important}body{background:#fff;color:#000}.card{border:none;background:#fff;color:#000;padding:0}table.log th,table.log td{border-color:#999}.cert{border-color:#b48a2c}}
+</style>
+</head>
+<body>
+<header>
+  <img src="../img/logo-512.png" alt="">
+  <div><h1>Illinois Permit Practice</h1><div class="sub">Learn it, practice it, pass it.</div></div>
+  <a class="home noprint" href="#/" id="homeBtn">🏠 Course</a>
+</header>
+<main id="main"></main>
+<p class="foot">Practice made from the <b>Illinois Rules of the Road 2026</b> handbook. This is not the official test, and it isn’t made by or connected to the Illinois Secretary of State. Always study the handbook too. 🔒 Your progress is saved only in this browser.</p>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="signs.js"></script>
+<script src="course.js"></script>
+<script src="diagrams.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

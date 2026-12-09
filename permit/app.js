@@ -1,0 +1,436 @@
+/* Illinois Permit Practice (asl.cool/permit), 2026-12-08.
+   Course data: window.PERMIT (course.js, built from the 2026 handbook). Signs: window.SIGNS (signs.js, our own drawings).
+   Pages (hash routes): #/ course map, #/u/<unit> lesson, #/quiz/<unit>, #/test practice test, #/review smart review, #/numbers,
+   #/shapes, #/who, #/signs, #/teen, #/log, #/bring, #/ready (certificate).
+   Smart review: every answer anywhere moves that question between boxes 0-4 (wrong = box 0, due now; right = next box,
+   due in 0/1/3/7/14 days). Three right in a row = mastered. Saved only in this browser (localStorage aslcool-permit-v1). */
+(function () {
+  'use strict';
+  var D = window.PERMIT || { units: [], bank: [], signs: {}, extras: {}, scenarios: [] };
+  var KEY = 'aslcool-permit-v1', TEST_N = 35, TEST_SIGNS = 15, PASS = 28, DAYS = [0, 1, 3, 7, 14];
+  var S = { box: {}, units: {}, tests: [], log: [], name: '' };
+  try { var sv = JSON.parse(localStorage.getItem(KEY) || '{}'); for (var k in sv) S[k] = sv[k]; } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Couldn’t save in this browser.'); } }
+  var Q = {}; D.bank.forEach(function (q) { Q[q.id] = q; });
+  var U = {}; D.units.forEach(function (u) { U[u.id] = u; });
+  var main = document.getElementById('main');
+
+  // ---------- small helpers ----------
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function md(s) {      // the lesson text format: blank line = new paragraph, "- " = bullet, **bold**
+    return String(s || '').split(/\n\s*\n/).map(function (blk) {
+      var lines = blk.split('\n'), bul = lines.every(function (l) { return /^\s*- /.test(l) || !l.trim(); });
+      var f = function (t) { return esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); };
+      if (bul) return '<ul>' + lines.filter(function (l) { return l.trim(); }).map(function (l) { return '<li>' + f(l.replace(/^\s*- /, '')) + '</li>'; }).join('') + '</ul>';
+      var out = '', items = [];
+      lines.forEach(function (l) { if (/^\s*- /.test(l)) items.push('<li>' + f(l.replace(/^\s*- /, '')) + '</li>'); else { if (items.length) { out += '<ul>' + items.join('') + '</ul>'; items = []; } out += (out && !/<\/ul>$/.test(out) ? '<br>' : '') + f(l); } });
+      return (out ? '<p>' + out + '</p>' : '') + (items.length ? '<ul>' + items.join('') + '</ul>' : '');
+    }).join('');
+  }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function toast(m) { var t = document.getElementById('toast'); t.textContent = m; t.className = 'toast on'; clearTimeout(toast.t); toast.t = setTimeout(function () { t.className = 'toast'; }, 2600); }
+  var UID = 0;
+  function uniq(svg) { var n = ++UID; return svg.replace(/id="([\w-]+)"/g, 'id="$1_' + n + '"').replace(/url\(#([\w-]+)\)/g, 'url(#$1_' + n + ')').replace(/href="#([\w-]+)"/g, 'href="#$1_' + n + '"'); }      // each drawing gets its own arrowhead ids, so a hidden sign can't take another sign's arrows with it
+  function signHtml(id) { var s = window.SIGNS && window.SIGNS[id]; return s ? uniq(s.svg()) : ''; }
+  function signName(id) { var s = D.signs[id] || (window.SIGNS && window.SIGNS[id]); return s ? s.name : id; }
+  function now() { return Date.now(); }
+  function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function pageRef(q) { return q.page ? 'Rules of the Road, page ' + esc(q.page) : ''; }
+
+  // ---------- read aloud (the browser's own voice; nothing is sent anywhere) ----------
+  var syn = window.speechSynthesis;
+  function say(text) {
+    if (!syn) return toast('This browser can’t read aloud.');
+    if (syn.speaking) { syn.cancel(); if (say.last === text) { say.last = ''; return; } }
+    say.last = text;
+    var parts = String(text).replace(/\s+/g, ' ').match(/[^.!?]+[.!?]*/g) || [text], vs = syn.getVoices().filter(function (v) { return /^en-US/i.test(v.lang); });
+    parts.forEach(function (p) { var u = new SpeechSynthesisUtterance(p.trim()); u.lang = 'en-US'; if (vs.length) u.voice = vs.filter(function (v) { return /Google US English/.test(v.name); })[0] || vs[0]; syn.speak(u); });
+  }
+  function spk(id) { return '<button class="spk noprint" title="Read aloud" aria-label="Read aloud" data-say="' + id + '">🔊</button>'; }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-say]'); if (!b) return;
+    var el = document.getElementById(b.getAttribute('data-say')); if (el) say(el.innerText);
+  });
+  window.addEventListener('hashchange', function () { if (syn) syn.cancel(); });
+
+  // ---------- memory of every question (smart review) ----------
+  function rec(id) { return S.box[id] || null; }
+  function mark(id, right) {
+    var r = S.box[id] || { b: 0, s: 0, n: 0, w: 0, due: 0 };
+    r.n++; if (right) { r.s++; r.b = Math.min(4, r.b + 1); } else { r.w++; r.s = 0; r.b = 0; }
+    r.due = now() + DAYS[r.b] * 864e5 - 36e5; S.box[id] = r; save();
+  }
+  function mastered(id) { var r = rec(id); return !!(r && r.s >= 3); }
+  function reviewPool() {
+    var t = now(), missed = [], due = [], fresh = [];
+    D.bank.forEach(function (q) { var r = rec(q.id); if (!r) fresh.push(q.id); else if (r.s < 3 && r.w > 0 && r.due <= t) missed.push(q.id); else if (r.due <= t && r.s < 3) due.push(q.id); });
+    return { missed: shuffle(missed), due: shuffle(due), fresh: shuffle(fresh) };
+  }
+  function reviewCount() { var p = reviewPool(); return p.missed.length + p.due.length; }
+
+  // ---------- unit status ----------
+  function unitQs(uid) { return D.bank.filter(function (q) { return q.unit === uid; }).map(function (q) { return q.id; }); }
+  function ustate(uid) { var u = S.units[uid] || {}; return u.best >= 80 ? 'done' : (u.read || u.best != null) ? 'learn' : 'new'; }
+  function chip(st) { return '<span class="chip ' + st + '">' + { new: 'Not started', learn: 'Learning', done: '✓ Mastered' }[st] + '</span>'; }
+
+  // ---------- readiness ----------
+  function readiness() {
+    var n = D.units.length, m = D.units.filter(function (u) { return ustate(u.id) === 'done'; }).length;
+    var last3 = S.tests.slice(-3), streak = 0; for (var i = S.tests.length - 1; i >= 0 && S.tests[i].pass; i--) streak++;
+    var qm = D.bank.filter(function (q) { return mastered(q.id); }).length;
+    var pct = Math.round(((n ? m / n : 0) * 50) + (Math.min(streak, 3) / 3 * 40) + (qm / Math.max(1, D.bank.length) * 10));
+    return { units: m, unitsN: n, streak: streak, last3: last3, qm: qm, pct: Math.min(100, pct), ready: n > 0 && m === n && streak >= 3 };
+  }
+
+  // ---------- home ----------
+  function home() {
+    var r = readiness(), rc = reviewCount();
+    var h = '<div class="card"><div class="row"><div class="grow"><h2 style="margin:0">' + (r.ready ? '🎉 You’re ready to test!' : '🚦 Ready to test?') + '</h2>' +
+      '<div class="small mute">The real test: 35 questions (15 about signs), and you need 28 right to pass.</div></div><div class="big ' + (r.ready ? 'pass' : '') + '">' + r.pct + '%</div></div>' +
+      '<div class="meter" style="margin-top:10px" aria-label="Ready ' + r.pct + '%"><i style="width:' + r.pct + '%"></i></div>' +
+      '<ul class="checks small"><li>' + (r.units === r.unitsN && r.unitsN ? '✅' : '⬜') + ' Master every unit (' + r.units + ' of ' + r.unitsN + '): score 80% or better on its quiz</li>' +
+      '<li>' + (r.streak >= 3 ? '✅' : '⬜') + ' Pass 3 practice tests in a row (' + Math.min(r.streak, 3) + ' of 3)</li>' +
+      '<li>⭐ Questions you know cold: ' + r.qm + ' of ' + D.bank.length + '</li></ul>' +
+      '<div class="row" style="margin-top:10px"><a class="btn main" href="#/test">📝 Take a practice test</a><a class="btn" href="#/review">🔁 Smart review' + (rc ? ' (' + rc + ' due)' : '') + '</a>' + (r.ready ? '<a class="btn" href="#/ready">🏅 Get my certificate</a>' : '') + '</div></div>';
+
+    h += '<div class="card"><h2>📚 Learn it: one unit at a time</h2><p class="small mute" style="margin-top:0">Each unit is a short lesson (about 5 minutes) with a quick check, then a quiz. Go in any order.</p><div class="grid">' +
+      (D.units.length ? D.units.map(function (u) {
+        var st = ustate(u.id), b = (S.units[u.id] || {}).best;
+        return '<div class="unit"><div class="t"><span class="ic">' + esc(u.icon || '📘') + '</span><span>' + esc(u.title) + '</span></div><div>' + chip(st) + (b != null ? ' <span class="small mute">Best quiz: ' + b + '%</span>' : '') + '</div>' +
+          '<div class="row"><a class="btn sm ' + (st === 'new' ? 'main' : '') + '" href="#/u/' + u.id + '">📖 ' + (st === 'new' ? 'Start' : 'Lesson') + '</a><a class="btn sm" href="#/quiz/' + u.id + '">✏️ Quiz</a></div></div>';
+      }).join('') : '<p class="mute">The lessons are being written.</p>') + '</div></div>';
+
+    var T = function (href, icon, t, d) { return '<a class="tool" href="' + href + '" style="text-decoration:none"><b>' + icon + ' ' + t + '</b><span>' + d + '</span></a>'; };
+    h += '<div class="card"><h2>🎯 Practice</h2><div class="tools">' +
+      T('#/test', '📝', 'Practice test', '35 questions, just like the real one') +
+      T('#/review', '🔁', 'Smart review', 'Questions you missed come back until you know them') +
+      T('#/shapes', '🔷', 'Sign shapes & colors', 'Learn these first: a sign’s shape tells you a lot') +
+      T('#/numbers', '🔢', 'Must-know numbers', 'Feet, ages, hours and limits people forget') +
+      T('#/who', '🚗', 'Who goes first?', 'Right-of-way puzzles with pictures') +
+      T('#/signs', '🛑', 'All the signs', 'Every sign in the handbook, with what it means') +
+      '</div></div>';
+    h += '<div class="card"><h2>🪪 Getting your permit</h2><div class="tools">' +
+      T('#/teen', '🧑‍🎓', 'Teen driver rules', 'What you can and can’t do with a permit') +
+      T('#/log', '🗒️', 'Practice driving log', 'Track your hours and print it for a parent') +
+      T('#/bring', '🎒', 'What to bring', 'Checklist for your Secretary of State visit') +
+      T('#/ready', '🏅', 'My certificate', r.ready ? 'You earned it!' : 'Unlocks when you’re ready') +
+      '</div></div>';
+    main.innerHTML = h;
+  }
+
+  // ---------- one question (used by checks, quizzes, review and the test) ----------
+  // opts: { feedback: true|false, onAnswer(right, pickIndex) }
+  function qHtml(q, pick, show, opts, num, total) {
+    var order = q._order || (q._order = (q.choices.length === 2 && /^true$/i.test(q.choices[0])) ? [0, 1] : shuffle(q.choices.map(function (c, i) { return i; })));
+    var h = '<div class="top"><span>' + (num ? 'Question ' + num + ' of ' + total : '') + '</span>' + spk('qtext') + '</div>';
+    h += (q.sign ? '<div class="qsign" aria-label="' + esc(signName(q.sign)) + '">' + signHtml(q.sign) + '</div>' : '') + '<div id="qtext"><div class="q">' + esc(q.q) + '</div>';
+    h += order.map(function (ci, k) {
+      var cls = show ? (ci === q.answer ? ' right' : ci === pick ? ' wrong' : '') : (ci === pick ? ' pick' : '');
+      return '<button class="opt' + cls + '" data-ci="' + ci + '"' + (show ? ' disabled' : '') + '><span class="l">' + 'ABC'[k] + '</span><span>' + esc(q.choices[ci]) + '</span></button>';
+    }).join('') + '</div>';
+    if (show) h += '<div class="fb ' + (pick === q.answer ? 'ok' : 'no') + '"><b>' + (pick === q.answer ? '✅ Right!' : '❌ Not quite. The answer is: ' + esc(q.choices[q.answer])) + '</b>' + (q.why ? '<div>' + esc(q.why) + '</div>' : '') +
+      (q.quote ? '<div class="src">📖 ' + pageRef(q) + ': <q>' + esc(q.quote) + '</q></div>' : q.page ? '<div class="src">📖 ' + pageRef(q) + '</div>' : '') + '</div>';
+    return h;
+  }
+
+  // A run of questions. mode: 'check' | 'quiz' | 'review' | 'test'
+  function run(ids, mode, title, done) {
+    var qs = ids.map(function (id) { var q = Q[id]; delete q._order; return q; }).filter(Boolean), i = 0, picks = [], shown = false;
+    if (!qs.length) { main.innerHTML = '<div class="card"><h2>' + esc(title) + '</h2><p>No questions here yet.</p><a class="btn" href="#/">Back</a></div>'; return; }
+    var feedback = mode !== 'test';
+    function draw() {
+      var q = qs[i];
+      main.innerHTML = '<div class="card screen"><div class="row" style="margin-bottom:6px"><h2 class="grow" style="margin:0">' + esc(title) + '</h2>' +
+        (mode === 'test' ? '<span class="small mute">No time limit. Take your time.</span>' : '') + '</div>' +
+        '<div class="meter" style="height:8px;margin-bottom:12px"><i style="width:' + Math.round(i / qs.length * 100) + '%"></i></div>' +
+        qHtml(q, picks[i], shown, {}, i + 1, qs.length) +
+        '<div class="row" style="margin-top:6px">' + (mode === 'test' ? '<button class="btn quiet" id="quit">Stop test</button>' : '<a class="btn quiet" href="#/">Stop</a>') + '<span class="grow"></span>' +
+        (feedback ? (shown ? '<button class="btn main" id="next">' + (i + 1 < qs.length ? 'Next ➜' : 'See my score') + '</button>' : '') :
+          '<button class="btn main" id="next"' + (picks[i] == null ? ' disabled' : '') + '>' + (i + 1 < qs.length ? 'Next ➜' : 'Finish test') + '</button>') + '</div></div>';
+      main.querySelectorAll('.opt').forEach(function (b) {
+        b.onclick = function () {
+          var ci = +b.getAttribute('data-ci'); picks[i] = ci;
+          if (feedback) { shown = true; mark(q.id, ci === q.answer); }
+          draw(); var n = document.getElementById('next'); if (n) n.focus();
+        };
+      });
+      var nx = document.getElementById('next'); if (nx) nx.onclick = function () {
+        if (!feedback) mark(q.id, picks[i] === q.answer);
+        shown = false; i++; if (i < qs.length) draw(); else finish();
+      };
+      var qt = document.getElementById('quit'); if (qt) qt.onclick = function () { if (confirm('Stop this practice test? It won’t count.')) location.hash = '#/'; };
+      window.scrollTo(0, 0);
+    }
+    function finish() {
+      var right = qs.filter(function (q, k) { return picks[k] === q.answer; }).length;
+      done(right, qs, picks);
+    }
+    draw();
+  }
+
+  function results(title, right, qs, picks, extraTop, again) {
+    var wrong = qs.map(function (q, k) { return { q: q, p: picks[k] }; }).filter(function (x) { return x.p !== x.q.answer; });
+    var h = '<div class="card">' + extraTop + '<div class="row noprint" style="margin-top:10px">' + again + '<a class="btn" href="#/">🏠 Course</a></div></div>';
+    if (wrong.length) {
+      h += '<div class="card"><h2>📖 Review what you missed (' + wrong.length + ')</h2><p class="small mute" style="margin-top:0">These will come back in Smart review until you know them.</p>' +
+        wrong.map(function (x) {
+          var q = x.q;
+          return '<div style="border-top:1px solid var(--line);padding:12px 0">' + (q.sign ? '<div class="qsign" style="justify-content:flex-start">' + signHtml(q.sign).replace('<svg', '<svg style="width:90px;height:90px"') + '</div>' : '') +
+            '<b>' + esc(q.q) + '</b><div class="fb no" style="margin-top:6px">' + (x.p != null ? 'You picked: ' + esc(q.choices[x.p]) + '<br>' : '') + '<b>Answer: ' + esc(q.choices[q.answer]) + '</b>' + (q.why ? '<div>' + esc(q.why) + '</div>' : '') +
+            (q.page ? '<div class="src">📖 ' + pageRef(q) + (q.quote ? ': <q>' + esc(q.quote) + '</q>' : '') + '</div>' : '') + '</div></div>';
+        }).join('') + '</div>';
+    }
+    main.innerHTML = h; window.scrollTo(0, 0);
+  }
+
+  // ---------- lessons ----------
+  function visual(v) {
+    if (!v) return '';
+    var m = /^signs?:(.+)$/.exec(v);
+    if (m) return '<div class="vis">' + m[1].split(',').map(function (id) { id = id.trim().replace(/^NEW-/, ''); var s = signHtml(id); return s ? '<div class="sg">' + s + '<div>' + esc(signName(id)) + '</div></div>' : ''; }).join('') + '</div>';
+    var d = /^diagram:(.+)$/.exec(v); if (d && window.DIAGRAMS && window.DIAGRAMS[d[1]]) return '<div class="vis who">' + window.DIAGRAMS[d[1]]() + '</div>';
+    return '';
+  }
+  function lesson(uid, n) {
+    var u = U[uid]; if (!u) return home();
+    var scr = u.screens || [], last = scr.length;
+    n = Math.max(0, Math.min(n || 0, last));
+    S.units[uid] = S.units[uid] || {};
+    if (n === last) {      // quick check: 5 of the unit's own questions
+      S.units[uid].read = true; save();
+      var pool = shuffle((u.questions || []).length ? u.questions : unitQs(uid)).slice(0, 5);
+      return run(pool, 'check', u.icon + ' ' + u.title + ': quick check', function (right, qs, picks) {
+        results('', right, qs, picks, '<h2>' + (right >= qs.length - 1 ? '🌟' : '👍') + ' Quick check: ' + right + ' of ' + qs.length + '</h2><p>' + (right >= qs.length - 1 ? 'Great! Now take the unit quiz to master it.' : 'Look back at the lesson, or take the quiz: the questions you missed will come back in Smart review.') + '</p>',
+          '<a class="btn main" href="#/quiz/' + uid + '">✏️ Unit quiz</a><a class="btn" href="#/u/' + uid + '">📖 Lesson again</a>');
+      });
+    }
+    var s = scr[n];
+    main.innerHTML = '<div class="card screen"><div class="top"><span>' + esc(u.icon || '') + ' ' + esc(u.title) + ' · ' + (n + 1) + ' of ' + last + '</span>' + spk('lsn') + '</div>' +
+      '<div id="lsn">' + (n === 0 && u.intro ? '<p class="mute">' + esc(u.intro) + '</p>' : '') + '<h2>' + esc(s.title) + '</h2>' + visual(s.visual) + '<div class="body">' + md(s.body) + '</div>' +
+      (s.remember ? '<div class="remember">🧠 Remember: ' + esc(s.remember) + '</div>' : '') + '</div>' +
+      (s.page ? '<div class="src">📖 Rules of the Road, page ' + esc(s.page) + '</div>' : '') +
+      '<div class="dots" aria-hidden="true">' + scr.map(function (x, k) { return '<i class="' + (k <= n ? 'on' : '') + '"></i>'; }).join('') + '<i></i></div>' +
+      '<div class="row"><a class="btn" href="#/u/' + uid + '/' + (n - 1) + '"' + (n ? '' : ' style="visibility:hidden"') + '>⬅ Back</a><span class="grow"></span><a class="btn main" href="#/u/' + uid + '/' + (n + 1) + '">' + (n + 1 < last ? 'Next ➜' : '✅ Quick check') + '</a></div></div>';
+    window.scrollTo(0, 0);
+  }
+  function quiz(uid) {
+    var u = U[uid]; if (!u) return home();
+    var all = unitQs(uid), pool = shuffle(all.filter(function (id) { return !mastered(id); })).concat(shuffle(all.filter(mastered))).slice(0, 15);
+    run(shuffle(pool), 'quiz', u.icon + ' ' + u.title + ': quiz', function (right, qs, picks) {
+      var pct = Math.round(right / qs.length * 100), su = S.units[uid] = S.units[uid] || {};
+      var first = !(su.best >= 80); su.best = Math.max(su.best || 0, pct); save();
+      results('', right, qs, picks, '<h2>' + (pct >= 80 ? '🏆 ' : '') + right + ' of ' + qs.length + ' (' + pct + '%)</h2><p>' + (pct >= 80 ? (first ? '<b>Unit mastered!</b> ' : '') + 'Nice work.' : 'You need 80% to master this unit. Review the lesson and try again: the quiz picks the questions you don’t know yet.') + '</p>',
+        '<a class="btn ' + (pct >= 80 ? '' : 'main') + '" href="#/quiz/' + uid + '?' + now() + '">🔄 Quiz again</a><a class="btn" href="#/u/' + uid + '">📖 Lesson</a>');
+    });
+  }
+
+  // ---------- practice test: 35 = 15 signs + 20 rules, 28 to pass ----------
+  function test() {
+    var pickSome = function (list, n) {      // missed and unseen questions first, then the rest
+      var a = shuffle(list.filter(function (q) { var r = rec(q.id); return !r || r.s < 3; })), b = shuffle(list.filter(function (q) { return mastered(q.id); }));
+      return a.concat(b).slice(0, n);
+    };
+    var signs = pickSome(D.bank.filter(function (q) { return q.kind === 'sign'; }), TEST_SIGNS);
+    var rules = pickSome(D.bank.filter(function (q) { return q.kind !== 'sign'; }), TEST_N - signs.length);
+    main.innerHTML = '<div class="card"><h2>📝 Practice test</h2><ul><li><b>35 questions:</b> ' + signs.length + ' about signs, ' + rules.length + ' about the rules of the road.</li><li>You need <b>28 right</b> to pass (80%).</li><li>Like the real test, you won’t see right or wrong until the end.</li><li>No time limit.</li><li>🔊 Tap the speaker to hear a question. On the real test, you can ask for the test to be read to you.</li></ul>' +
+      '<div class="row"><button class="btn main" id="go">Start the test</button><a class="btn quiet" href="#/">Not now</a></div></div>';
+    document.getElementById('go').onclick = function () {
+      run(signs.concat(rules).map(function (q) { return q.id; }), 'test', 'Practice test', function (right, qs, picks) {
+        var pass = right >= PASS; S.tests.push({ d: today(), r: right, n: qs.length, pass: pass }); save();
+        var r = readiness(), su = {};
+        qs.forEach(function (q, k) { if (q.kind !== 'sign' && picks[k] !== q.answer && q.unit) su[q.unit] = (su[q.unit] || 0) + 1; });
+        var weak = Object.keys(su).sort(function (a, b) { return su[b] - su[a]; }).slice(0, 3).filter(function (id) { return U[id]; });
+        var sr = qs.filter(function (q, k) { return q.kind === 'sign' && picks[k] === q.answer; }).length;
+        results('', right, qs, picks, '<div class="row"><div class="grow"><h2 class="' + (pass ? 'pass' : 'fail') + '">' + (pass ? '✅ PASS' : '❌ Not yet') + '</h2><div>You got <b>' + right + ' of ' + qs.length + '</b> right. You need 28 to pass.</div>' +
+          '<div class="small mute">Signs: ' + sr + ' of ' + TEST_SIGNS + ' · Rules: ' + (right - sr) + ' of ' + (qs.length - TEST_SIGNS) + '</div></div><div class="big ' + (pass ? 'pass' : 'fail') + '">' + Math.round(right / qs.length * 100) + '%</div></div>' +
+          '<p>' + (pass ? (r.streak >= 3 ? '🎉 That’s 3 passes in a row!' : 'Passes in a row: <b>' + r.streak + ' of 3</b>.') : 'Keep going: every test makes the real one easier.') + '</p>' +
+          (weak.length ? '<p>📚 Study these units next: ' + weak.map(function (id) { return '<a href="#/u/' + id + '">' + esc(U[id].title) + '</a>'; }).join(', ') + '</p>' : ''),
+          '<a class="btn main" href="#/test?' + now() + '">📝 Another test</a><a class="btn" href="#/review">🔁 Smart review</a>');
+      });
+    };
+  }
+
+  // ---------- smart review ----------
+  function review() {
+    var p = reviewPool(), ids = p.missed.concat(p.due).slice(0, 10), extra = 0;
+    if (ids.length < 10) { extra = 10 - ids.length; ids = ids.concat(p.fresh.slice(0, extra)); }
+    if (!ids.length) { main.innerHTML = '<div class="card"><h2>🔁 Smart review</h2><p>🎉 Nothing is due right now. You know every question you’ve seen. Come back tomorrow, or take a practice test.</p><a class="btn main" href="#/test">📝 Practice test</a> <a class="btn" href="#/">🏠 Course</a></div>'; return; }
+    run(ids, 'review', '🔁 Smart review', function (right, qs, picks) {
+      var left = reviewCount();
+      results('', right, qs, picks, '<h2>🔁 ' + right + ' of ' + qs.length + '</h2><p>' + (left ? left + ' question' + (left > 1 ? 's are' : ' is') + ' still due.' : 'All caught up for now!') + ' A question you get right comes back later (1 day, then 3, then a week) so you remember it on test day.</p>',
+        left ? '<a class="btn main" href="#/review?' + now() + '">🔁 Keep going</a>' : '<a class="btn main" href="#/test">📝 Practice test</a>');
+    });
+  }
+
+  // ---------- must-know numbers (flash cards, you grade yourself) ----------
+  function numbers() {
+    var cards = []; D.units.forEach(function (u) { (u.numbers || []).forEach(function (c, k) { cards.push({ id: 'num-' + u.id + '-' + k, q: c.q, a: c.a, page: c.page, unit: u.title }); }); });
+    if (!cards.length) { main.innerHTML = '<div class="card"><h2>🔢 Must-know numbers</h2><p>The numbers come with the lessons. Check back soon.</p><a class="btn" href="#/">🏠 Course</a></div>'; return; }
+    var t = now(), deck = shuffle(cards.filter(function (c) { var r = rec(c.id); return !r || r.due <= t; })).slice(0, 12), i = 0, open = false, got = 0;
+    if (!deck.length) deck = shuffle(cards).slice(0, 12);
+    function draw() {
+      if (i >= deck.length) { main.innerHTML = '<div class="card"><h2>🔢 Done: ' + got + ' of ' + deck.length + '</h2><p>The ones you didn’t know will come back sooner.</p><a class="btn main" href="#/numbers?' + now() + '">Another round</a> <a class="btn" href="#/">🏠 Course</a></div>'; return; }
+      var c = deck[i];
+      main.innerHTML = '<div class="card"><div class="top"><span>🔢 Must-know numbers · ' + (i + 1) + ' of ' + deck.length + ' · ' + esc(c.unit) + '</span>' + spk('card') + '</div>' +
+        '<div class="flip" id="card"><div>' + esc(c.q) + '</div>' + (open ? '<div class="a">' + esc(c.a) + '</div>' : '') + '</div>' +
+        (open ? '<div class="src" style="text-align:center">📖 Rules of the Road, page ' + esc(c.page) + '</div><div class="row" style="justify-content:center;margin-top:12px"><button class="btn" id="no">🤔 Didn’t know it</button><button class="btn main" id="yes">✅ Knew it</button></div>' :
+          '<div class="row" style="justify-content:center"><button class="btn main" id="show">Show the answer</button></div>') + '</div>';
+      var b = function (id, f) { var e = document.getElementById(id); if (e) { e.onclick = f; } };
+      b('show', function () { open = true; draw(); document.getElementById('yes').focus(); });
+      b('yes', function () { mark(c.id, true); got++; i++; open = false; draw(); });
+      b('no', function () { mark(c.id, false); i++; open = false; draw(); });
+    }
+    draw();
+  }
+
+  // ---------- sign shapes and colors ----------
+  function shapes() {
+    var items = Object.keys(D.signs).filter(function (id) { var g = D.signs[id].group; return (g === 'shapes' || g === 'colors') && window.SIGNS[id]; }).map(function (id) { return { id: id, name: D.signs[id].name, meaning: D.signs[id].meaning, g: D.signs[id].group, page: D.signs[id].page }; });
+    if (items.length < 3) { main.innerHTML = '<div class="card"><h2>🔷 Shapes & colors</h2><p>Coming soon.</p><a class="btn" href="#/">🏠 Course</a></div>'; return; }
+    var learn = function () {
+      main.innerHTML = '<div class="card"><h2>🔷 Sign shapes & colors</h2><p>Before you learn single signs, learn these. A sign’s <b>shape</b> and <b>color</b> tell you what kind of sign it is, even from far away.</p>' +
+        ['shapes', 'colors'].map(function (g) { return '<h3 style="margin-top:14px">' + (g === 'shapes' ? 'Shapes' : 'Colors') + '</h3><div class="signlib">' + items.filter(function (x) { return x.g === g; }).map(function (x) { return '<div class="s">' + signHtml(x.id) + '<b style="display:block">' + esc(x.name) + '</b>' + esc(x.meaning) + '</div>'; }).join('') + '</div>'; }).join('') +
+        '<div class="src">📖 Rules of the Road, pages 63-64</div><div class="row" style="margin-top:12px"><button class="btn main" id="play">🎮 Play the matching game</button><a class="btn" href="#/">🏠 Course</a></div></div>';
+      document.getElementById('play').onclick = game;
+    };
+    var game = function () {
+      var deck = shuffle(items), i = 0, right = 0, picked = null;
+      var draw = function () {
+        if (i >= deck.length) { main.innerHTML = '<div class="card"><h2>🔷 ' + right + ' of ' + deck.length + '</h2><p>' + (right === deck.length ? '🎉 Perfect! You know your shapes and colors.' : 'Play again until you get them all.') + '</p><button class="btn main" id="again">Play again</button> <a class="btn" href="#/">🏠 Course</a></div>'; document.getElementById('again').onclick = game; return; }
+        var x = deck[i], opts = shuffle([x].concat(shuffle(items.filter(function (y) { return y.id !== x.id && y.meaning !== x.meaning; })).slice(0, 2)));
+        main.innerHTML = '<div class="card"><div class="top"><span>🔷 ' + (i + 1) + ' of ' + deck.length + '</span><span>⭐ ' + right + '</span></div><div class="qsign">' + signHtml(x.id) + '</div><div class="q">What does a sign ' + (x.g === 'shapes' ? 'shaped like this' : 'in this color') + ' mean?</div>' +
+          opts.map(function (o, k) { var cls = picked == null ? '' : o.id === x.id ? ' right' : o.id === picked ? ' wrong' : ''; return '<button class="opt' + cls + '" data-id="' + o.id + '"' + (picked != null ? ' disabled' : '') + '><span class="l">' + 'ABC'[k] + '</span><span>' + esc(o.meaning) + '</span></button>'; }).join('') +
+          (picked != null ? '<div class="fb ' + (picked === x.id ? 'ok' : 'no') + '"><b>' + esc(x.name) + ':</b> ' + esc(x.meaning) + '</div><button class="btn main" id="nx">Next ➜</button>' : '') + '</div>';
+        main.querySelectorAll('.opt').forEach(function (b) { b.onclick = function () { picked = b.getAttribute('data-id'); if (picked === x.id) right++; draw(); document.getElementById('nx').focus(); }; });
+        var n = document.getElementById('nx'); if (n) n.onclick = function () { picked = null; i++; draw(); };
+      };
+      draw();
+    };
+    learn();
+  }
+
+  // ---------- all the signs ----------
+  function signLib() {
+    var cats = {}, order = ['regulatory', 'warning', 'school', 'work zone', 'railroad', 'guide', 'service', 'signal', 'marking'];
+    Object.keys(D.signs).forEach(function (id) { var s = D.signs[id]; if (s.group || !window.SIGNS[id]) return; (cats[s.category] = cats[s.category] || []).push(id); });
+    var names = { regulatory: 'Regulatory signs: rules you must obey', warning: 'Warning signs: what’s ahead', school: 'School signs', 'work zone': 'Work zone signs and devices', railroad: 'Railroad crossings', guide: 'Guide signs', service: 'Service signs', signal: 'Traffic signals', marking: 'Pavement markings' };
+    var keys = Object.keys(cats).sort(function (a, b) { return (order.indexOf(a) + 99) % 99 - (order.indexOf(b) + 99) % 99; });
+    main.innerHTML = '<div class="card"><h2>🛑 All the signs</h2><p class="small mute" style="margin-top:0">Every sign, signal and marking pictured in the handbook (our own drawings). <a href="#/shapes">Learn the shapes and colors first.</a></p>' +
+      keys.map(function (c) { return '<h3 style="margin-top:16px">' + esc(names[c] || c) + '</h3><div class="signlib">' + cats[c].map(function (id) { var s = D.signs[id]; return '<div class="s">' + signHtml(id) + '<b style="display:block">' + esc(s.name) + '</b>' + esc(s.meaning || '') + '</div>'; }).join('') + '</div>'; }).join('') +
+      '<div class="row" style="margin-top:14px"><a class="btn main" href="#/quiz/signs">✏️ Signs quiz</a><a class="btn" href="#/">🏠 Course</a></div></div>';
+  }
+
+  // ---------- who goes first? (top-down pictures) ----------
+  var DIR = { north: [150, 30, 180], south: [150, 270, 0], east: [270, 150, 270], west: [30, 150, 90] };      // where a car coming FROM that side sits, and its heading (deg, 0 = driving north)
+  function scene(sc) {
+    var g = '<svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Intersection picture">' + '<rect width="300" height="300" fill="#3b6b3a"/>';
+    var tee = sc.setup === 't-intersection', round = sc.setup === 'roundabout';
+    g += '<rect x="110" y="' + (tee ? 110 : 0) + '" width="80" height="' + (tee ? 190 : 300) + '" fill="#4a4d57"/><rect x="0" y="110" width="300" height="80" fill="#4a4d57"/>';
+    if (round) g += '<circle cx="150" cy="150" r="62" fill="#4a4d57"/><circle cx="150" cy="150" r="26" fill="#3b6b3a" stroke="#ddd" stroke-width="2"/>';
+    else {
+      g += '<line x1="150" y1="' + (tee ? 190 : 0) + '" x2="150" y2="110" stroke="#f5c537" stroke-width="3" stroke-dasharray="' + (tee ? '0' : '12 9') + '"/><line x1="150" y1="190" x2="150" y2="300" stroke="#f5c537" stroke-width="3" stroke-dasharray="12 9"/>';
+      g += '<line x1="0" y1="150" x2="110" y2="150" stroke="#f5c537" stroke-width="3" stroke-dasharray="12 9"/><line x1="190" y1="150" x2="300" y2="150" stroke="#f5c537" stroke-width="3" stroke-dasharray="12 9"/>';
+    }
+    if (sc.setup === 'four-way-stop') [[96, 206], [204, 96], [96, 96], [204, 206]].forEach(function (p) { g += '<polygon points="' + oct(p[0], p[1], 11) + '" fill="#c8102e" stroke="#fff" stroke-width="1.5"/>'; });
+    if (sc.setup === 'pedestrian-crosswalk' || (sc.pedestrians || []).length) [[110, 92, 80, 14], [110, 194, 80, 14], [92, 110, 14, 80], [194, 110, 14, 80]].forEach(function (r) { for (var k = 0; k < 5; k++) g += r[2] > r[3] ? '<rect x="' + (r[0] + 4 + k * 16) + '" y="' + r[1] + '" width="8" height="' + r[3] + '" fill="#eee"/>' : '<rect x="' + r[0] + '" y="' + (r[1] + 4 + k * 16) + '" width="' + r[2] + '" height="8" fill="#eee"/>'; });
+    var colors = ['#4ab0f5', '#f2668b', '#f5c537', '#a685f2', '#3ecf8e'];
+    (sc.cars || []).forEach(function (c, k) {
+      var d = DIR[c.from] || DIR.south, x = d[0], y = d[1], rot = d[2];
+      if (c.from === 'south') x += 20; if (c.from === 'north') x -= 20; if (c.from === 'east') y -= 20; if (c.from === 'west') y += 20;      // drive on the right
+      if (round) { x = 150 + (x - 150) * 1.15; y = 150 + (y - 150) * 1.15; }
+      var big = /bus|truck|ambulance|fire|police|emergency/i.test(c.note || ''), w = 22, h = big ? 50 : 36, col = /bus/i.test(c.note || '') ? '#f5c537' : /ambulance|fire|police|emergency/i.test(c.note || '') ? '#fff' : colors[k % colors.length];
+      var turn = c.to === 'turn-left' ? 'M0,-' + (h / 2 + 4) + ' q0,-20 -20,-20' : c.to === 'turn-right' ? 'M0,-' + (h / 2 + 4) + ' q0,-20 20,-20' : 'M0,-' + (h / 2 + 4) + ' l0,-26';
+      g += '<g transform="translate(' + x + ',' + y + ') rotate(' + rot + ')"><path d="' + turn + '" fill="none" stroke="#fff" stroke-width="3" marker-end="url(#ah)"/>' +
+        '<rect x="' + (-w / 2) + '" y="' + (-h / 2) + '" width="' + w + '" height="' + h + '" rx="5" fill="' + col + '" stroke="#111" stroke-width="1.5"/>' +
+        (/ambulance|fire|police|emergency/i.test(c.note || '') ? '<rect x="-8" y="' + (-h / 2 + 4) + '" width="7" height="5" fill="#e00"/><rect x="1" y="' + (-h / 2 + 4) + '" width="7" height="5" fill="#06f"/>' : '') +
+        '<text x="0" y="5" text-anchor="middle" font-family="Arial" font-weight="900" font-size="15" fill="#111" transform="rotate(' + (-rot) + ')">' + esc(c.id) + '</text></g>';
+    });
+    (sc.pedestrians || []).forEach(function (p) {
+      var pos = { north: [150, 99], south: [150, 201], east: [201, 150], west: [99, 150] }[(String(p.at).match(/north|south|east|west/) || ['south'])[0]];
+      g += '<circle cx="' + pos[0] + '" cy="' + pos[1] + '" r="8" fill="#ffb347" stroke="#111"/><text x="' + pos[0] + '" y="' + (pos[1] + 4) + '" text-anchor="middle" font-size="10">🚶</text>';
+    });
+    g += '<defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#fff"/></marker></defs>';
+    g += '<text x="150" y="14" text-anchor="middle" font-family="Arial" font-size="11" fill="#fff" font-weight="700">N</text></svg>';
+    return uniq(g);
+  }
+  function oct(cx, cy, r) { var a = []; for (var i = 0; i < 8; i++) { var t = Math.PI / 8 + i * Math.PI / 4; a.push((cx + r * Math.cos(t)).toFixed(1) + ',' + (cy + r * Math.sin(t)).toFixed(1)); } return a.join(' '); }
+  function who() {
+    var list = shuffle(D.scenarios || []), i = 0, right = 0, pick = null;
+    if (!list.length) { main.innerHTML = '<div class="card"><h2>🚗 Who goes first?</h2><p>Coming soon.</p><a class="btn" href="#/">🏠 Course</a></div>'; return; }
+    function draw() {
+      if (i >= list.length) { main.innerHTML = '<div class="card"><h2>🚗 ' + right + ' of ' + list.length + '</h2><p>Right-of-way is one of the hardest parts of the test. Play again until you get them all.</p><a class="btn main" href="#/who?' + now() + '">Play again</a> <a class="btn" href="#/u/right-of-way">📖 Right-of-way lesson</a></div>'; return; }
+      var sc = list[i], arr = (sc.cars || []).map(function (c) { return c.arrived; }).filter(function (v, k, a) { return v && a.indexOf(v) === k; }).length > 1, tie = !arr && (sc.cars || []).length > 1 && (sc.cars || []).every(function (c) { return c.arrived && c.arrived === sc.cars[0].arrived; }) && /stop|uncontrolled/.test(sc.setup), notes = (sc.cars || []).map(function (c) { return '<li><b>Car ' + esc(c.id) + '</b>' + (arr && c.arrived ? ' got there ' + ['', 'first', 'second', 'third', 'fourth'][c.arrived] : '') + (c.note ? (arr && c.arrived ? ', ' : ' ') + esc(c.note) : '') + (c.to ? ' · wants to ' + esc(String(c.to).replace('turn-', 'turn ').replace(/^(north|south|east|west)$/, 'go $1')) : '') + '</li>'; }).join('');
+      main.innerHTML = '<div class="card who"><div class="top"><span>🚗 Who goes first? · ' + (i + 1) + ' of ' + list.length + '</span>' + spk('wq') + '</div>' + scene(sc) +
+        '<div id="wq">' + (notes ? '<ul class="small">' + notes + (tie ? '<li>They got there <b>at the same time</b>.</li>' : '') + '</ul>' : '') + '<div class="q">' + esc(sc.q) + '</div>' +
+        sc.choices.map(function (c, k) { var cls = pick == null ? '' : k === sc.answer ? ' right' : k === pick ? ' wrong' : ''; return '<button class="opt' + cls + '" data-k="' + k + '"' + (pick != null ? ' disabled' : '') + '><span class="l">' + 'ABC'[k] + '</span><span>' + esc(c) + '</span></button>'; }).join('') + '</div>' +
+        (pick != null ? '<div class="fb ' + (pick === sc.answer ? 'ok' : 'no') + '"><b>' + (pick === sc.answer ? '✅ Right!' : '❌ The answer is ' + esc(sc.choices[sc.answer])) + '</b><div>' + esc(sc.why) + '</div>' + (sc.page ? '<div class="src">📖 Rules of the Road, page ' + esc(sc.page) + (sc.quote ? ': <q>' + esc(sc.quote) + '</q>' : '') + '</div>' : '') + '</div><button class="btn main" id="nx">Next ➜</button>' : '') + '</div>';
+      main.querySelectorAll('.opt').forEach(function (b) { b.onclick = function () { pick = +b.getAttribute('data-k'); if (pick === sc.answer) right++; mark(sc.id, pick === sc.answer); draw(); document.getElementById('nx').focus(); }; });
+      var n = document.getElementById('nx'); if (n) n.onclick = function () { pick = null; i++; draw(); };
+      window.scrollTo(0, 0);
+    }
+    draw();
+  }
+
+  // ---------- teen driver rules, practice log, what to bring ----------
+  function teen() {
+    var t = (D.extras || {}).teenRules || [];
+    main.innerHTML = '<div class="card"><div class="top"><h2 style="margin:0">🧑‍🎓 Teen driver rules</h2>' + spk('tr') + '</div><p class="small mute">Illinois uses <b>graduated licensing</b>: you earn more freedom step by step. These are the rules from the handbook.</p><div id="tr">' +
+      (t.length ? t.map(function (r) { return '<div style="border-top:1px solid var(--line);padding:10px 0"><b>' + esc(r.rule) + '</b>' + (r.detail ? '<div>' + esc(r.detail) + '</div>' : '') + (r.page ? '<div class="src">📖 page ' + esc(r.page) + '</div>' : '') + '</div>'; }).join('') : '<p>Coming soon.</p>') +
+      '</div><div class="row" style="margin-top:12px"><a class="btn main" href="#/u/teen-drivers">📖 Teen drivers lesson</a><a class="btn" href="#/log">🗒️ Practice log</a><a class="btn" href="#/">🏠 Course</a></div></div>';
+  }
+  function logPage() {
+    var pl = (D.extras || {}).practiceLog || {}, goal = +pl.totalHours || 50, nightGoal = +pl.nightHours || 10;
+    var tot = S.log.reduce(function (a, e) { return a + (+e.min || 0); }, 0) / 60, night = S.log.filter(function (e) { return e.night; }).reduce(function (a, e) { return a + (+e.min || 0); }, 0) / 60;
+    var f1 = function (n) { return (Math.round(n * 10) / 10).toString(); };
+    main.innerHTML = '<div class="card"><h2>🗒️ Practice driving log</h2><p class="small mute" style="margin-top:0">' + (pl.totalHours ? 'You need <b>' + goal + ' hours</b> of practice with a supervising adult, and <b>' + nightGoal + '</b> of them at night (Rules of the Road, page ' + esc(pl.page || '') + ').' : '') +
+      (pl.otherRequirements && pl.otherRequirements.length ? ' ' + pl.otherRequirements.map(esc).join(' ') : '') + ' Your parent or guardian has to certify your hours, so print this for them.</p>' +
+      '<div class="row"><div class="grow"><b>' + f1(tot) + ' of ' + goal + ' hours</b><div class="meter"><i style="width:' + Math.min(100, tot / goal * 100) + '%"></i></div></div><div class="grow"><b>🌙 ' + f1(night) + ' of ' + nightGoal + ' night hours</b><div class="meter"><i style="width:' + Math.min(100, night / nightGoal * 100) + '%"></i></div></div></div>' +
+      '<div class="row noprint" style="margin-top:14px"><input type="date" class="in" id="ld" value="' + today() + '" max="' + today() + '"><input type="number" class="in" id="lm" min="5" max="600" step="5" placeholder="Minutes" style="width:110px"><label class="row small" style="gap:4px"><input type="checkbox" id="ln"> 🌙 Night</label><input type="text" class="in grow" id="lw" maxlength="60" placeholder="What you practiced (parking, highway, rain…)"><input type="text" class="in" id="ls" maxlength="30" placeholder="Adult’s first name" style="width:160px"><button class="btn main" id="ladd">Add drive</button></div>' +
+      '<table class="log" style="margin-top:12px"><thead><tr><th>Date</th><th>Time</th><th>Night</th><th>What you practiced</th><th>Supervising adult</th><th class="noprint"></th></tr></thead><tbody>' +
+      S.log.map(function (e, k) { return '<tr><td>' + esc(e.d) + '</td><td>' + esc(e.min) + ' min</td><td>' + (e.night ? '🌙' : '') + '</td><td>' + esc(e.what) + '</td><td>' + esc(e.who) + '</td><td class="noprint"><button class="btn quiet sm" data-del="' + k + '" aria-label="Delete this drive">✕</button></td></tr>'; }).reverse().join('') + '</tbody></table>' +
+      '<p style="margin-top:24px">Parent or guardian signature: ________________________________ Date: ____________</p>' +
+      '<div class="row noprint"><button class="btn" onclick="window.print()">🖨️ Print the log</button><a class="btn" href="#/">🏠 Course</a></div></div>';
+    document.getElementById('ladd').onclick = function () {
+      var m = Math.round(+document.getElementById('lm').value); if (!(m > 0)) return alert('How many minutes did you drive?');
+      S.log.push({ d: document.getElementById('ld').value, min: m, night: document.getElementById('ln').checked, what: document.getElementById('lw').value.trim(), who: document.getElementById('ls').value.trim() });
+      S.log.sort(function (a, b) { return a.d < b.d ? -1 : 1; }); save(); logPage(); toast('Drive added.');
+    };
+    main.querySelectorAll('[data-del]').forEach(function (b) { b.onclick = function () { if (confirm('Delete this drive?')) { S.log.splice(+b.getAttribute('data-del'), 1); save(); logPage(); } }; });
+  }
+  function bring() {
+    var b = (D.extras || {}).bring || [], k = 'bring-checks', ck = {}; try { ck = JSON.parse(localStorage.getItem(KEY + '-bring') || '{}'); } catch (e) {}
+    main.innerHTML = '<div class="card"><h2>🎒 What to bring</h2><p class="small mute" style="margin-top:0">From the handbook. Check your Secretary of State facility’s website before you go, in case anything has changed.</p>' +
+      (b.length ? b.map(function (x, i) { return '<label style="display:flex;gap:10px;border-top:1px solid var(--line);padding:10px 0;cursor:pointer"><input type="checkbox" data-i="' + i + '" style="width:22px;height:22px"' + (ck[i] ? ' checked' : '') + '><span><b>' + esc(x.item) + '</b>' + (x.detail ? '<br><span class="small">' + esc(x.detail) + '</span>' : '') + (x.page ? '<br><span class="src">📖 page ' + esc(x.page) + '</span>' : '') + '</span></label>'; }).join('') : '<p>Coming soon.</p>') +
+      '<div class="row" style="margin-top:12px"><button class="btn noprint" onclick="window.print()">🖨️ Print</button><a class="btn" href="#/">🏠 Course</a></div></div>';
+    main.querySelectorAll('[data-i]').forEach(function (c) { c.onchange = function () { ck[c.getAttribute('data-i')] = c.checked; localStorage.setItem(KEY + '-bring', JSON.stringify(ck)); }; });
+    void k;
+  }
+
+  // ---------- certificate ----------
+  function ready() {
+    var r = readiness();
+    if (!r.ready) {
+      main.innerHTML = '<div class="card"><h2>🏅 Your “I’m ready” certificate</h2><p>It unlocks when you:</p><ul class="checks"><li>' + (r.units === r.unitsN && r.unitsN ? '✅' : '⬜') + ' Master every unit (' + r.units + ' of ' + r.unitsN + ')</li><li>' + (r.streak >= 3 ? '✅' : '⬜') + ' Pass 3 practice tests in a row (' + Math.min(r.streak, 3) + ' of 3)</li></ul><a class="btn main" href="#/">🏠 Keep going</a></div>';
+      return;
+    }
+    var best = S.tests.slice(-3).map(function (t) { return t.r; });
+    main.innerHTML = '<div class="card noprint"><div class="row"><input type="text" class="in grow" id="nm" maxlength="40" placeholder="Your name for the certificate" value="' + esc(S.name) + '"><button class="btn main" onclick="window.print()">🖨️ Print</button><a class="btn" href="#/">🏠 Course</a></div></div>' +
+      '<div class="cert"><div style="font-size:40px">🏅</div><h2>Ready for the Road</h2><div>This certifies that</div><div class="nm" id="cn">' + esc(S.name || ' ') + '</div>' +
+      '<div>mastered all ' + r.unitsN + ' units of the <i>Illinois Rules of the Road</i> course<br>and passed 3 practice tests in a row (' + best.join(', ') + ' out of 35).</div><div style="margin-top:18px;font-size:14px">' + new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) + ' · asl.cool</div>' +
+      '<div style="margin-top:10px;font-size:12px;color:#666">Practice course only. The official test is given by the Illinois Secretary of State.</div></div>';
+    document.getElementById('nm').oninput = function () { S.name = this.value; save(); document.getElementById('cn').textContent = this.value || ' '; };
+  }
+
+  // ---------- router ----------
+  function route() {
+    var h = location.hash.replace(/\?.*$/, ''), m;
+    document.getElementById('homeBtn').style.visibility = (h === '' || h === '#/' || h === '#') ? 'hidden' : 'visible';
+    if ((m = /^#\/u\/([\w-]+)(?:\/(\d+))?/.exec(h))) return lesson(m[1], +(m[2] || 0));
+    if ((m = /^#\/quiz\/([\w-]+)/.exec(h))) return quiz(m[1]);
+    var pages = { '#/test': test, '#/review': review, '#/numbers': numbers, '#/shapes': shapes, '#/who': who, '#/signs': signLib, '#/teen': teen, '#/log': logPage, '#/bring': bring, '#/ready': ready };
+    (pages[h] || home)(); window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', route);
+  route();
+  window.permitTest = { S: S, D: D, readiness: readiness, mark: mark, reviewPool: reviewPool, scene: scene };
+})();
