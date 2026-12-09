@@ -138,6 +138,46 @@
     return '<div class="bridge"><span class="bx' + on('g') + '">grams</span><span class="barrow">÷ molar mass →<br>← × molar mass</span><span class="bx' + on('mol') + '">moles</span></div>';
   }
   /* ---------- molarity ---------- */
+  /* molarity, acted out: each tank holds exactly 1 L; dots are moles of solute (one dot = u mol). Under 1 L, the
+     solution is topped up to a full liter at the SAME strength (new dots join as the level rises); over 1 L, we
+     look at just one liter. Either way: count the moles in ONE liter = the molarity. 8 s loop. */
+  function literPic(f, mol, L, molar) {
+    var W = 320, H = 236, D = 8, bw = 118, bh = 130, top = 44, nb = Math.max(1, Math.ceil(L - 1e-9)), h = '', seed = Math.round(mol * 977 + L * 131);
+    var u = [0.01, 0.02, 0.025, 0.05, 0.1, 0.2, 0.25, 0.5].filter(function (x) { return molar / x <= 30 && Math.max(L, 1) * molar / x <= 60; })[0] || 0.5;
+    function rnd() { seed++; var v = Math.sin(seed * 12.9898 + 1.3) * 43758.5453; return v - Math.floor(v); }
+    function k(t) { return (Math.max(0, Math.min(D, t)) / D).toFixed(4); }
+    function an(attr, vals, ts) { return '<animate attributeName="' + attr + '" values="' + vals.map(function (v) { return typeof v === 'number' ? v.toFixed(1) : v; }).join(';') + '" keyTimes="' + ts.map(k).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/>'; }
+    var gx = nb === 1 ? W / 2 - bw / 2 : W / 2 - bw - 8, t1 = 2.6, t2 = 4.6, perL = Math.round(molar / u), fU = f.replace(/\d/g, function (d) { return '₀₁₂₃₄₅₆₇₈₉'[d]; });
+    function dots(x, y0, y1, n, appear) {
+      var out = '', cols = Math.max(1, Math.round(Math.sqrt(n * (bw - 12) / Math.max(8, y1 - y0)))), rows = Math.ceil(n / cols);
+      for (var i = 0; i < n; i++) {
+        var c = i % cols, r = Math.floor(i / cols), dx = x + 6 + (c + 0.2 + rnd() * 0.6) * (bw - 12) / cols, dy = y1 - 5 - (r + 0.2 + rnd() * 0.6) * (y1 - y0 - 8) / rows;
+        out += '<circle cx="' + dx.toFixed(1) + '" cy="' + dy.toFixed(1) + '" r="4" fill="#f5c537" stroke="#14162b" stroke-width="1"' + (appear ? ' opacity="0">' + appear(dy) + '</circle>' : '/>');
+      }
+      return out;
+    }
+    if (L < 1) {
+      var yL = top + bh - bh * L;
+      h += '<rect x="' + gx + '" width="' + bw + '" fill="#38bdf8" fill-opacity=".28" y="' + yL.toFixed(1) + '" height="' + (bh * L).toFixed(1) + '">' + an('y', [yL, yL, top, top, yL], [0, t1, t2, D - 0.4, D]) + an('height', [bh * L, bh * L, bh, bh, bh * L], [0, t1, t2, D - 0.4, D]) + '</rect>';
+      var n0 = Math.max(1, Math.round(perL * L));
+      h += dots(gx, yL, top + bh, n0);
+      h += dots(gx, top, yL, perL - n0, function (dy) { var ta = t1 + (t2 - t1) * (top + bh - dy - bh * L) / (bh * (1 - L)); return an('opacity', [0, 0, 1, 1, 0, 0], [0, ta, ta + 0.15, D - 0.4, D - 0.3, D]); });
+      h += '<line x1="' + (gx - 6) + '" x2="' + (gx + bw + 6) + '" y1="' + yL.toFixed(1) + '" y2="' + yL.toFixed(1) + '" stroke="#f2668b" stroke-width="2" stroke-dasharray="4 3"/><text x="' + (gx + bw + 10) + '" y="' + (yL + 4).toFixed(1) + '" font-size="11" font-weight="800" fill="#f2668b" font-family="system-ui,sans-serif">' + (L * 1000) + ' mL</text>';
+    } else {
+      for (var b = 0; b < nb; b++) {
+        var x = gx + b * (bw + 16), fr = Math.min(1, L - b), y0 = top + bh - bh * fr;
+        h += '<rect x="' + x + '" width="' + bw + '" y="' + y0.toFixed(1) + '" height="' + (bh * fr).toFixed(1) + '" fill="#38bdf8" fill-opacity=".28"/>';
+        h += '<g' + (b ? '>' + an('opacity', [1, 1, 0.25, 0.25, 1], [0, t1, t1 + 0.4, D - 0.4, D]) : '>') + dots(x, y0, top + bh, Math.round(molar * fr / u)) + '</g>';
+      }
+      h += '<rect x="' + (gx - 4) + '" y="' + (top - 4) + '" width="' + (bw + 8) + '" height="' + (bh + 8) + '" rx="6" fill="none" stroke="#f5c537" stroke-width="3" opacity="0">' + an('opacity', [0, 0, 1, 1, 0, 0], [0, t1, t1 + 0.3, D - 0.4, D - 0.3, D]) + '</rect>';
+    }
+    for (b = 0; b < nb; b++) { var xx = gx + b * (bw + 16); h += '<path d="M' + xx + ' ' + (top - 6) + ' V' + (top + bh) + ' H' + (xx + bw) + ' V' + (top - 6) + '" fill="none" stroke="#cfd3ea" stroke-width="2.5"/><text x="' + (xx + bw / 2) + '" y="' + (top + bh + 15) + '" text-anchor="middle" font-size="10.5" fill="#a4aaca" font-family="system-ui,sans-serif">1 L tank</text>'; }
+    var c1 = sig(mol) + ' mol in ' + L + ' L', c2 = (L < 1 ? 'Topped up to 1 L: ' : 'Just 1 L holds ') + sig(molar) + ' mol';
+    h += '<text x="' + W / 2 + '" y="20" text-anchor="middle" font-size="12.5" font-weight="800" fill="#eef0fa" font-family="system-ui,sans-serif">' + fU + ' solution · <tspan fill="#f5c537">●</tspan> = ' + u + ' mol</text>' +
+      '<text x="' + W / 2 + '" y="' + (H - 26) + '" text-anchor="middle" font-size="12.5" font-weight="800" fill="#eef0fa" font-family="system-ui,sans-serif">' + c1 + '</text>' +
+      '<text x="' + W / 2 + '" y="' + (H - 7) + '" text-anchor="middle" font-size="13" font-weight="800" fill="#f5c537" font-family="system-ui,sans-serif" opacity="0">' + an('opacity', [0, 0, 1, 1, 0, 0], [0, t2, t2 + 0.2, D - 0.4, D - 0.3, D]) + c2 + ' → ' + sig(molar) + ' M</text>';
+    return '<div class="art center"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width:100%;height:auto" role="img" aria-label="Moles in one liter">' + h + '</svg></div>';
+  }
   function mProb(f, gr, mL) {
     f = f || C.pick(SOLUTES);
     var M = mm(f);
@@ -153,7 +193,7 @@
     return {
       intro: '<p class="given-line">You dissolve <b>' + gr + ' g</b> of ' + C.fmt(f) + ' (' + nameOf(f) + ') in enough water to make <b>' + mL + ' mL</b> of solution. What is the <b>molarity</b>?</p>',
       steps: steps,
-      done: '<div class="final">' + sig(molar) + ' M ' + C.fmt(f) + '</div><p class="labnote">' + sig(molar) + ' M means ' + sig(molar) + ' moles in every liter of solution.</p>'
+      done: '<div class="final">' + sig(molar) + ' M ' + C.fmt(f) + '</div><p class="labnote">' + sig(molar) + ' M means ' + sig(molar) + ' moles in every liter of solution.</p>' + literPic(f, mol, L, molar)
     };
   }
   /* ---------- what is a mole? (Avogadro's number) ---------- */
