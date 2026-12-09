@@ -1,0 +1,1215 @@
+{
+  "version": 1,
+  "units": "PNG pixels; anchor is [x,y] in PNG pixels",
+  "assets": [
+    {
+      "group": "traffic-light",
+      "id": "traffic-light-red",
+      "png": "png/traffic-light-red.png",
+      "svg": "svg/traffic-light-red.svg",
+      "width": 200,
+      "height": 500,
+      "anchor": [
+        100,
+        250
+      ],
+      "description": "Flash red or yellow by alternating this state with off; steady otherwise."
+    },
+    {
+      "group": "traffic-light",
+      "id": "traffic-light-yellow",
+      "png": "png/traffic-light-yellow.png",
+      "svg": "svg/traffic-light-yellow.svg",
+      "width": 200,
+      "height": 500,
+      "anchor": [
+        100,
+        250
+      ],
+      "description": "Flash red or yellow by alternating this state with off; steady otherwise."
+    },
+    {
+      "group": "traffic-light",
+      "id": "traffic-light-green",
+      "png": "png/traffic-light-green.png",
+      "svg": "svg/traffic-light-green.svg",
+      "width": 200,
+      "height": 500,
+      "anchor": [
+        100,
+        250
+      ],
+      "description": "Flash red or yellow by alternating this state with off; steady otherwise."
+    },
+    {
+      "group": "traffic-light",
+      "id": "traffic-light-off",
+      "png": "png/traffic-light-off.png",
+      "svg": "svg/traffic-light-off.svg",
+      "width": 200,
+      "height": 500,
+      "anchor": [
+        100,
+        250
+      ],
+      "description": "Flash red or yellow by alternating this state with off; steady otherwise."
+    },
+    {
+      "group": "turn-arrow-left",
+      "id": "turn-arrow-left-red",
+      "png": "png/turn-arrow-left-red.png",
+      "svg": "svg/turn-arrow-left-red.svg",
+      "width": 200,
+      "height": 644,
+      "anchor": [
+        100,
+        322
+      ],
+      "description": "Four-section arrow signal; alternate flashing-yellow-on and off to flash."
+    },
+    {
+      "group": "turn-arrow-left",
+      "id": "turn-arrow-left-yellow",
+      "png": "png/turn-arrow-left-yellow.png",
+      "svg": "svg/turn-arrow-left-yellow.svg",
+      "width": 200,
+      "height": 644,
+      "anchor": [
+        100,
+        322
+      ],
+      "description": "Four-section arrow signal; alternate flashing-yellow-on and off to flash."
+    },
+    {
+      "group": "turn-arrow-left",
+      "id": "turn-arrow-left-flashing-yellow-on",
+      "png": "png/turn-arrow-left-flashing-yellow-on.png",
+      "svg": "svg/turn-arrow-left-flashing-yellow-on.svg",
+      "width": 200,
+      "height": 644,
+      "anchor": [
+        100,
+        322
+      ],
+      "description": "Four-section arrow signal; alternate flashing-yellow-on and off to flash."
+    },
+    {
+      "group": "turn-arrow-left",
+      "id": "turn-arrow-left-green",
+      "png": "png/turn-arrow-left-green.png",
+      "svg": "svg/turn-arrow-left-green.svg",
+      "width": 200,
+      "height": 644,
+      "anchor": [
+        100,
+        322
+      ],
+      "description": "Four-section arrow signal; alternate flashing-yellow-on and off to flash."
+    },
+    {
+      "group": "turn-arrow-left",
+      "id": "turn-arrow-left-off",
+      "png": "png/turn-arrow-left-off.png",
+      "svg": "svg/turn-arrow-left-off.svg",
+      "width": 200,
+      "height": 644,
+      "anchor": [
+        100,
+        322
+      ],
+      "description": "Four-section arrow signal; alternate flashing-yellow-on and off to flash."
+    },
+    {
+      "group": "turn-arrow-right",
+      "id": "turn-arrow-right-red",
+      "png": "png/turn-arrow-right-red.png",
+      "svg": "svg/turn-arrow-right-red.svg",
+      "width": 200,
+      "height": 644,
+      "anchor": [
+        100,
+        322
+      ],
+      "description": "Four-section arrow signal; alternate flashing-yellow-on and off to flash."
+    },
+    {
+      "group": "turn-arrow-right",
+      "id": "turn-arrow-right-yellow",
+      "png": "png/turn-arrow-right-yellow.png",
+      "svg": "svg/turn-arrow-right-yellow.svg",
+      "width": 200,
+      "height": 644,
+      "anchor": [
+        100,
+        322
+      ],
+      "description": "Four-section arrow signal; alternate flashing-yellow-on and off to flash."
+    },
+    {
+      "group": "turn-arrow-right",
+      "id": "turn-arrow-right-flashing-yellow-on",
+      "png": "png/turn-arrow-right-flashing-yellow-on.png",
+      "svg": "svg/turn-arrow-right-flashing-yellow-on.svg",
+      "width": 200,
+      "height": 644,
+      "anchor": [
+        100,
+        322
+      ],
+      "description": "Four-section arrow signal; alternate flashing-yellow-on and off to flash."
+    },
+    {
+      "group": "turn-arrow-right",
+      "id": "turn-arrow-right-green",
+      "png": "png/turn-arrow-right-green.png",
+      "svg": "svg/turn-arrow-right-green.svg",
+      "width": 200,
+      "height": 644,
+      "anchor": [
+        100,
+        322
+      ],
+      "description": "Four-section arrow signal; alternate flashing-yellow-on and off to flash."
+    },
+    {
+      "group": "turn-arrow-right",
+      "id": "turn-arrow-right-off",
+      "png": "png/turn-arrow-right-off.png",
+      "svg": "svg/turn-arrow-right-off.svg",
+      "width": 200,
+      "height": 644,
+      "anchor": [
+        100,
+        322
+      ],
+      "description": "Four-section arrow signal; alternate flashing-yellow-on and off to flash."
+    },
+    {
+      "group": "pedestrian-countdown",
+      "id": "pedestrian-walk",
+      "png": "png/pedestrian-walk.png",
+      "svg": "svg/pedestrian-walk.svg",
+      "width": 448,
+      "height": 252,
+      "anchor": [
+        224,
+        126
+      ],
+      "description": "No countdown during WALK or steady hand."
+    },
+    {
+      "group": "pedestrian-countdown",
+      "id": "pedestrian-dont-walk",
+      "png": "png/pedestrian-dont-walk.png",
+      "svg": "svg/pedestrian-dont-walk.svg",
+      "width": 448,
+      "height": 252,
+      "anchor": [
+        224,
+        126
+      ],
+      "description": "No countdown during WALK or steady hand."
+    },
+    {
+      "group": "pedestrian-countdown",
+      "id": "pedestrian-off",
+      "png": "png/pedestrian-off.png",
+      "svg": "svg/pedestrian-off.svg",
+      "width": 448,
+      "height": 252,
+      "anchor": [
+        224,
+        126
+      ],
+      "description": "No countdown during WALK or steady hand."
+    },
+    {
+      "group": "pedestrian-countdown",
+      "id": "pedestrian-countdown-01-hand-on",
+      "png": "png/pedestrian-countdown-01-hand-on.png",
+      "svg": "svg/pedestrian-countdown-01-hand-on.svg",
+      "width": 448,
+      "height": 252,
+      "anchor": [
+        224,
+        126
+      ],
+      "description": "During pedestrian clearance, alternate hand-on/off while countdown decreases."
+    },
+    {
+      "group": "pedestrian-countdown",
+      "id": "pedestrian-countdown-01-hand-off",
+      "png": "png/pedestrian-countdown-01-hand-off.png",
+      "svg": "svg/pedestrian-countdown-01-hand-off.svg",
+      "width": 448,
+      "height": 252,
+      "anchor": [
+        224,
+        126
+      ],
+      "description": "During pedestrian clearance, alternate hand-on/off while countdown decreases."
+    },
+    {
+      "group": "pedestrian-countdown",
+      "id": "pedestrian-countdown-02-hand-on",
+      "png": "png/pedestrian-countdown-02-hand-on.png",
+      "svg": "svg/pedestrian-countdown-02-hand-on.svg",
+      "width": 448,
+      "height": 252,
+      "anchor": [
+        224,
+        126
+      ],
+      "description": "During pedestrian clearance, alternate hand-on/off while countdown decreases."
+    },
+    {
+      "group": "pedestrian-countdown",
+      "id": "pedestrian-countdown-02-hand-off",
+      "png": "png/pedestrian-countdown-02-hand-off.png",
+      "svg": "svg/pedestrian-countdown-02-hand-off.svg",
+      "width": 448,
+      "height": 252,
+      "anchor": [
+        224,
+        126
+      ],
+      "description": "During pedestrian clearance, alternate hand-on/off while countdown decreases."
+    },
+    {
+      "group": "pedestrian-countdown",
+      "id": "pedestrian-countdown-03-hand-on",
+      "png": "png/pedestrian-countdown-03-hand-on.png",
+      "svg": "svg/pedestrian-countdown-03-hand-on.svg",
+      "width": 448,
+      "height": 252,
+      "anchor": [
+        224,
+        126
+      ],
+      "description": "During pedestrian clearance, alternate hand-on/off while countdown decreases."
+    },
+    {
+      "group": "pedestrian-countdown",
+      "id": "pedestrian-countdown-03-hand-off",
+      "png": "png/pedestrian-countdown-03-hand-off.png",
+      "svg": "svg/pedestrian-countdown-03-hand-off.svg",
+      "width": 448,
+      "height": 252,
+      "anchor": [
+        224,
+        126
+      ],
+      "description": "During pedestrian clearance, alternate hand-on/off while countdown decreases."
+    },
+    {
+      "group": "pedestrian-countdown",
+      "id": "pedestrian-countdown-04-hand-on",
+      "png": "png/pedestrian-countdown-04-hand-on.png",
+      "svg": "svg/pedestrian-countdown-04-hand-on.svg",
+      "width": 448,
+      "height": 252,
+      "anchor": [
+        224,
+        126
+      ],
+      "description": "During pedestrian clearance, alternate hand-on/off while countdown decreases."
+    },
+    {
+      "group": "pedestrian-countdown",
+      "id": "pedestrian-countdown-04-hand-off",
+      "png": "png/pedestrian-countdown-04-hand-off.png",
+      "svg": "svg/pedestrian-countdown-04-hand-off.svg",
+      "width": 448,
+      "height": 252,
+      "anchor": [
+        224,
+        126
+      ],
+      "description": "During pedestrian clearance, alternate hand-on/off while countdown decreases."
+    },
+    {
+      "group": "pedestrian-countdown",
+      "id": "pedestrian-countdown-05-hand-on",
+      "png": "png/pedestrian-countdown-05-hand-on.png",
+      "svg": "svg/pedestrian-countdown-05-hand-on.svg",
+      "width": 448,
+      "height": 252,
+      "anchor": [
+        224,
+        126
+      ],
+      "description": "During pedestrian clearance, alternate hand-on/off while countdown decreases."
+    },
+    {
+      "group": "pedestrian-countdown",
+      "id": "pedestrian-countdown-05-hand-off",
+      "png": "png/pedestrian-countdown-05-hand-off.png",
+      "svg": "svg/pedestrian-countdown-05-hand-off.svg",
+      "width": 448,
+      "height": 252,
+      "anchor": [
+        224,
+        126
+      ],
+      "description": "During pedestrian clearance, alternate hand-on/off while countdown decreases."
+    },
+    {
+      "group": "pedestrian-countdown",
+      "id": "pedestrian-countdown-06-hand-on",
+      "png": "png/pedestrian-countdown-06-hand-on.png",
+      "svg": "svg/pedestrian-countdown-06-hand-on.svg",
+      "width": 448,
+      "height": 252,
+      "anchor": [
+        224,
+        126
+      ],
+      "description": "During pedestrian clearance, alternate hand-on/off while countdown decreases."
+    },
+    {
+      "group": "pedestrian-countdown",
+      "id": "pedestrian-countdown-06-hand-off",
+      "png": "png/pedestrian-countdown-06-hand-off.png",
+      "svg": "svg/pedestrian-countdown-06-hand-off.svg",
+      "width": 448,
+      "height": 252,
+      "anchor": [
+        224,
+        126
+      ],
+      "description": "During pedestrian clearance, alternate hand-on/off while countdown decreases."
+    },
+    {
+      "group": "pedestrian-countdown",
+      "id": "pedestrian-countdown-07-hand-on",
+      "png": "png/pedestrian-countdown-07-hand-on.png",
+      "svg": "svg/pedestrian-countdown-07-hand-on.svg",
+      "width": 448,
+      "height": 252,
+      "anchor": [
+        224,
+        126
+      ],
+      "description": "During pedestrian clearance, alternate hand-on/off while countdown decreases."
+    },
+    {
+      "group": "pedestrian-countdown",
+      "id": "pedestrian-countdown-07-hand-off",
+      "png": "png/pedestrian-countdown-07-hand-off.png",
+      "svg": "svg/pedestrian-countdown-07-hand-off.svg",
+      "width": 448,
+      "height": 252,
+      "anchor": [
+        224,
+        126
+      ],
+      "description": "During pedestrian clearance, alternate hand-on/off while countdown decreases."
+    },
+    {
+      "group": "pedestrian-countdown",
+      "id": "pedestrian-countdown-08-hand-on",
+      "png": "png/pedestrian-countdown-08-hand-on.png",
+      "svg": "svg/pedestrian-countdown-08-hand-on.svg",
+      "width": 448,
+      "height": 252,
+      "anchor": [
+        224,
+        126
+      ],
+      "description": "During pedestrian clearance, alternate hand-on/off while countdown decreases."
+    },
+    {
+      "group": "pedestrian-countdown",
+      "id": "pedestrian-countdown-08-hand-off",
+      "png": "png/pedestrian-countdown-08-hand-off.png",
+      "svg": "svg/pedestrian-countdown-08-hand-off.svg",
+      "width": 448,
+      "height": 252,
+      "anchor": [
+        224,
+        126
+      ],
+      "description": "During pedestrian clearance, alternate hand-on/off while countdown decreases."
+    },
+    {
+      "group": "pedestrian-countdown",
+      "id": "pedestrian-countdown-09-hand-on",
+      "png": "png/pedestrian-countdown-09-hand-on.png",
+      "svg": "svg/pedestrian-countdown-09-hand-on.svg",
+      "width": 448,
+      "height": 252,
+      "anchor": [
+        224,
+        126
+      ],
+      "description": "During pedestrian clearance, alternate hand-on/off while countdown decreases."
+    },
+    {
+      "group": "pedestrian-countdown",
+      "id": "pedestrian-countdown-09-hand-off",
+      "png": "png/pedestrian-countdown-09-hand-off.png",
+      "svg": "svg/pedestrian-countdown-09-hand-off.svg",
+      "width": 448,
+      "height": 252,
+      "anchor": [
+        224,
+        126
+      ],
+      "description": "During pedestrian clearance, alternate hand-on/off while countdown decreases."
+    },
+    {
+      "group": "pedestrian-countdown",
+      "id": "pedestrian-countdown-10-hand-on",
+      "png": "png/pedestrian-countdown-10-hand-on.png",
+      "svg": "svg/pedestrian-countdown-10-hand-on.svg",
+      "width": 448,
+      "height": 252,
+      "anchor": [
+        224,
+        126
+      ],
+      "description": "During pedestrian clearance, alternate hand-on/off while countdown decreases."
+    },
+    {
+      "group": "pedestrian-countdown",
+      "id": "pedestrian-countdown-10-hand-off",
+      "png": "png/pedestrian-countdown-10-hand-off.png",
+      "svg": "svg/pedestrian-countdown-10-hand-off.svg",
+      "width": 448,
+      "height": 252,
+      "anchor": [
+        224,
+        126
+      ],
+      "description": "During pedestrian clearance, alternate hand-on/off while countdown decreases."
+    },
+    {
+      "group": "pedestrian-countdown",
+      "id": "pedestrian-countdown-11-hand-on",
+      "png": "png/pedestrian-countdown-11-hand-on.png",
+      "svg": "svg/pedestrian-countdown-11-hand-on.svg",
+      "width": 448,
+      "height": 252,
+      "anchor": [
+        224,
+        126
+      ],
+      "description": "During pedestrian clearance, alternate hand-on/off while countdown decreases."
+    },
+    {
+      "group": "pedestrian-countdown",
+      "id": "pedestrian-countdown-11-hand-off",
+      "png": "png/pedestrian-countdown-11-hand-off.png",
+      "svg": "svg/pedestrian-countdown-11-hand-off.svg",
+      "width": 448,
+      "height": 252,
+      "anchor": [
+        224,
+        126
+      ],
+      "description": "During pedestrian clearance, alternate hand-on/off while countdown decreases."
+    },
+    {
+      "group": "pedestrian-countdown",
+      "id": "pedestrian-countdown-12-hand-on",
+      "png": "png/pedestrian-countdown-12-hand-on.png",
+      "svg": "svg/pedestrian-countdown-12-hand-on.svg",
+      "width": 448,
+      "height": 252,
+      "anchor": [
+        224,
+        126
+      ],
+      "description": "During pedestrian clearance, alternate hand-on/off while countdown decreases."
+    },
+    {
+      "group": "pedestrian-countdown",
+      "id": "pedestrian-countdown-12-hand-off",
+      "png": "png/pedestrian-countdown-12-hand-off.png",
+      "svg": "svg/pedestrian-countdown-12-hand-off.svg",
+      "width": 448,
+      "height": 252,
+      "anchor": [
+        224,
+        126
+      ],
+      "description": "During pedestrian clearance, alternate hand-on/off while countdown decreases."
+    },
+    {
+      "group": "pedestrian-countdown",
+      "id": "pedestrian-countdown-13-hand-on",
+      "png": "png/pedestrian-countdown-13-hand-on.png",
+      "svg": "svg/pedestrian-countdown-13-hand-on.svg",
+      "width": 448,
+      "height": 252,
+      "anchor": [
+        224,
+        126
+      ],
+      "description": "During pedestrian clearance, alternate hand-on/off while countdown decreases."
+    },
+    {
+      "group": "pedestrian-countdown",
+      "id": "pedestrian-countdown-13-hand-off",
+      "png": "png/pedestrian-countdown-13-hand-off.png",
+      "svg": "svg/pedestrian-countdown-13-hand-off.svg",
+      "width": 448,
+      "height": 252,
+      "anchor": [
+        224,
+        126
+      ],
+      "description": "During pedestrian clearance, alternate hand-on/off while countdown decreases."
+    },
+    {
+      "group": "pedestrian-countdown",
+      "id": "pedestrian-countdown-14-hand-on",
+      "png": "png/pedestrian-countdown-14-hand-on.png",
+      "svg": "svg/pedestrian-countdown-14-hand-on.svg",
+      "width": 448,
+      "height": 252,
+      "anchor": [
+        224,
+        126
+      ],
+      "description": "During pedestrian clearance, alternate hand-on/off while countdown decreases."
+    },
+    {
+      "group": "pedestrian-countdown",
+      "id": "pedestrian-countdown-14-hand-off",
+      "png": "png/pedestrian-countdown-14-hand-off.png",
+      "svg": "svg/pedestrian-countdown-14-hand-off.svg",
+      "width": 448,
+      "height": 252,
+      "anchor": [
+        224,
+        126
+      ],
+      "description": "During pedestrian clearance, alternate hand-on/off while countdown decreases."
+    },
+    {
+      "group": "pedestrian-countdown",
+      "id": "pedestrian-countdown-15-hand-on",
+      "png": "png/pedestrian-countdown-15-hand-on.png",
+      "svg": "svg/pedestrian-countdown-15-hand-on.svg",
+      "width": 448,
+      "height": 252,
+      "anchor": [
+        224,
+        126
+      ],
+      "description": "During pedestrian clearance, alternate hand-on/off while countdown decreases."
+    },
+    {
+      "group": "pedestrian-countdown",
+      "id": "pedestrian-countdown-15-hand-off",
+      "png": "png/pedestrian-countdown-15-hand-off.png",
+      "svg": "svg/pedestrian-countdown-15-hand-off.svg",
+      "width": 448,
+      "height": 252,
+      "anchor": [
+        224,
+        126
+      ],
+      "description": "During pedestrian clearance, alternate hand-on/off while countdown decreases."
+    },
+    {
+      "group": "pedestrian-countdown",
+      "id": "pedestrian-countdown-16-hand-on",
+      "png": "png/pedestrian-countdown-16-hand-on.png",
+      "svg": "svg/pedestrian-countdown-16-hand-on.svg",
+      "width": 448,
+      "height": 252,
+      "anchor": [
+        224,
+        126
+      ],
+      "description": "During pedestrian clearance, alternate hand-on/off while countdown decreases."
+    },
+    {
+      "group": "pedestrian-countdown",
+      "id": "pedestrian-countdown-16-hand-off",
+      "png": "png/pedestrian-countdown-16-hand-off.png",
+      "svg": "svg/pedestrian-countdown-16-hand-off.svg",
+      "width": 448,
+      "height": 252,
+      "anchor": [
+        224,
+        126
+      ],
+      "description": "During pedestrian clearance, alternate hand-on/off while countdown decreases."
+    },
+    {
+      "group": "pedestrian-countdown",
+      "id": "pedestrian-countdown-17-hand-on",
+      "png": "png/pedestrian-countdown-17-hand-on.png",
+      "svg": "svg/pedestrian-countdown-17-hand-on.svg",
+      "width": 448,
+      "height": 252,
+      "anchor": [
+        224,
+        126
+      ],
+      "description": "During pedestrian clearance, alternate hand-on/off while countdown decreases."
+    },
+    {
+      "group": "pedestrian-countdown",
+      "id": "pedestrian-countdown-17-hand-off",
+      "png": "png/pedestrian-countdown-17-hand-off.png",
+      "svg": "svg/pedestrian-countdown-17-hand-off.svg",
+      "width": 448,
+      "height": 252,
+      "anchor": [
+        224,
+        126
+      ],
+      "description": "During pedestrian clearance, alternate hand-on/off while countdown decreases."
+    },
+    {
+      "group": "pedestrian-countdown",
+      "id": "pedestrian-countdown-18-hand-on",
+      "png": "png/pedestrian-countdown-18-hand-on.png",
+      "svg": "svg/pedestrian-countdown-18-hand-on.svg",
+      "width": 448,
+      "height": 252,
+      "anchor": [
+        224,
+        126
+      ],
+      "description": "During pedestrian clearance, alternate hand-on/off while countdown decreases."
+    },
+    {
+      "group": "pedestrian-countdown",
+      "id": "pedestrian-countdown-18-hand-off",
+      "png": "png/pedestrian-countdown-18-hand-off.png",
+      "svg": "svg/pedestrian-countdown-18-hand-off.svg",
+      "width": 448,
+      "height": 252,
+      "anchor": [
+        224,
+        126
+      ],
+      "description": "During pedestrian clearance, alternate hand-on/off while countdown decreases."
+    },
+    {
+      "group": "pedestrian-countdown",
+      "id": "pedestrian-countdown-19-hand-on",
+      "png": "png/pedestrian-countdown-19-hand-on.png",
+      "svg": "svg/pedestrian-countdown-19-hand-on.svg",
+      "width": 448,
+      "height": 252,
+      "anchor": [
+        224,
+        126
+      ],
+      "description": "During pedestrian clearance, alternate hand-on/off while countdown decreases."
+    },
+    {
+      "group": "pedestrian-countdown",
+      "id": "pedestrian-countdown-19-hand-off",
+      "png": "png/pedestrian-countdown-19-hand-off.png",
+      "svg": "svg/pedestrian-countdown-19-hand-off.svg",
+      "width": 448,
+      "height": 252,
+      "anchor": [
+        224,
+        126
+      ],
+      "description": "During pedestrian clearance, alternate hand-on/off while countdown decreases."
+    },
+    {
+      "group": "pedestrian-countdown",
+      "id": "pedestrian-countdown-20-hand-on",
+      "png": "png/pedestrian-countdown-20-hand-on.png",
+      "svg": "svg/pedestrian-countdown-20-hand-on.svg",
+      "width": 448,
+      "height": 252,
+      "anchor": [
+        224,
+        126
+      ],
+      "description": "During pedestrian clearance, alternate hand-on/off while countdown decreases."
+    },
+    {
+      "group": "pedestrian-countdown",
+      "id": "pedestrian-countdown-20-hand-off",
+      "png": "png/pedestrian-countdown-20-hand-off.png",
+      "svg": "svg/pedestrian-countdown-20-hand-off.svg",
+      "width": 448,
+      "height": 252,
+      "anchor": [
+        224,
+        126
+      ],
+      "description": "During pedestrian clearance, alternate hand-on/off while countdown decreases."
+    },
+    {
+      "group": "lane-control",
+      "id": "lane-control-green-arrow",
+      "png": "png/lane-control-green-arrow.png",
+      "svg": "svg/lane-control-green-arrow.svg",
+      "width": 256,
+      "height": 256,
+      "anchor": [
+        128,
+        128
+      ],
+      "description": ""
+    },
+    {
+      "group": "lane-control",
+      "id": "lane-control-yellow-x",
+      "png": "png/lane-control-yellow-x.png",
+      "svg": "svg/lane-control-yellow-x.svg",
+      "width": 256,
+      "height": 256,
+      "anchor": [
+        128,
+        128
+      ],
+      "description": ""
+    },
+    {
+      "group": "lane-control",
+      "id": "lane-control-red-x",
+      "png": "png/lane-control-red-x.png",
+      "svg": "svg/lane-control-red-x.svg",
+      "width": 256,
+      "height": 256,
+      "anchor": [
+        128,
+        128
+      ],
+      "description": ""
+    },
+    {
+      "group": "lane-control",
+      "id": "lane-control-off",
+      "png": "png/lane-control-off.png",
+      "svg": "svg/lane-control-off.svg",
+      "width": 256,
+      "height": 256,
+      "anchor": [
+        128,
+        128
+      ],
+      "description": ""
+    },
+    {
+      "group": "railroad-lights",
+      "id": "railroad-lights-left-on",
+      "png": "png/railroad-lights-left-on.png",
+      "svg": "svg/railroad-lights-left-on.svg",
+      "width": 380,
+      "height": 208,
+      "anchor": [
+        190,
+        104
+      ],
+      "description": "Front-facing inset; alternate left-on and right-on when active."
+    },
+    {
+      "group": "railroad-lights",
+      "id": "railroad-lights-right-on",
+      "png": "png/railroad-lights-right-on.png",
+      "svg": "svg/railroad-lights-right-on.svg",
+      "width": 380,
+      "height": 208,
+      "anchor": [
+        190,
+        104
+      ],
+      "description": "Front-facing inset; alternate left-on and right-on when active."
+    },
+    {
+      "group": "railroad-lights",
+      "id": "railroad-lights-off",
+      "png": "png/railroad-lights-off.png",
+      "svg": "svg/railroad-lights-off.svg",
+      "width": 380,
+      "height": 208,
+      "anchor": [
+        190,
+        104
+      ],
+      "description": "Front-facing inset; alternate left-on and right-on when active."
+    },
+    {
+      "group": "railroad-gate",
+      "id": "railroad-gate-down",
+      "png": "png/railroad-gate-down.png",
+      "svg": "svg/railroad-gate-down.svg",
+      "width": 612,
+      "height": 100,
+      "anchor": [
+        50,
+        50
+      ],
+      "description": "Overhead endpoint states; interpolate projected arm length for raising/lowering."
+    },
+    {
+      "group": "railroad-gate",
+      "id": "railroad-gate-up",
+      "png": "png/railroad-gate-up.png",
+      "svg": "svg/railroad-gate-up.svg",
+      "width": 612,
+      "height": 100,
+      "anchor": [
+        50,
+        50
+      ],
+      "description": "Overhead endpoint states; interpolate projected arm length for raising/lowering."
+    },
+    {
+      "group": "school-beacon",
+      "id": "school-zone-beacon-left-on",
+      "png": "png/school-zone-beacon-left-on.png",
+      "svg": "svg/school-zone-beacon-left-on.svg",
+      "width": 380,
+      "height": 132,
+      "anchor": [
+        190,
+        66
+      ],
+      "description": "Standalone pair of amber warning lights, not a complete school-zone sign."
+    },
+    {
+      "group": "school-beacon",
+      "id": "school-zone-beacon-right-on",
+      "png": "png/school-zone-beacon-right-on.png",
+      "svg": "svg/school-zone-beacon-right-on.svg",
+      "width": 380,
+      "height": 132,
+      "anchor": [
+        190,
+        66
+      ],
+      "description": "Standalone pair of amber warning lights, not a complete school-zone sign."
+    },
+    {
+      "group": "school-beacon",
+      "id": "school-zone-beacon-off",
+      "png": "png/school-zone-beacon-off.png",
+      "svg": "svg/school-zone-beacon-off.svg",
+      "width": 380,
+      "height": 132,
+      "anchor": [
+        190,
+        66
+      ],
+      "description": "Standalone pair of amber warning lights, not a complete school-zone sign."
+    },
+    {
+      "group": "arrow-board",
+      "id": "arrow-board-left",
+      "png": "png/arrow-board-left.png",
+      "svg": "svg/arrow-board-left.svg",
+      "width": 480,
+      "height": 236,
+      "anchor": [
+        240,
+        118
+      ],
+      "description": "Face-only overlay; caution uses four corner lamps."
+    },
+    {
+      "group": "arrow-board",
+      "id": "arrow-board-right",
+      "png": "png/arrow-board-right.png",
+      "svg": "svg/arrow-board-right.svg",
+      "width": 480,
+      "height": 236,
+      "anchor": [
+        240,
+        118
+      ],
+      "description": "Face-only overlay; caution uses four corner lamps."
+    },
+    {
+      "group": "arrow-board",
+      "id": "arrow-board-double",
+      "png": "png/arrow-board-double.png",
+      "svg": "svg/arrow-board-double.svg",
+      "width": 480,
+      "height": 236,
+      "anchor": [
+        240,
+        118
+      ],
+      "description": "Face-only overlay; caution uses four corner lamps."
+    },
+    {
+      "group": "arrow-board",
+      "id": "arrow-board-caution",
+      "png": "png/arrow-board-caution.png",
+      "svg": "svg/arrow-board-caution.svg",
+      "width": 480,
+      "height": 236,
+      "anchor": [
+        240,
+        118
+      ],
+      "description": "Face-only overlay; caution uses four corner lamps."
+    },
+    {
+      "group": "arrow-board",
+      "id": "arrow-board-off",
+      "png": "png/arrow-board-off.png",
+      "svg": "svg/arrow-board-off.svg",
+      "width": 480,
+      "height": 236,
+      "anchor": [
+        240,
+        118
+      ],
+      "description": "Face-only overlay; caution uses four corner lamps."
+    },
+    {
+      "group": "parking-meter",
+      "id": "parking-meter-paid",
+      "png": "png/parking-meter-paid.png",
+      "svg": "svg/parking-meter-paid.svg",
+      "width": 240,
+      "height": 256,
+      "anchor": [
+        120,
+        128
+      ],
+      "description": "Illustrative meter face; not a standardized regulatory indication."
+    },
+    {
+      "group": "parking-meter",
+      "id": "parking-meter-expired",
+      "png": "png/parking-meter-expired.png",
+      "svg": "svg/parking-meter-expired.svg",
+      "width": 240,
+      "height": 256,
+      "anchor": [
+        120,
+        128
+      ],
+      "description": "Illustrative meter face; not a standardized regulatory indication."
+    },
+    {
+      "group": "parking-meter",
+      "id": "parking-meter-off",
+      "png": "png/parking-meter-off.png",
+      "svg": "svg/parking-meter-off.svg",
+      "width": 240,
+      "height": 256,
+      "anchor": [
+        120,
+        128
+      ],
+      "description": "Illustrative meter face; not a standardized regulatory indication."
+    },
+    {
+      "group": "speed-feedback",
+      "id": "speed-display-15",
+      "png": "png/speed-display-15.png",
+      "svg": "svg/speed-display-15.svg",
+      "width": 352,
+      "height": 312,
+      "anchor": [
+        176,
+        156
+      ],
+      "description": "Illustrative speed feedback sign, values in mph."
+    },
+    {
+      "group": "speed-feedback",
+      "id": "speed-display-20",
+      "png": "png/speed-display-20.png",
+      "svg": "svg/speed-display-20.svg",
+      "width": 352,
+      "height": 312,
+      "anchor": [
+        176,
+        156
+      ],
+      "description": "Illustrative speed feedback sign, values in mph."
+    },
+    {
+      "group": "speed-feedback",
+      "id": "speed-display-25",
+      "png": "png/speed-display-25.png",
+      "svg": "svg/speed-display-25.svg",
+      "width": 352,
+      "height": 312,
+      "anchor": [
+        176,
+        156
+      ],
+      "description": "Illustrative speed feedback sign, values in mph."
+    },
+    {
+      "group": "speed-feedback",
+      "id": "speed-display-30",
+      "png": "png/speed-display-30.png",
+      "svg": "svg/speed-display-30.svg",
+      "width": 352,
+      "height": 312,
+      "anchor": [
+        176,
+        156
+      ],
+      "description": "Illustrative speed feedback sign, values in mph."
+    },
+    {
+      "group": "speed-feedback",
+      "id": "speed-display-35",
+      "png": "png/speed-display-35.png",
+      "svg": "svg/speed-display-35.svg",
+      "width": 352,
+      "height": 312,
+      "anchor": [
+        176,
+        156
+      ],
+      "description": "Illustrative speed feedback sign, values in mph."
+    },
+    {
+      "group": "speed-feedback",
+      "id": "speed-display-40",
+      "png": "png/speed-display-40.png",
+      "svg": "svg/speed-display-40.svg",
+      "width": 352,
+      "height": 312,
+      "anchor": [
+        176,
+        156
+      ],
+      "description": "Illustrative speed feedback sign, values in mph."
+    },
+    {
+      "group": "speed-feedback",
+      "id": "speed-display-45",
+      "png": "png/speed-display-45.png",
+      "svg": "svg/speed-display-45.svg",
+      "width": 352,
+      "height": 312,
+      "anchor": [
+        176,
+        156
+      ],
+      "description": "Illustrative speed feedback sign, values in mph."
+    },
+    {
+      "group": "speed-feedback",
+      "id": "speed-display-50",
+      "png": "png/speed-display-50.png",
+      "svg": "svg/speed-display-50.svg",
+      "width": 352,
+      "height": 312,
+      "anchor": [
+        176,
+        156
+      ],
+      "description": "Illustrative speed feedback sign, values in mph."
+    },
+    {
+      "group": "speed-feedback",
+      "id": "speed-display-55",
+      "png": "png/speed-display-55.png",
+      "svg": "svg/speed-display-55.svg",
+      "width": 352,
+      "height": 312,
+      "anchor": [
+        176,
+        156
+      ],
+      "description": "Illustrative speed feedback sign, values in mph."
+    },
+    {
+      "group": "speed-feedback",
+      "id": "speed-display-60",
+      "png": "png/speed-display-60.png",
+      "svg": "svg/speed-display-60.svg",
+      "width": 352,
+      "height": 312,
+      "anchor": [
+        176,
+        156
+      ],
+      "description": "Illustrative speed feedback sign, values in mph."
+    },
+    {
+      "group": "speed-feedback",
+      "id": "speed-display-65",
+      "png": "png/speed-display-65.png",
+      "svg": "svg/speed-display-65.svg",
+      "width": 352,
+      "height": 312,
+      "anchor": [
+        176,
+        156
+      ],
+      "description": "Illustrative speed feedback sign, values in mph."
+    },
+    {
+      "group": "speed-feedback",
+      "id": "speed-display-70",
+      "png": "png/speed-display-70.png",
+      "svg": "svg/speed-display-70.svg",
+      "width": 352,
+      "height": 312,
+      "anchor": [
+        176,
+        156
+      ],
+      "description": "Illustrative speed feedback sign, values in mph."
+    },
+    {
+      "group": "message-board",
+      "id": "message-board-slow-traffic",
+      "png": "png/message-board-slow-traffic.png",
+      "svg": "svg/message-board-slow-traffic.svg",
+      "width": 616,
+      "height": 244,
+      "anchor": [
+        308,
+        122
+      ],
+      "description": "Illustrative message-board face; not a photometric or engineering standard."
+    },
+    {
+      "group": "message-board",
+      "id": "message-board-work-zone",
+      "png": "png/message-board-work-zone.png",
+      "svg": "svg/message-board-work-zone.svg",
+      "width": 616,
+      "height": 244,
+      "anchor": [
+        308,
+        122
+      ],
+      "description": "Illustrative message-board face; not a photometric or engineering standard."
+    },
+    {
+      "group": "message-board",
+      "id": "message-board-lane-closed",
+      "png": "png/message-board-lane-closed.png",
+      "svg": "svg/message-board-lane-closed.svg",
+      "width": 616,
+      "height": 244,
+      "anchor": [
+        308,
+        122
+      ],
+      "description": "Illustrative message-board face; not a photometric or engineering standard."
+    },
+    {
+      "group": "message-board",
+      "id": "message-board-blank",
+      "png": "png/message-board-blank.png",
+      "svg": "svg/message-board-blank.svg",
+      "width": 616,
+      "height": 244,
+      "anchor": [
+        308,
+        122
+      ],
+      "description": "Illustrative message-board face; not a photometric or engineering standard."
+    }
+  ]
+}

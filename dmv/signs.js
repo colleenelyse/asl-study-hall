@@ -12,7 +12,10 @@
   function wrect(w, h, inner) { return rect(w, h, C.white, inner); }
   function circle(bg, inner) { return svg('<circle cx="100" cy="100" r="92" fill="' + C.black + '"/><circle cx="100" cy="100" r="86" fill="' + bg + '"/>' + (inner || '')); }
   function pentagon(bg, inner) { return svg('<polygon points="100,8 188,72 188,192 12,192 12,72" fill="' + C.black + '"/><polygon points="100,16 181,75 181,185 19,185 19,75" fill="' + bg + '"/>' + (inner || '')); }
-  function triangleDown(inner) { return svg('<polygon points="6,22 194,22 100,186" fill="' + C.red + '"/><polygon points="40,42 160,42 100,146" fill="' + C.white + '"/>' + (inner || '')); }
+  function triangleDown(inner) {                                   // R1-2: wide red border, white center, thin white edge, rounded corners
+    return svg('<polygon points="12,26 188,26 100,178" fill="' + C.white + '" stroke="' + C.white + '" stroke-width="14" stroke-linejoin="round"/>' +
+      '<polygon points="12,26 188,26 100,178" fill="' + C.red + '" stroke="' + C.red + '" stroke-width="6" stroke-linejoin="round"/>' +
+      '<polygon points="50,47 150,47 100,134" fill="' + C.white + '" stroke="' + C.white + '" stroke-width="4" stroke-linejoin="round"/>' + (inner || '')); }
   function pennant(inner) { return svg('<polygon points="10,40 190,100 10,160" fill="' + C.black + '"/><polygon points="18,48 176,100 18,152" fill="' + C.yellow + '"/>' + (inner || '')); }
   function slowMoving() { return svg('<polygon points="100,14 192,176 8,176" fill="' + C.red + '"/><polygon points="100,46 164,160 36,160" fill="' + C.orange + '"/>'); }
   // ---- symbols ----
@@ -75,7 +78,7 @@
   // ---- the signs ----
   var D = {
     stop: ['Stop', function () { return octagon(txt('STOP', 100, 120, 54, '#fff')); }],
-    yield: ['Yield', function () { return triangleDown(txt('YIELD', 100, 82, 30, C.red)); }],
+    yield: ['Yield', function () { return triangleDown(txt('YIELD', 100, 80, 23, C.red, 900, ' letter-spacing="0.5"')); }],
     'do-not-enter': ['Do Not Enter', function () { return circle(C.red, '<circle cx="100" cy="100" r="86" fill="' + C.red + '"/><rect x="34" y="88" width="132" height="24" fill="#fff"/>' + txt('DO NOT', 100, 72, 26, '#fff') + txt('ENTER', 100, 148, 30, '#fff')).replace('fill="' + C.black + '"', 'fill="#fff"'); }],
     'wrong-way': ['Wrong Way', function () { return rect(176, 120, C.red, txt('WRONG', 100, 96, 38, '#fff') + txt('WAY', 100, 138, 38, '#fff'), '#fff'); }],
     'one-way': ['One Way', function () { return svg('<rect x="8" y="64" width="184" height="72" rx="6" fill="' + C.black + '"/><rect x="14" y="70" width="172" height="60" rx="4" fill="#fff"/><polygon points="26,90 128,90 128,78 176,100 128,122 128,110 26,110" fill="' + C.black + '"/>' + txt('ONE WAY', 76, 106, 17, '#fff')); }],
@@ -89,7 +92,8 @@
     'right-lane-must-turn-right': ['Right Lane Must Turn Right', function () { return wrect(130, 166, txt('RIGHT LANE', 100, 54, 17, C.black) + txt('MUST', 100, 104, 30, C.black) + txt('TURN RIGHT', 100, 156, 17, C.black)); }],
     'handicap-parking': ['Accessible (Disability) Parking', function () { return wrect(130, 166, '<rect x="56" y="26" width="88" height="88" fill="' + C.blue + '"/>' + wheelchair('#fff') .replace(/translate\(0 0\)/, '').replace('<g ', '<g transform="translate(0 -12) scale(0.9) translate(11 10)" ') + txt('RESERVED', 100, 148, 18, C.green) + txt('PARKING', 100, 170, 18, C.green)); }],
     'two-way-traffic': ['Two-Way Traffic Ahead', function () { return diamond(null, heads() + arrow('M84,146 L84,64', 12) + arrow('M116,54 L116,136', 12)); }],
-    merge: ['Merge', function () { return diamond(null, heads() + arrow('M100,150 L100,54', 14) + '<path d="M62,150 C64,124 90,112 100,96" fill="none" stroke="' + C.black + '" stroke-width="12" ' + S + '/>'); }],
+    merge: ['Merge', function () { return diamond(null, '<path d="M90,156 L90,70" stroke="' + C.black + '" stroke-width="17" fill="none"/><polygon points="90,38 116,74 64,74" fill="' + C.black + '" stroke="' + C.black + '" stroke-width="4" stroke-linejoin="round"/>' +
+      '<path d="M134,152 C134,128 126,118 110,108 C98,100 92,96 91,86" fill="none" stroke="' + C.black + '" stroke-width="12"/>'); }],
     'lane-ends': ['Lane Ends (Merge Left)', function () { return diamond(null, '<path d="M78,150 L78,52" stroke="' + C.black + '" stroke-width="12" ' + S + '/><path d="M122,150 L122,104 L90,60" fill="none" stroke="' + C.black + '" stroke-width="12" ' + S + '/><path d="M100,150 L100,124" stroke="' + C.black + '" stroke-width="5" stroke-dasharray="10 9"/>'); }],
     'added-lane': ['Added Lane', function () { return diamond(null, heads() + arrow('M84,150 L84,56', 12) + arrow('M134,150 C134,120 120,104 120,64', 12)); }],
     'divided-highway': ['Divided Highway Begins', function () { return diamond(null, '<path d="M84,152 L84,118 C84,104 72,96 72,82 L72,48 M116,152 L116,118 C116,104 128,96 128,82 L128,48" fill="none" stroke="' + C.black + '" stroke-width="10" ' + S + '/><path d="M100,48 L100,100 C100,108 96,110 96,112" fill="none" stroke="' + C.black + '" stroke-width="10" ' + S + '/>'); }],
@@ -113,12 +117,12 @@
     'farm-machinery': ['Farm Machinery', function () { return diamond(null, tractor()); }],
     hill: ['Hill (Steep Downgrade)', function () { return diamond(null, '<polygon points="52,100 150,140 52,140" fill="' + C.black + '"/><g transform="rotate(22 92 80)" fill="' + C.black + '"><rect x="66" y="62" width="34" height="22" rx="2"/><path d="M100,68 L112,68 L120,78 L120,84 L100,84 Z"/><circle cx="76" cy="88" r="6"/><circle cx="110" cy="88" r="6"/></g>'); }],
     'narrow-bridge': ['Narrow Bridge', function () { return diamond(null, '<path d="M66,50 L80,70 L80,130 L66,150 M134,50 L120,70 L120,130 L134,150" fill="none" stroke="' + C.black + '" stroke-width="10" ' + S + '/>'); }],
-    'low-clearance': ['Low Clearance', function () { return diamond(null, heads() + txt('12′6″', 100, 112, 34, C.black) + '<path d="M100,52 L100,76 M100,148 L100,124" stroke="' + C.black + '" stroke-width="6" marker-end="url(#ah)"/>'); }],
+    'low-clearance': ['Low Clearance', function () { return diamond(null, heads() + txt('12′6″', 100, 112, 34, C.black) + '<path d="M100,78 L100,56" stroke="' + C.black + '" stroke-width="6" marker-end="url(#ah)"/><path d="M100,122 L100,144" stroke="' + C.black + '" stroke-width="6" marker-end="url(#ah)"/>'); }],
     'school-crossing': ['School Crossing', function () { return pentagon(C.yellow, person(80, 108, .9) + person(120, 112, .78) + '<path d="M26,158 L174,158 M26,172 L174,172" stroke="' + C.black + '" stroke-width="5"/>'); }],
     'school-zone': ['School Zone (School Ahead)', function () { return pentagon(C.yellow, person(80, 116, .9) + person(120, 120, .78)); }],
     'railroad-advance': ['Railroad Crossing Ahead', function () { return circle(C.yellow, '<path d="M44,44 L156,156 M156,44 L44,156" stroke="' + C.black + '" stroke-width="12"/>' + txt('R', 62, 116, 46, C.black) + txt('R', 138, 116, 46, C.black)); }],
     crossbuck: ['Railroad Crossbuck', function () { return crossbuckSvg(); }],
-    'no-passing-zone': ['No Passing Zone', function () { return pennant(txt('NO', 66, 92, 24, C.black) + txt('PASSING', 74, 118, 18, C.black) + txt('ZONE', 66, 140, 18, C.black)); }],
+    'no-passing-zone': ['No Passing Zone', function () { return pennant(txt('NO', 58, 90, 20, C.black, 900) + txt('PASSING', 64, 109, 15, C.black, 900) + txt('ZONE', 56, 127, 16, C.black, 900)); }],
     'slow-moving-vehicle': ['Slow-Moving Vehicle', function () { return slowMoving(); }],
     'road-work-ahead': ['Road Work Ahead', function () { return diamond(C.orange, txt('ROAD', 100, 78, 28, C.black) + txt('WORK', 100, 112, 28, C.black) + txt('AHEAD', 100, 146, 24, C.black)); }],
     'flagger-ahead': ['Flagger Ahead', function () { return diamond(C.orange, flagger()); }],

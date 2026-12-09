@@ -1,0 +1,1766 @@
+{
+  "batch": 9,
+  "description": "Interactive driver controls and schematic dashboard indicators",
+  "assets": [
+    {
+      "id": "steering-wheel-left-90",
+      "family": "steering-wheel",
+      "state": "-90",
+      "png": "png/steering-wheel-left-90.png",
+      "svg": "svg/steering-wheel-left-90.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Rotate around center; angle is wheel rotation, not road-wheel angle."
+    },
+    {
+      "id": "steering-wheel-left-45",
+      "family": "steering-wheel",
+      "state": "-45",
+      "png": "png/steering-wheel-left-45.png",
+      "svg": "svg/steering-wheel-left-45.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Rotate around center; angle is wheel rotation, not road-wheel angle."
+    },
+    {
+      "id": "steering-wheel-center",
+      "family": "steering-wheel",
+      "state": "0",
+      "png": "png/steering-wheel-center.png",
+      "svg": "svg/steering-wheel-center.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Rotate around center; angle is wheel rotation, not road-wheel angle."
+    },
+    {
+      "id": "steering-wheel-right-45",
+      "family": "steering-wheel",
+      "state": "45",
+      "png": "png/steering-wheel-right-45.png",
+      "svg": "svg/steering-wheel-right-45.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Rotate around center; angle is wheel rotation, not road-wheel angle."
+    },
+    {
+      "id": "steering-wheel-right-90",
+      "family": "steering-wheel",
+      "state": "90",
+      "png": "png/steering-wheel-right-90.png",
+      "svg": "svg/steering-wheel-right-90.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Rotate around center; angle is wheel rotation, not road-wheel angle."
+    },
+    {
+      "id": "pedal-accelerator-released",
+      "family": "pedal-accelerator",
+      "state": "released",
+      "png": "png/pedal-accelerator-released.png",
+      "svg": "svg/pedal-accelerator-released.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Pressed state is stylized, not physical pedal travel."
+    },
+    {
+      "id": "pedal-accelerator-pressed",
+      "family": "pedal-accelerator",
+      "state": "pressed",
+      "png": "png/pedal-accelerator-pressed.png",
+      "svg": "svg/pedal-accelerator-pressed.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Pressed state is stylized, not physical pedal travel."
+    },
+    {
+      "id": "pedal-brake-released",
+      "family": "pedal-brake",
+      "state": "released",
+      "png": "png/pedal-brake-released.png",
+      "svg": "svg/pedal-brake-released.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Pressed state is stylized, not physical pedal travel."
+    },
+    {
+      "id": "pedal-brake-pressed",
+      "family": "pedal-brake",
+      "state": "pressed",
+      "png": "png/pedal-brake-pressed.png",
+      "svg": "svg/pedal-brake-pressed.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Pressed state is stylized, not physical pedal travel."
+    },
+    {
+      "id": "pedal-clutch-released",
+      "family": "pedal-clutch",
+      "state": "released",
+      "png": "png/pedal-clutch-released.png",
+      "svg": "svg/pedal-clutch-released.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Pressed state is stylized, not physical pedal travel."
+    },
+    {
+      "id": "pedal-clutch-pressed",
+      "family": "pedal-clutch",
+      "state": "pressed",
+      "png": "png/pedal-clutch-pressed.png",
+      "svg": "svg/pedal-clutch-pressed.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Pressed state is stylized, not physical pedal travel."
+    },
+    {
+      "id": "gear-selector-p",
+      "family": "gear-selector",
+      "state": "P",
+      "png": "png/gear-selector-p.png",
+      "svg": "svg/gear-selector-p.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Generic automatic selector; actual layout varies."
+    },
+    {
+      "id": "gear-selector-r",
+      "family": "gear-selector",
+      "state": "R",
+      "png": "png/gear-selector-r.png",
+      "svg": "svg/gear-selector-r.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Generic automatic selector; actual layout varies."
+    },
+    {
+      "id": "gear-selector-n",
+      "family": "gear-selector",
+      "state": "N",
+      "png": "png/gear-selector-n.png",
+      "svg": "svg/gear-selector-n.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Generic automatic selector; actual layout varies."
+    },
+    {
+      "id": "gear-selector-d",
+      "family": "gear-selector",
+      "state": "D",
+      "png": "png/gear-selector-d.png",
+      "svg": "svg/gear-selector-d.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Generic automatic selector; actual layout varies."
+    },
+    {
+      "id": "turn-signal-control-left",
+      "family": "turn-signal",
+      "state": "left",
+      "png": "png/turn-signal-control-left.png",
+      "svg": "svg/turn-signal-control-left.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Generic control illustration; labels represent game state."
+    },
+    {
+      "id": "turn-signal-control-neutral",
+      "family": "turn-signal",
+      "state": "neutral",
+      "png": "png/turn-signal-control-neutral.png",
+      "svg": "svg/turn-signal-control-neutral.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Generic control illustration; labels represent game state."
+    },
+    {
+      "id": "turn-signal-control-right",
+      "family": "turn-signal",
+      "state": "right",
+      "png": "png/turn-signal-control-right.png",
+      "svg": "svg/turn-signal-control-right.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Generic control illustration; labels represent game state."
+    },
+    {
+      "id": "wiper-control-off",
+      "family": "wiper",
+      "state": "off",
+      "png": "png/wiper-control-off.png",
+      "svg": "svg/wiper-control-off.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Generic control illustration; labels represent game state."
+    },
+    {
+      "id": "wiper-control-intermittent",
+      "family": "wiper",
+      "state": "intermittent",
+      "png": "png/wiper-control-intermittent.png",
+      "svg": "svg/wiper-control-intermittent.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Generic control illustration; labels represent game state."
+    },
+    {
+      "id": "wiper-control-low",
+      "family": "wiper",
+      "state": "low",
+      "png": "png/wiper-control-low.png",
+      "svg": "svg/wiper-control-low.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Generic control illustration; labels represent game state."
+    },
+    {
+      "id": "wiper-control-high",
+      "family": "wiper",
+      "state": "high",
+      "png": "png/wiper-control-high.png",
+      "svg": "svg/wiper-control-high.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Generic control illustration; labels represent game state."
+    },
+    {
+      "id": "headlight-control-off",
+      "family": "headlight",
+      "state": "off",
+      "png": "png/headlight-control-off.png",
+      "svg": "svg/headlight-control-off.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Generic control illustration; labels represent game state."
+    },
+    {
+      "id": "headlight-control-parking",
+      "family": "headlight",
+      "state": "parking",
+      "png": "png/headlight-control-parking.png",
+      "svg": "svg/headlight-control-parking.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Generic control illustration; labels represent game state."
+    },
+    {
+      "id": "headlight-control-low",
+      "family": "headlight",
+      "state": "low",
+      "png": "png/headlight-control-low.png",
+      "svg": "svg/headlight-control-low.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Generic control illustration; labels represent game state."
+    },
+    {
+      "id": "headlight-control-high",
+      "family": "headlight",
+      "state": "high",
+      "png": "png/headlight-control-high.png",
+      "svg": "svg/headlight-control-high.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Generic control illustration; labels represent game state."
+    },
+    {
+      "id": "hazard-button-off",
+      "family": "hazard",
+      "state": "off",
+      "png": "png/hazard-button-off.png",
+      "svg": "svg/hazard-button-off.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": ""
+    },
+    {
+      "id": "hazard-button-on",
+      "family": "hazard",
+      "state": "on",
+      "png": "png/hazard-button-on.png",
+      "svg": "svg/hazard-button-on.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": ""
+    },
+    {
+      "id": "ignition-button-off",
+      "family": "ignition",
+      "state": "off",
+      "png": "png/ignition-button-off.png",
+      "svg": "svg/ignition-button-off.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": ""
+    },
+    {
+      "id": "ignition-button-on",
+      "family": "ignition",
+      "state": "on",
+      "png": "png/ignition-button-on.png",
+      "svg": "svg/ignition-button-on.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": ""
+    },
+    {
+      "id": "parking-brake-button-released",
+      "family": "parking-brake",
+      "state": "released",
+      "png": "png/parking-brake-button-released.png",
+      "svg": "svg/parking-brake-button-released.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": ""
+    },
+    {
+      "id": "parking-brake-button-engaged",
+      "family": "parking-brake",
+      "state": "engaged",
+      "png": "png/parking-brake-button-engaged.png",
+      "svg": "svg/parking-brake-button-engaged.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": ""
+    },
+    {
+      "id": "mirror-rearview",
+      "family": "mirror",
+      "state": "rearview",
+      "png": "png/mirror-rearview.png",
+      "svg": "svg/mirror-rearview.svg",
+      "width": 512,
+      "height": 352,
+      "viewBox": [
+        0,
+        0,
+        320,
+        220
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Blank stylized reflection; draw dynamic reflected traffic on top with a clipping mask."
+    },
+    {
+      "id": "mirror-driver-side",
+      "family": "mirror",
+      "state": "driver-side",
+      "png": "png/mirror-driver-side.png",
+      "svg": "svg/mirror-driver-side.svg",
+      "width": 512,
+      "height": 352,
+      "viewBox": [
+        0,
+        0,
+        320,
+        220
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Blank stylized reflection; draw dynamic reflected traffic on top with a clipping mask."
+    },
+    {
+      "id": "mirror-passenger-side",
+      "family": "mirror",
+      "state": "passenger-side",
+      "png": "png/mirror-passenger-side.png",
+      "svg": "svg/mirror-passenger-side.svg",
+      "width": 512,
+      "height": 352,
+      "viewBox": [
+        0,
+        0,
+        320,
+        220
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Blank stylized reflection; draw dynamic reflected traffic on top with a clipping mask."
+    },
+    {
+      "id": "seatbelt-unbuckled",
+      "family": "seatbelt",
+      "state": "unbuckled",
+      "png": "png/seatbelt-unbuckled.png",
+      "svg": "svg/seatbelt-unbuckled.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": ""
+    },
+    {
+      "id": "seatbelt-buckled",
+      "family": "seatbelt",
+      "state": "buckled",
+      "png": "png/seatbelt-buckled.png",
+      "svg": "svg/seatbelt-buckled.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": ""
+    },
+    {
+      "id": "speedometer-00-mph",
+      "family": "speedometer",
+      "state": "0",
+      "png": "png/speedometer-00-mph.png",
+      "svg": "svg/speedometer-00-mph.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Illustrative instrument only; not a recommended or legal speed."
+    },
+    {
+      "id": "speedometer-05-mph",
+      "family": "speedometer",
+      "state": "5",
+      "png": "png/speedometer-05-mph.png",
+      "svg": "svg/speedometer-05-mph.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Illustrative instrument only; not a recommended or legal speed."
+    },
+    {
+      "id": "speedometer-10-mph",
+      "family": "speedometer",
+      "state": "10",
+      "png": "png/speedometer-10-mph.png",
+      "svg": "svg/speedometer-10-mph.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Illustrative instrument only; not a recommended or legal speed."
+    },
+    {
+      "id": "speedometer-15-mph",
+      "family": "speedometer",
+      "state": "15",
+      "png": "png/speedometer-15-mph.png",
+      "svg": "svg/speedometer-15-mph.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Illustrative instrument only; not a recommended or legal speed."
+    },
+    {
+      "id": "speedometer-20-mph",
+      "family": "speedometer",
+      "state": "20",
+      "png": "png/speedometer-20-mph.png",
+      "svg": "svg/speedometer-20-mph.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Illustrative instrument only; not a recommended or legal speed."
+    },
+    {
+      "id": "speedometer-25-mph",
+      "family": "speedometer",
+      "state": "25",
+      "png": "png/speedometer-25-mph.png",
+      "svg": "svg/speedometer-25-mph.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Illustrative instrument only; not a recommended or legal speed."
+    },
+    {
+      "id": "speedometer-30-mph",
+      "family": "speedometer",
+      "state": "30",
+      "png": "png/speedometer-30-mph.png",
+      "svg": "svg/speedometer-30-mph.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Illustrative instrument only; not a recommended or legal speed."
+    },
+    {
+      "id": "speedometer-35-mph",
+      "family": "speedometer",
+      "state": "35",
+      "png": "png/speedometer-35-mph.png",
+      "svg": "svg/speedometer-35-mph.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Illustrative instrument only; not a recommended or legal speed."
+    },
+    {
+      "id": "speedometer-40-mph",
+      "family": "speedometer",
+      "state": "40",
+      "png": "png/speedometer-40-mph.png",
+      "svg": "svg/speedometer-40-mph.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Illustrative instrument only; not a recommended or legal speed."
+    },
+    {
+      "id": "speedometer-45-mph",
+      "family": "speedometer",
+      "state": "45",
+      "png": "png/speedometer-45-mph.png",
+      "svg": "svg/speedometer-45-mph.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Illustrative instrument only; not a recommended or legal speed."
+    },
+    {
+      "id": "speedometer-50-mph",
+      "family": "speedometer",
+      "state": "50",
+      "png": "png/speedometer-50-mph.png",
+      "svg": "svg/speedometer-50-mph.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Illustrative instrument only; not a recommended or legal speed."
+    },
+    {
+      "id": "speedometer-55-mph",
+      "family": "speedometer",
+      "state": "55",
+      "png": "png/speedometer-55-mph.png",
+      "svg": "svg/speedometer-55-mph.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Illustrative instrument only; not a recommended or legal speed."
+    },
+    {
+      "id": "speedometer-60-mph",
+      "family": "speedometer",
+      "state": "60",
+      "png": "png/speedometer-60-mph.png",
+      "svg": "svg/speedometer-60-mph.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Illustrative instrument only; not a recommended or legal speed."
+    },
+    {
+      "id": "speedometer-65-mph",
+      "family": "speedometer",
+      "state": "65",
+      "png": "png/speedometer-65-mph.png",
+      "svg": "svg/speedometer-65-mph.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Illustrative instrument only; not a recommended or legal speed."
+    },
+    {
+      "id": "speedometer-70-mph",
+      "family": "speedometer",
+      "state": "70",
+      "png": "png/speedometer-70-mph.png",
+      "svg": "svg/speedometer-70-mph.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Illustrative instrument only; not a recommended or legal speed."
+    },
+    {
+      "id": "speedometer-75-mph",
+      "family": "speedometer",
+      "state": "75",
+      "png": "png/speedometer-75-mph.png",
+      "svg": "svg/speedometer-75-mph.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Illustrative instrument only; not a recommended or legal speed."
+    },
+    {
+      "id": "speedometer-80-mph",
+      "family": "speedometer",
+      "state": "80",
+      "png": "png/speedometer-80-mph.png",
+      "svg": "svg/speedometer-80-mph.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Illustrative instrument only; not a recommended or legal speed."
+    },
+    {
+      "id": "dashboard-check-engine-off",
+      "family": "dashboard-check-engine",
+      "state": "off",
+      "png": "png/dashboard-check-engine-off.png",
+      "svg": "svg/dashboard-check-engine-off.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Generic schematic indicator; icon/color may vary by vehicle. Refer to owner manual for meaning."
+    },
+    {
+      "id": "dashboard-check-engine-on",
+      "family": "dashboard-check-engine",
+      "state": "on",
+      "png": "png/dashboard-check-engine-on.png",
+      "svg": "svg/dashboard-check-engine-on.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Generic schematic indicator; icon/color may vary by vehicle. Refer to owner manual for meaning."
+    },
+    {
+      "id": "dashboard-oil-pressure-off",
+      "family": "dashboard-oil-pressure",
+      "state": "off",
+      "png": "png/dashboard-oil-pressure-off.png",
+      "svg": "svg/dashboard-oil-pressure-off.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Generic schematic indicator; icon/color may vary by vehicle. Refer to owner manual for meaning."
+    },
+    {
+      "id": "dashboard-oil-pressure-on",
+      "family": "dashboard-oil-pressure",
+      "state": "on",
+      "png": "png/dashboard-oil-pressure-on.png",
+      "svg": "svg/dashboard-oil-pressure-on.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Generic schematic indicator; icon/color may vary by vehicle. Refer to owner manual for meaning."
+    },
+    {
+      "id": "dashboard-battery-off",
+      "family": "dashboard-battery",
+      "state": "off",
+      "png": "png/dashboard-battery-off.png",
+      "svg": "svg/dashboard-battery-off.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Generic schematic indicator; icon/color may vary by vehicle. Refer to owner manual for meaning."
+    },
+    {
+      "id": "dashboard-battery-on",
+      "family": "dashboard-battery",
+      "state": "on",
+      "png": "png/dashboard-battery-on.png",
+      "svg": "svg/dashboard-battery-on.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Generic schematic indicator; icon/color may vary by vehicle. Refer to owner manual for meaning."
+    },
+    {
+      "id": "dashboard-coolant-temperature-off",
+      "family": "dashboard-coolant-temperature",
+      "state": "off",
+      "png": "png/dashboard-coolant-temperature-off.png",
+      "svg": "svg/dashboard-coolant-temperature-off.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Generic schematic indicator; icon/color may vary by vehicle. Refer to owner manual for meaning."
+    },
+    {
+      "id": "dashboard-coolant-temperature-on",
+      "family": "dashboard-coolant-temperature",
+      "state": "on",
+      "png": "png/dashboard-coolant-temperature-on.png",
+      "svg": "svg/dashboard-coolant-temperature-on.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Generic schematic indicator; icon/color may vary by vehicle. Refer to owner manual for meaning."
+    },
+    {
+      "id": "dashboard-low-tire-pressure-off",
+      "family": "dashboard-low-tire-pressure",
+      "state": "off",
+      "png": "png/dashboard-low-tire-pressure-off.png",
+      "svg": "svg/dashboard-low-tire-pressure-off.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Generic schematic indicator; icon/color may vary by vehicle. Refer to owner manual for meaning."
+    },
+    {
+      "id": "dashboard-low-tire-pressure-on",
+      "family": "dashboard-low-tire-pressure",
+      "state": "on",
+      "png": "png/dashboard-low-tire-pressure-on.png",
+      "svg": "svg/dashboard-low-tire-pressure-on.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Generic schematic indicator; icon/color may vary by vehicle. Refer to owner manual for meaning."
+    },
+    {
+      "id": "dashboard-brake-system-off",
+      "family": "dashboard-brake-system",
+      "state": "off",
+      "png": "png/dashboard-brake-system-off.png",
+      "svg": "svg/dashboard-brake-system-off.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Generic schematic indicator; icon/color may vary by vehicle. Refer to owner manual for meaning."
+    },
+    {
+      "id": "dashboard-brake-system-on",
+      "family": "dashboard-brake-system",
+      "state": "on",
+      "png": "png/dashboard-brake-system-on.png",
+      "svg": "svg/dashboard-brake-system-on.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Generic schematic indicator; icon/color may vary by vehicle. Refer to owner manual for meaning."
+    },
+    {
+      "id": "dashboard-abs-off",
+      "family": "dashboard-abs",
+      "state": "off",
+      "png": "png/dashboard-abs-off.png",
+      "svg": "svg/dashboard-abs-off.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Generic schematic indicator; icon/color may vary by vehicle. Refer to owner manual for meaning."
+    },
+    {
+      "id": "dashboard-abs-on",
+      "family": "dashboard-abs",
+      "state": "on",
+      "png": "png/dashboard-abs-on.png",
+      "svg": "svg/dashboard-abs-on.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Generic schematic indicator; icon/color may vary by vehicle. Refer to owner manual for meaning."
+    },
+    {
+      "id": "dashboard-seat-belt-off",
+      "family": "dashboard-seat-belt",
+      "state": "off",
+      "png": "png/dashboard-seat-belt-off.png",
+      "svg": "svg/dashboard-seat-belt-off.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Generic schematic indicator; icon/color may vary by vehicle. Refer to owner manual for meaning."
+    },
+    {
+      "id": "dashboard-seat-belt-on",
+      "family": "dashboard-seat-belt",
+      "state": "on",
+      "png": "png/dashboard-seat-belt-on.png",
+      "svg": "svg/dashboard-seat-belt-on.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Generic schematic indicator; icon/color may vary by vehicle. Refer to owner manual for meaning."
+    },
+    {
+      "id": "dashboard-airbag-off",
+      "family": "dashboard-airbag",
+      "state": "off",
+      "png": "png/dashboard-airbag-off.png",
+      "svg": "svg/dashboard-airbag-off.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Generic schematic indicator; icon/color may vary by vehicle. Refer to owner manual for meaning."
+    },
+    {
+      "id": "dashboard-airbag-on",
+      "family": "dashboard-airbag",
+      "state": "on",
+      "png": "png/dashboard-airbag-on.png",
+      "svg": "svg/dashboard-airbag-on.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Generic schematic indicator; icon/color may vary by vehicle. Refer to owner manual for meaning."
+    },
+    {
+      "id": "dashboard-stability-control-off",
+      "family": "dashboard-stability-control",
+      "state": "off",
+      "png": "png/dashboard-stability-control-off.png",
+      "svg": "svg/dashboard-stability-control-off.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Generic schematic indicator; icon/color may vary by vehicle. Refer to owner manual for meaning."
+    },
+    {
+      "id": "dashboard-stability-control-on",
+      "family": "dashboard-stability-control",
+      "state": "on",
+      "png": "png/dashboard-stability-control-on.png",
+      "svg": "svg/dashboard-stability-control-on.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Generic schematic indicator; icon/color may vary by vehicle. Refer to owner manual for meaning."
+    },
+    {
+      "id": "dashboard-low-fuel-off",
+      "family": "dashboard-low-fuel",
+      "state": "off",
+      "png": "png/dashboard-low-fuel-off.png",
+      "svg": "svg/dashboard-low-fuel-off.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Generic schematic indicator; icon/color may vary by vehicle. Refer to owner manual for meaning."
+    },
+    {
+      "id": "dashboard-low-fuel-on",
+      "family": "dashboard-low-fuel",
+      "state": "on",
+      "png": "png/dashboard-low-fuel-on.png",
+      "svg": "svg/dashboard-low-fuel-on.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Generic schematic indicator; icon/color may vary by vehicle. Refer to owner manual for meaning."
+    },
+    {
+      "id": "dashboard-high-beam-off",
+      "family": "dashboard-high-beam",
+      "state": "off",
+      "png": "png/dashboard-high-beam-off.png",
+      "svg": "svg/dashboard-high-beam-off.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Generic schematic indicator; icon/color may vary by vehicle. Refer to owner manual for meaning."
+    },
+    {
+      "id": "dashboard-high-beam-on",
+      "family": "dashboard-high-beam",
+      "state": "on",
+      "png": "png/dashboard-high-beam-on.png",
+      "svg": "svg/dashboard-high-beam-on.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Generic schematic indicator; icon/color may vary by vehicle. Refer to owner manual for meaning."
+    },
+    {
+      "id": "dashboard-low-beam-off",
+      "family": "dashboard-low-beam",
+      "state": "off",
+      "png": "png/dashboard-low-beam-off.png",
+      "svg": "svg/dashboard-low-beam-off.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Generic schematic indicator; icon/color may vary by vehicle. Refer to owner manual for meaning."
+    },
+    {
+      "id": "dashboard-low-beam-on",
+      "family": "dashboard-low-beam",
+      "state": "on",
+      "png": "png/dashboard-low-beam-on.png",
+      "svg": "svg/dashboard-low-beam-on.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Generic schematic indicator; icon/color may vary by vehicle. Refer to owner manual for meaning."
+    },
+    {
+      "id": "dashboard-left-indicator-off",
+      "family": "dashboard-left-indicator",
+      "state": "off",
+      "png": "png/dashboard-left-indicator-off.png",
+      "svg": "svg/dashboard-left-indicator-off.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Generic schematic indicator; icon/color may vary by vehicle. Refer to owner manual for meaning."
+    },
+    {
+      "id": "dashboard-left-indicator-on",
+      "family": "dashboard-left-indicator",
+      "state": "on",
+      "png": "png/dashboard-left-indicator-on.png",
+      "svg": "svg/dashboard-left-indicator-on.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Generic schematic indicator; icon/color may vary by vehicle. Refer to owner manual for meaning."
+    },
+    {
+      "id": "dashboard-right-indicator-off",
+      "family": "dashboard-right-indicator",
+      "state": "off",
+      "png": "png/dashboard-right-indicator-off.png",
+      "svg": "svg/dashboard-right-indicator-off.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Generic schematic indicator; icon/color may vary by vehicle. Refer to owner manual for meaning."
+    },
+    {
+      "id": "dashboard-right-indicator-on",
+      "family": "dashboard-right-indicator",
+      "state": "on",
+      "png": "png/dashboard-right-indicator-on.png",
+      "svg": "svg/dashboard-right-indicator-on.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Generic schematic indicator; icon/color may vary by vehicle. Refer to owner manual for meaning."
+    },
+    {
+      "id": "dashboard-parking-brake-off",
+      "family": "dashboard-parking-brake",
+      "state": "off",
+      "png": "png/dashboard-parking-brake-off.png",
+      "svg": "svg/dashboard-parking-brake-off.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Generic schematic indicator; icon/color may vary by vehicle. Refer to owner manual for meaning."
+    },
+    {
+      "id": "dashboard-parking-brake-on",
+      "family": "dashboard-parking-brake",
+      "state": "on",
+      "png": "png/dashboard-parking-brake-on.png",
+      "svg": "svg/dashboard-parking-brake-on.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Generic schematic indicator; icon/color may vary by vehicle. Refer to owner manual for meaning."
+    },
+    {
+      "id": "dashboard-washer-fluid-off",
+      "family": "dashboard-washer-fluid",
+      "state": "off",
+      "png": "png/dashboard-washer-fluid-off.png",
+      "svg": "svg/dashboard-washer-fluid-off.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Generic schematic indicator; icon/color may vary by vehicle. Refer to owner manual for meaning."
+    },
+    {
+      "id": "dashboard-washer-fluid-on",
+      "family": "dashboard-washer-fluid",
+      "state": "on",
+      "png": "png/dashboard-washer-fluid-on.png",
+      "svg": "svg/dashboard-washer-fluid-on.svg",
+      "width": 512,
+      "height": 512,
+      "viewBox": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "notes": "Generic schematic indicator; icon/color may vary by vehicle. Refer to owner manual for meaning."
+    }
+  ]
+}

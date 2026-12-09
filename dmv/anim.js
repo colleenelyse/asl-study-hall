@@ -704,8 +704,8 @@
         A.go('stop', 'out').until(tG + 0.6); var tA = A.t(); A.go('end', 'in');
         A.sig = [['R', 0, A.t()]];
         var lights = dynLight(200, 96, 0, 'Ls') + dynLight(100, 204, 180, 'Ln') + dynLight(204, 200, 90, 'Lw') + dynLight(96, 100, 270, 'Le');
-        var nt = '<g transform="translate(216,230)"><rect x="-14" y="-18" width="28" height="36" rx="2" fill="#fff" stroke="#111" stroke-width="1.2"/>' +
-          '<text y="-7" text-anchor="middle" font-family="Arial" font-weight="900" font-size="7.5" fill="#111">NO TURN</text><text y="3" text-anchor="middle" font-family="Arial" font-weight="900" font-size="7.5" fill="#111">ON</text><text y="13" text-anchor="middle" font-family="Arial" font-weight="900" font-size="7.5" fill="#d0021b">RED</text></g>';
+        var nt = '<g transform="translate(220,232)"><rect x="-17" y="-20" width="34" height="40" rx="3" fill="#fff" stroke="#111" stroke-width="1.6"/>' +
+          '<text y="-7" text-anchor="middle" font-family="Arial" font-weight="900" font-size="7" fill="#111">NO TURN</text><text y="4" text-anchor="middle" font-family="Arial" font-weight="900" font-size="7" fill="#111">ON</text><text y="15" text-anchor="middle" font-family="Arial" font-weight="900" font-size="7.5" fill="#d0021b">RED</text></g>';
         return { road: 'cross', under: lights + stopLine('south') + nt, cars: [A, B], tick: function (svg, t) {
           var ns = t < tG ? 'r' : 'g', ew = t < tG - 1.2 ? 'g' : t < tG ? 'y' : 'r';
           setLight(svg, 'Ls', ns); setLight(svg, 'Ln', ns); setLight(svg, 'Lw', ew); setLight(svg, 'Le', ew);
