@@ -75,6 +75,65 @@
     { k: 'c', t: 'Hydrogen and chlorine react', before: [{ f: 'H2', n: 3 }, { f: 'Cl2', n: 3 }], after: [{ f: 'HCl', n: 6 }], why: 'H₂ and Cl₂ regrouped into HCl molecules.' }
   ];
   var CHG = { p: 'Physical change', c: 'Chemical change' }, PRP = { p: 'Physical property', c: 'Chemical property' };
+  /* an everyday change, acted out: the top shows its clue moving (melting and refreezing, pieces sliding apart and
+     back, dissolving and coming back, or bubbles, a color change, a glow, a cloudy solid, a smell); the bottom shows the
+     particles: in a physical change the same pairs just move, in a chemical change the atoms swap partners. 8 s loop. */
+  function chgPic(k, clue) {
+    var W = 320, H = 236, D = 8, h = '', cx = 160, phys = k === 'p';
+    function kt(t) { return (Math.max(0, Math.min(D, t)) / D).toFixed(4); }
+    function an(attr, vals, ts) { return '<animate attributeName="' + attr + '" values="' + vals.join(';') + '" keyTimes="' + ts.map(kt).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/>'; }
+    function win(a1, b1) { return an('opacity', [0, 0, 1, 1, 0, 0], [0, a1, a1 + 0.2, b1 - 0.2, b1, D]); }
+    var T = ' text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800"', beaker = '<path d="M118 34 V108 a6 6 0 0 0 6 6 H196 a6 6 0 0 0 6 -6 V34" fill="none" stroke="#cfd3ea" stroke-width="2.5"/>';
+    var ts = [0, 0.4, 1.8, 2.6, 3.8, D];
+    if (clue === 'state') {
+      h += '<rect fill="#bfe3ff" stroke="#4ab0f5" stroke-width="2" rx="4" x="135" y="50" width="50" height="50">' + an('x', [135, 135, 115, 115, 135, 135], ts) + an('y', [50, 50, 90, 90, 50, 50], ts) + an('width', [50, 50, 90, 90, 50, 50], ts) + an('height', [50, 50, 10, 10, 50, 50], ts) + an('rx', [4, 4, 5, 5, 4, 4], ts) + '</rect>' +
+        '<line x1="100" x2="220" y1="101" y2="101" stroke="#5d6390" stroke-width="2"/><text x="' + cx + '" y="24" font-size="11.5" fill="#a4aaca"' + T + '>solid → liquid → solid again</text>';
+    } else if (clue === 'shape') {
+      [[0, 0, -16, -12], [25, 0, 16, -14], [0, 25, -14, 14], [25, 25, 18, 12]].forEach(function (p) {
+        h += '<rect x="' + (135 + p[0]) + '" y="' + (48 + p[1]) + '" width="25" height="25" fill="#e5e7eb" stroke="#14162b" stroke-width="1.5"><animateTransform attributeName="transform" type="translate" values="0 0;0 0;' + p[2] + ' ' + p[3] + ';' + p[2] + ' ' + p[3] + ';0 0;0 0" keyTimes="' + ts.map(kt).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/></rect>';
+      });
+      h += '<text x="' + cx + '" y="24" font-size="11.5" fill="#a4aaca"' + T + '>new shape, same stuff</text>';
+    } else if (clue === 'mix') {
+      h += beaker + '<rect x="120" y="58" width="80" height="54" fill="#4ab0f5" fill-opacity=".2"/>';
+      for (var i = 0; i < 14; i++) { var hx, hy, gx = 140 + (i % 7) * 6, gy = 104 - Math.floor(i / 7) * 6, hx = Math.sin(i * 12.9898 + 3) * 43758.5453, hy = Math.sin(i * 78.233 + 1) * 43758.5453, sx = 126 + (hx - Math.floor(hx)) * 68, sy = 64 + (hy - Math.floor(hy)) * 42; h += '<circle r="2.6" fill="#f5c537" cx="' + gx + '" cy="' + gy + '">' + an('cx', [gx, gx, sx, sx, gx, gx], ts) + an('cy', [gy, gy, sy, sy, gy, gy], ts) + '</circle>'; }
+      h += '<text x="' + cx + '" y="24" font-size="11.5" fill="#a4aaca"' + T + '>dissolves… and you can get it back</text>';
+    } else if (clue === 'gas') {
+      h += beaker + '<rect x="120" y="58" width="80" height="54" fill="#a3e635" fill-opacity=".18"/>';
+      for (i = 0; i < 10; i++) { var bx = 128 + i * 7, b0 = 0.4 + i * 0.33; h += '<circle r="' + (2.5 + i % 3) + '" cx="' + bx + '" fill="none" stroke="#eef0fa" stroke-width="1.5" cy="108" opacity="0">' + an('cy', [108, 108, 58, 58], [0, b0, b0 + 1.4, D]) + an('opacity', [0, 0, 1, 0, 0], [0, b0, b0 + 0.1, b0 + 1.4, D]) + '</circle>'; }
+      h += '<text x="' + cx + '" y="24" font-size="11.5" fill="#a4aaca"' + T + '>bubbles of a NEW gas</text>';
+    } else if (clue === 'color') {
+      h += '<rect x="130" y="46" width="60" height="56" rx="8" stroke="#14162b" stroke-width="2" fill="#cbd5e1">' + an('fill', ['#cbd5e1', '#cbd5e1', '#b45309', '#b45309'], [0, 0.4, 3.0, D]) + '</rect><text x="' + cx + '" y="24" font-size="11.5" fill="#a4aaca"' + T + '>an unexpected new color</text>';
+    } else if (clue === 'light') {
+      h += '<path d="M160 104 C138 96 142 70 152 58 C152 72 160 74 162 66 C168 80 182 90 160 104 Z" fill="#fb923c" stroke="#f5c537" stroke-width="2"><animateTransform attributeName="transform" type="scale" values="1 1;1 1.12;1 0.95;1 1.1;1 1" additive="sum" dur="0.6s" repeatCount="indefinite"/></path>';
+      for (i = 0; i < 8; i++) { var a = i * Math.PI / 4, r0 = 34, r1 = 46; h += '<line x1="' + (cx + r0 * Math.cos(a)).toFixed(1) + '" y1="' + (80 + r0 * Math.sin(a)).toFixed(1) + '" x2="' + (cx + r1 * Math.cos(a)).toFixed(1) + '" y2="' + (80 + r1 * Math.sin(a)).toFixed(1) + '" stroke="#f5c537" stroke-width="2.5" stroke-linecap="round">' + an('opacity', [0.2, 1, 0.2], [0, 1, D]).replace('dur="' + D + 's"', 'dur="0.9s"').replace(/keyTimes="[^"]*"/, 'keyTimes="0;0.5;1"') + '</line>'; }
+      h += '<text x="' + cx + '" y="24" font-size="11.5" fill="#a4aaca"' + T + '>light and heat given off</text>';
+    } else if (clue === 'solid') {
+      h += beaker + '<rect x="120" y="58" width="80" height="54" fill="#eef0fa" fill-opacity=".12"/>';
+      for (i = 0; i < 16; i++) { var px = 126 + (i * 29 % 68), py0 = 64 + (i * 13 % 30), b1 = 0.6 + (i % 8) * 0.18; h += '<circle r="2.4" fill="#f8fafc" cx="' + px + '" cy="' + py0 + '" opacity="0">' + an('opacity', [0, 0, 1, 1], [0, b1, b1 + 0.3, D]) + an('cy', [py0, py0, py0, 108 - (i % 3) * 3, 108 - (i % 3) * 3], [0, b1, b1 + 0.4, b1 + 2.2, D]) + '</circle>'; }
+      h += '<text x="' + cx + '" y="24" font-size="11.5" fill="#a4aaca"' + T + '>a cloudy solid forms</text>';
+    } else {
+      h += '<rect x="132" y="70" width="56" height="34" rx="6" fill="#f1f5f9" stroke="#14162b" stroke-width="2"/>';
+      for (i = 0; i < 3; i++) { var sx0 = 146 + i * 14, s0 = 0.3 + i * 0.5; h += '<path d="M' + sx0 + ' 64 q-6 -8 0 -16 q6 -8 0 -16" fill="none" stroke="#a3e635" stroke-width="2.5" stroke-linecap="round" opacity="0">' + an('opacity', [0, 0, 1, 0, 0], [0, s0, s0 + 0.6, s0 + 1.8, D]) + '<animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 -14;0 -14" keyTimes="' + [0, s0, s0 + 1.8, D].map(kt).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/></path>'; }
+      h += '<text x="' + cx + '" y="24" font-size="11.5" fill="#a4aaca"' + T + '>a new smell</text>';
+    }
+    /* the particles: the same pairs move (physical), or the partners swap (chemical) */
+    var y = 162, RA = '#f2668b', BL = '#4ab0f5', P = phys ? [[RA, 70, y, 214, y - 10], [BL, 84, y, 228, y - 10], [RA, 106, y, 236, y + 14], [BL, 120, y, 250, y + 14]]
+      : [[RA, 70, y, 214, y - 10], [RA, 84, y, 214, y + 14], [BL, 106, y, 228, y - 10], [BL, 120, y, 228, y + 14]];
+    h += '<text x="95" y="' + (y - 24) + '" font-size="11" fill="#a4aaca"' + T + '>before</text><text x="232" y="' + (y - 24) + '" font-size="11" fill="#a4aaca"' + T + '>after</text>' +
+      '<path d="M146 ' + y + ' H186 M180 ' + (y - 5) + ' L187 ' + y + ' L180 ' + (y + 5) + '" fill="none" stroke="#a4aaca" stroke-width="2"/>';
+    var mt = [0, 4.0, 5.2, D - 0.3, D];
+    if (phys) {
+      [[0, 1], [2, 3]].forEach(function (q) { var A = P[q[0]], B = P[q[1]]; h += '<line stroke="#eef0fa" stroke-width="3" x1="' + A[1] + '" y1="' + y + '" x2="' + B[1] + '" y2="' + y + '">' + an('x1', [A[1], A[1], A[3], A[3], A[1]], mt) + an('y1', [y, y, A[4], A[4], y], mt) + an('x2', [B[1], B[1], B[3], B[3], B[1]], mt) + an('y2', [y, y, B[4], B[4], y], mt) + '</line>'; });
+    } else {
+      h += '<g>' + an('opacity', [1, 1, 0, 0, 1], [0, 3.9, 4.1, D - 0.3, D]) + '<line x1="70" x2="84" y1="' + y + '" y2="' + y + '" stroke="#eef0fa" stroke-width="3"/><line x1="106" x2="120" y1="' + y + '" y2="' + y + '" stroke="#eef0fa" stroke-width="3"/></g>' +
+        '<g opacity="0">' + win(5.2, D - 0.3) + '<line x1="214" y1="' + (y - 10) + '" x2="228" y2="' + (y - 10) + '" stroke="#eef0fa" stroke-width="3"/><line x1="214" y1="' + (y + 14) + '" x2="228" y2="' + (y + 14) + '" stroke="#eef0fa" stroke-width="3"/></g>';
+    }
+    P.forEach(function (p) { h += '<circle r="7" fill="' + p[0] + '" stroke="#14162b" stroke-width="1.5" cx="' + p[1] + '" cy="' + y + '">' + an('cx', [p[1], p[1], p[3], p[3], p[1]], mt) + an('cy', [y, y, p[4], p[4], y], mt) + '</circle>'; });
+    var cap = phys ? 'Same particles, just moved: same substance' : 'Atoms swapped partners: a NEW substance';
+    h += '<text x="' + cx + '" y="' + (H - 26) + '" font-size="12.5" fill="' + (phys ? '#3ecf8e' : '#f5c537') + '"' + T + ' opacity="0">' + win(5.3, D - 0.3) + cap + '</text>' +
+      '<text x="' + cx + '" y="' + (H - 8) + '" font-size="13.5" fill="#eef0fa"' + T + ' opacity="0">' + win(5.6, D - 0.3) + (phys ? 'Physical change' : 'Chemical change') + '</text>';
+    return '<div class="art center"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width:100%;height:auto" role="img" aria-label="' + (phys ? 'Physical' : 'Chemical') + ' change, acted out">' + h + '</svg></div>';
+  }
   function changeProb(t) {
     var k = t[1], clues = k === 'p' ? PHYS_CLUES : CHEM_CLUES, other = k === 'p' ? CHEM_CLUES : PHYS_CLUES;
     var wrongs = C.shuffle(other).slice(0, 2).map(function (x) { return { h: CLUE[x], fb: k === 'p' ? 'That would be a sign of a CHEMICAL change. Was anything new made here?' : 'That happens in physical changes. Look for a sign that something new was made.' }; })
@@ -92,7 +151,7 @@
           hint: k === 'c' ? 'Signs of a chemical change: gas bubbles, a color change, light or heat, a solid forming from liquids, a new smell.' : 'Physical changes: change of state, shape or size, mixing or dissolving.',
           why: CLUE[t[2]] + '.' }
       ],
-      done: '<div class="final">' + t[0] + ': ' + CHG[k] + '</div>'
+      done: '<div class="final">' + t[0] + ': ' + CHG[k] + '</div>' + chgPic(k, t[2])
     };
   }
   function propProb(t) {
