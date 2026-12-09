@@ -4,7 +4,7 @@
    list each one in CC.toolImgs below as it arrives, and it replaces the drawing everywhere (bench, Tool ID quiz, See them all).
    CC.toolInfo[key] = [use it for, tip, size on the bench (1 = a normal wrench)] */
 window.CC = window.CC || {};
-CC.toolImgs = { adjustable: 1, breaker: 1, combo: 1, extension: 1, flat: 1, impact: 1, line: 1, needlenose: 1, openend: 1, phillips: 1, ratchet: 1, slipjoint: 1, socket: 1, torque: 1, torx: 1, ujoint: 1 };
+CC.toolImgs = { adjustable: 1, ballpeen: 1, breaker: 1, combo: 1, creeper: 1, deadblow: 1, dikes: 1, extension: 1, filterwrench: 1, flat: 1, floorjack: 1, gauge: 1, impact: 1, jackstand: 1, line: 1, locking: 1, multimeter: 1, needlenose: 1, openend: 1, phillips: 1, prybar: 1, ratchet: 1, slipjoint: 1, socket: 1, torque: 1, torx: 1, treadgauge: 1, ujoint: 1 };
 CC.toolInfo = {
   combo: ['Most nuts and bolts. The box end breaks a bolt loose; the open end spins it off fast.', 'Pull the wrench toward you so a slip doesn’t bang your knuckles.', 1],
   openend: ['Nuts you can only reach from the side, like fittings and tight spaces.', 'It grips only two sides, so it can slip on a very tight bolt.', 0.95],
@@ -27,11 +27,11 @@ CC.toolInfo = {
   ballpeen: ['General metal hammering, and hitting punches and chisels.', 'Hit with the flat face. Safety glasses on.', 0.75],
   deadblow: ['Tapping parts loose without bouncing or denting them.', 'The shot inside stops the bounce.', 0.85],
   filterwrench: ['Unscrewing a tight oil filter.', 'Only for taking the old one off. Tighten the new filter by hand.', 0.7],
-  floorjack: ['Lifting the car at a lift point.', 'A jack only lifts. Put jack stands under the car before you go under it.', 1.5],
-  jackstand: ['Holding the car up after the floor jack lifts it.', 'Under a strong point, on flat, solid ground, with the pin locked.', 0.7],
+  floorjack: ['Lifting the car at a lift point.', 'A jack only lifts. Put jack stands under the car before you go under it.', 1.15],
+  jackstand: ['Holding the car up after the floor jack lifts it.', 'Under a strong point, on flat, solid ground, with the pin locked.', 0.48],
   creeper: ['Rolling under the car while you work.', 'Keep it out of walkways when you’re not on it; it’s a trip hazard.', 1.55],
   gauge: ['Checking tire air pressure.', 'Check when the tires are cold, and fill to the door sticker.', 0.55],
-  treadgauge: ['Measuring tread depth in 32nds of an inch.', '2/32 of an inch or less means the tire is bald.', 0.5],
+  treadgauge: ['Measuring tread depth in 32nds of an inch.', '2/32 of an inch or less means the tire is bald.', 0.3],
   multimeter: ['Checking battery voltage and testing circuits.', 'A healthy battery reads about 12.6 volts with the car off.', 0.6],
   prybar: ['Leverage to move or separate parts.', 'Never use a screwdriver as a pry bar.', 1.2]
 };
