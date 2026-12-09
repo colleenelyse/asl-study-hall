@@ -607,7 +607,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     var g = R.guide.on;
     return '<div class="card"><div class="modebar"><div class="seg" role="group" aria-label="How do you want to work?"><button data-mode="guide" class="' + (g ? 'on' : '') + '" aria-pressed="' + g + '">🧭 Step by step</button><button data-mode="form" class="' + (g ? '' : 'on') + '" aria-pressed="' + !g + '">📝 All the boxes</button></div>' +
       '<span class="hint" style="margin:0">Both fill in the same résumé.</span></div>' +
-      '<div class="btns" style="margin-top:10px"><span class="hint" style="margin:6px 4px 0 0">See an example:</span><button class="btn sm" data-ex="steve">👀 Steve (has jobs)</button><button class="btn sm" data-ex="rory">👀 Rory (no paid job yet)</button></div>' +
+      '<div class="btns" style="margin-top:10px"><span class="hint" style="margin:6px 4px 0 0">See an example:</span><button class="btn sm" data-ex="steve">👀 Steve (has jobs)</button><button class="btn sm" data-ex="rory">👀 Rory (no paid job yet)</button><button class="btn sm" data-ex="peter">👀 Peter (several jobs)</button></div>' +
       '<div class="btns" style="margin-top:6px"><span class="hint" style="margin:6px 4px 0 0">More tools:</span>' + [['letter', '✉️ Cover letter'], ['after', '📬 After you apply'], ['app', '📝 Practice application'], ['interview', '🎤 Interview practice']].map(function (t) { return '<button class="btn sm' + (TOOL === t[0] ? ' main' : '') + '" data-tool="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
       '<div class="btns" style="margin-top:6px;align-items:center"><button class="btn sm" id="undo"' + (UNDO.length ? '' : ' disabled') + ' title="Undo (Ctrl+Z)">↩ Undo</button>' +
       '<details class="help" style="margin:0"><summary>🎤 Type with your voice</summary><ul><li><b>Chromebook:</b> turn it on once in Settings › Accessibility › Keyboard and text input › Dictation. Then click in a box, press <b>Search + D</b> (or the 🎤 at the bottom of the screen) and talk.</li><li><b>Mac:</b> press the <b>Fn</b> key twice (or the 🎤 key). <b>Windows:</b> press <b>Windows + H</b>.</li><li>Say “period” and “comma” for punctuation. Always read it over: voice typing makes mistakes.</li></ul></details></div></div>';
@@ -995,14 +995,40 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     r.letter = { job: 'Bookseller', co: 'Stars Hollow Books', mgr: '', why: 'I love reading and I would enjoy helping customers find their next favorite book', ex: 'activities.0', exWhat: 'edit articles and plan each issue with a team while meeting weekly deadlines', text: '', date: 'March 10, 2003' };
     return r;
   }
+  var EXINFO = {
+    steve: ['👀 Steve Harrington', '<p>Steve from <i>Stranger Things</i>, in spring 1986. This is a made-up classroom example, not a real person’s résumé. All contact details are invented, and so is his references’ permission.</p>',
+      '<li>Plain, true bullets that start with action words.</li><li>No made-up awards, numbers or job titles.</li><li>Present tense for the job he still has, past tense for the one he finished.</li><li>His informal help is labeled unpaid, not dressed up as a job.</li><li>Open the <b>Reference sheet</b> tab: two people who said yes, on their own page. Robin is a coworker. Why would a real boss be an even stronger reference?</li>'],
+    rory: ['👀 Rory Gilmore', '<p>Rory from <i>Gilmore Girls</i>, in spring 2003, her senior year at Chilton. She has never had a paid job. This is a made-up classroom example, not a real person’s résumé, and all contact details are invented.</p>',
+      '<li>No paid job, and that’s fine: school, the newspaper and student council fill the page.</li><li>Activities still get real bullets that start with action words.</li><li>“Class valedictorian” is listed because it’s true. Never add an honor you didn’t earn.</li><li>Skills that match what Rory has actually done.</li><li>Try <b>The Scholar</b> or <b>First Job</b> look, made for students without much paid work.</li>'],
+    peter: ['👀 Peter Parker', '<p>Peter from the <i>Spider-Man</i> stories, as a high school senior in Queens. He has had more than one job. This is a made-up classroom example, not a real person’s résumé, and all contact details are invented.</p>',
+      '<li>Two jobs and a team activity, newest first. Try the <b>Clean & Compact</b> look.</li><li>The pizza job ended, so its bullets use past tense. The photography job is still going, so it uses present tense.</li><li>Notice what’s <b>not</b> on it: his other after-school activity. Only list things you can talk about in an interview.</li><li>Open the <b>Reference sheet</b> tab. His list had three people, but only Mr. Harrington is on the sheet: Aunt May is family (and has his last name), and Mr. Jameson said no.</li><li>Open the <b>Cover letter</b> tab to see his letter for a camera shop.</li>']
+  };
   function exampleCard() {
-    var s = EX.sample === 'steve';
-    return '<div class="card exbanner"><span class="tag fic">FICTIONAL EXAMPLE</span><h2 style="margin-top:8px">' + (s ? '👀 Steve Harrington' : '👀 Rory Gilmore') + '</h2>' +
-      (s ? '<p>Steve from <i>Stranger Things</i>, in spring 1986. This is a made-up classroom example, not a real person’s résumé. All contact details are invented, and so is his references’ permission.</p>' : '<p>Rory from <i>Gilmore Girls</i>, in spring 2003, her senior year at Chilton. She has never had a paid job. This is a made-up classroom example, not a real person’s résumé, and all contact details are invented.</p>') +
+    var k = EX.sample, I = EXINFO[k];
+    return '<div class="card exbanner"><span class="tag fic">FICTIONAL EXAMPLE</span><h2 style="margin-top:8px">' + I[0] + '</h2>' + I[1] +
       '<p class="hint">Your own résumé is safe. Nothing here is copied into it. Try the looks and colors on the right to see how they change this example.</p>' +
-      '<h3 style="margin-top:12px">What to notice</h3><ul class="qlist">' + (s ? '<li>Plain, true bullets that start with action words.</li><li>No made-up awards, numbers or job titles.</li><li>Present tense for the job he still has, past tense for the one he finished.</li><li>His informal help is labeled unpaid, not dressed up as a job.</li><li>Open the <b>Reference sheet</b> tab: two people who said yes, on their own page. Robin is a coworker. Why would a real boss be an even stronger reference?</li>' : '<li>No paid job, and that’s fine: school, the newspaper and student council fill the page.</li><li>Activities still get real bullets that start with action words.</li><li>“Class valedictorian” is listed because it’s true. Never add an honor you didn’t earn.</li><li>Skills that match what Rory has actually done.</li><li>Try <b>The Scholar</b> or <b>First Job</b> look, made for students without much paid work.</li>') + '</ul>' +
-      '<div class="btns"><button class="btn main" data-ex="">← Back to my résumé</button><button class="btn" data-ex="' + (s ? 'rory' : 'steve') + '">See ' + (s ? 'Rory' : 'Steve') + ' instead</button></div></div>';
+      '<h3 style="margin-top:12px">What to notice</h3><ul class="qlist">' + I[2] + '</ul>' +
+      '<div class="btns"><button class="btn main" data-ex="">← Back to my résumé</button>' + Object.keys(EXINFO).filter(function (x) { return x !== k; }).map(function (x) { return '<button class="btn" data-ex="' + x + '">See ' + EXINFO[x][0].replace('👀 ', '').split(' ')[0] + '</button>'; }).join('') + '</div></div>';
   }
+  function peter() {
+    var r = fresh(); r.sample = 'peter';
+    r.contact = { name: 'Peter Parker', email: 'peter.parker@example.com', phone: '7185550142', city: 'Queens, NY', link: '', avail: 'weekends and weekdays after 3:00 pm' };
+    r.summary = 'High school senior with experience in news photography, food delivery and science competitions. Dependable under deadlines and comfortable working independently. Seeking a part-time position at a camera shop or photo lab.';
+    r.education = [{ school: 'Midtown School of Science and Technology', city: 'Queens, NY', degree: 'High school diploma', grad: { m: 'June', y: '2018' }, done: false, gpa: '', honors: '', courses: 'AP Physics, AP Chemistry, Photography' }];
+    r.experience = [
+      { title: 'Freelance Photographer', org: 'The Daily Bugle', city: 'New York, NY', start: { m: 'Fall', y: '2016' }, end: { m: '', y: '' }, now: true, type: 'job', bullets: 'Photograph local news events and sell the photos to the newspaper\nMeet tight deadlines set by the editor' },
+      { title: 'Delivery Person', org: 'Joe’s Pizza', city: 'Queens, NY', start: { m: 'Summer', y: '2016' }, end: { m: 'Fall', y: '2016' }, now: false, type: 'job', bullets: 'Delivered pizzas by bicycle across the neighborhood\nHandled cash payments and kept track of orders' }];
+    r.activities = [{ title: 'Academic Decathlon Team Member', org: 'Midtown School of Science and Technology', city: '', start: { m: 'Fall', y: '2015' }, end: { m: '', y: '' }, now: true, type: 'activity', bullets: 'Compete in science and math events as part of a team\nStudy and practice with teammates before each competition' }];
+    r.order = ['experience', 'education', 'activities', 'volunteer', 'projects', 'skills', 'awards'];
+    r.skills = [{ group: 'Skills', items: 'Photography, Photo editing, Time management, Working independently, Problem-solving, Science and math' }];
+    r.refs = { list: [
+      Object.assign(blankRef(), { hon: 'Mr.', first: 'Roger', last: 'Harrington', job: 'Academic Decathlon Coach', org: 'Midtown School of Science and Technology', rel: 'My Academic Decathlon coach for 2 years', email: 'r.harrington@example.com', phone: '7185550143', status: 'approved', family: 'no' }),
+      Object.assign(blankRef(), { hon: 'Ms.', first: 'May', last: 'Parker', job: 'Aunt', org: 'Family', rel: 'My aunt', email: 'may.parker@example.com', status: 'approved', family: 'yes' }),
+      Object.assign(blankRef(), { hon: 'Mr.', first: 'J. Jonah', last: 'Jameson', job: 'Editor in Chief', org: 'The Daily Bugle', rel: 'Buys my photos', phone: '2125550144', status: 'declined', family: 'no' })] };
+    r.letter = { job: 'Photo Lab Assistant', co: 'Queens Camera & Photo', mgr: '', why: 'I love photography and want to learn more about printing and editing photos', ex: 'experience.0', exWhat: 'photograph local events and deliver photos to the editor on tight deadlines', text: '', date: 'April 3, 2017' };
+    return r;
+  }
+
 
   // ---------------- more tools: cover letter, after you apply, practice application, interview practice ----------------
   var TOOL = '';
@@ -1248,7 +1274,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     if (d.pv) { PV = d.pv; renderPaper(); return; }
     if (d.print) { doPrint(d.print); return; }
     if (d.word) { downloadDocx(d.word); return; }
-    if (d.ex != null) { EX = d.ex === 'steve' ? steve() : d.ex === 'rory' ? rory() : null; PV = 'resume'; all(); window.scrollTo(0, 0); return; }
+    if (d.ex != null) { EX = d.ex === 'steve' ? steve() : d.ex === 'rory' ? rory() : d.ex === 'peter' ? peter() : null; PV = 'resume'; all(); window.scrollTo(0, 0); return; }
     if (d.mode) { R.guide.on = d.mode === 'guide'; save(); all(); return; }
     if (d.gstep) { R.guide.step = Math.max(0, Math.min(STEPS.length - 1, R.guide.step + +d.gstep)); GOPEN = ''; save(); all(); $('#guide').scrollIntoView({ block: 'start' }); $('#gq').setAttribute('tabindex', '-1'); $('#gq').focus({ preventScroll: true }); return; }
     if (d.gto) { R.guide.step = +d.gto; GOPEN = ''; save(); all(); $('#gq').setAttribute('tabindex', '-1'); $('#gq').focus(); return; }
@@ -1404,7 +1430,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     var a = document.createElement('a'), nm = (D().contact.name.trim() || 'My').replace(/[^A-Za-z0-9 -]/g, '').trim().replace(/\s+/g, '_');
     a.href = URL.createObjectURL(blob); a.download = nm + (which === 'refs' ? '_References.docx' : which === 'letter' ? '_Cover_Letter.docx' : '_Résumé.docx'); document.body.appendChild(a); a.click(); a.remove();
   }
-  window.resumeTest = { R: function () { return R; }, docxXml: docxXml, zip: zip, present: present, steve: steve, rory: rory, migrate: migrate, plainText: plainText, readyRefs: readyRefs, refProblems: refProblems, profileOptions: profileOptions, contrast: contrast, darken: darken, mailParts: mailParts };
+  window.resumeTest = { R: function () { return R; }, docxXml: docxXml, zip: zip, present: present, steve: steve, rory: rory, peter: peter, migrate: migrate, plainText: plainText, readyRefs: readyRefs, refProblems: refProblems, profileOptions: profileOptions, contrast: contrast, darken: darken, mailParts: mailParts };
 
   all();
   loadFonts(R.design).then(function () { renderPaper(); fontNote(); });
