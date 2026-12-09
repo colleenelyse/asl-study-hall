@@ -82,6 +82,63 @@
   var SUBTIP = 'Don’t change the small numbers (subscripts). They tell what the substance IS: H₂O is water, but H₂O₂ is hydrogen peroxide. Change the big number in front instead.';
 
   /* el: where to draw it. eq: 'H2 + O2 -> H2O'. o = { onWin(stars, shown), states: ['(s)', ...] shown after each formula, next: label for a Next button, onNext } */
+  /* the balanced equation acted out: every reactant molecule breaks apart and the SAME atoms re-form the products.
+     Nothing appears or disappears: that is what balanced means. Null when there are too many atoms to draw. */
+  C.rearrange = function (P, co) {
+    var W = 300, H = 150, inst = [[], []], total = 0;
+    P.comps.forEach(function (c, i) { var a = []; c.order.forEach(function (e) { for (var k = 0; k < c.atoms[e]; k++) a.push(e); }); for (var m = 0; m < co[i]; m++) inst[c.side].push(a); if (!c.side) total += a.length * co[i]; });
+    if (total > 36 || total < 2) return null;
+    function lay(list) {
+      var n = list.length, cols = Math.min(n, Math.max(2, Math.ceil(Math.sqrt(n * 2.2)))), rows = Math.ceil(n / cols), out = {};
+      list.forEach(function (atoms, mi) {
+        var r = Math.floor(mi / cols), cIn = mi % cols, inRow = Math.min(cols, n - r * cols);
+        var cx = W / 2 + (cIn - (inRow - 1) / 2) * Math.min(70, (W - 40) / cols), cy = H / 2 + 6 + (r - (rows - 1) / 2) * Math.min(58, (H - 40) / rows);
+        var k = atoms.length, cnt = {};
+        atoms.forEach(function (e) { cnt[e] = (cnt[e] || 0) + 1; });
+        /* the middle atom: the rarest one that is not H (C in CO₂, O in H₂O, Zn in ZnCl₂) */
+        var mid = Object.keys(cnt).filter(function (e) { return e !== 'H'; }).sort(function (a, b) { return cnt[a] - cnt[b]; })[0] || atoms[0];
+        var rest = atoms.slice(); rest.splice(rest.indexOf(mid), 1);
+        var place = function (e, x, y) { (out[e] = out[e] || []).push([x, y]); };
+        if (k === 1) place(atoms[0], cx, cy);
+        else if (k === 2) { place(atoms[0], cx - 9, cy); place(atoms[1], cx + 9, cy); }
+        else if (cnt[mid] > 1 || rest.length > 4) {
+          /* a chain (like the 3 C in C₃H₈): middle atoms in a row, the others above, below and on the ends */
+          var nm = cnt[mid], others = atoms.filter(function (e) { return e !== mid; }), slots = [];
+          for (var t = 0; t < nm; t++) {
+            var x0 = cx + (t - (nm - 1) / 2) * 17; place(mid, x0, cy);
+            slots.push([x0, cy - 15], [x0, cy + 15]);
+            if (t === 0) slots.push([x0 - 15, cy]);
+            if (t === nm - 1) slots.push([x0 + 15, cy]);
+          }
+          others.forEach(function (e, j) { var sl = slots[j] || [cx + (j - slots.length - 1) * 8, cy + 26]; place(e, sl[0], sl[1]); });
+        } else {
+          place(mid, cx, cy);
+          rest.forEach(function (e, j) {
+            var ang = mid === 'O' && rest.length === 2 ? (j ? 0.5 : -0.5) * 1.9 + Math.PI / 2 : Math.PI + j * Math.PI * 2 / rest.length;
+            place(e, cx + Math.cos(ang) * 16, cy + Math.sin(ang) * 16);
+          });
+        }
+      });
+      Object.keys(out).forEach(function (e) { out[e].sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }); });
+      return out;
+    }
+    var A = lay(inst[0]), B = lay(inst[1]), T = 'dur="6s" repeatCount="indefinite"', h = '';
+    Object.keys(A).forEach(function (e) {
+      A[e].forEach(function (p, i) {
+        var q = B[e][i], mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2 + (i % 2 ? 10 : -10);
+        var light = e === 'H' || e === 'Ag' || e === 'S' || e === 'F';
+        var f = function (z) { return z[0].toFixed(1) + ' ' + z[1].toFixed(1); };
+        h += '<g><circle r="' + (e === 'H' ? 6 : 8) + '" fill="' + C.col(e) + '" stroke="#0006"/>' + (e === 'H' ? '' : '<text y="3.5" text-anchor="middle" font-size="' + (e.length > 1 ? 7 : 9) + '" font-weight="800" fill="' + (light ? '#141833' : '#fff') + '">' + e + '</text>') +
+          '<animateTransform attributeName="transform" type="translate" values="' + f(p) + ';' + f(p) + ';' + f([mx, my]) + ';' + f(q) + ';' + f(q) + '" keyTimes="0;.22;.42;.62;1" ' + T + '/></g>';
+      });
+    });
+    var tally = P.els.map(function (e) { var n = 0; P.comps.forEach(function (c, i) { if (!c.side) n += (c.atoms[e] || 0) * co[i]; }); return '<b>' + n + ' ' + e + '</b>'; }).join(', ');
+    return '<figure class="cylfig" style="margin:8px auto 0"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width:100%" role="img" aria-label="the reactant atoms rearranging into the products">' +
+      '<rect x="2" y="2" width="' + (W - 4) + '" height="' + (H - 4) + '" rx="12" fill="#151833" stroke="#5d6390" stroke-width="2"/>' +
+      '<text x="12" y="18" font-size="10" font-weight="800" fill="#a4aaca">reactants (before)<animate attributeName="opacity" values="1;1;0;0;1" keyTimes="0;.22;.3;.97;1" ' + T + '/></text>' +
+      '<text x="12" y="18" font-size="10" font-weight="800" fill="#3ecf8e" opacity="0">products (after)<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.55;.62;.97;1" ' + T + '/></text>' + h + '</svg>' +
+      '<figcaption style="max-width:300px">Same atoms before and after (' + tally + '), just rearranged into new molecules.</figcaption></figure>';
+  };
   C.balancer = function (el, eq, o) {
     o = o || {};
     var P = C.parseEquation(eq), coefs = P.comps.map(function () { return 1; }), hints = 0, solved = false, shown = false;
@@ -155,7 +212,7 @@
       solved = true;
       var stars = shown ? 0 : hints === 0 ? 3 : hints === 1 ? 2 : 1;
       msg((shown ? 'Here is the balanced equation. Study it, then try the next one on your own.' : '<b>Balanced!</b> ' + C.pick(['Great work!', 'You got it!', 'Nailed it!', 'Atoms conserved!', 'Perfect balance!']) + ' ' + C.starRow(stars)) +
-        '<div class="final">' + eqHtml() + '</div>', 'win');
+        '<div class="final">' + eqHtml() + '</div>' + (C.rearrange(P, coefs) ? '<div class="art center">' + C.rearrange(P, coefs) + '</div>' : ''), 'win');
       ['check', 'hint', 'show', 'how'].forEach(function (a) { var b = q('[data-a="' + a + '"]'); if (b) b.hidden = true; });
       q('[data-a="next"]').hidden = !o.onNext;
       qa('.step').forEach(function (b) { b.disabled = true; }); qa('.coef').forEach(function (b) { b.disabled = true; });
