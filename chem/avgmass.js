@@ -29,6 +29,37 @@
     if (avg != null) h += '<polygon points="' + (x(avg) - 7) + ',108 ' + (x(avg) + 7) + ',108 ' + x(avg) + ',97" fill="#f5c537"/><text x="' + x(avg) + '" y="122" text-anchor="middle" font-size="12" font-weight="800" fill="#f5c537" font-family="system-ui,sans-serif">average ' + r2(avg) + '</text>';
     return '<svg viewBox="0 -20 ' + W + ' 146" width="' + W + '" style="max-width:100%;height:auto" role="img" aria-label="Isotopes of ' + sym + ' on a number line">' + h + '</svg>';
   }
+  /* the same isotopes on a seesaw: balanced on the halfway point it tips toward the common isotope, then the
+     balance point slides over until the beam is level. Where it balances is the average atomic mass. */
+  function beam(sym, list, avg) {
+    var ms = list.map(function (i) { return i[0]; }), lo = Math.floor(Math.min.apply(null, ms)) - 1, hi = Math.ceil(Math.max.apply(null, ms)) + 1;
+    var W = 420, by = 70, D = 6.5, x = function (m) { return 30 + (m - lo) / (hi - lo) * (W - 60); }, h = '';
+    var mid = (Math.min.apply(null, ms) + Math.max.apply(null, ms)) / 2, tq = list.reduce(function (s, i) { return s + i[1] / 100 * (i[0] - mid); }, 0) / (hi - lo);
+    var ang = Math.max(-13, Math.min(13, tq * 90)), f0 = x(mid), f1 = x(avg);
+    if (Math.abs(ang) < 4) ang = ang < 0 ? -4 : 4;
+    function k(t) { return (t / D).toFixed(3); }
+    var kt = [0, 1.4, 3.4, 5.8, D].map(k).join(';');
+    var g = '<g transform="rotate(' + ang.toFixed(1) + ' ' + f0.toFixed(1) + ' ' + by + ')"><animateTransform attributeName="transform" type="rotate" values="' +
+      [ang.toFixed(1) + ' ' + f0.toFixed(1), ang.toFixed(1) + ' ' + f0.toFixed(1), '0 ' + f1.toFixed(1), '0 ' + f1.toFixed(1), ang.toFixed(1) + ' ' + f0.toFixed(1)].map(function (v) { return v + ' ' + by; }).join(';') +
+      '" keyTimes="' + kt + '" dur="' + D + 's" repeatCount="indefinite"/>';
+    g += '<rect x="20" y="' + by + '" width="' + (W - 40) + '" height="5" rx="2.5" fill="#a4aaca"/>';
+    for (var t = lo; t <= hi; t++) g += '<line x1="' + x(t) + '" y1="' + by + '" x2="' + x(t) + '" y2="' + (by + 5) + '" stroke="#14162b" stroke-width="1.5"/>';
+    list.forEach(function (i, n) {
+      var r = 6 + Math.sqrt(i[1]) * 2.2;
+      g += '<circle cx="' + x(i[0]).toFixed(1) + '" cy="' + (by - r) + '" r="' + r.toFixed(1) + '" fill="' + COL[n] + '" fill-opacity=".9" stroke="rgba(0,0,0,.3)"/>' +
+        '<text x="' + x(i[0]).toFixed(1) + '" y="' + (by - r + 4) + '" text-anchor="middle" font-size="11" font-weight="900" fill="#fff" font-family="system-ui,sans-serif">' + i[1] + '%</text>';
+    });
+    g += '</g>';
+    for (t = lo; t <= hi; t++) h += '<text x="' + x(t) + '" y="128" text-anchor="middle" font-size="11" fill="#a4aaca" font-family="system-ui,sans-serif">' + t + '</text>';
+    h += '<line x1="20" y1="114" x2="' + (W - 20) + '" y2="114" stroke="#3a3f6b" stroke-width="2"/>';
+    var tri = '<g><animateTransform attributeName="transform" type="translate" values="0 0;0 0;' + (f1 - f0).toFixed(1) + ' 0;' + (f1 - f0).toFixed(1) + ' 0;0 0" keyTimes="' + kt + '" dur="' + D + 's" repeatCount="indefinite"/>' +
+      '<polygon points="' + f0.toFixed(1) + ',' + (by + 6) + ' ' + (f0 - 13).toFixed(1) + ',113 ' + (f0 + 13).toFixed(1) + ',113" fill="#f5c537"/></g>';
+    function cap(txt, col, on) { return '<text x="' + W / 2 + '" y="148" text-anchor="middle" font-size="12.5" font-weight="800" fill="' + col + '" font-family="system-ui,sans-serif" opacity="' + on[0] + '"><animate attributeName="opacity" values="' + on.join(';') + '" keyTimes="0;' + k(1.3) + ';' + k(1.5) + ';' + k(3.3) + ';' + k(3.5) + ';' + k(5.7) + ';' + k(5.9) + ';1" dur="' + D + 's" repeatCount="indefinite"/>' + txt + '</text>'; }
+    h += cap('Halfway (' + r2(mid) + ')? It tips toward the more common isotope.', '#a4aaca', [1, 1, 0, 0, 0, 0, 1, 1]) +
+      cap('Slide the balance point…', '#a4aaca', [0, 0, 1, 1, 0, 0, 0, 0]) +
+      cap('It balances at ' + r2(avg) + ' = the average atomic mass', '#f5c537', [0, 0, 0, 0, 1, 1, 0, 0]);
+    return '<svg viewBox="0 -24 ' + W + ' 180" width="' + W + '" style="max-width:100%;height:auto" role="img" aria-label="Isotopes of ' + sym + ' on a seesaw that balances at the average">' + h + g + tri + '</svg>';
+  }
   function table(sym, list, showAvg) {
     return '<table class="avgtbl"><tr><th>Isotope</th><th>Mass (amu)</th><th>Abundance</th></tr>' + list.map(function (i, k) {
       return '<tr><td><b style="color:' + COL[k] + '">' + sym + '-' + Math.round(i[0]) + '</b></td><td>' + i[0] + '</td><td>' + i[1] + '%</td></tr>';
@@ -62,7 +93,7 @@
       hint: 'Add the numbers you just got. The answer has to land between the smallest and biggest isotope mass.',
       why: list.map(function (i) { return r3(i[0] * i[1] / 100); }).join(' + ') + ' = <b>' + r2(avg) + ' amu</b>.' + (real ? ' Check the periodic table: ' + sym + ' says ' + C.ptBy[sym].m + '. ✓' : '') });
     return { intro: '<p class="given-line">Find the <b>average atomic mass</b> of ' + (real ? C.ptBy[sym].n + ' (' + sym + ')' : 'element X') + '.</p>' + table(sym, list) + '<div class="art center">' + line(sym, list, null) + '</div>', steps: steps,
-      done: '<div class="final">Average atomic mass = ' + r2(avg) + ' amu</div><div class="art center">' + line(sym, list, avg) + '</div><p class="labnote">Average = (mass × decimal) + (mass × decimal)' + (list.length > 2 ? ' + …' : '') + '</p>' };
+      done: '<div class="final">Average atomic mass = ' + r2(avg) + ' amu</div><div class="art center">' + beam(sym, list, avg) + '</div><p class="labnote">Average = (mass × decimal) + (mass × decimal)' + (list.length > 2 ? ' + …' : '') + '</p>' };
   }
   /* two isotopes, the average known: find the percent of each */
   function missProb(sym) {
@@ -82,7 +113,7 @@
         hint: 'Multiply the decimal by 100.', why: r3(x) + ' × 100 = <b>' + r2(x * 100) + '%</b>. The other ' + r2(100 - x * 100) + '% are ' + sym + '-' + Math.round(m2) + '. (Real value: ' + L[0][1] + '%.)' }
     ];
     return { intro: '<p class="given-line">' + C.ptBy[sym].n + ' has two isotopes: ' + sym + '-' + Math.round(m1) + ' (' + m1 + ' amu) and ' + sym + '-' + Math.round(m2) + ' (' + m2 + ' amu). Its average atomic mass is <b>' + avg + ' amu</b>. What percent is ' + sym + '-' + Math.round(m1) + '?</p>', steps: steps,
-      done: '<div class="final">' + sym + '-' + Math.round(m1) + ': ' + r2(x * 100) + '%, ' + sym + '-' + Math.round(m2) + ': ' + r2(100 - x * 100) + '%</div><div class="art center">' + line(sym, [[m1, r2(x * 100)], [m2, r2(100 - x * 100)]], avg) + '</div>' };
+      done: '<div class="final">' + sym + '-' + Math.round(m1) + ': ' + r2(x * 100) + '%, ' + sym + '-' + Math.round(m2) + ': ' + r2(100 - x * 100) + '%</div><div class="art center">' + beam(sym, [[m1, r2(x * 100)], [m2, r2(100 - x * 100)]], avg) + '</div>' };
   }
   var MODE_KEY = 'aslcool-chem-avgmass', mode = 'mix'; try { mode = localStorage.getItem(MODE_KEY) || 'mix'; } catch (x) {}
   var exN = 0, EX = [function () { return calcProb('Cl', REAL.Cl); }, function () { return calcProb('Mg', REAL.Mg); }, function () { return missProb('Cu'); }];
