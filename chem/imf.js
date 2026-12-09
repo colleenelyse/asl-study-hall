@@ -70,6 +70,53 @@
     { q: 'has the <b>higher surface tension</b>', hiWins: true, why: 'Stronger forces pull the surface molecules together more tightly, so the surface is “tougher.”' },
     { q: 'has the <b>higher vapor pressure</b>', hiWins: false, why: 'Weaker forces let more molecules escape into the gas above the liquid, so the vapor pressure is higher.' }
   ];
+  /* a boiling race with the real boiling points: one thermometer warms both liquids; each one boils (its molecules
+     break free and fly off) only when the temperature reaches its boiling point. The stronger forces (thicker yellow
+     links) hold on longer. 8 s loop. */
+  var SUBD = '₀₁₂₃₄₅₆₇₈₉';
+  function uf(f) { return f.replace(/\d/g, function (d) { return SUBD[d]; }); }
+  function deg(t) { return (t < 0 ? '−' + (-t) : t) + ' °C'; }
+  function boilPic(a, b) {
+    var W = 340, H = 236, D = 8, bpA = M[a][3] == null ? -78 : M[a][3], bpB = M[b][3] == null ? -78 : M[b][3];
+    var lo = Math.min(bpA, bpB), hi = Math.max(bpA, bpB), T0 = lo - 40, T1 = hi + 25, t1 = 2.2, t2 = 4.4, tE = 5.5;
+    function timeAt(T) { return T <= lo ? t1 * (T - T0) / (lo - T0) : t1 + (t2 - t1) * (T - lo) / Math.max(1, hi - lo); }
+    function k(t) { return (Math.max(0, Math.min(D, t)) / D).toFixed(4); }
+    function an(attr, vals, ts) { return '<animate attributeName="' + attr + '" values="' + vals.join(';') + '" keyTimes="' + ts.map(k).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/>'; }
+    var tx = W / 2, ty0 = 186, ty1 = 46, yT = function (T) { return ty0 - (ty0 - ty1) * (T - T0) / (T1 - T0); }, h = '', seed = 3;
+    function rnd() { seed++; var v = Math.sin(seed * 12.9898 + 7.7) * 43758.5453; return v - Math.floor(v); }
+    /* thermometer */
+    h += '<rect x="' + (tx - 6) + '" y="' + (ty1 - 6) + '" width="12" height="' + (ty0 - ty1 + 10) + '" rx="6" fill="#1e2142" stroke="#a4aaca"/><circle cx="' + tx + '" cy="' + (ty0 + 8) + '" r="9" fill="#ef4444" stroke="#a4aaca"/>' +
+      '<rect x="' + (tx - 3) + '" width="6" fill="#ef4444" y="' + (ty0 - 2) + '" height="6">' + an('y', [ty0 - 2, yT(lo), yT(hi), ty1, ty1, ty0 - 2].map(function (v) { return v.toFixed(1); }), [0, t1, t2, tE, D - 0.3, D]) + an('height', [6, ty0 - yT(lo) + 6, ty0 - yT(hi) + 6, ty0 - ty1 + 6, ty0 - ty1 + 6, 6].map(function (v) { return v.toFixed(1); }), [0, t1, t2, tE, D - 0.3, D]) + '</rect>' +
+      '<text x="' + tx + '" y="' + (ty0 + 34) + '" text-anchor="middle" font-size="10" fill="#a4aaca" font-family="system-ui,sans-serif">start ' + deg(T0) + '</text>';
+    [[a, bpA, 50, -1], [b, bpB, W - 50, 1]].forEach(function (s, si) {
+      var f = s[0], bp = s[1], cx = s[2], tb = timeAt(bp), str = RANK[force(f)], col = ['#4ab0f5', '#a685f2'][si];
+      /* boiling-point tick on the thermometer */
+      var yb = yT(bp);
+      h += '<line x1="' + (tx + s[3] * 7) + '" x2="' + (tx + s[3] * 16) + '" y1="' + yb.toFixed(1) + '" y2="' + yb.toFixed(1) + '" stroke="' + col + '" stroke-width="2.5"/>' +
+        '<text x="' + (tx + s[3] * 19) + '" y="' + (yb + 4).toFixed(1) + '" text-anchor="' + (s[3] < 0 ? 'end' : 'start') + '" font-size="10.5" font-weight="800" fill="' + col + '" font-family="system-ui,sans-serif">' + deg(bp) + '</text>';
+      /* beaker and liquid */
+      var bx = cx - 38, top = 120, bot = 190;
+      h += '<rect x="' + bx + '" width="76" fill="' + col + '" fill-opacity=".22" y="' + (top + 10) + '" height="' + (bot - top - 10) + '">' + an('y', [top + 10, top + 10, bot - 4, bot - 4, top + 10], [0, tb, tb + 0.9, D - 0.3, D]) + an('height', [bot - top - 10, bot - top - 10, 4, 4, bot - top - 10], [0, tb, tb + 0.9, D - 0.3, D]) + '</rect>' +
+        '<path d="M' + bx + ' ' + (top - 8) + ' V' + bot + ' H' + (bx + 76) + ' V' + (top - 8) + '" fill="none" stroke="#cfd3ea" stroke-width="2.5"/>';
+      var pts = [];
+      for (var i = 0; i < 8; i++) pts.push([bx + 11 + (i % 4) * 17 + rnd() * 6, top + 22 + Math.floor(i / 4) * 24 + rnd() * 8]);
+      /* the forces holding them together */
+      pts.forEach(function (p, i) { pts.forEach(function (q, j) { if (j <= i || Math.hypot(p[0] - q[0], p[1] - q[1]) > 28) return;
+        h += '<line x1="' + p[0].toFixed(1) + '" y1="' + p[1].toFixed(1) + '" x2="' + q[0].toFixed(1) + '" y2="' + q[1].toFixed(1) + '" stroke="#f5c537" stroke-width="' + (str * 1.4) + '" stroke-opacity=".8" stroke-dasharray="' + (str === 3 ? 'none' : '3 2') + '">' + an('opacity', [1, 1, 0, 0, 1], [0, tb - 0.05, tb + 0.15, D - 0.3, D]) + '</line>'; }); });
+      pts.forEach(function (p, i) {
+        var tl = tb + i * 0.1, ex = p[0] + (rnd() - 0.5) * 50, jx = (rnd() - 0.5) * 3;
+        h += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="6" fill="' + col + '" stroke="rgba(0,0,0,.35)">' +
+          an('cx', [p[0], p[0] + jx, p[0] - jx, p[0], ex, ex, p[0]].map(function (v) { return v.toFixed(1); }), [0, tl * 0.3, tl * 0.6, tl, tl + 0.9, D - 0.3, D]) +
+          an('cy', [p[1], p[1] - jx, p[1] + jx, p[1], 40, 40, p[1]].map(function (v) { return v.toFixed(1); }), [0, tl * 0.3, tl * 0.6, tl, tl + 0.9, D - 0.3, D]) +
+          an('opacity', [1, 1, 0, 0, 1], [0, tl + 0.6, tl + 0.9, D - 0.3, D]) + '</circle>';
+      });
+      for (var q = 0; q < 4; q++) { var bx2 = bx + 14 + q * 17, t0 = tb + q * 0.15; h += '<circle cx="' + bx2 + '" r="4" fill="none" stroke="#eef0fa" stroke-width="1.5" cy="' + (bot - 6) + '" opacity="0">' + an('opacity', [0, 0, 1, 0, 0], [0, t0, t0 + 0.1, t0 + 0.6, D]) + an('cy', [bot - 6, bot - 6, top + 6, top + 6], [0, t0, t0 + 0.6, D]) + '</circle>'; }
+      h += '<text x="' + cx + '" y="' + (bot + 18) + '" text-anchor="middle" font-size="13" font-weight="800" fill="#eef0fa" font-family="system-ui,sans-serif">' + uf(f) + '</text>' +
+        '<text x="' + cx + '" y="' + (bot + 34) + '" text-anchor="middle" font-size="11" font-weight="800" fill="' + col + '" font-family="system-ui,sans-serif" opacity="0">' + an('opacity', [0, 0, 1, 1, 0], [0, tb, tb + 0.2, D - 0.3, D]) + (M[f][3] == null ? 'gas at ' : 'boils at ') + deg(bp) + '</text>';
+    });
+    h += '<text x="' + tx + '" y="20" text-anchor="middle" font-size="12.5" font-weight="800" fill="#f5c537" font-family="system-ui,sans-serif">' + (force(a) === force(b) ? 'Same kind of force: the bigger molecule wins' : 'Stronger forces (thicker links) hold on longer') + '</text>';
+    return '<div class="art center"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width:100%;height:auto" role="img" aria-label="Boiling race: ' + a + ' and ' + b + '">' + h + '</svg></div>';
+  }
   function compareProb(pair, pi) {
     pair = (pair || C.pick(PAIRS)).slice(); if (!arguments.length && Math.random() < 0.5) pair.reverse();
     var p = PROPS[pi == null ? (M[pair[0]][3] == null || M[pair[1]][3] == null ? 1 + Math.floor(Math.random() * 3) : Math.floor(Math.random() * 4)) : pi];
@@ -89,7 +136,7 @@
     return {
       intro: '<p class="given-line">' + lab(a) + ' or ' + lab(b) + ': which one ' + p.q + '?</p>',
       steps: steps,
-      done: '<div class="final">' + sub(ans) + ' ' + p.q.replace(/<\/?b>/g, '') + '.</div><p class="labnote">Real data: ' + sub(a) + ' ' + bp(a) + '; ' + sub(b) + ' ' + bp(b) + '.</p>'
+      done: '<div class="final">' + sub(ans) + ' ' + p.q.replace(/<\/?b>/g, '') + '.</div><p class="labnote">Real data: ' + sub(a) + ' ' + bp(a) + '; ' + sub(b) + ' ' + bp(b) + '.</p>' + boilPic(a, b)
     };
   }
   /* sanity: the forces must explain the boiling points */
