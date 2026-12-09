@@ -1,35 +1,23 @@
 /* asl.cool/chem: Polyatomic ion flashcards (#/ions). Formula on the front, name on the back (or the other way).
    Tap the card to flip it. "Got it" puts the card away; "Not yet" sends it back a few cards later. Known cards are
-   saved in this browser only. Decks: the Chem Prep ions, or the full Accel list. */
+   saved in this browser only. Decks: the Chem Prep ions, or the Accel list (her class sheet "Polyatomic ions to be memorized", 12 ions, 2026-12-09). */
 (function () {
   'use strict';
   var C = window.Chem;
   /* [formula, charge, name, deck: 'p' Prep (also Accel), 'a' Accel, tip] */
   var IONS = [
-    ['NH4', 1, 'ammonium', 'p', 'The only common POSITIVE polyatomic ion. It acts like a metal ion.'],
+    ['NH4', 1, 'ammonium', 'p', 'The only POSITIVE ion on the list (the polyatomic cation). It acts like a metal ion.'],
     ['OH', -1, 'hydroxide', 'p', 'Ends in -ide but it is two atoms. Bases have it.'],
-    ['NO3', -1, 'nitrate', 'p', '-ate: one more O than nitrite (NO₂⁻).'],
-    ['SO4', -2, 'sulfate', 'p', '-ate: one more O than sulfite (SO₃²⁻).'],
-    ['CO3', -2, 'carbonate', 'p', 'Add an H and you get hydrogen carbonate, HCO₃⁻.'],
-    ['PO4', -3, 'phosphate', 'p', '-ate: one more O than phosphite (PO₃³⁻).'],
-    ['NO2', -1, 'nitrite', 'a', '-ite: one less O than nitrate (NO₃⁻). Same charge.'],
-    ['SO3', -2, 'sulfite', 'a', '-ite: one less O than sulfate (SO₄²⁻). Same charge.'],
-    ['PO3', -3, 'phosphite', 'a', '-ite: one less O than phosphate (PO₄³⁻). Same charge.'],
-    ['C2H3O2', -1, 'acetate', 'a', 'The ion in vinegar (acetic acid).'],
-    ['HCO3', -1, 'hydrogen carbonate (bicarbonate)', 'a', 'Carbonate + H⁺: the charge goes from 2− to 1−. Baking soda is sodium hydrogen carbonate.'],
-    ['HSO4', -1, 'hydrogen sulfate', 'a', 'Sulfate + H⁺: the charge goes from 2− to 1−.'],
-    ['HPO4', -2, 'hydrogen phosphate', 'a', 'Phosphate + H⁺: the charge goes from 3− to 2−.'],
-    ['H2PO4', -1, 'dihydrogen phosphate', 'a', 'Phosphate + 2 H⁺: the charge goes from 3− to 1−.'],
-    ['ClO4', -1, 'perchlorate', 'a', 'per-…-ate: one MORE O than chlorate.'],
-    ['ClO3', -1, 'chlorate', 'a', 'The middle of the chlorine family: per-ate (4 O), -ate (3), -ite (2), hypo-ite (1).'],
-    ['ClO2', -1, 'chlorite', 'a', '-ite: one less O than chlorate.'],
-    ['ClO', -1, 'hypochlorite', 'a', 'hypo-…-ite: one less O than chlorite. It is in bleach.'],
-    ['CN', -1, 'cyanide', 'a', 'Ends in -ide but it is two atoms (C and N).'],
-    ['MnO4', -1, 'permanganate', 'a', 'Mn = manganese. A deep purple ion.'],
-    ['CrO4', -2, 'chromate', 'a', 'Cr = chromium. Two of them stuck together make dichromate.'],
-    ['Cr2O7', -2, 'dichromate', 'a', 'di- = two chromium atoms. Still 2−.'],
-    ['O2', -2, 'peroxide', 'a', 'Two O atoms with a 2− charge in all (H₂O₂ is hydrogen peroxide).'],
-    ['H3O', 1, 'hydronium', 'a', 'Water + H⁺. Acids make it in water.']
+    ['NO3', -1, 'nitrate', 'p', '-ate = bigger: one more O than nitrite (NO₂⁻).'],
+    ['SO4', -2, 'sulfate', 'p', '-ate = bigger: one more O than sulfite (SO₃²⁻).'],
+    ['CO3', -2, 'carbonate', 'p', 'Carbon with 3 O, charge 2−.'],
+    ['PO4', -3, 'phosphate', 'p', '-ate = bigger: one more O than phosphite (PO₃³⁻).'],
+    ['C2H3O2', -1, 'acetate', 'a', 'The ion in vinegar (acetic acid). 2 C, 3 H, 2 O.'],
+    ['ClO3', -1, 'chlorate', 'a', '-ate = bigger: one more O than chlorite (ClO₂⁻).'],
+    ['ClO2', -1, 'chlorite', 'a', '-ite = one less O than chlorate (ClO₃⁻). Same charge.'],
+    ['NO2', -1, 'nitrite', 'a', '-ite = one less O than nitrate (NO₃⁻). Same charge.'],
+    ['SO3', -2, 'sulfite', 'a', '-ite = one less O than sulfate (SO₄²⁻). Same charge.'],
+    ['PO3', -3, 'phosphite', 'a', '-ite = one less O than phosphate (PO₄³⁻). Same charge.']
   ];
   var KEY = 'aslcool-chem-ions', st = { deck: 'p', dir: 'f', known: {} };
   try { var sv = JSON.parse(localStorage.getItem(KEY) || '{}'); if (sv.deck) st.deck = sv.deck; if (sv.dir) st.dir = sv.dir; if (sv.known) st.known = sv.known; } catch (e) {}
@@ -68,7 +56,7 @@
         '<div class="ion-btns"><button class="btn ion-no">↻ Not yet</button><button class="btn ion-yes">✓ Got it</button></div>' +
         '<div class="ion-bar"><i style="width:' + Math.round(nk / d.length * 100) + '%"></i></div><div class="ion-count">' + nk + ' of ' + d.length + ' known · <a href="#" data-reset="1">start over</a></div></div>' +
         '<details class="card help"><summary>See the whole list</summary><div class="ion-list">' + d.map(function (x) { return '<div class="' + (st.known[x[0]] ? 'k' : '') + '"><b>' + form(x) + '</b><span>' + x[2] + '</span></div>'; }).join('') + '</div>' +
-        '<p class="labnote" style="margin-top:10px">Patterns: <b>-ate</b> has one more O than <b>-ite</b>, with the same charge. Adding an <b>H</b> (hydrogen …) makes the charge 1 less negative.</p></details>';
+        '<p class="labnote" style="margin-top:10px">Patterns: <b>-ate</b> has one more O than <b>-ite</b>, with the same charge.</p></details>';
       var card = stage.querySelector('.ion-card');
       function flip() { flipped = !flipped; card.classList.toggle('flip', flipped); }
       card.onclick = flip;

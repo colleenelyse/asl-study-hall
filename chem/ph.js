@@ -19,6 +19,44 @@
     if (pH != null) { var x = L + Math.max(0, Math.min(14, pH)) / 14 * w; h += '<path d="M' + x + ' 16 l-7 -12 h14z" fill="#fff"/>'; }
     return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" style="max-width:100%;height:auto" role="img" aria-label="pH scale">' + h + '</svg>';
   }
+  /* pH acted out: the arrow slides along the pH scale from 7 (neutral) to the answer; then the 14-long bar splits
+     into pH (red) + pOH (blue) to show pH + pOH = 14; then the beaker fills with H⁺ and OH⁻: more H⁺ = acidic,
+     more OH⁻ = basic, equal = neutral. 9 s loop. */
+  function phPic(pH) {
+    var W = 320, H = 238, D = 9, h = '', L = 14, w = W - 2 * L, pOH = 14 - pH, k = kind(pH);
+    function kt(t) { return (Math.max(0, Math.min(D, t)) / D).toFixed(4); }
+    function an(attr, vals, ts) { return '<animate attributeName="' + attr + '" values="' + vals.join(';') + '" keyTimes="' + ts.map(kt).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/>'; }
+    function win(a1, b1) { return an('opacity', [0, 0, 1, 1, 0, 0], [0, a1, a1 + 0.25, b1 - 0.25, b1, D]); }
+    var T = ' text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800"', X = function (v) { return L + Math.max(0, Math.min(14, v)) / 14 * w; };
+    var cols = ['#e11d48', '#f43f5e', '#f97316', '#f59e0b', '#facc15', '#a3e635', '#4ade80', '#22c55e', '#2dd4bf', '#22d3ee', '#38bdf8', '#3b82f6', '#6366f1', '#8b5cf6'];
+    for (var i = 0; i < 14; i++) h += '<rect x="' + (L + i * w / 14).toFixed(1) + '" y="28" width="' + (w / 14 + 0.5).toFixed(1) + '" height="16" fill="' + cols[i] + '"/>';
+    for (i = 0; i <= 14; i += 7) h += '<text x="' + X(i).toFixed(1) + '" y="56" font-size="10" fill="#a4aaca"' + T + '>' + i + '</text>';
+    var px = X(pH).toFixed(1), p7 = X(7).toFixed(1);
+    h += '<g>' + '<animateTransform attributeName="transform" type="translate" values="' + [p7, p7, px, px, p7].map(function (v) { return v + ' 0'; }).join(';') + '" keyTimes="' + [0, 0.4, 2.2, D - 0.3, D].map(kt).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/>' +
+      '<path d="M0 26 l-7 -10 h14z" fill="#fff"/><text x="' + (Math.max(34, Math.min(W - 34, +px)) - px).toFixed(1) + '" y="12" font-size="12" fill="#eef0fa"' + T + ' opacity="0">' + win(2.2, D - 0.3) + 'pH ' + p2(pH) + '</text></g>';
+    /* pH + pOH = 14 */
+    var by = 86, bh = 22, xa = X(0), xm = X(pH), xb = X(14);
+    h += '<text x="' + W / 2 + '" y="' + (by - 8) + '" font-size="12" fill="#eef0fa"' + T + ' opacity="0">' + win(2.6, D - 0.3) + 'pH + pOH = 14</text>' +
+      '<rect x="' + xa + '" y="' + by + '" width="' + (xb - xa) + '" height="' + bh + '" rx="4" fill="none" stroke="#5d6390" stroke-dasharray="4 3" opacity="0">' + win(2.6, D - 0.3) + '</rect>' +
+      '<rect x="' + xa + '" y="' + by + '" height="' + bh + '" fill="#dc2626" width="0">' + an('width', [0, 0, (xm - xa).toFixed(1), (xm - xa).toFixed(1), 0], [0, 2.9, 3.9, D - 0.3, D]) + '</rect>' +
+      '<rect y="' + by + '" height="' + bh + '" fill="#2563eb" x="' + xm.toFixed(1) + '" width="0">' + an('width', [0, 0, (xb - xm).toFixed(1), (xb - xm).toFixed(1), 0], [0, 4.0, 5.0, D - 0.3, D]) + '</rect>';
+    var la = xm - xa > 62, lb = xb - xm > 62;
+    h += '<text x="' + (la ? (xa + xm) / 2 : Math.max(36, xm - 4)).toFixed(1) + '" y="' + (la ? by + 15 : by + bh + 14) + '" font-size="11.5" fill="' + (la ? '#fff' : '#f2668b') + '"' + T + ' opacity="0">' + win(3.9, D - 0.3) + 'pH ' + p2(pH) + '</text>' +
+      '<text x="' + (lb ? (xm + xb) / 2 : Math.min(W - 40, xm + 4)).toFixed(1) + '" y="' + (lb ? by + 15 : by + bh + 14) + '" font-size="11.5" fill="' + (lb ? '#fff' : '#4ab0f5') + '"' + T + ' opacity="0">' + win(5.0, D - 0.3) + 'pOH ' + p2(pOH) + '</text>';
+    /* the beaker: H+ vs OH- */
+    var d = k === 'neutral' ? 0 : (pH < 7 ? 1 : -1) * Math.max(1, Math.min(5, Math.round(Math.abs(7 - pH) * 0.8))), nH = 6 + d, nO = 6 - d, cx0 = 109, cy0 = 138;
+    h += '<path d="M' + (cx0 - 6) + ' ' + cy0 + ' V' + (cy0 + 64) + ' a6 6 0 0 0 6 6 H' + (cx0 + 108) + ' a6 6 0 0 0 6 -6 V' + cy0 + '" fill="none" stroke="#cfd3ea" stroke-width="2.5"/>';
+    var spots = []; for (i = 0; i < 12; i++) spots.push([cx0 + 12 + (i % 4) * 24 + (Math.floor(i / 4) % 2) * 9, cy0 + 12 + Math.floor(i / 4) * 20]);
+    var order = [0, 5, 10, 3, 6, 9, 1, 4, 11, 2, 7, 8];
+    order.forEach(function (s, j) {
+      var isH = j < nH, p = spots[s], t0 = 5.3 + j * 0.12;
+      h += '<g opacity="0">' + win(t0, D - 0.3) + (isH ? '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="8" fill="#dc2626"/><text x="' + p[0] + '" y="' + (p[1] + 3.5) + '" font-size="9" fill="#fff"' + T + '>H⁺</text>' :
+        '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="9" fill="#2563eb"/><text x="' + p[0] + '" y="' + (p[1] + 3.5) + '" font-size="8.5" fill="#fff"' + T + '>OH⁻</text>') + '</g>';
+    });
+    var cap = k === 'acidic' ? ['More H⁺ than OH⁻', 'acidic', '#f2668b'] : k === 'basic' ? ['More OH⁻ than H⁺', 'basic', '#a685f2'] : ['H⁺ and OH⁻ are equal', 'neutral', '#3ecf8e'];
+    h += '<text x="' + W / 2 + '" y="' + (H - 6) + '" font-size="13" fill="' + cap[2] + '"' + T + ' opacity="0">' + win(7.0, D - 0.3) + cap[0] + ' → ' + cap[1] + '</text>';
+    return '<div class="art center"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width:100%;height:auto" role="img" aria-label="pH ' + p2(pH) + ' on the pH scale">' + h + '</svg></div>';
+  }
   function kindStep(pH) {
     var k = kind(pH);
     return { type: 'choice', label: 'Acidic or basic?', q: 'With a pH of <b>' + p2(pH) + '</b>, the solution is…', cols: 3, art: '<div class="art center">' + scale(pH) + '</div>',
@@ -39,7 +77,7 @@
         kindStep(pH),
         { type: 'num', label: 'pOH:', q: 'pH + pOH = 14. What is the pOH?', ans: pOH, tol: 0.02, hint: 'pOH = 14 − pH = 14 − ' + p2(pH) + '.', why: '14 − ' + p2(pH) + ' = <b>' + p2(pOH) + '</b>' }
       ],
-      done: '<div class="final">pH ' + p2(pH) + ' · pOH ' + p2(pOH) + ' (' + kind(pH) + ')</div>'
+      done: '<div class="final">pH ' + p2(pH) + ' · pOH ' + p2(pOH) + ' (' + kind(pH) + ')</div>' + phPic(pH)
     };
   }
   /* ---------- from [OH-] ---------- */
@@ -55,7 +93,7 @@
         { type: 'num', label: 'pH:', q: 'pH = 14 − pOH = ?', ans: pH, tol: 0.02, hint: '14 − ' + p2(pOH) + '.', why: '14 − ' + p2(pOH) + ' = <b>' + p2(pH) + '</b>' },
         kindStep(pH)
       ],
-      done: '<div class="final">pH ' + p2(pH) + ' (' + kind(pH) + ')</div>'
+      done: '<div class="final">pH ' + p2(pH) + ' (' + kind(pH) + ')</div>' + phPic(pH)
     };
   }
   /* ---------- from pH back to [H+] ---------- */
@@ -70,7 +108,7 @@
           why: '10<sup>−' + pH + '</sup> = <b>' + sci(H) + ' M</b>' },
         kindStep(pH)
       ],
-      done: '<div class="final">[H⁺] = ' + sci(H) + ' M</div>'
+      done: '<div class="final">[H⁺] = ' + sci(H) + ' M</div>' + phPic(pH)
     };
   }
   /* ---------- compare / classify ---------- */
