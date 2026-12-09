@@ -161,7 +161,11 @@
     };
   }
   /* ---------- q = m·c·ΔT ---------- */
-  var SUB = [['water', 4.18], ['aluminum', 0.897], ['iron', 0.449], ['copper', 0.385], ['gold', 0.129], ['glass', 0.84], ['silver', 0.235]];
+  /* [name, c in J/g·°C, c in cal/g·°C]. Calories first (this year's Chem Prep); joules is the other choice. */
+  var SUBJ = [['water', 4.18, 1.00], ['aluminum', 0.897, 0.215], ['iron', 0.449, 0.108], ['copper', 0.385, 0.092], ['gold', 0.129, 0.031], ['glass', 0.84, 0.20], ['silver', 0.235, 0.056]];
+  var UKEY = 'aslcool-chem-heatunit', hu = 'cal'; try { hu = localStorage.getItem(UKEY) || 'cal'; } catch (e) {}
+  function subs() { return SUBJ.map(function (x) { return [x[0], hu === 'cal' ? x[2] : x[1]]; }); }
+  function U() { return hu === 'cal' ? 'cal' : 'J'; }
   function therm(t1, t2) {
     var y = function (t) { return 110 - t * 0.9; }, s = '<svg viewBox="0 0 220 130" width="220" height="130" role="img" aria-label="temperature before and after">';
     [[t1, 30, 'start'], [t2, 130, 'end']].forEach(function (z) {
@@ -173,31 +177,31 @@
     return s + '<text x="110" y="64" text-anchor="middle" font-size="18" fill="#a4aaca">→</text></svg>';
   }
   function qProb(want) {
-    var sb = C.pick(SUB), c = sb[1], m = C.pick(sb[0] === 'water' ? [50, 100, 150, 200, 250, 75, 125] : [20, 25, 40, 50, 75, 100, 150]);
+    var sb = C.pick(subs()), c = sb[1], m = C.pick(sb[0] === 'water' ? [50, 100, 150, 200, 250, 75, 125] : [20, 25, 40, 50, 75, 100, 150]);
     var t1 = C.pick([20, 22, 25, 18, 30, 15]), dT = C.pick([10, 15, 20, 25, 30, 40, 50, 60]), heat = Math.random() < 0.7, t2 = heat ? t1 + dT : t1;
     if (!heat) { t1 = t1 + dT + C.pick([20, 30]); t2 = t1 - dT; }
     var q = m * c * dT; want = want || C.pick(['q', 'q', 'q', 'T', 'm']);
     var intro, steps = [];
     if (want === 'q') {
-      intro = '<p class="given-line">A <b>' + m + ' g</b> piece of ' + sb[0] + ' (c = <b>' + c + ' J/g·°C</b>) goes from <b>' + t1 + ' °C</b> to <b>' + t2 + ' °C</b>. How much heat did it ' + (heat ? 'take in' : 'give off') + '?</p>';
+      intro = '<p class="given-line">A <b>' + m + ' g</b> piece of ' + sb[0] + ' (c = <b>' + c + ' ' + U() + '/g·°C</b>) goes from <b>' + t1 + ' °C</b> to <b>' + t2 + ' °C</b>. How much heat did it ' + (heat ? 'take in' : 'give off') + '?</p>';
       steps.push({ type: 'num', label: 'ΔT:', q: 'ΔT is the change in temperature. How many degrees did it ' + (heat ? 'warm up' : 'cool down') + '?', unit: '°C', ans: dT, hint: 'Bigger temperature − smaller temperature: ' + Math.max(t1, t2) + ' − ' + Math.min(t1, t2) + '.', fb: function (v) { return v === t2 || v === t1 ? 'ΔT is the CHANGE: subtract the two temperatures.' : ''; }, why: Math.max(t1, t2) + ' − ' + Math.min(t1, t2) + ' = <b>' + dT + ' °C</b>' });
-      steps.push({ type: 'num', label: 'q:', q: 'q = m × c × ΔT = ' + m + ' × ' + c + ' × ' + dT, unit: 'J', ans: q, tol: Math.max(1, q * 0.015), hint: 'Multiply all three: mass × specific heat × change in temperature.', fb: function (v) { return Math.abs(v - m * c * t2) < q * 0.02 ? 'Use ΔT (the change, ' + dT + '), not the final temperature.' : ''; }, why: m + ' × ' + c + ' × ' + dT + ' = <b>' + sig(q) + ' J</b>' });
+      steps.push({ type: 'num', label: 'q:', q: 'q = m × c × ΔT = ' + m + ' × ' + c + ' × ' + dT, unit: U(), ans: q, tol: Math.max(1, q * 0.015), hint: 'Multiply all three: mass × specific heat × change in temperature.', fb: function (v) { return Math.abs(v - m * c * t2) < q * 0.02 ? 'Use ΔT (the change, ' + dT + '), not the final temperature.' : ''; }, why: m + ' × ' + c + ' × ' + dT + ' = <b>' + sig(q) + ' ' + U() + '</b>' });
     } else if (want === 'T') {
-      intro = '<p class="given-line">A <b>' + m + ' g</b> piece of ' + sb[0] + ' (c = <b>' + c + ' J/g·°C</b>) ' + (heat ? 'takes in' : 'gives off') + ' <b>' + sig(q) + ' J</b> of heat. It started at <b>' + t1 + ' °C</b>. What is its final temperature?</p>';
-      steps.push({ type: 'num', label: 'm × c:', q: 'First multiply m × c = ' + m + ' × ' + c, unit: 'J/°C', ans: m * c, tol: Math.max(0.05, m * c * 0.01), hint: 'Multiply the mass by the specific heat.', why: '<b>' + sig(m * c) + '</b>' });
+      intro = '<p class="given-line">A <b>' + m + ' g</b> piece of ' + sb[0] + ' (c = <b>' + c + ' ' + U() + '/g·°C</b>) ' + (heat ? 'takes in' : 'gives off') + ' <b>' + sig(q) + ' ' + U() + '</b> of heat. It started at <b>' + t1 + ' °C</b>. What is its final temperature?</p>';
+      steps.push({ type: 'num', label: 'm × c:', q: 'First multiply m × c = ' + m + ' × ' + c, unit: U() + '/°C', ans: m * c, tol: Math.max(0.05, m * c * 0.01), hint: 'Multiply the mass by the specific heat.', why: '<b>' + sig(m * c) + '</b>' });
       steps.push({ type: 'num', label: 'ΔT:', q: 'ΔT = q ÷ (m × c) = ' + sig(q) + ' ÷ ' + sig(m * c), unit: '°C', ans: dT, tol: 0.3, hint: 'Undo the multiplying: divide the heat by m × c.', why: sig(q) + ' ÷ ' + sig(m * c) + ' = <b>' + dT + ' °C</b>' });
       steps.push({ type: 'num', label: 'Final temperature:', q: 'It ' + (heat ? 'took in heat, so it warmed UP' : 'gave off heat, so it cooled DOWN') + '. Final temperature = ' + t1 + (heat ? ' + ' : ' − ') + dT, unit: '°C', ans: t2, tol: 0.3, hint: heat ? 'Taking in heat makes it hotter: add ΔT.' : 'Giving off heat makes it colder: subtract ΔT.', fb: function (v) { return v === (heat ? t1 - dT : t1 + dT) ? (heat ? 'It took in heat, so it gets hotter: add.' : 'It gave off heat, so it gets colder: subtract.') : ''; }, why: '<b>' + t2 + ' °C</b>' });
     } else {
-      intro = '<p class="given-line">A piece of ' + sb[0] + ' (c = <b>' + c + ' J/g·°C</b>) ' + (heat ? 'takes in' : 'gives off') + ' <b>' + sig(q) + ' J</b> and goes from <b>' + t1 + ' °C</b> to <b>' + t2 + ' °C</b>. What is its mass?</p>';
+      intro = '<p class="given-line">A piece of ' + sb[0] + ' (c = <b>' + c + ' ' + U() + '/g·°C</b>) ' + (heat ? 'takes in' : 'gives off') + ' <b>' + sig(q) + ' ' + U() + '</b> and goes from <b>' + t1 + ' °C</b> to <b>' + t2 + ' °C</b>. What is its mass?</p>';
       steps.push({ type: 'num', label: 'ΔT:', q: 'How many degrees did the temperature change?', unit: '°C', ans: dT, hint: Math.max(t1, t2) + ' − ' + Math.min(t1, t2) + '.', why: '<b>' + dT + ' °C</b>' });
-      steps.push({ type: 'num', label: 'c × ΔT:', q: 'Multiply c × ΔT = ' + c + ' × ' + dT, unit: 'J/g', ans: c * dT, tol: Math.max(0.05, c * dT * 0.01), hint: 'Multiply the specific heat by the change in temperature.', why: '<b>' + sig(c * dT) + '</b>' });
+      steps.push({ type: 'num', label: 'c × ΔT:', q: 'Multiply c × ΔT = ' + c + ' × ' + dT, unit: U() + '/g', ans: c * dT, tol: Math.max(0.05, c * dT * 0.01), hint: 'Multiply the specific heat by the change in temperature.', why: '<b>' + sig(c * dT) + '</b>' });
       steps.push({ type: 'num', label: 'Mass:', q: 'm = q ÷ (c × ΔT) = ' + sig(q) + ' ÷ ' + sig(c * dT), unit: 'g', ans: m, tol: Math.max(0.5, m * 0.015), hint: 'Undo the multiplying: divide the heat by c × ΔT.', why: sig(q) + ' ÷ ' + sig(c * dT) + ' = <b>' + m + ' g</b>' });
     }
     return {
-      intro: intro + '<div class="art center">' + therm(t1, t2) + '</div>' + '<p class="labnote center">q = m × c × ΔT  ·  q heat (J), m mass (g), c specific heat (J/g·°C), ΔT change in temperature (°C)</p>',
+      intro: intro + '<div class="art center">' + therm(t1, t2) + '</div>' + '<p class="labnote center">q = m × c × ΔT  ·  q heat (' + U() + '), m mass (g), c specific heat (' + U() + '/g·°C), ΔT change in temperature (°C)</p>',
       steps: steps,
-      done: '<div class="final">' + (want === 'q' ? 'q = ' + sig(q) + ' J ' + (heat ? 'taken in' : 'given off') : want === 'T' ? 'Final temperature = ' + t2 + ' °C' : 'm = ' + m + ' g') + '</div>' +
-        '<p class="labnote">Small c (like metals) heats up fast. Big c (like water, 4.18) takes a lot of heat to warm up.</p>'
+      done: '<div class="final">' + (want === 'q' ? 'q = ' + sig(q) + ' ' + U() + ' ' + (heat ? 'taken in' : 'given off') : want === 'T' ? 'Final temperature = ' + t2 + ' °C' : 'm = ' + m + ' g') + '</div>' +
+        '<p class="labnote">Small c (like metals) heats up fast. Big c (like water, ' + (hu === 'cal' ? '1.00 cal' : '4.18 J') + '/g·°C) takes a lot of heat to warm up.</p>'
     };
   }
   /* same heat, different specific heat, acted out: the sun sends the same heat dots to both; the thermometers rise by
@@ -232,9 +236,9 @@
   }
   /* which warms more with the same heat? */
   function cmpProb() {
-    var two = C.shuffle(SUB.slice()).slice(0, 2), lo = two[0][1] < two[1][1] ? two[0] : two[1], hi = lo === two[0] ? two[1] : two[0];
+    var two = C.shuffle(subs()).slice(0, 2), lo = two[0][1] < two[1][1] ? two[0] : two[1], hi = lo === two[0] ? two[1] : two[0];
     return {
-      intro: '<p class="given-line">Equal masses of <b>' + two[0][0] + '</b> (c = ' + two[0][1] + ' J/g·°C) and <b>' + two[1][0] + '</b> (c = ' + two[1][1] + ' J/g·°C) sit in the same sun and take in the SAME amount of heat.</p>',
+      intro: '<p class="given-line">Equal masses of <b>' + two[0][0] + '</b> (c = ' + two[0][1] + ' ' + U() + '/g·°C) and <b>' + two[1][0] + '</b> (c = ' + two[1][1] + ' ' + U() + '/g·°C) sit in the same sun and take in the SAME amount of heat.</p>',
       steps: [{ type: 'choice', label: 'Warms more:', q: 'Which one gets <b>hotter</b>?', cols: 1,
         opts: C.opts('The ' + lo[0] + ': its specific heat is smaller', [{ h: 'The ' + hi[0] + ': its specific heat is bigger', fb: 'A big specific heat means it takes MORE heat to warm up each degree, so it warms less.' }, { h: 'They warm the same', fb: 'Different specific heats: the same heat changes their temperatures by different amounts.' }]),
         hint: 'Specific heat = how much heat it takes to warm 1 g by 1 °C. Smaller c → warms up with less heat → gets hotter.', why: 'The <b>' + lo[0] + '</b> has the smaller c, so the same heat raises its temperature more. (That’s why beach sand gets hot before the water does.)' + racePic(two[0], two[1]) }],
@@ -247,10 +251,13 @@
   C.ACT_HEAT = {
     id: 'heat', title: 'Heat & Energy', icon: '🌡️', unit: [2, 10],
     blurb: 'Read energy diagrams, follow heat from hot to cold, read the heating curve, and use q = m·c·ΔT.',
-    top: '<div class="chips" id="htMode">' + [['mix', 'Mixed'], ['flow', 'Which way does heat flow?'], ['diag', 'Energy diagrams'], ['curve', 'Heating curve'], ['q', 'q = m·c·ΔT']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
+    top: '<div class="chips" id="htMode">' + [['mix', 'Mixed'], ['flow', 'Which way does heat flow?'], ['diag', 'Energy diagrams'], ['curve', 'Heating curve'], ['q', 'q = m·c·ΔT']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="chips" id="htUnit" style="margin-top:6px"><span class="labnote" style="align-self:center;margin:0 4px 0 0">Heat units:</span>' + [['cal', 'Calories (our class)'], ['J', 'Joules']].map(function (m) { return '<button class="chipbtn' + (m[0] === hu ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return EX[exN++ % EX.length](); },
     make: function () { return pickMode(mode === 'mix' ? C.pick(['flow', 'diag', 'diag', 'curve', 'q', 'q']) : mode); },
     mount: function (stage) {
+      var uu = stage.querySelector('#htUnit');
+      if (uu) uu.querySelectorAll('.chipbtn').forEach(function (x) { x.onclick = function () { hu = x.dataset.v; try { localStorage.setItem(UKEY, hu); } catch (e) {} uu.querySelectorAll('.chipbtn').forEach(function (y) { y.classList.toggle('on', y === x); }); C.ACT_HEAT.rerun(); }; });
       var b = stage.querySelector('#htMode'); if (!b) return;
       b.querySelectorAll('.chipbtn').forEach(function (x) { x.onclick = function () { mode = x.dataset.v; try { localStorage.setItem(MODE_KEY, mode); } catch (e) {} b.querySelectorAll('.chipbtn').forEach(function (y) { y.classList.toggle('on', y === x); }); C.ACT_HEAT.rerun(); }; });
     },
@@ -259,6 +266,6 @@
       '<li><b>ΔH</b> = products − reactants. + endothermic, − exothermic.</li>' +
       '<li><b>Activation energy (Ea)</b> = top of the hill − reactants. A <b>catalyst</b> lowers the hill; ΔH stays the same.</li>' +
       '<li>Heating curve: sloped = one phase warming up; flat = phase change (temperature stays the same).</li>' +
-      '<li><b>q = m × c × ΔT</b>. Water’s c = 4.18 J/g·°C. ΔT = the change, not the final temperature.</li></ul></details>'
+      '<li><b>q = m × c × ΔT</b>. Water’s c = 1.00 cal/g·°C (or 4.18 J/g·°C if you use joules). ΔT = the change, not the final temperature.</li></ul></details>'
   };
 })();
