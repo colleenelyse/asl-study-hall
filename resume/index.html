@@ -6,23 +6,28 @@
 <meta name="robots" content="noindex">
 <title>Résumé Builder · asl.cool</title>
 <link rel="icon" type="image/png" sizes="512x512" href="../img/logo-512.png">
-<!-- 2026-12-08 Resume Builder for any high schooler (Colleen's student helper apps). No sign-in, nothing sent anywhere: saved in this browser (localStorage aslcool-resume-v1).
-     Output: Print / Save as PDF (print CSS shows only the pages) and a real Word file (.docx made right here: tiny zip writer + WordprocessingML). -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cabin:wght@400;600;700&family=Caladea:wght@400;700&family=Carlito:wght@400;700&family=EB+Garamond:wght@400;600;700&family=Inter:wght@400;600;700&family=Lato:wght@400;700&family=Noto+Sans:wght@400;700&family=Noto+Serif:wght@400;700&family=Open+Sans:wght@400;600;700&family=Roboto:wght@400;500;700&family=Roboto+Condensed:wght@400;700&family=Roboto+Slab:wght@400;700&display=swap">
+<!-- 2026-12-08 Résumé Builder for any high schooler (Colleen's student helper apps). No sign-in, nothing sent anywhere: saved in this browser (localStorage aslcool-resume-v1).
+     v2 (2026-12-08, from her "résumé builder kit v3"): 14 looks + font pairs + design options, step-by-step mode, references lesson + permission email +
+     matching reference sheet, Stranger Things Steve and Gilmore Girls Rory as read-only fictional examples (never copied into a student's draft).
+     Output: Print / Save as PDF (print CSS shows only the page) and a real Word file (.docx made right here: tiny zip writer + WordprocessingML). -->
 <style>
 :root{color-scheme:dark;--pink:#f2668b;--yellow:#f5c537;--green:#3ecf8e;--purple:#a685f2;--blue:#4ab0f5;--bg:#12142a;--card:#1b1e3a;--card2:#232749;--ink:#eef0fa;--mute:#a4aaca;--line:#353a62;--goodbg:rgba(62,207,142,.15);--goodink:#9ff0c9;--badbg:rgba(242,102,139,.15);--badink:#ffc2d2;--accent2:rgba(166,133,242,.18);--warnbg:rgba(245,197,55,.13);--warnink:#ffe49a}
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.4}
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}a{color:var(--blue)}
 :focus-visible{outline:3px solid var(--purple);outline-offset:2px}
-header{background:#0c0d1f;padding:10px 16px;display:flex;align-items:center;gap:12px;border-bottom:4px solid;border-image:linear-gradient(90deg,var(--pink) 0 20%,var(--yellow) 20% 40%,var(--green) 40% 60%,var(--purple) 60% 80%,var(--blue) 80%) 1}
-header img{width:56px;height:56px}header h1{font-size:28px;margin:0;line-height:1.1}header .sub{color:var(--mute);font-size:15px}header .sub.accent{font-size:13.5px;margin-top:3px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+body>header{background:#0c0d1f;padding:10px 16px;display:flex;align-items:center;gap:12px;border-bottom:4px solid;border-image:linear-gradient(90deg,var(--pink) 0 20%,var(--yellow) 20% 40%,var(--green) 40% 60%,var(--purple) 60% 80%,var(--blue) 80%) 1}
+body>header img{width:56px;height:56px}body>header h1{font-size:28px;margin:0;line-height:1.1}body>header .sub{color:var(--mute);font-size:15px}body>header .sub.accent{font-size:13.5px;margin-top:3px}
 main{max-width:1400px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
 @media (max-width:980px){main{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
 h2{margin:0;font-size:20px}h3{margin:0 0 6px;font-size:16px}
 .shead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.shead h2{margin-right:auto}
 .f{margin-top:12px}.f>label,.flab{display:block;font-weight:700;margin-bottom:4px;font-size:15px}
-.hint{font-size:13px;color:var(--mute);margin-top:3px}
+.hint{font-size:13.5px;color:var(--mute);margin-top:3px}
 .in{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%;min-width:0}
 textarea.in{min-height:90px;resize:vertical;line-height:1.45}
 .in:focus{outline:2px solid var(--purple);border-color:transparent}
@@ -36,88 +41,244 @@ textarea.in{min-height:90px;resize:vertical;line-height:1.45}
 .btn:disabled{opacity:.4;cursor:default}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .entry{border:1px solid var(--line);background:rgba(255,255,255,.02);border-radius:12px;padding:10px 12px 12px;margin-top:10px}
-.entry .top{display:flex;gap:6px;align-items:center}.entry .top b{margin-right:auto;font-size:15px}
+.entry .top{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.entry .top b{margin-right:auto;font-size:15px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border:1px solid var(--line);background:var(--card2);border-radius:10px;padding:7px 12px;font-weight:700}
 .chip:hover{border-color:var(--purple)}.chip.on{background:var(--purple);border-color:var(--purple);color:#140c2e}
+.chip.sm{padding:4px 9px;font-size:14px;font-weight:600}
 .tip{background:var(--warnbg);color:var(--warnink);border-radius:10px;padding:8px 11px;font-size:14px;margin-top:8px}
 .good{background:var(--goodbg);color:var(--goodink);border-radius:10px;padding:8px 11px;font-size:14px;margin-top:8px;font-weight:700}
+.bad{background:var(--badbg);color:var(--badink);border-radius:10px;padding:8px 11px;font-size:14px;margin-top:8px}
+.info{background:var(--accent2);border-radius:10px;padding:9px 12px;font-size:14.5px;margin-top:8px}
 .lab{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0 0 8px}
-details.help{margin-top:10px}details.help summary{cursor:pointer;color:var(--blue);font-weight:700;font-size:14px}
-details.help ul{margin:6px 0 0;padding-left:20px;font-size:14px;color:var(--mute)}
+details.help{margin-top:10px}details.help summary{cursor:pointer;color:var(--blue);font-weight:700;font-size:15px}
+details.help ul,details.help ol{margin:6px 0 0;padding-left:22px;font-size:14.5px;color:var(--ink)}details.help li{margin:3px 0}
 #side{position:sticky;top:12px}
 @media (max-width:980px){#side{position:static}}
 .pv{overflow:hidden;border-radius:6px;background:#888}
 .pv .scale{transform-origin:0 0}
 .pagebreak{position:absolute;left:0;right:0;border-top:3px dashed #e0475a;pointer-events:none}
 .pagebreak span{position:absolute;right:6px;top:-24px;background:#e0475a;color:#fff;font:700 13px system-ui;padding:2px 8px;border-radius:6px}
-.checks{margin:0;padding:0;list-style:none;font-size:14px}.checks li{padding:5px 0;border-bottom:1px solid var(--line)}.checks li:last-child{border:none}
+.checks{margin:0;padding:0;list-style:none;font-size:14.5px}.checks li{padding:5px 0;border-bottom:1px solid var(--line)}.checks li:last-child{border:none}
 .foot{grid-column:1/-1;text-align:center;color:var(--mute);font-size:13px;margin:0 0 20px}
 dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;max-width:560px;width:calc(100% - 24px);padding:18px 20px}
+dialog.wide{max-width:1100px}
 dialog::backdrop{background:rgba(0,0,0,.6)}
 .verbs{display:flex;flex-wrap:wrap;gap:5px;max-height:190px;overflow:auto;padding:2px}
 .verbs .chip{padding:4px 9px;font-size:14px;font-weight:600}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.modebar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.modebar .seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.modebar .seg button{border:0;background:var(--card2);padding:9px 14px;font-weight:700}
+.modebar .seg button.on{background:var(--purple);color:#140c2e}
+.exbanner{border:2px solid var(--yellow);background:rgba(245,197,55,.08)}
+.exbanner h2{color:var(--yellow)}
+.tag{display:inline-block;font-size:12px;font-weight:800;border-radius:6px;padding:2px 7px;background:var(--card2);border:1px solid var(--line);color:var(--mute)}
+.tag.fic{background:var(--yellow);color:#2a2100;border:0}
+/* step-by-step */
+.prog{height:8px;background:var(--card2);border-radius:5px;overflow:hidden;margin:6px 0 10px}.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--yellow),var(--green),var(--purple),var(--blue))}
+.steps{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+.steps button{border:1px solid var(--line);background:none;border-radius:8px;font-size:12.5px;padding:3px 8px;color:var(--mute)}
+.steps button.on{background:var(--purple);color:#140c2e;border-color:var(--purple);font-weight:800}
+.steps button.done{color:var(--goodink)}
+@media (max-width:560px){.steps{display:none}}
+.why{color:var(--mute);font-size:14.5px;margin-top:4px}
+.gnav{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.gnav .main{margin-left:auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-top:10px}
+.cards button{text-align:left;border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:10px 12px;white-space:normal}
+.cards button:hover{border-color:var(--purple)}
+.cards button b{display:block;font-size:15.5px}.cards button span{font-size:13px;color:var(--mute)}
+.task{display:flex;gap:8px;align-items:flex-start;padding:5px 0;font-size:15px}.task input{margin-top:4px;width:18px;height:18px;flex:none}
+.say{margin-left:6px}
+.qlist{margin:8px 0 0;padding-left:22px}.qlist li{margin:4px 0}
+.scen{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border-top:1px solid var(--line);padding:8px 0}
+.scen .s{flex:1 1 220px;font-weight:600}
+.rule{border:2px solid var(--pink);border-radius:12px;padding:10px 12px;margin-top:10px;background:rgba(242,102,139,.07)}
+.mail{white-space:pre-wrap;background:#fff;color:#111;border-radius:10px;padding:14px 16px;font:15px/1.5 system-ui,sans-serif;margin-top:8px}
+.mail mark{background:#ffe066;color:#5a4500;border-radius:3px;padding:0 2px}
+.rstat{font-size:14px;margin-top:8px}
+.rstat .good,.rstat .tip,.rstat .bad{margin-top:4px}
+/* look picker */
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:10px}
+.thumb{border:2px solid var(--line);background:var(--card2);border-radius:10px;padding:6px;text-align:left;white-space:normal}
+.thumb:hover{border-color:var(--purple)}.thumb.on{border-color:var(--yellow);box-shadow:0 0 0 2px var(--yellow)}
+.thumb .tw{position:relative;width:100%;aspect-ratio:8.5/11;overflow:hidden;background:#fff;border-radius:3px}
+.thumb .tw>.resume{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
+.thumb>b{display:block;font-size:14px;margin-top:6px}.thumb>span{display:block;font-size:12px;color:var(--mute)}
+.thumb>.rec{display:inline-block!important;background:var(--green);color:#03251a;font-size:11px;font-weight:800;border-radius:5px;padding:1px 6px;margin-top:3px}
+.swatch{width:30px;height:30px;border-radius:8px;border:2px solid var(--line);padding:0}
+.swatch.on{border-color:#fff;box-shadow:0 0 0 2px var(--purple)}
+.pairs{display:flex;flex-wrap:wrap;gap:6px;max-height:150px;overflow:auto;padding:2px}
+.pairs .chip{font-weight:600;font-size:15px}
+.pvtabs{display:flex;gap:6px;margin:10px 0 0}
 
-/* ---------- the paper (real size: 8.5 x 11 in) ---------- */
-.paper{width:8.5in;min-height:11in;background:#fff;color:#111;padding:.5in;font-size:10.5pt;line-height:1.3;position:relative}
-.paper *{margin:0}
-.paper .nm{font-size:22pt;font-weight:700;line-height:1.1}
-.paper .ct{font-size:9.5pt;margin-top:3pt;color:#333}
-.paper .sum{margin-top:8pt}
-.paper .sec{margin-top:10pt}
-.paper .sh{font-size:11pt;font-weight:700;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid #111;padding-bottom:1.5pt;margin-bottom:4pt}
-.paper .it{margin-top:5pt;break-inside:avoid}.paper .it:first-of-type{margin-top:2pt}
-.paper .row{display:flex;justify-content:space-between;gap:10pt}.paper .row .r{white-space:nowrap;text-align:right}
-.paper .sub{font-style:italic}
-.paper ul{padding-left:14pt;margin-top:1.5pt}.paper li{margin-top:1pt}
-.paper .sk b{font-weight:700}
-.paper .empty{color:#999;font-style:italic;text-align:center;margin-top:3in}
-.paper.t-classic{text-align:left}.paper.t-classic .hd{text-align:center}
-.paper.t-modern .nm{color:var(--ac)}.paper.t-modern .sh{color:var(--ac);border-bottom:2px solid var(--ac)}
-.paper.t-modern .hd{border-left:6pt solid var(--ac);padding-left:10pt}
-.paper.t-compact{font-size:9.5pt;line-height:1.22;padding:.45in}.paper.t-compact .nm{font-size:18pt}.paper.t-compact .sec{margin-top:7pt}.paper.t-compact .it{margin-top:3pt}
-.paper.t-compact .hd{display:flex;justify-content:space-between;align-items:flex-end;gap:12pt}.paper.t-compact .ct{text-align:right;margin:0}
-.paper.refs{margin-top:16px}
+/* ---------- the paper (real size: 8.5 x 11 in at 96 px per inch). From her kit's resume.css, all decoration is CSS; all text stays real text. ---------- */
+.resume{--accent:#254d68;--ink:#20262d;--muted:#515c65;--resume-font:Arial,sans-serif;--head-font:var(--resume-font);--body-size:14px;--page-pad:52px;box-sizing:border-box;width:816px;min-height:1056px;padding:var(--page-pad);background:#fff;color:var(--ink);font-family:var(--resume-font);font-size:var(--body-size);line-height:1.42;text-align:left;overflow-wrap:anywhere;position:relative;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.resume *,.resume *::before,.resume *::after{box-sizing:border-box}
+.resume h1,.resume h2,.resume h3,.resume p,.resume ul{margin:0}
+.resume h1{font-family:var(--head-font);font-size:38px;line-height:1.06;letter-spacing:-.8px;font-weight:700}
+.resume h2{font-family:var(--head-font);font-size:15px;line-height:1.28;font-weight:700;color:var(--accent);margin-bottom:9px;letter-spacing:.35px;break-after:avoid}
+.resume h3{font-size:1em;font-weight:700;line-height:1.35}
+.resume .ph{color:#aaa}
+.resume .contact{font-size:.9em;line-height:1.55;color:var(--muted);display:flex;flex-wrap:wrap;gap:2px 9px;margin-top:10px;align-items:center}
+.resume .contact span+span:before{content:'·';margin-right:9px;color:var(--accent);font-weight:700}
+.resume .header{padding-bottom:20px;margin-bottom:23px;border-bottom:1px solid var(--accent)}
+.resume .section{margin-bottom:22px}
+.resume .section:last-child{margin-bottom:0}
+.resume .entry{margin-top:10px;break-inside:avoid;border:0;background:none;border-radius:0;padding:0}
+.resume .entry:first-child{margin-top:0}
+.resume [data-section=references] .entry{margin-top:18px}.resume [data-section=references] .entry:first-child{margin-top:0}
+.resume .entry-line{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.resume .date{font-size:.86em;color:var(--muted);flex-shrink:0;text-align:right}
+.resume .sub{font-size:.9em;color:var(--muted);margin:2px 0 4px}
+.resume .ln{margin-top:2px}
+.resume .skl{margin:2px 0}
+.resume ul{padding-left:0;list-style:none;margin-top:4px}
+.resume li{position:relative;padding-left:15px;margin:3px 0}
+.resume li:before{content:var(--bullet,'•');position:absolute;left:1px;color:var(--accent);font-weight:700}
+.resume .skills-list{display:flex;flex-wrap:wrap;gap:4px 14px;padding:0;margin:0}
+.resume .skills-list li{padding-left:13px;margin:0}
+.resume .skills-list li:before{left:0}
+.resume .columns{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
+.resume .rail .entry-line{display:block}
+.resume .rail .date{display:block;text-align:left;margin-top:2px}
+.resume .rail .skills-list{display:block}
+.resume .rail .skills-list li{margin:5px 0}
+.resume .rail .section{margin-bottom:24px}
+.resume .section-content{display:contents}
+.resume .empty{color:#999;font-style:italic;text-align:center;margin-top:2.5in;font-size:18px}
+.resume .sample-footer{font-size:10px;color:#65707a;margin-top:20px;text-align:center}
+.resume[data-bw]{--ink:#111;--muted:#333}
+.resume[data-layout=classic] h1{font-size:37px;color:var(--ink)}
+.resume[data-layout=classic] h2{text-transform:uppercase;letter-spacing:1.1px;border-bottom:1px solid #c7cdd1;padding-bottom:5px}
+.resume[data-layout=classic] .header{border-bottom:2px solid var(--accent)}
+.resume[data-layout=modern] .header{border-bottom:0;border-left:6px solid var(--accent);padding:3px 0 4px 18px;margin-bottom:27px}
+.resume[data-layout=modern] h1{color:var(--accent)}
+.resume[data-layout=modern] h2{border-left:3px solid var(--accent);padding-left:9px;font-size:16px}
+.resume[data-layout=centered] .header{text-align:center;border-bottom:3px double var(--accent)}
+.resume[data-layout=centered] .contact{justify-content:center}
+.resume[data-layout=centered] h1{font-size:40px;color:var(--accent)}
+.resume[data-layout=centered] h2{text-transform:uppercase;letter-spacing:1.5px;text-align:center;display:flex;align-items:center;gap:12px}
+.resume[data-layout=centered] h2:before,.resume[data-layout=centered] h2:after{content:'';height:1px;flex:1;background:#b8c1c7}
+.resume[data-layout=sidebar] .header{border-bottom:3px solid var(--accent);margin-bottom:21px}
+.resume[data-layout=sidebar] .columns{grid-template-columns:200px minmax(0,1fr);gap:24px}
+.resume[data-layout=sidebar] .rail{grid-column:1;grid-row:1;background:color-mix(in srgb,var(--accent) 8%,white);padding:17px 15px;border-top:4px solid var(--accent);align-self:start}
+.resume[data-layout=sidebar] .main{grid-column:2;grid-row:1}
+.resume[data-layout=sidebar][data-norail] .columns{grid-template-columns:minmax(0,1fr)}
+.resume[data-layout=sidebar][data-norail] .main{grid-column:1}
+.resume[data-layout=sidebar] h2{text-transform:uppercase;letter-spacing:.7px;padding-bottom:6px;border-bottom:1px solid #c5ccd0}
+.resume[data-layout=skills-first] .header{border-bottom:0;margin-bottom:20px;padding-bottom:4px}
+.resume[data-layout=skills-first] h1{color:var(--accent)}
+.resume[data-layout=skills-first] h2{text-transform:uppercase;letter-spacing:.8px;padding-bottom:5px;border-bottom:1px solid #c5ccd0}
+.resume[data-layout=skills-first] .section[data-section=skills]{padding:14px 17px;background:color-mix(in srgb,var(--accent) 7%,white);border-left:4px solid var(--accent)}
+.resume[data-layout=skills-first] .section[data-section=skills] h2{border:0;padding:0}
+.resume[data-layout=skills-first] .skills-list{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
+.resume[data-layout=boxed] .header{border:1.5px solid var(--accent);padding:17px 20px;margin-bottom:22px}
+.resume[data-layout=boxed] h2{display:table;padding:5px 9px;color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,white);border:1px solid color-mix(in srgb,var(--accent) 35%,white);text-transform:uppercase;font-size:13px;letter-spacing:.85px}
+.resume[data-layout=split] .header{display:grid;grid-template-columns:1fr 250px;gap:20px;align-items:end;border-bottom:3px solid var(--accent);padding-bottom:17px}
+.resume[data-layout=split] .contact{display:block;text-align:right;margin:0}
+.resume[data-layout=split] .contact span{display:block}
+.resume[data-layout=split] .contact span+span:before{content:none}
+.resume[data-layout=split] h1{color:var(--accent)}
+.resume[data-layout=split] h2{display:flex;align-items:center;gap:10px;text-transform:uppercase;letter-spacing:1px}
+.resume[data-layout=split] h2:after{content:'';flex:1;height:1px;background:#c5ccd0}
+.resume[data-layout=compact]{--page-pad:47px;line-height:1.33}
+.resume[data-layout=compact] .header{padding-bottom:13px;margin-bottom:17px;border-bottom:1px solid var(--accent)}
+.resume[data-layout=compact] h1{font-size:34px}
+.resume[data-layout=compact] h2{text-transform:uppercase;font-size:14px;letter-spacing:1px;border-bottom:1px solid #d0d5d8;padding-bottom:4px;margin-bottom:7px}
+.resume[data-layout=compact] .section{margin-bottom:15px}
+.resume[data-layout=compact] .entry{margin-top:7px}
+.resume[data-layout=compact] li{margin:2px 0}
+.resume[data-layout=masthead] .header{background:var(--accent);color:#fff;padding:22px 24px 20px;border:0;margin-bottom:24px}
+.resume[data-layout=masthead] .header .contact,.resume[data-layout=masthead] .header .contact span+span:before{color:#fff}
+.resume[data-layout=masthead] h2{text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid #ced3d6;padding-bottom:5px}
+.resume[data-layout=masthead][data-divider]:not([data-divider=default]) .header{background:#fff;color:var(--ink)}
+.resume[data-layout=masthead][data-divider]:not([data-divider=default]) .header .contact{color:var(--muted)}
+.resume[data-layout=masthead][data-divider]:not([data-divider=default]) .header .contact span+span:before{color:var(--accent)}
+.resume[data-layout=right-rail] .header{border-bottom:2px solid var(--accent)}
+.resume[data-layout=right-rail] .columns:has(.rail){grid-template-columns:minmax(0,1fr) 194px;gap:22px}
+.resume[data-layout=right-rail] .rail{border-left:1px solid #c9d0d2;padding-left:16px;align-self:start}
+.resume[data-layout=right-rail] h2{border-bottom:1px solid #c9d0d2;padding-bottom:5px;text-transform:uppercase;letter-spacing:.6px}
+.resume[data-layout=editorial] .header{border-bottom:2px solid var(--accent);padding-bottom:22px}
+.resume[data-layout=editorial] h1{font-size:44px;color:var(--accent)}
+.resume[data-layout=editorial] .section{display:grid;grid-template-columns:132px minmax(0,1fr);column-gap:18px;row-gap:8px;border-bottom:1px solid #d6dadd;padding-bottom:15px;margin-bottom:16px}
+.resume[data-layout=editorial] .section:last-child{border-bottom:0}
+.resume[data-layout=editorial] .section h2{grid-column:1;grid-row:1;align-self:start;overflow-wrap:normal;margin:0}
+.resume[data-layout=editorial] .section-content{display:block;grid-column:2;grid-row:1;min-width:0}
+.resume[data-layout=editorial] .entry-line{flex-wrap:wrap;gap:3px 10px}
+.resume[data-layout=minimal]{--page-pad:58px}
+.resume[data-layout=minimal] .header{border:0;margin-bottom:29px;padding-bottom:0}
+.resume[data-layout=minimal] h1{font-size:36px;font-weight:600;letter-spacing:-1px}
+.resume[data-layout=minimal] h2{font-size:14px;color:var(--ink);letter-spacing:1.4px;text-transform:uppercase;margin-bottom:10px}
+.resume[data-layout=minimal] .section{margin-bottom:23px}
+.resume[data-layout=timeline] h1{color:var(--accent)}
+.resume[data-layout=timeline] .header{border-bottom:2px solid var(--accent)}
+.resume[data-layout=timeline] h2{border-bottom:1px solid #c9d0d2;padding-bottom:5px}
+.resume[data-layout=timeline] .entry{display:grid;grid-template-columns:115px minmax(0,1fr);column-gap:16px}
+.resume[data-layout=timeline] .entry-line{display:contents}
+.resume[data-layout=timeline] .entry-line h3{grid-column:2;grid-row:1}
+.resume[data-layout=timeline] .entry-line .date{grid-column:1;grid-row:1;text-align:left;white-space:normal;border-right:1px solid #c9d0d2;padding-right:8px}
+.resume[data-layout=timeline] .entry>:not(.entry-line){grid-column:2}
+.resume[data-layout=scholar] .header{border-top:4px solid var(--accent);border-bottom:1px solid #c9d0d2;padding-top:16px;padding-bottom:15px}
+.resume[data-layout=scholar] h1{color:var(--accent)}
+.resume[data-layout=scholar] h2{border-bottom:1px solid #c9d0d2;padding-bottom:5px;letter-spacing:.5px}
+.resume[data-layout=scholar] .section[data-section=education]{background:color-mix(in srgb,var(--accent) 7%,white);padding:16px 18px;border-top:2px solid var(--accent)}
+.resume[data-layout=scholar] .section[data-section=education] h2{border:0;padding-bottom:0}
+.resume[data-heading=plain] h2,.resume[data-heading=line] h2,.resume[data-heading=bar] h2,.resume[data-heading=box] h2,.resume[data-heading=label] h2{display:block;border:0;background:transparent;padding:0;text-align:left;color:var(--accent)}
+.resume[data-heading]:not([data-heading=default]) h2:before,.resume[data-heading]:not([data-heading=default]) h2:after{content:none}
+.resume[data-heading=line] h2{border-bottom:1px solid var(--accent);padding-bottom:5px}
+.resume[data-heading=bar] h2{border-left:4px solid var(--accent);padding-left:9px}
+.resume[data-heading=box] h2{border:1px solid var(--accent);padding:5px 9px}
+.resume[data-heading=label] h2{background:color-mix(in srgb,var(--accent) 9%,white);padding:5px 9px}
+.resume[data-divider=none] .header{border:0}
+.resume[data-divider=thin] .header{border:0;border-bottom:1px solid var(--accent)}
+.resume[data-divider=thick] .header{border:0;border-bottom:3px solid var(--accent)}
+.resume[data-divider=double] .header{border:0;border-bottom:3px double var(--accent)}
+.resume[data-bullet=dot]{--bullet:'•'}.resume[data-bullet=square]{--bullet:'▪'}.resume[data-bullet=dash]{--bullet:'–'}.resume[data-bullet=hollow]{--bullet:'◦'}
+.resume[data-spacing=compact]{--page-pad:46px;line-height:1.31}
+.resume[data-spacing=compact] .section{margin-bottom:15px}
+.resume[data-spacing=compact] .entry{margin-top:7px}
+.resume[data-spacing=roomy]{--page-pad:58px;line-height:1.5}
+.resume[data-spacing=roomy] .section{margin-bottom:26px}
+.resume[data-spacing=roomy] .entry{margin-top:13px}
 @media print{
-  @page{size:letter;margin:0}
+  @page{size:letter;margin:.45in 0}
+  @page:first{margin-top:0}
   body{background:#fff}
-  header,#left,.foot,#side>.card:not(#pvcard),#pvcard>*:not(.pv),.pagebreak{display:none!important}
+  body>header,#left,.foot,#side>.card:not(#pvcard),#pvcard>*:not(.pv),.pagebreak,dialog{display:none!important}
   main{display:block;padding:0;max-width:none}#side{position:static}
   #pvcard{border:none;padding:0;margin:0;background:none}
   .pv{overflow:visible;background:none;border-radius:0;height:auto!important}
   .pv .scale{transform:none!important;width:auto!important}
-  .paper{min-height:0;box-shadow:none}
-  .paper.refs{break-before:page;margin-top:0}
+  .resume{min-height:0;padding-bottom:0}
 }
 </style>
 </head>
 <body>
 <header>
   <img src="../img/logo-512.png" alt="">
-  <div><h1>Résumé Builder</h1><div class="sub">Fill in the boxes. Your résumé builds itself on the right.</div><div class="sub accent">Why the accent marks? <b>Résumé</b> comes from French. In French, an <b>é</b> (e with an <i lang="fr">accent aigu</i>) is pronounced <b>“ay,”</b> so you say it <b>REZ-oo-may</b>.</div></div>
+  <div><h1>Résumé Builder</h1><div class="sub">Answer the questions or fill in the boxes. Your résumé builds itself on the right.</div><div class="sub accent">Why the accent marks? <b>Résumé</b> comes from French. In French, an <b>é</b> (e with an <i lang="fr">accent aigu</i>) is pronounced <b>“ay,”</b> so you say it <b>REZ-oo-may</b>.</div></div>
 </header>
 <main>
   <div id="left"></div>
   <div id="side">
     <div class="card" id="pvcard">
-      <div class="shead" style="margin-bottom:10px"><h2>Your résumé</h2><span id="fit"></span></div>
-      <div class="lab">Look</div>
-      <div class="chips" id="styles"></div>
-      <div class="chips" id="fonts" style="margin-top:6px"></div>
-      <div class="chips" id="colors" style="margin-top:6px"></div>
-      <div class="btns"><button class="btn main" id="pdf">🖨️ Print or save as PDF</button><button class="btn" id="docx">📄 Download Word file</button></div>
+      <div class="shead" style="margin-bottom:8px"><h2 id="pvtitle">Your résumé</h2><span id="fit"></span></div>
+      <div id="look"></div>
+      <div class="pvtabs chips" id="pvtabs"></div>
+      <div class="btns" id="outbtns"></div>
       <div class="hint" id="pdfhint">In the print window, set <b>Destination</b> to <b>Save as PDF</b>. Turn <b>Headers and footers</b> off.</div>
       <div class="pv" id="pv" style="margin-top:12px"><div class="scale" id="pvs"></div></div>
     </div>
-    <div class="card"><h2 style="margin-bottom:8px">✅ Check your résumé</h2><ul class="checks" id="checks"></ul></div>
+    <div class="card" id="checkcard"><h2 style="margin-bottom:8px">✅ Check your résumé</h2><ul class="checks" id="checks"></ul></div>
   </div>
-  <p class="foot">Your résumé is saved only in this browser on this computer. Nothing is sent anywhere. To move it to another computer, use “Save a backup file”.</p>
+  <p class="foot">Your résumé is saved only in this browser on this computer. Nothing is sent anywhere. On a shared computer, use “Save a backup file” and then “Start over” when you finish so the next person can't see it.</p>
 </main>
 
 <dialog id="bdlg" aria-labelledby="bdh">
   <h2 id="bdh">💡 Write a strong bullet</h2>
-  <p class="hint" style="margin-top:4px">Good bullets say what you <b>did</b>, how much, and what happened because of it.</p>
+  <p class="hint" style="margin-top:4px">Good bullets say what you <b>did</b>. Add how much or what happened only if you know it's true.</p>
   <div class="f"><span class="flab">1. Pick an action word</span><div class="verbs" id="verbs"></div></div>
   <div class="f"><label for="bw">2. What did you do?</label><input class="in" id="bw" placeholder="customers at the front counter"></div>
   <div class="f"><label for="bn">3. How many or how often? (optional)</label><input class="in" id="bn" placeholder="about 50 each shift"></div>
@@ -126,24 +287,75 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   <div class="btns"><button class="btn main" id="bins">Add this bullet</button><button class="btn quiet" id="bcan">Cancel</button></div>
 </dialog>
 
+<dialog id="ldlg" class="wide" aria-labelledby="ldh">
+  <div class="shead"><h2 id="ldh">🎨 Pick a look</h2><button class="btn sm quiet" id="lclose">✖ Close</button></div>
+  <p class="hint">Every look uses the same words you typed. Switching never deletes anything.</p>
+  <div id="lbody"></div>
+</dialog>
+
+<dialog id="mdlg" aria-labelledby="mdh" style="max-width:680px">
+  <div class="shead"><h2 id="mdh">✉️ Ask them to be a reference</h2><button class="btn sm quiet" id="mclose">✖ Close</button></div>
+  <div id="mbody"></div>
+</dialog>
+
 <script>
 (function () {
   'use strict';
   var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var KEY = 'aslcool-resume-v1';
-  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Spring', 'Summer', 'Fall', 'Winter'];
   var NOW = new Date().getFullYear();
   var SECS = {
-    education: { name: 'Education', icon: '🎓' },
-    experience: { name: 'Work Experience', icon: '💼', add: 'Add a job' },
-    activities: { name: 'Activities & Leadership', icon: '🎭', add: 'Add an activity' },
-    volunteer: { name: 'Volunteer Experience', icon: '🤝', add: 'Add volunteer work' },
-    skills: { name: 'Skills', icon: '🛠️' },
-    awards: { name: 'Awards & Certifications', icon: '🏆', add: 'Add an award' }
+    summary: { name: 'Profile', icon: '✍️', names: ['Profile', 'Summary'] },
+    education: { name: 'Education', icon: '🎓', names: ['Education'] },
+    experience: { name: 'Work Experience', icon: '💼', add: 'Add a job', names: ['Work Experience', 'Experience', 'Relevant Experience', 'Jobs'] },
+    activities: { name: 'Activities & Leadership', icon: '🎭', add: 'Add an activity', names: ['Activities & Leadership', 'Activities & Involvement', 'Activities', 'Clubs, Sports & Theatre'] },
+    volunteer: { name: 'Volunteer Experience', icon: '🤝', add: 'Add volunteer work', names: ['Volunteer Experience', 'Volunteering', 'Community Service'] },
+    projects: { name: 'Projects', icon: '🔧', add: 'Add a project', names: ['Projects', 'School Projects', 'Personal Projects'] },
+    skills: { name: 'Skills', icon: '🛠️', names: ['Skills', 'Skills & Abilities'] },
+    awards: { name: 'Awards & Certifications', icon: '🏆', add: 'Add an award or certificate', names: ['Awards & Certifications', 'Certifications', 'Awards & Honors'] }
   };
-  var STYLES = { classic: 'Classic', modern: 'Modern', compact: 'Compact (fits more)' };
-  var FONTS = { Calibri: 'Calibri, Carlito, "Segoe UI", Arial, sans-serif', Arial: 'Arial, Helvetica, sans-serif', Georgia: 'Georgia, "Times New Roman", serif', 'Times New Roman': '"Times New Roman", Times, serif' };
-  var COLORS = { Navy: '#1f3a68', Teal: '#0f6e6e', Plum: '#6b2d6b', Charcoal: '#333333' };
+  var DEF_ORDER = ['education', 'experience', 'activities', 'volunteer', 'projects', 'skills', 'awards'];
+
+  // ---------- the looks (from her kit's templates.json) ----------
+  var LAYOUTS = [
+    ['classic', 'The Classic', 'Traditional, straightforward and easy to scan.', 'Any first job: office, grocery, retail', '#254d68', 'education experience activities skills', '', 'classic-sans', 'Traditional,First Job Friendly'],
+    ['modern', 'Modern Edge', 'A vertical accent bar and strong section headings.', 'Retail, restaurants, customer service', '#28624f', 'experience education skills activities', '', 'warm-modern', 'Modern,First Job Friendly'],
+    ['centered', 'The Traditional', 'Centered name, balanced lines and a polished serif style.', 'Office, library, community and formal jobs', '#523e62', 'education experience activities skills', '', 'timeless', 'Traditional'],
+    ['sidebar', 'Side Notes', 'A narrow tinted column holds education and skills.', 'Students with several skills and activities', '#254d68', 'education skills experience activities', 'education skills', 'balanced', 'Modern,Creative'],
+    ['skills-first', 'First Job', 'Skills come first, with room for informal work.', 'Students with little or no paid work', '#775129', 'skills education experience activities', '', 'friendly', 'First Job Friendly'],
+    ['boxed', 'The Organizer', 'An outlined name box and shaded section labels.', 'Camp, recreation, childcare and service jobs', '#315e70', 'experience education activities skills', '', 'approachable', 'Modern,Creative'],
+    ['split', 'Split Header', 'Name on the left, contact details on the right.', 'Professional-looking first jobs and internships', '#364b75', 'experience education skills activities', '', 'modern-contrast', 'Modern'],
+    ['compact', 'Clean & Compact', 'Simple lines and tighter spacing for longer résumés.', 'Older teens with more jobs or projects', '#414141', 'experience education activities skills', '', 'compact', 'Minimalist'],
+    ['masthead', 'The Masthead', 'A solid color banner behind your name.', 'Customer-facing jobs; a confident look', '#254d68', 'experience education skills activities', '', 'structured', 'Modern,Creative'],
+    ['right-rail', 'Right Balance', 'A narrow right-hand column for education, skills and awards.', 'Students with many skills and activities', '#28624f', 'experience activities education skills awards', 'education skills awards', 'warm-modern', 'Modern,Creative'],
+    ['editorial', 'Editorial', 'Section names sit in a left column, with details to the right.', 'Creative or office jobs; an orderly look', '#523e62', 'education experience activities skills', '', 'editorial', 'Creative'],
+    ['minimal', 'The Minimalist', 'Lots of white space and quiet type.', 'Almost any first job; a simple one-column look', '#414141', 'education experience activities skills', '', 'classic-sans', 'Minimalist,First Job Friendly'],
+    ['timeline', 'The Timeline', 'Dates sit in a column to the left of each entry.', 'Students with several dated roles', '#315e70', 'experience education activities skills', '', 'clear', 'Modern'],
+    ['scholar', 'The Scholar', 'Education and awards come first, in a shaded box.', 'Students with little or no paid experience', '#775129', 'education awards projects experience activities skills', '', 'polished-serif', 'Traditional,First Job Friendly']
+  ].map(function (a) { return { id: a[0], name: a[1], desc: a[2], best: a[3], accent: a[4], order: a[5].split(' '), rail: a[6] ? a[6].split(' ') : [], pair: a[7], tags: a[8].split(',') }; });
+  var LBY = {}; LAYOUTS.forEach(function (l) { LBY[l.id] = l; });
+  var PAIRS = [
+    ['classic-sans', 'Everyday Professional', 'Inter', 'Inter'], ['warm-modern', 'Warm Modern', 'Lato', 'Open Sans'], ['polished-serif', 'Polished Serif', 'Noto Serif', 'Noto Sans'],
+    ['editorial', 'Editorial', 'EB Garamond', 'Inter'], ['approachable', 'Approachable', 'Cabin', 'Lato'], ['structured', 'Structured', 'Roboto Slab', 'Roboto'],
+    ['simple', 'Simply Clean', 'Open Sans', 'Open Sans'], ['modern-contrast', 'Modern Contrast', 'Inter', 'Noto Serif'], ['timeless', 'Timeless', 'Caladea', 'Carlito'],
+    ['clear', 'Clear & Direct', 'Roboto', 'Open Sans'], ['quiet', 'Quiet Confidence', 'Bitstream Charter', 'Lato'], ['compact', 'Compact Professional', 'Roboto Condensed', 'Roboto'],
+    ['classic-serif', 'Classic Serif', 'Noto Serif', 'Noto Serif'], ['balanced', 'Balanced', 'Noto Sans', 'Noto Sans'], ['friendly', 'Friendly Professional', 'Lato', 'Lato'], ['formal', 'Formal & Refined', 'EB Garamond', 'Noto Sans']
+  ].map(function (a) { return { id: a[0], name: a[1], head: a[2], body: a[3] }; });
+  var PBY = {}; PAIRS.forEach(function (p) { PBY[p.id] = p; });
+  var SERIF = { 'Noto Serif': 1, 'EB Garamond': 1, 'Roboto Slab': 1, Caladea: 1, 'Bitstream Charter': 1, Georgia: 1, Cambria: 1, 'Times New Roman': 1 };
+  var FONTLIST = ['Inter', 'Lato', 'Open Sans', 'Noto Sans', 'Roboto', 'Roboto Condensed', 'Cabin', 'Carlito', 'Noto Serif', 'EB Garamond', 'Roboto Slab', 'Caladea', 'Bitstream Charter', 'Arial', 'Calibri', 'Aptos', 'Verdana', 'Trebuchet MS', 'Georgia', 'Cambria', 'Times New Roman'];
+  var EXTRA_FB = { Calibri: 'Carlito, ', Cambria: 'Caladea, ', 'Bitstream Charter': 'Charter, ', 'Times New Roman': 'Tinos, ', Arial: 'Arimo, ' };
+  function fstack(f) { return '"' + f + '", ' + (EXTRA_FB[f] || '') + (SERIF[f] ? 'Georgia, serif' : 'Arial, sans-serif'); }
+  var PALETTE = [['Navy', '#254d68'], ['Evergreen', '#28624f'], ['Plum', '#523e62'], ['Bronze', '#775129'], ['Teal', '#315e70'], ['Indigo', '#364b75'], ['Burgundy', '#8a3445'], ['Charcoal', '#414141']];
+  var OPTS = {
+    heading: [['default', 'Look’s own'], ['plain', 'Plain'], ['line', 'Underline'], ['bar', 'Side bar'], ['box', 'Outline'], ['label', 'Shaded']],
+    divider: [['default', 'Look’s own'], ['none', 'None'], ['thin', 'Thin'], ['thick', 'Thick'], ['double', 'Double']],
+    bullet: [['dot', '• Round'], ['square', '▪ Square'], ['dash', '– Dash'], ['hollow', '◦ Hollow']],
+    spacing: [['default', 'Normal'], ['compact', 'Tighter'], ['roomy', 'Roomier']],
+    size: [['14', '10.5 pt'], ['14.67', '11 pt'], ['15.33', '11.5 pt'], ['16', '12 pt']]
+  };
+
   var VERBS = {
     'Helping people': ['Assisted', 'Served', 'Greeted', 'Supported', 'Tutored', 'Mentored', 'Coached', 'Cared for', 'Welcomed', 'Guided'],
     'Leading': ['Led', 'Organized', 'Planned', 'Coordinated', 'Managed', 'Directed', 'Captained', 'Founded', 'Scheduled', 'Supervised'],
@@ -153,129 +365,489 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     'Results': ['Improved', 'Increased', 'Reduced', 'Solved', 'Trained', 'Earned', 'Won', 'Completed', 'Achieved', 'Recognized for']
   };
   var ALLV = [].concat.apply([], Object.keys(VERBS).map(function (k) { return VERBS[k]; })).map(function (v) { return v.toLowerCase().split(' ')[0]; });
+
+  // ---------- step-by-step data ----------
+  var KINDS = [['retail', 'Retail or store'], ['food', 'Restaurant or food service'], ['grocery', 'Grocery'], ['camp', 'Recreation or camp'], ['childcare', 'Childcare'], ['office', 'Office or library'], ['animals', 'Animal care'], ['lifeguard', 'Lifeguard or pool'], ['other', 'Something else'], ['unsure', 'Not sure yet']];
+  var KIND_WORD = { retail: 'retail', food: 'food service', grocery: 'grocery store', camp: 'recreation or camp', childcare: 'childcare', office: 'office', animals: 'animal care', lifeguard: 'lifeguard', other: '', unsure: '' };
+  var EXP_TYPES = [
+    ['experience', 'job', '💼 A paid job', 'A store, restaurant, office, camp…'],
+    ['experience', 'informal', '🏡 Informal work', 'Babysitting, pet care, lawn care, tutoring, a family business'],
+    ['volunteer', 'volunteer', '🤝 Volunteering', 'Helping a group, event or cause'],
+    ['activities', 'activity', '🎭 A club, sport or show', 'Teams, theatre, band, clubs, student council'],
+    ['projects', 'project', '🔧 A project', 'Something you built, made, fixed or organized']
+  ];
+  var EXP_Q = {
+    job: ['Job title', 'Cashier', 'Where did you work?', 'Jewel-Osco', 'On a typical shift, did you…'],
+    informal: ['What did you do?', 'Babysitter', 'Who was it for?', 'Self-employed', 'Did you…'],
+    volunteer: ['Your role', 'Volunteer', 'What group did you help?', 'Community food pantry', 'Did you…'],
+    activity: ['Your role', 'Stage Crew Member', 'Club, team or group', 'LT Theatre', 'Did you…'],
+    project: ['Project name', 'Robot for the regional competition', 'Class or group (optional)', 'Engineering 1', 'Did you…']
+  };
+  var TASKS = {
+    job: [['Help customers find what they need', 'Helped customers find what they need'], ['Handle cash and card payments', 'Handled cash and card payments'], ['Keep the work area clean and organized', 'Kept the work area clean and organized'], ['Stock shelves and organize products', 'Stocked shelves and organized products'], ['Prepare food and drinks following safety rules', 'Prepared food and drinks following safety rules'], ['Answer phone calls and customer questions', 'Answered phone calls and customer questions'], ['Work with a team during busy shifts', 'Worked with a team during busy shifts'], ['Train new employees', 'Trained new employees'], ['Open or close the store', 'Opened or closed the store']],
+    informal: [['Supervise children and keep them safe', 'Supervised children and kept them safe'], ['Plan activities and follow family routines', 'Planned activities and followed family routines'], ['Feed, walk and care for pets', 'Fed, walked and cared for pets'], ['Mow lawns and do yard work', 'Mowed lawns and did yard work'], ['Tutor younger students', 'Tutored younger students'], ['Communicate with parents or clients about schedules', 'Communicated with parents or clients about schedules'], ['Manage scheduling and payments with clients', 'Managed scheduling and payments with clients']],
+    volunteer: [['Sort and organize donations', 'Sorted and organized donations'], ['Greet and assist guests at events', 'Greeted and assisted guests at events'], ['Set up and clean up for events', 'Set up and cleaned up for events'], ['Prepare supplies and materials', 'Prepared supplies and materials'], ['Care for animals at a shelter', 'Cared for animals at a shelter'], ['Work with other volunteers to finish tasks', 'Worked with other volunteers to finish tasks']],
+    activity: [['Attend practices or rehearsals on time', 'Attended practices or rehearsals on time'], ['Work with teammates or cast members toward a shared goal', 'Worked with teammates or cast members toward a shared goal'], ['Plan and run events with a team', 'Planned and ran events with a team'], ['Train and welcome new members', 'Trained and welcomed new members'], ['Lead a group as captain, officer or section leader', 'Led a group as captain, officer or section leader'], ['Build sets, props or materials', 'Built sets, props or materials']],
+    project: [['Design and build a project from start to finish', 'Designed and built a project from start to finish'], ['Present work to a class or audience', 'Presented work to a class or audience'], ['Research a topic and organize the findings', 'Researched a topic and organized the findings'], ['Use tools or software to create something new', 'Used tools or software to create something new'], ['Repair or fix broken items', 'Repaired or fixed broken items']]
+  };
+  var SKILL_CATS = [
+    ['Working with people', ['Customer service', 'Teamwork', 'Working with children', 'Patience', 'Friendly and polite manner']],
+    ['Staying organized', ['Time management', 'Reliability', 'Following instructions', 'Multitasking', 'Attention to detail']],
+    ['Communication', ['Communication', 'Public speaking', 'Writing', 'Answering phones', 'Listening']],
+    ['Technology', ['Google Docs, Sheets and Slides', 'Microsoft Word and Excel', 'Canva', 'Typing', 'Video editing']],
+    ['Practical', ['Cash handling', 'Food safety', 'Cooking', 'Cleaning', 'Lifting and stocking', 'Problem-solving']]
+  ];
+  var POST_WORDS = { customer: 'Customer service', team: 'Teamwork', cash: 'Cash handling', register: 'Cash handling', clean: 'Cleaning', child: 'Working with children', kids: 'Working with children', schedul: 'Time management', reliab: 'Reliability', dependab: 'Reliability', punctual: 'Reliability', 'on time': 'Reliability', instruction: 'Following instructions', multitask: 'Multitasking', detail: 'Attention to detail', communicat: 'Communication', phone: 'Answering phones', food: 'Food safety', cook: 'Cooking', lift: 'Lifting and stocking', stock: 'Lifting and stocking', computer: 'Microsoft Word and Excel', excel: 'Microsoft Word and Excel', 'problem': 'Problem-solving', friendly: 'Friendly and polite manner', courteous: 'Friendly and polite manner', listen: 'Listening' };
+  var CLASSES = ['Culinary Arts', 'Business', 'Child Development', 'Computer Applications', 'Accounting', 'American Sign Language', 'Spanish', 'French', 'Graphic Design', 'Woodshop', 'Auto Tech', 'Health', 'Theatre'];
+  var CERTS = ['CPR and First Aid', 'Food Handler', 'Lifeguard', 'Babysitting course', 'Driver’s license'];
+  var STEPS = [
+    ['job', 'What are you applying for?', 'Knowing the kind of job helps you pick what to put first.'],
+    ['contact', 'How can an employer reach you?', 'If they can’t reach you, they can’t hire you. Check every letter and number.'],
+    ['school', 'Tell us about school', 'Most employers of teens want to see your school and when you’ll graduate.'],
+    ['exp', 'What have you done that shows responsibility?', 'Jobs, babysitting, volunteering, teams, shows and projects all show that people can count on you.'],
+    ['bullets', 'Polish your bullets', 'Short, true bullets that start with an action word are easiest for an employer to read.'],
+    ['skills', 'What are you good at?', 'Pick skills you can back up with a real example. 4 to 8 is plenty.'],
+    ['extras', 'Certificates and awards (optional)', 'A certificate like CPR or Food Handler can help you get hired. Skip this if you don’t have any.'],
+    ['profile', 'A short profile (optional)', 'One or two sentences at the top that say what job you want and what you bring.'],
+    ['look', 'Choose a look', 'Pick a design you like. You can switch any time without losing your words.'],
+    ['refs', 'References', 'People who can tell an employer you’re a good worker. Their names go on a separate page.'],
+    ['review', 'Check it and print', 'Read it one more time, fix anything on the list, then save it as a PDF.']
+  ];
+
+  // ---------- references lesson (from her kit's REFERENCE_LESSON) ----------
+  var THINK = ['Which teacher knows me best?', 'Which teacher has noticed my effort or improvement?', 'Who has seen me overcome a challenge?', 'Who has trusted me with an important responsibility?', 'Who has seen me work well with other people?', 'Who could describe a time I helped someone?', 'Who has seen me show up on time and prepared?', 'Have I had a coach, director, club sponsor or activity leader who knows me well?', 'Have I done paid or unpaid work for someone outside my family?', 'Have I volunteered somewhere where an adult supervised me?', 'Who has complimented my work ethic, attitude or reliability?', 'Who would be excited to recommend me for a job?', 'Who could give an employer a specific example of something I have done well?'];
+  var THEN = ['What would this person actually be able to tell an employer about me?', 'Can they give a specific example?', 'Is there someone who knows my work even better?'];
+  var PRACTICE = [
+    ['Your math teacher, who knows your work well', true, 'They can describe your effort and responsibility.'],
+    ['Your aunt, who has a different last name', false, 'Family members are not independent references, no matter what their last name is.'],
+    ['Your neighbor, who pays you to mow their lawn', true, 'They have seen your work firsthand.'],
+    ['Your best friend', false, 'A close friend is not an independent reference.'],
+    ['Your former manager', true, 'They can describe how you did your job.'],
+    ['A teacher you have never had', false, 'They don’t know your work well enough.'],
+    ['Your volunteer supervisor', true, 'They have seen what you did and how reliable you were.'],
+    ['A teacher who isn’t related to you but has your last name', false, 'For this class, pick someone else so there is no confusion. Sharing a name doesn’t mean you’re related.']
+  ];
+  var HONS = ['', 'Mr.', 'Ms.', 'Mrs.', 'Mx.', 'Dr.', 'Coach'];
+  var STATUS = [['not_asked', 'Not asked yet'], ['waiting', 'Waiting for an answer'], ['approved', 'Said yes'], ['declined', 'Said no']];
+  var REASONS = ['you have seen how I work with others during class', 'you coached me and saw how I showed up prepared for every practice', 'I worked for you and you know how I handle responsibility'];
+
+  // ---------- the draft ----------
   function blankItem(sec) {
-    if (sec === 'education') return { school: '', city: '', grad: { m: 'May', y: '' }, gpa: '', honors: '', courses: '' };
+    if (sec === 'education') return { school: '', city: '', degree: '', grad: { m: 'May', y: '' }, done: false, gpa: '', honors: '', courses: '' };
     if (sec === 'awards') return { name: '', org: '', year: '' };
-    return { title: '', org: '', city: '', start: { m: '', y: '' }, end: { m: '', y: '' }, now: false, bullets: '' };
+    return { title: '', org: '', city: '', start: { m: '', y: '' }, end: { m: '', y: '' }, now: false, bullets: '', type: '' };
   }
+  function dDefault() { return { layout: 'classic', accent: '#254d68', pair: 'classic-sans', head: 'Inter', body: 'Inter', size: '14', heading: 'default', divider: 'default', bullet: 'dot', spacing: 'default', bw: false, custom: { accent: false, font: false } }; }
   function fresh() {
-    return { v: 1, style: 'classic', font: 'Calibri', color: 'Navy', contact: { name: '', email: '', phone: '', city: '', link: '' }, summary: '',
-      order: ['education', 'experience', 'activities', 'volunteer', 'skills', 'awards'],
-      education: [blankItem('education')], experience: [], activities: [], volunteer: [], skills: [{ group: 'Languages', items: '' }, { group: 'Computer', items: '' }], awards: [],
-      refs: { mode: 'request', list: [] } };
+    return { v: 1, design: dDefault(), contact: { name: '', email: '', phone: '', city: '', link: '' }, summary: '',
+      order: DEF_ORDER.slice(), orderCustom: false, names: {},
+      education: [blankItem('education')], experience: [], activities: [], volunteer: [], projects: [], skills: [{ group: 'Skills', items: '' }, { group: 'Languages', items: '' }], awards: [],
+      refs: { list: [] }, target: { kind: '', title: '', biz: '', posting: '', paid: '' }, evidence: {}, guide: { on: true, step: 0, str: [] } };
+  }
+  function blankRef() { return { hon: '', first: '', last: '', job: '', org: '', rel: '', email: '', phone: '', status: 'not_asked', family: '', mail: { greet: '', mode: 'one', jobT: '', jobB: '', reason: '' } }; }
+  function migrate(s) {
+    var r = Object.assign(fresh(), s), old = !s.design;
+    r.design = Object.assign(dDefault(), s.design || {}); r.design.custom = Object.assign({ accent: false, font: false }, (s.design && s.design.custom) || {});
+    if (old) {
+      if (LBY[s.style]) r.design.layout = s.style;
+      var oc = { Navy: '#1f3a68', Teal: '#0f6e6e', Plum: '#6b2d6b', Charcoal: '#333333' };
+      if (s.style === 'modern' && oc[s.color]) { r.design.accent = oc[s.color]; r.design.custom.accent = true; }
+      if (s.font) { r.design.head = r.design.body = s.font; r.design.pair = ''; r.design.custom.font = true; }
+      r.orderCustom = true;
+    }
+    delete r.style; delete r.font; delete r.color;
+    r.target = Object.assign(fresh().target, s.target || {}); r.guide = Object.assign(fresh().guide, s.guide || {}); if (!r.guide.str) r.guide.str = [];
+    if (old) r.guide.on = false;
+    r.names = r.names || {}; r.evidence = r.evidence || {};
+    ['experience', 'activities', 'volunteer', 'projects', 'awards', 'education'].forEach(function (k) { if (!Array.isArray(r[k])) r[k] = []; });
+    DEF_ORDER.forEach(function (k) { if (r.order.indexOf(k) < 0) { var at = r.order.indexOf('skills'); r.order.splice(at < 0 ? r.order.length : at, 0, k); } });
+    r.order = r.order.filter(function (k) { return DEF_ORDER.indexOf(k) >= 0; });
+    r.education.forEach(function (e) { if (e.degree == null) e.degree = ''; if (e.done == null) e.done = false; });
+    ['experience', 'activities', 'volunteer', 'projects'].forEach(function (k) { r[k].forEach(function (it) { if (it.type == null) it.type = ''; }); });
+    var refs = s.refs || {}; r.refs = { list: (refs.list || []).map(function (o) {
+      if (o.first != null) return Object.assign(blankRef(), o, { mail: Object.assign(blankRef().mail, o.mail || {}) });
+      var n = blankRef(), nm = String(o.name || '').trim(), m = nm.match(/^(Mr\.?|Ms\.?|Mrs\.?|Mx\.?|Dr\.?|Coach)\s+/i);
+      if (m) { var h = m[1].replace(/\.?$/, '.'); n.hon = h === 'Coach.' ? 'Coach' : h.charAt(0).toUpperCase() + h.slice(1).toLowerCase(); nm = nm.slice(m[0].length); }
+      var parts = nm.split(/\s+/); n.last = parts.length > 1 ? parts.pop() : ''; n.first = parts.join(' ');
+      n.job = o.title || ''; n.rel = o.rel || ''; n.email = o.email || ''; n.phone = o.phone || ''; return n;
+    }) };
+    return r;
   }
   var R = fresh();
-  try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved && saved.v === 1) R = Object.assign(fresh(), saved); } catch (e) {}
-  var saveT; function save() { clearTimeout(saveT); saveT = setTimeout(function () { try { localStorage.setItem(KEY, JSON.stringify(R)); } catch (e) {} }, 250); }
+  try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved && saved.v === 1) R = migrate(saved); } catch (e) {}
+  var EX = null, PV = 'resume', GOPEN = '', SAYBTN = null;
+  function D() { return EX || R; }
+  var saveT; function save() { if (EX) return; clearTimeout(saveT); saveT = setTimeout(function () { try { localStorage.setItem(KEY, JSON.stringify(R)); } catch (e) {} }, 250); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function get(path) { return path.split('.').reduce(function (o, k) { return o == null ? o : o[k]; }, R); }
   function set(path, v) { var ks = path.split('.'), o = R; for (var i = 0; i < ks.length - 1; i++) o = o[ks[i]]; o[ks[ks.length - 1]] = v; }
   function lines(t) { return String(t || '').split('\n').map(function (x) { return x.replace(/^\s*[-•*]\s*/, '').trim(); }).filter(Boolean); }
+  function nonEmpty(x) { return x && String(x).trim(); }
   function dstr(d) { return d && d.y ? (d.m ? d.m + ' ' : '') + d.y : ''; }
   function range(it) { var a = dstr(it.start), b = it.now ? 'Present' : dstr(it.end); return a && b ? (a === b ? a : a + ' – ' + b) : a || b; }
-  function filled(sec) {
-    if (sec === 'skills') return R.skills.some(function (s) { return s.items.trim(); });
-    return (R[sec] || []).some(function (it) { return Object.keys(it).some(function (k) { return typeof it[k] === 'string' && it[k].trim() && k !== 'm'; }); });
+  function filled(sec, d) {
+    d = d || D();
+    if (sec === 'summary') return !!String(d.summary || '').trim();
+    if (sec === 'skills') return d.skills.some(function (s) { return s.items.trim(); });
+    return (d[sec] || []).some(function (it) { return Object.keys(it).some(function (k) { return typeof it[k] === 'string' && it[k].trim() && ['m', 'type'].indexOf(k) < 0; }); });
   }
-  function phoneFmt(p) { var d = String(p).replace(/\D/g, ''); if (d.length === 11 && d[0] === '1') d = d.slice(1); return d.length === 10 ? '(' + d.slice(0, 3) + ') ' + d.slice(3, 6) + '-' + d.slice(6) : p.trim(); }
+  function phoneFmt(p) { var d = String(p).replace(/\D/g, ''); if (d.length === 11 && d[0] === '1') d = d.slice(1); return d.length === 10 ? '(' + d.slice(0, 3) + ') ' + d.slice(3, 6) + '-' + d.slice(6) : String(p).trim(); }
+  function secName(d, sec) { return (d.names && d.names[sec]) || SECS[sec].name; }
+  function an(w) { return /^[aeiou]/i.test(w) ? 'an' : 'a'; }
 
-  // ---------------- the form ----------------
-  function inp(lab, path, ph, hint, type) { return '<div class="f"><label for="i_' + path + '">' + lab + '</label><input class="in" id="i_' + path + '" data-p="' + path + '" value="' + esc(get(path)) + '" placeholder="' + esc(ph || '') + '"' + (type ? ' type="' + type + '"' : '') + ' autocomplete="off">' + (hint ? '<div class="hint">' + hint + '</div>' : '') + '</div>'; }
+  // ---------- color + fonts ----------
+  function lum(hex) { var c = hex.replace('#', ''); if (c.length === 3) c = c.replace(/./g, '$&$&'); return [0, 2, 4].map(function (i) { var v = parseInt(c.substr(i, 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }).reduce(function (a, v, i) { return a + v * [0.2126, 0.7152, 0.0722][i]; }, 0); }
+  function contrast(hex) { return 1.05 / (lum(hex) + 0.05); }
+  function darken(hex) { var c = hex.replace('#', ''), n = [0, 2, 4].map(function (i) { return parseInt(c.substr(i, 2), 16); }); for (var k = 0; k < 40 && contrast('#' + n.map(function (v) { return ('0' + v.toString(16)).slice(-2); }).join('')) < 4.6; k++) n = n.map(function (v) { return Math.round(v * 0.92); }); return '#' + n.map(function (v) { return ('0' + v.toString(16)).slice(-2); }).join(''); }
+  function acc(d) { return d.bw ? '#222222' : d.accent; }
+  var fontCtx = document.createElement('canvas').getContext('2d');
+  function hasFont(f) { var t = 'mmmmmmmmmmlli10OQ@WwgyÉé'; return ['monospace', 'serif', 'sans-serif'].some(function (b) { fontCtx.font = '72px ' + b; var w = fontCtx.measureText(t).width; fontCtx.font = '72px "' + f + '", ' + b; return fontCtx.measureText(t).width !== w; }); }
+  function loadFonts(d) { if (!document.fonts || !document.fonts.load) return Promise.resolve(); return Promise.all([d.head, d.body].map(function (f) { return document.fonts.load('700 16px "' + f + '"').catch(function () {}); })).then(function () { return document.fonts.ready; }); }
+
+  // ---------- read aloud (only when the student presses it) ----------
+  function sayBtn(target, label) { return '<button class="btn sm quiet say" type="button" data-say="' + target + '" aria-label="Read this aloud">🔊 ' + (label || 'Read aloud') + '</button>'; }
+  function speak(btn) {
+    if (!('speechSynthesis' in window)) { alert('This browser can’t read aloud.'); return; }
+    var was = SAYBTN === btn; speechSynthesis.cancel(); if (SAYBTN) SAYBTN.innerHTML = SAYBTN.dataset.lab; SAYBTN = null; if (was) return;
+    var el = document.getElementById(btn.dataset.say); if (!el) return;
+    var u = new SpeechSynthesisUtterance(el.innerText.replace(/🔊[^\n]*/g, '').replace(/_{3,}/g, ' blank ')); u.rate = 0.95; u.lang = 'en-US';
+    btn.dataset.lab = btn.innerHTML; btn.innerHTML = '⏹ Stop'; SAYBTN = btn;
+    u.onend = u.onerror = function () { if (SAYBTN === btn) { btn.innerHTML = btn.dataset.lab; SAYBTN = null; } };
+    speechSynthesis.speak(u);
+  }
+
+  // ---------------- form pieces ----------------
+  function inp(lab, path, ph, hint, type, req) { var id = 'i_' + path; return '<div class="f"><label for="' + id + '">' + lab + (req ? ' <span class="tag">needed</span>' : '') + '</label><input class="in" id="' + id + '" data-p="' + path + '" value="' + esc(get(path)) + '" placeholder="' + esc(ph || '') + '"' + (type ? ' type="' + type + '"' : '') + ' autocomplete="off">' + (hint ? '<div class="hint">' + hint + '</div>' : '') + '</div>'; }
   function area(lab, path, ph, hint, extra) { return '<div class="f"><label for="i_' + path + '">' + lab + '</label><textarea class="in" id="i_' + path + '" data-p="' + path + '" placeholder="' + esc(ph || '') + '">' + esc(get(path)) + '</textarea>' + (hint ? '<div class="hint">' + hint + '</div>' : '') + (extra || '') + '</div>'; }
+  function sel(lab, path, opts) { var v = get(path); return '<div class="f"><label for="i_' + path + '">' + lab + '</label><select class="in" id="i_' + path + '" data-p="' + path + '">' + opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(v) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></div>'; }
   function dsel(lab, path, noMonthOk) {
     var d = get(path) || { m: '', y: '' }, ys = ''; for (var y = NOW + 5; y >= NOW - 8; y--) ys += '<option' + (String(y) === String(d.y) ? ' selected' : '') + '>' + y + '</option>';
-    return '<div class="f"><span class="flab">' + lab + '</span><div class="dates"><select class="in" data-p="' + path + '.m" aria-label="' + lab + ' month"><option value="">' + (noMonthOk ? '(no month)' : 'Month') + '</option>' + MONTHS.map(function (m) { return '<option' + (m === d.m ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select><select class="in" data-p="' + path + '.y" aria-label="' + lab + ' year"><option value="">Year</option>' + ys + '</select></div></div>';
+    if (d.y && (+d.y < NOW - 8 || +d.y > NOW + 5)) ys += '<option selected>' + esc(d.y) + '</option>';
+    return '<div class="f"><span class="flab">' + lab + '</span><div class="dates"><select class="in" data-p="' + path + '.m" aria-label="' + lab + ' month or season"><option value="">' + (noMonthOk ? '(no month)' : 'Month') + '</option>' + MONTHS.map(function (m) { return '<option' + (m === d.m ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select><select class="in" data-p="' + path + '.y" aria-label="' + lab + ' year"><option value="">Year</option>' + ys + '</select></div></div>';
   }
   function secTools(sec, i) {
-    var n = R.order.length;
-    return '<button class="btn sm quiet" data-smove="' + sec + '" data-d="-1" ' + (i === 0 ? 'disabled' : '') + ' aria-label="Move ' + SECS[sec].name + ' up">↑</button><button class="btn sm quiet" data-smove="' + sec + '" data-d="1" ' + (i === n - 1 ? 'disabled' : '') + ' aria-label="Move ' + SECS[sec].name + ' down">↓</button>';
+    var n = R.order.length, opts = SECS[sec].names;
+    return (opts.length > 1 ? '<select class="in" style="width:auto;padding:5px 8px;font-size:14px" data-rename="' + sec + '" aria-label="Heading name for this section">' + opts.map(function (o) { return '<option' + (secName(R, sec) === o ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select>' : '') +
+      '<button class="btn sm quiet" data-smove="' + sec + '" data-d="-1" ' + (i === 0 ? 'disabled' : '') + ' aria-label="Move ' + SECS[sec].name + ' up">↑ Move up</button><button class="btn sm quiet" data-smove="' + sec + '" data-d="1" ' + (i === n - 1 ? 'disabled' : '') + ' aria-label="Move ' + SECS[sec].name + ' down">↓ Move down</button>';
   }
   function itemTools(sec, i, n, label) {
-    return '<div class="top"><b>' + esc(label) + '</b><button class="btn sm quiet" data-imove="' + sec + '.' + i + '" data-d="-1" ' + (i === 0 ? 'disabled' : '') + ' aria-label="Move up">↑</button><button class="btn sm quiet" data-imove="' + sec + '.' + i + '" data-d="1" ' + (i === n - 1 ? 'disabled' : '') + ' aria-label="Move down">↓</button><button class="btn sm quiet" data-idel="' + sec + '.' + i + '">🗑 Remove</button></div>';
+    return '<div class="top"><b' + (sec === 'refs.list' ? ' id="rn' + i + '"' : '') + '>' + esc(label) + '</b><button class="btn sm quiet" data-imove="' + sec + '.' + i + '" data-d="-1" ' + (i === 0 ? 'disabled' : '') + ' aria-label="Move up">↑</button><button class="btn sm quiet" data-imove="' + sec + '.' + i + '" data-d="1" ' + (i === n - 1 ? 'disabled' : '') + ' aria-label="Move down">↓</button><button class="btn sm quiet" data-idel="' + sec + '.' + i + '">🗑 Remove</button></div>';
   }
   function bulletHints(t, now) {
     var out = [];
     lines(t).forEach(function (ln) {
-      var w = ln.toLowerCase();
+      var w = ln.toLowerCase(), first = w.split(' ')[0];
       if (/^(i|my|me)\b/.test(w)) out.push('“' + ln.slice(0, 30) + '…”: leave out “I” and “my”. Start with the action word.');
       else if (/^(responsible for|duties|helped( with)?|worked on|was in charge)/.test(w)) out.push('“' + ln.slice(0, 30) + '…”: say what you actually did. Try “Led…”, “Served…”, “Trained…”.');
-      else if (ALLV.indexOf(w.split(' ')[0]) < 0 && !/^[a-z]+ed\b/.test(w) && !/^(assist|serve|greet|support|tutor|mentor|coach|lead|organiz|plan|coordinat|manag|direct|build|creat|design|prepar|cook|clean|maintain|operat|repair|answer|explain|present|perform|teach|writ|promot|sign|translat|handl|count|track|sell|rais|sav|balanc|collect|improv|increas|reduc|solv|train|earn|win|complet|achiev|stock|paint|welcom|guid|schedul|supervis|care|set)/.test(w)) out.push('“' + ln.slice(0, 30) + '…”: start with an action word (the 💡 button has ideas).');
+      else if (ALLV.indexOf(first) < 0 && !/^[a-z]+ed\b/.test(w) && !/^(assist|serve|greet|support|tutor|mentor|coach|lead|organiz|plan|coordinat|manag|direct|build|creat|design|prepar|cook|clean|maintain|operat|repair|answer|explain|present|perform|teach|writ|promot|sign|translat|handl|count|track|sell|rais|sav|balanc|collect|improv|increas|reduc|solv|train|earn|win|complet|achiev|stock|paint|welcom|guid|schedul|supervis|care|set|help|keep|work|attend|feed|mow|communicat|research|use|look|sort|fed|kept|did)/.test(w)) out.push('“' + ln.slice(0, 30) + '…”: start with an action word (the 💡 button has ideas).');
+      else if (now && /^[a-z]+ed\b/.test(first) && ['led', 'fed', 'need'].indexOf(first) < 0) out.push('“' + ln.slice(0, 30) + '…”: you still do this, so use present tense (“' + present(first.charAt(0).toUpperCase() + first.slice(1)) + '”).');
     });
     return out.length ? '<div class="tip">' + out.slice(0, 3).map(esc).join('<br>') + '</div>' : '';
   }
+  var L_FORM = { experience: ['Job title', 'Cashier', 'Business', 'Jewel-Osco'], activities: ['Your role', 'Stage Crew Member', 'Club, team or group', 'LT Theatre'], volunteer: ['Your role', 'Volunteer', 'Organization', 'Hinsdale Humane Society'], projects: ['Project name', 'Robot for the regional competition', 'Class or group (optional)', 'Engineering 1'] };
+  function eduForm(it, i, n) {
+    var p = 'education.' + i;
+    return '<div class="entry">' + itemTools('education', i, n, it.school || 'School') +
+      '<div class="g2">' + inp('School', p + '.school', 'Lyons Township High School') + inp('City, State (optional)', p + '.city', 'La Grange, IL') + '</div>' +
+      '<div class="g2">' + inp('Diploma (optional)', p + '.degree', 'High school diploma') + sel('Are you still in school?', p + '.done', [['false', 'Still in school'], ['true', 'Already graduated']]) + '</div>' +
+      '<div class="g2">' + dsel(it.done ? 'Graduated' : 'Graduation (expected)', p + '.grad', true) + inp('GPA (optional)', p + '.gpa', '3.6 unweighted', 'Only if you want to. Many people include it only if it is 3.0 or higher.') + '</div>' +
+      inp('Honors (optional)', p + '.honors', 'High Honor Roll (6 semesters), National Honor Society') +
+      inp('Classes that fit the job (optional)', p + '.courses', 'American Sign Language 2, Culinary Arts, Accounting', 'Just the classes that fit this job, not every class.') + '</div>';
+  }
+  function jobFields(sec, it, i, L) {
+    var p = sec + '.' + i;
+    return '<div class="g3">' + inp(L[0], p + '.title', L[1]) + inp(L[2], p + '.org', L[3]) + inp('City, State (optional)', p + '.city', 'Western Springs, IL') + '</div>' +
+      '<div class="g2">' + dsel('Started', p + '.start', true) + (it.now ? '<div class="f"><span class="flab">Ended</span><div class="hint" style="margin-top:12px">Still doing this</div></div>' : dsel('Ended', p + '.end', true)) + '</div>' +
+      '<label class="f" style="display:flex;gap:8px;align-items:center;font-size:15px"><input type="checkbox" data-now="' + p + '"' + (it.now ? ' checked' : '') + '> I still do this</label>';
+  }
+  function bulletArea(sec, it, i) {
+    var p = sec + '.' + i;
+    return area('What you did (one per line; each line becomes a bullet)', p + '.bullets', it.now ? 'Greet and check out customers at the front counter\nKeep the checkout area clean' : 'Greeted and checked out customers at the front counter\nKept the checkout area clean', '2 to 4 bullets is plenty. Only write things that are true.' + (it.now ? ' You still do this, so use present tense: “Greet”, “Keep”.' : ' You finished this, so use past tense: “Greeted”, “Kept”.'), '<div class="btns" style="margin-top:6px"><button class="btn sm" data-bhelp="' + p + '">💡 Help me write a bullet</button></div><div data-hints="' + p + '">' + bulletHints(it.bullets, it.now) + '</div>');
+  }
   function itemForm(sec, it, i, n) {
-    if (sec === 'education') return '<div class="entry">' + itemTools(sec, i, n, it.school || 'School') +
-      '<div class="g2">' + inp('School', sec + '.' + i + '.school', 'Lyons Township High School') + inp('City, State', sec + '.' + i + '.city', 'La Grange, IL') + '</div>' +
-      '<div class="g2">' + dsel('Graduation (expected)', sec + '.' + i + '.grad', true) + inp('GPA (optional)', sec + '.' + i + '.gpa', '3.6 unweighted', 'Many people include it only if it is 3.0 or higher. Say if it is weighted.') + '</div>' +
-      inp('Honors (optional)', sec + '.' + i + '.honors', 'High Honor Roll (6 semesters), National Honor Society') +
-      inp('Classes that fit the job (optional)', sec + '.' + i + '.courses', 'American Sign Language 3, Culinary Arts, Accounting') + '</div>';
-    if (sec === 'awards') return '<div class="entry">' + itemTools(sec, i, n, it.name || 'Award') + '<div class="g3">' + inp('Award or certificate', sec + '.' + i + '.name', 'CPR and First Aid Certified') + inp('Given by (optional)', sec + '.' + i + '.org', 'American Red Cross') + inp('Year', sec + '.' + i + '.year', String(NOW)) + '</div></div>';
-    var L = { experience: ['Job title', 'Cashier', 'Business', 'Jewel-Osco'], activities: ['Your role', 'Stage Crew Member', 'Club, team or group', 'LT Theatre'], volunteer: ['Your role', 'Volunteer', 'Organization', 'Hinsdale Humane Society'] }[sec];
-    return '<div class="entry">' + itemTools(sec, i, n, (it.title || L[0]) + (it.org ? ', ' + it.org : '')) +
-      '<div class="g3">' + inp(L[0], sec + '.' + i + '.title', L[1]) + inp(L[2], sec + '.' + i + '.org', L[3]) + inp('City, State (optional)', sec + '.' + i + '.city', 'Western Springs, IL') + '</div>' +
-      '<div class="g2">' + dsel('Started', sec + '.' + i + '.start', true) + (it.now ? '<div class="f"><span class="flab">Ended</span><div class="hint" style="margin-top:12px">Still doing this</div></div>' : dsel('Ended', sec + '.' + i + '.end', true)) + '</div>' +
-      '<label class="f" style="display:flex;gap:8px;align-items:center;font-size:15px"><input type="checkbox" data-now="' + sec + '.' + i + '"' + (it.now ? ' checked' : '') + '> I still do this</label>' +
-      area('What you did (one per line; each line becomes a bullet)', sec + '.' + i + '.bullets', it.now ? 'Greet and check out about 60 customers each shift\nTrain new cashiers on the register' : 'Greeted and checked out about 60 customers each shift\nTrained 3 new cashiers on the register', '2 to 4 bullets is plenty.' + (it.now ? ' You still do this, so use present tense: “Greet”, “Train”.' : ' You finished this, so use past tense: “Greeted”, “Trained”.'), '<div class="btns" style="margin-top:6px"><button class="btn sm" data-bhelp="' + sec + '.' + i + '">💡 Help me write a bullet</button></div><div data-hints="' + sec + '.' + i + '">' + bulletHints(it.bullets, it.now) + '</div>') + '</div>';
+    if (sec === 'education') return eduForm(it, i, n);
+    if (sec === 'awards') return '<div class="entry">' + itemTools(sec, i, n, it.name || 'Award or certificate') + '<div class="g3">' + inp('Award or certificate', sec + '.' + i + '.name', 'CPR and First Aid Certified') + inp('Given by (optional)', sec + '.' + i + '.org', 'American Red Cross') + inp('Year', sec + '.' + i + '.year', String(NOW)) + '</div></div>';
+    var L = L_FORM[sec];
+    return '<div class="entry">' + itemTools(sec, i, n, (it.title || L[0]) + (it.org ? ', ' + it.org : '')) + jobFields(sec, it, i, L) + bulletArea(sec, it, i) + '</div>';
+  }
+  function skillsForm() {
+    return '<p class="hint" style="margin-top:6px">Group your skills, or keep one plain list called “Skills”. Be honest about your level: an employer may test it.</p>' + R.skills.map(function (k, i) {
+      return '<div class="entry"><div class="g2" style="grid-template-columns:minmax(0,.6fr) minmax(0,1.4fr) auto;align-items:end">' + inp('Group', 'skills.' + i + '.group', 'Languages') + inp('Skills (commas)', 'skills.' + i + '.items', /lang/i.test(k.group) ? 'English (native), American Sign Language (basic)' : 'Customer service, Teamwork, Google Docs and Sheets') + '<button class="btn sm quiet" data-idel="skills.' + i + '" style="margin-bottom:4px" aria-label="Remove this group">🗑</button></div></div>';
+    }).join('') + '<details class="help"><summary>Skill ideas</summary><ul><li><b>Languages:</b> American Sign Language (basic, conversational, fluent), Spanish, French… Taking ASL 1 means “basic”.</li><li><b>Computer:</b> Google Docs/Sheets/Slides, Microsoft Word/Excel, Canva, video editing, coding</li><li><b>Other:</b> cash handling, customer service, first aid, food safety, driving (valid license)</li></ul></details><div class="btns"><button class="btn sm" data-add="skills">➕ Add a group</button></div>';
   }
   function sectionForm(sec, idx) {
-    var s = SECS[sec], h = '<div class="card" id="sec_' + sec + '"><div class="shead"><h2>' + s.icon + ' ' + s.name + '</h2>' + secTools(sec, idx) + '</div>';
-    if (sec === 'experience') h += '<details class="help"><summary>No job yet? These count too.</summary><ul><li>Babysitting, pet sitting, dog walking, lawn mowing, snow shoveling</li><li>Helping at a family business</li><li>Paid tutoring or coaching younger kids</li><li>Reffing, lifeguarding, camp counselor</li><li>Selling things you make (crafts, baked goods)</li></ul><p class="hint">Or skip this section: Activities and Volunteer work show the same skills.</p></details>';
+    var s = SECS[sec], h = '<div class="card" id="sec_' + sec + '"><div class="shead"><h2>' + s.icon + ' ' + esc(secName(R, sec)) + '</h2>' + secTools(sec, idx) + '</div>';
+    if (sec === 'experience') h += '<details class="help"><summary>No job yet? These count too.</summary><ul><li>Babysitting, pet sitting, dog walking, lawn mowing, snow shoveling</li><li>Helping at a family business</li><li>Paid tutoring or coaching younger kids</li><li>Reffing, lifeguarding, camp counselor</li><li>Selling things you make (crafts, baked goods)</li></ul><p class="hint">Or skip this section: Activities, Volunteer work and Projects show the same skills. Never make a volunteer role sound like a paid job.</p></details>';
     if (sec === 'activities') h += '<details class="help"><summary>Ideas</summary><ul><li>Sports teams, clubs, student council, band, choir, orchestra</li><li>Theatre: cast, crew, stage management, costumes</li><li>Robotics, debate, Model UN, yearbook, school newspaper</li><li>Faith groups, scouts, youth leadership programs</li></ul><p class="hint">Leadership roles (captain, president, section leader) are worth a bullet.</p></details>';
-    if (sec === 'skills') {
-      h += '<p class="hint" style="margin-top:6px">Group your skills. Be honest about your level: an employer may test it.</p>' + R.skills.map(function (k, i) {
-        return '<div class="entry"><div class="g2" style="grid-template-columns:minmax(0,.6fr) minmax(0,1.4fr) auto;align-items:end">' + inp('Group', 'skills.' + i + '.group', 'Languages') + inp('Skills (commas)', 'skills.' + i + '.items', i === 0 ? 'English (native), American Sign Language (conversational), Spanish (basic)' : 'Google Docs, Sheets and Slides, Canva, typing 50 wpm') + '<button class="btn sm quiet" data-idel="skills.' + i + '" style="margin-bottom:4px" aria-label="Remove this group">🗑</button></div></div>';
-      }).join('') + '<details class="help"><summary>Skill ideas</summary><ul><li><b>Languages:</b> American Sign Language (beginner, conversational, fluent), Spanish, French…</li><li><b>Computer:</b> Google Docs/Sheets/Slides, Microsoft Word/Excel, Canva, video editing, coding</li><li><b>Other:</b> cash handling, customer service, first aid, food safety, driving (valid license)</li></ul></details><div class="btns"><button class="btn sm" data-add="skills">➕ Add a group</button></div>';
-    } else {
+    if (sec === 'projects') h += '<details class="help"><summary>What counts as a project?</summary><ul><li>Something you built, made, repaired, designed or organized</li><li>A big class project you are proud of (not just “took a class”)</li><li>A website, video, art piece, fundraiser or event you ran</li></ul></details>';
+    if (sec === 'skills') h += skillsForm();
+    else {
       h += (R[sec] || []).map(function (it, i) { return itemForm(sec, it, i, R[sec].length); }).join('');
       if (sec !== 'education' || R.education.length < 3) h += '<div class="btns"><button class="btn sm" data-add="' + sec + '">➕ ' + (s.add || 'Add a school') + '</button></div>';
     }
     return h + '</div>';
   }
+  function contactFields() {
+    return inp('Your full name', 'contact.name', 'Steven Harrington', 'The name you want employers to use. A nickname you go by is fine (first and last).') +
+      '<div class="g2">' + inp('Email', 'contact.email', 'steven.harrington@example.com', 'Use a personal email with your name in it. Skip a school email (it may stop working after you graduate) and a work email from a job you have now (your boss may see it, and you lose it if you leave).', 'email') + inp('Phone (optional)', 'contact.phone', '(317) 555-0142', 'Make sure your voicemail message sounds polite.', 'tel') + '</div>' +
+      '<div class="g2">' + inp('City, State (optional)', 'contact.city', 'Hawkins, IN', 'City and state only. Never your street address.') + inp('Link (optional)', 'contact.link', 'linkedin.com/in/yourname', 'A LinkedIn page or portfolio. Leave blank if you don\'t have one.') + '</div>';
+  }
+  function modeBar() {
+    var g = R.guide.on;
+    return '<div class="card"><div class="modebar"><div class="seg" role="group" aria-label="How do you want to work?"><button data-mode="guide" class="' + (g ? 'on' : '') + '" aria-pressed="' + g + '">🧭 Step by step</button><button data-mode="form" class="' + (g ? '' : 'on') + '" aria-pressed="' + !g + '">📝 All the boxes</button></div>' +
+      '<span class="hint" style="margin:0">Both fill in the same résumé.</span></div>' +
+      '<div class="btns" style="margin-top:10px"><span class="hint" style="margin:6px 4px 0 0">See an example:</span><button class="btn sm" data-ex="steve">👀 Steve (has jobs)</button><button class="btn sm" data-ex="rory">👀 Rory (no paid job yet)</button></div></div>';
+  }
   function renderForm() {
-    var h = '<div class="card"><h2>👤 About you</h2>' + inp('Your full name', 'contact.name', 'Steven J. Harrington') +
-      '<div class="g2">' + inp('Email', 'contact.email', 'steven.harrington@example.com', 'Use a personal email with your name in it. Skip a school email (it may stop working after you graduate) and a work email from a job you have now (your boss may see it, and you lose it if you leave).', 'email') + inp('Phone', 'contact.phone', '(708) 555-0142', '', 'tel') + '</div>' +
-      '<div class="g2">' + inp('City, State', 'contact.city', 'La Grange, IL', 'City and state only. Never your street address.') + inp('Link (optional)', 'contact.link', 'linkedin.com/in/stevenjharrington', 'A LinkedIn page or portfolio. Leave blank if you don\'t have one.') + '</div>' +
-      area('A short summary (optional)', 'summary', 'Hardworking junior who is great with kids and customers. Looking for a part-time job this summer.', 'One or two sentences: who you are and what you want. Skip “I”.') + '</div>';
+    if (EX) { $('#left').innerHTML = exampleCard(); return; }
+    var h = modeBar();
+    if (R.guide.on) { $('#left').innerHTML = h + guideHtml(); return; }
+    h += '<div class="card"><h2>👤 About you</h2>' + contactFields() + '</div>';
+    h += '<div class="card" id="sec_summary"><div class="shead"><h2>✍️ ' + esc(secName(R, 'summary')) + ' (optional)</h2><select class="in" style="width:auto;padding:5px 8px;font-size:14px" data-rename="summary" aria-label="Heading name">' + SECS.summary.names.map(function (o) { return '<option' + (secName(R, 'summary') === o ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select></div>' + area('One or two sentences', 'summary', 'High school student seeking a part-time customer service position. Strengths include teamwork and reliability.', 'What job you want and two strengths you can back up. Skip “I”. The step-by-step mode can suggest a few.') + '</div>';
     R.order.forEach(function (sec, i) { h += sectionForm(sec, i); });
-    h += '<div class="card"><h2>📇 References</h2><p class="hint" style="margin-top:6px">References are adults who can say you\'re a good worker: a boss, coach, teacher or club sponsor (not family). Always ask them first.</p><div class="chips" style="margin-top:8px">' +
-      [['request', 'Say “available on request”'], ['list', 'List them on a second page'], ['none', 'Leave them off']].map(function (o) { return '<button class="chip' + (R.refs.mode === o[0] ? ' on' : '') + '" data-refmode="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>';
-    if (R.refs.mode === 'list') h += R.refs.list.map(function (r, i) { return '<div class="entry">' + itemTools('refs.list', i, R.refs.list.length, r.name || 'Reference') + '<div class="g2">' + inp('Name', 'refs.list.' + i + '.name', 'Ms. Dana Lopez') + inp('Job title and where', 'refs.list.' + i + '.title', 'Store Manager, Jewel-Osco') + '</div><div class="g3">' + inp('How they know you', 'refs.list.' + i + '.rel', 'My manager for 1 year') + inp('Phone', 'refs.list.' + i + '.phone', '(708) 555-0199') + inp('Email', 'refs.list.' + i + '.email', 'dlopez@example.com') + '</div></div>'; }).join('') + '<div class="btns"><button class="btn sm" data-add="refs">➕ Add a reference</button></div><p class="hint">Two or three is the usual number.</p>';
-    h += '</div><div class="card"><h2>💾 Keep your work</h2><p class="hint">Your résumé saves by itself in this browser. These buttons move it to another computer or start fresh.</p><div class="btns"><button class="btn" id="bak">⬇️ Save a backup file</button><label class="btn" style="cursor:pointer">⬆️ Open a backup file<input type="file" id="open" accept=".json,application/json" class="sr"></label><button class="btn" id="ex">👀 Fill in an example</button><button class="btn quiet" id="clr">Start over</button></div></div>';
+    h += refsCard();
+    h += '<div class="card"><h2>💾 Keep your work</h2><p class="hint">Your résumé saves by itself in this browser. These buttons move it to another computer or start fresh.</p><div class="btns"><button class="btn" id="bak">⬇️ Save a backup file</button><label class="btn" style="cursor:pointer">⬆️ Open a backup file<input type="file" id="open" accept=".json,application/json" class="sr"></label><button class="btn quiet" id="clr">Start over</button></div></div>';
     $('#left').innerHTML = h;
   }
 
-  // ---------------- the paper ----------------
-  function head(sec) { return '<div class="sec"><h2 class="sh">' + esc(SECS[sec].name) + '</h2>'; }
-  function paperHtml() {
-    var c = R.contact, ct = [c.city, c.phone && phoneFmt(c.phone), c.email, c.link].filter(function (x) { return x && x.trim(); }).map(esc).join('  |  ');
-    var h = '<div class="hd"><h1 class="nm">' + (esc(c.name) || '<span style="color:#aaa">Your Name</span>') + '</h1>' + (ct ? '<p class="ct">' + ct + '</p>' : '') + '</div>';
-    if (R.summary.trim()) h += '<p class="sum">' + esc(R.summary.trim()) + '</p>';
-    var any = false;
-    R.order.forEach(function (sec) {
-      if (!filled(sec)) return; any = true;
-      if (sec === 'skills') { h += head(sec) + R.skills.filter(function (k) { return k.items.trim(); }).map(function (k) { return '<p class="sk" style="margin-top:2pt">' + (k.group.trim() ? '<b>' + esc(k.group.trim()) + ':</b> ' : '') + esc(k.items.trim()) + '</p>'; }).join('') + '</div>'; return; }
-      h += head(sec) + R[sec].map(function (it) {
-        if (sec === 'education') { if (!it.school.trim()) return ''; var g = dstr(it.grad); return '<div class="it"><div class="row"><span><b>' + esc(it.school) + '</b>' + (it.city ? ', ' + esc(it.city) : '') + '</span><span class="r">' + (g ? 'Expected ' + esc(g) : '') + '</span></div>' + (it.gpa.trim() ? '<p>GPA: ' + esc(it.gpa.trim()) + '</p>' : '') + (it.honors.trim() ? '<p>Honors: ' + esc(it.honors.trim()) + '</p>' : '') + (it.courses.trim() ? '<p>Related classes: ' + esc(it.courses.trim()) + '</p>' : '') + '</div>'; }
-        if (sec === 'awards') { if (!it.name.trim()) return ''; return '<div class="it" style="margin-top:2pt"><div class="row"><span><b>' + esc(it.name) + '</b>' + (it.org.trim() ? ', ' + esc(it.org) : '') + '</span><span class="r">' + esc(it.year) + '</span></div></div>'; }
-        if (!it.title.trim() && !it.org.trim()) return '';
-        var b = lines(it.bullets);
-        return '<div class="it"><div class="row"><span><b>' + esc(it.title || it.org) + '</b>' + (it.title && it.org ? ', ' + esc(it.org) : '') + (it.city.trim() ? ', ' + esc(it.city) : '') + '</span><span class="r">' + esc(range(it)) + '</span></div>' + (b.length ? '<ul>' + b.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') + '</div>';
-      }).join('') + '</div>';
-    });
-    if (R.refs.mode === 'request' && (any || c.name)) h += '<div class="sec"><h2 class="sh">References</h2><p>Available on request</p></div>';
-    if (!any && !c.name && !R.summary.trim()) h += '<p class="empty">Start filling in the boxes on the left.<br>Your résumé appears here.</p>';
+  // ---------------- step by step ----------------
+  function chipRow(list, attr, onFn) { return '<div class="chips" style="margin-top:8px">' + list.map(function (o) { var on = onFn(o[0]); return '<button class="chip' + (on ? ' on' : '') + '" ' + attr + '="' + esc(o[0]) + '" aria-pressed="' + on + '">' + esc(o[1]) + '</button>'; }).join('') + '</div>'; }
+  function allEntries() { var out = []; ['experience', 'volunteer', 'activities', 'projects'].forEach(function (sec) { R[sec].forEach(function (it, i) { out.push({ sec: sec, i: i, it: it }); }); }); return out; }
+  function guessType(sec, it) { return it.type || { experience: 'job', volunteer: 'volunteer', activities: 'activity', projects: 'project' }[sec]; }
+  function skillList() { var g = R.skills.filter(function (k) { return /^skills?$/i.test(k.group.trim()) || !k.group.trim(); })[0]; return g ? g.items.split(',').map(function (s) { return s.trim(); }).filter(Boolean) : []; }
+  function skillsGroup() { var g = R.skills.filter(function (k) { return /^skills?$/i.test(k.group.trim()) || !k.group.trim(); })[0]; if (!g) { g = { group: 'Skills', items: '' }; R.skills.unshift(g); } return g; }
+  function langGroup() { var g = R.skills.filter(function (k) { return /lang/i.test(k.group); })[0]; if (!g) { g = { group: 'Languages', items: '' }; R.skills.push(g); } return g; }
+  function hasSkill(s) { return skillList().some(function (x) { return x.toLowerCase() === s.toLowerCase(); }); }
+  function stepBody(id) {
+    var t = R.target, h = '';
+    if (id === 'job') {
+      h += '<div class="f"><span class="flab">What kind of job are you interested in?</span>' + chipRow(KINDS, 'data-gkind', function (k) { return t.kind === k; }) + '</div>';
+      h += '<div class="g2">' + inp('Job title (optional)', 'target.title', 'Cashier') + inp('Business (optional)', 'target.biz', 'Jewel-Osco', 'Leave blank for a general résumé.') + '</div>';
+      h += '<div class="f"><span class="flab">Have you ever had a paid job?</span>' + chipRow([['yes', 'Yes'], ['notyet', 'Not yet'], ['informal', 'I’ve done informal work'], ['unsure', 'Not sure what counts']], 'data-gpaid', function (k) { return t.paid === k; }) + '</div>';
+      var msg = { yes: 'Great. You’ll add your jobs in step 4, along with anything else you do.', notyet: 'That’s okay! Volunteering, clubs, sports, shows and class projects all count. We’ll find them together in step 4.', informal: 'Babysitting, pet sitting, lawn care, tutoring and helping at a family business all count. You’ll add them in step 4.', unsure: 'Anything where someone counted on you can count: babysitting, mowing lawns, volunteering, being on a team or in a show, or a big project.' }[t.paid];
+      if (msg) h += '<div class="info">' + msg + '</div>';
+      h += '<details class="help"><summary>Paste the job posting (optional)</summary>' + area('Job posting', 'target.posting', 'Paste the job description here…', 'This only points out skill words in step 6. It never adds anything you didn’t do. It stays in this browser.') + '</details>';
+    } else if (id === 'contact') {
+      h += contactFields() + '<div class="info">Read your email and phone number out loud, one character at a time. One wrong letter means they can’t reach you.</div>';
+    } else if (id === 'school') {
+      var e = R.education[0] || (R.education[0] = blankItem('education')), p = 'education.0';
+      h += '<div class="g2">' + inp('Which high school do you go to?', p + '.school', 'Lyons Township High School') + inp('City, State (optional)', p + '.city', 'La Grange, IL') + '</div>';
+      h += '<div class="g2">' + sel('Are you still in school?', p + '.done', [['false', 'Still in school'], ['true', 'Already graduated']]) + dsel(e.done ? 'When did you graduate?' : 'When do you expect to graduate?', p + '.grad', true) + '</div>';
+      h += '<div class="hint">Not sure of the year? Pick your best guess or leave it blank. Never list your age or birthday.</div>';
+      h += '<div class="f"><span class="flab">Have you taken classes that might help with this job? Tap any that fit.</span>' + chipRow(CLASSES.map(function (c) { return [c, c]; }), 'data-gclass', function (c) { return e.courses.toLowerCase().indexOf(c.toLowerCase()) >= 0; }) + '<div class="hint">Add the level if you know it (for example, “American Sign Language 2”). Only classes that fit the job.</div></div>' + inp('Related classes', p + '.courses', 'American Sign Language 2, Culinary Arts');
+      h += '<details class="help"><summary>Optional: GPA and honors</summary>' + inp('GPA (optional)', p + '.gpa', '3.6 unweighted', 'Only if you want to. It is never added for you.') + inp('Honors (optional)', p + '.honors', 'High Honor Roll (4 semesters)') + '</details>';
+    } else if (id === 'exp') {
+      h += '<div class="f"><span class="flab">Tap one to add it. Add as many as you like.</span><div class="cards">' + EXP_TYPES.map(function (x) { return '<button data-gexp="' + x[0] + '|' + x[1] + '"><b>' + x[2] + '</b><span>' + x[3] + '</span></button>'; }).join('') + '</div></div>';
+      var es = allEntries();
+      if (!es.length) h += '<div class="info">Haven’t done any of these yet? That’s fine. Your school, classes and skills will carry your résumé, and the <b>First Job</b> look puts skills first. You can skip this step.</div>';
+      es.forEach(function (o) {
+        var key = o.sec + '.' + o.i, typ = guessType(o.sec, o.it), Q = EXP_Q[typ], open = GOPEN === key, label = (o.it.title || Q[0]) + (o.it.org ? ', ' + o.it.org : '');
+        h += '<div class="entry"><div class="top"><b>' + EXP_TYPES.filter(function (x) { return x[1] === typ; })[0][2].split(' ')[0] + ' ' + esc(label) + '</b><button class="btn sm" data-gopen="' + key + '">' + (open ? 'Done ✓' : '✏️ Edit') + '</button><button class="btn sm quiet" data-idel="' + key + '">🗑 Remove</button></div>';
+        if (open) {
+          var p = key;
+          h += '<div class="g2">' + inp(Q[0], p + '.title', Q[1]) + inp(Q[2], p + '.org', Q[3], typ === 'informal' ? 'Use “Self-employed”. Never list children’s names or home addresses.' : '') + '</div>' + inp('City, State (optional)', p + '.city', 'La Grange, IL');
+          h += '<div class="g2">' + dsel('When did you start?', p + '.start', true) + (o.it.now ? '<div class="f"><span class="flab">Ended</span><div class="hint" style="margin-top:12px">Still doing this</div></div>' : dsel('When did it end?', p + '.end', true)) + '</div>';
+          h += '<label class="f" style="display:flex;gap:8px;align-items:center;font-size:15px"><input type="checkbox" data-now="' + p + '"' + (o.it.now ? ' checked' : '') + '> I still do this</label>';
+          h += '<div class="f"><span class="flab">' + Q[4] + ' <span class="hint">(tick only what you really did)</span></span>' + TASKS[typ].map(function (tk, j) { var on = lines(o.it.bullets).some(function (l) { return l === tk[0] || l === tk[1]; }); return '<label class="task"><input type="checkbox" data-gtask="' + p + '" data-j="' + j + '"' + (on ? ' checked' : '') + '> ' + esc(o.it.now ? tk[0] : tk[1]) + '</label>'; }).join('') + '</div>';
+          h += bulletArea(o.sec, o.it, o.i);
+        }
+        h += '</div>';
+      });
+    } else if (id === 'bullets') {
+      h += '<ul class="qlist"><li>Start each bullet with an action word: Served, Organized, Built.</li><li>Leave out “I”, “my” and “responsible for”.</li><li>Use present tense for things you still do (“Serve”) and past tense for things you finished (“Served”).</li><li>Only write what’s true. Add a number only if you know it.</li></ul>';
+      var any = false;
+      allEntries().forEach(function (o) { if (!o.it.title.trim() && !o.it.org.trim()) return; any = true; h += '<div class="entry"><b>' + esc((o.it.title || '') + (o.it.org ? ', ' + o.it.org : '')) + '</b>' + bulletArea(o.sec, o.it, o.i) + '</div>'; });
+      if (!any) h += '<div class="info">Nothing to polish yet. Add something in step 4, or skip ahead.</div>';
+    } else if (id === 'skills') {
+      var post = String(t.posting || '').toLowerCase(), seen = {};
+      if (post.trim()) { Object.keys(POST_WORDS).forEach(function (w) { if (post.indexOf(w) >= 0) seen[POST_WORDS[w]] = 1; }); var ks = Object.keys(seen); h += '<div class="info">' + (ks.length ? 'The job posting mentions things like: <b>' + ks.map(esc).join(', ') + '</b>. Pick them only if you have really done them.' : 'We didn’t spot common skill words in the job posting.') + '</div>'; }
+      SKILL_CATS.forEach(function (c) { h += '<div class="f"><span class="flab">' + c[0] + '</span><div class="chips">' + c[1].map(function (s) { var on = hasSkill(s); return '<button class="chip sm' + (on ? ' on' : '') + '" data-gskill="' + esc(s) + '" aria-pressed="' + on + '">' + (seen[s] ? '⭐ ' : '') + esc(s) + '</button>'; }).join('') + '</div></div>'; });
+      var picked = skillList(), n = picked.length;
+      h += '<div class="hint" style="margin-top:8px">' + (n ? 'You picked ' + n + '. ' : '') + '4 to 8 is a good number.' + (n > 8 ? ' Try keeping the ones that fit this job best.' : '') + '</div>';
+      h += inp('Your skills list (you can type your own too)', 'skills.' + R.skills.indexOf(skillsGroup()) + '.items', 'Customer service, Teamwork, Cash handling');
+      if (picked.length) h += '<div class="f"><span class="flab">For each skill: when did you use it? <span class="hint">(just for you; this doesn’t print)</span></span>' + picked.map(function (s, j) { return '<div class="f" style="margin-top:6px"><label for="ev_' + j + '" style="font-weight:600">' + esc(s) + '</label><input class="in" id="ev_' + j + '" data-ev="' + esc(s) + '" value="' + esc(R.evidence[s] || '') + '" placeholder="For example: I handle the cash box at our band fundraiser"></div>'; }).join('') + '</div>';
+      var lg = langGroup(), asl = (lg.items.match(/American Sign Language \(([^)]*)\)/) || [])[1] || '';
+      h += '<div class="f"><label for="gasl">American Sign Language</label><select class="in" id="gasl" data-gasl="1"><option value="">Don’t list it</option>' + ['basic', 'conversational', 'fluent'].map(function (l) { return '<option' + (asl === l ? ' selected' : '') + ' value="' + l + '">' + l.charAt(0).toUpperCase() + l.slice(1) + '</option>'; }).join('') + '</select><div class="hint">ASL 1 or 2 usually means “basic”. Say “fluent” only if you really are.</div></div>';
+      h += inp('All your languages (with your level)', 'skills.' + R.skills.indexOf(lg) + '.items', 'English (native), Spanish (conversational)');
+    } else if (id === 'extras') {
+      h += '<div class="f"><span class="flab">Do you have any of these? Tap to add.</span>' + chipRow(CERTS.map(function (c) { return [c, c]; }), 'data-gcert', function (c) { return R.awards.some(function (a) { return a.name.toLowerCase().indexOf(c.toLowerCase().slice(0, 8)) >= 0; }); }) + '<div class="hint">Only add it if you have the card or certificate. Taking a class isn’t the same as being certified.</div></div>';
+      h += R.awards.map(function (it, i) { return itemForm('awards', it, i, R.awards.length); }).join('') + '<div class="btns"><button class="btn sm" data-add="awards">➕ Add an award or certificate</button></div>';
+      h += '<div class="hint" style="margin-top:10px">Awards and honors count too: honor roll, MVP, a contest you placed in, perfect attendance.</div>';
+    } else if (id === 'profile') {
+      var picks = skillList();
+      h += '<div class="f"><span class="flab">Pick two strengths you can back up</span>' + (picks.length ? chipRow(picks.map(function (s) { return [s, s]; }), 'data-gstr', function (s) { return R.guide.str.indexOf(s) >= 0; }) : '<div class="hint">Pick some skills in step 6 first.</div>') + '</div>';
+      var vs = profileOptions();
+      if (vs.length) h += '<div class="f"><span class="flab">Tap one to use it, then change it any way you like</span>' + vs.map(function (v, i) { return '<button class="btn" style="white-space:normal;text-align:left;display:block;width:100%;margin-top:6px;font-weight:500" data-gprof="' + i + '">' + esc(v) + '</button>'; }).join('') + '</div>';
+      h += area('Your profile', 'summary', 'High school student seeking a part-time customer service position. Strengths include teamwork and reliability.', 'Make sure every word is true. Skip “I”. You can leave this blank.');
+    } else if (id === 'look') {
+      h += thumbsHtml(true) + '<div class="f"><span class="flab">Color</span>' + colorRow() + '</div><div class="f"><span class="flab">Fonts</span>' + pairRow() + '</div>';
+    } else if (id === 'refs') {
+      h += refsCard(true);
+    } else if (id === 'review') {
+      var ch = checkList();
+      h += '<ul class="checks" style="margin-top:8px">' + ch + '</ul><ul class="qlist"><li>Is your name and contact information correct?</li><li>Are your school and dates right?</li><li>Is everything true? Read every bullet one more time.</li><li>Any spelling mistakes? Have a trusted adult read it.</li><li>No street address, age, birthday or photo.</li></ul>';
+      h += '<div class="btns"><button class="btn main" data-print="resume">🖨️ Print or save as PDF</button><button class="btn" data-word="resume">📄 Word file</button><button class="btn" id="txt">📋 Copy as plain text</button></div><div class="hint">Plain text is handy for pasting into an online job application.</div>';
+      h += '<div class="btns"><button class="btn" id="bak">⬇️ Save a backup file</button><label class="btn" style="cursor:pointer">⬆️ Open a backup file<input type="file" id="open" accept=".json,application/json" class="sr"></label><button class="btn quiet" id="clr">Start over</button></div><div class="hint">On a shared computer, save a backup file and then press “Start over” so the next person can’t see your résumé.</div>';
+    }
     return h;
   }
-  function refsHtml() {
-    var c = R.contact, list = R.refs.list.filter(function (r) { return r.name.trim(); });
-    if (R.refs.mode !== 'list' || !list.length) return '';
-    return '<div class="hd"><h1 class="nm">' + esc(c.name) + '</h1><p class="ct">' + [c.phone && phoneFmt(c.phone), c.email].filter(Boolean).map(esc).join('  |  ') + '</p></div><div class="sec"><h2 class="sh">References</h2>' + list.map(function (r) {
-      return '<div class="it" style="margin-top:9pt"><p><b>' + esc(r.name) + '</b></p>' + (r.title.trim() ? '<p>' + esc(r.title) + '</p>' : '') + (r.rel.trim() ? '<p class="sub">' + esc(r.rel) + '</p>' : '') + '<p>' + [r.phone && phoneFmt(r.phone), r.email].filter(function (x) { return x && x.trim(); }).map(esc).join('  |  ') + '</p></div>';
-    }).join('') + '</div>';
+  function guideHtml() {
+    var n = STEPS.length, k = Math.max(0, Math.min(n - 1, R.guide.step)), S = STEPS[k];
+    return '<div class="card" id="guide"><div class="lab">Step ' + (k + 1) + ' of ' + n + '</div><div class="prog" aria-hidden="true"><i style="width:' + Math.round((k + 1) / n * 100) + '%"></i></div>' +
+      '<div class="steps" role="navigation" aria-label="Steps">' + STEPS.map(function (s, i) { return '<button data-gto="' + i + '" class="' + (i === k ? 'on' : i < k ? 'done' : '') + '"' + (i === k ? ' aria-current="step"' : '') + '>' + (i + 1) + '. ' + esc(s[1].replace(/ \(optional\)/, '')) + '</button>'; }).join('') + '</div>' +
+      '<div class="shead" style="margin-top:10px"><h2 id="gq">' + esc(S[1]) + '</h2>' + sayBtn('gsay') + '</div><div id="gsay" class="sr">' + esc(S[1] + '. ' + S[2]) + '</div><p class="why">' + esc(S[2]) + '</p>' +
+      '<div id="gbody">' + stepBody(S[0]) + '</div>' +
+      '<div class="gnav">' + (k > 0 ? '<button class="btn" data-gstep="-1">← Back</button>' : '') + (k < n - 1 ? '<button class="btn quiet" data-gstep="1">Skip for now</button><button class="btn main" data-gstep="1">Next →</button>' : '') + '</div>' +
+      '<div class="hint" style="margin-top:8px">💾 Your answers save by themselves. You can stop and come back.</div></div>';
+  }
+  function profileOptions() {
+    var str = R.guide.str.map(function (s) { return s.toLowerCase(); }), t = R.target, e = R.education[0] || {};
+    if (str.length < 2) return [];
+    var who = e.done ? 'High school graduate' : 'High school student', kw = KIND_WORD[t.kind] || '', job = (t.title.trim() || (kw ? kw : '')).toLowerCase();
+    var pos = job ? 'a part-time ' + job.replace(/^part-time /, '') + ' position' : 'a part-time position';
+    var srcs = []; if (filled('experience', R)) srcs.push(R.experience.some(function (x) { return x.type === 'informal'; }) && !R.experience.some(function (x) { return x.type !== 'informal'; }) ? 'informal work' : 'work experience'); if (filled('volunteer', R)) srcs.push('volunteering'); if (filled('activities', R)) srcs.push('school activities'); if (filled('projects', R)) srcs.push('projects');
+    var from = srcs.length ? srcs.slice(0, -1).join(', ') + (srcs.length > 1 ? ' and ' : '') + srcs[srcs.length - 1] : '';
+    var a = str[0], b = str[1], out = [];
+    out.push(who + ' seeking ' + pos + '. Strengths include ' + a + ' and ' + b + '.');
+    if (from) out.push(who + ' with experience from ' + from + '. Brings ' + a + ' and ' + b + ' to ' + pos.replace(/ position$/, ' role') + '.');
+    out.push(who + ' looking for ' + pos + ' where ' + a + ' and ' + b + ' are needed.');
+    return out;
+  }
+
+  // ---------------- references ----------------
+  function studentLast(d) { var p = String((d || D()).contact.name || '').trim().replace(/[.,]/g, '').split(/\s+/).filter(function (w) { return !/^(jr|sr|ii|iii|iv)$/i.test(w); }); return p.length > 1 ? p[p.length - 1].toLowerCase() : ''; }
+  function refName(r) { return [r.hon, r.first.trim() || '______', r.last.trim() || '______'].filter(Boolean).join(' '); }
+  function refProblems(r, d) {
+    var out = [], last = r.last.trim().toLowerCase(), sl = studentLast(d);
+    if (!r.first.trim() || !r.last.trim()) out.push(['bad', 'Add their first AND last name. Not sure of a first name? Check the school staff directory or ask them. Never guess.']);
+    if (r.family === 'yes') out.push(['bad', 'Class rule: family members and close friends can’t be your references. Pick someone else.']);
+    else if (r.family !== 'no') out.push(['tip', 'Answer the question: is this person in your family or only a personal friend?']);
+    if (last && sl && last === sl) out.push(['bad', 'This person has your last name. For this class, choose someone with a different last name, even if you aren’t related.']);
+    if (!r.job.trim() || !r.org.trim() || !r.rel.trim()) out.push(['tip', 'Add their job title, where they work, and how they know you.']);
+    if (!r.email.trim() && !r.phone.trim()) out.push(['tip', 'Add the email or phone number they want you to share. Ask them which one.']);
+    var st = { not_asked: ['tip', 'Ask them first. Only people who said yes go on your reference sheet.'], waiting: ['tip', 'Waiting for their answer. They go on your sheet once they say yes.'], declined: ['tip', 'They said no. That’s okay. Thank them and ask someone else.'] }[r.status];
+    if (st) out.push(st);
+    return out;
+  }
+  function readyRefs(d) { return (d || D()).refs.list.filter(function (r) { return !refProblems(r, d || D()).length; }); }
+  function refStatusHtml(r, d) { var p = refProblems(r, d || R); return p.length ? p.map(function (x) { return '<div class="' + x[0] + '">' + (x[0] === 'bad' ? '⛔ ' : '⚠️ ') + esc(x[1]) + '</div>'; }).join('') + '<div class="hint">Not on your reference sheet yet.</div>' : '<div class="good">✓ Ready: on your reference sheet.</div>'; }
+  function refsCard(inGuide) {
+    var h = inGuide ? '' : '<div class="card" id="sec_refs"><div class="shead"><h2>📇 References</h2></div>';
+    h += '<div id="rlesson"><p style="margin-top:8px">A <b>reference</b> is someone an employer may call or email to learn how you work, learn, communicate and handle responsibility. Pick people who know you well enough to give a specific, positive example: teachers, coaches, directors, club sponsors, bosses, volunteer leaders, or people you have worked for. Adults and supervisors are best. A coworker who knows your work may be okay if the employer allows it. Always follow the employer’s instructions.</p>' +
+      '<div class="rule"><b>Class rule:</b> no family members (even with a different last name), no close friends, and no one with the same last name as you. A shared last name can confuse an employer, even if you aren’t related. This is our class rule, not a law.</div>' +
+      '<p style="margin-top:8px"><b>Always ask first.</b> Never share someone’s name, phone number or email before they say yes. Two or three references is usual, unless the employer asks for a different number. References go on their own page, never on your résumé.</p></div>' + sayBtn('rlesson');
+    h += '<details class="help"><summary>🤔 Who should I ask? (thinking questions)</summary><div id="rthink"><ul class="qlist">' + THINK.map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('') + '</ul><p style="margin-top:8px"><b>Then ask yourself:</b></p><ul class="qlist">' + THEN.map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('') + '</ul></div>' + sayBtn('rthink') + '</details>';
+    h += '<details class="help"><summary>🎯 Practice: good choice or not?</summary><p class="hint">For each person, decide: would they be a good reference for this class?</p>' + PRACTICE.map(function (p, i) { return '<div class="scen" id="sc' + i + '"><span class="s">' + esc(p[0]) + '</span><button class="btn sm" data-prac="' + i + '" data-a="1">👍 Good choice</button><button class="btn sm" data-prac="' + i + '" data-a="0">👎 Not for this class</button><div style="flex-basis:100%" id="scf' + i + '"></div></div>'; }).join('') + '</details>';
+    if (!R.refs.list.length) h += '<div class="hint" style="margin-top:12px">No references yet.</div>';
+    h += R.refs.list.map(function (r, i) {
+      var p = 'refs.list.' + i;
+      return '<div class="entry">' + itemTools('refs.list', i, R.refs.list.length, refName(r)) +
+        '<div class="g3" style="grid-template-columns:110px minmax(0,1fr) minmax(0,1fr)">' + sel('Title', p + '.hon', HONS.map(function (x) { return [x, x || '(none)']; })) + inp('First name', p + '.first', 'Dana', '', '', 1) + inp('Last name', p + '.last', 'Taylor', '', '', 1) + '</div>' +
+        '<div class="g2">' + inp('Their job title', p + '.job', 'Science Teacher') + inp('Where they work', p + '.org', 'Lyons Township High School') + '</div>' +
+        inp('How they know you', p + '.rel', 'My Biology teacher for 2 years') +
+        '<div class="g2">' + inp('The email they want you to share', p + '.email', 'dtaylor@example.com', '', 'email') + inp('The phone they want you to share', p + '.phone', '(708) 555-0199', '', 'tel') + '</div>' +
+        '<div class="f"><span class="flab">Is this person in your family, or only a personal friend?</span><div class="chips"><button class="chip' + (r.family === 'no' ? ' on' : '') + '" data-rfam="' + i + '" data-v="no">No</button><button class="chip' + (r.family === 'yes' ? ' on' : '') + '" data-rfam="' + i + '" data-v="yes">Yes</button></div></div>' +
+        sel('Did they say yes?', p + '.status', STATUS) +
+        '<div class="btns" style="margin-top:8px"><button class="btn sm" data-mail="' + i + '">✉️ Write the email to ask them</button></div>' +
+        '<div class="rstat" id="rs' + i + '">' + refStatusHtml(r) + '</div></div>';
+    }).join('');
+    h += '<div class="btns"><button class="btn sm" data-add="refs">➕ Add a reference</button></div>';
+    var ready = readyRefs(R).length;
+    h += '<div id="rsum">' + refSummary() + '</div>';
+    if (ready) h += '<div class="btns"><button class="btn" data-print="refs">🖨️ Print my reference sheet</button><button class="btn" data-word="refs">📄 Reference sheet as a Word file</button></div>';
+    return h + (inGuide ? '' : '</div>');
+  }
+  function refSummary() { var n = readyRefs(R).length, all = R.refs.list.length; if (!all) return ''; return n >= 2 ? '<div class="good">' + n + ' people are on your reference sheet.</div>' : '<div class="tip">' + (n ? 'Only 1 person is' : 'No one is') + ' on your reference sheet yet. Most employers want 2 or 3. (One is fine if that’s all the employer asked for.)</div>'; }
+
+  // permission email
+  var MI = -1;
+  function mailParts(r) {
+    var m = r.mail, job = m.mode === 'many' ? 'part-time jobs' : 'a job as ' + (m.jobT.trim() ? an(m.jobT.trim()) + ' ' + m.jobT.trim() : 'a \u0001') + ' at ' + (m.jobB.trim() || '\u0001');
+    var reason = (m.reason.trim().replace(/[.!\s]+$/, '') || '\u0001');
+    var name = R.contact.name.trim() || '\u0001', greet = m.greet.trim() || '\u0001';
+    return 'Dear ' + greet + ',\n\nI am applying for ' + job + '. I am putting together a list of references and would like to ask if you would be willing to be one of mine.\n\nI thought of you because ' + reason + '.\n\nIf you are comfortable being my reference, could you please tell me which phone number and/or email address you would prefer me to share with potential employers?\n\nThank you for your time and for considering my request!\n\nSincerely,\n' + name;
+  }
+  function openMail(i) {
+    MI = i; var r = R.refs.list[i];
+    if (!r.mail.greet && r.hon && r.last.trim() && r.hon !== '') r.mail.greet = r.hon + ' ' + r.last.trim();
+    if (!r.mail.jobT && R.target.title) r.mail.jobT = R.target.title;
+    if (!r.mail.jobB && R.target.biz) r.mail.jobB = R.target.biz;
+    renderMail(); $('#mdlg').showModal();
+  }
+  function renderMail() {
+    var r = R.refs.list[MI], p = 'refs.list.' + MI + '.mail';
+    var h = '<p class="hint">Fill in each blank. Then copy the email and send it yourself from your own email. Nothing is sent from here.</p>' +
+      inp('How do you greet them?', p + '.greet', 'Ms. Taylor', 'Their title and last name, like “Ms. Taylor”, “Coach Rivera” or “Dr. Patel”. Use their full name only on the reference sheet.') +
+      '<div class="f"><span class="flab">What are you applying for?</span><div class="chips"><button class="chip' + (r.mail.mode !== 'many' ? ' on' : '') + '" data-mmode="one">One job</button><button class="chip' + (r.mail.mode === 'many' ? ' on' : '') + '" data-mmode="many">Part-time jobs in general</button></div></div>' +
+      (r.mail.mode !== 'many' ? '<div class="g2">' + inp('Job title', p + '.jobT', 'cashier') + inp('Business', p + '.jobB', 'Jewel-Osco') + '</div>' : '') +
+      area('I thought of you because…', p + '.reason', 'you have seen how I work with others during class', 'Make it true and specific.', '<div class="chips" style="margin-top:6px">' + REASONS.map(function (x, j) { return '<button class="chip sm" data-mreason="' + j + '">' + esc(x) + '</button>'; }).join('') + '</div>') +
+      '<div class="f"><span class="flab">Your email <span class="hint">(subject: Request to Use You as a Reference)</span></span><div class="mail" id="mtext"></div>' + sayBtn('mtext', 'Read the email aloud') + '</div>' +
+      '<div class="btns"><button class="btn main" id="mcopy">📋 Copy the email</button><button class="btn" id="msubj">📋 Copy the subject</button></div><div id="mafter"></div>';
+    $('#mbody').innerHTML = h; mailPreview();
+  }
+  function mailPreview() {
+    var r = R.refs.list[MI]; if (!r) return; var t = mailParts(r), blanks = (t.match(/\u0001/g) || []).length;
+    $('#mtext').innerHTML = esc(t).replace(/\u0001/g, '<mark>__________</mark>');
+    $('#mcopy').disabled = blanks > 0; $('#mcopy').title = blanks ? 'Fill in the yellow blanks first' : '';
+    if (blanks) $('#mafter').innerHTML = '<div class="tip">Fill in the ' + blanks + ' yellow blank' + (blanks > 1 ? 's' : '') + ' before you copy it.</div>'; else if (!/Copied/.test($('#mafter').textContent)) $('#mafter').innerHTML = '';
+  }
+  function copyText(t, done) {
+    var fall = function () { var ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) { alert('Copy didn’t work. Select the text and press Ctrl+C.'); } ta.remove(); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, fall); else fall();
+  }
+
+  // ---------------- the paper ----------------
+  function resumeOpen(d, sample, norail) {
+    var st = '--accent:' + acc(d) + ';--resume-font:' + esc(fstack(d.body)) + ';--head-font:' + esc(fstack(d.head)) + ';--body-size:' + d.size + 'px';
+    return '<div class="resume" data-layout="' + d.layout + '" data-heading="' + d.heading + '" data-divider="' + d.divider + '" data-bullet="' + d.bullet + '" data-spacing="' + d.spacing + '"' + (d.bw ? ' data-bw="1"' : '') + (norail ? ' data-norail="1"' : '') + ' style="' + st + '">';
+  }
+  function headerHtml(c) {
+    var parts = [c.city, c.phone && phoneFmt(c.phone), c.email, c.link].filter(nonEmpty);
+    return '<div class="header"><h1>' + (esc(c.name.trim()) || '<span class="ph">Your Name</span>') + '</h1>' + (parts.length ? '<div class="contact">' + parts.map(function (p) { return '<span>' + esc(p.trim()) + '</span>'; }).join('') + '</div>' : '') + '</div>';
+  }
+  function entry(title, date, sub, extra, bullets) {
+    return '<div class="entry"><div class="entry-line"><h3>' + title + '</h3>' + (date ? '<span class="date">' + esc(date) + '</span>' : '') + '</div>' + (sub ? '<p class="sub">' + sub + '</p>' : '') + (extra || '') + (bullets && bullets.length ? '<ul>' + bullets.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') + '</div>';
+  }
+  function gradStr(it) { var g = dstr(it.grad); return g ? (it.done === true || it.done === 'true' ? g : 'Expected ' + g) : ''; }
+  function sectionHtml(d, sec) {
+    if (!filled(sec, d)) return '';
+    var body = '';
+    if (sec === 'summary') body = '<p>' + esc(d.summary.trim()) + '</p>';
+    else if (sec === 'skills') {
+      var groups = d.skills.filter(function (k) { return k.items.trim(); });
+      body = groups.map(function (k) { var plain = !k.group.trim() || /^skills?$/i.test(k.group.trim()); return plain ? '<ul class="skills-list">' + k.items.split(',').map(function (s) { return s.trim(); }).filter(Boolean).map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul>' : '<p class="skl"><b>' + esc(k.group.trim()) + ':</b> ' + esc(k.items.trim()) + '</p>'; }).join('');
+    } else body = d[sec].map(function (it) {
+      if (sec === 'education') { if (!it.school.trim()) return ''; var sub = [it.degree, it.city].filter(nonEmpty).map(esc).join(' · '); return entry(esc(it.school), gradStr(it), sub, (it.gpa.trim() ? '<p class="ln">GPA: ' + esc(it.gpa.trim()) + '</p>' : '') + (it.honors.trim() ? '<p class="ln">Honors: ' + esc(it.honors.trim()) + '</p>' : '') + (it.courses.trim() ? '<p class="ln">Related classes: ' + esc(it.courses.trim()) + '</p>' : '')); }
+      if (sec === 'awards') { if (!it.name.trim()) return ''; return entry(esc(it.name), it.year, esc(it.org.trim())); }
+      if (!it.title.trim() && !it.org.trim()) return '';
+      return entry(esc(it.title || it.org), range(it), [it.title.trim() ? it.org : '', it.city].filter(nonEmpty).map(esc).join(' · '), '', lines(it.bullets));
+    }).join('');
+    return '<section class="section" data-section="' + sec + '"><h2>' + esc(secName(d, sec)) + '</h2><div class="section-content">' + body + '</div></section>';
+  }
+  function paperHtml(d, dz) {
+    dz = dz || R.design;
+    var L = LBY[dz.layout] || LAYOUTS[0], order = (dz._order || d.order).slice();
+    if (dz.layout === 'scholar') { var ei = order.indexOf('education'); order.splice(ei < 0 ? 0 : ei + 1, 0, 'summary'); } else order.unshift('summary');
+    var main = '', rail = '';
+    order.forEach(function (sec) { var s = sectionHtml(d, sec); if (L.rail.indexOf(sec) >= 0) rail += s; else main += s; });
+    var empty = !main && !rail && !d.contact.name.trim();
+    return resumeOpen(dz, d.sample, L.rail.length && !rail) + headerHtml(d.contact) + '<div class="columns"><div class="main">' + main + '</div>' + (rail ? '<div class="rail">' + rail + '</div>' : '') + '</div>' +
+      (empty ? '<p class="empty">Start answering the questions on the left.<br>Your résumé appears here.</p>' : '') +
+      (d.sample ? '<p class="sample-footer">Fictional classroom example. Contact details and reference permissions are invented.</p>' : '') + '</div>';
+  }
+  function refsSheetHtml(d) {
+    var list = readyRefs(d), c = d.contact;
+    var body = list.map(function (r) { return entry(esc(refName(r)), '', [r.job, r.org].filter(nonEmpty).map(esc).join(' · '), '<p class="ln">' + esc(r.rel.trim()) + '</p><p class="ln">' + [r.phone && phoneFmt(r.phone), r.email].filter(nonEmpty).map(esc).join('  ·  ') + '</p>'); }).join('');
+    return resumeOpen(R.design, d.sample, true) + headerHtml(c) + '<div class="columns"><div class="main"><section class="section" data-section="references"><h2>References</h2><div class="section-content">' + (body || '<p class="empty" style="margin-top:1in">No one is ready for your reference sheet yet.<br>People show up here after they say yes.</p>') + '</div></section></div></div>' +
+      (d.sample ? '<p class="sample-footer">Fictional classroom example. Contact details and reference permissions are invented.</p>' : '') + '</div>';
   }
   function renderPaper() {
-    var cls = 'paper t-' + R.style, st = 'font-family:' + FONTS[R.font] + ';--ac:' + COLORS[R.color], refs = refsHtml();
-    $('#pvs').innerHTML = '<div class="' + cls + '" id="paper" style="' + st + '">' + paperHtml() + '</div>' + (refs ? '<div class="' + cls + ' refs" style="' + st + '">' + refs + '</div>' : '');
+    var d = D(), refsN = readyRefs(d).length;
+    if (PV === 'refs' && !d.refs.list.length && !EX) PV = 'resume';
+    $('#pvs').innerHTML = (PV === 'refs' ? refsSheetHtml(d) : paperHtml(d)).replace('<div class="resume"', '<div class="resume" id="paper"');
+    $('#pvtitle').textContent = EX ? 'Example: ' + d.contact.name : PV === 'refs' ? 'Your reference sheet' : 'Your résumé';
+    $('#pvtabs').innerHTML = (d.refs.list.length || EX) ? '<button class="chip sm' + (PV === 'resume' ? ' on' : '') + '" data-pv="resume">Résumé</button><button class="chip sm' + (PV === 'refs' ? ' on' : '') + '" data-pv="refs">Reference sheet (' + refsN + ')</button>' : '';
+    $('#outbtns').innerHTML = '<button class="btn main" data-print="' + PV + '">🖨️ Print or save as PDF</button><button class="btn" data-word="' + PV + '">📄 Download Word file</button>';
     fitPreview(); checks();
   }
   function fitPreview() {
@@ -283,26 +855,28 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     var w = pv.clientWidth, s = Math.min(1, w / paper.offsetWidth); sc.style.transform = 'scale(' + s + ')'; sc.style.width = paper.offsetWidth + 'px';
     pv.style.height = sc.scrollHeight * s + 'px'; pv.style.position = 'relative';
     $$('.pagebreak', pv).forEach(function (x) { x.remove(); });
-    var inch = paper.offsetWidth / 8.5, pages = paper.scrollHeight / (11 * inch);
-    if (paper.scrollHeight > 11 * inch + 2) { var pb = document.createElement('div'); pb.className = 'pagebreak'; pb.style.top = (11 * inch * s) + 'px'; pb.innerHTML = '<span>Page 2 starts here</span>'; pv.appendChild(pb); }
-    $('#fit').innerHTML = pages > 1.01 ? '<span class="tip" style="margin:0;display:inline-block">About ' + (Math.ceil(pages * 10) / 10) + ' pages</span>' : '<span class="good" style="margin:0;display:inline-block">✓ Fits on one page</span>';
-    fitPreview.pages = pages;
+    var pages = paper.scrollHeight / 1056;
+    if (paper.scrollHeight > 1058) { var pb = document.createElement('div'); pb.className = 'pagebreak'; pb.style.top = (1056 * s) + 'px'; pb.innerHTML = '<span>Page 2 starts here</span>'; pv.appendChild(pb); }
+    $('#fit').innerHTML = pages > 1.003 ? '<span class="tip" style="margin:0;display:inline-block">About ' + (Math.ceil(pages * 10) / 10) + ' pages</span>' : '<span class="good" style="margin:0;display:inline-block">✓ Fits on one page</span>';
+    if (PV === 'resume') fitPreview.pages = pages;
   }
-  function checks() {
+  function checkItems() {
     var c = R.contact, out = [], ok = [];
     if (!c.name.trim()) out.push('Add your name.');
-    if (!c.email.trim()) out.push('Add an email address.');
-    else if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(c.email.trim())) out.push('Check your email address. It doesn\'t look complete.');
-    else if ((/(baby|bby|cutie|sexy|princess|thug|savage|lol|xoxo|hottie|420)/i.test(c.email) || /(^|\D)69(\D|$)/.test(c.email.split('@')[0]))) out.push('Your email may look unprofessional to an employer. Make a free one with just your name in it.');
-    else if (/lths\.net$|\.k12\./i.test(c.email)) out.push('That looks like a school email. It may stop working after you graduate. A personal email with your name is safer.');
-    else if (!/@(gmail|yahoo|ymail|outlook|hotmail|live|msn|icloud|me|mac|aol|proton|protonmail|pm|example)\./i.test(c.email)) out.push('Is this a work email? If it comes from a job you have now, use a personal email instead. Your current boss may see replies about other jobs, and you lose the address if you leave.');
-    else ok.push('Email looks professional');
-    if (!c.phone.trim()) out.push('Add a phone number so they can call you.');
-    else if (String(c.phone).replace(/\D/g, '').length < 10) out.push('Check your phone number. Include the area code.');
+    if (!c.email.trim() && !c.phone.trim()) out.push('Add an email or phone number so an employer can reach you.');
+    if (c.email.trim()) {
+      if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(c.email.trim())) out.push('Check your email address. It doesn\'t look complete.');
+      else if ((/(baby|bby|cutie|sexy|princess|thug|savage|lol|xoxo|hottie|420)/i.test(c.email) || /(^|\D)69(\D|$)/.test(c.email.split('@')[0]))) out.push('Your email may look unprofessional to an employer. Make a free one with just your name in it.');
+      else if (/lths\.net$|\.k12\./i.test(c.email)) out.push('That looks like a school email. It may stop working after you graduate. A personal email with your name is safer.');
+      else if (!/@(gmail|yahoo|ymail|outlook|hotmail|live|msn|icloud|me|mac|aol|proton|protonmail|pm|example)\./i.test(c.email)) out.push('Is this a work email? If it comes from a job you have now, use a personal email instead. Your current boss may see replies about other jobs, and you lose the address if you leave.');
+      else ok.push('Email looks professional');
+    }
+    if (c.phone.trim() && String(c.phone).replace(/\D/g, '').length < 10) out.push('Check your phone number. Include the area code.');
     if (/\d+\s+\w+\s+(st|street|ave|avenue|rd|road|dr|drive|ln|lane|ct|court|blvd)\b/i.test(c.city)) out.push('Only list your city and state, not your street address.');
-    if (/\b(i|my|me)\b/i.test(R.summary)) out.push('Summary: leave out “I”, “my” and “me”.');
+    if (/\b(i|my|me)\b/i.test(R.summary)) out.push('Profile: leave out “I”, “my” and “me”.');
+    if (/hard-?working individual|any opportunity|any job/i.test(R.summary)) out.push('Profile: say what job you want and two strengths you can prove, instead of “hardworking individual seeking any opportunity”.');
     var bulletIssues = 0, noDates = 0, noBullets = 0;
-    ['experience', 'activities', 'volunteer'].forEach(function (sec) { R[sec].forEach(function (it) {
+    ['experience', 'activities', 'volunteer', 'projects'].forEach(function (sec) { R[sec].forEach(function (it) {
       if (!it.title.trim() && !it.org.trim()) return;
       if (!range(it)) noDates++; if (!lines(it.bullets).length) noBullets++;
       if (/(^|\n)\s*(i|my|responsible for|helped( with)?|duties)\b/i.test(it.bullets)) bulletIssues++;
@@ -311,54 +885,202 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     if (noBullets) out.push(noBullets + ' place' + (noBullets > 1 ? 's' : '') + ' with no bullets. Add 2 or 3 things you did.');
     if (bulletIssues) out.push('Some bullets start with “I”, “helped” or “responsible for”. Start with an action word instead.');
     var ed = R.education[0]; if (ed && ed.gpa && parseFloat(ed.gpa) < 3) out.push('A GPA is optional. Many people leave it off if it is under 3.0.');
-    if (!['experience', 'activities', 'volunteer'].some(filled)) out.push('Add at least one job, activity or volunteer role.');
-    if (R.refs.mode === 'list' && !R.refs.list.some(function (r) { return r.name.trim(); })) out.push('You chose to list references. Add at least one.');
-    if (fitPreview.pages > 1.01) out.push('Over one page. Try the Compact look, or cut a bullet or two. One page is best for students.');
+    if (!['experience', 'activities', 'volunteer', 'projects'].some(function (s) { return filled(s, R); })) out.push('Add at least one job, activity, volunteer role or project if you have one. (No job yet is okay.)');
+    if (skillList().length > 10) out.push('That’s a lot of skills. Keep the 4 to 8 that fit this job best.');
+    if (fitPreview.pages > 1.003) out.push('Over one page. Try Tighter spacing or the Clean & Compact look, or cut a bullet or two. Don’t make the text tiny.');
     else if (c.name.trim()) ok.push('Fits on one page');
-    $('#checks').innerHTML = out.map(function (x) { return '<li>⚠️ ' + esc(x) + '</li>'; }).join('') + ok.map(function (x) { return '<li>✅ ' + esc(x) + '</li>'; }).join('') + (out.length ? '' : '<li>✅ Have a trusted adult read it once more. Then you\'re ready.</li>');
+    return { out: out, ok: ok };
   }
+  function checkList() { var k = checkItems(); return k.out.map(function (x) { return '<li>⚠️ ' + esc(x) + '</li>'; }).join('') + k.ok.map(function (x) { return '<li>✅ ' + esc(x) + '</li>'; }).join('') + (k.out.length ? '' : '<li>✅ Have a trusted adult read it once more. Then you\'re ready.</li>'); }
+  function checks() { $('#checkcard').style.display = EX ? 'none' : ''; if (!EX) $('#checks').innerHTML = checkList(); }
+
+  // ---------------- look controls ----------------
+  function colorRow() {
+    var d = R.design;
+    return '<div class="chips" style="align-items:center">' + PALETTE.map(function (p) { var on = !d.bw && d.accent.toLowerCase() === p[1]; return '<button class="swatch' + (on ? ' on' : '') + '" style="background:' + p[1] + '" data-color="' + p[1] + '" title="' + p[0] + '" aria-label="' + p[0] + '" aria-pressed="' + on + '"></button>'; }).join('') +
+      '<label class="btn sm" style="cursor:pointer;display:inline-flex;gap:6px;align-items:center">🎨 Other<input type="color" id="ccolor" value="' + d.accent + '" style="width:28px;height:22px;border:0;padding:0;background:none"></label>' +
+      '<button class="chip sm' + (d.bw ? ' on' : '') + '" data-bw="1" aria-pressed="' + d.bw + '">⚫ Black and white</button></div><div id="cmsg"></div>';
+  }
+  function pairRow() {
+    var d = R.design;
+    return '<div class="pairs">' + PAIRS.map(function (p) { var on = d.pair === p.id; return '<button class="chip' + (on ? ' on' : '') + '" data-pair="' + p.id + '" aria-pressed="' + on + '" title="' + esc(p.head + ' + ' + p.body) + '"><span style="font-family:' + esc(fstack(p.head)) + ';font-weight:700">' + esc(p.name) + '</span></button>'; }).join('') + '</div>';
+  }
+  function optSel(key, lab) { var v = String(R.design[key]); return '<label class="f" style="margin-top:6px;display:block"><span class="flab" style="font-size:14px">' + lab + '</span><select class="in" data-dz="' + key + '">' + OPTS[key].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === v ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>'; }
+  function fontSel(key, lab) { var v = R.design[key]; return '<label class="f" style="margin-top:6px;display:block"><span class="flab" style="font-size:14px">' + lab + '</span><select class="in" data-dz="' + key + '">' + FONTLIST.map(function (f) { return '<option' + (f === v ? ' selected' : '') + ' style="font-family:' + esc(fstack(f)) + '">' + f + '</option>'; }).join('') + '</select></label>'; }
   function renderLook() {
-    $('#styles').innerHTML = Object.keys(STYLES).map(function (k) { return '<button class="chip' + (R.style === k ? ' on' : '') + '" data-style="' + k + '" aria-pressed="' + (R.style === k) + '">' + STYLES[k] + '</button>'; }).join('');
-    $('#fonts').innerHTML = Object.keys(FONTS).map(function (k) { return '<button class="chip' + (R.font === k ? ' on' : '') + '" data-font="' + k + '" style="font-family:' + FONTS[k] + '" aria-pressed="' + (R.font === k) + '">' + k + '</button>'; }).join('');
-    $('#colors').innerHTML = R.style === 'modern' ? Object.keys(COLORS).map(function (k) { return '<button class="chip' + (R.color === k ? ' on' : '') + '" data-color="' + k + '" aria-pressed="' + (R.color === k) + '"><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:' + COLORS[k] + ';vertical-align:-1px"></span> ' + k + '</button>'; }).join('') : '';
+    var d = R.design, L = LBY[d.layout];
+    $('#look').innerHTML = '<div class="shead" style="gap:8px"><span class="lab" style="margin:0">Look</span><b>' + esc(L.name) + '</b><button class="btn sm" id="lopen">🎨 See all 14 looks</button></div>' +
+      '<div class="f" style="margin-top:8px"><span class="flab" style="font-size:14px">Color</span>' + colorRow() + '</div>' +
+      '<div class="f" style="margin-top:8px"><span class="flab" style="font-size:14px">Fonts</span>' + pairRow() + '<div id="fontnote"></div></div>' +
+      '<details class="help"><summary>More design options</summary><div class="g2">' + fontSel('head', 'Name and heading font') + fontSel('body', 'Body font') + optSel('size', 'Text size') + optSel('spacing', 'Spacing') + optSel('heading', 'Section headings') + optSel('divider', 'Line under your name') + optSel('bullet', 'Bullets') + '</div><div class="btns"><button class="btn sm" id="lreset">↺ Restore this look’s colors and fonts</button></div></details>';
+    fontNote();
   }
-  function all() { renderForm(); renderLook(); renderPaper(); }
+  function fontNote() {
+    var d = R.design, miss = [d.head, d.body].filter(function (f, i, a) { return a.indexOf(f) === i && !hasFont(f); });
+    var el = $('#fontnote'); if (el) el.innerHTML = miss.length ? '<div class="hint">This computer doesn’t have ' + miss.join(' or ') + ', so a similar font is showing. Your PDF will match what you see here.</div>' : '';
+  }
+  function thumbsHtml(inline, tag) {
+    var d = R.design, noJob = !D().experience.some(function (x) { return x.title.trim() || x.org.trim(); }), rec = noJob ? 'skills-first' : fitPreview.pages > 1.003 ? 'compact' : 'classic';
+    var tags = ['All', 'Traditional', 'Modern', 'Creative', 'Minimalist', 'First Job Friendly'];
+    tag = tag || thumbsHtml.tag || 'All';
+    var h = '<div class="chips" style="margin-top:8px">' + tags.map(function (t) { return '<button class="chip sm' + (t === tag ? ' on' : '') + '" data-ltag="' + t + '">' + t + '</button>'; }).join('') + '</div><div class="thumbs">';
+    LAYOUTS.forEach(function (L) {
+      if (tag !== 'All' && L.tags.indexOf(tag) < 0) return;
+      var dz = Object.assign({}, d, { layout: L.id });
+      if (EX || !R.orderCustom) dz._order = layoutOrder(L);
+      if (!d.custom.accent) dz.accent = L.accent; if (!d.custom.font && PBY[L.pair]) { dz.head = PBY[L.pair].head; dz.body = PBY[L.pair].body; }
+      h += '<button class="thumb' + (d.layout === L.id ? ' on' : '') + '" data-layout="' + L.id + '" aria-pressed="' + (d.layout === L.id) + '"><div class="tw">' + paperHtml(D(), dz) + '</div><b>' + esc(L.name) + '</b>' + (L.id === rec ? '<span class="rec">Suggested for you</span>' : '') + '<span>' + esc(L.best) + '</span></button>';
+    });
+    return h + '</div>';
+  }
+  function scaleThumbs(root) { $$('.thumb .tw', root).forEach(function (tw) { var r = tw.firstElementChild; if (r) r.style.transform = 'scale(' + (tw.clientWidth / 816) + ')'; }); }
+  function openLooks() { $('#lbody').innerHTML = thumbsHtml(false); $('#ldlg').showModal(); scaleThumbs($('#ldlg')); }
+  function layoutOrder(L) { var o = L.order.filter(function (s) { return DEF_ORDER.indexOf(s) >= 0; }); DEF_ORDER.forEach(function (s) { if (o.indexOf(s) < 0) o.push(s); }); return o; }
+  function pickLayout(id) {
+    var d = R.design, L = LBY[id]; d.layout = id;
+    if (!d.custom.accent) d.accent = L.accent;
+    if (!d.custom.font && PBY[L.pair]) { d.pair = L.pair; d.head = PBY[L.pair].head; d.body = PBY[L.pair].body; }
+    if (EX) EX.order = layoutOrder(L); else if (!R.orderCustom) R.order = layoutOrder(L);
+    save(); loadFonts(d).then(function () { renderPaper(); fontNote(); });
+  }
+  function all() { renderForm(); renderLook(); renderPaper(); scaleThumbs($('#left')); }
+
+  // ---------------- examples (read-only, never saved into the student's draft) ----------------
+  function steve() {
+    var r = fresh(); r.sample = 'steve';
+    r.contact = { name: 'Steven Harrington', email: 'steven.harrington@example.com', phone: '3175550142', city: 'Hawkins, IN', link: '' };
+    r.summary = 'High school graduate with experience in food service and video rental retail. Enjoys helping customers, working with teammates and staying calm when problems arise. Seeking a customer service position.';
+    r.education = [{ school: 'Hawkins High School', city: '', degree: 'High school diploma', grad: { m: '', y: '1985' }, done: true, gpa: '', honors: '', courses: '' }];
+    r.experience = [
+      { title: 'Video Rental Associate', org: 'Family Video', city: 'Hawkins, IN', start: { m: '', y: '1985' }, end: { m: '', y: '' }, now: true, type: 'job', bullets: 'Assist customers with movie selections and rental questions\nWork with a teammate to support daily store operations' },
+      { title: 'Ice Cream Shop Team Member', org: 'Scoops Ahoy', city: 'Starcourt Mall, Hawkins, IN', start: { m: 'Summer', y: '1985' }, end: { m: 'Summer', y: '1985' }, now: false, type: 'job', bullets: 'Served ice cream and talked with customers in a busy mall food court\nWorked with coworkers during scheduled shifts' }];
+    r.activities = [{ title: 'Informal Youth Support', org: 'Hawkins community (unpaid)', city: '', start: { m: '', y: '1984' }, end: { m: '', y: '' }, now: true, type: 'activity', bullets: 'Look out for younger friends and help them solve problems as a group' }];
+    r.order = ['experience', 'education', 'activities', 'volunteer', 'projects', 'skills', 'awards'];
+    r.skills = [{ group: 'Skills', items: 'Customer service, Teamwork, Communication, Problem-solving, Adaptability' }];
+    r.refs = { list: [
+      Object.assign(blankRef(), { first: 'Robin', last: 'Buckley', job: 'Video Rental Associate', org: 'Family Video', rel: 'Coworker at Family Video and Scoops Ahoy', email: 'robin.buckley@example.com', phone: '3175550143', status: 'approved', family: 'no' }),
+      Object.assign(blankRef(), { hon: 'Ms.', first: 'Joyce', last: 'Byers', job: 'Community reference', org: 'Hawkins community', rel: 'An adult in town who knows Steve (made up for this example)', email: 'joyce.byers@example.com', phone: '3175550144', status: 'approved', family: 'no' })] };
+    return r;
+  }
+  function rory() {
+    var r = fresh(); r.sample = 'rory';
+    r.contact = { name: 'Rory Gilmore', email: 'rory.gilmore@example.com', phone: '8605550142', city: 'Stars Hollow, CT', link: '' };
+    r.summary = 'High school senior seeking a part-time position at a bookstore or library. Brings strong writing, research and organization skills from editing the school newspaper.';
+    r.education = [{ school: 'Chilton Preparatory School', city: 'Hartford, CT', degree: 'High school diploma', grad: { m: 'May', y: '2003' }, done: false, gpa: '', honors: 'Class valedictorian', courses: '' }];
+    r.activities = [
+      { title: 'Editor', org: 'The Franklin, Chilton school newspaper', city: '', start: { m: 'Fall', y: '2002' }, end: { m: '', y: '' }, now: true, type: 'activity', bullets: 'Edit articles and plan each issue with the newspaper staff\nWrite news stories and meet weekly deadlines' },
+      { title: 'Student Council Vice President', org: 'Chilton Preparatory School', city: '', start: { m: 'Fall', y: '2002' }, end: { m: '', y: '' }, now: true, type: 'activity', bullets: 'Plan school events with the student council president\nShare student ideas with school leaders' }];
+    r.order = ['education', 'activities', 'experience', 'volunteer', 'projects', 'skills', 'awards'];
+    r.skills = [{ group: 'Skills', items: 'Writing, Editing, Research, Organization, Time management, Meeting deadlines' }];
+    return r;
+  }
+  function exampleCard() {
+    var s = EX.sample === 'steve';
+    return '<div class="card exbanner"><span class="tag fic">FICTIONAL EXAMPLE</span><h2 style="margin-top:8px">' + (s ? '👀 Steve Harrington' : '👀 Rory Gilmore') + '</h2>' +
+      (s ? '<p>Steve from <i>Stranger Things</i>, in spring 1986. This is a made-up classroom example, not a real person’s résumé. All contact details are invented, and so is his references’ permission.</p>' : '<p>Rory from <i>Gilmore Girls</i>, in spring 2003, her senior year at Chilton. She has never had a paid job. This is a made-up classroom example, not a real person’s résumé, and all contact details are invented.</p>') +
+      '<p class="hint">Your own résumé is safe. Nothing here is copied into it. Try the looks and colors on the right to see how they change this example.</p>' +
+      '<h3 style="margin-top:12px">What to notice</h3><ul class="qlist">' + (s ? '<li>Plain, true bullets that start with action words.</li><li>No made-up awards, numbers or job titles.</li><li>Present tense for the job he still has, past tense for the one he finished.</li><li>His informal help is labeled unpaid, not dressed up as a job.</li><li>Open the <b>Reference sheet</b> tab: two people who said yes, on their own page. Robin is a coworker. Why would a real boss be an even stronger reference?</li>' : '<li>No paid job, and that’s fine: school, the newspaper and student council fill the page.</li><li>Activities still get real bullets that start with action words.</li><li>“Class valedictorian” is listed because it’s true. Never add an honor you didn’t earn.</li><li>Skills that match what Rory has actually done.</li><li>Try <b>The Scholar</b> or <b>First Job</b> look, made for students without much paid work.</li>') + '</ul>' +
+      '<div class="btns"><button class="btn main" data-ex="">← Back to my résumé</button><button class="btn" data-ex="' + (s ? 'rory' : 'steve') + '">See ' + (s ? 'Rory' : 'Steve') + ' instead</button></div></div>';
+  }
 
   // ---------------- events ----------------
+  function refreshRefStatus() { R.refs.list.forEach(function (r, i) { var el = $('#rs' + i), nm = $('#rn' + i); if (el) el.innerHTML = refStatusHtml(r); if (nm) nm.textContent = refName(r); }); var s = $('#rsum'); if (s) s.innerHTML = refSummary(); }
   document.addEventListener('input', function (e) {
-    var t = e.target, p = t.dataset && t.dataset.p; if (!p) return;
-    set(p, t.value); save(); renderPaper();
-    var m = p.match(/^(experience|activities|volunteer)\.(\d+)\.bullets$/); if (m) { var it = R[m[1]][+m[2]], hb = $('[data-hints="' + m[1] + '.' + m[2] + '"]'); if (hb) hb.innerHTML = bulletHints(it.bullets, it.now); }
+    var t = e.target, p = t.dataset && t.dataset.p;
+    if (t.dataset && t.dataset.ev) { R.evidence[t.dataset.ev] = t.value; save(); return; }
+    if (!p) return;
+    var v = t.value; if (/\.done$/.test(p)) v = v === 'true';
+    set(p, v); save();
+    if (/\.mail\./.test(p)) { mailPreview(); return; }
+    renderPaper();
+    if (/^refs\.|^contact\.name/.test(p)) refreshRefStatus();
+    var m = p.match(/^(experience|activities|volunteer|projects)\.(\d+)\.bullets$/); if (m) { var it = R[m[1]][+m[2]], hb = $('[data-hints="' + m[1] + '.' + m[2] + '"]'); if (hb) hb.innerHTML = bulletHints(it.bullets, it.now); }
   });
   document.addEventListener('change', function (e) {
     var t = e.target;
-    if (t.dataset.now) { var it = get(t.dataset.now); it.now = t.checked; save(); all(); var cb = $('[data-now="' + t.dataset.now + '"]'); if (cb) cb.focus(); }
-    if (t.id === 'open') { var f = t.files[0]; if (!f) return; var rd = new FileReader(); rd.onload = function () { try { var d = JSON.parse(rd.result); if (d.v !== 1 || !d.contact) throw 0; if (!confirm('Replace what\'s here with the résumé in this file?')) return; R = Object.assign(fresh(), d); save(); all(); } catch (x) { alert('That file isn\'t a résumé backup from this page.'); } }; rd.readAsText(f); t.value = ''; }
+    if (t.dataset.p && (/\.done$|\.(hon|status)$/.test(t.dataset.p))) { var f = t.id; all(); var el = document.getElementById(f); if (el) el.focus(); return; }
+    if (t.dataset.now) {
+      var it = get(t.dataset.now); it.now = t.checked; var typ = guessType(t.dataset.now.split('.')[0], it);
+      if (TASKS[typ]) it.bullets = lines(it.bullets).map(function (l) { var tk = TASKS[typ].filter(function (x) { return x[0] === l || x[1] === l; })[0]; return tk ? tk[it.now ? 0 : 1] : l; }).join('\n');
+      save(); all(); var cb = $('[data-now="' + t.dataset.now + '"]'); if (cb) cb.focus(); return;
+    }
+    if (t.dataset.gtask) {
+      var it2 = get(t.dataset.gtask), tk2 = TASKS[guessType(t.dataset.gtask.split('.')[0], it2)][+t.dataset.j], ls = lines(it2.bullets).filter(function (l) { return l !== tk2[0] && l !== tk2[1]; });
+      if (t.checked) ls.push(tk2[it2.now ? 0 : 1]);
+      it2.bullets = ls.join('\n'); save(); var ta = $('[data-p="' + t.dataset.gtask + '.bullets"]'); if (ta) ta.value = it2.bullets; var hb = $('[data-hints="' + t.dataset.gtask + '"]'); if (hb) hb.innerHTML = bulletHints(it2.bullets, it2.now); renderPaper(); return;
+    }
+    if (t.dataset.gasl != null && t.id === 'gasl') {
+      var lg = langGroup(), parts = lg.items.split(',').map(function (s) { return s.trim(); }).filter(function (s) { return s && !/^American Sign Language/i.test(s); });
+      if (t.value) parts.push('American Sign Language (' + t.value + ')'); lg.items = parts.join(', '); save(); all(); return;
+    }
+    if (t.dataset.rename) { R.names[t.dataset.rename] = t.value === SECS[t.dataset.rename].name ? '' : t.value; save(); all(); return; }
+    if (t.dataset.dz) {
+      var k = t.dataset.dz; R.design[k] = t.value;
+      if (k === 'head' || k === 'body') { R.design.custom.font = true; R.design.pair = (PAIRS.filter(function (p) { return p.head === R.design.head && p.body === R.design.body; })[0] || {}).id || ''; }
+      save(); loadFonts(R.design).then(function () { renderLook(); renderPaper(); }); return;
+    }
+    if (t.id === 'ccolor') { var c = t.value, fixed = contrast(c) < 4.5 ? darken(c) : c; R.design.accent = fixed; R.design.bw = false; R.design.custom.accent = true; save(); renderLook(); renderPaper(); if (fixed !== c) $('#cmsg').innerHTML = '<div class="hint">That color was too light to read on white, so we darkened it a little.</div>'; return; }
+    if (t.id === 'open') { var fl = t.files[0]; if (!fl) return; var rd = new FileReader(); rd.onload = function () { try { var d = JSON.parse(rd.result); if (d.v !== 1 || !d.contact) throw 0; if (!confirm('Replace what\'s here with the résumé in this file?')) return; R = migrate(d); save(); all(); } catch (x) { alert('That file isn\'t a résumé backup from this page.'); } }; rd.readAsText(fl); t.value = ''; }
   });
   document.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return; var d = b.dataset;
-    if (d.style) { R.style = d.style; save(); renderLook(); renderPaper(); }
-    else if (d.font) { R.font = d.font; save(); renderLook(); renderPaper(); }
-    else if (d.color) { R.color = d.color; save(); renderLook(); renderPaper(); }
-    else if (d.add) {
+    if (d.say) { speak(b); return; }
+    if (d.layout) { pickLayout(d.layout); renderLook(); if ($('#ldlg').open) { $('#lbody').innerHTML = thumbsHtml(false); scaleThumbs($('#ldlg')); } if (R.guide.on && !EX) { renderForm(); scaleThumbs($('#left')); } return; }
+    if (d.ltag) { thumbsHtml.tag = d.ltag; if ($('#ldlg').open) { $('#lbody').innerHTML = thumbsHtml(false); scaleThumbs($('#ldlg')); } else { renderForm(); scaleThumbs($('#left')); } return; }
+    if (d.color) { R.design.accent = d.color; R.design.bw = false; R.design.custom.accent = true; save(); renderLook(); renderPaper(); if (R.guide.on && !EX && R.guide.step === 8) all(); return; }
+    if (d.bw) { R.design.bw = !R.design.bw; save(); renderLook(); renderPaper(); if (R.guide.on && !EX && R.guide.step === 8) all(); return; }
+    if (d.pair) { var P = PBY[d.pair]; R.design.pair = P.id; R.design.head = P.head; R.design.body = P.body; R.design.custom.font = true; save(); loadFonts(R.design).then(function () { renderLook(); renderPaper(); if (R.guide.on && !EX && R.guide.step === 8) all(); }); return; }
+    if (b.id === 'lopen') { openLooks(); return; }
+    if (b.id === 'lclose') { $('#ldlg').close(); return; }
+    if (b.id === 'lreset') { var L = LBY[R.design.layout], dz = R.design; dz.accent = L.accent; dz.pair = L.pair; dz.head = PBY[L.pair].head; dz.body = PBY[L.pair].body; dz.heading = 'default'; dz.divider = 'default'; dz.bullet = 'dot'; dz.spacing = 'default'; dz.size = '14'; dz.bw = false; dz.custom = { accent: false, font: false }; save(); loadFonts(dz).then(function () { renderLook(); renderPaper(); }); return; }
+    if (d.pv) { PV = d.pv; renderPaper(); return; }
+    if (d.print) { doPrint(d.print); return; }
+    if (d.word) { downloadDocx(d.word); return; }
+    if (d.ex != null) { EX = d.ex === 'steve' ? steve() : d.ex === 'rory' ? rory() : null; PV = 'resume'; all(); window.scrollTo(0, 0); return; }
+    if (d.mode) { R.guide.on = d.mode === 'guide'; save(); all(); return; }
+    if (d.gstep) { R.guide.step = Math.max(0, Math.min(STEPS.length - 1, R.guide.step + +d.gstep)); GOPEN = ''; save(); all(); $('#guide').scrollIntoView({ block: 'start' }); $('#gq').setAttribute('tabindex', '-1'); $('#gq').focus({ preventScroll: true }); return; }
+    if (d.gto) { R.guide.step = +d.gto; GOPEN = ''; save(); all(); $('#gq').setAttribute('tabindex', '-1'); $('#gq').focus(); return; }
+    if (d.gkind) { R.target.kind = R.target.kind === d.gkind ? '' : d.gkind; save(); renderForm(); return; }
+    if (d.gpaid) { R.target.paid = d.gpaid; save(); renderForm(); return; }
+    if (d.gclass) { var ed = R.education[0], cs = ed.courses.split(',').map(function (s) { return s.trim(); }).filter(Boolean), hit = cs.filter(function (s) { return s.toLowerCase().indexOf(d.gclass.toLowerCase()) >= 0; }); ed.courses = (hit.length ? cs.filter(function (s) { return hit.indexOf(s) < 0; }) : cs.concat([d.gclass])).join(', '); save(); renderForm(); renderPaper(); return; }
+    if (d.gexp) { var pr = d.gexp.split('|'), it = blankItem(pr[0]); it.type = pr[1]; if (pr[1] === 'informal') it.org = 'Self-employed'; R[pr[0]].push(it); GOPEN = pr[0] + '.' + (R[pr[0]].length - 1); save(); renderForm(); renderPaper(); var f1 = $('[data-p="' + GOPEN + '.title"]'); if (f1) { f1.focus(); f1.scrollIntoView({ block: 'center' }); } return; }
+    if (d.gopen) { GOPEN = GOPEN === d.gopen ? '' : d.gopen; renderForm(); var f2 = $('[data-p="' + GOPEN + '.title"]'); if (f2) f2.focus(); return; }
+    if (d.gskill) { var g = skillsGroup(), lst = g.items.split(',').map(function (s) { return s.trim(); }).filter(Boolean), had = lst.some(function (x) { return x.toLowerCase() === d.gskill.toLowerCase(); }); g.items = (had ? lst.filter(function (x) { return x.toLowerCase() !== d.gskill.toLowerCase(); }) : lst.concat([d.gskill])).join(', '); if (had) R.guide.str = R.guide.str.filter(function (x) { return x !== d.gskill; }); save(); var y = window.scrollY; renderForm(); renderPaper(); window.scrollTo(0, y); var nb = $('[data-gskill="' + d.gskill.replace(/"/g, '\\"') + '"]'); if (nb) nb.focus({ preventScroll: true }); return; }
+    if (d.gcert) { if (!R.awards.some(function (a) { return a.name.toLowerCase().indexOf(d.gcert.toLowerCase().slice(0, 8)) >= 0; })) R.awards.push({ name: d.gcert + (/course|license/i.test(d.gcert) ? '' : ' Certified'), org: '', year: '' }); save(); renderForm(); renderPaper(); return; }
+    if (d.gstr) { var s = R.guide.str, at = s.indexOf(d.gstr); if (at >= 0) s.splice(at, 1); else { s.push(d.gstr); if (s.length > 2) s.shift(); } save(); renderForm(); return; }
+    if (d.gprof) { R.summary = profileOptions()[+d.gprof]; save(); renderForm(); renderPaper(); var ta = $('[data-p="summary"]'); if (ta) ta.focus(); return; }
+    if (d.prac) { var P2 = PRACTICE[+d.prac], right = (d.a === '1') === P2[1]; $('#scf' + d.prac).innerHTML = '<div class="' + (right ? 'good' : 'tip') + '">' + (right ? '✓ Right! ' : 'Not quite. Try again. ') + (right ? esc(P2[2]) : '') + '</div>'; return; }
+    if (d.rfam) { R.refs.list[+d.rfam].family = d.v; save(); var y2 = window.scrollY; renderForm(); renderPaper(); window.scrollTo(0, y2); return; }
+    if (d.mail) { openMail(+d.mail); return; }
+    if (d.mmode) { R.refs.list[MI].mail.mode = d.mmode; save(); renderMail(); return; }
+    if (d.mreason) { R.refs.list[MI].mail.reason = REASONS[+d.mreason]; save(); renderMail(); var rt = $('[data-p="refs.list.' + MI + '.mail.reason"]'); if (rt) { rt.focus(); rt.setSelectionRange(rt.value.length, rt.value.length); } return; }
+    if (b.id === 'mcopy') { var r = R.refs.list[MI]; copyText(mailParts(r), function () { $('#mafter').innerHTML = '<div class="good">Copied! Paste it into a new email to ' + esc(refName(r)) + '. Use the subject “Request to Use You as a Reference”.</div><div class="tip">Sending the email doesn’t mean they said yes. Wait for their answer.</div>' + (r.status === 'not_asked' ? '<div class="btns"><button class="btn sm" id="mwait">Mark them “Waiting for an answer”</button></div>' : ''); }); return; }
+    if (b.id === 'msubj') { copyText('Request to Use You as a Reference', function () { b.textContent = '✓ Subject copied'; }); return; }
+    if (b.id === 'mwait') { R.refs.list[MI].status = 'waiting'; save(); b.parentNode.innerHTML = '<div class="good">Marked as waiting. When they answer, change “Did they say yes?”.</div>'; return; }
+    if (b.id === 'mclose') { $('#mdlg').close(); return; }
+    if (b.id === 'txt') { copyText(plainText(), function () { b.textContent = '✓ Copied'; }); return; }
+    if (d.add) {
       if (d.add === 'skills') R.skills.push({ group: '', items: '' });
-      else if (d.add === 'refs') R.refs.list.push({ name: '', title: '', rel: '', phone: '', email: '' });
+      else if (d.add === 'refs') R.refs.list.push(blankRef());
       else R[d.add].push(blankItem(d.add));
       save(); all();
-      var boxes = d.add === 'refs' ? $$('[data-p^="refs.list."]') : $$('[data-p^="' + d.add + '."]'); var fi = d.add === 'refs' ? $('[data-p="refs.list.' + (R.refs.list.length - 1) + '.name"]') : $('[data-p^="' + d.add + '.' + (R[d.add].length - 1) + '."]'); if (fi) { fi.focus(); fi.scrollIntoView({ block: 'center' }); }
+      var fi = d.add === 'refs' ? $('[data-p="refs.list.' + (R.refs.list.length - 1) + '.first"]') : d.add === 'skills' ? null : $('[data-p^="' + d.add + '.' + (R[d.add].length - 1) + '."]'); if (fi) { fi.focus(); fi.scrollIntoView({ block: 'center' }); }
+      return;
     }
-    else if (d.idel) { var parts = d.idel.split('.'), i = +parts.pop(), arr = get(parts.join('.')), it = arr[i]; var has = JSON.stringify(it).replace(/"(m|now|group)":("[^"]*"|true|false)/g, '').match(/"[^"]+":"[^"]+"/); if (has && !confirm('Remove this? What you typed in it will be gone.')) return; arr.splice(i, 1); save(); all(); }
-    else if (d.imove) { var ps = d.imove.split('.'), j = +ps.pop(), a = get(ps.join('.')), k = j + +d.d, tmp = a[j]; a[j] = a[k]; a[k] = tmp; save(); all(); }
-    else if (d.smove) { var o = R.order, x = o.indexOf(d.smove), y = x + +d.d, t2 = o[x]; o[x] = o[y]; o[y] = t2; save(); all(); var s = $('#sec_' + d.smove); if (s) s.scrollIntoView({ block: 'start' }); }
-    else if (d.refmode) { R.refs.mode = d.refmode; if (d.refmode === 'list' && !R.refs.list.length) R.refs.list.push({ name: '', title: '', rel: '', phone: '', email: '' }); save(); all(); }
-    else if (d.bhelp) openBullet(d.bhelp);
-    else if (b.id === 'bak') { var aa = document.createElement('a'); aa.href = URL.createObjectURL(new Blob([JSON.stringify(R, null, 1)], { type: 'application/json' })); aa.download = 'my-resume-backup.json'; aa.click(); }
-    else if (b.id === 'ex') { if (!confirm('Replace what\'s here with an example résumé? (Save a backup file first if you want to keep yours.)')) return; R = example(); save(); all(); }
-    else if (b.id === 'clr') { if (!confirm('Erase everything and start over? This can\'t be undone.')) return; R = fresh(); save(); all(); }
-    else if (b.id === 'pdf') { fitPreview(); window.print(); }
-    else if (b.id === 'docx') downloadDocx();
+    if (d.idel) { var parts = d.idel.split('.'), i = +parts.pop(), arr = get(parts.join('.')), item = arr[i]; var has = JSON.stringify(item).replace(/"(m|now|group|type|status|family|mode|hon|done)":("[^"]*"|true|false)/g, '').replace(/"org":"Self-employed"/, '').match(/"[^"]+":"[^"]+"/); if (has && !confirm('Remove this? What you typed in it will be gone.')) return; arr.splice(i, 1); GOPEN = ''; save(); all(); return; }
+    if (d.imove) { var ps = d.imove.split('.'), j = +ps.pop(), a = get(ps.join('.')), k = j + +d.d, tmp = a[j]; a[j] = a[k]; a[k] = tmp; save(); all(); return; }
+    if (d.smove) { var o = R.order, x = o.indexOf(d.smove), yy = x + +d.d, t2 = o[x]; o[x] = o[yy]; o[yy] = t2; R.orderCustom = true; save(); all(); var sc = $('#sec_' + d.smove); if (sc) sc.scrollIntoView({ block: 'start' }); return; }
+    if (d.bhelp) { openBullet(d.bhelp); return; }
+    if (b.id === 'bak') { var aa = document.createElement('a'); aa.href = URL.createObjectURL(new Blob([JSON.stringify(R, null, 1)], { type: 'application/json' })); aa.download = 'my-resume-backup.json'; aa.click(); return; }
+    if (b.id === 'clr') { if (!confirm('Erase everything and start over? This can\'t be undone. (Save a backup file first if you want to keep it.)')) return; R = fresh(); try { localStorage.removeItem(KEY); } catch (x2) {} all(); return; }
   });
-  var rT; window.addEventListener('resize', function () { clearTimeout(rT); rT = setTimeout(fitPreview, 100); });
+  $('#mdlg').addEventListener('close', function () { if (SAYBTN) { speechSynthesis.cancel(); SAYBTN = null; } all(); });
+  $('#ldlg').addEventListener('close', function () { if (R.guide.on && !EX) { renderForm(); scaleThumbs($('#left')); } });
+  var rT; window.addEventListener('resize', function () { clearTimeout(rT); rT = setTimeout(function () { fitPreview(); scaleThumbs(document); }, 100); });
+  function doPrint(which) {
+    PV = which; renderPaper();
+    loadFonts(R.design).then(function () { renderPaper(); setTimeout(function () { window.print(); }, 50); });
+  }
 
   // ---------------- bullet helper ----------------
   var BT = null, BV = '';
@@ -368,28 +1090,33 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     $('#verbs').innerHTML = Object.keys(VERBS).map(function (g) { return '<div style="width:100%;font-size:12px;font-weight:800;color:var(--mute);margin-top:4px">' + g.toUpperCase() + '</div>' + VERBS[g].map(function (v) { var w = now ? present(v) : v; return '<button type="button" class="chip" data-verb="' + esc(w) + '">' + esc(w) + '</button>'; }).join(''); }).join('');
     bprev(); $('#bdlg').showModal();
   }
-  var PRES = { Led: 'Lead', Built: 'Build', Taught: 'Teach', Wrote: 'Write', Sold: 'Sell', Won: 'Win', 'Set up': 'Set up', 'Recognized for': 'Recognized for', Founded: 'Founded', 'Cared for': 'Care for', Planned: 'Plan' };
-  var E_WORDS = 'Served Welcomed Guided Organized Coordinated Managed Scheduled Supervised Created Prepared Operated Promoted Translated Handled Raised Saved Balanced Improved Increased Reduced Solved Completed Achieved Greeted'.split(' ');
-  function present(v) { if (PRES[v]) return PRES[v]; if (E_WORDS.indexOf(v) >= 0 && v !== 'Greeted') return v.slice(0, -1); return v.replace(/ed$/, ''); }
+  var PRES = { Led: 'Lead', Built: 'Build', Taught: 'Teach', Wrote: 'Write', Sold: 'Sell', Won: 'Win', 'Set up': 'Set up', 'Recognized for': 'Recognized for', Founded: 'Founded', 'Cared for': 'Care for', Planned: 'Plan', Kept: 'Keep', Fed: 'Feed', Did: 'Do', Ran: 'Run' };
+  var E_WORDS = 'Served Welcomed Guided Organized Coordinated Managed Scheduled Supervised Created Prepared Operated Promoted Translated Handled Raised Saved Balanced Improved Increased Reduced Solved Completed Achieved Greeted Shared Practiced Placed Assisted'.split(' ');
+  function present(v) { if (PRES[v]) return PRES[v]; if (E_WORDS.indexOf(v) >= 0 && ['Greeted', 'Assisted'].indexOf(v) < 0) return v.slice(0, -1); if (/ied$/.test(v)) return v.slice(0, -3) + 'y'; if (/([bdgmnpt])\1ed$/.test(v)) return v.slice(0, -3); return v.replace(/ed$/, ''); }
   function bullet() { if (!BV) return ''; var w = $('#bw').value.trim(), n = $('#bn').value.trim(), r = $('#br').value.trim(); var s = BV + (w ? ' ' + w : '') + (n ? ' (' + n + ')' : '') + (r ? (/^(to|so|and|which|earning|leading|helping)\b/i.test(r) ? ' ' : ', ') + r.replace(/^,\s*/, '') : ''); return s.replace(/\s+/g, ' ').replace(/[.]$/, ''); }
   function bprev() { var s = bullet(); $('#bprev').textContent = s || 'Pick an action word to start.'; $('#bins').disabled = !s || !$('#bw').value.trim(); }
   $('#verbs').addEventListener('click', function (e) { var c = e.target.closest('[data-verb]'); if (!c) return; BV = c.dataset.verb; $$('#verbs .chip').forEach(function (x) { x.classList.toggle('on', x === c); }); bprev(); $('#bw').focus(); });
   ['#bw', '#bn', '#br'].forEach(function (s) { $(s).addEventListener('input', bprev); });
   $('#bcan').onclick = function () { $('#bdlg').close(); };
-  $('#bins').onclick = function () { var it = get(BT), s = bullet(); it.bullets = (it.bullets.replace(/\s+$/, '') + (it.bullets.trim() ? '\n' : '') + s); save(); $('#bdlg').close(); all(); var ta = $('[data-p="' + BT + '.bullets"]'); if (ta) { ta.focus(); ta.scrollIntoView({ block: 'center' }); } };
+  $('#bins').onclick = function () { var it = get(BT), s = bullet(); it.bullets = (it.bullets.replace(/\s+$/, '') + (it.bullets.trim() ? '\n' : '') + s); save(); $('#bdlg').close(); var keep = BT; all(); var ta = $('[data-p="' + keep + '.bullets"]'); if (ta) { ta.focus(); ta.scrollIntoView({ block: 'center' }); } };
 
-  // ---------------- the example ----------------
-  function example() {
-    var r = fresh();
-    r.contact = { name: 'Steven J. Harrington', email: 'steven.harrington@example.com', phone: '7085550142', city: 'La Grange, IL', link: '' };
-    r.summary = 'Dependable junior who is great with kids and customers. Looking for a part-time job this summer.';
-    r.education = [{ school: 'Lyons Township High School', city: 'La Grange, IL', grad: { m: 'May', y: String(NOW + 2) }, gpa: '3.6 unweighted', honors: 'High Honor Roll (4 semesters)', courses: 'American Sign Language 2, Culinary Arts 1' }];
-    r.experience = [{ title: 'Babysitter', org: 'Self-employed', city: 'La Grange, IL', start: { m: 'Jun', y: String(NOW - 2) }, end: { m: '', y: '' }, now: true, bullets: 'Care for 3 children ages 4 to 10 for four families\nPlan meals, homework time and bedtime routines\nHandle emergencies calmly (CPR and First Aid certified)' }];
-    r.activities = [{ title: 'Stage Crew Member', org: 'LT Theatre', city: '', start: { m: 'Sep', y: String(NOW - 1) }, end: { m: '', y: '' }, now: true, bullets: 'Build and paint sets for 2 shows a year\nMove scenery during performances on cue, as part of a team of 12' }];
-    r.volunteer = [{ title: 'Volunteer', org: 'Hinsdale Humane Society', city: 'Hinsdale, IL', start: { m: 'Jun', y: String(NOW - 1) }, end: { m: 'Aug', y: String(NOW - 1) }, now: false, bullets: 'Walked and fed about 15 dogs each Saturday\nGreeted visitors and answered questions about adoption' }];
-    r.skills = [{ group: 'Languages', items: 'English (native), American Sign Language (conversational)' }, { group: 'Computer', items: 'Google Docs, Sheets and Slides, Canva' }, { group: 'Other', items: 'Customer service, cooking, cash handling' }];
-    r.awards = [{ name: 'CPR and First Aid Certified', org: 'American Red Cross', year: String(NOW - 1) }];
-    return r;
+  // ---------------- plain text (for online applications) ----------------
+  function plainText() {
+    var d = R, c = d.contact, out = [c.name.trim(), [c.city, c.phone && phoneFmt(c.phone), c.email, c.link].filter(nonEmpty).join(' | '), ''];
+    ['summary'].concat(d.order).forEach(function (sec) {
+      if (!filled(sec, d)) return; out.push(secName(d, sec).toUpperCase());
+      if (sec === 'summary') out.push(d.summary.trim());
+      else if (sec === 'skills') d.skills.filter(function (k) { return k.items.trim(); }).forEach(function (k) { out.push((k.group.trim() && !/^skills?$/i.test(k.group.trim()) ? k.group.trim() + ': ' : '') + k.items.trim()); });
+      else d[sec].forEach(function (it) {
+        if (sec === 'education') { if (it.school.trim()) { out.push([it.school, it.degree, it.city].filter(nonEmpty).join(', ') + (gradStr(it) ? ' (' + gradStr(it) + ')' : '')); if (it.gpa.trim()) out.push('GPA: ' + it.gpa.trim()); if (it.honors.trim()) out.push('Honors: ' + it.honors.trim()); if (it.courses.trim()) out.push('Related classes: ' + it.courses.trim()); } return; }
+        if (sec === 'awards') { if (it.name.trim()) out.push([it.name, it.org].filter(nonEmpty).join(', ') + (it.year ? ' (' + it.year + ')' : '')); return; }
+        if (!it.title.trim() && !it.org.trim()) return;
+        out.push([it.title, it.org, it.city].filter(nonEmpty).join(', ') + (range(it) ? ' (' + range(it) + ')' : ''));
+        lines(it.bullets).forEach(function (l) { out.push('- ' + l); });
+      });
+      out.push('');
+    });
+    return out.join('\n').trim() + '\n';
   }
 
   // ---------------- Word file (.docx), made right here ----------------
@@ -409,59 +1136,62 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     return new Blob(parts.concat(cen, [new Uint8Array([].concat([0x50, 0x4b, 5, 6], u16(0), u16(0), u16(files.length), u16(files.length), u32(csize), u32(off), u16(0)))]), { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
   }
   function x(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, ''); }
-  function docxXml() {
-    var compact = R.style === 'compact', modern = R.style === 'modern', col = modern ? COLORS[R.color].slice(1) : '111111';
-    var body = compact ? 19 : 21, W = 12240 - 2 * (compact ? 648 : 720);
-    var run = function (t, o) { o = o || {}; return '<w:r><w:rPr>' + (o.b ? '<w:b/>' : '') + (o.i ? '<w:i/>' : '') + (o.caps ? '<w:caps/>' : '') + (o.color ? '<w:color w:val="' + o.color + '"/>' : '') + '<w:sz w:val="' + (o.sz || body) + '"/></w:rPr><w:t xml:space="preserve">' + x(t) + '</w:t></w:r>'; };
-    var para = function (runs, o) { o = o || {}; return '<w:p><w:pPr>' + (o.keep ? '<w:keepNext/>' : '') + (o.border ? '<w:pBdr><w:bottom w:val="single" w:sz="' + (modern ? 12 : 6) + '" w:space="1" w:color="' + col + '"/></w:pBdr>' : '') + (o.tab ? '<w:tabs><w:tab w:val="right" w:pos="' + W + '"/></w:tabs>' : '') + '<w:spacing w:before="' + (o.before || 0) + '" w:after="' + (o.after || 0) + '"/>' + (o.ind ? '<w:ind w:left="' + o.ind + '" w:hanging="200"/>' : '') + (o.jc ? '<w:jc w:val="' + o.jc + '"/>' : '') + '</w:pPr>' + runs + '</w:p>'; };
-    var tabRun = '<w:r><w:tab/></w:r>';
-    var c = R.contact, ct = [c.city, c.phone && phoneFmt(c.phone), c.email, c.link].filter(function (v) { return v && v.trim(); }).join('  |  ');
-    var center = R.style === 'classic' ? 'center' : null, out = [];
-    var top = function (name, info) { out.push(para(run(name, { b: 1, sz: compact ? 36 : 44, color: modern ? col : null }), { jc: center })); if (info) out.push(para(run(info, { sz: compact ? 18 : 19, color: '333333' }), { jc: center, before: 40 })); };
-    var sh = function (t) { out.push(para(run(t, { b: 1, caps: 1, sz: 22, color: modern ? col : null }), { border: 1, before: compact ? 140 : 200, after: 60, keep: 1 })); };
-    var line = function (left, right, o) { out.push(para(left + (right ? tabRun + run(right) : ''), Object.assign({ tab: 1, before: compact ? 50 : 90, keep: 1 }, o || {}))); };
-    var bullets = function (arr) { arr.forEach(function (b) { out.push(para(run('•\t') + run(b), { ind: 360, before: 15 })); }); };
-    top(c.name || 'Your Name', ct);
-    if (R.summary.trim()) out.push(para(run(R.summary.trim()), { before: 140 }));
-    var any = false;
-    R.order.forEach(function (sec) {
-      if (!filled(sec)) return; any = true; sh(SECS[sec].name);
-      if (sec === 'skills') { R.skills.filter(function (k) { return k.items.trim(); }).forEach(function (k) { out.push(para((k.group.trim() ? run(k.group.trim() + ': ', { b: 1 }) : '') + run(k.items.trim()), { before: 30 })); }); return; }
-      R[sec].forEach(function (it, n) {
-        var first = n === 0 ? { before: 20 } : {};
-        if (sec === 'education') { if (!it.school.trim()) return; var g = dstr(it.grad); line(run(it.school, { b: 1 }) + (it.city ? run(', ' + it.city) : ''), g ? 'Expected ' + g : '', first); [['GPA: ', it.gpa], ['Honors: ', it.honors], ['Related classes: ', it.courses]].forEach(function (p) { if (p[1].trim()) out.push(para(run(p[0] + p[1].trim()), { before: 10 })); }); return; }
-        if (sec === 'awards') { if (!it.name.trim()) return; line(run(it.name, { b: 1 }) + (it.org.trim() ? run(', ' + it.org) : ''), it.year, { before: 30 }); return; }
-        if (!it.title.trim() && !it.org.trim()) return;
-        line(run(it.title || it.org, { b: 1 }) + (it.title && it.org ? run(', ' + it.org) : '') + (it.city.trim() ? run(', ' + it.city) : ''), range(it), first);
-        bullets(lines(it.bullets));
+  function docxXml(which, d) {
+    d = d || D(); var dz = R.design, col = acc(dz).slice(1), ink = '20262D', tight = dz.spacing === 'compact' || dz.layout === 'compact', roomy = dz.spacing === 'roomy';
+    var body = Math.round(+dz.size * 1.5), sp = function (n) { return Math.round(n * (tight ? 0.7 : roomy ? 1.25 : 1)); };
+    var m = Math.round((tight ? 0.48 : roomy ? 0.6 : 0.54) * 1440), W = 12240 - 2 * m;
+    var nameCol = ['classic', 'compact', 'minimal', 'sidebar', 'boxed', 'right-rail'].indexOf(dz.layout) >= 0 ? ink : col, headCol = dz.layout === 'minimal' ? ink : col;
+    var caps = ['modern', 'timeline', 'scholar', 'editorial'].indexOf(dz.layout) < 0, bch = { dot: '•', square: '▪', dash: '–', hollow: '◦' }[dz.bullet] || '•';
+    var fnt = function (f) { return '<w:rFonts w:ascii="' + x(f) + '" w:hAnsi="' + x(f) + '" w:cs="' + x(f) + '"/>'; };
+    var run = function (t, o) { o = o || {}; return '<w:r><w:rPr>' + (o.head ? fnt(dz.head) : '') + (o.b ? '<w:b/>' : '') + (o.i ? '<w:i/>' : '') + (o.caps ? '<w:caps/>' : '') + (o.color ? '<w:color w:val="' + o.color + '"/>' : '') + '<w:sz w:val="' + (o.sz || body) + '"/></w:rPr><w:t xml:space="preserve">' + x(t) + '</w:t></w:r>'; };
+    var para = function (runs, o) { o = o || {}; return '<w:p><w:pPr>' + (o.keep ? '<w:keepNext/>' : '') + (o.border ? '<w:pBdr><w:bottom w:val="' + (o.border === 2 ? 'double' : 'single') + '" w:sz="' + (o.bsz || 6) + '" w:space="1" w:color="' + (o.bcol || col) + '"/></w:pBdr>' : '') + (o.tab ? '<w:tabs><w:tab w:val="right" w:pos="' + W + '"/></w:tabs>' : '') + '<w:spacing w:before="' + (o.before || 0) + '" w:after="' + (o.after || 0) + '"/>' + (o.ind ? '<w:ind w:left="' + o.ind + '" w:hanging="220"/>' : '') + (o.jc ? '<w:jc w:val="' + o.jc + '"/>' : '') + '</w:pPr>' + runs + '</w:p>'; };
+    var tabRun = '<w:r><w:tab/></w:r>', c = d.contact, out = [], center = dz.layout === 'centered' ? 'center' : null;
+    var ct = [c.city, c.phone && phoneFmt(c.phone), c.email, c.link].filter(nonEmpty).join('  ·  ');
+    var top = function () { out.push(para(run(c.name.trim() || 'Your Name', { b: 1, head: 1, sz: tight ? 50 : 56, color: nameCol }), { jc: center })); if (ct) out.push(para(run(ct, { sz: body - 2, color: '515C65' }), { jc: center, before: 60, border: dz.divider === 'none' ? 0 : dz.divider === 'double' || dz.layout === 'centered' ? 2 : 1, bsz: dz.divider === 'thick' ? 18 : 8, after: 0 })); };
+    var sh = function (t) { out.push(para(run(t, { b: 1, head: 1, caps: caps, sz: 22, color: headCol }), { border: 1, bcol: 'C7CDD1', before: sp(260), after: sp(80), keep: 1 })); };
+    var line = function (left, right, o) { out.push(para(left + (right ? tabRun + run(right, { sz: body - 1, color: '515C65' }) : ''), Object.assign({ tab: 1, before: sp(110), keep: 1 }, o || {}))); };
+    var sub = function (t) { if (t) out.push(para(run(t, { sz: body - 1, color: '515C65' }), { keep: 1, before: 10 })); };
+    var bullets = function (arr) { arr.forEach(function (b) { out.push(para(run(bch + '\t', { color: col }) + run(b), { ind: 300, before: sp(30) })); }); };
+    top();
+    if (which === 'refs') {
+      sh('References');
+      readyRefs(d).forEach(function (r, n) { line(run(refName(r), { b: 1 }), '', n ? { before: sp(220) } : {}); sub([r.job, r.org].filter(nonEmpty).join(' · ')); if (r.rel.trim()) out.push(para(run(r.rel.trim()), { before: 10, keep: 1 })); out.push(para(run([r.phone && phoneFmt(r.phone), r.email].filter(nonEmpty).join('  ·  ')), { before: 10 })); });
+    } else {
+      var order = d.order.slice(); if (dz.layout === 'scholar') { var ei = order.indexOf('education'); order.splice(ei + 1, 0, 'summary'); } else order.unshift('summary');
+      order.forEach(function (sec) {
+        if (!filled(sec, d)) return; sh(secName(d, sec));
+        if (sec === 'summary') { out.push(para(run(d.summary.trim()), { before: 20 })); return; }
+        if (sec === 'skills') { var gs = d.skills.filter(function (k) { return k.items.trim(); }); gs.forEach(function (k) { var plain = !k.group.trim() || /^skills?$/i.test(k.group.trim()); out.push(para((plain ? '' : run(k.group.trim() + ': ', { b: 1 })) + run(plain ? k.items.split(',').map(function (s) { return s.trim(); }).filter(Boolean).join('   ' + bch + '   ') : k.items.trim()), { before: 30 })); }); return; }
+        d[sec].forEach(function (it, n) {
+          var first = n === 0 ? { before: 20 } : {};
+          if (sec === 'education') { if (!it.school.trim()) return; line(run(it.school, { b: 1 }), gradStr(it), first); sub([it.degree, it.city].filter(nonEmpty).join(' · ')); [['GPA: ', it.gpa], ['Honors: ', it.honors], ['Related classes: ', it.courses]].forEach(function (p) { if (p[1].trim()) out.push(para(run(p[0] + p[1].trim()), { before: 10 })); }); return; }
+          if (sec === 'awards') { if (!it.name.trim()) return; line(run(it.name, { b: 1 }), it.year, first); sub(it.org.trim()); return; }
+          if (!it.title.trim() && !it.org.trim()) return;
+          line(run(it.title || it.org, { b: 1 }), range(it), first); sub([it.title.trim() ? it.org : '', it.city].filter(nonEmpty).join(' · '));
+          bullets(lines(it.bullets));
+        });
       });
-    });
-    if (R.refs.mode === 'request' && (any || c.name)) { sh('References'); out.push(para(run('Available on request'), { before: 20 })); }
-    var refs = R.refs.list.filter(function (r) { return r.name.trim(); });
-    if (R.refs.mode === 'list' && refs.length) {
-      out.push('<w:p><w:r><w:br w:type="page"/></w:r></w:p>');
-      top(c.name, [c.phone && phoneFmt(c.phone), c.email].filter(Boolean).join('  |  ')); sh('References');
-      refs.forEach(function (r) { out.push(para(run(r.name, { b: 1 }), { before: 160, keep: 1 })); if (r.title.trim()) out.push(para(run(r.title), { keep: 1 })); if (r.rel.trim()) out.push(para(run(r.rel, { i: 1 }), { keep: 1 })); out.push(para(run([r.phone && phoneFmt(r.phone), r.email].filter(function (v) { return v && v.trim(); }).join('  |  ')))); });
     }
-    var m = compact ? 648 : 720;
+    if (d.sample) out.push(para(run('Fictional classroom example. Contact details and reference permissions are invented.', { sz: 16, color: '65707A' }), { before: 300, jc: 'center' }));
     return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + out.join('') +
       '<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="' + m + '" w:right="' + m + '" w:bottom="' + m + '" w:left="' + m + '" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr></w:body></w:document>';
   }
-  function downloadDocx() {
-    var font = R.font, styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="' + x(font) + '" w:hAnsi="' + x(font) + '" w:cs="' + x(font) + '" w:eastAsia="' + x(font) + '"/><w:sz w:val="21"/><w:lang w:val="en-US"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="252" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>';
+  function downloadDocx(which) {
+    var font = R.design.body, styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="' + x(font) + '" w:hAnsi="' + x(font) + '" w:cs="' + x(font) + '" w:eastAsia="' + x(font) + '"/><w:color w:val="20262D"/><w:sz w:val="21"/><w:lang w:val="en-US"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="259" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>';
     var blob = zip([
       { name: '[Content_Types].xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>' },
       { name: '_rels/.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>' },
       { name: 'word/_rels/document.xml.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>' },
-      { name: 'word/document.xml', data: docxXml() },
+      { name: 'word/document.xml', data: docxXml(which) },
       { name: 'word/styles.xml', data: styles }
     ]);
-    var a = document.createElement('a'), nm = (R.contact.name.trim() || 'My').replace(/[^A-Za-z0-9 -]/g, '').trim().replace(/\s+/g, '-');
-    a.href = URL.createObjectURL(blob); a.download = nm + '-Résumé.docx'; document.body.appendChild(a); a.click(); a.remove();
+    var a = document.createElement('a'), nm = (D().contact.name.trim() || 'My').replace(/[^A-Za-z0-9 -]/g, '').trim().replace(/\s+/g, '_');
+    a.href = URL.createObjectURL(blob); a.download = nm + (which === 'refs' ? '_References.docx' : '_Résumé.docx'); document.body.appendChild(a); a.click(); a.remove();
   }
-  window.resumeTest = { R: function () { return R; }, docxXml: docxXml, zip: zip, present: present, example: example };
+  window.resumeTest = { R: function () { return R; }, docxXml: docxXml, zip: zip, present: present, steve: steve, rory: rory, migrate: migrate, plainText: plainText, readyRefs: readyRefs, refProblems: refProblems, profileOptions: profileOptions, contrast: contrast, darken: darken, mailParts: mailParts };
 
   all();
+  loadFonts(R.design).then(function () { renderPaper(); fontNote(); });
 })();
 </script>
 </body>
