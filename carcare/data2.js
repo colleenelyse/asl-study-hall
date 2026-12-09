@@ -520,7 +520,7 @@ CC.orders = [
     ['Polish with a buffer', 'Removes swirls and oxidation.'],
     ['Apply wax thin, let it haze', 'Protection layer.'],
     ['Buff the wax off with microfiber', 'Shine.']] },
-  { id: 'headlight', unit: 'detail', title: 'Restore a headlight', steps: [
+  { id: 'headlight', unit: 'detail', title: 'Restore a headlight', pic: 'wiper-headlight', picCap: 'Before (left): yellow and cloudy from sun damage. After (right): clear again.', steps: [
     ['Clean the headlight', 'Start clean.'],
     ['Tape off the paint around it', 'Protects the paint from sandpaper.'],
     ['Wet-sand with coarse grit (about 800)', 'Removes the yellow oxidation.'],

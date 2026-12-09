@@ -49,6 +49,128 @@ CC.photos = {
   } }
 };
 
+
+/* Batch 08 (2026-12-09): photo versions of the brake system and oiling system drawings. */
+CC.photos.bsys = { img: 'brake-system', parts: {
+  frontdisc: [['e', 215, 300, 95, 95], ['e', 215, 745, 95, 95]],
+  reardrum: [['e', 1365, 310, 95, 95], ['e', 1365, 720, 95, 95]],
+  lines: [['l', 'M 345,440 L 345,470 L 312,492 L 312,645 L 700,645 L 716,560 L 758,560', 20], ['l', 'M 385,695 L 410,660 L 700,660 L 722,580 L 758,580', 20],
+          ['l', 'M 700,415 L 818,415 L 818,505', 20], ['l', 'M 638,450 L 638,468 L 800,468 L 800,505', 20], ['l', 'M 848,505 L 848,458 L 1200,458 L 1200,350', 20],
+          ['l', 'M 965,470 L 965,665 L 1170,670 L 1192,722 L 1215,722', 20], ['l', 'M 1060,470 L 1245,470 L 1245,632', 20]],
+  hose: [['l', 'M 305,322 C 362,330 366,372 345,438', 30], ['l', 'M 312,745 C 360,745 385,722 385,692', 30], ['l', 'M 1250,276 C 1212,286 1205,322 1205,352', 30], ['l', 'M 1252,710 C 1226,714 1212,720 1200,726', 30]],
+  pedal: [['p', '400,366 482,370 472,560 456,612 380,612 384,560 420,540']],
+  booster: [['e', 536, 410, 46, 102]],
+  master: [['p', '568,305 684,305 684,385 708,395 708,452 595,452 590,370']],
+  abs: [['r', 752, 494, 942, 670]]
+} };
+CC.photos.oil = { img: 'oil-system', parts: {
+  pan: [['p', '210,772 1290,772 1272,900 1180,952 360,952 230,882']],
+  passages: [['l', 'M 350,650 L 1250,650 L 1290,620 L 1290,465 L 1365,465', 18], ['l', 'M 380,600 L 380,150 L 1175,150 L 1175,480 L 1220,500 L 1220,620', 18],
+             ['l', 'M 572,250 L 572,640', 18], ['l', 'M 770,250 L 770,640', 18], ['l', 'M 970,250 L 970,640', 18]],
+  pickup: [['l', 'M 290,700 C 280,760 300,792 360,800 L 440,812 L 462,880', 40], ['e', 470, 895, 72, 30]],
+  pump: [['e', 265, 650, 62, 78]],
+  filter: [['r', 1362, 398, 1538, 702]],
+  dipstick: [['l', 'M 1352,72 L 1190,880', 26], ['e', 1360, 40, 40, 38]],
+  fillcap: [['e', 1058, 35, 70, 36]],
+  drain: [['e', 760, 966, 42, 32]]
+} };
+
+/* New photo-only diagrams (no drawing). Each has its own parts: [key, name, what it is]. */
+CC.photoOnly = [
+  { id: 'tire2', unit: 'tires', title: 'Tire on its rim', img: 'tire-drop-center', parts: [
+      ['tread', 'Tread', 'The part that touches the road. Grooves move water away.'],
+      ['sidewall', 'Sidewall', 'The side of the tire, where the size code is printed. Never repair it.'],
+      ['liner', 'Inner liner', 'The airtight rubber layer inside (no inner tube).'],
+      ['plies', 'Body plies', 'Cord layers that make up the tire’s body. You can see them curving down to the bead.'],
+      ['bead', 'Bead', 'The steel-wire edge that seals against the rim.'],
+      ['rim', 'Rim (wheel)', 'The metal wheel the tire sits on.'],
+      ['dropcenter', 'Drop center', 'The low middle of the rim. When you mount or dismount a tire, the bead drops in here so it can slip over the rim’s edge.']],
+    shapes: {
+      tread: [['p', '200,140 330,70 520,30 800,15 1080,30 1300,70 1420,140 1330,190 1050,180 800,200 520,180 270,190']],
+      sidewall: [['p', '20,700 40,420 100,250 200,140 140,250 110,380 120,480 180,520 210,600 160,620 130,800 80,1000 20,1000'], ['p', '1580,700 1560,420 1500,250 1420,140 1470,250 1490,380 1470,500 1420,540 1400,600 1450,640 1480,800 1530,1000 1580,1000']],
+      liner: [['p', '150,330 230,220 400,200 800,200 1200,200 1380,220 1450,330 1440,440 1300,450 1200,540 400,540 300,450 160,440']],
+      plies: [['p', '100,330 170,220 360,170 380,180 200,240 140,340 140,420 200,470 250,520 245,560 205,560 190,500 110,440'], ['p', '1500,330 1430,220 1260,170 1240,180 1400,240 1460,340 1460,420 1400,470 1350,520 1355,560 1395,560 1410,500 1490,440']],
+      bead: [['e', 228, 545, 30, 32], ['e', 1362, 542, 30, 32]],
+      rim: [['p', '130,480 200,490 210,580 300,600 380,700 600,760 1000,760 1220,700 1300,600 1390,580 1400,490 1470,480 1470,520 1420,600 1440,1000 160,1000 180,600 130,520']],
+      dropcenter: [['p', '400,548 1200,548 1230,600 1210,690 1000,742 600,742 390,690 370,600']]
+    } },
+  { id: 'under', unit: 'oil', title: 'Under the car (on a lift)', img: 'under-car', parts: [
+      ['drain', 'Oil drain plug', 'Unscrew it to drain the old oil. Use a new washer and don’t over-tighten it.'],
+      ['pan', 'Oil pan', 'Holds the engine oil at the bottom of the engine.'],
+      ['filter', 'Oil filter', 'Cleans the oil. Replace it at every oil change, and tighten the new one by hand.'],
+      ['cvaxle', 'CV axle (boot)', 'Carries power to the front wheels. A torn rubber boot slings grease, and the joint starts clicking on turns.'],
+      ['tierod', 'Tie rod', 'Connects the steering to the wheel. Worn tie rods make the steering loose and wear the tires.'],
+      ['liftpads', 'Lift pads (on the lift points)', 'Set the lift arms only under the car’s lift points, or the car can slip or get damaged.'],
+      ['catconv', 'Catalytic converter', 'Cleans harmful gases out of the exhaust.'],
+      ['muffler', 'Muffler', 'Quiets the exhaust noise.']],
+    shapes: {
+      pan: [['p', '515,45 920,45 920,250 880,322 560,322 515,250']],
+      drain: [['e', 735, 290, 32, 30]],
+      filter: [['r', 943, 112, 1052, 252]],
+      cvaxle: [['p', '285,236 500,250 500,302 285,332'], ['p', '1100,250 1315,236 1315,332 1100,302']],
+      tierod: [['l', 'M 238,398 L 425,350', 28], ['l', 'M 1178,350 L 1362,400', 28]],
+      liftpads: [['e', 375, 540, 62, 40], ['e', 1228, 540, 62, 40], ['e', 465, 818, 58, 36], ['e', 1092, 818, 58, 36]],
+      catconv: [['e', 790, 648, 62, 64]],
+      muffler: [['r', 698, 798, 862, 892]]
+    } },
+  { id: 'caps', unit: 'vin', title: 'Fluid caps', img: 'fluid-caps', parts: [
+      ['oilcap', 'Engine oil cap', 'Oil can with a drip. Engine oil goes in here.'],
+      ['coolcap', 'Coolant cap', 'Thermometer in waves. Coolant (antifreeze). Never open it when the engine is hot.'],
+      ['brakecap', 'Brake fluid cap', 'A circle with ! inside. Use only the DOT fluid printed on the cap.'],
+      ['washcap', 'Washer fluid cap', 'Windshield with a spray. Washer fluid only, never coolant or water in winter.'],
+      ['pscap', 'Power steering cap', 'Steering wheel over waves. Power steering fluid.']],
+    shapes: {
+      oilcap: [['e', 180, 425, 155, 100]], coolcap: [['e', 497, 442, 140, 132]], brakecap: [['e', 826, 448, 128, 122]],
+      washcap: [['e', 1130, 452, 142, 148]], pscap: [['e', 1438, 452, 142, 122]]
+    } },
+  { id: 'sidewall', unit: 'tires', title: 'Reading a tire sidewall', img: 'tire-sidewall', parts: [
+      ['ptype', 'P', 'Passenger car tire. (LT means light truck.)'],
+      ['width', '215', 'Width of the tire in millimeters.'],
+      ['aspect', '65', 'Aspect ratio: the sidewall is 65% as tall as the tire is wide.'],
+      ['radial', 'R', 'Radial construction.'],
+      ['rimsize', '15', 'Fits a 15-inch rim (wheel).'],
+      ['load', '95', 'Load index: how much weight each tire can carry.'],
+      ['speed', 'H', 'Speed rating: the top safe speed (H = 130 mph).'],
+      ['dot', 'DOT code', 'Shows the tire meets U.S. safety rules; the letters tell where and how it was made.'],
+      ['date', '3226', 'Date code: made in week 32 of 2026. Week first, then year.'],
+      ['maxpsi', 'Max press 44 psi', 'The most air the tire can ever hold. Do NOT fill to this; fill to the door sticker.'],
+      ['valve', 'Valve stem', 'Where you check and add air.']],
+    shapes: {
+      ptype: [['r', 148, 285, 268, 432]], width: [['r', 268, 210, 565, 405]], aspect: [['r', 595, 200, 836, 350]],
+      radial: [['r', 838, 198, 940, 328]], rimsize: [['r', 940, 198, 1112, 332]], load: [['r', 1200, 232, 1382, 382]],
+      speed: [['r', 1382, 252, 1512, 398]], dot: [['p', '100,520 430,470 440,560 110,590']], date: [['r', 604, 428, 836, 522]],
+      maxpsi: [['p', '985,445 1530,508 1520,578 980,500']], valve: [['r', 1170, 758, 1258, 912]]
+    } },
+  { id: 'sticker', unit: 'tires', title: 'The door sticker', img: 'door-sticker', parts: [
+      ['front', 'Front tire pressure', 'Fill the front tires to this (35 psi), checked when the tires are cold.'],
+      ['rear', 'Rear tire pressure', 'Fill the rear tires to this (33 psi). Front and back can be different.'],
+      ['spare', 'Spare tire pressure', 'Small spares need much more air (60 psi). Check it too.'],
+      ['size', 'Tire size for this car', 'The size the car came with. Use it when you buy new tires.'],
+      ['loadlimit', 'Load limit', 'People and cargo together must stay under this weight (925 lb).'],
+      ['seats', 'Seating capacity', 'How many people can ride: one per seat belt.']],
+    shapes: {
+      front: [['r', 762, 568, 1068, 638]], rear: [['r', 762, 640, 1068, 710]], spare: [['r', 762, 712, 1068, 786]],
+      size: [['r', 490, 568, 760, 786]], loadlimit: [['r', 352, 398, 1282, 482]], seats: [['r', 480, 326, 1286, 394]]
+    } },
+  { id: 'jump', unit: 'road', title: 'Jump-start: where the clamps go', img: 'jumper-cables',
+    labels: [[290, 52, 'DEAD CAR’S BATTERY'], [835, 52, 'GOOD CAR’S BATTERY'], [1360, 572, 'DEAD CAR’S ENGINE']],
+    steps: ['deadpos', 'goodpos', 'goodneg', 'ground'],
+    parts: [
+      ['deadpos', 'Dead battery +', '1st: red clamp on the dead battery’s + post.'],
+      ['goodpos', 'Good battery +', '2nd: the other red clamp on the good battery’s + post.'],
+      ['goodneg', 'Good battery −', '3rd: black clamp on the good battery’s − post.'],
+      ['ground', 'Bare metal on the dead car’s engine', 'Last: the other black clamp on bare metal on the dead car’s engine, away from the battery. The last clamp can spark, so keep it away from battery gas.'],
+      ['deadneg', 'Dead battery −', 'Skip this one! Never put the last clamp on the dead battery’s − post: a spark there can ignite hydrogen gas from the battery.']],
+    shapes: {
+      deadpos: [['e', 120, 170, 62, 58]], deadneg: [['e', 470, 192, 62, 52]], goodpos: [['e', 655, 170, 62, 58]],
+      goodneg: [['e', 1010, 192, 62, 52]], ground: [['e', 1325, 316, 72, 62]]
+    } }
+];
+CC.photoOnly.forEach(function (x) {
+  CC.photos[x.id] = { img: x.img, parts: x.shapes, labels: x.labels };
+  CC.diagrams.push({ id: x.id, unit: x.unit, title: x.title, parts: x.parts, photoOnly: true, steps: x.steps });
+});
+
 /* Build the photo version of a drawn diagram: same parts and words, only the parts that show in the photo. */
 CC.photoDiag = function (d) {
   var ph = CC.photos[d.id]; if (!ph) return null;
@@ -65,5 +187,6 @@ CC.photoDiag = function (d) {
       return '<path class="lo" d="' + s[1] + '" stroke-width="' + (s[2] + 12) + '"/><path class="ln" d="' + s[1] + '" stroke="' + fill + '" stroke-width="' + s[2] + '"/>';
     }).join('') + '</g>';
   });
-  return { id: d.id, unit: d.unit, title: d.title, vb: '0 0 1600 1000', svg: svg, parts: parts, cls: 'ph', all: d };
+  (ph.labels || []).forEach(function (l) { svg += '<text class="plbl" x="' + l[0] + '" y="' + l[1] + '" text-anchor="middle">' + l[2] + '</text>'; });
+  return { id: d.id, unit: d.unit, title: d.title, vb: '0 0 1600 1000', svg: svg, parts: parts, cls: 'ph', all: d, steps: d.steps, photoOnly: d.photoOnly };
 };

@@ -66,7 +66,7 @@
     }).join('');
     var fb = best('final');
     app.innerHTML =
-      '<div class="card hero"><div class="txt"><h2>Car Care Essentials: study for the final</h2>' +
+      '<div class="card hero"><img class="cover" src="img/cover.png" alt=""><div class="txt"><h2>Car Care Essentials: study for the final</h2>' +
       '<p class="lead">Short notes, flashcards, quizzes that explain every answer, and hands-on practice for every unit. Tap 🔊 anywhere to hear it read aloud.</p>' + sayBtn('Car Care Essentials: study for the final. Short notes, flashcards, quizzes that explain every answer, and hands-on practice for every unit. Tap the speaker button anywhere to hear it read aloud.', 'Read this') + '</div></div>' +
       '<a class="review" href="#final"><span class="big">🏁</span><div><b>Final Exam Review</b>Mixed questions from every unit, like the real final.' + (fb !== undefined ? ' Your best: ' + fb + '%.' : '') + '</div></a>' +
       '<a class="review r2" href="#partid"><span class="big">🔎</span><div><b>Part ID round</b>Name the part from a word bank, like the last section of the final.</div></a>' +
@@ -86,7 +86,7 @@
     var acts = [];
     acts.push(['#cards/' + id, '🃏', 'Flashcards', u.cards.length + ' cards']);
     acts.push(['#quiz/' + id, '✅', 'Unit quiz', '10 questions, every answer explained', best('quiz:' + id)]);
-    CC.diagrams.filter(function (d) { return d.unit === id; }).forEach(function (d) { acts.push(['#parts/' + d.id, '🔎', 'Parts: ' + d.title, 'Explore, name it, find it', best('parts:' + d.id)]); });
+    CC.diagrams.filter(function (d) { return d.unit === id; }).forEach(function (d) { acts.push(['#parts/' + d.id, d.steps ? '🔌' : (d.photoOnly ? '📷' : '🔎'), (d.steps ? '' : 'Parts: ') + d.title, d.steps ? 'Tap where each clamp goes, in order' : 'Explore, name it, find it', best('parts:' + d.id)]); });
     CC.orders.filter(function (o) { return o.unit === id; }).forEach(function (o) { acts.push(['#order/' + o.id, '🔢', 'In order: ' + o.title, o.steps.length + ' steps', best('order:' + o.id)]); });
     CC.sorts.filter(function (s) { return s.unit === id; }).forEach(function (s) { acts.push(['#sort/' + s.id, '🗂️', 'Sort it: ' + s.title, s.items.length + ' items', best('sort:' + s.id)]); });
     if (id === 'vin') acts.unshift(['#vin', '🔢', 'VIN decoder', 'Tap each character; then practice']);
@@ -192,7 +192,7 @@
     if (id === 'oil') qs = qs.concat([oilQ(), oilQ()]);
     if (id === 'road') qs = qs.concat([dashQ(), dashQ(), dashQ()]);
     if (id === 'tools') qs = qs.concat([toolQ(), toolQ(), toolQ(), toolQ(), toolQ()]);
-    CC.diagrams.filter(function (d) { return d.unit === id; }).forEach(function (d) { qs.push(partQ(d)); qs.push(partQ(d)); });
+    CC.diagrams.filter(function (d) { return d.unit === id && !d.steps; }).forEach(function (d) { qs.push(partQ(d)); qs.push(partQ(d)); });
     return qs;
   }
   function quiz(id) {
@@ -218,7 +218,7 @@
     var box = document.getElementById('qz');
     (function go() {
       var qs = [];
-      CC.diagrams.forEach(function (d) { qs.push(partQ(d, true)); qs.push(partQ(d, true)); });
+      CC.diagrams.filter(function (d) { return !d.steps; }).forEach(function (d) { qs.push(partQ(d, true)); qs.push(partQ(d, true)); });
       for (var k = 0; k < 3; k++) { qs.push(toolQ(true)); qs.push(dashQ()); }
       runQuiz(box, shuffle(qs).slice(0, 15), { id: 'partid', back: '#', again: go, byUnit: true });
     })();
@@ -227,9 +227,9 @@
   /* ---------- diagrams ---------- */
   function diagSvg(d, cls) { return '<svg class="dg ' + (d.cls || '') + ' ' + (cls || '') + '" viewBox="' + d.vb + '" role="img" aria-label="' + esc(d.title) + ' diagram">' + d.svg + '</svg>'; }
   var drawMode = false;
-  function view(d) { return (!drawMode && CC.photoDiag && CC.photoDiag(d)) || d; }
+  function view(d) { return ((d.photoOnly || !drawMode) && CC.photoDiag && CC.photoDiag(d)) || d; }
   function partQ(d, bank) {
-    var p = pick(d.parts), ph = !drawMode && CC.photoDiag && CC.photoDiag(d);
+    var p = pick(d.parts), ph = (d.photoOnly || !drawMode) && CC.photoDiag && CC.photoDiag(d);
     if (ph && ph.parts.indexOf(p) >= 0) d = ph;
     var others = shuffle(d.parts.filter(function (x) { return x !== p; })).slice(0, bank ? 5 : 3);
     var ch = shuffle([p].concat(others)).map(function (x) { return { t: x[1], why: x === p ? '' : 'That’s not the glowing part. ' + x[1] + ': ' + x[2], ok: x === p }; });
@@ -239,8 +239,8 @@
   }
   function partsPage(did) {
     var d = null; CC.diagrams.forEach(function (x) { if (x.id === did) d = x; }); if (!d) return home();
-    var u = unit(d.unit), mode = 'explore', D0 = d, hasPh = !!(CC.photos && CC.photos[d.id]);
-    page('🔎 Parts: ' + esc(d.title), '', ['#u/' + u.id, u.name], '<div class="card"><div class="modebar"><button class="mode on" data-m="explore">👆 Explore</button><button class="mode" data-m="name">🏷️ Name it</button><button class="mode" data-m="find">🎯 Find it</button>' +
+    var u = unit(d.unit), mode = 'explore', D0 = d, hasPh = !!(CC.photos && CC.photos[d.id]) && !d.photoOnly;
+    page((d.steps ? '🔌 ' : '🔎 Parts: ') + esc(d.title), '', ['#u/' + u.id, u.name], '<div class="card"><div class="modebar"><button class="mode on" data-m="explore">👆 Explore</button>' + (d.steps ? '<button class="mode" data-m="find">🔌 Connect in order</button>' : '<button class="mode" data-m="name">🏷️ Name it</button><button class="mode" data-m="find">🎯 Find it</button>') + '' +
       (hasPh ? '<span class="viewsw"><button class="vbtn" data-v="photo">📷 Photo</button><button class="vbtn" data-v="draw">✏️ Drawing</button></span>' : '') + '</div><div id="pz"></div></div>');
     var box = document.getElementById('pz');
     app.querySelectorAll('.mode').forEach(function (b) { b.onclick = function () { app.querySelectorAll('.mode').forEach(function (x) { x.classList.toggle('on', x === b); }); mode = b.getAttribute('data-m'); run(); }; });
@@ -267,11 +267,11 @@
       }
     }
     function findIt() {
-      var order = shuffle(d.parts), i = 0, right = 0, tries = 0;
+      var order = d.steps ? d.steps.map(function (k) { return d.parts.filter(function (p) { return p[0] === k; })[0]; }) : shuffle(d.parts), i = 0, right = 0, tries = 0;
       function next() {
         if (i >= order.length) { var pct = Math.round(right / order.length * 100); setBest('parts:' + d.id, pct); box.innerHTML = '<div class="score"><div class="big">' + right + ' / ' + order.length + '</div><div>found on the first try</div>' + sayBtn('You found ' + right + ' out of ' + order.length + ' on the first try.', 'Read') + '</div><div class="actions"><button class="btn primary" id="again">Again</button></div>'; if (pct >= 80) confetti(); document.getElementById('again').onclick = findIt; return; }
         var p = order[i]; tries = 0;
-        box.innerHTML = '<div class="qtop"><span class="qn">' + (i + 1) + ' of ' + order.length + '</span><span class="qs">' + right + ' first try</span></div><div class="qq">Tap the <b>' + esc(p[1]) + '</b>.</div>' + sayBtn('Tap the ' + p[1]) + '<div class="dgwrap">' + diagSvg(d, 'tap') + '</div><div id="fb"></div>';
+        box.innerHTML = '<div class="qtop"><span class="qn">' + (i + 1) + ' of ' + order.length + '</span><span class="qs">' + right + ' first try</span></div><div class="qq">' + (d.steps ? 'Clamp ' + (i + 1) + ': where does it go?' : 'Tap the <b>' + esc(p[1]) + '</b>.') + '</div>' + sayBtn(d.steps ? 'Clamp ' + (i + 1) + '. Where does it go?' : 'Tap the ' + p[1]) + '<div class="dgwrap">' + diagSvg(d, 'tap') + '</div><div id="fb"></div>';
         var svg = box.querySelector('svg');
         svg.querySelectorAll('[data-p]').forEach(function (n) {
           n.addEventListener('click', function () {
@@ -285,7 +285,7 @@
             } else {
               tries++;
               var wp = d.parts.filter(function (x) { return x[0] === k; })[0];
-              fb.innerHTML = '<div class="msg bad"><b>✗ That’s the ' + esc(wp[1]) + '.</b> ' + esc(wp[2]) + '<div class="rightans">Look for the <b>' + esc(p[1]) + '</b>: ' + esc(p[2]) + '</div></div>' + sayBtn('That is the ' + wp[1] + '. ' + wp[2] + ' Look for the ' + p[1] + '. ' + p[2], 'Read why') +
+              fb.innerHTML = '<div class="msg bad"><b>✗ That’s the ' + esc(wp[1]) + '.</b> ' + esc(wp[2]) + (d.steps ? (tries >= 2 ? '<div class="rightans">The answer: <b>' + esc(p[1]) + '</b>. ' + esc(p[2]) + '</div>' : '<div class="rightans">Try again.</div>') : '<div class="rightans">Look for the <b>' + esc(p[1]) + '</b>: ' + esc(p[2]) + '</div>') + '</div>' + sayBtn('That is the ' + wp[1] + '. ' + wp[2] + (d.steps ? (tries >= 2 ? ' The answer is ' + p[1] + '. ' + p[2] : ' Try again.') : ' Look for the ' + p[1] + '. ' + p[2]), 'Read why') +
                 (tries >= 2 ? ' <button class="btn" id="show">Show me</button>' : '');
               var s = document.getElementById('show'); if (s) s.onclick = function () { svg.classList.add('focus'); svg.querySelectorAll('[data-p="' + p[0] + '"]').forEach(function (x) { x.classList.add('hl'); }); };
             }
@@ -562,7 +562,7 @@
   function orderPage(oid) {
     var o = null; CC.orders.forEach(function (x) { if (x.id === oid) o = x; }); if (!o) return home();
     var u = unit(o.unit);
-    page('🔢 In order: ' + esc(o.title), 'Tap the steps in the right order. A wrong tap tells you why.', ['#u/' + u.id, u.name], '<div class="card" id="oz"></div>');
+    page('🔢 In order: ' + esc(o.title), 'Tap the steps in the right order. A wrong tap tells you why.', ['#u/' + u.id, u.name], (o.pic ? '<div class="card opic"><img src="img/diagrams/' + o.pic + '.jpg" alt="">' + (o.picCap ? '<p class="lead">' + o.picCap + '</p>' : '') + '</div>' : '') + '<div class="card" id="oz"></div>');
     var box = document.getElementById('oz');
     (function go() {
       var placed = 0, mistakes = 0, pool = shuffle(o.steps.map(function (s, i) { return { s: s, i: i }; }));
