@@ -128,6 +128,53 @@
           hint: 'Multiply the front numbers: ' + C.fmtNum(am) + ' × 6.02.', why: '<b>' + C.fmtNum(Math.round(am * 602) / 100) + ' × 10²³</b> = ' + sci(am * 6.02e23) + ' ' + el + ' atoms' }],
       done: '<div class="final">' + sci(am * 6.02e23) + ' ' + el + ' atoms</div>' };
   }
+  /* making the solution, acted out: weigh the solid on a balance (the display counts up), tip it into the volumetric
+     flask, add water up TO the line, stopper and swirl until it is all one color. 10 s loop. */
+  var fuid = 0;
+  function flaskPic(f, g, mL, Mo) {
+    var W = 320, H = 246, D = 10, fx = 236, ncy = 158, br = 40, lineY = 70, id = 'fk' + (++fuid);
+    function k(t) { return (Math.max(0, Math.min(D, t)) / D).toFixed(4); }
+    function an(attr, vals, ts, extra) { return '<animate attributeName="' + attr + '" values="' + vals.join(';') + '" keyTimes="' + ts.map(k).join(';') + '" dur="' + D + 's" repeatCount="indefinite"' + (extra || '') + '/>'; }
+    var flaskPath = 'M' + (fx - 8) + ' 34 V' + (ncy - br + 6) + ' A' + br + ' ' + br + ' 0 1 0 ' + (fx + 8) + ' ' + (ncy - br + 6) + ' V34 Z';
+    var h = '<defs><clipPath id="' + id + '"><path d="' + flaskPath + '"/></clipPath></defs>';
+    /* balance */
+    h += '<rect x="22" y="176" width="112" height="34" rx="6" fill="#2a2f57" stroke="#a4aaca"/><rect x="34" y="186" width="58" height="16" rx="3" fill="#0b1f14"/>' +
+      '<rect x="30" y="168" width="96" height="8" rx="2" fill="#a4aaca"/><text x="112" y="199" text-anchor="middle" font-size="9" fill="#a4aaca" font-family="system-ui,sans-serif">g</text>';
+    [0, 0.35, 0.75, 1].forEach(function (fr, i, a) {
+      var t0 = i === 0 ? 0 : 0.4 + i * 0.45, t1 = i === a.length - 1 ? 3.0 : 0.4 + (i + 1) * 0.45;
+      var on = i === 0 ? [1, 1, 0, 0, 1] : [0, 0, 1, 1, 0, 0], ts = i === 0 ? [0, t1, t1 + 0.01, D - 0.01, D] : [0, t0, t0 + 0.01, t1, t1 + 0.01, D];
+      h += '<text x="63" y="199" text-anchor="middle" font-size="12" font-weight="800" fill="#4ade80" font-family="ui-monospace,monospace" opacity="' + on[0] + '">' + an('opacity', on, ts) + (g * fr).toFixed(2) + '</text>';
+    });
+    /* the powder: a pile on the balance pan, then falling into the flask */
+    var fall = '';
+    for (var i = 0; i < 9; i++) {
+      var px = 66 + (i % 5) * 6 - (i > 4 ? -3 : 0), py = 163 - (i > 4 ? 5 : 0), ta = 0.45 + i * 0.2;
+      h += '<circle cx="' + px + '" cy="' + py + '" r="3.2" fill="#f5c537" opacity="0">' + an('opacity', [0, 0, 1, 1, 0, 0], [0, ta, ta + 0.1, 2.9, 3.0, D]) + '</circle>';
+      var tx = fx - 5 + (i % 3) * 5, tf = 3.0 + i * 0.07, by2 = ncy + br - 8 - (i % 3) * 3, bx2 = fx - 14 + i * 3.4;
+      fall += '<circle cx="' + tx + '" cy="30" r="3.2" fill="#f5c537" opacity="0">' + an('opacity', [0, 0, 1, 1, 0, 0], [0, tf, tf + 0.05, 6.4, 7.6, D]) +
+        an('cy', [30, 30, by2, by2], [0, tf, tf + 0.6, D]) + an('cx', [tx, tx, bx2, bx2], [0, tf, tf + 0.6, D]) + '</circle>';
+    }
+    /* the flask (it swirls at the end) */
+    var water = '<rect x="' + (fx - br) + '" width="' + (2 * br) + '" y="' + (ncy + br) + '" height="160" clip-path="url(#' + id + ')" fill="rgba(56,189,248,.35)">' +
+      an('y', [ncy + br, ncy + br, ncy - 10, lineY + 10, lineY, lineY, ncy + br], [0, 3.8, 5.0, 5.8, 6.3, D - 0.3, D]) +
+      an('fill', ['rgba(56,189,248,.35)', 'rgba(56,189,248,.35)', 'rgba(166,133,242,.55)', 'rgba(166,133,242,.55)', 'rgba(56,189,248,.35)'], [0, 6.6, 7.8, D - 0.3, D]) + '</rect>';
+    var flask = water + fall + '<path d="' + flaskPath + '" fill="none" stroke="#cfd3ea" stroke-width="2.5"/>' +
+      '<line x1="' + (fx - 13) + '" x2="' + (fx + 13) + '" y1="' + lineY + '" y2="' + lineY + '" stroke="#f2668b" stroke-width="2.5"/>' +
+      '<rect x="' + (fx - 10) + '" y="22" width="20" height="13" rx="3" fill="#a4aaca" opacity="0">' + an('opacity', [0, 0, 1, 1, 0], [0, 6.4, 6.5, D - 0.3, D]) + '</rect>' +
+      '<text x="' + fx + '" y="' + (ncy + 12) + '" text-anchor="middle" font-size="11" font-weight="800" fill="#eef0fa" font-family="system-ui,sans-serif">' + mL + ' mL</text>';
+    h += '<g>' + '<animateTransform attributeName="transform" type="rotate" values="' + ['0', '0', '-14', '14', '-14', '14', '0', '0'].map(function (a) { return a + ' ' + fx + ' ' + ncy; }).join(';') + '" keyTimes="' + [0, 6.6, 6.85, 7.15, 7.45, 7.75, 8.0, D].map(k).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/>' + flask + '</g>';
+    h += '<text x="' + (fx + 18) + '" y="' + (lineY + 4) + '" font-size="10.5" font-weight="800" fill="#f2668b" font-family="system-ui,sans-serif">← the line</text>';
+    /* water pouring in */
+    h += '<rect x="' + (fx - 2) + '" y="6" width="4" height="0" fill="rgba(56,189,248,.8)">' + an('height', [0, 0, 64, 64, 0, 0], [0, 3.8, 3.9, 6.2, 6.3, D]) + '</rect>' +
+      '<text x="' + (fx - 12) + '" y="14" text-anchor="end" font-size="10" fill="#38bdf8" font-family="system-ui,sans-serif" opacity="0">' + an('opacity', [0, 0, 1, 1, 0, 0], [0, 3.8, 3.9, 6.2, 6.3, D]) + 'water</text>';
+    var caps = [['1. Weigh ' + sig(g) + ' g of ' + uni(f), 0, 2.9], ['2. Into the flask, then add water up TO the line', 2.9, 6.4], ['3. Stopper and mix: ' + mL + ' mL of ' + Mo + ' M ' + uni(f), 6.4, D]];
+    caps.forEach(function (c, j) {
+      var on = j === 0 ? [1, 1, 0, 0] : [0, 0, 1, 1, 0, 0], ts = j === 0 ? [0, c[2], c[2] + 0.01, D] : [0, c[1], c[1] + 0.01, c[2] - 0.01, c[2], D];
+      if (j === 2) { on = [0, 0, 1, 1]; ts = [0, c[1], c[1] + 0.01, D]; }
+      h += '<text x="' + W / 2 + '" y="' + (H - 4) + '" text-anchor="middle" font-size="12.5" font-weight="800" fill="#f5c537" font-family="system-ui,sans-serif" opacity="' + on[0] + '">' + an('opacity', on, ts) + c[0] + '</text>';
+    });
+    return '<div class="art center"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width:100%;height:auto" role="img" aria-label="Weigh, add to the flask, fill to the line, mix">' + h + '</svg></div>';
+  }
   /* ---------- how to make a solution of a set molarity ---------- */
   function makeProb() {
     var f = C.pick(SOLUTES), M = mm(f), Mo = C.pick([0.1, 0.2, 0.25, 0.5, 1, 1.5]), mL = C.pick([100, 250, 500, 1000]), L = mL / 1000, mol = Mo * L, g = mol * M;
@@ -143,8 +190,8 @@
           opts: C.opts('Weigh ' + sig(g) + ' g, put it in a ' + mL + ' mL volumetric flask, then add water up to the line and mix', [
             { h: 'Weigh ' + sig(g) + ' g and add it to ' + mL + ' mL of water', fb: 'Then the total volume would be MORE than ' + mL + ' mL. Molarity uses the volume of the whole solution, so fill up TO the line.' },
             { h: 'Weigh ' + sig(mol) + ' g, put it in a ' + mL + ' mL volumetric flask, then add water up to the line', fb: sig(mol) + ' is the MOLES. A balance weighs grams: multiply by the molar mass.' }]),
-          hint: 'Molarity is moles per liter of SOLUTION (solute + water together). Put the solid in first, then add water up to the mark.', why: 'Weigh <b>' + sig(g) + ' g</b>, then add water <b>up to the ' + mL + ' mL line</b>.' }],
-      done: '<div class="final">' + sig(g) + ' g ' + C.fmt(f) + ' → water up to ' + mL + ' mL</div><p class="labnote">The flask’s line marks exactly ' + mL + ' mL of solution.</p>'
+          hint: 'Molarity is moles per liter of SOLUTION (solute + water together). Put the solid in first, then add water up to the mark.', why: 'Weigh <b>' + sig(g) + ' g</b>, then add water <b>up to the ' + mL + ' mL line</b>.' + flaskPic(f, g, mL, Mo) }],
+      done: '<div class="final">' + sig(g) + ' g ' + C.fmt(f) + ' → water up to ' + mL + ' mL</div><p class="labnote">The flask’s line marks exactly ' + mL + ' mL of solution.</p>' + flaskPic(f, g, mL, Mo)
     };
   }
   /* ---------- ⚡ percent composition and empirical formula (Accel) ---------- */

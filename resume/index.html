@@ -121,6 +121,10 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .resume h2{font-family:var(--head-font);font-size:15px;line-height:1.28;font-weight:700;color:var(--accent);margin-bottom:9px;letter-spacing:.35px;break-after:avoid}
 .resume h3{font-size:1em;font-weight:700;line-height:1.35}
 .resume .ph{color:#aaa}
+.resume .avail{font-size:.9em;color:var(--muted);margin-top:4px}.resume[data-layout=centered] .avail{text-align:center}.resume[data-layout=split] .avail{grid-column:1/-1}
+.resume[data-layout=masthead]:not([data-divider]) .header .avail,.resume[data-layout=masthead][data-divider=default] .header .avail{color:#fff}
+.resume .letter{margin-top:6px;font-size:1.05em;line-height:1.55}.resume .letter p{margin:0 0 14px}.resume .letter mark{background:#ffe066}
+@media print{.resume .letter mark{background:none}}
 .resume .contact{font-size:.9em;line-height:1.55;color:var(--muted);display:flex;flex-wrap:wrap;gap:2px 9px;margin-top:10px;align-items:center}
 .resume .contact span+span:before{content:'·';margin-right:9px;color:var(--accent);font-weight:700}
 .resume .header{padding-bottom:20px;margin-bottom:23px;border-bottom:1px solid var(--accent)}
@@ -439,10 +443,12 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   }
   function dDefault() { return { layout: 'classic', accent: '#254d68', pair: 'classic-sans', head: 'Inter', body: 'Inter', size: '14', heading: 'default', divider: 'default', bullet: 'dot', spacing: 'default', bw: false, custom: { accent: false, font: false } }; }
   function fresh() {
-    return { v: 1, design: dDefault(), contact: { name: '', email: '', phone: '', city: '', link: '' }, summary: '',
+    return { v: 1, design: dDefault(), contact: { name: '', email: '', phone: '', city: '', link: '', avail: '' }, summary: '',
       order: DEF_ORDER.slice(), orderCustom: false, names: {},
       education: [blankItem('education')], experience: [], activities: [], volunteer: [], projects: [], skills: [{ group: 'Skills', items: '' }, { group: 'Languages', items: '' }], awards: [],
-      refs: { list: [] }, target: { kind: '', title: '', biz: '', posting: '', paid: '' }, evidence: {}, guide: { on: true, step: 0, str: [] } };
+      refs: { list: [] }, target: { kind: '', title: '', biz: '', posting: '', paid: '' }, evidence: {}, guide: { on: true, step: 0, str: [] },
+      letter: { job: '', co: '', mgr: '', why: '', ex: '', exWhat: '', text: '' }, after: { ty: { greet: '', job: '', co: '', when: 'today', topic: '' }, fu: { greet: '', job: '', co: '', date: '' } },
+      app: { pos: '', start: '', hours: '', why: '', grid: {}, school: '', grad: '', work: [blankJob()], refs: [{ name: '', rel: '', contact: '' }, { name: '', rel: '', contact: '' }] }, interview: {} };
   }
   function blankRef() { return { hon: '', first: '', last: '', job: '', org: '', rel: '', email: '', phone: '', status: 'not_asked', family: '', mail: { greet: '', mode: 'one', jobT: '', jobB: '', reason: '' } }; }
   function migrate(s) {
@@ -458,7 +464,8 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     delete r.style; delete r.font; delete r.color;
     r.target = Object.assign(fresh().target, s.target || {}); r.guide = Object.assign(fresh().guide, s.guide || {}); if (!r.guide.str) r.guide.str = [];
     if (old) r.guide.on = false;
-    r.names = r.names || {}; r.evidence = r.evidence || {};
+    r.names = r.names || {}; r.evidence = r.evidence || {}; var F = fresh();
+    r.contact = Object.assign(F.contact, s.contact || {}); r.letter = Object.assign(F.letter, s.letter || {}); r.after = { ty: Object.assign(F.after.ty, (s.after || {}).ty || {}), fu: Object.assign(F.after.fu, (s.after || {}).fu || {}) }; r.app = Object.assign(F.app, s.app || {}); r.interview = s.interview || {};
     ['experience', 'activities', 'volunteer', 'projects', 'awards', 'education'].forEach(function (k) { if (!Array.isArray(r[k])) r[k] = []; });
     DEF_ORDER.forEach(function (k) { if (r.order.indexOf(k) < 0) { var at = r.order.indexOf('skills'); r.order.splice(at < 0 ? r.order.length : at, 0, k); } });
     r.order = r.order.filter(function (k) { return DEF_ORDER.indexOf(k) >= 0; });
@@ -477,7 +484,10 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved && saved.v === 1) R = migrate(saved); } catch (e) {}
   var EX = null, PV = 'resume', GOPEN = '', SAYBTN = null;
   function D() { return EX || R; }
-  var saveT; function save() { if (EX) return; clearTimeout(saveT); saveT = setTimeout(function () { try { localStorage.setItem(KEY, JSON.stringify(R)); } catch (e) {} }, 250); }
+  var UNDO = [], LAST = JSON.stringify(R);
+  function flush() { var j = JSON.stringify(R); if (j !== LAST) { UNDO.push(LAST); if (UNDO.length > 20) UNDO.shift(); LAST = j; var u = $('#undo'); if (u) u.disabled = false; } try { localStorage.setItem(KEY, j); } catch (e) {} }
+  var saveT; function save() { if (EX) return; clearTimeout(saveT); saveT = setTimeout(flush, 600); }
+  function undo() { clearTimeout(saveT); var j = JSON.stringify(R); if (j !== LAST) { UNDO.push(LAST); LAST = j; } if (!UNDO.length) return; var prev = UNDO.pop(); R = migrate(JSON.parse(prev)); LAST = prev; try { localStorage.setItem(KEY, prev); } catch (e) {} all(); var u = $('#undo'); if (u) u.focus(); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function get(path) { return path.split('.').reduce(function (o, k) { return o == null ? o : o[k]; }, R); }
   function set(path, v) { var ks = path.split('.'), o = R; for (var i = 0; i < ks.length - 1; i++) o = o[ks[i]]; o[ks[ks.length - 1]] = v; }
@@ -590,17 +600,22 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   function contactFields() {
     return inp('Your full name', 'contact.name', 'Steven Harrington', 'The name you want employers to use. A nickname you go by is fine (first and last).') +
       '<div class="g2">' + inp('Email', 'contact.email', 'steven.harrington@example.com', 'Use a personal email with your name in it. Skip a school email (it may stop working after you graduate) and a work email from a job you have now (your boss may see it, and you lose it if you leave).', 'email') + inp('Phone (optional)', 'contact.phone', '(317) 555-0142', 'Make sure your voicemail message sounds polite.', 'tel') + '</div>' +
-      '<div class="g2">' + inp('City, State (optional)', 'contact.city', 'Hawkins, IN', 'City and state only. Never your street address.') + inp('Link (optional)', 'contact.link', 'linkedin.com/in/yourname', 'A LinkedIn page or portfolio. Leave blank if you don\'t have one.') + '</div>';
+      '<div class="g2">' + inp('City, State (optional)', 'contact.city', 'Hawkins, IN', 'City and state only. Never your street address.') + inp('Link (optional)', 'contact.link', 'linkedin.com/in/yourname', 'A LinkedIn page or portfolio. Leave blank if you don\'t have one.') + '</div>' +
+      inp('When can you work? (optional)', 'contact.avail', 'weekends and weekdays after 3:30 pm', 'Add this only if the job asks or it helps. It shows under your contact information as “Available …”.');
   }
   function modeBar() {
     var g = R.guide.on;
     return '<div class="card"><div class="modebar"><div class="seg" role="group" aria-label="How do you want to work?"><button data-mode="guide" class="' + (g ? 'on' : '') + '" aria-pressed="' + g + '">🧭 Step by step</button><button data-mode="form" class="' + (g ? '' : 'on') + '" aria-pressed="' + !g + '">📝 All the boxes</button></div>' +
       '<span class="hint" style="margin:0">Both fill in the same résumé.</span></div>' +
-      '<div class="btns" style="margin-top:10px"><span class="hint" style="margin:6px 4px 0 0">See an example:</span><button class="btn sm" data-ex="steve">👀 Steve (has jobs)</button><button class="btn sm" data-ex="rory">👀 Rory (no paid job yet)</button></div></div>';
+      '<div class="btns" style="margin-top:10px"><span class="hint" style="margin:6px 4px 0 0">See an example:</span><button class="btn sm" data-ex="steve">👀 Steve (has jobs)</button><button class="btn sm" data-ex="rory">👀 Rory (no paid job yet)</button></div>' +
+      '<div class="btns" style="margin-top:6px"><span class="hint" style="margin:6px 4px 0 0">More tools:</span>' + [['letter', '✉️ Cover letter'], ['after', '📬 After you apply'], ['app', '📝 Practice application'], ['interview', '🎤 Interview practice']].map(function (t) { return '<button class="btn sm' + (TOOL === t[0] ? ' main' : '') + '" data-tool="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="btns" style="margin-top:6px;align-items:center"><button class="btn sm" id="undo"' + (UNDO.length ? '' : ' disabled') + ' title="Undo (Ctrl+Z)">↩ Undo</button>' +
+      '<details class="help" style="margin:0"><summary>🎤 Type with your voice</summary><ul><li><b>Chromebook:</b> turn it on once in Settings › Accessibility › Keyboard and text input › Dictation. Then click in a box, press <b>Search + D</b> (or the 🎤 at the bottom of the screen) and talk.</li><li><b>Mac:</b> press the <b>Fn</b> key twice (or the 🎤 key). <b>Windows:</b> press <b>Windows + H</b>.</li><li>Say “period” and “comma” for punctuation. Always read it over: voice typing makes mistakes.</li></ul></details></div></div>';
   }
   function renderForm() {
     if (EX) { $('#left').innerHTML = exampleCard(); return; }
     var h = modeBar();
+    if (TOOL) { $('#left').innerHTML = h + toolHtml(); if (TOOL === 'after') afterPreview(); return; }
     if (R.guide.on) { $('#left').innerHTML = h + guideHtml(); return; }
     h += '<div class="card"><h2>👤 About you</h2>' + contactFields() + '</div>';
     h += '<div class="card" id="sec_summary"><div class="shead"><h2>✍️ ' + esc(secName(R, 'summary')) + ' (optional)</h2><select class="in" style="width:auto;padding:5px 8px;font-size:14px" data-rename="summary" aria-label="Heading name">' + SECS.summary.names.map(function (o) { return '<option' + (secName(R, 'summary') === o ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select></div>' + area('One or two sentences', 'summary', 'High school student seeking a part-time customer service position. Strengths include teamwork and reliability.', 'What job you want and two strengths you can back up. Skip “I”. The step-by-step mode can suggest a few.') + '</div>';
@@ -803,7 +818,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   }
   function headerHtml(c) {
     var parts = [c.city, c.phone && phoneFmt(c.phone), c.email, c.link].filter(nonEmpty);
-    return '<div class="header"><h1>' + (esc(c.name.trim()) || '<span class="ph">Your Name</span>') + '</h1>' + (parts.length ? '<div class="contact">' + parts.map(function (p) { return '<span>' + esc(p.trim()) + '</span>'; }).join('') + '</div>' : '') + '</div>';
+    return '<div class="header"><h1>' + (esc(c.name.trim()) || '<span class="ph">Your Name</span>') + '</h1>' + (parts.length ? '<div class="contact">' + parts.map(function (p) { return '<span>' + esc(p.trim()) + '</span>'; }).join('') + '</div>' : '') + (nonEmpty(c.avail) ? '<p class="avail">' + esc(/^avail/i.test(c.avail.trim()) ? c.avail.trim() : 'Available ' + c.avail.trim()) + '</p>' : '') + '</div>';
   }
   function entry(title, date, sub, extra, bullets) {
     return '<div class="entry"><div class="entry-line"><h3>' + title + '</h3>' + (date ? '<span class="date">' + esc(date) + '</span>' : '') + '</div>' + (sub ? '<p class="sub">' + sub + '</p>' : '') + (extra || '') + (bullets && bullets.length ? '<ul>' + bullets.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') + '</div>';
@@ -844,9 +859,12 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   function renderPaper() {
     var d = D(), refsN = readyRefs(d).length;
     if (PV === 'refs' && !d.refs.list.length && !EX) PV = 'resume';
-    $('#pvs').innerHTML = (PV === 'refs' ? refsSheetHtml(d) : paperHtml(d)).replace('<div class="resume"', '<div class="resume" id="paper"');
-    $('#pvtitle').textContent = EX ? 'Example: ' + d.contact.name : PV === 'refs' ? 'Your reference sheet' : 'Your résumé';
-    $('#pvtabs').innerHTML = (d.refs.list.length || EX) ? '<button class="chip sm' + (PV === 'resume' ? ' on' : '') + '" data-pv="resume">Résumé</button><button class="chip sm' + (PV === 'refs' ? ' on' : '') + '" data-pv="refs">Reference sheet (' + refsN + ')</button>' : '';
+    var hasLetter = EX ? !!d.letter.job : (TOOL === 'letter' || !!(d.letter.job || d.letter.why || d.letter.text));
+    if (PV === 'letter' && !hasLetter) PV = 'resume';
+    $('#pvs').innerHTML = (PV === 'refs' ? refsSheetHtml(d) : PV === 'letter' ? letterHtml(d) : paperHtml(d)).replace('<div class="resume"', '<div class="resume" id="paper"');
+    $('#pvtitle').textContent = EX ? 'Example: ' + d.contact.name : PV === 'refs' ? 'Your reference sheet' : PV === 'letter' ? 'Your cover letter' : 'Your résumé';
+    var tabs = [['resume', 'Résumé']]; if (d.refs.list.length || EX) tabs.push(['refs', 'Reference sheet (' + refsN + ')']); if (hasLetter) tabs.push(['letter', 'Cover letter']);
+    $('#pvtabs').innerHTML = tabs.length > 1 ? tabs.map(function (t) { return '<button class="chip sm' + (PV === t[0] ? ' on' : '') + '" data-pv="' + t[0] + '">' + t[1] + '</button>'; }).join('') : '';
     $('#outbtns').innerHTML = '<button class="btn main" data-print="' + PV + '">🖨️ Print or save as PDF</button><button class="btn" data-word="' + PV + '">📄 Download Word file</button>';
     fitPreview(); checks();
   }
@@ -957,6 +975,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     r.activities = [{ title: 'Informal Youth Support', org: 'Hawkins community (unpaid)', city: '', start: { m: '', y: '1984' }, end: { m: '', y: '' }, now: true, type: 'activity', bullets: 'Look out for younger friends and help them solve problems as a group' }];
     r.order = ['experience', 'education', 'activities', 'volunteer', 'projects', 'skills', 'awards'];
     r.skills = [{ group: 'Skills', items: 'Customer service, Teamwork, Communication, Problem-solving, Adaptability' }];
+    r.letter = { job: 'Customer Service Associate', co: 'Melvald’s General Store', mgr: '', why: 'I enjoy helping customers and I like working on a team', ex: 'experience.0', exWhat: 'help customers find movies and answer their rental questions every shift', text: '', date: 'April 14, 1986' };
     r.refs = { list: [
       Object.assign(blankRef(), { first: 'Robin', last: 'Buckley', job: 'Video Rental Associate', org: 'Family Video', rel: 'Coworker at Family Video and Scoops Ahoy', email: 'robin.buckley@example.com', phone: '3175550143', status: 'approved', family: 'no' }),
       Object.assign(blankRef(), { hon: 'Ms.', first: 'Joyce', last: 'Byers', job: 'Community reference', org: 'Hawkins community', rel: 'An adult in town who knows Steve (made up for this example)', email: 'joyce.byers@example.com', phone: '3175550144', status: 'approved', family: 'no' })] };
@@ -972,6 +991,8 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
       { title: 'Student Council Vice President', org: 'Chilton Preparatory School', city: '', start: { m: 'Fall', y: '2002' }, end: { m: '', y: '' }, now: true, type: 'activity', bullets: 'Plan school events with the student council president\nShare student ideas with school leaders' }];
     r.order = ['education', 'activities', 'experience', 'volunteer', 'projects', 'skills', 'awards'];
     r.skills = [{ group: 'Skills', items: 'Writing, Editing, Research, Organization, Time management, Meeting deadlines' }];
+    r.contact.avail = 'weekends and weekdays after 4:00 pm';
+    r.letter = { job: 'Bookseller', co: 'Stars Hollow Books', mgr: '', why: 'I love reading and I would enjoy helping customers find their next favorite book', ex: 'activities.0', exWhat: 'edit articles and plan each issue with a team while meeting weekly deadlines', text: '', date: 'March 10, 2003' };
     return r;
   }
   function exampleCard() {
@@ -983,15 +1004,182 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
       '<div class="btns"><button class="btn main" data-ex="">← Back to my résumé</button><button class="btn" data-ex="' + (s ? 'rory' : 'steve') + '">See ' + (s ? 'Rory' : 'Steve') + ' instead</button></div></div>';
   }
 
+  // ---------------- more tools: cover letter, after you apply, practice application, interview practice ----------------
+  var TOOL = '';
+  var BL = '__________';
+  function lc1(s) { s = String(s || '').trim(); return /^[A-Z][a-z]/.test(s) && !/^I\b/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s; }
+  function noDot(s) { return String(s || '').trim().replace(/[.!\s]+$/, ''); }
+  function entryByKey(d, key) { if (!key) return null; var p = key.split('.'); return (d[p[0]] || [])[+p[1]] || null; }
+  function topSkills(d) { var s = (d.guide && d.guide.str && d.guide.str.length >= 2) ? d.guide.str.slice(0, 2) : []; if (s.length < 2) { var g = d.skills.filter(function (k) { return /^skills?$/i.test(k.group.trim()) || !k.group.trim(); })[0]; s = g ? g.items.split(',').map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 2) : []; } return s.map(function (x) { return x.toLowerCase(); }); }
+  function letterParas(d) {
+    var L = d.letter || {}, c = d.contact;
+    if (L.text && L.text.trim()) return L.text.trim().split(/\n\s*\n/);
+    var job = (L.job || '').trim(), co = (L.co || '').trim(), why = noDot(L.why), ex = entryByKey(d, L.ex), sk = topSkills(d), av = noDot(c.avail).replace(/^available\s+/i, '');
+    var p = [L.date || new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }), 'Dear ' + ((L.mgr || '').trim() || 'Hiring Manager') + ','];
+    p.push('I am writing to apply for the ' + (job || BL) + ' position at ' + (co || BL) + '. I am interested in this job because ' + (why ? lc1(why) : BL) + '.');
+    var mid = '';
+    if (ex) { var t = (ex.title || '').trim() || 'member'; mid = 'As ' + an(t) + ' ' + t + ((ex.org || '').trim() && ex.org.trim() !== 'Self-employed' ? ' with ' + ex.org.trim() : '') + ', I ' + (noDot(L.exWhat) ? lc1(noDot(L.exWhat)) : BL) + '.'; }
+    else mid = 'In school and in my activities, I ' + (noDot(L.exWhat) ? lc1(noDot(L.exWhat)) : BL) + '.';
+    if (sk.length === 2) mid += ' I would bring ' + sk[0] + ' and ' + sk[1] + ' to your team.';
+    p.push(mid);
+    p.push((av ? 'I am available ' + av + '. ' : '') + 'I would welcome the chance to talk with you about how I can help at ' + (co || 'your business') + '. Thank you for your time and consideration.');
+    p.push('Sincerely,\n' + (c.name.trim() || BL));
+    return p;
+  }
+  function letterHtml(d) {
+    return resumeOpen(R.design, d.sample, true) + headerHtml(d.contact) + '<div class="letter">' + letterParas(d).map(function (x) { return '<p>' + esc(x).replace(/\n/g, '<br>').replace(/_{10}/g, '<mark>__________</mark>') + '</p>'; }).join('') + '</div>' +
+      (d.sample ? '<p class="sample-footer">Fictional classroom example. Contact details are invented.</p>' : '') + '</div>';
+  }
+  function letterHasBlanks(d) { return letterParas(d).join('\n').indexOf(BL) >= 0; }
+  var WHY_STARTERS = ['I enjoy helping people and want to learn customer service', 'I shop here and I like how friendly and organized the staff is', 'I want to learn how a business works from the inside'];
+  function toolLetter() {
+    var L = R.letter, es = allEntries().filter(function (o) { return (o.it.title || '').trim() || (o.it.org || '').trim(); });
+    var h = '<div class="card" id="tool"><div class="shead"><h2 id="tq">✉️ Cover letter</h2>' + sayBtn('tsay') + '<button class="btn sm quiet" data-tool="">← Back</button></div>' +
+      '<div id="tsay"><p class="why">A cover letter is a short letter you send with your résumé. It says which job you want, why, and one real example of what you can do. Keep it to one page.</p></div>' +
+      '<div class="g2">' + inp('Which job?', 'letter.job', 'Cashier') + inp('Which business?', 'letter.co', 'Jewel-Osco') + '</div>' +
+      inp('Hiring manager’s name (only if you know it)', 'letter.mgr', 'Ms. Patel', 'Check the job posting, or call and ask. Never guess. If you don’t know, it says “Dear Hiring Manager”.') +
+      area('Why do you want this job?', 'letter.why', 'I enjoy helping people and want to learn customer service', 'One true sentence. It finishes “I am interested in this job because…”.', '<div class="chips" style="margin-top:6px">' + WHY_STARTERS.map(function (w, i) { return '<button class="chip sm" data-why="' + i + '">' + esc(w) + '</button>'; }).join('') + '</div>') +
+      '<div class="f"><label for="i_letter.ex">Pick one real example from your résumé</label><select class="in" id="i_letter.ex" data-p="letter.ex"><option value="">(School and activities in general)</option>' + es.map(function (o) { var k = o.sec + '.' + o.i; return '<option value="' + k + '"' + (L.ex === k ? ' selected' : '') + '>' + esc(o.it.title + (o.it.org ? ', ' + o.it.org : '')) + '</option>'; }).join('') + '</select></div>' +
+      inp('What did you do there that fits this job?', 'letter.exWhat', 'helped customers find what they needed and kept the shelves organized', 'It finishes “…, I ______.” Start with an action word. Only true things.') +
+      inp('When are you available? (optional)', 'contact.avail', 'weekends and weekdays after 3:30 pm', 'This also shows on your résumé, under your contact information.') +
+      '<div class="info">Your letter builds itself in the <b>Cover letter</b> tab on the right. Yellow blanks still need an answer.</div>' +
+      '<div class="btns">' + (L.text ? '<button class="btn" data-lrebuild="1">↺ Rebuild from my answers</button>' : '<button class="btn" data-ledit="1">✏️ Change the wording myself</button>') + '<button class="btn" data-print="letter">🖨️ Print or save as PDF</button><button class="btn" data-word="letter">📄 Word file</button><button class="btn" id="lcopy">📋 Copy the text</button></div>' +
+      (L.text ? area('Your letter (change anything; leave a blank line between paragraphs)', 'letter.text', '', 'Changing your answers above won’t change this anymore. Press “Rebuild from my answers” to start over from them.') : '') +
+      '<div id="lmsg"></div></div>';
+    return h;
+  }
+  // after you apply
+  function afterText(kind) {
+    var A = R.after[kind], c = R.contact, g = A.greet.trim() || BL, job = A.job.trim() || BL, co = A.co.trim() || BL, sign = '\n\nSincerely,\n' + (c.name.trim() || BL) + (c.phone.trim() ? '\n' + phoneFmt(c.phone) : '');
+    if (kind === 'ty') return 'Dear ' + g + ',\n\nThank you for taking the time to meet with me ' + (A.when || 'today') + ' about the ' + job + ' position at ' + co + '. I enjoyed talking with you about ' + (noDot(A.topic) || BL) + '.\n\nI am excited about the chance to join your team. Please let me know if you need anything else from me.' + sign;
+    return 'Dear ' + g + ',\n\nI applied for the ' + job + ' position at ' + co + ' on ' + (noDot(A.date) || BL) + '. I wanted to make sure you received my application and to say that I am still very interested in the job.\n\nPlease let me know if you need any more information from me. Thank you for your time.' + sign;
+  }
+  var AFTER_SUBJ = { ty: 'Thank you for the interview', fu: 'Following up on my application' };
+  function afterBox(kind) {
+    var p = 'after.' + kind, A = R.after[kind];
+    var h = '<div class="entry"><h3>' + (kind === 'ty' ? '🙏 Thank-you email (send it the same day or the next day)' : '🔁 Checking-in email (about a week after you apply)') + '</h3>' +
+      '<div class="g3">' + inp('Greeting', p + '.greet', kind === 'ty' ? 'Ms. Patel' : 'Hiring Manager', kind === 'ty' ? 'The person who interviewed you.' : 'Use their name if you know it.') + inp('Job', p + '.job', 'Cashier') + inp('Business', p + '.co', 'Jewel-Osco') + '</div>';
+    if (kind === 'ty') h += '<div class="f"><span class="flab">When was the interview?</span><div class="chips">' + ['today', 'yesterday'].map(function (w) { return '<button class="chip sm' + ((A.when || 'today') === w ? ' on' : '') + '" data-awhen="' + w + '">' + w + '</button>'; }).join('') + '</div></div>' + inp('One thing you talked about', p + '.topic', 'the summer schedule and training for new cashiers', 'It finishes “I enjoyed talking with you about…”.');
+    else h += inp('When did you apply?', p + '.date', 'Monday, March 2', 'The day you sent your application.');
+    h += '<div class="mail" id="am_' + kind + '"></div><div class="btns"><button class="btn main" data-acopy="' + kind + '">📋 Copy the email</button><button class="btn" data-asubj="' + kind + '">📋 Copy the subject: “' + AFTER_SUBJ[kind] + '”</button></div><div id="amsg_' + kind + '"></div></div>';
+    return h;
+  }
+  function afterPreview() { ['ty', 'fu'].forEach(function (k) { var el = $('#am_' + k); if (!el) return; var t = afterText(k), n = (t.match(/_{10}/g) || []).length; el.innerHTML = esc(t).replace(/_{10}/g, '<mark>__________</mark>'); var b = $('[data-acopy="' + k + '"]'); if (b) b.disabled = n > 0; var m = $('#amsg_' + k); if (m && !/Copied/.test(m.textContent)) m.innerHTML = n ? '<div class="tip">Fill in the ' + n + ' yellow blank' + (n > 1 ? 's' : '') + ' before you copy it.</div>' : ''; }); }
+  // practice application
+  var DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], SLOTS = [['m', 'Morning'], ['a', 'Afternoon'], ['e', 'Evening']];
+  function blankJob() { return { emp: '', title: '', start: '', end: '', duties: '', leave: '' }; }
+  function toolApp() {
+    var A = R.app, c = R.contact;
+    var h = '<div class="card" id="tool"><div class="shead"><h2 id="tq">📝 Practice job application</h2><button class="btn sm quiet" data-tool="">← Back</button></div>' +
+      '<div class="rule"><b>PRACTICE ONLY.</b> Main Street Market is a made-up store. Nothing here is sent anywhere. Many first jobs use an online form like this instead of (or along with) a résumé. Your résumé and reference sheet are where the answers come from.</div>' +
+      '<div class="info">Real applications may ask for your Social Security number, your date of birth or a work permit. Only type those on the company’s real website, never on a practice page. This form doesn’t ask for them.</div>' +
+      '<h3 style="margin-top:14px">1. About you</h3><div class="hint">From your résumé: <b>' + esc(c.name || '(no name yet)') + '</b> · ' + esc([c.email, c.phone && phoneFmt(c.phone), c.city].filter(nonEmpty).join(' · ') || 'no contact info yet') + '. Change these in your résumé.</div>' +
+      '<h3 style="margin-top:14px">2. The job</h3><div class="g3">' + inp('Position you want', 'app.pos', 'Cashier') + inp('Date you can start', 'app.start', 'June 1') + inp('Hours you want each week', 'app.hours', '15 to 20') + '</div>' +
+      '<div class="f"><span class="flab">When can you work? (tick every time you could work)</span><div style="overflow-x:auto"><table style="border-collapse:collapse;font-size:14px"><tr><th></th>' + DAYS.map(function (d) { return '<th style="padding:4px 6px">' + d + '</th>'; }).join('') + '</tr>' + SLOTS.map(function (s) { return '<tr><th style="text-align:left;padding:4px 6px">' + s[1] + '</th>' + DAYS.map(function (d) { var k = d + s[0]; return '<td style="text-align:center;padding:4px"><input type="checkbox" data-grid="' + k + '" aria-label="' + d + ' ' + s[1] + '"' + (A.grid[k] ? ' checked' : '') + ' style="width:20px;height:20px"></td>'; }).join('') + '</tr>'; }).join('') + '</table></div><div class="hint">Be honest. Leave off times you have school, practice or rehearsal.</div></div>' +
+      area('Why do you want to work at Main Street Market?', 'app.why', 'I like helping people, and I want to learn how a store runs.', 'Two or three complete sentences. A one-word answer looks like you don’t care.') +
+      '<h3 style="margin-top:14px">3. School</h3><div class="btns" style="margin-top:4px"><button class="btn sm" data-appfill="school">⬇️ Copy from my résumé</button></div><div class="g2">' + inp('School', 'app.school', 'Lyons Township High School') + inp('Graduation (expected)', 'app.grad', 'May 2028') + '</div>' +
+      '<h3 style="margin-top:14px">4. Work history</h3><div class="btns" style="margin-top:4px"><button class="btn sm" data-appfill="work">⬇️ Copy from my résumé</button></div><div class="hint">No jobs yet? Babysitting, volunteering and lawn mowing can go here. Some forms have a box that says “I have no work history”, and that’s okay to tick.</div>' +
+      A.work.map(function (w, i) { var p = 'app.work.' + i; return '<div class="entry"><div class="g2">' + inp('Employer', p + '.emp', 'Self-employed') + inp('Job title', p + '.title', 'Babysitter') + '</div><div class="g2">' + inp('Started', p + '.start', 'June 2025') + inp('Ended', p + '.end', 'Present') + '</div>' + inp('What you did', p + '.duties', 'Supervised children; planned activities') + inp('Why did you leave?', p + '.leave', 'Still working there', 'Stay positive and short: “Seasonal job ended”, “Left to focus on school”, “Still working there”.') + '</div>'; }).join('') +
+      '<div class="btns"><button class="btn sm" data-appadd="work">➕ Add a job</button></div>' +
+      '<h3 style="margin-top:14px">5. References</h3><div class="btns" style="margin-top:4px"><button class="btn sm" data-appfill="refs">⬇️ Copy from my reference sheet</button></div>' +
+      A.refs.map(function (r, i) { var p = 'app.refs.' + i; return '<div class="entry"><div class="g3">' + inp('Name', p + '.name', 'Ms. Dana Taylor') + inp('How they know you', p + '.rel', 'Biology teacher') + inp('Phone or email', p + '.contact', '(708) 555-0199') + '</div></div>'; }).join('') +
+      '<div class="btns"><button class="btn sm" data-appadd="refs">➕ Add a reference</button></div>' +
+      '<div class="btns" style="margin-top:16px"><button class="btn main" id="appcheck">🔍 How does my application look?</button><button class="btn quiet" id="appclear">Clear this practice form</button></div><div id="appres"></div></div>';
+    return h;
+  }
+  function appCheck() {
+    var A = R.app, c = R.contact, out = [], ok = [];
+    if (!c.name.trim() || (!c.email.trim() && !c.phone.trim())) out.push('Your name and a way to reach you are missing. Add them to your résumé.');
+    var ce = checkItems().out.filter(function (x) { return /email/i.test(x); }); out = out.concat(ce);
+    if (!A.pos.trim()) out.push('Say which position you want. “Anything” makes it harder to place you.'); else ok.push('Position filled in');
+    var n = Object.keys(A.grid).filter(function (k) { return A.grid[k]; }).length;
+    if (!n) out.push('Tick the times you can work. A blank schedule is the most common reason a manager skips an application.'); else if (n < 4) out.push('Only ' + n + ' time' + (n > 1 ? 's' : '') + ' ticked. That’s okay if it’s true, but more open times make you easier to schedule.'); else ok.push('Availability filled in');
+    var w = A.why.trim().split(/\s+/).filter(Boolean).length;
+    if (w < 8) out.push('Write more for “Why do you want to work here?”. Two or three full sentences.'); else ok.push('“Why” answer is a good length');
+    if (/\b(money|cash|bored|parents? made|have to)\b/i.test(A.why)) out.push('“Why” answer: everyone wants money. Say what you like about the job or the store instead.');
+    if (!A.school.trim()) out.push('Add your school.');
+    A.work.forEach(function (j) { if (/\b(fired|hated|quit|boss was|drama|mean|boring)\b/i.test(j.leave)) out.push('“Why did you leave?” for ' + (j.emp || 'a job') + ': keep it positive and short, like “Left to focus on school”.'); if ((j.emp || j.title) && !j.duties.trim()) out.push('Add what you did at ' + (j.emp || j.title) + '.'); });
+    var refs = A.refs.filter(function (r) { return r.name.trim(); });
+    if (refs.length < 2) out.push('Add 2 references who said yes. Your reference sheet has them.'); else ok.push(refs.length + ' references');
+    if (refs.some(function (r) { return !r.contact.trim(); })) out.push('Every reference needs a phone number or email.');
+    $('#appres').innerHTML = '<ul class="checks" style="margin-top:10px">' + out.map(function (x) { return '<li>⚠️ ' + esc(x) + '</li>'; }).join('') + ok.map(function (x) { return '<li>✅ ' + esc(x) + '</li>'; }).join('') + (out.length ? '' : '<li>✅ A manager would see a complete, careful application. Nice work.</li>') + '</ul>';
+  }
+  function appFill(what) {
+    var A = R.app;
+    if (what === 'school') { var e = R.education[0] || {}; A.school = e.school || ''; A.grad = (e.done === true ? '' : 'Expected ') + dstr(e.grad || {}); if (!dstr(e.grad || {})) A.grad = ''; }
+    if (what === 'work') { var es = allEntries().filter(function (o) { return o.sec === 'experience' || o.sec === 'volunteer'; }).slice(0, 3); if (!es.length) { alert('Your résumé doesn’t have any jobs or volunteer work yet. That’s okay: leave this blank, or add babysitting or volunteering to your résumé first.'); return; } A.work = es.map(function (o) { var it = o.it; return { emp: it.org || '', title: it.title + (o.sec === 'volunteer' && !/volunteer/i.test(it.title) ? ' (volunteer)' : ''), start: dstr(it.start), end: it.now ? 'Present' : dstr(it.end), duties: lines(it.bullets).slice(0, 2).join('; '), leave: it.now ? 'Still working there' : '' }; }); }
+    if (what === 'refs') { var rs = readyRefs(R); if (!rs.length) { alert('No one on your reference sheet has said yes yet. Ask first, then mark them “Said yes” in References.'); return; } A.refs = rs.slice(0, 3).map(function (r) { return { name: refName(r), rel: r.rel, contact: r.phone ? phoneFmt(r.phone) : r.email }; }); }
+    save(); renderForm();
+  }
+  // interview practice
+  var IQ = [
+    ['Tell me about yourself.', 'self', 'Keep it to 30 to 60 seconds: your grade and school, one or two things you do, and why you want this job. Not your whole life story.'],
+    ['Why do you want to work here?', 'why', 'Say something real about this business: you shop there, you like how it’s run, or the job fits what you want to learn.'],
+    ['Why should we hire you?', 'strength', 'Give two strengths and a quick example of each.'],
+    ['What are your strengths?', 'strength', 'Pick strengths that fit the job, and be ready with an example.'],
+    ['What is something you are working to improve?', 'improve', 'Pick something real but not a deal-breaker, and say what you are doing about it. “I’m working on speaking up in groups, so I joined…”.'],
+    ['Tell me about a time you worked on a team.', 'team', 'Tell it like a mini-story: what was happening, what you did, and how it turned out.'],
+    ['Tell me about a time you solved a problem.', 'any', 'Small problems count: a missing supply, a schedule mix-up, a kid who wouldn’t go to bed.'],
+    ['How would you handle an upset customer?', 'customer', 'Listen, stay calm, apologize, and fix it or get a manager. Give an example if you have one.'],
+    ['What is your availability?', 'avail', 'Be honest. Mention school, sports or rehearsals now, not after you’re hired.'],
+    ['How do you balance school and other things?', 'any', 'Talk about a planner, a routine, or a time you managed a busy week.'],
+    ['Where do you see yourself in a year?', 'future', 'Connect it to this job: learning new skills, earning more responsibility, or saving for something.'],
+    ['Do you have any questions for us?', 'ask', 'Always ask at least one: “What does a typical shift look like?”, “What do you like about working here?”, “When will you decide?”']
+  ];
+  function iqIdeas(kind) {
+    var e = R.education[0] || {}, es = allEntries().filter(function (o) { return (o.it.title || '').trim(); }), sk = skillList(), out = [];
+    var nm = function (o) { return o.it.title + (o.it.org && o.it.org !== 'Self-employed' ? ' at ' + o.it.org : ''); };
+    if (kind === 'self') { if (e.school) out.push('your school: ' + e.school); if (es[0]) out.push(nm(es[0])); if (sk.length) out.push('strengths like ' + sk.slice(0, 2).join(' and ').toLowerCase()); }
+    if (kind === 'why' && (R.target.biz || R.letter.co)) out.push('what you like about ' + (R.target.biz || R.letter.co));
+    if (kind === 'why' && R.letter.why) out.push('your cover letter says: “' + R.letter.why + '”');
+    if (kind === 'strength') sk.slice(0, 4).forEach(function (s) { out.push(s + (R.evidence[s] ? ' (your example: ' + R.evidence[s] + ')' : '')); });
+    if (kind === 'team') es.filter(function (o) { return o.sec === 'activities' || /team|cast|crew|volunteer/i.test(o.it.title + ' ' + o.it.bullets); }).slice(0, 3).forEach(function (o) { out.push(nm(o)); });
+    if (kind === 'customer') es.filter(function (o) { return o.sec === 'experience' || o.sec === 'volunteer'; }).slice(0, 3).forEach(function (o) { out.push(nm(o)); });
+    if (kind === 'any') es.slice(0, 3).forEach(function (o) { out.push(nm(o)); });
+    if (kind === 'avail' && R.contact.avail) out.push('your résumé says: “' + R.contact.avail + '”');
+    return out;
+  }
+  var QUIZ = { on: false, i: -1, t0: 0, timer: 0 };
+  function toolInterview() {
+    var h = '<div class="card" id="tool"><div class="shead"><h2 id="tq">🎤 Interview practice</h2><button class="btn sm quiet" data-tool="">← Back</button></div>' +
+      '<div id="tsay"><p class="why">Plan what you would say for each question. Then press <b>Quiz me</b>: it reads a question aloud, and you answer out loud like it’s the real interview. Your notes stay in this browser and never print.</p></div>' + sayBtn('tsay') +
+      '<details class="help"><summary>Interview day tips</summary><ul><li>Arrive 10 minutes early. Know who to ask for.</li><li>Dress one step nicer than the job’s uniform. Clean and neat matters most.</li><li>Phone off and put away.</li><li>Smile, make eye contact, and shake hands if they offer.</li><li>For “tell me about a time” questions: what happened, what you did, how it turned out.</li><li>Send a thank-you email the same day (see “After you apply”).</li></ul></details>' +
+      '<div class="btns"><button class="btn main" id="quiz">🎲 Quiz me</button></div><div id="quizbox"></div>';
+    IQ.forEach(function (q, i) {
+      var ideas = iqIdeas(q[1]);
+      h += '<div class="entry"><div class="shead"><b id="iq' + i + '" style="font-size:16px">' + (i + 1) + '. ' + esc(q[0]) + '</b>' + sayBtn('iq' + i, 'Hear it') + '</div><div class="hint">💡 ' + esc(q[2]) + '</div>' +
+        (ideas.length ? '<div class="hint" style="color:var(--goodink)">From your résumé, you could mention: ' + ideas.map(esc).join('; ') + '</div>' : '') +
+        '<textarea class="in" style="min-height:64px;margin-top:6px" data-iq="' + i + '" aria-label="Your notes for question ' + (i + 1) + '" placeholder="A few words to remind you what to say">' + esc(R.interview[i] || '') + '</textarea></div>';
+    });
+    return h + '</div>';
+  }
+  function quizNext() {
+    var i; do { i = Math.floor(Math.random() * IQ.length); } while (IQ.length > 1 && i === QUIZ.i); QUIZ.i = i; QUIZ.t0 = Date.now(); clearInterval(QUIZ.timer);
+    $('#quizbox').innerHTML = '<div class="entry" style="border-color:var(--yellow)"><div class="lab">Answer out loud</div><div style="font-size:22px;font-weight:800" id="qq">' + esc(IQ[i][0]) + '</div><div class="hint" id="qt">0:00</div><div class="hint">Aim for about 30 to 60 seconds.</div><div class="btns"><button class="btn" id="qnext">Next question →</button><button class="btn quiet" id="qstop">Stop</button><button class="btn quiet" id="qnotes">See my notes for this one</button></div></div>';
+    QUIZ.timer = setInterval(function () { var s = Math.round((Date.now() - QUIZ.t0) / 1000), el = $('#qt'); if (!el) { clearInterval(QUIZ.timer); return; } el.textContent = Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2) + (s > 90 ? '  (a little long; try to wrap up)' : ''); }, 500);
+    if ('speechSynthesis' in window) { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(IQ[i][0]); u.rate = 0.95; u.lang = 'en-US'; speechSynthesis.speak(u); }
+  }
+  function toolAfter() {
+    return '<div class="card" id="tool"><div class="shead"><h2 id="tq">📬 After you apply</h2><button class="btn sm quiet" data-tool="">← Back</button></div>' +
+      '<p class="why">Two short emails that make you look professional. Fill in the blanks, copy it, and send it from your own email. Nothing is sent from here.</p>' +
+      '<ul class="qlist"><li>Send the thank-you the same day as the interview, or the next day.</li><li>Wait about a week before checking in. Check in once, maybe twice, never every day.</li><li>Calling the store is fine too. Ask for the manager at a quiet time, not lunch rush.</li></ul>' +
+      afterBox('ty') + afterBox('fu') +
+      '<div class="entry"><h3>📝 Practice job application</h3><p class="hint">Fill in a pretend online application with your résumé next to you.</p><div class="btns"><button class="btn" data-tool="app">Open the practice application</button></div></div></div>';
+  }
+  function toolHtml() { return TOOL === 'letter' ? toolLetter() : TOOL === 'after' ? toolAfter() : TOOL === 'app' ? toolApp() : TOOL === 'interview' ? toolInterview() : ''; }
+
   // ---------------- events ----------------
   function refreshRefStatus() { R.refs.list.forEach(function (r, i) { var el = $('#rs' + i), nm = $('#rn' + i); if (el) el.innerHTML = refStatusHtml(r); if (nm) nm.textContent = refName(r); }); var s = $('#rsum'); if (s) s.innerHTML = refSummary(); }
   document.addEventListener('input', function (e) {
     var t = e.target, p = t.dataset && t.dataset.p;
     if (t.dataset && t.dataset.ev) { R.evidence[t.dataset.ev] = t.value; save(); return; }
+    if (t.dataset && t.dataset.iq != null) { R.interview[t.dataset.iq] = t.value; save(); return; }
     if (!p) return;
     var v = t.value; if (/\.done$/.test(p)) v = v === 'true';
     set(p, v); save();
     if (/\.mail\./.test(p)) { mailPreview(); return; }
+    if (/^after\./.test(p)) { afterPreview(); return; }
+    if (/^app\./.test(p)) return;
     renderPaper();
     if (/^refs\.|^contact\.name/.test(p)) refreshRefStatus();
     var m = p.match(/^(experience|activities|volunteer|projects)\.(\d+)\.bullets$/); if (m) { var it = R[m[1]][+m[2]], hb = $('[data-hints="' + m[1] + '.' + m[2] + '"]'); if (hb) hb.innerHTML = bulletHints(it.bullets, it.now); }
@@ -1013,6 +1201,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
       var lg = langGroup(), parts = lg.items.split(',').map(function (s) { return s.trim(); }).filter(function (s) { return s && !/^American Sign Language/i.test(s); });
       if (t.value) parts.push('American Sign Language (' + t.value + ')'); lg.items = parts.join(', '); save(); all(); return;
     }
+    if (t.dataset.grid) { R.app.grid[t.dataset.grid] = t.checked; save(); return; }
     if (t.dataset.rename) { R.names[t.dataset.rename] = t.value === SECS[t.dataset.rename].name ? '' : t.value; save(); all(); return; }
     if (t.dataset.dz) {
       var k = t.dataset.dz; R.design[k] = t.value;
@@ -1020,11 +1209,34 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
       save(); loadFonts(R.design).then(function () { renderLook(); renderPaper(); }); return;
     }
     if (t.id === 'ccolor') { var c = t.value, fixed = contrast(c) < 4.5 ? darken(c) : c; R.design.accent = fixed; R.design.bw = false; R.design.custom.accent = true; save(); renderLook(); renderPaper(); if (fixed !== c) $('#cmsg').innerHTML = '<div class="hint">That color was too light to read on white, so we darkened it a little.</div>'; return; }
-    if (t.id === 'open') { var fl = t.files[0]; if (!fl) return; var rd = new FileReader(); rd.onload = function () { try { var d = JSON.parse(rd.result); if (d.v !== 1 || !d.contact) throw 0; if (!confirm('Replace what\'s here with the résumé in this file?')) return; R = migrate(d); save(); all(); } catch (x) { alert('That file isn\'t a résumé backup from this page.'); } }; rd.readAsText(fl); t.value = ''; }
+    if (t.id === 'open') { var fl = t.files[0]; if (!fl) return; var rd = new FileReader(); rd.onload = function () { try { var d = JSON.parse(rd.result); if (d.v !== 1 || !d.contact) throw 0; if (!confirm('Replace what\'s here with the résumé in this file?')) return; R = migrate(d); UNDO = []; LAST = JSON.stringify(R); save(); all(); } catch (x) { alert('That file isn\'t a résumé backup from this page.'); } }; rd.readAsText(fl); t.value = ''; }
   });
   document.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return; var d = b.dataset;
     if (d.say) { speak(b); return; }
+    if (d.tool != null) {
+      TOOL = d.tool; clearInterval(QUIZ.timer);
+      if (TOOL === 'letter') { var LL = R.letter; if (!LL.job) LL.job = R.target.title || ''; if (!LL.co) LL.co = R.target.biz || ''; PV = 'letter'; save(); }
+      else if (PV === 'letter') PV = 'resume';
+      if (TOOL === 'after') ['ty', 'fu'].forEach(function (k) { var A = R.after[k]; if (!A.job) A.job = R.letter.job || R.target.title || ''; if (!A.co) A.co = R.letter.co || R.target.biz || ''; if (!A.greet && k === 'fu') A.greet = R.letter.mgr || 'Hiring Manager'; });
+      if (TOOL === 'app' && !R.app.pos) R.app.pos = R.letter.job || R.target.title || '';
+      all(); var tq = $('#tq') || $('#gq'); if (tq) { tq.setAttribute('tabindex', '-1'); tq.focus(); } window.scrollTo(0, 0); return;
+    }
+    if (b.id === 'undo') { undo(); return; }
+    if (d.why) { R.letter.why = WHY_STARTERS[+d.why]; save(); renderForm(); renderPaper(); var wt = $('[data-p="letter.why"]'); if (wt) { wt.focus(); wt.setSelectionRange(wt.value.length, wt.value.length); } return; }
+    if (d.ledit) { R.letter.text = letterParas(R).join('\n\n'); save(); renderForm(); renderPaper(); var lt = $('[data-p="letter.text"]'); if (lt) { lt.style.minHeight = '320px'; lt.focus(); } return; }
+    if (d.lrebuild) { if (!confirm('Go back to the letter built from your answers? Your own wording changes will be gone.')) return; R.letter.text = ''; save(); renderForm(); renderPaper(); return; }
+    if (b.id === 'lcopy') { if (letterHasBlanks(R)) { $('#lmsg').innerHTML = '<div class="tip">Fill in the yellow blanks first.</div>'; return; } copyText(letterParas(R).join('\n\n'), function () { $('#lmsg').innerHTML = '<div class="good">Copied! Paste it into an email or an online application.</div>'; }); return; }
+    if (d.awhen) { R.after.ty.when = d.awhen; save(); renderForm(); return; }
+    if (d.acopy) { var k2 = d.acopy; copyText(afterText(k2), function () { $('#amsg_' + k2).innerHTML = '<div class="good">Copied! Paste it into a new email. Subject: “' + AFTER_SUBJ[k2] + '”.</div>'; }); return; }
+    if (d.asubj) { copyText(AFTER_SUBJ[d.asubj], function () { b.textContent = '✓ Subject copied'; }); return; }
+    if (d.appfill) { appFill(d.appfill); return; }
+    if (d.appadd) { R.app[d.appadd].push(d.appadd === 'work' ? blankJob() : { name: '', rel: '', contact: '' }); save(); renderForm(); return; }
+    if (b.id === 'appcheck') { appCheck(); return; }
+    if (b.id === 'appclear') { if (!confirm('Clear the practice form? (Your résumé stays.)')) return; R.app = fresh().app; save(); renderForm(); return; }
+    if (b.id === 'quiz' || b.id === 'qnext') { quizNext(); return; }
+    if (b.id === 'qstop') { clearInterval(QUIZ.timer); if ('speechSynthesis' in window) speechSynthesis.cancel(); $('#quizbox').innerHTML = ''; return; }
+    if (b.id === 'qnotes') { var ta2 = $('[data-iq="' + QUIZ.i + '"]'); if (ta2) { ta2.scrollIntoView({ block: 'center' }); ta2.focus(); } return; }
     if (d.layout) { pickLayout(d.layout); renderLook(); if ($('#ldlg').open) { $('#lbody').innerHTML = thumbsHtml(false); scaleThumbs($('#ldlg')); } if (R.guide.on && !EX) { renderForm(); scaleThumbs($('#left')); } return; }
     if (d.ltag) { thumbsHtml.tag = d.ltag; if ($('#ldlg').open) { $('#lbody').innerHTML = thumbsHtml(false); scaleThumbs($('#ldlg')); } else { renderForm(); scaleThumbs($('#left')); } return; }
     if (d.color) { R.design.accent = d.color; R.design.bw = false; R.design.custom.accent = true; save(); renderLook(); renderPaper(); if (R.guide.on && !EX && R.guide.step === 8) all(); return; }
@@ -1072,10 +1284,11 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     if (d.smove) { var o = R.order, x = o.indexOf(d.smove), yy = x + +d.d, t2 = o[x]; o[x] = o[yy]; o[yy] = t2; R.orderCustom = true; save(); all(); var sc = $('#sec_' + d.smove); if (sc) sc.scrollIntoView({ block: 'start' }); return; }
     if (d.bhelp) { openBullet(d.bhelp); return; }
     if (b.id === 'bak') { var aa = document.createElement('a'); aa.href = URL.createObjectURL(new Blob([JSON.stringify(R, null, 1)], { type: 'application/json' })); aa.download = 'my-resume-backup.json'; aa.click(); return; }
-    if (b.id === 'clr') { if (!confirm('Erase everything and start over? This can\'t be undone. (Save a backup file first if you want to keep it.)')) return; R = fresh(); try { localStorage.removeItem(KEY); } catch (x2) {} all(); return; }
+    if (b.id === 'clr') { if (!confirm('Erase everything and start over? This can\'t be undone. (Save a backup file first if you want to keep it.)')) return; R = fresh(); UNDO = []; LAST = JSON.stringify(R); TOOL = ''; try { localStorage.removeItem(KEY); } catch (x2) {} all(); return; }
   });
   $('#mdlg').addEventListener('close', function () { if (SAYBTN) { speechSynthesis.cancel(); SAYBTN = null; } all(); });
   $('#ldlg').addEventListener('close', function () { if (R.guide.on && !EX) { renderForm(); scaleThumbs($('#left')); } });
+  document.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName || '')) && !EX) { e.preventDefault(); undo(); } });
   var rT; window.addEventListener('resize', function () { clearTimeout(rT); rT = setTimeout(function () { fitPreview(); scaleThumbs(document); }, 100); });
   function doPrint(which) {
     PV = which; renderPaper();
@@ -1102,7 +1315,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 
   // ---------------- plain text (for online applications) ----------------
   function plainText() {
-    var d = R, c = d.contact, out = [c.name.trim(), [c.city, c.phone && phoneFmt(c.phone), c.email, c.link].filter(nonEmpty).join(' | '), ''];
+    var d = R, c = d.contact, out = [c.name.trim(), [c.city, c.phone && phoneFmt(c.phone), c.email, c.link].filter(nonEmpty).join(' | ')]; if (nonEmpty(c.avail)) out.push(/^avail/i.test(c.avail.trim()) ? c.avail.trim() : 'Available ' + c.avail.trim()); out.push('');
     ['summary'].concat(d.order).forEach(function (sec) {
       if (!filled(sec, d)) return; out.push(secName(d, sec).toUpperCase());
       if (sec === 'summary') out.push(d.summary.trim());
@@ -1153,7 +1366,10 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     var sub = function (t) { if (t) out.push(para(run(t, { sz: body - 1, color: '515C65' }), { keep: 1, before: 10 })); };
     var bullets = function (arr) { arr.forEach(function (b) { out.push(para(run(bch + '\t', { color: col }) + run(b), { ind: 300, before: sp(30) })); }); };
     top();
-    if (which === 'refs') {
+    if (nonEmpty(c.avail)) out.push(para(run(/^avail/i.test(c.avail.trim()) ? c.avail.trim() : 'Available ' + c.avail.trim(), { sz: body - 2, color: '515C65' }), { jc: center, before: 40 }));
+    if (which === 'letter') {
+      letterParas(d).forEach(function (pp, n) { out.push(para(pp.split('\n').map(function (ln, k) { return (k ? '<w:r><w:br/></w:r>' : '') + run(ln); }).join(''), { before: n ? 0 : 360, after: 200 })); });
+    } else if (which === 'refs') {
       sh('References');
       readyRefs(d).forEach(function (r, n) { line(run(refName(r), { b: 1 }), '', n ? { before: sp(220) } : {}); sub([r.job, r.org].filter(nonEmpty).join(' · ')); if (r.rel.trim()) out.push(para(run(r.rel.trim()), { before: 10, keep: 1 })); out.push(para(run([r.phone && phoneFmt(r.phone), r.email].filter(nonEmpty).join('  ·  ')), { before: 10 })); });
     } else {
@@ -1186,7 +1402,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
       { name: 'word/styles.xml', data: styles }
     ]);
     var a = document.createElement('a'), nm = (D().contact.name.trim() || 'My').replace(/[^A-Za-z0-9 -]/g, '').trim().replace(/\s+/g, '_');
-    a.href = URL.createObjectURL(blob); a.download = nm + (which === 'refs' ? '_References.docx' : '_Résumé.docx'); document.body.appendChild(a); a.click(); a.remove();
+    a.href = URL.createObjectURL(blob); a.download = nm + (which === 'refs' ? '_References.docx' : which === 'letter' ? '_Cover_Letter.docx' : '_Résumé.docx'); document.body.appendChild(a); a.click(); a.remove();
   }
   window.resumeTest = { R: function () { return R; }, docxXml: docxXml, zip: zip, present: present, steve: steve, rory: rory, migrate: migrate, plainText: plainText, readyRefs: readyRefs, refProblems: refProblems, profileOptions: profileOptions, contrast: contrast, darken: darken, mailParts: mailParts };
 
