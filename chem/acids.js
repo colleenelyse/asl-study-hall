@@ -117,6 +117,30 @@
       done: '<div class="art center">' + neutPic(b[1], a[1], nW, pe.answer[2]) + '</div><div class="final eqbig">' + C.eqHtml(eq) + '</div><p class="labnote">Balanced with the smallest whole numbers.</p>'
     };
   }
+  /* the titration acted out: NaOH drips from the burette into the HCl. Near the end a pink flash swirls away; at the
+     end point (moles OH⁻ = moles H⁺) the pink stays. The burette level drops to the volume used. 9 s loop. */
+  function titPic(Vb, Ma, Va, Mb) {
+    var D = 9, T = 'dur="' + D + 's" repeatCount="indefinite"', top = 22, k = 2.4, end = top + Vb * k, h = '';
+    function kt(a) { return a.map(function (t) { return (t / D).toFixed(3); }).join(';'); }
+    /* burette scale */
+    for (var m = 0; m <= 50; m += 10) h += '<line x1="98" x2="106" y1="' + (top + m * k) + '" y2="' + (top + m * k) + '" stroke="#c7cbe6" stroke-width="1.2"/><text x="94" y="' + (top + m * k + 3.5) + '" text-anchor="end" font-size="9" fill="#a4aaca">' + m + '</text>';
+    h += '<rect x="106" y="' + top + '" width="14" height="' + 50 * k + '" fill="#4ab0f5" fill-opacity=".55"><animate attributeName="y" values="' + top + ';' + top + ';' + end + ';' + end + '" keyTimes="' + kt([0, 0.6, 5.6, D]) + '" ' + T + '/><animate attributeName="height" values="' + 50 * k + ';' + 50 * k + ';' + (50 - Vb) * k + ';' + (50 - Vb) * k + '" keyTimes="' + kt([0, 0.6, 5.6, D]) + '" ' + T + '/></rect>';
+    h += '<rect x="104" y="10" width="18" height="' + (50 * k + 16) + '" rx="3" fill="none" stroke="#c7cbe6" stroke-width="2"/><path d="M110 ' + (26 + 50 * k) + ' v14 M116 ' + (26 + 50 * k) + ' v14" stroke="#c7cbe6" stroke-width="2"/><rect x="100" y="' + (30 + 50 * k) + '" width="26" height="6" rx="2" fill="#5d6390"/>';
+    /* drops (only while it drains) */
+    var tip = 40 + 50 * k;
+    h += '<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="' + kt([0, 0.55, 0.6, 5.55, 5.6, D]) + '" ' + T + '/>' +
+      '<circle cx="113" r="3" fill="#4ab0f5"><animate attributeName="cy" values="' + tip + ';' + (tip + 40) + '" dur=".35s" repeatCount="indefinite"/></circle></g>';
+    /* flask: clear, a pink flash that fades (almost there), then pink that stays */
+    var fy = tip + 18;
+    h += '<path d="M103 ' + fy + ' v20 l-30 40 a6 6 0 0 0 5 9 h70 a6 6 0 0 0 5 -9 l-30 -40 v-20" fill="none" stroke="#c7cbe6" stroke-width="2.5"/>';
+    h += '<path d="M85 ' + (fy + 46) + ' h56 l13 17 a6 6 0 0 1 -5 6 h-72 a6 6 0 0 1 -5 -6 z" fill="#dbeafe" fill-opacity=".25"><animate attributeName="fill" values="#dbeafe;#dbeafe;#f472b6;#dbeafe;#dbeafe;#f472b6;#f472b6;#dbeafe" keyTimes="' + kt([0, 4.6, 4.8, 5.2, 5.5, 5.7, D - 0.2, D]) + '" ' + T + '/><animate attributeName="fill-opacity" values=".25;.25;.6;.25;.25;.75;.75;.25" keyTimes="' + kt([0, 4.6, 4.8, 5.2, 5.5, 5.7, D - 0.2, D]) + '" ' + T + '/></path>';
+    function msg(x, y, t, c, a, b) { return '<text x="' + x + '" y="' + y + '" font-size="11" font-weight="800" fill="' + c + '" opacity="0">' + t + '<animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="' + kt([0, a, a + 0.1, b, Math.min(D - 0.01, b + 0.1), D]) + '" ' + T + '/></text>'; }
+    h += msg(150, fy + 30, 'dripping…', '#a4aaca', 0.6, 4.5) + msg(150, fy + 30, 'pink… swirl… gone', '#f472b6', 4.6, 5.4) + msg(150, fy + 24, 'END POINT:', '#f472b6', 5.7, D - 0.2) + msg(150, fy + 38, 'the pink stays', '#f472b6', 5.7, D - 0.2);
+    h += '<text x="128" y="' + (end + 4) + '" font-size="10" font-weight="800" fill="#3ecf8e" opacity="0">← ' + C.fmtNum(Vb) + ' mL used<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="' + kt([0, 5.6, 5.7, D - 0.2, D]) + '" ' + T + '/></text>';
+    h += '<text x="113" y="8" text-anchor="middle" font-size="10" font-weight="700" fill="#a4aaca">' + C.fmtNum(Mb) + ' M NaOH</text><text x="113" y="' + (fy + 82) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#a4aaca">' + Va + ' mL of ' + Ma + ' M HCl</text>';
+    return '<figure class="cylfig" style="margin:0"><svg viewBox="0 0 270 ' + (fy + 88) + '" width="270" style="max-width:100%" role="img" aria-label="a titration: NaOH drips from the burette until the flask stays pink">' + h + '</svg>' +
+      '<figcaption style="max-width:250px">At the end point, moles of OH⁻ added = moles of H⁺ in the flask.</figcaption></figure>';
+  }
   function titProb(Ma, Va, Mb) {
     Ma = Ma || C.pick([0.1, 0.2, 0.25, 0.5, 1]); Va = Va || C.pick([10, 20, 25, 50]);
     var Vb = C.pick([10, 12.5, 15, 20, 25, 30, 40, 50]); Mb = Mb || Ma * Va / Vb;
@@ -129,9 +153,9 @@
       steps: [
         { type: 'num', label: 'Moles of acid (×1000):', q: 'First, M<sub>a</sub> × V<sub>a</sub> = ' + Ma + ' × ' + Va + ' = ?', ans: Ma * Va, tol: 0.001, hint: 'Multiply the acid’s molarity by its volume.', why: Ma + ' × ' + Va + ' = <b>' + C.fmtNum(Ma * Va) + '</b>' },
         { type: 'num', label: want === 'Mb' ? 'Molarity of NaOH:' : 'Volume of NaOH:', q: 'Now solve: ' + (want === 'Mb' ? 'M<sub>b</sub> = M<sub>a</sub>V<sub>a</sub> ÷ V<sub>b</sub>' : 'V<sub>b</sub> = M<sub>a</sub>V<sub>a</sub> ÷ M<sub>b</sub>'), unit: want === 'Mb' ? 'M' : 'mL', ans: ans, tol: Math.max(0.001, ans * 0.01),
-          hint: calc + '.', why: calc + ' = <b>' + C.fmtNum(ans) + (want === 'Mb' ? ' M' : ' mL') + '</b>' }
+          hint: calc + '.', why: calc + ' = <b>' + C.fmtNum(ans) + (want === 'Mb' ? ' M' : ' mL') + '</b><div class="art center">' + titPic(Vb, Ma, Va, Mb) + '</div>' }
       ],
-      done: '<div class="final">' + C.fmtNum(ans) + (want === 'Mb' ? ' M NaOH' : ' mL of NaOH') + '</div><p class="labnote">At the end point, moles of H⁺ = moles of OH⁻. The indicator changes color.</p>'
+      done: '<div class="art center">' + titPic(Vb, Ma, Va, Mb) + '</div><div class="final">' + C.fmtNum(ans) + (want === 'Mb' ? ' M NaOH' : ' mL of NaOH') + '</div><p class="labnote">At the end point, moles of H⁺ = moles of OH⁻. The indicator changes color.</p>'
     };
   }
   /* ---------- ⚡ Brønsted-Lowry conjugate pairs (Accel) ---------- */
