@@ -190,6 +190,52 @@
       '<path d="M40 ' + hiL + ' H90 C120 ' + hiL + ' 120 30 140 30 C160 30 160 ' + hiR + ' 190 ' + hiR + ' H240" fill="none" stroke="#f5c537" stroke-width="3"/>' +
       '<text x="62" y="' + (hiL - 6) + '" text-anchor="middle" font-size="11" fill="#eef0fa">reactants</text><text x="218" y="' + (hiR - 6) + '" text-anchor="middle" font-size="11" fill="#eef0fa">products</text></svg>';
   }
+  /* endo or exo, acted out: left, heat arrows stream OUT of the reaction (exo) or IN (endo) and the thermometer in the
+     surroundings rises or falls; right, a ball rolls over the energy hill and ends lower (exo) or higher (endo), and the
+     ΔH arrow shows the sign. 8 s loop. */
+  function flowPic(kind) {
+    var W = 320, H = 222, D = 8, exo = kind === 'exo', h = '';
+    function k(t) { return (Math.max(0, Math.min(D, t)) / D).toFixed(4); }
+    function win(a1, b1) { return '<animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="' + [0, a1, a1 + 0.15, b1 - 0.15, b1, D].map(k).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/>'; }
+    var T = ' text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800"', HOT = '#fb923c';
+    /* the reaction (system) */
+    var cx = 70, cy = 112;
+    h += '<rect x="42" y="88" width="56" height="62" rx="6" fill="#4ab0f5" fill-opacity=".25" stroke="#cfd3ea" stroke-width="2.5"/><text x="' + cx + '" y="166"' + T + ' font-size="10.5" fill="#a4aaca">reaction</text>';
+    h += '<text x="' + cx + '" y="40"' + T + ' font-size="10.5" fill="#a4aaca">surroundings</text>';
+    [[-1, -1], [1, -1], [-1, 0.3], [1, 0.3], [0, -1.2]].forEach(function (d, i) {
+      var len = Math.sqrt(d[0] * d[0] + d[1] * d[1]), ux = d[0] / len, uy = d[1] / len, ang = Math.atan2(uy, ux) * 180 / Math.PI + (exo ? 0 : 180);
+      var near = [cx + ux * 30, cy + uy * 26], far = [cx + ux * 58, cy + uy * 52], A = exo ? near : far, B = exo ? far : near;
+      for (var r = 0; r < 2; r++) {
+        var ta = 0.5 + r * 1.2 + i * 0.12, ts = [0, ta, ta + 1.0, ta + 1.0, D], vals = [A, A, B, A, A].map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); });
+        var o = [0, ta, ta + 0.1, ta + 0.9, ta + 1.0, D];
+        h += '<g opacity="0"><animateTransform attributeName="transform" type="translate" values="' + vals.join(';') + '" keyTimes="' + ts.map(k).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/>' +
+          '<animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="' + o.map(k).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/>' +
+          '<path d="M-7 0 H5 M1 -4 L6 0 L1 4" transform="rotate(' + ang.toFixed(0) + ')" fill="none" stroke="' + HOT + '" stroke-width="2.6" stroke-linecap="round"/></g>';
+      }
+    });
+    /* thermometer in the surroundings */
+    var tx = 140, tTop = 62, tBot = 150, m0 = 110, m1 = exo ? 72 : 140;
+    h += '<rect x="' + (tx - 5) + '" y="' + tTop + '" width="10" height="' + (tBot - tTop) + '" rx="5" fill="#232747" stroke="#cfd3ea" stroke-width="1.6"/><circle cx="' + tx + '" cy="' + (tBot + 6) + '" r="8" fill="#ef4444" stroke="#cfd3ea" stroke-width="1.6"/>' +
+      '<rect x="' + (tx - 2.5) + '" width="5" fill="#ef4444" y="' + m0 + '" height="' + (tBot - m0 + 2) + '"><animate attributeName="y" values="' + m0 + ';' + m0 + ';' + m1 + ';' + m1 + ';' + m0 + '" keyTimes="' + [0, 0.5, 3.6, D - 0.3, D].map(k).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/>' +
+      '<animate attributeName="height" values="' + (tBot - m0 + 2) + ';' + (tBot - m0 + 2) + ';' + (tBot - m1 + 2) + ';' + (tBot - m1 + 2) + ';' + (tBot - m0 + 2) + '" keyTimes="' + [0, 0.5, 3.6, D - 0.3, D].map(k).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/></rect>' +
+      '<text x="' + tx + '" y="' + (tTop - 6) + '"' + T + ' font-size="11" fill="' + (exo ? '#ef4444' : '#4ab0f5') + '" opacity="0">' + win(3.0, D - 0.3) + (exo ? 'hotter' : 'colder') + '</text>';
+    /* energy hill */
+    var ax = 170, rL = exo ? 96 : 140, pL = exo ? 140 : 96, peak = 62, path = 'M' + (ax + 8) + ' ' + rL + ' H' + (ax + 32) + ' C' + (ax + 50) + ' ' + rL + ' ' + (ax + 46) + ' ' + peak + ' ' + (ax + 62) + ' ' + peak + ' C' + (ax + 78) + ' ' + peak + ' ' + (ax + 74) + ' ' + pL + ' ' + (ax + 92) + ' ' + pL + ' H' + (ax + 118);
+    h += '<line x1="' + ax + '" y1="52" x2="' + ax + '" y2="160" stroke="#a4aaca" stroke-width="2"/><line x1="' + ax + '" y1="160" x2="314" y2="160" stroke="#a4aaca" stroke-width="2"/>' +
+      '<text transform="translate(' + (ax - 8) + ' 106) rotate(-90)"' + T + ' font-size="10" fill="#a4aaca">Energy</text>' +
+      '<path d="' + path + '" fill="none" stroke="#f5c537" stroke-width="3"/>' +
+      '<text x="' + (ax + 22) + '" y="' + (rL - 8) + '"' + T + ' font-size="10" fill="#eef0fa">reactants</text><text x="' + (ax + (exo ? 104 : 90)) + '" y="' + (exo ? pL + 13 : pL - 8) + '"' + T + ' font-size="10" fill="#eef0fa">products</text>';
+    h += '<circle r="6" cy="-6" fill="#eef0fa" stroke="#14162b" stroke-width="1.5"><animateMotion path="' + path + '" keyPoints="0;0;1;1" keyTimes="' + [0, 0.5, 3.6, D].map(k).join(';') + '" calcMode="linear" dur="' + D + 's" repeatCount="indefinite"/></circle>';
+    var dx = ax + 150 > 312 ? 306 : ax + 150;
+    h += '<g opacity="0">' + win(3.8, D - 0.3) + '<line x1="' + (ax + 128) + '" x2="' + (ax + 128) + '" y1="' + rL + '" y2="' + pL + '" stroke="' + (exo ? '#ef4444' : '#4ab0f5') + '" stroke-width="2.5"/>' +
+      '<path d="M' + (ax + 123) + ' ' + (pL + (exo ? -7 : 7)) + ' L' + (ax + 128) + ' ' + pL + ' L' + (ax + 133) + ' ' + (pL + (exo ? -7 : 7)) + '" fill="none" stroke="' + (exo ? '#ef4444' : '#4ab0f5') + '" stroke-width="2.5"/>' +
+      '<line x1="' + (ax + 96) + '" x2="' + (ax + 134) + '" y1="' + rL + '" y2="' + rL + '" stroke="#a4aaca" stroke-dasharray="3 3"/>' +
+      '<text x="' + (ax + 122) + '" y="' + ((rL + pL) / 2 + 4) + '" text-anchor="end" font-family="system-ui,sans-serif" font-weight="800" font-size="12" fill="' + (exo ? '#ef4444' : '#4ab0f5') + '">ΔH ' + (exo ? '−' : '+') + '</text></g>';
+    h += '<text x="' + W / 2 + '" y="18"' + T + ' font-size="13.5" fill="' + (exo ? '#ef4444' : '#4ab0f5') + '">' + (exo ? 'Exothermic: heat flows OUT' : 'Endothermic: heat flows IN') + '</text>' +
+      '<g opacity="0">' + win(4.2, D - 0.3) + '<text x="' + W / 2 + '" y="' + (H - 26) + '"' + T + ' font-size="12" fill="#eef0fa">' + (exo ? 'Surroundings get hotter, products end lower' : 'Surroundings get colder, products end higher') + '</text>' +
+      '<text x="' + W / 2 + '" y="' + (H - 8) + '"' + T + ' font-size="12.5" fill="' + (exo ? '#ef4444' : '#4ab0f5') + '">' + (exo ? 'ΔH is negative (−)' : 'ΔH is positive (+)') + '</text></g>';
+    return '<div class="art center"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width:100%;height:auto" role="img" aria-label="Heat flowing ' + (exo ? 'out' : 'in') + '">' + h + '</svg></div>';
+  }
   function thProb(x, pic) {
     x = x || C.pick(THERMO); if (pic == null) pic = Math.random() < 0.3;
     var k = pic ? C.pick(['endo', 'exo']) : x[1];
@@ -200,7 +246,7 @@
         opts: C.opts(right, [{ h: wrong, fb: pic ? 'Products higher = energy was taken in. Products lower = energy was given off.' : 'Feels cold = heat is going INTO it (endo). Feels hot = heat is coming OUT (exo).' }]),
         hint: pic ? 'Products <b>higher</b> than reactants → energy taken in (endothermic). Products <b>lower</b> → energy given off (exothermic).' : 'Endo = energy goes <b>in</b> (feels cold, ΔH +). Exo = energy goes <b>out</b> (feels hot, ΔH −).',
         why: pic ? (k === 'endo' ? 'The products end <b>higher</b>: energy was taken in. <b>Endothermic</b>, ΔH is positive.' : 'The products end <b>lower</b>: energy was given off. <b>Exothermic</b>, ΔH is negative.') : x[2] }],
-      done: '<div class="final">' + right + '</div>'
+      done: '<div class="final">' + right + '</div>' + flowPic(k)
     };
   }
   /* ---------- heat from a reaction (stoichiometry with ΔH) ---------- */
