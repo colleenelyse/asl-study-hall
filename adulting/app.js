@@ -94,7 +94,7 @@
         [10, set(toks(l.title + ' ' + l.calTitle + ' ' + (v.word || '')))],
         [8, set(toks((l.keywords || []).join(' ')))],
         [3, set(toks(l.hook + ' ' + (v.def || '') + ' ' + (l.categories || []).map(function (c) { return CATS[c] ? CATS[c].name : ''; }).join(' ') + ' ' + (th ? th.name : '')))],
-        [2, set(toks(l.intro + ' ' + (v.why || '') + ' ' + (v.examples || []).join(' ') + ' ' + (l.blocks || []).map(function (b) { return (b.title || '') + ' ' + (b.text || '') + ' ' + (b.steps || []).join(' ') + ' ' + (b.do || []).join(' ') + ' ' + (b.dont || []).join(' '); }).join(' ')))]
+        [2, set(toks(l.intro + ' ' + (l.funFact || '') + ' ' + (v.why || '') + ' ' + (v.examples || []).join(' ') + ' ' + (l.blocks || []).map(function (b) { return (b.title || '') + ' ' + (b.text || '') + ' ' + (b.steps || []).join(' ') + ' ' + (b.do || []).join(' ') + ' ' + (b.dont || []).join(' '); }).join(' ')))]
       ];
       var cards = (l.cards || []).map(function (c) { return { c: c, f: [[5, set(toks(c.front))], [2, set(toks(c.back))], [1.5, set(toks((c.example || '') + ' ' + (c.warning || '')))]] }; });
       var phrases = (l.phrases || []).map(function (p) { return toks(p).filter(function (w) { return STOP.indexOf(w) < 0; }); });
@@ -296,6 +296,7 @@
     h += '<div class="lhead"><div class="chips">' + themeChip(tid) + '<span class="chip">' + ty[0] + ' ' + ty[1] + '</span>' + (l.jurisdiction && JUR[l.jurisdiction] ? '<span class="chip jur">' + JUR[l.jurisdiction] + '</span>' : '') + statusChip(l) + (from ? '<span class="chip">' + esc(longDate(from)) + '</span>' : '') + '</div>' +
       '<div class="saywrap" data-say><h1>' + esc(l.title) + '</h1>' + spk() + '</div>' +
       '<div class="saywrap" data-say><div class="intro">' + md(l.intro) + '</div>' + spk() + '</div>' +
+      (l.funFact ? '<aside class="funfact saywrap" data-say><div><b>🤓 Fun fact</b> ' + inline(l.funFact) + '</div>' + spk(1) + '</aside>' : '') +      // 2026-12-08 Colleen: a fun fact wherever there is a good one
       '<div class="row noprint" style="margin-top:10px">' +
         '<button class="btn sm" type="button" data-savelesson>' + (ME.saved.lessons.indexOf(id) >= 0 ? '★ Saved' : '☆ Save') + '</button>' +
         '<button class="btn sm" type="button" data-share="#/l/' + esc(id) + '">🔗 Share</button>' +

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Resume Builder · asl.cool</title>
+<title>Résumé Builder · asl.cool</title>
 <link rel="icon" type="image/png" sizes="512x512" href="../img/logo-512.png">
 <!-- 2026-12-08 Resume Builder for any high schooler (Colleen's student helper apps). No sign-in, nothing sent anywhere: saved in this browser (localStorage aslcool-resume-v1).
      Output: Print / Save as PDF (print CSS shows only the pages) and a real Word file (.docx made right here: tiny zip writer + WordprocessingML). -->
@@ -15,7 +15,7 @@ body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;b
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}a{color:var(--blue)}
 :focus-visible{outline:3px solid var(--purple);outline-offset:2px}
 header{background:#0c0d1f;padding:10px 16px;display:flex;align-items:center;gap:12px;border-bottom:4px solid;border-image:linear-gradient(90deg,var(--pink) 0 20%,var(--yellow) 20% 40%,var(--green) 40% 60%,var(--purple) 60% 80%,var(--blue) 80%) 1}
-header img{width:56px;height:56px}header h1{font-size:28px;margin:0;line-height:1.1}header .sub{color:var(--mute);font-size:15px}
+header img{width:56px;height:56px}header h1{font-size:28px;margin:0;line-height:1.1}header .sub{color:var(--mute);font-size:15px}header .sub.accent{font-size:13.5px;margin-top:3px}
 main{max-width:1400px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
 @media (max-width:980px){main{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
@@ -95,13 +95,13 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 <body>
 <header>
   <img src="../img/logo-512.png" alt="">
-  <div><h1>Resume Builder</h1><div class="sub">Fill in the boxes. Your resume builds itself on the right.</div></div>
+  <div><h1>Résumé Builder</h1><div class="sub">Fill in the boxes. Your résumé builds itself on the right.</div><div class="sub accent">Why the accent marks? <b>Résumé</b> comes from French. In French, an <b>é</b> (e with an <i lang="fr">accent aigu</i>) is pronounced <b>“ay,”</b> so you say it <b>REZ-oo-may</b>.</div></div>
 </header>
 <main>
   <div id="left"></div>
   <div id="side">
     <div class="card" id="pvcard">
-      <div class="shead" style="margin-bottom:10px"><h2>Your resume</h2><span id="fit"></span></div>
+      <div class="shead" style="margin-bottom:10px"><h2>Your résumé</h2><span id="fit"></span></div>
       <div class="lab">Look</div>
       <div class="chips" id="styles"></div>
       <div class="chips" id="fonts" style="margin-top:6px"></div>
@@ -110,9 +110,9 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
       <div class="hint" id="pdfhint">In the print window, set <b>Destination</b> to <b>Save as PDF</b>. Turn <b>Headers and footers</b> off.</div>
       <div class="pv" id="pv" style="margin-top:12px"><div class="scale" id="pvs"></div></div>
     </div>
-    <div class="card"><h2 style="margin-bottom:8px">✅ Check your resume</h2><ul class="checks" id="checks"></ul></div>
+    <div class="card"><h2 style="margin-bottom:8px">✅ Check your résumé</h2><ul class="checks" id="checks"></ul></div>
   </div>
-  <p class="foot">Your resume is saved only in this browser on this computer. Nothing is sent anywhere. To move it to another computer, use “Save a backup file”.</p>
+  <p class="foot">Your résumé is saved only in this browser on this computer. Nothing is sent anywhere. To move it to another computer, use “Save a backup file”.</p>
 </main>
 
 <dialog id="bdlg" aria-labelledby="bdh">
@@ -232,15 +232,15 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     return h + '</div>';
   }
   function renderForm() {
-    var h = '<div class="card"><h2>👤 About you</h2>' + inp('Your full name', 'contact.name', 'Jordan Rivera') +
-      '<div class="g2">' + inp('Email', 'contact.email', 'jordan.rivera@gmail.com', 'Use one with your name. A school email may stop working after you graduate.', 'email') + inp('Phone', 'contact.phone', '(708) 555-0142', '', 'tel') + '</div>' +
-      '<div class="g2">' + inp('City, State', 'contact.city', 'La Grange, IL', 'City and state only. Never your street address.') + inp('Link (optional)', 'contact.link', 'linkedin.com/in/jordanrivera', 'A LinkedIn page or portfolio. Leave blank if you don\'t have one.') + '</div>' +
+    var h = '<div class="card"><h2>👤 About you</h2>' + inp('Your full name', 'contact.name', 'Steven J. Harrington') +
+      '<div class="g2">' + inp('Email', 'contact.email', 'steven.harrington@example.com', 'Use one with your name. A school email may stop working after you graduate.', 'email') + inp('Phone', 'contact.phone', '(708) 555-0142', '', 'tel') + '</div>' +
+      '<div class="g2">' + inp('City, State', 'contact.city', 'La Grange, IL', 'City and state only. Never your street address.') + inp('Link (optional)', 'contact.link', 'linkedin.com/in/stevenjharrington', 'A LinkedIn page or portfolio. Leave blank if you don\'t have one.') + '</div>' +
       area('A short summary (optional)', 'summary', 'Hardworking junior who is great with kids and customers. Looking for a part-time job this summer.', 'One or two sentences: who you are and what you want. Skip “I”.') + '</div>';
     R.order.forEach(function (sec, i) { h += sectionForm(sec, i); });
     h += '<div class="card"><h2>📇 References</h2><p class="hint" style="margin-top:6px">References are adults who can say you\'re a good worker: a boss, coach, teacher or club sponsor (not family). Always ask them first.</p><div class="chips" style="margin-top:8px">' +
       [['request', 'Say “available on request”'], ['list', 'List them on a second page'], ['none', 'Leave them off']].map(function (o) { return '<button class="chip' + (R.refs.mode === o[0] ? ' on' : '') + '" data-refmode="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>';
     if (R.refs.mode === 'list') h += R.refs.list.map(function (r, i) { return '<div class="entry">' + itemTools('refs.list', i, R.refs.list.length, r.name || 'Reference') + '<div class="g2">' + inp('Name', 'refs.list.' + i + '.name', 'Ms. Dana Lopez') + inp('Job title and where', 'refs.list.' + i + '.title', 'Store Manager, Jewel-Osco') + '</div><div class="g3">' + inp('How they know you', 'refs.list.' + i + '.rel', 'My manager for 1 year') + inp('Phone', 'refs.list.' + i + '.phone', '(708) 555-0199') + inp('Email', 'refs.list.' + i + '.email', 'dlopez@example.com') + '</div></div>'; }).join('') + '<div class="btns"><button class="btn sm" data-add="refs">➕ Add a reference</button></div><p class="hint">Two or three is the usual number.</p>';
-    h += '</div><div class="card"><h2>💾 Keep your work</h2><p class="hint">Your resume saves by itself in this browser. These buttons move it to another computer or start fresh.</p><div class="btns"><button class="btn" id="bak">⬇️ Save a backup file</button><label class="btn" style="cursor:pointer">⬆️ Open a backup file<input type="file" id="open" accept=".json,application/json" class="sr"></label><button class="btn" id="ex">👀 Fill in an example</button><button class="btn quiet" id="clr">Start over</button></div></div>';
+    h += '</div><div class="card"><h2>💾 Keep your work</h2><p class="hint">Your résumé saves by itself in this browser. These buttons move it to another computer or start fresh.</p><div class="btns"><button class="btn" id="bak">⬇️ Save a backup file</button><label class="btn" style="cursor:pointer">⬆️ Open a backup file<input type="file" id="open" accept=".json,application/json" class="sr"></label><button class="btn" id="ex">👀 Fill in an example</button><button class="btn quiet" id="clr">Start over</button></div></div>';
     $('#left').innerHTML = h;
   }
 
@@ -263,7 +263,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
       }).join('') + '</div>';
     });
     if (R.refs.mode === 'request' && (any || c.name)) h += '<div class="sec"><h2 class="sh">References</h2><p>Available on request</p></div>';
-    if (!any && !c.name && !R.summary.trim()) h += '<p class="empty">Start filling in the boxes on the left.<br>Your resume appears here.</p>';
+    if (!any && !c.name && !R.summary.trim()) h += '<p class="empty">Start filling in the boxes on the left.<br>Your résumé appears here.</p>';
     return h;
   }
   function refsHtml() {
@@ -332,7 +332,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   document.addEventListener('change', function (e) {
     var t = e.target;
     if (t.dataset.now) { var it = get(t.dataset.now); it.now = t.checked; save(); all(); var cb = $('[data-now="' + t.dataset.now + '"]'); if (cb) cb.focus(); }
-    if (t.id === 'open') { var f = t.files[0]; if (!f) return; var rd = new FileReader(); rd.onload = function () { try { var d = JSON.parse(rd.result); if (d.v !== 1 || !d.contact) throw 0; if (!confirm('Replace what\'s here with the resume in this file?')) return; R = Object.assign(fresh(), d); save(); all(); } catch (x) { alert('That file isn\'t a resume backup from this page.'); } }; rd.readAsText(f); t.value = ''; }
+    if (t.id === 'open') { var f = t.files[0]; if (!f) return; var rd = new FileReader(); rd.onload = function () { try { var d = JSON.parse(rd.result); if (d.v !== 1 || !d.contact) throw 0; if (!confirm('Replace what\'s here with the résumé in this file?')) return; R = Object.assign(fresh(), d); save(); all(); } catch (x) { alert('That file isn\'t a résumé backup from this page.'); } }; rd.readAsText(f); t.value = ''; }
   });
   document.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return; var d = b.dataset;
@@ -352,7 +352,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     else if (d.refmode) { R.refs.mode = d.refmode; if (d.refmode === 'list' && !R.refs.list.length) R.refs.list.push({ name: '', title: '', rel: '', phone: '', email: '' }); save(); all(); }
     else if (d.bhelp) openBullet(d.bhelp);
     else if (b.id === 'bak') { var aa = document.createElement('a'); aa.href = URL.createObjectURL(new Blob([JSON.stringify(R, null, 1)], { type: 'application/json' })); aa.download = 'my-resume-backup.json'; aa.click(); }
-    else if (b.id === 'ex') { if (!confirm('Replace what\'s here with an example resume? (Save a backup file first if you want to keep yours.)')) return; R = example(); save(); all(); }
+    else if (b.id === 'ex') { if (!confirm('Replace what\'s here with an example résumé? (Save a backup file first if you want to keep yours.)')) return; R = example(); save(); all(); }
     else if (b.id === 'clr') { if (!confirm('Erase everything and start over? This can\'t be undone.')) return; R = fresh(); save(); all(); }
     else if (b.id === 'pdf') { fitPreview(); window.print(); }
     else if (b.id === 'docx') downloadDocx();
@@ -380,7 +380,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   // ---------------- the example ----------------
   function example() {
     var r = fresh();
-    r.contact = { name: 'Jordan Rivera', email: 'jordan.rivera@gmail.com', phone: '7085550142', city: 'La Grange, IL', link: '' };
+    r.contact = { name: 'Steven J. Harrington', email: 'steven.harrington@example.com', phone: '7085550142', city: 'La Grange, IL', link: '' };
     r.summary = 'Dependable junior who is great with kids and customers. Looking for a part-time job this summer.';
     r.education = [{ school: 'Lyons Township High School', city: 'La Grange, IL', grad: { m: 'May', y: String(NOW + 2) }, gpa: '3.6 unweighted', honors: 'High Honor Roll (4 semesters)', courses: 'American Sign Language 2, Culinary Arts 1' }];
     r.experience = [{ title: 'Babysitter', org: 'Self-employed', city: 'La Grange, IL', start: { m: 'Jun', y: String(NOW - 2) }, end: { m: '', y: '' }, now: true, bullets: 'Care for 3 children ages 4 to 10 for four families\nPlan meals, homework time and bedtime routines\nHandle emergencies calmly (CPR and First Aid certified)' }];
@@ -456,7 +456,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
       { name: 'word/styles.xml', data: styles }
     ]);
     var a = document.createElement('a'), nm = (R.contact.name.trim() || 'My').replace(/[^A-Za-z0-9 -]/g, '').trim().replace(/\s+/g, '-');
-    a.href = URL.createObjectURL(blob); a.download = nm + '-Resume.docx'; document.body.appendChild(a); a.click(); a.remove();
+    a.href = URL.createObjectURL(blob); a.download = nm + '-Résumé.docx'; document.body.appendChild(a); a.click(); a.remove();
   }
   window.resumeTest = { R: function () { return R; }, docxXml: docxXml, zip: zip, present: present, example: example };
 
