@@ -181,6 +181,42 @@
       done: '<div class="art center">' + coolPic(k, T1, T2, a, b) + '</div><div class="final">About ' + (a - b) + ' g crystallize</div><p class="labnote">Cooling a solid’s solution makes it hold less, so the extra comes out as crystals.</p>'
     };
   }
+  /* gases dissolve less when warm, acted out: two glasses start with the same 16 gas particles dissolved. In the cold
+     one they jiggle slowly and stay; in the warm one they jiggle fast and most bubble up and escape (a warm soda going
+     flat). The counters show how much gas is still dissolved. 8 s loop. */
+  function sodaPic() {
+    var W = 320, H = 240, D = 8, N = 16, top = 52, liq = 70, bot = 184, h = '', seed = 11;
+    function rnd() { seed++; var v = Math.sin(seed * 12.9898) * 43758.5453; return v - Math.floor(v); }
+    function k(t) { return (Math.max(0, Math.min(D, t)) / D).toFixed(4); }
+    function win(a1, b1) { return '<animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="' + [0, a1, a1 + 0.1, b1 - 0.1, b1, D].map(k).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/>'; }
+    var T = ' text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800"';
+    [[30, false], [180, true]].forEach(function (gl) {
+      var x0 = gl[0], warm = gl[1], w = 110, cx = x0 + w / 2, esc = warm ? 12 : 1, times = [];
+      h += '<rect x="' + x0 + '" y="' + liq + '" width="' + w + '" height="' + (bot - liq) + '" fill="' + (warm ? '#fb923c' : '#4ab0f5') + '" fill-opacity=".16"/>' +
+        '<path d="M' + x0 + ' ' + top + ' V' + bot + ' H' + (x0 + w) + ' V' + top + '" fill="none" stroke="#cfd3ea" stroke-width="2.5"/>' +
+        '<text x="' + cx + '" y="' + (top - 12) + '" font-size="13" fill="' + (warm ? '#fb923c' : '#4ab0f5') + '"' + T + '>' + (warm ? '🔥 Warm water' : '❄️ Cold water') + '</text>';
+      for (var i = 0; i < N; i++) {
+        var px = x0 + 10 + rnd() * (w - 20), py = liq + 12 + rnd() * (bot - liq - 20), amp = warm ? 7 : 2, per = warm ? 0.5 + rnd() * 0.3 : 1.8 + rnd() * 0.8;
+        var jig = '<animateTransform attributeName="transform" type="translate" values="0 0;' + (amp * (rnd() - 0.5) * 2).toFixed(1) + ' ' + (amp * (rnd() - 0.5) * 2).toFixed(1) + ';' + (amp * (rnd() - 0.5) * 2).toFixed(1) + ' ' + (amp * (rnd() - 0.5) * 2).toFixed(1) + ';0 0" dur="' + per.toFixed(2) + 's" repeatCount="indefinite"/>';
+        var dot = '<g>' + jig + '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="4.2" fill="#eef0fa" stroke="#14162b" stroke-width="1"/></g>';
+        if (i < esc) {
+          var te = warm ? 1.0 + i * 0.38 + rnd() * 0.2 : 4.5, rise = py - (top - 4);
+          times.push(te + 0.9);
+          h += '<g><animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 ' + (-rise).toFixed(1) + ';0 ' + (-rise).toFixed(1) + '" keyTimes="' + [0, te, te + 0.9, D].map(k).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/>' +
+            '<animate attributeName="opacity" values="1;1;1;0;0;1" keyTimes="' + [0, te, te + 0.7, te + 0.9, D - 0.2, D].map(k).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/>' + dot + '</g>';
+        } else h += dot;
+      }
+      times.sort(function (a, b) { return a - b; });
+      var marks = [0].concat(times), left = N;
+      marks.forEach(function (t0, j) {
+        var t1 = j < marks.length - 1 ? marks[j + 1] : D - 0.15, n = N - j;
+        h += '<text x="' + cx + '" y="' + (bot + 20) + '" font-size="12.5" fill="' + (n < 8 ? '#fb923c' : '#eef0fa') + '"' + T + ' opacity="0"><animate attributeName="opacity" calcMode="discrete" values="' + (t0 > 0 ? '0;1;0;0' : '1;0;0') + '" keyTimes="' + (t0 > 0 ? [0, t0, t1, D] : [0, t1, D]).map(k).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/>' + n + ' gas particles left</text>';
+      });
+    });
+    h += '<g opacity="0">' + win(6.0, D - 0.15) + '<text x="' + W / 2 + '" y="' + (H - 18) + '" font-size="11.5" fill="#eef0fa"' + T + '>Fast, warm gas particles escape the liquid.</text>' +
+      '<text x="' + W / 2 + '" y="' + (H - 3) + '" font-size="11.5" fill="#a4aaca"' + T + '>(Most solids do the opposite: more dissolves.)</text></g>';
+    return '<div class="art center"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width:100%;height:auto" role="img" aria-label="Gas escaping from warm water but staying in cold water">' + h + '</svg></div>';
+  }
   function gasProb() {
     return {
       intro: '<p class="given-line">Look at all the curves.</p><div class="art center">' + graph() + '</div>',
@@ -190,7 +226,7 @@
         { type: 'choice', label: 'Why?', q: 'NH₃ is a gas. Why do gases dissolve <b>less</b> in warm water?', cols: 1,
           opts: C.opts('Warm gas particles move fast enough to escape the liquid', [{ h: 'Warm water is thicker', fb: 'Warm water is actually thinner. Think about what heat does to gas particles.' }, { h: 'Gases are heavier than solids', fb: 'Weight isn’t the reason. Think about how fast warm particles move.' }]),
           hint: 'Think about a warm soda going flat.', why: 'Faster-moving gas particles escape, like a warm soda going flat. Solids are the opposite: most dissolve <b>more</b> when warm.' }],
-      done: '<div class="final">Gases: less soluble when warmer. Most solids: more soluble when warmer.</div>'
+      done: '<div class="final">Gases: less soluble when warmer. Most solids: more soluble when warmer.</div>' + sodaPic()
     };
   }
   /* ---------- dilution: M1V1 = M2V2 ---------- */
