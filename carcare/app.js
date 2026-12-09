@@ -71,6 +71,7 @@
       '<a class="review" href="#final"><span class="big">🏁</span><div><b>Final Exam Review</b>Mixed questions from every unit, like the real final.' + (fb !== undefined ? ' Your best: ' + fb + '%.' : '') + '</div></a>' +
       '<a class="review r2" href="#partid"><span class="big">🔎</span><div><b>Part ID round</b>Name the part from a word bank, like the last section of the final.</div></a>' +
       '<div class="quick"><a href="#vin" class="qk">🔢 VIN decoder</a><a href="#tirecode" class="qk">🛞 Tire code reader</a><a href="#oilgrade" class="qk">🛢️ What does 5W-30 mean?</a><a href="#dash" class="qk">🚨 Dashboard lights</a><a href="#bench" class="qk">🧰 Workbench</a><a href="#tools" class="qk">🔧 Tool ID</a></div>' +
+      ((CC.simList || []).length ? '<div class="sem">Hands-on simulators</div><div class="simtiles">' + CC.simList.map(function (x) { var b = best('sim:' + x.id); return '<a class="simtile" href="#sim/' + x.id + '"><span class="si">' + x.icon + '</span><b>' + esc(x.title) + '</b>' + (b !== undefined ? '<span class="best">Best: ' + b + '%</span>' : '') + '</a>'; }).join('') + '</div>' : '') +
       '<div class="sem">Units</div><div class="utiles">' + tiles + '</div>' +
       '<p class="note">Made for studying, not by the class. Where the class slides say something confusing or wrong, the notes point it out in <i>italics</i>. Your scores stay on this device only.</p>';
     window.scrollTo(0, 0);
@@ -91,6 +92,7 @@
     CC.sorts.filter(function (s) { return s.unit === id; }).forEach(function (s) { acts.push(['#sort/' + s.id, '🗂️', 'Sort it: ' + s.title, s.items.length + ' items', best('sort:' + s.id)]); });
     if (id === 'vin') acts.unshift(['#vin', '🔢', 'VIN decoder', 'Tap each character; then practice']);
     if (id === 'tires') acts.unshift(['#tirecode', '🛞', 'Tire code reader', 'Read P215/65R15 and the DOT date']);
+    (CC.simList || []).filter(function (s) { return s.unit === id; }).forEach(function (s) { acts.unshift(['#sim/' + s.id, s.icon, s.title, s.sub, best('sim:' + s.id)]); });
     if (id === 'oil') acts.unshift(['#oilgrade', '🛢️', 'Oil grades (5W-30)', 'Which is thicker? What does W mean?']);
     if (id === 'road') acts.unshift(['#dash', '🚨', 'Dashboard lights', 'What each light means']);
     if (id === 'tools') { acts.unshift(['#tools', '🔧', 'Tool ID', 'Pictures with a word bank, like the test']); acts.unshift(['#bench', '🧰', 'Workbench', 'Pick up each tool and learn what it’s for', best('bench')]); }
@@ -638,6 +640,14 @@
     setTimeout(function () { c.remove(); }, 3000);
   }
 
+  /* ---------- simulators (sims.js) ---------- */
+  function simPage(id) {
+    var s = (CC.simList || []).filter(function (x) { return x.id === id; })[0]; if (!s || !CC.sims[id]) return home();
+    var u = unit(s.unit);
+    page(s.icon + ' ' + esc(s.title), esc(s.sub), ['#u/' + u.id, u.name], '<div class="simphone">📱↻ Tip: turn your phone sideways, or use a Chromebook, to see this bigger.</div><div class="card" id="simbox"></div>');
+    CC.sims[id](document.getElementById('simbox'), { sayBtn: sayBtn, esc: esc, setBest: setBest, confetti: confetti, stopTalk: stopTalk });
+  }
+
   /* ---------- router ---------- */
   function route() {
     stopTalk();
@@ -657,6 +667,7 @@
       case 'tools': return toolsPage();
       case 'bench': return benchPage();
       case 'dash': return dashPage();
+      case 'sim': return simPage(parts[1]);
       default: return home();
     }
   }
