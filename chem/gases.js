@@ -197,6 +197,47 @@
       done: '<div class="final">' + unk + ' = ' + r3(ans) + ' ' + unit + '</div><p class="labnote">R = 0.0821 L·atm/(mol·K) only works with liters, atm, moles and kelvin.</p>'
     };
   }
+  /* STP, acted out: three balloons hold 1 mol each of a tiny gas, the question's gas and a big one; they blow up to
+     exactly the same size (22.4 L), because only the number of particles matters. Then the question's amount fills
+     22.4 L boxes one by one (a part box for the leftover) and the total appears. 9 s loop. */
+  function stpPic(f, n) {
+    var W = 320, H = 262, D = 9, h = '';
+    function kt(t) { return (Math.max(0, Math.min(D, t)) / D).toFixed(4); }
+    function an(attr, vals, ts) { return '<animate attributeName="' + attr + '" values="' + vals.join(';') + '" keyTimes="' + ts.map(kt).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/>'; }
+    function win(a1, b1) { return an('opacity', [0, 0, 1, 1, 0, 0], [0, a1, a1 + 0.25, b1 - 0.25, b1, D]); }
+    var T = ' text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800"';
+    function atoms(fm) { var q = C.parseFormula(fm), a = []; q.order.forEach(function (e) { for (var i = 0; i < q.atoms[e]; i++) a.push(e); }); return a; }
+    function mol(x, y, fm) {
+      var a = atoms(fm), r = a.length === 1 ? 2.6 : 3.4, s = '';
+      a.forEach(function (e, i) { var ang = i * 2 * Math.PI / a.length, d = a.length === 1 ? 0 : i === 0 && a.length > 2 ? 0 : r * 1.3; if (a.length > 2 && i > 0) ang = (i - 1) * 2 * Math.PI / (a.length - 1); s += '<circle cx="' + (x + d * Math.cos(ang)).toFixed(1) + '" cy="' + (y + d * Math.sin(ang)).toFixed(1) + '" r="' + r + '" fill="' + C.col(e) + '" stroke="#0007" stroke-width=".6"/>'; });
+      return s;
+    }
+    var list = ['He', f, 'CO2'].filter(function (x, i, A) { return A.indexOf(x) === i; });
+    ['N2', 'CH4'].forEach(function (x) { if (list.length < 3 && list.indexOf(x) < 0) list.splice(1, 0, x); });
+    h += '<text x="' + W / 2 + '" y="18" font-size="12.5" fill="#eef0fa"' + T + '>1 mol of ANY gas at STP fills 22.4 L</text>';
+    var spots = [[-13, -14], [11, -16], [-3, 2], [15, 2], [-14, 16], [6, 18]];
+    list.forEach(function (g, i) {
+      var cx = 62 + i * 98, cy = 74;
+      h += '<path d="M' + cx + ' ' + (cy + 34) + ' q-3 4 0 8" fill="none" stroke="#a4aaca" stroke-width="1.5"/>' +
+        '<g transform="translate(' + cx + ' ' + cy + ')"><g><animateTransform attributeName="transform" type="scale" values="0.3;0.3;1;1;0.3" keyTimes="' + [0, 0.3, 2.2, D - 0.3, D].map(kt).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/>' +
+        '<ellipse rx="30" ry="33" fill="' + C.col(atoms(g)[0]) + '" fill-opacity=".16" stroke="' + C.col(atoms(g)[0]) + '" stroke-width="2.5"/>' +
+        spots.map(function (p) { return mol(p[0], p[1], g); }).join('') + '</g></g>' ;
+      h += '<text x="' + cx + '" y="' + (cy + 54) + '" font-size="11.5" fill="#a4aaca"' + T + '>1 mol ' + g.replace(/\d+/g, function (d) { return d.split('').map(function (c) { return '₀₁₂₃₄₅₆₇₈₉'[c]; }).join(''); }) + '</text>' +
+        '<text x="' + cx + '" y="' + (cy + 70) + '" font-size="12.5" fill="#f5c537"' + T + ' opacity="0">' + win(2.3, D - 0.3) + '= 22.4 L</text>';
+    });
+    /* the question's amount: 22.4 L boxes */
+    var nb = Math.max(1, Math.ceil(n - 0.03)), bw = 52, gap = 12, x0 = W / 2 - (nb * bw + (nb - 1) * gap) / 2, by = 176, bh = 46, t0 = 3.4, step = Math.min(0.9, 3.2 / nb), col = C.col(atoms(f)[0]);
+    var sf = function (x) { return C.fmtNum(Math.round(x * 1000) / 1000); };
+    h += '<text x="' + W / 2 + '" y="' + (by - 12) + '" font-size="12" fill="#eef0fa"' + T + ' opacity="0">' + win(t0 - 0.3, D - 0.3) + 'Your gas: ' + sf(n) + ' mol, so ' + sf(n) + ' × 22.4 L</text>';
+    for (var i = 0; i < nb; i++) {
+      var fr0 = i === nb - 1 ? n - i : 1, fr = Math.min(1, fr0), x = x0 + i * (bw + gap), a = t0 + i * step, b = a + step * 0.9, fh = bh * fr;
+      h += '<g opacity="0">' + win(t0 - 0.3, D - 0.3) + '<rect x="' + x + '" y="' + by + '" width="' + bw + '" height="' + bh + '" rx="4" fill="none" stroke="#5d6390" stroke-width="2" stroke-dasharray="4 3"/>' +
+        '<rect x="' + (x + 2) + '" width="' + (bw - 4) + '" fill="' + col + '" fill-opacity=".55" y="' + (by + bh) + '" height="0">' + an('y', [by + bh, by + bh, by + bh - fh + 2, by + bh - fh + 2], [0, a, b, D]) + an('height', [0, 0, Math.max(0, fh - 4), Math.max(0, fh - 4)], [0, a, b, D]) + '</rect>' +
+        '<text x="' + (x + bw / 2) + '" y="' + (by + bh + 15) + '" font-size="11" fill="#a4aaca"' + T + ' opacity="0">' + win(b, D - 0.3) + C.fmtNum(Math.round(fr0 * 224) / 10) + ' L</text></g>';
+    }
+    h += '<text x="' + W / 2 + '" y="' + (H - 6) + '" font-size="13.5" fill="#f5c537"' + T + ' opacity="0">' + win(t0 + nb * step + 0.2, D - 0.3) + 'Total: ' + sf(n * 22.4) + ' L</text>';
+    return '<div class="art center"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width:100%;height:auto" role="img" aria-label="Every gas fills 22.4 L per mole at STP">' + h + '</svg></div>';
+  }
   function stpProb(dir) {
     dir = dir || C.pick(['toL', 'toL', 'toMol', 'gToL']);
     var g = C.pick(GASES), M = C.molarMass(g[0]), steps = [], intro, ans, unit, n;
@@ -215,7 +256,7 @@
       hint: 'Standard temperature = the freezing point of water. Standard pressure = air pressure at sea level.', why: 'STP = <b>0 °C (273 K) and 1 atm</b>. There, 1 mol of any gas fills 22.4 L.' });
     var pic = '<div class="valrow">' + cyl(0.5, 'cold', '1 mol = 22.4 L', 6) + cyl(Math.max(0.3, Math.min(1, 0.5 * Math.min(n, 2))), 'cold', (dir === 'toMol' ? '? mol' : '? L') + ' at STP', Math.max(3, Math.min(18, Math.round(n * 6)))) + '</div>';
     return { intro: '<p class="given-line">' + intro + '</p><div class="art center">' + pic + '</div>', steps: steps,
-      done: '<div class="final">' + r3(ans) + ' ' + unit + '</div><p class="labnote">Every gas, big or small molecules, fills 22.4 L per mole at STP. Only the number of particles matters.</p>' };
+      done: '<div class="final">' + r3(ans) + ' ' + unit + '</div><p class="labnote">Every gas, big or small molecules, fills 22.4 L per mole at STP. Only the number of particles matters.</p>' + stpPic(g[0], n) };
   }
   /* ---------- gas particles (kinetic molecular theory) ---------- */
   var KMT = [

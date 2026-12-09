@@ -121,6 +121,11 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .resume h2{font-family:var(--head-font);font-size:15px;line-height:1.28;font-weight:700;color:var(--accent);margin-bottom:9px;letter-spacing:.35px;break-after:avoid}
 .resume h3{font-size:1em;font-weight:700;line-height:1.35}
 .resume .ph{color:#aaa}
+.jpath{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--line,rgba(255,255,255,.12))}
+.jstep{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13.5px;font-weight:700;padding:5px 10px 5px 5px;border-radius:999px;border:1.5px solid var(--line,rgba(255,255,255,.18));background:transparent;color:inherit;cursor:pointer}
+.jstep .jn{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.12);font-size:12.5px}
+.jstep.done .jn{background:var(--goodbg);color:var(--goodink)}.jstep.on{border-color:var(--yellow);background:rgba(245,197,55,.12)}
+.jstep:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
 .resume .avail{font-size:.9em;color:var(--muted);margin-top:4px}.resume[data-layout=centered] .avail{text-align:center}.resume[data-layout=split] .avail{grid-column:1/-1}
 .resume[data-layout=masthead]:not([data-divider]) .header .avail,.resume[data-layout=masthead][data-divider=default] .header .avail{color:#fff}
 .resume .letter{margin-top:6px;font-size:1.05em;line-height:1.55}.resume .letter p{margin:0 0 14px}.resume .letter mark{background:#ffe066}
@@ -449,11 +454,11 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
       refs: { list: [] }, target: { kind: '', title: '', biz: '', posting: '', paid: '' }, evidence: {}, guide: { on: true, step: 0, str: [] },
       letter: { job: '', co: '', mgr: '', why: '', ex: '', exWhat: '', text: '' }, after: { ty: { greet: '', job: '', co: '', when: 'today', topic: '' }, fu: { greet: '', job: '', co: '', date: '' }, ok: { greet: '', job: '', co: '', start: '' }, no: { greet: '', job: '', co: '', why: '' }, two: { greet: '', job: '', co: '', last: '', learn: '' } },
       app: { pos: '', start: '', hours: '', why: '', grid: {}, school: '', grad: '', work: [blankJob()], refs: [{ name: '', rel: '', contact: '' }, { name: '', rel: '', contact: '' }] }, interview: {},
-      phone: { job: '', co: '' }, pitch: { grade: '', picks: [], str: [], ex: '', why: '', text: '' } };
+      path: {}, phone: { job: '', co: '' }, pitch: { grade: '', picks: [], str: [], ex: '', why: '', text: '' } };
   }
   function blankRef() { return { hon: '', first: '', last: '', job: '', org: '', rel: '', email: '', phone: '', status: 'not_asked', family: '', mail: { greet: '', mode: 'one', jobT: '', jobB: '', reason: '' } }; }
   function migrate(s) {
-    var r = Object.assign(fresh(), s), old = !s.design;
+    var r = Object.assign(fresh(), s), old = !s.design; delete r._versions; r.path = Object.assign({}, s.path || {});
     r.design = Object.assign(dDefault(), s.design || {}); r.design.custom = Object.assign({ accent: false, font: false }, (s.design && s.design.custom) || {});
     if (old) {
       if (LBY[s.style]) r.design.layout = s.style;
@@ -624,26 +629,47 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
       '<div class="g2">' + inp('City, State (optional)', 'contact.city', 'Hawkins, IN', 'City and state only. Never your street address.') + inp('Link (optional)', 'contact.link', 'linkedin.com/in/yourname', 'A LinkedIn page or portfolio. Leave blank if you don\'t have one.') + '</div>' +
       inp('When can you work? (optional)', 'contact.avail', 'weekends and weekdays after 3:30 pm', 'Add this only if the job asks or it helps. It shows under your contact information as “Available …”.');
   }
+  var PATH = [
+    ['', 'Your résumé', function () { return !!(R.contact.name.trim() && (R.contact.email.trim() || R.contact.phone.trim()) && ((R.education[0] || {}).school || '').trim() && skillList().length); }],
+    ['match', 'Match a job posting', function () { return !!String(R.target.posting || '').trim(); }],
+    ['letter', 'Cover letter', function () { return !!(R.letter.job || R.letter.text) && !letterHasBlanks(R); }],
+    ['pitch', 'Tell me about yourself', function () { return !!R.path.pitch; }],
+    ['interview', 'Interview practice', function () { return !!R.path.interview || Object.keys(R.interview).filter(function (k) { return String(R.interview[k]).trim(); }).length >= 3; }],
+    ['phone', 'Phone scripts', function () { return !!R.path.phone; }],
+    ['app', 'Practice application', function () { return !!R.path.app; }],
+    ['after', 'After you apply', function () { return !!R.path.after; }]
+  ];
+  function pathBar() {
+    var nextI = -1;
+    var h = '<div class="jpath" role="navigation" aria-label="Your job search"><span class="hint" style="margin:0 4px 0 0;font-weight:700">Your job search:</span>' + PATH.map(function (st, i) {
+      var done = st[2](), on = TOOL === st[0]; if (!done && nextI < 0) nextI = i;
+      return '<button class="jstep' + (on ? ' on' : '') + (done ? ' done' : '') + '" data-tool="' + st[0] + '"' + (on ? ' aria-current="step"' : '') + '><span class="jn">' + (done ? '✓' : i + 1) + '</span>' + st[1] + '</button>';
+    }).join('') + '</div>';
+    return h;
+  }
+  function nextStepBtn() {
+    var i = 0; PATH.forEach(function (st, k) { if (st[0] === TOOL) i = k; }); var n = PATH[i + 1]; if (!n) return '';
+    return '<div class="btns" style="margin-top:16px;justify-content:flex-end"><button class="btn main" data-tool="' + n[0] + '">Next: ' + n[1] + ' →</button></div>';
+  }
   function modeBar() {
     var g = R.guide.on;
     return '<div class="card"><div class="modebar"><div class="seg" role="group" aria-label="How do you want to work?"><button data-mode="guide" class="' + (g ? 'on' : '') + '" aria-pressed="' + g + '">🧭 Step by step</button><button data-mode="form" class="' + (g ? '' : 'on') + '" aria-pressed="' + !g + '">📝 All the boxes</button></div>' +
       '<span class="hint" style="margin:0">Both fill in the same résumé.</span></div>' +
       '<div class="btns" style="margin-top:10px"><span class="hint" style="margin:6px 4px 0 0">See an example:</span><button class="btn sm" data-ex="steve">👀 Steve (has jobs)</button><button class="btn sm" data-ex="rory">👀 Rory (no paid job yet)</button><button class="btn sm" data-ex="peter">👀 Peter (several jobs)</button></div>' +
-      versionBar() +
-      '<div class="btns" style="margin-top:6px"><span class="hint" style="margin:6px 4px 0 0">More tools:</span>' + [['match', '🔎 Match a job posting'], ['letter', '✉️ Cover letter'], ['pitch', '🗣️ Tell me about yourself'], ['interview', '🎤 Interview practice'], ['phone', '📞 Phone scripts'], ['app', '📝 Practice application'], ['after', '📬 After you apply']].map(function (t) { return '<button class="btn sm' + (TOOL === t[0] ? ' main' : '') + '" data-tool="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
+      versionBar() + pathBar() +
       '<div class="btns" style="margin-top:6px;align-items:center"><button class="btn sm" id="undo"' + (UNDO.length ? '' : ' disabled') + ' title="Undo (Ctrl+Z)">↩ Undo</button>' +
       '<details class="help" style="margin:0"><summary>🎤 Type with your voice</summary><ul><li><b>Chromebook:</b> turn it on once in Settings › Accessibility › Keyboard and text input › Dictation. Then click in a box, press <b>Search + D</b> (or the 🎤 at the bottom of the screen) and talk.</li><li><b>Mac:</b> press the <b>Fn</b> key twice (or the 🎤 key). <b>Windows:</b> press <b>Windows + H</b>.</li><li>Say “period” and “comma” for punctuation. Always read it over: voice typing makes mistakes.</li></ul></details></div></div>';
   }
   function renderForm() {
     if (EX) { $('#left').innerHTML = exampleCard(); return; }
     var h = modeBar();
-    if (TOOL) { $('#left').innerHTML = h + toolHtml(); if (TOOL === 'after') afterPreview(); if (TOOL === 'phone') phonePreview(); if (TOOL === 'pitch') pitchPreview(); return; }
+    if (TOOL) { $('#left').innerHTML = h + toolHtml().replace(/<\/div>$/, nextStepBtn() + '</div>'); if (TOOL === 'after') afterPreview(); if (TOOL === 'phone') phonePreview(); if (TOOL === 'pitch') pitchPreview(); return; }
     if (R.guide.on) { $('#left').innerHTML = h + guideHtml(); return; }
     h += '<div class="card"><h2>👤 About you</h2>' + contactFields() + '</div>';
     h += '<div class="card" id="sec_summary"><div class="shead"><h2>✍️ ' + esc(secName(R, 'summary')) + ' (optional)</h2><select class="in" style="width:auto;padding:5px 8px;font-size:14px" data-rename="summary" aria-label="Heading name">' + SECS.summary.names.map(function (o) { return '<option' + (secName(R, 'summary') === o ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select></div>' + area('One or two sentences', 'summary', 'High school student seeking a part-time customer service position. Strengths include teamwork and reliability.', 'What job you want and two strengths you can back up. Skip “I”. The step-by-step mode can suggest a few.') + '</div>';
     R.order.forEach(function (sec, i) { h += sectionForm(sec, i); });
     h += refsCard();
-    h += '<div class="card"><h2>💾 Keep your work</h2><p class="hint">Your résumé saves by itself in this browser. These buttons move it to another computer or start fresh.</p><div class="btns"><button class="btn" id="bak">⬇️ Save a backup file</button><label class="btn" style="cursor:pointer">⬆️ Open a backup file<input type="file" id="open" accept=".json,application/json" class="sr"></label><button class="btn quiet" id="clr">Start over</button></div></div>';
+    h += '<div class="card"><h2>💾 Keep your work</h2><p class="hint">Your résumé saves by itself in this browser. These buttons move it to another computer or start fresh.</p><div class="btns"><button class="btn" id="bak">⬇️ Save a backup file</button><label class="btn" style="cursor:pointer">⬆️ Open a backup file<input type="file" id="open" accept=".json,application/json" class="sr"></label><button class="btn quiet" id="clr">Start over</button></div><div id="bakmsg"></div></div>';
     $('#left').innerHTML = h;
   }
 
@@ -724,7 +750,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
       var ch = checkList();
       h += '<ul class="checks" style="margin-top:8px">' + ch + '</ul><ul class="qlist"><li>Is your name and contact information correct?</li><li>Are your school and dates right?</li><li>Is everything true? Read every bullet one more time.</li><li>Any spelling mistakes? Have a trusted adult read it.</li><li>No street address, age, birthday or photo.</li></ul>';
       h += '<div class="btns"><button class="btn main" data-print="resume">🖨️ Print or save as PDF</button><button class="btn" data-word="resume">📄 Word file</button><button class="btn" id="txt">📋 Copy as plain text</button></div><div class="hint">Plain text is handy for pasting into an online job application.</div>';
-      h += '<div class="btns"><button class="btn" id="bak">⬇️ Save a backup file</button><label class="btn" style="cursor:pointer">⬆️ Open a backup file<input type="file" id="open" accept=".json,application/json" class="sr"></label><button class="btn quiet" id="clr">Start over</button></div><div class="hint">On a shared computer, save a backup file and then press “Start over” so the next person can’t see your résumé.</div>';
+      h += '<div class="btns"><button class="btn" id="bak">⬇️ Save a backup file</button><label class="btn" style="cursor:pointer">⬆️ Open a backup file<input type="file" id="open" accept=".json,application/json" class="sr"></label><button class="btn quiet" id="clr">Start over</button></div><div id="bakmsg"></div><div class="hint">On a shared computer, save a backup file and then press “Start over” so the next person can’t see your résumé.</div>';
     }
     return h;
   }
@@ -1140,7 +1166,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     else if (kind === 'ok') h += inp('Start date you agreed on', p + '.start', 'Saturday, June 6', 'Only the date you and the manager agreed on.');
     else if (kind === 'no') h += '<div class="f"><span class="flab">Give a reason? (optional)</span><div class="chips">' + [['', 'No reason'], ['other', 'I took another job'], ['sched', 'The schedule doesn’t work']].map(function (w) { return '<button class="chip sm' + ((A.why || '') === w[0] ? ' on' : '') + '" data-adecl="' + w[0] + '">' + w[1] + '</button>'; }).join('') + '</div><div class="hint">You don’t owe a reason. A short, kind one is fine.</div></div>';
     else if (kind === 'two') h += '<div class="g2">' + inp('Your last day', p + '.last', 'Friday, March 20', 'Two weeks after the day you tell them.') + inp('Something you learned there (optional)', p + '.learn', 'working with customers') + '</div>';
-    h += '<div class="mail" id="am_' + kind + '"></div><div class="btns"><button class="btn main" data-acopy="' + kind + '">📋 Copy the email</button><button class="btn" data-asubj="' + kind + '">📋 Copy the subject: “' + AFTER_SUBJ[kind] + '”</button></div><div id="amsg_' + kind + '"></div></div>';
+    h += '<div class="hint" style="margin-top:10px"><b>Subject:</b> ' + AFTER_SUBJ[kind] + '</div><div class="mail" id="am_' + kind + '" style="margin-top:4px"></div><div class="btns"><button class="btn main" data-acopy="' + kind + '">📋 Copy the email</button><button class="btn" data-asubj="' + kind + '">📋 Copy the subject</button></div><div id="amsg_' + kind + '"></div></div>';
     return h;
   }
   function afterPreview() { Object.keys(AFTER_SUBJ).forEach(function (k) { var el = $('#am_' + k); if (!el) return; var t = afterText(k), n = (t.match(/_{10}/g) || []).length; el.innerHTML = esc(t).replace(/_{10}/g, '<mark>__________</mark>'); var b = $('[data-acopy="' + k + '"]'); if (b) b.disabled = n > 0; var m = $('#amsg_' + k); if (m && !/Copied/.test(m.textContent)) m.innerHTML = n ? '<div class="tip">Fill in the ' + n + ' yellow blank' + (n > 1 ? 's' : '') + ' before you copy it.</div>' : ''; }); }
@@ -1395,7 +1421,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
       save(); loadFonts(R.design).then(function () { renderLook(); renderPaper(); }); return;
     }
     if (t.id === 'ccolor') { var c = t.value, fixed = contrast(c) < 4.5 ? darken(c) : c; R.design.accent = fixed; R.design.bw = false; R.design.custom.accent = true; save(); renderLook(); renderPaper(); if (fixed !== c) $('#cmsg').innerHTML = '<div class="hint">That color was too light to read on white, so we darkened it a little.</div>'; return; }
-    if (t.id === 'open') { var fl = t.files[0]; if (!fl) return; var rd = new FileReader(); rd.onload = function () { try { var d = JSON.parse(rd.result); if (d.v !== 1 || !d.contact) throw 0; if (!confirm('Replace what\'s here with the résumé in this file?')) return; R = migrate(d); UNDO = []; LAST = JSON.stringify(R); save(); all(); } catch (x) { alert('That file isn\'t a résumé backup from this page.'); } }; rd.readAsText(fl); t.value = ''; }
+    if (t.id === 'open') { var fl = t.files[0]; if (!fl) return; var rd = new FileReader(); rd.onload = function () { try { var d = JSON.parse(rd.result); if (d.v !== 1 || !d.contact) throw 0; var VV = d._versions && d._versions.items && d._versions.items.length > 1 ? d._versions : null; if (!confirm(VV ? 'This backup has ' + VV.items.length + ' versions (' + VV.items.map(function (x) { return x.name; }).join(', ') + '). Replace everything here with them?' : 'Replace what\'s here with the résumé in this file?')) return; delete d._versions; if (VV) { VV.data = VV.data || {}; vput(VV); } R = migrate(d); UNDO = []; LAST = JSON.stringify(R); TOOL = ''; save(); all(); } catch (x) { alert('That file isn\'t a résumé backup from this page.'); } }; rd.readAsText(fl); t.value = ''; }
   });
   document.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return; var d = b.dataset;
@@ -1406,7 +1432,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
       else if (PV === 'letter') PV = 'resume';
       if (TOOL === 'after') { var nowJob = R.experience.filter(function (x) { return x.now && x.title.trim(); })[0]; if (nowJob && !R.after.two.job) { R.after.two.job = nowJob.title; R.after.two.co = nowJob.org === 'Self-employed' ? '' : nowJob.org; } }
       if (TOOL === 'after') ['ty', 'fu', 'ok', 'no'].forEach(function (k) { var A = R.after[k]; if (!A.job) A.job = R.letter.job || R.target.title || ''; if (!A.co) A.co = R.letter.co || R.target.biz || ''; if (!A.greet && k === 'fu') A.greet = R.letter.mgr || 'Hiring Manager'; });
-      if (TOOL === 'phone') { if (!R.phone.job) R.phone.job = R.letter.job || R.target.title || ''; if (!R.phone.co) R.phone.co = R.letter.co || R.target.biz || ''; }
+      if (TOOL === 'phone') { R.path.phone = 1; if (!R.phone.job) R.phone.job = R.letter.job || R.target.title || ''; if (!R.phone.co) R.phone.co = R.letter.co || R.target.biz || ''; }
       if (TOOL !== 'pitch') { clearInterval(PT.timer); }
       if (TOOL === 'app' && !R.app.pos) R.app.pos = R.letter.job || R.target.title || '';
       all(); var tq = $('#tq') || $('#gq'); if (tq) { tq.setAttribute('tabindex', '-1'); tq.focus(); } window.scrollTo(0, 0); return;
@@ -1426,20 +1452,20 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
       PT.timer = setInterval(function () { var el = $('#ptt'); if (!el) { clearInterval(PT.timer); return; } var s2 = Math.round((Date.now() - PT.t0) / 1000); el.textContent = Math.floor(s2 / 60) + ':' + ('0' + s2 % 60).slice(-2); }, 250);
       return;
     }
-    if (b.id === 'pstop') { clearInterval(PT.timer); var s3 = Math.round((Date.now() - PT.t0) / 1000); $('#ptimer').innerHTML = '<div class="' + (s3 >= 25 && s3 <= 70 ? 'good' : 'tip') + '">' + s3 + ' seconds. ' + (s3 < 25 ? 'A bit quick: slow down, or add one more thing about yourself.' : s3 > 70 ? 'A bit long: try cutting one sentence.' : 'Nice length! Try it again tomorrow so it feels natural.') + '</div>'; return; }
+    if (b.id === 'pstop') { R.path.pitch = 1; save(); clearInterval(PT.timer); var s3 = Math.round((Date.now() - PT.t0) / 1000); $('#ptimer').innerHTML = '<div class="' + (s3 >= 25 && s3 <= 70 ? 'good' : 'tip') + '">' + s3 + ' seconds. ' + (s3 < 25 ? 'A bit quick: slow down, or add one more thing about yourself.' : s3 > 70 ? 'A bit long: try cutting one sentence.' : 'Nice length! Try it again tomorrow so it feels natural.') + '</div>'; return; }
     if (d.why) { R.letter.why = WHY_STARTERS[+d.why]; save(); renderForm(); renderPaper(); var wt = $('[data-p="letter.why"]'); if (wt) { wt.focus(); wt.setSelectionRange(wt.value.length, wt.value.length); } return; }
     if (d.ledit) { R.letter.text = letterParas(R).join('\n\n'); save(); renderForm(); renderPaper(); var lt = $('[data-p="letter.text"]'); if (lt) { lt.style.minHeight = '320px'; lt.focus(); } return; }
     if (d.lrebuild) { if (!confirm('Go back to the letter built from your answers? Your own wording changes will be gone.')) return; R.letter.text = ''; save(); renderForm(); renderPaper(); return; }
     if (b.id === 'lcopy') { if (letterHasBlanks(R)) { $('#lmsg').innerHTML = '<div class="tip">Fill in the yellow blanks first.</div>'; return; } copyText(letterParas(R).join('\n\n'), function () { $('#lmsg').innerHTML = '<div class="good">Copied! Paste it into an email or an online application.</div>'; }); return; }
     if (d.awhen) { R.after.ty.when = d.awhen; save(); renderForm(); return; }
     if (d.adecl != null) { R.after.no.why = d.adecl; save(); var y4 = window.scrollY; renderForm(); window.scrollTo(0, y4); return; }
-    if (d.acopy) { var k2 = d.acopy; copyText(afterText(k2), function () { $('#amsg_' + k2).innerHTML = '<div class="good">Copied! Paste it into a new email. Subject: “' + AFTER_SUBJ[k2] + '”.</div>'; }); return; }
+    if (d.acopy) { R.path.after = 1; save(); var k2 = d.acopy; copyText(afterText(k2), function () { $('#amsg_' + k2).innerHTML = '<div class="good">Copied! Paste it into a new email. Subject: “' + AFTER_SUBJ[k2] + '”.</div>'; }); return; }
     if (d.asubj) { copyText(AFTER_SUBJ[d.asubj], function () { b.textContent = '✓ Subject copied'; }); return; }
     if (d.appfill) { appFill(d.appfill); return; }
     if (d.appadd) { R.app[d.appadd].push(d.appadd === 'work' ? blankJob() : { name: '', rel: '', contact: '' }); save(); renderForm(); return; }
-    if (b.id === 'appcheck') { appCheck(); return; }
+    if (b.id === 'appcheck') { R.path.app = 1; save(); appCheck(); return; }
     if (b.id === 'appclear') { if (!confirm('Clear the practice form? (Your résumé stays.)')) return; R.app = fresh().app; save(); renderForm(); return; }
-    if (b.id === 'quiz' || b.id === 'qnext') { quizNext(); return; }
+    if (b.id === 'quiz' || b.id === 'qnext') { if (!R.path.interview) { R.path.interview = 1; save(); } quizNext(); return; }
     if (b.id === 'qstop') { clearInterval(QUIZ.timer); if ('speechSynthesis' in window) speechSynthesis.cancel(); $('#quizbox').innerHTML = ''; return; }
     if (b.id === 'qnotes') { var ta2 = $('[data-iq="' + QUIZ.i + '"]'); if (ta2) { ta2.scrollIntoView({ block: 'center' }); ta2.focus(); } return; }
     if (d.layout) { pickLayout(d.layout); renderLook(); if ($('#ldlg').open) { $('#lbody').innerHTML = thumbsHtml(false); scaleThumbs($('#ldlg')); } if (R.guide.on && !EX) { renderForm(); scaleThumbs($('#left')); } return; }
@@ -1488,8 +1514,8 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     if (d.imove) { var ps = d.imove.split('.'), j = +ps.pop(), a = get(ps.join('.')), k = j + +d.d, tmp = a[j]; a[j] = a[k]; a[k] = tmp; save(); all(); return; }
     if (d.smove) { var o = R.order, x = o.indexOf(d.smove), yy = x + +d.d, t2 = o[x]; o[x] = o[yy]; o[yy] = t2; R.orderCustom = true; save(); all(); var sc = $('#sec_' + d.smove); if (sc) sc.scrollIntoView({ block: 'start' }); return; }
     if (d.bhelp) { openBullet(d.bhelp); return; }
-    if (b.id === 'bak') { var aa = document.createElement('a'); aa.href = URL.createObjectURL(new Blob([JSON.stringify(R, null, 1)], { type: 'application/json' })); aa.download = 'my-resume-backup.json'; aa.click(); return; }
-    if (b.id === 'clr') { if (!confirm('Erase everything and start over? This can\'t be undone. (Save a backup file first if you want to keep it.)')) return; R = fresh(); UNDO = []; LAST = JSON.stringify(R); TOOL = ''; try { localStorage.removeItem(KEY); } catch (x2) {} all(); return; }
+    if (b.id === 'bak') { clearTimeout(saveT); flush(); var V0 = vget(), bk = JSON.parse(JSON.stringify(R)); if (V0.items.length > 1) bk._versions = V0; var aa = document.createElement('a'); aa.href = URL.createObjectURL(new Blob([JSON.stringify(bk, null, 1)], { type: 'application/json' })); aa.download = 'my-resume-backup.json'; aa.click(); var bm = $('#bakmsg'); if (bm) bm.innerHTML = '<div class="good">Saved' + (V0.items.length > 1 ? ' all ' + V0.items.length + ' versions' : '') + ' to your Downloads folder as my-resume-backup.json.</div>'; return; }
+    if (b.id === 'clr') { var nv = vget().items.length; if (!confirm('Erase everything and start over?' + (nv > 1 ? ' This erases all ' + nv + ' versions of your résumé.' : '') + ' This can\'t be undone. (Save a backup file first if you want to keep it.)')) return; R = fresh(); UNDO = []; LAST = JSON.stringify(R); TOOL = ''; try { localStorage.removeItem(KEY); localStorage.removeItem(VKEY); } catch (x2) {} all(); return; }
   });
   $('#mdlg').addEventListener('close', function () { if (SAYBTN) { speechSynthesis.cancel(); SAYBTN = null; } all(); });
   $('#ldlg').addEventListener('close', function () { if (R.guide.on && !EX) { renderForm(); scaleThumbs($('#left')); } });
