@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>QuizMe · asl.cool</title>
+<link rel="icon" type="image/png" sizes="512x512" href="../img/logo-512.png">
+<!-- 2026-12-08 QuizMe (Colleen's student helper apps): a student pastes any list (spreadsheet cells, CSV, Quizlet export, "word - meaning" lines)
+     and studies it: smart review (Learn), flashcards, starred cards, a printable practice test, a share link, and Study Hall Lite's 11 games
+     (opened at /lite/#...&from=/quizme/). No sign-in, no AI; sets and progress are saved only in this browser (localStorage aslcool-quizme-v1). -->
+<style>
+:root{color-scheme:dark;--pink:#f2668b;--yellow:#f5c537;--green:#3ecf8e;--purple:#a685f2;--blue:#4ab0f5;--bg:#12142a;--card:#1b1e3a;--card2:#232749;--ink:#eef0fa;--mute:#a4aaca;--line:#353a62;--goodbg:rgba(62,207,142,.15);--goodink:#9ff0c9;--badbg:rgba(242,102,139,.15);--badink:#ffc2d2;--accent2:rgba(166,133,242,.18);--warnbg:rgba(245,197,55,.13);--warnink:#ffe49a}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
+header{background:#0c0d1f;padding:10px 16px;display:flex;align-items:center;gap:12px;border-bottom:4px solid;border-image:linear-gradient(90deg,var(--pink) 0 20%,var(--yellow) 20% 40%,var(--green) 40% 60%,var(--purple) 60% 80%,var(--blue) 80%) 1}
+header img{width:52px;height:52px}header h1{font-size:27px;margin:0;line-height:1.1}header .sub{color:var(--mute);font-size:14px}
+header a.home{margin-left:auto;color:var(--ink);text-decoration:none;font-weight:700;border:1px solid var(--line);border-radius:10px;padding:7px 12px;white-space:nowrap}
+main{max-width:900px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+h2{margin:0 0 8px;font-size:22px}h3{margin:0 0 6px;font-size:18px}
+.mute{color:var(--mute)}.small{font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.grow{flex:1 1 200px;min-width:0}
+.in{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:9px 11px;min-width:0}
+textarea.in{width:100%;min-height:170px;resize:vertical;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px}
+.btn{border:1px solid var(--line);background:var(--card2);border-radius:10px;padding:9px 14px;font-weight:700;white-space:nowrap;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--purple);background:var(--accent2)}.btn[disabled]{opacity:.45;cursor:default}
+.btn.main{background:var(--purple);border-color:var(--purple);color:#140c2e}.btn.main:hover{filter:brightness(1.1)}
+.btn.sm{padding:5px 10px;font-size:14px}.btn.quiet{background:none;border-color:transparent;color:var(--mute);font-weight:600}
+.btn.x{background:none;border:none;color:var(--mute);padding:4px 8px}.btn.x:hover{color:var(--badink);background:var(--badbg)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg button{border:none;background:var(--card2);padding:7px 12px;font-weight:700;font-size:14px}.seg button.on{background:var(--purple);color:#140c2e}
+.set{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:12px 14px;margin-top:10px;color:var(--ink)}
+.set:hover{border-color:var(--purple)}
+.bar{height:10px;border-radius:6px;background:#2c3058;overflow:hidden;margin-top:8px;display:flex}.bar i{display:block;height:100%}.bar .k{background:var(--green)}.bar .l{background:var(--yellow)}
+.legend{font-size:13.5px;color:var(--mute);margin-top:5px}.legend b{color:var(--ink)}
+.acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.act{border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:12px;text-align:left;color:var(--ink)}
+.act:hover{border-color:var(--purple)}.act b{display:block;font-size:16.5px}.act span{font-size:13.5px;color:var(--mute)}
+.act.big{background:var(--accent2);border-color:var(--purple)}
+.prev{max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:10px}
+table.cards{width:100%;border-collapse:collapse;font-size:15px}table.cards td,table.cards th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+table.cards th{color:var(--mute);font-weight:700;position:sticky;top:0;background:var(--card)}
+.ed td input{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+.star{background:none;border:none;font-size:20px;padding:0 4px;color:#555a86}.star.on{color:var(--yellow)}
+.flip{min-height:230px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:28px;font-weight:700;padding:24px;border:2px solid var(--line);border-radius:16px;background:var(--card2);cursor:pointer;user-select:none;word-break:break-word}
+.flip.back{border-color:var(--purple)}.flip img{max-width:100%;max-height:260px;border-radius:10px}
+.q{font-size:24px;font-weight:800;margin:6px 0 14px;text-align:center;word-break:break-word}.q img{max-width:100%;max-height:220px;border-radius:10px}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:2px solid var(--line);background:var(--card2);border-radius:12px;padding:12px 14px;margin-bottom:9px;color:var(--ink);font-size:17px}
+.opt:hover:not([disabled]){border-color:var(--purple)}.opt .l{flex:0 0 30px;height:30px;border-radius:50%;background:#2c3058;display:flex;align-items:center;justify-content:center;font-weight:800}
+.opt.right{border-color:var(--green);background:var(--goodbg)}.opt.wrong{border-color:var(--pink);background:var(--badbg)}.opt[disabled]{cursor:default}
+.opt img{max-height:70px;border-radius:6px}
+.fb{border-radius:10px;padding:10px 14px;margin:6px 0 10px}.fb.ok{background:var(--goodbg);color:var(--goodink)}.fb.no{background:var(--badbg);color:var(--badink)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin-bottom:8px}
+.note{background:var(--warnbg);color:var(--warnink);border-radius:10px;padding:9px 12px;font-size:14px}
+.typein{width:100%;font-size:20px;padding:12px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(120px);background:#fff;color:#111;font-weight:700;padding:10px 18px;border-radius:12px;transition:transform .25s;z-index:50;max-width:92vw}
+.toast.on{transform:translateX(-50%) translateY(0)}
+.foot{text-align:center;color:var(--mute);font-size:13px;margin:6px 16px 24px}
+#printout{display:none}
+@media print{
+  header,main,.foot,.toast{display:none!important}body{background:#fff;color:#000;font-size:13pt}
+  #printout{display:block}#printout h1{font-size:20pt;margin:0 0 4pt}#printout h2{font-size:14pt;margin:16pt 0 6pt;border-bottom:1px solid #000}
+  #printout .nm{margin:6pt 0 12pt}#printout ol{padding-left:22pt}#printout li{margin:0 0 9pt;break-inside:avoid}
+  #printout .mc span{display:inline-block;margin-right:18pt}#printout .blank{display:inline-block;border-bottom:1px solid #000;min-width:200pt}
+  #printout .key{break-before:page}#printout img{max-height:80pt;max-width:160pt;vertical-align:middle}
+  #printout table{border-collapse:collapse;width:100%}#printout td{padding:4pt 6pt;vertical-align:top}
+}
+</style>
+</head>
+<body>
+<header>
+  <img src="../img/logo-512.png" alt="">
+  <div><h1>QuizMe</h1><div class="sub">Paste any list. Learn it for real.</div></div>
+  <a class="home" href="#/" id="homeBtn">📚 My sets</a>
+</header>
+<main id="main"></main>
+<div id="printout"></div>
+<p class="foot">🔒 Your sets are saved only in this browser on this device. No sign-in, nothing sent anywhere, no AI.</p>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(function () {
+  'use strict';
+  var KEY = 'aslcool-quizme-v1', DAYS = [0, 0, 0, 1, 3, 7], main = document.getElementById('main');
+  var DB = { sets: [] };
+  try { var sv = JSON.parse(localStorage.getItem(KEY) || '{}'); if (sv && sv.sets) DB = sv; } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) { toast('This browser is full. Delete an old set.'); } }
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function toast(m) { var t = $('toast'); t.textContent = m; t.className = 'toast on'; clearTimeout(toast.t); toast.t = setTimeout(function () { t.className = 'toast'; }, 2600); }
+  function now() { return Date.now(); }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  // a picture link (or a Google Drive file) shows as a picture, like Study Hall Lite
+  function pic(v) {
+    v = String(v || '').trim(); if (!/^https?:\S+$/i.test(v)) return '';
+    var d = v.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]{20,})/); if (d) return 'https:' + '/' + '/lh3.googleusercontent.com/d/' + d[1];
+    if (/\.(gif|png|jpe?g|webp|svg)(\?|#|$)/i.test(v) || /giphy\.com|tenor\.com|googleusercontent\.com|imgur\.com/i.test(v)) return v;
+    return '';
+  }
+  function show(v) { var p = pic(v); return p ? '<img src="' + esc(p) + '" alt="">' : esc(v); }
+  function plain(v) { return pic(v) ? '(picture)' : String(v); }
+
+  // ---------- reading a pasted list ----------
+  // Spreadsheet cells (tabs), CSV (commas, with "quoted, cells"), a Quizlet export (tab or custom), or lines like "word - meaning" / "word: meaning" / "word = meaning".
+  function csvRows(t) {
+    var rows = [], row = [], cell = '', q = false, i, c;
+    for (i = 0; i < t.length; i++) {
+      c = t[i];
+      if (q) { if (c === '"' && t[i + 1] === '"') { cell += '"'; i++; } else if (c === '"') q = false; else cell += c; }
+      else if (c === '"' && !cell) q = true; else if (c === ',') { row.push(cell); cell = ''; } else if (c === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; } else cell += c;
+    }
+    if (cell || row.length) { row.push(cell); rows.push(row); }
+    return rows;
+  }
+  function parseList(txt) {
+    var t = String(txt || '').replace(/\r\n?/g, '\n').replace(/ /g, ' ').trim(), rows, how;
+    if (!t) return { cards: [], how: '' };
+    var lines = t.split('\n').filter(function (l) { return l.trim(); });
+    var has = function (re) { return lines.filter(function (l) { return re.test(l); }).length >= Math.max(1, lines.length * 0.6); };
+    if (has(/\t/)) { rows = lines.map(function (l) { return l.split('\t'); }); how = 'spreadsheet columns'; }
+    else if (/;\s*$/.test(lines[0]) || (t.indexOf(';') > 0 && lines.length === 1)) { rows = t.split(';').map(function (l) { var k = l.indexOf(','); return k < 0 ? [l] : [l.slice(0, k), l.slice(k + 1)]; }); how = 'Quizlet export'; }
+    else if (has(/\s[-–—]\s/)) { rows = lines.map(function (l) { var m = l.match(/^(.*?)\s+[-–—]\s+(.*)$/); return m ? [m[1], m[2]] : [l]; }); how = 'lines with dashes'; }
+    else if (has(/,/)) { rows = csvRows(t); how = 'CSV (commas)'; }
+    else if (has(/\s=\s|=/)) { rows = lines.map(function (l) { var k = l.indexOf('='); return k < 0 ? [l] : [l.slice(0, k), l.slice(k + 1)]; }); how = 'lines with ='; }
+    else if (has(/:\s/)) { rows = lines.map(function (l) { var k = l.indexOf(':'); return k < 0 ? [l] : [l.slice(0, k), l.slice(k + 1)]; }); how = 'lines with colons'; }
+    else return { cards: [], how: '' };
+    var cards = rows.map(function (r) { return [String(r[0] || '').trim().replace(/^\d+[.)]\s+/, ''), String(r.slice(1).join(r.length > 2 && how === 'CSV (commas)' ? ', ' : ' ').trim())]; }).filter(function (c) { return c[0] && c[1]; });
+    if (cards.length && /^(term|word|front|question|english|vocab|a)$/i.test(cards[0][0]) && /^(definition|answer|back|meaning|translation|b)$/i.test(cards[0][1])) cards.shift();
+    return { cards: cards.slice(0, 1000), how: how };
+  }
+
+  // ---------- share links (the same packing as Study Hall Lite) ----------
+  function b64(u) { var s = '', i; for (i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function unb64(s) { return Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), function (c) { return c.charCodeAt(0); }); }
+  function pack(o) {
+    var bytes = new TextEncoder().encode(JSON.stringify(o));
+    if (!window.CompressionStream) return Promise.resolve('j' + b64(bytes));
+    return new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer().then(function (b) { return 'z' + b64(new Uint8Array(b)); });
+  }
+  function unpack(s) {
+    var bytes = unb64(s.slice(1));
+    if (s[0] === 'z') return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text().then(JSON.parse);
+    return Promise.resolve(JSON.parse(new TextDecoder().decode(bytes)));
+  }
+
+  // ---------- progress: each card has a box per direction (0 = new) ----------
+  // dir 'ab' = see A, answer B; 'ba' = see B, answer A. Right: next box (boxes 1-2 come back in the same session, box 3 = know it, then 1/3/7 days). Wrong: box 1, due now.
+  function cur() { return DB.sets.filter(function (s) { return s.id === CUR; })[0]; }
+  var CUR = null;
+  function dirs(set) { return set.dir === 'both' ? ['ab', 'ba'] : [set.dir || 'ab']; }
+  function rec(card, d) { card.p = card.p || {}; return card.p[d] || null; }
+  function mark(card, d, right) {
+    card.p = card.p || {}; var r = card.p[d] || { b: 0, due: 0, s: 0 };
+    if (right) { r.b = Math.min(5, r.b + 1); r.s++; } else { r.b = 1; r.s = 0; }
+    r.due = now() + DAYS[Math.min(r.b, 5)] * 864e5 * (right ? 1 : 0) - 6e4; card.p[d] = r; save();      // a card you just got right waits until the next round
+  }
+  function level(card, set) {      // 'k' know it (box 3+ in every direction), 'l' learning, 'n' new
+    var ds = dirs(set), rs = ds.map(function (d) { return rec(card, d); });
+    if (rs.every(function (r) { return r && r.b >= 3; })) return 'k';
+    return rs.some(function (r) { return r; }) ? 'l' : 'n';
+  }
+  function stats(set) { var o = { k: 0, l: 0, n: 0 }; set.cards.forEach(function (c) { o[level(c, set)]++; }); o.all = set.cards.length; return o; }
+  function barHtml(set) { var s = stats(set); return '<div class="bar" aria-label="' + s.k + ' known, ' + s.l + ' learning, ' + s.n + ' new"><i class="k" style="width:' + (s.k / s.all * 100) + '%"></i><i class="l" style="width:' + (s.l / s.all * 100) + '%"></i></div><div class="legend"><b>' + s.k + '</b> 🟩 know it · <b>' + s.l + '</b> 🟨 still learning · <b>' + s.n + '</b> new</div>'; }
+  function face(card, d) { return d === 'ab' ? [card.a, card.b] : [card.b, card.a]; }
+
+  // ---------- home: my sets + make a set ----------
+  function home(prefill) {
+    CUR = null; $('homeBtn').style.visibility = 'hidden';
+    var h = '<div class="card"><h2>➕ Make a study set</h2><p class="small mute" style="margin-top:0">Paste two columns from Google Sheets or Excel, a CSV file, a Quizlet export, or lines like <b>word - meaning</b>. A picture link works too.</p>' +
+      '<input type="text" class="in" id="title" maxlength="80" placeholder="Name it (Unit 4 vocab, Bio chapter 7…)" style="width:100%;margin-bottom:8px">' +
+      '<textarea class="in" id="paste" placeholder="perro\tdog\ngato\tcat\n\nor\n\nmitochondria - the part of the cell that makes energy\nribosome - makes proteins"></textarea>' +
+      '<div class="row" style="margin-top:8px"><label class="btn sm" style="cursor:pointer">📄 Open a file (.csv or .txt)<input type="file" accept=".csv,.txt,.tsv,text/csv,text/plain" id="file" style="display:none"></label><span class="small mute grow" id="pst"></span><button class="btn main" id="make" disabled>Make my set</button></div><div id="prev"></div></div>';
+    h += '<div class="card"><h2>📚 My sets</h2>' + (DB.sets.length ? DB.sets.slice().sort(function (a, b) { return (b.used || 0) - (a.used || 0); }).map(function (s) {
+      return '<button class="set" data-open="' + s.id + '"><div class="row"><b class="grow" style="font-size:17px">' + esc(s.title) + '</b><span class="small mute">' + s.cards.length + ' cards</span></div>' + barHtml(s) + '</button>';
+    }).join('') : '<p class="mute">Your sets will show up here. Try it: <button class="btn sm" id="sample">👀 Make a sample set</button></p>') + '</div>';
+    main.innerHTML = h; window.scrollTo(0, 0);
+    var P = null;
+    var check = function () {
+      P = parseList($('paste').value);
+      $('make').disabled = P.cards.length < 2;
+      $('pst').textContent = $('paste').value.trim() ? (P.cards.length ? '✓ ' + P.cards.length + ' cards (read as ' + P.how + ')' : 'I can’t find two columns. Put the word and its answer on one line with a tab, comma or dash between them.') : '';
+      $('prev').innerHTML = P.cards.length ? '<div class="prev"><table class="cards"><tr><th>Front</th><th>Back</th></tr>' + P.cards.slice(0, 40).map(function (c) { return '<tr><td>' + esc(plain(c[0])) + '</td><td>' + esc(plain(c[1])) + '</td></tr>'; }).join('') + (P.cards.length > 40 ? '<tr><td colspan="2" class="mute">…and ' + (P.cards.length - 40) + ' more</td></tr>' : '') + '</table></div>' : '';
+    };
+    $('paste').oninput = check;
+    $('file').onchange = function () { var f = this.files[0]; if (!f) return; var r = new FileReader(); r.onload = function () { $('paste').value = r.result; if (!$('title').value) $('title').value = f.name.replace(/\.\w+$/, '').replace(/[_-]+/g, ' '); check(); }; r.readAsText(f); this.value = ''; };
+    $('make').onclick = function () { if (!P || P.cards.length < 2) return; var s = newSet($('title').value.trim() || 'My study set', P.cards); location.hash = '#/s/' + s.id; toast('Saved! ' + s.cards.length + ' cards.'); };
+    main.querySelectorAll('[data-open]').forEach(function (b) { b.onclick = function () { location.hash = '#/s/' + b.getAttribute('data-open'); }; });
+    if ($('sample')) $('sample').onclick = function () { $('title').value = 'Sample: cell parts'; $('paste').value = 'nucleus - holds the cell’s DNA and controls the cell\nmitochondria - makes energy for the cell\nribosome - makes proteins\ncell membrane - controls what goes in and out of the cell\ncytoplasm - jelly-like fluid that fills the cell\nchloroplast - where photosynthesis happens (plant cells)\ncell wall - stiff outer layer of a plant cell\nvacuole - stores water and nutrients'; check(); $('paste').scrollIntoView({ block: 'center' }); };
+    if (prefill) { $('title').value = prefill.title || ''; $('paste').value = prefill.text || ''; check(); }
+  }
+  function newSet(title, cards) {
+    var s = { id: uid(), title: title.slice(0, 80), dir: 'ab', made: now(), used: now(), cards: cards.map(function (c) { return { a: c[0], b: c[1] }; }) };
+    DB.sets.push(s); save(); return s;
+  }
+
+  // ---------- one set ----------
+  function setPage(id) {
+    var s = DB.sets.filter(function (x) { return x.id === id; })[0]; if (!s) return home();
+    CUR = s.id; s.used = now(); save(); $('homeBtn').style.visibility = 'visible';
+    var st = stats(s), due = dueCards(s).length, starred = s.cards.filter(function (c) { return c.star; }).length;
+    var A = function (key, icon, t, d, big) { return '<button class="act' + (big ? ' big' : '') + '" data-go="' + key + '"><b>' + icon + ' ' + t + '</b><span>' + d + '</span></button>'; };
+    main.innerHTML = '<div class="card"><div class="row"><h2 class="grow" style="margin:0">' + esc(s.title) + '</h2><span class="small mute">' + s.cards.length + ' cards</span></div>' + barHtml(s) +
+      '<div class="row" style="margin-top:12px"><span class="small"><b>Quiz me on:</b></span><div class="seg" role="group" aria-label="Which side to answer">' +
+      [['ab', 'Front → Back'], ['ba', 'Back → Front'], ['both', 'Both ways']].map(function (o) { return '<button data-dir="' + o[0] + '" class="' + ((s.dir || 'ab') === o[0] ? 'on' : '') + '">' + o[1] + '</button>'; }).join('') + '</div>' +
+      (starred ? '<label class="small row" style="gap:5px;margin-left:6px"><input type="checkbox" id="onlyStar"' + (s.onlyStar ? ' checked' : '') + '> ⭐ Only my ' + starred + ' starred</label>' : '') + '</div></div>' +
+      '<div class="card"><div class="acts">' +
+      A('learn', '🧠', 'Learn', st.k === st.all ? 'You know them all! Review keeps them fresh.' : due ? due + ' cards ready. Missed cards come back until you know them.' : 'All caught up for now. Come back later.', true) +
+      A('cards', '🃏', 'Flashcards', 'Flip, then mark “know it” or “still learning”') +
+      A('games', '🎮', 'Games', 'Quiz, matching, memory, speed round, Sea Battle and more') +
+      A('test', '🖨️', 'Practice test', 'Print a test with an answer key') +
+      A('share', '🔗', 'Share', 'Send this set to a friend') +
+      A('edit', '✏️', 'Edit cards', 'Fix, add or star cards') +
+      '</div></div>' +
+      '<div class="card"><h3>Cards</h3><div class="prev" style="max-height:340px"><table class="cards"><tr><th></th><th>Front</th><th>Back</th><th></th></tr>' +
+      s.cards.map(function (c, i) { var lv = level(c, s); return '<tr><td><button class="star' + (c.star ? ' on' : '') + '" data-star="' + i + '" aria-label="Star">★</button></td><td>' + show(c.a) + '</td><td>' + show(c.b) + '</td><td>' + { k: '🟩', l: '🟨', n: '' }[lv] + '</td></tr>'; }).join('') + '</table></div>' +
+      '<div class="row" style="margin-top:10px"><button class="btn sm quiet" id="reset">↺ Start this set over</button><button class="btn sm quiet" id="del">🗑 Delete set</button></div></div>';
+    main.querySelectorAll('[data-dir]').forEach(function (b) { b.onclick = function () { s.dir = b.getAttribute('data-dir'); save(); setPage(id); }; });
+    if ($('onlyStar')) $('onlyStar').onchange = function () { s.onlyStar = this.checked; save(); setPage(id); };
+    main.querySelectorAll('[data-star]').forEach(function (b) { b.onclick = function () { var c = s.cards[+b.getAttribute('data-star')]; c.star = !c.star; save(); setPage(id); }; });
+    main.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { location.hash = '#/s/' + id + '/' + b.getAttribute('data-go'); }; });
+    $('reset').onclick = function () { if (confirm('Start “' + s.title + '” over? Your progress on every card will be cleared.')) { s.cards.forEach(function (c) { delete c.p; }); save(); setPage(id); } };
+    $('del').onclick = function () { if (confirm('Delete “' + s.title + '”? This can’t be undone.')) { DB.sets = DB.sets.filter(function (x) { return x !== s; }); save(); location.hash = '#/'; } };
+    window.scrollTo(0, 0);
+  }
+  function pool(s) { return s.onlyStar && s.cards.some(function (c) { return c.star; }) ? s.cards.filter(function (c) { return c.star; }) : s.cards; }
+  function dueCards(s) {      // [{card, d}] that need work now: missed first, then new, then due reviews
+    var t = now(), out = [];
+    pool(s).forEach(function (c) { dirs(s).forEach(function (d) { var r = rec(c, d); if (!r || r.due <= t) out.push({ c: c, d: d, r: r }); }); });
+    var rank = function (x) { return !x.r ? 1 : x.r.s === 0 ? 0 : 2; };
+    return shuffle(out).sort(function (x, y) { return rank(x) - rank(y); });
+  }
+
+  // ---------- Learn: rounds of 10; new cards are multiple choice, cards you've got right once are typed ----------
+  function learn(s) {
+    var q = dueCards(s).slice(0, 10), i = 0, right = 0, missed = [];
+    if (!q.length) { main.innerHTML = '<div class="card"><h2>🧠 All caught up!</h2><p>Every card you’ve studied is waiting for its next review. Get a card right 3 times in a row and you know it; then it comes back after 1 day, 3 days and a week, so you still remember it on test day.</p><div class="row"><a class="btn main" href="#/s/' + s.id + '/cards">🃏 Flashcards</a><a class="btn" href="#/s/' + s.id + '/games">🎮 Games</a><a class="btn" href="#/s/' + s.id + '">Back</a></div></div>'; return; }
+    var answers = function (d) { return s.cards.map(function (c) { return face(c, d)[1]; }); };
+    function step() {
+      if (i >= q.length) return done();
+      var it = q[i], f = face(it.c, it.d), typed = it.r && it.r.b >= 2 && !pic(f[1]) && String(f[1]).length <= 60;
+      var head = '<div class="card"><div class="top"><span>🧠 Learn · ' + (i + 1) + ' of ' + q.length + '</span><span>' + (it.r ? (it.r.s === 0 ? '🔁 You missed this one' : '🟨 Review') : '✨ New') + '</span></div><div class="q">' + show(f[0]) + '</div>';
+      if (typed) {
+        main.innerHTML = head + '<input class="in typein" id="ty" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the answer"><div class="row" style="margin-top:10px"><button class="btn quiet" id="idk">I don’t know</button><span class="grow"></span><button class="btn main" id="chk">Check</button></div><div id="fb"></div></div>';
+        var go = function (gaveUp) {
+          var v = $('ty').value, ok = !gaveUp && same(v, f[1]), close = !ok && !gaveUp && near(v, f[1]);
+          if (close) { $('fb').innerHTML = '<div class="fb no">Almost! Check your spelling and try again.</div>'; $('ty').focus(); return; }
+          answered(ok, it, '<div class="fb ' + (ok ? 'ok' : 'no') + '"><b>' + (ok ? '✅ Right!' : '❌ The answer:') + '</b> ' + show(f[1]) + (ok || gaveUp || !v.trim() ? '' : '<div class="small">You typed: ' + esc(v) + '</div>') + '</div>', ok ? null : function () { mark(it.c, it.d, true); right++; missed.pop(); });
+        };
+        $('chk').onclick = function () { go(false); }; $('idk').onclick = function () { go(true); };
+        $('ty').onkeydown = function (e) { if (e.key === 'Enter') go(false); }; $('ty').focus();
+      } else {
+        var wrong = shuffle(answers(it.d).filter(function (a) { return a !== f[1]; })).filter(function (a, k, arr) { return arr.indexOf(a) === k; }).slice(0, 3), opts = shuffle([f[1]].concat(wrong));
+        main.innerHTML = head + opts.map(function (o, k) { return '<button class="opt" data-k="' + k + '"><span class="l">' + (k + 1) + '</span><span>' + show(o) + '</span></button>'; }).join('') + '<div id="fb"></div></div>';
+        main.querySelectorAll('.opt').forEach(function (b) {
+          b.onclick = function () {
+            var o = opts[+b.getAttribute('data-k')], ok = o === f[1];
+            main.querySelectorAll('.opt').forEach(function (x) { x.disabled = true; var oo = opts[+x.getAttribute('data-k')]; if (oo === f[1]) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
+            answered(ok, it, ok ? '' : '<div class="fb no">The answer: <b>' + show(f[1]) + '</b></div>');
+          };
+        });
+      }
+      window.scrollTo(0, 0);
+    }
+    function answered(ok, it, msg, overrule) {
+      mark(it.c, it.d, ok); if (ok) right++; else missed.push(it);
+      $('fb').innerHTML = msg + '<div class="row" style="margin-top:8px">' + (overrule ? '<button class="btn sm quiet" id="ovr">I was right (typo)</button>' : '') + '<span class="grow"></span><button class="btn main" id="nx">' + (i + 1 < q.length ? 'Next ➜' : 'Finish round') + '</button></div>';
+      if (overrule) $('ovr').onclick = function () { overrule(); i++; step(); };
+      $('nx').onclick = function () { i++; step(); }; $('nx').focus();
+      if (ok && !msg) { setTimeout(function () { if ($('nx')) { i++; step(); } }, 650); }
+    }
+    function done() {
+      var more = dueCards(s).length;
+      main.innerHTML = '<div class="card"><h2>' + (right === q.length ? '🌟 Perfect round!' : '👍 Round done') + ': ' + right + ' of ' + q.length + '</h2>' + barHtml(s) +
+        (missed.length ? '<h3 style="margin-top:14px">Look these over</h3><table class="cards">' + missed.map(function (x) { var f = face(x.c, x.d); return '<tr><td>' + show(f[0]) + '</td><td><b>' + show(f[1]) + '</b></td></tr>'; }).join('') + '</table>' : '') +
+        '<div class="row" style="margin-top:14px">' + (more ? '<button class="btn main" id="again">🧠 Next round (' + more + ' ready)</button>' : '<span class="good">🎉 All caught up!</span>') + '<a class="btn" href="#/s/' + s.id + '">Back to the set</a></div></div>';
+      if ($('again')) $('again').onclick = function () { learn(s); };
+    }
+    step();
+  }
+  function norm(v) { return String(v).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\([^)]*\)/g, '').replace(/[^a-z0-9Ѐ-ӿͰ-Ͽ֐-׿؀-ۿ぀-ヿ一-鿿가-힯 ]/g, '').replace(/\s+/g, ' ').trim().replace(/^(the|a|an|to) /, ''); }
+  function same(v, a) { var n = norm(v); if (!n) return false; return String(a).split(/\s*[\/;]\s*|\s*,\s*(?=\S)/).concat([a]).some(function (x) { return norm(x) === n; }); }
+  function near(v, a) { var x = norm(v), y = norm(a); if (!x || Math.abs(x.length - y.length) > 2 || y.length < 4) return false; return lev(x, y) <= (y.length > 8 ? 2 : 1); }
+  function lev(a, b) { var m = [], i, j; for (i = 0; i <= a.length; i++) { m[i] = [i]; for (j = 1; j <= b.length; j++) m[i][j] = i ? Math.min(m[i - 1][j] + 1, m[i][j - 1] + 1, m[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)) : j; } return m[a.length][b.length]; }
+
+  // ---------- flashcards with know it / still learning ----------
+  function cards(s) {
+    var d0 = dirs(s), deck = shuffle(pool(s)).map(function (c, k) { return { c: c, d: d0[k % d0.length] }; }), i = 0, back = false, kn = 0;
+    function draw() {
+      if (i >= deck.length) { main.innerHTML = '<div class="card"><h2>🃏 Done: you knew ' + kn + ' of ' + deck.length + '</h2>' + barHtml(s) + '<div class="row" style="margin-top:12px"><button class="btn main" id="again">Go again</button><a class="btn" href="#/s/' + s.id + '/learn">🧠 Learn</a><a class="btn" href="#/s/' + s.id + '">Back</a></div></div>'; $('again').onclick = function () { cards(s); }; return; }
+      var it = deck[i], f = face(it.c, it.d);
+      main.innerHTML = '<div class="card"><div class="top"><span>🃏 ' + (i + 1) + ' of ' + deck.length + '</span><button class="star' + (it.c.star ? ' on' : '') + '" id="st" aria-label="Star this card">★</button></div>' +
+        '<div class="flip' + (back ? ' back' : '') + '" id="fl" tabindex="0" role="button" aria-label="Flip the card">' + show(back ? f[1] : f[0]) + '</div>' +
+        '<p class="small mute" style="text-align:center">' + (back ? 'Did you know it?' : 'Tap the card (or press Space) to flip it') + '</p>' +
+        '<div class="row" style="justify-content:center">' + (back ? '<button class="btn" id="no">🟨 Still learning</button><button class="btn main" id="yes">🟩 Know it</button>' : '<button class="btn" id="prevc"' + (i ? '' : ' disabled') + '>⬅</button><button class="btn main" id="fb2">Flip</button>') + '</div></div>';
+      var flip = function () { back = !back; draw(); };
+      $('fl').onclick = flip; if ($('fb2')) $('fb2').onclick = flip; if ($('prevc')) $('prevc').onclick = function () { i--; back = false; draw(); };
+      $('st').onclick = function () { it.c.star = !it.c.star; save(); draw(); };
+      if ($('yes')) { $('yes').onclick = function () { mark(it.c, it.d, true); kn++; i++; back = false; draw(); }; $('no').onclick = function () { mark(it.c, it.d, false); i++; back = false; draw(); }; }
+    }
+    document.onkeydown = function (e) {
+      if (!/\/cards$/.test(location.hash)) { document.onkeydown = null; return; }
+      if (e.key === ' ' && document.activeElement.tagName !== 'BUTTON') { e.preventDefault(); back = !back; draw(); }
+      else if (back && (e.key === '1' || e.key === 'ArrowLeft') && $('no')) $('no').click(); else if (back && (e.key === '2' || e.key === 'ArrowRight') && $('yes')) $('yes').click();
+    };
+    draw();
+  }
+
+  // ---------- games: Study Hall Lite's 11 solo games ----------
+  function games(s) {
+    var p = pool(s);
+    if (p.length < 4) { main.innerHTML = '<div class="card"><h2>🎮 Games</h2><p>Games need at least 4 cards.</p><a class="btn" href="#/s/' + s.id + '">Back</a></div>'; return; }
+    main.innerHTML = '<div class="card"><h2>🎮 Opening the games…</h2></div>';
+    pack(p.map(function (c) { return [c.a, c.b]; })).then(function (d) {
+      var q = new URLSearchParams({ t: s.title, g: 'flash,quiz,match,memory,yesno,speed,type,toast,mob,isle,sea', d: d, from: '/quizme/#/s/' + s.id });
+      if (s.dir === 'ba') q.set('q', 'b');
+      location.href = '../lite/#' + q.toString();
+    });
+  }
+
+  // ---------- printable practice test ----------
+  function test(s) {
+    var p = pool(s), n = Math.min(p.length, 20);
+    main.innerHTML = '<div class="card"><h2>🖨️ Practice test</h2><p class="small mute" style="margin-top:0">Makes a paper test from ' + (s.onlyStar ? 'your starred cards' : 'this set') + ' with an answer key on the last page. Each time you make it, the questions change.</p>' +
+      '<div class="row"><label class="small">Questions <input type="number" class="in" id="tn" min="4" max="' + p.length + '" value="' + n + '" style="width:80px"></label></div>' +
+      '<div class="row" style="margin-top:10px"><label class="small"><input type="checkbox" id="tm" checked> Matching</label><label class="small"><input type="checkbox" id="tc" checked> Multiple choice</label><label class="small"><input type="checkbox" id="tw" checked> Write the answer</label><label class="small"><input type="checkbox" id="tt"> True or false</label></div>' +
+      '<div class="row" style="margin-top:12px"><button class="btn main" id="mk">🖨️ Make and print</button><a class="btn" href="#/s/' + s.id + '">Back</a></div></div>';
+    $('mk').onclick = function () {
+      var types = ['m', 'c', 'w', 't'].filter(function (t) { return $('t' + t).checked; }); if (!types.length) return alert('Pick at least one kind of question.');
+      var total = Math.max(4, Math.min(p.length, Math.round(+$('tn').value) || n)), picked = shuffle(p).slice(0, total), d = s.dir === 'ba' ? 'ba' : 'ab';
+      var groups = {}, k = 0; types.forEach(function (t) { groups[t] = []; });
+      picked.forEach(function (c) { groups[types[k++ % types.length]].push(c); });
+      if (groups.m && groups.m.length < 3 && types.length > 1) { (groups[types.filter(function (t) { return t !== 'm'; })[0]]).push.apply(groups[types.filter(function (t) { return t !== 'm'; })[0]], groups.m); delete groups.m; }
+      var all = s.cards.map(function (c) { return face(c, d)[1]; }), num = 0, key = [], out = '<h1>' + esc(s.title) + ': practice test</h1><div class="nm">Name: <span class="blank"></span></div>';
+      if (groups.m && groups.m.length) {
+        var right = shuffle(groups.m), L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        out += '<h2>Matching: write the letter of the answer.</h2><table><tr><td style="width:55%"><ol start="' + (num + 1) + '">' + groups.m.map(function (c) { num++; key.push(num + '. ' + L[right.indexOf(c)]); return '<li>____ ' + show(face(c, d)[0]) + '</li>'; }).join('') + '</ol></td><td>' + right.map(function (c, i) { return '<div style="margin-bottom:9pt">' + L[i] + '. ' + show(face(c, d)[1]) + '</div>'; }).join('') + '</td></tr></table>';
+      }
+      if (groups.c && groups.c.length) {
+        out += '<h2>Multiple choice: circle the answer.</h2><ol start="' + (num + 1) + '">' + groups.c.map(function (c) {
+          num++; var f = face(c, d), opts = shuffle([f[1]].concat(shuffle(all.filter(function (a) { return a !== f[1]; })).filter(function (a, i, ar) { return ar.indexOf(a) === i; }).slice(0, 3)));
+          key.push(num + '. ' + 'abcd'[opts.indexOf(f[1])]); return '<li>' + show(f[0]) + '<div class="mc">' + opts.map(function (o, i) { return '<span>' + 'abcd'[i] + ') ' + show(o) + '</span>'; }).join('') + '</div></li>';
+        }).join('') + '</ol>';
+      }
+      if (groups.w && groups.w.length) {
+        out += '<h2>Write the answer.</h2><ol start="' + (num + 1) + '">' + groups.w.map(function (c) { num++; var f = face(c, d); key.push(num + '. ' + plain(f[1])); return '<li>' + show(f[0]) + '<br><span class="blank" style="min-width:300pt;margin-top:10pt"></span></li>'; }).join('') + '</ol>';
+      }
+      if (groups.t && groups.t.length) {
+        out += '<h2>True or false: write T or F.</h2><ol start="' + (num + 1) + '">' + groups.t.map(function (c) {
+          num++; var f = face(c, d), tr = Math.random() < 0.5, other = shuffle(all.filter(function (a) { return a !== f[1]; }))[0], shown = tr || !other ? f[1] : other;
+          key.push(num + '. ' + (shown === f[1] ? 'T' : 'F')); return '<li>____ ' + show(f[0]) + ' = ' + show(shown) + '</li>';
+        }).join('') + '</ol>';
+      }
+      out += '<div class="key"><h1>Answer key</h1><p>' + key.map(esc).join('<br>') + '</p></div>';
+      $('printout').innerHTML = out;
+      var imgs = [].slice.call($('printout').querySelectorAll('img')), go = function () { window.print(); };
+      Promise.all(imgs.map(function (im) { return im.complete ? 1 : new Promise(function (ok) { im.onload = im.onerror = ok; }); })).then(function () { setTimeout(go, 50); });
+    };
+  }
+
+  // ---------- share ----------
+  function share(s) {
+    main.innerHTML = '<div class="card"><h2>🔗 Share this set</h2><p>Making the link…</p></div>';
+    pack({ t: s.title, c: s.cards.map(function (c) { return [c.a, c.b]; }) }).then(function (d) {
+      var url = location.origin + location.pathname + '#/get/' + d;
+      main.innerHTML = '<div class="card"><h2>🔗 Share this set</h2><p class="small mute" style="margin-top:0">Anyone with this link gets their own copy of the cards (not your progress). Nothing is uploaded: the cards are inside the link.</p>' +
+        '<div class="row"><input class="in grow" id="url" readonly value="' + esc(url) + '"><button class="btn main" id="cp">📋 Copy</button></div>' +
+        (url.length > 6000 ? '<p class="note">This set is long, so the link is long too. Some apps may cut it off; email works best.</p>' : '') + '<div class="row" style="margin-top:12px"><a class="btn" href="#/s/' + s.id + '">Back</a></div></div>';
+      $('cp').onclick = function () { $('url').select(); (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { toast('Link copied!'); }, function () { document.execCommand('copy'); toast('Link copied!'); }); };
+    });
+  }
+  function receive(d) {
+    unpack(d).then(function (o) {
+      var cards = (o.c || []).filter(function (c) { return c && c[0] && c[1]; }).map(function (c) { return [String(c[0]).slice(0, 2000), String(c[1]).slice(0, 2000)]; }).slice(0, 1000);
+      if (cards.length < 2) throw new Error('empty');
+      main.innerHTML = '<div class="card"><h2>📥 Someone shared a set with you</h2><p><b>' + esc(o.t || 'Study set') + '</b> · ' + cards.length + ' cards</p><div class="prev"><table class="cards">' + cards.slice(0, 30).map(function (c) { return '<tr><td>' + show(c[0]) + '</td><td>' + show(c[1]) + '</td></tr>'; }).join('') + '</table></div>' +
+        '<div class="row" style="margin-top:12px"><button class="btn main" id="keep">➕ Add to my sets</button><a class="btn" href="#/">No thanks</a></div></div>';
+      $('keep').onclick = function () { var s = newSet(String(o.t || 'Shared set'), cards); location.hash = '#/s/' + s.id; toast('Added to your sets.'); };
+    }).catch(function () { main.innerHTML = '<div class="card"><h2>That link didn’t work</h2><p>It may have been cut off. Ask for the link again, or copy the whole thing.</p><a class="btn" href="#/">📚 My sets</a></div>'; });
+  }
+
+  // ---------- edit ----------
+  function edit(s) {
+    var draw = function () {
+      main.innerHTML = '<div class="card"><div class="row"><input class="in grow" id="et" maxlength="80" value="' + esc(s.title) + '" aria-label="Set name"></div>' +
+        '<table class="cards ed" style="margin-top:10px"><tr><th>⭐</th><th>Front</th><th>Back</th><th></th></tr>' + s.cards.map(function (c, i) {
+          return '<tr><td><button class="star' + (c.star ? ' on' : '') + '" data-st="' + i + '" aria-label="Star">★</button></td><td><input data-a="' + i + '" value="' + esc(c.a) + '" aria-label="Front ' + (i + 1) + '"></td><td><input data-b="' + i + '" value="' + esc(c.b) + '" aria-label="Back ' + (i + 1) + '"></td><td><button class="btn x" data-del="' + i + '" aria-label="Delete card">✕</button></td></tr>';
+        }).join('') + '</table><div class="row" style="margin-top:10px"><button class="btn sm" id="add">➕ Add a card</button><button class="btn sm" id="more">📋 Paste more cards</button><span class="grow"></span><a class="btn main" href="#/s/' + s.id + '">✓ Done</a></div><div id="morebox"></div></div>';
+      $('et').oninput = function () { s.title = this.value || 'My study set'; save(); };
+      main.querySelectorAll('[data-a]').forEach(function (x) { x.oninput = function () { var c = s.cards[+x.getAttribute('data-a')]; if (c.a !== x.value) { c.a = x.value; delete c.p; save(); } }; });
+      main.querySelectorAll('[data-b]').forEach(function (x) { x.oninput = function () { var c = s.cards[+x.getAttribute('data-b')]; if (c.b !== x.value) { c.b = x.value; delete c.p; save(); } }; });
+      main.querySelectorAll('[data-st]').forEach(function (b) { b.onclick = function () { var c = s.cards[+b.getAttribute('data-st')]; c.star = !c.star; save(); draw(); }; });
+      main.querySelectorAll('[data-del]').forEach(function (b) { b.onclick = function () { if (s.cards.length <= 2) return alert('A set needs at least 2 cards.'); s.cards.splice(+b.getAttribute('data-del'), 1); save(); draw(); }; });
+      $('add').onclick = function () { s.cards.push({ a: '', b: '' }); save(); draw(); var ins = main.querySelectorAll('[data-a]'); ins[ins.length - 1].focus(); };
+      $('more').onclick = function () {
+        $('morebox').innerHTML = '<textarea class="in" id="mp" style="margin-top:10px" placeholder="Paste more cards here"></textarea><div class="row" style="margin-top:6px"><span class="small mute grow" id="mps"></span><button class="btn main sm" id="mpa">Add them</button></div>';
+        $('mp').oninput = function () { var r = parseList(this.value); $('mps').textContent = r.cards.length ? r.cards.length + ' cards found' : ''; };
+        $('mpa').onclick = function () { var r = parseList($('mp').value); if (!r.cards.length) return; r.cards.forEach(function (c) { s.cards.push({ a: c[0], b: c[1] }); }); save(); toast('Added ' + r.cards.length + ' cards.'); draw(); };
+        $('mp').focus();
+      };
+    };
+    var leave = function () { s.cards = s.cards.filter(function (c) { return String(c.a).trim() && String(c.b).trim(); }); save(); };
+    window.addEventListener('hashchange', leave, { once: true });
+    draw();
+  }
+
+  // ---------- router ----------
+  function route() {
+    var h = location.hash, m;
+    if ((m = /^#\/get\/(.+)$/.exec(h))) { $('homeBtn').style.visibility = 'visible'; return receive(m[1]); }
+    if ((m = /^#\/s\/([a-z0-9]+)\/(\w+)/.exec(h))) {
+      var s = DB.sets.filter(function (x) { return x.id === m[1]; })[0]; if (!s) return home();
+      CUR = s.id; s.used = now(); save(); $('homeBtn').style.visibility = 'visible';
+      var f = { learn: learn, cards: cards, games: games, test: test, share: share, edit: edit }[m[2]]; if (f) { f(s); window.scrollTo(0, 0); return; }
+    }
+    if ((m = /^#\/s\/([a-z0-9]+)/.exec(h))) return setPage(m[1]);
+    home();
+  }
+  window.addEventListener('hashchange', route);
+  route();
+  window.quizmeTest = { DB: DB, parseList: parseList, same: same, near: near, stats: stats, dueCards: dueCards };
+})();
+</script>
+</body>
+</html>

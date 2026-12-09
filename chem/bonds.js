@@ -103,6 +103,29 @@
     if (e) h += e;
     return '<svg class="pbox wander" data-b="12,' + (W - 12) + ',12,188" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width:100%;height:auto" role="img" aria-label="ions in a crystal">' + h + '</svg>';
   }
+  /* the hammer hit, moving: the top layers slide one spot. Ionic: + lands on +, − on −, they repel and the crystal
+     cracks apart. Metal: the electron sea slides along and the metal just changes shape. 6.5 s loop. */
+  function hammerPic(k) {
+    var W = 310, H = 236, D = 6.5, T = 'dur="' + D + 's" repeatCount="indefinite"', top = '', bot = '', h = '';
+    function kt(a) { return a.map(function (t) { return (t / D).toFixed(3); }).join(';'); }
+    function ion(x, y, rr, fill, t) { return '<circle cx="' + x + '" cy="' + y + '" r="' + rr + '" fill="' + fill + '" stroke="rgba(0,0,0,.4)"/><text x="' + x + '" y="' + (y + rr * 0.4) + '" text-anchor="middle" font-size="' + rr * 1.1 + '" font-weight="900" fill="#fff">' + t + '</text>'; }
+    for (var row = 0; row < 4; row++) for (var c = 0; c < 6; c++) {
+      var x = 50 + c * 38, y = 62 + row * 40, s = k === 'i' ? ((row + c) % 2 ? ion(x, y, 16, '#2563eb', '−') : ion(x, y, 10, '#dc2626', '+')) : ion(x, y, 14, '#dc2626', '+');
+      if (row < 2) top += s; else bot += s;
+    }
+    if (k === 'm') { var seed = 7; for (var i = 0; i < 26; i++) { seed = (seed * 37 + 11) % 101; var ex = 34 + (seed * 2.7) % (W - 90), ey = 44 + ((seed * 13) % 97) / 97 * 160, e = '<circle cx="' + ex.toFixed(0) + '" cy="' + ey.toFixed(0) + '" r="4" fill="#60a5fa" stroke="#1e3a8a"/>'; if (ey < 102) top += e; else bot += e; } }
+    var slide = '<animateTransform attributeName="transform" type="translate" ' + (k === 'i' ? 'values="0 0;0 0;38 0;38 0;42 -18;42 -18;0 0" keyTimes="' + kt([0, 1.1, 1.8, 2.8, 3.3, D - 0.4, D]) + '"' : 'values="0 0;0 0;38 0;38 0;0 0" keyTimes="' + kt([0, 1.1, 1.8, D - 0.4, D]) + '"') + ' ' + T + '/>';
+    var shake = k === 'i' ? '<animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 6;0 6;0 0" keyTimes="' + kt([0, 2.8, 3.3, D - 0.4, D]) + '" ' + T + '/>' : '';
+    h += '<g>' + bot + shake + '</g><g>' + top + slide + '</g>';
+    /* hammer comes in from the left */
+    h += '<g><text x="0" y="0" font-size="26">🔨</text><animateTransform attributeName="transform" type="translate" values="-30 76;-30 76;14 76;-30 76;-30 76" keyTimes="' + kt([0, 0.5, 1.05, 1.6, D]) + '" ' + T + '/></g>';
+    function msg(t, col, a, y, b) { return '<text x="' + W / 2 + '" y="' + (y || 22) + '" text-anchor="middle" font-size="12" font-weight="800" fill="' + col + '" opacity="0">' + t + '<animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="' + kt([0, a, a + 0.15, b || D - 0.4, (b || D - 0.4) + 0.15, D]) + '" ' + T + '/></text>'; }
+    if (k === 'i') {
+      for (var c2 = 0; c2 < 5; c2++) h += '<text x="' + (88 + c2 * 38) + '" y="' + 126 + '" text-anchor="middle" font-size="18" font-weight="900" fill="#ff4d4d" opacity="0">✕<animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="' + kt([0, 1.9, 2.05, 3.2, 3.35, D]) + '" ' + T + '/></text>';
+      h += msg('+ on +, − on −: they REPEL', '#ff4d4d', 1.9, 22, 3.1) + msg('it cracks apart: BRITTLE', '#f5c537', 3.3, 226);
+    } else h += msg('the electrons slide along too', '#60a5fa', 1.9) + msg('still held together: MALLEABLE', '#3ecf8e', 3, 226);
+    return '<figure class="cylfig" style="margin:0"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width:100%" role="img" aria-label="' + (k === 'i' ? 'an ionic crystal cracking after a hammer hit' : 'a metal bending after a hammer hit') + '"><rect x="2" y="2" width="' + (W - 4) + '" height="' + (H - 4) + '" rx="14" fill="#151833" stroke="#5d6390" stroke-width="3"/>' + h + '</svg></figure>';
+  }
   var MODELQ = [
     function () { return { intro: '<p class="given-line">Hit an <b>ionic</b> crystal (like salt) with a hammer. Use the model to explain what happens.</p><div class="art center valrow"><figure>' + lattice('i', 0) + '<figcaption>Before: the top layers get pushed →</figcaption></figure></div>', steps: [
       { type: 'choice', label: 'After the push:', q: 'The top layers slide over by one ion. Now what lines up across the yellow line?', cols: 1, art: lattice('i', true),
@@ -111,7 +134,7 @@
       { type: 'choice', label: 'So:', q: 'Like charges push apart. What happens to the crystal?', cols: 1,
         opts: C.opts('It shatters: ionic solids are brittle', [{ h: 'It bends: ionic solids are malleable', fb: 'Like charges repel. Does that hold the layers together or push them apart?' }, { h: 'It melts', fb: 'A hammer tap doesn’t add enough heat. Think about the charges.' }]),
         hint: 'Same charges repel.', why: 'The layers <b>repel</b> and split apart: ionic solids are <b>brittle</b>.' }
-    ], done: '<div class="final">Ionic: brittle. A slide lines up like charges, which repel.</div>' }; },
+    ], done: '<div class="art center">' + hammerPic('i') + '</div><div class="final">Ionic: brittle. A slide lines up like charges, which repel.</div>' }; },
     function () { return { intro: '<p class="given-line">Hit a <b>metal</b> with a hammer. Use the model to explain what happens.</p><div class="art center valrow"><figure>' + lattice('m', 0) + '<figcaption>Before: + metal ions in a sea of electrons</figcaption></figure></div>', steps: [
       { type: 'choice', label: 'After the push:', q: 'The top layers slide over. What is between the + ions now?', cols: 1, art: lattice('m', true),
         opts: C.opts('Still the sea of electrons: they move along with them', [{ h: 'Nothing: the + ions now touch and repel', fb: 'The electrons are free to move. Where do they go when the layers slide?' }, { h: 'Negative ions', fb: 'Metals don’t have negative ions. Look for the blue electrons.' }]),
@@ -119,7 +142,7 @@
       { type: 'choice', label: 'So:', q: 'What happens to the metal?', cols: 1,
         opts: C.opts('It bends: metals are malleable', [{ h: 'It shatters: metals are brittle', fb: 'Nothing lines up to repel. The electron sea keeps holding the ions in their new spots.' }, { h: 'It dissolves', fb: 'Think about the hammer and the electron sea.' }]),
         hint: 'Is there anything that repels after the slide?', why: 'No repulsion, so the shape just changes: metals are <b>malleable</b> (and ductile).' }
-    ], done: '<div class="final">Metallic: malleable. The electron sea moves with the ions.</div>' }; },
+    ], done: '<div class="art center">' + hammerPic('m') + '</div><div class="final">Metallic: malleable. The electron sea moves with the ions.</div>' }; },
     function () { var k = C.pick(['i', 'm']); return { intro: '<p class="given-line">Does a solid <b>' + (k === 'i' ? 'ionic compound' : 'metal') + '</b> conduct electricity? Use the model.</p><div class="art center">' + lattice(k) + '</div>', steps: [
       { type: 'choice', label: 'Moving charges:', q: 'To conduct, charged particles must be able to <b>move</b>. In this solid, what charged particles can move?', cols: 1,
         opts: C.opts(k === 'i' ? 'None: the ions are locked in place' : 'The electrons in the sea', [{ h: k === 'i' ? 'The + and − ions' : 'The + metal ions', fb: k === 'i' ? 'They are charged, but in a solid crystal they are stuck in their spots.' : 'The + ions are stuck in place. What else is charged and free?' }, { h: k === 'i' ? 'Free electrons' : 'Nothing moves', fb: k === 'i' ? 'Ionic solids have no free electrons: they were given to the nonmetal.' : 'Look at the blue electrons.' }]),

@@ -302,7 +302,7 @@ app.addEventListener('click', e => { const b = e.target.closest('[data-say]'); i
 function menu() {
   document.title = META.t + ' · Study Hall Lite';
   const games = GAMES.filter(g => META.g.includes(g[0]) && (g[0] !== 'type' || typeable()) && (!g[4] || listenable()));
-  app.innerHTML = `<div class="top"><div><p class="mut small" style="margin:0">Study Hall Lite</p><h1>${esc(META.t)}</h1><p class="mut">${CARDS.length} cards</p></div>
+  app.innerHTML = `<div class="top"><div><p class="mut small" style="margin:0">${META.from ? `<a href="${esc(META.from)}" style="color:inherit;font-weight:700">← QuizMe</a>` : 'Study Hall Lite'}</p><h1>${esc(META.t)}</h1><p class="mut">${CARDS.length} cards</p></div>
     <div class="seg"><button class="${FLIP ? '' : 'on'}" data-f="0">Show A, answer B</button><button class="${FLIP ? 'on' : ''}" data-f="1">Show B, answer A</button></div></div>
     <div class="menu">${games.map(g => `<button class="gbtn" data-g="${g[0]}"><i>${g[1]}</i><b>${g[2]}</b><span>${g[3]}</span></button>`).join('')}</div>`;
   app.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { FLIP = b.dataset.f === '1'; menu(); });
@@ -895,7 +895,7 @@ function startToast() {
   const p = new URLSearchParams(location.hash.slice(1));
   if (location.hash === '#guide') return guide();
   if (!p.get('d') && !p.get('s')) return setup();
-  FLIP = p.get('q') === 'b'; META = { t: p.get('t') || 'Study set', g: (p.get('g') || 'flash,quiz,match,toast').split(','), key: '', la: p.get('la') || '', lb: p.get('lb') || '', chk: p.get('chk') === '1' };
+  FLIP = p.get('q') === 'b'; META = { t: p.get('t') || 'Study set', g: (p.get('g') || 'flash,quiz,match,toast').split(','), key: '', la: p.get('la') || '', lb: p.get('lb') || '', chk: p.get('chk') === '1', from: /^\/quizme\/(#[\w\/-]*)?$/.test(p.get('from') || '') ? p.get('from') : '' };      /* 2026-12-08 opened from asl.cool/quizme: a link back (only to /quizme) */
   try { CARDS = p.get('s') ? await readSheet(p.get('s'), p.get('gid') || '') : await unpack(p.get('d')); }
   catch (e) { app.innerHTML = `<h1>Study Hall Lite</h1><p class="msg">This set could not be opened. ${esc(e.message || '')}</p>`; return; }
   CARDS = CARDS.filter(c => c && c[0] && c[1]); META.key = String(CARDS.length) + ':' + (CARDS[0] ? CARDS[0][0] : '').slice(0, 20);

@@ -181,6 +181,9 @@ h3{font-size:1.15rem;margin:0 0 .4em}
 .relc:hover{border-color:var(--acc);border-left-color:var(--tc)}
 .relc b{display:block}
 .knew{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.scale{display:grid;grid-template-columns:repeat(11,1fr);gap:6px;max-width:640px}.scale button{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 0;font-weight:800;font-size:1.05rem;min-width:0}.scale button:hover{border-color:var(--acc)}.scale button[aria-checked="true"]{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.scalelab{display:flex;justify-content:space-between;gap:16px;max-width:640px;margin-top:6px;font-size:.88rem;color:var(--mute);font-weight:600}.scalelab span:last-child{text-align:right}.rmsg{min-height:1.4em;margin:8px 0 0}
+@media (max-width:480px){.scale{gap:3px}.scale button{padding:9px 0;font-size:.95rem;border-radius:8px}}
 
 /* activities */
 .act{background:var(--card);border-radius:20px;padding:20px;box-shadow:var(--shadow);margin-top:16px;border:1.5px solid var(--line)}

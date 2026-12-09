@@ -6,8 +6,9 @@
   var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var LS = 'adulting-me', A11Y = 'adulting-a11y';
   var DB = null, L = {}, TH = {}, BYDATE = {}, LESSON_THEME = {}, CATS = {}, PREVIEW = false, INDEX = null;
-  var ME = { saved: { lessons: [], cards: [] }, explored: {}, knew: {} };
+  var ME = { saved: { lessons: [], cards: [] }, explored: {}, knew: {}, rate: {}, rskip: {} };
   try { Object.assign(ME, JSON.parse(localStorage.getItem(LS) || '{}')); } catch (e) {}
+  ME.rate = ME.rate || {}; ME.rskip = ME.rskip || {};
   function saveMe() { try { localStorage.setItem(LS, JSON.stringify(ME)); } catch (e) {} }
   var A = { theme: 'auto', size: 100, motion: 'auto' };
   try { Object.assign(A, JSON.parse(localStorage.getItem(A11Y) || '{}')); } catch (e) {}
@@ -252,6 +253,39 @@
     if (b.type === 'steps') return '<section class="sect panel" data-say><div class="saywrap"><h2>' + esc(b.title || 'Step by step') + '</h2>' + spk() + '</div><ol class="steps">' + (b.steps || []).map(function (t) { return '<li><span>' + inline(t) + '</span></li>'; }).join('') + '</ol></section>';
     return '<section class="sect box saywrap" data-say><div><h3>' + esc(b.title || 'Good to know') + '</h3>' + md(b.text) + '</div>' + spk(1) + '</section>';
   }
+  // 2026-12-08 Colleen: every lesson asks "How much new information did you learn?" 0-10 at the bottom. Not answered? A pop-up asks once more when
+  // the student goes to another page in the app (OK, or skip on purpose). One answer per device per lesson, can be changed; sent with no name (api/rate).
+  function rateHtml(id, pre) {
+    var cur = ME.rate[id];
+    return '<h2 style="margin:0 0 4px" id="' + pre + 'q">How much new information did you learn?</h2><p class="mute" style="margin:0 0 10px">Tap a number.</p>' +
+      '<div class="scale" role="radiogroup" aria-labelledby="' + pre + 'q">' + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (n) { return '<button type="button" role="radio" data-rate="' + n + '" data-pre="' + pre + '" aria-checked="' + (cur === n) + '"' + (n === 0 ? ' aria-label="0, I already knew about this topic"' : n === 10 ? ' aria-label="10, I knew nothing about this topic before today"' : '') + '>' + n + '</button>'; }).join('') + '</div>' +
+      '<div class="scalelab"><span>0 = I already knew about this topic</span><span>10 = I knew nothing about this topic before today</span></div>' +
+      '<p class="rmsg mute" id="' + pre + 'msg" aria-live="polite">' + (cur != null ? 'Thanks! You can change your answer anytime.' : '') + '</p>';
+  }
+  function sendRate(id, n) {
+    ME.rate[id] = n; delete ME.rskip[id]; saveMe();
+    fetch('api/rate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ lesson: id, score: n, device: deviceId() }) }).catch(function () {});
+  }
+  var SHOWN = '';      // the lesson on screen now
+  function needsRate(next) {      // leaving a lesson that has no answer yet (and wasn't skipped on purpose)?
+    var id = SHOWN; if (!id || !L[id] || ME.rate[id] != null || ME.rskip[id]) return false;
+    var same = '#/l/' + id, pres = '#/present/' + id, nx = next.split('?')[0];
+    return !(nx === same || nx.indexOf(same + '/') === 0 || nx === pres || nx.indexOf(pres + '/') === 0);
+  }
+  function askRate(id, then) {
+    var d = $('#rated'); if (!d) { d = document.createElement('dialog'); d.id = 'rated'; d.setAttribute('aria-labelledby', 'dq'); document.body.appendChild(d); }
+    var pick = null;
+    d.innerHTML = '<div class="dlg"><p class="mute" style="margin:0 0 4px">Before you go: <b>' + esc(L[id].title) + '</b></p>' + rateHtml(id, 'd') +
+      '<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" type="button" id="dskip">Skip</button><button class="btn pri" type="button" id="dok" disabled>OK</button></div></div>';
+    $$('[data-pre="d"]', d).forEach(function (b) { b.onclick = function () { pick = +b.dataset.rate; $$('[data-pre="d"]', d).forEach(function (x) { x.setAttribute('aria-checked', x === b); }); $('#dok').disabled = false; }; });
+    var finish = function () { if (d.close) d.close(); else d.open = false; then(); };
+    $('#dok').onclick = function () { if (pick != null) sendRate(id, pick); finish(); };
+    $('#dskip').onclick = function () { ME.rskip[id] = 1; saveMe(); finish(); };
+    d.oncancel = function (e) { e.preventDefault(); };      // Esc does nothing: OK or Skip, on purpose
+    if (d.showModal) d.showModal(); else d.open = true;
+    var b0 = $('[data-pre="d"]', d); if (b0) b0.focus();
+  }
+
   function viewLesson(id, cardId, from) {
     var l = L[id]; if (!l) { page('<div class="panel"><h1>We couldn\'t find that lesson</h1><p>It may have moved. Try searching for it.</p></div>', ''); return; }
     var ty = TYPES[l.type] || TYPES['good-to-know'], tid = LESSON_THEME[id], v = l.vocab, h = '';
@@ -284,10 +318,7 @@
     (l.blocks || []).forEach(function (b) { h += blockHtml(b); });
     (l.activities || []).forEach(function (a) { h += '<section class="act" style="--tc:' + tc(id) + '"><h2>' + esc(a.title || 'Try it') + '</h2><div data-act="' + esc(a.id) + '"></div></section>'; });
     if ((l.check || []).length) h += '<section class="sect panel"><div class="saywrap"><h2>Check yourself</h2></div><p class="mute" style="margin-top:0">Just for you. Nothing is graded or saved.</p><div data-check></div></section>';
-    var kn = ME.knew[id];
-    h += '<section class="sect panel knew" data-say><b>Was this new to you?</b>' +
-      '<button class="btn sm" type="button" data-knew="knew"' + (kn === 'knew' ? ' aria-pressed="true"' : '') + '>👍 I already knew this</button><button class="btn sm" type="button" data-knew="new"' + (kn === 'new' ? ' aria-pressed="true"' : '') + '>🤯 I didn\'t know this</button>' +
-      '<span class="kmsg mute">' + (kn ? (kn === 'new' ? 'Now you do. That\'s the whole point!' : 'Nice. You\'re ahead of a lot of adults.') : '') + '</span>' + spk(1) + '</section>';
+    h += '<section class="sect panel rate" id="ratep">' + rateHtml(id, 'r') + '</section>';
     var rel = (l.related || []).filter(function (r) { return L[r]; });
     if (rel.length) h += '<section class="sect"><h2>Related</h2><div class="rel">' + rel.map(function (r) { var x = L[r]; return '<a class="relc" style="--tc:' + tc(r) + '" href="#/l/' + esc(r) + '"><b>' + esc(x.icon || '') + ' ' + esc(x.title) + '</b><span class="mute">' + inline(x.hook) + '</span></a>'; }).join('') + '</div></section>';
     if ((l.resources || []).length) h += '<section class="sect panel"><h2>Learn more</h2>' + l.resources.map(function (r) {
@@ -297,7 +328,7 @@
     page(h, '', l.title);
     (l.activities || []).forEach(function (a) { var el = $('[data-act="' + a.id + '"]'); if (el && window.Acts) Acts.mount(el, a, H); });
     var ch = $('[data-check]'); if (ch && window.Acts) Acts.check(ch, l.check, H);
-    $('#main').dataset.lesson = id;
+    $('#main').dataset.lesson = id; SHOWN = id;
     if (cardId) { var ce = $('#card-' + cardId); if (ce) { flip(ce, true); ce.classList.add('hl'); setTimeout(function () { ce.scrollIntoView({ block: 'center' }); }, 30); } }
     else window.scrollTo(0, 0);
   }
@@ -488,6 +519,7 @@
     if ((b = t.closest('[data-flipall]'))) { $$('#main .dcard').forEach(function (c) { flip(c, false); }); Speak.stop(); announce('All cards flipped back'); return; }
     if ((b = t.closest('[data-savelesson]'))) { var id = $('#main').dataset.lesson, j = ME.saved.lessons.indexOf(id); if (j >= 0) ME.saved.lessons.splice(j, 1); else ME.saved.lessons.push(id); saveMe(); b.textContent = j < 0 ? '★ Saved' : '☆ Save'; announce(j < 0 ? 'Lesson saved' : 'Removed from saved'); return; }
     if ((b = t.closest('[data-share]'))) { copy(link(b.dataset.share), function () { var o = b.textContent; b.textContent = '✓ Link copied'; setTimeout(function () { b.textContent = o; }, 1800); announce('Link copied'); }); return; }
+    if ((b = t.closest('[data-rate][data-pre="r"]'))) { var rl = $('#main').dataset.lesson, rn = +b.dataset.rate; sendRate(rl, rn); $$('[data-pre="r"]').forEach(function (x) { x.setAttribute('aria-checked', x === b); }); $('#rmsg').textContent = 'Thanks! You can change your answer anytime.'; return; }
     if ((b = t.closest('[data-knew]'))) { var lk = $('#main').dataset.lesson; ME.knew[lk] = b.dataset.knew; saveMe(); $$('[data-knew]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); $('.kmsg').textContent = b.dataset.knew === 'new' ? 'Now you do. That\'s the whole point!' : 'Nice. You\'re ahead of a lot of adults.'; return; }
   });
   var seenSurprise = [];
@@ -504,11 +536,13 @@
   // ---------- router ----------
   function route() {
     if (!DB) return;
+    if (needsRate(location.hash || '#/')) { var was = SHOWN; SHOWN = ''; askRate(was, route); return; }
+    SHOWN = '';
     var h = location.hash || '#/', m, qs = {}, qi = h.indexOf('?');
     if (qi >= 0) { h.slice(qi + 1).split('&').forEach(function (p) { var kv = p.split('='); qs[decodeURIComponent(kv[0])] = decodeURIComponent((kv[1] || '').replace(/\+/g, ' ')); }); h = h.slice(0, qi); }
     $('#main').dataset.lesson = '';
     if ((m = /^#\/l\/([a-z0-9-]+)(?:\/c\/([a-z0-9-]+))?\/?$/.exec(h))) viewLesson(m[1], m[2], qs.from);
-    else if ((m = /^#\/present\/([a-z0-9-]+)\/?(\d*)$/.exec(h))) viewPresent(m[1], m[2]);
+    else if ((m = /^#\/present\/([a-z0-9-]+)\/?(\d*)$/.exec(h))) { viewPresent(m[1], m[2]); if (L[m[1]]) SHOWN = m[1]; }
     else if ((m = /^#\/calendar(?:\/(\d{4}-\d{2}))?$/.exec(h))) viewCalendar(m[1]);
     else if ((m = /^#\/day\/(\d{4}-\d{2}-\d{2})$/.exec(h))) { var s = BYDATE[m[1]]; if (s && m[1] <= TODAY) viewLesson(s.lesson, null, m[1]); else viewCalendar(m[1].slice(0, 7)); }
     else if ((m = /^#\/browse(?:\/([a-z0-9-]+))?$/.exec(h))) viewBrowse(m[1]);
