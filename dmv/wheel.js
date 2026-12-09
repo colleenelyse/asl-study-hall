@@ -1,0 +1,257 @@
+/* Behind the Wheel (2026-12-09): a solo practice game for the permit course (asl.cool/dmv, #/wheel).
+   The student sees a situation through the windshield and works the controls the way the
+   Illinois Rules of the Road 2026 handbook says. Every check points to its lesson screen.
+   Practice only: no timer, no course points. A round where the hint was used does not count.
+   Pictures: Colleen's game pieces (anim/view = windshield scenes, anim/dash = controls). Plan: dev/permit/behind-the-wheel-plan.md */
+(function () {
+  'use strict';
+  var V = 'anim/view/', H = 'anim/view/hazards/', DS = 'anim/dash/';
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function lesson(u, n) {                                         // page number and title from the course data
+    var D = window.PERMIT || { units: [] }, U = (D.units || []).filter(function (x) { return x.id === u; })[0], s = U && U.screens && U.screens[n];
+    return { href: '#/u/' + u + '/' + n, title: s ? s.title : '', page: s && s.page ? 'page ' + s.page : '' };
+  }
+
+  // ---------- the rounds (every check is a line from the lesson text) ----------
+  var MOVING = function (s) { return s.speed > 0; };
+  var ROUNDS = [
+    { id: 'belt', scene: 'residential-neighborhood', text: 'You just got in the driver’s seat. Get ready to drive away.', start: { speed: 0, gear: 'P', belt: false },
+      hint: ['belt', 'gear'], ref: ['parking-safety-laws', 5],
+      checks: [
+        [function (s) { return s.belt; }, 'Seat belt buckled', 'All drivers and passengers age 8 and older must wear seat belts.'],
+        [function (s, L) { var d = L.indexOf('gear:D'), b = L.indexOf('belt:on'); return d >= 0 && b >= 0 && b < d; }, 'Buckled up BEFORE shifting into Drive', 'Buckle up before the car moves. The driving exam checks your controls before you move.']] },
+    { id: 'rain', scene: 'heavy-rain', text: 'It starts to rain hard.', start: { speed: 45 },
+      hint: ['w-low', 'l-low', 'brake'], ref: ['safe-driving', 2],
+      checks: [
+        [function (s) { return s.wipers !== 'off'; }, 'Wipers on', 'Wipers must clear rain, snow and ice.'],
+        [function (s) { return s.lights === 'low' || s.lights === 'high'; }, 'Headlights on', 'Illinois law says: wipers on = headlights on.'],
+        [function (s) { return s.speed < 45; }, 'Slowed down', 'Roads get slippery as soon as rain starts. Slow down to avoid hydroplaning.']] },
+    { id: 'fog', scene: 'dense-fog', over: ['fog-light'], text: 'You drive into thick fog.', start: { speed: 45, lights: 'high' },
+      hint: ['l-low', 'brake'], ref: ['safe-driving', 2],
+      checks: [
+        [function (s) { return s.lights === 'low'; }, 'Low beams (not high beams)', 'In fog, use low beams (dim lights) or fog lights, not high beams.'],
+        [function (s) { return s.speed < 45; }, 'Slowed down', 'In fog: slow down and leave more space.']] },
+    { id: 'sunset', scene: 'night-driving', night: true, text: 'The sun has set and it is getting dark.', start: { speed: 35, lights: 'off' },
+      hint: ['l-low'], ref: ['safe-driving', 5],
+      checks: [[function (s) { return s.lights === 'low' || s.lights === 'high'; }, 'Headlights on (parking lights are not enough)', 'Use headlights from sunset to sunrise.']] },
+    { id: 'dim', scene: 'pov/oncoming-headlight-glare', night: true, text: 'Night. Your high beams are on, and a car is coming toward you.', start: { speed: 45, lights: 'high' },
+      hint: ['l-low'], ref: ['safe-driving', 5],
+      checks: [[function (s) { return s.lights === 'low'; }, 'Switched to low beams', 'Dim your high beams 500 feet before meeting an oncoming car.']] },
+    { id: 'town', scene: 'city-day', dist: 400, text: 'You are in town. Your right turn is coming up. Tap the gas pedal to drive closer.', start: { speed: 25 },
+      hint: ['sigR', 'gas'], ref: ['right-of-way', 7],
+      checks: [[function (s) { return s.sigAt >= 100 && s.sig === 'R'; }, 'Right signal on at least 100 feet before the turn', 'In a business or residential area, signal for at least 100 feet before you turn.']] },
+    { id: 'country', scene: 'rural-two-lane', dist: 400, text: 'You are out in the country. Your right turn is coming up. Tap the gas pedal to drive closer.', start: { speed: 45 },
+      hint: ['sigR', 'gas'], ref: ['right-of-way', 7],
+      checks: [[function (s) { return s.sigAt >= 200 && s.sig === 'R'; }, 'Right signal on at least 200 feet before the turn', 'Outside business and residential areas, signal at least 200 feet before you turn.']] },
+    { id: 'lane', scene: 'expressway', text: 'You want to move into the LEFT lane.', start: { speed: 60 },
+      hint: ['lookL', 'sigL', 'wheelL'], ref: ['speed-passing-lanes', 8],
+      checks: [
+        [function (s, L) { var w = L.indexOf('wheel:-1'), k = L.indexOf('look:L'); return k >= 0 && (w < 0 || k < w); }, 'Turned your head to check behind and to the left', 'Before you move left, turn your head and check behind you and to the left.'],
+        [function (s, L) { var w = L.indexOf('wheel:-1'), g = L.indexOf('sig:L'); return g >= 0 && (w < 0 || g < w); }, 'Left signal on before steering', 'If it is clear, use your left-turn signal and move over carefully.'],
+        [function (s, L) { return L.indexOf('wheel:-1') >= 0 && s.wheel > -2; }, 'Steered gently left', 'Move over carefully.']] },
+    { id: 'school', scene: 'school-zone', text: 'A school zone on a school day. Children are present. You are going 35 mph.', start: { speed: 35 },
+      hint: ['brake'], ref: ['special-stops', 3],
+      checks: [
+        [function (s) { return s.speed <= 20; }, 'Slowed to 20 mph or less', 'In a school zone on school days when children are present: slow down to 20 mph.'],
+        [function (s) { return !s.phoneMoving; }, 'Did not touch the phone', 'Stop using your phone in a school zone (under 19: no phone at all).']] },
+    { id: 'work', scene: 'construction-zone', text: 'A work zone. The posted work zone speed limit is 45. You are going 55.', start: { speed: 55 },
+      hint: ['brake'], ref: ['special-stops', 0],
+      checks: [
+        [function (s) { return s.speed <= 45; }, 'Slowed to the work zone limit', 'Slow down. Obey the work zone speed limit 24 hours a day, 7 days a week.'],
+        [function (s) { return !s.phoneMoving; }, 'Did not touch the phone', 'In a work zone, stop using your phone (under 19: no phone at all).']] },
+    { id: 'rail', scene: 'railroad-crossing', text: 'The railroad lights are flashing and a train is crossing.', start: { speed: 30 },
+      hint: ['brake'], ref: ['special-stops', 6],
+      checks: [[function (s) { return s.speed === 0; }, 'Came to a full stop', 'Stop 15 to 50 feet from the crossing when the lights are flashing or a train is coming. You must always yield to trains.']] },
+    { id: 'bus', scene: 'pov/school-bus-ahead', text: 'A school bus ahead has stopped. Its red lights are flashing and the stop arm is out. This is a two-lane road.', start: { speed: 30 },
+      hint: ['brake'], ref: ['special-stops', 4],
+      checks: [[function (s) { return s.speed === 0; }, 'Stopped for the school bus', 'On a two-lane road, you must stop for a stopped school bus, even when it is coming the other way.']] },
+    { id: 'winter', scene: 'winter-snow', over: ['snow-light'], text: 'Snow is falling and there is a bridge ahead.', start: { speed: 40 },
+      hint: ['w-low', 'l-low', 'brake'], ref: ['safe-driving', 3],
+      checks: [
+        [function (s) { return s.wipers !== 'off'; }, 'Wipers on', 'Wipers must clear ice, snow, and moisture.'],
+        [function (s) { return s.lights === 'low' || s.lights === 'high'; }, 'Headlights on', 'Wipers on = headlights on.'],
+        [function (s) { return s.speed < 40; }, 'Braked gently and early', 'Drive slower and brake gently and early. Bridges and overpasses can stay icy after the rest of the road is clear.']] },
+    { id: 'stranded', scene: 'rural-two-lane', text: 'Your car broke down on a busy highway. You pulled onto the right shoulder and stopped.', start: { speed: 0, belt: true },
+      hint: ['haz', 'phone'], ref: ['safe-driving', 9],
+      checks: [
+        [function (s) { return s.haz; }, 'Hazard lights on', 'Turn on your hazard lights.'],
+        [function (s) { return s.phoneStopped; }, 'Called 911', 'Call 911. (Using a phone is OK when you are stopped on the shoulder.)'],
+        [function (s) { return !s.door && s.belt; }, 'Stayed in the car with the seat belt on', 'On busy, high-speed roads: stay in the car with your seatbelt on until help arrives.']] },
+    { id: 'ring', scene: 'city-day', ring: true, text: 'Your phone rings while you are driving.', start: { speed: 30 },
+      hint: [], ref: ['teen-drivers', 7],
+      checks: [[function (s) { return !s.phoneMoving; }, 'Left the phone alone', 'If you are under 19, you may not use a cellphone while driving, not even hands-free.']] },
+    { id: 'police', scene: 'rural-two-lane', mirror: 'police-car-front', text: 'A police car with flashing lights is behind you.', start: { speed: 45 },
+      hint: ['sigR', 'wheelR', 'brake'], ref: ['parking-safety-laws', 8],
+      checks: [
+        [function (s, L) { return L.indexOf('sig:R') >= 0; }, 'Signaled right', 'Signal and pull over safely onto the right shoulder.'],
+        [function (s, L) { return L.indexOf('wheel:1') >= 0; }, 'Steered onto the right shoulder', 'Pull over safely onto the right shoulder.'],
+        [function (s) { return s.speed === 0; }, 'Stopped', 'Pull over and stop.'],
+        [function (s) { return !s.door; }, 'Stayed in the car', 'Stay in the car with both hands on the steering wheel. Do not get out unless the officer asks.']] },
+    { id: 'siren', scene: 'pov/emergency-vehicle-in-rearview-mirror', text: 'An ambulance with lights and a siren is coming up behind you.', start: { speed: 40 },
+      hint: ['wheelR', 'brake'], ref: ['special-stops', 2],
+      checks: [
+        [function (s, L) { return L.indexOf('wheel:1') >= 0; }, 'Pulled to the right side of the road', 'When an emergency vehicle comes with lights and/or a siren, pull to the right side of the road right away.'],
+        [function (s) { return s.speed < 40; }, 'Slowed down (or stopped) to let it pass', 'Let it pass. Sometimes you will need to stop completely.'],
+        [function (s) { return !s.phoneMoving; }, 'Did not touch the phone', 'Under 19: no phone while driving.']] },
+    { id: 'hill', scene: 'residential-neighborhood', hill: true, start: { speed: 0, gear: 'D', belt: true },
+      hint: ['gear', 'wheel'], ref: ['parking-safety-laws', 0] },
+    { id: 'stuck', scene: 'rural-two-lane', text: 'Your gas pedal is stuck! You are going 50 mph.', start: { speed: 50 }, stuck: true,
+      hint: ['gear', 'brake'], ref: ['safe-driving', 7],
+      checks: [
+        [function (s) { return s.gear === 'N'; }, 'Shifted to Neutral', 'Gas pedal stuck: shift to neutral.'],
+        [function (s) { return s.brakeN >= 1; }, 'Braked gently', 'Gas pedal stuck: shift to neutral and brake gently.'],
+        [function (s, L) { return !s.parkMoving; }, 'Did not shift into Park while moving', 'Neutral, not Park.']] },
+    { id: 'brakes', scene: 'rural-two-lane', text: 'You press the brake… and nothing happens. Your brakes have failed!', start: { speed: 40 }, noBrakes: true,
+      hint: ['brake', 'pb'], ref: ['safe-driving', 7],
+      checks: [
+        [function (s) { return s.brakeN >= 2; }, 'Pumped the brake pedal', 'Brakes fail: pump the brake pedal.'],
+        [function (s, L) { var p = L.indexOf('pb:on'); return p >= 0 && L.slice(0, p).filter(function (x) { return x === 'brake'; }).length >= 2; }, 'Then used the parking brake', 'If pumping fails, use the parking brake and shift to a lower gear.']] },
+    { id: 'blowout', scene: 'rural-two-lane', text: 'THUMP-THUMP-THUMP! A tire just blew out. You are going 50 mph.', start: { speed: 50 }, shake: true,
+      hint: ['wheelR'], ref: ['safe-driving', 7],
+      checks: [
+        [function (s) { return s.gasN === 0; }, 'Eased off the gas', 'Blowout: ease off the gas.'],
+        [function (s) { return s.brakeN <= 1; }, 'Did not brake suddenly', 'Do not brake suddenly.'],
+        [function (s, L) { return L.indexOf('wheel:2') < 0 && L.indexOf('wheel:-2') < 0; }, 'Held the wheel firmly (no jerking)', 'Hold the wheel firmly.'],
+        [function (s, L) { return L.indexOf('wheel:1') >= 0; }, 'Steered off the road', 'Pull off the road.']] },
+    { id: 'nolights', scene: 'night-driving', night: true, deadLights: true, text: 'Night. Your headlights suddenly go out!', start: { speed: 40, lights: 'low' },
+      hint: ['haz', 'l-parking', 'wheelR', 'brake'], ref: ['safe-driving', 7],
+      checks: [
+        [function (s) { return s.haz || s.lights === 'parking'; }, 'Tried flashers or parking lights', 'Headlights fail: try flashers or parking lights.'],
+        [function (s, L) { return L.indexOf('wheel:1') >= 0 && s.speed === 0; }, 'Pulled off the road and stopped', 'Pull off the road.']] }
+  ];
+  // the hill round is one of three, picked each time
+  var HILLS = [
+    ['You parked facing DOWNHILL next to a curb (the curb is on your right).', 1, 'Turn your wheels toward the curb (right)', 'Downhill, with a curb: turn wheels toward the curb.'],
+    ['You parked facing UPHILL next to a curb (the curb is on your right).', -1, 'Turn your wheels away from the curb (left)', 'Uphill, with a curb: turn wheels away from the curb.'],
+    ['You parked on a hill with NO curb.', 1, 'Turn your wheels toward the side of the road (right)', 'No curb (up or down): turn wheels toward the side of the road (to the right).']];
+
+  // ---------- the controls ----------
+  var LIGHTS = ['off', 'parking', 'low', 'high'], WIPERS = ['off', 'intermittent', 'low', 'high'];
+  var WHEEL = { '-2': 'left-90', '-1': 'left-45', '0': 'center', '1': 'right-45', '2': 'right-90' };
+  function css() {
+    if (document.getElementById('btwcss')) return;
+    var st = document.createElement('style'); st.id = 'btwcss';
+    st.textContent = '.btw .shield{position:relative;width:100%;aspect-ratio:3/2;border-radius:14px;overflow:hidden;background:#000}' +
+      '.btw .shield img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.btw .shield .pc{position:absolute;height:auto;inset:auto}' +
+      '.btw .glow{position:absolute;inset:0;pointer-events:none}.btw .mir{position:absolute;left:36%;top:2%;width:28%;aspect-ratio:3/1;border-radius:10px;overflow:hidden;border:3px solid #222;background:linear-gradient(#9fb6c9,#5d7489)}' +
+      '.btw .mir img{position:absolute;left:30%;top:8%;width:40%;height:auto}.btw .hud{position:absolute;left:3%;top:4%;background:#000b;color:#fff;font-weight:800;padding:6px 10px;border-radius:9px;font-size:15px}' +
+      '.btw .sit{font-size:18px;font-weight:700;margin:10px 2px}.btw .dash{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin-top:8px}' +
+      '.btw .ct{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:6px;text-align:center;color:var(--ink);font-weight:700;font-size:13px}' +
+      '.btw .ct.wide{grid-column:span 2}.btw .ct img{height:58px;width:auto;display:block;margin:2px auto 4px}.btw .ct .r{display:flex;gap:4px;justify-content:center}.btw .ct button{min-width:36px;padding:6px 8px}' +
+      '.btw button.ct{cursor:pointer}.btw .ct.on{border-color:var(--green);background:var(--goodbg)}.btw .ct.hint,.btw button.hint{outline:3px solid var(--yellow);outline-offset:2px;animation:btwp 1s infinite}' +
+      '@keyframes btwp{50%{outline-color:transparent}}.btw .shake{animation:btws .12s infinite}@keyframes btws{50%{transform:translate(2px,-2px)}}' +
+      '.btw .ring{animation:btwr .25s infinite}@keyframes btwr{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}' +
+      '.btw .ind{display:flex;gap:6px;justify-content:center;margin:6px 0 0}.btw .ind img{height:34px}.btw .fb li{margin:6px 0}.btw .fb .ok{color:var(--goodink)}.btw .fb .no{color:var(--badink)}';
+    document.head.appendChild(st);
+  }
+
+  function play(main) {
+    css();
+    var only = /[?&]r=([\w-]+)/.exec(location.hash), deck = only ? ROUNDS.filter(function (r) { return r.id === only[1]; }) : [ROUNDS[0]].concat(shuffle(ROUNDS.slice(1)).slice(0, 9)), k = 0, safe = 0, timers = [];
+    function stop() { timers.forEach(clearInterval); timers = []; }
+    function next() {
+      stop();
+      if (k >= deck.length) {
+        main.innerHTML = '<div class="card btw"><h2>🚘 ' + safe + ' of ' + deck.length + ' safe</h2><p>' + (safe === deck.length ? '🎉 Every round safe! You know your controls.' : 'Rounds where you used a hint don’t count. Play again for a new mix of situations.') +
+          '</p><div class="row"><a class="btn main" href="#/wheel?' + Date.now() + '">Play again</a><a class="btn" href="#/">🏠 Course</a></div></div>';
+        return;
+      }
+      round(deck[k]);
+    }
+    function round(R) {
+      var st = { speed: 0, gear: 'D', belt: true, lights: 'off', wipers: 'off', haz: false, sig: '', wheel: 0, pb: false, gasN: 0, brakeN: 0, door: false, phoneMoving: false, phoneStopped: false, parkMoving: false, dist: R.dist || 0, sigAt: -1 }, L = [], hinted = false, text = R.text, checks = R.checks;
+      Object.keys(R.start || {}).forEach(function (x) { st[x] = R.start[x]; });
+      if (R.hill) { var hl = HILLS[Math.floor(Math.random() * HILLS.length)]; text = hl[0] + ' Finish parking.'; checks = [
+        [function (s) { return s.gear === 'P'; }, 'Shifted into Park', 'Put the car in park and set the parking brake if needed.'],
+        [function (s) { return hl[1] > 0 ? s.wheel > 0 : s.wheel < 0; }, hl[2], hl[3]]]; }
+      var ref = lesson(R.ref[0], R.ref[1]), night = R.night;
+      main.innerHTML = '<div class="card btw"><div class="top"><span>🚘 Behind the Wheel · ' + (k + 1) + ' of ' + deck.length + '</span></div>' +
+        '<div class="shield' + (R.shake ? ' shake' : '') + '"><img src="' + V + R.scene + '.jpg" alt="">' + (R.over || []).map(function (o) { return '<img src="' + V + 'overlays-' + o + '.png" alt="">'; }).join('') +
+        (R.pieces || []).map(function (p) { return '<img class="pc" src="' + H + p[0] + '.png" alt="" style="left:' + p[1] + '%;top:' + p[2] + '%;width:' + p[3] + '%">'; }).join('') +
+        '<div class="glow" id="bgl"></div><img id="bwp" src="' + V + 'wipers-wiper-00.png" alt="" style="opacity:0">' +
+        (R.mirror ? '<div class="mir"><img src="' + H + R.mirror + '.png" alt="Police car with flashing lights in the mirror"></div>' : '') +
+        (R.dist ? '<div class="hud" id="bds"></div>' : '') + '</div>' +
+        '<div class="sit">' + esc(text) + '</div>' +
+        '<div class="ind" id="bind"></div><div class="dash" id="bdash"></div>' +
+        '<div class="row" style="margin-top:12px"><button class="btn" id="bhint">💡 Show me</button><span class="grow"></span><button class="btn main" id="bdone">Done ✓</button></div>' +
+        '<p class="small mute">📖 <a href="' + ref.href + '">' + esc(ref.title) + '</a> ' + esc(ref.page) + '</p></div>';
+      var dash = main.querySelector('#bdash'), wp = main.querySelector('#bwp'), frame = 0, dir = 1, pause = 0;
+      timers.push(setInterval(function () {                       // wipers and blinkers
+        if (!document.body.contains(wp)) { stop(); return; }
+        var fast = st.wipers === 'high' ? 1 : st.wipers === 'low' ? 2 : st.wipers === 'intermittent' ? 2 : 0;
+        if (!fast) { wp.style.opacity = 0; } else {
+          wp.style.opacity = 1;
+          if (pause > 0) pause--; else if (++tick % fast === 0) { frame += dir; if (frame >= 5) dir = -1; if (frame <= 0) { dir = 1; if (st.wipers === 'intermittent') pause = 12; } wp.src = V + 'wipers-wiper-0' + frame + '.png'; }
+        }
+        blink = !blink; inds();
+      }, 90));
+      var tick = 0, blink = false;
+      function log(x) { L.push(x); }
+      function ctl(key, label, img, inner, on) { var kk = key.split(' '); return '<div class="ct' + (kk[1] ? ' ' + kk[1] : '') + (on ? ' on' : '') + '" data-k="' + kk[0] + '"><img src="' + DS + img + '.png" alt="">' + label + (inner ? '<div class="r">' + inner + '</div>' : '') + '</div>'; }
+      function b(act, txt, aria) { return '<button class="btn sm" data-a="' + act + '" aria-label="' + esc(aria || txt) + '">' + txt + '</button>'; }
+      function draw() {
+        var sp = Math.max(0, Math.min(80, Math.round(st.speed / 5) * 5));
+        dash.innerHTML =
+          ctl('speed', st.speed + ' mph', 'speedometer-' + (sp < 10 ? '0' : '') + sp + '-mph') +
+          ctl('gas', 'Gas', st.flashGas ? 'pedal-accelerator-pressed' : 'pedal-accelerator-released', b('gas', 'Tap', 'Press the gas pedal')) +
+          ctl('brake', 'Brake', st.flashBrake ? 'pedal-brake-pressed' : 'pedal-brake-released', b('brake', 'Tap', 'Press the brake pedal')) +
+          ctl('wheel', 'Steering', 'steering-wheel-' + WHEEL[st.wheel], b('wheelL', '◀', 'Steer left') + b('wheelR', '▶', 'Steer right')) +
+          ctl('sig', 'Turn signal', 'turn-signal-control-' + (st.sig === 'L' ? 'left' : st.sig === 'R' ? 'right' : 'neutral'), b('sigL', '◀', 'Left turn signal') + b('sigR', '▶', 'Right turn signal')) +
+          ctl('lights wide', 'Headlights: ' + st.lights, 'headlight-control-' + st.lights, LIGHTS.map(function (x) { return b('l-' + x, x === 'parking' ? 'Park' : x[0].toUpperCase() + x.slice(1), 'Headlights ' + x); }).join('')) +
+          ctl('wipers wide', 'Wipers: ' + st.wipers, 'wiper-control-' + st.wipers, WIPERS.map(function (x) { return b('w-' + x, x === 'intermittent' ? 'Int' : x[0].toUpperCase() + x.slice(1), 'Wipers ' + x); }).join('')) +
+          ctl('haz', 'Hazards', 'hazard-button-' + (st.haz ? 'on' : 'off'), b('haz', st.haz ? 'Off' : 'On', 'Hazard lights'), st.haz) +
+          ctl('gear wide', 'Gear: ' + st.gear, 'gear-selector-' + st.gear.toLowerCase(), ['P', 'R', 'N', 'D'].map(function (g) { return b('gear' + g, g, 'Shift to ' + g); }).join('')) +
+          ctl('pb', 'Parking brake', 'parking-brake-button-' + (st.pb ? 'engaged' : 'released'), b('pb', st.pb ? 'Release' : 'Set', 'Parking brake'), st.pb) +
+          ctl('belt', 'Seat belt', 'seatbelt-' + (st.belt ? 'buckled' : 'unbuckled'), b('belt', st.belt ? 'Unbuckle' : 'Buckle', 'Seat belt'), st.belt) +
+          '<div class="ct" data-k="look"><div style="font-size:34px;line-height:58px">👀</div>Look over shoulder<div class="r">' + b('lookL', '◀', 'Look over your left shoulder') + b('lookR', '▶', 'Look over your right shoulder') + '</div></div>' +
+          '<div class="ct" data-k="phone"><div class="' + (R.ring && !st.answered ? 'ring' : '') + '" style="font-size:34px;line-height:58px">📱</div>Phone' + (R.ring && !st.answered ? ' (ringing)' : '') + '<div class="r">' + b('phone', 'Pick up', 'Pick up the phone') + '</div></div>' +
+          '<div class="ct" data-k="door"><div style="font-size:34px;line-height:58px">🚪</div>Door<div class="r">' + b('door', 'Get out', 'Open the door and get out') + '</div></div>';
+        if (hinted) R.hint.forEach(function (h) { var key = h.replace(/[LR]$/, '').replace(/^l-.*/, 'lights').replace(/^w-.*/, 'wipers'), el = dash.querySelector('[data-k="' + key + '"]'); if (el) el.classList.add('hint'); var bt = dash.querySelector('[data-a="' + h + '"]'); if (bt) bt.classList.add('hint'); });
+        var g = main.querySelector('#bgl'), lit = R.deadLights ? 'off' : st.lights, glow = '';
+        if (night) glow = lit === 'high' ? 'radial-gradient(ellipse 55% 60% at 50% 75%,rgba(255,240,200,.35),transparent 70%)' : lit === 'low' ? 'radial-gradient(ellipse 45% 30% at 50% 85%,rgba(255,240,200,.3),transparent 70%)' : 'rgba(0,0,0,.45)';
+        if (R.id === 'fog' && st.lights === 'high') glow = 'radial-gradient(ellipse 70% 60% at 50% 60%,rgba(255,255,255,.55),transparent 75%)';
+        g.style.background = glow;
+        var ds = main.querySelector('#bds'); if (ds) ds.textContent = st.dist > 0 ? 'Your turn: ' + st.dist + ' feet ahead' : 'Turn here!';
+        inds();
+      }
+      function inds() {
+        var el = main.querySelector('#bind'); if (!el) return;
+        var on = function (n, v) { return '<img src="' + DS + 'dashboard-' + n + '-' + (v ? 'on' : 'off') + '.png" alt="">'; };
+        el.innerHTML = on('left-indicator', (st.sig === 'L' || st.haz) && blink) + on('low-beam', st.lights === 'low' && !R.deadLights) + on('high-beam', st.lights === 'high' && !R.deadLights) + on('seat-belt', !st.belt) + on('parking-brake', st.pb) + on('right-indicator', (st.sig === 'R' || st.haz) && blink);
+      }
+      dash.onclick = function (e) {
+        var bt = e.target.closest('button'); if (!bt) return; var a = bt.getAttribute('data-a');
+        if (a === 'gas') { st.gasN++; log('gas'); if (R.dist) { st.dist = Math.max(0, st.dist - 100); } else if (!R.stuck && !R.shake) st.speed = Math.min(80, st.speed + 5); st.flashGas = 1; setTimeout(function () { st.flashGas = 0; draw(); }, 250); }
+        if (a === 'brake') { st.brakeN++; log('brake'); if (!R.noBrakes && !R.dist && !(R.stuck && st.gear !== 'N')) st.speed = Math.max(0, st.speed - 5); st.flashBrake = 1; setTimeout(function () { st.flashBrake = 0; draw(); }, 250); }
+        if (a === 'wheelL' || a === 'wheelR') { st.wheel = Math.max(-2, Math.min(2, st.wheel + (a === 'wheelL' ? -1 : 1))); log('wheel:' + st.wheel); }
+        if (a === 'sigL' || a === 'sigR') { var s = a.slice(-1); st.sig = st.sig === s ? '' : s; log('sig:' + (st.sig || 'off')); if (st.sig === 'R' && st.sigAt < 0) st.sigAt = st.dist; if (!st.sig) st.sigAt = -1; }
+        if (a && a.indexOf('l-') === 0) { st.lights = a.slice(2); log('lights:' + st.lights); }
+        if (a && a.indexOf('w-') === 0) { st.wipers = a.slice(2); log('wipers:' + st.wipers); }
+        if (a === 'haz') { st.haz = !st.haz; log('haz:' + (st.haz ? 'on' : 'off')); }
+        if (a && a.indexOf('gear') === 0) { var gg = a.slice(4); if (gg === 'P' && st.speed > 0) st.parkMoving = true; st.gear = gg; log('gear:' + gg); if (R.stuck && gg === 'N') st.speed = Math.max(0, st.speed); }
+        if (a === 'pb') { st.pb = !st.pb; log('pb:' + (st.pb ? 'on' : 'off')); if (R.noBrakes && st.pb) st.speed = 0; }
+        if (a === 'belt') { st.belt = !st.belt; log('belt:' + (st.belt ? 'on' : 'off')); }
+        if (a === 'lookL' || a === 'lookR') log('look:' + a.slice(-1));
+        if (a === 'phone') { if (MOVING(st)) st.phoneMoving = true; else st.phoneStopped = true; st.answered = true; log('phone'); }
+        if (a === 'door') { st.door = true; log('door'); }
+        draw();
+      };
+      main.querySelector('#bhint').onclick = function () { hinted = true; this.disabled = true; draw(); };
+      main.querySelector('#bdone').onclick = function () {
+        stop();
+        var res = checks.map(function (c) { return [!!c[0](st, L), c[1], c[2]]; }), all = res.every(function (r) { return r[0]; });
+        if (all && !hinted) safe++;
+        main.querySelector('.row').outerHTML = '<div class="fb"><h3>' + (all ? '✅ Safe driving!' : '⚠️ Not quite') + (hinted ? ' <span class="small mute">(hint used: doesn’t count)</span>' : '') + '</h3><ul>' +
+          res.map(function (r) { return '<li class="' + (r[0] ? 'ok' : 'no') + '">' + (r[0] ? '✓ ' : '✗ ') + '<b>' + esc(r[1]) + '</b><br><span class="small">' + esc(r[2]) + '</span></li>'; }).join('') + '</ul>' +
+          '<div class="row">' + (all ? '' : '<button class="btn" id="bagain">↺ Try this one again</button>') + '<span class="grow"></span><button class="btn main" id="bnext">' + (k + 1 < deck.length ? 'Next ➜' : 'See my score') + '</button></div></div>';
+        main.querySelector('#bnext').onclick = function () { k++; next(); };
+        var ag = main.querySelector('#bagain'); if (ag) ag.onclick = function () { round(R); };
+        Array.prototype.forEach.call(dash.querySelectorAll('button'), function (x) { x.disabled = true; });
+      };
+      draw();
+    }
+    next();
+  }
+  window.WHEEL = { play: play, rounds: ROUNDS };
+})();

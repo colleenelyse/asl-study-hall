@@ -1,0 +1,245 @@
+{
+  "canvas": {
+    "width": 900,
+    "height": 600
+  },
+  "scenes": [
+    {
+      "file": "scenes/city-day.png",
+      "native_crop": [
+        290,
+        189
+      ],
+      "includes_static_dashboard": true
+    },
+    {
+      "file": "scenes/residential-neighborhood.png",
+      "native_crop": [
+        291,
+        189
+      ],
+      "includes_static_dashboard": true
+    },
+    {
+      "file": "scenes/school-zone.png",
+      "native_crop": [
+        288,
+        189
+      ],
+      "includes_static_dashboard": true
+    },
+    {
+      "file": "scenes/downtown-intersection.png",
+      "native_crop": [
+        290,
+        189
+      ],
+      "includes_static_dashboard": true
+    },
+    {
+      "file": "scenes/expressway.png",
+      "native_crop": [
+        291,
+        189
+      ],
+      "includes_static_dashboard": true
+    },
+    {
+      "file": "scenes/rural-two-lane.png",
+      "native_crop": [
+        290,
+        180
+      ],
+      "includes_static_dashboard": true
+    },
+    {
+      "file": "scenes/railroad-crossing.png",
+      "native_crop": [
+        291,
+        180
+      ],
+      "includes_static_dashboard": true
+    },
+    {
+      "file": "scenes/night-driving.png",
+      "native_crop": [
+        288,
+        180
+      ],
+      "includes_static_dashboard": true
+    },
+    {
+      "file": "scenes/heavy-rain.png",
+      "native_crop": [
+        290,
+        180
+      ],
+      "includes_static_dashboard": true
+    },
+    {
+      "file": "scenes/dense-fog.png",
+      "native_crop": [
+        291,
+        180
+      ],
+      "includes_static_dashboard": true
+    },
+    {
+      "file": "scenes/winter-snow.png",
+      "native_crop": [
+        290,
+        177
+      ],
+      "includes_static_dashboard": true
+    },
+    {
+      "file": "scenes/sun-glare.png",
+      "native_crop": [
+        291,
+        177
+      ],
+      "includes_static_dashboard": true
+    },
+    {
+      "file": "scenes/construction-zone.png",
+      "native_crop": [
+        288,
+        177
+      ],
+      "includes_static_dashboard": true
+    },
+    {
+      "file": "scenes/tunnel.png",
+      "native_crop": [
+        290,
+        177
+      ],
+      "includes_static_dashboard": true
+    },
+    {
+      "file": "scenes/curved-mountain-road.png",
+      "native_crop": [
+        291,
+        177
+      ],
+      "includes_static_dashboard": true
+    }
+  ],
+  "overlays": [
+    {
+      "file": "overlays/rain-light.png",
+      "width": 900,
+      "height": 600,
+      "alpha": true
+    },
+    {
+      "file": "overlays/rain-heavy.png",
+      "width": 900,
+      "height": 600,
+      "alpha": true
+    },
+    {
+      "file": "overlays/snow-light.png",
+      "width": 900,
+      "height": 600,
+      "alpha": true
+    },
+    {
+      "file": "overlays/snow-heavy.png",
+      "width": 900,
+      "height": 600,
+      "alpha": true
+    },
+    {
+      "file": "overlays/fog-light.png",
+      "width": 900,
+      "height": 600,
+      "alpha": true
+    },
+    {
+      "file": "overlays/fog-dense.png",
+      "width": 900,
+      "height": 600,
+      "alpha": true
+    },
+    {
+      "file": "overlays/frost-ice.png",
+      "width": 900,
+      "height": 600,
+      "alpha": true
+    },
+    {
+      "file": "overlays/sun-glare-center.png",
+      "width": 900,
+      "height": 600,
+      "alpha": true
+    },
+    {
+      "file": "overlays/sun-glare-left.png",
+      "width": 900,
+      "height": 600,
+      "alpha": true
+    },
+    {
+      "file": "overlays/sun-glare-right.png",
+      "width": 900,
+      "height": 600,
+      "alpha": true
+    },
+    {
+      "file": "overlays/dust-dirt.png",
+      "width": 900,
+      "height": 600,
+      "alpha": true
+    },
+    {
+      "file": "overlays/bug-splatter.png",
+      "width": 900,
+      "height": 600,
+      "alpha": true
+    }
+  ],
+  "wipers": [
+    {
+      "file": "wipers/wiper-00.png",
+      "width": 900,
+      "height": 600,
+      "alpha": true
+    },
+    {
+      "file": "wipers/wiper-01.png",
+      "width": 900,
+      "height": 600,
+      "alpha": true
+    },
+    {
+      "file": "wipers/wiper-02.png",
+      "width": 900,
+      "height": 600,
+      "alpha": true
+    },
+    {
+      "file": "wipers/wiper-03.png",
+      "width": 900,
+      "height": 600,
+      "alpha": true
+    },
+    {
+      "file": "wipers/wiper-04.png",
+      "width": 900,
+      "height": 600,
+      "alpha": true
+    },
+    {
+      "file": "wipers/wiper-05.png",
+      "width": 900,
+      "height": 600,
+      "alpha": true
+    }
+  ],
+  "notes": [
+    "Scenes are crops of a generated contact sheet, enlarged to 900\u00d7600; use as prototypes, not accurate traffic-rule diagrams. Some scenes contain static traffic, signs, weather and dashboard; for dynamic controls layer a separate cockpit on top or replace the scene with higher-resolution art.",
+    "Weather overlays are transparent RGBA illustrations, not a physical visibility model.",
+    "Wipers are schematic sweep frames; animate forward and backward with timing controlled in code."
+  ]
+}

@@ -1,0 +1,158 @@
+{
+  "batch": 12,
+  "assets": [
+    {
+      "file": "rearview-mirror-traffic.png",
+      "width": 582,
+      "height": 368,
+      "native_width": 291,
+      "native_height": 184,
+      "type": "opaque_scene",
+      "role": "illustrative prototype; do not use as a calibrated or authoritative traffic diagram"
+    },
+    {
+      "file": "driver-side-mirror-traffic.png",
+      "width": 576,
+      "height": 368,
+      "native_width": 288,
+      "native_height": 184,
+      "type": "opaque_scene",
+      "role": "illustrative prototype; do not use as a calibrated or authoritative traffic diagram"
+    },
+    {
+      "file": "passenger-side-mirror-traffic.png",
+      "width": 576,
+      "height": 368,
+      "native_width": 288,
+      "native_height": 184,
+      "type": "opaque_scene",
+      "role": "illustrative prototype; do not use as a calibrated or authoritative traffic diagram"
+    },
+    {
+      "file": "shoulder-check.png",
+      "width": 582,
+      "height": 346,
+      "native_width": 291,
+      "native_height": 173,
+      "type": "opaque_scene",
+      "role": "illustrative prototype; do not use as a calibrated or authoritative traffic diagram"
+    },
+    {
+      "file": "child-emerging-from-behind-suv.png",
+      "width": 576,
+      "height": 346,
+      "native_width": 288,
+      "native_height": 173,
+      "type": "opaque_scene",
+      "role": "illustrative prototype; do not use as a calibrated or authoritative traffic diagram"
+    },
+    {
+      "file": "hillcrest-limited-visibility.png",
+      "width": 576,
+      "height": 346,
+      "native_width": 288,
+      "native_height": 173,
+      "type": "opaque_scene",
+      "role": "illustrative prototype; do not use as a calibrated or authoritative traffic diagram"
+    },
+    {
+      "file": "curve-limited-visibility.png",
+      "width": 576,
+      "height": 346,
+      "native_width": 288,
+      "native_height": 173,
+      "type": "opaque_scene",
+      "role": "illustrative prototype; do not use as a calibrated or authoritative traffic diagram"
+    },
+    {
+      "file": "truck-wide-right-turn.png",
+      "width": 582,
+      "height": 302,
+      "native_width": 291,
+      "native_height": 151,
+      "type": "opaque_scene",
+      "role": "illustrative prototype; do not use as a calibrated or authoritative traffic diagram"
+    },
+    {
+      "file": "oncoming-headlight-glare.png",
+      "width": 576,
+      "height": 302,
+      "native_width": 288,
+      "native_height": 151,
+      "type": "opaque_scene",
+      "role": "illustrative prototype; do not use as a calibrated or authoritative traffic diagram"
+    },
+    {
+      "file": "truck-driver-view.png",
+      "width": 576,
+      "height": 302,
+      "native_width": 288,
+      "native_height": 151,
+      "type": "opaque_scene",
+      "role": "illustrative prototype; do not use as a calibrated or authoritative traffic diagram"
+    },
+    {
+      "file": "bicyclist-view.png",
+      "width": 576,
+      "height": 302,
+      "native_width": 288,
+      "native_height": 151,
+      "type": "opaque_scene",
+      "role": "illustrative prototype; do not use as a calibrated or authoritative traffic diagram"
+    },
+    {
+      "file": "driveway-vehicle-backing-out.png",
+      "width": 574,
+      "height": 302,
+      "native_width": 287,
+      "native_height": 151,
+      "type": "opaque_scene",
+      "role": "illustrative prototype; do not use as a calibrated or authoritative traffic diagram"
+    },
+    {
+      "file": "merging-driver-view.png",
+      "width": 582,
+      "height": 300,
+      "native_width": 291,
+      "native_height": 150,
+      "type": "opaque_scene",
+      "role": "illustrative prototype; do not use as a calibrated or authoritative traffic diagram"
+    },
+    {
+      "file": "merging-traffic-view.png",
+      "width": 576,
+      "height": 300,
+      "native_width": 288,
+      "native_height": 150,
+      "type": "opaque_scene",
+      "role": "illustrative prototype; do not use as a calibrated or authoritative traffic diagram"
+    },
+    {
+      "file": "sharing-road-with-large-truck.png",
+      "width": 576,
+      "height": 300,
+      "native_width": 288,
+      "native_height": 150,
+      "type": "opaque_scene",
+      "role": "illustrative prototype; do not use as a calibrated or authoritative traffic diagram"
+    },
+    {
+      "file": "school-bus-ahead.png",
+      "width": 576,
+      "height": 300,
+      "native_width": 288,
+      "native_height": 150,
+      "type": "opaque_scene",
+      "role": "illustrative prototype; do not use as a calibrated or authoritative traffic diagram"
+    },
+    {
+      "file": "emergency-vehicle-in-rearview-mirror.png",
+      "width": 574,
+      "height": 300,
+      "native_width": 287,
+      "native_height": 150,
+      "type": "opaque_scene",
+      "role": "illustrative prototype; do not use as a calibrated or authoritative traffic diagram"
+    }
+  ]
+}

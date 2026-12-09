@@ -1,7 +1,7 @@
 /* Illinois Permit Practice (asl.cool/permit), 2026-12-08.
    Course data: window.PERMIT (course.js, built from the 2026 handbook). Signs: window.SIGNS (signs.js, our own drawings).
    Pages (hash routes): #/ course map, #/u/<unit> lesson, #/quiz/<unit>, #/test practice test, #/review smart review, #/numbers,
-   #/shapes, #/who, #/signs, #/teen, #/log, #/bring, #/ready (certificate).
+   #/shapes, #/who, #/wheel (wheel.js), #/signs, #/teen, #/log, #/bring, #/ready (certificate).
    Smart review: every answer anywhere moves that question between boxes 0-4 (wrong = box 0, due now; right = next box,
    due in 0/1/3/7/14 days). Three right in a row = mastered. Saved only in this browser (localStorage aslcool-permit-v1). */
 (function () {
@@ -108,6 +108,7 @@
       T('#/shapes', '🔷', 'Sign shapes & colors', 'Learn these first: a sign’s shape tells you a lot') +
       T('#/numbers', '🔢', 'Must-know numbers', 'Feet, ages, hours and limits people forget') +
       T('#/who', '🚗', 'Who goes first?', 'Right-of-way puzzles with pictures') +
+      T('#/wheel', '🚘', 'Behind the Wheel', 'Use the controls: lights, wipers, signals, brakes') +
       T('#/signs', '🛑', 'All the signs', 'Every sign in the handbook, with what it means') +
       '</div></div>';
     h += '<div class="card"><h2>🪪 Getting your permit</h2><div class="tools">' +
@@ -461,7 +462,7 @@
     if ((m = /^#\/u\/([\w-]+)(?:\/(\d+))?/.exec(h))) return lesson(m[1], +(m[2] || 0));
     if ((m = /^#\/listen(?:\/([\w-]+))?/.exec(h))) return listen(m[1]);
     if ((m = /^#\/quiz\/([\w-]+)/.exec(h))) return quiz(m[1]);
-    var pages = { '#/test': test, '#/review': review, '#/numbers': numbers, '#/shapes': shapes, '#/who': who, '#/signs': signLib, '#/teen': teen, '#/log': logPage, '#/bring': bring, '#/ready': ready };
+    var pages = { '#/test': test, '#/review': review, '#/numbers': numbers, '#/shapes': shapes, '#/who': who, '#/wheel': function () { if (window.WHEEL) window.WHEEL.play(main); else home(); }, '#/signs': signLib, '#/teen': teen, '#/log': logPage, '#/bring': bring, '#/ready': ready };
     (pages[h] || home)(); window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', route);
