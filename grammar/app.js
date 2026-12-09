@@ -101,7 +101,7 @@
     return esc(text).replace(/_{3,}/, fill ? '<span class="blank filled">' + esc(fill) + '</span>' : '<span class="blank">______</span>');
   }
 
-  function renderMC(Q, box, done) {
+  function renderMC(Q, box, done, ctl) {
     var it = Q.item, choices = shuffle([{ t: it[1], ok: true, why: it[2] }].concat(it[3].map(function (w) { return { t: w[0], why: w[1] }; })));
     var ctx = it[4] ? '<div class="passage">' + sayBtn(it[4], 'Read the story') + '<p>' + esc(it[4]) + '</p></div>' : '';
     var hasBlank = /_{3,}/.test(it[0]);
@@ -111,6 +111,7 @@
     box.querySelectorAll('.choice').forEach(function (b) {
       b.onclick = function () {
         var k = +b.getAttribute('data-k'), c = choices[k], right = choices.filter(function (x) { return x.ok; })[0];
+        if (!c.ok && ctl.first && choices.length > 2) { b.disabled = true; b.classList.add('wrong'); return ctl.retry(c.why); }
         box.querySelectorAll('.choice').forEach(function (bb, j) { bb.disabled = true; bb.classList.add(choices[j].ok ? 'right' : j === k ? 'wrong' : 'dim'); });
         if (hasBlank) box.querySelector('.qq').innerHTML = blanked(it[0], right.t);
         if (c.ok) done(true, c.why, right.t, c.t);
@@ -119,7 +120,7 @@
     });
   }
 
-  function renderSort(Q, box, done) {
+  function renderSort(Q, box, done, ctl) {
     var it = Q.item, bins = Q.act.bins, okb = it[1].split(' ');
     function name(id) { for (var i = 0; i < bins.length; i++) if (bins[i][0] === id) return bins[i][1]; return id; }
     box.innerHTML = '<div class="sortitem">' + esc(it[0]) + '</div>' + sayBtn(it[0], 'Say it') +
@@ -127,6 +128,7 @@
     box.querySelectorAll('.choice').forEach(function (btn) {
       btn.onclick = function () {
         var pick = btn.getAttribute('data-b'), ok = okb.indexOf(pick) >= 0;
+        if (!ok && ctl.first) { btn.disabled = true; btn.classList.add('wrong'); return ctl.retry('“' + esc(it[0]) + '” isn’t ' + esc(name(pick)) + '. ' + (BINHINT[pick] || '') + ' What does this word do?'); }
         box.querySelectorAll('.choice').forEach(function (bb) { var id = bb.getAttribute('data-b'); bb.disabled = true; bb.classList.add(okb.indexOf(id) >= 0 ? 'right' : bb === btn ? 'wrong' : 'dim'); });
         var right = okb.map(name).join(' or ');
         if (ok) done(true, it[2], right);
@@ -140,13 +142,14 @@
   function typeOf(ic, dc) { return ic >= 2 ? (dc ? 'cc' : 'compound') : (dc ? 'complex' : 'simple'); }
   function typeName(id) { for (var i = 0; i < TYPES.length; i++) if (TYPES[i][0] === id) return TYPES[i][1]; return id; }
   function countText(ic, dc) { return ic + ' independent clause' + (ic > 1 ? 's' : '') + ' + ' + (dc ? dc + ' dependent clause' + (dc > 1 ? 's' : '') : 'no dependent clause'); }
-  function renderSType(Q, box, done) {
+  function renderSType(Q, box, done, ctl) {
     var it = Q.item, ans = typeOf(it[1], it[2]);
     box.innerHTML = '<div class="qq">' + esc(it[0]) + '</div>' + sayBtn(it[0], 'Read sentence') +
       '<div class="choices">' + TYPES.map(function (t, k) { return '<button class="choice" data-t="' + t[0] + '"><b>' + 'ABCD'[k] + '</b><span>' + t[1] + '</span></button>'; }).join('') + '</div>';
     box.querySelectorAll('.choice').forEach(function (btn) {
       btn.onclick = function () {
         var pick = btn.getAttribute('data-t');
+        if (pick !== ans && ctl.first) { btn.disabled = true; btn.classList.add('wrong'); return ctl.retry(TYPEWHY[pick] + ' Count the parts that could stand alone as a sentence, then look for a word like <b>because, when, if</b> that starts a part that can’t.'); }
         box.querySelectorAll('.choice').forEach(function (bb) { var id = bb.getAttribute('data-t'); bb.disabled = true; bb.classList.add(id === ans ? 'right' : bb === btn ? 'wrong' : 'dim'); });
         var expl = 'It has <b>' + countText(it[1], it[2]) + '</b>. ' + it[3];
         if (pick === ans) done(true, expl + ' ' + TYPEWHY[ans], typeName(ans));
@@ -171,7 +174,7 @@
     return toks;
   }
   function tapPlain(text) { return text.replace(/[{}\[\]]/g, ''); }
-  function renderTap(Q, box, done) {
+  function renderTap(Q, box, done, ctl) {
     var it = Q.item, toks = tapTokens(it[0]), target = toks.filter(function (t) { return t.m === 't'; }).map(function (t) { return t.w; }).join(' ').replace(/[,.;]+$/, '');
     box.innerHTML = '<div class="tapline">' + toks.map(function (t, k) {
       return t.m === 'h' ? '<span class="tw hl">' + esc(t.w) + '</span>' : '<button class="tw" data-k="' + k + '">' + esc(t.w) + '</button>';
@@ -179,6 +182,7 @@
     box.querySelectorAll('button.tw').forEach(function (b) {
       b.onclick = function () {
         var k = +b.getAttribute('data-k'), ok = toks[k].m === 't';
+        if (!ok && ctl.first) { b.disabled = true; b.classList.add('wrong'); return ctl.retry('Not “' + esc(toks[k].w.replace(/[,.;]+$/, '')) + '.” ' + (TAPHINT[Q.act.id] || '')); }
         box.querySelectorAll('button.tw').forEach(function (bb) { bb.disabled = true; var j = +bb.getAttribute('data-k'); if (toks[j].m === 't') bb.classList.add('right'); });
         if (!ok) b.classList.add('wrong');
         var hl = box.querySelector('.tw.hl'), tg = box.querySelector('button.tw.right');
@@ -189,7 +193,7 @@
     });
   }
 
-  function renderClause(Q, box, done) {
+  function renderClause(Q, box, done, ctl) {
     var parts = Q.item.split('|').map(function (p) { var m = /^(IC|DC):(.*)$/.exec(p); return m ? { lab: m[1], t: m[2], pick: '' } : { t: p }; });
     var clauses = parts.filter(function (p) { return p.lab; });
     box.innerHTML = '<div class="clauseline">' + parts.map(function (p, k) {
@@ -201,11 +205,16 @@
       b.onclick = function () {
         var p = parts[+b.getAttribute('data-k')];
         p.pick = p.pick === 'IC' ? 'DC' : 'IC';
-        b.querySelector('.lab').textContent = p.pick; b.className = 'seg ' + p.pick.toLowerCase();
+        b.querySelector('.lab').textContent = p.pick; b.className = 'seg ' + p.pick.toLowerCase() + (ctl.first ? '' : ' retry');
         chk.disabled = clauses.some(function (c) { return !c.pick; });
       };
     });
     chk.onclick = function () {
+      var bad = clauses.filter(function (c) { return c.pick !== c.lab; }).length;
+      if (bad && ctl.first) {      /* second try: lock the right ones, leave the wrong ones to fix */
+        box.querySelectorAll('.seg').forEach(function (b) { var p = parts[+b.getAttribute('data-k')]; if (p.pick === p.lab) { b.disabled = true; b.classList.add('right'); } else b.classList.add('retry'); });
+        return ctl.retry('<b>' + bad + '</b> part' + (bad > 1 ? 's need' : ' needs') + ' a different label (dashed red). Read it by itself: if it starts with a word like <b>because, when, if, although</b> and can’t stand alone, it’s a <b>DC</b>. Fix it, then press Check again.');
+      }
       chk.parentNode.remove();
       var ok = true;
       box.querySelectorAll('.seg').forEach(function (b) {
@@ -222,7 +231,7 @@
   }
 
   /* gaps: '^' after a word = a mark belongs there; a word ending in ',' before '^' has its comma replaced by the dash */
-  function renderGaps(Q, box, done) {
+  function renderGaps(Q, box, done, ctl) {
     var it = Q.item, M = Q.act.mark;
     var words = it[0].split(' ').map(function (w) { var need = /\^$/.test(w); return { w: w.replace(/\^$/, ''), need: need, on: false }; });
     function wordText(i, on) { var w = words[i].w; return on && M !== ',' && /,$/.test(w) ? w.slice(0, -1) : w; }
@@ -243,6 +252,12 @@
     box.querySelector('#chk').onclick = check;
     function check() {
       var ok = words.every(function (x) { return x.on === x.need; });
+      if (!ok && ctl.first) {      /* second try: take out wrong marks, say how many are needed */
+        var need = words.filter(function (x) { return x.need; }).length, extra = words.filter(function (x) { return x.on && !x.need; }).length, have = words.filter(function (x) { return x.on && x.need; }).length;
+        words.forEach(function (x) { if (x.on && !x.need) x.on = false; }); draw();
+        var nm = M === ',' ? 'comma' : 'dash';
+        return ctl.retry((extra ? 'I took out ' + extra + ' that didn’t belong. ' : '') + (need ? 'This sentence needs <b>' + need + ' ' + nm + (need > 1 ? (M === ',' ? 's' : 'es') : '') + '</b>' + (have ? ' (you have ' + have + ' right)' : '') + '. ' + (need > 1 ? 'Remember: they come in pairs, like bookends, around the extra words.' : 'Look for where the extra words start or end.') : 'Hint: cover the words up. Can you still tell which one? If not, they’re needed, so no ' + nm + (M === ',' ? 's' : 'es') + '.') + ' Try again.');
+      }
       var right = sentence(true);
       var mk = []; words.forEach(function (x, i) { if (x.need) mk.push(i); });
       var lo = -1, hi = -1;
@@ -379,6 +394,9 @@
     line.appendChild(svg);
   }
 
+  var BINHINT = { coord: 'FANBOYS words (for, and, nor, but, or, yet, so) join two complete sentences with a comma before them.', sub: 'A subordinating conjunction starts a part that can’t stand alone (because, when, if…).', adv: 'A transitional adverb (however, therefore…) needs a semicolon or a period before it.' };
+  Object.keys(TTYPE).forEach(function (k) { BINHINT[k] = TTYPE[k][1] + ' words ' + TTYPE[k][2] + '.'; });
+  var TAPHINT = { find: 'Ask: who or what does the highlighted word mean? Look back for that noun.', appnoun: 'Which noun sits right next to the highlighted words and means the same thing?', conj: 'Find the word that starts the part that can’t stand alone (like because, when, if, although).', appfind: 'Look for words right next to a noun that give it another name.' };
   var R = { mc: renderMC, sort: renderSort, stype: renderSType, tap: renderTap, clause: renderClause, gaps: renderGaps };
 
   function qLabel(Q) {
@@ -390,49 +408,91 @@
     return it[0];
   }
 
+  /* same-idea follow-up (Colleen 2026-12-09): after a miss, one more question from the same activity, as alike as we can find */
+  function skelKind(s) { var low = String(s).toLowerCase(); if (low.indexOf(';') >= 0) return 'semi'; if (/\. [A-Z][a-z]+( [a-z]+)?,/.test(s)) return 'tstart'; for (var k = 0; k < SUBS.length; k++) if (low.indexOf(SUBS[k] + ' ') === 0) return 'dc'; for (k = 0; k < FANB.length; k++) if (low.indexOf(', ' + FANB[k] + ' ') > 0) return 'fan'; return 'ic'; }
+  function simKey(act, item) {
+    var aid = act.id, t = act.type;
+    if (t === 'sort') return item[1];
+    if (t === 'stype') return typeOf(item[1], item[2]);
+    if (t === 'gaps') return (item[0].match(/\^/g) || []).length;
+    if (t === 'clause') { var ic = (item.match(/IC:/g) || []).length, dc = (item.match(/DC:/g) || []).length; return typeOf(ic, dc); }
+    if (t === 'mc') {
+      if (aid === 'agree' || aid === 'fix') return GR.ante[item[0]] ? GR.ante[item[0]][1] : null;
+      if (aid === 'pick') return TMAP[String(item[1]).toLowerCase()] || null;
+      if (aid === 'punct' || aid === 'comma' || aid === 'combine') return skelKind(item[1]);
+      if (aid === 'ess') return item[5] ? item[5].ess : null;
+    }
+    return null;
+  }
+  function followUp(Q, used) {
+    var pool = Q.act.items.filter(function (x) { return used.indexOf(x) < 0; });
+    if (!pool.length) return null;
+    var key = simKey(Q.act, Q.item), same = key === null ? [] : pool.filter(function (x) { return simKey(Q.act, x) === key; });
+    var list = same.length ? same : pool, item = list[Math.floor(Math.random() * list.length)];
+    return { skill: Q.skill, act: Q.act, item: item, follow: true };
+  }
+
   /* ---------- the runner ---------- */
   function run(qs, opt) {
-    var i = 0, right = 0, missed = [];
+    var i = 0, right = 0, fixed = 0, fT = 0, fR = 0, missed = [], total = qs.length, used = qs.map(function (q) { return q.item; });
     page(opt.back,
       '<div class="card"><div class="qtop"><span>' + esc(opt.title) + '</span><span id="cnt"></span></div><div class="bar"><i id="bar"></i></div><div id="qbox"></div><div id="fb"></div></div>');
     var qbox = document.getElementById('qbox'), fb = document.getElementById('fb');
+    function mainNo() { var n = 0; for (var k = 0; k <= i; k++) if (!qs[k].follow) n++; return n; }
+    function count() { document.getElementById('cnt').textContent = (qs[i].follow ? '🔁 bonus · ' : '') + mainNo() + ' of ' + total + ' · ✅ ' + right; }
     function show() {
       stopTalk();
       var Q = qs[i];
-      document.getElementById('cnt').textContent = (i + 1) + ' of ' + qs.length + ' · ✅ ' + right;
-      document.getElementById('bar').style.width = (100 * i / qs.length) + '%';
+      count();
+      document.getElementById('bar').style.width = (100 * (mainNo() - 1) / total) + '%';
       fb.innerHTML = '';
-      var tag = opt.mixed ? '<div class="qtag" style="--uc:' + Q.skill.color + '">Skill ' + Q.skill.num + ' · ' + esc(Q.act.title) + '</div>' : '';
+      var tag = (Q.follow ? '<div class="qtag follow">🔁 Same idea, one more time</div> ' : '') + (opt.mixed ? '<div class="qtag" style="--uc:' + Q.skill.color + '">Skill ' + Q.skill.num + ' · ' + esc(Q.act.title) + '</div>' : '');
       var prompt = Q.act.prompt ? '<div class="prompt">' + esc(Q.act.prompt) + '</div>' : '';
       qbox.innerHTML = tag + prompt + '<div id="qin"></div>';
+      var ctl = { first: true, retry: function (hint) {
+        ctl.first = false; stopTalk();
+        fb.innerHTML = '<div class="msg hint">' + sayBtn(plain('Not quite. Try again. ' + hint)) + '<b>🤔 Not quite. Try again!</b> ' + hint + '</div>';
+        fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } };
       R[Q.act.type](Q, document.getElementById('qin'), function (ok, html, rightText, pick) {
-        var pic = ''; try { pic = visual(Q, ok, pick); } catch (e) { pic = ''; }
-        if (ok) right++; else missed.push({ Q: Q, right: rightText, html: html + pic });
-        document.getElementById('cnt').textContent = (i + 1) + ' of ' + qs.length + ' · ✅ ' + right;
-        fb.innerHTML = '<div class="msg ' + (ok ? 'good' : 'bad') + '">' + sayBtn(plain((ok ? 'Right! ' : 'Not quite. ') + html)) + '<b>' + (ok ? pickCheer() : '❌ Not quite.') + '</b> ' + html + '</div>' + pic +
+        var first = ctl.first, pic = ''; try { pic = visual(Q, ok, pick); } catch (e) { pic = ''; }
+        if (Q.follow) { fT++; if (ok) fR++; }
+        else if (ok && first) right++;
+        else { if (ok) fixed++; missed.push({ Q: Q, right: rightText, html: html + pic, fixed: ok }); }
+        var follow = '';
+        if (!(ok && first) && !Q.follow && !opt.noFollow) { var f = followUp(Q, used); if (f) { used.push(f.item); qs.splice(i + 1, 0, f); follow = '<div class="nextup">🔁 Next: one more question on the same idea.</div>'; } }
+        count();
+        var head = ok ? (first ? pickCheer() : '✅ Got it on the second try!') : '❌ Not quite.';
+        fb.innerHTML = '<div class="msg ' + (ok ? 'good' : 'bad') + '">' + sayBtn(plain((ok ? 'Right! ' : 'Not quite. ') + html)) + '<b>' + head + '</b> ' + html + '</div>' + pic + follow +
           '<div class="actions"><button class="btn primary" id="nx">' + (i + 1 < qs.length ? 'Next →' : 'See my score') + '</button></div>';
         var nx = document.getElementById('nx'); nx.focus({ preventScroll: true });
         nx.onclick = function () { i++; if (i < qs.length) show(); else finish(); };
         fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      });
+      }, ctl);
       document.getElementById('qbox').scrollIntoView({ block: 'nearest' });
     }
     function finish() {
       stopTalk();
-      var pct = Math.round(100 * right / qs.length);
-      setBest(opt.key, pct);
+      var pct = Math.round(100 * right / total);
+      if (opt.key) setBest(opt.key, pct);
       var msg = pct >= 90 ? 'Amazing! You’ve got this.' : pct >= 75 ? 'Nice work! Look over the ones you missed.' : pct >= 50 ? 'Getting there. Read the notes again, then try another round.' : 'Keep going! Re-read the notes for this skill, then try again.';
+      var extra = [fixed ? '✅ ' + fixed + ' more fixed on the second try' : '', fT ? '🔁 same-idea questions: ' + fR + ' of ' + fT + ' right' : ''].filter(Boolean).join(' · ');
       var miss = missed.length ? '<div class="card inner missed"><h3 class="ch">Look these over</h3>' + missed.map(function (m) {
-        return '<div class="mrow"><div><div class="mq">' + esc(qLabel(m.Q)) + '</div>' + (m.right ? '<div class="ma">✅ ' + esc(m.right) + '</div>' : '') + '<div class="mw">' + m.html + '</div></div></div>';
+        return '<div class="mrow"><div><div class="mq">' + (m.fixed ? '<span class="fixtag">fixed on try 2</span> ' : '') + esc(qLabel(m.Q)) + '</div>' + (m.right ? '<div class="ma">✅ ' + esc(m.right) + '</div>' : '') + '<div class="mw">' + m.html + '</div></div></div>';
       }).join('') + '</div>' : '';
       var by = '';
       if (opt.mixed && missed.length) {
         var cnt = {}; missed.forEach(function (m) { cnt[m.Q.skill.id] = (cnt[m.Q.skill.id] || 0) + 1; });
         by = '<div class="card inner"><b>Study these next:</b><div class="chips">' + Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; }).map(function (id) { var s = skill(id); return '<a class="chipbtn" href="#s/' + id + '">' + s.icon + ' Skill ' + s.num + ': ' + esc(s.name) + ' (' + cnt[id] + ' missed)</a>'; }).join('') + '</div></div>';
       }
-      page(opt.back, '<div class="card"><div class="score">' + (pct >= 90 ? '<img class="scimg" src="img/great.svg" alt="">' : pct < 50 ? '<img class="scimg" src="img/tryagain.svg" alt="">' : '') + '<div class="big">' + right + ' / ' + qs.length + '</div><div>' + pct + '% · ' + msg + '</div></div>' +
-        '<div class="actions" style="justify-content:center"><button class="btn primary" id="again">Another round</button><a class="btn" href="' + opt.back[0] + '">' + esc(opt.back[1]) + '</a></div></div>' + by + miss);
+      page(opt.back, '<div class="card"><div class="score">' + (pct >= 90 ? '<img class="scimg" src="img/great.svg" alt="">' : pct < 50 ? '<img class="scimg" src="img/tryagain.svg" alt="">' : '') + '<div class="big">' + right + ' / ' + total + '</div><div>' + pct + '% on the first try · ' + msg + '</div>' + (extra ? '<div class="small" style="margin-top:4px">' + extra + '</div>' : '') + '</div>' +
+        '<div class="actions" style="justify-content:center">' + (missed.length ? '<button class="btn primary" id="redo">🔁 Practice the ' + missed.length + ' I missed</button>' : '') + '<button class="btn' + (missed.length ? '' : ' primary') + '" id="again">Another round</button><a class="btn" href="' + opt.back[0] + '">' + esc(opt.back[1]) + '</a></div></div>' + by + miss);
       document.getElementById('again').onclick = function () { opt.again(); };
+      var redo = document.getElementById('redo');
+      if (redo) redo.onclick = function () {
+        var again = function () { run(shuffle(missed.map(function (m) { return { skill: m.Q.skill, act: m.Q.act, item: m.Q.item }; })), { mixed: opt.mixed || missed.some(function (m) { return m.Q.act !== missed[0].Q.act; }), title: 'Practice what I missed', key: null, back: opt.back, again: again }); };
+        again();
+      };
       if (pct >= 90) confetti();
     }
     show();
