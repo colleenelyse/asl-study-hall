@@ -349,6 +349,8 @@
       opts: C.opts(withStates(str, st), [bad1, bad2, bad3].map(function (b) { return { h: withStates(str, b), fb: STATE_HINT }; })),
       hint: STATE_HINT, why: why };
   }
+  /* the same atoms, rearranged (Balance It’s animation from balance.js) */
+  function rearr(str) { try { var P = C.parseEquation(str), r = C.rearrange && C.rearrange(P, P.answer); return r ? '<div class="art center">' + r + '</div>' : ''; } catch (x) { return ''; } }
   function synth(M, X) {
     if (!M) { M = C.pick(SYN_M); X = C.pick(SYN_X); }
     var comp = C.compound(M, X), xs = elem(X), str = M + ' + ' + xs + ' -> ' + comp, st = [stE(M), stE(X), '(s)'];
@@ -365,7 +367,7 @@
       stateStep(str, st, M + ' is a metal (s). ' + C.fmt(xs) + ' is ' + st[1] + '. ' + C.fmt(comp) + ' is ionic, so it is a solid (s).')
     ];
     return { intro: '<p class="given-line">Predict the product and write the equation with states:</p><div class="final eqbig">' + M + ' + ' + C.fmt(xs) + ' → ?</div>', steps: steps,
-      done: '<div class="final eqbig">' + withStates(str, st) + '</div><p class="labnote">Balanced with the smallest whole numbers. Practice that part in ⚖️ Balance It!</p>' };
+      done: '<div class="final eqbig">' + withStates(str, st) + '</div>' + rearr(str) + '<p class="labnote">Balanced with the smallest whole numbers. Practice that part in ⚖️ Balance It!</p>' };
   }
   var CARB = ['Ca', 'Mg', 'Ba', 'Zn', 'Cu', 'Pb'];
   function decomp(M, X) {
@@ -398,7 +400,7 @@
         stateStep(str, st, C.fmt(comp) + ' is ionic (s). ' + M + ' is a metal (s). ' + C.fmt(xs) + ' is ' + st[2] + '.')];
     }
     return { intro: '<p class="given-line">Predict the products and write the equation with states:</p><div class="final eqbig">' + C.fmt(comp) + ' → ?</div><p class="labnote">It is heated (or electricity runs through it).</p>', steps: steps,
-      done: '<div class="final eqbig">' + withStates(str, st) + '</div><p class="labnote">Balanced with the smallest whole numbers.</p>' };
+      done: '<div class="final eqbig">' + withStates(str, st) + '</div>' + rearr(str) + '<p class="labnote">Balanced with the smallest whole numbers.</p>' };
   }
   var FUELS = [['CH4', 'methane', '(g)'], ['C2H6', 'ethane', '(g)'], ['C3H8', 'propane', '(g)'], ['C4H10', 'butane', '(g)'], ['C2H4', 'ethene', '(g)'], ['C2H2', 'acetylene', '(g)'],
     ['C2H6O', 'ethanol', '(l)'], ['CH4O', 'methanol', '(l)'], ['C6H12O6', 'glucose', '(s)'], ['C8H18', 'octane', '(l)'], ['C5H12', 'pentane', '(l)'], ['C3H6', 'propene', '(g)']];
@@ -428,7 +430,7 @@
       })(),
       hint: 'Double all four numbers: 1 → 2, ' + x + ' → ' + 2 * x + ', ' + C.fmtNum(o2) + ' → ' + 2 * o2 + ', ' + w + ' → ' + 2 * w + '.', why: '×2: <b>' + C.eqHtml(str) + '</b>.' });
     return { intro: '<p class="given-line">Complete combustion of <b>' + f[1] + '</b>. Predict the products, balance, and add states:</p><div class="final eqbig">' + F + ' + O₂ → ?</div>', steps: steps,
-      done: '<div class="final eqbig">' + withStates(str, st) + '</div>' + C.eqStrip(str) + '<p class="labnote">The water comes off as steam (g) because burning is hot.</p>' };
+      done: '<div class="final eqbig">' + withStates(str, st) + '</div>' + C.eqStrip(str) + rearr(str) + '<p class="labnote">The water comes off as steam (g) because burning is hot.</p>' };
   }
   var MODE_KEY = 'aslcool-chem-predict', mode = 'mix'; try { mode = localStorage.getItem(MODE_KEY) || 'mix'; } catch (e) {}
   var exN = 0, EX = [function () { return srMetal('Zn', ['Cu', 'SO4']); }, function () { return srMetal('Cu', ['Zn', 'Cl']); }, function () { return srHalogen('Cl', ['K', 'Br']); }, function () { return dr(['Ag', 'NO3'], ['Na', 'Cl']); }, function () { return dr(['K', 'NO3'], ['Na', 'Cl']); }];

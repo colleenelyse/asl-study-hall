@@ -2,8 +2,8 @@
    Use:  <script src="../podcast/player.js"></script>
          Podcast.mount(element, episode, { key: 'aslcool-permit-pod', safety: 'drive' });
    episode = { id, title, sub, audio: 'url.m4a', minutes, draft: true|false,
-               hosts: { dana: { name: 'Dana', color: '#a685f2' }, ... },
-               lines: [ { t: 12.3, who: 'dana', text: '…' }, { t: 20, who: 'pause', text: 'Think…' } ] }
+               hosts: { lane: { name: 'Ms. Lane', color: '#a685f2' }, ... },
+               lines: [ { t: 12.3, who: 'lane', text: '…' }, { t: 20, who: 'pause', text: 'Think…' } ] }
    t = the second the line starts (optional: without times the transcript still shows, it just doesn't follow along).
    Saves only where each episode stopped and its speed, in this browser (localStorage opts.key). Nothing is sent anywhere. */
 (function () {
