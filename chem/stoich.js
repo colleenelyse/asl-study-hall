@@ -177,6 +177,42 @@
     return '<svg viewBox="0 0 400 86" width="400" height="86" style="max-width:100%" role="img" aria-label="how many times the reaction can run with each reactant">' +
       '<text x="70" y="10" font-size="11" fill="#a4aaca">how many times the reaction can run</text>' + bar(a, ra, 18) + bar(b, rb, 54) + '</svg>';
   }
+  /* the reaction run by run, like an assembly line: each run takes its share of each reactant from the piles, and the
+     products pile up on the right. It stops when the LIMITING pile is empty; the excess is left over. A small model:
+     the limiting reactant gets 2 or 3 runs and the excess keeps the same ratio. */
+  function runsPic(e, a, b, p, ra, rb) {
+    var ca = e.answer[a], cb = e.answer[b], cp = e.answer[p], limA = ra < rb, ratio = Math.max(ra, rb) / Math.min(ra, rb);
+    var nl = 3, nx; for (; nl >= 1; nl--) { nx = Math.max(nl + 1, Math.round(nl * ratio)); var tot = (limA ? ca * nl + cb * nx : ca * nx + cb * nl) + cp * nl; if (tot <= 34) break; }
+    if (nl < 1) return '';
+    var runsA = limA ? nl : nx, runsB = limA ? nx : nl, nA = ca * runsA, nB = cb * runsB, nP = cp * nl;
+    var t0 = 1, step = 1.1, D = t0 + nl * step + 2.6, h = '', CX = 180, CY = 92;
+    function kf(pairs) { var ts = [0], vs = [pairs[0][1]]; pairs.forEach(function (q) { if (q[0] > ts[ts.length - 1]) { ts.push(q[0]); vs.push(q[1]); } }); if (ts[ts.length - 1] < D) { ts.push(D); vs.push(vs[vs.length - 1]); } return 'values="' + vs.join(';') + '" keyTimes="' + ts.map(function (t) { return (t / D).toFixed(4); }).join(';') + '" dur="' + D.toFixed(2) + 's" repeatCount="indefinite"'; }
+    function pos(x, y) { return x.toFixed(1) + ' ' + y.toFixed(1); }
+    function pile(i, x0, y0, cols) { return [x0 + (i % cols) * 17, y0 + Math.floor(i / cols) * 17]; }
+    function particle(col, from, k, n, isP) {
+      var tk = t0 + k * step, mv, op;
+      if (k < 0) return '<circle cx="' + from[0] + '" cy="' + from[1] + '" r="7" fill="' + col + '" stroke="#fff6"/>';
+      if (!isP) { mv = [[0, pos(from[0], from[1])], [tk, pos(from[0], from[1])], [tk + 0.5, pos(CX + (n % 3 - 1) * 5, CY + (n % 2) * 5)]]; op = [[0, 1], [tk + 0.5, 1], [tk + 0.6, 0]]; }
+      else { mv = [[0, pos(CX, CY)], [tk + 0.55, pos(CX, CY)], [tk + 0.95, pos(from[0], from[1])]]; op = [[0, 0], [tk + 0.5, 0], [tk + 0.6, 1]]; }
+      return '<g opacity="' + (isP ? 0 : 1) + '"><circle r="7" fill="' + col + '" stroke="#fff6"/><animateTransform attributeName="transform" type="translate" ' + kf(mv) + '/><animate attributeName="opacity" ' + kf(op) + '/></g>';
+    }
+    var i, cols = 7;
+    /* the last particles in each pile are used first, run by run */
+    for (i = 0; i < nA; i++) { var kA = Math.floor((nA - 1 - i) / ca); h += particle('#a685f2', pile(i, 22, 30, cols), kA < nl ? kA : -1, i, false); }
+    for (i = 0; i < nB; i++) { var kB = Math.floor((nB - 1 - i) / cb); h += particle('#3ecf8e', pile(i, 22, 112, cols), kB < nl ? kB : -1, i, false); }
+    for (i = 0; i < nP; i++) h += particle('#f5c537', pile(i, 240, 60, 4), Math.floor(i / cp), i, true);
+    for (var k = 0; k < nl; k++) { var tk = t0 + k * step; h += '<text x="' + CX + '" y="' + (CY - 18) + '" text-anchor="middle" font-size="11" font-weight="800" fill="#eef0fa" opacity="0">run ' + (k + 1) + '<animate attributeName="opacity" ' + kf([[0, 0], [tk, 0], [tk + 0.05, 1], [tk + 1, 1], [tk + 1.05, 0]]) + '/></text>'; }
+    var tEnd = t0 + nl * step + 0.1, limF = uni(e.comps[limA ? a : b].f), exF = uni(e.comps[limA ? b : a].f);
+    h += '<text x="' + CX + '" y="' + (CY - 4) + '" text-anchor="middle" font-size="11" font-weight="800" fill="#f5c537" opacity="0">out of ' + limF + '!<tspan x="' + CX + '" dy="14">It stops.</tspan><animate attributeName="opacity" ' + kf([[0, 0], [tEnd, 0], [tEnd + 0.1, 1]]) + '/></text>';
+    h += '<text x="73" y="' + (limA ? 106 : 15) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#a4aaca" opacity="0">' + exF + ' left over (excess)<animate attributeName="opacity" ' + kf([[0, 0], [tEnd, 0], [tEnd + 0.1, 1]]) + '/></text>';
+    var lab = function (x, y, t, c) { return '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-size="11" font-weight="800" fill="' + c + '">' + t + '</text>'; };
+    return '<figure class="cylfig" style="margin:0"><svg viewBox="0 0 320 200" width="320" style="max-width:100%" role="img" aria-label="the reaction running until the limiting reactant runs out">' +
+      '<rect x="2" y="2" width="316" height="196" rx="12" fill="#151833" stroke="#5d6390" stroke-width="2"/>' +
+      lab(73, 30 + Math.ceil(nA / cols) * 17 + 2, uni(e.comps[a].f) + ' (' + ca + ' per run)', '#a685f2') +
+      lab(73, Math.min(192, 112 + Math.ceil(nB / cols) * 17 + 2), uni(e.comps[b].f) + ' (' + cb + ' per run)', '#3ecf8e') +
+      lab(265, 48, uni(e.comps[p].f) + ' made', '#f5c537') + h + '</svg>' +
+      '<figcaption style="max-width:320px">A small model, same ratio. Each run uses ' + ca + ' ' + uni(e.comps[a].f) + ' and ' + cb + ' ' + uni(e.comps[b].f) + '.</figcaption></figure>';
+  }
   function limProb(str) {
     var e = eq(str || C.pick(LIM)), R = [], P = [];
     e.comps.forEach(function (c, i) { (c.side ? P : R).push(i); });
@@ -200,7 +236,7 @@
         art: '<div class="art center">' + bars(e, a, b, ra, rb, -1) + '</div>',
         opts: C.opts(F(e, lim), [{ h: F(e, ex), fb: 'That one can run the reaction MORE times, so some of it is left over. It is the excess reactant.' }]),
         hint: 'The one with <b>fewer runs</b> runs out first. Compare ' + sig(ra) + ' and ' + sig(rb) + '. (Not the one with fewer grams!)',
-        why: F(e, lim) + ' can only run the reaction <b>' + sig(rl) + '</b> times, so it runs out first. ' + F(e, ex) + ' is the <b>excess</b> reactant.' },
+        why: F(e, lim) + ' can only run the reaction <b>' + sig(rl) + '</b> times, so it runs out first. ' + F(e, ex) + ' is the <b>excess</b> reactant.<div class="art center">' + runsPic(e, a, b, p, ra, rb) + '</div>' },
       { type: 'num', label: 'Moles of ' + C.fmt(e.comps[p].f) + ':', q: 'The reaction runs ' + sig(rl) + ' times. Each run makes <b>' + cp + ' mol ' + F(e, p) + '</b>. How many moles of ' + F(e, p) + '?', unit: 'mol', ans: molP, tol: tolOf(molP),
         hint: 'Use the LIMITING reactant’s runs: ' + sig(rl) + ' × ' + cp + '.', fb: function (v) { return Math.abs(v - Math.max(ra, rb) * cp) < tolOf(Math.max(ra, rb) * cp) ? 'That used the excess reactant. The reaction stops when the limiting reactant is gone.' : ''; },
         why: sig(rl) + ' × ' + cp + ' = <b>' + sig(molP) + ' mol</b>' });
@@ -209,7 +245,7 @@
     return {
       intro: '<p class="given-line">' + C.eqHtml(e.str) + '</p><p class="given-line">You mix <b>' + have + '</b>. Which runs out first, and how much <b>' + F(e, p) + '</b> can you make' + (useG ? ' (in grams)' : '') + '?</p>',
       steps: steps,
-      done: '<div class="art center">' + bars(e, a, b, ra, rb, lim) + '</div><div class="final">Limiting: ' + F(e, lim) + ' → ' + (useG ? sig(gP) + ' g ' : sig(molP) + ' mol ') + F(e, p) + '</div><p class="labnote">Like making sandwiches: you run out of whichever thing makes the <b>fewest</b> sandwiches, even if you have more of it.</p>'
+      done: '<div class="art center">' + runsPic(e, a, b, p, ra, rb) + '</div><div class="art center">' + bars(e, a, b, ra, rb, lim) + '</div><div class="final">Limiting: ' + F(e, lim) + ' → ' + (useG ? sig(gP) + ' g ' : sig(molP) + ' mol ') + F(e, p) + '</div><p class="labnote">Like making sandwiches: you run out of whichever thing makes the <b>fewest</b> sandwiches, even if you have more of it.</p>'
     };
   }
   var MODE_KEY = 'aslcool-chem-stoich', mode = 'mix'; try { mode = localStorage.getItem(MODE_KEY) || 'mix'; } catch (e) {}
