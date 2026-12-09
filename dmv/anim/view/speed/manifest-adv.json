@@ -1,0 +1,55 @@
+{
+  "batch": 18,
+  "assets": [
+    {
+      "file": "town-posted-25.png",
+      "title": "Town: posted 25",
+      "prompt": "The usual town limit is 30 mph. A sign here says 25. What is the maximum under safe conditions?",
+      "answer": "25 mph. Follow the posted limit.",
+      "width": 1128,
+      "height": 500
+    },
+    {
+      "file": "rural-posted-45.png",
+      "title": "Rural road: posted 45",
+      "prompt": "The usual rural limit is 55 mph. A sign here says 45. What is the maximum under safe conditions?",
+      "answer": "45 mph. Follow the posted limit.",
+      "width": 1128,
+      "height": 500
+    },
+    {
+      "file": "school-zone-children-present.png",
+      "title": "School zone: children present",
+      "prompt": "It is 8 a.m. on a school day. Children are present and the school speed sign is posted. What maximum applies?",
+      "answer": "20 mph. All school-zone conditions are met.",
+      "width": 1128,
+      "height": 500
+    },
+    {
+      "file": "school-zone-no-children.png",
+      "title": "School zone: no children present",
+      "prompt": "It is 1 p.m. on a school day. No children are present in the school zone. The normal posted limit is 30 mph. Does the special 20 mph limit apply?",
+      "answer": "No. The normal 30 mph limit applies under safe conditions, unless another restriction applies. The driver should still watch for children.",
+      "width": 1128,
+      "height": 500
+    },
+    {
+      "file": "work-zone-no-workers-45.png",
+      "title": "Work zone: no workers visible",
+      "prompt": "The work zone is posted at 45 mph. No workers are present. Must you obey the posted limit?",
+      "answer": "Yes. Posted construction-zone limits apply 24 hours a day, seven days a week, even without workers. Slow further if needed.",
+      "width": 1128,
+      "height": 500
+    },
+    {
+      "file": "rural-fog-posted-55.png",
+      "title": "Dense fog: posted 55",
+      "prompt": "The posted speed limit is 55 mph, but visibility is poor. Is 55 mph automatically safe?",
+      "answer": "No. Reduce speed to suit visibility and conditions; the picture does not establish a single safe speed.",
+      "width": 1128,
+      "height": 500
+    }
+  ],
+  "source": "Illinois Rules of the Road 2026, pp. 24\u201325",
+  "source_url": "https://www.ilsos.gov/content/dam/publications/pdf_publications/dsd_a112.pdf"
+}

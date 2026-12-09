@@ -476,26 +476,38 @@
     draw();
   }
 
-  // ---------- what's the limit? (2026-12-09): name the speed limit from the road alone, Colleen's batch 17 pictures ----------
-  var LIMITS = [      // [answer, question picture, picture after answering, situation, rule]
-    [70, 'quiz-70-interstate', '70-interstate', 'An interstate.', 'Interstates and tollways: 70 mph.'],
-    [65, 'quiz-65-divided-four-lane-highway', '65-divided-four-lane-highway', 'A divided four-lane highway, outside a city or town.', 'Highways with four lanes: 65 mph.'],
-    [55, 'quiz-55-rural-road', '55-rural-road', 'A two-lane road in the country.', 'Other highways and rural areas: 55 mph.'],
-    [30, 'quiz-30-city-town', '30-city-town', 'A street in town.', 'City and town areas: 30 mph.'],
-    [15, 'quiz-15-alley', '15-alley', 'An alley.', 'Alleys: 15 mph.'],
-    [20, 'quiz-20-school-zone', '20-school-zone', 'A school zone in town on a school day at 8 a.m. Children are present and the school zone signs are posted.', 'School zones: 20 mph on school days, 6:30 a.m. to 4 p.m., when children are present and signs are posted.'],
-    [30, 'learn-20-school-zone', '20-school-zone', 'The same school zone in town, but it is 6 p.m. on a school day. Read the sign’s hours.', 'The 20 mph school zone limit only applies on school days, 6:30 a.m. to 4 p.m., when children are present. Outside those hours the normal limit for the road applies: city and town areas, 30 mph. Still watch for children.']];
+  // ---------- what's the limit? (2026-12-09): name the speed limit from the road, Colleen's batch 17/18 pictures ----------
+  // Each question: [picture, situation, choices, right choice, rule, lesson [unit, screen], picture after answering]
+  var MPH = ['15 mph', '20 mph', '30 mph', '55 mph', '65 mph', '70 mph'], SP = ['speed-passing-lanes', 0], SV = 'anim/view/speed/';
+  var LIMITS = [
+    [SV + 'quiz-70-interstate', 'An interstate. No speed limit sign is posted.', MPH, 5, 'Interstates and tollways: 70 mph.', SP, 'img/speed-70-interstate'],
+    [SV + 'quiz-65-divided-four-lane-highway', 'A divided four-lane highway, outside a city or town. No speed limit sign is posted.', MPH, 4, 'Highways with four lanes: 65 mph.', SP, 'img/speed-65-divided-four-lane-highway'],
+    [SV + 'quiz-55-rural-road', 'A two-lane road in the country. No speed limit sign is posted.', MPH, 3, 'Other highways and rural areas: 55 mph.', SP, 'img/speed-55-rural-road'],
+    [SV + 'quiz-30-city-town', 'A street in town. No speed limit sign is posted.', MPH, 2, 'City and town areas: 30 mph.', SP, 'img/speed-30-city-town'],
+    [SV + 'quiz-15-alley', 'An alley. No speed limit sign is posted.', MPH, 0, 'Alleys: 15 mph.', SP, 'img/speed-15-alley'],
+    [SV + 'quiz-20-school-zone', 'A school zone in town on a school day at 8 a.m. Children are present and the school zone signs are posted.', MPH, 1, 'School zones: 20 mph on school days, 6:30 a.m. to 4 p.m., when children are present and signs are posted.', SP, 'img/speed-20-school-zone'],
+    ['img/speed-20-school-zone', 'The same school zone in town, but it is 6 p.m. on a school day. Read the sign’s hours.', MPH, 2, 'The 20 mph school zone limit only applies on school days, 6:30 a.m. to 4 p.m., when children are present. After that the normal limit for the road applies: city and town areas, 30 mph. Still watch for children.', SP]];
+  var LIMITS2 = [
+    [SV + 'adv-town-posted-25', 'A street in town. The usual town limit is 30 mph, but this sign says 25.', ['20 mph', '25 mph', '30 mph', '35 mph'], 1, 'A posted sign wins. Towns may post different limits.', SP],
+    [SV + 'adv-rural-posted-45', 'A road in the country. The usual rural limit is 55 mph, but this sign says 45.', ['45 mph', '55 mph', '65 mph'], 0, 'A posted sign wins over the usual limit.', SP],
+    [SV + 'adv-school-zone-children-present', 'It is 8 a.m. on a school day. Children are present and the school speed sign is posted.', ['20 mph', '25 mph', '30 mph'], 0, 'All the school zone conditions are met: 20 mph.', ['special-stops', 3]],
+    [SV + 'adv-school-zone-no-children', 'It is 1 p.m. on a school day, but no children are present. The road’s normal limit is 30 mph.', ['20 mph', '30 mph'], 1, 'The 20 mph school limit applies only when children are present. The normal 30 mph limit applies, but still watch for children.', ['special-stops', 3]],
+    [SV + 'adv-work-zone-no-workers-45', 'A work zone posted at 45 mph. No workers are there right now.', ['45 mph', '55 mph', '65 mph', '70 mph'], 0, 'Obey the work zone speed limit 24 hours a day, 7 days a week, even if no workers are there.', ['special-stops', 0]],
+    [SV + 'adv-rural-fog-posted-55', 'Thick fog. The sign says 55 mph. How fast should you go?', ['55 mph: that’s the limit', 'Slower than 55: slow enough to see and stop in time'], 1, 'A speed limit is the most you may drive in good conditions. In fog, slow down and leave more space.', ['safe-driving', 2]]];
   function limitGame() {
-    var deck = shuffle(LIMITS), i = 0, right = 0, ref = (U['speed-passing-lanes'] || { screens: [] }).screens[0] || {};
+    var lv2 = /[?&]lv=2/.test(location.hash), deck = shuffle(lv2 ? LIMITS2 : LIMITS), i = 0, right = 0;
+    function page(r) { var s = ((U[r[0]] || { screens: [] }).screens || [])[r[1]] || {}; return s.page ? '<div class="src">📖 Rules of the Road, page ' + esc(s.page) + ' · <a href="#/u/' + r[0] + '/' + r[1] + '">' + esc(s.title) + '</a></div>' : ''; }
     function draw(pick) {
-      if (i >= deck.length) { main.innerHTML = '<div class="card"><h2>🎯 ' + right + ' of ' + deck.length + '</h2><p>' + (right === deck.length ? '🎉 You know every Illinois speed limit!' : 'Play again until you get them all. The order changes every time.') + '</p><div class="row"><a class="btn main" href="#/limit?' + now() + '">Play again</a><a class="btn" href="#/u/speed-passing-lanes">📖 Speed lesson</a><a class="btn" href="#/">🏠 Course</a></div></div>'; return; }
-      var L = deck[i], done = pick != null, nums = [15, 20, 30, 55, 65, 70];
-      main.innerHTML = '<div class="card"><div class="top"><span>🎯 What’s the limit? · ' + (i + 1) + ' of ' + deck.length + '</span>' + spk('lq') + '</div>' +
-        '<div class="vis pic"><img src="' + (done ? 'img/speed-' + L[2] : /^learn-/.test(L[1]) ? 'img/speed-' + L[1].slice(6) : 'anim/view/speed/' + L[1]) + '.jpg" alt="' + esc(L[3]) + '"></div>' +
-        '<div id="lq"><p><b>' + esc(L[3]) + '</b> No other speed limit sign is posted.</p><div class="q">What is the speed limit?</div></div>' +
-        '<div class="row" style="flex-wrap:wrap">' + nums.map(function (n) { var c = !done ? '' : n === L[0] ? ' right' : n === pick ? ' wrong' : ''; return '<button class="opt' + c + '" data-n="' + n + '" style="width:auto;flex:1 1 90px;justify-content:center;font-weight:800"' + (done ? ' disabled' : '') + '>' + n + ' mph</button>'; }).join('') + '</div>' +
-        (done ? '<div class="fb ' + (pick === L[0] ? 'ok' : 'no') + '"><b>' + (pick === L[0] ? '✅ Right!' : '❌ It’s ' + L[0] + ' mph.') + '</b><div>' + esc(L[4]) + ' Towns may post different limits: a posted sign always wins.</div>' + (ref.page ? '<div class="src">📖 Rules of the Road, page ' + esc(ref.page) + '</div>' : '') + '</div><div class="row"><span class="grow"></span><button class="btn main" id="lnx">' + (i + 1 < deck.length ? 'Next ➜' : 'See my score') + '</button></div>' : '') + '</div>';
-      main.querySelectorAll('.opt').forEach(function (b) { b.onclick = function () { var n = +b.getAttribute('data-n'); if (n === L[0]) right++; draw(n); }; });
+      if (i >= deck.length) { main.innerHTML = '<div class="card"><h2>🎯 ' + (lv2 ? 'Level 2: ' : '') + right + ' of ' + deck.length + '</h2><p>' + (right === deck.length ? (lv2 ? '🎉 You can read the road AND the signs!' : '🎉 You know every Illinois speed limit!') : 'Play again until you get them all. The order changes every time.') + '</p><div class="row">' +
+        (lv2 ? '<a class="btn main" href="#/limit?lv=2&' + now() + '">Play again</a><a class="btn" href="#/limit?' + now() + '">Level 1</a>' : '<a class="btn main" href="#/limit?lv=2&' + now() + '">Level 2: signs and conditions ➜</a><a class="btn" href="#/limit?' + now() + '">Play again</a>') +
+        '<a class="btn" href="#/u/speed-passing-lanes">📖 Speed lesson</a><a class="btn" href="#/">🏠 Course</a></div></div>'; return; }
+      var L = deck[i], done = pick != null, src = (done && L[6] ? L[6] : L[0]);
+      main.innerHTML = '<div class="card"><div class="top"><span>🎯 What’s the limit?' + (lv2 ? ' Level 2' : '') + ' · ' + (i + 1) + ' of ' + deck.length + '</span>' + spk('lq') + '</div>' +
+        '<div class="vis pic"><img src="' + src + '.jpg" alt="' + esc(L[1]) + '"></div>' +
+        '<div id="lq"><p><b>' + esc(L[1]) + '</b></p><div class="q">' + (L[2] === MPH ? 'What is the speed limit?' : 'What do you do?') + '</div></div>' +
+        '<div class="row" style="flex-wrap:wrap">' + L[2].map(function (c, k) { var cl = !done ? '' : k === L[3] ? ' right' : k === pick ? ' wrong' : ''; return '<button class="opt' + cl + '" data-k="' + k + '" style="width:auto;flex:1 1 ' + (c.length > 8 ? '220px' : '90px') + ';justify-content:center;font-weight:800"' + (done ? ' disabled' : '') + '>' + esc(c) + '</button>'; }).join('') + '</div>' +
+        (done ? '<div class="fb ' + (pick === L[3] ? 'ok' : 'no') + '"><b>' + (pick === L[3] ? '✅ Right!' : '❌ The answer is ' + esc(L[2][L[3]]) + '.') + '</b><div>' + esc(L[4]) + (L[5] === SP && !lv2 ? ' Towns may post different limits: a posted sign always wins.' : '') + '</div>' + page(L[5]) + '</div><div class="row"><span class="grow"></span><button class="btn main" id="lnx">' + (i + 1 < deck.length ? 'Next ➜' : 'See my score') + '</button></div>' : '') + '</div>';
+      main.querySelectorAll('.opt').forEach(function (b) { b.onclick = function () { var k = +b.getAttribute('data-k'); if (k === L[3]) right++; draw(k); }; });
       var nx = document.getElementById('lnx'); if (nx) nx.onclick = function () { i++; draw(); };
     }
     draw();
