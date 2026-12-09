@@ -91,6 +91,7 @@
   function Car(id, color, path, start, o) {
     o = o || {}; this.id = id; this.color = color; this.path = path; this.k = [[start || 0, 0, '']]; this.sig = [];
     this.art = o.art; this.w = o.w || 22; this.h = o.h || 37; this.lights = o.lights; this.label = o.label == null ? id : o.label;   // o.art = a piece in anim/, o.lights = flashing red/blue + siren
+    this.siren = o.siren !== false; this.lbY = o.lbY; this.plain = o.plain; this.hide = o.hide; this.extra = o.extra || ''; this.onDraw = o.onDraw;   // plain = person/tractor (no brake lights or signals), hide = unseen before it starts
   }
   Car.prototype.t = function () { return this.k[this.k.length - 1][0]; };
   Car.prototype.d = function () { return this.k[this.k.length - 1][1]; };
@@ -131,7 +132,12 @@
   function dashes(x1, y1, x2, y2) { return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + YEL + '" stroke-width="3" stroke-dasharray="12 9"/>'; }
   function roads(kind) {
     var g = '<rect width="300" height="300" fill="' + GRASS + '"/>';
-    if (kind === 'straight') {                                   // two-lane road with gravel shoulders
+    if (kind === 'four') {                                      // four lanes, two each way, double yellow in the middle
+      g += '<rect x="70" y="0" width="160" height="300" fill="' + ROAD + '"/>';
+      g += '<line x1="147" y1="0" x2="147" y2="300" stroke="' + YEL + '" stroke-width="2.5"/><line x1="153" y1="0" x2="153" y2="300" stroke="' + YEL + '" stroke-width="2.5"/>';
+      g += '<line x1="110" y1="0" x2="110" y2="300" stroke="' + WHT + '" stroke-width="2" stroke-dasharray="12 9"/><line x1="190" y1="0" x2="190" y2="300" stroke="' + WHT + '" stroke-width="2" stroke-dasharray="12 9"/>';
+      g += '<line x1="71" y1="0" x2="71" y2="300" stroke="' + WHT + '" stroke-width="2"/><line x1="229" y1="0" x2="229" y2="300" stroke="' + WHT + '" stroke-width="2"/>';
+    } else if (kind === 'straight') {                                   // two-lane road with gravel shoulders
       g += '<rect x="92" y="0" width="116" height="300" fill="#8d8473"/><rect x="110" y="0" width="80" height="300" fill="' + ROAD + '"/>';
       g += '<line x1="111" y1="0" x2="111" y2="300" stroke="' + WHT + '" stroke-width="2"/><line x1="189" y1="0" x2="189" y2="300" stroke="' + WHT + '" stroke-width="2"/>' + dashes(150, 0, 150, 300);
     } else if (kind === 'tee') {
@@ -159,12 +165,14 @@
       '<rect x="-10" y="-17" width="20" height="34" rx="6" fill="' + col + '" stroke="#111" stroke-width="1.2"/>' +
       '<rect x="-8" y="-9" width="16" height="7" rx="2" fill="#1d2333" opacity=".85"/><rect x="-8" y="8" width="16" height="5" rx="2" fill="#1d2333" opacity=".85"/>' +
       '<rect x="-8" y="-17.5" width="4" height="2" rx="1" fill="#fff8c8"/><rect x="4" y="-17.5" width="4" height="2" rx="1" fill="#fff8c8"/>';
-    var rings = c.lights ? '<circle class="ring" r="20" fill="none" stroke="#fff" stroke-width="2" opacity="0"/><circle class="ring" r="20" fill="none" stroke="#fff" stroke-width="2" opacity="0"/>' : '';
-    var lb = c.lights ? '<circle class="lbR" cx="-5" cy="' + (-h / 2 + 9) + '" r="4.5" fill="#ff2a2a" stroke="#fff" stroke-width=".8"/><circle class="lbB" cx="5" cy="' + (-h / 2 + 9) + '" r="4.5" fill="#2a7bff" stroke="#fff" stroke-width=".8"/>' : '';
-    return '<g class="car" data-id="' + c.id + '">' + rings + body + lb +
-      '<rect class="brk" x="-9" y="15.5" width="5" height="2.5" rx="1" fill="#ff2a2a" opacity=".35"/><rect class="brk" x="4" y="15.5" width="5" height="2.5" rx="1" fill="#ff2a2a" opacity=".35"/>' +
-      '<circle class="sL" cx="-9.5" cy="-15" r="2.4" fill="#ffb000" opacity="0"/><circle class="sL" cx="-9.5" cy="15" r="2.4" fill="#ffb000" opacity="0"/>' +
-      '<circle class="sR" cx="9.5" cy="-15" r="2.4" fill="#ffb000" opacity="0"/><circle class="sR" cx="9.5" cy="15" r="2.4" fill="#ffb000" opacity="0"/>' +
+    var rings = c.lights && c.siren ? '<circle class="ring" r="20" fill="none" stroke="#fff" stroke-width="2" opacity="0"/><circle class="ring" r="20" fill="none" stroke="#fff" stroke-width="2" opacity="0"/>' : '';
+    var lb = c.lights ? '<circle class="lbR" cx="-5" cy="' + (c.lbY != null ? c.lbY : -h / 2 + 9) + '" r="4.5" fill="#ff2a2a" stroke="#fff" stroke-width=".8"/><circle class="lbB" cx="5" cy="' + (c.lbY != null ? c.lbY : -h / 2 + 9) + '" r="4.5" fill="#2a7bff" stroke="#fff" stroke-width=".8"/>' : '';
+    var hx = w / 2 - 1.5, hy = h / 2 - 3.5, by = h / 2 - 2.5;
+    var lamps = c.plain ? '' :
+      '<rect class="brk" x="' + (-hx) + '" y="' + by + '" width="5" height="2.5" rx="1" fill="#ff2a2a" opacity=".35"/><rect class="brk" x="' + (hx - 5) + '" y="' + by + '" width="5" height="2.5" rx="1" fill="#ff2a2a" opacity=".35"/>' +
+      '<circle class="sL" cx="' + (-hx) + '" cy="' + (-hy) + '" r="2.4" fill="#ffb000" opacity="0"/><circle class="sL" cx="' + (-hx) + '" cy="' + hy + '" r="2.4" fill="#ffb000" opacity="0"/>' +
+      '<circle class="sR" cx="' + hx + '" cy="' + (-hy) + '" r="2.4" fill="#ffb000" opacity="0"/><circle class="sR" cx="' + hx + '" cy="' + hy + '" r="2.4" fill="#ffb000" opacity="0"/>';
+    return '<g class="car" data-id="' + c.id + '">' + rings + body + c.extra + lb + lamps +
       (c.label ? '<g class="lab"><circle r="7.5" fill="#fff" stroke="#111" stroke-width="1"/><text y="4" text-anchor="middle" font-family="Arial" font-weight="900" font-size="11" fill="#111">' + c.label + '</text></g>' : '<g class="lab"></g>') + '</g>';
   }
 
@@ -273,12 +281,240 @@
     } }]
   };
 
+  // ---------- Round 1 scenes (2026-12-09): school bus, railroad, crosswalk, passing, expressway, move over ----------
+  function pic(n, x, y, w, h, tr) { return '<image href="anim/' + n + '.png" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '"' + (tr ? ' transform="' + tr + '"' : '') + '/>'; }
+  function lanePath(pts) { var P = new Path().at(pts[0][0], pts[0][1]); for (var i = 1; i < pts.length; i++) { var q = pts[i]; if (typeof q === 'string') P.mark(q); else if (q.length === 4) P.quad(q[0], q[1], q[2], q[3]); else P.line(q[0], q[1]); } return P.done(0); }
+  function zebra(x1, y1, x2, y2) {                              // crosswalk bars along the longer side
+    var g = '', vert = (y2 - y1) > (x2 - x1);
+    if (vert) for (var y = y1; y < y2 - 3; y += 9) g += '<rect x="' + x1 + '" y="' + y + '" width="' + (x2 - x1) + '" height="5" fill="' + WHT + '"/>';
+    else for (var x = x1; x < x2 - 3; x += 9) g += '<rect x="' + x + '" y="' + y1 + '" width="5" height="' + (y2 - y1) + '" fill="' + WHT + '"/>';
+    return g;
+  }
+  function wline(x1, y1, x2, y2, col, w, dash) { return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + (col || WHT) + '" stroke-width="' + (w || 2) + '"' + (dash ? ' stroke-dasharray="' + dash + '"' : '') + '/>'; }
+  var BUS = { art: 'yellow-school-bus', w: 27, h: 56, label: '' };
+  function busLights(state) {                                    // amber, then red, flashing at the corners (local, front = up)
+    var g = '';
+    [-1, 1].forEach(function (sy) { [-1, 1].forEach(function (sx) {
+      g += '<circle class="bA" cx="' + sx * 9.5 + '" cy="' + sy * 25.5 + '" r="2.6" fill="#ffb000" opacity="0"/><circle class="bR" cx="' + sx * 4.5 + '" cy="' + sy * 26 + '" r="2.6" fill="#ff2020" opacity="0"/>';
+    }); });
+    return { extra: g, onDraw: function (n, t) {
+      var s = state(t), on = Math.floor(t / 0.3) % 2;
+      [].forEach.call(n.querySelectorAll('.bA'), function (b, i) { b.setAttribute('opacity', s === 'amber' && (i % 2 === on) ? 1 : 0); });
+      [].forEach.call(n.querySelectorAll('.bR'), function (b, i) { b.setAttribute('opacity', s === 'red' && (i % 2 === on) ? 1 : 0); });
+    } };
+  }
+  function busCar(id, path, start, state) { var o = {}, k; for (k in BUS) o[k] = BUS[k]; var L = busLights(state); o.extra = L.extra; o.onDraw = L.onDraw; return new Car(id, 'yellow', path, start, o); }
+  function stopArm(x, y, outFn) {                                // her stop-arm piece, swung out from the bus's left side (world coords, so the word reads)
+    return { svg: '<g class="sarm" transform="translate(' + x + ',' + y + ') scale(0,1)">' + pic('school-bus-stop-arm-extended', 0, -7, 30, 14) + '</g>',
+      tick: function (svg, t) { var a = svg.querySelector('.sarm'); a.setAttribute('transform', 'translate(' + x + ',' + y + ') scale(' + outFn(t).toFixed(2) + ',1)'); } };
+  }
+  function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+
+  S['school-bus'] = {
+    title: 'Stopping for a school bus',
+    parts: [
+      { label: 'Two-lane road', make: function () {
+        var bp = lanePath([[130, -75], [130, 120], 'stop', [130, 380], 'end']), tS, tIn;
+        var bus = busCar('bus', bp, 0, function (t) { return t < tS ? 'amber' : t < tIn + 0.2 ? 'red' : ''; });
+        bus.go('stop', 'out', 58); tS = bus.t(); tIn = tS + 5.6; bus.until(tIn + 0.6); bus.go('end', 'in', 70);
+        var A = new Car('A', 'blue', lanePath([[170, 345], [170, 202], 'stop', [170, -60], 'end']), 2.4);
+        A.go('stop', 'out').until(tIn + 0.9); var tA = A.t(); A.go('end', 'in');
+        var B = new Car('B', 'red', lanePath([[130, -150], [130, 52], 'stop', [130, 380], 'end']), 1.1);
+        B.go('stop', 'out', 62); B.until(Math.max(B.t(), bus.when(bus.path.m.stop + 70))); B.go('end', 'in');
+        var K = new Car('k', 'white', lanePath([[115, 138], [62, 146], 'end']), tS + 1.0, { art: 'pedestrian-green', w: 13, h: 22, label: '', plain: true, hide: true });
+        K.go('end', '', 20);
+        var arm = stopArm(143.5, 134, function (t) { return clamp01((t - tS) / 0.5) * clamp01((tIn - t) / 0.5 + 1); });
+        return { road: 'straight', cars: [bus, A, B, K], over: arm.svg, tick: arm.tick, cap: [
+          [0, 'A school bus is about to stop. Its <b>amber</b> lights flash first.'],
+          [tS, 'The bus stops. <b>Red</b> lights flash and the <b>stop arm</b> comes out.'],
+          [tS + 0.9, 'On a <b>two-lane road</b>, traffic going <b>both ways</b> stops: <b>A</b> and <b>B</b>.'],
+          [tIn - 0.2, 'The stop arm goes back in and the lights turn off.'],
+          [tA, 'Now the cars may go.']] };
+      } },
+      { label: 'Four-lane road', make: function () {
+        var bp = lanePath([[90, -75], [90, 150], 'stop', [90, 380], 'end']), tS, tIn;
+        var bus = busCar('bus', bp, 0, function (t) { return t < tS ? 'amber' : t < tIn + 0.2 ? 'red' : ''; });
+        bus.go('stop', 'out', 58); tS = bus.t(); tIn = tS + 5.6; bus.until(tIn + 0.6); bus.go('end', 'in', 70);
+        var B = new Car('B', 'red', lanePath([[90, -150], [90, 82], 'stop', [90, 380], 'end']), 1.2);
+        B.go('stop', 'out', 62); B.until(Math.max(B.t(), bus.when(bus.path.m.stop + 70))); B.go('end', 'in');
+        var C2 = new Car('C', 'purple', lanePath([[130, -60], [130, 100], 'stop', [130, 380], 'end']), 2.6);
+        C2.go('stop', 'out').until(tIn + 0.9); C2.go('end', 'in');
+        var A = new Car('A', 'blue', lanePath([[210, 345], [210, -60], 'end']), tS + 1.6), D = new Car('D', 'green', lanePath([[170, 345], [170, -60], 'end']), tS + 3.0);
+        A.go('end', '', 60); D.go('end', '', 60);
+        var K = new Car('k', 'white', lanePath([[76, 168], [36, 174], 'end']), tS + 1.0, { art: 'pedestrian-green', w: 13, h: 22, label: '', plain: true, hide: true });
+        K.go('end', '', 20);
+        var arm = stopArm(103.5, 164, function (t) { return clamp01((t - tS) / 0.5) * clamp01((tIn - t) / 0.5 + 1); });
+        return { road: 'four', cars: [bus, A, B, C2, D, K], over: arm.svg, tick: arm.tick, cap: [
+          [0, 'This road has <b>four lanes</b>, two each way.'],
+          [tS, 'The bus stops with its red lights flashing and stop arm out.'],
+          [tS + 0.7, 'Traffic going the <b>same way as the bus</b> (<b>B</b> and <b>C</b>) must stop.'],
+          [tS + 2.4, '<b>A</b> and <b>D</b> are going the <b>other way</b> on a four-lane road, so they do not have to stop.'],
+          [tIn - 0.2, 'The stop arm goes back in. Now <b>B</b> and <b>C</b> may go.']] };
+      } }]
+  };
+
+  S['railroad'] = {
+    title: 'Railroad crossing with lights and gates',
+    parts: [{ label: '', make: function () {
+      var TY = 120, train = [], kinds = ['railroad-locomotive', 'freight-boxcar', 'freight-tanker-car', 'freight-boxcar-blue', 'freight-boxcar'], lens = [69, 58, 58, 58, 58];
+      var x = -40, t0 = 3.6, vT = 120;
+      for (var i = 0; i < kinds.length; i++) {
+        var c = new Car('t' + i, 'white', lanePath([[x, TY], [x + 900, TY], 'end']), t0, { art: kinds[i], w: 24, h: lens[i], label: '', plain: true });
+        c.go('end', '', vT); train.push(c);
+        x -= (lens[i] / 2 + (lens[i + 1] || 0) / 2 + 3);
+      }
+      var tail = train[train.length - 1], clear = tail.when(-x + 70 + 300 + 34) , down0 = 0.9, down1 = 2.4, up0 = clear + 0.6, up1 = up0 + 1.6;
+      var A = new Car('A', 'blue', lanePath([[170, 345], [170, 194], 'stop', [170, -60], 'end']), 0.6);
+      A.go('stop', 'out').until(up1 + 0.9); var tA = A.t(); A.go('end', 'in');
+      var B = new Car('B', 'red', lanePath([[130, -50], [130, 46], 'stop', [130, 380], 'end']), 1.4);
+      B.go('stop', 'out').until(up1 + 1.3); B.go('end', 'in');
+      function gate(t) { return t < down0 ? 0 : t < down1 ? (t - down0) / (down1 - down0) : t < up0 ? 1 : t < up1 ? 1 - (t - up0) / (up1 - up0) : 0; }
+      var flashing = function (t) { return t >= 0.3 && t < up1; };
+      var tiles = ''; for (var tx = 0; tx < 330; tx += 58) tiles += pic('railroad-tracks-straight', -15, -29, 30, 60, 'translate(' + tx + ',' + TY + ') rotate(90)');
+      var under = tiles + wline(150, 176, 190, 176, WHT, 4) + wline(110, 64, 150, 64, WHT, 4) +
+        '<text x="170" y="236" text-anchor="middle" font-family="Arial" font-weight="900" font-size="13" fill="' + WHT + '" opacity=".85">RXR</text>';
+      function post(px, py) { return pic('railroad-crossing-gate', px - 9, py - 20, 18, 40) + '<circle class="xl" cx="' + (px - 3.8) + '" cy="' + (py - 2.5) + '" r="2.6" fill="#ff2a2a"/><circle class="xl" cx="' + (px + 3.8) + '" cy="' + (py - 2.5) + '" r="2.6" fill="#ff2a2a"/>'; }
+      var over = '<g class="g1">' + pic('railroad-gate-arm', -2, -4.5, 52, 9) + '</g><g class="g2">' + pic('railroad-gate-arm', -2, -4.5, 52, 9) + '</g>' + post(214, 160) + post(86, 82);
+      return { road: 'straight', under: under, over: over, cars: [A, B].concat(train), tick: function (svg, t) {
+        var g = gate(t), s = Math.max(0.14, g), on = Math.floor(t / 0.4) % 2;
+        svg.querySelector('.g1').setAttribute('transform', 'translate(206,162) rotate(180) scale(' + s.toFixed(2) + ',1)');
+        svg.querySelector('.g2').setAttribute('transform', 'translate(94,80) scale(' + s.toFixed(2) + ',1)');
+        [].forEach.call(svg.querySelectorAll('.xl'), function (l, i) { l.setAttribute('opacity', flashing(t) && i % 2 === on ? 1 : 0.15); });
+      }, cap: [
+        [0, '<b>A</b> and <b>B</b> are coming to a railroad crossing.'],
+        [0.3, 'A train is coming. The lights flash and the gate comes down.'],
+        [A.when(A.path.m.stop) - 0.3, 'Stop <b>15 to 50 feet</b> from the crossing. You must always yield to trains.'],
+        [up0, 'The train has passed. Wait…'],
+        [up1, 'The gate is <b>all the way up</b> and the lights have <b>stopped flashing</b>. Check all the tracks…'],
+        [tA, '…then go.']] };
+    } }]
+  };
+
+  S['crosswalk'] = {
+    title: 'People in the crosswalk',
+    parts: [
+      { label: 'Turning right', make: function () {
+        var P = new Car('p', 'white', lanePath([[201, 214], [201, 92], 'end']), 0.8, { art: 'wheelchair-user', w: 18, h: 20, label: '', plain: true });
+        P.go('end', '', 19);
+        var A = new Car('A', 'blue', cross('south', 'right', { stopY: 233 }), 0);
+        A.signal('R', 0).go('stop', 'out').until(P.when(P.path.len - 4)); var tA = A.t(); A.go('end', 'in');
+        A.sig = [['R', 0, A.t()]];
+        var under = zebra(110, 194, 190, 208) + zebra(192, 110, 210, 190) + zebra(110, 92, 190, 106) + zebra(90, 110, 108, 190) + wline(150, 213, 190, 213, WHT, 4);
+        return { road: 'cross', lights: true, under: under, cars: [A, P], cap: [
+          [0, '<b>A</b> has a green light and wants to turn <b>right</b>.'],
+          [1.0, 'A person is crossing in the crosswalk <b>A</b> is turning into.'],
+          [A.when(A.path.m.stop), 'When you turn, you must <b>stop and yield</b> to people in the crosswalk.'],
+          [tA, 'The person is all the way across. Now <b>A</b> turns.']] };
+      } },
+      { label: 'Marked crosswalk', make: function () {
+        var P = new Car('p', 'white', lanePath([[78, 150], [226, 150], 'end']), 1.0, { art: 'pedestrian-with-white-cane', w: 13, h: 26, label: '', plain: true });
+        P.go('end', '', 21);
+        var done = P.when(P.path.len - 4);
+        var A = new Car('A', 'blue', lanePath([[170, 345], [170, 191], 'stop', [170, -60], 'end']), 0);
+        A.go('stop', 'out').until(done + 0.2); var tA = A.t(); A.go('end', 'in');
+        var B = new Car('B', 'red', lanePath([[130, -45], [130, 109], 'stop', [130, 380], 'end']), 0.7);
+        B.go('stop', 'out').until(done + 0.5); B.go('end', 'in');
+        var under = zebra(110, 140, 190, 160) + wline(150, 172, 190, 172, WHT, 3) + wline(110, 128, 150, 128, WHT, 3);
+        return { road: 'straight', under: under, cars: [A, B, P], cap: [
+          [0, 'A person is crossing in a <b>marked crosswalk</b>.'],
+          [A.when(A.path.m.stop) - 0.3, 'Drivers going <b>both ways</b> come to a <b>complete stop</b> and yield.'],
+          [3.4, 'Always yield to a person with a disability, like this person with a white cane.'],
+          [tA, 'The person is across. Now the cars may go.']] };
+      } }]
+  };
+
+  S['passing'] = {
+    title: 'Passing on a two-lane road',
+    parts: [{ label: '', make: function () {
+      var vB = 30, yB0 = 200;                                      // the camera follows the tractor
+      var B = new Car('B', 'white', lanePath([[170, yB0], [170, -1400], 'end']), 0, { art: 'farm-tractor', w: 22, h: 35, plain: true });
+      B.go('end', '', vB);
+      var yb = function (t) { return yB0 - vB * t; };
+      // A: catch up, follow, pull out, pass, come back when the whole tractor is in the mirror
+      var t1 = 1.27, y1 = 300 - 60 * t1, t2 = t1 + 1.5, y2 = y1 - vB * 1.5, y3 = y2 - 50, d4 = (y3 - (yb(t2 + 1.07) - 55)) / 50, y4 = y3 - 80 * d4, y5 = y4 - 50;
+      var A = new Car('A', 'blue', lanePath([[170, 300], [170, y1], 'f', [170, y2], 'out', [170, y2 - 22, 130, y3], 'left', [130, y4], 'back', [130, y4 - 22, 170, y5], 'in', [170, -1400], 'end']), 0);
+      A.go('f', '', 60).go('out', '', vB).go('left', '', 60).go('back', '', 80).go('in', '', 70).go('end', '', 46);
+      var tOut = A.when(A.path.m.out), tL = A.when(A.path.m.left), tBk = A.when(A.path.m.back), tIn = A.when(A.path.m['in']);
+      A.sig = [['L', 1.2, tL], ['R', tBk - 0.5, tIn]];
+      var zone = y5 - 110;
+      var meet = tIn + 1.6, cy0 = yb(meet) - 40;                    // C (oncoming) reaches A's area well after A is back
+      var C2 = new Car('C', 'red', lanePath([[130, cy0 - 55 * meet], [130, 600], 'end']), 0); C2.go('end', '', 55);
+      var road = '<rect x="0" y="-1500" width="300" height="2000" fill="' + GRASS + '"/><rect x="92" y="-1500" width="116" height="2000" fill="#8d8473"/><rect x="110" y="-1500" width="80" height="2000" fill="' + ROAD + '"/>' +
+        wline(111, -1500, 111, 500) + wline(189, -1500, 189, 500) + dashes(148, zone, 148, 500) + dashes(148, -1500, 148, zone) + wline(153, -1500, 153, zone, YEL, 3) +
+        '<polygon points="208,' + (zone + 8) + ' 208,' + (zone - 8) + ' 230,' + zone + '" fill="#f5c537" stroke="#111" stroke-width="1"/>';
+      return { end: meet + 2.5, under: road, cars: [B, A, C2], cam: function (t) { return 200 - yb(t); }, cap: [
+        [0, '<b>B</b> is a slow farm tractor. The yellow line is <b>broken</b>, so <b>A</b> may pass when it is safe.'],
+        [1.2, '<b>A</b> checks that the left lane is clear of oncoming traffic far enough ahead, and signals left.'],
+        [tL, '<b>A</b> passes. The driver being passed must <b>not speed up</b>.'],
+        [tBk - 0.5, '<b>A</b> can see the <b>whole</b> tractor in the rearview mirror, so it signals and moves back.'],
+        [tIn + 0.3, 'A <b>solid yellow line</b> on your side means no passing. <b>A</b> is already back in its lane.'],
+        [meet - 0.6, 'Be back in your lane before you are within <b>200 feet</b> of an oncoming car like <b>C</b>.']] };
+    } }]
+  };
+
+  S['expressway'] = {
+    title: 'Getting on the expressway',
+    parts: [{ label: '', make: function () {
+      var A = new Car('A', 'blue', lanePath([[338, 348], [228, 302, 220, 232], 'lane', [220, 150], 'look', [220, 112, 180, 74], 'in', [180, -60], 'end']), 0);
+      A.go('lane', '', 45).go('look', 'in', 70).go('in', '', 92).go('end', '', 95);
+      A.sig = [['L', A.when(A.path.m.lane) + 0.6, A.when(A.path.m['in'])]];
+      var tLane = A.when(A.path.m.lane), tLook = A.when(A.path.m.look), tIn = A.when(A.path.m['in']);
+      var B = new Car('B', 'red', lanePath([[180, 345], [180, -60], 'end']), tIn - 330 / 95), D = new Car('D', 'yellow', lanePath([[180, 345], [180, -60], 'end']), tIn - 195 / 95);
+      var C2 = new Car('C', 'green', lanePath([[140, 345], [140, -60], 'end']), tLook - 1.4);
+      B.go('end', '', 95); D.go('end', '', 95); C2.go('end', '', 105);
+      [B, D, C2].forEach(function (c) { c.hide = true; });
+      var g = '<rect width="300" height="300" fill="' + GRASS + '"/><rect x="0" y="0" width="70" height="300" fill="' + ROAD + '"/>' + wline(69, 0, 69, 300, YEL, 2) + dashes(35, 0, 35, 300).replace(YEL, WHT) +
+        '<rect x="120" y="0" width="80" height="300" fill="' + ROAD + '"/>' +
+        '<path d="M 350 352 Q 236 302 220 232 L 220 96" stroke="' + ROAD + '" stroke-width="40" fill="none"/><polygon points="200,96 240,96 200,30" fill="' + ROAD + '"/>' +
+        wline(121, 0, 121, 300, YEL, 2) + dashes(160, 0, 160, 300).replace(YEL, WHT) + wline(199, 30, 199, 0) + wline(201, 96, 201, 232, WHT, 2, '8 7') + wline(200, 232, 200, 300) + wline(240, 96, 240, 232) + wline(240, 96, 201, 32);
+      return { under: g, cars: [A, B, C2, D], cap: [
+        [0, '<b>A</b> takes the on-ramp onto the expressway.'],
+        [tLane - 0.2, 'In the <b>speed-change lane</b>, <b>A</b> speeds up to match the traffic.'],
+        [tLook - 0.5, '<b>A</b> signals, checks the mirrors and looks for a gap.'],
+        [tIn - 0.6, '<b>A</b> merges into the gap between <b>B</b> and <b>D</b>.'],
+        [tIn + 1.0, 'The <b>right lane</b> is for slower traffic; the <b>left lane</b> is for passing.']] };
+    } }]
+  };
+
+  S['move-over'] = {
+    title: 'Stopped emergency vehicle (Scott’s Law)',
+    parts: [
+      { label: 'Move over', make: function () {
+        var cop = new Car('P', 'white', lanePath([[226, 140], [226, 139], 'end']), 0, { art: 'police-car', w: 22, h: 40, lights: true, siren: false, lbY: -1, label: '' });
+        var red = new Car('r', 'red', lanePath([[226, 84], [226, 83], 'end']), 0, { label: '' });
+        var A = new Car('A', 'blue', lanePath([[190, 345], [190, 300], 'sig', [190, 270], 'out', [190, 245, 150, 215], 'over', [150, 120], 'past', [150, -60], 'end']), 0);
+        A.go('sig', '', 80).go('out', '', 80).go('over', 'out', 60).go('past', '', 38).go('end', 'in', 60);
+        A.sig = [['L', 0.35, A.when(A.path.m.over)]];
+        var B = new Car('B', 'yellow', lanePath([[150, 345], [150, 280], 'slow', [150, -60], 'end']), 3.6);
+        B.go('slow', 'out', 60).go('end', '', 36);
+        var tO = A.when(A.path.m.over), tP = A.when(A.path.m.past);
+        var g = '<rect width="300" height="300" fill="' + GRASS + '"/><rect x="210" y="0" width="34" height="300" fill="#8d8473"/><rect x="130" y="0" width="80" height="300" fill="' + ROAD + '"/>' +
+          wline(131, 0, 131, 300, YEL, 2) + dashes(170, 0, 170, 300).replace(YEL, WHT) + wline(209, 0, 209, 300);
+        return { under: g, cars: [cop, red, A, B], cap: [
+          [0, 'A police car is <b>stopped</b> on the shoulder with its lights flashing.'],
+          [0.4, '<b>A</b> slows down and <b>changes to a lane away</b> from it.'],
+          [tO, 'Keep your speed down until you are past it. <b>B</b> slows down too.'],
+          [tP, 'No photos and no phone within <b>500 feet</b> of an emergency scene.']] };
+      } },
+      { label: 'Can’t move over', make: function () {
+        var cop = new Car('P', 'white', lanePath([[201, 130], [201, 129], 'end']), 0, { art: 'police-car', w: 22, h: 40, lights: true, siren: false, lbY: -1, label: '' });
+        var A = new Car('A', 'blue', lanePath([[170, 345], [170, 230], 'slow', [170, 60], 'past', [170, -60], 'end']), 0);
+        A.go('slow', 'out', 80).go('past', '', 26).go('end', 'in', 62);
+        var B = new Car('B', 'red', lanePath([[130, -50], [130, 360], 'end']), 0.6); B.go('end', '', 64);
+        var tS = A.when(A.path.m.slow), tP = A.when(A.path.m.past);
+        return { road: 'straight', cars: [cop, A, B], cap: [
+          [0, 'One lane each way, and <b>B</b> is coming the other way. <b>A</b> cannot change lanes.'],
+          [tS - 0.6, 'So <b>A</b> <b>slows down even more</b> and goes carefully past the police car.'],
+          [tP, 'Past it. Now <b>A</b> can speed back up.']] };
+      } }]
+  };
+
   // ---------- player ----------
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function mount(box) {
     var sc = S[box.getAttribute('data-anim')]; if (!sc || box.getAttribute('data-on')) return;
     box.setAttribute('data-on', '1');
-    var part = 0, data, svg, cars, t = 0, last = 0, playing = false, raf = 0, end = 0;
+    var part = 0, data, svg, world, cars, t = 0, last = 0, playing = false, raf = 0, end = 0;
     box.innerHTML = (sc.parts.length > 1 ? '<div class="atabs">' + sc.parts.map(function (p, i) { return '<button class="btn sm" data-p="' + i + '">' + p.label + '</button>'; }).join('') + '</div>' : '') +
       '<div class="astage"></div><div class="acap" role="status"></div>' +
       '<div class="actl"><button class="btn sm main" data-a="play">▶ Play</button><button class="btn sm" data-a="again">↺ Watch again</button></div>';
@@ -286,12 +522,12 @@
     function build() {
       data = sc.parts[part].make(); end = 0;
       data.cars.forEach(function (c) { end = Math.max(end, c.t()); });
-      end += 0.6;
-      var g = '<svg xmlns="' + NS + '" viewBox="0 0 300 300" role="img" aria-label="' + sc.title + ' animation">' + roads(data.road);
+      end += 0.6; if (data.end) end = data.end;
+      var g = '<svg xmlns="' + NS + '" viewBox="0 0 300 300" role="img" aria-label="' + sc.title + ' animation"><g class="world">' + (data.road ? roads(data.road) : '') + (data.under || '');
       if (data.signs) (data.signs === 'stop' ? ['south', 'west', 'north', 'east'] : data.signs).forEach(function (f) { g += stopLine(f) + stopSign(f); });
       if (data.lights) { g += light('south', 'green') + light('north', 'green') + light('east', 'red') + light('west', 'red'); }
-      g += data.cars.map(carSvg).join('') + '<text x="292" y="16" text-anchor="end" font-family="Arial" font-size="11" font-weight="700" fill="#fff">N ↑</text></svg>';
-      stage.innerHTML = g; svg = stage.firstChild;
+      g += data.cars.map(carSvg).join('') + (data.over || '') + '</g><text x="292" y="16" text-anchor="end" font-family="Arial" font-size="11" font-weight="700" fill="#fff">N ↑</text></svg>';
+      stage.innerHTML = g; svg = stage.firstChild; world = svg.querySelector('.world');
       cars = data.cars.map(function (c) { var n = svg.querySelector('[data-id="' + c.id + '"]'); return { c: c, n: n, lab: n.querySelector('.lab'), brk: n.querySelectorAll('.brk'), L: n.querySelectorAll('.sL'), R: n.querySelectorAll('.sR') }; });
       [].forEach.call(box.querySelectorAll('[data-p]'), function (b) { b.classList.toggle('main', +b.getAttribute('data-p') === part); });
       t = 0; draw();
@@ -299,9 +535,10 @@
     function draw() {
       cars.forEach(function (o) {
         var c = o.c, d = c.dist(t), q = pos(c.path, d), v = (c.dist(t + 0.05) - d) / 0.05, vb = (d - c.dist(Math.max(0, t - 0.05))) / 0.05;
-        var gone = d >= c.path.len - 1;
+        var gone = c.k.length > 1 && d >= c.path.len - 1;            // parked pieces never leave
         o.n.setAttribute('transform', 'translate(' + q.x.toFixed(1) + ',' + q.y.toFixed(1) + ') rotate(' + q.h.toFixed(1) + ')');
-        o.n.style.opacity = gone ? 0 : 1;
+        o.n.style.opacity = gone || (c.hide && t < c.k[0][0]) ? 0 : 1;
+        if (c.onDraw) c.onDraw(o.n, t);
         o.lab.setAttribute('transform', 'rotate(' + (-q.h).toFixed(1) + ')');
         var braking = t > c.k[0][0] && d > 0 && (v < 4 || v < vb - 1.2);
         [].forEach.call(o.brk, function (b) { b.setAttribute('opacity', braking ? 1 : 0.35); });
@@ -315,6 +552,8 @@
         [].forEach.call(o.L, function (b) { b.setAttribute('opacity', on.L ? 1 : 0); });
         [].forEach.call(o.R, function (b) { b.setAttribute('opacity', on.R ? 1 : 0); });
       });
+      if (data.cam) world.setAttribute('transform', 'translate(0,' + data.cam(t).toFixed(1) + ')');
+      if (data.tick) data.tick(svg, t);
       var txt = ''; data.cap.forEach(function (c) { if (t >= c[0]) txt = c[1]; });
       if (cap.innerHTML !== txt) cap.innerHTML = txt;
     }
@@ -337,7 +576,7 @@
     };
     build();
     var dbg = /[?&]animt=([0-9.]+)/.exec(location.search);           // testing: show the scene frozen at this second
-    if (dbg) { if (/[?&]animp=1/.test(location.search) && sc.parts[1]) { part = 1; build(); } t = Math.min(end, +dbg[1]); draw(); return; }
+    if (dbg) { var dp = /[?&]animp=([0-9])/.exec(location.search); if (dp && sc.parts[+dp[1]]) { part = +dp[1]; build(); } t = Math.min(end, +dbg[1]); draw(); return; }
     if (!reduce) play();
   }
   window.ANIM = { has: function (n) { return !!S[n]; }, mount: function (root) { [].forEach.call((root || document).querySelectorAll('[data-anim]'), mount); }, scenes: S, ART: ART };
