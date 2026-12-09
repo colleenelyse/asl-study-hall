@@ -109,6 +109,64 @@
       done: '<div class="final">' + PRP[k] + '</div>'
     };
   }
+  /* the before picture TURNING INTO the after picture. Physical: whole molecules move and keep their shape.
+     Chemical: the molecules break apart and the same atoms regroup into new molecules. 6 s loop. */
+  function morph(p) {
+    var W = 220, H = 150, D = 6, T = 'dur="' + D + 's" repeatCount="indefinite"', seed = 11;
+    function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+    function offs(atoms) {
+      var k = atoms.length, cnt = {}; atoms.forEach(function (e) { cnt[e] = (cnt[e] || 0) + 1; });
+      if (k === 1) return [[atoms[0], 0, 0]];
+      if (k === 2) return [[atoms[0], -8, 0], [atoms[1], 8, 0]];
+      var mid = Object.keys(cnt).filter(function (e) { return e !== 'H'; }).sort(function (a, b) { return cnt[a] - cnt[b]; })[0] || atoms[0];
+      var rest = atoms.slice(); rest.splice(rest.indexOf(mid), 1);
+      return [[mid, 0, 0]].concat(rest.map(function (e, j) {
+        var ang = mid === 'O' && rest.length === 2 ? (j ? 0.5 : -0.5) * 1.9 + Math.PI / 2 : Math.PI + j * Math.PI * 2 / rest.length;
+        return [e, Math.cos(ang) * 15, Math.sin(ang) * 15];
+      }));
+    }
+    function atomsOf(f) { var q = C.parseFormula(f), a = []; q.order.forEach(function (e) { for (var i = 0; i < q.atoms[e]; i++) a.push(e); }); return a; }
+    function slots(g, n) {
+      var out = [], i;
+      if (g.grid) { var gc = g.grid, gr = Math.ceil(n / gc); for (i = 0; i < n; i++) out.push([W / 2 + (i % gc - (gc - 1) / 2) * 42, H - 26 - (gr - 1 - Math.floor(i / gc)) * 32]); return out; }
+      var R = g.region || [0, 0, 1, 1], x0 = 22 + R[0] * (W - 44), x1 = 22 + R[2] * (W - 44), y0 = 34 + R[1] * (H - 52), y1 = 34 + R[3] * (H - 52);
+      var cols = Math.max(1, Math.min(Math.floor((x1 - x0) / 34), Math.round(Math.sqrt(n * (x1 - x0) / Math.max(1, y1 - y0))))), rows = Math.ceil(n / cols);
+      for (i = 0; i < n; i++) out.push([x0 + ((i % cols) + 0.5) * (x1 - x0) / cols + (rnd() - 0.5) * 6, y0 + (Math.floor(i / cols) + 0.5) * (y1 - y0) / rows + (rnd() - 0.5) * 6]);
+      return out;
+    }
+    function layout(groups) {
+      /* groups that share a space get their spots together, mixed, so they never land on top of each other */
+      var mols = [], byKey = {};
+      groups.forEach(function (g) { var key = g.grid ? 'grid' + g.grid : JSON.stringify(g.region || [0, 0, 1, 1]); (byKey[key] = byKey[key] || { g: g, list: [] }).list.push(g); });
+      Object.keys(byKey).forEach(function (key) {
+        var gs = byKey[key].list, n = gs.reduce(function (t, g) { return t + g.n; }, 0), sp = slots(byKey[key].g, n), order = [];
+        gs.forEach(function (g) { for (var i = 0; i < g.n; i++) order.push(g); });
+        if (!byKey[key].g.grid) for (var i = order.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)), t = order[i]; order[i] = order[j]; order[j] = t; }
+        order.forEach(function (g, i) { var o = offs(atomsOf(g.f)), s0 = sp[i]; mols.push({ f: g.f, x: s0[0], y: s0[1], atoms: o.map(function (q) { return { e: q[0], x: s0[0] + q[1], y: s0[1] + q[2] }; }) }); });
+      });
+      return mols;
+    }
+    var A = layout(p.before), B = layout(p.after), h = '';
+    function ball(e) { var light = e === 'H' || e === 'Cl'; return '<circle r="' + (e === 'H' ? 6 : 8) + '" fill="' + C.col(e) + '" stroke="#0006"/>' + (e === 'H' ? '' : '<text y="3.5" text-anchor="middle" font-size="' + (e.length > 1 ? 7 : 9) + '" font-weight="800" fill="' + (light ? '#141833' : '#fff') + '">' + e + '</text>'); }
+    function mv(a, b, mid) { var f = function (z) { return z[0].toFixed(1) + ' ' + z[1].toFixed(1); }; return '<animateTransform attributeName="transform" type="translate" values="' + f(a) + ';' + f(a) + (mid ? ';' + f(mid) : '') + ';' + f(b) + ';' + f(b) + '" keyTimes="0;.2' + (mid ? ';.38' : '') + ';.55;1" ' + T + '/>'; }
+    if (p.k === 'p') {
+      /* match molecules of the same formula, nearest-first by x */
+      var used = {};
+      A.forEach(function (m) {
+        var best = -1, bd = 1e9; B.forEach(function (n, j) { if (used[j] || n.f !== m.f) return; var d = Math.abs(n.x - m.x) + Math.abs(n.y - m.y) * 0.5; if (d < bd) { bd = d; best = j; } });
+        used[best] = 1; var n = B[best];
+        h += '<g>' + m.atoms.map(function (t) { return '<g transform="translate(' + (t.x - m.x).toFixed(1) + ' ' + (t.y - m.y).toFixed(1) + ')">' + ball(t.e) + '</g>'; }).join('') + mv([m.x, m.y], [n.x, n.y]) + '</g>';
+      });
+    } else {
+      var byE = function (L) { var o = {}; L.forEach(function (m) { m.atoms.forEach(function (t) { (o[t.e] = o[t.e] || []).push([t.x, t.y]); }); }); Object.keys(o).forEach(function (e) { o[e].sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }); }); return o; };
+      var a = byE(A), b = byE(B);
+      Object.keys(a).forEach(function (e) { a[e].forEach(function (q, i) { var r = b[e][i], m = [(q[0] + r[0]) / 2, (q[1] + r[1]) / 2 + (i % 2 ? 9 : -9)]; h += '<g>' + ball(e) + mv(q, r, m) + '</g>'; }); });
+    }
+    var lab = '<text x="10" y="17" font-size="10" font-weight="800" fill="#a4aaca">before<animate attributeName="opacity" values="1;1;0;0;1" keyTimes="0;.2;.28;.97;1" ' + T + '/></text>' +
+      '<text x="10" y="17" font-size="10" font-weight="800" fill="#3ecf8e" opacity="0">after: ' + (p.k === 'p' ? 'same molecules' : 'NEW molecules') + '<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.5;.56;.97;1" ' + T + '/></text>';
+    return '<figure class="cylfig" style="margin:0"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width:100%" role="img" aria-label="' + p.t + ', moving: ' + (p.k === 'p' ? 'the same molecules move' : 'the atoms regroup into new molecules') + '"><rect x="2" y="2" width="' + (W - 4) + '" height="' + (H - 4) + '" rx="12" fill="#151833" stroke="#5d6390" stroke-width="2"/>' + h + lab + '</svg>' +
+      '<figcaption style="max-width:230px">' + (p.k === 'p' ? 'Each molecule moves as one piece and keeps its shape: physical.' : 'The molecules come apart and the atoms join up differently: chemical.') + '</figcaption></figure>';
+  }
   function picProb(p) {
     var art = '<div class="labrow"><div style="text-align:center"><b>Before</b><br>' + C.particleBox(p.before) + '</div><div style="font-size:34px;align-self:center">→</div><div style="text-align:center"><b>After</b><br>' + C.particleBox(p.after) + '</div></div>';
     var k = p.k;
@@ -119,14 +177,14 @@
       steps: [
         { type: 'choice', label: 'Same molecules?', q: 'Are the <b>molecules after</b> the same kinds as the <b>molecules before</b>?', cols: 2,
           opts: C.opts(k === 'p' ? 'Yes, the same molecules, just moved' : 'No, there are new kinds of molecules', [{ h: k === 'p' ? 'No, there are new kinds of molecules' : 'Yes, the same molecules, just moved', fb: k === 'p' ? 'Compare one molecule before with one after. Same atoms stuck together the same way?' : 'Look at the colors stuck together. Are there combinations after that weren’t there before?' }]),
-          hint: 'Compare whole molecules (the clusters). Moving apart or closer together = same molecules. Atoms regrouped into new clusters = new molecules.', why: p.why },
+          hint: 'Compare whole molecules (the clusters). Moving apart or closer together = same molecules. Atoms regrouped into new clusters = new molecules.', why: p.why + '<div class="art center">' + morph(p) + '</div>' },
         { type: 'choice', label: 'Kind of change:', q: 'Physical or chemical change?', cols: 2, opts: C.opts(CHG[k], [{ h: CHG[k === 'p' ? 'c' : 'p'], fb: 'New molecules → chemical. Same molecules → physical.' }]),
           hint: 'New molecules → chemical change.', why: '<b>' + CHG[k] + '</b>.' },
         { type: 'choice', label: 'Atoms:', q: 'Count the atoms. Were any atoms created or destroyed?', cols: 1,
           opts: C.opts('No. The same atoms are there before and after', [{ h: 'Yes, some atoms disappeared', fb: 'Count each color before and after. Are the totals the same?' }, { h: 'Yes, new atoms appeared', fb: 'Count each color before and after.' }]),
           hint: 'Count each color of ball before, then after.', why: 'Before and after: ' + list + '. Atoms are never made or destroyed, only rearranged. That is the <b>law of conservation of mass</b>.' }
       ],
-      done: '<div class="final">' + p.t + ': ' + CHG[k] + '</div>'
+      done: '<div class="art center">' + morph(p) + '</div><div class="final">' + p.t + ': ' + CHG[k] + '</div>'
     };
   }
   var MODE_KEY = 'aslcool-chem-physchem', mode = 'mix'; try { mode = localStorage.getItem(MODE_KEY) || 'mix'; } catch (e) {}
