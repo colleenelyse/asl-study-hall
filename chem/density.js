@@ -113,6 +113,34 @@
       done: '<div class="final">' + r2(d).toFixed(2) + ' g/cm³' + (d < 1 ? ': it floats! (' + sub[0] + ')' : ' (' + sub[0] + ')') + '</div>'
     };
   }
+  /* density word problems, acted out: the piece is cut into 1 cm³ cubes, and each cube weighs D grams (that is what
+     g/cm³ means). The cubes fill in one row at a time while a running count shows grams (find m), cubes (find V) or
+     the grams shared out (find D). 8 s loop. */
+  function cubesPic(find, D, V, m, nm, col) {
+    var W = 320, H = 236, Dur = 8, n = Math.ceil(V - 1e-9), cols = 10, rows = Math.ceil(n / cols), s = 26, g = 2, x0 = W / 2 - (cols * (s + g) - g) / 2, y0 = 46, h = '';
+    var st = Math.min(0.9, 4 / rows), lab = D >= 10 ? D.toFixed(1) : D.toFixed(2).replace(/0$/, '');
+    function k(t) { return (Math.max(0, Math.min(Dur, t)) / Dur).toFixed(4); }
+    function win(a1, b1) { return '<animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="' + [0, a1, a1 + 0.15, b1 - 0.15, b1, Dur].map(k).join(';') + '" dur="' + Dur + 's" repeatCount="indefinite"/>'; }
+    var T = ' text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800"', f1 = function (x) { return (Math.round(x * 10) / 10).toFixed(1); };
+    h += '<text x="' + W / 2 + '" y="18" font-size="12.5" fill="#eef0fa"' + T + '>Each 1 cm³ cube of ' + nm + ' = ' + lab + ' g</text>';
+    for (var r = 0; r < rows; r++) {
+      var ta = 0.5 + r * st, g2 = '';
+      for (var c = 0; c < cols; c++) {
+        var i = r * cols + c; if (i >= n) break;
+        var fr = Math.min(1, V - i), x = x0 + c * (s + g), y = y0 + r * (s + g);
+        g2 += '<rect x="' + x.toFixed(1) + '" y="' + y + '" width="' + (s * fr).toFixed(1) + '" height="' + s + '" rx="3" fill="' + col + '" stroke="#14162b" stroke-width="1.2"/>';
+        if (fr > 0.75) g2 += '<text x="' + (x + s / 2).toFixed(1) + '" y="' + (y + s / 2 + 3.5) + '" font-size="8.5" fill="#14162b"' + T + '>' + lab + '</text>';
+      }
+      for (c = 0; c < cols && r * cols + c < n; c++) h += '<rect x="' + (x0 + c * (s + g)).toFixed(1) + '" y="' + (y0 + r * (s + g)) + '" width="' + (s * Math.min(1, V - r * cols - c)).toFixed(1) + '" height="' + s + '" rx="3" fill="none" stroke="#5d6390" stroke-dasharray="3 2"/>';
+      h += '<g opacity="0">' + win(ta, Dur - 0.3) + g2 + '</g>';
+      var cnt = Math.min(V, (r + 1) * cols), last = r === rows - 1, txt = find === 'm' ? 'Count so far: ' + f1(cnt * D) + ' g' : find === 'V' ? 'Cubes so far: ' + (last ? f1(V) : cnt) + ' cm³' : f1(m) + ' g shared over ' + (last ? f1(V) : cnt) + ' cm³';
+      h += '<text x="' + W / 2 + '" y="' + (y0 + rows * (s + g) + 20) + '" font-size="13" fill="' + (last ? '#f5c537' : '#a4aaca') + '"' + T + ' opacity="0">' + win(ta + 0.1, last ? Dur - 0.3 : ta + st + 0.1) + txt + '</text>';
+    }
+    var te = 0.5 + (rows - 1) * st + 0.8, fin = find === 'm' ? f1(V) + ' cm³ × ' + D.toFixed(2) + ' g/cm³ = ' + f1(m) + ' g' : find === 'V' ? f1(m) + ' g ÷ ' + D.toFixed(2) + ' g per cm³ = ' + f1(V) + ' cm³' : f1(m) + ' g ÷ ' + f1(V) + ' cm³ = ' + D.toFixed(2) + ' g in each cm³';
+    h += '<text x="' + W / 2 + '" y="' + (y0 + rows * (s + g) + 42) + '" font-size="13" fill="#eef0fa"' + T + ' opacity="0">' + win(te, Dur - 0.3) + fin + '</text>';
+    var HH = y0 + rows * (s + g) + 52;
+    return '<div class="art center"><svg viewBox="0 0 ' + W + ' ' + HH + '" width="' + W + '" style="max-width:100%;height:auto" role="img" aria-label="The piece cut into 1 cm³ cubes">' + h + '</svg></div>';
+  }
   function word(find, sub) {
     sub = sub || C.pick(SUB.concat(FLOAT)); find = find || C.pick(['D', 'm', 'V']);
     var D = sub[1], V = r1(2 + Math.random() * 40), m = r1(D * V), nm = sub[0].toLowerCase();
@@ -133,7 +161,7 @@
           why: setup + ' = <b>' + r2(ans) + ' ' + UN[find] + '</b>' },
         { type: 'choice', label: 'Units:', q: 'What <b>unit</b> goes with your answer?', cols: 3, opts: C.opts(UN[find], ['g', 'cm³', 'g/cm³'].filter(function (u) { return u !== UN[find]; }).map(function (u) { return { h: u, fb: 'Think: which quantity did you find?' }; })),
           hint: 'Mass → g. Volume → cm³ (or mL). Density → g/cm³ (grams per one cm³).', why: ({ D: 'Density', m: 'Mass', V: 'Volume' })[find] + ' is measured in <b>' + UN[find] + '</b>.' }],
-      done: '<div class="final">' + ({ D: 'D', m: 'm', V: 'V' })[find] + ' = ' + r2(ans) + ' ' + UN[find] + '</div>'
+      done: '<div class="final">' + ({ D: 'D', m: 'm', V: 'V' })[find] + ' = ' + r2(ans) + ' ' + UN[find] + '</div>' + cubesPic(find, D, find === 'V' ? mm / D : V, find === 'V' ? mm : m, nm, sub[2])
     };
   }
   /* ---------- mass vs. volume graph (1.2: "the graphical relationship of mass and volume") ---------- */
