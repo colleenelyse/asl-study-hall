@@ -112,6 +112,35 @@
   /* ---------- change the charges or the distance ---------- */
   function fac(x) { return x >= 1 ? '×' + C.fmtNum(x) + ' (stronger)' : '÷' + C.fmtNum(1 / x) + ' (weaker)'; }
   function facPlain(x) { return x === 1 ? 'no change' : x > 1 ? '×' + C.fmtNum(x) : '÷' + C.fmtNum(1 / x); }
+  /* the change, acted out: charges grow, then the distance changes, and the yellow pull bar gets thicker or thinner (7 s loop) */
+  function lawPic(a, b, d) {
+    var W = 300, H = 158, cy = 62, D = 7, D0 = 100, x0 = W / 2, F2 = a * b / (d * d);
+    function kfs(pairs) { return 'values="' + pairs.map(function (q) { return q[1]; }).join(';') + '" keyTimes="' + pairs.map(function (q) { return (q[0] / D).toFixed(3); }).join(';') + '" dur="' + D + 's" repeatCount="indefinite"'; }
+    function rad(q) { return 14 + 4 * (q - 1); }
+    function bw(f) { return Math.max(1.5, Math.min(24, 6 * Math.pow(f, 0.5))).toFixed(1); }
+    var T = [0, 1.4, 2.2, 3.4, 4.2, 6.3, 7];
+    function sw(v1, v2, v3) { return [[T[0], v1], [T[1], v1], [T[2], v2], [T[3], v2], [T[4], v3], [T[5], v3], [T[6], v1]]; }
+    function lab(q, sgn) { return (q > 1 ? q : '') + sgn; }
+    function ion(side, q, col, sgn) {
+      var xs = side * D0 / 2, xe = side * D0 * d / 2, h = '<g><animateTransform attributeName="transform" type="translate" ' + kfs(sw((x0 + xs) + ' 0', (x0 + xs) + ' 0', (x0 + xe) + ' 0')) + '/>' +
+        '<circle cx="0" cy="' + cy + '" r="14" fill="' + col + '" fill-opacity=".9" stroke="#fff" stroke-width="1.5"><animate attributeName="r" ' + kfs(sw(14, rad(q), rad(q))) + '/></circle>';
+      [[1, 1], [q, 2]].forEach(function (v, i) {
+        if (i === 1 && q === 1) return;
+        var on = i === 0 ? (q === 1 ? [1, 1, 1] : [1, 0, 0]) : [0, 1, 1];
+        h += '<text x="0" y="' + (cy + 5) + '" text-anchor="middle" font-size="15" font-weight="900" fill="#fff" font-family="system-ui,sans-serif" opacity="' + on[0] + '"><animate attributeName="opacity" ' + kfs(sw(on[0], on[1], on[2])) + '/>' + lab(v[0], sgn) + '</text>';
+      });
+      return h + '</g>';
+    }
+    var by = cy + 42, bar = '<line y1="' + by + '" y2="' + by + '" stroke="#f5c537" stroke-linecap="round" opacity=".95" x1="' + (x0 - D0 / 2) + '" x2="' + (x0 + D0 / 2) + '" stroke-width="' + bw(1) + '">' +
+      '<animate attributeName="x1" ' + kfs(sw(x0 - D0 / 2, x0 - D0 / 2, x0 - D0 * d / 2)) + '/><animate attributeName="x2" ' + kfs(sw(x0 + D0 / 2, x0 + D0 / 2, x0 + D0 * d / 2)) + '/>' +
+      '<animate attributeName="stroke-width" ' + kfs(sw(bw(1), bw(a * b), bw(F2))) + '/></line>';
+    var caps = [['start: force ×1', [1, 0, 0]], [(a * b === 1 ? 'same charges: still ×1' : 'charges ×' + a + ' × ' + b + ' → force ×' + a * b), [0, 1, 0]],
+      [(d === 1 ? 'same distance' : 'distance ' + facPlain(d) + ' → force ' + facPlain(1 / (d * d))) + ' → total ' + (F2 === 1 ? 'the same' : facPlain(F2)), [0, 0, 1]]];
+    var cap = caps.map(function (c) { return '<text x="' + x0 + '" y="' + (H - 6) + '" text-anchor="middle" font-size="13" font-weight="800" fill="#f5c537" font-family="system-ui,sans-serif" opacity="' + c[1][0] + '"><animate attributeName="opacity" ' + kfs(sw(c[1][0], c[1][1], c[1][2])) + '/>' + c[0] + '</text>'; }).join('');
+    return '<div class="art center"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width:100%;height:auto" role="img" aria-label="The charges change, then the distance; the pull bar shows the force">' +
+      '<text x="' + x0 + '" y="16" text-anchor="middle" font-size="11" fill="#a4aaca" font-family="system-ui,sans-serif">yellow bar = the pull (thicker = stronger)</text>' +
+      bar + ion(-1, a, '#dc2626', '+') + ion(1, b, '#2563eb', '−') + cap + '</svg></div>';
+  }
   function calcProb(a, b, d) {
     if (a == null) { do { a = C.pick([1, 2, 3]); b = C.pick([1, 1, 2]); d = C.pick([0.5, 1, 2, 2]); } while (a * b === 1 && d === 1); }
     var qF = a * b, dF = 1 / (d * d), tot = qF * dF, dTxt = d === 1 ? 'stays the same' : d < 1 ? 'is cut in half' : 'is ' + (d === 2 ? 'doubled' : 'tripled');
@@ -127,10 +156,10 @@
         why: d === 1 ? 'Same distance: <b>no change</b>.' : 'Distance ' + facPlain(d) + ' → square it: ' + facPlain(d * d) + ' → flip it (it’s on the bottom): <b>' + facPlain(dF) + '</b>.' },
       { type: 'choice', label: 'Together:', q: 'Put them together. The new force is…', cols: 2,
         opts: C.opts(tot === 1 ? 'the same' : fac(tot), all.filter(function (x) { return x !== tot; }).map(function (x) { return { h: x === 1 ? 'the same' : fac(x), fb: 'Multiply the two changes: ' + facPlain(qF) + ' and ' + facPlain(dF) + '.' }; })),
-        hint: 'Multiply the charge change by the distance change.', why: facPlain(qF) + ' and ' + facPlain(dF) + ' → <b>' + (tot === 1 ? 'the same force' : fac(tot)) + '</b>.' }
+        hint: 'Multiply the charge change by the distance change.', why: facPlain(qF) + ' and ' + facPlain(dF) + ' → <b>' + (tot === 1 ? 'the same force' : fac(tot)) + '</b>.' + lawPic(a, b, d) }
     ].filter(Boolean);
     return { intro: '<p class="given-line">Two charged particles attract. Then <b>' + chTxt + '</b>, and the distance between them <b>' + dTxt + '</b>. What happens to the force?</p>' + LAW, steps: steps,
-      done: '<div class="final">' + (tot === 1 ? 'Same force' : 'Force ' + fac(tot)) + '</div>' };
+      done: '<div class="final">' + (tot === 1 ? 'Same force' : 'Force ' + fac(tot)) + '</div>' + lawPic(a, b, d) };
   }
   var MODE_KEY = 'aslcool-chem-coulomb', mode = 'mix'; try { mode = localStorage.getItem(MODE_KEY) || 'mix'; } catch (x) {}
   var exN = 0, EX = [function () { return atomProb('Na', 'K'); }, function () { return pairProb(['Na', 'Cl'], ['Mg', 'O']); }, function () { return calcProb(1, 1, 2); }, function () { return atomProb('Na', 'Cl'); }];
