@@ -29,7 +29,7 @@ GR.skills = [
       '<img class="nico" src="img/t-place.webp" alt=""><b>Direction &amp; Place</b> (shows where): here, there, nearby, beyond, above, below, next to, in the distance'
     ]],
     ['Transitional adverbs and punctuation', [
-      'A <b>transitional adverb</b> (also called a <b>conjunctive adverb</b>) is a transition like however, therefore, furthermore, consequently, meanwhile.',
+      '<img class="nico" src="img/pos-adverb.webp" alt="">A <b>transitional adverb</b> (also called a <b>conjunctive adverb</b>) is a transition like however, therefore, furthermore, consequently, meanwhile.',
       '<b>Starting a sentence:</b> put a comma after it. <br>The essay is organized. <b>Furthermore,</b> it has strong evidence.',
       '<b>Joining two complete sentences:</b> semicolon BEFORE, comma AFTER. <br>She studied every night<b>; therefore,</b> her grade went up.',
       '<b>In the middle of one sentence:</b> commas on both sides. <br>The test<b>, however,</b> was easier than we thought.',
@@ -131,7 +131,7 @@ GR.skills = [
   blurb: 'Find what a pronoun refers to and make them match.',
   notes: [
     ['Pronoun and antecedent', [
-      'A <b>pronoun</b> takes the place of a noun (person, place, thing, or idea): he, she, it, they, his, her, its, their, we, our…',
+      '<img class="nico" src="img/pos-pronoun.webp" alt="">A <b>pronoun</b> takes the place of a noun (person, place, thing, or idea): he, she, it, they, his, her, its, their, we, our…',
       'The <b>antecedent</b> is the noun the pronoun replaces. (“Ante” means <i>before</i>; it usually comes before the pronoun.)',
       '<b>Marcus</b> forgot <b>his</b> lunch. → “his” is the pronoun; “Marcus” is the antecedent.',
       'To find the antecedent, ask: <b>who or what does this pronoun mean?</b> Then look back for that noun.'
@@ -250,7 +250,7 @@ GR.skills = [
   blurb: 'Clauses, the 4 sentence types, and words like because and although.',
   notes: [
     ['Clauses', [
-      'A <b>clause</b> is a group of words with a <b>subject</b> and a <b>verb</b>.',
+      '<img class="nico" src="img/pos-verb.webp" alt="">A <b>clause</b> is a group of words with a <b>subject</b> and a <b>verb</b>.',
       'An <b>independent clause (IC)</b> is a complete thought. It can stand alone as a sentence. <br><b>Jane ate pasta.</b>',
       'A <b>dependent clause (DC)</b> has a subject and a verb but <b>can’t stand alone</b>. It starts with a marker word like because, when, if, although. <br><b>because she was hungry</b> (because she was hungry… what?)',
       'Test: read the clause out loud by itself. If it sounds unfinished, it’s dependent.'
@@ -276,7 +276,7 @@ GR.skills = [
       'Fix a comma splice or fused sentence with any of the 4 right ways above. Fix a fragment by hooking it to a truck (an independent clause).'
     ]],
     ['Subordinating conjunctions', [
-      'A <b>subordinating conjunction</b> starts a dependent clause and connects it to an independent clause. It makes one clause <b>depend</b> on the other.',
+      '<img class="nico" src="img/pos-conjunction.webp" alt="">A <b>subordinating conjunction</b> starts a dependent clause and connects it to an independent clause. It makes one clause <b>depend</b> on the other.',
       'Your slides call the common ones <b>WASABIE</b> words: <b>W</b>hen/While, <b>A</b>lthough, <b>S</b>ince, <b>A</b>s, <b>B</b>ecause, <b>I</b>f, <b>E</b>ven though.',
       '<b>Time:</b> when, whenever, while, before, after, until, since, as soon as',
       '<b>Cause:</b> because, since, as',
@@ -387,7 +387,7 @@ GR.skills = [
   blurb: 'Renaming a noun, and when to use commas or dashes.',
   notes: [
     ['What an appositive is', [
-      'An <b>appositive</b> is a noun or noun phrase that <b>renames</b> (or tells more about) the noun <b>right beside it</b>.',
+      '<img class="nico" src="img/pos-noun.webp" alt="">An <b>appositive</b> is a noun or noun phrase that <b>renames</b> (or tells more about) the noun <b>right beside it</b>.',
       'My aunt<b>, a nurse at the hospital,</b> works nights. → “a nurse at the hospital” renames “my aunt.”',
       'It can come <b>after</b> the noun or <b>before</b> it: <br><b>A talented artist,</b> Jade painted the mural.',
       'Test: you could put “who is” or “which is” in front of it. My aunt (who is) a nurse at the hospital…'

@@ -58,6 +58,7 @@
       '<div class="card hero"><h2>English 3 Grammar Practice</h2><p class="lead">Skills 5–8: transitions, pronouns, sentence structure, appositives and dashes. Read the notes for a skill, then practice. Every wrong answer tells you why. Tap 🔊 to hear anything read aloud.</p>' +
       '<a class="review" href="#mix"><img class="rimg" src="img/test.svg" alt=""><span><b>Skills 5–8 Test Practice</b>20 mixed questions from all four skills' + (best('mix:all') !== undefined ? ' · best ' + best('mix:all') + '%' : '') + '</span></a></div>' +
       trickCard() + '<div class="utiles">' + tiles + '</div>' +
+      '<a class="review r4" href="#pos"><span class="big">' + ico('pos-noun', 'rvimg') + '</span><span><b>Parts of speech refresher</b>Noun, verb, adjective, adverb, pronoun, preposition, conjunction, interjection + a quick quiz</span></a>' +
       '<a class="review r3" href="#traps"><span class="big">🪤</span><span><b>Grammar Traps</b>The ' + TRAPS.length + ' most common mistakes, by name, with practice for each</span></a>');
   }
 
@@ -109,10 +110,11 @@
   function renderMC(Q, box, done, ctl) {
     var it = Q.item, choices = shuffle([{ t: it[1], ok: true, why: it[2] }].concat(it[3].map(function (w) { return { t: w[0], why: w[1] }; })));
     var ctx = it[4] ? '<div class="passage">' + sayBtn(it[4], 'Read the story') + '<p>' + esc(it[4]) + '</p></div>' : '';
-    var hasBlank = /_{3,}/.test(it[0]);
-    box.innerHTML = ctx + '<div class="qq">' + blanked(it[0]) + '</div>' +
-      sayBtn(plain(it[0]) + '. ' + choices.map(function (c, k) { return 'Choice ' + 'ABCD'[k] + ': ' + c.t + '.'; }).join(' '), 'Read question') +
-      '<div class="choices">' + choices.map(function (c, k) { return '<button class="choice" data-k="' + k + '"><b>' + 'ABCD'[k] + '</b><span>' + esc(c.t) + '</span></button>'; }).join('') + '</div>';
+    var hasBlank = /_{3,}/.test(it[0]), qhtml = blanked(it[0]);
+    if (Q.act.hl) qhtml = qhtml.replace(/\[([^\]]+)\]/, '<mark class="hl">$1</mark>');
+    box.innerHTML = ctx + '<div class="qq">' + qhtml + '</div>' +
+      sayBtn(plain(it[0]).replace(/[\[\]]/g, '') + '. ' + choices.map(function (c, k) { return 'Choice ' + 'ABCD'[k] + ': ' + c.t + '.'; }).join(' '), 'Read question') +
+      '<div class="choices">' + choices.map(function (c, k) { return '<button class="choice" data-k="' + k + '"><b>' + 'ABCD'[k] + '</b>' + (Q.act.cimg && Q.act.cimg[c.t] ? ico(Q.act.cimg[c.t], 'cimgsm') : '') + '<span>' + esc(c.t) + '</span></button>'; }).join('') + '</div>';
     box.querySelectorAll('.choice').forEach(function (b) {
       b.onclick = function () {
         var k = +b.getAttribute('data-k'), c = choices[k], right = choices.filter(function (x) { return x.ok; })[0];
@@ -418,6 +420,7 @@
     if (Q.act.type === 'clause') return Q.item.split('|').map(function (p) { return p.replace(/^(IC|DC):/, ''); }).join('');
     if (Q.act.type === 'tap') return tapPlain(it[0]);
     if (Q.act.type === 'gaps') return it[0].replace(/\^/g, '');
+    if (Q.act.hl) return it[0].replace(/\[([^\]]+)\]/, '“$1”');
     if (Q.act.type === 'mc' && /^Which /.test(it[0])) return it[0] + ' (' + it[1] + ')';
     return it[0];
   }
@@ -435,6 +438,7 @@
       if (aid === 'pick') return TMAP[String(item[1]).toLowerCase()] || null;
       if (aid === 'punct' || aid === 'comma' || aid === 'combine') return skelKind(item[1]);
       if (aid === 'ess') return item[5] ? item[5].ess : null;
+      if (aid === 'pos') return item[1];
     }
     return null;
   }
@@ -544,6 +548,46 @@
       (tk.length ? '<div class="card inner"><b>🎯 Your trickiest right now</b>' + tk.map(function (id) { return trapRow(id, true); }).join('') + '</div>' : '') + '</div>' + bySkill);
   }
 
+  /* ---------- parts of speech refresher (Colleen's icons, 2026-12-09) ---------- */
+  var POS = [
+    ['noun', 'Noun', 'names a person, place, thing, or idea', 'The <b>puppy</b> chewed my <b>shoe</b> in <b>Chicago</b>.', 'Antecedents (Skill 6) and appositives (Skill 8) are nouns.'],
+    ['pronoun', 'Pronoun', 'takes the place of a noun', 'Maya lost <b>her</b> keys, so <b>she</b> called <b>us</b>.', 'All of Skill 6: the pronoun has to match the noun it replaces.'],
+    ['verb', 'Verb', 'shows an action or a state of being (is, are, was, seem)', 'We <b>practiced</b> after school. It <b>was</b> fun.', 'Every clause needs a subject + a verb (Skill 7).'],
+    ['adjective', 'Adjective', 'describes a noun: what kind, which one, how many', 'I wore my <b>green</b> hoodie on a <b>cold</b> day.', 'An adjective describes; an appositive <b>renames</b> (Skill 8).'],
+    ['adverb', 'Adverb', 'describes a verb, an adjective, or another adverb: how, when, where, how much', 'She ran <b>quickly</b>. The movie was <b>very</b> long.', 'However, therefore and friends are <b>transitional adverbs</b> (Skill 5).'],
+    ['preposition', 'Preposition', 'shows where or when, or how a noun connects to the rest of the sentence (under, to, of, on, after)', 'The cat hid <b>under</b> the bed <b>after</b> dinner.', '“Because <b>of</b> the storm” has no verb, so it’s a phrase, not a clause (Skill 7).'],
+    ['conjunction', 'Conjunction', 'joins words, phrases, or clauses', 'I was tired, <b>but</b> I stayed <b>because</b> it was fun.', 'FANBOYS and subordinating conjunctions (Skill 7).'],
+    ['interjection', 'Interjection', 'shows a sudden feeling and usually stands apart', '<b>Wow</b>, that was close!', 'A mild interjection gets a comma after it.']
+  ];
+  function an(w) { return (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + w; }
+  var POSN = {}; POS.forEach(function (p) { POSN[p[0]] = p; });
+  var POSQ = [
+    ['The [puppy] slept under the table.', 'noun'], ['My sister wants a new [bike].', 'noun'], ['[Chicago] gets cold in January.', 'noun', 'It names a place.'], ['Her [kindness] made my day.', 'noun', 'It names an idea or feeling you can’t touch, but it’s still a thing.'],
+    ['The puppy [slept] under the table.', 'verb'], ['We [practiced] our lines after school.', 'verb'], ['Marcus [is] my lab partner.', 'verb', '“Is” doesn’t show action; it’s a state-of-being verb.'], ['The bus [stopped] suddenly.', 'verb'],
+    ['I wore my [green] hoodie.', 'adjective', 'It tells what kind of hoodie.'], ['The test was [easy].', 'adjective', 'It describes the test (a noun), even though it comes after “was.”'], ['We adopted a [tiny] kitten.', 'adjective'], ['The [loud] music shook the windows.', 'adjective'],
+    ['She ran [quickly] to the bus.', 'adverb', 'It tells HOW she ran.'], ['We will leave [soon].', 'adverb', 'It tells WHEN.'], ['The movie was [very] long.', 'adverb', 'It tells how long: it describes an adjective.'], ['I studied; [however], I still felt nervous.', 'adverb', 'It’s a transitional adverb (Skill 5).'],
+    ['[They] left early.', 'pronoun'], ['Maya forgot [her] backpack.', 'pronoun', 'It replaces “Maya’s.”'], ['The team won [its] last game.', 'pronoun'], ['Can [you] help me?', 'pronoun'],
+    ['The cat hid [under] the bed.', 'preposition', 'It tells where the cat hid.'], ['We walked [to] the park.', 'preposition'], ['Put the book [on] the shelf.', 'preposition'], ['We ate lunch [after] the assembly.', 'preposition', 'Here “after” is followed by a noun (the assembly), not a clause.'],
+    ['I was tired, [but] I finished.', 'conjunction', 'It’s a FANBOYS word joining two sentences.'], ['We stayed inside [because] it rained.', 'conjunction', 'It’s a subordinating conjunction: it starts a dependent clause.'], ['Do you want pizza [or] tacos?', 'conjunction'], ['[Although] it was late, we kept playing.', 'conjunction'],
+    ['[Wow], that was a great show!', 'interjection'], ['[Oops], I dropped my phone.', 'interjection'], ['[Hey], wait for me!', 'interjection'], ['[Ouch]! That stung.', 'interjection']
+  ];
+  var POSACT = { id: 'pos', type: 'mc', hl: true, icon: '🧩', title: 'Parts of speech', prompt: 'What part of speech is the highlighted word?', cimg: {}, items: POSQ.map(function (q) {
+    var w = (/\[([^\]]+)\]/.exec(q[0]) || [])[1], r = POSN[q[1]];
+    var others = shuffle(POS.filter(function (p) { return p[0] !== q[1]; })).slice(0, 3);
+    var A = function (x) { var t = an(x.toLowerCase()); return t[0].toUpperCase() + t.slice(1); };
+    return [q[0], r[1], A(r[1]) + ' ' + r[2] + '. ' + (q[2] || ''), others.map(function (p) { return [p[1], '“' + w + '” isn’t ' + an(p[1].toLowerCase()) + ': ' + an(p[1].toLowerCase()) + ' ' + p[2] + '.']; })];
+  }) };
+  POS.forEach(function (p) { POSACT.cimg[p[1]] = 'pos-' + p[0]; });
+  var POSSKILL = { id: 'pos', num: '', name: 'Parts of speech', full: 'Parts of speech', color: '#4ab0f5', icon: '🧩' };
+  function posPage() {
+    var b = best('pos');
+    page(['#', 'All skills'], '<div class="card"><h2>🧩 Parts of speech</h2><p class="lead">A quick refresher. Skills 5–8 use these words a lot (noun, verb, pronoun, conjunction, adverb), so it helps to know them.</p>' +
+      '<div class="actions"><a class="btn primary" href="#posquiz">🎯 Quiz me (10 questions)' + (b !== undefined ? ' · best ' + b + '%' : '') + '</a></div></div>' +
+      '<div class="posgrid">' + POS.map(function (p) {
+        return '<div class="card pos">' + ico('pos-' + p[0], 'posimg') + '<div><h3 class="ch">' + p[1] + '</h3>' + sayBtn(an(p[1]) + ' ' + p[2] + '. Example: ' + plain(p[3]), 'Read') + '<p>' + (/^[AEIOU]/.test(p[1]) ? 'An ' : 'A ') + p[1].toLowerCase() + ' <b>' + p[2] + '</b>.</p><p class="small">' + p[3] + '</p><p class="small posrel">📍 ' + p[4] + '</p></div></div>';
+      }).join('') + '</div>');
+  }
+
   /* ---------- the runner ---------- */
   function run(qs, opt) {
     var i = 0, right = 0, fixed = 0, fT = 0, fR = 0, missed = [], roundTraps = {}, total = qs.length, used = qs.map(function (q) { return q.item; });
@@ -639,6 +683,8 @@
       if (a) { var go = function () { run(actQuestions(s, a), { title: 'Skill ' + s.num + ' · ' + a.title, key: s.id + ':' + a.id, back: ['#s/' + s.id, 'Skill ' + s.num + ': ' + s.name], again: go }); }; return go(); }
     }
     if (h[0] === 'traps') return trapsPage();
+    if (h[0] === 'pos') return posPage();
+    if (h[0] === 'posquiz') { var goP = function () { run(shuffle(POSACT.items).slice(0, 10).map(function (it) { return q(POSSKILL, POSACT, it); }), { title: '🧩 Parts of speech', key: 'pos', back: ['#pos', 'Parts of speech'], again: goP }); }; return goP(); }
     if (h[0] === 'trap' && TRAP[h[1]]) {
       var T = TRAP[h[1]];
       var go3 = function () { var pool = shuffle(trapPool(T.id)).slice(0, 8); run(pool, { mixed: pool.some(function (q) { return q.act !== pool[0].act; }), title: T.icon + ' ' + T.name, key: 'trap:' + T.id, back: ['#traps', 'Grammar Traps'], again: go3 }); };
