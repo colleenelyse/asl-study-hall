@@ -186,8 +186,10 @@
   }
 
   // ---------- lessons ----------
-  function visual(v) {
+  function visual(v, alt) {
     if (!v) return '';
+    var im = /^img:([a-z0-9-]+)(\.jpg)?$/.exec(v);
+    if (im) return '<div class="vis pic"><img src="img/' + im[1] + (im[2] || '.png') + '" alt="' + esc(alt || '') + '" loading="lazy"></div>';
     var m = /^signs?:(.+)$/.exec(v);
     if (m) return '<div class="vis">' + m[1].split(',').map(function (id) { id = id.trim().replace(/^NEW-/, ''); var s = signHtml(id); return s ? '<div class="sg">' + s + '<div>' + esc(signName(id)) + '</div></div>' : ''; }).join('') + '</div>';
     var d = /^diagram:(.+)$/.exec(v); if (d && window.DIAGRAMS && window.DIAGRAMS[d[1]]) return '<div class="vis who">' + window.DIAGRAMS[d[1]]() + '</div>';
@@ -209,7 +211,7 @@
     var s = scr[n];
     main.innerHTML = '<div class="card screen"><div class="top"><span>' + esc(u.icon || '') + ' ' + esc(u.title) + ' · ' + (n + 1) + ' of ' + last + '</span>' + spk('lsn') + '</div>' +
       (n === 0 && pod(uid) ? '<a class="btn sm noprint" style="float:right;margin:0 0 6px 8px" href="#/listen/' + uid + '">🎧 Listen to this unit</a>' : '') +
-      '<div id="lsn">' + (n === 0 && u.intro ? '<p class="mute">' + esc(u.intro) + '</p>' : '') + '<h2>' + esc(s.title) + '</h2>' + visual(s.visual) + '<div class="body">' + md(s.body) + '</div>' +
+      '<div id="lsn">' + (n === 0 && u.intro ? '<p class="mute">' + esc(u.intro) + '</p>' : '') + '<h2>' + esc(s.title) + '</h2>' + visual(s.visual, s.title) + '<div class="body">' + md(s.body) + '</div>' +
       (s.remember ? '<div class="remember">🧠 Remember: ' + esc(s.remember) + '</div>' : '') + '</div>' +
       (s.page ? '<div class="src">📖 Rules of the Road, page ' + esc(s.page) + '</div>' : '') +
       '<div class="dots" aria-hidden="true">' + scr.map(function (x, k) { return '<i class="' + (k <= n ? 'on' : '') + '"></i>'; }).join('') + '<i></i></div>' +
