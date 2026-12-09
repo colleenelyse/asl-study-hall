@@ -26,6 +26,80 @@
       return '<span class="schip' + (s === a ? ' sa' : s === b ? ' sb' : '') + '">' + s + '</span>';
     }).join('') + '</div><div class="series-ends"><span>← more active</span><span>less active →</span></div></div>';
   }
+  /* single replacement, acted out in a beaker: a strip of metal A stands in a solution of B ions.
+     If A is more active, A atoms leave the strip as ions and B ions land on it as metal (or H⁺ becomes H₂ bubbles).
+     If not, the B ions bump the strip and bounce off. The negative ions just wander (spectators). */
+  var MCOL = { Mg: '#cbd5e1', Al: '#e2e8f0', Zn: '#94a3b8', Cu: '#c87533', Ag: '#f1f5f9', Fe: '#8a8079', Pb: '#7b8798' };
+  function srPic(A, B, an, goes) {
+    var W = 300, H = 252, D = 9, wy = 54, by = 196, strip = [136, 164], sideL = [62, 124], sideR = [176, 238];
+    var qa = chg(A), qb = chg(B), g = (function f(a, b) { return b ? f(b, a % b) : a; })(qa, qb), nB = qa / g, nA = qb / g;
+    while (nB < 2) { nB *= 2; nA *= 2; }
+    var hyd = B === 'H';
+    function k(t) { return (Math.max(0, Math.min(D, t)) / D).toFixed(4); }
+    function R(a) { return a[0] + Math.random() * (a[1] - a[0]); }
+    function side(i) { return i % 2 ? sideR : sideL; }
+    function walk(pts, t0, t1, sd) { var x = pts[pts.length - 1][1], y = pts[pts.length - 1][2]; for (var t = t0 + 0.55; t < t1 - 0.05; t += 0.55) { x = Math.max(sd[0], Math.min(sd[1], x + (Math.random() * 2 - 1) * 22)); y = Math.max(wy + 14, Math.min(by - 12, y + (Math.random() * 2 - 1) * 18)); pts.push([t, x, y]); } return pts; }
+    function mover(pts, inner, extra) {
+      if (pts[0][0] > 0) pts.unshift([0, pts[0][1], pts[0][2]]);
+      if (pts[pts.length - 1][0] < D) pts.push([D, pts[pts.length - 1][1], pts[pts.length - 1][2]]);
+      return '<g transform="translate(' + pts[0][1].toFixed(1) + ' ' + pts[0][2].toFixed(1) + ')"><animateTransform attributeName="transform" type="translate" values="' + pts.map(function (p) { return p[1].toFixed(1) + ' ' + p[2].toFixed(1); }).join(';') +
+        '" keyTimes="' + pts.map(function (p) { return k(p[0]); }).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/>' + (extra || '') + inner + '</g>';
+    }
+    function ball(sym, r, fill, txt, swap) {
+      var t = '<circle r="' + r + '" fill="' + fill + '" stroke="#fff" stroke-width="1">' + (swap ? '<animate attributeName="fill" values="' + fill + ';' + fill + ';' + swap[1] + ';' + swap[1] + '" keyTimes="0;' + k(swap[0]) + ';' + k(swap[0] + 0.15) + ';1" dur="' + D + 's" repeatCount="indefinite"/>' : '') + '</circle>';
+      return t + '<text y="3.8" text-anchor="middle" font-size="' + (sym.length > 2 ? 7.5 : 10.5) + '" font-weight="900" fill="' + txt + '" font-family="system-ui,sans-serif">' + (swap && swap[2] ? '<animate attributeName="fill" values="' + txt + ';' + txt + ';' + swap[2] + ';' + swap[2] + '" keyTimes="0;' + k(swap[0]) + ';' + k(swap[0] + 0.15) + ';1" dur="' + D + 's" repeatCount="indefinite"/>' : '') + String(sym).replace(/\d/g, function (d) { return '₀₁₂₃₄₅₆₇₈₉'.charAt(+d); }) + '</text>';
+    }
+    var spots = []; [66, 88, 110, 132, 154, 176].forEach(function (y) { spots.push([strip[0] - 3, y], [strip[1] + 3, y]); });
+    var h = '<rect x="' + (sideL[0] - 12) + '" y="' + wy + '" width="' + (sideR[1] - sideL[0] + 24) + '" height="' + (by - wy) + '" fill="rgba(56,189,248,.16)"/>' +
+      '<path d="M50 30 V' + (by + 6) + ' Q50 ' + (by + 12) + ' 56 ' + (by + 12) + ' H244 Q250 ' + (by + 12) + ' 250 ' + (by + 6) + ' V30" fill="none" stroke="#a4aaca" stroke-width="2.5"/>' +
+      '<rect x="' + strip[0] + '" y="16" width="' + (strip[1] - strip[0]) + '" height="' + (by - 16 - 6) + '" rx="3" fill="' + MCOL[A] + '" stroke="rgba(0,0,0,.35)"/>' +
+      '<text x="150" y="12" text-anchor="middle" font-size="12" font-weight="800" fill="#eef0fa" font-family="system-ui,sans-serif">' + A + ' strip</text>';
+    var layer = '', sp = 0;
+    /* spectators */
+    for (var i = 0; i < 4; i++) { var sd = side(i), p0 = [[0, R(sd), R([wy + 20, by - 20])]]; layer += mover(walk(p0, 0, D, sd), ball(an, 10.5, '#2563eb', '#fff')); }
+    var tEnd = 1.6 + nB * 0.8 + 1.2;
+    /* B ions */
+    for (i = 0; i < nB; i++) {
+      var sdB = side(i + 1), s0 = [[0, R(sdB), R([wy + 20, by - 20])]], ta = 1.4 + i * 0.8, spot = spots[sp++ % spots.length];
+      if (sdB === sideL) spot = [strip[0] - 11, spot[1]]; else spot = [strip[1] + 11, spot[1]];
+      walk(s0, 0, ta, sdB);
+      if (goes && !hyd) {
+        s0.push([ta + 0.7, spot[0], spot[1]]);
+        layer += mover(s0, ball(B, hyd ? 8 : 11, '#dc2626', '#fff', [ta + 0.7, MCOL[B] || '#cbd5e1', '#1e293b']));
+      } else if (goes && hyd) {
+        s0.push([ta + 0.7, spot[0], spot[1]]);
+        layer += mover(s0, ball('H', 8, '#dc2626', '#fff'), '<animate attributeName="opacity" values="1;1;0;0" keyTimes="0;' + k(ta + 0.75) + ';' + k(ta + 0.85) + ';1" dur="' + D + 's" repeatCount="indefinite"/>');
+        if (i % 2 === 1) {
+          var bt = ta + 0.8, bx = spot[0];
+          layer += '<circle r="8" fill="rgba(255,255,255,.25)" stroke="#fff" stroke-width="1.5" cx="' + bx + '" cy="' + spot[1] + '" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;' + k(bt) + ';' + k(bt + 0.05) + ';' + k(bt + 1.2) + ';' + k(bt + 1.4) + ';1" dur="' + D + 's" repeatCount="indefinite"/>' +
+            '<animate attributeName="cy" values="' + spot[1] + ';' + spot[1] + ';' + (wy - 4) + ';' + (wy - 4) + '" keyTimes="0;' + k(bt) + ';' + k(bt + 1.3) + ';1" dur="' + D + 's" repeatCount="indefinite"/></circle>' +
+            '<text x="' + (bx + (bx < 150 ? -12 : 12)) + '" text-anchor="middle" font-size="9" font-weight="900" fill="#fff" font-family="system-ui,sans-serif" opacity="0">H₂<animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;' + k(bt) + ';' + k(bt + 0.05) + ';' + k(bt + 1.2) + ';' + k(bt + 1.4) + ';1" dur="' + D + 's" repeatCount="indefinite"/>' +
+            '<animate attributeName="y" values="' + (spot[1] + 3) + ';' + (spot[1] + 3) + ';' + (wy - 1) + ';' + (wy - 1) + '" keyTimes="0;' + k(bt) + ';' + k(bt + 1.3) + ';1" dur="' + D + 's" repeatCount="indefinite"/></text>';
+        }
+      } else {
+        var near = [sdB === sideL ? strip[0] - 12 : strip[1] + 12, spot[1]];
+        s0.push([ta + 0.6, near[0], near[1]], [ta + 1.1, sdB === sideL ? near[0] - 34 : near[0] + 34, near[1] + (Math.random() * 2 - 1) * 14]);
+        walk(s0, ta + 1.1, D, sdB);
+        layer += mover(s0, ball(B, hyd ? 8 : 11, '#dc2626', '#fff'));
+      }
+    }
+    /* A atoms leaving the strip */
+    if (goes) for (i = 0; i < nA; i++) {
+      var sdA = side(i), tl = 1.7 + i * (nB * 0.8 / nA), sa = spots[sp++ % spots.length];
+      var a0 = [[0, sdA === sideL ? strip[0] + 7 : strip[1] - 7, sa[1]], [tl, sdA === sideL ? strip[0] + 7 : strip[1] - 7, sa[1]], [tl + 0.7, sdA === sideL ? strip[0] - 36 : strip[1] + 36, sa[1] + (Math.random() * 2 - 1) * 16]];
+      walk(a0, tl + 0.7, D, sdA);
+      layer += mover(a0, ball(A, 11, MCOL[A], '#1e293b', [tl + 0.2, '#dc2626', '#fff']));
+    }
+    h += '<g><animate attributeName="opacity" values="1;1;0;0;1" keyTimes="0;' + k(D - 0.6) + ';' + k(D - 0.25) + ';' + k(D - 0.02) + ';1" dur="' + D + 's" repeatCount="indefinite"/>' + layer + '</g>';
+    var l1, l2;
+    if (!goes) { l1 = B + ' ions bump the ' + A + ' strip and bounce off.'; l2 = A + ' is less active: no reaction'; }
+    else if (hyd) { l1 = A + ' atoms leave the strip as ' + A + ' ions (red).'; l2 = 'H⁺ ions grab electrons and bubble off as H₂ gas'; }
+    else { l1 = A + ' atoms leave the strip as ' + A + ' ions (red).'; l2 = B + ' ions land on the strip as ' + B + ' metal'; }
+    h += '<text x="' + W / 2 + '" y="' + (H - 20) + '" text-anchor="middle" font-size="11.5" fill="#cfd3ea" font-family="system-ui,sans-serif">' + l1 + '</text>' +
+      '<text x="' + W / 2 + '" y="' + (H - 3) + '" text-anchor="middle" font-size="12" font-weight="800" fill="#f5c537" font-family="system-ui,sans-serif">' + l2 + '</text>';
+    return '<div class="art center"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width:100%;height:auto" role="img" aria-label="' + A + ' strip in a solution of ' + B + ' ions">' + h + '</svg></div>' +
+      '<p class="labnote center">Red = + ions in the water. Blue = ' + C.fmt(an) + ' ions: they just watch (spectators).</p>';
+  }
   /* ---------- single replacement ---------- */
   var FREE = ['Mg', 'Al', 'Zn', 'Cu', 'Ag'];
   var SALTS = [];
@@ -53,7 +127,7 @@
         opts: C.opts(goes ? 'Yes: ' + A + ' is higher (more active), so it reacts' : 'No: ' + A + ' is lower (less active): no reaction',
           [{ h: goes ? 'No: ' + A + ' is lower (less active): no reaction' : 'Yes: ' + A + ' is higher (more active), so it reacts', fb: 'Find both on the list. The one farther LEFT is more active. A metal can only replace one that is less active.' }]),
         hint: 'A metal can only replace a metal (or H) that is <b>lower</b> on the activity series. Find both on the list.',
-        why: goes ? A + ' is more active than ' + B + ', so it takes ' + B + '’s place.' : A + ' is less active than ' + B + ', so nothing happens: <b>no reaction</b>.' }
+        why: (goes ? A + ' is more active than ' + B + ', so it takes ' + B + '’s place.' : A + ' is less active than ' + B + ', so nothing happens: <b>no reaction</b>.') + srPic(A, B, an, goes) }
     ];
     if (goes) {
       steps.push({ type: 'choice', label: 'New compound:', q: A + ' takes the place of ' + B + ' and joins <b>' + nm(an) + '</b> (' + ionTxt(an) + '). ' + A + ' makes the ion ' + ionTxt(A) + '. What is the new compound?', cols: 2,
@@ -67,8 +141,8 @@
     return {
       intro: '<p class="given-line">Predict the products:</p><div class="final eqbig">' + A + ' + ' + C.fmt(comp) + ' → ?</div>',
       steps: steps,
-      done: goes ? '<div class="final eqbig">' + C.eqHtml(eq) + '</div>' + C.eqStrip(eq) + '<p class="labnote">Balanced with the smallest whole numbers. Practice that part in ⚖️ Balance It!</p>'
-        : '<div class="final eqbig">' + A + ' + ' + C.fmt(comp) + ' → no reaction</div>'
+      done: goes ? '<div class="final eqbig">' + C.eqHtml(eq) + '</div>' + C.eqStrip(eq) + '<p class="labnote">Balanced with the smallest whole numbers. Practice that part in ⚖️ Balance It!</p>' + srPic(A, B, an, goes)
+        : '<div class="final eqbig">' + A + ' + ' + C.fmt(comp) + ' → no reaction</div>' + srPic(A, B, an, goes)
     };
   }
   function srHalogen(X, salt) {

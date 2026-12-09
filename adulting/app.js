@@ -296,7 +296,7 @@
     h += '<div class="lhead"><div class="chips">' + themeChip(tid) + '<span class="chip">' + ty[0] + ' ' + ty[1] + '</span>' + (l.jurisdiction && JUR[l.jurisdiction] ? '<span class="chip jur">' + JUR[l.jurisdiction] + '</span>' : '') + statusChip(l) + (from ? '<span class="chip">' + esc(longDate(from)) + '</span>' : '') + '</div>' +
       '<div class="saywrap" data-say><h1>' + esc(l.title) + '</h1>' + spk() + '</div>' +
       '<div class="saywrap" data-say><div class="intro">' + md(l.intro) + '</div>' + spk() + '</div>' +
-      (l.funFact ? '<aside class="funfact saywrap" data-say><div><b>🤓 Fun fact</b> ' + inline(l.funFact) + '</div>' + spk(1) + '</aside>' : '') +      // 2026-12-08 Colleen: a fun fact wherever there is a good one
+      (l.funFact ? '<aside class="funfact saywrap" data-say><div><b class="fl">🤓 Fun fact</b>' + inline(l.funFact) + '</div>' + spk(1) + '</aside>' : '') +      // 2026-12-08 Colleen: a fun fact wherever there is a good one
       '<div class="row noprint" style="margin-top:10px">' +
         '<button class="btn sm" type="button" data-savelesson>' + (ME.saved.lessons.indexOf(id) >= 0 ? '★ Saved' : '☆ Save') + '</button>' +
         '<button class="btn sm" type="button" data-share="#/l/' + esc(id) + '">🔗 Share</button>' +
