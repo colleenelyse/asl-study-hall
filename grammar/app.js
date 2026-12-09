@@ -459,14 +459,55 @@
     ['Build the paragraph about part-time jobs.', [['topic', 'A part-time job can teach teenagers important skills.'], ['detail', 'Workers learn to show up on time.'], ['detail', 'They practice talking politely with customers.'], ['detail', 'They also learn how to save and spend their own money.'], ['closing', 'These skills help long after the job is over.']]]
   ];
   var BUILDACT = { id: 'build', type: 'order', icon: '🧱', title: 'Build a paragraph', prompt: 'Tap the sentences in the right order. Tap a placed sentence to take it back.', items: BUILDQ };
-  var R = { order: renderOrder, mc: renderMC, sort: renderSort, stype: renderSType, tap: renderTap, clause: renderClause, gaps: renderGaps };
+  /* ---------- proofread it: tap the 3 mistakes (2026-12-09) ---------- */
+  var PCAT = { trans: 'a transition (does it need a comma, or is it the right kind?)', splice: 'two complete sentences glued with only a comma (comma splice)', pron: 'a pronoun that doesn’t match its noun', word: 'a sound-alike word (its/it’s, their/there, than/then, to/too…)', appo: 'missing commas around extra information (an appositive)' };
+  function proofToks(t) { return t.match(/\{[^}]+\}|\S+/g).map(function (w) { if (w[0] !== '{') return { w: w }; var p = w.slice(1, -1).split('|'); return { w: p[0], fix: p[1], cat: p[2], why: p[3], err: true }; }); }
+  function renderProof(Q, box, done, ctl) {
+    var it = Q.item, toks = proofToks(it[1]), N = toks.filter(function (t) { return t.err; }).length, pick = {}, locked = {};
+    box.innerHTML = '<div class="qq">' + esc(it[0]) + '</div>' + sayBtn(it[1].replace(/\{([^|]+)\|[^}]+\}/g, '$1'), 'Read the paragraph') +
+      '<div class="tapline proofline">' + toks.map(function (t, k) { return '<button class="tw" data-k="' + k + '">' + esc(t.w) + '</button>'; }).join(' ') + '</div>' +
+      '<div class="actions"><span class="small" id="pcount">Marked: 0 of ' + N + '</span><button class="btn primary" id="pchk">Check</button></div>';
+    function count() { box.querySelector('#pcount').textContent = 'Marked: ' + Object.keys(pick).length + ' of ' + N; }
+    box.querySelectorAll('button.tw').forEach(function (b) { b.onclick = function () { var k = b.getAttribute('data-k'); if (locked[k]) return; if (pick[k]) { delete pick[k]; b.classList.remove('pick'); } else { pick[k] = 1; b.classList.add('pick'); } count(); }; });
+    box.querySelector('#pchk').onclick = function () {
+      var found = 0, falses = [], missed = [];
+      toks.forEach(function (t, k) { if (t.err && pick[k]) found++; if (t.err && !pick[k]) missed.push(t); if (!t.err && pick[k]) falses.push(k); });
+      var ok = found === N && !falses.length;
+      if (!ok && ctl.first) {
+        toks.forEach(function (t, k) { var b = box.querySelector('[data-k="' + k + '"]'); if (t.err && pick[k]) { locked[k] = 1; b.classList.add('right'); } });
+        falses.forEach(function (k) { delete pick[k]; box.querySelector('[data-k="' + k + '"]').classList.remove('pick'); }); count();
+        return ctl.retry('You found <b>' + found + ' of ' + N + '</b>.' + (falses.length ? ' ' + falses.length + ' word' + (falses.length > 1 ? 's you marked were' : ' you marked was') + ' fine, so I unmarked ' + (falses.length > 1 ? 'them' : 'it') + '.' : '') + (missed.length ? ' Look for ' + PCAT[missed[0].cat] + '.' : ''));
+      }
+      box.querySelector('#pchk').disabled = true;
+      box.querySelectorAll('button.tw').forEach(function (b) { var k = b.getAttribute('data-k'), t = toks[k]; b.disabled = true; if (t.err) b.classList.add(pick[k] ? 'right' : 'missed'); else if (pick[k]) b.classList.add('wrong'); });
+      var n = 0, fixed = '<div class="vis swap">' + toks.map(function (t) { return t.err ? '<span class="ddel">' + esc(t.w) + '</span> <span class="dadd">' + esc(t.fix) + '</span><sup>' + (++n) + '</sup>' : esc(t.w); }).join(' ') + '</div>';
+      n = 0; var whys = '<ol class="oright">' + toks.filter(function (t) { return t.err; }).map(function (t) { return '<li><b>' + esc(t.w) + ' → ' + esc(t.fix) + '</b>: ' + t.why + '</li>'; }).join('') + '</ol>';
+      if (ok) done(true, 'You found all ' + N + ' mistakes!' + fixed + whys, it[0]);
+      else done(false, 'You found ' + found + ' of ' + N + (falses.length ? ', and marked ' + falses.length + ' word' + (falses.length > 1 ? 's' : '') + ' that ' + (falses.length > 1 ? 'were' : 'was') + ' fine' : '') + '.<div class="rightans">✅ Here’s the fixed paragraph:' + fixed + whys + '</div>', it[0]);
+    };
+  }
+  var PROOFQ = [
+    ['Proofread: the big test', 'Maya studied for the test all week. {However|However,|trans|A transitional adverb at the start of a sentence needs a comma after it.} she still felt nervous. The students opened {his|their|pron|“The students” is plural, so the pronoun must be plural: “their.”} books and began. {Its|It’s|word|“It’s” means “it is”: it is a hard test.} a hard test, but Maya did well.'],
+    ['Proofread: the drummer', '{Leo|Leo,|appo|“my cousin” is extra information (an appositive), so it needs a comma on both sides.} my cousin, plays the drums. He practices every {night,|night;|splice|“He practices every night” and “the neighbors don’t mind” are both complete sentences. A comma alone can’t join them; use a semicolon or a period.} the neighbors don’t mind. {There|They’re|word|“They’re” means “they are”: they are his biggest fans.} his biggest fans.'],
+    ['Proofread: the late bus', 'The bus was late this morning. {However,|As|trans|The late bus CAUSED what happened next, so use a cause-and-effect transition (“As a result,”), not a contrast.} a result, I missed first period. I ran to class faster {then|than|word|Use “than” to compare. “Then” is about time.} ever before. My teacher just smiled and said I was right on {time,|time;|splice|“My teacher just smiled and said I was right on time” and “she was late too” are complete sentences. Join them with a semicolon (or use a period).} she was late too.'],
+    ['Proofread: the class garden', 'Our class planted a garden in the spring. The tomatoes grew {fast,|fast;|splice|“The tomatoes grew fast” and “the peppers took longer” are both complete sentences, so a comma alone isn’t enough.} the peppers took longer. Every morning, the students checked the plants and watered {it|them|pron|“The plants” means more than one, so use “them.”} carefully. By June, {their|there|word|“There” goes with “were”: there were peppers everywhere. “Their” shows ownership.} were peppers everywhere.'],
+    ['Proofread: the shared lunch', 'Sam forgot his lunch at home. {Luckily|Luckily,|trans|A transition at the start of a sentence needs a comma after it.} his friend Ava shared her sandwich. The two friends ate {her|their|pron|“The two friends” is plural, so use “their.”} lunch together outside. Sam said thanks, and {than|then|word|“Then” tells what happened next. “Than” is only for comparing.} they went to class.'],
+    ['Proofread: the snake', 'Ms. Lee, {are|our|word|“Our” shows that she belongs to us (our teacher). “Are” is a verb.} science teacher, brought a snake to class. The snake curled up in {it’s|its|word|“Its” shows ownership (the snake’s tank). “It’s” always means “it is.”} tank. Some students were {excited,|excited;|splice|“Some students were excited” and “others hid behind their desks” are both complete sentences; a comma alone can’t join them.} others hid behind their desks.'],
+    ['Proofread: the coin flip', 'I wanted to see a movie on Saturday. {For example,|However,|trans|The second idea is a contrast (I wanted a movie, but my brother wanted something else), so use “However,”.} my brother wanted to go bowling. Mom said we were being {to|too|word|“Too” means “more than enough” (too silly) or “also.”} silly. {Their|There|word|“There” goes with “was”: there was only one fair way.} was only one fair way to decide: flip a coin.'],
+    ['Proofread: the new library', 'The new library opened on {Monday,|Monday;|splice|“The new library opened on Monday” and “hundreds of people came” are both complete sentences.} hundreds of people came. The librarians gave the kids bookmarks with {his|their|pron|“The kids” is plural, so use “their.”} names on them. {Its|It’s|word|“It’s” = it is: it is the best place in town to read.} the best place in town to read.'],
+    ['Proofread: the science fair', '{Jordan|Jordan,|appo|“the best artist in our grade” is extra information about Jordan, so it needs commas on both sides.} the best artist in our grade, made the poster for our project. We tested three paper airplanes. {Also,|As a result,|trans|The test results led to a conclusion, so use a cause-and-effect transition (“As a result,”), not one that adds an idea.} we learned that heavier planes fly shorter. The judges loved {it|them|pron|The judges loved the airplanes (more than one), so use “them.”} and gave us second place.'],
+    ['Proofread: the rainy game', 'It rained all day on Friday. {Nevertheless|Nevertheless,|trans|A transitional adverb at the start of a sentence needs a comma after it.} the game was not canceled. The players wiped the mud off {his|their|pron|“The players” is plural, so use “their.”} shoes at halftime. {Your|You’re|word|“You’re” = you are. Read it as “you are going to need a towel.”} going to need a towel, Coach told us.']
+  ];
+  var PROOFSKILL = { id: 'proof', num: '', name: 'Proofread it', full: 'Proofread it', color: '#3ecf8e', icon: '🔍' };
+  var PROOFACT = { id: 'proof', type: 'proof', icon: '🔍', title: 'Proofread it', prompt: 'This paragraph has 3 mistakes. Tap each mistake, then press Check.', items: PROOFQ };
+  var R = { proof: renderProof, order: renderOrder, mc: renderMC, sort: renderSort, stype: renderSType, tap: renderTap, clause: renderClause, gaps: renderGaps };
 
   function qLabel(Q) {
     var it = Q.item;
     if (Q.act.type === 'clause') return Q.item.split('|').map(function (p) { return p.replace(/^(IC|DC):/, ''); }).join('');
     if (Q.act.type === 'tap') return tapPlain(it[0]);
     if (Q.act.type === 'gaps') return it[0].replace(/\^/g, '');
-    if (Q.act.type === 'order') return it[0];
+    if (Q.act.type === 'order' || Q.act.type === 'proof') return it[0];
     if (Q.act.hl) return it[0].replace(/\[([^\]]+)\]/, '“$1”');
     if (Q.act.type === 'mc' && /^Which /.test(it[0])) return it[0] + ' (' + it[1] + ')';
     return it[0];
@@ -821,7 +862,7 @@
   }
   function mastered(key) { var b = best(key); return b !== undefined && b >= MASTER; }
   function masteryBadge(key) { return mastered(key) ? ico('nv-mastery', 'mbadge') : ''; }
-  var QUIZZES = [['pos', 'Parts of speech', '#posquiz'], ['punc', 'Punctuation', '#puncquiz'], ['mixups', 'Mix-ups', '#mixquiz'], ['more', 'More grammar rules', '#morequiz'], ['rw', 'Reading and writing words', '#rwquiz'], ['fig', 'Figurative language', '#figquiz'], ['build', 'Build a paragraph', '#build']];
+  var QUIZZES = [['pos', 'Parts of speech', '#posquiz'], ['punc', 'Punctuation', '#puncquiz'], ['mixups', 'Mix-ups', '#mixquiz'], ['more', 'More grammar rules', '#morequiz'], ['rw', 'Reading and writing words', '#rwquiz'], ['fig', 'Figurative language', '#figquiz'], ['build', 'Build a paragraph', '#build'], ['proof', 'Proofread it', '#proof']];
   var HARD = ['trans:punct', 'pron:fix', 'sent:clauses', 'sent:type', 'sent:comma', 'sent:combine', 'sent:runon', 'appo:ess', 'appo:commas', 'appo:dashes'];
   function challengeQs() {
     var pool = [];
@@ -918,7 +959,7 @@
   var STRATFOR = { 'trans:pick': ['both', 'meaning'], 'trans:types': ['meaning', 'clues'], 'trans:punct': ['rule', 'apart'], 'pron:find': ['clues', 'subject'], 'pron:agree': ['subject', 'slow'], 'pron:fix': ['subject', 'rule'], 'pron:read': ['clues', 'slow'],
     'sent:clauses': ['verb', 'clues'], 'sent:type': ['apart', 'verb'], 'sent:conj': ['clues', 'apart'], 'sent:comma': ['rule', 'apart'], 'sent:combine': ['meaning', 'both'], 'sent:runon': ['verb', 'apart'], 'sent:kind': ['rule', 'clues'],
     'appo:appfind': ['clues', 'meaning'], 'appo:appnoun': ['clues', 'subject'], 'appo:ess': ['meaning', 'rule'], 'appo:commas': ['aloud', 'rule'], 'appo:dashes': ['aloud', 'rule'],
-    'pos:pos': ['meaning', 'elim'], 'punc:punc': ['aloud', 'clues'], 'mixups:mix': ['both', 'rule'], 'more:more': ['subject', 'slow'], 'rw:rw': ['clues', 'elim'], 'fig:fig': ['clues', 'elim'], 'rw:build': ['clues', 'apart'] };
+    'pos:pos': ['meaning', 'elim'], 'punc:punc': ['aloud', 'clues'], 'mixups:mix': ['both', 'rule'], 'more:more': ['subject', 'slow'], 'rw:rw': ['clues', 'elim'], 'fig:fig': ['clues', 'elim'], 'rw:build': ['clues', 'apart'], 'proof:proof': ['slow', 'aloud'] };
   function stratFor(Q) { var k = STRATFOR[Q.skill.id + ':' + Q.act.id] || ['elim']; return k[Math.floor(Math.random() * k.length)]; }
   function stratChip(id) { var t = STRAT[id]; return '<div class="strat">' + ico(t[0], 'stimgsm') + '<span><b>Strategy: ' + t[1] + '</b><br>' + t[2] + '</span></div>'; }
   function stratPage() {
@@ -1058,7 +1099,7 @@
   function editPage() {
     var done = store.edit || {};
     page(['#', 'All skills'], '<div class="card"><h2>' + ico('ed-proofread', 'h2img') + 'Check your own writing</h2><p class="lead">Finished an essay or paragraph? Go through these 8 steps. Tick each one off as you do it.</p>' +
-      '<div class="actions"><button class="btn" id="edclr">↺ Start a new piece of writing</button></div></div>' +
+      '<div class="actions"><a class="btn primary" href="#proof">🔍 Practice: Proofread it (5 paragraphs)' + (best('proof') !== undefined ? ' · best ' + best('proof') + '%' : '') + '</a><button class="btn" id="edclr">↺ Start a new piece of writing</button></div></div>' +
       EDIT.map(function (e, i) {
         return '<div class="card edstep' + (done[e[0]] ? ' did' : '') + '"><label class="edtick"><input type="checkbox" data-e="' + e[0] + '"' + (done[e[0]] ? ' checked' : '') + '><span class="ednum">' + (i + 1) + '</span></label>' + ico(e[1], 'edimg') +
           '<div class="edbody"><h3 class="ch">' + e[2] + '</h3>' + sayBtn(e[2] + '. ' + e[3] + ' ' + e[4].join(' '), 'Read') + '<p>' + e[3] + (e[0] === 'spell' ? ' <a href="#mixups">See all the Mix-ups →</a>' : '') + '</p><ul class="small">' + e[4].map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div></div>';
@@ -1187,6 +1228,7 @@
     if (h[0] === 'challenge') { var goC = function () { run(challengeQs(), { mixed: true, noSecond: true, noFollow: true, title: '⛰️ Challenge round', key: 'challenge', back: ['#', 'All skills'], again: goC }); }; return goC(); }
     if (h[0] === 'morequiz') { var goR = function () { run(shuffle(MOREQ).slice(0, 10).map(function (it) { return q(MORESKILL, MOREACT, it); }), { title: '📏 More grammar', key: 'more', back: ['#more', 'More grammar rules'], again: goR }); }; return goR(); }
     if (h[0] === 'rw') return rwPage();
+    if (h[0] === 'proof') { var goP = function () { run(shuffle(PROOFACT.items).slice(0, 5).map(function (it) { return q(PROOFSKILL, PROOFACT, it); }), { title: '🔍 Proofread it', key: 'proof', noFollow: true, back: ['#edit', 'Check your writing'], again: goP }); }; return goP(); }
     if (h[0] === 'build') { var goB = function () { run(shuffle(BUILDACT.items).slice(0, 5).map(function (it) { return q(RWSKILL, BUILDACT, it); }), { title: '🧱 Build a paragraph', key: 'build', noFollow: true, back: ['#rw', 'Reading and writing words'], again: goB }); }; return goB(); }
     if (h[0] === 'fig') return figPage();
     if (h[0] === 'figquiz') { var goF = function () { run(shuffle(FIGACT.items).slice(0, 10).map(function (it) { return q(FIGSKILL, FIGACT, it); }), { title: '🎭 Figurative language', key: 'fig', back: ['#fig', 'Figurative language'], again: goF }); }; return goF(); }
