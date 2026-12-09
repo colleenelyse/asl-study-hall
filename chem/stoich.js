@@ -22,6 +22,35 @@
       hint: 'Read the coefficients: ' + F(e, b) + ' has <b>' + cb + '</b> in front, ' + F(e, a) + ' has <b>' + ca + '</b>. (No number means 1.)',
       why: 'The equation says ' + cb + ' ' + F(e, b) + ' for every ' + ca + ' ' + F(e, a) + '.' };
   }
+  /* moles to moles, acted out: the balanced equation is a recipe. One batch = ca mol of A with cb mol of B. The
+     given moles of A are cut into batches (block heights = moles); each batch brings its own cb mol of B. 8 s loop. */
+  function batchPic(e, a, b, n) {
+    var ca = e.answer[a], cb = e.answer[b], nb = n / ca, nc = Math.ceil(nb - 1e-9), ans = n * cb / ca;
+    var W = 320, H = 250, D = 8, mid = 120, u = 62 / Math.max(ca, cb), gap = 4, cw = Math.min(40, (290 - (nc - 1) * gap) / nc), x0 = W / 2 - (nc * cw + (nc - 1) * gap) / 2, st = Math.min(0.8, 4.2 / nc), h = '';
+    var fA = uni(e.comps[a].f), fB = uni(e.comps[b].f), N = C.fmtNum;
+    function k(t) { return (Math.max(0, Math.min(D, t)) / D).toFixed(4); }
+    function win(a1, b1) { return '<animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="' + [0, a1, a1 + 0.15, b1 - 0.15, b1, D].map(k).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/>'; }
+    var T = ' text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800"';
+    h += '<text x="' + W / 2 + '" y="18" font-size="12.5" fill="#eef0fa"' + T + '>Recipe: 1 batch = ' + ca + ' ' + fA + ' with ' + cb + ' ' + fB + '</text>';
+    h += '<line x1="12" x2="308" y1="' + mid + '" y2="' + mid + '" stroke="#5d6390" stroke-dasharray="3 3"/>';
+    for (var i = 0; i < nc; i++) {
+      var fr = Math.min(1, nb - i), x = x0 + i * (cw + gap), ta = 0.4 + i * st, hA = fr * ca * u, hB = fr * cb * u, yA = mid - 3 - hA, yB = mid + 3;
+      h += '<rect x="' + x.toFixed(1) + '" y="' + yA.toFixed(1) + '" width="' + cw.toFixed(1) + '" height="' + hA.toFixed(1) + '" rx="3" fill="#a685f2" stroke="#14162b" opacity="0">' + win(0.2, D - 0.3) + '</rect>';
+      h += '<rect x="' + x.toFixed(1) + '" y="' + yA.toFixed(1) + '" width="' + cw.toFixed(1) + '" height="' + hA.toFixed(1) + '" rx="3" fill="none" stroke="#f5c537" stroke-width="2.5" opacity="0">' + win(ta, ta + st + 0.1) + '</rect>';
+      h += '<rect x="' + x.toFixed(1) + '" y="' + yB + '" width="' + cw.toFixed(1) + '" rx="3" fill="#3ecf8e" stroke="#14162b" height="0"><animate attributeName="height" values="0;0;' + hB.toFixed(1) + ';' + hB.toFixed(1) + ';0" keyTimes="' + [0, ta, ta + 0.35, D - 0.3, D].map(k).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/></rect>';
+      if (cw >= 18) {
+        if (hA >= 13) h += '<text x="' + (x + cw / 2).toFixed(1) + '" y="' + (yA + hA / 2 + 4).toFixed(1) + '" font-size="11" fill="#14162b"' + T + ' opacity="0">' + win(0.2, D - 0.3) + N(fr * ca) + '</text>';
+        if (hB >= 13) h += '<text x="' + (x + cw / 2).toFixed(1) + '" y="' + (yB + hB / 2 + 4).toFixed(1) + '" font-size="11" fill="#14162b"' + T + ' opacity="0">' + win(ta + 0.35, D - 0.3) + N(fr * cb) + '</text>';
+      }
+      var got = Math.min(nb, i + 1), last = i === nc - 1;
+      h += '<text x="' + W / 2 + '" y="' + (mid + cb * u + 26).toFixed(1) + '" font-size="13" fill="' + (last ? '#3ecf8e' : '#a4aaca') + '"' + T + ' opacity="0">' + win(ta + 0.3, last ? D - 0.3 : ta + st + 0.3) +
+        N(got) + (got === 1 ? ' batch' : ' batches') + ' → ' + N(got * cb) + ' mol ' + fB + '</text>';
+    }
+    h += '<text x="' + W / 2 + '" y="' + (mid - ca * u - 12).toFixed(1) + '" font-size="13" fill="#a685f2"' + T + ' opacity="0">' + win(0.2, D - 0.3) + n + ' mol ' + fA + ' = ' + N(nb) + (nb === 1 ? ' batch' : ' batches') + ' of ' + ca + '</text>';
+    var te = 0.4 + (nc - 1) * st + 0.8;
+    h += '<text x="' + W / 2 + '" y="' + (H - 6) + '" font-size="13.5" fill="#f5c537"' + T + ' opacity="0">' + win(te, D - 0.3) + n + ' × ' + cb + ' ÷ ' + ca + ' = ' + N(ans) + ' mol ' + fB + '</text>';
+    return '<div class="art center"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width:100%;height:auto" role="img" aria-label="Moles cut into recipe batches">' + h + '</svg></div>';
+  }
   /* ---------- moles to moles ---------- */
   function molProb(str, a, b, n) {
     var e = eq(str || C.pick(EQS)); if (a == null) { var p = pair(e); a = p[0]; b = p[1]; }
@@ -34,7 +63,7 @@
           hint: 'Multiply by the ratio with what you WANT on top: ' + n + ' × ' + e.answer[b] + ' ÷ ' + e.answer[a] + '.',
           fb: function (v) { return Math.abs(v - n * e.answer[a] / e.answer[b]) < tolOf(ans) ? 'The ratio is upside down. Put what you want (' + e.comps[b].f + ') on top.' : ''; },
           why: n + ' × ' + e.answer[b] + ' ÷ ' + e.answer[a] + ' = <b>' + C.fmtNum(ans) + ' mol</b>. The mol ' + F(e, a) + ' cancels.' }],
-      done: '<div class="final">' + C.fmtNum(ans) + ' mol ' + F(e, b) + '</div>'
+      done: '<div class="final">' + C.fmtNum(ans) + ' mol ' + F(e, b) + '</div>' + batchPic(e, a, b, n)
     };
   }
   /* ---------- grams to grams ---------- */
