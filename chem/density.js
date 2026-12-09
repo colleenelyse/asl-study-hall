@@ -78,6 +78,34 @@
   }
   var dFb = function (m, V) { return function (v) { return Math.abs(v - V / m) < 0.02 ? 'Upside down! Density = <b>mass ÷ volume</b> (grams on top).' : Math.abs(v - m * V) < 0.5 ? 'You multiplied. Density = mass <b>÷</b> volume.' : ''; }; };
 
+  /* water displacement, acted out (loops): the object drops in, the water climbs from the before line to the after
+     line, the climb is bracketed as the object's volume, then the math builds line by line: after − before, mass,
+     D = m ÷ V and the answer. 9 s loop. */
+  function dispPic(v0, v1, m, d, nm, col) {
+    var W = 320, H = 250, Dur = 9, h = '', top = 26, bot = 226, per = (bot - top) / 50, x0 = 40, x1 = 104, V = v1 - v0;
+    var y = function (v) { return bot - v * per; }, oh = Math.min(y(0) - y(v0) - 6, 14 + V * 2.4);
+    function k(t) { return (Math.max(0, Math.min(Dur, t)) / Dur).toFixed(4); }
+    function an(attr, vals, ts) { return '<animate attributeName="' + attr + '" values="' + vals.join(';') + '" keyTimes="' + ts.map(k).join(';') + '" dur="' + Dur + 's" repeatCount="indefinite"/>'; }
+    function win(a1, b1) { return an('opacity', [0, 0, 1, 1, 0, 0], [0, a1, a1 + 0.2, b1 - 0.2, b1, Dur]); }
+    var T = ' font-family="system-ui,sans-serif" font-weight="800"', f1 = function (x) { return (Math.round(x * 10) / 10).toFixed(1); };
+    h += '<rect x="' + x0 + '" y="' + top + '" width="' + (x1 - x0) + '" height="' + (bot - top) + '" fill="#1e2142" stroke="#a4aaca" stroke-width="2"/>';
+    var tw = [0, 1.6, 2.5, Dur - 0.3, Dur];
+    h += '<rect x="' + (x0 + 1) + '" width="' + (x1 - x0 - 2) + '" fill="#4ab0f5" fill-opacity=".55" y="' + y(v0).toFixed(1) + '" height="' + (bot - y(v0)).toFixed(1) + '">' +
+      an('y', [y(v0), y(v0), y(v1), y(v1), y(v0)].map(function (z) { return z.toFixed(1); }), tw) + an('height', [bot - y(v0), bot - y(v0), bot - y(v1), bot - y(v1), bot - y(v0)].map(function (z) { return z.toFixed(1); }), tw) + '</rect>';
+    h += '<rect x="' + (x0 + 14) + '" width="' + (x1 - x0 - 28) + '" height="' + oh.toFixed(1) + '" rx="4" fill="' + col + '" stroke="#14162b" stroke-width="1.5" y="' + (top - oh - 4).toFixed(1) + '">' +
+      an('y', [top - oh - 4, top - oh - 4, y(v0) - oh * 0.4, bot - oh - 1, bot - oh - 1, top - oh - 4].map(function (z) { return z.toFixed(1); }), [0, 0.4, 1.4, 2.3, Dur - 0.3, Dur]) + an('opacity', [0, 1, 1, 0], [0, 0.3, Dur - 0.3, Dur]) + '</rect>';
+    for (var v = 0; v <= 50; v += 5) { var yy = y(v).toFixed(1); h += '<line x1="' + x0 + '" x2="' + (x0 + (v % 10 ? 7 : 13)) + '" y1="' + yy + '" y2="' + yy + '" stroke="#eef0fa" stroke-width="' + (v % 10 ? 1 : 1.6) + '"/>' + (v % 10 || !v ? '' : '<text x="' + (x0 - 4) + '" y="' + (+yy + 4) + '" text-anchor="end" font-size="10" fill="#a4aaca"' + T + '>' + v + '</text>'); }
+    h += '<text x="' + (x0 + x1) / 2 + '" y="' + (bot + 16) + '" text-anchor="middle" font-size="10" fill="#a4aaca"' + T + '>mL</text>';
+    /* before line (dashed) and the bracket for the rise */
+    h += '<line x1="' + (x0 - 2) + '" x2="' + (x1 + 4) + '" y1="' + y(v0).toFixed(1) + '" y2="' + y(v0).toFixed(1) + '" stroke="#f5c537" stroke-width="1.5" stroke-dasharray="4 3" opacity="0">' + win(0.5, Dur - 0.3) + '</line>' +
+      '<path d="M' + (x1 + 6) + ' ' + y(v0).toFixed(1) + ' h6 V' + y(v1).toFixed(1) + ' h-6" fill="none" stroke="#f5c537" stroke-width="2" opacity="0">' + win(3.2, Dur - 0.3) + '</path>' +
+      '<text x="' + (x1 + 16) + '" y="' + ((y(v0) + y(v1)) / 2 + 4).toFixed(1) + '" font-size="11" fill="#f5c537"' + T + ' opacity="0">' + win(3.2, Dur - 0.3) + '+' + V + '</text>';
+    var lines = [[0.6, 'Before: ' + v0 + ' mL', '#a4aaca'], [2.6, 'After: ' + v1 + ' mL', '#a4aaca'], [3.4, 'Volume = ' + v1 + ' − ' + v0 + ' = ' + V + ' mL', '#f5c537'], [4.3, 'Mass = ' + f1(m) + ' g', '#eef0fa'],
+      [5.2, 'D = ' + f1(m) + ' ÷ ' + V, '#eef0fa'], [6.0, '= ' + d.toFixed(2) + ' g/mL', '#3ecf8e'], [6.6, '→ ' + nm, '#3ecf8e']];
+    lines.forEach(function (L, i) { h += '<text x="150" y="' + (60 + i * 24) + '" font-size="' + (i > 4 ? 14 : 12.5) + '" fill="' + L[2] + '"' + T + ' opacity="0">' + win(L[0], Dur - 0.3) + L[1] + '</text>'; });
+    h += '<text x="' + W / 2 + '" y="16" text-anchor="middle" font-size="12.5" fill="#eef0fa"' + T + '>The water rises by the object’s volume</text>';
+    return '<div class="art center"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width:100%;height:auto" role="img" aria-label="Water displacement: the water rises by the object’s volume">' + h + '</svg></div>';
+  }
   /* ---------- problems ---------- */
   function displacement(sub) {
     sub = sub || C.pick(SUB);
@@ -95,7 +123,7 @@
         { type: 'num', label: 'Density:', q: 'What is its <b>density</b>? (Round to 2 decimal places.)', unit: 'g/mL', ans: d, tol: 0.015 + d * 0.005, hint: 'Density = mass ÷ volume = ' + f1(m) + ' ÷ ' + V + '.', fb: dFb(m, V),
           why: 'D = m ÷ V = ' + f1(m) + ' g ÷ ' + V + ' mL = <b>' + r2(d).toFixed(2) + ' g/mL</b>.' },
         idStep(sub, d), floatStep(d, sub[2])],
-      done: '<div class="final">' + sub[0] + ': ' + r2(d).toFixed(2) + ' g/mL</div>'
+      done: '<div class="final">' + sub[0] + ': ' + r2(d).toFixed(2) + ' g/mL</div>' + dispPic(v0, v1, m, r2(d), sub[0], sub[2])
     };
   }
   function blockProb(sub) {
@@ -110,7 +138,7 @@
         { type: 'num', label: 'Density:', q: 'What is its <b>density</b>? (Round to 2 decimal places.)', unit: 'g/cm³', ans: d, tol: 0.015 + d * 0.005, hint: 'Density = mass ÷ volume.', fb: dFb(m, V),
           why: 'D = ' + f1(m) + ' g ÷ ' + V + ' cm³ = <b>' + r2(d).toFixed(2) + ' g/cm³</b>.' },
         floatStep(d, sub[2])],
-      done: '<div class="final">' + r2(d).toFixed(2) + ' g/cm³' + (d < 1 ? ': it floats! (' + sub[0] + ')' : ' (' + sub[0] + ')') + '</div>'
+      done: '<div class="final">' + r2(d).toFixed(2) + ' g/cm³' + (d < 1 ? ': it floats! (' + sub[0] + ')' : ' (' + sub[0] + ')') + '</div>' + cubesPic('D', r2(d), V, m, sub[0], sub[2])
     };
   }
   /* density word problems, acted out: the piece is cut into 1 cm³ cubes, and each cube weighs D grams (that is what
