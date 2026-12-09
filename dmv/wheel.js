@@ -136,7 +136,7 @@
       '.btw .shield img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.btw .shield .pc{position:absolute;height:auto;inset:auto}' +
       '.btw .glow{position:absolute;inset:0;pointer-events:none}.btw .mir{position:absolute;left:36%;top:2%;width:28%;aspect-ratio:3/1;border-radius:10px;overflow:hidden;border:3px solid #222;background:linear-gradient(#9fb6c9,#5d7489)}' +
       '.btw .mir img{position:absolute;left:30%;top:8%;width:40%;height:auto}.btw .hud{position:absolute;left:3%;top:4%;background:#000b;color:#fff;font-weight:800;padding:6px 10px;border-radius:9px;font-size:15px}' +
-      '.btw .sit{font-size:18px;font-weight:700;margin:10px 2px}.btw .dash{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin-top:8px}' +
+      '.btw .wwyd{position:absolute;right:3%;top:4%;background:var(--purple);color:#140c2e;font-weight:900;padding:6px 12px;border-radius:999px;font-size:15px}.btw .tapnow{background:var(--warnbg);color:var(--warnink);border-radius:10px;padding:8px 12px;font-weight:700;margin:0 0 4px}.btw .howto li{margin:6px 0}.btw .sit{font-size:18px;font-weight:700;margin:10px 2px}.btw .dash{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin-top:8px}' +
       '.btw .ct{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:6px;text-align:center;color:var(--ink);font-weight:700;font-size:13px}' +
       '.btw .ct.wide{grid-column:span 2}.btw .ct img{height:58px;width:auto;display:block;margin:2px auto 4px}.btw .ct .r{display:flex;gap:4px;justify-content:center}.btw .ct button{min-width:36px;padding:6px 8px}' +
       '.btw button.ct{cursor:pointer}.btw .ct.on{border-color:var(--green);background:var(--goodbg)}.btw .ct.hint,.btw button.hint{outline:3px solid var(--yellow);outline-offset:2px;animation:btwp 1s infinite}' +
@@ -162,17 +162,18 @@
     function round(R) {
       var st = { speed: 0, gear: 'D', belt: true, lights: 'off', wipers: 'off', haz: false, sig: '', wheel: 0, pb: false, gasN: 0, brakeN: 0, door: false, phoneMoving: false, phoneStopped: false, parkMoving: false, dist: R.dist || 0, sigAt: -1 }, L = [], hinted = false, text = R.text, checks = R.checks;
       Object.keys(R.start || {}).forEach(function (x) { st[x] = R.start[x]; });
-      if (R.hill) { var hl = HILLS[Math.floor(Math.random() * HILLS.length)]; text = hl[0] + ' Finish parking.'; checks = [
+      var scene = R.scene;
+      if (R.hill) { var hl = HILLS[Math.floor(Math.random() * HILLS.length)]; text = hl[0] + ' Finish parking.'; if (hl[1] < 0) scene = 'pov/steep-hill-uphill-curb'; checks = [
         [function (s) { return s.gear === 'P'; }, 'Shifted into Park', 'Put the car in park and set the parking brake if needed.'],
         [function (s) { return hl[1] > 0 ? s.wheel > 0 : s.wheel < 0; }, hl[2], hl[3]]]; }
       var ref = lesson(R.ref[0], R.ref[1]), night = R.night;
       main.innerHTML = '<div class="card btw"><div class="top"><span>🚘 Behind the Wheel · ' + (k + 1) + ' of ' + deck.length + '</span></div>' +
-        '<div class="shield' + (R.shake ? ' shake' : '') + '"><img src="' + V + R.scene + '.jpg" alt="">' + (R.over || []).map(function (o) { return '<img src="' + V + 'overlays-' + o + '.png" alt="">'; }).join('') +
+        '<div class="shield' + (R.shake ? ' shake' : '') + '"><img src="' + V + scene + '.jpg" alt="">' + (R.over || []).map(function (o) { return '<img src="' + V + 'overlays-' + o + '.png" alt="">'; }).join('') +
         (R.pieces || []).map(function (p) { return '<img class="pc" src="' + H + p[0] + '.png" alt="" style="left:' + p[1] + '%;top:' + p[2] + '%;width:' + p[3] + '%">'; }).join('') +
         '<div class="glow" id="bgl"></div><img id="bwp" src="' + V + 'wipers-wiper-00.png" alt="" style="opacity:0">' +
         (R.mirror ? '<div class="mir"><img src="' + H + R.mirror + '.png" alt="Police car with flashing lights in the mirror"></div>' : '') +
-        (R.dist ? '<div class="hud" id="bds"></div>' : '') + '</div>' +
-        '<div class="sit">' + esc(text) + '</div>' +
+        (R.dist ? '<div class="hud" id="bds"></div>' : '') + '<div class="wwyd">What would you do?</div></div>' +
+        '<div class="sit">' + esc(text) + '</div><div class="tapnow">👇 What do you do? Tap the controls, then tap <b>Done</b>.</div>' +
         '<div class="ind" id="bind"></div><div class="dash" id="bdash"></div>' +
         '<div class="row" style="margin-top:12px"><button class="btn" id="bhint">💡 Show me</button><span class="grow"></span><button class="btn main" id="bdone">Done ✓</button></div>' +
         '<p class="small mute">📖 <a href="' + ref.href + '">' + esc(ref.title) + '</a> ' + esc(ref.page) + '</p></div>';
@@ -205,7 +206,7 @@
           ctl('pb', 'Parking brake', 'parking-brake-button-' + (st.pb ? 'engaged' : 'released'), b('pb', st.pb ? 'Release' : 'Set', 'Parking brake'), st.pb) +
           ctl('belt', 'Seat belt', 'seatbelt-' + (st.belt ? 'buckled' : 'unbuckled'), b('belt', st.belt ? 'Unbuckle' : 'Buckle', 'Seat belt'), st.belt) +
           '<div class="ct" data-k="look"><div style="font-size:34px;line-height:58px">👀</div>Look over shoulder<div class="r">' + b('lookL', '◀', 'Look over your left shoulder') + b('lookR', '▶', 'Look over your right shoulder') + '</div></div>' +
-          '<div class="ct" data-k="phone"><div class="' + (R.ring && !st.answered ? 'ring' : '') + '" style="font-size:34px;line-height:58px">📱</div>Phone' + (R.ring && !st.answered ? ' (ringing)' : '') + '<div class="r">' + b('phone', 'Pick up', 'Pick up the phone') + '</div></div>' +
+          '<div class="ct" data-k="phone"><img class="' + (R.ring && !st.answered ? 'ring' : '') + '" src="' + V + 'pov/phone-closeup.jpg" alt="Phone in the cup holder" style="border-radius:8px;width:66px;height:58px;object-fit:cover">Phone' + (R.ring && !st.answered ? ' (ringing)' : '') + '<div class="r">' + b('phone', 'Pick up', 'Pick up the phone') + '</div></div>' +
           '<div class="ct" data-k="door"><div style="font-size:34px;line-height:58px">🚪</div>Door<div class="r">' + b('door', 'Get out', 'Open the door and get out') + '</div></div>';
         if (hinted) R.hint.forEach(function (h) { var key = h.replace(/[LR]$/, '').replace(/^l-.*/, 'lights').replace(/^w-.*/, 'wipers'), el = dash.querySelector('[data-k="' + key + '"]'); if (el) el.classList.add('hint'); var bt = dash.querySelector('[data-a="' + h + '"]'); if (bt) bt.classList.add('hint'); });
         var g = main.querySelector('#bgl'), lit = R.deadLights ? 'off' : st.lights, glow = '';
@@ -251,7 +252,13 @@
       };
       draw();
     }
-    next();
+    if (only) { next(); return; }
+    main.innerHTML = '<div class="card btw"><h2>🚘 Behind the Wheel</h2>' +
+      '<p><b>This is not a driving game.</b> Each round shows you a situation through the windshield. You show what a safe driver <b>does</b> by tapping the car’s controls.</p>' +
+      '<ol class="howto"><li>👀 Read what is happening.</li><li>👆 Tap every control you would use (lights, wipers, signal, brake…). Some rounds need two or three.</li><li>✅ Tap <b>Done</b> to check. Each step gets a ✓ or ✗ with the rule.</li></ol>' +
+      '<p class="small mute">No timer. Stuck? <b>💡 Show me</b> lights up the right controls (that round won’t count).</p>' +
+      '<div class="row"><button class="btn main" id="bgo">Start</button><a class="btn" href="#/">🏠 Course</a></div></div>';
+    main.querySelector('#bgo').onclick = next;
   }
   window.WHEEL = { play: play, rounds: ROUNDS };
 })();
