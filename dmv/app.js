@@ -97,11 +97,12 @@
       (D.units.length ? D.units.map(function (u) {
         var st = ustate(u.id), b = (S.units[u.id] || {}).best;
         return '<div class="unit"><div class="t"><span class="ic">' + esc(u.icon || '📘') + '</span><span>' + esc(u.title) + '</span></div><div>' + chip(st) + (b != null ? ' <span class="small mute">Best quiz: ' + b + '%</span>' : '') + '</div>' +
-          '<div class="row"><a class="btn sm ' + (st === 'new' ? 'main' : '') + '" href="#/u/' + u.id + '">📖 ' + (st === 'new' ? 'Start' : 'Lesson') + '</a><a class="btn sm" href="#/quiz/' + u.id + '">✏️ Quiz</a></div></div>';
+          '<div class="row"><a class="btn sm ' + (st === 'new' ? 'main' : '') + '" href="#/u/' + u.id + '">📖 ' + (st === 'new' ? 'Start' : 'Lesson') + '</a><a class="btn sm" href="#/quiz/' + u.id + '">✏️ Quiz</a>' + (pod(u.id) ? '<a class="btn sm" href="#/listen/' + u.id + '" title="Podcast episode">🎧</a>' : '') + '</div></div>';
       }).join('') : '<p class="mute">The lessons are being written.</p>') + '</div></div>';
 
     var T = function (href, icon, t, d) { return '<a class="tool" href="' + href + '" style="text-decoration:none"><b>' + icon + ' ' + t + '</b><span>' + d + '</span></a>'; };
     h += '<div class="card"><h2>🎯 Practice</h2><div class="tools">' +
+      (pods().length ? T('#/listen', '🎧', 'Permit Ready podcast', 'Two hosts talk through each unit (not while you drive!)') : '') +
       T('#/test', '📝', 'Practice test', '35 questions, just like the real one') +
       T('#/review', '🔁', 'Smart review', 'Questions you missed come back until you know them') +
       T('#/shapes', '🔷', 'Sign shapes & colors', 'Learn these first: a sign’s shape tells you a lot') +
@@ -206,6 +207,7 @@
     }
     var s = scr[n];
     main.innerHTML = '<div class="card screen"><div class="top"><span>' + esc(u.icon || '') + ' ' + esc(u.title) + ' · ' + (n + 1) + ' of ' + last + '</span>' + spk('lsn') + '</div>' +
+      (n === 0 && pod(uid) ? '<a class="btn sm noprint" style="float:right;margin:0 0 6px 8px" href="#/listen/' + uid + '">🎧 Listen to this unit</a>' : '') +
       '<div id="lsn">' + (n === 0 && u.intro ? '<p class="mute">' + esc(u.intro) + '</p>' : '') + '<h2>' + esc(s.title) + '</h2>' + visual(s.visual) + '<div class="body">' + md(s.body) + '</div>' +
       (s.remember ? '<div class="remember">🧠 Remember: ' + esc(s.remember) + '</div>' : '') + '</div>' +
       (s.page ? '<div class="src">📖 Rules of the Road, page ' + esc(s.page) + '</div>' : '') +
@@ -421,11 +423,36 @@
     document.getElementById('nm').oninput = function () { S.name = this.value; save(); document.getElementById('cn').textContent = this.value || ' '; };
   }
 
+  // ---------- podcast (shared player ../podcast/player.js; episodes in podcast.js; approved ones only, ?preview=1 shows drafts) ----------
+  var POD = window.PERMIT_POD || { episodes: [] }, PREVIEW = /[?&]preview=1/.test(location.search), podNow = null;
+  function pods() { return (POD.episodes || []).filter(function (e) { return (e.status === 'approved' && e.audio) || PREVIEW; }); }
+  function pod(uid) { return pods().filter(function (e) { return e.unit === uid; })[0]; }
+  function podEp(e) { return { id: e.unit, title: 'Episode ' + e.episode + ': ' + e.title, sub: e.summary, audio: e.audio, minutes: e.minutes, draft: e.status !== 'approved', hosts: POD.hosts, lines: e.lines }; }
+  function listen(uid) {
+    var e = uid && pod(uid);
+    if (!e) {
+      main.innerHTML = '<div class="card"><h2>🎧 Permit Ready: the podcast</h2><p>Two hosts talk through each unit of the course: what the rules are, why they matter, and a say-it-out-loud quiz at the end. Every episode has the full transcript under it.</p>' +
+        '<p class="remember" style="background:var(--badbg);color:var(--badink)">🚫 Never listen while you’re the one driving, even with your permit. Listen at home, on the bus, or as a passenger.</p></div>' +
+        '<div class="card"><div class="grid">' + pods().map(function (x) {
+          var pr = window.Podcast && Podcast.progress('aslcool-permit-pod', x.unit), u = U[x.unit] || {};
+          return '<div class="unit"><div class="t"><span class="ic">' + esc(u.icon || '🎧') + '</span><span>' + x.episode + '. ' + esc(x.title) + '</span></div><div class="small mute">' + esc(x.summary || '') + '</div>' +
+            '<div>' + (x.status !== 'approved' ? '<span class="chip learn">Draft</span> ' : '') + (pr && pr.done ? '<span class="chip done">✓ Listened</span>' : pr && pr.at ? '<span class="chip learn">Started</span>' : '') + (x.minutes ? ' <span class="small mute">' + x.minutes + ' min</span>' : '') + '</div>' +
+            '<div class="row"><a class="btn sm main" href="#/listen/' + x.unit + '">🎧 Listen</a></div></div>';
+        }).join('') + '</div></div>';
+      return;
+    }
+    var u = U[uid] || {};
+    main.innerHTML = '<div id="podbox"></div><div class="card"><div class="row"><a class="btn" href="#/listen">🎧 All episodes</a><span class="grow"></span><a class="btn" href="#/u/' + uid + '">📖 Read the lesson</a><a class="btn main" href="#/quiz/' + uid + '">✏️ ' + esc(u.title || '') + ' quiz</a></div></div>';
+    if (window.Podcast) podNow = Podcast.mount(document.getElementById('podbox'), podEp(e), { key: 'aslcool-permit-pod', safety: 'drive' });
+  }
+
   // ---------- router ----------
   function route() {
     var h = location.hash.replace(/\?.*$/, ''), m;
+    if (podNow) { podNow.stop(); podNow = null; }
     document.getElementById('homeBtn').style.visibility = (h === '' || h === '#/' || h === '#') ? 'hidden' : 'visible';
     if ((m = /^#\/u\/([\w-]+)(?:\/(\d+))?/.exec(h))) return lesson(m[1], +(m[2] || 0));
+    if ((m = /^#\/listen(?:\/([\w-]+))?/.exec(h))) return listen(m[1]);
     if ((m = /^#\/quiz\/([\w-]+)/.exec(h))) return quiz(m[1]);
     var pages = { '#/test': test, '#/review': review, '#/numbers': numbers, '#/shapes': shapes, '#/who': who, '#/signs': signLib, '#/teen': teen, '#/log': logPage, '#/bring': bring, '#/ready': ready };
     (pages[h] || home)(); window.scrollTo(0, 0);

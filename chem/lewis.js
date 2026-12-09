@@ -92,6 +92,40 @@
     h += arr;
     return '<svg class="lewis" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="' + shape + ' shape">' + h + '</svg>';
   }
+  /* VSEPR, acted out: the electron groups (bonded atoms and lone-pair clouds) start bunched on one side, then push
+     each other apart to their final spots. Same layout as model(). Groups never pass through each other. */
+  function pushPic(m, shape) {
+    var W = 260, H = 236, cx = 130, cy = 104, L = 62, D = 6.5, g = [];
+    function add(a, s, lone) { g.push({ a: a, s: s || 1, lone: lone }); }
+    if (shape === 'Linear') { add(0); add(180); }
+    else if (shape === 'Bent') { add(38); add(142); add(-45, 0.62, 1); add(-135, 0.62, 1); }
+    else if (shape === 'Trigonal planar') { add(-90); add(30); add(150); }
+    else if (shape === 'Trigonal pyramidal') { add(140, 0.95); add(40, 0.95); add(90, 0.75); add(-90, 0.6, 1); }
+    else { add(-90); add(150, 0.95); add(30, 0.95); add(84, 0.8); }
+    var outer = m[3].map(function (o) { return o[0]; }), bi = 0;
+    g.forEach(function (q) { if (!q.lone) q.sym = outer[bi++]; q.rel = ((q.a + 90) % 360 + 360) % 360; q.sg = q.rel <= 180 ? q.rel : q.rel - 360; });
+    var ord = g.slice().sort(function (a, b) { return a.sg - b.sg; });
+    ord.forEach(function (q, i) { q.a0 = -90 + (i - (g.length - 1) / 2) * 34; q.a1 = -90 + q.sg; });
+    function k(t) { return (t / D).toFixed(3); }
+    var kt = [0, 1.0, 2.6, 5.6, D].map(k).join(';'), spl = 'calcMode="spline" keySplines="0 0 1 1;.4 0 .2 1;0 0 1 1;.4 0 .6 1"';
+    function rot(a0, a1, x, y) { return '<animateTransform attributeName="transform" type="rotate" values="' + [a0, a0, a1, a1, a0].map(function (a) { return a.toFixed(1) + ' ' + x + ' ' + y; }).join(';') + '" keyTimes="' + kt + '" ' + spl + ' dur="' + D + 's" repeatCount="indefinite"/>'; }
+    function grp(q) {
+      var len = L * q.s, bx = cx + len, inner;
+      if (q.lone) inner = '<ellipse cx="' + (cx + L * 0.62) + '" cy="' + cy + '" rx="23" ry="15" fill="rgba(245,197,55,.28)" stroke="#f5c537" stroke-dasharray="3 3"/>' +
+        '<circle cx="' + (cx + L * 0.62 + 6) + '" cy="' + (cy - 4) + '" r="3" fill="#f5c537"/><circle cx="' + (cx + L * 0.62 + 6) + '" cy="' + (cy + 4) + '" r="3" fill="#f5c537"/>';
+      else inner = '<line x1="' + cx + '" y1="' + cy + '" x2="' + bx + '" y2="' + cy + '" stroke="#c7cbe6" stroke-width="6" stroke-linecap="round"/>' +
+        '<g transform="rotate(' + (-q.a0) + ' ' + bx + ' ' + cy + ')">' + rot(-q.a0, -q.a1, bx, cy) + C.ball(q.sym, bx, cy, q.sym === 'H' ? 13 : 18, true) + '</g>';
+      return '<g transform="rotate(' + q.a0 + ' ' + cx + ' ' + cy + ')">' + rot(q.a0, q.a1, cx, cy) + inner + '</g>';
+    }
+    var front = g.filter(function (q) { return !q.lone && (q.a === 84 || q.a === 90); })[0], h = '';
+    g.forEach(function (q) { if (q !== front) h += grp(q); });
+    h += C.ball(m[2], cx, cy, 22, true);
+    if (front) h += grp(front);
+    var lp = g.filter(function (q) { return q.lone; }).length;
+    h += '<text x="' + cx + '" y="' + (H - 22) + '" text-anchor="middle" font-size="11.5" fill="#cfd3ea" font-family="system-ui,sans-serif">' + (lp ? 'Groups (yellow clouds = lone pairs) push apart' : 'Electron groups push as far apart as they can') + '</text>' +
+      '<text x="' + cx + '" y="' + (H - 5) + '" text-anchor="middle" font-size="12.5" font-weight="800" fill="#f5c537" font-family="system-ui,sans-serif">→ ' + shape.toLowerCase() + ', ' + ANGLE[shape] + '</text>';
+    return '<div class="art center"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width:100%;height:auto" role="img" aria-label="Electron groups spreading out into a ' + shape + ' shape">' + h + '</svg></div>';
+  }
   var uid = 0;
   function prob(m) {
     var I = info(m), id = 'lw' + (++uid), lpWord = function (k) { return k + ' lone pair' + (k === 1 ? '' : 's'); };
@@ -123,7 +157,7 @@
         { type: 'choice', label: 'Shape:', q: 'Electron groups push as far apart as they can. What is the <b>shape</b>?', cols: 2,
           opts: C.opts(I.shape, SHAPES.filter(function (s) { return s !== I.shape; }).map(function (s) { return { h: s, fb: s === 'Tetrahedral' && m[4] ? 'Lone pairs push, but you can’t see them. Name the shape by the ATOMS only.' : 'Use the chart: groups and lone pairs.' }; })),
           hint: '2 groups → linear. 3 groups → trigonal planar. 4 groups: 0 lone pairs → tetrahedral, 1 → trigonal pyramidal, 2 → bent.',
-          why: (I.n + m[4]) + ' groups with ' + lpWord(m[4]) + ' → <b>' + I.shape.toLowerCase() + '</b> (' + ANGLE[I.shape] + ').', after: function () { var el = document.getElementById(id); if (el) el.innerHTML += '<div>' + model(m, I.shape) + '</div>'; } },
+          why: (I.n + m[4]) + ' groups with ' + lpWord(m[4]) + ' → <b>' + I.shape.toLowerCase() + '</b> (' + ANGLE[I.shape] + ').' + pushPic(m, I.shape), after: function () { var el = document.getElementById(id); if (el) el.innerHTML += '<div>' + model(m, I.shape) + '</div>'; } },
         { type: 'choice', label: 'Polarity:', q: 'Is the molecule <b>polar</b> or <b>nonpolar</b>?', cols: 2,
           opts: C.opts(I.polar ? 'Polar' : 'Nonpolar', [{ h: I.polar ? 'Nonpolar' : 'Polar', fb: I.polar ? 'Is it perfectly balanced? Look for lone pairs on the center, or different outer atoms.' : 'Every pull is the same and evenly spaced, so the pulls cancel.' }]),
           hint: 'Nonpolar: no lone pairs on the center AND all outer atoms the same (the pulls cancel). Otherwise, polar.',
