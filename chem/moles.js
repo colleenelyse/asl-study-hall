@@ -340,6 +340,39 @@
     ['HO', 'H2O2', 'hydrogen peroxide'], ['C2H6O', null, 'ethanol'], ['K2O', null, 'potassium oxide'], ['SO3', null, 'sulfur trioxide'], ['CH4', null, 'methane'], ['C2H5', 'C4H10', 'butane'],
     ['CaCl2', null, 'calcium chloride'], ['C3H4', 'C9H12', 'trimethylbenzene'], ['Cr2O3', null, 'chromium(III) oxide'], ['NH2', 'N2H4', 'hydrazine']];
   function build(order, cnt) { return order.map(function (e, i) { return e + (cnt[i] === 1 ? '' : cnt[i]); }).join(''); }
+  /* "percent to mass, mass to mole, divide by small, multiply till whole", acted out as bars: grams (out of 100 g) →
+     moles (÷ atomic mass) → ratio (÷ smallest; gridlines at 1, 2, 3 …) → × to whole (the bars land exactly on the
+     gridlines) → the formula. 10 s loop. */
+  function empPic(order, pc, mol, rat, cnt, mult, right) {
+    var W = 320, H = 246, D = 10, base = 186, top = 64, hmax = base - top, n = order.length, cw = 62, gap = 26, x0 = W / 2 - (n * cw + (n - 1) * gap) / 2, h = '';
+    function k(t) { return (Math.max(0, Math.min(D, t)) / D).toFixed(4); }
+    function an(attr, vals, ts) { return '<animate attributeName="' + attr + '" values="' + vals.map(function (v) { return typeof v === 'number' ? v.toFixed(1) : v; }).join(';') + '" keyTimes="' + ts.map(k).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/>'; }
+    function win(a, b) { return an('opacity', [0, 0, 1, 1, 0, 0], [0, a, a + 0.2, b - 0.2, b, D]); }
+    var T = mult > 1 ? [0.3, 1.4, 2.4, 3.4, 4.4, 5.4, 6.4, 7.3] : [0.3, 1.4, 2.4, 3.4, 4.4, 5.4, 5.4, 6.3];
+    var u = hmax / Math.max.apply(null, cnt), gM = Math.max.apply(null, pc), mM = Math.max.apply(null, mol);
+    var COLS = ['#4ab0f5', '#f2668b', '#4ade80'];
+    /* gridlines at whole numbers, from the ratio stage on */
+    for (var g = 1; g <= Math.max.apply(null, cnt); g++) {
+      var gy = base - g * u;
+      h += '<g opacity="0">' + an('opacity', [0, 0, 1, 1, 0, 0], [0, T[4], T[4] + 0.3, D - 0.4, D - 0.3, D]) + '<line x1="' + (x0 - 22) + '" x2="' + (x0 + n * cw + (n - 1) * gap + 4) + '" y1="' + gy.toFixed(1) + '" y2="' + gy.toFixed(1) + '" stroke="#5d6390" stroke-dasharray="3 3"/>' +
+        '<text x="' + (x0 - 26) + '" y="' + (gy + 4).toFixed(1) + '" text-anchor="end" font-size="10" fill="#a4aaca" font-family="system-ui,sans-serif">' + g + '</text></g>';
+    }
+    order.forEach(function (e, i) {
+      var x = x0 + i * (cw + gap), hs = [pc[i] / gM * hmax, mol[i] / mM * hmax, rat[i] * u, cnt[i] * u];
+      var HV = [0, hs[0], hs[0], hs[1], hs[1], hs[2], hs[2], hs[3], hs[3], 0], TV = [0, T[0], T[1], T[1] + 0.6, T[3], T[3] + 0.6, T[5], T[5] + 0.6, D - 0.4, D];
+      if (mult === 1) { HV = [0, hs[0], hs[0], hs[1], hs[1], hs[2], hs[2], 0]; TV = [0, T[0], T[1], T[1] + 0.6, T[3], T[3] + 0.6, D - 0.4, D]; }
+      h += '<rect x="' + x + '" width="' + cw + '" rx="4" fill="' + COLS[i] + '" fill-opacity=".85" y="' + base + '" height="0">' + an('height', HV, TV) + an('y', HV.map(function (v) { return base - v; }), TV) + '</rect>' +
+        '<text x="' + (x + cw / 2) + '" y="' + (base + 18) + '" text-anchor="middle" font-size="15" font-weight="800" fill="#eef0fa" font-family="system-ui,sans-serif">' + e + '</text>';
+      var labs = [[pc[i] + ' g', hs[0], T[0] + 0.2, T[1] + 0.2], [sig(mol[i]) + ' mol', hs[1], T[1] + 0.6, T[3] + 0.2], [rat[i].toFixed(2), hs[2], T[3] + 0.6, mult > 1 ? T[5] + 0.2 : D - 0.4]];
+      if (mult > 1) labs.push([String(cnt[i]), hs[3], T[5] + 0.6, D - 0.4]);
+      labs.forEach(function (L) { h += '<text x="' + (x + cw / 2) + '" y="' + (base - L[1] - 6).toFixed(1) + '" text-anchor="middle" font-size="12.5" font-weight="800" fill="#f5c537" font-family="system-ui,sans-serif" opacity="0">' + win(L[2], L[3]) + L[0] + '</text>'; });
+    });
+    var caps = [['Pretend you have 100 g: % → grams', T[0], T[1] + 0.3], ['÷ each atomic mass → moles', T[1] + 0.3, T[3] + 0.3], ['÷ the smallest → ratio', T[3] + 0.3, mult > 1 ? T[5] + 0.3 : T[7]]];
+    if (mult > 1) caps.push(['× ' + mult + ' → every bar lands on a whole number', T[5] + 0.3, T[7]]);
+    caps.forEach(function (c) { h += '<text x="' + W / 2 + '" y="22" text-anchor="middle" font-size="12.5" font-weight="800" fill="#eef0fa" font-family="system-ui,sans-serif" opacity="0">' + win(c[1], c[2]) + c[0] + '</text>'; });
+    h += '<text x="' + W / 2 + '" y="' + (H - 8) + '" text-anchor="middle" font-size="18" font-weight="800" fill="#f5c537" font-family="system-ui,sans-serif" opacity="0">' + an('opacity', [0, 0, 1, 1, 0, 0], [0, T[7], T[7] + 0.3, D - 0.4, D - 0.3, D]) + right.replace(/\d/g, function (d) { return '₀₁₂₃₄₅₆₇₈₉'[d]; }) + '</text>';
+    return '<div class="art center"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width:100%;height:auto" role="img" aria-label="Percent to empirical formula, as bars">' + h + '</svg></div>';
+  }
   function empProb(x) {
     x = x || C.pick(EMP);
     var p = C.parseFormula(x[0]), order = p.order, M = mm(x[0]);
@@ -381,7 +414,7 @@
       intro: '<p class="given-line">A compound is ' + order.map(function (e, i) { return '<b>' + pc[i] + '% ' + C.ptBy[e].n.toLowerCase() + '</b>'; }).join(' and ').replace(/ and (?=.* and )/g, ', ') + ' by mass.' + (mf ? ' Its molar mass is <b>' + f2(mm(mf)) + ' g/mol</b>.' : '') + ' Find the <b>empirical formula</b>' + (mf ? ' and the <b>molecular formula</b>' : '') + '.</p><div class="art center">' + bar + '</div>' +
         '<div class="bridge"><span class="bx on">% → g</span><span class="barrow">÷ atomic mass</span><span class="bx">mol</span><span class="barrow">÷ smallest</span><span class="bx">ratio</span><span class="barrow">× to whole</span><span class="bx">formula</span></div>',
       steps: steps,
-      done: '<div class="final">Empirical: ' + C.fmt(right) + (mf ? ' · Molecular: ' + C.fmt(mf) : '') + '</div><p class="labnote">This is ' + x[2] + '. "Percent to mass, mass to mole, divide by small, multiply till whole."</p>'
+      done: '<div class="final">Empirical: ' + C.fmt(right) + (mf ? ' · Molecular: ' + C.fmt(mf) : '') + '</div><p class="labnote">This is ' + x[2] + '. "Percent to mass, mass to mole, divide by small, multiply till whole."</p>' + empPic(order, pc, mol, rat, cnt, mult, right)
     };
   }
   var MODE_KEY = 'aslcool-chem-moles', mode = 'mix'; try { mode = localStorage.getItem(MODE_KEY) || 'mix'; } catch (e) {}
