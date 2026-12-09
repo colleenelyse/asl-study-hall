@@ -78,10 +78,20 @@
     return P.done(ROT[from]);
   }
 
+  // straight road: drive north in lane x = 170, pull onto the right shoulder (x = 201) between y1 and y2, then back
+  function pullOver(from, y0, y1, y2) {
+    return new Path().at(170, y0).line(170, y1 + 34).quad(170, y1 + 12, 186, y1 - 2).quad(201, y1 - 14, 201, y1 - 34).line(201, y2).mark('stop')
+      .quad(201, y2 - 22, 185, y2 - 34).quad(170, y2 - 46, 170, y2 - 68).line(170, -60).mark('end').done(ROT[from]);
+  }
+  function straight(from, y0) { return new Path().at(170, y0 == null ? 345 : y0).line(170, -60).mark('end').done(ROT[from]); }
+
   // ---------- car timelines ----------
   var V = 78;                                                   // ordinary speed, pixels a second
   function ease(k, f) { return k === 'out' ? 1 - (1 - f) * (1 - f) : k === 'in' ? f * f : k === 'io' ? f * f * (3 - 2 * f) : f; }
-  function Car(id, color, path, start) { this.id = id; this.color = color; this.path = path; this.k = [[start || 0, 0, '']]; this.sig = []; }
+  function Car(id, color, path, start, o) {
+    o = o || {}; this.id = id; this.color = color; this.path = path; this.k = [[start || 0, 0, '']]; this.sig = [];
+    this.art = o.art; this.w = o.w || 22; this.h = o.h || 37; this.lights = o.lights; this.label = o.label == null ? id : o.label;   // o.art = a piece in anim/, o.lights = flashing red/blue + siren
+  }
   Car.prototype.t = function () { return this.k[this.k.length - 1][0]; };
   Car.prototype.d = function () { return this.k[this.k.length - 1][1]; };
   Car.prototype.go = function (to, how, v) {                    // to = mark name or 'end'
@@ -121,7 +131,10 @@
   function dashes(x1, y1, x2, y2) { return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + YEL + '" stroke-width="3" stroke-dasharray="12 9"/>'; }
   function roads(kind) {
     var g = '<rect width="300" height="300" fill="' + GRASS + '"/>';
-    if (kind === 'tee') {
+    if (kind === 'straight') {                                   // two-lane road with gravel shoulders
+      g += '<rect x="92" y="0" width="116" height="300" fill="#8d8473"/><rect x="110" y="0" width="80" height="300" fill="' + ROAD + '"/>';
+      g += '<line x1="111" y1="0" x2="111" y2="300" stroke="' + WHT + '" stroke-width="2"/><line x1="189" y1="0" x2="189" y2="300" stroke="' + WHT + '" stroke-width="2"/>' + dashes(150, 0, 150, 300);
+    } else if (kind === 'tee') {
       g += '<rect x="0" y="110" width="300" height="80" fill="' + ROAD + '"/><rect x="110" y="110" width="80" height="190" fill="' + ROAD + '"/>';
       g += dashes(0, 150, 300, 150) + dashes(150, 300, 150, 190);
     } else if (kind === 'round') {
@@ -141,16 +154,18 @@
     return g;
   }
   function carSvg(c) {
-    var col = COLORS[c.color] || c.color, art = ART[c.color];
-    var body = art ? '<image href="' + art + '" x="-11" y="-18.5" width="22" height="37"/>' :
+    var col = COLORS[c.color] || c.color, art = c.art ? 'anim/' + c.art + '.png' : ART[c.color], w = c.w, h = c.h;
+    var body = art ? '<image href="' + art + '" x="' + (-w / 2) + '" y="' + (-h / 2) + '" width="' + w + '" height="' + h + '"/>' :
       '<rect x="-10" y="-17" width="20" height="34" rx="6" fill="' + col + '" stroke="#111" stroke-width="1.2"/>' +
       '<rect x="-8" y="-9" width="16" height="7" rx="2" fill="#1d2333" opacity=".85"/><rect x="-8" y="8" width="16" height="5" rx="2" fill="#1d2333" opacity=".85"/>' +
       '<rect x="-8" y="-17.5" width="4" height="2" rx="1" fill="#fff8c8"/><rect x="4" y="-17.5" width="4" height="2" rx="1" fill="#fff8c8"/>';
-    return '<g class="car" data-id="' + c.id + '">' + body +
+    var rings = c.lights ? '<circle class="ring" r="20" fill="none" stroke="#fff" stroke-width="2" opacity="0"/><circle class="ring" r="20" fill="none" stroke="#fff" stroke-width="2" opacity="0"/>' : '';
+    var lb = c.lights ? '<circle class="lbR" cx="-5" cy="' + (-h / 2 + 9) + '" r="4.5" fill="#ff2a2a" stroke="#fff" stroke-width=".8"/><circle class="lbB" cx="5" cy="' + (-h / 2 + 9) + '" r="4.5" fill="#2a7bff" stroke="#fff" stroke-width=".8"/>' : '';
+    return '<g class="car" data-id="' + c.id + '">' + rings + body + lb +
       '<rect class="brk" x="-9" y="15.5" width="5" height="2.5" rx="1" fill="#ff2a2a" opacity=".35"/><rect class="brk" x="4" y="15.5" width="5" height="2.5" rx="1" fill="#ff2a2a" opacity=".35"/>' +
       '<circle class="sL" cx="-9.5" cy="-15" r="2.4" fill="#ffb000" opacity="0"/><circle class="sL" cx="-9.5" cy="15" r="2.4" fill="#ffb000" opacity="0"/>' +
       '<circle class="sR" cx="9.5" cy="-15" r="2.4" fill="#ffb000" opacity="0"/><circle class="sR" cx="9.5" cy="15" r="2.4" fill="#ffb000" opacity="0"/>' +
-      '<g class="lab"><circle r="7.5" fill="#fff" stroke="#111" stroke-width="1"/><text y="4" text-anchor="middle" font-family="Arial" font-weight="900" font-size="11" fill="#111">' + c.id + '</text></g></g>';
+      (c.label ? '<g class="lab"><circle r="7.5" fill="#fff" stroke="#111" stroke-width="1"/><text y="4" text-anchor="middle" font-family="Arial" font-weight="900" font-size="11" fill="#111">' + c.label + '</text></g>' : '<g class="lab"></g>') + '</g>';
   }
 
   // ---------- the scenes ----------
@@ -181,6 +196,38 @@
           [tB - 0.9, '<b>B</b> is on <b>A</b>’s right. The car on the <b>left</b> yields to the car on the <b>right</b>.'],
           [tB, 'So <b>B</b> goes first.'],
           [tA, 'Then <b>A</b> goes.']] };
+      } }]
+  };
+  S['emergency'] = {
+    title: 'Emergency vehicle with a siren',
+    parts: [
+      { label: 'On the road', make: function () {
+        var A = new Car('A', 'blue', pullOver('south', 280, 205, 150), 0), B = new Car('B', 'red', pullOver('north', 300, 255, 200), 0.2);
+        var E = new Car('E', 'white', straight('south', 360), 2.0, { art: 'ambulance', w: 25, h: 47, lights: true, label: '' });
+        E.go('end', '', 120);
+        A.go('stop', 'out', 70); B.go('stop', 'out', 70);
+        var sA = A.t(), sB = B.t();
+        A.until(Math.max(A.t() + 0.4, E.when(360) + 0.6)); var tA = A.t(); A.go('end', 'in', 70);      // ambulance past A (A waits at y = 150)
+        B.until(Math.max(B.t() + 0.4, E.when(360) + 1.0)); var tB = B.t(); B.go('end', 'in', 70);      // ...and past B (y = 100)
+        A.sig = [['R', 0.6, sA + 0.2], ['L', tA - 0.6, tA + 1.2]];
+        B.sig = [['R', 0.9, sB + 0.2], ['L', tB - 0.6, tB + 1.2]];
+        return { road: 'straight', cars: [A, B, E], cap: [
+          [0, 'Cars <b>A</b> and <b>B</b> are driving on a two-lane road.'],
+          [0.5, 'An ambulance is coming up behind with its <b>lights and siren</b> on.'],
+          [1.3, 'Both drivers <b>pull to the right side of the road right away</b> and stop.'],
+          [Math.max(sA, sB) + 0.2, 'They stay stopped and <b>let it pass</b>.'],
+          [tA, 'The ambulance is gone. Now they signal and pull back onto the road.']] };
+      } },
+      { label: 'At an intersection', make: function () {
+        var A = new Car('A', 'blue', cross('south', 'straight'), 0), E = new Car('E', 'white', cross('east', 'straight'), 1.6, { art: 'ambulance', w: 25, h: 47, lights: true, label: '' });
+        E.go('end', '', 120);
+        A.go('stop', 'out').until(E.when(E.path.m.enter + 110)); var tA = A.t(); A.go('end', 'in');
+        return { road: 'cross', signs: ['south', 'north'], cars: [A, E], cap: [
+          [0, '<b>A</b> comes to a stop sign.'],
+          [A.when(A.path.m.stop), '<b>A</b> stops. It is <b>A</b>’s turn to go…'],
+          [1.9, '…but an ambulance is coming with its <b>lights and siren</b> on. <b>A</b> stays stopped.'],
+          [E.when(E.path.m.enter), 'Stay stopped until the emergency vehicle has <b>gone through</b> the intersection.'],
+          [tA, 'Now <b>A</b> can go.']] };
       } }]
   };
   S['t-intersection'] = {
@@ -241,7 +288,7 @@
       data.cars.forEach(function (c) { end = Math.max(end, c.t()); });
       end += 0.6;
       var g = '<svg xmlns="' + NS + '" viewBox="0 0 300 300" role="img" aria-label="' + sc.title + ' animation">' + roads(data.road);
-      if (data.signs === 'stop') ['south', 'west', 'north', 'east'].forEach(function (f) { g += stopLine(f) + stopSign(f); });
+      if (data.signs) (data.signs === 'stop' ? ['south', 'west', 'north', 'east'] : data.signs).forEach(function (f) { g += stopLine(f) + stopSign(f); });
       if (data.lights) { g += light('south', 'green') + light('north', 'green') + light('east', 'red') + light('west', 'red'); }
       g += data.cars.map(carSvg).join('') + '<text x="292" y="16" text-anchor="end" font-family="Arial" font-size="11" font-weight="700" fill="#fff">N ↑</text></svg>';
       stage.innerHTML = g; svg = stage.firstChild;
@@ -258,6 +305,11 @@
         o.lab.setAttribute('transform', 'rotate(' + (-q.h).toFixed(1) + ')');
         var braking = t > c.k[0][0] && d > 0 && (v < 4 || v < vb - 1.2);
         [].forEach.call(o.brk, function (b) { b.setAttribute('opacity', braking ? 1 : 0.35); });
+        if (c.lights) {
+          var fl = Math.floor(t / 0.22) % 2 === 0, rings = o.n.querySelectorAll('.ring');
+          o.n.querySelector('.lbR').setAttribute('opacity', fl ? 1 : 0.2); o.n.querySelector('.lbB').setAttribute('opacity', fl ? 0.2 : 1);
+          [].forEach.call(rings, function (r, k) { var f = (t * 1.4 + k / 2) % 1; r.setAttribute('r', (16 + f * 30).toFixed(1)); r.setAttribute('opacity', (0.75 * (1 - f)).toFixed(2)); });
+        }
         var on = { L: false, R: false }, blink = Math.floor(t / 0.35) % 2 === 0;
         c.sig.forEach(function (s) { if (t >= s[1] && t <= s[2]) on[s[0]] = blink; });
         [].forEach.call(o.L, function (b) { b.setAttribute('opacity', on.L ? 1 : 0); });
