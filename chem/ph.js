@@ -74,9 +74,31 @@
     };
   }
   /* ---------- compare / classify ---------- */
+  /* the "×10 per step" idea, acted out: a marker hops left one pH step at a time and the H⁺ count multiplies by 10 each hop */
+  function tenPic(more, less) {
+    var W = 360, L = 14, w = W - 2 * L, n = Math.round(less[1] - more[1]), x1 = L + less[1] / 14 * w, x2 = L + more[1] / 14 * w;
+    var hop = 0.6, D = +(1.4 + Math.max(n, 1) * hop + 2.6).toFixed(2), sc = scale(null).replace(/<svg[^>]*>|<\/svg>/g, '').replace(/y="(18|54|68)"/g, function (m, y) { return 'y="' + (+y + 30) + '"'; });
+    function k(t) { return (t / D).toFixed(4); }
+    var tv = ['0 0', '0 0'], tk = ['0', k(1.4)];
+    for (var i = 1; i <= n; i++) { var a = (x2 - x1) * (i - 1) / n, b = (x2 - x1) * i / n, t0 = 1.4 + (i - 1) * hop; tv.push(((a + b) / 2).toFixed(1) + ' -10', b.toFixed(1) + ' 0'); tk.push(k(t0 + hop * 0.45), k(t0 + hop * 0.9)); }
+    tv.push(tv[tv.length - 1]); tk.push('1');
+    function mult(j) { return j === 0 ? 'start' : '×' + (j <= 6 ? Math.pow(10, j).toLocaleString() : '10<tspan dy="-6" font-size="10">' + j + '</tspan>'); }
+    var labs = '';
+    for (var j = 0; j <= n; j++) {
+      var on = j === 0 ? 0 : 1.4 + (j - 1) * hop + hop * 0.9, off = j === n ? D : 1.4 + j * hop + hop * 0.9;
+      var vals = j === 0 ? '1;1;0;0' : '0;0;1;1' + (j === n ? '' : ';0;0');
+      var kts = j === 0 ? '0;' + k(off) + ';' + k(off + 0.01) + ';1' : '0;' + k(on - 0.01) + ';' + k(on) + (j === n ? ';1' : ';' + k(off) + ';' + k(off + 0.01) + ';1');
+      labs += '<text x="' + x1.toFixed(1) + '" y="30" text-anchor="middle" font-size="14" font-weight="900" fill="#fff" font-family="system-ui,sans-serif" opacity="' + (j === 0 ? 1 : 0) + '">' + (n === 0 ? '' : '<animate attributeName="opacity" values="' + vals + '" keyTimes="' + kts + '" dur="' + D + 's" repeatCount="indefinite"/>') + mult(j) + '</text>';
+    }
+    var mk = '<g><animateTransform attributeName="transform" type="translate" values="' + tv.join(';') + '" keyTimes="' + tk.join(';') + '" dur="' + D + 's" repeatCount="indefinite"/>' + labs + '<path d="M' + x1.toFixed(1) + ' 46 l-7 -12 h14z" fill="#fff"/></g>';
+    var ticks = [x1, x2].map(function (x) { return '<line x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="48" y2="70" stroke="#fff" stroke-width="2" stroke-dasharray="3 2"/>'; }).join('');
+    return '<div class="art center"><svg viewBox="0 0 ' + W + ' 136" width="' + W + '" style="max-width:100%;height:auto" role="img" aria-label="Each pH step to the left is 10 times more H⁺">' + sc + ticks + mk +
+      '<text x="' + W / 2 + '" y="116" text-anchor="middle" font-size="11" fill="#a4aaca" font-family="system-ui,sans-serif">from ' + less[0] + ' (pH ' + less[1] + ') to ' + more[0] + ' (pH ' + more[1] + ')</text>' +
+      '<text x="' + W / 2 + '" y="132" text-anchor="middle" font-size="12" font-weight="800" fill="#f5c537" font-family="system-ui,sans-serif">each step left = 10 times more H⁺</text></svg></div>';
+  }
   var ITEMS = [['Lemon juice', 2], ['Stomach acid', 1.5], ['Vinegar', 2.9], ['Soda', 3], ['Coffee', 5], ['Milk', 6.6], ['Pure water', 7], ['Blood', 7.4], ['Baking soda in water', 8.3], ['Soap', 10], ['Ammonia cleaner', 11.5], ['Bleach', 12.5], ['Drain cleaner', 14]];
   function cmpProb() {
-    var two = C.shuffle(ITEMS).slice(0, 2); while (two[0][1] === two[1][1]) two = C.shuffle(ITEMS).slice(0, 2);
+    var two = C.shuffle(ITEMS).slice(0, 2); while (Math.round(Math.abs(two[0][1] - two[1][1])) < 1) two = C.shuffle(ITEMS).slice(0, 2);
     var more = two[0][1] < two[1][1] ? two[0] : two[1], less = more === two[0] ? two[1] : two[0], times = Math.pow(10, Math.round(less[1] - more[1]));
     return {
       intro: '<p class="given-line"><b>' + two[0][0] + '</b> (pH ' + two[0][1] + ') and <b>' + two[1][0] + '</b> (pH ' + two[1][1] + ')</p>',
@@ -85,9 +107,9 @@
           opts: C.opts(more[0], [{ h: less[0], fb: 'A LOWER pH means MORE acidic.' }]), hint: 'Lower pH = more H⁺ = more acidic.', why: more[0] + ' has the lower pH, so it is more acidic.' },
         { type: 'choice', label: 'How many times?', q: 'Each step of 1 on the pH scale is <b>10 times</b> the H⁺. About how many times more H⁺ does ' + more[0].toLowerCase() + ' have?', cols: 2,
           opts: C.opts(times.toLocaleString() + '×', [Math.round(less[1] - more[1]), Math.round(less[1] - more[1]) * 10, times * 10].filter(function (x) { return x !== times; }).map(function (x) { return { h: x.toLocaleString() + '×', fb: 'Multiply by 10 for each pH step: 10 × 10 × …' }; })),
-          hint: 'The difference is about ' + Math.round(less[1] - more[1]) + ' pH steps. Multiply 10 by itself that many times.', why: Math.round(less[1] - more[1]) + ' steps → 10<sup>' + Math.round(less[1] - more[1]) + '</sup> = <b>' + times.toLocaleString() + ' times</b>' }
+          hint: 'The difference is about ' + Math.round(less[1] - more[1]) + ' pH steps. Multiply 10 by itself that many times.', why: Math.round(less[1] - more[1]) + ' steps → 10<sup>' + Math.round(less[1] - more[1]) + '</sup> = <b>' + times.toLocaleString() + ' times</b>' + tenPic(more, less) }
       ],
-      done: '<div class="final">' + more[0] + ' is about ' + times.toLocaleString() + '× more acidic</div>'
+      done: '<div class="final">' + more[0] + ' is about ' + times.toLocaleString() + '× more acidic</div>' + tenPic(more, less)
     };
   }
   var MODE_KEY = 'aslcool-chem-ph', mode = 'mix'; try { mode = localStorage.getItem(MODE_KEY) || 'mix'; } catch (e) {}
