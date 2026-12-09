@@ -18,6 +18,38 @@
     return '<span class="iso"><span class="iso-n"><span>' + A + '</span><span>' + Z + '</span></span><span class="iso-s">' + sym + '</span>' + (q ? '<sup class="iso-q">' + C.chargeTxt(q) + '</sup>' : '') + '</span>';
   }
   function qTxt(q) { return q === 0 ? '0' : (q > 0 ? '+' : '−') + Math.abs(q); }
+  /* an ion forming, acted out (elements 1-20): the neutral atom, then electrons fly off the outer ring (positive ion)
+     or fly in to its empty spots (negative ion), then the ion. Same Bohr pictures as everywhere (rings held still here). */
+  function ionPic(Z, N, q, sym) {
+    var px = 190, c = px / 2, D = 6.5, sh0 = shells(Z), sh1 = shells(Z - q);
+    function k(t) { return (t / D).toFixed(3); }
+    function still(svg) { return svg.replace(/class="shell"[^>]*>/g, '>').replace(/^<svg[^>]*>|<\/svg>$/g, ''); }
+    function geo(sh, i, kk) {
+      var gap = (c - 16) / (sh.length + 0.8), nr = Math.min(gap * 0.9, 28), rr = nr + gap * (i + 0.8), cap = i === 0 ? 2 : 8, a;
+      if (cap === 2) a = kk ? Math.PI / 2 : -Math.PI / 2;
+      else { var off = Math.min(0.28, 7.5 / rr), half = kk >= 4 ? 1 : 0, j = kk % 4; a = -Math.PI / 2 + j * Math.PI / 2 + (half ? off : -off); }
+      return [c + Math.cos(a) * rr, c + Math.sin(a) * rr];
+    }
+    function fade(on) { return '<animate attributeName="opacity" values="' + on.join(';') + '" keyTimes="0;' + k(2.5) + ';' + k(2.8) + ';' + k(D - 0.4) + ';1" dur="' + D + 's" repeatCount="indefinite"/>'; }
+    var h = '<g>' + fade([1, 1, 0, 0, 1]) + still(C.bohr(Z, N, sh0, px)) + '</g><g opacity="0">' + fade([0, 0, 1, 1, 0]) + still(C.bohr(Z, N, sh1, px)) + '</g>';
+    var n = Math.abs(q);
+    for (var i = 0; i < n; i++) {
+      var p, far, a;
+      if (q > 0) { var li = sh0.length - 1; p = geo(sh0, li, sh0[li] - 1 - i); }
+      else { var lj = sh1.length - 1; p = geo(sh1, lj, sh1[lj] - 1 - i); }
+      a = Math.atan2(p[1] - c, p[0] - c); far = [c + Math.cos(a) * (c + 16), c + Math.sin(a) * (c + 16)];
+      var from = q > 0 ? p : far, to = q > 0 ? far : p, t0 = 1.2 + i * 0.25;
+      h += '<circle r="5" fill="#60a5fa" stroke="#fff" stroke-width="1.5" cx="' + from[0].toFixed(1) + '" cy="' + from[1].toFixed(1) + '" opacity="' + (q > 0 ? 0 : 0) + '">' +
+        '<animate attributeName="cx" values="' + [from[0], from[0], to[0], to[0]].map(function (v) { return v.toFixed(1); }).join(';') + '" keyTimes="0;' + k(t0) + ';' + k(t0 + 1.1) + ';1" dur="' + D + 's" repeatCount="indefinite"/>' +
+        '<animate attributeName="cy" values="' + [from[1], from[1], to[1], to[1]].map(function (v) { return v.toFixed(1); }).join(';') + '" keyTimes="0;' + k(t0) + ';' + k(t0 + 1.1) + ';1" dur="' + D + 's" repeatCount="indefinite"/>' +
+        '<animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;' + k(t0 - 0.05) + ';' + k(t0) + ';' + k(t0 + 1.1) + ';' + k(t0 + 1.4) + ';1" dur="' + D + 's" repeatCount="indefinite"/></circle>';
+    }
+    var W = px + 80, H = px + 92, sup = C.chargeTxt(q).replace('+', '⁺').replace('−', '⁻').replace(/\d/g, function (d) { return '⁰¹²³⁴⁵⁶⁷⁸⁹'.charAt(+d); });
+    function cap(t, on, col) { return '<text x="' + c + '" y="' + (H - 58) + '" text-anchor="middle" font-size="12.5" font-weight="800" fill="' + col + '" font-family="system-ui,sans-serif" opacity="' + on[0] + '">' + fade(on) + t + '</text>'; }
+    var cap2 = '<text x="' + c + '" y="' + (H - 41) + '" text-anchor="middle" font-size="11.5" fill="#cfd3ea" font-family="system-ui,sans-serif">' + (q > 0 ? 'lost ' + n + ' electron' + (n > 1 ? 's' : '') + ': more + than −' : 'gained ' + n + ' electron' + (n > 1 ? 's' : '') + ': more − than +') + '</text>';
+    return '<div class="art center"><svg viewBox="-40 -34 ' + W + ' ' + H + '" width="' + W + '" style="max-width:100%;height:auto" role="img" aria-label="' + sym + ' atom becoming an ion">' + h +
+      cap(sym + ' atom: ' + Z + ' protons, ' + Z + ' electrons', [1, 1, 0, 0, 1], '#eef0fa') + cap(sym + sup + ' ion: ' + Z + ' protons, ' + (Z - q) + ' electrons', [0, 0, 1, 1, 0], '#f5c537') + cap2 + '</svg></div>';
+  }
   var uid = 0;
 
   /* one problem. kind: 'name' (Carbon-14), 'symbol' (the notation, maybe an ion), 'pne' (protons, neutrons, electrons given) */
@@ -45,9 +77,9 @@
     var eStep = { type: 'num', label: 'Electrons:', q: 'How many <b>electrons</b>?', ans: E,
       hint: isIon ? 'Electrons are negative. A ' + (q > 0 ? 'positive' : 'negative') + ' charge means the atom ' + (q > 0 ? 'lost' : 'gained') + ' electrons. Start with the protons.' : 'This atom has no charge, so the + and − cancel out.',
       fb: function (v) { return isIon && v === Z + q ? 'Other way! A ' + (q > 0 ? 'positive charge means electrons were <b>lost</b>' : 'negative charge means electrons were <b>gained</b>') + '.' : isIon && v === Z ? 'That would be a neutral atom. This one has a charge of ' + C.chargeTxt(q) + '.' : ''; },
-      why: isIon ? (q > 0 ? 'A charge of ' + C.chargeTxt(q) + ' means it <b>lost</b> ' + q + ' electron' + (q > 1 ? 's' : '') + ': ' + Z + ' − ' + q + ' = <b>' + E + '</b>. More protons than electrons makes it positive.'
+      why: (isIon ? (q > 0 ? 'A charge of ' + C.chargeTxt(q) + ' means it <b>lost</b> ' + q + ' electron' + (q > 1 ? 's' : '') + ': ' + Z + ' − ' + q + ' = <b>' + E + '</b>. More protons than electrons makes it positive.'
         : 'A charge of ' + C.chargeTxt(q) + ' means it <b>gained</b> ' + (-q) + ' electron' + (q < -1 ? 's' : '') + ': ' + Z + ' + ' + (-q) + ' = <b>' + E + '</b>. More electrons than protons makes it negative.')
-        : 'A neutral atom has the same number of electrons as protons: <b>' + E + '</b>. The + and − cancel.', after: fill('e') };
+        : 'A neutral atom has the same number of electrons as protons: <b>' + E + '</b>. The + and − cancel.') + (isIon && Z <= 20 ? ionPic(Z, N, q, sym) : ''), after: fill('e') };
     var others = EL.filter(function (x) { return x[0] !== Z; });
     var symStep = { type: 'choice', label: 'Isotope symbol:', q: 'Which is the correct <b>isotope symbol</b>?', cols: 4, show: iso(sym, A, Z, q),
       opts: C.opts(iso(sym, A, Z, q), [{ h: iso(sym, Z, A, q), fb: 'The top and bottom are switched. The mass number (bigger) goes on top.' }, { h: iso(sym, N, Z, q), fb: 'The top number is the mass number (protons + neutrons), not just the neutrons.' },
@@ -83,7 +115,7 @@
         why: 'Mass number = protons + neutrons = ' + Z + ' + ' + N + ' = <b>' + A + '</b>. Electrons are too light to count.', after: function () { fill('a')(); fill('name')(); } };
       var qS = { type: 'num', label: 'Charge:', q: 'What is its <b>charge</b>? (Type 0 if it has none. Use − for negative, like -2.)', ans: q,
         hint: 'Charge = protons − electrons.', fb: function (v) { return v === -q && q ? 'Right size, wrong sign. Protons (+) minus electrons (−).' : ''; },
-        why: 'Charge = protons − electrons = ' + Z + ' − ' + E + ' = <b>' + qTxt(q) + '</b>.' + (q ? ' ' + (q > 0 ? 'It lost electrons, so it is a cation.' : 'It gained electrons, so it is an anion.') : ' Equal numbers, so it is neutral.'), after: fill('q') };
+        why: 'Charge = protons − electrons = ' + Z + ' − ' + E + ' = <b>' + qTxt(q) + '</b>.' + (q ? ' ' + (q > 0 ? 'It lost electrons, so it is a cation.' : 'It gained electrons, so it is an anion.') : ' Equal numbers, so it is neutral.') + (q && Z <= 20 ? ionPic(Z, N, q, sym) : ''), after: fill('q') };
       steps = [elS, aS2, qS, symStep];
     }
     return {
