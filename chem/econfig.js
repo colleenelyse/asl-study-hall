@@ -27,6 +27,14 @@
   /* orbital boxes: s = 1 box, p = 3, d = 5. Each box has 2 spots. Fill one per box first, then pair (Hund’s rule). */
   function boxes(n) {
     var cfg = config(n), maxN = shells(cfg).length, bw = 34, rowH = 46, h = '', y = 8, W = 0;
+    /* the electrons drop in one at a time, in filling order: lowest energy first; in each sublevel one ↑ per box
+       before any box gets a ↓ (Hund's rule). Then it holds and starts over. */
+    var step = Math.min(0.3, 5 / n), D = (0.4 + n * step + 2.6).toFixed(2), start = {}, g0 = 0;
+    cfg.forEach(function (p) { start[p[0]] = g0; g0 += p[1]; });
+    function drop(order) {
+      var t = 0.4 + order * step, a = (t / D).toFixed(4), b = ((t + 0.18) / D).toFixed(4), T = 'dur="' + D + 's" repeatCount="indefinite"';
+      return '<animate attributeName="opacity" values="0;0;1;1" keyTimes="0;' + a + ';' + b + ';1" ' + T + '/><animateTransform attributeName="transform" type="translate" values="0 -14;0 -14;0 0;0 0" keyTimes="0;' + a + ';' + b + ';1" ' + T + '/>';
+    }
     cfg.slice().reverse().forEach(function (p) {
       var t = p[0].charAt(1), nb = { s: 1, p: 3, d: 5 }[t], cnt = p[1], outer = +p[0].charAt(0) === maxN && t !== 'd';
       var x0 = 52;
@@ -36,8 +44,9 @@
         h += '<rect x="' + x + '" y="' + y + '" width="' + bw + '" height="' + (rowH - 14) + '" rx="7" fill="rgba(18,20,42,.6)" stroke="' + (outer ? '#f5c537' : '#7d84b0') + '" stroke-width="' + (outer ? 2.2 : 1.2) + '"/>';
         [0, 1].forEach(function (k) {
           var filled = k === 0 ? b < cnt : b < cnt - nb, cx = x + 10 + k * 14, cy = y + (rowH - 14) / 2;
-          h += filled ? '<circle cx="' + cx + '" cy="' + cy + '" r="6" fill="#2563eb" stroke="rgba(0,0,0,.3)"/><text x="' + cx + '" y="' + (cy + 3) + '" text-anchor="middle" font-size="10" font-weight="900" fill="#fff" font-family="system-ui,sans-serif">' + (k ? '↓' : '↑') + '</text>'
-            : '<circle cx="' + cx + '" cy="' + cy + '" r="6" fill="none" stroke="' + (outer ? '#f5c537' : '#7d84b0') + '" stroke-width="1.2" stroke-dasharray="2 1.6"/>';
+          var empty = '<circle cx="' + cx + '" cy="' + cy + '" r="6" fill="none" stroke="' + (outer ? '#f5c537' : '#7d84b0') + '" stroke-width="1.2" stroke-dasharray="2 1.6"/>';
+          h += filled ? empty + '<g opacity="0"><circle cx="' + cx + '" cy="' + cy + '" r="6" fill="#2563eb" stroke="rgba(0,0,0,.3)"/><text x="' + cx + '" y="' + (cy + 3) + '" text-anchor="middle" font-size="10" font-weight="900" fill="#fff" font-family="system-ui,sans-serif">' + (k ? '↓' : '↑') + '</text>' + drop(start[p[0]] + (k ? nb + b : b)) + '</g>'
+            : empty;
         });
         W = Math.max(W, x + bw + 6);
       }
