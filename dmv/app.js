@@ -211,7 +211,7 @@
     var s = scr[n];
     main.innerHTML = '<div class="card screen"><div class="top"><span>' + esc(u.icon || '') + ' ' + esc(u.title) + ' · ' + (n + 1) + ' of ' + last + '</span>' + spk('lsn') + '</div>' +
       (n === 0 && pod(uid) ? '<a class="btn sm noprint" style="float:right;margin:0 0 6px 8px" href="#/listen/' + uid + '">🎧 Listen to this unit</a>' : '') +
-      '<div id="lsn">' + (n === 0 && u.intro ? '<p class="mute">' + esc(u.intro) + '</p>' : '') + '<h2>' + esc(s.title) + '</h2>' + visual(s.visual, s.title) + '<div class="body">' + md(s.body) + '</div>' +
+      '<div id="lsn">' + (n === 0 && u.cover ? '<div class="cover"><img src="img/' + esc(u.cover) + '.jpg" alt=""></div>' : '') + (n === 0 && u.intro ? '<p class="mute">' + esc(u.intro) + '</p>' : '') + '<h2>' + esc(s.title) + '</h2>' + visual(s.visual, s.title) + '<div class="body">' + md(s.body) + '</div>' +
       (s.remember ? '<div class="remember">🧠 Remember: ' + esc(s.remember) + '</div>' : '') + '</div>' +
       (s.page ? '<div class="src">📖 Rules of the Road, page ' + esc(s.page) + '</div>' : '') +
       '<div class="dots" aria-hidden="true">' + scr.map(function (x, k) { return '<i class="' + (k <= n ? 'on' : '') + '"></i>'; }).join('') + '<i></i></div>' +
