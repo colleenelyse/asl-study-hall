@@ -32,6 +32,59 @@
     });
     return '<svg viewBox="0 0 ' + 18 * cw + ' ' + 6 * chh + '" width="' + 18 * cw * 1.5 + '" height="' + 6 * chh * 1.5 + '" style="max-width:100%;height:auto" role="img" aria-label="Where these elements are on the periodic table">' + h + '</svg>';
   }
+  /* the trend, acted out. Across a row: the atoms start the same size, then the bigger nucleus pulls the same rings in.
+     Down a column: the rings appear one by one, so lower atoms end up bigger. Sizes from real atomic radii (pm). */
+  var RAD = { Li: 152, Be: 112, C: 77, N: 75, O: 73, F: 71, Na: 186, Mg: 160, Al: 143, Si: 118, P: 110, S: 103, Cl: 99, K: 227, Ca: 197, Ge: 122, As: 120, Se: 117, Br: 114,
+    Sr: 215, Sb: 140, Te: 143, I: 133, Cs: 265, Ba: 222 };
+  function sizePic(pick, how, line1, line2) {
+    var list = pick.slice().sort(function (a, b) { return how === 'down' ? el(a).per - el(b).per : el(a).g - el(b).g; });
+    var n = list.length, cw = 112, W = cw * n, cy = 58, H = 160, D = 6, mx = Math.max.apply(null, list.map(function (x) { return RAD[x] || 150; })), sc = 46 / mx;
+    function k(t) { return (t / D).toFixed(3); }
+    function an(attr, vals, kts) { return '<animate attributeName="' + attr + '" values="' + vals.join(';') + '" keyTimes="' + kts.map(k).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/>'; }
+    var r0 = (RAD[list[0]] || 150) * sc, h = '';
+    list.forEach(function (sym, i) {
+      var e = el(sym), cx = cw * i + cw / 2, rings = e.per, R = (RAD[sym] || 150) * sc, v = e.g <= 2 ? e.g : e.g - 10, nr = 8.5;
+      for (var j = 1; j <= rings; j++) {
+        var out = j === rings, rEnd = nr + (R - nr) * j / rings, rStart = nr + (r0 - nr) * j / rings, ring;
+        if (how === 'down') {
+          var t = 0.6 + 0.5 * (j - 1);
+          ring = '<circle cx="' + cx + '" cy="' + cy + '" r="' + rEnd.toFixed(1) + '" fill="none" stroke="' + (out ? '#f5c537' : '#94a3b8') + '" stroke-width="' + (out ? 2.2 : 1) + '" stroke-dasharray="3 3" opacity="0">' +
+            an('opacity', [0, 0, 1, 1, 0, 0], [0, t, t + 0.3, 5.3, 5.7, D]) + an('r', [0, 0, rEnd.toFixed(1), rEnd.toFixed(1)], [0, t, t + 0.3, D]) + '</circle>';
+        } else {
+          ring = '<circle cx="' + cx + '" cy="' + cy + '" r="' + rStart.toFixed(1) + '" fill="none" stroke="' + (out ? '#f5c537' : '#94a3b8') + '" stroke-width="' + (out ? 2.2 : 1) + '" stroke-dasharray="3 3">' +
+            an('r', [rStart.toFixed(1), rStart.toFixed(1), rEnd.toFixed(1), rEnd.toFixed(1), rStart.toFixed(1)], [0, 1.2, 2.8, 5.4, D]) + '</circle>';
+        }
+        h += ring;
+      }
+      for (var q = 0; q < v; q++) {
+        var a = -Math.PI / 2 + 2 * Math.PI * q / v, ca = Math.cos(a), sa = Math.sin(a), xs, ys, op;
+        if (how === 'down') {
+          var td = 0.6 + 0.5 * (rings - 1) + 0.3;
+          h += '<circle r="3.6" fill="#2563eb" stroke="#fff" stroke-width="1" cx="' + (cx + ca * R).toFixed(1) + '" cy="' + (cy + sa * R).toFixed(1) + '" opacity="0">' + an('opacity', [0, 0, 1, 1, 0, 0], [0, td, td + 0.2, 5.3, 5.7, D]) + '</circle>';
+        } else {
+          var kt0 = [0, 1.2, 2.8, 5.4, D];
+          h += '<circle r="3.6" fill="#2563eb" stroke="#fff" stroke-width="1" cx="' + (cx + ca * r0).toFixed(1) + '" cy="' + (cy + sa * r0).toFixed(1) + '">' +
+            an('cx', [cx + ca * r0, cx + ca * r0, cx + ca * R, cx + ca * R, cx + ca * r0].map(function (z) { return z.toFixed(1); }), kt0) +
+            an('cy', [cy + sa * r0, cy + sa * r0, cy + sa * R, cy + sa * R, cy + sa * r0].map(function (z) { return z.toFixed(1); }), kt0) + '</circle>';
+        }
+      }
+      if (how !== 'down') [0, 1, 2, 3].forEach(function (d) {
+        var a = Math.PI / 4 + d * Math.PI / 2, px = cx + Math.cos(a) * (r0 + 6), py = cy + Math.sin(a) * (r0 + 6), rot = a * 180 / Math.PI + 180;
+        h += '<path d="M0 -4 L7 0 L0 4z" fill="#f5c537" transform="translate(' + px.toFixed(1) + ' ' + py.toFixed(1) + ') rotate(' + rot.toFixed(0) + ')" opacity="0">' + an('opacity', [0, 0, 1, 1, 0, 0], [0, 0.9, 1.2, 2.8, 3.2, D]) + '</path>';
+      });
+      h += '<circle cx="' + cx + '" cy="' + cy + '" r="' + nr + '" fill="#dc2626" stroke="#fff" stroke-width="1"/><text x="' + cx + '" y="' + (cy + 3.5) + '" text-anchor="middle" font-size="9.5" font-weight="900" fill="#fff" font-family="system-ui,sans-serif">' + e.z + '+</text>' +
+        '<text x="' + cx + '" y="' + (cy + 66) + '" text-anchor="middle" font-size="14" font-weight="800" fill="#eef0fa" font-family="system-ui,sans-serif">' + sym + '</text>';
+    });
+    return '<div class="art center"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width:100%;height:auto" role="img" aria-label="' + (how === 'down' ? 'Each row down adds a ring' : 'More protons pull the rings in') + '">' + h +
+      '<text x="' + W / 2 + '" y="' + (H - 20) + '" text-anchor="middle" font-size="11.5" fill="#a4aaca" font-family="system-ui,sans-serif">' + line1 + '</text>' +
+      '<text x="' + W / 2 + '" y="' + (H - 4) + '" text-anchor="middle" font-size="12" font-weight="800" fill="#f5c537" font-family="system-ui,sans-serif">' + line2 + '</text></svg></div>';
+  }
+  function trendLines(tk, how) {
+    var l1 = how === 'down' ? 'each row down adds a ring (red = protons in the nucleus)' : 'same rings, more protons (red) pull them in';
+    var l2 = { rad: how === 'down' ? '→ bigger atoms' : '→ smaller atoms', en: how === 'down' ? '→ weaker pull on shared electrons' : '→ stronger pull on shared electrons',
+      ie: how === 'down' ? '→ outer electron easier to pull off' : '→ electrons held tighter, harder to pull off' }[tk];
+    return [l1, l2];
+  }
   function prob(tk, how, set) {
     var t = TR[tk], pick;
     if (!set) {
@@ -54,7 +107,7 @@
         { type: 'choice', label: 'The trend:', q: 'Moving ' + (how === 'down' ? '<b>down</b> a group' : '<b>right</b> across a period') + ', ' + t.n + '…', cols: 2,
           opts: C.opts(upDown, [{ h: dir > 0 ? 'gets smaller' : 'gets bigger', fb: tk === 'rad' ? (how === 'down' ? 'Each row down adds a new ring of electrons.' : 'More protons pull the same rings in tighter.') : (how === 'down' ? 'Lower atoms are bigger, with electrons farther from the nucleus.' : 'More protons means a stronger pull.') }]),
           hint: 'Atomic radius gets bigger going down and to the LEFT. Electronegativity and ionization energy are the opposite: bigger going up and to the RIGHT (toward fluorine).',
-          why: how === 'down' ? t.whyDown : t.whyAcross },
+          why: (how === 'down' ? t.whyDown : t.whyAcross) + sizePic(pick, how, trendLines(tk, how)[0], trendLines(tk, how)[1]) },
         { type: 'custom', label: 'Your ranking:', q: 'Tap them in order, from <b>smallest</b> ' + t.n + ' to <b>largest</b>.', show: order.join(' &lt; '),
           render: function (box, ok, bad) { ranker(box, pick, order, ok, bad); },
           hint: (how === 'down' ? 'Down the column the ' + t.n + ' ' + upDown + '. So the ' + (dir > 0 ? 'top' : 'bottom') + ' one is smallest.' : 'Left to right the ' + t.n + ' ' + upDown + '. So the ' + (dir > 0 ? 'leftmost' : 'rightmost') + ' one is smallest.'),
@@ -96,7 +149,8 @@
         { type: 'choice', label: 'The trend:', q: 'For ' + (metal ? 'metals' : 'nonmetals') + ', moving ' + (how === 'down' ? '<b>down</b> a group' : '<b>right</b> across a period') + ', the atoms get…', cols: 2,
           opts: C.opts(trendRight, [{ h: trendWrong, fb: metal ? 'Metals want to LOSE electrons. Which way does the nuclear pull get weaker?' : 'Nonmetals want to GAIN electrons. Which way does the nuclear pull get stronger?' }]),
           hint: 'Metals: most reactive at the bottom LEFT (francium, cesium). Nonmetals: most reactive at the top RIGHT (fluorine).',
-          why: why },
+          why: why + sizePic(pick, how, how === 'down' ? 'each row down adds a ring: outer electrons farther away' : 'same rings, more protons (red) pull harder',
+            metal ? (how === 'down' ? '→ easier to LOSE an electron: more reactive' : '→ harder to lose an electron: less reactive') : (how === 'down' ? '→ harder to GRAB an electron: less reactive' : '→ grabs electrons more easily: more reactive')) },
         { type: 'custom', label: 'Your ranking:', q: 'Tap them in order, from <b>least</b> reactive to <b>most</b> reactive.', show: order.join(' &lt; '),
           render: function (box, ok, bad) { ranker(box, pick, order, ok, bad, 'least', 'most'); },
           hint: 'The ' + (trendRight === 'more reactive' ? (how === 'down' ? 'bottom' : 'rightmost') : (how === 'down' ? 'top' : 'leftmost')) + ' one is the most reactive.',
