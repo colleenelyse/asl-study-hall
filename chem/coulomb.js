@@ -38,6 +38,50 @@
       PAIRS.push([x, y]);
     }); });
   })();
+  /* the melting race: heat both crystals together. Ions shake harder as it warms; each crystal falls apart when the
+     thermometer passes its real melting point, so the weaker pull lets go first. */
+  function meltPic(win, lose) {
+    var W = 362, H = 196, D = 8, ty0 = 168, ty1 = 26, list = [lose, win];
+    var mps = list.map(function (f) { return MP[f.join('')]; }), T0 = Math.max(25, Math.round((Math.min.apply(null, mps) - 260) / 50) * 50), Tm = Math.max.apply(null, mps) + 150;
+    function yOf(T) { return ty0 - (T - T0) / (Tm - T0) * (ty0 - ty1); }
+    var lo = Math.min.apply(null, mps), hi = Math.max.apply(null, mps);
+    /* time, not temperature, is split evenly: 2.2 s up to the first melting point, 2.2 s between the two, 1.1 s after, so even close melting points melt clearly apart */
+    function tOf(T) { return T <= lo ? (T - T0) / (lo - T0) * 2.2 : T <= hi ? 2.2 + (T - lo) / (hi - lo) * 2.2 : 4.4 + (T - hi) / (Tm - hi) * 1.1; }
+    function k(t) { return (t / D).toFixed(3); }
+    var h = '<rect x="14" y="' + (ty1 - 6) + '" width="14" height="' + (ty0 - ty1 + 10) + '" rx="7" fill="#1e2142" stroke="#a4aaca"/><circle cx="21" cy="' + (ty0 + 10) + '" r="10" fill="#ef4444" stroke="#a4aaca"/>' +
+      '<rect x="17.5" width="7" fill="#ef4444" y="' + ty0 + '" height="4"><animate attributeName="y" values="' + [ty0, ty0, yOf(lo), yOf(hi), ty1, ty1, ty0].map(function (v) { return v.toFixed(1); }).join(';') + '" keyTimes="' + [0, 0.4, 2.6, 4.8, 5.9, D - 0.4, D].map(k).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/>' +
+      '<animate attributeName="height" values="' + [ty0, ty0, yOf(lo), yOf(hi), ty1, ty1, ty0].map(function (v) { return (ty0 - v + 4).toFixed(1); }).join(';') + '" keyTimes="' + [0, 0.4, 2.6, 4.8, 5.9, D - 0.4, D].map(k).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/></rect>' +
+      '<text x="35" y="' + (ty0 + 14) + '" font-size="10" fill="#a4aaca" font-family="system-ui,sans-serif">start ' + T0 + ' °C</text>';
+    var ly = mps.map(yOf); if (Math.abs(ly[0] - ly[1]) < 24) { var m = (ly[0] + ly[1]) / 2; ly = [m + 12, m - 12]; }
+    list.forEach(function (f, i) {
+      var y = yOf(mps[i]), col = i ? '#f5c537' : '#e6e8f5';
+      h += '<line x1="12" x2="34" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="' + col + '" stroke-width="2"/><polyline points="34,' + y.toFixed(1) + ' 40,' + ly[i].toFixed(1) + ' 44,' + ly[i].toFixed(1) + '" fill="none" stroke="' + col + '" stroke-width="1"/>' +
+        '<text x="46" y="' + (ly[i] - 1).toFixed(1) + '" font-size="11" font-weight="800" fill="' + col + '" font-family="system-ui,sans-serif">' + F(f) + '</text>' +
+        '<text x="46" y="' + (ly[i] + 10).toFixed(1) + '" font-size="10" fill="' + col + '" font-family="system-ui,sans-serif">melts ' + mps[i] + ' °C</text>';
+    });
+    list.forEach(function (f, i) {
+      var cx = i ? 296 : 178, tm = 0.4 + tOf(mps[i]), n = 0;
+      for (var r = 0; r < 3; r++) for (var c = 0; c < 4; c++) {
+        var cat = (r + c) % 2 === 0, gx = cx - 33 + c * 22, gy = 96 + r * 22, lx = cx - 42 + (n % 6) * 16.8 + Math.random() * 3, lyy = (n < 6 ? 158 : 140) + Math.random() * 6;
+        var vals = [], kts = [];
+        for (var t = 0; t <= D + 0.001; t += 0.2) {
+          var tt = Math.min(t, D), px, py;
+          if (tt < tm) { var a = 0.4 + 3.2 * Math.pow(Math.max(0, tt - 0.4) / Math.max(0.1, tm - 0.4), 2); px = gx + (Math.random() * 2 - 1) * a; py = gy + (Math.random() * 2 - 1) * a; }
+          else if (tt < D - 0.4) { var s = Math.min(1, (tt - tm) / 0.6); px = gx + (lx - gx) * s + (Math.random() * 2 - 1) * 4; py = gy + (lyy - gy) * s + (Math.random() * 2 - 1) * 3; }
+          else { px = gx; py = gy; }
+          vals.push((px - gx).toFixed(1) + ' ' + (py - gy).toFixed(1)); kts.push(tt);
+        }
+        kts[kts.length - 1] = D;
+        h += '<g><animateTransform attributeName="transform" type="translate" values="' + vals.join(';') + '" keyTimes="' + kts.map(k).join(';') + '" dur="' + D + 's" repeatCount="indefinite"/>' +
+          '<circle cx="' + gx + '" cy="' + gy + '" r="' + (cat ? 8 : 10.5) + '" fill="' + (cat ? '#dc2626' : '#2563eb') + '" stroke="#fff" stroke-width="1"/></g>';
+        n++;
+      }
+      h += '<text x="' + cx + '" y="' + (H - 4) + '" text-anchor="middle" font-size="13" font-weight="800" fill="#eef0fa" font-family="system-ui,sans-serif">' + F(f) + '</text>' +
+        '<text x="' + cx + '" y="66" text-anchor="middle" font-size="12" font-weight="800" fill="#f5c537" font-family="system-ui,sans-serif" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;' + k(tm) + ';' + k(tm + 0.2) + ';' + k(D - 0.4) + ';1" dur="' + D + 's" repeatCount="indefinite"/>melted at ' + mps[i] + ' °C</text>';
+    });
+    h += '<text x="230" y="20" text-anchor="middle" font-size="11" fill="#a4aaca" font-family="system-ui,sans-serif">heat both: the weaker pull lets go first</text>';
+    return '<div class="art center"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width:100%;height:auto" role="img" aria-label="Melting race between ' + win.join('') + ' and ' + lose.join('') + '">' + h + '</svg></div>';
+  }
   function pairProb(A, B) {
     if (!A) { var p = C.pick(PAIRS); A = p[0]; B = p[1]; if (Math.random() < 0.5) { var t = A; A = B; B = t; } }
     var fa = force(A), fb = force(B), mx = Math.max(fa, fb), win = fa > fb ? A : B, lose = win === A ? B : A;
@@ -59,10 +103,10 @@
       { type: 'choice', label: 'Stronger pull:', q: 'So which compound has the <b>stronger</b> pull between its ions, and the higher melting point?', cols: 2,
         opts: C.opts(F(win), [{ h: F(lose), fb: qa !== qb ? 'Charges matter most: they multiply. A 2 × 2 = 4 pull beats a 1 × 1 = 1 pull even if the ions are a bit bigger.' : 'The charges are the same, so the distance decides. Closer ions pull harder.' }]),
         hint: 'Charges first: a bigger q₁ × q₂ wins. If the charges are the same, the closer (smaller) ions win.',
-        why: (qa !== qb ? 'Bigger charges win: ' : 'Same charges, so the closer ions win: ') + '<b>' + F(win) + '</b>. Real melting points: ' + F(win) + ' ' + MP[win.join('')] + ' °C, ' + F(lose) + ' ' + MP[lose.join('')] + ' °C. More pull → more energy to pull the ions apart.' });
+        why: (qa !== qb ? 'Bigger charges win: ' : 'Same charges, so the closer ions win: ') + '<b>' + F(win) + '</b>. Real melting points: ' + F(win) + ' ' + MP[win.join('')] + ' °C, ' + F(lose) + ' ' + MP[lose.join('')] + ' °C. More pull → more energy to pull the ions apart.' + meltPic(win, lose) });
     return { intro: '<p class="given-line">Which has the stronger attraction between its ions: <b>' + F(A) + '</b> or <b>' + F(B) + '</b>?</p>' +
       '<div class="art center valrow"><figure>' + pairPic(A, fa / mx) + '<figcaption>' + F(A) + '</figcaption></figure><figure>' + pairPic(B, fb / mx) + '<figcaption>' + F(B) + '</figcaption></figure></div>',
-      steps: steps, done: '<div class="final">' + F(win) + ' pulls harder → higher melting point</div>' + LAW };
+      steps: steps, done: '<div class="final">' + F(win) + ' pulls harder → higher melting point</div>' + meltPic(win, lose) + LAW };
   }
   /* ---------- inside the atom ---------- */
   var GROUPS = [['Li', 'Na', 'K'], ['Be', 'Mg', 'Ca'], ['F', 'Cl', 'Br'], ['O', 'S'], ['N', 'P']];

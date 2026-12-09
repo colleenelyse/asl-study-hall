@@ -233,7 +233,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   }
   function renderForm() {
     var h = '<div class="card"><h2>👤 About you</h2>' + inp('Your full name', 'contact.name', 'Steven J. Harrington') +
-      '<div class="g2">' + inp('Email', 'contact.email', 'steven.harrington@example.com', 'Use one with your name. A school email may stop working after you graduate.', 'email') + inp('Phone', 'contact.phone', '(708) 555-0142', '', 'tel') + '</div>' +
+      '<div class="g2">' + inp('Email', 'contact.email', 'steven.harrington@example.com', 'Use a personal email with your name in it. Skip a school email (it may stop working after you graduate) and a work email from a job you have now (your boss may see it, and you lose it if you leave).', 'email') + inp('Phone', 'contact.phone', '(708) 555-0142', '', 'tel') + '</div>' +
       '<div class="g2">' + inp('City, State', 'contact.city', 'La Grange, IL', 'City and state only. Never your street address.') + inp('Link (optional)', 'contact.link', 'linkedin.com/in/stevenjharrington', 'A LinkedIn page or portfolio. Leave blank if you don\'t have one.') + '</div>' +
       area('A short summary (optional)', 'summary', 'Hardworking junior who is great with kids and customers. Looking for a part-time job this summer.', 'One or two sentences: who you are and what you want. Skip “I”.') + '</div>';
     R.order.forEach(function (sec, i) { h += sectionForm(sec, i); });
@@ -295,6 +295,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     else if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(c.email.trim())) out.push('Check your email address. It doesn\'t look complete.');
     else if ((/(baby|bby|cutie|sexy|princess|thug|savage|lol|xoxo|hottie|420)/i.test(c.email) || /(^|\D)69(\D|$)/.test(c.email.split('@')[0]))) out.push('Your email may look unprofessional to an employer. Make a free one with just your name in it.');
     else if (/lths\.net$|\.k12\./i.test(c.email)) out.push('That looks like a school email. It may stop working after you graduate. A personal email with your name is safer.');
+    else if (!/@(gmail|yahoo|ymail|outlook|hotmail|live|msn|icloud|me|mac|aol|proton|protonmail|pm|example)\./i.test(c.email)) out.push('Is this a work email? If it comes from a job you have now, use a personal email instead. Your current boss may see replies about other jobs, and you lose the address if you leave.');
     else ok.push('Email looks professional');
     if (!c.phone.trim()) out.push('Add a phone number so they can call you.');
     else if (String(c.phone).replace(/\D/g, '').length < 10) out.push('Check your phone number. Include the area code.');
