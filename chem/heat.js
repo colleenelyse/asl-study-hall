@@ -200,6 +200,36 @@
         '<p class="labnote">Small c (like metals) heats up fast. Big c (like water, 4.18) takes a lot of heat to warm up.</p>'
     };
   }
+  /* same heat, different specific heat, acted out: the sun sends the same heat dots to both; the thermometers rise by
+     ΔT = q ÷ (m·c), so the small-c one shoots up while the big-c one barely moves. Real ratios. */
+  var SCOL = { water: '#38bdf8', aluminum: '#cbd5e1', iron: '#8a8079', copper: '#c87533', gold: '#eab308', glass: '#a5f3fc', silver: '#e5e7eb' };
+  function racePic(a, b) {
+    var W = 320, H = 240, D = 7, t0 = 0.6, t1 = 5.0, T0 = 20, lo = a[1] < b[1] ? a : b, q = 40 * lo[1];
+    function k(t) { return (t / D).toFixed(3); }
+    var h = '<circle cx="160" cy="30" r="17" fill="#facc15"/>';
+    for (var r = 0; r < 8; r++) { var an = r * Math.PI / 4; h += '<line x1="' + (160 + Math.cos(an) * 21).toFixed(1) + '" y1="' + (30 + Math.sin(an) * 21).toFixed(1) + '" x2="' + (160 + Math.cos(an) * 28).toFixed(1) + '" y2="' + (30 + Math.sin(an) * 28).toFixed(1) + '" stroke="#facc15" stroke-width="2.5" stroke-linecap="round"/>'; }
+    [a, b].forEach(function (s, i) {
+      var bx = i ? 205 : 45, cx = bx + 35, dT = q / s[1], tE = T0 + dT, frac = Math.min(1, dT / 40), tx = bx + 84, ty0 = 186, ty1 = 96, hy = ty0 - (ty0 - ty1) * Math.min(1, dT / 40);
+      h += '<rect x="' + bx + '" y="124" width="70" height="62" rx="6" fill="' + (SCOL[s[0]] || '#cbd5e1') + '" stroke="rgba(0,0,0,.4)"/>' +
+        '<rect x="' + bx + '" y="124" width="70" height="62" rx="6" fill="#ef4444" opacity="0"><animate attributeName="opacity" values="0;0;' + (0.75 * frac).toFixed(2) + ';' + (0.75 * frac).toFixed(2) + ';0" keyTimes="0;' + k(t0) + ';' + k(t1) + ';' + k(D - 0.3) + ';1" dur="' + D + 's" repeatCount="indefinite"/></rect>' +
+        '<text x="' + cx + '" y="204" text-anchor="middle" font-size="12.5" font-weight="800" fill="#eef0fa" font-family="system-ui,sans-serif">' + s[0] + '</text>' +
+        '<text x="' + cx + '" y="219" text-anchor="middle" font-size="11" fill="#a4aaca" font-family="system-ui,sans-serif">c = ' + s[1] + '</text>';
+      /* thermometer */
+      h += '<rect x="' + (tx - 5) + '" y="' + (ty1 - 4) + '" width="10" height="' + (ty0 - ty1 + 8) + '" rx="5" fill="#1e2142" stroke="#a4aaca"/><circle cx="' + tx + '" cy="' + (ty0 + 6) + '" r="7.5" fill="#ef4444" stroke="#a4aaca"/>' +
+        '<rect x="' + (tx - 2.5) + '" width="5" fill="#ef4444" y="' + (ty0 - 4) + '" height="10"><animate attributeName="y" values="' + [ty0 - 4, ty0 - 4, hy, hy, ty0 - 4].map(function (v) { return v.toFixed(1); }).join(';') + '" keyTimes="0;' + k(t0) + ';' + k(t1) + ';' + k(D - 0.3) + ';1" dur="' + D + 's" repeatCount="indefinite"/>' +
+        '<animate attributeName="height" values="' + [10, 10, ty0 - hy + 6, ty0 - hy + 6, 10].map(function (v) { return v.toFixed(1); }).join(';') + '" keyTimes="0;' + k(t0) + ';' + k(t1) + ';' + k(D - 0.3) + ';1" dur="' + D + 's" repeatCount="indefinite"/></rect>' +
+        '<text x="' + (i ? tx - 10 : tx + 10) + '" y="' + (Math.min(ty0 - 6, hy) - 6).toFixed(1) + '" text-anchor="' + (i ? 'end' : 'start') + '" font-size="12" font-weight="800" fill="#f5c537" font-family="system-ui,sans-serif" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;' + k(t1) + ';' + k(t1 + 0.2) + ';' + k(D - 0.3) + ';1" dur="' + D + 's" repeatCount="indefinite"/>+' + (dT >= 10 ? Math.round(dT) : dT.toFixed(1)) + ' °C</text>';
+      /* the same heat dots to each */
+      for (var d = 0; d < 6; d++) {
+        var st = t0 + d * 0.7, sx = 160 + (i ? 14 : -14), ex = cx + (d % 3 - 1) * 14;
+        h += '<circle r="4" fill="#fb923c" cx="' + sx + '" cy="44" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;' + k(st) + ';' + k(st + 0.05) + ';' + k(st + 0.75) + ';' + k(st + 0.85) + ';1" dur="' + D + 's" repeatCount="indefinite"/>' +
+          '<animate attributeName="cx" values="' + sx + ';' + sx + ';' + ex + ';' + ex + '" keyTimes="0;' + k(st) + ';' + k(st + 0.8) + ';1" dur="' + D + 's" repeatCount="indefinite"/><animate attributeName="cy" values="44;44;128;128" keyTimes="0;' + k(st) + ';' + k(st + 0.8) + ';1" dur="' + D + 's" repeatCount="indefinite"/></circle>';
+      }
+    });
+    h += '<text x="160" y="' + (H - 4) + '" text-anchor="middle" font-size="12" font-weight="800" fill="#f5c537" font-family="system-ui,sans-serif">Same heat in → the smaller c gets hotter</text>';
+    return '<div class="art center"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width:100%;height:auto" role="img" aria-label="Same heat into ' + a[0] + ' and ' + b[0] + '">' + h + '</svg></div>' +
+      '<p class="labnote center">Both start at ' + T0 + ' °C with equal masses. Orange dots = heat.</p>';
+  }
   /* which warms more with the same heat? */
   function cmpProb() {
     var two = C.shuffle(SUB.slice()).slice(0, 2), lo = two[0][1] < two[1][1] ? two[0] : two[1], hi = lo === two[0] ? two[1] : two[0];
@@ -207,8 +237,8 @@
       intro: '<p class="given-line">Equal masses of <b>' + two[0][0] + '</b> (c = ' + two[0][1] + ' J/g·°C) and <b>' + two[1][0] + '</b> (c = ' + two[1][1] + ' J/g·°C) sit in the same sun and take in the SAME amount of heat.</p>',
       steps: [{ type: 'choice', label: 'Warms more:', q: 'Which one gets <b>hotter</b>?', cols: 1,
         opts: C.opts('The ' + lo[0] + ': its specific heat is smaller', [{ h: 'The ' + hi[0] + ': its specific heat is bigger', fb: 'A big specific heat means it takes MORE heat to warm up each degree, so it warms less.' }, { h: 'They warm the same', fb: 'Different specific heats: the same heat changes their temperatures by different amounts.' }]),
-        hint: 'Specific heat = how much heat it takes to warm 1 g by 1 °C. Smaller c → warms up with less heat → gets hotter.', why: 'The <b>' + lo[0] + '</b> has the smaller c, so the same heat raises its temperature more. (That’s why beach sand gets hot before the water does.)' }],
-      done: '<div class="final">The ' + lo[0] + ' gets hotter</div>'
+        hint: 'Specific heat = how much heat it takes to warm 1 g by 1 °C. Smaller c → warms up with less heat → gets hotter.', why: 'The <b>' + lo[0] + '</b> has the smaller c, so the same heat raises its temperature more. (That’s why beach sand gets hot before the water does.)' + racePic(two[0], two[1]) }],
+      done: '<div class="final">The ' + lo[0] + ' gets hotter</div>' + racePic(two[0], two[1])
     };
   }
   var MODE_KEY = 'aslcool-chem-heat', mode = 'mix'; try { mode = localStorage.getItem(MODE_KEY) || 'mix'; } catch (e) {}
