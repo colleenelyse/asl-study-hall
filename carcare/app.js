@@ -61,7 +61,7 @@
   function home() {
     var tiles = CC.units.map(function (u) {
       var b = best('quiz:' + u.id);
-      return '<a class="utile" href="#u/' + u.id + '" style="--uc:' + u.color + '"><div class="uicon"><span class="un">' + u.n + '</span><span class="ue">' + u.icon + '</span></div>' +
+      return '<a class="utile" href="#u/' + u.id + '" style="--uc:' + u.color + '"><div class="uicon"><span class="un">' + u.n + '</span>' + (CC.unitImg ? '<img class="uimg" src="img/units/unit-' + u.id + '.png" alt="">' : '<span class="ue">' + u.icon + '</span>') + '</div>' +
         '<h3>' + esc(u.name) + '</h3><div class="ut">' + esc(u.test) + '</div>' + (b !== undefined ? '<div class="best">Best quiz: ' + b + '%</div>' : '') + '</a>';
     }).join('');
     var fb = best('final');
@@ -225,9 +225,13 @@
   }
 
   /* ---------- diagrams ---------- */
-  function diagSvg(d, cls) { return '<svg class="dg ' + (cls || '') + '" viewBox="' + d.vb + '" role="img" aria-label="' + esc(d.title) + ' diagram">' + d.svg + '</svg>'; }
+  function diagSvg(d, cls) { return '<svg class="dg ' + (d.cls || '') + ' ' + (cls || '') + '" viewBox="' + d.vb + '" role="img" aria-label="' + esc(d.title) + ' diagram">' + d.svg + '</svg>'; }
+  var drawMode = false;
+  function view(d) { return (!drawMode && CC.photoDiag && CC.photoDiag(d)) || d; }
   function partQ(d, bank) {
-    var p = pick(d.parts), others = shuffle(d.parts.filter(function (x) { return x !== p; })).slice(0, bank ? 5 : 3);
+    var p = pick(d.parts), ph = !drawMode && CC.photoDiag && CC.photoDiag(d);
+    if (ph && ph.parts.indexOf(p) >= 0) d = ph;
+    var others = shuffle(d.parts.filter(function (x) { return x !== p; })).slice(0, bank ? 5 : 3);
     var ch = shuffle([p].concat(others)).map(function (x) { return { t: x[1], why: x === p ? '' : 'That’s not the glowing part. ' + x[1] + ': ' + x[2], ok: x === p }; });
     var ans = 0; ch.forEach(function (c, k) { if (c.ok) ans = k; });
     return { q: 'What is the glowing part? <span class="small">(' + esc(d.title) + ')</span>', pic: diagSvg(d, 'focus small'), choices: ch, ans: ans, why: p[1] + ': ' + p[2], unit: d.unit,
@@ -235,14 +239,18 @@
   }
   function partsPage(did) {
     var d = null; CC.diagrams.forEach(function (x) { if (x.id === did) d = x; }); if (!d) return home();
-    var u = unit(d.unit), mode = 'explore';
-    page('🔎 Parts: ' + esc(d.title), '', ['#u/' + u.id, u.name], '<div class="card"><div class="modebar"><button class="mode on" data-m="explore">👆 Explore</button><button class="mode" data-m="name">🏷️ Name it</button><button class="mode" data-m="find">🎯 Find it</button></div><div id="pz"></div></div>');
+    var u = unit(d.unit), mode = 'explore', D0 = d, hasPh = !!(CC.photos && CC.photos[d.id]);
+    page('🔎 Parts: ' + esc(d.title), '', ['#u/' + u.id, u.name], '<div class="card"><div class="modebar"><button class="mode on" data-m="explore">👆 Explore</button><button class="mode" data-m="name">🏷️ Name it</button><button class="mode" data-m="find">🎯 Find it</button>' +
+      (hasPh ? '<span class="viewsw"><button class="vbtn" data-v="photo">📷 Photo</button><button class="vbtn" data-v="draw">✏️ Drawing</button></span>' : '') + '</div><div id="pz"></div></div>');
     var box = document.getElementById('pz');
     app.querySelectorAll('.mode').forEach(function (b) { b.onclick = function () { app.querySelectorAll('.mode').forEach(function (x) { x.classList.toggle('on', x === b); }); mode = b.getAttribute('data-m'); run(); }; });
+    app.querySelectorAll('.vbtn').forEach(function (b) { b.onclick = function () { drawMode = b.getAttribute('data-v') === 'draw'; run(); }; });
     function run() {
       stopTalk();
+      d = view(D0);
+      app.querySelectorAll('.vbtn').forEach(function (b) { b.classList.toggle('on', (b.getAttribute('data-v') === 'draw') === (d === D0)); });
       if (mode === 'explore') {
-        box.innerHTML = '<p class="lead">Tap any part (or a name below) to see what it is and what it does.</p><div class="dgwrap">' + diagSvg(d, 'tap') + '</div><div id="info" class="info">Tap a part.</div><div class="chips">' + d.parts.map(function (p) { return '<button class="chipbtn" data-p="' + p[0] + '">' + esc(p[1]) + '</button>'; }).join('') + '</div>';
+        box.innerHTML = '<p class="lead">Tap any part (or a name below) to see what it is and what it does.' + (d.all && d.all.parts.length > d.parts.length ? ' <span class="small">Not in this photo: ' + d.all.parts.filter(function (p) { return d.parts.indexOf(p) < 0; }).map(function (p) { return esc(p[1]); }).join(', ') + '. Switch to ✏️ Drawing to see it.</span>' : '') + '</p><div class="dgwrap">' + diagSvg(d, 'tap') + '</div><div id="info" class="info">Tap a part.</div><div class="chips">' + d.parts.map(function (p) { return '<button class="chipbtn" data-p="' + p[0] + '">' + esc(p[1]) + '</button>'; }).join('') + '</div>';
         var svg = box.querySelector('svg');
         function showP(key) {
           var p = d.parts.filter(function (x) { return x[0] === key; })[0]; if (!p) return;
@@ -253,7 +261,7 @@
         svg.querySelectorAll('[data-p]').forEach(function (n) { n.addEventListener('click', function () { showP(n.getAttribute('data-p')); }); });
         box.querySelectorAll('.chipbtn').forEach(function (c) { c.onclick = function () { showP(c.getAttribute('data-p')); }; });
       } else if (mode === 'name') {
-        (function go() { var qs = []; shuffle(d.parts).forEach(function () { qs.push(partQ(d, true)); }); runQuiz(box, qs.slice(0, 8), { id: 'parts:' + d.id, again: go }); })();
+        (function go() { var qs = []; shuffle(d.parts).forEach(function () { qs.push(partQ(D0, true)); }); runQuiz(box, qs.slice(0, 8), { id: 'parts:' + d.id, again: go }); })();
       } else {
         findIt();
       }

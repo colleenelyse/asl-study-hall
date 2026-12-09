@@ -139,6 +139,22 @@ h2{margin:0;font-size:24px}h3{margin:14px 0 8px}
 .flash .side{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--mute)}.flash .ftxt{font-size:26px;font-weight:800;text-align:center;margin-top:8px}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:99}.confetti i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:fall 2.4s linear forwards}
 @keyframes fall{to{top:105vh;transform:rotate(540deg)}}
+/* photo diagrams */
+.dg.ph{max-width:960px;max-height:70vh}.dg.ph.small{max-width:600px;max-height:46vh}
+.dg.ph [data-p] > :not(.ln):not(.lo){fill-opacity:0;stroke:none}
+.dg.ph [data-p] > .lo{fill:none;stroke:#ffe14d;stroke-opacity:0;stroke-linecap:round}
+.dg.ph [data-p] > .ln{fill:none;stroke-opacity:0;pointer-events:stroke;stroke-linecap:round}
+.dg.ph .shade{fill:#05060f;opacity:0;transition:opacity .3s;pointer-events:none}
+.dg.ph.focus .shade{opacity:.6}
+.dg.ph.focus [data-p]{opacity:1}
+.dg.ph.focus [data-p].hl > :not(.ln):not(.lo){fill-opacity:1;stroke:#ffe14d;stroke-width:7}
+.dg.ph.focus [data-p].hl > .ln{stroke-opacity:1}
+.dg.ph.focus [data-p].hl > .lo{stroke-opacity:1}
+.dg.ph.tap:not(.focus) [data-p]:hover{filter:none}
+.dg.ph.tap:not(.focus) [data-p]:hover > *:not(.ln):not(.lo){stroke:#fff;stroke-width:5;stroke-dasharray:14 10}
+.viewsw{margin-left:auto;display:flex;gap:6px}.vbtn{border:2px solid #3a3f6b;background:transparent;color:inherit;border-radius:999px;padding:6px 12px;font:inherit;font-weight:700;cursor:pointer}.vbtn.on{background:#2b2f63;border-color:var(--purple)}
+.uicon{position:relative;overflow:hidden}.uimg{height:100%;width:auto;max-width:100%;object-fit:contain}
+.uicon .un{position:absolute;left:10px;top:6px;font-size:30px;text-shadow:0 1px 0 rgba(255,255,255,.4)}
 /* workbench */
 .benchmsg{margin-left:auto;font-size:18px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.benchmsg .qn{color:var(--mute);font-size:14px;font-weight:700}
 .bench{position:relative;border-radius:16px;padding:28px 18px 34px;display:flex;flex-wrap:wrap;gap:18px 26px;align-items:center;justify-content:center;
@@ -175,6 +191,8 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:20px}
 <script src="data2.js"></script>
 <script src="art.js"></script>
 <script src="bench.js"></script>
+<script src="photos.js"></script>
+<script>CC.unitImg = true;</script>
 <script src="app.js"></script>
 </body>
 </html>
