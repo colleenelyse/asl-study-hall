@@ -859,6 +859,34 @@
     return earned().filter(function (b) { return before.indexOf(b) < 0; });
   }
 
+  /* ---------- test strategies (Colleen's strategy art, 2026-12-09) ---------- */
+  var STRAT = {
+    both: ['sg-test-both-choices', 'Test both choices', 'Put each choice into the sentence and read it. Which one sounds right AND means what the writer wants?'],
+    meaning: ['sg-check-the-meaning', 'Check the meaning', 'Say the sentence in your own words. Does it still make sense with your answer?'],
+    elim: ['sg-eliminate-wrong-answers', 'Eliminate wrong answers', 'Cross out the choices that can’t be right first, then pick from what’s left.'],
+    subject: ['sg-find-the-subject', 'Find the subject', 'Who or what is the sentence about? The pronoun and the verb must match it.'],
+    verb: ['sg-find-the-verb', 'Find the verb', 'What is the subject doing or being? Every clause needs a subject AND a verb.'],
+    clues: ['sg-look-for-clues', 'Look for clues', 'Marker words (because, when, if), transitions (however), commas, and nouns nearby are clues.'],
+    aloud: ['sg-read-aloud', 'Read it aloud', 'Tap 🔊 or whisper it. Your ear catches mistakes your eyes miss, and pauses often mean commas.'],
+    slow: ['sg-slow-down', 'Slow down', 'Read every word. Little words like or, nor, each and one change the answer.'],
+    apart: ['sg-break-it-apart', 'Break it apart', 'Split a long sentence into its parts (clauses), like splitting a word into prefix, root and suffix.'],
+    rule: ['sg-trust-the-rule', 'Trust the rule', 'Use the rule you learned, even if another answer “sounds” fine.']
+  };
+  var STRATFOR = { 'trans:pick': ['both', 'meaning'], 'trans:types': ['meaning', 'clues'], 'trans:punct': ['rule', 'apart'], 'pron:find': ['clues', 'subject'], 'pron:agree': ['subject', 'slow'], 'pron:fix': ['subject', 'rule'], 'pron:read': ['clues', 'slow'],
+    'sent:clauses': ['verb', 'clues'], 'sent:type': ['apart', 'verb'], 'sent:conj': ['clues', 'apart'], 'sent:comma': ['rule', 'apart'], 'sent:combine': ['meaning', 'both'], 'sent:runon': ['verb', 'apart'], 'sent:kind': ['rule', 'clues'],
+    'appo:appfind': ['clues', 'meaning'], 'appo:appnoun': ['clues', 'subject'], 'appo:ess': ['meaning', 'rule'], 'appo:commas': ['aloud', 'rule'], 'appo:dashes': ['aloud', 'rule'],
+    'pos:pos': ['meaning', 'elim'], 'punc:punc': ['aloud', 'clues'], 'mixups:mix': ['both', 'rule'], 'more:more': ['subject', 'slow'] };
+  function stratFor(Q) { var k = STRATFOR[Q.skill.id + ':' + Q.act.id] || ['elim']; return k[Math.floor(Math.random() * k.length)]; }
+  function stratChip(id) { var t = STRAT[id]; return '<div class="strat">' + ico(t[0], 'stimgsm') + '<span><b>Strategy: ' + t[1] + '</b><br>' + t[2] + '</span></div>'; }
+  function stratPage() {
+    var uses = {};
+    GR.skills.forEach(function (s) { s.acts.forEach(function (a) { (STRATFOR[s.id + ':' + a.id] || []).forEach(function (k) { (uses[k] = uses[k] || []).push('<a href="#a/' + s.id + '/' + a.id + '">' + esc(a.title) + '</a>'); }); }); });
+    page(['#', 'All skills'], '<div class="card"><h2>' + ico('sg-trust-the-rule', 'h2img') + 'Test strategies</h2><p class="lead">Smart moves for any grammar question. When you miss one, the “Try again” box will suggest the strategy that fits.</p></div>' +
+      '<div class="posgrid">' + Object.keys(STRAT).map(function (k) { var t = STRAT[k];
+        return '<div class="card pos">' + ico(t[0], 'miximg') + '<div><h3 class="ch">' + t[1] + '</h3>' + sayBtn(t[1] + '. ' + t[2], 'Read') + '<p class="small">' + esc(t[2]) + '</p>' + (uses[k] ? '<p class="small posrel">Try it on: ' + uses[k].join(', ') + '</p>' : '') + '</div></div>';
+      }).join('') + '</div>');
+  }
+
   /* ---------- check your own writing (Colleen's editing icons, 2026-12-09) ---------- */
   var EDIT = [
     ['reread', 'ed-reread', 'Reread', 'Read your whole piece slowly, out loud or in a whisper. Does every sentence make sense?', ['If you run out of breath, the sentence may be a run-on (comma splice or fused sentence).', 'If a sentence sounds unfinished (“Because I was late.”), it’s a fragment: hook it to a complete sentence.']],
@@ -885,7 +913,7 @@
     document.getElementById('edclr').onclick = function () { store.edit = {}; save(); editPage(); };
   }
   function toolbox() {
-    var T = [['#pos', 'pos-noun', 'Parts of speech', 'Noun, verb, adverb… + quiz'], ['#punc', 'm-quotation-marks', 'Punctuation', 'Every mark + quiz'], ['#mixups', 'cw-their-there-theyre', 'Mix-ups', 'their/there/they’re… + quiz'], ['#more', 'gr-subject-verb-agreement', 'More grammar rules', 'verbs, plurals, modifiers… + quiz'], ['#edit', 'ed-proofread', 'Check your writing', '8-step editing checklist'], ['#traps', 'pg-traps', 'Grammar Traps', TRAPS.length + ' common mistakes']];
+    var T = [['#pos', 'pos-noun', 'Parts of speech', 'Noun, verb, adverb… + quiz'], ['#punc', 'm-quotation-marks', 'Punctuation', 'Every mark + quiz'], ['#mixups', 'cw-their-there-theyre', 'Mix-ups', 'their/there/they’re… + quiz'], ['#more', 'gr-subject-verb-agreement', 'More grammar rules', 'verbs, plurals, modifiers… + quiz'], ['#strategies', 'sg-trust-the-rule', 'Test strategies', '10 smart moves for any question'], ['#edit', 'ed-proofread', 'Check your writing', '8-step editing checklist'], ['#traps', 'pg-traps', 'Grammar Traps', TRAPS.length + ' common mistakes']];
     return '<h3 class="ch" style="margin:18px 0 8px">🧰 Toolbox</h3><div class="tools">' + T.map(function (t) { return '<a class="tool" href="' + t[0] + '">' + ico(t[1], 'toolimg') + '<b>' + t[2] + '</b><span>' + t[3] + '</span></a>'; }).join('') + '</div>';
   }
 
@@ -908,7 +936,7 @@
       qbox.innerHTML = tag + prompt + '<div id="qin"></div>';
       var ctl = { first: !opt.noSecond, retry: function (hint) {
         ctl.first = false; stopTalk();
-        fb.innerHTML = '<div class="msg hint">' + sayBtn(plain('Not quite. Try again. ' + hint)) + ico('nv-hints', 'himg') + '<b>Not quite. Try again!</b> ' + hint + '</div>';
+        fb.innerHTML = '<div class="msg hint">' + sayBtn(plain('Not quite. Try again. ' + hint)) + ico('nv-hints', 'himg') + '<b>Not quite. Try again!</b> ' + hint + '</div>' + stratChip(stratFor(Q));
         fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       } };
       R[Q.act.type](Q, document.getElementById('qin'), function (ok, html, rightText, pick) {
@@ -995,6 +1023,7 @@
     if (h[0] === 'mixups') return mixPage();
     if (h[0] === 'more') return morePage();
     if (h[0] === 'progress') return progressPage();
+    if (h[0] === 'strategies') return stratPage();
     if (h[0] === 'cert') return certPage(h[1]);
     if (h[0] === 'badges') return badgesPage();
     if (h[0] === 'daily') { var goD = function () { run(dailyQs(), { mixed: true, daily: true, title: '📅 Daily practice', key: null, back: ['#', 'All skills'], again: goD }); }; return goD(); }
