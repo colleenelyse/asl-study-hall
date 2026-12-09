@@ -1,4 +1,4 @@
-/* English 2 Grammar practice (asl.cool/grammar). Skills 5-8 from the class scope and sequence.
+/* English 3 Grammar practice (asl.cool/grammar). Skills 5-8 from the class scope and sequence.
    All sentences and notes are written fresh for this site (the class slides were read for WHAT to practice, not copied).
    Item formats:
      mc:     [question, rightAnswer, whyRight, [[wrong, whyWrong], ...], context?]

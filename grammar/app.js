@@ -1,4 +1,4 @@
-/* English 2 Grammar practice (asl.cool/grammar). Same look as asl.cool/carcare and /chem.
+/* English 3 Grammar practice (asl.cool/grammar). Same look as asl.cool/carcare and /chem.
    Every wrong answer explains why; every question and explanation has a read-aloud button.
    No sign-in: best scores stay in this browser (localStorage aslcool-grammar-v1). */
 (function () {
@@ -55,7 +55,7 @@
         '<div class="best">' + bs.length + ' of ' + s.acts.length + ' practiced' + (best('mix:' + s.id) !== undefined ? ' · mixed best ' + best('mix:' + s.id) + '%' : '') + '</div></a>';
     }).join('');
     page(null,
-      '<div class="card hero"><h2>English 2 Grammar Practice</h2><p class="lead">Skills 5–8: transitions, pronouns, sentence structure, appositives and dashes. Read the notes for a skill, then practice. Every wrong answer tells you why. Tap 🔊 to hear anything read aloud.</p>' +
+      '<div class="card hero"><h2>English 3 Grammar Practice</h2><p class="lead">Skills 5–8: transitions, pronouns, sentence structure, appositives and dashes. Read the notes for a skill, then practice. Every wrong answer tells you why. Tap 🔊 to hear anything read aloud.</p>' +
       '<a class="review" href="#mix"><span class="big">📝</span><span><b>Skills 5–8 Test Practice</b>20 mixed questions from all four skills' + (best('mix:all') !== undefined ? ' · best ' + best('mix:all') + '%' : '') + '</span></a></div>' +
       '<div class="utiles">' + tiles + '</div>');
   }
