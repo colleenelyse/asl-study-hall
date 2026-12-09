@@ -571,3 +571,131 @@ GR.ante = {
   '“My brother and I forgot their tickets.”': ['My brother and I', 'we', 'our', 'their'],
   '“The committee shared its plan with the principal.”': ['The committee', 'group', 'its', 'its']
 };
+
+/* ---------- more questions (2026-12-09): bigger banks so rounds and same-idea follow-ups don't repeat ---------- */
+(function () {
+  function act(sid, aid) { var s = GR.skills.filter(function (x) { return x.id === sid; })[0]; return s.acts.filter(function (a) { return a.id === aid; })[0]; }
+  function add(sid, aid, list) { var a = act(sid, aid); list.forEach(function (x) { a.items.push(x); }); }
+  var W = 'Which is punctuated correctly?';
+  add('trans', 'punct', [
+    [W, 'The game was canceled; consequently, we went bowling.', 'Two complete sentences joined by “consequently”: <b>semicolon before, comma after</b>.', [['The game was canceled, consequently, we went bowling.', 'This joins two complete sentences with only commas (comma splice).'], ['The game was canceled; consequently we went bowling.', 'The semicolon is right, but “consequently” needs a comma after it.']]],
+    [W, 'I answered the phone. Meanwhile, the soup boiled over.', 'A transition starting a sentence gets a <b>comma after it</b>.', [['I answered the phone. Meanwhile the soup boiled over.', 'You need a comma after “Meanwhile.”'], ['I answered the phone, meanwhile, the soup boiled over.', 'This joins two complete sentences with only commas (comma splice).']]],
+    [W, 'My little brother, for example, hates broccoli.', '“For example” interrupts ONE sentence, so it gets <b>commas on both sides</b>.', [['My little brother for example, hates broccoli.', 'You need a comma on both sides of “for example.”'], ['My little brother; for example, hates broccoli.', 'A semicolon belongs between two complete sentences. “My little brother” isn’t one.']]],
+    [W, 'The test was hard; nevertheless, most of us passed.', 'Two complete sentences + “nevertheless”: <b>semicolon before, comma after</b>.', [['The test was hard, nevertheless, most of us passed.', 'A comma alone can’t join two complete sentences (comma splice).'], ['The test was hard nevertheless, most of us passed.', 'Nothing separates the two complete sentences. Put a semicolon before “nevertheless.”']]],
+    [W, 'Our team lost the game. Therefore, practice was longer on Monday.', 'A transition starting a sentence gets a <b>comma after it</b>.', [['Our team lost the game. Therefore practice was longer on Monday.', 'You need a comma after “Therefore.”'], ['Our team lost the game, therefore, practice was longer on Monday.', 'This joins two complete sentences with only commas (comma splice).']]],
+    [W, 'The library, on the other hand, was quiet.', 'The transition interrupts ONE sentence: <b>commas on both sides</b>.', [['The library on the other hand, was quiet.', 'You need a comma on both sides of “on the other hand.”'], ['The library; on the other hand, was quiet.', '“The library” isn’t a complete sentence, so no semicolon.']]],
+    [W, 'I forgot my lunch; however, my friend shared hers.', 'Two complete sentences + “however”: <b>semicolon before, comma after</b>.', [['I forgot my lunch, however, my friend shared hers.', 'This joins two complete sentences with only commas (comma splice).'], ['I forgot my lunch however, my friend shared hers.', 'Nothing separates the two complete sentences. Put a semicolon before “however.”']]],
+    [W, 'Preheat the oven. Next, mix the flour and sugar.', 'A transition starting a sentence gets a <b>comma after it</b>.', [['Preheat the oven, next, mix the flour and sugar.', 'This joins two complete sentences with only commas (comma splice).'], ['Preheat the oven. Next mix the flour and sugar.', 'You need a comma after “Next.”']]]
+  ]);
+  var C = 'Correct as written';
+  add('pron', 'fix', [
+    ['“The band played their best song last.”', 'The band played its best song last.', 'A band acts as <b>one group</b> → its.', [[C, 'Your class treats a group like a band as ONE thing, so “their” is a mistake here.'], ['The band played it’s best song last.', '“It’s” means “it is.” You need “its” (belongs to it).']]],
+    ['“One of the girls lost their backpack.”', 'One of the girls lost her backpack.', 'The antecedent is <b>One</b> (one girl) → her.', [[C, '“One” is singular, so “their” doesn’t match.'], ['One of the girls lost they backpack.', '“They” isn’t an owner word, and “One” is singular anyway.']]],
+    ['“The students turned in his essays.”', 'The students turned in their essays.', '“Students” is plural → their.', [[C, '“His” is one boy, but the sentence is about all the students.'], ['The students turned in its essays.', 'Students are people, not “it.”']]],
+    ['“Someone forgot their jacket in the gym.”', C, 'Your class slides mark this <b>correct</b>: someone/everyone can take “their.”', [['Someone forgot its jacket in the gym.', 'A person is never “its.”'], ['Someone forgot they jacket in the gym.', '“They” isn’t an owner word. You need “their.”']]],
+    ['“Neither Ana nor her sisters finished her chores.”', 'Neither Ana nor her sisters finished their chores.', 'With <b>nor</b>, match the closer noun: sisters → their.', [[C, 'The closer noun is “sisters,” which is plural, so “her” doesn’t match.'], ['Neither Ana nor her sisters finished its chores.', 'Sisters are people, not “it.”']]],
+    ['“The class voted on their field trip.”', 'The class voted on its field trip.', 'A class voting together is <b>one group</b> → its.', [[C, 'Your class treats a group like a class as ONE thing, so “their” is a mistake here.'], ['The class voted on it’s field trip.', '“It’s” means “it is.”']]],
+    ['“My mom and I cleaned their garage.”', 'My mom and I cleaned our garage.', 'The group includes <b>I</b> → our.', [[C, '“Their” leaves me out, but I am in the group.'], ['My mom and I cleaned her garage.', '“Her” leaves me out.']]],
+    ['“The phone fell off it’s charger.”', 'The phone fell off its charger.', 'One phone, and it owns the charger → <b>its</b> (no apostrophe).', [[C, '“It’s” means “it is”: “fell off it is charger” doesn’t make sense.'], ['The phone fell off their charger.', 'One phone → its.']]]
+  ]);
+  GR.ante['“The band played their best song last.”'] = ['The band', 'group', 'its', 'their'];
+  GR.ante['“One of the girls lost their backpack.”'] = ['One (one girl)', 'she', 'her', 'their'];
+  GR.ante['“The students turned in his essays.”'] = ['The students', 'many', 'their', 'his'];
+  GR.ante['“Someone forgot their jacket in the gym.”'] = ['Someone', 'someone', 'their', 'their'];
+  GR.ante['“Neither Ana nor her sisters finished her chores.”'] = ['her sisters (the closer noun)', 'many', 'their', 'her'];
+  GR.ante['“The class voted on their field trip.”'] = ['The class', 'group', 'its', 'their'];
+  GR.ante['“My mom and I cleaned their garage.”'] = ['My mom and I', 'we', 'our', 'their'];
+  GR.ante['“The phone fell off it’s charger.”'] = ['The phone', 'thing', 'its', 'it’s'];
+  var p3 = 'Marcus and his little sister, Talia, built a robot for the science fair. He wrote the code, and she painted the robot bright green. The night before the fair, it stopped working. Talia found a loose wire and showed it to Marcus. He fixed it in five minutes. At the fair, the judges asked them how the robot worked. Marcus let Talia explain, because she knew the answer better than anyone.';
+  add('pron', 'read', [
+    ['In “she painted the robot bright green,” who is “she”?', 'Talia', 'The only girl named is Talia, Marcus’s little sister.', [['the judges', 'The judges aren’t in the story yet, and “she” means one person.'], ['the robot', 'A robot is a thing (“it”), not “she.”']], p3],
+    ['In “it stopped working,” what is “it”?', 'the robot', 'The robot is the thing that can work or stop working.', [['the science fair', 'The fair hadn’t started yet: it was “the night before the fair.”'], ['the paint', 'Paint doesn’t “work.” The robot does.']], p3],
+    ['In “showed it to Marcus,” what is “it”?', 'the loose wire', 'Talia found a loose wire and showed IT: the closest noun that makes sense.', [['the code', 'Marcus wrote the code; Talia found a wire.'], ['the fair', 'The fair hadn’t happened yet.']], p3],
+    ['In “the judges asked them,” who are “them”?', 'Marcus and Talia', 'The judges asked the two kids who built the robot.', [['the judges', 'The judges are the ones asking.'], ['the winners', 'No winners have been named in the story.']], p3],
+    ['In “because she knew the answer,” who is “she”?', 'Talia', 'Marcus let Talia explain, because SHE knew it best.', [['a judge', '“She” is the person Marcus let explain: Talia.'], ['Marcus', '“He” would mean Marcus. “She” means Talia.']], p3]
+  ]);
+  var Wc = 'Which is correct?';
+  add('sent', 'comma', [
+    [Wc, 'If you need help, ask Mr. Lee.', 'The <b>DC comes first</b>, so put a comma after it.', [['If you need help ask Mr. Lee.', 'When the dependent clause comes first, you need a comma after it.'], ['If, you need help ask Mr. Lee.', 'The comma goes at the END of the dependent clause, not after “If.”']]],
+    [Wc, 'Ask Mr. Lee if you need help.', 'The <b>IC comes first</b>, so no comma is needed.', [['Ask Mr. Lee, if you need help.', 'When the independent clause comes first, you don’t need a comma.'], ['Ask Mr. Lee if, you need help.', 'Never put a comma right after the conjunction.']]],
+    [Wc, 'Although it was cold, we swam in the lake.', 'DC first → comma after “cold.”', [['Although it was cold we swam in the lake.', 'The DC comes first, so it needs a comma after it.'], ['Although it was cold we, swam in the lake.', 'The comma goes at the end of the dependent clause, right after “cold.”']]],
+    [Wc, 'We swam in the lake although it was cold.', 'IC first → no comma.', [['We swam in the lake, although it was cold.', 'Your class rule: IC first, no comma.'], ['We swam in the lake although, it was cold.', 'Never put a comma right after the conjunction.']]],
+    [Wc, 'I finished my homework, so I watched a movie.', 'Two complete sentences + “so” (FANBOYS): <b>comma before “so.”</b>', [['I finished my homework so I watched a movie.', 'Two complete sentences joined by “so” need a comma before “so.”'], ['I finished my homework, I watched a movie.', 'A comma alone can’t join two complete sentences (comma splice).']]],
+    [Wc, 'The power went out; we lit candles.', 'Two complete sentences and no joining word → <b>semicolon</b>.', [['The power went out, we lit candles.', 'A comma alone can’t join two complete sentences (comma splice).'], ['The power went out we lit candles.', 'Nothing separates the two complete sentences (fused sentence).']]],
+    [Wc, 'After the game ended, we went out for tacos.', 'DC first → comma after “ended.”', [['After the game ended we went out for tacos.', 'The DC comes first, so it needs a comma after it.'], ['After the game, ended we went out for tacos.', 'The comma goes at the end of the whole dependent clause, after “ended.”']]],
+    [Wc, 'We went out for tacos after the game ended.', 'IC first → no comma.', [['We went out for tacos, after the game ended.', 'The IC comes first, so no comma.'], ['We went out for tacos after, the game ended.', 'Never put a comma right after the conjunction.']]]
+  ]);
+  add('sent', 'combine', [
+    ['Combine: “I was tired. I finished my essay.”', 'Although I was tired, I finished my essay.', '“Although” shows <b>contrast</b>: tired, but I did it anyway. DC first → comma.', [['Because I was tired, I finished my essay.', 'Being tired isn’t the reason you finished. That changes the meaning.'], ['Although I was tired I finished my essay.', 'The DC comes first, so it needs a comma after “tired.”']]],
+    ['Combine: “The store was closed. We went home.”', 'The store was closed, so we went home.', '“So” shows the <b>result</b>. Comma before the FANBOYS word.', [['The store was closed, we went home.', 'A comma alone can’t join two complete sentences (comma splice).'], ['The store was closed, but we went home.', '“But” shows contrast, but going home is the expected result.']]],
+    ['Combine: “You can play video games. You finish your homework.”', 'You can play video games after you finish your homework.', '“After” shows the <b>time order</b>: homework first.', [['You can play video games before you finish your homework.', 'That’s backwards: games first, homework later.'], ['You can play video games, after you finish your homework.', 'The IC comes first, so you don’t need a comma.']]],
+    ['Combine: “Maya practiced every day. She made the team.”', 'Maya practiced every day; therefore, she made the team.', '“Therefore” shows the <b>result</b>: semicolon before, comma after.', [['Maya practiced every day, therefore she made the team.', 'A comma can’t join two complete sentences (comma splice).'], ['Maya practiced every day; however, she made the team.', '“However” shows contrast, but making the team is the expected result.']]],
+    ['Combine: “It was sunny. It was freezing.”', 'It was sunny, but it was freezing.', '“But” shows the <b>surprise</b>: sunny, yet cold. Comma before “but.”', [['It was sunny, so it was freezing.', 'Sunshine doesn’t cause cold. That changes the meaning.'], ['It was sunny but it was freezing.', 'Two complete sentences + “but” need a comma before “but.”']]],
+    ['Combine: “We can’t start the game. Everyone is here.”', 'We can’t start the game until everyone is here.', '“Until” shows <b>time</b>: we wait for everyone.', [['We can’t start the game because everyone is here.', 'Everyone being here isn’t a reason NOT to start. Backwards!'], ['We can’t start the game, until everyone is here.', 'The IC comes first, so you don’t need a comma.']]],
+    ['Combine: “The dog barked. The mail carrier came to the door.”', 'The dog barked when the mail carrier came to the door.', '“When” shows the <b>time</b> the dog barked.', [['The dog barked although the mail carrier came to the door.', '“Although” shows contrast, but nothing here is surprising.'], ['The dog barked, the mail carrier came to the door.', 'A comma alone can’t join two complete sentences (comma splice).']]],
+    ['Combine: “I like cats. My brother likes dogs.”', 'I like cats; my brother likes dogs.', 'Two related complete sentences → <b>semicolon</b>.', [['I like cats, my brother likes dogs.', 'A comma alone can’t join two complete sentences (comma splice).'], ['I like cats because my brother likes dogs.', 'His liking dogs isn’t the reason you like cats.']]]
+  ]);
+  add('sent', 'conj', [
+    ['We stayed inside {since} it was raining.', '“Since” starts “since it was raining” (cause).'],
+    ['{While} Dad cooked dinner, I set the table.', '“While” starts the dependent clause (time).'],
+    ['You can’t go {unless} you finish your chores.', '“Unless” starts “unless you finish your chores” (condition).'],
+    ['{Once} the bell rang, everyone ran outside.', '“Once” starts the dependent clause (time).'],
+    ['The crowd cheered {when} the team scored.', '“When” starts “when the team scored” (time).'],
+    ['Lock the door {before} you leave.', '“Before” starts “before you leave” (time).'],
+    ['{Whenever} it snows, school starts late.', '“Whenever” starts the dependent clause (time).'],
+    ['I read a book {while} I waited for the bus.', '“While” starts “while I waited for the bus.”']
+  ]);
+  add('appo', 'appfind', [
+    ['Lake Michigan, {one of the Great Lakes}, borders Chicago.', '“one of the Great Lakes” renames Lake Michigan.'],
+    ['My best friend, {a talented artist}, painted the mural.', '“a talented artist” renames my best friend.'],
+    ['The novel {The Outsiders} is about two rival groups.', '“The Outsiders” renames “the novel.” (Essential: which novel? So no commas.)'],
+    ['Coach Ramos, {a former college player}, runs our practices.', '“a former college player” renames Coach Ramos.'],
+    ['Our principal, {Dr. Patel}, spoke at the assembly.', '“Dr. Patel” renames “our principal.”'],
+    ['{A big fan of pizza}, my uncle orders it every Friday.', 'The appositive comes first and renames “my uncle.”'],
+    ['I adopted a puppy, {a tiny brown dachshund}.', 'The appositive is at the end and renames “a puppy.”'],
+    ['My neighbor {Mrs. Lopez} grows tomatoes.', '“Mrs. Lopez” renames “my neighbor.” (Essential: which neighbor?)']
+  ]);
+  add('appo', 'appnoun', [
+    ['My {neighbor} [Mrs. Lopez] grows tomatoes.', '“Mrs. Lopez” renames “neighbor.”'],
+    ['Our {principal}, [Dr. Patel], spoke at the assembly.', 'The appositive renames “principal.”'],
+    ['I adopted a {puppy}, [a tiny brown dachshund].', 'The appositive renames “puppy.”'],
+    ['[A big fan of pizza], my {uncle} orders it every Friday.', 'The appositive comes first and renames “uncle.”'],
+    ['The {novel} [The Outsiders] is about two rival groups.', '“The Outsiders” renames “novel.”'],
+    ['{Chicago}, [a city on Lake Michigan], is famous for deep-dish pizza.', 'The appositive renames “Chicago.”'],
+    ['My {sister}, [a senior at our school], drives me to practice.', 'The appositive renames “sister.”'],
+    ['We watched a {documentary}, [a film about sea turtles], in science class.', 'The appositive renames “documentary.”']
+  ]);
+  var E = 'Essential: no commas', X = 'Extra: use commas';
+  function ess(s, fixed, why, cov) { return ['“' + s + '”', E, why + '<br>Correct: <b>' + fixed + '</b>', [[X, 'Cover the appositive: you can no longer tell which one, so it’s essential. Commas would make it look like extra information.']]].concat([null, { cover: cov, s: s, ess: true }]); }
+  function ext(s, fixed, why) { var cov = fixed.split(', ')[1]; return ['“' + s + '”', X, why + '<br>Correct: <b>' + fixed + '</b>', [[E, 'Cover the appositive: you can still tell exactly who or what it is, so it’s extra and needs commas.']]].concat([null, { cover: cov, s: s, ess: false }]); }
+  add('appo', 'ess', [
+    ext('Our principal Dr. Patel spoke at the assembly.', 'Our principal, Dr. Patel, spoke at the assembly.', 'A school has one principal, so the name is extra.'),
+    ess('My cousin Jordan lives in Texas.', 'My cousin Jordan lives in Texas.', 'Most people have more than one cousin; “Jordan” tells which one.', 'Jordan'),
+    ext('Chicago a city on Lake Michigan is famous for deep-dish pizza.', 'Chicago, a city on Lake Michigan, is famous for deep-dish pizza.', 'The name already tells which city; the rest is extra.'),
+    ess('The novel The Outsiders is about two rival groups.', 'The novel The Outsiders is about two rival groups.', 'There are many novels; you need the title to know which one.', 'The Outsiders'),
+    ext('Lake Michigan one of the Great Lakes borders Chicago.', 'Lake Michigan, one of the Great Lakes, borders Chicago.', 'The name tells which lake; “one of the Great Lakes” is extra.'),
+    ess('My teacher Mr. Hall assigns a lot of reading.', 'My teacher Mr. Hall assigns a lot of reading.', 'You have several teachers; the name tells which one.', 'Mr. Hall'),
+    ext('My mom a nurse works night shifts.', 'My mom, a nurse, works night shifts.', 'You have one mom, so “a nurse” is extra.'),
+    ess('The game Minecraft is popular at our school.', 'The game Minecraft is popular at our school.', 'There are many games; you need the name to know which one.', 'Minecraft')
+  ]);
+  add('appo', 'commas', [
+    ['Lake Michigan^ one of the Great Lakes^ borders Chicago.', 'Extra information in the middle: two commas.'],
+    ['My cousin Jordan lives in Texas.', 'Essential (which cousin?), so <b>no commas</b>.'],
+    ['Our principal^ Dr. Patel^ spoke at the assembly.', 'A school has one principal: commas around the name.'],
+    ['I adopted a puppy^ a tiny brown dachshund.', 'The appositive is at the end, so only ONE comma.'],
+    ['A big fan of pizza^ my uncle orders it every Friday.', 'The appositive is at the start, so only ONE comma, right after it.'],
+    ['The game Minecraft is popular at our school.', 'Essential (which game?), so <b>no commas</b>.'],
+    ['My mom^ a nurse^ works night shifts.', 'Extra information in the middle: two commas.'],
+    ['We visited my grandparents in Denver^ a city in the mountains.', 'The appositive is at the end, so only ONE comma.']
+  ]);
+  add('appo', 'dashes', [
+    ['The best part of the trip^ the roller coasters^ lasted only two minutes.', 'Dashes around the interruption, like strong commas.'],
+    ['I knew exactly what I wanted for my birthday^ a new skateboard.', 'One dash sets up the <b>big reveal at the end</b>.'],
+    ['There was only one problem with the plan^ we had no money.', 'One dash sets up the <b>surprise at the end</b>.'],
+    ['My favorite foods,^ tacos, pasta, and sushi,^ are all on the menu.', 'The appositive already has commas inside it (a list), so dashes go around it. The dashes replace the commas.'],
+    ['We finally got to the beach^ and it started to rain.', 'One dash shows a <b>sudden turn</b>.'],
+    ['Three students,^ Ava, Ben, and Kai,^ won the art contest.', 'A list inside the appositive → dashes around it, replacing the commas.'],
+    ['The answer was right in front of me^ on the back of the page.', 'One dash adds a <b>punch at the end</b>.'],
+    ['Our science teacher^ the one with the pet snake^ gave us extra credit.', 'Dashes around the interruption, like strong commas.']
+  ]);
+})();
