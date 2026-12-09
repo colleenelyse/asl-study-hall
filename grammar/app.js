@@ -778,7 +778,7 @@
   }
   function mastered(key) { var b = best(key); return b !== undefined && b >= MASTER; }
   function masteryBadge(key) { return mastered(key) ? ico('nv-mastery', 'mbadge') : ''; }
-  var QUIZZES = [['pos', 'Parts of speech', '#posquiz'], ['punc', 'Punctuation', '#puncquiz'], ['mixups', 'Mix-ups', '#mixquiz'], ['more', 'More grammar rules', '#morequiz']];
+  var QUIZZES = [['pos', 'Parts of speech', '#posquiz'], ['punc', 'Punctuation', '#puncquiz'], ['mixups', 'Mix-ups', '#mixquiz'], ['more', 'More grammar rules', '#morequiz'], ['rw', 'Reading and writing words', '#rwquiz'], ['fig', 'Figurative language', '#figquiz']];
   var HARD = ['trans:punct', 'pron:fix', 'sent:clauses', 'sent:type', 'sent:comma', 'sent:combine', 'sent:runon', 'appo:ess', 'appo:commas', 'appo:dashes'];
   function challengeQs() {
     var pool = [];
@@ -810,7 +810,7 @@
     ['day7', 'ac-streak', '7-day streak', 'Do your daily practice 7 days in a row.', function (S) { return (S.bestStreak || 0) >= 7; }],
     ['chal', 'nv-challenge', 'Challenge accepted', 'Finish a Challenge round.', function () { return best('challenge') !== undefined; }],
     ['chal90', 'nv-challenge', 'Mountain top', 'Score 90% or more on a Challenge round.', function () { return mastered('challenge'); }],
-    ['tools', 'nv-review', 'Toolbox explorer', 'Finish all four Toolbox quizzes.', function () { return QUIZZES.every(function (z) { return best(z[0]) !== undefined; }); }]
+    ['tools', 'nv-review', 'Toolbox explorer', 'Finish every Toolbox quiz.', function () { return QUIZZES.every(function (z) { return best(z[0]) !== undefined; }); }]
   ];
   function earned() { var S = stats(); return BADGES.filter(function (b) { try { return b[4](S); } catch (e) { return false; } }).map(function (b) { return b[0]; }); }
   function badgesPage() {
@@ -875,7 +875,7 @@
   var STRATFOR = { 'trans:pick': ['both', 'meaning'], 'trans:types': ['meaning', 'clues'], 'trans:punct': ['rule', 'apart'], 'pron:find': ['clues', 'subject'], 'pron:agree': ['subject', 'slow'], 'pron:fix': ['subject', 'rule'], 'pron:read': ['clues', 'slow'],
     'sent:clauses': ['verb', 'clues'], 'sent:type': ['apart', 'verb'], 'sent:conj': ['clues', 'apart'], 'sent:comma': ['rule', 'apart'], 'sent:combine': ['meaning', 'both'], 'sent:runon': ['verb', 'apart'], 'sent:kind': ['rule', 'clues'],
     'appo:appfind': ['clues', 'meaning'], 'appo:appnoun': ['clues', 'subject'], 'appo:ess': ['meaning', 'rule'], 'appo:commas': ['aloud', 'rule'], 'appo:dashes': ['aloud', 'rule'],
-    'pos:pos': ['meaning', 'elim'], 'punc:punc': ['aloud', 'clues'], 'mixups:mix': ['both', 'rule'], 'more:more': ['subject', 'slow'] };
+    'pos:pos': ['meaning', 'elim'], 'punc:punc': ['aloud', 'clues'], 'mixups:mix': ['both', 'rule'], 'more:more': ['subject', 'slow'], 'rw:rw': ['clues', 'elim'], 'fig:fig': ['clues', 'elim'] };
   function stratFor(Q) { var k = STRATFOR[Q.skill.id + ':' + Q.act.id] || ['elim']; return k[Math.floor(Math.random() * k.length)]; }
   function stratChip(id) { var t = STRAT[id]; return '<div class="strat">' + ico(t[0], 'stimgsm') + '<span><b>Strategy: ' + t[1] + '</b><br>' + t[2] + '</span></div>'; }
   function stratPage() {
@@ -884,6 +884,120 @@
     page(['#', 'All skills'], '<div class="card"><h2>' + ico('sg-trust-the-rule', 'h2img') + 'Test strategies</h2><p class="lead">Smart moves for any grammar question. When you miss one, the “Try again” box will suggest the strategy that fits.</p></div>' +
       '<div class="posgrid">' + Object.keys(STRAT).map(function (k) { var t = STRAT[k];
         return '<div class="card pos">' + ico(t[0], 'miximg') + '<div><h3 class="ch">' + t[1] + '</h3>' + sayBtn(t[1] + '. ' + t[2], 'Read') + '<p class="small">' + esc(t[2]) + '</p>' + (uses[k] ? '<p class="small posrel">Try it on: ' + uses[k].join(', ') + '</p>' : '') + '</div></div>';
+      }).join('') + '</div>');
+  }
+
+  /* ---------- reading and writing words (Colleen's ELA + writing art, 2026-12-09) ---------- */
+  var RW = [
+    ['read', 'main', 'rd-main-idea', 'Main idea', 'The most important point of a paragraph or text: what it is mostly about.', 'A paragraph about otters cracking shells with rocks → main idea: <b>sea otters use tools</b>.'],
+    ['read', 'topic', 'rd-topic-sentence', 'Topic sentence', 'The sentence that states the main idea of a paragraph. It is often the first sentence.', '<b>Sea otters are clever tool users.</b> They crack shells open with rocks…'],
+    ['read', 'details', 'rd-supporting-details', 'Supporting details', 'Facts, examples and explanations that back up the main idea.', 'Sea otters are clever tool users. <b>They crack shells open with rocks.</b>'],
+    ['read', 'purpose', 'rd-authors-purpose', 'Author’s purpose', 'Why the writer wrote it: to <b>inform</b> (teach), <b>persuade</b> (convince) or <b>entertain</b> (amuse).', 'A bus sign-up guide informs. An ad persuades. A funny story entertains.'],
+    ['read', 'tone', 'rd-tone', 'Tone', 'The writer’s attitude toward the topic: excited, annoyed, serious, funny, worried…', '“Oh great, another rainy Saturday.” → the tone is <b>annoyed</b> (sarcastic).'],
+    ['read', 'infer', 'rd-inference', 'Inference', 'A smart guess you make from clues in the text plus what you already know.', 'Maya grabbed her umbrella and frowned at the dark sky. → You can infer <b>it’s about to rain</b>.'],
+    ['read', 'context', 'rd-context-clues', 'Context clues', 'Hints in the nearby words that help you figure out a word you don’t know.', 'The puppy was so <b>lethargic</b> that it slept all day and wouldn’t lift its head for a treat. → lethargic = <b>very tired</b>.'],
+    ['read', 'evidence', 'rd-evidence', 'Evidence', 'Facts, numbers, examples or quotes from a text that prove a point.', '“In a survey of 200 students, 3 out of 4 said they throw away food because lunch is too short.”'],
+    ['read', 'reasoning', 'rd-reasoning', 'Reasoning', 'Your explanation of HOW the evidence proves your point. It connects the evidence to the claim.', '“<b>This shows</b> students aren’t slow eaters; the schedule just doesn’t give them enough time.”'],
+    ['read', 'conclusion', 'rd-conclusion', 'Conclusion', 'The ending that wraps up the main idea and leaves the reader with something to think about.', '“A longer lunch is a small change that would make every afternoon better.”'],
+    ['write', 'claim', 'wr-claim', 'Claim', 'A statement of your opinion or position that someone could disagree with. You have to prove it.', '“Every student should learn to cook.”'],
+    ['write', 'thesis', 'wr-thesis-statement', 'Thesis statement', 'One clear sentence, usually at the end of the introduction, that tells the main point of the WHOLE essay.', '“Our school should make lunch 40 minutes long instead of 25.”'],
+    ['write', 'hook', 'wr-hook', 'Hook', 'The first sentence or two that grab the reader’s attention: a question, a surprising fact, or a little story.', '“Imagine waiting fifteen minutes in the lunch line and having ten minutes left to eat.”'],
+    ['write', 'intro', 'wr-introduction', 'Introduction', 'The first paragraph: a <b>hook</b>, a little background, then the <b>thesis</b>.', 'Hook → why the topic matters → thesis.'],
+    ['write', 'para', 'wr-paragraph-structure', 'Paragraph structure', 'Topic sentence → supporting details → explanation → closing sentence.', 'Like a sandwich: the topic and closing sentences are the bread; the details and explanation are the filling.'],
+    ['write', 'elab', 'wr-elaboration', 'Elaboration', 'Adding more detail, examples or explanation so your idea is fully developed.', '“Recess helps kids.” → “<b>During recess, kids run, laugh and come back ready to focus.</b>”'],
+    ['write', 'trans', 'wr-transitions', 'Transitions', 'Signal words that connect ideas: first, next, however, as a result, for example. (Skill 5!)', '“The bus was late. <b>As a result,</b> I missed first period.”'],
+    ['write', 'counter', 'wr-counterclaim', 'Counterclaim', 'The other side: what someone who disagrees with you would say.', '“Some people argue that a longer lunch would cut into class time.”'],
+    ['write', 'rebut', 'wr-rebuttal', 'Rebuttal', 'Your answer to the counterclaim: why it is not strong enough or not correct.', '“<b>However,</b> students who eat a full meal pay better attention, so the time isn’t wasted.”'],
+    ['write', 'revise', 'wr-revision', 'Revision', 'Rereading and improving your writing: moving, adding, cutting or rewording ideas so they are clear and strong. (Editing fixes spelling and punctuation.)', 'Moving your best example to the front and cutting an off-topic sentence.']
+  ];
+  var RWBY = {}; RW.forEach(function (r) { RWBY[r[1]] = r; });
+  function rwWhy(id) { var r = RWBY[id]; return 'A <b>' + r[3].toLowerCase() + '</b> is ' + r[4].charAt(0).toLowerCase() + r[4].slice(1); }
+  var ESSAY = [['hook', 'Imagine waiting fifteen minutes in the lunch line and then having ten minutes left to eat.'], ['thesis', 'Our school should make lunch 40 minutes long instead of 25.'],
+    ['evidence', 'In a survey of 200 students at our school, 3 out of 4 said they throw away food because they run out of time.'], ['reasoning', 'This shows that students are not slow eaters; the schedule simply does not give them enough time.'],
+    ['counter', 'Some people argue that a longer lunch would cut into class time.'], ['rebut', 'However, students who finish a full meal pay better attention in afternoon classes, so the time is not wasted.'],
+    ['conclusion', 'A longer lunch is a small change that would make every afternoon better.']];
+  var ESSAYTXT = ESSAY.map(function (e) { return e[1]; }).join(' ');
+  var OTTER = 'Sea otters are clever tool users. They float on their backs and crack shells open with rocks. Some otters keep a favorite rock in a pocket of loose skin under their arm. Scientists have watched one otter use the same rock for days.';
+  var RWQ = ESSAY.map(function (e, i) {
+    var others = shuffle(ESSAY.filter(function (x) { return x !== e; })).slice(0, 3);
+    return ['In this short essay, which sentence is the ' + RWBY[e[0]][3].toLowerCase() + '?', e[1], rwWhy(e[0]), others.map(function (o) { return [o[1], 'That sentence is the ' + RWBY[o[0]][3].toLowerCase() + '. ' + rwWhy(e[0])]; }), ESSAYTXT];
+  }).concat([
+    ['What is the main idea of this paragraph?', 'Sea otters use rocks as tools.', 'Every sentence is about otters using rocks, so that is the main idea.', [['Some otters keep a rock under their arm.', 'That is one supporting detail, not what the whole paragraph is about.'], ['Otters float on their backs.', 'That is a small detail.'], ['Scientists study many animals.', 'The paragraph never says that.']], OTTER],
+    ['Which sentence is the topic sentence?', 'Sea otters are clever tool users.', 'It states the main idea, and it comes first. Every other sentence supports it.', [['They float on their backs and crack shells open with rocks.', 'That is a supporting detail. It proves the topic sentence.'], ['Scientists have watched one otter use the same rock for days.', 'That is a supporting detail (an example).'], ['Some otters keep a favorite rock in a pocket of loose skin under their arm.', 'That is a supporting detail.']], OTTER],
+    ['Which of these is a supporting detail?', 'They crack shells open with rocks.', 'It is a fact that backs up the main idea (otters use tools).', [['Sea otters are clever tool users.', 'That is the topic sentence (the main idea).'], ['Otters are the best animals ever.', 'That is an opinion, and the paragraph doesn’t say it.'], ['This paragraph is about otters.', 'That just names the topic. It doesn’t back anything up.']], OTTER],
+    ['Why did Dev keep checking the clock? (Make an inference.)', 'He couldn’t wait for class to end.', 'Clues: he stared at the clock, kept checking the door, and sprinted out first. Put them together: he was eager to leave.', [['He was enjoying the lesson.', 'Someone enjoying a lesson wouldn’t keep checking the clock and race out.'], ['He was waiting for a test to start.', 'Nothing in the story mentions a test.'], ['He couldn’t read a clock.', 'No clue points to that. An inference must come from the clues.']], 'Dev stared at the clock, tapped his pencil, and checked the door again. When the bell finally rang, he sprinted out before anyone else.'],
+    ['What can you infer?', 'It is about to rain.', 'Umbrella + frowning at a dark sky = rain is coming. The text never says “rain,” but the clues do.', [['Maya loves storms.', 'She frowned, so she probably isn’t happy about it.'], ['It is a sunny day.', 'The sky is dark, so it isn’t sunny.'], ['Maya lost her umbrella.', 'She grabbed it, so she has it.']], 'Maya grabbed her umbrella and frowned at the dark sky.'],
+    ['Use context clues. What does “lethargic” mean?', 'very tired, without energy', 'Clues: it slept all day and wouldn’t even lift its head for a treat.', [['very excited', 'An excited puppy wouldn’t sleep all day.'], ['very hungry', 'A hungry puppy would take the treat.'], ['angry', 'Nothing in the sentence shows anger.']], 'The puppy was so lethargic after the long hike that it slept the rest of the day and wouldn’t even lift its head for a treat.'],
+    ['Use context clues. What does “ambiguous” mean?', 'unclear; could mean more than one thing', 'Clue: half the class understood it one way and half another way.', [['very long', 'Length isn’t the problem in the sentence. People understood it differently.'], ['very easy', 'If it were easy, everyone would do the same thing.'], ['written in pencil', 'The sentence gives no clue about that.']], 'The instructions were so ambiguous that half the class did one thing and half did something else.'],
+    ['What is the tone?', 'annoyed (sarcastic)', '“Oh great” and “just what I needed” say the opposite of what the writer means. That’s sarcasm, showing annoyance.', [['cheerful', 'The words sound happy, but the writer means the opposite.'], ['scared', 'Nothing shows fear.'], ['serious and calm', 'The sarcastic “Oh great” isn’t calm.']], 'Oh great, another rainy Saturday. Just what I needed.'],
+    ['What is the tone?', 'excited and proud', 'Exclamation points and “We did it!” after months of practice show excitement and pride.', [['disappointed', 'They won, so they aren’t disappointed.'], ['bored', 'Exclamation points don’t sound bored.'], ['worried', 'Nothing shows worry.']], 'We did it! After months of practice, our team finally won the championship!'],
+    ['What is the author’s purpose?', 'to persuade', 'An ad tries to convince you to buy something.', [['to inform', 'It doesn’t teach facts; it wants you to buy.'], ['to entertain', 'It isn’t telling a story for fun; it is selling.']], 'Try Crunch Bars, the snack everyone loves! Grab yours today!'],
+    ['What is the author’s purpose?', 'to inform', 'It teaches you facts and steps.', [['to persuade', 'It doesn’t try to change your mind.'], ['to entertain', 'It isn’t a story or a joke.']], 'To ride the late bus, sign up in the main office by 2:00. Buses leave from Door 5 at 4:15.'],
+    ['What is the author’s purpose?', 'to entertain', 'A funny story is written to amuse the reader.', [['to inform', 'It isn’t teaching real facts.'], ['to persuade', 'It isn’t trying to convince you.']], 'Biscuit the cat was sure she was a dog. She fetched sticks, barked at the mail carrier, and was very confused by her own meow.'],
+    ['Which of these is a claim?', 'Every student should learn to cook.', 'It is an opinion someone could argue with, so you would have to prove it.', [['The cafeteria serves 900 lunches a day.', 'That is a fact (evidence), not a claim.'], ['Ovens get hot.', 'That is a fact. No one would argue with it.'], ['Some students eat breakfast at school.', 'That is a fact.']]],
+    ['Which is the STRONGEST evidence for the claim “Phones distract students in class”?', 'Students who kept phones on their desks scored lower on a quiz than students who put them away.', 'It is a specific result that shows phones hurt focus.', [['Phones are bad.', 'That is an opinion, not evidence.'], ['My friend has a phone.', 'That doesn’t prove anything about distraction.'], ['Phones come in many colors.', 'True, but it has nothing to do with the claim.']]],
+    ['Which sentence ELABORATES on “Recess helps kids.”?', 'During recess, kids run, laugh and come back to class ready to focus.', 'It adds details and explains HOW recess helps.', [['Recess is good.', 'That just repeats the idea in other words.'], ['Recess helps kids a lot.', 'Adding “a lot” isn’t elaboration. There are no new details.'], ['I like pizza for lunch.', 'That is off topic.']]],
+    ['In a paragraph, what usually comes right after the topic sentence?', 'supporting details', 'Topic sentence → supporting details → explanation → closing sentence.', [['the closing sentence', 'That comes last.'], ['the hook', 'A hook opens an essay’s introduction.'], ['the counterclaim', 'That belongs in its own part of an argument essay.']]],
+    ['What belongs in an introduction?', 'a hook, some background, and the thesis', 'The introduction grabs the reader, sets up the topic, and states the main point.', [['all of your evidence', 'Evidence goes in the body paragraphs.'], ['only the conclusion', 'The conclusion goes at the end.'], ['the rebuttal', 'The rebuttal answers the counterclaim, later in the essay.']]],
+    ['Maya moved her best example to the start and cut a sentence that was off topic. What is she doing?', 'revision', 'Revision changes the ideas: moving, adding, cutting or rewording.', [['editing', 'Editing fixes spelling, capitals and punctuation, not ideas.'], ['writing a hook', 'She isn’t writing a new opening.'], ['making an inference', 'That is a reading skill.']]],
+    ['Which sentence answers a counterclaim with a rebuttal?', 'However, students who eat a full meal pay better attention, so the time isn’t wasted.', 'It answers the other side and shows why it isn’t strong enough.', [['Some people say a longer lunch wastes class time.', 'That is the counterclaim itself.'], ['Lunch is 25 minutes long.', 'That is a fact.'], ['Our school should make lunch longer.', 'That is the claim.']]],
+    ['Which transition best connects the ideas? “The bus was late. ___, I missed first period.”', 'As a result', 'The late bus CAUSED missing class. That is cause and effect.', [['For example', 'Missing class isn’t an example of a late bus.'], ['However', '“However” shows a contrast, but these ideas agree.'], ['First', 'This isn’t a list of steps.']]]
+  ]);
+  var RWACT = { id: 'rw', type: 'mc', icon: '📖', title: 'Reading and writing words', prompt: '', items: RWQ };
+  var RWSKILL = { id: 'rw', num: '', name: 'Reading and writing words', full: 'Reading and writing words', color: '#4ab0f5', icon: '📖' };
+  function rwPage() {
+    var b = best('rw');
+    function cards(g) { return '<div class="posgrid">' + RW.filter(function (r) { return r[0] === g; }).map(function (r) {
+      return '<div class="card pos">' + ico(r[2], 'miximg') + '<div><h3 class="ch">' + r[3] + '</h3>' + sayBtn(r[3] + '. ' + plain(r[4]) + ' Example: ' + plain(r[5]), 'Read') + '<p class="small">' + r[4] + '</p><p class="small posrel">Example: ' + r[5] + '</p></div></div>'; }).join('') + '</div>'; }
+    page(['#', 'All skills'], '<div class="card"><h2>' + ico('rd-main-idea', 'h2img') + 'Reading and writing words</h2><p class="lead">The words teachers use when you read a text or write an essay. Each one has an example, and the bottom of the page shows them working together in one short essay.</p>' +
+      '<div class="actions"><a class="btn primary" href="#rwquiz">🎯 Quiz me (10 questions)' + (b !== undefined ? ' · best ' + b + '%' : '') + '</a></div></div>' +
+      '<h3 class="ch" style="margin:16px 0 8px">📖 Reading words</h3>' + cards('read') + '<h3 class="ch" style="margin:16px 0 8px">✍️ Writing words</h3>' + cards('write') +
+      '<div class="card"><h3 class="ch">' + ico('wr-paragraph-structure', 'h2img') + 'See it all in one short essay</h3>' + sayBtn(ESSAYTXT, 'Read the essay') + '<p>' + ESSAY.map(function (e) { return '<span class="rwpart" title="' + RWBY[e[0]][3] + '">' + esc(e[1]) + ' <i>' + RWBY[e[0]][3] + '</i></span>'; }).join(' ') + '</p></div>');
+  }
+
+  /* ---------- figurative language (Colleen's art, 2026-12-09) ---------- */
+  var FIG = [
+    ['simile', 'Simile', 'Compares two different things using <b>like</b> or <b>as</b>.', 'My little brother is as slow as a sleepy turtle.', 'Look for “like” or “as.”'],
+    ['metaphor', 'Metaphor', 'Compares two things by saying one thing IS another (no like or as).', 'The hallway was a river of backpacks.', 'It says something IS something it can’t really be.'],
+    ['personification', 'Personification', 'Gives human actions or feelings to something that isn’t human.', 'The alarm clock screamed at me to wake up.', 'Could a person do that? Then the non-human thing is acting human.'],
+    ['hyperbole', 'Hyperbole', 'A huge exaggeration that isn’t meant to be taken literally.', 'I have a million pages of homework tonight.', 'Is it impossible or way too big to be true?'],
+    ['idiom', 'Idiom', 'A common saying whose meaning is different from its actual words.', 'The test was a piece of cake. (= very easy)', 'If you took it word for word, it wouldn’t make sense.'],
+    ['onomatopoeia', 'Onomatopoeia', 'A word that sounds like the noise it names.', 'The bacon sizzled and the door slammed with a bang.', 'Say it out loud. Does the word make the sound?'],
+    ['alliteration', 'Alliteration', 'The same starting consonant sound repeated in words close together.', 'Sam’s silly sister sells sandwiches.', 'Look at the first letters (sounds) of nearby words.'],
+    ['imagery', 'Imagery', 'Words that help you see, hear, smell, taste or feel something (the 5 senses).', 'Warm cinnamon rolls filled the kitchen with a sweet, buttery smell.', 'Can you picture, smell or feel it?'],
+    ['irony', 'Irony', 'The opposite of what you’d expect happens, or someone says the opposite of what they mean.', 'The fire station burned down.', 'Ask: is this the opposite of what should happen?'],
+    ['symbolism', 'Symbolism', 'A person, object or event that stands for a bigger idea.', 'A dove often stands for peace. A broken chain can stand for freedom.', 'Does the object mean more than itself?']
+  ];
+  var FIGBY = {}; FIG.forEach(function (f) { FIGBY[f[0]] = f; });
+  var FIGQ = [
+    ['simile', 'Her smile was as bright as the sun.'], ['simile', 'He ran like a cheetah chasing lunch.'], ['simile', 'The pillow was as soft as a cloud.'],
+    ['metaphor', 'My bedroom is a disaster zone.'], ['metaphor', 'Time is a thief.'], ['metaphor', 'The classroom was a zoo after the sub left.'],
+    ['personification', 'The wind whispered through the trees.'], ['personification', 'My phone died in the middle of the call.', 'ok'], ['personification', 'The old car groaned up the hill.'],
+    ['hyperbole', 'I’m so hungry I could eat a horse.'], ['hyperbole', 'This backpack weighs a ton.'], ['hyperbole', 'I’ve told you a thousand times to clean your room.'],
+    ['idiom', 'It’s raining cats and dogs.'], ['idiom', 'Break a leg in the play tonight!'], ['idiom', 'Don’t spill the beans about the surprise party.'],
+    ['onomatopoeia', 'Buzz! The bee zipped past my ear.'], ['onomatopoeia', 'The balloon went POP.'], ['onomatopoeia', 'The rain went drip, drip, drip on the roof.'],
+    ['alliteration', 'Peter picked plenty of purple plums.'], ['alliteration', 'Big brown bears bounce on blue beds.'],
+    ['imagery', 'The icy water stung my toes, and the salty wind tangled my hair.'], ['imagery', 'Crunchy red leaves crackled under my boots.'],
+    ['irony', 'The police station was robbed.'], ['irony', 'The spelling bee winner misspelled her own name on the trophy form.'],
+    ['symbolism', 'In the story, the empty chair at dinner stood for the brother who had moved away.'], ['symbolism', 'At the end, the girl finally planted a seed, a sign that she was starting over.']
+  ];
+  var CONFUSE = { simile: ['metaphor', 'personification', 'hyperbole'], metaphor: ['simile', 'hyperbole', 'idiom'], personification: ['metaphor', 'imagery', 'onomatopoeia'], hyperbole: ['personification', 'metaphor', 'simile'],
+    idiom: ['simile', 'personification', 'alliteration'], onomatopoeia: ['alliteration', 'imagery', 'personification'], alliteration: ['onomatopoeia', 'imagery', 'idiom'], imagery: ['personification', 'simile', 'onomatopoeia'],
+    irony: ['hyperbole', 'symbolism', 'idiom'], symbolism: ['metaphor', 'irony', 'imagery'] };
+  var FIGWHY = { 'My phone died in the middle of the call.': 'Phones can’t really die. That’s a living thing’s action given to an object. (It’s also a very common idiom!)' };
+  var FIGACT = { id: 'fig', type: 'mc', icon: '🎭', title: 'Figurative language', prompt: 'Which kind of figurative language is this?', cimg: {}, items: FIGQ.map(function (x) {
+    var f = FIGBY[x[0]];
+    return [x[1], f[1], (FIGWHY[x[1]] || f[2] + ' ' + f[4]), CONFUSE[x[0]].map(function (w) { return [FIGBY[w][1], 'Not ' + FIGBY[w][1].toLowerCase() + ': that ' + FIGBY[w][2].charAt(0).toLowerCase() + FIGBY[w][2].slice(1) + ' Hint: ' + f[4]]; })];
+  }) };
+  FIG.forEach(function (f) { FIGACT.cimg[f[1]] = 'fg-' + f[0]; });
+  var FIGSKILL = { id: 'fig', num: '', name: 'Figurative language', full: 'Figurative language', color: '#b57cf5', icon: '🎭' };
+  function figPage() {
+    var b = best('fig');
+    page(['#', 'All skills'], '<div class="card"><h2>' + ico('fg-metaphor', 'h2img') + 'Figurative language</h2><p class="lead">Words that mean more than (or something different from) what they literally say. Writers use them to paint pictures in your head.</p>' +
+      '<div class="actions"><a class="btn primary" href="#figquiz">🎯 Quiz me (10 questions)' + (b !== undefined ? ' · best ' + b + '%' : '') + '</a></div></div>' +
+      '<div class="card inner"><b>Simile or metaphor?</b> Both compare. A <b>simile</b> uses <b>like</b> or <b>as</b> (“as brave as a lion”). A <b>metaphor</b> says it <b>is</b> (“she is a lion”).<br><b>Hyperbole or idiom?</b> Hyperbole is a huge exaggeration you could picture (“a million pages”). An idiom is a saying whose words don’t match its meaning (“piece of cake”).</div>' +
+      '<div class="posgrid">' + FIG.map(function (f) {
+        return '<div class="card pos">' + ico('fg-' + f[0], 'miximg') + '<div><h3 class="ch">' + f[1] + '</h3>' + sayBtn(f[1] + '. ' + plain(f[2]) + ' Example: ' + f[3], 'Read') + '<p class="small">' + f[2] + '</p><p class="small posrel">Example: “' + esc(f[3]) + '”<br>💡 ' + esc(f[4]) + '</p></div></div>';
       }).join('') + '</div>');
   }
 
@@ -913,7 +1027,7 @@
     document.getElementById('edclr').onclick = function () { store.edit = {}; save(); editPage(); };
   }
   function toolbox() {
-    var T = [['#pos', 'pos-noun', 'Parts of speech', 'Noun, verb, adverb… + quiz'], ['#punc', 'm-quotation-marks', 'Punctuation', 'Every mark + quiz'], ['#mixups', 'cw-their-there-theyre', 'Mix-ups', 'their/there/they’re… + quiz'], ['#more', 'gr-subject-verb-agreement', 'More grammar rules', 'verbs, plurals, modifiers… + quiz'], ['#strategies', 'sg-trust-the-rule', 'Test strategies', '10 smart moves for any question'], ['#edit', 'ed-proofread', 'Check your writing', '8-step editing checklist'], ['#traps', 'pg-traps', 'Grammar Traps', TRAPS.length + ' common mistakes']];
+    var T = [['#pos', 'pos-noun', 'Parts of speech', 'Noun, verb, adverb… + quiz'], ['#punc', 'm-quotation-marks', 'Punctuation', 'Every mark + quiz'], ['#mixups', 'cw-their-there-theyre', 'Mix-ups', 'their/there/they’re… + quiz'], ['#more', 'gr-subject-verb-agreement', 'More grammar rules', 'verbs, plurals, modifiers… + quiz'], ['#rw', 'rd-main-idea', 'Reading and writing words', 'main idea, thesis, claim… + quiz'], ['#fig', 'fg-simile', 'Figurative language', 'simile, metaphor, idiom… + quiz'], ['#strategies', 'sg-trust-the-rule', 'Test strategies', '10 smart moves for any question'], ['#edit', 'ed-proofread', 'Check your writing', '8-step editing checklist'], ['#traps', 'pg-traps', 'Grammar Traps', TRAPS.length + ' common mistakes']];
     return '<h3 class="ch" style="margin:18px 0 8px">🧰 Toolbox</h3><div class="tools">' + T.map(function (t) { return '<a class="tool" href="' + t[0] + '">' + ico(t[1], 'toolimg') + '<b>' + t[2] + '</b><span>' + t[3] + '</span></a>'; }).join('') + '</div>';
   }
 
@@ -1029,6 +1143,10 @@
     if (h[0] === 'daily') { var goD = function () { run(dailyQs(), { mixed: true, daily: true, title: '📅 Daily practice', key: null, back: ['#', 'All skills'], again: goD }); }; return goD(); }
     if (h[0] === 'challenge') { var goC = function () { run(challengeQs(), { mixed: true, noSecond: true, noFollow: true, title: '⛰️ Challenge round', key: 'challenge', back: ['#', 'All skills'], again: goC }); }; return goC(); }
     if (h[0] === 'morequiz') { var goR = function () { run(shuffle(MOREQ).slice(0, 10).map(function (it) { return q(MORESKILL, MOREACT, it); }), { title: '📏 More grammar', key: 'more', back: ['#more', 'More grammar rules'], again: goR }); }; return goR(); }
+    if (h[0] === 'rw') return rwPage();
+    if (h[0] === 'fig') return figPage();
+    if (h[0] === 'figquiz') { var goF = function () { run(shuffle(FIGACT.items).slice(0, 10).map(function (it) { return q(FIGSKILL, FIGACT, it); }), { title: '🎭 Figurative language', key: 'fig', back: ['#fig', 'Figurative language'], again: goF }); }; return goF(); }
+    if (h[0] === 'rwquiz') { var goRW = function () { run(shuffle(RWACT.items).slice(0, 10).map(function (it) { return q(RWSKILL, RWACT, it); }), { title: '📖 Reading and writing words', key: 'rw', back: ['#rw', 'Reading and writing words'], again: goRW }); }; return goRW(); }
     if (h[0] === 'mixquiz') { var goM = function () { run(shuffle(MIXACT.items).slice(0, 10).map(function (it) { return q(MIXSKILL, MIXACT, it); }), { title: '🔀 Mix-ups', key: 'mixups', back: ['#mixups', 'Mix-ups'], again: goM }); }; return goM(); }
     if (h[0] === 'puncquiz') { var goU = function () { run(shuffle(PUNACT.items).slice(0, 10).map(function (it) { return q(PUNSKILL, PUNACT, it); }), { title: '✏️ Punctuation', key: 'punc', back: ['#punc', 'Punctuation refresher'], again: goU }); }; return goU(); }
     if (h[0] === 'posquiz') { var goP = function () { run(shuffle(POSACT.items).slice(0, 10).map(function (it) { return q(POSSKILL, POSACT, it); }), { title: '🧩 Parts of speech', key: 'pos', back: ['#pos', 'Parts of speech'], again: goP }); }; return goP(); }
