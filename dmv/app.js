@@ -188,6 +188,9 @@
   // ---------- lessons ----------
   function visual(v, alt) {
     if (!v) return '';
+    if (v.indexOf(' + ') > 0) return v.split(' + ').map(function (x) { return visual(x, alt); }).join('');
+    var an = /^anim:([a-z0-9-]+)$/.exec(v);
+    if (an) return window.ANIM && window.ANIM.has(an[1]) ? '<div class="vis anim" data-anim="' + an[1] + '"></div>' : '';
     var im = /^img:([a-z0-9-]+)(\.jpg)?$/.exec(v);
     if (im) return '<div class="vis pic"><img src="img/' + im[1] + (im[2] || '.png') + '" alt="' + esc(alt || '') + '" loading="lazy"></div>';
     var m = /^signs?:(.+)$/.exec(v);
@@ -216,6 +219,7 @@
       (s.page ? '<div class="src">📖 Rules of the Road, page ' + esc(s.page) + '</div>' : '') +
       '<div class="dots" aria-hidden="true">' + scr.map(function (x, k) { return '<i class="' + (k <= n ? 'on' : '') + '"></i>'; }).join('') + '<i></i></div>' +
       '<div class="row"><a class="btn" href="#/u/' + uid + '/' + (n - 1) + '"' + (n ? '' : ' style="visibility:hidden"') + '>⬅ Back</a><span class="grow"></span><a class="btn main" href="#/u/' + uid + '/' + (n + 1) + '">' + (n + 1 < last ? 'Next ➜' : '✅ Quick check') + '</a></div></div>';
+    if (window.ANIM) window.ANIM.mount(main);
     window.scrollTo(0, 0);
   }
   function quiz(uid) {
