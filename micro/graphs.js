@@ -34,8 +34,10 @@ MI.U = MI.U || {};
       path: function (pts, col, lab, opt) {
         opt = opt || {};
         var d = pts.map(function (q, i) { return (i ? 'L' : 'M') + p.X(q[0]).toFixed(1) + ' ' + p.Y(q[1]).toFixed(1); }).join(' ');
+        if (MI.nolab) col = '#cfd3ee';
         out.push('<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="' + (opt.w || 2.7) + '"' + (opt.dash ? ' stroke-dasharray="6 5"' : '') + ' stroke-linecap="round" stroke-linejoin="round"' + (opt.cls ? ' class="' + opt.cls + '"' : '') + '/>');
-        if (lab) {
+        if (opt.hot) out.push('<path class="hot curve" data-t="' + opt.hot + '" d="' + d + '" fill="none" stroke="transparent" stroke-width="20" stroke-linecap="round" pointer-events="stroke"/>');
+        if (lab && !MI.nolab) {
           var e = opt.labAt != null ? pts[Math.min(opt.labAt, pts.length - 1)] : pts[pts.length - 1];
           out.push('<text x="' + (p.X(e[0]) + (opt.lx || 5)) + '" y="' + (p.Y(e[1]) + (opt.ly || 4)) + '" fill="' + col + '" font-size="13" font-weight="800"' + (opt.anchor ? ' text-anchor="' + opt.anchor + '"' : '') + '>' + esc(lab) + '</text>');
         }

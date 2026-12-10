@@ -121,7 +121,7 @@
       (it.render || mc)(document.getElementById('q'), it, function (ok, c) {
         if (ok) right++;
         log.push({ it: it, ok: ok, picked: c });
-        if (it.key) { if (ok) delete store.bank[it.key]; else store.bank[it.key] = (store.bank[it.key] || 0) + 1; store.seen[it.key] = 1; save(); }
+        if (it.key) { if (ok) delete store.bank[it.key]; else store.bank[it.key] = (store.bank[it.key] || 0) + 1; store.seen[it.key] = 1; if (it.t) tally('t' + it.u + '|' + it.t, ok); else save(); }
         var last = i === items.length - 1;
         if (o.test) { if (last) finish(); else { i++; show(); } return; }
         var sim = !ok && it.key ? similar(it, items) : null;
@@ -416,6 +416,47 @@
       MI.sheet.map(function (s) { return '<div class="sheeth">' + s[0] + '</div><table class="sheet">' + s[1].map(function (r) { return '<tr><th style="width:30%">' + r[0] + '</th><td>' + r[1] + '</td></tr>'; }).join('') + '</table>'; }).join('') + '</div>');
   }
 
+  /* topics with the lowest accuracy (at least 3 tries), else the most saved mistakes */
+  function trickiest(n) {
+    var out = [];
+    Object.keys(store.tally).forEach(function (k) {
+      if (k.charAt(0) !== 't' || k.indexOf('|') < 0) return;
+      var u = +k.slice(1, k.indexOf('|')), t = k.slice(k.indexOf('|') + 1), v = store.tally[k];
+      if (v[1] >= 3 && v[0] / v[1] < 0.8) out.push({ u: u, t: t, pct: Math.round(100 * v[0] / v[1]), n: v[1] });
+    });
+    if (!out.length) {
+      var c = {};
+      Object.keys(store.bank).forEach(function (k) { var p = k.split(':'), x = U(+p[0]).q[+p[1]]; if (x && x.t) { var kk = p[0] + '|' + x.t; c[kk] = (c[kk] || 0) + 1; } });
+      Object.keys(c).filter(function (k) { return c[k] >= 2; }).forEach(function (k) { var p = k.split('|'); out.push({ u: +p[0], t: p[1], miss: c[k] }); });
+      out.sort(function (a, b) { return b.miss - a.miss; });
+    } else out.sort(function (a, b) { return a.pct - b.pct || b.n - a.n; });
+    return out.slice(0, n || 5);
+  }
+  function trickyList(list, links) {
+    return '<ul class="tricky">' + list.map(function (x) {
+      return '<li>' + UNITS[x.u].emoji + ' <b>' + esc(topicName(x.u, x.t)) + '</b> <span class="small">(' + (x.pct != null ? x.pct + '% right in ' + x.n + ' tries' : x.miss + ' saved mistakes') + ')</span>' + (links ? ' <a href="#quiz/' + x.u + '/t/' + x.t + '">Practice it →</a>' : '') + '</li>';
+    }).join('') + '</ul>';
+  }
+  function reportPage() {
+    var d = new Date(), tk = trickiest(5), known = Object.keys(store.cards).length, frqs = Object.keys(store.frq).length;
+    var seenAll = Object.keys(store.seen).length, qAll = [1, 2, 3, 4, 5, 6].reduce(function (a, u) { return a + U(u).q.length; }, 0);
+    var rows = [1, 2, 3, 4, 5, 6].map(function (u) {
+      var seen = 0, tl = [0, 0];
+      for (var k in store.seen) if (k.split(':')[0] == u) seen++;
+      Object.keys(store.tally).forEach(function (k) { if (k.indexOf('t' + u + '|') === 0) { tl[0] += store.tally[k][0]; tl[1] += store.tally[k][1]; } });
+      var b = store.best['u' + u], h = store.best['u' + u + 'h'];
+      return '<tr><th>' + UNITS[u].emoji + ' Unit ' + u + '<span class="rn">: ' + UNITS[u].name + '</span></th><td>' + (b != null ? b + '%' : '—') + '</td><td>' + (h != null ? h + '%' : '—') + '</td><td>' + (tl[1] ? Math.round(100 * tl[0] / tl[1]) + '% of ' + tl[1] : '—') + '</td><td>' + seen + ' / ' + U(u).q.length + '</td></tr>';
+    }).join('');
+    page(['#progress', 'My progress'], '<div class="card report"><div class="actions noprint" style="margin-top:0"><button class="btn primary" onclick="print()">🖨️ Print or save as PDF</button></div>' +
+      '<h2>📋 AP Microeconomics study report</h2>' +
+      '<p><label class="noprint small" for="rname">Your name (stays on this device): </label><input id="rname" class="rname" value="' + esc(store.name || '') + '" placeholder="Your name"> <span class="small">· ' + d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) + '</span></p>' +
+      '<div style="overflow-x:auto"><table class="sheet rtab"><tr><th>Unit</th><th>Best quiz</th><th>Best AP-level</th><th>All answers</th><th>Seen</th></tr>' + rows + '</table></div>' +
+      '<div class="rgrid"><div><b>' + seenAll + '</b> of ' + qAll + ' questions seen</div><div><b>' + (store.best.final != null ? store.best.final + '%' : '—') + '</b> best practice final</div><div><b>' + streak() + '</b>-day streak (longest ' + ((store.daily || {}).best || 0) + ')</div><div><b>' + known + '</b> flashcards marked “got it”</div><div><b>' + frqs + '</b> free-response questions practiced</div><div><b>' + Object.keys(store.bank).length + '</b> mistakes saved to review</div></div>' +
+      '<h3>Final-review drills (best)</h3><p>' + MI.drillOrder.map(function (id) { var dd = MI.drill[id]; return dd.icon + ' ' + dd.name + ': ' + (store.best['d-' + id] != null ? store.best['d-' + id] + '%' : '—'); }).join(' · ') + '</p>' +
+      '<h3>Trickiest topics</h3>' + (tk.length ? trickyList(tk, false) : '<p>None yet: keep practicing and this fills in.</p>') +
+      '<p class="small">From the asl.cool AP Micro Review. Practice only; scores are kept on this device.</p></div>');
+    var rn = document.getElementById('rname'); rn.oninput = function () { store.name = rn.value.slice(0, 60); save(); };
+  }
   function progressPage() {
     var rows = [1, 2, 3, 4, 5, 6].map(function (u) {
       var m = UNITS[u], all = U(u).q.length, seen = 0, missed = 0;
@@ -427,8 +468,8 @@
     }).join('');
     var labs = MI.labOrder.filter(function (id) { return store.tally['lab-' + id]; }).map(function (id) { var t = store.tally['lab-' + id]; return '<li>' + MI.labs[id].icon + ' ' + MI.labs[id].name + ': ' + t[0] + ' of ' + t[1] + ' right</li>'; }).join('');
     var frqs = Object.keys(store.frq).length;
-    page(['#', 'Home'], '<div class="card"><h2>📊 My progress</h2>' + rows + '<h3>Practice final</h3><p>' + (store.best.final != null ? 'Best: ' + store.best.final + '%' : 'Not taken yet.') + '</p><h3>Daily 10</h3><p>' + (store.best.daily != null ? 'Best: ' + store.best.daily + '%. Longest streak: ' + ((store.daily || {}).best || 0) + ' days.' : 'Not tried yet.') + '</p><h3>Final-review drills</h3><ul>' + MI.drillOrder.map(function (id) { var d = MI.drill[id]; return '<li>' + d.icon + ' ' + d.name + ': ' + (store.best['d-' + id] != null ? 'best ' + store.best['d-' + id] + '% (all units)' : 'not tried yet') + '</li>'; }).join('') + '</ul><h3>Free-response</h3><p>' + frqs + ' question' + (frqs === 1 ? '' : 's') + ' practiced.</p>' + (labs ? '<h3>Lab challenges</h3><ul>' + labs + '</ul>' : '') +
-      '<div class="actions"><button class="btn ghost" id="wipe">Start fresh (erase my progress)</button></div></div>');
+    page(['#', 'Home'], '<div class="card"><h2>📊 My progress</h2>' + rows + (function () { var tk = trickiest(5); return '<h3>🧩 My trickiest topics</h3>' + (tk.length ? trickyList(tk, true) : '<p class="small">Answer more questions and your trickiest topics show up here.</p>'); })() + '<h3>Practice final</h3><p>' + (store.best.final != null ? 'Best: ' + store.best.final + '%' : 'Not taken yet.') + '</p><h3>Daily 10</h3><p>' + (store.best.daily != null ? 'Best: ' + store.best.daily + '%. Longest streak: ' + ((store.daily || {}).best || 0) + ' days.' : 'Not tried yet.') + '</p><h3>Final-review drills</h3><ul>' + MI.drillOrder.map(function (id) { var d = MI.drill[id]; return '<li>' + d.icon + ' ' + d.name + ': ' + (store.best['d-' + id] != null ? 'best ' + store.best['d-' + id] + '% (all units)' : 'not tried yet') + '</li>'; }).join('') + '</ul><h3>Free-response</h3><p>' + frqs + ' question' + (frqs === 1 ? '' : 's') + ' practiced.</p>' + (labs ? '<h3>Lab challenges</h3><ul>' + labs + '</ul>' : '') +
+      '<div class="actions"><a class="btn primary" href="#report">📋 Printable report</a><button class="btn ghost" id="wipe">Start fresh (erase my progress)</button></div></div>');
     document.getElementById('wipe').onclick = function () { if (confirm('Erase all your scores and saved mistakes on this device?')) { store = { best: {}, bank: {}, cards: {}, frq: {}, tally: {}, seen: {}, daily: {} }; save(); progressPage(); } };
   }
 
@@ -456,6 +497,7 @@
       if (p[0] === 'sheet') return sheetPage();
       if (p[0] === 'guide') return p[1] ? guidePage(+p[1]) : guidesPage();
       if (p[0] === 'progress') return progressPage();
+      if (p[0] === 'report') return reportPage();
       if (p[0] === 'lab') return labPage(p[1]);
       home();
     } catch (e) { console.error(e); page(['#', 'Home'], '<div class="card">Something went wrong on this page. <a href="#">Go home</a></div>'); }

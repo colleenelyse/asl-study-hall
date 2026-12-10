@@ -161,9 +161,66 @@
     t: { dwl: ['Deadweight loss', 'The triangle between MSB and supply, from the market quantity to the optimal quantity: valuable units that never get made.'], mkt: ['The market outcome', 'The market only counts private benefits, so it makes too little.'], opt: ['The socially optimal outcome', 'Where MSB = MSC.'] },
     asks: [[['dwl'], 'Tap the deadweight loss.'], [['mkt'], 'Tap the market outcome.'], [['opt'], 'Tap the socially optimal outcome.']] };
 
+  /* ---- tap the curve: every curve the same color, no labels ---- */
+  function cv(u, title, draw, t, asks) { return { u: u, title: title, nolab: true, draw: draw, t: t, asks: asks }; }
+  SC.cvppc = cv(1, 'Two PPCs', function (p) {
+    p.axes('Good Y', 'Good X');
+    p.fn(function (x) { return x >= 6.5 ? 0 : 6.5 * Math.sqrt(1 - x * x / 42.25); }, 0, 6.5, C.d, '', { hot: 'old' });
+    p.fn(function (x) { return x >= 9 ? 0 : 9 * Math.sqrt(1 - x * x / 81); }, 0, 9, C.d, '', { hot: 'new' });
+  }, { old: ['The inner PPC', 'A PPC closer to the origin means FEWER resources or worse technology. Losses (like war damage) shift it IN.'], 'new': ['The outer PPC', 'Economic growth (more resources or better technology) shifts the PPC OUT, away from the origin.'] },
+    [[['new'], 'This economy had economic growth. Tap its PPC AFTER the growth.'], [['old'], 'A war destroyed factories, so this economy’s PPC moved. Tap its PPC AFTER the war.']]);
+  SC.cvsd = cv(2, 'Demand shift', function (p) {
+    p.axes('Price', 'Quantity');
+    p.line(0.5, 9.5, 9.5, 0.5, C.d, '', { hot: 'd1' }); p.line(3, 9.5, 10, 2.5, C.d, '', { hot: 'd2' }); p.line(0, 1, 10, 9, C.s, '', { hot: 's' });
+  }, { d1: ['The left demand curve', 'A DECREASE in demand is a shift to the LEFT (less bought at every price).'], d2: ['The right demand curve', 'An INCREASE in demand is a shift to the RIGHT (more bought at every price).'], s: ['The supply curve', 'Supply slopes UP. Nothing changed for sellers here.'] },
+    [[['d2'], 'Incomes rose and this is a normal good. Tap the NEW demand curve.'], [['s'], 'Tap the supply curve.'], [['d1'], 'A substitute just got cheaper. The two downward curves are demand before and after. Tap the demand curve AFTER the change.']]);
+  SC.cvtax = cv(2, 'Per-unit tax', function (p) {
+    p.axes('Price', 'Quantity');
+    p.line(0.5, D(0.5), 9.5, D(9.5), C.d, '', { hot: 'd' }); p.line(0, 1, 10, 9, C.s, '', { hot: 's' }); p.line(0, 3.7, 7.5, 9.7, C.s, '', { hot: 'st' });
+  }, { d: ['The demand curve', 'Demand slopes down. A tax on sellers doesn’t move it.'], s: ['The original supply curve', 'This is supply before the tax.'], st: ['Supply after the tax', 'A per-unit tax on sellers shifts supply UP (left) by the amount of the tax.'] },
+    [[['st'], 'A per-unit tax is placed on sellers. Tap the supply curve AFTER the tax.'], [['s'], 'Tap the supply curve BEFORE the tax.']]);
+  SC.cvcost = cv(3, 'Cost curves', function (p) {
+    p.axes('Cost', 'Output');
+    p.fn(cost.MC, 1, 9.7, C.mc, '', { hot: 'mc' }); p.fn(cost.ATC, 1.6, 10, C.atc, '', { hot: 'atc' }); p.fn(cost.AVC, 0.5, 10, C.avc, '', { hot: 'avc' }); p.fn(cost.AFC, 1.1, 10, C.afc, '', { hot: 'afc' });
+  }, { mc: ['MC', 'MC is the “swoosh”: it dips, then climbs steeply, crossing AVC and ATC at their lowest points.'], atc: ['ATC', 'ATC is the higher U. It is always above AVC by the amount of AFC.'], avc: ['AVC', 'AVC is the lower U, under ATC. The gap between them shrinks as output grows.'], afc: ['AFC', 'AFC only falls: fixed cost spread over more and more units.'] },
+    [[['mc'], 'Tap the marginal cost (MC) curve.'], [['atc'], 'Tap the average total cost (ATC) curve.'], [['avc'], 'Tap the average variable cost (AVC) curve.'], [['afc'], 'Tap the average fixed cost (AFC) curve.']]);
+  SC.cvfirm = cv(3, 'Competitive firm', function (p) {
+    p.axes('Price, cost', 'Output');
+    p.fn(cost.MC, 1, 9.7, C.mc, '', { hot: 'mc' }); p.fn(cost.ATC, 1.6, 10, C.atc, '', { hot: 'atc' }); p.line(0, 6, 9.8, 6, C.p, '', { hot: 'p' });
+  }, { mc: ['MC', 'The upward part of MC (above AVC) is the firm’s supply curve.'], atc: ['ATC', 'ATC is the U-shaped average cost curve.'], p: ['P = MR = D', 'A price taker’s demand is a flat line at the market price.'] },
+    [[['p'], 'Tap this perfectly competitive firm’s demand curve.'], [['mc'], 'Tap the curve that becomes the firm’s supply curve (above AVC).'], [['p'], 'Tap the firm’s marginal revenue curve.']]);
+  SC.cvmono = cv(4, 'Monopoly', function (p) {
+    p.axes('Price, cost', 'Quantity');
+    p.line(0, 10, 9.6, 0.4, C.d, '', { hot: 'd' }); p.line(0, 10, 5, 0, C.mr, '', { hot: 'mr' });
+    p.fn(cost.MC, 1, 9.7, C.mc, '', { hot: 'mc' }); p.fn(ATCm, 1.5, 10, C.atc, '', { hot: 'atc' });
+  }, { d: ['Demand', 'Demand is the outer straight line.'], mr: ['MR', 'MR starts at the same point as demand but falls twice as fast, so it is the steeper inner line.'], mc: ['MC', 'MC is the swoosh that dips and then rises steeply.'], atc: ['ATC', 'ATC is the U shape.'] },
+    [[['mr'], 'Tap the monopoly’s marginal revenue curve.'], [['d'], 'Tap the monopoly’s demand curve.'], [['mc'], 'Tap the marginal cost curve.']]);
+  SC.cvmpsy = cv(5, 'Monopsony', function (p) {
+    var MRC = function (L) { return 1 + 1.6 * L; };
+    p.axes('Wage', 'Workers');
+    p.line(0, 1, 10, 9, C.s, '', { hot: 's' }); p.fn(MRC, 0, 5.6, C.mr, '', { hot: 'mrc' }); p.line(0, 9, 10, 1, C.d, '', { hot: 'mrp' });
+  }, { s: ['Labor supply', 'Supply of labor slopes up; it is also the wage the firm must pay (AFC).'], mrc: ['MRC', 'For a monopsony, MRC is ABOVE supply and steeper, because raising the wage for one new worker raises it for everyone.'], mrp: ['MRP (labor demand)', 'MRP slopes down as marginal product falls.'] },
+    [[['mrc'], 'Tap the monopsony’s marginal resource cost (MRC) curve.'], [['s'], 'Tap the labor supply curve.'], [['mrp'], 'Tap the firm’s demand for labor (MRP).']]);
+  SC.cvext = cv(6, 'Negative externality', function (p) {
+    p.axes('Price, cost', 'Quantity');
+    p.line(0.5, D(0.5), 9.5, D(9.5), C.d, '', { hot: 'd' }); p.line(0, 1, 10, 9, C.s, '', { hot: 'mpc' }); p.fn(function (q) { return 3.5 + 0.8 * q; }, 0, 8, C.soc, '', { hot: 'msc' });
+  }, { d: ['Demand (MSB)', 'Demand slopes down.'], mpc: ['MPC (supply)', 'MPC is the lower upward line: only the firm’s own costs.'], msc: ['MSC', 'MSC is the HIGHER upward line: private cost plus the harm to others.'] },
+    [[['msc'], 'A factory pollutes. Tap the marginal social cost (MSC) curve.'], [['mpc'], 'Tap the marginal private cost (MPC) curve.']]);
+  SC.cvpos = cv(6, 'Positive externality', function (p) {
+    p.axes('Price, benefit', 'Quantity');
+    p.line(0.5, D(0.5), 9.5, D(9.5), C.d, '', { hot: 'mpb' }); p.fn(function (q) { return 12.5 - q; }, 2.6, 10, C.atc, '', { hot: 'msb' }); p.line(0, 1, 10, 9, C.s, '', { hot: 's' });
+  }, { mpb: ['MPB', 'MPB is the lower downward line: only the buyer’s own benefit.'], msb: ['MSB', 'MSB is the HIGHER downward line: private benefit plus the benefit to others.'], s: ['Supply (MSC)', 'Supply slopes up.'] },
+    [[['msb'], 'Flu shots help others too. Tap the marginal social benefit (MSB) curve.'], [['mpb'], 'Tap the marginal private benefit (MPB) curve.']]);
+  SC.cvlorenz = cv(6, 'Lorenz curves', function (p) {
+    p.axes('% of income', '% of households');
+    p.line(0, 0, 10, 10, C.ax, '', { hot: 'eq' }); p.fn(function (x) { return 10 * Math.pow(x / 10, 1.6); }, 0, 10, C.d, '', { hot: 'a' }); p.fn(function (x) { return 10 * Math.pow(x / 10, 3.2); }, 0, 10, C.d, '', { hot: 'b' });
+  }, { eq: ['The straight diagonal', 'The diagonal is perfect equality: every household has the same income.'], a: ['The middle curve', 'This curve is closer to the diagonal: less unequal.'], b: ['The lowest curve', 'This curve bows farthest from the diagonal: the MOST unequal (highest Gini).'] },
+    [[['b'], 'Tap the Lorenz curve for the country with the MOST income inequality.'], [['eq'], 'Tap the line of perfect equality.'], [['a'], 'Tap the Lorenz curve for the country with LESS inequality (the curve, not the diagonal).']]);
+
   function tapRender(el, it, done, opts) {
     var sc = SC[it.sc], ok = it.ok;
-    var graph = bare(function () { var p = Plot({ w: 420, h: 330 }); sc.draw(p); return svg(p.html(), p.W, p.H, sc.title); });
+    MI.nolab = !!sc.nolab;
+    var graph; try { graph = bare(function () { var p = Plot({ w: 420, h: 330 }); sc.draw(p); return svg(p.html(), p.W, p.H, sc.title); }); } finally { MI.nolab = false; }
     el.innerHTML = '<div class="qtxt">' + it.q + ' ' + MI.ui.sayBtn(it.q) + '</div><div class="gwrap tapg">' + graph + '</div><div class="fb"></div>';
     var hots = el.querySelectorAll('.hot'), answered = false;
     hots.forEach(function (h) {
@@ -181,7 +238,7 @@
     });
   }
   MI.drill.tap = {
-    name: 'Read the graph', icon: '👆', blurb: 'Tap the area or point: profit, deadweight loss, consumer surplus, the shutdown point, and more.',
+    name: 'Read the graph', icon: '👆', blurb: 'Tap the area, point, or curve: profit, deadweight loss, the shutdown point, MR, MSC, and more.',
     make: function (u, n) {
       var all = [];
       Object.keys(SC).forEach(function (k) { if (!u || SC[k].u === u) SC[k].asks.forEach(function (a) { all.push({ u: SC[k].u, render: tapRender, sc: k, ok: a[0], q: a[1], ch: [{ t: SC[k].t[a[0][0]][0], ok: true, why: SC[k].t[a[0][0]][1] }] }); }); });
