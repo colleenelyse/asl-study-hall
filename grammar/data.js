@@ -525,7 +525,13 @@ GR.skills = [
       ['Jupiter, {the largest planet}, has dozens of moons.', '“the largest planet” renames Jupiter.'],
       ['The novel {Holes} is set at a camp in the desert.', '“Holes” renames “the novel.” (Essential: which novel?)'],
       ['I adopted a puppy, {a fluffy golden retriever}.', 'At the end of the sentence: “a fluffy golden retriever” renames a puppy.'],
-      ['Chicago, {the Windy City}, gets very cold in winter.', '“the Windy City” renames Chicago.']
+      ['Chicago, {the Windy City}, gets very cold in winter.', '“the Windy City” renames Chicago.'],
+      ['Ms. Rivera, {the school nurse}, gave me an ice pack.', '“the school nurse” renames Ms. Rivera.'],
+      ['Our mascot, {a giant purple owl}, dances at every game.', '“a giant purple owl” renames our mascot.'],
+      ['{A strong swimmer}, Kayla won the 100-meter race.', 'At the start of the sentence: “a strong swimmer” renames Kayla.'],
+      ['I finally read my brother’s favorite book, {a mystery about a missing painting}.', 'At the end of the sentence: “a mystery about a missing painting” renames the book.'],
+      ['Denali, {the tallest mountain in North America}, is in Alaska.', '“the tallest mountain in North America” renames Denali.'],
+      ['We ate at Rosa’s, {the new taco place on Main Street}.', 'At the end of the sentence: “the new taco place on Main Street” renames Rosa’s.']
     ]},
     { id: 'appnoun', img: 'a-nametag', type: 'tap', icon: '🎯', title: 'Find the noun it renames', desc: 'The appositive is highlighted; tap its noun', prompt: 'The appositive is highlighted. Tap the noun it renames.', items: [
       ['My {aunt}, [a nurse at the hospital], works nights.', 'The appositive renames “aunt.”'],
@@ -579,7 +585,13 @@ GR.skills = [
       ['The novel Holes was made into a movie.', 'Essential (which novel?), so <b>no commas</b>.'],
       ['Ms. Carter^ my English teacher^ loves poetry.', 'Extra information in the middle: two commas.'],
       ['Thanksgiving^ my favorite holiday^ is next week.', 'Extra information in the middle: two commas.'],
-      ['The planet Mars has two small moons.', 'Essential (which planet?), so <b>no commas</b>.']
+      ['The planet Mars has two small moons.', 'Essential (which planet?), so <b>no commas</b>.'],
+      ['Ms. Chen^ the band director^ won a teaching award.', 'Her name already tells who: commas around “the band director.”'],
+      ['The author Roald Dahl wrote funny books for kids.', 'Essential (which author?), so <b>no commas</b>.'],
+      ['Lake Michigan^ one of the Great Lakes^ is very cold in spring.', 'Extra information in the middle: two commas.'],
+      ['Pancakes^ my favorite breakfast^ are easy to make.', 'Extra information in the middle: two commas.'],
+      ['My cousin Theo lives in Ohio.', 'Essential (which cousin? you have more than one), so <b>no commas</b>.'],
+      ['We visited Springfield^ the capital of Illinois.', 'The appositive is at the end, so only <b>one comma</b>, before it.']
     ]},
     { id: 'dashes', img: 'u-dash', type: 'gaps', mark: '—', icon: '➖', title: 'Add the dashes', desc: 'Tap the spaces where dashes belong', prompt: 'Tap between words to add dashes (—). Some sentences need one, some need two. A dash can replace a comma.', items: [
       ['My three cousins,^ Ella, Max, and Rio,^ came to my birthday party.', 'The appositive already has commas inside it (a list), so dashes go around it: cousins<b>—</b>Ella, Max, and Rio<b>—</b>came. The dashes replace the commas.'],
@@ -593,7 +605,13 @@ GR.skills = [
       ['Everyone^ even the teacher^ laughed at the joke.', 'Two dashes around the interruption.'],
       ['There is only one thing I want for my birthday^ a puppy.', 'One dash sets up the <b>big point at the end</b>.'],
       ['My dog^ who is afraid of everything^ hid under the bed during the storm.', 'Two dashes around the interruption.'],
-      ['The answer was right in front of me^ on the board the whole time.', 'One dash adds a strong point at the end.']
+      ['The answer was right in front of me^ on the board the whole time.', 'One dash adds a strong point at the end.'],
+      ['Three subjects^ math, science, and history^ are on my schedule today.', 'The appositive is a list with its own commas, so dashes go around it: subjects<b>—</b>math, science, and history<b>—</b>are.'],
+      ['I know exactly what I want for my birthday^ a new skateboard.', 'One dash sets up the big reveal at the end.'],
+      ['My little brother^ who never cleans his room^ won an award for neatness.', 'Two dashes around the surprising interruption.'],
+      ['We waited at the stop for an hour^ and the bus never came.', 'One dash shows a <b>sudden turn</b>.'],
+      ['Only one thing could make this day better^ pizza.', 'One dash adds a strong point at the end.'],
+      ['The weather^ cold, windy, and rainy^ ruined our picnic.', 'The interruption has commas inside it, so dashes go around it.']
     ]}
   ]
 }
