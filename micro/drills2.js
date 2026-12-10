@@ -275,6 +275,7 @@
   if (MI.tryit && MI.tryit.ppcDrill) { MI.drill.ppc = MI.tryit.ppcDrill; MI.drillOrder.splice(MI.drillOrder.indexOf('move'), 0, 'ppc'); }
   if (MI.tryit && MI.tryit.elDrill) { MI.drill.tilt = MI.tryit.elDrill; MI.drillOrder.splice(MI.drillOrder.indexOf('move') + 1, 0, 'tilt'); }
   if (MI.tryit && MI.tryit.pcDrill) { MI.drill.control = MI.tryit.pcDrill; MI.drillOrder.splice(MI.drillOrder.indexOf('tilt') + 1, 0, 'control'); }
+  if (MI.tryit && MI.tryit.areaDrill) { MI.drill.area = MI.tryit.areaDrill; MI.drillOrder.splice(MI.drillOrder.indexOf('control') + 1, 0, 'area'); }
   /* drag skills: each drag question is tagged (it.dk) so My progress can show how each graph skill is going */
   MI.dragSkills = [
     { k: 'ppc-dot', name: 'Points on, inside, and outside the PPC', href: '#drill/ppc/1' },
@@ -282,6 +283,7 @@
     { k: 'move', name: 'Shifting demand and supply', href: '#drill/move/2' },
     { k: 'tilt', name: 'Elastic and inelastic demand', href: '#drill/tilt/2' },
     { k: 'control', name: 'Price ceilings and floors', href: '#drill/control/2' },
+    { k: 'area', name: 'Finding areas: surplus, DWL, revenue, profit', href: '#drill/area' },
     { k: 'price', name: 'Profit, loss, and shutdown prices', href: '#drill/price/3' },
     { k: 'point-mono', name: 'Monopoly: price, quantity, and regulation', href: '#drill/point/4' },
     { k: 'point-mpsy', name: 'Hiring in the labor market', href: '#drill/point/5' },
@@ -292,15 +294,15 @@
     if (id === 'point') return it.k === 'mono' ? 'point-mono' : it.k === 'mpsy' ? 'point-mpsy' : 'point-ext';
     return id;
   }
-  ['ppc', 'move', 'tilt', 'control', 'price', 'point'].forEach(function (id) {
+  ['ppc', 'move', 'tilt', 'control', 'area', 'price', 'point'].forEach(function (id) {
     var dd = MI.drill[id]; if (!dd) return; var mk = dd.make;
     dd.make = function (u, n) { return mk.call(dd, u, n).map(function (it) { it.dk = dkOf(id, it); return it; }); };
   });
   /* Graph workout: a mix of every drag-the-graph drill (shown when at least two of them fit) */
-  var DRAG = ['ppc', 'move', 'tilt', 'control', 'price', 'point'].filter(function (id) { return MI.drill[id]; });
+  var DRAG = ['ppc', 'move', 'tilt', 'control', 'area', 'price', 'point'].filter(function (id) { return MI.drill[id]; });
   function dragFor(u) { return DRAG.map(function (id) { return MI.drill[id]; }).filter(function (dd) { return dd.count(u); }); }
   MI.drill.workout = {
-    name: 'Graph workout', icon: '🖐️', blurb: 'A mix of every drag-the-graph drill: PPC, shifts, elasticity, price controls, firm prices, monopoly, labor, and externalities. It gives you more of the skills you miss most.',
+    name: 'Graph workout', icon: '🖐️', blurb: 'A mix of every drag-the-graph drill: PPC, shifts, elasticity, price controls, areas, firm prices, monopoly, labor, and externalities. It gives you more of the skills you miss most.',
     make: function (u, n) {
       var ds = dragFor(u); if (!ds.length) return [];
       /* group the questions by skill, then pick skills by weight: missed most (under 80%) 3, not tried yet 2, doing well 1 */

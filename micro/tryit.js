@@ -901,4 +901,76 @@
     },
     count: function (u) { return !u || u === 2 ? PCQ.length : 0; }
   };
+
+  /* ---------- Tap the area (Units 2, 3, 4, 6): tap the region that shows consumer surplus, DWL, tax revenue, profit ... ---------- */
+  var AREA_NAME = { cs: 'consumer surplus', ps: 'producer surplus', rev: 'tax revenue', dwl: 'deadweight loss', profit: 'profit', tc: 'total cost', trev: 'tariff revenue' };
+  var AREA_WHY = {
+    cs: 'Consumer surplus is the area BELOW demand and ABOVE the price buyers pay, out to the quantity actually sold.',
+    ps: 'Producer surplus is the area ABOVE supply (or MC) and BELOW the price sellers keep, out to the quantity actually sold.',
+    rev: 'Tax revenue is the tax per unit (the gap between what buyers pay and what sellers keep) times the quantity sold: a rectangle.',
+    dwl: 'Deadweight loss is the triangle of trades that SHOULD happen but don’t. It sits between the quantity sold and the efficient quantity, pointing toward the efficient point.',
+    profit: 'Profit is (price − ATC) × quantity: the rectangle between the price and ATC, at the quantity where MR = MC.',
+    tc: 'Total cost is ATC × quantity: the rectangle from zero up to ATC, at the quantity the firm makes.',
+    trev: 'Tariff revenue is the tariff times the imports: the rectangle between what home firms make and what buyers want, at the new price.'
+  };
+  var Dl = function (q) { return 10 - q; }, Sl = function (q) { return q; };
+  var AREAS = {
+    free: { u: 2, g: 'sd-surplus-areas', title: 'A free market', draw: function (p) { p.axes('Price', 'Quantity'); p.fn(Dl, 0, 10, C.d, 'D', { labAt: 59, lx: 4 }); p.fn(Sl, 0, 10, C.s, 'S', { labAt: 59, lx: 4 }); p.guide(5, 5, 'Qe', 'Pe'); },
+      r: { cs: [[0, 10], [0, 5], [5, 5]], ps: [[0, 5], [0, 0], [5, 5]] } },
+    tax: { u: 2, g: 'sd-tax', title: 'A $2 per-unit tax on sellers', draw: function (p) { p.axes('Price', 'Quantity'); p.fn(Dl, 0, 10, C.d, 'D', { labAt: 59, lx: 4 }); p.fn(Sl, 0, 10, C.s, 'S', { labAt: 59, lx: 4 }); p.fn(function (q) { return q + 2; }, 0, 8, C.s, 'S + tax', { labAt: 59, lx: 4, dash: true }); p.guide(4, 6, 'Q tax', 'Pb'); p.hguide(4, 4, 'Ps'); },
+      r: { cs: [[0, 10], [0, 6], [4, 6]], rev: [[0, 6], [4, 6], [4, 4], [0, 4]], ps: [[0, 4], [0, 0], [4, 4]], dwl: [[4, 6], [5, 5], [4, 4]] } },
+    ceiling: { u: 2, g: 'sd-ceiling', title: 'A price ceiling at $3', draw: function (p) { p.axes('Price', 'Quantity'); p.fn(Dl, 0, 10, C.d, 'D', { labAt: 59, lx: 4 }); p.fn(Sl, 0, 10, C.s, 'S', { labAt: 59, lx: 4 }); p.line(0, 3, 9.5, 3, '#ffe14d', 'Ceiling', { lx: 4, ly: 4 }); p.vguide(3, 7, 'Qs'); },
+      r: { cs: [[0, 10], [0, 3], [3, 3], [3, 7]], ps: [[0, 3], [0, 0], [3, 3]], dwl: [[3, 7], [5, 5], [3, 3]] } },
+    tariff: { u: 2, g: 'sd-tariff', title: 'World price $3 plus a $1 tariff', draw: function (p) { p.axes('Price', 'Quantity'); p.fn(Dl, 0, 10, C.d, 'D', { labAt: 59, lx: 4 }); p.fn(Sl, 0, 10, C.s, 'S (home)', { labAt: 59, lx: 4 }); p.line(0, 3, 9.5, 3, C.ax, 'World', { lx: 4, ly: 4, dash: true }); p.line(0, 4, 9.5, 4, '#ffe14d', 'World + tariff', { lx: -90, ly: -6 }); p.vguide(4, 4, ''); p.vguide(6, 4, ''); },
+      r: { cs: [[0, 10], [0, 4], [6, 4]], ps: [[0, 4], [0, 0], [4, 4]], trev: [[4, 4], [6, 4], [6, 3], [4, 3]], dwl: [[[3, 3], [4, 4], [4, 3]], [[6, 4], [7, 3], [6, 3]]] } },
+    firm: { u: 3, g: 'pc-profit', title: 'A firm in perfect competition, price $7', ymax: 12, draw: function (p) { p.axes('Price and cost', 'Quantity'); p.fn(function (q) { return q; }, 0.6, 9.8, C.mc, 'MC', { labAt: 59, lx: 4 }); p.fn(function (q) { return q / 2 + 12.5 / q; }, 1.5, 9.8, C.atc, 'ATC', { labAt: 59, lx: 4 }); p.line(0, 7, 9.8, 7, C.p, 'P = MR', { lx: 4, ly: 4 }); p.vguide(7, 7, 'q*'); },
+      r: { profit: [[0, 7], [7, 7], [7, 5.29], [0, 5.29]], tc: [[0, 5.29], [7, 5.29], [7, 0], [0, 0]] } },
+    mono: { u: 4, g: 'monopoly', title: 'A monopoly with MC = $2', draw: function (p) { p.axes('Price', 'Quantity'); p.fn(Dl, 0, 10, C.d, 'D', { labAt: 59, lx: 4 }); p.fn(function (q) { return 10 - 2 * q; }, 0, 5, C.mr, 'MR', { labAt: 59, lx: 4 }); p.line(0, 2, 9.5, 2, C.mc, 'MC', { lx: 4, ly: 4 }); p.guide(4, 6, 'Qm', 'Pm'); },
+      r: { cs: [[0, 10], [0, 6], [4, 6]], profit: [[0, 6], [4, 6], [4, 2], [0, 2]], dwl: [[4, 6], [8, 2], [4, 2]] } },
+    ext: { u: 6, g: 'ext-neg', title: 'A negative externality ($2 of harm per unit)', draw: function (p) { p.axes('Price', 'Quantity'); p.fn(Dl, 0, 10, C.d, 'D = MSB', { labAt: 59, lx: 4 }); p.fn(Sl, 0, 10, C.s, 'S = MPC', { labAt: 59, lx: 4 }); p.fn(function (q) { return q + 2; }, 0, 8, C.soc, 'MSC', { labAt: 59, lx: 4 }); p.vguide(5, 5, 'Qm'); p.vguide(4, 6, 'Q*'); }, note: 'Q* is the amount best for society. Qm is what the market makes.',
+      r: { cs: [[0, 10], [0, 5], [5, 5]], ps: [[0, 5], [0, 0], [5, 5]], dwl: [[4, 6], [5, 7], [5, 5]] } }
+  };
+  var AQ = [['free', 'cs'], ['free', 'ps'], ['tax', 'cs'], ['tax', 'rev'], ['tax', 'dwl'], ['tax', 'ps'], ['ceiling', 'dwl'], ['ceiling', 'cs'], ['tariff', 'trev'], ['tariff', 'dwl'], ['firm', 'profit'], ['firm', 'tc'], ['mono', 'dwl'], ['mono', 'profit'], ['mono', 'cs'], ['ext', 'dwl']];
+  function polys(v) { return typeof v[0][0] === 'number' ? [v] : v; }
+  function areaRender(el, it, done, opts) {
+    var test = opts && opts.test, sc = AREAS[it.sc], locked = false;
+    el.innerHTML = '<div class="qtxt">' + esc(sc.title) + ': tap the <b>' + esc(AREA_NAME[it.k]) + '</b>. ' + MI.ui.sayBtn(sc.title + ': tap the ' + AREA_NAME[it.k] + '.') + '</div><p class="lead">' + (sc.note ? esc(sc.note) + ' ' : '') + 'Tap inside the area on the graph.</p><div class="gwrap mvg tapg"></div><div class="fb"></div>';
+    var box = el.querySelector('.mvg');
+    function draw(show, picked) {
+      var p = Plot({ w: 440, h: 340, ymax: sc.ymax });
+      Object.keys(sc.r).forEach(function (k) {
+        polys(sc.r[k]).forEach(function (pg) {
+          var d = 'M' + pg.map(function (q) { return p.X(q[0]).toFixed(1) + ' ' + p.Y(q[1]).toFixed(1); }).join(' L') + 'Z';
+          var fill = show ? (k === it.k ? 'rgba(62,207,142,.55)' : k === picked ? 'rgba(255,107,107,.5)' : 'rgba(255,255,255,.05)') : 'rgba(255,255,255,0)';
+          p.raw('<path class="tap" data-k="' + k + '" d="' + d + '" fill="' + fill + '" stroke="' + (show && (k === it.k || k === picked) ? '#fff' : 'none') + '" stroke-width="1.5"/>');
+        });
+      });
+      sc.draw(p);
+      if (show) [it.k, picked].forEach(function (k, j) {
+        if (!k || (j && k === it.k)) return; var pg = polys(sc.r[k])[0], cx = 0, cy = 0; pg.forEach(function (q) { cx += q[0]; cy += q[1]; });
+        p.text(cx / pg.length, cy / pg.length - 0.15, j ? 'you tapped' : AREA_NAME[k], '#fff', 'middle', 11);
+      });
+      box.innerHTML = svg(p.html(), p.W, p.H, sc.title);
+    }
+    draw(false);
+    box.addEventListener('click', function (e) {
+      if (locked) return; var t = e.target.closest('.tap'); if (!t) return;
+      locked = true; var k = t.dataset.k, ok = k === it.k, c = { t: 'You tapped the ' + AREA_NAME[k], ok: ok, why: '' };
+      if (test) { done(ok, c); return; }
+      box.classList.add('done'); draw(true, ok ? null : k);
+      var why = AREA_WHY[it.k];
+      el.querySelector('.fb').innerHTML = '<div class="msg ' + (ok ? 'good' : 'bad') + '">' + (ok ? '✅ <b>Right!</b> ' : '❌ <b>Not quite.</b> You tapped the ' + esc(AREA_NAME[k]) + '. The green area is the ' + esc(AREA_NAME[it.k]) + '. ') + why + ' ' + MI.ui.sayBtn(why) + (ok ? '' : '<div style="margin-top:8px">🔴 What you tapped: ' + AREA_WHY[k] + '</div>') + '</div><a class="small glink" href="#graph/' + sc.g + '">🎛️ Play with this graph</a>';
+      done(ok, c);
+    });
+  }
+  MI.tryit.areaDrill = {
+    name: 'Tap the area', icon: '👆', blurb: 'Tap the part of the graph that shows consumer surplus, deadweight loss, tax revenue, profit, and more.',
+    make: function (u, n) {
+      var list = AQ.filter(function (x) { return !u || AREAS[x[0]].u === u; }).sort(function () { return Math.random() - 0.5; }), out = [];
+      if (!list.length) return [];
+      for (var i = 0; i < n; i++) { var x = list[i % list.length]; out.push({ u: AREAS[x[0]].u, render: areaRender, sc: x[0], k: x[1], q: esc(AREAS[x[0]].title + ': tap the ' + AREA_NAME[x[1]]), ch: [{ t: 'The ' + AREA_NAME[x[1]], ok: true, why: AREA_WHY[x[1]] }] }); }
+      return out;
+    },
+    count: function (u) { return AQ.filter(function (x) { return !u || AREAS[x[0]].u === u; }).length; }
+  };
 })();
