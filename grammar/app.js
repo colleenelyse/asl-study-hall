@@ -577,7 +577,7 @@
     box.querySelector('#wchk').onclick = function () {
       var u = norm(ta.value), v = judge(u);
       if (v.k === 'empty') { ta.focus(); return; }
-      var good = '<div class="rightans">✅ Two ways to write it:<br><b>' + esc(ex) + '</b><br><b>' + esc(ex2) + '</b></div>';
+      var good = '<div class="rightans">✅ Two ways to write it:<br><b>' + markDiff(A + ' ' + B, ex) + '</b><br><b>' + markDiff(A + ' ' + B, ex2) + '</b>' + DIFFNOTE + '</div>';
       if (v.k === 'ok') {
         ta.disabled = true; box.querySelectorAll('.wchip,#wchk,.actions .btn').forEach(function (b) { b.disabled = true; });
         return done(true, (v.j === ';' ? 'Semicolon before the transition, comma after it.' : 'Period, then the transition starts the new sentence with a comma after it.') + ' “' + esc(v.t) + '” ' + cat[1] + '.', u, 'ok');
@@ -591,6 +591,26 @@
   var CONJM = { because: 'gives a reason', since: 'gives a reason', although: 'shows contrast (a surprise)', 'even though': 'shows contrast (a surprise)', though: 'shows contrast (a surprise)', 'if': 'gives a condition', unless: 'means “except if”', when: 'shows time', whenever: 'shows time (every time)', before: 'shows what happens first', after: 'shows what happens later', until: 'shows time up to a moment', 'while': 'shows time or contrast', once: 'shows time (as soon as)', as: 'gives a reason' };
   var CONJS = Object.keys(CONJM).sort(function (x, y) { return y.length - x.length; });
   function wnorm(x) { return String(x).replace(/\s*(--|–)\s*/g, '—').replace(/[‘’']/g, '’').replace(/[“”"]/g, '"').replace(/\s+/g, ' ').replace(/\s+([,;.!?—])/g, '$1').replace(/—\s+/g, '—').trim(); }
+  function markDiff(start, target) {      /* the right answer with what was added or changed highlighted (2026-12-10) */
+    var tok = function (x) { return String(x).match(/\s+|[A-Za-z0-9’'\-]+|[^\sA-Za-z0-9]/g) || []; };
+    var A = tok(start).filter(function (t) { return /\S/.test(t); }), T = tok(target), W = [], wi = [];
+    T.forEach(function (t, i) { if (/\S/.test(t)) { W.push(t); wi.push(i); } });
+    var n = A.length, m = W.length, L = [], i, j;
+    for (i = 0; i <= n; i++) { L.push([]); for (j = 0; j <= m; j++) L[i].push(0); }
+    for (i = n - 1; i >= 0; i--) for (j = m - 1; j >= 0; j--) L[i][j] = A[i] === W[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+    var keep = {}; i = 0; j = 0;
+    while (i < n && j < m) { if (A[i] === W[j]) { keep[wi[j]] = 1; i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++; }
+    var out = '', open = false;
+    T.forEach(function (t, k) {
+      var isW = /\S/.test(t), chg = isW && !keep[k];
+      if (isW && chg && !open) { out += '<mark class="chg">'; open = true; }
+      if (isW && !chg && open) { out += '</mark>'; open = false; }
+      if (!isW && open) { var nx = T[k + 1]; if (!(nx && /\S/.test(nx) && !keep[k + 1])) { out += '</mark>'; open = false; } }
+      out += esc(t);
+    });
+    return out + (open ? '</mark>' : '');
+  }
+  var DIFFNOTE = '<div class="small chgnote">Highlighted = what you add or change.</div>';
   function prefill(box, ta, text, note) {      /* start the box with the given text to edit (2026-12-10) */
     ta.value = text;
     ta.insertAdjacentHTML('beforebegin', '<div class="wnote">✏️ ' + note + '</div>');
@@ -653,7 +673,7 @@
       var v = res.v, c = res.c;
       if (!v) { lock(); return done(true, (res.dcFirst ? 'Dependent clause first, so a comma after it.' : 'Independent clause first, so no comma.' + (/^(although|even though|though|while)$/.test(c) ? ' (A comma before “' + c + '” is OK too.)' : '')) + ' “' + c + '” ' + CONJM[c] + '.', u, 'ok'); }
       if (ctl.first) return ctl.retry(v);
-      lock(); done(false, v + '<div class="rightans">✅ Two ways to write it:<br><b>' + esc(ex1) + '</b><br><b>' + esc(ex2) + '</b></div>', ex1, 'wrong');
+      lock(); done(false, v + '<div class="rightans">✅ Two ways to write it:<br><b>' + markDiff(it[0] + ' ' + it[1], ex1) + '</b><br><b>' + markDiff(it[1] + ' ' + it[0], ex2) + '</b>' + DIFFNOTE + '</div>', ex1, 'wrong');
     }, it[0] + ' ' + it[1], 'Both sentences are already in the box. Add the joining word and fix the punctuation to make one sentence.');
   }
   function renderWApp(Q, box, done, ctl) {
@@ -670,7 +690,7 @@
       else if (u.replace(/[,—]/g, '').replace(/\s+/g, ' ') !== ex.replace(/[,—]/g, '').replace(/\s+/g, ' ')) v = 'Check your capital letters. Names like “' + esc(N) + '” keep their capitals, and only the first word of the sentence starts with one.';
       else { var n = (u.match(/,/g) || []).length; v = n === 0 ? 'The appositive is extra information, so set it off with ' + (atEnd ? 'a comma before it.' : 'commas on <b>both sides</b>.') : atEnd ? 'Use one comma, right before the appositive.' : 'An appositive in the middle needs commas on <b>both sides</b>: one before “' + esc(A.split(' ')[0]) + '” and one after “' + esc(A.split(' ').pop()) + '.”'; }
       if (ctl.first) return ctl.retry(v);
-      lock(); done(false, v + '<div class="rightans">✅ Right answer: <b>' + esc(ex) + '</b></div>', ex, 'wrong');
+      lock(); done(false, v + '<div class="rightans">✅ Right answer: <b>' + markDiff(it[0], ex) + '</b>' + DIFFNOTE + '</div>', ex, 'wrong');
     }, it[0] + ' ' + it[1], 'Both sentences are already in the box. Move the renaming words into sentence 1 and delete what you don’t need.');
   }
   function renderWFix(Q, box, done, ctl) {      /* Skill 6: retype the sentence with the pronoun fixed (2026-12-09) */
@@ -693,7 +713,7 @@
         else { var put = uw.slice(g.s, g.eb).join(' '); v = '“' + esc(put || '(nothing)') + '” still doesn’t fit. ' + it[2]; }
       }
       if (ctl.first) return ctl.retry(v);
-      lock(); done(false, v + '<div class="rightans">✅ Right answer: <b>' + esc(R) + '</b></div>', R, 'wrong');
+      lock(); done(false, v + '<div class="rightans">✅ Right answer: <b>' + markDiff(it[0], R) + '</b>' + DIFFNOTE + '</div>', R, 'wrong');
     }, it[0], 'The sentence is already in the box. Fix the pronoun.');
   }
   var R = { wfix: renderWFix, wsub: renderWSub, wapp: renderWApp, write: renderWrite, proof: renderProof, order: renderOrder, mc: renderMC, sort: renderSort, stype: renderSType, tap: renderTap, clause: renderClause, gaps: renderGaps };
