@@ -982,6 +982,26 @@
     if (p[0] === 'review') return review();
     home();
   }
+  /* ---------- zoom for body pictures ---------- */
+  var ZOOMS = { all: ['Whole body', '0 0 300 630'], head: ['Head & neck', '60 0 180 200'], arm: ['Arm', '0 120 180 230'], trunk: ['Trunk', '22 95 256 320'], leg: ['Legs', '18 300 264 330'] };
+  var zoomNow = 'all';
+  function applyZoom() {
+    ['tapd', 'qpic', 'exd'].forEach(function (id) {
+      var w = document.getElementById(id); if (!w || !w.classList.contains('bodyw')) return;
+      var bar = w.previousElementSibling;
+      if (!bar || !bar.classList.contains('zbar')) {
+        bar = document.createElement('div'); bar.className = 'zbar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Zoom the body picture');
+        bar.innerHTML = '🔍 ' + Object.keys(ZOOMS).map(function (k) { return '<button type="button" data-z="' + k + '">' + ZOOMS[k][0] + '</button>'; }).join('');
+        w.parentNode.insertBefore(bar, w);
+        bar.addEventListener('click', function (e) { var b = e.target.closest('[data-z]'); if (!b) return; zoomNow = b.getAttribute('data-z'); applyZoom(); });
+      }
+      bar.querySelectorAll('[data-z]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-z') === zoomNow); });
+      var svg = w.querySelector('svg.body'); if (svg && svg.getAttribute('viewBox') !== ZOOMS[zoomNow][1]) svg.setAttribute('viewBox', ZOOMS[zoomNow][1]);
+      w.classList.toggle('zoomed', zoomNow !== 'all');
+    });
+  }
+  new MutationObserver(function () { applyZoom(); }).observe(app, { childList: true, subtree: true });
+
   window.addEventListener('hashchange', route);
   document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href^="#"]'); if (a && a.getAttribute('href') === (location.hash || '#')) { e.preventDefault(); route(); } });
   route();
