@@ -56,7 +56,8 @@
     }).join('');
     page(null,
       '<div class="card hero"><h2>English 3 Grammar Practice</h2><p class="lead">Skills 5–8: transitions, pronouns, sentence structure, appositives and dashes. Read the notes for a skill, then practice. Every wrong answer tells you why. Tap 🔊 to hear anything read aloud.</p>' +
-      '<a class="review" href="#mix"><img class="rimg" src="img/test.svg" alt=""><span><b>Skills 5–8 Test Practice</b>20 mixed questions from all four skills' + (best('mix:all') !== undefined ? ' · best ' + best('mix:all') + '%' : '') + '</span></a></div>' +
+      '<a class="review" href="#mix"><img class="rimg" src="img/test.svg" alt=""><span><b>Skills 5–8 Test Practice</b>20 mixed questions from all four skills' + (best('mix:all') !== undefined ? ' · best ' + best('mix:all') + '%' : '') + '</span></a>' +
+      '<a class="testlink" href="#test">📝 <b>Practice test mode:</b> 20 questions, 5 per skill, no hints until the end, like a real test' + (best('testmode') !== undefined ? ' · best ' + best('testmode') + '%' : '') + ' →</a></div>' +
       navRow() + trickCard() + '<div class="utiles">' + tiles + '</div>' + toolbox());
   }
 
@@ -903,7 +904,7 @@
     ['perfect', 'ac-perfect-score', 'Perfect!', 'Get 100% on any round.', function (S) { return S.perfect; }],
     ['master1', 'ac-skill-mastered', 'Mastered!', 'Score 90% or more on any activity.', function () { return GR.skills.some(function (s) { return s.acts.some(function (a) { return mastered(s.id + ':' + a.id); }); }); }],
     ['skill', 'ac-certificate', 'Skill master', 'Master every activity in one skill.', function () { return GR.skills.some(function (s) { return s.acts.every(function (a) { return mastered(s.id + ':' + a.id); }); }); }],
-    ['test', 'nv-mixed-review', 'Test ready', 'Score 90% or more on the Skills 5–8 Test Practice.', function () { return mastered('mix:all'); }],
+    ['test', 'nv-mixed-review', 'Test ready', 'Score 90% or more on the Skills 5–8 Test Practice or practice test.', function () { return mastered('mix:all') || mastered('testmode'); }],
     ['trap', 'pg-traps', 'Trap buster', 'Score 90% or more practicing one trap.', function () { return Object.keys(store).some(function (k) { return /^trap:/.test(k) && store[k] >= MASTER; }); }],
     ['day3', 'ac-streak', '3-day streak', 'Do your daily practice 3 days in a row.', function (S) { return (S.bestStreak || 0) >= 3; }],
     ['day7', 'ac-streak', '7-day streak', 'Do your daily practice 7 days in a row.', function (S) { return (S.bestStreak || 0) >= 7; }],
@@ -943,7 +944,7 @@
         var all = s.acts.every(function (a) { return mastered(s.id + ':' + a.id); });
         return '<div class="card"><h3 class="ch">' + s.icon + ' Skill ' + s.num + ': ' + esc(s.name) + '</h3>' + (all ? '<a class="btn small certbtn" href="#cert/' + s.id + '">' + ico('ac-certificate', 'btnimg') + 'Get my certificate</a>' : '<p class="small">Master every activity below to earn a certificate.</p>') + s.acts.map(function (a) { return bar(s.id + ':' + a.id, esc(a.title), '#a/' + s.id + '/' + a.id); }).join('') + bar('mix:' + s.id, '🎲 Mixed practice', '#mix/' + s.id) + '</div>';
       }).join('') +
-      '<div class="card"><h3 class="ch">🧰 Tests and quizzes</h3>' + bar('mix:all', 'Skills 5–8 Test Practice', '#mix') + bar('challenge', 'Challenge round', '#challenge') + QUIZZES.map(function (z) { return bar(z[0], z[1], z[2]); }).join('') + '</div>');
+      '<div class="card"><h3 class="ch">🧰 Tests and quizzes</h3>' + bar('mix:all', 'Skills 5–8 Test Practice', '#mix') + bar('testmode', 'Practice test (no hints)', '#test') + bar('challenge', 'Challenge round', '#challenge') + QUIZZES.map(function (z) { return bar(z[0], z[1], z[2]); }).join('') + '</div>');
   }
   function navRow() {
     var st = streak(), done = dailyDone(), got = earned().length, nb = bankList().length;
@@ -1176,12 +1177,12 @@
 
   /* ---------- the runner ---------- */
   function run(qs, opt) {
-    var i = 0, right = 0, fixed = 0, fT = 0, fR = 0, missed = [], roundTraps = {}, total = qs.length, used = qs.map(function (q) { return q.item; });
+    var i = 0, right = 0, fixed = 0, fT = 0, fR = 0, missed = [], roundTraps = {}, per = {}, total = qs.length, used = qs.map(function (q) { return q.item; });
     page(opt.back,
       '<div class="card"><div class="qtop"><span>' + esc(opt.title) + '</span><span id="cnt"></span></div><div class="bar"><i id="bar"></i></div><div id="qbox"></div><div id="fb"></div></div>');
     var qbox = document.getElementById('qbox'), fb = document.getElementById('fb');
     function mainNo() { var n = 0; for (var k = 0; k <= i; k++) if (!qs[k].follow) n++; return n; }
-    function count() { document.getElementById('cnt').textContent = (qs[i].follow ? '🔁 bonus · ' : '') + mainNo() + ' of ' + total + ' · ✅ ' + right; }
+    function count() { document.getElementById('cnt').textContent = opt.test ? 'Question ' + mainNo() + ' of ' + total : (qs[i].follow ? '🔁 bonus · ' : '') + mainNo() + ' of ' + total + ' · ✅ ' + right; }
     function show() {
       stopTalk();
       var Q = qs[i];
@@ -1204,6 +1205,10 @@
         if (Q.follow) { fT++; if (ok) fR++; }
         else if (ok && first) right++;
         else { if (ok) fixed++; missed.push({ Q: Q, right: rightText, html: html + pic, fixed: ok }); }
+        if (opt.test) {      /* practice test: no feedback until the end */
+          var P = per[Q.skill.id] = per[Q.skill.id] || { n: 0, r: 0 }; P.n++; if (ok && first) P.r++;
+          i++; if (i < qs.length) show(); else finish(); return;
+        }
         var follow = '';
         if (!(ok && first) && !Q.follow && !opt.noFollow) { var f = followUp(Q, used); if (f) { used.push(f.item); qs.splice(i + 1, 0, f); follow = '<div class="nextup">🔁 Next: one more question on the same idea.</div>'; } }
         count();
@@ -1224,10 +1229,15 @@
       var pbHtml = prev !== undefined && pct > prev ? '<div class="card newbadge">' + ico(pct > prev + 15 ? 'ac-improvement' : 'ac-personal-best', 'toolimg') + '<div><b>' + (pct > prev + 15 ? '📈 Big improvement!' : '🏅 Personal best!') + '</b><br><span class="small">You beat your old best of ' + prev + '%.</span></div></div>' : '';
       var newB = recordRound(opt, right, total, before), BN = {}; BADGES.forEach(function (b) { BN[b[0]] = b; });
       var badgeHtml = newB.length ? '<div class="card newbadge">' + newB.map(function (id) { return ico(BN[id][1], 'toolimg') + '<div><b>🏆 New badge: ' + esc(BN[id][2]) + '</b><br><span class="small">' + esc(BN[id][3]) + '</span></div>'; }).join('</div><div class="card newbadge">') + '</div>' : '';
+      var testHtml = opt.test ? '<div class="card inner"><h3 class="ch">' + ico('nv-progress', 'h2img') + 'Your score on each skill</h3>' + GR.skills.filter(function (s) { return per[s.id]; }).map(function (s) {
+        var P = per[s.id], p = Math.round(100 * P.r / P.n);
+        return '<a class="prow" href="#s/' + s.id + '"><span class="pl">' + s.icon + ' Skill ' + s.num + ': ' + esc(s.name) + '</span><span class="pbar"><i style="width:' + p + '%"></i></span><span class="pv">' + P.r + '/' + P.n + '</span></a>'; }).join('') +
+        '<p class="small">Tap a skill to review its notes. Every question you missed is explained below, and they are saved to Review my mistakes.</p></div>' : '';
       var left = Object.keys(bank()).length;
       var reviewHtml = opt.review ? '<div class="card inner" style="text-align:center">' + ico('nv-review', 'himg') + (left ? '<b>' + left + ' question' + (left === 1 ? '' : 's') + ' left</b> on your list. The ones you got right on the first try are gone!' : '<b>Your list is empty!</b> You fixed every mistake.') + '</div>' : '';
       var dailyHtml = opt.daily ? '<div class="card inner" style="text-align:center">' + ico('nv-daily-practice', 'himg') + '<b>Daily practice done!</b> Streak: <b>' + streak() + ' day' + (streak() === 1 ? '' : 's') + '</b>. Come back tomorrow to keep it going.</div>' : '';
       var msg = pct >= 90 ? 'Amazing! You’ve got this.' : pct >= 75 ? 'Nice work! Look over the ones you missed.' : pct >= 50 ? 'Getting there. Read the notes again, then try another round.' : 'Keep going! Re-read the notes for this skill, then try again.';
+      if (opt.test && pct < 90) msg = 'Look at your score on each skill below and practice your lowest one first.';
       var extra = [fixed ? '✅ ' + fixed + ' more fixed on the second try' : '', fT ? '🔁 same-idea questions: ' + fR + ' of ' + fT + ' right' : ''].filter(Boolean).join(' · ');
       var miss = missed.length ? '<div class="card inner missed"><h3 class="ch">Look these over</h3>' + missed.map(function (m) {
         return '<div class="mrow"><div><div class="mq">' + (m.fixed ? '<span class="fixtag">fixed on try 2</span> ' : '') + esc(qLabel(m.Q)) + '</div>' + (m.right ? '<div class="ma">✅ ' + esc(m.right) + '</div>' : '') + '<div class="mw">' + m.html + '</div></div></div>';
@@ -1239,7 +1249,7 @@
         by += '<div class="card inner"><b>Study these next:</b><div class="chips">' + Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; }).filter(function (id) { return skill(id) || TOOLPAGE[id]; }).map(function (id) { var s = skill(id); if (!s) return '<a class="chipbtn" href="' + TOOLPAGE[id][0] + '">' + TOOLPAGE[id][1] + ' (' + cnt[id] + ' missed)</a>'; return '<a class="chipbtn" href="#s/' + id + '">' + s.icon + ' Skill ' + s.num + ': ' + esc(s.name) + ' (' + cnt[id] + ' missed)</a>'; }).join('') + '</div></div>';
       }
       page(opt.back, '<div class="card"><div class="score">' + (pct === 100 ? ico('ac-perfect-score', 'scimg') : pct >= 90 ? ico('ac-awesome-work', 'scimg') : pct < 50 ? '<img class="scimg" src="img/tryagain.svg" alt="">' : '') + '<div class="big">' + right + ' / ' + total + '</div><div>' + pct + '% on the first try · ' + msg + '</div>' + (extra ? '<div class="small" style="margin-top:4px">' + extra + '</div>' : '') + '</div>' +
-        '<div class="actions" style="justify-content:center">' + (missed.length ? '<button class="btn primary" id="redo">' + ico('nv-try-again', 'btnimg') + 'Practice the ' + missed.length + ' I missed</button>' : '') + '<button class="btn' + (missed.length ? '' : ' primary') + '" id="again">Another round</button><a class="btn" href="' + opt.back[0] + '">' + esc(opt.back[1]) + '</a></div></div>' + pbHtml + badgeHtml + reviewHtml + dailyHtml + by + miss);
+        '<div class="actions" style="justify-content:center">' + (missed.length ? '<button class="btn primary" id="redo">' + ico('nv-try-again', 'btnimg') + 'Practice the ' + missed.length + ' I missed</button>' : '') + '<button class="btn' + (missed.length ? '' : ' primary') + '" id="again">Another round</button><a class="btn" href="' + opt.back[0] + '">' + esc(opt.back[1]) + '</a></div></div>' + pbHtml + testHtml + badgeHtml + reviewHtml + dailyHtml + by + miss);
       document.getElementById('again').onclick = function () { opt.again(); };
       var redo = document.getElementById('redo');
       if (redo) redo.onclick = function () {
@@ -1303,6 +1313,10 @@
       var T = TRAP[h[1]];
       var go3 = function () { var pool = shuffle(trapPool(T.id)).slice(0, 8); run(pool, { mixed: pool.some(function (q) { return q.act !== pool[0].act; }), title: T.icon + ' ' + T.name, key: 'trap:' + T.id, back: ['#traps', 'Grammar Traps'], again: go3 }); };
       return go3();
+    }
+    if (h[0] === 'test') {
+      var goT = function () { run(shuffle([].concat.apply([], GR.skills.map(function (s) { return mixQuestions([s], 5); }))), { mixed: true, test: true, noSecond: true, noFollow: true, title: '📝 Practice test: Skills 5–8', key: 'testmode', back: ['#', 'All skills'], again: goT }); };
+      return goT();
     }
     if (h[0] === 'mix') {
       var one = h[1] && skill(h[1]);
