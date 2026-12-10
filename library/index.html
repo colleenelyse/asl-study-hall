@@ -145,6 +145,7 @@ body.big .hint,body.big .sum,body.big small,body.big .by{color:#111!important}
 body.big .tile,body.big .card,body.big .btn{border-width:3px}
 body.big .sum{font-size:19px;line-height:1.55}
 .pnote{background:#fff7df;border-left:5px solid var(--gold);border-radius:8px;padding:8px 12px;margin:8px 0;font-size:17px}
+.whyline{margin:8px 0 2px;font-size:17px;color:var(--accent)}
 </style>
 </head>
 <body>
@@ -425,6 +426,20 @@ function score(b){
   return {sc:sc, why:why};
 }
 // "Books like one I loved": share kinds and interests with the book they tapped, same shelf type (story, real life, graphic, Spanish).
+// 🙋 Why this book? One plain sentence built from what the student tapped (the same reasons the score used).
+function listWords(ws){ ws=ws.map(function(w){ return T(w).replace(/^[^A-Za-z0-9¿¡À-ÿ]+/,'').trim(); }).filter(Boolean);
+  if(ws.length<2) return ws.join(''); if(LANG==='es') return ws.slice(0,-1).join(', ')+' y '+ws[ws.length-1];
+  return ws.length===2 ? ws[0]+' and '+ws[1] : ws.slice(0,-1).join(', ')+', and '+ws[ws.length-1]; }
+function whyLine(why){
+  var same=why.indexOf('Same author')>-1, rest=why.filter(function(w){return w!=='Same author';}).slice(0,3), t;
+  if(S.mode==='like' && S.likeBook){
+    var base=esc(S.likeBook.t);
+    t = same && rest.length ? T('Same author as ')+base+T(', and it has ')+esc(listWords(rest))+'.'
+      : same ? T('Same author as ')+base+'.'
+      : rest.length ? T('Like ')+base+T(', it has ')+esc(listWords(rest))+'.' : T('It is a lot like ')+base+'.';
+  } else t = rest.length ? T('Matches what you picked: ')+esc(listWords(rest))+'.' : T('It is the closest match on the shelf right now.');
+  return '<p class="whyline">🙋 <b>'+T('Why this one:')+'</b> '+t+'</p>';
+}
 function shelfType(b){ return b.es?'es':b.gn?'gn':b.nf?'nf':'fic'; }
 function similar(b, base){
   if(b.id===base.id || (b.a===base.a && b.t.split(' (')[0]===base.t.split(' (')[0])) return null;
@@ -492,7 +507,7 @@ function drawResults(){
         '<h3>'+esc(b.t)+'</h3><p class="by">'+T('by ')+esc(b.a)+'</p>'+
         '<div class="chips">'+(isNew(b)?'<span class="loved">'+T('🆕 New on the shelf')+'</span>':'')+(curAssign()?'<span class="loved">'+T('✅ Counts for ')+''+esc(curAssign().name)+'</span>':'')+(DATA.loved[b.id]?'<span class="loved">'+T('💚 Students loved this')+'</span>':'')+(b.buzz&&why.join().indexOf('🔥')<0?'<span>'+T('🔥 Everyone\'s talking about it')+'</span>':'')+why.slice(0,4).map(function(w){return '<span>'+esc(T(w))+'</span>';}).join('')+
         (b.gb?'<span class="len">'+T('📖 Free sample')+'</span>':'')+(b.p?'<span class="len">'+T('about ')+''+b.p+''+T(' pages')+'</span>':'')+(b.s?'<span class="len">'+T('Book 1 of a series')+'</span>':'')+(b.es?'<span class="len">En español</span>':'')+'</div>'+
-        sums+note+(b.cn?'<div class="heads">'+T('⚠️ Heads-up: ')+esc(LANG==='es'&&b.cnEs?b.cnEs:b.cn)+'</div>':'')+whereLine(r)+
+        whyLine(why)+sums+note+(b.cn?'<div class="heads">'+T('⚠️ Heads-up: ')+esc(LANG==='es'&&b.cnEs?b.cnEs:b.cn)+'</div>':'')+whereLine(r)+
         '<div class="acts"><button class="btn go" data-pick="'+k+'">'+T('I want this one')+'</button></div></div></div>';
     }).join('')+'</div>';
 }

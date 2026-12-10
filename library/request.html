@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Book Finder · Ask for a class assignment</title>
+<link rel="icon" type="image/png" sizes="512x512" href="../img/logo-512.png">
+<style>
+/* For teachers: ask the library to add a class reading assignment to the Book Finder kiosk.
+   The request waits on the librarian page (Assignments tab) until a librarian adds or declines it. No student names. */
+*{box-sizing:border-box}
+body{margin:0;background:#f7f1e6;color:#2b2420;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45;font-size:17px}
+header{background:#2f6f62;color:#fff;padding:16px 22px}
+header h1{margin:0;font-size:24px}header p{margin:4px 0 0;color:#d6ece5;font-size:15px}
+main{max-width:720px;margin:0 auto;padding:18px 18px 60px}
+.card{background:#fffdf8;border:1.5px solid #e4d8c6;border-radius:16px;padding:16px 18px;margin:0 0 14px}
+label.f{display:block;font-weight:800;margin:12px 0 4px}
+label.f small{font-weight:500;color:#7a6d62}
+input[type=text],input[type=number],input[type=date],textarea{width:100%;font:inherit;padding:9px 11px;border:1.5px solid #d6c8b3;border-radius:10px;background:#fff}
+textarea{min-height:70px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.checks{display:flex;flex-wrap:wrap;gap:8px 18px}
+.checks label{display:flex;gap:6px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font:inherit;font-size:15px;padding:6px 12px;border-radius:99px;border:1.5px solid #d6c8b3;background:#fff;cursor:pointer}
+.chips button.on{background:#2f6f62;color:#fff;border-color:#2f6f62}
+.go{font:inherit;font-weight:800;font-size:19px;padding:13px 26px;border-radius:99px;border:0;background:#2f6f62;color:#fff;cursor:pointer;margin-top:14px}
+.msg{margin:12px 0 0;font-weight:700}
+.msg.bad{color:#b3412a}
+.hp{position:absolute;left:-5000px}
+small.h{color:#7a6d62}
+@media (max-width:560px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><h1>📚 Ask the library for a class assignment</h1><p>North and South Campus libraries · Book Finder</p></header>
+<main id="m">
+<div class="card"><p style="margin:0">Giving your class a reading assignment? Tell the library what counts. Once a librarian adds it, students who tap <b>"I have to read one for class"</b> on the Book Finder pick your class and only see books that count, and that are on a shelf right now.</p></div>
+<div class="card">
+  <label class="f">Your name <small>(so the library knows who asked)</small></label>
+  <input type="text" id="by" maxlength="60" placeholder="Ms. Lee">
+  <label class="f">What students will tap <small>(class and assignment)</small></label>
+  <input type="text" id="name" maxlength="80" placeholder="English 2: Book report">
+  <label class="f">What counts</label>
+  <div class="checks"><label><input type="checkbox" id="fic" checked> Stories (fiction)</label><label><input type="checkbox" id="nf"> True stories (nonfiction)</label><label><input type="checkbox" id="gn"> Graphic novels and manga</label><label><input type="checkbox" id="es"> Books in Spanish</label></div>
+  <div class="two">
+    <div><label class="f">At least how many pages? <small>(optional)</small></label><input type="number" id="minP" min="0" max="5000" placeholder="150"></div>
+    <div><label class="f">At most how many pages? <small>(optional)</small></label><input type="number" id="maxP" min="0" max="5000" placeholder="400"></div>
+  </div>
+  <label class="f">Only these kinds of book <small>(optional; leave all off for any kind)</small></label>
+  <div class="chips" id="genres"></div>
+  <label class="f">Stop showing it after <small>(optional; the day the assignment is due)</small></label>
+  <input type="date" id="until" style="max-width:220px">
+  <label class="f">A note students will see <small>(optional)</small></label>
+  <textarea id="note" maxlength="300" placeholder="Pick a book you have not read before."></textarea>
+  <input type="text" id="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <button class="go" id="send">Send to the library</button>
+  <p class="msg" id="msg"></p>
+  <p><small class="h">Please don't type any student names. Nothing is emailed: the request waits on the librarians' page.</small></p>
+</div>
+</main>
+<script src="tags.js"></script>
+<script>
+'use strict';
+var G=[];
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var gEl=document.getElementById('genres');
+function drawG(){ gEl.innerHTML=Object.keys(BF_GENRES).map(function(k){return '<button type="button" data-g="'+k+'"'+(G.indexOf(k)>-1?' class="on"':'')+'>'+esc(BF_GENRES[k].em+' '+BF_GENRES[k].label)+'</button>';}).join(''); }
+gEl.onclick=function(e){ var t=e.target.closest('button[data-g]'); if(!t) return; var k=t.dataset.g; G=G.indexOf(k)>-1?G.filter(function(x){return x!==k;}):G.concat([k]); drawG(); };
+drawG();
+function v(id){return document.getElementById(id).value;} function c(id){return document.getElementById(id).checked;}
+document.getElementById('send').onclick=function(){
+  var msg=document.getElementById('msg'), btn=this; msg.className='msg';
+  if(!v('by').trim()||!v('name').trim()){ msg.className='msg bad'; msg.textContent='Please fill in your name and what students will tap.'; return; }
+  if(!c('fic')&&!c('nf')&&!c('gn')&&!c('es')){ msg.className='msg bad'; msg.textContent='Please tick at least one kind of book that counts.'; return; }
+  btn.disabled=true; msg.textContent='Sending…';
+  fetch('api/request',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({by:v('by'),website:v('website'),a:{name:v('name'),note:v('note'),fic:c('fic'),nf:c('nf'),gn:c('gn'),es:c('es'),minP:v('minP'),maxP:v('maxP'),genres:G,until:v('until')}})})
+    .then(function(r){return r.json();}).then(function(d){
+      if(!d.ok) throw new Error(d.error||'That did not go through.');
+      document.getElementById('m').innerHTML='<div class="card"><h2 style="margin:0 0 6px;color:#2f6f62">✅ Sent to the library</h2><p style="margin:0">A librarian will look at <b>'+esc(v('name'))+'</b> and add it to the Book Finder. When it is on, students who tap "I have to read one for class" will see it.</p><p><a href="request">Ask for another one</a></p></div>';
+    }).catch(function(e){ btn.disabled=false; msg.className='msg bad'; msg.textContent=e.message||'That did not go through. Try again.'; });
+};
+</script>
+</body>
+</html>

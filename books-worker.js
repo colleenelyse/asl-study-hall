@@ -48,17 +48,36 @@ function cleanBook(b) {
   const img = str(b.img, 400); if (/^(https:\/\/|covers\/)[^\s"'<>]+$/.test(img)) out.img = img;
   return out.id && out.t ? out : null;
 }
+function cleanAssign(a) {
+  a = a || {}; const n = v => Math.max(0, Math.min(5000, parseInt(v, 10) || 0));
+  return { id: str(a.id, 40).replace(/[^a-z0-9-]/g, '') || ('a' + Math.random().toString(36).slice(2, 8)), name: str(a.name, 80).trim(), note: str(a.note, 300).trim(),
+    fic: a.fic !== false, nf: !!a.nf, gn: !!a.gn, es: !!a.es, minP: n(a.minP), maxP: n(a.maxP), genres: tags(a.genres, 19),
+    until: /^\d{4}-\d{2}-\d{2}$/.test(a.until || '') ? a.until : '' };
+}
+// ---------- teacher requests (library/request.html): a teacher asks for a class assignment; the librarian adds or declines it ----------
+// KV 'books:requests' = [{ id, at, by, a: assignment }] (30 at most). Teachers type their own name; no student names, no emails sent.
+async function addRequest(req, env) {
+  const ip = req.headers.get('cf-connecting-ip') || 'unknown', rk = 'bkreq:' + ip, n = +(await env.LOCKS.get(rk) || 0);
+  if (n >= 5) return json({ ok: false, error: 'That is a lot of requests from here. Try again in an hour, or ask the library in person.' }, 429);
+  let e = {}; try { e = JSON.parse((await req.text()).slice(0, 4000)); } catch (x) { return json({ ok: false, error: 'That request was not readable.' }, 400); }
+  if (e.website) return json({ ok: true });      // a robot filled the hidden box
+  const by = str(e.by, 60).trim(), a = cleanAssign(Object.assign({}, e.a, { id: '' }));
+  if (!by || !a.name) return json({ ok: false, error: 'Please fill in your name and what students will tap.' }, 400);
+  if (!a.fic && !a.nf && !a.gn && !a.es) return json({ ok: false, error: 'Please tick at least one kind of book that counts.' }, 400);
+  const list = (await env.LOCKS.get('books:requests', 'json')) || [];
+  if (list.length >= 30) return json({ ok: false, error: 'The library has a lot of requests waiting. Please ask in person.' }, 429);
+  list.push({ id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), at: new Date().toISOString(), by, a });
+  await env.LOCKS.put('books:requests', JSON.stringify(list));
+  await env.LOCKS.put(rk, String(n + 1), { expirationTtl: 3600 });
+  return json({ ok: true });
+}
+
 function cleanSettings(s) {
   s = s || {}; const out = {};
   if (Array.isArray(s.campuses)) out.campuses = s.campuses.map(c => str(c, 30).trim()).filter(Boolean).slice(0, 4);
   if (s.travelNote != null) out.travelNote = str(s.travelNote, 400);
   if (s.idleSeconds != null) out.idleSeconds = Math.max(30, Math.min(600, parseInt(s.idleSeconds, 10) || 75));
-  if (Array.isArray(s.assignments)) out.assignments = s.assignments.slice(0, 40).map(a => {      // class assignment rules (kiosk: "I have to read one for class")
-    a = a || {}; const n = v => Math.max(0, Math.min(5000, parseInt(v, 10) || 0));
-    return { id: str(a.id, 40).replace(/[^a-z0-9-]/g, '') || ('a' + Math.random().toString(36).slice(2, 8)), name: str(a.name, 80).trim(), note: str(a.note, 300).trim(),
-      fic: a.fic !== false, nf: !!a.nf, gn: !!a.gn, es: !!a.es, minP: n(a.minP), maxP: n(a.maxP), genres: tags(a.genres, 19),
-      until: /^\d{4}-\d{2}-\d{2}$/.test(a.until || '') ? a.until : '' };
-  }).filter(a => a.name);
+  if (Array.isArray(s.assignments)) out.assignments = s.assignments.slice(0, 40).map(cleanAssign).filter(a => a.name);      // class assignment rules (kiosk: "I have to read one for class")
   if (s.newDays != null) out.newDays = Math.max(7, Math.min(180, parseInt(s.newDays, 10) || 30));
   if (s.lovedMin != null) out.lovedMin = Math.max(1, Math.min(100, parseInt(s.lovedMin, 10) || 5));
   if (s.sections && typeof s.sections === 'object') { out.sections = {}; Object.keys(s.sections).slice(0, 20).forEach(k => { out.sections[str(k, 10).replace(/[^A-Z]/g, '')] = str(s.sections[k], 200); }); }
@@ -116,6 +135,7 @@ export async function booksRoute(req, env, url, p, h) {
     const m = await env.LOCKS.get(mapKey(url.searchParams.get('c') || ''), 'json');
     return json(m && m.img ? { img: m.img, spots: m.spots || {}, updated: m.updated } : { img: '' }, 200, { 'cache-control': 'public, max-age=300' });
   }
+  if (p === '/library/api/request') return req.method === 'POST' ? addRequest(req, env) : json({ error: 'POST only' }, 405);
   if (p === '/library/api/event') return req.method === 'POST' ? addEvent(req, env) : json({ error: 'POST only' }, 405);
   if (!p.startsWith('/library/api/admin/')) return null;
 
@@ -154,6 +174,21 @@ export async function booksRoute(req, env, url, p, h) {
     const db = { v: 1, updated: new Date().toISOString(), books, settings: cleanSettings(body.settings), catalogLive: !!cur.catalogLive };
     await env.LOCKS.put('books:db', JSON.stringify(db));
     return json({ ok: true, updated: db.updated, count: books.length });
+  }
+  if (what === 'requests') {      // GET: waiting teacher requests · POST {id, act:'add'|'decline', base}: add puts it in Assignments (saved), decline drops it
+    const list = (await env.LOCKS.get('books:requests', 'json')) || [];
+    if (req.method === 'GET') return json({ requests: list });
+    let e = {}; try { e = JSON.parse((await req.text()).slice(0, 2000)); } catch (x) { return json({ error: 'That request was not readable.' }, 400); }
+    const r = list.find(x => x.id === e.id); if (!r) return json({ error: 'That request is gone already.' }, 404);
+    if (e.act === 'add') {
+      const cur = await booksDb(env, req);
+      if (!cur.seed && (e.base || '') !== (cur.updated || '')) return json({ error: 'Someone else saved changes since you opened this page. Reload, then try again.', conflict: true }, 409);
+      const st = cur.settings || {}, as = (st.assignments || []).slice(0, 39); as.push(Object.assign({}, r.a, { id: '' }));
+      const db = { v: 1, updated: new Date().toISOString(), books: cur.books || [], settings: cleanSettings(Object.assign({}, st, { assignments: as })), catalogLive: !!cur.catalogLive };
+      await env.LOCKS.put('books:db', JSON.stringify(db));
+    } else if (e.act !== 'decline') return json({ error: 'add or decline' }, 400);
+    await env.LOCKS.put('books:requests', JSON.stringify(list.filter(x => x.id !== e.id)));
+    return json({ ok: true });
   }
   if (what === 'map') {
     if (req.method !== 'POST') return json({ error: 'POST only' }, 405);

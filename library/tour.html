@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Book Finder · A tour for library staff</title>
+<link rel="icon" type="image/png" sizes="512x512" href="../img/logo-512.png">
+<style>
+/* A step-by-step tour of the Book Finder for library staff. Pictures in tour/ were taken with the practice book list.
+   Arrow keys or the buttons move between steps; "See it all on one page" shows every step (good for printing). */
+*{box-sizing:border-box}
+body{margin:0;background:#f7f1e6;color:#2b2420;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45}
+header{background:#2f6f62;color:#fff;padding:12px 22px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header h1{margin:0;font-size:22px;margin-right:auto}
+header button{font:inherit;font-weight:700;font-size:15px;padding:7px 14px;border-radius:99px;border:0;background:rgba(255,255,255,.18);color:#fff;cursor:pointer}
+main{max-width:1200px;margin:0 auto;padding:16px 20px 90px}
+.step{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);gap:26px;align-items:start}
+.step .pic{background:#fff;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.14);overflow:hidden;border:1px solid #e4d8c6}
+.step .pic img{display:block;width:100%;height:auto}
+.step .pic.tall{max-width:360px;justify-self:center}
+.step .pic.tall img{max-height:calc(100vh - 190px);object-fit:cover;object-position:top}
+body.all .step .pic.tall img{max-height:none}
+.step .who{display:inline-block;font-size:13px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#fff;background:#c8553d;border-radius:99px;padding:3px 10px}
+.step .who.lib{background:#2f6f62}
+.step h2{font-size:28px;line-height:1.15;margin:10px 0 8px}
+.step ul{padding-left:1.2em;margin:8px 0;font-size:17.5px}
+.step li{margin:6px 0}
+.step .tip{background:#fff7df;border-left:5px solid #e0a526;border-radius:8px;padding:10px 14px;font-size:16px;margin-top:12px}
+.nav{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(transparent,#f7f1e6 35%);padding:22px 20px 14px;display:flex;justify-content:center;align-items:center;gap:14px}
+.nav button{font:inherit;font-weight:800;font-size:18px;padding:11px 24px;border-radius:99px;border:2px solid #d6c8b3;background:#fffdf8;cursor:pointer}
+.nav button.go{background:#2f6f62;color:#fff;border-color:#2f6f62}
+.nav button:disabled{opacity:.35;cursor:default}
+.dots{display:flex;gap:6px}
+.dots i{width:10px;height:10px;border-radius:50%;background:#d6c8b3;cursor:pointer}
+.dots i.on{background:#2f6f62;transform:scale(1.25)}
+.intro{max-width:760px;margin:30px auto;text-align:center}
+.intro h2{font-size:40px;margin:0 0 10px}
+.intro p{font-size:20px;color:#5d5148}
+.intro .rule{background:#fffdf8;border:2px solid #e4d8c6;border-radius:16px;padding:16px 20px;font-size:20px;margin:20px 0}
+body.all .nav{display:none}
+body.all .step{margin:0 0 40px;padding-bottom:30px;border-bottom:2px dashed #d6c8b3;break-inside:avoid}
+@media (max-width:860px){.step{grid-template-columns:1fr}.step h2{font-size:24px}}
+@media print{header,.nav{display:none}body{background:#fff}.step{grid-template-columns:1.4fr 1fr;break-inside:avoid;page-break-inside:avoid}.step .pic{box-shadow:none}}
+</style>
+</head>
+<body>
+<header><h1>📚 Book Finder · A tour for library staff</h1><button id="allBtn">See it all on one page</button></header>
+<main id="m"></main>
+<div class="nav"><button id="prev">← Back</button><div class="dots" id="dots"></div><button class="go" id="next">Next →</button></div>
+<script>
+'use strict';
+// who: 'student' or 'lib' (library staff). Pictures were taken with the practice book list, so shelf status is made up.
+var STEPS=[
+ {intro:1},
+ {who:'student',img:'01-welcome',h:'The kiosk: "Find your next book"',b:['Covers of books that are on the shelf right now scroll behind the buttons. It changes with what is in the library.','<b>Start</b> asks a few quick questions. <b>Books like one I loved</b> lets a student pick a book they liked and find more like it.','The corner shows which building the kiosk is in. Each building has its own link.'],tip:'After about 75 seconds with no taps, it goes back to this screen by itself, ready for the next student.'},
+ {who:'student',img:'02-reader',h:'Honest questions, in a teen voice',b:['The first question is how they really feel about reading. "Honestly? Not really my thing" and "I have to read one for class" are real answers here.','Students who don\'t love reading get easier, faster, shorter books, with fewer questions.','If a teacher\'s assignment is set up, "I have to read one for class" asks which class next.']},
+ {who:'student',img:'03-wants',h:'"What would make a book work for you?"',b:['Pictures, easy to read (but not a little-kid book), about people their age, what everyone is talking about, a movie or show, hooks you fast, short.','Then kinds of story, interests, and how long. Every step can be skipped.']},
+ {who:'student',img:'04-results',h:'3 to 5 books, every one on a shelf right now',b:['<b>The one rule:</b> a book that is checked out is never suggested until it comes back.','<b>🙋 Why this one</b> tells the student, in plain words, why the book came up.','Tags show 🆕 new books, ⭐ staff picks, 💚 books students loved, ⚠️ heads-up notes, and 📖 a free sample.','🔊 reads the card out loud.']},
+ {who:'student',img:'05-find',h:'"Here\'s where it is"',b:['The call number, big, with step-by-step directions to the shelf.','Once the shelf maps are added, a map shows the spot.','If the book is only at the other building, it says so and explains how to have it sent.','The QR code takes the book with them on their phone.']},
+ {who:'student',img:'07-phone',tall:1,h:'On the student\'s phone',b:['The call number and the map dot, to walk to the shelf.','<b>📖 Read the first pages:</b> a free Google Books sample for about 160 books.','<b>Next in the series</b>, and whether that one is on a shelf.','👍 Loved it / 👎 Not for me. Books lots of students love get "💚 Students loved this" on the kiosk.'],tip:'No sign-in and no names. Thumbs are counts only.'},
+ {who:'student',img:'06-spanish',h:'🌎 Español and 🔎 Bigger text',b:['One tap turns the whole kiosk into Spanish, with each book\'s summary in Spanish and English.','<b>Bigger text</b> makes the words larger and darker for students who need it.','Both go back to normal for the next student.']},
+ {who:'lib',img:'08-editor',h:'The librarian page: your book list',b:['Go to <b>asl.cool/library/admin</b> and sign in with the library password.','Open any book to fix it: call number, kinds of book, a summary, a heads-up note, ⭐ staff pick, 💬 a staff note, 🆕 new arrival, or hide it.','<b>Save changes</b> at the top. The kiosks pick it up within about 10 minutes.']},
+ {who:'lib',img:'09-quickcheck',h:'Quick check',b:['Every book on one list. Fix the reading level and the tags (about teens, pictures, talked about, movie, hooks you fast) with a tap.','Tap <b>✓ Looks right</b> as you go. Half an hour gets through a lot.']},
+ {who:'lib',img:'10-assignments',h:'Class assignments and teacher requests',b:['Add a teacher\'s reading assignment: what counts, page limits, kinds of book, and the day it ends.','Send teachers the request link. Their requests wait here: <b>Add it</b> or <b>Decline</b>. Nothing is emailed.']},
+ {who:'lib',img:'11-stats',h:'What students tap',b:['Counts only: no names, nothing students type.','🛒 <b>Wanted, but checked out</b> is a ready-made buying list.','<b>🖨️ One-page report</b> prints the month on a single page for meetings.']},
+ {who:'lib',img:'12-shelfcards',tall:1,h:'Shelf cards',b:['Print 8 cards to a page and stand them next to books students already know.','"Liked <i>The Hunger Games</i>? Scan to see books like it that are on the shelf right now."','The card never names another book, because that book might be checked out. The scan always checks the shelf live.']},
+ {who:'lib',img:'13-tv',h:'The hallway TV',b:['Open the TV link on any screen and press F11 for full screen.','It rotates through new books, staff picks, books students loved, quick reads, graphic novels, and books in Spanish. Only books on the shelf in that building.']},
+ {outro:1}
+];
+var I=0, ALL=false, m=document.getElementById('m');
+function esc(s){return String(s);}
+function stepHtml(s){
+  if(s.intro) return '<div class="intro"><h2>📚 The Book Finder</h2><p>A touchscreen in each library that helps students find their next book: <b>3 to 5 books that are on a shelf right now</b>, picked from a few honest taps.</p><div class="rule"><b>The one rule students can count on:</b> it never suggests a book that is checked out.</div><p>This tour shows what students see first, then the librarian page. Use the arrows (or your keyboard\'s ← →).</p></div>';
+  if(s.outro) return '<div class="intro"><h2>Ready to start?</h2><p>The <a href="checklist" target="_blank"><b>launch-day checklist</b></a> lists every step in order, from setting the password to the first monthly report.</p><p>More help: the <a href="howto" target="_blank">librarian how-to</a> and the <a href="setup" target="_blank">kiosk setup guide</a>.</p><p style="font-size:16px">Pictures in this tour use a practice book list. Your real catalog replaces it.</p></div>';
+  return '<div class="step"><div class="pic'+(s.tall?' tall':'')+'"><img src="tour/'+s.img+'.jpg" alt="" loading="lazy"></div><div><span class="who'+(s.who==='lib'?' lib':'')+'">'+(s.who==='lib'?'Library staff':'Students see')+'</span><h2>'+s.h+'</h2><ul>'+s.b.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>'+(s.tip?'<div class="tip">'+s.tip+'</div>':'')+'</div></div>';
+}
+function draw(){
+  document.body.classList.toggle('all',ALL);
+  document.getElementById('allBtn').textContent=ALL?'One step at a time':'See it all on one page';
+  if(ALL){ m.innerHTML=STEPS.map(stepHtml).join(''); return; }
+  m.innerHTML=stepHtml(STEPS[I]); window.scrollTo(0,0);
+  document.getElementById('prev').disabled=I===0; document.getElementById('next').disabled=I===STEPS.length-1;
+  document.getElementById('dots').innerHTML=STEPS.map(function(_,k){return '<i data-k="'+k+'"'+(k===I?' class="on"':'')+'></i>';}).join('');
+}
+document.getElementById('prev').onclick=function(){ if(I>0){I--;draw();} };
+document.getElementById('next').onclick=function(){ if(I<STEPS.length-1){I++;draw();} };
+document.getElementById('dots').onclick=function(e){ if(e.target.dataset.k){ I=+e.target.dataset.k; draw(); } };
+document.getElementById('allBtn').onclick=function(){ ALL=!ALL; draw(); };
+document.addEventListener('keydown',function(e){ if(ALL) return; if(e.key==='ArrowRight') document.getElementById('next').click(); if(e.key==='ArrowLeft') document.getElementById('prev').click(); });
+draw();
+</script>
+</body>
+</html>

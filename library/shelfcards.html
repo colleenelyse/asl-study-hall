@@ -98,7 +98,7 @@ function card(b){
   var es=!!b.es;
   return '<div class="c"><div class="top">📚 '+(es?'Buscador de libros':'Book Finder')+'</div>'+
     '<div class="txt"><div class="cov">'+(b.img?'<img src="'+esc(b.img)+'" alt="">':'<span>'+esc(b.t)+'</span>')+'</div><div>'+
-      '<h2>'+(es?'¿Te gustó <i>':'Liked <i>')+esc(b.t.replace(/\s*\(Volume 1\)$/,''))+'</i>?</h2>'+
+      '<h2>'+(es?'¿Te gustó <i>':'Liked <i>')+esc(b.t.replace(/\s*\([^)]*\)$/,''))+'</i>?</h2>'+
       '<p>'+(es?'Escanea para ver libros parecidos que están en el estante <b>ahora mismo</b>.':'Scan to see books like it that are on the shelf <b>right now</b>.')+'</p></div></div>'+
     '<div class="qr" data-link="'+esc(link(b))+'"></div>'+
     '<div class="foot"><span>'+(es?'O usa la pantalla de la biblioteca':'Or use the Book Finder screen')+'</span><span>'+(es?'Junto a':'Goes next to')+' <b>'+esc(b.call||'')+'</b></span></div></div>';

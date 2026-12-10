@@ -329,9 +329,28 @@ function countsFor(a){ return DB.books.filter(function(b){ if(b.hide) return fal
   if(b.es){ if(!a.es) return false; } else if(b.gn){ if(!a.gn) return false; } else if(b.nf){ if(!a.nf) return false; } else if(!a.fic) return false;
   var p=b.p||0; if(a.minP&&p<a.minP) return false; if(a.maxP&&p>a.maxP) return false;
   if(a.genres&&a.genres.length&&!(b.g||[]).some(function(g){return a.genres.indexOf(g)>-1;})) return false; return true; }).length; }
+// Teacher requests (library/request.html) wait here until a librarian adds or declines them.
+function reqSummary(a){ var k=[]; if(a.fic)k.push('stories'); if(a.nf)k.push('true stories'); if(a.gn)k.push('graphic novels'); if(a.es)k.push('Spanish');
+  return k.join(', ')+(a.minP?' · at least '+a.minP+' pages':'')+(a.maxP?' · at most '+a.maxP+' pages':'')+((a.genres||[]).length?' · only '+a.genres.map(function(g){return BF_GENRES[g]?BF_GENRES[g].label:g;}).join(', '):'')+(a.until?' · until '+a.until:'')+(a.note?' · note: “'+a.note+'”':''); }
+function drawReqs(){
+  var el=document.getElementById('reqs'); if(!el) return;
+  var link=location.origin+location.pathname.replace(/admin(\.html)?$/,'')+'request';
+  api('requests').then(function(d){ var L=d.requests||[];
+    el.innerHTML='<div class="card"><h2>📨 Teacher requests'+(L.length?' ('+L.length+')':'')+'</h2><p class="lead">Teachers can ask for an assignment at <b>'+esc(link.replace(/^https?:\/\//,''))+'</b> <button class="b" id="reqCopy">Copy the link</button>. Requests wait here. <b>Add it</b> puts it on the kiosk right away; you can change it below after.</p>'+
+      (L.length?L.map(function(r){ return '<div class="asg"><b>'+esc(r.a.name)+'</b> <span class="lead">from '+esc(r.by)+', '+new Date(r.at).toLocaleDateString('en-US')+'</span><p style="margin:4px 0">'+esc(reqSummary(r.a))+' · <b>'+countsFor(r.a)+'</b> books count</p><button class="b go" data-req="'+esc(r.id)+'" data-act="add">Add it</button> <button class="b" data-req="'+esc(r.id)+'" data-act="decline">Decline</button></div>'; }).join(''):'<p class="lead" style="margin:0">No requests waiting.</p>')+'</div>';
+    document.getElementById('reqCopy').onclick=function(){ navigator.clipboard&&navigator.clipboard.writeText(link).then(function(){toast('Link copied. Send it to teachers.');}); };
+    [].forEach.call(el.querySelectorAll('[data-req]'),function(b){ b.onclick=function(){
+      var act=b.dataset.act; if(act==='add'&&DIRTY){ alert('Please press Save changes first, then add the request.'); return; }
+      if(act==='decline'&&!confirm('Decline this request? It will be removed. (Nothing is sent to the teacher.)')) return;
+      post('requests',{id:b.dataset.req,act:act,base:BASE}).then(function(){ return act==='add'?loadDb().then(function(){ toast('Added. It is on the kiosk now.'); draw(); }):drawReqs(); })
+        .catch(function(e){ alert(e.message); });
+    }; });
+  }).catch(function(){ el.innerHTML=''; });
+}
 function drawAssign(){
   var L=settings().assignments=settings().assignments||[];
-  main.innerHTML='<div class="card"><h2>Class assignments</h2><p class="lead">When a student taps <b>"I have to read one for class"</b>, the kiosk asks which class. Then it only suggests books that count for that assignment. Add one for each teacher\'s reading assignment. Students see the name and the note.</p>'+
+  setTimeout(drawReqs,0);
+  main.innerHTML='<div id="reqs"></div><div class="card"><h2>Class assignments</h2><p class="lead">When a student taps <b>"I have to read one for class"</b>, the kiosk asks which class. Then it only suggests books that count for that assignment. Add one for each teacher\'s reading assignment. Students see the name and the note.</p>'+
     L.map(function(a,k){ var n=countsFor(a);
       return '<div class="asg" data-k="'+k+'"><div class="two"><div><label class="f">Name students tap (for example: English 2 · Ms. Rivera · Independent reading)</label><input type="text" data-a="name" value="'+esc(a.name)+'"></div>'+
         '<div><label class="f">Note for students (optional)</label><input type="text" data-a="note" value="'+esc(a.note||'')+'" placeholder="Any novel, 200 pages or more"></div></div>'+
@@ -472,7 +491,7 @@ function drawSettings(){
   var st=Object.assign({},BF_DEFAULT_SETTINGS,settings()), sec=Object.assign({},BF_DEFAULT_SETTINGS.sections,st.sections||{});
   var base=/^https?:/.test(location.protocol)?location.origin+location.pathname.replace(/[^\/]*$/,''):'https:'+'/'+'/asl.cool/library/';
   var SECN={FIC:'Fiction (FIC)',GN:'Graphic novels (GN)',B:'Biographies (B)',SPA:'Spanish (SPA)',NUM:'Nonfiction (numbers)'};
-  main.innerHTML='<div class="card"><h2>Guides to print</h2><p><a href="checklist" target="_blank">✅ Launch-day checklist</a> · <a href="shelfcards" target="_blank">🏷️ Shelf cards (8 to a page)</a> · <a href="howto.html" target="_blank">📄 Librarian how-to (one page)</a> · <a href="setup.html" target="_blank">🖥️ Setting up a kiosk</a> · <a href="poster.html" target="_blank">🪧 Hallway poster with a QR code</a></p></div>'+
+  main.innerHTML='<div class="card"><h2>Guides to print</h2><p><a href="tour" target="_blank">🎬 Tour for library staff</a> · <a href="checklist" target="_blank">✅ Launch-day checklist</a> · <a href="shelfcards" target="_blank">🏷️ Shelf cards (8 to a page)</a> · <a href="howto.html" target="_blank">📄 Librarian how-to (one page)</a> · <a href="setup.html" target="_blank">🖥️ Setting up a kiosk</a> · <a href="poster.html" target="_blank">🪧 Hallway poster with a QR code</a></p></div>'+
     '<div class="card"><h2>📺 Hallway or library TV</h2><p class="lead">Shows books that are on the shelf right now: staff picks, what students loved, what everyone\'s talking about, plus a QR code. Open the link on the TV\'s computer and press F11 for full screen. Nothing to tap.</p>'+
       (settings().campuses||BF_DEFAULT_SETTINGS.campuses).map(function(c){var u=(/^https?:/.test(location.protocol)?location.origin+location.pathname.replace(/[^\/]*$/,''):'https:'+'/'+'/asl.cool/library/')+'tv?campus='+c.toLowerCase();return '<p><b>'+esc(c)+' Campus:</b> <a href="'+esc(u)+'" target="_blank">'+esc(u)+'</a></p>';}).join('')+'</div><div class="card"><h2>Kiosk links</h2><p class="lead">Open the right link on each kiosk. It skips "Which building?" and looks on that building\'s shelves first.</p>'+
     (st.campuses||['North','South']).map(function(c){var u=base+'?campus='+c.toLowerCase();return '<p><b>'+esc(c)+' Campus:</b> <a href="'+esc(u)+'" target="_blank">'+esc(u)+'</a></p>';}).join('')+'</div>'+
