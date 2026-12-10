@@ -764,6 +764,23 @@
     null
     ],
     [
+    "13-painted-island",
+    "White diagonal stripes are painted between the lanes ahead.",
+    "What do the stripes mean?",
+    [
+    "They mark something fixed in the road: stay off them and drive around",
+    "An extra lane you may use to pass",
+    "A place to stop if your car breaks down"
+    ],
+    0,
+    "Yellow or white diagonal stripes mark fixed obstructions. Stay off them and keep to your lane.",
+    [
+    "signals-markings",
+    9
+    ],
+    null
+    ],
+    [
     "15-crosswalk",
     "Someone is walking in the crosswalk ahead of you.",
     "What do you do?",
