@@ -234,7 +234,7 @@
     want = want || C.pick(['M2', 'V2', 'V1']);
     var M1 = C.pick([1, 2, 3, 4, 6, 12]), f = C.pick([2, 4, 5, 10]), V1 = C.pick([10, 20, 25, 50, 100]), V2 = V1 * f, M2 = M1 / f;
     var q, ans, unit, given;
-    if (want === 'M2') { q = 'You take <b>' + V1 + ' mL</b> of <b>' + M1 + ' M</b> HCl and add water until you have <b>' + V2 + ' mL</b>. What is the new molarity?'; ans = M2; unit = 'M'; given = 'M₁ = ' + M1 + ' M, V₁ = ' + V1 + ' mL, V₂ = ' + V2 + ' mL'; }
+    if (want === 'M2') { q = 'You dilute <b>' + V1 + ' mL</b> of <b>' + M1 + ' M</b> HCl to a total of <b>' + V2 + ' mL</b> (pouring the acid into the water, always). What is the new molarity?'; ans = M2; unit = 'M'; given = 'M₁ = ' + M1 + ' M, V₁ = ' + V1 + ' mL, V₂ = ' + V2 + ' mL'; }
     else if (want === 'V2') { q = 'You have <b>' + V1 + ' mL</b> of <b>' + M1 + ' M</b> NaCl. You want to dilute it to <b>' + C.fmtNum(M2) + ' M</b>. What will the final volume be?'; ans = V2; unit = 'mL'; given = 'M₁ = ' + M1 + ' M, V₁ = ' + V1 + ' mL, M₂ = ' + C.fmtNum(M2) + ' M'; }
     else { q = 'You need <b>' + V2 + ' mL</b> of <b>' + C.fmtNum(M2) + ' M</b> NaOH. The stock bottle is <b>' + M1 + ' M</b>. How many mL of stock do you need?'; ans = V1; unit = 'mL'; given = 'M₁ = ' + M1 + ' M, M₂ = ' + C.fmtNum(M2) + ' M, V₂ = ' + V2 + ' mL'; }
     var nameOf = { M2: 'M₂ (the new molarity)', V2: 'V₂ (the final volume)', V1: 'V₁ (the stock volume)' };

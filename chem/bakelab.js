@@ -16,7 +16,7 @@
     var theo = C.pick(lab() ? [20, 24, 25, 30, 32, 36, 40] : [24, 30, 32, 36, 40, 48]), kinds = C.shuffle(LOSS[mode]).slice(0, 2 + Math.floor(Math.random() * 2)), losses = [], left = theo;
     kinds.forEach(function (k) { var n = 1 + Math.floor(Math.random() * Math.max(1, Math.round(theo * 0.1))); n = Math.min(n, left - Math.ceil(theo * 0.5)); if (n > 0) { losses.push({ k: k, n: n }); left -= n; } });
     var wet = lab() && Math.random() < 0.25 ? 2 + Math.floor(Math.random() * 4) : 0;
-    if (wet) losses = losses.slice(0, 1);
+    if (wet) { losses = losses.slice(0, 1); var l0 = losses.reduce(function (s, l) { return s + l.n; }, 0); if (wet <= l0) wet = l0 + 1 + Math.floor(Math.random() * 3); } /* the wet-weighing mistake must always show up as over 100% */
     var lost = losses.reduce(function (s, l) { return s + l.n; }, 0), act = theo - lost + wet;
     return { theo: theo, losses: losses, wet: wet, act: act, pct: act / theo * 100 };
   }

@@ -83,7 +83,7 @@
         Ch.innerHTML = chal ? '<div class="mxchal">🎯 <b>Challenge:</b> make <b>' + chal.v + ' mL</b> of <b>' + chal.m + ' M ' + C.fmt(S().f) + '</b> at ' + T + ' °C. (Close enough: within 5%.) <button class="btn small" id="mxCk">Check</button> <button class="btn small showhow" id="mxHow"><span class="q">?</span> Show me how</button></div>' : '';
         if (chal) {
           Ch.querySelector('#mxCk').onclick = check;
-          Ch.querySelector('#mxHow').onclick = function () { var g = chal.m * chal.v / 1000 * S().mm; msg('<b>Work backward:</b> M × L = moles: ' + chal.m + ' × ' + chal.v / 1000 + ' L = ' + r3(chal.m * chal.v / 1000) + ' mol. Then moles × molar mass = grams: ' + r3(chal.m * chal.v / 1000) + ' × ' + S().mm + ' = <b>' + r2(g) + ' g</b>. Get the water to ' + chal.v + ' mL, then scoop about ' + Math.round(g) + ' g.'); };
+          Ch.querySelector('#mxHow').onclick = function () { var g = chal.m * chal.v / 1000 * S().mm; msg('<b>Work backward:</b> M × L = moles: ' + chal.m + ' × ' + chal.v / 1000 + ' L = ' + r3(chal.m * chal.v / 1000) + ' mol. Then moles × molar mass = grams: ' + r3(chal.m * chal.v / 1000) + ' × ' + S().mm + ' = <b>' + r2(g) + ' g</b>. Scoop about ' + Math.round(g) + ' g, then set the level to ' + chal.v + ' mL. (Here the solid takes up no room, so the level is the solution’s volume. In a real lab: dissolve the solid in a little water, then add water <b>up to the line</b>, so the whole SOLUTION is ' + chal.v + ' mL.)'); };
         }
       }
       function anim() {

@@ -42,7 +42,7 @@
   }
   function label(kind) { return fam() ? (kind === 0 ? '🧲 Magnet wall' : '🫧 Marbles in slime') : (kind === 0 ? 'NaCl (ionic)' : 'Copper (metallic)'); }
   function piece(kind, plus, x, y) {
-    var col = plus ? RED : BLUE, t = fam() ? (kind === 0 ? (plus ? 'N' : 'S') : '') : (kind === 0 ? (plus ? 'Na⁺' : 'Cl⁻') : 'Cu⁺');
+    var col = plus ? RED : BLUE, t = fam() ? (kind === 0 ? (plus ? 'N' : 'S') : '') : (kind === 0 ? (plus ? 'Na⁺' : 'Cl⁻') : 'Cu');
     if (fam() && kind === 0) return '<rect x="' + (x - 14) + '" y="' + (y - 14) + '" width="28" height="28" rx="5" fill="' + col + '" stroke="#0008"/><text x="' + x + '" y="' + (y + 5) + '" text-anchor="middle" font-size="14" font-weight="900" fill="#fff">' + t + '</text>';
     if (fam()) return '<circle cx="' + x + '" cy="' + y + '" r="13" fill="' + RED + '" stroke="#0008"/><circle cx="' + (x - 4) + '" cy="' + (y - 4) + '" r="3.5" fill="#fff" opacity=".55"/>';
     var r = kind === 0 && !plus ? 15 : 12;

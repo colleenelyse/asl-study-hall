@@ -18,7 +18,7 @@
   ];
   var SHAPES = ['Linear', 'Bent', 'Trigonal planar', 'Trigonal pyramidal', 'Tetrahedral'];
   var ANGLE = { Linear: '180°', Bent: 'about 105°', 'Trigonal planar': '120°', 'Trigonal pyramidal': 'about 107°', Tetrahedral: '109.5°' };
-  function shapeOf(n, lp) { return n + lp === 2 ? 'Linear' : n + lp === 3 ? 'Trigonal planar' : lp === 0 ? 'Tetrahedral' : lp === 1 ? 'Trigonal pyramidal' : 'Bent'; }
+  function shapeOf(n, lp) { return n + lp === 2 ? 'Linear' : n + lp === 3 ? (lp ? 'Bent' : 'Trigonal planar') : lp === 0 ? 'Tetrahedral' : lp === 1 ? 'Trigonal pyramidal' : 'Bent'; }
   function info(m) {
     var p = C.parseFormula(m[0]), total = 0, parts = [];
     p.order.forEach(function (e) { total += VAL[e] * p.atoms[e]; parts.push(p.atoms[e] + ' ' + e + ' × ' + VAL[e]); });
@@ -289,6 +289,6 @@
       '<table class="dtab"><tr><th>Groups</th><th>Lone pairs on center</th><th>Shape</th><th>Angle</th></tr>' +
       '<tr><td>2</td><td>0</td><td>Linear</td><td>180°</td></tr><tr><td>3</td><td>0</td><td>Trigonal planar</td><td>120°</td></tr>' +
       '<tr><td>4</td><td>0</td><td>Tetrahedral</td><td>109.5°</td></tr><tr><td>4</td><td>1</td><td>Trigonal pyramidal</td><td>≈107°</td></tr><tr><td>4</td><td>2</td><td>Bent</td><td>≈105°</td></tr></table>' +
-      '<p>Polar or nonpolar: lone pairs on the center, or different outer atoms → <b>polar</b>. Same outer atoms, evenly spread, no lone pairs on the center → <b>nonpolar</b>.</p></details>'
+      '<p>Polar or nonpolar: lone pairs on the center, or different outer atoms → <b>polar</b>. Same outer atoms, evenly spread, no lone pairs on the center → <b>nonpolar</b>. (Watch out: H₂S and PH₃ have almost nonpolar bonds, but the lone pairs on the center still make them slightly polar.)</p></details>'
   };
 })();

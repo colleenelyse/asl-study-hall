@@ -131,7 +131,7 @@
         if (!made) { msg('Nothing could be made: there are not enough atoms for even one product molecule. Add more.', 'warn'); return; }
         if (lefts.length) {
           var lt = lefts.map(function (e) { return b.left[e] + ' ' + e; }).join(' and ');
-          msg('🔁 <b>Left over: ' + lt + '.</b> Those atoms had no partner, so this is not balanced. Change how many molecules you put in (you can only use whole molecules) and react again.', 'warn');
+          msg('🔁 <b>Left over: ' + lt + '.</b> That is <b>extra reactant</b>: there wasn’t enough of the other reactant to use it all. Every atom is still here (atoms are conserved), and in a real reaction the extra stays as whole molecules. The <b>balanced equation</b> uses the numbers where nothing is left over: change how many molecules you put in (whole molecules only) and react again.', 'warn');
           return;
         }
         var all = n.concat(b.cnt), g = all.reduce(C.gcd);

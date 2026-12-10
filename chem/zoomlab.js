@@ -162,7 +162,7 @@
         var Q = B.querySelector('#zlQ'); if (!P.miss) { streak++; C.confetti(); } else streak = 0;
         stage.querySelector('#zlS').textContent = streak ? '🔥 ' + streak + ' in a row' : '';
         var html = '🎉 ' + P.s.n[0].toUpperCase() + P.s.n.slice(1) + ': <b>' + NAME[P.k].toLowerCase() + '</b>.' + (fam() ? '' :
-          '<table class="map"><tr><th>🧱 Brick bin</th><th>⚛️ Matter</th></tr><tr><td>a brick color</td><td>a kind of atom</td></tr><tr><td>only single bricks of one color</td><td>element</td></tr><tr><td>only one kind of model</td><td>compound</td></tr><tr><td>loose pieces stirred evenly</td><td>homogeneous mixture</td></tr><tr><td>pieces in separate clumps</td><td>heterogeneous mixture</td></tr></table>');
+          '<table class="map"><tr><th>🧱 Brick bin</th><th>⚛️ Matter</th></tr><tr><td>a brick color</td><td>a kind of atom</td></tr><tr><td>only single bricks of one color</td><td>element</td></tr><tr><td>only one kind of model</td><td>compound</td></tr><tr><td>loose pieces stirred evenly</td><td>homogeneous mixture</td></tr><tr><td>pieces in separate clumps</td><td>heterogeneous mixture</td></tr><tr><td colspan="2">⚠️ <b>Where the model breaks:</b> in a real homogeneous mixture the parts are mixed down to single particles, far too small to see. If you can see pieces (like trail mix), it is heterogeneous.</td></tr></table>');
         Q.innerHTML = '<div class="qbox" style="border-color:#22c55e">' + html + '<div class="actions"><button class="btn primary" id="zlN">Next →</button>' + (fam() ? '<button class="btn" id="zlR">⚛️ Try real stuff</button>' : '') + '</div></div>';
         Q.querySelector('#zlN').onclick = fresh;
         var r = Q.querySelector('#zlR'); if (r) r.onclick = function () { mode = 'real'; fresh(); };

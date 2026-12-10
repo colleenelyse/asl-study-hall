@@ -95,8 +95,8 @@
         var Q = B.querySelector('#cbQ'); if (!P.miss) { streak++; C.confetti(); } else streak = 0;
         stage.querySelector('#cbS').textContent = streak ? '🔥 ' + streak + ' in a row' : '';
         var html = fam() ? '🎉 ' + P.n[0].toUpperCase() + P.n.slice(1) + ': pH about ' + P.pH + ', ' + (kind() === 'neutral' ? 'neutral' : 'a ' + kind()) + '.' :
-          '🎉 ' + P.n + ': pH ' + P.pH + ', pOH ' + (14 - P.pH) + '. ' + (P.n.indexOf('HCl') >= 0 ? 'Each 10× more dilute HCl is 1 pH step closer to 7.' : P.n.indexOf('NaOH') >= 0 ? 'Each 10× stronger NaOH is 1 pH step higher.' : 'Pure water is neutral: pH 7, pOH 7.') +
-          '<table class="map"><tr><th>Color with cabbage juice</th><th>pH</th><th>Kind</th></tr><tr><td>red / pink</td><td>1 to 4</td><td>acid</td></tr><tr><td>purple</td><td>about 5 to 7</td><td>weak acid to neutral</td></tr><tr><td>blue / teal</td><td>8 to 10</td><td>base</td></tr><tr><td>green / yellow</td><td>11 to 14</td><td>strong base</td></tr></table>';
+          '🎉 ' + P.n + ': pH ' + P.pH + ', pOH ' + (14 - P.pH) + '. ' + (P.n.indexOf('HCl') >= 0 ? 'Each 10× more dilute HCl is 1 pH step closer to 7.' : P.n.indexOf('NaOH') >= 0 ? 'Each 10× more concentrated NaOH is 1 pH step higher.' : 'Pure water is neutral: pH 7, pOH 7.') +
+          '<table class="map"><tr><th>Color with cabbage juice</th><th>pH</th><th>Kind</th></tr><tr><td>red / pink</td><td>1 to 4</td><td>acid</td></tr><tr><td>purple</td><td>about 5 to 7</td><td>slightly acidic to neutral</td></tr><tr><td>blue / teal</td><td>8 to 10</td><td>base</td></tr><tr><td>green / yellow</td><td>11 to 14</td><td>very basic</td></tr></table>';
         Q.innerHTML = '<div class="qbox" style="border-color:#22c55e">' + html + '<div class="actions"><button class="btn primary" id="cbN">Next →</button>' + (fam() ? '<button class="btn" id="cbR">🧪 Try lab solutions</button>' : '') + '</div></div>';
         Q.querySelector('#cbN').onclick = fresh;
         var r = Q.querySelector('#cbR'); if (r) r.onclick = function () { mode = 'real'; fresh(); };

@@ -227,13 +227,13 @@
       '<text x="' + (ax + 22) + '" y="' + (rL - 8) + '"' + T + ' font-size="10" fill="#eef0fa">reactants</text><text x="' + (ax + (exo ? 104 : 90)) + '" y="' + (exo ? pL + 13 : pL - 8) + '"' + T + ' font-size="10" fill="#eef0fa">products</text>';
     h += '<circle r="6" cy="-6" fill="#eef0fa" stroke="#14162b" stroke-width="1.5"><animateMotion path="' + path + '" keyPoints="0;0;1;1" keyTimes="' + [0, 0.5, 3.6, D].map(k).join(';') + '" calcMode="linear" dur="' + D + 's" repeatCount="indefinite"/></circle>';
     var dx = ax + 150 > 312 ? 306 : ax + 150;
-    h += '<g opacity="0">' + win(3.8, D - 0.3) + '<line x1="' + (ax + 128) + '" x2="' + (ax + 128) + '" y1="' + rL + '" y2="' + pL + '" stroke="' + (exo ? '#ef4444' : '#4ab0f5') + '" stroke-width="2.5"/>' +
-      '<path d="M' + (ax + 123) + ' ' + (pL + (exo ? -7 : 7)) + ' L' + (ax + 128) + ' ' + pL + ' L' + (ax + 133) + ' ' + (pL + (exo ? -7 : 7)) + '" fill="none" stroke="' + (exo ? '#ef4444' : '#4ab0f5') + '" stroke-width="2.5"/>' +
+    h += '<g opacity="0">' + win(3.8, D - 0.3) + '<line x1="' + (ax + 128) + '" x2="' + (ax + 128) + '" y1="' + rL + '" y2="' + pL + '" stroke="' + (exo ? '#4ab0f5' : '#ef4444') + '" stroke-width="2.5"/>' +
+      '<path d="M' + (ax + 123) + ' ' + (pL + (exo ? -7 : 7)) + ' L' + (ax + 128) + ' ' + pL + ' L' + (ax + 133) + ' ' + (pL + (exo ? -7 : 7)) + '" fill="none" stroke="' + (exo ? '#4ab0f5' : '#ef4444') + '" stroke-width="2.5"/>' +
       '<line x1="' + (ax + 96) + '" x2="' + (ax + 134) + '" y1="' + rL + '" y2="' + rL + '" stroke="#a4aaca" stroke-dasharray="3 3"/>' +
-      '<text x="' + (ax + 122) + '" y="' + ((rL + pL) / 2 + 4) + '" text-anchor="end" font-family="system-ui,sans-serif" font-weight="800" font-size="12" fill="' + (exo ? '#ef4444' : '#4ab0f5') + '">ΔH ' + (exo ? '−' : '+') + '</text></g>';
-    h += '<text x="' + W / 2 + '" y="18"' + T + ' font-size="13.5" fill="' + (exo ? '#ef4444' : '#4ab0f5') + '">' + (exo ? 'Exothermic: heat flows OUT' : 'Endothermic: heat flows IN') + '</text>' +
+      '<text x="' + (ax + 122) + '" y="' + ((rL + pL) / 2 + 4) + '" text-anchor="end" font-family="system-ui,sans-serif" font-weight="800" font-size="12" fill="' + (exo ? '#4ab0f5' : '#ef4444') + '">ΔH ' + (exo ? '−' : '+') + '</text></g>';
+    h += '<text x="' + W / 2 + '" y="18"' + T + ' font-size="13.5" fill="' + (exo ? '#4ab0f5' : '#ef4444') + '">' + (exo ? 'Exothermic: heat flows OUT' : 'Endothermic: heat flows IN') + '</text>' +
       '<g opacity="0">' + win(4.2, D - 0.3) + '<text x="' + W / 2 + '" y="' + (H - 26) + '"' + T + ' font-size="12" fill="#eef0fa">' + (exo ? 'Surroundings get hotter, products end lower' : 'Surroundings get colder, products end higher') + '</text>' +
-      '<text x="' + W / 2 + '" y="' + (H - 8) + '"' + T + ' font-size="12.5" fill="' + (exo ? '#ef4444' : '#4ab0f5') + '">' + (exo ? 'ΔH is negative (−)' : 'ΔH is positive (+)') + '</text></g>';
+      '<text x="' + W / 2 + '" y="' + (H - 8) + '"' + T + ' font-size="12.5" fill="' + (exo ? '#4ab0f5' : '#ef4444') + '">' + (exo ? 'ΔH is negative (−)' : 'ΔH is positive (+)') + '</text></g>';
     return '<div class="art center"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width:100%;height:auto" role="img" aria-label="Heat flowing ' + (exo ? 'out' : 'in') + '">' + h + '</svg></div>';
   }
   function thProb(x, pic) {

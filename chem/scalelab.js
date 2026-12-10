@@ -10,7 +10,7 @@
   var FAM = [
     ['a shaken soda, cap screwed on', 'bottle', 1, 412.6, 0, '', 'The cap keeps the fizz (carbon dioxide gas) inside, so nothing leaves.'],
     ['a shaken soda, cap off', 'bottle', 0, 412.6, -1.8, 'carbon dioxide (the fizz)', 'The fizz is carbon dioxide gas. With the cap off, it bubbles out into the air.'],
-    ['microwave popcorn, bag sealed', 'bag', 1, 94.2, 0, '', 'The steam stays trapped in the sealed bag (that’s why it puffs up).'],
+    ['popcorn popped in a tightly sealed bag', 'bag', 1, 94.2, 0, '', 'The steam stays trapped in the sealed bag (that’s why it puffs up). A real microwave bag lets a little steam out, so it isn’t perfectly sealed.'],
     ['popcorn popped in an open bowl', 'bowl', 0, 94.2, -3.5, 'steam (water vapor)', 'Each kernel has a little water inside. It turns to steam and floats away.'],
     ['a glow stick, snapped', 'stick', 1, 21.4, 0, '', 'The chemicals react and glow, but the plastic tube is sealed. Nothing gets in or out.'],
     ['a candle, burning for an hour', 'candle', 0, 180.0, -6.2, 'carbon dioxide and water vapor', 'Burning wax turns into carbon dioxide and water vapor, which rise into the air.'],
@@ -19,7 +19,7 @@
   var REAL = [
     ['baking soda + vinegar, open beaker', 'beaker', 0, 152.40, -2.20, 'carbon dioxide gas', 'NaHCO₃ + CH₃COOH → CO₂ + H₂O + NaCH₃COO. The CO₂ bubbles out of the open beaker.'],
     ['baking soda + vinegar, flask with a balloon on top', 'flask', 1, 168.75, 0, '', 'The same reaction, but the CO₂ is caught in the balloon. Every atom stays on the scale.'],
-    ['steel wool, burned in air', 'dish', 0, 25.00, 2.70, 'oxygen from the air', '4 Fe + 3 O₂ → 2 Fe₂O₃. The iron grabs oxygen atoms from the air, so the rust weighs more.'],
+    ['steel wool, burned in air', 'dish', 0, 25.00, 2.70, 'oxygen from the air', '4 Fe + 3 O₂ → 2 Fe₂O₃. The iron grabs oxygen atoms from the air, so the iron oxide (rust) weighs more.'],
     ['magnesium ribbon, burned in a crucible', 'dish', 0, 31.20, 0.80, 'oxygen from the air', '2 Mg + O₂ → 2 MgO. The white powder includes oxygen atoms that came from the air.'],
     ['silver nitrate + salt water, open beaker', 'beaker', 0, 140.15, 0, '', 'AgNO₃ + NaCl → AgCl + NaNO₃. A solid (precipitate) forms, but no gas is made, so nothing leaves even with the top open.'],
     ['zinc + hydrochloric acid, open beaker', 'beaker', 0, 118.30, -0.10, 'hydrogen gas', 'Zn + 2 HCl → ZnCl₂ + H₂. Hydrogen is very light, but it still leaves the open beaker.'],

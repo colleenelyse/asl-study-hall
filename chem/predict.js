@@ -114,7 +114,7 @@
       var t = 0;
       var want = Math.random() < 0.65, S0 = C.METAL_SERIES;     /* about 2 in 3 react */
       do { A = C.pick(FREE); salt = C.pick(SALTS); t++; }
-      while (t < 300 && (salt[0] === A || !C.soluble(A, salt[1]) || (S0.indexOf(A) < S0.indexOf(salt[0])) !== want));
+      while (t < 300 && (salt[0] === A || (salt[0] === 'Fe' && (A === 'Cu' || A === 'Ag')) || !C.soluble(A, salt[1]) || (S0.indexOf(A) < S0.indexOf(salt[0])) !== want));
     }
     var B = salt[0], an = salt[1], S = C.METAL_SERIES, goes = S.indexOf(A) < S.indexOf(B);
     var comp = C.compound(B, an), newComp = C.compound(A, an), out = elem(B);
@@ -302,13 +302,15 @@
       '<text x="' + mid + '" y="' + (H - 3) + '" text-anchor="middle" font-size="12" font-weight="800" fill="#f5c537" font-family="system-ui,sans-serif">' + l2 + '</text>';
     return '<div class="art center"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width:100%;height:auto" role="img" aria-label="Mixing ' + C.compound(c1, a1) + ' and ' + C.compound(c2, a2) + '">' + h + '</svg></div>';
   }
+  /* compounds that don't really exist: Cu²⁺ and Fe³⁺ turn I⁻ into I₂; Al and Fe(III) carbonates break down in water; silver hydroxide becomes Ag₂O */
+  var DR_NO = { 'Cu I': 1, 'Fe I': 1, 'Al CO3': 1, 'Fe CO3': 1, 'Ag OH': 1 };
   function dr(r1, r2) {
     if (!r1) {
       var t = 0;
       do {
         r1 = [C.pick(CATS), C.pick(ANS)]; r2 = [C.pick(CATS), C.pick(ANS)]; t++;
       } while (t < 400 && (r1[0] === r2[0] || r1[1] === r2[1] || !C.soluble(r1[0], r1[1]) || !C.soluble(r2[0], r2[1]) ||
-        (C.soluble(r1[0], r2[1]) && C.soluble(r2[0], r1[1]) && Math.random() < 0.85)));
+        (C.soluble(r1[0], r2[1]) && C.soluble(r2[0], r1[1]) && Math.random() < 0.85) || DR_NO[r1[0] + ' ' + r2[1]] || DR_NO[r2[0] + ' ' + r1[1]] || DR_NO[r1.join(' ')] || DR_NO[r2.join(' ')]));
     }
     var c1 = r1[0], a1 = r1[1], c2 = r2[0], a2 = r2[1];
     var p1 = C.compound(c1, a2), p2 = C.compound(c2, a1), s1 = C.soluble(c1, a2), s2 = C.soluble(c2, a1), none = s1 && s2;
@@ -351,8 +353,10 @@
   }
   /* the same atoms, rearranged (Balance It’s animation from balance.js) */
   function rearr(str) { try { var P = C.parseEquation(str), r = C.rearrange && C.rearrange(P, P.answer); return r ? '<div class="art center">' + r + '</div>' : ''; } catch (x) { return ''; } }
+  /* these don't form that way: Na, K, Zn nitrides are unstable; burning K makes KO₂, not K₂O */
+  var SYN_NO = { 'Na N': 1, 'K N': 1, 'Zn N': 1, 'K O': 1 };
   function synth(M, X) {
-    if (!M) { M = C.pick(SYN_M); X = C.pick(SYN_X); }
+    if (!M) { do { M = C.pick(SYN_M); X = C.pick(SYN_X); } while (SYN_NO[M + ' ' + X]); }
     var comp = C.compound(M, X), xs = elem(X), str = M + ' + ' + xs + ' -> ' + comp, st = [stE(M), stE(X), '(s)'];
     var steps = [
       { type: 'choice', label: 'Type:', q: 'Two <b>elements</b> go in. What type of reaction is this?', cols: 3,

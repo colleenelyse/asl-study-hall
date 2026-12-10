@@ -266,7 +266,7 @@
     if (r < 0.55) {
       var n = C.pick([0.5, 1.5, 2, 3, 0.25, 4, 2.5]), front = n * 6.02;
       return { intro: '<p class="given-line">How many ' + t[1] + ' are in <b>' + n + ' mol</b> of ' + C.fmt(t[0]) + '?</p>' + avBridge,
-        steps: [{ type: 'num', label: 'Particles:', q: n + ' mol × ' + AV + ' = <b>?</b> × 10²³', unit: '× 10²³', ans: front, tol: 0.02,
+        steps: [{ type: 'num', label: 'Particles:', q: n + ' mol × ' + AV + ' = <b>?</b> × 10²³', unit: '× 10²³', scale: 1e23, ans: front, tol: 0.02,
           hint: 'Moles → particles: multiply by ' + AV + '. Just multiply the front numbers: ' + n + ' × 6.02. The × 10²³ stays.', fb: function (v) { return Math.abs(v - 6.02 / n) < 0.05 ? 'Moles → particles: multiply, don’t divide.' : ''; },
           why: n + ' × 6.02 = ' + C.fmtNum(front) + ', so <b>' + C.fmtNum(front) + ' × 10²³</b> = ' + sci(front * 1e23) }],
         done: '<div class="final">' + sci(front * 1e23) + ' ' + t[1] + '</div>' + cratePic(n, 'p') };
@@ -283,7 +283,7 @@
       steps: [
         { type: 'num', label: 'Moles of ' + el + ':', q: 'Each ' + C.fmt(f) + ' has ' + p.atoms[el] + ' ' + el + '. So ' + k + ' mol of ' + C.fmt(f) + ' has how many mol of ' + el + ' atoms?', unit: 'mol', ans: am, tol: 0.001,
           hint: 'Multiply by the subscript: ' + k + ' × ' + p.atoms[el] + '.', why: k + ' × ' + p.atoms[el] + ' = <b>' + C.fmtNum(am) + ' mol ' + el + '</b>' },
-        { type: 'num', label: el + ' atoms:', q: C.fmtNum(am) + ' mol × ' + AV + ' = <b>?</b> × 10²³', unit: '× 10²³', ans: am * 6.02, tol: 0.02,
+        { type: 'num', label: el + ' atoms:', q: C.fmtNum(am) + ' mol × ' + AV + ' = <b>?</b> × 10²³', unit: '× 10²³', scale: 1e23, ans: am * 6.02, tol: 0.02,
           hint: 'Multiply the front numbers: ' + C.fmtNum(am) + ' × 6.02.', why: '<b>' + C.fmtNum(Math.round(am * 602) / 100) + ' × 10²³</b> = ' + sci(am * 6.02e23) + ' ' + el + ' atoms' }],
       done: '<div class="final">' + sci(am * 6.02e23) + ' ' + el + ' atoms</div>' };
   }

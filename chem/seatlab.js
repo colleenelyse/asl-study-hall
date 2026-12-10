@@ -19,7 +19,8 @@
     do { i = Math.floor(Math.random() * L.length); j = Math.floor(Math.random() * L.length); } while (i === j);
     var p = { newIdx: i, oldIdx: j, newc: L[i], oldc: L[j], goes: i < j };
     if (real()) {
-      if (p.newc === 'H' || p.newc === 'Fe') return make();   // hydrogen only sits in the compound (acids); iron walking in makes Fe2+, not the Fe3+ in our charge table, so it only appears inside compounds
+      if (p.newc === 'H' || p.newc === 'Fe') return make();
+      if (p.oldc === 'Fe' && (p.newc === 'Cu' || p.newc === 'Ag')) return make();   // Cu really does react with Fe³⁺ salts (it makes Fe²⁺), so never key that as “no reaction”   // hydrogen only sits in the compound (acids); iron walking in makes Fe2+, not the Fe3+ in our charge table, so it only appears inside compounds
       p.an = p.oldc === 'H' ? 'Cl' : C.pick(AN);
       if (p.oldc === 'Ag' && p.an !== 'NO3') p.an = 'NO3';   // silver chloride / sulfate barely dissolve: use silver nitrate
       if (p.oldc === 'Pb' && p.an !== 'NO3') p.an = 'NO3';

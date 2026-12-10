@@ -37,6 +37,12 @@
   var CLUE = { state: 'It changed state (solid, liquid, gas)', shape: 'It changed shape or size', mix: 'It was mixed or dissolved',
     gas: 'Gas bubbles were made', color: 'An unexpected color change', light: 'Light or heat was given off', solid: 'A solid formed from two liquids (precipitate)', smell: 'A new smell' };
   var PHYS_CLUES = ['state', 'shape', 'mix'], CHEM_CLUES = ['gas', 'color', 'light', 'solid', 'smell'];
+  /* clues that are ALSO true for a change: never offer these as wrong answers */
+  var ALSO = { 'Water boils into steam': ['gas'], 'Dry ice turns straight into a gas': ['gas'],
+    'Wood burns in a campfire': ['shape', 'color', 'smell', 'gas', 'state'], 'Baking soda and vinegar fizz': ['mix'], 'Bread is toasted': ['smell'],
+    'An egg is fried': ['smell', 'state', 'shape'], 'Milk goes sour': ['solid', 'state'], 'Fireworks explode': ['color', 'gas', 'smell', 'shape'],
+    'A cake bakes in the oven': ['color', 'smell', 'shape', 'mix', 'state'], 'Two clear liquids are mixed and a cloudy solid appears': ['mix', 'color', 'state'],
+    'A glow stick is bent and lights up': ['color', 'shape', 'mix'], 'Gasoline burns in a car engine': ['gas', 'state', 'smell'], 'An antacid tablet fizzes in water': ['mix', 'shape'] };
   /* [property, 'p' or 'c', why] */
   var PROPS = [
     ['Copper conducts electricity.', 'p', 'You can test it with a circuit and it is still copper.'],
@@ -135,7 +141,8 @@
     return '<div class="art center"><svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" style="max-width:100%;height:auto" role="img" aria-label="' + (phys ? 'Physical' : 'Chemical') + ' change, acted out">' + h + '</svg></div>';
   }
   function changeProb(t) {
-    var k = t[1], clues = k === 'p' ? PHYS_CLUES : CHEM_CLUES, other = k === 'p' ? CHEM_CLUES : PHYS_CLUES;
+    var k = t[1], also = ALSO[t[0]] || [], ok = function (x) { return also.indexOf(x) < 0; };
+    var clues = (k === 'p' ? PHYS_CLUES : CHEM_CLUES).filter(ok), other = (k === 'p' ? CHEM_CLUES : PHYS_CLUES).filter(ok);
     var wrongs = C.shuffle(other).slice(0, 2).map(function (x) { return { h: CLUE[x], fb: k === 'p' ? 'That would be a sign of a CHEMICAL change. Was anything new made here?' : 'That happens in physical changes. Look for a sign that something new was made.' }; })
       .concat(C.shuffle(clues.filter(function (x) { return x !== t[2]; })).slice(0, 1).map(function (x) { return { h: CLUE[x], fb: 'That’s the right kind of clue, but did it happen here?' }; }));
     return {

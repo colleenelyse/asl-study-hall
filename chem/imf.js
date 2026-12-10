@@ -42,7 +42,7 @@
     if (!short) {
       steps.push({ type: 'choice', label: 'Polar?', q: 'Is ' + lab(f) + ' a <b>polar</b> molecule?', cols: 2,
         opts: C.opts(m[1] ? 'Polar' : 'Nonpolar', [{ h: m[1] ? 'Nonpolar' : 'Polar', fb: m[1] ? 'Look for polar bonds that do NOT cancel: a lone pair on the central atom, or different atoms around it.' : (f === 'CO2' || f === 'CCl4' ? 'The bonds are polar, but the shape is symmetric, so they cancel out.' : 'Are there any polar bonds? Equal atoms, or only C and H, share evenly.') }]),
-        hint: 'All bonds nonpolar → nonpolar molecule. Polar bonds + (different outside atoms OR a lone pair on the center) → polar. Otherwise the polar bonds cancel.',
+        hint: 'A lone pair on the center, or different outside atoms → lopsided → polar. Same outside atoms and no lone pairs → the pulls cancel → nonpolar. (Watch out: H₂S and PH₃ have almost nonpolar bonds, but the lone pairs on the center still make them slightly polar.)',
         why: polarWhy });
       steps.push({ type: 'choice', label: 'H on N, O or F?', q: 'Does ' + sub(f) + ' have a hydrogen bonded <b>directly</b> to N, O or F?', cols: 2,
         opts: C.opts(m[2] ? 'Yes' : 'No', [{ h: m[2] ? 'No' : 'Yes', fb: m[2] ? 'Look again: find the H atoms. What are they attached to?' : (f === 'CH2O' ? 'There is an O, but the H atoms are attached to C, not to O.' : 'The H must be attached right to N, O or F. Having one of those letters somewhere is not enough.') }]),
@@ -163,6 +163,7 @@
     var hiRank = a[3] > b[3] ? a : b, loRank = hiRank === a ? b : a, va = hiRank[p.k], vb = loRank[p.k];
     if (Math.max(va, vb) / Math.min(va, vb) < 1.1) return;                 /* too close to call */
     if ((va > vb) !== p.hi) return;                                        /* real data must follow the rule */
+    if (hiRank[7] <= loRank[7]) return;                                    /* the "stronger" one must also boil higher (not acetone vs hexane) */
     LPAIRS.push([i, j, pi]);
   }); }); });
 
@@ -271,7 +272,7 @@
       '<li><b>London dispersion</b>: every molecule has it. It is the only one for nonpolar molecules. Bigger molecules (more electrons) have stronger dispersion.</li>' +
       '<li><b>Dipole-dipole</b>: polar molecules. The δ+ end of one attracts the δ− end of the next.</li>' +
       '<li><b>Hydrogen bonding</b>: the strongest. Only when H is attached right to <b>N, O or F</b>.</li>' +
-      '<li>Strength: hydrogen bonding &gt; dipole-dipole &gt; London dispersion.</li>' +
+      '<li>Strength: hydrogen bonding &gt; dipole-dipole &gt; London dispersion, for molecules of similar size. A much bigger molecule can win on London dispersion alone (hexane boils higher than acetone).</li>' +
       '<li><b>Stronger forces</b> → higher boiling point, higher surface tension, slower evaporation, lower vapor pressure.</li>' +
       '<li>⚡ <b>Viscosity</b> (thickness): stronger forces → pours more slowly. <b>Cohesion</b> = sticking to itself; <b>adhesion</b> = sticking to something else. Water’s meniscus curves up (adhesion to glass); read the bottom of it. <b>Capillary action</b>: adhesion pulls water up thin tubes.</li>' +
       '<li>A molecule can have polar bonds and still be nonpolar if they cancel (CO<sub>2</sub>, CCl<sub>4</sub>).</li></ul></details>'

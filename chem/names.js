@@ -44,7 +44,7 @@
 
   function typeStep(ionic, nameTxt, parts) {
     return { type: 'choice', label: 'Kind of compound:', q: 'Is <b>' + nameTxt + '</b> ionic or covalent?', cols: 2,
-      opts: C.opts(ionic ? 'Ionic (metal + nonmetal)' : 'Covalent (two nonmetals)', [{ h: ionic ? 'Covalent (two nonmetals)' : 'Ionic (metal + nonmetal)', fb: ionic ? 'Look at the first part. Is it a metal (or ammonium)?' : 'Are both elements nonmetals? Find them on the periodic table: right of the staircase.' }]),
+      opts: C.opts(ionic ? 'Ionic (metal + nonmetal)' : 'Covalent (two nonmetals)', [{ h: ionic ? 'Covalent (two nonmetals)' : 'Ionic (metal + nonmetal)', fb: ionic ? 'Look at the first part. Is it a metal (or ammonium)?' : 'Are both elements nonmetals? Find them on the periodic table: right of the staircase. (Boron and silicon sit on the staircase, and they name like nonmetals here.)' }]),
       hint: 'Metal + nonmetal (or a polyatomic ion) = ionic. Two nonmetals = covalent. Only covalent names use prefixes like di- and tri-.',
       why: ionic ? parts + ' → <b>ionic</b>. Ionic names never use prefixes; the charges decide how many.' : parts + ' are both nonmetals → <b>covalent</b>. The prefixes tell you how many of each atom.' };
   }
@@ -75,7 +75,7 @@
       steps.push({ type: 'choice', label: 'Positive ion:', q: 'What is the <b>positive ion</b> in ' + name + '?', cols: 4, show: ionTxt(cat.s, q),
         opts: C.opts(ionTxt(cat.s, q), [1, 2, 3].filter(function (x) { return x !== q; }).map(function (x) { return { h: ionTxt(cat.s, x), fb: cat.tm ? 'Look at the Roman numeral in the name.' : 'Check which group ' + cat.n + ' is in.' }; }).slice(0, 2)
           .concat([{ h: ionTxt(cat.s === 'NH4' ? 'NH3' : cat.s === 'Co' ? 'C' : cat.s.charAt(0), q), fb: 'Check the symbol on the periodic table.' }])),
-        hint: cat.tm ? 'Transition metals can have more than one charge. The Roman numeral in the name gives it.' : 'Metals lose electrons. Group 1 = 1+, group 2 = 2+, group 13 = 3+.', why: catWhy });
+        hint: cat.tm ? 'Many transition metals (and Pb and Sn) can have more than one charge. The Roman numeral in the name gives it.' : 'Metals lose electrons. Group 1 = 1+, group 2 = 2+, group 13 = 3+.', why: catWhy });
       steps.push({ type: 'choice', label: 'Negative ion:', q: 'What is the <b>negative ion</b> in ' + name + '?', cols: 4, show: ionTxt(an.s, an.q),
         opts: C.opts(ionTxt(an.s, an.q), [{ h: ionTxt(an.s, an.q === -1 ? -2 : an.q + 1), fb: an.poly ? 'Check the charge on your polyatomic ion list.' : 'Check which group ' + (an.el || an.n) + ' is in.' }]
           .concat(an.poly ? FAKE[an.s].map(function (x) { return { h: ionTxt(x, an.q), fb: an.s === 'NO3' && x === 'N' ? 'N³⁻ is nitr<b>ide</b>. Nitr<b>ate</b> is the polyatomic ion.' : 'Close, but check the formula on your polyatomic ion list.' }; })
@@ -203,7 +203,7 @@
       if (n1 > 1 || n2 > 1) w.push({ h: C.fmt(b + (n2 > 1 ? n2 : '') + a + (n1 > 1 ? n1 : '')), fb: 'Write the elements in the same order as the name.' });
       w.push({ h: C.fmt(covFormula(a, n1, b, n2 + 1)), fb: 'Check the prefix on ' + NM[b] + ' again.' });
       steps.push({ type: 'choice', label: 'Formula:', q: 'Now write the <b>formula</b>.', cols: 2, show: C.fmt(f), opts: C.opts(C.fmt(f), w), hint: 'Symbols in the same order as the name; the count goes after each one as a small number (skip 1).',
-        why: '<b>' + C.fmt(f) + '</b>. Covalent formulas are never reduced: they show the real molecule.' });
+        why: '<b>' + C.fmt(f) + '</b>. Don’t reduce a covalent formula: write exactly the numbers the prefixes give you.' });
       return { intro: '<p class="given-line">Write the formula for <b class="big">' + name + '</b></p>', steps: steps, done: function () { var p = C.parseFormula(f), mol = C.molecule(p.atoms, p.order, { px: 70, label: f }); return (mol ? '<div class="ionrow">' + mol + '</div>' : '') + '<div class="final">' + name + ' = ' + C.fmt(f) + '</div>'; } };
     }
     if (mixed) steps.push(typeStep(false, C.fmt(f), parts));
@@ -245,7 +245,7 @@
       '<li><b>Ionic</b> (metal + nonmetal, or a polyatomic ion): name the positive ion, then the negative ion. One-element negative ions end in <b>-ide</b>. <b>No prefixes.</b></li>' +
       '<li><b>Roman numerals</b> only for metals with more than one charge (like iron, copper, lead, tin): iron(III) = Fe³⁺.</li>' +
       '<li><b>Ionic formulas</b>: add ions until the charges add to zero, using the smallest numbers. Polyatomic ion with a count of 2+ goes in ( ).</li>' +
-      '<li><b>Covalent</b> (two nonmetals): prefixes tell how many. mono 1, di 2, tri 3, tetra 4, penta 5, hexa 6, hepta 7, octa 8, nona 9, deca 10. Never mono on the first element.</li>' +
+      '<li><b>Covalent</b> (two nonmetals; B and Si count too): prefixes tell how many. mono 1, di 2, tri 3, tetra 4, penta 5, hexa 6, hepta 7, octa 8, nona 9, deca 10. Never mono on the first element.</li>' +
       '<li>Common polyatomic ions: NH₄⁺ ammonium, OH⁻ hydroxide, NO₃⁻ nitrate, SO₄²⁻ sulfate, CO₃²⁻ carbonate, PO₄³⁻ phosphate.</li></ul></details>'
   };
 })();

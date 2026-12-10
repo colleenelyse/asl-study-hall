@@ -28,9 +28,9 @@
     return { intro: '<p class="given-line">Is <b>' + C.fmt(x[0]) + '</b> an acid or a base?</p>',
       steps: [
         { type: 'choice', label: 'The clue:', q: 'What do you notice about the formula?', cols: 1,
-          opts: C.opts(x[0] === 'NH3' ? 'It’s ammonia (it takes an H⁺ from water and makes OH⁻)' : x[0] === 'CH3COOH' ? 'It ends in COOH (an acid group)' : k === 'acid' ? 'It starts with H' : 'It ends in OH (hydroxide)',
-            ['It starts with H', 'It ends in OH (hydroxide)', 'It ends in COOH (an acid group)'].map(function (h) { return { h: h, fb: 'Look at the very start and end of the formula.' }; })),
-          hint: 'Acids usually start with H (HCl, H₂SO₄) or end in COOH. Bases usually end in OH (NaOH). Ammonia, NH₃, is a base too.',
+          opts: C.opts(x[0] === 'NH3' ? 'It’s ammonia (it takes an H⁺ from water and makes OH⁻)' : x[0] === 'CH3COOH' ? 'It ends in COOH (an acid group)' : k === 'acid' ? 'It starts with H' : 'It’s a metal + OH (hydroxide)',
+            ['It starts with H', 'It’s a metal + OH (hydroxide)', 'It ends in COOH (an acid group)'].map(function (h) { return { h: h, fb: 'Look at the very start and end of the formula.' }; })),
+          hint: 'Acids usually start with H (HCl, H₂SO₄) or end in COOH. Bases are usually a metal + OH (NaOH). (CH₃COOH ends in OH too, but COOH is an acid group.) Ammonia, NH₃, is a base too.',
           why: k === 'acid' ? 'That’s the acid pattern.' : 'That’s the base pattern.' },
         { type: 'choice', label: 'Acid or base?', q: 'So ' + C.fmt(x[0]) + ' is…', cols: 2, opts: C.opts(NAME[k], [{ h: NAME[k === 'acid' ? 'base' : 'acid'], fb: 'Starts with H → acid. Ends in OH → base.' }]),
           hint: 'Starts with H (or ends in COOH) → acid. Ends with OH (or is NH₃) → base.', why: C.fmt(x[0]) + ' is ' + x[2] + ': a <b>' + k + '</b>. In water it makes ' + (k === 'acid' ? 'H⁺' : 'OH⁻') + ' ions.' }],
@@ -106,7 +106,7 @@
     return {
       intro: '<p class="given-line">Neutralization: <b>' + C.fmt(a[0]) + '</b> + <b>' + C.fmt(b[0]) + '</b> → ?</p>',
       steps: [
-        { type: 'choice', label: 'Products:', q: 'An acid plus a base always makes…', cols: 1,
+        { type: 'choice', label: 'Products:', q: 'An acid plus a hydroxide base makes…', cols: 1,
           opts: C.opts('A salt + water', [{ h: 'Hydrogen gas + a salt', fb: 'That’s an acid with a METAL. With a base, the H⁺ and OH⁻ make water.' }, { h: 'Carbon dioxide + water', fb: 'That’s combustion (or an acid with a carbonate).' }]),
           hint: 'Acid + base → salt + water. The H⁺ from the acid and the OH⁻ from the base join into H₂O.', why: 'H⁺ + OH⁻ → H₂O, and the leftover ions make a <b>salt</b>. It is a double replacement.<div class="art center">' + neutPic(b[1], a[1], nW, pe.answer[2]) + '</div>' },
         { type: 'choice', label: 'The salt:', q: 'The salt is the base’s metal ion (' + C.fmt(b[1]) + '<sup>' + C.chargeTxt(C.ION[b[1]]) + '</sup>) with the acid’s negative ion (' + C.fmt(a[1]) + '<sup>' + C.chargeTxt(C.ION[a[1]]) + '</sup>). What is its formula?', cols: 3,
@@ -151,7 +151,7 @@
     return {
       intro: '<p class="given-line">Titration: ' + q + '</p><div class="final" style="font-size:18px">M<sub>a</sub>V<sub>a</sub> = M<sub>b</sub>V<sub>b</sub></div><p class="labnote">(HCl and NaOH react 1 to 1.)</p>',
       steps: [
-        { type: 'num', label: 'Moles of acid (×1000):', q: 'First, M<sub>a</sub> × V<sub>a</sub> = ' + Ma + ' × ' + Va + ' = ?', ans: Ma * Va, tol: 0.001, hint: 'Multiply the acid’s molarity by its volume.', why: Ma + ' × ' + Va + ' = <b>' + C.fmtNum(Ma * Va) + '</b>' },
+        { type: 'num', label: 'Millimoles of acid (mmol):', q: 'First, M<sub>a</sub> × V<sub>a</sub> = ' + Ma + ' × ' + Va + ' = ?', ans: Ma * Va, tol: 0.001, hint: 'Multiply the acid’s molarity by its volume.', why: Ma + ' × ' + Va + ' = <b>' + C.fmtNum(Ma * Va) + '</b>' },
         { type: 'num', label: want === 'Mb' ? 'Molarity of NaOH:' : 'Volume of NaOH:', q: 'Now solve: ' + (want === 'Mb' ? 'M<sub>b</sub> = M<sub>a</sub>V<sub>a</sub> ÷ V<sub>b</sub>' : 'V<sub>b</sub> = M<sub>a</sub>V<sub>a</sub> ÷ M<sub>b</sub>'), unit: want === 'Mb' ? 'M' : 'mL', ans: ans, tol: Math.max(0.001, ans * 0.01),
           hint: calc + '.', why: calc + ' = <b>' + C.fmtNum(ans) + (want === 'Mb' ? ' M' : ' mL') + '</b><div class="art center">' + titPic(Vb, Ma, Va, Mb) + '</div>' }
       ],
@@ -217,8 +217,8 @@
     },
     ref: '<details class="card help"><summary>Cheat sheet: acids and bases</summary><ul>' +
       '<li><b>Acids</b>: sour, pH &lt; 7, blue litmus → red, make H⁺, react with metals. Formula usually starts with H.</li>' +
-      '<li><b>Bases</b>: bitter, slippery, pH &gt; 7, red litmus → blue, make OH⁻. Formula usually ends in OH.</li>' +
-      '<li><b>Strong</b> = breaks completely into ions (HCl, HNO₃, H₂SO₄, NaOH, KOH). <b>Weak</b> = only a little (vinegar, NH₃). <b>Concentrated/dilute</b> = how much is dissolved.</li>' +
+      '<li><b>Bases</b>: bitter, slippery, pH &gt; 7, red litmus → blue, make OH⁻. Formula is usually a metal + OH, like NaOH (but COOH, as in CH₃COOH, is an acid).</li>' +
+      '<li><b>Strong</b> = breaks completely into ions. The six strong acids: HCl, HBr, HI, HNO₃, H₂SO₄, HClO₄. Strong bases: NaOH, KOH (group 1 and 2 hydroxides). <b>Weak</b> = only a little (vinegar, NH₃). <b>Concentrated/dilute</b> = how much is dissolved.</li>' +
       '<li><b>Neutralization</b>: acid + base → salt + water.</li>' +
       '<li>⚡ <b>Brønsted-Lowry</b>: acid = gives away H⁺, base = takes H⁺. Conjugate base = acid minus one H⁺; conjugate acid = base plus one H⁺.</li>' +
       '<li><b>Titration</b> (1 to 1): M<sub>a</sub>V<sub>a</sub> = M<sub>b</sub>V<sub>b</sub>.</li></ul></details>'

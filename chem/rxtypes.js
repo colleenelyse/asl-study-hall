@@ -96,7 +96,7 @@
         why: k === 'sr' ? 'Yes: one element alone goes in, and a different element alone comes out.' : k === 'dr' ? 'Every substance is a compound, and the positive parts trade negative partners.' : 'O₂ goes in, and CO₂ and H₂O come out.' });
     }
     steps.push({ type: 'choice', label: 'Type:', q: 'What type of reaction is it?', cols: 2,
-      opts: C.opts(TYPES[k].n, Object.keys(TYPES).filter(function (x) { return x !== k; }).map(function (x) { return { h: TYPES[x].n, fb: 'That one looks like ' + TYPES[x].p + '.' }; })),
+      opts: C.opts(TYPES[k].n, Object.keys(TYPES).filter(function (x) { return x !== k && !(k === 'syn' && x === 'com' && /O2/.test(q)); }).map(function (x) { return { h: TYPES[x].n, fb: 'That one looks like ' + TYPES[x].p + '.' }; })),
       hint: Object.keys(TYPES).map(function (x) { return TYPES[x].n + ': ' + TYPES[x].p; }).join('<br>'),
       why: '<b>' + TYPES[k].n + '</b> (' + TYPES[k].p + '). ' + TYPES[k].why + '<div class="art center">' + dance(k) + '</div>' });
     return {

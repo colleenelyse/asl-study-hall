@@ -136,7 +136,8 @@
   }
   var ITEMS = [['Lemon juice', 2], ['Stomach acid', 1.5], ['Vinegar', 2.9], ['Soda', 3], ['Coffee', 5], ['Milk', 6.6], ['Pure water', 7], ['Blood', 7.4], ['Baking soda in water', 8.3], ['Soap', 10], ['Ammonia cleaner', 11.5], ['Bleach', 12.5], ['Drain cleaner', 14]];
   function cmpProb() {
-    var two = C.shuffle(ITEMS).slice(0, 2); while (Math.round(Math.abs(two[0][1] - two[1][1])) < 1) two = C.shuffle(ITEMS).slice(0, 2);
+    var two = C.shuffle(ITEMS).slice(0, 2); function gap(t) { var d = Math.abs(t[0][1] - t[1][1]); return d >= 1 && Math.abs(d - Math.round(d)) < 1e-9; } /* whole steps only: 10 × 10 × …, no rounding */
+    while (!gap(two)) two = C.shuffle(ITEMS).slice(0, 2);
     var more = two[0][1] < two[1][1] ? two[0] : two[1], less = more === two[0] ? two[1] : two[0], times = Math.pow(10, Math.round(less[1] - more[1]));
     return {
       intro: '<p class="given-line"><b>' + two[0][0] + '</b> (pH ' + two[0][1] + ') and <b>' + two[1][0] + '</b> (pH ' + two[1][1] + ')</p>',

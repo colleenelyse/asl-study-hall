@@ -206,6 +206,6 @@
       '<li><b>Difference</b> = bigger − smaller.</li>' +
       '<li>Under <b>0.5</b>: <b>nonpolar covalent</b> (shared evenly). <b>0.5 to 1.7</b>: <b>polar covalent</b> (shared unevenly). Over <b>1.7</b>: <b>ionic</b> (electron moves over). Your teacher’s chart may use slightly different cutoffs. Go with your teacher.</li>' +
       '<li>In a polar bond, the atom with higher electronegativity is <b>δ−</b>; the other is <b>δ+</b>. The dipole arrow (+→) points to δ−.</li>' +
-      '<li><b>Whole molecule</b>: if every bond is nonpolar, the molecule is nonpolar. If there are polar bonds, the molecule is <b>polar</b> when the outside atoms are different or the central atom has a lone pair; otherwise it is nonpolar. (Practice that in Lewis Structures, or with ⚡ Whole molecule here: the pull arrows show when they cancel.)</li></ul></details>'
+      '<li><b>Whole molecule</b>: a lone pair on the central atom, or different outside atoms, makes it lopsided → <b>polar</b>. Same outside atoms and no lone pairs → the pulls cancel → nonpolar. (Watch out: H₂S and PH₃ have almost nonpolar bonds, but the lone pairs on the center still make them slightly polar.) If every bond is nonpolar and the shape is balanced, it is nonpolar. (Practice that in Lewis Structures, or with ⚡ Whole molecule here: the pull arrows show when they cancel.)</li></ul></details>'
   };
 })();

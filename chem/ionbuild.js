@@ -12,6 +12,9 @@
   var NEAR = { hydroxide: ['hydrogen', 'oxide', 'hydrate'], nitrate: ['nitrite', 'nitride', 'nitrogen'], nitrite: ['nitrate', 'nitride', 'nitrogen'], sulfate: ['sulfite', 'sulfide', 'sulfur'], sulfite: ['sulfate', 'sulfide', 'sulfur'],
     carbonate: ['carbonite', 'carbide', 'carbon'], phosphate: ['phosphite', 'phosphide', 'phosphorus'], phosphite: ['phosphate', 'phosphide', 'phosphorus'], chlorate: ['chlorite', 'chloride', 'chlorine'], chlorite: ['chlorate', 'chloride', 'chlorine'],
     acetate: ['acetite', 'carbonate', 'carbide'] };
+  /* hydroxide and acetate break the -ate/-ite pattern: their own feedback */
+  var NEARFB = { hydroxide: { hydrogen: 'OH⁻ is hydrogen and oxygen stuck together as one ion. Its name is one to memorize: hydroxide.', oxide: 'Oxide is a single O²⁻. OH⁻ has a hydrogen too: hydroxide (one of the few polyatomic ions that ends in -ide).', hydrate: 'A hydrate is a crystal with water in it, not an ion. OH⁻ is hydroxide.' },
+    acetate: { acetite: 'There is no “acetite.” C₂H₃O₂⁻ is acetate.', carbonate: 'Carbonate is CO₃²⁻: one carbon and a 2− charge. C₂H₃O₂⁻ (two carbons, 1−) is acetate.', carbide: 'Carbide is a single carbon ion. This group has C, H, and O: acetate.' } };
   var METALNEAR = { lithium: 'lithide', sodium: 'sodide', potassium: 'potasside', magnesium: 'magneside', calcium: 'calcide', barium: 'baride', aluminum: 'aluminide' };
   function gcd(a, b) { return b ? gcd(b, a % b) : a; }
   function make(deck) {
@@ -19,6 +22,7 @@
     cat = C.pick(CAT);
     if (Math.random() < 0.22 || (cat[3] && Math.random() < 0.3)) { var m = C.pick(MONO); an = [m[0], m[1], m[2], null, '', m[3], m[4]]; mono = true; }
     else an = C.pick(polys);
+    if ({ 'Al CO3': 1, 'NH4 O': 1, 'Al SO3': 1, 'Al CO3 ': 1 }[cat[0] + ' ' + an[0]]) return make(deck); /* these don't exist as stable compounds */
     var qc = cat[1], qa = -an[1], l = qc * qa / gcd(qc, qa), nc = l / qc, na = l / qa;
     return { cat: cat, an: an, mono: mono, nc: nc, na: na, name: cat[2] + ' ' + an[2] };
   }
@@ -46,7 +50,7 @@
         : [['A polyatomic ion (−)', 1], ['A single nonmetal (−)', 0, 'Count the elements: ' + an[0].replace(/\d/g, '') + ' has more than one kind of atom. They stay together as one ion.'], ['A metal ion (+)', 0, 'The second part is the negative ion.']],
       how: P.mono ? an[0] + ' is one nonmetal atom that gained electrons: a <b>negative</b> ion.' : C.fmt(an[0]) + ' is a group of atoms that stays together with one charge: a <b>polyatomic ion</b>. You learned it on your flashcards!' });
     var anOpts = P.mono ? [[an[2], 1], [an[5], 0, 'That is the element. As an ion, the ending changes to -ide.'], [an[6][0], 0, an[6][0] + ' is a polyatomic ion with oxygen in it. This is just one ' + an[0] + ' atom.'], [an[6][1], 0, an[6][1] + ' is a polyatomic ion with oxygen in it. This is just one ' + an[0] + ' atom.']]
-      : [[an[2], 1]].concat((NEAR[an[2]] || ['oxide', 'hydride', 'nitride']).map(function (w) { var why = /ide$/.test(w) ? '-ide is for a single atom. This ion has oxygen in it, so it ends in -ate or -ite.' : /ite$/.test(w) ? '-ite has one LESS oxygen. Count the O’s in ' + an[0] + '.' : /ate$/.test(w) ? '-ate has one MORE oxygen. Count the O’s in ' + an[0] + '.' : 'That is just an element. The polyatomic ion has its own name.'; return [w, 0, why]; }));
+      : [[an[2], 1]].concat((NEAR[an[2]] || ['oxide', 'hydride', 'nitride']).map(function (w) { var why = NEARFB[an[2]] && NEARFB[an[2]][w] ? NEARFB[an[2]][w] : /ide$/.test(w) ? '-ide is for a single atom. This ion has oxygen in it, so it ends in -ate or -ite.' : /ite$/.test(w) ? '-ite has one LESS oxygen. Count the O’s in ' + an[0] + '.' : /ate$/.test(w) ? '-ate has one MORE oxygen. Count the O’s in ' + an[0] + '.' : 'That is just an element. The polyatomic ion has its own name.'; return [w, 0, why]; }));
     steps.push({ hot: 'an', q: 'What is this part called?', opts: anOpts, tile: 'an',
       how: P.mono ? 'One nonmetal atom: use the element’s name and change the ending to <b>-ide</b>: ' + an[5] + ' → <b>' + an[2] + '</b>.' : C.fmt(an[0]) + '<sup>' + C.chargeTxt(an[1]) + '</sup> = <b>' + an[2] + '</b>. ' + (an[4] || '') });
     /* 3. the little numbers */

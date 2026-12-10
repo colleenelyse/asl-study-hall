@@ -421,7 +421,9 @@
         var ck = function () {
           var raw = inp.value.replace(/[, ]/g, '').replace(/[−–]/g, '-').replace(/^(-?[\d.]+)?(?:[×xX*·]|)10\^\(?(-?\d+)\)?$/, function (m, a, e) { return (a || '1') + 'e' + e; }); if (raw === '') return;
           var v = parseFloat(raw); if (isNaN(v)) { bad('Type a number.'); return; }
-          if (Math.abs(v - s.ans) <= (s.tol == null ? 1e-9 : s.tol)) good(); else bad(s.fb ? s.fb(v) : '');
+          if (Math.abs(v - s.ans) <= (s.tol == null ? 1e-9 : s.tol)) good();
+          else if (s.scale && Math.abs(v / s.scale - s.ans) <= (s.tol == null ? 1e-9 : s.tol)) good(); /* the full number, e.g. 2.408e24 when the box says × 10²³ */
+          else bad(s.fb ? s.fb(v) : '');
         };
         cur.querySelector('[data-ck]').onclick = ck; inp.onkeydown = function (e) { if (e.key === 'Enter') ck(); };
         setTimeout(function () { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 30);

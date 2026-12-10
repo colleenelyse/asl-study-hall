@@ -5,12 +5,12 @@
   var C = window.Chem;
   var BT = { i: 'Ionic', c: 'Covalent', m: 'Metallic' };
   var MADE = { i: 'A metal and a nonmetal', c: 'Only nonmetals', m: 'Only metals' };
-  var PROP = { i: 'High melting point, brittle crystals, conducts only when melted or dissolved', c: 'Low melting point, often a gas or liquid, does not conduct', m: 'Shiny, bendable, conducts electricity even as a solid' };
+  var PROP = { i: 'High melting point, brittle crystals, conducts only when melted or dissolved', c: 'Low melting point, often a gas or liquid, usually does not conduct', m: 'Shiny, bendable, conducts electricity even as a solid' };
   var HOW = { i: 'The metal <b>gives</b> electrons to the nonmetal. The + and − ions stick together.', c: 'The nonmetals <b>share</b> electrons.', m: 'The metal atoms share a <b>“sea” of electrons</b> that move freely.' };
   /* formula (as typed for C.fmt), name, type */
   var SUBS = [['NaCl', 'sodium chloride (table salt)', 'i'], ['MgO', 'magnesium oxide', 'i'], ['KBr', 'potassium bromide', 'i'], ['CaCl2', 'calcium chloride (road salt)', 'i'],
     ['Al2O3', 'aluminum oxide', 'i'], ['LiF', 'lithium fluoride', 'i'], ['K2S', 'potassium sulfide', 'i'], ['CaO', 'calcium oxide', 'i'], ['NaF', 'sodium fluoride', 'i'], ['MgCl2', 'magnesium chloride', 'i'],
-    ['H2O', 'water', 'c'], ['CO2', 'carbon dioxide', 'c'], ['CH4', 'methane', 'c'], ['NH3', 'ammonia', 'c'], ['HCl', 'hydrogen chloride', 'c'], ['SO2', 'sulfur dioxide', 'c'],
+    ['H2O', 'water', 'c'], ['CO2', 'carbon dioxide', 'c'], ['CH4', 'methane', 'c'], ['NH3', 'ammonia', 'c'], ['CCl4', 'carbon tetrachloride', 'c'], ['SO2', 'sulfur dioxide', 'c'],
     ['CCl4', 'carbon tetrachloride', 'c'], ['PCl3', 'phosphorus trichloride', 'c'], ['C12H22O11', 'sugar (sucrose)', 'c'], ['N2O', 'dinitrogen monoxide', 'c'],
     ['Cu', 'copper', 'm'], ['Fe', 'iron', 'm'], ['Al', 'aluminum', 'm'], ['Au', 'gold', 'm'], ['Zn', 'zinc', 'm'], ['Mg', 'magnesium', 'm'], ['Ag', 'silver', 'm'],
     ['Cu + Zn', 'brass (copper and zinc mixed)', 'm'], ['Cu + Sn', 'bronze (copper and tin mixed)', 'm']];

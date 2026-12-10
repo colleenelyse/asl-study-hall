@@ -43,7 +43,7 @@
   g('Period', 'A row across the periodic table. Atoms in the same period have the same number of electron rings (shells).', 4, { also: 'row' });
   g('Group', 'A column down the periodic table. Elements in a group have the same valence electrons, so they act alike. Also called a family.', 4, { also: 'family column' });
   g('Metal', 'Left of the staircase. Shiny, conducts heat and electricity, malleable. Loses electrons to make + ions.', '4,7');
-  g('Nonmetal', 'Right of the staircase (plus H). Dull, brittle, does not conduct. Gains electrons to make − ions.', '4,7');
+  g('Nonmetal', 'Right of the staircase (plus H). Dull, brittle, usually does not conduct. Gains electrons to make − ions.', '4,7');
   g('Metalloid', 'Along the staircase (B, Si, Ge, As, Sb, Te). Has some properties of metals and some of nonmetals.', 4, { also: 'semimetal staircase' });
   g('Alkali metals', 'Group 1 (not H). 1 valence electron, form +1 ions, very reactive.', 4);
   g('Alkaline earth metals', 'Group 2. 2 valence electrons, form +2 ions.', 4);
@@ -87,7 +87,7 @@
   g('Bent', 'A V shape, about 105°. Two bonds and two lone pairs on the center (H₂O).', 6, { also: 'shape' });
   g('Trigonal planar', 'A flat triangle, 120°. Three groups and no lone pairs on the center (BF₃).', 6, { also: 'shape' });
   g('Trigonal pyramidal', 'A short pyramid, about 107°. Three bonds and one lone pair on the center (NH₃).', 6, { also: 'shape' });
-  g('Tetrahedral', 'Four bonds pointing to the corners of a pyramid, 109.5° (CH₄).', 6, { also: 'shape' });
+  g('Tetrahedral', 'Four bonds pointing to the corners of a triangle-based pyramid, 109.5° (CH₄).', 6, { also: 'shape' });
   g('Expanded octet', 'A central atom from period 3 or below with more than 8 electrons around it (PCl₅, SF₆).', 6, { a: 1 });
   g('Trigonal bipyramidal', 'Five groups around the center: three around the middle (120°) and one above and below (90°) (PCl₅).', 6, { a: 1, also: 'shape' });
   g('Octahedral', 'Six groups around the center, all at 90° (SF₆).', 6, { a: 1, also: 'shape' });
@@ -96,7 +96,7 @@
   g('Electronegativity difference', 'Bigger minus smaller. It tells the bond type.', '6,7', { eq: 'difference = bigger EN − smaller EN', also: 'polarity bond type 0.4 1.7' });
   g('Partial charge (δ+ and δ−)', 'The slightly negative end (δ−) of a polar bond is the atom that pulls harder; the other end is δ+.', 6, { also: 'delta' });
   g('Dipole', 'A molecule or bond with a + end and a − end. The arrow points toward the δ− end.', 6);
-  g('Polar molecule', 'A molecule with an uneven pull, so one side is a little negative. Lone pairs on the center or different outer atoms usually make it polar.', 6, { a: 0 });
+  g('Polar molecule', 'One side of the molecule is slightly negative and the other side slightly positive. Lone pairs on the center or different outer atoms make it polar.', 6, { a: 0 });
   g('Intermolecular forces (IMF)', 'Attractions BETWEEN molecules. Stronger IMF = higher boiling point and slower evaporation.', 6, { also: 'imf' });
   g('London dispersion forces', 'The weakest IMF. Every molecule has them. The only IMF in nonpolar molecules. Bigger molecules have more.', 6, { also: 'imf' });
   g('Dipole-dipole forces', 'The δ+ end of one polar molecule attracts the δ− end of another.', 6, { also: 'imf' });
@@ -123,7 +123,7 @@
   g('Brittle', 'Shatters when hit. Ionic solids are brittle: shifting a layer puts like charges next to each other.', 7);
   g('Conductivity', 'Letting electricity flow. Metals conduct as solids. Ionic compounds conduct only when melted or dissolved (ions free to move).', '7,9');
   g('Melting point', 'The temperature where a solid turns liquid. Ionic compounds: very high. Molecular: low.', 7);
-  g('Alloy', 'A mixture of metals melted together (brass, steel).', 7);
+  g('Alloy', 'A metal mixed with other elements, usually other metals (brass = copper + zinc; steel = iron + a little carbon).', 7);
   /* ---------- Unit 5: Chemical Reactions ---------- */
   g('Chemical equation', 'Shows a reaction with formulas: reactants → products.', 8);
   g('Reactant', 'A substance you start with. On the LEFT of the arrow.', 8);
@@ -137,6 +137,7 @@
   g('States in equations', '(s) solid, (l) liquid, (g) gas, (aq) aqueous = dissolved in water.', 8, { also: 'state symbols s l g aq' });
   g('Aqueous (aq)', 'Dissolved in water.', '8,9');
   g('Precipitate', 'A solid that forms when two solutions are mixed. Written with (s).', '8,9');
+  g('Spectator ion', 'An ion that is in the solution before and after a reaction but does not change. It just watches.', '8,9', { also: 'spectator' });
   g('Word equation', 'A reaction written in words (“sodium plus chlorine yields sodium chloride”). Turn it into formulas, then balance.', 8);
   g('Synthesis', 'Two or more things combine into one product.', 8, { eq: 'A + B → AB', also: 'combination' });
   g('Decomposition', 'One compound breaks apart into simpler substances.', 8, { eq: 'AB → A + B' });
@@ -160,7 +161,7 @@
   g('Supersaturated', 'Holding more than it normally could (made by cooling slowly). ABOVE the curve. Unstable.', 9);
   g('Concentrated', 'Lots of solute in the solution.', '9,11');
   g('Dilute', 'A little solute in the solution. To dilute = add more solvent.', '9,11');
-  g('Dilution', 'Adding water to make a solution weaker. The moles of solute stay the same.', 9, { eq: 'M₁V₁ = M₂V₂' });
+  g('Dilution', 'Adding water to make a solution less concentrated. The moles of solute stay the same.', 9, { eq: 'M₁V₁ = M₂V₂' });
   g('Mole (mol)', 'A counting number for particles, like a dozen: 1 mole = 6.02 × 10²³ particles.', '9,10');
   g('Avogadro’s number', 'The number of particles in one mole.', 9, { eq: '6.02 × 10²³ particles = 1 mol', also: 'avogadros' });
   g('Molar mass', 'The mass of one mole of a substance, in g/mol. Add the atomic masses of every atom in the formula.', '9,10', { also: 'formula mass gram formula mass' });
@@ -175,7 +176,7 @@
   /* ---------- Unit 7: Stoichiometry ---------- */
   g('Stoichiometry', 'Using a balanced equation to find how much of one substance goes with another.', 10, { also: 'stoich' });
   g('Mole ratio', 'The ratio of coefficients in the balanced equation. Put what you WANT on top.', 10, { eq: 'mol B = mol A × (coef B ÷ coef A)' });
-  g('Mole bridge', 'Grams to grams: you can only cross with moles.', 10, { eq: 'g A → ÷ molar mass → mol A → × ratio → mol B → × molar mass → g B', also: 'grams to grams' });
+  g('Mole bridge', 'To go from grams of A to grams of B, change to moles first.', 10, { eq: 'g A → ÷ molar mass → mol A → × ratio → mol B → × molar mass → g B', also: 'grams to grams' });
   g('Theoretical yield', 'The amount of product the math says you should make.', 10);
   g('Actual yield', 'The amount of product you really collect in the lab (usually less).', 10);
   g('Percent yield', 'How close you got to the theoretical yield.', 10, { eq: '% yield = actual ÷ theoretical × 100' });
@@ -183,7 +184,7 @@
   g('Excess reactant', 'The reactant that is left over when the reaction stops.', 10, { a: 1 });
   g('Endothermic', 'Takes IN heat. The surroundings feel cold. ΔH is positive. Products higher on the energy diagram.', '2,10', { also: 'endo' });
   g('Exothermic', 'Gives OFF heat. The surroundings feel warm. ΔH is negative. Products lower on the energy diagram.', '2,10', { also: 'exo' });
-  g('Enthalpy change (ΔH)', 'The heat taken in (+) or given off (−) by a reaction, in kJ, for the coefficients as written.', 10, { eq: 'heat = mol × (ΔH ÷ coefficient)', also: 'delta h kj' });
+  g('Enthalpy change (ΔH)', 'The heat taken in (+) or given off (−) by a reaction, in kJ, for the amounts in the balanced equation.', 10, { eq: 'heat = mol × (ΔH ÷ coefficient)', also: 'delta h kj' });
   g('Energy diagram', 'A graph of energy during a reaction: reactants, a hill (activation energy), then products.', 10);
   g('Activation energy (Ea)', 'The energy needed to get a reaction started: the hill on an energy diagram.', 10, { eq: 'Ea = top of the hill − reactants', also: 'ea hill' });
   g('Catalyst', 'Speeds up a reaction by lowering the activation energy. It is not used up, and ΔH stays the same.', 10);
@@ -192,24 +193,28 @@
   g('Surroundings', 'Everything around the system. In an endothermic change the surroundings feel cold; in an exothermic change they feel warm.', '2,10');
   g('Specific heat (c)', 'The heat needed to warm 1 g of a substance by 1 °C. Water: 4.18 J/g·°C. Small c heats up fast.', '2,10', { also: 'specific heat capacity' });
   g('q = m·c·ΔT', 'Heat taken in or given off when a substance changes temperature.', '2,10', { eq: 'q = m × c × ΔT', also: 'mcat calorimetry heat equation' });
-  g('ΔT (change in temperature)', 'How many degrees the temperature changed.', '2,10', { eq: 'ΔT = final − initial (use the size)', also: 'delta t' });
+  g('ΔT (change in temperature)', 'How many degrees the temperature changed.', '2,10', { eq: 'ΔT = final − initial (for the size, ignore the minus sign)', also: 'delta t' });
   g('Heating curve', 'A graph of temperature as heat is added. Sloped parts: one phase warming up. Flat parts: a phase change, where the temperature stays the same.', '2,10');
   g('Phase change', 'Changing between solid, liquid and gas. The temperature stays the same while it happens. Melting and boiling take in heat; freezing and condensing give it off.', '2,10', { also: 'melting freezing boiling condensing' });
   /* ---------- Unit 8: Acids & Bases ---------- */
   g('Acid', 'Makes H⁺ (H₃O⁺) ions in water. Sour, pH below 7, turns blue litmus red. Formula usually starts with H.', 11);
-  g('Base', 'Makes OH⁻ ions in water. Bitter, slippery, pH above 7, turns red litmus blue. Formula often ends in OH.', 11);
+  g('Base', 'Makes OH⁻ ions in water. Bitter, slippery, pH above 7, turns red litmus blue. Often a metal + OH, like NaOH (CH₃COOH ends in OH but is an acid).', 11);
   g('Neutral', 'pH 7: [H⁺] and [OH⁻] are equal (pure water).', 11);
   g('pH', 'How acidic a solution is, from 0 to 14. Each step is 10 times. Below 7 acid, 7 neutral, above 7 base.', 11, { eq: 'pH = −log[H⁺]', also: 'ph scale' });
-  g('pOH', 'Like pH, but for OH⁻.', 11, { eq: 'pOH = −log[OH⁻]' });
-  g('pH + pOH', 'They always add to 14.', 11, { eq: 'pH + pOH = 14' });
+  g('pOH', 'A number for how much OH⁻ is in a solution. Lower pOH = more basic.', 11, { eq: 'pOH = −log[OH⁻]' });
+  g('pH + pOH', 'They add to 14 (at room temperature, 25 °C).', 11, { eq: 'pH + pOH = 14' });
   g('[H⁺] from pH', 'Go backward from pH to the concentration of H⁺.', 11, { eq: '[H⁺] = 10⁻ᵖᴴ', also: 'antilog concentration' });
   g('Hydronium ion (H₃O⁺)', 'What H⁺ really is in water: H⁺ attached to a water molecule.', 11);
-  g('Strong acid or base', 'Breaks apart completely into ions in water (HCl, HNO₃, H₂SO₄, NaOH, KOH).', 11);
+  g('Strong acid or base', 'Breaks apart completely into ions in water. The six strong acids: HCl, HBr, HI, HNO₃, H₂SO₄, HClO₄. Strong bases: NaOH, KOH (group 1 and 2 hydroxides).', 11);
   g('Weak acid or base', 'Only a little of it breaks into ions (acetic acid in vinegar, ammonia).', 11);
   g('Neutralization', 'An acid and a base react to make a salt and water.', 11, { eq: 'acid + base → salt + water' });
   g('Salt', 'An ionic compound made from the + ion of a base and the − ion of an acid (NaCl).', 11);
-  g('Titration', 'Adding a base of known molarity to an acid (or the reverse) until it is just neutralized, to find an unknown concentration.', 11, { eq: 'MₐVₐ = M_bV_b' });
-  g('Indicator', 'A dye that changes color with pH: litmus, phenolphthalein (pink in base), universal indicator.', 11, { also: 'litmus phenolphthalein' });
+  g('Titration', 'Adding a base of known molarity to an acid (or the reverse) until it is just neutralized, to find an unknown concentration.', 11, { eq: 'MₐVₐ = M_bV_b (only when acid and base react 1 to 1)' });
+  g('Indicator', 'A dye that changes color with pH: litmus, phenolphthalein (colorless in acid, pink above about pH 8), universal indicator.', 11, { also: 'litmus phenolphthalein' });
+  g('Arrhenius acid and base', 'An acid makes H⁺ ions in water. A base makes OH⁻ ions in water.', 11, { also: 'arrhenius' });
+  g('Equivalence point', 'The moment in a titration when the acid and base have exactly used each other up.', 11, { also: 'equivalence' });
+  g('Endpoint', 'The moment in a titration when the indicator changes color (for phenolphthalein, the first faint pink that stays). It is just past the equivalence point.', 11, { also: 'end point' });
+  g('Amphoteric', 'Can act as an acid or a base. Water is amphoteric: it can give away an H⁺ or take one.', 11, { a: 1 });
   g('Brønsted-Lowry acid and base', 'An acid GIVES AWAY an H⁺. A base TAKES an H⁺.', 11, { a: 1, also: 'bronsted lowry proton donor acceptor' });
   g('Conjugate base', 'What an acid becomes after it gives away H⁺: one less H, charge 1 lower (HCl → Cl⁻).', 11, { a: 1 });
   g('Conjugate acid', 'What a base becomes after it takes H⁺: one more H, charge 1 higher (NH₃ → NH₄⁺).', 11, { a: 1 });

@@ -28,7 +28,7 @@
     o = o || {}; NAR = window.innerWidth < 560;
     var h = '', i;
     for (i = 0; i <= 120; i += 20) h += '<line x1="' + X(60) + '" y1="' + Y(i) + '" x2="' + X(580) + '" y2="' + Y(i) + '" stroke="#2a2f5c" stroke-width="1"/><text x="' + X(52) + '" y="' + (Y(i) + 4) + '" text-anchor="end" font-size="11" class="sm" fill="#a4aaca">' + i + '</text>';
-    h += '<text class="ax" x="' + X(16) + '" y="' + Y(60) + '" font-size="12" fill="#a4aaca" font-weight="800" transform="rotate(-90 16 ' + Y(60) + ')" text-anchor="middle">' + (skate() ? 'height (energy)' : 'energy (kJ)') + '</text>';
+    h += '<text class="ax" x="' + X(16) + '" y="' + Y(60) + '" font-size="12" fill="#a4aaca" font-weight="800" transform="rotate(-90 16 ' + Y(60) + ')" text-anchor="middle">' + (skate() ? 'height (energy)' : 'energy (practice kJ)') + '</text>';
     if (skate()) h += '<path d="' + pathD(P.h) + ' V250 H' + X(70) + ' Z" fill="#3b2f5e" opacity=".55"/>';
     h += '<path id="skP" d="' + pathD(P.h) + '" fill="none" stroke="' + (skate() ? '#a685f2' : '#eef0fa') + '" stroke-width="' + (skate() ? 6 : 3.5) + '" stroke-linecap="round"/>';
     if (o.cat) h += '<path id="skP2" d="' + pathD(P.h2) + '" fill="none" stroke="#22c55e" stroke-width="' + (skate() ? 5 : 3) + '" stroke-dasharray="9 6"/><text x="' + X(310) + '" y="' + (Y(P.h) - 14) + '" text-anchor="middle" font-size="12.5" font-weight="800" fill="#22c55e">' + (skate() ? '🚇 tunnel (green dashes)' : 'with a catalyst (green dashes)') + '</text>';
@@ -149,7 +149,7 @@
         var Q = B.querySelector('#skQ'); if (!P.miss) { streak++; C.confetti(); } else streak = 0;
         stage.querySelector('#skS').textContent = streak ? '🔥 ' + streak + ' in a row' : '';
         var html = skate() ? '🎉 Push needed: <b>' + P.ea + '</b>, then just <b>' + P.ea2 + '</b> with the tunnel. She finished ' + (P.dh < 0 ? 'lower' : 'higher') + ' by ' + Math.abs(P.dh) + ' either way.' :
-          '🎉 Eₐ = <b>' + P.ea + ' kJ</b> → <b>' + P.ea2 + ' kJ</b> with a catalyst (faster). ΔH = <b>' + (P.dh > 0 ? '+' : '−') + Math.abs(P.dh) + ' kJ</b> either way: ' + (P.dh < 0 ? 'exothermic' : 'endothermic') + '.' +
+          '🎉 Eₐ = <b>' + P.ea + ' kJ</b> → <b>' + P.ea2 + ' kJ</b> with a catalyst (faster). ΔH = <b>' + (P.dh > 0 ? '+' : '−') + Math.abs(P.dh) + ' kJ</b> either way: ' + (P.dh < 0 ? 'exothermic' : 'endothermic') + '.' + (skate() ? '' : ' <i>(These are practice numbers. The real reaction’s ΔH is a different size, but the sign is right.)</i>') +
           '<table class="map"><tr><th>🛹 Skate park</th><th>⚗️ Reaction</th></tr><tr><td>the push to get over the hump</td><td>activation energy (Eₐ)</td></tr><tr><td>finish lower: rolls off fast</td><td>ΔH negative: exothermic, gives off heat</td></tr><tr><td>finish higher</td><td>ΔH positive: endothermic, takes in heat</td></tr><tr><td>a tunnel through the hump</td><td>a catalyst: lower Eₐ, same ΔH</td></tr></table>';
         Q.innerHTML = '<div class="qbox" style="border-color:#22c55e">' + html + '<div class="actions"><button class="btn primary" id="skN">Next →</button>' + (skate() ? '<button class="btn" id="skX">⚗️ Try real reactions</button>' : '') + '</div></div>';
         Q.querySelector('#skN').onclick = fresh;

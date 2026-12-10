@@ -155,7 +155,7 @@
           hint: 'Check four things: (1) the right formulas from the charges, (2) diatomic gases H₂ N₂ O₂ F₂ Cl₂ Br₂ I₂, (3) the states (s) (l) (g) (aq) from the words, (4) the same atoms on both sides.',
           why: '<b>' + C.fmt(x[1]) + '</b>' },
         { type: 'choice', label: 'Type:', q: 'What type of reaction is it?', cols: 2,
-          opts: C.opts(x[3], TYPES.filter(function (t) { return t !== x[3]; }).map(function (t) { return { h: t, fb: 'Synthesis: A + B → AB. Decomposition: AB → A + B. Single: A + BC → AC + B. Double: AB + CD → AD + CB. Combustion: burns in O₂.' }; })),
+          opts: C.opts(x[3], TYPES.filter(function (t) { return t !== x[3] && !(x[3] === 'Synthesis' && t === 'Combustion' && /O2/.test(x[1])); }).map(function (t) { return { h: t, fb: 'Synthesis: A + B → AB. Decomposition: AB → A + B. Single: A + BC → AC + B. Double: AB + CD → AD + CB. Combustion: burns in O₂.' }; })),
           hint: 'One product from two reactants = synthesis. One reactant breaking apart = decomposition. An element swaps in = single. Partners swap = double. Burns in O₂ = combustion.', why: '<b>' + x[3] + '</b>' }],
       done: '<div class="final eqbig">' + C.fmt(x[1]) + '</div><p class="labnote">' + x[3] + '.</p>'
     };

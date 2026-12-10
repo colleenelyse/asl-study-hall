@@ -162,11 +162,11 @@
       steps: [{ type: 'choice', label: 'Faster:', q: 'Which will make it dissolve faster?', cols: 2,
         opts: C.opts('You ' + x[0], [{ h: 'You ' + x[1], fb: 'Think about what brings more solvent in contact with the solid, or makes particles move faster.' }]),
         hint: 'Three ways to speed it up: stir (or shake), heat it, or make the pieces smaller (more surface area).', why: x[2] + '<div class="art center">' + pic + '</div>' }],
-      done: '<div class="art center">' + pic + '</div><div class="final">Faster: ' + x[0] + '</div><p class="labnote">These change how <b>fast</b> it dissolves. Only temperature changes how <b>much</b> can dissolve.</p>'
+      done: '<div class="art center">' + pic + '</div><div class="final">Faster: ' + x[0] + '</div><p class="labnote">These change how <b>fast</b> it dissolves. For a solid, only temperature changes how <b>much</b> can dissolve. (For a gas, pressure matters too.)</p>'
     };
   }
   /* ---------- the dissolving equation, with a particle picture ---------- */
-  var DIS = [['Na', 'Cl'], ['K', 'Br'], ['Ca', 'Cl'], ['Mg', 'Cl'], ['K', 'NO3'], ['Na', 'SO4'], ['Mg', 'SO4'], ['Al', 'Cl'], ['K', 'CO3'], ['Ca', 'NO3'], ['Li', 'F'], ['NH4', 'Cl'], ['Ba', 'OH'], ['K', 'PO4'], ['MOL', 'C12H22O11'], ['MOL', 'C6H12O6'], ['MOL', 'C2H5OH']];
+  var DIS = [['Na', 'Cl'], ['K', 'Br'], ['Ca', 'Cl'], ['Mg', 'Cl'], ['K', 'NO3'], ['Na', 'SO4'], ['Mg', 'SO4'], ['Al', 'Cl'], ['K', 'CO3'], ['Ca', 'NO3'], ['Li', 'Cl'], ['NH4', 'Cl'], ['Ba', 'OH'], ['K', 'PO4'], ['MOL', 'C12H22O11'], ['MOL', 'C6H12O6']]; /* solids only: ethanol is a liquid, not (s) */
   function ionH(s) { return C.fmt(s) + '<sup>' + C.chargeTxt(C.ION[s]) + '</sup>'; }
   function beaker(parts, label) {
     var h = '', n = parts.length, cols = Math.ceil(Math.sqrt(n * 1.6)), k = 0;
