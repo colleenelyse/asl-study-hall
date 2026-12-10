@@ -343,30 +343,267 @@
       (acts.length ? '<div class="sem">More practice: parts, order, sort and readers (' + acts.length + ')</div><div class="ptiles">' + acts.map(tile).join('') + '</div>' : ''));
   }
 
-  /* ---------- unit page ---------- */
+  /* ---------- tap to enlarge (2026-12-10, the same design as the AP sites) ----------
+     zoomPic() wraps a picture that is only for looking at: the whole picture is the button.
+     A picture whose parts are tappable (the parts pages) keeps its taps and gets a separate 🔍 button (class zbtn, inside a .zhost).
+     The full-screen view: − / ＋ buttons, ✕ Close, Esc, opens at 2.5x on a phone, keeps focus inside, reads the picture aloud. */
+  function zoomPic(inner, title, alt, cls) {
+    return '<button type="button" class="zoomable ' + (cls || '') + '" data-zt="' + esc(title || '') + '" data-alt="' + esc(alt || '') + '" aria-label="Enlarge: ' + esc(title || 'the picture') + '">' +
+      inner + '<span class="zbadge" aria-hidden="true">🔍 Tap to enlarge</span></button>';
+  }
+  /* a quiz picture: zoomable unless it is made of buttons or text (the VIN boxes, the tire code) */
+  function qPicHtml(q) {
+    if (!q.pic) return '';
+    if (/<button|vinq|tirepic/.test(q.pic)) return q.pic;
+    return zoomPic(q.pic, 'The picture', q.alt || (q.zalt || ''), 'zq');
+  }
+  var zoomOpen = null;
+  function openZoom(src, title, alt, opener) {
+    if (zoomOpen) zoomOpen();
+    var z = 1, ov = document.createElement('div'); ov.className = 'zoomov';
+    ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Enlarged picture: ' + (title || ''));
+    ov.innerHTML = '<div class="zbar"><b>🔍 ' + esc(title || 'Picture') + '</b><span>' + sayBtn((title ? title + '. ' : '') + (alt || ''), 'Read') +
+      '<button type="button" class="btn" data-z="-1" aria-label="Zoom out">−</button><button type="button" class="btn" data-z="1" aria-label="Zoom in">＋</button>' +
+      '<button type="button" class="btn primary" data-x aria-label="Close">✕ Close</button></span></div>' +
+      '<div class="zarea"><div class="zin"></div></div>' + (alt ? '<div class="zalt">' + esc(alt) + '</div>' : '');
+    var zin = ov.querySelector('.zin'), area = ov.querySelector('.zarea');
+    var r = src.getBoundingClientRect(), ratio = r.width ? r.height / r.width : 0.625;
+    var c = src.cloneNode(true);
+    [].forEach.call(c.querySelectorAll('.zbadge'), function (b) { b.remove(); });
+    c.removeAttribute('width'); c.removeAttribute('height'); c.removeAttribute('style');
+    zin.appendChild(c);
+    if (src.matches('img.toolimg,svg.toolic') || src.querySelector('img.toolimg,svg.toolic')) zin.classList.add('zlight');
+    document.body.appendChild(ov); document.body.style.overflow = 'hidden';
+    function base() { var aw = area.clientWidth - 24, ah = area.clientHeight - 24; return Math.max(120, Math.min(aw, ah / ratio)); }
+    function setZ(v) {
+      var cx = area.scrollLeft + area.clientWidth / 2, cy = area.scrollTop + area.clientHeight / 2, ow = zin.offsetWidth || 1;
+      z = Math.max(1, Math.min(4, v)); zin.style.width = Math.round(base() * z) + 'px';
+      var k = zin.offsetWidth / ow; area.scrollLeft = cx * k - area.clientWidth / 2; area.scrollTop = cy * k - area.clientHeight / 2;
+    }
+    setZ(innerWidth < 700 ? 2.5 : 1);
+    area.scrollLeft = (area.scrollWidth - area.clientWidth) / 2; area.scrollTop = 0;
+    function close() {
+      if (!ov.parentNode) return;
+      stopTalk(); ov.remove(); document.body.style.overflow = ''; zoomOpen = null;
+      window.removeEventListener('keydown', key, true); window.removeEventListener('hashchange', close); window.removeEventListener('resize', fit);
+      if (opener && opener.isConnected) opener.focus({ preventScroll: true });
+    }
+    function fit() { setZ(z); }
+    function key(e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
+      if (e.key === '+' || e.key === '=') { e.stopPropagation(); setZ(z + 0.5); return; }
+      if (e.key === '-' || e.key === '_') { e.stopPropagation(); setZ(z - 0.5); return; }
+      if (e.key === 'Tab') {
+        var f = [].filter.call(ov.querySelectorAll('button,a[href]'), function (x) { return !x.disabled && x.offsetParent !== null; });
+        if (!f.length) return;
+        var i = f.indexOf(document.activeElement);
+        if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+        else if (!e.shiftKey && (i < 0 || i === f.length - 1)) { e.preventDefault(); f[0].focus(); }
+      }
+    }
+    window.addEventListener('keydown', key, true); window.addEventListener('hashchange', close); window.addEventListener('resize', fit);
+    ov.querySelectorAll('[data-z]').forEach(function (b) { b.onclick = function () { setZ(z + 0.5 * +b.getAttribute('data-z')); }; });
+    ov.querySelector('[data-x]').onclick = close;
+    area.onclick = function (e) { if (e.target === area) close(); };
+    ov.querySelector('[data-x]').focus({ preventScroll: true });
+    zoomOpen = close;
+  }
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest || e.target.closest('.say')) return;
+    var b = e.target.closest('.zoomable');
+    if (b) { e.preventDefault(); var src = [].filter.call(b.children, function (x) { return !x.classList.contains('zbadge'); })[0]; if (src) openZoom(src, b.getAttribute('data-zt'), b.getAttribute('data-alt'), b); return; }
+    var zb = e.target.closest('.zbtn'), host = zb && zb.closest('.zhost'), pic = host && host.querySelector('svg.dg,img');
+    if (pic) { e.preventDefault(); openZoom(pic, zb.getAttribute('data-zt'), zb.getAttribute('data-alt'), zb); }
+  });
+  function zbtn(title, alt) { return '<button type="button" class="zbtn" data-zt="' + esc(title) + '" data-alt="' + esc(alt || '') + '">🔍 Enlarge the picture</button>'; }
+
+  /* ---------- unit page (2026-12-10 redesign: banner, picture strip, practice tiles, lesson cards, mistakes and fixes) ---------- */
+  function diagById(id) { var d = null; (CC.diagrams || []).forEach(function (x) { if (x.id === id) d = x; }); return d; }
+  /* her photos that fit a lesson: unit + a heading pattern -> photo diagrams (d), an order picture (o), her tool photos named in the text (tools), dash lights (dash) */
+  var LESSON_PICS = [
+    { u: 'safety', h: /lifting/i, tools: ['floorjack', 'jackstand', 'creeper'] },
+    { u: 'tools', h: /./, tools: 'named' },
+    { u: 'vin', h: /^stickers/i, d: ['sticker'] },
+    { u: 'vin', h: /under-hood/i, d: ['hood'] },
+    { u: 'vin', h: /fluid colors/i, d: ['caps'] },
+    { u: 'oil', h: /oiling system/i, d: ['oil'] },
+    { u: 'oil', h: /changing the oil/i, d: ['under'], tools: ['filterwrench'] },
+    { u: 'road', h: /dashboard lights/i, dash: true },
+    { u: 'road', h: /jump-starting/i, d: ['jump'] },
+    { u: 'road', h: /flat tire/i, tools: ['floorjack', 'jackstand'] },
+    { u: 'brakes', h: /path, pedal/i, d: ['bsys'] },
+    { u: 'brakes', h: /^disc brakes/i, d: ['disc'] },
+    { u: 'brakes', h: /^drum brakes/i, d: ['drum'] },
+    { u: 'tires', h: /reading the sidewall/i, d: ['sidewall'] },
+    { u: 'tires', h: /how tires are built/i, d: ['tire', 'tire2'] },
+    { u: 'tires', h: /tire pressure/i, d: ['sticker'], tools: ['gauge'] },
+    { u: 'tires', h: /^tread$/i, tools: ['treadgauge'] },
+    { u: 'detail', h: /headlight/i, o: 'headlight' }
+  ];
+  function photoInfo(id) {
+    var d = diagById(id), ph = d && CC.photos && CC.photos[id]; if (!ph) return null;
+    var pd = CC.photoDiag ? CC.photoDiag(d) : null, names = (pd ? pd.parts : []).map(function (p) { return p[1]; });
+    return { src: 'img/diagrams/' + ph.img + '.jpg', title: d.title, href: '#parts/' + id, steps: !!d.steps,
+      alt: 'Photo: ' + d.title + '.' + (names.length ? ' In this photo: ' + names.join(', ') + '.' : '') };
+  }
+  function orderInfo(id) {
+    var o = null; (CC.orders || []).forEach(function (x) { if (x.id === id) o = x; }); if (!o || !o.pic) return null;
+    return { src: 'img/diagrams/' + o.pic + '.jpg', title: o.title, href: '#order/' + id, order: true, alt: 'Photo: ' + o.title + '. ' + (o.picCap || '') };
+  }
+  function toolsNamed(txt) {
+    var t = plain(txt).toLowerCase();
+    return (CC.tools || []).filter(function (x) { if (!CC.toolImgs || !CC.toolImgs[x[0]]) return false; var n = x[1].replace(/\s*\(.*$/, '').toLowerCase(); return t.indexOf(n) >= 0 || t.indexOf(n.replace(/s?$/, 's')) >= 0; });
+  }
+  function lessonPics(u, sec) {
+    var out = { photos: [], tools: [], dash: false };
+    LESSON_PICS.forEach(function (m) {
+      if (m.u !== u.id || !m.h.test(sec[0])) return;
+      (m.d || []).forEach(function (id) { var p = photoInfo(id); if (p) out.photos.push(p); });
+      if (m.o) { var p = orderInfo(m.o); if (p) out.photos.push(p); }
+      if (m.tools === 'named') out.tools = toolsNamed(sec[0] + '. ' + sec[1].join(' '));
+      else if (m.tools) out.tools = (CC.tools || []).filter(function (t) { return m.tools.indexOf(t[0]) >= 0 && CC.toolImgs && CC.toolImgs[t[0]]; });
+      if (m.dash) out.dash = true;
+    });
+    out.tools = out.tools.slice(0, 10);
+    return out;
+  }
+  function photoFig(p) {
+    return '<figure class="lfig">' + zoomPic('<img src="' + p.src + '" alt="" loading="lazy">', p.title, p.alt, 'zfull') +
+      '<figcaption>📷 ' + esc(p.title) + ' ' + sayBtn(p.alt, 'Read') + '<a class="chipbtn" href="' + p.href + '">' + (p.order ? '🔢 Put the steps in order' : p.steps ? '🔌 Practice where they go' : '🔎 Explore the parts') + '</a></figcaption></figure>';
+  }
+  function toolCell(t) { return '<div class="lgcell">' + zoomPic(CC.toolPic(t, 140), t[1], t[1] + '. ' + t[2], 'zlight') + '<b>' + esc(t[1]) + '</b>' + sayBtn(t[1] + '. ' + t[2]) + '</div>'; }
+  function dashCell(d) { return '<div class="lgcell dark">' + zoomPic(CC.dashSvg(d, 90), d[1] + ' light', d[1] + ' light. ' + d[3], 'zdark') + '<b>' + esc(d[1]) + '</b>' + sayBtn(d[1] + ' light. ' + d[3]) + '</div>'; }
+  /* glossary words in a piece of text, in order */
+  function glossIn(txt) {
+    if (!CC.glossary) return [];
+    var G = glossList(), t = plain(txt), out = [], m, re = new RegExp(G.re.source, 'ig');
+    while ((m = re.exec(t))) { var k = G.find(m[2]); if (k >= 0 && out.indexOf(k) < 0) out.push(k); if (re.lastIndex === m.index) re.lastIndex++; }
+    return out;
+  }
+  /* For your class / On a real car: split only at the data's own bold labels */
+  var REAL_RE = /<b>(On a real car|In real shops):<\/b>/;
+  function pairOf(x) {
+    var a = x.indexOf('<b>For your class:</b>'), m = REAL_RE.exec(x);
+    if (a < 0 || !m || m.index < a) return null;
+    return { lead: x.slice(0, a).trim(), cls: x.slice(a + 22, m.index).trim(), real: x.slice(m.index + m[0].length).trim(), rl: m[1] };
+  }
+  function ideaHtml(x) {
+    var p = pairOf(x);
+    if (p) return '<div class="cpair">' + (p.lead ? '<div class="cplead">' + p.lead + '</div>' : '') + '<div class="cpcols"><div class="cpc"><span class="cpl">📚 For your class</span>' + p.cls + '</div><div class="cpr"><span class="cpl">🚗 ' + p.rl + '</span>' + p.real + '</div></div></div>';
+    if (/<i>[^]*slides/i.test(x)) return '<div class="idea islide"><span class="cpl">📝 Heads up about the class slides</span>' + x + '</div>';
+    if (/\bNever\b/.test(x) || /^(<b>)?Don’t\b/.test(x)) return '<div class="idea iwarn">' + x + '</div>';
+    return '<div class="idea">' + x + '</div>';
+  }
+  /* the question from this unit's bank that shares the most words with the lesson */
+  function checkPick(u, sec) {
+    var words = {}, rows = bankRows(u);
+    plain(sec[0] + ' ' + sec[1].join(' ')).toLowerCase().split(/[^a-z0-9]+/).forEach(function (w) { if (w.length >= 5) words[w] = 1; });
+    var sc = rows.map(function (r) { var n = 0, seen = {}; plain(rowText(r)).toLowerCase().split(/[^a-z0-9]+/).forEach(function (w) { if (words[w] && !seen[w]) { seen[w] = 1; n++; } }); return [r, n]; })
+      .sort(function (a, b) { return b[1] - a[1]; }).slice(0, 6);
+    return fromBank(pick(sc)[0], u.id);
+  }
+  /* every answer explained, right or wrong */
+  function allWhys(q) {
+    if (q.type === 'tf') return '';
+    return '<div class="allwhy"><b>Every answer, explained:</b><ul>' + q.choices.map(function (c, k) {
+      var ok = q.type === 'multi' ? c.ok : k === q.ans, why = q.type === 'multi' ? c.why : (ok ? q.why : c.why);
+      return '<li class="' + (ok ? 'ok' : 'no') + '">' + (ok ? '✓ ' : '✗ ') + '<b>' + esc(c.t) + '</b>' + (why ? ': ' + (ok && q.type !== 'multi' ? why : esc(why)) : '') + '</li>';
+    }).join('') + '</ul></div>';
+  }
+  function allWhysTalk(q) {
+    if (q.type === 'tf') return '';
+    return ' Every answer: ' + q.choices.map(function (c, k) { var ok = q.type === 'multi' ? c.ok : k === q.ans, why = q.type === 'multi' ? c.why : (ok ? q.why : c.why); return c.t + ', ' + (ok ? 'right' : 'wrong') + '. ' + plain(why || ''); }).join(' ');
+  }
+  function checkOne(box, u, sec) {
+    var q = checkPick(u, sec);
+    box.innerHTML = '<div class="card inner ckq">' + (q.pic ? '<div class="qpic">' + qPicHtml(q) + '</div>' : '') + qHead(q) + sayBtn(readText(q), 'Read question and choices') + choicesHtml(q) +
+      (q.type === 'multi' ? '<div class="actions chkrow"><button type="button" class="btn primary" id="chk" disabled>Check ✓</button><span class="small">Mark every answer that fits, then tap Check.</span></div>' : '') + '<div class="ckfb"></div></div>';
+    var card = box.firstChild;
+    wireChoices(card, q, function (v) {
+      var f = feedback(q, v); track(q, f.ok); markAnswered(card, q, v);
+      var cr = card.querySelector('.chkrow'); if (cr) cr.remove();
+      var kh = card.querySelector('.keyhint'); if (kh) kh.remove();
+      var fb = card.querySelector('.ckfb');
+      fb.innerHTML = f.html + allWhys(q) + '<div class="actions">' + sayBtn(f.talk + allWhysTalk(q), 'Read why') + '<button type="button" class="btn">🧠 Another one</button></div>';
+      linkTerms(fb.querySelector('.msg')); linkTerms(fb.querySelector('.allwhy'));
+      fb.querySelector('.actions .btn').onclick = function () { stopTalk(); checkOne(box, u, sec); };
+      fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+  }
+  function lessonCard(u, sec, i, shown) {
+    var key = u.id + ':' + i, read = store.read && store.read[key], pics = lessonPics(u, sec);
+    var terms = glossIn(sec[0] + '. ' + sec[1].join(' ')).filter(function (k) { if (shown[k]) return false; shown[k] = 1; return true; }).slice(0, 8);
+    var body = '<div class="ideas">' + sec[1].map(ideaHtml).join('') + '</div>' +
+      pics.photos.map(photoFig).join('') +
+      (pics.tools.length ? '<div class="lgal">' + pics.tools.map(toolCell).join('') + '</div>' : '') +
+      (pics.dash ? '<div class="lgal">' + CC.dash.map(dashCell).join('') + '</div><p class="small">More: <a href="#dash">🚨 Dashboard lights</a> (learn them, then a quiz).</p>' : '') +
+      (terms.length ? '<div class="sem">🔑 Key terms</div><div class="kgrid">' + terms.map(function (k) { var g = CC.glossary[k]; return '<div class="kcard"><div class="kt">' + esc(g[0]) + '</div><div class="kd">' + esc(g[1]) + '</div>' + sayBtn(g[0] + '. ' + g[1]) + '</div>'; }).join('') + '</div>' : '') +
+      '<div class="checkme"><button type="button" class="btn">🧠 Check yourself: one quick question</button></div>' +
+      '<div class="actions"><button type="button" class="btn ghost markread" data-k="' + key + '" aria-pressed="' + !!read + '">' + (read ? '✅ Read' : '☐ Mark as read') + '</button></div>';
+    var meta = sec[1].length + ' idea' + (sec[1].length === 1 ? '' : 's') + (terms.length ? ' · ' + terms.length + ' key term' + (terms.length === 1 ? '' : 's') : '') + (pics.photos.length || pics.tools.length || pics.dash ? ' · 📷 pictures' : '');
+    return '<details class="lcard" id="les-' + i + '" style="--uc:' + u.color + '"' + (i === 0 ? ' open' : '') + '><summary><span class="lnum">' + (i + 1) + '</span><span class="ltitle">' + esc(sec[0]) +
+      '<span class="lmeta">' + meta + '</span></span>' + (read ? '<span class="lread">✅</span>' : '') + '</summary>' +
+      '<div class="lbody">' + sayBtn(sec[0] + '. ' + sec[1].join(' '), 'Read this lesson') + body + '</div></details>';
+  }
   function unitPage(id) {
     var u = unit(id); if (!u) return home();
-    var notes = u.notes.map(function (sec, i) {
-      var txt = sec[0] + '. ' + sec[1].join(' ');
-      return '<details class="nsec"' + (i === 0 ? ' open' : '') + '><summary>' + esc(sec[0]) + '</summary><div class="nbody">' + sayBtn(txt, 'Read this section') + '<ul>' + sec[1].map(function (p) { return '<li>' + p + '</li>'; }).join('') + '</ul></div></details>';
-    }).join('');
-    var acts = [];
-    acts.push(['#cards/' + id, '🃏', 'Flashcards', u.cards.length + ' cards']);
-    acts.push(['#quiz/' + id, '✅', 'Unit quiz', '10 questions, every answer explained', best('quiz:' + id)]);
-    if (utestLen(id)) acts.push(['#final/unit/' + id, '📋', 'Unit test practice', utestLen(id) + ' questions, like the real unit test', best('utest:' + id)]);
-    CC.diagrams.filter(function (d) { return d.unit === id; }).forEach(function (d) { acts.push(['#parts/' + d.id, d.steps ? '🔌' : (d.photoOnly ? '📷' : '🔎'), (d.steps ? '' : 'Parts: ') + d.title, d.steps ? 'Tap where each clamp goes, in order' : 'Explore, name it, find it', best('parts:' + d.id)]); });
-    CC.orders.filter(function (o) { return o.unit === id; }).forEach(function (o) { acts.push(['#order/' + o.id, '🔢', 'In order: ' + o.title, o.steps.length + ' steps', best('order:' + o.id)]); });
-    CC.sorts.filter(function (s) { return s.unit === id; }).forEach(function (s) { acts.push(['#sort/' + s.id, '🗂️', 'Sort it: ' + s.title, s.items.length + ' items', best('sort:' + s.id)]); });
-    if (id === 'vin') acts.unshift(['#vin', '🔢', 'VIN decoder', 'Tap each character; then practice']);
-    if (id === 'tires') acts.unshift(['#tirecode', '🛞', 'Tire code reader', 'Read P215/65R15 and the DOT date']);
-    (CC.simList || []).filter(function (s) { return s.unit === id; }).forEach(function (s) { acts.unshift(['#sim/' + s.id, s.icon, (simMastered(s.id) ? '🎯 ' : '') + s.title, s.sub, best('sim:' + s.id)]); });
-    if (id === 'oil') acts.unshift(['#oilgrade', '🛢️', 'Oil grades (5W-30)', 'Which is thicker? What does W mean?']);
-    if (id === 'road') acts.unshift(['#dash', '🚨', 'Dashboard lights', 'What each light means']);
-    if (id === 'tools') { acts.unshift(['#tools', '🔧', 'Tool ID', 'Pictures with a word bank, like the test']); acts.unshift(['#bench', '🧰', 'Workbench', 'Pick up each tool and learn what it’s for', best('bench')]); }
-    var actHtml = acts.map(function (a) { return '<a class="act" href="' + a[0] + '"><span class="ai">' + a[1] + '</span><span><span class="an">' + esc(a[2]) + '</span><br><span class="ap">' + esc(a[3]) + '</span></span>' + (a[4] !== undefined ? '<span class="lt">' + a[4] + '%</span>' : '') + '</a>'; }).join('');
-    page('<span class="unum" style="background:' + u.color + '">' + u.n + '</span> ' + esc(u.name), esc(u.test), ['#', 'All units'],
-      '<div class="ucols"><div class="card"><h3 class="ch">📖 Study notes</h3><p class="small">Tap a <span class="term demo">dotted word</span> to see what it means.</p>' + notes + '</div><div class="card"><h3 class="ch">🎯 Practice</h3>' + actHtml + '</div></div>');
-    [].forEach.call(app.querySelectorAll('.nbody ul'), linkTerms);
+    var sims = (CC.simList || []).filter(function (s) { return s.unit === id; });
+    var nq = bankRows(u).length, ut = best('utest:' + id), rd = store.read || {};
+    var nread = u.notes.filter(function (s, i) { return rd[id + ':' + i]; }).length;
+    function tile(h, icon, name, sub, b) { return '<a class="ptile" href="' + h + '" style="--uc:' + u.color + '"><span class="si">' + icon + '</span><b>' + esc(name) + '</b>' + (sub ? '<span class="ps">' + esc(sub) + '</span>' : '') + (b !== undefined ? '<span class="best">Best: ' + b + '%</span>' : '') + '</a>'; }
+    var main = tile('#quiz/' + id, '✅', 'Unit quiz', '10 questions, every answer explained', best('quiz:' + id)) + tile('#cards/' + id, '🃏', 'Flashcards', u.cards.length + ' cards') +
+      (utestLen(id) ? tile('#final/unit/' + id, '📋', 'Unit test practice', utestLen(id) + ' questions, like the real unit test', ut) : '');
+    var simT = sims.map(function (s) { return tile('#sim/' + s.id, s.icon, (simMastered(s.id) ? '🎯 ' : '') + s.title, s.sub, best('sim:' + s.id)); }).join('');
+    var more = [];
+    if (id === 'vin') more.push(['#vin', '🔢', 'VIN decoder', 'Tap each character; then practice']);
+    if (id === 'tires') more.push(['#tirecode', '🛞', 'Tire code reader', 'Read P215/65R15 and the DOT date']);
+    if (id === 'oil') more.push(['#oilgrade', '🛢️', 'Oil grades (5W-30)', 'Which is thicker? What does W mean?']);
+    if (id === 'road') more.push(['#dash', '🚨', 'Dashboard lights', 'What each light means']);
+    if (id === 'tools') { more.push(['#bench', '🧰', 'Workbench', 'Pick up each tool and learn what it’s for', best('bench')]); more.push(['#tools', '🔧', 'Tool ID', 'Pictures with a word bank, like the test']); }
+    CC.diagrams.filter(function (d) { return d.unit === id; }).forEach(function (d) { more.push(['#parts/' + d.id, d.steps ? '🔌' : (d.photoOnly ? '📷' : '🔎'), (d.steps ? '' : 'Parts: ') + d.title, d.steps ? 'Tap where each clamp goes, in order' : 'Explore, name it, find it', best('parts:' + d.id)]); });
+    CC.orders.filter(function (o) { return o.unit === id; }).forEach(function (o) { more.push(['#order/' + o.id, '🔢', 'In order: ' + o.title, o.steps.length + ' steps', best('order:' + o.id)]); });
+    CC.sorts.filter(function (s) { return s.unit === id; }).forEach(function (s) { more.push(['#sort/' + s.id, '🗂️', 'Sort it: ' + s.title, s.items.length + ' items', best('sort:' + s.id)]); });
+    var moreT = more.map(function (a) { return tile(a[0], a[1], a[2], a[3], a[4]); }).join('');
+    /* the picture strip: every photo used in this unit's lessons, then her other photo diagrams for this unit */
+    var strip = [], seenSrc = {};
+    function addP(p) { if (p && !seenSrc[p.src]) { seenSrc[p.src] = 1; strip.push(zoomPic('<img src="' + p.src + '" alt="" loading="lazy">', p.title, p.alt, 'mthumb') ); } }
+    var seenTool = {};
+    u.notes.forEach(function (sec) { var lp = lessonPics(u, sec); lp.photos.forEach(addP); if (id !== 'tools') lp.tools.forEach(function (t) { if (!seenTool[t[0]]) { seenTool[t[0]] = 1; strip.push(zoomPic(CC.toolPic(t, 150), t[1], t[1] + '. ' + t[2], 'mthumb zlight')); } }); });
+    CC.diagrams.filter(function (d) { return d.unit === id; }).forEach(function (d) { addP(photoInfo(d.id)); });
+    CC.orders.filter(function (o) { return o.unit === id; }).forEach(function (o) { addP(orderInfo(o.id)); });
+    if (id === 'tools') (CC.tools || []).forEach(function (t) { if (CC.toolImgs && CC.toolImgs[t[0]]) strip.push(zoomPic(CC.toolPic(t, 150), t[1], t[1] + '. ' + t[2], 'mthumb zlight')); });
+    if (id === 'road') CC.dash.forEach(function (d) { strip.push(zoomPic(CC.dashSvg(d, 110), d[1] + ' light', d[1] + ' light. ' + d[3], 'mthumb zdark')); });
+    var traps = ((CC.more && CC.more[id]) || []).filter(function (r) { return r.tf && !r.a && r.fix; });
+    var shown = {};
+    var talkTop = 'Unit ' + u.n + ': ' + u.name + '. ' + u.test + '. ' + u.notes.length + ' lessons, ' + nq + ' questions, ' + sims.length + ' simulators.' + (utestLen(id) ? ' Unit test best: ' + (ut === undefined ? 'not tried yet.' : ut + ' percent.') : '') + ' ' + nread + ' of ' + u.notes.length + ' lessons read.';
+    page('<span class="unum" style="background:' + u.color + '">' + u.n + '</span> ' + esc(u.name), '', ['#', 'All units'],
+      '<div class="uhero" style="--uc:' + u.color + '">' + (CC.unitImg ? '<img class="uhe" src="img/units/unit-' + u.id + '.png" alt="">' : '<div class="uhe">' + u.icon + '</div>') +
+      '<div><div class="uhn">Unit ' + u.n + '</div><div class="uhb">' + esc(u.test) + '</div>' +
+      '<div class="upills"><span>📖 ' + u.notes.length + ' lessons</span><span>❓ ' + nq + ' questions</span><span>🎮 ' + sims.length + ' simulator' + (sims.length === 1 ? '' : 's') + '</span>' +
+      (utestLen(id) ? '<span>📋 Unit test best: ' + (ut === undefined ? 'not tried' : ut + '%') + '</span>' : '') + '<span>✅ ' + nread + ' of ' + u.notes.length + ' read</span></div>' + sayBtn(talkTop, 'Read') + '</div></div>' +
+      (strip.length ? '<div class="sem">📷 Pictures in this unit (tap one to enlarge)</div><div class="mstrip">' + strip.join('') + '</div>' : '') +
+      '<div class="sem">🎯 Practice</div><div class="ptiles">' + main + '</div>' +
+      (simT ? '<div class="sem">🎮 Hands-on simulators (' + sims.length + ')</div><div class="ptiles">' + simT + '</div>' : '') +
+      (moreT ? '<div class="sem">🔎 More practice</div><div class="ptiles">' + moreT + '</div>' : '') +
+      '<div class="sem">📖 Lessons</div><p class="small lhint">Tap a <span class="term demo">dotted word</span> to see what it means. Tap a picture to enlarge it.</p>' +
+      '<div class="lnav">' + u.notes.map(function (s, i) { return '<button type="button" class="chipbtn' + (rd[id + ':' + i] ? ' on' : '') + '" data-go="' + i + '">' + (rd[id + ':' + i] ? '✅ ' : '') + (i + 1) + '. ' + esc(s[0]) + '</button>'; }).join('') + '</div>' +
+      u.notes.map(function (s, i) { return lessonCard(u, s, i, shown); }).join('') +
+      (traps.length ? '<div class="sem">⚠️ Common mistakes: the mistake and the fix</div><div class="trapgrid">' + traps.map(function (r) {
+        return '<div class="trapc"><div class="trx"><span class="cpl">❌ The mistake</span>' + esc(r.tf) + '</div><div class="trf"><span class="cpl">✅ The fix</span>' + esc(r.fix) + (r.why ? ' ' + esc(r.why) : '') + '</div>' + sayBtn('The mistake: ' + r.tf + ' The fix: ' + r.fix + ' ' + (r.why || ''), 'Read') + '</div>';
+      }).join('') + '</div>' : ''));
+    [].forEach.call(app.querySelectorAll('.lcard .ideas, .trapgrid'), linkTerms);
+    app.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { var el2 = document.getElementById('les-' + b.getAttribute('data-go')); el2.open = true; el2.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });
+    app.querySelectorAll('.markread').forEach(function (b) {
+      b.onclick = function () {
+        var k = b.getAttribute('data-k'), r = store.read || (store.read = {}); if (r[k]) delete r[k]; else r[k] = 1; save();
+        var on = !!r[k], i = k.split(':')[1], card = document.getElementById('les-' + i), chip = app.querySelector('[data-go="' + i + '"]');
+        b.textContent = on ? '✅ Read' : '☐ Mark as read'; b.setAttribute('aria-pressed', on);
+        var lr = card.querySelector('summary .lread'); if (on && !lr) card.querySelector('summary').insertAdjacentHTML('beforeend', '<span class="lread">✅</span>'); if (!on && lr) lr.remove();
+        if (chip) { chip.classList.toggle('on', on); chip.textContent = (on ? '✅ ' : '') + (+i + 1) + '. ' + u.notes[i][0]; }
+        var n = u.notes.filter(function (s, j) { return r[id + ':' + j]; }).length, pl = app.querySelector('.upills span:last-child'); if (pl) pl.textContent = '✅ ' + n + ' of ' + u.notes.length + ' read';
+      };
+    });
+    app.querySelectorAll('.checkme').forEach(function (c) { var i = +c.closest('.lcard').id.split('-')[1]; c.querySelector('button').onclick = function () { stopTalk(); checkOne(c, u, u.notes[i]); }; });
   }
 
   /* ---------- flashcards ---------- */
@@ -395,7 +632,17 @@
        type 'multi' (mark all that apply): choices [{t, ok, why}], ans = the list of right indexes. Right only for exactly that set.
      An answer (v) is a choice index, or for 'multi' a list of indexes. */
   function bankRows(u) { return u.quiz.concat((CC.more && CC.more[u.id]) || []); }
-  function rowKey(r) { return Array.isArray(r) ? r[0] : (r.tf || r.multi); }
+  /* picture rows (pics.js, 2026-12-10): an array row's 5th item, or .pic on a tf / multi row, is a CC.pics id; the 6th item (or .topic)
+     marks a "name it" question so one set never names the same light twice. The picture id is part of the key, so the same
+     question text with a different picture is a different question. */
+  function rowPic(r) { return Array.isArray(r) ? r[4] : r.pic; }
+  function rowKey(r) { var p = CC.pics && rowPic(r) && CC.pics[rowPic(r)] ? ' #' + rowPic(r) : ''; return (Array.isArray(r) ? r[0] : (r.tf || r.multi)) + p; }
+  function withPic(q, r) {
+    var id = rowPic(r), P = CC.pics && id && CC.pics[id];
+    if (P) { q.pic = CC.picHtml(id); q.alt = P.alt; q.photo = 1; }
+    var tp = Array.isArray(r) ? r[5] : r.topic; if (tp) q.topic = tp;
+    return q;
+  }
   function rowText(r) { return Array.isArray(r) ? r[0] + ' ' + r[1] + ' ' + r[2] : rowKey(r) + ' ' + (r.why || '') + ' ' + (r.fix || '') + ' ' + (r.opts || []).map(function (o) { return o[0]; }).join(' '); }
   function fromBank(row, uid) {
     if (!Array.isArray(row)) return row.tf ? tfFrom(row, uid) : multiFrom(row, uid);
@@ -403,16 +650,16 @@
     var ch = [{ t: row[1], why: row[2], ok: true }].concat(row[3].filter(function (w) { if (seen[w[0]]) return false; seen[w[0]] = 1; return true; }).map(function (w) { return { t: w[0], why: w[1] }; }));
     ch = shuffle(ch);
     var ans = 0; ch.forEach(function (c, k) { if (c.ok) ans = k; });
-    return { q: esc(row[0]), choices: ch, ans: ans, why: row[2], unit: uid, key: uid + '|' + row[0] };
+    return withPic({ q: esc(row[0]), choices: ch, ans: ans, why: row[2], unit: uid, key: uid + '|' + rowKey(row) }, row);
   }
   function tfFrom(r, uid) {
-    return { type: 'tf', q: esc(r.tf), choices: [{ t: 'True', why: r.a ? '' : 'One part of that sentence is wrong.' }, { t: 'False', why: r.a ? 'Every part of that sentence is right.' : '' }],
-      ans: r.a ? 0 : 1, fix: r.a ? '' : (r.fix || ''), why: r.why || '', unit: uid, key: uid + '|' + r.tf };
+    return withPic({ type: 'tf', q: esc(r.tf), choices: [{ t: 'True', why: r.a ? '' : 'One part of that sentence is wrong.' }, { t: 'False', why: r.a ? 'Every part of that sentence is right.' : '' }],
+      ans: r.a ? 0 : 1, fix: r.a ? '' : (r.fix || ''), why: r.why || '', unit: uid, key: uid + '|' + rowKey(r) }, r);
   }
   function okIdx(ch) { var a = []; ch.forEach(function (c, k) { if (c.ok) a.push(k); }); return a; }
   function multiFrom(r, uid) {
     var ch = shuffle(r.opts.map(function (o) { return { t: o[0], ok: !!o[1], why: o[2] || '' }; }));
-    return { type: 'multi', q: esc(r.multi), choices: ch, ans: okIdx(ch), why: r.why || '', unit: uid, key: uid + '|' + r.multi };
+    return withPic({ type: 'multi', q: esc(r.multi), choices: ch, ans: okIdx(ch), why: r.why || '', unit: uid, key: uid + '|' + rowKey(r) }, r);
   }
   function isRight(q, v) {
     if (q.type !== 'multi') return v === q.ans;
@@ -425,10 +672,11 @@
   }
   var TYPE_LBL = { tf: 'True or false?', multi: 'Mark ALL that apply' };
   function qHead(q) { return (TYPE_LBL[q.type] ? '<div class="qtype ' + q.type + '">' + TYPE_LBL[q.type] + '</div>' : '') + '<div class="qq">' + q.q + '</div>'; }
+  function lookText(q) { return q.alt ? 'Look at the picture. ' + q.alt + ' ' : ''; }
   function readText(q) {
-    if (q.type === 'tf') return 'True or false? ' + plain(q.q) + ' Is that true, or false?';
+    if (q.type === 'tf') return lookText(q) + 'True or false? ' + plain(q.q) + ' Is that true, or false?';
     var lst = q.choices.map(function (c, k) { return 'Choice ' + 'ABCDEFGH'[k] + ': ' + c.t + '.'; }).join(' ');
-    return plain(q.q) + (q.type === 'multi' && !/all that apply/i.test(q.q) ? ' Mark all that apply. ' : '. ') + lst;
+    return lookText(q) + plain(q.q) + (q.type === 'multi' && !/all that apply/i.test(q.q) ? ' Mark all that apply. ' : '. ') + lst;
   }
   function choicesHtml(q, sel) {
     if (q.type === 'tf') return '<div class="choices tf">' + ['True', 'False'].map(function (t, k) {
@@ -519,7 +767,7 @@
   }
   /* one missed question on a results page. v = what she picked (undefined if not known); n = question number (optional) */
   function missRow(q, v, n) {
-    var body, t = (n ? 'Question ' + n + '. ' : '') + (q.type === 'tf' ? 'True or false? ' : '') + plain(q.q) + ' ';
+    var body, t = (n ? 'Question ' + n + '. ' : '') + lookText(q) + (q.type === 'tf' ? 'True or false? ' : '') + plain(q.q) + ' ';
     if (q.type === 'multi') {
       var pr = multiProbs(q, v);
       body = (v ? '<div class="mx">✗ You marked: <b>' + esc(pickText(q, v)) + '</b></div>' + pr.html : '') + '<div class="ma">✓ ' + esc(ansText(q)) + '</div><div class="mw">' + q.why + '</div>';
@@ -532,7 +780,7 @@
       body = (pc ? '<div class="mx">✗ You picked <b>' + esc(pc.t) + '</b>' + (pc.why ? ': ' + esc(pc.why) : '') + '</div>' : '') + '<div class="ma">✓ ' + esc(ansText(q)) + '</div><div class="mw">' + q.why + '</div>';
       t += (pc ? 'You picked ' + pc.t + '. ' + (pc.why || '') + ' ' : '') + 'The answer is ' + ansText(q) + '. ' + plain(q.why);
     }
-    return '<div class="mrow">' + (q.pic ? '<div class="mpic">' + q.pic + '</div>' : '') + '<div><div class="mq">' + (n ? '<span class="small">Question ' + n + '.</span> ' : '') +
+    return '<div class="mrow">' + (q.pic ? '<div class="mpic">' + qPicHtml(q) + '</div>' : '') + '<div><div class="mq">' + (n ? '<span class="small">Question ' + n + '.</span> ' : '') +
       (TYPE_LBL[q.type] ? '<span class="qtype sm ' + q.type + '">' + TYPE_LBL[q.type] + '</span> ' : '') + q.q + '</div>' + body + sayBtn(t, 'Read why') + '</div></div>';
   }
   function runQuiz(box, qs, opt) {
@@ -541,7 +789,7 @@
       var q = qs[i];
       box.innerHTML = '<div class="qtop"><span class="qn">Question ' + (i + 1) + ' of ' + qs.length + '</span><span class="qs">' + right + ' right</span></div>' +
         '<div class="bar"><i style="width:' + Math.round(i / qs.length * 100) + '%"></i></div>' +
-        (q.pic ? '<div class="qpic">' + q.pic + '</div>' : '') +
+        (q.pic ? '<div class="qpic">' + qPicHtml(q) + '</div>' : '') +
         qHead(q) + sayBtn(readText(q), 'Read question and choices') + choicesHtml(q) +
         (q.type === 'multi' ? '<div class="actions chkrow"><button type="button" class="btn primary" id="chk" disabled>Check ✓</button><span class="small">Mark every answer that fits, then tap Check.</span></div>' : '') +
         '<div id="fb"></div>';
@@ -597,7 +845,7 @@
       box.innerHTML = '<div class="qtop"><span class="qn">' + opt.sec(i) + ' · Question ' + (i + 1) + ' of ' + qs.length + '</span><span class="qs">' + answered + ' answered</span></div>' +
         '<div class="bar"><i style="width:' + Math.round(answered / qs.length * 100) + '%"></i></div>' +
         (opt.intro ? opt.intro(i) : '') +
-        (q.pic ? '<div class="qpic">' + q.pic + '</div>' : '') +
+        (q.pic ? '<div class="qpic">' + qPicHtml(q) + '</div>' : '') +
         qHead(q) + sayBtn(readText(q), 'Read question and choices') + choicesHtml(q, picks[i]) +
         '<div class="actions tnav">' + (i > 0 ? '<button class="btn ghost" id="bk">← Back</button>' : '') +
         '<button class="btn primary" id="nx"' + (picks[i] === undefined ? ' disabled' : '') + '>' + (i + 1 < qs.length ? 'Next →' : 'Turn it in ✓') + '</button></div>' +
@@ -690,7 +938,14 @@
       runQuiz(box, shuffle(qs), { id: safety ? 'safetyc' : 'quick', back: '#final', again: go, byUnit: true });
     })();
   }
-  function dedupe(qs) { var seen = {}; return qs.filter(function (q) { var k = q.type ? q.key : plain(q.q) + '|' + (q.pic ? q.pic.length : 0) + '|' + ansText(q); if (seen[k]) return false; seen[k] = 1; return true; }); }
+  function dedupe(qs) {
+    var seen = {};
+    return qs.filter(function (q) {
+      var k = q.type ? q.key : plain(q.q) + '|' + (q.pic ? q.pic.length : 0) + '|' + ansText(q);
+      if (seen[k] || (q.topic && seen['topic:' + q.topic])) return false;
+      seen[k] = 1; if (q.topic) seen['topic:' + q.topic] = 1; return true;
+    });
+  }
   function finalTest() {
     page('📝 Final Exam Review: test mode', 'Like the real final: no answers until you turn it in. You can go back and change an answer before you turn it in. Stay on this page until you finish: leaving it starts the test over.', ['#final', 'Final Exam Review'], '<div class="card" id="qz"></div>');
     var box = document.getElementById('qz');
@@ -753,6 +1008,8 @@
      Same length and points as the real unit test (1 point a question): multiple choice, then true/false, then mark all that apply.
      No answers until she turns it in. Best score per unit: store['utest:' + id]. */
   var UNIT_TESTS = [['safety', 30], ['tools', 18], ['vin', 25], ['oil', 30], ['road', 21], ['brakes', 26], ['tires', 25]];
+  /* about how many picture questions the real unit test has (2026-12-10). Other units: whatever the shuffle brings. */
+  var UNIT_PICS = { road: 5, vin: 7, oil: 2 };
   function utestLen(id) { var t = UNIT_TESTS.filter(function (x) { return x[0] === id; })[0]; return t ? t[1] : 0; }
   function weakTestUnit() {
     return UNIT_TESTS.map(function (t) { var b = best('utest:' + t[0]), sc = b !== undefined ? b : unitScore(t[0]); return [unit(t[0]), sc === undefined ? -1 : sc]; })
@@ -779,11 +1036,16 @@
     var pool = unitQuestions(id).concat(unitQuestions(id)); /* picture questions are random, so two rounds give more of them */
     if (id === 'tools') for (var k = 0; k < 8; k++) pool.push(toolQ(true));
     pool = dedupe(shuffle(pool));
+    if (UNIT_PICS[id]) {
+      /* keep about the real number of picture questions: her real photos and drawings (pics.js) first, then other pictures */
+      var pics = pool.filter(function (q) { return q.photo; }).sort(function (a, b) { return (b.alt ? 1 : 0) - (a.alt ? 1 : 0); }).slice(0, UNIT_PICS[id]);
+      pool = pics.concat(pool.filter(function (q) { return !q.photo; }));
+    }
     var mc = pool.filter(function (q) { return !q.type; }), tf = pool.filter(function (q) { return q.type === 'tf'; }), mu = pool.filter(function (q) { return q.type === 'multi'; });
     var nM = Math.min(mu.length, N >= 25 ? 4 : 3), nT = Math.min(tf.length, Math.round(N * 0.3)), nC = Math.min(mc.length, N - nM - nT);
     if (nC + nT + nM < N) nT = Math.min(tf.length, N - nM - nC);
     if (nC + nT + nM < N) nM = Math.min(mu.length, N - nT - nC);
-    var qs = mc.slice(0, nC).concat(tf.slice(0, nT), mu.slice(0, nM)), S = [['Part 1: Multiple choice', 0], ['Part 2: True or false', nC], ['Part 3: Mark all that apply', nC + nT]];
+    var qs = shuffle(mc.slice(0, nC)).concat(shuffle(tf.slice(0, nT)), shuffle(mu.slice(0, nM))), S = [['Part 1: Multiple choice', 0], ['Part 2: True or false', nC], ['Part 3: Mark all that apply', nC + nT]];
     function secOf(i) { var s = S[0]; S.forEach(function (x) { if (i >= x[1]) s = x; }); return s; }
     testUI(box, qs, {
       sec: function (i) { return secOf(i)[0]; },
@@ -842,7 +1104,7 @@
     var others = shuffle(d.parts.filter(function (x) { return x !== p; })).slice(0, bank ? 5 : 3);
     var ch = shuffle([p].concat(others)).map(function (x) { return { t: x[1], why: x === p ? '' : 'That’s not the glowing part. ' + x[1] + ': ' + x[2], ok: x === p }; });
     var ans = 0; ch.forEach(function (c, k) { if (c.ok) ans = k; });
-    return { q: 'What is the glowing part? <span class="small">(' + esc(d.title) + ')</span>', pic: diagSvg(d, 'focus small'), choices: ch, ans: ans, why: p[1] + ': ' + p[2], unit: d.unit,
+    return { q: 'What is the glowing part? <span class="small">(' + esc(d.title) + ')</span>', pic: diagSvg(d, 'focus small'), zalt: 'A picture of the ' + d.title.toLowerCase() + '. One part glows yellow.', choices: ch, ans: ans, why: p[1] + ': ' + p[2], unit: d.unit, photo: 1,
       after: function (box) { box.querySelectorAll('.qpic [data-p="' + p[0] + '"]').forEach(function (n) { n.classList.add('hl'); }); } };
   }
   function partsPage(did) {
@@ -858,7 +1120,7 @@
       d = view(D0);
       app.querySelectorAll('.vbtn').forEach(function (b) { b.classList.toggle('on', (b.getAttribute('data-v') === 'draw') === (d === D0)); });
       if (mode === 'explore') {
-        box.innerHTML = '<p class="lead">Tap any part (or a name below) to see what it is and what it does.' + (d.all && d.all.parts.length > d.parts.length ? ' <span class="small">Not in this photo: ' + d.all.parts.filter(function (p) { return d.parts.indexOf(p) < 0; }).map(function (p) { return esc(p[1]); }).join(', ') + '. Switch to ✏️ Drawing to see it.</span>' : '') + '</p><div class="dgwrap">' + diagSvg(d, 'tap') + '</div><div id="info" class="info">Tap a part.</div><div class="chips">' + d.parts.map(function (p) { return '<button class="chipbtn" data-p="' + p[0] + '">' + esc(p[1]) + '</button>'; }).join('') + '</div>';
+        box.innerHTML = '<p class="lead">Tap any part (or a name below) to see what it is and what it does.' + (d.all && d.all.parts.length > d.parts.length ? ' <span class="small">Not in this photo: ' + d.all.parts.filter(function (p) { return d.parts.indexOf(p) < 0; }).map(function (p) { return esc(p[1]); }).join(', ') + '. Switch to ✏️ Drawing to see it.</span>' : '') + '</p><div class="dgwrap zhost">' + diagSvg(d, 'tap') + zbtn(d.title, (d.cls === 'ph' ? 'Photo: ' : 'Drawing: ') + d.title + '. Parts: ' + d.parts.map(function (p) { return p[1]; }).join(', ') + '.') + '</div><div id="info" class="info">Tap a part.</div><div class="chips">' + d.parts.map(function (p) { return '<button class="chipbtn" data-p="' + p[0] + '">' + esc(p[1]) + '</button>'; }).join('') + '</div>';
         var svg = box.querySelector('svg');
         function showP(key) {
           var p = d.parts.filter(function (x) { return x[0] === key; })[0]; if (!p) return;
@@ -879,7 +1141,7 @@
       function next() {
         if (i >= order.length) { var pct = Math.round(right / order.length * 100); setBest('parts:' + d.id, pct); box.innerHTML = '<div class="score"><div class="big">' + right + ' / ' + order.length + '</div><div>found on the first try</div>' + sayBtn('You found ' + right + ' out of ' + order.length + ' on the first try.', 'Read') + '</div><div class="actions"><button class="btn primary" id="again">Again</button></div>'; if (pct >= 80) confetti(); document.getElementById('again').onclick = findIt; return; }
         var p = order[i]; tries = 0;
-        box.innerHTML = '<div class="qtop"><span class="qn">' + (i + 1) + ' of ' + order.length + '</span><span class="qs">' + right + ' first try</span></div><div class="qq">' + (d.steps ? 'Clamp ' + (i + 1) + ': where does it go?' : 'Tap the <b>' + esc(p[1]) + '</b>.') + '</div>' + sayBtn(d.steps ? 'Clamp ' + (i + 1) + '. Where does it go?' : 'Tap the ' + p[1]) + '<div class="dgwrap">' + diagSvg(d, 'tap') + '</div><div id="fb"></div>';
+        box.innerHTML = '<div class="qtop"><span class="qn">' + (i + 1) + ' of ' + order.length + '</span><span class="qs">' + right + ' first try</span></div><div class="qq">' + (d.steps ? 'Clamp ' + (i + 1) + ': where does it go?' : 'Tap the <b>' + esc(p[1]) + '</b>.') + '</div>' + sayBtn(d.steps ? 'Clamp ' + (i + 1) + '. Where does it go?' : 'Tap the ' + p[1]) + '<div class="dgwrap zhost">' + diagSvg(d, 'tap') + zbtn(d.title, (d.cls === 'ph' ? 'Photo: ' : 'Drawing: ') + d.title + '.') + '</div><div id="fb"></div>';
         var svg = box.querySelector('svg');
         svg.querySelectorAll('[data-p]').forEach(function (n) {
           n.addEventListener('click', function () {
@@ -910,14 +1172,14 @@
     var t = pick(CC.tools), others = shuffle(CC.tools.filter(function (x) { return x !== t; })).slice(0, bank ? 5 : 3);
     var ch = shuffle([t].concat(others)).map(function (x) { return { t: x[1], why: x === t ? '' : 'A ' + x[1].toLowerCase() + ' is different: ' + x[2], ok: x === t }; });
     var ans = 0; ch.forEach(function (c, k) { if (c.ok) ans = k; });
-    return { q: 'What tool is this?', pic: CC.toolPic(t, 240), choices: ch, ans: ans, why: t[1] + ': ' + t[2], unit: 'tools' };
+    return { q: 'What tool is this?', pic: CC.toolPic(t, 240), zalt: 'A picture of a tool.', choices: ch, ans: ans, why: t[1] + ': ' + t[2], unit: 'tools', photo: 1 };
   }
   function dashQ() {
     var d = pick(CC.dash), others = shuffle(CC.dash.filter(function (x) { return x !== d; })).slice(0, 3);
     var ch = shuffle([d].concat(others)).map(function (x) { return { t: x[1], why: x === d ? '' : 'The ' + x[1].toLowerCase() + ' light looks different. It means: ' + x[3], ok: x === d }; });
     var ans = 0; ch.forEach(function (c, k) { if (c.ok) ans = k; });
     var col = d[2] === '#ff4b4b' ? 'Red' : d[2] === '#ffb21a' ? 'Yellow' : d[2] === '#4a9bff' ? 'Blue' : 'Green';
-    return { q: 'What does this dashboard light mean?', pic: '<div class="dashbox">' + CC.dashSvg(d, 130) + '</div>', choices: ch, ans: ans, why: d[1] + ' (' + col + '): ' + d[3], unit: 'road' };
+    return { q: 'What does this dashboard light mean?', pic: '<div class="dashbox">' + CC.dashSvg(d, 130) + '</div>', zalt: 'A dashboard light.', choices: ch, ans: ans, why: d[1] + ' (' + col + '): ' + d[3], unit: 'road', photo: 1, topic: 'name:dash:' + d[0] };
   }
   function toolsPage() {
     var mode = 'quiz';
@@ -926,7 +1188,7 @@
     app.querySelectorAll('.mode').forEach(function (b) { b.onclick = function () { app.querySelectorAll('.mode').forEach(function (x) { x.classList.toggle('on', x === b); }); mode = b.getAttribute('data-m'); run(); }; });
     function run() {
       stopTalk();
-      if (mode === 'see') box.innerHTML = '<div class="tgrid">' + CC.tools.map(function (t) { return '<div class="tcell">' + CC.toolPic(t, 180) + '<b>' + esc(t[1]) + '</b><span>' + esc(t[2]) + '</span>' + sayBtn(t[1] + '. ' + t[2]) + '</div>'; }).join('') + '</div>';
+      if (mode === 'see') box.innerHTML = '<div class="tgrid">' + CC.tools.map(function (t) { return '<div class="tcell">' + zoomPic(CC.toolPic(t, 180), t[1], t[1] + '. ' + t[2], 'zlight') + '<b>' + esc(t[1]) + '</b><span>' + esc(t[2]) + '</span>' + sayBtn(t[1] + '. ' + t[2]) + '</div>'; }).join('') + '</div>';
       else (function go() { var qs = shuffle(CC.tools).slice(0, 12).map(function (t) { var q = toolQ(true); return q; }); runQuiz(box, qs, { id: 'tools', again: go }); })();
     }
     run();
@@ -938,7 +1200,7 @@
     app.querySelectorAll('.mode').forEach(function (b) { b.onclick = function () { app.querySelectorAll('.mode').forEach(function (x) { x.classList.toggle('on', x === b); }); mode = b.getAttribute('data-m'); run(); }; });
     function run() {
       stopTalk();
-      if (mode === 'see') box.innerHTML = sayBtn('Dashboard light colors. Red means stop soon and safely. Yellow means check soon. Green or blue is just information.', 'Read the colors') + '<div class="tgrid">' + CC.dash.map(function (d) { return '<div class="tcell dark">' + CC.dashSvg(d, 110) + '<b>' + esc(d[1]) + '</b><span>' + esc(d[3]) + '</span>' + sayBtn(d[1] + ' light. ' + d[3]) + '</div>'; }).join('') + '</div>';
+      if (mode === 'see') box.innerHTML = sayBtn('Dashboard light colors. Red means stop soon and safely. Yellow means check soon. Green or blue is just information.', 'Read the colors') + '<div class="tgrid">' + CC.dash.map(function (d) { return '<div class="tcell dark">' + zoomPic(CC.dashSvg(d, 110), d[1] + ' light', d[1] + ' light. ' + d[3], 'zdark') + '<b>' + esc(d[1]) + '</b><span>' + esc(d[3]) + '</span>' + sayBtn(d[1] + ' light. ' + d[3]) + '</div>'; }).join('') + '</div>';
       else (function go() { var qs = []; for (var k = 0; k < 10; k++) qs.push(dashQ()); runQuiz(box, qs, { id: 'dash', again: go }); })();
     }
     run();
@@ -981,7 +1243,7 @@
       }
       var talk = (round ? (round.done ? 'Yes! ' : 'That is the ' + t[1] + ', not the ' + tool(round.want)[1] + '. Look for the ' + tool(round.want)[1] + ': ' + tool(round.want)[2] + ' ') : '') + t[1] + '. ' + t[2] + ' Use it for: ' + info[0] + ' Tip: ' + info[1];
       card.innerHTML = verdict + '<h3>' + esc(t[1]) + '</h3><p>' + esc(t[2]) + '</p><p><b>Use it for:</b> ' + esc(info[0]) + '</p><p class="tip"><b>💡 Tip:</b> ' + esc(info[1]) + '</p>' +
-        '<div class="actions">' + sayBtn(talk, 'Read aloud') + '<button class="btn primary" id="putback">' + (round && round.done ? 'Next tool →' : 'Put it back') + '</button></div>';
+        '<div class="actions">' + sayBtn(talk, 'Read aloud') + '<button type="button" class="btn" id="benchzoom">🔍 Enlarge</button><button class="btn primary" id="putback">' + (round && round.done ? 'Next tool →' : 'Put it back') + '</button></div>';
       lifted = { ov: ov, lf: lf, b: b, rot: lf.style.transform };
       requestAnimationFrame(function () { requestAnimationFrame(function () {
         ov.classList.add('up');
@@ -989,6 +1251,7 @@
       }); });
       ov.querySelector('.liftback').onclick = function () { putBack(); };
       ov.querySelector('#putback').onclick = function () { putBack(); };
+      ov.querySelector('#benchzoom').onclick = function () { var big = el('<div>' + CC.toolPic(t, 600) + '</div>').firstElementChild, liftin = ov.querySelector('.liftin'); openZoom(liftin.firstElementChild || big, t[1], t[1] + '. ' + t[2], this); };
       ov.querySelector('#putback').focus({ preventScroll: true });
     }
     function putBack(now) {
@@ -1170,7 +1433,7 @@
   function orderPage(oid) {
     var o = null; CC.orders.forEach(function (x) { if (x.id === oid) o = x; }); if (!o) return home();
     var u = unit(o.unit);
-    page('🔢 In order: ' + esc(o.title), 'Tap the steps in the right order. A wrong tap tells you why.', ['#u/' + u.id, u.name], (o.pic ? '<div class="card opic"><img src="img/diagrams/' + o.pic + '.jpg" alt="">' + (o.picCap ? '<p class="lead">' + o.picCap + '</p>' : '') + '</div>' : '') + '<div class="card" id="oz"></div>');
+    page('🔢 In order: ' + esc(o.title), 'Tap the steps in the right order. A wrong tap tells you why.', ['#u/' + u.id, u.name], (o.pic ? '<div class="card opic">' + zoomPic('<img src="img/diagrams/' + o.pic + '.jpg" alt="">', o.title, 'Photo: ' + o.title + '. ' + (o.picCap || ''), 'zfull') + (o.picCap ? '<p class="lead">' + o.picCap + '</p>' : '') + '</div>' : '') + '<div class="card" id="oz"></div>');
     var box = document.getElementById('oz');
     (function go() {
       var placed = 0, mistakes = 0, pool = shuffle(o.steps.map(function (s, i) { return { s: s, i: i }; }));

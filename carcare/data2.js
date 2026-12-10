@@ -9,7 +9,7 @@ CC.units.push({
       'A moving car has <b>kinetic energy</b> (energy of motion). Brakes change it into <b>heat energy</b> using <b>friction</b>.',
       'That’s why brakes get hot, and why heat is their enemy.',
       'Brakes are <b>hydraulic</b>: fluid can’t be squeezed, so pushing it at one end pushes it at the other.',
-      '<b>Early brakes</b> used rods and levers. They had all kinds of problems: the parts rusted and stuck, they bent, flexed, and stretched, and it was hard to make the push change direction. Hydraulics fixed all of that.',
+      'The <b>first brakes</b> worked with rods and levers. They had all kinds of problems: the parts rusted and stuck, they bent, flexed, and stretched, and it was hard to make the push change direction. Hydraulics fixed all of that.',
       'Cars use <b>hydraulics</b> (brake fluid). Big <b>semi trucks</b> use <b>air brakes</b> (<b>pneumatics</b>: compressed air).',
       '<b>Fastest stop:</b> a tire braking hard, right up to the point <b>just before</b> it starts to skid. A locked, skidding tire stops slower and can’t steer. ABS keeps the tires near that point for you.'
     ]],
@@ -49,8 +49,8 @@ CC.units.push({
       '<b>Power brakes</b>: the booster makes the pedal easier to push.'
     ]],
     ['Brake fluid', [
-      '<b>DOT 3</b>: glycol-based, <b>hygroscopic</b> (soaks up water from the air), the one most makers use.',
-      '<b>DOT 4</b>: like DOT 3 with a higher boiling point. Can be mixed with DOT 3 (the boiling point drops).',
+      '<b>DOT 3</b>: glycol-based, <b>hygroscopic</b> (soaks up water from the air). <b>For your class:</b> your teacher says DOT 3 is what most brake systems use. <b>On a real car:</b> many newer cars call for DOT 4, so check the reservoir cap or the owner’s manual.',
+      '<b>DOT 4</b>: like DOT 3 with a higher boiling point. Can be mixed with DOT 3, but the mix boils at a lower temperature than pure DOT 4.',
       '<b>DOT 5</b>: <b>silicone</b>-based, <b>not</b> hygroscopic, purple. <b>Never mix</b> it with the others.',
       '(DOT 5.1 is glycol, despite the name, and mixes with 3 and 4.)',
       'Quick check: <b>DOT 3 + DOT 4 = OK</b>. <b>DOT 5 + anything else = no.</b> If someone says DOT 4 mixes with DOT 5, or DOT 3 doesn’t mix with DOT 4, they’re wrong.',
@@ -118,10 +118,10 @@ CC.units.push({
       [['It is silicone-based', 'That’s DOT 5, which is NOT hygroscopic.'], ['It never boils, even when hot', 'Wet fluid boils easier.'], ['It’s safe on paint', 'It eats paint.']]],
     ['Which brake fluid is silicone-based and must NOT be mixed with the others?', 'DOT 5', 'DOT 5 is silicone; DOT 3, 4 and 5.1 are glycol.',
       [['DOT 3', 'DOT 3 is glycol and the most common.'], ['DOT 4', 'DOT 4 is glycol and mixes with DOT 3.'], ['DOT 5.1', 'Despite the name, 5.1 is glycol.']]],
-    ['Which brake fluid do most car makers call for?', 'DOT 3', 'DOT 3 is the most common.',
+    ['For your class, which brake fluid do most brake systems use?', 'DOT 3', 'For your class: your teacher says DOT 3 is what most brake systems use. On a real car: many newer cars call for DOT 4, so check the reservoir cap or the owner’s manual.',
       [['DOT 5', 'Rare; mostly classic or military vehicles.'], ['Motor oil', 'Never in brakes!'], ['ATF', 'Transmission fluid ruins brake seals.']]],
-    ['Can DOT 4 be mixed with DOT 3?', 'Yes, but the boiling point drops', 'They’re both glycol, so they mix, but you lose some of DOT 4’s benefit.',
-      [['No, never', 'That’s DOT 5.'], ['Only in an emergency, then flush it', 'They mix any time; mixing just lowers the boiling point.'], ['Only with DOT 5', 'DOT 5 mixes with nothing.']]],
+    ['Can DOT 4 be mixed with DOT 3?', 'Yes; the mix boils lower than DOT 4', 'They’re both glycol, so they mix, but the mix boils at a lower temperature than pure DOT 4.',
+      [['No; they react and turn to gel', 'They are both glycol, so they mix fine. DOT 5 is the one that doesn’t.'], ['Only in an emergency, then flush it', 'They mix any time; mixing just lowers the boiling point.'], ['Only with DOT 5 added too', 'DOT 5 mixes with nothing.']]],
     ['In your class, the minimum thickness for disc brake pads is…', '1/8 inch', 'Replace them before they get thinner than 1/8".',
       [['1/16 inch', 'That’s the class number for drum brake shoes.'], ['1/2 inch', 'New pads are only around 3/8–1/2"; that would mean replacing new ones.'], ['No minimum', 'There is one.']]],
     ['In your class, the minimum thickness for drum brake shoes is…', '1/16 inch', '1/16", or a bit more than the metal they’re attached to.',
@@ -189,8 +189,8 @@ CC.units.push({
   id: 'tires', n: 7, name: 'Tires', color: '#4ab0f5', icon: '🛞', test: 'Unit 7 test (25 pts) + lab',
   notes: [
     ['Why tires and tread', [
-      'Tires do two jobs: they give <b>grip (friction)</b> with the road, and they <b>cushion</b> the bumps.',
-      'Tread does three jobs: the grooves give <b>water a path out</b> from under the tire, the edges <b>bite</b> into snow and ice, and the open spaces (<b>voids</b>) let mud and snow clear out so the tread doesn’t pack full.',
+      'Tires do two jobs: they give <b>grip (friction)</b> with the road, and they <b>soak up</b> bumps.',
+      'Tread does three jobs: the grooves <b>channel water away</b> from under the tire, the edges <b>bite</b> into snow and ice, and the open spaces (<b>voids</b>) let mud and snow clear out so the tread doesn’t pack full.',
       '<b>The single most important thing for tire life:</b> keep them at the carmaker’s recommended pressure (door sticker). Rotating them and driving smoothly help too.'
     ]],
     ['Reading the sidewall (P-metric)', [
@@ -201,15 +201,15 @@ CC.units.push({
       '<b>R</b> = <b>radial</b> construction.',
       '<b>15</b> = fits a <b>15-inch</b> wheel (rim).',
       '<b>95</b> = load index (how much weight). <b>H</b> = speed rating (H = 130 mph).',
-      'However they are printed (95H or H95), the number by itself after the size is the <b>load index</b>, and the single letter is the <b>speed rating</b>.',
+      'Tires print it like 95H (a test might show it as H95): the number is the <b>load index</b>, and the letter is the <b>speed rating</b>.',
       'Speed rating letters (top speed): S 112, T 118, H 130, V 149, <b>W 168</b>, <b>Y 186</b> mph. <b>Z</b> (often written ZR in the size) means over 149 mph. Z, W, and Y are the fastest ratings. If you don’t know a letter, look it up on a speed rating chart.',
-      'The sidewall’s <b>MAX PRESS</b> number (like 51 psi) is the most air the tire should ever hold, and the tire carries its <b>maximum load</b> at that pressure. Fill to the door sticker, not this number.',
+      'The sidewall’s <b>MAX PRESS</b> number (like 51 psi) is the most air to put in it, checked cold, and the tire carries its <b>maximum load</b> at that pressure. Fill to the door sticker, not this number.',
       '<b>DOT</b> code: the last <b>4 digits</b> are the <b>week and year</b> it was made. 2324 = 23rd week of 2024. Tires get old even unused (watch out for tires over about 5–6 years). <i>On a real car: NHTSA says some carmakers recommend replacing tires at 6 years; tire makers like Michelin say have them checked every year after 5 and replace by 10.</i>'
     ]],
     ['UTQG ratings', [
       'Uniform Tire Quality Grading, for comparing tires.',
       '<b>Treadwear</b>: a number (like 400). Higher lasts longer. It’s only for comparing. It is <b>not</b> miles or months. A low number like <b>60</b> means the tread wears out <b>fast</b> compared with other tires. (NHTSA: on the government test course, a 200 tire lasts about twice as long as a 100.)',
-      '<b>Traction</b>: AA, A, B, C, stopping straight on <b>wet</b> pavement. AA is best; <b>A</b> is very good wet stopping. NHTSA says this test is straight-ahead wet braking only: not cornering, mud, or snow.',
+      '<b>Traction</b>: AA, A, B, C, stopping straight on <b>wet</b> pavement. AA is best; <b>A</b> is very good wet stopping. NHTSA says the grade comes from straight-ahead braking on wet pavement. It does not measure cornering, acceleration, or hydroplaning. (Mud and snow are a different mark: M+S.)',
       '<b>Temperature</b>: A, B, C, how well it handles heat. A is best.'
     ]],
     ['Tire pressure', [
@@ -230,7 +230,7 @@ CC.units.push({
     ]],
     ['Tread', [
       'More rubber on the road = more grip in the dry. But water needs room to escape, or the tire <b>hydroplanes</b> (rides up on a layer of water).',
-      '<b>Siping</b>: thin slits cut <b>across</b> the face of the tread blocks. They add biting edges for grip on <b>ice</b>. (They are not the big grooves that carry rain away.) M+S = mud and snow rated.',
+      '<b>Siping</b>: many tiny slits molded into the tread blocks. They add biting edges for grip on <b>ice</b>. (They are not the wide main grooves that carry rain away.) M+S = mud and snow rated.',
       'Soft rubber grips better; hard rubber lasts longer.',
       '<b>Wear bars</b> are set at <b>2/32 inch</b>. At or below that, the tire is bald. Penny test: put a penny in the tread upside down; if you see all of Lincoln’s head, replace.',
       'The <b>legal minimum</b> tread depth in most states is <b>2/32 inch</b>. Careful: 2/32 inch is the <b>same as 1/16 inch</b>.'
@@ -343,47 +343,47 @@ CC.units.push({
     ['A section width of 225 is measured in…', 'Millimeters', 'Tire width in a P-metric size is in millimeters. Only the rim size is in inches.',
       [['Inches', 'The rim size is inches; the width is millimeters.'], ['Centimeters', '225 cm would be over 7 feet wide.'], ['Percent of the rim', 'The aspect ratio is the percent.']]],
     ['One tire has a treadwear grade of 80; another has 600. Which is true?', 'The 80 will wear out much faster', 'Treadwear is only for comparing: a low number wears out fast.',
-      [['The 80 will last 80,000 miles', 'Treadwear isn’t miles.'], ['The 600 has a 600-day warranty', 'Treadwear isn’t a warranty.'], ['They will last about the same number of miles', 'A higher number lasts much longer.']]],
+      [['The 80 is rated for 80 mph', 'Speed is the letter, not the treadwear number.'], ['The 600 has a 600-day warranty', 'Treadwear isn’t a warranty.'], ['They will last about the same number of miles', 'A higher number lasts much longer.']]],
     ['What does a treadwear grade like 300 really tell you?', 'How it lasts compared with other tires', 'NHTSA: on the government test course, a 200 tire lasts about twice as long as a 100. It is a comparison, not miles.',
-      [['The number of miles it will last, in hundreds', 'It is not a mile count.'], ['The months it’s under warranty', 'Not a warranty.'], ['How deep the new tread is', 'Tread depth is in 32nds of an inch.']]],
+      [['The number of miles it will last, in hundreds', 'It is not a mile count.'], ['How many times it can be patched', 'Treadwear has nothing to do with repairs.'], ['How deep the new tread is', 'Tread depth is in 32nds of an inch.']]],
     ['A torque stick is on the impact gun. What can you count on it to do?', 'Stop the gun near a set torque', 'A torque stick flexes and limits how tight the gun can make the nut. It does not measure.',
-      [['Set every nut to the exact spec', 'It only limits. A torque wrench sets the exact number.'], ['Show the torque on a dial', 'A torque stick has no dial.'], ['Make the gun hit harder', 'It does the opposite: it holds the gun back.']]],
+      [['Loosen stuck lug nuts faster', 'It limits tightening. It doesn’t help loosen.'], ['Show the torque on a dial', 'A torque stick has no dial.'], ['Make the gun hit harder', 'It does the opposite: it holds the gun back.']]],
     ['After a torque stick, why do many shops still use a torque wrench?', 'The stick limits; the wrench sets the exact spec', 'A torque stick gets close. A torque wrench checks each nut to the number.',
       [['Because the torque stick loosens each nut a little', 'It doesn’t loosen them.'], ['The torque wrench is faster', 'It is slower; it is used for accuracy.'], ['To check the tire pressure', 'A tire gauge does that.']]],
     ['A tire’s UTQG traction grade is A. What does that tell you?', 'Very good stopping on wet pavement', 'Traction grades go AA, A, B, C. A is the second-best wet stopping grade.',
-      [['Poor grip on dry roads', 'The grade is about wet stopping, and A is good.'], ['Great grip in deep mud and snow on back roads', 'Mud and snow is the M+S mark.'], ['Top-rated grip in sharp turns', 'The traction test doesn’t include cornering.']]],
-    ['The UTQG traction test measures…', 'Stopping straight ahead on wet pavement', 'NHTSA: the traction grade comes from straight-ahead wet braking only.',
-      [['Grip while cornering hard', 'Cornering isn’t tested.'], ['Grip in deep snow', 'Snow isn’t tested.'], ['How hot the tire gets at highway speed over time', 'That is the temperature grade.']]],
-    ['What are sipes?', 'Thin slits cut across the tread blocks', 'Sipes add lots of small biting edges for grip on ice.',
-      [['Deep grooves around the tire for rain', 'Those are the main grooves, not sipes.'], ['Steel belts under the tread', 'Belts are inside the tire.'], ['Raised bars in the grooves that show tread wear', 'Those are wear bars.']]],
+      [['It lasts longer than a B tire', 'That is the treadwear number.'], ['It runs cooler at high speed', 'That is the temperature grade.'], ['It is rated to carry a heavier load', 'Load is the index number.']]],
+    ['The UTQG traction test measures…', 'Stopping straight ahead on wet pavement', 'NHTSA: the grade comes from straight-ahead braking on wet pavement. It doesn’t measure cornering.',
+      [['Grip while cornering hard', 'Cornering isn’t tested.'], ['Grip in deep snow', 'Snow isn’t part of the test. Winter tires show the mountain-snowflake symbol.'], ['How hot the tire gets at highway speed over time', 'That is the temperature grade.']]],
+    ['What are sipes?', 'Tiny slits that add biting edges', 'Sipes add lots of small biting edges for grip on ice.',
+      [['The wide channels that carry rain out', 'Those are the main grooves.'], ['Steel belts under the tread', 'Belts are inside the tire.'], ['Raised bars in the grooves that show tread wear', 'Those are wear bars.']]],
     ['Why would a winter tire have lots of siping?', 'More biting edges for grip on ice', 'Each slit is an edge that grabs icy roads.',
       [['To let the tire hold more air', 'Sipes don’t change air.'], ['To make the tread last longer', 'More cuts don’t add life.'], ['So it rolls more quietly on dry summer roads', 'That isn’t why sipes are there.']]],
     ['On the tire balancer, how is the rim WIDTH usually measured?', 'With the balancer’s width calipers', 'The jaw-shaped width gauge reads the rim width, and you type it in. Some newer machines measure it by themselves.',
-      [['With the pull-out arm', 'The arm measures how far out the rim sits (and often the rim size).'], ['With a tape measure across the tire', 'The tire bulges past the rim, so that gives the wrong number.'], ['By reading the tire’s sidewall', 'The sidewall gives the tire size, not the rim’s width.']]],
+      [['With the pull-out arm', 'The arm measures how far out the rim sits (and often the rim size).'], ['By counting the lug nuts on it', 'The lug count has nothing to do with rim width.'], ['By reading the tire’s sidewall', 'The sidewall gives the tire size, not the rim’s width.']]],
     ['What does the balancer’s pull-out arm measure?', 'How far the rim sits from the machine', 'That distance (and on many machines the rim size) goes into the balancer. Width uses the calipers.',
       [['The rim’s width', 'Width is measured with the width calipers.'], ['The tire’s air pressure', 'A tire gauge does that.'], ['How much balance weight to add, and where', 'The balancer figures that out after the spin.']]],
     ['For your class, how do lug nuts go back on in the lab?', 'Impact gun on low, then the torque stick', 'For your class: impact gun on a low setting (level 2), then the torque stick. On a real car: the Tire Industry Association teaches finishing with a torque wrench.',
       [['Impact gun on full power, nothing else', 'Full power over-tightens: stretched studs and warped rotors.'], ['A torque stick by itself, by hand', 'A torque stick only works on an impact gun.'], ['Hand-tight only, and then you’re all done', 'Hand-tight can let the wheel come loose.']]],
     ['Why not run lug nuts tight with the impact gun on full power?', 'It can stretch studs and warp rotors', 'Too much torque damages the studs and can warp the brake rotor. That is why you use a torque stick.',
       [['It is too slow', 'An impact gun is fast.'], ['It loosens the nuts instead', 'It tightens them, too much.'], ['The gun can’t reach the lug nuts on the wheel', 'It reaches fine.']]],
-    ['What two jobs do tires do?', 'Grip the road and cushion the bumps', 'Tires make friction with the road and soak up bumps.',
+    ['What two jobs do tires do?', 'Grip the road and soak up bumps', 'Tires make friction with the road and soak up bumps.',
       [['Steer the car and charge the battery', 'The steering wheel steers; the alternator charges.'], ['Cool the brakes and hold brake fluid', 'Tires don’t do either.'], ['Make the engine run quieter', 'Tires don’t quiet the engine.']]],
     ['What do the open spaces (voids) in snow tire tread do?', 'Let packed snow and mud clear out', 'If the tread packs full, it is like a smooth tire. Voids let it clean out.',
       [['Hold extra air for a softer ride', 'Air is inside the tire, not in the tread.'], ['Make the tire lighter so it can go faster', 'That isn’t their job.'], ['Show you when the tire is bald', 'Wear bars do that.']]],
     ['What helps tires last the longest?', 'Keeping them at the door-sticker pressure', 'The right pressure matters more than anything else for tire life. Rotation and smooth driving help too.',
-      [['Filling them to the sidewall maximum', 'Too much air wears the center.'], ['Running them a little low for a softer, comfier ride', 'Low air wears both edges and heats the tire.'], ['Checking them once a year', 'Check every month.']]],
+      [['Putting in new valve stems every year', 'Valve stems rarely need changing. Pressure matters most.'], ['Running them a little low for a softer, comfier ride', 'Low air wears both edges and heats the tire.'], ['Checking them once a year', 'Check every month.']]],
     ['Which speed rating is higher: H or W?', 'W (168 mph)', 'H is 130 mph. W is 168 mph.',
       [['H (130 mph)', 'H is lower than W.'], ['They are the same', 'Each letter is a different speed.'], ['Letters aren’t speeds', 'The letter is the speed rating.']]],
     ['A tire’s speed rating is Z. What does that tell you?', 'It is rated for very high speed', 'Z means over 149 mph. Z, W, and Y are the fastest ratings.',
-      [['It is the slowest legal rating', 'Z is one of the fastest.'], ['It is made for driving in deep snow and ice', 'Snow tires have a snowflake symbol.'], ['It is a load rating', 'Load is the number. The letter is speed.']]],
+      [['It is rated for zero-degree weather', 'Speed letters aren’t about temperature.'], ['It is made for driving in deep snow and ice', 'Snow tires have a snowflake symbol.'], ['It is a load rating', 'Load is the number. The letter is speed.']]],
     ['What is the rule for bias-ply and radial tires?', 'Don’t mix them on the same car', 'They grip and steer differently, so a mix can make the car handle badly.',
       [['Radials go only on the front', 'The rule is don’t mix them at all.'], ['Bias-ply tires can’t be rotated', 'Rotation isn’t the rule here.'], ['Mix them for better grip', 'Mixing them is unsafe.']]],
     ['How are most steel wheels made?', 'Stamped steel pieces welded together', 'Steel wheels are pressed (stamped) into shape and welded.',
-      [['Cast from melted aluminum', 'That is how many alloy wheels are made.'], ['Molded from carbon fiber', 'Only rare, very expensive wheels.'], ['Cut by machine from one solid block of steel', 'Too costly for regular wheels.']]],
-    ['A sidewall says MAX PRESS 51 PSI. What does that mean?', 'The most air allowed; max load is rated there', 'The tire can carry its maximum load at that pressure. Fill to the door sticker instead.',
-      [['The pressure to fill it to every day', 'Fill to the door sticker, not the sidewall.'], ['It will go flat if the air ever drops below 51 psi', 'Most tires run well below their max.'], ['Its top speed is 51 mph', 'Speed is the letter in the size.']]],
+      [['Cast from melted aluminum', 'That is how many alloy wheels are made.'], ['Molded from carbon fiber', 'Only rare, very expensive wheels.'], ['Printed in one piece on a 3D printer', 'Not how regular car wheels are made.']]],
+    ['A sidewall says MAX PRESS 51 PSI. What does that mean?', 'The most air to put in it, checked cold', 'It is the maximum cold pressure, and the tire can carry its maximum load there. Fill to the door sticker instead.',
+      [['The pressure to fill it to on every drive', 'Fill to the door sticker, not the sidewall.'], ['The tire itself weighs about 51 pounds', 'PSI is pressure, not weight.'], ['It was made in week 51 of the year', 'The week and year are in the DOT code.']]],
     ['What does the safety bead (safety hump) on a rim do?', 'Keeps a flat tire’s bead from slipping off', 'It holds the bead on its seat so it doesn’t fall into the dropped center when the tire goes flat.',
-      [['Holds the wheel on the car if the lug nuts loosen', 'Lug nuts hold the wheel on.'], ['Balances the wheel', 'Wheel weights do that.'], ['Helps the tire come off easily', 'It does the opposite: it holds the bead in place.']]]
+      [['Holds the wheel on the car if the lug nuts loosen', 'Lug nuts hold the wheel on.'], ['Balances the wheel', 'Wheel weights do that.'], ['Lets air out when the tire gets too hot', 'Tires have no vent like that. It holds the bead in place.']]]
   ]
 });
 
@@ -721,7 +721,7 @@ CC.sorts = [
     ['Cupped / scalloped dips around the tire', 3, 'The tire bounces: worn shocks or out of balance.']] },
   { id: 'brakefluid', unit: 'brakes', title: 'Brake fluids', bins: ['DOT 3', 'DOT 4', 'DOT 5'], items: [
     ['Most common; most makers call for it', 0, 'DOT 3 is the standard.'], ['Glycol, soaks up water, lowest boiling point of the three', 0, 'DOT 3.'],
-    ['Glycol with a higher boiling point', 1, 'DOT 4 adds boiling resistance.'], ['Can mix with DOT 3 but the boiling point drops', 1, 'DOT 4.'],
+    ['Glycol with a higher boiling point', 1, 'DOT 4 adds boiling resistance.'], ['Mixes with DOT 3 (the mix boils lower than pure DOT 4)', 1, 'DOT 4.'],
     ['Silicone-based', 2, 'DOT 5 = silicone.'], ['Does NOT absorb water', 2, 'DOT 5 is not hygroscopic.'], ['Never mix with the others', 2, 'DOT 5 doesn’t mix.']] },
   { id: 'calipers', unit: 'brakes', title: 'Fixed or floating caliper?', bins: ['Fixed caliper', 'Floating / sliding caliper'], items: [
     ['Pistons on both sides of the rotor', 0, 'Fixed.'], ['Bolted solid; doesn’t move', 0, 'Fixed.'], ['Common on performance cars', 0, 'Fixed is stronger and more even.'],
@@ -744,7 +744,7 @@ CC.more.brakes = [
   { tf: 'Brakes stop a car by turning heat energy into kinetic energy.', a: false, fix: 'Backward: brakes turn kinetic energy (motion) INTO heat.', why: 'Friction changes the energy of motion into heat.' },
   { tf: 'Disc brakes use shoes, and drum brakes use pads.', a: false, fix: 'Swapped: disc brakes use PADS, and drum brakes use SHOES.', why: 'Pads squeeze a rotor. Curved shoes push out against a drum.' },
   { tf: 'The rear brakes do about 80% of the stopping, so the rear brakes are almost always disc brakes.', a: false, fix: 'Wrong end: the FRONT brakes do about 80% of the stopping.', why: 'Weight shifts forward when you stop, so the fronts are almost always disc. The rears do about 20%.' },
-  { tf: 'DOT 3 and DOT 4 brake fluid can be mixed, but the boiling point drops.', a: true, why: 'DOT 5 is the one that never mixes with the others.' },
+  { tf: 'DOT 3 and DOT 4 brake fluid can be mixed, but the mix boils at a lower temperature than pure DOT 4.', a: true, why: 'Both are glycol, so they mix. DOT 5 (silicone) is the one that never mixes with the others.' },
   { tf: 'DOT 5 brake fluid is glycol-based, soaks up water, and mixes fine with DOT 3.', a: false, fix: 'Three wrong parts: DOT 5 is SILICONE, does NOT soak up water, and must NEVER be mixed with the others.', why: 'DOT 3 and DOT 4 are the glycol fluids that soak up water.' },
   { tf: 'Brake lines are flexible rubber, and brake hoses are rigid steel tubes.', a: false, fix: 'Swapped: brake LINES are rigid steel tubes, and brake HOSES are flexible rubber.', why: 'The hoses are at each wheel so the wheel can move and steer.' },
   { tf: 'A fixed caliper has pistons on both sides of the rotor and does not move.', a: true, why: 'A floating (sliding) caliper has piston(s) on the inside only and slides on pins.' },
@@ -768,15 +768,15 @@ CC.more.brakes = [
   { multi: 'Which are true about DOT 3 brake fluid? Mark all that apply.', opts: [
     ['It is glycol-based', 1, 'DOT 3, 4, and 5.1 are glycol.'],
     ['It soaks up water from the air', 1, 'That is called hygroscopic.'],
-    ['Most carmakers call for it', 1, 'It is the most common one.'],
+    ['It must never be mixed with DOT 5', 1, 'DOT 5 is silicone and mixes with nothing else.'],
     ['It is silicone-based', 0, 'DOT 5 is the silicone one.'],
     ['It is safe to spill on paint', 0, 'Brake fluid eats paint. Wipe spills right away.']],
-    why: 'DOT 3: glycol, hygroscopic, most common. It mixes with DOT 4, never with DOT 5.' }
+    why: 'DOT 3: glycol and hygroscopic. It mixes with DOT 4, never with DOT 5.' }
 ];
 CC.more.tires = [
   { tf: 'In the tire size P215/65R15, the 215 is the tire’s width in millimeters.', a: true, why: 'P = passenger, 65 = aspect ratio, R = radial, 15 = fits a 15-inch wheel.' },
   { tf: 'In the tire size P215/65R15, R stands for rim, and the 15 is the sidewall height.', a: false, fix: 'Two wrong parts: R = RADIAL, and 15 = it fits a 15-INCH WHEEL.', why: 'The sidewall height is the 65: it is 65% of the width.' },
-  { tf: 'Fill your tires to the MAX PRESS number printed on the sidewall.', a: false, fix: 'Wrong number: fill to the pressure on the door jamb sticker.', why: 'MAX PRESS is the most air the tire should ever hold, not what to fill it to.' },
+  { tf: 'Fill your tires to the MAX PRESS number printed on the sidewall.', a: false, fix: 'Wrong number: fill to the pressure on the door jamb sticker.', why: 'MAX PRESS is the most cold air pressure the tire is built for, not what to fill it to.' },
   { tf: 'Check tire pressure when the tires are cold, before you drive.', a: true, why: 'Use the number on the door jamb sticker, checked cold.' },
   { tf: 'A tire worn down the center is under-inflated, and a tire worn on both edges is over-inflated.', a: false, fix: 'Swapped: center wear = OVER-inflated. Both edges worn = UNDER-inflated.', why: 'Too much air bulges the center. Too little lets the edges carry the load.' },
   { tf: 'A nail in the sidewall can be fixed with a plug.', a: false, fix: 'Wrong spot: never repair the sidewall.', why: 'Repairs are for the tread only, for a hole up to 1/4 inch.' },
@@ -793,7 +793,7 @@ CC.more.tires = [
     ['Center worn: alignment', 0, 'Center wear means too much air.']],
     why: 'Center = over, both edges = under, one edge = alignment, cupping = shocks or balance.' },
   { multi: 'Which are jobs that tread does? Mark all that apply.', opts: [
-    ['Gives water a path out from under the tire', 1, 'So the tire doesn’t hydroplane.'],
+    ['Channels water away from under the tire', 1, 'So the tire doesn’t hydroplane.'],
     ['Bites into snow and ice with its edges', 1, 'Siping adds more biting edges.'],
     ['Lets mud and snow clear out of the voids', 1, 'So the tread doesn’t pack full.'],
     ['Tells you the right tire pressure to use', 0, 'The door jamb sticker tells you that.'],
@@ -814,12 +814,12 @@ CC.more.usedcar = [
   { tf: 'A musty smell and mud under the carpet are signs of flood damage.', a: true, why: 'Also watch for water lines and rust in odd places.' },
   { tf: 'When there are more cars for sale than people who want them, prices go up.', a: false, fix: 'Wrong direction: more cars than buyers means prices go DOWN.', why: 'More buyers than cars means prices go up. That is supply and demand.' },
   { tf: 'A private seller usually gives you a warranty, and a dealer sells everything as is.', a: false, fix: 'Swapped: a dealer sometimes offers a warranty or certified pre-owned. A private seller usually sells as is.', why: 'Private sellers are often cheaper and know the car’s history better.' },
-  { tf: 'Running the VIN through a vehicle history report shows accidents, owners, title, and mileage.', a: true, why: 'Do it before you buy, along with a mechanic’s pre-purchase inspection.' },
+  { tf: 'A vehicle history report run on the VIN can show reported accidents, past owners, title problems, and mileage readings.', a: true, why: 'It only shows what was reported, so also get a mechanic’s pre-purchase inspection.' },
   { tf: 'A seller who won’t let a mechanic look at the car is a good sign.', a: false, fix: 'Wrong meaning: that is a red flag.', why: 'A seller with nothing to hide welcomes an inspection.' },
   { multi: 'Which are red flags when you buy a used car? Mark all that apply.', opts: [
     ['The title isn’t in the seller’s name', 1, 'Ask why before you go on.'],
     ['Paint that doesn’t quite match', 1, 'A sign of a past accident.'],
-    ['Milky oil under the oil cap', 1, 'Coolant may be getting into the oil.'],
+    ['Milky, light-brown oil on the dipstick', 1, 'Coolant may be getting into the oil.'],
     ['A full set of maintenance records', 0, 'That is a good sign.'],
     ['The seller welcomes an inspection', 0, 'That is a good sign.']],
     why: 'Red flags: title problems, accident signs, flood signs, warning lights, smoke, milky oil, and mileage that doesn’t add up.' },
