@@ -662,6 +662,7 @@
     function pick(p) {
       sel = p; var e = parts[p];
       info.innerHTML = '<b>' + esc(cap(e[0])) + '</b> ' + sayBtn(e[0] + '. ' + e[1]) + '<div>' + esc(cap(e[1])) + '.</div>' +
+        (dia === 'body' && MUS[p].slides ? '<div class="small">📎 Labeled on the class slides (not on the main muscle list).</div>' : '') +
         (dia === 'body' && MUS[p].o ? '<div class="small">📌 Origin: ' + esc(MUS[p].o) + ' · Insertion: ' + esc(MUS[p].i) + '</div>' : '') +
         (dia === 'body' && MUS[p].anti ? '<div class="small">Antagonist: ' + esc(MUS[p].anti) + '</div>' : '');
       draw(curT);
@@ -708,7 +709,7 @@
         AN.regions.forEach(function (r) {
           h += '<table class="sheet gtab"><tr><th colspan="3">' + r[2] + ' ' + esc(r[1]) + '</th></tr>' + r[3].map(function (id) {
             var m = MUS[id];
-            return '<tr><td><b>' + esc(m.name) + '</b>' + (m.o ? ' ★' : '') + (m.deep ? ' <span class="small">(deep)</span>' : '') + '</td><td>' + esc(m.where) + '</td><td>' + esc(cap(m.does)) + '.' + (m.o ? '<div class="small">Origin: ' + esc(m.o) + ' · Insertion: ' + esc(m.i) + '</div>' : '') + (m.anti ? '<div class="small">Antagonist: ' + esc(m.anti) + '</div>' : '') + '</td></tr>';
+            return '<tr><td><b>' + esc(m.name) + '</b>' + (m.o ? ' ★' : '') + (m.deep ? ' <span class="small">(deep)</span>' : '') + (m.slides ? ' <span class="small">(on the slides)</span>' : '') + '</td><td>' + esc(m.where) + '</td><td>' + esc(cap(m.does)) + '.' + (m.o ? '<div class="small">Origin: ' + esc(m.o) + ' · Insertion: ' + esc(m.i) + '</div>' : '') + (m.anti ? '<div class="small">Antagonist: ' + esc(m.anti) + '</div>' : '') + '</td></tr>';
           }).join('') + '</table>';
         });
         h += '<div class="gsub">Movement words</div><table class="sheet gtab">' + AN.moves.map(function (m) { return '<tr><td><b>' + esc(m[0]) + '</b></td><td>' + esc(m[1]) + '</td></tr>'; }).join('') + '</table>';
@@ -844,7 +845,7 @@
     var h = '<div class="card"><h2>' + r[2] + ' ' + esc(r[1]) + '</h2><div class="regrow"><div class="regpics">' + vs.map(function (v) { return '<div><div class="small" style="text-align:center">' + (v === 'f' ? 'Front' : 'Back') + '</div><div class="diawrap bodyw" data-v="' + v + '">' + diagram('body-' + v, { labels: false }) + '</div></div>'; }).join('') + '</div><div>' +
       ms.map(function (m) {
         var t = cap(m.name) + '. ' + m.where + '. It ' + m.does + '.' + (m.o ? ' Origin: ' + m.o + '. Insertion: ' + m.i + '.' : '');
-        return '<div class="mcard" data-p="' + m.id + '"><div class="mname">' + esc(m.name) + (m.deep ? ' <span class="lt">deep</span>' : '') + (m.o ? ' <span class="lt">★</span>' : '') + ' ' + sayBtn(t) + '</div><div class="small">' + esc(m.where) + '</div><div>It ' + esc(m.does) + '.</div>' +
+        return '<div class="mcard" data-p="' + m.id + '"><div class="mname">' + esc(m.name) + (m.deep ? ' <span class="lt">deep</span>' : '') + (m.slides ? ' <span class="lt">on the slides</span>' : '') + (m.o ? ' <span class="lt">★</span>' : '') + ' ' + sayBtn(t) + '</div><div class="small">' + esc(m.where) + '</div><div>It ' + esc(m.does) + '.</div>' +
           (m.o ? '<div class="small">📌 Origin: ' + esc(m.o) + ' · Insertion: ' + esc(m.i) + '</div>' : '') + (m.anti ? '<div class="small">Antagonist: ' + esc(m.anti) + '</div>' : '') + '</div>';
       }).join('') + '</div></div><div class="actions"><button class="btn primary" id="go">🎯 Practice this group</button><a class="btn ghost" href="#regions">All regions</a></div></div>';
     page(['#regions', 'Body regions'], h);
