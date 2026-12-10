@@ -351,62 +351,63 @@ h2{margin:0;font-size:20px}
 <body>
 <header><a href="#/"><img class="hdrlogo" src="img/chem.png?v=3" alt=""><span><h1>Chemistry Practice</h1><span class="sub">Step-by-step help for Chem Prep</span></span></a><button class="ptbtn glbtn" id="glBtn"><b>📖</b><span>Glossary</span></button><button class="ptbtn" id="ptBtn"><b>🧪</b><span>Periodic Table</span></button></header>
 <main id="stage"></main>
-<script src="core.js?v=104"></script>
-<script src="balance.js?v=104"></script>
-<script src="isotope.js?v=104"></script>
-<script src="names.js?v=104"></script>
-<script src="matter.js?v=104"></script>
-<script src="density.js?v=104"></script>
-<script src="ptable.js?v=104"></script>
-<script src="physchem.js?v=104"></script>
-<script src="ionmaker.js?v=104"></script>
-<script src="trends.js?v=104"></script>
-<script src="bonds.js?v=104"></script>
-<script src="lewis.js?v=104"></script>
-<script src="separate.js?v=104"></script>
-<script src="classify.js?v=104"></script>
-<script src="polarity.js?v=104"></script>
-<script src="imf.js?v=104"></script>
-<script src="rxtypes.js?v=104"></script>
-<script src="predict.js?v=104"></script>
-<script src="moles.js?v=104"></script>
-<script src="solbasics.js?v=104"></script>
-<script src="solcurves.js?v=104"></script>
-<script src="stoich.js?v=104"></script>
-<script src="acids.js?v=104"></script>
-<script src="ph.js?v=104"></script>
-<script src="gases.js?v=104"></script>
-<script src="econfig.js?v=104"></script>
-<script src="coulomb.js?v=104"></script>
-<script src="avgmass.js?v=104"></script>
-<script src="eqbasics.js?v=104"></script>
-<script src="heat.js?v=104"></script>
-<script src="heatcurve.js?v=104"></script>
-<script src="nuclear.js?v=104"></script>
-<script src="calorimetry.js?v=104"></script>
-<script src="states.js?v=104"></script>
-<script src="review.js?v=104"></script>
-<script src="gaslab.js?v=104"></script>
-<script src="heatlab.js?v=104"></script>
-<script src="halflab.js?v=104"></script>
-<script src="chainlab.js?v=104"></script>
-<script src="calorlab.js?v=104"></script>
-<script src="ionlab.js?v=104"></script>
-<script src="sweeplab.js?v=104"></script>
-<script src="seplab.js?v=104"></script>
-<script src="mollab.js?v=104"></script>
-<script src="xtallab.js?v=104"></script>
-<script src="words.js?v=104"></script>
-<script src="glossary.js?v=104"></script>
-<script src="polycards.js?v=104"></script>
-<script src="ionbuild.js?v=104"></script>
-<script src="cards.js?v=104"></script>
+<script src="core.js?v=105"></script>
+<script src="balance.js?v=105"></script>
+<script src="isotope.js?v=105"></script>
+<script src="names.js?v=105"></script>
+<script src="matter.js?v=105"></script>
+<script src="density.js?v=105"></script>
+<script src="ptable.js?v=105"></script>
+<script src="physchem.js?v=105"></script>
+<script src="ionmaker.js?v=105"></script>
+<script src="trends.js?v=105"></script>
+<script src="bonds.js?v=105"></script>
+<script src="lewis.js?v=105"></script>
+<script src="separate.js?v=105"></script>
+<script src="classify.js?v=105"></script>
+<script src="polarity.js?v=105"></script>
+<script src="imf.js?v=105"></script>
+<script src="rxtypes.js?v=105"></script>
+<script src="predict.js?v=105"></script>
+<script src="moles.js?v=105"></script>
+<script src="solbasics.js?v=105"></script>
+<script src="solcurves.js?v=105"></script>
+<script src="stoich.js?v=105"></script>
+<script src="acids.js?v=105"></script>
+<script src="ph.js?v=105"></script>
+<script src="gases.js?v=105"></script>
+<script src="econfig.js?v=105"></script>
+<script src="coulomb.js?v=105"></script>
+<script src="avgmass.js?v=105"></script>
+<script src="eqbasics.js?v=105"></script>
+<script src="heat.js?v=105"></script>
+<script src="heatcurve.js?v=105"></script>
+<script src="nuclear.js?v=105"></script>
+<script src="calorimetry.js?v=105"></script>
+<script src="states.js?v=105"></script>
+<script src="review.js?v=105"></script>
+<script src="gaslab.js?v=105"></script>
+<script src="heatlab.js?v=105"></script>
+<script src="halflab.js?v=105"></script>
+<script src="chainlab.js?v=105"></script>
+<script src="calorlab.js?v=105"></script>
+<script src="ionlab.js?v=105"></script>
+<script src="sweeplab.js?v=105"></script>
+<script src="seplab.js?v=105"></script>
+<script src="mollab.js?v=105"></script>
+<script src="xtallab.js?v=105"></script>
+<script src="reactlab.js?v=105"></script>
+<script src="words.js?v=105"></script>
+<script src="glossary.js?v=105"></script>
+<script src="polycards.js?v=105"></script>
+<script src="ionbuild.js?v=105"></script>
+<script src="cards.js?v=105"></script>
 
 <script>
 (function () {
   'use strict';
   var C = window.Chem, stage = document.getElementById('stage');
-  var A = { heat: C.ACT_HEAT, hcurve: C.ACT_HCURVE, nuclear: C.ACT_NUCLEAR, calor: C.ACT_CALOR, states: C.ACT_STATES, gaslab: C.LAB_GAS, heatlab: C.LAB_HEAT, halflab: C.LAB_HALF, chainlab: C.LAB_CHAIN, calorlab: C.LAB_CALOR, ionlab: C.LAB_ION, sweeplab: C.LAB_SWEEP, seplab: C.LAB_SEP, mollab: C.LAB_MOL, xtallab: C.LAB_XTAL, eqbasics: C.ACT_EQBASICS, isotope: C.ACT_ISOTOPE, names: C.ACT_NAMES, matter: C.ACT_MATTER, density: C.ACT_DENSITY, physchem: C.ACT_PHYSCHEM, ionmaker: C.ACT_IONMAKER, trends: C.ACT_TRENDS, bonds: C.ACT_BONDS, lewis: C.ACT_LEWIS, separate: C.ACT_SEPARATE, classify: C.ACT_CLASSIFY, polarity: C.ACT_POLARITY, imf: C.ACT_IMF, rxtypes: C.ACT_RXTYPES, predict: C.ACT_PREDICT, moles: C.ACT_MOLES, solbasics: C.ACT_SOLBASICS, solcurves: C.ACT_SOLCURVES, stoich: C.ACT_STOICH, acids: C.ACT_ACIDS, ph: C.ACT_PH, gases: C.ACT_GASES, econfig: C.ACT_ECONFIG, coulomb: C.ACT_COULOMB, avgmass: C.ACT_AVGMASS };
+  var A = { heat: C.ACT_HEAT, hcurve: C.ACT_HCURVE, nuclear: C.ACT_NUCLEAR, calor: C.ACT_CALOR, states: C.ACT_STATES, gaslab: C.LAB_GAS, heatlab: C.LAB_HEAT, halflab: C.LAB_HALF, chainlab: C.LAB_CHAIN, calorlab: C.LAB_CALOR, ionlab: C.LAB_ION, sweeplab: C.LAB_SWEEP, seplab: C.LAB_SEP, mollab: C.LAB_MOL, xtallab: C.LAB_XTAL, reactlab: C.LAB_REACT, eqbasics: C.ACT_EQBASICS, isotope: C.ACT_ISOTOPE, names: C.ACT_NAMES, matter: C.ACT_MATTER, density: C.ACT_DENSITY, physchem: C.ACT_PHYSCHEM, ionmaker: C.ACT_IONMAKER, trends: C.ACT_TRENDS, bonds: C.ACT_BONDS, lewis: C.ACT_LEWIS, separate: C.ACT_SEPARATE, classify: C.ACT_CLASSIFY, polarity: C.ACT_POLARITY, imf: C.ACT_IMF, rxtypes: C.ACT_RXTYPES, predict: C.ACT_PREDICT, moles: C.ACT_MOLES, solbasics: C.ACT_SOLBASICS, solcurves: C.ACT_SOLCURVES, stoich: C.ACT_STOICH, acids: C.ACT_ACIDS, ph: C.ACT_PH, gases: C.ACT_GASES, econfig: C.ACT_ECONFIG, coulomb: C.ACT_COULOMB, avgmass: C.ACT_AVGMASS };
   document.getElementById('ptBtn').onclick = function () { C.ptOpen(); };
   document.getElementById('glBtn').onclick = function () { C.glOpen(); };
   var PT = { title: 'Periodic Table', icon: '🗂️', open: true };
@@ -422,6 +423,7 @@ h2{margin:0;font-size:20px}
     elcards: ['Flashcards: symbol on the front, name on the back (or flip it)', 'Start with the first 20, then add the common metals', 'Tips for the tricky Latin ones: Na, K, Fe, Cu, Ag, Au, Hg, Pb, Sn'],
     labcards: ['Flashcards with a drawing of each piece of equipment', 'Learn the name and what it is used for', 'Practice the heating tools or the glassware on their own'],
     hcurve: ['Sloped part or flat part? Pick Q = m·c·ΔT or Q = m·H', 'Choose c<sub>s</sub>, c<sub>L</sub>, c<sub>g</sub>, H<sub>fus</sub> or H<sub>vap</sub> from the data box', 'Multi-step: one Q for each part, then add', 'In calories, like class'],
+    reactlab: ['Put whole molecules in a reactor and press React', 'Watch bonds break and atoms regroup into products', 'See which atoms are left over when it is not balanced', 'Find the balanced equation by building it'],
     xtallab: ['Put + and − ions on a charge seesaw until it balances', 'Turn the balanced ratio into the formula (smallest ratio, parentheses)', 'Get the name of the compound', 'Grow a slice of the crystal from your formula'],
     mollab: ['Pick a center atom and drag atoms onto its single electrons', 'Watch each bond form as a shared pair', 'See the 3D shape grow, and turn it with your finger', 'Find out if your molecule is polar, with arrows that show the pull'],
     seplab: ['Pull real mixtures apart with a magnet, water, a filter, a flame or a still', 'Watch each tool work: dissolving, dripping, boiling, steam', 'Find out why the order matters', 'See what happens when you boil away the water you wanted'],
@@ -476,7 +478,7 @@ h2{margin:0;font-size:20px}
     { sem: 2, n: 5, img: 'img/u1.png?v=3', name: 'Matter & Changes', t: 'Classify matter, separate mixtures, physical and chemical changes', acts: [['matter', ''], ['separate', ''], ['seplab', 'hands-on lab'], ['physchem', '']], soon: [] },
     { sem: 2, n: 6, img: 'img/u3.png?v=3', name: 'Covalent Compounds', t: 'Naming, bond polarity, Lewis dot structures, shapes, intermolecular forces', acts: [['names', 'covalent'], ['polarity', '(⚡ more)'], ['lewis', '(⚡ 5–6 groups)'], ['mollab', 'hands-on lab'], ['imf', '(⚡ more)']], soon: [] },
     { sem: 2, n: 7, img: 'img/u11.png?v=1', name: 'Ionic & Metallic Bonding', t: 'Ionic formulas and names, properties of each bond type', acts: [['names', 'ionic'], ['bonds', ''], ['xtallab', 'hands-on lab'], ['coulomb', '⚡', 1]], soon: [] },
-    { sem: 2, n: 8, img: 'img/u5.png?v=3', name: 'Chemical Reactions', t: 'Types of reactions, predicting products, balancing', acts: [['eqbasics', ''], ['rxtypes', ''], ['predict', '(⚡ more)'], ['balance', '']], soon: [] },
+    { sem: 2, n: 8, img: 'img/u5.png?v=3', name: 'Chemical Reactions', t: 'Types of reactions, predicting products, balancing', acts: [['eqbasics', ''], ['rxtypes', ''], ['predict', '(⚡ more)'], ['balance', ''], ['reactlab', 'hands-on lab']], soon: [] },
     { sem: 2, n: 9, img: 'img/u6.png?v=4', name: 'Solutions & Moles', t: 'Solubility, molar mass, moles, molarity, dilution', acts: [['solbasics', ''], ['solcurves', ''], ['moles', '(⚡ more)']], soon: [] },
     { sem: 2, n: 10, img: 'img/u7.png?v=3', name: 'Stoichiometry', t: 'Mole ratios, grams to grams, percent yield, heat and energy', acts: [['stoich', '(⚡ more)'], ['heat', 'energy diagrams']], soon: [] },
     { sem: 2, n: 11, img: 'img/u8.png?v=3', name: 'Acids & Bases', t: 'Properties, strong and weak, pH and pOH, neutralization', acts: [['acids', '(⚡ more)'], ['ph', '']], soon: [] }];
