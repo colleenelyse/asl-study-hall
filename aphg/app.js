@@ -1,9 +1,9 @@
 /* asl.cool/aphg — engine (AP Human Geography review; started from the AP Micro engine 2026-12-10) */
 (function () {
   var app = document.getElementById('app');
-  HG.labs = HG.labs || {}; HG.labOrder = HG.labOrder || [];
+  HG.labs = HG.labs || {}; HG.labOrder = HG.labOrder || []; HG.drill = HG.drill || {}; HG.drillOrder = HG.drillOrder || [];
   var KEY = 'aslcool-aphg-v1';
-  var store = { best: {}, bank: {}, cards: {}, frq: {}, tally: {}, seen: {} };
+  var store = { best: {}, bank: {}, cards: {}, frq: {}, tally: {}, seen: {}, daily: {} };
   try { var sv = JSON.parse(localStorage.getItem(KEY)); if (sv) for (var k in store) if (sv[k]) store[k] = sv[k]; } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
 
@@ -121,11 +121,12 @@
       var it = items[i];
       page(o.back, '<div class="card">' + head() + '<div>' + (it.t ? '<span class="tag">Unit ' + it.u + ' · ' + esc(it.t) + '</span>' : '') + (it.lvl === 2 ? '<span class="tag hard">AP level</span>' : '') + '</div><div id="q"></div><div class="actions" id="nx"></div></div>');
       if (o.minutes) tick();
-      mc(document.getElementById('q'), it, function (ok, c) {
+      (it.render || mc)(document.getElementById('q'), it, function (ok, c) {
         if (ok) right++;
         log.push({ it: it, ok: ok, picked: c });
-        if (ok) delete store.bank[it.key]; else store.bank[it.key] = (store.bank[it.key] || 0) + 1;
-        store.seen[it.key] = 1; save();
+        if (it.key) { if (ok) delete store.bank[it.key]; else store.bank[it.key] = (store.bank[it.key] || 0) + 1; store.seen[it.key] = 1; }
+        if (it.skill) tally('sk-' + it.skill, ok);
+        save();
         var last = i === items.length - 1;
         if (o.test) { if (last) finish(); else { i++; show(); } return; }
         document.getElementById('nx').innerHTML = '<button class="btn primary" id="go">' + (last ? 'See my score →' : 'Next →') + '</button>';
@@ -145,10 +146,11 @@
         (units.length > 1 ? '<div style="text-align:left;max-width:520px;margin:10px auto">' + units.map(function (u) { var b = byU[u], p = b[0] / b[1] * 100; return '<div class="prow"><span>' + UNITS[u].emoji + ' Unit ' + u + '</span><span>' + b[0] + '/' + b[1] + '</span></div><div class="pbar" style="--uc:' + UNITS[u].color + '"><i style="width:' + p + '%"></i></div>'; }).join('') + '</div>' : '') +
         '<div class="actions" style="justify-content:center"><button class="btn primary" id="again">Try again</button><a class="btn" href="' + o.back[0] + '">Back</a>' + (Object.keys(store.bank).length ? '<a class="btn" href="#review">Review my mistakes</a>' : '') + '</div></div>' +
         (misses.length ? '<div class="card missed"><h3 class="ch">What you missed</h3>' + misses.map(function (l) {
-          var r = l.it.ch.filter(function (x) { return x.ok; })[0];
-          return '<div class="mrow"><div class="mq">' + l.it.q + '</div>' + ((l.it.s || l.it.g) ? '<div class="gwrap small-g">' + HG.g(l.it.s || l.it.g) + '</div>' : '') + '<div class="mw">You picked: ' + l.picked.t + '. ' + l.picked.why + '</div><div class="ma">✅ ' + r.t + '</div><div class="mw">' + r.why + ' ' + sayBtn(r.why) + '</div></div>';
+          var r = l.it.ch.filter(function (x) { return x.ok; })[0] || { t: '', why: '' };
+          return '<div class="mrow"><div class="mq">' + (l.it.mq || l.it.q) + '</div>' + ((l.it.s || l.it.g) ? '<div class="gwrap small-g">' + HG.g(l.it.s || l.it.g) + '</div>' : '') + '<div class="mw">You picked: ' + l.picked.t + '. ' + l.picked.why + '</div><div class="ma">✅ ' + r.t + '</div><div class="mw">' + r.why + ' ' + sayBtn(r.why) + '</div></div>';
         }).join('') + '</div>' : ''));
       if (score >= 90) confetti();
+      if (o.onFinish) o.onFinish(score);
       document.getElementById('again').onclick = function () { o.items = o.remake ? o.remake() : shuffle(items); runQuiz(o); };
     }
     show();
@@ -157,18 +159,22 @@
 
   /* ---------- picking questions ---------- */
   function pickN(list, n) { return shuffle(list).slice(0, n); }
-  function weighted(n) {
-    var avail = ALL.filter(ready), tot = 0; avail.forEach(function (u) { tot += UNITS[u].wt; });
+  /* Semester 1 final (her class, Dec 16-18, 2026): 60 MC over Units 1-4, Unit 4 only what was taught (study guide terms). */
+  var SEM1 = { units: [1, 2, 3, 4], wt: { 1: 22, 2: 28, 3: 30, 4: 20 }, u4topics: ['4.1', '4.2', '4.3', '4.4', '4.5', '4.6', '4.7'], dates: 'December 16–18' };
+  HG.SEM1 = SEM1;
+  function inScope(u, x, scope) { return scope !== 'sem1' || u !== 4 || SEM1.u4topics.indexOf(x.t) >= 0; }
+  function weighted(n, scope) {
+    var avail = (scope === 'sem1' ? SEM1.units : ALL).filter(ready), W = function (u) { return scope === 'sem1' ? SEM1.wt[u] : UNITS[u].wt; }, tot = 0;
+    avail.forEach(function (u) { tot += W(u); });
     var counts = {}, sum = 0;
-    avail.forEach(function (u) { counts[u] = Math.floor(n * UNITS[u].wt / tot); sum += counts[u]; });
-    var rems = avail.slice().sort(function (a, b) { return (n * UNITS[b].wt / tot % 1) - (n * UNITS[a].wt / tot % 1); });
+    avail.forEach(function (u) { counts[u] = Math.floor(n * W(u) / tot); sum += counts[u]; });
+    var rems = avail.slice().sort(function (a, b) { return (n * W(b) / tot % 1) - (n * W(a) / tot % 1); });
     for (var k = 0; sum < n; k++, sum++) counts[rems[k % rems.length]]++;
     var out = [];
     avail.forEach(function (u) {
-      var all = unitItems(u), lv2 = shuffle(all.filter(function (x) { return x.lvl === 2; })), lv1 = shuffle(all.filter(function (x) { return x.lvl !== 2; }));
+      var all = unitItems(u, function (x) { return inScope(u, x, scope); }), lv2 = shuffle(all.filter(function (x) { return x.lvl === 2; })), lv1 = shuffle(all.filter(function (x) { return x.lvl !== 2; }));
       var want = counts[u], h = Math.min(lv2.length, Math.ceil(want * 0.5));
       out = out.concat(lv2.slice(0, h), lv1.slice(0, want - h));
-      if (out.length < 0) return;
     });
     return out; // in unit order, like a real exam that moves through topics
   }
@@ -176,30 +182,34 @@
   /* ---------- pages ---------- */
   function unitBest(u) { var b = [store.best['u' + u], store.best['u' + u + 'h']].filter(function (x) { return x != null; }); return b.length ? Math.max.apply(null, b) : null; }
   function nextStep() {
-    for (var u = 1; u <= 7; u++) if (ready(u) && unitBest(u) == null) return ['#u/' + u, UNITS[u].emoji, 'Start Unit ' + u + ': ' + UNITS[u].name, 'Read the notes, then take the quick quiz.'];
+    for (var u = 1; u <= 4; u++) if (ready(u) && unitBest(u) == null) return ['#u/' + u, UNITS[u].emoji, 'Start Unit ' + u + ': ' + UNITS[u].name, 'Read the notes, then take the quick quiz.'];
     var bank = Object.keys(store.bank).length;
     if (bank >= 5) return ['#review', '🔁', 'Review your ' + bank + ' saved mistakes', 'Get them right once and they leave the list.'];
-    var low = null; for (var v = 1; v <= 7; v++) if (ready(v) && unitBest(v) < 80 && (!low || unitBest(v) < unitBest(low))) low = v;
+    var low = null; for (var v = 1; v <= 4; v++) if (ready(v) && unitBest(v) < 80 && (!low || unitBest(v) < unitBest(low))) low = v;
     if (low) return ['#u/' + low, UNITS[low].emoji, 'Bring Unit ' + low + ' up to 80%', 'Your best so far: ' + unitBest(low) + '%. Try the quiz again.'];
-    if (store.best.final == null) return ['#final', '🎓', 'Take a practice final', 'All 7 units, weighted like the AP exam.'];
+    if (store.best.sem1 == null) return ['#final/sem1', '🎓', 'Take the Semester 1 practice final', 'Units 1 to 4, built like your class final.'];
     if (!Object.keys(store.frq).length) return ['#frq', '✍️', 'Try a free-response question', 'Write your answer on paper, then check it.'];
-    return ['#final', '🎓', 'Beat your practice final score (' + store.best.final + '%)', 'Mix it up: try the AP-length test with the timer.'];
+    return ['#final/sem1', '🎓', 'Beat your practice final score (' + store.best.sem1 + '%)', 'Try test mode with the timer: 60 questions in 60 minutes.'];
   }
   function home() {
     var ns = nextStep();
-    var tiles = ALL.map(function (u) {
+    var tile = function (u) {
       var m = UNITS[u], b = unitBest(u);
       return '<a class="utile" href="#u/' + u + '" style="--uc:' + m.color + '"><div class="uicon"><span class="un">' + u + '</span>' + m.emoji + '</div><h3>' + m.name + '</h3><div class="ut">' + m.w + ' of the AP exam</div>' + (b != null ? '<div class="best">Best: ' + b + '%</div>' : ready(u) ? '' : '<div class="ut">Coming soon</div>') + '</a>';
-    }).join('');
+    };
+    var tiles = [1, 2, 3, 4].map(tile).join(''), tiles2 = [5, 6, 7].map(tile).join('');
     var bank = Object.keys(store.bank).length;
     page(null,
-      '<div class="card hero"><h2>Get ready for the final 🎓</h2><p class="lead">All 7 units of AP Human Geography. Read the notes, study the models, practice, and then take a practice final. Every wrong answer tells you why. ' + sayBtn('Get ready for the final. All 7 units of AP Human Geography. Read the notes, study the models, practice, and then take a practice final. Every wrong answer tells you why.') + '</p></div>' +
+      (function () { var t = 'Your Semester 1 final is ' + SEM1.dates + ': 60 multiple-choice questions in 60 minutes over Units 1 to 4 (only the Unit 4 terms on your study guide). Read the notes, learn your study guide terms, practice, and then take the practice final. Every wrong answer tells you why.';
+        return '<div class="card hero"><h2>Get ready for the Semester 1 final 🎓</h2><p class="lead">' + t + ' ' + sayBtn(t) + '</p><div class="actions"><a class="btn primary" href="#final/sem1">📝 Semester 1 practice final</a>' + ((HG.SG || []).length ? '<a class="btn" href="#sg">📋 Final study guide terms</a>' : '') + '</div></div>'; })() +
       '<a class="review" href="' + ns[0] + '"><span class="big">' + ns[1] + '</span><span><small>▶ Do this next</small><b>' + esc(ns[2]) + '</b>' + esc(ns[3]) + '</span></a>' +
+      ((store.daily || {}).d === today() ? '<div class="card" style="padding:12px 16px">✅ Daily 10 done today. 🔥 ' + streak() + '-day streak. <a href="#daily">Do another</a></div>'
+        : '<a class="review" href="#daily" style="background:linear-gradient(135deg,#1f8a5b,#2f8fd6)"><span class="big">📅</span><span><small>' + (streak() ? '🔥 ' + streak() + '-day streak' : 'Start a streak') + '</small><b>Daily 10</b>10 quick questions aimed at your weak spots and saved mistakes.</span></a>') +
       '<div class="sem">Final exam review</div>' +
       '<div class="card"><div class="actions" style="margin-top:0">' +
-      '<a class="btn primary" href="#final">🎓 Practice final</a><a class="btn" href="#frq">✍️ Free-response practice</a><a class="btn" href="#graphs">🗺️ Models and diagrams</a><a class="btn" href="#sheet">📄 Cheat sheet</a>' +
+      '<a class="btn primary" href="#final/sem1">🎓 Practice final</a>' + ((HG.SG || []).length ? '<a class="btn" href="#sg">📋 Study guide terms</a>' : '') + (HG.drillOrder.length ? '<a class="btn" href="#drills">⚡ Drills</a>' : '') + (HG.labOrder.length ? '<a class="btn" href="#labs">🧪 Labs</a>' : '') + '<a class="btn" href="#frq">✍️ Free-response practice</a><a class="btn" href="#graphs">🗺️ Models and diagrams</a><a class="btn" href="#sheet">📄 Cheat sheet</a>' +
       '<a class="btn" href="#cards/all">🃏 All flashcards</a><a class="btn" href="#review">🔁 Review my mistakes' + (bank ? ' (' + bank + ')' : '') + '</a><a class="btn" href="#progress">📊 My progress</a></div></div>' +
-      '<div class="sem">Units</div><div class="utiles">' + tiles + '</div>' +
+      '<div class="sem">Semester 1 units (on your final)</div><div class="utiles">' + tiles + '</div><div class="sem">Semester 2 units (spring)</div><div class="utiles">' + tiles2 + '</div>' +
       (HG.labOrder.length ? '<div class="sem">Hands-on labs</div><div class="card"><div class="quick">' + HG.labOrder.map(function (id) { var l = HG.labs[id]; return '<a class="qk" href="#lab/' + id + '">' + l.icon + ' ' + l.name + '</a>'; }).join('') + '</div></div>' : ''));
   }
 
@@ -222,8 +232,10 @@
       act('#quiz/' + u, '❓', 'Quick quiz', '10 questions from the whole unit', store.best['u' + u]) +
       (hard ? act('#quiz/' + u + '/hard', '🔥', 'AP-level challenge', '10 harder questions, like the real exam', store.best['u' + u + 'h']) : '') +
       act('#cards/' + u, '🃏', 'Flashcards', d.cards.length + ' cards') +
+      ((HG.SG || []).some(function (x) { return x.u === u; }) ? act('#sg/' + u, '📋', 'Final study guide terms', 'Definition, explanation, example, and relate for every Unit ' + u + ' term on your study guide') : '') +
       (d.frq && d.frq.length ? act('#frq/' + u, '✍️', 'Free-response practice', d.frq.length + ' AP-style questions') : '') +
       '<div class="small" style="margin-top:10px">Practice one topic:</div><div class="chips">' + topics(u).map(function (t) { return '<a class="chipbtn" href="#quiz/' + u + '/t/' + t + '" title="' + esc(topicName(u, t)) + '">' + t + '</a>'; }).join('') + '</div></div>' +
+      (function () { var ds = HG.drillOrder.filter(function (id) { return HG.drill[id].count(u); }); return ds.length ? '<div class="card"><h3 class="ch">⚡ Drills</h3>' + ds.map(function (id) { var dd = HG.drill[id]; return act('#drill/' + id + '/' + u, dd.icon, dd.name, dd.blurb, store.best['d-' + id + u]); }).join('') + '</div>' : ''; })() +
       (labs.length ? '<div class="card"><h3 class="ch">🧪 Labs</h3>' + labs.map(function (id) { var l = HG.labs[id]; return act('#lab/' + id, l.icon, l.name, l.blurb); }).join('') + '</div>' : '') +
       (gr.length ? '<div class="card"><h3 class="ch">🗺️ Models to know</h3><div class="chips">' + gr.map(function (g) { return '<a class="chipbtn" href="#graph/' + g + '">' + HG.graphNames[g] + '</a>'; }).join('') + '</div></div>' : '') +
       '</div></div>');
@@ -236,22 +248,68 @@
     runQuiz({ title: 'Unit ' + u + ': ' + m.name, key: 'u' + u, back: ['#u/' + u, 'Unit ' + u], remake: function () { return pickN(unitItems(u), 10); }, items: pickN(unitItems(u), 10) });
   }
 
-  function finalPage() {
-    var have = ALL.filter(ready);
-    page(['#', 'Home'], '<div class="card setup"><h2>🎓 Practice final</h2><p class="lead">Questions from every unit, weighted the way the AP exam weights them (Unit 1 counts a little less; Units 2–7 count the same). ' + sayBtn('Questions from every unit, weighted the way the AP exam weights them. Unit 1 counts a little less, and Units 2 through 7 count the same.') + '</p>' +
-      (have.length < 6 ? '<p class="small">Right now this uses Units ' + have.join(', ') + '. The rest are still being written.</p>' : '') +
-      '<h3>How long?</h3><div class="modebar" id="len"><button class="mode" data-v="20">20 questions</button><button class="mode on" data-v="40">40 questions</button><button class="mode" data-v="60">60 questions (AP length)</button></div>' +
+  function finalPage(scope) {
+    scope = scope === 'ap' ? 'ap' : 'sem1';
+    var sem = scope === 'sem1';
+    var lead = sem ? 'Built like your class final (' + SEM1.dates + '): multiple choice only, over Units 1–4. Unit 4 includes only what your class has covered (the Unit 4 terms on your study guide). The real test is 60 questions in 60 minutes.'
+      : 'All 7 units, weighted the way the AP exam weights them (Unit 1 counts a little less; Units 2–7 count the same). Use this in the spring and for the AP exam in May.';
+    page(['#', 'Home'], '<div class="card setup"><h2>🎓 Practice final</h2>' +
+      '<div class="modebar" style="margin-top:10px"><a class="mode' + (sem ? ' on' : '') + '" href="#final/sem1" style="text-decoration:none">📝 Semester 1 final (Units 1–4)</a><a class="mode' + (sem ? '' : ' on') + '" href="#final/ap" style="text-decoration:none">🏁 Whole AP course (Units 1–7)</a></div>' +
+      '<p class="lead">' + lead + ' ' + sayBtn(lead) + '</p>' +
+      '<h3>How long?</h3><div class="modebar" id="len"><button class="mode" data-v="20">20 questions</button><button class="mode" data-v="40">40 questions</button><button class="mode on" data-v="60">60 questions (real length)</button></div>' +
       '<h3>How?</h3><div class="modebar" id="how"><button class="mode on" data-v="learn">Learn mode: see why after each question</button><button class="mode" data-v="test">Test mode: score at the end</button></div>' +
-      '<label class="small" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="tmr"> Use a timer (AP pace: 60 minutes for 60 questions)</label>' +
-      '<div class="actions"><button class="btn primary" id="start">Start →</button></div>' + (store.best.final != null ? '<p class="small">Your best practice final: ' + store.best.final + '%</p>' : '') + '</div>');
-    var st = { len: 40, how: 'learn' };
+      '<label class="small" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="tmr"> Use a timer (real pace: 1 minute per question)</label>' +
+      '<div class="actions"><button class="btn primary" id="start">Start →</button></div>' + (store.best[sem ? 'sem1' : 'final'] != null ? '<p class="small">Your best: ' + store.best[sem ? 'sem1' : 'final'] + '%</p>' : '') + '</div>');
+    var st = { len: 60, how: 'learn' };
     [['len', 'len'], ['how', 'how']].forEach(function (p) {
       document.querySelectorAll('#' + p[0] + ' .mode').forEach(function (b) { b.onclick = function () { document.querySelectorAll('#' + p[0] + ' .mode').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); st[p[1]] = p[0] === 'len' ? +b.dataset.v : b.dataset.v; }; });
     });
     document.getElementById('start').onclick = function () {
       var timed = document.getElementById('tmr').checked;
-      runQuiz({ title: 'Practice final (' + st.len + ')', key: 'final', back: ['#final', 'Practice final'], test: st.how === 'test', minutes: timed ? st.len : 0, items: weighted(st.len), remake: function () { return weighted(st.len); } });
+      runQuiz({ title: (sem ? 'Semester 1 final' : 'AP practice final') + ' (' + st.len + ')', key: sem ? 'sem1' : 'final', back: ['#final/' + scope, 'Practice final'], test: st.how === 'test', minutes: timed ? st.len : 0, items: weighted(st.len, scope), remake: function () { return weighted(st.len, scope); } });
     };
+  }
+
+  /* ---------- the class study guide terms (sg.js: HG.SG) ---------- */
+  function sgPage(u) {
+    var list = (HG.SG || []).filter(function (x) { return !u || x.u === u; });
+    if (!list.length) { page(['#', 'Home'], '<div class="card">The study guide terms are coming soon.</div>'); return; }
+    var units = [1, 2, 3, 4].filter(function (k) { return (HG.SG || []).some(function (x) { return x.u === k; }); });
+    var intro = 'Every key term from your Semester 1 study guide, the way your teacher asks for it: the definition, an explanation, a real example, and how it relates to another term. Cover the right side and say each part out loud, then check.';
+    page(['#', 'Home'], '<div class="card guide"><h2>📋 Final study guide terms</h2><p class="lead">' + intro + ' ' + sayBtn(intro) + '</p>' +
+      '<div class="chips"><a class="chipbtn' + (u ? '' : ' on') + '" href="#sg">All units</a>' + units.map(function (k) { return '<a class="chipbtn' + (u === k ? ' on' : '') + '" href="#sg/' + k + '">Unit ' + k + '</a>'; }).join('') + '</div>' +
+      '<div class="actions"><a class="btn primary" href="#sgquiz/' + (u || 0) + '">❓ Quiz me on these terms</a><a class="btn" href="#sgcards/' + (u || 0) + '">🃏 Flashcards</a><button class="btn noprint" onclick="print()">🖨️ Print</button></div>' +
+      list.map(function (x, i) {
+        var prev = i ? list[i - 1].u : 0;
+        return (x.u !== prev ? '<h3 class="gh" style="color:' + UNITS[x.u].color + '">' + UNITS[x.u].emoji + ' Unit ' + x.u + ': ' + UNITS[x.u].name + '</h3>' : '') +
+          '<details class="nsec"><summary>' + esc(x.term) + '</summary><div class="nbody">' + sayBtn(x.term + '. ' + x.def + ' ' + x.expl + ' Example: ' + x.ex + ' Relate: ' + x.relate, 'Read it to me') +
+          '<table class="sheet gtab"><tr><th>Definition</th><td>' + x.def + '</td></tr><tr><th>Explanation</th><td>' + x.expl + '</td></tr><tr><th>Example</th><td>' + x.ex + '</td></tr><tr><th>Relate</th><td>' + x.relate + '</td></tr></table></div></details>';
+      }).join('') + '</div>');
+  }
+  function sgItems(u, n) {
+    var list = (HG.SG || []).filter(function (x) { return !u || x.u === u; });
+    return shuffle(list).slice(0, n).map(function (x) {
+      var pool = shuffle((HG.SG || []).filter(function (y) { return y !== x && y.u === x.u && y.term !== x.term; })).slice(0, 3);
+      var askEx = Math.random() < 0.4;
+      return { u: x.u, q: askEx ? 'Which study guide term does this example show?<br><i>' + x.ex + '</i>' : 'Which study guide term matches this definition?<br><i>' + x.def + '</i>',
+        ch: [{ t: esc(x.term), ok: true, why: x.def }].concat(pool.map(function (y) { return { t: esc(y.term), ok: false, why: '<b>' + esc(y.term) + '</b> means: ' + y.def }; })) };
+    });
+  }
+  function sgCards(u) {
+    var list = shuffle((HG.SG || []).filter(function (x) { return !u || x.u === u; }));
+    var i = 0, flipped = false, back = ['#sg' + (u ? '/' + u : ''), 'Study guide terms'];
+    function show() {
+      if (i >= list.length) { page(back, '<div class="card score"><div class="big">🃏</div><h2>Deck done!</h2><div class="actions" style="justify-content:center"><a class="btn primary" href="#sgcards/' + (u || 0) + '/' + Date.now() + '">Shuffle and go again</a><a class="btn" href="' + back[0] + '">Back</a></div></div>'); return; }
+      var x = list[i], b = '<b>Definition:</b> ' + x.def + '<br><b>Example:</b> ' + x.ex + '<br><b>Relate:</b> ' + x.relate;
+      page(back, '<div class="card"><div class="qtop"><span>Study guide flashcards</span><span>' + (i + 1) + ' / ' + list.length + '</span></div><div class="bar"><i style="width:' + (i / list.length * 100) + '%"></i></div>' +
+        '<button class="flash' + (flipped ? ' flipped' : '') + '" id="fc"><span class="small">' + (flipped ? 'Unit ' + x.u : 'Unit ' + x.u + ' · say the definition, an example, and a related term, then tap') + '</span><span class="ftxt">' + (flipped ? b : esc(x.term)) + '</span></button>' +
+        '<div class="actions" style="justify-content:center">' + sayBtn(flipped ? b : x.term) + (flipped ? '<button class="btn" id="again">🔁 Study again</button><button class="btn primary" id="got">✅ Got it</button>' : '<button class="btn primary" id="flip">Flip</button>') + '</div></div>');
+      document.getElementById('fc').onclick = function () { flipped = !flipped; show(); };
+      var f = document.getElementById('flip'); if (f) f.onclick = function () { flipped = true; show(); };
+      var a = document.getElementById('again'); if (a) a.onclick = function () { list.push(x); i++; flipped = false; show(); };
+      var g = document.getElementById('got'); if (g) g.onclick = function () { i++; flipped = false; show(); };
+    }
+    show();
   }
 
   function reviewPage() {
@@ -360,15 +418,52 @@
     }).join('');
     var labs = HG.labOrder.filter(function (id) { return store.tally['lab-' + id]; }).map(function (id) { var t = store.tally['lab-' + id]; return '<li>' + HG.labs[id].icon + ' ' + HG.labs[id].name + ': ' + t[0] + ' of ' + t[1] + ' right</li>'; }).join('');
     var frqs = Object.keys(store.frq).length;
-    page(['#', 'Home'], '<div class="card"><h2>📊 My progress</h2>' + rows + '<h3>Practice final</h3><p>' + (store.best.final != null ? 'Best: ' + store.best.final + '%' : 'Not taken yet.') + '</p><h3>Free-response</h3><p>' + frqs + ' question' + (frqs === 1 ? '' : 's') + ' practiced.</p>' + (labs ? '<h3>Lab challenges</h3><ul>' + labs + '</ul>' : '') +
+    page(['#', 'Home'], '<div class="card"><h2>📊 My progress</h2>' + rows + '<h3>Practice final</h3><p>Semester 1 (Units 1–4): ' + (store.best.sem1 != null ? 'best ' + store.best.sem1 + '%' : 'not taken yet') + '. Whole AP course: ' + (store.best.final != null ? 'best ' + store.best.final + '%' : 'not taken yet') + '.</p><h3>Daily 10</h3><p>' + (store.best.daily != null ? 'Best: ' + store.best.daily + '%. Longest streak: ' + ((store.daily || {}).best || 0) + ' days.' : 'Not tried yet.') + '</p>' + (HG.drillOrder.length ? '<h3>Drills</h3><ul>' + HG.drillOrder.map(function (id) { var d = HG.drill[id]; return '<li>' + d.icon + ' ' + esc(d.name) + ': ' + (store.best['d-' + id] != null ? 'best ' + store.best['d-' + id] + '% (all units)' : 'not tried yet') + '</li>'; }).join('') + '</ul>' : '') + '<h3>Free-response</h3><p>' + frqs + ' question' + (frqs === 1 ? '' : 's') + ' practiced.</p>' + (labs ? '<h3>Lab challenges</h3><ul>' + labs + '</ul>' : '') +
       '<div class="actions"><button class="btn ghost" id="wipe">Start fresh (erase my progress)</button></div></div>');
-    document.getElementById('wipe').onclick = function () { if (confirm('Erase all your scores and saved mistakes on this device?')) { store = { best: {}, bank: {}, cards: {}, frq: {}, tally: {}, seen: {} }; save(); progressPage(); } };
+    document.getElementById('wipe').onclick = function () { if (confirm('Erase all your scores and saved mistakes on this device?')) { store = { best: {}, bank: {}, cards: {}, frq: {}, tally: {}, seen: {}, daily: {} }; save(); progressPage(); } };
   }
 
   function labPage(id) {
     var l = HG.labs[id]; if (!l) return home();
     page(['#u/' + l.unit, 'Unit ' + l.unit], '<div class="ptitle"><h2>' + l.icon + ' ' + l.name + '</h2><div class="lead">' + l.blurb + ' ' + sayBtn(l.name + '. ' + l.blurb) + '</div></div><div class="card" id="lab"></div>');
     l.render(document.getElementById('lab'));
+  }
+
+  /* ---------- drills and Daily 10 ---------- */
+  function drillRoute(id, u) {
+    var d = HG.drill[id]; if (!d) return home();
+    var make = function () { return d.make(u || 0, 10); };
+    runQuiz({ title: d.name + (u ? ': Unit ' + u : ': all units'), key: 'd-' + id + (u || ''), back: u ? ['#u/' + u, 'Unit ' + u] : ['#drills', 'Drills'], items: make(), remake: make });
+  }
+  function drillsPage() {
+    page(['#', 'Home'], '<div class="card"><h2>⚡ Drills</h2><p class="lead">Quick rounds of 10 that train one skill at a time: sorting examples, putting steps in order, the population math, picking the right model, and building explanations. ' + sayBtn('Quick rounds of 10 that train one skill at a time.') + '</p>' +
+      HG.drillOrder.map(function (id) { var d = HG.drill[id]; return '<a class="act" href="#drill/' + id + '"><span class="ai">' + d.icon + '</span><span><div class="an">' + esc(d.name) + '</div><div class="ap">' + d.blurb + '</div></span>' + (store.best['d-' + id] != null ? '<span class="lt">Best ' + store.best['d-' + id] + '%</span>' : '') + '</a>'; }).join('') + '</div>');
+  }
+  function labsPage() {
+    page(['#', 'Home'], '<div class="card"><h2>🧪 Labs</h2><p class="lead">Hands-on models: move the sliders, drag things around, and watch what changes. Each lab ends with a challenge. ' + sayBtn('Hands-on models: move the sliders, drag things around, and watch what changes. Each lab ends with a challenge.') + '</p>' +
+      HG.labOrder.map(function (id) { var l = HG.labs[id]; var t = store.tally['lab-' + id]; return '<a class="act" href="#lab/' + id + '"><span class="ai">' + l.icon + '</span><span><div class="an">' + esc(l.name) + ' <span class="small">· Unit ' + l.unit + '</span></div><div class="ap">' + l.blurb + '</div></span>' + (t ? '<span class="lt">' + t[0] + '/' + t[1] + '</span>' : '') + '</a>'; }).join('') + '</div>');
+  }
+  function dstr(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function today() { return dstr(new Date()); }
+  function yesterday() { return dstr(new Date(Date.now() - 864e5)); }
+  function streak() { var dl = store.daily || {}; return dl.d === today() || dl.d === yesterday() ? dl.streak || 0 : 0; }
+  function dailyItems() {
+    // saved mistakes first, then weak units, then a little of everything; plus 2 drill items
+    var out = [], bank = shuffle(Object.keys(store.bank)).slice(0, 4).map(function (k) { var p = k.split(':'); return item(+p[0], +p[1]); }).filter(Boolean);
+    out = out.concat(bank);
+    var weak = SEM1.units.filter(ready).sort(function (a, b) { return (unitBest(a) == null ? -1 : unitBest(a)) - (unitBest(b) == null ? -1 : unitBest(b)); }).slice(0, 3);
+    var have = {}; out.forEach(function (x) { have[x.key] = 1; });
+    var pool = shuffle([].concat.apply([], weak.map(function (u) { return unitItems(u); })).concat(shuffle([].concat.apply([], SEM1.units.filter(ready).map(function (u) { return unitItems(u, function (x) { return inScope(u, x, 'sem1'); }); }))).slice(0, 20)));
+    pool.forEach(function (x) { if (out.length < 8 && !have[x.key]) { have[x.key] = 1; out.push(x); } });
+    var ds = HG.drillOrder.filter(function (id) { return !HG.drill[id].noDaily; });
+    shuffle(ds).slice(0, 2).forEach(function (id) { var us = SEM1.units.filter(function (k) { return HG.drill[id].count(k); }); if (!us.length) return; var m = HG.drill[id].make(us[Math.floor(Math.random() * us.length)], 1); if (m && m[0]) out.push(m[0]); });
+    return shuffle(out).slice(0, 10);
+  }
+  function dailyPage() {
+    runQuiz({ title: 'Daily 10', key: 'daily', back: ['#', 'Home'], items: dailyItems(), remake: dailyItems, onFinish: function () {
+      var dl = store.daily || {}, t = today();
+      if (dl.d !== t) { dl.streak = dl.d === yesterday() ? (dl.streak || 0) + 1 : 1; dl.d = t; dl.best = Math.max(dl.best || 0, dl.streak); store.daily = dl; save(); }
+    } });
   }
 
   function route() {
@@ -378,7 +473,10 @@
       if (!h) return home();
       if (p[0] === 'u') return unitPage(+p[1]);
       if (p[0] === 'quiz') return quizRoute(+p[1], p[2], p[3]);
-      if (p[0] === 'final') return finalPage();
+      if (p[0] === 'final') return finalPage(p[1]);
+      if (p[0] === 'sg') return sgPage(p[1] ? +p[1] : 0);
+      if (p[0] === 'sgquiz') { var su = +p[1] || 0; return runQuiz({ title: 'Study guide terms' + (su ? ': Unit ' + su : ''), key: 'sg' + su, back: ['#sg' + (su ? '/' + su : ''), 'Study guide terms'], items: sgItems(su, 10), remake: function () { return sgItems(su, 10); } }); }
+      if (p[0] === 'sgcards') return sgCards(+p[1] || 0);
       if (p[0] === 'review') return reviewPage();
       if (p[0] === 'cards') return cardsPage(p[1] || 'all');
       if (p[0] === 'frq') return p.length >= 3 ? frqPage(+p[1], +p[2]) : frqList(p[1] ? +p[1] : 0);
@@ -387,6 +485,10 @@
       if (p[0] === 'sheet') return sheetPage();
       if (p[0] === 'progress') return progressPage();
       if (p[0] === 'lab') return labPage(p[1]);
+      if (p[0] === 'labs') return labsPage();
+      if (p[0] === 'drills') return drillsPage();
+      if (p[0] === 'drill') return drillRoute(p[1], p[2] ? +p[2] : 0);
+      if (p[0] === 'daily') return dailyPage();
       home();
     } catch (e) { console.error(e); page(['#', 'Home'], '<div class="card">Something went wrong on this page. <a href="#">Go home</a></div>'); }
   }
