@@ -1425,25 +1425,50 @@
     ['appo', 'How do dashes work with extra information?', 'Dashes set off extra info with <b>emphasis</b>. Use a pair in the middle, one at the end.', 'The prize—<b>a brand-new bike</b>—was mine.'],
     ['appo', 'What is the Oxford comma?', 'The comma before “and” or “or” in a list of three or more.', 'I invited my parents, Taylor<b>,</b> and Jordan.']
   ];
+  function wsSample(a, it) {      /* a model answer for a typing item, for the printed key (2026-12-10) */
+    var lc = function (x) { return x.charAt(0).toLowerCase() + x.slice(1); }, uc = function (x) { return x.charAt(0).toUpperCase() + x.slice(1); };
+    if (a.type === 'write') { var t = WCAT[it[2]][2][0]; return [it[0].replace(/\.$/, '') + '; ' + t + ', ' + lc(it[1]), it[0] + ' ' + uc(t) + ', ' + lc(it[1])]; }
+    if (a.type === 'wsub') { var c = it[2][0], S = it[1].replace(/\.$/, ''), M = it[0].replace(/\.$/, ''), fl = it[3] || '';
+      var alt = it[4], second = alt ? uc(c) + ' ' + alt[1].replace(/\.$/, '') + ', ' + lc(alt[0].replace(/\.$/, '')) + '.' : uc(c) + ' ' + (fl.indexOf('S') >= 0 ? S : lc(S)) + ', ' + (fl.indexOf('M') >= 0 ? M : lc(M)) + '.';
+      return [M + ' ' + c + ' ' + (fl.indexOf('S') >= 0 ? S : lc(S)) + '.', second]; }
+    if (a.type === 'wapp') { var Mn = it[0], N = it[2], i = Mn.indexOf(N), after = Mn.slice(i + N.length); return [Mn.slice(0, i + N.length) + ', ' + it[3] + (/^[.!?]$/.test(after) ? after : ',' + after)]; }
+    return [it[1]];
+  }
+  function wsWrite(s) {      /* two "Write it" questions per skill on the worksheet */
+    var pool = []; s.acts.forEach(function (a) { if (/^w/.test(a.type)) a.items.forEach(function (it) { pool.push({ a: a, it: it }); }); });
+    var pick = shuffle(pool).slice(0, 2); if (!pick.length) return '';
+    return '<div class="wsw"><h4>✏️ Write it</h4>' + pick.map(function (x) {
+      var a = x.a, it = x.it, dir, show;
+      if (a.type === 'write') { dir = 'Join them into one sentence with a <b>' + WCAT[it[2]][0] + '</b> transition (it ' + WCAT[it[2]][1] + ').'; show = '1) ' + esc(it[0]) + '<br>2) ' + esc(it[1]); }
+      else if (a.type === 'wsub') { dir = 'Join them into one sentence. Turn sentence 2 into a dependent clause with a word that <b>' + CONJM[it[2][0]] + '</b>.'; show = '1) ' + esc(it[0]) + '<br>2) ' + esc(it[1]); }
+      else if (a.type === 'wapp') { dir = 'Put sentence 2 into sentence 1 as an <b>appositive</b> right after “' + esc(it[2]) + '.”'; show = '1) ' + esc(it[0]) + '<br>2) ' + esc(it[1]); }
+      else if (a.type === 'wfix') { dir = 'Rewrite the sentence with the <b>pronoun</b> fixed.'; show = esc(it[0]); }
+      else { dir = 'Rewrite the sentence with <b>dashes</b> where they belong.'; show = esc(it[0]); }
+      wsN++; var smp = wsSample(a, it);
+      wsKey.push('<li><b>Sample:</b> ' + esc(smp[0]) + (smp[1] ? ' <i>or</i> ' + esc(smp[1]) : '') + '</li>');
+      return '<div class="wsq"><b>' + wsN + '.</b> ' + dir + '<div class="wsgiven">' + show + '</div><div class="wsline"></div><div class="wsline"></div></div>';
+    }).join('') + '</div>';
+  }
+  var wsN, wsKey;
   function worksheetPage(sel) {      /* printable practice worksheet + answer key (2026-12-09) */
     var on = (sel || GR.skills.map(function (s) { return s.id; }).join(',')).split(',').filter(function (x) { return x && x !== 'none'; });
-    var n = 0, key = [], body = GR.skills.filter(function (s) { return on.indexOf(s.id) >= 0; }).map(function (s) {
+    wsN = 0; wsKey = []; var body = GR.skills.filter(function (s) { return on.indexOf(s.id) >= 0; }).map(function (s) {
       var pool = []; s.acts.forEach(function (a) { if (a.type === 'mc' && !a.cimg) a.items.forEach(function (it) { if (!it[4]) pool.push({ a: a, it: it }); }); });
       var qs = shuffle(pool).slice(0, 10);
       return '<div class="wsk"><h3>Skill ' + s.num + ': ' + esc(s.name) + '</h3>' + qs.map(function (x) {
-        n++; var it = x.it, ch = shuffle([it[1]].concat(it[3].map(function (w) { return w[0]; }))), k = ch.indexOf(it[1]);
+        wsN++; var it = x.it, ch = shuffle([it[1]].concat(it[3].map(function (w) { return w[0]; }))), k = ch.indexOf(it[1]);
         var qt = it[0].replace(/^Which is (correct|punctuated correctly)\?$/, 'Which sentence is punctuated correctly?');
         if (x.a.hl) qt = qt.replace(/\[([^\]]+)\]/, '“$1”');
-        key.push('<li><b>' + 'ABCD'[k] + '</b> ' + esc(plain(it[2]).replace(/\s+/g, ' ')) + '</li>');
-        return '<div class="wsq"><b>' + n + '.</b> ' + (x.a.prompt && !/^Which/.test(qt) ? '<span class="wsp">' + esc(x.a.prompt) + '</span> ' : '') + blanked(qt) +
+        wsKey.push('<li><b>' + 'ABCD'[k] + '</b> ' + esc(plain(it[2]).replace(/\s+/g, ' ')) + '</li>');
+        return '<div class="wsq"><b>' + wsN + '.</b> ' + (x.a.prompt && !/^Which/.test(qt) ? '<span class="wsp">' + esc(x.a.prompt) + '</span> ' : '') + blanked(qt) +
           '<div class="wsc">' + ch.map(function (c, j) { return '<span><b>' + 'ABCD'[j] + '</b> ' + esc(c) + '</span>'; }).join('') + '</div></div>';
-      }).join('') + '</div>';
+      }).join('') + wsWrite(s) + '</div>';
     }).join('');
     page(['#', 'All skills'], '<div class="card noprint"><h2>🖨️ Practice worksheet</h2><p class="lead">Pick the skills, then print. Every worksheet is new, and the answer key prints on its own page.</p><div class="chips">' +
       GR.skills.map(function (s) { return '<button class="chipbtn' + (on.indexOf(s.id) >= 0 ? ' on' : '') + '" data-s="' + s.id + '">Skill ' + s.num + ': ' + esc(s.name) + '</button>'; }).join('') +
       '</div><div class="actions"><button class="btn primary" id="wsprint">🖨️ Print</button><button class="btn" id="wsnew">🔀 New questions</button></div></div>' +
-      '<div class="rsheet wsheet"><div class="rshead">English 3 Grammar Practice · Worksheet</div><div class="wsname">Name ______________________ Date ____________</div><p class="wsdir">Choose the best answer. Circle the letter.</p>' + (n ? body : '<p>Pick at least one skill.</p>') +
-      '<div class="wskey"><div class="rshead">Answer key</div><ol>' + key.join('') + '</ol></div></div>');
+      '<div class="rsheet wsheet"><div class="rshead">English 3 Grammar Practice · Worksheet</div><div class="wsname">Name ______________________ Date ____________</div><p class="wsdir">Multiple choice: circle the letter of the best answer. Write it: write one complete sentence on the lines.</p>' + (wsN ? body : '<p>Pick at least one skill.</p>') +
+      '<div class="wskey"><div class="rshead">Answer key</div><ol>' + wsKey.join('') + '</ol></div></div>');
     document.querySelectorAll('#app .chipbtn[data-s]').forEach(function (b) {
       b.onclick = function () { var id = b.getAttribute('data-s'), i = on.indexOf(id); if (i >= 0) on.splice(i, 1); else on.push(id); location.hash = '#worksheet/' + (on.join(',') || 'none'); };
     });
