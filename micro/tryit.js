@@ -1,0 +1,354 @@
+/* asl.cool/micro — "Try it": every must-know graph becomes a working model (Colleen 2026-12-09:
+   "make these graphs interactive so students can manipulate the facts of the situation or the data
+   and see how that impacts the graph"). Sliders and what-if buttons change the facts; the graph and the
+   numbers redraw from real math. MI.tryit.mount(el, graphId). */
+(function () {
+  var C = MI.C, F = MI.FILL, Plot = MI.Plot, svg = MI.svg;
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  function m2(x) { return '$' + (Math.round(x * 100) / 100).toFixed(2); }
+  function big(x) { return (x < 0 ? '−$' : '$') + Math.round(Math.abs(x) * 1000).toLocaleString('en-US'); }   // areas: price × thousands of units
+  function q1(x) { return (Math.round(x * 10) / 10).toFixed(1); }
+  function integ(f, a, b) { if (b <= a) return 0; var n = 200, h = (b - a) / n, s = 0; for (var i = 0; i < n; i++) s += f(a + (i + 0.5) * h); return s * h; }
+  function cl(f) { return function (q) { return Math.max(0, Math.min(10, f(q))); }; }
+  function dir(a, b, up, down) { return Math.abs(a - b) < 0.005 ? 'stays the same' : (b > a ? up : down); }
+  function solve(f, a, b) { var fa = f(a); for (var i = 0; i < 400; i++) { var x = a + (b - a) * (i + 1) / 400, fx = f(x); if (fa === 0) return a; if ((fa < 0) !== (fx < 0)) { var lo = x - (b - a) / 400, hi = x; for (var k = 0; k < 40; k++) { var mid = (lo + hi) / 2; if ((f(lo) < 0) !== (f(mid) < 0)) hi = mid; else lo = mid; } return (lo + hi) / 2; } fa = fx; } return null; }
+
+  /* ================= market model (supply and demand, controls, trade, externalities, labor) ================= */
+  // Demand: P = A + b·dS − b·Q with A = 5 + 5b (passes through 5,5 when b changes). Supply: P = 2 − 0.6·sS + 0.6·Q.
+  function market(v, o) {
+    var b = v.slope || 1, A = 5 + 5 * b + b * v.dS, c = 2 - 0.6 * v.sS, lab = o.labor;
+    var D = function (q) { return A - b * q; }, S = function (q) { return c + 0.6 * q; };
+    var Qd = function (pr) { return (A - pr) / b; }, Qs = function (pr) { return (pr - c) / 0.6; };
+    var Qe = (A - c) / (b + 0.6), Pe = D(Qe);
+    var p = Plot({ w: 420, h: 340 });
+    p.axes(lab ? 'Wage' : 'Price', lab ? 'Workers (thousands)' : 'Quantity (thousands)');
+    var r = { lines: [], note: '' }, Pw = lab ? 'wage' : 'price';
+    var cs = 0, ps = 0, dwl = 0;
+    var shade = function (top, bot, a, z, fill, l) { top = cl(top); bot = cl(bot); if (z - a > 0.02) p.fnArea(top, bot, a, z, fill, l, (a + z) / 2, (top((a + z) / 2) + bot((a + z) / 2)) / 2); };
+    if (v.ext) {   // negative externality: MSC = S + external cost
+      var MSC = function (q) { return S(q) + v.ext; }, Qo = (A - c - v.ext) / (b + 0.6), Qm = v.fix ? Qo : Qe;
+      if (!v.fix) shade(MSC, D, Qo, Qe, F.dwl, 'DWL');
+      p.fn(D, 0, 10, C.d, 'D = MSB', { labAt: 6, lx: 6, ly: -6 }); p.fn(S, 0, 10, C.s, v.fix ? 'MPC' : 'S = MPC'); p.fn(MSC, 0, 10, C.soc, 'MSC');
+      if (v.fix) p.fn(function (q) { return S(q) + v.ext; }, 0, 10, C.mr, 'MPC + tax', { dash: true, labAt: 30, lx: -70, ly: -6 });
+      p.guide(Qe, D(Qe), 'Qmkt', ''); p.guide(Qo, D(Qo), 'Qopt', '');
+      p.dot(Qm, D(Qm), v.fix ? 'With the tax' : 'Market');
+      r.lines = [['External cost per unit', m2(v.ext)], ['Market makes', q1(Qm) + ' thousand'], ['Best for society (MSB = MSC)', q1(Qo) + ' thousand'], ['Deadweight loss', v.fix ? '$0' : big(0.5 * v.ext * (Qe - Qo))]];
+      r.note = v.ext < 0.01 ? 'With no external cost, MPC and MSC are the same line, and the market makes the right amount.' : v.fix ? 'A per-unit tax equal to the external cost (' + m2(v.ext) + ') makes sellers count the harm. Output falls to the optimal ' + q1(Qo) + ' thousand, and the deadweight loss disappears.' : 'Sellers ignore the ' + m2(v.ext) + ' of harm per unit, so the market makes too much: ' + q1(Qe) + ' thousand instead of ' + q1(Qo) + ' thousand. The yellow triangle is the deadweight loss. Try the tax button.';
+      return { svg: svg(p.html(), p.W, p.H, 'Negative externality'), r: r };
+    }
+    if (v.extb) {  // positive externality: MSB = D + external benefit
+      var MSB = function (q) { return D(q) + v.extb; }, Qo2 = (A + v.extb - c) / (b + 0.6), Qm2 = v.fix ? Qo2 : Qe;
+      if (!v.fix) shade(MSB, S, Qe, Qo2, F.dwl, 'DWL');
+      p.fn(D, 0, 10, C.d, 'D = MPB', { labAt: 6, lx: 6, ly: 14 }); p.fn(MSB, 0, 10, C.atc, 'MSB', { labAt: 8, lx: 6, ly: -6 }); p.fn(S, 0, 10, C.s, 'S = MSC');
+      if (v.fix) p.fn(function (q) { return S(q) - v.extb; }, 0, 10, C.mr, 'S with subsidy', { dash: true });
+      p.guide(Qe, D(Qe), 'Qmkt', ''); p.guide(Qo2, S(Qo2), 'Qopt', '');
+      p.dot(Qm2, v.fix ? S(Qo2) - v.extb : D(Qe), v.fix ? 'With the subsidy' : 'Market');
+      r.lines = [['External benefit per unit', m2(v.extb)], ['Market makes', q1(Qm2) + ' thousand'], ['Best for society (MSB = MSC)', q1(Qo2) + ' thousand'], ['Deadweight loss', v.fix ? '$0' : big(0.5 * v.extb * (Qo2 - Qe))]];
+      r.note = v.extb < 0.01 ? 'With no external benefit, MPB and MSB are the same line.' : v.fix ? 'A per-unit subsidy equal to the external benefit (' + m2(v.extb) + ') raises output to the optimal ' + q1(Qo2) + ' thousand.' : 'Buyers count only their own benefit, so the market makes too little: ' + q1(Qe) + ' thousand instead of ' + q1(Qo2) + ' thousand. Try the subsidy button.';
+      return { svg: svg(p.html(), p.W, p.H, 'Positive externality'), r: r };
+    }
+    var Q = Qe, Pb = Pe, Ps = Pe, extra = [];
+    if (v.tax > 0) {
+      Q = (A - c - v.tax) / (b + 0.6); Pb = D(Q); Ps = Pb - v.tax;
+      shade(function () { return Pb; }, function () { return Ps; }, 0, Q, F.rev, 'Tax revenue');
+      dwl = 0.5 * v.tax * (Qe - Q); shade(D, S, Q, Qe, F.dwl, '');
+      p.fn(function (q) { return S(q) + v.tax; }, 0, 10, C.s, 'S + tax', { dash: true, labAt: 40, lx: -64, ly: -6 });
+      p.hguide(Q, Pb, 'Pb'); p.hguide(Q, Ps, 'Ps'); p.vguide(Q, Pb, 'Qt');
+      extra = [['Buyers pay', m2(Pb)], ['Sellers keep', m2(Ps)], ['Tax revenue', big(v.tax * Q)], ['Buyers’ share of the tax', m2(Pb - Pe)], ['Sellers’ share of the tax', m2(Pe - Ps)]];
+    } else if (v.ceil && v.ceil < Pe) {
+      Q = Qs(v.ceil); Pb = Ps = v.ceil;
+      dwl = integ(function (q) { return D(q) - S(q); }, Q, Qe); shade(D, S, Q, Qe, F.dwl, '');
+      p.brace(Q, Math.min(10, Qd(v.ceil)), Math.max(0.3, v.ceil - 0.6), 'Shortage', '#ffe14d');
+      extra = [['Quantity supplied', q1(Qs(v.ceil)) + ' thousand'], ['Quantity demanded', q1(Qd(v.ceil)) + ' thousand'], ['Shortage', q1(Qd(v.ceil) - Qs(v.ceil)) + ' thousand']];
+    } else if (v.floor && v.floor > Pe) {
+      Q = Qd(v.floor); Pb = Ps = v.floor;
+      dwl = integ(function (q) { return D(q) - S(q); }, Q, Qe); shade(D, S, Q, Qe, F.dwl, '');
+      p.brace(Q, Math.min(10, Qs(v.floor)), Math.min(9.6, v.floor + 0.5), lab ? 'Unemployment' : 'Surplus', '#ffe14d');
+      extra = [[lab ? 'Workers who want jobs' : 'Quantity supplied', q1(Qs(v.floor)) + ' thousand'], [lab ? 'Jobs offered' : 'Quantity demanded', q1(Qd(v.floor)) + ' thousand'], [lab ? 'Unemployment' : 'Surplus (extra unsold)', q1(Qs(v.floor) - Qd(v.floor)) + ' thousand']];
+    } else if (v.world && v.world < Pe) {
+      var pw = Math.min(Pe, v.world + (v.tariff || 0)), qs = Qs(pw), qd = Qd(pw); Q = qd; Pb = Ps = pw;
+      if (v.tariff > 0) {
+        shade(function () { return pw; }, function () { return v.world; }, qs, qd, F.rev, 'Tariff revenue');
+        shade(function () { return pw; }, S, Qs(v.world), qs, F.dwl, ''); shade(D, function () { return pw; }, qd, Qd(v.world), F.dwl, '');
+        dwl = 0.5 * (pw - v.world) * ((qs - Qs(v.world)) + (Qd(v.world) - qd));
+        p.line(0, pw, 9.8, pw, C.soc, 'Pw + tariff', { lx: -86, ly: -6 });
+      }
+      p.line(0, v.world, 9.8, v.world, C.p, 'Pw', { lx: -26, ly: 14 });
+      p.vguide(qs, pw, 'Qs'); p.vguide(Math.min(qd, 10), pw, 'Qd');
+      extra = [['Price at home', m2(pw)], ['Made at home', q1(qs) + ' thousand'], ['Bought at home', q1(qd) + ' thousand'], ['Imports', q1(qd - qs) + ' thousand']].concat(v.tariff > 0 ? [['Tariff revenue', big(v.tariff * (qd - qs))]] : []);
+      ps = integ(function (q) { return pw - S(q); }, 0, qs); cs = integ(function (q) { return D(q) - pw; }, 0, qd);
+    }
+    if (!(v.world && v.world < Pe)) {
+      cs = integ(function (q) { return D(q) - Pb; }, 0, Q); ps = integ(function (q) { return Ps - S(q); }, 0, Q);
+      if (o.surplus || v.tax || v.ceil || v.floor) { shade(D, function () { return Pb; }, 0, Q, F.cs, o.surplus ? 'CS' : ''); shade(function () { return Ps; }, S, 0, Q, F.ps, o.surplus ? 'PS' : ''); }
+    } else if (o.surplus || true) { shade(D, function () { return Pb; }, 0, Qd(Pb), F.cs, ''); shade(function () { return Pb; }, S, 0, Qs(Pb), F.ps, ''); }
+    var moved = v.dS || v.sS;
+    if (moved) { var A0 = 5 + 5 * b; p.fn(function (q) { return A0 - b * q; }, 0, 10, C.ax, '', { dash: true, w: 1.6 }); p.fn(function (q) { return 2 + 0.6 * q; }, 0, 10, C.ax, '', { dash: true, w: 1.6 }); p.dot(5, 5, 'start', C.ax, 7, 14); }
+    p.fn(D, 0, 10, C.d, lab ? 'D (MRP)' : 'D', { labAt: 4, lx: 6, ly: -4 }); p.fn(S, 0, 10, C.s, 'S');
+    if (v.ceil && v.ceil < Pe) p.line(0, v.ceil, 9.8, v.ceil, C.soc, 'Ceiling', { lx: -50, ly: 16 });
+    if (v.ceil && v.ceil >= Pe) p.line(0, v.ceil, 9.8, v.ceil, C.ax, 'Ceiling (not binding)', { lx: -128, ly: -6, dash: true });
+    if (v.floor && v.floor > Pe) p.line(0, v.floor, 9.8, v.floor, C.soc, lab ? 'Minimum wage' : 'Floor', { lx: lab ? -96 : -40, ly: -6 });
+    if (v.floor && v.floor <= Pe) p.line(0, v.floor, 9.8, v.floor, C.ax, (lab ? 'Minimum wage' : 'Floor') + ' (not binding)', { lx: -150, ly: 16, dash: true });
+    if (!v.tax && !(v.world && v.world < Pe)) { p.guide(Qe, Pe, moved ? 'Q2' : 'Qe', moved ? (lab ? 'W2' : 'P2') : (lab ? 'We' : 'Pe')); p.dot(Qe, Pe, '', '#fff'); }
+    var pol = v.tax > 0 || (v.ceil && v.ceil < Pe) || (v.floor && v.floor > Pe) || (v.world && v.world < Pe);
+    var base = pol ? [[(lab ? 'Wage' : 'Price') + ' with no policy', m2(Pe)], ['Quantity with no policy', q1(Qe) + ' thousand'], ['Quantity traded now', q1(Q) + ' thousand']]
+      : [[lab ? 'Equilibrium wage' : 'Equilibrium price', m2(Pe)], [lab ? 'Equilibrium workers' : 'Equilibrium quantity', q1(Qe) + ' thousand']];
+    r.lines = base.concat(extra).concat([['Consumer surplus' + (lab ? ' (employers)' : ''), big(cs)], ['Producer surplus' + (lab ? ' (workers)' : ''), big(ps)]]).concat(dwl > 0.0005 ? [['Deadweight loss', big(dwl)]] : []);
+    var n = [];
+    if (moved) n.push((v.dS ? (lab ? 'Labor demand' : 'Demand') + (v.dS > 0 ? ' increased (shifted right)' : ' decreased (shifted left)') : '') + (v.dS && v.sS ? ' and ' : '') + (v.sS ? (lab ? 'labor supply' : 'supply') + (v.sS > 0 ? ' increased (shifted right)' : ' decreased (shifted left)') : '') + '. Compared with the start (gray dashed lines), the equilibrium ' + Pw + ' ' + dir(5, Pe, 'rose', 'fell') + ' to ' + m2(Pe) + ' and the quantity ' + dir(5, Qe, 'rose', 'fell') + ' to ' + q1(Qe) + ' thousand.');
+    if (v.tax > 0) n.push('A ' + m2(v.tax) + ' tax on sellers shifts supply up by the tax. Buyers pay ' + m2(Pb - Pe) + ' of it and sellers ' + m2(Pe - Ps) + '. ' + (b > 0.6 ? 'Demand is steeper than supply here, so buyers pay more of the tax.' : b < 0.6 ? 'Demand is flatter than supply here, so sellers pay more of the tax.' : 'The curves are equally steep, so the tax is split evenly.') + ' Fewer units trade, which makes the deadweight loss.');
+    if (v.ceil) n.push(v.ceil < Pe ? 'The ceiling is below equilibrium, so it is binding: buyers want ' + q1(Qd(v.ceil)) + ' thousand but sellers offer only ' + q1(Qs(v.ceil)) + ' thousand.' : 'The ceiling is at or above equilibrium, so it is NOT binding: nothing changes.');
+    if (v.floor) n.push(v.floor > Pe ? (lab ? 'The minimum wage is above equilibrium, so it is binding: more people want jobs than employers will hire.' : 'The floor is above equilibrium, so it is binding: sellers offer more than buyers want.') : (lab ? 'The minimum wage is at or below equilibrium, so it is NOT binding.' : 'The floor is at or below equilibrium, so it is NOT binding: nothing changes.'));
+    if (v.world) n.push(v.world < Pe ? 'At the world price, buyers here buy ' + q1(Qd(Math.min(Pe, v.world + (v.tariff || 0)))) + ' thousand but home sellers make only ' + q1(Qs(Math.min(Pe, v.world + (v.tariff || 0)))) + ' thousand; imports fill the gap.' + (v.tariff > 0 ? ' The tariff raises the home price, so home sellers make more, buyers buy less, imports fall, and two deadweight-loss triangles appear.' : ' Try adding a tariff.') : 'The world price is at or above the price at home, so this country would not import.');
+    if (!n.length) n.push('Change a fact with a button or slider and watch the curves, the shaded areas, and the numbers.');
+    r.note = n.join(' ');
+    return { svg: svg(p.html(), p.W, p.H, lab ? 'Labor market' : 'Market'), r: r };
+  }
+
+  /* ================= elasticity ================= */
+  function elastic(v) {
+    var p = Plot({ w: 420, h: 340 }), kind = v.kind || 'line', b = v.b, P1 = 5, Q1 = 5, P2 = v.p2, Q2, r = { lines: [] };
+    p.axes('Price', 'Quantity (thousands)');
+    if (kind === 'flat') { p.line(0, 5, 9.8, 5, C.d, 'D (perfectly elastic)', { lx: -150, ly: -8 }); P2 = 5; Q2 = 5; }
+    else if (kind === 'vert') { p.line(5, 0.2, 5, 9.8, C.d, 'D (perfectly inelastic)', { labAt: 1, lx: 6, ly: 10 }); Q2 = 5; }
+    else { p.fn(function (q) { return 5 + b * (5 - q); }, 0, 10, C.d, 'D', { labAt: 3, lx: 6 }); Q2 = 5 - (P2 - 5) / b; if (Q2 < 0) { Q2 = 0; P2 = 5 + 5 * b; } if (Q2 > 10) { Q2 = 10; P2 = 5 - 5 * b; } }
+    if (kind !== 'flat') {
+      p.area([[0, 0], [Q1, 0], [Q1, P1], [0, P1]], 'rgba(166,133,242,.22)');
+      p.area([[0, 0], [Q2, 0], [Q2, P2], [0, P2]], 'rgba(94,224,224,.22)');
+      p.guide(Q1, P1, 'Q1', 'P1'); p.guide(Q2, P2, 'Q2', 'P2'); p.dot(Q1, P1, 'A'); p.dot(Q2, P2, 'B');
+    } else { p.guide(5, 5, '', 'P'); }
+    var TR1 = P1 * Q1, TR2 = P2 * Q2;
+    if (kind === 'flat') { r.lines = [['Price', '$5.00 (set by the market)'], ['Elasticity', 'Perfectly elastic (infinite)']]; r.note = 'Perfectly elastic demand is flat: at any price above $5.00, buyers buy NONE. A firm here can sell all it wants at $5.00 but nothing at a higher price (like a perfectly competitive firm).'; }
+    else {
+      var pq = Math.abs(Q2 - Q1) / ((Q1 + Q2) / 2), pp = Math.abs(P2 - P1) / ((P1 + P2) / 2), ed = pp ? pq / pp : 0;
+      var word = kind === 'vert' ? 'perfectly inelastic' : ed > 1.005 ? 'elastic' : ed < 0.995 ? 'inelastic' : 'unit elastic';
+      r.lines = [['Price', m2(P1) + ' → ' + m2(P2)], ['Quantity', q1(Q1) + ' → ' + q1(Q2) + ' thousand'], ['% change in quantity (midpoint)', Math.round(pq * 100) + '%'], ['% change in price (midpoint)', Math.round(pp * 100) + '%'], ['Elasticity', (Math.round(ed * 100) / 100).toFixed(2) + ' (' + word + ')'], ['Total revenue', big(TR1) + ' → ' + big(TR2)]];
+      r.note = P2 === P1 ? 'Move the new-price slider to change the price from $5.00.' : kind === 'vert' ? 'Perfectly inelastic: buyers buy the same amount at any price, so revenue moves with the price.' : 'Demand is ' + word + ' here: quantity changes by ' + (ed > 1.005 ? 'MORE' : ed < 0.995 ? 'LESS' : 'the same') + ' percent than price. Total revenue test: the price ' + (P2 > P1 ? 'rose' : 'fell') + ' and revenue ' + dir(TR1, TR2, 'rose', 'fell') + (ed > 1.005 ? ', so demand is elastic (price and revenue move opposite ways).' : ed < 0.995 ? ', so demand is inelastic (price and revenue move the same way).' : '.') + ' Purple box = old revenue, teal box = new revenue. Steeper lines are more inelastic in this price range.';
+    }
+    return { svg: svg(p.html(), p.W, p.H, 'Elasticity'), r: r };
+  }
+
+  /* ================= PPC ================= */
+  function ppc(v) {
+    var p = Plot({ w: 420, h: 340 }), xm = v.xm, ym = v.ym, straight = v.shape === 'line';
+    var Y = function (x) { return x >= xm ? 0 : straight ? ym * (1 - x / xm) : ym * Math.sqrt(1 - x * x / (xm * xm)); };
+    p.axes('Robots', 'Pizzas');
+    p.fn(function (x) { return x >= 8 ? 0 : straight ? 8 * (1 - x / 8) : 8 * Math.sqrt(1 - x * x / 64); }, 0, 8, C.ax, '', { dash: true, w: 1.6 });
+    p.fn(Y, 0, xm, C.d, 'PPC', { labAt: 20, lx: 4, ly: -6 });
+    var x = Math.min(v.x, xm), y = Y(x) * (1 - v.slack / 100), x2 = Math.min(xm, x + 1), oc = Y(x) - Y(x2);
+    p.guide(x, y, '', ''); p.dot(x, y, v.slack ? 'Inside: unused resources' : 'On the curve', v.slack ? '#f5c537' : '#3ecf8e');
+    var r = { lines: [['Most pizzas possible', q1(xm * 10) + ' a day'], ['Most robots possible', q1(ym * 10) + ' a day'], ['Making', q1(x * 10) + ' pizzas and ' + q1(y * 10) + ' robots'], ['Cost of 10 more pizzas', x >= xm ? 'not possible' : q1(oc * 10) + ' robots']] };
+    r.note = (v.slack ? 'Unemployment or unused resources put the economy INSIDE the PPC: it could make more of both. The curve itself does not move. ' : 'Every point on the curve is efficient. ') + (straight ? 'A straight PPC means the same opportunity cost every step.' : 'The curve is bowed out, so each extra 10 pizzas costs MORE robots than the last (increasing opportunity cost). Slide the point right to watch the cost grow.') + (xm !== 8 || ym !== 8 ? ' The gray dashed line is where the PPC started: it moved ' + (xm >= 8 && ym >= 8 ? 'out (growth).' : xm <= 8 && ym <= 8 ? 'in (fewer resources).' : 'unevenly.') : '');
+    return { svg: svg(p.html(), p.W, p.H, 'Production possibilities'), r: r };
+  }
+
+  /* ================= total and marginal product ================= */
+  function tp(v) {
+    var k = v.k, L = v.L;
+    var TP = function (x) { return k * (3 * x * x - 0.2 * x * x * x) / 10; }, MP = function (x) { return k * (6 * x - 0.6 * x * x) / 10; }, AP = function (x) { return k * (3 * x - 0.2 * x * x) / 10; };
+    var a = Plot({ w: 330, ymax: 20 }), b = Plot({ w: 330, x: 330, ymax: 3.2 });
+    a.axes('Total product', 'Workers', 'Total product'); a.fn(TP, 0, 10, C.d, 'TP', { labAt: 40, lx: -20, ly: -8 }); a.guide(L, TP(L), '', ''); a.dot(L, TP(L), '');
+    b.axes('Output per worker', 'Workers', 'Marginal and average product'); b.fn(MP, 0, 10, C.mc, 'MP', { labAt: 50, lx: 4 }); b.fn(AP, 0, 10, C.atc, 'AP', { labAt: 60, lx: 4, ly: -6 }); b.vguide(L, Math.max(MP(L), AP(L)), ''); b.dot(L, MP(L), ''); b.dot(L, AP(L), '', C.atc);
+    var stage = L < 5 ? 'Increasing marginal returns: each new worker adds MORE than the last (specialization).' : L < 10 ? 'Diminishing marginal returns: each new worker adds LESS, because they share the same fixed kitchen.' : 'MP is zero: total product is at its peak. One more worker would add nothing (or get in the way).';
+    var r = { lines: [['Workers', q1(L)], ['Total product', q1(TP(L) * 10) + ' pizzas'], ['Marginal product', q1(MP(L) * 10) + ' pizzas'], ['Average product', q1(AP(L) * 10) + ' pizzas per worker'], ['Ovens (fixed capital)', String(Math.round(k * 2))]], note: stage + ' MP crosses AP at AP’s highest point (7.5 workers).' + (k !== 1 ? ' More ovens raise every worker’s output, so all three curves shift up.' : '') };
+    return { svg: svg(a.html() + b.html(), 660, a.H, 'Production'), r: r };
+  }
+
+  /* ================= perfectly competitive firm and cost curves ================= */
+  function firm(v, o) {
+    var m = v.m, FC = v.F, P = v.P;
+    var MC = function (q) { return m * (6 - 2.4 * q + 0.3 * q * q); }, AVC = function (q) { return m * (6 - 1.2 * q + 0.1 * q * q); }, AFC = function (q) { return FC / q; }, ATC = function (q) { return AVC(q) + FC / q; };
+    var minAVC = AVC(6), best = 99, bq = 6; for (var x = 0.5; x < 12; x += 0.01) { if (ATC(x) < best) { best = ATC(x); bq = x; } }
+    var p = Plot({ w: 420, h: 340 }), r = { lines: [] };
+    p.axes(o.costs ? 'Cost per unit' : 'Price, cost', 'Output (q)');
+    var q = 0; if (o.price && P >= minAVC) { var a = 0.3 * m, bb = -2.4 * m, cc = 6 * m - P; q = (-bb + Math.sqrt(bb * bb - 4 * a * cc)) / (2 * a); }
+    if (o.price && q > 0) {
+      var at = ATC(q), prof = (P - at) * q;
+      p.area([[0, P], [q, P], [q, at], [0, at]], prof >= 0 ? F.profit : F.loss, prof >= 0 ? 'Profit' : 'Loss', q / 2, (P + at) / 2);
+    }
+    p.fn(MC, 1, 10, C.mc, 'MC'); p.fn(ATC, 1.2, 10, C.atc, 'ATC', { labAt: 60 }); p.fn(AVC, 0.5, 10, C.avc, 'AVC', { labAt: 60, ly: 14 });
+    if (o.costs) p.fn(AFC, 1, 10, C.afc, 'AFC', { labAt: 60, ly: 6 });
+    if (o.supply) p.fn(MC, 6, 10, '#ffffff', 'Firm’s supply', { w: 5, labAt: 0, lx: -110, ly: -12 });
+    p.dot(6, minAVC, 'min AVC', C.avc, 6, 16); p.dot(bq, best, 'min ATC', C.atc, 6, -8);
+    if (!o.price) {
+      r.lines = [['Fixed cost', '$' + Math.round(FC)], ['Lowest AVC', m2(minAVC) + ' at q = 6'], ['Lowest ATC', m2(best) + ' at q = ' + q1(bq)]];
+      r.note = 'MC crosses AVC and ATC at their lowest points. Raise the fixed cost: ATC and AFC move up, but MC and AVC do NOT move (fixed cost doesn’t change with output). Raise the variable cost: MC, AVC, and ATC all move up.';
+      return { svg: svg(p.html(), p.W, p.H, 'Cost curves'), r: r };
+    }
+    p.line(0, P, 9.8, P, C.p, 'P = MR = D', { lx: -96, ly: -6 });
+    if (q > 0) { p.guide(q, P, 'q*', ''); p.dot(q, P, ''); }
+    var tr = P * q, tc = q > 0 ? ATC(q) * q : FC, pr = q > 0 ? tr - tc : -FC;
+    r.lines = [['Market price', m2(P)], ['Best output (MR = MC)', q > 0 ? q1(q) : '0 (shut down)'], ['Total revenue', '$' + (Math.round(tr * 100) / 100).toFixed(2)], ['Total cost', '$' + (Math.round(tc * 100) / 100).toFixed(2)], ['Profit', (pr < 0 ? '−$' : '$') + Math.abs(Math.round(pr * 100) / 100).toFixed(2)], ['Shutdown point (min AVC)', m2(minAVC)], ['Break-even point (min ATC)', m2(best)]];
+    var lr = pr > 0.01 ? ' In the long run, new firms enter, market supply rises, and the price falls toward ' + m2(best) + ' (min ATC). Try the long-run button.' : pr < -0.01 ? ' In the long run, some firms leave, market supply falls, and the price rises toward ' + m2(best) + '. Try the long-run button.' : ' This is long-run equilibrium: zero economic profit.';
+    r.note = P < minAVC ? 'The price is below the lowest AVC (' + m2(minAVC) + '): the firm can’t even cover its variable costs, so it SHUTS DOWN and loses only its fixed cost ($' + Math.round(FC) + ').' + lr
+      : pr < -0.01 ? 'The price is between min AVC and min ATC: the firm takes a loss but KEEPS PRODUCING, because the loss (' + '$' + Math.abs(pr).toFixed(2) + ') is smaller than its fixed cost ($' + Math.round(FC) + ').' + lr
+      : pr > 0.01 ? 'The price is above ATC at q*, so the firm earns an economic profit (the green box).' + lr : 'Price equals min ATC: zero economic profit (a normal profit).' + lr;
+    return { svg: svg(p.html(), p.W, p.H, 'Perfectly competitive firm'), r: r, minATC: best };
+  }
+
+  /* ================= monopoly family ================= */
+  function monoCalc(v, o) {
+    var A = v.A, t = v.t || 0, nat = o.nat, m = v.m || 1, FC = v.F;
+    var D = function (q) { return A - q; }, MR = function (q) { return A - 2 * q; };
+    var MC = nat ? function () { return v.c; } : function (q) { return m * (6 - 2.4 * q + 0.3 * q * q); };
+    var VC = nat ? function (q) { return v.c * q; } : function (q) { return m * (6 * q - 1.2 * q * q + 0.1 * q * q * q); };
+    var ATC = function (q) { return (VC(q) + FC) / q; };
+    var mct = function (q) { return MC(q) + t; };
+    var Qm = solve(function (q) { return MR(q) - mct(q); }, 0.05, A / 2) || 0.05;
+    var Qso = solve(function (q) { return D(q) - MC(q); }, 0.05, A) || A;
+    var Q = Qm, P = D(Qm), how = 'MR = MC';
+    if (v.disc) { Q = solve(function (q) { return D(q) - mct(q); }, 0.05, A) || A; how = 'perfect price discrimination: every buyer pays the most they will'; }
+    else if (v.reg === 'mc') { Q = Qso; P = D(Q); how = 'regulated: P = MC (socially optimal)'; }
+    else if (v.reg === 'atc') { var qa = null; for (var x = A - 0.01; x > 0.1; x -= 0.01) { if (D(x) >= ATC(x) + t) { qa = x; break; } } Q = qa || Qm; P = D(Q); how = 'regulated: P = ATC (fair return)'; }
+    var rev = v.disc ? integ(D, 0, Q) : P * Q, cost = VC(Q) + FC + t * Q, prof = rev - cost;
+    var cs = v.disc ? 0 : integ(function (q) { return D(q) - P; }, 0, Q);
+    var dwl = Q < Qso ? integ(function (q) { return D(q) - MC(q); }, Q, Qso) : 0;
+    return { D: D, MR: MR, MC: MC, ATC: ATC, Q: Q, P: P, Qm: Qm, Qso: Qso, prof: prof, cs: cs, dwl: dwl, how: how };
+  }
+  function mono(v, o) {
+    var k = monoCalc(v, o), p = Plot({ w: 420, h: 340 }), t = v.t || 0;
+    p.axes('Price, cost', 'Quantity');
+    var at = k.ATC(k.Q) + t;
+    if (!v.disc) {
+      if (k.dwl > 0.001) p.fnArea(cl(k.D), cl(function (q) { return k.MC(q); }), k.Q, k.Qso, F.dwl, '', 0, 0);
+      p.area([[0, k.P], [k.Q, k.P], [k.Q, at], [0, at]], k.prof >= 0 ? F.profit : F.loss, k.prof >= 0 ? 'Profit' : 'Loss', k.Q / 2, (k.P + at) / 2);
+      p.fnArea(cl(k.D), function () { return k.P; }, 0, k.Q, F.cs, '', 0, 0);
+    } else p.fnArea(cl(k.D), cl(function (q) { return k.MC(q) + t; }), 0, k.Q, F.profit, 'Profit (all of it)', k.Q / 3, Math.min(9, k.P + 1));
+    p.fn(k.D, 0, 10, C.d, 'D', { labAt: 50, lx: 4, ly: -6 }); if (!v.disc) p.fn(k.MR, 0, 10, C.mr, 'MR', { labAt: 40, lx: 4, ly: 12 }); else p.fn(k.D, 0, 10, C.d, '', {});
+    p.fn(k.MC, o.nat ? 0 : 0.8, 10, C.mc, 'MC'); if (t) p.fn(function (q) { return k.MC(q) + t; }, o.nat ? 0 : 0.8, 10, C.mc, 'MC + tax', { dash: true, labAt: 40, lx: 4 });
+    p.fn(k.ATC, o.nat ? 0.9 : 1.1, 10, C.atc, 'ATC', { labAt: 59 });
+    p.guide(k.Q, k.P, o.nat && v.reg ? 'Q' : 'Qm', o.nat && v.reg ? 'P' : 'Pm'); p.dot(k.Q, k.P, '');
+    if (!v.disc && !v.reg) p.dot(k.Q, k.MR(k.Q), 'MR = MC', '#ffe14d', 6, 14);
+    var r = { lines: [['How output is chosen', k.how], ['Quantity', q1(k.Q) + ' thousand'], ['Price', m2(k.P)], ['ATC at that quantity', m2(at)], ['Profit', big(k.prof)], ['Consumer surplus', big(k.cs)], ['Deadweight loss', big(k.dwl)], ['Socially optimal quantity (P = MC)', q1(k.Qso) + ' thousand']] };
+    var n = [];
+    if (v.disc) n.push('With perfect price discrimination, the monopoly sells to every buyer whose value is at least MC, so it makes the efficient amount (no deadweight loss), but it takes ALL the consumer surplus as profit.');
+    else if (v.reg === 'mc') n.push('Forcing P = MC gives the efficient amount (no deadweight loss).' + (k.prof < 0 ? ' But price is below ATC, so the firm takes a loss and would need a subsidy to stay open.' : ''));
+    else if (v.reg === 'atc') n.push('At P = ATC the firm earns zero economic profit (a fair return). Output is higher than the monopoly’s choice, but some deadweight loss is left.');
+    else n.push('The monopoly makes the quantity where MR = MC, then charges the highest price buyers will pay for it (up to the demand curve). It makes less and charges more than the efficient amount, so there is deadweight loss (yellow).');
+    if (t) n.push('A per-unit tax shifts MC up, so the monopoly makes less and charges more.');
+    if (v.F !== o.F0 && !v.disc) n.push('A change in FIXED cost (a lump-sum tax) moves only ATC, so the price and quantity stay the same; only profit changes.');
+    if (o.mc && !v.reg && !v.disc) n.push(Math.abs(k.prof) < 0.02 ? 'Zero economic profit: demand just touches ATC. This is long-run equilibrium in monopolistic competition, with excess capacity (the firm is not at min ATC).' : k.prof > 0 ? 'In the long run, new firms with similar products enter, each firm’s demand shifts left, and profit falls toward zero. Try the long-run button.' : 'With losses, some firms leave in the long run, and each remaining firm’s demand shifts right.');
+    r.note = n.join(' ');
+    return { svg: svg(p.html(), p.W, p.H, o.nat ? 'Natural monopoly' : o.mc ? 'Monopolistic competition' : 'Monopoly'), r: r };
+  }
+
+  /* ================= monopsony ================= */
+  function mpsy(v) {
+    var p = Plot({ w: 420, h: 340 }), a = v.mrp, mw = v.mw;
+    var S = function (L) { return 1 + 0.8 * L; }, MRC = function (L) { return 1 + 1.6 * L; }, MRP = function (L) { return a - 0.8 * L; };
+    var Lm = (a - 1) / 2.4, Wm = S(Lm), Lc = (a - 1) / 1.6, Wc = S(Lc), L = Lm, W = Wm;
+    if (mw > Wm) { L = Math.min((mw - 1) / 0.8, (a - mw) / 0.8); W = mw; }
+    p.axes('Wage', 'Workers');
+    p.fn(S, 0, 10, C.s, 'S = AFC'); p.fn(MRC, 0, 10, C.mr, 'MRC'); p.fn(MRP, 0, 10, C.d, 'MRP = D', { labAt: 55, lx: -10, ly: -10 });
+    if (mw > Wm) p.line(0, mw, 9.8, mw, C.soc, 'Minimum wage', { lx: -100, ly: -6 });
+    p.guide(Lc, Wc, '', ''); p.dot(Lc, Wc, 'competitive', C.ax, 6, 14);
+    p.guide(L, W, 'L', 'W'); p.dot(L, W, mw > Wm ? 'with min wage' : 'monopsony', '#ffe14d');
+    if (!(mw > Wm)) p.dot(Lm, MRC(Lm), 'MRP = MRC', '#fff', 6, -6);
+    var r = { lines: [['Workers hired', q1(L) + ' thousand'], ['Wage paid', m2(W)], ['A competitive market would hire', q1(Lc) + ' thousand at ' + m2(Wc)]] };
+    r.note = mw > Wm ? 'A minimum wage above the monopsony wage (but not too high) makes MRC flat at the minimum wage, so the firm hires MORE workers at a HIGHER wage. ' + (mw > Wc ? 'Push it above the competitive wage and hiring starts to fall again.' : '')
+      : 'The monopsony hires where MRP = MRC, then pays the lowest wage those workers will accept (down to the supply curve): fewer workers and a lower wage than a competitive market. Try raising the minimum wage.';
+    return { svg: svg(p.html(), p.W, p.H, 'Monopsony'), r: r };
+  }
+
+  /* ================= Lorenz curve ================= */
+  function lorenz(v) {
+    var k = v.k, p = Plot({ w: 420, h: 340 }), Lc = function (x) { return 10 * Math.pow(x / 10, k); };
+    p.axes('% of income', '% of households');
+    p.fnArea(function (x) { return x; }, Lc, 0, 10, 'rgba(245,197,55,.28)', '', 0, 0);
+    p.line(0, 0, 10, 10, C.ax, 'Perfect equality', { lx: -110, ly: -8 }); p.fn(Lc, 0, 10, C.d, 'Lorenz curve', { labAt: 45, lx: 6, ly: 14 });
+    var sh = [1, 2, 3, 4, 5].map(function (i) { return Math.pow(i / 5, k) - Math.pow((i - 1) / 5, k); }), g = (k - 1) / (k + 1);
+    var r = { lines: [['Gini coefficient', (Math.round(g * 100) / 100).toFixed(2)], ['Poorest 20% get', Math.round(sh[0] * 100) + '% of income'], ['Middle 20% get', Math.round(sh[2] * 100) + '% of income'], ['Richest 20% get', Math.round(sh[4] * 100) + '% of income']] };
+    r.note = k <= 1.001 ? 'Every household has the same income: the Lorenz curve IS the line of equality, and the Gini is 0.' : 'The farther the Lorenz curve bows from the diagonal, the more unequal the incomes and the higher the Gini (0 = equal, 1 = one household has everything). Progressive taxes and transfers move the curve toward the diagonal.';
+    return { svg: svg(p.html(), p.W, p.H, 'Lorenz curve'), r: r };
+  }
+
+  /* ================= controls ================= */
+  var R = function (id, label, min, max, step, fmt) { return { id: id, label: label, min: min, max: max, step: step, fmt: fmt }; };
+  var sh = function (x) { return x === 0 ? 'no change' : (x > 0 ? 'increase ' : 'decrease ') + Math.abs(x).toFixed(1); };
+  var C_MKT = { dS: R('dS', 'Demand (shift)', -3, 3, 0.5, sh), sS: R('sS', 'Supply (shift)', -3, 3, 0.5, sh), slope: R('slope', 'How steep is demand?', 0.3, 3, 0.1, function (x) { return x < 0.6 ? 'flat (elastic)' : x > 1.6 ? 'steep (inelastic)' : 'medium'; }),
+    ceil: R('ceil', 'Price ceiling', 1, 9, 0.25, m2), floor: R('floor', 'Price floor', 1, 9, 0.25, m2), tax: R('tax', 'Per-unit tax on sellers', 0, 4, 0.25, m2), world: R('world', 'World price', 1, 6, 0.25, m2), tariff: R('tariff', 'Tariff per unit', 0, 3, 0.25, m2),
+    ext: R('ext', 'External cost per unit', 0, 3, 0.25, m2), extb: R('extb', 'External benefit per unit', 0, 3, 0.25, m2) };
+  var EV_MKT = [['📈 Incomes rise (normal good)', { dS: 2 }], ['☕ A substitute gets pricier', { dS: 1.5 }], ['🌭 A complement gets pricier', { dS: -1.5 }], ['🧾 Input costs rise', { sS: -2 }], ['🤖 Better technology', { sS: 2 }], ['🚚 More sellers join', { sS: 1.5 }], ['📈 + 🤖 Both at once', { dS: 2, sS: 2 }]];
+  var EV_LAB = [['🧁 The product’s price rises', { dS: 2 }], ['🛠️ Workers get more productive', { dS: 1.5 }], ['📉 Demand for the product falls', { dS: -2 }], ['🎓 More trained workers', { sS: 2 }], ['💼 Other jobs pay more', { sS: -2 }]];
+  function mk(o) { return o; }
+  var CONF = {
+    sd: mk({ f: market, v: { dS: 0, sS: 0 }, c: ['dS', 'sS'], ev: EV_MKT, ctl: C_MKT }),
+    'sd-d-up': mk({ f: market, v: { dS: 2, sS: 0 }, c: ['dS', 'sS'], ev: EV_MKT, ctl: C_MKT }),
+    'sd-d-down': mk({ f: market, v: { dS: -2, sS: 0 }, c: ['dS', 'sS'], ev: EV_MKT, ctl: C_MKT }),
+    'sd-s-up': mk({ f: market, v: { dS: 0, sS: 2 }, c: ['dS', 'sS'], ev: EV_MKT, ctl: C_MKT }),
+    'sd-s-down': mk({ f: market, v: { dS: 0, sS: -2 }, c: ['dS', 'sS'], ev: EV_MKT, ctl: C_MKT }),
+    'sd-surplus-areas': mk({ f: market, o: { surplus: true }, v: { dS: 0, sS: 0 }, c: ['dS', 'sS'], ev: EV_MKT, ctl: C_MKT }),
+    'sd-ceiling': mk({ f: market, v: { dS: 0, sS: 0, ceil: 3.5 }, c: ['ceil', 'dS', 'sS'], ev: [['🏠 Rent cap set low', { ceil: 3 }], ['🙂 Ceiling above equilibrium', { ceil: 7 }]], ctl: C_MKT }),
+    'sd-floor': mk({ f: market, v: { dS: 0, sS: 0, floor: 6.5 }, c: ['floor', 'dS', 'sS'], ev: [['🥛 Milk price floor set high', { floor: 7 }], ['🙂 Floor below equilibrium', { floor: 3.5 }]], ctl: C_MKT }),
+    'sd-tax': mk({ f: market, v: { dS: 0, sS: 0, tax: 1.5, slope: 1 }, c: ['tax', 'slope', 'dS'], ev: [['💊 Inelastic good (steep demand)', { slope: 2.6 }], ['🍿 Elastic good (flat demand)', { slope: 0.35 }], ['💲 Double the tax', { tax: 3 }]], ctl: C_MKT }),
+    'sd-world': mk({ f: market, v: { dS: 0, sS: 0, world: 3, tariff: 0 }, c: ['world', 'tariff', 'dS'], ev: [['🌍 World price falls', { world: 2 }], ['🛃 Add a $1 tariff', { tariff: 1 }]], ctl: C_MKT }),
+    'sd-tariff': mk({ f: market, v: { dS: 0, sS: 0, world: 3, tariff: 1 }, c: ['tariff', 'world', 'dS'], ev: [['🛃 Bigger tariff', { tariff: 1.75 }], ['🚫 Remove the tariff', { tariff: 0 }]], ctl: C_MKT }),
+    elasticity: mk({ f: elastic, v: { b: 1, p2: 6, kind: 'line' }, c: ['b', 'p2'], ev: [['🧂 Inelastic (steep)', { b: 3, kind: 'line' }], ['🍕 Elastic (flat)', { b: 0.35, kind: 'line' }], ['⬆️ Raise the price', { p2: 6.5 }], ['⬇️ Cut the price', { p2: 4 }]], ctl: { b: R('b', 'How steep is demand?', 0.25, 4, 0.05, function (x) { return x.toFixed(2); }), p2: R('p2', 'New price', 2, 8, 0.25, m2) } }),
+    'elasticity-extremes': mk({ f: elastic, v: { b: 1, p2: 6, kind: 'vert' }, c: ['b', 'p2'], ev: [['↕️ Perfectly inelastic (vertical)', { kind: 'vert' }], ['↔️ Perfectly elastic (flat)', { kind: 'flat' }], ['📉 A regular downward line', { kind: 'line' }]], ctl: { b: R('b', 'How steep is demand?', 0.25, 4, 0.05, function (x) { return x.toFixed(2); }), p2: R('p2', 'New price', 2, 8, 0.25, m2) } }),
+    ppc: mk({ f: ppc, v: { xm: 8, ym: 8, x: 5, slack: 0, shape: 'bow' }, c: ['x', 'slack', 'xm', 'ym'], ev: [['🍕 New pizza oven tech', { xm: 9.8 }], ['👷 More workers (both goods)', { xm: 9.5, ym: 9.5 }], ['🌪️ A disaster destroys factories', { xm: 6.5, ym: 6.5 }], ['📉 Recession: unemployment', { slack: 40 }], ['📏 Straight-line PPC', { shape: 'line' }], ['🌈 Bowed-out PPC', { shape: 'bow' }]], ctl: { x: R('x', 'Pizzas made (tens)', 0, 10, 0.25, q1), slack: R('slack', 'Unused resources (%)', 0, 60, 5, function (x) { return x + '%'; }), xm: R('xm', 'Most pizzas possible (tens)', 4, 10, 0.25, q1), ym: R('ym', 'Most robots possible (tens)', 4, 10, 0.25, q1) } }),
+    costs: mk({ f: firm, o: { costs: true }, v: { P: 5, F: 10, m: 1 }, c: ['F', 'm'], ev: [['🏠 Rent goes up (fixed)', { F: 16 }], ['🧈 Ingredients cost more (variable)', { m: 1.2 }]], ctl: null }),
+    'pc-profit': mk({ f: firm, o: { price: true }, v: { P: 6, F: 10, m: 1 }, c: ['P', 'F', 'm'], ev: null, ctl: null }),
+    'pc-loss': mk({ f: firm, o: { price: true }, v: { P: 3.3, F: 10, m: 1 }, c: ['P', 'F', 'm'], ev: null, ctl: null }),
+    'pc-shutdown': mk({ f: firm, o: { price: true }, v: { P: 2.2, F: 10, m: 1 }, c: ['P', 'F', 'm'], ev: null, ctl: null }),
+    'pc-supply': mk({ f: firm, o: { price: true, supply: true }, v: { P: 5, F: 10, m: 1 }, c: ['P', 'F', 'm'], ev: null, ctl: null }),
+    'pc-lr': mk({ f: firm, o: { price: true }, v: { P: 3.93, F: 10, m: 1 }, c: ['P', 'F', 'm'], ev: null, ctl: null }),
+    monopoly: mk({ f: mono, o: { F0: 5 }, v: { A: 10, m: 1, F: 5, t: 0, reg: '', disc: false }, c: ['A', 'm', 'F', 't'], ev: 'mono', ctl: null }),
+    'natural-monopoly': mk({ f: mono, o: { nat: true, F0: 12 }, v: { A: 10, c: 2, F: 12, t: 0, reg: '', disc: false }, c: ['A', 'c', 'F'], ev: 'nat', ctl: null }),
+    'price-disc': mk({ f: mono, o: { F0: 5 }, v: { A: 10, m: 1, F: 5, t: 0, reg: '', disc: true }, c: ['A', 'm', 'F'], ev: 'mono', ctl: null }),
+    'monop-comp-sr': mk({ f: mono, o: { mc: true, F0: 5 }, v: { A: 10, m: 1, F: 5, t: 0, reg: '', disc: false }, c: ['A', 'm', 'F'], ev: 'mc', ctl: null }),
+    'monop-comp-lr': mk({ f: mono, o: { mc: true, F0: 5 }, v: { A: 0, m: 1, F: 5, t: 0, reg: '', disc: false }, c: ['A', 'm', 'F'], ev: 'mc', ctl: null }),
+    'labor-pc': mk({ f: market, o: { labor: true }, v: { dS: 0, sS: 0 }, c: ['dS', 'sS'], ev: EV_LAB, ctl: C_MKT }),
+    'min-wage': mk({ f: market, o: { labor: true }, v: { dS: 0, sS: 0, floor: 6.5 }, c: ['floor', 'dS', 'sS'], ev: [['💵 Raise the minimum wage', { floor: 7.5 }], ['🙂 Minimum wage below equilibrium', { floor: 4 }]].concat(EV_LAB.slice(0, 2)), ctl: C_MKT }),
+    monopsony: mk({ f: mpsy, v: { mrp: 9, mw: 0 }, c: ['mw', 'mrp'], ev: [['💵 Minimum wage $4.00', { mw: 4 }], ['💵 Minimum wage $5.50', { mw: 5.5 }], ['🧁 The product’s price rises', { mrp: 10.5 }]], ctl: { mw: R('mw', 'Minimum wage (0 = none)', 0, 8, 0.25, function (x) { return x ? m2(x) : 'none'; }), mrp: R('mrp', 'Worker value (MRP)', 6, 11, 0.25, function (x) { return x === 9 ? 'start' : x > 9 ? 'higher' : 'lower'; }) } }),
+    'ext-neg': mk({ f: market, v: { dS: 0, sS: 0, ext: 1.5, fix: false }, c: ['ext', 'dS'], ev: [['💸 Per-unit tax = external cost', { fix: true }], ['🚫 No tax', { fix: false }]], ctl: C_MKT }),
+    'ext-pos': mk({ f: market, v: { dS: 0, sS: 0, extb: 1.5, fix: false }, c: ['extb', 'dS'], ev: [['💸 Per-unit subsidy = external benefit', { fix: true }], ['🚫 No subsidy', { fix: false }]], ctl: C_MKT }),
+    lorenz: mk({ f: lorenz, v: { k: 2.2 }, c: ['k'], ev: [['🏛️ Progressive taxes + transfers', { k: 1.6 }], ['🧾 Regressive taxes', { k: 2.8 }], ['🟰 Perfect equality', { k: 1 }]], ctl: { k: R('k', 'Income inequality', 1, 4, 0.1, function (x) { return x < 1.5 ? 'low' : x > 2.8 ? 'high' : 'medium'; }) } })
+  };
+  CONF['ppc-line'] = Object.assign({}, CONF.ppc, { v: { xm: 8, ym: 8, x: 5, slack: 0, shape: 'line' } });
+  CONF['ppc-out'] = Object.assign({}, CONF.ppc, { v: { xm: 9.8, ym: 9.8, x: 5, slack: 0, shape: 'bow' } });
+  CONF['ppc-onegood'] = Object.assign({}, CONF.ppc, { v: { xm: 9.8, ym: 8, x: 5, slack: 0, shape: 'bow' } });
+  CONF['tp-mp'] = mk({ f: tp, v: { L: 4, k: 1 }, c: ['L', 'k'], ev: [['🍕 Add a second oven', { k: 1.5 }], ['👥 Hire up to 8 workers', { L: 8 }]], ctl: { L: R('L', 'Workers', 0, 10, 0.25, q1), k: R('k', 'Ovens (fixed capital)', 0.5, 1.5, 0.5, function (x) { return String(Math.round(x * 2)); }) } });
+  var C_FIRM = { P: R('P', 'Market price', 1, 9, 0.05, m2), F: R('F', 'Fixed cost (rent)', 0, 20, 1, function (x) { return '$' + x; }), m: R('m', 'Variable costs (ingredients, wages)', 0.8, 1.3, 0.05, function (x) { return Math.round(x * 100) + '% of start'; }) };
+  var EV_FIRM = [['📈 Market demand rises (price up)', { P: 6.5 }], ['📉 Market demand falls (price down)', { P: 3 }], ['🏠 Rent goes up (fixed cost)', { F: 16 }], ['🧈 Ingredients cost more', { m: 1.15 }], ['⏩ Jump to the long run', 'lr']];
+  ['costs', 'pc-profit', 'pc-loss', 'pc-shutdown', 'pc-supply', 'pc-lr'].forEach(function (id) { CONF[id].ctl = C_FIRM; if (!CONF[id].ev) CONF[id].ev = EV_FIRM; });
+  var C_MONO = { A: R('A', 'Demand (how much buyers want it)', 7, 12, 0.1, function (x) { return x === 10 ? 'start' : x > 10 ? 'stronger' : 'weaker'; }), m: R('m', 'Variable costs', 0.8, 1.3, 0.05, function (x) { return Math.round(x * 100) + '% of start'; }), F: R('F', 'Fixed cost', 0, 24, 1, function (x) { return '$' + x; }), t: R('t', 'Per-unit tax', 0, 2, 0.25, m2), c: R('c', 'Marginal cost', 1, 4, 0.25, m2) };
+  var EV_MONO = [['⚖️ Regulate: P = MC', { reg: 'mc', disc: false }], ['⚖️ Regulate: P = ATC', { reg: 'atc', disc: false }], ['🎟️ Perfect price discrimination', { disc: true, reg: '' }], ['👑 Back to a plain monopoly', { reg: '', disc: false }], ['🧾 Lump-sum tax (fixed cost up)', { F: 12 }], ['💲 Per-unit tax', { t: 1 }]];
+  var EV_NAT = [['⚖️ Regulate: P = MC', { reg: 'mc' }], ['⚖️ Regulate: P = ATC', { reg: 'atc' }], ['👑 Unregulated', { reg: '' }]];
+  var EV_MC = [['⏩ Long run: new firms enter', 'lrmc'], ['📈 Their product gets popular', { A: 11 }]];
+  ['monopoly', 'natural-monopoly', 'price-disc', 'monop-comp-sr', 'monop-comp-lr'].forEach(function (id) { var c = CONF[id]; c.ctl = C_MONO; c.ev = c.ev === 'nat' ? EV_NAT : c.ev === 'mc' ? EV_MC : EV_MONO; });
+  function lrA(v, o) { var lo = 5, hi = 12; for (var i = 0; i < 40; i++) { var mid = (lo + hi) / 2, k = monoCalc(Object.assign({}, v, { A: mid, reg: '', disc: false }), o); if (k.prof > 0) hi = mid; else lo = mid; } return Math.round(hi * 100) / 100; }
+
+  /* ================= the panel ================= */
+  MI.tryit = {
+    has: function (id) { return !!CONF[id]; },
+    mount: function (el, id) {
+      var cf = CONF[id], o = cf.o || {}, v0 = JSON.parse(JSON.stringify(cf.v)), v = JSON.parse(JSON.stringify(v0));
+      if (id === 'monop-comp-lr') { v0.A = v.A = lrA(v, o); }
+      var ctl = cf.ctl;
+      el.innerHTML = '<div class="card try"><h3>🎛️ Try it: change the facts</h3><p class="small">Tap a what-if, or drag a slider. The graph and the numbers redraw from the real math.</p>' +
+        (cf.ev ? '<div class="chips tev">' + cf.ev.map(function (e, i) { return '<button class="chipbtn" data-e="' + i + '">' + esc(e[0]) + '</button>'; }).join('') + '</div>' : '') +
+        '<div class="tgrid"><div class="tg"></div><div><div class="tctl">' + cf.c.map(function (k) { var c = ctl[k]; return '<label class="tsl"><span>' + esc(c.label) + (/\?$/.test(c.label) ? ' ' : ': ') + '<b data-o="' + k + '"></b></span><input type="range" data-k="' + k + '" min="' + c.min + '" max="' + c.max + '" step="' + c.step + '"></label>'; }).join('') + '</div>' +
+        '<div class="tread"></div></div></div><div class="actions"><button class="btn" data-reset="1">↺ Start over</button>' + (o.price || cf.f === market ? '' : '') + '</div></div>';
+      var g = el.querySelector('.tg'), rd = el.querySelector('.tread');
+      function sync() { cf.c.forEach(function (k) { var i = el.querySelector('input[data-k="' + k + '"]'); i.value = v[k] || 0; el.querySelector('[data-o="' + k + '"]').textContent = ctl[k].fmt(+(v[k] || 0)); }); }
+      function draw() {
+        var out = cf.f(v, o);
+        g.innerHTML = out.svg;
+        rd.innerHTML = '<table class="sheet tnum">' + out.r.lines.map(function (l) { return '<tr><th>' + esc(l[0]) + '</th><td>' + esc(l[1]) + '</td></tr>'; }).join('') + '</table><div class="msg info tnote">' + esc(out.r.note) + ' ' + MI.ui.sayBtn(out.r.note) + '</div>';
+        cf._last = out;
+      }
+      el.querySelectorAll('input[data-k]').forEach(function (i) { i.addEventListener('input', function () { v[i.dataset.k] = +i.value; el.querySelector('[data-o="' + i.dataset.k + '"]').textContent = ctl[i.dataset.k].fmt(+i.value); draw(); }); });
+      el.querySelectorAll('[data-e]').forEach(function (b) {
+        b.onclick = function () {
+          var e = cf.ev[+b.dataset.e][1];
+          if (e === 'lr') { var x = firm(Object.assign({}, v, { P: 5 }), { price: true }); v.P = Math.round(x.minATC * 100) / 100; }
+          else if (e === 'lrmc') v.A = lrA(v, o);
+          else Object.keys(e).forEach(function (k) { v[k] = e[k]; });
+          sync(); draw();
+        };
+      });
+      el.querySelector('[data-reset]').onclick = function () { v = JSON.parse(JSON.stringify(v0)); sync(); draw(); };
+      sync(); draw();
+    }
+  };
+})();

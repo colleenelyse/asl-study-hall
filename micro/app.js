@@ -497,8 +497,9 @@
   }
   function graphPage(id) {
     var tips = MI.graphTips[id] || [], u = MI.graphUnit[id];
-    page(['#graphs', 'All graphs'], '<div class="card"><h2>' + esc(MI.graphNames[id] || id) + '</h2><div class="small">Unit ' + u + '</div><div class="gwrap wide">' + MI.g(id) + '</div><h3>How to draw it</h3><ul>' + tips.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>' + sayBtn((MI.graphNames[id] || '') + '. ' + tips.join(' '), 'Read it to me') +
+    page(['#graphs', 'All graphs'], '<div class="card"><h2>' + esc(MI.graphNames[id] || id) + '</h2><div class="small">Unit ' + u + '</div><div class="gwrap wide">' + MI.g(id) + '</div>' + (MI.tryit && MI.tryit.has(id) ? '<div id="tryit"></div>' : '') + '<h3>How to draw it</h3><ul>' + tips.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>' + sayBtn((MI.graphNames[id] || '') + '. ' + tips.join(' '), 'Read it to me') +
       '<p class="small">Practice: cover the screen, draw it on paper with every label, then compare.</p><div class="actions"><a class="btn" href="#u/' + u + '">Unit ' + u + '</a></div></div>');
+    var te = document.getElementById('tryit'); if (te) MI.tryit.mount(te, id);
   }
 
   function guidePage(u) {
