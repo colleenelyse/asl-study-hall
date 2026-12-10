@@ -587,7 +587,8 @@
       var head = '';
       return (head ? '<h3 class="ch" style="margin-top:16px">⚖️ ' + esc(head) + '</h3>' : '') + g.rows.map(function (b) {
         var lab = a.kind === 'cases' ? b[1].split(': ').slice(1).join(': ') : b[1]; lab = lab.charAt(0).toUpperCase() + lab.slice(1);
-        return '<div class="trap"><b>' + esc(lab) + '</b><br>' + b[2] + ' ' + sayBtn(lab + '. ' + b[2]) + (b[3] ? '<div class="msg info" style="margin-top:6px">📚 ' + b[3] + '</div>' : '') + '</div>';
+        var ai = a.id === 'amend' ? GV.ra.amend.map(function (r) { return r[0]; }).indexOf(b[0]) : -1, apic = ai >= 0 && a.refs ? '<button class="ampic zoomimg" data-src="img/amend/' + a.refs[ai] + '.jpg"><img src="img/amend/' + a.refs[ai] + '.jpg?v=1" alt="" loading="lazy" onerror="this.parentNode.remove()"></button>' : '';
+        return '<div class="trap' + (ai >= 0 ? ' amrow' : '') + '">' + apic + '<div><b>' + esc(lab) + '</b><br>' + b[2] + ' ' + sayBtn(lab + '. ' + b[2]) + (b[3] ? '<div class="msg info" style="margin-top:6px">📚 ' + b[3] + '</div>' : '') + '</div></div>';
       }).join('');
     }).join('');
     page(['#ra', 'Rolling Assessments'], '<div class="card"><h2>' + a.icon + ' ' + a.name + '</h2><div class="lead">' + raWhen(a) + '</div>' + (a.note ? '<p class="small">' + a.note + '</p>' : '') +
