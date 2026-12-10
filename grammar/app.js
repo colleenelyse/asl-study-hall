@@ -58,7 +58,8 @@
       '<div class="card hero"><h2>English 3 Grammar Practice</h2><p class="lead">Skills 5–8: transitions, pronouns, sentence structure, and appositives with dashes. Read the notes for a skill, then practice. Every wrong answer tells you why. Tap 🔊 to hear anything read aloud.</p>' +
       '<a class="review" href="#mix"><img class="rimg" src="img/test.svg" alt=""><span><b>Skills 5–8 Test Practice</b>20 mixed questions from all four skills' + (best('mix:all') !== undefined ? ' · best ' + best('mix:all') + '%' : '') + '</span></a>' +
       '<a class="testlink" href="#test">📝 <b>Practice test mode:</b> 20 questions, 5 per skill, no hints until the end, like a real test' + (best('testmode') !== undefined ? ' · best ' + best('testmode') + '%' : '') + ' →</a></div>' +
-      nextCard() + navRow() + trickCard() + '<div class="utiles">' + tiles + '</div>' + toolbox());
+      testCard() + nextCard() + navRow() + trickCard() + '<div class="utiles">' + tiles + '</div>' + toolbox());
+    testCardWire();
   }
 
   function trickCard() {
@@ -1442,6 +1443,26 @@
     if (low) return ['#a/' + low.s.id + '/' + low.a.id, 'nv-mastery', 'Practice “' + low.a.title + '” (Skill ' + low.s.num + ')', low.v < 0 ? 'You haven’t tried this one yet.' : 'Your best is ' + low.v + '%. Get it to 90% to master it.'];
     if (!mastered('testmode')) return ['#test', 'nv-challenge', 'Take a practice test', 'You’ve mastered every activity. See how you do with no hints.'];
     return ['#challenge', 'nv-challenge', 'Try a Challenge round', 'You’ve mastered everything. Keep it fresh with 15 hard questions.'];
+  }
+  function testCard() {      /* test countdown + today's plan (2026-12-09) */
+    var d = store.testDate, now = new Date(); now.setHours(0, 0, 0, 0);
+    var t = d ? new Date(d + 'T00:00:00') : null, days = t ? Math.round((t - now) / 864e5) : null;
+    if (t && days < 0) { delete store.testDate; save(); t = null; }
+    if (!t) return '<div class="tcard"><span>📅 Grammar test coming up?</span> <input type="date" id="tdate" min="' + today() + '"> <button class="btn small" id="tsave">Start my countdown</button></div>';
+    var all = []; GR.skills.forEach(function (s) { s.acts.forEach(function (a) { if (!a.noMix) all.push({ s: s, a: a, v: best(s.id + ':' + a.id) }); }); });
+    all.sort(function (x, y) { return (x.v === undefined ? 65 : x.v) - (y.v === undefined ? 65 : y.v); });
+    var plan = [[dailyDone(), '#daily', 'Daily practice (10 questions)']];
+    if (days <= 1) plan.push([mastered('testmode'), '#test', 'Take the practice test (no hints)'], [false, '#sheet', 'Read over the rule sheet']);
+    else all.filter(function (x) { return x.v === undefined || x.v < MASTER; }).slice(0, 2).forEach(function (x) { plan.push([false, '#a/' + x.s.id + '/' + x.a.id, x.a.title + ' (Skill ' + x.s.num + ')' + (x.v !== undefined ? ' · best ' + x.v + '%' : '')]); });
+    if (plan.length < 3) plan.push([mastered('testmode'), '#test', 'Take the practice test (no hints)']);
+    var when = t.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+    return '<div class="tcard on"><div class="tbig">' + (days === 0 ? '📅 Your test is <b>today</b>. You’ve got this!' : '📅 <b>' + days + '</b> day' + (days === 1 ? '' : 's') + ' until your test') + '<span class="small"> · ' + when + ' · <a href="#" id="tchange">change</a></span></div>' +
+      '<div class="small">Today’s plan:</div><ol class="tplan">' + plan.map(function (p) { return '<li class="' + (p[0] ? 'done' : '') + '"><a href="' + p[1] + '">' + (p[0] ? '✅ ' : '') + esc(p[2]) + '</a></li>'; }).join('') + '</ol></div>';
+  }
+  function testCardWire() {
+    var b = document.getElementById('tsave'), c = document.getElementById('tchange');
+    if (b) b.onclick = function () { var v = document.getElementById('tdate').value; if (!v) { document.getElementById('tdate').focus(); return; } store.testDate = v; save(); route(); };
+    if (c) c.onclick = function (e) { e.preventDefault(); delete store.testDate; save(); route(); };
   }
   function nextCard() {
     var n = nextStep();
