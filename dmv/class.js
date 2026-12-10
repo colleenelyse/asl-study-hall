@@ -328,6 +328,8 @@
     ['residential-neighborhood.jpg', 'A driver lets an 11-year-old cousin ride in the front seat, wearing a seat belt, in a car with front air bags.', 'unsafe', 'The handbook recommends that children 12 and younger ride in the back seat, away from the air bags. Illinois law (625 ILCS 25/4, 4a) requires a child safety seat under 8 and a seat belt from 8 to 15, but has no front-seat age rule, so this is legal, just not safe.', ['parking-safety-laws', 6]]];
   var BETS = [10, 25, 50];
   function tItem(it) {      // { pic, text, legal, rule, lesson }
+    if (it.p != null) { var P = ((window.DRILLS3 && window.DRILLS3.pairs) || [])[it.p];      // 2026-12-10: Ticket Detective pictures (one side of a pair)
+      if (P) return { pic: 'anim/ticket/' + (it.bad ? P[3][0] : P[2][0]) + '.jpg', text: it.bad ? P[7] : P[6], legal: !it.bad, cat: it.bad ? 'illegal' : 'safe', rule: P[4], lesson: P[5] }; }
     if (it.x != null) { var e = TEXTRA[it.x], cat = e[2] === true ? 'safe' : e[2] === false ? 'illegal' : e[2]; return { pic: V + e[0], text: e[1], legal: cat === 'safe', cat: cat, rule: e[3], lesson: e[4] }; }
     var M = (window.DRILLS3 && window.DRILLS3.moments || [])[it.m]; if (!M) return { pic: '', text: '', legal: true, rule: '' };
     return { cat: it.bad ? 'illegal' : 'safe', pic: V + (TPIC[M[0]] || 'city-day.jpg'), text: (it.bad ? M[2] : M[1]).replace(/\bJordan\b/g, function (w, at) { return at ? 'the driver' : 'The driver'; }), legal: !it.bad, rule: M[3], lesson: M[7] };
@@ -335,7 +337,7 @@
   GAMES.ticket = { title: 'Ticket or No Ticket?', icon: '🎫', rounds: 10, secs: 30, start: 100,
     blurb: 'A driver does something. Legal and safe, not legal, or legal but unsafe? Bet your team’s points.',
     how: ['The board shows what a driver does. Everyone votes ✅ Legal and safe, 🎫 Not legal, or ⚠️ Legal but unsafe, and picks a bet: 10, 25 or 50 points.', 'If it breaks a law, it’s 🎫 Not legal, even if it’s also unsafe. ⚠️ Legal but unsafe means no law forbids it, but it’s still risky.', 'Your team’s answer is the one most of the team picked (a tie means no bet), and its bet is the bet most of the team picked.', 'Right: win the bet. Wrong: lose it. Every team starts with 100 points. Some are surprises!'],
-    deck: function (n) { var M = (window.DRILLS3 && window.DRILLS3.moments) || [], a = M.map(function (x, k) { return { m: k, bad: Math.random() < 0.5 }; }).filter(function (it) { return !/not a ticket/.test(M[it.m][3]); })      /* safety tips are not tickets (audit 2026-12-10) */.concat(TEXTRA.map(function (x, k) { return { x: k }; }));
+    deck: function (n) { var M = (window.DRILLS3 && window.DRILLS3.moments) || [], a = M.map(function (x, k) { return { m: k, bad: Math.random() < 0.5 }; }).filter(function (it) { return !/not a ticket/.test(M[it.m][3]); })      /* safety tips are not tickets (audit 2026-12-10) */.concat(TEXTRA.map(function (x, k) { return { x: k }; })).concat(((window.DRILLS3 && window.DRILLS3.pairs) || []).map(function (x, k) { return x[6] ? { p: k, bad: Math.random() < 0.5 } : null; }).filter(Boolean));
       var d = shuffle(a).slice(0, n), legal = d.filter(function (it) { return tItem(it).legal; }).length, uns = d.filter(function (it) { return tItem(it).cat === 'unsafe'; }).length;      // a good mix of all three
       if (legal < n / 4 || legal > n / 2 || (n >= 6 && !uns)) return GAMES.ticket.deck(n); return d; },
     ask: function (it) { var t = tItem(it); return { pic: t.pic, text: t.text }; },

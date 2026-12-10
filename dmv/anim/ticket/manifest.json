@@ -1,0 +1,262 @@
+{
+  "title": "Ticket Detective",
+  "size": [
+    1000,
+    760
+  ],
+  "scenarios": [
+    {
+      "id": "hydrant",
+      "question": "Which parked car is far enough from the fire hydrant?",
+      "choices": [
+        {
+          "image": "hydrant-a.png",
+          "context": "20 feet from hydrant.",
+          "acceptable": true
+        },
+        {
+          "image": "hydrant-b.png",
+          "context": "6 feet from hydrant.",
+          "acceptable": false
+        }
+      ],
+      "explanation": "Do not park within 15 feet of a hydrant.",
+      "source": "Illinois Rules of the Road 2026, pp. 35\u201336; 625 ILCS 5/11-1303"
+    },
+    {
+      "id": "stop-sign",
+      "question": "Which parked car is far enough from the stop sign on its approach?",
+      "choices": [
+        {
+          "image": "stop-sign-a.png",
+          "context": "10 feet before stop sign.",
+          "acceptable": false
+        },
+        {
+          "image": "stop-sign-b.png",
+          "context": "40 feet before stop sign.",
+          "acceptable": true
+        }
+      ],
+      "explanation": "Keep at least 30 feet away on the approach to the stop sign.",
+      "source": "Illinois Rules of the Road 2026, pp. 35\u201336; 625 ILCS 5/11-1303"
+    },
+    {
+      "id": "crosswalk-parking",
+      "question": "Which parked car leaves the intersection crosswalk clear?",
+      "choices": [
+        {
+          "image": "crosswalk-parking-a.png",
+          "context": "Parked outside crosswalk and more than 20 feet from it.",
+          "acceptable": true
+        },
+        {
+          "image": "crosswalk-parking-b.png",
+          "context": "Parked on the crosswalk.",
+          "acceptable": false
+        }
+      ],
+      "explanation": "Do not park on a crosswalk or within 20 feet of a crosswalk at an intersection.",
+      "source": "Illinois Rules of the Road 2026, pp. 35\u201336; 625 ILCS 5/11-1303"
+    },
+    {
+      "id": "driveway",
+      "question": "Which parked car leaves the driveway accessible?",
+      "choices": [
+        {
+          "image": "driveway-a.png",
+          "context": "Parked across driveway entrance.",
+          "acceptable": false
+        },
+        {
+          "image": "driveway-b.png",
+          "context": "Parked beyond driveway.",
+          "acceptable": true
+        }
+      ],
+      "explanation": "Do not park in front of a public or private driveway.",
+      "source": "Illinois Rules of the Road 2026, pp. 35\u201336; 625 ILCS 5/11-1303"
+    },
+    {
+      "id": "bike-lane",
+      "question": "Which scene shows a driver obeying the bicycle-lane restriction?",
+      "choices": [
+        {
+          "image": "bike-lane-a.png",
+          "context": "Blue car traveling in its own lane.",
+          "acceptable": true
+        },
+        {
+          "image": "bike-lane-b.png",
+          "context": "Blue car parked in marked bike lane.",
+          "acceptable": false
+        }
+      ],
+      "explanation": "Do not park in a marked bike lane.",
+      "source": "Illinois Rules of the Road 2026, pp. 35\u201336; 625 ILCS 5/11-1303"
+    },
+    {
+      "id": "no-passing",
+      "question": "Which blue driver obeys the pavement markings?",
+      "choices": [
+        {
+          "image": "no-passing-a.png",
+          "context": "Blue car crosses the double solid yellow to overtake.",
+          "acceptable": false
+        },
+        {
+          "image": "no-passing-b.png",
+          "context": "Blue car waits behind gray car.",
+          "acceptable": true
+        }
+      ],
+      "explanation": "Do not pass another motor vehicle in a marked no-passing zone.",
+      "source": "Illinois Rules of the Road 2026, pp. 26\u201333"
+    },
+    {
+      "id": "following-gap",
+      "question": "Which driver has the safer following gap?",
+      "choices": [
+        {
+          "image": "following-gap-a.png",
+          "context": "Dry road, 4-second gap.",
+          "acceptable": true
+        },
+        {
+          "image": "following-gap-b.png",
+          "context": "Dry road, 1-second gap.",
+          "acceptable": false
+        }
+      ],
+      "explanation": "Use at least a three-second following interval under good conditions; increase it in poor conditions. This is a safety guideline, not an automatic ticket threshold.",
+      "source": "Illinois Rules of the Road 2026, p. 83"
+    },
+    {
+      "id": "blocked-intersection",
+      "question": "Which blue driver responds correctly to a green light with no room ahead?",
+      "choices": [
+        {
+          "image": "blocked-intersection-a.png",
+          "context": "Enters intersection and stops in it.",
+          "acceptable": false
+        },
+        {
+          "image": "blocked-intersection-b.png",
+          "context": "Waits behind stop line until room opens.",
+          "acceptable": true
+        }
+      ],
+      "explanation": "A green signal does not authorize entering a blocked intersection.",
+      "source": "Illinois Rules of the Road 2026, pp. 26\u201333"
+    },
+    {
+      "id": "school-bus",
+      "question": "Which blue driver obeys the stopped school bus?",
+      "choices": [
+        {
+          "image": "school-bus-a.png",
+          "context": "Two-lane road; red lights flashing, stop arm out; blue car stopped.",
+          "acceptable": true
+        },
+        {
+          "image": "school-bus-b.png",
+          "context": "Same conditions; blue car overtakes bus.",
+          "acceptable": false
+        }
+      ],
+      "explanation": "Stop for a school bus loading/unloading on a two-lane road; do not pass until the required stop ends.",
+      "source": "Illinois Rules of the Road 2026, pp. 26\u201333"
+    },
+    {
+      "id": "pedestrian",
+      "question": "Which driver yields to the person crossing?",
+      "choices": [
+        {
+          "image": "pedestrian-a.png",
+          "context": "Blue car continues toward pedestrian in its half of the roadway.",
+          "acceptable": false
+        },
+        {
+          "image": "pedestrian-b.png",
+          "context": "Unsignalized crosswalk; blue vehicle stopped before the crosswalk.",
+          "acceptable": true
+        }
+      ],
+      "explanation": "Stop and yield to a pedestrian in your half of an unsignalized crosswalk or approaching closely enough to be endangered.",
+      "source": "625 ILCS 5/11-1002"
+    },
+    {
+      "id": "center-lane",
+      "question": "Which use of the shared center left-turn lane is appropriate?",
+      "choices": [
+        {
+          "image": "center-lane-a.png",
+          "context": "Blue car enters briefly to turn left into a driveway.",
+          "acceptable": true
+        },
+        {
+          "image": "center-lane-b.png",
+          "context": "Blue car uses the marked turn lane as a through lane to pass.",
+          "acceptable": false
+        }
+      ],
+      "explanation": "A designated two-way left-turn lane is for left turns, not through travel or passing.",
+      "source": "Illinois Rules of the Road 2026, pp. 26\u201333"
+    },
+    {
+      "id": "move-over",
+      "question": "Which driver responds correctly when a safe lane change is available?",
+      "choices": [
+        {
+          "image": "move-over-a.png",
+          "context": "Police car stopped with flashing lights; blue car maintains speed in adjacent lane despite clear left lane.",
+          "acceptable": false
+        },
+        {
+          "image": "move-over-b.png",
+          "context": "Police car stopped with flashing lights; blue car slows and moves left into clear lane.",
+          "acceptable": true
+        }
+      ],
+      "explanation": "Slow down and move over when safe; if changing lanes is unsafe, slow down and proceed with due caution.",
+      "source": "Illinois Rules of the Road 2026, p. 25; 625 ILCS 5/11-907"
+    },
+    {
+      "id": "wrong-way",
+      "question": "Which blue car travels in the direction of this one-way street?",
+      "choices": [
+        {
+          "image": "wrong-way-a.png",
+          "context": "Blue car travels upward with the flow.",
+          "acceptable": true
+        },
+        {
+          "image": "wrong-way-b.png",
+          "context": "Blue car travels downward against the flow.",
+          "acceptable": false
+        }
+      ],
+      "explanation": "Obey one-way directions.",
+      "source": "Illinois Rules of the Road 2026, pp. 69\u201376"
+    },
+    {
+      "id": "phone-use",
+      "question": "Which driver avoids handheld phone use while driving?",
+      "choices": [
+        {
+          "image": "phone-use-a.png",
+          "context": "Driver is traveling and reading a handheld phone; no emergency.",
+          "acceptable": false
+        },
+        {
+          "image": "phone-use-b.png",
+          "context": "Driver is traveling; phone stays untouched in cup holder.",
+          "acceptable": true
+        }
+      ],
+      "explanation": "Do not use a handheld phone while driving. Teen drivers have additional restrictions on phone use.",
+      "source": "625 ILCS 5/12-610.2; Illinois Rules of the Road 2026, pp. 19, 22"
+    }
+  ],
+  "notes": "Use context as part of the question. Images are illustrative and not uniformly to scale. Randomize A/B; do not expose acceptable in UI until feedback. Bonus crops are discussion illustrations only."
+}
