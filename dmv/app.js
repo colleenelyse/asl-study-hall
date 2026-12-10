@@ -16,6 +16,7 @@
   (function () { var m = D.merged || {}, ch = false; Object.keys(m).forEach(function (o) { var r = S.box[o]; if (!r) return; var k = S.box[m[o]]; if (!k || (r.b || 0) > (k.b || 0)) { if (k) { r.n = (r.n || 0) + (k.n || 0); r.w = (r.w || 0) + (k.w || 0); } S.box[m[o]] = r; } else { k.n = (k.n || 0) + (r.n || 0); k.w = (k.w || 0) + (r.w || 0); } delete S.box[o]; ch = true; }); if (ch) save(); })();
   var U = {}; D.units.forEach(function (u) { U[u.id] = u; });
   var main = document.getElementById('main');
+  var SPOT = window.KIT ? window.KIT.spot('dmv') : { save: function () {}, get: function () { return null; }, clear: function () {} };      // 2026-12-10 shared kit
 
   // ---------- Español (2026-12-09) ----------
   // Course text comes from course-es.js. On-screen text written in the code is swapped through ui-es.js
@@ -31,7 +32,7 @@
   // joined pieces: "❌ The answer is: " + an answer, "🔒 " + a badge rule, "Title · 3 of 8"
   var PRE = [['❌ Not quite. The answer is: ', '❌ Casi. La respuesta es: '], ['❌ The answer is: ', '❌ La respuesta es: '], ['You picked: ', 'Elegiste: '],
     ['📘 From: ', '📘 De la unidad: '], ['📖 Rules of the Road, page ', '📖 Manual Rules of the Road, página '], ['Rules of the Road, page ', 'Manual Rules of the Road, página '], ['page ', 'página '],
-    ['✔ Counts for: ', '✔ Cuenta como: '], ['✘ Doesn’t count: ', '✘ No cuenta: '], ['Question ', 'Pregunta ']];
+    ['✔ Counts for: ', '✔ Cuenta como: '], ['✘ Doesn’t count: ', '✘ No cuenta: '], ['Question ', 'Pregunta '], ['Screen ', 'Pantalla '], ['The answer is: ', 'La respuesta es: ']];
   function trES(s) {
     var r = trES1(s); if (r != null || !ES || !s || DONE.has(s)) return r;
     var m = /^(\s*)([\s\S]*?)(\s*)$/.exec(s), core = m[2], out = null, k;
@@ -112,7 +113,7 @@
     b.insertAdjacentElement('afterend', p); p.querySelector('.glx').onclick = function () { p.remove(); }; }
   document.addEventListener('click', function (e) { var p = document.getElementById('glpop'); if (p && !p.contains(e.target)) p.remove(); });
   function wordList() { var es = D.lang === 'es', L = GL.slice().sort(function (a, b) { return (es ? a.es : a.en)[0].localeCompare((es ? b.es : b.en)[0]); });
-    main.innerHTML = '<div class="card"><h2>📘 ' + (es ? 'Palabras de manejo' : 'Driving words') + '</h2><p class="small mute">' + (es ? 'Palabras del manual, en palabras sencillas. En las lecciones, toca una palabra subrayada para verla.' : 'Words from the handbook, in plain words. In the lessons, tap an underlined word to see it.') + '</p>' +
+    main.innerHTML = '<div class="card" id="wds"><div class="row"><h2 class="grow" style="margin:0 0 8px">📘 ' + (es ? 'Palabras de manejo' : 'Driving words') + '</h2>' + kitSpk('wds') + '</div><p class="small mute">' + (es ? 'Palabras del manual, en palabras sencillas. En las lecciones, toca una palabra subrayada para verla.' : 'Words from the handbook, in plain words. In the lessons, tap an underlined word to see it.') + '</p>' +
       L.map(function (g) { return '<div class="glrow" id="w-' + esc(g.id.replace(/\W+/g, '-')) + '">' + glCard(g) + '</div>'; }).join('') + '<div class="row" style="margin-top:12px"><a class="btn" href="#/">🏠 ' + (es ? 'Curso' : 'Course') + '</a></div></div>'; }
   function md(s) {      // the lesson text format: blank line = new paragraph, "- " = bullet, **bold**
     return String(s || '').split(/\n\s*\n/).map(function (blk) {
@@ -175,8 +176,8 @@
 
   // ---------- unit status ----------
   function unitQs(uid) { return D.bank.filter(function (q) { return q.unit === uid; }).map(function (q) { return q.id; }); }
-  function ustate(uid) { var u = S.units[uid] || {}; return u.best >= 80 ? 'done' : (u.read || u.best != null) ? 'learn' : 'new'; }
-  function chip(st) { return '<span class="chip ' + st + '">' + { new: 'Not started', learn: 'Learning', done: '✓ Mastered' }[st] + '</span>'; }
+  function ustate(uid) { var u = S.units[uid] || {}; return u.best >= 80 ? 'done' : (u.read || u.best != null || u.at > 0) ? 'learn' : 'new'; }
+  function chip(st) { return '<span class="chip ' + st + '">' + { new: '○ Not started', learn: '◐ In progress', done: '✓ Mastered' }[st] + '</span>'; }
 
   // ---------- readiness ----------
   function readiness() {
@@ -260,6 +261,7 @@
     ['#/limit?lv=2', '🎯', 'What’s the limit? Level 2', 'Read the road AND the signs', 'Signs and rules', 'limit:2', 'Speed, Passing and Lanes + Road Signs'],
     ['#/who', '🚗', 'Who goes first?', 'Right-of-way puzzles', 'Signs and rules', '', 'Who Goes First'],
     ['#/park', '🅿️', 'Can I Park Here?', 'Parking distances: hydrants, crosswalks, stop signs', 'Signs and rules', 'park:perfect', 'Parking and Safety Laws'],
+    ['#/parallel', '🅿️', 'Parallel Parking', 'Watch the 6 steps, then pick what comes next', 'On the road', 'parallel:perfect', 'Parking and Safety Laws'],
     ['#/bus', '🚌', 'Who Must Stop?', 'School buses and railroad crossings', 'Signs and rules', 'bus:perfect', 'Special Stops'],
     ['#/truck', '🚚', 'Truck No-Zones', 'Trucks, bikes, motorcycles and walkers', 'Signs and rules', 'truck:perfect', 'Sharing the Road'],
     ['#/detective', '🎫', 'Ticket Detective', 'Two drivers, one rule: who did it right?', 'Signs and rules', 'detective:perfect', 'Parking, passing, buses, phones and more'],
@@ -314,12 +316,12 @@
 
   // ---------- home ----------
   function home() {
-    var r = readiness(), rc = reviewCount();
+    var r = readiness(), rc = reviewCount(), firstOpen = (S.lastUnit && U[S.lastUnit] && ustate(S.lastUnit) !== 'done' ? U[S.lastUnit] : null) || (D.units.filter(function (u) { return ustate(u.id) === 'learn'; })[0] || D.units.filter(function (u) { return ustate(u.id) === 'new'; })[0] || {}).id;      // one recommended unit
     var unitsCard = '<div class="card"><h2>📚 Learn it: one unit at a time</h2><p class="small mute" style="margin-top:0">Each unit is a short lesson (about 5 minutes) with a quick check, then a quiz. Go in any order.</p><div class="grid">' +
-      (D.units.length ? D.units.map(function (u) {
+      (D.units.length ? D.units.map(function (u, ui) {
         var st = ustate(u.id), b = (S.units[u.id] || {}).best;
         return '<div class="unit"><div class="t"><span class="ic">' + esc(u.icon || '📘') + '</span><span>' + esc(u.title) + '</span></div><div>' + chip(st) + (b != null ? ' <span class="small mute">Best quiz: ' + b + '%</span>' : '') + '</div>' +
-          '<div class="row"><a class="btn sm ' + (st === 'new' ? 'main' : '') + '" href="#/u/' + u.id + '">📖 ' + (st === 'new' ? 'Start' : 'Lesson') + '</a><a class="btn sm" href="#/quiz/' + u.id + '">✏️ Quiz</a>' + (pod(u.id) ? '<a class="btn sm" href="#/listen/' + u.id + '" title="Read along">💬</a>' : '') + '</div></div>';
+          '<div class="row"><a class="btn sm' + (u.id === firstOpen ? ' main' : '') + '" href="#/u/' + u.id + (S.units[u.id] && S.units[u.id].at > 0 && !S.units[u.id].read ? '/' + S.units[u.id].at : '') + '">📖 ' + (st === 'new' ? 'Start' : S.units[u.id] && S.units[u.id].at > 0 && !S.units[u.id].read ? 'Continue Learning' : 'Lesson') + '</a><a class="btn sm" href="#/quiz/' + u.id + '">✏️ Quiz</a>' + (pod(u.id) ? '<a class="btn sm" href="#/listen/' + u.id + '" title="Read along">💬</a>' : '') + '</div></div>';
       }).join('') : '<p class="mute">The lessons are being written.</p>') + '</div></div>';
     var h = '<div class="card"><div class="row"><div class="grow"><h2 style="margin:0">' + (r.ready ? '🎉 You’re ready to test!' : '🚦 Ready to test?') + '</h2>' +
       '<div class="small mute">Our practice test: 35 questions (15 about signs), in the official workbook’s format. You need 28 right (80%) to pass it.</div></div><div class="big ' + (r.ready ? 'pass' : '') + '">' + r.pct + '%</div></div>' +
@@ -380,34 +382,49 @@
     return '<details class="srcx ' + (law ? 'law' : 'gd') + '"><summary>' + lab + ' <span class="mute">' + (es ? '(no está en el manual de 2026)' : '(beyond the 2026 handbook)') + '</span></summary>' +
       cs.map(function (c) { return '<div>' + esc(es && c.es_title ? c.es_title : c.title) + (c.section ? ' · <b>' + esc(c.section) + '</b>' : '') + ' · <a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + (es ? 'Ver la fuente' : 'See the source') + '</a> <span class="mute">(' + (es ? 'revisado ' : 'checked ') + esc(c.verified) + ')</span></div>'; }).join('') + '</details>';
   }
+  // 2026-12-10 Stage 1 (shared kit /kit/): the question, its answers and the feedback panel use the kit's parts.
+  function kitSpk(id) { return '<button class="k-spk noprint" aria-label="Read aloud" data-say="' + id + '">🔊 <span>Read Aloud</span></button>'; }
   function qHtml(q, pick, show, opts, num, total) {
     var order = q._order || (q._order = (q.choices.length === 2 && /^(true|verdadero)$/i.test(q.choices[0])) ? [0, 1] : shuffle(q.choices.map(function (c, i) { return i; })));
-    var h = '<div class="top"><span>' + (num ? 'Question ' + num + ' of ' + total : '') + '</span>' + spk('qtext') + '</div>';
-    h += (q.sign ? '<div class="qsign" aria-label="' + esc(signName(q.sign)) + '">' + signHtml(q.sign) + '</div>' : '') + '<div id="qtext"><div class="q">' + esc(q.q) + '</div>';
-    h += order.map(function (ci, k) {
-      var cls = show ? (ci === q.answer ? ' right' : ci === pick ? ' wrong' : '') : (ci === pick ? ' pick' : '');
-      return '<button class="opt' + cls + '" data-ci="' + ci + '"' + (show ? ' disabled' : '') + '><span class="l">' + 'ABC'[k] + '</span><span>' + esc(q.choices[ci]) + '</span></button>';
-    }).join('') + '</div>';
-    if (show) h += '<div class="fb ' + (pick === q.answer ? 'ok' : 'no') + '"><b>' + (pick === q.answer ? '✅ Right!' : '❌ Not quite. The answer is: ' + esc(q.choices[q.answer])) + '</b>' + (q.why ? '<div>' + esc(q.why) + '</div>' : '') +
-      (q.source && q.source !== 'handbook' ? srcBox(q) : q.quote ? '<div class="src">📖 ' + pageRef(q) + ': ' + quoteHtml(q) + '</div>' : q.page ? '<div class="src">📖 ' + pageRef(q) + '</div>' : '') + '</div>';
+    var h = (q.sign ? '<div class="qsign" aria-label="' + esc(signName(q.sign)) + '">' + signHtml(q.sign) + '</div>' : '') + '<div id="qtext"><div class="k-q">' + esc(q.q) + '</div>';
+    h += '<div role="group" aria-label="Answers">' + order.map(function (ci, k) {
+      var cls = show ? (ci === q.answer ? ' k-right' : ci === pick ? ' k-wrong' : '') : (ci === pick ? ' k-pick' : '');
+      var mark = show ? (ci === q.answer ? '<span class="k-mark">✓ Right answer</span>' : ci === pick ? '<span class="k-mark">✗ Your answer</span>' : '') : '';
+      return '<button class="k-opt' + cls + '" data-ci="' + ci + '"' + (show ? ' disabled' : '') + '><span class="k-l" aria-hidden="true">' + 'ABCD'[k] + '</span><span>' + esc(q.choices[ci]) + '</span>' + mark + '</button>';
+    }).join('') + '</div></div>';
+    if (show) {
+      var ok = pick === q.answer;
+      h += '<div class="k-fb ' + (ok ? 'k-ok' : 'k-no') + '"><div class="k-head">' + (ok ? '✅ Right!' : '❌ Not quite.') + '</div>' +
+        (ok ? '' : (pick != null ? '<div class="k-line">You picked: ' + esc(q.choices[pick]) + '</div>' : '') + '<div class="k-line"><b>The answer is: ' + esc(q.choices[q.answer]) + '</b></div>') +
+        (q.why ? '<div class="k-line">' + esc(q.why) + '</div>' : '') +
+        (q.source && q.source !== 'handbook' ? srcBox(q) : q.quote ? '<div class="src">📖 ' + pageRef(q) + ': ' + quoteHtml(q) + '</div>' : q.page ? '<div class="src">📖 ' + pageRef(q) + '</div>' : '') + '</div>';
+    }
     return h;
   }
 
   // A run of questions. mode: 'check' | 'quiz' | 'review' | 'test'
   function run(ids, mode, title, done) {
     var qs = ids.map(function (id) { var q = Q[id]; delete q._order; return q; }).filter(Boolean), i = 0, picks = [], shown = false;
+    // 2026-12-10 Save and Exit: the place in this run is kept on this device; coming back to the same page picks up there.
+    var spotKey = String(location.hash || '#/').split('?')[0], sp = SPOT.get();
+    if (sp && sp.kind === 'run' && sp.key === spotKey && sp.mode === mode && Date.now() - (sp.at || 0) < 14 * 864e5) {
+      var back = (sp.ids || []).map(function (id) { return Q[id]; });
+      if (back.length && back.every(Boolean)) { qs = back; qs.forEach(function (q) { delete q._order; }); i = Math.min(sp.i || 0, qs.length - 1); picks = sp.picks || []; shown = !!sp.shown; }
+    }
     if (!qs.length) { main.innerHTML = '<div class="card"><h2>' + esc(title) + '</h2><p>No questions here yet.</p><a class="btn" href="#/">Back</a></div>'; return; }
     var feedback = mode !== 'test';
     function draw() {
-      var q = qs[i];
-      main.innerHTML = '<div class="card screen"><div class="row" style="margin-bottom:6px"><h2 class="grow" style="margin:0">' + esc(title) + '</h2>' +
-        (mode === 'test' ? '<span class="small mute">This practice test has no time limit. Take your time.</span>' : '') + '</div>' +
-        '<div class="meter" style="height:8px;margin-bottom:12px"><i style="width:' + Math.round(i / qs.length * 100) + '%"></i></div>' +
+      var q = qs[i], last = i + 1 >= qs.length;
+      if (spotKey) SPOT.save({ kind: 'run', key: spotKey, mode: mode, title: title, ids: qs.map(function (x) { return x.id; }), i: i, picks: picks, shown: shown });
+      main.innerHTML = '<div class="card screen">' +
+        '<div class="k-bar"><a class="k-btn k-tertiary" href="#/" id="kexit">⬅ Save and Exit</a><div class="k-name"><b>' + esc(title) + '</b></div><span class="k-prog">Question ' + (i + 1) + ' of ' + qs.length + '</span>' + kitSpk('qtext') + '</div>' +
+        '<div class="k-track" aria-hidden="true"><i style="width:' + Math.round(i / qs.length * 100) + '%"></i></div>' +
+        (mode === 'test' && !i ? '<p class="small mute" style="margin-top:0">This practice test has no time limit. Take your time.</p>' : '') +
         qHtml(q, picks[i], shown, {}, i + 1, qs.length) +
-        '<div class="row" style="margin-top:6px">' + (mode === 'test' ? '<button class="btn quiet" id="quit">Stop test</button>' : '<a class="btn quiet" href="#/">Stop</a>') + '<span class="grow"></span>' +
-        (feedback ? (shown ? '<button class="btn main" id="next">' + (i + 1 < qs.length ? 'Next ➜' : 'See my score') + '</button>' : '') :
-          '<button class="btn main" id="next"' + (picks[i] == null ? ' disabled' : '') + '>' + (i + 1 < qs.length ? 'Next ➜' : 'Finish test') + '</button>') + '</div></div>';
-      main.querySelectorAll('.opt').forEach(function (b) {
+        '<div class="k-actions"><span class="k-grow"></span>' +
+        (feedback ? (shown ? '<button class="k-btn k-primary" id="next">' + (last ? 'Review Answers' : 'Next Question') + ' <span aria-hidden="true">➜</span></button>' : '') :
+          '<button class="k-btn k-primary" id="next"' + (picks[i] == null ? ' disabled' : '') + '>' + (last ? 'Finish Test' : 'Next Question') + ' <span aria-hidden="true">➜</span></button>') + '</div></div>';
+      main.querySelectorAll('.k-opt').forEach(function (b) {
         b.onclick = function () {
           var ci = +b.getAttribute('data-ci'); picks[i] = ci;
           if (feedback) { shown = true; mark(q.id, ci === q.answer); }
@@ -418,11 +435,11 @@
         if (!feedback) mark(q.id, picks[i] === q.answer);
         shown = false; i++; if (i < qs.length) draw(); else finish();
       };
-      var qt = document.getElementById('quit'); if (qt) qt.onclick = function () { if (confirm('Stop this practice test? It won’t count.')) location.hash = '#/'; };
       window.scrollTo(0, 0);
     }
     function finish() {
       var right = qs.filter(function (q, k) { return picks[k] === q.answer; }).length;
+      if (spotKey) SPOT.clear();
       done(right, qs, picks);
     }
     draw();
@@ -430,9 +447,18 @@
 
   function results(title, right, qs, picks, extraTop, again) {
     var wrong = qs.map(function (q, k) { return { q: q, p: picks[k] }; }).filter(function (x) { return x.p !== x.q.answer; });
-    var h = '<div class="card">' + extraTop + '<div class="row noprint" style="margin-top:10px">' + again + '<a class="btn" href="#/">🏠 Course</a></div></div>';
+    // 2026-12-10 Stage 1: one results screen with ONE recommended next step (kit: .k-next); the other choices are secondary.
+    var acts = String(again || '').replace(/class="btn main\s*"/g, 'class="k-btn k-primary"').replace(/class="btn\s*"/g, 'class="k-btn k-secondary"').replace(/<a [^>]*href="#\/"[^>]*>[^<]*<\/a>/g, ''), nextBtn = '';
     if (wrong.length) {
-      h += '<div class="card"><h2>📖 Review what you missed (' + wrong.length + ')</h2><p class="small mute" style="margin-top:0">These will come back in Smart review until you know them.</p>' +
+      try { localStorage.setItem(KEY + '-missed', JSON.stringify(wrong.map(function (x) { return x.q.id; }))); } catch (e) {}
+      nextBtn = '<a class="k-btn k-primary" href="#/missed?' + now() + '">🎯 Practice Missed Questions</a>'; acts = acts.replace(/k-primary/g, 'k-secondary');
+    } else {
+      var m = /<a class="k-btn k-primary"[^>]*>[\s\S]*?<\/a>/.exec(acts); if (m) { nextBtn = m[0]; acts = acts.replace(m[0], ''); }
+    }
+    var h = '<div class="card k-results">' + extraTop + (nextBtn ? '<div class="k-next noprint"><div class="k-why">Next step</div>' + nextBtn + '</div>' : '') +
+      '<div class="k-more noprint">' + acts + '<a class="k-btn k-tertiary" href="#/">All Units</a></div></div>';
+    if (wrong.length) {
+      h += '<div class="card" data-k-quiet><h2>📖 Review what you missed (' + wrong.length + ')</h2><p class="small mute" style="margin-top:0">These will come back in Smart review until you know them.</p>' +
         wrong.map(function (x) {
           var q = x.q;
           return '<div style="border-top:1px solid var(--line);padding:12px 0">' + (q.sign ? '<div class="qsign" style="justify-content:flex-start">' + signHtml(q.sign).replace('<svg', '<svg style="width:90px;height:90px"') + '</div>' : '') +
@@ -466,13 +492,14 @@
     if (n === last) {      // quick check: 5 of the unit's own questions
       S.units[uid].read = true; save();
       var pool = shuffle((u.questions || []).length ? u.questions : unitQs(uid)).slice(0, 5);
-      return run(pool, 'check', u.icon + ' ' + u.title + ': quick check', function (right, qs, picks) {
+      return run(pool, 'check', u.icon + ' ' + u.title + (D.lang === 'es' ? ': repaso rápido' : ': quick check'), function (right, qs, picks) {
         results('', right, qs, picks, '<h2>' + (right >= qs.length - 1 ? '🌟' : '👍') + ' Quick check: ' + right + ' of ' + qs.length + '</h2><p>' + (right >= qs.length - 1 ? 'Great! Now take the unit quiz to master it.' : 'Look back at the lesson, or take the quiz: the questions you missed will come back in Smart review.') + '</p>',
           '<a class="btn main" href="#/quiz/' + uid + '">✏️ Unit quiz</a><a class="btn" href="#/u/' + uid + '">📖 Lesson again</a>');
       });
     }
     var s = scr[n];
-    main.innerHTML = '<div class="card screen"><div class="top"><span>' + esc(u.icon || '') + ' ' + esc(u.title) + ' · ' + (n + 1) + ' of ' + last + '</span>' + spk('lsn') + '</div>' +
+    S.units[uid].at = n; S.lastUnit = uid; save();      // 2026-12-10: remember the screen (Continue Learning)
+    main.innerHTML = '<div class="card screen"><div class="k-bar"><a class="k-btn k-tertiary" href="#/">⬅ Save and Exit</a><div class="k-name"><b>' + esc(u.icon || '') + ' ' + esc(u.title) + '</b></div><span class="k-prog">Screen ' + (n + 1) + ' of ' + last + '</span>' + kitSpk('lsn') + '</div>' +
       (n === 0 && pod(uid) ? '<a class="btn sm noprint" style="float:right;margin:0 0 6px 8px" href="#/listen/' + uid + '">💬 Read along with this unit</a>' : '') +
       '<div id="lsn">' + (n === 0 && u.cover ? '<div class="cover"><img src="img/' + esc(u.cover) + '.jpg" alt=""></div>' : '') + (n === 0 && u.intro ? '<p class="mute">' + esc(u.intro) + '</p>' : '') + '<h2>' + esc(s.title) + '</h2>' + (s.source && s.source !== 'handbook' ? srcBox(s) : '') + visual(s.visual, s.title) + '<div class="body">' + md(s.body) + '</div>' +
       (s.notes || []).map(function (nt) { return '<div class="supp">' + srcBox(nt) + (nt.title ? '<b>' + esc(nt.title) + '</b>' : '') + '<div class="body">' + md(nt.body) + '</div></div>'; }).join('') +
@@ -480,7 +507,7 @@
       (s.play && /^#\/[a-z]+$/.test(s.play[0]) ? '<div class="row noprint" style="margin:4px 0 10px"><a class="btn main" href="' + s.play[0] + '">' + esc(s.play[1]) + '</a></div>' : '') +
       (s.page && (!s.source || s.source === 'handbook') ? '<div class="src">📖 Rules of the Road, page ' + esc(s.page) + '</div>' : '') +
       '<div class="dots" aria-hidden="true">' + scr.map(function (x, k) { return '<i class="' + (k <= n ? 'on' : '') + '"></i>'; }).join('') + '<i></i></div>' +
-      '<div class="row"><a class="btn" href="#/u/' + uid + '/' + (n - 1) + '"' + (n ? '' : ' style="visibility:hidden"') + '>⬅ Back</a><span class="grow"></span><a class="btn main" href="#/u/' + uid + '/' + (n + 1) + '">' + (n + 1 < last ? 'Next ➜' : '✅ Quick check') + '</a></div></div>';
+      '<div class="k-actions">' + (n ? '<a class="k-btn k-secondary" href="#/u/' + uid + '/' + (n - 1) + '">⬅ Back</a>' : '') + '<span class="k-grow"></span><a class="k-btn k-primary" href="#/u/' + uid + '/' + (n + 1) + '">' + (n + 1 < last ? 'Next' : '✅ Quick check') + ' <span aria-hidden="true">➜</span></a></div></div>';
     if (window.ANIM) window.ANIM.mount(main);
     main.querySelectorAll('#lsn .body').forEach(glossify);      // vocabulary taps (lessons only)
     window.scrollTo(0, 0);
@@ -488,7 +515,8 @@
   function quiz(uid) {
     var u = U[uid]; if (!u) return home();
     var all = unitQs(uid), pool = shuffle(all.filter(function (id) { return !mastered(id); })).concat(shuffle(all.filter(mastered))).slice(0, 15);
-    run(shuffle(pool), 'quiz', u.icon + ' ' + u.title + ': quiz', function (right, qs, picks) {
+    S.lastUnit = uid;
+    run(shuffle(pool), 'quiz', u.icon + ' ' + u.title + (D.lang === 'es' ? ': prueba' : ': quiz'), function (right, qs, picks) {
       var pct = Math.round(right / qs.length * 100), su = S.units[uid] = S.units[uid] || {};
       var first = !(su.best >= 80); su.best = Math.max(su.best || 0, pct); save();
       results('', right, qs, picks, '<h2>' + (pct >= 80 ? '🏆 ' : '') + right + ' of ' + qs.length + ' (' + pct + '%)</h2><p>' + (pct >= 80 ? (first ? '<b>Unit mastered!</b> ' : '') + 'Nice work.' : 'You need 80% to master this unit. Review the lesson and try again: the quiz picks the questions you don’t know yet.') + '</p>',
@@ -524,6 +552,16 @@
   }
 
   // ---------- smart review ----------
+  // 2026-12-10: Practice Missed Questions = exactly the questions just missed (saved on this device).
+  function missed() {
+    var ids = []; try { ids = JSON.parse(localStorage.getItem(KEY + '-missed') || '[]'); } catch (e) {}
+    ids = ids.filter(function (id) { return Q[id]; });
+    if (!ids.length) return review();
+    run(shuffle(ids), 'review', '🎯 Practice Missed Questions', function (right, qs, picks) {
+      results('', right, qs, picks, '<h2>🎯 ' + right + ' of ' + qs.length + ' correct</h2><p>' + (right === qs.length ? 'You got every one this time.' : 'The ones you missed come back in Smart review until you know them.') + '</p>',
+        '<a class="btn main" href="#/review?' + now() + '">🔁 Smart review</a>');
+    });
+  }
   function review() {
     var p = reviewPool(), ids = p.missed.concat(p.due).slice(0, 10), extra = 0;
     if (ids.length < 10) { extra = 10 - ids.length; ids = ids.concat(p.fresh.slice(0, extra)); }
@@ -607,7 +645,7 @@
     var items = Object.keys(D.signs).filter(function (id) { var g = D.signs[id].group; return (g === 'shapes' || g === 'colors') && window.SIGNS[id]; }).map(function (id) { return { id: id, name: D.signs[id].name, meaning: D.signs[id].meaning, g: D.signs[id].group, page: D.signs[id].page }; });
     if (items.length < 3) { main.innerHTML = '<div class="card"><h2>🔷 Shapes & colors</h2><p>Coming soon.</p><a class="btn" href="#/">🏠 Course</a></div>'; return; }
     var learn = function () {
-      main.innerHTML = '<div class="card"><h2>🔷 Sign shapes & colors</h2><p>Before you learn single signs, learn these. A sign’s <b>shape</b> and <b>color</b> tell you what kind of sign it is, even from far away.</p>' +
+      main.innerHTML = '<div class="card" id="shp"><div class="row"><h2 class="grow" style="margin:0 0 8px">🔷 Sign shapes & colors</h2>' + kitSpk('shp') + '</div><p>Before you learn single signs, learn these. A sign’s <b>shape</b> and <b>color</b> tell you what kind of sign it is, even from far away.</p>' +
         ['shapes', 'colors'].map(function (g) { return '<h3 style="margin-top:14px">' + (g === 'shapes' ? 'Shapes' : 'Colors') + '</h3><div class="signlib">' + items.filter(function (x) { return x.g === g; }).map(function (x) { return '<div class="s">' + signHtml(x.id) + '<b style="display:block">' + esc(x.name) + '</b>' + esc(x.meaning) + '</div>'; }).join('') + '</div>'; }).join('') +
         '<div class="src">📖 Rules of the Road, pages 63-64</div><div class="row" style="margin-top:12px"><button class="btn main" id="play">🎮 Play the matching game</button><a class="btn" href="#/">🏠 Course</a></div></div>';
       document.getElementById('play').onclick = game;
@@ -644,9 +682,9 @@
   function signMatch() {
     var ids = shuffle(signPool(95)).slice(0, 6), left = shuffle(ids), right = shuffle(ids), pick = null, miss = 0, got = {};
     function draw() {
-      main.innerHTML = '<div class="card"><div class="top"><span>🧩 Match it · ' + Object.keys(got).length + ' of 6 matched · ' + miss + ' mistake' + (miss === 1 ? '' : 's') + '</span></div><div class="tapnow">👆 Tap a sign, then tap what it means.</div>' +
-        '<div class="mgrid"><div class="mcol">' + left.map(function (id) { return '<button class="mcard ms' + (got[id] ? ' done' : '') + (pick === id ? ' on' : '') + '" data-s="' + id + '"' + (got[id] ? ' disabled' : '') + '>' + signHtml(id) + '</button>'; }).join('') + '</div>' +
-        '<div class="mcol">' + right.map(function (id) { return '<button class="mcard mm' + (got[id] ? ' done' : '') + '" data-m="' + id + '"' + (got[id] ? ' disabled' : '') + '>' + (got[id] ? '<b>' + esc(D.signs[id].name) + '</b><br>' : '') + esc(D.signs[id].meaning) + '</button>'; }).join('') + '</div></div><div id="mfb"></div></div>';
+      main.innerHTML = '<div class="card"><div class="top"><span>🧩 Match it · ' + Object.keys(got).length + ' of 6 matched · ' + miss + ' mistake' + (miss === 1 ? '' : 's') + '</span>' + kitSpk('mmeans') + '</div><div class="tapnow">👆 Tap a sign, then tap what it means.</div>' +
+        '<div class="mgrid"><div class="mcol">' + left.map(function (id) { return '<button class="mcard ms' + (got[id] ? ' done' : '') + (pick === id ? ' on' : '') + '" data-s="' + id + '" aria-label="' + esc(signName(id)) + '"' + (got[id] ? ' disabled' : '') + '>' + signHtml(id) + '</button>'; }).join('') + '</div>' +
+        '<div class="mcol" id="mmeans">' + right.map(function (id) { return '<button class="mcard mm' + (got[id] ? ' done' : '') + '" data-m="' + id + '"' + (got[id] ? ' disabled' : '') + '>' + (got[id] ? '<b>' + esc(D.signs[id].name) + '</b><br>' : '') + esc(D.signs[id].meaning) + '</button>'; }).join('') + '</div></div><div id="mfb"></div></div>';
       main.querySelectorAll('.ms').forEach(function (b) { b.onclick = function () { pick = b.getAttribute('data-s'); draw(); }; });
       main.querySelectorAll('.mm').forEach(function (b) { b.onclick = function () {
         if (!pick) return toast('Tap a sign first.');
@@ -1348,7 +1386,7 @@
     if ((m = /^#\/quiz\/([\w-]+)/.exec(h))) return quiz(m[1]);
     if ((m = /^#\/fix\/([\w-]+)/.exec(h))) return U[m[1]] ? fixUnit(m[1]) : home();
     if ((m = /^#\/sheet(?:\/([\w-]+))?$/.exec(h))) return sheets(m[1]);
-    var pages = { '#/words': wordList, '#/test': test, '#/review': review, '#/daily': daily, '#/numbers': numbers, '#/shapes': shapes, '#/who': who, '#/limit': limitGame, '#/road': roadGame, '#/range': function () { if (window.RANGE) window.RANGE.play(main); else home(); }, '#/mirror': function () { if (window.MIRROR) window.MIRROR.play(main); else home(); }, '#/wheel': function () { if (window.WHEEL) window.WHEEL.play(main); else home(); }, '#/signs': signLib, '#/teen': teen, '#/log': logPage, '#/bring': bring, '#/ready': ready, '#/badges': badgesPage, '#/games': gamesPage, '#/search': function () { lookup(decodeURIComponent((location.hash.split('?')[1] || '').replace(/\+/g, ' '))); }, '#/install': function () { installPage(); }, '#/class': function () { lazy(['class.js'], function () { if (location.hash.indexOf('#/class') === 0) window.CLASSGAMES ? window.CLASSGAMES.host(main) : home(); }); }, '#/join': function () { lazy(['class.js'], function () { if (location.hash.indexOf('#/join') === 0) window.CLASSGAMES ? window.CLASSGAMES.join(main) : home(); }); }, '#/drag': function () { window.SOLO ? window.SOLO.drag(main) : home(); }, '#/cones': function () { window.SOLO ? window.SOLO.cones(main) : home(); }, '#/mistake': function () { window.DRILLS3 ? window.DRILLS3.mistake(main) : home(); }, '#/detective': function () { window.DRILLS3 ? window.DRILLS3.detective(main) : home(); }, '#/pulled': function () { window.DRILLS3 ? window.DRILLS3.pulled(main) : home(); }, '#/match': signMatch, '#/spot': signSpot, '#/progress': progressPage, '#/tonight': function () { window.DRILLS3 ? window.DRILLS3.tonight(main) : home(); }, '#/final': finalGame, '#/visit': function () { window.DRILLS3 ? window.DRILLS3.visit(main) : home(); }, '#/buy': function () { window.DRILLS3 ? window.DRILLS3.buy(main) : home(); }, '#/hazard': function () { window.DRILLS ? window.DRILLS.hunt(main) : home(); }, '#/follow': function () { window.DRILLS ? window.DRILLS.follow(main) : home(); }, '#/hand': function () { window.DRILLS ? window.DRILLS.hand(main) : home(); }, '#/park': function () { window.DRILLS2 ? window.DRILLS2.park(main) : home(); }, '#/round': function () { window.DRILLS2 ? window.DRILLS2.round(main) : home(); }, '#/crash': function () { window.DRILLS2 ? window.DRILLS2.crash(main) : home(); }, '#/night': function () { window.DRILLS2 ? window.DRILLS2.night(main) : home(); }, '#/bus': function () { window.DRILLS3 ? window.DRILLS3.bus(main) : home(); }, '#/truck': function () { window.DRILLS3 ? window.DRILLS3.truck(main) : home(); }, '#/next': function () { window.DRILLS3 ? window.DRILLS3.next(main) : home(); }, '#/car': function () { window.DRILLS3 ? window.DRILLS3.car(main) : home(); } };
+    var pages = { '#/words': wordList, '#/test': test, '#/review': review, '#/missed': missed, '#/daily': daily, '#/numbers': numbers, '#/shapes': shapes, '#/who': who, '#/limit': limitGame, '#/road': roadGame, '#/range': function () { if (window.RANGE) window.RANGE.play(main); else home(); }, '#/mirror': function () { if (window.MIRROR) window.MIRROR.play(main); else home(); }, '#/wheel': function () { if (window.WHEEL) window.WHEEL.play(main); else home(); }, '#/signs': signLib, '#/teen': teen, '#/log': logPage, '#/bring': bring, '#/ready': ready, '#/badges': badgesPage, '#/games': gamesPage, '#/search': function () { lookup(decodeURIComponent((location.hash.split('?')[1] || '').replace(/\+/g, ' '))); }, '#/install': function () { installPage(); }, '#/class': function () { lazy(['class.js'], function () { if (location.hash.indexOf('#/class') === 0) window.CLASSGAMES ? window.CLASSGAMES.host(main) : home(); }); }, '#/join': function () { lazy(['class.js'], function () { if (location.hash.indexOf('#/join') === 0) window.CLASSGAMES ? window.CLASSGAMES.join(main) : home(); }); }, '#/drag': function () { window.SOLO ? window.SOLO.drag(main) : home(); }, '#/cones': function () { window.SOLO ? window.SOLO.cones(main) : home(); }, '#/mistake': function () { window.DRILLS3 ? window.DRILLS3.mistake(main) : home(); }, '#/parallel': function () { window.DRILLS3 ? window.DRILLS3.parallel(main) : home(); }, '#/detective': function () { window.DRILLS3 ? window.DRILLS3.detective(main) : home(); }, '#/pulled': function () { window.DRILLS3 ? window.DRILLS3.pulled(main) : home(); }, '#/match': signMatch, '#/spot': signSpot, '#/progress': progressPage, '#/tonight': function () { window.DRILLS3 ? window.DRILLS3.tonight(main) : home(); }, '#/final': finalGame, '#/visit': function () { window.DRILLS3 ? window.DRILLS3.visit(main) : home(); }, '#/buy': function () { window.DRILLS3 ? window.DRILLS3.buy(main) : home(); }, '#/hazard': function () { window.DRILLS ? window.DRILLS.hunt(main) : home(); }, '#/follow': function () { window.DRILLS ? window.DRILLS.follow(main) : home(); }, '#/hand': function () { window.DRILLS ? window.DRILLS.hand(main) : home(); }, '#/park': function () { window.DRILLS2 ? window.DRILLS2.park(main) : home(); }, '#/round': function () { window.DRILLS2 ? window.DRILLS2.round(main) : home(); }, '#/crash': function () { window.DRILLS2 ? window.DRILLS2.crash(main) : home(); }, '#/night': function () { window.DRILLS2 ? window.DRILLS2.night(main) : home(); }, '#/bus': function () { window.DRILLS3 ? window.DRILLS3.bus(main) : home(); }, '#/truck': function () { window.DRILLS3 ? window.DRILLS3.truck(main) : home(); }, '#/next': function () { window.DRILLS3 ? window.DRILLS3.next(main) : home(); }, '#/car': function () { window.DRILLS3 ? window.DRILLS3.car(main) : home(); } };
     (pages[h] || home)(); window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', route);

@@ -3,12 +3,12 @@
    Pictures: the saved copy first, saved the first time they are seen. Progress stays in localStorage (not touched here).
    Change VER to replace everything.
    2026-12-10 speed: the Spanish files are saved only once someone uses Spanish; pictures come as smaller WebP copies (worker.js picks foo.png.webp). */
-const VER = 'permit-15', SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'anim.js','app.js','course.js','diagrams.js','drills.js','drills2.js','drills3.js','solo.js','mirror.js','range.js','signs.js','wheel.js'];
+const VER = 'permit-18', SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'anim.js','app.js','course.js','diagrams.js','drills.js','drills2.js','drills3.js','solo.js','mirror.js','range.js','signs.js','wheel.js', '/kit/kit.css', '/kit/kit.js'];   // 2026-12-10: the shared student kit lives at /kit/
 self.addEventListener('install', e => { e.waitUntil(caches.open(VER).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('permit-') && k !== VER).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
-  const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin || !u.pathname.startsWith('/dmv/')) return;
-  const key = u.pathname.endsWith('/') ? './' : u.pathname.replace(/^\/dmv\//, '');
+  const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin || !(u.pathname.startsWith('/dmv/') || u.pathname.startsWith('/kit/'))) return;
+  const key = u.pathname.startsWith('/kit/') ? u.pathname : u.pathname.endsWith('/') ? './' : u.pathname.replace(/^\/dmv\//, '');
   if (/\.(png|jpe?g|webp|gif|svg|pdf)$/i.test(u.pathname)) {
     e.respondWith(caches.match(key).then(hit => hit || fetch(e.request).then(r => { if (r.ok) { const c = r.clone(); caches.open(VER).then(x => x.put(key, c)); } return r; }))); return; }
   e.respondWith(fetch(e.request).then(r => { if (r.ok) { const c = r.clone(); caches.open(VER).then(x => x.put(key, c)); } return r; }).catch(() => caches.match(key).then(hit => hit || caches.match('./'))));

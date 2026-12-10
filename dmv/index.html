@@ -10,7 +10,11 @@
 <!-- 2026-12-08 Illinois permit course for any high schooler (Colleen's student helper apps). Lessons, questions and numbers come only from
      the 2026 Illinois Rules of the Road handbook (dev/permit/*.json -> course.js by dev/build-permit.py). Signs are our own drawings (signs.js).
      Progress is saved only in this browser (localStorage aslcool-permit-v1). Not affiliated with the Illinois Secretary of State. -->
+<link rel="stylesheet" href="/kit/kit.css?v=1">
 <style>
+/* 2026-12-10 shared kit (/kit/kit.css): this course's own colors */
+:root{--k-bg:#12142a;--k-surface:#1b1e3a;--k-surface2:#232749;--k-ink:#eef0fa;--k-mute:#a4aaca;--k-line:#353a62;--k-accent:#a685f2;--k-accent-ink:#140c2e;--k-accent-soft:rgba(166,133,242,.18);--k-good-ink:#9ff0c9;--k-bad-ink:#ffc2d2;--k-warn-ink:#ffe49a}
+
 :root{color-scheme:dark;--pink:#f2668b;--yellow:#f5c537;--green:#3ecf8e;--purple:#a685f2;--blue:#4ab0f5;--bg:#12142a;--card:#1b1e3a;--card2:#232749;--ink:#eef0fa;--mute:#a4aaca;--line:#353a62;--goodbg:rgba(62,207,142,.15);--goodink:#9ff0c9;--badbg:rgba(242,102,139,.15);--badink:#ffc2d2;--accent2:rgba(166,133,242,.18);--warnbg:rgba(245,197,55,.13);--warnink:#ffe49a}
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.5}
@@ -33,25 +37,25 @@ h2{margin:0 0 8px;font-size:22px}h3{margin:0 0 6px;font-size:18px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
 .unit{border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px}
 .unit .t{font-weight:800;font-size:17px;display:flex;gap:8px;align-items:center}.unit .ic{font-size:24px}
-.chip{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12.5px;font-weight:800}
+.chip{display:inline-block;border-radius:999px;padding:1px 9px;font-size:14px;font-weight:800}
 .chip.new{background:#2c3058;color:var(--mute)}.chip.learn{background:var(--warnbg);color:var(--warnink)}.chip.done{background:var(--goodbg);color:var(--goodink)}
 .tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
 .tool{border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:12px;text-align:left;color:var(--ink)}
-.tool:hover{border-color:var(--purple)}.tool b{display:block;font-size:16px}.tool span{font-size:13.5px;color:var(--mute)}
+.tool:hover{border-color:var(--purple)}.tool b{display:block;font-size:16px}.tool span{font-size:14px;color:var(--mute)}
 .meter{height:14px;border-radius:8px;background:#2c3058;overflow:hidden}.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--yellow),var(--green))}
 .checks{list-style:none;padding:0;margin:8px 0 0}.checks li{padding:3px 0}
 .screen{min-height:300px}.screen .body p{margin:0 0 10px}.screen .body ul{margin:0 0 10px;padding-left:22px}
 .vis.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}.vis.gal img{width:100%;border-radius:10px;display:block}.vis{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:10px 0 14px}.vis .sg{width:150px;text-align:center;font-size:13px;color:var(--mute)}.vis svg{width:130px;height:130px}
 .remember{background:var(--warnbg);color:var(--warnink);border-radius:10px;padding:10px 14px;font-weight:700;margin-top:8px}
 .dots{display:flex;gap:5px;justify-content:center;margin:10px 0}.dots i{width:9px;height:9px;border-radius:50%;background:#353a62}.dots i.on{background:var(--purple)}
-.q{font-size:20px;font-weight:700;margin:4px 0 12px}
+.q{font-size:22px;font-weight:700;margin:4px 0 12px}
 .qsign{display:flex;justify-content:center;margin:6px 0 12px}.qsign svg{width:170px;height:170px}
 .opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:2px solid var(--line);background:var(--card2);border-radius:12px;padding:12px 14px;margin-bottom:9px;color:var(--ink);font-size:17px}
 .opt:hover:not([disabled]){border-color:var(--purple)}.opt .l{flex:0 0 30px;height:30px;border-radius:50%;background:#2c3058;display:flex;align-items:center;justify-content:center;font-weight:800}
 .opt.pick{border-color:var(--blue);background:rgba(74,176,245,.12)}.opt.right{border-color:var(--green);background:var(--goodbg)}.opt.wrong{border-color:var(--pink);background:var(--badbg)}
 .opt[disabled]{cursor:default}
 .fb{border-radius:10px;padding:10px 14px;margin:6px 0 10px}.fb.ok{background:var(--goodbg);color:var(--goodink)}.fb.no{background:var(--badbg);color:var(--badink)}
-.src{font-size:13.5px;color:var(--mute);margin-top:6px}.src q{font-style:italic}
+.src{font-size:14px;color:var(--mute);margin-top:6px}.src q{font-style:italic}
 .gl{font:inherit;color:inherit;background:none;border:0;padding:0;border-bottom:2px dotted var(--accent,#4a90d9);cursor:help}.gl:hover,.gl:focus{background:rgba(74,144,217,.12)}
 .ra{max-width:720px;margin-left:auto;margin-right:auto}.ra-who{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}.ra-tag{display:inline-flex;align-items:center;gap:6px;font-size:.9em;padding:3px 10px 3px 3px;border-radius:99px;border:1px solid var(--line)}
 .ra-tag i,.ra-av{font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;color:#fff;font-weight:800;font-size:12px;flex:none}.lane .ra-av,.ra-tag.lane i{background:#7b5cd6}.miles .ra-av,.ra-tag.miles i{background:#1f86c9}
@@ -63,7 +67,7 @@ h2{margin:0 0 8px;font-size:22px}h3{margin:0 0 6px;font-size:18px}
 #glpop{display:block;position:relative;margin:8px 0;padding:12px 36px 12px 14px;border:1px solid var(--line);border-left:4px solid var(--accent,#4a90d9);border-radius:10px;background:var(--card,#fff);font-size:.95em;line-height:1.45}
 #glpop p{margin:6px 0}#glpop img,.glrow img{max-width:100%;max-height:180px;border-radius:8px;display:block;margin:6px 0}.glx{position:absolute;top:6px;right:8px;border:0;background:none;font-size:18px;cursor:pointer}
 .glrow{border-top:1px solid var(--line);padding:10px 0}.glrow p{margin:4px 0}
-.srcx{font-size:13.5px;margin:6px 0;border-left:4px solid #7aa7ff;padding:2px 10px;border-radius:6px;background:var(--card2)}.srcx.gd{border-left-color:#c9a2ff}.srcx summary{cursor:pointer;font-weight:700;min-height:28px;padding-top:3px}.srcx div{margin:4px 0}
+.srcx{font-size:14px;margin:6px 0;border-left:4px solid #7aa7ff;padding:2px 10px;border-radius:6px;background:var(--card2)}.srcx.gd{border-left-color:#c9a2ff}.srcx summary{cursor:pointer;font-weight:700;min-height:28px;padding-top:3px}.srcx div{margin:4px 0}
 .supp{margin:12px 0;padding:10px 12px;border-radius:12px;border:1px dashed var(--line)}.supp .body p:first-child{margin-top:4px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin-bottom:6px}
 .big{font-size:42px;font-weight:900;line-height:1}
@@ -100,6 +104,7 @@ table.log{width:100%;border-collapse:collapse;font-size:15px}table.log th,table.
 <main id="main"></main>
 <p class="foot">Practice made from the <b>Illinois Rules of the Road 2026</b> handbook. This is not the official test, and it isn’t made by or connected to the Illinois Secretary of State. Always study the handbook too: <a href="rules-of-the-road-2026.pdf" download="Illinois Rules of the Road 2026.pdf">📕 download the Rules of the Road (PDF)</a>. 🔒 Your progress is saved only in this browser.</p>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/kit/kit.js?v=1"></script>
 <script src="signs.js"></script>
 <script>/* 2026-12-09 Spanish edition: the chosen language picks the course file (course.js or course-es.js) */
 (function () { var es = false; try { es = localStorage.getItem('aslcool-permit-v1-lang') === 'es'; } catch (e) {} document.documentElement.lang = es ? 'es' : 'en';

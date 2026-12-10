@@ -116,7 +116,7 @@
     }
     function move() { [me].concat(bots).forEach(function (c) { var el = main.querySelector('[data-c="' + c.name + '"]'); if (el) el.style.left = 'calc(' + Math.min(100, c.pos) + '% * 0.86)'; }); }
     function draw() {
-      main.innerHTML = '<div class="card"><div class="row"><h2 class="grow" style="margin:0">🏎️ Drag Strip</h2><span class="small">Level ' + lv + ' · 🔥 streak ' + streak + '</span></div>' + track() +
+      main.innerHTML = '<div class="card" id="kread"><div class="row"><h2 class="grow" style="margin:0">🏎️ Drag Strip</h2><span class="small">Level ' + lv + ' · 🔥 streak ' + streak + '</span><button class="k-spk noprint" aria-label="Read aloud" data-say="kread">🔊 <span>Read Aloud</span></button></div>' + track() +
         '<div class="row"><button class="nitro' + (nitro ? ' on' : '') + '" id="dsn">🔥 Nitro ' + (nitro ? 'ON' : 'off') + '</button><span class="small mute grow">Nitro: right = a big jump, wrong = you stall.</span></div><div class="card screen" id="dsq" style="margin-top:10px"></div></div>';
       main.querySelector('#dsn').onclick = function () { if (over || main.querySelector('#dsq .fb')) return; nitro = !nitro; this.classList.toggle('on', nitro); this.textContent = '🔥 Nitro ' + (nitro ? 'ON' : 'off'); };
       var q = qs[i];
@@ -141,7 +141,7 @@
         '<p>' + right + ' right out of ' + (i) + ' questions.' + (win ? ' Next race: level ' + dragLv + ' (faster cars).' : ' Answer a few more right in a row to get the turbo!') + '</p>' +
         '<div class="row"><a class="btn main" href="#/drag?' + Date.now() + '">🏎️ Race again</a><a class="btn" href="#/">🏠 Course</a></div></div>';
     }
-    main.innerHTML = '<div class="card"><h2>🏎️ Drag Strip</h2><p>Race 3 computer cars to the finish line. Every <b>right answer</b> drives you forward. Get <b>3 in a row</b> for a ⚡ turbo boost.</p><p><b>🔥 Nitro:</b> turn it on before you answer. Right = a big jump. Wrong = you stall.</p>' +
+    main.innerHTML = '<div class="card" id="kread"><div class="row"><h2 class="grow" style="margin:0 0 8px">🏎️ Drag Strip</h2><button class="k-spk noprint" aria-label="Read aloud" data-say="kread">🔊 <span>Read Aloud</span></button></div><p>Race 3 computer cars to the finish line. Every <b>right answer</b> drives you forward. Get <b>3 in a row</b> for a ⚡ turbo boost.</p><p><b>🔥 Nitro:</b> turn it on before you answer. Right = a big jump. Wrong = you stall.</p>' +
       '<p class="small mute">Level ' + lv + '. Win a race and the next one is faster.</p>' + carPicker() + '<div class="row" style="margin-top:10px"><button class="btn main" id="dsgo">🏁 Start the race</button><a class="btn" href="#/">🏠 Course</a></div></div>';
     wirePicker(main); main.querySelector('#dsgo').onclick = function () { setup(); draw(); };
   }
@@ -159,7 +159,7 @@
     function board() { return '<div class="board">' + pl.slice().sort(function (a, b) { return b.s - a.s; }).map(function (p) { return '<div' + (p.me ? ' class="me"' : '') + '><span style="width:64px">' + carSvg(p.id) + '</span><span>' + esc(p.me ? '⭐ You' : p.name) + '</span><b>' + p.s + '</b></div>'; }).join('') + '</div>'; }
     function draw() {
       if (i >= N) return finish();
-      main.innerHTML = '<div class="card"><div class="row"><h2 class="grow" style="margin:0">🎁 Mystery Cones</h2><span class="small">Question ' + (i + 1) + ' of ' + N + '</span></div><div style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px;align-items:start"><div class="card screen" id="mcq"></div><div>' + board() + '<div class="small" style="margin-top:6px">🎯 Accuracy: <b>' + right + ' of ' + i + '</b> right (separate from points)</div><div id="mcfeed" class="small" style="margin-top:8px"></div></div></div></div>';
+      main.innerHTML = '<div class="card" id="kread"><div class="row"><h2 class="grow" style="margin:0">🎁 Mystery Cones</h2><span class="small">Question ' + (i + 1) + ' of ' + N + '</span><button class="k-spk noprint" aria-label="Read aloud" data-say="kread">🔊 <span>Read Aloud</span></button></div><div style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px;align-items:start"><div class="card screen" id="mcq"></div><div>' + board() + '<div class="small" style="margin-top:6px">🎯 Accuracy: <b>' + right + ' of ' + i + '</b> right (separate from points)</div><div id="mcfeed" class="small" style="margin-top:8px"></div></div></div></div>';
       ask(main.querySelector('#mcq'), qs[i], i + 1, N, function (ok) {
         var box = main.querySelector('#mcq'), feed = [];
         pl.forEach(function (p) { if (p.me || Math.random() > 0.68) return; var pr = weighted(PRIZES); feed.push('🚗 ' + esc(p.name) + ': ' + esc(apply(p, pr))); });
@@ -182,7 +182,7 @@
       main.innerHTML = '<div class="card"><h2>' + (win ? '🏆 You won!' : ['', '', '🥈 2nd place', '🥉 3rd place', '4th place'][place]) + '</h2>' + board() + '<p>🎯 Accuracy: <b>' + right + ' of ' + N + ' right (' + Math.round(right / N * 100) + '%)</b>. Points depend on the cones and luck; accuracy shows what you know.' + (win ? '' : ' More right answers = more cones!') + '</p>' +
         '<div class="row"><a class="btn main" href="#/cones?' + Date.now() + '">🎁 Play again</a><a class="btn" href="#/">🏠 Course</a></div></div>';
     }
-    main.innerHTML = '<div class="card"><h2>🎁 Mystery Cones</h2><p>10 questions against 3 computer drivers. Every <b>right answer</b> lets you lift one of 3 traffic cones. Under it could be:</p><ul><li><b>+10, +25 or +50</b> points</li><li><b>×2</b>: double your points</li><li><b>Lose half</b> 😬</li><li><b>Swap with the leader</b>: trade scores with whoever is ahead</li></ul><p class="small mute">The computer drivers lift cones too. Most points after 10 questions wins.</p>' + carPicker() + '<div class="row" style="margin-top:10px"><button class="btn main" id="mcgo">🎁 Start</button><a class="btn" href="#/">🏠 Course</a></div></div>';
+    main.innerHTML = '<div class="card" id="kread"><div class="row"><h2 class="grow" style="margin:0 0 8px">🎁 Mystery Cones</h2><button class="k-spk noprint" aria-label="Read aloud" data-say="kread">🔊 <span>Read Aloud</span></button></div><p>10 questions against 3 computer drivers. Every <b>right answer</b> lets you lift one of 3 traffic cones. Under it could be:</p><ul><li><b>+10, +25 or +50</b> points</li><li><b>×2</b>: double your points</li><li><b>Lose half</b> 😬</li><li><b>Swap with the leader</b>: trade scores with whoever is ahead</li></ul><p class="small mute">The computer drivers lift cones too. Most points after 10 questions wins.</p>' + carPicker() + '<div class="row" style="margin-top:10px"><button class="btn main" id="mcgo">🎁 Start</button><a class="btn" href="#/">🏠 Course</a></div></div>';
     wirePicker(main); main.querySelector('#mcgo').onclick = function () { setup(); draw(); };
   }
 

@@ -1,0 +1,87 @@
+/* asl.cool student kit (2026-12-10, Stage 1 of Colleen's Universal Design plan, dev/UNIVERSAL-DESIGN.md).
+   One shared look for every student site. A site keeps its own logo and accent color by setting
+   --k-accent / --k-accent-ink (and, for dark sites, the surface colors) on :root AFTER this file.
+   Class names all start with k- so they never collide with a site's own CSS. */
+:root{
+  /* spacing: multiples of 4 and 8 */
+  --k-s1:4px;--k-s2:8px;--k-s3:16px;--k-s4:24px;--k-s5:32px;--k-s6:48px;
+  /* type */
+  --k-font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --k-t-title:clamp(26px,4vw,32px);--k-t-head:clamp(20px,3vw,24px);--k-t-q:clamp(21px,2.6vw,26px);
+  --k-t-body:17px;--k-t-btn:17px;--k-t-small:15px;--k-lh:1.5;
+  --k-radius:12px;--k-radius-sm:8px;--k-tap:44px;
+  /* meaning colors: the same on every site (always paired with a symbol and words) */
+  --k-good:#1f9d63;--k-good-bg:rgba(62,207,142,.15);--k-good-ink:#9ff0c9;
+  --k-bad:#e0466e;--k-bad-bg:rgba(242,102,139,.15);--k-bad-ink:#ffc2d2;
+  --k-warn:#e2a300;--k-warn-bg:rgba(245,197,55,.13);--k-warn-ink:#ffe49a;
+  --k-idle:#7a809f;--k-idle-bg:#2c3058;
+  /* surfaces (dark defaults; light sites override) */
+  --k-bg:#12142a;--k-surface:#1b1e3a;--k-surface2:#232749;--k-ink:#eef0fa;--k-mute:#b4b9d6;--k-line:#353a62;
+  /* the site's own accent */
+  --k-accent:#a685f2;--k-accent-ink:#140c2e;--k-accent-soft:rgba(166,133,242,.18);
+}
+
+/* ---------- buttons: three levels ---------- */
+.k-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--k-s2);min-height:var(--k-tap);padding:10px 18px;border-radius:var(--k-radius-sm);
+  font:700 var(--k-t-btn)/1.2 var(--k-font);text-decoration:none;cursor:pointer;white-space:nowrap;border:2px solid transparent}
+.k-btn:focus-visible,.k-opt:focus-visible,.k-spk:focus-visible{outline:3px solid var(--k-accent);outline-offset:2px}
+.k-btn[disabled]{opacity:.45;cursor:default}
+.k-primary{background:var(--k-accent);border-color:var(--k-accent);color:var(--k-accent-ink)}
+.k-primary:hover:not([disabled]){filter:brightness(1.1)}
+.k-secondary{background:transparent;border-color:var(--k-line);color:var(--k-ink)}
+.k-secondary:hover:not([disabled]){border-color:var(--k-accent);background:var(--k-accent-soft)}
+.k-tertiary{background:none;border-color:transparent;color:var(--k-mute);padding-left:var(--k-s2);padding-right:var(--k-s2)}
+.k-tertiary:hover{color:var(--k-ink);text-decoration:underline}
+
+/* ---------- activity frame: exit · name · progress · read aloud, always in the same places ---------- */
+.k-bar{display:flex;align-items:center;gap:var(--k-s2);flex-wrap:wrap;margin:0 0 var(--k-s3)}
+.k-bar .k-name{flex:1 1 180px;min-width:0;font-weight:800;font-size:var(--k-t-small);color:var(--k-mute)}
+.k-bar .k-name b{color:var(--k-ink)}
+.k-prog{font-size:var(--k-t-small);font-weight:700;color:var(--k-mute);white-space:nowrap}
+.k-track{height:8px;border-radius:999px;background:var(--k-idle-bg);overflow:hidden;margin:0 0 var(--k-s3)}
+.k-track i{display:block;height:100%;background:var(--k-accent)}
+.k-spk{display:inline-flex;align-items:center;gap:6px;min-width:var(--k-tap);min-height:var(--k-tap);padding:4px 10px;border-radius:var(--k-radius-sm);
+  border:2px solid var(--k-line);background:transparent;color:var(--k-ink);font:700 var(--k-t-small)/1 var(--k-font);cursor:pointer}
+.k-spk:hover{border-color:var(--k-accent);background:var(--k-accent-soft)}
+/* the action row stays on screen (no scrolling to find Next) */
+.k-actions{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;gap:var(--k-s2);flex-wrap:wrap;margin:var(--k-s3) calc(-1 * var(--k-s3)) calc(-1 * var(--k-s3));
+  padding:var(--k-s2) var(--k-s3);background:var(--k-surface);border-top:1px solid var(--k-line);border-radius:0 0 var(--k-radius) var(--k-radius)}
+.k-actions .k-grow{flex:1 1 auto}
+
+/* ---------- one question and its answers ---------- */
+.k-q{font-size:var(--k-t-q);font-weight:700;line-height:1.35;margin:var(--k-s1) 0 var(--k-s3)}
+.k-opt{display:flex;gap:var(--k-s3);align-items:center;width:100%;min-height:52px;text-align:left;margin:0 0 var(--k-s2);padding:12px 16px;
+  border:2px solid var(--k-line);border-radius:var(--k-radius);background:var(--k-surface2);color:var(--k-ink);font:var(--k-t-body)/1.4 var(--k-font);cursor:pointer}
+.k-opt:hover:not([disabled]){border-color:var(--k-accent)}
+.k-opt .k-l{flex:0 0 32px;height:32px;border-radius:50%;background:var(--k-idle-bg);display:flex;align-items:center;justify-content:center;font-weight:800}
+.k-opt .k-mark{margin-left:auto;font-weight:800;white-space:nowrap}
+.k-opt.k-right{border-color:var(--k-good);background:var(--k-good-bg)}
+.k-opt.k-wrong{border-color:var(--k-bad);background:var(--k-bad-bg)}
+.k-opt[disabled]{cursor:default}
+
+/* ---------- feedback panel: right next to the answers ---------- */
+.k-fb{border-radius:var(--k-radius);padding:12px 16px;margin:var(--k-s2) 0 var(--k-s3);border-left:6px solid}
+.k-fb.k-ok{background:var(--k-good-bg);color:var(--k-good-ink);border-color:var(--k-good)}
+.k-fb.k-no{background:var(--k-bad-bg);color:var(--k-bad-ink);border-color:var(--k-bad)}
+.k-fb .k-head{font-weight:800;font-size:18px;margin:0 0 4px}
+.k-fb .k-line{margin:2px 0}
+
+/* ---------- status labels ---------- */
+.k-status{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 10px;font-size:14px;font-weight:800}
+.k-status.k-new{background:var(--k-idle-bg);color:var(--k-mute)}
+.k-status.k-going{background:var(--k-warn-bg);color:var(--k-warn-ink)}
+.k-status.k-done{background:var(--k-good-bg);color:var(--k-good-ink)}
+.k-status.k-more{background:var(--k-warn-bg);color:var(--k-warn-ink)}
+.k-status.k-mastered{background:var(--k-good-bg);color:var(--k-good-ink)}
+
+/* ---------- results and next step ---------- */
+.k-results .k-score{font-size:var(--k-t-title);font-weight:800;margin:0 0 var(--k-s1)}
+.k-results .k-sub{margin:0 0 var(--k-s3);font-size:var(--k-t-body)}
+.k-next{border:2px solid var(--k-accent);border-radius:var(--k-radius);padding:var(--k-s3);margin:0 0 var(--k-s3);background:var(--k-accent-soft)}
+.k-next .k-why{margin:0 0 var(--k-s2);font-weight:700}
+.k-more{display:flex;flex-wrap:wrap;gap:var(--k-s2)}
+
+.k-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:600px){.k-actions .k-btn{flex:1 1 auto}.k-spk span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.k-bar{gap:4px var(--k-s2)}.k-bar .k-name{order:3;flex-basis:100%}}
+@media (prefers-reduced-motion:reduce){.k-btn,.k-opt{transition:none}}
+@media print{.k-actions,.k-spk,.k-bar .k-btn{display:none!important}}

@@ -480,7 +480,13 @@
     ['center-lane', 'Which blue car uses the center turn lane the right way?', ['center-lane-a', 'Pulls in only to turn left into a driveway.'], ['center-lane-b', 'Drives in it to pass other cars.'], 'The shared center lane (a two-way left turn lane) is only for cars turning left.', ['speed-passing-lanes', 9], 'A driver pulls into the shared center turn lane to turn left into a driveway.', 'A driver drives down the shared center turn lane to pass a line of cars.'],
     ['move-over', 'A police car is stopped on the shoulder with its lights flashing. The left lane is clear. Which blue car is right?', ['move-over-b', 'Slows down and moves into the left lane.'], ['move-over-a', 'Stays in the lane next to the police car at the same speed.'], 'Coming up on a stopped emergency vehicle with flashing lights: slow down, and change to a lane away from it when you can.', ['special-stops', 1], 'A police car is stopped on the shoulder with flashing lights. A driver slows down and moves over a lane.', 'A police car is stopped on the shoulder with flashing lights. The next lane is clear, but a driver stays in the lane beside it at full speed.'],
     ['wrong-way', 'This is a one-way street. Which blue car is going the right way?', ['wrong-way-a', 'Going the way the ONE WAY arrow points.'], ['wrong-way-b', 'Going against the arrow.'], 'ONE WAY: go only in the direction of the arrow.', ['signs', 3], 'On a one-way street, a driver goes the way the ONE WAY arrow points.', 'On a one-way street, a driver goes against the ONE WAY arrow to save time.'],
-    ['phone', 'Which driver follows the phone law?', ['phone-use-b', 'The phone stays in the cup holder.'], ['phone-use-a', 'Holds the phone to read it while driving.'], 'In Illinois, you may not use a handheld phone while driving.', ['parking-safety-laws', 7], 'While driving, a driver leaves the phone in the cup holder and doesn’t touch it.', 'While driving, a driver holds the phone to read a text.']];
+    ['phone', 'Which driver follows the phone law?', ['phone-use-b', 'The phone stays in the cup holder.'], ['phone-use-a', 'Holds the phone to read it while driving.'], 'In Illinois, you may not use a handheld phone while driving.', ['parking-safety-laws', 7], 'While driving, a driver leaves the phone in the cup holder and doesn’t touch it.', 'While driving, a driver holds the phone to read a text.'],
+    ['stop-line', 'A person is about to cross. Which car stopped in the right place?', ['stopline-a', 'Stopped behind the stop line.'], ['stopline-b', 'Stopped with the front of the car in the crosswalk.'], 'At a stop line, stop behind it. Keep the crosswalk clear for people walking.', ['right-of-way', 1], 'A driver stops behind the stop line, before the crosswalk.', 'A driver stops with the front of the car in the crosswalk.'],
+    ['bike-pass', 'Which driver is passing the bike the right way?', ['bike3-a', 'Passes slowly with 4 feet of space.'], ['bike3-b', 'Passes with only 1 foot of space.'], 'When you pass a bike, go slowly and leave at least 3 feet of space.', ['sharing-the-road', 4], 'A driver slowly passes a bike with 4 feet of space.', 'A driver passes a bike with only 1 foot of space.'],
+    ['blind-spot', 'The blue car wants to move into the right lane. Which driver did it right?', ['blindspot-a', 'Checked the mirrors and over the shoulder first.'], ['blindspot-b', 'Moved over without checking. A car is in the blind spot.'], 'Before you change lanes, signal, check your mirrors, and turn your head to check your blind spot.', ['speed-passing-lanes', 8], null, null],
+    ['railroad', 'Traffic is stopped just past the railroad tracks. Which driver did it right?', ['railroad-a', 'Waits before the tracks until there is room.'], ['railroad-b', 'Stopped on the tracks.'], 'Make sure there is room for your car on the other side of the tracks. If there is not, do not cross.', ['special-stops', 7], 'A driver waits before the tracks because there is no room on the other side.', 'A driver stops on the railroad tracks because traffic is backed up.'],
+    ['uphill', 'Both cars are parked facing uphill next to a curb. Which front wheels are turned the right way?', ['uphill-a', 'Front wheels turned away from the curb.'], ['uphill-b', 'Front wheels turned toward the curb.'], 'Parked facing uphill with a curb: turn your front wheels away from the curb.', ['parking-safety-laws', 0], null, null],
+    ['door', 'A bike is coming up from behind. Which driver did it right?', ['door-a', 'Keeps the door shut until the bike goes by.'], ['door-b', 'Opens the door as the bike comes.'], 'Do not open a door on the traffic side unless it is safe. Check for bikes first.', ['sharing-the-road', 5], 'A driver keeps the car door shut until a bike goes by.', 'A driver opens the car door just as a bike comes by.']];
   var TK = 'anim/ticket/';
   function detective(main) {
     var deck = shuffle(PAIRS).slice(0, 8), i = 0, right = 0;
@@ -501,5 +507,62 @@
     round();
   }
 
-  window.DRILLS3 = { bus: function (m) { css(); bus(m); }, truck: function (m) { css(); truck(m); }, next: function (m) { css(); next(m); }, car: function (m) { css(); carCheck(m); }, buy: function (m) { css(); buy(m); }, visit: function (m) { css(); visit(m); }, tonight: function (m) { css(); tonight(m); }, pulled: function (m) { css(); pulled(m); }, mistake: function (m) { css(); spotMistake(m); }, detective: function (m) { css(); detective(m); }, moments: MOMENTS, pairs: PAIRS };
+  // ===================== 🅿️ Parallel Parking (2026-12-10, Colleen's batch 27 pictures in anim/parallel) =====================
+  // Watch: the 6 steps one at a time. What Comes Next?: a picture, pick the next move. No timer, try as often as you like.
+  // The steps are common driving practice (the handbook, page 35, gives the rule: within 12 inches of the curb, facing the way traffic moves).
+  var PP = 'anim/parallel/', PREF = ['parking-safety-laws', 1];
+  var PSTEPS = [
+    ['Line up beside the front car', 'Check traffic and turn on your right turn signal. Pull up beside the car parked in front of the space, and stop.', 'Leave a little space between your car and the parked car.'],
+    ['Back up slowly while steering right', 'Shift to reverse. Look all around, including behind you. Turn the wheel right and back up slowly.', 'The back of your car swings toward the curb.'],
+    ['Stop, then steer left', 'When the back of your car is in the space, stop. Turn the wheel all the way left.', 'Check that the front of your car will clear the parked car.'],
+    ['Back up slowly while steering left', 'Keep looking all around and back up slowly. The front of your car swings into the space.', 'Stop before you get close to the car behind you.'],
+    ['Straighten the wheels and stop', 'Turn the wheel back to straight. Pull forward or back a little so your car is centered in the space.', 'Your right wheels must be within 12 inches of the curb.'],
+    ['Secure the car', 'Shift to Park and set the parking brake. Turn off your signal.', 'Check for bikes and cars before you open your door.']];
+  var PQS = [
+    [1, 'The driver has signaled and stopped beside the front car. What comes next?', ['Shift to reverse and back up slowly while steering right.', 'Drive forward into the space, front first.', 'Steer left and back straight in.'], 'After you line up, back up slowly with the wheel turned right. The back of the car swings toward the curb.'],
+    [2, 'The driver is backing into the space. Which way is the steering wheel turned?', ['To the right, toward the curb', 'To the left, away from the curb', 'Straight'], 'First you back up steering right, so the back of the car swings toward the curb.'],
+    [3, 'The back of the car is in the space. What comes next?', ['Stop, turn the wheel left, then keep backing up slowly.', 'Keep steering right until the tire touches the curb.', 'Shift to drive and pull out quickly.'], 'When the back of the car is in the space, stop and turn the wheel left. The front then swings in.'],
+    [4, 'The front of the car is swinging into the space. What comes next?', ['Straighten the wheels, stop, and center the car in the space.', 'Turn the wheel right again and keep backing up.', 'Back up until you touch the car behind you.'], 'Once the car is almost straight, straighten the wheels, stop, and pull forward or back a little to center it.'],
+    [5, 'The car is straight in the space. On a two-way street, how close to the curb must the right wheels be?', ['Within 12 inches', 'Within 18 inches', 'Within 3 feet'], 'On a two-way street, park with your right wheels within 12 inches of the curb, facing the way traffic moves.'],
+    [6, 'The car is parked straight and close to the curb. What is left to do?', ['Shift to Park and set the parking brake.', 'Turn the wheels toward the street.', 'Leave it in drive with your foot on the brake.'], 'To finish, shift to Park, set the parking brake, and check for bikes and cars before you open your door.']];
+  function parallel(main) {
+    var mode = (location.hash.split('?')[1] || '').split('&')[0];
+    if (mode === 'watch') return parWatch(main, 0);
+    if (mode === 'quiz') return parQuiz(main);
+    main.innerHTML = '<div class="card dr3" id="kread"><div class="row"><h2 class="grow" style="margin:0 0 8px">🅿️ Parallel Parking</h2><button class="k-spk noprint" aria-label="Read aloud" data-say="kread">🔊 <span>Read Aloud</span></button></div>' +
+      '<p>Learn to park between two cars, one step at a time. There is no timer. Go back and try again as often as you like.</p>' +
+      '<img src="' + PP + 'step6.jpg" alt="A blue car parked between a red car and a white car, close to the curb." style="width:100%;border-radius:12px">' +
+      '<div class="row" style="margin-top:12px"><a class="btn main" href="#/parallel?watch">▶ Watch the Steps</a><a class="btn" href="#/parallel?quiz">🧩 What Comes Next?</a><a class="btn" href="#/">🏠 Course</a></div>' +
+      '<p class="small mute">The handbook gives the rule (within 12 inches of the curb, facing the way traffic moves). The steps are the way most driving teachers show it. Your car and your teacher may use different reference points.</p>' + lesson(PREF) + '</div>';
+  }
+  function parWatch(main, n) {
+    var s = PSTEPS[n];
+    main.innerHTML = '<div class="card dr3" id="kread"><div class="top"><span>🅿️ Parallel Parking · Step ' + (n + 1) + ' of 6</span><button class="k-spk noprint" aria-label="Read aloud" data-say="kread">🔊 <span>Read Aloud</span></button></div>' +
+      '<img src="' + PP + 'step' + (n + 1) + '.jpg" alt="' + esc(s[0]) + '" style="width:100%;border-radius:12px">' +
+      '<h3 style="margin:10px 0 4px">' + (n + 1) + '. ' + esc(s[0]) + '</h3><p style="margin:0 0 6px">' + esc(s[1]) + '</p><div class="tapnow">💡 ' + esc(s[2]) + '</div>' + (n === 5 ? lesson(PREF) : '') +
+      '<div class="row" style="margin-top:10px">' + (n ? '<button class="btn" id="pback"><span aria-hidden="true">⬅</span> Back</button>' : '<a class="btn" href="#/parallel"><span aria-hidden="true">⬅</span> Back</a>') + '<span class="grow"></span>' +
+      (n < 5 ? '<button class="btn main" id="pnext">Next <span aria-hidden="true">➜</span></button>' : '<a class="btn main" href="#/parallel?quiz">🧩 What Comes Next?</a>') + '</div></div>';
+    if (main.querySelector('#pback')) main.querySelector('#pback').onclick = function () { parWatch(main, n - 1); };
+    if (main.querySelector('#pnext')) main.querySelector('#pnext').onclick = function () { parWatch(main, n + 1); };
+    window.scrollTo(0, 0);
+  }
+  function parQuiz(main) {
+    var i = 0, right = 0;
+    function round() {
+      if (i >= PQS.length) { if (right === PQS.length) did('parallel:perfect'); return score(main, '🅿️', right, PQS.length, '🎉 You know every step!', '#/parallel?quiz', ['#/parallel?watch', '▶ Watch the Steps']); }
+      var P = PQS[i], order = shuffle([0, 1, 2]);
+      frame(main, '🅿️ What Comes Next?', i, PQS.length);
+      main.querySelector('#dv').innerHTML = '<img src="' + PP + 'quiz' + P[0] + '.jpg" alt="Step ' + P[0] + ' of parallel parking: the blue car, the parked cars, and the curb." style="width:100%;border-radius:12px">';
+      main.querySelector('#dq').innerHTML = '<p><b>' + esc(P[1]) + '</b></p><div class="opts">' + order.map(function (k) { return '<button class="opt" data-k="' + k + '"><span>' + esc(P[2][k]) + '</span></button>'; }).join('') + '</div><div id="dfb"></div>';
+      main.querySelectorAll('#dq .opt').forEach(function (b) { b.onclick = function () {
+        var ok = b.getAttribute('data-k') === '0'; if (ok) right++;
+        main.querySelectorAll('#dq .opt').forEach(function (x) { x.disabled = true; if (x.getAttribute('data-k') === '0') x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
+        fb(main, ok, '<b>' + (ok ? '✅ Right!' : '❌ The answer is: ' + esc(P[2][0])) + '</b><div>' + esc(P[3]) + '</div>' + (P[0] === 5 && !ok && window.PERMIT_MISS && window.PERMIT_MISS(PREF, P[1] + ' ' + P[2][0]) ? '<div class="small">🔁 A question about this is now in your Smart review.</div>' : '') + lesson(PREF));
+        nextBtn(main, i + 1 >= PQS.length, function () { i++; round(); window.scrollTo(0, 0); });
+      }; });
+    }
+    round();
+  }
+
+  window.DRILLS3 = { parallel: function (m) { css(); parallel(m); }, bus: function (m) { css(); bus(m); }, truck: function (m) { css(); truck(m); }, next: function (m) { css(); next(m); }, car: function (m) { css(); carCheck(m); }, buy: function (m) { css(); buy(m); }, visit: function (m) { css(); visit(m); }, tonight: function (m) { css(); tonight(m); }, pulled: function (m) { css(); pulled(m); }, mistake: function (m) { css(); spotMistake(m); }, detective: function (m) { css(); detective(m); }, moments: MOMENTS, pairs: PAIRS };
 })();

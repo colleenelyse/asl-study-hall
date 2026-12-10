@@ -204,7 +204,7 @@
         [function (s) { return s.gear === 'P'; }, 'Shifted into Park', 'Put the car in park and set the parking brake if needed.'],
         [function (s) { return hl[1] > 0 ? s.wheel > 0 : s.wheel < 0; }, hl[2], hl[3]]]; }
       var ref = lesson(R.ref[0], R.ref[1]), night = R.night;
-      main.innerHTML = '<div class="card btw"><div class="top"><span>🚘 Behind the Wheel · ' + (k + 1) + ' of ' + deck.length + '</span></div>' +
+      main.innerHTML = '<div class="card btw" id="kread"><div class="top"><span>🚘 Behind the Wheel · ' + (k + 1) + ' of ' + deck.length + '</span><button class="k-spk noprint" aria-label="Read aloud" data-say="kread">🔊 <span>Read Aloud</span></button></div>' +
         '<div class="sit">' + esc(text) + '</div><div class="tapnow">👇 What do you do? Tap the controls in the car, then tap <b>Done</b>.</div>' +
         '<div class="cab">' +
         '<div class="shield' + (R.shake ? ' shake' : '') + '"><img id="bscn" src="' + V + scene + '.jpg" alt=""' + (R.top ? ' style="object-position:50% 0%"' : '') + '>' + (R.over || []).map(function (o) { return '<img src="' + V + 'overlays-' + o + '.png" alt="">'; }).join('') +
@@ -320,7 +320,7 @@
       draw();
     }
     if (only) { next(); return; }
-    main.innerHTML = '<div class="card btw"><h2>🚘 Behind the Wheel</h2>' +
+    main.innerHTML = '<div class="card btw" id="kread"><div class="row"><h2 class="grow" style="margin:0 0 8px">🚘 Behind the Wheel</h2><button class="k-spk noprint" aria-label="Read aloud" data-say="kread">🔊 <span>Read Aloud</span></button></div>' +
       '<p><b>This is not a driving game.</b> Each round shows you a situation through the windshield. You show what a safe driver <b>does</b> by tapping the car’s controls.</p>' +
       '<ol class="howto"><li>👀 Read what is happening.</li><li>👆 Tap every control you would use (lights, wipers, signal, brake…). Some rounds need two or three.</li><li>✅ Tap <b>Done</b> to check. Each step gets a ✓ or ✗ with the rule.</li></ol>' +
       '<p class="small mute">No timer. Stuck? <b>💡 Show me</b> lights up the right controls (that round won’t count).</p>' +

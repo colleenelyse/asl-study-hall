@@ -110,7 +110,7 @@
     }
     function round(R) {
       var C = R.cases[forceCase ? Math.min(+forceCase[1], R.cases.length - 1) : Math.floor(Math.random() * R.cases.length)], seen = {}, cur = '', hinted = false, ref = lesson(R.ref[0], R.ref[1]);
-      main.innerHTML = '<div class="card mck"><div class="top"><span>🪞 Mirror Check · ' + (k + 1) + ' of ' + deck.length + '</span></div>' +
+      main.innerHTML = '<div class="card mck" id="kread"><div class="top"><span>🪞 Mirror Check · ' + (k + 1) + ' of ' + deck.length + '</span><button class="k-spk noprint" aria-label="Read aloud" data-say="kread">🔊 <span>Read Aloud</span></button></div>' +
         '<p><b>' + esc(R.text) + '</b></p><div class="tapnow">👀 Tap every place you would look. Then choose what you do.</div>' +
         '<div class="shield"><img src="' + V + R.scene + '.jpg" alt="">' +
         sp('rear', 'Rearview<br>mirror', 'left:34%;top:3%;width:32%;height:17%') + sp('mirL', 'Left<br>mirror', 'left:2%;top:56%;width:20%;height:22%') + sp('mirR', 'Right<br>mirror', 'right:2%;top:56%;width:20%;height:22%') +
@@ -148,7 +148,7 @@
       mark();
     }
     if (only) { next(); return; }
-    main.innerHTML = '<div class="card mck"><h2>🪞 Mirror Check</h2>' +
+    main.innerHTML = '<div class="card mck" id="kread"><div class="row"><h2 class="grow" style="margin:0 0 8px">🪞 Mirror Check</h2><button class="k-spk noprint" aria-label="Read aloud" data-say="kread">🔊 <span>Read Aloud</span></button></div>' +
       '<p>Before you move the car, <b>where do you look?</b> Each round you want to do something: change lanes, pull out, open your door, back up.</p>' +
       '<ol class="howto"><li>👀 Tap every place you would look: the mirrors, and over each shoulder. Each look shows you what is there.</li>' +
       '<li>🚦 Then choose what you do: go, or wait.</li><li>✅ You get a ✓ or ✗ for each place, with the rule.</li></ol>' +
