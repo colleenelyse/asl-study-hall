@@ -1074,7 +1074,10 @@
     var acts = []; GR.skills.forEach(function (s) { s.acts.forEach(function (a) { if (a.noMix) return; var b = best(s.id + ':' + a.id); acts.push({ s: s, a: a, b: b === undefined ? 50 : b, r: Math.random() }); }); });
     acts.sort(function (x, y) { return x.b - y.b || x.r - y.r; });
     for (var k = 0; out.length < 10 && k < 40; k++) { var A = acts[k % acts.length]; addQ(q(A.s, A.a, A.a.items[Math.floor(Math.random() * A.a.items.length)])); }
-    out = shuffle(out).slice(0, 9);      /* plus one Proofread it paragraph */
+    out = shuffle(out).slice(0, 8);      /* plus one sentence to type and one Proofread it paragraph */
+    var W = []; GR.skills.forEach(function (s) { s.acts.forEach(function (a) { if (/^w/.test(a.type)) W.push({ s: s, a: a, b: best(s.id + ':' + a.id) === undefined ? 50 : best(s.id + ':' + a.id), r: Math.random() }); }); });
+    W.sort(function (x, y) { return x.b - y.b || x.r - y.r; });
+    if (W.length) out.push(q(W[0].s, W[0].a, W[0].a.items[Math.floor(Math.random() * W[0].a.items.length)]));
     out.push(q(PROOFSKILL, PROOFACT, PROOFACT.items[Math.floor(Math.random() * PROOFACT.items.length)]));
     return out;
   }
