@@ -73,7 +73,7 @@
       p.fn(cost.MC, 1, 9.7, C.mc, 'MC'); p.fn(cost.ATC, 1.6, 10, C.atc, 'ATC', { labAt: 60 }); p.fn(cost.AVC, 0.5, 10, C.avc, 'AVC', { labAt: 60, ly: 14 });
       p.hotDot(4, cost.MC(4), 'mcmin'); p.hotDot(cost.minAVCq, cost.minAVC, 'avcmin'); p.hotDot(cost.minATCq, cost.minATC, 'atcmin');
     },
-    t: { mcmin: ['The lowest point of MC', 'MC is lowest here. After this point, diminishing marginal returns make each extra unit cost more.'], avcmin: ['The lowest point of AVC (where MC crosses AVC)', 'This is the shutdown point: if price falls below it, the firm makes nothing.'], atcmin: ['The lowest point of ATC (where MC crosses ATC)', 'This is the break-even point: price here means zero economic profit.'] },
+    t: { mcmin: ['The lowest point of MC', 'MC is lowest here. After this point, diminishing marginal returns make each extra unit cost more.'], avcmin: ['The lowest point of AVC (where MC crosses AVC)', 'This is the shutdown point: if price falls below it, the firm produces nothing.'], atcmin: ['The lowest point of ATC (where MC crosses ATC)', 'This is the break-even point: price here means zero economic profit.'] },
     asks: [[['avcmin'], 'Tap the shutdown point.'], [['atcmin'], 'Tap the break-even point.'], [['mcmin'], 'Tap the point where diminishing marginal returns begin.'], [['atcmin'], 'Tap the output where a firm is productively efficient.']] };
   SC.pcprofit = { u: 3, title: 'Perfectly competitive firm',
     draw: function (p) {
@@ -212,7 +212,7 @@
     [2, 'Market for instant noodles (an inferior good): incomes rise.', 'sd-d-down', ['sd-d-up', 'sd-s-up', 'sd-s-down']],
     [2, 'Market for umbrellas: forecasters predict a very rainy month.', 'sd-d-up', ['sd-s-up', 'sd-d-down', 'sd-s-down']],
     [2, 'Market for lemonade: twenty new stands open in the park.', 'sd-s-up', ['sd-d-up', 'sd-s-down', 'sd-d-down']],
-    [2, 'Market for gasoline: drivers expect prices to jump next week.', 'sd-d-up', ['sd-s-down', 'sd-d-down', 'sd-s-up']],
+    [2, 'Market for gasoline: drivers expect prices to jump next week.', 'sd-d-up', ['sd', 'sd-d-down', 'sd-s-up']],
     [2, 'A city caps apartment rents below the market rent.', 'sd-ceiling', ['sd-floor', 'sd-tax', 'sd-tariff']],
     [2, 'The government guarantees dairy farmers a price for milk that is above equilibrium.', 'sd-floor', ['sd-ceiling', 'sd-tax', 'sd-world']],
     [2, 'The government collects $2 from sellers on every gallon sold.', 'sd-tax', ['sd-ceiling', 'sd-floor', 'sd-tariff']],
@@ -275,10 +275,11 @@
       var e = Math.abs(((q2 - q1) / ((q1 + q2) / 2)) / ((p2 - p1) / ((p1 + p2) / 2)));
       var simple = Math.abs(((q2 - q1) / q1) / ((p2 - p1) / p1));
       var kind = e > 1.0001 ? 'elastic' : e < 0.9999 ? 'inelastic' : 'unit elastic';
-      var w1 = r2(1 / e), w2 = r2(simple);
-      if (r2(e) === w2 || r2(e) === w1 || w1 === w2) return null;
+      var w1 = r2(1 / e), w2 = r2(simple), w3 = r2(Math.abs(q2 - q1) / Math.abs(p2 - p1));
+      var lab = function (x) { return x > 1.0001 ? 'elastic' : x < 0.9999 ? 'inelastic' : 'unit elastic'; };
+      if (r2(e) === w2 || r2(e) === w1 || w1 === w2 || w3 === r2(e)) return null;
       return item(2, 'When the price rises from <b>$' + p1 + '</b> to <b>$' + p2 + '</b>, quantity demanded falls from <b>' + q1 + '</b> to <b>' + q2 + '</b>. Using the midpoint method, what is the price elasticity of demand?',
-        r2(e) + ' (' + kind + ')', [w1 + ' (' + (w1 > 1 ? 'elastic' : 'inelastic') + ')', w2 + ' (' + (w2 > 1 ? 'elastic' : 'inelastic') + ')', r2(Math.abs(q2 - q1) / Math.abs(p2 - p1)) + ' (elastic)'],
+        r2(e) + ' (' + kind + ')', [w1 + ' (' + lab(w1) + ')', w2 + ' (' + lab(w2) + ')', w3 + ' (' + lab(w3) + ')'],
         '%ΔQ = ' + (q2 - q1) + ' ÷ ' + ((q1 + q2) / 2) + ' = ' + r2((q2 - q1) / ((q1 + q2) / 2) * 100) + '%. %ΔP = ' + (p2 - p1) + ' ÷ ' + ((p1 + p2) / 2) + ' = ' + r2((p2 - p1) / ((p1 + p2) / 2) * 100) + '%. Elasticity = ' + r2(e) + ', so demand is ' + kind + '.',
         ['That is upside down: price change ÷ quantity change. Elasticity puts the QUANTITY change on top.', 'That uses the starting values, not the midpoints. The question asks for the midpoint method.', 'That divides the raw changes (units per dollar). Elasticity uses PERCENT changes.']);
     }],
@@ -308,7 +309,7 @@
     [2, function () { // shortage from a table
       var prices = [2, 3, 4, 5, 6, 7], qd = [], qs = [], a = rint(9, 12) * 10, sd = rint(1, 2) * 10, b = rint(1, 3) * 10, ss = rint(1, 2) * 10;
       prices.forEach(function (p) { qd.push(a - sd * p); qs.push(b + ss * (p - 2)); });
-      var eq = -1; prices.forEach(function (p, i) { if (qd[i] === qs[i]) eq = i; }); if (eq < 2) return null;
+      var eq = -1; prices.forEach(function (p, i) { if (qd[i] === qs[i]) eq = i; }); if (eq < 2 || qd.some(function (x) { return x < 0; })) return null;
       var ci = rint(0, eq - 1), c = prices[ci], sh = qd[ci] - qs[ci];
       var tbl = '<table class="dt"><tr><th>Price</th>' + prices.map(function (p) { return '<td>$' + p + '</td>'; }).join('') + '</tr><tr><th>Qd</th>' + qd.map(function (x) { return '<td>' + x + '</td>'; }).join('') + '</tr><tr><th>Qs</th>' + qs.map(function (x) { return '<td>' + x + '</td>'; }).join('') + '</tr></table>';
       return item(2, tbl + 'The government sets a price ceiling of <b>$' + c + '</b>. What happens?',

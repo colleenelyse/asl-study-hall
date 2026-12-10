@@ -32,7 +32,7 @@ MI.graphTips = {
   'labor-pc': ['Market graph sets the wage. The firm is a WAGE TAKER: W = MRC = S is flat.', 'The firm’s labor demand = MRP. Hire where MRP = MRC.'],
   monopsony: ['MRC is ABOVE the labor supply curve.', 'Hire where MRP = MRC, then go DOWN to supply to find the wage.', 'Fewer workers and a lower wage than a competitive market.'],
   'min-wage': ['A minimum wage is a price floor in the labor market.', 'Above equilibrium it causes unemployment (more people want jobs than are hired).'],
-  'ext-neg': ['MSC is above MPC by the marginal external cost.', 'The market makes too much (Q market > Q optimal).', 'DWL triangle points toward the market quantity. Fix: a per-unit tax equal to the external cost.'],
+  'ext-neg': ['MSC is above MPC by the marginal external cost.', 'The market makes too much (Q market > Q optimal).', 'DWL triangle points toward the optimal quantity, with its wide side at the market quantity. Fix: a per-unit tax equal to the external cost.'],
   'ext-pos': ['MSB is above MPB by the marginal external benefit.', 'The market makes too little (Q market < Q optimal).', 'Fix: a per-unit subsidy equal to the external benefit.'],
   lorenz: ['The diagonal = perfect equality.', 'The farther the Lorenz curve bows away, the more unequal.', 'Gini coefficient: 0 = perfect equality, 1 = one person has everything.']
 };
@@ -41,7 +41,7 @@ MI.sheet = [
   ['🧭 Unit 1: Basic concepts', [
     ['Opportunity cost', 'The value of the NEXT best thing you give up.'],
     ['Output problem (comparative advantage)', 'Opportunity cost of 1 X = (Y made) ÷ (X made). “Other over.”'],
-    ['Input problem', 'Hours (or workers) to make 1 unit: opportunity cost = (hours for X) ÷ (hours for Y). “Over the other.”'],
+    ['Input problem', 'Hours (or workers) to make 1 unit: opportunity cost of 1 X = (hours for X) ÷ (hours for Y). “Over the other.”'],
     ['Comparative advantage', 'Lower opportunity cost. Specialize in that good. Terms of trade must fall BETWEEN the two opportunity costs.'],
     ['Utility-maximizing rule', 'MU₁ ÷ P₁ = MU₂ ÷ P₂ (and spend the whole budget). Buy the next unit with the highest MU per dollar.'],
     ['Do more of an activity when…', 'Marginal benefit ≥ marginal cost. Ignore sunk costs.']]],

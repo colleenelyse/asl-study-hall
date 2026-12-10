@@ -124,7 +124,15 @@
         if (it.key) { if (ok) delete store.bank[it.key]; else store.bank[it.key] = (store.bank[it.key] || 0) + 1; store.seen[it.key] = 1; save(); }
         var last = i === items.length - 1;
         if (o.test) { if (last) finish(); else { i++; show(); } return; }
-        document.getElementById('nx').innerHTML = '<button class="btn primary" id="go">' + (last ? 'See my score →' : 'Next →') + '</button>';
+        var sim = !ok && it.key ? similar(it, items) : null;
+        document.getElementById('nx').innerHTML = (sim ? '<button class="btn" id="simb">🔁 Try a similar one (bonus)</button>' : '') + '<button class="btn primary" id="go">' + (last ? 'See my score →' : 'Next →') + '</button><div id="simq" style="width:100%"></div>';
+        if (sim) document.getElementById('simb').onclick = function () {
+          this.remove();
+          var box = document.getElementById('simq');
+          box.innerHTML = '<div class="card inner"><div class="small">Bonus question on the same idea (it doesn’t change your score)</div><div id="simin"></div></div>';
+          mc(document.getElementById('simin'), sim, function (ok2) { if (ok2) delete store.bank[sim.key]; else store.bank[sim.key] = (store.bank[sim.key] || 0) + 1; store.seen[sim.key] = 1; save(); });
+          box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        };
         document.getElementById('go').onclick = function () { stopTalk(); if (last) finish(); else { i++; show(); } };
       }, { test: o.test });
     }
@@ -140,19 +148,26 @@
       page(o.back, '<div class="card score"><div class="small">' + esc(o.title) + (timeUp ? ' · ⏱ time’s up' : '') + '</div><div class="big">' + score + '%</div><div>' + right + ' of ' + items.length + ' right' + (done < items.length ? ' (' + (items.length - done) + ' not answered)' : '') + '</div>' +
         '<p>' + (score >= 90 ? '🌟 Excellent! You are ready for this.' : score >= 70 ? '👍 Solid. Fix the misses below and you’ve got it.' : '💪 Keep going. Read the explanations below, then try again.') + '</p>' +
         (units.length > 1 ? '<div style="text-align:left;max-width:520px;margin:10px auto">' + units.map(function (u) { var b = byU[u], p = b[0] / b[1] * 100; return '<div class="prow"><span>' + UNITS[u].emoji + ' Unit ' + u + '</span><span>' + b[0] + '/' + b[1] + '</span></div><div class="pbar" style="--uc:' + UNITS[u].color + '"><i style="width:' + p + '%"></i></div>'; }).join('') + '</div>' : '') +
-        '<div class="actions" style="justify-content:center"><button class="btn primary" id="again">Try again</button><a class="btn" href="' + o.back[0] + '">Back</a>' + (Object.keys(store.bank).length ? '<a class="btn" href="#review">Review my mistakes</a>' : '') + '</div></div>' +
+        '<div class="actions" style="justify-content:center">' + (misses.length ? '<button class="btn primary" id="redo">🎯 Practice the ' + misses.length + ' I missed</button>' : '') + '<button class="btn' + (misses.length ? '' : ' primary') + '" id="again">Try again</button><a class="btn" href="' + o.back[0] + '">Back</a>' + (Object.keys(store.bank).length ? '<a class="btn" href="#review">Review my mistakes</a>' : '') + '</div></div>' +
         (misses.length ? '<div class="card missed"><h3 class="ch">What you missed</h3>' + misses.map(function (l) {
           var r = l.it.ch.filter(function (x) { return x.ok; })[0];
           if (l.it.sc) return '<div class="mrow"><div class="mq">' + l.it.q + '</div><div class="mw">You tapped: ' + l.picked.t + '. ' + l.picked.why + '</div><div class="ma">✅ ' + r.t + '</div><div class="mw">' + r.why + ' ' + sayBtn(r.why) + '</div></div>';
           return '<div class="mrow"><div class="mq">' + l.it.q + '</div>' + (l.it.g ? '<div class="gwrap small-g">' + MI.g(l.it.g) + '</div>' : '') + '<div class="mw">You picked: ' + l.picked.t + '. ' + l.picked.why + '</div><div class="ma">✅ ' + r.t + '</div><div class="mw">' + r.why + ' ' + sayBtn(r.why) + '</div></div>';
         }).join('') + '</div>' : ''));
       if (score >= 90) confetti();
+      var rd = document.getElementById('redo');
+      if (rd) rd.onclick = function () { var m = misses.map(function (l) { return l.it; }); runQuiz({ title: 'The ones I missed', back: o.back, items: shuffle(m), remake: function () { return shuffle(m); } }); };
       document.getElementById('again').onclick = function () { o.items = o.remake ? o.remake() : shuffle(items); runQuiz(o); };
     }
     show();
     if (o.minutes) { clearInterval(timerId); timerId = setInterval(tick, 1000); }
   }
 
+  function similar(it, items) {
+    var inQuiz = {}; items.forEach(function (x) { if (x.key) inQuiz[x.key] = 1; });
+    var same = unitItems(it.u, function (x) { return x.t === it.t; }).filter(function (x) { return !inQuiz[x.key]; });
+    return same.length ? same[Math.floor(Math.random() * same.length)] : null;
+  }
   /* ---------- picking questions ---------- */
   function pickN(list, n) { return shuffle(list).slice(0, n); }
   function weighted(n) {
@@ -206,7 +221,7 @@
         : '<a class="review" href="#daily" style="background:linear-gradient(135deg,#1f8a5b,#2f8fd6)"><span class="big">📅</span><span><small>' + (streak() ? '🔥 ' + streak() + '-day streak' : 'Start a streak') + '</small><b>Daily 10</b>10 quick questions aimed at your weak spots and saved mistakes.</span></a>') +
       '<div class="sem">Final exam review</div>' +
       '<div class="card"><div class="actions" style="margin-top:0">' +
-      '<a class="btn primary" href="#final">🎓 Practice final</a>' + MI.drillOrder.map(function (id) { var d = MI.drill[id]; return '<a class="btn" href="#drill/' + id + '">' + d.icon + ' ' + d.name + (store.best['d-' + id] != null ? ' · ' + store.best['d-' + id] + '%' : '') + '</a>'; }).join('') + '<a class="btn" href="#frq">✍️ Free-response practice</a><a class="btn" href="#graphs">📊 The must-know graphs</a><a class="btn" href="#sheet">📄 Cheat sheet</a>' +
+      '<a class="btn primary" href="#final">🎓 Practice final</a>' + MI.drillOrder.map(function (id) { var d = MI.drill[id]; return '<a class="btn" href="#drill/' + id + '">' + d.icon + ' ' + d.name + (store.best['d-' + id] != null ? ' · ' + store.best['d-' + id] + '%' : '') + '</a>'; }).join('') + '<a class="btn" href="#frq">✍️ Free-response practice</a><a class="btn" href="#graphs">📊 The must-know graphs</a><a class="btn" href="#sheet">📄 Cheat sheet</a><a class="btn" href="#guide">📘 Study guides</a>' +
       '<a class="btn" href="#cards/all">🃏 All flashcards</a><a class="btn" href="#review">🔁 Review my mistakes' + (bank ? ' (' + bank + ')' : '') + '</a><a class="btn" href="#progress">📊 My progress</a></div></div>' +
       '<div class="sem">Units</div><div class="utiles">' + tiles + '</div>' +
       '<div class="sem">Hands-on labs</div><div class="card"><div class="quick">' + MI.labOrder.map(function (id) { var l = MI.labs[id]; return '<a class="qk" href="#lab/' + id + '">' + l.icon + ' ' + l.name + '</a>'; }).join('') + '</div></div>');
@@ -231,6 +246,7 @@
       act('#quiz/' + u, '❓', 'Quick quiz', '10 questions from the whole unit', store.best['u' + u]) +
       (hard ? act('#quiz/' + u + '/hard', '🔥', 'AP-level challenge', '10 harder questions, like the real exam', store.best['u' + u + 'h']) : '') +
       act('#cards/' + u, '🃏', 'Flashcards', d.cards.length + ' cards') +
+      act('#guide/' + u, '📘', 'Printable study guide', 'Notes, traps, graphs, and key terms on paper') +
       (d.frq && d.frq.length ? act('#frq/' + u, '✍️', 'Free-response practice', d.frq.length + ' AP-style questions') : '') +
       MI.drillOrder.filter(function (id) { return MI.drill[id].count(u); }).map(function (id) { var dd = MI.drill[id]; return act('#drill/' + id + '/' + u, dd.icon, dd.name, dd.blurb, store.best['d-' + id + u]); }).join('') +
       '<div class="small" style="margin-top:10px">Practice one topic:</div><div class="chips">' + topics(u).map(function (t) { return '<a class="chipbtn" href="#quiz/' + u + '/t/' + t + '" title="' + esc(topicName(u, t)) + '">' + t + '</a>'; }).join('') + '</div></div>' +
@@ -380,6 +396,21 @@
       '<p class="small">Practice: cover the screen, draw it on paper with every label, then compare.</p><div class="actions"><a class="btn" href="#u/' + u + '">Unit ' + u + '</a></div></div>');
   }
 
+  function guidePage(u) {
+    var m = UNITS[u], d = U(u);
+    if (!ready(u)) return home();
+    var gr = Object.keys(MI.graphUnit).filter(function (g) { return MI.graphUnit[g] === u; });
+    page(['#u/' + u, 'Unit ' + u], '<div class="card guide"><div class="actions noprint" style="margin-top:0"><button class="btn primary" onclick="print()">🖨️ Print or save as PDF</button></div>' +
+      '<h2>' + m.emoji + ' Unit ' + u + ' study guide: ' + m.name + '</h2><p class="lead">' + m.blurb + ' (' + m.w + ' of the AP exam)</p>' +
+      '<h3>📖 Notes</h3>' + d.notes.map(function (n) { return '<div class="gsec"><h4>' + esc(n.h) + '</h4><ul>' + n.b.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>'; }).join('') +
+      ((d.traps || []).length ? '<h3>⚠️ Common traps</h3><ul>' + d.traps.map(function (t) { return '<li><b>' + t[0] + ':</b> ' + t[1] + '</li>'; }).join('') + '</ul>' : '') +
+      (gr.length ? '<h3>📊 Graphs to know</h3><div class="ggrid">' + gr.map(function (g) { return '<div class="gsec"><h4>' + MI.graphNames[g] + '</h4>' + MI.g(g) + '<ul>' + (MI.graphTips[g] || []).map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul></div>'; }).join('') + '</div>' : '') +
+      '<h3>🃏 Key terms</h3><table class="sheet">' + d.cards.map(function (c) { return '<tr><th style="width:34%">' + c[0] + '</th><td>' + c[1] + '</td></tr>'; }).join('') + '</table></div>');
+  }
+  function guidesPage() {
+    page(['#', 'Home'], '<div class="card"><h2>📘 Study guides</h2><p class="lead">One printable page per unit: all the notes, the traps, the graphs with drawing tips, and the key terms. Great for studying on paper. ' + sayBtn('One printable page per unit: all the notes, the traps, the graphs with drawing tips, and the key terms.') + '</p>' +
+      [1, 2, 3, 4, 5, 6].map(function (u) { return '<a class="act" href="#guide/' + u + '"><span class="ai">' + UNITS[u].emoji + '</span><span><div class="an">Unit ' + u + ': ' + UNITS[u].name + '</div><div class="ap">' + UNITS[u].w + ' of the exam</div></span></a>'; }).join('') + '</div>');
+  }
   function sheetPage() {
     page(['#', 'Home'], '<div class="card"><div class="actions noprint" style="margin-top:0"><button class="btn primary" onclick="print()">🖨️ Print</button></div><h2>📄 AP Micro cheat sheet</h2><p class="lead">Every rule and formula on one page. (You can’t bring it to the test, but writing it out from memory is great practice.)</p>' +
       MI.sheet.map(function (s) { return '<div class="sheeth">' + s[0] + '</div><table class="sheet">' + s[1].map(function (r) { return '<tr><th style="width:30%">' + r[0] + '</th><td>' + r[1] + '</td></tr>'; }).join('') + '</table>'; }).join('') + '</div>');
@@ -423,6 +454,7 @@
       if (p[0] === 'graphs') return graphsPage();
       if (p[0] === 'graph') return graphPage(p[1]);
       if (p[0] === 'sheet') return sheetPage();
+      if (p[0] === 'guide') return p[1] ? guidePage(+p[1]) : guidesPage();
       if (p[0] === 'progress') return progressPage();
       if (p[0] === 'lab') return labPage(p[1]);
       home();
