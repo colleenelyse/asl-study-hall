@@ -297,7 +297,7 @@
   GR.skills[0].acts.forEach(function (a) { if (a.type === 'sort') a.items.forEach(function (x) { TMAP[x[0]] = x[1].split(' ')[0]; }); });
   [['otherwise', 'contr'], ['on the other hand', 'contr'], ['beyond the bridge', 'place'], ['next to it', 'place'], ['most importantly', 'emph'], ['in the same way', 'comp'], ['then', 'time'], ['such as', 'illus']].forEach(function (x) { TMAP[x[0]] = x[1]; });
   function ttype(w) { return TTYPE[TMAP[String(w).toLowerCase()]]; }
-  function ico(name, cls) { return '<img class="' + (cls || 'ico') + '" src="img/' + name + '.webp" alt="">'; }      /* Colleen's pictures, 2026-12-09 */
+  function ico(name, cls) { return '<img class="' + (cls || 'ico') + '" src="img/' + name + '.webp" alt="" decoding="async" loading="lazy">'; }      /* Colleen's pictures, 2026-12-09 */
   function tico(w, cls) { var k = TMAP[String(w).toLowerCase()]; return k ? ico('t-' + k, cls) : ''; }
 
   function tokens(s) { return String(s).match(/[A-Za-z0-9’'\-]+|[^\sA-Za-z0-9]/g) || []; }
@@ -1248,6 +1248,10 @@
 
   /* ---------- reading supports + keyboard shortcuts (2026-12-09) ---------- */
   var SIZES = [['1', 'Normal'], ['1.15', 'Large'], ['1.3', 'Extra large']], RATES = [['0.75', 'Slow'], ['0.95', 'Normal'], ['1.15', 'Fast']];
+  function autoSay(box, level) {      /* Settings → Read aloud automatically */
+    var a = (store.opts || {}).auto; if (!a || (level === 'all' && a !== 'all')) return;
+    setTimeout(function () { var b = box.querySelector('.say'); if (b && !(speechSynthesis.speaking && speakingBtn === b)) b.click(); }, 120);
+  }
   function applySettings() {
     var o = store.opts || {};
     document.documentElement.style.zoom = o.size || '';
@@ -1259,6 +1263,7 @@
     page(['#', 'All skills'], '<div class="card setpage"><h2>⚙️ Settings</h2><p class="lead">Make the site easier to read. Your choices are saved on this device.</p>' +
       '<h3 class="ch">🔠 Text size</h3>' + group('size', SIZES, '1') +
       '<h3 class="ch">🔊 Read-aloud speed</h3>' + group('rate', RATES, '0.95') + '<p>' + sayBtn('This is how fast I will read to you.', 'Try it') + '</p>' +
+      '<h3 class="ch">🗣️ Read aloud automatically</h3>' + group('auto', [['', 'Off'], ['q', 'Questions'], ['all', 'Questions and answers']], '') + '<p class="small">Each new question is read to you without pressing 🔊. “Questions and answers” also reads the explanation after you answer.</p>' +
       '<h3 class="ch">📖 Easier-to-read letters</h3>' + group('easy', [['', 'Off'], ['1', 'On: rounder letters, more space between words and lines']], '') +
       '<h3 class="ch">⌨️ Keyboard shortcuts</h3><p class="small">On a question: press <b>A</b>, <b>B</b>, <b>C</b>, or <b>D</b> (or 1–4) to pick an answer, and <b>Enter</b> to go to the next question. Press <b>R</b> to read the question aloud.</p></div>');
     document.querySelectorAll('#app .chipbtn[data-k]').forEach(function (b) {
@@ -1331,6 +1336,7 @@
         ctl.first = false; stopTalk();
         fb.innerHTML = '<div class="msg hint">' + sayBtn(plain('Not quite. Try again. ' + hint)) + ico('nv-hints', 'himg') + '<b>Not quite. Try again!</b> ' + hint + '</div>' + stratChip(stratFor(Q));
         fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        autoSay(fb, 'all');
       } };
       R[Q.act.type](Q, document.getElementById('qin'), function (ok, html, rightText, pick) {
         var first = opt.noSecond ? true : ctl.first, pic = ''; try { pic = visual(Q, ok, pick); } catch (e) { pic = ''; }
@@ -1353,8 +1359,10 @@
         var nx = document.getElementById('nx'); nx.focus({ preventScroll: true });
         nx.onclick = function () { i++; if (i < qs.length) show(); else finish(); };
         fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        autoSay(fb, 'all');
       }, ctl);
       document.getElementById('qbox').scrollIntoView({ block: 'nearest' });
+      autoSay(qbox, 'q');
     }
     function finish() {
       stopTalk();
