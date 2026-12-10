@@ -43,3 +43,5 @@ footer { padding-block: 48px 64px; color: var(--soft); font-size: .92rem; text-a
 .back { display: inline-block; margin: 18px 0 0; color: #fff; opacity: .85; font-weight: 700; text-decoration: none } .back:hover { opacity: 1; text-decoration: underline }
 footer { padding-block: 40px 56px; text-align: center; color: var(--soft) } footer a { color: var(--blue); font-weight: 700 }
 .others { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 12px 0 0 }
+.gcard ul { margin: 4px 0 0; padding-left: 1.1em; font-size: .93rem; line-height: 1.45; color: var(--ink) }
+.gcard li { margin: 3px 0 }
