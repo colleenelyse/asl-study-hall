@@ -77,11 +77,19 @@
       p.vguide(qs, pw, 'Qs'); p.vguide(Math.min(qd, 10), pw, 'Qd');
       extra = [['Price at home', m2(pw)], ['Made at home', q1(qs) + ' thousand'], ['Bought at home', q1(qd) + ' thousand'], ['Imports', q1(qd - qs) + ' thousand']].concat(v.tariff > 0 ? [['Tariff revenue', big(v.tariff * (qd - qs))]] : []);
       ps = integ(function (q) { return pw - S(q); }, 0, qs); cs = integ(function (q) { return D(q) - pw; }, 0, qd);
+    } else if (v.world && v.world > Pe + 0.005) {   // exports: the world price is above the price at home
+      var pe2 = v.world, xs = Qs(pe2), xd = Qd(pe2); Q = Math.min(xs, 10); Pb = Ps = pe2;
+      p.line(0, pe2, 9.8, pe2, C.p, 'Pw', { lx: -26, ly: -6 });
+      p.vguide(Math.max(0, xd), pe2, 'Qd'); p.vguide(Math.min(xs, 10), pe2, 'Qs');
+      if (xs - xd > 0.3) p.brace(Math.max(0, xd), Math.min(xs, 10), Math.min(9.6, pe2 + 1), 'Exports', '#5ee0e0');
+      extra = [['Price at home', m2(pe2)], ['Made at home', q1(xs) + ' thousand'], ['Bought at home', q1(Math.max(0, xd)) + ' thousand'], ['Exports', q1(xs - Math.max(0, xd)) + ' thousand']];
+      ps = integ(function (q) { return pe2 - S(q); }, 0, xs); cs = integ(function (q) { return Math.max(0, D(q) - pe2); }, 0, Math.max(0, xd));
     }
-    if (!(v.world && v.world < Pe)) {
+    var trade = v.world && Math.abs(v.world - Pe) > 0.005;
+    if (!trade) {
       cs = integ(function (q) { return D(q) - Pb; }, 0, Q); ps = integ(function (q) { return Ps - S(q); }, 0, Q);
       if (o.surplus || v.tax || v.ceil || v.floor) { shade(D, function () { return Pb; }, 0, Q, F.cs, o.surplus ? 'CS' : ''); shade(function () { return Ps; }, S, 0, Q, F.ps, o.surplus ? 'PS' : ''); }
-    } else if (o.surplus || true) { shade(D, function () { return Pb; }, 0, Qd(Pb), F.cs, ''); shade(function () { return Pb; }, S, 0, Qs(Pb), F.ps, ''); }
+    } else { shade(D, function () { return Pb; }, 0, Math.max(0, Qd(Pb)), F.cs, ''); shade(function () { return Pb; }, S, 0, Math.min(10, Qs(Pb)), F.ps, ''); }
     var moved = v.dS || v.sS;
     if (moved) { var A0 = 5 + 5 * b; p.fn(function (q) { return A0 - b * q; }, 0, 10, C.ax, '', { dash: true, w: 1.6 }); p.fn(function (q) { return 2 + 0.6 * q; }, 0, 10, C.ax, '', { dash: true, w: 1.6 }); p.dot(5, 5, 'start', C.ax, 7, 14); }
     p.fn(D, 0, 10, C.d, lab ? 'D (MRP)' : 'D', { labAt: 4, lx: 6, ly: -4 }); p.fn(S, 0, 10, C.s, 'S');
@@ -89,8 +97,8 @@
     if (v.ceil && v.ceil >= Pe) p.line(0, v.ceil, 9.8, v.ceil, C.ax, 'Ceiling (not binding)', { lx: -128, ly: -6, dash: true });
     if (v.floor && v.floor > Pe) p.line(0, v.floor, 9.8, v.floor, C.soc, lab ? 'Minimum wage' : 'Floor', { lx: lab ? -96 : -40, ly: -6 });
     if (v.floor && v.floor <= Pe) p.line(0, v.floor, 9.8, v.floor, C.ax, (lab ? 'Minimum wage' : 'Floor') + ' (not binding)', { lx: -150, ly: 16, dash: true });
-    if (!v.tax && !(v.world && v.world < Pe)) { p.guide(Qe, Pe, moved ? 'Q2' : 'Qe', moved ? (lab ? 'W2' : 'P2') : (lab ? 'We' : 'Pe')); p.dot(Qe, Pe, '', '#fff'); }
-    var pol = v.tax > 0 || (v.ceil && v.ceil < Pe) || (v.floor && v.floor > Pe) || (v.world && v.world < Pe);
+    if (!v.tax && !trade) { p.guide(Qe, Pe, moved ? 'Q2' : 'Qe', moved ? (lab ? 'W2' : 'P2') : (lab ? 'We' : 'Pe')); p.dot(Qe, Pe, '', '#fff'); }
+    var pol = v.tax > 0 || (v.ceil && v.ceil < Pe) || (v.floor && v.floor > Pe) || trade;
     var base = pol ? [[(lab ? 'Wage' : 'Price') + ' with no policy', m2(Pe)], ['Quantity with no policy', q1(Qe) + ' thousand'], ['Quantity traded now', q1(Q) + ' thousand']]
       : [[lab ? 'Equilibrium wage' : 'Equilibrium price', m2(Pe)], [lab ? 'Equilibrium workers' : 'Equilibrium quantity', q1(Qe) + ' thousand']];
     r.lines = base.concat(extra).concat([['Consumer surplus' + (lab ? ' (employers)' : ''), big(cs)], ['Producer surplus' + (lab ? ' (workers)' : ''), big(ps)]]).concat(dwl > 0.0005 ? [['Deadweight loss', big(dwl)]] : []);
@@ -99,7 +107,7 @@
     if (v.tax > 0) n.push('A ' + m2(v.tax) + ' tax on sellers shifts supply up by the tax. Buyers pay ' + m2(Pb - Pe) + ' of it and sellers ' + m2(Pe - Ps) + '. ' + (b > 0.6 ? 'Demand is steeper than supply here, so buyers pay more of the tax.' : b < 0.6 ? 'Demand is flatter than supply here, so sellers pay more of the tax.' : 'The curves are equally steep, so the tax is split evenly.') + ' Fewer units trade, which makes the deadweight loss.');
     if (v.ceil) n.push(v.ceil < Pe ? 'The ceiling is below equilibrium, so it is binding: buyers want ' + q1(Qd(v.ceil)) + ' thousand but sellers offer only ' + q1(Qs(v.ceil)) + ' thousand.' : 'The ceiling is at or above equilibrium, so it is NOT binding: nothing changes.');
     if (v.floor) n.push(v.floor > Pe ? (lab ? 'The minimum wage is above equilibrium, so it is binding: more people want jobs than employers will hire.' : 'The floor is above equilibrium, so it is binding: sellers offer more than buyers want.') : (lab ? 'The minimum wage is at or below equilibrium, so it is NOT binding.' : 'The floor is at or below equilibrium, so it is NOT binding: nothing changes.'));
-    if (v.world) n.push(v.world < Pe ? 'At the world price, buyers here buy ' + q1(Qd(Math.min(Pe, v.world + (v.tariff || 0)))) + ' thousand but home sellers make only ' + q1(Qs(Math.min(Pe, v.world + (v.tariff || 0)))) + ' thousand; imports fill the gap.' + (v.tariff > 0 ? ' The tariff raises the home price, so home sellers make more, buyers buy less, imports fall, and two deadweight-loss triangles appear.' : ' Try adding a tariff.') : 'The world price is at or above the price at home, so this country would not import.');
+    if (v.world) n.push(v.world < Pe ? 'At the world price, buyers here buy ' + q1(Qd(Math.min(Pe, v.world + (v.tariff || 0)))) + ' thousand but home sellers make only ' + q1(Qs(Math.min(Pe, v.world + (v.tariff || 0)))) + ' thousand; imports fill the gap.' + (v.tariff > 0 ? ' The tariff raises the home price, so home sellers make more, buyers buy less, imports fall, and two deadweight-loss triangles appear.' : ' Try adding a tariff.') : v.world > Pe + 0.005 ? 'The world price (' + m2(v.world) + ') is above the price at home without trade (' + m2(Pe) + '), so home sellers sell to the world: they make ' + q1(Qs(v.world)) + ' thousand, home buyers buy only ' + q1(Math.max(0, Qd(v.world))) + ' thousand, and the rest is exported. Home buyers pay more and lose consumer surplus, but home sellers gain even more producer surplus, so total surplus at home rises.' + (v.tariff > 0 ? ' (A tariff on imports does nothing here: this country is not importing.)' : '') : 'The world price equals the price at home, so there is nothing to gain from trade: no imports and no exports.');
     if (!n.length) n.push('Change a fact with a button or slider and watch the curves, the shaded areas, and the numbers.');
     r.note = n.join(' ');
     return { svg: svg(p.html(), p.W, p.H, lab ? 'Labor market' : 'Market'), r: r };
@@ -299,7 +307,7 @@
   var R = function (id, label, min, max, step, fmt) { return { id: id, label: label, min: min, max: max, step: step, fmt: fmt }; };
   var sh = function (x) { return x === 0 ? 'no change' : (x > 0 ? 'increase ' : 'decrease ') + Math.abs(x).toFixed(1); };
   var C_MKT = { dS: R('dS', 'Demand (shift)', -3, 3, 0.5, sh), sS: R('sS', 'Supply (shift)', -3, 3, 0.5, sh), slope: R('slope', 'How steep is demand?', 0.3, 3, 0.1, function (x) { return x < 0.6 ? 'flat (elastic)' : x > 1.6 ? 'steep (inelastic)' : 'medium'; }),
-    ceil: R('ceil', 'Price ceiling', 1, 9, 0.25, m2), floor: R('floor', 'Price floor', 1, 9, 0.25, m2), tax: R('tax', 'Per-unit tax on sellers', 0, 4, 0.25, m2), world: R('world', 'World price', 1, 6, 0.25, m2), tariff: R('tariff', 'Tariff per unit', 0, 3, 0.25, m2),
+    ceil: R('ceil', 'Price ceiling', 1, 9, 0.25, m2), floor: R('floor', 'Price floor', 1, 9, 0.25, m2), tax: R('tax', 'Per-unit tax on sellers', 0, 4, 0.25, m2), world: R('world', 'World price', 1, 9, 0.25, m2), tariff: R('tariff', 'Tariff per unit', 0, 3, 0.25, m2),
     ext: R('ext', 'External cost per unit', 0, 3, 0.25, m2), extb: R('extb', 'External benefit per unit', 0, 3, 0.25, m2) };
   var EV_MKT = [['📈 Incomes rise (normal good)', { dS: 2 }], ['☕ A substitute gets pricier', { dS: 1.5 }], ['🌭 A complement gets pricier', { dS: -1.5 }], ['🧾 Input costs rise', { sS: -2 }], ['🤖 Better technology', { sS: 2 }], ['🚚 More sellers join', { sS: 1.5 }], ['📈 + 🤖 Both at once', { dS: 2, sS: 2 }]];
   var EV_LAB = [['🧁 The product’s price rises', { dS: 2 }], ['🛠️ Workers get more productive', { dS: 1.5 }], ['📉 Demand for the product falls', { dS: -2 }], ['🎓 More trained workers', { sS: 2 }], ['💼 Other jobs pay more', { sS: -2 }]];
@@ -315,6 +323,7 @@
     'sd-floor': mk({ f: market, v: { dS: 0, sS: 0, floor: 6.5 }, c: ['floor', 'dS', 'sS'], ev: [['🥛 Milk price floor set high', { floor: 7 }], ['🙂 Floor below equilibrium', { floor: 3.5 }]].concat([EV_MKT[0], EV_MKT[3], EV_MKT[4]]), ctl: C_MKT }),
     'sd-tax': mk({ f: market, v: { dS: 0, sS: 0, tax: 1.5, slope: 1 }, c: ['tax', 'slope', 'dS'], ev: [['💊 Inelastic good (steep demand)', { slope: 2.6 }], ['🍿 Elastic good (flat demand)', { slope: 0.35 }], ['💲 Double the tax', { tax: 3 }]], ctl: C_MKT }),
     'sd-world': mk({ f: market, v: { dS: 0, sS: 0, world: 3, tariff: 0 }, c: ['world', 'tariff', 'dS'], ev: [['🌍 World price falls', { world: 2 }], ['🛃 Add a $1 tariff', { tariff: 1 }]], ctl: C_MKT }),
+    'sd-export': mk({ f: market, v: { dS: 0, sS: 0, world: 7, tariff: 0 }, c: ['world', 'dS', 'sS'], ev: [['🌍 World price rises', { world: 8 }], ['🌍 World price falls (still above home)', { world: 6 }], ['🤖 Better technology for home sellers', { sS: 1.5 }], ['📈 Home buyers want more', { dS: 1.5 }]], ctl: C_MKT }),
     'sd-tariff': mk({ f: market, v: { dS: 0, sS: 0, world: 3, tariff: 1 }, c: ['tariff', 'world', 'dS'], ev: [['🛃 Bigger tariff', { tariff: 1.75 }], ['🚫 Remove the tariff', { tariff: 0 }]], ctl: C_MKT }),
     elasticity: mk({ f: elastic, v: { b: 1, p2: 6, kind: 'line' }, c: ['b', 'p2'], ev: [['🧂 Inelastic (steep)', { b: 3, kind: 'line' }], ['🍕 Elastic (flat)', { b: 0.35, kind: 'line' }], ['⬆️ Raise the price', { p2: 6.5 }], ['⬇️ Cut the price', { p2: 4 }]], ctl: { b: R('b', 'How steep is demand?', 0.25, 4, 0.05, function (x) { return x.toFixed(2); }), p2: R('p2', 'New price', 2, 8, 0.25, m2) } }),
     'elasticity-extremes': mk({ f: elastic, v: { b: 1, p2: 6, kind: 'vert' }, c: ['b', 'p2'], ev: [['↕️ Perfectly inelastic (vertical)', { kind: 'vert' }], ['↔️ Perfectly elastic (flat)', { kind: 'flat' }], ['📉 A regular downward line', { kind: 'line' }]], ctl: { b: R('b', 'How steep is demand?', 0.25, 4, 0.05, function (x) { return x.toFixed(2); }), p2: R('p2', 'New price', 2, 8, 0.25, m2) } }),
@@ -441,7 +450,7 @@
 
   /* ================= graph-prediction quiz questions (drill "Graph predictions", Daily 10, practice final) =================
      Only numbers whose direction theory settles for sure are asked (SAFE); double shifts and the elasticity graphs are left out. */
-  var SAFE = /^(Equilibrium (price|quantity|wage|workers)|Quantity traded now|Buyers pay|Sellers keep|Shortage|Surplus \(extra unsold\)|Unemployment|Imports|Made at home|Price at home|Deadweight loss|Best output \(MR = MC\)|Profit|Total revenue|Quantity|Price|Consumer surplus|Workers hired|Wage paid|Most (pizzas|robots) possible|Gini coefficient|Poorest 20% get|Richest 20% get|Total product|Marginal product|Market makes|Long-run average cost)$/;
+  var SAFE = /^(Equilibrium (price|quantity|wage|workers)|Quantity traded now|Buyers pay|Sellers keep|Shortage|Surplus \(extra unsold\)|Unemployment|Imports|Made at home|Price at home|Deadweight loss|Best output \(MR = MC\)|Profit|Total revenue|Quantity|Price|Consumer surplus|Workers hired|Wage paid|Most (pizzas|robots) possible|Gini coefficient|Poorest 20% get|Richest 20% get|Total product|Marginal product|Market makes|Long-run average cost|Exports)$/;
   var NOQ = { elasticity: 1, 'elasticity-extremes': 1, pes: 1 };
   function nm(t) { t = String(t); if (t.indexOf('→') >= 0) t = t.split('→').pop(); var m = t.match(/(−|-)?\$?([\d,]+(\.\d+)?)/); return m ? (m[1] ? -1 : 1) * parseFloat(m[2].replace(/,/g, '')) : null; }
   function applyEv(cf, o, vv, e) {

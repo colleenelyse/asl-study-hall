@@ -252,6 +252,16 @@ MI.U = MI.U || {};
     p.vguide(Sq(3), 3, 'Qs'); p.vguide(Dq(3), 3, 'Qd');
     p.brace(Sq(3), Dq(3), 2.1, 'Imports', '#5ee0e0'); p.dot(5, 5, 'Pe (no trade)', '#8b91b8');
   }, 'World price and imports'); };
+  G['sd-export'] = function () { return one(function (p) {
+    p.axes('Price', 'Quantity', 'Free trade: world price above home price');
+    var pw = 7;
+    p.area([[0, D(0)], [Dq(pw), pw], [0, pw]], FILL.cs, 'CS', 1, 8);
+    p.area([[0, pw], [Sq(pw), pw], [0, S(0)]], FILL.ps, 'PS', 2.2, 5);
+    p.line(0.5, D(0.5), 9.5, D(9.5), C.d, 'D', { labAt: 1 }); p.line(0, 1, 10, 9, C.s, 'S');
+    p.line(0, pw, 9.6, pw, C.p, 'Pw', { lx: -26, ly: -6 });
+    p.vguide(Dq(pw), pw, 'Qd'); p.vguide(Sq(pw), pw, 'Qs');
+    p.brace(Dq(pw), Sq(pw), pw + 1.2, 'Exports', '#5ee0e0'); p.dot(5, 5, 'Pe (no trade)', '#8b91b8', 10, 20);
+  }, 'World price and exports'); };
   G['sd-tariff'] = function () { return one(function (p) {
     p.axes('Price', 'Quantity', 'A tariff raises the price');
     var pw = 3, pt = 4.5, a = Sq(pt), b = Dq(pt);
@@ -480,12 +490,12 @@ MI.U = MI.U || {};
   MI.graphNames = {
     ppc: 'Production possibilities curve', 'ppc-line': 'Constant opportunity cost PPC', 'ppc-out': 'Economic growth (PPC shifts out)', 'ppc-onegood': 'Technology in one good',
     sd: 'Market equilibrium', 'sd-d-up': 'Demand increases', 'sd-d-down': 'Demand decreases', 'sd-s-up': 'Supply increases', 'sd-s-down': 'Supply decreases',
-    'sd-surplus-areas': 'Consumer and producer surplus', 'sd-ceiling': 'Price ceiling', 'sd-floor': 'Price floor', 'sd-tax': 'Per-unit tax', 'sd-world': 'World price and imports', 'sd-tariff': 'Tariff',
+    'sd-surplus-areas': 'Consumer and producer surplus', 'sd-ceiling': 'Price ceiling', 'sd-floor': 'Price floor', 'sd-tax': 'Per-unit tax', 'sd-world': 'World price and imports', 'sd-tariff': 'Tariff', 'sd-export': 'World price and exports',
     elasticity: 'Elastic vs inelastic demand', 'elasticity-extremes': 'Perfectly elastic and inelastic', 'tp-mp': 'Total, marginal, and average product', costs: 'Short-run cost curves',
     'pc-profit': 'Perfect competition: profit', 'pc-loss': 'Perfect competition: loss', 'pc-shutdown': 'Perfect competition: shut down', 'pc-supply': "Firm's supply curve", 'pc-lr': 'Perfect competition: long run', lratc: 'Long-run average total cost (economies of scale)', pes: 'Elasticity of supply: short run vs long run',
     monopoly: 'Monopoly', 'natural-monopoly': 'Natural monopoly and regulation', 'monop-comp-sr': 'Monopolistic competition: short run', 'monop-comp-lr': 'Monopolistic competition: long run', 'price-disc': 'Perfect price discrimination',
     'labor-pc': 'Competitive labor market', monopsony: 'Monopsony', 'min-wage': 'Minimum wage', 'ext-neg': 'Negative externality', 'ext-pos': 'Positive externality', lorenz: 'Lorenz curve'
   };
-  MI.graphUnit = { ppc: 1, 'ppc-line': 1, 'ppc-out': 1, 'ppc-onegood': 1, sd: 2, 'sd-d-up': 2, 'sd-d-down': 2, 'sd-s-up': 2, 'sd-s-down': 2, 'sd-surplus-areas': 2, 'sd-ceiling': 2, 'sd-floor': 2, 'sd-tax': 2, 'sd-world': 2, 'sd-tariff': 2, elasticity: 2, 'elasticity-extremes': 2, pes: 2,
+  MI.graphUnit = { ppc: 1, 'ppc-line': 1, 'ppc-out': 1, 'ppc-onegood': 1, sd: 2, 'sd-d-up': 2, 'sd-d-down': 2, 'sd-s-up': 2, 'sd-s-down': 2, 'sd-surplus-areas': 2, 'sd-ceiling': 2, 'sd-floor': 2, 'sd-tax': 2, 'sd-world': 2, 'sd-tariff': 2, 'sd-export': 2, elasticity: 2, 'elasticity-extremes': 2, pes: 2,
     'tp-mp': 3, costs: 3, 'pc-profit': 3, 'pc-loss': 3, 'pc-shutdown': 3, 'pc-supply': 3, 'pc-lr': 3, lratc: 3, monopoly: 4, 'natural-monopoly': 4, 'monop-comp-sr': 4, 'monop-comp-lr': 4, 'price-disc': 4, 'labor-pc': 5, monopsony: 5, 'min-wage': 5, 'ext-neg': 6, 'ext-pos': 6, lorenz: 6 };
 })();

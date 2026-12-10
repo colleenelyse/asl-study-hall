@@ -289,6 +289,11 @@ table.pay td.nash{background:var(--goodbg);outline:3px solid var(--good)}
 .trapc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .trx{font-weight:800;color:var(--badink);margin-bottom:6px}.trf{color:var(--goodink);font-size:15.5px;line-height:1.5}
 @media print{.zbadge,.tnav,.mstrip,.ptiles,.checkme,.markread{display:none!important}.lesson{border:1px solid #999}.idea,.tcard{background:#fff;color:#000;border:1px solid #bbb}}
+.upic{position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;margin:-4px -4px 10px;background:#12142a;border:2px solid color-mix(in srgb,var(--uc) 55%,transparent)}
+.upic img{width:100%;height:100%;object-fit:cover;object-position:center 40%;display:block}
+.upic .un{position:absolute;left:8px;top:8px;background:var(--uc);color:#14102b;font-weight:900;border-radius:8px;padding:2px 9px;font-size:16px}
+.uhimg{width:130px;height:150px;object-fit:cover;border-radius:14px;display:block;box-shadow:0 6px 18px rgba(0,0,0,.4);border:2px solid color-mix(in srgb,var(--uc) 60%,transparent)}
+@media (max-width:560px){.uhimg{width:100%;height:170px;object-position:center 45%}.uhe{width:100%}}
 </style>
 </head>
 <body>
@@ -307,6 +312,7 @@ table.pay td.nash{background:var(--goodbg);outline:3px solid var(--good)}
 <script src="u5.js"></script>
 <script src="u6.js"></script>
 <script src="frq2.js"></script>
+<script src="q2.js"></script>
 <script src="labs.js"></script>
 <script src="tryit.js"></script>
 <script src="practice.js"></script>
