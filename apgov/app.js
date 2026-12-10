@@ -579,6 +579,11 @@
         return '<a class="act' + (soon ? ' see' : '') + '" href="#ra/' + a.id + '"><span class="ai">' + a.icon + '</span><span><div class="an">' + a.name + '</div><div class="ap">' + (soon ? '⏰ ' : '') + raWhen(a) + '</div></span>' + (b != null ? '<span class="lt">Best ' + b + '%</span>' : '') + '</a>';
       }).join('') + '<p class="small">' + R.finals + '.</p></div>');
   }
+  var AMCAP = ["Speech, religion, press, assembly, and petition", "Keep and bear arms", "No soldiers housed in your home", "No unreasonable searches and seizures", "Plead the Fifth; due process (federal)", "Speedy public trial, jury, and a lawyer", "Jury trials in civil cases", "No cruel and unusual punishment", "Rights beyond the ones listed", "Leftover powers go to the states or the people", "Limits lawsuits against states", "Separate electoral votes for President and Vice President", "Abolished slavery", "Citizenship, equal protection, due process (states)", "No denying the vote because of race", "Federal income tax", "The people elect senators", "Prohibition (banned alcohol)", "Women’s right to vote", "New terms start in January (lame duck)", "Ended Prohibition", "Two-term limit for the President", "Electoral votes for Washington, D.C.", "No poll taxes", "Presidential succession and disability", "Voting age 18", "Congress’s pay raises wait until after an election"];
+  var ONLIST = [1, 2, 4, 5, 6, 8, 9, 10, 13, 14, 15, 17, 19, 22, 24, 25, 26];
+  function numGallery() {
+    return '<div class="card"><h3 class="ch">🔢 Remember the number</h3><p class="small">Each picture builds the amendment’s number into a memory hook. Tap one to see it big. ⭐ = on your teacher’s list.</p><div class="numgrid">' + AMCAP.map(function (c, i) { var n = i + 1; return '<button class="numt zoomimg" data-src="img/num/' + n + '.jpg"><img src="img/num/' + n + '.jpg?v=1" alt="" loading="lazy" onerror="this.parentNode.remove()"><span><b>' + n + (ONLIST.indexOf(n) >= 0 ? ' ⭐' : '') + '</b> ' + c + '</span></button>'; }).join('') + '</div></div>';
+  }
   function raStudy(id) {
     var a = raById(id); if (!a) return raHome();
     var boxes = raBoxes(a), groups = [], last = null;
@@ -594,7 +599,7 @@
     page(['#ra', 'Rolling Assessments'], '<div class="card"><h2>' + a.icon + ' ' + a.name + '</h2><div class="lead">' + raWhen(a) + '</div>' + (a.note ? '<p class="small">' + a.note + '</p>' : '') +
       '<div class="actions"><a class="btn primary" href="#ra/' + id + '/test">📝 Practice it like the test</a>' + (raHasQ(a) ? '<a class="btn primary" href="#ra/' + id + '/practice">🎯 Practice test (20 questions)</a>' : '') + '<a class="btn" href="#ra/' + id + '/drill">❓ Quick drill</a>' + (a.kind === 'cases' ? '<a class="btn" href="#cases">⚖️ More on each case</a>' : '') + '</div>' +
       (raHasQ(a) ? '<div class="small" style="margin-top:10px">Quiz me on one ' + (a.id === 'articles' ? 'article' : a.id === 'amend' ? 'amendment' : a.refs ? 'document' : 'case') + ':</div><div class="chips">' + (a.cases || a.refs).map(function (r) { var b = store.best['rac-' + r]; return '<a class="chipbtn" href="#ra/' + id + '/c/' + r + '">' + esc(a.id === 'articles' ? artName(r) : a.id === 'amend' ? amName(r).replace(' Amendment', '').replace(' (the five freedoms)', ': five freedoms').replace(' clause', '') : a.refs ? refName(r).replace('Federalist No. ', 'Fed ').replace('Letter from a Birmingham Jail', 'Birmingham Jail') : caseName(r).split(' v. ')[0].replace('New York Times Co.', 'NYT')) + (b != null ? ' · ' + b + '%' : '') + '</a>'; }).join('') + '</div>' : '') + '</div>' +
-      (a.kind === 'cases' ? body : '<div class="card"><h3 class="ch">📖 What to know</h3>' + (id === 'articles' ? '<p class="small">🧠 ' + GV.ra.articlesHook + '</p>' : '') + body + '</div>'));
+      (id === 'amend' ? numGallery() : '') + (a.kind === 'cases' ? body : '<div class="card"><h3 class="ch">📖 What to know</h3>' + (id === 'articles' ? '<p class="small">🧠 ' + GV.ra.articlesHook + '</p>' : '') + body + '</div>'));
   }
   /* quick multiple-choice drill built from the boxes */
   function raDrillItems(a) {
