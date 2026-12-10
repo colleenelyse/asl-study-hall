@@ -84,7 +84,7 @@
   function mc(el, it, done, opts) {
     opts = opts || {};
     var ch = shuffle(it.ch);
-    el.innerHTML = (it.s ? '<div class="gwrap">' + GV.g(it.s) + '</div>' : '') + '<div class="qtxt">' + it.q + ' ' + sayBtn(it.q + '. ' + ch.map(function (c, i) { return 'ABCD'[i] + '. ' + c.t; }).join('. ')) + '</div>' +
+    el.innerHTML = (it.s ? dia(it.s) : '') + '<div class="qtxt">' + it.q + ' ' + sayBtn(it.q + '. ' + ch.map(function (c, i) { return 'ABCD'[i] + '. ' + c.t; }).join('. ')) + '</div>' +
       '<div class="choices">' + ch.map(function (c, i) { return '<button class="choice" data-i="' + i + '"><b>' + 'ABCD'[i] + '</b><span>' + c.t + '</span></button>'; }).join('') + '</div><div class="fb"></div>';
     var btns = el.querySelectorAll('.choice');
     btns.forEach(function (b) {
@@ -153,7 +153,7 @@
         '<div class="actions" style="justify-content:center"><button class="btn primary" id="again">Try again</button><a class="btn" href="' + o.back[0] + '">Back</a>' + (Object.keys(store.bank).length ? '<a class="btn" href="#review">Review my mistakes</a>' : '') + '</div></div>' +
         (misses.length ? '<div class="card missed"><h3 class="ch">What you missed</h3>' + misses.map(function (l) {
           var r = l.it.ch.filter(function (x) { return x.ok; })[0];
-          return '<div class="mrow"><div class="mq">' + l.it.q + '</div>' + ((l.it.s || l.it.g) ? '<div class="gwrap small-g">' + GV.g(l.it.s || l.it.g) + '</div>' : '') + '<div class="mw">You picked: ' + l.picked.t + '. ' + l.picked.why + '</div><div class="ma">✅ ' + r.t + '</div><div class="mw">' + r.why + ' ' + sayBtn(r.why) + '</div></div>';
+          return '<div class="mrow"><div class="mq">' + l.it.q + '</div>' + ((l.it.s || l.it.g) ? dia(l.it.s || l.it.g) : '') + '<div class="mw">You picked: ' + l.picked.t + '. ' + l.picked.why + '</div><div class="ma">✅ ' + r.t + '</div><div class="mw">' + r.why + ' ' + sayBtn(r.why) + '</div></div>';
         }).join('') + '</div>' : ''));
       if (score >= 90) confetti();
       document.getElementById('again').onclick = function () { o.items = o.remake ? o.remake() : shuffle(items); runQuiz(o); };
@@ -224,32 +224,61 @@
       (cs.length ? '<div class="kbrow"><b>⚖️ Required cases:</b> ' + cs.map(function (c) { return '<a class="chipbtn" href="#case/' + c.id + '">' + esc(c.name) + ' (' + c.year + ')</a>'; }).join('') + '</div>' : '') +
       (ds.length ? '<div class="kbrow"><b>📜 Required documents:</b> ' + ds.map(function (d) { return '<a class="chipbtn" href="#doc/' + d.id + '">' + esc(d.name) + '</a>'; }).join('') + '</div>' : '') + '</div>';
   }
+  function termOf(x) { var m = /^\s*<b>([^<]{2,70})<\/b>\s*(?:\(([^)]{1,60})\))?\s*[:—–-]?\s*/.exec(x); return m ? { t: m[1], rest: x.slice(m[0].length), alt: m[2] } : null; }
+  function boldTerms(list) { var out = []; list.forEach(function (x) { var re = /<b>([^<]{2,40})<\/b>/g, m; while ((m = re.exec(x))) { var t = m[1].replace(/[:.]$/, ''); if (out.indexOf(t) < 0 && !/^(NOT|ONE|ALL|BOTH|LESS|MORE|NO|YES)$/.test(t)) out.push(t); } }); return out; }
+  function lessonCard(u, n, i, color) {
+    var num = (/^(\d+\.\d+)/.exec(n.h) || [])[1] || '', title = n.h.replace(/^\d+\.\d+\s*/, '');
+    var terms = [], ideas = [], teacher = [];
+    n.b.forEach(function (x) {
+      if (/Your teacher|your teacher’s|your class/i.test(x)) { teacher.push(x); return; }
+      var t = termOf(x); if (t && t.rest.length > 8) terms.push(t); else ideas.push(x);
+    });
+    var read = store.seen['n' + u + ':' + i];
+    var body = (ideas.length ? '<div class="ideas">' + ideas.map(function (x) { return '<div class="idea">' + x + '</div>'; }).join('') + '</div>' : '') +
+      (n.g ? dia(n.g, 'big') : '') +
+      (terms.length ? '<div class="tgrid">' + terms.map(function (t, k) { return '<div class="tcard" style="--uc:' + color + '"><div class="tt">' + t.t + (t.alt ? ' <span class="talt">(' + t.alt + ')</span>' : '') + '</div><div class="tb">' + t.rest + '</div></div>'; }).join('') + '</div>' : '') +
+      teacher.map(function (x) { return '<div class="tnote">📚 ' + x + '</div>'; }).join('') +
+      '<div class="checkme" data-u="' + u + '" data-t="' + num + '"><button class="btn">🧠 Check yourself: one quick question on ' + num + '</button></div>' +
+      '<div class="actions"><button class="btn ghost markread" data-k="n' + u + ':' + i + '">' + (read ? '✅ Read' : '☐ Mark as read') + '</button><a class="btn ghost" href="#quiz/' + u + '/t/' + num + '">❓ 10 questions on ' + num + '</a></div>';
+    return '<details class="lesson" id="les-' + i + '" style="--uc:' + color + '"' + (i === 0 ? ' open' : '') + '><summary><span class="lnum">' + num + '</span><span class="ltitle">' + esc(title) +
+      '<span class="lmeta">' + (terms.length ? terms.length + ' key terms' : n.b.length + ' ideas') + (n.g ? ' · 📊 ' + esc(GV.graphNames[n.g] || 'diagram') : '') + '</span></span>' + (read ? '<span class="lread">✅</span>' : '') + '</summary>' +
+      '<div class="lbody">' + sayBtn(n.h + '. ' + n.b.join('. '), 'Read it to me') + body + '</div></details>';
+  }
   function unitPage(u) {
     var m = UNITS[u], d = U(u);
     if (!ready(u)) { page(['#', 'Home'], '<div class="card"><h2>' + m.emoji + ' Unit ' + u + ': ' + m.name + '</h2><p class="lead">This unit is still being written. Check back soon!</p></div>'); return; }
-    var notes = d.notes.map(function (n, i) {
-      var num = n.h.split(' ')[0], ttl = n.h.slice(num.length + 1);
-      var body = (n.g ? bigPic(n.g) : '') + '<ul>' + n.b.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>';
-      return '<details class="nsec" style="--uc:' + m.color + '"' + (i === 0 ? ' open' : '') + '><summary><span class="tnum">' + num + '</span> ' + esc(ttl) + (n.g ? ' <span class="haspic">📊</span>' : '') + '</summary><div class="nbody">' + sayBtn(n.h + '. ' + n.b.join('. '), 'Read it to me') + body + '</div></details>';
-    }).join('');
-    var traps = (d.traps || []).map(function (t) { return '<div class="trap"><b>⚠️ ' + t[0] + '</b><br>' + t[1] + ' ' + sayBtn(t[0] + '. ' + t[1]) + '</div>'; }).join('');
     var hard = d.q.filter(function (x) { return x.lvl === 2; }).length;
     var labs = GV.labOrder.filter(function (id) { return GV.labs[id].unit === u; });
     var gr = Object.keys(GV.graphUnit).filter(function (g) { return GV.graphUnit[g] === u; });
-    function act(href, icon, name, p, best) { return '<a class="act" href="' + href + '"><span class="ai">' + icon + '</span><span><div class="an">' + name + '</div><div class="ap">' + p + '</div></span>' + (best != null ? '<span class="lt">Best ' + best + '%</span>' : '') + '</a>'; }
+    var nread = d.notes.filter(function (n, i) { return store.seen['n' + u + ':' + i]; }).length;
+    function tile(href, icon, name, p, best) { return '<a class="ptile" href="' + href + '"><span class="pti">' + icon + '</span><b>' + name + '</b><span class="ptp">' + p + '</span>' + (best != null ? '<span class="lt">Best ' + best + '%</span>' : '') + '</a>'; }
+    var traps = (d.traps || []).map(function (t) { return '<div class="trapc"><div class="trx">❌ ' + t[0] + '</div><div class="trf">✅ ' + t[1] + '</div>' + sayBtn(t[0] + '. ' + t[1]) + '</div>'; }).join('');
     page(['#', 'Home'],
-      '<div class="ptitle"><h2><span class="unum" style="background:' + m.color + '">' + u + '</span> ' + m.name + '</h2><div class="lead">' + m.blurb + ' This unit is ' + m.w + ' of the AP exam.</div></div>' +
+      '<div class="uhero" style="--uc:' + m.color + '"><div class="uhe">' + m.emoji + '</div><div><div class="uhn">Unit ' + u + ' · ' + m.w + ' of the AP exam</div><h2>' + m.name + '</h2><div class="uhb">' + m.blurb + '</div>' +
+      '<div class="pills"><span>📖 ' + d.notes.length + ' topics</span><span>❓ ' + d.q.length + ' questions</span><span>🃏 ' + d.cards.length + ' flashcards</span>' + (gr.length ? '<span>🗺️ ' + gr.length + ' diagrams</span>' : '') + '<span>✅ ' + nread + ' of ' + d.notes.length + ' read</span></div></div></div>' +
       keyBox(u, m) +
-      '<div class="ucols"><div><div class="card"><h3 class="ch">📖 Notes</h3>' + notes + '</div>' + (traps ? '<div class="card"><h3 class="ch">⚠️ Common traps</h3>' + traps + '</div>' : '') + '</div>' +
-      '<div><div class="card"><h3 class="ch">✏️ Practice</h3>' +
-      act('#quiz/' + u, '❓', 'Quick quiz', '10 questions from the whole unit', store.best['u' + u]) +
-      (hard ? act('#quiz/' + u + '/hard', '🔥', 'AP-level challenge', '10 harder questions, like the real exam', store.best['u' + u + 'h']) : '') +
-      act('#cards/' + u, '🃏', 'Flashcards', d.cards.length + ' cards') +
-      (d.frq && d.frq.length ? act('#frq/' + u, '✍️', 'Free-response practice', d.frq.length + ' AP-style questions') : '') +
-      '<div class="small" style="margin-top:10px">Practice one topic:</div><div class="chips">' + topics(u).map(function (t) { return '<a class="chipbtn" href="#quiz/' + u + '/t/' + t + '" title="' + esc(topicName(u, t)) + '">' + t + '</a>'; }).join('') + '</div></div>' +
-      (labs.length ? '<div class="card"><h3 class="ch">🧪 Labs</h3>' + labs.map(function (id) { var l = GV.labs[id]; return act('#lab/' + id, l.icon, l.name, l.blurb); }).join('') + '</div>' : '') +
-      (gr.length ? '<div class="card"><h3 class="ch">📊 Diagrams to know</h3><div class="chips">' + gr.map(function (g) { return '<a class="chipbtn" href="#graph/' + g + '">' + GV.graphNames[g] + '</a>'; }).join('') + '</div></div>' : '') +
-      '</div></div>');
+      (gr.length ? '<div class="mstrip">' + gr.map(function (g) { return '<button class="mthumb zoomable" data-dia="' + g + '">' + GV.g(g) + '<span>' + esc(GV.graphNames[g]) + '</span></button>'; }).join('') + '</div>' : '') +
+      '<div class="ptiles">' + tile('#quiz/' + u, '❓', 'Quick quiz', '10 from the whole unit', store.best['u' + u]) +
+      (hard ? tile('#quiz/' + u + '/hard', '🔥', 'AP-level challenge', '10 harder questions', store.best['u' + u + 'h']) : '') +
+      tile('#cards/' + u, '🃏', 'Flashcards', d.cards.length + ' cards') +
+      labs.map(function (id) { var l = GV.labs[id]; return tile('#lab/' + id, l.icon, l.name, 'Hands-on lab'); }).join('') +
+      (d.frq && d.frq.length ? tile('#frq/' + u, '✍️', 'Free response', d.frq.length + ' AP-style questions') : '') + '</div>' +
+      '<div class="sem">📖 Lessons</div><div class="tnav">' + d.notes.map(function (n, i) { var num = (/^(\d+\.\d+)/.exec(n.h) || [])[1] || (i + 1); return '<button class="chipbtn' + (store.seen['n' + u + ':' + i] ? ' on' : '') + '" data-go="' + i + '" title="' + esc(n.h) + '">' + num + '</button>'; }).join('') + '</div>' +
+      d.notes.map(function (n, i) { return lessonCard(u, n, i, m.color); }).join('') +
+      (traps ? '<div class="sem">⚠️ Common traps: the mistake and the fix</div><div class="trapgrid">' + traps + '</div>' : ''));
+    app.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { var el = document.getElementById('les-' + b.dataset.go); el.open = true; el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });
+    app.querySelectorAll('.markread').forEach(function (b) { b.onclick = function () { var k = b.dataset.k; if (store.seen[k]) delete store.seen[k]; else store.seen[k] = 1; save(); b.textContent = store.seen[k] ? '✅ Read' : '☐ Mark as read'; }; });
+    function checkOne(c) {
+      var pool = unitItems(+c.dataset.u, function (x) { return x.t === c.dataset.t; }); if (!pool.length) pool = unitItems(+c.dataset.u);
+      var it = pool[Math.floor(Math.random() * pool.length)];
+      c.innerHTML = '<div class="card inner"></div>';
+      mc(c.firstChild, it, function (ok) {
+        if (it.key) { if (ok) delete store.bank[it.key]; else store.bank[it.key] = (store.bank[it.key] || 0) + 1; store.seen[it.key] = 1; save(); }
+        var nb = document.createElement('div'); nb.className = 'actions'; nb.innerHTML = '<button class="btn">🧠 Another one</button>'; c.firstChild.appendChild(nb);
+        nb.firstChild.onclick = function () { stopTalk(); checkOne(c); };
+      });
+    }
+    app.querySelectorAll('.checkme').forEach(function (c) { c.querySelector('button').onclick = function () { checkOne(c); }; });
   }
 
   function quizRoute(u, mode, t) {
@@ -333,12 +362,12 @@
     function show() {
       var done = f.parts.slice(0, k).map(function (p, j) { return '<div class="frqpart"><b>' + p.q + '</b><div class="model">' + p.a + '<div class="pts">' + (got[j] ? '✅ You got this point.' : '🔁 Not yet: review this one.') + '</div></div></div>'; }).join('');
       var cur = f.parts[k];
-      var body = '<div class="card"><div class="small">' + (FRQK[f.kind] || FRQK.concept).join(' ') + '</div><h2>' + esc(f.title) + '</h2>' + (f.s ? '<div class="gwrap">' + GV.g(f.s) + '</div>' : '') + '<div class="qtxt" style="font-weight:500">' + f.setup + ' ' + sayBtn(f.setup) + '</div>' + done;
+      var body = '<div class="card"><div class="small">' + (FRQK[f.kind] || FRQK.concept).join(' ') + '</div><h2>' + esc(f.title) + '</h2>' + (f.s ? dia(f.s, 'big') : '') + '<div class="qtxt" style="font-weight:500">' + f.setup + ' ' + sayBtn(f.setup) + '</div>' + done;
       if (cur) {
         body += '<div class="frqpart"><b>' + cur.q + '</b> ' + sayBtn(cur.q) + '<p class="small">Answer on paper first. Then:</p><div class="actions"><button class="btn primary" id="show">Show the model answer</button></div><div id="ans"></div></div>';
       } else {
         var s = got.filter(Boolean).length; store.frq[u + ':' + i] = [s, f.parts.length]; save();
-        body += (f.g ? '<h3>The model</h3><div class="gwrap">' + GV.g(f.g) + '</div>' : '') + '<div class="msg ' + (s === f.parts.length ? 'good' : 'info') + '">You earned ' + s + ' of ' + f.parts.length + ' points. ' + (s === f.parts.length ? '🌟 Full marks!' : 'Look at the parts marked “Not yet,” then try another question.') + '</div>' +
+        body += (f.g ? '<h3>The model</h3>' + dia(f.g, 'big') : '') + '<div class="msg ' + (s === f.parts.length ? 'good' : 'info') + '">You earned ' + s + ' of ' + f.parts.length + ' points. ' + (s === f.parts.length ? '🌟 Full marks!' : 'Look at the parts marked “Not yet,” then try another question.') + '</div>' +
           '<div class="actions"><a class="btn primary" href="#frq">More free-response</a><a class="btn" href="#u/' + u + '">Unit ' + u + '</a></div>';
       }
       page(['#frq', 'Free-response'], body + '</div>');
@@ -397,24 +426,24 @@
   }
 
   /* ---------- visuals: full-screen diagrams, clause colors, vote meter, case cards ---------- */
-  var lbZoom = 1;
-  function lbOpen(svg) {
-    lbClose(); lbZoom = 1;
-    var d = document.createElement('div'); d.className = 'lb'; d.id = 'lb';
-    d.innerHTML = '<div class="lbbar"><button class="btn" data-z="-1" aria-label="Zoom out">➖</button><button class="btn" data-z="0">Fit</button><button class="btn" data-z="1" aria-label="Zoom in">➕</button><button class="btn primary" id="lbx">✕ Close</button></div><div class="lbbox"><div class="lbin"></div></div>';
-    var c = svg.cloneNode(true); c.removeAttribute('style'); d.querySelector('.lbin').appendChild(c);
-    document.body.appendChild(d); document.body.style.overflow = 'hidden';
-    d.querySelector('#lbx').onclick = lbClose;
-    d.querySelector('.lbbox').onclick = function (e) { if (e.target === this) lbClose(); };
-    d.querySelectorAll('[data-z]').forEach(function (b) { b.onclick = function () { var z = +b.dataset.z; lbZoom = z === 0 ? 1 : Math.max(1, Math.min(4, lbZoom + z * 0.5)); d.querySelector('.lbin').style.width = (lbZoom * 100) + '%'; }; });
+  function dia(id, cls) { return id ? '<div class="gwrap ' + (cls || '') + '"><button class="zoomable" data-dia="' + esc(id) + '" aria-label="Enlarge: ' + esc(GV.graphNames[id] || id) + '">' + GV.g(id) + '<span class="zbadge">🔍 Tap to enlarge</span></button></div>' : ''; }
+  function bigPic(id, cls) { return dia(id, cls || 'big'); }
+  function openZoom(id) {
+    var z = 1, ov = document.createElement('div'); ov.className = 'zoomov';
+    ov.innerHTML = '<div class="zbar"><b>' + esc(GV.graphNames[id] || '') + '</b><span><button class="btn" data-z="-1" aria-label="Zoom out">−</button><button class="btn" data-z="1" aria-label="Zoom in">＋</button><a class="btn" href="#graph/' + id + '">How to read it</a><button class="btn primary" data-x aria-label="Close">✕ Close</button></span></div><div class="zarea"><div class="zin">' + GV.g(id) + '</div></div>';
+    document.body.appendChild(ov); document.body.style.overflow = 'hidden';
+    var zin = ov.querySelector('.zin');
+    function setZ(v) { z = Math.max(1, Math.min(4, v)); zin.style.width = (z * 100) + '%'; }
+    function close() { ov.remove(); document.body.style.overflow = ''; document.removeEventListener('keydown', key); }
+    function key(e) { if (e.key === 'Escape') close(); if (e.key === '+' || e.key === '=') setZ(z + 0.5); if (e.key === '-') setZ(z - 0.5); }
+    if (innerWidth < 700) setZ(2.5);
+    document.addEventListener('keydown', key);
+    ov.querySelectorAll('[data-z]').forEach(function (b) { b.onclick = function () { setZ(z + 0.5 * +b.dataset.z); }; });
+    ov.querySelector('[data-x]').onclick = close;
+    ov.querySelector('a').onclick = close;
+    ov.querySelector('.zarea').onclick = function (e) { if (e.target === this) close(); };
   }
-  function lbClose() { var d = document.getElementById('lb'); if (d) d.remove(); document.body.style.overflow = ''; }
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') lbClose(); });
-  document.addEventListener('click', function (e) {
-    var g = e.target.closest && e.target.closest('svg.graph'); if (!g || e.target.closest('a') || e.target.closest('.lb') || e.target.closest('.choice')) return;
-    lbOpen(g);
-  });
-  function bigPic(id, cls) { var s = GV.g(id); return s ? '<figure class="pic ' + (cls || '') + '">' + s + '<figcaption>🔍 Tap the picture to make it bigger</figcaption></figure>' : ''; }
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.zoomable'); if (b && !e.target.closest('.say')) { e.preventDefault(); openZoom(b.dataset.dia); } });
 
   var CLAUSE = [
     [/establishment|free exercise|religion/i, '#4ab0f5', '1st Amendment: religion'],

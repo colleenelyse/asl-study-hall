@@ -736,3 +736,137 @@ CC.sorts = [
     ['Correct tire pressure', 0, 'On the door.'], ['Tire size', 0, 'On the door.'], ['GVWR', 0, 'On the door.'], ['Month and year built', 0, 'On the door.'], ['Paint code', 0, 'On the door.'],
     ['Engine size and engine family', 1, 'Under the hood.'], ['Emissions standard it meets', 1, 'Under the hood.'], ['Vacuum hose diagram', 1, 'Under the hood.']] }
 ];
+
+/* True/false and mark-all-that-apply questions, Units 6-9 (2026-12-10). Same format as the end of data1.js. */
+CC.more = CC.more || {};
+CC.more.brakes = [
+  { tf: 'Brakes stop a car by turning kinetic energy into heat energy through friction.', a: true, why: 'That is why brakes get hot, and why heat is their enemy.' },
+  { tf: 'Brakes stop a car by turning heat energy into kinetic energy.', a: false, fix: 'Backward: brakes turn kinetic energy (motion) INTO heat.', why: 'Friction changes the energy of motion into heat.' },
+  { tf: 'Disc brakes use shoes, and drum brakes use pads.', a: false, fix: 'Swapped: disc brakes use PADS, and drum brakes use SHOES.', why: 'Pads squeeze a rotor. Curved shoes push out against a drum.' },
+  { tf: 'The rear brakes do about 80% of the stopping, so the rear brakes are almost always disc brakes.', a: false, fix: 'Wrong end: the FRONT brakes do about 80% of the stopping.', why: 'Weight shifts forward when you stop, so the fronts are almost always disc. The rears do about 20%.' },
+  { tf: 'DOT 3 and DOT 4 brake fluid can be mixed, but the boiling point drops.', a: true, why: 'DOT 5 is the one that never mixes with the others.' },
+  { tf: 'DOT 5 brake fluid is glycol-based, soaks up water, and mixes fine with DOT 3.', a: false, fix: 'Three wrong parts: DOT 5 is SILICONE, does NOT soak up water, and must NEVER be mixed with the others.', why: 'DOT 3 and DOT 4 are the glycol fluids that soak up water.' },
+  { tf: 'Brake lines are flexible rubber, and brake hoses are rigid steel tubes.', a: false, fix: 'Swapped: brake LINES are rigid steel tubes, and brake HOSES are flexible rubber.', why: 'The hoses are at each wheel so the wheel can move and steer.' },
+  { tf: 'A fixed caliper has pistons on both sides of the rotor and does not move.', a: true, why: 'A floating (sliding) caliper has piston(s) on the inside only and slides on pins.' },
+  { tf: 'For your class, disc pads need at least 1/8 inch of lining, and drum shoes need at least 1/16 inch.', a: true, why: 'Those are your class’s minimums. Thinner than that means replace them.' },
+  { tf: 'Grinding when you brake is normal break-in, so there is nothing to worry about.', a: false, fix: 'Wrong meaning: grinding means the pads are worn down to metal.', why: 'Damage is happening. Get the brakes fixed now.' },
+  { tf: 'The master cylinder is mounted at each wheel, where it squeezes the brake pads.', a: false, fix: 'Wrong place and wrong job: the master cylinder sits on the firewall, stores the fluid, and turns your push into pressure.', why: 'At each wheel, a caliper (disc) or wheel cylinder (drum) does the squeezing.' },
+  { multi: 'Which are parts of a disc brake? Mark all that apply.', opts: [
+    ['The rotor', 1, 'The disc that spins with the wheel.'],
+    ['The caliper', 1, 'The clamp with a piston.'],
+    ['The pads', 1, 'The friction material.'],
+    ['The wheel cylinder', 0, 'A wheel cylinder is part of a drum brake.'],
+    ['The star adjuster', 0, 'The star adjuster is part of a drum brake.']],
+    why: 'Disc brake: rotor, caliper, pads, and brake hose. Drum brake: drum, shoes, wheel cylinder, springs, and star adjuster.' },
+  { multi: 'Which can cause a soft or sinking brake pedal? Mark all that apply.', opts: [
+    ['Air in the brake lines', 1, 'Air squeezes, so the pedal goes soft.'],
+    ['Low fluid or a leak', 1, 'Less fluid, less pressure.'],
+    ['A failing master cylinder', 1, 'It can’t build pressure.'],
+    ['Warped rotors', 0, 'Warped rotors make the pedal pulse or vibrate.'],
+    ['A squealer tab on the rotor', 0, 'That makes a squeal. The pedal stays firm.']],
+    why: 'A soft pedal points to the hydraulics: air, low fluid, a leak, or the master cylinder.' },
+  { multi: 'Which are true about DOT 3 brake fluid? Mark all that apply.', opts: [
+    ['It is glycol-based', 1, 'DOT 3, 4, and 5.1 are glycol.'],
+    ['It soaks up water from the air', 1, 'That is called hygroscopic.'],
+    ['Most carmakers call for it', 1, 'It is the most common one.'],
+    ['It is silicone-based', 0, 'DOT 5 is the silicone one.'],
+    ['It is safe to spill on paint', 0, 'Brake fluid eats paint. Wipe spills right away.']],
+    why: 'DOT 3: glycol, hygroscopic, most common. It mixes with DOT 4, never with DOT 5.' }
+];
+CC.more.tires = [
+  { tf: 'In the tire size P215/65R15, the 215 is the tire’s width in millimeters.', a: true, why: 'P = passenger, 65 = aspect ratio, R = radial, 15 = fits a 15-inch wheel.' },
+  { tf: 'In the tire size P215/65R15, R stands for rim, and the 15 is the sidewall height.', a: false, fix: 'Two wrong parts: R = RADIAL, and 15 = it fits a 15-INCH WHEEL.', why: 'The sidewall height is the 65: it is 65% of the width.' },
+  { tf: 'Fill your tires to the MAX PRESS number printed on the sidewall.', a: false, fix: 'Wrong number: fill to the pressure on the door jamb sticker.', why: 'MAX PRESS is the most air the tire should ever hold, not what to fill it to.' },
+  { tf: 'Check tire pressure when the tires are cold, before you drive.', a: true, why: 'Use the number on the door jamb sticker, checked cold.' },
+  { tf: 'A tire worn down the center is under-inflated, and a tire worn on both edges is over-inflated.', a: false, fix: 'Swapped: center wear = OVER-inflated. Both edges worn = UNDER-inflated.', why: 'Too much air bulges the center. Too little lets the edges carry the load.' },
+  { tf: 'A nail in the sidewall can be fixed with a plug.', a: false, fix: 'Wrong spot: never repair the sidewall.', why: 'Repairs are for the tread only, for a hole up to 1/4 inch.' },
+  { tf: 'Wear bars show up at 2/32 inch of tread, which is the same as 1/16 inch.', a: true, why: 'At or below that, the tire is bald. Penny test: if you see all of Lincoln’s head, replace it.' },
+  { tf: 'The last 4 digits of the DOT code show the month and the year the tire was sold.', a: false, fix: 'Two wrong parts: they show the WEEK and the year the tire was MADE.', why: '2324 = the 23rd week of 2024. Tires get old even when they sit unused.' },
+  { tf: 'If you buy only two new tires, they go on the front of the car.', a: false, fix: 'Wrong end: two new tires go on the REAR.', why: 'New tires in back keep the car stable and less likely to spin out in the wet.' },
+  { tf: 'In the UTQG traction grade, AA is the best for stopping straight on wet pavement.', a: true, why: 'Then A, B, and C. NHTSA says this test is straight-ahead wet braking only.' },
+  { tf: 'For your class, lug nuts go on with the impact gun on a low setting, then the torque stick.', a: true, why: 'For your class: impact gun on level 2, then the torque stick. On a real car: the Tire Industry Association teaches finishing every lug nut with a torque wrench, in a star pattern.' },
+  { multi: 'Which tire wear patterns are matched right? Mark all that apply.', opts: [
+    ['Center worn: over-inflated', 1, 'Too much air bulges the center.'],
+    ['Both edges worn: under-inflated', 1, 'Too little air: the edges carry the load.'],
+    ['One edge worn: alignment', 1, 'The wheel is tilted.'],
+    ['Cupping: over-inflated', 0, 'Cupping = worn shocks or struts, or out of balance.'],
+    ['Center worn: alignment', 0, 'Center wear means too much air.']],
+    why: 'Center = over, both edges = under, one edge = alignment, cupping = shocks or balance.' },
+  { multi: 'Which are jobs that tread does? Mark all that apply.', opts: [
+    ['Gives water a path out from under the tire', 1, 'So the tire doesn’t hydroplane.'],
+    ['Bites into snow and ice with its edges', 1, 'Siping adds more biting edges.'],
+    ['Lets mud and snow clear out of the voids', 1, 'So the tread doesn’t pack full.'],
+    ['Tells you the right tire pressure to use', 0, 'The door jamb sticker tells you that.'],
+    ['Keeps the tire’s bead seated on the rim', 0, 'That is the safety bead on the rim.']],
+    why: 'Tread: a path for water, biting edges, and voids that clear out mud and snow.' },
+  { multi: 'Which can you read on a tire’s sidewall? Mark all that apply.', opts: [
+    ['Its size, like P215/65R15', 1, 'The size code is on the sidewall.'],
+    ['When it was made (the DOT code)', 1, 'The last 4 digits = week and year.'],
+    ['Its speed rating letter', 1, 'Like H = 130 mph.'],
+    ['The pressure to fill it to', 0, 'That is on the door jamb sticker. The sidewall only shows the maximum.'],
+    ['How many miles it has gone', 0, 'Nothing on a tire counts its miles. Treadwear is only for comparing.']],
+    why: 'Sidewall: size, load index, speed rating, DOT date, UTQG, and the maximum pressure.' }
+];
+CC.more.usedcar = [
+  { tf: 'MSRP is the sticker price, and it is usually the highest price you’d see.', a: true, why: 'MSRP = Manufacturer’s Suggested Retail Price.' },
+  { tf: 'The invoice price is usually higher than the MSRP.', a: false, fix: 'Wrong order: usually invoice is the LOWEST, then the fair purchase price, then MSRP.', why: 'The invoice is about what the dealer paid the maker. Aim for the fair purchase price.' },
+  { tf: 'A salvage title means the car was repaired and passed an inspection to drive again.', a: false, fix: 'Swapped: that is a REBUILT title. Salvage means an insurer declared it a total loss.', why: 'A rebuilt car can be driven, but it is harder to insure, resell, or trust.' },
+  { tf: 'A musty smell and mud under the carpet are signs of flood damage.', a: true, why: 'Also watch for water lines and rust in odd places.' },
+  { tf: 'When there are more cars for sale than people who want them, prices go up.', a: false, fix: 'Wrong direction: more cars than buyers means prices go DOWN.', why: 'More buyers than cars means prices go up. That is supply and demand.' },
+  { tf: 'A private seller usually gives you a warranty, and a dealer sells everything as is.', a: false, fix: 'Swapped: a dealer sometimes offers a warranty or certified pre-owned. A private seller usually sells as is.', why: 'Private sellers are often cheaper and know the car’s history better.' },
+  { tf: 'Running the VIN through a vehicle history report shows accidents, owners, title, and mileage.', a: true, why: 'Do it before you buy, along with a mechanic’s pre-purchase inspection.' },
+  { tf: 'A seller who won’t let a mechanic look at the car is a good sign.', a: false, fix: 'Wrong meaning: that is a red flag.', why: 'A seller with nothing to hide welcomes an inspection.' },
+  { multi: 'Which are red flags when you buy a used car? Mark all that apply.', opts: [
+    ['The title isn’t in the seller’s name', 1, 'Ask why before you go on.'],
+    ['Paint that doesn’t quite match', 1, 'A sign of a past accident.'],
+    ['Milky oil under the oil cap', 1, 'Coolant may be getting into the oil.'],
+    ['A full set of maintenance records', 0, 'That is a good sign.'],
+    ['The seller welcomes an inspection', 0, 'That is a good sign.']],
+    why: 'Red flags: title problems, accident signs, flood signs, warning lights, smoke, milky oil, and mileage that doesn’t add up.' },
+  { multi: 'Which get added on top of a car’s price? Mark all that apply.', opts: [
+    ['Sales tax', 1, 'Added to the price.'],
+    ['The title fee', 1, 'Added to the price.'],
+    ['The registration fee', 1, 'Added to the price.'],
+    ['A rebate from the maker', 0, 'A rebate is money OFF the price.'],
+    ['The dealer’s invoice price', 0, 'Invoice is about what the dealer paid, not a fee.']],
+    why: 'Taxes and fees (sales tax, title, and registration) are added to the price.' },
+  { multi: 'You are selling your car. Which are good steps? Mark all that apply.', opts: [
+    ['Clean it and take good photos', 1, 'It sells faster.'],
+    ['Gather the maintenance records', 1, 'Buyers trust records.'],
+    ['Meet buyers in a safe public place', 1, 'Stay safe.'],
+    ['Write a bill of sale', 1, 'It is proof of the sale.'],
+    ['Don’t mention a warning light', 0, 'Be honest about problems.']],
+    why: 'Clean it, gather records, price it with a guide, take good photos, be honest, meet in a safe place, sign over the title, and write a bill of sale.' }
+];
+CC.more.detail = [
+  { tf: 'The detail order is wash, polish, clay, then wax.', a: false, fix: 'Wrong order: wash, then CLAY, then POLISH, then wax.', why: 'Clean it, remove what is stuck, fix the paint, then protect it.' },
+  { tf: 'Polish corrects the paint, and wax protects it.', a: true, why: 'Polish is abrasive. Wax adds a protective layer.' },
+  { tf: 'Wax is abrasive and removes a tiny bit of clear coat.', a: false, fix: 'Swapped: polish and compound are abrasive. Wax adds a layer and doesn’t cut.', why: 'Wax shines and makes water bead up.' },
+  { tf: 'If you drop a clay bar on the ground, throw it away.', a: true, why: 'It picks up grit that would scratch the paint.' },
+  { tf: 'To restore a headlight, wet-sand from fine to coarse grit, and a lower grit number is finer.', a: false, fix: 'Two things backward: sand COARSE to FINE, and a HIGHER number is finer.', why: 'For example 800, then 1500, then 3000. Then polish, then seal it.' },
+  { tf: 'Dish soap is the best soap for washing a car.', a: false, fix: 'Wrong soap: use car soap. Dish soap strips the wax.', why: 'Wash top to bottom, in the shade.' },
+  { tf: 'A dual-action (DA) polisher is safer for beginners than a rotary polisher.', a: true, why: 'A rotary cuts fast but can burn the paint.' },
+  { tf: 'Clean the engine bay while it is hot, and blast it with a pressure washer.', a: false, fix: 'Two wrong parts: the engine should be COOL, and rinse with LOW pressure.', why: 'Cover electrical parts with plastic first.' },
+  { tf: 'Wash microfiber towels with fabric softener to keep them soft.', a: false, fix: 'Wrong step: never use fabric softener on microfiber.', why: 'Fabric softener clogs the fibers. Wash them separately.' },
+  { multi: 'Which are steps in headlight restoration? Mark all that apply.', opts: [
+    ['Tape off the paint around it', 1, 'Protects the paint.'],
+    ['Wet-sand from coarse to fine', 1, 'Removes the yellow, cloudy layer.'],
+    ['Polish it until it is clear', 1, 'Brings back the shine.'],
+    ['Seal it with a UV clear coat', 1, 'Or it yellows again fast.'],
+    ['Scrub it with dish soap only', 0, 'Soap can’t remove oxidized plastic.']],
+    why: 'Tape, wet-sand coarse to fine, polish, then a UV sealant or clear coat.' },
+  { multi: 'Which are right when you wash a car? Mark all that apply.', opts: [
+    ['Wash in the shade, on a cool surface', 1, 'Shade and a cool surface are the rule.'],
+    ['Wash from the top to the bottom', 1, 'Dirt runs down, not back up.'],
+    ['Use a soap bucket and a rinse bucket', 1, 'That is the two-bucket method.'],
+    ['Use dish soap to cut the grease', 0, 'Dish soap strips wax. Use car soap.'],
+    ['Wash in full sun so it dries faster', 0, 'Wash in the shade on a cool surface.']],
+    why: 'Shade, two buckets, car soap, top to bottom, and dry with clean microfiber.' },
+  { multi: 'Which take something off the paint, instead of adding a layer? Mark all that apply.', opts: [
+    ['A clay bar', 1, 'Pulls out bonded contaminants like sap and overspray.'],
+    ['Polish', 1, 'Removes a tiny bit of clear coat.'],
+    ['Compound', 1, 'Like polish, but it cuts more.'],
+    ['Wax', 0, 'Wax adds a protective layer.'],
+    ['Sealant', 0, 'Sealant adds a protective layer.']],
+    why: 'Clay, compound, and polish take things off. Wax and sealant add protection.' }
+];

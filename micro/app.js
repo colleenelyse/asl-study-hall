@@ -179,7 +179,7 @@
         (misses.length ? '<div class="card missed"><h3 class="ch">What you missed</h3>' + misses.map(function (l) {
           var r = l.it.ch.filter(function (x) { return x.ok; })[0];
           if (l.it.sc) return '<div class="mrow"><div class="mq">' + l.it.q + '</div><div class="mw">You tapped: ' + l.picked.t + '. ' + l.picked.why + '</div><div class="ma">✅ ' + r.t + '</div><div class="mw">' + r.why + ' ' + sayBtn(r.why) + '</div></div>';
-          return '<div class="mrow"><div class="mq">' + l.it.q + '</div>' + (l.it.g ? '<div class="gwrap small-g">' + MI.g(l.it.g) + '</div>' + '<a class="small glink" href="#graph/' + l.it.g + '">🎛️ Play with this graph</a>' : '') + '<div class="mw">You picked: ' + l.picked.t + '. ' + l.picked.why + '</div><div class="ma">✅ ' + r.t + '</div><div class="mw">' + r.why + ' ' + sayBtn(r.why) + '</div></div>';
+          return '<div class="mrow"><div class="mq">' + l.it.q + '</div>' + (l.it.g ? dia(l.it.g) + '<a class="small glink" href="#graph/' + l.it.g + '">🎛️ Play with this graph</a>' : '') + '<div class="mw">You picked: ' + l.picked.t + '. ' + l.picked.why + '</div><div class="ma">✅ ' + r.t + '</div><div class="mw">' + r.why + ' ' + sayBtn(r.why) + '</div></div>';
         }).join('') + '</div>' : ''));
       if (score >= 90) confetti();
       if (o.onFinish) o.onFinish(score, timeUp);
@@ -273,35 +273,86 @@
       (list.length ? podSlots(list) : '<div class="card">New episodes are on the way. Check back soon!</div>'));
     podMount(list);
   }
+  /* ---------- visual notes (2026-12-10: lesson cards, key-term cards, tap-to-enlarge diagrams) ---------- */
+  function dia(id, cls) { return id ? '<div class="gwrap ' + (cls || '') + '"><button class="zoomable" data-dia="' + esc(id) + '" aria-label="Enlarge: ' + esc(MI.graphNames[id] || id) + '">' + MI.g(id) + '<span class="zbadge">🔍 Tap to enlarge</span></button></div>' : ''; }
+  function termOf(x) { var m = /^\s*<b>([^<]{2,70})<\/b>\s*(?:\(([^)]{1,60})\))?\s*[:—–-]?\s*/.exec(x); return m ? { t: m[1], rest: x.slice(m[0].length), alt: m[2] } : null; }
+  function boldTerms(list) { var out = []; list.forEach(function (x) { var re = /<b>([^<]{2,40})<\/b>/g, m; while ((m = re.exec(x))) { var t = m[1].replace(/[:.]$/, ''); if (out.indexOf(t) < 0 && !/^(NOT|ONE|ALL|BOTH|LESS|MORE|NO|YES)$/.test(t)) out.push(t); } }); return out; }
+  function lessonCard(u, n, i, color) {
+    var num = (/^(\d+\.\d+)/.exec(n.h) || [])[1] || '', title = n.h.replace(/^\d+\.\d+\s*/, '');
+    var terms = [], ideas = [], teacher = [];
+    n.b.forEach(function (x) {
+      if (/Your teacher|your teacher’s|your class/i.test(x)) { teacher.push(x); return; }
+      var t = termOf(x); if (t && t.rest.length > 8) terms.push(t); else ideas.push(x);
+    });
+    var read = store.seen['n' + u + ':' + i];
+    var body = (ideas.length ? '<div class="ideas">' + ideas.map(function (x) { return '<div class="idea">' + x + '</div>'; }).join('') + '</div>' : '') +
+      (n.g ? dia(n.g, 'big') + '<a class="small glink" href="#graph/' + n.g + '">🎛️ Play with this graph</a>' : '') +
+      (terms.length ? '<div class="kgrid">' + terms.map(function (t, k) { return '<div class="tcard" style="--uc:' + color + '"><div class="tt">' + t.t + (t.alt ? ' <span class="talt">(' + t.alt + ')</span>' : '') + '</div><div class="tb">' + t.rest + '</div></div>'; }).join('') + '</div>' : '') +
+      teacher.map(function (x) { return '<div class="kteach">📚 ' + x + '</div>'; }).join('') +
+      '<div class="checkme" data-u="' + u + '" data-t="' + num + '"><button class="btn">🧠 Check yourself: one quick question on ' + num + '</button></div>' +
+      '<div class="actions"><button class="btn ghost markread" data-k="n' + u + ':' + i + '">' + (read ? '✅ Read' : '☐ Mark as read') + '</button><a class="btn ghost" href="#quiz/' + u + '/t/' + num + '">❓ 10 questions on ' + num + '</a></div>';
+    return '<details class="lesson" id="les-' + i + '" style="--uc:' + color + '"' + (i === 0 ? ' open' : '') + '><summary><span class="lnum">' + num + '</span><span class="ltitle">' + esc(title) +
+      '<span class="lmeta">' + (terms.length ? terms.length + ' key terms' : n.b.length + ' ideas') + (n.g ? ' · 🗺️ ' + esc(MI.graphNames[n.g] || 'diagram') : '') + '</span></span>' + (read ? '<span class="lread">✅</span>' : '') + '</summary>' +
+      '<div class="lbody">' + sayBtn(n.h + '. ' + n.b.join('. '), 'Read it to me') + body + '</div></details>';
+  }
   function unitPage(u) {
     var m = UNITS[u], d = U(u);
     if (!ready(u)) { page(['#', 'Home'], '<div class="card"><h2>' + m.emoji + ' Unit ' + u + ': ' + m.name + '</h2><p class="lead">This unit is still being written. Check back soon!</p></div>'); return; }
-    var notes = d.notes.map(function (n, i) {
-      var body = '<ul>' + n.b.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' + (n.g ? '<div class="gwrap small-g">' + MI.g(n.g) + '</div>' + '<a class="small glink" href="#graph/' + n.g + '">🎛️ Play with this graph</a>' : '');
-      return '<details class="nsec"' + (i === 0 ? ' open' : '') + '><summary>' + esc(n.h) + '</summary><div class="nbody">' + sayBtn(n.h + '. ' + n.b.join('. '), 'Read it to me') + body + '</div></details>';
-    }).join('');
-    var traps = (d.traps || []).map(function (t) { return '<div class="trap"><b>⚠️ ' + t[0] + '</b><br>' + t[1] + ' ' + sayBtn(t[0] + '. ' + t[1]) + '</div>'; }).join('');
     var hard = d.q.filter(function (x) { return x.lvl === 2; }).length;
     var labs = MI.labOrder.filter(function (id) { return MI.labs[id].unit === u; });
     var gr = Object.keys(MI.graphUnit).filter(function (g) { return MI.graphUnit[g] === u; });
-    function act(href, icon, name, p, best) { return '<a class="act" href="' + href + '"><span class="ai">' + icon + '</span><span><div class="an">' + name + '</div><div class="ap">' + p + '</div></span>' + (best != null ? '<span class="lt">Best ' + best + '%</span>' : '') + '</a>'; }
+    var ds = MI.drillOrder.filter(function (id) { return MI.drill[id].count(u); });
+    var nread = d.notes.filter(function (n, i) { return store.seen['n' + u + ':' + i]; }).length;
+    function tile(href, icon, name, p, best) { return '<a class="ptile" href="' + href + '"><span class="pti">' + icon + '</span><b>' + name + '</b><span class="ptp">' + p + '</span>' + (best != null ? '<span class="lt">Best ' + best + '%</span>' : '') + '</a>'; }
+    var traps = (d.traps || []).map(function (t) { return '<div class="trapc"><div class="trx">❌ ' + t[0] + '</div><div class="trf">✅ ' + t[1] + '</div>' + sayBtn(t[0] + '. ' + t[1]) + '</div>'; }).join('');
     page(['#', 'Home'],
-      '<div class="ptitle"><h2><span class="unum" style="background:' + m.color + '">' + u + '</span> ' + m.name + '</h2><div class="lead">' + m.blurb + ' This unit is ' + m.w + ' of the AP exam.</div></div>' +
+      '<div class="uhero" style="--uc:' + m.color + '"><div class="uhe">' + m.emoji + '</div><div><div class="uhn">Unit ' + u + ' · ' + m.w + ' of the AP exam</div><h2>' + m.name + '</h2><div class="uhb">' + m.blurb + '</div>' +
+      '<div class="pills"><span>📖 ' + d.notes.length + ' topics</span><span>❓ ' + d.q.length + ' questions</span><span>🃏 ' + d.cards.length + ' flashcards</span>' + (gr.length ? '<span>📊 ' + gr.length + ' graphs</span>' : '') + '<span>✅ ' + nread + ' of ' + d.notes.length + ' read</span></div></div></div>' +
       (podEps(u).length ? '<div class="card"><h3 class="ch">🎧 Listen first</h3>' + podSlots(podEps(u)) + '</div>' : '') +
-      '<div class="ucols"><div><div class="card"><h3 class="ch">📖 Notes</h3>' + notes + '</div>' + (traps ? '<div class="card"><h3 class="ch">⚠️ Common traps</h3>' + traps + '</div>' : '') + '</div>' +
-      '<div><div class="card"><h3 class="ch">✏️ Practice</h3>' +
-      act('#quiz/' + u, '❓', 'Quick quiz', '10 questions from the whole unit', store.best['u' + u]) +
-      (hard ? act('#quiz/' + u + '/hard', '🔥', 'AP-level challenge', '10 harder questions, like the real exam', store.best['u' + u + 'h']) : '') +
-      act('#cards/' + u, '🃏', 'Flashcards', d.cards.length + ' cards') +
-      act('#guide/' + u, '📘', 'Printable study guide', 'Notes, traps, graphs, and key terms on paper') +
-      (d.frq && d.frq.length ? act('#frq/' + u, '✍️', 'Free-response practice', d.frq.length + ' AP-style questions') : '') +
-      MI.drillOrder.filter(function (id) { return MI.drill[id].count(u); }).map(function (id) { var dd = MI.drill[id]; return act('#drill/' + id + '/' + u, dd.icon, dd.name, dd.blurb, store.best['d-' + id + u]); }).join('') +
-      '<div class="small" style="margin-top:10px">Practice one topic:</div><div class="chips">' + topics(u).map(function (t) { return '<a class="chipbtn" href="#quiz/' + u + '/t/' + t + '" title="' + esc(topicName(u, t)) + '">' + t + '</a>'; }).join('') + '</div></div>' +
-      (labs.length ? '<div class="card"><h3 class="ch">🧪 Labs</h3>' + labs.map(function (id) { var l = MI.labs[id]; return act('#lab/' + id, l.icon, l.name, l.blurb); }).join('') + '</div>' : '') +
-      (gr.length ? '<div class="card"><h3 class="ch">📊 Graphs to know</h3><p class="small">Each graph has 🎛️ Try it: change the facts and watch it move.</p>' + (gr.some(MI.tryit.canPredict) ? act('#gchal/' + u + '/' + Date.now(), '🎲', 'Graph challenge', 'A random Unit ' + u + ' graph: predict what happens, then watch') : '') + '<div class="chips">' + gr.map(function (g) { return '<a class="chipbtn" href="#graph/' + g + '">' + MI.graphNames[g] + '</a>'; }).join('') + '</div></div>' : '') +
-      '</div></div>');
+      (gr.length ? '<div class="mstrip">' + gr.map(function (g) { return '<button class="mthumb zoomable" data-dia="' + g + '">' + MI.g(g) + '<span>' + esc(MI.graphNames[g]) + '</span></button>'; }).join('') + '</div>' : '') +
+      '<div class="ptiles">' + tile('#quiz/' + u, '❓', 'Quick quiz', '10 from the whole unit', store.best['u' + u]) +
+      (hard ? tile('#quiz/' + u + '/hard', '🔥', 'AP-level challenge', '10 harder questions', store.best['u' + u + 'h']) : '') +
+      tile('#cards/' + u, '🃏', 'Flashcards', d.cards.length + ' cards') +
+      tile('#guide/' + u, '📘', 'Printable study guide', 'Notes, traps, graphs, terms') +(gr.some(MI.tryit.canPredict) ? tile('#gchal/' + u + '/' + Date.now(), '🎲', 'Graph challenge', 'Predict, then watch it move') : '') +
+      ds.map(function (id) { var dd = MI.drill[id]; return tile('#drill/' + id + '/' + u, dd.icon, dd.name, dd.blurb, store.best['d-' + id + u]); }).join('') +
+      labs.map(function (id) { var l = MI.labs[id]; return tile('#lab/' + id, l.icon, l.name, 'Hands-on lab'); }).join('') +
+      (d.frq && d.frq.length ? tile('#frq/' + u, '✍️', 'Free response', d.frq.length + ' AP-style questions') : '') + '</div>' +
+      '<div class="sem">📖 Lessons</div><div class="tnav">' + d.notes.map(function (n, i) { var num = (/^(\d+\.\d+)/.exec(n.h) || [])[1] || (i + 1); return '<button class="chipbtn' + (store.seen['n' + u + ':' + i] ? ' on' : '') + '" data-go="' + i + '" title="' + esc(n.h) + '">' + num + '</button>'; }).join('') + '</div>' +
+      d.notes.map(function (n, i) { return lessonCard(u, n, i, m.color); }).join('') +
+      (traps ? '<div class="sem">⚠️ Common traps: the mistake and the fix</div><div class="trapgrid">' + traps + '</div>' : ''));
+    app.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { var el = document.getElementById('les-' + b.dataset.go); el.open = true; el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });
+    app.querySelectorAll('.markread').forEach(function (b) { b.onclick = function () { var k = b.dataset.k; if (store.seen[k]) delete store.seen[k]; else store.seen[k] = 1; save(); b.textContent = store.seen[k] ? '✅ Read' : '☐ Mark as read'; }; });
+    function checkOne(c) {
+      var pool = unitItems(+c.dataset.u, function (x) { return x.t === c.dataset.t; }); if (!pool.length) pool = unitItems(+c.dataset.u);
+      var it = pool[Math.floor(Math.random() * pool.length)];
+      c.innerHTML = '<div class="card inner"></div>';
+      mc(c.firstChild, it, function (ok) {
+        if (it.key) { if (ok) delete store.bank[it.key]; else store.bank[it.key] = (store.bank[it.key] || 0) + 1; store.seen[it.key] = 1; save(); }
+        var nb = document.createElement('div'); nb.className = 'actions'; nb.innerHTML = '<button class="btn">🧠 Another one</button>'; c.firstChild.appendChild(nb);
+        nb.firstChild.onclick = function () { stopTalk(); checkOne(c); };
+      });
+    }
     podMount(podEps(u));
+    app.querySelectorAll('.checkme').forEach(function (c) { c.querySelector('button').onclick = function () { checkOne(c); }; });
   }
+
+  /* ---------- tap any diagram to enlarge: full screen, zoom buttons, pinch or scroll to pan ---------- */
+  function openZoom(id) {
+    var z = 1, ov = document.createElement('div'); ov.className = 'zoomov';
+    ov.innerHTML = '<div class="zbar"><b>' + esc(MI.graphNames[id] || '') + '</b><span><button class="btn" data-z="-1" aria-label="Zoom out">−</button><button class="btn" data-z="1" aria-label="Zoom in">＋</button><a class="btn" href="#graph/' + id + '">🎛️ Try it</a><button class="btn primary" data-x aria-label="Close">✕ Close</button></span></div><div class="zarea"><div class="zin">' + MI.g(id) + '</div></div>';
+    document.body.appendChild(ov); document.body.style.overflow = 'hidden';
+    var zin = ov.querySelector('.zin');
+    function setZ(v) { z = Math.max(1, Math.min(4, v)); zin.style.width = (z * 100) + '%'; }
+    function close() { ov.remove(); document.body.style.overflow = ''; document.removeEventListener('keydown', key); }
+    function key(e) { if (e.key === 'Escape') close(); if (e.key === '+' || e.key === '=') setZ(z + 0.5); if (e.key === '-') setZ(z - 0.5); }
+    if (innerWidth < 700) setZ(2.5);
+    document.addEventListener('keydown', key);
+    ov.querySelectorAll('[data-z]').forEach(function (b) { b.onclick = function () { setZ(z + 0.5 * +b.dataset.z); }; });
+    ov.querySelector('[data-x]').onclick = close;
+    ov.querySelector('a').onclick = close;
+    ov.querySelector('.zarea').onclick = function (e) { if (e.target === this) close(); };
+  }
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.zoomable'); if (b && !e.target.closest('.say')) { e.preventDefault(); openZoom(b.dataset.dia); } });
 
   function quizRoute(u, mode, t) {
     var m = UNITS[u];
@@ -363,7 +414,7 @@
     var got = qs.map(function (x) { return x.f.parts.map(function () { return null; }); });
     page(['#mock', 'Mock AP exam'], '<div class="card"><h2>Grade your free response</h2><p class="lead">For each part, read the model answer and what earns the point. Be strict, like a real grader: if a label is missing, the point is missed.</p></div>' +
       qs.map(function (x, n) {
-        return '<div class="card"><h3>Question ' + (n + 1) + ': ' + esc(x.f.title) + '</h3>' + (x.f.g ? '<div class="gwrap small-g">' + MI.g(x.f.g) + '</div>' : '') +
+        return '<div class="card"><h3>Question ' + (n + 1) + ': ' + esc(x.f.title) + '</h3>' + (x.f.g ? dia(x.f.g) : '') +
           x.f.parts.map(function (p, j) {
             return '<div class="frqpart"><b>' + p.q + '</b><div class="model">' + p.a + ' ' + sayBtn(p.a) + '<div class="pts">To earn the point: ' + p.pts + '</div></div>' +
               '<div class="actions" data-q="' + n + '" data-p="' + j + '"><button class="btn mk" data-v="1">✅ I earned it</button><button class="btn mk" data-v="0">🔁 Missed it</button></div></div>';
@@ -498,7 +549,7 @@
         body += '<div class="frqpart"><b>' + cur.q + '</b> ' + sayBtn(cur.q) + '<p class="small">Answer on paper first. Then:</p><div class="actions"><button class="btn primary" id="show">Show the model answer</button></div><div id="ans"></div></div>';
       } else {
         var s = got.filter(Boolean).length; store.frq[u + ':' + i] = [s, f.parts.length]; save();
-        body += (f.g ? '<h3>The graph</h3><div class="gwrap">' + MI.g(f.g) + '</div>' + '<a class="small glink" href="#graph/' + f.g + '">🎛️ Play with this graph</a>' : '') + '<div class="msg ' + (s === f.parts.length ? 'good' : 'info') + '">You earned ' + s + ' of ' + f.parts.length + ' points. ' + (s === f.parts.length ? '🌟 Full marks!' : 'Look at the parts marked “Not yet,” then try another question.') + '</div>' +
+        body += (f.g ? '<h3>The graph</h3>' + dia(f.g) + '<a class="small glink" href="#graph/' + f.g + '">🎛️ Play with this graph</a>' : '') + '<div class="msg ' + (s === f.parts.length ? 'good' : 'info') + '">You earned ' + s + ' of ' + f.parts.length + ' points. ' + (s === f.parts.length ? '🌟 Full marks!' : 'Look at the parts marked “Not yet,” then try another question.') + '</div>' +
           '<div class="actions"><a class="btn primary" href="#frq">More free-response</a><a class="btn" href="#u/' + u + '">Unit ' + u + '</a></div>';
       }
       page(['#frq', 'Free-response'], body + '</div>');
@@ -532,7 +583,7 @@
   }
   function graphPage(id, mode) {
     var tips = MI.graphTips[id] || [], u = MI.graphUnit[id];
-    page(['#graphs', 'All graphs'], '<div class="card"><h2>' + esc(MI.graphNames[id] || id) + '</h2><div class="small">Unit ' + u + '</div><div class="gwrap wide">' + MI.g(id) + '</div>' + (MI.tryit && MI.tryit.has(id) ? '<div id="tryit"></div>' : '') + '<h3>How to draw it</h3><ul>' + tips.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>' + sayBtn((MI.graphNames[id] || '') + '. ' + tips.join(' '), 'Read it to me') +
+    page(['#graphs', 'All graphs'], '<div class="card"><h2>' + esc(MI.graphNames[id] || id) + '</h2><div class="small">Unit ' + u + '</div>' + dia(id, 'wide') + (MI.tryit && MI.tryit.has(id) ? '<div id="tryit"></div>' : '') + '<h3>How to draw it</h3><ul>' + tips.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>' + sayBtn((MI.graphNames[id] || '') + '. ' + tips.join(' '), 'Read it to me') +
       '<p class="small">Practice: cover the screen, draw it on paper with every label, then compare.</p><div class="actions"><a class="btn" href="#u/' + u + '">Unit ' + u + '</a></div></div>');
     var te = document.getElementById('tryit'); if (te) MI.tryit.mount(te, id, mode);
   }

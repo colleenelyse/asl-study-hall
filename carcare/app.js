@@ -186,9 +186,11 @@
       T.push(['#final/test', '📝 Full practice test (test mode)']);
       T.push(['#study', '🎯 Then: Study what I need most']);
     } else if (d <= 6) {
+      var ut = weakTestUnit();
       T.push(['#study', '🎯 Study what I need most']);
+      T.push(['#final/unit/' + ut.id, '📋 Unit test practice: ' + ut.name]);
       if (sim) T.push(['#sim/' + sim.id, '🎮 ' + sim.title + ' (try 🎯 Challenge mode)']);
-      T.push(['#final/quick', '⚡ Quick review']);
+      else T.push(['#final/quick', '⚡ Quick review']);
     } else {
       T.push(['#u/' + u.id, '📖 Read your weakest unit’s notes: ' + u.name]);
       T.push(['#quiz/' + u.id, '✅ Take the ' + u.name + ' quiz']);
@@ -225,21 +227,22 @@
   /* a unit's current score: last practice test if there is one, else the best unit quiz */
   function unitScore(uid) {
     var runs = store.finalRuns || [], last = runs.length ? runs[runs.length - 1] : null, t = last && last.by && last.by[uid];
-    return t ? Math.round(t[0] / t[1] * 100) : best('quiz:' + uid);
+    if (t) return Math.round(t[0] / t[1] * 100);
+    return best('utest:' + uid) !== undefined ? best('utest:' + uid) : best('quiz:' + uid);
   }
   function simMastered(id) { return best('simc:' + id) !== undefined && store['simh:' + id] === 0; }
 
   /* Study what I need most (2026-12-10): one button, a short mixed set built from her own results */
   function bankIndex() {
     var idx = {};
-    CC.units.forEach(function (u) { u.quiz.forEach(function (r) { idx[u.id + '|' + r[0]] = [r, u.id]; }); });
+    CC.units.forEach(function (u) { bankRows(u).forEach(function (r) { idx[u.id + '|' + rowKey(r)] = [r, u.id]; }); });
     return idx;
   }
   function oldestFrom(uid, n, taken) {
     var seen = store.seen || {}, u = unit(uid); if (!u) return [];
-    return shuffle(u.quiz).filter(function (r) { return !taken[uid + '|' + r[0]]; })
-      .sort(function (a, b) { return (seen[uid + '|' + a[0]] || 0) - (seen[uid + '|' + b[0]] || 0); })
-      .slice(0, n).map(function (r) { taken[uid + '|' + r[0]] = 1; return fromBank(r, uid); });
+    return shuffle(bankRows(u)).filter(function (r) { return !taken[uid + '|' + rowKey(r)]; })
+      .sort(function (a, b) { return (seen[uid + '|' + rowKey(a)] || 0) - (seen[uid + '|' + rowKey(b)] || 0); })
+      .slice(0, n).map(function (r) { taken[uid + '|' + rowKey(r)] = 1; return fromBank(r, uid); });
   }
   function studyPage() {
     page('🎯 Study what I need most', 'About 12 questions picked just for you: ones you missed before, your weakest units, safety, and one Part ID. A missed question stays on your list until you get it right twice.', ['#', 'Home'], '<div class="card" id="qz"></div>');
@@ -273,7 +276,7 @@
     var rows = CC.units.map(function (u) {
       var q = best('quiz:' + u.id), t = last && last.by && last.by[u.id] ? last.by[u.id] : null;
       var tp = t ? Math.round(t[0] / t[1] * 100) : undefined;
-      var score = tp !== undefined ? tp : q;
+      var ut = best('utest:' + u.id), score = tp !== undefined ? tp : ut !== undefined ? ut : q;
       var us = sims.filter(function (x) { return x.unit === u.id; }), ud = us.filter(function (x) { return best('sim:' + x.id) !== undefined; });
       var todo = us.filter(function (x) { return best('sim:' + x.id) === undefined; });
       var cls = score === undefined ? 'n' : score >= 80 ? 'g' : score >= 60 ? 'y' : 'r';
@@ -284,9 +287,9 @@
       else if (todo.length) next = 'Try <a href="#sim/' + todo[0].id + '">' + todo[0].icon + ' ' + esc(todo[0].title) + '</a>';
       else next = 'Ready ✓';
       var nextPlain = next.replace(/<[^>]+>/g, '');
-      talk.push(u.name + ': ' + (score === undefined ? 'not started yet' : score + ' percent') + '. Next: ' + nextPlain + '.');
+      talk.push(u.name + ': ' + (score === undefined ? 'not started yet' : score + ' percent') + '.' + (ut !== undefined ? ' Unit test practice: ' + ut + ' percent.' : '') + ' Next: ' + nextPlain + '.');
       return '<div class="rcard ' + cls + '"><div class="rhead"><a href="#u/' + u.id + '">' + u.icon + ' ' + esc(u.name) + '</a><span class="rbadge">' + (score === undefined ? 'Not started' : score >= 80 ? 'Strong' : score >= 60 ? 'Getting there' : 'Needs work') + '</span></div>' +
-        '<div class="rstats"><span>✅ Quiz best: <b>' + (q === undefined ? '—' : q + '%') + '</b></span><span>📝 Last test: <b>' + (t ? t[0] + ' / ' + t[1] : '—') + '</b></span><span>🎮 Simulators: <b>' + ud.length + ' of ' + us.length + '</b></span></div>' +
+        '<div class="rstats"><span>✅ Quiz best: <b>' + (q === undefined ? '—' : q + '%') + '</b></span><span>📝 Last test: <b>' + (t ? t[0] + ' / ' + t[1] : '—') + '</b></span>' + (utestLen(u.id) ? '<span>📋 Unit test: <b>' + (ut === undefined ? '—' : ut + '%') + '</b></span>' : '') + '<span>🎮 Simulators: <b>' + ud.length + ' of ' + us.length + '</b></span></div>' +
         '<div class="rnext">👉 Next: ' + next + '</div></div>';
     }).join('');
     var tb = best('finaltest');
@@ -299,7 +302,7 @@
       (missCount() ? '<p class="rtip">👉 <a href="#study">Study what I need most</a> works through your try-again list first.</p>' : '') +
       (tb === undefined ? '<p class="rtip">👉 Start with a <a href="#final/test">full practice test</a>. It shows which units need the most work.</p>' : '<p class="rtip">' + runs.length + ' test run' + (runs.length === 1 ? '' : 's') + ' so far. <a href="#final">See them all</a> or <a href="#final/test">take another test</a>.</p>') + '</div>';
     var say0 = 'How ready am I? Best test score: ' + (tb === undefined ? 'no test yet' : tb + ' percent') + '. ' + strong + ' of ' + CC.units.length + ' units strong. ' + simsDone + ' of ' + sims.length + ' simulators done. ' + missCount() + ' questions on your try-again list. ' + talk.join(' ');
-    page('📊 How ready am I?', 'Each unit uses your last practice test if you have one, or else your best unit quiz. Green = strong (80% or more), yellow = getting there, red = needs work. Scores stay on this device.', ['#', 'Home'],
+    page('📊 How ready am I?', 'Each unit uses your last practice test if you have one, or else your best unit test practice, or else your best unit quiz. Green = strong (80% or more), yellow = getting there, red = needs work. Scores stay on this device.', ['#', 'Home'],
       top + sayBtn(say0, 'Read it all') + '<div class="rgrid">' + rows + '</div>');
   }
 
@@ -350,6 +353,7 @@
     var acts = [];
     acts.push(['#cards/' + id, '🃏', 'Flashcards', u.cards.length + ' cards']);
     acts.push(['#quiz/' + id, '✅', 'Unit quiz', '10 questions, every answer explained', best('quiz:' + id)]);
+    if (utestLen(id)) acts.push(['#final/unit/' + id, '📋', 'Unit test practice', utestLen(id) + ' questions, like the real unit test', best('utest:' + id)]);
     CC.diagrams.filter(function (d) { return d.unit === id; }).forEach(function (d) { acts.push(['#parts/' + d.id, d.steps ? '🔌' : (d.photoOnly ? '📷' : '🔎'), (d.steps ? '' : 'Parts: ') + d.title, d.steps ? 'Tap where each clamp goes, in order' : 'Explore, name it, find it', best('parts:' + d.id)]); });
     CC.orders.filter(function (o) { return o.unit === id; }).forEach(function (o) { acts.push(['#order/' + o.id, '🔢', 'In order: ' + o.title, o.steps.length + ' steps', best('order:' + o.id)]); });
     CC.sorts.filter(function (s) { return s.unit === id; }).forEach(function (s) { acts.push(['#sort/' + s.id, '🗂️', 'Sort it: ' + s.title, s.items.length + ' items', best('sort:' + s.id)]); });
@@ -385,45 +389,174 @@
   }
 
   /* ---------- the question engine ----------
-     q = { q: html, pic: html (optional), choices: [{t, why}], ans: index, why: html, unit: id, tag: short label } */
+     q = { q: html, pic: html (optional), choices: [{t, why}], ans: index, why: html, unit: id, tag: short label }
+     2026-12-10: two more kinds, from CC.more in data1.js / data2.js.
+       type 'tf' (true/false): choices True and False, ans 0 or 1, fix = the exact wrong part of a false sentence.
+       type 'multi' (mark all that apply): choices [{t, ok, why}], ans = the list of right indexes. Right only for exactly that set.
+     An answer (v) is a choice index, or for 'multi' a list of indexes. */
+  function bankRows(u) { return u.quiz.concat((CC.more && CC.more[u.id]) || []); }
+  function rowKey(r) { return Array.isArray(r) ? r[0] : (r.tf || r.multi); }
+  function rowText(r) { return Array.isArray(r) ? r[0] + ' ' + r[1] + ' ' + r[2] : rowKey(r) + ' ' + (r.why || '') + ' ' + (r.fix || '') + ' ' + (r.opts || []).map(function (o) { return o[0]; }).join(' '); }
   function fromBank(row, uid) {
+    if (!Array.isArray(row)) return row.tf ? tfFrom(row, uid) : multiFrom(row, uid);
     var seen = {}; seen[row[1]] = 1;
     var ch = [{ t: row[1], why: row[2], ok: true }].concat(row[3].filter(function (w) { if (seen[w[0]]) return false; seen[w[0]] = 1; return true; }).map(function (w) { return { t: w[0], why: w[1] }; }));
     ch = shuffle(ch);
     var ans = 0; ch.forEach(function (c, k) { if (c.ok) ans = k; });
     return { q: esc(row[0]), choices: ch, ans: ans, why: row[2], unit: uid, key: uid + '|' + row[0] };
   }
+  function tfFrom(r, uid) {
+    return { type: 'tf', q: esc(r.tf), choices: [{ t: 'True', why: r.a ? '' : 'One part of that sentence is wrong.' }, { t: 'False', why: r.a ? 'Every part of that sentence is right.' : '' }],
+      ans: r.a ? 0 : 1, fix: r.a ? '' : (r.fix || ''), why: r.why || '', unit: uid, key: uid + '|' + r.tf };
+  }
+  function okIdx(ch) { var a = []; ch.forEach(function (c, k) { if (c.ok) a.push(k); }); return a; }
+  function multiFrom(r, uid) {
+    var ch = shuffle(r.opts.map(function (o) { return { t: o[0], ok: !!o[1], why: o[2] || '' }; }));
+    return { type: 'multi', q: esc(r.multi), choices: ch, ans: okIdx(ch), why: r.why || '', unit: uid, key: uid + '|' + r.multi };
+  }
+  function isRight(q, v) {
+    if (q.type !== 'multi') return v === q.ans;
+    return !!v && v.length === q.ans.length && v.every(function (k) { return q.ans.indexOf(k) >= 0; });
+  }
+  function ansText(q) { return q.type === 'multi' ? q.ans.map(function (k) { return q.choices[k].t; }).join('; ') : q.choices[q.ans].t; }
+  function pickText(q, v) {
+    if (q.type === 'multi') return v && v.length ? v.map(function (k) { return q.choices[k].t; }).join('; ') : 'nothing';
+    return v === undefined || !q.choices[v] ? 'nothing' : q.choices[v].t;
+  }
+  var TYPE_LBL = { tf: 'True or false?', multi: 'Mark ALL that apply' };
+  function qHead(q) { return (TYPE_LBL[q.type] ? '<div class="qtype ' + q.type + '">' + TYPE_LBL[q.type] + '</div>' : '') + '<div class="qq">' + q.q + '</div>'; }
+  function readText(q) {
+    if (q.type === 'tf') return 'True or false? ' + plain(q.q) + ' Is that true, or false?';
+    var lst = q.choices.map(function (c, k) { return 'Choice ' + 'ABCDEFGH'[k] + ': ' + c.t + '.'; }).join(' ');
+    return plain(q.q) + (q.type === 'multi' && !/all that apply/i.test(q.q) ? ' Mark all that apply. ' : '. ') + lst;
+  }
+  function choicesHtml(q, sel) {
+    if (q.type === 'tf') return '<div class="choices tf">' + ['True', 'False'].map(function (t, k) {
+      return '<button type="button" class="choice tfb' + (sel === k ? ' picked' : '') + '" data-k="' + k + '" aria-keyshortcuts="' + t[0] + '"><b>' + t[0] + '</b><span>' + t + '</span></button>';
+    }).join('') + '</div><p class="small keyhint">Keyboard: press T for True or F for False.</p>';
+    if (q.type === 'multi') return '<div class="choices multi" role="group" aria-label="Mark all that apply">' + q.choices.map(function (c, k) {
+      var on = sel && sel.indexOf(k) >= 0;
+      return '<label class="choice mchk' + (on ? ' picked' : '') + '" data-k="' + k + '"><input type="checkbox" value="' + k + '"' + (on ? ' checked' : '') + '><span>' + esc(c.t) + '</span><em class="mtag"></em></label>';
+    }).join('') + '</div>';
+    return '<div class="choices">' + q.choices.map(function (c, k) { return '<button type="button" class="choice' + (sel === k ? ' picked' : '') + '" data-k="' + k + '"><b>' + 'ABCDEFGH'[k] + '</b><span>' + esc(c.t) + '</span></button>'; }).join('') + '</div>';
+  }
+  /* test = true: every change is reported (a multi with nothing marked reports an empty list).
+     test = false: a tap answers; a multi answers when she taps Check. */
+  function wireChoices(box, q, onPick, test) {
+    if (q.type === 'multi') {
+      var boxes = [].slice.call(box.querySelectorAll('.mchk input')), chk = box.querySelector('#chk');
+      var cur = function () { return boxes.filter(function (b) { return b.checked; }).map(function (b) { return +b.value; }); };
+      boxes.forEach(function (b) { b.onchange = function () { b.parentNode.classList.toggle('picked', b.checked); if (test) onPick(cur()); else if (chk) chk.disabled = !cur().length; }; });
+      if (chk) chk.onclick = function () { var v = cur(); if (v.length) onPick(v); };
+      return;
+    }
+    box.querySelectorAll('.choice').forEach(function (b) { b.onclick = function () { onPick(+b.getAttribute('data-k')); }; });
+  }
+  /* T / F keys answer a true/false question */
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey || (e.target.closest && e.target.closest('input,textarea,select'))) return;
+    var k = (e.key || '').toLowerCase(); if (k !== 't' && k !== 'f') return;
+    var b = document.querySelector('#app .tfb[data-k="' + (k === 't' ? 0 : 1) + '"]:not(:disabled)');
+    if (b) { e.preventDefault(); b.focus(); b.click(); }
+  });
+  function markAnswered(box, q, v) {
+    if (q.type === 'multi') {
+      box.querySelectorAll('.mchk').forEach(function (l) {
+        var k = +l.getAttribute('data-k'), c = q.choices[k], p = v.indexOf(k) >= 0, tag = l.querySelector('.mtag');
+        l.querySelector('input').disabled = true; l.classList.add('done'); l.classList.remove('picked');
+        if (c.ok && p) { l.classList.add('right'); tag.textContent = '✓ Right pick'; }
+        else if (c.ok) { l.classList.add('right', 'missed'); tag.textContent = '➕ You missed this'; }
+        else if (p) { l.classList.add('wrong'); tag.textContent = '✗ Doesn’t belong'; }
+        else l.classList.add('dim');
+      });
+      return;
+    }
+    box.querySelectorAll('.choice').forEach(function (b, j) { b.disabled = true; if (j === q.ans) b.classList.add('right'); else if (j === v) b.classList.add('wrong'); else b.classList.add('dim'); });
+  }
+  /* what she got wrong on a mark-all question: missed right ones and extra wrong ones, each with its why */
+  function multiProbs(q, v) {
+    v = v || [];
+    var P = q.choices.map(function (c, k) { var p = v.indexOf(k) >= 0; return c.ok && !p ? ['miss', c] : !c.ok && p ? ['extra', c] : null; }).filter(Boolean);
+    return {
+      html: P.length ? '<ul class="mlist">' + P.map(function (x) { return '<li>' + (x[0] === 'miss' ? '➕ You missed <b>' + esc(x[1].t) + '</b>: ' : '✗ <b>' + esc(x[1].t) + '</b> doesn’t belong: ') + esc(x[1].why) + '</li>'; }).join('') + '</ul>' : '',
+      talk: P.map(function (x) { return (x[0] === 'miss' ? 'You missed: ' + x[1].t + '. ' : x[1].t + ' does not belong. ') + x[1].why; }).join(' ')
+    };
+  }
+  function fixHtml(q) { return q.fix ? '<div class="fix">🔎 ' + esc(q.fix) + '</div>' : ''; }
+  function feedback(q, v) {
+    var ok = isRight(q, v), html, talk, good = ansText(q);
+    if (q.type === 'tf') {
+      if (ok) {
+        html = '<div class="msg good"><b>✓ Right! It’s ' + good.toLowerCase() + '.</b>' + fixHtml(q) + ' ' + q.why + '</div>';
+        talk = 'Right! It is ' + good + '. ' + (q.fix ? q.fix + ' ' : '') + q.why;
+      } else {
+        var but = q.ans === 1 ? 'one part of that sentence is wrong.' : 'every part of that sentence is right.';
+        html = '<div class="msg bad"><div><b>✗ Not quite.</b> You picked <b>' + esc(pickText(q, v)) + '</b>, but ' + but + '</div>' + fixHtml(q) +
+          '<div class="rightans"><b>✓ The answer is ' + good + '.</b> ' + q.why + '</div></div>';
+        talk = 'Not quite. You picked ' + pickText(q, v) + ', but ' + but + ' ' + (q.fix ? q.fix + ' ' : '') + 'The answer is ' + good + '. ' + q.why;
+      }
+    } else if (q.type === 'multi') {
+      var n = q.ans.length;
+      if (ok) {
+        html = '<div class="msg good"><b>✓ Right! You marked all ' + n + ' and nothing extra.</b> ' + q.why + '</div>';
+        talk = 'Right! You marked all ' + n + ' and nothing extra. ' + q.why;
+      } else {
+        var pr = multiProbs(q, v);
+        html = '<div class="msg bad"><div><b>✗ Not quite.</b> To get it right, mark every right answer and nothing else.</div>' + pr.html +
+          '<div class="rightans"><b>✓ The ' + n + ' right answers: ' + esc(good) + '.</b> ' + q.why + '</div></div>';
+        talk = 'Not quite. ' + pr.talk + ' The ' + n + ' right answers are: ' + good + '. ' + q.why;
+      }
+    } else if (ok) {
+      html = '<div class="msg good"><b>✓ Right!</b> ' + q.why + '</div>';
+      talk = 'Right! ' + q.why;
+    } else {
+      var picked = q.choices[v];
+      html = '<div class="msg bad"><div><b>✗ Not quite.</b> You picked <b>' + esc(picked.t) + '</b>: ' + (picked.why || 'that isn’t it.') + '</div>' +
+        '<div class="rightans"><b>✓ The answer is ' + esc(good) + '.</b> ' + q.why + '</div></div>';
+      talk = 'Not quite. You picked ' + picked.t + '. ' + (picked.why || '') + ' The answer is ' + good + '. ' + q.why;
+    }
+    return { ok: ok, html: html, talk: talk };
+  }
+  /* one missed question on a results page. v = what she picked (undefined if not known); n = question number (optional) */
+  function missRow(q, v, n) {
+    var body, t = (n ? 'Question ' + n + '. ' : '') + (q.type === 'tf' ? 'True or false? ' : '') + plain(q.q) + ' ';
+    if (q.type === 'multi') {
+      var pr = multiProbs(q, v);
+      body = (v ? '<div class="mx">✗ You marked: <b>' + esc(pickText(q, v)) + '</b></div>' + pr.html : '') + '<div class="ma">✓ ' + esc(ansText(q)) + '</div><div class="mw">' + q.why + '</div>';
+      t += 'Mark all that apply. ' + (v ? 'You marked: ' + pickText(q, v) + '. ' + pr.talk + ' ' : '') + 'The right answers are: ' + ansText(q) + '. ' + plain(q.why);
+    } else if (q.type === 'tf') {
+      body = (v !== undefined ? '<div class="mx">✗ You picked <b>' + esc(pickText(q, v)) + '</b></div>' : '') + fixHtml(q) + '<div class="ma">✓ ' + ansText(q) + '</div><div class="mw">' + q.why + '</div>';
+      t += (v !== undefined ? 'You picked ' + pickText(q, v) + '. ' : '') + 'The answer is ' + ansText(q) + '. ' + (q.fix ? q.fix + ' ' : '') + plain(q.why);
+    } else {
+      var pc = v === undefined ? null : q.choices[v];
+      body = (pc ? '<div class="mx">✗ You picked <b>' + esc(pc.t) + '</b>' + (pc.why ? ': ' + esc(pc.why) : '') + '</div>' : '') + '<div class="ma">✓ ' + esc(ansText(q)) + '</div><div class="mw">' + q.why + '</div>';
+      t += (pc ? 'You picked ' + pc.t + '. ' + (pc.why || '') + ' ' : '') + 'The answer is ' + ansText(q) + '. ' + plain(q.why);
+    }
+    return '<div class="mrow">' + (q.pic ? '<div class="mpic">' + q.pic + '</div>' : '') + '<div><div class="mq">' + (n ? '<span class="small">Question ' + n + '.</span> ' : '') +
+      (TYPE_LBL[q.type] ? '<span class="qtype sm ' + q.type + '">' + TYPE_LBL[q.type] + '</span> ' : '') + q.q + '</div>' + body + sayBtn(t, 'Read why') + '</div></div>';
+  }
   function runQuiz(box, qs, opt) {
     var i = 0, right = 0, missed = [];
     function show() {
       var q = qs[i];
-      var readText = plain(q.q) + '. ' + q.choices.map(function (c, k) { return 'Choice ' + 'ABCDEFGH'[k] + ': ' + c.t + '.'; }).join(' ');
       box.innerHTML = '<div class="qtop"><span class="qn">Question ' + (i + 1) + ' of ' + qs.length + '</span><span class="qs">' + right + ' right</span></div>' +
         '<div class="bar"><i style="width:' + Math.round(i / qs.length * 100) + '%"></i></div>' +
         (q.pic ? '<div class="qpic">' + q.pic + '</div>' : '') +
-        '<div class="qq">' + q.q + '</div>' + sayBtn(readText, 'Read question and choices') +
-        '<div class="choices">' + q.choices.map(function (c, k) { return '<button class="choice" data-k="' + k + '"><b>' + 'ABCDEFGH'[k] + '</b><span>' + esc(c.t) + '</span></button>'; }).join('') + '</div><div id="fb"></div>';
+        qHead(q) + sayBtn(readText(q), 'Read question and choices') + choicesHtml(q) +
+        (q.type === 'multi' ? '<div class="actions chkrow"><button type="button" class="btn primary" id="chk" disabled>Check ✓</button><span class="small">Mark every answer that fits, then tap Check.</span></div>' : '') +
+        '<div id="fb"></div>';
       if (q.after) q.after(box);
-      box.querySelectorAll('.choice').forEach(function (b) { b.onclick = function () { answer(+b.getAttribute('data-k')); }; });
+      wireChoices(box, q, answer);
     }
-    function answer(k) {
-      var q = qs[i], ok = k === q.ans, fb = box.querySelector('#fb');
-      track(q, ok);
-      box.querySelectorAll('.choice').forEach(function (b, j) { b.disabled = true; if (j === q.ans) b.classList.add('right'); else if (j === k) b.classList.add('wrong'); else b.classList.add('dim'); });
-      if (q.reveal) q.reveal(box, ok);
-      var html, talk;
-      if (ok) {
-        right++;
-        html = '<div class="msg good"><b>✓ Right!</b> ' + q.why + '</div>';
-        talk = 'Right! ' + q.why;
-      } else {
-        missed.push(q);
-        var picked = q.choices[k], good = q.choices[q.ans];
-        html = '<div class="msg bad"><div><b>✗ Not quite.</b> You picked <b>' + esc(picked.t) + '</b>: ' + (picked.why || 'that isn’t it.') + '</div>' +
-          '<div class="rightans"><b>✓ The answer is ' + esc(good.t) + '.</b> ' + q.why + '</div></div>';
-        talk = 'Not quite. You picked ' + picked.t + '. ' + (picked.why || '') + ' The answer is ' + good.t + '. ' + q.why;
-      }
-      fb.innerHTML = html + '<div class="actions">' + sayBtn(talk, 'Read why') + '<button class="btn primary" id="nx">' + (i + 1 < qs.length ? 'Next →' : 'See my score') + '</button></div>';
+    function answer(v) {
+      var q = qs[i], f = feedback(q, v), fb = box.querySelector('#fb');
+      track(q, f.ok);
+      markAnswered(box, q, v);
+      var cr = box.querySelector('.chkrow'); if (cr) cr.remove();
+      var kh = box.querySelector('.keyhint'); if (kh) kh.remove();
+      if (q.reveal) q.reveal(box, f.ok);
+      if (f.ok) right++; else missed.push({ q: q, v: v });
+      fb.innerHTML = f.html + '<div class="actions">' + sayBtn(f.talk, 'Read why') + '<button class="btn primary" id="nx">' + (i + 1 < qs.length ? 'Next →' : 'See my score') + '</button></div>';
       linkTerms(fb.querySelector('.msg'));
       var nx = document.getElementById('nx'); nx.focus({ preventScroll: true });
       fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -435,27 +568,57 @@
       var msg = pct === 100 ? 'Perfect!' : pct >= 80 ? 'Great work!' : pct >= 60 ? 'Getting there!' : 'Keep practicing. You’ll get it.';
       var by = '';
       if (opt.byUnit && missed.length) {
-        var cnt = {}; missed.forEach(function (q) { if (q.unit) cnt[q.unit] = (cnt[q.unit] || 0) + 1; });
+        var cnt = {}; missed.forEach(function (m) { if (m.q.unit) cnt[m.q.unit] = (cnt[m.q.unit] || 0) + 1; });
         by = '<div class="card inner"><b>Study these next:</b><div class="chips">' + Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; }).map(function (u) { var U = unit(u); return '<a class="chipbtn" href="#u/' + u + '">' + U.icon + ' ' + esc(U.name) + ' (' + cnt[u] + ' missed)</a>'; }).join('') + '</div></div>';
       }
       box.innerHTML = '<div class="score"><div class="big">' + right + ' / ' + qs.length + '</div><div>' + pct + '% · ' + msg + '</div>' + sayBtn('You got ' + right + ' out of ' + qs.length + '. ' + msg, 'Read') + '</div>' + by +
-        (missed.length ? '<h3>What you missed</h3><div class="missed">' + missed.map(function (q) { return '<div class="mrow">' + (q.pic ? '<div class="mpic">' + q.pic + '</div>' : '') + '<div><div class="mq">' + q.q + '</div><div class="ma">✓ ' + esc(q.choices[q.ans].t) + '</div><div class="mw">' + q.why + '</div>' + sayBtn(plain(q.q) + '. The answer is ' + q.choices[q.ans].t + '. ' + q.why, 'Read') + '</div></div>'; }).join('') + '</div>' : '') +
-        (opt.extra ? opt.extra(pct, missed) : '') + '<div class="actions">' + (missed.length ? '<button class="btn primary" id="redo">Try the ones I missed</button>' : '') + '<button class="btn" id="again">New set</button>' + (opt.back ? '<a class="btn ghost" href="' + opt.back + '">Done</a>' : '') + '</div>';
+        (missed.length ? '<h3>What you missed</h3><div class="missed">' + missed.map(function (m) { return missRow(m.q, m.v); }).join('') + '</div>' : '') +
+        (opt.extra ? opt.extra(pct, missed) : '') + '<div class="actions">' + (missed.length ? '<button class="btn primary" id="redo">Try the ones I missed</button>' : '') + (opt.again ? '<button class="btn" id="again">New set</button>' : '') + (opt.back ? '<a class="btn ghost" href="' + opt.back + '">Done</a>' : '') + '</div>';
       if (pct >= 80) confetti();
       linkTerms(box.querySelector('.missed'));
-      var r = document.getElementById('redo'); if (r) r.onclick = function () { runQuiz(box, shuffle(missed).map(reshuffle), { back: opt.back }); };
-      document.getElementById('again').onclick = function () { opt.again(); };
+      var r = document.getElementById('redo'); if (r) r.onclick = function () { runQuiz(box, shuffle(missed.map(function (m) { return m.q; })).map(reshuffle), { back: opt.back, again: opt.again }); };
+      var ag = document.getElementById('again'); if (ag) ag.onclick = function () { opt.again(); };
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
     show();
   }
   function reshuffle(q) {
-    var good = q.choices[q.ans], ch = shuffle(q.choices), n = Object.assign({}, q); n.choices = ch; n.ans = ch.indexOf(good); return n;
+    if (q.type === 'tf') return q;
+    var ch = shuffle(q.choices), n = Object.assign({}, q); n.choices = ch;
+    n.ans = q.type === 'multi' ? okIdx(ch) : ch.indexOf(q.choices[q.ans]);
+    return n;
+  }
+  /* test mode (no answers until she turns it in). opt.sec(i) = section name, opt.intro(i) = a note before question i,
+     opt.done(picks) is called when she turns it in. Used by the final test and by unit test practice. */
+  function testUI(box, qs, opt) {
+    var picks = [], i = 0;
+    function show() {
+      var q = qs[i], answered = picks.filter(function (p) { return p !== undefined; }).length, multi = q.type === 'multi';
+      box.innerHTML = '<div class="qtop"><span class="qn">' + opt.sec(i) + ' · Question ' + (i + 1) + ' of ' + qs.length + '</span><span class="qs">' + answered + ' answered</span></div>' +
+        '<div class="bar"><i style="width:' + Math.round(answered / qs.length * 100) + '%"></i></div>' +
+        (opt.intro ? opt.intro(i) : '') +
+        (q.pic ? '<div class="qpic">' + q.pic + '</div>' : '') +
+        qHead(q) + sayBtn(readText(q), 'Read question and choices') + choicesHtml(q, picks[i]) +
+        '<div class="actions tnav">' + (i > 0 ? '<button class="btn ghost" id="bk">← Back</button>' : '') +
+        '<button class="btn primary" id="nx"' + (picks[i] === undefined ? ' disabled' : '') + '>' + (i + 1 < qs.length ? 'Next →' : 'Turn it in ✓') + '</button></div>' +
+        (picks[i] === undefined ? '<p class="note tnote">' + (multi ? 'Mark every answer that fits, then tap Next.' : 'Tap an answer to go on.') + '</p>' : '');
+      if (q.after) q.after(box);
+      wireChoices(box, q, function (v) {
+        picks[i] = multi && !v.length ? undefined : v;
+        if (!multi) box.querySelectorAll('.choice').forEach(function (c) { c.classList.toggle('picked', +c.getAttribute('data-k') === v); });
+        var nx = document.getElementById('nx'); nx.disabled = picks[i] === undefined;
+        var tn = box.querySelector('.tnote'); if (tn && picks[i] !== undefined) tn.remove();
+        if (!multi) { nx.focus({ preventScroll: true }); nx.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+      }, true);
+      var bk = document.getElementById('bk'); if (bk) bk.onclick = function () { stopTalk(); i--; show(); };
+      document.getElementById('nx').onclick = function () { stopTalk(); if (picks[i] === undefined) return; i++; if (i < qs.length) { show(); window.scrollTo({ top: box.offsetTop - 70, behavior: 'smooth' }); } else opt.done(picks); };
+    }
+    show();
   }
 
   /* ---------- unit quiz ---------- */
   function unitQuestions(id) {
-    var u = unit(id), qs = u.quiz.map(function (r) { return fromBank(r, id); });
+    var u = unit(id), qs = bankRows(u).map(function (r) { return fromBank(r, id); });
     if (id === 'vin') qs = qs.concat([vinQ(), vinQ(), vinQ()]);
     if (id === 'tires') qs = qs.concat([tireQ(), tireQ(), tireQ()]);
     if (id === 'oil') qs = qs.concat([oilQ(), oilQ()]);
@@ -476,8 +639,9 @@
   /* Test mode (2026-12-09): like the real final. 40 unit questions, then a 10-question Part ID section.
      No answers until she turns it in; then a score by unit, every miss explained, simulators to try, and a run history. */
   var TEST_MIX = [['safety', 5], ['tools', 2], ['vin', 5], ['road', 5], ['oil', 5], ['brakes', 5], ['tires', 3], ['detail', 5], ['usedcar', 5]];
-  function finalReview(mode) {
+  function finalReview(mode, sub) {
     if (mode === 'test') return finalTest();
+    if (mode === 'unit') return sub ? unitTest(sub) : unitTestPick();
     if (mode === 'practice') return finalPractice();
     if (mode === 'quick') return quickSet('quick');
     if (mode === 'safety') return quickSet('safety');
@@ -486,14 +650,15 @@
       var pct = Math.round(r.s / r.n * 100), d = new Date(r.d);
       return '<div class="hrow"><span>' + esc(d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })) + ' ' + esc(d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })) + '</span><span class="hbar"><i class="' + (pct >= 80 ? 'g' : pct >= 60 ? 'y' : 'r') + '" style="width:' + pct + '%"></i></span><b>' + r.s + ' / ' + r.n + ' (' + pct + '%)</b></div>';
     }).join('') + '</div></div>' : '';
-    page('🏁 Final Exam Review', 'Two ways to practice for the final. Pick one.', ['#', 'Home'],
+    page('🏁 Final Exam Review', 'Pick a way to practice for the final.', ['#', 'Home'],
       '<div class="fmodes">' +
       '<a class="fmode" href="#final/test"><span class="big">📝</span><div><b>Test mode: like the real final</b>50 questions: 40 from every unit, then 10 Part ID. No answers until you turn it in, just like a real test. Then you see your score for each unit and the why for everything you missed. Takes about 30 to 40 minutes.</div></a>' +
       '<a class="fmode m2" href="#final/practice"><span class="big">💬</span><div><b>Practice mode: answers as you go</b>30 mixed questions. After each one you see if you were right and why. Good for warming up.</div></a>' +
+      '<a class="fmode m6" href="#final/unit"><span class="big">📋</span><div><b>Unit test practice</b>Pick a unit (1 to 7) and take a test as long as the real unit test, worth the same points: multiple choice, true or false, and mark all that apply. Answers at the end.' + utestBests() + '</div></a>' +
       '<a class="fmode m3" href="#final/quick"><span class="big">⚡</span><div><b>Quick review</b>10 mixed questions, answers as you go. About 5 minutes.' + (best('quick') !== undefined ? ' Best: ' + best('quick') + '%.' : '') + '</div></a>' +
       '<a class="fmode m5" href="#sim/mystery"><span class="big">🕵️</span><div><b>Mystery car: the final challenge</b>A hands-on test of everything: gear up, inspect a car, find its 3 problems, and decide if it is safe to drive. New car every time.' + (best('sim:mystery') !== undefined ? ' Best: ' + best('sim:mystery') + '%.' : '') + '</div></a>' +
       '<a class="fmode m4" href="#final/safety"><span class="big">🦺</span><div><b>Safety challenge</b>12 questions about staying safe: in the shop, on the road, and under the car.' + (best('safetyc') !== undefined ? ' Best: ' + best('safetyc') + '%.' : '') + '</div></a>' +
-      '</div>' + sayBtn('Final Exam Review. Test mode: like the real final. 50 questions: 40 from every unit, then 10 Part ID. No answers until you turn it in. Then you see your score for each unit and the why for everything you missed. Practice mode: 30 mixed questions, with the answer and the why after each one. Quick review: 10 mixed questions. Safety challenge: 12 questions about staying safe.', 'Read') + hist);
+      '</div>' + sayBtn('Final Exam Review. Test mode: like the real final. 50 questions: 40 from every unit, then 10 Part ID. No answers until you turn it in. Then you see your score for each unit and the why for everything you missed. Practice mode: 30 mixed questions, with the answer and the why after each one. Unit test practice: pick a unit and take a test as long as the real unit test, with multiple choice, true or false, and mark all that apply.' + utestBests() + ' Quick review: 10 mixed questions. Safety challenge: 12 questions about staying safe.', 'Read') + hist);
   }
   function finalPractice() {
     page('💬 Final Exam Review: practice', 'Questions from every unit, mixed like the final. The teacher’s review list: Safety, VIN, Roadside, Oil, Brakes, Detailing, Used Car, and Part ID. Tools and Tires were tested this semester too, so they’re mixed in.', ['#final', 'Final Exam Review'], '<div class="card" id="qz"></div>');
@@ -514,10 +679,10 @@
       if (safety) {
         var more = [];
         CC.units.filter(function (u) { return u.id !== 'safety'; }).forEach(function (u) {
-          more = more.concat(shuffle(u.quiz.filter(function (r) { return SAFE_RE.test(r[0] + ' ' + r[1] + ' ' + r[2]); })).slice(0, 3).map(function (r) { return fromBank(r, u.id); }));
+          more = more.concat(shuffle(bankRows(u).filter(function (r) { return SAFE_RE.test(rowText(r)); })).slice(0, 3).map(function (r) { return fromBank(r, u.id); }));
         });
         more = shuffle(dedupe(more)).slice(0, 5);
-        qs = shuffle(dedupe(CC.units.filter(function (u) { return u.id === 'safety'; })[0].quiz.map(function (r) { return fromBank(r, 'safety'); }))).slice(0, 12 - more.length).concat(more);
+        qs = shuffle(dedupe(bankRows(unit('safety')).map(function (r) { return fromBank(r, 'safety'); }))).slice(0, 12 - more.length).concat(more);
       } else {
         FINAL_MIX.forEach(function (m) { qs = qs.concat(shuffle(unitQuestions(m[0])).slice(0, 2)); });
         qs = shuffle(dedupe(qs)).slice(0, 10);
@@ -525,7 +690,7 @@
       runQuiz(box, shuffle(qs), { id: safety ? 'safetyc' : 'quick', back: '#final', again: go, byUnit: true });
     })();
   }
-  function dedupe(qs) { var seen = {}; return qs.filter(function (q) { var k = plain(q.q) + '|' + (q.pic ? q.pic.length : 0) + '|' + q.choices[q.ans].t; if (seen[k]) return false; seen[k] = 1; return true; }); }
+  function dedupe(qs) { var seen = {}; return qs.filter(function (q) { var k = q.type ? q.key : plain(q.q) + '|' + (q.pic ? q.pic.length : 0) + '|' + ansText(q); if (seen[k]) return false; seen[k] = 1; return true; }); }
   function finalTest() {
     page('📝 Final Exam Review: test mode', 'Like the real final: no answers until you turn it in. You can go back and change an answer before you turn it in. Stay on this page until you finish: leaving it starts the test over.', ['#final', 'Final Exam Review'], '<div class="card" id="qz"></div>');
     var box = document.getElementById('qz');
@@ -537,37 +702,16 @@
     pid = shuffle(dedupe(pid)).slice(0, 6);
     for (var k = 0; k < 2; k++) { pid.push(toolQ(true)); pid.push(dashQ()); }
     pid = shuffle(dedupe(pid)).slice(0, 10);
-    var qs = part1.concat(pid), N1 = part1.length, picks = [], i = 0;
-    function show() {
-      var q = qs[i], sec = i < N1 ? 'Part 1: Every unit' : 'Part 2: Part ID';
-      var readText = plain(q.q) + '. ' + q.choices.map(function (c, k) { return 'Choice ' + 'ABCDEFGH'[k] + ': ' + c.t + '.'; }).join(' ');
-      var answered = picks.filter(function (p) { return p !== undefined; }).length;
-      box.innerHTML = '<div class="qtop"><span class="qn">' + sec + ' · Question ' + (i + 1) + ' of ' + qs.length + '</span><span class="qs">' + answered + ' answered</span></div>' +
-        '<div class="bar"><i style="width:' + Math.round(answered / qs.length * 100) + '%"></i></div>' +
-        (i === N1 ? '<div class="msg info"><b>Part 2: Part ID.</b> Name the part, tool or light. Like the last part of the real final.</div>' : '') +
-        (q.pic ? '<div class="qpic">' + q.pic + '</div>' : '') +
-        '<div class="qq">' + q.q + '</div>' + sayBtn(readText, 'Read question and choices') +
-        '<div class="choices">' + q.choices.map(function (c, k) { return '<button class="choice' + (picks[i] === k ? ' picked' : '') + '" data-k="' + k + '"><b>' + 'ABCDEFGH'[k] + '</b><span>' + esc(c.t) + '</span></button>'; }).join('') + '</div>' +
-        '<div class="actions tnav">' + (i > 0 ? '<button class="btn ghost" id="bk">← Back</button>' : '') +
-        '<button class="btn primary" id="nx"' + (picks[i] === undefined ? ' disabled' : '') + '>' + (i + 1 < qs.length ? 'Next →' : 'Turn it in ✓') + '</button></div>' +
-        (picks[i] === undefined ? '<p class="note tnote">Tap an answer to go on.</p>' : '');
-      if (q.after) q.after(box);
-      box.querySelectorAll('.choice').forEach(function (b) {
-        b.onclick = function () {
-          picks[i] = +b.getAttribute('data-k');
-          box.querySelectorAll('.choice').forEach(function (c) { c.classList.toggle('picked', c === b); });
-          var nx = document.getElementById('nx'); nx.disabled = false; nx.focus({ preventScroll: true });
-          var tn = box.querySelector('.tnote'); if (tn) tn.remove();
-          nx.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        };
-      });
-      var bk = document.getElementById('bk'); if (bk) bk.onclick = function () { stopTalk(); i--; show(); };
-      document.getElementById('nx').onclick = function () { stopTalk(); if (picks[i] === undefined) return; i++; if (i < qs.length) { show(); window.scrollTo({ top: box.offsetTop - 70, behavior: 'smooth' }); } else done(); };
-    }
-    function done() {
+    var qs = part1.concat(pid), N1 = part1.length;
+    testUI(box, qs, {
+      sec: function (i) { return i < N1 ? 'Part 1: Every unit' : 'Part 2: Part ID'; },
+      intro: function (i) { return i === N1 ? '<div class="msg info"><b>Part 2: Part ID.</b> Name the part, tool or light. Like the last part of the real final.</div>' : ''; },
+      done: done
+    });
+    function done(picks) {
       var right = 0, by = {}, missed = [];
       qs.forEach(function (q, k) {
-        var u = q.unit || 'tools', ok = picks[k] === q.ans;
+        var u = q.unit || 'tools', ok = isRight(q, picks[k]);
         if (!by[u]) by[u] = [0, 0];
         by[u][1]++;
         if (ok) { right++; by[u][0]++; } else missed.push({ q: q, k: picks[k], n: k + 1 });
@@ -594,13 +738,7 @@
       var talk = 'You got ' + right + ' out of ' + qs.length + '. ' + pct + ' percent. ' + msg + ' ' + units.map(function (u) { var U = unit(u); return (U ? U.name : u) + ': ' + by[u][0] + ' of ' + by[u][1] + '.'; }).join(' ');
       box.innerHTML = '<div class="score"><div class="big">' + right + ' / ' + qs.length + '</div><div>' + pct + '% · ' + msg + '</div>' + sayBtn(talk, 'Read my score') + '</div>' +
         '<div class="card inner"><h3>Your score by unit</h3><p class="small">Weakest first. Tap a unit to open its notes.</p><div class="ubars">' + rows + '</div></div>' + study +
-        (missed.length ? '<h3>What you missed (' + missed.length + ')</h3><div class="missed">' + missed.map(function (m) {
-          var q = m.q, picked = q.choices[m.k], good = q.choices[q.ans];
-          var t = 'Question ' + m.n + '. ' + plain(q.q) + '. You picked ' + picked.t + '. ' + (picked.why || '') + ' The answer is ' + good.t + '. ' + plain(q.why);
-          return '<div class="mrow">' + (q.pic ? '<div class="mpic">' + q.pic + '</div>' : '') + '<div><div class="mq"><span class="small">Question ' + m.n + '.</span> ' + q.q + '</div>' +
-            '<div class="mx">✗ You picked <b>' + esc(picked.t) + '</b>' + (picked.why ? ': ' + esc(picked.why) : '') + '</div>' +
-            '<div class="ma">✓ ' + esc(good.t) + '</div><div class="mw">' + q.why + '</div>' + sayBtn(t, 'Read why') + '</div></div>';
-        }).join('') + '</div>' : '<p>You didn’t miss any. 🎉</p>') +
+        (missed.length ? '<h3>What you missed (' + missed.length + ')</h3><div class="missed">' + missed.map(function (m) { return missRow(m.q, m.k, m.n); }).join('') + '</div>' : '<p>You didn’t miss any. 🎉</p>') +
         '<div class="actions">' + (missed.length ? '<button class="btn primary" id="redo">Practice the ones I missed</button>' : '') + '<button class="btn" id="again">Take a new test</button><a class="btn ghost" href="#final">Done</a></div>';
       if (pct >= 80) confetti();
       linkTerms(box.querySelector('.missed'));
@@ -609,7 +747,79 @@
       document.getElementById('again').onclick = function () { finalTest(); };
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-    show();
+  }
+
+  /* ---------- unit test practice (2026-12-10) ----------
+     Same length and points as the real unit test (1 point a question): multiple choice, then true/false, then mark all that apply.
+     No answers until she turns it in. Best score per unit: store['utest:' + id]. */
+  var UNIT_TESTS = [['safety', 30], ['tools', 18], ['vin', 25], ['oil', 30], ['road', 21], ['brakes', 26], ['tires', 25]];
+  function utestLen(id) { var t = UNIT_TESTS.filter(function (x) { return x[0] === id; })[0]; return t ? t[1] : 0; }
+  function weakTestUnit() {
+    return UNIT_TESTS.map(function (t) { var b = best('utest:' + t[0]), sc = b !== undefined ? b : unitScore(t[0]); return [unit(t[0]), sc === undefined ? -1 : sc]; })
+      .filter(function (x) { return x[0]; }).sort(function (a, b) { return a[1] - b[1]; })[0][0];
+  }
+  function utestBests() {
+    var L = UNIT_TESTS.filter(function (t) { return best('utest:' + t[0]) !== undefined; }).map(function (t) { return unit(t[0]).name + ' ' + best('utest:' + t[0]) + '%'; });
+    return L.length ? ' Your bests: ' + L.join(', ') + '.' : '';
+  }
+  function unitTestPick() {
+    var tiles = UNIT_TESTS.map(function (t) {
+      var u = unit(t[0]), b = best('utest:' + t[0]); if (!u) return '';
+      return '<a class="ptile" href="#final/unit/' + u.id + '" style="--uc:' + u.color + '"><span class="si">' + u.icon + '</span><b>Unit ' + u.n + ': ' + esc(u.name) + '</b>' +
+        '<span class="ps">' + t[1] + ' questions · ' + t[1] + ' points</span>' + (b !== undefined ? '<span class="best">Best: ' + b + '%</span>' : '<span class="ps">Not tried yet</span>') + '</a>';
+    }).join('');
+    var talk = 'Unit test practice. Pick a unit. You get a practice test as long as the real unit test, worth the same points: multiple choice, true or false, and mark all that apply. You see your score and the why for everything you missed when you turn it in.' + utestBests();
+    page('📋 Unit test practice', 'Pick a unit. Each practice test is as long as the real unit test and worth the same points: multiple choice, true or false, and mark all that apply. Answers come at the end. Units 8 and 9 have no unit test.', ['#final', 'Final Exam Review'],
+      sayBtn(talk, 'Read') + '<div class="ptiles">' + tiles + '</div>');
+  }
+  function unitTest(id) {
+    var N = utestLen(id), u = unit(id); if (!N || !u) return unitTestPick();
+    page('📋 Unit ' + u.n + ' test practice: ' + esc(u.name), N + ' questions, ' + N + ' points, like the real unit test. No answers until you turn it in. You can go back and change an answer. Leaving this page starts the test over.', ['#final/unit', 'Unit test practice'], '<div class="card" id="qz"></div>');
+    var box = document.getElementById('qz');
+    var pool = unitQuestions(id).concat(unitQuestions(id)); /* picture questions are random, so two rounds give more of them */
+    if (id === 'tools') for (var k = 0; k < 8; k++) pool.push(toolQ(true));
+    pool = dedupe(shuffle(pool));
+    var mc = pool.filter(function (q) { return !q.type; }), tf = pool.filter(function (q) { return q.type === 'tf'; }), mu = pool.filter(function (q) { return q.type === 'multi'; });
+    var nM = Math.min(mu.length, N >= 25 ? 4 : 3), nT = Math.min(tf.length, Math.round(N * 0.3)), nC = Math.min(mc.length, N - nM - nT);
+    if (nC + nT + nM < N) nT = Math.min(tf.length, N - nM - nC);
+    if (nC + nT + nM < N) nM = Math.min(mu.length, N - nT - nC);
+    var qs = mc.slice(0, nC).concat(tf.slice(0, nT), mu.slice(0, nM)), S = [['Part 1: Multiple choice', 0], ['Part 2: True or false', nC], ['Part 3: Mark all that apply', nC + nT]];
+    function secOf(i) { var s = S[0]; S.forEach(function (x) { if (i >= x[1]) s = x; }); return s; }
+    testUI(box, qs, {
+      sec: function (i) { return secOf(i)[0]; },
+      intro: function (i) {
+        if (i === nC && nT) return '<div class="msg info"><b>Part 2: True or false.</b> If any part of the sentence is wrong, the whole thing is false. Watch for swapped facts, steps out of order, and one wrong word.</div>';
+        if (i === nC + nT && nM) return '<div class="msg info"><b>Part 3: Mark all that apply.</b> Mark every answer that fits. You only get the point if you mark all the right ones and none of the wrong ones.</div>';
+        return '';
+      },
+      done: done
+    });
+    function done(picks) {
+      var right = 0, missed = [], part = [[0, 0], [0, 0], [0, 0]];
+      qs.forEach(function (q, k) {
+        var ok = isRight(q, picks[k]), p = q.type === 'tf' ? 1 : q.type === 'multi' ? 2 : 0;
+        part[p][1]++; if (ok) { right++; part[p][0]++; } else missed.push({ q: q, k: picks[k], n: k + 1 });
+        track(q, ok);
+      });
+      var pct = Math.round(right / qs.length * 100), was = best('utest:' + id);
+      setBest('utest:' + id, pct);
+      var msg = pct === 100 ? 'Perfect!' : pct >= 90 ? 'Excellent. You know this unit.' : pct >= 80 ? 'Great work!' : pct >= 60 ? 'Getting there. Read the misses below.' : 'Keep practicing. Read the notes, then try again.';
+      var nb = was !== undefined && pct > was ? ' New best! (Your old best was ' + was + '%.)' : '';
+      var names = ['Multiple choice', 'True or false', 'Mark all that apply'];
+      var parts = part.map(function (x, j) { if (!x[1]) return ''; var p = Math.round(x[0] / x[1] * 100); return '<div class="urow"><span>' + names[j] + '</span><span class="hbar"><i class="' + (p >= 80 ? 'g' : p >= 60 ? 'y' : 'r') + '" style="width:' + Math.max(p, 3) + '%"></i></span><b>' + x[0] + ' / ' + x[1] + '</b></div>'; }).join('');
+      var talk = 'Unit ' + u.n + ' test practice. You got ' + right + ' out of ' + qs.length + ' points. ' + pct + ' percent. ' + msg + nb + ' ' + part.map(function (x, j) { return x[1] ? names[j] + ': ' + x[0] + ' of ' + x[1] + '.' : ''; }).join(' ');
+      box.innerHTML = '<div class="score"><div class="big">' + right + ' / ' + qs.length + ' points</div><div>' + pct + '% · ' + msg + nb + '</div>' + sayBtn(talk, 'Read my score') + '</div>' +
+        '<div class="card inner"><h3>Your score by part</h3><div class="ubars">' + parts + '</div></div>' +
+        (missed.length ? '<h3>What you missed (' + missed.length + ')</h3><div class="missed">' + missed.map(function (m) { return missRow(m.q, m.k, m.n); }).join('') + '</div>' : '<p>You didn’t miss any. 🎉</p>') +
+        '<div class="actions">' + (missed.length ? '<button class="btn primary" id="redo">Practice the ones I missed</button>' : '') + '<button class="btn" id="again">Take a new ' + esc(u.name) + ' test</button>' +
+        '<a class="btn" href="#u/' + u.id + '">📖 ' + esc(u.name) + ' notes</a><a class="btn ghost" href="#final/unit">Pick another unit</a></div>';
+      if (pct >= 80) confetti();
+      linkTerms(box.querySelector('.missed'));
+      var r = document.getElementById('redo');
+      if (r) r.onclick = function () { runQuiz(box, shuffle(missed.map(function (m) { return m.q; })).map(reshuffle), { back: '#final/unit', again: function () { unitTest(id); } }); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+      document.getElementById('again').onclick = function () { unitTest(id); };
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   }
   function partIdRound() {
     page('🔎 Part ID round', 'Name the glowing part (or the picture) using the word bank, like the last part of the final.', ['#', 'Home'], '<div class="card" id="qz"></div>');
@@ -1129,7 +1339,7 @@
       case 'u': return unitPage(parts[1]);
       case 'cards': return cards(parts[1]);
       case 'quiz': return quiz(parts[1]);
-      case 'final': return finalReview(parts[1]);
+      case 'final': return finalReview(parts[1], parts[2]);
       case 'ready': return readyPage();
       case 'study': return studyPage();
       case 'partid': return partIdRound();

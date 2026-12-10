@@ -691,3 +691,185 @@ CC.units.push({
       [['Cut the wires and splice in a new one', 'Bulbs plug in. No cutting.'], ['Unbolt the whole rear bumper', 'You reach the bulb from the trunk or by removing the light.'], ['Pry it out of the socket with a screwdriver', 'That can break the bulb and the socket.']]]
   ]
 });
+
+/* True/false and mark-all-that-apply questions, Units 1-5 (2026-12-10). Our own wording, facts from the notes above.
+   True/false: { tf: sentence, a: true or false, fix: (false only) the exact wrong part, why: the explanation }
+   Mark all:   { multi: question, opts: [[choice, 1 = belongs / 0 = doesn’t, why], ...], why: the explanation }
+   False sentences copy the test's trap styles: two facts swapped, steps out of order, one wrong word, a made-up meaning. */
+CC.more = CC.more || {};
+CC.more.safety = [
+  { tf: 'OSHA is the group that makes safety rules to protect workers on the job.', a: true, why: 'OSHA = Occupational Safety and Health Administration. Occupational means job.' },
+  { tf: 'The EPA makes the rules that keep workers safe, and OSHA makes the rules that protect the environment.', a: false, fix: 'Swapped: OSHA protects workers, and the EPA protects the environment.', why: 'The EPA covers things like how a shop gets rid of used oil, coolant, and batteries.' },
+  { tf: 'Gloves are the most important PPE, so you wear them the whole time you are in the shop.', a: false, fix: 'Wrong item: safety glasses are the most important PPE, not gloves.', why: 'Eye injuries happen fast and can’t be undone. Real safety glasses have Z87 stamped on the frame.' },
+  { tf: 'PASS means: Pull the pin, Aim at the top of the flames, Squeeze the handle, and Sweep side to side.', a: false, fix: 'One wrong word: aim at the BASE of the fire, not the top of the flames.', why: 'The base is where the fuel is burning, so that is where the extinguisher has to hit.' },
+  { tf: 'A Class C fire is burning metal, and a Class D fire is an electrical fire.', a: false, fix: 'Swapped: Class C = electrical (think Current). Class D = burning metals (think Dynamite metal).', why: 'Class A leaves Ash, and Class B is flammable liquids (think Barrel).' },
+  { tf: 'Oily rags go in a closed metal can, because a pile of oily rags can catch fire by itself.', a: true, why: 'A fire that starts by itself is called spontaneous combustion.' },
+  { tf: 'You can smell carbon monoxide, so your nose will tell you when to hook up the exhaust hose.', a: false, fix: 'Wrong fact: you can’t see or smell carbon monoxide.', why: 'That is why an exhaust hose goes on the tailpipe every time a car runs indoors. CO can kill.' },
+  { tf: 'If a chemical splashes in your eyes, use the eye wash station and keep flushing for at least 15 minutes.', a: true, why: 'Hold your eyelids open while you flush. Someone else tells the teacher.' },
+  { tf: 'A floor jack holds a car up, so once it is raised you can work under it.', a: false, fix: 'Wrong job: a floor jack only lifts. Jack stands hold the car.', why: 'Never get under a car held up only by a jack.' },
+  { tf: 'Compressed air for cleaning should be set above 30 psi so it blows the dirt away.', a: false, fix: 'Wrong direction: it must be turned down BELOW 30 psi.', why: 'Wear safety glasses, and never point the air at anyone or at your own skin.' },
+  { tf: 'For your class, you need hearing protection at about 90 decibels or more.', a: true, why: 'For your class: your teacher says about 90 decibels. In real shops: NIOSH (the U.S. job-safety research agency) recommends protection starting at 85 decibels.' },
+  { multi: 'Which of these are PPE you might wear in the shop? Mark all that apply.', opts: [
+    ['Safety glasses with Z87 on the frame', 1, 'The most important PPE. Wear them the whole time.'],
+    ['A face shield over your safety glasses', 1, 'Worn over safety glasses when you grind.'],
+    ['A bump cap when you work under a car', 1, 'It protects your head under a car.'],
+    ['Headphones so you can hear your music', 0, 'No headphones in the shop. You need to hear warnings.'],
+    ['A metal ring or watch on your hand', 0, 'Take off jewelry. It catches on moving parts, and metal carries electricity.']],
+    why: 'PPE = personal protective equipment: glasses, face shield, bump cap, steel toes, the right gloves, and hearing protection.' },
+  { multi: 'You see a fire in the shop. When is it OK to fight it yourself? Mark all that apply.', opts: [
+    ['After you yell to warn others and pull the alarm', 1, 'Warn people first.'],
+    ['When the fire is small, about trash-can size', 1, 'Only fight a small fire.'],
+    ['When you have a clear exit behind you', 1, 'You must be able to get out.'],
+    ['When the fire is bigger than you are', 0, 'Too big? Get out and call 911.'],
+    ['When the fire is between you and the door', 0, 'Your exit must be clear, behind you.']],
+    why: 'Warn others, pull the alarm, and only fight a small fire with a clear way out. Otherwise, get out and call 911.' },
+  { multi: 'You are raising a car on a shop lift. Which steps are right? Mark all that apply.', opts: [
+    ['Set the arms only at the car’s lift points', 1, 'Lift points are often the pinch welds under the doors.'],
+    ['Raise it a little, then check that it is steady', 1, 'Check it before it goes all the way up.'],
+    ['Lower it onto the locks before you go under', 1, 'The locks hold it, not the lift’s motor.'],
+    ['Set the arms anywhere under the floor pan', 0, 'Lifting at the wrong spot can damage the car or let it slip. Use the lift points.'],
+    ['Go under it before it is down on the locks', 0, 'Lower it onto the locks first.']],
+    why: 'Lift points, a short test lift, then the locks before anyone works under the car.' }
+];
+CC.more.tools = [
+  { tf: 'A box-end wrench grips all the way around a nut, so it is less likely to slip than an open-end wrench.', a: true, why: 'The closed ring holds the nut all the way around. An open-end slides on from the side.' },
+  { tf: 'A 12-point socket grips better and rounds off fewer bolts than a 6-point socket.', a: false, fix: 'Swapped: the 6-point socket grips better and rounds off fewer bolts.', why: 'Remember it this way: fewer points, better grip.' },
+  { tf: 'A torque wrench is the tool for breaking a very tight bolt loose.', a: false, fix: 'Wrong tool: a breaker bar breaks tight bolts loose. A torque wrench tightens to an exact amount.', why: 'The torque wrench is the last step on lug nuts, measured in foot-pounds.' },
+  { tf: 'A line (flare-nut) wrench has a slot cut in it so it can fit over a brake line.', a: true, why: 'It grips the soft fitting on more sides than an open-end, so it doesn’t round it off.' },
+  { tf: 'SAE wrench sizes are in millimeters, and metric sizes are fractions of an inch.', a: false, fix: 'Swapped: SAE sizes are fractions of an inch (like 9/16 inch). Metric sizes are millimeters (like 10 mm).', why: 'Most toolboxes have both sets.' },
+  { tf: 'A Torx screwdriver has a cross-shaped tip.', a: false, fix: 'Wrong shape: Torx is a six-point star. The cross-shaped tip is Phillips.', why: 'The three screwdrivers to know: flat (slotted), Phillips (cross), and Torx (star).' },
+  { tf: 'Impact sockets are black, have thicker walls, and are made to use with an air impact gun.', a: true, why: 'They are marked “impact.” Use them with an impact gun, often with a torque stick so it doesn’t over-tighten.' },
+  { tf: 'Push a wrench away from you instead of pulling it toward you.', a: false, fix: 'Swapped: pull a wrench toward you. Don’t push it.', why: 'If a pushed wrench slips, your knuckles hit whatever is in front of them.' },
+  { tf: 'A dead-blow hammer is filled with shot so it doesn’t bounce back.', a: true, why: 'The ball-peen hammer is the shop’s regular metal hammer.' },
+  { multi: 'Which of these are wrenches? Mark all that apply.', opts: [
+    ['Box-end', 1, 'A closed ring that grips all the way around.'],
+    ['Combination', 1, 'Open-end on one side, box-end on the other.'],
+    ['Line (flare-nut)', 1, 'A box with a slot, for brake lines.'],
+    ['Needle-nose', 0, 'Needle-nose are pliers with long, thin jaws.'],
+    ['Diagonal cutters', 0, 'Dikes cut wire and zip ties. They are not wrenches.']],
+    why: 'Wrenches turn nuts and bolts: open-end, box-end, combination, line, and adjustable.' },
+  { multi: 'Which tools turn a nut or a bolt? Mark all that apply.', opts: [
+    ['A ratchet with a socket', 1, 'It clicks, so you can turn without taking it off.'],
+    ['A breaker bar', 1, 'A long handle for breaking tight bolts loose.'],
+    ['A torque wrench', 1, 'It tightens to an exact amount.'],
+    ['A multimeter', 0, 'A multimeter measures volts, ohms, and amps.'],
+    ['A creeper', 0, 'A creeper is a rolling board you lie on under a car.']],
+    why: 'Ratchets, breaker bars, torque wrenches, and impact guns all turn fasteners.' },
+  { multi: 'Which tools measure something? Mark all that apply.', opts: [
+    ['A multimeter', 1, 'It measures volts, ohms, and amps.'],
+    ['A tire pressure gauge', 1, 'It measures the air in a tire.'],
+    ['A tread depth gauge', 1, 'It measures how much tread is left.'],
+    ['A pry bar', 0, 'A pry bar gives leverage to move or separate parts.'],
+    ['Slip-joint pliers', 0, 'Pliers grip. They don’t measure.']],
+    why: 'Gauges and meters measure. Pliers, pry bars, and wrenches do the work.' }
+];
+CC.more.vin = [
+  { tf: 'Every car built since 1981 has a VIN with 17 characters.', a: true, why: 'NHTSA, the federal car-safety agency, made 17 characters the rule.' },
+  { tf: 'A VIN can use any letter of the alphabet, including I, O, and Q.', a: false, fix: 'Wrong fact: a VIN never uses I, O, or Q.', why: 'They look too much like the numbers 1 and 0.' },
+  { tf: 'The 10th character of a VIN is the check digit, and the 9th is the model year.', a: false, fix: 'Swapped: the 9th is the check digit, and the 10th is the model year.', why: 'The check digit (0 to 9 or X) is worked out from the other 16 characters, so it catches fake or mistyped VINs.' },
+  { tf: 'The first three characters of a VIN tell where the car was built and who made it.', a: true, why: 'They are the WMI (World Manufacturer Identifier). For example, 1, 4, or 5 first means it was built in the USA.' },
+  { tf: 'Left and right on a car mean as if you are standing in front of it, looking at the grille.', a: false, fix: 'Wrong point of view: left and right mean as if you are sitting in the driver’s seat.', why: 'So the left side is always the driver’s side (on a U.S. car).' },
+  { tf: 'The emissions sticker is on the driver’s door jamb, and the tire pressure is on a sticker under the hood.', a: false, fix: 'Swapped: tire pressure is on the door jamb sticker. The emissions (VECI) sticker is under the hood.', why: 'The emissions sticker tells you the engine size. The door sticker tells you the tire pressure and when the car was built.' },
+  { tf: 'Never open a hot radiator cap, because the coolant inside is under pressure.', a: true, why: 'Hot coolant can spray out and burn you. Wait until the engine is cool.' },
+  { tf: 'Coolant is mixed 50/50 water and windshield washer fluid.', a: false, fix: 'One wrong word: coolant is 50/50 water and ANTIFREEZE.', why: 'Never put antifreeze in the washer tank either.' },
+  { tf: 'For your class, standard coolant is green, and extended-life coolant like Dex-Cool is orange or pink.', a: true, why: 'For your class: green = the older standard kind, orange or pink = extended life. On a real car: coolant now comes in many colors, so go by the owner’s manual and the label on the jug.' },
+  { tf: 'Clear water dripping under the front of the car on a hot day means a serious coolant leak.', a: false, fix: 'Wrong meaning: clear water there is usually water from the A/C. That is normal.', why: 'Coolant smells sweet and is colored. Plain water from the A/C is nothing to worry about.' },
+  { multi: 'Which of these are on the driver’s door jamb sticker? Mark all that apply.', opts: [
+    ['The correct tire pressure', 1, 'The most-used fact on the door sticker.'],
+    ['The month and year it was built', 1, 'The build date is on the door sticker.'],
+    ['The GVWR (heaviest it may weigh loaded)', 1, 'GVWR is on the door sticker.'],
+    ['The engine family and emissions rules', 0, 'That is on the emissions sticker under the hood.'],
+    ['The mileage for the next oil change', 0, 'That is an oil change reminder on the windshield.']],
+    why: 'Door sticker: build date, tire size and pressure, GVWR, and paint, axle, and transmission codes.' },
+  { multi: 'Where can you find a car’s VIN? Mark all that apply.', opts: [
+    ['On the dash at the bottom of the windshield', 1, 'Look through the windshield on the driver’s side.'],
+    ['On the driver’s door jamb sticker', 1, 'The door sticker shows it too.'],
+    ['On the title and the registration', 1, 'The paperwork always has the VIN.'],
+    ['Stamped on each of the wheels (rims)', 0, 'Wheels are not marked with the VIN.'],
+    ['Printed on the windshield washer cap', 0, 'Caps show what goes in them, not the VIN.']],
+    why: 'Dash, door jamb, title, and registration. It is often stamped into the frame or engine too.' },
+  { multi: 'Which fluids are matched with the right color? Mark all that apply.', opts: [
+    ['Washer fluid: blue', 1, 'Washer fluid is blue.'],
+    ['Transmission fluid (ATF): red', 1, 'ATF is dyed red.'],
+    ['New engine oil: amber', 1, 'New oil is amber; used oil turns dark brown or black.'],
+    ['Brake fluid: bright blue', 0, 'Brake fluid is clear to light yellow, and it gets darker as it ages.'],
+    ['Coolant: dark brown', 0, 'Dark brown is used oil. Coolant is colored and smells sweet.']],
+    why: 'Washer blue, ATF red, oil amber to brown, brake fluid clear to light yellow, coolant colored and sweet-smelling.' }
+];
+CC.more.oil = [
+  { tf: 'In 10W-30 oil, the W stands for weather.', a: false, fix: 'Made-up meaning: the W stands for WINTER (not weather, and not weight).', why: 'The number before the W is how the oil flows when it is cold.' },
+  { tf: 'In 5W-30, the W means winter: the oil flows like a 5 when cold and protects like a 30 when hot.', a: true, why: 'That is what makes it a multigrade oil.' },
+  { tf: 'Oil goes from the pan to the filter, then to the pump, then up the pickup, into the passages, and back to the pan.', a: false, fix: 'Wrong order: pan, then pickup, then pump, then filter, then passages, then back to the pan.', why: 'The pickup has to come first (it sucks oil up from the pan), and the pump pushes the oil through the filter.' },
+  { tf: 'Oil goes from the pan, up the pickup tube, through the pump, through the filter, into the passages, and drains back to the pan.', a: true, why: 'Pan, pickup, pump, filter, passages, back to the pan. Then it all starts again.' },
+  { tf: 'Thinner oil gives you easier cold starts, better protection on a cold start, and worse gas mileage.', a: false, fix: 'One wrong word: thinner oil gives BETTER gas mileage, not worse.', why: 'The first two parts are right. Thicker oil is the one that protects better when the engine is hot.' },
+  { tf: 'Thicker oil protects better when the engine is hot and helps keep oil pressure up in old, worn engines.', a: true, why: 'It also helps seal worn engines.' },
+  { tf: 'Viscosity means how fast an oil flows, so a higher number means thinner oil.', a: false, fix: 'Wrong direction: viscosity is resistance to flow. A HIGHER number means THICKER oil.', why: 'Thicker oil flows slower.' },
+  { tf: 'At the same temperature, a 20 oil flows faster than a 40 oil.', a: true, why: 'A lower number is thinner, so it flows faster.' },
+  { tf: 'A 5W-30 oil gets thicker as the engine heats up.', a: false, fix: 'Wrong direction: all oil gets THINNER as it gets hotter.', why: 'The 30 means it thins out less than a plain 5 oil would, so it still protects like a 30 when hot.' },
+  { tf: 'In an API rating, S stands for synthetic and C stands for conventional.', a: false, fix: 'Made-up meanings: S = spark (gasoline engines). C = compression (diesel engines).', why: 'The second letter is the version. Later letters are newer.' },
+  { tf: 'Viscosity index improvers are the additives that make an oil multigrade.', a: true, why: 'Other additives: detergents, dispersants, anti-wear, anti-foam, and rust and corrosion inhibitors.' },
+  { tf: 'For your class, a modern fuel-injected engine needs an oil change about every 3,000 to 5,000 miles.', a: true, why: 'For your class: your teacher says about 4,000 miles. On a real car: many owner’s manuals say 5,000 to 7,500 miles, or follow the car’s oil-life monitor.' },
+  { tf: 'On the API donut, the SAE viscosity is on top and the API rating is in the center.', a: false, fix: 'Swapped: the API rating (like SP) is on top, and the SAE viscosity (like 5W-30) is in the center.', why: 'The bottom says “Resource Conserving” if the oil saves fuel.' },
+  { multi: 'Which of these are jobs engine oil does? Mark all that apply.', opts: [
+    ['Keeps metal parts apart with a thin film', 1, 'That is lubrication.'],
+    ['Cools parts the coolant can’t reach', 1, 'Oil carries heat away too.'],
+    ['Carries dirt away to the oil filter', 1, 'That is how oil cleans.'],
+    ['Seals the gap at the piston rings', 1, 'Oil seals between the rings and the cylinder.'],
+    ['Keeps the brake pads from fading', 0, 'That is the brake system’s job, not engine oil.']],
+    why: 'Oil lubricates, reduces friction, cools, cleans, seals, and protects against rust.' },
+  { multi: 'A car uses 5W-30 oil. Which are true? Mark all that apply.', opts: [
+    ['It is thicker on a 32°F morning than at 150°F', 1, 'All oil is thicker when cold.'],
+    ['It thins out as the engine warms up', 1, 'All oil thins as it gets hot.'],
+    ['It is a multigrade oil', 1, 'Two numbers = multigrade.'],
+    ['It gets thicker as the engine warms up', 0, 'Backward: oil gets thinner when hot.'],
+    ['Its W stands for its weight', 0, 'W stands for winter.']],
+    why: 'Every oil thins as it heats up. The 30 just means it thins out less than a plain 5 would.' },
+  { multi: 'Which are parts of the engine’s oiling system? Mark all that apply.', opts: [
+    ['The oil pan', 1, 'It holds the oil at the bottom of the engine.'],
+    ['The pickup tube', 1, 'It sucks oil up from the pan.'],
+    ['The oil pump', 1, 'It pushes oil through the engine under pressure.'],
+    ['The oil filter', 1, 'It traps dirt.'],
+    ['The funnel', 0, 'A funnel is a tool you pour with, not part of the oiling system.']],
+    why: 'Pan, pickup, pump, filter, passages, and back to the pan.' },
+  { multi: 'Which kinds of driving count as severe, so the oil gets changed sooner? Mark all that apply.', opts: [
+    ['Lots of short trips', 1, 'On the severe list.'],
+    ['Lots of idling', 1, 'On the severe list.'],
+    ['Driving on dusty roads', 1, 'On the severe list.'],
+    ['Towing a trailer', 1, 'On the severe list.'],
+    ['Steady highway trips', 0, 'Not on the severe list: short trips, idling, dust, and towing are.']],
+    why: 'Severe driving means short trips, lots of idling, dusty roads, or towing.' }
+];
+CC.more.road = [
+  { tf: 'A car puffing black exhaust is burning too much fuel.', a: true, why: 'Black smoke = too much fuel. Mechanics call that running rich.' },
+  { tf: 'Blue-gray smoke from the tailpipe means burning coolant, and thick white smoke means burning oil.', a: false, fix: 'Swapped: blue smoke = oil, white smoke = coolant.', why: 'Blue-gray: worn rings or valve seals. Thick white with a sweet smell: coolant, often a blown head gasket. Black: too much fuel.' },
+  { tf: 'Thick white exhaust with a sweet smell usually means the engine is burning coolant.', a: true, why: 'A blown head gasket is a common cause.' },
+  { tf: 'Thin white wisps from the tailpipe on a cold morning, which go away, mean a blown head gasket.', a: false, fix: 'Wrong meaning: thin wisps that go away are just normal water vapor.', why: 'Thick white smoke that stays, with a sweet smell, is the coolant problem.' },
+  { tf: 'When a car cranks but won’t start, the problem is almost always a dead battery.', a: false, fix: 'Swapped types: a dead battery usually means NO crank (a click or nothing). Cranks but won’t start usually means no fuel or no spark.', why: 'If the engine turns over, the battery is doing its job.' },
+  { tf: 'A no-crank (a click or nothing at all) is often a dead battery, loose or corroded cables, or a bad starter.', a: true, why: 'Battery trouble often comes from bad connections, corrosion, or age.' },
+  { tf: 'If the oil pressure light comes on, you can keep driving and check the oil when you get home.', a: false, fix: 'Wrong action: pull over and shut the engine off right away.', why: 'Low oil pressure can ruin an engine in a very short time.' },
+  { tf: 'When you jump-start a car, the last black clamp goes on the dead battery’s negative post.', a: false, fix: 'Wrong spot: the last clamp goes on bare metal or the engine block of the dead car, away from the battery.', why: 'The last clamp sparks. Away from the battery keeps that spark away from hydrogen gas.' },
+  { tf: 'Loosen the lug nuts a little while the flat tire is still on the ground.', a: true, why: 'Then jack it up at the lift point, swap the tire, and tighten the nuts in a star pattern.' },
+  { tf: 'If the engine overheats, turn the heater off and open the radiator cap to let the steam out.', a: false, fix: 'Two wrong parts: turn the heat ON full, and NEVER open the radiator cap.', why: 'Pull over, turn the A/C off, and turn the heat on full to pull heat from the engine. The coolant is under pressure and can burn you.' },
+  { tf: 'For your class, the three most common roadside problems are a blowout, an overheated engine, and running out of gas.', a: true, why: 'For your class: blowout, overheating, and no gas. On a real car: AAA says its most common calls are dead batteries, flat tires, and lockouts.' },
+  { multi: 'Which tailpipe smoke colors are matched right? Mark all that apply.', opts: [
+    ['Blue-gray: burning oil', 1, 'Worn rings or valve seals.'],
+    ['Thick white, sweet: burning coolant', 1, 'Often a blown head gasket.'],
+    ['Black: too much fuel', 1, 'Running rich.'],
+    ['Blue-gray: burning coolant', 0, 'Coolant smoke is white. Blue is oil.'],
+    ['Black: burning coolant', 0, 'Black is too much fuel. Coolant is white.']],
+    why: 'Blue = oil, white = coolant, black = rich (too much fuel).' },
+  { multi: 'Which warning lights mean pull over soon and safely? Mark all that apply.', opts: [
+    ['The oil pressure light', 1, 'Shut the engine off right away.'],
+    ['A flashing check engine light', 1, 'Flashing = a serious misfire. Stop driving.'],
+    ['The coolant temperature light', 1, 'The engine is overheating.'],
+    ['The green headlights-on light', 0, 'Green is just information.'],
+    ['The blue high-beam light', 0, 'Blue is just information.']],
+    why: 'Red or flashing = serious. Green or blue = just information.' },
+  { multi: 'Which belong in a roadside emergency kit? Mark all that apply.', opts: [
+    ['Jumper cables or a jump box', 1, 'For a dead battery.'],
+    ['Reflective triangles', 1, 'So other drivers see you.'],
+    ['A flashlight', 1, 'Breakdowns happen at night too.'],
+    ['Kitty litter or sand', 1, 'For traction when you are stuck in snow.'],
+    ['Fix-a-flat spray for TPMS tires', 0, 'It can ruin TPMS sensors.']],
+    why: 'Cables, flashlight, triangles, first aid, gloves, tire gauge, water, blanket, charger, scraper, litter, and basic tools.' }
+];
