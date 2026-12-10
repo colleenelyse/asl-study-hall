@@ -157,6 +157,7 @@
       T('#/who', '🚗', 'Who goes first?', 'Right-of-way puzzles with pictures') +
       T('#/wheel', '🚘', 'Behind the Wheel', 'Use the controls: lights, wipers, signals, brakes') +
       T('#/badges', '🎖️', 'My badges', BADGES.filter(function (b) { return S.badge.got[b[0]]; }).length + ' of ' + BADGES.length + ' earned') +
+      T('#/hazard', '🔎', 'Hazard Hunt', 'Spot every hazard, then choose what to do') +
       T('#/mirror', '🪞', 'Mirror Check', 'Where to look before you move: mirrors and blind spots') +
       T('#/signs', '🛑', 'All the signs', 'Every sign in the handbook, with what it means') +
       '</div></div>';
@@ -896,7 +897,7 @@
     if ((m = /^#\/u\/([\w-]+)(?:\/(\d+))?/.exec(h))) return lesson(m[1], +(m[2] || 0));
     if ((m = /^#\/listen(?:\/([\w-]+))?/.exec(h))) return listen(m[1]);
     if ((m = /^#\/quiz\/([\w-]+)/.exec(h))) return quiz(m[1]);
-    var pages = { '#/test': test, '#/review': review, '#/numbers': numbers, '#/shapes': shapes, '#/who': who, '#/limit': limitGame, '#/road': roadGame, '#/range': function () { if (window.RANGE) window.RANGE.play(main); else home(); }, '#/mirror': function () { if (window.MIRROR) window.MIRROR.play(main); else home(); }, '#/wheel': function () { if (window.WHEEL) window.WHEEL.play(main); else home(); }, '#/signs': signLib, '#/teen': teen, '#/log': logPage, '#/bring': bring, '#/ready': ready, '#/badges': badgesPage };
+    var pages = { '#/test': test, '#/review': review, '#/numbers': numbers, '#/shapes': shapes, '#/who': who, '#/limit': limitGame, '#/road': roadGame, '#/range': function () { if (window.RANGE) window.RANGE.play(main); else home(); }, '#/mirror': function () { if (window.MIRROR) window.MIRROR.play(main); else home(); }, '#/wheel': function () { if (window.WHEEL) window.WHEEL.play(main); else home(); }, '#/signs': signLib, '#/teen': teen, '#/log': logPage, '#/bring': bring, '#/ready': ready, '#/badges': badgesPage, '#/hazard': function () { window.DRILLS ? window.DRILLS.hunt(main) : home(); }, '#/follow': function () { window.DRILLS ? window.DRILLS.follow(main) : home(); }, '#/hand': function () { window.DRILLS ? window.DRILLS.hand(main) : home(); } };
     (pages[h] || home)(); window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', route);
