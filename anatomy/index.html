@@ -98,11 +98,11 @@ h2{margin:0;font-size:24px}h3{margin:14px 0 8px}
 .dia .right{filter:drop-shadow(0 0 4px #3ecf8e) drop-shadow(0 0 9px #3ecf8e) brightness(1.2)}
 .dia .wrong{filter:drop-shadow(0 0 4px #f2668b) drop-shadow(0 0 9px #f2668b)}
 .dia .dim{opacity:.35}
-.body .mus path,.body .mus ellipse{fill:#c4505e;stroke:#6b1e2b;stroke-width:1.3}
-.body .mus:hover path,.body .mus:hover ellipse{fill:#d96a77}
-.body .mus.hl path,.body .mus.hl ellipse{fill:#ffd23f;stroke:#8a6a00}
-.body .mus.right path,.body .mus.right ellipse{fill:#3ecf8e;stroke:#0d6b42}
-.body .mus.wrong path,.body .mus.wrong ellipse{fill:#f2668b;stroke:#7a0f2b}
+.body .mus path,.body .mus ellipse{fill:rgba(255,255,255,0);stroke:none}
+.body .mus:hover path,.body .mus:hover ellipse{fill:rgba(255,255,255,.22);stroke:#fff;stroke-width:.6}
+.body .mus.hl path,.body .mus.hl ellipse{fill:rgba(255,210,63,.6);stroke:#ffd23f;stroke-width:1}
+.body .mus.right path,.body .mus.right ellipse{fill:rgba(62,207,142,.6);stroke:#3ecf8e;stroke-width:1}
+.body .mus.wrong path,.body .mus.wrong ellipse{fill:rgba(242,102,139,.6);stroke:#f2668b;stroke-width:1}
 .body .mus.hl,.body .mus.right,.body .mus.wrong{filter:none}
 .infobox{background:#0f1126;border:2px solid var(--blue);border-radius:12px;padding:10px 14px;margin:10px 0;min-height:56px}
 .infobox b{color:var(--yellow);font-size:19px}
@@ -154,7 +154,7 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:20px}
 .regrow{display:grid;grid-template-columns:minmax(0,300px) 1fr;gap:16px;align-items:start}.regpics{display:grid;gap:8px}.regpics.two{grid-template-columns:1fr 1fr}
 @media (max-width:700px){.regrow{grid-template-columns:1fr}.regpics{grid-template-columns:1fr 1fr;max-width:360px;margin:0 auto}}
 .mcard{background:var(--card2);border-radius:12px;padding:10px 12px;margin-bottom:8px;cursor:pointer}.mcard .mname{margin:0}
-.dia .hot.pick path,.dia .hot.pick{stroke:#fff;stroke-width:3}
+.dia .hot.pick path,.dia .hot.pick{stroke:#fff;stroke-width:3}.body .mus.pick path,.body .mus.pick ellipse{stroke-width:1.4}
 .tabs.wrap{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 table.prog{width:100%;border-collapse:collapse;margin-top:10px}table.prog td{padding:7px 6px;border-bottom:1px solid #ffffff14}table.prog a{color:var(--ink);text-decoration:none}
 table.prog .sechead td{font-weight:800;padding-top:16px}.pcell{width:42%;white-space:nowrap}.pbar{display:inline-block;width:65%;height:10px;border-radius:6px;background:#ffffff1a;margin-right:8px;vertical-align:middle;overflow:hidden}.pbar i{display:block;height:100%}

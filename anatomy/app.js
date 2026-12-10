@@ -50,6 +50,7 @@
     if (id === 'sarcslide') return '<div class="small" style="text-align:center">Relaxed</div>' + AN.art.sarc(0, opts) + '<div class="small" style="text-align:center;margin-top:6px">Contracted</div>' + AN.art.sarc(1, opts);
     if (id === 'body-f') return AN.art.body('f', opts);
     if (id === 'body-b') return AN.art.body('b', opts);
+    if (id === 'body-d') return AN.art.body('d', opts);
     if (id.indexOf('move-') === 0) return AN.art.move(AN.moves[+id.slice(5)][0]);
     if (id.indexOf('myo-') === 0) return AN.art.myo(id.slice(4), 4, false);
     return AN.art[id](opts);
@@ -57,7 +58,9 @@
   function hlParts(root, p, cls) {
     root.querySelectorAll('.hot[data-p="' + p + '"]').forEach(function (g) { g.classList.add(cls || 'hl'); });
   }
-  function bodyView(id) { return MUS[id].view.indexOf('f') >= 0 ? 'f' : 'b'; }
+  function bodyView(id) { var v = MUS[id].view; return v.indexOf('f') >= 0 ? 'f' : v.indexOf('b') >= 0 ? 'b' : 'd'; }
+  function onPic(m) { return !m.deep || m.view.indexOf('d') >= 0; }
+  var VIEWNAME = { f: 'Front', b: 'Back', d: 'Deep front' };
 
   /* ---------- order steps ---------- */
   AN.steps = {
@@ -91,7 +94,7 @@
   /* ---------- sections & activities ---------- */
   function range(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); return a; }
   function ids(prefix, list) { return list.map(function (x) { return prefix + x; }); }
-  var FRONTISH = AN.muscles.filter(function (m) { return !m.deep; });
+  var FRONTISH = AN.muscles.filter(onPic);
   var OIM = AN.muscles.filter(function (m) { return m.o; });
   function vocIds(sec) { var out = []; AN.vocab.forEach(function (v, i) { if (!sec || v[2] === sec) out.push('voc:' + i); }); return out; }
 
@@ -262,7 +265,7 @@
     }
     if (kind === 'nameit') {
       var m2 = MUS[bits[1]]; var v = bodyView(m2.id);
-      var pool = AN.muscles.filter(function (x) { return x.id !== m2.id && !x.deep && x.view.indexOf(v) >= 0; });
+      var pool = AN.muscles.filter(function (x) { return x.id !== m2.id && onPic(x) && (x.view.indexOf(v) >= 0 || v === 'd' && x.view.indexOf('f') >= 0); });
       var wr = shuffle(pool).slice(0, 3);
       return { id: id, type: 'mc', q: 'What is the muscle shown in yellow?', pic: 'body-' + v, picBefore: true, hl: m2.id,
         ch: [{ t: m2.name, ok: true, why: '<b>' + cap(m2.name) + '</b>: ' + m2.where + '. It ' + m2.does + '.' }].concat(wr.map(function (o) {
@@ -679,7 +682,7 @@
     var h = '<div class="card"><h2>' + title + '</h2><p class="lead">Tap any part to see what it is.' + (dia === 'sarc' ? ' Drag the slider to contract the sarcomere.' : '') + '</p>';
     var view = 'f';
     if (dia === 'body') {
-      h += '<div class="bodyrow"><div><div class="tabs"><button class="mode on" data-v="f">Front</button><button class="mode" data-v="b">Back</button></div><div class="diawrap bodyw" id="exd"></div></div><div><div class="infobox" id="info">Tap a muscle, or a name below.</div><div class="mlist" id="ml"></div></div></div>';
+      h += '<div class="bodyrow"><div><div class="tabs"><button class="mode on" data-v="f">Front</button><button class="mode" data-v="b">Back</button><button class="mode" data-v="d">Deep</button></div><div class="diawrap bodyw" id="exd"></div></div><div><div class="infobox" id="info">Tap a muscle, or a name below.</div><div class="mlist" id="ml"></div></div></div>';
     } else {
       h += '<div class="diawrap" id="exd"></div>';
       if (dia === 'sarc') h += '<input type="range" class="slider" id="sl" min="0" max="100" value="0" aria-label="Contract the sarcomere"><div class="small" style="display:flex;justify-content:space-between"><span>Relaxed</span><span>Contracted</span></div><div class="meas" id="meas"></div>';
@@ -692,10 +695,10 @@
       exd.innerHTML = dia === 'body' ? AN.art.body(view) : dia === 'sarc' ? AN.art.sarc(t || 0) : AN.art[dia]();
       if (sel) hlParts(exd, sel);
       if (dia === 'body') {
-        var list = AN.muscles.filter(function (m) { return m.view.indexOf(view) >= 0 && !m.deep; });
-        var deep = AN.muscles.filter(function (m) { return m.deep; });
+        var list = AN.muscles.filter(function (m) { return m.view.indexOf(view) >= 0 && onPic(m); });
+        var deep = AN.muscles.filter(function (m) { return m.deep && list.indexOf(m) < 0; });
         document.getElementById('ml').innerHTML = list.map(function (m) { return '<button class="chipbtn' + (sel === m.id ? ' on' : '') + '" data-p="' + m.id + '">' + esc(m.name) + '</button>'; }).join('') +
-          '<div class="small" style="width:100%;margin-top:8px">Deep muscles (hidden under others, not on the picture):</div>' + deep.map(function (m) { return '<button class="chipbtn' + (sel === m.id ? ' on' : '') + '" data-p="' + m.id + '">' + esc(m.name) + '</button>'; }).join('');
+          '<div class="small" style="width:100%;margin-top:8px">' + (view === 'd' ? 'Not on this picture:' : 'Deep muscles (hidden under others; most are on the Deep tab):') + '</div>' + deep.map(function (m) { return '<button class="chipbtn' + (sel === m.id ? ' on' : '') + '" data-p="' + m.id + '">' + esc(m.name) + '</button>'; }).join('');
         document.getElementById('ml').querySelectorAll('button').forEach(function (b) { b.onclick = function () { pick(b.getAttribute('data-p')); }; });
       }
     }
@@ -1043,21 +1046,21 @@
     stopTalk();
     var r = AN.regions.filter(function (x) { return x[0] === rid; })[0]; if (!r) return regionsPage();
     var ms = r[3].map(function (id) { return MUS[id]; });
-    var vs = ['f', 'b'].filter(function (v) { return ms.some(function (m) { return !m.deep && m.view.indexOf(v) >= 0; }); });
-    var h = '<div class="card"><h2>' + r[2] + ' ' + esc(r[1]) + '</h2><div class="regrow"><div class="regpics">' + vs.map(function (v) { return '<div><div class="small" style="text-align:center">' + (v === 'f' ? 'Front' : 'Back') + '</div><div class="diawrap bodyw" data-v="' + v + '">' + diagram('body-' + v, { labels: false }) + '</div></div>'; }).join('') + '</div><div>' +
+    var vs = ['f', 'b', 'd'].filter(function (v) { return ms.some(function (m) { return onPic(m) && m.view.indexOf(v) >= 0; }); });
+    var h = '<div class="card"><h2>' + r[2] + ' ' + esc(r[1]) + '</h2><div class="regrow"><div class="regpics">' + vs.map(function (v) { return '<div><div class="small" style="text-align:center">' + VIEWNAME[v] + '</div><div class="diawrap bodyw" data-v="' + v + '">' + diagram('body-' + v, { labels: false }) + '</div></div>'; }).join('') + '</div><div>' +
       ms.map(function (m) {
         var t = cap(m.name) + '. ' + m.where + '. It ' + m.does + '.' + (m.o ? ' Origin: ' + m.o + '. Insertion: ' + m.i + '.' : '');
         return '<div class="mcard" data-p="' + m.id + '"><div class="mname">' + esc(m.name) + (m.deep ? ' <span class="lt">deep</span>' : '') + (m.slides ? ' <span class="lt">on the slides</span>' : '') + (m.o ? ' <span class="lt">★</span>' : '') + ' ' + sayBtn(t) + '</div><div class="small">' + esc(m.where) + '</div><div>It ' + esc(m.does) + '.</div>' + (AN.tricks[m.id] ? '<div class="small">💡 ' + esc(AN.tricks[m.id]) + '</div>' : '') +
           (m.o ? '<div class="small">📌 Origin: ' + esc(m.o) + ' · Insertion: ' + esc(m.i) + '</div>' : '') + (m.anti ? '<div class="small">Antagonist: ' + esc(m.anti) + '</div>' : '') + '</div>';
       }).join('') + '</div></div><div class="actions"><button class="btn primary" id="go">🎯 Practice this group</button><a class="btn ghost" href="#regions">All regions</a></div></div>';
     page(['#regions', 'Body regions'], h);
-    app.querySelectorAll('.regpics .diawrap').forEach(function (d) { ms.forEach(function (m) { if (!m.deep) hlParts(d, m.id, 'hl'); }); });
+    app.querySelectorAll('.regpics .diawrap').forEach(function (d) { ms.forEach(function (m) { if (onPic(m)) hlParts(d, m.id, 'hl'); }); });
     app.querySelectorAll('.mcard').forEach(function (c) {
       c.onmouseenter = c.onclick = function () { var id = c.getAttribute('data-p'); app.querySelectorAll('.regpics .hot').forEach(function (g) { g.classList.toggle('pick', g.getAttribute('data-p') === id); }); };
     });
     document.getElementById('go').onclick = function () {
       var list = [];
-      ms.forEach(function (m) { if (!m.deep) list.push('find:' + m.id); list.push('does:' + m.id); if (m.o) list.push('oi:' + m.id + ':o', 'oi:' + m.id + ':i'); });
+      ms.forEach(function (m) { if (onPic(m)) list.push('find:' + m.id); list.push('does:' + m.id); if (m.o) list.push('oi:' + m.id + ':o', 'oi:' + m.id + ':i'); });
       startRun(shuffle(list).slice(0, 12), 'reg:' + rid, r[1], ['#reg/' + rid, r[1]]);
       R.again = function () { regionPage(rid); document.getElementById('go').click(); };
     };
@@ -1200,7 +1203,7 @@
     home();
   }
   /* ---------- zoom for body pictures ---------- */
-  var ZOOMS = { all: ['Whole body', '0 0 300 630'], head: ['Head & neck', '60 0 180 200'], arm: ['Arm', '0 120 180 230'], trunk: ['Trunk', '22 95 256 320'], leg: ['Legs', '18 300 264 330'] };
+  var ZOOMS = { all: ['Whole body', '0 0 300 630'], head: ['Head & neck', '75 0 150 165'], arm: ['Arm', '5 95 160 215'], trunk: ['Trunk', '45 95 210 275'], leg: ['Legs', '40 262 220 345'] };
   var zoomNow = 'all';
   function applyZoom() {
     ['tapd', 'qpic', 'exd'].forEach(function (id) {
