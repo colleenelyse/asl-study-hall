@@ -202,7 +202,8 @@ CC.units.push({
   id: 'vin', n: 3, name: 'VIN & Under the Hood', color: '#4ab0f5', icon: '🔍', test: 'Unit 3 test (25 pts) + final',
   notes: [
     ['The VIN', [
-      'The <b>VIN</b> (Vehicle Identification Number) is the car’s fingerprint. Every car since <b>1981</b> has <b>17</b> characters.',
+      'The <b>VIN</b> (Vehicle Identification Number) is the car’s fingerprint. Every car since <b>1981</b> has <b>17</b> characters. The agency that made that the rule is <b>NHTSA</b> (National Highway Traffic Safety Administration, the federal car-safety agency).',
+      '<b>Parts marked against theft:</b> on many cars the VIN (or a label tied to it) is also put on big parts thieves sell: the <b>engine</b>, the <b>transmission</b>, and <b>body panels</b> like doors, fenders, the hood and bumpers. <b>Wheels (rims) are not marked.</b> <i>For your class: your teacher ties this rule to 1994. On a real car: NHTSA’s parts-marking rule (the Theft Prevention Standard) began with some 1987 models, the car lines stolen most often, and grew over the years.</i>',
       'Where to find it: on the dash at the bottom of the windshield (driver’s side), the driver’s door jamb sticker, the title and registration, and often stamped into the frame or engine (sometimes only part of the VIN).',
       'The VIN never uses the letters <b>I, O or Q</b> (they look like 1 and 0).',
       '<b>Left and right</b> on a car always mean as if you are sitting in the driver’s seat. Left = driver’s side.'
@@ -219,18 +220,22 @@ CC.units.push({
     ['Stickers', [
       '<b>Door sticker</b> (driver’s door jamb, the B-pillar): date built, <b>tire size and correct tire pressure</b>, <b>GVWR</b> (gross vehicle weight rating: the most the car may weigh loaded), and codes for paint, axle and transmission.',
       '<b>Emissions sticker</b> (VECI label, <b>under the hood</b>, often on the hood or radiator support): engine size, engine family, which emissions rules it meets, sometimes a vacuum diagram.',
-      'Emission ratings: LEV (low emission), ULEV (ultra-low), SULEV (super ultra-low).'
+      'Emission ratings: LEV (low emission), ULEV (ultra-low), SULEV (super ultra-low).',
+      '<b>Why you care about each sticker:</b> the emissions sticker tells you the <b>engine size</b> (you need it to buy the right parts). The door sticker’s two most-used facts are the <b>tire pressure</b> and the <b>date the car was built</b>. Never peel either one off.',
+      'Not every sticker is one of these. A windshield corner sticker that says when the next oil change is due is just an <b>oil change reminder</b>.'
     ]],
     ['Under-hood checks', [
       'Parts to find: <b>battery</b>, <b>oil fill cap</b>, <b>oil dipstick</b> (often yellow), <b>radiator</b> and <b>radiator cap</b>, <b>coolant overflow tank</b>, <b>brake fluid reservoir</b> (on the master cylinder, near the firewall, driver’s side), <b>power steering reservoir</b>, <b>windshield washer reservoir</b> (blue cap/fluid), <b>transmission dipstick</b> (often red or orange handle).',
       'Check oil on level ground with the engine off. <i>Your slides say both “lukewarm” and “cold.” What matters: engine off, wait a few minutes so the oil drains back, level ground.</i>',
       '<b>Never open a hot radiator cap.</b> The coolant is under pressure and can spray and burn you.',
-      'Coolant is mixed <b>50/50</b> water and antifreeze.'
+      'Coolant is mixed <b>50/50</b> water and antifreeze.',
+      'Two more parts to know by sight: the <b>drive (accessory) belt</b>, a long flat rubber belt with ribs that snakes around pulleys on the front of the engine (it turns the alternator, water pump, and A/C); and the <b>coolant hoses</b>, thick round rubber hoses that run between the engine and the radiator.'
     ]],
     ['Fluid colors', [
       'Engine oil: amber when new, dark brown/black when used.',
       'Coolant smells sweet. <b>For your class:</b> your teacher says coolant is <b>green</b> (older standard type) or <b>orange/pink</b> (extended life, like Dex-Cool). <b>On a real car:</b> coolant now comes in many colors (yellow, blue, purple, and more), so color alone can’t tell you the type. The owner’s manual and the label on the jug tell you which type to use.',
-      'Transmission fluid (ATF): <b>red</b>. Power steering fluid: often red or clear.',
+      'Most antifreeze is made from <b>ethylene glycol</b> (the class says the standard kind is green). <b>Dex-Cool</b> is an extended-life coolant (orange). Both are <b>engine coolant</b>.',
+      'Transmission fluid (ATF): <b>red</b> (pinkish red when new; dark and burnt-smelling when old). Power steering fluid: often red or clear.',
       'Brake fluid: clear to light yellow; turns dark as it ages. Most cars use <b>DOT 3</b>.',
       'Washer fluid: <b>blue</b>. Never put antifreeze in the washer tank.',
       'Clear water dripping under the front of the car on a hot day is usually just A/C water. Normal.'
@@ -251,7 +256,10 @@ CC.units.push({
     ['Left side of a car', 'Driver’s side (as if you sit in the driver’s seat).'],
     ['Coolant mix', '50% antifreeze, 50% water.'],
     ['Red fluid', 'Usually transmission fluid (or power steering).'],
-    ['Blue fluid', 'Windshield washer fluid.']
+    ['Blue fluid', 'Windshield washer fluid.'],
+    ['NHTSA', 'Federal car-safety agency; made the 17-character VIN the rule for 1981.'],
+    ['Ethylene glycol', 'The main chemical in most antifreeze (coolant).'],
+    ['Why the emissions sticker matters', 'It tells you the engine size.']
   ],
   quiz: [
     ['How many characters are in a modern VIN?', '17', 'Since 1981 every VIN has 17 characters.',
@@ -301,7 +309,37 @@ CC.units.push({
     ['An emissions sticker says ULEV. What does that mean?', 'Ultra-low emission vehicle', 'LEV = low emission, ULEV = ultra-low, SULEV = super ultra-low.',
       [['Unleaded-fuel engine vehicle', 'Close guess, but the U is for ultra-low emissions.'], ['Used light engine vehicle', 'Not a real rating. ULEV is about emissions.'], ['Upper load engine value', 'Load is on the door sticker (GVWR). ULEV is an emissions rating.']]],
     ['Which would you find on the emissions sticker, NOT on the door sticker?', 'The emissions rules the car meets', 'The VECI label under the hood shows the emissions rules. The door sticker shows tires, weight, paint, and build date.',
-      [['The correct tire pressure', 'That’s on the door jamb sticker.'], ['The GVWR (weight rating)', 'That’s on the door jamb sticker.'], ['The month and the year it was built', 'That’s on the door jamb sticker.']]]
+      [['The correct tire pressure', 'That’s on the door jamb sticker.'], ['The GVWR (weight rating)', 'That’s on the door jamb sticker.'], ['The month and the year it was built', 'That’s on the door jamb sticker.']]],
+    ['You are buying spark plugs and need to know the engine size. Which label under the hood helps?', 'The emissions (VECI) sticker', 'The emissions sticker lists the engine size and engine family. That is the main reason you care about it.',
+      [['The door jamb sticker', 'The door sticker has tires, weight, paint, and build date, not the engine size.'], ['The label on top of the battery case', 'That tells you about the battery, not the engine.'], ['The oil change reminder', 'That only shows when the next oil change is due.']]],
+    ['Which is a good reason to read a car’s emissions sticker?', 'To learn the engine size', 'The emissions (VECI) sticker shows the engine size, the engine family, and the emissions rules it meets.',
+      [['To find the paint code', 'The paint code is on the door jamb sticker.'], ['To see the month it was built', 'The build date is on the door jamb sticker.'], ['To peel it off for the tester', 'It stays on the car. Never peel it off.']]],
+    ['Which two facts from the door jamb sticker do you use most?', 'Tire pressure and the build date', 'The door sticker gives the right tire pressure and the month and year the car was built (plus size, GVWR, and codes).',
+      [['Engine size and engine family', 'Those are on the emissions sticker under the hood.'], ['Where to set the floor jack', 'Lift points are in the owner’s manual.'], ['Model year and how many were made', 'The model year is VIN character 10. No sticker says how many were made.']]],
+    ['You need the month the car was built. Where do you look?', 'The door jamb sticker', 'The door (B-pillar) sticker shows the month and year the car was built.',
+      [['The emissions sticker', 'That shows engine and emissions facts, not the build month.'], ['VIN character 10', 'That is the model year, not the month it was built.'], ['The tire’s DOT code', 'That is when the TIRE was made, not the car.']]],
+    ['You wipe the transmission dipstick on a white rag. Healthy fluid looks…', 'Red', 'Transmission fluid (ATF) is dyed red. Dark brown with a burnt smell means it is old.',
+      [['Bright blue', 'Blue is windshield washer fluid.'], ['Bright green', 'For your class, green is standard coolant.'], ['Amber to brown', 'That is engine oil.']]],
+    ['Which fluid-and-color match is right?', 'Transmission fluid: red', 'ATF is dyed red so you can tell it apart from oil and coolant.',
+      [['Washer fluid: red', 'Washer fluid is usually blue.'], ['Engine oil: green', 'Oil is amber when new and dark brown when used.'], ['Transmission fluid: blue', 'Blue is washer fluid. ATF is red.']]],
+    ['A label on the radiator support lists the engine family, “ULEV,” and a hose drawing. What is it?', 'The emissions (VECI) sticker', 'Engine family, an emissions rating, and a vacuum hose diagram all belong on the emissions sticker.',
+      [['The door jamb sticker', 'The door sticker is in the door frame and lists tires, weight, and build date.'], ['The VIN plate', 'The VIN plate is just the 17 characters, on the dash.'], ['A tire placard for the spare tire', 'Tire facts are on the door sticker, not the radiator support.']]],
+    ['A sticker in the driver’s door frame shows “MFD 10/21,” “GVWR,” and “35 PSI.” What is it?', 'The door jamb sticker', 'Build date (MFD = manufactured), GVWR, and tire pressure are all on the door sticker.',
+      [['The emissions sticker', 'That one is under the hood, with engine facts.'], ['The VIN plate', 'The VIN plate shows only the 17-character VIN.'], ['An oil change reminder', 'That shows the next oil change, not GVWR or tire pressure.']]],
+    ['A small metal plate seen through the windshield at the driver’s side shows 17 letters and numbers. What is it?', 'The VIN plate', 'The VIN is easy to read through the bottom of the windshield on the driver’s side.',
+      [['The door jamb sticker', 'That is in the door frame.'], ['The emissions sticker', 'That is under the hood.'], ['A parking permit', 'A permit doesn’t have 17 characters.']]],
+    ['A windshield corner sticker says “Next service: 48,500 mi.” Which is it?', 'None of these: an oil change reminder', 'It is not a door sticker, an emissions sticker, or a VIN. It is a reminder from the last oil change.',
+      [['The door jamb sticker', 'The door sticker is in the door frame and shows tires, GVWR, and build date.'], ['The emissions sticker', 'That one is under the hood and shows engine facts.'], ['The VIN, seen through the windshield corner', 'A VIN has 17 characters, not a mileage.']]],
+    ['Which federal agency made the 17-character VIN the rule for 1981 cars?', 'NHTSA', 'NHTSA (National Highway Traffic Safety Administration) sets federal car-safety rules, including the VIN.',
+      [['OSHA', 'OSHA makes rules for worker safety, not cars.'], ['EPA', 'The EPA handles pollution, not VINs.'], ['SAE', 'SAE is a group of engineers that rates oil. It doesn’t make laws.']]],
+    ['To fight theft, many cars have the VIN marked on big parts. Which part is NOT marked?', 'The wheels (rims)', 'Engines, transmissions, and body panels get marked. Wheels don’t. For your class: your teacher ties this rule to 1994. On a real car: NHTSA’s Theft Prevention Standard began with some 1987 models, the ones stolen most often.',
+      [['The engine', 'The engine is one of the main marked parts.'], ['The transmission', 'The transmission is marked too.'], ['The doors and fenders', 'Body panels like these are marked.']]],
+    ['Under the hood you see a flat, ribbed rubber belt looping around several pulleys. What is it?', 'The drive (accessory) belt', 'It turns the alternator, water pump, and A/C. A worn one squeals.',
+      [['A coolant hose', 'Coolant hoses are thick, round tubes that carry coolant to the radiator.'], ['A battery cable', 'Battery cables are wires with clamps on the battery posts.'], ['The timing belt you check every week', 'A timing belt is usually hidden behind a cover, not out in the open.']]],
+    ['Thick, round rubber tubes run from the engine to the radiator. What are they?', 'Coolant (radiator) hoses', 'They carry coolant between the engine and the radiator. A burst one makes the engine overheat.',
+      [['Drive belts', 'Belts are flat and loop around pulleys.'], ['Brake hoses for the front wheels', 'Brake hoses are thin and sit at the wheels.'], ['Windshield washer lines', 'Washer lines are thin tubes that go to the wipers.']]],
+    ['Ethylene glycol is the main ingredient in which fluid?', 'Antifreeze (engine coolant)', 'Most antifreeze is ethylene glycol. Dex-Cool is a kind of coolant too.',
+      [['Windshield washer fluid', 'Washer fluid is mostly water plus a little alcohol and soap.'], ['Engine oil', 'Oil is made from petroleum or is synthetic.'], ['Automatic transmission fluid (ATF)', 'ATF is a red oil, not antifreeze.']]]
   ]
 });
 
@@ -323,8 +361,9 @@ CC.units.push({
       '<b>Oil pump</b>: pushes the oil through the engine under pressure.',
       '<b>Oil filter</b>: traps dirt. If it clogs, a bypass valve lets oil through anyway so the engine never starves. Change it with every oil change.',
       '<b>Passages (galleries)</b>: carry oil to the moving parts, then it drains back to the pan.',
-      'Path: <b>pan → pickup → pump → filter → passages → back to the pan</b>.',
-      '<b>Dipstick</b>: to check the level. <b>Fill cap</b>: on top of the engine, where you add oil.'
+      'Your class calls all those passages together the <b>distribution system</b>: they send oil under pressure to the moving parts and let it drain back to the pan.',
+      'Path: <b>pan → pickup → pump → filter → passages → back to the pan</b>. Watch for a test sentence that puts these in the wrong order (like the filter before the pump). Then it is false.',
+      '<b>Dipstick</b>: to check the level. <b>Fill cap</b>: on top of the engine, where you add oil. (A <b>funnel</b> is a tool you pour with, not part of the oiling system.)'
     ]],
     ['Checking the oil', [
       'Park on level ground. Engine off; wait a few minutes.',
@@ -335,7 +374,10 @@ CC.units.push({
       '<b>SAE</b> = Society of Automotive Engineers. It rates oil for <b>viscosity</b>.',
       '<b>Viscosity = resistance to flow</b> (how thick). <b>Higher number = thicker</b> = flows slower.',
       'Thin oil flows fast when cold but protects less when hot. Thick oil protects when hot but barely flows when cold.',
-      '<b>Multigrade</b> oil does both. In <b>10W-30</b>: <b>W = winter</b>. It flows like a 10 when cold and protects like a 30 when the engine is hot.',
+      '<b>Multigrade</b> oil does both. In <b>10W-30</b>: <b>W = winter</b> (not weather, not weight). It flows like a 10 when cold and protects like a 30 when the engine is hot.',
+      '<b>All oil gets thinner as it gets hotter.</b> A 5W-30 is <b>thicker at 32°F</b> than at 150°F. The “30” doesn’t mean it thickens when hot. It means it thins out <b>less</b> than a plain 5 oil would, so it still protects like a 30 at running temperature.',
+      '<b>Thinner oil</b>: <b>easier</b> cold starts, <b>better</b> protection on a cold start (it reaches the parts sooner), and <b>better</b> gas mileage. <b>Thicker oil</b>: better protection when hot, and it helps seal and keep oil pressure up in old, worn engines.',
+      'At the same temperature, a lower number flows faster: a 20 flows faster than a 40.',
       '<i>Your slides say 0W-20 “flows like a 5 cold and a 30 hot.” Those numbers are mixed up: 0W-20 acts like a 0 cold and a 20 hot. Just read the two numbers.</i>',
       'Use what the <b>owner’s manual</b> says (it’s also often printed on the oil fill cap).'
     ]],
@@ -355,14 +397,22 @@ CC.units.push({
     ]],
     ['How often', [
       'Old carbureted cars: about every 3,000 miles.',
-      'Fuel-injected: makers say around 5,000–7,500; your teacher recommends about <b>4,000</b>.',
+      '<b>For your class:</b> your teacher says a modern, fuel-injected engine needs a change every <b>3,000–5,000 miles</b> (about <b>4,000</b>). <b>On a real car:</b> many owner’s manuals say 5,000–7,500 miles, or to follow the car’s oil-life monitor.',
       '<b>Severe driving</b> means change it sooner: short trips, lots of idling, dusty roads, towing.'
     ]],
+    ['Why change it yourself', [
+      'Your teacher’s reasons: quick-lube workers don’t need a mechanic’s license, they are paid to work fast, and doing it yourself gives you a look under your car every few months.',
+      'It is easy, it saves money over time, and it lets you keep an eye on the rest of the car.'
+    ]],
     ['Changing the oil (the order)', [
-      'Warm the engine a little, then shut it off. Lift the car safely.',
+      'Start with a cold engine and run it a few minutes so the oil is <b>barely warm</b>, then shut it off. Lift the car safely.',
       'Drain pan under the plug, remove the <b>drain plug</b>, let it drain.',
-      'Put the plug back (new washer), snug it to spec.',
-      'Remove the old <b>filter</b> with a filter wrench. Rub clean oil on the new filter’s rubber gasket, screw it on by hand.',
+      '<b>Drain plug trick:</b> as you turn the last threads, push the plug in toward the pan. When it clears the last thread, the oil wants to shove it out and spray you. Then pull it away fast with a sideways “J” swipe so the oil misses your arm.',
+      'Put the plug back (new washer). <b>For your class:</b> good and snug (your teacher calls it “about half a grunt”). <b>On a real car:</b> the service manual gives a torque number. Too tight strips the oil pan threads.',
+      'Remove the old <b>filter</b> with a filter wrench. Stuck? Get a better grip with a rubber glove or a towel, or use a <b>strap wrench</b> or big <b>channel-lock pliers</b>.',
+      'Before the new filter goes on: the old gasket came off with the old filter (not stuck on the engine), the threads match, and the new gasket is oiled.',
+      'Spin the new filter on by hand until the gasket just touches, then about <b>1/2 to 3/4 turn more</b>. (Follow the turns printed on the filter box.)',
+      '<b>Old filter:</b> <b>For your class:</b> in the lab, take any old drained filters out of the drain pan and throw them away, then set yours in the pan to drain. <b>On a real car:</b> the EPA says drained used oil filters can be recycled for their steel.',
       'Lower the car, add the right amount and type of oil through the <b>fill cap</b>.',
       'Start it, check for leaks, shut it off, check the dipstick. Reset the oil light / put on the reminder sticker. Recycle the old oil.'
     ]]
@@ -386,7 +436,12 @@ CC.units.push({
     ['Oil job 3: Cool', 'Carries heat away from parts the coolant can’t reach.'],
     ['Oil job 4: Clean', 'Carries dirt to the filter.'],
     ['Oil job 5: Seal', 'Fills the gap between the piston rings and the cylinder.'],
-    ['Oil job 6: Protect', 'Guards against rust and corrosion inside the engine.']
+    ['Oil job 6: Protect', 'Guards against rust and corrosion inside the engine.'],
+    ['Hot oil', 'All oil gets thinner as it heats. Multigrade just thins less.'],
+    ['Thinner oil', 'Easier cold starts, better cold-start protection, better gas mileage.'],
+    ['Thicker oil', 'Better hot protection; seals and keeps pressure up in worn engines.'],
+    ['Distribution system', 'All the passages that carry oil to the parts and back to the pan.'],
+    ['Stuck oil filter', 'Rubber glove or towel, strap wrench, or big channel-lock pliers.']
   ],
   quiz: [
     ['What does viscosity mean?', 'Resistance to flow', 'Viscosity is how thick a liquid is, how hard it is for it to flow.',
@@ -456,7 +511,49 @@ CC.units.push({
     ['In an API rating like SP, what does the second letter tell you?', 'The version of the standard', 'The second letter is the version. Later letters are newer.',
       [['How thick the oil is', 'Thickness is the SAE number, like 5W-30.'], ['Whether it’s synthetic or regular oil', 'API letters don’t say synthetic or not.'], ['Which brand made it', 'Brands aren’t shown in the API rating.']]],
     ['Which API gasoline rating is newer: SN or SP?', 'SP, because P comes later', 'Later second letters are newer, and they usually work in older engines too.',
-      [['SN, because N comes first', 'Earlier letters are older versions.'], ['They are the same rating', 'The second letter is the version, so they differ.'], ['Neither; both are for diesel', 'S means spark: gasoline engines. C is diesel.']]]
+      [['SN, because N comes first', 'Earlier letters are older versions.'], ['They are the same rating', 'The second letter is the version, so they differ.'], ['Neither; both are for diesel', 'S means spark: gasoline engines. C is diesel.']]],
+    ['The old oil filter is stuck and your hand keeps slipping. What can help?', 'A rubber glove, a strap wrench, or big pliers', 'Any of these work: a glove or towel for grip, or a strap wrench or big channel-lock pliers for more force.',
+      [['A torque wrench set to 100 foot-pounds of torque', 'A torque wrench tightens bolts to a number. It can’t grip a round filter.'], ['A hammer and a few hard taps', 'Hammering can dent the filter base and won’t turn it.'], ['Spray it with brake cleaner first', 'Brake cleaner doesn’t loosen a filter.']]],
+    ['What is a strap wrench good for during an oil change?', 'Gripping a stuck, round oil filter', 'The strap wraps around the filter and pulls tight as you turn.',
+      [['Tightening the drain plug to spec', 'A wrench or socket does that.'], ['Measuring how much oil drained out', 'The drain pan and the dipstick do that.'], ['Holding the drain pan steady', 'The pan sits on the floor or a stand.']]],
+    ['As 5W-30 warms up from a cold morning to a hot engine, it…', 'Gets thinner, like every oil does', 'All oil thins as it heats. A multigrade just thins out less than a plain 5 would.',
+      [['Gets thicker, since 30 is bigger than 5', 'A very common mix-up. The 30 is how it compares when hot; it is still thinner than it was cold.'], ['Stays exactly the same thickness', 'Heat always thins oil.'], ['Turns into a 5W-20 oil', 'The grade doesn’t change. Only the thickness does.']]],
+    ['Is 5W-30 thicker on a 32°F morning or in a 150°F engine?', 'At 32°F: cold oil is thicker', 'Cold oil is always thicker than the same oil when hot.',
+      [['At 150°F, because 30 is the hot number', 'The 30 compares it with other oils when hot. It is still thinner hot than cold.'], ['The same at both; that’s what multigrade means', 'Multigrade means it thins less, not that it never thins.'], ['It depends on the brand', 'Every oil is thicker when cold.']]],
+    ['What does a multigrade oil really do as it heats up?', 'It thins out less than a single-grade oil', 'That is the whole point of viscosity index improvers: the oil still thins, just not as much.',
+      [['It gets thicker to protect better', 'No oil gets thicker as it heats.'], ['It stops flowing until the engine cools back down', 'Hot oil flows more easily, not less.'], ['It changes into a single-grade oil', 'It stays the same oil the whole time.']]],
+    ['What does SAE stand for?', 'Society of Automotive Engineers', 'SAE is a group of engineers. On oil, SAE numbers (like 5W-30) are viscosity grades.',
+      [['Safety Agency for Engines', 'Not a real group. The S is for Society.'], ['Standard Auto Equipment', 'Not a real group. SAE is a society of engineers.'], ['Service and Safety Association of Engines', 'Not a real group. A is Automotive, E is Engineers.']]],
+    ['Which group sets the viscosity numbers like 10W-30?', 'SAE, the Society of Automotive Engineers', 'SAE grades how thick oil is. API sets the service rating (like SP).',
+      [['API, the American Petroleum Institute', 'API gives the service rating, like SP, not the thickness.'], ['EPA, the Environmental Protection Agency', 'The EPA handles pollution and waste.'], ['OSHA, the job-safety agency', 'OSHA makes worker safety rules.']]],
+    ['Compared with a thicker oil, a thinner oil gives you…', 'Easier cold starts and better gas mileage', 'Thin oil flows fast when cold, so it is easier to crank and wastes less energy.',
+      [['Harder cold starts and worse mileage', 'Backward. Thin oil starts easier and saves fuel.'], ['More protection in a hot, worn-out, high-mileage engine', 'That is what thicker oil is good at.'], ['Higher oil pressure in an old engine', 'Thicker oil helps keep pressure up in worn engines.']]],
+    ['Why do carmakers often pick a thin oil like 0W-20?', 'It flows fast on cold starts and saves fuel', 'Thin oil reaches the parts sooner on a cold start and takes less energy to pump.',
+      [['It seals old, worn engines better', 'Thicker oil does that.'], ['It keeps oil pressure up in a tired, high-mileage engine', 'Thicker oil does that.'], ['It never needs to be changed', 'Every oil needs changing.']]],
+    ['Which are strengths of a thicker oil?', 'Hot protection and sealing worn engines', 'Thicker oil holds up when hot and helps old engines keep their seal and oil pressure.',
+      [['Easier starts on cold mornings', 'That is thin oil.'], ['Better gas mileage', 'That is thin oil.'], ['Faster flow to the moving parts right at start-up', 'That is thin oil too.']]],
+    ['What does your class call all the passages that carry oil under pressure to the parts and back to the pan?', 'The distribution system', 'The passages (galleries) together are the distribution system.',
+      [['The pickup tube and its screen', 'The pickup only pulls oil up from the pan.'], ['The oil pan', 'The pan holds the oil at the bottom.'], ['The dipstick tube', 'That is only for checking the level.']]],
+    ['Which item is a tool you use, not a part of the engine’s oiling system?', 'A funnel', 'You pour oil through a funnel. The pan, pickup, pump, filter, and passages are the oiling system.',
+      [['The oil pump', 'The pump pushes oil through the engine.'], ['The pickup tube', 'It pulls oil from the pan to the pump.'], ['The oil pan', 'It holds the oil.']]],
+    ['A sentence says oil goes: pan, filter, pump, pickup, passages. Is that right?', 'No: pickup and pump come before the filter', 'The real path is pan → pickup → pump → filter → passages → back to the pan.',
+      [['Yes, that is the right order', 'The filter is after the pump, and the pickup is before it.'], ['Yes, because the filter always has to come first', 'The pump has to push oil through the filter.'], ['No: oil skips the filter', 'Oil goes through the filter every trip (the bypass is only for a clog).']]],
+    ['As the drain plug comes off its last thread, what should you expect?', 'The oil pushes it out in a hot rush', 'The weight of the oil shoves the plug out the moment it clears the threads.',
+      [['A few seconds of nothing, then a trickle', 'Oil comes out right away and fast.'], ['A bleeder valve must open first', 'There is no bleeder valve on an oil pan.'], ['Air gets sucked into the pan', 'Oil pours out; nothing gets sucked in.']]],
+    ['How do you keep oil from running down your arm as the plug comes out?', 'Hold it in, then pull it away fast to the side', 'Push in on the last threads, then a quick sideways “J” swipe gets your hand out of the stream.',
+      [['Spin it off fast with the impact gun so it’s quick', 'The plug can fly into the pan and oil sprays.'], ['Take the filter off first', 'The pan still drains just as hard.'], ['Pull it straight down slowly', 'Slow and straight puts your arm right in the stream.']]],
+    ['How tight should the drain plug go back in?', 'Good and snug, not cranked down', 'For your class: snug, “about half a grunt.” On a real car: the service manual gives a torque number. Too tight strips the pan threads.',
+      [['As tight as the wrench can go', 'That can strip the soft oil pan threads.'], ['Finger tight only', 'It could leak or fall out.'], ['Tighten it fully, then back it off a full turn', 'Backed off, it will leak.']]],
+    ['After the new filter’s gasket touches the engine, how much more do you turn it?', 'About 1/2 to 3/4 turn, by hand', 'Hand tight plus a little more seals it, and it will still come off next time. Follow the filter box.',
+      [['Crank it down hard with a filter wrench', 'That crushes the gasket and makes it hard to remove.'], ['Three full turns', 'Far too tight.'], ['None; just touching is enough', 'It needs a little more to seal.']]],
+    ['Before you spin on a new oil filter, what must you check?', 'The old gasket isn’t stuck on the engine', 'Two gaskets stacked together leak badly. Also check that the threads match and oil the new gasket.',
+      [['The new filter is the same color as the old one', 'Color doesn’t matter. Fit does.'], ['The engine is running', 'The engine is off for an oil change.'], ['The drain plug is still out', 'Put the plug back before you add oil.']]],
+    ['For your class, how often should a modern fuel-injected engine get an oil change?', 'About every 3,000–5,000 miles', 'For your class: your teacher says 3,000–5,000 miles. On a real car: many owner’s manuals say 5,000–7,500, or follow the oil-life monitor.',
+      [['Every 15,000–20,000 miles', 'Much longer than any class or manual number.'], ['Only when the oil light comes on', 'The oil pressure light means stop now, not change soon.'], ['Every two years, no matter the miles', 'Miles and driving matter most.']]],
+    ['During an oil change, what happens to the old filter first?', 'It drains in the drain pan', 'For your class: set it in the drain pan to drain (clear out any old drained filters first). On a real car: the EPA says drained filters can be recycled.',
+      [['It goes in the trash still full of oil', 'Drain it first. Oil doesn’t go in the trash.'], ['It gets poured out on the gravel', 'Never dump oil on the ground.'], ['It goes back on the car', 'Always put on a new filter.']]],
+    ['Which is one of your teacher’s reasons to change your own oil?', 'You get a regular look under your car', 'Doing it yourself lets you spot leaks and worn parts every few months.',
+      [['Your own oil change makes the oil last twice as long', 'The oil lasts the same either way.'], ['Shops aren’t allowed to change oil', 'Shops change oil all the time.'], ['Oil from a shop is fake', 'Shop oil is real oil.']]]
   ]
 });
 
@@ -488,6 +585,7 @@ CC.units.push({
       '<b>No crank</b> (clicks or nothing): dead battery, loose/corroded battery cables, or a bad starter.',
       '<b>Cranks but won’t start</b>: usually no fuel or no spark (sometimes air, compression, or the anti-theft system).',
       'Battery trouble is often bad connections, corrosion, or age.',
+      'A loose battery clamp can stop a car from cranking. Clean the post and clamp and tighten the clamp. Keep a few basic tools in your kit for this.',
       'A bad starter can sometimes be tapped with something hard to get one more start. <i>(Your slides say to hit the relay; the usual trick is tapping the starter.)</i>'
     ]],
     ['Jump-starting', [
@@ -495,6 +593,7 @@ CC.units.push({
       'Both cars off. Make sure the cables don’t touch each other.',
       '<b>1</b> Red (+) on the <b>dead</b> battery’s +. <b>2</b> Red (+) on the <b>good</b> battery’s +. <b>3</b> Black (−) on the <b>good</b> battery’s −. <b>4</b> Black on <b>bare metal / the engine block</b> of the dead car, away from the battery.',
       'The last clamp sparks. Keeping it away from the battery keeps the spark away from hydrogen gas.',
+      'Your class may call that bare metal a <b>chassis ground</b> and say it should be at least <b>18 inches</b> from the battery.',
       'Start the good car, let it run a few minutes, then start the dead car. Remove the clamps in the <b>reverse</b> order.',
       'Never jump a battery that is cracked, leaking or frozen.'
     ]],
@@ -502,11 +601,15 @@ CC.units.push({
       'Get far off the road on flat ground. Hazards on. Parking brake on. Block a wheel.',
       'Loosen the lug nuts a little <b>while the tire is still on the ground</b>.',
       'Jack at the car’s <b>lift point</b>. A jack stand (or slide the spare under the frame as a backup) in case the jack slips.',
+      'No jack stand at the roadside? The spare tire or a solid block of wood slid under the frame is a backup if the jack slips. Never put any part of your body under a car held up only by a jack.',
+      'Lifting at the wrong spot damages the car. The parts hurt most often: <b>rocker panels</b>, the <b>exhaust</b>, and <b>tires or body panels</b>.',
       'Swap the tire, start the nuts by hand, lower it, then tighten in a <b>star pattern</b>.',
       'Don’t use “fix-a-flat” spray in tires with TPMS sensors; it can ruin them.',
       'Stuck in snow: kitty litter, sand or salt under the drive wheels for traction.'
     ]],
     ['Other roadside problems', [
+      '<b>For your class:</b> the three most common roadside problems are a <b>tire blowout</b>, an <b>overheated engine</b>, and <b>running out of gas</b>. <b>On a real car:</b> AAA says its most common roadside calls are dead batteries, flat tires, and lockouts.',
+      '<b>Brake light bulb:</b> get to the back of the light, twist the bulb socket to unlock it, pull the old bulb straight out, and push in the new one. <b>For your class:</b> your teacher says you rotate the housing about a half turn. <b>On a real car:</b> most bulb sockets unlock with about a quarter turn; the owner’s manual shows how.',
       '<b>Overheating</b>: pull over, A/C off, heat on full to pull heat from the engine, don’t open the radiator cap. Causes: burst hose, bad water pump, head gasket, leaky radiator.',
       'Locked out: call for help; don’t break a window.',
       '<b>Shaking</b>: tires out of balance, broken belts inside a tire, worn suspension, engine misfire.',
@@ -575,6 +678,16 @@ CC.units.push({
     ['A floor jack should go…', 'Under the car’s lift point', 'Lift points are built to hold the weight.',
       [['Under the bumper', 'Bumpers can break.'], ['Under the oil pan', 'You could crack it.'], ['Anywhere flat under the car', 'Not every flat spot is strong.']]],
     ['The car is stuck on ice. What can help the tires grip?', 'Kitty litter or sand under the drive wheels', 'It gives the tires something to bite.',
-      [['Spinning the tires faster to melt the ice away', 'That polishes the ice and digs you in deeper.'], ['Letting all the air out', 'Too much; you’ll damage the tire.'], ['Pouring warm water around the tires', 'The water just freezes into more ice.']]]
+      [['Spinning the tires faster to melt the ice away', 'That polishes the ice and digs you in deeper.'], ['Letting all the air out', 'Too much; you’ll damage the tire.'], ['Pouring warm water around the tires', 'The water just freezes into more ice.']]],
+    ['Lifting a car at the wrong spot can damage which parts?', 'Rocker panels, the exhaust, and body panels', 'Those hang low and aren’t built to hold the car’s weight. Tires can get damaged too.',
+      [['Only the windshield, the mirrors, and the roof', 'Those are up high, away from the jack.'], ['Only the gas cap', 'The gas cap isn’t near the lift points.'], ['The radio and the seats', 'Those are inside the car.']]],
+    ['For your class, which are the three most common roadside problems?', 'A blowout, overheating, and no gas', 'For your class: tire blowout, overheated engine, and out of gas. On a real car: AAA says its most common calls are dead batteries, flat tires, and lockouts.',
+      [['Bad wipers, a loose mirror, and a squeak', 'Annoying, but they don’t strand you.'], ['A stuck window, loud muffler, and dim light', 'These rarely stop a car on the road.'], ['A worn seat, a dirty dash, and old mats', 'None of these stop the car.']]],
+    ['No jack stand at the roadside. What can you slide under the frame as a backup?', 'The spare tire or a solid block of wood', 'They can catch the car if the jack slips. Still, never put any part of your body under it.',
+      [['A second jack stacked on top of the first one', 'Stacking jacks is very unstable.'], ['A cinder block', 'Cinder blocks can crack and crumble under weight.'], ['Your foot, to feel if it moves', 'Never put any part of your body under a car on a jack.']]],
+    ['Your car won’t crank, and a battery clamp wiggles on its post. What is the fix?', 'Clean the post and tighten the clamp', 'A loose or dirty clamp can’t carry enough power to the starter.',
+      [['Replace the alternator and the starter', 'They aren’t the problem. The loose clamp is.'], ['Add engine oil', 'Oil has nothing to do with cranking power.'], ['Pour water over the battery', 'Water won’t fix a loose clamp, and it can cause a short.']]],
+    ['How does a brake light bulb usually come out?', 'Twist the socket to unlock it, then pull', 'For your class: your teacher says rotate the housing about a half turn. On a real car: most sockets unlock with about a quarter turn; check the owner’s manual.',
+      [['Cut the wires and splice in a new one', 'Bulbs plug in. No cutting.'], ['Unbolt the whole rear bumper', 'You reach the bulb from the trunk or by removing the light.'], ['Pry it out of the socket with a screwdriver', 'That can break the bulb and the socket.']]]
   ]
 });
