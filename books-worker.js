@@ -38,8 +38,8 @@ const tags = (v, n) => (Array.isArray(v) ? v : []).map(x => str(x, 24).replace(/
 function cleanBook(b) {
   const out = { id: str(b.id, 80).toLowerCase().replace(/[^a-z0-9-]/g, ''), t: str(b.t, 200).trim(), a: str(b.a, 200).trim(), nf: !!b.nf, gn: !!b.gn, es: !!b.es,
     g: tags(b.g, 6), i: tags(b.i, 8), feel: ['light', 'emotional', 'intense'].includes(b.feel) ? b.feel : 'light', p: Math.max(0, Math.min(5000, parseInt(b.p, 10) || 0)), s: !!b.s,
-    call: str(b.call, 60).trim(), sum: str(b.sum, 1200), sumEs: str(b.sumEs, 1200), cn: str(b.cn, 200), img: '', isbn: str(b.isbn, 20).replace(/[^0-9Xx]/g, ''), pick: !!b.pick, hide: !!b.hide,
-    lvl: ['easy', 'mid', 'hard'].includes(b.lvl) ? b.lvl : 'mid', teen: !!b.teen, pics: !!b.pics, buzz: !!b.buzz, screen: !!b.screen, hook: !!b.hook,      // facts for the honest questions (reading level, about teens, pictures, everyone's talking about it, movie/show, hooks you fast)
+    call: str(b.call, 60).trim(), sum: str(b.sum, 1200), sumEs: str(b.sumEs, 1200), cn: str(b.cn, 200), cnEs: str(b.cnEs, 200), img: '', isbn: str(b.isbn, 20).replace(/[^0-9Xx]/g, ''), pick: !!b.pick, hide: !!b.hide,
+    lvl: ['easy', 'mid', 'hard'].includes(b.lvl) ? b.lvl : 'mid', teen: !!b.teen, pics: !!b.pics, buzz: !!b.buzz, screen: !!b.screen, hook: !!b.hook, chk: !!b.chk,      // facts for the honest questions (reading level, about teens, pictures, everyone's talking about it, movie/show, hooks you fast)
     own: (Array.isArray(b.own) ? b.own : []).map(c => str(c, 30).trim()).filter(Boolean).slice(0, 4) };      // own = which campuses have a copy (from a catalog import); empty = not known
   const img = str(b.img, 400); if (/^(https:\/\/|covers\/)[^\s"'<>]+$/.test(img)) out.img = img;
   return out.id && out.t ? out : null;
@@ -49,6 +49,12 @@ function cleanSettings(s) {
   if (Array.isArray(s.campuses)) out.campuses = s.campuses.map(c => str(c, 30).trim()).filter(Boolean).slice(0, 4);
   if (s.travelNote != null) out.travelNote = str(s.travelNote, 400);
   if (s.idleSeconds != null) out.idleSeconds = Math.max(30, Math.min(600, parseInt(s.idleSeconds, 10) || 75));
+  if (Array.isArray(s.assignments)) out.assignments = s.assignments.slice(0, 40).map(a => {      // class assignment rules (kiosk: "I have to read one for class")
+    a = a || {}; const n = v => Math.max(0, Math.min(5000, parseInt(v, 10) || 0));
+    return { id: str(a.id, 40).replace(/[^a-z0-9-]/g, '') || ('a' + Math.random().toString(36).slice(2, 8)), name: str(a.name, 80).trim(), note: str(a.note, 300).trim(),
+      fic: a.fic !== false, nf: !!a.nf, gn: !!a.gn, es: !!a.es, minP: n(a.minP), maxP: n(a.maxP), genres: tags(a.genres, 19),
+      until: /^\d{4}-\d{2}-\d{2}$/.test(a.until || '') ? a.until : '' };
+  }).filter(a => a.name);
   if (s.lovedMin != null) out.lovedMin = Math.max(1, Math.min(100, parseInt(s.lovedMin, 10) || 5));
   if (s.sections && typeof s.sections === 'object') { out.sections = {}; Object.keys(s.sections).slice(0, 20).forEach(k => { out.sections[str(k, 10).replace(/[^A-Z]/g, '')] = str(s.sections[k], 200); }); }
   return out;
@@ -65,7 +71,7 @@ async function addEvent(req, env) {
   bump(st.campus, str(e.campus, 30)); bump(st.kind, str(e.kind, 20).replace(/[^a-z]/g, ''));
   tags(e.genres, 6).forEach(g => bump(st.genres, g)); tags(e.interests, 25).forEach(i => bump(st.interests, i));
   bump(st.feel, str(e.feel, 12).replace(/[^a-z]/g, '')); bump(st.len, str(e.len, 12).replace(/[^a-z]/g, '')); bump(st.series, str(e.series, 12).replace(/[^a-z]/g, ''));
-  st.reader = st.reader || {}; st.wants = st.wants || {}; bump(st.reader, str(e.reader, 12).replace(/[^a-z]/g, '')); tags(e.wants, 10).forEach(w => bump(st.wants, w));
+  st.reader = st.reader || {}; st.wants = st.wants || {}; bump(st.reader, str(e.reader, 12).replace(/[^a-z]/g, '')); tags(e.wants, 10).forEach(w => bump(st.wants, w)); st.assign = st.assign || {}; bump(st.assign, str(e.assign, 40).replace(/[^a-z0-9-]/g, ''));
   ids(e.shown).forEach(b => bump(st.shown, b)); ids(e.picked).forEach(b => bump(st.picked, b)); ids(e.wantedOut).forEach(b => bump(st.wanted, b));
   bump(st.days, new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(new Date()));
   await env.LOCKS.put(key, JSON.stringify(st), { expirationTtl: 3 * 365 * 86400 });

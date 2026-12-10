@@ -15,7 +15,9 @@ button{cursor:pointer}
 header{background:var(--accent);color:#fff;padding:10px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
 header h1{margin:0;font-size:22px}
 nav{display:flex;gap:4px;margin-left:12px}
-nav button{background:transparent;border:0;color:#e3f0ec;padding:8px 14px;border-radius:99px;font-weight:700}
+nav button{background:transparent;border:0;color:#e3f0ec;padding:8px 14px;border-radius:99px;font-weight:700;white-space:nowrap}
+nav{flex-wrap:wrap}
+@media (max-width:1100px){nav{order:3;width:100%;margin-left:0}}
 nav button.on{background:#fff;color:var(--accent)}
 header .right{margin-left:auto;display:flex;gap:8px;align-items:center}
 #saveState{font-size:14px;color:#d6ece5}
@@ -88,13 +90,21 @@ table.imp td,table.imp th{border-bottom:1px solid var(--line);padding:5px 6px;te
 .secs button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:5px 12px;font-size:14px}
 .secs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .secs button.done::after{content:' ✓'}
+.qc{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.qc.ok{background:#f1f8f4;border-color:#bfe0cf}
+.qc .ctl{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;align-items:center}
+.qc .ctl button{border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:3px 8px;font-size:13px;font-weight:700}
+.qc .ctl button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.qc .ctl .sep{width:8px}
+.qc .ctl button.okb.on{background:#1f7a3a;border-color:#1f7a3a}
+.asg{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 12px;background:#fff}
 @media (max-width:760px){.grid2,.two,.three{grid-template-columns:1fr}.bar{grid-template-columns:110px 1fr 36px}}
 </style>
 </head>
 <body>
 <header>
   <h1>📚 Book Finder · Librarian</h1>
-  <nav id="nav" hidden><button data-tab="books" class="on">Books</button><button data-tab="stats">What students tap</button><button data-tab="import">Import</button><button data-tab="maps">Shelf maps</button><button data-tab="settings">Settings</button></nav>
+  <nav id="nav" hidden><button data-tab="books" class="on">Books</button><button data-tab="stats">What students tap</button><button data-tab="check">Quick check</button><button data-tab="assign">Assignments</button><button data-tab="import">Import</button><button data-tab="maps">Shelf maps</button><button data-tab="settings">Settings</button></nav>
   <div class="right" id="hdrRight" hidden><span id="saveState"></span><button class="b gold" id="saveBtn" disabled>Save changes</button><button class="b" id="outBtn">Sign out</button></div>
 </header>
 <main id="main"><p>Loading…</p></main>
@@ -149,7 +159,7 @@ document.getElementById('saveBtn').onclick=function(){
 };
 document.getElementById('nav').onclick=function(e){var t=e.target.closest('[data-tab]');if(!t)return;TAB=t.dataset.tab;[].forEach.call(this.children,function(b){b.classList.toggle('on',b===t);});closeEd();draw();};
 
-function draw(){ if(TAB==='books') drawBooks(); else if(TAB==='stats') drawStats(); else if(TAB==='import') drawImport(); else if(TAB==='maps') drawMaps(); else drawSettings(); }
+function draw(){ if(TAB==='books') drawBooks(); else if(TAB==='stats') drawStats(); else if(TAB==='import') drawImport(); else if(TAB==='check') drawCheck(); else if(TAB==='assign') drawAssign(); else if(TAB==='maps') drawMaps(); else drawSettings(); }
 
 // ---------------- books ----------------
 var FILTERS=[['all','All'],['pick','⭐ Staff picks'],['hide','Hidden'],['nocover','No cover'],['es','Spanish'],['gn','Graphic'],['nf','Nonfiction'],['cn','Has heads-up'],['easy','🧩 Easy to read'],['buzz','🔥 Talked about']];
@@ -267,6 +277,56 @@ function drawStats(){
       (vk.length?'<table class="imp"><tr><th>Book</th><th>👍</th><th>👎</th><th></th></tr>'+vk.slice(0,40).map(function(k){var u=V[k][0],dn=V[k][1],lv=u>=min&&u/(u+dn)>=.75;return '<tr><td>'+esc(bookName(k))+'</td><td>'+u+'</td><td>'+dn+'</td><td>'+(lv?'<span class="tag">💚 Loved</span>':'')+'</td></tr>';}).join('')+'</table>':'<p class="lead">No thumbs yet.</p>')+'</div>');
     document.getElementById('mon').onchange=function(){MONTH=this.value;drawStats();};
   }).catch(function(e){main.innerHTML='<div class="card">'+esc(e.message)+'</div>';});
+}
+
+// ---------------- quick check: the facts behind the honest questions, one row per book ----------------
+var QC={kind:'all', only:false};
+var QC_FACTS=[['teen','🧑‍🤝‍🧑','About teens'],['pics','🖼️','Has pictures'],['buzz','🔥','Everyone\'s talking about it'],['screen','🎬','Movie or show'],['hook','⚡','Hooks you fast']];
+function drawCheck(){
+  var kinds=[['all','All'],['fic','Stories'],['nf','Real life'],['gn','Graphic & manga'],['es','Spanish']];
+  var st=function(b){return b.es?'es':b.gn?'gn':b.nf?'nf':'fic';};
+  var list=DB.books.filter(function(b){return (QC.kind==='all'||st(b)===QC.kind)&&(!QC.only||!b.chk);}).sort(function(a,b){return a.t.localeCompare(b.t);});
+  var done=DB.books.filter(function(b){return b.chk;}).length;
+  main.innerHTML='<div class="card"><h2>Quick check</h2><p class="lead">These facts power the honest questions ("Easy to read", "It has pictures", "Everyone\'s talking about it"…). They were filled in as a best guess. Tap to fix anything that\'s wrong, then tap <b>✓ Looks right</b>. '+done+' of '+DB.books.length+' checked. Press <b>Save changes</b> when you stop.</p>'+
+    '<p class="lead">Hover or long-press a button to see what it means: '+QC_FACTS.map(function(f){return f[1]+' '+f[2];}).join(' · ')+'.</p>'+
+    '<div class="tools filters">'+kinds.map(function(k){return '<button data-k="'+k[0]+'" class="'+(QC.kind===k[0]?'on':'')+'">'+k[1]+'</button>';}).join('')+'<button data-only="1" class="'+(QC.only?'on':'')+'">Not checked yet</button></div>'+
+    '<div class="list">'+list.map(function(b){
+      return '<div class="qc'+(b.chk?' ok':'')+'" data-id="'+esc(b.id)+'">'+thumb(b)+'<div><b>'+esc(b.t)+'</b><small> '+esc(b.a)+' · about '+(b.p||'?')+' pages</small></div><div class="ctl">'+
+        [['easy','Easy'],['mid','Typical'],['hard','Challenging']].map(function(l){return '<button data-lvl="'+l[0]+'" class="'+((b.lvl||'mid')===l[0]?'on':'')+'">'+l[1]+'</button>';}).join('')+'<span class="sep"></span>'+
+        QC_FACTS.map(function(f){return '<button data-f="'+f[0]+'" title="'+esc(f[2])+'" class="'+(b[f[0]]?'on':'')+'">'+f[1]+'</button>';}).join('')+'<span class="sep"></span>'+
+        '<button class="okb'+(b.chk?' on':'')+'" data-ok="1">✓ Looks right</button></div></div>';
+    }).join('')+'</div></div>';
+  main.querySelector('.filters').onclick=function(e){var t=e.target.closest('button');if(!t)return;if(t.dataset.only)QC.only=!QC.only;else QC.kind=t.dataset.k;drawCheck();};
+  main.querySelector('.list').onclick=function(e){var t=e.target.closest('button');if(!t)return;var row=t.closest('.qc'),b=DB.books.filter(function(x){return x.id===row.dataset.id;})[0];if(!b)return;
+    if(t.dataset.lvl)b.lvl=t.dataset.lvl; else if(t.dataset.f)b[t.dataset.f]=!b[t.dataset.f]; else if(t.dataset.ok)b.chk=!b.chk;
+    setDirty(true); var y=window.scrollY; drawCheck(); window.scrollTo(0,y);};
+}
+
+// ---------------- class assignments ----------------
+function countsFor(a){ return DB.books.filter(function(b){ if(b.hide) return false;
+  if(b.es){ if(!a.es) return false; } else if(b.gn){ if(!a.gn) return false; } else if(b.nf){ if(!a.nf) return false; } else if(!a.fic) return false;
+  var p=b.p||0; if(a.minP&&p<a.minP) return false; if(a.maxP&&p>a.maxP) return false;
+  if(a.genres&&a.genres.length&&!(b.g||[]).some(function(g){return a.genres.indexOf(g)>-1;})) return false; return true; }).length; }
+function drawAssign(){
+  var L=settings().assignments=settings().assignments||[];
+  main.innerHTML='<div class="card"><h2>Class assignments</h2><p class="lead">When a student taps <b>"I have to read one for class"</b>, the kiosk asks which class. Then it only suggests books that count for that assignment. Add one for each teacher\'s reading assignment. Students see the name and the note.</p>'+
+    L.map(function(a,k){ var n=countsFor(a);
+      return '<div class="asg" data-k="'+k+'"><div class="two"><div><label class="f">Name students tap (for example: English 2 · Ms. Rivera · Independent reading)</label><input type="text" data-a="name" value="'+esc(a.name)+'"></div>'+
+        '<div><label class="f">Note for students (optional)</label><input type="text" data-a="note" value="'+esc(a.note||'')+'" placeholder="Any novel, 200 pages or more"></div></div>'+
+        '<label class="f">What counts</label><div class="checks" style="margin-top:0">'+[['fic','Stories (fiction)'],['nf','Real life (nonfiction)'],['gn','Graphic novels & manga'],['es','Books in Spanish']].map(function(o){return '<label><input type="checkbox" data-c="'+o[0]+'"'+(a[o[0]]?' checked':'')+'> '+o[1]+'</label>';}).join('')+'</div>'+
+        '<div class="three"><div><label class="f">At least this many pages (0 = no limit)</label><input type="number" min="0" data-n="minP" value="'+(a.minP||0)+'"></div><div><label class="f">At most (0 = no limit)</label><input type="number" min="0" data-n="maxP" value="'+(a.maxP||0)+'"></div><div><label class="f">Show until (optional)</label><input type="date" data-a="until" value="'+esc(a.until||'')+'"></div></div>'+
+        '<label class="f">Only these kinds of book (tap none = any kind)</label>'+chipRow('g'+k,BF_GENRES,a.genres||[])+
+        '<p style="margin:10px 0 0"><b>'+n+'</b> <small class="lead">books on the kiosk count for this'+(n<5?' · <span style="color:var(--red)">that\'s very few; students may see only these</span>':'')+'</small> <button class="b red" data-del="'+k+'" style="float:right;padding:3px 10px">Delete</button></p></div>';
+    }).join('')+'<button class="b go" id="aAdd">+ Add an assignment</button></div>';
+  var upd=function(){setDirty(true);};
+  main.querySelectorAll('.asg').forEach(function(box){ var a=L[+box.dataset.k];
+    box.querySelectorAll('[data-a]').forEach(function(i){i.oninput=function(){a[i.dataset.a]=i.value;upd();};});
+    box.querySelectorAll('[data-c]').forEach(function(i){i.onchange=function(){a[i.dataset.c]=i.checked;upd();drawAssign();};});
+    box.querySelectorAll('[data-n]').forEach(function(i){i.onchange=function(){a[i.dataset.n]=Math.max(0,parseInt(i.value,10)||0);upd();drawAssign();};});
+    box.querySelector('[data-chips]').onclick=function(e){var t=e.target.closest('button[data-k]');if(!t)return;a.genres=a.genres||[];var g=t.dataset.k,j=a.genres.indexOf(g);if(j>-1)a.genres.splice(j,1);else a.genres.push(g);upd();drawAssign();};
+  });
+  main.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){var a=L[+b.dataset.del];if(!confirm('Delete "'+(a.name||'this assignment')+'"?'))return;L.splice(+b.dataset.del,1);upd();drawAssign();};});
+  document.getElementById('aAdd').onclick=function(){L.push({id:'a'+Date.now().toString(36),name:'',note:'',fic:true,nf:false,gn:false,es:false,minP:0,maxP:0,genres:[],until:''});upd();drawAssign();};
 }
 
 // ---------------- import from a catalog spreadsheet ----------------
@@ -390,7 +450,9 @@ function drawSettings(){
   var st=Object.assign({},BF_DEFAULT_SETTINGS,settings()), sec=Object.assign({},BF_DEFAULT_SETTINGS.sections,st.sections||{});
   var base=/^https?:/.test(location.protocol)?location.origin+location.pathname.replace(/[^\/]*$/,''):'https:'+'/'+'/asl.cool/library/';
   var SECN={FIC:'Fiction (FIC)',GN:'Graphic novels (GN)',B:'Biographies (B)',SPA:'Spanish (SPA)',NUM:'Nonfiction (numbers)'};
-  main.innerHTML='<div class="card"><h2>Guides to print</h2><p><a href="howto.html" target="_blank">📄 Librarian how-to (one page)</a> · <a href="setup.html" target="_blank">🖥️ Setting up a kiosk</a> · <a href="poster.html" target="_blank">🪧 Hallway poster with a QR code</a></p></div><div class="card"><h2>Kiosk links</h2><p class="lead">Open the right link on each kiosk. It skips "Which building?" and looks on that building\'s shelves first.</p>'+
+  main.innerHTML='<div class="card"><h2>Guides to print</h2><p><a href="howto.html" target="_blank">📄 Librarian how-to (one page)</a> · <a href="setup.html" target="_blank">🖥️ Setting up a kiosk</a> · <a href="poster.html" target="_blank">🪧 Hallway poster with a QR code</a></p></div>'+
+    '<div class="card"><h2>📺 Hallway or library TV</h2><p class="lead">Shows books that are on the shelf right now: staff picks, what students loved, what everyone\'s talking about, plus a QR code. Open the link on the TV\'s computer and press F11 for full screen. Nothing to tap.</p>'+
+      (settings().campuses||BF_DEFAULT_SETTINGS.campuses).map(function(c){var u=(/^https?:/.test(location.protocol)?location.origin+location.pathname.replace(/[^\/]*$/,''):'https:'+'/'+'/asl.cool/library/')+'tv?campus='+c.toLowerCase();return '<p><b>'+esc(c)+' Campus:</b> <a href="'+esc(u)+'" target="_blank">'+esc(u)+'</a></p>';}).join('')+'</div><div class="card"><h2>Kiosk links</h2><p class="lead">Open the right link on each kiosk. It skips "Which building?" and looks on that building\'s shelves first.</p>'+
     (st.campuses||['North','South']).map(function(c){var u=base+'?campus='+c.toLowerCase();return '<p><b>'+esc(c)+' Campus:</b> <a href="'+esc(u)+'" target="_blank">'+esc(u)+'</a></p>';}).join('')+'</div>'+
     '<div class="card"><h2>When a book is at the other building</h2><p class="lead">Students see this under the book.</p><textarea id="s_travel">'+esc(st.travelNote)+'</textarea></div>'+
     '<div class="card"><h2>Where the shelves are</h2><p class="lead">Students read "Go to ___." You can add where it is in the room, like "the Fiction shelves along the back wall".</p>'+

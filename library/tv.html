@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Book Finder · On the shelf now</title>
+<link rel="icon" type="image/png" sizes="512x512" href="../img/logo-512.png">
+<style>
+/* Hallway / library TV. Open asl.cool/library/tv?campus=north on the TV's computer and press F11 (full screen). Nothing to tap. */
+:root{--bg:#f7f1e6;--ink:#2b2420;--mute:#7a6d62;--accent:#2f6f62;--line:#e4d8c6}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:none}
+.screen{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;font-size:1.6vh}
+header{background:var(--accent);color:#fff;display:flex;align-items:center;gap:2vw;padding:1.6vh 3vw}
+header h1{margin:0;font-size:4.4vh}
+header .where{margin-left:auto;font-size:2.8vh;font-weight:700;opacity:.9}
+.main{display:grid;grid-template-columns:1fr 34vh;gap:3vw;padding:3vh 3vw 2vh;min-height:0}
+.spot{display:grid;grid-template-columns:auto 1fr;gap:3vw;align-items:center;min-height:0;transition:opacity .6s}
+.spot.fade{opacity:0}
+.cat{grid-column:1/-1;font-size:4vh;font-weight:800;color:var(--accent);margin:0}
+.cover{width:30vh;height:45vh;border-radius:.6vh 1.4vh 1.4vh .6vh;overflow:hidden;position:relative;box-shadow:0 1.4vh 3vh rgba(0,0,0,.25);background:linear-gradient(160deg,#2f6f62,#c8553d)}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#fff}
+.cover .made{position:absolute;inset:0;padding:2vh;color:#fff;display:flex;flex-direction:column;justify-content:space-between;font-weight:800;font-size:2.6vh}
+.info h2{font-size:6vh;line-height:1.05;margin:0 0 1vh}
+.info .by{font-size:3vh;color:var(--mute);margin:0 0 2vh}
+.info .sum{font-size:3vh;line-height:1.35;margin:0 0 2vh;max-width:60vw;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.chips{display:flex;flex-wrap:wrap;gap:1vh}
+.chips span{background:#fff;border:.25vh solid var(--line);border-radius:99px;padding:.6vh 1.6vh;font-size:2.4vh;font-weight:700}
+.side{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6vh;background:#fff;border-radius:2.4vh;border:.4vh solid var(--accent);padding:2.4vh;text-align:center}
+.side b{font-size:3.4vh;line-height:1.15}
+#qr{width:26vh;height:26vh}#qr img,#qr canvas{width:100%!important;height:100%!important}
+.side .url{font:800 2.8vh ui-monospace,Menlo,Consolas,monospace;color:var(--accent)}
+.side small{font-size:2vh;color:var(--mute)}
+.strip{overflow:hidden;padding:1.4vh 0 2vh;border-top:.3vh solid var(--line);background:#efe6d6}
+.strip .lab{font-weight:800;font-size:2.2vh;color:var(--mute);margin:0 3vw 1vh}
+.strip .row{display:flex;gap:1.4vh;width:max-content;animation:slide 160s linear infinite}
+.strip .cover{width:10vh;height:15vh;box-shadow:0 .5vh 1vh rgba(0,0,0,.2)}
+.strip .cover .made{font-size:1.1vh;padding:.8vh}
+@keyframes slide{to{transform:translateX(-50%)}}
+.dots{display:flex;gap:.8vh;margin-top:2vh}.dots i{width:1.2vh;height:1.2vh;border-radius:50%;background:var(--line)}.dots i.on{background:var(--accent)}
+.sample{position:fixed;right:1vh;bottom:1vh;font-size:1.4vh;background:#fff;border:1px solid var(--line);border-radius:6px;padding:.3vh .8vh;color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="screen">
+  <header><h1>📚 On the shelf right now</h1><span class="where" id="where"></span></header>
+  <div class="main"><div class="spot" id="spot"></div>
+    <div class="side"><b>Find your next book</b><div id="qr"></div><div class="url" id="url">asl.cool/library</div><small>Scan with your phone. Tap a few things, get 3 to 5 books that are on the shelf.</small></div></div>
+  <div class="strip"><div class="lab" id="stripLab">Ready to check out today</div><div class="row" id="strip"></div></div>
+</div>
+<div class="sample" id="sample" hidden>Practice catalog: shelf status is made up</div>
+<script src="tags.js"></script>
+<script src="shelves.js"></script>
+<script src="lib/qrcode.min.js"></script>
+<script>
+'use strict';
+var params=new URLSearchParams(location.search);
+var DATA={books:[],settings:BF_DEFAULT_SETTINGS,live:false,loved:{}}, IN=[], SPOTS=[], k=0;
+function settings(){return DATA.settings||BF_DEFAULT_SETTINGS;}
+function campuses(){return settings().campuses||['North','South'];}
+function campus(){var c=(params.get('campus')||'').toLowerCase();return campuses().filter(function(x){return x.toLowerCase()===c;})[0]||'';}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var COLORS=['#2f6f62','#c8553d','#3b5ba5','#8a4f9e','#b07a1a','#456b2d','#a33b5b','#1f7a8c','#6b4f3a','#c05e1b'];
+function cover(b){var c1=COLORS[hash(b.t)%COLORS.length],c2=COLORS[hash(b.a)%COLORS.length];
+  return '<div class="cover" style="background:linear-gradient(160deg,'+c1+','+c2+')"><div class="made"><div>'+esc(b.t)+'</div><div>'+esc(b.a)+'</div></div>'+(b.img?'<img src="'+esc(b.img)+'" alt="" onerror="this.remove()">':'')+'</div>';}
+function load(){
+  return fetch('api/catalog',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();}).catch(function(){return fetch('seed.json').then(function(r){return r.json();}).then(function(b){return {books:b};});})
+  .then(function(d){
+    DATA.books=(d.books||[]).filter(function(b){return !b.hide;}); DATA.settings=Object.assign({},BF_DEFAULT_SETTINGS,d.settings||{}); DATA.live=!!d.catalogLive;
+    DATA.loved={}; (d.loved||[]).forEach(function(id){DATA.loved[id]=1;});
+    document.getElementById('sample').hidden=DATA.live;
+    var c=campus(); document.getElementById('where').textContent=c?c+' Campus':'North and South';
+    return checkShelves(DATA.books).then(function(sh){
+      // THE RULE: only books on a shelf (at this building, if the TV is told its building)
+      IN=DATA.books.filter(function(b,i){var w=inAt(sh[i]);return c?w.indexOf(c)>-1:w.length;});
+      build();
+    });
+  }).catch(function(){});
+}
+function pickSome(list,n,seed){return list.slice().sort(function(a,b){return hash(a.id+seed)-hash(b.id+seed);}).slice(0,n);}
+function build(){
+  var hr=String(new Date().getHours()), en=IN.filter(function(b){return !b.es;});
+  var groups=[
+    ['⭐ Staff pick', en.filter(function(b){return b.pick;})],
+    ['💚 Students loved this', IN.filter(function(b){return DATA.loved[b.id];})],
+    ['🔥 Everyone\'s talking about it', en.filter(function(b){return b.buzz;})],
+    ['🧩 Quick, easy read', en.filter(function(b){return b.lvl==='easy'&&!b.gn&&(b.p||300)<260;})],
+    ['🖼️ Pictures, please', en.filter(function(b){return b.gn;})],
+    ['🎬 Read it before you watch it', en.filter(function(b){return b.screen&&b.teen;})],
+    ['📗 Libros en español', IN.filter(function(b){return b.es;})]
+  ].filter(function(g){return g[1].length;});
+  SPOTS=[]; var per=3;
+  groups.forEach(function(g){pickSome(g[1].filter(function(b){return b.sum;}),per,hr).forEach(function(b){SPOTS.push({cat:g[0],b:b});});});
+  if(!SPOTS.length) pickSome(en,8,hr).forEach(function(b){SPOTS.push({cat:'📖 On the shelf',b:b});});
+  var strip=pickSome(IN.filter(function(b){return b.img;}),40,hr+'s');
+  var cells=strip.map(cover).join(''); document.getElementById('strip').innerHTML=cells+cells;
+  document.getElementById('stripLab').textContent=IN.length+' books ready to check out today';
+  k=0; show();
+}
+function show(){
+  var el=document.getElementById('spot'); if(!SPOTS.length){el.innerHTML='';return;}
+  var s=SPOTS[k%SPOTS.length], b=s.b;
+  el.classList.add('fade');
+  setTimeout(function(){
+    var chips=[]; if(DATA.loved[b.id]&&s.cat.indexOf('💚')<0) chips.push('💚 Students loved this'); if(b.buzz&&s.cat.indexOf('🔥')<0) chips.push('🔥 Everyone\'s talking about it');
+    (b.g||[]).slice(0,2).forEach(function(g){if(BF_GENRES[g])chips.push(BF_GENRES[g].em+' '+BF_GENRES[g].label);}); if(b.p) chips.push('about '+b.p+' pages');
+    el.innerHTML='<p class="cat">'+esc(s.cat)+'</p>'+cover(b)+'<div class="info"><h2>'+esc(b.t)+'</h2><p class="by">by '+esc(b.a)+'</p><p class="sum"'+(b.es&&b.sumEs?' lang="es"':'')+'>'+esc(b.es&&b.sumEs?b.sumEs:b.sum)+'</p><div class="chips">'+chips.map(function(c){return '<span>'+esc(c)+'</span>';}).join('')+'</div>'+
+      '<div class="dots">'+SPOTS.slice(0,Math.min(SPOTS.length,24)).map(function(_,i){return '<i class="'+(i===k%Math.min(SPOTS.length,24)?'on':'')+'"></i>';}).join('')+'</div></div>';
+    el.classList.remove('fade');
+  },600);
+}
+var link='https:'+'/'+'/asl.cool/library/'+(campus()?'?campus='+campus().toLowerCase():'');
+new QRCode(document.getElementById('qr'),{text:link,width:500,height:500,colorDark:'#2b2420',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+load(); setInterval(function(){k++;show();},12000); setInterval(load,10*60*1000);
+</script>
+</body>
+</html>

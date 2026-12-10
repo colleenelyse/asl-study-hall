@@ -278,8 +278,8 @@
     'sd-s-up': mk({ f: market, v: { dS: 0, sS: 2 }, c: ['dS', 'sS'], ev: EV_MKT, ctl: C_MKT }),
     'sd-s-down': mk({ f: market, v: { dS: 0, sS: -2 }, c: ['dS', 'sS'], ev: EV_MKT, ctl: C_MKT }),
     'sd-surplus-areas': mk({ f: market, o: { surplus: true }, v: { dS: 0, sS: 0 }, c: ['dS', 'sS'], ev: EV_MKT, ctl: C_MKT }),
-    'sd-ceiling': mk({ f: market, v: { dS: 0, sS: 0, ceil: 3.5 }, c: ['ceil', 'dS', 'sS'], ev: [['🏠 Rent cap set low', { ceil: 3 }], ['🙂 Ceiling above equilibrium', { ceil: 7 }]], ctl: C_MKT }),
-    'sd-floor': mk({ f: market, v: { dS: 0, sS: 0, floor: 6.5 }, c: ['floor', 'dS', 'sS'], ev: [['🥛 Milk price floor set high', { floor: 7 }], ['🙂 Floor below equilibrium', { floor: 3.5 }]], ctl: C_MKT }),
+    'sd-ceiling': mk({ f: market, v: { dS: 0, sS: 0, ceil: 3.5 }, c: ['ceil', 'dS', 'sS'], ev: [['🏠 Rent cap set low', { ceil: 3 }], ['🙂 Ceiling above equilibrium', { ceil: 7 }]].concat([EV_MKT[0], EV_MKT[3], EV_MKT[4]]), ctl: C_MKT }),
+    'sd-floor': mk({ f: market, v: { dS: 0, sS: 0, floor: 6.5 }, c: ['floor', 'dS', 'sS'], ev: [['🥛 Milk price floor set high', { floor: 7 }], ['🙂 Floor below equilibrium', { floor: 3.5 }]].concat([EV_MKT[0], EV_MKT[3], EV_MKT[4]]), ctl: C_MKT }),
     'sd-tax': mk({ f: market, v: { dS: 0, sS: 0, tax: 1.5, slope: 1 }, c: ['tax', 'slope', 'dS'], ev: [['💊 Inelastic good (steep demand)', { slope: 2.6 }], ['🍿 Elastic good (flat demand)', { slope: 0.35 }], ['💲 Double the tax', { tax: 3 }]], ctl: C_MKT }),
     'sd-world': mk({ f: market, v: { dS: 0, sS: 0, world: 3, tariff: 0 }, c: ['world', 'tariff', 'dS'], ev: [['🌍 World price falls', { world: 2 }], ['🛃 Add a $1 tariff', { tariff: 1 }]], ctl: C_MKT }),
     'sd-tariff': mk({ f: market, v: { dS: 0, sS: 0, world: 3, tariff: 1 }, c: ['tariff', 'world', 'dS'], ev: [['🛃 Bigger tariff', { tariff: 1.75 }], ['🚫 Remove the tariff', { tariff: 0 }]], ctl: C_MKT }),
@@ -328,7 +328,7 @@
       el.innerHTML = '<div class="card try"><h3>🎛️ Try it: change the facts</h3><p class="small">Tap a what-if, or drag a slider. The graph and the numbers redraw from the real math.</p>' +
         (cf.ev ? '<div class="chips tev">' + cf.ev.map(function (e, i) { return '<button class="chipbtn" data-e="' + i + '">' + esc(e[0]) + '</button>'; }).join('') + '</div>' : '') +
         '<div class="tgrid"><div class="tg"></div><div><div class="tctl">' + cf.c.map(function (k) { var c = ctl[k]; return '<label class="tsl"><span>' + esc(c.label) + (/\?$/.test(c.label) ? ' ' : ': ') + '<b data-o="' + k + '"></b></span><input type="range" data-k="' + k + '" min="' + c.min + '" max="' + c.max + '" step="' + c.step + '"></label>'; }).join('') + '</div>' +
-        '<div class="tread"></div></div></div><div class="actions"><button class="btn" data-reset="1">↺ Start over</button>' + (o.price || cf.f === market ? '' : '') + '</div></div>';
+        '<div class="tread"></div></div></div><div class="actions"><button class="btn" data-reset="1">↺ Start over</button>' + (cf.ev && id !== 'elasticity-extremes' ? '<button class="btn primary" data-pred="1">🎯 Predict first</button>' : '') + '</div><div class="tpred"></div></div>';
       var g = el.querySelector('.tg'), rd = el.querySelector('.tread');
       function sync() { cf.c.forEach(function (k) { var i = el.querySelector('input[data-k="' + k + '"]'); i.value = v[k] || 0; el.querySelector('[data-o="' + k + '"]').textContent = ctl[k].fmt(+(v[k] || 0)); }); }
       function draw() {
@@ -338,16 +338,62 @@
         cf._last = out;
       }
       el.querySelectorAll('input[data-k]').forEach(function (i) { i.addEventListener('input', function () { v[i.dataset.k] = +i.value; el.querySelector('[data-o="' + i.dataset.k + '"]').textContent = ctl[i.dataset.k].fmt(+i.value); draw(); }); });
+      function apply(vv, e) {
+        if (e === 'lr') { var x = firm(Object.assign({}, vv, { P: 5 }), { price: true }); vv.P = Math.round(x.minATC * 100) / 100; }
+        else if (e === 'lrmc') vv.A = lrA(vv, o);
+        else Object.keys(e).forEach(function (k) { vv[k] = e[k]; });
+        return vv;
+      }
+      var pd = el.querySelector('.tpred');
       el.querySelectorAll('[data-e]').forEach(function (b) {
-        b.onclick = function () {
-          var e = cf.ev[+b.dataset.e][1];
-          if (e === 'lr') { var x = firm(Object.assign({}, v, { P: 5 }), { price: true }); v.P = Math.round(x.minATC * 100) / 100; }
-          else if (e === 'lrmc') v.A = lrA(v, o);
-          else Object.keys(e).forEach(function (k) { v[k] = e[k]; });
-          sync(); draw();
-        };
+        b.onclick = function () { pd.innerHTML = ''; apply(v, cf.ev[+b.dataset.e][1]); sync(); draw(); };
       });
-      el.querySelector('[data-reset]').onclick = function () { v = JSON.parse(JSON.stringify(v0)); sync(); draw(); };
+      el.querySelector('[data-reset]').onclick = function () { pd.innerHTML = ''; v = JSON.parse(JSON.stringify(v0)); sync(); draw(); };
+      /* Predict first: pick a what-if, the student calls each number up / down / same, then the graph moves */
+      function num(t) { t = String(t); if (t.indexOf('→') >= 0) t = t.split('→').pop(); var m = t.match(/(−|-)?\$?([\d,]+(\.\d+)?)/); return m ? (m[1] ? -1 : 1) * parseFloat(m[2].replace(/,/g, '')) : null; }
+      var lastPick = -1;
+      function predict() {
+        var before = cf.f(v, o).r.lines, tries = cf.ev.map(function (e, i) { return i; }).sort(function () { return Math.random() - 0.5; }), pick = null;
+        for (var t = 0; t < tries.length && !pick; t++) {
+          var i = tries[t]; if (i === lastPick && tries.length > 1) continue;
+          var v2 = apply(JSON.parse(JSON.stringify(v)), cf.ev[i][1]), after = cf.f(v2, o).r.lines, qs = [];
+          before.forEach(function (l, j) {
+            var a = num(l[1]), z = after[j] && after[j][0] === l[0] ? num(after[j][1]) : null;
+            if (a === null || z === null || /point|optimal quantity|chosen|^Making|^Market price|^Fixed cost|^External|^Price$/i.test(l[0])) return;
+            qs.push({ k: l[0], a: l[1], z: after[j][1], d: Math.abs(z - a) < 0.005 * Math.max(1, Math.abs(a)) ? 'same' : z > a ? 'up' : 'down' });
+          });
+          var ch = qs.filter(function (q) { return q.d !== 'same'; }), st = qs.filter(function (q) { return q.d === 'same'; });
+          if (ch.length) { var list = ch.sort(function () { return Math.random() - 0.5; }).slice(0, 3).sort(function (x, y) { return qs.indexOf(x) - qs.indexOf(y); }); if (st.length && list.length < 3) list.push(st[0]); pick = { i: i, v2: v2, qs: list }; }
+        }
+        if (!pick && lastPick >= 0) { lastPick = -1; return predict(); }
+        if (!pick) { pd.innerHTML = '<div class="msg info">Tap Start over first, then try again.</div>'; return; }
+        lastPick = pick.i;
+        var W = { up: '⬆️ Goes up', down: '⬇️ Goes down', same: '➡️ Stays the same' };
+        pd.innerHTML = '<div class="card shq"><h3>🎯 What if: ' + esc(cf.ev[pick.i][0].replace(/^\S+\s/, '')) + '</h3><p class="small">Before the graph moves, predict each number.</p>' +
+          pick.qs.map(function (q, j) { return '<div class="pq" data-j="' + j + '"><b>' + esc(q.k) + '</b> <span class="small">(now ' + esc(q.a) + ')</span><div class="chips">' + ['up', 'down', 'same'].map(function (d) { return '<button class="chipbtn" data-d="' + d + '">' + W[d] + '</button>'; }).join('') + '</div></div>'; }).join('') +
+          '<div class="actions"><button class="btn primary" data-chk="1" disabled>Check and show me</button></div><div class="pres"></div></div>';
+        var ans = {};
+        pd.querySelectorAll('.pq').forEach(function (row) {
+          row.querySelectorAll('[data-d]').forEach(function (b) {
+            b.onclick = function () { if (pd.dataset.done) return; row.querySelectorAll('[data-d]').forEach(function (x) { x.classList.toggle('on', x === b); }); ans[row.dataset.j] = b.dataset.d; pd.querySelector('[data-chk]').disabled = Object.keys(ans).length < pick.qs.length; };
+          });
+        });
+        pd.dataset.done = '';
+        pd.querySelector('[data-chk]').onclick = function () {
+          pd.dataset.done = '1'; this.style.display = 'none'; var right = 0;
+          pick.qs.forEach(function (q, j) {
+            var row = pd.querySelector('.pq[data-j="' + j + '"]'), ok = ans[j] === q.d; if (ok) right++;
+            row.querySelectorAll('[data-d]').forEach(function (x) { if (x.dataset.d === q.d) x.classList.add('right'); else if (x.dataset.d === ans[j]) x.classList.add('wrong'); });
+            row.insertAdjacentHTML('beforeend', '<div class="small">' + (ok ? '✅ ' : '❌ ') + esc(q.k) + ': ' + esc(q.a) + ' → ' + esc(q.z) + '</div>');
+          });
+          v = pick.v2; sync(); draw();
+          pd.querySelector('.pres').innerHTML = '<div class="msg ' + (right === pick.qs.length ? 'good' : 'info') + '">' + right + ' of ' + pick.qs.length + ' right. The graph above now shows this what-if; read why in the blue box.</div><div class="actions"><button class="btn primary" data-again="1">🎯 Another one</button></div>';
+          pd.querySelector('[data-again]').onclick = predict;
+          var sv = MI.tryit.score = MI.tryit.score || { r: 0, n: 0 }; sv.r += right; sv.n += pick.qs.length;
+        };
+        pd.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
+      var pb = el.querySelector('[data-pred]'); if (pb) pb.onclick = predict;
       sync(); draw();
     }
   };
