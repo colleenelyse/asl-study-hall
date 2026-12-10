@@ -202,6 +202,20 @@ table.pay td.nash{background:var(--goodbg);outline:3px solid var(--good)}
 .setup .mode{font-size:16px}
 .bigq{font-size:22px}
 @media print{.gal a{break-inside:avoid}.graph rect{fill:#fff}}
+.choices.thumbs{grid-template-columns:1fr 1fr}
+.choices.thumbs .choice{padding:6px;flex-direction:column;align-items:stretch}
+.choices.thumbs .choice b{align-self:flex-start}
+.thumb{display:block;width:100%}.thumb .graph{width:100%}
+.tapg{max-width:520px}
+.mrow .thumb{max-width:240px;display:inline-block;vertical-align:middle}
+.graph .hot{cursor:pointer}
+.graph .zone:hover{fill:rgba(255,255,255,.22)}
+.graph .spot:hover circle:last-child{fill:#ffe14d}
+.graph .zone.right{fill:rgba(62,207,142,.55)!important;stroke:#3ecf8e;stroke-dasharray:none}
+.graph .zone.wrong{fill:rgba(242,102,139,.55)!important;stroke:#f2668b;stroke-dasharray:none}
+.graph .spot.right circle:last-child{fill:#3ecf8e;r:9}
+.graph .spot.wrong circle:last-child{fill:#f2668b;r:9}
+.graph .picked{opacity:.6}
 </style>
 </head>
 <body>
@@ -217,6 +231,7 @@ table.pay td.nash{background:var(--goodbg);outline:3px solid var(--good)}
 <script src="u5.js"></script>
 <script src="u6.js"></script>
 <script src="labs.js"></script>
+<script src="practice.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

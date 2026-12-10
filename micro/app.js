@@ -74,8 +74,8 @@
   function mc(el, it, done, opts) {
     opts = opts || {};
     var ch = shuffle(it.ch);
-    el.innerHTML = '<div class="qtxt">' + it.q + ' ' + sayBtn(it.q + '. ' + ch.map(function (c, i) { return 'ABCD'[i] + '. ' + c.t; }).join('. ')) + '</div>' +
-      '<div class="choices">' + ch.map(function (c, i) { return '<button class="choice" data-i="' + i + '"><b>' + 'ABCD'[i] + '</b><span>' + c.t + '</span></button>'; }).join('') + '</div><div class="fb"></div>';
+    el.innerHTML = '<div class="qtxt">' + it.q + ' ' + sayBtn(it.thumbs ? it.q : it.q + '. ' + ch.map(function (c, i) { return 'ABCD'[i] + '. ' + c.t; }).join('. ')) + '</div>' +
+      '<div class="choices' + (it.thumbs ? ' thumbs' : '') + '">' + ch.map(function (c, i) { return '<button class="choice" data-i="' + i + '"><b>' + 'ABCD'[i] + '</b><span>' + c.t + '</span></button>'; }).join('') + '</div><div class="fb"></div>';
     var btns = el.querySelectorAll('.choice');
     btns.forEach(function (b) {
       b.onclick = function () {
@@ -88,7 +88,7 @@
         else {
           b.classList.add('wrong');
           fb = '<div class="msg bad">❌ <b>Not quite.</b> ' + c.why + ' ' + sayBtn(c.why) +
-            '<div class="rightans">✅ <b>' + right.t + '</b>: ' + right.why + ' ' + sayBtn(right.why) + '</div></div>';
+            '<div class="rightans">✅ <b>' + (it.thumbs ? 'Graph ' + 'ABCD'[ch.indexOf(right)] + ' (green)' : right.t) + '</b>: ' + right.why + ' ' + sayBtn(right.why) + '</div></div>';
         }
         if (it.g) fb += '<div class="small" style="margin-top:10px">📊 The graph for this idea:</div><div class="gwrap small-g">' + MI.g(it.g) + '</div>';
         el.querySelector('.fb').innerHTML = fb;
@@ -116,13 +116,12 @@
     }
     function show() {
       var it = items[i];
-      page(o.back, '<div class="card">' + head() + '<div>' + (it.t ? '<span class="tag">Unit ' + it.u + ' · ' + esc(it.t) + '</span>' : '') + (it.lvl === 2 ? '<span class="tag hard">AP level</span>' : '') + '</div><div id="q"></div><div class="actions" id="nx"></div></div>');
+      page(o.back, '<div class="card">' + head() + '<div>' + (it.u ? '<span class="tag">Unit ' + it.u + (it.t ? ' · ' + esc(it.t) : '') + '</span>' : '') + (it.lvl === 2 ? '<span class="tag hard">AP level</span>' : '') + '</div><div id="q"></div><div class="actions" id="nx"></div></div>');
       if (o.minutes) tick();
-      mc(document.getElementById('q'), it, function (ok, c) {
+      (it.render || mc)(document.getElementById('q'), it, function (ok, c) {
         if (ok) right++;
         log.push({ it: it, ok: ok, picked: c });
-        if (ok) delete store.bank[it.key]; else store.bank[it.key] = (store.bank[it.key] || 0) + 1;
-        store.seen[it.key] = 1; save();
+        if (it.key) { if (ok) delete store.bank[it.key]; else store.bank[it.key] = (store.bank[it.key] || 0) + 1; store.seen[it.key] = 1; save(); }
         var last = i === items.length - 1;
         if (o.test) { if (last) finish(); else { i++; show(); } return; }
         document.getElementById('nx').innerHTML = '<button class="btn primary" id="go">' + (last ? 'See my score →' : 'Next →') + '</button>';
@@ -143,6 +142,7 @@
         '<div class="actions" style="justify-content:center"><button class="btn primary" id="again">Try again</button><a class="btn" href="' + o.back[0] + '">Back</a>' + (Object.keys(store.bank).length ? '<a class="btn" href="#review">Review my mistakes</a>' : '') + '</div></div>' +
         (misses.length ? '<div class="card missed"><h3 class="ch">What you missed</h3>' + misses.map(function (l) {
           var r = l.it.ch.filter(function (x) { return x.ok; })[0];
+          if (l.it.sc) return '<div class="mrow"><div class="mq">' + l.it.q + '</div><div class="mw">You tapped: ' + l.picked.t + '. ' + l.picked.why + '</div><div class="ma">✅ ' + r.t + '</div><div class="mw">' + r.why + ' ' + sayBtn(r.why) + '</div></div>';
           return '<div class="mrow"><div class="mq">' + l.it.q + '</div>' + (l.it.g ? '<div class="gwrap small-g">' + MI.g(l.it.g) + '</div>' : '') + '<div class="mw">You picked: ' + l.picked.t + '. ' + l.picked.why + '</div><div class="ma">✅ ' + r.t + '</div><div class="mw">' + r.why + ' ' + sayBtn(r.why) + '</div></div>';
         }).join('') + '</div>' : ''));
       if (score >= 90) confetti();
@@ -169,6 +169,13 @@
     });
     return out; // in unit order, like a real exam that moves through topics
   }
+  function finalItems(n, mix) {
+    if (!mix) return weighted(n);
+    var k = Math.round(n * 0.25), base = weighted(n - k), extra = [];
+    var gens = [MI.drill.tap, MI.drill.which, MI.drill.crunch];
+    for (var i = 0; i < k; i++) { var it = gens[i % 3].make(0, 1)[0]; if (it) extra.push(it); }
+    return base.concat(extra).sort(function (a, b) { return a.u - b.u; });
+  }
 
   /* ---------- pages ---------- */
   function unitBest(u) { var b = [store.best['u' + u], store.best['u' + u + 'h']].filter(function (x) { return x != null; }); return b.length ? Math.max.apply(null, b) : null; }
@@ -178,6 +185,8 @@
     if (bank >= 5) return ['#review', '🔁', 'Review your ' + bank + ' saved mistakes', 'Get them right once and they leave the list.'];
     var low = null; for (var v = 1; v <= 6; v++) if (ready(v) && unitBest(v) < 80 && (!low || unitBest(v) < unitBest(low))) low = v;
     if (low) return ['#u/' + low, UNITS[low].emoji, 'Bring Unit ' + low + ' up to 80%', 'Your best so far: ' + unitBest(low) + '%. Try the quiz again.'];
+    if (store.best['d-tap'] == null) return ['#drill/tap', '👆', 'Read the graph', 'Tap the profit, the deadweight loss, the shutdown point… the AP exam loves these.'];
+    if (store.best['d-crunch'] == null) return ['#drill/crunch', '🔢', 'Number crunch', 'Quick calculations with new numbers every time.'];
     if (store.best.final == null) return ['#final', '🎓', 'Take a practice final', 'All 6 units, weighted like the AP exam.'];
     if (!Object.keys(store.frq).length) return ['#frq', '✍️', 'Try a free-response question', 'Draw the graph on paper, then check it.'];
     return ['#final', '🎓', 'Beat your practice final score (' + store.best.final + '%)', 'Mix it up: try the AP-length test with the timer.'];
@@ -194,7 +203,7 @@
       '<a class="review" href="' + ns[0] + '"><span class="big">' + ns[1] + '</span><span><small>▶ Do this next</small><b>' + esc(ns[2]) + '</b>' + esc(ns[3]) + '</span></a>' +
       '<div class="sem">Final exam review</div>' +
       '<div class="card"><div class="actions" style="margin-top:0">' +
-      '<a class="btn primary" href="#final">🎓 Practice final</a><a class="btn" href="#frq">✍️ Free-response practice</a><a class="btn" href="#graphs">📊 The must-know graphs</a><a class="btn" href="#sheet">📄 Cheat sheet</a>' +
+      '<a class="btn primary" href="#final">🎓 Practice final</a>' + MI.drillOrder.map(function (id) { var d = MI.drill[id]; return '<a class="btn" href="#drill/' + id + '">' + d.icon + ' ' + d.name + (store.best['d-' + id] != null ? ' · ' + store.best['d-' + id] + '%' : '') + '</a>'; }).join('') + '<a class="btn" href="#frq">✍️ Free-response practice</a><a class="btn" href="#graphs">📊 The must-know graphs</a><a class="btn" href="#sheet">📄 Cheat sheet</a>' +
       '<a class="btn" href="#cards/all">🃏 All flashcards</a><a class="btn" href="#review">🔁 Review my mistakes' + (bank ? ' (' + bank + ')' : '') + '</a><a class="btn" href="#progress">📊 My progress</a></div></div>' +
       '<div class="sem">Units</div><div class="utiles">' + tiles + '</div>' +
       '<div class="sem">Hands-on labs</div><div class="card"><div class="quick">' + MI.labOrder.map(function (id) { var l = MI.labs[id]; return '<a class="qk" href="#lab/' + id + '">' + l.icon + ' ' + l.name + '</a>'; }).join('') + '</div></div>');
@@ -220,6 +229,7 @@
       (hard ? act('#quiz/' + u + '/hard', '🔥', 'AP-level challenge', '10 harder questions, like the real exam', store.best['u' + u + 'h']) : '') +
       act('#cards/' + u, '🃏', 'Flashcards', d.cards.length + ' cards') +
       (d.frq && d.frq.length ? act('#frq/' + u, '✍️', 'Free-response practice', d.frq.length + ' AP-style questions') : '') +
+      MI.drillOrder.filter(function (id) { return MI.drill[id].count(u); }).map(function (id) { var dd = MI.drill[id]; return act('#drill/' + id + '/' + u, dd.icon, dd.name, dd.blurb, store.best['d-' + id + u]); }).join('') +
       '<div class="small" style="margin-top:10px">Practice one topic:</div><div class="chips">' + topics(u).map(function (t) { return '<a class="chipbtn" href="#quiz/' + u + '/t/' + t + '" title="' + esc(topicName(u, t)) + '">' + t + '</a>'; }).join('') + '</div></div>' +
       (labs.length ? '<div class="card"><h3 class="ch">🧪 Labs</h3>' + labs.map(function (id) { var l = MI.labs[id]; return act('#lab/' + id, l.icon, l.name, l.blurb); }).join('') + '</div>' : '') +
       (gr.length ? '<div class="card"><h3 class="ch">📊 Graphs to know</h3><div class="chips">' + gr.map(function (g) { return '<a class="chipbtn" href="#graph/' + g + '">' + MI.graphNames[g] + '</a>'; }).join('') + '</div></div>' : '') +
@@ -239,6 +249,7 @@
       (have.length < 6 ? '<p class="small">Right now this uses Units ' + have.join(', ') + '. The rest are still being written.</p>' : '') +
       '<h3>How long?</h3><div class="modebar" id="len"><button class="mode" data-v="20">20 questions</button><button class="mode on" data-v="40">40 questions</button><button class="mode" data-v="60">60 questions (AP length)</button></div>' +
       '<h3>How?</h3><div class="modebar" id="how"><button class="mode on" data-v="learn">Learn mode: see why after each question</button><button class="mode" data-v="test">Test mode: score at the end</button></div>' +
+      '<label class="small" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="mix" checked> Mix in graph-reading and calculation questions (about 1 in 4), like the real exam</label>' +
       '<label class="small" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="tmr"> Use a timer (AP pace: 70 minutes for 60 questions)</label>' +
       '<div class="actions"><button class="btn primary" id="start">Start →</button></div>' + (store.best.final != null ? '<p class="small">Your best practice final: ' + store.best.final + '%</p>' : '') + '</div>');
     var st = { len: 40, how: 'learn' };
@@ -246,11 +257,16 @@
       document.querySelectorAll('#' + p[0] + ' .mode').forEach(function (b) { b.onclick = function () { document.querySelectorAll('#' + p[0] + ' .mode').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); st[p[1]] = p[0] === 'len' ? +b.dataset.v : b.dataset.v; }; });
     });
     document.getElementById('start').onclick = function () {
-      var timed = document.getElementById('tmr').checked;
-      runQuiz({ title: 'Practice final (' + st.len + ')', key: 'final', back: ['#final', 'Practice final'], test: st.how === 'test', minutes: timed ? Math.round(st.len * 70 / 60) : 0, items: weighted(st.len), remake: function () { return weighted(st.len); } });
+      var timed = document.getElementById('tmr').checked, mix = document.getElementById('mix').checked;
+      runQuiz({ title: 'Practice final (' + st.len + ')', key: 'final', back: ['#final', 'Practice final'], test: st.how === 'test', minutes: timed ? Math.round(st.len * 70 / 60) : 0, items: finalItems(st.len, mix), remake: function () { return finalItems(st.len, mix); } });
     };
   }
 
+  function drillRoute(id, u) {
+    var d = MI.drill[id]; if (!d) return home();
+    var make = function () { return d.make(u, 10); };
+    runQuiz({ title: d.name + (u ? ': Unit ' + u : ': all units'), key: 'd-' + id + (u || ''), back: u ? ['#u/' + u, 'Unit ' + u] : ['#', 'Home'], items: make(), remake: make });
+  }
   function reviewPage() {
     var keys = Object.keys(store.bank);
     if (!keys.length) { page(['#', 'Home'], '<div class="card"><h2>🔁 Review my mistakes</h2><p class="lead">Nothing here yet. When you miss a question anywhere on the site, it lands here. Get it right once and it leaves.</p></div>'); return; }
@@ -357,7 +373,7 @@
     }).join('');
     var labs = MI.labOrder.filter(function (id) { return store.tally['lab-' + id]; }).map(function (id) { var t = store.tally['lab-' + id]; return '<li>' + MI.labs[id].icon + ' ' + MI.labs[id].name + ': ' + t[0] + ' of ' + t[1] + ' right</li>'; }).join('');
     var frqs = Object.keys(store.frq).length;
-    page(['#', 'Home'], '<div class="card"><h2>📊 My progress</h2>' + rows + '<h3>Practice final</h3><p>' + (store.best.final != null ? 'Best: ' + store.best.final + '%' : 'Not taken yet.') + '</p><h3>Free-response</h3><p>' + frqs + ' question' + (frqs === 1 ? '' : 's') + ' practiced.</p>' + (labs ? '<h3>Lab challenges</h3><ul>' + labs + '</ul>' : '') +
+    page(['#', 'Home'], '<div class="card"><h2>📊 My progress</h2>' + rows + '<h3>Practice final</h3><p>' + (store.best.final != null ? 'Best: ' + store.best.final + '%' : 'Not taken yet.') + '</p><h3>Final-review drills</h3><ul>' + MI.drillOrder.map(function (id) { var d = MI.drill[id]; return '<li>' + d.icon + ' ' + d.name + ': ' + (store.best['d-' + id] != null ? 'best ' + store.best['d-' + id] + '% (all units)' : 'not tried yet') + '</li>'; }).join('') + '</ul><h3>Free-response</h3><p>' + frqs + ' question' + (frqs === 1 ? '' : 's') + ' practiced.</p>' + (labs ? '<h3>Lab challenges</h3><ul>' + labs + '</ul>' : '') +
       '<div class="actions"><button class="btn ghost" id="wipe">Start fresh (erase my progress)</button></div></div>');
     document.getElementById('wipe').onclick = function () { if (confirm('Erase all your scores and saved mistakes on this device?')) { store = { best: {}, bank: {}, cards: {}, frq: {}, tally: {}, seen: {} }; save(); progressPage(); } };
   }
@@ -377,6 +393,7 @@
       if (p[0] === 'quiz') return quizRoute(+p[1], p[2], p[3]);
       if (p[0] === 'final') return finalPage();
       if (p[0] === 'review') return reviewPage();
+      if (p[0] === 'drill') return drillRoute(p[1], p[2] ? +p[2] : 0);
       if (p[0] === 'cards') return cardsPage(p[1] || 'all');
       if (p[0] === 'frq') return p.length >= 3 ? frqPage(+p[1], +p[2]) : frqList(p[1] ? +p[1] : 0);
       if (p[0] === 'graphs') return graphsPage();

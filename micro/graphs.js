@@ -28,7 +28,7 @@ MI.U = MI.U || {};
         out.push('<text x="' + (x0 - 6) + '" y="' + (mt - 12) + '" fill="' + C.txt + '" font-size="12.5" font-weight="700" text-anchor="start">' + esc(yl) + '</text>');
         out.push('<text x="' + (ox + W - 14) + '" y="' + (y0 + 26) + '" fill="' + C.txt + '" font-size="12.5" font-weight="700" text-anchor="end">' + esc(xl) + '</text>');
         out.push('<text x="' + (x0 - 6) + '" y="' + (y0 + 14) + '" fill="' + C.ax + '" font-size="11" text-anchor="end">0</text>');
-        if (title) out.push('<text x="' + (ox + W / 2 + 10) + '" y="13" fill="#fff" font-size="13" font-weight="800" text-anchor="middle">' + esc(title) + '</text>');
+        if (title && !MI.bare) out.push('<text x="' + (ox + W / 2 + 10) + '" y="13" fill="#fff" font-size="13" font-weight="800" text-anchor="middle">' + esc(title) + '</text>');
         return p;
       },
       path: function (pts, col, lab, opt) {
@@ -49,7 +49,7 @@ MI.U = MI.U || {};
       },
       area: function (pts, fill, lab, lx, ly) {
         out.push('<path d="' + pts.map(function (q, i) { return (i ? 'L' : 'M') + p.X(q[0]).toFixed(1) + ' ' + p.Y(q[1]).toFixed(1); }).join(' ') + 'Z" fill="' + fill + '" stroke="none"/>');
-        if (lab) out.push('<text x="' + p.X(lx) + '" y="' + p.Y(ly) + '" fill="#fff" font-size="11.5" font-weight="800" text-anchor="middle">' + esc(lab) + '</text>');
+        if (lab && !MI.bare) out.push('<text x="' + p.X(lx) + '" y="' + p.Y(ly) + '" fill="#fff" font-size="11.5" font-weight="800" text-anchor="middle">' + esc(lab) + '</text>');
         return p;
       },
       fnArea: function (top, bot, a, b, fill, lab, lx, ly) {
@@ -77,10 +77,11 @@ MI.U = MI.U || {};
       },
       dot: function (x, y, lab, col, dx, dy) {
         out.push('<circle cx="' + p.X(x) + '" cy="' + p.Y(y) + '" r="4.5" fill="' + (col || '#fff') + '"/>');
-        if (lab) out.push('<text x="' + (p.X(x) + (dx == null ? 7 : dx)) + '" y="' + (p.Y(y) + (dy == null ? -6 : dy)) + '" fill="' + (col || '#fff') + '" font-size="12.5" font-weight="800">' + esc(lab) + '</text>');
+        if (lab && !MI.bare) out.push('<text x="' + (p.X(x) + (dx == null ? 7 : dx)) + '" y="' + (p.Y(y) + (dy == null ? -6 : dy)) + '" fill="' + (col || '#fff') + '" font-size="12.5" font-weight="800">' + esc(lab) + '</text>');
         return p;
       },
       text: function (x, y, s, col, anchor, size) {
+        if (MI.bare) return p;
         out.push('<text x="' + p.X(x) + '" y="' + p.Y(y) + '" fill="' + (col || C.txt) + '" font-size="' + (size || 12) + '" font-weight="700" text-anchor="' + (anchor || 'middle') + '">' + esc(s) + '</text>');
         return p;
       },
@@ -94,7 +95,21 @@ MI.U = MI.U || {};
       brace: function (x1, x2, y, lab, col) {
         col = col || '#fff';
         out.push('<path d="M' + p.X(x1) + ' ' + (p.Y(y) - 5) + ' V' + p.Y(y) + ' H' + p.X(x2) + ' V' + (p.Y(y) - 5) + '" fill="none" stroke="' + col + '" stroke-width="1.8"/>');
-        if (lab) out.push('<text x="' + ((p.X(x1) + p.X(x2)) / 2) + '" y="' + (p.Y(y) + 14) + '" fill="' + col + '" font-size="12" font-weight="800" text-anchor="middle">' + esc(lab) + '</text>');
+        if (lab && !MI.bare) out.push('<text x="' + ((p.X(x1) + p.X(x2)) / 2) + '" y="' + (p.Y(y) + 14) + '" fill="' + col + '" font-size="12" font-weight="800" text-anchor="middle">' + esc(lab) + '</text>');
+        return p;
+      },
+      hotArea: function (pts, id, fill) {
+        out.push('<path class="hot zone" data-t="' + id + '" d="' + pts.map(function (q, i) { return (i ? 'L' : 'M') + p.X(q[0]).toFixed(1) + ' ' + p.Y(q[1]).toFixed(1); }).join(' ') + 'Z" fill="' + (fill || 'rgba(255,255,255,.10)') + '" stroke="rgba(255,255,255,.55)" stroke-width="1.2" stroke-dasharray="3 3"/>');
+        return p;
+      },
+      hotFn: function (top, bot, a, b, id, fill) {
+        var pts = [], n = 30, i;
+        for (i = 0; i <= n; i++) { var x = a + (b - a) * i / n; pts.push([x, top(x)]); }
+        for (i = n; i >= 0; i--) { var x2 = a + (b - a) * i / n; pts.push([x2, bot(x2)]); }
+        return p.hotArea(pts, id, fill);
+      },
+      hotDot: function (x, y, id) {
+        out.push('<g class="hot spot" data-t="' + id + '"><circle cx="' + p.X(x) + '" cy="' + p.Y(y) + '" r="16" fill="transparent"/><circle cx="' + p.X(x) + '" cy="' + p.Y(y) + '" r="7" fill="#fff" stroke="#12142a" stroke-width="2"/></g>');
         return p;
       },
       html: function () { return out.join(''); }
