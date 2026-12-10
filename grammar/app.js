@@ -935,12 +935,27 @@
     inp.oninput = function () { store.cname = inp.value; save(); document.getElementById('ctn').textContent = inp.value || 'Your name'; };
     document.getElementById('cprint').onclick = function () { window.print(); };
   }
+  function reportPage() {      /* printable progress report for the teacher (2026-12-09) */
+    var S = stats(), acc = S.qs ? Math.round(100 * S.right / S.qs) : 0, nAct = 0, nM = 0;
+    GR.skills.forEach(function (s) { s.acts.forEach(function (a) { nAct++; if (mastered(s.id + ':' + a.id)) nM++; }); });
+    function cell(k) { var b = best(k); return b === undefined ? '<td class="rpn">not yet</td>' : '<td>' + b + '%' + (b >= MASTER ? ' ★' : '') + '</td>'; }
+    var rows = GR.skills.map(function (s) {
+      return '<tr class="rpsk"><th colspan="2">Skill ' + s.num + ': ' + esc(s.name) + '</th></tr>' + s.acts.map(function (a) { return '<tr><td>' + esc(a.title) + '</td>' + cell(s.id + ':' + a.id) + '</tr>'; }).join('') + '<tr><td><i>Mixed practice</i></td>' + cell('mix:' + s.id) + '</tr>';
+    }).join('') + '<tr class="rpsk"><th colspan="2">Tests and Toolbox</th></tr>' + [['mix:all', 'Skills 5–8 Test Practice'], ['testmode', 'Practice test (no hints)'], ['challenge', 'Challenge round']].concat(QUIZZES.map(function (z) { return [z[0], z[1]]; })).map(function (z) { return '<tr><td>' + z[1] + '</td>' + cell(z[0]) + '</tr>'; }).join('');
+    page(['#progress', 'My progress'], '<div class="card noprint"><h2>' + ico('nv-progress', 'h2img') + 'Progress report</h2><p class="lead">Type your name, then print it or save it as a PDF to show your teacher.</p><input id="rpname" class="cname" placeholder="Your name" value="' + esc(store.cname || '') + '"> <button class="btn primary" id="rpprint">🖨️ Print</button></div>' +
+      '<div class="rsheet rpt"><div class="rshead">English 3 Grammar Practice · Progress Report</div><div class="rpmeta"><b id="rpn">' + esc(store.cname || 'Name: ____________') + '</b> · ' + new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) + '</div>' +
+      '<div class="rpstats"><div><b>' + S.rounds + '</b>rounds</div><div><b>' + S.qs + '</b>questions</div><div><b>' + acc + '%</b>right on the first try</div><div><b>' + nM + ' / ' + nAct + '</b>activities mastered</div><div><b>' + (S.bestStreak || 0) + '</b>best daily streak</div><div><b>' + earned().length + ' / ' + BADGES.length + '</b>badges</div></div>' +
+      '<table class="rptab"><tr><th>Activity</th><th>Best score</th></tr>' + rows + '</table><p class="rpfoot">★ = mastered (best score 90% or more). Scores are the student’s best first-try score on each activity. Saved on this device only.</p></div>');
+    var inp = document.getElementById('rpname');
+    inp.oninput = function () { store.cname = inp.value; save(); document.getElementById('rpn').textContent = inp.value || 'Name: ____________'; };
+    document.getElementById('rpprint').onclick = function () { window.print(); };
+  }
   function progressPage() {
     var S = stats(), acc = S.qs ? Math.round(100 * S.right / S.qs) : 0, nAct = 0, nM = 0;
     GR.skills.forEach(function (s) { s.acts.forEach(function (a) { nAct++; if (mastered(s.id + ':' + a.id)) nM++; }); });
     page(['#', 'All skills'], '<div class="card"><h2>' + ico('nv-progress', 'h2img') + 'My progress</h2>' +
       '<div class="pstats"><div><b>' + S.rounds + '</b>rounds</div><div><b>' + S.qs + '</b>questions</div><div><b>' + acc + '%</b>right on the first try</div><div><b>' + nM + ' / ' + nAct + '</b>activities mastered</div><div><b>' + streak() + '</b>day streak</div></div>' +
-      '<p class="small">' + ico('nv-mastery', 'mbadge') + ' = mastered (best score 90% or more). Bars show your best score. Tap any row to practice it.</p></div>' +
+      '<p class="small">' + ico('nv-mastery', 'mbadge') + ' = mastered (best score 90% or more). Bars show your best score. Tap any row to practice it.</p><div class="actions"><a class="btn primary" href="#report">🖨️ Printable progress report for my teacher</a></div></div>' +
       GR.skills.map(function (s) {
         var all = s.acts.every(function (a) { return mastered(s.id + ':' + a.id); });
         return '<div class="card"><h3 class="ch">' + s.icon + ' Skill ' + s.num + ': ' + esc(s.name) + '</h3>' + (all ? '<a class="btn small certbtn" href="#cert/' + s.id + '">' + ico('ac-certificate', 'btnimg') + 'Get my certificate</a>' : '<p class="small">Master every activity below to earn a certificate.</p>') + s.acts.map(function (a) { return bar(s.id + ':' + a.id, esc(a.title), '#a/' + s.id + '/' + a.id); }).join('') + bar('mix:' + s.id, '🎲 Mixed practice', '#mix/' + s.id) + '</div>';
@@ -1155,7 +1170,7 @@
     ['trans', 'Name 3 transitions that show a RESULT.', 'as a result, therefore, consequently (also: so, thus).', 'I studied<b>; therefore,</b> I passed.'],
     ['trans', 'Name 3 transitions that show a CONTRAST.', 'however, on the other hand, nevertheless (also: instead, still).', 'I was tired<b>; nevertheless,</b> I finished.'],
     ['pron', 'What is an antecedent?', 'The noun a pronoun refers back to.', '<b>Maya</b> lost <b>her</b> keys. (Maya → her)'],
-    ['pron', 'One person (a student, the girl) vs. more than one (the students)?', 'One → <b>he, she, he or she</b>. More than one → <b>they, their</b>.', 'A student should bring <b>his or her</b> book. The students brought <b>their</b> books.'],
+    ['pron', 'One person (a student, the girl) vs. more than one (the students)?', 'One → <b>he, she, or “he or she.”</b> More than one → <b>they, their</b>.', 'A student should bring <b>his or her</b> book. The students brought <b>their</b> books.'],
     ['pron', 'Groups acting as one (team, class, band, family) take which pronoun?', '<b>it / its</b>.', 'The team won <b>its</b> first game.'],
     ['pron', '“Each,” “one,” and “every” are singular or plural?', '<b>Singular</b>. Skip the “of the …” words to find the real subject.', '<b>Each</b> of the boys brought <b>his</b> lunch.'],
     ['pron', 'Two nouns joined by “or” or “nor.” Which one does the pronoun match?', 'The <b>closer</b> noun (the magnet rule).', 'Neither the coach nor the <b>players</b> forgot <b>their</b> water.'],
@@ -1377,6 +1392,7 @@
     if (h[0] === 'mixups') return mixPage();
     if (h[0] === 'more') return morePage();
     if (h[0] === 'progress') return progressPage();
+    if (h[0] === 'report') return reportPage();
     if (h[0] === 'sheet') return sheetPage();
     if (h[0] === 'cards') return cardsPage(h[1] && skill(h[1]) ? h[1] : null);
     if (h[0] === 'review') return reviewRun();
