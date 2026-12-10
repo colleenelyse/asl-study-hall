@@ -272,4 +272,5 @@
   if (MI.tryit && MI.tryit.drill) { MI.drill.predict = MI.tryit.drill; MI.drillOrder.push('predict'); }
   if (MI.tryit && MI.tryit.priceDrill) { MI.drill.price = MI.tryit.priceDrill; MI.drillOrder.splice(MI.drillOrder.indexOf('move') + 1, 0, 'price'); }
   if (MI.tryit && MI.tryit.pointDrill) { MI.drill.point = MI.tryit.pointDrill; MI.drillOrder.splice(MI.drillOrder.indexOf('price') + 1, 0, 'point'); }
+  if (MI.tryit && MI.tryit.ppcDrill) { MI.drill.ppc = MI.tryit.ppcDrill; MI.drillOrder.splice(MI.drillOrder.indexOf('move'), 0, 'ppc'); }
 })();

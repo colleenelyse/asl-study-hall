@@ -653,4 +653,96 @@
     },
     count: function (u) { return FP2.filter(function (x) { return !u || x[0] === u; }).length; }
   };
+
+  /* ================= Work the PPC: place a point (efficient / inside / outside) or move the curve's ends ================= */
+  var PPQ = [
+    ['dot', 'on', 'The economy uses all its workers and machines as well as it can. Show a point it could be at.'],
+    ['dot', 'on', 'Show a point that is productively efficient.'],
+    ['dot', 'in', 'A recession leaves many workers unemployed. Show where the economy could be.'],
+    ['dot', 'in', 'Half the pizza ovens sit unused because of a broken supply chain. Show where the economy could be.'],
+    ['dot', 'out', 'Show a combination of pizzas and robots this economy can’t make right now with its resources.'],
+    ['dot', 'out', 'Show a point the economy could reach only after it grows.'],
+    ['ends', [1, 0], 'A new oven design makes pizzas much faster, but making robots doesn’t change. Show the new PPC.'],
+    ['ends', [0, 1], 'Engineers find a faster way to build robots. Making pizza doesn’t change. Show the new PPC.'],
+    ['ends', [1, 1], 'Many new workers move into the country. Show the new PPC.'],
+    ['ends', [-1, -1], 'A hurricane destroys factories, farms, and roads. Show the new PPC.'],
+    ['ends', [1, 1], 'Better schools make every worker more skilled. Show the new PPC.'],
+    ['ends', [0, 0], 'Unemployment rises during a recession. Show what happens to the PPC itself (not the point).'],
+    ['ends', [-1, 0], 'A disease wipes out the wheat used for pizza dough. Robots are unaffected. Show the new PPC.']
+  ];
+  function ppcRender(el, it, done, opts) {
+    var test = opts && opts.test, dot = it.kind === 'dot', st = { x: 1, y: 1.2, xm: 8, ym: 8 }, locked = false, Pl;
+    var Y = function (x, xm, ym) { return x >= xm ? 0 : ym * Math.sqrt(1 - x * x / (xm * xm)); };
+    if (dot) { st.x = it.a === 'on' ? 1.5 : 7.5; st.y = it.a === 'on' ? 1.5 : 7.5; if (it.a === 'out') { st.x = 3; st.y = 3; } }
+    el.innerHTML = '<div class="qtxt">' + esc(it.ev) + ' ' + MI.ui.sayBtn(it.ev) + '</div><p class="lead">' + (dot ? 'Drag the yellow dot (or use the buttons).' : 'Drag the ends of the PPC: the <b>pizza end</b> on the bottom axis and the <b>robot end</b> on the side axis. Leave an end alone if it doesn’t move.') + '</p><div class="gwrap mvg" style="touch-action:none;cursor:grab"></div>' +
+      '<div class="mvbtn">' + (dot ? '<span><b>Dot</b> <button class="chipbtn" data-dx="-0.5">◀</button><button class="chipbtn" data-dx="0.5">▶</button><button class="chipbtn" data-dy="0.5">▲</button><button class="chipbtn" data-dy="-0.5">▼</button></span>'
+        : '<span><b>Pizza end</b> <button class="chipbtn" data-xm="-1.5">◀ In</button><button class="chipbtn" data-xm="1.5">Out ▶</button></span><span><b>Robot end</b> <button class="chipbtn" data-ym="-1.5">▼ In</button><button class="chipbtn" data-ym="1.5">Out ▲</button></span><button class="chipbtn" data-r="1">↺ Put it back</button>') + '</div>' +
+      '<div class="actions"><button class="btn primary" id="ppchk">Check my graph</button></div><div class="fb"></div>';
+    var box = el.querySelector('.mvg');
+    function draw(final) {
+      var p = Plot({ w: 420, h: 340 }); Pl = p; p.axes('Robots', 'Pizzas');
+      var moved = st.xm !== 8 || st.ym !== 8;
+      if (moved) p.fn(function (x) { return Y(x, 8, 8); }, 0, 8, C.ax, 'PPC1', { dash: true, w: 1.6, labAt: 20, lx: -40, ly: -6 });
+      p.fn(function (x) { return Y(x, st.xm, st.ym); }, 0, st.xm, C.d, moved ? 'PPC2' : 'PPC', { w: 4, labAt: 20, lx: 4, ly: -6 });
+      if (!dot) { p.dot(st.xm, 0, '', '#ffe14d'); p.dot(0, st.ym, '', '#ffe14d'); }
+      if (dot) p.dot(st.x, st.y, '', '#ffe14d');
+      box.innerHTML = svg(p.html(), p.W, p.H, 'Production possibilities');
+    }
+    function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+    el.querySelectorAll('[data-dx],[data-dy],[data-xm],[data-ym],[data-r]').forEach(function (b) {
+      b.onclick = function () { if (locked) return; var d = b.dataset; if (d.r) { st.xm = 8; st.ym = 8; } st.x = clamp(st.x + +(d.dx || 0), 0.2, 9.6); st.y = clamp(st.y + +(d.dy || 0), 0.2, 9.6); st.xm = clamp(st.xm + +(d.xm || 0), 5, 9.8); st.ym = clamp(st.ym + +(d.ym || 0), 5, 9.8); draw(); };
+    });
+    var drag = null;
+    function pt(e) { var r = box.querySelector('svg').getBoundingClientRect(), sx = (e.clientX - r.left) * Pl.W / r.width, sy = (e.clientY - r.top) * Pl.H / r.height; return { x: (sx - Pl.X(0)) * 10 / (Pl.X(10) - Pl.X(0)), y: (sy - Pl.Y(0)) * 10 / (Pl.Y(10) - Pl.Y(0)) }; }
+    box.addEventListener('pointerdown', function (e) {
+      if (locked) return; var a = pt(e), w = null;
+      if (dot) { if (Math.hypot(a.x - st.x, a.y - st.y) < 1.2) w = 'dot'; }
+      else { var dx = Math.hypot(a.x - st.xm, a.y), dy = Math.hypot(a.x, a.y - st.ym); if (Math.min(dx, dy) < 1.4) w = dx <= dy ? 'xm' : 'ym'; }
+      if (!w) return; drag = { w: w, a: a, s: JSON.parse(JSON.stringify(st)) }; box.setPointerCapture(e.pointerId); box.style.cursor = 'grabbing'; e.preventDefault();
+    });
+    box.addEventListener('pointermove', function (e) {
+      if (!drag) return; var a = pt(e), s0 = drag.s;
+      if (drag.w === 'dot') { st.x = clamp(s0.x + a.x - drag.a.x, 0.2, 9.6); st.y = clamp(s0.y + a.y - drag.a.y, 0.2, 9.6); }
+      else if (drag.w === 'xm') st.xm = clamp(s0.xm + a.x - drag.a.x, 5, 9.8); else st.ym = clamp(s0.ym + a.y - drag.a.y, 5, 9.8);
+      draw();
+    });
+    function up() { drag = null; box.style.cursor = 'grab'; }
+    box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+    draw();
+    el.querySelector('#ppchk').onclick = function () {
+      locked = true; this.remove(); el.querySelectorAll('.mvbtn button').forEach(function (b) { b.disabled = true; });
+      var ok, c, msg = [], rule, p = Plot({ w: 420, h: 340 });
+      if (dot) {
+        var yc = Y(st.x, 8, 8), r = Math.hypot(st.x / 8, st.y / 8), zone = st.x >= 8 ? 'out' : Math.abs(r - 1) <= 0.05 ? 'on' : r < 1 ? 'in' : 'out';
+        ok = zone === it.a; c = { t: { on: 'On the curve', in: 'Inside the curve', out: 'Outside the curve' }[zone], ok: ok, why: '' };
+        rule = { on: 'Points ON the PPC are productively efficient: every resource is used as well as it can be.', in: 'Points INSIDE the PPC mean unused or wasted resources (like unemployment). The economy could make more of both goods.', out: 'Points OUTSIDE the PPC can’t be made with today’s resources and technology. Only economic growth (the PPC shifting out) can reach them.' }[it.a];
+        msg.push(ok ? '✅ Your dot is ' + c.t.toLowerCase() + '.' : '❌ Your dot is ' + c.t.toLowerCase() + '. It needs to be ' + { on: 'right ON the curve', in: 'INSIDE the curve', out: 'OUTSIDE the curve' }[it.a] + '.');
+        p.axes('Robots', 'Pizzas'); p.fn(function (x) { return Y(x, 8, 8); }, 0, 8, C.d, 'PPC', { labAt: 20, lx: 4, ly: -6 });
+        p.dot(st.x, st.y, 'yours', ok ? '#3ecf8e' : '#ff6b6b', 6, -8);
+        var ex = it.a === 'on' ? [5, Y(5, 8, 8)] : it.a === 'in' ? [3.5, 3.5] : [7, 7]; p.dot(ex[0], ex[1], 'a good answer', '#3ecf8e', 6, 14);
+      } else {
+        var sx = Math.abs(st.xm - 8) < 0.5 ? 0 : st.xm > 8 ? 1 : -1, sy = Math.abs(st.ym - 8) < 0.5 ? 0 : st.ym > 8 ? 1 : -1, w = it.a;
+        ok = sx === w[0] && sy === w[1]; c = { t: 'Pizza end ' + ['in', 'same', 'out'][sx + 1] + ', robot end ' + ['in', 'same', 'out'][sy + 1], ok: ok, why: '' };
+        var nm = function (k, v, s) { return s === v ? '✅ The ' + k + ' end ' + (v ? 'moves ' + (v > 0 ? 'out' : 'in') : 'stays put') + '.' : '❌ The ' + k + ' end should ' + (v ? 'move ' + (v > 0 ? 'OUT' : 'IN') : 'stay put') + ' (you ' + (s ? 'moved it ' + (s > 0 ? 'out' : 'in') : 'left it alone') + ').'; };
+        msg.push(nm('pizza', w[0], sx)); msg.push(nm('robot', w[1], sy));
+        rule = w[0] === 0 && w[1] === 0 ? 'Unemployment does NOT move the PPC. The resources still exist; they just aren’t being used, so the economy moves to a point INSIDE the same curve.' : w[0] && w[1] ? (w[0] > 0 ? 'More or better resources for BOTH goods (workers, skills, capital) shift the whole PPC out: economic growth.' : 'Losing resources that make both goods shifts the whole PPC in.') : 'A change that affects only ONE good moves only that good’s end of the PPC. The other end stays where it is, because making that good didn’t change.';
+        p.axes('Robots', 'Pizzas'); p.fn(function (x) { return Y(x, 8, 8); }, 0, 8, C.ax, 'Before', { dash: true, w: 1.6, labAt: 20, lx: -50, ly: -6 });
+        var X2 = 8 + 1.6 * w[0], Y2 = 8 + 1.6 * w[1]; p.fn(function (x) { return Y(x, X2, Y2); }, 0, X2, '#3ecf8e', 'Correct', { labAt: 20, lx: 4, ly: -6 });
+        p.fn(function (x) { return Y(x, st.xm, st.ym); }, 0, st.xm, '#ffffff', 'Yours', { dash: true, labAt: 35, lx: 4, ly: 14 });
+      }
+      if (test) { done(ok, c); return; }
+      el.querySelector('.fb').innerHTML = '<div class="msg ' + (ok ? 'good' : 'bad') + '">' + (ok ? '✅ <b>Right!</b> ' : '❌ <b>Not quite.</b> ') + rule + ' ' + MI.ui.sayBtn(rule) + '<div style="margin-top:8px">' + msg.join('<br>') + '</div></div><div class="small" style="margin-top:10px">📊 ' + (dot ? 'Your dot and a good answer:' : 'Your PPC and the correct one:') + '</div><div class="gwrap small-g">' + svg(p.html(), p.W, p.H, 'Production possibilities') + '</div><a class="small glink" href="#graph/ppc">🎛️ Play with this graph</a>';
+      done(ok, c);
+    };
+  }
+  MI.tryit.ppcDrill = {
+    name: 'Work the PPC', icon: '📐', blurb: 'Drag a dot to show efficient, inside, or outside, or drag the ends of the PPC to show growth and disasters.',
+    make: function (u, n) {
+      if (u && u !== 1) return [];
+      var list = PPQ.slice().sort(function () { return Math.random() - 0.5; }), out = [];
+      for (var i = 0; i < n; i++) { var x = list[i % list.length]; out.push({ u: 1, render: ppcRender, kind: x[0], a: x[1], ev: x[2], q: esc(x[2]), ch: [{ t: x[0] === 'dot' ? { on: 'A point ON the PPC', in: 'A point INSIDE the PPC', out: 'A point OUTSIDE the PPC' }[x[1]] : 'Pizza end ' + ['in', 'stays', 'out'][x[1][0] + 1] + ', robot end ' + ['in', 'stays', 'out'][x[1][1] + 1], ok: true, why: '' }] }); }
+      return out;
+    },
+    count: function (u) { return !u || u === 1 ? PPQ.length : 0; }
+  };
 })();
