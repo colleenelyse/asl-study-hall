@@ -229,9 +229,9 @@ CC.simList.push({ id: 'rotate', unit: 'tires', icon: '🔄', title: 'Tire rotati
     function finish() {
       st.r = ROUNDS.length - 1; st.phase = 'end'; svgGo(null);
       var pct = Math.max(0, 100 - st.mistakes * 10); ui.setBest('sim:rotate', pct); if (!st.mistakes) ui.confetti();
-      say('<b>🎉 You rotated all four cars!</b> Mistakes: ' + st.mistakes + '. <div class="rightans"><b>Remember:</b> rotate so all four tires wear evenly. Your teacher’s slides say about every 10,000 miles. Many owner’s manuals say 5,000 to 7,500 miles, so check yours. ' +
+      say('<b>🎉 You rotated all four cars!</b> Mistakes: ' + st.mistakes + '. <div class="rightans"><b>Remember:</b> rotate so all four tires wear evenly. <b>For your class:</b> your teacher’s slides say about every 10,000 miles. <b>On a real car:</b> many owner’s manuals say 5,000 to 7,500 miles, so check yours. ' +
         'Front-wheel drive: fronts straight back, rears cross forward. Rear-wheel drive or 4WD: rears straight forward, fronts cross back. Directional: front to back on the same side only. ' +
-        'Car on the lift locks, lug nuts on by hand, snug in a star pattern, torque to spec. Your teacher’s shop uses 100 ft-lb; always check the car’s owner’s manual.</div>', 'good');
+        'Car on the lift locks, lug nuts on by hand, snug in a star pattern, torque to spec. <b>For your class:</b> your teacher’s shop uses 100 ft-lb. <b>On a real car:</b> the owner’s manual gives the spec for that car, so always check it.</div>', 'good');
       act.innerHTML = '<button class="btn primary" id="rotateagain">Do it again</button>';
       document.getElementById('rotateagain').onclick = reset; guide();
     }
@@ -242,7 +242,7 @@ CC.simList.push({ id: 'rotate', unit: 'tires', icon: '🔄', title: 'Tire rotati
       ['socket', true, 'Find the right socket size for the lug nuts', 'Most are 19 or 21 mm. The exact size won’t round off the nuts.'],
       ['jack', false, 'Hold the car up with just a floor jack while you work', 'A jack only lifts. Never work with the car held up by only a jack: use the lift locks or jack stands.'],
       ['any', false, 'Move the tires any way you like, as long as they move', 'The wrong pattern can make tires wear unevenly, and directional tires would roll backward.'],
-      ['flat', false, 'Only rotate when a tire goes flat', 'Rotation is regular maintenance. Your teacher’s slides say about every 10,000 miles; many owner’s manuals say 5,000 to 7,500.']
+      ['flat', false, 'Only rotate when a tire goes flat', 'Rotation is regular maintenance. For your class: your teacher’s slides say about every 10,000 miles. On a real car: many owner’s manuals say 5,000 to 7,500.']
     ];
     function prepPanel() {
       var got = {}, order = PREP.slice().sort(function () { return Math.random() - 0.5; });

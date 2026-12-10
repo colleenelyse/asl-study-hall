@@ -656,8 +656,8 @@
       if (s.type === 'hazard') { turn('Tap the HAZARD button on the dash to turn on your flashers.', [st.T.haz]); return; }
       if (s.type === 'tri') {
         var left = 3 - st.tri.length;
-        if (!st.tri.length) turn('Warn the drivers behind you: drag the right item onto the road.', trayCards());
-        else turn('Drag ' + left + ' more triangle' + (left > 1 ? 's' : '') + ' onto the road, behind the car, spread out.', [st.tray.triangles.g]);
+        if (!st.tri.length) turn('Warn the drivers behind you: drag the right item onto the shoulder behind the car.', trayCards());
+        else turn('Drag ' + left + ' more triangle' + (left > 1 ? 's' : '') + ' onto the shoulder, behind the car, spread out.', [st.tray.triangles.g]);
         return;
       }
       if (s.wantAll && Object.keys(st.got).length) { turn(s.bar2, trayCards()); return; }
@@ -682,7 +682,7 @@
         return;
       }
       if (s.type === 'tri') {
-        if (tapped) { goHome(id); if (id === 'triangles') say('Drag the triangles onto the road, behind the car.', ''); else wrong(id, s, st.T.tire); return; }
+        if (tapped) { goHome(id); if (id === 'triangles') say('Drag the triangles onto the shoulder, behind the car.', ''); else wrong(id, s, st.T.tire); return; }
         if (!inScene(p)) { goHome(id); return; }
         if (id !== 'triangles') { goHome(id); wrong(id, s, p); return; }
         placeTri(p); goHome(id, 1); return;
@@ -721,11 +721,11 @@
       roadTurn();
     }
     var TRI = { what: 'Drivers coming up behind you still can’t tell you’re stopped until they’re right on top of you.', why: 'Traffic needs an early warning, far behind your car.',
-      right: 'Use the <b>reflective triangles</b>: set them on the road behind the car, spread out.', sp: { flashlight: 'You can’t leave the flashlight on the road, and you need it to see.' } };
+      right: 'Use the <b>reflective triangles</b>: set them on the shoulder behind the car, spread out.', sp: { flashlight: 'You can’t leave the flashlight on the road, and you need it to see.' } };
 
     /* triangles: car rear bumper at x 1040 (the car faces right; traffic comes from the left) */
     function placeTri(p) {
-      var REAR = 1040, x = p.x, y = Math.max(440, Math.min(690, p.y));
+      var REAR = 1040, SHOULDER = 561, x = p.x, y = Math.max(440, Math.min(690, p.y));
       var mark = triShape(x, y);
       function nope(html, kind) {
         st.mistakes++; st.evMiss++; showStats(); st.busy = true;
@@ -733,21 +733,24 @@
         say(html, 'bad');
         setTimeout(function () { mark.remove(); st.busy = false; roadTurn(); }, 1500);
       }
+      if (y < SHOULDER) {
+        return nope('<b>✗ Not in the traffic lane!</b> <b>What happens:</b> you would have to walk out into moving traffic to put it there, and a car could hit you. <b>Why:</b> the lane is for moving cars. <div class="rightans">Set the triangles on the <b>shoulder</b> behind the car, spread out. Walk along the shoulder, never into the lane. If it isn’t safe, stay in the car and call for help.</div>', 'close');
+      }
       if (x > REAR - 20) {
-        return nope('<b>✗ Not in front of or beside the car.</b> <b>What happens:</b> a driver coming up from behind sees nothing until they’re right next to you, then swerves. <b>Why:</b> traffic comes from BEHIND you, so that’s where the warning goes. <div class="rightans">Set the triangles on the road behind the car (to the left here), spread out.</div>', 'close');
+        return nope('<b>✗ Not in front of or beside the car.</b> <b>What happens:</b> a driver coming up from behind sees nothing until they’re right next to you, then swerves. <b>Why:</b> traffic comes from BEHIND you, so that’s where the warning goes. <div class="rightans">Set the triangles on the shoulder behind the car (to the left here), spread out.</div>', 'close');
       }
       if (x > REAR - 170) {
         return nope('<b>✗ Too close to the car.</b> <b>What happens:</b> drivers see the triangle at the same moment they see your car, with no time to slow down. <b>Why:</b> the warning has to come well before your car. <div class="rightans">Move it farther back, behind the car, and spread the triangles out.</div>', 'close');
       }
       for (var i = 0; i < st.tri.length; i++) {
         if (Math.abs(st.tri[i].x - x) < 150) {
-          return nope('<b>✗ Too close to your other triangle.</b> <b>What happens:</b> two triangles in one spot only warn drivers at one spot. <b>Why:</b> spread out, they warn drivers earlier and more than once. <div class="rightans">Spread the triangles out along the road behind the car.</div>', 'far');
+          return nope('<b>✗ Too close to your other triangle.</b> <b>What happens:</b> two triangles in one spot only warn drivers at one spot. <b>Why:</b> spread out, they warn drivers earlier and more than once. <div class="rightans">Spread the triangles out along the shoulder behind the car.</div>', 'far');
         }
       }
       st.tri.push({ x: x, y: y });
       sfx.click && sfx.click();
       if (st.tri.length < 3) { say('<b>✓ Good spot.</b> Behind the car, where drivers coming up will see it first. ' + (3 - st.tri.length) + ' to go: spread them out.', 'good'); roadTurn(); return; }
-      say('<b>✓ All three triangles are out.</b> They’re behind the car and spread out, so drivers coming up see them early, slow down, and move over. Now you can change the tire.', 'good');
+      say('<b>✓ All three triangles are out.</b> They’re on the shoulder behind the car and spread out, so drivers coming up see them early, slow down, and move over. In real life, walk along the shoulder, never into the lane. If it isn’t safe, stay in the car and call for help. Now you can change the tire.', 'good');
       st.si++; finishEvent();
     }
     function triShape(x, y) {
@@ -795,7 +798,7 @@
       });
       var s = mk('text', { x: 800, y: 900, 'text-anchor': 'middle', class: 'kit-big', style: 'font-size:44px' }, svg); s.textContent = 'Total mistakes: ' + st.mistakes + '\u00a0\u00a0·\u00a0\u00a0Score: ' + pct + '%';
       say('<b>🎉 You packed the kit and handled ' + st.events.length + ' roadside problems!</b> Mistakes: ' + st.mistakes + '. Score: ' + pct + '%.' +
-        '<div class="rightans"><b>What each kit item is for:</b> ' + RECAP + ' And on the roadside: hazard flashers on, and reflective triangles go on the road behind the car, spread out.</div>', 'good');
+        '<div class="rightans"><b>What each kit item is for:</b> ' + RECAP + ' And on the roadside: hazard flashers on, and reflective triangles go on the shoulder behind the car, spread out. Walk along the shoulder, never into the lane. If it isn’t safe, stay in the car and call for help.</div>', 'good');
       act.innerHTML = '<button class="btn primary" id="kitagain">Do it again</button>';
       var b = box.querySelector('#kitagain'); b.onclick = reset;
       turn('Read your results, or tap Do it again.', [b]);

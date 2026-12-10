@@ -1,8 +1,10 @@
 /* asl.cool/carcare: "Fix a nail in the tire" simulator (2026-12-09).
    Four tires in random order: a nail in the center tread, a screw near the edge of the tread (still tread),
    a nail in the sidewall, and a long cut. For each: drag the soapy-water spray bottle over the tire until bubbles
-   show the leak, then decide Repair or Replace. Repairable tires: pick a repair. Both are accepted: a plug from the outside
-   (what her class lab does) or the shop's plug-patch from the inside (Tire Industry Association); then on a cut-away view of the tread:
+   show the leak, then decide Repair or Replace (limit: 1/4 inch, 6 mm, tread only). Repairable tires: two questions.
+   For your class: how did your lab fix it? (outside plug = right). On a real car: what is the permanent repair?
+   (tire off the rim, plug-patch from the inside, per the Tire Industry Association = right; the outside plug is a gentle miss).
+   Then on a cut-away view of the tread:
    pull the nail with pliers, ream the hole (drag in and out), push the plug-patch in from the inside, trim the stem.
    Then fill to the door sticker (35 psi) with the air hose and the gauge, and spray again to check for bubbles.
    Repairing the sidewall shows the plug bulging and popping out; repairing the cut shows it still leaking.
@@ -35,6 +37,7 @@
   function TY(deg) { return FY + FRY * Math.sin(deg * Math.PI / 180); }
   var VAL = { x: 196, y: 660 };               /* valve stem tip */
   var STICKER = 35;
+  var SIZE_RULE = 'Repair limit: a hole up to 1/4 inch (6 mm) across, in the tread only. Never the shoulder or the sidewall.';
   var HX = 460;                               /* bench: the hole in the cut-away */
   var HEAD0 = 292;                            /* bench: nail head height */
   var SEAT = 642;                             /* bench: plug-patch center when flat against the liner */
@@ -304,14 +307,14 @@
       var c = st.cur; st.panel.innerHTML = '';
       if (repair && c.fix) {
         showZones();
-        say(c.id === 'edge' ? '<b>✓ Right.</b> The screw is close to the edge, but it is still in the tread (the green part), not the shoulder or sidewall. A small hole in the tread can be repaired.'
-          : '<b>✓ Right.</b> A small hole, like a nail, in the tread (the green part) can be repaired.', 'good');
+        say(c.id === 'edge' ? '<b>✓ Right.</b> The screw is close to the edge, but it is still in the tread (the green part), not the shoulder or sidewall. A small hole in the tread can be repaired. <div class="rightans">' + SIZE_RULE + '</div>'
+          : '<b>✓ Right.</b> A small hole, like a nail, in the tread (the green part) can be repaired. <div class="rightans">' + SIZE_RULE + '</div>', 'good');
         return methodPhase();
       }
       if (!repair && !c.fix) {
         showZones(); c.verdict = 'replaced';
         say(c.id === 'side' ? '<b>✓ Right: replace it.</b> Never repair the sidewall. The sidewall flexes (bends) every time the wheel turns, so a plug or patch there won’t hold.'
-          : '<b>✓ Right: replace it.</b> A plug only seals a small hole, like a nail. A long cut can’t be sealed safely.', 'good');
+          : '<b>✓ Right: replace it.</b> A plug only seals a small hole, like a nail. A long cut can’t be sealed safely. <div class="rightans">' + SIZE_RULE + '</div>', 'good');
         return nextCaseBtn();
       }
       oops();
@@ -320,7 +323,7 @@
         var tx = lbl(1325, 620, 'A good tire', 'plbl', 'middle', st.panel); var tx2 = lbl(1325, 675, 'thrown away', 'plbl', 'middle', st.panel);
         fadeIn(tx); fadeIn(tx2);
         say('<b>✗ This tire can be fixed.</b> ' + (c.id === 'edge' ? 'The screw is near the edge, but it is still in the tread, not in the shoulder or sidewall. ' : 'The nail is in the middle of the tread, the part that touches the road. ') +
-          'A small hole like this in the tread can be repaired. Replacing it costs money for no reason. <div class="rightans">Class rule: fix a nail in the tread with a plug/patch. Repair it.</div>', 'bad');
+          'A small hole like this in the tread can be repaired. Replacing it costs money for no reason. <div class="rightans">Class rule: fix a nail in the tread with a plug/patch. ' + SIZE_RULE + ' Repair it.</div>', 'bad');
         buttons([['Go on: repair it →', function () { act.innerHTML = ''; fb.innerHTML = ''; methodPhase(); }, true]]);
         return oneBtn('Read why, then tap Go on: repair it (below the picture).');
       }
@@ -374,35 +377,55 @@
       oneBtn(label ? 'Read why, then tap Replace it (below the picture).' : last ? 'Tap See my results (below the picture).' : 'Tap Next tire (below the picture).');
     }
 
-    /* ---- which repair? ---- */
-    function methodPhase() {
-      st.phase = 'method'; st.panel.innerHTML = '';
-      var opts = [
-        { ok: true, lines: ['🏪 Shop fix: tire off the rim,', 'plug-patch from the inside'] },
-        { ok: false, lines: ['🧰 Plug kit from the outside,', 'like in your lab'] }
-      ];
+    /* ---- which repair? Two questions, two labels:
+       1. For your class: how did your lab fix it? (the plug kit from the outside is right)
+       2. On a real car: what is the permanent repair? (tire off the rim, plug-patch from the inside, per the Tire Industry Association) ---- */
+    var OUT_LINES = ['🧰 Plug kit from the outside', '(tire stays on the rim)'];
+    var IN_LINES = ['🏪 Tire off the rim,', 'plug-patch from the inside'];
+    function twoChoices(q, okOut, fn) {
+      st.panel.innerHTML = '';
+      lbl(1325, 205, q[0], 'tirerepair-lbl', 'middle', st.panel).setAttribute('style', 'fill:#ffd36b'); if (q[1]) lbl(1325, 245, q[1], 'tirerepair-lbl', 'middle', st.panel);
+      var opts = [{ out: true, ok: okOut, lines: OUT_LINES }, { out: false, ok: !okOut, lines: IN_LINES }];
       if (Math.random() < 0.5) opts.reverse();
-      var btns = opts.map(function (o, i) { return svgBtn(1070, 560 + i * 185, 510, 160, o.lines, function () { pickMethod(o.ok); }, st.panel); });
-      showStep('How would you fix it? Tap a choice.');
+      return opts.map(function (o, i) { return svgBtn(1070, 600 + i * 185, 510, 160, o.lines, function () { fn(o.ok); }, st.panel); });
+    }
+    function methodPhase() {
+      st.phase = 'method';
+      if (st.labAsked) return permPhase();
+      var btns = twoChoices(['For your class:', 'how did your lab fix it?'], true, pickLab);
+      showStep('For your class: in your lab, how did you fix a nail in the tread? Tap a choice.');
       nextOn(btns);
     }
-    function pickMethod(ok) {
+    function pickLab(ok) {
+      st.panel.innerHTML = ''; st.labAsked = true;
+      if (ok) say('<b>✓ Right.</b> <b>For your class:</b> your teacher’s lab fixes a nail in the tread with a plug kit from the outside: ream the hole, push in the plug, and check with soapy water. Next: what does a tire shop do for a permanent repair?', 'good');
+      else { oops('lab'); say('<b>✗ Not in your lab.</b> <b>For your class:</b> your teacher’s lab uses a plug kit from the outside: ream the hole, push in the plug, and check with soapy water. The plug-patch from the inside is what a tire shop does. That’s the next question.', 'bad'); }
+      buttons([['Next question →', function () { act.innerHTML = ''; permPhase(); }, true]]);
+      oneBtn('Read this, then tap Next question (below the picture).');
+    }
+    function permPhase() {
+      var btns = twoChoices(['On a real car:', 'what is the permanent repair?'], false, pickPerm);
+      showStep('On a real car: what is the permanent repair? Tap a choice.');
+      nextOn(btns);
+    }
+    function pickPerm(ok) {
       st.panel.innerHTML = '';
       if (ok) {
-        say('<b>✓ Right.</b> The Tire Industry Association and most tire shops recommend this repair: take the tire off the rim so you can see the inside, then seal the hole from the inside with a plug-patch. The plug fills the hole and the patch seals the inside. (Your teacher’s lab plugs from the outside, and that works for a nail in the tread too.)', 'good');
+        say('<b>✓ Right.</b> <b>On a real car:</b> the Tire Industry Association says a permanent repair takes the tire off the rim, checks the inside for damage, and seals the hole with a plug-patch from the inside. The plug fills the hole, and the patch seals the inside. <b>For your class:</b> your teacher’s lab uses the outside plug, and that is still your lab skill.', 'good');
         st.busy = true; showStep('Taking the tire off the rim…'); nextOn([]);
         later(function () { st.busy = false; benchPhase(); }, 1600);
         return;
       }
+      oops('perm');
       var L = st.cur.leak, fg = mk('g', {}, st.panel);
       mk('ellipse', { cx: L.x, cy: L.y, rx: 12, ry: 10, fill: '#4a3424', stroke: '#1a120c', 'stroke-width': 2 }, fg);
       mk('path', { d: 'M ' + (L.x - 4) + ',' + (L.y - 4) + ' q -10,-22 -2,-34 M ' + (L.x + 4) + ',' + (L.y - 4) + ' q 12,-20 4,-34', fill: 'none', stroke: '#4a3424', 'stroke-width': 7, 'stroke-linecap': 'round' }, fg);
       st.objG.innerHTML = '';
-      lbl(1325, 620, 'Plug from outside:', 'plbl', 'middle', fg); lbl(1325, 675, 'like your lab', 'plbl', 'middle', fg).setAttribute('style', 'fill:#7ee0a8');
+      lbl(1325, 620, 'Outside plug:', 'plbl', 'middle', fg); lbl(1325, 675, 'lab or temporary fix', 'plbl', 'middle', fg).setAttribute('style', 'fill:#ffd36b');
       fadeIn(fg);
-      say('<b>✓ That works.</b> Your teacher’s lab plugs the tire from the outside, and that works for a nail in the tread. The Tire Industry Association and most tire shops recommend one more step: take the tire off the rim and use a plug-patch from the inside, because it seals from both sides and lets them check the inside for damage. <div class="rightans">Here’s how the shop does it: the plug fills the hole, and the patch seals the inside of the tire.</div>', 'good');
+      say('<b>✗ Close: that’s the lab or temporary fix.</b> <b>For your class:</b> your teacher’s lab uses the outside plug, and it can get you by for now. <b>On a real car:</b> the Tire Industry Association says the permanent repair takes the tire off the rim so the shop can check the inside for damage, then seals the hole with a plug-patch from the inside. <div class="rightans">Permanent repair: tire off the rim, plug-patch from the inside. Here’s how the shop does it.</div>', 'bad');
       buttons([['Go on: see the shop fix →', function () { act.innerHTML = ''; fb.innerHTML = ''; st.busy = true; showStep('Taking the tire off the rim…'); nextOn([]); later(function () { st.busy = false; benchPhase(); }, 900); }, true]]);
-      oneBtn('Read this, then tap Go on (below the picture).');
+      oneBtn('Read why, then tap Go on (below the picture).');
     }
 
     /* ================= the bench: cut-away of the tread ================= */

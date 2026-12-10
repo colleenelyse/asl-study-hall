@@ -254,6 +254,26 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:20px}
 .rstats{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0;font-size:15px;color:var(--mute)}.rstats b{color:var(--ink)}
 .rnext{font-size:16px}
 @media (max-width:560px){.rtop .big{font-size:26px}}
+
+/* 2026-12-10: reading speed, tap-a-word, study button, challenge mode */
+header{position:relative;display:flex;align-items:center;gap:10px}.speed{margin-left:auto;background:rgba(255,255,255,.08);color:inherit;border:2px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 12px;font:600 14px system-ui,sans-serif;cursor:pointer;white-space:nowrap}.speed:hover{background:rgba(255,255,255,.16)}
+@media (max-width:600px){.speed{font-size:13px;padding:5px 9px}.speed .sl{display:none}}
+.term{all:unset;cursor:pointer;color:inherit;font:inherit;text-decoration:underline dotted var(--yellow);text-decoration-thickness:3px;text-underline-offset:4px}.term:hover,.term:focus-visible{background:rgba(245,197,55,.22);outline:none;border-radius:3px}.term.demo{cursor:default}
+.termpop{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:200;width:min(520px,calc(100vw - 24px));background:#fffdf3;color:#1b1d2a;border:4px solid var(--yellow);border-radius:16px;padding:14px 16px;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+.termpop .tpw{font-size:22px;font-weight:900;text-transform:capitalize}.termpop .tpd{font-size:19px;line-height:1.45;margin:6px 0 10px}.termpop .tpa{display:flex;gap:10px;align-items:center}.termpop .btn.ghost{color:#1b1d2a;border-color:#1b1d2a}.termpop .say{background:#2b2f4a;color:#fff;border-color:#2b2f4a}
+.review.r4{background:linear-gradient(90deg,#1f8f6a,#2f6fd6)}.review .pill{display:inline-block;background:#fff;color:#1b1d2a;border-radius:999px;padding:1px 10px;font-weight:800;font-size:14px;margin-left:4px}
+.fmode.m3{background:linear-gradient(90deg,#8a5cf0,#3d7be0)}.fmode.m4{background:linear-gradient(90deg,#e0802a,#c9423a)}
+.chalrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 10px}
+.chaltog{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.06);color:inherit;border:2px solid rgba(255,255,255,.2);border-radius:14px;padding:8px 14px;font:16px system-ui,sans-serif;cursor:pointer;text-align:left}
+.chaltog .sw{flex:none;width:46px;height:26px;border-radius:999px;background:#555b70;position:relative}.chaltog .sw i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s}
+.chaltog.on{border-color:var(--yellow)}.chaltog.on .sw{background:#2fae6e}.chaltog.on .sw i{left:23px}
+.chalbadge{background:#2fae6e;color:#fff;border-radius:999px;padding:5px 12px;font-weight:800}.chalbadge.y{background:#b58a12}
+.chal .cc-next,.chal button.cc-next,.chal .btn.cc-next{animation:none!important;outline:none!important;filter:none!important;box-shadow:none!important}
+.chal .simstep:not(.peek):not(.ask)>*{filter:blur(9px);pointer-events:none;user-select:none}
+.chal .simstep:not(.peek):not(.ask)::before{content:"🎯 Challenge";background:#2fae6e;color:#fff}
+.chal .simstep.peek::before{content:"💡 Hint"}
+.chalgoal{flex:1 1 100%;font-weight:800;color:#bff0d4;font-size:17px}
+.hintbtn{flex:none}
 </style>
 </head>
 <body>
@@ -319,6 +339,7 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:20px}
 <script src="sim-meter.js"></script>
 <script src="sim-coolant.js"></script>
 <script>CC.unitImg = true;</script>
+<script src="glossary.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

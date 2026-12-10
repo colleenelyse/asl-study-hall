@@ -702,7 +702,7 @@
     }
     function sludgeRight() {
       st.stage = 'sludgedone'; sfx.clip(); L.hot.innerHTML = '';
-      say('<b>✓ The pickup screen.</b> Sludge clogs the screen, so the pump can’t pull oil up, and it clogs the galleries too. The engine starves for oil. <div class="rightans"><b>The fix:</b> change the oil and filter on time. Your teacher’s rule: about every <b>4,000 miles</b>, and sooner for severe driving (short trips, lots of idling, dust, towing).</div>', 'good');
+      say('<b>✓ The pickup screen.</b> Sludge clogs the screen, so the pump can’t pull oil up, and it clogs the galleries too. The engine starves for oil. <div class="rightans"><b>The fix:</b> change the oil and filter on time. <b>For your class:</b> your teacher says about every <b>4,000 miles</b>, and sooner for severe driving (short trips, lots of idling, dust, towing). <b>On a real car:</b> many car makers’ owner’s manuals say about 5,000 to 7,500 miles, or follow the car’s oil-life monitor.</div>', 'good');
       act.innerHTML = ''; btn('Next: read the oil bottle →', true, donutStage);
     }
 

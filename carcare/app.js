@@ -33,7 +33,7 @@
       .replace(/\b(\d{1,2})W-(\d{2})\b/g, '$1 W $2')
       .replace(/(\d)\/(\d{1,2})"/g, '$1 $2ths of an inch').replace(/1 8ths of an inch/g, 'one eighth inch').replace(/1 16ths of an inch/g, 'one sixteenth inch').replace(/2 32ths of an inch/g, 'two thirty-seconds of an inch')
       .replace(/(\d)\/(\d{1,2}) inch/g, function (m, a, b) { var n = { '1/8': 'one eighth', '1/16': 'one sixteenth', '2/32': 'two thirty-seconds', '4/32': 'four thirty-seconds', '1/2': 'one half' }[a + '/' + b]; return (n || a + ' over ' + b) + ' inch'; })
-      .replace(/ft-lb/g, 'foot pounds').replace(/→/g, ', then ').replace(/[✓✗🔊★•]/g, ' ').replace(/\bvs\.?/g, 'versus').replace(/\s+/g, ' ').trim();
+      .replace(/ft-lb/g, 'foot pounds').replace(/\b(VIN|SAE|API|ABS|PPE|PSI|psi|OBD|SDS|GVWR|MSRP|ATF|CO|EV|LED|TPMS|AWD|EPA|OSHA|DA)(s?)\b/g, function (m, a, pl) { return a.toUpperCase().split('').join(' ') + (pl ? 's' : ''); }).replace(/°F/g, ' degrees').replace(/→/g, ', then ').replace(/[✓✗🔊★•]/g, ' ').replace(/\bvs\.?/g, 'versus').replace(/\s+/g, ' ').trim();
     return t;
   }
   var speakingBtn = null;
@@ -41,7 +41,7 @@
     if (!window.speechSynthesis) { alert('Read aloud isn’t available in this browser.'); return; }
     if (speechSynthesis.speaking && speakingBtn === btn) { speechSynthesis.cancel(); mark(null); return; }
     speechSynthesis.cancel();
-    var u = new SpeechSynthesisUtterance(plain(text)); u.rate = 0.95; if (voice) u.voice = voice; u.lang = 'en-US';
+    var u = new SpeechSynthesisUtterance(plain(text)); u.rate = store.rate || 0.95; if (voice) u.voice = voice; u.lang = 'en-US';
     u.onend = u.onerror = function () { if (speakingBtn === btn) mark(null); };
     mark(btn); speechSynthesis.speak(u);
   }
@@ -49,6 +49,77 @@
   function sayBtn(text, label) { return '<button class="say" type="button" data-say="' + esc(text) + '" aria-label="Read aloud">🔊' + (label ? ' <span>' + label + '</span>' : '') + '</button>'; }
   document.addEventListener('click', function (e) { var b = e.target.closest('.say'); if (b) { e.preventDefault(); e.stopPropagation(); say(b.getAttribute('data-say'), b); } }, true);
   function stopTalk() { if (window.speechSynthesis) speechSynthesis.cancel(); mark(null); }
+
+  /* read-aloud speed (2026-12-10): slow / normal / fast, kept on this device */
+  var RATES = [[0.75, '🐢 Slow'], [0.95, 'Normal'], [1.15, '🐇 Fast']];
+  function speedBtn() {
+    var hd = document.querySelector('header'); if (!hd || hd.querySelector('.speed')) return;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'speed';
+    function lbl() { var r = store.rate || 0.95, n = RATES.filter(function (x) { return x[0] === r; })[0] || RATES[1]; b.innerHTML = '🔊 <span class="sl">Reading speed: </span><b>' + n[1] + '</b>'; b.setAttribute('aria-label', 'Reading speed: ' + n[1]); }
+    b.onclick = function () { var r = store.rate || 0.95, k = 0; RATES.forEach(function (x, j) { if (x[0] === r) k = j; }); store.rate = RATES[(k + 1) % RATES.length][0]; save(); lbl(); say('This is how fast I will read.', b); };
+    lbl(); hd.appendChild(b);
+  }
+
+  /* tap a word to see what it means (2026-12-10). Only in notes, answer explanations and simulator feedback,
+     never in a question, so a meaning can't give an answer away. Words come from glossary.js. */
+  var GLOSS = null;
+  function glossList() {
+    if (GLOSS) return GLOSS;
+    GLOSS = [];
+    (CC.glossary || []).forEach(function (g, k) { [g[0]].concat(g[2] || []).forEach(function (w) { GLOSS.push({ w: w, k: k }); }); });
+    GLOSS.sort(function (a, b) { return b.w.length - a.w.length; });
+    var alt = GLOSS.map(function (x) { return x.w.replace(/[.*+?^${}()|[\]\\-]/g, '\\$&').replace(/ /g, '\\s'); }).join('|');
+    GLOSS.re = new RegExp('(^|[^A-Za-z0-9])(' + alt + ')(?![A-Za-z0-9])', 'i');
+    GLOSS.find = function (t) { t = t.toLowerCase().replace(/\s+/g, ' '); for (var i = 0; i < GLOSS.length; i++) if (GLOSS[i].w.toLowerCase() === t) return GLOSS[i].k; return -1; };
+    return GLOSS;
+  }
+  function linkTerms(root) {
+    if (!root || !CC.glossary || root.getAttribute('data-gl')) return;
+    root.setAttribute('data-gl', '1');
+    var G = glossList(), used = {}, walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), nodes = [], n;
+    while ((n = walker.nextNode())) { if (!n.parentNode.closest('button,a,summary,.term,.say,script,style,svg,input,textarea')) nodes.push(n); }
+    nodes.forEach(function (node) {
+      var txt = node.nodeValue, out = document.createDocumentFragment(), changed = false, guard = 0;
+      while (txt && guard++ < 20) {
+        var m = G.re.exec(txt); if (!m) break;
+        var k = G.find(m[2]), at = m.index + m[1].length;
+        if (k < 0 || used[k]) { out.appendChild(document.createTextNode(txt.slice(0, at + m[2].length))); txt = txt.slice(at + m[2].length); continue; }
+        used[k] = 1; changed = true;
+        out.appendChild(document.createTextNode(txt.slice(0, at)));
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'term'; b.setAttribute('data-g', k); b.textContent = m[2];
+        out.appendChild(b); txt = txt.slice(at + m[2].length);
+      }
+      if (!changed) return;
+      out.appendChild(document.createTextNode(txt));
+      node.parentNode.replaceChild(out, node);
+    });
+  }
+  var termPop = null;
+  function closeTerm() { if (termPop) { termPop.remove(); termPop = null; } }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('.term');
+    if (!t) { if (termPop && !e.target.closest('.termpop')) closeTerm(); return; }
+    e.preventDefault(); e.stopPropagation();
+    var g = CC.glossary[+t.getAttribute('data-g')]; if (!g) return;
+    closeTerm();
+    termPop = el('<div class="termpop" role="dialog" aria-label="What it means"><div class="tpw">' + esc(g[0]) + '</div><div class="tpd">' + esc(g[1]) + '</div><div class="tpa">' + sayBtn(g[0] + '. ' + g[1], 'Read') + '<button type="button" class="btn ghost tpx">Close</button></div></div>');
+    document.body.appendChild(termPop);
+    termPop.querySelector('.tpx').onclick = closeTerm;
+  }, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeTerm(); });
+  window.addEventListener('hashchange', closeTerm);
+
+  /* missed-question list (2026-12-10): every miss goes on the list; two right answers in a row take it off.
+     Also when each question was last seen, so "Study what I need most" can pick older ones first. */
+  function track(q, ok) {
+    if (!q || !q.key) return;
+    var mq = store.mq || (store.mq = {}), seen = store.seen || (store.seen = {}), now = Date.now(), m = mq[q.key];
+    seen[q.key] = now;
+    if (!ok) mq[q.key] = { u: q.unit, w: (m ? m.w : 0) + 1, r: 0, t: now };
+    else if (m) { m.r++; m.t = now; if (m.r >= 2) delete mq[q.key]; }
+    save();
+  }
+  function missCount() { return Object.keys(store.mq || {}).length; }
 
   /* ---------- page frame ---------- */
   function page(title, sub, back, body) {
@@ -68,6 +139,7 @@
     app.innerHTML =
       '<div class="card hero"><img class="cover" src="img/cover.png" alt=""><div class="txt"><h2>Car Care Essentials: study for the final</h2>' +
       '<p class="lead">Short notes, flashcards, quizzes that explain every answer, and hands-on practice for every unit. Tap 🔊 anywhere to hear it read aloud.</p>' + sayBtn('Car Care Essentials: study for the final. Short notes, flashcards, quizzes that explain every answer, and hands-on practice for every unit. Tap the speaker button anywhere to hear it read aloud.', 'Read this') + '</div></div>' +
+      '<a class="review r4" href="#study"><span class="big">🎯</span><div><b>Study what I need most</b>One tap: about 12 questions picked for you, from what you missed, your weakest units, and safety. About 10 minutes.' + (missCount() ? ' <span class="pill">' + missCount() + ' to try again</span>' : '') + '</div></a>' +
       '<a class="review" href="#final"><span class="big">🏁</span><div><b>Final Exam Review</b>A 50-question test like the real final, or practice with answers as you go.' + (fb !== undefined ? ' Your best test: ' + fb + '%.' : fbp !== undefined ? ' Your best practice: ' + fbp + '%.' : '') + '</div></a>' +
       '<a class="review r3" href="#play"><span class="big">🎮</span><div><b>Games &amp; simulators</b>' + playCount() + ' hands-on activities: jump-start a car, change a flat, fix the brakes and more. Each one says which unit it practices.</div></a>' +
       '<a class="review r2" href="#partid"><span class="big">🔎</span><div><b>Part ID round</b>Name the part from a word bank, like the last section of the final.</div></a>' +
@@ -78,6 +150,50 @@
   }
 
   /* ---------- how ready am I? (2026-12-09): every unit's quiz, last test, and simulators in one place ---------- */
+  /* a unit's current score: last practice test if there is one, else the best unit quiz */
+  function unitScore(uid) {
+    var runs = store.finalRuns || [], last = runs.length ? runs[runs.length - 1] : null, t = last && last.by && last.by[uid];
+    return t ? Math.round(t[0] / t[1] * 100) : best('quiz:' + uid);
+  }
+  function simMastered(id) { return best('simc:' + id) !== undefined && store['simh:' + id] === 0; }
+
+  /* Study what I need most (2026-12-10): one button, a short mixed set built from her own results */
+  function bankIndex() {
+    var idx = {};
+    CC.units.forEach(function (u) { u.quiz.forEach(function (r) { idx[u.id + '|' + r[0]] = [r, u.id]; }); });
+    return idx;
+  }
+  function oldestFrom(uid, n, taken) {
+    var seen = store.seen || {}, u = unit(uid); if (!u) return [];
+    return shuffle(u.quiz).filter(function (r) { return !taken[uid + '|' + r[0]]; })
+      .sort(function (a, b) { return (seen[uid + '|' + a[0]] || 0) - (seen[uid + '|' + b[0]] || 0); })
+      .slice(0, n).map(function (r) { taken[uid + '|' + r[0]] = 1; return fromBank(r, uid); });
+  }
+  function studyPage() {
+    page('🎯 Study what I need most', 'About 12 questions picked just for you: ones you missed before, your weakest units, safety, and one Part ID. A missed question stays on your list until you get it right twice.', ['#', 'Home'], '<div class="card" id="qz"></div>');
+    var box = document.getElementById('qz');
+    (function go() {
+      var idx = bankIndex(), taken = {}, qs = [], mq = store.mq || {}, now = Date.now();
+      Object.keys(mq).filter(function (k) { return idx[k] && now - mq[k].t > 2 * 60000; })
+        .sort(function (a, b) { return mq[b].w - mq[a].w || mq[a].t - mq[b].t; }).slice(0, 5)
+        .forEach(function (k) { taken[k] = 1; qs.push(fromBank(idx[k][0], idx[k][1])); });
+      var order = CC.units.map(function (u) { var sc = unitScore(u.id); return [u.id, sc === undefined ? -1 : sc]; }).sort(function (a, b) { return a[1] - b[1]; });
+      order.slice(0, 2).forEach(function (o) { qs = qs.concat(oldestFrom(o[0], 2, taken)); });
+      qs = qs.concat(oldestFrom('safety', 2, taken));
+      shuffle(order.slice(2)).slice(0, 12 - qs.length - 1).forEach(function (o) { qs = qs.concat(oldestFrom(o[0], 1, taken)); });
+      var ds = CC.diagrams.filter(function (d) { return !d.steps; });
+      qs.push(Math.random() < 0.5 && ds.length ? partQ(pick(ds), true) : (Math.random() < 0.5 ? toolQ(true) : dashQ()));
+      var weak = order[0][0];
+      runQuiz(box, shuffle(dedupe(qs)).slice(0, 12), { id: 'study', back: '#', again: go, byUnit: true, extra: function () {
+        var sims = (CC.simList || []).filter(function (x) { return x.unit === weak && !simMastered(x.id); });
+        var s = sims.filter(function (x) { return best('sim:' + x.id) === undefined; })[0] || sims[0];
+        var left = missCount();
+        return '<div class="card inner"><h3>Next</h3>' + (left ? '<p>' + left + ' question' + (left === 1 ? ' is' : 's are') + ' still on your try-again list. Come back later and tap <b>Study what I need most</b> again.</p>' : '<p>Your try-again list is empty. 🎉</p>') +
+          (s ? '<p>Hands-on practice for your weakest unit: <a class="chipbtn on" href="#sim/' + s.id + '">' + s.icon + ' ' + esc(s.title) + '</a> Try it in 🎯 Challenge mode once you know it.</p>' : '') + '</div>';
+      } });
+    })();
+  }
+
   function readyPage() {
     var runs = store.finalRuns || [], last = runs.length ? runs[runs.length - 1] : null;
     var sims = CC.simList || [], simsDone = sims.filter(function (x) { return best('sim:' + x.id) !== undefined; }).length;
@@ -105,9 +221,12 @@
     var top = '<div class="card"><div class="rtop">' +
       '<div><div class="big">' + (tb === undefined ? '—' : tb + '%') + '</div>Best test-mode score</div>' +
       '<div><div class="big">' + strong + ' / ' + CC.units.length + '</div>Units strong (80%+)</div>' +
-      '<div><div class="big">' + simsDone + ' / ' + sims.length + '</div>Simulators done</div></div>' +
+      '<div><div class="big">' + simsDone + ' / ' + sims.length + '</div>Simulators done</div>' +
+      '<div><div class="big">' + sims.filter(function (x) { return simMastered(x.id); }).length + '</div>Simulators mastered (🎯 Challenge, no hints)</div>' +
+      '<div><div class="big">' + missCount() + '</div>Questions on your try-again list</div></div>' +
+      (missCount() ? '<p class="rtip">👉 <a href="#study">Study what I need most</a> works through your try-again list first.</p>' : '') +
       (tb === undefined ? '<p class="rtip">👉 Start with a <a href="#final/test">full practice test</a>. It shows which units need the most work.</p>' : '<p class="rtip">' + runs.length + ' test run' + (runs.length === 1 ? '' : 's') + ' so far. <a href="#final">See them all</a> or <a href="#final/test">take another test</a>.</p>') + '</div>';
-    var say0 = 'How ready am I? Best test score: ' + (tb === undefined ? 'no test yet' : tb + ' percent') + '. ' + strong + ' of ' + CC.units.length + ' units strong. ' + simsDone + ' of ' + sims.length + ' simulators done. ' + talk.join(' ');
+    var say0 = 'How ready am I? Best test score: ' + (tb === undefined ? 'no test yet' : tb + ' percent') + '. ' + strong + ' of ' + CC.units.length + ' units strong. ' + simsDone + ' of ' + sims.length + ' simulators done. ' + missCount() + ' questions on your try-again list. ' + talk.join(' ');
     page('📊 How ready am I?', 'Each unit uses your last practice test if you have one, or else your best unit quiz. Green = strong (80% or more), yellow = getting there, red = needs work. Scores stay on this device.', ['#', 'Home'],
       top + sayBtn(say0, 'Read it all') + '<div class="rgrid">' + rows + '</div>');
   }
@@ -164,13 +283,14 @@
     CC.sorts.filter(function (s) { return s.unit === id; }).forEach(function (s) { acts.push(['#sort/' + s.id, '🗂️', 'Sort it: ' + s.title, s.items.length + ' items', best('sort:' + s.id)]); });
     if (id === 'vin') acts.unshift(['#vin', '🔢', 'VIN decoder', 'Tap each character; then practice']);
     if (id === 'tires') acts.unshift(['#tirecode', '🛞', 'Tire code reader', 'Read P215/65R15 and the DOT date']);
-    (CC.simList || []).filter(function (s) { return s.unit === id; }).forEach(function (s) { acts.unshift(['#sim/' + s.id, s.icon, s.title, s.sub, best('sim:' + s.id)]); });
+    (CC.simList || []).filter(function (s) { return s.unit === id; }).forEach(function (s) { acts.unshift(['#sim/' + s.id, s.icon, (simMastered(s.id) ? '🎯 ' : '') + s.title, s.sub, best('sim:' + s.id)]); });
     if (id === 'oil') acts.unshift(['#oilgrade', '🛢️', 'Oil grades (5W-30)', 'Which is thicker? What does W mean?']);
     if (id === 'road') acts.unshift(['#dash', '🚨', 'Dashboard lights', 'What each light means']);
     if (id === 'tools') { acts.unshift(['#tools', '🔧', 'Tool ID', 'Pictures with a word bank, like the test']); acts.unshift(['#bench', '🧰', 'Workbench', 'Pick up each tool and learn what it’s for', best('bench')]); }
     var actHtml = acts.map(function (a) { return '<a class="act" href="' + a[0] + '"><span class="ai">' + a[1] + '</span><span><span class="an">' + esc(a[2]) + '</span><br><span class="ap">' + esc(a[3]) + '</span></span>' + (a[4] !== undefined ? '<span class="lt">' + a[4] + '%</span>' : '') + '</a>'; }).join('');
     page('<span class="unum" style="background:' + u.color + '">' + u.n + '</span> ' + esc(u.name), esc(u.test), ['#', 'All units'],
-      '<div class="ucols"><div class="card"><h3 class="ch">📖 Study notes</h3>' + notes + '</div><div class="card"><h3 class="ch">🎯 Practice</h3>' + actHtml + '</div></div>');
+      '<div class="ucols"><div class="card"><h3 class="ch">📖 Study notes</h3><p class="small">Tap a <span class="term demo">dotted word</span> to see what it means.</p>' + notes + '</div><div class="card"><h3 class="ch">🎯 Practice</h3>' + actHtml + '</div></div>');
+    [].forEach.call(app.querySelectorAll('.nbody ul'), linkTerms);
   }
 
   /* ---------- flashcards ---------- */
@@ -199,7 +319,7 @@
     var ch = [{ t: row[1], why: row[2], ok: true }].concat(row[3].filter(function (w) { if (seen[w[0]]) return false; seen[w[0]] = 1; return true; }).map(function (w) { return { t: w[0], why: w[1] }; }));
     ch = shuffle(ch);
     var ans = 0; ch.forEach(function (c, k) { if (c.ok) ans = k; });
-    return { q: esc(row[0]), choices: ch, ans: ans, why: row[2], unit: uid };
+    return { q: esc(row[0]), choices: ch, ans: ans, why: row[2], unit: uid, key: uid + '|' + row[0] };
   }
   function runQuiz(box, qs, opt) {
     var i = 0, right = 0, missed = [];
@@ -216,6 +336,7 @@
     }
     function answer(k) {
       var q = qs[i], ok = k === q.ans, fb = box.querySelector('#fb');
+      track(q, ok);
       box.querySelectorAll('.choice').forEach(function (b, j) { b.disabled = true; if (j === q.ans) b.classList.add('right'); else if (j === k) b.classList.add('wrong'); else b.classList.add('dim'); });
       if (q.reveal) q.reveal(box, ok);
       var html, talk;
@@ -231,6 +352,7 @@
         talk = 'Not quite. You picked ' + picked.t + '. ' + (picked.why || '') + ' The answer is ' + good.t + '. ' + q.why;
       }
       fb.innerHTML = html + '<div class="actions">' + sayBtn(talk, 'Read why') + '<button class="btn primary" id="nx">' + (i + 1 < qs.length ? 'Next →' : 'See my score') + '</button></div>';
+      linkTerms(fb.querySelector('.msg'));
       var nx = document.getElementById('nx'); nx.focus({ preventScroll: true });
       fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       nx.onclick = function () { stopTalk(); i++; if (i < qs.length) show(); else done(); };
@@ -246,8 +368,9 @@
       }
       box.innerHTML = '<div class="score"><div class="big">' + right + ' / ' + qs.length + '</div><div>' + pct + '% · ' + msg + '</div>' + sayBtn('You got ' + right + ' out of ' + qs.length + '. ' + msg, 'Read') + '</div>' + by +
         (missed.length ? '<h3>What you missed</h3><div class="missed">' + missed.map(function (q) { return '<div class="mrow">' + (q.pic ? '<div class="mpic">' + q.pic + '</div>' : '') + '<div><div class="mq">' + q.q + '</div><div class="ma">✓ ' + esc(q.choices[q.ans].t) + '</div><div class="mw">' + q.why + '</div>' + sayBtn(plain(q.q) + '. The answer is ' + q.choices[q.ans].t + '. ' + q.why, 'Read') + '</div></div>'; }).join('') + '</div>' : '') +
-        '<div class="actions">' + (missed.length ? '<button class="btn primary" id="redo">Try the ones I missed</button>' : '') + '<button class="btn" id="again">New set</button>' + (opt.back ? '<a class="btn ghost" href="' + opt.back + '">Done</a>' : '') + '</div>';
+        (opt.extra ? opt.extra(pct, missed) : '') + '<div class="actions">' + (missed.length ? '<button class="btn primary" id="redo">Try the ones I missed</button>' : '') + '<button class="btn" id="again">New set</button>' + (opt.back ? '<a class="btn ghost" href="' + opt.back + '">Done</a>' : '') + '</div>';
       if (pct >= 80) confetti();
+      linkTerms(box.querySelector('.missed'));
       var r = document.getElementById('redo'); if (r) r.onclick = function () { runQuiz(box, shuffle(missed).map(reshuffle), { back: opt.back }); };
       document.getElementById('again').onclick = function () { opt.again(); };
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -284,6 +407,8 @@
   function finalReview(mode) {
     if (mode === 'test') return finalTest();
     if (mode === 'practice') return finalPractice();
+    if (mode === 'quick') return quickSet('quick');
+    if (mode === 'safety') return quickSet('safety');
     var runs = store.finalRuns || [];
     var hist = runs.length ? '<div class="card"><h3>Your test runs</h3><div class="hist">' + runs.slice().reverse().map(function (r) {
       var pct = Math.round(r.s / r.n * 100), d = new Date(r.d);
@@ -293,7 +418,9 @@
       '<div class="fmodes">' +
       '<a class="fmode" href="#final/test"><span class="big">📝</span><div><b>Test mode: like the real final</b>50 questions: 40 from every unit, then 10 Part ID. No answers until you turn it in, just like a real test. Then you see your score for each unit and the why for everything you missed. Takes about 30 to 40 minutes.</div></a>' +
       '<a class="fmode m2" href="#final/practice"><span class="big">💬</span><div><b>Practice mode: answers as you go</b>30 mixed questions. After each one you see if you were right and why. Good for warming up.</div></a>' +
-      '</div>' + sayBtn('Final Exam Review. Test mode: like the real final. 50 questions: 40 from every unit, then 10 Part ID. No answers until you turn it in. Then you see your score for each unit and the why for everything you missed. Practice mode: 30 mixed questions, with the answer and the why after each one.', 'Read') + hist);
+      '<a class="fmode m3" href="#final/quick"><span class="big">⚡</span><div><b>Quick review</b>10 mixed questions, answers as you go. About 5 minutes.' + (best('quick') !== undefined ? ' Best: ' + best('quick') + '%.' : '') + '</div></a>' +
+      '<a class="fmode m4" href="#final/safety"><span class="big">🦺</span><div><b>Safety challenge</b>12 questions about staying safe: in the shop, on the road, and under the car.' + (best('safetyc') !== undefined ? ' Best: ' + best('safetyc') + '%.' : '') + '</div></a>' +
+      '</div>' + sayBtn('Final Exam Review. Test mode: like the real final. 50 questions: 40 from every unit, then 10 Part ID. No answers until you turn it in. Then you see your score for each unit and the why for everything you missed. Practice mode: 30 mixed questions, with the answer and the why after each one. Quick review: 10 mixed questions. Safety challenge: 12 questions about staying safe.', 'Read') + hist);
   }
   function finalPractice() {
     page('💬 Final Exam Review: practice', 'Questions from every unit, mixed like the final. The teacher’s review list: Safety, VIN, Roadside, Oil, Brakes, Detailing, Used Car, and Part ID. Tools and Tires were tested this semester too, so they’re mixed in.', ['#final', 'Final Exam Review'], '<div class="card" id="qz"></div>');
@@ -302,6 +429,27 @@
       var qs = [];
       FINAL_MIX.forEach(function (m) { qs = qs.concat(shuffle(unitQuestions(m[0])).slice(0, m[1])); });
       runQuiz(box, shuffle(qs), { id: 'final', back: '#final', again: go, byUnit: true });
+    })();
+  }
+  var SAFE_RE = /\b(danger|unsafe|safe(ly|ty)?|fire|burns?|explo\w*|jack|crush\w*|acid|goggles?|safety glasses|gloves|fumes|carbon monoxide|scald\w*|shock|pull over|hazard\w*|triangles?|injur\w*|hurt|emergency|hot coolant|radiator cap|under the car|blowout|lose control|crash)\b/i;
+  function quickSet(kind) {
+    var safety = kind === 'safety';
+    page(safety ? '🦺 Safety challenge' : '⚡ Quick review', safety ? '12 questions about staying safe. Every answer explained.' : '10 mixed questions from every unit. Every answer explained.', ['#final', 'Final Exam Review'], '<div class="card" id="qz"></div>');
+    var box = document.getElementById('qz');
+    (function go() {
+      var qs = [];
+      if (safety) {
+        var more = [];
+        CC.units.filter(function (u) { return u.id !== 'safety'; }).forEach(function (u) {
+          more = more.concat(shuffle(u.quiz.filter(function (r) { return SAFE_RE.test(r[0] + ' ' + r[1] + ' ' + r[2]); })).slice(0, 3).map(function (r) { return fromBank(r, u.id); }));
+        });
+        more = shuffle(dedupe(more)).slice(0, 5);
+        qs = shuffle(dedupe(CC.units.filter(function (u) { return u.id === 'safety'; })[0].quiz.map(function (r) { return fromBank(r, 'safety'); }))).slice(0, 12 - more.length).concat(more);
+      } else {
+        FINAL_MIX.forEach(function (m) { qs = qs.concat(shuffle(unitQuestions(m[0])).slice(0, 2)); });
+        qs = shuffle(dedupe(qs)).slice(0, 10);
+      }
+      runQuiz(box, shuffle(qs), { id: safety ? 'safetyc' : 'quick', back: '#final', again: go, byUnit: true });
     })();
   }
   function dedupe(qs) { var seen = {}; return qs.filter(function (q) { var k = plain(q.q) + '|' + (q.pic ? q.pic.length : 0) + '|' + q.choices[q.ans].t; if (seen[k]) return false; seen[k] = 1; return true; }); }
@@ -350,6 +498,7 @@
         if (!by[u]) by[u] = [0, 0];
         by[u][1]++;
         if (ok) { right++; by[u][0]++; } else missed.push({ q: q, k: picks[k], n: k + 1 });
+        track(q, ok);
       });
       var pct = Math.round(right / qs.length * 100);
       setBest('finaltest', pct);
@@ -381,6 +530,7 @@
         }).join('') + '</div>' : '<p>You didn’t miss any. 🎉</p>') +
         '<div class="actions">' + (missed.length ? '<button class="btn primary" id="redo">Practice the ones I missed</button>' : '') + '<button class="btn" id="again">Take a new test</button><a class="btn ghost" href="#final">Done</a></div>';
       if (pct >= 80) confetti();
+      linkTerms(box.querySelector('.missed'));
       var r = document.getElementById('redo');
       if (r) r.onclick = function () { runQuiz(box, shuffle(missed.map(function (m) { return m.q; })).map(reshuffle), { back: '#final', again: finalTest }); window.scrollTo({ top: 0, behavior: 'smooth' }); };
       document.getElementById('again').onclick = function () { finalTest(); };
@@ -817,12 +967,43 @@
   function simPage(id) {
     var s = (CC.simList || []).filter(function (x) { return x.id === id; })[0]; if (!s || !CC.sims[id]) return home();
     var u = unit(s.unit);
-    page(s.icon + ' ' + esc(s.title), esc(s.sub), ['#u/' + u.id, u.name], '<div class="simphone">📱↻ Tip: turn your phone sideways, or use a Chromebook, to see this bigger.</div><div class="card" id="simbox"></div>');
-    CC.sims[id](document.getElementById('simbox'), { sayBtn: sayBtn, esc: esc, setBest: setBest, confetti: confetti, stopTalk: stopTalk });
-    watchSim(document.getElementById('simbox'));
+    var chal = !!store.chal, hints = 0;
+    var cb = best('simc:' + id), ch = store['simh:' + id];
+    page(s.icon + ' ' + esc(s.title), esc(s.sub), ['#u/' + u.id, u.name],
+      '<div class="chalrow"><button type="button" class="chaltog' + (chal ? ' on' : '') + '" id="chaltog" aria-pressed="' + chal + '"><span class="sw"><i></i></span><span><b>🎯 Challenge mode</b> ' + (chal ? 'ON: no glowing hints and no step-by-step. Tap 💡 Hint if you get stuck.' : 'OFF: turn it on to try it with no glowing hints and no step-by-step.') + '</span></button>' +
+      (simMastered(id) ? '<span class="chalbadge">🎯 Mastered: done with no hints</span>' : cb !== undefined ? '<span class="chalbadge y">🎯 Best challenge: ' + cb + '% with ' + ch + ' hint' + (ch === 1 ? '' : 's') + '</span>' : '') + '</div>' +
+      '<div class="simphone">📱↻ Tip: turn your phone sideways, or use a Chromebook, to see this bigger.</div><div class="card' + (chal ? ' chal' : '') + '" id="simbox"></div>');
+    document.getElementById('chaltog').onclick = function () { store.chal = !chal; save(); stopTalk(); simPage(id); };
+    var sb = document.getElementById('simbox');
+    CC.sims[id](sb, { sayBtn: sayBtn, esc: esc, stopTalk: stopTalk, confetti: confetti, setBest: function (k, pct) {
+      setBest(k, pct);
+      if (chal && k === 'sim:' + id) { setBest('simc:' + id, pct); if (store['simh:' + id] === undefined || hints < store['simh:' + id]) { store['simh:' + id] = hints; save(); } }
+    } });
+    watchSim(sb);
+    if (chal) challenge(sb, s, function () { return ++hints; });
   }
 
   /* every sim: flash the "Your turn" bar when the step changes; let the end screen sit in the page instead of pinned */
+  /* Challenge mode (2026-12-10): the step bar shows the goal, not the next step; nothing glows; 💡 Hint shows the step
+     for a few seconds and is counted. Questions the sim asks (a step with a ?) always show. */
+  function challenge(box, s, addHint) {
+    var peekT = null;
+    function setup() {
+      var bar = box.querySelector('.simbar'); if (!bar || bar.querySelector('.hintbtn')) return;
+      var h = document.createElement('button'); h.type = 'button'; h.className = 'btn hintbtn'; h.innerHTML = '💡 Hint';
+      h.onclick = function () {
+        var st = box.querySelector('.simstep'); if (!st) return;
+        var n = addHint(); h.innerHTML = '💡 Hint <small>(' + n + ' used)</small>';
+        st.classList.add('peek'); clearTimeout(peekT); peekT = setTimeout(function () { st.classList.remove('peek'); }, 6000);
+      };
+      bar.insertBefore(h, bar.firstChild.nextSibling);
+      var goal = document.createElement('div'); goal.className = 'chalgoal'; goal.textContent = '🎯 Goal: ' + s.sub; bar.insertBefore(goal, bar.firstChild);
+    }
+    function mark() { var st = box.querySelector('.simstep'); if (st) st.classList.toggle('ask', /\?/.test(st.textContent)); setup(); }
+    new MutationObserver(mark).observe(box, { childList: true, subtree: true, characterData: true });
+    mark();
+  }
+
   function watchSim(box) {
     if (!box || !window.MutationObserver) return;
     var last = '';
@@ -836,6 +1017,7 @@
       if (fb) {
         var msgs = fb.querySelectorAll('.msg'), m = msgs[msgs.length - 1], txt = m ? m.textContent.replace(/\s+/g, ' ').trim() : '';
         if (txt && txt !== lastMsg) { lastMsg = txt; if (ready) showPill(fb, m, txt); }
+        if (m && !m.getAttribute('data-gl')) linkTerms(m);
         if (!txt) { lastMsg = ''; hidePill(); }
       }
     }
@@ -876,6 +1058,7 @@
       case 'quiz': return quiz(parts[1]);
       case 'final': return finalReview(parts[1]);
       case 'ready': return readyPage();
+      case 'study': return studyPage();
       case 'partid': return partIdRound();
       case 'parts': return partsPage(parts[1]);
       case 'order': return orderPage(parts[1]);
@@ -893,5 +1076,6 @@
   }
   window.addEventListener('hashchange', route);
   CC.units.sort(function (a, b) { return a.n - b.n; });
+  speedBtn();
   route();
 })();

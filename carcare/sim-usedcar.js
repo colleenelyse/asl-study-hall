@@ -474,7 +474,7 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
     milky: { n: 'Milky oil (coolant in the oil)', cat: 'walk', where: 'Under the hood', how: '🧻 Paper towel on the dipstick', diag: 'Coolant is mixing into the oil: blown head gasket. $2,500 or more. Walk away.' },
     smoke: { n: 'Smoke at startup', cat: 'walk', where: 'Test drive and the tailpipe', how: '🚗 Test drive', diag: '' },
     cel: { n: 'Check-engine light stays on', cat: 'inspect', cost: 240, where: 'Interior: the dash', how: 'Press START, 🔌 scanner', diag: 'Code P0171 (engine running lean): a cracked air intake hose. About $240.' },
-    cleared: { n: 'Codes erased to hide a problem', cat: 'inspect', cost: 450, where: 'Interior', how: '🔌 OBD scanner', diag: 'Someone erased the codes. After a 20-minute drive the light came back: P0301, a misfire. New coil and spark plugs: about $450.' },
+    cleared: { n: 'Codes cleared recently (monitors NOT READY)', cat: 'inspect', cost: 450, where: 'Interior', how: '🔌 OBD scanner', diag: 'The codes had been erased. After a 20-minute drive the light came back: P0301, a misfire. New coil and spark plugs: about $450.' },
     flood: { n: 'Flood damage', cat: 'walk', where: 'Interior and trunk', how: '🔦 Flashlight, 👃 smell', diag: 'Water got into this car: rusty seat bolts, silt under the carpet, corroded wiring. Flood cars get electrical problems for years. Walk away.' },
     odo: { n: 'Mileage doesn’t match the wear', cat: 'walk', where: 'Interior and paperwork', how: 'Look', diag: '' },
     title: { n: 'Title problem', cat: 'walk', where: 'Paperwork', how: 'Read the title', diag: '' },
@@ -600,7 +600,7 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
   var TOOLSAY = {
     look: 'Look: tap anything with a dashed outline to inspect it.',
     flash: 'Flashlight: move it around dark places (underneath, under the carpet, the spare-tire well), then tap what you see.',
-    magnet: 'Magnet: drag it onto each body panel. Magnets stick to steel, not to plastic body filler.',
+    magnet: 'Magnet: drag it onto each body panel. Magnets stick to steel, not to plastic body filler. Some cars have aluminum or plastic panels, so compare with the same panel on the other side.',
     penny: 'Penny: drag it into a tread groove, Lincoln’s head down.',
     towel: 'Paper towel: tap the yellow dipstick to pull it and wipe it on the towel.',
     obd: 'OBD scanner: tap the OBD port under the dash to plug it in.',
@@ -786,7 +786,7 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
         Object.keys(B.panels).forEach(function (k) {
           var Q = B.panels[k];
           out.push(H('mag-' + k, c.rect(Q[0] + 10, B.rk[2] - 110, Q[1] - 10, B.rk[2] - 4), { drop: 'magnet', flag: 'filler', bad: car.F.filler && pnl === k, label: PANELNAME[k], short: 'Magnet: ' + PANELNAME[k],
-            see: 'The magnet slides right off the ' + PANELNAME[k] + '!', why: 'Magnets stick to steel, not to plastic body filler. Thick filler hides a dent repair from an accident.',
+            see: 'The magnet slides right off the ' + PANELNAME[k] + '!', why: 'Magnets stick to steel, not to plastic body filler. Thick filler hides a dent repair from an accident. (Some cars have aluminum or plastic panels where a magnet never sticks, so check that it sticks on the same panel on the other side.)',
             okSee: 'Clack! The magnet sticks to the ' + PANELNAME[k] + '. Solid steel.', okWhy: 'It’s steel, no thick filler under the paint.' }));
         });
         return out;
@@ -812,7 +812,7 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
             see: 'On the paper towel the oil is light brown and milky, like coffee with cream.', why: 'Milky oil means coolant is getting into the oil, often a blown head gasket. That’s a very expensive repair.',
             okSee: 'On the paper towel the oil is amber-brown and see-through.', okWhy: 'That’s normal oil.' }),
           H('oilcap', [664, 244, 112, 112], { flag: 'milky', label: 'oil cap', short: 'Under the oil cap',
-            see: 'Under the oil cap: tan, mayonnaise-like gunk.', why: 'That gunk is oil mixed with coolant. Same problem as milky oil.',
+            see: 'Under the oil cap: tan, mayonnaise-like gunk.', why: 'It can mean coolant is mixing into the oil, like milky oil. But short trips in cold weather can also leave water (condensation) under the cap. Check the dipstick and the coolant level, and have a mechanic test it.',
             okSee: 'Under the oil cap: dark oil, no gunk.', okWhy: 'Normal.' }),
           H('coolant', [1140, 350, 210, 300], { flag: 'milky', label: 'coolant tank', short: 'Coolant',
             see: 'Brown, oily sludge floats on top of the coolant.', why: 'Oil in the coolant means oil and coolant are mixing, often a blown head gasket.',
@@ -850,8 +850,8 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
             okSee: 'All the warning lights came on for a second when you pressed START (the bulb check), then went off.', okWhy: 'That’s normal. A light that never comes on at all could mean someone removed the bulb.' }),
           H('obd', [236, 616, 110, 70], { tool: 'obd', flag: car.F.cel ? 'cel' : 'cleared', bad: car.F.cel || car.F.cleared, label: 'OBD port', short: 'OBD scan',
             info: 'That’s the OBD port. Pick the 🔌 OBD scanner, then tap the port to plug it in.',
-            see: car.F.cel ? 'Scanner: 1 code stored, P0171 (engine running lean).' : 'Scanner: no codes, BUT 5 of 7 readiness monitors say NOT READY. That happens when someone erased the codes recently.',
-            why: car.F.cel ? 'A stored code means the computer found a problem. A mechanic needs to find what is causing it and what it costs.' : 'Erasing codes turns the check-engine light off for a while, which can hide a problem. A mechanic can drive it until the monitors finish and the code comes back.',
+            see: car.F.cel ? 'Scanner: 1 code stored, P0171 (engine running lean).' : 'Scanner: no codes, BUT 5 of 7 readiness monitors say NOT READY. That means the codes were cleared recently.',
+            why: car.F.cel ? 'A stored code means the computer found a problem. A mechanic needs to find what is causing it and what it costs.' : 'Codes get cleared when someone erases them, and also after a dead or disconnected battery or a recent repair. Erasing codes can hide a problem, so ask the seller why. A mechanic can drive it until the monitors finish and see if a code comes back.',
             okSee: 'Scanner: no codes. All readiness monitors READY.', okWhy: 'The computer hasn’t found any problems, and nobody erased codes recently.' }),
           H('pedals', [520, 700, 280, 170], { flag: 'odo', label: 'pedals and steering wheel', short: 'Pedal wear',
             see: 'The brake pedal rubber is worn through to the metal, and the steering wheel is worn shiny. The odometer says only ' + car.miles.toLocaleString('en-US') + ' miles.', why: 'That’s the wear of 150,000+ miles. The odometer may have been rolled back. That’s fraud.',
@@ -901,14 +901,14 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
         var tsee = car.titleBrand !== 'CLEAN' ? 'The title is branded ' + car.titleBrand + '.' : car.titleOwner !== car.seller ? 'The owner on the title is ' + car.titleOwner + ', not ' + car.seller + '.' : '';
         var twhy = car.titleBrand === 'SALVAGE' ? 'Salvage means an insurance company declared it a total loss (wreck, flood or fire). The seller said “clean title.” Walk away.' :
           car.titleBrand === 'REBUILT' ? 'Rebuilt means it was a salvage car that was repaired and passed inspection. It’s worth much less, harder to insure and resell, and the seller hid it.' :
-          'The title isn’t in the seller’s name. The car could be stolen, or the seller can’t legally sell it.';
+          'The title isn’t in the seller’s name. The car could be stolen, or the seller can’t legally sell it. (A dealer, or a family member selling for an estate, may have legal papers that let them sell it. Ask for proof.)';
         return [
           H('titlevin', [130, 230, 680, 90], { tool: 'vin', which: 'title', label: 'VIN on the title', info: 'That’s the VIN on the title. Pick the 🔢 VIN tool to copy it.' }),
           H('title', [130, 600, 680, 210], { flag: 'title', label: 'title owner and brand', short: 'Title',
             see: tsee, why: twhy, okSee: 'A CLEAN title, in ' + car.seller + '’s name.', okWhy: 'That’s how it should be.' }),
           H('records', [930, 160, 540, 640], { flag: 'odo', label: 'service records', short: 'Service records',
             see: 'An old receipt shows an oil change at ' + car.oddHigh + ' miles. The odometer now says ' + car.miles.toLocaleString('en-US') + '.', why: 'Mileage can’t go down. The odometer was rolled back. That’s fraud.',
-            okSee: 'Oil changes about every 5,000 miles, and the miles go up in order.', okWhy: 'Records are a good sign: they show the car was cared for. Your teacher recommends an oil change about every 4,000 miles. Many car makers say 5,000 to 7,500 miles (check your owner’s manual).' })
+            okSee: 'Oil changes about every 5,000 miles, and the miles go up in order.', okWhy: 'Records are a good sign: they show the car was cared for. For your class: your teacher says change the oil about every 4,000 miles. On a real car: many owner’s manuals say 5,000 to 7,500 miles (check yours).' })
         ];
       }
     };
@@ -1054,7 +1054,7 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
       setTimeout(function () {
         sfx.vroom && sfx.vroom(); st.started = true;
         draw();
-        say('<b>Engine running.</b> All the lights should go off now. ' + (car.F.cel ? 'Look at the dash.' : '') + ' Tap the dash lights to inspect them. <div class="rightans">Tip: if the check-engine light NEVER comes on, even at START, the bulb may have been removed. If it’s off but a scanner says the monitors are NOT READY, someone erased the codes.</div>');
+        say('<b>Engine running.</b> All the lights should go off now. ' + (car.F.cel ? 'Look at the dash.' : '') + ' Tap the dash lights to inspect them. <div class="rightans">Tip: if the check-engine light NEVER comes on, even at START, the bulb may have been removed. If it’s off but a scanner says the monitors are NOT READY, the codes were cleared recently. Someone may have erased them to hide a problem, but a dead or disconnected battery or a recent repair clears them too. Ask the seller why.</div>');
       }, RM ? 300 : 1400);
     }
 

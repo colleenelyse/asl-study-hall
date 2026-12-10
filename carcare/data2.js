@@ -11,7 +11,8 @@ CC.units.push({
       'Brakes are <b>hydraulic</b>: fluid can’t be squeezed, so pushing it at one end pushes it at the other.'
     ]],
     ['The path, pedal to wheel', [
-      '<b>Brake pedal</b> → <b>brake booster</b> (uses engine vacuum to make pushing easier) → <b>master cylinder</b>.',
+      '<b>Brake pedal</b> → <b>brake booster</b> (uses engine vacuum to make pushing easier) → <b>master cylinder</b>. (On a real car: some diesels, hybrids, and electric cars have no engine vacuum, so they use a pump or an electric booster instead.)',
+      'The master cylinder feeds <b>two separate circuits</b>. If one line bursts, the other circuit still gives you about half your brakes: the pedal goes low and stops take much longer.',
       'The <b>master cylinder</b> sits on the <b>firewall</b> in front of the driver. It <b>stores</b> brake fluid in its reservoir and <b>turns your foot’s push into hydraulic pressure</b>. Check the level through the see-through plastic.',
       '<b>Brake lines</b> are <b>rigid steel tubes</b> along the car body. <b>Brake hoses</b> are <b>flexible rubber</b> at each wheel so the wheel can move and steer.',
       'A <b>proportioning valve</b> sends less pressure to the rear so the back wheels don’t lock first.',
@@ -37,7 +38,7 @@ CC.units.push({
     ['Types of brake systems', [
       '<b>Disc brakes</b> and <b>drum brakes</b> (the two kinds at the wheel).',
       '<b>Hydraulic service brakes</b>: the regular pedal brakes.',
-      '<b>Parking / emergency brake</b>: <b>mechanical</b>, uses a cable, works even if the hydraulics fail.',
+      '<b>Parking / emergency brake</b>: <b>For your class:</b> your teacher says it is <b>mechanical</b>, uses a cable, and works even if the hydraulics fail. <b>On a real car:</b> many newer cars have an <b>electronic parking brake</b> (a button) with a small motor at each rear brake. It doesn’t use brake fluid either. The owner’s manual tells you which kind you have.',
       '<b>ABS (anti-lock brakes)</b>: sensors watch each wheel; if one starts to lock, ABS pulses the pressure so you can still steer. The pedal may buzz or pulse; keep pressing hard.',
       '<b>Power brakes</b>: the booster makes the pedal easier to push.'
     ]],
@@ -47,6 +48,8 @@ CC.units.push({
       '<b>DOT 5</b>: <b>silicone</b>-based, <b>not</b> hygroscopic, purple. <b>Never mix</b> it with the others.',
       '(DOT 5.1 is glycol, despite the name, and mixes with 3 and 4.)',
       'Old fluid with water in it boils under hard braking; bubbles squeeze, and the pedal goes soft. <b>Air in the lines = no brakes.</b>',
+      'Two kinds of <b>brake fade</b>: <b>pad fade</b> = the pedal stays firm, but the car won’t slow down well (the pads are too hot to grip). <b>Fluid boil</b> = the pedal goes soft and sinks (the fluid boiled into bubbles).',
+      'Color is only a rough clue. Fluid can look clear and still hold water. Shops check it with test strips or a moisture tester, and many owner’s manuals say to replace it every 2–3 years no matter the color.',
       'Brake fluid eats paint. Wipe spills right away.'
     ]],
     ['How thin is too thin', [
@@ -122,11 +125,11 @@ CC.units.push({
       [['Fresh brake fluid', 'New fluid affects both sides equally.'], ['Worn pads on both sides evenly', 'Even wear stops evenly. Pulling means one side is different.'], ['The proportioning valve sending less to the rear', 'That’s its normal job.']]],
     ['What does ABS do?', 'Keeps the wheels from locking so you can still steer', 'It pulses brake pressure many times a second.',
       [['Makes the car stop in half the distance always', 'It’s about steering control, not always shorter stops.'], ['Holds the car on a hill', 'That’s the parking brake.'], ['Makes the pedal easier to push', 'That’s the brake booster.']]],
-    ['The parking (emergency) brake works by…', 'A mechanical cable', 'It works even if the hydraulic system fails.',
+    ['The parking (emergency) brake works by…', 'A mechanical cable', 'For your class: your teacher says a cable, so it works even if the hydraulic system fails. On a real car: many newer cars have an electronic parking brake (a button) with a small motor at each rear brake. It doesn’t use brake fluid either.',
       [['Extra brake fluid', 'It isn’t hydraulic.'], ['The ABS unit', 'ABS is part of the hydraulic system; the parking brake is mechanical.'], ['The brake booster', 'The booster helps the pedal; the parking brake uses a cable.']]],
     ['Why are drum brakes usually on the rear?', 'The rear does only about 20% of the braking, and drums are cheap and easy to use as a parking brake', 'Their weaknesses (heat, wet) matter less in the back.',
       [['They stop better than discs', 'Discs stop better.'], ['They cool better', 'They cool worse.'], ['They work better wet', 'They work worse wet.']]],
-    ['What does the brake booster do?', 'Uses engine vacuum to make the pedal easier to push', 'Power brakes = booster.',
+    ['What does the brake booster do?', 'Uses engine vacuum to make the pedal easier to push', 'Power brakes = booster. (On a real car: most gas cars use engine vacuum. Some diesels, hybrids, and electric cars use a pump or an electric booster instead.)',
       [['Stores brake fluid', 'That’s the master cylinder reservoir.'], ['Cools the rotors', 'Vents do that.'], ['Adjusts drum shoes', 'That’s the star adjuster.']]]
   ]
 });
@@ -142,7 +145,7 @@ CC.units.push({
       '<b>R</b> = <b>radial</b> construction.',
       '<b>15</b> = fits a <b>15-inch</b> wheel (rim).',
       '<b>95</b> = load index (how much weight). <b>H</b> = speed rating (H = 130 mph).',
-      '<b>DOT</b> code: the last <b>4 digits</b> are the <b>week and year</b> it was made. 2324 = 23rd week of 2024. Tires get old even unused (watch out for tires over about 5–6 years).'
+      '<b>DOT</b> code: the last <b>4 digits</b> are the <b>week and year</b> it was made. 2324 = 23rd week of 2024. Tires get old even unused (watch out for tires over about 5–6 years). <i>On a real car: NHTSA says some carmakers recommend replacing tires at 6 years; tire makers like Michelin say have them checked every year after 5 and replace by 10.</i>'
     ]],
     ['UTQG ratings', [
       'Uniform Tire Quality Grading, for comparing tires.',
@@ -181,7 +184,7 @@ CC.units.push({
       'Rotate tires so they wear evenly. <i>Your slides say about every 10,000 miles; many owner’s manuals say 5,000–7,500.</i>',
       'Patterns: <b>front-wheel drive</b> = fronts go straight back, rears cross to the front. <b>Rear-wheel / 4WD</b> = rears go straight forward, fronts cross to the back. <b>Directional</b> tires = front to back on the same side only.',
       'Tighten lug nuts in a <b>star pattern</b>, then use a torque wrench (your shop: 100 ft-lb, but check the car).',
-      'Fix a nail in the tread with a <b>plug/patch</b>. <b>Never repair the sidewall.</b>'
+      'Fix a nail in the tread with a <b>plug/patch</b>. <b>Never repair the sidewall.</b> Repair limit: a hole up to 1/4 inch (6 mm), in the tread only. <i>For your class: your lab plugs it from the outside. On a real car: for a permanent repair, the Tire Industry Association says take the tire off the rim and use a plug-patch from the inside.</i>'
     ]],
     ['In the lab', [
       '<b>Tire machine</b>: valve core out to let air out → bead breaker loosens the bead → lube the bead → clamp the wheel → mount head and bar lift the bead over → reverse to mount. Seat the bead at low pressure, then fill to pressure <b>in the safety cage</b>.',
@@ -261,7 +264,7 @@ CC.units.push({
   id: 'usedcar', n: 8, name: 'Buying a Used Car', color: '#3ecf8e', icon: '🚙', test: 'On the final (no unit test)',
   notes: [
     ['Price words', [
-      '<b>MSRP</b>: Manufacturer’s Suggested Retail Price, the “sticker price.” The highest you’d expect to see.',
+      '<b>MSRP</b>: Manufacturer’s Suggested Retail Price, the “sticker price.” Usually the highest you’d see (a very popular new model can sometimes sell for more).',
       '<b>Invoice</b>: about what the dealer paid the maker for the car.',
       '<b>Fair purchase price</b>: what people in your area are actually paying (from sites like Kelley Blue Book or Edmunds). Aim for this.',
       'Usually: <b>Invoice &lt; fair price &lt; MSRP</b>.',
@@ -318,7 +321,7 @@ CC.units.push({
   quiz: [
     ['What does MSRP stand for?', 'Manufacturer’s Suggested Retail Price', 'It’s the sticker price the maker suggests.',
       [['Minimum Sale Retail Price', 'Not minimum. It’s usually the high number.'], ['Most Sold Retail Price', 'Close, but the M is for Manufacturer.'], ['Market Standard Resale Price', 'Resale value is different; MSRP is the maker’s suggested new price.']]],
-    ['Which is usually the LOWEST: MSRP, invoice, or fair purchase price?', 'Invoice', 'Invoice is about what the dealer paid, so it’s the floor.',
+    ['Which is usually the LOWEST: MSRP, invoice, or fair purchase price?', 'Invoice', 'Invoice is about what the dealer paid, so it’s usually the lowest (rebates and incentives can sometimes push a price lower).',
       [['MSRP', 'MSRP is usually the highest.'], ['Fair purchase price', 'It’s between invoice and MSRP.'], ['They’re always equal', 'They’re usually different: invoice < fair price < MSRP.']]],
     ['What price should you aim to pay?', 'The fair purchase price', 'It’s what others in your area actually pay.',
       [['MSRP', 'You’d likely overpay.'], ['Whatever the dealer says first', 'Always negotiate.'], ['Below invoice, always', 'Sometimes possible, but not a fair target.']]],
@@ -559,7 +562,7 @@ CC.sorts = [
     ['Headlights-on indicator (green)', 2, 'Just tells you they’re on.'], ['Cruise control on (green)', 2, 'Information only.'], ['High beams on (blue)', 2, 'Information only.']] },
   { id: 'leaks', unit: 'vin', title: 'What’s leaking?', bins: ['Engine oil', 'Coolant', 'Transmission fluid', 'Washer fluid', 'Water (normal)'], items: [
     ['Brown or black, slippery', 0, 'Used oil is dark.'], ['Amber and slippery, near the oil pan', 0, 'New oil is amber.'],
-    ['Bright green, smells sweet', 1, 'Standard coolant.'], ['Orange or pink, smells sweet', 1, 'Extended-life coolant (Dex-Cool).'],
+    ['Bright green, smells sweet', 1, 'Standard coolant.'], ['Orange or pink, smells sweet', 1, 'Extended-life coolant (Dex-Cool). For your class: your teacher says green = older standard, orange/pink = extended life. On a real car: coolant comes in many colors now, so go by the owner’s manual and the label on the jug.'],
     ['Red, oily, near the middle of the car', 2, 'ATF is dyed red.'],
     ['Bright blue, thin like water', 3, 'Washer fluid.'],
     ['Clear water dripping under the front on a hot day', 4, 'A/C condensation, normal.']] },

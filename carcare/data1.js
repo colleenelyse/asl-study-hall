@@ -22,7 +22,7 @@ CC.units.push({
       'Steel-toed shoes protect your feet. A <b>bump cap</b> protects your head under a car.',
       'Gloves: <b>nitrile</b> and vinyl hold up to gas, oil and solvents. Latex swells and weakens in gas or oil. Mechanic’s gloves protect from heat, cuts and grime.',
       'Take off jewelry. It can catch on moving parts, and metal carries electricity.',
-      'Hearing protection when it is so loud you have to raise your voice (about <b>90 decibels</b> or more).',
+      'Hearing protection when it is so loud you have to raise your voice. <b>For your class:</b> your teacher says about <b>90 decibels</b> or more. <b>In real shops:</b> NIOSH (the U.S. job-safety research agency) recommends protection starting at <b>85 decibels</b>.',
       'No headphones in the shop.'
     ]],
     ['Fire', [
@@ -32,6 +32,7 @@ CC.units.push({
       '<b>Class D</b>: burning metals (like magnesium). Think <b>D</b>ynamite metal.',
       'An <b>ABC</b> extinguisher works on A, B and C fires: the most common one in a shop.',
       '<b>PASS</b>: <b>P</b>ull the pin, <b>A</b>im at the <b>base</b> of the fire, <b>S</b>queeze the handle, <b>S</b>weep side to side.',
+      'Before you fight a fire: yell to warn others and pull the alarm. Only fight a <b>small</b> fire (about trash-can size) with a clear exit behind you. Too big? Get out and call 911.',
       'A <b>fire blanket</b> smothers a fire on a person.',
       'Oily rags go in a <b>closed metal can</b>. Piled-up oily rags can catch fire by themselves (<b>spontaneous combustion</b>).'
     ]],
@@ -39,8 +40,8 @@ CC.units.push({
       '<b>Carbon monoxide (CO)</b> comes from engine exhaust. You can’t see it or smell it, and it can kill. Always hook an <b>exhaust hose</b> to the tailpipe when a car runs indoors.',
       'Batteries give off <b>hydrogen gas</b>, which can explode from a spark. Battery acid is <b>sulfuric acid</b>.',
       'Antifreeze tastes sweet but is poisonous to people and pets.',
-      'If a chemical gets in your eyes, use the <b>eye wash station</b> and keep flushing.',
-      'Compressed air for cleaning must be turned down below <b>30 psi</b>, and never point it at anyone.'
+      'If a chemical gets in your eyes, use the <b>eye wash station</b> and keep flushing for <b>at least 15 minutes</b>, eyelids open. Someone else tells the teacher.',
+      'Compressed air for cleaning must be turned down below <b>30 psi</b>, with safety glasses on, and never point it at anyone or at your own skin.'
     ]],
     ['Lifting a car safely', [
       'Lift only at the car’s <b>lift points</b> (often the <b>pinch welds</b> under the doors).',
@@ -133,7 +134,7 @@ CC.units.push({
       '<b>6-point</b> sockets grip better and round off fewer bolts than <b>12-point</b>.',
       'An <b>extension</b> makes the socket reach farther. A <b>universal joint</b> (swivel) lets you turn at an angle.',
       'A <b>breaker bar</b> is a long handle with no ratchet, for breaking very tight bolts loose.',
-      '<b>Impact gun</b> (air): fast and strong for lug nuts. Use <b>impact sockets</b> (black). A <b>torque stick</b> keeps it from over-tightening.',
+      '<b>Impact gun</b> (air): fast and strong for lug nuts. Use <b>impact sockets</b> (black, with thicker walls, and marked “impact”). A <b>torque stick</b> keeps it from over-tightening.',
       'A <b>torque wrench</b> tightens to an exact amount (foot-pounds). It is the last step on lug nuts.',
       '<b>SAE</b> sizes are fractions of an inch (1/2", 9/16"). <b>Metric</b> sizes are millimeters (10 mm, 19 mm, 21 mm).'
     ]],
@@ -202,7 +203,7 @@ CC.units.push({
   notes: [
     ['The VIN', [
       'The <b>VIN</b> (Vehicle Identification Number) is the car’s fingerprint. Every car since <b>1981</b> has <b>17</b> characters.',
-      'Where to find it: on the dash at the bottom of the windshield (driver’s side), the driver’s door jamb sticker, the title and registration, and stamped on the frame and engine.',
+      'Where to find it: on the dash at the bottom of the windshield (driver’s side), the driver’s door jamb sticker, the title and registration, and often stamped into the frame or engine (sometimes only part of the VIN).',
       'The VIN never uses the letters <b>I, O or Q</b> (they look like 1 and 0).',
       '<b>Left and right</b> on a car always mean as if you are sitting in the driver’s seat. Left = driver’s side.'
     ]],
@@ -228,7 +229,7 @@ CC.units.push({
     ]],
     ['Fluid colors', [
       'Engine oil: amber when new, dark brown/black when used.',
-      'Coolant: <b>green</b> (older standard type) or <b>orange/pink</b> (extended life, like Dex-Cool). Smells sweet.',
+      'Coolant smells sweet. <b>For your class:</b> your teacher says coolant is <b>green</b> (older standard type) or <b>orange/pink</b> (extended life, like Dex-Cool). <b>On a real car:</b> coolant now comes in many colors (yellow, blue, purple, and more), so color alone can’t tell you the type. The owner’s manual and the label on the jug tell you which type to use.',
       'Transmission fluid (ATF): <b>red</b>. Power steering fluid: often red or clear.',
       'Brake fluid: clear to light yellow; turns dark as it ages. Most cars use <b>DOT 3</b>.',
       'Washer fluid: <b>blue</b>. Never put antifreeze in the washer tank.',
@@ -333,7 +334,7 @@ CC.units.push({
     ['API and the donut', [
       '<b>API</b> = American Petroleum Institute. Its rating tells what engines the oil meets.',
       '<b>S</b> = <b>S</b>park (gasoline engines). <b>C</b> = <b>C</b>ompression (diesel).',
-      'The second letter is the version; later letters are newer and work in older engines too. <i>(Your slides say current is SP and CG. Gasoline is now SP/SQ; CG is very old.)</i>',
+      'The second letter is the version; later letters are newer and usually work in older engines too. <i>(Your slides say current is SP and CG. Gasoline is now SP/SQ; CG is very old. Diesel is now <b>CK-4</b>. <b>FA-4</b> is also current, but it is NOT a drop-in for CK-4: use it only if the owner’s manual allows it.)</i>',
       'The <b>donut</b> is the API service symbol on the back of the bottle: <b>top</b> = API rating (like SP), <b>center</b> = SAE viscosity (like 5W-30), <b>bottom</b> = “Resource Conserving” if it saves fuel.',
       'No donut = it hasn’t been certified. Don’t buy it.'
     ]],
@@ -443,11 +444,12 @@ CC.units.push({
     ]],
     ['Won’t start', [
       '<b>No crank</b> (clicks or nothing): dead battery, loose/corroded battery cables, or a bad starter.',
-      '<b>Cranks but won’t start</b>: no fuel or no spark.',
+      '<b>Cranks but won’t start</b>: usually no fuel or no spark (sometimes air, compression, or the anti-theft system).',
       'Battery trouble is often bad connections, corrosion, or age.',
       'A bad starter can sometimes be tapped with something hard to get one more start. <i>(Your slides say to hit the relay; the usual trick is tapping the starter.)</i>'
     ]],
     ['Jump-starting', [
+      'Check the owner’s manual first. Many cars have special jump-start posts under the hood (the battery may be in the trunk or under a seat). Hybrids and EVs: never touch orange high-voltage cables, and jump only where the manual shows.',
       'Both cars off. Make sure the cables don’t touch each other.',
       '<b>1</b> Red (+) on the <b>dead</b> battery’s +. <b>2</b> Red (+) on the <b>good</b> battery’s +. <b>3</b> Black (−) on the <b>good</b> battery’s −. <b>4</b> Black on <b>bare metal / the engine block</b> of the dead car, away from the battery.',
       'The last clamp sparks. Keeping it away from the battery keeps the spark away from hydrogen gas.',
@@ -489,7 +491,7 @@ CC.units.push({
     ['Black smoke', 'Too much fuel.'],
     ['Belt squeal', 'Loose or worn belt.'],
     ['No crank', 'Battery, cables or starter.'],
-    ['Cranks, no start', 'Fuel or spark problem.'],
+    ['Cranks, no start', 'Usually a fuel or spark problem (sometimes air, compression, or the anti-theft system).'],
     ['Last jumper clamp', 'Black, on bare metal of the dead car, away from the battery.'],
     ['When to loosen lug nuts', 'Before jacking, while the tire is on the ground.']
   ],
@@ -522,7 +524,7 @@ CC.units.push({
       [['It’s illegal', 'Not illegal.'], ['It makes the tire too hard', 'It’s about the sensor inside, not the tire’s rubber.'], ['It only works on bike tires', 'It’s made for cars; the problem is the TPMS sensor.']]],
     ['Your engine is overheating. Which helps?', 'Turn the A/C off and the heater on full', 'The heater core acts like a second radiator and pulls heat from the engine.',
       [['Open the radiator cap right away', 'Hot coolant can spray and burn you.'], ['Turn the A/C on max', 'That makes the engine work harder.'], ['Rev the engine', 'Revving makes even more heat.']]],
-    ['The car cranks normally but won’t start. The problem is most likely…', 'No fuel or no spark', 'Cranking means the battery and starter work. It needs fuel and spark to run.',
+    ['The car cranks normally but won’t start. The problem is most likely…', 'No fuel or no spark', 'Cranking means the battery and starter work. Most often it is missing fuel or spark (sometimes air, compression, or the anti-theft system).',
       [['A dead battery', 'A dead battery wouldn’t crank well.'], ['A bad starter', 'The starter is working: it cranks.'], ['A bad alternator', 'The alternator charges while running; the car cranked fine, so power isn’t the issue.']]],
     ['A sweet smell from the engine usually means…', 'A coolant leak', 'Antifreeze smells sweet.',
       [['Brakes overheating', 'That’s a burning smell at the wheels.'], ['Electrical short', 'That smells like burning plastic.'], ['A fuel leak', 'That smells like gas.']]],

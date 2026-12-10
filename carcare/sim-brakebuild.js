@@ -1,9 +1,9 @@
 /* asl.cool/carcare: "Build a disc brake" simulator, 2026-12-09.
    1) Listen (squealer tab) and measure three pads with a gauge; keep or replace (class rule: at least 1/8 inch, about 3 mm).
    2) Drag the parts onto the hub in order: rotor, caliper bracket, pads (wear-tab pad on the inner, piston side), caliper,
-      slide pin bolts, brake hose, wheel, lug nuts. The caliper piston must be pushed back with the C-clamp first.
+      slide pin bolts, wheel, lug nuts (pad job: the brake hose stays on the caliper, so no bleeding). The caliper piston must be pushed back with the C-clamp first.
    3) Tighten the lug nuts in a star pattern.  4) Test drive: hold the brake pedal; pressure goes pedal > booster > master cylinder >
-      brake line > hose > caliper piston > pads > rotor; the rotor slows and glows. Not pumping the pedal first = pedal to the floor.
+      brake line > hose > caliper piston > pads > rotor; the rotor slows and heats up (it would glow only above about 900°F). Not pumping the pedal first = pedal to the floor.
    Bonus: build a drum brake.
    Pictures: her batch 18 brake sprites (img/sim/brake-*.png; anchors from carcare-images-18-brakes/anchors.json, "wheel space" 320 x 320,
    center 160,160). Parts with no sprite (bracket, wheel, lug nuts, C-clamp, cutaway, car) are drawn in the ART functions below. */
@@ -260,14 +260,13 @@ CC.simList.push({ id: 'brakebuild', unit: 'brakes', icon: '🧩', title: 'Build 
     /* =========================================================== 2) BUILD */
     var S = 1.9, C = [480, 500];
     function W(x, y) { return [C[0] + (x - 160) * S, C[1] + (y - 160) * S]; }
-    var ORDER = ['rotor', 'bracket', 'pads', 'caliper', 'bolts', 'hose', 'wheel', 'lugs'];
+    var ORDER = ['rotor', 'bracket', 'pads', 'caliper', 'bolts', 'wheel', 'lugs'];
     var NEXT = {
       rotor: 'Drag the ROTOR onto the hub, over the wheel studs.',
       bracket: 'Drag the CALIPER BRACKET onto the hub.',
       pads: 'Drag each PAD into a yellow slot in the cutaway (inner or outer).',
       caliper: 'Drag the CALIPER onto the hub, over the pads.',
       bolts: 'Drag the SLIDE PIN BOLTS onto the hub to bolt the caliper down.',
-      hose: 'Drag the BRAKE HOSE onto the hub to connect the caliper.',
       wheel: 'The brake is done. Drag the WHEEL onto the hub.',
       lugs: 'Drag the LUG NUTS onto the wheel.'
     };
@@ -276,7 +275,6 @@ CC.simList.push({ id: 'brakebuild', unit: 'brakes', icon: '🧩', title: 'Build 
       pads: 'Pads sit in the caliper bracket, so the bracket has to be bolted on first.',
       caliper: 'The caliper goes on OVER the pads. If it goes on first, the pads can’t get inside.',
       bolts: 'These bolts hold the caliper on, so the caliper has to be on first.',
-      hose: 'The hose screws into the caliper. Put the caliper on and bolt it down first.',
       wheel: 'The wheel covers the whole brake. Finish the brake first, or you can’t reach it.',
       lugs: 'Lug nuts hold the wheel on. The wheel goes on first.',
       rotor: ''
@@ -286,9 +284,8 @@ CC.simList.push({ id: 'brakebuild', unit: 'brakes', icon: '🧩', title: 'Build 
       { id: 'bracket', name: 'Caliper bracket', thumb: function (g) { ART.bracket(g); } },
       { id: 'padin', name: 'Pad + wear tab', pad: 'in', thumb: function (g) { ART.pad(g, true); } },
       { id: 'padout', name: 'Pad (no tab)', pad: 'out', thumb: function (g) { ART.pad(g, false); } },
-      { id: 'caliper', name: 'Caliper', thumb: function (g) { st.benchPiston = ART.benchCaliper(g); } },
+      { id: 'caliper', name: 'Caliper (hose on)', thumb: function (g) { st.benchPiston = ART.benchCaliper(g); } },
       { id: 'bolts', name: 'Slide pin bolts', thumb: function (g) { ART.boltPair(g); } },
-      { id: 'hose', name: 'Brake hose', thumb: function (g) { img(g, 'hose', 0, 0, 230, 150); } },
       { id: 'wheel', name: 'Wheel', thumb: function (g) { ART.wheel(g); } },
       { id: 'lugs', name: 'Lug nuts', thumb: function (g) { ART.lugPile(g); } },
       { id: 'clamp', name: 'C-clamp (tool)', tool: true, thumb: function (g) { ART.cclamp(g); } }
@@ -326,7 +323,7 @@ CC.simList.push({ id: 'brakebuild', unit: 'brakes', icon: '🧩', title: 'Build 
       drawCut();
       st.fx = mk('g', {}, svg);
       PARTS.forEach(function (p, i) {
-        var col = i % 3, row = Math.floor(i / 3); if (p.id === 'clamp') col = 1;
+        var col = i % 3, row = Math.floor(i / 3); if (p.id === 'clamp') { col = 1; row = 3; }
         var cx = 1060 + col * 212, cy = 120 + row * 160;
         var it = { p: p, home: [cx, cy], dx: 0, dy: 0 };
         it.g = mk('g', { class: 'bb-item', tabindex: 0, role: 'button', 'aria-label': p.name }, svg);
@@ -422,7 +419,7 @@ CC.simList.push({ id: 'brakebuild', unit: 'brakes', icon: '🧩', title: 'Build 
         clunk(); it.g.animate([{ transform: 'translate(' + it.dx + 'px,0)' }, { transform: 'translate(' + (it.dx + 18) + 'px,0)' }, { transform: 'translate(' + it.dx + 'px,0)' }], { duration: 300, iterations: 2 });
         return setTimeout(function () {
           st.busy = false; goHome(it); st.needClamp = true; showBuildStep();
-          bad('It won’t fit!|New pads are much thicker than the worn ones. The caliper’s piston is still pushed out from the old, thin pads, so the caliper can’t slide over the new pads. <div class="rightans">Drag the C-clamp onto the caliper on the bench to push the piston back in first.</div>', 'It won’t fit! New pads are thicker than the worn ones, and the piston is still pushed out. Use the C-clamp to push the piston back in first.');
+          bad('It won’t fit!|New pads are much thicker than the worn ones. The caliper’s piston is still pushed out from the old, thin pads, so the caliper can’t slide over the new pads. <div class="rightans">Drag the C-clamp onto the caliper on the bench to push the piston back in first.</div> (This is a front caliper. Many rear calipers need a special tool that screws the piston in, and cars with an electronic parking brake must be put in service mode first. Check the service manual.)', 'It won’t fit! New pads are thicker than the worn ones, and the piston is still pushed out. Use the C-clamp to push the piston back in first. This is a front caliper. Many rear calipers need a special tool that screws the piston in, and cars with an electronic parking brake must be put in service mode first. Check the service manual.');
         }, 650);
       }
       install(it, p.pad ? p.id : p.id);
@@ -431,6 +428,7 @@ CC.simList.push({ id: 'brakebuild', unit: 'brakes', icon: '🧩', title: 'Build 
       it.g.style.display = 'none'; st.done[id] = true; sfx.clip();
       var g = st.L[id];
       if (id === 'padin') ART.pad(g, true, -6); else if (id === 'padout') ART.pad(g, false, 2); else ART[id](g);
+      if (id === 'caliper') { st.done.hose = true; ART.hose(st.L.hose); } /* the hose never came off */
       if (!RM) g.animate([{ opacity: 0, transform: 'translate(0,-14px)' }, { opacity: 1, transform: 'translate(0,0)' }], { duration: 320, easing: 'ease-out' });
       drawCut();
       var good = {
@@ -438,9 +436,8 @@ CC.simList.push({ id: 'brakebuild', unit: 'brakes', icon: '🧩', title: 'Build 
         bracket: 'The bracket is bolted on. It holds the pads and the caliper.',
         padin: 'Wear-tab pad on the inner (piston) side. Its tab will squeal when the pad gets thin.',
         padout: 'Outer pad is in. The caliper pulls it against the rotor’s other side.',
-        caliper: 'The caliper slides over the new pads. Its piston will push the pads against the rotor.',
+        caliper: 'The caliper slides over the new pads. Its piston will push the pads against the rotor. The brake hose stayed connected the whole time, so no air got into the brakes and you don’t have to bleed them. (While it’s off, hang the caliper with a wire. Never let it hang by its hose.)',
         bolts: 'Slide pin bolts in. This is a floating caliper: it slides on these pins.',
-        hose: 'Hose on. Now fluid can reach the caliper.',
         wheel: 'Wheel on.',
         lugs: 'Lug nuts on, hand tight.'
       }[id];
@@ -604,8 +601,9 @@ CC.simList.push({ id: 'brakebuild', unit: 'brakes', icon: '🧩', title: 'Build 
       st.rod.setAttribute('x1', rx); st.rod.setAttribute('y1', ry); st.rod.setAttribute('x2', 420); st.rod.setAttribute('y2', 312);
       st.press.setAttribute('opacity', (st.pressure * 0.95).toFixed(2));
       st.spin.setAttribute('transform', 'rotate(' + st.ang.toFixed(1) + ' 160 160)');
-      st.glow.setAttribute('opacity', st.heat.toFixed(2));
-      if (st.cut.glowEl) st.cut.glowEl.setAttribute('opacity', (st.heat * 0.8).toFixed(2));
+      var glowK = Math.max(0, Math.min(1, (80 + st.heat * 520 - 900) / 300)); /* a real rotor only starts to glow dull red at about 900°F */
+      st.glow.setAttribute('opacity', glowK.toFixed(2));
+      if (st.cut.glowEl) st.cut.glowEl.setAttribute('opacity', (glowK * 0.8).toFixed(2));
       var face = -11 - st.gap * 15 - (1 - st.pressure) * 1.5;
       st.cut.setPiston(face); st.cut.inPadEl.setAttribute('transform', 'translate(' + face + ',0)');
       st.cut.outPadEl.setAttribute('transform', 'translate(' + (11 + (1 - st.pressure) * 4) + ',0)');
@@ -646,8 +644,8 @@ CC.simList.push({ id: 'brakebuild', unit: 'brakes', icon: '🧩', title: 'Build 
       var pct = Math.max(0, 100 - st.mistakes * 10);
       ui.setBest('sim:brakebuild', pct); if (!st.mistakes) ui.confetti();
       if (!st.floorMsg) fb.innerHTML = '';
-      fb.innerHTML += '<div class="msg good"><b>🎉 Stopped! The rotor is hot.</b> Friction between the pads and the rotor turned the car’s <b>kinetic energy</b> (motion) into <b>heat</b>. Mistakes: ' + st.mistakes + '. <div class="rightans"><b>The order:</b> listen for the squeal and measure the pads (replace under 1/8 inch). Rotor over the studs, bracket, pads (wear-tab pad on the inner side), push the piston back with a C-clamp, caliper over the pads, slide pin bolts, brake hose, wheel, lug nuts in a star pattern. Pump the pedal until it’s firm before you drive. Pressure path: pedal, booster, master cylinder, brake lines, hose, caliper piston, pads, rotor.</div></div>' +
-        ui.sayBtn('Stopped! Friction between the pads and rotor turned the car’s kinetic energy into heat. The order: listen for the squeal and measure the pads. Rotor, bracket, pads with the wear tab pad on the inner side, push the piston back with a C-clamp, caliper, slide pin bolts, brake hose, wheel, lug nuts in a star pattern. Pump the pedal before you drive.', 'Read');
+      fb.innerHTML += '<div class="msg good"><b>🎉 Stopped! The rotor is hot.</b> Friction between the pads and the rotor turned the car’s <b>kinetic energy</b> (motion) into <b>heat</b>. Mistakes: ' + st.mistakes + '. <div class="rightans"><b>The order:</b> listen for the squeal and measure the pads (replace under 1/8 inch). Rotor over the studs, bracket, pads (wear-tab pad on the inner side), push the piston back with a C-clamp, caliper over the pads (its hose never comes off, so no bleeding needed), slide pin bolts, wheel, lug nuts in a star pattern. Pump the pedal until it’s firm before you drive. Pressure path: pedal, booster, master cylinder, brake lines, hose, caliper piston, pads, rotor.</div></div>' +
+        ui.sayBtn('Stopped! Friction between the pads and rotor turned the car’s kinetic energy into heat. The order: listen for the squeal and measure the pads. Rotor, bracket, pads with the wear tab pad on the inner side, push the piston back with a C-clamp, caliper with its hose still connected, slide pin bolts, wheel, lug nuts in a star pattern. Pump the pedal before you drive.', 'Read');
       act.innerHTML = '<button class="btn primary" id="bbredo">Do it again</button><button class="btn" id="bbdrum">🥁 Bonus: build a drum brake</button>';
       document.getElementById('bbredo').onclick = function () { st.mistakes = 0; inspect(); };
       document.getElementById('bbdrum').onclick = drum;

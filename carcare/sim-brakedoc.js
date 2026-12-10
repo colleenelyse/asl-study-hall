@@ -921,16 +921,17 @@
       }
       var acc = 9 - P.lever * 80;
       if (IN.brake && !P.burst) acc -= 120;
+      if (IN.brake && P.burst) acc -= 8; /* the other circuit still helps a little: not enough on this hill */
       P.v = clamp(P.v + acc * dt, 0, 120);
       P.x += P.v * dt;
       if (IN.brake && P.burst && !P.pedalTried) {
         P.pedalTried = true;
-        step('The pedal does nothing! Drag the parking brake lever UP.', [S.lever]);
-        say('<b>The pedal went all the way to the floor.</b> No brake fluid means no hydraulic pressure, so the pedal brakes can’t work.' +
-          '<div class="rightans">The parking brake doesn’t use fluid. Drag the lever up.</div>', null, 'bad');
+        step('The pedal sinks low and barely helps! Drag the parking brake lever UP.', [S.lever]);
+        say('<b>The pedal sank almost to the floor.</b> Cars split the brakes into two separate circuits, so one burst line usually leaves about half your brakes. The pedal goes low and stops take much longer. On this steep hill, half isn’t enough.' +
+          '<div class="rightans">The parking brake doesn’t use fluid. Drag the lever up to help stop the car.</div>', null, 'bad');
       }
       if (P.lever > 0.05 && !P.said) { P.said = true; step('Keep pulling the lever up until the car stops.', [S.lever]); }
-      var ptarget = IN.brake ? (P.burst ? 1 : 0.4) : 0;
+      var ptarget = IN.brake ? (P.burst ? 0.85 : 0.4) : 0;
       P.pedal += (ptarget - P.pedal) * Math.min(1, dt * (P.burst ? 6 : 12));
       S.pad.setAttribute('transform', 'translate(0,' + (P.pedal * 105).toFixed(1) + ')'); S.arm.setAttribute('y2', (205 + P.pedal * 105).toFixed(1));
       S.cable.setAttribute('stroke', P.lever > 0.05 ? '#ffd23c' : '#8a8f99'); S.cable.setAttribute('stroke-width', P.lever > 0.05 ? 7 : 5);
@@ -958,7 +959,7 @@
       setTimeout(function () {
         if (!alive()) return;
         step('Read what happened, then tap Try again.');
-        say('<b>💥 Crunch!</b> The car rolled into the trash cans. With the brake line burst, the pedal brakes have no fluid pressure, so they can’t stop the car.' +
+        say('<b>💥 Crunch!</b> The car rolled into the trash cans. With one brake line burst, only half the brakes still work, and that wasn’t enough to stop the car on this hill.' +
           '<div class="rightans">Pull the parking brake: drag the lever all the way up. It uses a cable, not fluid.</div>', null, 'bad');
         button('🔁 Try again', 'primary', parkRun);
       }, 1100);
@@ -973,8 +974,8 @@
         quiz('Why did the parking brake still work after the brake line burst?', [
           ['It uses a cable (mechanical), not brake fluid', true, 'The parking brake is mechanical, so it works even if the hydraulic system fails.'],
           ['It has its own brake fluid tank', false, 'It isn’t hydraulic at all. It uses a cable.'],
-          ['The ABS took over', false, 'ABS is part of the hydraulic system. With no fluid pressure, ABS can’t help.'],
-          ['The brake booster pushed harder', false, 'The booster only helps your foot push the master cylinder. With a burst line, that still makes no pressure.']
+          ['The ABS took over', false, 'ABS is part of the hydraulic system. It can’t add pressure to a leaking circuit.'],
+          ['The brake booster pushed harder', false, 'The booster only helps your foot push the master cylinder. With a burst line, the leaking circuit still makes no pressure.']
         ], done);
       });
     }
@@ -1001,7 +1002,8 @@
         '<div class="rightans"><b>Your customers:</b><ul class="bd-recap">' + rows + '</ul>' +
         '<b>Other symptoms to know:</b> squeals can also come from glazed pads or missing hardware; a soft pedal can also be a failing master cylinder.<br>' +
         '<b>ABS:</b> sensors watch each wheel; if one starts to lock, ABS pulses the pressure so you can still steer. The pedal buzzes or pulses: keep pressing hard and steer. Don’t pump. An ABS light that stays on = get it checked.<br>' +
-        '<b>Parking brake:</b> mechanical, uses a cable, works even if the hydraulics fail.</div>';
+        '<b>Parking brake:</b> For your class: your teacher says it is mechanical, uses a cable, and works even if the hydraulics fail. On a real car: many newer cars have an electronic parking brake (a button), where a small motor at each rear brake does the job. It still doesn’t use brake fluid. Your owner’s manual tells you which kind you have.<br>' +
+        '<b>Two circuits:</b> cars split the brakes into two circuits, so one burst line usually leaves about half your brakes: a low pedal and much longer stops.</div>';
       say(html, null, 'good');
       button('🔁 Do it again', 'primary', start);
     }

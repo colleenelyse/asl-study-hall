@@ -266,8 +266,8 @@ CC.simList.push({ id: 'jumppack', unit: 'road', icon: '🔌', title: 'Jump pack 
     function done() {
       step('done');
       var pct = Math.max(0, 100 - st.mistakes * 10); ui.setBest('sim:jumppack', pct); if (!st.mistakes) ui.confetti();
-      say('<b>🎉 You jump-started the car with a jump pack!</b> Mistakes: ' + st.mistakes + '. <div class="rightans"><b>The order:</b> car off, glasses on, pack OFF. Red on +, black on bare engine metal. Pack ON and wait for READY. Start the car. Pack OFF. Black off, then red. Recharge the pack at home.</div>',
-        'You jump-started the car with a jump pack! The order: car off, glasses on, pack off. Red on positive, black on bare engine metal. Pack on, wait for ready. Start the car. Pack off. Black off, then red. Recharge the pack.', 'good');
+      say('<b>🎉 You jump-started the car with a jump pack!</b> Mistakes: ' + st.mistakes + '. <div class="rightans"><b>The order:</b> car off, glasses on, pack OFF. Red on +, black on bare engine metal. Pack ON and wait for READY. Start the car. Pack OFF. Black off, then red. Recharge the pack at home.<br>Every pack is a little different: some turn on by themselves, some have a BOOST button, and the lights vary. Follow your pack’s manual, and check the car’s owner’s manual for where to clamp.</div>',
+        'You jump-started the car with a jump pack! The order: car off, glasses on, pack off. Red on positive, black on bare engine metal. Pack on, wait for ready. Start the car. Pack off. Black off, then red. Recharge the pack. Every pack is a little different: some turn on by themselves, some have a boost button, and the lights vary. Follow your pack’s manual, and check the car’s owner’s manual for where to clamp.', 'good');
       act.innerHTML = '<button class="btn primary" id="pagain">Do it again</button>'; refresh();
       document.getElementById('pagain').onclick = reset;
     }

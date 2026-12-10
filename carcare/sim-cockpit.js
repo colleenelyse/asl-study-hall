@@ -31,7 +31,7 @@ CC.simList.push({ id: 'cockpit', unit: 'road', icon: '🚗', title: 'Behind the 
   ];
   var BONUS = { id: 'manual', icon: '🕹️', title: 'Stick shift (bonus)', intro: 'Bonus: drive a car with a stick shift and a clutch.', bonus: true };
   var RECAP = {
-    start: 'Start: shifter in P, foot on the brake, key to ON (every warning light comes on for a moment: the bulb check), then START. Let go as soon as it runs. Clicking with no crank = weak battery: jump it. Cranks but won’t start = no fuel or no spark. Crank no more than about 10 seconds at a time.',
+    start: 'Start: shifter in P, foot on the brake, key to ON (every warning light comes on for a moment: the bulb check), then START. Let go as soon as it runs. Clicking with no crank = weak battery: jump it. Cranks but won’t start = usually no fuel or no spark. Crank no more than about 10 seconds at a time.',
     hood: 'Hood: engine off, parking brake on, pull the release lever inside (the picture of a car with its hood up), slide the safety latch under the front edge, lift, and put the prop rod in its hole.',
     lights: 'Lights: headlights from sunset to sunrise and in rain or fog (wipers on = lights on). Low beams in fog and rain. High beams only on dark, empty roads; dim them within 500 feet of an oncoming car.',
     stop: 'Roadside: right signal, brake to a stop on the shoulder, hazards on, Park, parking brake on, engine off.',
@@ -1062,7 +1062,7 @@ CC.simList.push({ id: 'cockpit', unit: 'road', icon: '🚗', title: 'Behind the 
       function doAsk() {
         if (r.asked) return; r.asked = true;
         ask('The engine cranks normally but won’t start. What’s most likely wrong?', [
-          ['Out of gas (no fuel)', true, 'It cranks normally, so the battery and starter work. Cranks but won’t start = no fuel or no spark. The gauge says E and the low fuel light is on: it’s out of gas.'],
+          ['Out of gas (no fuel)', true, 'It cranks normally, so the battery and starter work. Cranks but won’t start = usually no fuel or no spark. The gauge says E and the low fuel light is on: it’s out of gas.'],
           ['A dead battery', false, 'A dead battery wouldn’t crank well, or would only click. This one cranks normally.'],
           ['A bad starter', false, 'The starter is working: it’s the part that makes the engine crank.'],
           ['A bad alternator', false, 'The alternator charges the battery while the engine runs. This engine cranks fine, so power isn’t the problem.']

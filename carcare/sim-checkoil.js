@@ -70,9 +70,9 @@
       clean: { fill: '#d6a032', op: 0.62, btn: 'Clean: amber (honey colored) and see-through',
         ok: '<b>✓ Clean oil.</b> Fresh oil is amber, like honey, and you can see the metal through it. Nothing to fix: just keep the level between ADD and FULL.',
         no: 'Clean oil is amber and see-through, like honey. Look again: can you see the metal through this oil?' },
-      dark: { fill: '#1d140c', op: 0.96, btn: 'Dark brown or black: due for an oil change',
-        ok: '<b>✓ Dark, old oil.</b> Oil gets dark as it picks up dirt and wears out. It’s time for an oil change. Check the oil change sticker on the windshield for the date or mileage.',
-        no: 'Dark brown or black oil is old oil. Look again at the color.' },
+      dark: { fill: '#1d140c', op: 0.96, btn: 'Dark brown or black: used oil',
+        ok: '<b>✓ Dark, used oil.</b> Oil turns dark as it cleans the engine, sometimes only a few hundred miles after a change. So dark color alone doesn’t mean it’s due. Check the oil change sticker or the oil-life monitor for the date or mileage.',
+        no: 'Dark brown or black oil is used oil. Look again at the color.' },
       milky: { fill: '#cdb48c', op: 0.97, btn: 'Milky or foamy (like a milkshake): coolant in the oil',
         ok: '<b>✓ Milky oil: this is serious.</b> Light brown, foamy oil, like a chocolate milkshake, means coolant is leaking into the oil, often from a bad head gasket. Don’t drive it. Get it to a mechanic.',
         no: 'Milky oil looks light tan and foamy, like a chocolate milkshake. Look again at the color and the bubbles.' },
@@ -514,7 +514,7 @@
         shelf.style.display = ''; trayLbl.textContent = 'SHELF'; gauge.style.display = ''; drawGauge();
         act.innerHTML = '<span class="small">Tip: the ADD to FULL space on the dipstick is about 1 quart.</span>';
         go('open');
-        say(COND[k].ok + (k !== 'clean' ? ' For today, top it off so the engine is safe to drive to the shop.' : '') + ' Now add oil. First open the right cap on the engine.', 'good');
+        say(COND[k].ok + (k !== 'clean' && k !== 'dark' ? ' For today, top it off so the engine is safe to drive to the shop.' : '') + ' Now add oil. First open the right cap on the engine.', 'good');
       } else {
         go('insert2');
         say(COND[k].ok + ' Now put the dipstick back.', 'good');
@@ -821,7 +821,7 @@
       var pct = Math.max(0, 100 - st.mistakes * 10);
       ui.setBest('sim:checkoil', pct); if (!st.mistakes) ui.confetti();
       var lvl = st.kind === 'low' ? 'It was low. You added about ' + qts(st.poured) + '.' : st.kind === 'ok' ? 'The level was OK.' : 'It was overfilled: the extra needs to be drained.';
-      var next = { clean: 'The oil looked clean.', dark: 'The oil was dark: time for an oil change.', milky: 'The oil was milky: coolant in the oil. Don’t drive it; see a mechanic.', gritty: 'The oil was gritty: change the oil and filter soon.' }[st.cond];
+      var next = { clean: 'The oil looked clean.', dark: 'The oil was dark (used oil). Check the sticker or the oil-life monitor to see when the next change is due.', milky: 'The oil was milky: coolant in the oil. Don’t drive it; see a mechanic.', gritty: 'The oil was gritty: change the oil and filter soon.' }[st.cond];
       var html = '<b>🎉 You checked the oil!</b> ' + lvl + ' ' + next + ' Mistakes: ' + st.mistakes + '.' +
         '<div class="rightans"><b>The order:</b> engine off, level ground, wait a few minutes (cold is best). Pull the dipstick, wipe it, push it all the way in, pull it again and read it. Between ADD and FULL is good; ADD to FULL is about 1 quart. To add oil: open the oil fill cap (oil-can symbol), pour motor oil a little at a time, screw the cap back on, then put the dipstick back in.</div>';
       say(html, 'good');

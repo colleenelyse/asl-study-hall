@@ -38,8 +38,8 @@ CC.simList.push({ id: 'stickers', unit: 'vin', icon: '🏷️', title: 'Sticker 
       where: 'Under the hood: on the underside of the hood or on the radiator support.',
       tells: ['VECI = Vehicle Emission Control Information.', 'Engine size and engine family.', 'Which emissions rules the car meets, like LEV, ULEV or SULEV.', 'Sometimes a vacuum hose diagram.'] },
     { id: 'vinstamp', view: 'hood', box: [600, 585, 300, 70], name: 'VIN stamped in the metal', short: 'VIN stamped in metal',
-      where: 'Stamped into the metal of the engine and the frame. Stickers can be swapped, stamped metal is much harder to fake.',
-      tells: ['The same VIN, pressed into metal.', 'Police and inspectors check it matches the stickers and the title.', 'Helps identify stolen cars and parts.'] },
+      where: 'Often stamped into the metal of the frame or engine. Stickers can be swapped, but stamped metal is much harder to fake.',
+      tells: ['The VIN (or sometimes just part of it), pressed into metal.', 'Police and inspectors check it matches the stickers and the title.', 'Helps identify stolen cars and parts.'] },
     { id: 'reg', view: 'rear', box: [835, 585, 100, 70], name: 'Registration sticker', short: 'Registration sticker',
       where: 'On the rear license plate in many states, like Illinois. The registration card goes in the glove box.',
       tells: ['Shows the car’s registration is paid up for this year (month and year).', 'The registration card and the title both list the VIN.', 'Keep the registration card in the car; keep the title at home.'] }
@@ -365,7 +365,7 @@ CC.simList.push({ id: 'stickers', unit: 'vin', icon: '🏷️', title: 'Sticker 
       VIN.split('').forEach(function (ch, i) {
         txt(g, 286 + i * 64, 462, ch, 'stk-mono', { 'text-anchor': 'middle', style: 'font-size:66px;fill:#5d636d;paint-order:stroke;stroke:#b3b9c2;stroke-width:2px' });
       });
-      txt(g, 800, 660, 'Stamped into the engine and the frame.', 'stk-t', { 'text-anchor': 'middle', style: 'font-size:30px' });
+      txt(g, 800, 660, 'Often stamped into the frame or engine.', 'stk-t', { 'text-anchor': 'middle', style: 'font-size:30px' });
       txt(g, 800, 710, 'A sticker can be peeled off or swapped. Stamped metal is much harder to fake.', 'stk-t', { 'text-anchor': 'middle', style: 'font-size:26px' });
     };
     CLOSE.reg = function (g) {
@@ -484,7 +484,7 @@ CC.simList.push({ id: 'stickers', unit: 'vin', icon: '🏷️', title: 'Sticker 
       var pct = Math.max(0, 100 - st.wrong * 5); ui.setBest('sim:stickers', pct); if (!st.wrong) ui.confetti();
       var rows = TARGETS.map(function (t) { return '<tr><td><b>' + ui.esc(t.name) + '</b></td><td>' + ui.esc(t.where) + '</td><td>' + ui.esc(t.tells[0]) + '</td></tr>'; }).join('');
       fb.innerHTML = '<div class="msg ' + (st.wrong ? '' : 'good') + '"><b>' + (st.wrong ? '✓ You found all 7.' : '🎉 You found all 7 with no wrong taps!') + '</b> Wrong taps: ' + st.wrong + '.' +
-        '<div class="rightans"><b>Remember:</b> the VIN is in 4 places on the car (dash, door jamb, stamped on the engine and frame) plus the title and registration. Tire pressure: the door jamb sticker, never the sidewall. Emissions: under the hood. Left = the driver’s side.</div>' +
+        '<div class="rightans"><b>Remember:</b> the VIN is on the dash and the door jamb, and often stamped on the frame or engine (sometimes only part of it), plus the title and registration. Tire pressure: the door jamb sticker, never the sidewall. Emissions: under the hood. Left = the driver’s side.</div>' +
         '<table class="stk-tbl"><tr><td><b>Sticker</b></td><td><b>Where</b></td><td><b>What it’s for</b></td></tr>' + rows + '</table></div>' +
         ui.sayBtn('You found all 7. Wrong taps: ' + st.wrong + '. ' + TARGETS.map(function (t) { return t.name + ': ' + t.where + ' ' + t.tells[0]; }).join(' '), 'Read');
       doneButtons();

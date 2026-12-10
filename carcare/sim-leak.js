@@ -1,13 +1,13 @@
 /* asl.cool/carcare: Find the leak (2026-12-09).
    A see-through, top-down view of a car parked on a driveway (front at the top, driver's side on the left) with a puddle under it.
    Inspect: tap the puddle (where it is), drag the white paper towel onto it (the true color), drag the glove onto it (feel),
-   press Sniff (smell). Then name the fluid and decide: normal, get it fixed soon, or don't drive.
+   press Waft (smell from a step back, never nose-to-fluid). Then name the fluid and decide: normal, get it fixed soon, or don't drive.
    Five random cases a round from: engine oil, coolant, transmission fluid, power steering fluid, brake fluid, washer fluid,
    A/C water (normal) and gasoline. Colors follow the class: oil brown/black (amber new), coolant green/orange/pink and sweet,
    ATF red, washer blue, brake fluid clear to light yellow (serious), A/C clear water (normal). */
 (function () {
   window.CC = window.CC || {}; CC.sims = CC.sims || {}; CC.simList = CC.simList || [];
-  CC.simList.push({ id: 'leak', unit: 'vin', icon: '💧', title: 'Find the leak', sub: 'Blot it, feel it, sniff it. What is leaking, and can you drive?' });
+  CC.simList.push({ id: 'leak', unit: 'vin', icon: '💧', title: 'Find the leak', sub: 'Blot it, feel it with a glove, and waft the smell from a step back. What is leaking, and can you drive?' });
 
   var CSS = '.lk-lbl{font:800 24px system-ui,sans-serif;fill:#e9ecf7;stroke:#1d2a55;stroke-width:5px;paint-order:stroke;pointer-events:none;letter-spacing:1px}' +
     '.lk-t{font:800 30px system-ui,sans-serif;fill:#eef0fa;pointer-events:none}' +
@@ -95,7 +95,7 @@
       normal: 'Power steering leaks are not normal. Low fluid wears out the pump and makes steering hard.',
       dont: 'A small drip isn’t an emergency. Top it off and get it fixed soon.' },
     brake: { dont: '<b>✓ Don’t drive it.</b> A brake fluid leak means the brakes can fail. Have it towed to a shop.',
-      normal: 'Brake fluid leaks are never normal. Without fluid, the brakes stop working.',
+      normal: 'Brake fluid leaks are never normal. Cars split the brakes into two circuits, so one burst line usually leaves about half your brakes. But the pedal sinks low and stops take much longer, so it is still unsafe to drive.',
       fix: 'This is more serious than “soon.” With a brake leak, the brakes could fail on the way to the shop. Don’t drive it: have it towed.' },
     washer: { fix: '<b>✓ Get it fixed soon.</b> It isn’t dangerous, but you need washer fluid to clean your windshield, so fix the tank or hose.',
       normal: 'Not normal: the washer tank or a hose is leaking. It isn’t dangerous, but you need washer fluid to see.',
@@ -137,7 +137,7 @@
         if (!c.clues.where) { setStep('Tap the puddle under the car.'); return nextOn([L.puddle]); }
         if (!c.clues.color) { setStep('Drag the white paper towel onto the puddle.'); return nextOn([L.towel]); }
         if (!c.clues.feel) { setStep('Drag the glove onto the puddle.'); return nextOn([L.glove]); }
-        if (!c.clues.smell) { setStep('Tap SNIFF.'); return nextOn([L.sniff]); }
+        if (!c.clues.smell) { setStep('Tap WAFT to smell it from a step back.'); return nextOn([L.sniff]); }
         setStep('What is leaking? Pick an answer below the clues.'); return nextOn(opts);
       }
       if (st.phase === 'decide') { setStep('What should the owner do? Pick one below.'); return nextOn(opts); }
@@ -260,16 +260,16 @@
       });
     }
     function makeSniff() {
-      var g = L.sniff = mk('g', { class: 'lk-tap', role: 'button', tabindex: 0, 'aria-label': 'Sniff' }, svg);
+      var g = L.sniff = mk('g', { class: 'lk-tap', role: 'button', tabindex: 0, 'aria-label': 'Waft: smell from a step back' }, svg);
       mk('rect', { x: 1190, y: 740, width: 280, height: 140, rx: 70, fill: '#a685f2' }, g);
-      t(1330, 828, '👃 SNIFF', '', g, { style: 'font:900 40px system-ui,sans-serif;fill:#14102b;pointer-events:none' });
+      t(1330, 828, '👃 WAFT', '', g, { style: 'font:900 40px system-ui,sans-serif;fill:#14102b;pointer-events:none' });
       function go() {
         if (st.phase !== 'inspect' && st.phase !== 'id') return;
         F.audio(); F.noise(0.5, 0.08, 1800);
         var c = st.cur;
         for (var i = 0; i < 5; i++) { var w = mk('path', { d: 'M ' + (c.x + rnd(-40, 40)) + ',' + c.y + ' q 12,-20 0,-40 q -12,-20 0,-40', fill: 'none', stroke: '#fff', 'stroke-width': 5, opacity: 0.8 }, L.fx); if (!RM) w.animate([{ transform: 'translateY(0)', opacity: 0.8 }, { transform: 'translateY(-60px)', opacity: 0 }], { duration: 900, delay: i * 120, fill: 'forwards' }); setTimeout(function (el) { return function () { el.remove(); }; }(w), 1600); }
         clue('smell', '👃 Smell', ui.esc(c.smellTxt), 'Smell: ' + c.smellTxt);
-        say('<b>Smell:</b> ' + ui.esc(c.smellTxt) + (c.fl === 'gas' ? ' Step back: gas fumes catch fire easily.' : ''), c.fl === 'gas' ? 'bad' : '');
+        say('<b>Smell:</b> ' + ui.esc(c.smellTxt) + (c.fl === 'gas' ? ' Step back: gas fumes catch fire easily.' : '') + ' <i>(Waft means: stay a step back and wave the air toward your nose. Never put your nose right on a fluid.)</i>', c.fl === 'gas' ? 'bad' : '');
         guide();
       }
       g.addEventListener('click', go);
@@ -284,7 +284,7 @@
     }
 
     /* ---------- clues ---------- */
-    var CLUES = [['where', '📍 Where', 'Tap the puddle'], ['color', '🎨 Color', 'Blot it with the paper towel'], ['feel', '✋ Feel', 'Touch it with the glove'], ['smell', '👃 Smell', 'Press Sniff']];
+    var CLUES = [['where', '📍 Where', 'Tap the puddle'], ['color', '🎨 Color', 'Blot it with the paper towel'], ['feel', '✋ Feel', 'Touch it with the glove'], ['smell', '👃 Smell', 'Press Waft (from a step back)']];
     function drawClues() {
       cluesEl.innerHTML = CLUES.map(function (c) {
         var got = st.cur.clues[c[0]];
@@ -317,7 +317,7 @@
       st.phase = 'inspect'; act.innerHTML = ''; fb.innerHTML = ''; L.fx.innerHTML = '';
       drawPuddle(); drawClues();
       if (L.blot) { if (L.blot.getAnimations) L.blot.getAnimations().forEach(function (a) { a.cancel(); }); L.blot.setAttribute('opacity', 0); }
-      say('<b>Case ' + (st.n + 1) + ' of 5:</b> ' + ui.esc(st.cur.story) + ' Inspect the puddle: tap it, blot it with the paper towel, feel it with the glove, and sniff.', '');
+      say('<b>Case ' + (st.n + 1) + ' of 5:</b> ' + ui.esc(st.cur.story) + ' Inspect the puddle: tap it, blot it with the paper towel, feel it with the glove, and waft the smell toward you from a step back.', '');
       guide();
     }
     function drawPuddle() {

@@ -51,7 +51,7 @@
     var HOME = { black: [960, 800], red: [1080, 800] };
     var SCENES = ['bat1', 'bat2', 'run', 'fuse', 'bulb', 'oops0', 'oops1', 'oops2'];
     var NEXTLBL = { bat2: 'Next battery', run: 'Next: engine running', fuse: 'Next: fuse hunt', bulb: 'Next: bulb check', oops0: 'Next: spot the mistake', oops1: 'Next case', oops2: 'Next case' };
-    var AMPS_WHY = 'A is amps: current flow. Measuring amps needs the meter IN the circuit and the red lead in a different jack (10A). That is why beginners use volts and ohms.';
+    var AMPS_WHY = 'A is amps: current flow. Measuring amps needs the meter IN the circuit and the red lead in a different jack (10A). That is why beginners use volts and ohms. Never touch a battery with the meter on amps: that makes a short and blows the meter’s fuse.';
 
     function r2(a, b) { return Math.round(rnd(a, b) * 100) / 100; }
     function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -385,7 +385,7 @@
       var first = !it.tested; it.tested = true;
       setTag(it, it.name + ': ' + (it.open ? 'OL' : it.ohm.toFixed(1) + NB + 'Ω'), it.open ? 'bad' : 'good');
       var nn = noun();
-      if (it.open) good('OL: open!', 'OL means open line: there is no path for electricity. ' + (nn === 'fuse' ? 'The strip inside this fuse is broken. It is blown.' : 'The filament (the thin wire inside) is broken. This bulb is bad.'));
+      if (it.open) good('OL: open!', 'OL means over limit: the resistance is too high for the meter to measure. On a fuse or bulb, that means it is open: there is no path for electricity. ' + (nn === 'fuse' ? 'The strip inside this fuse is broken. It is blown.' : 'The filament (the thin wire inside) is broken. This bulb is bad.'));
       else info(it.ohm.toFixed(1) + ' Ω' + (st.dial === 'cont' ? ' and a beep' : '') + ': continuity.', 'Near 0 Ω means electricity flows right through. This ' + nn + ' is good.');
       var left = Object.keys(sc.items).filter(function (k) { return sc.items[k].kind === 'part' && !sc.items[k].tested; }).length;
       if (!left && first) sc.phase = 'pick';
@@ -405,7 +405,7 @@
       var it = sc.items.bat, v = it.v.toFixed(2), right = it.state;
       var why = { ok: v + ' V is between 13.5 and 14.5 V. The alternator (the charging system) is charging the battery.',
         low: 'At ' + v + ' V the battery is running the car by itself. The charging system is NOT charging, so the battery will soon go dead.',
-        high: v + ' V is over about 14.5 V. That is overcharging, which can damage the battery. Have the charging system checked.' }[right];
+        high: v + ' V is over about 14.5 V. On most cars that is overcharging, which can damage the battery. Have the charging system checked.' }[right];
       var name = { ok: 'Normal', low: 'Too low', high: 'Too high' }[right];
       if (k === right) good(name + '.', why);
       else bad('Not quite.', 'Engine running, a good charging system shows about 13.5 to 14.5 V.', 'The answer is ' + name.toLowerCase() + '. ' + why);
@@ -698,8 +698,8 @@
       var k = sc.key;
       if (k === 'bat1') info('Meter basics.', 'A multimeter measures volts, ohms, and amps. Volts (V) measure electrical pressure, and a car uses DC (direct current). Red lead goes to positive (+). Black lead goes to negative (−) or ground. Set the dial first, then touch the leads. (Amps measure current flow, but measuring amps needs the meter IN the circuit and a different jack, so beginners use volts and ohms.)');
       else if (k === 'bat2') info('Battery 2.', 'Test this battery the same way: dial on ' + VDC + ', red on +, black on −.');
-      else if (k === 'run') info('Engine running.', 'With the engine running, the charging system (the alternator) charges the battery. A good charging system shows about 13.5 to 14.5 V at the battery. Keep your hands and the leads away from the fan and belts.');
-      else if (k === 'fuse') info('Fuse hunt.', 'The radio stopped working. These 4 fuses were pulled out of the fuse box. Ohms (Ω) measure resistance. A good fuse reads near 0 Ω: continuity, and the meter beeps on •))). A blown fuse reads OL: open, no path. Test ohms only with the part out or the power off.');
+      else if (k === 'run') info('Engine running.', 'With the engine running, the charging system (the alternator) charges the battery. A good charging system shows about 13.5 to 14.5 V at the battery on most cars. (Some newer cars with “smart” charging read a little lower or higher on purpose. Check the owner’s manual.) Keep your hands and the leads away from the fan and belts.');
+      else if (k === 'fuse') info('Fuse hunt.', 'The radio stopped working. These 4 fuses were pulled out of the fuse box. Ohms (Ω) measure resistance. A good fuse reads near 0 Ω: continuity, and the meter beeps on •))). A blown fuse reads OL (over limit: too much resistance to measure). For a fuse, that means open, no path. Test ohms only with the part out or the power off.');
       else if (k === 'bulb') info('Bulb check.', 'A brake light is out. Test the 3 bulbs the same way: one lead on the metal tip at the end of the base, one on the metal side of the base. A good filament reads near 0 Ω. A broken one reads OL.');
       else { info('Spot the mistake.', 'Your lab partner set up the meter. Look at the dial, the leads, and the screen. What went wrong?'); setupOops(); }
       update();
@@ -719,9 +719,9 @@
       L.btns = mk('g', {}, svg);
       L.again = sbtn(400, 440, 400, 84, 'Do it again', true, start);
       txt(600, 620, 'You did: battery tests · charging check · fuse hunt · bulb check · spot the mistake', 'meter-lbl', svg);
-      var rec = '<b>Remember:</b> Set the dial first. <b>Volts (V' + DCS + ')</b> for a car battery: about 12.6 V is full, below about 12.4 V needs a charge, and 13.5 to 14.5 V with the engine running means it is charging. ' +
-        'Red lead on +, black on − (backwards just shows a minus sign). <b>Ohms (Ω) or continuity (•)))</b> only with the part out or the power off: near 0 Ω (beep) = good, OL = open = blown. ' +
-        'Amps need the meter in the circuit and a different jack.';
+      var rec = '<b>Remember:</b> Set the dial first. <b>Volts (V' + DCS + ')</b> for a car battery: about 12.6 V is full, below about 12.4 V needs a charge, and 13.5 to 14.5 V with the engine running means it is charging on most cars. ' +
+        'Red lead on +, black on − (backwards just shows a minus sign). <b>Ohms (Ω) or continuity (•)))</b> only with the part out or the power off: near 0 Ω (beep) = good, OL (over limit) = open = blown. ' +
+        'Amps need the meter in the circuit and a different jack. Never put the meter on amps across a battery.';
       say('<b>' + (st.mistakes ? '📟 All 5 parts done.' : '🎉 Perfect! No mistakes.') + '</b> Mistakes: ' + st.mistakes + '. <div class="rightans">' + rec + '</div>', 'good');
       act.innerHTML = '<button class="btn primary" id="mtagain">Do it again</button>';
       document.getElementById('mtagain').onclick = start;

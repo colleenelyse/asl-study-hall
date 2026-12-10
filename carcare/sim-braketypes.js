@@ -516,8 +516,8 @@
         st.temps[i] = 100 + (st.temps[i] - 100) * Math.exp(-ROT[i].k * dt);
         var t = st.temps[i];
         o.temp.textContent = Math.round(t / 5) * 5 + ' °F';
-        o.glow.setAttribute('opacity', Math.max(0, Math.min(0.75, (t - 180) / 800)));
-        o.glow.setAttribute('fill', t > 650 ? '#ff8a1c' : '#ff3b1a');
+        o.glow.setAttribute('opacity', Math.max(0, Math.min(0.75, (t - 900) / 400))); /* real rotors glow dull red from about 900°F, bright red about 1,200°F */
+        o.glow.setAttribute('fill', t > 1200 ? '#ff3b1a' : '#7a1205');
       });
     }
     function anim(el, frames, opt) { if (RM) { var lastF = frames[frames.length - 1]; if (lastF.opacity !== undefined) el.setAttribute('opacity', lastF.opacity); return; } el.animate(frames, opt); }
@@ -674,7 +674,7 @@
       return bd < 55 ? best : -1;
     }
     var NAME3 = {
-      booster: ['That’s the brake booster.', 'It uses engine vacuum to make the pedal easier to push. The master cylinder is bolted to the front of it.'],
+      booster: ['That’s the brake booster.', 'On most gas cars it uses engine vacuum to make the pedal easier to push. (Some diesels, hybrids, and electric cars use a pump or an electric booster instead.) The master cylinder is bolted to the front of it.'],
       valve: ['That’s the proportioning valve.', 'It sends less pressure to the rear brakes. The master cylinder comes before it.'],
       engine: ['That’s the engine.', ''], battery: ['That’s the battery.', ''], radiator: ['That’s the radiator.', ''],
       cal: ['That’s a brake at a wheel.', 'Front = disc brake with a caliper. Rear = drum brake with a wheel cylinder.'],
@@ -861,9 +861,9 @@
         anim(t, [{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 400, fill: 'forwards' });
         var wrap = svg.closest('.simwrap'); if (wrap && !RM) { wrap.classList.remove('shake'); void wrap.offsetWidth; wrap.classList.add('shake'); }
         F.noise(0.12, 0.5, 6000); F.noise(0.8, 0.2, 900);
-        fb.innerHTML = '<div class="msg bad boommsg"><b>✗ Snap! The steel line cracked.</b> The wheel ' + (s.front ? 'turns when you steer and bounces' : 'bounces up and down on the suspension') + '. A rigid steel line can’t bend over and over, so it cracked and the brake fluid sprayed out. No fluid = <b>no brakes</b>.' +
+        fb.innerHTML = '<div class="msg bad boommsg"><b>✗ Snap! The steel line cracked.</b> The wheel ' + (s.front ? 'turns when you steer and bounces' : 'bounces up and down on the suspension') + '. A rigid steel line can’t bend over and over, so it cracked and the brake fluid sprayed out. That brake circuit loses its pressure: <b>about half your brakes are gone</b>.' +
           '<div class="rightans">Between the body and the wheel, use a <b>flexible rubber brake hose</b>.</div></div>' +
-          ui.sayBtn('Snap! The steel line cracked. The wheel moves, and a rigid steel line can’t bend over and over, so it cracked and the brake fluid sprayed out. No fluid means no brakes. Between the body and the wheel, use a flexible rubber brake hose.', 'Read why');
+          ui.sayBtn('Snap! The steel line cracked. The wheel moves, and a rigid steel line can’t bend over and over, so it cracked and the brake fluid sprayed out. That brake circuit loses its pressure, so about half your brakes are gone. Between the body and the wheel, use a flexible rubber brake hose.', 'Read why');
         act.innerHTML = '<button class="btn primary" id="btlagain">Try again</button>';
         document.getElementById('btlagain').onclick = function () { st.fx.innerHTML = ''; act.innerHTML = ''; fb.innerHTML = ''; st.busy = false; step(LINESBAR); };
         step('Read what happened, then tap Try again.');

@@ -1093,7 +1093,8 @@
       say('<b>🌧️ Wipers and bulbs done!</b> Mistakes: ' + st.mistakes + '.' + list +
         '<div class="rightans"><b>Wipers:</b> worn wipers streak, chatter, and skip because the rubber dries out and gets stiff. Lift the arm, press the tab, slide the old blade off, and keep the bare arm off the glass. Match the length to the manual, slide the new blade on until it clicks, and lower the arm gently.<br>' +
         '<b>Bulbs:</b> the owner’s manual gives the bulb number. Turn the socket a quarter turn counterclockwise, pull the bulb straight out, and never touch halogen glass with bare fingers. Turn it clockwise to lock, and test it before you put everything back.' +
-        (head ? ' It’s a good idea to replace headlights in pairs.' : '') + ' LED replacements last longer.</div>', 'good');
+        (head ? ' It’s a good idea to replace headlights in pairs.' : '') + ' LED replacements last longer.<br>' +
+        'This car uses a hook-style wiper clip and quarter-turn bulb sockets, like most cars. Some cars use other wiper clips, or bulbs held in with clips or screws, so check the owner’s manual or the wiper package.</div>', 'good');
       step('Read your results, or tap Do it again.', [b, ab]);
     }
     function reset() {

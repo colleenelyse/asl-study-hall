@@ -43,10 +43,10 @@
 
     var EXP = [
       { id: 'speed', title: 'Experiment 1: Speed',
-        q: 'If you drive TWICE as fast, how far does it take to stop?',
+        q: 'If you drive TWICE as fast, how far does it take to stop once you hit the brake?',
         ch: [['About the same distance', 0], ['About 2 times as far', 0], ['About 4 times as far', 1], ['Less far, because you’re going faster', 0]],
         runs: [{ speed: 30, load: 'empty', road: 'dry' }, { speed: 60, load: 'empty', road: 'dry' }],
-        why: 'Kinetic energy = ½ × mass × speed². The speed is SQUARED. Double the speed and you get 2 × 2 = <b>4 times the energy</b>. The brakes have to turn 4 times as much energy into heat, so it takes about <b>4 times the distance</b>, and the rotor gets much hotter.' },
+        why: 'Kinetic energy = ½ × mass × speed². The speed is SQUARED. Double the speed and you get 2 × 2 = <b>4 times the energy</b>. The brakes have to turn 4 times as much energy into heat, so it takes about <b>4 times the braking distance</b>, and the rotor gets much hotter. (Before you even hit the brake, the car keeps going while you react. That <b>reaction distance</b> only doubles, so the total stopping distance is a bit less than 4 times.)' },
       { id: 'load', title: 'Experiment 2: Weight',
         q: 'The same car at 50 mph, but LOADED with people and luggage (1.5 times the weight). What happens?',
         ch: [['It stops shorter, because it’s heavier', 0], ['Nothing changes: weight doesn’t matter to brakes', 0], ['It takes longer to stop, and the brakes get hotter', 1]],
@@ -61,7 +61,7 @@
         q: 'Going down a long mountain road, you brake hard again and again from 60 mph, with no time for the brakes to cool. What happens to each stop?',
         ch: [['Every stop is the same', 0], ['The stops get LONGER as the brakes get hotter', 1], ['The stops get shorter as the brakes warm up', 0]],
         runs: [{ speed: 60, load: 'empty', road: 'dry' }, { speed: 60, load: 'empty', road: 'dry', hot: 1 }, { speed: 60, load: 'empty', road: 'dry', hot: 1 }, { speed: 60, load: 'empty', road: 'dry', hot: 1 }],
-        why: 'Every stop dumps more heat into the brakes, and there’s no time to cool. When pads and rotors get too hot, they can’t make as much friction: that’s <b>brake fade</b>. The pedal feels weak and the car takes longer to stop. Very hot brake fluid can even boil. Fade can start around <b>600–700°F</b>, depending on the pads. A rotor starts to glow <b>dull red</b> at about <b>900°F</b>, bright red around 1,200°F, and orange above about 1,500°F.' }
+        why: 'Every stop dumps more heat into the brakes, and there’s no time to cool. When pads and rotors get too hot, they can’t make as much friction: that’s <b>brake fade</b>. The pedal feels weak and the car takes longer to stop. Very hot brake fluid can even boil. <b>Pad fade</b>: the pedal stays firm, but the car won’t slow down well. <b>Fluid boil</b>: the pedal goes soft and sinks. Fade can start around <b>600–700°F</b>, depending on the pads. A rotor starts to glow <b>dull red</b> at about <b>900°F</b>, bright red around 1,200°F, and orange above about 1,500°F.' }
     ];
 
     box.innerHTML = '<div class="simbar"><div class="simstep" id="bhstep"></div><div class="simstats" id="bhstats"></div></div>' +
@@ -184,7 +184,7 @@
     function ruler() {
       var g = mk('g', {}, svg);
       mk('rect', { x: 0, y: 600, width: 1600, height: 170, fill: '#1b1e3a' }, g);
-      var t = mk('text', { x: 20, y: 762, class: 'brakeheat-sm' }, g); t.textContent = 'Stopping distance in feet, measured from where you hit the brake';
+      var t = mk('text', { x: 20, y: 762, class: 'brakeheat-sm' }, g); t.textContent = 'Braking distance in feet, measured from where you hit the brake';
       mk('line', { x1: RX0, y1: RY, x2: RX1, y2: RY, stroke: '#c9d0e6', 'stroke-width': 4 }, g);
       for (var f = 0; f <= MAXFT; f += 50) {
         var x = RX0 + f * PXFT; mk('line', { x1: x, y1: RY, x2: x, y2: RY + (f % 100 ? 12 : 22), stroke: '#c9d0e6', 'stroke-width': 3 }, g);
@@ -204,7 +204,7 @@
       mk('rect', { x: 0, y: 770, width: 1600, height: 230, fill: '#10122a' }, g);
       var a = mk('text', { x: 40, y: 820, class: 'brakeheat-sm' }, g); a.textContent = 'SPEED';
       st.spd = mk('text', { x: 40, y: 890, class: 'brakeheat-num' }, g);
-      var b = mk('text', { x: 360, y: 820, class: 'brakeheat-sm' }, g); b.textContent = 'STOPPING DISTANCE';
+      var b = mk('text', { x: 360, y: 820, class: 'brakeheat-sm' }, g); b.textContent = 'BRAKING DISTANCE';
       st.dist = mk('text', { x: 360, y: 890, class: 'brakeheat-num' }, g);
       var c = mk('text', { x: 760, y: 820, class: 'brakeheat-sm' }, g); c.textContent = 'ROTOR HEAT';
       mk('rect', { x: 760, y: 840, width: 420, height: 40, rx: 10, fill: '#22264a', stroke: '#3a3f7a', 'stroke-width': 3 }, g);
@@ -358,7 +358,7 @@
     }
     function table() {
       if (!st.runs.length) { logEl.innerHTML = ''; return; }
-      logEl.innerHTML = '<div class="brakeheat-card"><h4>Your test runs</h4><table class="brakeheat-tbl"><tr><th>Run</th><th>Speed</th><th>Load</th><th>Road</th><th>Stopping distance</th><th>Rotor after</th></tr>' +
+      logEl.innerHTML = '<div class="brakeheat-card"><h4>Your test runs</h4><table class="brakeheat-tbl"><tr><th>Run</th><th>Speed</th><th>Load</th><th>Road</th><th>Braking distance</th><th>Rotor after</th></tr>' +
         st.runs.map(function (r, i) { return '<tr><td><span style="color:' + r.col + '">■</span> ' + (i + 1) + '</td><td>' + r.speed + ' mph</td><td>' + r.load + '</td><td>' + r.road + '</td><td><b>' + r.dist + ' ft</b></td><td>' + r.T + '°F</td></tr>'; }).join('') + '</table></div>';
     }
 
@@ -462,7 +462,7 @@
       var pct = Math.round(st.score / 5 * 100);
       ui.setBest('sim:brakeheat', pct); if (!st.mistakes) ui.confetti();
       say('<b>🔥 Lab complete!</b> Mistakes: ' + st.mistakes + '.' +
-        '<div class="rightans"><b>What you found:</b> Brakes stop a car by turning kinetic energy into heat with friction. Kinetic energy = ½ × mass × speed², so double the speed = about 4 times the stopping distance and heat. More weight = more heat and a longer stop. Wet roads = less tire grip = longer stops. Too much heat = brake fade: use a lower gear on long hills and let hot brakes cool.</div>', st.mistakes ? '' : 'good');
+        '<div class="rightans"><b>What you found:</b> Brakes stop a car by turning kinetic energy into heat with friction. Kinetic energy = ½ × mass × speed², so double the speed = about 4 times the braking distance and heat (your reaction distance only doubles). More weight = more heat and a longer stop. Wet roads = less tire grip = longer stops. Too much heat = brake fade: use a lower gear on long hills and let hot brakes cool.</div>', st.mistakes ? '' : 'good');
       act.innerHTML = '<button class="btn primary" id="bhagain">Do it again</button>';
       nextOn([document.getElementById('bhagain')]);
       document.getElementById('bhagain').onclick = reset;

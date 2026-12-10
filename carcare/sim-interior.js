@@ -137,7 +137,7 @@ CC.simList.push({ id: 'interior', unit: 'detail', icon: '🧹', title: 'Interior
     revac: 'Vacuumed again. That’s why we go top to bottom: so you only vacuum once.',
     torn: 'The Tornador whipped cleaner deep into the fabric and broke the stains loose.',
     extract: 'The extractor shampooed the fabric and pulled the dirty water back out.',
-    surf: 'Hard surfaces wiped with interior cleaner and microfiber.',
+    surf: 'Hard surfaces wiped with interior cleaner and microfiber. Safety: never put shiny dressing on the pedals, steering wheel, or shifter. It makes them slippery.',
     glass: 'Windows clean. Glass was last, so no dust or overspray landed on it.',
     cover: 'All three are covered: the alternator, the fuse box and the air intake.',
     degrease: 'Degreaser on. It starts breaking down the grease.',
@@ -147,7 +147,7 @@ CC.simList.push({ id: 'interior', unit: 'detail', icon: '🧹', title: 'Interior
     uncover: 'Plastic off.',
     dress: 'Plastic and rubber dressed. They look new, and the dressing protects them from drying out and fading.'
   };
-  var R1 = 'Remove the trash and floor mats first. Work top to bottom: headliner and dash first. Vacuum the seats, then the carpet. Tornador to loosen stains, extractor to shampoo and pull the dirty water out. Interior cleaner and microfiber on hard surfaces. Glass last.';
+  var R1 = 'Remove the trash and floor mats first. Work top to bottom: headliner and dash first. Vacuum the seats, then the carpet. Tornador to loosen stains, extractor to shampoo and pull the dirty water out. Interior cleaner and microfiber on hard surfaces (no shiny dressing on the pedals, steering wheel, or shifter). Glass last. Put the driver’s floor mat back on its hooks, and never stack two mats: a loose mat can jam the gas pedal.';
   var R2 = 'The engine must be cool, not hot. Cover the electrical parts (alternator, fuse box, air intake) with plastic. Spray degreaser, agitate with brushes, rinse with LOW pressure. Dry it, take the plastic off, then dress the plastic and rubber.';
 
   CC.sims.interior = function (box, ui) {

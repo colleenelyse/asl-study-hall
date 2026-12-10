@@ -1,13 +1,13 @@
 /* asl.cool/carcare: "Fill the tires" simulator (2026-12-09).
    Hot tires moment (wait for cold), find the right number (door sticker, not the sidewall max, not a guess),
    then for each of the 4 tires + the spare: cap off, gauge on, read, add air (hold the chuck) or let air out
-   (hold the valve pin), re-check, cap on. Overfilling way past the max blows the tire out; driving away with
+   (hold the valve pin), re-check, cap on. Filling past the max shuts the air off with a warning (let air out with the pin); driving away with
    a low tire shows it heating up. Uses CC.simFx from sims.js. */
 (function () {
   window.CC = window.CC || {};
   CC.sims = CC.sims || {};
   CC.simList = CC.simList || [];
-  CC.simList.push({ id: 'air', unit: 'tires', icon: '🎈', title: 'Fill the tires', sub: 'Find the right number, check cold, fill and re-check. Overfill? 💥' });
+  CC.simList.push({ id: 'air', unit: 'tires', icon: '🎈', title: 'Fill the tires', sub: 'Find the right number, check cold, fill and re-check. Don’t go over the max!' });
 
   function addStyle() {
     if (document.getElementById('air-style')) return;
@@ -64,7 +64,7 @@
     function toSvg(ev) { var p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
     function say(html, kind, text) { fb.innerHTML = '<div class="msg ' + (kind || '') + '">' + html + '</div>' + ui.sayBtn(text || plain(html), 'Read'); }
     function showStep(msg) { stepEl.innerHTML = '<b>' + ui.esc(msg) + '</b> ' + ui.sayBtn(msg); showStats(); }
-    function showStats() { stats.innerHTML = '<span>Mistakes: ' + st.mistakes + '</span><span>💥 Blowouts: ' + st.blowouts + '</span>'; }
+    function showStats() { stats.innerHTML = '<span>Mistakes: ' + st.mistakes + '</span><span>⚠️ Over the max: ' + st.overs + '</span>'; }
     function buttons(list) {
       act.innerHTML = list.map(function (b, i) { return '<button class="btn' + (b[2] ? ' primary' : '') + '" id="airb' + i + '">' + b[0] + '</button>'; }).join('');
       list.forEach(function (b, i) { document.getElementById('airb' + i).onclick = b[1]; });
@@ -578,10 +578,10 @@
         var dt = Math.min(0.1, (now - last) / 1000); last = now;
         var t = st.cur; t.p = Math.max(0, t.p + rate * dt); t.fresh = false;
         hiss += dt; if (hiss > 0.13) { hiss = 0; F.noise(0.14, rate > 0 ? 0.1 : 0.07, rate > 0 ? 2600 : 6000); }
-        if (rate > 0 && t.p > t.max + 0.5 && !st.warnedMax) { st.warnedMax = true; say('<b>⚠️ Stop! That’s past the MAX printed on the tire (' + t.max + ' psi).</b> The tire is bulging. Let go of the chuck!', 'bad'); showStep('Too much air! Let go of the chuck now.'); }
+        if (rate > 0 && t.p > t.max + 0.5 && !st.warnedMax) { st.warnedMax = true; say('<b>⚠️ Stop! That’s past the MAX printed on the tire (' + t.max + ' psi).</b> Let go of the chuck!', 'bad'); showStep('Too much air! Let go of the chuck now.'); }
         if (rate > 0 && t.p > t.max + 1) { if (Math.floor(t.p) !== st.creak) { st.creak = Math.floor(t.p); F.tone(70 + rnd(0, 30), 0.25, 0.15, 'sawtooth'); } }
         updateTire();
-        if (rate > 0 && t.p >= t.burst) return blowout();
+        if (rate > 0 && t.p >= t.max + 3) return overMax();
         requestAnimationFrame(step);
       })(last);
     }
@@ -610,39 +610,17 @@
       st.valveHit.addEventListener('pointerup', up); st.valveHit.addEventListener('pointercancel', up);
     }
 
-    /* ---- BANG ---- */
-    function blowout() {
-      var t = st.cur; st.airOn = false; st.c.on = false; st.busy = true;
-      showStep('BANG! The tire blew out. Read why below.'); nextOn([]);
-      st.blowouts++; oops();
+    /* ---- over the max: the air shuts off with a clear warning (no fake burst number) ---- */
+    function overMax() {
+      var t = st.cur; st.airOn = false; st.c.on = false;
+      if (st.lever) st.lever.removeAttribute('transform');
+      st.overs++; oops();
       var wrap = svg.closest('.simwrap');
       if (wrap) { wrap.classList.remove('shake'); void wrap.offsetWidth; wrap.classList.add('shake'); }
-      var flash = document.createElement('div'); flash.className = 'simflash'; (wrap || document.body).appendChild(flash);
-      later(function () { flash.remove(); }, 700);
-      sfx.boom(); F.noise(0.3, 0.9, 8000);
-      /* tire collapses onto the rim */
-      setShape(120); st.stress.setAttribute('opacity', 0);
-      st.tireG.setAttribute('transform', 'translate(' + C.x + ',' + (C.y + 120) + ') scale(1)');
-      var fx = st.fx; svg.appendChild(fx);
-      var cx = C.x, cy = C.y + 100;
-      for (var i = 0; i < 34; i++) {
-        var a = rnd(0, Math.PI * 2), dist = rnd(220, 640), sz = rnd(14, 40);
-        var s = mk('polygon', { points: (cx - sz) + ',' + cy + ' ' + (cx + sz * 0.4) + ',' + (cy - sz * 0.7) + ' ' + (cx + sz) + ',' + (cy + sz * 0.3) + ' ' + (cx - sz * 0.2) + ',' + (cy + sz * 0.6), fill: i % 3 ? '#1c1c1f' : '#33333a' }, fx);
-        s.animate([{ transform: 'translate(0,0) rotate(0deg)', opacity: 1 }, { transform: 'translate(' + Math.cos(a) * dist + 'px,' + (Math.sin(a) * dist + 160) + 'px) rotate(' + rnd(-540, 540) + 'deg)', opacity: 0 }], { duration: rnd(700, 1300), easing: 'cubic-bezier(.15,.8,.3,1)', fill: 'forwards' });
-      }
-      for (var j = 0; j < 10; j++) {
-        var p = mk('circle', { cx: cx + rnd(-200, 200), cy: cy + rnd(-60, 120), r: rnd(40, 80), fill: j % 2 ? '#bdb6ae' : '#9e978f', opacity: 0 }, fx);
-        p.animate([{ transform: 'scale(.4)', opacity: 0 }, { opacity: 0.85, offset: 0.2 }, { transform: 'translate(' + rnd(-160, 160) + 'px,' + rnd(-300, -120) + 'px) scale(2.4)', opacity: 0 }], { duration: rnd(1800, 2800), delay: 80 + j * 60, easing: 'ease-out', fill: 'forwards' });
-      }
-      var tx = mk('text', { x: cx, y: C.y - 120, 'text-anchor': 'middle', class: 'boomtxt' }, fx); tx.textContent = 'BANG!';
-      tx.animate([{ transform: 'scale(.2) rotate(-12deg)', opacity: 0 }, { transform: 'scale(1.15) rotate(-6deg)', opacity: 1, offset: 0.4 }, { transform: 'scale(1) rotate(-6deg)', opacity: 1 }], { duration: 650, easing: 'cubic-bezier(.2,1.6,.4,1)', fill: 'forwards' });
-      animTo(placeChuck, st.c, CHOME);
-      later(function () {
-        fb.innerHTML = '<div class="msg bad boommsg"><b>💥 BANG! The tire blew out.</b> You kept filling way past <b>' + t.max + ' psi</b>, the MAX printed on the side of the tire. Too much air stretches the tire until it bursts, and a bursting tire throws rubber and air hard enough to badly hurt you. <div class="rightans">Add air in short bursts and re-check with the gauge each time. Stop at the door sticker number (' + t.target + ' psi for this tire). Never go over the max on the sidewall.</div></div>' +
-          ui.sayBtn('Bang! The tire blew out. You kept filling way past ' + t.max + ' psi, the max printed on the tire. Too much air can burst a tire and badly hurt you. Add air in short bursts, re-check with the gauge, and stop at the door sticker number: ' + t.target + ' psi for this tire.', 'Read why');
-        buttons([['Try again with a new tire', function () { st.busy = false; t.p = t.start; t.cap = true; t.read = null; t.fresh = false; t.done = false; tirePhase(t.id); }, true]]);
-        oneBtn('Read why, then tap Try again with a new tire.');
-      }, 1000);
+      F.tone(90, 0.4, 0.2, 'square');
+      try { st.chuck.dispatchEvent(new PointerEvent('pointerup')); } catch (e) { animTo(placeChuck, st.c, CHOME); }
+      say('<b>⚠️ Stop! The tire is over its MAX (' + t.max + ' psi).</b> The max on the sidewall is a safety limit, not a target. Over it, the ride is hard, the tire grips less, and the tire can be damaged. Way too much air can make a tire fail. <div class="rightans">Let air out: hold the valve pin until the gauge reads the door sticker number (' + t.target + ' psi). Then re-check with the gauge.</div>', 'bad');
+      showStep('Over the max! Hold the valve pin to let air out.');
     }
 
     /* ================= end ================= */
@@ -653,7 +631,7 @@
       showStep('Read your results, or tap Do it again.');
       var pct = Math.max(0, 100 - st.mistakes * 10);
       ui.setBest('sim:air', pct); if (!st.mistakes) ui.confetti();
-      say('<b>🎉 All five tires are set!</b> Mistakes: ' + st.mistakes + (st.blowouts ? ', blowouts: ' + st.blowouts : '') + '. <div class="rightans"><b>The steps:</b> check the tires cold. Use the number on the driver’s door sticker, not the max on the tire. Cap off, gauge on, read it. Add air in short bursts (or press the valve pin to let air out). Re-check with the gauge. Cap back on. Do all four tires and the spare.</div>', 'good');
+      say('<b>🎉 All five tires are set!</b> Mistakes: ' + st.mistakes + (st.overs ? ', times over the max: ' + st.overs : '') + '. <div class="rightans"><b>The steps:</b> check the tires cold. Use the number on the driver’s door sticker, not the max on the tire. Cap off, gauge on, read it. Add air in short bursts (or press the valve pin to let air out). Re-check with the gauge. Cap back on. Do all four tires and the spare.</div>', 'good');
       buttons([['Do it again', reset, true]]);
       nextOn(allBtns());
     }
@@ -661,14 +639,14 @@
     function reset() {
       ui.stopTalk(); clearTimers();
       if (st) { st.airOn = false; }
-      st = { phase: 'hot', mistakes: 0, blowouts: 0, know: {}, tires: {}, busy: false };
+      st = { phase: 'hot', mistakes: 0, overs: 0, know: {}, tires: {}, busy: false };
       /* starting pressures: two low, one high, one already right (shuffled); the spare is low */
       var plan = ['low', 'low2', 'high', 'ok'].sort(function () { return Math.random() - 0.5; });
       TDEF.forEach(function (d, i) {
         var target = STICK[d.kind], p;
         if (d.kind === 'spare') p = Math.round(rnd(41, 49));
         else p = { low: Math.round(rnd(22, 27)), low2: Math.round(rnd(27, 30)), high: target + Math.round(rnd(4, 6)), ok: target }[plan[i]];
-        st.tires[d.id] = { id: d.id, def: d, name: d.name, kind: d.kind, target: target, max: d.kind === 'spare' ? 60 : 44, burst: d.kind === 'spare' ? 74 : 58, p: p, start: p, cap: true, read: null, fresh: false, done: false };
+        st.tires[d.id] = { id: d.id, def: d, name: d.name, kind: d.kind, target: target, max: d.kind === 'spare' ? 60 : 44, p: p, start: p, cap: true, read: null, fresh: false, done: false };
       });
       svg.onpointerdown = null;
       fb.innerHTML = ''; act.innerHTML = '';

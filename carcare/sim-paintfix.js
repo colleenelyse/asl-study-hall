@@ -4,7 +4,7 @@
    water spots, bonded contamination, swirl marks, oxidation, a scratch in the clear coat, a scratch down to the primer.
    For each: do the test (bag test = drag a bag-covered hand; fingernail test = drag a fingernail across), pick the LEAST aggressive fix,
    then do it by dragging the tool over the panel. Polish and compound take a slice off the clear coat (the side view gets thinner and the
-   "Clear coat left" number drops); compound cuts about 3 times more. The DA polisher must keep moving in slow passes: held still it heats
+   "Clear coat left" number drops); compound cuts more. The DA polisher must keep moving in slow passes: held still it heats
    up and cuts too much clear coat in that spot (side view: a dip in the clear coat; panel: dull hazy spot; smoke + shake).
    A DA is the safer polisher; a rotary is the real burn-through risk (class notes).
    Then wax (adds a layer, removes nothing), and microfiber laundry (wash separately, no fabric softener, toss a dropped towel).
@@ -74,7 +74,7 @@
       res: 'Your nail glides right over them. The swirls are very shallow scratches in the top of the clear coat.',
       stages: [{ fix: 'polish', hint: 'The swirls are shallow, only in the clear coat. Pick the gentlest tool that cuts a tiny bit.', right: 'Polish with the DA polisher.', eff: 1, amount: 0.06 }],
       wrong: { wash: 'Washing cleans, but it can’t remove scratches. (Washing with a dirty mitt is what CAUSES swirls.)', clay: 'Clay lifts contamination. It doesn’t cut, so the swirls stay.',
-        compound: 'Compound would work, but it removes about 3 times more clear coat than polish. Least aggressive first.', shop: 'Your nail didn’t catch, so it’s only in the clear coat. You can fix it yourself.',
+        compound: 'Compound would work, but it removes more clear coat than polish. Least aggressive first.', shop: 'Your nail didn’t catch, so it’s most likely only in the clear coat. You can fix it yourself.',
         wax: 'Wax can hide swirls for a few washes, then they come back. Wax protects; it doesn’t correct.' },
       done: 'Swirls gone! Look at the side view: polish took a thin slice off the clear coat.' },
     { def: 'oxid', name: 'Dull, oxidized paint', test: 'bag',
@@ -87,21 +87,21 @@
       done: 'Shiny again! Polish cut off the dull top. Polish corrects; wax protects.' },
     { def: 'deep', name: 'Scratch in the clear coat', test: 'nail',
       intro: 'Problem 5 of 6: A thin scratch from a branch. Do the fingernail test.',
-      res: 'You can feel it a little, but your nail does NOT catch. It is still in the clear coat.',
+      res: 'You can feel it a little, but your nail does NOT catch. It is most likely still in the clear coat.',
       stages: [
         { fix: 'polish', hint: 'Your nail didn’t catch. Least aggressive first: which tool cuts the least?', right: 'Try polish first.', eff: 0.4, amount: 0.06 },
         { fix: 'compound', ask: 'Better, but you can still see the scratch. Polish wasn’t enough. What next?', hint: 'Polish helped but didn’t finish it. Step up ONE level.', right: 'Compound (heavy cut) with the DA polisher.', eff: 1, amount: 0.18, haze: true,
-          wrong: { polish: 'You already polished. It helped, but the scratch is still there. Step up one level.', shop: 'Your nail didn’t catch, so it’s still in the clear coat. Try one step stronger first.' } },
+          wrong: { polish: 'You already polished. It helped, but the scratch is still there. Step up one level.', shop: 'Your nail didn’t catch, so it’s probably still in the clear coat. Try one step stronger first.' } },
         { fix: 'polish', auto: true, ask: 'Scratch gone! But compound leaves a light haze. Finish with polish to bring the gloss back.', eff: 1, amount: 0.03, target: 'haze' }
       ],
       wrong: { wash: 'Washing can’t remove a scratch.', clay: 'Clay lifts bumps off the paint. It doesn’t cut, so the scratch stays.',
         compound: 'Least aggressive first. Try polish, and step up to compound only if polish isn’t enough. Every cut uses up clear coat.',
-        shop: 'Your nail didn’t catch, so it’s in the clear coat. You can try to fix it yourself.', wax: 'Wax might hide it for a week. It doesn’t remove anything.' },
+        shop: 'Your nail didn’t catch, so it’s probably in the clear coat. You can try to fix it yourself.', wax: 'Wax might hide it for a week. It doesn’t remove anything.' },
       done: 'Scratch gone. Look at the clear coat number: compound cut much more than polish. Clear coat doesn’t grow back, so a hood only takes so many corrections.' },
     { def: 'primer', name: 'Scratch down to the primer', test: 'nail',
       intro: 'Problem 6 of 6: A long scratch with gray in it. Do the fingernail test.',
       res: 'CATCH! Your nail snags in it. The scratch goes through the clear coat AND the color, down to the gray primer.',
-      stages: [{ fix: 'shop', hint: 'Your nail caught. That means it’s too deep to polish out. Paint is missing.', right: 'Touch-up paint for a small scratch, or a body shop.' }],
+      stages: [{ fix: 'shop', hint: 'Your nail caught. That usually means it’s too deep to polish out. Here, paint is missing.', right: 'Touch-up paint for a small scratch, or a body shop.' }],
       wrong: { wash: 'Washing can’t put paint back.', clay: 'Clay doesn’t fill anything. The paint is missing.', wax: 'Wax can’t fill a scratch your nail catches in. The paint is missing.' },
       cut: 'The compound thinned the clear coat all around, but the scratch is still there. Cutting only REMOVES paint; it can’t put color back.',
       done: 'Filled. Touch-up paint puts color back in a small scratch. A big or long one goes to a body shop to be repainted.' }
@@ -615,7 +615,7 @@
       var recap = [
         'Least aggressive first: wash, then clay, then polish, then compound, then touch-up paint or a body shop.',
         'Bag test: bumps you can feel mean clay bar with lube.',
-        'Fingernail test: if your nail catches, it is too deep to polish out. Touch-up paint or a body shop.',
+        'Fingernail test (a rule of thumb, not a guarantee): if your nail catches, it is usually too deep to polish out. Touch-up paint or a body shop.',
         'Compound cuts more clear coat than polish. This hood has ' + left + '% of its clear coat left, and it never grows back.',
         'Keep a DA polisher moving in slow, overlapping passes. Held in one spot, it gets hot and cuts too much clear coat, especially on edges and body lines. A rotary buffer is the real burn-through risk.',
         'Wax protects: it adds a layer and removes nothing. Polish corrects; wax protects.',

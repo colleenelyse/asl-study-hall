@@ -501,7 +501,7 @@
         if (k < 1) return requestAnimationFrame(step);
         label.textContent = '30 minutes later…';
         st.busy = false;
-        say('<b>30 minutes later:</b> the steam has stopped and the needle is back down. The engine is cool enough to look under the hood. Keep your hands away from the radiator cap.', 'good');
+        say('<b>30 minutes later:</b> the steam has stopped and the needle is back down. The engine is cool enough to look under the hood. Keep your hands away from the radiator cap. Before you open any cap, touch the overflow tank: it must be cool. On many cars it is under pressure too.', 'good');
         act.innerHTML = '<button class="btn primary oh-hood">🔓 Pull the hood release and open the hood</button>';
         act.querySelector('.oh-hood').onclick = function () { st.fx.innerHTML = ''; openHood(); };
         setStep('The engine has cooled. Tap Open the hood below the picture.', actBtns());
@@ -648,7 +648,7 @@
       st.jugs = {};
       ['coolant', 'washer'].forEach(function (k) { st.jugs[k] = makeJug(k); });
       setStep('Drag the 50/50 COOLANT jug onto the overflow tank.', [st.jugs.coolant.g]);
-      say('Coolant goes in the <b>overflow tank</b>, not the radiator cap. Use <b>50/50 coolant</b>: half antifreeze, half water, the type your owner’s manual lists.', '');
+      say('The overflow tank is cool to the touch now, so its cap is safe to open. (On many cars it is under pressure too, so never open it hot.) Coolant goes in the <b>overflow tank</b>, not the radiator cap. Use <b>50/50 coolant</b>: half antifreeze, half water, the type your owner’s manual lists.', '');
     }
     function makeJug(k) {
       var J = JUG[k], j = { k: k, x: J.home[0], y: J.home[1], rot: 0 };
@@ -774,8 +774,8 @@
       var cause = { hose: 'a split radiator hose (tow it)', belt: 'a broken serpentine belt (tow it)', fan: 'a cooling fan that never turned on' }[st.cause];
 
       fb.innerHTML += '<div class="msg good"><b>🎉 You got the car to safety!</b> Mistakes: ' + st.mistakes + '. Today’s problem: ' + cause + '.' +
-        '<div class="rightans"><b>If your engine overheats:</b><br>1. Turn the A/C <b>off</b>, the heat on full <b>hot</b>, and the fan on <b>high</b>.<br>2. Signal and pull <b>all the way off the road</b>. Hazards on. Engine off.<br>3. <b>Never</b> open a hot radiator cap, and never pour cold water on a hot engine. Wait about 30 minutes.<br>4. Open the hood. Check the coolant overflow tank. Look for leaks, a burst hose, a broken belt, or a fan that won’t run.<br>5. Add 50/50 coolant to the overflow tank, up to the MAX line, not over.<br>6. Leak or broken belt: call a tow. Not sure? Call a tow.</div></div>' +
-        ui.sayBtn('You got the car to safety! Mistakes: ' + st.mistakes + '. If your engine overheats: 1. Turn the A C off, the heat on full hot, and the fan on high. 2. Signal and pull all the way off the road. Hazards on. Engine off. 3. Never open a hot radiator cap, and never pour cold water on a hot engine. Wait about 30 minutes. 4. Open the hood. Check the coolant overflow tank. Look for leaks, a burst hose, a broken belt, or a fan that won’t run. 5. Add 50 50 coolant to the overflow tank, up to the MAX line, not over. 6. Leak or broken belt: call a tow. Not sure? Call a tow.', 'Read the recap');
+        '<div class="rightans"><b>If your engine overheats:</b><br>1. Turn the A/C <b>off</b>, the heat on full <b>hot</b>, and the fan on <b>high</b>.<br>2. Signal and pull <b>all the way off the road</b>. Hazards on. Engine off.<br>3. <b>Never</b> open a hot radiator cap, and never pour cold water on a hot engine. Wait at least 30 minutes, until the engine and the overflow tank are cool to the touch (many overflow tanks are under pressure too).<br>4. Open the hood. Check the coolant overflow tank. Look for leaks, a burst hose, a broken belt, or a fan that won’t run.<br>5. Add 50/50 coolant to the overflow tank, up to the MAX line, not over.<br>6. Leak or broken belt: call a tow. Not sure? Call a tow.</div></div>' +
+        ui.sayBtn('You got the car to safety! Mistakes: ' + st.mistakes + '. If your engine overheats: 1. Turn the A C off, the heat on full hot, and the fan on high. 2. Signal and pull all the way off the road. Hazards on. Engine off. 3. Never open a hot radiator cap, and never pour cold water on a hot engine. Wait at least 30 minutes, until the engine and the overflow tank are cool to the touch. Many overflow tanks are under pressure too. 4. Open the hood. Check the coolant overflow tank. Look for leaks, a burst hose, a broken belt, or a fan that won’t run. 5. Add 50 50 coolant to the overflow tank, up to the MAX line, not over. 6. Leak or broken belt: call a tow. Not sure? Call a tow.', 'Read the recap');
       act.innerHTML = '<button class="btn primary oh-again">Do it again</button>';
       act.querySelector('.oh-again').onclick = reset;
       setStep('Read the recap, or tap Do it again.', actBtns());

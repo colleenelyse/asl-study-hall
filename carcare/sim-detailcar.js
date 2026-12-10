@@ -583,7 +583,7 @@ CC.simList.push({ id: 'detailcar', unit: 'detail', icon: '✨', title: 'Detail t
       }
       if (t === 'clay' || t === 'lube') {
         if (!done('wash')) return ['Wash first.', 'Clay grabs any loose dirt on the paint and grinds it in. Clay only a clean car.', 'Order: wash, dry, clay, polish, wax.'];
-        return ['Dry it first.', 'Dry the car, then clay it, so you can see and feel what’s still stuck on.', 'Order: wash, dry, clay, polish, wax.'];
+        return ['Dry it first.', 'For your class: your teacher says dry the car, then clay it, so you can see and feel what’s still stuck on. On a real car: some detailers clay while the car is still wet, using clay lube.', 'Order: wash, dry, clay, polish, wax.'];
       }
       if (t === 'polisher') {
         if (!done('wash')) return ['Wash first!', 'Polishing a dirty car grinds the dirt into the paint and makes more scratches.', 'Order: wash, clay, polish, wax.'];

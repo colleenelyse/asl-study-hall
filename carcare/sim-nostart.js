@@ -553,7 +553,7 @@
         clue('key', 'Key: ' + SYM[sym][0].toLowerCase() + '.');
         var rule = noCrank(car) ?
           ['That’s a NO-CRANK' + (sym === 'slow' ? ' (too slow to start)' : '') + '.', 'The engine isn’t turning over (or barely is). That usually means the battery or its connections. Test the battery.'] :
-          ['It CRANKS fine.', 'So the battery and starter are doing their job. A car that cranks but won’t ' + (sym === 'dies' ? 'keep running' : 'start') + ' has a fuel or spark problem.'];
+          ['It CRANKS fine.', 'So the battery and starter are doing their job. A car that cranks but won’t ' + (sym === 'dies' ? 'keep running' : 'start') + ' usually has a fuel or spark problem.'];
         var cr = '';
         if (probesOk) {
           cr = ' <div class="rightans">While cranking, the meter dropped to <b>' + car.vc.toFixed(2) + ' V</b>. ' +
@@ -570,7 +570,7 @@
     function carStarted() {
       car.phase = 'done'; car.done = true; showStep();
       clue('end', 'It starts!');
-      var tip = { dead: 'Next: charge the battery fully and have it tested. A battery that keeps dying may be old, or the alternator may not be charging it.', weak: 'Next: charge it and have the battery tested. Weak batteries often fail on a cold morning.', corrode: 'Corrosion comes back. Check the posts at every oil change.', loose: 'Battery clamps should not move by hand. Check them when you check under the hood.', gas: 'Don’t let the tank run dry: it can pull dirt into the fuel system. Fill up at 1/4 tank.' }[car.kind] || '';
+      var tip = { dead: 'Next: charge the battery fully and have it tested. A battery that keeps dying may be old, or the alternator may not be charging it.', weak: 'Next: charge it and have the battery tested. Weak batteries often fail on a cold morning.', corrode: 'Corrosion comes back. Check the posts at every oil change.', loose: 'Battery clamps should not move by hand. Check them when you check under the hood.', gas: 'Don’t run the tank near empty. The fuel pump sits in the gas, and the gas keeps it cool, so running low can wear it out. And you can get stranded. Fill up at 1/4 tank.' }[car.kind] || '';
       good('Vroom! ' + car.who + '’s car starts.', tip);
       nextButton();
     }
@@ -592,7 +592,7 @@
     function answer(c) {
       return { dead: 'The fix: jump-start or charge the battery. The meter shows ' + c.v.toFixed(2) + ' V: dead.', weak: 'The fix: jump-start or charge the battery. It cranks slowly and reads low.',
         corrode: 'The fix: put on gloves and glasses, then drag the terminal brush onto the crusty post.', loose: 'The fix: drag the wrench onto the loose clamp and tighten it.',
-        gas: 'The fix: get gas. The gauge is on E.', mech: 'The fix: get it to a mechanic. It cranks fine and has gas, so it’s a fuel or spark problem.' }[c.kind];
+        gas: 'The fix: get gas. The gauge is on E.', mech: 'The fix: get it to a mechanic. It cranks fine and has gas, so it’s most likely a fuel or spark problem.' }[c.kind];
     }
     function hint(c) {
       var v = has('volts') ? c.v.toFixed(2) + ' V' : '';
@@ -624,7 +624,7 @@
         if (k === 'tow') {
           c.done = true; c.phase = 'done'; clue('fix', 'Fix: sent to a mechanic.'); showStep();
           if (!RM) L.front.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(500px,0)' }], { duration: 1400, easing: 'ease-in', fill: 'forwards' });
-          good('Right call.', 'It cranks at normal speed, so the battery and starter are fine. It ' + (c.sym === 'dies' ? 'starts and dies' : 'won’t start') + ' even with gas in the tank. That points to a fuel or spark problem (fuel pump, filter, spark plugs, ignition). A mechanic has the tools to test those.');
+          good('Right call.', 'It cranks at normal speed, so the battery and starter are fine. It ' + (c.sym === 'dies' ? 'starts and dies' : 'won’t start') + ' even with gas in the tank. That points to a fuel or spark problem (fuel pump, filter, spark plugs, ignition). Less often it is air, compression, or the anti-theft system. A mechanic has the tools to test those.');
           return nextButton();
         }
       } else if (k === 'jump') {
@@ -662,10 +662,10 @@
       cluesEl.innerHTML = '<b>Your cars</b><table class="nostart-tbl"><tr><th>Car</th><th>What it did</th><th>Why</th><th>Fix</th></tr>' + st.cars.map(function (c) {
         return '<tr><td>' + ui.esc(c.who) + '’s ' + ui.esc(c.ride) + '</td><td>' + SYM[c.sym][0] + '</td><td>' + CAUSE[c.kind] + '</td><td>' + { jump: 'Jump or charge', clean: 'Clean the terminal (gloves + glasses)', tighten: 'Tighten the clamp', gas: 'Get gas', tow: 'Mechanic' }[c.fix] + '</td></tr>';
       }).join('') + '</table>';
-      var rec = 'No crank (nothing, clicks, or slow) usually means the battery or its connections. Test with a meter: red on positive, black on negative. 12.6 volts is full, about 12.4 is OK, 12.2 or less is low, under 12 is dead. While cranking, a good battery stays above about 9.6 volts. Look for corrosion and wiggle the clamps. Cranks but won’t start means the battery is fine: look at fuel and spark. Never let a tool touch both posts.';
+      var rec = 'No crank (nothing, clicks, or slow) usually means the battery or its connections. Test with a meter: red on positive, black on negative. 12.6 volts is full, about 12.4 is OK, 12.2 or less is low, under 12 is dead. While cranking, a good battery stays above about 9.6 volts. Look for corrosion and wiggle the clamps. Cranks but won’t start means the battery is fine: usually fuel or spark, less often air, compression, or the anti-theft system. Never let a tool touch both posts.';
       say('<b>' + (st.mistakes ? '🔑 All ' + NCARS + ' cars handled.' : '🎉 Perfect! All ' + NCARS + ' cars, no mistakes.') + '</b> Mistakes: ' + st.mistakes + '. <div class="rightans"><b>Remember:</b> ' +
         '<b>No crank</b> (nothing, clicks, or slow) = usually the battery or its connections. Meter: red on +, black on −. 12.6 V = full, about 12.4 = OK, 12.2 or less = low, under 12 = dead. While cranking, a good battery stays above about 9.6 V. Look for corrosion, wiggle the clamps. ' +
-        '<b>Cranks but won’t start</b> = the battery is fine: look at fuel and spark. Never let a tool touch both posts.</div>', (st.mistakes ? 'All cars handled. ' : 'Perfect! No mistakes. ') + 'Mistakes: ' + st.mistakes + '. ' + rec, 'good');
+        '<b>Cranks but won’t start</b> = the battery is fine: usually fuel or spark (less often air, compression, or the anti-theft system). Never let a tool touch both posts.</div>', (st.mistakes ? 'All cars handled. ' : 'Perfect! No mistakes. ') + 'Mistakes: ' + st.mistakes + '. ' + rec, 'good');
       act.innerHTML = '<button class="btn primary" id="nsagain">Do it again</button>';
       document.getElementById('nsagain').onclick = start;
     }

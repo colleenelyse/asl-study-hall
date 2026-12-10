@@ -3,7 +3,7 @@
    (or tap a label, then the tire; or tap the tire, then pick a meaning).
    Part 2: How old is this tire? Find the DOT date, read it, work out the age, keep or replace (keeping an old tire = blowout).
    Part 3: Which tire fits? Read the door sticker, drag the matching tire from the rack onto the car (near-misses differ by one number).
-   Part 4: Fill it right: check cold, set the inflator to the door sticker, not the sidewall max (over max = burst).
+   Part 4: Fill it right: check cold, set the inflator to the door sticker, not the sidewall max (over the max = a clear warning, then let air out).
    Class facts (U7): P215/65R15 95H = P passenger, 215 mm width, 65 aspect %, R radial, 15 in rim, load index, speed rating;
    DOT last 4 digits = week + year; UTQG treadwear / traction AA-C / temperature A-C; M+S; fill to the door placard, cold. */
 (function () {
@@ -73,6 +73,7 @@
     function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
     function pad2(n) { return (n < 10 ? '0' : '') + n; }
     function f1(n) { return Math.round(n * 10) / 10; }
+    var AGE_RULE = '<b>For your class:</b> your teacher says watch out for tires over about 5 to 6 years old, even if the tread looks good. <b>On a real car:</b> NHTSA says some carmakers recommend replacing tires at 6 years, and tire makers such as Michelin say to have them inspected every year after 5 and replaced by 10.';
     function code(n) { var A = 'ABCDEFHJKLMNPRTUVWXY0123456789', s = ''; while (n--) s += A.charAt(ri(0, A.length - 1)); return s; }
     function plain(s) { return s.replace(/<[^>]+>/g, ' ').replace(/✓|✗|🎉|💥|⚠️|⚠/g, '').replace(/″/g, ' inch').replace(/\s+/g, ' ').trim(); }
     function say(html, kind, text) { fb.innerHTML = '<div class="msg ' + (kind || '') + '">' + html + '</div>' + ui.sayBtn(text || plain(html), 'Read'); }
@@ -456,7 +457,7 @@
         { t: '🔧 Replace it', fn: function () {
           if (old) { sfx.clip(); say('<b>✓ Right. Replace it.</b> Rubber dries out and cracks with age, even when the tread looks new. At about ' + A.age + ' years old, it is too old to trust.', 'good'); return ageDone(); }
           oops(); sfx.click();
-          stepMsg('Keep this tire, or replace it? Pick' + BELOW + '.'); say('<b>✗ That wastes money.</b> It is only about ' + A.age + (A.age === 1 ? ' year' : ' years') + ' old, and the tread is deep. <div class="rightans">Replace a tire when it is about <b>6 years or older</b>, or when the tread is down to <b>2/32″</b>.</div>', 'bad');
+          stepMsg('Keep this tire, or replace it? Pick' + BELOW + '.'); say('<b>✗ That wastes money.</b> It is only about ' + A.age + (A.age === 1 ? ' year' : ' years') + ' old, and the tread is deep. <div class="rightans">Replace a tire when the tread is down to <b>2/32″</b>, or when it gets old. ' + AGE_RULE + '</div>', 'bad');
         } }
       ], true);
       stepMsg('The tread looks great. Keep this tire, or replace it? Pick' + BELOW + '.');
@@ -474,8 +475,8 @@
       later(800, function () {
         sfx.boom(); F.explode(svg, st.fx, 800, 330, false); bangText('BLOWOUT!');
         later(900, function () {
-          fb.innerHTML = '<div class="msg bad boommsg"><b>💥 Blowout on the highway!</b> At about ' + A.age + ' years old, the rubber had dried out and cracked inside, even with deep tread. Old tires can come apart at highway speed. <div class="rightans">Replace tires that are about <b>6 years or older</b>, even if the tread looks good.</div></div>' +
-            ui.sayBtn('Blowout on the highway! At about ' + A.age + ' years old, the rubber had dried out and cracked inside, even with deep tread. Old tires can come apart at highway speed. Replace tires that are about 6 years or older, even if the tread looks good.', 'Read why');
+          fb.innerHTML = '<div class="msg bad boommsg"><b>💥 Blowout on the highway!</b> At about ' + A.age + ' years old, this tire’s rubber had dried out and cracked inside, even with deep tread. Not every old tire fails, but the risk goes up every year, and old tires can come apart at highway speed. <div class="rightans">' + AGE_RULE + '</div></div>' +
+            ui.sayBtn('Blowout on the highway! At about ' + A.age + ' years old, this tire’s rubber had dried out and cracked inside, even with deep tread. Not every old tire fails, but the risk goes up every year, and old tires can come apart at highway speed. ' + plain(AGE_RULE), 'Read why');
           buttons([{ t: 'Try again', primary: true, always: true, fn: function () { st.crackG.innerHTML = ''; st.fx.innerHTML = ''; st.busy = false; st.age.fresh = true; askKeep(); } }], true);
           stepMsg('Read why, then tap Try again' + BELOW + '.');
         });
@@ -757,24 +758,18 @@
       var from = F4.cur, to = F4.set;
       if (to !== from) F.noise(1.1, 0.12, to > from ? 3000 : 1800);
       stepMsg(to > from ? 'Filling. Watch the tire.' : to < from ? 'Letting air out. Watch the tire.' : 'Checking. Watch the gauge.');
-      var burst = to > F4.max + 3;
       tween(1200, function (e) {
-        var v = from + ((burst ? F4.max + 6 : to) - from) * e; showNeedle(v); drawFillTire(v);
+        var v = from + (to - from) * e; showNeedle(v); drawFillTire(v);
       }, function () {
-        if (burst) return pop();
-        F4.cur = to; judge();
+        F4.cur = to;
+        if (to > F4.max) return overMax();
+        judge();
       });
     }
-    function pop() {
-      var F4 = st.fill; oops(); sfx.boom();
-      F.explode(svg, st.fx, 810, 320, false); bangText('BANG!');
-      st.tireG.innerHTML = ''; showNeedle(0);
-      later(900, function () {
-        fb.innerHTML = '<div class="msg bad boommsg"><b>💥 The tire burst!</b> You went way past the sidewall maximum (' + F4.max + ' PSI). Too much air can blow a tire apart. <div class="rightans">Fill to the <b>door sticker</b>: <b>' + F4.door + ' PSI</b>. The sidewall number is only the most it can hold.</div></div>' +
-          ui.sayBtn('The tire burst! You went way past the sidewall maximum of ' + F4.max + ' PSI. Too much air can blow a tire apart. Fill to the door sticker: ' + F4.door + ' PSI. The sidewall number is only the most it can hold.', 'Read why');
-        buttons([{ t: 'Try again (new tire)', primary: true, always: true, fn: function () { st.fx.innerHTML = ''; F4.cur = ri(18, 23); showNeedle(F4.cur); drawFillTire(F4.cur); st.busy = false; startSet(); } }], true);
-        stepMsg('Read why, then tap Try again' + BELOW + '.');
-      });
+    function overMax() {
+      var F4 = st.fill; oops(); sfx.click(); st.busy = false;
+      say('<b>⚠️ Stop! ' + F4.cur + ' PSI is over the sidewall MAX (' + F4.max + ' PSI).</b> The max is a safety limit, not a target. Over it, the ride is hard, the tire grips less, and the tire can be damaged. Way too much air can make a tire fail. <div class="rightans">Let air out to the <b>door sticker</b>: <b>' + F4.door + ' PSI</b>. Use the − button, then Fill again.</div>', 'bad');
+      startSet();
     }
     function judge() {
       var F4 = st.fill, p = F4.cur;
@@ -800,7 +795,7 @@
       var pct = Math.max(0, 100 - st.mistakes * 8), t = st.tire;
       ui.setBest('sim:sidewall', pct); if (!st.mistakes) ui.confetti();
       var recap = 'Size code: P passenger, ' + t.w + ' = width in mm, ' + t.a + ' = aspect ratio (sidewall is ' + t.a + '% of the width), R = radial, ' + t.d + ' = rim size in inches, ' + t.li + ' = load index, ' + t.sr + ' = speed rating. ' +
-        'DOT date: the last 4 digits are the week and year it was made; replace tires about 6 years or older. ' +
+        'DOT date: the last 4 digits are the week and year it was made. Age: for your class, your teacher says watch out for tires over about 5 to 6 years; on a real car, NHTSA says some carmakers recommend 6 years, and Michelin says replace by 10. ' +
         'Fit: every number must match the door sticker. Air: check cold and fill to the door sticker, never the sidewall max.';
       fb.innerHTML = '<div class="msg ' + (st.mistakes ? 'bad' : 'good') + '"><b>' + (st.mistakes ? 'Finished!' : '🎉 Perfect run!') + '</b> You labeled a sidewall, dated a tire, picked the tire that fits, and filled it right. Mistakes: ' + st.mistakes + '. Score: ' + pct + '%.' +
         '<div class="rightans"><b>Remember:</b><br>' + ui.esc(recap) + '</div></div>' +

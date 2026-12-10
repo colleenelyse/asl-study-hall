@@ -43,7 +43,7 @@ CC.simList.push({ id: 'ppe', unit: 'safety', icon: '🥽', title: 'Dress for the
   var WHY_MISSING = {
     glasses: { all: 'Safety glasses are the most important PPE. You wear them the whole time you are in the shop.', grind: 'Hot metal bits fly off the wheel.', oil: 'Used oil can drip right into your eyes when you look up.', battery: 'Battery acid can splash. Wear safety glasses or splash goggles. Add a face shield and an apron when acid could splash, such as filling or cleaning a battery.', air: 'Rust and dirt fly off the wheel.', chem: 'Brake cleaner sprays back and mists.', wash: 'Soapy water splashes, and you are still in the shop.' },
     faceshield: { all: 'Glasses only cover your eyes. When you grind, a face shield goes over your glasses to stop sparks hitting your face.' },
-    earpro: { all: 'This tool is so loud you would have to raise your voice (about 90 decibels). Loud noise damages your hearing for good.' },
+    earpro: { all: 'This tool is so loud you would have to raise your voice. Your teacher says about 90 decibels; NIOSH (the U.S. job-safety research agency) recommends protection starting at 85. Loud noise damages your hearing for good.' },
     bumpcap: { all: 'Under a car on a lift it is easy to bang your head on hard metal parts. A bump cap protects your head.' },
     nitrile: { all: 'Nitrile gloves hold up to gas, oil and solvents.', oil: 'Used motor oil has harmful chemicals that soak into your skin.', battery: 'Battery acid (sulfuric acid) burns skin. Wear acid-resistant gloves (nitrile or rubber).', chem: 'Brake cleaner is a strong solvent that dries out and burns skin.' },
     hairtie: { all: 'Long hair can get grabbed by a spinning part and pull you in. Tie it back.' },

@@ -74,7 +74,7 @@
       handTighten: 'Start each lug nut by hand. Tap each stud.',
       lower: 'Lower the car: open the jack’s release valve slowly (hold the button) until the tire sits on the ground.',
       snug: 'Snug the nuts with the lug wrench in a STAR pattern. Tap them in order. (Just snug: the wheel is still in the air.)',
-      torque: 'Final tightening: the torque wrench is set to ' + MANUAL.torque + ' ft-lb (this car’s owner’s manual; your teacher’s shop uses 100). Tap the nuts in a STAR pattern until each one clicks.',
+      torque: 'Final tightening: the torque wrench is set to ' + MANUAL.torque + ' ft-lb. For your class: your teacher’s shop uses 100 ft-lb. On a real car: the owner’s manual gives the spec, and this car’s manual says ' + MANUAL.torque + '. Tap the nuts in a STAR pattern until each one clicks.',
       gauge: 'Check the spare’s air pressure. Drag the tire gauge onto the valve stem.',
       gaugeQ: 'Is the spare ready?',
       speed: 'Last question: how fast can you drive on this spare?',
@@ -782,7 +782,7 @@
           say('<b>✓ All snug, in a star pattern.</b> The wheel is pulled on evenly. Now lower the car so the tire holds the wheel still for the final tightening.', 'good');
           return setTimeout(function () { go('lower'); }, 700);
         }
-        say('<b>✓ Torqued to ' + MANUAL.torque + ' ft-lb in a star pattern!</b> The torque wrench clicks when it reaches the owner’s manual spec, so the nuts are tight but not stretched. Check them again after a few miles. Your teacher’s shop uses 100 ft-lb; always check the car’s owner’s manual (this car says ' + MANUAL.torque + ').', 'good');
+        say('<b>✓ Torqued to ' + MANUAL.torque + ' ft-lb in a star pattern!</b> The torque wrench clicks when it reaches the owner’s manual spec, so the nuts are tight but not stretched. Check them again after a few miles. <b>For your class:</b> your teacher’s shop uses 100 ft-lb. <b>On a real car:</b> the owner’s manual gives the spec, so always check it (this car says ' + MANUAL.torque + ').', 'good');
         setTimeout(function () { go('gauge'); gaugeG.style.display = ''; }, 700);
       });
     }

@@ -21,7 +21,7 @@ CC.simList.push({ id: 'shoprules', unit: 'safety', icon: '📋', title: 'Shop ru
     ['🚗 Drive in', 'Tell the teacher, pump the brake pedal, honk, then roll in slowly. One person in a car at a time. No horseplay.'],
     ['🔌 Cords', 'Grounded three-prong plug. Replace cut cords. Tape down cords in walkways.'],
     ['📦 Lifting', 'Bend your knees, keep your back straight, keep the load close, turn with your feet (don’t twist). Push heavy things instead of pulling.'],
-    ['💨 Air gun', 'Turn compressed air for cleaning down below 30 psi. Never point it at anyone.'],
+    ['💨 Air gun', 'Turn compressed air for cleaning down below 30 psi, and keep your safety glasses on. Never point it at anyone or at your skin.'],
     ['🚘 Hood', 'Prop the hood with its real prop rod or strut, not a stick or a friend.']
   ];
 

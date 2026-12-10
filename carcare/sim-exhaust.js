@@ -1,13 +1,14 @@
 /* asl.cool/carcare: Exhaust detective (2026-12-09).
    The back of a running car with an animated tailpipe. Each case has different smoke (or drips).
-   Investigate: tap the smoke to look, drag the nose to the tailpipe to sniff, drag a white rag into the tailpipe,
+   Investigate: tap the smoke to look, drag the nose toward the tailpipe to smell from a few steps back (CO warning), drag a white rag into the tailpipe
+   (engine off, pipe cool first),
    pull the oil dipstick, check the coolant tank, let it warm up. Then diagnose and decide (normal / fix soon / stop driving).
    Class facts (data1.js road unit): blue-gray = burning oil (worn rings or valve seals); thick white + sweet = coolant (often a
    blown head gasket); black = too much fuel (running rich); thin white wisps on a cold morning that go away = normal water vapor.
    Wrong "it's fine" calls play out: engine knocks and seizes, overheats with steam, or the catalytic converter glows. */
 (function () {
   window.CC = window.CC || {}; CC.sims = CC.sims || {}; CC.simList = CC.simList || [];
-  CC.simList.push({ id: 'exhaust', unit: 'road', icon: '💨', title: 'Exhaust detective', sub: 'What is that smoke telling you? Look, sniff, check the fluids, then decide.' });
+  CC.simList.push({ id: 'exhaust', unit: 'road', icon: '💨', title: 'Exhaust detective', sub: 'What is that smoke telling you? Look, smell from a safe distance, check the fluids, then decide.' });
 
   function css() {
     if (document.getElementById('exhaust-css')) return;
@@ -152,7 +153,7 @@
         mk('circle', { cx: 0, cy: 0, r: 52, fill: '#f2d0b0', stroke: '#8a5a3a', 'stroke-width': 4 }, g);
         mk('path', { d: 'M-6 -30 Q14 0 18 16 Q10 28 -6 24 Q-14 26 -18 18', fill: 'none', stroke: '#8a5a3a', 'stroke-width': 6, 'stroke-linecap': 'round' }, g);
         mk('circle', { cx: -4, cy: 20, r: 5, fill: '#8a5a3a' }, g); mk('circle', { cx: 10, cy: 20, r: 5, fill: '#8a5a3a' }, g);
-        var t = mk('text', { x: 0, y: 78, 'text-anchor': 'middle', class: 'exhaust-sm' }, g); t.textContent = 'Sniff';
+        var t = mk('text', { x: 0, y: 78, 'text-anchor': 'middle', class: 'exhaust-sm' }, g); t.textContent = 'Smell (step back)';
       });
       st.tools.rag = tool('rag', function (g) {
         mk('path', { d: 'M-50 -40 Q-20 -52 10 -42 T50 -40 L46 38 Q16 48 -14 38 T-50 40 Z', fill: '#ffffff', stroke: '#9aa0aa', 'stroke-width': 3 }, g);
@@ -166,7 +167,7 @@
       st.fx = mk('g', {}, svg);
     }
     function tool(k, draw) {
-      var g = mk('g', { class: 'exhaust-tool', tabindex: 0, role: 'button', 'aria-label': k === 'nose' ? 'Nose: drag to the tailpipe to sniff' : 'White rag: drag into the tailpipe' }, svg);
+      var g = mk('g', { class: 'exhaust-tool', tabindex: 0, role: 'button', 'aria-label': k === 'nose' ? 'Smell: drag toward the tailpipe. You stay a few steps back.' : 'White rag: drag into the tailpipe (the engine is shut off first)' }, svg);
       var inner = mk('g', {}, g); draw(inner);
       var t = { k: k, g: g, x: TRAY[k][0], y: TRAY[k][1] };
       place(t, t.x, t.y); dragTool(t);
@@ -199,11 +200,11 @@
     function useTool(t) {
       if (st.phase !== 'inv') return;
       var c = cs();
-      place(t, PIPE[0] - (t.k === 'nose' ? 80 : 0), PIPE[1] - (t.k === 'nose' ? 70 : 0));
-      if (t.k === 'nose') { F.noise(0.5, 0.08, 1200); bubble('Sniff… ' + c.sniff); clue('sniff', '👃 Smell: ' + c.sniff); later(function () { home(t); }, 1100); }
+      place(t, PIPE[0] - (t.k === 'nose' ? 260 : 0), PIPE[1] - (t.k === 'nose' ? 150 : 0));
+      if (t.k === 'nose') { F.noise(0.5, 0.08, 1200); bubble('From a few steps back: ' + c.sniff); clue('sniff', '👃 Smell: ' + c.sniff); say('<b>Safety:</b> never put your face near a tailpipe. Exhaust has <b>carbon monoxide (CO)</b>, which has no color and no smell, and it can kill. Notice the other smells from a few steps back, and only outdoors or with the shop exhaust hose on.', ''); later(function () { home(t); }, 1100); }
       else {
         sfx.click(); ragMark(c.rag);
-        bubble('You wipe the inside of the tailpipe. ' + c.ragText); clue('rag', '🧻 Rag: ' + c.ragText); later(function () { home(t); }, 1100);
+        bubble('Engine off, pipe cooled. You wipe inside the tailpipe. ' + c.ragText); say('<b>Safety:</b> a tailpipe gets hot enough to burn you. Shut the engine off and let the pipe cool before you wipe inside it.', ''); clue('rag', '🧻 Rag: ' + c.ragText); later(function () { home(t); }, 1100);
       }
     }
     function ragMark(kind) {

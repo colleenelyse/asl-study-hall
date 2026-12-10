@@ -258,10 +258,10 @@ CC.simList.push({ id: 'market', unit: 'usedcar', icon: '📈', title: 'Smart sho
 
     /* ================= 1. Price ladder ================= */
     var WORDS = {
-      invoice: { n: 'Invoice', c: '#4ab0f5', what: 'about what the dealer paid the maker for the car. It’s the floor: usually the lowest number.' },
+      invoice: { n: 'Invoice', c: '#4ab0f5', what: 'about what the dealer paid the maker for the car. Usually the lowest number. (Maker rebates and dealer incentives can sometimes push a price even lower.)' },
       fair: { n: 'Fair purchase price', c: '#3ecf8e', what: 'what people in your area actually pay, from guides like Kelley Blue Book or Edmunds. Aim for this.' },
       asking: { n: 'Asking price', c: '#f5c537', what: 'the seller’s first number. It’s a starting point, so you negotiate down toward the fair price.' },
-      msrp: { n: 'MSRP', c: '#f2668b', what: 'the Manufacturer’s Suggested Retail Price, the “sticker price.” The highest you’d expect to see.' }
+      msrp: { n: 'MSRP', c: '#f2668b', what: 'the Manufacturer’s Suggested Retail Price, the “sticker price.” Usually the highest number. (A very popular new model can sometimes sell for more.)' }
     };
     function stage1() {
       st.stage = 0; pills(); clearFb(); act.innerHTML = '';

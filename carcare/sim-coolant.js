@@ -707,7 +707,7 @@
       ui.setBest('sim:coolant', pct); if (!st.mistakes) ui.confetti();
       say('<b>🎉 Coolant lab complete!</b> Mistakes: ' + st.mistakes + (st.burns ? '. Steam burns: ' + st.burns : '') + '.' +
         '<div class="rightans"><b>Remember:</b><br>1. Coolant is mixed <b>50/50</b>: half concentrate (antifreeze), half <b>distilled</b> water. That protects to about −34°F. Plain water freezes at 32°F and cracks engines; straight concentrate cools worse. About 70% is the most.<br>' +
-        '2. Use the coolant type in the <b>owner’s manual</b>. Never mix types or colors (green = older standard, orange/pink = extended life).<br>' +
+        '2. Use the coolant type in the <b>owner’s manual</b>. Never mix types. <b>For your class:</b> your teacher says green = older standard and orange/pink = extended life. <b>On a real car:</b> colors vary by brand, so go by the owner’s manual and the jug’s label, not the color.<br>' +
         '3. Test with a coolant tester: 5 balls float = good, few balls = too weak. Rusty brown, oily, or sludgy coolant needs a flush or a mechanic.<br>' +
         '4. <b>Never open a hot radiator cap.</b> Wait until the engine is cold, open the overflow tank, and fill between MIN and MAX.<br>' +
         '5. Blue fluid = washer fluid. Red fluid = transmission fluid (or power steering).</div>', 'good');

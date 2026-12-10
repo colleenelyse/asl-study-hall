@@ -350,7 +350,7 @@
           o.to(o.hx, o.hy, 0, 400);
           gush(PLUG.x, PLUG.y + 12, OLD, 'SPLASH!');
         }, '💥 Oil all over the floor!',
-          'There was no drain pan under the plug. About 5 quarts of hot, dirty oil just hit the floor. Hot oil can burn you, and the floor is now slippery (a fall hazard). Used oil is hazardous waste: the EPA says it can’t go down a drain or into the ground, so all of it has to be soaked up with absorbent and disposed of the right way.',
+          'There was no drain pan under the plug. About 5 quarts of hot, dirty oil just hit the floor. Hot oil can burn you, and the floor is now slippery (a fall hazard). The EPA has strict rules for used oil: it must be recycled, and it can never go down a drain or into the ground. So all of it has to be soaked up with absorbent and disposed of the right way.',
           'Always put the drain pan under the plug <b>before</b> you loosen it.', function () { P.pan1(); });
         return true;
       });
@@ -565,7 +565,7 @@
           later(function () { splashDrops(FIL.x, FLOOR - 12, OLD, 16, 150); }, 250, true);
           later(function () { s.width(6); }, 1200, true);
         }, '💥 Oil on the floor!',
-          'The oil filter holds oil too. As soon as it came loose, that oil ran out, and the drain pan was still over by the drain plug. Now the floor is slippery, and that oil is hazardous waste to clean up.',
+          'The oil filter holds oil too. As soon as it came loose, that oil ran out, and the drain pan was still over by the drain plug. Now the floor is slippery, and all that oil has to be soaked up and recycled the right way.',
           'Move the drain pan under the <b>filter</b> before you loosen it.', function () { P.pan2(); });
         return true;
       });
@@ -720,7 +720,7 @@
       });
       function spin() {
         var hit = mk('circle', { cx: FIL.x, cy: FIL.y, r: 110, class: 'oc-spot' }, L.ui);
-        say('', 'Spin it on by hand.', 'Turn it clockwise until the gasket touches. Then turn about 3/4 of a turn more.');
+        say('', 'Spin it on by hand.', 'Turn it clockwise until the gasket touches. Then turn about 3/4 of a turn more (or what the filter’s box says).');
         var hint = turnHint(FIL.x, FIL.y, 140, false), touched = false, rs = {};
         var m = meter('Hand-tightening the filter', [[0, 0.5, '#4a5160', 'spinning on'], [0.5, 0.82, '#c9962a', 'gasket touching'], [0.82, 1, '#2fa86a', '+3/4 turn ✓']]);
         rotor(hit, FIL, function (d) {
@@ -880,7 +880,7 @@
               lbl(L.ui, 800, 70, 'Meanwhile, under the car…');
               gush(PLUG.x, PLUG.y + 12, NEW, 'SPLASH!');
             }, '💥 It poured right through!',
-              'The drain plug was never put back in. The new oil ran straight through the engine, out the drain hole, and onto the floor. That’s wasted oil, a slippery floor, and hazardous waste to clean up. If you had started the engine with no oil in it, it could be destroyed in seconds.',
+              'The drain plug was never put back in. The new oil ran straight through the engine, out the drain hole, and onto the floor. That’s wasted oil, a slippery floor, and a big mess that has to be soaked up and recycled the right way. If you had started the engine with no oil in it, it could be destroyed in seconds.',
               'Put the drain plug back in (with a new washer) right after the oil drains, before you do anything else.', function () { P.plug(); });
           }, 350);
           return false;

@@ -186,7 +186,7 @@ CC.simList.push({ id: 'carbuy', unit: 'usedcar', icon: '💵', title: 'Car buyin
     /* ================= 1. budget: which costs come out of savings? ================= */
     var CHIPS = [
       ['tax', 'Sales tax', true, 'Sales tax is a percent of the price, added at the end.'],
-      ['fees', 'Title & registration fees', true, 'The state charges to put the title in your name and register the car.'],
+      ['fees', 'Title & registration fees', true, 'The state charges to put the title in your name and register the car. (Buying from a dealer? Most also add a doc fee for the paperwork.)'],
       ['ins', 'First insurance payment', true, 'You can’t legally drive home without insurance.'],
       ['maint', 'First maintenance (oil change, wipers)', true, 'Every used car needs some care right away.'],
       ['rebate', 'A rebate from the maker', false, 'A rebate LOWERS the price, and used cars usually don’t get one.'],
@@ -461,7 +461,8 @@ CC.simList.push({ id: 'carbuy', unit: 'usedcar', icon: '💵', title: 'Car buyin
         ['price', 'Price: ' + money(st.paperPrice), !wrongPrice, wrongPrice ? 'That’s the ASKING price, not the ' + money(st.agreed) + ' you agreed on. Cross it out and fix it.' : 'It matches the price you agreed on.']
       ];
       if (c.seller.dealer) lines.push(['addon', 'Paint protection + nitrogen tires package: $599', false, 'You never asked for that. Dealers sneak in add-ons. Cross it out.']);
-      lines.push(['asis', 'Sold AS IS. No warranty. The buyer accepts the car in its present condition.', true, 'As is is normal for used cars. It means any problem after you buy is YOURS to pay. That’s why the inspection comes BEFORE you sign.']);
+      if (c.seller.dealer) lines.push(['asis', 'Buyers Guide: AS IS. No dealer warranty beyond what state law requires.', true, 'Dealers must post an FTC Buyers Guide on the window that says AS IS or lists a warranty. In Illinois, many used cars bought from a dealer still get a short powertrain warranty (15 days or 500 miles), even when sold as is. After that, most problems are yours to pay, so the inspection still comes BEFORE you sign.']);
+      else lines.push(['asis', 'Sold AS IS. No warranty. The buyer accepts the car in its present condition.', true, 'As is is normal for a private sale. It means any problem after you buy is YOURS to pay. That’s why the inspection comes BEFORE you sign.']);
       lines.push(['title', 'Seller signs the title over to the buyer today.', true, 'You need the signed title to register the car.']);
       st.lines = lines; st.marks = {}; st.kept = {};
       main.innerHTML = '<div class="carbuy-paper"><h4>BILL OF SALE</h4>' + lines.map(function (l) { return '<div class="carbuy-line" data-l="' + l[0] + '"><span>' + ui.esc(l[1]) + '</span><button data-ok="1">✓ OK</button><button data-ok="0">✗ Cross out</button></div>'; }).join('') + '</div>';

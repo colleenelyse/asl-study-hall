@@ -435,9 +435,9 @@
       { c: '#f4f1e4', name: 'clear', fresh: true, why: 'Clear fluid is new.' },
       { c: '#f1e7b6', name: 'pale yellow', fresh: true, why: 'Clear to light yellow is fresh brake fluid.' },
       { c: '#ecd889', name: 'light yellow', fresh: true, why: 'Light yellow is still fresh.' },
-      { c: '#9a6224', name: 'dark amber-brown', fresh: false, why: 'It has turned dark: it has soaked up water and dirt.' },
-      { c: '#5a3413', name: 'dark brown', fresh: false, why: 'Dark brown fluid is old. It has soaked up water, so it boils too easily.' },
-      { c: '#2a1a0d', name: 'almost black', fresh: false, why: 'Almost black: very old fluid, full of water and worn-out bits.' }
+      { c: '#9a6224', name: 'dark amber-brown', fresh: false, why: 'It has turned dark from heat and worn rubber bits. Fluid this old has almost surely soaked up water too.' },
+      { c: '#5a3413', name: 'dark brown', fresh: false, why: 'Dark brown fluid is old. Old fluid has soaked up water too, so it boils too easily.' },
+      { c: '#2a1a0d', name: 'almost black', fresh: false, why: 'Almost black: very old fluid, full of dirt and worn-out bits, and water too.' }
     ];
     function colorStation() {
       st.part = 2; st.phase = 'sort'; st.sorted = 0; fb.innerHTML = '';
@@ -483,7 +483,7 @@
           if (!bin) return place(hx, hy);
           if (bin.k !== s.fresh) {
             place(hx, hy);
-            return bad('<b>✗ Not ' + (bin.k ? 'fresh' : 'old') + '.</b> This one is ' + s.name + '. ' + s.why + '<div class="rightans">Fresh brake fluid is clear to light yellow. As it soaks up water and gets old, it turns dark. Dark fluid = flush and replace.</div>');
+            return bad('<b>✗ Not ' + (bin.k ? 'fresh' : 'old') + '.</b> This one is ' + s.name + '. ' + s.why + '<div class="rightans">Fresh brake fluid is clear to light yellow. As it gets old, heat and dirt turn it dark. Dark fluid = flush and replace. (Color is only a rough clue: clear fluid can still hold water. Shops use test strips or a moisture tester.)</div>');
           }
           g.done = true; sfx.clip();
           place(bin.x - 200 + bin.n * 200, 945); bin.n++;
@@ -495,14 +495,14 @@
     }
     function hygroQ() {
       st.phase = 'q';
-      setStep('Why does brake fluid get dark? Pick an answer below the picture.');
+      setStep('Why does old brake fluid need replacing? Pick an answer below the picture.');
       var opts = shuffle([
-        ['It soaks up water from the air (it’s hygroscopic), so its boiling point drops', 1, '<b>✓ Right: hygroscopic.</b> Glycol brake fluid (DOT 3, 4, 5.1) pulls water out of the air. Water lowers the boiling point, so hard braking can make vapor bubbles and a spongy pedal. That’s why it gets flushed and replaced on a schedule, and why bottles stay sealed.'],
+        ['It soaks up water from the air (it’s hygroscopic), so its boiling point drops', 1, '<b>✓ Right: hygroscopic.</b> Glycol brake fluid (DOT 3, 4, 5.1) pulls water out of the air. Water lowers the boiling point, so hard braking can make vapor bubbles and a spongy pedal. Water doesn’t change the color, so clear fluid can still be wet. That’s why it gets flushed and replaced on a schedule (many owner’s manuals say every 2–3 years), why shops test it with strips or a moisture tester, and why bottles stay sealed.'],
         ['It burns up a little every time you brake', 0, '<b>✗ No.</b> Brake fluid doesn’t burn. It just carries the pressure from the pedal to the wheels. It wears out because it soaks up water.'],
-        ['It turns into DOT 5 over time', 0, '<b>✗ No.</b> DOT 5 is a totally different fluid (silicone). Glycol fluid gets dark because it soaks up water and dirt.'],
-        ['Old fluid is fine; the color doesn’t matter', 0, '<b>✗ The color matters.</b> Dark fluid has soaked up water, so it boils too easily. Flush and replace it.']
+        ['It turns into DOT 5 over time', 0, '<b>✗ No.</b> DOT 5 is a totally different fluid (silicone). Glycol fluid wears out because it soaks up water.'],
+        ['Old fluid is fine as long as it looks clear', 0, '<b>✗ No.</b> Water doesn’t show. Old fluid has soaked up water, so it boils too easily, even if it looks clear. Replace it on schedule.']
       ]);
-      act.innerHTML = '<div class="bf-q">Why does brake fluid get dark and need replacing? ' + ui.sayBtn('Why does brake fluid get dark and need replacing? ' + opts.map(function (o) { return o[0]; }).join('. ') + '.', 'Read') + '</div><div class="bf-qb">' +
+      act.innerHTML = '<div class="bf-q">Why does old brake fluid need replacing? ' + ui.sayBtn('Why does old brake fluid need replacing? ' + opts.map(function (o) { return o[0]; }).join('. ') + '.', 'Read') + '</div><div class="bf-qb">' +
         opts.map(function (o, i) { return '<button class="choice" data-i="' + i + '"><span>' + ui.esc(o[0]) + '</span></button>'; }).join('') + '</div>';
       nextOn(act.querySelectorAll('.choice'));
       [].forEach.call(act.querySelectorAll('.choice'), function (b) {
@@ -521,7 +521,7 @@
       setStep('Read your results, or tap Do it again.');
       var pct = Math.max(0, 100 - st.mistakes * 10);
       ui.setBest('sim:brakefluid', pct); if (!st.mistakes) ui.confetti();
-      var html = '<b>🎉 Lab complete!</b> Mistakes: ' + st.mistakes + '.<div class="rightans"><b>Remember:</b> Wipe the cap, then open it. Use the DOT printed on the cap, from a new sealed bottle. DOT 3, 4 and 5.1 are glycol and mix (a higher one is usually OK if the manual allows). DOT 5 is silicone: never mix it with the others. Fill between MIN and MAX. Brake fluid eats paint: wipe spills right away. It soaks up water (hygroscopic), so dark fluid gets flushed and replaced.</div>' +
+      var html = '<b>🎉 Lab complete!</b> Mistakes: ' + st.mistakes + '.<div class="rightans"><b>Remember:</b> Wipe the cap, then open it. Use the DOT printed on the cap, from a new sealed bottle. DOT 3, 4 and 5.1 are glycol and mix (a higher one is usually OK if the manual allows). DOT 5 is silicone: never mix it with the others. Fill between MIN and MAX. Brake fluid eats paint: wipe spills right away. It soaks up water (hygroscopic), so dark fluid gets flushed and replaced. Color is only a rough clue: clear fluid can still hold water, so shops use test strips or a moisture tester, and many owner’s manuals say to replace it every 2–3 years.</div>' +
         '<div class="bf-ref"><img src="img/sim/brakefluid-comparison.png" alt="Three jars of brake fluid: clear new fluid, amber aging fluid, and dark brown old fluid"><span>Real samples: clear is new, amber is aging, dark brown is old and needs replacing.</span></div>';
       say(html, 'good');
       act.innerHTML = '<button class="btn primary" id="bfagain">Do it again</button>';
