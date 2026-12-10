@@ -67,7 +67,7 @@
     });
   }
   var CSS = '<style>.ho svg{width:100%;height:auto;display:block}.ho .fb{display:block}.ho .qbox{background:#1d2247;border-left:4px solid #a685f2;border-radius:8px;padding:10px;margin-top:10px;font-size:16px}.ho .qbox .choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.ho .sfb{margin-top:6px;font-size:15px}' +
-    '@media(max-width:560px){.ho svg text{font-size:19px}}.ho .heat{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;background:#161a3a;border-radius:10px;padding:10px}.ho .heat input{flex:1;min-width:180px;accent-color:#dc2626}.ho .heat b{font-size:20px;min-width:80px}' +
+    '@media(max-width:560px){.ho svg text{font-size:19px}}.ho .heat{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;background:#161a3a;border-radius:8px;padding:10px}.ho .heat input{flex:1;min-width:180px;accent-color:#dc2626}.ho .heat b{font-size:20px;min-width:80px}' +
     '.ho table.map{width:100%;border-collapse:collapse;margin-top:8px;font-size:14.5px}.ho table.map td,.ho table.map th{border:1px solid #2f3566;padding:6px;text-align:left}.ho table.map th{background:#252a55}</style>';
   C.LAB_HOLD = {
     id: 'holdlab', title: 'Hold On!', icon: '🤝', unit: [6], lab: true,

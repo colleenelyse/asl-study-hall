@@ -281,7 +281,7 @@
     if (pz == null || isNaN(pz)) { var f = lv.eqs.findIndex(function (e) { return C.stars(C.balId(lv.id, e)) === null; }); pz = f < 0 ? 0 : f; }
     pz = Math.max(0, Math.min(lv.eqs.length - 1, pz));
     var eq = lv.eqs[pz], id = C.balId(lv.id, eq);
-    stage.innerHTML = '<div class="card"><div class="levelhead"><a class="back" href="#/balance">← All types</a><h2>' + lv.icon + ' ' + lv.name + '</h2><span class="blurb">' + esc(lv.blurb) + '</span>' +
+    stage.innerHTML = '<div class="card"><div class="levelhead"><a class="back" href="#/balance">↩ All Types</a><h2>' + lv.icon + ' ' + lv.name + '</h2><span class="blurb">' + esc(lv.blurb) + '</span>' +
       '<div class="pdots">' + lv.eqs.map(function (e, i) { var s = C.stars(C.balId(lv.id, e)); return '<a class="pdot' + (s === null ? '' : s === 0 ? ' seen' : ' s' + s) + (i === pz ? ' on' : '') + '" href="#/balance/' + lv.id + '/' + i + '">' + (i + 1) + '</a>'; }).join('') + '</div></div>' +
       '<div class="modebar"><button class="mode" data-m="ex">👀 Watch an example</button><button class="mode" data-m="go">✏️ Practice</button></div><div id="bal"></div></div>' + helpCard();
     var last = pz === lv.eqs.length - 1, idx = C.BAL_LEVELS.indexOf(lv), nextLv = C.BAL_LEVELS[idx + 1], ex = C.BAL_EXAMPLES[lv.id];

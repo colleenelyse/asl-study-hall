@@ -4,6 +4,35 @@
 (function () {
   'use strict';
   var C = window.Chem = {};
+  /* 2026-12-10 audit 10 (her standards, section 15): one drawn icon per KIND of activity (kit/icons.js), not emoji */
+  C.actType = function (id) {
+    id = String(id || '');
+    if (id === 'ptable' || id === 'table') return 'table';
+    if (/^(elcards|labcards|ions|words|cards)/.test(id)) return 'cards';
+    if (/^detect/.test(id)) return 'game';
+    if (id === 'testday') return 'test';
+    if (/^(review|ureview|labreview|missed)/.test(id)) return 'review';
+    if (id === 'math' || id === 'glossary') return 'book';
+    if (id === 'labs') return 'lab';
+    var a = C.A && C.A[id]; if ((a && (a.lab || a.page)) || /lab$/.test(id)) return 'lab';
+    return 'practice';
+  };
+  C.ico = function (type, label) { return window.KICON ? window.KICON(type, label) : ''; };
+  /* page titles that still start with an emoji (labs, games, review pages): swap it for the type icon */
+  var EMO = /^\s*(?:\p{Extended_Pictographic}|[\u2600-\u27BF])(?:\uFE0F|\u200D(?:\p{Extended_Pictographic}|[\u2600-\u27BF])\uFE0F?)*\s*/u;
+  C.noEmo = function (s) { return String(s || '').replace(EMO, ''); };
+  var EMO_T = { '🧪': 'lab', '🃏': 'cards', '🎮': 'game', '🎯': 'review', '🔁': 'review', '📝': 'test', '📖': 'book', '🔎': 'game' };
+  C.iconHeads = function (root, id) {
+    (root || document).querySelectorAll('h2, .sem').forEach(function (h) {
+      if (h.querySelector('.k-ic')) return;
+      var n = h.firstChild; if (!n || n.nodeType !== 3) return;
+      var m = n.nodeValue.match(EMO); if (!m) return;
+      var e = m[0].trim(), type = h.tagName === 'H2' && (h.closest('.levelhead') || (h.previousElementSibling && h.previousElementSibling.classList.contains('back'))) ? C.actType(id) : EMO_T[e.replace(/️/g, '')];
+      if (!type || e === '⚡') return;
+      n.nodeValue = n.nodeValue.slice(m[0].length);
+      h.insertAdjacentHTML('afterbegin', C.ico(type) + ' ');
+    });
+  };
 
   /* ---------- small helpers ---------- */
   C.esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -321,7 +350,7 @@
     var l = C.missList(), id = g.k + '|' + g.fn + '|' + g.arg + '|' + g.seed;
     l = l.filter(function (x) { return x.id !== id; });
     var a = C[g.k] || {}, txt = plain(p.intro);
-    l.unshift({ id: id, g: g, t: (a.icon || '') + ' ' + (a.title || 'Problem'), u: a.unit ? a.unit[0] : null, x: txt.length > 110 ? txt.slice(0, 107) + '…' : txt, at: Date.now(), ok: 0, from: from || '' });
+    l.unshift({ id: id, g: g, t: a.title || 'Problem', u: a.unit ? a.unit[0] : null, x: txt.length > 110 ? txt.slice(0, 107) + '…' : txt, at: Date.now(), ok: 0, from: from || '' });
     C.missSave(l);
   };
   /* ---------- toast and confetti ---------- */
@@ -631,8 +660,8 @@
   C.activity = function (stage, a, mode) {
     var solved = 0, starsT = 0, rd = { n: 0, list: [] }, extra = null, back = a.back ? a.back[0] : '#/' + (a.unit ? 'unit/' + a.unit[0] : '');
     var backTxt = a.back ? a.back[1] : a.unit ? '↩ Return to Unit ' + a.unit[0] : '↩ All Units';
-    stage.innerHTML = '<div class="card"><div class="levelhead"><a class="back" href="' + back + '">' + backTxt + '</a><h2>' + a.icon + ' ' + a.title + '</h2><span class="blurb">' + a.blurb + '</span></div>' +
-      '<div class="modebar"><button class="mode" data-m="ex">👀 Watch an example</button><button class="mode" data-m="go">✏️ Practice</button><span class="sess" aria-live="polite"></span></div>' + (a.top || '') +
+    stage.innerHTML = '<div class="card"><div class="levelhead"><a class="back" href="' + back + '">' + backTxt + '</a><h2>' + C.ico(C.actType(a.id)) + ' ' + a.title + '</h2><span class="blurb">' + a.blurb + '</span></div>' +
+      '<div class="modebar"><button class="mode" data-m="ex">' + C.ico('example') + ' Watch an example</button><button class="mode" data-m="go">' + C.ico('practice') + ' Practice</button><span class="sess" aria-live="polite"></span></div>' + (a.top || '') +
       '<div class="probbox"></div></div>' + (a.ref || '');
     var box = stage.querySelector('.probbox'), sess = stage.querySelector('.sess'), curM = 'ex';
     if (a.mount) a.mount(stage);

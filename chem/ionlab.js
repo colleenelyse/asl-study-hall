@@ -49,7 +49,7 @@
     if (q) { var bx = cx + rOf(nR - 1) * 0.72 + 6, by = cy - rOf(nR - 1) * 0.72 - 6; h += '<circle cx="' + bx + '" cy="' + by + '" r="15" fill="' + (q > 0 ? RED : BLUE) + '" stroke="#fff" stroke-width="2"/><text x="' + bx + '" y="' + (by + 5) + '" text-anchor="middle" font-size="' + (Math.abs(q) > 1 ? 13 : 16) + '" font-weight="900" fill="#fff">' + C.chargeTxt(q) + '</text>'; }
     return { svg: h, outer: outerPos, r: rOf(nR - 1) };
   }
-  var CSS = '<style>.ilab svg{width:100%;height:auto;display:block;touch-action:none;user-select:none}.ilab .ibox{max-width:640px;margin:0 auto}.irow{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px;margin-top:8px}.irow>div{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center}.irow b{display:block;font-size:20px}.irow small{color:#a4aaca}' +
+  var CSS = '<style>.ilab svg{width:100%;height:auto;display:block;touch-action:none;user-select:none}.ilab .ibox{max-width:640px;margin:0 auto}.irow{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px;margin-top:8px}.irow>div{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center}.irow b{display:block;font-size:20px}.irow small{color:#a4aaca}' +
     '.istat{background:#1d2247;border-left:4px solid #a685f2;border-radius:8px;padding:8px 10px;font-size:15px;margin-top:8px;min-height:38px}.istat.good{border-color:#22c55e}.isel{font-size:16px;padding:6px 8px;border-radius:8px;background:var(--card2);color:inherit;border:1px solid var(--line)}</style>';
   var mode = 'one', zA = 11, eA = 11, zB = 17, eB = 17, pair = 0, moves = 0, raf = 0;
   C.LAB_ION = {

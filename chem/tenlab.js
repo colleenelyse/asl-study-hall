@@ -65,7 +65,7 @@
   var CSS = '<style>.tl .fb{display:block}.tl .qbox{background:#1d2247;border-left:4px solid #a685f2;border-radius:8px;padding:10px;margin-top:10px;font-size:16px}.tl .qbox .choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.tl .sfb{margin-top:6px;font-size:15px}' +
     '.tl .tlst{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 8px;justify-content:center;margin:10px 0;min-height:60px}.tl .tlp{display:flex;flex-direction:column;align-items:center;opacity:0;animation:tlin .5s forwards}.tl .tlx{align-self:center;font-weight:900;color:#f5c537;font-size:17px;opacity:0;animation:tlin .4s forwards}' +
     '.tl .tll{font-size:13px;font-weight:800;margin-top:3px;text-align:center}@keyframes tlin{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}' +
-    '.tl .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.tl .pc{background:#1d2247;border-radius:10px;padding:10px;text-align:center}.tl .pc b{font-size:22px;display:block}' +
+    '.tl .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.tl .pc{background:#1d2247;border-radius:8px;padding:10px;text-align:center}.tl .pc b{font-size:22px;display:block}' +
     '.tl table.map{width:100%;border-collapse:collapse;margin-top:8px;font-size:14.5px}.tl table.map td,.tl table.map th{border:1px solid #2f3566;padding:6px;text-align:left}.tl table.map th{background:#252a55}</style>';
   C.LAB_TEN = {
     id: 'tenlab', title: 'Times Ten', icon: '🔟', unit: [11], lab: true,

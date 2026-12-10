@@ -17,7 +17,7 @@
   function r1(v) { return Math.round(v * 10) / 10; }
   function sig(v) { var a = Math.abs(v); return a >= 100 ? String(Math.round(v)) : a >= 10 ? String(r1(v)) : String(Math.round(v * 1000) / 1000); }
   var CSS = '<style>.cbench #cbSvg{max-width:640px;margin:0 auto}.cbench svg{width:100%;height:auto;display:block;touch-action:none}.cset{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:10px 0}.cset label{font-weight:700;display:flex;justify-content:space-between}.cset input[type=range]{width:100%;accent-color:#a685f2;height:28px}' +
-    '.cblocks{display:flex;gap:6px;flex-wrap:wrap}.cread{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin-top:8px}.cread div{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:6px 8px;text-align:center}.cread b{display:block;font-size:19px}.cread small{color:#a4aaca}</style>';
+    '.cblocks{display:flex;gap:6px;flex-wrap:wrap}.cread{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin-top:8px}.cread div{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:6px 8px;text-align:center}.cread b{display:block;font-size:19px}.cread small{color:#a4aaca}</style>';
   var blocks = [], pick = 0, mm = 100, mw = 100, lid = true, Tw0 = 22, phase = 'ready', T = { m: 100, w: 22 }, t0 = 0, Tf = 0, hist = [], raf = 0, bx = 0, by = 0, drag = false;
   var BATH = [70, 175], CUP = [290, 182];
   function newBlocks() { blocks = C.shuffle(MET.slice()).slice(0, 4); }

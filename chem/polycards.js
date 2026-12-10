@@ -31,7 +31,7 @@
     '.ion-tap{color:var(--mute);font-size:14px;margin-top:14px}.ion-tip{color:var(--mute);font-size:15px;margin-top:12px;max-width:420px}.ion-btns{display:flex;gap:10px;justify-content:center;margin:16px 0 6px}' +
     '.ion-btns .btn{font-size:18px;padding:11px 20px;margin:0}.ion-no{border-color:#f2668b!important}.ion-yes{background:var(--green)!important;color:#08261a!important;border-color:var(--green)!important;font-weight:800}' +
     '.ion-bar{height:10px;border-radius:99px;background:var(--card2);overflow:hidden;max-width:520px;margin:10px auto 4px}.ion-bar i{display:block;height:100%;background:var(--green);transition:width .3s}.ion-count{text-align:center;color:var(--mute);font-size:14px}' +
-    '.ion-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;margin-top:8px}.ion-list div{background:var(--card2);border-radius:10px;padding:6px 10px;display:flex;justify-content:space-between;gap:8px}.ion-list b sub{font-size:.7em}.ion-list .k{opacity:.55}' +
+    '.ion-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;margin-top:8px}.ion-list div{background:var(--card2);border-radius:8px;padding:6px 10px;display:flex;justify-content:space-between;gap:8px}.ion-list b sub{font-size:.7em}.ion-list .k{opacity:.55}' +
     '@media (max-width:520px){.ion-card{height:220px}.ion-big{font-size:52px}.ion-big.nm{font-size:30px}}</style>';
   C.pageIons = function (stage) {
     var queue = [], cur = null, flipped = false;

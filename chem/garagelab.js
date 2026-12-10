@@ -63,7 +63,7 @@
   }
   var CSS = '<style>.pg .fb{display:block}.pg .qbox{background:#1d2247;border-left:4px solid #a685f2;border-radius:8px;padding:10px;margin-top:10px;font-size:16px}.pg .qbox .choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.pg .sfb{margin-top:6px;font-size:15px}' +
     '.pg .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center}@media(max-width:620px){.pg .grid2{grid-template-columns:1fr}}.pg .ctl{display:flex;gap:8px;justify-content:center;margin-top:6px}' +
-    '.pg table.mini{border-collapse:separate;border-spacing:3px;margin:8px auto}.pg table.mini th{font-size:12px;color:#a4aaca;padding:0 4px}.pg .cell{width:38px;height:38px;border-radius:7px;border:1px solid #3a3f6b;background:#252a55;color:#eef0fa;font-weight:800;font-size:14px;cursor:pointer;padding:0}.pg .cell.hit{background:#22c55e;color:#06210f}.pg .cell:disabled{cursor:default}.pg .note{font-size:13px;color:#9aa3d6;text-align:center}' +
+    '.pg table.mini{border-collapse:separate;border-spacing:3px;margin:8px auto}.pg table.mini th{font-size:12px;color:#a4aaca;padding:0 4px}.pg .cell{width:38px;height:38px;border-radius:8px;border:1px solid #3a3f6b;background:#252a55;color:#eef0fa;font-weight:800;font-size:14px;cursor:pointer;padding:0}.pg .cell.hit{background:#22c55e;color:#06210f}.pg .cell:disabled{cursor:default}.pg .note{font-size:13px;color:#9aa3d6;text-align:center}' +
     '.pg table.map{width:100%;border-collapse:collapse;margin-top:8px;font-size:14.5px}.pg table.map td,.pg table.map th{border:1px solid #2f3566;padding:6px;text-align:left}.pg table.map th{background:#252a55}</style>';
   C.LAB_GARAGE = {
     id: 'garagelab', title: 'Parking Garage', icon: '🅿️', unit: [4], lab: true,

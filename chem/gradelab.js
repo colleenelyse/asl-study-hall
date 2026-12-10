@@ -36,8 +36,8 @@
     return C.avgBeam(P.sym, list, avg, { col: IC });
   }
   var CSS = '<style>.gl .qbox{background:#1d2247;border-left:4px solid #a685f2;border-radius:8px;padding:10px;margin-top:10px;font-size:16px}.gl .qbox .choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.gl .sfb{margin-top:6px;font-size:15px}' +
-    '.gl .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.gl .pc{background:#1d2247;border-radius:10px;padding:10px;text-align:center;border-top:5px solid var(--c)}.gl .pc b{font-size:22px;display:block}.gl .pc small{font-size:14px;opacity:.85}' +
-    '.gl #glV{margin-top:8px;text-align:center}.gl .play{background:#161a3a;border-radius:10px;padding:10px;margin-top:10px}.gl .play input{width:100%}' +
+    '.gl .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.gl .pc{background:#1d2247;border-radius:8px;padding:10px;text-align:center;border-top:5px solid var(--c)}.gl .pc b{font-size:22px;display:block}.gl .pc small{font-size:14px;opacity:.85}' +
+    '.gl #glV{margin-top:8px;text-align:center}.gl .play{background:#161a3a;border-radius:8px;padding:10px;margin-top:10px}.gl .play input{width:100%}' +
     '.gl table.map{width:100%;border-collapse:collapse;margin-top:8px;font-size:14.5px}.gl table.map td,.gl table.map th{border:1px solid #2f3566;padding:6px;text-align:left}.gl table.map th{background:#252a55}</style>';
   C.LAB_GRADE = {
     id: 'gradelab', title: 'Your Grade Average', icon: '💯', unit: [3], lab: true,

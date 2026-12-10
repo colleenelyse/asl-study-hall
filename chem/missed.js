@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   var C = window.Chem;
-  var CSS = '<style>.msl{display:grid;gap:10px;margin-top:12px}.msi{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}' +
+  var CSS = '<style>.msl{display:grid;gap:10px;margin-top:12px}.msi{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}' +
     '.msi .mt{flex:1 1 260px;min-width:0}.msi .mt b{display:block;font-size:16px}.msi .mt small{display:block;color:var(--muted,#a4aaca);font-size:13.5px;margin-top:2px;overflow-wrap:anywhere}' +
     '.msi .pips{font-size:13px;color:var(--muted,#a4aaca);white-space:nowrap}.msi .pips i{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid #86efac;margin-left:3px;vertical-align:-2px}.msi .pips i.on{background:#86efac}' +
     '.mstop{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}.mstop .btn{font-size:16px;padding:12px 16px}.msempty{text-align:center;padding:26px 10px;color:var(--muted,#a4aaca)}.msempty b{display:block;font-size:20px;color:var(--ink,#eef0fa);margin-bottom:6px}' +
@@ -19,7 +19,7 @@
     else {
       h += '<div class="mstop"><a class="btn primary" href="#/missed/go">🔁 Practice them all (' + l.length + ')</a></div><div class="msl">';
       l.forEach(function (x, i) {
-        h += '<div class="msi"><div class="mt"><b>' + C.esc(x.t) + (x.u ? ' <span style="font-weight:600;font-size:13px;opacity:.8">· Unit ' + x.u + '</span>' : '') + '</b><small>' + C.esc(x.x || '') + '</small><small>Missed ' + ago(x.at) + (x.from === 'testday' ? ' on Test Day' : '') + '</small></div>' +
+        h += '<div class="msi"><div class="mt"><b>' + C.ico(C.actType(x.id)) + ' ' + C.esc(C.noEmo(x.t)) + (x.u ? ' <span style="font-weight:600;font-size:13px;opacity:.8">· Unit ' + x.u + '</span>' : '') + '</b><small>' + C.esc(x.x || '') + '</small><small>Missed ' + ago(x.at) + (x.from === 'testday' ? ' on Test Day' : '') + '</small></div>' +
           pips(x.ok) + '<a class="btn" href="#/missed/go/' + i + '">' + (x.ok ? 'Try one like it →' : 'Try it again →') + '</a></div>';
       });
       h += '</div><div class="mstop"><button class="btn small" id="msClear">🗑️ Clear my list</button></div>';
@@ -43,7 +43,7 @@
       if (!x) { qi++; if (qi >= queue.length) return list(stage); return run(); }
       var like = x.ok > 0, p = C.replay(x.g, like);
       if (!p) { qi++; return run(); }
-      head.innerHTML = '<span class="tag">' + (qi + 1) + ' of ' + queue.length + '</span><span class="tag">' + C.esc(x.t) + '</span><span class="tag">' + (like ? 'One like it' : 'The same problem') + '</span>' + pips(x.ok);
+      head.innerHTML = '<span class="tag">' + (qi + 1) + ' of ' + queue.length + '</span><span class="tag">' + C.esc(C.noEmo(x.t)) + '</span><span class="tag">' + (like ? 'One like it' : 'The same problem') + '</span>' + pips(x.ok);
       var clean = true, last = qi === queue.length - 1;
       C.flow(box, p, {
         onMiss: function () { clean = false; },

@@ -81,7 +81,7 @@
         A.innerHTML = '<div style="text-align:center"><b style="font-size:20px">' + e.n + ' (' + e.s + ')</b><div style="color:#a4aaca;font-size:13px">period ' + e.per + ' → ' + e.per + ' ring' + (e.per > 1 ? 's' : '') + ' · group ' + e.g + ' · ' + e.z + ' protons</div></div>' +
           '<svg viewBox="0 0 200 200" style="max-width:240px;margin:0 auto" role="img" aria-label="' + e.n + ' drawn to its real size">' + h + '</svg>' +
           '<div style="text-align:center;font-weight:800">' + t.icon + ' ' + t.n + ': <span style="font-size:20px">' + fmt(tr, v) + '</span> ' + (v == null ? '<small>(noble gases don’t share electrons)</small>' : t.unit) + '</div>' +
-          '<div style="height:12px;background:var(--card2);border-radius:6px;margin:6px 4px;overflow:hidden"><div style="height:100%;width:' + (Math.max(0, Math.min(1, f)) * 100).toFixed(0) + '%;background:' + heat(f) + ';transition:width .25s"></div></div>' +
+          '<div style="height:12px;background:var(--card2);border-radius:8px;margin:6px 4px;overflow:hidden"><div style="height:100%;width:' + (Math.max(0, Math.min(1, f)) * 100).toFixed(0) + '%;background:' + heat(f) + ';transition:width .25s"></div></div>' +
           '<div style="text-align:center;font-size:12px;color:#a4aaca">The atom is drawn to its real size' + (tr === 'en' ? '; pink arrows = pull on shared electrons' : tr === 'ie' ? '; the yellow arrow = pulling an electron off' : '') + '.</div>';
       }
       function graph() {

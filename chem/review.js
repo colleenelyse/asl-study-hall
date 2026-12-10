@@ -42,7 +42,7 @@
   var COL = { new: ['#3a4170', '#a4aaca', 'Not tried yet'], red: ['#7f1d1d', '#fca5a5', 'Needs practice'], yellow: ['#713f12', '#fde68a', 'Getting there'], green: ['#14532d', '#86efac', 'Got it'] };
   var DOT = { new: '⚪', red: '🔴', yellow: '🟡', green: '🟢' };
   var WT = { new: 3, red: 4, yellow: 2, green: 1 };
-  var CSS = '<style>.frmap{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:12px}.frunit{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px 12px}.frunit h3{margin:0 0 8px;font-size:16px}.frunit h3 a{color:inherit;text-decoration:none}.frunit .frbar{height:8px;border-radius:99px;background:#262c55;overflow:hidden;display:flex;margin:-2px 0 10px}.frunit .frbar i{display:block;height:100%}' +
+  var CSS = '<style>.frmap{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:12px}.frunit{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.frunit h3{margin:0 0 8px;font-size:16px}.frunit h3 a{color:inherit;text-decoration:none}.frunit .frbar{height:8px;border-radius:99px;background:#262c55;overflow:hidden;display:flex;margin:-2px 0 10px}.frunit .frbar i{display:block;height:100%}' +
     '.frchips{display:flex;flex-wrap:wrap;gap:6px}.frchip{display:inline-flex;gap:5px;align-items:center;border:1px solid;border-radius:999px;padding:5px 10px;font-size:13.5px;text-decoration:none;font-weight:600}.frchip:hover{filter:brightness(1.2)}.sr{position:absolute;left:-9999px}' +
     '.frbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.frbtns .btn{font-size:16px;padding:12px 16px;text-decoration:none;display:inline-flex;gap:8px;align-items:center}.frleg{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--muted,#a4aaca);margin-top:10px}.skilltag{display:inline-block;font-size:12.5px;font-weight:800;letter-spacing:.02em;color:#c4b5fd;background:#2a2457;border-radius:999px;padding:3px 10px;margin-bottom:6px}' +
     '.umap{margin-top:14px}.umap .frbtns{margin-top:10px}.umap .frbtns .btn{font-size:15px;padding:10px 14px}</style>';
@@ -88,12 +88,12 @@
     };
     R.missedBtn = function (u) {
       var nw = R.weak(u).length, href = '#/' + cfg.route + '/go/missed' + (u ? '/' + u : '');
-      return nw ? '<a class="btn good" href="' + href + '">🔁 Practice the ones I missed (' + nw + ')</a>' : '<span class="btn" style="opacity:.55;cursor:default" title="Nothing missed yet">🔁 Practice the ones I missed (0)</span>';
+      return nw ? '<a class="btn good" href="' + href + '">' + C.ico('review') + ' Practice the ones I missed (' + nw + ')</a>' : '<span class="btn" style="opacity:.55;cursor:default" title="Nothing missed yet">' + C.ico('review') + ' Practice the ones I missed (0)</span>';
     };
     R.mapPage = function (stage) {
       var all = R.list(), cnt = { new: 0, red: 0, yellow: 0, green: 0 }; all.forEach(function (s) { cnt[R.level(s[1])]++; });
-      var h = CSS + '<div class="card"><div class="levelhead"><a class="back" href="#/">↩ All Units</a><h2>' + cfg.icon + ' ' + cfg.title + '</h2><span class="blurb">' + all.length + ' skills from Units ' + cfg.units[0] + '–' + cfg.units[cfg.units.length - 1] + '. Every problem you finish, here or anywhere on the site, colors in your map, so you can see what to study next.' + (C.track() === 'prep' ? ' (Chem Prep: the ⚡ Accel skills are hidden.)' : '') + '</span></div>' +
-        '<div class="frbtns"><a class="btn primary" href="#/' + cfg.route + '/go/mix">' + cfg.icon + ' Mixed review</a>' + R.missedBtn() + '</div>' +
+      var h = CSS + '<div class="card"><div class="levelhead"><a class="back" href="#/">↩ All Units</a><h2>' + C.ico('review') + ' ' + cfg.title + '</h2><span class="blurb">' + all.length + ' skills from Units ' + cfg.units[0] + '–' + cfg.units[cfg.units.length - 1] + '. Every problem you finish, here or anywhere on the site, colors in your map, so you can see what to study next.' + (C.track() === 'prep' ? ' (Chem Prep: the ⚡ Accel skills are hidden.)' : '') + '</span></div>' +
+        '<div class="frbtns"><a class="btn primary" href="#/' + cfg.route + '/go/mix">' + C.ico('review') + ' Mixed review</a>' + R.missedBtn() + '</div>' +
         '<div class="frleg">' + ['green', 'yellow', 'red', 'new'].map(function (l) { return '<span>' + DOT[l] + ' ' + COL[l][2] + ': <b>' + cnt[l] + '</b></span>'; }).join('') + '</div><div class="frmap">';
       cfg.units.forEach(function (u) {
         var list = R.list(u); if (!list.length) return;
@@ -108,8 +108,8 @@
     /* the small map at the top of a unit page */
     R.unitMap = function (u) {
       var list = R.list(u); if (!list.length) return '';
-      return CSS + '<div class="card umap"><div class="frunit" style="background:none;border:0;padding:0"><h3>🗺️ My Unit ' + u + ' map</h3>' + R.bar(list) + '<div class="frchips">' + list.map(R.chip).join('') + '</div></div>' +
-        '<div class="frbtns"><a class="btn primary" href="#/' + cfg.route + '/go/mix/' + u + '">🎯 Unit ' + u + ' Review</a>' + R.missedBtn(u) + '</div>' +
+      return CSS + '<div class="card umap"><div class="frunit" style="background:none;border:0;padding:0"><h3>' + C.ico('path') + ' My Unit ' + u + ' map</h3>' + R.bar(list) + '<div class="frchips">' + list.map(R.chip).join('') + '</div></div>' +
+        '<div class="frbtns"><a class="btn primary" href="#/' + cfg.route + '/go/mix/' + u + '">' + C.ico('review') + ' Unit ' + u + ' Review</a>' + R.missedBtn(u) + '</div>' +
         '<p class="labnote" style="margin:8px 0 0">Every problem you finish in this unit colors your map. Tap a skill to practice just that one.</p></div>';
     };
     R.practice = function (stage, how, sid, u) {

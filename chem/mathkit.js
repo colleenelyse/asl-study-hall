@@ -17,11 +17,11 @@
   /* shared look (injected once, so the drills look right inside Test Day and My Missed Questions too) */
   if (!document.getElementById('mkCss')) {
     var st = document.createElement('style'); st.id = 'mkCss';
-    st.textContent = '.mk-key{display:inline-block;min-width:30px;padding:3px 8px;margin:0 2px;border-radius:7px;background:#2a2f57;border:1px solid #5b628f;box-shadow:0 2px 0 #14162b;font-weight:800;font-family:system-ui,sans-serif;text-align:center}' +
+    st.textContent = '.mk-key{display:inline-block;min-width:30px;padding:3px 8px;margin:0 2px;border-radius:8px;background:#2a2f57;border:1px solid #5b628f;box-shadow:0 2px 0 #14162b;font-weight:800;font-family:system-ui,sans-serif;text-align:center}' +
       '.mk-frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 4px;line-height:1.15}.mk-frac span:first-child{border-bottom:2px solid currentColor;padding:0 4px}.mk-frac span:last-child{padding:0 4px}' +
       '.mk-chain{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:20px;justify-content:center;margin:8px 0}.mk-chain s{text-decoration-color:#f2668b;text-decoration-thickness:3px}' +
-      '.mk-dig{display:inline-flex;gap:3px;flex-wrap:wrap;justify-content:center;margin:6px 0}.mk-dig b{min-width:24px;padding:4px 3px;border-radius:7px;text-align:center;font-size:22px}.mk-dig b.y{background:#14532d;color:#86efac}.mk-dig b.n{background:#2a2f57;color:#7c83ad}.mk-dig b.pt{min-width:8px;padding:4px 0;background:none;color:#eef0fa}' +
-      '.mk-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:12px}.mk-tile{display:flex;gap:12px;align-items:flex-start;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-decoration:none;color:inherit}.mk-tile:hover{filter:brightness(1.15)}.mk-tile .i{font-size:30px}.mk-tile b{display:block;font-size:17px}.mk-tile small{display:block;color:var(--mute,#a4aaca);margin-top:3px;font-size:13.5px}' +
+      '.mk-dig{display:inline-flex;gap:3px;flex-wrap:wrap;justify-content:center;margin:6px 0}.mk-dig b{min-width:24px;padding:4px 3px;border-radius:8px;text-align:center;font-size:22px}.mk-dig b.y{background:#14532d;color:#86efac}.mk-dig b.n{background:#2a2f57;color:#7c83ad}.mk-dig b.pt{min-width:8px;padding:4px 0;background:none;color:#eef0fa}' +
+      '.mk-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:12px}.mk-tile{display:flex;gap:12px;align-items:flex-start;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-decoration:none;color:inherit}.mk-tile:hover{filter:brightness(1.15)}.mk-tile .i{font-size:30px}.mk-tile b{display:block;font-size:17px}.mk-tile small{display:block;color:var(--mute,#a4aaca);margin-top:3px;font-size:13.5px}' +
       '.mathhelp{display:block;margin-top:6px;font-size:14px}';
     document.head.appendChild(st);
   }
@@ -98,7 +98,7 @@
   function sciCalc() {
     if (Math.random() < 0.4) {
       var m = (ri(11, 98) / 10).toFixed(1), e = Math.random() < 0.5 ? ri(3, 24) : -ri(2, 12);
-      return { intro: '<p class="given-line">Your calculator screen shows:</p><p class="big center"><b style="font-family:ui-monospace,monospace;background:#c7d2a5;color:#1f2a10;padding:4px 12px;border-radius:6px">' + m + 'E' + e + '</b></p>',
+      return { intro: '<p class="given-line">Your calculator screen shows:</p><p class="big center"><b style="font-family:ui-monospace,monospace;background:#c7d2a5;color:#1f2a10;padding:4px 12px;border-radius:8px">' + m + 'E' + e + '</b></p>',
         steps: [{ type: 'choice', label: 'It means:', q: 'What number is that?', cols: 2,
           opts: C.opts(sci(m, e), [{ h: m + ' − ' + Math.abs(e), fb: 'The E is not minus. It means “× 10 to the…”.' }, { h: m + sup(e), fb: 'It isn’t a power of ' + m + '. E means × 10 to the power.' }, { h: sci(m, -e), fb: 'Keep the same sign as the screen.' }]),
           hint: 'E (or ᴇ) on a calculator means “× 10 to the power of”.', why: m + 'E' + e + ' = <b>' + sci(m, e) + '</b>' }],

@@ -53,7 +53,7 @@
       (fam() ? 'strength meter' : 'concentration') + ': <b>' + nf(+s.toFixed(3)) + ' ' + unitS(+s.toFixed(3)) + '</b> · goal ' + sStr(p.s2) + (ok ? ' ✅' : s > p.s2 ? ' (too strong)' : ' (too weak)') + '</div></div>';
   }
   var CSS = '<style>.lm .fb{display:block}.lm .qbox{background:#1d2247;border-left:4px solid #a685f2;border-radius:8px;padding:10px;margin-top:10px;font-size:16px}.lm .qbox .choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.lm .sfb{margin-top:6px;font-size:15px}' +
-    '.lm .ctl{display:flex;gap:6px;align-items:center;justify-content:center;margin-top:6px;flex-wrap:wrap}.lm .mt{max-width:460px;margin:8px auto 0}.lm .mtb{position:relative;height:18px;background:#252a55;border-radius:9px;overflow:hidden}.lm .mtf{height:100%;transition:width .3s}' +
+    '.lm .ctl{display:flex;gap:6px;align-items:center;justify-content:center;margin-top:6px;flex-wrap:wrap}.lm .mt{max-width:460px;margin:8px auto 0}.lm .mtb{position:relative;height:18px;background:#252a55;border-radius:8px;overflow:hidden}.lm .mtf{height:100%;transition:width .3s}' +
     '.lm .mtt{position:absolute;top:-2px;bottom:-2px;width:3px;background:#f5c537}.lm .mtl{text-align:center;font-size:14px;margin-top:4px}.lm .safe{font-size:13.5px;color:#fde68a}.lm .eqn{text-align:center;font-size:19px;font-weight:900;color:#f5c537;margin:6px 0}' +
     '.lm table.map{width:100%;border-collapse:collapse;margin-top:8px;font-size:14.5px}.lm table.map td,.lm table.map th{border:1px solid #2f3566;padding:6px;text-align:left}.lm table.map th{background:#252a55}</style>';
   C.LAB_LEMON = {
