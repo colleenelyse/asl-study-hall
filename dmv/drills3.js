@@ -486,7 +486,12 @@
     ['blind-spot', 'The blue car wants to move into the right lane. Which driver did it right?', ['blindspot-a', 'Checked the mirrors and over the shoulder first.'], ['blindspot-b', 'Moved over without checking. A car is in the blind spot.'], 'Before you change lanes, signal, check your mirrors, and turn your head to check your blind spot.', ['speed-passing-lanes', 8], null, null],
     ['railroad', 'Traffic is stopped just past the railroad tracks. Which driver did it right?', ['railroad-a', 'Waits before the tracks until there is room.'], ['railroad-b', 'Stopped on the tracks.'], 'Make sure there is room for your car on the other side of the tracks. If there is not, do not cross.', ['special-stops', 7], 'A driver waits before the tracks because there is no room on the other side.', 'A driver stops on the railroad tracks because traffic is backed up.'],
     ['uphill', 'Both cars are parked facing uphill next to a curb. Which front wheels are turned the right way?', ['uphill-a', 'Front wheels turned away from the curb.'], ['uphill-b', 'Front wheels turned toward the curb.'], 'Parked facing uphill with a curb: turn your front wheels away from the curb.', ['parking-safety-laws', 0], null, null],
-    ['door', 'A bike is coming up from behind. Which driver did it right?', ['door-a', 'Keeps the door shut until the bike goes by.'], ['door-b', 'Opens the door as the bike comes.'], 'Do not open a door on the traffic side unless it is safe. Check for bikes first.', ['sharing-the-road', 5], 'A driver keeps the car door shut until a bike goes by.', 'A driver opens the car door just as a bike comes by.']];
+    ['door', 'A bike is coming up from behind. Which driver did it right?', ['door-a', 'Keeps the door shut until the bike goes by.'], ['door-b', 'Opens the door as the bike comes.'], 'Do not open a door on the traffic side unless it is safe. Check for bikes first.', ['sharing-the-road', 5], 'A driver keeps the car door shut until a bike goes by.', 'A driver opens the car door just as a bike comes by.'],
+    ['right-turn', 'Which right turn is done the right way?', ['right-turn-near-curb', 'Stays close to the curb and turns into the right lane.'], ['right-turn-swing-wide', 'Swings wide into the lane for oncoming traffic.'], 'On a right turn, stay close to the curb and turn into the right-hand lane.', ['right-of-way', 8], null, null],
+    ['left-turn', 'Which left turn is done the right way?', ['left-turn-near-lane', 'Goes into the intersection, then turns into the closest lane.'], ['left-turn-cut-corner', 'Cuts the corner and ends up in the wrong lane.'], 'On a left turn, keep your wheels straight until you start to turn, then finish in the lane closest to where you are going.', ['right-of-way', 8], null, null],
+    ['lane-center', 'Which car is driving in the right place in its lane?', ['lane-position-centered', 'In the middle of its lane.'], ['lane-position-drifting-left', 'Drifting over the center line.'], 'Stay in the middle of your lane, on the right side of the center line.', ['speed-passing-lanes', 6], null, null],
+    ['curve', 'Which path through the curve is right?', ['curve-stay-in-lane', 'Stays in its own lane through the curve.'], ['curve-crossing-centerline', 'Cuts across the center line into the other lane.'], 'Slow down before a curve and stay in your own lane all the way through it.', ['speed-passing-lanes', 1], null, null]];
+
   var TK = 'anim/ticket/';
   function detective(main) {
     var deck = shuffle(PAIRS).slice(0, 8), i = 0, right = 0;
@@ -713,5 +718,46 @@
     round();
   }
 
-  window.DRILLS3 = { reverse: function (m) { css(); reverse(m); }, moves: function (m) { css(); moves(m); }, parallel: function (m) { css(); parallel(m); }, bus: function (m) { css(); bus(m); }, truck: function (m) { css(); truck(m); }, next: function (m) { css(); next(m); }, car: function (m) { css(); carCheck(m); }, buy: function (m) { css(); buy(m); }, visit: function (m) { css(); visit(m); }, tonight: function (m) { css(); tonight(m); }, pulled: function (m) { css(); pulled(m); }, mistake: function (m) { css(); spotMistake(m); }, detective: function (m) { css(); detective(m); }, moments: MOMENTS, pairs: PAIRS };
+  // ===================== ↪️ Turn Into the Right Lane (2026-12-10, Colleen's batch 31 pictures in anim/turns) =====================
+  // The blue car is where you start; the see-through car is where that path ends. [picture, question, [right, wrong, wrong], why]
+  var TN = 'anim/turns/', TREF = ['right-of-way', 8];
+  var TQS = [
+    ['right-turn-multilane-near', 'Is this a good path for a right turn?', ['Yes. It turns into the right lane, closest to the curb.', 'No. It should turn into the far lane.', 'No. It should swing wide first.'], 'On a right turn, stay close to the curb and turn into the right-hand lane, unless signs or markings say otherwise.'],
+    ['right-turn-multilane-wide', 'What should this driver do differently?', ['Turn into the right lane. Change lanes later, when it is safe.', 'Nothing. Any lane is fine on a right turn.', 'Turn faster so the turn is shorter.'], 'On a right turn, turn into the right-hand lane. If you need another lane, signal and change lanes later.'],
+    ['left-turn-multilane-near', 'Is this a good path for a left turn?', ['Yes. It ends in the closest lane going the new way.', 'No. It should end in the far lane.', 'No. It should start turning before the intersection.'], 'On a left turn, finish in the lane closest to where you are going. Follow any turn-lane markings.'],
+    ['left-turn-multilane-wide', 'What could this driver do better?', ['Finish in the closest lane, then signal and change lanes later if needed.', 'Nothing. The far lane is always best.', 'Cut the corner to save time.'], 'The handbook teaches finishing a left turn in the closest lane. Changing lanes is a separate move, after the turn.'],
+    ['left-two-way-onto-one-way', 'The cross street is one-way to the left. Is this a good left turn?', ['Yes. It turns into the closest lane.', 'No. It should end in the far lane.', 'No. You may never turn onto a one-way street.'], 'Turning onto a one-way street, finish in the closest lane. Change lanes later if you need to.'],
+    ['left-one-way-onto-two-way', 'You are on a one-way street. Which lane should you start a left turn from?', ['The left lane', 'The right lane', 'Either lane. It doesn’t matter.'], 'On a one-way street, start a left turn from the left lane, and finish in the closest lane going your way.'],
+    ['left-one-way-onto-one-way', 'Both streets are one-way. Is this left turn done right?', ['Yes. It goes from the left lane into the closest lane.', 'No. It should start from the right lane.', 'No. It should end in the far lane.'], 'From a one-way street, start a left turn from the left lane, and finish in the closest lane.'],
+    ['lane-position-drifting-right', 'What is wrong here?', ['The car is too close to the edge of the road.', 'The car is too close to the center line.', 'Nothing. It is in the middle of its lane.'], 'Stay in the middle of your lane. If you drift, correct gently when it is safe.', ['speed-passing-lanes', 6]]];
+  var TVIEWS = [['approach-right-turn-view', 'Turning right: watch the curb, people crossing, and cross traffic.'], ['approach-left-turn-view', 'Turning left: wait for oncoming traffic to clear.'], ['one-way-street-view', 'Read the ONE WAY sign before you pick a lane.'], ['rural-curve-view', 'Curve ahead: slow down before it, and stay in your lane.'], ['parking-lot-corner-view', 'Parking lot corner: go slowly and watch for people walking.']];
+  function turns(main) {
+    var q = (location.hash.split('?')[1] || '').split('&')[0];
+    if (q === 'quiz') return turnsQuiz(main);
+    main.innerHTML = '<div class="card dr3" id="kread"><div class="row"><h2 class="grow" style="margin:0 0 8px">↪️ Turn Into the Right Lane</h2>' + SPK + '</div>' +
+      '<p><b>Right turn:</b> stay close to the curb and turn into the right-hand lane.<br><b>Left turn:</b> finish in the lane closest to where you are going.<br>Change lanes later, as a separate move, if you need to.</p>' +
+      '<div class="row" style="margin:0 0 10px"><a class="btn main" href="#/turns?quiz">🧩 Pick the Right Path</a><a class="btn" href="#/detective">🎫 Ticket Detective</a></div>' +
+      '<h3 style="margin:12px 0 6px">👀 Look before you turn</h3><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px">' + TVIEWS.map(function (v) {
+        return '<figure style="margin:0"><img src="' + TN + v[0] + '.jpg" alt="' + esc(v[1]) + '" style="width:100%;border-radius:10px"><figcaption class="small">' + esc(v[1]) + '</figcaption></figure>'; }).join('') + '</div>' +
+      lesson(TREF) + '<div class="row" style="margin-top:10px"><a class="btn" href="#/">🏠 Course</a></div></div>';
+  }
+  function turnsQuiz(main) {
+    var deck = shuffle(TQS), i = 0, right = 0;
+    function round() {
+      if (i >= deck.length) { if (right === deck.length) did('turns:perfect'); return score(main, '↪️', right, deck.length, '🎉 You pick the right lane every time!', '#/turns?quiz', ['#/turns', '↪️ Turn Into the Right Lane']); }
+      var P = deck[i], order = shuffle([0, 1, 2]);
+      frame(main, '🧩 Pick the Right Path', i, deck.length);
+      main.querySelector('#dv').innerHTML = '<img src="' + TN + P[0] + '.jpg" alt="An intersection seen from above. The blue car shows where you start, and the see-through car shows where the dotted path ends." style="width:100%;max-height:48vh;object-fit:contain;border-radius:12px"><p class="small mute" style="margin:4px 0 0">The blue car is where you start. The see-through car is where the dotted path ends.</p>';
+      main.querySelector('#dq').innerHTML = '<p><b>' + esc(P[1]) + '</b></p><div class="opts">' + order.map(function (k) { return '<button class="opt" data-k="' + k + '"><span>' + esc(P[2][k]) + '</span></button>'; }).join('') + '</div><div id="dfb"></div>';
+      main.querySelectorAll('#dq .opt').forEach(function (b) { b.onclick = function () {
+        var ok = b.getAttribute('data-k') === '0'; if (ok) right++;
+        main.querySelectorAll('#dq .opt').forEach(function (x) { x.disabled = true; if (x.getAttribute('data-k') === '0') x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
+        fb(main, ok, '<b>' + (ok ? '✅ Right!' : '❌ The answer is: ' + esc(P[2][0])) + '</b><div>' + esc(P[3]) + '</div>' + (!ok && window.PERMIT_MISS && window.PERMIT_MISS(P[4] || TREF, P[1] + ' ' + P[2][0] + ' ' + P[3]) ? '<div class="small">🔁 A question about this is now in your Smart review.</div>' : '') + lesson(P[4] || TREF));
+        nextBtn(main, i + 1 >= deck.length, function () { i++; round(); window.scrollTo(0, 0); });
+      }; });
+    }
+    round();
+  }
+
+  window.DRILLS3 = { turns: function (m) { css(); turns(m); }, reverse: function (m) { css(); reverse(m); }, moves: function (m) { css(); moves(m); }, parallel: function (m) { css(); parallel(m); }, bus: function (m) { css(); bus(m); }, truck: function (m) { css(); truck(m); }, next: function (m) { css(); next(m); }, car: function (m) { css(); carCheck(m); }, buy: function (m) { css(); buy(m); }, visit: function (m) { css(); visit(m); }, tonight: function (m) { css(); tonight(m); }, pulled: function (m) { css(); pulled(m); }, mistake: function (m) { css(); spotMistake(m); }, detective: function (m) { css(); detective(m); }, moments: MOMENTS, pairs: PAIRS };
 })();
