@@ -525,21 +525,52 @@
     [4, 'The front of the car is swinging into the space. What comes next?', ['Straighten the wheels, stop, and center the car in the space.', 'Turn the wheel right again and keep backing up.', 'Back up until you touch the car behind you.'], 'Once the car is almost straight, straighten the wheels, stop, and pull forward or back a little to center it.'],
     [5, 'The car is straight in the space. On a two-way street, how close to the curb must the right wheels be?', ['Within 12 inches', 'Within 18 inches', 'Within 3 feet'], 'On a two-way street, park with your right wheels within 12 inches of the curb, facing the way traffic moves.'],
     [6, 'The car is parked straight and close to the curb. What is left to do?', ['Shift to Park and set the parking brake.', 'Turn the wheels toward the street.', 'Leave it in drive with your foot on the brake.'], 'To finish, shift to Park, set the parking brake, and check for bikes and cars before you open your door.']];
+  // 🔧 Check the Parking (batch 28): judge a finished or almost-finished parking job. [picture, question, [right, wrong, wrong], why]
+  var PCHK = [
+    ['finish-parallel-8-inches', 'Is this car parked the right way?', ['Yes. It is straight and within 12 inches of the curb.', 'No. It is too far from the curb.', 'No. It is crooked.'], 'The right wheels are straight with the curb and 8 inches from it. Within 12 inches is the rule.'],
+    ['finish-too-far-30-inches', 'What needs fixing?', ['It is too far from the curb. It must be within 12 inches.', 'It is crooked.', 'Nothing. It is parked right.'], 'The car is 30 inches from the curb. Check all around, then slowly move it closer.'],
+    ['finish-at-angle', 'Is the car finished parking?', ['No. It is crooked. Straighten it so the wheels are parallel to the curb.', 'Yes. Close enough is fine.', 'No. It needs to touch the curb.'], 'Straighten the car so the wheels are parallel to the curb, with room in front and behind.'],
+    ['front-bumper-contact', 'The front of the blue car is about to hit the car ahead. What should you do?', ['Stop before you touch it. Check all around, then fix it slowly.', 'Keep going slowly. A small tap is OK.', 'Turn the wheel right and keep driving.'], 'Stop before you make contact. Check all around, then make a slow correction if there is room.'],
+    ['rear-bumper-contact', 'The back of the blue car is about to hit the car behind. What should you do?', ['Stop right away. Check, then pull forward slowly when it is clear.', 'Keep backing up. Bumpers are made for that.', 'Turn the wheel left and keep backing up.'], 'Stop before you make contact. Check all around, and pull forward only when it is clear.'],
+    ['curb-contact', 'What is wrong with this parking job?', ['The right wheels are on the curb. Stop and fix it without climbing the curb.', 'Nothing. Touching the curb is fine.', 'The car is too far from the curb.'], 'The wheels have reached the curb. Stop, check, and move the car back off the curb carefully.'],
+    ['parking-space-16-feet', 'This space is 16 feet long. Your car is 15 feet long. Is it a good space to parallel park in?', ['No. You need much more room than just your car’s length.', 'Yes. Your car fits, with a foot to spare.', 'Yes, if you back in fast.'], 'To parallel park, you need room to swing in. Pick a space with plenty of extra room in front and behind.']];
+  var PSTEER = [['steering-left', 'To the left'], ['steering-straight', 'Straight ahead'], ['steering-right', 'To the right']];
+  function parCheck(main) {
+    var st = PSTEER[Math.floor(Math.random() * 3)];
+    var deck = shuffle(PCHK.concat([[st[0], 'Look at the steering wheel. Which way are the front wheels turned?', [st[1]].concat(PSTEER.filter(function (x) { return x !== st; }).map(function (x) { return x[1]; })), 'The front wheels turn the same way you turn the steering wheel.']])), i = 0, right = 0;
+    function round() {
+      if (i >= deck.length) { if (right === deck.length) did('parallel:check'); return score(main, '🔧', right, deck.length, '🎉 You can spot every parking mistake!', '#/parallel?check', ['#/parallel?watch', '▶ Watch the Steps']); }
+      var P = deck[i], order = shuffle([0, 1, 2]);
+      frame(main, '🔧 Check the Parking', i, deck.length);
+      main.querySelector('#dv').innerHTML = '<img src="' + PP + P[0] + '.jpg" alt="' + esc(P[1]) + '" style="width:100%;border-radius:12px">';
+      main.querySelector('#dq').innerHTML = '<p><b>' + esc(P[1]) + '</b></p><div class="opts">' + order.map(function (k) { return '<button class="opt" data-k="' + k + '"><span>' + esc(P[2][k]) + '</span></button>'; }).join('') + '</div><div id="dfb"></div>';
+      main.querySelectorAll('#dq .opt').forEach(function (b) { b.onclick = function () {
+        var ok = b.getAttribute('data-k') === '0'; if (ok) right++;
+        main.querySelectorAll('#dq .opt').forEach(function (x) { x.disabled = true; if (x.getAttribute('data-k') === '0') x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
+        fb(main, ok, '<b>' + (ok ? '✅ Right!' : '❌ The answer is: ' + esc(P[2][0])) + '</b><div>' + esc(P[3]) + '</div>' + lesson(PREF));
+        nextBtn(main, i + 1 >= deck.length, function () { i++; round(); window.scrollTo(0, 0); });
+      }; });
+    }
+    round();
+  }
+  var PLOOK = [['approach-parking-space', 'Through the windshield'], ['side-mirror-nearby-car', 'Side mirror: a car nearby'], ['side-mirror-curb', 'Side mirror: the curb'], ['rearview-mirror-nearby-car', 'Rearview mirror']];
+
   function parallel(main) {
     var mode = (location.hash.split('?')[1] || '').split('&')[0];
     if (mode === 'watch') return parWatch(main, 0);
     if (mode === 'quiz') return parQuiz(main);
+    if (mode === 'check') return parCheck(main);
     main.innerHTML = '<div class="card dr3" id="kread"><div class="row"><h2 class="grow" style="margin:0 0 8px">🅿️ Parallel Parking</h2><button class="k-spk noprint" aria-label="Read aloud" data-say="kread">🔊 <span>Read Aloud</span></button></div>' +
       '<p>Learn to park between two cars, one step at a time. There is no timer. Go back and try again as often as you like.</p>' +
       '<img src="' + PP + 'step6.jpg" alt="A blue car parked between a red car and a white car, close to the curb." style="width:100%;border-radius:12px">' +
-      '<div class="row" style="margin-top:12px"><a class="btn main" href="#/parallel?watch">▶ Watch the Steps</a><a class="btn" href="#/parallel?quiz">🧩 What Comes Next?</a><a class="btn" href="#/">🏠 Course</a></div>' +
+      '<div class="row" style="margin-top:12px"><a class="btn main" href="#/parallel?watch">▶ Watch the Steps</a><a class="btn" href="#/parallel?quiz">🧩 What Comes Next?</a><a class="btn" href="#/parallel?check">🔧 Check the Parking</a><a class="btn" href="#/">🏠 Course</a></div>' +
       '<p class="small mute">The handbook gives the rule (within 12 inches of the curb, facing the way traffic moves). The steps are the way most driving teachers show it. Your car and your teacher may use different reference points.</p>' + lesson(PREF) + '</div>';
   }
   function parWatch(main, n) {
     var s = PSTEPS[n];
     main.innerHTML = '<div class="card dr3" id="kread"><div class="top"><span>🅿️ Parallel Parking · Step ' + (n + 1) + ' of 6</span><button class="k-spk noprint" aria-label="Read aloud" data-say="kread">🔊 <span>Read Aloud</span></button></div>' +
       '<img src="' + PP + 'step' + (n + 1) + '.jpg" alt="' + esc(s[0]) + '" style="width:100%;border-radius:12px">' +
-      '<h3 style="margin:10px 0 4px">' + (n + 1) + '. ' + esc(s[0]) + '</h3><p style="margin:0 0 6px">' + esc(s[1]) + '</p><div class="tapnow">💡 ' + esc(s[2]) + '</div>' + (n === 5 ? lesson(PREF) : '') +
+      '<h3 style="margin:10px 0 4px">' + (n + 1) + '. ' + esc(s[0]) + '</h3><p style="margin:0 0 6px">' + esc(s[1]) + '</p><div class="tapnow">💡 ' + esc(s[2]) + '</div>' + (n === 1 ? '<p style="margin:8px 0 4px"><b>Look all around before and while you back up:</b></p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px">' + PLOOK.map(function (v) { return '<figure style="margin:0"><img src="' + PP + v[0] + '.jpg" alt="' + esc(v[1]) + '" style="width:100%;height:110px;object-fit:cover;border-radius:10px"><figcaption class="small">' + esc(v[1]) + '</figcaption></figure>'; }).join('') + '</div><p class="small">…and turn your head to look behind you through the back window. Don’t rely only on mirrors or a camera.</p>' : '') + (n === 5 ? lesson(PREF) : '') +
       '<div class="row" style="margin-top:10px">' + (n ? '<button class="btn" id="pback"><span aria-hidden="true">⬅</span> Back</button>' : '<a class="btn" href="#/parallel"><span aria-hidden="true">⬅</span> Back</a>') + '<span class="grow"></span>' +
       (n < 5 ? '<button class="btn main" id="pnext">Next <span aria-hidden="true">➜</span></button>' : '<a class="btn main" href="#/parallel?quiz">🧩 What Comes Next?</a>') + '</div></div>';
     if (main.querySelector('#pback')) main.querySelector('#pback').onclick = function () { parWatch(main, n - 1); };

@@ -261,7 +261,7 @@
     ['#/limit?lv=2', '🎯', 'What’s the limit? Level 2', 'Read the road AND the signs', 'Signs and rules', 'limit:2', 'Speed, Passing and Lanes + Road Signs'],
     ['#/who', '🚗', 'Who goes first?', 'Right-of-way puzzles', 'Signs and rules', '', 'Who Goes First'],
     ['#/park', '🅿️', 'Can I Park Here?', 'Parking distances: hydrants, crosswalks, stop signs', 'Signs and rules', 'park:perfect', 'Parking and Safety Laws'],
-    ['#/parallel', '🅿️', 'Parallel Parking', 'Watch the 6 steps, then pick what comes next', 'On the road', 'parallel:perfect', 'Parking and Safety Laws'],
+    ['#/parallel', '🅿️', 'Parallel Parking', 'Watch the 6 steps, pick what comes next, check the parking', 'On the road', 'parallel:perfect', 'Parking and Safety Laws'],
     ['#/bus', '🚌', 'Who Must Stop?', 'School buses and railroad crossings', 'Signs and rules', 'bus:perfect', 'Special Stops'],
     ['#/truck', '🚚', 'Truck No-Zones', 'Trucks, bikes, motorcycles and walkers', 'Signs and rules', 'truck:perfect', 'Sharing the Road'],
     ['#/detective', '🎫', 'Ticket Detective', 'Two drivers, one rule: who did it right?', 'Signs and rules', 'detective:perfect', 'Parking, passing, buses, phones and more'],
