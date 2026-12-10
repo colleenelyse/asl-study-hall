@@ -498,7 +498,7 @@
       '<a class="chipbtn" href="#match/' + kind + '/q">❓ AP-style questions</a></div></div>' +
       (!list.length ? '<div class="card">Coming soon.</div>' : isC ? '<div class="card"><h3 class="ch">🕰️ The cases in time order, colored by the part of the Constitution</h3>' + caseTimeline(list) + '</div>' :
         '<div class="docgrid">' + list.map(function (r) {
-          return '<a class="doc" href="#doc/' + r.id + '"><span class="dyear">' + r.year + '</span><b>' + esc(r.name) + '</b><small>' + esc(String(r.author).split(' (')[0]) + '</small><span class="dbig">' + (r.clue || '') + '</span>' + (r.id === 'fed39' || r.id === 'gettysburg' || r.id === 'emancipation' || r.id === 'wealth' ? '<span class="dnew">NEW 2026</span>' : '') + '</a>';
+          return '<a class="doc" href="#doc/' + r.id + '"><img class="dimg" src="img/docs/' + r.id + '.jpg?v=1" alt="" loading="lazy" onerror="this.remove()"><span class="dyear">' + r.year + '</span><b>' + esc(r.name) + '</b><small>' + esc(String(r.author).split(' (')[0]) + '</small><span class="dbig">' + (r.clue || '') + '</span>' + (r.id === 'fed39' || r.id === 'gettysburg' || r.id === 'emancipation' || r.id === 'wealth' ? '<span class="dnew">NEW 2026</span>' : '') + '</a>';
         }).join('') + '</div>'));
   }
   function refPage(kind, id) {
@@ -512,7 +512,7 @@
     var qs = refQ(r.id), list = refs(kind), i = list.indexOf(r);
     var raC = isC && GV.ra && GV.ra.cases[r.id];
     page(['#' + kind + 's', isC ? 'All cases' : 'All documents'], (isC ? caseCard(r, raC) + '<div class="card"><div class="small">Unit ' + r.unit + (r.topic ? ' · topic ' + r.topic : '') + '</div>' :
-      '<div class="card parch"><div class="small">' + esc(r.author) + ' · Unit ' + r.unit + (r.topic ? ' · topic ' + r.topic : '') + '</div><h2>📜 ' + esc(r.name) + ' (' + r.year + ')</h2>' + (r.clue ? '<div class="msg info">🧠 <b>Remember it:</b> ' + r.clue + ' ' + sayBtn(r.clue) + '</div>' : '')) + rows +
+      '<div class="card parch"><button class="cpic zoomimg" data-src="img/docs/' + r.id + '.jpg"><img src="img/docs/' + r.id + '.jpg?v=1" alt="" onerror="this.parentNode.remove()"></button><div class="small">' + esc(r.author) + ' · Unit ' + r.unit + (r.topic ? ' · topic ' + r.topic : '') + '</div><h2>📜 ' + esc(r.name) + ' (' + r.year + ')</h2>' + (r.clue ? '<div class="msg info">🧠 <b>Remember it:</b> ' + r.clue + ' ' + sayBtn(r.clue) + '</div>' : '')) + rows +
       '<div class="actions">' + (qs.length ? '<button class="btn primary" id="rq">❓ Quiz me on this one (' + qs.length + ')</button>' : '') +
       (i > 0 ? '<a class="btn" href="#' + kind + '/' + list[i - 1].id + '">← ' + esc(list[i - 1].name) + '</a>' : '') +
       (i < list.length - 1 ? '<a class="btn" href="#' + kind + '/' + list[i + 1].id + '">' + esc(list[i + 1].name) + ' →</a>' : '') + '</div></div>');
