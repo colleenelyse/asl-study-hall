@@ -210,10 +210,13 @@ function openEd(book){
     ownNote(b)+
     '<div class="two"><div><label class="f">Title</label><input type="text" id="e_t" value="'+esc(b.t)+'"></div><div><label class="f">Author</label><input type="text" id="e_a" value="'+esc(b.a)+'"></div></div>'+
     '<div class="three"><div><label class="f">Call number</label><input type="text" id="e_call" value="'+esc(b.call)+'" placeholder="FIC REY"></div><div><label class="f">Pages (about)</label><input type="number" id="e_p" value="'+(b.p||'')+'"></div><div><label class="f">ISBN (optional)</label><input type="text" id="e_isbn" value="'+esc(b.isbn||'')+'"></div></div>'+
-    '<div class="checks"><label><input type="checkbox" id="e_nf"'+(b.nf?' checked':'')+'> Nonfiction</label><label><input type="checkbox" id="e_gn"'+(b.gn?' checked':'')+'> Graphic novel / manga</label><label><input type="checkbox" id="e_es"'+(b.es?' checked':'')+'> In Spanish</label><label><input type="checkbox" id="e_s"'+(b.s?' checked':'')+'> Book 1 of a series</label></div>'+
+    '<div class="checks"><label><input type="checkbox" id="e_nf"'+(b.nf?' checked':'')+'> Nonfiction</label><label><input type="checkbox" id="e_es"'+(b.es?' checked':'')+'> In Spanish</label><label><input type="checkbox" id="e_s"'+(b.s?' checked':'')+'> Book 1 of a series</label></div>'+
     '<div class="checks"><label><input type="checkbox" id="e_new"'+(newArrival(b)||isNew?' checked':'')+'> 🆕 New arrival (badge and a small boost for '+(settings().newDays||30)+' days)</label><label><input type="checkbox" id="e_pick"'+(b.pick?' checked':'')+'> ⭐ Staff pick (shown first on the welcome screen, a small boost in matches)</label><label><input type="checkbox" id="e_hide"'+(b.hide?' checked':'')+'> Hide from students</label></div>'+
     '<div class="pnote"><label class="f">📖 Free sample (Google Books)</label><div id="gbBox"></div></div>'+
     '<div class="pnote"><label class="f">💬 Staff pick note (optional, one sentence students will see)</label><input type="text" id="e_pnote" maxlength="220" placeholder="I read this in one night." value="'+esc(b.pickNote||'')+'"><label class="f">Who says it</label><input type="text" id="e_pby" maxlength="60" placeholder="Ms. Lee, library" value="'+esc(b.pickBy||'')+'"><p class="lead" style="margin:4px 0 0">Shows on the kiosk card and the hallway TV. A note makes the book a staff pick. Use a staff name only, never a student\'s.</p></div>'+
+    '<div class="checks"><label>Format <select id="e_fmt" style="width:auto;margin-left:6px">'+BF_FORMATS.map(function(o){return '<option value="'+o[0]+'"'+((b.fmt||(b.gn?'graphic':'prose'))===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></label>'+
+      '<label>Chapters <select id="e_chap" style="width:auto;margin-left:6px">'+[['','Not sure yet'],['short','Short chapters'],['long','Long chapters']].map(function(o){return '<option value="'+o[0]+'"'+((b.chap||'')===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></label>'+
+      '<label title="Tick this once you have read through this book\'s summary, hook, and content notes and they are right."><input type="checkbox" id="e_chk"'+(b.chk?' checked':'')+'> ✓ Checked by library staff</label></div>'+
     '<label class="f">For the honest questions</label><div class="checks" style="margin-top:0"><label>Reading level <select id="e_lvl" style="width:auto;margin-left:6px">'+[['easy','Easy'],['mid','Typical teen book'],['hard','Challenging']].map(function(o){return '<option value="'+o[0]+'"'+((b.lvl||'mid')===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></label>'+
       [['teen','🧑‍🤝‍🧑 About teens'],['pics','🖼️ Has pictures'],['buzz','🔥 Everyone\'s talking about it'],['screen','🎬 Movie or show'],['hook','⚡ Hooks you fast']].map(function(o){return '<label><input type="checkbox" id="e_'+o[0]+'"'+(b[o[0]]?' checked':'')+'> '+o[1]+'</label>';}).join('')+'</div>'+
     '<label class="f">Kinds of book (the first one matters most)</label>'+chipRow('g',BF_GENRES,b.g)+
@@ -226,6 +229,8 @@ function openEd(book){
     '<label class="f">📖 What’s it about? (the summary a student reads when they tap “What’s it about?” on the kiosk; a short paragraph or two, no spoilers, in your own words)</label><textarea id="e_back" style="min-height:110px">'+esc(b.back||'')+'</textarea>'+
     '<label class="f">📖 What’s it about? in Spanish (optional)</label><textarea id="e_backEs" style="min-height:90px">'+esc(b.backEs||'')+'</textarea>'+
     '<label class="f">ℹ️ Content notes (optional, specific and short, e.g. "Violence, strong language." Leave empty if none.)</label><input type="text" id="e_cn" value="'+esc(b.cn)+'">'+
+    '<div class="chips" id="cnChips" style="margin-top:6px">'+BF_CN_TERMS.map(function(t){return '<button type="button" data-cn="'+esc(t[0])+'">+ '+esc(t[0])+'</button>';}).join('')+'</div>'+
+    '<p class="lead" style="margin:4px 0 0;font-size:13px">Tap to add the same wording every time. A character\'s race, religion, disability, or who they love is never a content note. Spanish is filled in for you when every note is from this list.</p>'+
     '<label class="f">Cover</label><div class="coverPick"><div id="e_thumb">'+thumb(b)+'</div><div style="flex:1"><button class="b" id="findCover" type="button">Find a cover</button> <button class="b" id="noCover" type="button">No picture</button>'+
     '<input type="text" id="e_img" value="'+esc(b.img)+'" placeholder="or paste a picture link (https://…)" style="margin-top:8px"><div class="found" id="found"></div></div></div>'+
     '<div class="foot"><button class="b go" id="edDone">Done</button>'+(isNew?'':'<button class="b red" id="edDel">Delete this book</button>')+'<span class="lead" style="margin:auto 0">Then press <b>Save changes</b> at the top.</span></div>';
@@ -238,15 +243,21 @@ function openEd(book){
   document.getElementById('e_img').oninput=function(){EDIT.b.img=this.value.trim();document.getElementById('e_thumb').innerHTML=thumb(EDIT.b);};
   document.getElementById('noCover').onclick=function(){EDIT.b.img='';document.getElementById('e_img').value='';document.getElementById('e_thumb').innerHTML=thumb(EDIT.b);};
   document.getElementById('findCover').onclick=findCover;
+  document.getElementById('cnChips').onclick=function(e){ var t=e.target.closest('[data-cn]'); if(!t) return; var el=document.getElementById('e_cn'), parts=el.value.replace(/\.\s*$/,'').split(/\s*,\s*/).filter(Boolean);
+    if(parts.map(function(x){return x.toLowerCase();}).indexOf(t.dataset.cn.toLowerCase())<0) parts.push(parts.length?t.dataset.cn.toLowerCase():t.dataset.cn); el.value=parts.join(', ')+'.'; };
   document.getElementById('edDone').onclick=saveEd;
   var del=document.getElementById('edDel'); if(del) del.onclick=function(){ if(!confirm('Delete "'+EDIT.orig.t+'" from the kiosk? (You can also just hide it.)'))return; DB.books=DB.books.filter(function(x){return x!==EDIT.orig;}); setDirty(true); closeEd(); drawBooks(); };
 }
 function val(id){return document.getElementById(id).value;}
+// Content notes in Spanish: built from the word list when every part of the note is on it (otherwise the old Spanish stays).
+function cnSpanish(cn){ var parts=String(cn||'').replace(/\.\s*$/,'').split(/\s*,\s*/).filter(Boolean); if(!parts.length) return '';
+  var out=parts.map(function(p){ var t=BF_CN_TERMS.filter(function(x){return x[0].toLowerCase()===p.toLowerCase();})[0]; return t?t[1]:null; });
+  if(out.some(function(x){return x===null;})) return ''; out[0]=out[0].charAt(0).toUpperCase()+out[0].slice(1); for(var i=1;i<out.length;i++) out[i]=out[i].toLowerCase(); return out.join(', ')+'.'; }
 function saveEd(){
   var b=EDIT.b;
   b.t=val('e_t').trim(); b.a=val('e_a').trim(); b.call=val('e_call').trim().toUpperCase(); b.p=parseInt(val('e_p'),10)||0; b.isbn=val('e_isbn').replace(/[^0-9Xx]/g,'');
-  ['nf','gn','es','s','pick','hide','teen','pics','buzz','screen','hook'].forEach(function(k){b[k]=document.getElementById('e_'+k).checked;}); b.gb=EDIT.b.gb||''; b.lvl=val('e_lvl'); b.pickNote=val('e_pnote').trim(); b.pickBy=val('e_pby').trim(); if(b.pickNote) b.pick=true; var nw=document.getElementById('e_new').checked; if(nw&&!newArrival(b)) b.added=todayStr(); if(!nw) b.added='';
-  b.sum=val('e_sum').trim(); b.line=val('e_line').trim(); b.lineEs=val('e_lineEs').trim(); b.back=val('e_back').trim(); b.backEs=val('e_backEs').trim(); b.sumEs=document.getElementById('e_sumEs').value.trim(); b.cn=val('e_cn').trim(); b.img=val('e_img').trim();
+  ['nf','es','s','pick','hide','teen','pics','buzz','screen','hook','chk'].forEach(function(k){b[k]=document.getElementById('e_'+k).checked;}); b.fmt=val('e_fmt'); b.gn=b.fmt==='graphic'||b.fmt==='manga'; b.chap=val('e_chap'); b.gb=EDIT.b.gb||''; b.lvl=val('e_lvl'); b.pickNote=val('e_pnote').trim(); b.pickBy=val('e_pby').trim(); if(b.pickNote) b.pick=true; var nw=document.getElementById('e_new').checked; if(nw&&!newArrival(b)) b.added=todayStr(); if(!nw) b.added='';
+  b.sum=val('e_sum').trim(); b.line=val('e_line').trim(); b.lineEs=val('e_lineEs').trim(); b.back=val('e_back').trim(); b.backEs=val('e_backEs').trim(); b.sumEs=document.getElementById('e_sumEs').value.trim(); b.cn=val('e_cn').trim(); var es=cnSpanish(b.cn); if(es) b.cnEs=es; else if(!b.cn) b.cnEs=''; b.img=val('e_img').trim();
   if(!b.t||!b.a){alert('Please type the title and the author.');return;}
   if(!b.call){alert('Please type the call number from the spine label.');return;}
   if(!b.g.length){alert('Please tap at least one kind of book, so students can find it.');return;}
@@ -313,11 +324,11 @@ function drawCheck(){
   var st=function(b){return b.es?'es':b.gn?'gn':b.nf?'nf':'fic';};
   var list=DB.books.filter(function(b){return (QC.kind==='all'||st(b)===QC.kind)&&(!QC.only||!b.chk);}).sort(function(a,b){return a.t.localeCompare(b.t);});
   var done=DB.books.filter(function(b){return b.chk;}).length;
-  main.innerHTML='<div class="card"><h2>Quick check</h2><p class="lead">These facts power the honest questions ("Easy to read", "It has pictures", "Everyone\'s talking about it"…). They were filled in as a best guess. Tap to fix anything that\'s wrong, then tap <b>✓ Looks right</b>. '+done+' of '+DB.books.length+' checked. Press <b>Save changes</b> when you stop.</p>'+
+  main.innerHTML='<div class="card"><h2>Quick check</h2><p class="lead">These facts power the honest questions ("Easy to read", "It has pictures", "Everyone\'s talking about it"…). They, the hooks, the summaries, and the content notes were written as a best guess and are <b>waiting for a librarian</b>. Tap to fix anything that\'s wrong (open the book for the words), then tap <b>✓ Looks right</b>. '+done+' of '+DB.books.length+' checked. Press <b>Save changes</b> when you stop.</p>'+
     '<p class="lead">Hover or long-press a button to see what it means: '+QC_FACTS.map(function(f){return f[1]+' '+f[2];}).join(' · ')+'.</p>'+
     '<div class="tools filters">'+kinds.map(function(k){return '<button data-k="'+k[0]+'" class="'+(QC.kind===k[0]?'on':'')+'">'+k[1]+'</button>';}).join('')+'<button data-only="1" class="'+(QC.only?'on':'')+'">Not checked yet</button></div>'+
     '<div class="list">'+list.map(function(b){
-      return '<div class="qc'+(b.chk?' ok':'')+'" data-id="'+esc(b.id)+'">'+thumb(b)+'<div><b>'+esc(b.t)+'</b><small> '+esc(b.a)+' · about '+(b.p||'?')+' pages</small></div><div class="ctl">'+
+      return '<div class="qc'+(b.chk?' ok':'')+'" data-id="'+esc(b.id)+'">'+thumb(b)+'<div><b>'+esc(b.t)+'</b><small> '+esc(b.a)+' · about '+(b.p||'?')+' pages · '+esc((BF_FORMATS.filter(function(f){return f[0]===fmtOf(b);})[0]||['',''])[1])+'</small>'+(b.line?'<small style="display:block;font-style:italic">✨ '+esc(b.line)+'</small>':'')+'<small style="display:block">ℹ️ '+(b.cn?esc(b.cn):'No content notes')+'</small></div><div class="ctl">'+
         [['easy','Easy'],['mid','Typical'],['hard','Challenging']].map(function(l){return '<button data-lvl="'+l[0]+'" class="'+((b.lvl||'mid')===l[0]?'on':'')+'">'+l[1]+'</button>';}).join('')+'<span class="sep"></span>'+
         QC_FACTS.map(function(f){return '<button data-f="'+f[0]+'" title="'+esc(f[2])+'" class="'+(b[f[0]]?'on':'')+'">'+f[1]+'</button>';}).join('')+'<span class="sep"></span>'+
         '<button class="okb'+(b.chk?' on':'')+'" data-ok="1">✓ Looks right</button></div></div>';
@@ -507,6 +518,15 @@ function drawSettings(){
     '<div class="card"><h2>"Students loved this"</h2><p class="lead">How many thumbs up a book needs (and 3 out of 4 thumbs up) before the kiosk shows 💚 Students loved this.</p><input type="number" id="s_loved" min="1" max="100" value="'+(st.lovedMin||5)+'" style="max-width:120px"></div>'+
     '<div class="card"><h2>Library password</h2><p class="lead">'+(ME.pwSet?'Change the password the library staff use to open this page.':'Set the password the library staff will use to open this page.')+' At least 8 characters.</p>'+
       '<div class="two"><div><label class="f">New password</label><input type="password" id="p1" autocomplete="new-password"></div><div><label class="f">Type it again</label><input type="password" id="p2" autocomplete="new-password"></div></div><p><button class="b go" id="setPw">'+(ME.pwSet?'Change password':'Set password')+'</button></p></div>';
+  main.insertAdjacentHTML('beforeend','<div class="card"><h2>🗂️ Backups</h2><p class="lead">The first save each day keeps a copy of the book list from before it, for 35 days. If something goes wrong (a bad edit or a bad import), put an earlier day back. Today\'s list is backed up first, so this can be undone too.</p><div id="baks"><p class="lead">Loading…</p></div></div>');
+  api('backups').then(function(d){ var el=document.getElementById('baks'); if(!el) return;
+    el.innerHTML=(d.backups||[]).length ? d.backups.map(function(x){ return '<p style="display:flex;gap:12px;align-items:center;margin:6px 0"><span style="flex:1"><b>'+esc(new Date(x.day+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}))+'</b> · the list from before that day\'s first save · '+x.books+' books</span><button class="b" data-bak="'+esc(x.day)+'">Put this one back</button></p>'; }).join('') : '<p class="lead">No backups yet. One is made the first time you save each day.</p>';
+    el.onclick=function(e){ var t=e.target.closest('[data-bak]'); if(!t) return;
+      if(DIRTY){ alert('Please press Save changes first (or reload to drop them), then put a backup back.'); return; }
+      if(!confirm('Put back the book list from '+t.parentNode.querySelector('b').textContent+'? Every change since then will be replaced (today\'s list is backed up first).')) return;
+      post('backups',{day:t.dataset.bak, base:BASE}).then(function(r){ toast('Done. '+r.count+' books are back. Reloading…'); setTimeout(function(){ location.reload(); },1200); }).catch(function(e){ alert(e.message); });
+    };
+  }).catch(function(){ var el=document.getElementById('baks'); if(el) el.innerHTML='<p class="lead">Backups can\'t be shown right now.</p>'; });
   document.getElementById('s_travel').oninput=function(){settings().travelNote=this.value;setDirty(true);};
   document.getElementById('s_newd').oninput=function(){settings().newDays=parseInt(this.value,10)||30;setDirty(true);};
   document.getElementById('s_loved').oninput=function(){settings().lovedMin=parseInt(this.value,10)||5;setDirty(true);};

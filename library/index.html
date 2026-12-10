@@ -168,6 +168,12 @@ body.big .sum{font-size:19px;line-height:1.55}
 .few{text-align:center;font-size:18px;color:var(--mute);margin:-6px auto 14px;max-width:760px}
 .hookline{font-style:italic;font-size:18px;line-height:1.35;color:#2b2420;margin:2px 0 8px}
 .bk .hookline{font-size:22px;margin:0 0 12px}
+.welcome .btn.quickb{font-size:24px;padding:20px 34px;background:#fff7df;border-color:#e0c27a;color:#6b4a10}
+.langrow{display:flex;gap:10px;align-items:center;justify-content:center;margin:-4px 0 16px;flex-wrap:wrap}
+.langrow span{font-size:18px;color:var(--mute)}
+.langrow button{min-height:48px;padding:0 20px;border-radius:24px;border:2px solid var(--line);background:#fff;font-size:18px;font-weight:600;cursor:pointer}
+.langrow button.on{background:var(--ink,#2b2420);color:#fff;border-color:transparent}
+.tiles.quick{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
 </style>
 </head>
 <body>
@@ -241,7 +247,7 @@ function fixedCampus(){ var c=(params.get('campus')||'').toLowerCase(); return c
 var S, LOG;
 function reset(){
   sendLog();
-  S={step:'welcome', mode:'quiz', campus:fixedCampus(), kind:'', genres:[], interests:[], feel:'', len:'', series:'', results:[], shown:0, chosen:null, page:[], likeBook:null, letter:'★', likeKind:'all', reader:'', wants:[], assign:''};
+  S={step:'welcome', mode:'quiz', campus:fixedCampus(), kind:'', genres:[], interests:[], feel:'', len:'', series:'', results:[], shown:0, chosen:null, page:[], likeBook:null, letter:'★', likeKind:'all', reader:'', wants:[], assign:'', lang:'', quick:''};
   LOG=null; stopSpeaking(); LANG=LANG0; document.body.classList.remove('big'); BIGPEND=0; closeBack();
 }
 var STEPS = ['campus','reader','assign','want','kind','genres','interests','feel','len','series'];
@@ -257,9 +263,21 @@ function assignOK(b){
   if(a.genres && a.genres.length && !(b.g||[]).some(function(g){return a.genres.indexOf(g)>-1;})) return false;
   return true;
 }
+// Book language is its own choice, separate from the screen language. Default: English books; with the screens in Spanish, either.
+function bookLang(){
+  var a=curAssign(); if(a && a.es && !a.fic && !a.nf && !a.gn) return 'es'; if(a && !a.es) return 'en';
+  if(!DATA.books.some(function(b){return b.es;})) return 'en';
+  return S.lang || (LANG==='es' ? 'any' : 'en');
+}
+function langOK(b){ var L=bookLang(); return L==='any' || (L==='es') === !!b.es; }
+function langRow(){
+  var a=curAssign(); if(!DATA.books.some(function(b){return b.es;}) || (a && (!a.es || (!a.fic && !a.nf && !a.gn)))) return '';
+  var L=bookLang();
+  return '<div class="langrow"><span>'+T('Books in:')+'</span>'+[['en','English'],['es','Español'],['any','Either']].map(function(o){ return '<button data-lang="'+o[0]+'" class="'+(L===o[0]?'on':'')+'">'+T(o[1])+'</button>'; }).join('')+'</div>';
+}
 function notReader(){ return S && (S.reader==='meh' || S.reader==='have'); }
 function stepList(){
-  var st = S && S.mode==='like' ? ['campus','like'] : STEPS.filter(function(k){
+  var st = S && S.mode==='like' ? ['campus','like'] : S && S.mode==='quick' ? ['campus','quick'] : STEPS.filter(function(k){
     if(k==='len') return !notReader() && !(S && S.wants.indexOf('short')>-1);
     if(k==='series') return !notReader();
     if(k==='assign') return !!(S && S.reader==='have' && assignments().length);
@@ -278,7 +296,7 @@ function sendLog(){
 function logSearch(list, outTop){
   LOG = LOG || {campus:S.campus, searches:0, shown:[], picked:[], wantedOut:[], noResult:0};
   if(BIGPEND||document.body.classList.contains('big')) LOG.big=1; if(LANG==='es') LOG.es=1; if(S.card) LOG.card=1; if(BACKPEND) LOG.back=1; if(PAGESPEND) LOG.pages=1; BACKPEND=PAGESPEND=0;
-  LOG.searches++; LOG.campus=S.campus; LOG.kind=S.mode==='like'?'loved':S.kind; LOG.genres=S.genres.slice(); LOG.interests=S.interests.slice();
+  LOG.searches++; LOG.campus=S.campus; LOG.kind=S.mode==='like'?'loved':S.mode==='quick'?'quick':S.kind; LOG.quick=S.mode==='quick'?S.quick:''; LOG.lang=S.mode==='quiz'?bookLang():''; LOG.genres=S.genres.slice(); LOG.interests=S.interests.slice();
   LOG.feel=S.feel; LOG.len=S.len; LOG.series=S.series; LOG.reader=S.reader; LOG.wants=S.wants.slice(); LOG.assign=curAssign()?curAssign().id:'';
   if(!list.length) LOG.noResult++;
   outTop.forEach(function(id){ if(LOG.wantedOut.indexOf(id)<0) LOG.wantedOut.push(id); });
@@ -313,7 +331,7 @@ function draw(keep){
   wall.style.display = S.step==='welcome' ? 'flex' : 'none';
   var h='';
   if(S.step==='welcome'){
-    h='<div class="welcome"><div class="panel"><h2>'+T('Find your next book')+'</h2><p>'+T('Be real with us. Tap a few things and we\'ll find up to 5 books that are on the shelf right now.')+'</p><div class="two"><button class="btn go" data-act="start">'+T('Start')+'</button><button class="btn love" data-act="startLike">'+T('❤️ Books like one I loved')+'</button></div><div class="tap">'+T('👆 Tap Start')+'</div></div></div>';
+    h='<div class="welcome"><div class="panel"><h2>'+T('Find your next book')+'</h2><p>'+T('Be real with us. Tap a few things and we\'ll find up to 5 books that are on the shelf right now.')+'</p><div class="two"><button class="btn go" data-act="start">'+T('Help me find a book')+'</button><button class="btn quickb" data-act="startQuick">'+T('⚡ Find something quick')+'</button></div><div class="two" style="margin-top:14px"><button class="btn love" data-act="startLike">'+T('❤️ Books like one I loved')+'</button></div><div class="tap">'+T('👆 Tap one to start')+'</div></div></div>';
     setBar('');
   } else if(S.step==='campus'){
     h=progress()+'<h2>'+T('Which building are you in?')+'</h2><p class="hint">'+T('We\'ll look on your shelves first.')+'</p><div class="camps">'+
@@ -334,12 +352,15 @@ function draw(keep){
       wl.map(function(id){return tile(BF_WANTS[id],S.wants.indexOf(id)>-1,'data-many="wants" data-v="'+id+'"');}).join('')+'</div>';
     setBar(backBtn()+'<button class="btn go" data-act="next">'+(S.wants.length?T('Next'):T('Skip'))+'</button>');
   } else if(S.step==='kind'){
-    h=progress()+'<h2>'+T('What kind of book?')+'</h2><p class="hint">'+T('Pick one.')+'</p><div class="tiles big">'+
-      BF_KINDS.filter(function(o){ var a=curAssign(); if(a && ({fiction:!a.fic,nonfiction:!a.nf,graphic:!a.gn,spanish:!a.es})[o.id]) return false; return o.id!=='spanish' || DATA.books.some(function(b){return b.es;}); })
+    h=progress()+'<h2>'+T('What kind of book?')+'</h2><p class="hint">'+T('Pick one.')+'</p>'+langRow()+'<div class="tiles big">'+
+      BF_KINDS.filter(function(o){ var a=curAssign(); if(a && ({fiction:!a.fic,nonfiction:!a.nf,graphic:!a.gn})[o.id]) return false; return true; })
         .map(function(o){return tile(o,S.kind===o.id,'data-one="kind" data-v="'+o.id+'"');}).join('')+'</div>';
     setBar(backBtn());
   } else if(S.step==='genres'){
-    var set=GENRE_SETS[S.kind]||GENRE_SETS.any, ca=curAssign();
+    var set=(GENRE_SETS[S.kind]||GENRE_SETS.any).slice(), ca=curAssign();
+    if(bookLang()!=='en') GENRE_SETS.spanish.forEach(function(g){ if(set.indexOf(g)<0) set.push(g); });
+    var fit=DATA.books.filter(kindOK), has=function(g){ return fit.some(function(b){return (b.g||[]).indexOf(g)>-1;}); };
+    var live=set.filter(has); if(live.length) set=live; else { set=Object.keys(BF_GENRES).filter(has); }      // only story types that have a book (no dead ends)
     if(ca && ca.genres && ca.genres.length){ set=set.filter(function(g){return ca.genres.indexOf(g)>-1;}); if(!set.length) set=ca.genres.slice(); }
     h=progress()+'<h2>'+T('What kind of story gets you?')+'</h2><p class="hint">'+T('Pick up to 3.')+'</p><div class="tiles">'+
       set.filter(function(id){return BF_GENRES[id];}).map(function(id){return tile(BF_GENRES[id],S.genres.indexOf(id)>-1,'data-many="genres" data-max="3" data-v="'+id+'"');}).join('')+'</div>';
@@ -359,6 +380,11 @@ function draw(keep){
   } else if(S.step==='series'){
     h=progress()+'<h2>'+T('One book or a series?')+'</h2><p class="hint">'+T('Pick one.')+'</p><div class="tiles big">'+
       SERIES.map(function(o){return tile(o,S.series===o.id,'data-one="series" data-v="'+o.id+'"');}).join('')+'</div>';
+    setBar(backBtn());
+  } else if(S.step==='quick'){
+    h=progress()+'<h2>'+T('What are you in the mood for?')+'</h2><p class="hint">'+T('One tap and we\'ll show you what\'s on the shelf.')+'</p><div class="tiles quick">'+
+      BF_QUICK.filter(function(q){ return DATA.books.some(function(b){ return q.test(b) && (q.es || langOK(b)); }); })
+        .map(function(q){return tile(q,S.quick===q.id,'data-quick="'+q.id+'"');}).join('')+'</div>';
     setBar(backBtn());
   } else if(S.step==='like'){
     h=progress()+drawLike();
@@ -415,8 +441,7 @@ function drawLike(){
 function lenOf(p){return p<260?'short':p<=400?'medium':'long';}
 function kindOK(b){
   if(!assignOK(b)) return false;
-  if(S.kind==='spanish') return !!b.es;
-  if(b.es) return false;                      // Spanish books only when asked for
+  if(!langOK(b)) return false;                // Books in: English / Español / Either (separate from the kind of book)
   var pics=S.wants && S.wants.indexOf('pics')>-1;      // "a story" + "it has pictures" = graphic novels count too
   if(S.kind==='fiction') return !b.nf && (pics || !b.gn);
   if(S.kind==='nonfiction') return !!b.nf && (pics || !b.gn);
@@ -481,16 +506,18 @@ function similar(b, base){
 }
 function findBooks(){
   S.step='loading'; draw();
-  var like=S.mode==='like' && S.likeBook;
+  var like=S.mode==='like' && S.likeBook, quick=S.mode==='quick' && BF_QUICK.filter(function(q){return q.id===S.quick;})[0];
   // Only books that FIT are considered: the kind of book (and class rules) always, plus at least one story type they picked
   // (or, for "books like this", something in common). We never pad the list with books that don't fit.
-  var pool=like ? DATA.books.filter(function(b){ var r=similar(b,S.likeBook); return r && r.why.length; }) : DATA.books.filter(function(b){ return kindOK(b) && fitsGenres(b); });
+  var pool=like ? DATA.books.filter(function(b){ var r=similar(b,S.likeBook); return r && r.why.length; })
+    : quick ? DATA.books.filter(function(b){ return quick.test(b) && (quick.es || langOK(b)); })
+    : DATA.books.filter(function(b){ return kindOK(b) && fitsGenres(b); });
   var seed=String(Math.random());          // variety: equally good matches come up in a different order each search
   var started=Date.now();
   checkShelves(pool).then(function(shelves){
     var all=[], list=[];
     pool.forEach(function(b,k){
-      var sh=shelves[k]||{}, where=inAt(sh), r=like?similar(b,S.likeBook):score(b), here=where.indexOf(S.campus)>-1;
+      var sh=shelves[k]||{}, where=inAt(sh), r=like?similar(b,S.likeBook):quick?{sc:(b.pick?0.05:0)+(DATA.loved[b.id]?0.03:0)+(isNew(b)?0.05:0), why:[quick.label]}:score(b), here=where.indexOf(S.campus)>-1;
       var item={b:b, sc:r.sc+(here?0.75:0)+(hash(b.id+seed)%100)/250, why:r.why, inAt:where, here:here};
       all.push(item); if(where.length) list.push(item);      // checked out everywhere: never suggested
     });
@@ -516,6 +543,7 @@ function spread(list){
 // What they could change to see more (shown when 0, 1, or 2 books fit).
 function loosenTips(){
   if(S.mode==='like') return [T('Try a different book you loved.')];
+  if(S.mode==='quick') return [T('Try another button, or go back and tap “Help me find a book.”')];
   var t=[];
   if(curAssign()) t.push(T('Your class has rules, so there are fewer choices. Ask a librarian for more ideas that count.'));
   if(S.kind && S.kind!=='any') t.push(T('For the kind of book, try “I\'m open to anything.”'));
@@ -720,6 +748,9 @@ document.addEventListener('click',function(e){
   if(t.id==='bigBtn'){ document.body.classList.toggle('big'); if(LOG) LOG.big=1; else BIGPEND=1; draw(true); return; }
   if(t.id==='langBtn'){ stopSpeaking(); LANG=LANG==='es'?'en':'es'; if(LOG) LOG.es=1; draw(true); if(S.step==='find') { drawQR(); drawMap(); } return; }
   if(d.act==='start'){ S.mode='quiz'; S.step=stepList()[0]; draw(); }
+  else if(d.act==='startQuick'){ S.mode='quick'; S.step=stepList()[0]; draw(); }
+  else if(d.quick){ S.quick=d.quick; draw(true); setTimeout(findBooks,180); }
+  else if(d.lang){ S.lang=d.lang; S.genres=[]; draw(true); }
   else if(d.act==='startLike'){ S.mode='like'; S.step=stepList()[0]; draw(); }
   else if(d.letter){ S.letter=d.letter; draw(true); }
   else if(d.lk){ S.likeKind=d.lk; S.letter='★'; draw(true); }

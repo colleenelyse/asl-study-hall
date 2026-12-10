@@ -29,7 +29,6 @@ var BF_KINDS = [
   {id:'fiction', em:'📖', label:'A story', sub:'Made up, but good'},
   {id:'nonfiction', em:'🌍', label:'Real stuff', sub:'True stories that actually happened'},
   {id:'graphic', em:'💬', label:'Graphic novels & manga', sub:'Pictures, please'},
-  {id:'spanish', em:'📗', label:'Libros en español', sub:'Books in Spanish'},
   {id:'any', em:'🎲', label:'I\'m open to anything', sub:'Any of these'}
 ];
 // 2026-12-09 Colleen: "I want some honesty in this kiosk... things actual teenagers would say."
@@ -50,6 +49,31 @@ var BF_WANTS = {
   short:{em:'🐇',label:'Short. Like, actually short.'},
   deep:{em:'🧠',label:'Challenge me'}
 };
+// Format is its own fact (a true story can be a graphic novel). gn on a book always follows it.
+var BF_FORMATS = [['prose','Regular book (prose)'],['graphic','Graphic novel or comic'],['manga','Manga'],['verse','Novel in verse (told in poems)'],['illus','Illustrated novel']];
+// Content notes: the same wording every time (librarians tap these on the book editor). [English, Spanish]
+var BF_CN_TERMS = [['Violence','Violencia'],['Death','Muerte'],['Grief','Duelo'],['War','Guerra'],['Racism','Racismo'],['Discrimination','Discriminación'],
+  ['Bullying','Acoso escolar'],['Abuse','Abuso'],['Self-harm','Autolesiones'],['Suicide','Suicidio'],['Depression','Depresión'],['Anxiety','Ansiedad'],
+  ['Eating disorders','Trastornos alimentarios'],['Substance use','Consumo de drogas o alcohol'],['Sexual content','Contenido sexual'],['Sexual assault','Agresión sexual'],
+  ['Strong language','Lenguaje fuerte'],['Animal death','Muerte de un animal'],['Serious illness','Enfermedad grave'],['Gore','Escenas sangrientas']];
+// ⚡ Quick Find: one tap, then books. Each button is a plain test on the book's facts (a button with no books is hidden).
+var BF_QUICK = [
+  {id:'funny', em:'😂', label:'Something funny', test:function(b){return hasG(b,'funny');}},
+  {id:'scary', em:'👻', label:'Something scary', test:function(b){return hasG(b,'horror');}},
+  {id:'mystery', em:'🔍', label:'A great mystery', test:function(b){return hasG(b,'mystery')||hasG(b,'thriller')||hasG(b,'truecrime');}},
+  {id:'romance', em:'💕', label:'Something romantic', test:function(b){return hasG(b,'romance');}},
+  {id:'fantasy', em:'🐉', label:'Magic & fantasy', test:function(b){return hasG(b,'fantasy');}},
+  {id:'action', em:'💥', label:'Lots of action', test:function(b){return hasG(b,'adventure')||hasG(b,'thriller');}},
+  {id:'true', em:'📰', label:'Something true', test:function(b){return !!b.nf;}},
+  {id:'sports', em:'🏅', label:'Sports', test:function(b){return (b.i||[]).indexOf('sports')>-1||hasG(b,'sportsnf');}},
+  {id:'quick', em:'🐇', label:'A quick read', test:function(b){return (b.p&&b.p<230)||fmtOf(b)==='verse';}},
+  {id:'graphic', em:'💬', label:'Graphic novels', test:function(b){return fmtOf(b)==='graphic';}},
+  {id:'manga', em:'🍥', label:'Manga', test:function(b){return fmtOf(b)==='manga';}},
+  {id:'verse', em:'✍️', label:'Told in poems', test:function(b){return fmtOf(b)==='verse';}},
+  {id:'spanish', em:'📗', label:'Libros en español', test:function(b){return !!b.es;}, es:true}
+];
+function hasG(b,g){ return (b.g||[]).indexOf(g)>-1; }
+function fmtOf(b){ return b.fmt || (b.gn ? 'graphic' : 'prose'); }
 var BF_LENGTHS = [
   {id:'short', em:'🐇', label:'Short', sub:'Under 260 pages'},
   {id:'medium', em:'🐢', label:'Normal', sub:'260 to 400 pages'},

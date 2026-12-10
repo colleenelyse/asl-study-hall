@@ -56,7 +56,7 @@ function draw(m){
     var s=d.stats||{}, months=d.months.indexOf(d.month)<0?[d.month].concat(d.months):d.months;
     document.getElementById('mon').innerHTML=months.map(function(x){return '<option value="'+x+'"'+(x===d.month?' selected':'')+'>'+monthName(x)+'</option>';}).join('');
     var lab=function(obj){return function(k){return obj[k]?obj[k].em+' '+obj[k].label:k;};};
-    var R={}; BF_READER.forEach(function(r){R[r.id]=r;}); var K={}; BF_KINDS.forEach(function(r){K[r.id]=r;}); K.loved={em:'❤️',label:'Books like one I loved'};
+    var R={}; BF_READER.forEach(function(r){R[r.id]=r;}); var K={}; BF_KINDS.forEach(function(r){K[r.id]=r;}); K.loved={em:'❤️',label:'Books like one I loved'}; K.quick={em:'⚡',label:'Quick find'}; K.spanish={em:'📗',label:'Libros en español'}; var Q={}; BF_QUICK.forEach(function(q){Q[q.id]=q;}); var BL={en:{em:'🇺🇸',label:'English'},es:{em:'📗',label:'Spanish'},any:{em:'🌎',label:'Either'}};
     var rd=s.reader||{}, rdTot=sum(rd), notFan=(rd.meh||0)+(rd.have||0), u=s.used||{};
     var book=function(id){return NAMES[id]||id;};
     var V=d.votes||{}, thumbs=sum(Object.keys(V).reduce(function(o,k){o[k]=V[k][0]+V[k][1];return o;},{}));
@@ -71,6 +71,7 @@ function draw(m){
         '<div><h2>Kinds of story</h2>'+bars(s.genres,lab(BF_GENRES),8)+'</div>'+
         '<div><h2>Interests</h2>'+bars(s.interests,lab(BF_INTERESTS),8)+'</div>'+
         '<div><h2>Looking for</h2>'+bars(s.kind,lab(K),6)+'<h2>Building</h2>'+bars(s.campus,function(k){return k+' Campus';},2)+'<p style="margin:6px 0 0">🏷️ Scanned a shelf card: <b>'+(u.shelfcard||0)+'</b><br>📖 Read a book’s summary: <b>'+(u.back||0)+'</b><br>📄 Peeked inside a book: <b>'+(u.pages||0)+'</b></p></div>'+
+        '<div><h2>⚡ Quick find buttons</h2>'+bars(s.quick||{},lab(Q),8)+'<h2>Books in</h2>'+bars(s.blang||{},lab(BL),3)+'</div>'+
         '<div><h2>Class assignments used</h2>'+bars(s.assign,function(k){return ASG[k]||'(an assignment since removed)';},6)+'<h2>Thumbs from students (all time)</h2><p style="margin:0">'+thumbs+' thumbs on '+Object.keys(V).length+' books</p></div>'+
       '</div>'+
       '<p class="foot">Counts only. The Book Finder never saves names or anything a student types. A "student" here is one visit to the kiosk. Printed '+new Date().toLocaleDateString('en-US')+'.</p>';

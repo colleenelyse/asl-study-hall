@@ -39,6 +39,8 @@ function cleanBook(b) {
   const out = { id: str(b.id, 80).toLowerCase().replace(/[^a-z0-9-]/g, ''), t: str(b.t, 200).trim(), a: str(b.a, 200).trim(), nf: !!b.nf, gn: !!b.gn, es: !!b.es,
     g: tags(b.g, 6), i: tags(b.i, 8), feel: ['light', 'emotional', 'intense'].includes(b.feel) ? b.feel : 'light', p: Math.max(0, Math.min(5000, parseInt(b.p, 10) || 0)), s: !!b.s,
     call: str(b.call, 60).trim(), sum: str(b.sum, 1200), sumEs: str(b.sumEs, 1200), cn: str(b.cn, 200), cnEs: str(b.cnEs, 200), img: '', isbn: str(b.isbn, 20).replace(/[^0-9Xx]/g, ''), pick: !!b.pick, hide: !!b.hide, gb: /^[\w-]{6,20}$/.test(b.gb || '') ? b.gb : '',      // 📖 Google Books volume with a free preview ("Read the first pages" on the phone page)
+    fmt: ['prose', 'graphic', 'manga', 'verse', 'illus'].includes(b.fmt) ? b.fmt : (b.gn ? 'graphic' : 'prose'),      // format, separate from fiction/true
+    chap: ['short', 'long'].includes(b.chap) ? b.chap : '',      // chapters: short / long / '' = not known yet (never guessed)
     line: str(b.line, 200), lineEs: str(b.lineEs, 220),      // one-line hook (original)
     back: str(b.back, 1400), backEs: str(b.backEs, 1600),      // 📖 back-cover summary (original, written for the Book Finder)
     pickNote: str(b.pickNote, 220).trim(), pickBy: str(b.pickBy, 60).trim(),      // 💬 staff pick note: one sentence + who said it (typed by library staff)
@@ -48,7 +50,15 @@ function cleanBook(b) {
     ser: str(b.ser, 120).trim(), no: Math.max(0, Math.min(999, parseInt(b.no, 10) || 0)), next: str(b.next, 200).trim(),      // series name, number, the next book's title      // facts for the honest questions (reading level, about teens, pictures, everyone's talking about it, movie/show, hooks you fast)
     own: (Array.isArray(b.own) ? b.own : []).map(c => str(c, 30).trim()).filter(Boolean).slice(0, 4) };      // own = which campuses have a copy (from a catalog import); empty = not known
   const img = str(b.img, 400); if (/^(https:\/\/|covers\/)[^\s"'<>]+$/.test(img)) out.img = img;
+  out.gn = out.fmt === 'graphic' || out.fmt === 'manga';      // gn always follows the format
   return out.id && out.t ? out : null;
+}
+// Every save of the book list goes through here. The first save of each day keeps a copy of what was there before
+// (KV 'books:bak:YYYY-MM-DD', 35 days), so a bad edit or a bad import can be undone from Settings › Backups.
+async function putDb(env, db) {
+  const day = new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(new Date()), k = 'books:bak:' + day;
+  if (!(await env.LOCKS.get(k))) { const old = await env.LOCKS.get('books:db'); if (old) await env.LOCKS.put(k, old, { expirationTtl: 35 * 86400 }); }
+  await env.LOCKS.put('books:db', JSON.stringify(db));
 }
 function cleanAssign(a) {
   a = a || {}; const n = v => Math.max(0, Math.min(5000, parseInt(v, 10) || 0));
@@ -97,7 +107,7 @@ async function addEvent(req, env) {
   bump(st.campus, str(e.campus, 30)); bump(st.kind, str(e.kind, 20).replace(/[^a-z]/g, ''));
   tags(e.genres, 6).forEach(g => bump(st.genres, g)); tags(e.interests, 25).forEach(i => bump(st.interests, i));
   bump(st.feel, str(e.feel, 12).replace(/[^a-z]/g, '')); bump(st.len, str(e.len, 12).replace(/[^a-z]/g, '')); bump(st.series, str(e.series, 12).replace(/[^a-z]/g, ''));
-  st.reader = st.reader || {}; st.wants = st.wants || {}; bump(st.reader, str(e.reader, 12).replace(/[^a-z]/g, '')); tags(e.wants, 10).forEach(w => bump(st.wants, w)); st.used = st.used || {}; if (e.es) bump(st.used, 'spanish'); if (e.big) bump(st.used, 'bigtext'); if (e.kind === 'loved') bump(st.used, 'loved'); if (e.card) bump(st.used, 'shelfcard'); if (e.back) bump(st.used, 'back'); if (e.pages) bump(st.used, 'pages');
+  st.reader = st.reader || {}; st.wants = st.wants || {}; bump(st.reader, str(e.reader, 12).replace(/[^a-z]/g, '')); tags(e.wants, 10).forEach(w => bump(st.wants, w)); st.used = st.used || {}; if (e.es) bump(st.used, 'spanish'); if (e.big) bump(st.used, 'bigtext'); if (e.kind === 'loved') bump(st.used, 'loved'); if (e.card) bump(st.used, 'shelfcard'); if (e.lang) { st.blang = st.blang || {}; bump(st.blang, str(e.lang, 4).replace(/[^a-z]/g, '')); } if (e.quick) { st.quick = st.quick || {}; bump(st.quick, str(e.quick, 20).replace(/[^a-z]/g, '')); } if (e.back) bump(st.used, 'back'); if (e.pages) bump(st.used, 'pages');
   st.assign = st.assign || {}; bump(st.assign, str(e.assign, 40).replace(/[^a-z0-9-]/g, ''));
   ids(e.shown).forEach(b => bump(st.shown, b)); ids(e.picked).forEach(b => bump(st.picked, b)); ids(e.wantedOut).forEach(b => bump(st.wanted, b));
   bump(st.days, new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(new Date()));
@@ -174,8 +184,25 @@ export async function booksRoute(req, env, url, p, h) {
     const seen = new Set(), books = [];
     (Array.isArray(body.books) ? body.books : []).slice(0, 5000).forEach(b => { const c = cleanBook(b || {}); if (c && !seen.has(c.id)) { seen.add(c.id); books.push(c); } });
     const db = { v: 1, updated: new Date().toISOString(), books, settings: cleanSettings(body.settings), catalogLive: !!cur.catalogLive };
-    await env.LOCKS.put('books:db', JSON.stringify(db));
+    await putDb(env, db);
     return json({ ok: true, updated: db.updated, count: books.length });
+  }
+  if (what === 'backups') {      // GET: the saved days · POST {day, base}: put that day's copy back (today's state is backed up first)
+    if (req.method === 'GET') {
+      const out = []; let cursor;
+      do { const r = await env.LOCKS.list({ prefix: 'books:bak:', cursor }); r.keys.forEach(k => out.push(k.name.slice(10))); cursor = r.list_complete ? null : r.cursor; } while (cursor);
+      const days = [];
+      for (const d of out.sort().reverse().slice(0, 35)) { const b = await env.LOCKS.get('books:bak:' + d, 'json'); if (b) days.push({ day: d, books: (b.books || []).length, updated: b.updated || '' }); }
+      return json({ backups: days });
+    }
+    let e = {}; try { e = JSON.parse((await req.text()).slice(0, 500)); } catch (x) { return json({ error: 'That request was not readable.' }, 400); }
+    const cur = await booksDb(env, req);
+    if (!cur.seed && (e.base || '') !== (cur.updated || '')) return json({ error: 'Someone else saved changes since you opened this page. Reload, then try again.', conflict: true }, 409);
+    const b = /^\d{4}-\d{2}-\d{2}$/.test(e.day || '') ? await env.LOCKS.get('books:bak:' + e.day, 'json') : null;
+    if (!b) return json({ error: 'That backup is gone.' }, 404);
+    const db = Object.assign({}, b, { updated: new Date().toISOString(), catalogLive: !!cur.catalogLive });
+    await putDb(env, db);
+    return json({ ok: true, updated: db.updated, count: (db.books || []).length });
   }
   if (what === 'requests') {      // GET: waiting teacher requests · POST {id, act:'add'|'decline', base}: add puts it in Assignments (saved), decline drops it
     const list = (await env.LOCKS.get('books:requests', 'json')) || [];
@@ -187,7 +214,7 @@ export async function booksRoute(req, env, url, p, h) {
       if (!cur.seed && (e.base || '') !== (cur.updated || '')) return json({ error: 'Someone else saved changes since you opened this page. Reload, then try again.', conflict: true }, 409);
       const st = cur.settings || {}, as = (st.assignments || []).slice(0, 39); as.push(Object.assign({}, r.a, { id: '' }));
       const db = { v: 1, updated: new Date().toISOString(), books: cur.books || [], settings: cleanSettings(Object.assign({}, st, { assignments: as })), catalogLive: !!cur.catalogLive };
-      await env.LOCKS.put('books:db', JSON.stringify(db));
+      await putDb(env, db);
     } else if (e.act !== 'decline') return json({ error: 'add or decline' }, 400);
     await env.LOCKS.put('books:requests', JSON.stringify(list.filter(x => x.id !== e.id)));
     return json({ ok: true });
