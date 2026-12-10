@@ -35,6 +35,8 @@
   /* ================= band of stability ================= */
   function center(Z) { var d = Math.max(0, Z - 20); return Z + 0.45 * d + 0.004 * d * d; }
   function wid(Z) { return 1.5 + 0.06 * Z; }
+  /* real STABLE isotopes (protons,neutrons) that sit inside the drawn band: the "stable" examples come only from here */
+  var STABLE = '6,6 7,7 8,8 9,10 10,10 11,12 12,12 13,14 14,14 15,16 16,16 17,18 19,20 20,20 24,28 25,30 26,30 27,32 28,30 29,34 30,34 31,38 33,42 35,44 37,48 38,50 39,50 40,50 41,52 42,56 44,58 45,58 46,60 47,60 48,66 50,70 51,70 53,74 54,78 55,78 56,82 57,82 58,82 60,82 62,90 63,90 64,94 65,94 66,98 67,98 68,98 69,100 70,104 71,104 72,108 73,108 74,110 75,110 76,116 77,116 78,117 79,118 80,122';
   var sx = function (Z) { return 46 + Z * 2.9; }, sy = function (N) { return 262 - N * 1.52; };
   function chart(Z, N, mode) {
     var h = '', i, up = [], lo = [];
@@ -71,9 +73,12 @@
     var Z, N;
     if (cs === 'big') { Z = ri(84, 94); N = Math.round(center(Z)) + ri(-2, 2); }
     else {
-      Z = cs === 'below' ? ri(8, 80) : ri(6, 80);
-      var c = center(Z), w = wid(Z), gap = Math.max(4, 0.16 * Z);
-      N = cs === 'in' ? Math.round(c + ri(-1, 1) * Math.floor(w / 3)) : cs === 'above' ? Math.round(c + w + gap) + ri(0, 3) : Math.max(2, Math.round(c - w - gap) - ri(0, 3));
+      if (cs === 'in') { var st = C.pick(STABLE.split(' ')).split(','); Z = +st[0]; N = +st[1]; }
+      else {
+        Z = cs === 'below' ? ri(24, 80) : ri(6, 80); /* below: small atoms that far below the band don't exist */
+        var c = center(Z), w = wid(Z);
+        N = cs === 'above' ? Math.round(c + w + Math.max(4, 0.16 * Z)) + ri(0, 3) : Math.round(c - w - Math.max(2, 0.16 * Z - 2)) - ri(0, 2);
+      }
     }
     var e = el(Z), A = Z + N, nm = e.n + '-' + A;
     var where = { in: 'Inside the green band', above: 'Above the band: too many neutrons', below: 'Below the band: too few neutrons', big: 'Past 83 protons' };
@@ -215,7 +220,7 @@
       h += '<circle cx="150" cy="85" r="10" fill="#fde047" opacity="0">' + an('r', [10, 10, 60, 60], [0, 1.8, 2.4, D], D) + an('opacity', [0, 0, 0.9, 0, 0], [0, 1.8, 1.9, 2.5, D], D) + '</circle>';
       h += '<g opacity="0">' + nucleus(150, 85, 2, 2, 6) + an('opacity', [0, 0, 1, 1, 0], [0, 1.9, 2, D - 0.4, D - 0.2], D) + '</g>';
       h += '<circle r="5" fill="' + GRAY + '" stroke="#fff" stroke-width="1.5" opacity="0">' + an('cx', [150, 150, 300, 300], [0, 2, 3.2, D], D) + an('cy', [85, 85, 30, 30], [0, 2, 3.2, D], D) + an('opacity', [0, 0, 1, 1, 0], [0, 1.95, 2, D - 0.4, D - 0.2], D) + '</circle>';
-      h += '<text x="150" y="160" text-anchor="middle" font-size="12" font-weight="800" fill="#f5c537"' + TX + ' opacity="0">' + an('opacity', [0, 0, 1, 1, 0], [0, 2, 2.1, D - 0.4, D - 0.2], D) + 'JOIN! Helium + a neutron + energy</text>';
+      h += '<text x="150" y="160" text-anchor="middle" font-size="12" font-weight="800" fill="#f5c537"' + TX + ' opacity="0">' + an('opacity', [0, 0, 1, 1, 0], [0, 2, 2.1, D - 0.4, D - 0.2], D) + 'JOIN! A bigger nucleus + energy</text>';
     }
     return svg(W, H, h, fis ? 'fission: a neutron splits a big nucleus' : 'fusion: two small nuclei join', W * 1.3);
   }

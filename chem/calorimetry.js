@@ -73,7 +73,7 @@
   function metalProb() {
     var x, mm, mw, Tm, Tw, Tf, tries = 0;
     do {
-      x = C.pick(MET); mm = C.pick([50, 75, 100, 120, 150, 200, 250]); mw = C.pick([50, 60, 75, 80, 100, 125, 150]); Tm = C.pick([95, 98, 100, 100]); Tw = ri(18, 25);
+      x = C.pick(MET.slice(0, 5)); /* metals only: glass stays in the table */ mm = C.pick([50, 75, 100, 120, 150, 200, 250]); mw = C.pick([50, 60, 75, 80, 100, 125, 150]); Tm = C.pick([95, 98, 100, 100]); Tw = ri(18, 25);
       var k = mm * x[2]; Tf = r1((k * Tm + mw * Tw) / (k + mw)); tries++;
     } while ((Tf - Tw < 3 || Tm - Tf < 15) && tries < 200);
     var cw = CW(), u = U(), dTw = r1(Tf - Tw), qw = mw * cw * dTw, dTm = r1(Tm - Tf), cm = qw / (mm * dTm);
@@ -121,13 +121,13 @@
     function (n) { return { type: 'choice', label: 'Loses heat:', q: 'Which one LOSES heat?', cols: 1, opts: C.opts('The hot ' + n, [{ h: 'The cool water', fb: 'The water warms up, so it GAINS heat.' }, { h: 'Both lose heat', fb: 'One loses heat and the other gains it.' }]), hint: 'The one that cools down is losing heat.', why: 'The <b>hot ' + n + '</b> cools down, so it loses heat.' }; },
     function (n) { return { type: 'choice', label: 'At the end:', q: 'When it stops changing, how do their temperatures compare?', cols: 1, opts: C.opts('They are the same temperature', [{ h: 'The ' + n + ' is still hotter', fb: 'Heat keeps flowing as long as one is hotter. It stops only when they match.' }, { h: 'The water ends up hotter than the ' + n, fb: 'Heat flows hot → cold until they MATCH. It never overshoots.' }]), hint: 'Heat flows until there is nothing hotter or colder.', why: 'They end at the <b>same temperature</b>.' }; },
     function (n) { return { type: 'choice', label: 'Heat lost vs gained:', q: 'Compare the heat the ' + n + ' loses with the heat the water gains.', cols: 1, opts: C.opts('They are equal', [{ h: 'The ' + n + ' loses more', fb: 'Energy is not lost or created. All of the ' + n + '’s heat goes into the water (in a good calorimeter).' }, { h: 'The water gains more', fb: 'The water cannot gain more heat than the ' + n + ' gave.' }]), hint: 'Heat lost = heat gained.', why: 'Heat lost = heat gained: <b>equal</b>.' }; },
-    function (n) { return { type: 'choice', label: 'Bigger change:', q: 'Which one changes temperature by MORE degrees?', cols: 1, opts: C.opts('The ' + n + ': its specific heat is much smaller than water’s', [{ h: 'The water: it has more heat', fb: 'Water has a BIG specific heat, so it changes temperature slowly.' }, { h: 'They change by the same number of degrees', fb: 'They gain and lose the same HEAT, but not the same number of degrees. A small specific heat means a big change.' }]), hint: 'Small specific heat = changes temperature easily. Water’s is very big.', why: 'The <b>' + n + '</b>: a small specific heat means a big temperature change.' }; },
+    function (n) { return { type: 'choice', label: 'Bigger change:', q: 'Which one changes temperature by MORE degrees?', cols: 1, opts: C.opts('The ' + n + ': a small piece, with a much smaller specific heat than water’s', [{ h: 'The water: it has more heat', fb: 'Water has a BIG specific heat, so it changes temperature slowly.' }, { h: 'They change by the same number of degrees', fb: 'They gain and lose the same HEAT, but not the same number of degrees. A small specific heat means a big change.' }]), hint: 'Small specific heat = changes temperature easily. Water’s is very big.', why: 'The <b>' + n + '</b>: a small specific heat means a big temperature change.' }; },
     function (n) { return { type: 'choice', label: 'Foam cup and lid:', q: 'Why use a foam cup with a lid?', cols: 1, opts: C.opts('To keep heat from escaping to the air', [{ h: 'To make the water heat up faster', fb: 'The foam does not add heat. It keeps heat IN.' }, { h: 'Because metal cups are too expensive', fb: 'Think about where heat could go if the cup were open.' }]), hint: 'Foam is an insulator.', why: 'Foam and a lid are insulators: <b>heat stays in</b> the cup.' }; }];
   function ideaProb() {
     var x = C.pick(MET), n = x[0], Tm = C.pick([80, 90, 100]), Tw = ri(18, 24), Tf = Tw + ri(3, 9);
     var steps = C.shuffle(IDEAS.slice()).slice(0, 3).map(function (f) { return f(n); });
     return {
-      intro: '<p class="given-line">A hot piece of <b>' + n + '</b> (' + Tm + ' °C) is dropped into cool water (' + Tw + ' °C) in a foam cup with a lid.</p>',
+      intro: '<p class="given-line">A small, hot piece of <b>' + n + '</b> (' + Tm + ' °C) is dropped into cool water (' + Tw + ' °C) in a foam cup with a lid.</p>',
       steps: steps,
       done: '<div class="art center">' + cupPic(n, Tm, Tw, Tf) + '</div><div class="final">Heat lost = heat gained</div><p class="labnote">Heat flows from the hot ' + n + ' into the water until they are the same temperature. The ' + n + ' changes a lot of degrees; the water changes only a few.</p>'
     };

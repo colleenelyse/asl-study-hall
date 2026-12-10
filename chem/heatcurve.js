@@ -159,7 +159,7 @@
       intro: '<p class="given-line">How much energy does it take to change <b>' + m + ' g</b> of ' + startTxt + ' into ' + endTxt + '?</p><div class="center">' + dataBox(s) + '</div><div class="art center">' + curvePic(s, pieces, a, b) + '</div>',
       steps: steps,
       done: '<div class="art center">' + curvePic(s, pieces, a, b, 1) + '</div>' + sumLine(pieces) + '<div class="final">Total = ' + f2(tot) + ' cal</div>' +
-        '<p class="labnote">One Q for every part of the trip, then add. Look at the bar: ' + (pieces.some(function (p) { return p.kind === 'boil'; }) ? 'boiling takes by far the most energy.' : 'the flat (phase change) part takes the most energy.') + '</p>'
+        '<p class="labnote">One Q for every part of the trip, then add. Look at the bar: ' + (function () { var big = pieces.reduce(function (x, y) { return y.Q > x.Q ? y : x; }); return 'the biggest piece here is <b>' + (big.kind === 'boil' ? 'boiling' : big.kind === 'melt' ? 'melting' : 'warming the ' + ({ s: 'solid', l: 'liquid', g: 'gas' })[big.ph]) + '</b>.' + (pieces.some(function (p) { return p.kind === 'boil'; }) ? ' Boiling usually takes the most energy of all.' : ''); })() + '</p>'
     };
   }
 

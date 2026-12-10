@@ -4,7 +4,7 @@
   'use strict';
   var C = window.Chem;
   var SUB = [['Aluminum', 2.70, '#cbd5e1'], ['Zinc', 7.14, '#9ca3af'], ['Iron', 7.87, '#6b7280'], ['Copper', 8.96, '#c2763a'], ['Silver', 10.5, '#e5e7eb'],
-    ['Lead', 11.3, '#64748b'], ['Gold', 19.3, '#eab308'], ['Glass', 2.50, '#a5f3fc'], ['Granite', 2.75, '#a8a29e']];
+    ['Lead', 11.3, '#64748b'], ['Gold', 19.3, '#eab308'], ['Glass', 2.50, '#a5f3fc']]; /* no granite: 2.75 is too close to aluminum's 2.70 */
   var FLOAT = [['Oak wood', 0.75, '#b45309'], ['Ice', 0.92, '#e0f2fe'], ['Cork', 0.24, '#d6a46b'], ['Plastic (HDPE)', 0.95, '#f5f5f4']];
   function r1(x) { return Math.round(x * 10) / 10; }
   function r2(x) { return Math.round(x * 100) / 100; }
@@ -213,7 +213,7 @@
     return { svg: '<svg class="lab" viewBox="0 0 ' + W + ' ' + H + '" width="' + W * 1.25 + '" height="' + H * 1.25 + '" role="img" aria-label="Mass versus volume graph">' + h + '</svg>', step: step };
   }
   function graphProb(a, b) {
-    var pool = SUB.filter(function (s) { return s[1] <= 9; });
+    var pool = SUB.filter(function (s) { return s[1] > 7 && s[1] <= 9; }); /* zinc, iron, copper: far enough apart to tell from a hand-read graph */
     a = a || C.pick(pool);
     b = b || C.pick(pool.concat(FLOAT).filter(function (s) { return Math.abs(s[1] - a[1]) > 1.5; }));
     var two = [['A', a[1]], ['B', b[1]]], g = graph(two), vR = 8, mR = a[1] * vR, dense = a[1] > b[1] ? 'A' : 'B';

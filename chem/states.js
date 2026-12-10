@@ -105,7 +105,7 @@
     return '<svg viewBox="0 0 226 130" width="280" style="max-width:100%;height:auto" role="img" aria-label="heating curve">' + h + '</svg>';
   }
   function energyProb() {
-    var e = C.pick(EN), steps = [], keFb = 'Kinetic energy = how fast the particles move = the TEMPERATURE. ', peFb = 'Potential energy is stored in the attractions. It changes only when the PHASE changes. ';
+    var e = C.pick(EN), steps = [], keFb = 'Temperature measures the AVERAGE kinetic energy (how fast the particles move, on average). ', peFb = 'Potential energy is stored in the attractions. It changes only when the PHASE changes. ';
     steps.push({ type: 'choice', label: 'Kinetic energy:', q: 'What happens to the <b>kinetic energy</b> (how fast the particles move)?', cols: 3,
       opts: C.opts(CH[e[3]], Object.keys(CH).filter(function (x) { return x !== e[3]; }).map(function (x) { return { h: CH[x], fb: keFb + (e[3] === 'same' ? 'The temperature does not change here.' : 'Is the temperature going up or down?') }; })),
       hint: 'Temperature changing → kinetic energy changing. Temperature staying the same → kinetic energy stays the same.', why: 'Kinetic energy: <b>' + CH[e[3]].toLowerCase() + '</b>' + (e[3] === 'same' ? ' (the temperature stays the same).' : '.') });
@@ -192,7 +192,7 @@
     ref: '<details class="card help"><summary>Cheat sheet: states of matter &amp; energy</summary><ul>' +
       '<li><b>Solid:</b> definite shape and volume; particles vibrate in place. <b>Liquid:</b> definite volume, takes the container’s shape; particles slide. <b>Gas:</b> fills the container; particles fly fast and far apart.</li>' +
       '<li><b>Amorphous solid</b> (glass, plastic, wax): no repeating pattern, softens slowly. <b>Crystalline</b> (ice, salt): a pattern, melts at one temperature.</li>' +
-      '<li><b>Kinetic energy</b> = particle speed = temperature. <b>Potential energy</b> = stored in attractions; changes only during a phase change (temperature stays the same).</li>' +
+      '<li><b>Temperature</b> = the particles’ <b>average kinetic energy</b> (average speed). <b>Potential energy</b> = stored in attractions; changes only during a phase change (temperature stays the same).</li>' +
       '<li>Melting s→l · Freezing l→s · Vaporization l→g · Condensation g→l · Sublimation s→g · Deposition g→s. Melting, vaporization, sublimation take energy IN; the others give energy OFF.</li>' +
       '<li><b>Evaporation:</b> surface only, any temperature, cools what is left. <b>Boiling:</b> bubbles throughout, only at the boiling point (lower air pressure → lower boiling point).</li></ul></details>'
   };

@@ -1,14 +1,14 @@
 /* asl.cool/chem: Test Bench, a hands-on lab (Unit 4: metals, nonmetals and metalloids by their properties).
    Three tests on a mystery sample, run in any order: 🔦 shine a light (luster), 🔨 tap it with a hammer (malleable or
    brittle), 🔋 put it in a circuit with a bulb (conducts well, a little, or not at all). The results fill a table,
-   then classify it. Familiar first: everyday things (foil, a penny, a paper clip, a pencil lead, a plastic spoon,
+   then classify it. Familiar first: everyday things (foil, a penny, a paper clip, a piece of a solar cell, a plastic spoon,
    chalk, a crayon). Then real elements, plus where they sit on the periodic table (left, staircase, right). */
 (function () {
   'use strict';
   var C = window.Chem;
   /* [name, color, shape, kind 0 metal / 1 nonmetal / 2 metalloid, note] */
   var FAM = [['aluminum foil', '#d1d5db', 'sheet', 0, 'It’s made of aluminum, a metal.'], ['a penny', '#c2703d', 'coin', 0, 'Pennies are coated with copper, a metal.'], ['a steel paper clip', '#9ca3af', 'clip', 0, 'Steel is mostly iron, a metal.'],
-    ['a pencil “lead”', '#4b5563', 'stick', 2, 'Pencil “lead” is graphite (carbon). It’s shiny, snaps, and conducts a little: in between, like a metalloid.'],
+    ['a piece of a solar cell', '#334155', 'chunk', 2, 'Solar cells are made of silicon, a metalloid. It’s shiny, snaps, and conducts a little: in between.'],
     ['a plastic spoon', '#f8fafc', 'spoon', 1, 'Plastic is made of nonmetals (carbon and hydrogen).'], ['a piece of chalk', '#f1f5f9', 'stick', 1, 'Chalk (calcium carbonate) is an ionic compound, not a metal: it’s dull, crumbles, and doesn’t conduct.'], ['a crayon', '#2563eb', 'stick', 1, 'Wax is made of carbon and hydrogen, both nonmetals.']];
   var REAL = [['copper (Cu)', '#c2703d', 'chunk', 0], ['aluminum (Al)', '#d1d5db', 'chunk', 0], ['iron (Fe)', '#9ca3af', 'chunk', 0], ['magnesium (Mg)', '#e5e7eb', 'ribbon', 0], ['zinc (Zn)', '#cbd5e1', 'chunk', 0],
     ['sulfur (S)', '#facc15', 'pile', 1], ['red phosphorus (P)', '#b91c1c', 'pile', 1],
@@ -117,7 +117,7 @@
         var Q = B.querySelector('#tbQ'); if (!P.miss) { streak++; C.confetti(); } else streak = 0;
         stage.querySelector('#tbS').textContent = streak ? '🔥 ' + streak + ' in a row' : '';
         var html = fam() ? '🎉 ' + P.note : '🎉 ' + P.n.charAt(0).toUpperCase() + P.n.slice(1) + ' is a <b>' + KIND[P.k] + '</b>.' +
-          '<table class="map"><tr><th>📎 Everyday thing</th><th>⚗️ Acts like</th></tr><tr><td>foil, a penny, a paper clip</td><td>metals (Cu, Al, Fe)</td></tr><tr><td>a pencil “lead” (graphite)</td><td>metalloids (Si, B, Ge): shiny, brittle, conduct a little</td></tr><tr><td>a plastic spoon, chalk, a crayon</td><td>nonmetals (S, P): dull, brittle, don’t conduct</td></tr></table>';
+          '<table class="map"><tr><th>📎 Everyday thing</th><th>⚗️ Acts like</th></tr><tr><td>foil, a penny, a paper clip</td><td>metals (Cu, Al, Fe)</td></tr><tr><td>a piece of a solar cell (silicon)</td><td>metalloids (Si, B, Ge): shiny, brittle, conduct a little</td></tr><tr><td>a plastic spoon, chalk, a crayon</td><td>nonmetals (S, P): dull, brittle, don’t conduct</td></tr></table>';
         Q.innerHTML = '<div class="qbox" style="border-color:#22c55e">' + html + '<div class="actions"><button class="btn primary" id="tbN">Next →</button>' + (fam() ? '<button class="btn" id="tbR">⚗️ Try real elements</button>' : '') + '</div></div>';
         Q.querySelector('#tbN').onclick = fresh;
         var r = Q.querySelector('#tbR'); if (r) r.onclick = function () { mode = 'real'; fresh(); };

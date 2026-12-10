@@ -21,7 +21,7 @@
     else if (per <= 5) g = k + 1;
     else if (k < 2) g = k + 1;
     else if (k <= 16) g = null; /* lanthanides / actinides: their own rows */
-    else g = k - 14;
+    else g = k - 13; /* Hf (k=17) is group 4 */
     if (g) col = g; else { row = per + 3; col = k + 1; }
     return { z: z, s: p[0], n: p[1], m: p[2], en: p[3] === '-' ? null : parseFloat(p[3]), per: per, g: g, row: row, col: col };
   });
@@ -124,7 +124,7 @@
     var FN = { alk: 'Alkali metal', ae: 'Alkaline earth metal', tm: 'Transition metal', post: 'Other metal', mtd: 'Metalloid', non: 'Nonmetal', halo: 'Halogen', noble: 'Noble gas', lan: 'Lanthanide', act: 'Actinide' };
     var ST = { sol: 'Solid', liq: 'Liquid', gas: 'Gas' };
     var rows = [['Atomic number', e.z + ' → ' + e.z + ' protons'], ['Electrons (neutral atom)', e.z], ['Atomic mass', e.m + ' amu'],
-      ['Neutrons (most common isotope)', '≈ ' + Math.round(mass) + ' − ' + e.z + ' = ' + nn], ['Group / period', (e.g ? 'Group ' + e.g : (e.z < 89 ? 'Lanthanide row' : 'Actinide row')) + ', period ' + e.per],
+      ['Neutrons (estimate: rounded mass − protons)', '≈ ' + Math.round(mass) + ' − ' + e.z + ' = ' + nn], ['Group / period', (e.g ? 'Group ' + e.g : (e.z < 89 ? 'Lanthanide row' : 'Actinide row')) + ', period ' + e.per],
       ['Type', FN[fam(e)]]];
     if (valence(e) != null) rows.push(['Valence electrons', valence(e)]);
     if (ion(e)) rows.push(['Common ion charge', ion(e)]);

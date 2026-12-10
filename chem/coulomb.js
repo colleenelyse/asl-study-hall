@@ -109,7 +109,8 @@
       steps: steps, done: '<div class="final">' + F(win) + ' pulls harder → higher melting point</div>' + meltPic(win, lose) + LAW };
   }
   /* ---------- inside the atom ---------- */
-  var GROUPS = [['Li', 'Na', 'K'], ['Be', 'Mg', 'Ca'], ['F', 'Cl', 'Br'], ['O', 'S'], ['N', 'P']];
+  var GROUPS = [['Li', 'Na', 'K'], ['Be', 'Mg', 'Ca'], ['F', 'Cl', 'Br'], ['O', 'S']]; /* not N vs P: white P is more reactive */
+  var IE_DIP = { BBe: 1, BeB: 1, NO: 1, ON: 1, AlMg: 1, MgAl: 1, PS: 1, SP: 1 }; /* real ionization energies break the trend here */
   var ROWS = [['Li', 'Be', 'B', 'C', 'N', 'O', 'F'], ['Na', 'Mg', 'Al', 'Si', 'P', 'S', 'Cl']];
   function ringsOf(s) { var e = C.ptBy[s]; return e.per; }
   function atomProb(a, b) {
@@ -117,6 +118,7 @@
       if (Math.random() < 0.5) { var g = C.pick(GROUPS), i = Math.floor(Math.random() * (g.length - 1)); a = g[i]; b = g[i + 1 + Math.floor(Math.random() * (g.length - 1 - i))]; }
       else { var r = C.pick(ROWS), j = Math.floor(Math.random() * 5); a = r[j]; b = r[j + 1 + Math.floor(Math.random() * (6 - j))]; }
       if (Math.random() < 0.5) { var t = a; a = b; b = t; }
+      if (IE_DIP[a + b]) return atomProb();
     }
     var ea = C.ptBy[a], eb = C.ptBy[b], sameGroup = ea.g === eb.g, pics = '<div class="art center valrow"><figure>' + C.valencePic(a, 150) + '<figcaption>' + ea.n + ' (' + ea.z + ' protons)</figcaption></figure><figure>' + C.valencePic(b, 150) + '<figcaption>' + eb.n + ' (' + eb.z + ' protons)</figcaption></figure></div>';
     var steps;

@@ -19,7 +19,7 @@
   };
   var REACT = {
     metal: { down: [['Li', 'Na', 'K', 'Cs'], ['Be', 'Mg', 'Ca', 'Sr', 'Ba']], across: [['Na', 'Mg', 'Al'], ['K', 'Ca']] },
-    nonmetal: { down: [['F', 'Cl', 'Br', 'I'], ['O', 'S', 'Se']], across: [['N', 'O', 'F'], ['P', 'S', 'Cl']] }
+    nonmetal: { down: [['F', 'Cl', 'Br', 'I'], ['O', 'S', 'Se']], across: [['N', 'O', 'F'], ['S', 'Cl'], ['Se', 'Br']] } /* not P vs S: white P is the more reactive one */
   };
   function el(s) { return C.ptBy[s]; }
   function mini(list) {
@@ -179,7 +179,7 @@
     draw();
   }
   /* ---------- Accel 2.3: the best replacement (same family, one step more or less reactive) ---------- */
-  var FAMS = [['Li', 'Na', 'K', 'Rb', 'Cs'], ['Be', 'Mg', 'Ca', 'Sr', 'Ba'], ['F', 'Cl', 'Br', 'I'], ['O', 'S', 'Se', 'Te']];
+  var FAMS = [['Li', 'Na', 'K', 'Rb', 'Cs'], ['Be', 'Mg', 'Ca', 'Sr', 'Ba'], ['F', 'Cl', 'Br', 'I'], ['O', 'S', 'Se']]; /* no Te: it is a metalloid */
   function famCol(fam, a, ans, show) {
     return '<div class="famcol">' + fam.map(function (s) { return '<span class="famchip' + (s === a ? ' fa' : show && s === ans ? ' fb' : '') + '"><b>' + s + '</b><small>' + C.ptBy[s].n + '</small></span>'; }).join('') + '</div>';
   }

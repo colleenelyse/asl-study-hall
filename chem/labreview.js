@@ -38,7 +38,7 @@
       var s = C.pick([
         ['On a heating curve, what happens to the temperature while ice is melting?', 'It stays the same', ['It rises steadily', 'It drops', 'It jumps to 100 °C'], 'During a phase change the energy goes into pulling particles apart (potential energy), so the temperature stays flat.'],
         ['For water, which flat part of the heating curve is longer?', 'Boiling (liquid → gas)', ['Melting (solid → liquid)', 'They’re the same length', 'Neither: there are no flat parts'], 'Boiling takes far more energy: the particles have to be pulled all the way apart into a gas.'],
-        ['On a sloped part of the heating curve, what are the particles doing?', 'Moving faster (kinetic energy goes up)', ['Breaking apart into a new state', 'Slowing down', 'Staying exactly the same'], 'Sloped parts are where the temperature rises, and temperature measures how fast particles move.'],
+        ['On a sloped part of the heating curve, what are the particles doing?', 'Moving faster (kinetic energy goes up)', ['Breaking apart into a new state', 'Slowing down', 'Staying exactly the same'], 'Sloped parts are where the temperature rises, and temperature measures the particles’ average kinetic energy (average speed).'],
         ['At sea level, the flat part where water boils is at what temperature?', '100 °C', ['0 °C', '50 °C', '212 °C'], 'Water melts at 0 °C and boils at 100 °C (212 °F, not °C).']]);
       return { q: s[0], o: opts(s[1], s[2]), how: s[3] };
     }],
@@ -100,6 +100,9 @@
       else { var col = Math.floor(Math.random() * 7), x = C.shuffle([0, 1, 2]).slice(0, 2).sort(); a = rows[x[0]][col]; b = rows[x[1]][col]; same = 'col'; }
       /* a is left (row) or higher up (column) */
       var t = C.pick(['radius', 'en', 'ie']), big;
+      /* pairs where real data break the textbook trend: never ask these */
+      var BAD = { ie: ['BeB', 'NO', 'MgAl', 'PS', 'CaGa', 'AsSe', 'AlGa'], en: ['AlGa', 'SiGe'], radius: ['AlGa'] };
+      if (BAD[t].indexOf(a + b) >= 0) return Q.sweeplab[3]();
       if (t === 'radius') big = same === 'row' ? a : b; else big = same === 'row' ? b : a;
       var lab = { radius: 'the larger atom', en: 'the higher electronegativity', ie: 'the higher ionization energy' }[t];
       return { q: 'Which has ' + lab + ': <b>' + NAME(a) + '</b> (' + a + ') or <b>' + NAME(b) + '</b> (' + b + ')?', o: opts(NAME(big) + ' (' + big + ')', [NAME(big === a ? b : a) + ' (' + (big === a ? b : a) + ')', 'They’re the same']),

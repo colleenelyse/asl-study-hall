@@ -60,7 +60,7 @@
   }
   /* the challenges: [setup text, change text, apply(), expected 'up'|'down'|'same', law] */
   var HALL = [
-    { q: 'The hallway has 12 students walking. <b>Another class lets out: 12 more students</b> pour in. The bumps into the lockers will…', go: 'Let them in', ap: function () { for (var i = 0; i < 12; i++) addP(); }, ans: 'up', why: 'More students in the same space = more bumps. Twice the students, about twice the bumps.', law: 'More gas particles → more pressure (Avogadro: more n, more P).' },
+    { q: 'The hallway has 12 students walking. <b>Another class lets out: 12 more students</b> pour in. The bumps into the lockers will…', go: 'Let them in', ap: function () { for (var i = 0; i < 12; i++) addP(); }, ans: 'up', why: 'More students in the same space = more bumps. Twice the students, about twice the bumps.', law: 'More gas particles → more pressure (more n, more P, when V and T stay the same). In a stretchy balloon, more n makes the <b>volume</b> grow instead: that is <b>Avogadro’s law</b> (V and n).' },
     { q: 'Now the janitor <b>closes off half the hallway</b> with cones. Same students, half the space. The bumps will…', go: 'Close half the hallway', ap: function () { S.Ht = FULL / 2; }, ans: 'up', why: 'Same students, half the room: they reach a wall twice as often. Half the space → about twice the bumps.', law: 'Smaller volume → more pressure (Boyle’s law: V down, P up).' },
     { q: 'The bell is about to ring! <b>Everyone hurries.</b> Same students, same space. The bumps will…', go: '🔔 Hurry!', ap: function () { S.speed = 2; }, ans: 'up', why: 'Faster students hit the lockers more often AND harder.', law: 'Hotter gas = faster particles → more pressure (Gay-Lussac’s law: T up, P up).' }];
   var GAS = [

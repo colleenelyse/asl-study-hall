@@ -80,6 +80,9 @@
   function calcProb(sym, list) {
     if (!sym) { if (Math.random() < 0.6) { sym = C.pick(Object.keys(REAL)); list = REAL[sym]; } else { var m = made(); sym = m[0]; list = m[1]; } }
     var real = sym !== 'X', avg = avgOf(list), most = list.slice().sort(function (a, b) { return b[1] - a[1]; })[0], steps = [];
+    /* made-up element: the estimate must have one clear answer (the most common isotope really is the closest one) */
+    var byDist = list.slice().sort(function (a, b) { return Math.abs(a[0] - avg) - Math.abs(b[0] - avg); });
+    if (!real && (byDist[0] !== most || Math.abs(Math.abs(byDist[0][0] - avg) - Math.abs(byDist[1][0] - avg)) < 0.15 || list.filter(function (i) { return i[1] === most[1]; }).length > 1)) return calcProb();
     steps.push({ type: 'choice', label: 'Estimate:', q: 'Before you calculate: the average will be closest to which isotope?', cols: list.length,
       opts: C.opts(sym + '-' + Math.round(most[0]), list.filter(function (i) { return i !== most; }).map(function (i) { return { h: sym + '-' + Math.round(i[0]), fb: 'Look at the percents. The most common isotope pulls the average toward it.' }; })),
       hint: 'The biggest percent (the biggest ball) pulls the average toward it.', why: sym + '-' + Math.round(most[0]) + ' is ' + most[1] + '% of all the atoms, so the average lands closest to <b>' + Math.round(most[0]) + '</b>.' });

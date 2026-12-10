@@ -264,7 +264,7 @@
     ['Gas particles are very…', 'Far apart, with very little attraction to each other', ['Close together and stuck to each other', 'Packed in a neat pattern'], 'Most of a gas is empty space. The particles barely pull on each other.'],
     ['Gases can be compressed (squished into a smaller space) because…', 'There is lots of empty space between the particles', ['The particles shrink when you squeeze them', 'Some particles disappear'], 'Pushing makes the particles closer together. The particles themselves don’t change size.'],
     ['You add 10 gas particles to an empty container. They…', 'Spread out to fill the whole container', ['Sink to the bottom', 'Stay together in a clump'], 'A gas takes the shape and volume of its container. Its volume = the space of the container.'],
-    ['Raising the temperature makes gas particles…', 'Move faster', ['Move slower', 'Get bigger'], 'Temperature measures how fast the particles move. Hotter = faster.'],
+    ['Raising the temperature makes gas particles…', 'Move faster', ['Move slower', 'Get bigger'], 'Temperature measures the particles’ average kinetic energy (their average speed). Hotter = faster on average.'],
     ['Lowering the temperature makes gas particles…', 'Move slower', ['Move faster', 'Get smaller'], 'Colder = slower particles.'],
     ['When gas particles move faster, they hit the walls…', 'Harder and more often', ['Softer and less often', 'Exactly the same'], 'Faster particles hit with more force, and they reach the walls more often.'],
     ['More collisions with the walls of the container means…', 'Higher pressure', ['Lower pressure', 'A lower temperature'], 'Pressure is the push of particles hitting the walls. More hits = more pressure.'],

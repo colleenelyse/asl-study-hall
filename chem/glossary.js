@@ -218,7 +218,7 @@
   g('Kinetic molecular theory', 'Gas particles are always moving, far apart, and barely attract. Hotter = faster. Their hits on the walls make pressure.', '1,2', { also: 'kmt gas particles' });
   g('Pressure', 'The push of gas particles hitting the walls of their container. More hits = more pressure.', 1);
   g('Pressure units', 'atm, kPa or mmHg.', 1, { eq: '1 atm = 101.3 kPa = 760 mmHg', also: 'atm kpa mmhg torr' });
-  g('Temperature', 'How fast the particles are moving. Gas laws need kelvin.', '1,2');
+  g('Temperature', 'A measure of the particles’ average kinetic energy: how fast they move, on average. Gas laws need kelvin.', '1,2');
   g('Kelvin', 'The temperature scale for gas laws. 0 K is absolute zero.', '1,2', { eq: 'K = °C + 273', also: 'celsius convert' });
   g('Absolute zero', '0 K (−273 °C): the coldest possible temperature, where particles would stop moving.', 1);
   g('Compressible', 'Can be squeezed into a smaller space. Gases are, because there is lots of empty space between particles.', 1);

@@ -18,7 +18,7 @@
   function val(e) { return e.g <= 2 ? e.g : e.g >= 13 ? (e.s === 'He' ? 2 : e.g - 10) : null; }
   function charge(e) {
     var m = { 1: '1+', 2: '2+', 13: '3+', 15: '3−', 16: '2−', 17: '1−', 18: '0' };
-    if (e.g === 14 || (e.g >= 3 && e.g <= 12)) return null;
+    if (e.g === 14 || (e.g >= 3 && e.g <= 12) || METALLOID.indexOf(e.s) >= 0) return null; /* metalloids: no simple ion */
     return m[e.g] || null;
   }
   function mini(sym) {
@@ -29,7 +29,7 @@
       h += '<rect x="' + (x + 1) + '" y="' + (y + 1) + '" width="' + (cw - 2) + '" height="' + (cw - 2) + '" rx="2" fill="' + (on ? '#f5c537' : '#2a2f57') + '"/>' + (on ? '<text x="' + (x + cw / 2) + '" y="' + (y + cw / 2 + 4) + '" text-anchor="middle" font-size="9" font-weight="800" fill="#1c1400" font-family="system-ui,sans-serif">' + e.s + '</text>' : '');
     });
     /* the staircase line between metals and nonmetals */
-    var st = [[12, 1], [12, 2], [13, 2], [13, 4], [14, 4], [14, 5], [15, 5], [15, 6]].map(function (p) { return p[0] * cw + ',' + p[1] * cw; }).join(' ');
+    var st = [[13, 1], [13, 3], [14, 3], [14, 4], [15, 4], [15, 5], [16, 5], [16, 6]].map(function (p) { return p[0] * cw + ',' + p[1] * cw; }).join(' ');
     h += '<polyline points="' + st + '" fill="none" stroke="#f2668b" stroke-width="2.5"/>';
     var ticks = '';
     for (var g = 1; g <= 18; g++) ticks += '<text x="' + ((g - 1) * cw + cw / 2) + '" y="-3" text-anchor="middle" font-size="7" fill="#a4aaca" font-family="system-ui,sans-serif">' + g + '</text>';
@@ -54,7 +54,7 @@
       if (me) h += '<rect x="' + (x + 1) + '" y="' + (y + 1) + '" width="' + (cw - 2) + '" height="' + (cw - 2) + '" rx="2" fill="#f5c537" opacity="0">' + an('opacity', [0, 0, 1, 1, 0], [0, cEnd, cEnd + 0.15, D - 0.3, D]) + '</rect>' +
         '<text x="' + (x + cw / 2) + '" y="' + (y + cw / 2 + 4) + '" text-anchor="middle" font-size="9" font-weight="800" fill="#1c1400" font-family="system-ui,sans-serif" opacity="0">' + an('opacity', [0, 0, 1, 1, 0], [0, cEnd, cEnd + 0.15, D - 0.3, D]) + sym + '</text>';
     });
-    var st = [[12, 1], [12, 2], [13, 2], [13, 4], [14, 4], [14, 5], [15, 5], [15, 6]].map(function (p) { return p[0] * cw + ',' + p[1] * cw; }).join(' ');
+    var st = [[13, 1], [13, 3], [14, 3], [14, 4], [15, 4], [15, 5], [16, 5], [16, 6]].map(function (p) { return p[0] * cw + ',' + p[1] * cw; }).join(' ');
     h += '<polyline points="' + st + '" fill="none" stroke="#f2668b" stroke-width="2.5"/><polyline points="' + st + '" fill="none" stroke="#f2668b" stroke-width="7" stroke-opacity=".45" opacity="0">' + an('opacity', [0, 0, 1, 0.4, 1, 0.4, 0], [0, tK, tK + 0.3, tK + 0.8, tK + 1.3, D - 0.3, D]) + '</polyline>';
     /* row band, stepping down */
     var ry = [], rt = [];
@@ -81,9 +81,9 @@
     var e = C.ptBy[sym], k = kind(sym), fam = family(e), v = val(e), q = charge(e);
     var steps = [
       { type: 'choice', label: 'Type:', q: 'Is <b>' + e.n + '</b> (' + sym + ') a metal, nonmetal or metalloid?', cols: 3,
-        opts: C.opts(k, ['Metal', 'Nonmetal', 'Metalloid'].filter(function (x) { return x !== k; }).map(function (x) { return { h: x, fb: 'Find the pink staircase. Metals are left of it. The metalloids sit just right of the stairs (B, Si, Ge, As, Sb, Te); nonmetals are farther right.' }; })),
-        hint: 'Left of the pink staircase → metal. Just right of the stairs → metalloid (B, Si, Ge, As, Sb, Te). Farther right → nonmetal. Hydrogen is a nonmetal even though it sits on the left.',
-        why: sym + ' is ' + (k === 'Metal' ? 'left of the staircase' : k === 'Nonmetal' ? (sym === 'H' ? 'hydrogen, a nonmetal even though it sits on the left' : 'right of the staircase') : 'right along the staircase') + ' → <b>' + k.toLowerCase() + '</b>.' },
+        opts: C.opts(k, ['Metal', 'Nonmetal', 'Metalloid'].filter(function (x) { return x !== k; }).map(function (x) { return { h: x, fb: 'Find the pink staircase. Metals are left of it. The metalloids touch the stairs (B, Si, Ge, As, Sb, Te; aluminum touches too, but it is a metal); nonmetals are farther right.' }; })),
+        hint: 'Left of the pink staircase → metal. Touching the stairs → metalloid (B, Si, Ge, As, Sb, Te; except aluminum, a metal). Right of the stairs → nonmetal. Hydrogen is a nonmetal even though it sits on the left.',
+        why: sym + ' is ' + (k === 'Metal' ? 'left of the staircase' : k === 'Nonmetal' ? (sym === 'H' ? 'hydrogen, a nonmetal even though it sits on the left' : 'right of the staircase') : 'touching the staircase') + ' → <b>' + k.toLowerCase() + '</b>.' },
       { type: 'num', label: 'Period:', q: 'What <b>period</b> is it in?', ans: e.per, hint: 'Periods are the rows. Count down from the top: H and He are period 1.', why: 'It is in row ' + e.per + ' → <b>period ' + e.per + '</b>.' },
       { type: 'num', label: 'Group:', q: 'What <b>group</b> (family) number is it in?', ans: e.g, fb: function (x) { return x === e.per ? 'That’s the period (row). Groups are the columns.' : ''; }, hint: 'Groups are the columns, numbered 1 to 18 from left to right.', why: 'It is in column ' + e.g + ' → <b>group ' + e.g + '</b>.' },
       { type: 'choice', label: 'Family:', q: 'What family does it belong to?', cols: 2,
@@ -127,7 +127,7 @@
     },
     ref: '<details class="card help"><summary>Cheat sheet: reading the periodic table</summary><ul>' +
       '<li><b>Periods</b> = rows (1–7). <b>Groups/families</b> = columns (1–18).</li>' +
-      '<li>Metals: left of the staircase. Nonmetals: right of it, plus H. Metalloids: B, Si, Ge, As, Sb, Te.</li>' +
+      '<li>Metals: left of the staircase. Nonmetals: right of it, plus H. Metalloids touch the staircase: B, Si, Ge, As, Sb, Te (aluminum touches it too, but is a metal).</li>' +
       '<li>Group 1 alkali metals, group 2 alkaline earth metals, groups 3–12 transition metals, group 17 halogens, group 18 noble gases. The two rows at the bottom are the inner transition (rare earth) metals.</li>' +
       '<li>Valence electrons: group 1 → 1, 2 → 2, 13 → 3 … 18 → 8.</li><li>Ion charges: 1+, 2+, 3+, (skip 14), 3−, 2−, 1−, 0.</li>' +
       '<li>Open the 🧪 Periodic Table and pick “Families” or “Ion charges” to see it in color.</li></ul></details>'
