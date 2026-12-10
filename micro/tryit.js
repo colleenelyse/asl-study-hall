@@ -262,6 +262,39 @@
     return { svg: svg(p.html(), p.W, p.H, 'Lorenz curve'), r: r };
   }
 
+  /* ================= long-run average total cost ================= */
+  function lrc(v) {
+    var L = MI.lratc, mes = v.mes, s = v.s, q = v.q, lr = L.LR(q, s, mes), e = mes + 3, p = Plot({ w: 420, h: 340 });
+    p.axes('Average cost ($)', 'Output (thousands)');
+    p.fn(L.SR(q, s, mes), Math.max(0.2, q - 2), Math.min(9.9, q + 2), C.avc, 'SRATC', { w: 2, labAt: 0, lx: 4, ly: -4 });
+    p.fn(function (x) { return L.LR(x, s, mes); }, 0.3, 9.9, C.atc, 'LRATC', { w: 3.4 });
+    p.vguide(mes, 3.2 + s, 'MES');
+    p.guide(q, lr, 'Q', ''); p.dot(q, lr, 'this plant', '#ffe14d', 8, -6);
+    var st = q < mes - 0.01 ? 'Economies of scale' : q <= e + 0.01 ? 'Constant returns to scale' : 'Diseconomies of scale';
+    var r = { lines: [['Plant size chosen', q1(q) + ' thousand units'], ['Long-run average cost', m2(lr)], ['Minimum efficient scale', q1(mes) + ' thousand units'], ['Lowest possible average cost', m2(3.2 + s)], ['Stage', st]] };
+    r.note = (q < mes - 0.01 ? 'Growing would LOWER the cost of each unit (economies of scale: specialized workers, bulk buying, bigger machines). This firm is smaller than the minimum efficient scale.'
+      : q <= e + 0.01 ? 'Average cost is as low as it gets and stays flat as the firm grows (constant returns to scale). Any size from the MES to ' + q1(e) + ' thousand is equally efficient.'
+      : 'The firm has grown too big: average cost RISES (diseconomies of scale, because a huge firm is hard to manage and coordinate).') +
+      ' The purple curve is the short-run ATC of the best plant for this output. LRATC shows the lowest average cost possible at each output when the firm can choose any plant size.';
+    return { svg: svg(p.html(), p.W, p.H, 'Long-run average total cost'), r: r };
+  }
+  /* ================= price elasticity of supply ================= */
+  function pesf(v) {
+    var k = v.k, p = Plot({ w: 420, h: 340 }), A = 10 + v.dS;
+    var S = function (q) { return 5 + k * (q - 5); }, D = function (q) { return A - q; }, Qe = (A - 5 + 5 * k) / (1 + k), Pe = D(Qe);
+    p.axes('Price', 'Quantity (thousands)');
+    if (v.dS) p.line(1, 9, 9.5, 0.5, C.d, 'D1', { dash: true, labAt: 1, lx: 4, ly: 14 });
+    p.fn(D, 0, 10, C.d, v.dS ? 'D2' : 'D', { labAt: 4, lx: 6, ly: 4 });
+    p.fn(S, 0, 10, C.s, 'S', { labAt: 60 });
+    if (v.dS) p.dot(5, 5, '', '#fff');
+    p.guide(Qe, Pe, 'Q', 'P'); p.dot(Qe, Pe);
+    var es = v.dS ? (Math.abs(Qe - 5) / ((Qe + 5) / 2)) / (Math.abs(Pe - 5) / ((Pe + 5) / 2)) : null;
+    var r = { lines: [['Equilibrium price', m2(Pe)], ['Equilibrium quantity', q1(Qe) + ' thousand'], ['Elasticity of supply (midpoint)', es === null ? 'shift demand to measure it' : (Math.round(es * 100) / 100).toFixed(2) + (es > 1.005 ? ' (elastic)' : es < 0.995 ? ' (inelastic)' : ' (unit elastic)')]] };
+    r.note = !v.dS ? 'Shift demand to see how supply responds. Then change how much time sellers have and shift it again.'
+      : (k > 1 ? 'Supply is steep (inelastic): sellers cannot make much more quickly, so most of the demand change shows up in the PRICE.' : 'Supply is flat (elastic): sellers can easily change how much they make, so most of the demand change shows up in the QUANTITY, and the price moves only a little.') + ' Supply is usually more elastic in the long run, with time to build, hire, and find inputs.';
+    return { svg: svg(p.html(), p.W, p.H, 'Price elasticity of supply'), r: r };
+  }
+
   /* ================= controls ================= */
   var R = function (id, label, min, max, step, fmt) { return { id: id, label: label, min: min, max: max, step: step, fmt: fmt }; };
   var sh = function (x) { return x === 0 ? 'no change' : (x > 0 ? 'increase ' : 'decrease ') + Math.abs(x).toFixed(1); };
@@ -308,6 +341,10 @@
   CONF['ppc-out'] = Object.assign({}, CONF.ppc, { v: { xm: 9.8, ym: 9.8, x: 5, slack: 0, shape: 'bow' } });
   CONF['ppc-onegood'] = Object.assign({}, CONF.ppc, { v: { xm: 9.8, ym: 8, x: 5, slack: 0, shape: 'bow' } });
   CONF['tp-mp'] = mk({ f: tp, v: { L: 4, k: 1 }, c: ['L', 'k'], ev: [['🍕 Add a second oven', { k: 1.5 }], ['👥 Hire up to 8 workers', { L: 8 }]], ctl: { L: R('L', 'Workers', 0, 10, 0.25, q1), k: R('k', 'Ovens (fixed capital)', 0.5, 1.5, 0.5, function (x) { return String(Math.round(x * 2)); }) } });
+  CONF.lratc = mk({ f: lrc, v: { q: 2, s: 0, mes: 3.5 }, c: ['q', 'mes', 's'], ev: [['📈 The firm grows (output +2 thousand)', function (v) { v.q = Math.min(9.5, v.q + 2); }], ['📉 The firm shrinks (output −2 thousand)', function (v) { v.q = Math.max(0.5, v.q - 2); }], ['🔬 New technology cuts costs at every size', function (v) { v.s = Math.max(-1, v.s - 0.8); }], ['🏭 Scale economies last longer (MES moves right)', function (v) { v.mes = Math.min(5.5, v.mes + 1.5); }]],
+    ctl: { q: R('q', 'Output (plant size)', 0.5, 9.5, 0.25, function (x) { return q1(x) + ' thousand'; }), mes: R('mes', 'Minimum efficient scale', 1.5, 5.5, 0.25, function (x) { return q1(x) + ' thousand'; }), s: R('s', 'Technology (cost shift)', -1, 1, 0.1, function (x) { return Math.abs(x) < 0.05 ? 'start' : x < 0 ? 'better' : 'worse'; }) } });
+  CONF.pes = mk({ f: pesf, v: { k: 1.6, dS: 0 }, c: ['dS', 'k'], ev: [['📈 Demand rises', function (v) { v.dS = Math.min(3, v.dS + 2); }], ['📉 Demand falls', function (v) { v.dS = Math.max(-3, v.dS - 2); }], ['⏱️ Sellers have only tonight (steep supply)', { k: 2.6 }], ['📅 Sellers have a year to adjust (flat supply)', { k: 0.3 }]],
+    ctl: { dS: R('dS', 'Demand (shift)', -3, 3, 0.5, sh), k: R('k', 'How steep is supply?', 0.2, 3, 0.1, function (x) { return x < 0.8 ? 'flat (elastic)' : x > 1.4 ? 'steep (inelastic)' : 'medium'; }) } });
   var C_FIRM = { P: R('P', 'Market price', 1, 9, 0.05, m2), F: R('F', 'Fixed cost (rent)', 0, 20, 1, function (x) { return '$' + x; }), m: R('m', 'Variable costs (ingredients, wages)', 0.8, 1.3, 0.05, function (x) { return Math.round(x * 100) + '% of start'; }) };
   var EV_FIRM = [['📈 Market demand rises (price up)', { P: 6.5 }], ['📉 Market demand falls (price down)', { P: 3 }], ['🏠 Rent goes up (fixed cost)', { F: 16 }], ['🧈 Ingredients cost more', { m: 1.15 }], ['⏩ Jump to the long run', 'lr']];
   ['costs', 'pc-profit', 'pc-loss', 'pc-shutdown', 'pc-supply', 'pc-lr'].forEach(function (id) { CONF[id].ctl = C_FIRM; if (!CONF[id].ev) CONF[id].ev = EV_FIRM; });
@@ -343,6 +380,7 @@
       function apply(vv, e) {
         if (e === 'lr') { var x = firm(Object.assign({}, vv, { P: 5 }), { price: true }); vv.P = Math.round(x.minATC * 100) / 100; }
         else if (e === 'lrmc') vv.A = lrA(vv, o);
+        else if (typeof e === 'function') e(vv);
         else Object.keys(e).forEach(function (k) { vv[k] = e[k]; });
         return vv;
       }
@@ -403,12 +441,13 @@
 
   /* ================= graph-prediction quiz questions (drill "Graph predictions", Daily 10, practice final) =================
      Only numbers whose direction theory settles for sure are asked (SAFE); double shifts and the elasticity graphs are left out. */
-  var SAFE = /^(Equilibrium (price|quantity|wage|workers)|Quantity traded now|Buyers pay|Sellers keep|Shortage|Surplus \(extra unsold\)|Unemployment|Imports|Made at home|Price at home|Deadweight loss|Best output \(MR = MC\)|Profit|Total revenue|Quantity|Price|Consumer surplus|Workers hired|Wage paid|Most (pizzas|robots) possible|Gini coefficient|Poorest 20% get|Richest 20% get|Total product|Marginal product|Market makes)$/;
-  var NOQ = { elasticity: 1, 'elasticity-extremes': 1 };
+  var SAFE = /^(Equilibrium (price|quantity|wage|workers)|Quantity traded now|Buyers pay|Sellers keep|Shortage|Surplus \(extra unsold\)|Unemployment|Imports|Made at home|Price at home|Deadweight loss|Best output \(MR = MC\)|Profit|Total revenue|Quantity|Price|Consumer surplus|Workers hired|Wage paid|Most (pizzas|robots) possible|Gini coefficient|Poorest 20% get|Richest 20% get|Total product|Marginal product|Market makes|Long-run average cost)$/;
+  var NOQ = { elasticity: 1, 'elasticity-extremes': 1, pes: 1 };
   function nm(t) { t = String(t); if (t.indexOf('→') >= 0) t = t.split('→').pop(); var m = t.match(/(−|-)?\$?([\d,]+(\.\d+)?)/); return m ? (m[1] ? -1 : 1) * parseFloat(m[2].replace(/,/g, '')) : null; }
   function applyEv(cf, o, vv, e) {
     if (e === 'lr') { var x = firm(Object.assign({}, vv, { P: 5 }), { price: true }); vv.P = Math.round(x.minATC * 100) / 100; }
     else if (e === 'lrmc') vv.A = lrA(vv, o);
+    else if (typeof e === 'function') e(vv);
     else Object.keys(e).forEach(function (k) { vv[k] = e[k]; });
     return vv;
   }
@@ -1489,6 +1528,94 @@
       return out;
     },
     count: function (u) { return EXPL.filter(function (x) { return !u || x[0] === u; }).length; }
+  };
+
+  /* ---------- Elasticity sorter (topics 2.4 and 2.5): calculate the elasticity, then sort it (fresh numbers every time) ---------- */
+  var ES_CTX = {
+    s: [['lumber', 'mills'], ['handmade candles', 'candle makers'], ['fresh flowers', 'flower farms'], ['phone cases', 'phone-case makers'], ['bike rentals', 'rental shops'], ['concert T-shirts', 'printers']],
+    i: ['bus rides', 'restaurant meals', 'store-brand cereal', 'concert tickets', 'toothpaste', 'new cars', 'used clothing', 'streaming subscriptions'],
+    c: [['tea', 'coffee', 1], ['train tickets', 'bus tickets', 1], ['Brand B sports drink', 'Brand A sports drink', 1], ['ink cartridges', 'printers', -1], ['hot dog buns', 'hot dogs', -1], ['video games', 'game consoles', -1], ['pencils', 'socks', 0], ['umbrellas', 'movie tickets', 0]]
+  };
+  var ES_BINS = {
+    s: [['0', 'Perfectly inelastic (E = 0)'], ['in', 'Inelastic (between 0 and 1)'], ['unit', 'Unit elastic (E = 1)'], ['el', 'Elastic (greater than 1)']],
+    i: [['inf', 'Inferior good (negative)'], ['nec', 'Normal good: a necessity (between 0 and 1)'], ['lux', 'Normal good: a luxury (greater than 1)']],
+    c: [['sub', 'Substitutes (positive)'], ['comp', 'Complements (negative)'], ['none', 'Unrelated (about zero)']]
+  };
+  function esF(x) { x = Math.round(x * 100) / 100; return (x < 0 ? '−' : '') + String(Math.abs(x)); }
+  function esPick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function esMake(kind) {
+    var p = esPick([5, 10, 20, 25, 40]) * (Math.random() < 0.3 ? -1 : 1), r, ctx, txt, bin, nm;
+    if (kind === 's') {
+      r = esPick([0, 0.25, 0.5, 0.5, 1, 1.5, 2, 3]); ctx = esPick(ES_CTX.s);
+      var q = p * r; if (Math.abs(q % 1) > 1e-9) return null;
+      txt = 'The price of ' + ctx[0] + ' ' + (p > 0 ? 'rises' : 'falls') + ' ' + Math.abs(p) + '%. ' + (q === 0 ? 'The quantity supplied does not change (' + ctx[1] + ' cannot make any more or any fewer right now).' : 'The quantity supplied by ' + ctx[1] + ' ' + (q > 0 ? 'rises' : 'falls') + ' ' + Math.abs(q) + '%.');
+      bin = r === 0 ? '0' : r < 1 ? 'in' : r === 1 ? 'unit' : 'el'; nm = 'price elasticity of supply';
+      return { kind: 's', p: p, q: q, e: r, txt: txt, bin: bin, nm: nm, top: '% change in quantity supplied', bot: '% change in price' };
+    }
+    if (kind === 'i') {
+      r = esPick([-1.5, -0.5, -0.4, 0.4, 0.5, 0.8, 1.5, 2, 2.5]); ctx = esPick(ES_CTX.i);
+      var qi = p * r; if (Math.abs(qi % 1) > 1e-9) return null;
+      txt = 'Incomes ' + (p > 0 ? 'rise' : 'fall') + ' ' + Math.abs(p) + '%, and the quantity of ' + ctx + ' people buy ' + (qi > 0 ? 'rises' : 'falls') + ' ' + Math.abs(qi) + '%.';
+      return { kind: 'i', p: p, q: qi, e: r, txt: txt, bin: r < 0 ? 'inf' : r < 1 ? 'nec' : 'lux', nm: 'income elasticity of demand', top: '% change in quantity demanded', bot: '% change in income' };
+    }
+    ctx = esPick(ES_CTX.c);
+    r = ctx[2] === 0 ? 0 : ctx[2] * esPick([0.5, 1.5, 2]);
+    var qc = p * r; if (Math.abs(qc % 1) > 1e-9) return null;
+    txt = 'The price of ' + ctx[1] + ' ' + (p > 0 ? 'rises' : 'falls') + ' ' + Math.abs(p) + '%. ' + (qc === 0 ? 'The quantity of ' + ctx[0] + ' people buy does not change.' : 'The quantity of ' + ctx[0] + ' people buy ' + (qc > 0 ? 'rises' : 'falls') + ' ' + Math.abs(qc) + '%.');
+    return { kind: 'c', p: p, q: qc, e: r, txt: txt, bin: r > 0 ? 'sub' : r < 0 ? 'comp' : 'none', nm: 'cross-price elasticity of demand for ' + ctx[0], top: '% change in quantity of ' + ctx[0], bot: '% change in the price of ' + ctx[1] };
+  }
+  function esChoices(x) {
+    var out = [{ v: x.e, ok: true, why: 'Right. ' + x.top + ' ÷ ' + x.bot + ' = ' + esF(x.q) + '% ÷ ' + esF(x.p) + '% = ' + esF(x.e) + '.' }];
+    var add = function (v, why) { v = Math.round(v * 100) / 100; if (!isFinite(v) || out.some(function (o) { return Math.abs(o.v - v) < 0.005; })) return; out.push({ v: v, why: why }); };
+    if (x.q !== 0) add(x.p / x.q, 'This divides upside down. Put the QUANTITY change on top: ' + x.top + ' ÷ ' + x.bot + '.');
+    if (x.e !== 0) add(-x.e, 'Check the sign. ' + (x.q * x.p > 0 ? 'Both changes go the same direction, so the answer is positive.' : 'The two changes go opposite directions, so the answer is negative.'));
+    add(x.q - x.p, 'This subtracts the percentages. Elasticity DIVIDES them.');
+    [x.e + 0.5, x.e * 2 + 1, 1, -1, 0.5].forEach(function (v) { if (out.length < 4) add(v, 'Recalculate: ' + x.top + ' ÷ ' + x.bot + '.'); });
+    return MI.ui.shuffle(out.slice(0, 4));
+  }
+  function esBinWhy(x) {
+    var e = esF(x.e);
+    if (x.kind === 's') return x.e === 0 ? 'The quantity supplied did not change at all, so supply is perfectly inelastic (a vertical supply curve).' : x.e < 1 ? e + ' is between 0 and 1: the quantity supplied changed by a SMALLER percent than the price, so supply is inelastic.' : x.e === 1 ? 'The quantity changed by exactly the same percent as the price: unit elastic.' : e + ' is greater than 1: the quantity supplied changed by a BIGGER percent than the price, so supply is elastic.';
+    if (x.kind === 'i') return x.e < 0 ? e + ' is negative: people buy LESS as income rises (or more as income falls), so it is an inferior good.' : x.e < 1 ? e + ' is positive but less than 1: purchases move in the same direction as income, but by a smaller percent. A normal good that is a necessity.' : e + ' is greater than 1: purchases move in the same direction as income, by a bigger percent. A normal good that is a luxury.';
+    return x.e > 0 ? e + ' is positive: the price of one good and the purchases of the other move in the SAME direction (pricier coffee, more tea). Substitutes.' : x.e < 0 ? e + ' is negative: the price of one good and the purchases of the other move in OPPOSITE directions (cheaper hot dogs, more buns). Complements, used together.' : 'The price change had no effect on buying the other good, so the cross-price elasticity is zero: unrelated goods.';
+  }
+  function esRender(el, it, done, opts) {
+    var test = opts && opts.test, x = it.x, chs = esChoices(x), first = null, s1 = null, locked = false;
+    var bins = ES_BINS[x.kind], intro = x.txt + ' Find the ' + x.nm + ', then sort it.';
+    el.innerHTML = '<div class="qtxt">📏 ' + esc(x.txt) + ' ' + MI.ui.sayBtn(intro) + '</div>' +
+      '<div style="font-weight:800;margin:10px 0 6px">Step 1. Calculate the ' + esc(x.nm) + '.</div><div class="small" style="margin-bottom:6px">Formula: ' + esc(x.top) + ' ÷ ' + esc(x.bot) + '</div>' +
+      '<div class="choices es1">' + chs.map(function (c, i) { return '<button class="choice" data-i="' + i + '"><b>' + 'ABCD'[i] + '</b><span>' + esF(c.v) + '</span></button>'; }).join('') + '</div><div class="es1f"></div><div class="es2"></div><div class="fb"></div>';
+    el.querySelectorAll('.es1 .choice').forEach(function (b) {
+      b.onclick = function () {
+        if (s1 !== null) return; var c = chs[+b.dataset.i]; s1 = c;
+        el.querySelectorAll('.es1 .choice').forEach(function (z) { z.disabled = true; if (!test) { if (chs[+z.dataset.i].ok) z.classList.add('right'); else if (z === b) z.classList.add('wrong'); } else if (z === b) z.style.outline = '2px solid #8b91b8'; });
+        if (!test) el.querySelector('.es1f').innerHTML = '<div class="msg ' + (c.ok ? 'good' : 'bad') + '">' + (c.ok ? '✅ ' : '❌ ') + esc(c.ok ? c.why : c.why + ' The right answer is ' + esF(x.e) + '.') + '</div>';
+        el.querySelector('.es2').innerHTML = '<div style="font-weight:800;margin:12px 0 6px">Step 2. ' + (test ? 'Using your number, sort it.' : 'The ' + esc(x.nm) + ' is ' + esF(x.e) + '. Sort it.') + '</div><div class="choices">' + bins.map(function (bn, i) { return '<button class="choice" data-b="' + bn[0] + '"><b>' + 'ABCD'[i] + '</b><span>' + esc(bn[1]) + '</span></button>'; }).join('') + '</div>';
+        el.querySelectorAll('.es2 .choice').forEach(function (bb) {
+          bb.onclick = function () {
+            if (locked) return; locked = true;
+            var okb = bb.dataset.b === x.bin, ok = !!s1.ok && okb, right = bins.filter(function (bn) { return bn[0] === x.bin; })[0][1];
+            el.querySelectorAll('.es2 .choice').forEach(function (z) { z.disabled = true; if (!test) { if (z.dataset.b === x.bin) z.classList.add('right'); else if (z === bb) z.classList.add('wrong'); } else if (z === bb) z.style.outline = '2px solid #8b91b8'; });
+            var c = { t: esF(s1.v) + ', ' + bins.filter(function (bn) { return bn[0] === bb.dataset.b; })[0][1], ok: ok, why: '' };
+            if (!test) { var why = esBinWhy(x); el.querySelector('.fb').innerHTML = '<div class="msg ' + (ok ? 'good' : okb ? 'info' : 'bad') + '">' + (okb ? '✅ <b>' + esc(right) + '.</b> ' : '❌ <b>It is: ' + esc(right) + '.</b> ') + esc(why) + (ok ? '' : okb ? ' (Both steps must be right on the first try to count.)' : '') + ' ' + MI.ui.sayBtn(why) + '</div>'; }
+            done(ok, c);
+          };
+        });
+      };
+    });
+  }
+  MI.tryit.esortDrill = {
+    name: 'Elasticity sorter', icon: '📏', blurb: 'Supply, income, and cross-price elasticity: calculate it, then sort it. New numbers every time.',
+    make: function (u, n) {
+      if (u && u !== 2) return [];
+      var out = [], kinds = ['s', 'i', 'c'], t = 0;
+      while (out.length < n && t++ < 5000) {
+        var x = esMake(kinds[out.length % 3]); if (!x) continue;
+        out.push({ u: 2, t: x.kind === 's' ? '2.4' : '2.5', render: esRender, x: x, dk: 'esort', q: esc('📏 ' + x.txt + ' Find and sort the ' + x.nm + '.'), ch: [{ t: esF(x.e) + ', ' + ES_BINS[x.kind].filter(function (bn) { return bn[0] === x.bin; })[0][1], ok: true, why: esBinWhy(x) }] });
+      }
+      return MI.ui.shuffle(out);
+    },
+    count: function (u) { return !u || u === 2 ? 60 : 0; }
   };
 
 })();

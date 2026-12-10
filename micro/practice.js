@@ -255,7 +255,7 @@
     elasticity: 'flatter (elastic) vs steeper (inelastic) demand', 'elasticity-extremes': 'perfectly elastic (flat) and perfectly inelastic (vertical) demand', 'sd-surplus-areas': 'consumer and producer surplus at equilibrium',
     'tp-mp': 'total and marginal product with diminishing marginal returns', costs: 'short-run cost curves', 'pc-profit': 'a competitive firm earning economic profit (P above ATC)', 'pc-loss': 'a competitive firm with a loss that keeps producing (P between AVC and ATC)', 'pc-shutdown': 'a competitive firm that shuts down (P below AVC)', 'pc-lr': 'long-run equilibrium in perfect competition (P = min ATC)', 'pc-supply': 'a competitive firm’s supply curve (MC above AVC)',
     monopoly: 'a single seller with MR below demand, earning a profit', 'natural-monopoly': 'a natural monopoly: ATC falling across the whole market', 'monop-comp-sr': 'monopolistic competition in the short run (profit)', 'monop-comp-lr': 'monopolistic competition in the long run (demand touching ATC, zero profit)', 'price-disc': 'perfect price discrimination (MR = demand)',
-    'labor-pc': 'a competitive labor market and one wage-taking firm', monopsony: 'a monopsony: one big employer with MRC above labor supply', 'min-wage': 'a minimum wage above the equilibrium wage', 'ext-neg': 'a negative externality: MSC above MPC', 'ext-pos': 'a positive externality: MSB above MPB', lorenz: 'a Lorenz curve showing how income is shared', 'sd-x': ''
+    'labor-pc': 'a competitive labor market and one wage-taking firm', monopsony: 'a monopsony: one big employer with MRC above labor supply', 'min-wage': 'a minimum wage above the equilibrium wage', 'ext-neg': 'a negative externality: MSC above MPC', 'ext-pos': 'a positive externality: MSB above MPB', lorenz: 'a Lorenz curve showing how income is shared', lratc: 'a long-run average total cost curve: economies, constant returns, and diseconomies of scale', pes: 'short-run (steep) and long-run (flat) supply with the same demand increase', 'sd-x': ''
   };
   var WH = [
     [1, 'A country builds many new factories and trains more workers.', 'ppc-out', ['ppc-onegood', 'ppc-line', 'ppc']],
@@ -281,6 +281,8 @@
     [3, 'A perfectly competitive firm: the price falls below the lowest point of AVC.', 'pc-shutdown', ['pc-loss', 'pc-profit', 'pc-supply']],
     [3, 'Firms have entered a competitive industry until nobody earns economic profit.', 'pc-lr', ['pc-profit', 'pc-loss', 'monop-comp-lr']],
     [3, 'A café keeps adding cooks to the same small kitchen. Output grows, but more and more slowly.', 'tp-mp', ['costs', 'ppc', 'lorenz']],
+    [3, 'A furniture maker builds bigger and bigger factories. At first each chair gets cheaper to make; later the company gets so big that costs per chair rise.', 'lratc', ['costs', 'tp-mp', 'natural-monopoly']],
+    [2, 'Concert promoters cannot add seats tonight, but over the next year they can book bigger arenas. Demand for tickets jumps.', 'pes', ['elasticity', 'sd-s-up', 'elasticity-extremes']],
     [4, 'The only company allowed to sell a newly patented drug.', 'monopoly', ['pc-profit', 'monop-comp-lr', 'natural-monopoly']],
     [4, 'One water company can serve a whole town more cheaply than two companies could.', 'natural-monopoly', ['monopoly', 'pc-lr', 'monop-comp-sr']],
     [4, 'Many coffee shops sell slightly different drinks. New shops have stopped opening because no one earns extra profit.', 'monop-comp-lr', ['monop-comp-sr', 'monopoly', 'pc-lr']],

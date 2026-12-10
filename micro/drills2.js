@@ -280,6 +280,7 @@
   if (MI.tryit && MI.tryit.spendDrill) { MI.drill.spend = MI.tryit.spendDrill; MI.drillOrder.splice(MI.drillOrder.indexOf('ppc') + 1, 0, 'spend'); }
   if (MI.tryit && MI.tryit.explainDrill) { MI.drill.explain = MI.tryit.explainDrill; }
   if (MI.tryit && MI.tryit.inspectDrill) { MI.drill.inspect = MI.tryit.inspectDrill; MI.drillOrder.splice(MI.drillOrder.indexOf('point') + 1, 0, 'inspect'); }
+  if (MI.tryit && MI.tryit.esortDrill) { MI.drill.esort = MI.tryit.esortDrill; MI.drillOrder.splice(MI.drillOrder.indexOf('tilt') + 1, 0, 'esort'); }
   if (MI.drill.explain) MI.drillOrder.splice(MI.drillOrder.indexOf('inspect') + 1, 0, 'explain');
   /* drag skills: each drag question is tagged (it.dk) so My progress can show how each graph skill is going */
   MI.dragSkills = [
@@ -288,6 +289,7 @@
     { k: 'spend', name: 'Spending a budget for the most utility', href: '#drill/spend/1' },
     { k: 'move', name: 'Shifting demand and supply', href: '#drill/move/2' },
     { k: 'tilt', name: 'Elastic and inelastic demand', href: '#drill/tilt/2' },
+    { k: 'esort', name: 'Supply, income, and cross-price elasticity', href: '#drill/esort/2' },
     { k: 'control', name: 'Price ceilings and floors', href: '#drill/control/2' },
     { k: 'area', name: 'Finding areas: surplus, DWL, revenue, profit', href: '#drill/area' },
     { k: 'price', name: 'Profit, loss, and shutdown prices', href: '#drill/price/3' },

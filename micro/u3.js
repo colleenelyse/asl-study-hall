@@ -28,6 +28,7 @@ MI.U[3] = {
   },
   {
    "h": "3.3 Long-Run Production Costs",
+   "g": "lratc",
    "b": [
     "In the long run a firm can pick any plant size. The <b>long-run average total cost (LRATC)</b> curve shows the lowest ATC for each output level.",
     "<b>Economies of scale</b> (increasing returns to scale): LRATC falls as the firm grows. Reasons: workers specialize, bulk buying, big efficient machines. Doubling all inputs <i>more than</i> doubles output.",
@@ -292,6 +293,14 @@ MI.U[3] = {
   [
    "Price exactly at minimum AVC",
    "The firm is indifferent between producing and shutting down: either way, the loss equals the fixed cost."
+  ],
+  [
+   "Long-run average total cost (LRATC)",
+   "The lowest average cost possible at each output when the firm can choose any plant size. Usually U-shaped: economies of scale, then constant returns, then diseconomies of scale."
+  ],
+  [
+   "Diminishing marginal returns vs diseconomies of scale",
+   "Diminishing returns: SHORT run, one input fixed, MP falls. Diseconomies of scale: LONG run, every input grows, LRATC rises."
   ]
  ],
  "q": [
@@ -1544,6 +1553,75 @@ MI.U[3] = {
     "At P = minimum AVC, revenue covers all variable costs, so the loss is exactly the fixed cost, not more."
    ],
    "lvl": 2
+  },
+  {
+   "t": "3.3",
+   "lvl": 2,
+   "g": "lratc",
+   "q": "A firm’s long-run average total cost is $10 at 1,000 units, $8 at 2,000 units, $8 at 3,000 units, and $9 at 4,000 units. Its minimum efficient scale is",
+   "c": [
+    "2,000 units",
+    "3,000 units",
+    "1,000 units",
+    "4,000 units"
+   ],
+   "w": [
+    "Right. MES is the SMALLEST output where LRATC first reaches its lowest level ($8).",
+    "LRATC is still $8 at 3,000 units, but it already reached $8 at 2,000. MES is the smallest such output.",
+    "At 1,000 units LRATC is still falling (economies of scale).",
+    "At 4,000 units LRATC is rising (diseconomies of scale)."
+   ]
+  },
+  {
+   "t": "3.3",
+   "lvl": 2,
+   "q": "During a busy morning, a bakery adds more workers to its one small kitchen, and the cost of each extra loaf rises. Years later, a bakery chain opens more and more stores across the country, and its average cost per loaf rises. Which is correct?",
+   "c": [
+    "The first is diminishing marginal returns (short run); the second is diseconomies of scale (long run)",
+    "Both are diseconomies of scale",
+    "The first is diseconomies of scale; the second is diminishing marginal returns",
+    "Both are diminishing marginal returns"
+   ],
+   "w": [
+    "Right. One fixed kitchen = short run, so rising marginal cost comes from diminishing returns. Growing every input (more stores) = long run, so rising average cost is diseconomies of scale.",
+    "The kitchen is fixed in the first case, so it is a short-run idea.",
+    "This mixes them up: a fixed input means short run; all inputs growing means long run.",
+    "In the second case every input grows, so it is a long-run (scale) idea."
+   ]
+  },
+  {
+   "t": "3.3",
+   "lvl": 2,
+   "q": "A firm doubles every input (workers, machines, and floor space), and its output exactly doubles. On its long-run average total cost curve, the firm is",
+   "c": [
+    "on the flat part: constant returns to scale",
+    "on the falling part: economies of scale",
+    "on the rising part: diseconomies of scale",
+    "on its short-run ATC curve, because the inputs changed"
+   ],
+   "w": [
+    "Right. Output grows at the same rate as inputs, so cost per unit stays the same: LRATC is flat.",
+    "Economies of scale would mean output MORE than doubles.",
+    "Diseconomies of scale would mean output LESS than doubles.",
+    "When every input can change, it is the long run, so we use LRATC."
+   ]
+  },
+  {
+   "t": "3.3",
+   "lvl": 1,
+   "q": "Which is most likely a source of economies of scale?",
+   "c": [
+    "Buying ingredients in huge amounts at a discount",
+    "Adding so many layers of managers that decisions slow down",
+    "Adding another worker to a kitchen that cannot get bigger",
+    "A rise in the market price of the product"
+   ],
+   "w": [
+    "Right. Bulk buying lowers the cost of each unit as the firm grows.",
+    "That is a cause of DISeconomies of scale.",
+    "That is the short run (a fixed kitchen): diminishing marginal returns.",
+    "The market price is not a cost; it does not move LRATC."
+   ]
   }
  ],
  "frq": [

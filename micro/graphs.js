@@ -342,6 +342,30 @@ MI.U = MI.U || {};
     p.text(5, 9.3, 'P = MC = min ATC', '#f5c537', 'middle', 12); p.text(5, 8.6, 'zero economic profit', C.txt, 'middle', 11.5);
   }, 'Long-run equilibrium in perfect competition'); };
 
+  /* long-run average total cost: falls (economies of scale), flat (constant returns), rises (diseconomies) */
+  function LR(q, s, mes) { s = s || 0; mes = mes == null ? 3.5 : mes; var a = 3.2 + s, e = mes + 3; return q < mes ? a + 0.32 * (mes - q) * (mes - q) : q <= e ? a : a + 0.32 * (q - e) * (q - e); }
+  function LRd(q, mes) { mes = mes == null ? 3.5 : mes; var e = mes + 3; return q < mes ? -0.64 * (mes - q) : q <= e ? 0 : 0.64 * (q - e); }
+  function SR(q0, s, mes) { var y = LR(q0, s, mes), d = LRd(q0, mes); return function (q) { return y + d * (q - q0) + 0.9 * (q - q0) * (q - q0); }; }
+  MI.lratc = { LR: LR, SR: SR };
+  G.lratc = function () { return one(function (p) {
+    p.axes('Average cost ($)', 'Output (Q)', 'Long-run average total cost');
+    [1.8, 5, 8.3].forEach(function (q0, i) { p.fn(SR(q0), Math.max(0.3, q0 - 1.9), Math.min(9.9, q0 + 1.9), C.avc, i === 0 ? 'SRATC' : '', { w: 1.8, labAt: 0, lx: -8, ly: -6 }); });
+    p.fn(function (q) { return LR(q); }, 0.4, 9.9, C.atc, 'LRATC', { w: 3.4 });
+    p.vguide(3.5, 3.2, 'MES'); p.dot(3.5, 3.2);
+    p.text(1.6, 1.9, 'Economies', C.txt, 'middle', 11); p.text(1.6, 1.3, 'of scale', C.txt, 'middle', 11);
+    p.text(5, 1.9, 'Constant', C.txt, 'middle', 11); p.text(5, 1.3, 'returns', C.txt, 'middle', 11);
+    p.text(8.5, 1.9, 'Diseconomies', C.txt, 'middle', 11); p.text(8.5, 1.3, 'of scale', C.txt, 'middle', 11);
+    p.text(5.6, 9.3, 'Each SRATC = one plant size', C.avc, 'middle', 11.5);
+  }, 'Long-run average total cost'); };
+  /* price elasticity of supply: short run (steep) vs long run (flat), same demand increase */
+  G.pes = function () { return one(function (p) {
+    p.axes('Price', 'Quantity', 'Supply: short run vs long run');
+    p.line(1, 9, 9.5, 0.5, C.d, 'D1', { labAt: 1, lx: 6, ly: -2 }); p.line(2.5, 9.5, 10, 2, C.d, 'D2', { dash: true, labAt: 0, lx: 6, ly: 4 });
+    p.line(2.5, 1, 7.4, 8.8, C.s, 'S short run', { lx: -52, ly: -6 }); p.line(0.5, 3.65, 10, 6.5, C.mr, 'S long run', { lx: -74, ly: -10 });
+    p.dot(5, 5, '', '#fff'); p.dot(15 / 2.6, 12 - 15 / 2.6, 'SR', C.s, 8, -2); p.dot(8.5 / 1.3, 12 - 8.5 / 1.3, 'LR', C.mr, 4, 18);
+    p.text(0.3, 0.9, 'Same demand increase: price rises more', C.txt, 'start', 10.5); p.text(0.3, 0.35, 'when supply is inelastic (steep)', C.txt, 'start', 10.5);
+  }, 'Price elasticity of supply'); };
+
   /* ----- Unit 4 ----- */
   G.monopoly = function () { return one(function (p) {
     p.axes('Price, cost', 'Quantity', 'Monopoly');
@@ -458,10 +482,10 @@ MI.U = MI.U || {};
     sd: 'Market equilibrium', 'sd-d-up': 'Demand increases', 'sd-d-down': 'Demand decreases', 'sd-s-up': 'Supply increases', 'sd-s-down': 'Supply decreases',
     'sd-surplus-areas': 'Consumer and producer surplus', 'sd-ceiling': 'Price ceiling', 'sd-floor': 'Price floor', 'sd-tax': 'Per-unit tax', 'sd-world': 'World price and imports', 'sd-tariff': 'Tariff',
     elasticity: 'Elastic vs inelastic demand', 'elasticity-extremes': 'Perfectly elastic and inelastic', 'tp-mp': 'Total, marginal, and average product', costs: 'Short-run cost curves',
-    'pc-profit': 'Perfect competition: profit', 'pc-loss': 'Perfect competition: loss', 'pc-shutdown': 'Perfect competition: shut down', 'pc-supply': "Firm's supply curve", 'pc-lr': 'Perfect competition: long run',
+    'pc-profit': 'Perfect competition: profit', 'pc-loss': 'Perfect competition: loss', 'pc-shutdown': 'Perfect competition: shut down', 'pc-supply': "Firm's supply curve", 'pc-lr': 'Perfect competition: long run', lratc: 'Long-run average total cost (economies of scale)', pes: 'Elasticity of supply: short run vs long run',
     monopoly: 'Monopoly', 'natural-monopoly': 'Natural monopoly and regulation', 'monop-comp-sr': 'Monopolistic competition: short run', 'monop-comp-lr': 'Monopolistic competition: long run', 'price-disc': 'Perfect price discrimination',
     'labor-pc': 'Competitive labor market', monopsony: 'Monopsony', 'min-wage': 'Minimum wage', 'ext-neg': 'Negative externality', 'ext-pos': 'Positive externality', lorenz: 'Lorenz curve'
   };
-  MI.graphUnit = { ppc: 1, 'ppc-line': 1, 'ppc-out': 1, 'ppc-onegood': 1, sd: 2, 'sd-d-up': 2, 'sd-d-down': 2, 'sd-s-up': 2, 'sd-s-down': 2, 'sd-surplus-areas': 2, 'sd-ceiling': 2, 'sd-floor': 2, 'sd-tax': 2, 'sd-world': 2, 'sd-tariff': 2, elasticity: 2, 'elasticity-extremes': 2,
-    'tp-mp': 3, costs: 3, 'pc-profit': 3, 'pc-loss': 3, 'pc-shutdown': 3, 'pc-supply': 3, 'pc-lr': 3, monopoly: 4, 'natural-monopoly': 4, 'monop-comp-sr': 4, 'monop-comp-lr': 4, 'price-disc': 4, 'labor-pc': 5, monopsony: 5, 'min-wage': 5, 'ext-neg': 6, 'ext-pos': 6, lorenz: 6 };
+  MI.graphUnit = { ppc: 1, 'ppc-line': 1, 'ppc-out': 1, 'ppc-onegood': 1, sd: 2, 'sd-d-up': 2, 'sd-d-down': 2, 'sd-s-up': 2, 'sd-s-down': 2, 'sd-surplus-areas': 2, 'sd-ceiling': 2, 'sd-floor': 2, 'sd-tax': 2, 'sd-world': 2, 'sd-tariff': 2, elasticity: 2, 'elasticity-extremes': 2, pes: 2,
+    'tp-mp': 3, costs: 3, 'pc-profit': 3, 'pc-loss': 3, 'pc-shutdown': 3, 'pc-supply': 3, 'pc-lr': 3, lratc: 3, monopoly: 4, 'natural-monopoly': 4, 'monop-comp-sr': 4, 'monop-comp-lr': 4, 'price-disc': 4, 'labor-pc': 5, monopsony: 5, 'min-wage': 5, 'ext-neg': 6, 'ext-pos': 6, lorenz: 6 };
 })();
