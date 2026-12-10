@@ -86,7 +86,7 @@
   var CSS = '<style>.tl svg{width:100%;height:auto;display:block}.tl .tgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}@media(max-width:680px){.tl .tgrid{grid-template-columns:1fr}}.tl .rig{max-width:230px;margin:0 auto;width:100%}' +
     '.tl .btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}.tl .read{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.tl .read div{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:6px 10px;text-align:center}.tl .read span{display:block;font-size:11px;color:#a4aaca}.tl .read b{font-size:20px}' +
     '.tl .tmsg{background:#1d2247;border-left:4px solid #a685f2;border-radius:8px;padding:8px 10px;font-size:15px;margin-top:8px;min-height:24px}.tl .tmsg.good{border-color:#22c55e}.tl .tmsg.warn{border-color:#f5c537}.tl table.map{border-collapse:collapse;margin:8px auto;font-size:14px}.tl table.map td{border:1px solid var(--line);padding:5px 9px}.tl table.map td:first-child{font-weight:800}' +
-    '.tl .qbox{background:#1d2247;border-left:4px solid #a685f2;border-radius:8px;padding:10px;margin-top:10px;font-size:16px}.tl .qbox .choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}</style>';
+    '.tl .qbox{background:#1d2247;border-left:4px solid #a685f2;border-radius:8px;padding:10px;margin-top:10px;font-size:16px}.tl .qbox .choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.tl .fb{display:block;padding:0}</style>';
   C.LAB_TIT = {
     id: 'titlab', title: 'Titration', icon: '💧', unit: [11], lab: true,
     blurb: 'First pay off a debt one payment at a time. Then do the real thing: drip base into acid until it just turns pink, and find out how strong the acid was.',

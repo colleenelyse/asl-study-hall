@@ -51,7 +51,7 @@
     return '<svg viewBox="80 76 320 194" role="img" aria-label="scale">' + h + '</svg>';
   }
   var CSS = '<style>.cw svg{width:100%;height:auto;display:block}.cw .scn{max-width:420px;margin:0 auto}.cw .card2{text-align:center;font-size:17px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:6px auto;width:fit-content;max-width:100%}' +
-    '.cw .qbox{background:#1d2247;border-left:4px solid #a685f2;border-radius:8px;padding:10px;margin-top:10px;font-size:16px}.cw .qbox .choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.cw .fb{margin-top:6px;font-size:15px}.cw table.map{border-collapse:collapse;margin:8px auto;font-size:14px}.cw table.map td{border:1px solid var(--line);padding:5px 9px}</style>';
+    '.cw .qbox{background:#1d2247;border-left:4px solid #a685f2;border-radius:8px;padding:10px;margin-top:10px;font-size:16px}.cw .qbox .choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.cw .fb{display:block;margin-top:6px;font-size:15px;padding:0}.cw table.map{border-collapse:collapse;margin:8px auto;font-size:14px}.cw table.map td{border:1px solid var(--line);padding:5px 9px}</style>';
   C.LAB_COIN = {
     id: 'coinlab', title: 'Count by Weighing', icon: '🪙', unit: [9], lab: true,
     blurb: 'Banks don’t count coins one at a time. They weigh them. Chemists count atoms the same way: the mole is the roll.',
