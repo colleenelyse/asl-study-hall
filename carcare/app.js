@@ -69,12 +69,49 @@
       '<div class="card hero"><img class="cover" src="img/cover.png" alt=""><div class="txt"><h2>Car Care Essentials: study for the final</h2>' +
       '<p class="lead">Short notes, flashcards, quizzes that explain every answer, and hands-on practice for every unit. Tap 🔊 anywhere to hear it read aloud.</p>' + sayBtn('Car Care Essentials: study for the final. Short notes, flashcards, quizzes that explain every answer, and hands-on practice for every unit. Tap the speaker button anywhere to hear it read aloud.', 'Read this') + '</div></div>' +
       '<a class="review" href="#final"><span class="big">🏁</span><div><b>Final Exam Review</b>Mixed questions from every unit, like the real final.' + (fb !== undefined ? ' Your best: ' + fb + '%.' : '') + '</div></a>' +
+      '<a class="review r3" href="#play"><span class="big">🎮</span><div><b>Games &amp; simulators</b>' + playCount() + ' hands-on activities: jump-start a car, change a flat, fix the brakes and more. Each one says which unit it practices.</div></a>' +
       '<a class="review r2" href="#partid"><span class="big">🔎</span><div><b>Part ID round</b>Name the part from a word bank, like the last section of the final.</div></a>' +
       '<div class="quick"><a href="#vin" class="qk">🔢 VIN decoder</a><a href="#tirecode" class="qk">🛞 Tire code reader</a><a href="#oilgrade" class="qk">🛢️ What does 5W-30 mean?</a><a href="#dash" class="qk">🚨 Dashboard lights</a><a href="#bench" class="qk">🧰 Workbench</a><a href="#tools" class="qk">🔧 Tool ID</a></div>' +
-      ((CC.simList || []).length ? '<div class="sem">Hands-on simulators</div><div class="simtiles">' + CC.simList.map(function (x) { var b = best('sim:' + x.id); return '<a class="simtile" href="#sim/' + x.id + '"><span class="si">' + x.icon + '</span><b>' + esc(x.title) + '</b>' + (b !== undefined ? '<span class="best">Best: ' + b + '%</span>' : '') + '</a>'; }).join('') + '</div>' : '') +
       '<div class="sem">Units</div><div class="utiles">' + tiles + '</div>' +
       '<p class="note">Made for studying, not by the class. Where the class slides say something confusing or wrong, the notes point it out in <i>italics</i>. Your scores stay on this device only.</p>';
     window.scrollTo(0, 0);
+  }
+
+  /* ---------- games & simulators: every interactive activity in one place ---------- */
+  function playItems() {
+    var L = [];
+    (CC.simList || []).forEach(function (x) { L.push({ h: '#sim/' + x.id, i: x.icon, t: x.title, s: x.sub, u: x.unit, k: 'sim', b: best('sim:' + x.id) }); });
+    [['#vin', '🔢', 'VIN decoder', 'Tap each character; then practice', 'vin'],
+     ['#tirecode', '🛞', 'Tire code reader', 'Read P215/65R15 and the DOT date', 'tires'],
+     ['#oilgrade', '🛢️', 'Oil grades (5W-30)', 'Which is thicker? What does W mean?', 'oil'],
+     ['#dash', '🚨', 'Dashboard lights', 'What each light means', 'road'],
+     ['#bench', '🧰', 'Workbench', 'Pick up each tool and learn what it’s for', 'tools', 'bench'],
+     ['#tools', '🔧', 'Tool ID', 'Pictures with a word bank, like the test', 'tools']].forEach(function (a) {
+      L.push({ h: a[0], i: a[1], t: a[2], s: a[3], u: a[4], k: 'act', b: a[5] ? best(a[5]) : undefined });
+    });
+    (CC.diagrams || []).forEach(function (d) { L.push({ h: '#parts/' + d.id, i: d.steps ? '🔌' : (d.photoOnly ? '📷' : '🔎'), t: (d.steps ? '' : 'Parts: ') + d.title, s: d.steps ? 'Tap where each clamp goes, in order' : 'Explore, name it, find it', u: d.unit, k: 'act', b: best('parts:' + d.id) }); });
+    (CC.orders || []).forEach(function (o) { L.push({ h: '#order/' + o.id, i: '🔢', t: 'In order: ' + o.title, s: o.steps.length + ' steps', u: o.unit, k: 'act', b: best('order:' + o.id) }); });
+    (CC.sorts || []).forEach(function (o) { L.push({ h: '#sort/' + o.id, i: '🗂️', t: 'Sort it: ' + o.title, s: o.items.length + ' items', u: o.unit, k: 'act', b: best('sort:' + o.id) }); });
+    return L.filter(function (x) { return unit(x.u); });
+  }
+  function playCount() { return playItems().length; }
+  function playPage(f) {
+    var all = playItems(), uf = f && unit(f) ? f : '';
+    var chips = '<div class="pfilter"><a class="qk' + (uf ? '' : ' on') + '" href="#play">All (' + all.length + ')</a>' + CC.units.map(function (u) {
+      var n = all.filter(function (x) { return x.u === u.id; }).length;
+      return n ? '<a class="qk' + (uf === u.id ? ' on' : '') + '" href="#play/' + u.id + '" style="--uc:' + u.color + '"><span class="pdot"></span>' + u.n + '. ' + esc(u.name) + ' (' + n + ')</a>' : '';
+    }).join('') + '</div>';
+    function tile(x) {
+      var u = unit(x.u);
+      return '<a class="ptile" href="' + x.h + '" style="--uc:' + u.color + '"><span class="si">' + x.i + '</span><b>' + esc(x.t) + '</b>' +
+        (x.s ? '<span class="ps">' + esc(x.s) + '</span>' : '') + (x.b !== undefined ? '<span class="best">Best: ' + x.b + '%</span>' : '') +
+        '<span class="pu">From Unit ' + u.n + ': ' + esc(u.name) + '</span></a>';
+    }
+    var list = all.filter(function (x) { return !uf || x.u === uf; });
+    var sims = list.filter(function (x) { return x.k === 'sim'; }), acts = list.filter(function (x) { return x.k !== 'sim'; });
+    page('🎮 Games &amp; simulators', 'Every hands-on activity in one place. Tap a unit to see just that unit.', ['#', 'Home'],
+      chips + (sims.length ? '<div class="sem">Hands-on simulators (' + sims.length + ')</div><div class="ptiles">' + sims.map(tile).join('') + '</div>' : '') +
+      (acts.length ? '<div class="sem">More practice: parts, order, sort and readers (' + acts.length + ')</div><div class="ptiles">' + acts.map(tile).join('') + '</div>' : ''));
   }
 
   /* ---------- unit page ---------- */
@@ -668,6 +705,7 @@
       case 'bench': return benchPage();
       case 'dash': return dashPage();
       case 'sim': return simPage(parts[1]);
+      case 'play': return playPage(parts[1]);
       default: return home();
     }
   }
