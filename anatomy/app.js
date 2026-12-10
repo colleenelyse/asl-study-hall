@@ -3,7 +3,7 @@
   var app = document.getElementById('app');
   var KEY = 'aslcool-anatomy-v1';
   var store = { best: {}, bank: {} };
-  try { var sv = JSON.parse(localStorage.getItem(KEY)); if (sv) { store.best = sv.best || {}; store.bank = sv.bank || {}; } } catch (e) {}
+  try { var sv = JSON.parse(localStorage.getItem(KEY)); if (sv) { store.best = sv.best || {}; store.bank = sv.bank || {}; store.warm = sv.warm || null; } } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
   function best(k) { return store.best[k]; }
 
@@ -509,9 +509,11 @@
     stopTalk();
     var pct = Math.round(R.score / R.list.length * 100);
     if (R.key) { if (best(R.key) === undefined || pct > best(R.key)) store.best[R.key] = pct; save(); }
+    var warmNote = '';
+    if (R.warm) { var firstToday = warmFinish(); warmNote = '<div class="warmnote">☀️ Warm-up ' + (firstToday ? 'done for today' : 'done again') + ' · 🔥 ' + store.warm.streak + '-day streak' + (store.warm.days > 1 ? ' · ' + store.warm.days + ' days in all' : '') + '</div>'; }
     var msg = pct === 100 ? 'Perfect! 🎉' : pct >= 90 ? 'Awesome work!' : pct >= 70 ? 'Getting there!' : 'Keep practicing. Every miss is saved for review.';
     var missed = R.results.filter(function (r) { return !r.ok; });
-    var h = '<div class="card score">' + (R.strict ? '<div class="small">⏱️ Test conditions</div>' : '') + '<div class="big">' + pct + '%</div><div>' + R.score + ' of ' + R.list.length + ' right' + (R.strict ? '' : ' on the first try') + '</div><h2 style="margin-top:8px">' + msg + '</h2>' +
+    var h = '<div class="card score">' + (R.strict ? '<div class="small">⏱️ Test conditions</div>' : '') + '<div class="big">' + pct + '%</div><div>' + R.score + ' of ' + R.list.length + ' right' + (R.strict ? '' : ' on the first try') + '</div><h2 style="margin-top:8px">' + msg + '</h2>' + warmNote +
       '<div class="actions" style="justify-content:center"><button class="btn primary" id="again">Go again</button>' + (missed.length ? '<button class="btn" id="pm">Practice the ' + missed.length + ' I missed</button>' : '') + '<a class="btn ghost" href="' + R.back[0] + '">Back</a></div></div>';
     if (missed.length) {
       h += '<div class="card missed"><h3 class="ch">What to remember</h3>' + missed.map(function (r) {
@@ -618,6 +620,8 @@
       '<div class="qg"><span class="ql">🔎 Explore</span><div class="quick"><a class="qk" href="#x/body">🧍 The body</a><a class="qk" href="#moves">🏃 Movements</a><a class="qk" href="#x/sarc">🎚️ Sarcomere</a><a class="qk" href="#myo">📈 Myogram lab</a></div></div>' +
       '<div class="qg"><span class="ql">✅ Check yourself</span><div class="quick"><a class="qk" href="#test">📝 Practice test</a><a class="qk" href="#exam">⏱️ Test conditions</a><a class="qk" href="#progress">📊 My progress</a></div></div>' +
       '</div></div>';
+    var wd = warmDone(), ws = warmStreak();
+    h += '<a class="warm' + (wd ? ' done' : '') + '" href="#warm"><span class="big">' + (wd ? '✅' : '☀️') + '</span><span><b>Daily warm-up</b>' + (wd ? 'Done for today. See you tomorrow!' : '10 questions, about 5 minutes') + (ws ? ' · 🔥 ' + ws + '-day streak' : '') + '</span></a>';
     h += nextCard();
     if (nBank) h += '<a class="review" href="#review"><span class="big">🔁</span><span><b>Review my mistakes</b>' + nBank + ' saved to practice again</span></a>';
     h += '<div class="sem">Unit 4 · Muscular System</div><div class="utiles">' + SECTIONS.map(function (s) {
@@ -753,6 +757,48 @@
     document.getElementById('go').onclick = function () { startRun(testList(), 'exam', 'Test conditions', ['#', 'Home'], true); R.again = exam; };
   }
   function test() { startRun(testList(), 'test', 'Practice test', ['#', 'Home']); R.again = test; }
+
+  /* ---------- daily warm-up: 10 questions, about 5 minutes ---------- */
+  function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function dayBefore(ds) { var p = ds.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2] - 1); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function warmStreak() { var w = store.warm; if (!w) return 0; return (w.last === today() || w.last === dayBefore(today())) ? w.streak : 0; }
+  function warmDone() { return !!(store.warm && store.warm.last === today()); }
+  function weakSections() {
+    return SECTIONS.map(function (sc) {
+      var bs = sc.acts.map(function (a) { return best(sc.id + ':' + a.id); });
+      var avg = bs.reduce(function (t, b) { return t + (b === undefined ? 50 : b); }, 0) / bs.length;
+      return { id: sc.id, name: sc.name, avg: avg };
+    }).sort(function (a, b) { return a.avg - b.avg; });
+  }
+  function warmList() {
+    var list = [], seen = {};
+    function add(id) { if (id && !seen[id] && list.length < 10) { var ok = false; try { ok = !!makeItem(id); } catch (e) {} if (ok) { seen[id] = 1; list.push(id); } } }
+    // 1) up to 4 saved misses, oldest first
+    Object.keys(store.bank).sort(function (a, b) { return store.bank[a] - store.bank[b]; }).slice(0, 8).forEach(function (id) { if (list.length < 4) add(id); });
+    // 2) the two weakest sections, 2-3 each
+    var groups = allIds(), weak = weakSections().slice(0, 2);
+    weak.forEach(function (w, wi) { var g = shuffle(groups.filter(function (x) { return x.s === w.id; })), n = 0, k = 0, want = wi === 0 ? 3 : 2; while (n < want && k < 100) { var before = list.length; add(g[k % g.length].list.pop()); if (list.length > before) n++; k++; } });
+    // 3) fill with a mix of the whole unit
+    testList().forEach(add);
+    return { list: shuffle(list), weak: weak.map(function (w) { return w.name; }), misses: Math.min(4, Object.keys(store.bank).length) };
+  }
+  function warmup() {
+    stopTalk();
+    var w = warmList();
+    var st = warmStreak();
+    page(['#', 'Home'], '<div class="card"><h2>☀️ Daily warm-up</h2><p class="lead">10 quick questions, about 5 minutes. A little every day sticks better than a lot the night before.</p><ul>' +
+      (w.misses ? '<li><b>' + w.misses + '</b> question' + (w.misses === 1 ? '' : 's') + ' you missed before</li>' : '') +
+      '<li>Extra practice in <b>' + esc(w.weak.join(' and ')) + '</b> (your lowest or least-practiced areas)</li><li>The rest mixed from the whole unit</li></ul>' +
+      (warmDone() ? '<p class="small">✅ You already did today\'s warm-up. Another round is fine too.</p>' : '') +
+      (st ? '<p class="small">🔥 ' + st + '-day streak' + (warmDone() ? '' : '. Keep it going!') + '</p>' : '') +
+      '<div class="actions"><button class="btn primary" id="go">Start</button></div></div>');
+    document.getElementById('go').onclick = function () { startRun(w.list, null, 'Daily warm-up', ['#', 'Home']); R.warm = true; R.again = warmup; };
+  }
+  function warmFinish() {
+    var t = today(), w = store.warm;
+    if (!w || w.last !== t) { var streak = (w && w.last === dayBefore(t)) ? w.streak + 1 : 1; store.warm = { last: t, streak: streak, days: ((w && w.days) || 0) + 1 }; save(); return true; }
+    return false;
+  }
   function testList() {
     var groups = allIds(), list = [], seen = {};
     // 20: lean on naming muscles (8), then the rest
@@ -980,6 +1026,7 @@
     if (p[0] === 'progress') return progressPage();
     if (p[0] === 'test') return test();
     if (p[0] === 'exam') return exam();
+    if (p[0] === 'warm') return warmup();
     if (p[0] === 'review') return review();
     home();
   }
