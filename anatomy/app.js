@@ -62,7 +62,7 @@
   /* ---------- order steps ---------- */
   AN.steps = {
     contract: { name: 'Contraction, step by step', items: [
-      'A nerve impulse travels down the motor neuron to the synaptic knob.',
+      'A nerve impulse reaches the synaptic knob, and calcium enters the knob.',
       'The synaptic knob releases acetylcholine (ACh) into the synaptic cleft.',
       'ACh binds to receptors on the motor end plate.',
       'Sodium rushes into the muscle fiber; an action potential spreads along the sarcolemma.',

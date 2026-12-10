@@ -560,3 +560,47 @@ AN.q.energy.push(
         'Relaxation is the falling part of the curve.',
         'Oxygen debt happens after exercise.'] }
 );
+
+AN.q.layers.push(
+  { q: 'The sarcoplasmic reticulum (SR) is a specialized…', c: ['smooth endoplasmic reticulum (smooth ER)', 'mitochondrion', 'nucleus', 'Golgi apparatus'],
+    w: ['The SR is a special smooth ER that stores and releases calcium.',
+        'Mitochondria make ATP.',
+        'The nucleus holds the DNA. Muscle fibers have many nuclei.',
+        'The Golgi packages proteins; it is not the SR.'] },
+  { q: 'What is a triad?', c: ['one T-tubule between two sacs of sarcoplasmic reticulum', 'three myofibrils in a bundle', 'the three wrappers of a muscle', 'three motor neurons on one fiber'],
+    w: ['Tri = three parts: SR sac, T-tubule, SR sac. That is where the signal reaches the SR.',
+        'A bundle of myofibrils is a muscle fiber.',
+        'The three wrappers are epimysium, perimysium and endomysium, but they are not called a triad.',
+        'Each muscle fiber has just one neuromuscular junction.'] }
+);
+AN.q.sarc.push(
+  { q: 'The H zone is also called the…', c: ['bare zone', 'dark band', 'light band', 'Z disc'],
+    w: ['The H zone is "bare" of actin: myosin only, in the center.',
+        'The dark band is the A band.',
+        'The light band is the I band.',
+        'The Z disc is the border of a sarcomere.'] },
+  { q: 'Troponin has three parts. What do they bind to?', c: ['actin, tropomyosin and calcium', 'myosin, ATP and sodium', 'acetylcholine, sodium and calcium', 'actin, myosin and ATP'],
+    w: ['One part grabs actin, one holds tropomyosin, and one catches calcium. When calcium binds, troponin pulls tropomyosin off the binding sites.',
+        'Myosin and ATP work together at the myosin head; troponin does not bind them.',
+        'ACh and sodium act at the motor end plate, not on troponin.',
+        'Troponin does not bind myosin or ATP.'] },
+  { q: 'The myosin head is also an enzyme. Which one?', c: ['ATPase, which splits ATP', 'acetylcholinesterase, which breaks down ACh', 'creatine kinase', 'lactase'],
+    w: ['Myosin ATPase splits ATP into ADP + P, which cocks the head.',
+        'Acetylcholinesterase is in the synaptic cleft and breaks down ACh.',
+        'That enzyme works with creatine phosphate, not the myosin head.',
+        'Lactase digests milk sugar; it has nothing to do with muscle.'] }
+);
+AN.q.slide.push(
+  { q: 'When the nerve impulse reaches the synaptic knob, what enters the knob and makes it release ACh?', c: ['calcium', 'sodium', 'potassium', 'acetylcholinesterase'],
+    w: ['In class: calcium enters the axon terminal, and that makes the vesicles release ACh. (Later, calcium from the SR is what binds troponin.)',
+        'Sodium rushes into the MUSCLE fiber after ACh binds, not into the knob first.',
+        'Potassium is not the trigger for ACh release in class.',
+        'Acetylcholinesterase breaks ACh down; it does not cause its release.'] }
+);
+AN.q.energy.push(
+  { q: 'Which is a change in muscles with aging?', c: ['muscle is slowly replaced by connective tissue and fat', 'more myoglobin and creatine phosphate', 'more muscle fibers are made', 'reflexes get faster'],
+    w: ['With age there is less ATP, myoglobin and CP, and some muscle is replaced by connective tissue and fat.',
+        'Aging brings LESS myoglobin and CP.',
+        'New muscle fibers are not made; exercise makes existing fibers bigger.',
+        'Reflexes get slower with age.'] }
+);
