@@ -178,7 +178,9 @@ document.getElementById('saveBtn').onclick=function(){
 };
 document.getElementById('nav').onclick=function(e){var t=e.target.closest('[data-tab]');if(!t)return;TAB=t.dataset.tab;[].forEach.call(this.children,function(b){b.classList.toggle('on',b===t);});closeEd();draw();};
 
-function draw(){ if(TAB==='books') drawBooks(); else if(TAB==='stats') drawStats(); else if(TAB==='import') drawImport(); else if(TAB==='check') drawCheck(); else if(TAB==='assign') drawAssign(); else if(TAB==='maps') drawMaps(); else drawSettings(); }
+var MISSCHK=0;
+function draw(){ if(!MISSCHK){ MISSCHK=1; api('missing').then(function(d){ missBadge((d.missing||[]).length); }).catch(function(){}); }
+  if(TAB==='books') drawBooks(); else if(TAB==='stats') drawStats(); else if(TAB==='import') drawImport(); else if(TAB==='check') drawCheck(); else if(TAB==='assign') drawAssign(); else if(TAB==='maps') drawMaps(); else drawSettings(); }
 
 // ---------------- books ----------------
 var FILTERS=[['all','All'],['pick','⭐ Staff picks'],['hide','Hidden'],['nocover','No cover'],['es','Spanish'],['gn','Graphic'],['nf','Nonfiction'],['cn','Has content notes'],['easy','🧩 Easy to read'],['buzz','🔥 Talked about'],['new','🆕 New']];
@@ -217,6 +219,9 @@ function openEd(book){
     '<div class="checks"><label>Format <select id="e_fmt" style="width:auto;margin-left:6px">'+BF_FORMATS.map(function(o){return '<option value="'+o[0]+'"'+((b.fmt||(b.gn?'graphic':'prose'))===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></label>'+
       '<label>Chapters <select id="e_chap" style="width:auto;margin-left:6px">'+[['','Not sure yet'],['short','Short chapters'],['long','Long chapters']].map(function(o){return '<option value="'+o[0]+'"'+((b.chap||'')===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></label>'+
       '<label title="Tick this once you have read through this book\'s summary, hook, and content notes and they are right."><input type="checkbox" id="e_chk"'+(b.chk?' checked':'')+'> ✓ Checked by library staff</label></div>'+
+    '<div class="pnote"><label class="f">📍 On display right now (optional)</label><input type="text" id="e_disp" maxlength="120" placeholder="the New Arrivals table by the front door" value="'+esc(b.disp||'')+'">'+
+      '<label class="f">At which building</label><select id="e_dispAt" style="width:auto">'+[['','Both']].concat((settings().campuses||['North','South']).map(function(c){return [c,c+' Campus'];})).map(function(o){return '<option value="'+esc(o[0])+'"'+((b.dispAt||'')===o[0]?' selected':'')+'>'+esc(o[1])+'</option>';}).join('')+'</select>'+
+      '<p class="lead" style="margin:4px 0 0;font-size:13px">Students are sent there instead of the shelf. Clear it when the display comes down.</p></div>'+
     '<label class="f">For the honest questions</label><div class="checks" style="margin-top:0"><label>Reading level <select id="e_lvl" style="width:auto;margin-left:6px">'+[['easy','Easy'],['mid','Typical teen book'],['hard','Challenging']].map(function(o){return '<option value="'+o[0]+'"'+((b.lvl||'mid')===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></label>'+
       [['teen','🧑‍🤝‍🧑 About teens'],['pics','🖼️ Has pictures'],['buzz','🔥 Everyone\'s talking about it'],['screen','🎬 Movie or show'],['hook','⚡ Hooks you fast']].map(function(o){return '<label><input type="checkbox" id="e_'+o[0]+'"'+(b[o[0]]?' checked':'')+'> '+o[1]+'</label>';}).join('')+'</div>'+
     '<label class="f">Kinds of book (the first one matters most)</label>'+chipRow('g',BF_GENRES,b.g)+
@@ -256,7 +261,7 @@ function cnSpanish(cn){ var parts=String(cn||'').replace(/\.\s*$/,'').split(/\s*
 function saveEd(){
   var b=EDIT.b;
   b.t=val('e_t').trim(); b.a=val('e_a').trim(); b.call=val('e_call').trim().toUpperCase(); b.p=parseInt(val('e_p'),10)||0; b.isbn=val('e_isbn').replace(/[^0-9Xx]/g,'');
-  ['nf','es','s','pick','hide','teen','pics','buzz','screen','hook','chk'].forEach(function(k){b[k]=document.getElementById('e_'+k).checked;}); b.fmt=val('e_fmt'); b.gn=b.fmt==='graphic'||b.fmt==='manga'; b.chap=val('e_chap'); b.gb=EDIT.b.gb||''; b.lvl=val('e_lvl'); b.pickNote=val('e_pnote').trim(); b.pickBy=val('e_pby').trim(); if(b.pickNote) b.pick=true; var nw=document.getElementById('e_new').checked; if(nw&&!newArrival(b)) b.added=todayStr(); if(!nw) b.added='';
+  ['nf','es','s','pick','hide','teen','pics','buzz','screen','hook','chk'].forEach(function(k){b[k]=document.getElementById('e_'+k).checked;}); b.fmt=val('e_fmt'); b.gn=b.fmt==='graphic'||b.fmt==='manga'; b.chap=val('e_chap'); b.disp=val('e_disp').trim(); b.dispAt=val('e_dispAt'); b.gb=EDIT.b.gb||''; b.lvl=val('e_lvl'); b.pickNote=val('e_pnote').trim(); b.pickBy=val('e_pby').trim(); if(b.pickNote) b.pick=true; var nw=document.getElementById('e_new').checked; if(nw&&!newArrival(b)) b.added=todayStr(); if(!nw) b.added='';
   b.sum=val('e_sum').trim(); b.line=val('e_line').trim(); b.lineEs=val('e_lineEs').trim(); b.back=val('e_back').trim(); b.backEs=val('e_backEs').trim(); b.sumEs=document.getElementById('e_sumEs').value.trim(); b.cn=val('e_cn').trim(); var es=cnSpanish(b.cn); if(es) b.cnEs=es; else if(!b.cn) b.cnEs=''; b.img=val('e_img').trim();
   if(!b.t||!b.a){alert('Please type the title and the author.');return;}
   if(!b.call){alert('Please type the call number from the spine label.');return;}
@@ -313,8 +318,21 @@ function drawStats(){
     main.insertAdjacentHTML('beforeend','<div class="card"><h2>👍 Students\' thumbs (all time)</h2><p class="lead">From the phone page students open with the QR code. A book with at least '+min+' thumbs up, and 3 out of 4 thumbs up, gets "💚 Students loved this" on the kiosk. Change the number in Settings.</p>'+
       (vk.length?'<table class="imp"><tr><th>Book</th><th>👍</th><th>👎</th><th></th></tr>'+vk.slice(0,40).map(function(k){var u=V[k][0],dn=V[k][1],lv=u>=min&&u/(u+dn)>=.75;return '<tr><td>'+esc(bookName(k))+'</td><td>'+u+'</td><td>'+dn+'</td><td>'+(lv?'<span class="tag">💚 Loved</span>':'')+'</td></tr>';}).join('')+'</table>':'<p class="lead">No thumbs yet.</p>')+'</div>');
     document.getElementById('mon').onchange=function(){MONTH=this.value;drawStats();};
+    var mc=document.createElement('div'); main.insertBefore(mc, main.children[1]||null); drawMissing(mc);
   }).catch(function(e){main.innerHTML='<div class="card">'+esc(e.message)+'</div>';});
 }
+
+// 📭 "It wasn't on the shelf" reports from the kiosk (anonymous: the book and the building). They never change anything by themselves.
+function drawMissing(box){
+  api('missing').then(function(d){ var L=d.missing||[]; missBadge(L.length);
+    box.innerHTML='<div class="card"><h2>📭 Students couldn\'t find these</h2><p class="lead">When a student taps <b>It wasn\'t on the shelf</b> on the kiosk, the book shows up here. Nothing changes in the catalog by itself: take a look on the shelf, then tap <b>Done</b>.</p>'+
+      (L.length ? '<table class="imp"><tr><th>Book</th><th>Building</th><th>Times</th><th>Last</th><th></th></tr>'+L.map(function(m){ var b=DB.books.filter(function(x){return x.id===m.id;})[0];
+        return '<tr><td>'+(b?esc(b.t)+' <small>'+esc(b.call)+'</small>':esc(m.id))+'</td><td>'+esc(m.campus)+'</td><td>'+m.n+'</td><td>'+esc(new Date(m.last).toLocaleDateString('en-US',{month:'short',day:'numeric'}))+'</td><td><button class="b" data-mdone="'+esc(m.key)+'">Done</button></td></tr>'; }).join('')+'</table>'
+        : '<p class="lead" style="margin:0">Nothing right now. 🎉</p>')+'</div>';
+    box.onclick=function(e){ var t=e.target.closest('[data-mdone]'); if(!t) return; post('missing',{key:t.dataset.mdone}).then(function(){ drawMissing(box); }).catch(function(x){ alert(x.message); }); };
+  }).catch(function(){ box.innerHTML=''; });
+}
+function missBadge(n){ var b=document.querySelector('#nav [data-tab="stats"]'); if(b) b.textContent='What students tap'+(n?' (📭 '+n+')':''); }
 
 // ---------------- quick check: the facts behind the honest questions, one row per book ----------------
 var QC={kind:'all', only:false};

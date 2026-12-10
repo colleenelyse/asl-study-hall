@@ -276,6 +276,7 @@
   if (MI.tryit && MI.tryit.elDrill) { MI.drill.tilt = MI.tryit.elDrill; MI.drillOrder.splice(MI.drillOrder.indexOf('move') + 1, 0, 'tilt'); }
   if (MI.tryit && MI.tryit.pcDrill) { MI.drill.control = MI.tryit.pcDrill; MI.drillOrder.splice(MI.drillOrder.indexOf('tilt') + 1, 0, 'control'); }
   if (MI.tryit && MI.tryit.areaDrill) { MI.drill.area = MI.tryit.areaDrill; MI.drillOrder.splice(MI.drillOrder.indexOf('control') + 1, 0, 'area'); }
+  if (MI.tryit && MI.tryit.inspectDrill) { MI.drill.inspect = MI.tryit.inspectDrill; MI.drillOrder.splice(MI.drillOrder.indexOf('point') + 1, 0, 'inspect'); }
   /* drag skills: each drag question is tagged (it.dk) so My progress can show how each graph skill is going */
   MI.dragSkills = [
     { k: 'ppc-dot', name: 'Points on, inside, and outside the PPC', href: '#drill/ppc/1' },
@@ -287,7 +288,8 @@
     { k: 'price', name: 'Profit, loss, and shutdown prices', href: '#drill/price/3' },
     { k: 'point-mono', name: 'Monopoly: price, quantity, and regulation', href: '#drill/point/4' },
     { k: 'point-mpsy', name: 'Hiring in the labor market', href: '#drill/point/5' },
-    { k: 'point-ext', name: 'Externalities: market vs. best for society', href: '#drill/point/6' }
+    { k: 'point-ext', name: 'Externalities: market vs. best for society', href: '#drill/point/6' },
+    { k: 'inspect', name: 'Spotting mistakes in a graph', href: '#drill/inspect' }
   ];
   function dkOf(id, it) {
     if (id === 'ppc') return it.kind === 'dot' ? 'ppc-dot' : 'ppc-ends';

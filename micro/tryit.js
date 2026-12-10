@@ -973,4 +973,177 @@
     },
     count: function (u) { return AQ.filter(function (x) { return !u || AREAS[x[0]].u === u; }).length; }
   };
+  /* ---------- Graph Inspector (all units): a made-up classmate's graph with 0 to 2 mistakes; flag every part that is wrong ---------- */
+  var IN_OK = '#3ecf8e', IN_BAD = '#ff6b6b';
+  function ppcF(q) { return 10 * Math.sqrt(Math.max(0, 1 - q * q / 81)); }
+  var INSPECT = [
+    { id: 'ppc', u: 1, g: 'ppc', title: 'Many workers in a country lose their jobs. The country’s resources are not equally good at making both goods.', ask: 'Show the country’s production now.', ex: [],
+      parts: [
+        { k: 'ax', name: 'The axes', bx: 2.4, by: 10.6, ok: 'Each axis shows how much of one good is made: Pizzas and Robots.', bad: 'A PPC’s axes are amounts of two goods, not Price and Quantity. Price and Quantity are for supply and demand.' },
+        { k: 'shape', name: 'The shape of the PPC', bx: 4.5, by: function (b) { return b.shape ? 5.9 : 9.6; }, ok: 'It bows outward, because resources are not equally good at both goods. Each extra robot costs more and more pizza (increasing opportunity cost).', bad: 'A straight line means constant opportunity cost. These resources are NOT equally good at both goods, so the PPC must bow outward.' },
+        { k: 'shift', name: 'Whether the PPC moved', bx: 8.4, by: 2.6, ok: 'The PPC stays put. Losing jobs doesn’t change how much the country COULD make with all its resources.', bad: 'Unemployment does NOT shift the PPC. The country could still make the same amounts if everyone worked. It only moves production inside the curve.' },
+        { k: 'pt', name: 'The point for today', bx: 3.2, by: 4.9, ok: 'Point U is INSIDE the PPC: with jobless workers, the country makes less than it could.', bad: 'With unemployment, production is INSIDE the PPC, not on it. A point on the curve means every resource is used fully and efficiently.' }
+      ],
+      draw: function (p, b) {
+        p.axes(b.ax ? 'Price' : 'Robots', b.ax ? 'Quantity' : 'Pizzas');
+        var f = b.shape ? function (q) { return 10 - 10 * q / 9; } : ppcF;
+        p.fn(f, 0, 9, C.d, 'PPC', { labAt: 30, lx: 8, ly: -4 });
+        if (b.shift) { p.fn(function (q) { return 0.75 * f(q / 0.75); }, 0, 6.75, C.s, 'PPC after job losses', { labAt: 10, lx: 6, ly: 16, dash: true }); }
+        if (b.pt) p.dot(5.4, f(5.4), 'U', '#ffe14d', 8, -8); else p.dot(3.4, 3.6, 'U (today)', '#ffe14d', 8, -8);
+      } },
+    { id: 'sd', u: 2, g: 'sd-d-up', title: 'A popular video makes many more teens want electric scooters. Nothing changes for scooter makers.', ask: 'Show the scooter market after the video.', ex: [],
+      parts: [
+        { k: 'ax', name: 'The axes', bx: 2.4, by: 10.6, ok: 'Price is on the vertical axis and Quantity on the horizontal axis.', bad: 'The axes are switched. In AP Micro, Price always goes on the vertical axis and Quantity on the horizontal axis.' },
+        { k: 'dir', name: 'Which way demand shifted', bx: 7.6, by: 5.4, ok: 'More buyers want scooters at every price, so demand shifts RIGHT (D₁ to D₂).', bad: 'More people want scooters, so demand shifts RIGHT, not left. Left would mean buyers want fewer at every price.' },
+        { k: 'sup', name: 'The supply curve', bx: 7.8, by: 9.7, ok: 'Supply stays put. The video changes buyers, not makers.', bad: 'Supply should NOT move. Nothing changed for scooter makers. A change in price moves along the supply curve; it doesn’t shift it.' },
+        { k: 'lab', name: 'The new equilibrium labels', bx: 5.7, by: 0.9, ok: 'The new price P₂ and quantity Q₂ are marked where D₂ crosses S, so the change is easy to see.', bad: 'The new equilibrium has no labels. On the AP exam, mark the new price and quantity (P₂ and Q₂) on the axes, or you lose the point.' }
+      ],
+      draw: function (p, b) {
+        p.axes(b.ax ? 'Quantity' : 'Price', b.ax ? 'Price' : 'Quantity');
+        var d2 = b.dir ? -2 : 2, s2 = b.sup ? -2 : 0;
+        p.fn(function (q) { return 9 - q; }, 0, 9, C.d, 'D₁', { labAt: 59, lx: 4 });
+        p.fn(function (q) { return 9 + d2 - q; }, 0, Math.min(9.8, 9 + d2), C.d, 'D₂', { labAt: 59, lx: 4, dash: true });
+        p.fn(function (q) { return 1 + q * 0.9; }, 0, 9.5, C.s, 'S₁', { labAt: 59, lx: 4 });
+        if (s2) p.fn(function (q) { return 1 + (q - s2) * 0.9; }, 2, 9.8, C.s, 'S₂', { labAt: 59, lx: 4, dash: true });
+        var q1 = 8 / 1.9, p1 = 9 - q1; p.guide(q1, p1, 'Q₁', 'P₁');
+        var q2 = (8 + d2 + 0.9 * s2) / 1.9, p2 = 9 + d2 - q2;
+        if (b.lab) p.dot(q2, p2, '', '#fff'); else p.guide(q2, p2, 'Q₂', 'P₂');
+      } },
+    { id: 'firm', u: 3, g: 'pc-profit', title: 'A firm in a perfectly competitive market. The market price is $7.', ask: 'Show the firm’s profit-maximizing quantity and its profit.', ymax: 12, ex: [['q', 'prof']],
+      parts: [
+        { k: 'dem', name: 'The firm’s demand curve', bx: 0.9, by: 7.9, ok: 'In perfect competition the firm is a price taker: its demand is a flat line at the market price, P = MR = D.', bad: 'A perfectly competitive firm is a price taker, so its demand is a FLAT line at the market price, not a downward-sloping curve. A sloped demand is for a monopoly or monopolistic competition.' },
+        { k: 'atc', name: 'Where MC crosses ATC', bx: 5.1, by: 3.5, ok: 'MC crosses ATC at the lowest point of ATC. When MC is below ATC it pulls the average down; above, it pulls it up.', bad: 'MC must cross ATC at ATC’s LOWEST point. Here it crosses on the way down. Any time MC is below ATC, ATC is still falling.' },
+        { k: 'q', name: 'The quantity it makes (q*)', bx: 7.7, by: 0.9, ok: 'q* is where MR = MC (the price line meets MC), at 7 units.', bad: 'The firm makes the quantity where MR = MC, not where ATC is lowest. Profit is highest where the last unit’s extra revenue equals its extra cost.' },
+        { k: 'prof', name: 'The shaded profit', bx: 0.9, by: 6.1, ok: 'Profit is the rectangle between the price and ATC, at q*: (P − ATC) × q.', bad: 'The shading goes all the way down to zero. That rectangle is total REVENUE (P × q). Profit is only the part between the price and ATC.' }
+      ],
+      draw: function (p, b) {
+        p.axes('Price and cost', 'Quantity');
+        var atc = b.atc ? function (q) { var t = q - 1.5; return t / 2 + 12.5 / t; } : function (q) { return q / 2 + 12.5 / q; };
+        var q = b.q ? (b.atc ? 6.5 : 5) : 7, a = atc(q);
+        if (b.prof) p.area([[0, 7], [q, 7], [q, 0], [0, 0]], 'rgba(62,207,142,.28)'); else p.area([[0, 7], [q, 7], [q, a], [0, a]], 'rgba(62,207,142,.38)');
+        p.text(q / 2, b.prof ? 3 : (7 + a) / 2 - 0.2, 'Profit', '#fff', 'middle', 12);
+        p.fn(function (x) { return x; }, 0.6, 9.8, C.mc, 'MC', { labAt: 59, lx: 4 });
+        p.fn(atc, b.atc ? 2.6 : 1.5, 9.8, C.atc, 'ATC', { labAt: 59, lx: 4 });
+        if (b.dem) p.fn(function (x) { return 11 - 0.6 * x; }, 0, 9.8, C.d, 'D', { labAt: 59, lx: 4 }); else p.line(0, 7, 9.8, 7, C.p, 'P = MR = D', { lx: -96, ly: -6 });
+        p.vguide(q, b.dem ? 11 - 0.6 * q : 7, 'q*');
+      } },
+    { id: 'mono', u: 4, g: 'monopoly', title: 'A monopoly with a constant marginal cost of $2.', ask: 'Show its price, its quantity, and the deadweight loss.', ex: [['q', 'pr'], ['q', 'dwl']],
+      parts: [
+        { k: 'mr', name: 'The MR curve', bx: 4.6, by: 0.6, ok: 'MR starts at the same point as demand and falls twice as fast, so it hits the axis halfway to demand’s end.', bad: 'MR must start at the SAME point as demand and fall twice as fast. Here it runs parallel to demand, starting lower, which is wrong for a single-price monopoly with a straight-line demand curve.' },
+        { k: 'q', name: 'The monopoly quantity (Qm)', bx: 2.9, by: 0.8, ok: 'Qm is where MR = MC: 4 units.', bad: 'Qm is where MR = MC. This mark is where DEMAND meets MC, which is the efficient amount, not what a monopoly makes.' },
+        { k: 'pr', name: 'The monopoly price (Pm)', bx: -0.9, by: 4.0, ok: 'From Qm, go straight UP to demand for the price: $6.', bad: 'The price is read UP on the demand curve, not at the height where MR = MC. $2 is the marginal cost, not what buyers pay.' },
+        { k: 'dwl', name: 'The shaded deadweight loss', bx: 4.6, by: 4.8, ok: 'DWL is the triangle between demand and MC, from Qm out to where demand meets MC.', bad: 'Deadweight loss is to the RIGHT of Qm: the units buyers value above MC that are never made. This shading is part of the monopoly’s profit and buyers’ surplus.' }
+      ],
+      draw: function (p, b) {
+        p.axes('Price', 'Quantity');
+        if (b.dwl) p.area([[0, 6], [4, 6], [4, 2], [0, 2]], 'rgba(255,225,77,.3)'); else p.area([[4, 6], [8, 2], [4, 2]], 'rgba(255,225,77,.35)');
+        p.text(b.dwl ? 2 : 5.3, 3.4, 'DWL', '#fff', 'middle', 12);
+        p.fn(function (q) { return 10 - q; }, 0, 10, C.d, 'D', { labAt: 59, lx: 4 });
+        if (b.mr) p.fn(function (q) { return 6 - q; }, 0, 6, C.mr, 'MR', { labAt: 59, lx: 4 }); else p.fn(function (q) { return 10 - 2 * q; }, 0, 5, C.mr, 'MR', { labAt: 59, lx: 4 });
+        p.line(0, 2, 9.5, 2, C.mc, 'MC', { lx: 4, ly: 4 });
+        var q = b.q ? 8 : 4, pr = b.pr ? 2 : 10 - q;
+        if (b.pr) { p.vguide(q, 10 - q, 'Qm'); p.hguide(q, 2, 'Pm'); p.dot(q, 2, ''); } else p.guide(q, pr, 'Qm', 'Pm');
+      } },
+    { id: 'mpsy', u: 5, g: 'monopsony', title: 'A town has only one big employer, so it is a monopsony in the labor market.', ask: 'Show how many workers it hires and the wage it pays.', ex: [['L', 'w']],
+      parts: [
+        { k: 'ax', name: 'The axes', bx: 2.4, by: 10.6, ok: 'A labor market shows the Wage and the Number of workers.', bad: 'This is a labor market, so the axes are Wage and Number of workers, not Price and Quantity of the product.' },
+        { k: 'mfc', name: 'The MFC curve', bx: 4.5, by: 10.4, ok: 'MFC (marginal factor cost) starts where supply starts and rises twice as fast: to hire one more worker, the firm must raise the wage for everyone.', bad: 'MFC must start at the SAME point as labor supply and rise twice as fast. Each new hire raises the wage for everyone, so the gap between MFC and the wage grows as the firm hires more. A parallel line misses that.' },
+        { k: 'L', name: 'The number hired', bx: 3.0, by: 0.8, ok: 'It hires where MRP = MFC: 4 workers.', bad: 'A monopsony hires where MRP = MFC. This mark is where MRP meets SUPPLY, which is what a competitive labor market would hire.' },
+        { k: 'w', name: 'The wage', bx: -0.9, by: 5.0, ok: 'From the hiring point, go DOWN to the supply curve for the wage: $4.', bad: 'The wage is read DOWN on the labor supply curve, not at the height where MRP = MFC. Workers only need $4 to supply 4 workers.' }
+      ],
+      draw: function (p, b) {
+        p.axes(b.ax ? 'Price' : 'Wage', b.ax ? 'Quantity' : 'Number of workers');
+        p.fn(function (l) { return 12 - l; }, 0, 10, C.d, 'MRP = D', { labAt: 59, lx: -40, ly: -12 });
+        p.fn(function (l) { return l; }, 0, 9.8, C.s, 'S', { labAt: 59, lx: 4 });
+        if (b.mfc) p.fn(function (l) { return l + 4; }, 0, 6.6, C.mc, 'MFC', { labAt: 59, lx: 4 }); else p.fn(function (l) { return 2 * l; }, 0, 5.4, C.mc, 'MFC', { labAt: 59, lx: 4 });
+        var L = b.L ? 6 : 4, w = b.w ? 12 - L : L;
+        p.vguide(L, Math.max(12 - L, L), 'L'); p.hguide(L, w, 'W'); p.dot(L, w, '');
+      } },
+    { id: 'ext', u: 6, g: 'ext-neg', title: 'A factory’s smoke harms neighbors: $2 of harm for every unit it makes.', ask: 'Show the market amount, the amount best for society, and the deadweight loss.', ex: [],
+      parts: [
+        { k: 'fix', name: 'The policy to fix it', bx: 4.0, by: 9.4, ok: 'A $2 per-unit TAX equal to the harm moves the firm’s cost up to MSC, so the market makes Q*.', bad: 'A SUBSIDY would lower the firm’s cost and make even more. Too much is made, so the fix is a per-unit TAX equal to the $2 of harm.' },
+        { k: 'lab', name: 'The labels Qm and Q*', bx: 5.9, by: 0.9, ok: 'The market makes Qm, where demand meets the firm’s own cost (MPC). The best amount for society, Q*, is smaller, where demand meets MSC.', bad: 'The labels are switched. The market ignores the harm, so it makes MORE (Qm, where demand meets MPC). Q*, the best amount for society, is smaller.' },
+        { k: 'dwl', name: 'The shaded deadweight loss', bx: 5.8, by: 6.2, ok: 'DWL is the triangle between MSC and demand, from Q* to Qm: units whose social cost is more than they’re worth.', bad: 'DWL comes from the EXTRA units the market makes beyond Q*, so it sits between MSC and demand, from Q* to Qm, pointing back toward Q*.' }
+      ],
+      draw: function (p, b) {
+        p.axes('Price', 'Quantity');
+        if (b.dwl) p.area([[4, 6], [5, 5], [4, 4]], 'rgba(255,225,77,.38)'); else p.area([[4, 6], [5, 7], [5, 5]], 'rgba(255,225,77,.38)');
+        p.fn(function (q) { return 10 - q; }, 0, 10, C.d, 'D = MSB', { labAt: 59, lx: 4 });
+        p.fn(function (q) { return q; }, 0, 10, C.s, 'S = MPC', { labAt: 59, lx: 4 });
+        p.fn(function (q) { return q + 2; }, 0, 8, C.soc, 'MSC', { labAt: 59, lx: 4 }); p.text(4, 8.4, b.fix ? 'Fix: a $2 per-unit subsidy' : 'Fix: a $2 per-unit tax', '#ffe14d', 'middle', 12);
+        p.vguide(5, 5, b.lab ? 'Q*' : 'Qm'); p.vguide(4, 6, b.lab ? 'Qm' : 'Q*');
+      } }
+  ];
+  function inPickBad(cs) {
+    var ks = cs.parts.map(function (x) { return x.k; }), r = Math.random(), n = r < 0.2 ? 0 : r < 0.62 ? 1 : 2;
+    for (var tries = 0; tries < 40; tries++) {
+      var pick = ks.slice().sort(function () { return Math.random() - 0.5; }).slice(0, n);
+      if (!cs.ex.some(function (e) { return pick.indexOf(e[0]) >= 0 && pick.indexOf(e[1]) >= 0; })) return pick;
+    }
+    return ks.slice(0, Math.min(n, 1));
+  }
+  function inDraw(cs, bad, flags, show) {
+    var b = {}; bad.forEach(function (k) { b[k] = 1; });
+    var p = Plot({ w: 440, h: 340, ymax: cs.ymax }); cs.draw(p, b);
+    cs.parts.forEach(function (pt, i) {
+      var L = String.fromCharCode(65 + i), on = flags[pt.k], isBad = bad.indexOf(pt.k) >= 0;
+      var col = show ? (isBad ? IN_BAD : IN_OK) : (on ? IN_BAD : '#a685f2');
+      var x = p.X(pt.bx), y = p.Y(typeof pt.by === 'function' ? pt.by(b) : pt.by);
+      p.raw('<g class="tap" data-k="' + pt.k + '" style="cursor:pointer"><circle cx="' + x + '" cy="' + y + '" r="12" fill="' + col + '" stroke="#fff" stroke-width="1.5"/><text x="' + x + '" y="' + (y + 4.5) + '" fill="#10131a" font-size="13" font-weight="800" text-anchor="middle">' + L + '</text></g>');
+    });
+    return p;
+  }
+  function inspectRender(el, it, done, opts) {
+    var test = opts && opts.test, cs = INSPECT.filter(function (c) { return c.id === it.cs; })[0], flags = {}, locked = false;
+    var intro = 'Your classmate drew this graph. ' + cs.title + ' ' + cs.ask + ' Flag every part that is wrong. Some graphs have no mistakes.';
+    el.innerHTML = '<div class="qtxt">🔍 ' + esc(cs.title) + ' <b>' + esc(cs.ask) + '</b> ' + MI.ui.sayBtn(intro) + '</div><p class="lead">A classmate drew this graph. Tap a letter (or its button) to flag a part as a mistake. Some graphs have no mistakes at all.</p><div class="gwrap mvg tapg"></div><div class="inparts"></div><div class="actions"><button class="btn primary inchk">Check my inspection</button></div><div class="fb"></div>';
+    var box = el.querySelector('.mvg'), list = el.querySelector('.inparts'), chk = el.querySelector('.inchk');
+    function paint() {
+      var p = inDraw(cs, it.bad, flags, false); box.innerHTML = svg(p.html(), p.W, p.H, 'A classmate’s graph to inspect');
+      list.innerHTML = cs.parts.map(function (pt, i) { var on = !!flags[pt.k]; return '<button class="btn inrow' + (on ? ' on' : '') + '" data-k="' + pt.k + '" aria-pressed="' + on + '" style="display:block;width:100%;text-align:left;margin:6px 0;' + (on ? 'border-color:' + IN_BAD + ';background:rgba(255,107,107,.15)' : '') + '"><b>' + String.fromCharCode(65 + i) + '</b> · ' + esc(pt.name) + ' <span style="float:right">' + (on ? '🚩 Mistake' : '👍 Looks right') + '</span></button>'; }).join('');
+      var n = Object.keys(flags).filter(function (k) { return flags[k]; }).length;
+      chk.textContent = n ? 'Check my inspection (' + n + ' flagged)' : 'Check: I found no mistakes';
+    }
+    function tog(k) { if (locked || !k) return; flags[k] = !flags[k]; paint(); }
+    box.addEventListener('click', function (e) { var t = e.target.closest('.tap'); if (t) tog(t.dataset.k); });
+    list.addEventListener('click', function (e) { var t = e.target.closest('.inrow'); if (t) tog(t.dataset.k); });
+    paint();
+    chk.addEventListener('click', function () {
+      if (locked) return; locked = true; chk.disabled = true;
+      var miss = 0, wrongFlag = 0;
+      var rows = cs.parts.map(function (pt, i) {
+        var isBad = it.bad.indexOf(pt.k) >= 0, f = !!flags[pt.k], L = String.fromCharCode(65 + i);
+        if (isBad && !f) miss++; if (!isBad && f) wrongFlag++;
+        var tag = isBad ? (f ? '✅ <b>Caught it!</b>' : '❌ <b>Missed this mistake.</b>') : (f ? '❌ <b>This part was right.</b>' : '✅ Right: it was fine.');
+        return '<li style="margin:6px 0"><b>' + L + ' · ' + esc(pt.name) + ':</b> ' + tag + ' ' + (isBad ? pt.bad : pt.ok) + '</li>';
+      });
+      var ok = !miss && !wrongFlag, c = { t: ok ? 'Inspection right' : 'Inspection not quite', ok: ok, why: '' };
+      if (test) { done(ok, c); return; }
+      box.classList.add('done');
+      var p = inDraw(cs, it.bad, flags, true); box.innerHTML = svg(p.html(), p.W, p.H, 'The classmate’s graph, checked');
+      list.innerHTML = '';
+      var head = ok ? (it.bad.length ? '✅ <b>Great inspecting!</b> You found every mistake and left the right parts alone.' : '✅ <b>Right!</b> This graph had no mistakes. Leaving a correct graph alone is a skill too.') : '❌ <b>Not quite.</b> ' + (it.bad.length ? 'This graph had ' + it.bad.length + ' mistake' + (it.bad.length > 1 ? 's' : '') + '.' : 'This graph had no mistakes.') + (miss ? ' You missed ' + miss + '.' : '') + (wrongFlag ? ' You flagged ' + wrongFlag + ' part' + (wrongFlag > 1 ? 's' : '') + ' that ' + (wrongFlag > 1 ? 'were' : 'was') + ' right.' : '');
+      var sayText = cs.parts.map(function (pt) { return pt.name + ': ' + (it.bad.indexOf(pt.k) >= 0 ? pt.bad : pt.ok); }).join(' ');
+      var fixed = '';
+      if (it.bad.length) { var q = inDraw(cs, [], {}, true); fixed = '<div class="small" style="margin-top:10px">📊 The graph drawn correctly:</div><div class="gwrap small-g">' + svg(q.html(), q.W, q.H, 'The correct graph') + '</div>'; }
+      el.querySelector('.fb').innerHTML = '<div class="msg ' + (ok ? 'good' : 'bad') + '">' + head + ' ' + MI.ui.sayBtn(sayText) + '<ul style="margin:8px 0 0;padding-left:18px">' + rows.join('') + '</ul></div>' + fixed + '<a class="small glink" href="#graph/' + cs.g + '">🎛️ Play with this graph</a>';
+      done(ok, c);
+    });
+  }
+  MI.tryit.inspectDrill = {
+    name: 'Graph Inspector', icon: '🔍', blurb: 'A classmate drew a graph. Find every mistake (labels, shifts, shading, the wrong curve), and leave the right parts alone. Some graphs are perfect.',
+    make: function (u, n) {
+      var list = INSPECT.filter(function (c) { return !u || c.u === u; }), out = [], last = '';
+      if (!list.length) return [];
+      for (var i = 0; i < n; i++) {
+        if (i % list.length === 0) list.sort(function () { return Math.random() - 0.5; });
+        var cs = list[i % list.length], bad = inPickBad(cs), key = cs.id + bad.slice().sort().join();
+        if (key === last) bad = inPickBad(cs); last = cs.id + bad.slice().sort().join();
+        out.push({ u: cs.u, render: inspectRender, cs: cs.id, bad: bad, dk: 'inspect', q: esc('🔍 ' + cs.title + ' ' + cs.ask), ch: [{ t: bad.length ? 'Mistakes: ' + bad.map(function (k) { return cs.parts.filter(function (x) { return x.k === k; })[0].name; }).join('; ') : 'No mistakes', ok: true, why: '' }] });
+      }
+      return out;
+    },
+    count: function (u) { return INSPECT.filter(function (c) { return !u || c.u === u; }).length * 4; }
+  };
+
 })();

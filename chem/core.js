@@ -275,6 +275,52 @@
   C.tallyOf = function (id) { var t = store['t:' + id]; return Array.isArray(t) ? t : [0, 0]; };
   C.count = function (prefix) { var n = 0, s = 0; Object.keys(store).forEach(function (k) { if (k.indexOf(prefix) === 0 && typeof store[k] === 'number') { n++; s += store[k]; } }); return { n: n, s: s }; };
 
+  /* ---------- replayable problems (2026-12-10): every activity's make() runs with a seeded random number generator,
+     so a problem can be made again exactly (My Missed Questions, Test Day review). The problem object carries
+     _gen = { k: 'ACT_GASES', fn: 'make' | 'makeMode' | 'accelMake', arg, seed }. Only the outermost call is recorded. ---------- */
+  function rng(seed) { var a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  var depth = 0, ORIG = {};
+  function runSeeded(seed, f) { var keep = Math.random; Math.random = rng(seed); depth++; try { return f(); } finally { depth--; Math.random = keep; } }
+  C.instrumentActs = function () {
+    Object.keys(C).forEach(function (k) {
+      if (!/^ACT_/.test(k) || !C[k] || C[k]._wrapped) return;
+      var a = C[k]; a._wrapped = 1; ORIG[k] = {};
+      ['make', 'makeMode', 'accelMake'].forEach(function (fn) {
+        if (typeof a[fn] !== 'function') return;
+        var f = a[fn]; ORIG[k][fn] = f;
+        a[fn] = function (arg) {
+          if (depth) return f.apply(a, arguments);
+          var seed = Math.floor(Math.random() * 4294967296), args = arguments;
+          var p = runSeeded(seed, function () { return f.apply(a, args); });
+          if (p && typeof p === 'object') p._gen = { k: k, fn: fn, arg: arg === undefined ? null : arg, seed: seed };
+          return p;
+        };
+      });
+    });
+  };
+  /* make the same problem again (or, with fresh, a new one like it) */
+  C.replay = function (g, fresh) {
+    var a = C[g.k], f = ORIG[g.k] && ORIG[g.k][g.fn]; if (!a || !f) return null;
+    var seed = fresh ? Math.floor(Math.random() * 4294967296) : g.seed;
+    var p = runSeeded(seed, function () { return g.arg == null ? f.call(a) : f.call(a, g.arg); });
+    if (p) p._gen = { k: g.k, fn: g.fn, arg: g.arg, seed: seed };
+    return p;
+  };
+  function plain(h) { var d = document.createElement('div'); d.innerHTML = h || ''; d.querySelectorAll('svg,style,script,.art').forEach(function (x) { x.remove(); }); return (d.textContent || '').replace(/\s+/g, ' ').trim(); }
+  C.plainText = plain;
+  /* My Missed Questions: kept in this browser only (localStorage aslcool-chem-missed), newest first, at most 60.
+     Each one clears itself after it is right twice (the same problem, then one like it). */
+  var MKEY = 'aslcool-chem-missed';
+  C.missList = function () { try { var l = JSON.parse(localStorage.getItem(MKEY)); return Array.isArray(l) ? l : []; } catch (e) { return []; } };
+  C.missSave = function (l) { try { localStorage.setItem(MKEY, JSON.stringify(l.slice(0, 60))); } catch (e) {} };
+  C.missAdd = function (p, from) {
+    var g = p && p._gen; if (!g) return;
+    var l = C.missList(), id = g.k + '|' + g.fn + '|' + g.arg + '|' + g.seed;
+    l = l.filter(function (x) { return x.id !== id; });
+    var a = C[g.k] || {}, txt = plain(p.intro);
+    l.unshift({ id: id, g: g, t: (a.icon || '') + ' ' + (a.title || 'Problem'), u: a.unit ? a.unit[0] : null, x: txt.length > 110 ? txt.slice(0, 107) + '…' : txt, at: Date.now(), ok: 0, from: from || '' });
+    C.missSave(l);
+  };
   /* ---------- toast and confetti ---------- */
   var tt;
   C.toast = function (t) {
@@ -355,7 +401,8 @@
   C.flow = function (box, prob, o) {
     C.coachClose();
     o = o || {};
-    var at = 0, mistakes = 0, hints = 0, reveals = 0, finished = false;
+    var at = 0, mistakes = 0, hints = 0, reveals = 0, finished = false, missed = false, results = [];
+    function miss() { if (!missed) { missed = true; if (o.onMiss) o.onMiss(); } }
     box.innerHTML = '<div class="prob-intro">' + prob.intro + '</div><ol class="done-steps"></ol><div class="cur-step"></div><div class="prob-end"></div>';
     var doneEl = box.querySelector('.done-steps'), cur = box.querySelector('.cur-step'), end = box.querySelector('.prob-end');
     function answerHtml(s) { if (s.show) return s.show; if (s.type === 'num') return fmtNum(s.ans) + (s.unit ? ' ' + s.unit : ''); var r = s.opts.filter(function (x) { return x.ok; })[0]; return r ? r.h : ''; }
@@ -367,6 +414,7 @@
     }
     /* a wrong answer in practice: the same problem becomes a worked example, one pop-up per step */
     function walk() {
+      miss();
       C.flow(box, prob, { example: true, walk: true, nextLabel: 'Now try a new one →', onNext: o.onNext });
       try { box.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
     }
@@ -404,6 +452,7 @@
         explain();
         return;
       }
+      if (o.test) return testStep(s, n, total, h);
       if (s.type === 'custom') h += '<div class="custom"></div>';
       else if (s.type === 'num') h += '<div class="numrow"><input class="numin" type="text" inputmode="decimal" autocomplete="off" aria-label="answer">' + (s.unit ? '<span class="unit">' + s.unit + '</span>' : '') + '<button class="btn primary" data-ck>Check</button></div>';
       else h += '<div class="choices' + (s.cols ? ' c' + s.cols : '') + '">' + s.opts.map(function (x, i) { return '<button class="choice" data-i="' + i + '">' + x.h + '</button>'; }).join('') + '</div>';
@@ -411,7 +460,7 @@
       cur.innerHTML = h;
       var fb = cur.querySelector('.fb'), card = cur.querySelector('.step-card');
       function bad(t) {
-        mistakes++; fb.className = 'fb show warn'; fb.innerHTML = (t || 'Not quite.') + ' <span class="howtip">Stuck? Press <b>? Show me how</b> below.</span>';
+        mistakes++; miss(); fb.className = 'fb show warn'; fb.innerHTML = (t || 'Not quite.') + ' <span class="howtip">Stuck? Press <b>? Show me how</b> below.</span>';
         var hb = cur.querySelector('[data-how]'); if (hb) { hb.classList.remove('glow'); void hb.offsetWidth; hb.classList.add('glow'); }
         card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
       }
@@ -435,11 +484,50 @@
         });
       }
       cur.querySelector('[data-hint]').onclick = function () { if (!this._used) { hints++; this._used = 1; } fb.className = 'fb show info'; fb.innerHTML = '💡 ' + (s.hint || 'Look back at the steps above.'); cur.querySelector('[data-show]').hidden = false; };
-      cur.querySelector('[data-show]').onclick = function () { reveals++; good('shown'); };
+      cur.querySelector('[data-show]').onclick = function () { reveals++; miss(); good('shown'); };
       cur.querySelector('[data-how]').onclick = walk;
+    }
+    /* Test Day: one try per step, no hints, no right/wrong until the end (o.onDone gets { right, total, results }) */
+    function parseNum(v) { var raw = String(v).replace(/[, ]/g, '').replace(/[−–]/g, '-').replace(/^(-?[\d.]+)?(?:[×xX*·]|)10\^\(?(-?\d+)\)?$/, function (m, a, e) { return (a || '1') + 'e' + e; }); return raw === '' ? null : parseFloat(raw); }
+    function testStep(s, n, total, h) {
+      function record(ok, given) {
+        results.push({ ok: !!ok, given: given });
+        var li = document.createElement('li'); li.className = 'dstep tstep';
+        li.innerHTML = '<div class="dq">' + (s.label || 'Step ' + n) + ' <b class="da">' + (given == null || given === '' ? '(no answer)' : given) + '</b> <span class="tag">your answer</span></div>';
+        doneEl.appendChild(li); cur.innerHTML = ''; at++; next();
+      }
+      if (s.type === 'custom') h += '<div class="custom"></div>';
+      else if (s.type === 'num') h += '<div class="numrow"><input class="numin" type="text" inputmode="decimal" autocomplete="off" aria-label="answer">' + (s.unit ? '<span class="unit">' + s.unit + '</span>' : '') + '<button class="btn primary" data-ck>Answer</button></div>';
+      else h += '<div class="choices' + (s.cols ? ' c' + s.cols : '') + '">' + s.opts.map(function (x, i) { return '<button class="choice" data-i="' + i + '">' + x.h + '</button>'; }).join('') + '</div>';
+      h += '<div class="fb"></div><p class="testnote">Test Day: one try, no hints. You’ll see what you got right at the end.</p></div>';
+      cur.innerHTML = h;
+      if (s.type === 'num') {
+        var inp = cur.querySelector('.numin'), fb = cur.querySelector('.fb');
+        var ck = function () {
+          var v = parseNum(inp.value); if (v === null) return;
+          if (isNaN(v)) { fb.className = 'fb show warn'; fb.innerHTML = 'Type a number.'; return; }
+          var tol = s.tol == null ? 1e-9 : s.tol;
+          record(Math.abs(v - s.ans) <= tol || (s.scale && Math.abs(v / s.scale - s.ans) <= tol), C.esc(inp.value) + (s.unit ? ' ' + s.unit : ''));
+        };
+        cur.querySelector('[data-ck]').onclick = ck; inp.onkeydown = function (e) { if (e.key === 'Enter') ck(); };
+        setTimeout(function () { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 30);
+      } else if (s.type === 'custom') {
+        var done1 = false;
+        s.render(cur.querySelector('.custom'), function () { if (!done1) { done1 = true; record(true, '✓'); } }, function () { if (!done1) { done1 = true; record(false, '✗'); } });
+      } else {
+        cur.querySelectorAll('.choice').forEach(function (b) { b.onclick = function () { var x = s.opts[+b.dataset.i]; record(x.ok, x.h); }; });
+      }
     }
     function finish() {
       if (finished) return; finished = true;
+      if (o.test) {
+        var r = results.filter(function (x) { return x.ok; }).length;
+        end.innerHTML = '<div class="msg show"><b>Answer saved.</b></div><div class="actions"><button class="btn good" data-next>' + (o.nextLabel || 'Next question →') + '</button></div>';
+        end.querySelector('[data-next]').onclick = function () { if (o.onNext) o.onNext(); };
+        if (o.onDone) o.onDone({ right: r, total: results.length, results: results });
+        setTimeout(function () { try { end.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {} }, 50);
+        return;
+      }
       var stars = o.example ? 0 : reveals ? 1 : (mistakes + hints) === 0 ? 3 : (mistakes + hints) <= 2 ? 2 : 1;
       var d = typeof prob.done === 'function' ? prob.done(stars) : (prob.done || '');
       end.innerHTML = '<div class="msg show win">' + (o.example ? (o.walk ? '<b>That’s how you solve it.</b> Now try one on your own. ' : '<b>That’s the whole example.</b> ') : '<b>' + C.pick(['Great work!', 'You got it!', 'Nice job!', 'Solid!', 'Well done!']) + '</b> ' + C.starRow(stars)) + (d ? '<div class="donebox">' + d + '</div>' : '') +
@@ -523,7 +611,7 @@
     function run(m) {
       stage.querySelectorAll('.mode').forEach(function (b) { b.classList.toggle('on', b.dataset.m === m); });
       var p = m === 'ex' ? a.example() : a.make();
-      C.flow(box, p, { example: m === 'ex', nextLabel: m === 'ex' ? null : a.nextLabel, onDone: function (s) { if (m !== 'ex') { solved++; starsT += s; C.tally(a.id, s); if (a.onStars) a.onStars(s, p); paintSess(); } }, onNext: function () { run('go'); box.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
+      C.flow(box, p, { onMiss: m === 'ex' ? null : function () { C.missAdd(p, a.id); }, example: m === 'ex', nextLabel: m === 'ex' ? null : a.nextLabel, onDone: function (s) { if (m !== 'ex') { solved++; starsT += s; C.tally(a.id, s); if (a.onStars) a.onStars(s, p); paintSess(); } }, onNext: function () { run('go'); box.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
     }
     stage.querySelectorAll('.mode').forEach(function (b) { b.onclick = function () { run(b.dataset.m); }; });
     a.rerun = function () { run('go'); };

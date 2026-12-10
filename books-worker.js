@@ -41,6 +41,7 @@ function cleanBook(b) {
     call: str(b.call, 60).trim(), sum: str(b.sum, 1200), sumEs: str(b.sumEs, 1200), cn: str(b.cn, 200), cnEs: str(b.cnEs, 200), img: '', isbn: str(b.isbn, 20).replace(/[^0-9Xx]/g, ''), pick: !!b.pick, hide: !!b.hide, gb: /^[\w-]{6,20}$/.test(b.gb || '') ? b.gb : '',      // 📖 Google Books volume with a free preview ("Read the first pages" on the phone page)
     fmt: ['prose', 'graphic', 'manga', 'verse', 'illus'].includes(b.fmt) ? b.fmt : (b.gn ? 'graphic' : 'prose'),      // format, separate from fiction/true
     chap: ['short', 'long'].includes(b.chap) ? b.chap : '',      // chapters: short / long / '' = not known yet (never guessed)
+    disp: str(b.disp, 120).trim(), dispAt: str(b.dispAt, 30).trim(),      // 📍 on display right now (e.g. the New Arrivals table); dispAt = which building, '' = both
     line: str(b.line, 200), lineEs: str(b.lineEs, 220),      // one-line hook (original)
     back: str(b.back, 1400), backEs: str(b.backEs, 1600),      // 📖 back-cover summary (original, written for the Book Finder)
     pickNote: str(b.pickNote, 220).trim(), pickBy: str(b.pickBy, 60).trim(),      // 💬 staff pick note: one sentence + who said it (typed by library staff)
@@ -116,6 +117,21 @@ async function addEvent(req, env) {
 }
 
 // ---------- students' thumbs up / down (from the QR page on their phone; one per book per phone, kept on the phone) ----------
+// 📭 "It wasn't on the shelf" from the kiosk. Anonymous: just the book and the building. It NEVER changes the book's status;
+// it waits in KV 'books:missing' = { 'id|campus': { id, campus, n, first, last } } for the librarians (What students tap).
+async function addMissing(req, env) {
+  const ip = req.headers.get('cf-connecting-ip') || 'unknown', rk = 'bkmiss:' + ip, n = +(await env.LOCKS.get(rk) || 0);
+  if (n >= 10) return json({ ok: false, error: 'Thanks! We already have that.' }, 429);
+  let e = {}; try { e = JSON.parse((await req.text()).slice(0, 500)); } catch (x) { return json({ ok: false }, 400); }
+  const id = str(e.id, 80).replace(/[^a-z0-9-]/g, ''), campus = str(e.campus, 30).replace(/[^A-Za-z ]/g, '').trim();
+  const db = await booksDb(env, req); if (!id || !campus || !(db.books || []).some(b => b.id === id)) return json({ ok: false }, 400);
+  await env.LOCKS.put(rk, String(n + 1), { expirationTtl: 3600 });
+  const list = (await env.LOCKS.get('books:missing', 'json')) || {}, k = id + '|' + campus, now = new Date().toISOString();
+  list[k] = list[k] ? Object.assign(list[k], { n: list[k].n + 1, last: now }) : { id, campus, n: 1, first: now, last: now };
+  const keys = Object.keys(list); if (keys.length > 200) keys.sort((a, b) => list[a].last < list[b].last ? -1 : 1).slice(0, keys.length - 200).forEach(x => delete list[x]);
+  await env.LOCKS.put('books:missing', JSON.stringify(list));
+  return json({ ok: true });
+}
 // KV 'books:votes' = { id: [up, down] }. A book is "loved" with at least settings.lovedMin thumbs up (default 5) and 75% or more of them up.
 function lovedIds(votes, min) { return Object.keys(votes || {}).filter(id => { const [u, d] = votes[id]; return u >= min && u / (u + d) >= 0.75; }); }
 async function addVote(req, env) {
@@ -148,6 +164,7 @@ export async function booksRoute(req, env, url, p, h) {
     return json(m && m.img ? { img: m.img, spots: m.spots || {}, updated: m.updated } : { img: '' }, 200, { 'cache-control': 'public, max-age=300' });
   }
   if (p === '/library/api/request') return req.method === 'POST' ? addRequest(req, env) : json({ error: 'POST only' }, 405);
+  if (p === '/library/api/missing') return req.method === 'POST' ? addMissing(req, env) : json({ error: 'POST only' }, 405);
   if (p === '/library/api/event') return req.method === 'POST' ? addEvent(req, env) : json({ error: 'POST only' }, 405);
   if (!p.startsWith('/library/api/admin/')) return null;
 
@@ -186,6 +203,12 @@ export async function booksRoute(req, env, url, p, h) {
     const db = { v: 1, updated: new Date().toISOString(), books, settings: cleanSettings(body.settings), catalogLive: !!cur.catalogLive };
     await putDb(env, db);
     return json({ ok: true, updated: db.updated, count: books.length });
+  }
+  if (what === 'missing') {      // GET: the 📭 list · POST {key}: a librarian dealt with it (removes it)
+    const list = (await env.LOCKS.get('books:missing', 'json')) || {};
+    if (req.method === 'GET') return json({ missing: Object.keys(list).map(k => Object.assign({ key: k }, list[k])).sort((a, b) => a.last < b.last ? 1 : -1) });
+    let e = {}; try { e = JSON.parse((await req.text()).slice(0, 300)); } catch (x) { return json({ error: 'That request was not readable.' }, 400); }
+    delete list[str(e.key, 120)]; await env.LOCKS.put('books:missing', JSON.stringify(list)); return json({ ok: true });
   }
   if (what === 'backups') {      // GET: the saved days · POST {day, base}: put that day's copy back (today's state is backed up first)
     if (req.method === 'GET') {

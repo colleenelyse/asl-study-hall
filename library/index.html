@@ -174,6 +174,16 @@ body.big .sum{font-size:19px;line-height:1.55}
 .langrow button{min-height:48px;padding:0 20px;border-radius:24px;border:2px solid var(--line);background:#fff;font-size:18px;font-weight:600;cursor:pointer}
 .langrow button.on{background:var(--ink,#2b2420);color:#fff;border-color:transparent}
 .tiles.quick{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+/* Batch D: calm motion, visible focus, read-aloud buttons, Can't find it */
+.qsay{border:2px solid var(--line);background:#fff;border-radius:50%;width:48px;height:48px;font-size:22px;vertical-align:middle;cursor:pointer;margin-left:8px}
+.qsay.on{background:#2f6f62;color:#fff;border-color:transparent}
+.wallp{display:block;margin:12px auto 0;background:none;border:0;color:var(--mute);font-size:15px;min-height:44px;cursor:pointer;text-decoration:underline}
+body.still #wall .row{animation-play-state:paused!important}
+:focus-visible{outline:4px solid #3b5ba5!important;outline-offset:3px}
+.cantfind{margin-top:14px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px 14px}
+.cantfind b{display:block;font-size:19px;margin-bottom:8px}.cantfind p{margin:0 0 10px;font-size:17px}
+.cfb{display:flex;flex-wrap:wrap;gap:8px}.cantfind .btn{font-size:17px;padding:10px 16px;min-height:48px}
+@media (prefers-reduced-motion: reduce){ *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition:none!important;scroll-behavior:auto!important} #wall .row{animation:none!important} }
 </style>
 </head>
 <body>
@@ -184,11 +194,11 @@ body.big .sum{font-size:19px;line-height:1.55}
   <button class="lang" id="bigBtn" aria-label="Bigger text">🔎 Bigger text</button>
   <button class="lang" id="langBtn" aria-label="Español / English">🌎 Español</button>
 </header>
-<div id="wall"></div>
+<div id="wall" aria-hidden="true"></div>
 <main id="app"></main>
 <div class="bar" id="bar"></div>
-<div id="backBox" hidden><div class="bk"><button class="bkx" id="bkClose" aria-label="Close">✕</button><div id="bkIn"></div></div></div>
-<div id="idle"><div class="box"><h2 id="idleH">Still there?</h2><p><span id="idleP">Tap anywhere to keep going. Starting over in</span> <b id="idleN">10</b>…</p></div></div>
+<div id="backBox" hidden><div class="bk" role="dialog" aria-modal="true" aria-labelledby="bkTitle"><button class="bkx" id="bkClose" aria-label="Close">✕</button><div id="bkIn"></div></div></div>
+<div id="idle" role="alertdialog" aria-live="assertive" aria-labelledby="idleH"><div class="box"><h2 id="idleH">Still there?</h2><p><span id="idleP">Tap anywhere to keep going. Starting over in</span> <b id="idleN">10</b>…</p></div></div>
 <div class="sample" id="sampleTag" hidden>Practice catalog: shelf status is made up</div>
 
 <script src="tags.js"></script>
@@ -307,10 +317,10 @@ function logPick(id){ if(LOG && LOG.picked.indexOf(id)<0) LOG.picked.push(id); }
 // ===================== Drawing =====================
 var app=document.getElementById('app'), bar=document.getElementById('bar'), wall=document.getElementById('wall');
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-function tile(o,on,attrs){return '<button class="tile'+(on?' on':'')+'" '+attrs+'><span class="em">'+o.em+'</span><b>'+esc(T(o.label))+'</b>'+(o.sub?'<small>'+esc(T(o.sub))+'</small>':'')+'</button>';}
+function tile(o,on,attrs){return '<button class="tile'+(on?' on':'')+'" '+attrs+'><span class="em" aria-hidden="true">'+o.em+'</span><b>'+esc(T(o.label))+'</b>'+(o.sub?'<small>'+esc(T(o.sub))+'</small>':'')+'</button>';}
 function progress(){
   var list=stepList(), k=list.indexOf(S.step);
-  return '<div class="progress">'+list.map(function(_,i){return '<i class="'+(i<k?'done':i===k?'now':'')+'"></i>';}).join('')+'</div>';
+  return '<div class="progress" aria-hidden="true">'+list.map(function(_,i){return '<i class="'+(i<k?'done':i===k?'now':'')+'"></i>';}).join('')+'</div>';
 }
 function setBar(html){bar.innerHTML=html||'';bar.style.display=html?'flex':'none';}
 var COLORS=['#2f6f62','#c8553d','#3b5ba5','#8a4f9e','#b07a1a','#456b2d','#a33b5b','#1f7a8c','#6b4f3a','#c05e1b'];
@@ -322,6 +332,7 @@ function cover(b){
 
 function draw(keep){
   var y0=window.scrollY;
+  if(S.step!==LASTSTEP){ stopSpeaking(); LASTSTEP=S.step; }      // leaving a screen stops the voice
   document.getElementById('campTag').textContent = S.campus ? S.campus+' Campus' : '';
   document.getElementById('langBtn').textContent = LANG==='es' ? '🌎 English' : '🌎 Español';
   var big=document.body.classList.contains('big'); document.getElementById('bigBtn').textContent = big ? T('🔎 Normal text') : T('🔎 Bigger text'); document.documentElement.lang=LANG;
@@ -331,7 +342,7 @@ function draw(keep){
   wall.style.display = S.step==='welcome' ? 'flex' : 'none';
   var h='';
   if(S.step==='welcome'){
-    h='<div class="welcome"><div class="panel"><h2>'+T('Find your next book')+'</h2><p>'+T('Be real with us. Tap a few things and we\'ll find up to 5 books that are on the shelf right now.')+'</p><div class="two"><button class="btn go" data-act="start">'+T('Help me find a book')+'</button><button class="btn quickb" data-act="startQuick">'+T('⚡ Find something quick')+'</button></div><div class="two" style="margin-top:14px"><button class="btn love" data-act="startLike">'+T('❤️ Books like one I loved')+'</button></div><div class="tap">'+T('👆 Tap one to start')+'</div></div></div>';
+    h='<div class="welcome"><div class="panel"><h2>'+T('Find your next book')+'</h2><p>'+T('Be real with us. Tap a few things and we\'ll find up to 5 books that are on the shelf right now.')+'</p><div class="two"><button class="btn go" data-act="start">'+T('Help me find a book')+'</button><button class="btn quickb" data-act="startQuick">'+T('⚡ Find something quick')+'</button></div><div class="two" style="margin-top:14px"><button class="btn love" data-act="startLike">'+T('❤️ Books like one I loved')+'</button></div><div class="tap">'+T('👆 Tap one to start')+'</div><button class="wallp" id="wallPause">'+(document.body.classList.contains('still')?T('▶ Move the covers'):T('⏸ Pause the covers'))+'</button></div></div>';
     setBar('');
   } else if(S.step==='campus'){
     h=progress()+'<h2>'+T('Which building are you in?')+'</h2><p class="hint">'+T('We\'ll look on your shelves first.')+'</p><div class="camps">'+
@@ -401,6 +412,7 @@ function draw(keep){
     setBar('<button class="btn" data-act="home">'+T('Start over')+'</button><button class="btn go" data-act="retry">'+T('Try again')+'</button>');
   }
   app.innerHTML='<section class="screen">'+h+'</section>';
+  if(SAY_STEPS.indexOf(S.step)>-1){ var h2=app.querySelector('h2'); if(h2) h2.insertAdjacentHTML('beforeend',' <button class="qsay" id="qsay" aria-label="'+T('Read this screen to me')+'">🔊</button>'); }
   if(S.step==='find'){ drawQR(); drawMap(); drawNext(); }
   window.scrollTo(0,keep?y0:0);
 }
@@ -635,7 +647,9 @@ function spotLine(call){
 function drawFind(){
   var r=S.chosen, b=r.b, parts=String(b.call).split(' ');
   var go = r.here ? S.campus : r.inAt[0];
-  var steps = r.here
+  var shown = onDisplay(b, go);
+  var steps = r.here && shown ? ['📍 '+T('Right now it\'s on display: ')+esc(shown)+'.', ''+T('Check it out at the library desk.')+'']
+    : r.here
     ? [''+T('Go to ')+''+esc(section(b.call))+'.', spotLine(b.call), ''+T('Check it out at the library desk.')+'']
     : [''+T('Show this screen at the library desk.')+'',''+T('Ask them to send it from ')+''+esc(go)+' Campus.',''+T('They\'ll let you know when it\'s here.')+''];
   setBar('<button class="btn" data-act="toResults">'+T('← Back to my books')+'</button><button class="btn go" data-act="home">'+T('I\'m done')+'</button>');
@@ -645,9 +659,21 @@ function drawFind(){
     '<ol class="steps">'+steps.map(function(s){return '<li>'+s+'</li>';}).join('')+'</ol>'+
     (r.here ? '' : '<div class="alert travel">🚚 '+esc(settings().travelNote)+'</div>')+
     '<div class="alert tip" id="nextSer" hidden></div>'+
-    '<div class="alert tip">'+T('💡 Not on the shelf after all? Someone may be reading it at a table. Ask at the desk.')+'</div></div>'+
+    (r.here ? '<div class="cantfind" id="cantfind"><b>'+T('Can\'t find it?')+'</b><div class="cfb"><button class="btn" data-cf="like">'+T('🔁 Show me books like this one')+'</button><button class="btn" data-cf="ask">'+T('🙋 I\'ll ask a librarian')+'</button><button class="btn" data-cf="report">'+T('📭 It wasn\'t on the shelf')+'</button></div></div>' : '')+'</div>'+
     '<div class="qrbox"><div id="qr"></div><p>'+(b.gb?T('📱 Scan to save this book and read the first pages on your phone'):T('📱 Scan to save this book on your phone'))+'</p></div>'+
-    (r.here && DATA.maps[go] && DATA.maps[go].spots[secKey(b.call)] ? '<div class="mapbox" id="mapbox"><p class="hint" style="margin:12px">'+T('Loading the map…')+'</p></div>' : '')+'</div>';
+    (r.here && !shown && DATA.maps[go] && DATA.maps[go].spots[secKey(b.call)] ? '<div class="mapbox" id="mapbox"><p class="hint" style="margin:12px">'+T('Loading the map…')+'</p></div>' : '')+'</div>';
+}
+// 📍 A book the librarians put on a display (b.disp), at one building (b.dispAt) or both ('').
+function onDisplay(b, campus){ return b.disp && (!b.dispAt || b.dispAt===campus) ? b.disp : ''; }
+// Can't find it? Like this one / ask a librarian / "It wasn't on the shelf" (anonymous; it never changes the catalog).
+function cantFind(how){
+  var b=S.chosen&&S.chosen.b, box=document.getElementById('cantfind'); if(!b||!box) return;
+  if(how==='like'){ S.mode='like'; S.likeBook=b; findBooks(); return; }
+  if(how==='ask'){ box.innerHTML='<b>'+T('Show this screen at the library desk.')+'</b><p>'+T('A librarian can look it up and help you find it, or find you something just as good.')+'</p><button class="btn" data-cf="like">'+T('🔁 Show me books like this one')+'</button>'; return; }
+  if(how==='report'){
+    if(/^https?:/.test(location.protocol)) try{ fetch('api/missing',{method:'POST',body:JSON.stringify({id:b.id,campus:S.campus}),keepalive:true}); }catch(e){}
+    box.innerHTML='<b>'+T('Thanks for telling us!')+'</b><p>'+T('The librarians will look for it. Someone may be reading it at a table, or it may be on the wrong shelf.')+'</p><button class="btn go" data-cf="like">'+T('🔁 Show me books like this one')+'</button>';
+  }
 }
 function cardLink(r){
   var b=r.b, go=r.here?S.campus:r.inAt[0];
@@ -662,8 +688,26 @@ function drawQR(){
 }
 
 // ===================== Read aloud =====================
-var speaking=-1;
-function stopSpeaking(){ try{ speechSynthesis.cancel(); }catch(e){} speaking=-1; document.querySelectorAll('.say.on').forEach(function(x){x.classList.remove('on');}); }
+var speaking=-1, LASTSTEP='';
+// 🔊 on every question screen and the "where is it" screen: reads the question, the hint, and every choice (or the directions).
+var SAY_STEPS=['campus','reader','assign','want','kind','genres','interests','feel','len','series','quick','like','find'];
+function plain(t){ return String(t||'').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu,'').replace(/\s+/g,' ').trim(); }
+function sayScreen(){
+  if(speaking==='screen'){ stopSpeaking(); return; } stopSpeaking();
+  var sec=app.querySelector('.screen'); if(!sec) return; var parts=[];
+  sec.querySelectorAll('h2, h3, .hint, .langrow span, .langrow button, .tile, ol.steps li, .cantfind b, .cantfind button').forEach(function(el){
+    if(el.closest('.tile') && el!==el.closest('.tile')) return;
+    var t=el.classList.contains('tile') ? plain(el.querySelector('b').textContent)+(el.querySelector('small')?'. '+plain(el.querySelector('small').textContent):'') : plain(el.textContent.replace('🔊',''));
+    if(t) parts.push(/[.!?:]$/.test(t) ? t : t+'.');
+  });
+  speakText(parts.join(' '), LANG==='es', 'screen', document.getElementById('qsay'));
+}
+function speakText(text, es, who, btn){
+  var u=new SpeechSynthesisUtterance(text); u.lang=es?'es-US':'en-US'; u.rate=0.95;
+  var v=speechSynthesis.getVoices().filter(function(x){return x.lang && x.lang.indexOf(es?'es':'en')===0;}); if(v.length) u.voice=v[0];
+  u.onend=function(){ if(speaking===who) stopSpeaking(); }; speaking=who; if(btn) btn.classList.add('on'); speechSynthesis.speak(u);
+}
+function stopSpeaking(){ try{ speechSynthesis.cancel(); }catch(e){} speaking=-1; document.querySelectorAll('.say.on, .qsay.on').forEach(function(x){x.classList.remove('on');}); }
 function sayCard(k){
   if(!('speechSynthesis' in window)) return;
   if(speaking===k){ stopSpeaking(); return; }
@@ -686,7 +730,7 @@ function backText(b){ var es=(LANG==='es'||b.es)&&b.backEs; return {t: es?b.back
 function openBack(k){
   var r=S.page[k]; if(!r) return; stopSpeaking(); BACK={k:k,b:r.b,pages:false};
   if(LOG) LOG.back=1; else BACKPEND=1;
-  drawBack(); document.getElementById('backBox').hidden=false;
+  drawBack(); document.getElementById('backBox').hidden=false; try{ document.getElementById('bkClose').focus(); }catch(e){}
 }
 function closeBack(){ var el=document.getElementById('backBox'); if(el) el.hidden=true; if(speaking==='back') stopSpeaking(); BACK=null; GB_VIEW=null; }
 function drawBack(){
@@ -699,7 +743,7 @@ function drawBack(){
       '<div class="bkturn"><button class="btn" data-gb="prev">'+T('‹ Page')+'</button><button class="btn" data-gb="out">−</button><button class="btn" data-gb="in">+</button><button class="btn" data-gb="next">'+T('Page ›')+'</button></div></div>'+acts;
     loadSample(b); return;
   }
-  el.innerHTML='<div class="bkgrid"><div class="bkcov">'+cover(b)+'</div><div><h2>'+esc(b.t)+'</h2><p class="by">'+T('by ')+esc(b.a)+'</p>'+
+  el.innerHTML='<div class="bkgrid"><div class="bkcov">'+cover(b)+'</div><div><h2 id="bkTitle">'+esc(b.t)+'</h2><p class="by">'+T('by ')+esc(b.a)+'</p>'+
     '<button class="say" id="bkSay" aria-label="Read it to me">🔊</button>'+hookLine(b)+
     '<div class="bktext"'+(x.es?' lang="es"':'')+'>'+x.t.split(/\n\n+/).map(function(p){return '<p>'+esc(p)+'</p>';}).join('')+'</div>'+
     (b.cn?'<div class="heads">'+T('ℹ️ Content notes: ')+esc(LANG==='es'&&b.cnEs?b.cnEs:b.cn)+'</div>':'')+'</div></div>'+acts;
@@ -721,6 +765,7 @@ function sayBack(){
   u.lang=x.es?'es-US':'en-US'; u.rate=0.95; var v=speechSynthesis.getVoices().filter(function(y){return y.lang&&y.lang.indexOf(x.es?'es':'en')===0;}); if(v.length) u.voice=v[0];
   u.onend=function(){ if(speaking==='back') stopSpeaking(); }; speaking='back'; var btn=document.getElementById('bkSay'); if(btn) btn.classList.add('on'); speechSynthesis.speak(u);
 }
+document.addEventListener('keydown',function(e){ if(e.key==='Escape' && BACK) closeBack(); });
 document.getElementById('backBox').addEventListener('click',function(e){
   var t=e.target.closest('button'); if(e.target.id==='backBox'){ closeBack(); return; } if(!t||!BACK) return;
   if(t.id==='bkClose'||t.dataset.bkclose) closeBack();
@@ -749,6 +794,9 @@ document.addEventListener('click',function(e){
   if(t.id==='langBtn'){ stopSpeaking(); LANG=LANG==='es'?'en':'es'; if(LOG) LOG.es=1; draw(true); if(S.step==='find') { drawQR(); drawMap(); } return; }
   if(d.act==='start'){ S.mode='quiz'; S.step=stepList()[0]; draw(); }
   else if(d.act==='startQuick'){ S.mode='quick'; S.step=stepList()[0]; draw(); }
+  else if(t.id==='qsay'){ sayScreen(); }
+  else if(t.id==='wallPause'){ document.body.classList.toggle('still'); t.textContent=document.body.classList.contains('still')?T('▶ Move the covers'):T('⏸ Pause the covers'); }
+  else if(d.cf){ cantFind(d.cf); }
   else if(d.quick){ S.quick=d.quick; draw(true); setTimeout(findBooks,180); }
   else if(d.lang){ S.lang=d.lang; S.genres=[]; draw(true); }
   else if(d.act==='startLike'){ S.mode='like'; S.step=stepList()[0]; draw(); }
@@ -783,6 +831,7 @@ function poke(){
   clearTimeout(idleT); clearInterval(warnT); idleBox.classList.remove('on');
   if(S.step==='welcome') return;
   idleT=setTimeout(function(){
+    try{ if(speechSynthesis.speaking){ poke(); return; } }catch(e){}      // never cut off the voice: wait until it's done
     warnN=CFG.idleWarnSeconds; document.getElementById('idleN').textContent=warnN; idleBox.classList.add('on');
     warnT=setInterval(function(){ warnN--; document.getElementById('idleN').textContent=warnN;
       if(warnN<=0){ clearInterval(warnT); idleBox.classList.remove('on'); reset(); draw(); } },1000);
