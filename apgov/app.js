@@ -100,7 +100,7 @@
           fb = '<div class="msg bad">❌ <b>Not quite.</b> ' + c.why + ' ' + sayBtn(c.why) +
             '<div class="rightans">✅ <b>' + right.t + '</b>: ' + right.why + ' ' + sayBtn(right.why) + '</div></div>';
         }
-        if (it.g) fb += '<div class="small" style="margin-top:10px">📊 The diagram for this idea:</div><div class="gwrap small-g">' + GV.g(it.g) + '</div>';
+        if (it.g) fb += '<div class="small" style="margin-top:10px">📊 The diagram for this idea:</div>' + bigPic(it.g) + '';
         el.querySelector('.fb').innerHTML = fb;
         done(c.ok, c);
       };
@@ -126,7 +126,7 @@
     }
     function show() {
       var it = items[i];
-      page(o.back, '<div class="card">' + head() + '<div>' + (it.t ? '<span class="tag">Unit ' + it.u + ' · ' + esc(it.t) + '</span>' : '') + (it.lvl === 2 ? '<span class="tag hard">AP level</span>' : '') + '</div><div id="q"></div><div class="actions" id="nx"></div></div>');
+      page(o.back, '<div class="card">' + head() + '<div>' + (it.tag ? '<span class="tag">' + esc(it.tag) + '</span>' : it.t ? '<span class="tag">Unit ' + it.u + ' · ' + esc(it.t) + '</span>' : '') + (it.lvl === 2 ? '<span class="tag hard">AP level</span>' : '') + '</div><div id="q"></div><div class="actions" id="nx"></div></div>');
       if (o.minutes) tick();
       mc(document.getElementById('q'), it, function (ok, c) {
         if (ok) right++;
@@ -220,8 +220,9 @@
     var m = UNITS[u], d = U(u);
     if (!ready(u)) { page(['#', 'Home'], '<div class="card"><h2>' + m.emoji + ' Unit ' + u + ': ' + m.name + '</h2><p class="lead">This unit is still being written. Check back soon!</p></div>'); return; }
     var notes = d.notes.map(function (n, i) {
-      var body = '<ul>' + n.b.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' + (n.g ? '<div class="gwrap small-g">' + GV.g(n.g) + '</div>' : '');
-      return '<details class="nsec"' + (i === 0 ? ' open' : '') + '><summary>' + esc(n.h) + '</summary><div class="nbody">' + sayBtn(n.h + '. ' + n.b.join('. '), 'Read it to me') + body + '</div></details>';
+      var num = n.h.split(' ')[0], ttl = n.h.slice(num.length + 1);
+      var body = (n.g ? bigPic(n.g) : '') + '<ul>' + n.b.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>';
+      return '<details class="nsec" style="--uc:' + m.color + '"' + (i === 0 ? ' open' : '') + '><summary><span class="tnum">' + num + '</span> ' + esc(ttl) + (n.g ? ' <span class="haspic">📊</span>' : '') + '</summary><div class="nbody">' + sayBtn(n.h + '. ' + n.b.join('. '), 'Read it to me') + body + '</div></details>';
     }).join('');
     var traps = (d.traps || []).map(function (t) { return '<div class="trap"><b>⚠️ ' + t[0] + '</b><br>' + t[1] + ' ' + sayBtn(t[0] + '. ' + t[1]) + '</div>'; }).join('');
     var hard = d.q.filter(function (x) { return x.lvl === 2; }).length;
@@ -355,7 +356,7 @@
   }
   function graphPage(id) {
     var tips = GV.graphTips[id] || [], u = GV.graphUnit[id];
-    page(['#graphs', 'All diagrams'], '<div class="card"><h2>' + esc(GV.graphNames[id] || id) + '</h2><div class="small">Unit ' + u + '</div><div class="gwrap wide">' + GV.g(id) + '</div><h3>How to read it</h3><ul>' + tips.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>' + sayBtn((GV.graphNames[id] || '') + '. ' + tips.join(' '), 'Read it to me') +
+    page(['#graphs', 'All diagrams'], '<div class="card"><h2>' + esc(GV.graphNames[id] || id) + '</h2><div class="small">Unit ' + u + '</div>' + bigPic(id, 'wide') + '<h3>How to read it</h3><ul>' + tips.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>' + sayBtn((GV.graphNames[id] || '') + '. ' + tips.join(' '), 'Read it to me') +
       '<p class="small">Practice: cover the screen, sketch it on paper with every label, then compare.</p><div class="actions"><a class="btn" href="#u/' + u + '">Unit ' + u + '</a></div></div>');
   }
 
@@ -386,6 +387,60 @@
     l.render(document.getElementById('lab'));
   }
 
+  /* ---------- visuals: full-screen diagrams, clause colors, vote meter, case cards ---------- */
+  var lbZoom = 1;
+  function lbOpen(svg) {
+    lbClose(); lbZoom = 1;
+    var d = document.createElement('div'); d.className = 'lb'; d.id = 'lb';
+    d.innerHTML = '<div class="lbbar"><button class="btn" data-z="-1" aria-label="Zoom out">➖</button><button class="btn" data-z="0">Fit</button><button class="btn" data-z="1" aria-label="Zoom in">➕</button><button class="btn primary" id="lbx">✕ Close</button></div><div class="lbbox"><div class="lbin"></div></div>';
+    var c = svg.cloneNode(true); c.removeAttribute('style'); d.querySelector('.lbin').appendChild(c);
+    document.body.appendChild(d); document.body.style.overflow = 'hidden';
+    d.querySelector('#lbx').onclick = lbClose;
+    d.querySelector('.lbbox').onclick = function (e) { if (e.target === this) lbClose(); };
+    d.querySelectorAll('[data-z]').forEach(function (b) { b.onclick = function () { var z = +b.dataset.z; lbZoom = z === 0 ? 1 : Math.max(1, Math.min(4, lbZoom + z * 0.5)); d.querySelector('.lbin').style.width = (lbZoom * 100) + '%'; }; });
+  }
+  function lbClose() { var d = document.getElementById('lb'); if (d) d.remove(); document.body.style.overflow = ''; }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') lbClose(); });
+  document.addEventListener('click', function (e) {
+    var g = e.target.closest && e.target.closest('svg.graph'); if (!g || e.target.closest('a') || e.target.closest('.lb') || e.target.closest('.choice')) return;
+    lbOpen(g);
+  });
+  function bigPic(id, cls) { var s = GV.g(id); return s ? '<figure class="pic ' + (cls || '') + '">' + s + '<figcaption>🔍 Tap the picture to make it bigger</figcaption></figure>' : ''; }
+
+  var CLAUSE = [
+    [/establishment|free exercise|religion/i, '#4ab0f5', '1st Amendment: religion'],
+    [/1st Amendment|First Amendment|speech|press/i, '#5ee0e0', '1st Amendment: speech and press'],
+    [/2nd Amendment|Second Amendment|bear arms/i, '#ff9f43', '2nd Amendment'],
+    [/6th Amendment|Sixth Amendment|counsel|lawyer/i, '#3ecf8e', '6th Amendment'],
+    [/equal protection/i, '#a685f2', '14th Amendment: equal protection'],
+    [/commerce|necessary and proper|Article I\b|Article I,/i, '#f5c537', 'Article I: powers of Congress'],
+    [/Article III|judicial/i, '#f2668b', 'Article III: the courts'],
+    [/due process|privacy/i, '#ff7eb6', '14th Amendment: due process']
+  ];
+  function clauseOf(txt) { for (var i = 0; i < CLAUSE.length; i++) if (CLAUSE[i][0].test(txt || '')) return CLAUSE[i]; return [null, '#a4aaca', 'The Constitution']; }
+  function voteMeter(v) {
+    var m = String(v || '').match(/(\d+)\s*[–-]\s*(\d+)/), yes, no;
+    if (m) { yes = +m[1]; no = +m[2]; } else if (/unanimous/i.test(v || '')) return '<div class="vote"><div class="vlab">🔨 Vote: <b>Unanimous</b> (every justice who took part agreed)</div></div>';
+    else return '';
+    var seats = '';
+    for (var i = 0; i < 9; i++) seats += '<i class="' + (i < yes ? 'y' : i < yes + no ? 'n' : 'o') + '" title="' + (i < yes ? 'majority' : i < yes + no ? 'dissent' : 'did not take part') + '"></i>';
+    return '<div class="vote"><div class="seats">' + seats + '</div><div class="vlab">🔨 Vote: <b>' + yes + '–' + no + '</b> · <span class="ky">■</span> majority <span class="kn">■</span> dissent' + (yes + no < 9 ? ' <span class="ko">■</span> did not take part' : '') + (no === 0 ? ' · everyone agreed' : yes - no === 1 ? ' · decided by one vote!' : '') + '</div></div>';
+  }
+  /* c = GV.cases entry, ra = GV.ra.cases entry (optional) */
+  function caseCard(c, ra) {
+    var cl = clauseOf((ra && ra.clause) || c.clause), col = cl[1];
+    function panel(icon, h, txt, extra) { return txt ? '<div class="cpan"><div class="cph">' + icon + ' ' + h + '</div><div>' + txt + ' ' + sayBtn(h + '. ' + txt) + '</div>' + (extra || '') + '</div>' : ''; }
+    return '<div class="ccard" style="--cc:' + col + '"><div class="chead"><div class="cyear">' + c.year + '</div><div><div class="cname">' + esc(c.name) + '</div><span class="cbadge">' + cl[2] + '</span></div></div>' +
+      (c.clue ? '<div class="chook">🧠 ' + c.clue + '</div>' : '') +
+      '<div class="cpans">' + panel('🔎', 'What happened', ra ? ra.bg : c.facts) + panel('📜', 'The Constitution', ra ? ra.clause : c.clause, c.question ? '<div class="cq">❓ ' + c.question + '</div>' : '') + panel('🔨', 'The ruling', ra ? ra.rule : c.holding) + '</div>' +
+      voteMeter(ra ? ra.vote : c.holding) + (ra && ra.alt ? '<div class="msg info">📚 ' + ra.alt + '</div>' : '') + '</div>';
+  }
+  function caseTimeline(list) {
+    var used = {};
+    var rows = list.map(function (c) { var cl = clauseOf(c.clause); used[cl[2]] = cl[1]; return '<a class="tl" href="#case/' + c.id + '" style="--cc:' + cl[1] + '"><span class="tly">' + c.year + '</span><span class="tld"></span><span class="tln"><b>' + esc(c.name) + '</b><small>' + (c.clue || '') + '</small></span></a>'; }).join('');
+    return '<div class="legend2">' + Object.keys(used).map(function (k) { return '<span style="--cc:' + used[k] + '">' + k + '</span>'; }).join('') + '</div><div class="tlwrap">' + rows + '</div>';
+  }
+
   /* ---------- required cases and documents ---------- */
   var NOTREQ = ['roe'];
   function refs(kind) { return ((kind === 'case' ? GV.cases : GV.docs) || []).filter(function (r) { return NOTREQ.indexOf(r.id) < 0; }); }
@@ -402,21 +457,23 @@
     page(['#', 'Home'], '<div class="card"><h2>' + (isC ? '⚖️ Required Supreme Court cases' : '📜 Required documents') + '</h2><p class="lead">' + intro + ' ' + sayBtn(intro) + '</p>' +
       '<div class="small">Practice:</div><div class="chips">' + MATCH[kind].map(function (m) { var b = store.best['m-' + kind + '-' + m[0]]; return '<a class="chipbtn" href="#match/' + kind + '/' + m[0] + '">' + m[1] + (b != null ? ' · ' + b + '%' : '') + '</a>'; }).join('') +
       '<a class="chipbtn" href="#match/' + kind + '/q">❓ AP-style questions</a></div></div>' +
-      (list.length ? '<div class="card">' + list.map(function (r) {
-        return '<a class="act" href="#' + kind + '/' + r.id + '"><span class="ai">' + (isC ? '⚖️' : '📜') + '</span><span><div class="an">' + esc(r.name) + ' (' + r.year + ')</div><div class="ap">' + (isC ? r.clause : r.author) + ' · Unit ' + r.unit + '</div></span></a>';
-      }).join('') + '</div>' : '<div class="card">Coming soon.</div>'));
+      (!list.length ? '<div class="card">Coming soon.</div>' : isC ? '<div class="card"><h3 class="ch">🕰️ The cases in time order, colored by the part of the Constitution</h3>' + caseTimeline(list) + '</div>' :
+        '<div class="docgrid">' + list.map(function (r) {
+          return '<a class="doc" href="#doc/' + r.id + '"><span class="dyear">' + r.year + '</span><b>' + esc(r.name) + '</b><small>' + esc(String(r.author).split(' (')[0]) + '</small><span class="dbig">' + (r.clue || '') + '</span>' + (r.id === 'fed39' || r.id === 'gettysburg' || r.id === 'emancipation' || r.id === 'wealth' ? '<span class="dnew">NEW 2026</span>' : '') + '</a>';
+        }).join('') + '</div>'));
   }
   function refPage(kind, id) {
     var r = refById(kind, id); if (!r) return refList(kind);
     var isC = kind === 'case', rows;
     function row(lab, v) { return v ? '<h3>' + lab + '</h3><p>' + v + ' ' + sayBtn(v) + '</p>' : ''; }
-    if (isC) rows = row('The constitutional question', r.question) + row('What happened', r.facts) + row('The decision', r.holding) + row('The reasoning', r.reasoning) + row('Why it matters', r.why) + row('What happened later', r.later) + row('How it connects', r.links);
+    if (isC) rows = row('The reasoning', r.reasoning) + row('Why it matters', r.why) + row('What happened later', r.later) + row('How it connects', r.links);
     else rows = row('The big idea', r.big) + (r.points && r.points.length ? '<h3>Key points</h3><ul>' + r.points.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' + sayBtn(r.points.join(' '), 'Read them to me') : '') +
       (r.quotes && r.quotes.length ? '<h3>In its own words</h3>' + r.quotes.map(function (q) { return '<blockquote class="trap">“' + q + '” ' + sayBtn(q) + '</blockquote>'; }).join('') : '') +
       row('How it connects', r.links) + row('Using it in the Argument Essay', r.use);
     var qs = refQ(r.id), list = refs(kind), i = list.indexOf(r);
-    page(['#' + kind + 's', isC ? 'All cases' : 'All documents'], '<div class="card"><div class="small">' + (isC ? r.clause : r.author) + ' · Unit ' + r.unit + (r.topic ? ' · topic ' + r.topic : '') + '</div><h2>' + esc(r.name) + ' (' + r.year + ')</h2>' +
-      (r.clue ? '<div class="msg info">🧠 <b>Remember it:</b> ' + r.clue + ' ' + sayBtn(r.clue) + '</div>' : '') + rows +
+    var raC = isC && GV.ra && GV.ra.cases[r.id];
+    page(['#' + kind + 's', isC ? 'All cases' : 'All documents'], (isC ? caseCard(r, raC) + '<div class="card"><div class="small">Unit ' + r.unit + (r.topic ? ' · topic ' + r.topic : '') + '</div>' :
+      '<div class="card parch"><div class="small">' + esc(r.author) + ' · Unit ' + r.unit + (r.topic ? ' · topic ' + r.topic : '') + '</div><h2>📜 ' + esc(r.name) + ' (' + r.year + ')</h2>' + (r.clue ? '<div class="msg info">🧠 <b>Remember it:</b> ' + r.clue + ' ' + sayBtn(r.clue) + '</div>' : '')) + rows +
       '<div class="actions">' + (qs.length ? '<button class="btn primary" id="rq">❓ Quiz me on this one (' + qs.length + ')</button>' : '') +
       (i > 0 ? '<a class="btn" href="#' + kind + '/' + list[i - 1].id + '">← ' + esc(list[i - 1].name) + '</a>' : '') +
       (i < list.length - 1 ? '<a class="btn" href="#' + kind + '/' + list[i + 1].id + '">' + esc(list[i + 1].name) + ' →</a>' : '') + '</div></div>');
@@ -487,16 +544,17 @@
     var a = raById(id); if (!a) return raHome();
     var boxes = raBoxes(a), groups = [], last = null;
     boxes.forEach(function (b) { if (!last || last.n !== b[0]) { last = { n: b[0], rows: [] }; groups.push(last); } last.rows.push(b); });
-    var body = groups.map(function (g) {
-      var head = a.kind === 'cases' ? g.n : '';
+    var body = a.kind === 'cases' ? a.cases.map(function (id2) { var c = (GV.cases || []).filter(function (x) { return x.id === id2; })[0]; return c ? caseCard(c, GV.ra.cases[id2]) + '<div class="actions" style="margin:-6px 0 18px"><a class="btn" href="#ra/' + id + '/c/' + id2 + '">❓ Quiz me on ' + esc(c.name.split(' v. ')[0]) + '</a></div>' : ''; }).join('') : groups.map(function (g) {
+      var head = '';
       return (head ? '<h3 class="ch" style="margin-top:16px">⚖️ ' + esc(head) + '</h3>' : '') + g.rows.map(function (b) {
         var lab = a.kind === 'cases' ? b[1].split(': ').slice(1).join(': ') : b[1]; lab = lab.charAt(0).toUpperCase() + lab.slice(1);
         return '<div class="trap"><b>' + esc(lab) + '</b><br>' + b[2] + ' ' + sayBtn(lab + '. ' + b[2]) + (b[3] ? '<div class="msg info" style="margin-top:6px">📚 ' + b[3] + '</div>' : '') + '</div>';
       }).join('');
     }).join('');
     page(['#ra', 'Rolling Assessments'], '<div class="card"><h2>' + a.icon + ' ' + a.name + '</h2><div class="lead">' + raWhen(a) + '</div>' + (a.note ? '<p class="small">' + a.note + '</p>' : '') +
-      '<div class="actions"><a class="btn primary" href="#ra/' + id + '/test">📝 Practice it like the test</a><a class="btn" href="#ra/' + id + '/drill">❓ Quick drill</a>' + (a.kind === 'cases' ? '<a class="btn" href="#cases">⚖️ More on each case</a>' : '') + '</div></div>' +
-      '<div class="card"><h3 class="ch">📖 What to know</h3>' + (id === 'articles' ? '<p class="small">🧠 ' + GV.ra.articlesHook + '</p>' : '') + body + '</div>');
+      '<div class="actions"><a class="btn primary" href="#ra/' + id + '/test">📝 Practice it like the test</a>' + (a.kind === 'cases' ? '<a class="btn primary" href="#ra/' + id + '/practice">🎯 Practice test (20 questions)</a>' : '') + '<a class="btn" href="#ra/' + id + '/drill">❓ Quick drill</a>' + (a.kind === 'cases' ? '<a class="btn" href="#cases">⚖️ More on each case</a>' : '') + '</div>' +
+      (a.kind === 'cases' ? '<div class="small" style="margin-top:10px">Quiz me on one case:</div><div class="chips">' + a.cases.map(function (r) { var b = store.best['rac-' + r]; return '<a class="chipbtn" href="#ra/' + id + '/c/' + r + '">' + esc(caseName(r).split(' v. ')[0].replace('New York Times Co.', 'NYT')) + (b != null ? ' · ' + b + '%' : '') + '</a>'; }).join('') + '</div>' : '') + '</div>' +
+      (a.kind === 'cases' ? body : '<div class="card"><h3 class="ch">📖 What to know</h3>' + (id === 'articles' ? '<p class="small">🧠 ' + GV.ra.articlesHook + '</p>' : '') + body + '</div>'));
   }
   /* quick multiple-choice drill built from the boxes */
   function raDrillItems(a) {
@@ -522,6 +580,18 @@
       R.docs.forEach(function (d) { mk('Which document? ' + d.big, [d.big, d.name], db, d.name + ': ' + d.big); var k = shuffle(d.key)[0]; mk('Which document says this? ' + k, [k, d.name], dk.filter(function (p) { return p[1] !== d.name; }).concat([[k, d.name]]), d.name + '.'); });
     }
     return out;
+  }
+  function raAuthored(a, ref) {
+    var out = [], refs = ref ? [ref] : (a.cases || []);
+    ((GV.ra && GV.ra[a.id === 'scotus1' ? 'q1' : 'q2']) || []).forEach(function (x) { if (refs.indexOf(x.ref) >= 0) out.push({ u: 3, lvl: x.k === 'apply' || x.k === 'compare' ? 2 : 1, q: x.q, tag: caseName(x.ref), ch: x.c.map(function (c, j) { return { t: c, ok: j === 0, why: x.w[j] }; }) }); });
+    (GV.caseQ || []).forEach(function (x, i) { if (refs.indexOf(x.ref) >= 0) out.push(xItem(i)); });
+    return out;
+  }
+  function raPractice(id, ref) {
+    var a = raById(id); if (!a || a.kind !== 'cases') return raHome();
+    var title = ref ? caseName(ref) : a.name.replace(/ \(\d cases\)/, '') + ': practice test';
+    function make() { var au = raAuthored(a, ref), gen = raDrillItems(a); if (ref) { var nm = caseName(ref); gen = gen.filter(function (g) { return g.ch[0].t === nm || g.q.indexOf(nm) >= 0; }); } return pickN(au, ref ? 10 : 16).concat(pickN(gen, ref ? 2 : 4)); }
+    runQuiz({ title: title, key: ref ? 'rac-' + ref : 'rap-' + id, back: ['#ra/' + id, a.name], items: shuffle(make()), remake: function () { return shuffle(make()); } });
   }
   function raDrill(id) {
     var a = raById(id); if (!a) return raHome();
@@ -570,7 +640,7 @@
       if (p[0] === 'sheet') return sheetPage();
       if (p[0] === 'progress') return progressPage();
       if (p[0] === 'lab') return labPage(p[1]);
-      if (p[0] === 'ra') return !p[1] ? raHome() : p[2] === 'drill' ? raDrill(p[1]) : p[2] === 'test' ? raTest(p[1]) : raStudy(p[1]);
+      if (p[0] === 'ra') return !p[1] ? raHome() : p[2] === 'drill' ? raDrill(p[1]) : p[2] === 'test' ? raTest(p[1]) : p[2] === 'practice' ? raPractice(p[1]) : p[2] === 'c' ? raPractice(p[1], p[3]) : raStudy(p[1]);
       if (p[0] === 'cases') return refList('case');
       if (p[0] === 'docs') return refList('doc');
       if (p[0] === 'case') return refPage('case', p[1]);
