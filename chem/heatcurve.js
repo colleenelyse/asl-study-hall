@@ -10,7 +10,7 @@
     water: { n: 'water', s: 'ice', l: 'liquid water', g: 'steam', mp: 0, bp: 100, cs: 0.50, cl: 1.00, cg: 0.50, hf: 80, hv: 540 },
     eth: { n: 'ethyl alcohol', s: 'solid ethyl alcohol', l: 'liquid ethyl alcohol', g: 'ethyl alcohol gas', mp: -114, bp: 78, cs: 0.23, cl: 0.58, cg: 0.40, hf: 25, hv: 204 },
     ccl4: { n: 'carbon tetrachloride', s: 'solid carbon tetrachloride', l: 'liquid carbon tetrachloride', g: 'carbon tetrachloride gas', mp: -24, bp: 77, cs: 0.20, cl: 0.20, cg: 0.10, hf: 4.1, hv: 46 },
-    br: { n: 'bromine', s: 'solid bromine', l: 'liquid bromine', g: 'bromine gas', mp: -7.2, bp: 63, cs: 0.08, cl: 0.11, cg: 0.055, hf: 16, hv: 44 }
+    br: { n: 'bromine', s: 'solid bromine', l: 'liquid bromine', g: 'bromine gas', mp: -7.2, bp: 59, cs: 0.08, cl: 0.11, cg: 0.055, hf: 16, hv: 44 }
   };
   var CN = { cs: 'c<sub>s</sub>', cl: 'c<sub>L</sub>', cg: 'c<sub>g</sub>', hf: 'H<sub>fus</sub>', hv: 'H<sub>vap</sub>' };
   var CU = { cs: 'cal/g·°C', cl: 'cal/g·°C', cg: 'cal/g·°C', hf: 'cal/g', hv: 'cal/g' };
