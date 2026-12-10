@@ -864,5 +864,42 @@
     round();
   }
 
-  window.DRILLS3 = { size: function (m) { css(); size(m); }, control: function (m) { css(); control(m); }, turns: function (m) { css(); turns(m); }, reverse: function (m) { css(); reverse(m); }, moves: function (m) { css(); moves(m); }, parallel: function (m) { css(); parallel(m); }, bus: function (m) { css(); bus(m); }, truck: function (m) { css(); truck(m); }, next: function (m) { css(); next(m); }, car: function (m) { css(); carCheck(m); }, buy: function (m) { css(); buy(m); }, visit: function (m) { css(); visit(m); }, tonight: function (m) { css(); tonight(m); }, pulled: function (m) { css(); pulled(m); }, mistake: function (m) { css(); spotMistake(m); }, detective: function (m) { css(); detective(m); }, moments: MOMENTS, pairs: PAIRS };
+  // ===================== 🆘 When Things Go Wrong (2026-12-10, Colleen's batch 35 pictures in anim/sos) =====================
+  // Handbook pages 85, 87-89 (safe-driving screens 2, 6, 7). [picture, scenario, question, [right, wrong, wrong], why, lesson, alt]
+  var SO = 'anim/sos/';
+  var OQS = [
+    ['hydroplaning-wet-road', 'It is raining hard. Your steering suddenly feels light, like the tires are floating on the water.', 'What should you do?', ['Take your foot off the gas. Don’t brake hard or jerk the wheel.', 'Brake hard right away.', 'Speed up to get through the water.'], 'You are hydroplaning: the tires are riding on water. Ease off the gas and ride it out until the tires grip again. Slowing down in the rain helps you avoid it.', ['safe-driving', 2], 'A car’s front tire throwing up spray on a wet road.'],
+    ['rear-wheel-skid', 'The back of your car starts sliding sideways.', 'What should you do?', ['Ease off the gas or brake, and steer the way the back of the car is sliding.', 'Steer the opposite way, as hard as you can.', 'Slam on the brakes.'], 'Steer into the direction of the skid until the tires grip, then straighten out.', ['safe-driving', 6], 'A car seen from behind on a wet road, with its back end sliding sideways.'],
+    ['tire-blowout', 'THUMP-THUMP-THUMP! A tire just blew out while you are driving.', 'What should you do?', ['Hold the wheel firmly, ease off the gas, and pull off the road. Don’t brake suddenly.', 'Brake as hard as you can.', 'Keep driving to the next exit at the same speed.'], 'Blowout: hold the wheel firmly, ease off the gas, and let the car slow down. Do not brake suddenly. Then pull off the road.', ['safe-driving', 7], 'A torn, flat front tire on a car.'],
+    ['wheels-on-gravel-shoulder', 'Your right wheels drift off the road onto the gravel shoulder.', 'What should you do?', ['Hold the wheel, ease off the gas, brake gently, check behind you, and steer back gently.', 'Jerk the wheel to the left right away.', 'Brake hard and swerve back.'], 'Never jerk the wheel: you could swerve into oncoming traffic. Slow down first, then steer gently back.', ['safe-driving', 6], 'A car seen from above with its right wheels on the gravel shoulder.'],
+    ['brake-pedal-failure', 'You press the brake pedal. It goes all the way to the floor, and the car does not slow down.', 'What should you do first?', ['Pump the brake pedal.', 'Shift into park right away.', 'Turn off the engine.'], 'Brakes fail: pump the brake pedal. If that doesn’t work, use the parking brake and shift to a lower gear.', ['safe-driving', 7], 'A driver’s right foot on the brake pedal, with the left foot resting on the floor.'],
+    ['stuck-accelerator', 'You take your foot off the gas pedal, but it stays stuck down. The car keeps going.', 'What should you do if it stays stuck?', ['Shift to neutral and brake gently, then steer to a safe place.', 'Press the gas harder to unstick it.', 'Turn the steering wheel hard.'], 'Gas pedal stuck: try to free it by hooking your toe under it. If it stays stuck, shift to neutral and brake gently.', ['safe-driving', 7], 'A driver’s right foot on the gas pedal, with the left foot resting on the floor.']];
+  function sos(main) {
+    var q = (location.hash.split('?')[1] || '').split('&')[0];
+    if (q === 'quiz') return sosQuiz(main);
+    main.innerHTML = '<div class="card dr3" id="kread"><div class="row"><h2 class="grow" style="margin:0 0 8px">🆘 When Things Go Wrong</h2>' + SPK + '</div>' +
+      '<p>A tire blows out, the brakes fail, the car starts to skid. Know what to do before it happens. In almost every emergency: <b>stay calm, hold the wheel firmly, and don’t jerk it.</b></p>' +
+      '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px">' + OQS.map(function (P) { return '<img src="' + SO + P[0] + '.jpg" alt="' + esc(P[6]) + '" style="width:100%;border-radius:10px">'; }).join('') + '</div>' +
+      '<div class="row" style="margin-top:12px"><a class="btn main" href="#/sos?quiz">🧩 What Do You Do?</a><a class="btn" href="#/wheel">🚘 Behind the Wheel</a><a class="btn" href="#/">🏠 Course</a></div>' +
+      lesson(['safe-driving', 7]) + '</div>';
+  }
+  function sosQuiz(main) {
+    var deck = shuffle(OQS), i = 0, right = 0;
+    function round() {
+      if (i >= deck.length) { if (right === deck.length) did('sos:perfect'); return score(main, '🆘', right, deck.length, '🎉 You know what to do when things go wrong!', '#/sos?quiz', ['#/sos', '🆘 When Things Go Wrong']); }
+      var P = deck[i], order = shuffle([0, 1, 2]);
+      frame(main, '🧩 What Do You Do?', i, deck.length);
+      main.querySelector('#dv').innerHTML = '<img src="' + SO + P[0] + '.jpg" alt="' + esc(P[6]) + '" style="width:100%;max-height:40vh;object-fit:cover;border-radius:12px">';
+      main.querySelector('#dq').innerHTML = '<p>' + esc(P[1]) + '</p><p><b>' + esc(P[2]) + '</b></p><div class="opts">' + order.map(function (k) { return '<button class="opt" data-k="' + k + '"><span>' + esc(P[3][k]) + '</span></button>'; }).join('') + '</div><div id="dfb"></div>';
+      main.querySelectorAll('#dq .opt').forEach(function (b) { b.onclick = function () {
+        var ok = b.getAttribute('data-k') === '0'; if (ok) right++;
+        main.querySelectorAll('#dq .opt').forEach(function (x) { x.disabled = true; if (x.getAttribute('data-k') === '0') x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
+        fb(main, ok, '<b>' + (ok ? '✅ Right!' : '❌ The answer is: ' + esc(P[3][0])) + '</b><div>' + esc(P[4]) + '</div>' + (!ok && window.PERMIT_MISS && window.PERMIT_MISS(P[5], P[1] + ' ' + P[3][0] + ' ' + P[4]) ? '<div class="small">🔁 A question about this is now in your Smart review.</div>' : '') + lesson(P[5]));
+        nextBtn(main, i + 1 >= deck.length, function () { i++; round(); window.scrollTo(0, 0); });
+      }; });
+    }
+    round();
+  }
+
+  window.DRILLS3 = { sos: function (m) { css(); sos(m); }, size: function (m) { css(); size(m); }, control: function (m) { css(); control(m); }, turns: function (m) { css(); turns(m); }, reverse: function (m) { css(); reverse(m); }, moves: function (m) { css(); moves(m); }, parallel: function (m) { css(); parallel(m); }, bus: function (m) { css(); bus(m); }, truck: function (m) { css(); truck(m); }, next: function (m) { css(); next(m); }, car: function (m) { css(); carCheck(m); }, buy: function (m) { css(); buy(m); }, visit: function (m) { css(); visit(m); }, tonight: function (m) { css(); tonight(m); }, pulled: function (m) { css(); pulled(m); }, mistake: function (m) { css(); spotMistake(m); }, detective: function (m) { css(); detective(m); }, moments: MOMENTS, pairs: PAIRS };
 })();
