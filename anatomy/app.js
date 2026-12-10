@@ -574,11 +574,27 @@
   /* ---------- pages ---------- */
   function bestTag(k) { var b = best(k); return b === undefined ? '' : '<span class="lt">Best ' + b + '%</span>'; }
 
+  function nextUp() {
+    var all = [];
+    SECTIONS.forEach(function (sc) { sc.acts.forEach(function (a) { all.push({ s: sc, a: a, b: best(sc.id + ':' + a.id) }); }); });
+    var fresh = all.filter(function (x) { return x.b === undefined; })[0];
+    if (fresh) return { href: '#a/' + fresh.s.id + '/' + fresh.a.id, icon: fresh.a.icon, t: fresh.a.name, why: 'Next new activity in ' + fresh.s.name + ' (' + (all.length - all.filter(function (x) { return x.b === undefined; }).length) + ' of ' + all.length + ' tried so far).' };
+    var low = all.filter(function (x) { return x.b < 80; }).sort(function (x, y) { return x.b - y.b; })[0];
+    if (low) return { href: '#a/' + low.s.id + '/' + low.a.id, icon: low.a.icon, t: low.a.name, why: 'Your lowest score (' + low.b + '%) in ' + low.s.name + '. Get it to 80%.' };
+    if (best('test') === undefined || best('test') < 90) return { href: '#test', icon: '📝', t: 'Practice test', why: 'Every activity is at 80% or more. Now try the mixed test' + (best('test') !== undefined ? ' (best so far ' + best('test') + '%)' : '') + '.' };
+    return { href: '#review', icon: '🔁', t: 'Review my mistakes', why: 'You are in great shape. Keep it fresh by reviewing what you missed.' };
+  }
+  function nextCard() {
+    var n = nextUp();
+    return '<a class="nextup" href="' + n.href + '"><span class="big">' + n.icon + '</span><span><small>👉 Do this next</small><b>' + esc(n.t) + '</b><span class="small">' + esc(n.why) + '</span></span></a>';
+  }
+
   function home() {
     stopTalk();
     var nBank = Object.keys(store.bank).length;
     var h = '<div class="card hero"><h2>Muscles, made clear 💪</h2><p class="lead">Practice for Unit 4: naming muscles, the major muscles, muscle structure, the sarcomere and the sliding filament theory. Every wrong answer tells you why. Tap 🔊 to hear anything read aloud.</p>' +
       '<div class="quick"><a class="qk" href="#s/name">🏷️ Start with naming muscles</a><a class="qk" href="#test">📝 Practice test</a><a class="qk" href="#guide">📘 Study guide</a><a class="qk" href="#sheet">📄 Decoder sheet</a><a class="qk" href="#x/body">🧍 Explore the body</a><a class="qk" href="#x/sarc">🎚️ Squeeze the sarcomere</a><a class="qk" href="#cards">🃏 Flashcards</a><a class="qk" href="#regions">🗺️ Body regions</a><a class="qk" href="#moves">🏃 Movements</a><a class="qk" href="#myo">📈 Myogram lab</a><a class="qk" href="#progress">📊 My progress</a></div></div>';
+    h += nextCard();
     if (nBank) h += '<a class="review" href="#review"><span class="big">🔁</span><span><b>Review my mistakes</b>' + nBank + ' saved to practice again</span></a>';
     h += '<div class="sem">Unit 4 · Muscular System</div><div class="utiles">' + SECTIONS.map(function (s) {
       var bs = s.acts.map(function (a) { return best(s.id + ':' + a.id); }).filter(function (v) { return v !== undefined; });
@@ -895,7 +911,7 @@
     var nBank = Object.keys(store.bank).length;
     var h = '<div class="card"><h2>📊 My progress</h2><p class="lead">Your best first-try score on each activity. Green is 80% or more. Saved on this device only.</p>' +
       '<div class="quick"><button class="qk" id="weak">💪 Practice my weak spots</button>' + (nBank ? '<a class="qk" href="#review">🔁 Review ' + nBank + ' mistakes</a>' : '') + '<a class="qk" href="#test">📝 Practice test' + (best('test') !== undefined ? ' (best ' + best('test') + '%)' : '') + '</a></div>' +
-      '<table class="prog">' + rows + '</table></div>';
+      nextCard() + '<table class="prog">' + rows + '</table></div>';
     page(['#', 'Home'], h);
     document.getElementById('weak').onclick = function () {
       var list = shuffle(Object.keys(store.bank).filter(function (id) { try { return !!makeItem(id); } catch (e) { return false; } })).slice(0, 6);
