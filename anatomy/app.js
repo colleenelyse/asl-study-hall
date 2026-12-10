@@ -51,6 +51,8 @@
     if (id === 'body-f') return AN.art.body('f', opts);
     if (id === 'body-b') return AN.art.body('b', opts);
     if (id === 'body-d') return AN.art.body('d', opts);
+    if (id.indexOf('cu-') === 0) return AN.art.cu(id.slice(3));
+    if (id.indexOf('tis-') === 0) return AN.art.tissue(id.slice(4));
     if (id.indexOf('move-') === 0) return AN.art.move(AN.moves[+id.slice(5)][0]);
     if (id.indexOf('myo-') === 0) return AN.art.myo(id.slice(4), 4, false);
     return AN.art[id](opts);
@@ -59,6 +61,19 @@
     root.querySelectorAll('.hot[data-p="' + p + '"]').forEach(function (g) { g.classList.add(cls || 'hl'); });
   }
   function bodyView(id) { var v = MUS[id].view; return v.indexOf('f') >= 0 ? 'f' : v.indexOf('b') >= 0 ? 'b' : 'd'; }
+  var TIS = [
+    ['skeletal', 'skeletal muscle', 'long, straight, unbranched fibers with stripes (striations) and many nuclei pushed to the edges.', 'It moves the bones and is voluntary.', 'Long parallel fibers, stripes, many nuclei at the edges'],
+    ['cardiac', 'cardiac muscle', 'branched, striped cells with one or two nuclei in the middle, joined by dark wavy lines (intercalated discs).', 'Found only in the heart; involuntary.', 'Branching cells joined by dark wavy intercalated discs'],
+    ['smooth', 'smooth muscle', 'spindle-shaped cells (thick in the middle, pointed ends), no stripes, one nucleus in the center.', 'In the walls of hollow organs and blood vessels; involuntary.', 'Spindle-shaped cells, no stripes, one central nucleus']
+  ];
+  function tissuesPage() {
+    stopTalk();
+    page(['#s/layers', 'Muscle structure'], '<div class="card"><h2>🧫 The 3 kinds of muscle tissue</h2><p class="lead">What each looks like under a microscope.</p><div class="tisgrid">' +
+      TIS.map(function (t) { return '<div class="tiscard"><div class="diawrap">' + AN.art.tissue(t[0]) + '</div><h3>' + esc(cap(t[1])) + ' ' + sayBtn(cap(t[1]) + ': ' + t[2] + ' ' + t[3]) + '</h3><div>' + esc(cap(t[2])) + '</div><div class="small">' + esc(t[3]) + '</div></div>'; }).join('') +
+      '</div><div class="actions"><a class="btn primary" href="#a/layers/tissue">🧫 Quiz me: name the tissue</a></div></div>');
+  }
+  function picFor(id) { var c = AN.art.cuOf[id]; return c && Math.random() < 0.5 ? 'cu-' + c[Math.floor(Math.random() * c.length)] : 'body-' + bodyView(id); }
+  function isBodyPic(p) { return p.indexOf('body') === 0 || p.indexOf('cu-') === 0 || ['layers', 'fiber', 'nmj', 'xb', 'mu'].indexOf(p) >= 0; }
   function onPic(m) { return !m.deep || m.view.indexOf('d') >= 0; }
   var VIEWNAME = { f: 'Front', b: 'Back', d: 'Deep front' };
 
@@ -124,10 +139,12 @@
       acts: [
         { id: 'label', icon: '👆', name: 'Label the layers', p: 'Tap the part we name', n: 10, gen: function () { return ids('lab:layers:', Object.keys(AN.art.parts.layers)); } },
         { id: 'spell', icon: '⌨️', name: 'Type the layer names', p: 'Spell the yellow part', n: 10, gen: function () { return ids('spl:layers:', Object.keys(AN.art.parts.layers)); } },
+        { id: 'labfib', icon: '🔬', name: 'Label inside a fiber', p: 'Sarcolemma, SR, T-tubules, triads, mitochondria', n: 10, gen: function () { return ids('lab:fiber:', Object.keys(AN.art.parts.fiber)).concat(ids('spl:fiber:', Object.keys(AN.art.parts.fiber))); } },
+        { id: 'tissue', icon: '🧫', name: 'Name the tissue', p: 'Skeletal, cardiac or smooth, under the microscope', n: 6, gen: function () { return ids('tis:', TIS.map(function (t) { return t[0]; })).concat(ids('tisc:', TIS.map(function (t) { return t[0]; }))); } },
         { id: 'quiz', icon: '❓', name: 'Structure quiz', p: 'Wrappers, sarco- words, 3 tissue types', n: 12, gen: function () { return ids('q:layers:', range(AN.q.layers.length)); } },
         { id: 'match', icon: '🔗', name: 'Match it', p: 'Match words to meanings, like the class quiz', match: 'layers' }
       ],
-      links: [['#x/layers', '🔎', 'Explore the layers', 'Tap any part to see what it is']] },
+      links: [['#x/layers', '🔎', 'Explore the layers', 'Tap any part to see what it is'], ['#x/fiber', '🔬', 'Explore inside a fiber', 'Sarcolemma, SR, T-tubules, triads, mitochondria'], ['#tissues', '🧫', 'The 3 kinds of muscle tissue', 'What each looks like under the microscope']] },
     { id: 'sarc', num: 4, name: 'The sarcomere', color: '#a685f2', emoji: '📏', blurb: 'Z, M, A, I, H, and what shrinks when you flex.',
       acts: [
         { id: 'label', icon: '👆', name: 'Label the sarcomere', p: 'Tap the part we name', n: 8, gen: function () { return ids('lab:sarc:', Object.keys(AN.art.parts.sarc)); } },
@@ -142,12 +159,13 @@
         { id: 'cycle', icon: '🔁', name: 'Put the crossbridge cycle in order', p: 'ATP, cock, attach, powerstroke, let go', order: 'cycle' },
         { id: 'relax', icon: '🔢', name: 'Put relaxing in order', p: 'Tap the steps in order', order: 'relax' },
         { id: 'labnmj', icon: '👆', name: 'Label the nerve–muscle meeting', p: 'Neuromuscular junction parts', n: 10, gen: function () { return ids('lab:nmj:', Object.keys(AN.art.parts.nmj)); } },
+        { id: 'labmu', icon: '🌳', name: 'Label the motor unit', p: 'One neuron and all the fibers it controls', n: 5, gen: function () { return ids('lab:mu:', Object.keys(AN.art.parts.mu)); } },
         { id: 'labxb', icon: '👆', name: 'Label the crossbridge close-up', p: 'Actin, tropomyosin, troponin, myosin', n: 7, gen: function () { return ids('lab:xb:', Object.keys(AN.art.parts.xb)); } },
         { id: 'spell', icon: '⌨️', name: 'Type the part names', p: 'Nerve–muscle meeting and crossbridge parts', n: 10, gen: function () { return ids('spl:nmj:', Object.keys(AN.art.parts.nmj)).concat(ids('spl:xb:', Object.keys(AN.art.parts.xb))); } },
         { id: 'quiz', icon: '❓', name: 'Sliding filament quiz', p: 'ACh, sodium, calcium, troponin, ATP', n: 14, gen: function () { return ids('q:slide:', range(AN.q.slide.length)); } },
         { id: 'match', icon: '🔗', name: 'Match it', p: 'Match words to meanings, like the class quiz', match: 'slide' }
       ],
-      links: [['#x/nmj', '🔎', 'Explore the nerve–muscle meeting', 'Neuromuscular junction, T-tubules, SR'], ['#x/xb', '🔎', 'Explore the crossbridge', 'Why calcium unlocks actin']] },
+      links: [['#x/nmj', '🔎', 'Explore the nerve–muscle meeting', 'Neuromuscular junction, ACh, end plate, T-tubule'], ['#x/mu', '🌳', 'Explore a motor unit', 'One neuron and all the fibers it controls'], ['#x/xb', '🔎', 'Explore the crossbridge', 'Why calcium unlocks actin']] },
     { id: 'energy', num: 6, name: 'Energy and muscle responses', color: '#ff9f43', emoji: '🔋', blurb: 'ATP sources, twitch and tetanus, tone, fast and slow fibers.',
       acts: [
         { id: 'quiz', icon: '❓', name: 'Energy and responses quiz', p: 'CP, aerobic, anaerobic, twitch, tetanus, fiber types', n: 14, gen: function () { return ids('q:energy:', range(AN.q.energy.length)); } },
@@ -260,14 +278,15 @@
     }
     if (kind === 'find') {
       var m = MUS[bits[1]];
-      return { id: id, type: 'tap', dia: 'body-' + bodyView(m.id), target: m.id, partsOf: 'body', ask: 'Tap the <b>' + m.name + '</b>.', label: m.name,
+      return { id: id, type: 'tap', dia: picFor(m.id), target: m.id, partsOf: 'body', ask: 'Tap the <b>' + m.name + '</b>.', label: m.name,
         hint: 'Look at the ' + m.where.split(/[,(]/)[0] + '.', whyRight: '<b>' + cap(m.name) + '</b>: ' + m.where + '. It ' + m.does + '.' };
     }
     if (kind === 'nameit') {
-      var m2 = MUS[bits[1]]; var v = bodyView(m2.id);
+      var m2 = MUS[bits[1]]; var v = bodyView(m2.id), pic2 = picFor(m2.id);
       var pool = AN.muscles.filter(function (x) { return x.id !== m2.id && onPic(x) && (x.view.indexOf(v) >= 0 || v === 'd' && x.view.indexOf('f') >= 0); });
       var wr = shuffle(pool).slice(0, 3);
-      return { id: id, type: 'mc', q: 'What is the muscle shown in yellow?', pic: 'body-' + v, picBefore: true, hl: m2.id,
+      if (pic2.indexOf('cu-') === 0) { var near = shuffle(AN.muscles.filter(function (x) { return x.id !== m2.id && AN.art.cuHas(pic2.slice(3), x.id); })); wr = near.concat(shuffle(pool).filter(function (x) { return near.indexOf(x) < 0; })).slice(0, 3); }
+      return { id: id, type: 'mc', q: 'What is the muscle shown in yellow?', pic: pic2, picBefore: true, hl: m2.id,
         ch: [{ t: m2.name, ok: true, why: '<b>' + cap(m2.name) + '</b>: ' + m2.where + '. It ' + m2.does + '.' }].concat(wr.map(function (o) {
           return { t: o.name, why: 'The ' + o.name + ' is on the ' + o.where + '. Look again at where the yellow muscle sits.' };
         })) };
@@ -281,6 +300,16 @@
         ch: [{ t: m3.does, ok: true, why: 'The ' + m3.name + ' (' + m3.where + ') ' + m3.does + '.' + (m3.anti ? ' Its antagonist is the ' + m3.anti + '.' : '') }].concat(wr2.map(function (o) {
           return { t: o.does, why: 'That is what the <b>' + o.name + '</b> does. The ' + m3.name + ' is on the ' + m3.where + '.' };
         })) };
+    }
+    if (kind === 'tis') {
+      var tt = TIS.filter(function (x) { return x[0] === bits[1]; })[0];
+      return { id: id, type: 'mc', q: 'What kind of muscle tissue is this?', pic: 'tis-' + tt[0], picBefore: true,
+        ch: TIS.map(function (x) { return { t: x[1], ok: x === tt, why: '<b>' + cap(x[1]) + '</b>: ' + x[2] + ' ' + x[3] }; }) };
+    }
+    if (kind === 'tisc') {
+      var tc = TIS.filter(function (x) { return x[0] === bits[1]; })[0];
+      return { id: id, type: 'mc', q: 'This is <b>' + tc[1] + '</b>. Which clue in the picture gives it away?', pic: 'tis-' + tc[0], picBefore: true,
+        ch: TIS.map(function (x) { return { t: x[4], ok: x === tc, why: x[4] + ': that is how you spot <b>' + x[1] + '</b>.' }; }) };
     }
     if (kind === 'q') {
       var qq = AN.q[bits[1]][+bits[2]];
@@ -345,7 +374,7 @@
     }
     if (kind === 'spell') {
       var ms = MUS[bits[1]];
-      return { id: id, type: 'type', pic: 'body-' + bodyView(ms.id), hl: ms.id, ask: 'Type the name of the muscle in yellow.', name: ms.name,
+      return { id: id, type: 'type', pic: picFor(ms.id), hl: ms.id, ask: 'Type the name of the muscle in yellow.', name: ms.name,
         whyRight: '<b>' + cap(ms.name) + '</b>: ' + ms.where + '. It ' + ms.does + '.' };
     }
     if (kind === 'spl') {
@@ -387,20 +416,20 @@
       h += '<div class="qq">' + it.q + ' ' + sayBtn(it.q) + '</div><div class="bigpart">' + esc(it.part[0]) + '</div>';
       h += '<div class="bins">' + AN.clues.map(function (c) { return '<button class="choice" data-c="' + c.id + '" style="border-color:' + c.color + '55"><span class="be">' + c.emoji + '</span>' + esc(c.name) + '</button>'; }).join('') + '</div>';
     } else if (it.type === 'type') {
-      var isBody = it.pic.indexOf('body') === 0;
+      var isBody = isBodyPic(it.pic);
       var box = '<div class="tapask">' + it.ask + ' ' + sayBtn(it.ask) + '</div><form id="tform" class="typeform" autocomplete="off"><input id="tin" class="typein" type="text" spellcheck="false" autocapitalize="off" aria-label="Your answer" placeholder="Type it here"><button class="btn primary" type="submit">Check</button></form><button class="btn ghost small" id="idk" type="button">' + (R.strict ? 'Skip' : 'Show me') + '</button>';
       if (isBody) h += '<div class="qsplit"><div><div class="diawrap bodyw" id="qpic">' + diagram(it.pic, { labels: false }) + '</div></div><div>' + box + '<div id="fb"></div><div class="actions" id="nx"></div></div></div>';
       else h += '<div class="diawrap" id="qpic">' + diagram(it.pic, { labels: false }) + '</div>' + box;
     } else if (it.type === 'tap') {
       h += '<div class="tapask">' + it.ask + ' ' + sayBtn(it.ask) + '</div>';
-      h += '<div class="diawrap' + (it.dia.indexOf('body') === 0 ? ' bodyw' : '') + '" id="tapd">' + diagram(it.dia, { labels: false }) + '</div>';
+      h += '<div class="diawrap' + (isBodyPic(it.dia) ? ' bodyw' : '') + '" id="tapd">' + diagram(it.dia, { labels: false }) + '</div>';
     }
-    if (!(it.type === 'mc' && it.picBefore) && !(it.type === 'type' && it.pic.indexOf('body') === 0)) h += '<div id="fb"></div><div class="actions" id="nx"></div>';
+    if (!(it.type === 'mc' && it.picBefore) && !(it.type === 'type' && isBodyPic(it.pic))) h += '<div id="fb"></div><div class="actions" id="nx"></div>';
     if (R.i === 0 && (it.type === 'mc' || it.type === 'bins')) h += '<div class="small kbhint">⌨️ On a keyboard: press ' + (it.type === 'mc' ? 'A, B, C or D' : '1 to 7') + ' to answer, then Enter for the next question.</div>';
     h += '</div>';
     page([R.back[0], R.back[1]], h);
     if (it.hl) { var qp = document.getElementById('qpic'); if (qp) {
-      if (it.type === 'type' && it.pic.indexOf('body') !== 0) { hlParts(qp, it.hl, 'ask'); qp.classList.add('asking'); } else hlParts(qp, it.hl); } }
+      if (it.type === 'type' && !isBodyPic(it.pic)) { hlParts(qp, it.hl, 'ask'); qp.classList.add('asking'); } else hlParts(qp, it.hl); } }
     if (it.type === 'mc') app.querySelectorAll('.choice').forEach(function (b) { b.onclick = function () { answerMC(+b.getAttribute('data-k'), b); }; });
     if (it.type === 'bins') app.querySelectorAll('.choice').forEach(function (b) { b.onclick = function () { answerBin(b.getAttribute('data-c'), b); }; });
     if (it.type === 'type') {
@@ -428,7 +457,7 @@
   }
   function picHtml(it) {
     if (!it.pic || it.picBefore) return '';
-    return '<div class="feedpic' + (it.pic.indexOf('body') === 0 ? ' diawrap bodyw' : '') + '" id="fpic">' + diagram(it.pic) + '</div>';
+    return '<div class="feedpic' + (isBodyPic(it.pic) ? ' diawrap bodyw' : '') + '" id="fpic">' + diagram(it.pic) + '</div>';
   }
   function afterPic(it) { var fp = document.getElementById('fpic'); if (fp && it.hl) hlParts(fp, it.hl); }
 
@@ -677,12 +706,12 @@
   function explore(dia) {
     stopTalk();
     var parts = AN.art.parts[dia === 'body' ? 'body' : dia];
-    var back = { body: ['#s/major', 'Major muscles'], layers: ['#s/layers', 'Muscle structure'], sarc: ['#s/sarc', 'The sarcomere'], nmj: ['#s/slide', 'Sliding filament'], xb: ['#s/slide', 'Sliding filament'] }[dia] || ['#', 'Home'];
-    var title = { body: 'Explore the body', layers: 'Explore the layers', sarc: 'Squeeze the sarcomere', nmj: 'Explore the nerve–muscle meeting', xb: 'Explore the crossbridge' }[dia];
+    var back = { body: ['#s/major', 'Major muscles'], layers: ['#s/layers', 'Muscle structure'], fiber: ['#s/layers', 'Muscle structure'], mu: ['#s/slide', 'Sliding filament'], sarc: ['#s/sarc', 'The sarcomere'], nmj: ['#s/slide', 'Sliding filament'], xb: ['#s/slide', 'Sliding filament'] }[dia] || ['#', 'Home'];
+    var title = { body: 'Explore the body', layers: 'Explore the layers', fiber: 'Inside one muscle fiber', mu: 'Explore a motor unit', sarc: 'Squeeze the sarcomere', nmj: 'Explore the nerve–muscle meeting', xb: 'Explore the crossbridge' }[dia];
     var h = '<div class="card"><h2>' + title + '</h2><p class="lead">Tap any part to see what it is.' + (dia === 'sarc' ? ' Drag the slider to contract the sarcomere.' : '') + '</p>';
     var view = 'f';
     if (dia === 'body') {
-      h += '<div class="bodyrow"><div><div class="tabs"><button class="mode on" data-v="f">Front</button><button class="mode" data-v="b">Back</button><button class="mode" data-v="d">Deep</button></div><div class="diawrap bodyw" id="exd"></div></div><div><div class="infobox" id="info">Tap a muscle, or a name below.</div><div class="mlist" id="ml"></div></div></div>';
+      h += '<div class="bodyrow"><div><div class="tabs"><button class="mode on" data-v="f">Front</button><button class="mode" data-v="b">Back</button><button class="mode" data-v="d">Deep</button></div><div class="tabs cutabs"><span class="small">Close-ups:</span><button class="mode" data-v="head">Head</button><button class="mode" data-v="ff">Forearm (palm)</button><button class="mode" data-v="fb">Forearm (back)</button></div><div class="diawrap bodyw" id="exd"></div></div><div><div class="infobox" id="info">Tap a muscle, or a name below.</div><div class="mlist" id="ml"></div></div></div>';
     } else {
       h += '<div class="diawrap" id="exd"></div>';
       if (dia === 'sarc') h += '<input type="range" class="slider" id="sl" min="0" max="100" value="0" aria-label="Contract the sarcomere"><div class="small" style="display:flex;justify-content:space-between"><span>Relaxed</span><span>Contracted</span></div><div class="meas" id="meas"></div>';
@@ -692,13 +721,14 @@
     page(back, h);
     var exd = document.getElementById('exd'), info = document.getElementById('info'), sel = null;
     function draw(t) {
-      exd.innerHTML = dia === 'body' ? AN.art.body(view) : dia === 'sarc' ? AN.art.sarc(t || 0) : AN.art[dia]();
+      exd.innerHTML = dia === 'body' ? (AN.art.cuKeys.indexOf(view) >= 0 ? AN.art.cu(view) : AN.art.body(view)) : dia === 'sarc' ? AN.art.sarc(t || 0) : AN.art[dia]();
       if (sel) hlParts(exd, sel);
       if (dia === 'body') {
-        var list = AN.muscles.filter(function (m) { return m.view.indexOf(view) >= 0 && onPic(m); });
-        var deep = AN.muscles.filter(function (m) { return m.deep && list.indexOf(m) < 0; });
+        var isCu = AN.art.cuKeys.indexOf(view) >= 0;
+        var list = AN.muscles.filter(function (m) { return isCu ? AN.art.cuHas(view, m.id) : m.view.indexOf(view) >= 0 && onPic(m); });
+        var deep = isCu ? [] : AN.muscles.filter(function (m) { return m.deep && list.indexOf(m) < 0; });
         document.getElementById('ml').innerHTML = list.map(function (m) { return '<button class="chipbtn' + (sel === m.id ? ' on' : '') + '" data-p="' + m.id + '">' + esc(m.name) + '</button>'; }).join('') +
-          '<div class="small" style="width:100%;margin-top:8px">' + (view === 'd' ? 'Not on this picture:' : 'Deep muscles (hidden under others; most are on the Deep tab):') + '</div>' + deep.map(function (m) { return '<button class="chipbtn' + (sel === m.id ? ' on' : '') + '" data-p="' + m.id + '">' + esc(m.name) + '</button>'; }).join('');
+          (deep.length ? '<div class="small" style="width:100%;margin-top:8px">' : '<div hidden>') + (view === 'd' ? 'Not on this picture:' : 'Deep muscles (hidden under others; most are on the Deep tab):') + '</div>' + deep.map(function (m) { return '<button class="chipbtn' + (sel === m.id ? ' on' : '') + '" data-p="' + m.id + '">' + esc(m.name) + '</button>'; }).join('');
         document.getElementById('ml').querySelectorAll('button').forEach(function (b) { b.onclick = function () { pick(b.getAttribute('data-p')); }; });
       }
     }
@@ -713,7 +743,7 @@
     var curT = 0;
     exd.addEventListener('click', function (e) { var g = e.target.closest('.hot'); if (g) pick(g.getAttribute('data-p')); });
     if (dia === 'body') app.querySelectorAll('.tabs .mode').forEach(function (b) {
-      b.onclick = function () { view = b.getAttribute('data-v'); app.querySelectorAll('.tabs .mode').forEach(function (x) { x.classList.toggle('on', x === b); }); if (sel && MUS[sel].view.indexOf(view) < 0 && !MUS[sel].deep) sel = null; draw(); };
+      b.onclick = function () { view = b.getAttribute('data-v'); app.querySelectorAll('.tabs .mode').forEach(function (x) { x.classList.toggle('on', x === b); }); if (sel && !MUS[sel].deep && (AN.art.cuKeys.indexOf(view) >= 0 ? !AN.art.cuHas(view, sel) : MUS[sel].view.indexOf(view) < 0)) sel = null; draw(); };
     });
     if (dia === 'sarc') {
       var sl = document.getElementById('sl'), meas = document.getElementById('meas');
@@ -841,7 +871,7 @@
   function paperOk(id) {
     var it; try { it = makeItem(id); } catch (e) { return null; }
     if (!it || it.type === 'tap') return null;
-    if (it.type === 'type' && it.pic.indexOf('body') !== 0) return null;
+    if (it.type === 'type' && !isBodyPic(it.pic)) return null;
     if (it.type === 'mc' && it.picTop && it.picTop.indexOf('move') === 0) return null;
     return it;
   }
@@ -864,8 +894,8 @@
         h += '<ol class="pch two" type="A">' + AN.clues.map(function (c) { return '<li>' + esc(c.name) + '</li>'; }).join('') + '</ol>';
         key.push({ a: 'ABCDEFG'[bi] + '. ' + esc(AN.clues[bi].name), w: it.whyRight });
       } else {
-        var isBody = it.pic.indexOf('body') === 0;
-        h += '<div class="pqq">' + (isBody ? 'Write the name of the muscle in yellow.' : 'Write the name of the bright part (everything else is faded).') + '</div><div class="ppic' + (isBody ? ' body' : ' asking') + '" data-hl="' + (it.hl || '') + '" data-cls="' + (isBody ? 'hl' : 'ask') + '">' + diagram(it.pic, { labels: false }) + '</div><div class="pline">Answer: </div>';
+        var isBody = isBodyPic(it.pic), isPhoto = isBody && it.pic.indexOf('body') !== 0 && it.pic.indexOf('cu-') !== 0;
+        h += '<div class="pqq">' + (isBody ? 'Write the name of the ' + (isPhoto ? 'part' : 'muscle') + ' in yellow.' : 'Write the name of the bright part (everything else is faded).') + '</div><div class="ppic' + (isPhoto ? ' photo' : isBody ? ' body' : ' asking') + '" data-hl="' + (it.hl || '') + '" data-cls="' + (isBody ? 'hl' : 'ask') + '">' + diagram(it.pic, { labels: false }) + '</div><div class="pline">Answer: </div>';
         key.push({ a: esc(plainName(it.name)), w: it.whyRight });
       }
       return h + '</div></div>';
@@ -877,7 +907,7 @@
     page(['#', 'Home'], h);
     app.querySelectorAll('.ppic[data-hl]').forEach(function (d) {
       var p = d.getAttribute('data-hl'); if (!p) return; hlParts(d, p, d.getAttribute('data-cls') || 'hl');
-      var svg = d.querySelector('svg.body'), hs = d.querySelectorAll('.hl'); if (!svg || !hs.length) return;
+      var svg = d.querySelector('svg.body:not(.cu)'), hs = d.querySelectorAll('.hl'); if (!svg || !hs.length) return;
       try {
         var x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9;
         hs.forEach(function (g) { var b = g.getBBox(); x1 = Math.min(x1, b.x); y1 = Math.min(y1, b.y); x2 = Math.max(x2, b.x + b.width); y2 = Math.max(y2, b.y + b.height); });
@@ -1047,7 +1077,8 @@
     var r = AN.regions.filter(function (x) { return x[0] === rid; })[0]; if (!r) return regionsPage();
     var ms = r[3].map(function (id) { return MUS[id]; });
     var vs = ['f', 'b', 'd'].filter(function (v) { return ms.some(function (m) { return onPic(m) && m.view.indexOf(v) >= 0; }); });
-    var h = '<div class="card"><h2>' + r[2] + ' ' + esc(r[1]) + '</h2><div class="regrow"><div class="regpics">' + vs.map(function (v) { return '<div><div class="small" style="text-align:center">' + VIEWNAME[v] + '</div><div class="diawrap bodyw" data-v="' + v + '">' + diagram('body-' + v, { labels: false }) + '</div></div>'; }).join('') + '</div><div>' +
+    var cus = AN.art.cuKeys.filter(function (k) { return ms.filter(function (m) { return AN.art.cuHas(k, m.id); }).length >= 2; });
+    var h = '<div class="card"><h2>' + r[2] + ' ' + esc(r[1]) + '</h2><div class="regrow"><div class="regpics">' + vs.map(function (v) { return '<div><div class="small" style="text-align:center">' + VIEWNAME[v] + '</div><div class="diawrap bodyw" data-v="' + v + '">' + diagram('body-' + v, { labels: false }) + '</div></div>'; }).join('') + cus.map(function (k) { return '<div><div class="small" style="text-align:center">' + AN.art.cuName(k) + '</div><div class="diawrap bodyw cuw">' + diagram('cu-' + k) + '</div></div>'; }).join('') + '</div><div>' +
       ms.map(function (m) {
         var t = cap(m.name) + '. ' + m.where + '. It ' + m.does + '.' + (m.o ? ' Origin: ' + m.o + '. Insertion: ' + m.i + '.' : '');
         return '<div class="mcard" data-p="' + m.id + '"><div class="mname">' + esc(m.name) + (m.deep ? ' <span class="lt">deep</span>' : '') + (m.slides ? ' <span class="lt">on the slides</span>' : '') + (m.o ? ' <span class="lt">★</span>' : '') + ' ' + sayBtn(t) + '</div><div class="small">' + esc(m.where) + '</div><div>It ' + esc(m.does) + '.</div>' + (AN.tricks[m.id] ? '<div class="small">💡 ' + esc(AN.tricks[m.id]) + '</div>' : '') +
@@ -1185,6 +1216,7 @@
       return a.order ? orderAct(s, a) : a.match ? matchAct(s, a) : runAct(s, a);
     }
     if (p[0] === 'x') return explore(p[1]);
+    if (p[0] === 'tissues') return tissuesPage();
     if (p[0] === 'sheet') return sheet();
     if (p[0] === 'guide') return guide();
     if (p[0] === 'cards') return cards(p[1]);
@@ -1209,6 +1241,7 @@
     ['tapd', 'qpic', 'exd'].forEach(function (id) {
       var w = document.getElementById(id); if (!w || !w.classList.contains('bodyw')) return;
       var bar = w.previousElementSibling;
+      if (w.querySelector('svg.cu')) { if (bar && bar.classList.contains('zbar')) bar.remove(); w.classList.remove('zoomed'); return; }
       if (!bar || !bar.classList.contains('zbar')) {
         bar = document.createElement('div'); bar.className = 'zbar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Zoom the body picture');
         bar.innerHTML = '🔍 ' + Object.keys(ZOOMS).map(function (k) { return '<button type="button" data-z="' + k + '">' + ZOOMS[k][0] + '</button>'; }).join('');

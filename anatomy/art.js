@@ -23,8 +23,8 @@
       endplate: ['motor end plate', 'the part of the sarcolemma that receives the message (it has ACh receptors)'],
       sarcolemma: ['sarcolemma', 'the cell membrane of the muscle fiber'],
       ttub: ['T-tubule (transverse tubule)', 'a tunnel of sarcolemma that carries the impulse deep into the fiber'],
-      sr: ['sarcoplasmic reticulum (SR)', 'stores calcium and releases it when the impulse arrives'],
-      ca: ['calcium (Ca²⁺)', 'released by the SR; it binds troponin'],
+      receptor: ['ACh receptors', 'spots on the motor end plate where acetylcholine binds'],
+      ca: ['calcium (Ca²⁺) entering the knob', 'when the impulse arrives, calcium flows into the synaptic knob, which makes it release ACh'],
       myofib: ['myofibril', 'strands of sarcomeres inside the muscle fiber']
     },
     layers: {
@@ -33,11 +33,20 @@
       fasc: ['fascicle', 'a bundle of muscle fibers'],
       endo: ['endomysium', 'the thin wrapper around each single muscle fiber (endo = within)'],
       fiber: ['muscle fiber', 'one muscle cell: long, striated, with many nuclei'],
-      sarcolemma: ['sarcolemma', 'the cell membrane of a muscle fiber'],
       myofib: ['myofibril', 'strands inside a fiber, made of sarcomeres in a row'],
+      filament: ['myofilaments', 'the thin (actin) and thick (myosin) protein strands inside a myofibril; they line up to make the sarcomeres'],
       nuc: ['nucleus', 'skeletal muscle fibers have many nuclei, pushed to the edge'],
       tendon: ['tendon', 'where the wrappers come together; attaches muscle to bone'],
       muscle: ['muscle', 'the whole organ, like the biceps brachii']
+    },
+    fiber: {
+      sarcolemma: ['sarcolemma', 'the cell membrane of a muscle fiber (peeled back here)'],
+      nuc: ['nucleus', 'skeletal muscle fibers have many nuclei, just under the sarcolemma'],
+      myofib: ['myofibril', 'striped strands that fill the fiber, made of sarcomeres in a row'],
+      sr: ['sarcoplasmic reticulum (SR)', 'the net of tubes around each myofibril that stores and releases calcium'],
+      ttub: ['T-tubule', 'a tunnel of sarcolemma that carries the impulse deep into the fiber'],
+      triad: ['triad', 'one T-tubule between two sacs of sarcoplasmic reticulum'],
+      mito: ['mitochondria', 'make ATP with oxygen (aerobic respiration)']
     },
     xb: {
       actin: ['actin', 'the thin filament; its beads have binding sites for myosin'],
@@ -46,7 +55,15 @@
       ca: ['calcium (Ca²⁺)', 'binds to troponin, which uncovers actin'],
       head: ['cross-bridge head (myosin head)', 'grabs actin and pulls in a powerstroke'],
       myosin: ['myosin (thick filament)', 'the thick filament the heads stick out from'],
-      atp: ['ATP', 'makes myosin let go, then is split to cock the head back']
+      atp: ['ATP', 'makes myosin let go, then is split to cock the head back'],
+      site: ['binding site', 'a spot on actin where a myosin head can attach; tropomyosin covers it at rest']
+    },
+    mu: {
+      cellbody: ['cell body of the motor neuron', 'holds the nucleus; the signal starts here'],
+      axon: ['axon', 'the long fiber that carries the impulse toward the muscle'],
+      terminal: ['axon terminals (synaptic knobs)', 'each branch ends at one muscle fiber, at a neuromuscular junction'],
+      unit: ['muscle fibers of this motor unit', 'all the fibers this one neuron controls; they contract together'],
+      other: ['fibers of other motor units', 'controlled by other neurons; they join in when more force is needed (recruitment)']
     }
   };
   A.parts.body = {};
@@ -123,146 +140,77 @@
   };
 
   /* ---------- neuromuscular junction ---------- */
-  A.nmj = function (opts) {
-    opts = opts || {};
-    var s = '<svg class="dia" viewBox="0 0 640 430" role="img" aria-label="Neuromuscular junction diagram">';
-    s += '<rect x="0" y="0" width="640" height="430" rx="14" fill="#0f1126"/>';
-    // neuron
-    s += hot('neuron', '<path d="M300,0 L340,0 L338,70 L302,70 Z" fill="#ffd36e"/><path d="M296,0 L344,0" stroke="#ffd36e" stroke-width="2"/>');
-    // knob
-    s += hot('knob', '<path d="M302,66 C250,74 232,104 236,140 L404,140 C408,104 390,74 338,66 Z" fill="#ffcf5a" stroke="#b8862a" stroke-width="3"/>');
-    // vesicles with ACh
-    var ves = '';
-    [[275, 100], [305, 92], [338, 96], [366, 108], [290, 122], [322, 120], [352, 126]].forEach(function (v) {
-      ves += '<circle cx="' + v[0] + '" cy="' + v[1] + '" r="11" fill="#fff4cf" stroke="#c48d1a" stroke-width="2"/>';
-      ves += '<circle cx="' + (v[0] - 4) + '" cy="' + (v[1] - 2) + '" r="2.4" fill="#2bb673"/><circle cx="' + (v[0] + 3) + '" cy="' + (v[1] + 3) + '" r="2.4" fill="#2bb673"/><circle cx="' + (v[0] + 4) + '" cy="' + (v[1] - 4) + '" r="2.4" fill="#2bb673"/>';
-    });
-    // released ACh in cleft
-    [[270, 150], [300, 154], [330, 149], [362, 153], [388, 150]].forEach(function (v) { ves += '<circle cx="' + v[0] + '" cy="' + v[1] + '" r="3" fill="#2bb673"/>'; });
-    s += hot('ach', ves);
-    s += hot('cleft', '<rect x="232" y="141" width="176" height="18" fill="rgba(166,133,242,.18)"/><path d="M232,141 L408,141 M232,159 L408,159" stroke="#a685f2" stroke-width="1.5" stroke-dasharray="4 4"/>');
-    // muscle fiber body
-    s += '<rect x="20" y="160" width="600" height="250" rx="10" fill="#5a1f2c"/>';
-    // sarcolemma line
-    s += hot('sarcolemma', '<path d="M20,162 L230,162 M410,162 L620,162" stroke="#ff8fa6" stroke-width="7"/><path d="M20,162 L20,410 M620,162 L620,410" stroke="#ff8fa6" stroke-width="5"/>');
-    // motor end plate (folded)
-    var d = 'M230,162';
-    for (var x = 230; x < 410; x += 20) d += ' L' + (x + 5) + ',162 L' + (x + 5) + ',178 L' + (x + 15) + ',178 L' + (x + 15) + ',162 L' + (x + 20) + ',162';
-    s += hot('endplate', '<path d="' + d + '" fill="none" stroke="#ff5c86" stroke-width="7" stroke-linejoin="round"/>' +
-      '<rect x="228" y="158" width="184" height="26" fill="transparent"/>');
-    // myofibrils (striped)
-    var mf = '';
-    [232, 300, 368].forEach(function (y) {
-      mf += '<rect x="40" y="' + y + '" width="560" height="40" rx="18" fill="#b8445a"/>';
-      for (var x = 52; x < 590; x += 34) mf += '<rect x="' + x + '" y="' + (y + 2) + '" width="12" height="36" fill="#7d2238"/>';
-    });
-    s += hot('myofib', mf);
-    // T-tubules
-    s += hot('ttub', '<path d="M120,162 L120,412 M500,162 L500,412" stroke="#ff8fa6" stroke-width="9"/><path d="M120,162 L120,412 M500,162 L500,412" stroke="#5a1f2c" stroke-width="3"/>');
-    // SR (lacy sacs next to the T-tubules)
-    var sr = '';
-    [[78, 108], [132, 162], [458, 488], [512, 542]].forEach(function (r) {
-      [218, 286, 354].forEach(function (y) {
-        sr += '<rect x="' + r[0] + '" y="' + y + '" width="' + (r[1] - r[0]) + '" height="12" rx="6" fill="#7ad9ff" opacity=".85"/>';
-        sr += '<rect x="' + r[0] + '" y="' + (y + 54) + '" width="' + (r[1] - r[0]) + '" height="12" rx="6" fill="#7ad9ff" opacity=".85"/>';
-      });
-    });
-    s += hot('sr', sr);
-    // calcium dots
-    var ca = '';
-    [[96, 238], [148, 244], [470, 238], [528, 246], [100, 306], [524, 312]].forEach(function (v) { ca += '<circle cx="' + v[0] + '" cy="' + v[1] + '" r="5" fill="#ffffff" stroke="#4ab0f5" stroke-width="2"/>'; });
-    s += hot('ca', ca);
-    if (opts.labels !== false) {
-      var L = function (x, y, t, a) { return '<text x="' + x + '" y="' + y + '" fill="#eef0fa" font-size="14" font-weight="800" text-anchor="' + (a || 'start') + '" paint-order="stroke" stroke="#0f1126" stroke-width="4">' + t + '</text>'; };
-      s += L(350, 30, 'motor neuron') + L(418, 100, 'synaptic knob') + L(418, 154, 'synaptic cleft') + L(420, 188, 'motor end plate') + L(30, 192, 'sarcolemma') +
-        L(128, 425, 'T-tubule', 'middle') + L(560, 214, 'SR', 'middle') + L(320, 228, 'myofibril', 'middle');
-    }
-    s += '</svg>';
-    return s;
-  };
 
-  /* ---------- layers: muscle → fascicle → fiber ---------- */
-  A.layers = function (opts) {
-    opts = opts || {};
-    var s = '<svg class="dia" viewBox="0 0 660 330" role="img" aria-label="Muscle layers diagram">';
-    s += '<rect x="0" y="0" width="660" height="330" rx="14" fill="#0f1126"/>';
-    // panel 1: whole muscle cross-section
-    s += hot('tendon', '<path d="M20,60 L60,90 L60,230 L20,260 Z" fill="#e9e2d0"/>');
-    s += hot('muscle', '<path d="M60,80 C80,40 190,40 210,80 L210,240 C190,280 80,280 60,240 Z" fill="#8a2a3a"/>');
-    var fas = '', peri = '';
-    [[111, 102], [159, 102], [87, 158], [135, 158], [183, 158], [111, 214], [159, 214]].forEach(function (c) {
-      fas += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="21" fill="#c24e62"/>';
-      peri += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="22" fill="none" stroke="#ffe1a8" stroke-width="3"/>';
-    });
-    s += hot('fasc', fas) + hot('peri', peri);
-    s += hot('epi', '<path d="M60,80 C80,40 190,40 210,80 L210,240 C190,280 80,280 60,240 Z" fill="none" stroke="#f5c537" stroke-width="7"/>');
-    // zoom lines
-    s += '<path d="M162,118 L268,58 M162,242 L268,282" stroke="#a4aaca" stroke-width="1.5" stroke-dasharray="5 5"/>';
-    // panel 2: fascicle with fibers
-    var fib = '', endo = '';
-    var pts = [[338, 110], [378, 106], [300, 145], [340, 150], [380, 148], [418, 150], [302, 190], [342, 194], [382, 192], [420, 190], [336, 234], [376, 234]];
-    pts.forEach(function (c) {
-      fib += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="17" fill="#d0607a"/><circle cx="' + (c[0] + 9) + '" cy="' + (c[1] - 9) + '" r="3" fill="#3a1020"/>';
-      endo += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="18.5" fill="none" stroke="#fff3d6" stroke-width="2"/>';
-    });
-    s += '<circle cx="360" cy="170" r="104" fill="#a63a50"/>';
-    s += hot('fiber', fib) + hot('endo', endo);
-    s += hot('peri', '<circle cx="360" cy="170" r="104" fill="none" stroke="#ffe1a8" stroke-width="7"/>');
-    // zoom lines
-    s += '<path d="M420,174 L500,92 M420,206 L500,268" stroke="#a4aaca" stroke-width="1.5" stroke-dasharray="5 5"/>';
-    // panel 3: one fiber (cylinder) with myofibrils sticking out
-    var mf = '';
-    [112, 140, 168, 196, 224].forEach(function (y, k) {
-      var len = 600 + (k % 2 ? 20 : 34);
-      mf += '<rect x="520" y="' + y + '" width="' + (len - 520) + '" height="22" rx="10" fill="#e07a90"/>';
-      for (var x = 590; x < len - 6; x += 14) mf += '<rect x="' + x + '" y="' + (y + 1) + '" width="5" height="20" fill="#8f2c45"/>';
-    });
-    s += hot('fiber', '<rect x="500" y="92" width="100" height="176" rx="10" fill="#d0607a"/>');
-    var stripes = '';
-    for (var x2 = 506; x2 < 598; x2 += 12) stripes += '<rect x="' + x2 + '" y="96" width="4" height="168" fill="#a8425a" opacity=".7"/>';
-    s += '<g pointer-events="none">' + stripes + '</g>';
-    s += hot('myofib', mf);
-    s += hot('nuc', '<ellipse cx="530" cy="98" rx="10" ry="4" fill="#3a1020"/><ellipse cx="572" cy="262" rx="10" ry="4" fill="#3a1020"/><ellipse cx="552" cy="98" rx="8" ry="4" fill="#3a1020"/>');
-    s += hot('sarcolemma', '<rect x="500" y="92" width="100" height="176" rx="10" fill="none" stroke="#ff8fa6" stroke-width="5"/>');
-    if (opts.labels !== false) {
-      var L = function (x, y, t) { return '<text x="' + x + '" y="' + y + '" fill="#eef0fa" font-size="15" font-weight="800" text-anchor="middle">' + t + '</text>'; };
-      s += L(135, 30, 'Muscle') + L(360, 30, 'Fascicle') + L(560, 30, 'Muscle fiber') + L(135, 310, '(cut across)') + L(360, 310, '(cut across)') + L(560, 310, '(one cell)');
-    }
-    s += '</svg>';
-    return s;
+
+  /* ---------- layers + inside a fiber: Colleen's pictures (batch 3) with invisible tap spots ---------- */
+  var PH = {
+    layers: { img: 'img/muscle-layers.jpg', w: 800, h: 173, name: 'From whole muscle to filaments', spots: [
+      ['tendon', 'M50,80 L110,72 L112,128 L52,122 Z'],
+      ['muscle', 'M110,66 C150,40 185,30 215,30 L215,170 C185,170 150,160 110,130 Z'],
+      ['epi', 'M213,32 C245,26 262,60 263,98 C262,140 245,170 213,168 C185,168 166,135 166,100 C166,62 185,32 213,32 Z M213,44 C192,44 178,68 178,100 C178,132 192,156 213,156 C236,156 251,132 251,100 C251,68 236,44 213,44 Z'],
+      ['fasc', 'M213,44 C192,44 178,68 178,100 C178,132 192,156 213,156 C236,156 251,132 251,100 C251,68 236,44 213,44 Z'],
+      ['peri', 'M318,64 C337,64 343,84 343,105 C343,126 337,146 318,146 C300,146 292,126 292,105 C292,84 300,64 318,64 Z M318,72 C305,72 299,88 299,105 C299,122 305,138 318,138 C331,138 336,122 336,105 C336,88 331,72 318,72 Z'],
+      ['endo', 'M318,72 C305,72 299,88 299,105 C299,122 305,138 318,138 C331,138 336,122 336,105 C336,88 331,72 318,72 Z'],
+      ['fiber', 'M375,82 L470,72 C485,85 488,125 472,138 L375,135 C372,120 372,96 375,82 Z'],
+      ['nuc', 'M383,112 C383,106.7 403,106.7 403,112 C403,117.3 383,117.3 383,112 Z M419,121 C419,115.7 441,115.7 441,121 C441,126.3 419,126.3 419,121 Z M414,83 C414,78.3 432,78.3 432,83 C432,87.7 414,87.7 414,83 Z'],
+      ['myofib', 'M490,88 L590,80 C600,90 602,112 592,122 L490,124 C486,112 486,98 490,88 Z'],
+      ['filament', 'M630,58 L770,48 C795,55 800,140 775,145 L632,140 C624,115 624,80 630,58 Z']
+    ] },
+    fiber: { img: 'img/muscle-fiber.jpg', w: 800, h: 184, name: 'Inside one muscle fiber', spots: [
+      ['sarcolemma', 'M60,45 C100,25 200,22 280,28 L255,58 C190,54 130,60 120,90 C112,120 118,150 130,166 L105,175 C60,160 45,100 60,45 Z'],
+      ['nuc', 'M165,31 C175,22 205,20 215,26 C208,36 180,40 165,31 Z M345,25 C360,18 385,20 393,26 C380,32 355,32 345,25 Z M465,25 C478,19 498,20 505,26 C495,32 475,32 465,25 Z M580,22 C592,15 615,17 625,22 C615,30 590,30 580,22 Z'],
+      ['myofib', 'M140,95 C200,90 260,90 350,92 L350,115 C260,113 200,113 140,116 Z M130,135 C200,130 300,130 460,133 L460,152 C300,150 200,150 130,153 Z'],
+      ['sr', 'M260,70 C330,62 360,60 370,65 L368,90 C330,92 290,90 260,92 Z M560,62 C600,58 640,58 668,62 L668,88 C630,90 600,90 560,90 Z M250,118 C280,116 300,116 310,118 L310,128 C290,128 270,128 250,128 Z'],
+      ['triad', 'M355,52 L410,52 L412,100 L357,100 Z M485,52 L540,52 L542,100 L487,100 Z'],
+      ['ttub', 'M376,48 L385,40 C392,60 388,90 383,108 L375,108 C380,90 381,65 376,48 Z M510,46 L519,40 C523,60 520,90 517,104 L508,104 C512,90 513,65 510,46 Z'],
+      ['mito', 'M190,122 C192,112 222,108 248,114 C252,124 240,132 218,132 C200,132 190,128 190,122 Z M537,140 C540,128 570,128 600,140 C602,152 590,158 570,156 C548,154 536,150 537,140 Z M560,52 C562,40 600,36 626,44 C630,56 612,64 590,64 C570,64 560,60 560,52 Z']
+    ] },
+    nmj: { img: 'img/nmj.jpg', w: 800, h: 540, name: 'Neuromuscular junction', spots: [
+      ['sarcolemma', 'M0,330 C40,280 120,262 185,265 L185,300 C120,300 60,320 30,360 L0,380 Z M520,282 C600,268 700,270 800,275 L800,315 C700,312 620,312 560,320 L522,300 Z'],
+      ['myofib', 'M30,378 L800,378 L800,540 L30,540 Z'],
+      ['ttub', 'M578,322 L606,322 L606,480 L578,480 Z'],
+      ['neuron', 'M302,0 L400,0 L398,68 L330,70 Z'],
+      ['knob', 'M330,70 L390,70 C420,110 470,120 520,140 C560,160 570,200 560,230 C540,255 450,262 300,262 C230,262 185,250 182,215 C182,180 215,160 260,140 C305,120 325,105 330,70 Z'],
+      ['ach', 'M213.5,212.5 C213.5,180.6 261.5,180.6 261.5,212.5 C261.5,244.4 213.5,244.4 213.5,212.5 Z M258.5,172.5 C258.5,140.6 306.5,140.6 306.5,172.5 C306.5,204.4 258.5,204.4 258.5,172.5 Z M346.0,160.0 C346.0,128.1 394.0,128.1 394.0,160.0 C394.0,191.9 346.0,191.9 346.0,160.0 Z M376.0,200.0 C376.0,168.1 424.0,168.1 424.0,200.0 C424.0,231.9 376.0,231.9 376.0,200.0 Z M433.5,170.0 C433.5,138.1 481.5,138.1 481.5,170.0 C481.5,201.9 433.5,201.9 433.5,170.0 Z M488.5,207.5 C488.5,175.6 536.5,175.6 536.5,207.5 C536.5,239.4 488.5,239.4 488.5,207.5 Z M303.5,225.0 C303.5,193.1 351.5,193.1 351.5,225.0 C351.5,256.9 303.5,256.9 303.5,225.0 Z M421.0,232.5 C421.0,200.6 469.0,200.6 469.0,232.5 C469.0,264.4 421.0,264.4 421.0,232.5 Z'],
+      ['cleft', 'M190,262 L520,262 L520,288 L190,288 Z'],
+      ['endplate', 'M185,292 L522,292 L522,372 L185,372 Z'],
+      ['receptor', 'M189,300 C189,285.4 215,285.4 215,300 C215,314.6 189,314.6 189,300 Z M234,300 C234,285.4 260,285.4 260,300 C260,314.6 234,314.6 234,300 Z M302,300 C302,285.4 328,285.4 328,300 C328,314.6 302,314.6 302,300 Z M362,300 C362,285.4 388,285.4 388,300 C388,314.6 362,314.6 362,300 Z M429,300 C429,285.4 455,285.4 455,300 C455,314.6 429,314.6 429,300 Z M489,300 C489,285.4 515,285.4 515,300 C515,314.6 489,314.6 489,300 Z'],
+      ['ca', 'M450,95 C470,60 540,55 570,70 C575,110 555,140 520,140 C490,140 460,125 450,95 Z']
+    ] },
+    xb: { img: 'img/crossbridge.jpg', w: 800, h: 375, name: 'Crossbridge close-up', spots: [
+      ['actin', 'M0,85 L800,85 L800,155 L0,155 Z'],
+      ['site', 'M233,117 C233,103.7 257,103.7 257,117 C257,130.3 233,130.3 233,117 Z M400,120 C400,106.7 424,106.7 424,120 C424,133.3 400,133.3 400,120 Z M545,117 C545,103.7 569,103.7 569,117 C569,130.3 545,130.3 545,117 Z'],
+      ['tropo', 'M0,83 L65,80 L130,101 L225,126 L280,121 L350,72 L410,69 L450,91 L525,116 L575,126 L650,94 L715,79 L800,126 L800,138 L715,91 L650,106 L575,138 L525,128 L450,103 L410,81 L350,84 L280,133 L225,138 L130,113 L65,92 L0,95 Z'],
+      ['troponin', 'M61,78 C61,42.1 135,42.1 135,78 C135,113.9 61,113.9 61,78 Z M406,80 C406,45.4 478,45.4 478,80 C478,114.6 406,114.6 406,80 Z M701,77 C701,42.4 773,42.4 773,77 C773,111.6 701,111.6 701,77 Z'],
+      ['ca', 'M420,40 C420,10 480,10 484,40 C486,62 455,68 438,64 C424,60 420,52 420,40 Z'],
+      ['myosin', 'M0,258 L800,258 L800,362 L0,362 Z'],
+      ['head', 'M62,195 C62,160.4 122,160.4 122,195 C122,229.6 62,229.6 62,195 Z M227,190 C227,155.4 287,155.4 287,190 C287,224.6 227,224.6 227,190 Z M387,165 C387,111.8 447,111.8 447,165 C447,218.2 387,218.2 387,165 Z M517,203 C517,168.4 577,168.4 577,203 C577,237.6 517,237.6 517,203 Z M700,200 C700,165.4 760,165.4 760,200 C760,234.6 700,234.6 700,200 Z'],
+      ['atp', 'M572,205 C572,190 600,188 638,205 C640,218 610,224 590,222 C578,220 572,214 572,205 Z']
+    ] },
+    mu: { img: 'img/motor-unit.jpg', w: 695, h: 500, name: 'A motor unit', spots: [
+      ['other', 'M0,330 L300,250 L695,107 L695,500 L0,500 Z'],
+      ['unit', 'M112,380 L227,320 L447,260 L587,250 L622,300 L447,350 L227,440 L147,415 Z'],
+      ['cellbody', 'M87,95 C87,41.8 167,41.8 167,95 C167,148.2 87,148.2 87,95 Z'],
+      ['axon', 'M165,120 C230,140 290,150 350,165 L350,185 C290,172 230,165 165,145 Z'],
+      ['terminal', 'M199,342 C199,326.0 235,326.0 235,342 C235,358.0 199,358.0 199,342 Z M271,356 C271,340.0 307,340.0 307,356 C307,372.0 271,372.0 271,356 Z M346,332 C346,316.0 382,316.0 382,332 C382,348.0 346,348.0 346,332 Z M407,312 C407,296.0 443,296.0 443,312 C443,328.0 407,328.0 407,312 Z M467,297 C467,281.0 503,281.0 503,297 C503,313.0 467,313.0 467,297 Z M523,272 C523,256.0 559,256.0 559,272 C559,288.0 523,288.0 523,272 Z']
+    ] }
   };
+  function photo(k) {
+    var c = PH[k];
+    var s = '<svg class="dia body cu photo" viewBox="0 0 ' + c.w + ' ' + c.h + '" role="img" aria-label="' + c.name + '">';
+    s += '<image href="' + c.img + '" x="0" y="0" width="' + c.w + '" height="' + c.h + '"/>';
+    c.spots.forEach(function (sp) { s += '<g class="hot mus" data-p="' + sp[0] + '"><path d="' + sp[1] + '" fill-rule="evenodd"/></g>'; });
+    return s + '</svg>';
+  }
+  A.layers = function () { return photo('layers'); };
+  A.fiber = function () { return photo('fiber'); };
+  A.nmj = function () { return photo('nmj'); };
+  A.xb = function () { return photo('xb'); };
+  A.mu = function () { return photo('mu'); };
+  A.tissue = function (k) { return '<svg class="dia cu tis" viewBox="0 0 700 700" role="img" aria-label="Muscle tissue under a microscope"><image href="img/tissue-' + k + '.jpg" x="0" y="0" width="700" height="700"/></svg>'; };
 
   /* ---------- crossbridge close-up ---------- */
-  A.xb = function (opts) {
-    opts = opts || {};
-    var s = '<svg class="dia" viewBox="0 0 640 300" role="img" aria-label="Actin, tropomyosin, troponin and myosin close-up">';
-    s += '<rect x="0" y="0" width="640" height="300" rx="14" fill="#0f1126"/>';
-    var act = '';
-    for (var x = 30; x < 620; x += 26) {
-      act += '<circle cx="' + x + '" cy="80" r="14" fill="#4ab0f5"/><circle cx="' + (x + 13) + '" cy="96" r="14" fill="#2f8fd6"/>';
-    }
-    s += hot('actin', act);
-    // tropomyosin: covered on left half, pulled aside on right half
-    s += hot('tropo', '<path d="M20,84 C120,72 220,96 320,84" stroke="#a685f2" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M320,84 C360,48 520,50 620,46" stroke="#a685f2" stroke-width="9" fill="none" stroke-linecap="round"/>');
-    s += hot('troponin', '<ellipse cx="170" cy="82" rx="16" ry="12" fill="#3ecf8e"/><ellipse cx="460" cy="50" rx="16" ry="12" fill="#3ecf8e"/>');
-    s += hot('ca', '<circle cx="474" cy="38" r="7" fill="#fff" stroke="#4ab0f5" stroke-width="3"/>' + (opts.labels !== false ? '<text x="486" y="43" fill="#fff" font-size="13" font-weight="800">Ca²⁺</text>' : '') + '');
-    // myosin
-    s += hot('myosin', '<rect x="60" y="210" width="540" height="30" rx="14" fill="#f2668b"/>');
-    var heads = '';
-    // left heads: blocked (not attached)
-    [120, 220].forEach(function (x) { heads += '<path d="M' + x + ',210 L' + (x - 10) + ',160" stroke="#f2668b" stroke-width="9" stroke-linecap="round"/><ellipse cx="' + (x - 14) + '" cy="150" rx="16" ry="11" fill="#ff8fa6"/>'; });
-    // right heads: attached to actin
-    [400, 520].forEach(function (x) { heads += '<path d="M' + x + ',210 L' + (x - 22) + ',128" stroke="#f2668b" stroke-width="9" stroke-linecap="round"/><ellipse cx="' + (x - 24) + '" cy="116" rx="16" ry="11" fill="#ff8fa6"/>'; });
-    s += hot('head', heads);
-    s += hot('atp', '<rect x="80" y="122" width="44" height="22" rx="11" fill="#f5c537"/>' + (opts.labels !== false ? '<text x="102" y="138" fill="#2a1f00" font-size="13" font-weight="900" text-anchor="middle">ATP</text>' : '') + '');
-    if (opts.labels !== false) {
-      var L = function (x, y, t, c) { return '<text x="' + x + '" y="' + y + '" fill="' + (c || '#eef0fa') + '" font-size="14" font-weight="800" text-anchor="middle">' + t + '</text>'; };
-      s += L(160, 20, 'At rest: tropomyosin covers actin', '#c9b4ff') + L(470, 20, 'Calcium on troponin: actin uncovered', '#b6f5d6') + L(320, 280, 'myosin with heads (crossbridges)', '#ffc3d0');
-      s += '<line x1="320" y1="40" x2="320" y2="200" stroke="#353a62" stroke-width="2" stroke-dasharray="5 5"/>';
-    }
-    s += '</svg>';
-    return s;
-  };
+
 
   /* ---------- body (front / back / deep front) ----------
      The pictures are Colleen's (img/body-*.jpg, 1200 x 2520 = 4 x the viewBox).
@@ -321,6 +269,46 @@
     ['vastint', 'M101,305 C98,330 100,360 106,385 L124,385 C128,360 128,330 124,305 Z']
   ];
   var BODYPIC = { f: ['img/body-front.jpg', 'Front'], b: ['img/body-back.jpg', 'Back'], d: ['img/body-front-deep.jpg', 'Deep front'] };
+  /* close-ups (Colleen's batch 2): picture, viewBox size, tap spots in picture pixels / 4 */
+  var CU = {
+    head: { img: 'img/head-side.jpg', w: 370, h: 400, name: 'Head and neck (side)', spots: [
+      ['occipitalis', 'M80,95 L110,100 C108,125 110,150 115,176 L95,178 C82,160 76,130 80,95 Z'],
+      ['temporalis', 'M110,100 C118,72 145,52 190,49 C222,50 244,66 249,104 L194,138 L188,108 C175,96 155,94 140,98 Z'],
+      ['frontalis', 'M235,22 C262,24 290,44 302,72 L308,92 C290,86 270,84 252,88 C254,70 250,50 235,22 Z'],
+      ['orboc', 'M277,87 C294,87 307,100 307,115 C307,130 294,143 277,143 C260,143 247,130 247,115 C247,100 260,87 277,87 Z'],
+      ['masseter', 'M197,152 C215,146 238,150 247,160 L247,212 C232,222 210,222 198,214 C194,195 194,170 197,152 Z'],
+      ['bucc', 'M249,168 L278,175 L282,200 L250,212 Z'],
+      ['zygo', 'M246,140 L262,136 L290,186 L278,194 Z'],
+      ['orbor', 'M300,171 C314,171 326,182 326,195 C326,208 314,219 300,219 C286,219 274,208 274,195 C274,182 286,171 300,171 Z'],
+      ['scm', 'M135,176 L160,172 L228,320 L210,334 Z'],
+      ['trap', 'M114,182 L132,182 C118,240 105,290 100,330 L58,332 C78,290 98,240 114,182 Z'],
+      ['platysma', 'M215,232 L250,240 C250,265 246,290 240,312 L222,300 C220,280 218,255 215,232 Z']
+    ] },
+    ff: { img: 'img/forearm-front.jpg', w: 250, h: 400, name: 'Forearm (palm side)', spots: [
+      ['brachiorad', 'M80,0 L111,0 C109,50 103,110 98,160 L95,208 L90,208 C88,170 84,120 80,70 Z'],
+      ['fcr', 'M126,38 L146,48 C134,85 118,125 106,160 L100,210 L95,210 C96,170 104,110 126,38 Z'],
+      ['palmaris', 'M122,60 L138,62 C134,110 128,150 118,185 L108,215 L104,214 C112,170 118,120 122,60 Z'],
+      ['fcu', 'M140,36 L159,40 C158,90 150,150 132,205 L126,205 C134,150 140,90 140,36 Z']
+    ] },
+    fb: { img: 'img/forearm-back.jpg', w: 250, h: 400, name: 'Forearm (back of the hand)', spots: [
+      ['ecu', 'M90,48 L108,50 C108,100 112,150 118,205 L112,208 C102,150 92,100 90,48 Z'],
+      ['extdig', 'M110,40 L138,40 C138,100 134,150 128,210 L118,210 C114,150 110,100 110,40 Z'],
+      ['ecrl', 'M140,30 L158,32 C160,90 156,150 145,210 L135,210 C140,150 140,90 140,30 Z'],
+      ['brachiorad', 'M150,0 L166,0 C168,40 166,80 162,112 L156,112 C156,70 154,35 150,0 Z']
+    ] }
+  };
+  A.cuKeys = ['head', 'ff', 'fb'];
+  A.cuName = function (k) { return CU[k].name; };
+  A.cuOf = {};
+  A.cuKeys.forEach(function (k) { CU[k].spots.forEach(function (sp) { (A.cuOf[sp[0]] = A.cuOf[sp[0]] || []).push(k); }); });
+  A.cuHas = function (k, id) { return CU[k].spots.some(function (sp) { return sp[0] === id; }); };
+  A.cu = function (k) {
+    var c = CU[k];
+    var s = '<svg class="dia body cu" viewBox="0 0 ' + c.w + ' ' + c.h + '" role="img" aria-label="' + c.name + ' close-up">';
+    s += '<image href="' + c.img + '" x="0" y="0" width="' + c.w + '" height="' + c.h + '"/>';
+    c.spots.forEach(function (sp) { s += '<g class="hot mus" data-p="' + sp[0] + '"><path d="' + sp[1] + '"/></g>'; });
+    return s + '</svg>';
+  };
   A.body = function (view, opts) {
     if (!BODYPIC[view]) view = 'f';
     var list = view === 'b' ? BACK : view === 'd' ? DEEP : FRONT;
