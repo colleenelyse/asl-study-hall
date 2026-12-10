@@ -254,7 +254,7 @@
     function tile(href, icon, name, p, best) { return '<a class="ptile" href="' + href + '"><span class="pti">' + icon + '</span><b>' + name + '</b><span class="ptp">' + p + '</span>' + (best != null ? '<span class="lt">Best ' + best + '%</span>' : '') + '</a>'; }
     var traps = (d.traps || []).map(function (t) { return '<div class="trapc"><div class="trx">❌ ' + t[0] + '</div><div class="trf">✅ ' + t[1] + '</div>' + sayBtn(t[0] + '. ' + t[1]) + '</div>'; }).join('');
     page(['#', 'Home'],
-      '<div class="uhero" style="--uc:' + m.color + '"><div class="uhe"><img class="uhimg" src="img/u' + u + '.jpg?v=1" alt=""></div><div><div class="uhn">Unit ' + u + ' · ' + m.w + ' of the AP exam</div><h2>' + m.name + '</h2><div class="uhb">' + m.blurb + '</div>' +
+      '<div class="ubanner" style="--uc:' + m.color + '"><img src="img/b' + u + '.jpg?v=1" alt=""' + (u === 1 ? ' style="object-position:center 8%"' : '') + '></div><div class="uhero hasban" style="--uc:' + m.color + '"><div class="uhe"><img class="uhimg" src="img/u' + u + '.jpg?v=1" alt=""></div><div><div class="uhn">Unit ' + u + ' · ' + m.w + ' of the AP exam</div><h2>' + m.name + '</h2><div class="uhb">' + m.blurb + '</div>' +
       '<div class="pills"><span>📖 ' + d.notes.length + ' topics</span><span>❓ ' + d.q.length + ' questions</span><span>🃏 ' + d.cards.length + ' flashcards</span>' + (gr.length ? '<span>🗺️ ' + gr.length + ' diagrams</span>' : '') + '<span>✅ ' + nread + ' of ' + d.notes.length + ' read</span></div></div></div>' +
       keyBox(u, m) +
       (gr.length ? '<div class="mstrip">' + gr.map(function (g) { return '<button class="mthumb zoomable" data-dia="' + g + '">' + GV.g(g) + '<span>' + esc(GV.graphNames[g]) + '</span></button>'; }).join('') + '</div>' : '') +
@@ -591,7 +591,7 @@
     }).join('');
     page(['#ra', 'Rolling Assessments'], '<div class="card"><h2>' + a.icon + ' ' + a.name + '</h2><div class="lead">' + raWhen(a) + '</div>' + (a.note ? '<p class="small">' + a.note + '</p>' : '') +
       '<div class="actions"><a class="btn primary" href="#ra/' + id + '/test">📝 Practice it like the test</a>' + (raHasQ(a) ? '<a class="btn primary" href="#ra/' + id + '/practice">🎯 Practice test (20 questions)</a>' : '') + '<a class="btn" href="#ra/' + id + '/drill">❓ Quick drill</a>' + (a.kind === 'cases' ? '<a class="btn" href="#cases">⚖️ More on each case</a>' : '') + '</div>' +
-      (raHasQ(a) ? '<div class="small" style="margin-top:10px">Quiz me on one ' + (a.id === 'amend' ? 'amendment' : a.refs ? 'document' : 'case') + ':</div><div class="chips">' + (a.cases || a.refs).map(function (r) { var b = store.best['rac-' + r]; return '<a class="chipbtn" href="#ra/' + id + '/c/' + r + '">' + esc(a.id === 'amend' ? amName(r).replace(' Amendment', '').replace(' (the five freedoms)', ': five freedoms').replace(' clause', '') : a.refs ? refName(r).replace('Federalist No. ', 'Fed ').replace('Letter from a Birmingham Jail', 'Birmingham Jail') : caseName(r).split(' v. ')[0].replace('New York Times Co.', 'NYT')) + (b != null ? ' · ' + b + '%' : '') + '</a>'; }).join('') + '</div>' : '') + '</div>' +
+      (raHasQ(a) ? '<div class="small" style="margin-top:10px">Quiz me on one ' + (a.id === 'articles' ? 'article' : a.id === 'amend' ? 'amendment' : a.refs ? 'document' : 'case') + ':</div><div class="chips">' + (a.cases || a.refs).map(function (r) { var b = store.best['rac-' + r]; return '<a class="chipbtn" href="#ra/' + id + '/c/' + r + '">' + esc(a.id === 'articles' ? artName(r) : a.id === 'amend' ? amName(r).replace(' Amendment', '').replace(' (the five freedoms)', ': five freedoms').replace(' clause', '') : a.refs ? refName(r).replace('Federalist No. ', 'Fed ').replace('Letter from a Birmingham Jail', 'Birmingham Jail') : caseName(r).split(' v. ')[0].replace('New York Times Co.', 'NYT')) + (b != null ? ' · ' + b + '%' : '') + '</a>'; }).join('') + '</div>' : '') + '</div>' +
       (a.kind === 'cases' ? body : '<div class="card"><h3 class="ch">📖 What to know</h3>' + (id === 'articles' ? '<p class="small">🧠 ' + GV.ra.articlesHook + '</p>' : '') + body + '</div>'));
   }
   /* quick multiple-choice drill built from the boxes */
@@ -619,10 +619,11 @@
     }
     return out;
   }
-  var AMQ = { scotus1: 'q1', scotus2: 'q2', docs: 'qd', amend: 'qa' };
+  var AMQ = { scotus1: 'q1', scotus2: 'q2', docs: 'qd', amend: 'qa', articles: 'qr' };
   function raHasQ(a) { return !!(a.cases || (a.refs && GV.ra[AMQ[a.id]])); }
   function amName(id) { var a = raById('amend'), i = a && a.refs ? a.refs.indexOf(id) : -1; return i >= 0 ? GV.ra.amend[i][0] : ''; }
-  function refName(id) { if (/^a\d/.test(id)) return amName(id); var d = (GV.docs || []).filter(function (x) { return x.id === id; })[0]; return d ? d.name : caseName(id); }
+  function artName(id) { if (id === 'aoc') return 'Articles of Confederation'; var a = raById('articles'), i = a && a.refs ? a.refs.indexOf(id) : -1; return i >= 0 ? GV.ra.articles[i][0] : ''; }
+  function refName(id) { if (/^a\d/.test(id)) return amName(id); if (/^art\d|^aoc$/.test(id)) return artName(id); var d = (GV.docs || []).filter(function (x) { return x.id === id; })[0]; return d ? d.name : caseName(id); }
   function raAuthored(a, ref) {
     var out = [], refs = ref ? [ref] : (a.cases || a.refs || []);
     ((GV.ra && GV.ra[AMQ[a.id]]) || []).forEach(function (x) { if (refs.indexOf(x.ref) >= 0) out.push({ u: 3, lvl: x.k === 'apply' || x.k === 'compare' ? 2 : 1, q: x.q, tag: refName(x.ref), ch: x.c.map(function (c, j) { return { t: c, ok: j === 0, why: x.w[j] }; }) }); });
@@ -632,7 +633,7 @@
   function raPractice(id, ref) {
     var a = raById(id); if (!a || !(a.cases || a.refs)) return raHome();
     var title = ref ? refName(ref) : a.name.replace(/ \(\d cases\)/, '') + ': practice test';
-    function make() { var au = raAuthored(a, ref), gen = raDrillItems(a); if (ref) { var nm = a.id === 'amend' ? amName(ref) : a.refs ? GV.ra.docs[a.refs.indexOf(ref)].name : caseName(ref); gen = gen.filter(function (g) { return g.ch[0].t === nm || g.q.indexOf(nm) >= 0; }); } return pickN(au, ref ? 10 : 16).concat(pickN(gen, ref ? 2 : 4)); }
+    function make() { var au = raAuthored(a, ref), gen = raDrillItems(a); if (ref) { var nm = a.id === 'articles' ? artName(ref) : a.id === 'amend' ? amName(ref) : a.refs ? GV.ra.docs[a.refs.indexOf(ref)].name : caseName(ref); gen = gen.filter(function (g) { return g.ch[0].t === nm || g.q.indexOf(nm) >= 0; }); } return pickN(au, ref ? 10 : 16).concat(pickN(gen, ref ? 2 : 4)); }
     runQuiz({ title: title, key: ref ? 'rac-' + ref : 'rap-' + id, back: ['#ra/' + id, a.name], items: shuffle(make()), remake: function () { return shuffle(make()); } });
   }
   function raDrill(id) {
