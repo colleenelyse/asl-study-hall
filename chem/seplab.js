@@ -100,7 +100,7 @@
     blurb: 'Pick a mixture and pull it apart with a magnet, water, a filter, a flame or a still. Get every part into its own dish. The order matters!',
     page: function (stage) {
       cancelAnimationFrame(raf); busy = false; reset();
-      stage.innerHTML = CSS + '<div class="card slab"><div class="levelhead"><a class="back" href="#/unit/5">← Unit 5</a><h2>🧪 Separation Bench</h2><span class="blurb">' + this.blurb + '</span></div>' +
+      stage.innerHTML = CSS + '<div class="card slab"><div class="levelhead"><a class="back" href="#/unit/5">↩ Return to Unit 5</a><h2>🧪 Separation Bench</h2><span class="blurb">' + this.blurb + '</span></div>' +
         '<div class="chips" id="sMix">' + MIX.map(function (m, i) { return '<button class="chipbtn" data-v="' + i + '">' + m.n + '</button>'; }).join('') + '</div>' +
         '<div class="sbox" id="sSvg" style="margin-top:8px"></div><div class="stools" id="sTools">' + TOOLS.map(function (t) { return '<button data-k="' + t[0] + '">' + t[1] + ' ' + t[2] + '</button>'; }).join('') + '<button data-k="rs" style="font-size:14px">↺ Start over</button></div>' +
         '<div class="sdish" id="sDish"></div><div class="smsg" id="sMsg" aria-live="polite"></div><div class="slog" id="sLog"></div></div>' +

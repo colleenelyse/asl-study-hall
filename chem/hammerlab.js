@@ -74,7 +74,7 @@
     id: 'hammerlab', title: 'Hammer Time', icon: '🔨', unit: [7], lab: true,
     blurb: 'Hit a wall of magnets and a pile of marbles in slime with a hammer: one cracks, one bends. Then do it to salt and copper, and test which ones carry electricity.',
     page: function (stage) {
-      stage.innerHTML = CSS + '<div class="card hm"><div class="levelhead"><a class="back" href="#/unit/7">← Unit 7</a><h2>🔨 Hammer Time</h2><span class="blurb">' + this.blurb + '</span></div>' +
+      stage.innerHTML = CSS + '<div class="card hm"><div class="levelhead"><a class="back" href="#/unit/7">↩ Return to Unit 7</a><h2>🔨 Hammer Time</h2><span class="blurb">' + this.blurb + '</span></div>' +
         '<div class="chips" id="hmM"><button class="chipbtn" data-m="fam">🧲 Magnets & slime</button><button class="chipbtn" data-m="real">⚗️ Salt & copper</button><span class="streak" id="hmS"></span></div><div id="hmB"></div></div>' +
         '<details class="card help"><summary>Cheat sheet: ionic vs. metallic</summary><ul><li><b>Ionic</b> (like NaCl): + and − ions alternate in a crystal. Hit it and a layer slides one spot: now + sits on + and − on −, they push apart, and it <b>shatters (brittle)</b>.</li><li><b>Metallic</b> (like copper): + ions in a “sea” of electrons. Layers slide but the sea flows along, so it <b>bends (malleable)</b> and can be pulled into wire (ductile).</li><li><b>Conducting:</b> metals conduct as solids (electrons move). Ionic compounds conduct only when <b>melted or dissolved</b> (the ions can move). Solid salt does not.</li></ul></details>';
       var B = stage.querySelector('#hmB');

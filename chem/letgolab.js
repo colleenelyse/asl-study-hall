@@ -67,7 +67,7 @@
     id: 'letgolab', title: 'Let Go!', icon: '🎈', unit: [11], lab: true,
     blurb: 'Two rooms of kids with balloons: one club lets go of every balloon, the other hangs on. Which ceiling gets more? Then real acids: strong vs. weak, and why strong is not the same as concentrated.',
     page: function (stage) {
-      stage.innerHTML = CSS + '<div class="card lg"><div class="levelhead"><a class="back" href="#/unit/11">← Unit 11</a><h2>🎈 Let Go!</h2><span class="blurb">' + this.blurb + '</span></div>' +
+      stage.innerHTML = CSS + '<div class="card lg"><div class="levelhead"><a class="back" href="#/unit/11">↩ Return to Unit 11</a><h2>🎈 Let Go!</h2><span class="blurb">' + this.blurb + '</span></div>' +
         '<div class="chips" id="lgM"><button class="chipbtn" data-m="fam">🎈 Balloons</button><button class="chipbtn" data-m="real">🧪 Real acids</button><span class="streak" id="lgS"></span></div><div id="lgB"></div></div>' +
         '<details class="card help"><summary>Cheat sheet: strong vs. weak acids</summary><ul><li>An acid gives away <b>H⁺</b> ions: HA → H⁺ + A⁻.</li><li><b>Strong acid:</b> every molecule lets go (100%). One arrow: HCl → H⁺ + Cl⁻. Strong acids: HCl, HBr, HI, HNO₃, H₂SO₄, HClO₄.</li><li><b>Weak acid:</b> only a few let go; most stay whole. Double arrow: HF ⇌ H⁺ + F⁻.</li><li><b>Strong ≠ concentrated.</b> Strong/weak = how many let go. Concentrated/dilute = how many molecules are in the water.</li><li>More free H⁺ → <b>lower pH</b> (more acidic).</li></ul></details>';
       var B = stage.querySelector('#lgB');

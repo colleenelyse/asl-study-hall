@@ -74,7 +74,7 @@
     blurb: 'Push the piston, turn up the flame and pump in gas. Watch the particles and the pressure gauge, record data, and discover the gas laws yourself.',
     page: function (stage) {
       cancelAnimationFrame(raf); rows = []; parts = [];
-      stage.innerHTML = CSS + '<div class="card"><div class="levelhead"><a class="back" href="#/unit/1">← Unit 1</a><h2>🎛️ Gas Lab: Try It Yourself</h2><span class="blurb">' + this.blurb + '</span></div>' +
+      stage.innerHTML = CSS + '<div class="card"><div class="levelhead"><a class="back" href="#/unit/1">↩ Return to Unit 1</a><h2>🎛️ Gas Lab: Try It Yourself</h2><span class="blurb">' + this.blurb + '</span></div>' +
         '<div class="chips" id="gMode">' + Object.keys(MODES).map(function (k) { return '<button class="chipbtn' + (k === mode ? ' on' : '') + '" data-v="' + k + '">' + MODES[k][0] + '</button>'; }).join('') + '</div>' +
         '<p class="gtip" id="gWhat" style="margin-top:10px"></p>' +
         '<div class="glab"><svg id="gSvg" viewBox="0 0 400 312" role="img" aria-label="a cylinder of gas with a piston, a flame, a pressure gauge and a thermometer"></svg>' +

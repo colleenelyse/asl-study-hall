@@ -60,7 +60,7 @@
     id: 'lemonlab', title: 'Lemonade Stand', icon: '🍋', unit: [9], lab: true,
     blurb: 'Lemonade syrup is way too strong. How much syrup goes in the pitcher before you fill it with water? Watch the sugar spread out, then dilute real stock solutions with M₁V₁ = M₂V₂.',
     page: function (stage) {
-      stage.innerHTML = CSS + '<div class="card lm"><div class="levelhead"><a class="back" href="#/unit/9">← Unit 9</a><h2>🍋 Lemonade Stand</h2><span class="blurb">' + this.blurb + '</span></div>' +
+      stage.innerHTML = CSS + '<div class="card lm"><div class="levelhead"><a class="back" href="#/unit/9">↩ Return to Unit 9</a><h2>🍋 Lemonade Stand</h2><span class="blurb">' + this.blurb + '</span></div>' +
         '<div class="chips" id="lmM"><button class="chipbtn" data-m="fam">🍋 Lemonade</button><button class="chipbtn" data-m="real">🧪 Stock solutions</button><span class="streak" id="lmS"></span></div><div id="lmB"></div></div>' +
         '<details class="card help"><summary>Cheat sheet: dilution</summary><ul><li>Adding water does not change <b>how much</b> solute there is. It only spreads it out.</li><li>So (strength × volume) before = (strength × volume) after: <b>M₁V₁ = M₂V₂</b>.</li><li>To find how much stock: V₁ = M₂ × V₂ ÷ M₁.</li><li>Water to add = V₂ − V₁.</li><li>Lab safety: always add acid to water, never water to acid. Goggles on.</li></ul></details>';
       var B = stage.querySelector('#lmB');

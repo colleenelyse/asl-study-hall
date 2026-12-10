@@ -81,7 +81,7 @@
     id: 'seatlab', title: 'Who Gets the Seat?', icon: '🪑', unit: [8], lab: true,
     blurb: 'Single replacement is someone taking a seat at the lunch table. The one higher on the ladder gets the seat. Then try it with real metals and the activity series.',
     page: function (stage) {
-      stage.innerHTML = CSS + '<div class="card st"><div class="levelhead"><a class="back" href="#/unit/8">← Unit 8</a><h2>🪑 Who Gets the Seat?</h2><span class="blurb">' + this.blurb + '</span></div>' +
+      stage.innerHTML = CSS + '<div class="card st"><div class="levelhead"><a class="back" href="#/unit/8">↩ Return to Unit 8</a><h2>🪑 Who Gets the Seat?</h2><span class="blurb">' + this.blurb + '</span></div>' +
         '<div class="chips" id="stM"><button class="chipbtn" data-m="lunch">🍕 Lunch table</button><button class="chipbtn" data-m="real">⚗️ Real metals</button><span class="streak" id="stS"></span></div><div id="stB"></div></div>' +
         '<details class="card help"><summary>Cheat sheet: single replacement</summary><ul><li><b>A + BC → AC + B.</b> A lone element takes the place of one in a compound.</li><li>It only happens if A is <b>more active</b> (higher on the activity series) than B. If not: <b>no reaction</b>.</li><li>Metals replace metals (or hydrogen in an acid, which then bubbles off as H₂ gas).</li><li>The partner (Cl, NO₃, SO₄) stays at the table. Write the new compound from the charges: Al³⁺ + Cl⁻ → AlCl₃.</li><li>Activity series used here: Mg > Al > Zn > Fe > Pb > H > Cu > Ag.</li></ul></details>';
       var B = stage.querySelector('#stB');

@@ -357,9 +357,11 @@
     if (!coachEl || coachEl.hidden || !coachT) return;
     var vw = document.documentElement.clientWidth, sx = window.scrollX, sy = window.scrollY;
     var t = coachT.getBoundingClientRect(), bw, x, y, side;
-    var roomR = vw - t.right - 28, roomL = t.left - 28;
-    if (roomR >= 280) { side = 'left'; bw = Math.min(380, roomR); x = t.right + 18; }
-    else if (roomL >= 280) { side = 'right'; bw = Math.min(380, roomL); x = t.left - 18 - bw; }
+    /* beside the whole problem (never on top of its picture, table or step card), else under the step card (audit 5) */
+    var pb = coachCard && coachCard.closest('.probbox'), k = (pb || coachCard || coachT).getBoundingClientRect();
+    var roomR = vw - k.right - 28, roomL = k.left - 28;
+    if (roomR >= 280) { side = 'left'; bw = Math.min(380, roomR); x = k.right + 18; }
+    else if (roomL >= 280) { side = 'right'; bw = Math.min(380, roomL); x = k.left - 18 - bw; }
     if (side) {
       coachEl.style.width = bw + 'px'; coachEl.className = 'coach ar-' + side;
       var h = coachEl.offsetHeight, mid = t.top + Math.min(t.height, 260) / 2;
@@ -368,7 +370,7 @@
       coachEl.style.setProperty('--ay', Math.max(16, Math.min(h - 24, mid - y)) + 'px');
     } else {
       /* not enough room beside it (phones): right under the spot, arrow pointing up at it */
-      var c = t.height > window.innerHeight * 0.6 && coachCard ? coachCard.getBoundingClientRect() : t; bw = Math.min(560, vw - 20);
+      var c = coachCard ? coachCard.getBoundingClientRect() : t; /* under the whole step card, so it never covers the picture or table (audit 5) */ bw = Math.min(560, vw - 20);
       x = Math.max(10, Math.min(vw - bw - 10, c.left + (c.width - bw) / 2)); y = c.bottom + 16;
       coachEl.style.width = bw + 'px'; coachEl.className = 'coach ar-up';
       coachEl.style.left = (x + sx) + 'px'; coachEl.style.top = (y + sy) + 'px';
@@ -395,7 +397,7 @@
       coachPlace();
       try {
         var r = coachEl.getBoundingClientRect(), tr = coachT.getBoundingClientRect(), top = Math.min(r.top, tr.top), bot = Math.max(r.bottom, tr.bottom), vh = window.innerHeight;
-        if (top < 70 || bot > vh - 10) window.scrollBy({ top: bot - top < vh - 90 ? Math.min(Math.max(bot - vh + 20, top < 70 ? -1e9 : 0), top - 80) : top - 80, behavior: 'smooth' });
+        if (top < 70 || bot > vh - 10) window.scrollBy({ top: bot - top < vh - 90 ? Math.min(Math.max(bot - vh + 20, top < 70 ? -1e9 : 0), top - 80) : Math.min(r.bottom - vh + 20, r.top - 80), behavior: 'smooth' });
       } catch (e) {}
     }, 40);
   };
@@ -458,9 +460,9 @@
       }
       if (o.test) return testStep(s, n, total, h);
       if (s.type === 'custom') h += '<div class="custom"></div>';
-      else if (s.type === 'num') h += '<div class="numrow"><input class="numin" type="text" inputmode="decimal" autocomplete="off" aria-label="answer">' + (s.unit ? '<span class="unit">' + s.unit + '</span>' : '') + '<button class="btn primary" data-ck>Check</button></div>';
+      else if (s.type === 'num') h += '<div class="numrow"><input class="numin" type="text" inputmode="decimal" autocomplete="off" aria-label="answer">' + (s.unit ? '<span class="unit">' + s.unit + '</span>' : '') + '<button class="btn primary" data-ck>Check Answer</button></div>';
       else h += '<div class="choices' + (s.cols ? ' c' + s.cols : '') + '">' + s.opts.map(function (x, i) { return '<button class="choice" data-i="' + i + '">' + x.h + '</button>'; }).join('') + '</div>';
-      h += '<div class="fb"></div><div class="actions left"><button class="btn showhow" data-how><span class="q">?</span> Show me how</button><button class="btn small" data-hint>Hint</button><button class="btn small" data-show hidden>Show me the answer</button></div></div>';
+      h += '<div class="fb"></div><div class="actions left"><button class="btn showhow" data-how><span class="q">?</span> Show me how</button><button class="btn small" data-hint>Show Hint</button><button class="btn textbtn" data-show hidden>Show me the answer</button></div></div>';
       cur.innerHTML = h;
       var fb = cur.querySelector('.fb'), card = cur.querySelector('.step-card');
       function bad(t) {
@@ -535,7 +537,7 @@
       var stars = o.example ? 0 : reveals ? 1 : (mistakes + hints) === 0 ? 3 : (mistakes + hints) <= 2 ? 2 : 1;
       var d = typeof prob.done === 'function' ? prob.done(stars) : (prob.done || '');
       end.innerHTML = '<div class="msg show win">' + (o.example ? (o.walk ? '<b>That’s how you solve it.</b> Now try one on your own. ' : '<b>That’s the whole example.</b> ') : '<b>' + C.pick(['Great work!', 'You got it!', 'Nice job!', 'Solid!', 'Well done!']) + '</b> ' + C.starRow(stars)) + (d ? '<div class="donebox">' + d + '</div>' : '') +
-        '</div><div class="actions"><button class="btn good" data-next>' + ((typeof o.nextLabel === 'function' ? o.nextLabel(stars) : o.nextLabel) || (o.example ? 'Now you try →' : 'Next problem →')) + '</button></div>';
+        '</div><div class="actions"><button class="btn good" data-next>' + ((typeof o.nextLabel === 'function' ? o.nextLabel(stars) : o.nextLabel) || (o.example ? 'Now you try →' : 'Next Question →')) + '</button></div>';
       end.querySelector('[data-next]').onclick = function () { if (o.onNext) o.onNext(); };
       if (!o.example && stars === 3) C.confetti();
       if (o.onDone) o.onDone(stars);
@@ -618,13 +620,14 @@
   var ROUND = 5;
   C.activity = function (stage, a, mode) {
     var solved = 0, starsT = 0, rd = { n: 0, list: [] }, extra = null, back = a.back ? a.back[0] : '#/' + (a.unit ? 'unit/' + a.unit[0] : '');
-    var backTxt = a.back ? a.back[1] : a.unit ? '← Unit ' + a.unit[0] : '← All units';
+    var backTxt = a.back ? a.back[1] : a.unit ? '↩ Return to Unit ' + a.unit[0] : '↩ All Units';
     stage.innerHTML = '<div class="card"><div class="levelhead"><a class="back" href="' + back + '">' + backTxt + '</a><h2>' + a.icon + ' ' + a.title + '</h2><span class="blurb">' + a.blurb + '</span></div>' +
       '<div class="modebar"><button class="mode" data-m="ex">👀 Watch an example</button><button class="mode" data-m="go">✏️ Practice</button><span class="sess" aria-live="polite"></span></div>' + (a.top || '') +
       '<div class="probbox"></div></div>' + (a.ref || '');
     var box = stage.querySelector('.probbox'), sess = stage.querySelector('.sess'), curM = 'ex';
     if (a.mount) a.mount(stage);
     C.trackChips(stage);
+    C.foldTopics(stage.querySelector('.card'));
     function snip(p) { var d = document.createElement('div'); d.innerHTML = p.intro || ''; d.querySelectorAll('.eqstrip,.art,svg,figure,details,.mathhelp').forEach(function (x) { x.remove(); }); d.querySelectorAll('sub').forEach(function (x) { x.textContent = x.textContent.replace(/\d/g, function (c) { return '₀₁₂₃₄₅₆₇₈₉'[c]; }); }); d.querySelectorAll('p,div,li').forEach(function (x) { x.insertAdjacentText('beforeend', ' '); }); var t = (d.textContent || '').replace(/\s+/g, ' ').trim(); return t.length > 120 ? t.slice(0, 117) + '…' : t; }
     function paintSess(doneNow) {
       if (curM !== 'go') { sess.innerHTML = solved ? 'This visit: ' + solved + ' solved · ★ ' + starsT : ''; return; }
@@ -702,6 +705,20 @@
   C.trackChips = function (stage) {
     if (C.track() !== 'prep') return;
     stage.querySelectorAll('.chipbtn').forEach(function (b) { if (/^\s*⚡/.test(b.textContent) && !b.classList.contains('on')) b.hidden = true; });
+  };
+  /* phones (audit 5): a long row of topic chips folds into one "Topic: Mixed ▾" button. The chips and their own
+     click handlers stay exactly as they are; on wider screens the button is hidden by CSS and the chips show. */
+  C.foldTopics = function (root) {
+    if (!root) return;
+    var ch = [].filter.call(root.querySelectorAll('.chips'), function (x) { return !x.closest('.trackcard,.probbox,.gl-ov') && x.querySelectorAll('.chipbtn').length >= 4; })[0];
+    if (!ch || ch.previousElementSibling && ch.previousElementSibling.classList.contains('topicbtn')) return;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'topicbtn'; b.setAttribute('aria-expanded', 'false');
+    ch.classList.add('tfold'); if (!ch.id) ch.id = 'tf' + Math.floor(Math.random() * 1e6); b.setAttribute('aria-controls', ch.id);
+    function paint() { var on = ch.querySelector('.chipbtn.on'); b.innerHTML = 'Topic: <span class="tv">' + (on ? on.innerHTML : 'Choose') + '</span><span class="car" aria-hidden="true">▾</span>'; }
+    paint();
+    b.onclick = function () { var o = !ch.classList.contains('open'); ch.classList.toggle('open', o); b.setAttribute('aria-expanded', String(o)); };
+    ch.addEventListener('click', function (e) { if (!e.target.closest('.chipbtn')) return; setTimeout(function () { paint(); ch.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); }, 0); });
+    ch.parentNode.insertBefore(b, ch);
   };
   C.starRow = function (n) { return '<span class="stars">' + '★★★'.slice(0, n) + '<span class="off">' + '★★★'.slice(0, 3 - n) + '</span></span>'; };
 })();

@@ -514,7 +514,7 @@
   }
 
   C.ACT_DETECT = {
-    id: 'detect', title: 'Chemistry Detective', icon: '🔎', back: ['#/', '← All units'],
+    id: 'detect', title: 'Chemistry Detective', icon: '🔎', back: ['#/', '↩ All Units'],
     blurb: 'Someone in class worked a problem, and one line is where it goes wrong. Find the line, name the mistake, and fix the answer.',
     nextLabel: 'Next case →',
     top: '',

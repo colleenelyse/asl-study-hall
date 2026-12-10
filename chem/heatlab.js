@@ -81,7 +81,7 @@
     blurb: 'Hold the button to heat 10 g of ice until it is steam. Watch the heating curve draw itself while the particles vibrate, slide and fly.',
     page: function (stage) {
       cancelAnimationFrame(raf); E = 0; dir = 0; log = []; done = {}; mkParts();
-      stage.innerHTML = CSS + '<div class="card"><div class="levelhead"><a class="back" href="#/unit/2">← Unit 2</a><h2>🔥 Heat It Yourself</h2><span class="blurb">' + this.blurb + '</span></div>' +
+      stage.innerHTML = CSS + '<div class="card"><div class="levelhead"><a class="back" href="#/unit/2">↩ Return to Unit 2</a><h2>🔥 Heat It Yourself</h2><span class="blurb">' + this.blurb + '</span></div>' +
         '<div class="hbtns"><button class="hold heat" data-d="1">🔥 Hold to heat</button><button class="hold cool" data-d="-1">❄️ Hold to cool</button></div>' +
         '<label class="hlatch" style="display:inline-flex;gap:8px;align-items:center;font-size:15px;margin:-2px 0 8px"><input type="checkbox" id="hLatch"> Tap to start and stop (no holding)</label>' +
         '<div class="chips" id="hRate"><span class="labnote" style="align-self:center;margin:0 4px 0 0">Flame:</span>' + [['low', 'Low'], ['med', 'Medium'], ['high', 'High']].map(function (r) { return '<button class="chipbtn' + (r[0] === rate ? ' on' : '') + '" data-v="' + r[0] + '">' + r[1] + '</button>'; }).join('') + '<button class="chipbtn" id="hRst" style="margin-left:auto">↺ Start over</button></div>' +

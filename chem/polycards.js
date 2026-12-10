@@ -40,7 +40,7 @@
       queue = C.shuffle(left.length ? left : d);
     }
     function head() {
-      return '<div class="card"><a class="back" href="#/unit/4">← Unit 4</a><h2 style="margin:6px 0 2px">🃏 Polyatomic Ion Flashcards</h2>' +
+      return '<div class="card"><a class="back" href="#/unit/4">↩ Return to Unit 4</a><h2 style="margin:6px 0 2px">🃏 Polyatomic Ion Flashcards</h2>' +
         '<p class="lead" style="margin:0">Groups of atoms that stay together as one ion. Learn the formula, the charge and the name.</p>' +
         '<div class="ion-top"><div class="chips" data-g="deck">' + [['p', 'Chem Prep (6)'], ['a', '⚡ Accel (all ' + IONS.length + ')']].map(function (m) { return '<button class="chipbtn' + (st.deck === m[0] ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>' +
         '<div class="chips" data-g="dir">' + [['f', 'Formula → name'], ['n', 'Name → formula'], ['b', '🧩 Word builder']].map(function (m) { return '<button class="chipbtn' + (st.dir === m[0] ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div></div>';

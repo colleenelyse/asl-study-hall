@@ -60,7 +60,7 @@
     id: 'skatelab', title: 'Skate Park', icon: '🛹', unit: [10], lab: true,
     blurb: 'Every reaction needs a push to get over the hump, like a skater. Find the smallest push that works, see if she ends higher or lower, then dig a tunnel. Then read a real energy diagram the same way.',
     page: function (stage) {
-      stage.innerHTML = CSS + '<div class="card sk"><div class="levelhead"><a class="back" href="#/unit/10">← Unit 10</a><h2>🛹 Skate Park</h2><span class="blurb">' + this.blurb + '</span></div>' +
+      stage.innerHTML = CSS + '<div class="card sk"><div class="levelhead"><a class="back" href="#/unit/10">↩ Return to Unit 10</a><h2>🛹 Skate Park</h2><span class="blurb">' + this.blurb + '</span></div>' +
         '<div class="chips" id="skM"><button class="chipbtn" data-m="skate">🛹 Skate park</button><button class="chipbtn" data-m="rx">⚗️ Real reactions</button><span class="streak" id="skS"></span></div><div id="skB"></div></div>' +
         '<details class="card help"><summary>Cheat sheet: energy diagrams</summary><ul><li><b>Activation energy (Eₐ):</b> the push needed to get over the hump. Start level → top of the hump.</li><li><b>ΔH:</b> finish level − start level. <b>Negative</b> (ends lower): energy is given off, <b>exothermic</b>, feels hot. <b>Positive</b> (ends higher): energy is taken in, <b>endothermic</b>, feels cold.</li><li>A <b>catalyst</b> is a tunnel through the hump: a smaller Eₐ, so it goes faster. It does <b>not</b> change where you start or finish, so ΔH stays the same.</li></ul></details>';
       var B = stage.querySelector('#skB');

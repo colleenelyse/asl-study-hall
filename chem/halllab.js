@@ -76,7 +76,7 @@
     blurb: 'Gas pressure is particles bumping into the walls. So is a hallway between classes. Predict what makes more bumps, watch it happen, then do it with gas.',
     page: function (stage) {
       cancelAnimationFrame(raf);
-      stage.innerHTML = CSS + '<div class="card hl"><div class="levelhead"><a class="back" href="#/unit/1">← Unit 1</a><h2>🏫 The Crowded Hallway</h2><span class="blurb">' + this.blurb + '</span></div>' +
+      stage.innerHTML = CSS + '<div class="card hl"><div class="levelhead"><a class="back" href="#/unit/1">↩ Return to Unit 1</a><h2>🏫 The Crowded Hallway</h2><span class="blurb">' + this.blurb + '</span></div>' +
         '<div class="chips" id="hlM"><button class="chipbtn" data-m="0">🏫 Hallway</button><button class="chipbtn" data-m="1">🫧 Gas particles</button></div>' +
         '<div id="hlS"></div><div class="meter"><b id="hlML">Bumps</b><div class="bar"><i id="hlB"></i></div><span class="mv" id="hlV"></span></div><div id="hlQ"></div></div>' +
         '<details class="card help"><summary>Cheat sheet: what changes gas pressure</summary><ul><li><b>Pressure</b> = particles hitting the walls of the container.</li><li><b>More particles</b> (n up) → more hits → P up. (A class lets out into the hallway.)</li><li><b>Smaller volume</b> (V down) → walls are closer, more hits → P up. Boyle: P₁V₁ = P₂V₂. (Half the hallway closed.)</li><li><b>Higher temperature</b> (T up) → faster particles, more and harder hits → P up. Gay-Lussac: P₁/T₁ = P₂/T₂. (Everyone hurrying.)</li><li>Always use Kelvin: K = °C + 273.</li></ul></details>';

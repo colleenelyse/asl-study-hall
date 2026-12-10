@@ -69,7 +69,7 @@
     id: 'scalelab', title: 'Sealed or Open?', icon: '⚖️', unit: [5], lab: true,
     blurb: 'Put it on the scale, let it react, and read the scale again. Up, down or the same? Matter is never destroyed or created, but gas can sneak in or out of an open container.',
     page: function (stage) {
-      stage.innerHTML = CSS + '<div class="card sl"><div class="levelhead"><a class="back" href="#/unit/5">← Unit 5</a><h2>⚖️ Sealed or Open?</h2><span class="blurb">' + this.blurb + '</span></div>' +
+      stage.innerHTML = CSS + '<div class="card sl"><div class="levelhead"><a class="back" href="#/unit/5">↩ Return to Unit 5</a><h2>⚖️ Sealed or Open?</h2><span class="blurb">' + this.blurb + '</span></div>' +
         '<div class="chips" id="slM"><button class="chipbtn" data-m="fam">🥤 Everyday things</button><button class="chipbtn" data-m="real">🧪 Lab reactions</button><span class="streak" id="slS"></span></div><div id="slB"></div></div>' +
         '<details class="card help"><summary>Cheat sheet: conservation of mass</summary><ul><li>Atoms are never destroyed or created in a chemical or physical change. Total mass stays the same.</li><li><b>Sealed</b> (closed system): nothing gets in or out, so the scale reading stays the same.</li><li><b>Open</b>: a gas made in the reaction can escape (the scale goes <b>down</b>), or a gas from the air (usually oxygen) can join in (the scale goes <b>up</b>).</li><li>The missing (or extra) mass = the gas that left (or joined): after − before.</li></ul></details>';
       var B = stage.querySelector('#slB');

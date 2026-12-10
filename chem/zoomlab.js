@@ -121,7 +121,7 @@
     id: 'zoomlab', title: 'Look Closer', icon: '🔍', unit: [5], lab: true,
     blurb: 'Zoom in until you see the particles. One kind or more? One kind of atom or more? Same everywhere or in parts? Sort brick bins first, then real stuff: element, compound, or which kind of mixture.',
     page: function (stage) {
-      stage.innerHTML = CSS + '<div class="card zl"><div class="levelhead"><a class="back" href="#/unit/5">← Unit 5</a><h2>🔍 Look Closer</h2><span class="blurb">' + this.blurb + '</span></div>' +
+      stage.innerHTML = CSS + '<div class="card zl"><div class="levelhead"><a class="back" href="#/unit/5">↩ Return to Unit 5</a><h2>🔍 Look Closer</h2><span class="blurb">' + this.blurb + '</span></div>' +
         '<div class="chips" id="zlM"><button class="chipbtn" data-m="fam">🧱 Brick bins</button><button class="chipbtn" data-m="real">⚛️ Real stuff</button><span class="streak" id="zlS"></span></div><div id="zlB"></div></div>' +
         '<details class="card help"><summary>Cheat sheet: classifying matter</summary><ul><li><b>Pure substance</b>: only one kind of particle. <b>Element</b> if that particle has one kind of atom (He, O₂, Au). <b>Compound</b> if it has two or more kinds bonded together (H₂O, CO₂, NaCl).</li><li><b>Mixture</b>: two or more kinds of particles, not bonded to each other. <b>Homogeneous</b> = the same everywhere (salt water, air). <b>Heterogeneous</b> = you can see different parts (sand in water).</li><li>O₂ is still an <b>element</b>: two atoms, but the same kind.</li></ul></details>';
       var B = stage.querySelector('#zlB');

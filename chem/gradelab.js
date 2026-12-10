@@ -43,7 +43,7 @@
     id: 'gradelab', title: 'Your Grade Average', icon: '💯', unit: [3], lab: true,
     blurb: 'Tests count more than homework, so your grade leans toward your test score. Atomic mass works the same way: it leans toward the most common isotope. Watch the seesaw balance.',
     page: function (stage) {
-      stage.innerHTML = CSS + '<div class="card gl"><div class="levelhead"><a class="back" href="#/unit/3">← Unit 3</a><h2>💯 Your Grade Average</h2><span class="blurb">' + this.blurb + '</span></div>' +
+      stage.innerHTML = CSS + '<div class="card gl"><div class="levelhead"><a class="back" href="#/unit/3">↩ Return to Unit 3</a><h2>💯 Your Grade Average</h2><span class="blurb">' + this.blurb + '</span></div>' +
         '<div class="chips" id="glM"><button class="chipbtn" data-m="grade">💯 Your grade</button><button class="chipbtn" data-m="iso">⚛️ Atomic mass</button><span class="streak" id="glS"></span></div><div id="glB"></div></div>' +
         '<details class="card help"><summary>Cheat sheet: weighted averages</summary><ul><li>A <b>weighted average</b> counts some parts more than others.</li><li>Steps: change each percent to a decimal (70% → 0.70), multiply each value by its decimal, then add.</li><li>The answer always lands <b>closer to the part that counts more</b>: the bigger category, or the more common isotope.</li><li>Average atomic mass = (mass × decimal) + (mass × decimal). It is the mass on the periodic table.</li></ul></details>';
       var B = stage.querySelector('#glB');

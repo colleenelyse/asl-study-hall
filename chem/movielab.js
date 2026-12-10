@@ -70,7 +70,7 @@
     id: 'movielab', title: 'Movie Night', icon: '🎬', unit: [9], lab: true,
     blurb: 'Fill a movie theater: empty seats, every seat full, or people standing in the back? Move to a smaller room and see who has to stand. Then do it with grams of solid in hot water on a solubility curve.',
     page: function (stage) {
-      stage.innerHTML = CSS + '<div class="card mv"><div class="levelhead"><a class="back" href="#/unit/9">← Unit 9</a><h2>🎬 Movie Night</h2><span class="blurb">' + this.blurb + '</span></div>' +
+      stage.innerHTML = CSS + '<div class="card mv"><div class="levelhead"><a class="back" href="#/unit/9">↩ Return to Unit 9</a><h2>🎬 Movie Night</h2><span class="blurb">' + this.blurb + '</span></div>' +
         '<div class="chips" id="mvM"><button class="chipbtn" data-m="fam">🎬 Theater</button><button class="chipbtn" data-m="real">🧪 Real solutions</button><span class="streak" id="mvS"></span></div><div id="mvB"></div></div>' +
         '<details class="card help"><summary>Cheat sheet: saturated or not?</summary><ul><li>A solubility curve tells how many grams dissolve in 100 g of water at each temperature.</li><li><b>Unsaturated</b>: below the curve. More can dissolve. <b>Saturated</b>: on the curve. Extra stays on the bottom. <b>Supersaturated</b>: above the curve. Unstable: one seed crystal and the extra crystallizes out.</li><li>Cooling a saturated solution: grams that crystallize = solubility at the start − solubility at the end.</li></ul></details>';
       var B = stage.querySelector('#mvB');

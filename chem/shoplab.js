@@ -67,7 +67,7 @@
     id: 'shoplab', title: 'Sandwich Shop', icon: '🥪', unit: [10], lab: true,
     blurb: 'An order comes in. Which ingredient runs out first? That one decides how many you can make: the limiting reactant. Then try it with real molecules.',
     page: function (stage) {
-      stage.innerHTML = CSS + '<div class="card sl"><div class="levelhead"><a class="back" href="#/unit/10">← Unit 10</a><h2>🥪 Sandwich Shop</h2><span class="blurb">' + this.blurb + '</span></div>' +
+      stage.innerHTML = CSS + '<div class="card sl"><div class="levelhead"><a class="back" href="#/unit/10">↩ Return to Unit 10</a><h2>🥪 Sandwich Shop</h2><span class="blurb">' + this.blurb + '</span></div>' +
         '<div class="chips" id="slM"><button class="chipbtn" data-m="shop">🥪 Sandwich shop</button><button class="chipbtn" data-m="rxn">⚗️ Real reactions</button><span class="streak" id="slS"></span></div><div id="slB"></div></div>' +
         '<details class="card help"><summary>Cheat sheet: limiting reactant</summary><ul><li>The <b>limiting reactant</b> runs out first. It decides how much product you make.</li><li>The <b>excess reactant</b> has some left over.</li><li>For each reactant: amount ÷ how many the recipe needs (× product number) = how much it could make alone.</li><li>The reactant that could make the <b>fewest</b> is limiting. It is not always the one you have the least of!</li><li>Left over = what you had − what got used.</li><li>Real chemistry works the same, with the equation as the recipe. With grams, change to moles first.</li></ul></details>';
       var B = stage.querySelector('#slB');

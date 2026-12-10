@@ -62,7 +62,7 @@
     id: 'tuglab', title: 'Tug of War', icon: '🪢', unit: [6], lab: true,
     blurb: 'Two friends, one bag of chips. Do they share it evenly, unevenly, or does one snatch it? Then real bonds: the bag is the shared electrons and the pull is electronegativity.',
     page: function (stage) {
-      stage.innerHTML = CSS + '<div class="card tw"><div class="levelhead"><a class="back" href="#/unit/6">← Unit 6</a><h2>🪢 Tug of War</h2><span class="blurb">' + this.blurb + '</span></div>' +
+      stage.innerHTML = CSS + '<div class="card tw"><div class="levelhead"><a class="back" href="#/unit/6">↩ Return to Unit 6</a><h2>🪢 Tug of War</h2><span class="blurb">' + this.blurb + '</span></div>' +
         '<div class="chips" id="twM"><button class="chipbtn" data-m="fam">🍟 Chips</button><button class="chipbtn" data-m="real">⚛️ Real bonds</button><span class="streak" id="twS"></span></div><div id="twB"></div></div>' +
         '<details class="card help"><summary>Cheat sheet: bond polarity</summary><ul><li><b>Electronegativity (EN)</b> = how hard an atom pulls on shared electrons. Find it in the 🧪 Periodic Table (pick Electronegativity).</li><li>Difference = big − small.</li><li>Under <b>0.5</b>: <b>nonpolar covalent</b> (shared evenly). <b>0.5 to 1.7</b>: <b>polar covalent</b> (shared unevenly; δ− on the stronger puller, δ+ on the other). Over <b>1.7</b>: <b>ionic</b> (the electron is taken: − and + ions).</li></ul></details>';
       var B = stage.querySelector('#twB');

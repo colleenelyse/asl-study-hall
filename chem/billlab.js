@@ -51,7 +51,7 @@
     id: 'billlab', title: 'Balance the Bill', icon: '💵', unit: [7], lab: true,
     blurb: 'Coupons take money off; the mystery bills have to bring the total to exactly $0. What is each bill worth? Then find the charge on iron, copper or lead and name it with a Roman numeral.',
     page: function (stage) {
-      stage.innerHTML = CSS + '<div class="card bb"><div class="levelhead"><a class="back" href="#/unit/7">← Unit 7</a><h2>💵 Balance the Bill</h2><span class="blurb">' + this.blurb + '</span></div>' +
+      stage.innerHTML = CSS + '<div class="card bb"><div class="levelhead"><a class="back" href="#/unit/7">↩ Return to Unit 7</a><h2>💵 Balance the Bill</h2><span class="blurb">' + this.blurb + '</span></div>' +
         '<div class="chips" id="bbM"><button class="chipbtn" data-m="fam">💵 Bills & coupons</button><button class="chipbtn" data-m="real">⚗️ Real compounds</button><span class="streak" id="bbS"></span></div><div id="bbB"></div></div>' +
         '<details class="card help"><summary>Cheat sheet: Roman numeral charges</summary><ul><li>Many transition metals (like Fe and Cu), plus lead (Pb) and tin (Sn), can have more than one charge, so the name tells which one: iron(II) = Fe²⁺, iron(III) = Fe³⁺.</li><li>A compound’s charges add up to <b>zero</b>. Total negative = (number of anions) × (anion charge). Split it evenly over the metal ions.</li><li>Fe₂O₃: 3 × 2− = 6−, so 2 Fe = 6+, each Fe = 3+ → iron(III) oxide.</li><li>Roman numerals: I 1, II 2, III 3, IV 4, V 5, VI 6. No prefixes (di, tri) in ionic names.</li></ul></details>';
       var B = stage.querySelector('#bbB');

@@ -23,7 +23,7 @@
         '.cd-tile{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:150px;height:150px;border-radius:18px;border:3px solid var(--purple);background:var(--card2)}' +
         '.cd-tile i{font-style:normal;font-size:20px;color:var(--mute);font-weight:800}.cd-tile b{font-size:76px;line-height:1}' +
         '@media (max-width:520px){.ion-card.tall{height:270px}.cd-tile{width:120px;height:120px}.cd-tile b{font-size:60px}}</style>' +
-        '<div class="card"><a class="back" href="#/unit/' + cfg.unit + '">← Unit ' + cfg.unit + '</a><h2 style="margin:6px 0 2px">' + cfg.title + '</h2>' +
+        '<div class="card"><a class="back" href="#/unit/' + cfg.unit + '">↩ Return to Unit ' + cfg.unit + '</a><h2 style="margin:6px 0 2px">' + cfg.title + '</h2>' +
         '<p class="lead" style="margin:0">' + cfg.lead + '</p><div class="ion-top">' + chips('deck', cfg.decks.map(function (x) { return [x[0], x[1] + ' (' + cfg.items.filter(x[2]).length + ')']; })) + chips('dir', cfg.dirs) + '</div>' +
         (nk === d.length ? '<p style="text-align:center;font-size:18px;color:var(--green);font-weight:800;margin:0 0 8px">🎉 You know all ' + d.length + '! Keep going to review, or start over.</p>' : '') +
         '<div class="ion-scene"><div class="ion-card' + (cfg.tall ? ' tall' : '') + '" tabindex="0" role="button" aria-label="Flashcard. Tap to flip."><div class="ion-face">' + cfg.front(cur, st.dir) + '<div class="ion-tap">Say it, then tap to flip</div></div>' +

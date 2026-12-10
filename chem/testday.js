@@ -42,7 +42,7 @@
     '.testnote{font-size:13px;color:var(--muted,#a4aaca);margin:8px 0 0}.dstep.tstep{border-left-color:#8a5ee8;background:rgba(138,94,232,.12)}</style>';
   function setup(stage) {
     load();
-    var h = CSS + '<div class="card"><div class="levelhead"><a class="back" href="#/">← All units</a><h2>📝 Test Day Mode</h2><span class="blurb">A practice test, like the real one: no hints, one try on each step, and you find out how you did at the end. No timer.</span></div>';
+    var h = CSS + '<div class="card"><div class="levelhead"><a class="back" href="#/">↩ All Units</a><h2>📝 Test Day Mode</h2><span class="blurb">A practice test, like the real one: no hints, one try on each step, and you find out how you did at the end. No timer.</span></div>';
     [1, 2].forEach(function (sem) {
       h += '<div class="tdrow"><h3>Semester ' + sem + ' units</h3><div class="tdu">' + (C.UNITS || []).filter(function (u) { return u.sem === sem; }).map(function (u) {
         return '<button class="chipbtn' + (st.units.indexOf(u.n) >= 0 ? ' on' : '') + '" data-u="' + u.n + '" aria-pressed="' + (st.units.indexOf(u.n) >= 0) + '" title="' + C.esc(u.name) + '">' + u.n + ' · ' + C.esc(u.name) + '</button>'; }).join('') + '</div></div>';

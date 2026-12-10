@@ -43,7 +43,7 @@
     blurb: 'Slide across the periodic table and watch atom size, electronegativity and ionization energy change. Your path draws the trend as a graph.',
     page: function (stage) {
       trail = []; cur = C.ptBy.Na; busy = false;
-      stage.innerHTML = CSS + '<div class="card"><div class="levelhead"><a class="back" href="#/unit/4">← Unit 4</a><h2>🌈 Trend Sweep</h2><span class="blurb">' + this.blurb + '</span></div>' +
+      stage.innerHTML = CSS + '<div class="card"><div class="levelhead"><a class="back" href="#/unit/4">↩ Return to Unit 4</a><h2>🌈 Trend Sweep</h2><span class="blurb">' + this.blurb + '</span></div>' +
         '<div class="chips" id="swTr">' + Object.keys(TR).map(function (k) { return '<button class="chipbtn" data-v="' + k + '">' + TR[k].icon + ' ' + TR[k].n + '</button>'; }).join('') + '</div>' +
         '<div class="chips" style="margin-top:6px"><button class="chipbtn" id="swRow">▶ Sweep across a row</button><button class="chipbtn" id="swCol">▶ Sweep down a column</button><button class="chipbtn" id="swClr">🧹 Clear my path</button><label class="chipbtn" style="cursor:pointer"><input type="checkbox" id="swCo" checked> Show the colors</label></div>' +
         '<div class="swl" style="margin-top:10px"><div id="swT"></div><div id="swA"></div></div><div id="swG" style="margin-top:8px"></div><div id="swQ" aria-live="polite"></div></div>' +

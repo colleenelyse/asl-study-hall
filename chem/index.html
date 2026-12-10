@@ -92,6 +92,8 @@ h2{margin:0;font-size:20px}
 .unithead{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .unithead .uicon{width:110px;margin:0}
 .unithead .uicon .un{font-size:52px}
+.ugroup{margin-top:18px}.ughead{font-size:20px;margin:0 2px 2px}.ugsub{color:var(--mute);margin:0 2px 10px;font-size:15px}.urec{border-left:6px solid var(--uc);padding:14px 16px}
+.ast{align-self:flex-start;font-size:13px;font-weight:800;border-radius:999px;padding:3px 10px;background:#2a2f55;color:var(--mute)}.ast.prog{background:rgba(74,176,245,.18);color:#a9dbff}.ast.need{background:rgba(245,158,11,.18);color:#fde68a}.ast.mast{background:rgba(34,197,94,.18);color:#86efac}
 .acards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
 .acard{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--uc);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
 .acard.later{border-top-color:var(--line);opacity:.75}
@@ -234,7 +236,7 @@ h2{margin:0;font-size:20px}
 .choice.no{border-color:rgba(242,102,139,.5);background:var(--badbg);color:#7d83a6;text-decoration:line-through}
 .numrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .numin{width:130px;font-size:22px;font-weight:700;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
-.numin:focus{outline:none;border-color:var(--accent)}
+.numin:focus{border-color:var(--accent)}
 .unit-l,.unit{}
 .numrow .unit{font-size:18px;font-weight:700;color:var(--mute);border:none;padding:0;background:none}
 .fb{display:none;margin-top:10px;padding:8px 12px;border-radius:8px}
@@ -366,106 +368,125 @@ a.btn{text-decoration:none;display:inline-block}
 .dtab th{background:var(--card2)}
 .dtab tr.hl td{background:var(--warnbg);color:var(--warnink)}
 .tri{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--mute)}
+/* 2026-12-10 audit 5: on phones the question comes sooner (slim header, modes side by side, topics folded into one button) */
+.topicbtn{display:none;align-items:center;gap:8px;width:100%;min-height:48px;margin-bottom:10px;border:2px solid var(--line);background:var(--card2);color:var(--ink);border-radius:12px;padding:8px 14px;font:700 16px system-ui,sans-serif;text-align:left;cursor:pointer}
+.topicbtn .tv{color:var(--accentink)}.topicbtn .car{margin-left:auto;transition:transform .2s}.topicbtn[aria-expanded=true] .car{transform:rotate(180deg)}
+@media (max-width:600px){
+  header{padding:6px 10px;gap:8px}header h1{font-size:19px}.hdrlogo{width:40px;height:40px}header .sub{font-size:12px}header .ptbtn{min-height:44px;min-width:44px;padding:6px 10px}
+  .modebar{gap:6px}.modebar .mode{flex:1 1 0;padding:8px 6px;font-size:15px}.modebar .sess{flex-basis:100%}
+  .topicbtn{display:flex}.chips.tfold:not(.open){display:none}
+  .levelhead{gap:2px 10px;margin-bottom:6px}.levelhead h2{font-size:21px}.levelhead .blurb{font-size:13.5px}
+}
 @media (max-width:620px){
   .choices.c3,.choices.c4{grid-template-columns:repeat(2,minmax(0,1fr))}
   .formula{font-size:24px}.op,.arrow{padding-top:40px}
   .thead,.trow{grid-template-columns:1fr 70px 1fr}
 }
+/* 2026-12-10 audit 7–8: one thick yellow focus ring everywhere, 44 px targets, three button levels (solid, outlined, text) */
+:focus-visible{outline:3px solid #f5c537!important;outline-offset:2px}
+.btn,.mode,.choice,.ptbtn{min-height:44px}
+.chipbtn{min-height:44px;padding:8px 14px}
+html .frchip{min-height:44px;padding:8px 12px}html .frunit h3 a{display:inline-flex;align-items:center;min-height:44px}
+.back{display:inline-flex;align-items:center;min-height:44px;padding:0 6px 0 0}
+.btn.small{min-height:44px;padding:8px 14px}
+.btn.textbtn{background:transparent;border:0;color:var(--accentink);text-decoration:underline;text-underline-offset:3px;font-weight:700;padding:8px 6px}
+.coach-x{min-width:44px;min-height:44px}.saybtn.mini,.coach-head .saybtn{min-height:44px;min-width:44px}
+html .zm-b{min-height:36px;padding:5px 12px;font-size:13px}
 </style>
 </head>
 <body>
 <header><a href="#/"><img class="hdrlogo" src="img/chem.png?v=3" alt=""><span><h1>Chemistry Practice</h1><span class="sub">Step-by-step help for Chem Prep</span></span></a><button class="ptbtn glbtn" id="glBtn"><b>📖</b><span>Glossary</span></button><button class="ptbtn" id="ptBtn"><b>🧪</b><span>Periodic Table</span></button></header>
 <main id="stage"></main>
-<script src="core.js?v=150"></script>
-<script src="say.js?v=150"></script>
-<script src="a11y.js?v=150"></script>
-<script src="balance.js?v=150"></script>
-<script src="isotope.js?v=150"></script>
-<script src="names.js?v=150"></script>
-<script src="matter.js?v=150"></script>
-<script src="density.js?v=150"></script>
-<script src="ptable.js?v=150"></script>
-<script src="physchem.js?v=150"></script>
-<script src="ionmaker.js?v=150"></script>
-<script src="trends.js?v=150"></script>
-<script src="bonds.js?v=150"></script>
-<script src="lewis.js?v=150"></script>
-<script src="separate.js?v=150"></script>
-<script src="classify.js?v=150"></script>
-<script src="polarity.js?v=150"></script>
-<script src="imf.js?v=150"></script>
-<script src="rxtypes.js?v=150"></script>
-<script src="predict.js?v=150"></script>
-<script src="moles.js?v=150"></script>
-<script src="solbasics.js?v=150"></script>
-<script src="solcurves.js?v=150"></script>
-<script src="stoich.js?v=150"></script>
-<script src="acids.js?v=150"></script>
-<script src="ph.js?v=150"></script>
-<script src="gases.js?v=150"></script>
-<script src="econfig.js?v=150"></script>
-<script src="coulomb.js?v=150"></script>
-<script src="avgmass.js?v=150"></script>
-<script src="eqbasics.js?v=150"></script>
-<script src="heat.js?v=150"></script>
-<script src="heatcurve.js?v=150"></script>
-<script src="nuclear.js?v=150"></script>
-<script src="calorimetry.js?v=150"></script>
-<script src="states.js?v=150"></script>
-<script src="review.js?v=150"></script>
-<script src="gaslab.js?v=150"></script>
-<script src="heatlab.js?v=150"></script>
-<script src="halflab.js?v=150"></script>
-<script src="chainlab.js?v=150"></script>
-<script src="calorlab.js?v=150"></script>
-<script src="ionlab.js?v=150"></script>
-<script src="sweeplab.js?v=150"></script>
-<script src="seplab.js?v=150"></script>
-<script src="mollab.js?v=150"></script>
-<script src="xtallab.js?v=150"></script>
-<script src="reactlab.js?v=150"></script>
-<script src="mixlab.js?v=150"></script>
-<script src="shoplab.js?v=150"></script>
-<script src="titlab.js?v=150"></script>
-<script src="bakelab.js?v=150"></script>
-<script src="coinlab.js?v=150"></script>
-<script src="halllab.js?v=150"></script>
-<script src="seatlab.js?v=150"></script>
-<script src="tenlab.js?v=150"></script>
-<script src="gradelab.js?v=150"></script>
-<script src="skatelab.js?v=150"></script>
-<script src="bricklab.js?v=150"></script>
-<script src="holdlab.js?v=150"></script>
-<script src="bucketlab.js?v=150"></script>
-<script src="calmlab.js?v=150"></script>
-<script src="hammerlab.js?v=150"></script>
-<script src="letgolab.js?v=150"></script>
-<script src="dancelab.js?v=150"></script>
-<script src="movielab.js?v=150"></script>
-<script src="tuglab.js?v=150"></script>
-<script src="sinklab.js?v=150"></script>
-<script src="garagelab.js?v=150"></script>
-<script src="zoomlab.js?v=150"></script>
-<script src="prefixlab.js?v=150"></script>
-<script src="billlab.js?v=150"></script>
-<script src="cabbagelab.js?v=150"></script>
-<script src="bikelab.js?v=150"></script>
-<script src="lemonlab.js?v=150"></script>
-<script src="scalelab.js?v=150"></script>
-<script src="benchlab.js?v=150"></script>
-<script src="labreview.js?v=150"></script>
-<script src="missed.js?v=150"></script>
-<script src="testday.js?v=150"></script>
-<script src="mathkit.js?v=150"></script>
-<script src="detective.js?v=150"></script>
-<script src="labhelp.js?v=150"></script>
-<script src="labhelp-data.js?v=150"></script>
-<script src="words.js?v=150"></script>
-<script src="glossary.js?v=150"></script>
-<script src="zoom.js?v=150"></script>
-<script src="polycards.js?v=150"></script>
-<script src="ionbuild.js?v=150"></script>
-<script src="cards.js?v=150"></script>
+<script src="core.js?v=151"></script>
+<script src="say.js?v=151"></script>
+<script src="a11y.js?v=151"></script>
+<script src="balance.js?v=151"></script>
+<script src="isotope.js?v=151"></script>
+<script src="names.js?v=151"></script>
+<script src="matter.js?v=151"></script>
+<script src="density.js?v=151"></script>
+<script src="ptable.js?v=151"></script>
+<script src="physchem.js?v=151"></script>
+<script src="ionmaker.js?v=151"></script>
+<script src="trends.js?v=151"></script>
+<script src="bonds.js?v=151"></script>
+<script src="lewis.js?v=151"></script>
+<script src="separate.js?v=151"></script>
+<script src="classify.js?v=151"></script>
+<script src="polarity.js?v=151"></script>
+<script src="imf.js?v=151"></script>
+<script src="rxtypes.js?v=151"></script>
+<script src="predict.js?v=151"></script>
+<script src="moles.js?v=151"></script>
+<script src="solbasics.js?v=151"></script>
+<script src="solcurves.js?v=151"></script>
+<script src="stoich.js?v=151"></script>
+<script src="acids.js?v=151"></script>
+<script src="ph.js?v=151"></script>
+<script src="gases.js?v=151"></script>
+<script src="econfig.js?v=151"></script>
+<script src="coulomb.js?v=151"></script>
+<script src="avgmass.js?v=151"></script>
+<script src="eqbasics.js?v=151"></script>
+<script src="heat.js?v=151"></script>
+<script src="heatcurve.js?v=151"></script>
+<script src="nuclear.js?v=151"></script>
+<script src="calorimetry.js?v=151"></script>
+<script src="states.js?v=151"></script>
+<script src="review.js?v=151"></script>
+<script src="gaslab.js?v=151"></script>
+<script src="heatlab.js?v=151"></script>
+<script src="halflab.js?v=151"></script>
+<script src="chainlab.js?v=151"></script>
+<script src="calorlab.js?v=151"></script>
+<script src="ionlab.js?v=151"></script>
+<script src="sweeplab.js?v=151"></script>
+<script src="seplab.js?v=151"></script>
+<script src="mollab.js?v=151"></script>
+<script src="xtallab.js?v=151"></script>
+<script src="reactlab.js?v=151"></script>
+<script src="mixlab.js?v=151"></script>
+<script src="shoplab.js?v=151"></script>
+<script src="titlab.js?v=151"></script>
+<script src="bakelab.js?v=151"></script>
+<script src="coinlab.js?v=151"></script>
+<script src="halllab.js?v=151"></script>
+<script src="seatlab.js?v=151"></script>
+<script src="tenlab.js?v=151"></script>
+<script src="gradelab.js?v=151"></script>
+<script src="skatelab.js?v=151"></script>
+<script src="bricklab.js?v=151"></script>
+<script src="holdlab.js?v=151"></script>
+<script src="bucketlab.js?v=151"></script>
+<script src="calmlab.js?v=151"></script>
+<script src="hammerlab.js?v=151"></script>
+<script src="letgolab.js?v=151"></script>
+<script src="dancelab.js?v=151"></script>
+<script src="movielab.js?v=151"></script>
+<script src="tuglab.js?v=151"></script>
+<script src="sinklab.js?v=151"></script>
+<script src="garagelab.js?v=151"></script>
+<script src="zoomlab.js?v=151"></script>
+<script src="prefixlab.js?v=151"></script>
+<script src="billlab.js?v=151"></script>
+<script src="cabbagelab.js?v=151"></script>
+<script src="bikelab.js?v=151"></script>
+<script src="lemonlab.js?v=151"></script>
+<script src="scalelab.js?v=151"></script>
+<script src="benchlab.js?v=151"></script>
+<script src="labreview.js?v=151"></script>
+<script src="missed.js?v=151"></script>
+<script src="testday.js?v=151"></script>
+<script src="mathkit.js?v=151"></script>
+<script src="detective.js?v=151"></script>
+<script src="labhelp.js?v=151"></script>
+<script src="labhelp-data.js?v=151"></script>
+<script src="words.js?v=151"></script>
+<script src="glossary.js?v=151"></script>
+<script src="zoom.js?v=151"></script>
+<script src="polycards.js?v=151"></script>
+<script src="ionbuild.js?v=151"></script>
+<script src="cards.js?v=151"></script>
 
 <script>
 (function () {
@@ -663,7 +684,7 @@ a.btn{text-decoration:none;display:inline-block}
       var u = it.units[0], from = it.units.map(function (v) { return 'Unit ' + v.n + ': ' + v.name; }).join(' · ') + (ALLYR[it.id] ? ' · useful all year' : ''), bl = it.x.blurb || ALLYR[it.id] || '';
       return '<a class="ltile" style="--uc:' + ucol(u) + '" href="#/' + it.id + '"><div class="lti">' + it.x.icon + '</div><div class="ltb"><h3>' + it.x.title + (it.acc ? ' <span class="acc">⚡ Accel</span>' : '') + '</h3>' + (bl ? '<p>' + bl + '</p>' : '') + '<div class="lfrom">From ' + from + '</div></div></a>';
     }
-    var h = '<div class="card"><div class="levelhead"><a class="back" href="#/">← Home</a><h2>🎮 Labs & Games</h2><span class="blurb">Hands-on labs you can play with, and flashcard games. Each one says which unit it goes with.</span></div></div>' +
+    var h = '<div class="card"><div class="levelhead"><a class="back" href="#/">↩ All Units</a><h2>🎮 Labs & Games</h2><span class="blurb">Hands-on labs you can play with, and flashcard games. Each one says which unit it goes with.</span></div></div>' +
       '<a class="review rlr" href="#/labreview"><span class="big">🧪</span><span><b>Semester 1 Lab Review</b>Studying for the final? One question from each Semester 1 lab</span></a>';
     h += '<div class="sem">🧪 Hands-on labs <span style="text-transform:none;letter-spacing:0;font-weight:600">(' + labs.length + ')</span></div><div class="ltiles">' + labs.map(tile).join('') + '</div>';
     h += '<div class="sem">🃏 Flashcard games <span style="text-transform:none;letter-spacing:0;font-weight:600">(' + cards.length + ')</span></div><div class="ltiles">' + cards.map(tile).join('') + '</div>';
@@ -672,19 +693,41 @@ a.btn{text-decoration:none;display:inline-block}
   function unitPage(n) {
     var u = UNITS.filter(function (x) { return x.n === n; })[0];
     if (!u) return home();
-    var h = '<div class="card unithead" style="--uc:' + ucol(u) + '">' + uicon(u) + '<div><a class="back" href="#/">← All units</a><h2>Unit ' + u.n + ': ' + u.name + '</h2><p class="lead">' + u.t + '</p><div class="uhbtns">' + '<a class="btn glu" href="#/words/' + u.n + '">🃏 Unit ' + u.n + ' word quiz</a>' + (u.n === 4 || u.n === 7 || u.n === 9 ? '<a class="btn glu" href="#/ions">🃏 Polyatomic ion flashcards</a>' : '') + '<button class="btn glu" data-gl="' + u.n + '">📖 Unit ' + u.n + ' words and equations</button></div></div></div>' + C.unitMap(u.n) + '<div class="acards">';
+    var h = '<div class="card unithead" style="--uc:' + ucol(u) + '">' + uicon(u) + '<div><a class="back" href="#/">↩ All Units</a><h2>Unit ' + u.n + ': ' + u.name + '</h2><p class="lead">' + u.t + '</p><div class="uhbtns">' + '<a class="btn glu" href="#/words/' + u.n + '">🃏 Unit ' + u.n + ' word quiz</a>' + (u.n === 4 || u.n === 7 || u.n === 9 ? '<a class="btn glu" href="#/ions">🃏 Polyatomic ion flashcards</a>' : '') + '<button class="btn glu" data-gl="' + u.n + '">📖 Unit ' + u.n + ' words and equations</button></div></div></div>' + C.unitMap(u.n) + '<div>';
+    /* 2026-12-10 audit 6: one Recommended next card, then the activities grouped by purpose, each with its status */
+    var GR = { learn: [], apply: [], play: [], test: [] };
     u.acts.forEach(function (a) {
       if (a[2] && C.track() === 'prep') return;
-      var x = actOf(a[0]), p = prog(a[0]);
-      h += '<div class="acard" style="--uc:' + ucol(u) + '"><div class="ah"><span class="ai">' + x.icon + '</span><h3>' + x.title + '</h3><span class="lt">' + a[1] + '</span></div>' +
+      var x = actOf(a[0]); if (!x) return;
+      var p = prog(a[0]), st = C.actStatus ? C.actStatus(a[0], u.n) : null, g = x.lab ? 'apply' : /flashcards/.test(a[1]) ? 'play' : 'learn';
+      GR[g].push('<div class="acard" style="--uc:' + ucol(u) + '"><div class="ah"><span class="ai">' + x.icon + '</span><h3>' + x.title + '</h3><span class="lt">' + a[1] + '</span></div>' +
+        (st ? '<div class="ast ' + st[0] + '">' + st[1] + '</div>' : '') +
         (x.blurb ? '<div>' + x.blurb + '</div>' : '') + '<ul>' + (DO[a[0]] || []).map(function (d) { return '<li>' + d + '</li>'; }).join('') + '</ul>' +
         (p ? '<div class="ap">' + p + '</div>' : '') +
-        (a[0] === 'ptable' ? '<button class="btn primary" data-pt="1">Open the table</button>' : x.lab ? '<a class="btn primary" href="#/' + a[0] + '">Open the lab →</a>' : '<a class="btn primary" href="#/' + a[0] + '">' + (p ? 'Keep going' : 'Start') + ' →</a>') + '</div>';
+        (a[0] === 'ptable' ? '<button class="btn primary" data-pt="1">Open the table</button>' : x.lab ? '<a class="btn primary" href="#/' + a[0] + '">Open the lab →</a>' : '<a class="btn primary" href="#/' + a[0] + '">' + (p ? 'Continue' : 'Start') + ' →</a>') + '</div>');
     });
-    if (C.DETECT_UNITS && C.DETECT_UNITS.indexOf(n) >= 0) h += '<div class="acard" style="--uc:' + ucol(u) + '"><div class="ah"><span class="ai">🔎</span><h3>Chemistry Detective</h3><span class="lt">find the mistake</span></div><div>Someone’s Unit ' + n + ' homework has one mistake. Find the line, name the trap, and fix the answer.</div><a class="btn primary" href="#/detect/' + n + '">Open the case file →</a></div>';
-    u.soon.forEach(function (s) { h += '<div class="acard later"><div class="ah"><span class="ai">🔜</span><h3>' + s + '</h3><span class="lt">Coming</span></div><div class="ap">' + (SOON[s] || '') + '</div></div>'; });
-    if (!u.acts.length && !u.soon.length) h += '<div class="acard later"><h3>Coming later</h3><div class="ap">Activities for this unit will show up here before you get to it.</div></div>';
-    stage.innerHTML = h + '</div>';
+    if (C.DETECT_UNITS && C.DETECT_UNITS.indexOf(n) >= 0) GR.play.push('<div class="acard" style="--uc:' + ucol(u) + '"><div class="ah"><span class="ai">🔎</span><h3>Chemistry Detective</h3><span class="lt">find the mistake</span></div><div>Someone’s Unit ' + n + ' homework has one mistake. Find the line, name the trap, and fix the answer.</div><a class="btn primary" href="#/detect/' + n + '">Open the case file →</a></div>');
+    var nMissU = C.missList().filter(function (x) { return x.u === n; }).length;
+    if (u.acts.some(function (a) { return !a[2] && A[a[0]] && A[a[0]].make; })) GR.test.push('<div class="acard" style="--uc:' + ucol(u) + '"><div class="ah"><span class="ai">🎯</span><h3>Unit ' + n + ' Review</h3><span class="lt">test prep</span></div><div>A mix of every Unit ' + n + ' skill, like the test. Your map shows what to study next.</div><a class="btn primary" href="#/ureview/' + n + '">Start →</a></div>');
+    GR.test.push('<div class="acard" style="--uc:' + ucol(u) + '"><div class="ah"><span class="ai">🔁</span><h3>My Missed Questions</h3><span class="lt">' + (nMissU ? nMissU + ' from this unit' : 'none yet') + '</span></div><div>' + (nMissU ? 'Try the exact problems you missed again, until you get them right twice.' : 'Problems you miss are saved here, so you can try them again.') + '</div><a class="btn primary" href="#/missed">Open →</a></div>');
+    GR.test.push('<div class="acard" style="--uc:' + ucol(u) + '"><div class="ah"><span class="ai">📝</span><h3>Test Day Mode</h3><span class="lt">practice test</span></div><div>No hints, one try each, your score at the end. Pick this unit or several.</div><a class="btn primary" href="#/testday">Start →</a></div>');
+    var place = C.placeGet(), rec = null;
+    if (place && place.u === n && !place.done) rec = { t: 'Continue: ' + (place.i || '') + ' ' + C.esc(place.t), why: place.lab ? 'Pick up the lab where you left off.' : 'You were on problem ' + Math.min((place.n || 0) + 1, 5) + ' of 5.', go: 1 };
+    else { var nx = C.nextSkill ? C.nextSkill(n) : null; if (nx) rec = { t: nx.name + ' →', why: nx.lvl === 'new' ? 'You haven’t tried this skill yet.' : 'Your map says this skill needs more practice.', href: nx.href }; else if (GR.test.length > 2) rec = { t: '🎯 Unit ' + n + ' Review →', why: 'Every skill on your map is looking good. Mix them all together, like the test.', href: '#/ureview/' + n }; }
+    if (rec) h += '<div class="card urec" style="--uc:' + ucol(u) + '"><div class="nlab">Recommended next</div><div class="nrow"><div class="ntxt"><b>' + rec.t.replace(/ →$/, '') + '</b><div class="nwhere">' + rec.why + '</div></div>' + (rec.go ? '<button class="btn primary big" data-resume>Continue →</button>' : '<a class="btn primary big" href="' + rec.href + '">Start →</a>') + '</div></div>';
+    h += '</div>';
+    [['learn', '✏️ Learn and Practice', 'Step-by-step problems: watch an example, then practice in rounds of 5.'], ['apply', '🧪 Apply: hands-on labs', 'Try the chemistry yourself, then answer questions about it.'], ['play', '🎮 Play', 'Flashcards and games.'], ['test', '🎯 Test and Review', 'Check yourself before the test.']].forEach(function (g) {
+      if (!GR[g[0]].length) return;
+      h += '<section class="ugroup" aria-label="' + g[1].replace(/^\S+\s/, '') + '"><h3 class="ughead">' + g[1] + '</h3><p class="ugsub">' + g[2] + '</p><div class="acards">' + GR[g[0]].join('') + '</div></section>';
+    });
+    if (u.soon.length || (!u.acts.length && !u.soon.length)) {
+      h += '<section class="ugroup"><h3 class="ughead">🔜 Coming later</h3><div class="acards">';
+      u.soon.forEach(function (s) { h += '<div class="acard later"><div class="ah"><span class="ai">🔜</span><h3>' + s + '</h3><span class="lt">Coming</span></div><div class="ap">' + (SOON[s] || '') + '</div></div>'; });
+      if (!u.acts.length && !u.soon.length) h += '<div class="acard later"><h3>Coming later</h3><div class="ap">Activities for this unit will show up here before you get to it.</div></div>';
+      h += '</div></section>';
+    }
+    stage.innerHTML = h;
+    var rsm = stage.querySelector('[data-resume]'); if (rsm) rsm.onclick = function () { C.placeResume(); };
     var b = stage.querySelector('[data-pt]'); if (b) b.onclick = function () { C.ptOpen(); };
     var gb = stage.querySelector('[data-gl]'); if (gb) gb.onclick = function () { C.glOpen({ unit: n }); };
   }

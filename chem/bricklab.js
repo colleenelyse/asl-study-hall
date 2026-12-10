@@ -93,7 +93,7 @@
     id: 'bricklab', title: 'Same Models or New Models?', icon: '🧱', unit: [5], lab: true,
     blurb: 'Snap-together bricks: did the models just move around, or were they taken apart and rebuilt into new ones? Then the same picture with real molecules: physical or chemical change?',
     page: function (stage) {
-      stage.innerHTML = CSS + '<div class="card bk"><div class="levelhead"><a class="back" href="#/unit/5">← Unit 5</a><h2>🧱 Same Models or New Models?</h2><span class="blurb">' + this.blurb + '</span></div>' +
+      stage.innerHTML = CSS + '<div class="card bk"><div class="levelhead"><a class="back" href="#/unit/5">↩ Return to Unit 5</a><h2>🧱 Same Models or New Models?</h2><span class="blurb">' + this.blurb + '</span></div>' +
         '<div class="chips" id="bkM"><button class="chipbtn" data-m="brick">🧱 Bricks</button><button class="chipbtn" data-m="real">⚗️ Real molecules</button><span class="streak" id="bkS"></span></div><div id="bkB"></div></div>' +
         '<details class="card help"><summary>Cheat sheet: physical vs. chemical</summary><ul><li><b>Physical change:</b> the same molecules, just moved: closer, farther, mixed or a new shape. Melting, boiling, freezing, dissolving, mixing, cutting.</li><li><b>Chemical change:</b> bonds break and atoms rebuild into <b>new molecules</b>, a new substance. Burning, rusting, cooking, rotting.</li><li>Clues of a chemical change: a new gas (bubbles), a color change, heat or light, a new solid (precipitate), a new smell.</li><li>The atoms are never lost or created: you can count the same bricks before and after.</li></ul></details>';
       var B = stage.querySelector('#bkB');

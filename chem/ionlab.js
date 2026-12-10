@@ -58,7 +58,7 @@
     page: function (stage) {
       cancelAnimationFrame(raf); moves = 0;
       var opts = C.PT.slice(0, 20).map(function (x) { return '<option value="' + x.z + '">' + x.z + ' · ' + x.n + ' (' + x.s + ')</option>'; }).join('');
-      stage.innerHTML = CSS + '<div class="card ilab"><div class="levelhead"><a class="back" href="#/unit/4">← Unit 4</a><h2>🧲 Electron Lab</h2><span class="blurb">' + this.blurb + '</span></div>' +
+      stage.innerHTML = CSS + '<div class="card ilab"><div class="levelhead"><a class="back" href="#/unit/4">↩ Return to Unit 4</a><h2>🧲 Electron Lab</h2><span class="blurb">' + this.blurb + '</span></div>' +
         '<div class="chips" id="iMode"><button class="chipbtn" data-v="one">⚛️ One atom</button><button class="chipbtn" data-v="two">🤝 Two atoms (ionic bond)</button></div>' +
         '<div class="chips" id="iPick" style="margin-top:8px"></div>' +
         '<div class="ibox" id="iSvg" style="margin-top:6px"></div><div class="actions left" id="iBtns"></div><div class="istat" id="iStat" aria-live="polite"></div><div class="irow" id="iRead"></div></div>' +

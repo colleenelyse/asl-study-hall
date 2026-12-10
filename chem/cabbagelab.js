@@ -44,7 +44,7 @@
     id: 'cabbagelab', title: 'Cabbage Juice Test', icon: '🥬', unit: [11], lab: true,
     blurb: 'Red cabbage juice changes color with pH. Drip it into kitchen liquids and match the color on the chart: acid, neutral or base? Then test real lab solutions and find the pOH.',
     page: function (stage) {
-      stage.innerHTML = CSS + '<div class="card cb"><div class="levelhead"><a class="back" href="#/unit/11">← Unit 11</a><h2>🥬 Cabbage Juice Test</h2><span class="blurb">' + this.blurb + '</span></div>' +
+      stage.innerHTML = CSS + '<div class="card cb"><div class="levelhead"><a class="back" href="#/unit/11">↩ Return to Unit 11</a><h2>🥬 Cabbage Juice Test</h2><span class="blurb">' + this.blurb + '</span></div>' +
         '<div class="chips" id="cbM"><button class="chipbtn" data-m="fam">🍋 Kitchen liquids</button><button class="chipbtn" data-m="real">🧪 Lab solutions</button><span class="streak" id="cbS"></span></div><div id="cbB"></div></div>' +
         '<details class="card help"><summary>Cheat sheet: the pH scale</summary><ul><li>pH runs from 0 to 14. Below 7 = <b>acid</b>, 7 = <b>neutral</b>, above 7 = <b>base</b>.</li><li>An <b>indicator</b> changes color with pH. Red cabbage juice: red/pink in acid, purple near neutral, blue to green to yellow in bases.</li><li><b>pH + pOH = 14</b>, so pOH = 14 − pH.</li><li>Lab safety: goggles on, and never taste anything in a lab.</li></ul></details>';
       var B = stage.querySelector('#cbB');

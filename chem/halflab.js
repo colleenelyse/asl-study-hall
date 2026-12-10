@@ -50,7 +50,7 @@
     blurb: 'Like the M&M lab: shake the cup, take out the candies that land blank side up (they “decayed”), and repeat. Each shake is one half-life.',
     page: function (stage) {
       cancelAnimationFrame(raf); trials = []; busy = false; newTrial();
-      stage.innerHTML = CSS + '<div class="card mlab"><div class="levelhead"><a class="back" href="#/unit/3">← Unit 3</a><h2>🍬 Candy Half-Life Lab</h2><span class="blurb">' + this.blurb + '</span></div>' +
+      stage.innerHTML = CSS + '<div class="card mlab"><div class="levelhead"><a class="back" href="#/unit/3">↩ Return to Unit 3</a><h2>🍬 Candy Half-Life Lab</h2><span class="blurb">' + this.blurb + '</span></div>' +
         '<div class="chips" id="mN"><span class="labnote" style="align-self:center;margin:0 4px 0 0">Candies:</span>' + [50, 100, 200].map(function (n) { return '<button class="chipbtn' + (n === N0 ? ' on' : '') + '" data-v="' + n + '">' + n + '</button>'; }).join('') + '</div>' +
         '<div class="chips" id="mH" style="margin-top:6px"><span class="labnote" style="align-self:center;margin:0 4px 0 0">One shake =</span>' + HL.map(function (x) { return '<button class="chipbtn' + (x === hl ? ' on' : '') + '" data-v="' + x[0] + '">' + (x[0] === 'shake' ? '1 half-life' : x[1].toLocaleString() + ' ' + x[2] + ' (' + x[3] + ')') + '</button>'; }).join('') + '</div>' +
         '<div class="mtop"><button class="btn primary big" id="mGo">🫨 Shake!</button><label class="mpred">Predict how many will be left: <input id="mP" inputmode="numeric" autocomplete="off" aria-label="your prediction"></label><button class="btn small" id="mNew">New trial</button><button class="btn small" id="mClr">Start over</button></div>' +

@@ -362,7 +362,7 @@
     solcurves: ['mgraph', 'mrearr'], acids: ['mrearr'], avgmass: ['mrearr'], nuclear: ['mrearr'] };
   C.mathPage = function (stage) {
     var A = { msci: C.ACT_MSCI, msig: C.ACT_MSIG, mrearr: C.ACT_MREARR, mdim: C.ACT_MDIM, mtemp: C.ACT_MTEMP, mgraph: C.ACT_MGRAPH };
-    stage.innerHTML = '<div class="card"><div class="levelhead"><a class="back" href="#/">← All units</a><h2>🧮 Chemistry Math Toolkit</h2><span class="blurb">The math skills chemistry tests use over and over. Short drills, step by step. If a chemistry problem trips you up on the math, it will send you here.</span></div><div class="mk-tiles">' +
+    stage.innerHTML = '<div class="card"><div class="levelhead"><a class="back" href="#/">↩ All Units</a><h2>🧮 Chemistry Math Toolkit</h2><span class="blurb">The math skills chemistry tests use over and over. Short drills, step by step. If a chemistry problem trips you up on the math, it will send you here.</span></div><div class="mk-tiles">' +
       C.MATHKIT.map(function (id) { var a = A[id], t = C.tallyOf(id); return '<a class="mk-tile" href="#/' + id + '"><span class="i">' + a.icon + '</span><span><b>' + a.title + '</b><small>' + a.blurb + '</small>' + (t[0] ? '<small>' + t[0] + ' solved · ★ ' + t[1] + '</small>' : '') + '</span></a>'; }).join('') + '</div></div>';
   };
 })();

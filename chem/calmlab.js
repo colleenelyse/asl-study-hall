@@ -54,7 +54,7 @@
     id: 'calmlab', title: 'Calm the Class', icon: '😌', unit: [3], lab: true,
     blurb: 'Troublemakers push on everyone in the room; calm buddies only settle their neighbors. How many buddies does a class need? Then build real nuclei: why big atoms need extra neutrons.',
     page: function (stage) {
-      stage.innerHTML = CSS + '<div class="card cc"><div class="levelhead"><a class="back" href="#/unit/3">← Unit 3</a><h2>😌 Calm the Class</h2><span class="blurb">' + this.blurb + '</span></div>' +
+      stage.innerHTML = CSS + '<div class="card cc"><div class="levelhead"><a class="back" href="#/unit/3">↩ Return to Unit 3</a><h2>😌 Calm the Class</h2><span class="blurb">' + this.blurb + '</span></div>' +
         '<div class="chips" id="ccM"><button class="chipbtn" data-m="class">🏫 Classroom</button><button class="chipbtn" data-m="nuc">⚛️ Real nuclei</button><span class="streak" id="ccS"></span></div><div id="ccB"></div></div>' +
         '<details class="card help"><summary>Cheat sheet: the band of stability</summary><ul><li>Protons are all <b>+</b>, so they push each other apart, even across the whole nucleus.</li><li>The <b>strong force</b> holds protons and neutrons together, but only between <b>neighbors</b>. Neutrons add strong force without adding any push.</li><li>Small nuclei are stable at about <b>1 neutron per proton</b>. Big ones need more (lead-208: 126 neutrons for 82 protons, about 1.5 each).</li><li>Too many neutrons → <b>β (beta) decay</b>: a neutron turns into a proton. Too few neutrons → also unstable. Past 83 protons, nothing is stable (alpha decay).</li></ul></details>';
       var B = stage.querySelector('#ccB');

@@ -14,7 +14,7 @@
   function pips(ok) { return '<span class="pips" title="Right ' + ok + ' of 2 times">' + '<i class="' + (ok > 0 ? 'on' : '') + '"></i><i class="' + (ok > 1 ? 'on' : '') + '"></i></span>'; }
   function list(stage) {
     var l = C.missList().filter(function (x) { return C[x.g.k]; });
-    var h = CSS + '<div class="card"><div class="levelhead"><a class="back" href="#/">← All units</a><h2>🔁 My Missed Questions</h2><span class="blurb">Every problem you missed, saved so you can try the exact same one again. Get it right with no hints, then get one like it right, and it leaves your list.</span></div>';
+    var h = CSS + '<div class="card"><div class="levelhead"><a class="back" href="#/">↩ All Units</a><h2>🔁 My Missed Questions</h2><span class="blurb">Every problem you missed, saved so you can try the exact same one again. Get it right with no hints, then get one like it right, and it leaves your list.</span></div>';
     if (!l.length) h += '<div class="msempty"><b>Nothing here yet 🎉</b>When you miss a step in practice or on Test Day, the problem shows up here.</div>';
     else {
       h += '<div class="mstop"><a class="btn primary" href="#/missed/go">🔁 Practice them all (' + l.length + ')</a></div><div class="msl">';

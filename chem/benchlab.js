@@ -69,7 +69,7 @@
     id: 'benchlab', title: 'Test Bench', icon: '🔦', unit: [4], lab: true,
     blurb: 'Shine a light on it, tap it with a hammer, and put it in a circuit. Shiny, bends and lights the bulb? Metal. Dull, shatters and no light? Nonmetal. Some of each? Metalloid.',
     page: function (stage) {
-      stage.innerHTML = CSS + '<div class="card tb"><div class="levelhead"><a class="back" href="#/unit/4">← Unit 4</a><h2>🔦 Test Bench</h2><span class="blurb">' + this.blurb + '</span></div>' +
+      stage.innerHTML = CSS + '<div class="card tb"><div class="levelhead"><a class="back" href="#/unit/4">↩ Return to Unit 4</a><h2>🔦 Test Bench</h2><span class="blurb">' + this.blurb + '</span></div>' +
         '<div class="chips" id="tbM"><button class="chipbtn" data-m="fam">📎 Everyday things</button><button class="chipbtn" data-m="real">⚗️ Real elements</button><span class="streak" id="tbS"></span></div><div id="tbB"></div></div>' +
         '<details class="card help"><summary>Cheat sheet: metal, nonmetal or metalloid</summary><table class="map"><tr><th></th><th>Shine (luster)</th><th>Hammer</th><th>Bulb</th><th>Periodic table</th></tr><tr><td><b>Metal</b></td><td>shiny</td><td>flattens (malleable)</td><td>bright (conducts)</td><td>left of the staircase</td></tr><tr><td><b>Metalloid</b></td><td>shiny</td><td>shatters (brittle)</td><td>dim (semiconductor)</td><td>along the staircase</td></tr><tr><td><b>Nonmetal</b></td><td>dull</td><td>shatters or crumbles</td><td>off</td><td>right of the staircase</td></tr></table></details>';
       var B = stage.querySelector('#tbB');

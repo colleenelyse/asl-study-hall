@@ -92,7 +92,7 @@
     blurb: 'First pay off a debt one payment at a time. Then do the real thing: drip base into acid until it just turns pink, and find out how strong the acid was.',
     page: function (stage) {
       cancelAnimationFrame(raf);
-      stage.innerHTML = CSS + '<div class="card tl"><div class="levelhead"><a class="back" href="#/unit/11">← Unit 11</a><h2>💧 Titration</h2><span class="blurb">' + this.blurb + '</span></div>' +
+      stage.innerHTML = CSS + '<div class="card tl"><div class="levelhead"><a class="back" href="#/unit/11">↩ Return to Unit 11</a><h2>💧 Titration</h2><span class="blurb">' + this.blurb + '</span></div>' +
         '<div class="chips" id="tP"><button class="chipbtn" data-p="1">💵 Part 1: Pay it off</button><button class="chipbtn" data-p="2">🧪 Part 2: Real titration</button></div><div id="tB"></div></div>' +
         '<details class="card help"><summary>Cheat sheet: titration</summary><ul><li>A <b>titration</b> adds a base of known molarity to an acid (or the reverse) until it is just <b>neutralized</b>.</li><li>H⁺ + OH⁻ → H₂O. Every OH⁻ cancels one H⁺.</li><li>The <b>endpoint</b> is when the indicator changes color. Phenolphthalein is clear in acid and turns pink in base. Stop at the <b>first faint pink</b> that stays.</li><li>Go fast at first, then one drop at a time near the end.</li><li>Math (1:1 acid and base): moles of base = M<sub>b</sub> × V<sub>b</sub>. At the endpoint, moles of acid = moles of base. M<sub>a</sub> = moles ÷ V<sub>a</sub>. Shortcut: <b>M<sub>a</sub>V<sub>a</sub> = M<sub>b</sub>V<sub>b</sub></b>.</li></ul></details>';
       var B = stage.querySelector('#tB');

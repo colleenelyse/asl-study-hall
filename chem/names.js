@@ -127,7 +127,7 @@
         var a = 1, b = 1;
         el.innerHTML = '<div class="builder"><div class="bcol"><div class="bhead">' + ionTxt(cat.s, q) + '</div><div class="bstep"><button class="step" data-w="a" data-d="-1">−</button><span class="bn" data-n="a">1</span><button class="step" data-w="a" data-d="1">+</button></div><div class="bpics" data-p="a"></div></div>' +
           '<div class="bcol"><div class="bhead">' + ionTxt(an.s, an.q) + '</div><div class="bstep"><button class="step" data-w="b" data-d="-1">−</button><span class="bn" data-n="b">1</span><button class="step" data-w="b" data-d="1">+</button></div><div class="bpics" data-p="b"></div></div></div>' +
-          '<div class="chargebar"></div><div class="actions left"><button class="btn primary" data-bc>Check</button></div>';
+          '<div class="chargebar"></div><div class="actions left"><button class="btn primary" data-bc>Check Answer</button></div>';
         function paint() {
           el.querySelector('[data-n="a"]').textContent = a; el.querySelector('[data-n="b"]').textContent = b;
           var pa = '', pb = ''; for (var i = 0; i < a; i++) pa += pic(cat.s, q, 50); for (var j = 0; j < b; j++) pb += pic(an.s, an.q, 50);

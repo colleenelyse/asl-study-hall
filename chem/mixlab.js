@@ -67,7 +67,7 @@
     blurb: 'Scoop solute into water and watch it dissolve. Heat it, cool it, add water, pour some out. Watch the molarity change (or not).',
     page: function (stage) {
       cancelAnimationFrame(raf); V = 100; T = 20; tot = 0; fall = []; chal = null;
-      stage.innerHTML = CSS + '<div class="card mx"><div class="levelhead"><a class="back" href="#/unit/9">← Unit 9</a><h2>🥄 Solution Mixer</h2><span class="blurb">' + this.blurb + '</span></div>' +
+      stage.innerHTML = CSS + '<div class="card mx"><div class="levelhead"><a class="back" href="#/unit/9">↩ Return to Unit 9</a><h2>🥄 Solution Mixer</h2><span class="blurb">' + this.blurb + '</span></div>' +
         '<div class="chips" id="mxS">' + SOL.map(function (s, i) { return '<button class="chipbtn" data-v="' + i + '">' + C.fmt(s.f) + '</button>'; }).join('') + '<button class="chipbtn" id="mxC" style="border-color:#a685f2">🎯 Challenge</button></div>' +
         '<div id="mxCh"></div><div class="mxwrap"><div id="mxB"></div><div class="ctl">' +
         '<div class="row"><label>Add solute</label><button class="btn small" data-g="1">🥄 +1 g</button><button class="btn small" data-g="10">🥄 +10 g</button></div>' +
@@ -80,7 +80,7 @@
       function paint() {
         stage.querySelectorAll('#mxS [data-v]').forEach(function (b) { b.classList.toggle('on', +b.dataset.v === si); });
         B.innerHTML = beaker(); Me.innerHTML = meter(); Ma.innerHTML = math();
-        Ch.innerHTML = chal ? '<div class="mxchal">🎯 <b>Challenge:</b> make <b>' + chal.v + ' mL</b> of <b>' + chal.m + ' M ' + C.fmt(S().f) + '</b> at ' + T + ' °C. (Close enough: within 5%.) <button class="btn small" id="mxCk">Check</button> <button class="btn small showhow" id="mxHow"><span class="q">?</span> Show me how</button></div>' : '';
+        Ch.innerHTML = chal ? '<div class="mxchal">🎯 <b>Challenge:</b> make <b>' + chal.v + ' mL</b> of <b>' + chal.m + ' M ' + C.fmt(S().f) + '</b> at ' + T + ' °C. (Close enough: within 5%.) <button class="btn small" id="mxCk">Check Answer</button> <button class="btn small showhow" id="mxHow"><span class="q">?</span> Show me how</button></div>' : '';
         if (chal) {
           Ch.querySelector('#mxCk').onclick = check;
           Ch.querySelector('#mxHow').onclick = function () { var g = chal.m * chal.v / 1000 * S().mm; msg('<b>Work backward:</b> M × L = moles: ' + chal.m + ' × ' + chal.v / 1000 + ' L = ' + r3(chal.m * chal.v / 1000) + ' mol. Then moles × molar mass = grams: ' + r3(chal.m * chal.v / 1000) + ' × ' + S().mm + ' = <b>' + r2(g) + ' g</b>. Scoop about ' + Math.round(g) + ' g, then set the level to ' + chal.v + ' mL. (Here the solid takes up no room, so the level is the solution’s volume. In a real lab: dissolve the solid in a little water, then add water <b>up to the line</b>, so the whole SOLUTION is ' + chal.v + ' mL.)'); };

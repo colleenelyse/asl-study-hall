@@ -64,7 +64,7 @@
     blurb: 'Walk uranium-238 all the way down to stable lead-206. Pick alpha or beta at each step and watch it move on the band of stability.',
     page: function (stage) {
       cancelAnimationFrame(raf); at = 0; path = [0]; matched = 0; anim = null;
-      stage.innerHTML = CSS + '<div class="card"><div class="levelhead"><a class="back" href="#/unit/3">← Unit 3</a><h2>⛓️ Uranium Decay Chain</h2><span class="blurb">' + this.blurb + '</span></div>' +
+      stage.innerHTML = CSS + '<div class="card"><div class="levelhead"><a class="back" href="#/unit/3">↩ Return to Unit 3</a><h2>⛓️ Uranium Decay Chain</h2><span class="blurb">' + this.blurb + '</span></div>' +
         '<div class="chips"><label class="chipbtn" style="cursor:pointer"><input type="checkbox" id="cMath"' + (math ? ' checked' : '') + '> I’ll do the math (type the new numbers)</label><button class="chipbtn" id="cRst">↺ Start over</button></div>' +
         '<div class="clab" style="margin-top:10px"><div id="cChart"></div><div><div class="cnow" id="cNow"></div><div class="cpick" id="cPick"></div><div class="cmsg" id="cMsg" aria-live="polite"></div></div></div>' +
         '<h3 style="margin:14px 0 4px">📜 My decay equations</h3><ol class="ceq" id="cEq"></ol></div>' +
@@ -82,7 +82,7 @@
           if (path.length > 2) C.confetti(); draw(); return;
         }
         if (pick && math) {
-          pk.innerHTML = '<div>Nature does <b>' + (pick === 'a' ? 'alpha' : 'beta') + ' decay</b>. What is the new isotope?</div><div class="cmath">mass number <input id="cA" inputmode="numeric"> atomic number <input id="cZ" inputmode="numeric"><button class="btn primary" id="cCk">Check</button></div>';
+          pk.innerHTML = '<div>Nature does <b>' + (pick === 'a' ? 'alpha' : 'beta') + ' decay</b>. What is the new isotope?</div><div class="cmath">mass number <input id="cA" inputmode="numeric"> atomic number <input id="cZ" inputmode="numeric"><button class="btn primary" id="cCk">Check Answer</button></div>';
           var ck = function () {
             var A2 = pick === 'a' ? c[2] - 4 : c[2], Z2 = pick === 'a' ? c[1] - 2 : c[1] + 1, va = +stage.querySelector('#cA').value, vz = +stage.querySelector('#cZ').value;
             if (va === A2 && vz === Z2) { msg.innerHTML = rv + ' <b>✓ ' + A2 + ' and ' + Z2 + '.</b>'; go(); } else msg.innerHTML = rv + '<br><b>Not quite.</b> ' + (pick === 'a' ? 'Alpha takes away 4 from the mass number and 2 from the atomic number.' : 'Beta keeps the same mass number and adds 1 to the atomic number.');

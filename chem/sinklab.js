@@ -69,7 +69,7 @@
     id: 'sinklab', title: 'Sink or Float', icon: '🛟', unit: [1], lab: true,
     blurb: 'Weigh it, drop it in a graduated cylinder to find its volume, and work out its density. Will it sink or float? Then real samples in a column of oil, water and corn syrup.',
     page: function (stage) {
-      stage.innerHTML = CSS + '<div class="card sk"><div class="levelhead"><a class="back" href="#/unit/1">← Unit 1</a><h2>🛟 Sink or Float</h2><span class="blurb">' + this.blurb + '</span></div>' +
+      stage.innerHTML = CSS + '<div class="card sk"><div class="levelhead"><a class="back" href="#/unit/1">↩ Return to Unit 1</a><h2>🛟 Sink or Float</h2><span class="blurb">' + this.blurb + '</span></div>' +
         '<div class="chips" id="skM"><button class="chipbtn" data-m="fam">🧊 Everyday things</button><button class="chipbtn" data-m="real">🧪 Density column</button><span class="streak" id="skS"></span></div><div id="skB"></div></div>' +
         '<details class="card help"><summary>Cheat sheet: density</summary><ul><li><b>Density = mass ÷ volume</b> (g/mL or g/cm³).</li><li>Volume of an odd shape: drop it in water. Volume = water level after − before.</li><li>Less dense than the liquid → <b>floats</b>. More dense → <b>sinks</b>. Water is 1.00 g/mL.</li><li>In a column of liquids, an object stops where the liquid above is less dense and the liquid below is more dense than it.</li></ul></details>';
       var B = stage.querySelector('#skB');

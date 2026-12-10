@@ -100,7 +100,7 @@
     blurb: 'Put whole molecules in the reactor and press React. Atoms break apart and regroup. Can you get the amounts right so NO atoms are left over?',
     page: function (stage) {
       cancelAnimationFrame(raf); setRx();
-      stage.innerHTML = CSS + '<div class="card rlab"><div class="levelhead"><a class="back" href="#/unit/8">← Unit 8</a><h2>⚗️ Molecule Reactor</h2><span class="blurb">' + this.blurb + '</span></div>' +
+      stage.innerHTML = CSS + '<div class="card rlab"><div class="levelhead"><a class="back" href="#/unit/8">↩ Return to Unit 8</a><h2>⚗️ Molecule Reactor</h2><span class="blurb">' + this.blurb + '</span></div>' +
         '<div class="chips" id="rR">' + RX.map(function (x, i) { return '<button class="chipbtn" data-v="' + i + '">' + x[0] + '</button>'; }).join('') + '</div>' +
         '<div class="req" id="rEq"></div><div class="rbox" id="rS"></div><div class="rtray" id="rT"></div><div class="actions"><button class="btn primary" id="rGo">⚡ React!</button><button class="btn small" id="rRs">↺ Empty the reactor</button></div><div class="rmsg" id="rM" aria-live="polite"></div></div>' +
         '<details class="card help"><summary>Cheat sheet: why we balance</summary><ul><li>In a reaction, bonds break and atoms <b>rearrange</b>. No atom is ever created or destroyed (conservation of mass).</li><li>You can only use <b>whole molecules</b>: you can’t add half an O₂.</li><li>A balanced equation is the amounts where <b>every atom gets used</b>: nothing left over.</li><li>The big numbers (coefficients) count molecules. The small numbers (subscripts) are part of the formula and never change.</li><li>Use the smallest set that works: 4 H₂ + 2 O₂ works, but 2 H₂ + O₂ is the balanced equation.</li></ul></details>';

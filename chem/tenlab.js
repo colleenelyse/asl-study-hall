@@ -71,7 +71,7 @@
     id: 'tenlab', title: 'Times Ten', icon: '🔟', unit: [11], lab: true,
     blurb: 'Why is pH 2 a thousand times more acidic than pH 5? Count zeros with money first, watch the blocks grow ×10, then do it with real liquids.',
     page: function (stage) {
-      stage.innerHTML = CSS + '<div class="card tl"><div class="levelhead"><a class="back" href="#/unit/11">← Unit 11</a><h2>🔟 Times Ten</h2><span class="blurb">' + this.blurb + '</span></div>' +
+      stage.innerHTML = CSS + '<div class="card tl"><div class="levelhead"><a class="back" href="#/unit/11">↩ Return to Unit 11</a><h2>🔟 Times Ten</h2><span class="blurb">' + this.blurb + '</span></div>' +
         '<div class="chips" id="tlM"><button class="chipbtn" data-m="money">💵 Money</button><button class="chipbtn" data-m="ph">🍋 pH</button><span class="streak" id="tlS"></span></div><div id="tlB"></div></div>' +
         '<details class="card help"><summary>Cheat sheet: the times-ten pH scale</summary><ul><li><b>Lower pH = more H⁺ = more acidic.</b> pH 7 is neutral.</li><li>Each step of 1 on the pH scale is <b>10 times</b> the H⁺.</li><li>Steps apart → times more: 1 → 10×, 2 → 100×, 3 → 1,000×, 4 → 10,000×. The number of steps = the number of zeros.</li><li>Same as money: $100 and $100,000 are 3 zeros apart, so one is 1,000 times the other.</li></ul></details>';
       var B = stage.querySelector('#tlB');

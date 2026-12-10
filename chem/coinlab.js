@@ -56,7 +56,7 @@
     id: 'coinlab', title: 'Count by Weighing', icon: '🪙', unit: [9], lab: true,
     blurb: 'Banks don’t count coins one at a time. They weigh them. Chemists count atoms the same way: the mole is the roll.',
     page: function (stage) {
-      stage.innerHTML = CSS + '<div class="card cw"><div class="levelhead"><a class="back" href="#/unit/9">← Unit 9</a><h2>🪙 Count by Weighing</h2><span class="blurb">' + this.blurb + '</span></div>' +
+      stage.innerHTML = CSS + '<div class="card cw"><div class="levelhead"><a class="back" href="#/unit/9">↩ Return to Unit 9</a><h2>🪙 Count by Weighing</h2><span class="blurb">' + this.blurb + '</span></div>' +
         '<div class="chips" id="cwM"><button class="chipbtn" data-m="coin">🪙 Coin bank</button><button class="chipbtn" data-m="atom">⚛️ Atoms</button><span class="streak" id="cwS"></span></div><div id="cwB"></div></div>' +
         '<details class="card help"><summary>Cheat sheet: counting by weighing</summary><table class="map" style="font-size:14px"><tr><td></td><td><b>🪙 coins</b></td><td><b>⚛️ atoms</b></td></tr><tr><td>the group</td><td>1 roll</td><td>1 mole</td></tr><tr><td>how many in a group</td><td>50 pennies</td><td>6.02 × 10²³ atoms</td></tr><tr><td>mass of one group</td><td>125 g (on the wrapper)</td><td>molar mass (on the periodic table)</td></tr><tr><td>how many groups?</td><td>grams ÷ g per roll</td><td>grams ÷ g per mol</td></tr><tr><td>how many things?</td><td>rolls × 50</td><td>moles × 6.02 × 10²³</td></tr></table></details>';
       var B = stage.querySelector('#cwB');

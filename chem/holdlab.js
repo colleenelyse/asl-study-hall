@@ -73,7 +73,7 @@
     id: 'holdlab', title: 'Hold On!', icon: '🤝', unit: [6], lab: true,
     blurb: 'Friends holding on with a pinky, hands or linked arms: crank up the energy and see who lets go first. Then molecules: turn up the heat and watch which one boils first, and why.',
     page: function (stage) {
-      stage.innerHTML = CSS + '<div class="card ho"><div class="levelhead"><a class="back" href="#/unit/6">← Unit 6</a><h2>🤝 Hold On!</h2><span class="blurb">' + this.blurb + '</span></div>' +
+      stage.innerHTML = CSS + '<div class="card ho"><div class="levelhead"><a class="back" href="#/unit/6">↩ Return to Unit 6</a><h2>🤝 Hold On!</h2><span class="blurb">' + this.blurb + '</span></div>' +
         '<div class="chips" id="hoM"><button class="chipbtn" data-m="crowd">🎉 Friends</button><button class="chipbtn" data-m="mol">⚗️ Real molecules</button><span class="streak" id="hoS"></span></div><div id="hoB"></div></div>' +
         '<details class="card help"><summary>Cheat sheet: intermolecular forces</summary><ul><li>Intermolecular forces are the pulls <b>between</b> molecules (not the bonds inside them).</li><li>Weakest to strongest: <b>London dispersion</b> (every molecule; nonpolar ones only have this) → <b>dipole-dipole</b> (polar molecules) → <b>hydrogen bonds</b> (H stuck to N, O or F).</li><li>Boiling = pulling the molecules apart into a gas. <b>Stronger forces → higher boiling point.</b></li><li>Big molecules have bigger London forces, so size matters too (that’s for later).</li></ul></details>';
       var B = stage.querySelector('#hoB');

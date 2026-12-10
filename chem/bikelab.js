@@ -76,7 +76,7 @@
     id: 'bikelab', title: 'Bike Shop', icon: '🚲', unit: [10], lab: true,
     blurb: 'A bike takes 1 frame and 2 wheels, and parts come by the pound. How many pounds of frames go with 40 pounds of wheels? Climb the same three stairs to go from grams of one chemical to grams of another.',
     page: function (stage) {
-      stage.innerHTML = CSS + '<div class="card bk"><div class="levelhead"><a class="back" href="#/unit/10">← Unit 10</a><h2>🚲 Bike Shop</h2><span class="blurb">' + this.blurb + '</span></div>' +
+      stage.innerHTML = CSS + '<div class="card bk"><div class="levelhead"><a class="back" href="#/unit/10">↩ Return to Unit 10</a><h2>🚲 Bike Shop</h2><span class="blurb">' + this.blurb + '</span></div>' +
         '<div class="chips" id="bkM"><button class="chipbtn" data-m="fam">🚲 Bike shop</button><button class="chipbtn" data-m="real">⚗️ Real reactions</button><span class="streak" id="bkS"></span></div><div id="bkB"></div></div>' +
         '<details class="card help"><summary>Cheat sheet: grams to grams</summary><ul><li>The balanced equation’s coefficients are the <b>recipe</b>: they compare <b>moles</b>, not grams.</li><li>Stair 1: grams A ÷ molar mass of A = moles A.</li><li>Stair 2: moles A × (coefficient of B ÷ coefficient of A) = moles B.</li><li>Stair 3: moles B × molar mass of B = grams B.</li><li>You can’t jump straight from grams A to grams B: always go through moles.</li></ul></details>';
       var B = stage.querySelector('#bkB');

@@ -78,9 +78,11 @@
   }
 
   /* the router calls this for every page-style activity (labs and special pages) */
+  C.labOpened = function (id) { try { return !!(JSON.parse(localStorage.getItem('aslcool-chem-labs') || '{}')[id]); } catch (e) { return false; } };
   C.labOpen = function (stage, a) {
     if (obs) { obs.disconnect(); obs = null; }
     var r = a.page(stage), H = C.LABHELP && C.LABHELP[a.id];
+    if (a.lab && a.id) { try { var ol = JSON.parse(localStorage.getItem('aslcool-chem-labs') || '{}'); ol[a.id] = 1; localStorage.setItem('aslcool-chem-labs', JSON.stringify(ol)); } catch (e) {} }
     if (a.lab && a.id && C.placeSave) C.placeSave({ id: a.id, h: location.hash, t: a.title, i: a.icon, u: a.unit ? a.unit[0] : null, lab: 1 }); /* Continue Learning */
     if (!H || !a.lab) return r;
     css();

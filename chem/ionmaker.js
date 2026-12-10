@@ -28,7 +28,7 @@
              { h: metal ? 'Gain ' + val + ' electron' + (val > 1 ? 's' : '') : 'Lose ' + (8 - val) + ' electron' + (8 - val > 1 ? 's' : ''), fb: 'Think about what fills (or empties) the outer ring.' }]),
           hint: 'Metals (left side) have 1–3 valence electrons: it is easier to lose them. Nonmetals (right side) have 5–7: it is easier to gain a few more.',
           why: metal ? sym + ' is a metal. Losing ' + val + ' empties the outer ring, and the ring under it is full.' : sym + ' is a nonmetal. Gaining ' + (8 - val) + ' fills its outer ring to 8.' },
-        { type: 'custom', label: 'Build it:', q: 'Now do it! Use the buttons to ' + (metal ? 'take away' : 'add') + ' electrons, then press <b>Check</b>.', show: '<b>' + e + ' electrons</b>',
+        { type: 'custom', label: 'Build it:', q: 'Now do it! Use the buttons to ' + (metal ? 'take away' : 'add') + ' electrons, then press <b>Check Answer</b>.', show: '<b>' + e + ' electrons</b>',
           render: function (box, ok, bad) { build(box, z, nn, sh, sym, metal, fullShells, ok, bad); },
           hint: metal ? 'Press “Take away” ' + val + ' time' + (val > 1 ? 's' : '') + '.' : 'Press “Add” ' + (8 - val) + ' time' + (8 - val > 1 ? 's' : '') + '.', why: z + ' protons and ' + e + ' electrons.' },
         { type: 'choice', label: 'Charge:', q: 'Now it has <b>' + z + ' protons</b> (+) and <b>' + e + ' electrons</b> (−). What is its charge?', cols: 4,
@@ -49,7 +49,7 @@
       var e = total(), q = z - e, outer = shells[shells.length - 1];
       box.innerHTML = '<div class="bohrbox"><div>' + C.bohr(z, nn, shells, 190, sym + (q ? ' ' + ch(q) : ''), { outer: true }) + '</div>' +
         '<div class="bohrkey">' + z + ' protons <span class="k p">+</span><br>' + e + ' electrons <span class="k e">−</span><br><b>Charge: ' + ch(q) + '</b><br>Outer ring: ' + outer + (outer === 8 || (shells.length === 1 && outer === 2) ? ' ✓ full' : '') + '</div></div>' +
-        '<div class="actions"><button class="btn" data-rm>➖ Take away an electron</button><button class="btn" data-add>➕ Add an electron</button><button class="btn" data-reset>↺ Reset</button><button class="btn primary" data-ck>Check</button></div>';
+        '<div class="actions"><button class="btn" data-rm>➖ Take away an electron</button><button class="btn" data-add>➕ Add an electron</button><button class="btn" data-reset>↺ Reset</button><button class="btn primary" data-ck>Check Answer</button></div>';
       box.querySelector('[data-rm]').onclick = function () { if (total() <= 1) return; shells[shells.length - 1]--; if (!shells[shells.length - 1]) shells.pop(); draw(); };
       box.querySelector('[data-add]').onclick = function () { var n = shells.length, cap = n === 1 ? 2 : 8; if (shells[n - 1] >= cap) { if (n >= 4) return; shells.push(1); } else shells[n - 1]++; draw(); };
       box.querySelector('[data-reset]').onclick = function () { shells = sh.slice(); draw(); };

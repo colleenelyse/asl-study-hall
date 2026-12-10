@@ -69,7 +69,7 @@
     id: 'garagelab', title: 'Parking Garage', icon: '🅿️', unit: [4], lab: true,
     blurb: 'Cars park on the lowest level with an open spot: 2 on level 1, 8 on levels 2 and 3. Which level is the top car on? Then do it with electrons, and find the element’s seat on the periodic table.',
     page: function (stage) {
-      stage.innerHTML = CSS + '<div class="card pg"><div class="levelhead"><a class="back" href="#/unit/4">← Unit 4</a><h2>🅿️ Parking Garage</h2><span class="blurb">' + this.blurb + '</span></div>' +
+      stage.innerHTML = CSS + '<div class="card pg"><div class="levelhead"><a class="back" href="#/unit/4">↩ Return to Unit 4</a><h2>🅿️ Parking Garage</h2><span class="blurb">' + this.blurb + '</span></div>' +
         '<div class="chips" id="pgM"><button class="chipbtn" data-m="fam">🚗 Garage</button><button class="chipbtn" data-m="real">⚛️ Real atoms</button><span class="streak" id="pgS"></span></div><div id="pgB"></div></div>' +
         '<details class="card help"><summary>Cheat sheet: shells and the periodic table</summary><ul><li>Electrons fill the lowest shell first: <b>2</b>, then <b>8</b>, then <b>8</b>, then 2 (for the first 20 elements).</li><li>Number of shells used = the <b>period</b> (row).</li><li>Electrons on the outer shell = <b>valence electrons</b> = the column (groups 1, 2, 13 to 18 → 1 to 8). Helium has 2 but sits over the noble gases: its shell is full.</li><li>Same column = same number of valence electrons = similar behavior.</li></ul></details>';
       var B = stage.querySelector('#pgB');

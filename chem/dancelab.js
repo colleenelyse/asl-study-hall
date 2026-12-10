@@ -85,7 +85,7 @@
     id: 'dancelab', title: 'Dance Floor', icon: '💃', unit: [8], lab: true,
     blurb: 'Pair up, break up, cut in or swap partners? Watch the dancers and name the move. Then watch real reactions do the same moves (plus one that burns) and name the reaction type.',
     page: function (stage) {
-      stage.innerHTML = CSS + '<div class="card df"><div class="levelhead"><a class="back" href="#/unit/8">← Unit 8</a><h2>💃 Dance Floor</h2><span class="blurb">' + this.blurb + '</span></div>' +
+      stage.innerHTML = CSS + '<div class="card df"><div class="levelhead"><a class="back" href="#/unit/8">↩ Return to Unit 8</a><h2>💃 Dance Floor</h2><span class="blurb">' + this.blurb + '</span></div>' +
         '<div class="chips" id="dfM"><button class="chipbtn" data-m="fam">💃 Dancers</button><button class="chipbtn" data-m="real">⚗️ Real reactions</button><span class="streak" id="dfS"></span></div><div id="dfB"></div></div>' +
         '<details class="card help"><summary>Cheat sheet: the five reaction types</summary><ul>' + Object.keys(TYPES).map(function (k) { var T = TYPES[k]; return '<li><b>' + T.real + '</b> (' + T.fam.replace(/^\S+ /, '') + '): ' + T.pat + '. ' + T.clue[0].toUpperCase() + T.clue.slice(1) + '.</li>'; }).join('') + '</ul></details>';
       var B = stage.querySelector('#dfB');

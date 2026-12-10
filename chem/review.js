@@ -92,7 +92,7 @@
     };
     R.mapPage = function (stage) {
       var all = R.list(), cnt = { new: 0, red: 0, yellow: 0, green: 0 }; all.forEach(function (s) { cnt[R.level(s[1])]++; });
-      var h = CSS + '<div class="card"><div class="levelhead"><a class="back" href="#/">← All units</a><h2>' + cfg.icon + ' ' + cfg.title + '</h2><span class="blurb">' + all.length + ' skills from Units ' + cfg.units[0] + '–' + cfg.units[cfg.units.length - 1] + '. Every problem you finish, here or anywhere on the site, colors in your map, so you can see what to study next.' + (C.track() === 'prep' ? ' (Chem Prep: the ⚡ Accel skills are hidden.)' : '') + '</span></div>' +
+      var h = CSS + '<div class="card"><div class="levelhead"><a class="back" href="#/">↩ All Units</a><h2>' + cfg.icon + ' ' + cfg.title + '</h2><span class="blurb">' + all.length + ' skills from Units ' + cfg.units[0] + '–' + cfg.units[cfg.units.length - 1] + '. Every problem you finish, here or anywhere on the site, colors in your map, so you can see what to study next.' + (C.track() === 'prep' ? ' (Chem Prep: the ⚡ Accel skills are hidden.)' : '') + '</span></div>' +
         '<div class="frbtns"><a class="btn primary" href="#/' + cfg.route + '/go/mix">' + cfg.icon + ' Mixed review</a>' + R.missedBtn() + '</div>' +
         '<div class="frleg">' + ['green', 'yellow', 'red', 'new'].map(function (l) { return '<span>' + DOT[l] + ' ' + COL[l][2] + ': <b>' + cnt[l] + '</b></span>'; }).join('') + '</div><div class="frmap">';
       cfg.units.forEach(function (u) {
@@ -134,7 +134,7 @@
         onStars: function (s) { lastStars = s; }
       };
       C.activity(stage, a, 'go');
-      var b = stage.querySelector('.back'); if (b) { b.href = u ? '#/unit/' + u : '#/' + cfg.route; b.textContent = u ? '← Unit ' + u : '← My progress map'; }
+      var b = stage.querySelector('.back'); if (b) { b.href = u ? '#/unit/' + u : '#/' + cfg.route; b.textContent = u ? '↩ Return to Unit ' + u : '↩ My progress map'; }
     };
     R.page = function (stage, parts) {
       if (parts[1] === 'go') return R.practice(stage, parts[2] === 'missed' ? 'missed' : 'mix', null, parts[3] ? parseInt(parts[3], 10) : null);
@@ -159,6 +159,19 @@
     cands.sort(function (x, y) { return RANK[R.level(x[1])] - RANK[R.level(y[1])]; });
     var s = cands[0]; if (!s) return null;
     return { id: s[1], name: s[2], lvl: R.level(s[1]), href: '#/' + R.cfg.route + '/skill/' + s[1] };
+  };
+  /* the status label on a unit page card (audit 6): Not started, In progress, Needs practice, Mastered.
+     Practice activities use their map skills; labs count as started once opened; flashcards once a card is known. */
+  C.actStatus = function (id, u) {
+    var A = C.A || {}, x = A[id]; if (!x || id === 'ptable') return null;
+    if (x.lab) return C.labOpened && C.labOpened(id) ? ['prog', 'In progress'] : ['new', 'Not started'];
+    if (id === 'elcards' || id === 'labcards') return C.knownCount('aslcool-chem-' + id) ? ['prog', 'In progress'] : ['new', 'Not started'];
+    var tried = id === 'balance' ? C.count('bal:').n : C.tallyOf(id)[0];
+    var R = forUnit(u), sk = R.list(u).filter(function (s) { return C['ACT_' + s[3]] === x; }), lv = sk.map(function (s) { return R.level(s[1]); });
+    if (!tried && lv.every(function (l) { return l === 'new'; })) return ['new', 'Not started'];
+    if (lv.indexOf('red') >= 0 || lv.indexOf('yellow') >= 0) return ['need', 'Needs practice'];
+    if (lv.length && lv.every(function (l) { return l === 'green'; })) return ['mast', 'Mastered'];
+    return ['prog', 'In progress'];
   };
   /* home page: the skills that need practice most, across the whole course (red first, then yellow) */
   C.weakSkills = function () {

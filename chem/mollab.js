@@ -95,7 +95,7 @@
     blurb: 'Pick a center atom and drag atoms onto its single electrons to share them. Watch the 3D shape grow, then find out if your molecule is polar.',
     page: function (stage) {
       cancelAnimationFrame(raf); att = [null, null, null, null]; layout(); dragging = null;
-      stage.innerHTML = CSS + '<div class="card"><div class="levelhead"><a class="back" href="#/unit/6">← Unit 6</a><h2>🔗 Molecule Builder</h2><span class="blurb">' + this.blurb + '</span></div>' +
+      stage.innerHTML = CSS + '<div class="card"><div class="levelhead"><a class="back" href="#/unit/6">↩ Return to Unit 6</a><h2>🔗 Molecule Builder</h2><span class="blurb">' + this.blurb + '</span></div>' +
         '<div class="chips" id="mlC">' + Object.keys(CEN).map(function (k) { return '<button class="chipbtn" data-v="' + k + '">' + k + ' · ' + CEN[k][1] + ' (' + CEN[k][0] + ' valence)</button>'; }).join('') + '</div>' +
         '<div class="mlab" style="margin-top:10px"><div><div id="mlFlat"></div><div class="mcount" id="mlCount"></div><div class="mtray" id="mlTray">' + Object.keys(OUT).map(function (k) { return '<button data-s="' + k + '" aria-label="' + OUT[k] + '">' + k + '<small>' + (k === 'H' ? '1 e⁻' : '7 e⁻') + '</small></button>'; }).join('') + '</div><div class="mcount">Drag an atom onto a blue electron (or tap it). Tap an attached atom to take it off.</div></div>' +
         '<div><div id="ml3d"></div><div class="mcount">drag the model to turn it</div></div></div><div class="mres" id="mlRes" aria-live="polite"></div><div class="actions left"><button class="btn small" id="mlClr">↺ Clear</button></div></div>' +

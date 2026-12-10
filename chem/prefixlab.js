@@ -62,7 +62,7 @@
     id: 'prefixlab', title: 'Prefix Builder', icon: '🍕', unit: [6], lab: true,
     blurb: 'A pizza place names every order with the same prefix rules chemists use: “dipepperoni tetrolive.” Build orders from their names, name orders yourself, then do it with real molecules.',
     page: function (stage) {
-      stage.innerHTML = CSS + '<div class="card px"><div class="levelhead"><a class="back" href="#/unit/6">← Unit 6</a><h2>🍕 Prefix Builder</h2><span class="blurb">' + this.blurb + '</span></div>' +
+      stage.innerHTML = CSS + '<div class="card px"><div class="levelhead"><a class="back" href="#/unit/6">↩ Return to Unit 6</a><h2>🍕 Prefix Builder</h2><span class="blurb">' + this.blurb + '</span></div>' +
         '<div class="chips" id="pxM"><button class="chipbtn" data-m="fam">🍕 Pizza code</button><button class="chipbtn" data-m="real">⚛️ Real molecules</button><span class="streak" id="pxS"></span></div><div id="pxB"></div></div>' +
         '<details class="card help"><summary>Cheat sheet: covalent prefixes</summary><ul><li>mono 1 · di 2 · tri 3 · tetra 4 · penta 5 · hexa 6 · hepta 7 · octa 8 · nona 9 · deca 10</li><li><b>First</b> element: a prefix only if there is more than one. Never mono.</li><li><b>Second</b> element: always a prefix (even mono), and it ends in <b>-ide</b>.</li><li>Drop the a or o of the prefix before “oxide”: monoxide, tetroxide, pentoxide. (But dioxide and trioxide keep their i.)</li></ul></details>';
       var B = stage.querySelector('#pxB');
@@ -97,7 +97,7 @@
         var it = P.two;
         B.innerHTML = '<div class="qbox"><b>Step 2: Name it.</b> ' + (fam() ? 'Here’s an order. Tap a prefix for each topping.' : 'Here’s <b>' + C.fmt(it.A + (it.n1 > 1 ? it.n1 : '') + it.B + (it.n2 > 1 ? it.n2 : '')) + '</b>. Tap a prefix for each element.') + '</div>' +
           '<div class="grid2"><div>' + pic(it, it.n1, it.n2) + '</div><div><div class="lab">First (' + (fam() ? it.a : it.a) + ')</div><div class="chips2" id="pxP1"></div><div class="lab">Second (' + (fam() ? it.b : it.b) + ')</div><div class="chips2" id="pxP2"></div>' +
-          '<div class="live" id="pxL2">…</div><div class="actions" style="justify-content:center"><button class="btn primary" id="pxGo">Check</button><button class="btn showhow" id="pxH2"><span class="q">?</span> Show me how</button></div><div class="sfb" id="pxF2"></div></div></div><div id="pxQ"></div>';
+          '<div class="live" id="pxL2">…</div><div class="actions" style="justify-content:center"><button class="btn primary" id="pxGo">Check Answer</button><button class="btn showhow" id="pxH2"><span class="q">?</span> Show me how</button></div><div class="sfb" id="pxF2"></div></div></div><div id="pxQ"></div>';
         var o1 = ['(none)'].concat(PRE.slice(1, 6)), o2 = PRE.slice(1, 11);
         function chips(id, list, key) {
           var el = B.querySelector(id); el.innerHTML = list.map(function (p) { return '<button data-p="' + p + '">' + p + '</button>'; }).join('');

@@ -58,7 +58,7 @@
     blurb: 'Pick a mystery block, heat it in boiling water, drag it into the foam cup, and watch the temperatures meet. Then figure out which metal it is.',
     page: function (stage) {
       cancelAnimationFrame(raf); newBlocks(); pick = 0; phase = 'ready'; hist = []; bx = BATH[0]; by = BATH[1]; Tw0 = 18 + Math.floor(Math.random() * 7);
-      stage.innerHTML = CSS + '<div class="card cbench"><div class="levelhead"><a class="back" href="#/unit/2">← Unit 2</a><h2>🧫 Calorimeter Lab Bench</h2><span class="blurb">' + this.blurb + '</span></div>' +
+      stage.innerHTML = CSS + '<div class="card cbench"><div class="levelhead"><a class="back" href="#/unit/2">↩ Return to Unit 2</a><h2>🧫 Calorimeter Lab Bench</h2><span class="blurb">' + this.blurb + '</span></div>' +
         '<div class="cset"><div><b>Mystery block</b><div class="cblocks chips" id="cbB">' + 'ABCD'.split('').map(function (l, i) { return '<button class="chipbtn' + (i === pick ? ' on' : '') + '" data-v="' + i + '">Block ' + l + '</button>'; }).join('') + '</div></div>' +
         '<div><label for="cbM">Block mass <span id="cbMl"></span></label><input type="range" id="cbM" min="50" max="250" step="10"></div>' +
         '<div><label for="cbW">Water in the cup <span id="cbWl"></span></label><input type="range" id="cbW" min="50" max="200" step="10"></div>' +

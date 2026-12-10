@@ -152,7 +152,7 @@
         '<div class="formula" data-i="' + i + '" tabindex="0" role="button" title="Why can’t I change this?">' + C.fmt(c.f) + (o.states && o.states[i] ? '<span class="state">' + o.states[i] + '</span>' : '') + '</div>' +
         '<div class="mols" data-m="' + i + '"></div><div class="count-label" data-l="' + i + '"></div></div>';
     });
-    h += '</div><div class="actions">' + (o.how ? '<button class="btn showhow" data-a="how"><span class="q">?</span> Show me how</button>' : '') + '<button class="btn primary" data-a="check">Check</button><button class="btn" data-a="hint">Hint</button>' +
+    h += '</div><div class="actions">' + (o.how ? '<button class="btn showhow" data-a="how"><span class="q">?</span> Show me how</button>' : '') + '<button class="btn primary" data-a="check">Check Answer</button><button class="btn" data-a="hint">Show Hint</button>' +
       '<button class="btn" data-a="show" hidden>Show answer</button><button class="btn" data-a="reset">Start over</button>' +
       '<button class="btn good" data-a="next" hidden>' + (o.next || 'Next →') + '</button></div><div class="msg"></div>' +
       '<div class="tally"><h3>Atom Counter</h3><div class="sub">Atoms = big number × small number. A row turns green when both sides match.</div>' +
@@ -221,7 +221,7 @@
     }
     function hint() {
       var st = status(), ans = P.answer;
-      if (!st.bad.length) { msg(st.g > 1 ? 'Hint: all the atoms match. Now divide every number by ' + st.g + ' to get the smallest numbers.' : 'Everything matches. Press <b>Check</b>!', 'info'); return; }
+      if (!st.bad.length) { msg(st.g > 1 ? 'Hint: all the atoms match. Now divide every number by ' + st.g + ' to get the smallest numbers.' : 'Everything matches. Press <b>Check Answer</b>!', 'info'); return; }
       hints++;
       var appear = {}; P.els.forEach(function (e) { appear[e] = P.comps.filter(function (c) { return c.atoms[e]; }).length; });
       var pick = st.bad.slice().sort(function (a, b) { function s(e) { return appear[e] + (e === 'H' ? 2 : 0) + (e === 'O' ? 3 : 0); } return s(a) - s(b); })[0];
@@ -271,7 +271,7 @@
   C.pageBalance = function (stage, lvId, pz) {
     var lv = C.BAL_LEVELS.filter(function (l) { return l.id === lvId; })[0];
     if (!lv) {      /* the level list */
-      stage.innerHTML = '<div class="card"><a class="back" href="#/unit/8">← Unit 8</a><h2>⚖️ Balance It!</h2><p class="lead">Atoms are never made or destroyed in a reaction. Make the same atoms show up on both sides by changing <b>only the big numbers in front</b>.</p>' +
+      stage.innerHTML = '<div class="card"><a class="back" href="#/unit/8">↩ Return to Unit 8</a><h2>⚖️ Balance It!</h2><p class="lead">Atoms are never made or destroyed in a reaction. Make the same atoms show up on both sides by changing <b>only the big numbers in front</b>.</p>' +
         '<div class="grid">' + C.BAL_LEVELS.map(function (l) {
           var t = 0, done = 0; l.eqs.forEach(function (e) { var s = C.stars(C.balId(l.id, e)); if (s !== null) { done++; t += s; } });
           return '<a class="tile" href="#/balance/' + l.id + '"><span class="ticon">' + l.icon + '</span><b>' + l.name + '</b><span class="tsub">' + esc(l.blurb) + '</span><span class="tprog">' + done + ' of ' + l.eqs.length + ' done · ★ ' + t + '</span></a>';
@@ -310,6 +310,6 @@
       '<li>Start with an element that is in only one substance on each side. Save H and O for last.</li>' +
       '<li>Count with <b>big number × small number</b>. 3 H<sub>2</sub>O has 3 × 2 = 6 H atoms and 3 × 1 = 3 O atoms.</li>' +
       '<li>Keep groups like SO<sub>4</sub> together when they show up on both sides. Count them as one piece.</li>' +
-      '<li>When every row is green, use the smallest whole numbers, then press <b>Check</b>.</li></ol></details>';
+      '<li>When every row is green, use the smallest whole numbers, then press <b>Check Answer</b>.</li></ol></details>';
   }
 })();

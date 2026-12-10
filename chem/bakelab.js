@@ -30,7 +30,7 @@
     id: 'bakelab', title: 'Cookie Bakery', icon: '🍪', unit: [10], lab: true,
     blurb: 'The recipe says 36 cookies. You only got 29. Where did they go? Watch it happen, then find the percent yield. Then do it in the lab.',
     page: function (stage) {
-      stage.innerHTML = CSS + '<div class="card bk" id="bkC"><div class="levelhead"><a class="back" href="#/unit/10">← Unit 10</a><h2>🍪 Cookie Bakery</h2><span class="blurb">' + this.blurb + '</span></div>' +
+      stage.innerHTML = CSS + '<div class="card bk" id="bkC"><div class="levelhead"><a class="back" href="#/unit/10">↩ Return to Unit 10</a><h2>🍪 Cookie Bakery</h2><span class="blurb">' + this.blurb + '</span></div>' +
         '<div class="chips" id="bkM"><button class="chipbtn" data-m="bake">🍪 Bakery</button><button class="chipbtn" data-m="lab">⚗️ In the lab</button><span class="streak" id="bkS"></span></div><div id="bkB"></div></div>' +
         '<details class="card help"><summary>Cheat sheet: percent yield</summary><ul><li><b>Theoretical yield</b>: what the math (the recipe) says you should get if nothing goes wrong.</li><li><b>Actual yield</b>: what you really got.</li><li><b>Percent yield = actual ÷ theoretical × 100</b>. Actual goes on top.</li><li>Under 100% is normal: the reaction doesn’t finish, product sticks to the glassware, some spills, side reactions.</li><li><b>Over 100%</b> means a mistake: usually the product is still wet or has something else mixed in.</li></ul></details>';
       var card = stage.querySelector('#bkC'), B = stage.querySelector('#bkB');
