@@ -3,7 +3,7 @@
    Pictures: the saved copy first, saved the first time they are seen. Progress stays in localStorage (not touched here).
    Change VER to replace everything.
    2026-12-10 speed: the Spanish files are saved only once someone uses Spanish; pictures come as smaller WebP copies (worker.js picks foo.png.webp). */
-const VER = 'permit-22', SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'anim.js','app.js','course.js','diagrams.js','drills.js','drills2.js','drills3.js','solo.js','mirror.js','range.js','signs.js','wheel.js', '/kit/kit.css', '/kit/kit.js'];   // 2026-12-10: the shared student kit lives at /kit/
+const VER = 'permit-23', SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'anim.js','app.js','course.js','diagrams.js','drills.js','drills2.js','drills3.js','solo.js','mirror.js','range.js','signs.js','wheel.js', '/kit/kit.css', '/kit/kit.js'];   // 2026-12-10: the shared student kit lives at /kit/
 self.addEventListener('install', e => { e.waitUntil(caches.open(VER).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('permit-') && k !== VER).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {

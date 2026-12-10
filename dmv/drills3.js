@@ -759,5 +759,70 @@
     round();
   }
 
-  window.DRILLS3 = { turns: function (m) { css(); turns(m); }, reverse: function (m) { css(); reverse(m); }, moves: function (m) { css(); moves(m); }, parallel: function (m) { css(); parallel(m); }, bus: function (m) { css(); bus(m); }, truck: function (m) { css(); truck(m); }, next: function (m) { css(); next(m); }, car: function (m) { css(); carCheck(m); }, buy: function (m) { css(); buy(m); }, visit: function (m) { css(); visit(m); }, tonight: function (m) { css(); tonight(m); }, pulled: function (m) { css(); pulled(m); }, mistake: function (m) { css(); spotMistake(m); }, detective: function (m) { css(); detective(m); }, moments: MOMENTS, pairs: PAIRS };
+  // ===================== 🎛️ Car Control (2026-12-10, Colleen's batch 32 pictures in anim/control) =====================
+  // Not in the handbook: steering and pedal technique from NHTSA's steering guidance and usual driver-ed teaching (labeled on the page).
+  var CT = 'anim/control/';
+  var CSTEPS = [
+    [['hands-on-wheel'], 'Hands on the wheel', 'Hold the wheel with both hands on opposite sides, about where 9 and 3 are on a clock.'],
+    [['automatic-pedal-brake'], 'One foot for both pedals', 'In a car with an automatic transmission, use your right foot for both the gas and the brake. Rest your left foot on the floor.'],
+    [['push-pull-01-ready'], 'Push-pull steering: get ready', 'Start with your hands on opposite sides of the wheel. Each hand stays on its own side the whole time.'],
+    [['push-pull-02-push'], 'Push-pull: push up', 'To turn right, your left hand pushes the wheel up. Your right hand slides up to meet it.'],
+    [['push-pull-03-pull'], 'Push-pull: pull down', 'Your right hand pulls the wheel down. Your left hand slides back down. Repeat if you need more turn.'],
+    [['push-pull-04-return'], 'Push-pull: straighten out', 'To straighten, do the same moves the other way. Keep both hands on the wheel. For a left turn, everything is the other way around.'],
+    [['hand-over-hand-01-ready'], 'Hand-over-hand: for sharp, slow turns', 'Hand-over-hand steering is for sharp turns at low speed, like parking.'],
+    [['hand-over-hand-02-push'], 'Hand-over-hand: push', 'To turn right, your left hand pushes the wheel up while your right hand lets go.'],
+    [['hand-over-hand-03-cross'], 'Hand-over-hand: reach across', 'Your right hand reaches across and grabs the wheel near the top on the left side.'],
+    [['hand-over-hand-04-pull'], 'Hand-over-hand: pull around', 'Your right hand pulls the wheel around. Your left hand lets go and gets ready to grab again.'],
+    [['return-to-center'], 'Bring the wheel back to center', 'As the car straightens out, guide the wheel back with your hands. Don’t let it spin back on its own.'],
+    [['smooth-acceleration-braking', 'abrupt-acceleration-braking'], 'Smooth, not sudden', 'Speed up and slow down gradually (first graph). Sudden changes (second graph) make the car harder to control.']];
+  var CQS = [
+    ['cone-corridor-drift-right', 'You are driving slowly between cones and drifting toward the cones on the right. What should you do?', ['Make a small steering change to the left, then straighten.', 'Turn the wheel hard to the left.', 'Speed up and keep going.'], 'Small, smooth steering changes keep the car under control. If you are not sure there is room, stop.'],
+    ['cone-corridor-drift-left', 'You are drifting toward the cones on the left. What should you do?', ['Make a small steering change to the right, then straighten.', 'Turn the wheel hard to the right.', 'Close your eyes and hope.'], 'Small, smooth steering changes keep the car under control. If you are not sure there is room, stop.'],
+    ['stop-past-target', 'The driver was told to stop at the line. Did they?', ['No. The front bumper went past the line.', 'Yes. The hood is close enough.', 'Yes. The line is only a guide.'], 'Judge where your front bumper is, not your hood. Stop before the line.'],
+    ['stop-before-target', 'Did the driver stop at the line the right way?', ['Yes. The front bumper stopped before the line.', 'No. The car should be past the line.', 'No. The back bumper must reach the line.'], 'Stopping with the front bumper just before the line is right.'],
+    ['passenger-clearance-tight', 'There is not much room on the right side of the car. You aren’t sure it fits. What should you do?', ['Stop, then move the car to get more room.', 'Keep going. It will probably fit.', 'Speed up to get past quickly.'], 'If you are not sure there is room, stop and fix your position. Taking your time is always OK.'],
+    ['abrupt-acceleration-braking', 'This graph shows a driver’s speed over time. What is wrong?', ['The driver speeds up and stops too suddenly.', 'The driver is going too slowly.', 'Nothing. Quick changes are best.'], 'Speed up and slow down gradually. Sudden changes make the car harder to control.'],
+    ['automatic-pedal-brake', 'In a car with an automatic transmission, which foot works the brake?', ['Your right foot', 'Your left foot', 'Either foot'], 'Use your right foot for both pedals. Keeping your left foot off the pedals means you won’t press both at once.'],
+    ['hand-over-hand-03-cross', 'When is hand-over-hand steering used?', ['For sharp turns at low speed, like parking', 'On the highway at high speed', 'Every time you change lanes'], 'Hand-over-hand is for sharp turns at low speed. For most turns, push-pull steering keeps both hands on the wheel.'],
+    ['return-to-center', 'After a turn, how should the wheel go back to straight?', ['Guide it back with your hands.', 'Let go and let it spin back.', 'Leave it turned.'], 'Guide the wheel back with your hands so the car straightens smoothly.']];
+  function control(main) {
+    var q = (location.hash.split('?')[1] || '').split('&')[0];
+    if (q === 'quiz') return ctlQuiz(main);
+    if (q === 'watch') return ctlWatch(main, 0);
+    main.innerHTML = '<div class="card dr3" id="kread"><div class="row"><h2 class="grow" style="margin:0 0 8px">🎛️ Car Control</h2>' + SPK + '</div>' +
+      '<p>Learn to hold the wheel, steer smoothly, and use the pedals. There is no timer. Try as often as you like.</p>' +
+      '<img src="' + CT + 'cone-corridor-driver-view.jpg" alt="The view from the driver’s seat of a lane marked by traffic cones." style="width:100%;max-height:40vh;object-fit:cover;border-radius:12px">' +
+      '<div class="row" style="margin-top:12px"><a class="btn main" href="#/control?watch">▶ Watch the Steps</a><a class="btn" href="#/control?quiz">🧩 Car Control Quiz</a><a class="btn" href="#/wheel">🚘 Behind the Wheel</a><a class="btn" href="#/">🏠 Course</a></div>' +
+      '<p class="small mute">These skills are not in the Rules of the Road handbook. They come from national driving safety guides (NHTSA) and the way most driving teachers show them. Follow your driving teacher.</p></div>';
+  }
+  function ctlWatch(main, n) {
+    var s = CSTEPS[n], N = CSTEPS.length;
+    main.innerHTML = '<div class="card dr3" id="kread"><div class="top"><span>🎛️ <span>Car Control</span> · <span>Step ' + (n + 1) + ' of ' + N + '</span></span>' + SPK + '</div>' +
+      '<div class="' + (s[0].length > 1 ? 'pair' : '') + '">' + s[0].map(function (p) { return '<img src="' + CT + p + '.jpg" alt="' + esc(s[1]) + '" style="width:100%;max-height:46vh;object-fit:contain;border-radius:12px">'; }).join('') + '</div>' +
+      '<h3 style="margin:10px 0 4px">' + esc(s[1]) + '</h3><p style="margin:0 0 6px">' + esc(s[2]) + '</p>' +
+      '<div class="row" style="margin-top:10px">' + (n ? '<button class="btn" id="cback"><span aria-hidden="true">⬅</span> Back</button>' : '<a class="btn" href="#/control"><span aria-hidden="true">⬅</span> Back</a>') + '<span class="grow"></span>' +
+      (n < N - 1 ? '<button class="btn main" id="cnext">Next <span aria-hidden="true">➜</span></button>' : '<a class="btn main" href="#/control?quiz">🧩 Car Control Quiz</a>') + '</div></div>';
+    if (main.querySelector('#cback')) main.querySelector('#cback').onclick = function () { ctlWatch(main, n - 1); };
+    if (main.querySelector('#cnext')) main.querySelector('#cnext').onclick = function () { ctlWatch(main, n + 1); };
+    window.scrollTo(0, 0);
+  }
+  function ctlQuiz(main) {
+    var deck = shuffle(CQS), i = 0, right = 0;
+    function round() {
+      if (i >= deck.length) { if (right === deck.length) did('control:perfect'); return score(main, '🎛️', right, deck.length, '🎉 Smooth and in control!', '#/control?quiz', ['#/control?watch', '▶ Watch the Steps']); }
+      var P = deck[i], order = shuffle([0, 1, 2]);
+      frame(main, '🧩 Car Control Quiz', i, deck.length);
+      main.querySelector('#dv').innerHTML = '<img src="' + CT + P[0] + '.jpg" alt="' + esc(P[1]) + '" style="width:100%;max-height:46vh;object-fit:contain;border-radius:12px">';
+      main.querySelector('#dq').innerHTML = '<p><b>' + esc(P[1]) + '</b></p><div class="opts">' + order.map(function (k) { return '<button class="opt" data-k="' + k + '"><span>' + esc(P[2][k]) + '</span></button>'; }).join('') + '</div><div id="dfb"></div>';
+      main.querySelectorAll('#dq .opt').forEach(function (b) { b.onclick = function () {
+        var ok = b.getAttribute('data-k') === '0'; if (ok) right++;
+        main.querySelectorAll('#dq .opt').forEach(function (x) { x.disabled = true; if (x.getAttribute('data-k') === '0') x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
+        fb(main, ok, '<b>' + (ok ? '✅ Right!' : '❌ The answer is: ' + esc(P[2][0])) + '</b><div>' + esc(P[3]) + '</div>');
+        nextBtn(main, i + 1 >= deck.length, function () { i++; round(); window.scrollTo(0, 0); });
+      }; });
+    }
+    round();
+  }
+
+  window.DRILLS3 = { control: function (m) { css(); control(m); }, turns: function (m) { css(); turns(m); }, reverse: function (m) { css(); reverse(m); }, moves: function (m) { css(); moves(m); }, parallel: function (m) { css(); parallel(m); }, bus: function (m) { css(); bus(m); }, truck: function (m) { css(); truck(m); }, next: function (m) { css(); next(m); }, car: function (m) { css(); carCheck(m); }, buy: function (m) { css(); buy(m); }, visit: function (m) { css(); visit(m); }, tonight: function (m) { css(); tonight(m); }, pulled: function (m) { css(); pulled(m); }, mistake: function (m) { css(); spotMistake(m); }, detective: function (m) { css(); detective(m); }, moments: MOMENTS, pairs: PAIRS };
 })();
