@@ -33,6 +33,7 @@ h2{font-size:36px;margin:6px 0 4px;text-align:center}
 .tiles.many .tile{flex-direction:row;justify-content:flex-start;text-align:left;min-height:58px;padding:8px 10px;gap:8px;border-width:2px}
 .tiles.many .tile .em{font-size:26px;margin:0}
 .tiles.many .tile b{font-size:17px;line-height:1.15}
+.tiles.many .tile small{display:none}
 .tiles.big{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
 .tile{background:var(--paper);border:3px solid var(--line);border-radius:18px;padding:18px 14px;text-align:center;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;transition:transform .1s,border-color .1s,background .1s;position:relative}
 .tile:active{transform:scale(.97)}
@@ -206,6 +207,7 @@ body.onwelcome main{pointer-events:none}body.onwelcome main .panel{pointer-event
 .covbtn{border:0;background:none;padding:0;cursor:pointer;align-self:start}.ttlbtn{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left}
 .ttlbtn:hover,.covbtn:hover .cover{filter:brightness(1.05);text-decoration:underline}
 .bkfacts{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px;font-size:18px}.bkfacts li span{display:inline-block;width:1.6em}
+.heretog.qkind{margin:0 0 12px}.qor{text-align:center;color:var(--mute);font-size:17px;font-weight:700;margin:10px 0 6px}
 </style>
 </head>
 <body>
@@ -284,7 +286,7 @@ function reset(){
     try{ navigator.sendBeacon('api/event', new Blob([JSON.stringify({campus:S.campus, started:1, searches:0})],{type:'text/plain'})); }catch(e){}
   }
   sendLog();
-  S={step:'welcome', mode:'quiz', campus:fixedCampus(), kind:'', genres:[], interests:[], feel:'', len:'', series:'', results:[], shown:0, chosen:null, page:[], likeBook:null, letter:'★', likeKind:'all', reader:'', wants:[], assign:'', lang:'', quick:'', not:{}, hereOnly:false};
+  S={step:'welcome', mode:'quiz', campus:fixedCampus(), kind:'', genres:[], interests:[], feel:'', len:'', series:'', results:[], shown:0, chosen:null, page:[], likeBook:null, letter:'★', likeKind:'all', reader:'', wants:[], assign:'', lang:'', quick:'', not:{}, hereOnly:false, qkind:''};
   LOG=null; stopSpeaking(); LANG=LANG0; document.body.classList.remove('big'); BIGPEND=0; closeBack();
 }
 var STEPS = ['campus','reader','assign','want','kind','genres','interests','feel','len','series'];
@@ -453,9 +455,15 @@ function draw(keep){
       SERIES.map(function(o){return tile(o,S.series===o.id,'data-one="series" data-v="'+o.id+'"');}).join('')+'</div>';
     setBar(backBtn());
   } else if(S.step==='quick'){
-    h=progress()+'<h2>'+T('What are you in the mood for?')+'</h2><p class="hint">'+T('One tap and we\'ll show you what\'s on the shelf.')+'</p><div class="tiles quick">'+
-      BF_QUICK.filter(function(q){ return DATA.books.some(function(b){ return q.test(b) && (q.es || langOK(b)); }); })
-        .map(function(q){return tile(q,S.quick===q.id,'data-quick="'+q.id+'"');}).join('')+'</div>';
+    // ⚡ One page (her ask 12/10): made-up or true at the top, then one tap on a genre (or a kind of book) shows what's on the shelf.
+    var qk=[['','🎲','Either'],['fiction','📖','Made up (fiction)'],['nonfiction','🌍','True (nonfiction)']];
+    var gs=(S.qkind==='fiction'?GENRE_SETS.fiction:S.qkind==='nonfiction'?GENRE_SETS.nonfiction:GENRE_SETS.fiction.concat(GENRE_SETS.nonfiction.filter(function(g){return GENRE_SETS.fiction.indexOf(g)<0;})))
+      .filter(function(g){ var q=quickFor('g'+g); return BF_GENRES[g] && q && DATA.books.some(function(b){ return quickOK(q,b); }); });
+    var fm=['quick','graphic','manga','verse','sports','spanish'].filter(function(id){ return !(id==='verse'&&gs.indexOf('verse')>-1) && !(id==='sports'&&gs.indexOf('sportsnf')>-1); }).map(function(id){ return quickFor(id); }).filter(function(q){ return q && DATA.books.some(function(b){ return quickOK(q,b); }); });
+    h='<h2>'+T('What are you in the mood for?')+'</h2><p class="hint">'+T('One tap and we\'ll show you what\'s on the shelf.')+'</p>'+
+      '<div class="heretog qkind" role="group" aria-label="'+T('Made up or true?')+'">'+qk.map(function(o){ return '<button class="btn'+(S.qkind===o[0]?' on':'')+'" data-qkind="'+(o[0]||'any')+'" aria-pressed="'+(S.qkind===o[0])+'"><span aria-hidden="true">'+o[1]+'</span> '+T(o[2])+'</button>'; }).join('')+'</div>'+
+      '<div class="tiles many">'+gs.map(function(g){ return tile(BF_GENRES[g],false,'data-quick="g'+g+'"'); }).join('')+'</div>'+
+      (fm.length?'<p class="qor">'+T('Or a kind of book:')+'</p><div class="tiles many">'+fm.map(function(q){ return tile(q,false,'data-quick="'+q.id+'"'); }).join('')+'</div>':'');
     setBar(backBtn());
   } else if(S.step==='peer'){
     h=drawPeer();
@@ -585,13 +593,24 @@ function similar(b, base){
   if(b.pick) sc+=0.05; if(DATA.loved[b.id]) sc+=0.03;      // tie-breakers only
   return {sc:sc, why:why};
 }
+// ⚡ Quick Find buttons: the BF_QUICK list (topic cards use these ids too) plus every genre as 'g'+id. S.qkind = made-up / true / either.
+function quickFor(id){
+  var q=BF_QUICK.filter(function(x){return x.id===id;})[0]; if(q) return q;
+  var g=/^g[a-z]+$/.test(id||'') && BF_GENRES[id.slice(1)];
+  return g ? {id:id, em:g.em, label:g.label, test:function(b){ return hasG(b,id.slice(1)); }} : null;
+}
+function quickOK(q,b){
+  if(!assignOK(b) || !q.test(b) || !(q.es || langOK(b))) return false;
+  if(S.qkind==='fiction' && b.nf) return false; if(S.qkind==='nonfiction' && !b.nf) return false;
+  return true;
+}
 function findBooks(){
   S.step='loading'; draw();
-  var like=S.mode==='like' && S.likeBook, quick=S.mode==='quick' && BF_QUICK.filter(function(q){return q.id===S.quick;})[0];
+  var like=S.mode==='like' && S.likeBook, quick=S.mode==='quick' && quickFor(S.quick);
   // Only books that FIT are considered: the kind of book (and class rules) always, plus at least one story type they picked
   // (or, for "books like this", something in common). We never pad the list with books that don't fit.
   var pool=like ? DATA.books.filter(function(b){ var r=similar(b,S.likeBook); return r && r.why.length; })
-    : quick ? DATA.books.filter(function(b){ return quick.test(b) && (quick.es || langOK(b)); })
+    : quick ? DATA.books.filter(function(b){ return quickOK(quick,b); })
     : DATA.books.filter(function(b){ return kindOK(b) && fitsGenres(b); });
   pool=pool.filter(notMine);
   var seed=String(Math.random());          // variety: equally good matches come up in a different order each search
@@ -952,6 +971,7 @@ document.addEventListener('click',function(e){
   else if(t.id==='qsay'){ sayScreen(); }
   else if(t.id==='wallPause'){ document.body.classList.toggle('still'); t.textContent=document.body.classList.contains('still')?T('▶ Move the covers'):T('⏸ Pause the covers'); }
   else if(d.cf){ cantFind(d.cf); }
+  else if(d.qkind){ S.qkind = d.qkind==='any' ? '' : d.qkind; draw(true); }
   else if(d.quick){ S.quick=d.quick; draw(true); setTimeout(findBooks,180); }
   else if(d.lang){ S.lang=d.lang; S.genres=[]; draw(true); }
   else if(d.act==='startLike'){ S.mode='like'; S.step=stepList()[0]; draw(); }
