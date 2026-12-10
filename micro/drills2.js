@@ -207,6 +207,67 @@
     },
     count: function (u) { return SH.filter(function (x) { return !u || x[0] === u; }).length; }
   };
-  MI.drillOrder = ['tap', 'which', 'crunch', 'shift', 'chain', 'match'];
+
+  /* ===================== Move the curve: drag D and/or S the way the event pushes them (FRQ drawing practice) ===================== */
+  function moveRender(el, it, done, opts) {
+    var lab = it.u === 5, test = opts && opts.test, off = { d: 0, s: 0 }, C = MI.C, P0;
+    el.innerHTML = '<div class="qtxt">' + esc(it.ev) + ' ' + MI.ui.sayBtn(it.ev) + '</div><p class="lead">Show it on the graph for the market for <b>' + esc(it.mk) + '</b>: drag the curve (or curves) that shift. If neither curve shifts, leave them alone.</p>' +
+      '<div class="gwrap mvg" style="touch-action:pan-y;cursor:grab"></div>' +
+      '<div class="mvbtn"><span><b style="color:' + C.d + '">Demand</b> <button class="chipbtn" data-m="d-">◀ Left</button><button class="chipbtn" data-m="d+">Right ▶</button></span><span><b style="color:' + C.s + '">Supply</b> <button class="chipbtn" data-m="s-">◀ Left</button><button class="chipbtn" data-m="s+">Right ▶</button></span><button class="chipbtn" data-m="0">↺ Put them back</button></div>' +
+      '<div class="actions"><button class="btn primary" id="mvchk">Check my graph</button></div><div class="fb"></div>';
+    var box = el.querySelector('.mvg'), p, locked = false;
+    function sgn(x) { return Math.abs(x) < 0.5 ? 0 : x > 0 ? 1 : -1; }
+    function draw() {
+      p = MI.Plot({ w: 420, h: 330 }); P0 = p;
+      p.axes(lab ? 'Wage' : 'Price', lab ? 'Workers' : 'Quantity');
+      var D = function (q) { return 10 - (q - off.d); }, S = function (q) { return 1 + 0.8 * (q - off.s); };
+      var md = sgn(off.d), ms = sgn(off.s);
+      if (md) p.fn(function (q) { return 10 - q; }, 0, 10, C.ax, 'D1', { dash: true, w: 1.6, labAt: 1 });
+      if (ms) p.fn(function (q) { return 1 + 0.8 * q; }, 0, 10, C.ax, 'S1', { dash: true, w: 1.6 });
+      p.fn(D, 0, 10, C.d, md ? 'D2' : 'D', { w: 4, labAt: 3, lx: 6 }); p.fn(S, 0, 10, C.s, ms ? 'S2' : 'S', { w: 4 });
+      var q1 = 9 / 1.8, q2 = (9 + off.d + 0.8 * off.s) / 1.8;   // where D2 meets S2
+      p.dot(q1, 10 - q1, md || ms ? 'E1' : 'E', md || ms ? C.ax : '#fff');
+      if (md || ms) { var p2 = D(q2); if (q2 > 0 && q2 < 10 && p2 > 0 && p2 < 10) p.dot(q2, p2, 'E2', '#ffe14d'); }
+      box.innerHTML = MI.svg(p.html(), p.W, p.H, 'The market for ' + it.mk);
+    }
+    function nudge(k, dx) { if (locked) return; off[k] = Math.max(-3, Math.min(3, off[k] + dx)); draw(); }
+    el.querySelectorAll('[data-m]').forEach(function (b) { b.onclick = function () { var m = b.dataset.m; if (m === '0') { if (!locked) { off = { d: 0, s: 0 }; draw(); } } else nudge(m[0], m[1] === '+' ? 2 : -2); }; });
+    var drag = null;
+    function toData(e) {
+      var r = box.querySelector('svg').getBoundingClientRect(), sx = (e.clientX - r.left) * P0.W / r.width, sy = (e.clientY - r.top) * P0.H / r.height;
+      var x0 = P0.X(0), x1 = P0.X(10), y0 = P0.Y(0), y1 = P0.Y(10);
+      return { q: (sx - x0) * 10 / (x1 - x0), p: (sy - y0) * 10 / (y1 - y0) };
+    }
+    box.addEventListener('pointerdown', function (e) {
+      if (locked) return; var pt = toData(e), dd = Math.abs(pt.p - (10 - (pt.q - off.d))), ds = Math.abs(pt.p - (1 + 0.8 * (pt.q - off.s)));
+      var k = Math.min(dd, ds) > 1.6 ? null : dd <= ds ? 'd' : 's'; if (!k) return;
+      drag = { k: k, q: pt.q, o: off[k] }; box.setPointerCapture(e.pointerId); box.style.cursor = 'grabbing'; e.preventDefault();
+    });
+    box.addEventListener('pointermove', function (e) { if (!drag) return; var pt = toData(e); off[drag.k] = Math.max(-3, Math.min(3, drag.o + pt.q - drag.q)); draw(); });
+    function up() { if (!drag) return; drag = null; box.style.cursor = 'grab'; }
+    box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+    draw();
+    el.querySelector('#mvchk').onclick = function () {
+      locked = true; this.remove(); el.querySelectorAll('[data-m]').forEach(function (b) { b.disabled = true; });
+      var md = sgn(off.d), ms = sgn(off.s), wd = it.d ? (it.d > 0 ? 1 : -1) : 0, ws = it.s ? (it.s > 0 ? 1 : -1) : 0, ok = md === wd && ms === ws;
+      var c = { t: (md || ms) ? [md ? 'Demand ' + (md > 0 ? 'right' : 'left') : '', ms ? 'Supply ' + (ms > 0 ? 'right' : 'left') : ''].filter(Boolean).join('; ') : 'No curve moved', ok: ok, why: '' };
+      if (test) { done(ok, c); return; }
+      var dir = function (k, w, m) { var n = k === 'd' ? 'Demand' : 'Supply'; return m === w ? '✅ ' + n + (w ? ' shifts ' + (w > 0 ? 'right' : 'left') + '.' : ' does not shift.') : '❌ ' + n + (w ? ' should shift ' + (w > 0 ? 'RIGHT' : 'LEFT') : ' should NOT shift') + (m ? ' (you moved it ' + (m > 0 ? 'right' : 'left') + ').' : ' (you left it in place).'); };
+      el.querySelector('.fb').innerHTML = '<div class="msg ' + (ok ? 'good' : 'bad') + '">' + (ok ? '✅ <b>Right!</b> ' : '❌ <b>Not quite.</b> ') + it.why + ' ' + MI.ui.sayBtn(it.why) +
+        '<div style="margin-top:8px">' + dir('d', wd, md) + '<br>' + dir('s', ws, ms) + '</div></div><div class="small" style="margin-top:10px">📊 The correct graph:</div><div class="gwrap small-g">' + shGraph(it) + '</div>';
+      done(ok, c);
+    };
+  }
+  MI.drill.move = {
+    name: 'Move the curve', icon: '✋', blurb: 'Read what happened, then drag demand or supply the right way on the graph.',
+    make: function (u, n) {
+      return shuffle(SH.filter(function (x) { return !u || x[0] === u; })).slice(0, n).map(function (x) {
+        var ans = !x[3] && !x[4] ? 'Neither curve shifts' : [x[3] ? 'Demand ' + (x[3] > 0 ? 'right' : 'left') : '', x[4] ? 'Supply ' + (x[4] > 0 ? 'right' : 'left') : ''].filter(Boolean).join('; ');
+        return { u: x[0], render: moveRender, ev: x[1], mk: x[2], d: x[3], s: x[4], why: x[7], q: esc(x[1]) + ' (market for ' + esc(x[2]) + ')', ch: [{ t: ans, ok: true, why: x[7] }] };
+      });
+    },
+    count: function (u) { return SH.filter(function (x) { return !u || x[0] === u; }).length; }
+  };
+  MI.drillOrder = ['tap', 'which', 'crunch', 'shift', 'move', 'chain', 'match'];
   if (MI.tryit && MI.tryit.drill) { MI.drill.predict = MI.tryit.drill; MI.drillOrder.push('predict'); }
 })();
