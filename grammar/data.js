@@ -111,6 +111,20 @@ GR.skills = [
         ['above', 'place', '“Above” tells where.'],
         ['next to', 'place', '“Next to” tells where.']
       ]},
+    { id: 'write', img: 'wr-transitions', type: 'write', noMix: true, icon: '⌨️', title: 'Type it yourself', desc: 'Join two sentences with a transition: you type it', prompt: 'Type one sentence that joins both, with the right transition and punctuation.', items: [
+      ['The test was hard.', 'Most of us passed.', 'contr'],
+      ['It snowed all night.', 'School was canceled.', 'cause'],
+      ['Our team has a great coach.', 'The players work hard.', 'add'],
+      ['Some animals sleep all winter.', 'Bears hibernate for months.', 'illus'],
+      ['Jada wanted to sleep in.', 'She got up early to walk the dog.', 'contr'],
+      ['Leo forgot his charger.', 'His phone died before lunch.', 'cause'],
+      ['We finished our homework.', 'We watched a movie.', 'time'],
+      ['The museum is free on Sundays.', 'It has a great gift shop.', 'add'],
+      ['My little brother loves bugs.', 'He keeps a jar of ladybugs on his desk.', 'illus'],
+      ['The pizza looked burned.', 'It tasted delicious.', 'contr'],
+      ['The bridge was closed.', 'We took a longer way home.', 'cause'],
+      ['Marcus cleaned his room.', 'He went outside to shoot hoops.', 'time']
+    ]},
     { id: 'punct', img: 'u-semi', type: 'mc', icon: '❗', title: 'Punctuate it', desc: 'Semicolons and commas with transitional adverbs', prompt: 'Which sentence is punctuated correctly?', items: [
       ['Which is punctuated correctly?', 'She studied all week; therefore, she passed.', 'Two complete sentences joined by “therefore”: <b>semicolon before, comma after</b>.', [['She studied all week, therefore she passed.', 'A comma can’t join two complete sentences (comma splice), and “therefore” needs a comma after it.'], ['She studied all week; therefore she passed.', 'The semicolon is right, but there needs to be a comma after “therefore.”']]],
       ['Which is punctuated correctly?', 'The bus was late. However, we still made it.', 'A transition starting a sentence gets a <b>comma after it</b>.', [['The bus was late. However we still made it.', 'You need a comma after “However.”'], ['The bus was late, however, we still made it.', 'This joins two complete sentences with only commas (comma splice). Use a period or a semicolon before “however.”']]],

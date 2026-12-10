@@ -85,12 +85,12 @@
   }
 
   /* ---------- building questions ---------- */
-  var ROUND = { mc: 12, sort: 12, tap: 12, clause: 8, stype: 12, gaps: 10 };
+  var ROUND = { write: 6, mc: 12, sort: 12, tap: 12, clause: 8, stype: 12, gaps: 10 };
   function q(s, a, item) { return { skill: s, act: a, item: item }; }
   function actQuestions(s, a, n) { return shuffle(a.items).slice(0, n || ROUND[a.type] || 12).map(function (it) { return q(s, a, it); }); }
   function mixQuestions(skills, n) {
     var pool = [];
-    skills.forEach(function (s) { s.acts.forEach(function (a) { shuffle(a.items).slice(0, 4).forEach(function (it) { pool.push(q(s, a, it)); }); }); });
+    skills.forEach(function (s) { s.acts.forEach(function (a) { if (a.noMix) return; shuffle(a.items).slice(0, 4).forEach(function (it) { pool.push(q(s, a, it)); }); }); });
     pool = shuffle(pool);
     // spread the skills and activity types out
     var out = [], used = {};
@@ -517,7 +517,72 @@
   var TOOLPAGE = { proof: ['#proof', '🔍 Proofread it'], rw: ['#rw', '📖 Reading and writing words'], fig: ['#fig', '🎭 Figurative language'] };
   var PROOFSKILL = { id: 'proof', num: '', name: 'Proofread it', full: 'Proofread it', color: '#3ecf8e', icon: '🔍' };
   var PROOFACT = { id: 'proof', type: 'proof', icon: '🔍', title: 'Proofread it', prompt: 'This paragraph has 3 mistakes. Tap each mistake, then press Check.', items: PROOFQ };
-  var R = { proof: renderProof, order: renderOrder, mc: renderMC, sort: renderSort, stype: renderSType, tap: renderTap, clause: renderClause, gaps: renderGaps };
+  /* ---------- Type it yourself: join two sentences with a transition (2026-12-09) ---------- */
+  var WCAT = {
+    contr: ['Contrast', 'shows a surprise or an opposite', ['however', 'nevertheless', 'on the other hand', 'even so']],
+    cause: ['Cause & Effect', 'shows a result', ['therefore', 'as a result', 'consequently', 'thus']],
+    add: ['Addition', 'adds another point', ['also', 'in addition', 'furthermore', 'moreover']],
+    illus: ['Illustration', 'gives an example', ['for example', 'for instance']],
+    time: ['Time & Sequence', 'shows what happened next', ['afterward', 'later', 'next', 'then']]
+  };
+  function renderWrite(Q, box, done, ctl) {
+    var it = Q.item, A = it[0], B = it[1], cat = WCAT[it[2]];
+    var bank = shuffle(Object.keys(WCAT).reduce(function (l, k) { return l.concat(WCAT[k][2].slice(0, 2)); }, []));
+    var lowB = B.charAt(0).toLowerCase() + B.slice(1), ex = A.replace(/\.$/, '') + '; ' + cat[2][0] + ', ' + lowB, ex2 = A + ' ' + cat[2][0].charAt(0).toUpperCase() + cat[2][0].slice(1) + ', ' + lowB;
+    box.innerHTML = '<div class="wpair"><p>1️⃣ ' + esc(A) + '</p><p>2️⃣ ' + esc(B) + '</p></div>' + sayBtn(A + ' ' + B + '. Join them with a ' + cat[0] + ' transition.', 'Read it') +
+      '<div class="qq">Join them into one sentence with a <b>' + cat[0] + '</b> transition (it ' + cat[1] + ').</div>' +
+      '<div class="wbank">' + bank.map(function (w) { return '<button class="chipbtn wchip" type="button">' + w + '</button>'; }).join('') + '</div>' +
+      '<textarea id="wbox" class="wbox" rows="3" spellcheck="false" autocapitalize="off" placeholder="Type the whole sentence here"></textarea>' +
+      '<div class="actions"><button class="btn primary" id="wchk">Check</button></div>';
+    var ta = box.querySelector('#wbox');
+    box.querySelectorAll('.wchip').forEach(function (c) {
+      c.onclick = function () { var s = ta.selectionStart || ta.value.length, v = ta.value; ta.value = v.slice(0, s) + c.textContent + v.slice(ta.selectionEnd || s); ta.focus(); ta.selectionStart = ta.selectionEnd = s + c.textContent.length; };
+    });
+    ta.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); box.querySelector('#wchk').click(); } };
+    function norm(x) { return String(x).replace(/[‘’]/g, '’').replace(/'/g, '’').replace(/[“”"]/g, '"').replace(/\s+/g, ' ').replace(/\s+([,;.!?])/g, '$1').trim(); }
+    function judge(u) {
+      var a = norm(A).replace(/\.$/, ''), b = norm(B).replace(/[.!?]$/, '');
+      if (!u) return { k: 'empty', m: 'Type the whole sentence: the first sentence, a transition, then the second sentence.' };
+      if (u.toLowerCase().indexOf(a.toLowerCase()) !== 0) return { k: 'words', m: 'Start with the first sentence, word for word: “' + esc(a) + '”.' };
+      var r = u.slice(a.length), j = r.charAt(0);
+      r = r.slice(1).trim();
+      if (j !== ';' && j !== '.' && j !== ',') { r = (j + r).trim(); j = ''; }
+      var all = [], found = null, fcat = null;
+      Object.keys(WCAT).forEach(function (k) { WCAT[k][2].forEach(function (w) { all.push([w, k]); }); });
+      all.sort(function (x, y) { return y[0].length - x[0].length; });
+      all.forEach(function (x) { if (!found && r.toLowerCase().indexOf(x[0]) === 0 && !/[a-z]/i.test(r.charAt(x[0].length))) { found = r.slice(0, x[0].length); fcat = x[1]; } });
+      if (!found) return { k: 'none', m: 'After the first sentence, add a <b>' + cat[0] + '</b> transition from the word bank (like “' + cat[2][0] + '”).' };
+      if (fcat !== it[2]) return { k: 'meaning', m: '“' + esc(found) + '” is a <b>' + WCAT[fcat][0] + '</b> transition: it ' + WCAT[fcat][1] + '. These two sentences need one that ' + cat[1] + '.' };
+      if (j === ',') return { k: 'splice', m: 'A comma can’t join two complete sentences (comma splice). Put a <b>semicolon</b> before “' + esc(found.toLowerCase()) + '” or end the first sentence with a period.' };
+      if (j === '') return { k: 'fused', m: 'The two sentences run together. Put a <b>semicolon</b> (or a period) before “' + esc(found.toLowerCase()) + '.”' };
+      var cap = found.charAt(0) !== found.charAt(0).toLowerCase();
+      if (j === ';' && cap) return { k: 'case', m: 'After a semicolon, keep going in lowercase: “; ' + esc(found.toLowerCase()) + ',”.' };
+      if (j === '.' && !cap) return { k: 'case', m: 'After a period, a new sentence starts with a capital: “. ' + esc(found.charAt(0).toUpperCase() + found.slice(1)) + ',”.' };
+      var rest = r.slice(found.length);
+      if (rest.charAt(0) !== ',') return { k: 'comma', m: 'Put a <b>comma right after</b> “' + esc(found) + '.”' };
+      rest = rest.slice(1).trim();
+      if (!/[.!?]$/.test(rest)) return { k: 'end', m: 'End the sentence with a period.' };
+      rest = rest.replace(/[.!?]$/, '');
+      if (rest !== b.charAt(0).toLowerCase() + b.slice(1)) {
+        if (rest.toLowerCase() === b.toLowerCase() && rest.charAt(0) !== rest.charAt(0).toLowerCase()) return { k: 'case', m: 'After the transition and its comma, the second part keeps going in lowercase: “' + esc(found) + ', ' + esc(lowB.split(' ')[0]) + '…”.' };
+        return { k: 'words', m: 'Keep the words of the second sentence the same: “' + esc(lowB.replace(/[.!?]$/, '')) + '”.' };
+      }
+      return { k: 'ok', t: found, j: j };
+    }
+    box.querySelector('#wchk').onclick = function () {
+      var u = norm(ta.value), v = judge(u);
+      if (v.k === 'empty') { ta.focus(); return; }
+      var good = '<div class="rightans">✅ Two ways to write it:<br><b>' + esc(ex) + '</b><br><b>' + esc(ex2) + '</b></div>';
+      if (v.k === 'ok') {
+        ta.disabled = true; box.querySelectorAll('.wchip,#wchk').forEach(function (b) { b.disabled = true; });
+        return done(true, (v.j === ';' ? 'Semicolon before the transition, comma after it.' : 'Period, then the transition starts the new sentence with a comma after it.') + ' “' + esc(v.t) + '” ' + cat[1] + '.', u, 'ok');
+      }
+      if (ctl.first) return ctl.retry(v.m);
+      ta.disabled = true; box.querySelectorAll('.wchip,#wchk').forEach(function (b) { b.disabled = true; });
+      done(false, v.m + good, ex, v.k);
+    };
+  }
+  var R = { write: renderWrite, proof: renderProof, order: renderOrder, mc: renderMC, sort: renderSort, stype: renderSType, tap: renderTap, clause: renderClause, gaps: renderGaps };
 
   function qLabel(Q) {
     var it = Q.item;
@@ -525,6 +590,7 @@
     if (Q.act.type === 'tap') return tapPlain(it[0]);
     if (Q.act.type === 'gaps') return it[0].replace(/\^/g, '');
     if (Q.act.type === 'order' || Q.act.type === 'proof') return it[0];
+    if (Q.act.type === 'write') return it[0] + ' + ' + it[1];
     if (Q.act.hl) return it[0].replace(/\[([^\]]+)\]/, '“$1”');
     if (Q.act.type === 'mc' && /^Which /.test(it[0])) return it[0] + ' (' + it[1] + ')';
     return it[0];
@@ -534,7 +600,7 @@
   function skelKind(s) { var low = String(s).toLowerCase(); if (low.indexOf(';') >= 0) return 'semi'; if (/\. [A-Z][a-z]+( [a-z]+)?,/.test(s)) return 'tstart'; for (var k = 0; k < SUBS.length; k++) if (low.indexOf(SUBS[k] + ' ') === 0) return 'dc'; for (k = 0; k < FANB.length; k++) if (low.indexOf(', ' + FANB[k] + ' ') > 0) return 'fan'; return 'ic'; }
   function simKey(act, item) {
     var aid = act.id, t = act.type;
-    if (t === 'sort') return item[1];
+    if (t === 'sort' || t === 'write') return item[t === 'write' ? 2 : 1];
     if (t === 'stype') return typeOf(item[1], item[2]);
     if (t === 'gaps') return (item[0].match(/\^/g) || []).length;
     if (t === 'clause') { var ic = (item.match(/IC:/g) || []).length, dc = (item.match(/DC:/g) || []).length; return typeOf(ic, dc); }
@@ -605,6 +671,7 @@
     else if (aid === 'read') t.unshift('lookback');
     else if (aid === 'clauses' || aid === 'conj') t.unshift('marker');
     else if (aid === 'kind') t.unshift('kinds');
+    else if (aid === 'write') t.unshift('semicomma', 'splice', 'tmeaning');
     else if (aid === 'runon') { var RT = { splice: 'splice', fused: 'fused', frag: 'fragment', ok: /^(Because|When|If|Although|Since|After|While|Until)\b/.test(item[0]) ? 'fragment' : 'splice' }; t = [RT[item[5].kind]]; }
     else if (aid === 'type') t.unshift(/phrase|ONE clause|two verbs|compound subject/i.test(item[3]) ? 'phrase' : 'clausecount');
     else if (aid === 'comma') { var c = skelKind(item[1]); t.unshift(c === 'fan' ? 'fanboys' : c === 'semi' ? 'splice' : 'dcfirst'); }
@@ -617,6 +684,7 @@
   }
   function trapHit(Q, pick) {      /* the trap this particular wrong answer fell into */
     var ts = trapsOf(Q.act, Q.item);
+    if (Q.act.id === 'write') return { splice: 'splice', fused: 'splice', meaning: 'tmeaning', comma: 'semicomma', 'case': 'semicomma' }[pick] || null;
     if (Q.act.id === 'runon') { var PT = { 'Comma splice': 'splice', 'Fused sentence': 'fused', 'Fragment': 'fragment' }; return Q.item[5].kind === 'ok' ? (PT[pick] || ts[0]) : ts[0]; }
     if (Q.act.type === 'mc' && pick) {
       var w = Q.item[3].filter(function (x) { return x[0] === pick; })[0];
@@ -641,7 +709,7 @@
   }
   function trapPool(id) {
     var pool = [];
-    GR.skills.forEach(function (s) { s.acts.forEach(function (a) { a.items.forEach(function (it) { if (trapsOf(a, it).indexOf(id) >= 0) pool.push({ skill: s, act: a, item: it }); }); }); });
+    GR.skills.forEach(function (s) { s.acts.forEach(function (a) { if (a.noMix) return; a.items.forEach(function (it) { if (trapsOf(a, it).indexOf(id) >= 0) pool.push({ skill: s, act: a, item: it }); }); }); });
     return pool;
   }
   function trapRow(id, compact) {
@@ -892,7 +960,7 @@
     var out = [], used = [];
     function addQ(x) { if (x && used.indexOf(x.item) < 0) { used.push(x.item); out.push(x); } }
     trickiest(3).forEach(function (id) { shuffle(trapPool(id)).slice(0, 2).forEach(addQ); });
-    var acts = []; GR.skills.forEach(function (s) { s.acts.forEach(function (a) { var b = best(s.id + ':' + a.id); acts.push({ s: s, a: a, b: b === undefined ? 50 : b, r: Math.random() }); }); });
+    var acts = []; GR.skills.forEach(function (s) { s.acts.forEach(function (a) { if (a.noMix) return; var b = best(s.id + ':' + a.id); acts.push({ s: s, a: a, b: b === undefined ? 50 : b, r: Math.random() }); }); });
     acts.sort(function (x, y) { return x.b - y.b || x.r - y.r; });
     for (var k = 0; out.length < 10 && k < 40; k++) { var A = acts[k % acts.length]; addQ(q(A.s, A.a, A.a.items[Math.floor(Math.random() * A.a.items.length)])); }
     out = shuffle(out).slice(0, 9);      /* plus one Proofread it paragraph */
@@ -996,7 +1064,7 @@
     apart: ['sg-break-it-apart', 'Break it apart', 'Split a long sentence into its parts (clauses), like splitting a word into prefix, root, and suffix.'],
     rule: ['sg-trust-the-rule', 'Trust the rule', 'Use the rule you learned, even if another answer “sounds” fine.']
   };
-  var STRATFOR = { 'trans:pick': ['both', 'meaning'], 'trans:types': ['meaning', 'clues'], 'trans:punct': ['rule', 'apart'], 'pron:find': ['clues', 'subject'], 'pron:agree': ['subject', 'slow'], 'pron:fix': ['subject', 'rule'], 'pron:read': ['clues', 'slow'],
+  var STRATFOR = { 'trans:write': ['rule', 'meaning'], 'trans:pick': ['both', 'meaning'], 'trans:types': ['meaning', 'clues'], 'trans:punct': ['rule', 'apart'], 'pron:find': ['clues', 'subject'], 'pron:agree': ['subject', 'slow'], 'pron:fix': ['subject', 'rule'], 'pron:read': ['clues', 'slow'],
     'sent:clauses': ['verb', 'clues'], 'sent:type': ['apart', 'verb'], 'sent:conj': ['clues', 'apart'], 'sent:comma': ['rule', 'apart'], 'sent:combine': ['meaning', 'both'], 'sent:runon': ['verb', 'apart'], 'sent:kind': ['rule', 'clues'],
     'appo:appfind': ['clues', 'meaning'], 'appo:appnoun': ['clues', 'subject'], 'appo:ess': ['meaning', 'rule'], 'appo:commas': ['aloud', 'rule'], 'appo:dashes': ['aloud', 'rule'],
     'pos:pos': ['meaning', 'elim'], 'punc:punc': ['aloud', 'clues'], 'mixups:mix': ['both', 'rule'], 'more:more': ['subject', 'slow'], 'rw:rw': ['clues', 'elim'], 'fig:fig': ['clues', 'elim'], 'rw:build': ['clues', 'apart'], 'proof:proof': ['slow', 'aloud'] };
