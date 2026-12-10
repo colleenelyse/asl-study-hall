@@ -58,7 +58,7 @@
       '<div class="card hero"><h2>English 3 Grammar Practice</h2><p class="lead">Skills 5–8: transitions, pronouns, sentence structure, appositives and dashes. Read the notes for a skill, then practice. Every wrong answer tells you why. Tap 🔊 to hear anything read aloud.</p>' +
       '<a class="review" href="#mix"><img class="rimg" src="img/test.svg" alt=""><span><b>Skills 5–8 Test Practice</b>20 mixed questions from all four skills' + (best('mix:all') !== undefined ? ' · best ' + best('mix:all') + '%' : '') + '</span></a>' +
       '<a class="testlink" href="#test">📝 <b>Practice test mode:</b> 20 questions, 5 per skill, no hints until the end, like a real test' + (best('testmode') !== undefined ? ' · best ' + best('testmode') + '%' : '') + ' →</a></div>' +
-      navRow() + trickCard() + '<div class="utiles">' + tiles + '</div>' + toolbox());
+      nextCard() + navRow() + trickCard() + '<div class="utiles">' + tiles + '</div>' + toolbox());
   }
 
   function trickCard() {
@@ -1199,6 +1199,26 @@
       document.getElementById('reset').onclick = function () { deck.forEach(function (k) { delete store.cards[k]; }); save(); cardsPage(only); };
     }
     next();
+  }
+
+  /* ---------- do this next: one clear suggestion on the home page (2026-12-09) ---------- */
+  function nextStep() {
+    var S = stats(), nb = Object.keys(bank()).length;
+    if (!S.rounds) return ['#s/' + GR.skills[0].id, 'nv-practice', 'Start with Skill 5', 'Read the “Learn it” notes for Skill 5, then try the first activity.'];
+    if (!dailyDone()) return ['#daily', 'nv-daily-practice', 'Do today’s daily practice', '10 quick questions' + (streak() ? ' · keep your ' + streak() + '-day streak going' : ' · start a streak') + '.'];
+    if (nb >= 5) return ['#review', 'nv-review', 'Review your mistakes', 'You have ' + nb + ' missed questions saved. Fix them before they become habits.'];
+    var all = []; GR.skills.forEach(function (s) { s.acts.forEach(function (a) { all.push({ s: s, a: a, v: best(s.id + ':' + a.id) }); }); });
+    var weak = all.filter(function (x) { return x.v !== undefined && x.v < 70; }).sort(function (x, y) { return x.v - y.v; })[0];
+    var fresh = all.filter(function (x) { return x.v === undefined; })[0];
+    var polish = all.filter(function (x) { return x.v !== undefined && x.v < MASTER; }).sort(function (x, y) { return x.v - y.v; })[0];
+    var low = weak || fresh || polish; if (low && low.v === undefined) low.v = -1;
+    if (low) return ['#a/' + low.s.id + '/' + low.a.id, 'nv-mastery', 'Practice “' + low.a.title + '” (Skill ' + low.s.num + ')', low.v < 0 ? 'You haven’t tried this one yet.' : 'Your best is ' + low.v + '%. Get it to 90% to master it.'];
+    if (!mastered('testmode')) return ['#test', 'nv-challenge', 'Take a practice test', 'You’ve mastered every activity. See how you do with no hints.'];
+    return ['#challenge', 'nv-challenge', 'Try a Challenge round', 'You’ve mastered everything. Keep it fresh with 15 hard questions.'];
+  }
+  function nextCard() {
+    var n = nextStep();
+    return '<a class="nextup-card" href="' + n[0] + '">' + ico(n[1], 'toolimg') + '<span><span class="small">▶ Do this next</span><b>' + esc(n[2]) + '</b><span class="small">' + esc(n[3]) + '</span></span><span class="go">Go →</span></a>';
   }
 
   /* ---------- check your own writing (Colleen's editing icons, 2026-12-09) ---------- */
