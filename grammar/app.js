@@ -85,7 +85,7 @@
   }
 
   /* ---------- building questions ---------- */
-  var ROUND = { write: 6, mc: 12, sort: 12, tap: 12, clause: 8, stype: 12, gaps: 10 };
+  var ROUND = { write: 6, wsub: 6, wapp: 6, mc: 12, sort: 12, tap: 12, clause: 8, stype: 12, gaps: 10 };
   function q(s, a, item) { return { skill: s, act: a, item: item }; }
   function actQuestions(s, a, n) { return shuffle(a.items).slice(0, n || ROUND[a.type] || 12).map(function (it) { return q(s, a, it); }); }
   function mixQuestions(skills, n) {
@@ -582,7 +582,73 @@
       done(false, v.m + good, ex, v.k);
     };
   }
-  var R = { write: renderWrite, proof: renderProof, order: renderOrder, mc: renderMC, sort: renderSort, stype: renderSType, tap: renderTap, clause: renderClause, gaps: renderGaps };
+  /* ---------- Type it yourself for Skill 7 (subordinating conjunctions) and Skill 8 (appositives), 2026-12-09 ---------- */
+  var CONJM = { because: 'gives a reason', since: 'gives a reason', although: 'shows contrast (a surprise)', 'even though': 'shows contrast (a surprise)', though: 'shows contrast (a surprise)', 'if': 'gives a condition', unless: 'means “except if”', when: 'shows time', whenever: 'shows time (every time)', before: 'shows what happens first', after: 'shows what happens later', until: 'shows time up to a moment', 'while': 'shows two things at the same time', once: 'shows time (as soon as)' };
+  var CONJS = Object.keys(CONJM).sort(function (x, y) { return y.length - x.length; });
+  function wnorm(x) { return String(x).replace(/[‘’']/g, '’').replace(/[“”"]/g, '"').replace(/\s+/g, ' ').replace(/\s+([,;.!?—])/g, '$1').replace(/—\s+/g, '—').trim(); }
+  function writeUI(box, top, bank, onCheck) {
+    box.innerHTML = top + (bank ? '<div class="wbank">' + bank.map(function (w) { return '<button class="chipbtn wchip" type="button">' + w + '</button>'; }).join('') + '</div>' : '') +
+      '<textarea id="wbox" class="wbox" rows="3" spellcheck="false" placeholder="Type the whole sentence here"></textarea><div class="actions"><button class="btn primary" id="wchk">Check</button></div>';
+    var ta = box.querySelector('#wbox');
+    box.querySelectorAll('.wchip').forEach(function (c) {
+      c.onclick = function () { var s = ta.selectionStart || ta.value.length, v = ta.value; ta.value = v.slice(0, s) + c.textContent + v.slice(ta.selectionEnd || s); ta.focus(); ta.selectionStart = ta.selectionEnd = s + c.textContent.length; };
+    });
+    ta.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); box.querySelector('#wchk').click(); } };
+    box.querySelector('#wchk').onclick = function () { if (!wnorm(ta.value)) { ta.focus(); return; } onCheck(wnorm(ta.value)); };
+    return function lock() { ta.disabled = true; box.querySelectorAll('.wchip,#wchk').forEach(function (b) { b.disabled = true; }); };
+  }
+  function lc1(x) { return x.charAt(0).toLowerCase() + x.slice(1); }
+  function uc1(x) { return x.charAt(0).toUpperCase() + x.slice(1); }
+  function renderWSub(Q, box, done, ctl) {
+    var it = Q.item, M = wnorm(it[0]).replace(/\.$/, ''), S = wnorm(it[1]).replace(/\.$/, ''), ok = it[2], want = CONJM[ok[0]];
+    var fl = it[3] || '', sl = fl.indexOf('S') >= 0 ? S : lc1(S), ml = fl.indexOf('M') >= 0 ? M : lc1(M);
+    var ex1 = M + ' ' + ok[0] + ' ' + sl + '.', ex2 = uc1(ok[0]) + ' ' + sl + ', ' + ml + '.';
+    var bank = shuffle(ok.slice(0, 1).concat(shuffle(CONJS.filter(function (c) { return CONJM[c] !== want; })).slice(0, 5)));
+    var lock = writeUI(box, '<div class="wpair"><p>1️⃣ ' + esc(it[0]) + '</p><p>2️⃣ ' + esc(it[1]) + '</p></div>' + sayBtn(it[0] + ' ' + it[1] + '. Join them with a word that ' + want + '.', 'Read it') +
+      '<div class="qq">Join them into one sentence. Turn sentence 2 into a <b>dependent clause</b> with a word that <b>' + want + '</b>. You can put it first or last.</div>', bank, function (u) {
+      var low = u.toLowerCase(), m = M.toLowerCase(), s = lc1(S).toLowerCase(), v = null;
+      if (!/[.!?]$/.test(u)) v = 'End the sentence with a period.';
+      var body = low.replace(/[.!?]$/, ''), c = null, dcFirst = false;
+      CONJS.forEach(function (x) { if (!c && body.indexOf(x) === 0 && /^[ ,]/.test(body.slice(x.length))) { c = x; dcFirst = true; } });
+      if (!v && dcFirst) {
+        var r = body.slice(c.length);
+        if (r.charAt(0) === ',') v = 'Never put a comma right after “' + c + '.”';
+        else if ((r = r.slice(1)).indexOf(s) !== 0) v = 'After “' + c + '” write sentence 2: “' + esc(sl) + '”.';
+        else { r = r.slice(s.length); if (r.charAt(0) !== ',') v = r.trim() === m ? 'The dependent clause comes first, so put a <b>comma after it</b> (after “' + esc(S.split(' ').pop()) + '”).' : 'Then write sentence 1: “' + esc(M) + '”.'; else if (r.slice(1).trim() !== m) v = 'After the comma, write sentence 1: “' + esc(M) + '”.'; }
+      } else if (!v) {
+        if (body.indexOf(m) !== 0) v = 'Start with sentence 1 (or start with the joining word): “' + esc(M) + '…”.';
+        else {
+          var r2 = body.slice(m.length), comma = /^,/.test(r2); r2 = r2.replace(/^,/, '').trim();
+          CONJS.forEach(function (x) { if (!c && r2.indexOf(x) === 0 && /^[ ,]/.test(r2.slice(x.length))) c = x; });
+          if (!c) v = 'Join them with a word that ' + want + ' (like “' + ok[0] + '”).';
+          else if (r2.slice(c.length + 1).replace(/^,\s*/, '') !== s) v = r2.slice(c.length).charAt(0) === ',' ? 'Never put a comma right after “' + c + '.”' : 'After “' + c + '” write sentence 2: “' + esc(sl) + '”.';
+          else if (ok.indexOf(c) >= 0 && comma && !/^(although|even though|though)$/.test(c)) v = 'The independent clause comes first, so you don’t need a comma before “' + c + '.”';
+        }
+      }
+      if (!v && c && ok.indexOf(c) < 0) v = '“' + c + '” ' + CONJM[c] + '. These sentences need a word that ' + want + '.';
+      if (!v && u.charAt(0) !== u.charAt(0).toUpperCase()) v = 'Start the sentence with a capital letter.';
+      if (!v) { lock(); return done(true, dcFirst ? 'Dependent clause first, so a comma after it.' : 'Independent clause first, so no comma.' + (/^(although|even though|though)$/.test(c) ? ' (A comma before “' + c + '” is OK too.)' : '') + ' “' + c + '” ' + CONJM[c] + '.', u, 'ok'); }
+      if (ctl.first) return ctl.retry(v);
+      lock(); done(false, v + '<div class="rightans">✅ Two ways to write it:<br><b>' + esc(ex1) + '</b><br><b>' + esc(ex2) + '</b></div>', ex1, 'wrong');
+    });
+  }
+  function renderWApp(Q, box, done, ctl) {
+    var it = Q.item, M = wnorm(it[0]), N = it[2], A = it[3], i = M.indexOf(N), after = M.slice(i + N.length);
+    var atEnd = /^[.!?]$/.test(after), ex = M.slice(0, i + N.length) + ', ' + A + (atEnd ? after : ',' + after), exD = M.slice(0, i + N.length) + '—' + A + (atEnd ? after : '—' + after.replace(/^\s+/, ''));
+    var lock = writeUI(box, '<div class="wpair"><p>1️⃣ ' + esc(it[0]) + '</p><p>2️⃣ ' + esc(it[1]) + '</p></div>' + sayBtn(it[0] + ' ' + it[1], 'Read it') +
+      '<div class="qq">Put the information from sentence 2 into sentence 1 as an <b>appositive</b> right after “' + esc(N) + '.”</div>', null, function (u) {
+      var v = null, strip = function (x) { return x.replace(/[,—]/g, '').replace(/\s+/g, ' ').trim().toLowerCase(); };
+      if (u === ex || u === exD) { lock(); return done(true, '“' + esc(A) + '” renames “' + esc(N) + '.” It’s extra information, so it gets ' + (atEnd ? 'a comma before it.' : 'commas on both sides.'), u, 'ok'); }
+      if (/\b(who|which|that) (is|was|are|were)\b/i.test(u)) v = 'That’s a “who is” clause. An appositive is just the renaming words: “' + esc(A) + '.”';
+      else if (/\b(is|was|are|were) (a|an|the|my|our|his|her|their)\b/i.test(u.slice(u.indexOf(N) + N.length, u.indexOf(N) + N.length + 20))) v = 'Leave out “is.” The appositive is just the renaming words: “' + esc(A) + '.”';
+      else if (strip(u) !== strip(ex)) v = 'Use sentence 1 with “' + esc(A) + '” added right after “' + esc(N) + '.”';
+      else if (!/[.!?]$/.test(u)) v = 'End the sentence with a period.';
+      else { var n = (u.match(/,/g) || []).length; v = n === 0 ? 'The appositive is extra information, so set it off with ' + (atEnd ? 'a comma before it.' : 'commas on <b>both sides</b>.') : atEnd ? 'Use one comma, right before the appositive.' : 'An appositive in the middle needs commas on <b>both sides</b>: one before “' + esc(A.split(' ')[0]) + '” and one after “' + esc(A.split(' ').pop()) + '.”'; }
+      if (ctl.first) return ctl.retry(v);
+      lock(); done(false, v + '<div class="rightans">✅ Right answer: <b>' + esc(ex) + '</b></div>', ex, 'wrong');
+    });
+  }
+  var R = { wsub: renderWSub, wapp: renderWApp, write: renderWrite, proof: renderProof, order: renderOrder, mc: renderMC, sort: renderSort, stype: renderSType, tap: renderTap, clause: renderClause, gaps: renderGaps };
 
   function qLabel(Q) {
     var it = Q.item;
@@ -590,7 +656,7 @@
     if (Q.act.type === 'tap') return tapPlain(it[0]);
     if (Q.act.type === 'gaps') return it[0].replace(/\^/g, '');
     if (Q.act.type === 'order' || Q.act.type === 'proof') return it[0];
-    if (Q.act.type === 'write') return it[0] + ' + ' + it[1];
+    if (Q.act.type === 'write' || Q.act.type === 'wsub' || Q.act.type === 'wapp') return it[0] + ' + ' + it[1];
     if (Q.act.hl) return it[0].replace(/\[([^\]]+)\]/, '“$1”');
     if (Q.act.type === 'mc' && /^Which /.test(it[0])) return it[0] + ' (' + it[1] + ')';
     return it[0];
@@ -601,6 +667,7 @@
   function simKey(act, item) {
     var aid = act.id, t = act.type;
     if (t === 'sort' || t === 'write') return item[t === 'write' ? 2 : 1];
+    if (t === 'wsub' || t === 'wapp') return null;
     if (t === 'stype') return typeOf(item[1], item[2]);
     if (t === 'gaps') return (item[0].match(/\^/g) || []).length;
     if (t === 'clause') { var ic = (item.match(/IC:/g) || []).length, dc = (item.match(/DC:/g) || []).length; return typeOf(ic, dc); }
@@ -672,6 +739,8 @@
     else if (aid === 'clauses' || aid === 'conj') t.unshift('marker');
     else if (aid === 'kind') t.unshift('kinds');
     else if (aid === 'write') t.unshift('semicomma', 'splice', 'tmeaning');
+    else if (aid === 'wsub') t.unshift('dcfirst');
+    else if (aid === 'wapp') t.unshift('pairs');
     else if (aid === 'runon') { var RT = { splice: 'splice', fused: 'fused', frag: 'fragment', ok: /^(Because|When|If|Although|Since|After|While|Until)\b/.test(item[0]) ? 'fragment' : 'splice' }; t = [RT[item[5].kind]]; }
     else if (aid === 'type') t.unshift(/phrase|ONE clause|two verbs|compound subject/i.test(item[3]) ? 'phrase' : 'clausecount');
     else if (aid === 'comma') { var c = skelKind(item[1]); t.unshift(c === 'fan' ? 'fanboys' : c === 'semi' ? 'splice' : 'dcfirst'); }
@@ -684,6 +753,7 @@
   }
   function trapHit(Q, pick) {      /* the trap this particular wrong answer fell into */
     var ts = trapsOf(Q.act, Q.item);
+    if (Q.act.id === 'wsub' || Q.act.id === 'wapp') return ts[0] || null;
     if (Q.act.id === 'write') return { splice: 'splice', fused: 'splice', meaning: 'tmeaning', comma: 'semicomma', 'case': 'semicomma' }[pick] || null;
     if (Q.act.id === 'runon') { var PT = { 'Comma splice': 'splice', 'Fused sentence': 'fused', 'Fragment': 'fragment' }; return Q.item[5].kind === 'ok' ? (PT[pick] || ts[0]) : ts[0]; }
     if (Q.act.type === 'mc' && pick) {
@@ -1064,7 +1134,7 @@
     apart: ['sg-break-it-apart', 'Break it apart', 'Split a long sentence into its parts (clauses), like splitting a word into prefix, root, and suffix.'],
     rule: ['sg-trust-the-rule', 'Trust the rule', 'Use the rule you learned, even if another answer “sounds” fine.']
   };
-  var STRATFOR = { 'trans:write': ['rule', 'meaning'], 'trans:pick': ['both', 'meaning'], 'trans:types': ['meaning', 'clues'], 'trans:punct': ['rule', 'apart'], 'pron:find': ['clues', 'subject'], 'pron:agree': ['subject', 'slow'], 'pron:fix': ['subject', 'rule'], 'pron:read': ['clues', 'slow'],
+  var STRATFOR = { 'sent:wsub': ['rule', 'apart'], 'appo:wapp': ['rule'], 'trans:write': ['rule', 'meaning'], 'trans:pick': ['both', 'meaning'], 'trans:types': ['meaning', 'clues'], 'trans:punct': ['rule', 'apart'], 'pron:find': ['clues', 'subject'], 'pron:agree': ['subject', 'slow'], 'pron:fix': ['subject', 'rule'], 'pron:read': ['clues', 'slow'],
     'sent:clauses': ['verb', 'clues'], 'sent:type': ['apart', 'verb'], 'sent:conj': ['clues', 'apart'], 'sent:comma': ['rule', 'apart'], 'sent:combine': ['meaning', 'both'], 'sent:runon': ['verb', 'apart'], 'sent:kind': ['rule', 'clues'],
     'appo:appfind': ['clues', 'meaning'], 'appo:appnoun': ['clues', 'subject'], 'appo:ess': ['meaning', 'rule'], 'appo:commas': ['aloud', 'rule'], 'appo:dashes': ['aloud', 'rule'],
     'pos:pos': ['meaning', 'elim'], 'punc:punc': ['aloud', 'clues'], 'mixups:mix': ['both', 'rule'], 'more:more': ['subject', 'slow'], 'rw:rw': ['clues', 'elim'], 'fig:fig': ['clues', 'elim'], 'rw:build': ['clues', 'apart'], 'proof:proof': ['slow', 'aloud'] };

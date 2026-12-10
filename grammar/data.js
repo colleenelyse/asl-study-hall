@@ -407,6 +407,16 @@ GR.skills = [
       ['I was tired, so I went to bed {before} the movie ended.', '“So” is a FANBOYS word. “Before” starts the dependent clause.'],
       ['{Whenever} it snows, our street turns into a sledding hill.', '“Whenever” starts the dependent clause (time).']
     ]},
+    { id: 'wsub', img: 'ed-insert', type: 'wsub', noMix: true, icon: '⌨️', title: 'Type it yourself', desc: 'Join two sentences with because, although, until…: you type it', prompt: 'Type one sentence that joins both, with the right joining word and commas.', items: [
+      ['The game was canceled.', 'It rained all afternoon.', ['because', 'since'], ''],
+      ['I finished my essay.', 'I was really tired.', ['although', 'even though', 'though'], 'MS'],
+      ['We will miss the bus.', 'We hurry.', ['unless'], ''],
+      ['Maya brushed her teeth.', 'She went to bed.', ['before'], 'M'],
+      ['We stayed on the field.', 'The coach blew the whistle.', ['until'], ''],
+      ['Jordan practiced every day.', 'He wanted to make the team.', ['because', 'since'], 'M'],
+      ['Lena kept running.', 'Her legs were sore.', ['although', 'even though', 'though'], 'M'],
+      ['I couldn’t sleep.', 'My neighbor’s dog barked all night.', ['because', 'since'], 'M']
+    ]},
     { id: 'comma', img: 'u-comma', type: 'mc', icon: '❗', title: 'Comma or no comma?', desc: 'Where the clauses go decides the comma', prompt: 'Which sentence is punctuated correctly?', items: [
       ['Which is correct?', 'Because it was late, we went home.', 'The <b>DC comes first</b>, so put a comma after it.', [['Because it was late we went home.', 'When the dependent clause comes first, you need a comma after it.'], ['Because, it was late we went home.', 'The comma goes at the END of the dependent clause, not after “Because.”']]],
       ['Which is correct?', 'We went home because it was late.', 'The <b>IC comes first</b>, so no comma is needed.', [['We went home, because it was late.', 'When the independent clause comes first, you usually don’t need a comma.'], ['We went home because, it was late.', 'Never put a comma right after the conjunction.']]],
@@ -593,6 +603,16 @@ GR.skills = [
         ext('Chicago the third-largest city in the U.S. has great pizza.', 'Chicago, the third-largest city in the U.S., has great pizza.', '“Chicago” already tells which city; the rest is extra.')
       ];
     })() },
+    { id: 'wapp', img: 'ed-insert', type: 'wapp', noMix: true, icon: '⌨️', title: 'Type it yourself', desc: 'Turn a sentence into an appositive: you type it', prompt: 'Type one sentence that uses the information from sentence 2 as an appositive.', items: [
+      ['Ms. Lopez painted the mural.', 'Ms. Lopez is our art teacher.', 'Ms. Lopez', 'our art teacher'],
+      ['Pancakes are easy to make.', 'Pancakes are my favorite breakfast.', 'Pancakes', 'my favorite breakfast'],
+      ['We visited Springfield.', 'Springfield is the capital of Illinois.', 'Springfield', 'the capital of Illinois'],
+      ['Mr. Ortiz directed the musical.', 'Mr. Ortiz is the drama teacher.', 'Mr. Ortiz', 'the drama teacher'],
+      ['Our dog sleeps on my bed.', 'Our dog is a lazy beagle.', 'dog', 'a lazy beagle'],
+      ['I just finished my favorite book.', 'My favorite book is a mystery about a missing painting.', 'book', 'a mystery about a missing painting'],
+      ['Denali is in Alaska.', 'Denali is the tallest mountain in North America.', 'Denali', 'the tallest mountain in North America'],
+      ['The Titanic sank in 1912.', 'The Titanic was a huge passenger ship.', 'Titanic', 'a huge passenger ship']
+    ]},
     { id: 'commas', img: 'u-comma', type: 'gaps', mark: ',', icon: '✒️', title: 'Add the commas', desc: 'Tap the spaces where commas belong (some need none!)', prompt: 'Tap between words to add commas around the appositive. If it’s essential, add none.', items: [
       ['Our dog^ a lazy beagle^ sleeps on my bed.', 'Extra information in the middle: two commas.'],
       ['Mr. Ortiz^ the drama teacher^ directed the musical.', 'His name already tells who: commas around “the drama teacher.”'],
