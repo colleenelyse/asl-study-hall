@@ -699,8 +699,8 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
         el.addEventListener('click', function () { tapHot(h); });
         el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tapHot(h); } });
       });
-      if (st.tool === 'magnet' && st.view === 'side') { svg.classList.add('usedcar-dragmode'); L.magHome = [1470, 120]; L.mag = ART.magnet(L.tool, L.magHome[0], L.magHome[1]); txt(L.tool, 1470, 210, 'Drag me'); }
-      if (st.tool === 'penny' && st.view === 'tires') { svg.classList.add('usedcar-dragmode'); L.penHome = [1230, 220]; L.pen = ART.penny(L.tool, L.penHome[0], L.penHome[1], 62, true); txt(L.tool, 1230, 330, 'Drag the penny into a groove'); }
+      if (st.tool === 'magnet' && st.view === 'side') { svg.classList.add('usedcar-dragmode'); L.magHome = [1470, 120]; L.mag = ART.magnet(L.tool, L.magHome[0], L.magHome[1]); L.toolLbl = txt(L.tool, 1470, 210, 'Drag me'); }
+      if (st.tool === 'penny' && st.view === 'tires') { svg.classList.add('usedcar-dragmode'); L.penHome = [1230, 220]; L.pen = ART.penny(L.tool, L.penHome[0], L.penHome[1], 62, true); L.toolLbl = txt(L.tool, 1230, 330, 'Drag the penny into a groove'); }
       if (st.flash && L.hole) moveLight(st.flash[0], st.flash[1]);
     }
     function moveLight(x, y) { if (!L.hole) return; L.hole.setAttribute('cx', x); L.hole.setAttribute('cy', y); L.holeSoft.setAttribute('cx', x); L.holeSoft.setAttribute('cy', y); }
@@ -922,13 +922,15 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
       var near = Math.hypot(p.x - spr.home[0], p.y - spr.home[1]) < 110;
       drag = { g: spr.g, kind: spr.kind, home: spr.home, dx: near ? p.x - spr.home[0] : 0, dy: near ? p.y - spr.home[1] : 0, x: p.x, y: p.y };
       drag.x = p.x - drag.dx; drag.y = p.y - drag.dy; spr.g.setAttribute('transform', 'translate(' + drag.x + ',' + drag.y + ')');
+      if (L.toolLbl) L.toolLbl.style.opacity = 0;
       try { svg.setPointerCapture(ev.pointerId); } catch (e) { }
     });
+    function homeSpr(d) { d.g.setAttribute('transform', 'translate(' + d.home[0] + ',' + d.home[1] + ')'); if (L.toolLbl) L.toolLbl.style.opacity = ''; }
     function up() {
       if (!drag) return; var d = drag; drag = null;
       var p = { x: d.x, y: d.y + (d.kind === 'magnet' ? -30 : 0) };
       var target = hots.filter(function (h) { return h.drop === d.kind && inR(p, h.r); })[0];
-      if (!target) { d.g.setAttribute('transform', 'translate(' + d.home[0] + ',' + d.home[1] + ')'); return hint(d.kind === 'magnet' ? 'Drop the magnet on a body panel: the fender, a door, or the rear quarter panel.' : 'Drop the penny into one of the three dark grooves in the tread.'); }
+      if (!target) { homeSpr(d); return hint(d.kind === 'magnet' ? 'Drop the magnet on a body panel: the fender, a door, or the rear quarter panel.' : 'Drop the penny into one of the three dark grooves in the tread.'); }
       if (d.kind === 'magnet') magnetTest(d, target); else pennyTest(d, target);
     }
     svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
@@ -944,11 +946,11 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
         d.g.animate([{ transform: 'translate(' + d.x + 'px,' + d.y + 'px)' }, { transform: 'translate(' + (d.x + 10) + 'px,' + (d.y + 60) + 'px) rotate(8deg)', offset: 0.3 }, { transform: 'translate(' + (d.x + 30) + 'px,' + (d.y + 520) + 'px) rotate(40deg)' }], { duration: RM ? 10 : 900, easing: 'ease-in', fill: 'forwards' });
         txt(L.fx, d.x, d.y - 60, 'Slides off!', 'usedcar-lbl');
         setTimeout(function () { tone(90, 0.15, 0.3, 'square'); }, 800);
-        setTimeout(function () { st.busy = false; afterDrop(h, function () { if (d.g.getAnimations) d.g.getAnimations().forEach(function (a) { a.cancel(); }); d.g.setAttribute('transform', 'translate(' + d.home[0] + ',' + d.home[1] + ')'); }); }, RM ? 100 : 950);
+        setTimeout(function () { st.busy = false; afterDrop(h, function () { if (d.g.getAnimations) d.g.getAnimations().forEach(function (a) { a.cancel(); }); homeSpr(d); }); }, RM ? 100 : 950);
       } else {
         sfx.click(); tone(900, 0.05, 0.15, 'square');
         d.g.setAttribute('transform', 'translate(' + d.x + ',' + d.y + ')');
-        setTimeout(function () { st.busy = false; afterDrop(h, function () { d.g.setAttribute('transform', 'translate(' + d.home[0] + ',' + d.home[1] + ')'); }); }, 250);
+        setTimeout(function () { st.busy = false; afterDrop(h, function () { homeSpr(d); }); }, 250);
       }
     }
     function pennyTest(d, h) {
@@ -966,7 +968,7 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
       mk('line', { x1: 1030, y1: gb - depthPx, x2: 1530, y2: gb - depthPx, stroke: '#ffcf33', 'stroke-width': 4, 'stroke-dasharray': '10 6' }, I);
       txt(I, 1110, gb - depthPx - 12, 'tread top', 'usedcar-tiny', { style: 'font-size:22px;fill:#7a5a00' });
       txt(I, 1280, 860, 'Gauge: ' + h.depth + '/32 inch', 'usedcar-tiny', { style: 'font-size:28px' });
-      setTimeout(function () { afterDrop(h, function () { d.g.setAttribute('transform', 'translate(' + d.home[0] + ',' + d.home[1] + ')'); }); }, 200);
+      setTimeout(function () { afterDrop(h, function () { homeSpr(d); }); }, 200);
     }
 
     /* ---------- dipstick, scanner, START ---------- */
