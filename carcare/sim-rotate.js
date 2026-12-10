@@ -181,7 +181,7 @@ CC.simList.push({ id: 'rotate', unit: 'tires', icon: '🔄', title: 'Tire rotati
         if (st.phase !== 'move') { if (st.phase === 'on') say('Take the wheels off first (the button below).', ''); return; }
         ev.preventDefault(); F.audio(); var p = toSvg(ev); grab = [p.x - o.x, p.y - o.y];
         o.g.classList.remove('rotate-bad', 'rotate-good');
-        o.g.setPointerCapture(ev.pointerId); st.tireLayer.appendChild(o.g);
+        st.tireLayer.appendChild(o.g); o.g.setPointerCapture(ev.pointerId);
         if (o.at) { o.at = null; flipCheck(o); }
       });
       o.g.addEventListener('pointermove', function (ev) {

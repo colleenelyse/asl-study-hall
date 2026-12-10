@@ -466,8 +466,9 @@
         return;
       }
       st.brakeStage = '2';
-      say('<b>✓ Good first check.</b> The parking brake is all the way off, and the light is still on. So it’s a real brake problem.', 'good');
-      later(function () { ask(ev); }, 300);
+      var gfc = '<b>✓ Good first check.</b> The parking brake is all the way off, and the light is still on. So it’s a real brake problem.';
+      say(gfc, 'good');
+      later(function () { ask(ev); say(gfc, 'good'); }, 300);
     }
     function undo() { /* put the car back on the road after a consequence */
       st.fx.innerHTML = ''; st.fxOut.innerHTML = ''; st.puff = null; st.jitter = false; hideInset(); bubble('');

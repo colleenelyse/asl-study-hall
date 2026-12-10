@@ -130,8 +130,9 @@
         if (st.busy || o.locked) return;
         ev.preventDefault(); ev.stopPropagation(); F.audio();
         var p = toSvg(ev); grab = [p.x - o.x, p.y - o.y];
+        o.g.parentNode.appendChild(o.g);
         try { o.g.setPointerCapture(ev.pointerId); } catch (e) {}
-        o.g.parentNode.appendChild(o.g); o.g.classList.add('oc-lift'); svg.classList.add('oc-dragging');
+        o.g.classList.add('oc-lift'); svg.classList.add('oc-dragging');
       });
       o.g.addEventListener('pointermove', function (ev) { if (!grab) return; var p = toSvg(ev); o.x = p.x - grab[0]; o.y = p.y - grab[1]; o.draw(); if (onMove) onMove(o); });
       function up() { if (!grab) return; grab = null; o.g.classList.remove('oc-lift'); svg.classList.remove('oc-dragging'); if (st.busy) return; if (!onDrop(o)) o.home(); }

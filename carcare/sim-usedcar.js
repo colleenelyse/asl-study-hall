@@ -1370,11 +1370,11 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
           var ticked = [].filter.call(sub.querySelectorAll('input'), function (i) { return i.checked; }).map(function (i) { return i.value; });
           if (!ticked.length) return hint('Tick at least one finding to point out.');
           if (c.walk.length) {
-            st.mistakes++; showStats();
+            st.mistakes++; showStats(); sub.innerHTML = '';
             return say('<b>✗ Some problems aren’t worth any discount.</b> This car has: ' + ui.esc(names(c.walk)) + '.' + (c.walk.some(known) ? '' : ' (You didn’t log it, but it’s there.)') + '<div class="rightans">Walk away.</div>', 'bad');
           }
           if (c.inspect.length && !st.ppi) {
-            st.mistakes++; showStats();
+            st.mistakes++; showStats(); sub.innerHTML = '';
             return say('<b>✗ You don’t know the price of the problems yet.</b> ' + (c.inspect.some(known) ? 'What will the ' + ui.esc(names(c.inspect.filter(known))) + ' cost to fix? $100? $2,000?' : 'This car has problems you haven’t found that only a mechanic can price.') + '<div class="rightans">Get a pre-purchase inspection first, then bargain with real repair prices.</div>', 'bad');
           }
           var off = cost(ticked), newP = Math.max(500, Math.round((car.price - off) / 50) * 50), missedT = known2.filter(function (f) { return ticked.indexOf(f) < 0; });

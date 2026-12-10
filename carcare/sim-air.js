@@ -202,6 +202,7 @@
       base();
       mk('image', { href: 'img/diagrams/door-sticker.jpg', width: 1600, height: 1000 }, svg);
       st.stickerMarks = mk('g', {}, svg);
+      st.stkZone = mk('rect', { x: 318, y: 190, width: 986, height: 650, rx: 22, fill: 'none', stroke: '#ffd23c', 'stroke-width': 6, 'pointer-events': 'none' }, svg); /* glow the whole sticker, not one answer */
       act.innerHTML = '';
       fb.innerHTML = '';
       say('<b>✓ Good spot.</b> The tire sticker is on the driver’s door jamb. Now read it.', 'good');
@@ -210,7 +211,7 @@
     }
     function stickerPrompt() {
       var k = ORDER[st.stk];
-      showStep('On the sticker, tap the COLD pressure for the ' + KIND_NAME[k] + ' tire' + (k === 'spare' ? '.' : 's.')); nextOn([]);
+      showStep('On the sticker, tap the COLD pressure for the ' + KIND_NAME[k] + ' tire' + (k === 'spare' ? '.' : 's.')); nextOn([st.stkZone]);
     }
     function inBox(p, b) { return p.x >= b[0] && p.x <= b[2] && p.y >= b[1] && p.y <= b[3]; }
     function stickerTap(ev) {
@@ -513,7 +514,7 @@
         if (st.busy || st.g.on || st.c.on || st.cur.done) return;
         ev.preventDefault(); F.audio();
         var p = toSvg(ev); grab = [p.x - st.g.x, p.y - st.g.y];
-        st.gauge.setPointerCapture(ev.pointerId); st.gauge.classList.add('drag'); svg.appendChild(st.gauge); svg.appendChild(st.fx);
+        st.gauge.classList.add('drag'); svg.appendChild(st.gauge); svg.appendChild(st.fx); st.gauge.setPointerCapture(ev.pointerId);
         showRing(true, false);
       });
       st.gauge.addEventListener('pointermove', function (ev) { if (!grab) return; var p = toSvg(ev); placeGauge(p.x - grab[0], p.y - grab[1]); showRing(true, nearValve(st.g.x, st.g.y)); });
@@ -550,7 +551,7 @@
         if (st.busy || st.g.on || st.cur.done) return;
         ev.preventDefault(); F.audio();
         var p = toSvg(ev); grab = [p.x - st.c.x, p.y - st.c.y]; hinted = false;
-        st.chuck.setPointerCapture(ev.pointerId); st.chuck.classList.add('drag'); svg.appendChild(st.hose); svg.appendChild(st.chuck); svg.appendChild(st.fx);
+        st.chuck.classList.add('drag'); svg.appendChild(st.hose); svg.appendChild(st.chuck); svg.appendChild(st.fx); st.chuck.setPointerCapture(ev.pointerId);
         showRing(true, false);
       });
       st.chuck.addEventListener('pointermove', function (ev) {
@@ -577,7 +578,7 @@
         var dt = Math.min(0.1, (now - last) / 1000); last = now;
         var t = st.cur; t.p = Math.max(0, t.p + rate * dt); t.fresh = false;
         hiss += dt; if (hiss > 0.13) { hiss = 0; F.noise(0.14, rate > 0 ? 0.1 : 0.07, rate > 0 ? 2600 : 6000); }
-        if (rate > 0 && t.p > t.max + 0.5 && !st.warnedMax) { st.warnedMax = true; say('<b>⚠️ Stop! That’s past the MAX printed on the tire (' + t.max + ' psi).</b> The tire is bulging. Let go of the chuck!', 'bad'); }
+        if (rate > 0 && t.p > t.max + 0.5 && !st.warnedMax) { st.warnedMax = true; say('<b>⚠️ Stop! That’s past the MAX printed on the tire (' + t.max + ' psi).</b> The tire is bulging. Let go of the chuck!', 'bad'); showStep('Too much air! Let go of the chuck now.'); }
         if (rate > 0 && t.p > t.max + 1) { if (Math.floor(t.p) !== st.creak) { st.creak = Math.floor(t.p); F.tone(70 + rnd(0, 30), 0.25, 0.15, 'sawtooth'); } }
         updateTire();
         if (rate > 0 && t.p >= t.burst) return blowout();

@@ -125,6 +125,7 @@ CC.simList = [
       '<div class="simwrap" id="sbench"><svg class="sim" id="ssvg" viewBox="0 0 1600 1000" aria-label="Two batteries, an engine, and jumper cables"></svg></div>' +
       '<div id="sfb" class="simfb"></div><div class="actions" id="sact"></div>';
     var cars = document.getElementById('scars'), prep = document.getElementById('sprep'), bench = document.getElementById('sbench'), prepped = false, running = {};
+    bench.style.scrollMarginTop = '78px'; /* keep the posts below the sticky YOUR TURN bar */
     var svg = document.getElementById('ssvg'), stepEl = document.getElementById('sstep'), fb = document.getElementById('sfb'), act = document.getElementById('sact'), stats = document.getElementById('sstats');
 
     /* ---- the two cars (her picture: red = dead, left; blue = good, right) ---- */
@@ -184,6 +185,7 @@ CC.simList = [
         if (miss.length) { st.mistakes++; showStats(); return say('<b>✗ Not ready yet.</b> You still need to: <ul>' + miss.map(function (p) { return '<li>' + ui.esc(p[2]) + '</li>'; }).join('') + '</ul>', 'Not ready yet. You still need to: ' + miss.map(function (p) { return p[2]; }).join('. ') + '.', 'bad'); }
         prepped = true; var m = st.mistakes; reset(); st.mistakes = m; showStats();
         say('<b>✓ Safe and ready.</b> Hoods up. Now hook up the cables.', 'Safe and ready. Hoods up. Now hook up the cables.', 'good');
+        bench.scrollIntoView({ block: 'start', behavior: 'smooth' });
       };
     }
     function reset() {
@@ -258,7 +260,7 @@ CC.simList = [
         if (st.phase !== 'connect' || c.at) return;
         ev.preventDefault(); audio();
         var p = toSvg(ev); grab = [p.x - c.x, p.y - c.y]; grab.start = [c.x, c.y];
-        c.g.setPointerCapture(ev.pointerId); c.g.classList.add('drag'); svg.appendChild(c.g);
+        svg.appendChild(c.g); c.g.setPointerCapture(ev.pointerId); c.g.classList.add('drag');
         svg.classList.add('dragging');
       });
       c.g.addEventListener('pointermove', function (ev) {

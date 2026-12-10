@@ -330,7 +330,7 @@
         if (st.phase === 'ready' || st.phase === 'idle') return say('The car is parked. Set the controls, press ▶ Drive, then use the brake.', '');
         return;
       }
-      if (st.braking && st.phase === 'brake') { st.braking = false; st.phase = 'coast'; step('Press and HOLD the BRAKE pedal again!'); say('Keep HOLDING the brake until the car stops! (Press it again.)', 'bad'); }
+      if (st.braking && st.phase === 'brake' && !st.truckAt) { st.braking = false; st.phase = 'coast'; step('Press and HOLD the BRAKE pedal again!'); say('Keep HOLDING the brake until the car stops! (Press it again.)', 'bad'); }
     }
     function squeal() { if (st.run && st.run.speed >= 40) F.noise(0.5, 0.06, 3000); }
     function stopped() {

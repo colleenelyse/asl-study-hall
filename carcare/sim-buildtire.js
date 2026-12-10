@@ -159,7 +159,7 @@ CC.simList.push({ id: 'buildtire', unit: 'tires', icon: '🧩', title: 'Build a 
         if (c.k === 'rim' && st.phase !== 'mount') return;
         if (c.k !== 'rim' && st.phase !== 'build') return;
         ev.preventDefault(); F.audio(); var p = toSvg(ev); grab = [p.x - c.x, p.y - c.y];
-        c.g.setPointerCapture(ev.pointerId); c.g.classList.add('drag'); st.cards.appendChild(c.g); svg.classList.add('dragging');
+        st.cards.appendChild(c.g); c.g.setPointerCapture(ev.pointerId); c.g.classList.add('drag'); svg.classList.add('dragging');
       });
       c.g.addEventListener('pointermove', function (ev) { if (!grab) return; var p = toSvg(ev); place(c, p.x - grab[0], p.y - grab[1]); });
       function up(ev) {

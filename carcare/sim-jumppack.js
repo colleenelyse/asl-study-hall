@@ -147,9 +147,9 @@ CC.simList.push({ id: 'jumppack', unit: 'road', icon: '🔌', title: 'Jump pack 
         if (st.phase === 'remove') return removeClamp(c);
         if (st.phase !== 'red' && st.phase !== 'black' && st.phase !== 'power') return;
         ev.preventDefault(); F.audio();
-        if (c.at) { delete st.at[c.color]; T[c.at].ring.classList.remove('used'); c.at = null; if (st.phase === 'power') step(st.at.red ? 'black' : 'red'); }
+        if (c.at) { delete st.at[c.color]; T[c.at].ring.classList.remove('used'); c.at = null; step(st.at.red ? 'black' : 'red'); }
         var p = toSvg(ev); grab = [p.x - c.x, p.y - c.y]; grab.start = [c.x, c.y];
-        c.g.setPointerCapture(ev.pointerId); c.g.classList.add('drag'); svg.appendChild(c.g); svg.classList.add('dragging');
+        svg.appendChild(c.g); c.g.setPointerCapture(ev.pointerId); c.g.classList.add('drag'); svg.classList.add('dragging');
       });
       c.g.addEventListener('pointermove', function (ev) {
         if (!grab) return; var p = toSvg(ev); place(c, p.x - grab[0], p.y - grab[1]);
@@ -247,6 +247,7 @@ CC.simList.push({ id: 'jumppack', unit: 'road', icon: '🔌', title: 'Jump pack 
           setTimeout(function () {
             screen('READY 12.6V'); svg.closest('.simwrap').classList.add('rumble'); setTimeout(function () { svg.closest('.simwrap').classList.remove('rumble'); }, 1600);
             act.innerHTML = ''; step('off');
+            var sw = svg.closest('.simwrap'); sw.style.scrollMarginTop = '78px'; sw.scrollIntoView({ block: 'start', behavior: 'smooth' });
             say('<b>✓ Vroom! The car started.</b> Leave it running so the alternator can charge the battery. Now turn the pack OFF.', 'Vroom! The car started. Leave it running. Now turn the pack off.', 'good');
           }, 1100);
         }, 400);

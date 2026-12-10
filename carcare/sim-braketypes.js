@@ -84,7 +84,7 @@
       if (s === 'toFloat') return all('#btlseg button[data-m="float"]', ctl);
       if (s === 'seizeType') return all('#btlseg button', ctl);
       if (s === 'seizeQ') return all('.btl-ch button:not(:disabled)', card);
-      if (s === 'heat') return [document.getElementById('btlstop')];
+      if (s === 'heat') return st.busy ? [] : [document.getElementById('btlstop')];
       if (s === 'match') return st.sel ? st.R2.map(function (o) { return o.g; }) : st.cards.filter(function (c) { return !c.done; }).map(function (c) { return c.g; });
       if (s === 'findMC' || s === 'findValve') return all('[data-part]:not(.btl-slothit)', svg);
       if (s === 'lines') return st.sel ? SL.filter(function (q) { return !q.filled; }).map(function (q) { return q.el; }) : [st.tiles.line, st.tiles.hose];
@@ -604,8 +604,9 @@
     function drag2(o) {
       o.g.addEventListener('pointerdown', function (ev) {
         if (o.done || st.busy) return; ev.preventDefault();
+        st.cardL.appendChild(o.g);
         try { o.g.setPointerCapture(ev.pointerId); } catch (e) {}
-        var p = toSvg(ev); o.grab = [p.x - o.x, p.y - o.y, o.x, o.y]; o.moved = false; o.g.classList.add('drag'); st.cardL.appendChild(o.g);
+        var p = toSvg(ev); o.grab = [p.x - o.x, p.y - o.y, o.x, o.y]; o.moved = false; o.g.classList.add('drag');
       });
       o.g.addEventListener('pointermove', function (ev) {
         if (!o.grab) return; var p = toSvg(ev); place2(o, p.x - o.grab[0], p.y - o.grab[1]);

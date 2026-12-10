@@ -145,8 +145,8 @@
       st.zone = mk('circle', { cx: PIPE[0], cy: PIPE[1], r: 110, class: 'exhaust-zone' }, svg);
       /* tool tray */
       var tray = mk('g', {}, svg);
-      mk('rect', { x: 20, y: 830, width: 380, height: 160, rx: 18, fill: '#1b1e3a', opacity: 0.92 }, tray);
-      var tl = mk('text', { x: 210, y: 860, 'text-anchor': 'middle', class: 'exhaust-sm' }, tray); tl.textContent = 'Drag to the tailpipe:';
+      mk('rect', { x: 20, y: 800, width: 380, height: 190, rx: 18, fill: '#1b1e3a', opacity: 0.92 }, tray);
+      var tl = mk('text', { x: 210, y: 834, 'text-anchor': 'middle', class: 'exhaust-sm' }, tray); tl.textContent = 'Drag to the tailpipe:';
       st.tools = {};
       st.tools.nose = tool('nose', function (g) {
         mk('circle', { cx: 0, cy: 0, r: 52, fill: '#f2d0b0', stroke: '#8a5a3a', 'stroke-width': 4 }, g);
@@ -185,7 +185,7 @@
         if (st.phase !== 'inv') return;
         ev.preventDefault(); F.audio();
         var p = toSvg(ev); grab = [p.x - t.x, p.y - t.y];
-        t.g.setPointerCapture(ev.pointerId); t.g.classList.add('drag'); svg.appendChild(t.g); st.zone.classList.add('on');
+        t.g.classList.add('drag'); svg.appendChild(t.g); t.g.setPointerCapture(ev.pointerId); st.zone.classList.add('on');
       });
       t.g.addEventListener('pointermove', function (ev) { if (!grab) return; var p = toSvg(ev); place(t, p.x - grab[0], p.y - grab[1]); });
       function up() {

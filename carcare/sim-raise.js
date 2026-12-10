@@ -94,7 +94,7 @@ CC.simList.push({ id: 'raise', unit: 'safety', icon: '🛞', title: 'Raise the c
       else if (ph === 'stands') {
         if (!me.placed) { m = 'Drag the jack stand under the pinch weld.'; hot = [st.sg[st.side]]; }
         else if (me.n < 4) { m = 'Drag the stand’s top UP until it’s just under the car.'; hot = [st.sg[st.side]]; }
-        else if (!other.placed || other.n < 4) { m = 'Tap Walk to the other side' + below + '.'; hot = [btn('raisewalk')]; }
+        else if (!other.placed || other.n < 4) { m = 'Tap Walk to the ' + (st.side ? 'first' : 'other') + ' side' + below + '.'; hot = [btn('raisewalk')]; }
         else { m = 'Set both stands to the SAME notch.'; hot = [st.sg[st.side]]; }
       }
       else if (ph === 'lowerSt') { m = 'Turn the release valve SLOWLY. Stay in the green.'; hot = [st.dial]; }
@@ -103,7 +103,7 @@ CC.simList.push({ id: 'raise', unit: 'safety', icon: '🛞', title: 'Raise the c
       else if (ph === 'lift2') { m = 'Pump the jack to lift the car just off the stands.'; hot = [st.jack.handle]; }
       else if (ph === 'remove') {
         if (me.placed) { m = 'Drag this jack stand out from under the car.'; hot = [st.sg[st.side]]; }
-        else { m = 'Tap Walk to the other side' + below + '.'; hot = [btn('raisewalk')]; }
+        else { m = 'Tap Walk to the ' + (st.side ? 'first' : 'other') + ' side' + below + '.'; hot = [btn('raisewalk')]; }
       }
       else if (ph === 'down') { m = 'Turn the release valve slowly to lower the car.'; hot = [st.dial]; }
       else if (ph === 'jackout') { m = 'Drag the jack out from under the car, to the left.'; hot = [st.jack.body]; }
@@ -645,7 +645,7 @@ CC.simList.push({ id: 'raise', unit: 'safety', icon: '🛞', title: 'Raise the c
     /* ---------- buttons under the picture ---------- */
     function acts(off) {
       st.actKey = st.phase + (st.L > 5 ? 1 : 0);
-      if (off) { act.innerHTML = ''; return; }
+      if (off) { act.innerHTML = ''; if (st.sg) guide(); return; } /* bar says Watch while busy */
       if (st.phase === 'prep') return prepPanel();
       var h = '';
       if (['pump', 'stands', 'lowerSt'].indexOf(st.phase) >= 0 && st.spot === 'jackpt' && st.L > 5) h += '<button class="btn" id="raiseunder">🛼 Slide under the car now</button>';

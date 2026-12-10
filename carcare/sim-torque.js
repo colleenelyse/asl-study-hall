@@ -216,7 +216,7 @@ CC.simList.push({ id: 'torque', unit: 'tools', icon: '🔩', title: 'Torque wren
         if (st.phase === 'prep') return say('Finish getting ready first: tap the three right things below.', 'bad');
         if (st.phase !== 'socket') return;
         ev.preventDefault(); F.audio(); var p = toSvg(ev); grab = [p.x - o.x, p.y - o.y];
-        o.g.setPointerCapture(ev.pointerId); o.g.classList.add('drag'); svg.appendChild(o.g);
+        svg.appendChild(o.g); o.g.setPointerCapture(ev.pointerId); o.g.classList.add('drag');
       });
       o.g.addEventListener('pointermove', function (ev) { if (!grab) return; var p = toSvg(ev); place(o, p.x - grab[0], p.y - grab[1]); });
       function up() {

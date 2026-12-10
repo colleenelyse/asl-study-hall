@@ -303,7 +303,7 @@
         p.g.addEventListener('pointerdown', function (ev) {
           if (st.phase !== 'pads' || st.busy) return;
           ev.preventDefault(); F.audio(); grab = true;
-          p.g.setPointerCapture(ev.pointerId); p.g.classList.add('drag'); st.armG.appendChild(p.g);
+          st.armG.appendChild(p.g); p.g.setPointerCapture(ev.pointerId); p.g.classList.add('drag');
         });
         p.g.addEventListener('pointermove', function (ev) {
           if (!grab) return;
@@ -700,15 +700,18 @@
       var front = st.pads.filter(function (p) { return p.side === 'near' && p.end === 'front'; })[0];
       st.wrenchX = (POST + sideX(front)) / 2 + 10;
       st.wrench = mk('g', { class: 'lift-tap', role: 'button', 'aria-label': 'Wrench left on the lift arm' }, st.items);
+      mk('rect', { x: -60, y: -34, width: 120, height: 68, fill: 'rgba(0,0,0,0)' }, st.wrench); /* bigger tap area */
       mk('path', { d: 'M -46,-4 L 40,-4 L 40,4 L -46,4 Z', fill: '#c3c8ce', stroke: '#5f666e', 'stroke-width': 2 }, st.wrench);
       mk('path', { d: 'M 40,-12 a 12 12 0 1 1 0,24 l 0,-7 l 6,0 l 0,-10 l -6,0 Z', fill: '#c3c8ce', stroke: '#5f666e', 'stroke-width': 2 }, st.wrench);
       st.wrench.addEventListener('click', function () { clearItem('wrench'); });
       st.pan = mk('g', { class: 'lift-tap', role: 'button', 'aria-label': 'Oil drain pan' }, st.items);
+      mk('rect', { x: -90, y: -70, width: 180, height: 80, fill: 'rgba(0,0,0,0)' }, st.pan);
       mk('path', { d: 'M -80,-36 L 80,-36 L 66,0 L -66,0 Z', fill: '#202024', stroke: '#000', 'stroke-width': 3 }, st.pan);
       mk('ellipse', { cx: 0, cy: -34, rx: 74, ry: 7, fill: '#3b2a10' }, st.pan);
       st.pan.setAttribute('transform', 'translate(' + (st.carX + 210) + ',' + FLOOR + ')');
       st.pan.addEventListener('click', function () { clearItem('pan'); });
       st.creeper = mk('g', { class: 'lift-tap', role: 'button', 'aria-label': 'Creeper' }, st.items);
+      mk('rect', { x: -130, y: -64, width: 260, height: 74, fill: 'rgba(0,0,0,0)' }, st.creeper);
       mk('rect', { x: -120, y: -30, width: 240, height: 16, rx: 6, fill: '#c8121b', stroke: '#6b0a0f', 'stroke-width': 2 }, st.creeper);
       [-100, -30, 30, 100].forEach(function (x) { mk('circle', { cx: x, cy: -8, r: 8, fill: '#222' }, st.creeper); });
       st.creeper.setAttribute('transform', 'translate(' + (st.carX - 80) + ',' + FLOOR + ')');

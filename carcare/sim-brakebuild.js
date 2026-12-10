@@ -374,7 +374,7 @@ CC.simList.push({ id: 'brakebuild', unit: 'brakes', icon: '🧩', title: 'Build 
         if (st.phase !== 'build' || st.busy) return;
         if (st.sel && st.sel !== it && st.sel.p.tool && it.p.id === 'caliper') { var t = st.sel; unsel(); return useClamp(t); }
         ev.preventDefault(); F.audio();
-        var p = toSvg(ev); grab = [p.x - it.dx, p.y - it.dy, p.x, p.y]; it.g.setPointerCapture(ev.pointerId); it.g.classList.add('drag'); svg.appendChild(it.g);
+        var p = toSvg(ev); grab = [p.x - it.dx, p.y - it.dy, p.x, p.y]; it.g.classList.add('drag'); svg.appendChild(it.g); it.g.setPointerCapture(ev.pointerId);
         if (it.p.pad) showSlots(true);
       });
       it.g.addEventListener('pointermove', function (ev) {
@@ -548,7 +548,7 @@ CC.simList.push({ id: 'brakebuild', unit: 'brakes', icon: '🧩', title: 'Build 
       pb.addEventListener('keydown', function (e) { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); press(true); } });
       pb.addEventListener('keyup', function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); press(false); } });
       document.getElementById('bbdrive').onclick = drive;
-      step('Get ready to drive. Use BRAKE and Drive below the picture.', [byId('bbped'), byId('bbdrive')]);
+      step('Pump the brake pedal a few times, then tap Drive below the picture.', [st.pedalG, byId('bbped'), byId('bbdrive')]);
       say('You’re in the driver’s seat. Use the <b>BRAKE</b> button (hold it down) and the <b>Drive</b> button. Watch the cutaway.', 'You’re in the driver’s seat. Use the brake button, hold it down, and the drive button. Watch the cutaway.', '');
       st.t = performance.now(); raf = requestAnimationFrame(frame);
     }
@@ -561,7 +561,7 @@ CC.simList.push({ id: 'brakebuild', unit: 'brakes', icon: '🧩', title: 'Build 
       if (!st.driving && st.pressT > 0.15) {
         st.pumps++;
         if (st.gap > 0.01) say('<b>The pedal sank almost to the floor.</b> The piston is moving back out toward the new pads. Keep pumping.', 'The pedal sank almost to the floor. The piston is moving back out toward the new pads. Keep pumping.', '');
-        else if (!st.firm) { st.firm = true; say('<b>✓ Firm pedal.</b> The pads are touching the rotor now. That’s why you <b>pump the brakes before driving</b> after a pad job. Now press Drive.', 'Firm pedal. The pads are touching the rotor now. That is why you pump the brakes before driving after a pad job. Now press Drive.', 'good'); step('Firm pedal. Now tap Drive below the picture.', [byId('bbdrive')]); }
+        else if (!st.firm) { st.firm = true; say('<b>✓ Firm pedal.</b> The pads are touching the rotor now. That’s why you <b>pump the brakes before driving</b> after a pad job. Now press Drive.', 'Firm pedal. The pads are touching the rotor now. That is why you pump the brakes before driving after a pad job. Now press Drive.', 'good'); step('Firm pedal. Now tap Drive, below the picture.', [byId('bbdrive')]); }
       }
       if (st.driving && st.floored && !st.floorMsg) floorMistake();
     }
@@ -573,7 +573,7 @@ CC.simList.push({ id: 'brakebuild', unit: 'brakes', icon: '🧩', title: 'Build 
       if (st.driving || st.phase === 'crash') return;
       st.driving = true; st.phase = 'cruise'; st.speed = 25; sfx.vroom();
       document.getElementById('bbdrive').disabled = true;
-      step('Rolling! Press and HOLD BRAKE to stop before the cones.', [byId('bbped')]);
+      step('Rolling! Press and HOLD the brake pedal to stop before the cones.', [st.pedalG, byId('bbped')]);
     }
     function frame(now) {
       var dt = Math.min(0.05, (now - st.t) / 1000); st.t = now;
@@ -697,7 +697,7 @@ CC.simList.push({ id: 'brakebuild', unit: 'brakes', icon: '🧩', title: 'Build 
         st.items[p.id] = it;
         var grab = null;
         it.g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dDrop(it); } });
-        it.g.addEventListener('pointerdown', function (ev) { if (st.phase !== 'drum') return; ev.preventDefault(); var q = toSvg(ev); grab = [q.x - it.dx, q.y - it.dy, q.x, q.y]; it.g.setPointerCapture(ev.pointerId); it.g.classList.add('drag'); svg.appendChild(it.g); });
+        it.g.addEventListener('pointerdown', function (ev) { if (st.phase !== 'drum') return; ev.preventDefault(); var q = toSvg(ev); grab = [q.x - it.dx, q.y - it.dy, q.x, q.y]; it.g.classList.add('drag'); svg.appendChild(it.g); it.g.setPointerCapture(ev.pointerId); });
         it.g.addEventListener('pointermove', function (ev) { if (!grab) return; var q = toSvg(ev); moveItem(it, it.home[0] + q.x - grab[0], it.home[1] + q.y - grab[1]); });
         function up(ev) {
           if (!grab) return; var q = toSvg(ev), g0 = grab; grab = null; it.g.classList.remove('drag');

@@ -121,7 +121,7 @@ CC.simList.push({ id: 'stickers', unit: 'vin', icon: '🏷️', title: 'Sticker 
     }
     function stepMsg() {
       var t = tgt(st.look), m, g = [], back = document.getElementById('stkback'), again = document.getElementById('stkagain');
-      if (st.close && back) { m = /results/.test(back.textContent) ? 'Read below, then tap the picture for your results.' : 'Read below, then tap the picture to go back.'; g = [back]; }
+      if (st.close && back) { m = /results/.test(back.textContent) ? 'Read below, then tap the picture for your results.' : 'Read below, then tap the picture to go back.'; g = [back, st.closeG]; }
       else if (st.done) { m = 'Read your results, or tap Do it again.'; g = [again]; }
       else { m = 'Find the ' + t.name + ': tap it on the car, or switch views above.'; g = [].slice.call(cams.querySelectorAll('.stk-cam')); }
       stepEl.innerHTML = '<b>' + ui.esc(m) + '</b> ' + ui.sayBtn(m);
@@ -467,7 +467,7 @@ CC.simList.push({ id: 'stickers', unit: 'vin', icon: '🏷️', title: 'Sticker 
     function openClose(t, fresh, p) {
       st.close = true; st.closeL.innerHTML = '';
       mk('rect', { width: 1600, height: 1000, fill: '#0b0c1c', opacity: 0.55 }, st.closeL);
-      var g = mk('g', {}, st.closeL); CLOSE[t.id](g);
+      var g = mk('g', { style: 'cursor:pointer' }, st.closeL); st.closeG = g; CLOSE[t.id](g);
       var o = p || { x: t.box[0] + t.box[2] / 2, y: t.box[1] + t.box[3] / 2 };
       if (!RM) g.animate([{ transform: 'translate(' + o.x + 'px,' + o.y + 'px) scale(.08) translate(-800px,-500px)', opacity: 0.3 }, { transform: 'translate(800px,500px) scale(1) translate(-800px,-500px)', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,.9,.3,1)' });
       var tells = '<ul>' + t.tells.map(function (s) { return '<li>' + ui.esc(s) + '</li>'; }).join('') + '</ul>';

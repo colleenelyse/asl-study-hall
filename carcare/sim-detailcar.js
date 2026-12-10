@@ -490,7 +490,7 @@ CC.simList.push({ id: 'detailcar', unit: 'detail', icon: '✨', title: 'Detail t
         if (s && s.id === 'wheels' && st.deferred) return ['Clean the wheels before you dry. Pick a tool below.', trayBtns()];
         return [s ? PICK[s.id] : 'Done!', trayBtns()];
       }
-      if (t === 'wbrush') return ['Scrub both wheels: drag back and forth over them.', [bodyEl]];
+      if (t === 'wbrush') return ['Scrub both wheels: drag back and forth over them.', [st.wheelsG]];
       if (t === 'hose') return ['Spray: drag the hose back and forth over ' + where + '.', area];
       if (t === 'mitt') {
         if (st.soap <= 0) return ['Dip the mitt: tap a bucket below.', trayBtns(['soapb', 'rinseb'])];
@@ -639,7 +639,7 @@ CC.simList.push({ id: 'detailcar', unit: 'detail', icon: '✨', title: 'Detail t
         setTool(t);
         if (t === 'mitt' && st.soap <= 0) say('Wash mitt picked up. Dip it in a bucket first (tap the bucket in the tray).', 'Dip the mitt in a bucket first.', '');
         else if (t === 'clay' && st.lube <= 0) say('Clay bar ready. Scrub gently.', 'Clay bar ready. Scrub gently.', '');
-        else fb.innerHTML = '<div class="msg">' + ui.esc(TNAME[t].name) + ' ready. Drag back and forth over ' + (t === 'wbrush' ? 'both wheels' : t === 'glass' ? 'the windows' : 'the car') + ' to scrub.</div>';
+        else fb.innerHTML = '<div class="msg">' + ui.esc(TNAME[t].name) + ' ready. Drag back and forth over ' + (t === 'wbrush' ? 'both wheels' : t === 'glass' ? 'the windows' : pn.on ? 'the close-up' : 'the car') + ' to scrub.</div>';
         return;
       }
       if (c && c.id === 'clay' && t === 'lube') { setTool(t); return say('Spray the clay lubricant: drag over the paint.', 'Spray the clay lubricant over the paint.', ''); }
@@ -831,7 +831,7 @@ CC.simList.push({ id: 'detailcar', unit: 'detail', icon: '✨', title: 'Detail t
       st.groups.body = mk('g', { 'clip-path': 'url(#dccbody)' }, carG);
       winEl = CAR.windows(carG, 'dc', mk);
       st.groups.win = mk('g', { 'clip-path': 'url(#dccwin)' }, carG);
-      CAR.wheels(carG, 'dc', mk);
+      st.wheelsG = mk('g', {}, carG); CAR.wheels(st.wheelsG, 'dc', mk);
       st.groups.wheel = mk('g', { 'clip-path': 'url(#dccwheel)' }, carG);
       /* the grime, bottom layer first */
       layer('oxid', 'body', function (g) { return GRIME.oxid(g, mk, inBody, 'dc'); }, { snap: 1 });

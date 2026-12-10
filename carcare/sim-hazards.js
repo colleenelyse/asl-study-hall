@@ -90,6 +90,7 @@ CC.simList.push({ id: 'hazards', unit: 'safety', icon: '🦺', title: 'Shop safe
     function hunt() {
       if (!st || st.done) return;
       var left = nActive() - nFound(), hb = document.getElementById('hzhint'), hintOn = hb && !hb.hidden;
+      if (hb) hb.style.display = hintOn ? '' : 'none';
       if (st.hintL && st.hintL.firstChild) { stepMsg('Tap the hazard inside the yellow circle.'); nextOn([]); return; }
       stepMsg('Tap a hazard in the picture. ' + left + ' left to find.' + (hintOn ? ' Stuck? Tap Hint below.' : ''));
       nextOn(hintOn ? [hb] : []);
@@ -518,7 +519,7 @@ CC.simList.push({ id: 'hazards', unit: 'safety', icon: '🦺', title: 'Shop safe
       st.lensHandle = mk('path', { d: '', stroke: '#1c2030', 'stroke-width': 22, 'stroke-linecap': 'round' }, st.lens);
       st.lensC = svg.querySelector('#hzlensc');
       showStats();
-      act.innerHTML = '<button class="btn" id="hzhint" hidden>💡 Hint</button><button class="btn" id="hzdone">I’m done</button>';
+      act.innerHTML = '<button class="btn" id="hzhint" hidden style="display:none">💡 Hint</button><button class="btn" id="hzdone">I’m done</button>';
       document.getElementById('hzhint').onclick = hint;
       document.getElementById('hzdone').onclick = finish;
       hunt();

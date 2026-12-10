@@ -571,6 +571,10 @@
     }
     function drawMarks() {
       var g = st.marks; if (!g) return; g.innerHTML = '';
+      if (st.phase === 'inspect') { /* the choices glow together: every part you could tap */
+        ['tank', 'cap', 'washer', 'brake', 'steer', 'oil', 'battery'].forEach(function (k) { var s = SPOT[k]; mk('circle', { cx: s[0], cy: s[1], r: s[2], class: 'overheat-ring cc-next', style: 'fill:none' }, g); });
+        return;
+      }
       if (st.phase === 'cause' || st.phase === 'fill' || st.phase === 'decide') {
         ['hose', 'belt', 'fan'].forEach(function (k) {
           var s = SPOT[k];
@@ -665,7 +669,7 @@
         ev.preventDefault(); F.audio(); j.g.setPointerCapture(ev.pointerId);
         if (st.pourReady && k === 'coolant') { st.holding = true; j.flow.setAttribute('opacity', 1); F.noise(0.4, 0.12, 900); return; }
         var p = toSvg(ev); grab = [p.x - j.x, p.y - j.y]; j.rot = 0; placeJug(j);
-        st.scene.appendChild(j.g); svg.classList.add('dragging');
+        st.scene.appendChild(j.g); try { j.g.setPointerCapture(ev.pointerId); } catch (e) {} svg.classList.add('dragging');
       });
       j.g.addEventListener('pointermove', function (ev) {
         if (!grab) return; var p = toSvg(ev); j.x = p.x - grab[0]; j.y = p.y - grab[1]; placeJug(j);

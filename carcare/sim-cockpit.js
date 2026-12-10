@@ -1082,7 +1082,7 @@ CC.simList.push({ id: 'cockpit', unit: 'road', icon: '🚗', title: 'Behind the 
           var s = P.hood.stage;
           if (!P.outside) {
             if (s === 'slammed' && !V.hoodReleased) return ['Pull the hood release lever again (🔧 Under the dash).', ['lever']];
-            if (!V.hoodReleased) return ['Make the car safe to work on. Then pull the hood release.', ['tabs']];
+            if (!V.hoodReleased) return ['Make the car safe to work on. Then pull the hood release.', ['tabs', 'ign', 'brake', 'shift', 'pb', 'lever']];
             return ['Is the car safe? Then tap Get out below the picture.', ['out']];
           }
           if (s === 'popped') return ['Find the safety latch: tap along the dark gap under the hood.', ['gap']];
@@ -1184,7 +1184,7 @@ CC.simList.push({ id: 'cockpit', unit: 'road', icon: '🚗', title: 'Behind the 
         step: function () {
           if (!r.stopped && V.cruise) return ['Flat tire! Pull over onto the right shoulder safely.', ['stalks', 'brake', 'gas']];
           if (!r.stopped) return ['Slow down and stop on the shoulder.', ['brake', 'gas']];
-          return ['Park the car safely on this hill. Stuck? Tap Hint below.', ['tabs', 'haz', 'ign']];
+          return ['Park the car safely on this hill. Stuck? Tap Hint below.', ['tabs', 'haz', 'ign', 'brake', 'shift', 'pb']];
         },
         hint: function () {
           if (!r.sig && V.cruise) return 'Push the left stalk UP for the RIGHT turn signal (💡 close-up).';
