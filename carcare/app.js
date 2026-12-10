@@ -235,7 +235,7 @@
   /* Study what I need most (2026-12-10): one button, a short mixed set built from her own results */
   function bankIndex() {
     var idx = {};
-    CC.units.forEach(function (u) { bankRows(u).forEach(function (r) { idx[u.id + '|' + rowKey(r)] = [r, u.id]; }); });
+    CC.units.forEach(function (u) { bankRows(u).concat((CC.finalStyle && CC.finalStyle[u.id]) || []).forEach(function (r) { idx[u.id + '|' + rowKey(r)] = [r, u.id]; }); });
     return idx;
   }
   function oldestFrom(uid, n, taken) {
@@ -636,7 +636,7 @@
      marks a "name it" question so one set never names the same light twice. The picture id is part of the key, so the same
      question text with a different picture is a different question. */
   function rowPic(r) { return Array.isArray(r) ? r[4] : r.pic; }
-  function rowKey(r) { var p = CC.pics && rowPic(r) && CC.pics[rowPic(r)] ? ' #' + rowPic(r) : ''; return (Array.isArray(r) ? r[0] : (r.tf || r.multi)) + p; }
+  function rowKey(r) { var p = CC.pics && rowPic(r) && CC.pics[rowPic(r)] ? ' #' + rowPic(r) : ''; return (Array.isArray(r) ? r[0] : (r.tf || r.multi || r.mc)) + p; }
   function withPic(q, r) {
     var id = rowPic(r), P = CC.pics && id && CC.pics[id];
     if (P) { q.pic = CC.picHtml(id); q.alt = P.alt; q.photo = 1; }
@@ -645,12 +645,20 @@
   }
   function rowText(r) { return Array.isArray(r) ? r[0] + ' ' + r[1] + ' ' + r[2] : rowKey(r) + ' ' + (r.why || '') + ' ' + (r.fix || '') + ' ' + (r.opts || []).map(function (o) { return o[0]; }).join(' '); }
   function fromBank(row, uid) {
-    if (!Array.isArray(row)) return row.tf ? tfFrom(row, uid) : multiFrom(row, uid);
+    if (!Array.isArray(row)) return row.mc ? mcFrom(row, uid) : row.tf ? tfFrom(row, uid) : multiFrom(row, uid);
     var seen = {}; seen[row[1]] = 1;
     var ch = [{ t: row[1], why: row[2], ok: true }].concat(row[3].filter(function (w) { if (seen[w[0]]) return false; seen[w[0]] = 1; return true; }).map(function (w) { return { t: w[0], why: w[1] }; }));
     ch = shuffle(ch);
     var ans = 0; ch.forEach(function (c, k) { if (c.ok) ans = k; });
     return withPic({ q: esc(row[0]), choices: ch, ans: ans, why: row[2], unit: uid, key: uid + '|' + rowKey(row) }, row);
+  }
+  /* final-style rows (finalstyle.js, 2026-12-10): { mc, a, ch: [[text, why]], why }. Choices keep the order written, because
+     the teacher's style uses "A or C should work" and "all of the above"; keep = 1 stops any reshuffle. grp / gi keep a shared stem together. */
+  function mcFrom(r, uid) {
+    var ch = r.ch.map(function (c, k) { return k === r.a ? { t: c[0], why: r.why, ok: true } : { t: c[0], why: c[1] }; });
+    var q = withPic({ q: esc(r.mc), choices: ch, ans: r.a, why: r.why, unit: uid, key: uid + '|' + rowKey(r), keep: 1 }, r);
+    if (r.grp) { q.grp = r.grp; q.gi = r.gi || 0; }
+    return q;
   }
   function tfFrom(r, uid) {
     return withPic({ type: 'tf', q: esc(r.tf), choices: [{ t: 'True', why: r.a ? '' : 'One part of that sentence is wrong.' }, { t: 'False', why: r.a ? 'Every part of that sentence is right.' : '' }],
@@ -831,7 +839,7 @@
     show();
   }
   function reshuffle(q) {
-    if (q.type === 'tf') return q;
+    if (q.type === 'tf' || q.keep) return q;
     var ch = shuffle(q.choices), n = Object.assign({}, q); n.choices = ch;
     n.ans = q.type === 'multi' ? okIdx(ch) : ch.indexOf(q.choices[q.ans]);
     return n;
@@ -899,6 +907,7 @@
       return '<div class="hrow"><span>' + esc(d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })) + ' ' + esc(d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })) + '</span><span class="hbar"><i class="' + (pct >= 80 ? 'g' : pct >= 60 ? 'y' : 'r') + '" style="width:' + pct + '%"></i></span><b>' + r.s + ' / ' + r.n + ' (' + pct + '%)</b></div>';
     }).join('') + '</div></div>' : '';
     page('🏁 Final Exam Review', 'Pick a way to practice for the final.', ['#', 'Home'],
+      '<p class="lead fstyle">These practice questions are written the way your teacher writes his tests.</p>' +
       '<div class="fmodes">' +
       '<a class="fmode" href="#final/test"><span class="big">📝</span><div><b>Test mode: like the real final</b>50 questions: 40 from every unit, then 10 Part ID. No answers until you turn it in, just like a real test. Then you see your score for each unit and the why for everything you missed. Takes about 30 to 40 minutes.</div></a>' +
       '<a class="fmode m2" href="#final/practice"><span class="big">💬</span><div><b>Practice mode: answers as you go</b>30 mixed questions. After each one you see if you were right and why. Good for warming up.</div></a>' +
@@ -906,14 +915,14 @@
       '<a class="fmode m3" href="#final/quick"><span class="big">⚡</span><div><b>Quick review</b>10 mixed questions, answers as you go. About 5 minutes.' + (best('quick') !== undefined ? ' Best: ' + best('quick') + '%.' : '') + '</div></a>' +
       '<a class="fmode m5" href="#sim/mystery"><span class="big">🕵️</span><div><b>Mystery car: the final challenge</b>A hands-on test of everything: gear up, inspect a car, find its 3 problems, and decide if it is safe to drive. New car every time.' + (best('sim:mystery') !== undefined ? ' Best: ' + best('sim:mystery') + '%.' : '') + '</div></a>' +
       '<a class="fmode m4" href="#final/safety"><span class="big">🦺</span><div><b>Safety challenge</b>12 questions about staying safe: in the shop, on the road, and under the car.' + (best('safetyc') !== undefined ? ' Best: ' + best('safetyc') + '%.' : '') + '</div></a>' +
-      '</div>' + sayBtn('Final Exam Review. Test mode: like the real final. 50 questions: 40 from every unit, then 10 Part ID. No answers until you turn it in. Then you see your score for each unit and the why for everything you missed. Practice mode: 30 mixed questions, with the answer and the why after each one. Unit test practice: pick a unit and take a test as long as the real unit test, with multiple choice, true or false, and mark all that apply.' + utestBests() + ' Quick review: 10 mixed questions. Safety challenge: 12 questions about staying safe.', 'Read') + hist);
+      '</div>' + sayBtn('Final Exam Review. These practice questions are written the way your teacher writes his tests. Test mode: like the real final. 50 questions: 40 from every unit, then 10 Part ID. No answers until you turn it in. Then you see your score for each unit and the why for everything you missed. Practice mode: 30 mixed questions, with the answer and the why after each one. Unit test practice: pick a unit and take a test as long as the real unit test, with multiple choice, true or false, and mark all that apply.' + utestBests() + ' Quick review: 10 mixed questions. Safety challenge: 12 questions about staying safe.', 'Read') + hist);
   }
   function finalPractice() {
     page('💬 Final Exam Review: practice', 'Questions from every unit, mixed like the final. The teacher’s review list: Safety, VIN, Roadside, Oil, Brakes, Detailing, Used Car, and Part ID. Tools and Tires were tested this semester too, so they’re mixed in.', ['#final', 'Final Exam Review'], '<div class="card" id="qz"></div>');
     var box = document.getElementById('qz');
     (function go() {
       var qs = [];
-      FINAL_MIX.forEach(function (m) { qs = qs.concat(shuffle(unitQuestions(m[0])).slice(0, m[1])); });
+      FINAL_MIX.forEach(function (m) { qs = qs.concat(styleTake(m[0], m[1])); });
       runQuiz(box, shuffle(qs), { id: 'final', back: '#final', again: go, byUnit: true });
     })();
   }
@@ -938,6 +947,24 @@
       runQuiz(box, shuffle(qs), { id: safety ? 'safetyc' : 'quick', back: '#final', again: go, byUnit: true });
     })();
   }
+  /* final-style bank (finalstyle.js): every row of a unit as a question */
+  function styleQs(id) { return ((CC.finalStyle && CC.finalStyle[id]) || []).map(function (r) { return fromBank(r, id); }); }
+  /* n questions from a unit's final-style bank; the old bank fills in only if it runs short */
+  function styleTake(id, n) {
+    var qs = shuffle(dedupe(styleQs(id))).slice(0, n);
+    if (qs.length < n) qs = dedupe(qs.concat(shuffle(unitQuestions(id)))).slice(0, n);
+    return qs;
+  }
+  /* questions that share one stem (grp) sit together, in their written order (gi), where the first one landed */
+  function cluster(qs) {
+    var out = [], done = {};
+    qs.forEach(function (q) {
+      if (!q.grp) { out.push(q); return; }
+      if (done[q.grp]) return; done[q.grp] = 1;
+      out = out.concat(qs.filter(function (x) { return x.grp === q.grp; }).sort(function (a, b) { return a.gi - b.gi; }));
+    });
+    return out;
+  }
   function dedupe(qs) {
     var seen = {};
     return qs.filter(function (q) {
@@ -950,13 +977,13 @@
     page('📝 Final Exam Review: test mode', 'Like the real final: no answers until you turn it in. You can go back and change an answer before you turn it in. Stay on this page until you finish: leaving it starts the test over.', ['#final', 'Final Exam Review'], '<div class="card" id="qz"></div>');
     var box = document.getElementById('qz');
     var part1 = [];
-    TEST_MIX.forEach(function (m) { part1 = part1.concat(shuffle(dedupe(unitQuestions(m[0]))).slice(0, m[1])); });
+    TEST_MIX.forEach(function (m) { part1 = part1.concat(styleTake(m[0], m[1])); });
     part1 = shuffle(part1);
     var pid = [];
     CC.diagrams.filter(function (d) { return !d.steps; }).forEach(function (d) { pid.push(partQ(d, true)); });
     pid = shuffle(dedupe(pid)).slice(0, 6);
-    for (var k = 0; k < 2; k++) { pid.push(toolQ(true)); pid.push(dashQ()); }
-    pid = shuffle(dedupe(pid)).slice(0, 10);
+    for (var k = 0; k < 8; k++) { pid.push(toolQ(true)); pid.push(dashQ()); } /* spares: a repeated tool or light is dropped below */
+    pid = shuffle(dedupe(part1.concat(pid)).slice(part1.length, part1.length + 10)); /* 10, never naming a light Part 1 already asked about */
     var qs = part1.concat(pid), N1 = part1.length;
     testUI(box, qs, {
       sec: function (i) { return i < N1 ? 'Part 1: Every unit' : 'Part 2: Part ID'; },
@@ -1033,19 +1060,23 @@
     var N = utestLen(id), u = unit(id); if (!N || !u) return unitTestPick();
     page('📋 Unit ' + u.n + ' test practice: ' + esc(u.name), N + ' questions, ' + N + ' points, like the real unit test. No answers until you turn it in. You can go back and change an answer. Leaving this page starts the test over.', ['#final/unit', 'Unit test practice'], '<div class="card" id="qz"></div>');
     var box = document.getElementById('qz');
-    var pool = unitQuestions(id).concat(unitQuestions(id)); /* picture questions are random, so two rounds give more of them */
-    if (id === 'tools') for (var k = 0; k < 8; k++) pool.push(toolQ(true));
-    pool = dedupe(shuffle(pool));
-    if (UNIT_PICS[id]) {
-      /* keep about the real number of picture questions: her real photos and drawings (pics.js) first, then other pictures */
-      var pics = pool.filter(function (q) { return q.photo; }).sort(function (a, b) { return (b.alt ? 1 : 0) - (a.alt ? 1 : 0); }).slice(0, UNIT_PICS[id]);
-      pool = pics.concat(pool.filter(function (q) { return !q.photo; }));
+    /* 2026-12-10: questions come from the final-style bank (finalstyle.js), written the way her teacher writes his tests.
+       Only if a unit runs short do the old banks fill the rest. */
+    var pool = shuffle(dedupe(styleQs(id)));
+    if (pool.length < N) {
+      var old = unitQuestions(id).concat(unitQuestions(id)); /* picture questions are random, so two rounds give more of them */
+      if (id === 'tools') for (var k = 0; k < 8; k++) old.push(toolQ(true));
+      old = dedupe(shuffle(old));
+      if (UNIT_PICS[id]) {
+        var pics = old.filter(function (q) { return q.photo; }).sort(function (a, b) { return (b.alt ? 1 : 0) - (a.alt ? 1 : 0); }).slice(0, UNIT_PICS[id]);
+        old = pics.concat(old.filter(function (q) { return !q.photo; }));
+      }
+      pool = dedupe(pool.concat(old));
     }
-    var mc = pool.filter(function (q) { return !q.type; }), tf = pool.filter(function (q) { return q.type === 'tf'; }), mu = pool.filter(function (q) { return q.type === 'multi'; });
-    var nM = Math.min(mu.length, N >= 25 ? 4 : 3), nT = Math.min(tf.length, Math.round(N * 0.3)), nC = Math.min(mc.length, N - nM - nT);
-    if (nC + nT + nM < N) nT = Math.min(tf.length, N - nM - nC);
-    if (nC + nT + nM < N) nM = Math.min(mu.length, N - nT - nC);
-    var qs = shuffle(mc.slice(0, nC)).concat(shuffle(tf.slice(0, nT)), shuffle(mu.slice(0, nM))), S = [['Part 1: Multiple choice', 0], ['Part 2: True or false', nC], ['Part 3: Mark all that apply', nC + nT]];
+    pool = pool.slice(0, N);
+    var mc = cluster(pool.filter(function (q) { return !q.type; })), tf = shuffle(pool.filter(function (q) { return q.type === 'tf'; })), mu = shuffle(pool.filter(function (q) { return q.type === 'multi'; }));
+    var nC = mc.length, nT = tf.length, nM = mu.length;
+    var qs = mc.concat(tf, mu), S = [['Part 1: Multiple choice', 0], ['Part 2: True or false', nC], ['Part 3: Mark all that apply', nC + nT]];
     function secOf(i) { var s = S[0]; S.forEach(function (x) { if (i >= x[1]) s = x; }); return s; }
     testUI(box, qs, {
       sec: function (i) { return secOf(i)[0]; },
