@@ -343,8 +343,8 @@
 
   /* ---------- runner ---------- */
   var R = null;
-  function startRun(list, key, title, back) {
-    R = { list: list, key: key, title: title, back: back, i: 0, score: 0, results: [] };
+  function startRun(list, key, title, back, strict) {
+    R = { list: list, key: key, title: title, back: back, i: 0, score: 0, results: [], strict: !!strict };
     renderItem();
   }
   function bankAdd(id) { store.bank[id] = Date.now(); save(); }
@@ -368,7 +368,7 @@
       h += '<div class="bins">' + AN.clues.map(function (c) { return '<button class="choice" data-c="' + c.id + '" style="border-color:' + c.color + '55"><span class="be">' + c.emoji + '</span>' + esc(c.name) + '</button>'; }).join('') + '</div>';
     } else if (it.type === 'type') {
       var isBody = it.pic.indexOf('body') === 0;
-      var box = '<div class="tapask">' + it.ask + ' ' + sayBtn(it.ask) + '</div><form id="tform" class="typeform" autocomplete="off"><input id="tin" class="typein" type="text" spellcheck="false" autocapitalize="off" aria-label="Your answer" placeholder="Type it here"><button class="btn primary" type="submit">Check</button></form><button class="btn ghost small" id="idk" type="button">Show me</button>';
+      var box = '<div class="tapask">' + it.ask + ' ' + sayBtn(it.ask) + '</div><form id="tform" class="typeform" autocomplete="off"><input id="tin" class="typein" type="text" spellcheck="false" autocapitalize="off" aria-label="Your answer" placeholder="Type it here"><button class="btn primary" type="submit">Check</button></form><button class="btn ghost small" id="idk" type="button">' + (R.strict ? 'Skip' : 'Show me') + '</button>';
       if (isBody) h += '<div class="qsplit"><div class="diawrap bodyw" id="qpic">' + diagram(it.pic, { labels: false }) + '</div><div>' + box + '<div id="fb"></div><div class="actions" id="nx"></div></div></div>';
       else h += '<div class="diawrap" id="qpic">' + diagram(it.pic, { labels: false }) + '</div>' + box;
     } else if (it.type === 'tap') {
@@ -409,8 +409,18 @@
   }
   function afterPic(it) { var fp = document.getElementById('fpic'); if (fp && it.hl) hlParts(fp, it.hl); }
 
+  function strictAnswer(ok, given, btn) {
+    R.tries = 1;
+    if (btn) btn.classList.add('picked');
+    app.querySelectorAll('.choice, #tin, #tform button, #idk').forEach(function (b) { b.disabled = true; });
+    var tapd = document.getElementById('tapd'); if (tapd) tapd.style.pointerEvents = 'none';
+    document.getElementById('fb').innerHTML = '<div class="msg saved">📝 Answer saved. You will see how you did at the end.</div>';
+    finishItem(ok);
+    R.results[R.results.length - 1].given = given;
+  }
   function answerMC(k, btn) {
     if (R.done) return;
+    if (R.strict) return strictAnswer(R.order[k].ok, R.order[k].t, btn);
     var it = R.item, c = R.order[k]; R.tries++;
     if (c.ok) {
       btn.classList.add('right');
@@ -432,6 +442,7 @@
   }
   function answerBin(cid, btn) {
     if (R.done) return;
+    if (R.strict) return strictAnswer(cid === R.item.right, CLUE[cid].emoji + ' ' + CLUE[cid].name, btn);
     var it = R.item; R.tries++;
     if (cid === it.right) {
       btn.classList.add('right'); app.querySelectorAll('.choice').forEach(function (b) { b.disabled = true; });
@@ -450,7 +461,8 @@
   function answerType(val) {
     if (R.done) return;
     var it = R.item, res = val === null ? 'giveup' : checkTyped(val, it.name), show = plainName(it.name);
-    if (res === 'empty') { feedback(false, 'Type your answer first, or tap "Show me."'); return; }
+    if (res === 'empty') { feedback(false, 'Type your answer first, or tap "' + (R.strict ? 'Skip' : 'Show me') + '."'); return; }
+    if (R.strict) return strictAnswer(res === 'exact' || res === 'close', val === null ? '(skipped)' : val, null);
     R.tries++;
     function lock() { document.getElementById('tin').disabled = true; app.querySelectorAll('#tform button, #idk').forEach(function (b) { b.disabled = true; }); }
     if (res === 'exact') { lock(); feedback(true, (R.tries === 1 ? '✅ Right! ' : '✅ Got it on the second try. ') + it.whyRight); finishItem(R.tries === 1); return; }
@@ -467,7 +479,8 @@
     if (R.done) return;
     var it = R.item, d = document.getElementById('tapd');
     d.querySelectorAll('.wrong').forEach(function (g) { g.classList.remove('wrong'); });
-    var nameOf = function (x) { var e = AN.art.parts[it.partsOf][x]; return e ? e : [x, '']; };
+    var nameOf = function (x) { var e = it.partsOf === 'body' ? (MUS[x] ? [MUS[x].name, ''] : null) : AN.art.parts[it.partsOf][x]; return e ? e : [x, '']; };
+    if (R.strict) { hlParts(d, p, 'picked'); return strictAnswer(p === it.target, 'you tapped the ' + nameOf(p)[0], null); }
     if (p === it.target) {
       R.tries++;
       hlParts(d, p, 'right');
@@ -493,15 +506,16 @@
     if (R.key) { if (best(R.key) === undefined || pct > best(R.key)) store.best[R.key] = pct; save(); }
     var msg = pct === 100 ? 'Perfect! 🎉' : pct >= 90 ? 'Awesome work!' : pct >= 70 ? 'Getting there!' : 'Keep practicing. Every miss is saved for review.';
     var missed = R.results.filter(function (r) { return !r.ok; });
-    var h = '<div class="card score"><div class="big">' + pct + '%</div><div>' + R.score + ' of ' + R.list.length + ' right on the first try</div><h2 style="margin-top:8px">' + msg + '</h2>' +
+    var h = '<div class="card score">' + (R.strict ? '<div class="small">⏱️ Test conditions</div>' : '') + '<div class="big">' + pct + '%</div><div>' + R.score + ' of ' + R.list.length + ' right' + (R.strict ? '' : ' on the first try') + '</div><h2 style="margin-top:8px">' + msg + '</h2>' +
       '<div class="actions" style="justify-content:center"><button class="btn primary" id="again">Go again</button>' + (missed.length ? '<button class="btn" id="pm">Practice the ' + missed.length + ' I missed</button>' : '') + '<a class="btn ghost" href="' + R.back[0] + '">Back</a></div></div>';
     if (missed.length) {
       h += '<div class="card missed"><h3 class="ch">What to remember</h3>' + missed.map(function (r) {
         var it = r.item, ans, why;
         if (it.type === 'mc') { var rc = it.ch.filter(function (c) { return c.ok; })[0]; ans = rc.t; why = rc.why; }
         else if (it.type === 'bins') { ans = it.ans; why = it.whyRight; }
+        else if (it.type === 'type') { ans = plainName(it.name); why = it.whyRight; }
         else { ans = it.label; why = it.whyRight; }
-        return '<div class="mrow"><div class="mq">' + (it.type === 'bins' ? it.q : it.type === 'tap' ? it.ask : it.q) + '</div><div class="ma">✅ ' + esc(ans) + '</div><div class="mw">' + why + '</div></div>';
+        return '<div class="mrow"><div class="mq">' + (it.type === 'bins' ? it.q : it.type === 'tap' || it.type === 'type' ? it.ask : it.q) + '</div>' + (r.given ? '<div class="mg">❌ Your answer: ' + esc(r.given) + '</div>' : '') + '<div class="ma">✅ ' + esc(ans) + '</div><div class="mw">' + why + '</div></div>';
       }).join('') + '</div>';
     }
     page([R.back[0], R.back[1]], h);
@@ -581,6 +595,7 @@
     if (fresh) return { href: '#a/' + fresh.s.id + '/' + fresh.a.id, icon: fresh.a.icon, t: fresh.a.name, why: 'Next new activity in ' + fresh.s.name + ' (' + (all.length - all.filter(function (x) { return x.b === undefined; }).length) + ' of ' + all.length + ' tried so far).' };
     var low = all.filter(function (x) { return x.b < 80; }).sort(function (x, y) { return x.b - y.b; })[0];
     if (low) return { href: '#a/' + low.s.id + '/' + low.a.id, icon: low.a.icon, t: low.a.name, why: 'Your lowest score (' + low.b + '%) in ' + low.s.name + '. Get it to 80%.' };
+    if (best('test') !== undefined && best('test') >= 80 && (best('exam') === undefined || best('exam') < 85)) return { href: '#exam', icon: '⏱️', t: 'Test conditions', why: 'Your practice test is strong. Now try it like the real test: one try, no hints' + (best('exam') !== undefined ? ' (best so far ' + best('exam') + '%)' : '') + '.' };
     if (best('test') === undefined || best('test') < 90) return { href: '#test', icon: '📝', t: 'Practice test', why: 'Every activity is at 80% or more. Now try the mixed test' + (best('test') !== undefined ? ' (best so far ' + best('test') + '%)' : '') + '.' };
     return { href: '#review', icon: '🔁', t: 'Review my mistakes', why: 'You are in great shape. Keep it fresh by reviewing what you missed.' };
   }
@@ -596,7 +611,7 @@
       '<div class="qgroups">' +
       '<div class="qg"><span class="ql">📖 Learn</span><div class="quick"><a class="qk" href="#guide">📘 Study guide</a><a class="qk" href="#regions">🗺️ Body regions</a><a class="qk" href="#cards">🃏 Flashcards</a><a class="qk" href="#sheet">📄 Decoder sheet</a></div></div>' +
       '<div class="qg"><span class="ql">🔎 Explore</span><div class="quick"><a class="qk" href="#x/body">🧍 The body</a><a class="qk" href="#moves">🏃 Movements</a><a class="qk" href="#x/sarc">🎚️ Sarcomere</a><a class="qk" href="#myo">📈 Myogram lab</a></div></div>' +
-      '<div class="qg"><span class="ql">✅ Check yourself</span><div class="quick"><a class="qk" href="#test">📝 Practice test</a><a class="qk" href="#progress">📊 My progress</a></div></div>' +
+      '<div class="qg"><span class="ql">✅ Check yourself</span><div class="quick"><a class="qk" href="#test">📝 Practice test</a><a class="qk" href="#exam">⏱️ Test conditions</a><a class="qk" href="#progress">📊 My progress</a></div></div>' +
       '</div></div>';
     h += nextCard();
     if (nBank) h += '<a class="review" href="#review"><span class="big">🔁</span><span><b>Review my mistakes</b>' + nBank + ' saved to practice again</span></a>';
@@ -727,7 +742,12 @@
     SECTIONS.forEach(function (s) { s.acts.forEach(function (a) { if (a.gen) out.push({ s: s.id, list: shuffle(a.gen()) }); }); });
     return out;
   }
-  function test() {
+  function exam() {
+    page(['#', 'Home'], '<div class="card"><h2>⏱️ Test conditions</h2><p class="lead">Practice like it is the real test.</p><ul><li><b>20 questions</b> from the whole unit.</li><li><b>One try</b> per question, no hints.</li><li>You will <b>not</b> see if you are right until the end.</li><li>At the end, every miss shows your answer, the right answer and why.</li></ul><p class="small">🔊 Read-aloud still works.</p><div class="actions"><button class="btn primary" id="go">Start the test</button><a class="btn ghost" href="#test">Use the regular practice test instead</a></div></div>');
+    document.getElementById('go').onclick = function () { startRun(testList(), 'exam', 'Test conditions', ['#', 'Home'], true); R.again = exam; };
+  }
+  function test() { startRun(testList(), 'test', 'Practice test', ['#', 'Home']); R.again = test; }
+  function testList() {
     var groups = allIds(), list = [], seen = {};
     // 20: lean on naming muscles (8), then the rest
     var want = { name: 6, major: 5, layers: 2, sarc: 3, slide: 2, energy: 2 };
@@ -736,8 +756,7 @@
       var n = 0, k = 0;
       while (n < want[sid] && k < 200) { var grp = g[k % g.length]; var id = grp.list.pop(); k++; if (id && !seen[id]) { seen[id] = 1; list.push(id); n++; } }
     });
-    startRun(shuffle(list), 'test', 'Practice test', ['#', 'Home']);
-    R.again = test;
+    return shuffle(list);
   }
   function review() {
     var list = Object.keys(store.bank).filter(function (id) { try { return !!makeItem(id); } catch (e) { return false; } });
@@ -947,6 +966,7 @@
     if (p[0] === 'myo') return myoLab();
     if (p[0] === 'progress') return progressPage();
     if (p[0] === 'test') return test();
+    if (p[0] === 'exam') return exam();
     if (p[0] === 'review') return review();
     home();
   }
