@@ -646,7 +646,7 @@ CC.simList.push({ id: 'brakebuild', unit: 'brakes', icon: '🧩', title: 'Build 
       var pct = Math.max(0, 100 - st.mistakes * 10);
       ui.setBest('sim:brakebuild', pct); if (!st.mistakes) ui.confetti();
       if (!st.floorMsg) fb.innerHTML = '';
-      fb.innerHTML += '<div class="msg good"><b>🎉 Stopped! The rotor is glowing.</b> Friction between the pads and the rotor turned the car’s <b>kinetic energy</b> (motion) into <b>heat</b>. Mistakes: ' + st.mistakes + '. <div class="rightans"><b>The order:</b> listen for the squeal and measure the pads (replace under 1/8 inch). Rotor over the studs, bracket, pads (wear-tab pad on the inner side), push the piston back with a C-clamp, caliper over the pads, slide pin bolts, brake hose, wheel, lug nuts in a star pattern. Pump the pedal until it’s firm before you drive. Pressure path: pedal, booster, master cylinder, brake lines, hose, caliper piston, pads, rotor.</div></div>' +
+      fb.innerHTML += '<div class="msg good"><b>🎉 Stopped! The rotor is hot.</b> Friction between the pads and the rotor turned the car’s <b>kinetic energy</b> (motion) into <b>heat</b>. Mistakes: ' + st.mistakes + '. <div class="rightans"><b>The order:</b> listen for the squeal and measure the pads (replace under 1/8 inch). Rotor over the studs, bracket, pads (wear-tab pad on the inner side), push the piston back with a C-clamp, caliper over the pads, slide pin bolts, brake hose, wheel, lug nuts in a star pattern. Pump the pedal until it’s firm before you drive. Pressure path: pedal, booster, master cylinder, brake lines, hose, caliper piston, pads, rotor.</div></div>' +
         ui.sayBtn('Stopped! Friction between the pads and rotor turned the car’s kinetic energy into heat. The order: listen for the squeal and measure the pads. Rotor, bracket, pads with the wear tab pad on the inner side, push the piston back with a C-clamp, caliper, slide pin bolts, brake hose, wheel, lug nuts in a star pattern. Pump the pedal before you drive.', 'Read');
       act.innerHTML = '<button class="btn primary" id="bbredo">Do it again</button><button class="btn" id="bbdrum">🥁 Bonus: build a drum brake</button>';
       document.getElementById('bbredo').onclick = function () { st.mistakes = 0; inspect(); };
@@ -707,7 +707,7 @@ CC.simList.push({ id: 'brakebuild', unit: 'brakes', icon: '🧩', title: 'Build 
         it.g.addEventListener('pointerup', up); it.g.addEventListener('pointercancel', up);
       });
       dStep();
-      say('Bonus round: build a <b>drum brake</b> (most cars have drums on the rear). Drag the parts onto the wheel in order.', 'Bonus round: build a drum brake. Most cars have drums on the rear. Drag the parts onto the wheel in order.', '');
+      say('Bonus round: build a <b>drum brake</b>. Many smaller cars and trucks still use drums on the rear; most new cars have discs on all four wheels. Drag the parts onto the wheel in order.', 'Bonus round: build a drum brake. Many smaller cars and trucks still use drums on the rear; most new cars have discs on all four wheels. Drag the parts onto the wheel in order.', '');
     }
     function dNext() { for (var i = 0; i < DORDER.length; i++) { var k = DORDER[i]; if (k === 'shoes' ? !(st.done.shoel && st.done.shoer) : !st.done[k]) return k; } return null; }
     function dStep() {

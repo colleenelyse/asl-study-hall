@@ -90,8 +90,8 @@
     }
     if (cap === 'brake') {
       if (fl === 'water') return ['spongy', 'SPONGY BRAKES', '<b>✗ Water in the brake fluid!</b> Water boils at a much lower temperature. Hard braking heats it into steam bubbles. Bubbles squeeze, so the pedal goes soft and sinks. The brakes can fail.'];
-      if (fl === 'washer') return ['spongy', 'BRAKES FAIL', '<b>✗ Washer fluid in the brakes!</b> The rubber seals swell, and the water and alcohol boil when the brakes get hot. The pedal goes spongy and the brakes can fail.'];
-      if (fl === 'coolant') return ['spongy', 'BRAKES FAIL', '<b>✗ Coolant in the brakes!</b> It ruins the seals and boils at a low temperature. The pedal goes spongy and the brakes can fail.'];
+      if (fl === 'washer') return ['spongy', 'BRAKES FAIL', '<b>✗ Washer fluid in the brakes!</b> It is mostly water and alcohol, which boil at a much lower temperature than brake fluid. When the brakes get hot, it boils into bubbles, so the pedal goes spongy or sinks and the brakes can fail.'];
+      if (fl === 'coolant') return ['spongy', 'BRAKES FAIL', '<b>✗ Coolant in the brakes!</b> It has water in it, which boils at a much lower temperature than brake fluid. When the brakes get hot, it boils into bubbles, so the pedal goes spongy or sinks and the brakes can fail.'];
       return ['spongy', 'BRAKES FAIL', '<b>✗ ' + (fl === 'oil' ? 'Motor oil' : fl === 'atf' ? 'ATF' : 'Power steering fluid') + ' in the brakes!</b> Oil-type fluids make the rubber seals in the brakes swell up. Swollen seals leak and stick, and the brakes can fail.'];
     }
     if (cap === 'washer') {
@@ -503,9 +503,17 @@
         ped.style.transformOrigin = (cx - 200) + 'px 820px'; ped.style.transformBox = 'view-box';
         A(ped, [{ transform: 'rotate(0deg)' }, { transform: 'rotate(-10deg)', offset: 0.3 }, { transform: 'rotate(-26deg)' }], { duration: 1300, easing: 'ease-in', fill: 'forwards' });
         t(cx - 200, 1160, 'pedal sinks to the floor', 'fl-psm', P);
-        var seal = mk('circle', { cx: cx + 130, cy: 960, r: 50, fill: 'none', stroke: '#2a2a2a', 'stroke-width': 18 }, P);
-        A(seal, [{ r: 50, strokeWidth: 18 }, { r: 70, strokeWidth: 40 }], { duration: 1400, easing: 'ease-out', fill: 'forwards' });
-        t(cx + 130, 1060, 'seal swells', 'fl-psm', P);
+        if (fl === 'oil' || fl === 'atf' || fl === 'ps') { /* oil-type fluids swell the rubber seals */
+          var seal = mk('circle', { cx: cx + 130, cy: 960, r: 50, fill: 'none', stroke: '#2a2a2a', 'stroke-width': 18 }, P);
+          A(seal, [{ r: 50, strokeWidth: 18 }, { r: 70, strokeWidth: 40 }], { duration: 1400, easing: 'ease-out', fill: 'forwards' });
+          t(cx + 130, 1060, 'seal swells', 'fl-psm', P);
+        } else { /* water, washer fluid, coolant: boils into steam bubbles */
+          for (var sb = 0; sb < 10; sb++) {
+            var bub = mk('circle', { cx: cx + 130 + rnd(-60, 60), cy: 1010, r: rnd(6, 14), fill: 'none', stroke: '#bfe6ff', 'stroke-width': 4, opacity: 0 }, P);
+            A(bub, [{ transform: 'translateY(0)', opacity: 0 }, { opacity: 0.9, offset: 0.2 }, { transform: 'translateY(-' + rnd(60, 120) + 'px)', opacity: 0.6 }], { duration: rnd(1000, 1600), delay: 200 + sb * 80, fill: 'forwards' });
+          }
+          t(cx + 130, 1060, 'fluid boils', 'fl-psm', P);
+        }
         var lamp = mk('g', {}, P);
         mk('circle', { cx: cx + 350, cy: 940, r: 56, fill: '#3a0e10', stroke: '#ff4d4d', 'stroke-width': 6 }, lamp);
         t(cx + 350, 962, '(!)', 'fl-big', lamp, { 'font-size': 52 });
@@ -581,7 +589,7 @@
       setTimeout(function () { layer.stream.innerHTML = ''; anim(dmg[0], cap, bo.id, dmg[1]); }, RM ? 100 : 750);
       var right = st.jobs[st.job];
       setTimeout(function () {
-        var fix = cap === 'brake' ? ' If this really happens, don’t drive: the whole brake system has to be flushed, and the seals may need replacing.' : (dmg[0] === 'sludge' || dmg[0] === 'engine' || dmg[0] === 'freeze' || dmg[0] === 'overheat') ? ' If this really happens, don’t drive. It has to be drained and flushed.' : ' If this really happens, it has to be drained and flushed.';
+        var fix = cap === 'brake' ? ' If this really happens, don’t drive: the whole brake system has to be flushed' + (bo.id === 'oil' || bo.id === 'atf' || bo.id === 'ps' ? ', and the seals may need replacing.' : '.') : (dmg[0] === 'sludge' || dmg[0] === 'engine' || dmg[0] === 'freeze' || dmg[0] === 'overheat') ? ' If this really happens, don’t drive. It has to be drained and flushed.' : ' If this really happens, it has to be drained and flushed.';
         say(dmg[2] + fix + '<div class="rightans">The ' + CAPS[cap].name + ' (' + CAPS[cap].sym + ') takes ' + BOT[cap].short + ' only. Your job: ' + JOB[right].toLowerCase().replace('.', '') + ': the ' + BOT[right].short + ' bottle goes in the cap with ' + CAPS[right].sym + '.</div>', 'bad');
         act.innerHTML = '<button class="btn primary" id="fltry">Try again</button>';
         act.querySelector('#fltry').onclick = function () { layer.fx.innerHTML = ''; st.busy = false; goHome(bo, false); startJob(); };

@@ -34,17 +34,18 @@ CC.simList.push({ id: 'ppe', unit: 'safety', icon: '🥽', title: 'Dress for the
   var JOBS = [
     { id: 'oil', icon: '🛢️', title: 'Change the oil', task: 'Change the oil with the car up on the lift. You will stand under the car.', need: ['bumpcap', 'nitrile'], bad: [], spin: false },
     { id: 'grind', icon: '⚙️', title: 'Grind metal', task: 'Grind rust off a metal bracket on the bench grinder.', need: ['faceshield', 'earpro', 'hairtie'], bad: [], spin: true },
-    { id: 'battery', icon: '🔋', title: 'Move a battery', task: 'Take a car battery out and carry it to the charger.', need: ['nitrile'], bad: [], spin: false },
+    { id: 'battery', icon: '🔋', title: 'Move a battery', task: 'Take a car battery out and carry it to the charger.', need: ['nitrile'], bad: [], spin: false,
+      note: 'Battery acid: safety glasses or splash goggles plus acid-resistant gloves (nitrile or rubber). Add a face shield and an apron when acid could splash, such as filling or cleaning a battery.' },
     { id: 'air', icon: '🔧', title: 'Impact wrench', task: 'Take lug nuts off with the impact wrench, a loud air tool.', need: ['earpro', 'hairtie'], bad: [], spin: true },
     { id: 'chem', icon: '🧴', title: 'Brake cleaner', task: 'Spray brake cleaner on a dirty brake part.', need: ['nitrile'], bad: ['mechgloves'], spin: false },
     { id: 'wash', icon: '🧽', title: 'Wash a car', task: 'Wash a car in the shop’s wash bay.', need: [], bad: [], spin: false }
   ];
   var WHY_MISSING = {
-    glasses: { all: 'Safety glasses are the most important PPE. You wear them the whole time you are in the shop.', grind: 'Hot metal bits fly off the wheel.', oil: 'Used oil can drip right into your eyes when you look up.', battery: 'Battery acid can splash.', air: 'Rust and dirt fly off the wheel.', chem: 'Brake cleaner sprays back and mists.', wash: 'Soapy water splashes, and you are still in the shop.' },
+    glasses: { all: 'Safety glasses are the most important PPE. You wear them the whole time you are in the shop.', grind: 'Hot metal bits fly off the wheel.', oil: 'Used oil can drip right into your eyes when you look up.', battery: 'Battery acid can splash. Wear safety glasses or splash goggles. Add a face shield and an apron when acid could splash, such as filling or cleaning a battery.', air: 'Rust and dirt fly off the wheel.', chem: 'Brake cleaner sprays back and mists.', wash: 'Soapy water splashes, and you are still in the shop.' },
     faceshield: { all: 'Glasses only cover your eyes. When you grind, a face shield goes over your glasses to stop sparks hitting your face.' },
     earpro: { all: 'This tool is so loud you would have to raise your voice (about 90 decibels). Loud noise damages your hearing for good.' },
     bumpcap: { all: 'Under a car on a lift it is easy to bang your head on hard metal parts. A bump cap protects your head.' },
-    nitrile: { all: 'Nitrile gloves hold up to gas, oil and solvents.', oil: 'Used motor oil has harmful chemicals that soak into your skin.', battery: 'Battery acid (sulfuric acid) burns skin.', chem: 'Brake cleaner is a strong solvent that dries out and burns skin.' },
+    nitrile: { all: 'Nitrile gloves hold up to gas, oil and solvents.', oil: 'Used motor oil has harmful chemicals that soak into your skin.', battery: 'Battery acid (sulfuric acid) burns skin. Wear acid-resistant gloves (nitrile or rubber).', chem: 'Brake cleaner is a strong solvent that dries out and burns skin.' },
     hairtie: { all: 'Long hair can get grabbed by a spinning part and pull you in. Tie it back.' },
     boots: { all: 'Heavy parts get dropped in a shop. Steel-toe boots protect your feet.', battery: 'A car battery weighs about 40 pounds.' }
   };
@@ -452,8 +453,8 @@ CC.simList.push({ id: 'ppe', unit: 'safety', icon: '🥽', title: 'Dress for the
       mk('circle', { cx: FIG.x + 170, cy: 260, r: 52, fill: '#3ecf8e' }, ck);
       mk('path', { d: 'M ' + (FIG.x + 146) + ',260 l 18,18 l 32,-36', fill: 'none', stroke: '#fff', 'stroke-width': 12, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, ck);
       ck.animate([{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: RM ? 1 : 350, fill: 'forwards' });
-      var html = '<b>✓ Dressed for the job!</b> ' + ui.esc(cap(list(rightList(j)))) + '.' + (extra.length ? ' <span class="small">Also fine, but not needed here: ' + ui.esc(list(names(extra))) + '.</span>' : '');
-      say(html, 'Dressed for the job! ' + cap(list(rightList(j))) + '.' + (extra.length ? ' Also fine, but not needed here: ' + list(names(extra)) + '.' : ''), 'good');
+      var html = '<b>✓ Dressed for the job!</b> ' + ui.esc(cap(list(rightList(j)))) + '.' + (j.note ? ' ' + ui.esc(j.note) : '') + (extra.length ? ' <span class="small">Also fine, but not needed here: ' + ui.esc(list(names(extra))) + '.</span>' : '');
+      say(html, 'Dressed for the job! ' + cap(list(rightList(j))) + '.' + (j.note ? ' ' + j.note : '') + (extra.length ? ' Also fine, but not needed here: ' + list(names(extra)) + '.' : ''), 'good');
       st.log.push({ job: j, ok: true });
       var last = st.j >= JOBS.length - 1;
       act.innerHTML = '<button class="btn primary" id="ppenext">' + (last ? 'See my results' : 'Next job ➜') + '</button>';

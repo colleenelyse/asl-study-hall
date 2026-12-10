@@ -5,7 +5,8 @@
    flashing check engine = catalytic converter overheats, battery = car dies in traffic, fuel = runs out of gas, TPMS = flat.
    Art: the teacher's batch 19 dashboard, cluster, gauge needle, steering wheel, hazard button and battery/oil/turn indicators
    (img/sim/dash-*.png); the other warning-light icons are CC.dashSvg. Pulling over = tap the hazard button first.
-   Class color rule: red = stop soon and safely; yellow/amber = check soon; green/blue = just information. 8 lights a round. */
+   Class color rule: red = stop soon and safely; yellow/amber = check soon; green/blue = just information. 8 lights a round.
+   Exception: the red airbag light (the car drives fine, but the airbags may not open in a crash: get it fixed right away). */
 (function () {
   window.CC = window.CC || {}; CC.sims = CC.sims || {}; CC.simList = CC.simList || [];
   CC.simList.push({ id: 'dashemerg', unit: 'road', icon: '🚨', title: 'Dashboard emergency', sub: 'You’re driving. A warning light comes on. What do you do?' });
@@ -45,6 +46,7 @@
       green: 'Green = just information.',
       blue: 'Blue = just information.'
     };
+    var AIRBAG_X = 'Red means serious. Most red lights mean pull over soon, but the airbag light is the exception. The car drives fine, but the airbags may not open in a crash, so get it fixed right away, not someday.';
     var RULEBG = { red: '#ff6b6b', yellow: '#ffc24a', green: '#3ecf8e', blue: '#6fb0ff' };
 
     var P = 'Pull over safely and turn off the engine', S = 'Keep driving carefully and get it checked soon', I = 'Keep driving: it’s just information';
@@ -109,9 +111,9 @@
       },
       airbag: {
         sym: '',
-        opts: [['Keep driving and get it checked soon: the airbag may not work in a crash', 'ok', 'Red means serious. The car still drives fine, but the airbags may not open in a crash. Get it fixed soon.'],
-          [P, 'meh', 'Safe, but stopping doesn’t fix it. The car drives fine; the airbag may not work in a crash. Get it checked soon.'],
-          [I, 'bad', 'It’s red: the airbags may not open in a crash. That’s serious. Get it checked soon.']]
+        opts: [['Keep driving and get it fixed right away: the airbag may not work in a crash', 'ok', 'The car still drives fine, but the airbags may not open in a crash. Get it fixed right away, not someday.'],
+          [P, 'meh', 'Safe, but stopping doesn’t fix it. The car drives fine; the airbags may not open in a crash. Get it fixed right away.'],
+          [I, 'bad', 'It’s red: the airbags may not open in a crash. That’s serious. Get it fixed right away, not someday.']]
       },
       seatbelt: {
         sym: '',
@@ -409,7 +411,7 @@
       ['Pump some washer fluid into the brakes and keep going', 'bad', 'Never put any other fluid in the brakes. Washer fluid isn’t brake fluid and can wreck the system. And with a leak, the brakes can fail.', 'soft']
     ];
     function choose(ev, o, idx) {
-      var d = dash(ev.k), col = colorOf(d), rule = '<span class="dashemerg-rule" style="background:' + RULEBG[col] + '">' + col.toUpperCase() + '</span>' + ui.esc(RULE[col]);
+      var d = dash(ev.k), col = colorOf(d), rule = '<span class="dashemerg-rule" style="background:' + RULEBG[col] + '">' + col.toUpperCase() + '</span>' + ui.esc(ev.k === 'airbag' ? AIRBAG_X : RULE[col]);
       if (ev.flashing) rule += ' <b>Flashing check engine = stop driving.</b>';
       act.innerHTML = ''; nextOn([]);
       if (o[1] !== 'meh') step('Watch what happens.');
@@ -592,7 +594,7 @@
         return '<tr><td>' + CC.dashSvg(d, 54) + '</td><td><b>' + ui.esc(d[1]) + (ev.flashing ? ' (flashing)' : '') + '</b><br>' + ui.esc(best) + '</td><td>' + (ok && ok[1] ? '✓' : '✗') + '</td></tr>';
       }).join('');
       say('<b>🏁 You got ' + st.firstTry + ' of ' + ROUND + ' right on the first try.</b> Mistakes: ' + st.mistakes + '.' +
-        '<div class="rightans"><b>The color rule:</b> RED = serious, stop soon and safely. YELLOW = check soon. GREEN or BLUE = just information. A FLASHING check engine light = stop driving.</div>' +
+        '<div class="rightans"><b>The color rule:</b> RED = serious, stop soon and safely. YELLOW = check soon. GREEN or BLUE = just information. A FLASHING check engine light = stop driving. The exception: the red AIRBAG light. The car drives fine, so you can keep driving, but get it fixed right away.</div>' +
         '<table class="dashemerg-tbl">' + rows + '</table>', st.mistakes ? '' : 'good', 'Read');
       act.innerHTML = '<button class="btn primary" id="deagain">Do it again</button>';
       document.getElementById('deagain').onclick = reset;

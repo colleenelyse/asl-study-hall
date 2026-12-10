@@ -35,6 +35,7 @@
     var RM = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     var MU = { dry: 0.7, wet: 0.4 }, MASS = { empty: 1, loaded: 1.5 }, LOADGRIP = 0.87; /* loaded: brakes, not tires, limit: ~15% longer */
     var HEAT = 0.07; /* degrees F per mph^2 per unit mass, for one stop */
+    var FADE_T = 600, GLOW_T = 900, BAR_T = 1500; /* fade can start ~600-700°F (pads vary); dull red glow ~900°F; bar runs 100 to 1,600°F */
     var AMB = 100, MAXFT = 650, RX0 = 120, RX1 = 1520, RY = 690, PXFT = (RX1 - RX0) / MAXFT;
     var PIV = [1440, 792];
     var ROAD_Y = 526, WHEELS = [[380, 470], [790, 470]], ROTOR = [1270, 246];
@@ -60,7 +61,7 @@
         q: 'Going down a long mountain road, you brake hard again and again from 60 mph, with no time for the brakes to cool. What happens to each stop?',
         ch: [['Every stop is the same', 0], ['The stops get LONGER as the brakes get hotter', 1], ['The stops get shorter as the brakes warm up', 0]],
         runs: [{ speed: 60, load: 'empty', road: 'dry' }, { speed: 60, load: 'empty', road: 'dry', hot: 1 }, { speed: 60, load: 'empty', road: 'dry', hot: 1 }, { speed: 60, load: 'empty', road: 'dry', hot: 1 }],
-        why: 'Every stop dumps more heat into the brakes, and there’s no time to cool. When pads and rotors get too hot, they can’t make as much friction: that’s <b>brake fade</b>. The pedal feels weak and the car takes longer to stop. Very hot brake fluid can even boil.' }
+        why: 'Every stop dumps more heat into the brakes, and there’s no time to cool. When pads and rotors get too hot, they can’t make as much friction: that’s <b>brake fade</b>. The pedal feels weak and the car takes longer to stop. Very hot brake fluid can even boil. Fade can start around <b>600–700°F</b>, depending on the pads. A rotor starts to glow <b>dull red</b> at about <b>900°F</b>, bright red around 1,200°F, and orange above about 1,500°F.' }
     ];
 
     box.innerHTML = '<div class="simbar"><div class="simstep" id="bhstep"></div><div class="simstats" id="bhstats"></div></div>' +
@@ -208,8 +209,9 @@
       var c = mk('text', { x: 760, y: 820, class: 'brakeheat-sm' }, g); c.textContent = 'ROTOR HEAT';
       mk('rect', { x: 760, y: 840, width: 420, height: 40, rx: 10, fill: '#22264a', stroke: '#3a3f7a', 'stroke-width': 3 }, g);
       st.heatBar = mk('rect', { x: 764, y: 844, width: 0, height: 32, rx: 8, fill: '#ff8a1c' }, g);
-      mk('line', { x1: 760 + 420 * 600 / 1400, y1: 834, x2: 760 + 420 * 600 / 1400, y2: 886, stroke: '#ffcf33', 'stroke-width': 3, 'stroke-dasharray': '6 4' }, g);
-      var fl = mk('text', { x: 760 + 420 * 600 / 1400 + 6, y: 910, class: 'brakeheat-sm', style: 'font-size:20px' }, g); fl.textContent = 'fade starts';
+      var FX = 764 + (FADE_T - AMB) / BAR_T * 412; /* the fade mark sits where the bar reaches FADE_T */
+      mk('line', { x1: FX, y1: 834, x2: FX, y2: 886, stroke: '#ffcf33', 'stroke-width': 3, 'stroke-dasharray': '6 4' }, g);
+      var fl = mk('text', { x: FX + 6, y: 910, class: 'brakeheat-sm', style: 'font-size:20px' }, g); fl.textContent = 'fade can start (~600°F)';
       st.note = mk('text', { x: 40, y: 960, class: 'brakeheat-sm' }, g);
       /* the pedal */
       st.pedal = mk('g', { class: 'brakeheat-pedal', tabindex: 0, role: 'button', 'aria-label': 'Brake pedal: press and hold' }, svg);
@@ -231,15 +233,15 @@
       st.roadR.setAttribute('fill', cfg.road === 'wet' ? '#2f3239' : '#4a4d55');
       st.rain.setAttribute('opacity', cfg.road === 'wet' ? 1 : 0);
     }
+    /* real glow colors: dull red from about 900°F, bright red about 1,200°F, orange above about 1,500°F */
     function heatColor(T) {
-      if (T < 550) return null;
-      if (T < 850) return ['#7a1205', (T - 550) / 300 * 0.55];
-      if (T < 1050) return ['#c8250c', 0.55 + (T - 850) / 200 * 0.25];
-      if (T < 1250) return ['#ff6a1a', 0.85];
-      return ['#ffa53a', 0.92];
+      if (T < GLOW_T) return null;
+      if (T < 1200) return ['#7a1205', 0.25 + (T - GLOW_T) / 300 * 0.3];
+      if (T < 1500) return ['#c8250c', 0.55 + (T - 1200) / 300 * 0.3];
+      return ['#ff6a1a', 0.9];
     }
-    function fade(T) { return T <= 550 ? 1 : Math.max(0.4, 1 - (T - 550) / 700 * 0.55); }
-    function heatWord(T) { return T < 300 ? 'cool' : T < 550 ? 'warm' : T < 850 ? 'HOT: fade starting' : T < 1100 ? 'VERY HOT: brakes fading' : 'GLOWING: bad brake fade!'; }
+    function fade(T) { return T <= FADE_T ? 1 : Math.max(0.4, 1 - (T - FADE_T) / 700 * 0.55); }
+    function heatWord(T) { return T < 300 ? 'cool' : T < FADE_T ? 'warm' : T < GLOW_T ? 'HOT: fade starting' : T < 1200 ? 'GLOWING dull red: brakes fading' : T < 1500 ? 'GLOWING bright red: bad brake fade!' : 'GLOWING orange: bad brake fade!'; }
 
     /* ---------- physics loop ---------- */
     var last = 0;
@@ -275,12 +277,12 @@
       st.brakeLight.setAttribute('fill', st.braking ? '#ff2a2a' : '#7a1a1a');
       var hc = heatColor(st.T);
       st.glow.setAttribute('opacity', hc ? Math.min(0.6, hc[1]) : 0); if (hc) st.glow.setAttribute('stroke', hc[0]);
-      st.glowBlur.setAttribute('opacity', Math.max(0, Math.min(1, (st.T - 800) / 450)));
+      st.glowBlur.setAttribute('opacity', Math.max(0, Math.min(1, (st.T - GLOW_T) / 600)));
       st.pedalImg.setAttribute('transform', st.braking ? 'rotate(-14 ' + PIV[0] + ' ' + PIV[1] + ')' : '');
       st.tempT.textContent = 'Rotor: ' + Math.round(st.T) + '°F  (' + heatWord(st.T) + ')';
-      st.tempT.setAttribute('fill', st.T > 850 ? '#ffb38a' : st.T > 550 ? '#ffd27a' : '#eef0fa');
-      st.heatBar.setAttribute('width', Math.max(0, Math.min(412, (st.T - AMB) / 1300 * 412)));
-      st.heatBar.setAttribute('fill', st.T > 850 ? '#ff4b2b' : st.T > 550 ? '#ff8a1c' : '#f5c537');
+      st.tempT.setAttribute('fill', st.T > GLOW_T ? '#ffb38a' : st.T > FADE_T ? '#ffd27a' : '#eef0fa');
+      st.heatBar.setAttribute('width', Math.max(0, Math.min(412, (st.T - AMB) / BAR_T * 412)));
+      st.heatBar.setAttribute('fill', st.T > GLOW_T ? '#ff4b2b' : st.T > FADE_T ? '#ff8a1c' : '#f5c537');
       st.spd.textContent = Math.round(st.v) + ' mph';
       st.dist.textContent = (st.phase === 'brake' || st.phase === 'coast' || st.phase === 'stopped') ? Math.round(st.dist) + ' ft' : '-';
       st.marker.setAttribute('transform', 'translate(' + (RX0 + Math.min(MAXFT, st.dist) * PXFT) + ',0)');

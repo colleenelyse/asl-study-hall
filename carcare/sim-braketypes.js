@@ -319,7 +319,7 @@
       R.outLbl.textContent = st.mode === 'float' && st.seized ? 'Outer pad: 3/8" (gap!)' : '';
       R.padInHot.setAttribute('opacity', st.hot || 0);
     }
-    function thick(L) { return L > 30 ? '3/8"' : L > 22 ? 'about 1/4"' : L > 14 ? 'about 3/16"' : '1/8": replace!'; }
+    function thick(L) { return L > 30 ? '3/8"' : L > 22 ? 'about 1/4"' : L > 14 ? 'about 3/16"' : L > 12 ? '1/8" (the minimum)' : 'under 1/8": replace!'; }
     function frame1(dt) {
       hold(dt, full1, cycle1);
       if (st.padIn > st.wearTo) st.padIn = Math.max(st.wearTo, st.padIn - (RM ? 100 : 18) * dt);
@@ -906,7 +906,7 @@
         'Seized pins = the inner pad wears out fast. The <b>square-cut seal</b> pulls the piston back a hair. ' +
         'Rotors: <b>vented</b> for most fronts, <b>solid</b> for light cars and many rears, <b>slotted</b> wipes out gas and dust, <b>drilled</b> cools but can crack. ' +
         'The <b>master cylinder</b> is on the firewall. Steel <b>lines</b> along the body, rubber <b>hoses</b> where the wheel moves. The <b>proportioning valve</b> sends less pressure to the rear. Fronts (disc) do about 80% of the stopping, rears (drum) about 20%. ' +
-        'Pads: replace at <b>1/8"</b>. Shoes: <b>1/16"</b>.</div>';
+        'Pads: <b>1/8"</b> is the minimum; replace them when they are thinner. Shoes: <b>1/16"</b>.</div>';
       say(html, 'good');
       act.innerHTML = '<button class="btn primary" id="btlagain">Do it again</button>';
       document.getElementById('btlagain').onclick = start;

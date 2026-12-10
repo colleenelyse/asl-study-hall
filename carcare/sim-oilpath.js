@@ -416,7 +416,7 @@
         ['It drains back down to the oil pan, and the trip starts over', 1],
         ['Out the tailpipe', '<b>✗ No.</b> Oil isn’t burned on purpose. Blue smoke from the tailpipe means the engine is burning oil, and that’s a problem.<div class="rightans">The oil drains back down to the oil pan and goes around again.</div>'],
         ['Into the radiator', '<b>✗ No.</b> Oil and coolant never mix. Oil in the coolant (or milky oil) means something is broken, like a head gasket.<div class="rightans">The oil drains back down to the oil pan and goes around again.</div>'],
-        ['It gets used up', '<b>✗ No.</b> Oil goes around and around until you change it. If the level drops, there is a leak or the engine is burning oil.<div class="rightans">The oil drains back down to the oil pan and goes around again.</div>']
+        ['It gets used up', '<b>✗ No.</b> Oil goes around and around until you change it. Many engines do use a little oil between changes, which is why you check the dipstick. A big or fast drop means a leak or the engine is burning oil.<div class="rightans">The oil drains back down to the oil pan and goes around again.</div>']
       ], function () {
         say('<b>✓ Right.</b> Gravity brings it back down to the pan. The path: <b>pan → pickup tube → pump → filter → galleries → bearings → back to the pan</b>.', 'good');
         startStage();

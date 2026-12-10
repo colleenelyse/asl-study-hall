@@ -1035,7 +1035,7 @@
         }
         if (c === 'low') {
           good('Right: a little low.', 'Add a little at a time, then check again. Too much is as bad as too little.');
-          buttons([['🛢️ Add a little (about 1/4 quart)', function () { st.poured += 0.25; glug(2); dipPanel(); }, true]]);
+          buttons([['🛢️ Add a little (about half a quart)', function () { st.poured += 0.5; glug(2); dipPanel(); }, true]]);
           return btnStep(12, 'Tap Add a little below the picture.');
         }
         good('Right: it’s full.', 'Right at the FULL mark. Push the dipstick all the way back in.');

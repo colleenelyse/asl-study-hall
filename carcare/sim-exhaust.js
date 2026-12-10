@@ -63,7 +63,7 @@
         sniff: 'A strong smell of raw gasoline.', rag: 'soot', ragText: 'The rag comes out covered in dry black soot.',
         dip: 'ok', dipText: 'The oil is between ADD and FULL and looks normal.', cool: 'full', coolText: 'Coolant is at the FULL mark.',
         warm: 'After 10 minutes the black puffs are still there.',
-        why: 'Black, sooty smoke + gas smell + bad mileage = <b>too much fuel</b> (running <b>rich</b>). The engine gets more fuel than it can burn. (Causes include a clogged air filter, a bad sensor, or a leaking fuel injector.)',
+        why: 'Black, sooty smoke + gas smell + bad mileage = <b>too much fuel</b> (running <b>rich</b>). The engine gets more fuel than it can burn. (The main causes are a bad sensor or a leaking fuel injector. On older cars, a very clogged air filter can do it too.)',
         act: 'Get it fixed soon. It wastes gas, and the extra fuel can overheat and ruin the catalytic converter.' },
       cold: { story: 'A freezing winter morning. You just started your car.', diag: 'normal', decide: 'ok', cold: true,
         smoke: { color: '#ffffff', rate: 7, op: 0.35, size: 60, puffy: false },

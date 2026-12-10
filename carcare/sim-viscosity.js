@@ -430,7 +430,7 @@
         var line = mk('line', { x1: 800, y1: 260, x2: 762, y2: 330, stroke: '#c98a1b', 'stroke-width': 12, 'stroke-linecap': 'round' }, L.fx);
         setStep('Watch the oil pour in.'); nextOn([]);
         setTimeout(function () { line.remove(); act.innerHTML = '<button class="btn primary" id="vend">See your results ▶</button>'; act.querySelector('#vend').onclick = finish; setStep('Tap See your results, below the picture.'); nextOn([act.querySelector('#vend')]); }, RM ? 200 : 1100);
-        return say('<b>✓ ' + o.g + ', just like the manual and the cap say.</b> The engine was designed for this thickness: thin enough to reach every part fast on a cold start, thick enough to protect it hot. Using the right grade also keeps the warranty safe.', 'good');
+        return say('<b>✓ ' + o.g + ', just like the manual and the cap say.</b> The engine was designed for this thickness: thin enough to reach every part fast on a cold start, thick enough to protect it hot. Using the right grade also keeps your warranty claims safe.', 'good');
       }
       place(hx, hy);
       var cold = o.w - s.w, hot = o.hot - s.hot, parts = [];
@@ -438,7 +438,7 @@
       if (cold < 0) parts.push('Its W number (' + o.w + 'W) is lower, so it is thinner cold than this engine was tested with.');
       if (hot > 0) parts.push('Its second number (' + o.hot + ') is higher, so it is <b>thicker when hot</b>. The pump works harder, oil moves slower through the tiny gaps, and gas mileage drops.');
       if (hot < 0) parts.push('Its second number (' + o.hot + ') is lower, so it is <b>thinner when hot</b>. It may not keep a strong film between metal parts.');
-      bad('<b>✗ Not ' + o.g + '.</b> ' + parts.join(' ') + '<div class="rightans">Use the grade in the owner’s manual (often printed on the oil fill cap): <b>' + s.g + '</b>. The wrong grade can also void the warranty.</div>');
+      bad('<b>✗ Not ' + o.g + '.</b> ' + parts.join(' ') + '<div class="rightans">Use the grade in the owner’s manual (often printed on the oil fill cap): <b>' + s.g + '</b>. Using the wrong grade can also put a warranty claim at risk if it causes damage.</div>');
     }
 
     function finish() {

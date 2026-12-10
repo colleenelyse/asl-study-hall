@@ -1,8 +1,8 @@
 /* asl.cool/carcare: "Fix a nail in the tire" simulator (2026-12-09).
    Four tires in random order: a nail in the center tread, a screw near the edge of the tread (still tread),
    a nail in the sidewall, and a long cut. For each: drag the soapy-water spray bottle over the tire until bubbles
-   show the leak, then decide Repair or Replace. Repairable tires: pick the shop repair (tire off the rim, plug-patch
-   from inside; a plug kit from outside is only a temporary roadside fix), then on a cut-away view of the tread:
+   show the leak, then decide Repair or Replace. Repairable tires: pick a repair. Both are accepted: a plug from the outside
+   (what her class lab does) or the shop's plug-patch from the inside (Tire Industry Association); then on a cut-away view of the tread:
    pull the nail with pliers, ream the hole (drag in and out), push the plug-patch in from the inside, trim the stem.
    Then fill to the door sticker (35 psi) with the air hose and the gauge, and spray again to check for bubbles.
    Repairing the sidewall shows the plug bulging and popping out; repairing the cut shows it still leaking.
@@ -379,31 +379,30 @@
       st.phase = 'method'; st.panel.innerHTML = '';
       var opts = [
         { ok: true, lines: ['🏪 Shop fix: tire off the rim,', 'plug-patch from the inside'] },
-        { ok: false, lines: ['🧰 Plug kit from the outside,', 'tire stays on the car'] }
+        { ok: false, lines: ['🧰 Plug kit from the outside,', 'like in your lab'] }
       ];
       if (Math.random() < 0.5) opts.reverse();
       var btns = opts.map(function (o, i) { return svgBtn(1070, 560 + i * 185, 510, 160, o.lines, function () { pickMethod(o.ok); }, st.panel); });
-      showStep('How should the shop fix it? Tap a choice.');
+      showStep('How would you fix it? Tap a choice.');
       nextOn(btns);
     }
     function pickMethod(ok) {
       st.panel.innerHTML = '';
       if (ok) {
-        say('<b>✓ Right.</b> The proper repair: take the tire off the rim so you can see the inside, then seal the hole from the inside with a plug-patch. The plug fills the hole and the patch seals the inside.', 'good');
+        say('<b>✓ Right.</b> The Tire Industry Association and most tire shops recommend this repair: take the tire off the rim so you can see the inside, then seal the hole from the inside with a plug-patch. The plug fills the hole and the patch seals the inside. (Your teacher’s lab plugs from the outside, and that works for a nail in the tread too.)', 'good');
         st.busy = true; showStep('Taking the tire off the rim…'); nextOn([]);
         later(function () { st.busy = false; benchPhase(); }, 1600);
         return;
       }
-      oops();
       var L = st.cur.leak, fg = mk('g', {}, st.panel);
       mk('ellipse', { cx: L.x, cy: L.y, rx: 12, ry: 10, fill: '#4a3424', stroke: '#1a120c', 'stroke-width': 2 }, fg);
       mk('path', { d: 'M ' + (L.x - 4) + ',' + (L.y - 4) + ' q -10,-22 -2,-34 M ' + (L.x + 4) + ',' + (L.y - 4) + ' q 12,-20 4,-34', fill: 'none', stroke: '#4a3424', 'stroke-width': 7, 'stroke-linecap': 'round' }, fg);
       st.objG.innerHTML = '';
-      lbl(1325, 620, 'Plug from outside:', 'plbl', 'middle', fg); lbl(1325, 675, 'TEMPORARY only', 'plbl', 'middle', fg).setAttribute('style', 'fill:#ffd45a');
+      lbl(1325, 620, 'Plug from outside:', 'plbl', 'middle', fg); lbl(1325, 675, 'like your lab', 'plbl', 'middle', fg).setAttribute('style', 'fill:#7ee0a8');
       fadeIn(fg);
-      say('<b>✗ That’s only a temporary roadside fix.</b> A plug kit pushes a plug in from the outside so you can get home or to a shop. With the tire still on, nobody checks the inside for damage. <div class="rightans">The proper repair: take the tire off the rim and put in a plug-patch from the inside. If you ever use a plug kit on the road, get the tire checked at a shop.</div>', 'bad');
-      buttons([['Go on: do the shop fix →', function () { act.innerHTML = ''; fb.innerHTML = ''; st.busy = true; showStep('Taking the tire off the rim…'); nextOn([]); later(function () { st.busy = false; benchPhase(); }, 900); }, true]]);
-      oneBtn('Read why, then tap Go on (below the picture).');
+      say('<b>✓ That works.</b> Your teacher’s lab plugs the tire from the outside, and that works for a nail in the tread. The Tire Industry Association and most tire shops recommend one more step: take the tire off the rim and use a plug-patch from the inside, because it seals from both sides and lets them check the inside for damage. <div class="rightans">Here’s how the shop does it: the plug fills the hole, and the patch seals the inside of the tire.</div>', 'good');
+      buttons([['Go on: see the shop fix →', function () { act.innerHTML = ''; fb.innerHTML = ''; st.busy = true; showStep('Taking the tire off the rim…'); nextOn([]); later(function () { st.busy = false; benchPhase(); }, 900); }, true]]);
+      oneBtn('Read this, then tap Go on (below the picture).');
     }
 
     /* ================= the bench: cut-away of the tread ================= */
@@ -803,7 +802,7 @@
       var pct = Math.max(0, 100 - st.mistakes * 10);
       ui.setBest('sim:tirerepair', pct); if (!st.mistakes) ui.confetti();
       showStats();
-      say('<b>🎉 All four tires are handled!</b> Mistakes: ' + st.mistakes + '. <div class="rightans"><b>Remember:</b> spray soapy water to find a slow leak (bubbles grow at the leak). A small hole like a nail in the <b>tread</b> can be repaired. A hole in the <b>sidewall</b> or shoulder, or a big cut, means a new tire: never repair the sidewall. The proper repair: tire off the rim, pull the nail, ream the hole, plug-patch from the inside, trim it. A plug kit from outside is only a temporary roadside fix, so get it checked. Fill to the door sticker number and spray again: no bubbles means it’s sealed.</div>', 'good');
+      say('<b>🎉 All four tires are handled!</b> Mistakes: ' + st.mistakes + '. <div class="rightans"><b>Remember:</b> spray soapy water to find a slow leak (bubbles grow at the leak). A small hole like a nail in the <b>tread</b> can be repaired. A hole in the <b>sidewall</b> or shoulder, or a big cut, means a new tire: never repair the sidewall. Both repairs are used. Your teacher’s lab plugs from the outside. The Tire Industry Association and most tire shops recommend the full shop repair: tire off the rim, pull the nail, ream the hole, plug-patch from the inside, trim it. Fill to the door sticker number and spray again: no bubbles means it’s sealed.</div>', 'good');
       buttons([['Do it again', reset, true]]);
       showStep('Read your results, or tap Do it again.');
       nextOn(allBtns());

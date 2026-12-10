@@ -23,7 +23,7 @@ CC.simList.push({ id: 'carbuy', unit: 'usedcar', icon: '💵', title: 'Car buyin
   var RM = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   /* ---- numbers used in this sim ---- */
-  var FEES = 316, TITLEFEE = 165, REGFEE = 151, INS_FIRST = 200, MAINT_FIRST = 150, PPI = 120, MAINT_MO = 40;
+  var FEES = 316, TITLEFEE = 165, REGFEE = 151, INS_FIRST = 200, MAINT_FIRST = 150, PPI = 120, MAINT_MO = 80; /* maintenance set-aside: about $80 a month */
   var KINDS = {
     sedan: { n: 'compact sedan', mpg: 32, ins: 185, type: 'sedan' },
     hatch: { n: 'hatchback', mpg: 34, ins: 180, type: 'hatch' },
@@ -102,8 +102,8 @@ CC.simList.push({ id: 'carbuy', unit: 'usedcar', icon: '💵', title: 'Car buyin
   function makeWorld() {
     var W = {};
     W.save = pick([6000, 6500, 7000, 7500, 8000]);
-    W.job = pick([640, 720, 800]);
-    W.limit = pick([360, 380, 400]);
+    W.job = pick([680, 760, 840]);
+    W.limit = pick([400, 420, 440]); /* room for insurance, gas and the $80 maintenance set-aside */
     W.tax = pick([0.0625, 0.07, 0.075, 0.08]);
     W.gas = pick([3.29, 3.49, 3.59]);
     W.miles = pick([500, 600, 700]);

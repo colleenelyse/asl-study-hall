@@ -5,16 +5,17 @@
    For each: do the test (bag test = drag a bag-covered hand; fingernail test = drag a fingernail across), pick the LEAST aggressive fix,
    then do it by dragging the tool over the panel. Polish and compound take a slice off the clear coat (the side view gets thinner and the
    "Clear coat left" number drops); compound cuts about 3 times more. The DA polisher must keep moving in slow passes: held still it heats
-   up and burns through the clear coat (side view: crater down to the color coat; panel: dull burned spot; smoke + shake).
+   up and cuts too much clear coat in that spot (side view: a dip in the clear coat; panel: dull hazy spot; smoke + shake).
+   A DA is the safer polisher; a rotary is the real burn-through risk (class notes).
    Then wax (adds a layer, removes nothing), and microfiber laundry (wash separately, no fabric softener, toss a dropped towel).
    Mistakes: wrong fix (why + hint, the answer on the 2nd miss), polishing over bumps (grinds new scratches), compound on a scratch
-   your nail catches in (cuts clear coat, scratch stays), burn-through, compound instead of wax at the end, laundry mistakes.
+   your nail catches in (cuts clear coat, scratch stays), holding the DA still (too hot, cuts too much), compound instead of wax at the end, laundry mistakes.
    All art is drawn here. */
 (function () {
   window.CC = window.CC || {};
   CC.sims = CC.sims || {};
   CC.simList = CC.simList || [];
-  CC.simList.push({ id: 'paintfix', unit: 'detail', icon: '🔬', title: 'Paint layers lab', sub: 'Test the paint, pick the gentlest fix, and polish without burning through.' });
+  CC.simList.push({ id: 'paintfix', unit: 'detail', icon: '🔬', title: 'Paint layers lab', sub: 'Test the paint, pick the gentlest fix, and polish without cutting too much.' });
 
   function css() {
     if (document.getElementById('paintfix-css')) return;
@@ -59,7 +60,7 @@
       wrong: { clay: 'Clay is for bumps you can feel, and the bag test was smooth.', polish: 'Polish cuts off clear coat. These spots sit on top, so a wash comes first.',
         compound: 'Compound is the heaviest cut. Way too much for spots sitting on top of the paint.', shop: 'Nothing is damaged. A wash can fix this for free.',
         wax: 'Wax over the spots just seals them in under the wax.' },
-      done: 'Spots gone. Fresh spots wash off. Spots left for weeks can eat into the clear coat; then polish is the next step up.' },
+      done: 'Spots gone. Fresh water spots usually come off with another wash and a microfiber dry. Spots baked on in hot sun or left for weeks can etch into the clear coat, and those need polishing. Wash in the shade to prevent them.' },
     { def: 'bumps', name: 'Bonded contamination', test: 'bag',
       intro: 'Problem 2 of 6: The hood is clean, but something feels off. Do the bag test again.',
       res: 'Bumpy and gritty, like sandpaper! Those are bonded contaminants (tree sap, rail dust, overspray). They are stuck on, so washing left them.',
@@ -191,9 +192,9 @@
     }
     function drawBurn(p, k) {
       L.burn.innerHTML = '';
-      mk('circle', { cx: p[0], cy: p[1], r: 95 * k, fill: '#d97a6e', opacity: 0.75 }, L.burn);
-      mk('circle', { cx: p[0], cy: p[1], r: 60 * k, fill: '#e9b3a3', opacity: 0.8 }, L.burn);
-      mk('circle', { cx: p[0], cy: p[1], r: 98 * k, fill: 'none', stroke: '#3a0f0b', 'stroke-width': 6, opacity: 0.6 }, L.burn);
+      mk('circle', { cx: p[0], cy: p[1], r: 95 * k, fill: '#fff', opacity: 0.22 }, L.burn);
+      mk('circle', { cx: p[0], cy: p[1], r: 60 * k, fill: '#fff', opacity: 0.2 }, L.burn);
+      mk('circle', { cx: p[0], cy: p[1], r: 98 * k, fill: 'none', stroke: '#7a1a12', 'stroke-width': 4, opacity: 0.4 }, L.burn);
     }
     /* erase a layer group where the tool passes: wrap it in a mask; black circles go in the returned group */
     function eraser(target, eff) {
@@ -213,17 +214,16 @@
       ssvg.innerHTML = '';
       var r = st.removed + (st.roundCut || 0), yT = yAt(r), C = st.c < CASES.length ? CASES[st.c] : null, def = C ? C.def : '';
       sText(300, 40, 'MAGNIFIED SIDE VIEW', 26, 'middle', '#a4aaca');
-      var left = st.burnK > 0 ? 0 : Math.max(0, Math.round((1 - r) * 100));
-      sText(300, 82, (st.burnK > 0 ? 'Burned through! Clear coat here: 0%' : 'Clear coat left: ' + left + '%'), st.burnK > 0 ? 26 : 30, 'middle', st.burnK > 0 || left < 50 ? '#ff8a8a' : left < 75 ? '#f5c537' : '#3ecf8e');
+      var left = Math.max(0, Math.round((1 - r) * 100)), hotLeft = Math.round(left * (1 - 0.6 * (st.burnK || 0)));
+      sText(300, 82, (st.burnK > 0 ? 'Cut too much! Clear coat here: ' + hotLeft + '%' : 'Clear coat left: ' + left + '%'), st.burnK > 0 ? 26 : 30, 'middle', st.burnK > 0 || left < 50 ? '#ff8a8a' : left < 75 ? '#f5c537' : '#3ecf8e');
       sText(300, 116, 'Clear coat is thinner than a sheet of paper.', 21, 'middle', '#a4aaca');
       mk('rect', { x: SX0, y: SMET, width: SX1 - SX0, height: SBOT - SMET, fill: '#8d949c' }, ssvg);
       for (var i = 0; i < 6; i++) mk('line', { x1: SX0, y1: SMET + 12 + i * 12, x2: SX1, y2: SMET + 12 + i * 12, stroke: '#7a8189', 'stroke-width': 2 }, ssvg);
       mk('rect', { x: SX0, y: SPRI, width: SX1 - SX0, height: SMET - SPRI, fill: '#c9c9c0' }, ssvg);
       mk('rect', { x: SX0, y: SBASE, width: SX1 - SX0, height: SPRI - SBASE, fill: PAINT }, ssvg);
-      var yd = yT + (SBASE + 4 - yT) * (st.burnK || 0);
+      var yd = yT + (SBASE - yT) * 0.6 * (st.burnK || 0);
       mk('path', { d: 'M ' + SX0 + ' ' + yT + ' L ' + (SCX - 80) + ' ' + yT + ' L ' + (SCX - 45) + ' ' + yd + ' L ' + (SCX + 45) + ' ' + yd + ' L ' + (SCX + 80) + ' ' + yT + ' L ' + SX1 + ' ' + yT + ' L ' + SX1 + ' ' + SBASE + ' L ' + SX0 + ' ' + SBASE + ' Z', fill: '#bfe2ff', 'fill-opacity': 0.42 }, ssvg);
       mk('path', { d: 'M ' + SX0 + ' ' + yT + ' L ' + (SCX - 80) + ' ' + yT + ' L ' + (SCX - 45) + ' ' + yd + ' L ' + (SCX + 45) + ' ' + yd + ' L ' + (SCX + 80) + ' ' + yT + ' L ' + SX1 + ' ' + yT, fill: 'none', stroke: '#fff', 'stroke-width': 3 }, ssvg);
-      if (st.burnK > 0) mk('rect', { x: SCX - 45, y: SBASE + 2, width: 90, height: 8, fill: '#3a0f0b', opacity: 0.6 * st.burnK }, ssvg);
       var k = st.secK; /* how much of an on-top defect is left */
       var top0 = yAt(st.caseTop);
       function notch(x, depth, w0, col) { var yb = top0 + depth * SCT; if (yb <= yT + 1) return; var w = w0 * (yb - yT) / (depth * SCT); mk('path', { d: 'M ' + (x - w) + ' ' + (yT - 0.5) + ' L ' + x + ' ' + yb + ' L ' + (x + w) + ' ' + (yT - 0.5) + ' Z', fill: col || '#20242e' }, ssvg); }
@@ -409,7 +409,7 @@
       }
       setTool(R.tool, R.pad);
       setStep(R.say);
-      var tip = 'Drag the ' + TOOLS[R.tool].name + ' from the bottom onto the paint.' + (R.tool === 'da' ? ' Keep it moving: held in one spot, it heats up and burns through.' : R.tool === 'clay' ? ' Light pressure; let it slide on the lube.' : '');
+      var tip = 'Drag the ' + TOOLS[R.tool].name + ' from the bottom onto the paint.' + (R.tool === 'da' ? ' Keep it moving: held in one spot, the paint gets hot and it cuts too much.' : R.tool === 'clay' ? ' Light pressure; let it slide on the lube.' : '');
       say(esc(tip), tip, '');
     }
     function samplePts(line) { var out = []; for (var i = 1; i < line.length; i++) { var a = line[i - 1], b = line[i], n = Math.ceil(dist(a, b) / 25); for (var j = 0; j < n; j++) out.push([a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n]); } out.push(line[line.length - 1]); return out; }
@@ -480,9 +480,9 @@
       act.firstChild.onclick = function () { act.innerHTML = ''; if (st.c + 1 < CASES.length) startCase(st.c + 1); else startProtect(); };
     }
 
-    /* ---------- burn-through ---------- */
+    /* ---------- held still: too hot, cuts too much ---------- */
     function burn(p) {
-      endDrag(); st.busy = true; mistake('Held the polisher in one spot: burned through the clear coat');
+      endDrag(); st.busy = true; mistake('Held the polisher in one spot: too hot, cut too much clear coat');
       st.burnAt = p; F.noise(1.2, 0.35, 1200); F.tone(70, 0.8, 0.3, 'sawtooth'); shake();
       setTool(null); heatBox.hidden = true;
       var fl = document.createElement('div'); fl.className = 'simflash'; svg.closest('.simwrap').appendChild(fl); setTimeout(function () { fl.remove(); }, 700);
@@ -490,10 +490,10 @@
         var s = mk('circle', { cx: p[0] + rnd(-40, 40), cy: p[1] + rnd(-20, 20), r: rnd(30, 55), fill: 'url(#paintfix-smoke)', opacity: 0 }, fxG);
         s.animate([{ transform: 'translate(0,0) scale(.5)', opacity: 0 }, { opacity: 0.9, offset: 0.25 }, { transform: 'translate(' + rnd(-80, 80) + 'px,' + rnd(-260, -160) + 'px) scale(2.4)', opacity: 0 }], { duration: rnd(1600, 2600), delay: j * 90, easing: 'ease-out', fill: 'forwards' });
       }
-      var t = mk('text', { x: Math.max(200, Math.min(800, p[0])), y: Math.max(110, p[1] - 120), 'text-anchor': 'middle', class: 'paintfix-t', style: 'font-size:56px' }, fxG); t.textContent = 'BURN-THROUGH!';
+      var t = mk('text', { x: Math.max(200, Math.min(800, p[0])), y: Math.max(110, p[1] - 120), 'text-anchor': 'middle', class: 'paintfix-t', style: 'font-size:56px' }, fxG); t.textContent = 'TOO HOT!';
       animate(1500, function (k) { drawBurn(p, k); st.burnK = k; drawSec(); }, function () {
         st.busy = false;
-        bad('You burned through the clear coat!', 'The pad sat in one spot too long. Friction heated the paint and the pad cut right through the thin clear coat. Now the color coat is bare, and that spot needs to be repainted at a body shop.',
+        bad('Too hot! You cut too much in one spot.', 'The pad sat in one spot too long. Friction made the paint hot, and the pad cut away too much clear coat there. Clear coat never grows back. On edges and body lines, where the paint is thinnest, it could cut through. A DA polisher is the safer choice; a rotary buffer is the one that can burn through paint fast.',
           'Keep the polisher moving in slow, overlapping passes, like mowing a lawn. Never hold it in one spot. Watch the heat meter.');
         act.innerHTML = '<button class="btn primary cc-next" type="button">Try again</button>';
         act.firstChild.onclick = function () { act.innerHTML = ''; st.burnAt = null; st.burnK = 0; fxG.innerHTML = ''; startRound(); };
@@ -511,7 +511,7 @@
       if (k === 'wax') { chEl.innerHTML = ''; fb.innerHTML = ''; st.rounds = ROUNDS.wax; st.r = 0; startRound(); return; }
       if (!st.missed[k]) { st.missed[k] = 1; mistake(k === 'compound' ? 'Picked compound instead of wax at the end' : 'Skipped the wax'); }
       if (k === 'compound') bad('Not compound.', 'The paint is already corrected. Every compound pass cuts more clear coat, and you only have so much.', 'Wax it. Polish corrects; wax protects.');
-      else bad('Not protected.', 'Bare clear coat takes the sun, bird droppings and water spots with nothing in the way. It will dull again fast.', 'Wax it. Wax adds a thin layer on top that shines and makes water bead up.');
+      else bad('Not protected.', 'Bare clear coat takes the sun, bird droppings, and water spots with nothing in the way. It will dull again fast.', 'Wax it. Wax adds a thin layer on top that shines and makes water bead up.');
     }
     function protectDone() {
       st.shine = true; buildPanel(); drawSec();
@@ -617,7 +617,7 @@
         'Bag test: bumps you can feel mean clay bar with lube.',
         'Fingernail test: if your nail catches, it is too deep to polish out. Touch-up paint or a body shop.',
         'Compound cuts more clear coat than polish. This hood has ' + left + '% of its clear coat left, and it never grows back.',
-        'Keep a DA polisher moving in slow, overlapping passes. Held in one spot, it burns through.',
+        'Keep a DA polisher moving in slow, overlapping passes. Held in one spot, it gets hot and cuts too much clear coat, especially on edges and body lines. A rotary buffer is the real burn-through risk.',
         'Wax protects: it adds a layer and removes nothing. Polish corrects; wax protects.',
         'Microfiber: wash it separately, no fabric softener, and throw away a towel you dropped.'
       ];

@@ -107,7 +107,7 @@ CC.simList.push({ id: 'sds', unit: 'safety', icon: '📄', title: 'Safety data s
         5: 'The acid does not burn. But charging batteries give off hydrogen gas: keep sparks and flames away. For a fire nearby, use an ABC or CO2 extinguisher.',
         6: 'Neutralize small spills with baking soda, then clean up.',
         7: 'Keep batteries upright. Carry them with a battery carrier. No sparks, flames or smoking near batteries.',
-        8: 'Eyes: splash goggles or safety glasses PLUS a face shield. Hands: acid-resistant gloves (nitrile or rubber). Body: acid-resistant (rubber) apron.',
+        8: 'Eyes: safety glasses or splash goggles. Hands: acid-resistant gloves (nitrile or rubber). When acid could splash, such as filling or cleaning a battery or handling the liquid acid: add a face shield and an acid-resistant (rubber) apron.',
         9: 'Clear liquid. No smell. Very strong acid.',
         11: 'Burns skin and eyes on contact. Can cause blindness.',
         12: 'Acid and lead harm soil, water and wildlife.',

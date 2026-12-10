@@ -522,14 +522,14 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
     if (car.F.tirewear) car.depth[0] = car.F.treadlow ? 1 : 2;
     car.rustSpots = []; for (var i = 0; i < 9; i++) car.rustSpots.push([Math.random(), 0.25 + Math.random() * 0.6, 8 + Math.random() * 12]);
     car.plate = pick(['KT', 'MR', 'JX', 'PL', 'ZB']) + ' ' + rint(1000, 9899);
-    var nowYear = 2026, rec = [], m0 = car.F.odo ? 96000 : Math.max(8000, car.miles - 52000);
+    var nowYear = 2026, rec = [], m0 = car.F.odo ? 96000 : Math.max(5000, car.miles - 26000);
     for (var k = 0; k < 5; k++) {
-      var mm = car.F.odo ? m0 + k * 11300 : m0 + k * 10400;
+      var mm = car.F.odo ? m0 + k * 5200 : m0 + k * 5100;
       if (!car.F.odo && mm > car.miles - 2000) break;
-      rec.push((nowYear - 6 + k) + '  Oil change   ' + mm.toLocaleString('en-US') + ' mi');
+      rec.push((nowYear - 3 + Math.floor(k / 2)) + '  Oil change   ' + mm.toLocaleString('en-US') + ' mi');
     }
     car.records = rec.length ? rec : ['(no receipts)'];
-    car.oddHigh = car.F.odo ? (m0 + 11300).toLocaleString('en-US') : '';
+    car.oddHigh = car.F.odo ? (m0 + 5200).toLocaleString('en-US') : '';
     return car;
   }
 
@@ -908,7 +908,7 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
             see: tsee, why: twhy, okSee: 'A CLEAN title, in ' + car.seller + '’s name.', okWhy: 'That’s how it should be.' }),
           H('records', [930, 160, 540, 640], { flag: 'odo', label: 'service records', short: 'Service records',
             see: 'An old receipt shows an oil change at ' + car.oddHigh + ' miles. The odometer now says ' + car.miles.toLocaleString('en-US') + '.', why: 'Mileage can’t go down. The odometer was rolled back. That’s fraud.',
-            okSee: 'Oil changes about every 10,000 miles, and the miles go up in order.', okWhy: 'Records are a good sign: they show the car was cared for.' })
+            okSee: 'Oil changes about every 5,000 miles, and the miles go up in order.', okWhy: 'Records are a good sign: they show the car was cared for. Your teacher recommends an oil change about every 4,000 miles. Many car makers say 5,000 to 7,500 miles (check your owner’s manual).' })
         ];
       }
     };

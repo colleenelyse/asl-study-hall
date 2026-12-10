@@ -420,7 +420,7 @@ CC.simList.push({ id: 'detailcar', unit: 'detail', icon: '✨', title: 'Detail t
       rinse2: 'Rinse all the soap off.',
       dry: 'Dry the car.',
       clay: 'The paint still feels rough: tar and tree sap are stuck on. Remove them.',
-      polish: 'Fix the swirl marks, water spots and dull, oxidized paint.',
+      polish: 'Fix the swirl marks, old water spots that etched into the clear coat, and dull, oxidized paint.',
       wax: 'Protect the paint: put a THIN coat of wax on the whole body.',
       haze: 'Let the wax dry to a haze…',
       buff: 'Buff the wax off.',
@@ -469,7 +469,7 @@ CC.simList.push({ id: 'detailcar', unit: 'detail', icon: '✨', title: 'Detail t
       rinse2: 'Rinse all the soap off. Pick a tool below.',
       dry: 'Dry the car. Pick a tool below.',
       clay: 'Tar and sap are stuck on. Pick a tool below.',
-      polish: 'Fix the swirls, spots and dull paint. Pick a tool below.',
+      polish: 'Fix the swirls, etched spots, and dull paint. Pick a tool below.',
       wax: 'Protect the paint with a thin coat. Pick a tool below.',
       buff: 'Buff the wax off. Pick a tool below.',
       glass: 'Last step: clean the windows. Pick a tool below.',
@@ -539,7 +539,7 @@ CC.simList.push({ id: 'detailcar', unit: 'detail', icon: '✨', title: 'Detail t
       rinse2: 'Soap rinsed off.',
       dry: 'Dried with clean microfiber. No water spots.',
       clay: 'Clayed. The paint feels smooth as glass now.',
-      polish: 'Polished. Polish is a fine abrasive: it took off a tiny layer of clear coat with the swirls, spots and dull oxidation.',
+      polish: 'Polished. Polish is a fine abrasive: it took off a tiny layer of clear coat with the swirls, etched spots, and dull oxidation.',
       wax: 'Wax is on, thin and even.',
       buff: 'Buffed. Wax protects the paint and makes water bead up.',
       glass: 'Glass is clean, and it was last, so nothing dripped on it.',
@@ -591,7 +591,7 @@ CC.simList.push({ id: 'detailcar', unit: 'detail', icon: '✨', title: 'Detail t
       }
       if (t === 'wax') {
         if (!done('clay')) return ['Wax over contaminants!', 'Wax would seal the tar, sap and grime onto the paint. Then you would have to strip the wax off to clay and polish.', 'Order: wash, clay, polish, THEN wax.'];
-        return ['Polish first.', 'Polish corrects, wax protects. Polishing after waxing would cut the fresh wax right off.', 'Polish the swirls, spots and dull paint first.'];
+        return ['Polish first.', 'Polish corrects, wax protects. Polishing after waxing would cut the fresh wax right off.', 'Polish the swirls, etched spots, and dull paint first.'];
       }
       if (t === 'glass') return ['Glass is last.', 'Do the glass at the end, so drips, polish dust and wax don’t land on clean glass.', SAY[c]];
       if (t === 'wbrush') return ['Not now.', 'The wheels are already clean.', SAY[c]];
@@ -660,8 +660,8 @@ CC.simList.push({ id: 'detailcar', unit: 'detail', icon: '✨', title: 'Detail t
       for (var i = 0; i < 6; i++) { var w = mk('path', { d: 'M ' + (380 + i * 170) + ' 300 q 12 -20 0 -40 q -12 -20 0 -40', stroke: '#fff', 'stroke-width': 4, fill: 'none', opacity: 0 }, st.fx); w.animate([{ opacity: 0, transform: 'translateY(0)' }, { opacity: 0.7, offset: 0.3 }, { opacity: 0, transform: 'translateY(-40px)' }], { duration: 1600, delay: i * 90 }); setTimeout(function (el) { return function () { el.remove(); }; }(w), 2000); }
       lbl(810, 260, 'Sizzle! Spots baked on'); pnStreaks();
       F.noise(0.8, 0.12, 5000);
-      say('<b>✗ Too hot!</b> The paint is hot in the sun. Water dries in seconds and leaves <b>water spots</b> (minerals) baked onto the paint. Now those spots have to be polished out. <div class="rightans">Wash in the shade, on a cool surface: tap “Park in the shade” first.</div>',
-        'Too hot! In the sun, water dries in seconds and leaves water spots baked onto the paint. Wash in the shade, on a cool surface.', 'bad');
+      say('<b>✗ Too hot!</b> The paint is hot in the sun. Water dries in seconds and leaves <b>water spots</b> (minerals) baked onto the paint. Fresh spots usually come off with another wash and a microfiber dry, but spots baked on in hot sun can etch into the clear coat, and those need polishing. <div class="rightans">Wash in the shade, on a cool surface: tap “Park in the shade” first.</div>',
+        'Too hot! In the sun, water dries in seconds and leaves water spots baked onto the paint. Fresh spots usually come off with another wash and a microfiber dry, but spots baked on in hot sun can etch into the clear coat, and those need polishing. Wash in the shade, on a cool surface.', 'bad');
     }
     function bucket(t) {
       if (st.tool !== 'mitt') return say('Pick up the wash mitt first, then dip it in a bucket.', 'Pick up the wash mitt first, then dip it in a bucket.', '');
