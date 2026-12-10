@@ -189,7 +189,7 @@
     round();
   }
 
-  // ===================== 🔧 Car Check =====================
+  // ===================== 🔍 Car Check =====================
   var EQ = ['equipment', 0];
   var PARTS = { brakes: [560, 262, 'brakes'], horn: [668, 188, 'horn'], head: [728, 165, 'headlight'], signal: [733, 202, 'front turn signal'], bumper: [747, 239, 'front bumper'], wind: [520, 98, 'windshield'], wiper: [565, 139, 'wiper'],
     mirror: [471, 82, 'rearview mirror'], tail: [51, 161, 'taillight'], plate: [38, 215, 'license plate light'], muff: [131, 278, 'muffler']};
@@ -222,8 +222,8 @@
   function carCheck(main) {
     var deck = shuffle(CARQ).slice(0, 8), i = 0, right = 0;
     function round() {
-      if (i >= deck.length) { if (right === deck.length) did('car:perfect'); return score(main, '🔧', right, deck.length, '🎉 Your car passes inspection!', '#/car', ['#/u/equipment/0', '📖 Equipment']); }
-      var Q = deck[i], name = PARTS[Q[0]][2]; frame(main, '🔧 Car Check', i, deck.length);
+      if (i >= deck.length) { if (right === deck.length) did('car:perfect'); return score(main, '🔍', right, deck.length, '🎉 Your car passes inspection!', '#/car', ['#/u/equipment/0', '📖 Equipment']); }
+      var Q = deck[i], name = PARTS[Q[0]][2]; frame(main, '🔍 Car Check', i, deck.length);
       var half = main.clientWidth < 560 ? (PARTS[Q[0]][0] < 400 ? 'rear' : 'front') : '';   // phones: zoom to one half so the spots are big enough to tap
       main.querySelector('#dv').innerHTML = '<div class="tapnow">👆 Tap the ' + esc(name) + '.' + (half ? ' <span class="small">(the ' + (half === 'rear' ? 'back' : 'front') + ' of the car)</span>' : '') + '</div>' + carSide(null, half) + '<div id="dfb0"></div>';
       var svg = main.querySelector('#carv');
@@ -248,7 +248,7 @@
     ['🤝', 'Your neighbor is selling her used car, and you buy it. She is not a car dealer.', { q: 'Who must get the paperwork to the Secretary of State, and how fast?', choices: ['You do, within 20 days', 'Your neighbor, within 1 year', 'Nobody: a handshake is enough'], rule: 'Buying from a private person (not a dealer)? The Secretary of State must get the paperwork within 20 days. A dealer would send it for you.', ref: OWN }],
     ['📄', 'Your neighbor hands you a paper with the car’s number on it.', { q: 'Which paper proves who owns a car?', choices: ['The Certificate of Title', 'The registration ID card', 'The insurance card'], rule: 'The Certificate of Title proves you own the car. You need it to register.', ref: ['owning-a-vehicle', 1] }],
     ['📬', 'Time to send everything in.', { tiles: [['An Application for Vehicle Transaction', 1], ['The Certificate of Title, signed, in the seller’s name', 1], ['Title and license plate fees', 1], ['Vehicle Use Tax (with a RUT-50 form)', 1], ['A photocopy of the seller’s driver’s license', 0], ['Your report card', 0], ['Your instruction permit', 0]], n: 4, rule: 'From a private seller, send: an Application for Vehicle Transaction, the signed Certificate of Title in the seller’s name, the title and plate fees, and the Vehicle Use Tax (to the Department of Revenue, with a RUT-50 form).', ref: OWN }],
-    ['🔧', 'Your neighbor is about to hand you the car.', { q: 'What happens to her license plates?', choices: ['She takes them off and keeps them: plates stay with the owner', 'They stay on the car for you', 'She throws them away'], rule: 'In Illinois, plates stay with the owner, not the car. If you sell your car, take the plates off and keep them.', ref: ['owning-a-vehicle', 2] }],
+    ['🔑', 'Your neighbor is about to hand you the car.', { q: 'What happens to her license plates?', choices: ['She takes them off and keeps them: plates stay with the owner', 'They stay on the car for you', 'She throws them away'], rule: 'In Illinois, plates stay with the owner, not the car. If you sell your car, take the plates off and keep them.', ref: ['owning-a-vehicle', 2] }],
     ['🪧', 'Your new plates aren’t here yet, so you get a Temporary Registration Permit.', { q: 'Where does it go, and how long is it good for?', choices: ['Where the rear plate goes; 90 days', 'On the dashboard; 1 year', 'In the glove box; 10 days'], rule: 'A Temporary Registration Permit goes where the rear plate goes and is good for 90 days.', ref: ['owning-a-vehicle', 2] }],
     ['🛡️', 'Before you drive it, you need insurance.', { q: 'What does liability insurance pay for?', choices: ['Injuries or damage you cause to other people', 'Repairs to your own car only', 'Your gas'], rule: 'Every vehicle driven in Illinois must have liability insurance. It pays for injuries or damage you cause to other people in a crash.', ref: ['owning-a-vehicle', 3] }],
     ['💵', 'The insurance company asks how much coverage you want.', { q: 'What is the least it can cover for injury or death of one person?', choices: ['$25,000', '$2,500', '$250'], rule: 'Minimums: $25,000 for injury or death of one person, $50,000 for more than one person, and $20,000 for damage to someone else’s property.', ref: ['owning-a-vehicle', 3] }],

@@ -10,7 +10,7 @@
   'use strict';
   var KEY = 'aslcool-permit-class', TOKK = 'aslcool-permit-ctok';
   var TEAMS = [['Red', '#ef5b5b', '🔴'], ['Blue', '#4ab0f5', '🔵'], ['Green', '#3ecf7a', '🟢'], ['Gold', '#f5c537', '🟡'], ['Purple', '#a685f2', '🟣'], ['Orange', '#ff9a3c', '🟠']];
-  var V = 'anim/view/', SG = 'anim/signals/', DASH = 'anim/dash/', OWN = 'anim/own/';
+  var V = 'anim/view/', SG = 'anim/signals/', CARE = 'anim/care/', DASH = 'anim/dash/', OWN = 'anim/own/';
   function D() { return window.PERMIT || { units: [], scenarios: [] }; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -134,7 +134,7 @@
     } };
 
   // ---------- 🛣️ Road Trip Rescue (was Pit Stop): driving emergencies on a road trip; road cards add luck.
-  //   Colleen 2026-12-09: no car care / equipment in this course, only what the DRIVER does when something goes wrong ----------
+  //   Colleen 2026-12-09: no car care / equipment in this course, surface level only: what the DRIVER notices and does, never how the car works ----------
   var PIT = [   // [picture or emoji, question, right answer, wrong answers, lesson]
     ['💥', 'THUMP-THUMP-THUMP! A tire blows out at 50 mph. What do you do?', 'Ease off the gas, hold the wheel firmly, and pull off the road', ['Brake hard right away', 'Speed up to get off the road faster', 'Turn the wheel hard toward the shoulder'], ['safe-driving', 7]],
     [DASH + 'pedal-brake-pressed.png', 'You press the brake pedal and nothing happens. Your brakes have failed!', 'Pump the brake pedal. If that fails, use the parking brake and shift to a lower gear', ['Turn the car off right away', 'Shift into Park', 'Keep driving and honk'], ['safe-driving', 7]],
@@ -149,7 +149,10 @@
     [V + 'rural-two-lane.jpg', 'Your right wheels drift off the pavement onto the shoulder.', 'Hold the wheel firmly, ease off the gas, brake gently, check behind you, and steer gently back', ['Jerk the wheel to get back on fast', 'Brake hard on the shoulder', 'Speed up and swerve back'], ['safe-driving', 6]],
     ['🚘', 'A car is coming straight at you in YOUR lane.', 'Slow down, pull to the right, and honk', ['Swerve into the left lane', 'Speed up and flash your lights', 'Stop in the middle of your lane'], ['safe-driving', 6]],
     ['🌊', 'Your car goes into the water.', 'Escape through a window', ['Wait for the car to fill with water first', 'Open the door and swim out the door', 'Call a friend and wait inside'], ['safe-driving', 8]],
-    ['😠', 'An angry driver tailgates you, honks, and yells.', 'Don’t fight back or make eye contact, and keep your doors locked', ['Brake hard to teach them a lesson', 'Pull over and talk it out', 'Yell back and follow them'], ['safe-driving', 8]]];
+    ['😠', 'An angry driver tailgates you, honks, and yells.', 'Don’t fight back or make eye contact, and keep your doors locked', ['Brake hard to teach them a lesson', 'Pull over and talk it out', 'Yell back and follow them'], ['safe-driving', 8]],
+    // Colleen 2026-12-09: these two stay (surface-level: what the driver notices and does, never how the car works)
+    [CARE + 'cracked-windshield.png', 'Before your trip, you see a big crack blocking your view through the windshield. Is the car OK to drive?', 'No: the windshield must be clear of cracks that block your view', ['Yes, if you drive slowly', 'Yes, cracks are always OK', 'Only at night'], ['equipment', 3]],
+    [CARE + 'damaged-headlight.png', 'At a rest stop, you notice one of your headlights is broken.', 'Get it fixed before you drive at night: cars need two working headlights', ['It’s fine: one headlight is enough', 'Only fix it before winter', 'Just use your high beams'], ['equipment', 1]]];
   var ROAD_CARDS = [
     ['🌤️', 'Open road', 'Every team drives 20 extra miles.', function (G, pts) { return pts.map(function (p) { return p + 20; }); }],
     ['🚀', 'Lucky break', 'This round’s miles count double.', function (G, pts) { return pts.map(function (p) { return p * 2; }); }],

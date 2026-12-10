@@ -183,7 +183,7 @@
     ['winter-driving-expert', 'Winter Driving Expert', 'Behind the Wheel: the snow, heavy rain, and fog rounds, each safe without a hint.', function () { return hasAll(['wheel:winter', 'wheel:rain', 'wheel:fog']); }],
     ['hazard-hunter', 'Hazard Hunter', 'Behind the Wheel: every emergency round safe without a hint (stranded, blowout, brakes fail, stuck gas pedal, siren, police).', function () { return hasAll(['wheel:stranded', 'wheel:blowout', 'wheel:brakes', 'wheel:stuck', 'wheel:siren', 'wheel:police']); }],
     ['defensive-driver', 'Defensive Driver', 'Get a perfect Mirror Check game (every round safe, no hints).', function () { return S.badge.did['mirror:perfect']; }],
-    ['car-care-expert', 'Car Care Expert', 'Master Your Car’s Equipment and Owning a Vehicle.', function () { return mast('equipment', 'owning-a-vehicle'); }],
+    ['car-care-expert', 'Road Ready', 'Master Your Car’s Equipment and Owning a Vehicle.', function () { return mast('equipment', 'owning-a-vehicle'); }, 0, '🚗'],      // was Car Care Expert (renamed 2026-12-09; id kept so earned badges stay); emoji until Colleen makes a Road Ready picture
     ['perfect-practice-test', 'Perfect Practice Test', 'Get 35 out of 35 on a practice test.', function () { return S.tests.some(function (x) { return x.r >= TEST_N; }); }],
     ['drivers-license', 'Driver’s License', 'Earn the “I’m ready” certificate: every unit mastered and 3 practice tests passed in a row.', function () { return readiness().ready; }, 1],
     ['road-ready-champion', 'Road Ready Champion', 'Earn the 14 badges above.', function () { return BADGES.slice(0, 14).every(function (b) { return S.badge.got[b[0]]; }); }],
@@ -191,7 +191,7 @@
     ['on-the-road', 'On the Road', 'Get a perfect game in Hazard Hunt, Three-Second Rule, Roundabout and Night Lights.', function () { return hasAll(['hazard:perfect', 'follow:perfect', 'round:perfect', 'night:perfect']); }, 0, '🛣️'],
     ['rule-keeper', 'Rule Keeper', 'Get a perfect game in Can I Park Here?, Who Must Stop?, At a Crash and What Happens Next?', function () { return hasAll(['park:perfect', 'bus:perfect', 'crash:perfect', 'next:perfect']); }, 0, '⚖️'],
     ['share-the-road', 'Share the Road', 'Get a perfect game in Truck No-Zones and Hand Signals.', function () { return hasAll(['truck:perfect', 'hand:perfect']); }, 0, '🚚'],
-    ['inspector', 'Inspector', 'Get a perfect game in Car Check, Buying a Car and The DMV Visit.', function () { return hasAll(['car:perfect', 'buy:perfect', 'visit:perfect']); }, 0, '🔧'],
+    ['inspector', 'Inspector', 'Get a perfect game in Car Check, Buying a Car and The DMV Visit.', function () { return hasAll(['car:perfect', 'buy:perfect', 'visit:perfect']); }, 0, '🔍'],
     ['game-master', 'Game Master', 'Get a perfect game in every game on the Games page.', function () { return !!(GAMES && GAMES.length) && GAMES.every(function (g) { return !g[5] || S.badge.did[g[5]]; }); }, 0, '🎮']];
   function bimg(b, cls) { return b[5] ? '<div class="bemo' + (cls || '') + '">' + b[5] + '</div>' : '<img src="anim/badges/' + b[0] + '.png" alt="">'; }
   var badgeNew = [];
@@ -239,7 +239,7 @@
     ['#/truck', '🚚', 'Truck No-Zones', 'Trucks, bikes, motorcycles and walkers', 'Signs and rules', 'truck:perfect', 'Sharing the Road'],
     ['#/crash', '🚨', 'At a Crash', 'What to do, and when to report it', 'Laws and paperwork', 'crash:perfect', 'Crashes and Tickets'],
     ['#/next', '⚖️', 'What Happens Next?', 'Suspension, revocation, and how long', 'Laws and paperwork', 'next:perfect', 'Losing Your License + DUI'],
-    ['#/car', '🔧', 'Car Check', 'The equipment the law requires', 'Laws and paperwork', 'car:perfect', 'Your Car’s Equipment'],
+    ['#/car', '🔍', 'Car Check', 'The equipment the law requires', 'Laws and paperwork', 'car:perfect', 'Your Car’s Equipment'],
     ['#/pulled', '🚓', 'Pulled Over', 'What to do when police stop you', 'Laws and paperwork', 'pulled:perfect', 'Parking and Safety Laws'],
     ['#/mistake', '🕵️', 'Spot the Mistake', 'Find where Jordan breaks the rules on a drive', 'Laws and paperwork', 'mistake:perfect', 'Every unit'],
     ['#/tonight', '🌙', 'Can I Drive Tonight?', 'Teen curfew, passengers and phones', 'Laws and paperwork', 'tonight:perfect', 'Teen Drivers'],
