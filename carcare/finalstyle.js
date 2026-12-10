@@ -63,7 +63,7 @@ window.CC = window.CC || {};
       ["", ""],
       ["Cotton garden gloves", "Cotton soaks the oil and gas right through to your skin."],
       ["Oven mitts from the cafeteria", "Oven mitts are for hot pans, and you can't hold a tool with them."]],
-      "Nitrile (and vinyl) gloves hold up to gas, oil, and solvents."),
+      "Nitrile gloves hold up to gas, oil, and solvents. That's why shops use them."),
     mc("Why should you take off your jewelry before working on a car?", 2, [
       ["It can catch on moving parts", "True, but that is only one of the reasons."],
       ["Metal carries electricity", "True, but that is only one of the reasons."],
@@ -121,7 +121,7 @@ window.CC = window.CC || {};
     mc("Compressed air for cleaning has to be turned down below what?", 0, [
       ["", ""],
       ["100 psi", "Much too high for cleaning. It can push air or dirt through your skin."],
-      ["150 psi", "That is shop line pressure, not safe for cleaning."],
+      ["150 psi", "That's about what shop air lines can run. Way too high for cleaning."],
       ["It doesn't matter as long as you wear glasses", "Glasses are a must, but the pressure still has to be under 30 psi."]],
       "Compressed air for cleaning must be under 30 psi, with safety glasses on. Never point it at anyone or at your own skin."),
     mc("Where do you put the lift arms or jack when lifting a car?", 1, [
@@ -509,7 +509,7 @@ window.CC = window.CC || {};
       ["", ""],
       ["It's stamped into the side of the engine", "Not on the side of the engine (though it's often on the fill cap)."],
       ["Any kind of multi-grade oil will work", "No. The engine was built for a certain grade."],
-      ["511, the automotive hotline", "Ha. That's not a real hotline."]],
+      ["511, the automotive hotline", "Ha. In many states 511 is a road and traffic info line, not an oil expert."]],
       "The owner's manual. It's often printed on the oil fill cap too."),
     mc("Which is NOT a job of motor oil?", 2, [
       ["Cleans", "Oil does clean. It carries dirt to the filter."],
@@ -522,13 +522,13 @@ window.CC = window.CC || {};
       ["Dump it in your yard; it makes great fertilizer", "Ha. It poisons the ground and the water."],
       ["", ""],
       ["Strain it through a strainer and reuse it", "Straining doesn't fix worn-out additives."],
-      ["Use it as bio fuel in a diesel", "Used motor oil is not fuel."]],
+      ["Use it as bio fuel in a diesel", "Used motor oil is not diesel fuel and can wreck the engine. Recycle it."]],
       "Recycle it at an auto parts store, a shop, or a gas station."),
     mc("In your LTHS lab, what do you do with the old oil filter during an oil change?", 2, [
       ["Take it off and throw it in the garbage", "It's full of oil. It needs to drain first."],
       ["Put it in the drain pan", "Close, but the lab routine has you clear out the old ones first."],
       ["", ""],
-      ["Recycle the oil filter's metal", "This is how real shops finish the job: the EPA says drained used oil filters can be recycled for their steel."]],
+      ["Recycle the oil filter's metal", "Not the lab routine your teacher uses. (It is still a good idea: the EPA says drained used oil filters can be recycled for their steel.)"]],
       "For your class: the lab routine is to take any old, drained filters out of the drain pan, throw them away, and set yours in the pan to drain. On a real car: the EPA says drained used oil filters can be recycled for their steel, and that is how real shops do it."),
     mc("Why is all this oil change stuff a big deal anyway?", 3, [
       ["They're easy to do and save you money in the long run", "True, but there's more."],
@@ -634,10 +634,10 @@ window.CC = window.CC || {};
       "Burning coolant. Antifreeze smells sweet, like syrup."),
     mc("Your car won't start because the lead battery terminals are loose. Your teacher says the most useful items to have in your emergency kit are?", 0, [
       ["", ""],
-      ["A small bolt and a 3/8 ratchet", "This is the fix real shops would use: the right bolt and a ratchet (or a new clamp). Your teacher's roadside trick is the wood screw."],
+      ["A small bolt and a 3/8 ratchet", "That can work too, but your teacher's roadside trick is the wood screw and screwdriver."],
       ["A complete tool set", "Nice to have, but too much to carry for this one problem."],
       ["None of the above", "One of these is your teacher's roadside trick."]],
-      "For your class: your teacher's roadside trick is a wood screw and a screwdriver to snug up a soft lead clamp. In real shops, the other choice is how it's done: they clean the post and tighten the clamp with the proper bolt and a ratchet, or put on a new clamp."),
+      "For your class: your teacher's roadside trick is a wood screw and a screwdriver to snug up a soft lead clamp so you can get home. Later, clean the post and the clamp, and tighten the clamp with its own bolt or put on a new clamp."),
     mc("Changing a brake light bulb often requires you to?", 1, [
       ["Replace the bulbs in a certain order", "Bulbs don't have an order."],
       ["", ""],
@@ -655,7 +655,7 @@ window.CC = window.CC || {};
     tf("Battery failure is often caused by poor connections, corrosion, improper maintenance, and age.", true,
       "All four are common reasons batteries fail."),
     tf("During one type of no-start, the engine cranks but you can hear a clicking noise.", false,
-      "Clicking with the engine NOT turning is a no-crank (dead battery, loose cables, or the starter). If the engine cranks, you hear it turning over, not just clicking. On a real car: mechanics call clicking with no cranking a no-crank.",
+      "Clicking with the engine NOT turning is a no-crank (dead battery, loose cables, or the starter). If the engine cranks, you hear it turning over, not just clicking. Your class splits no-starts into no-crank and crank-no-start, and clicking goes with no-crank.",
       "With clicking, the engine does NOT crank. That's a no-crank."),
     tf("If this light comes on, you should pull the vehicle over immediately!", true,
       "That's the red oil pressure light. Pull over as soon as it's safe and shut the engine off.", "", { pic: 'dash-oil' }),
@@ -686,9 +686,9 @@ window.CC = window.CC || {};
       "Hydraulics: brake fluid carries the push from the pedal to each wheel."),
     mc("What do modern semi trucks use to apply the brakes?", 2, [
       ["Hydraulics", "That's cars."],
-      ["Electric motors", "No."],
+      ["Electric motors", "Semis don't use electric motors to apply their brakes."],
       ["", ""],
-      ["Engine vacuum", "No."]],
+      ["Engine vacuum", "Vacuum can't give the huge force a loaded semi needs. They use compressed air."]],
       "Pneumatics: semis use air brakes."),
     mc("What does the master cylinder do?", 1, [
       ["Pulls the pads back", "A square-cut seal in the caliper does that."],
@@ -699,7 +699,7 @@ window.CC = window.CC || {};
     mc("Where is the brake fluid reservoir on most cars?", 3, [
       ["Next to the radiator", "That's the coolant overflow tank."],
       ["In front of the passenger", "That's the glove box."],
-      ["It varies between makes and models", "The spot changes a little, but it's always on the master cylinder."],
+      ["It varies between makes and models", "The spot changes a little, but on most cars it sits right on the master cylinder."],
       ["", ""]],
       "On top of the master cylinder, usually near the firewall on the driver's side."),
     mc("How should you check the level in the brake fluid reservoir?", 3, [
@@ -721,20 +721,20 @@ window.CC = window.CC || {};
       ["", ""]],
       "About 20%. Weight shifts to the front when you brake, so the front does about 80%."),
     mc("What controls how much braking goes to the front and the rear?", 1, [
-      ["Pressure relief valve", "Not a brake part."],
+      ["Pressure relief valve", "That's not the part that splits braking between the front and the rear."],
       ["", ""],
       ["Combination valve", "It can hold a proportioning valve inside, but the job is the proportioning valve's."],
-      ["High pressure valve", "Not a brake part."]],
+      ["High pressure valve", "That's not the part that splits braking between the front and the rear."]],
       "The proportioning valve."),
     mc("When you inspect brake shoes, how much friction material is OK?", 0, [
       ["", ""],
       ["As long as it covers the metal backing plate", "Way too thin."],
-      ["More than 1/8 inch", "That's the class number for disc PADS."],
+      ["More than 1/8 inch", "1/8 inch is the class minimum for disc PADS. For shoes, the class minimum is 1/16 inch."],
       ["As long as the rivets touch the drum", "Rivets touching the drum means the shoes are worn out and wrecking the drum."]],
       "For your class: your teacher says more than 1/16 inch on shoes. On a real car: shops follow the maker's limit in the service manual."),
     mc("What type of fluid should be used in most brake systems?", 2, [
       ["Power steering fluid", "Wrong fluid. It ruins the brake seals."],
-      ["Water-resistant brake fluid", "Not a real type."],
+      ["Water-resistant brake fluid", "No brake fluid is sold by that name. (DOT 5 silicone doesn't soak up water, but most cars don't use it.)"],
       ["", ""],
       ["DOT 5 brake fluid", "DOT 5 is silicone, used in only a few special cars."]],
       "For your class: DOT 3. On a real car: many newer cars call for DOT 4, so check the reservoir cap or the owner's manual."),
@@ -759,7 +759,7 @@ window.CC = window.CC || {};
     mc("What is the friction material called on disc brakes?", 0, [
       ["", ""],
       ["Calipers", "The caliper holds the pads."],
-      ["Liners", "Not the name."],
+      ["Liners", "Not the name. Disc brake friction material is called pads."],
       ["Shoes", "Shoes are drum brakes."]],
       "Pads."),
     mc("How thin can the brake pads get before they need to be replaced?", 1, [
@@ -767,7 +767,7 @@ window.CC = window.CC || {};
       ["", ""],
       ["1/2 inch", "New pads are about that thick."],
       ["1 inch", "No pad is that thick."]],
-      "For your class: 1/8 inch. On a real car: many shops replace at 3 to 4 mm, about the same."),
+      "For your class: 1/8 inch, which is about 3 mm. On a real car: the maker's service manual gives the exact limit."),
     mc("What might cause a pulsation when you brake?", 0, [
       ["", ""],
       ["Thin pads", "Thin pads squeal or grind."],
@@ -780,7 +780,7 @@ window.CC = window.CC || {};
       ["All the above", "Only one of these really lowers the level."],
       ["Evaporation", "The system is sealed. It doesn't evaporate away."],
       ["Water contamination", "Water in the fluid is bad, but it doesn't make the level drop."]],
-      "As the pads wear, the caliper pistons sit farther out and hold more fluid, so the level slowly drops. A fast drop means a leak. If your class key ever says “all the above,” know that real shops check pad wear and leaks, because heat, evaporation, and water don't lower the level."),
+      "As the pads wear, the caliper pistons sit farther out and hold more fluid, so the level slowly drops. A fast drop means a leak. Heat, evaporation, and water don't lower the level in a sealed system."),
     mc("What stops the fastest?", 2, [
       ["A tire braking hard enough to lose grip with the road", "Once it skids, you have less grip."],
       ["Very light braking", "Too gentle to stop fast."],
@@ -803,7 +803,7 @@ window.CC = window.CC || {};
       ["", ""],
       ["Single or double piston", "Piston count doesn't decide it."],
       ["Round or square piston", "Pistons are round."],
-      ["Digital or mechanical", "Not a thing."]],
+      ["Digital or mechanical", "Calipers aren't sorted that way. The two types are fixed and sliding."]],
       "Fixed or sliding (floating)."),
     mc("Your buddy says you CAN mix DOT 4 with DOT 5 but can NOT mix DOT 3 and DOT 4. His cousin says you can only mix DOT 5 with DOT 3. Who's right?", 1, [
       ["Both", "They can't both be right. They're both wrong."],
@@ -910,7 +910,7 @@ window.CC = window.CC || {};
       "Stamped pieces welded together."),
     mc("A tire has a treadwear rating of 60. What does that tell you?", 2, [
       ["The tread will last 60,000 miles", "Treadwear is a comparison number, not miles."],
-      ["The tread is warrantied for 60 months", "It's not months either."],
+      ["The tread is warranted for 60 months", "It's not months either."],
       ["", ""],
       ["It's a longer-lasting tire than most", "Backward: a low number means it wears fast."]],
       "The tread will wear out very quickly compared to other tires. NHTSA says treadwear is only a comparison number, and 60 is very low."),
@@ -931,7 +931,7 @@ window.CC = window.CC || {};
       ["", ""],
       ["The tire is under-inflated at anything below 51 psi", "51 is a MAXIMUM. The right pressure is on the door sticker."],
       ["The tire has a top speed of 51", "Speed is a letter, not psi."]],
-      "The tire carries its maximum load at 51 psi, the most it should ever have. Fill to the door sticker number."),
+      "The tire carries its maximum load at 51 psi, the highest cold pressure it is built for. Fill to the door sticker number."),
     mc("What does a safety bead on a rim do?", 1, [
       ["It keeps the rim from flying off the car in a crash", "Lug nuts hold the wheel on."],
       ["", ""],
@@ -958,10 +958,10 @@ window.CC = window.CC || {};
       "Stick a penny in upside down. If you can see all of Lincoln's head, it's worn out."),
     mc("In your LTHS lab, how do you set the tire balancer for rim width?", 3, [
       ["Measure it with a tape measure and type in the number", "A tape measure isn't the tool for this."],
-      ["It measures it automatically", "Some newer machines do this. That's how a lot of real shops do it now."],
+      ["It measures it automatically", "Some newer machines do, but in your lab you measure the width with the calipers."],
       ["Use the little arm that pulls out and type in the number", "The pull-out arm measures distance (and often diameter), not width."],
       ["", ""]],
-      "For your class: grab the black alligator-mouth calipers, measure the rim, and type in the number. In real shops, many newer balancers measure the width automatically."),
+      "For your class: grab the black alligator-mouth calipers, measure the rim, and type in the number. Some newer balancers measure the width by themselves, but this is how your class lab does it."),
     mc("What can you do to make your tires last longer?", 3, [
       ["Don't drive like a race car driver", "True, but there's more."],
       ["Rotate the tires every other oil change", "True, but there's more."],
@@ -971,7 +971,7 @@ window.CC = window.CC || {};
     mc("When putting the wheels back on a car in your teacher's lab, it's important to?", 3, [
       ["Use the impact gun and an impact socket at level 2, and that's it", "You still need the torque stick to bring them up right."],
       ["Use a torque stick and the impact gun at full blast", "Full blast can still over-tighten them."],
-      ["Use the torque stick, then a torque bar", "Not the lab order."],
+      ["Use the torque stick, then a torque bar", "Not the lab order. In your lab, the impact gun at level 2 runs them on, then the torque stick brings them up."],
       ["", ""]],
       "For your class: impact gun at level 2 to run them on, then the torque stick. On a real car: the Tire Industry Association teaches finishing every lug nut with a torque wrench, in a star pattern."),
     mc("Where can you find the manufacturer's recommended tire pressure?", 1, [
@@ -1017,7 +1017,7 @@ window.CC = window.CC || {};
     mc("A rebuilt title means?", 0, [
       ["", ""],
       ["The engine was rebuilt last year", "It's about the title, not the engine."],
-      ["Brand new car, rebuilt paperwork", "No."],
+      ["Brand new car, rebuilt paperwork", "A new car never has a rebuilt title. It means the car was once salvage."],
       ["It's the best kind of title you can get", "A clean title is best. Rebuilt is harder to insure and resell."]],
       "A salvage car that was repaired and passed inspection to drive again. Cheaper, but harder to insure, resell, or trust."),
     mc("You find a car online priced way below every other one. The seller won't let your mechanic look at it, and the title isn't in his name. What do you do?", 3, [
@@ -1047,7 +1047,7 @@ window.CC = window.CC || {};
       ["A musty smell", 1, "Water soaked in somewhere."],
       ["Mud or water lines under the carpet", 1, "Classic flood sign."],
       ["Rust in odd places", 1, "Like under the dash or seat rails."],
-      ["Brand-new floor mats", 0, "New mats alone don't prove anything, though look under them."]],
+      ["A full tank of gas", 0, "That has nothing to do with water damage."]],
       "Flood signs: a musty smell, mud or water lines under the carpet, and rust in odd places.")
   ];
 
@@ -1092,7 +1092,7 @@ window.CC = window.CC || {};
     mc("Which buffer is safer for a beginner?", 0, [
       ["", ""],
       ["A rotary buffer", "A rotary cuts fast but can burn the paint."],
-      ["A drill with a sponge taped on", "Ha. No."],
+      ["A drill with a sponge taped on", "Ha. That would swirl or burn the paint."],
       ["A sander", "A sander would wreck the paint."]],
       "A dual-action (DA) polisher is safer for beginners."),
     mc("Restoring a cloudy headlight, how do you go through the sandpaper?", 2, [
@@ -1115,9 +1115,9 @@ window.CC = window.CC || {};
     all("Taking care of microfiber towels: mark ALL that apply.", [
       ["Wash them separately", 1, "Keeps lint and grit out of them."],
       ["No fabric softener", 1, "It clogs the fibers."],
-      ["Toss any towel you dropped on the ground", 1, "It picked up grit that scratches."],
+      ["Keep a towel that hit the ground off the paint until it's washed", 1, "It picked up grit that scratches."],
       ["Use extra fabric softener so they're fluffy", 0, "Fabric softener clogs the fibers."]],
-      "Wash them separately, skip the fabric softener, and toss any towel that hit the ground.")
+      "Wash them separately, skip the fabric softener, and keep any towel that hit the ground off the paint.")
   ];
 
   /* the right choice's text: written as ["", ""] above, filled in here from a short list so each row reads like his test */

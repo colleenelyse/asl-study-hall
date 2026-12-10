@@ -774,22 +774,27 @@
     return { ok: ok, html: html, talk: talk };
   }
   /* one missed question on a results page. v = what she picked (undefined if not known); n = question number (optional) */
-  function missRow(q, v, n) {
+  function missParts(q, v, n, pair) {
     var body, t = (n ? 'Question ' + n + '. ' : '') + lookText(q) + (q.type === 'tf' ? 'True or false? ' : '') + plain(q.q) + ' ';
+    var why = '<div class="mw">' + (pair && pairOf(q.why) ? ideaHtml(q.why) : q.why) + '</div>';
     if (q.type === 'multi') {
       var pr = multiProbs(q, v);
-      body = (v ? '<div class="mx">✗ You marked: <b>' + esc(pickText(q, v)) + '</b></div>' + pr.html : '') + '<div class="ma">✓ ' + esc(ansText(q)) + '</div><div class="mw">' + q.why + '</div>';
+      body = (v ? '<div class="mx">✗ You marked: <b>' + esc(pickText(q, v)) + '</b></div>' + pr.html : '') + '<div class="ma">✓ ' + esc(ansText(q)) + '</div>' + why;
       t += 'Mark all that apply. ' + (v ? 'You marked: ' + pickText(q, v) + '. ' + pr.talk + ' ' : '') + 'The right answers are: ' + ansText(q) + '. ' + plain(q.why);
     } else if (q.type === 'tf') {
-      body = (v !== undefined ? '<div class="mx">✗ You picked <b>' + esc(pickText(q, v)) + '</b></div>' : '') + fixHtml(q) + '<div class="ma">✓ ' + ansText(q) + '</div><div class="mw">' + q.why + '</div>';
+      body = (v !== undefined ? '<div class="mx">✗ You picked <b>' + esc(pickText(q, v)) + '</b></div>' : '') + fixHtml(q) + '<div class="ma">✓ ' + ansText(q) + '</div>' + why;
       t += (v !== undefined ? 'You picked ' + pickText(q, v) + '. ' : '') + 'The answer is ' + ansText(q) + '. ' + (q.fix ? q.fix + ' ' : '') + plain(q.why);
     } else {
       var pc = v === undefined ? null : q.choices[v];
-      body = (pc ? '<div class="mx">✗ You picked <b>' + esc(pc.t) + '</b>' + (pc.why ? ': ' + esc(pc.why) : '') + '</div>' : '') + '<div class="ma">✓ ' + esc(ansText(q)) + '</div><div class="mw">' + q.why + '</div>';
+      body = (pc ? '<div class="mx">✗ You picked <b>' + esc(pc.t) + '</b>' + (pc.why ? ': ' + esc(pc.why) : '') + '</div>' : '') + '<div class="ma">✓ ' + esc(ansText(q)) + '</div>' + why;
       t += (pc ? 'You picked ' + pc.t + '. ' + (pc.why || '') + ' ' : '') + 'The answer is ' + ansText(q) + '. ' + plain(q.why);
     }
+    return { body: body, t: t };
+  }
+  function missRow(q, v, n) {
+    var m = missParts(q, v, n);
     return '<div class="mrow">' + (q.pic ? '<div class="mpic">' + qPicHtml(q) + '</div>' : '') + '<div><div class="mq">' + (n ? '<span class="small">Question ' + n + '.</span> ' : '') +
-      (TYPE_LBL[q.type] ? '<span class="qtype sm ' + q.type + '">' + TYPE_LBL[q.type] + '</span> ' : '') + q.q + '</div>' + body + sayBtn(t, 'Read why') + '</div></div>';
+      (TYPE_LBL[q.type] ? '<span class="qtype sm ' + q.type + '">' + TYPE_LBL[q.type] + '</span> ' : '') + q.q + '</div>' + m.body + sayBtn(m.t, 'Read why') + '</div></div>';
   }
   function runQuiz(box, qs, opt) {
     var i = 0, right = 0, missed = [];
@@ -845,12 +850,27 @@
     return n;
   }
   /* test mode (no answers until she turns it in). opt.sec(i) = section name, opt.intro(i) = a note before question i,
-     opt.done(picks) is called when she turns it in. Used by the final test and by unit test practice. */
+     opt.done(picks, cv) is called when she turns it in (cv = true when the Canvas look is on). Used by the final test and by unit test practice.
+     2026-12-10: the "Look like Canvas" toggle (store.cvLook, on unless she turns it off) shows every question on one page, like her
+     teacher's Canvas quizzes. Her answers carry over when she switches views. */
+  function cvOn() { return store.cvLook !== false; }
+  function cvToggle() {
+    return '<div class="cvtogrow"><label class="cvtog"><input type="checkbox" id="cvtog"' + (cvOn() ? ' checked' : '') + '><span>📝 Look like Canvas</span></label>' +
+      '<span class="small cvtoghint">' + (cvOn() ? 'All the questions on one page, like the real test.' : 'One question at a time.') + '</span></div>';
+  }
   function testUI(box, qs, opt) {
     var picks = [], i = 0;
+    function render() {
+      stopTalk();
+      box.classList.toggle('cvon', cvOn());
+      if (cvOn()) cvShow(); else show();
+      var tg = document.getElementById('cvtog');
+      if (tg) tg.onchange = function () { store.cvLook = tg.checked; save(); render(); var nt = document.getElementById('cvtog'); if (nt) nt.focus({ preventScroll: true }); window.scrollTo({ top: Math.max(0, box.offsetTop - 70), behavior: 'smooth' }); };
+    }
+    function finish() { stopTalk(); opt.done(picks, cvOn()); }
     function show() {
       var q = qs[i], answered = picks.filter(function (p) { return p !== undefined; }).length, multi = q.type === 'multi';
-      box.innerHTML = '<div class="qtop"><span class="qn">' + opt.sec(i) + ' · Question ' + (i + 1) + ' of ' + qs.length + '</span><span class="qs">' + answered + ' answered</span></div>' +
+      box.innerHTML = cvToggle() + '<div class="qtop"><span class="qn">' + opt.sec(i) + ' · Question ' + (i + 1) + ' of ' + qs.length + '</span><span class="qs">' + answered + ' answered</span></div>' +
         '<div class="bar"><i style="width:' + Math.round(answered / qs.length * 100) + '%"></i></div>' +
         (opt.intro ? opt.intro(i) : '') +
         (q.pic ? '<div class="qpic">' + qPicHtml(q) + '</div>' : '') +
@@ -866,12 +886,90 @@
         var tn = box.querySelector('.tnote'); if (tn && picks[i] !== undefined) tn.remove();
         if (!multi) { nx.focus({ preventScroll: true }); nx.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
       }, true);
-      var bk = document.getElementById('bk'); if (bk) bk.onclick = function () { stopTalk(); i--; show(); };
-      document.getElementById('nx').onclick = function () { stopTalk(); if (picks[i] === undefined) return; i++; if (i < qs.length) { show(); window.scrollTo({ top: box.offsetTop - 70, behavior: 'smooth' }); } else opt.done(picks); };
+      var bk = document.getElementById('bk'); if (bk) bk.onclick = function () { stopTalk(); i--; render(); };
+      document.getElementById('nx').onclick = function () { stopTalk(); if (picks[i] === undefined) return; i++; if (i < qs.length) { render(); window.scrollTo({ top: box.offsetTop - 70, behavior: 'smooth' }); } else finish(); };
     }
-    show();
+    /* the Canvas look: every question in a card, one Submit Quiz button at the bottom */
+    function cvShow() {
+      box.innerHTML = '<div class="cv">' + cvToggle() +
+        '<div class="cvinfo"><b>' + qs.length + ' questions</b> · ' + qs.length + ' pts · Answer every question, then tap Submit Quiz at the bottom. You can change an answer until you submit.</div>' +
+        qs.map(function (q, k) {
+          return (opt.intro ? opt.intro(k) : '') + '<section class="cvq' + (picks[k] === undefined ? '' : ' done') + '" id="cvq-' + k + '" data-i="' + k + '" aria-labelledby="cvqn-' + k + '">' +
+            '<div class="cvqh"><span class="cvqn" id="cvqn-' + k + '">Question ' + (k + 1) + '</span><span class="cvpts">1 pts</span></div>' +
+            '<div class="cvqb">' + (q.pic ? '<div class="qpic cvpic">' + qPicHtml(q) + '</div>' : '') +
+            (TYPE_LBL[q.type] ? '<div class="qtype ' + q.type + '">' + TYPE_LBL[q.type] + '</div>' : '') + '<div class="cvtext">' + q.q + '</div>' +
+            sayBtn('Question ' + (k + 1) + '. ' + readText(q), 'Read question and choices') + cvChoices(q, k, picks[k], false) + '</div></section>';
+        }).join('') +
+        '<div class="cvfoot"><span class="cvleft" id="cvleft" aria-live="polite"></span><button type="button" class="cvbtn" id="cvsub">Submit Quiz</button></div>' +
+        '<div class="cvconfirm" id="cvconf" role="alertdialog" aria-labelledby="cvconft" hidden><p id="cvconft"></p><div class="cvcbtns"><button type="button" class="cvbtn ghost" id="cvback">Go back</button><button type="button" class="cvbtn" id="cvyes">Submit anyway</button></div></div></div>';
+      qs.forEach(function (q, k) {
+        var card = document.getElementById('cvq-' + k);
+        if (q.after) q.after(card);
+        [].forEach.call(card.querySelectorAll('.cvc input'), function (inp) {
+          inp.onchange = function () {
+            if (q.type === 'multi') { var v = [].filter.call(card.querySelectorAll('.cvc input'), function (x) { return x.checked; }).map(function (x) { return +x.value; }); picks[k] = v.length ? v : undefined; }
+            else picks[k] = +inp.value;
+            [].forEach.call(card.querySelectorAll('.cvc'), function (l) { l.classList.toggle('picked', l.querySelector('input').checked); });
+            card.classList.toggle('done', picks[k] !== undefined);
+            if (picks[k] !== undefined) card.classList.remove('unans');
+            left();
+          };
+        });
+      });
+      function blanks() { var L = []; qs.forEach(function (q, k) { if (picks[k] === undefined) L.push(k); }); return L; }
+      function left() { var n = blanks().length; document.getElementById('cvleft').textContent = n ? (qs.length - n) + ' of ' + qs.length + ' answered' : 'All ' + qs.length + ' answered'; }
+      left();
+      var conf = document.getElementById('cvconf');
+      document.getElementById('cvsub').onclick = function () {
+        var L = blanks();
+        if (!L.length) return finish();
+        L.forEach(function (k) { document.getElementById('cvq-' + k).classList.add('unans'); });
+        document.getElementById('cvconft').textContent = 'You have ' + L.length + ' unanswered question' + (L.length === 1 ? '' : 's') + '. Submit anyway?';
+        conf.hidden = false; document.getElementById('cvyes').focus();
+        conf.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      };
+      document.getElementById('cvyes').onclick = finish;
+      document.getElementById('cvback').onclick = function () {
+        conf.hidden = true;
+        var L = blanks(), c = L.length ? document.getElementById('cvq-' + L[0]) : null;
+        if (c) { c.scrollIntoView({ behavior: 'smooth', block: 'start' }); var f = c.querySelector('input'); if (f) f.focus({ preventScroll: true }); }
+      };
+    }
+    render();
   }
-
+  /* radios (checkboxes for mark-all) for one Canvas-look card. res = true on the results page: locked, with the pick and the right answer marked. */
+  function cvChoices(q, k, v, res) {
+    var multi = q.type === 'multi', labels = q.type === 'tf' ? ['True', 'False'] : q.choices.map(function (c) { return c.t; });
+    return '<div class="cvchoices" role="' + (multi ? 'group' : 'radiogroup') + '" aria-labelledby="cvqn-' + k + '">' + labels.map(function (t, j) {
+      var on = multi ? !!(v && v.indexOf(j) >= 0) : v === j, ok = multi ? q.choices[j].ok : j === q.ans, tags = '', cls = 'cvc' + (on ? ' picked' : '');
+      if (res) {
+        if (on) { tags += '<em class="cvtag ' + (ok ? 'you' : 'youx') + '">You answered</em>'; cls += ok ? ' right' : ' wrong'; }
+        if (ok) { tags += '<em class="cvtag ok">Correct Answer</em>'; if (!on) cls += ' key'; }
+      }
+      return '<label class="' + cls + '"><input type="' + (multi ? 'checkbox' : 'radio') + '" name="cvr-' + k + '" value="' + j + '"' + (on ? ' checked' : '') + (res ? ' disabled' : '') + '><span class="cvct">' + esc(t) + '</span>' + tags + '</label>';
+    }).join('') + '</div>';
+  }
+  /* the Canvas-look results page. o.line = the line under the score, o.talk = what the score button reads,
+     o.summary = score by unit or part (and study links), o.actions = the buttons at the bottom */
+  function cvResults(box, qs, picks, o) {
+    var right = 0;
+    var cards = qs.map(function (q, k) {
+      var v = picks[k], ok = isRight(q, v); if (ok) right++;
+      var m = ok ? null : missParts(q, v, k + 1, true);
+      var talk = ok ? 'Question ' + (k + 1) + '. ' + lookText(q) + plain(q.q) + ' You got it right. The answer is ' + ansText(q) + '.' : m.t;
+      return '<section class="cvq res' + (ok ? ' isok' : ' isbad') + '" id="cvq-' + k + '" aria-labelledby="cvqn-' + k + '">' +
+        '<div class="cvqh"><span class="cvqn" id="cvqn-' + k + '">Question ' + (k + 1) + '</span>' + (ok ? '' : '<span class="cvinc">Incorrect</span>') + '<span class="cvpts">' + (ok ? 1 : 0) + ' / 1 pts</span></div>' +
+        '<div class="cvqb">' + (q.pic ? '<div class="qpic cvpic">' + qPicHtml(q) + '</div>' : '') +
+        (TYPE_LBL[q.type] ? '<div class="qtype ' + q.type + '">' + TYPE_LBL[q.type] + '</div>' : '') + '<div class="cvtext">' + q.q + '</div>' +
+        sayBtn('Question ' + (k + 1) + '. ' + readText(q), 'Read question and choices') +
+        (v === undefined ? '<p class="cvnone">You did not answer this question.</p>' : '') + cvChoices(q, k, v, true) +
+        (ok ? '' : '<div class="cvwhy"><div class="cvwhyh">Why</div>' + m.body + sayBtn(talk, 'Read why') + '</div>') + '</div></section>';
+    }).join('');
+    box.innerHTML = '<div class="cv cvres"><div class="cvscore"><div class="cvsc">Quiz Score: <b>' + right + '</b> out of ' + qs.length + '</div><div class="cvline">' + o.line + '</div>' + sayBtn(o.talk, 'Read my score') + '</div>' +
+      '<div class="cvsum">' + o.summary + '</div>' + cards + o.actions + '</div>';
+    qs.forEach(function (q, k) { if (q.after) q.after(document.getElementById('cvq-' + k)); });
+    [].forEach.call(box.querySelectorAll('.cvwhy'), function (w) { linkTerms(w); });
+  }
   /* ---------- unit quiz ---------- */
   function unitQuestions(id) {
     var u = unit(id), qs = bankRows(u).map(function (r) { return fromBank(r, id); });
@@ -990,7 +1088,7 @@
       intro: function (i) { return i === N1 ? '<div class="msg info"><b>Part 2: Part ID.</b> Name the part, tool or light. Like the last part of the real final.</div>' : ''; },
       done: done
     });
-    function done(picks) {
+    function done(picks, cv) {
       var right = 0, by = {}, missed = [];
       qs.forEach(function (q, k) {
         var u = q.unit || 'tools', ok = isRight(q, picks[k]);
@@ -1018,14 +1116,17 @@
           sims.map(function (s) { return '<a class="chipbtn" href="#sim/' + s.id + '">' + s.icon + ' ' + esc(s.title) + '</a>'; }).join('') + '</div></div>';
       }).join('') + '</div>' : '';
       var talk = 'You got ' + right + ' out of ' + qs.length + '. ' + pct + ' percent. ' + msg + ' ' + units.map(function (u) { var U = unit(u); return (U ? U.name : u) + ': ' + by[u][0] + ' of ' + by[u][1] + '.'; }).join(' ');
-      box.innerHTML = '<div class="score"><div class="big">' + right + ' / ' + qs.length + '</div><div>' + pct + '% · ' + msg + '</div>' + sayBtn(talk, 'Read my score') + '</div>' +
-        '<div class="card inner"><h3>Your score by unit</h3><p class="small">Weakest first. Tap a unit to open its notes.</p><div class="ubars">' + rows + '</div></div>' + study +
-        (missed.length ? '<h3>What you missed (' + missed.length + ')</h3><div class="missed">' + missed.map(function (m) { return missRow(m.q, m.k, m.n); }).join('') + '</div>' : '<p>You didn’t miss any. 🎉</p>') +
-        '<div class="actions">' + (missed.length ? '<button class="btn primary" id="redo">Practice the ones I missed</button>' : '') + '<button class="btn" id="again">Take a new test</button><a class="btn ghost" href="#final">Done</a></div>';
+      var sumHtml = '<div class="card inner"><h3>Your score by unit</h3><p class="small">Weakest first. Tap a unit to open its notes.</p><div class="ubars">' + rows + '</div></div>' + study;
+      var actHtml = '<div class="actions">' + (missed.length ? '<button class="btn primary" id="redo">' + (cv ? 'Try the ones I missed' : 'Practice the ones I missed') + '</button>' : '') + '<button class="btn" id="again">Take a new test</button><a class="btn ghost" href="#final">Done</a></div>';
+      if (cv) cvResults(box, qs, picks, { line: pct + '% · ' + msg, talk: talk, summary: sumHtml, actions: actHtml });
+      else {
+        box.innerHTML = '<div class="score"><div class="big">' + right + ' / ' + qs.length + '</div><div>' + pct + '% · ' + msg + '</div>' + sayBtn(talk, 'Read my score') + '</div>' + sumHtml +
+          (missed.length ? '<h3>What you missed (' + missed.length + ')</h3><div class="missed">' + missed.map(function (m) { return missRow(m.q, m.k, m.n); }).join('') + '</div>' : '<p>You didn’t miss any. 🎉</p>') + actHtml;
+        linkTerms(box.querySelector('.missed'));
+      }
       if (pct >= 80) confetti();
-      linkTerms(box.querySelector('.missed'));
       var r = document.getElementById('redo');
-      if (r) r.onclick = function () { runQuiz(box, shuffle(missed.map(function (m) { return m.q; })).map(reshuffle), { back: '#final', again: finalTest }); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+      if (r) r.onclick = function () { box.classList.remove('cvon'); runQuiz(box, shuffle(missed.map(function (m) { return m.q; })).map(reshuffle), { back: '#final', again: finalTest }); window.scrollTo({ top: 0, behavior: 'smooth' }); };
       document.getElementById('again').onclick = function () { finalTest(); };
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -1087,7 +1188,7 @@
       },
       done: done
     });
-    function done(picks) {
+    function done(picks, cv) {
       var right = 0, missed = [], part = [[0, 0], [0, 0], [0, 0]];
       qs.forEach(function (q, k) {
         var ok = isRight(q, picks[k]), p = q.type === 'tf' ? 1 : q.type === 'multi' ? 2 : 0;
@@ -1101,15 +1202,18 @@
       var names = ['Multiple choice', 'True or false', 'Mark all that apply'];
       var parts = part.map(function (x, j) { if (!x[1]) return ''; var p = Math.round(x[0] / x[1] * 100); return '<div class="urow"><span>' + names[j] + '</span><span class="hbar"><i class="' + (p >= 80 ? 'g' : p >= 60 ? 'y' : 'r') + '" style="width:' + Math.max(p, 3) + '%"></i></span><b>' + x[0] + ' / ' + x[1] + '</b></div>'; }).join('');
       var talk = 'Unit ' + u.n + ' test practice. You got ' + right + ' out of ' + qs.length + ' points. ' + pct + ' percent. ' + msg + nb + ' ' + part.map(function (x, j) { return x[1] ? names[j] + ': ' + x[0] + ' of ' + x[1] + '.' : ''; }).join(' ');
-      box.innerHTML = '<div class="score"><div class="big">' + right + ' / ' + qs.length + ' points</div><div>' + pct + '% · ' + msg + nb + '</div>' + sayBtn(talk, 'Read my score') + '</div>' +
-        '<div class="card inner"><h3>Your score by part</h3><div class="ubars">' + parts + '</div></div>' +
-        (missed.length ? '<h3>What you missed (' + missed.length + ')</h3><div class="missed">' + missed.map(function (m) { return missRow(m.q, m.k, m.n); }).join('') + '</div>' : '<p>You didn’t miss any. 🎉</p>') +
-        '<div class="actions">' + (missed.length ? '<button class="btn primary" id="redo">Practice the ones I missed</button>' : '') + '<button class="btn" id="again">Take a new ' + esc(u.name) + ' test</button>' +
+      var sumHtml = '<div class="card inner"><h3>Your score by part</h3><div class="ubars">' + parts + '</div></div>';
+      var actHtml = '<div class="actions">' + (missed.length ? '<button class="btn primary" id="redo">' + (cv ? 'Try the ones I missed' : 'Practice the ones I missed') + '</button>' : '') + '<button class="btn" id="again">Take a new ' + esc(u.name) + ' test</button>' +
         '<a class="btn" href="#u/' + u.id + '">📖 ' + esc(u.name) + ' notes</a><a class="btn ghost" href="#final/unit">Pick another unit</a></div>';
+      if (cv) cvResults(box, qs, picks, { line: pct + '% · ' + msg + nb, talk: talk, summary: sumHtml, actions: actHtml });
+      else {
+        box.innerHTML = '<div class="score"><div class="big">' + right + ' / ' + qs.length + ' points</div><div>' + pct + '% · ' + msg + nb + '</div>' + sayBtn(talk, 'Read my score') + '</div>' + sumHtml +
+          (missed.length ? '<h3>What you missed (' + missed.length + ')</h3><div class="missed">' + missed.map(function (m) { return missRow(m.q, m.k, m.n); }).join('') + '</div>' : '<p>You didn’t miss any. 🎉</p>') + actHtml;
+        linkTerms(box.querySelector('.missed'));
+      }
       if (pct >= 80) confetti();
-      linkTerms(box.querySelector('.missed'));
       var r = document.getElementById('redo');
-      if (r) r.onclick = function () { runQuiz(box, shuffle(missed.map(function (m) { return m.q; })).map(reshuffle), { back: '#final/unit', again: function () { unitTest(id); } }); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+      if (r) r.onclick = function () { box.classList.remove('cvon'); runQuiz(box, shuffle(missed.map(function (m) { return m.q; })).map(reshuffle), { back: '#final/unit', again: function () { unitTest(id); } }); window.scrollTo({ top: 0, behavior: 'smooth' }); };
       document.getElementById('again').onclick = function () { unitTest(id); };
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
