@@ -4,13 +4,13 @@
    The room on asl.cool (rt/dmv-room.js) only passes messages along. No names: a student is a number (p1, p2...).
    Teams score by the SHARE of their members who get it right, so no one student can sink a team.
    Every rule comes from the course's lessons (Illinois Rules of the Road 2026); the pictures are Colleen's game art.
-   Games: Rush Hour (who goes first, animated), Pit Stop (car trouble road trip), Weather Window (set your car's controls),
+   Games: Rush Hour (who goes first, animated), Road Trip Rescue (driving emergencies on a road trip), Weather Window (set your car's controls),
           Light Watch (signals, bank or ride), Ticket or No Ticket? (team bets). */
 (function () {
   'use strict';
   var KEY = 'aslcool-permit-class', TOKK = 'aslcool-permit-ctok';
   var TEAMS = [['Red', '#ef5b5b', '🔴'], ['Blue', '#4ab0f5', '🔵'], ['Green', '#3ecf7a', '🟢'], ['Gold', '#f5c537', '🟡'], ['Purple', '#a685f2', '🟣'], ['Orange', '#ff9a3c', '🟠']];
-  var V = 'anim/view/', SG = 'anim/signals/', CARE = 'anim/care/', DASH = 'anim/dash/', OWN = 'anim/own/';
+  var V = 'anim/view/', SG = 'anim/signals/', DASH = 'anim/dash/', OWN = 'anim/own/';
   function D() { return window.PERMIT || { units: [], scenarios: [] }; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -133,14 +133,15 @@
       draw();
     } };
 
-  // ---------- 🧰 Pit Stop: car trouble on a road trip; road cards add luck ----------
+  // ---------- 🛣️ Road Trip Rescue (was Pit Stop): driving emergencies on a road trip; road cards add luck.
+  //   Colleen 2026-12-09: no car care / equipment in this course, only what the DRIVER does when something goes wrong ----------
   var PIT = [   // [picture or emoji, question, right answer, wrong answers, lesson]
-    [CARE + 'tire-blowout.png', 'THUMP-THUMP-THUMP! A tire blows out at 50 mph. What do you do?', 'Ease off the gas, hold the wheel firmly, and pull off the road', ['Brake hard right away', 'Speed up to get off the road faster', 'Turn the wheel hard toward the shoulder'], ['safe-driving', 7]],
+    ['💥', 'THUMP-THUMP-THUMP! A tire blows out at 50 mph. What do you do?', 'Ease off the gas, hold the wheel firmly, and pull off the road', ['Brake hard right away', 'Speed up to get off the road faster', 'Turn the wheel hard toward the shoulder'], ['safe-driving', 7]],
     [DASH + 'pedal-brake-pressed.png', 'You press the brake pedal and nothing happens. Your brakes have failed!', 'Pump the brake pedal. If that fails, use the parking brake and shift to a lower gear', ['Turn the car off right away', 'Shift into Park', 'Keep driving and honk'], ['safe-driving', 7]],
     [DASH + 'pedal-accelerator-pressed.png', 'Your gas pedal is stuck down!', 'Try to free it with your toe. If it stays stuck, shift to neutral and brake gently', ['Turn the key off while moving', 'Shift into Park', 'Brake as hard as you can and keep the car in Drive'], ['safe-driving', 7]],
     [DASH + 'steering-wheel-center.png', 'Your steering stops working.', 'Ease off the gas, turn on your flashers, and brake very gently', ['Brake as hard as you can', 'Speed up to get home quickly', 'Shift into Park'], ['safe-driving', 7]],
     [DASH + 'headlight-control-off.png', 'At night, your headlights suddenly go out.', 'Try your flashers or parking lights and pull off the road', ['Keep driving with the high beams off', 'Follow the car ahead closely to use its lights', 'Speed up to get home before it gets darker'], ['safe-driving', 7]],
-    [CARE + 'vehicle-fire.png', 'Smoke is coming from under the hood.', 'Pull off, turn off the engine, get away from the car, and call 911', ['Open the hood and put out the fire yourself', 'Keep driving to the nearest gas station', 'Stay in the car with the windows up'], ['safe-driving', 8]],
+    ['🔥', 'Smoke is coming from under the hood.', 'Pull off, turn off the engine, get away from the car, and call 911', ['Open the hood and put out the fire yourself', 'Keep driving to the nearest gas station', 'Stay in the car with the windows up'], ['safe-driving', 8]],
     ['⚡', 'A power line falls on your car. There is no fire.', 'Stay inside the car until help comes', ['Get out right away and run', 'Touch the car and the ground to check for power', 'Drive away fast with the line on the car'], ['safe-driving', 8]],
     [DASH + 'hazard-button-on.png', 'Your car breaks down on a busy highway.', 'Pull far onto the right shoulder, turn on hazard lights, call 911, and stay in the car with your belt on', ['Stop in your lane and walk for help', 'Get out and stand behind the car', 'Back up on the shoulder to the last exit'], ['safe-driving', 9]],
     [V + 'winter-snow.jpg', 'You are stranded in a snowstorm.', 'Stay in your car; run the engine only for short times, crack a window, and keep the tailpipe clear of snow', ['Walk to find help', 'Keep the engine running with the windows shut', 'Sleep with the engine on all night'], ['safe-driving', 3]],
@@ -148,14 +149,7 @@
     [V + 'rural-two-lane.jpg', 'Your right wheels drift off the pavement onto the shoulder.', 'Hold the wheel firmly, ease off the gas, brake gently, check behind you, and steer gently back', ['Jerk the wheel to get back on fast', 'Brake hard on the shoulder', 'Speed up and swerve back'], ['safe-driving', 6]],
     ['🚘', 'A car is coming straight at you in YOUR lane.', 'Slow down, pull to the right, and honk', ['Swerve into the left lane', 'Speed up and flash your lights', 'Stop in the middle of your lane'], ['safe-driving', 6]],
     ['🌊', 'Your car goes into the water.', 'Escape through a window', ['Wait for the car to fill with water first', 'Open the door and swim out the door', 'Call a friend and wait inside'], ['safe-driving', 8]],
-    ['😠', 'An angry driver tailgates you, honks, and yells.', 'Don’t fight back or make eye contact, and keep your doors locked', ['Brake hard to teach them a lesson', 'Pull over and talk it out', 'Yell back and follow them'], ['safe-driving', 8]],
-    [CARE + 'cracked-windshield.png', 'A big crack blocks your view through the windshield. Is the car OK to drive?', 'No: the windshield must be clear of cracks that block your view', ['Yes, if you drive slowly', 'Yes, cracks are always OK', 'Only at night'], ['equipment', 3]],
-    [CARE + 'damaged-headlight.png', 'One of your headlights is broken.', 'Get it fixed: cars need two working headlights', ['It’s fine: one headlight is enough', 'Only fix it before winter', 'Just use your high beams'], ['equipment', 1]],
-    ['📯', 'How far away must your horn be heard?', '200 feet', ['50 feet', '500 feet', '1,000 feet'], ['equipment', 4]],
-    [DASH + 'pedal-brake-pressed.png', 'Your foot brake must stop the car from 20 mph within…', '30 feet', ['10 feet', '55 feet', '100 feet'], ['equipment', 0]],
-    ['🔊', 'A friend wants to change your exhaust to make it louder.', 'That’s illegal: a muffler is required, and making the exhaust louder is against the law', ['It’s legal if you only drive in the day', 'It’s legal on cars under 9,000 pounds', 'It’s legal outside of town'], ['equipment', 4]],
-    ['🪟', 'How much tint is allowed on the windshield?', 'Only a 6-inch strip across the top', ['Any tint you want', 'Half the windshield', 'None, not even a strip'], ['equipment', 3]],
-    ['🪵', 'Your load of lumber sticks out 4 feet behind your truck. It’s daytime.', 'Put a red flag on the end of it', ['Nothing: 4 feet is fine', 'Turn on your hazard lights', 'Put a white light on it'], ['equipment', 5]]];
+    ['😠', 'An angry driver tailgates you, honks, and yells.', 'Don’t fight back or make eye contact, and keep your doors locked', ['Brake hard to teach them a lesson', 'Pull over and talk it out', 'Yell back and follow them'], ['safe-driving', 8]]];
   var ROAD_CARDS = [
     ['🌤️', 'Open road', 'Every team drives 20 extra miles.', function (G, pts) { return pts.map(function (p) { return p + 20; }); }],
     ['🚀', 'Lucky break', 'This round’s miles count double.', function (G, pts) { return pts.map(function (p) { return p * 2; }); }],
@@ -167,9 +161,9 @@
   function picHtml(p, big) { return /\.(png|jpg)$/.test(p) ? '<img src="' + p + '" alt="" style="max-height:' + (big ? '40vh' : '160px') + ';max-width:100%;object-fit:contain;display:block;margin:0 auto;border-radius:12px">' : '<div style="font-size:' + (big ? 120 : 64) + 'px;text-align:center">' + p + '</div>'; }
   function pitTrack(G) { var top = Math.max(800, Math.max.apply(null, G.score) + 100);
     return '<div class="cgtrack">' + G.score.map(function (s, t) { return '<div class="cglane" style="--c:' + TEAMS[t][1] + '"><span class="car" style="left:calc(' + (Math.max(0, s) / top * 88) + '%)">🚙</span><span class="mi">' + teamChip(t) + ' ' + s + ' mi</span></div>'; }).join('') + '</div>'; }
-  GAMES.pit = { title: 'Pit Stop', icon: '🧰', rounds: 8, secs: 30, unit: 'mi',
-    blurb: 'A road trip full of car trouble. Good choices keep your team rolling.',
-    how: ['Each team has a car on a road trip. Something goes wrong: a blowout, a stuck gas pedal, smoke from the hood.', 'Everyone picks what to do. Your team drives 1 mile for every 1% of the team that gets it right (up to 100 miles).', 'Then a road card is drawn: a shortcut, a detour, a flat tire… Most miles at the end wins.'],
+  GAMES.pit = { title: 'Road Trip Rescue', icon: '🛣️', rounds: 8, secs: 30, unit: 'mi',
+    blurb: 'Emergencies on a road trip. Stay calm, make the safe choice, and keep your team rolling.',
+    how: ['Each team has a car on a road trip. Something goes wrong: a blowout, a skid on ice, a car coming at you in your lane.', 'Everyone picks what to do. Your team drives 1 mile for every 1% of the team that gets it right (up to 100 miles).', 'Then a road card is drawn: a shortcut, a detour, a flat tire… Most miles at the end wins.'],
     deck: function (n) { return shuffle(PIT.map(function (x, k) { return k; })).slice(0, n).map(function (k) { return { k: k, o: shuffle([0, 1, 2, 3]) }; }); },
     ask: function (it) { var x = PIT[it.k]; return { pic: x[0], text: x[1], ch: it.o.map(function (j) { return j === 0 ? x[2] : x[3][j - 1]; }) }; },
     right: function (it, v) { return it.o[+v] === 0 ? 1 : 0; },

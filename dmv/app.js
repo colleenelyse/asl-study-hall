@@ -307,7 +307,7 @@
     h = unitsCard + h + todayCard();   // Colleen 2026-12-09: the units box is the top box
     h += '<div class="card"><h2>👥 Class games</h2><div class="tools">' +
       '<a class="tool" href="#/join" style="text-decoration:none"><b>🙋 Join a class game</b><span>Your teacher has a game on the board? Type its code here.</span></a>' +
-      '<a class="tool" href="#/class" style="text-decoration:none"><b>📽️ Run a class game</b><span>For teachers: Rush Hour, Pit Stop, Weather Window, Light Watch, Ticket or No Ticket?</span></a></div></div>';
+      '<a class="tool" href="#/class" style="text-decoration:none"><b>📽️ Run a class game</b><span>For teachers: Rush Hour, Road Trip Rescue, Weather Window, Light Watch, Ticket or No Ticket?</span></a></div></div>';
     var gd = GAMES.filter(function (g) { return g[5] && S.badge.did[g[5]]; }).length, gn = GAMES.filter(function (g) { return g[5]; }).length;
     h += '<div class="card"><div class="row"><h2 class="grow" style="margin:0">🎮 Games and activities</h2><a class="btn sm" href="#/games">See them by topic</a></div><p class="small mute" style="margin:4px 0 10px">Play any of them, any time: no need to open a unit first. ✅ = perfect game (' + gd + ' of ' + gn + '). 🪙 ' + S.tok + ' tokens · <a href="#/garage">🚗 My Garage</a></p><div class="tools gtools">' +
       GAMES.map(gameTile).join('') + '</div></div>';
