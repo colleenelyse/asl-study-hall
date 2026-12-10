@@ -33,7 +33,9 @@
       '.paintfix-ch button{display:flex;align-items:center;gap:8px;border:2px solid var(--line);background:var(--card2);color:var(--ink);border-radius:12px;padding:9px 12px;font-weight:700;font-size:15px;cursor:pointer}' +
       '.paintfix-ch button:hover{border-color:var(--purple)}.paintfix-ch button span{font-size:22px}' +
       '.sim .paintfix-t{font:800 30px system-ui,sans-serif;fill:#fff;stroke:#0b0c1c;stroke-width:7px;paint-order:stroke;pointer-events:none}' +
-      '.sim .paintfix-tool{cursor:grab}';
+      '.sim .paintfix-tool{cursor:grab}.sim .paintfix-sel{filter:drop-shadow(0 0 5px #ffcf33) drop-shadow(0 0 9px #ffcf33)}' +
+      '.paintfix-tap{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.paintfix-tap button{min-height:48px;padding:8px 16px;font-size:16px;touch-action:none;user-select:none;-webkit-user-select:none}' +
+      '.paintfix-tap .paintfix-holdbtn.held{transform:scale(.97);box-shadow:0 0 0 4px rgba(255,207,51,.45)}';
     document.head.appendChild(s);
   }
 
@@ -115,7 +117,8 @@
     box.innerHTML = '<div class="simbar"><div class="simstep paintfix-step"></div><div class="simstats paintfix-stats"></div></div>' +
       '<div class="paintfix-row"><div class="paintfix-pan"><div class="simwrap paintfix-wrap"><svg class="sim paintfix-svg" viewBox="0 0 1000 860" aria-label="Close-up of a red car hood. Drag the tool onto the paint."></svg></div>' +
       '<div class="paintfix-hud"><span>Progress <span class="paintfix-meter paintfix-prog"><i></i></span></span>' +
-      '<span class="paintfix-heatbox" hidden>Pad heat <span class="paintfix-meter heat paintfix-heat"><i></i></span></span><span class="paintfix-warn"></span></div></div>' +
+      '<span class="paintfix-heatbox" hidden>Pad heat <span class="paintfix-meter heat paintfix-heat"><i></i></span></span><span class="paintfix-warn"></span></div>' +
+      '<div class="paintfix-tap"><button type="button" class="btn primary paintfix-testbtn" hidden>✋ Do the test</button><button type="button" class="btn primary paintfix-holdbtn" hidden>✋ Hold to polish</button></div></div>' +
       '<div class="paintfix-sec"><div class="paintfix-swrap"><svg class="paintfix-ssvg" viewBox="0 0 600 680" aria-label="Magnified side view of the paint layers"></svg></div></div></div>' +
       '<div class="paintfix-ch"></div><div class="paintfix-wait small" aria-live="polite"></div><div class="simfb paintfix-fb"></div><div class="actions paintfix-act"></div>';
     var svg = box.querySelector('.paintfix-svg'), ssvg = box.querySelector('.paintfix-ssvg');
@@ -156,6 +159,7 @@
     var maskN = 0;
 
     var st = null, drag = null, L = {};
+    var testBtn = box.querySelector('.paintfix-testbtn'), holdBtn = box.querySelector('.paintfix-holdbtn');
 
     function drawDefect(g, type) {
       var i;
@@ -297,13 +301,13 @@
     };
     function placeTool(p) { if (L.tool) L.tool.setAttribute('transform', 'translate(' + p[0] + ' ' + p[1] + ')'); }
     function setTool(k, pad) {
-      toolG.innerHTML = ''; L.tool = null; L.t = null;
-      if (!k) return;
+      toolG.innerHTML = ''; L.tool = null; L.t = null; st.autoPts = null;
+      if (!k) return tapUI();
       var t = { k: k, pad: pad, r: TOOLS[k].r };
       var g = mk('g', { class: 'paintfix-tool cc-next', 'data-drag': 'tool' }, toolG);
       mk('circle', { r: 110, fill: '#fff', 'fill-opacity': 0.001 }, g);
       TOOLS[k].art(g, t);
-      L.tool = g; L.t = t; placeTool(DOCK);
+      L.tool = g; L.t = t; placeTool(DOCK); tapUI();
     }
 
     /* ---------- the flow ---------- */
@@ -320,7 +324,7 @@
       buildPanel(); drawSec(); showStats(); setProg(0); heatBox.hidden = true; warnEl.textContent = '';
       chEl.innerHTML = ''; act.innerHTML = '';
       setTool(C.test);
-      var stp = 'Drag the ' + TOOLS[C.test].name + ' across the ' + (C.test === 'nail' && C.def !== 'swirl' ? 'scratch.' : C.test === 'nail' ? 'swirls.' : 'paint.');
+      var stp = 'Drag the ' + TOOLS[C.test].name + ' across the ' + (C.test === 'nail' && C.def !== 'swirl' ? 'scratch' : C.test === 'nail' ? 'swirls' : 'paint') + ', or tap Do the test.';
       setStep(stp);
       say(esc(C.intro), C.intro, '');
     }
@@ -409,7 +413,7 @@
       }
       setTool(R.tool, R.pad);
       setStep(R.say);
-      var tip = 'Drag the ' + TOOLS[R.tool].name + ' from the bottom onto the paint.' + (R.tool === 'da' ? ' Keep it moving: held in one spot, the paint gets hot and it cuts too much.' : R.tool === 'clay' ? ' Light pressure; let it slide on the lube.' : '');
+      var tip = 'Drag the ' + TOOLS[R.tool].name + ' from the bottom onto the paint, or press and hold the ' + holdLabel(R.tool) + ' button.' + (R.tool === 'da' ? ' Keep it moving: held in one spot, the paint gets hot and it cuts too much.' : R.tool === 'clay' ? ' Light pressure; let it slide on the lube.' : '');
       say(esc(tip), tip, '');
     }
     function samplePts(line) { var out = []; for (var i = 1; i < line.length; i++) { var a = line[i - 1], b = line[i], n = Math.ceil(dist(a, b) / 25); for (var j = 0; j < n; j++) out.push([a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n]); } out.push(line[line.length - 1]); return out; }
@@ -545,7 +549,7 @@
       n.textContent = { mf: 'Microfiber', det: 'Detergent', soft: 'Fabric softener', bath: 'Bath towels', drop: 'Dropped towel' }[k];
     }
     function startLaundry() {
-      st.phase = 'laundry'; st.place = {}; st.missed = {}; showStats(); setTool(null); heatBox.hidden = true; setProg(0);
+      st.phase = 'laundry'; st.place = {}; st.missed = {}; st.selItem = null; showStats(); setTool(null); heatBox.hidden = true; setProg(0);
       panelG.innerHTML = ''; fxG.innerHTML = ''; labelG.innerHTML = '';
       mk('rect', { x: PX, y: PY, width: PW, height: PH, fill: '#d9dee5' }, panelG);
       mk('rect', { x: PX, y: 560, width: PW, height: 100, fill: '#b8bfc8' }, panelG);
@@ -566,8 +570,8 @@
         mk('rect', { x: -80, y: -75, width: 160, height: 160, fill: '#fff', 'fill-opacity': 0.001 }, g);
         itemArt(g, it.k); L.items[it.k] = g;
       });
-      var q = 'Get the towels ready to wash. Drag each thing into the washer, into the trash, or leave it out.';
-      setStep('Drag each item to the washer, the trash, or leave it out.'); say(esc(q) + ' Then tap Start the washer.', q + ' Then tap Start the washer.', '');
+      var q = 'Get the towels ready to wash. Drag each thing (or tap it, then tap where it goes) into the washer, into the trash, or leave it out.';
+      setStep('Drag or tap each item to the washer, the trash, or leave it out.'); say(esc(q) + ' Then tap Start the washer.', q + ' Then tap Start the washer.', '');
       act.innerHTML = '<button class="btn primary" type="button">Start the washer</button>';
       act.firstChild.onclick = startWasher;
       laundryNext();
@@ -631,12 +635,15 @@
 
     /* ---------- dragging ---------- */
     function pt(ev) { var p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; var q = p.matrixTransform(svg.getScreenCTM().inverse()); return [q.x, q.y]; }
-    function endDrag() { if (drag && drag.raf) cancelAnimationFrame(drag.raf); drag = null; if (L.tool) { placeTool(DOCK); L.tool.classList.add('cc-next'); } if (L.t && L.t.glow) L.t.glow.setAttribute('opacity', 0); }
+    function endDrag() { autoOff(); if (drag && drag.raf) cancelAnimationFrame(drag.raf); drag = null; if (L.tool) { placeTool(DOCK); L.tool.classList.add('cc-next'); } if (L.t && L.t.glow) L.t.glow.setAttribute('opacity', 0); tapUI(); }
     svg.addEventListener('pointerdown', function (ev) {
-      var el = ev.target.closest && ev.target.closest('[data-drag]'); if (!el || st.busy || drag) return;
+      var el = ev.target.closest && ev.target.closest('[data-drag]');
+      if (el && st.selItem && el.getAttribute('data-drag') === 'item' && st.place && /washer|trash/.test(st.place[el.getAttribute('data-k')] || '')) el = null;   /* tapping an item already in the washer or trash = tapping that spot */
+      if (!el && st.selItem && !st.busy && !drag) { ev.preventDefault(); var sk = st.selItem; unselItem(); dropItem(sk, pt(ev)); return; }   /* tap where the picked-up item goes */
+      if (!el || st.busy || drag) return;
       ev.preventDefault(); try { svg.setPointerCapture(ev.pointerId); } catch (e) { }
       var p = pt(ev);
-      if (el.getAttribute('data-drag') === 'item') { var k = el.getAttribute('data-k'), m = /translate\(([-\d.]+)[ ,]+([-\d.]+)/.exec(el.getAttribute('transform') || ''); drag = { kind: 'item', k: k, el: el, pid: ev.pointerId, off: [Number(m[1]) - p[0], Number(m[2]) - p[1]] }; return; }
+      if (el.getAttribute('data-drag') === 'item') { var k = el.getAttribute('data-k'), m = /translate\(([-\d.]+)[ ,]+([-\d.]+)/.exec(el.getAttribute('transform') || ''); drag = { kind: 'item', k: k, el: el, pid: ev.pointerId, p0: p, off: [Number(m[1]) - p[0], Number(m[2]) - p[1]], home: [Number(m[1]), Number(m[2])] }; return; }
       if (!L.tool) return;
       drag = { kind: 'tool', pid: ev.pointerId, off: [DOCK[0] - p[0], DOCK[1] - p[1]], last: DOCK, hist: [[performance.now(), DOCK]] };
       L.tool.classList.remove('cc-next');
@@ -645,19 +652,103 @@
     svg.addEventListener('pointermove', function (ev) {
       if (!drag || ev.pointerId !== drag.pid) return;
       var p = pt(ev), q = [p[0] + drag.off[0], p[1] + drag.off[1]];
-      if (drag.kind === 'item') { drag.el.setAttribute('transform', 'translate(' + q[0] + ' ' + q[1] + ')'); drag.at = q; return; }
+      if (drag.kind === 'item') { if (!drag.at && dist(p, drag.p0) < 10) return; drag.el.setAttribute('transform', 'translate(' + q[0] + ' ' + q[1] + ')'); drag.at = q; return; }
+      toolMove(q);
+    });
+    /* one move of the tool (a real drag or the Hold button), with its speed */
+    function toolMove(q) {
       var seg = dist(q, drag.last), a = drag.last; drag.last = q; placeTool(q);
       var now = performance.now(); drag.hist.push([now, q]); while (drag.hist.length > 2 && now - drag.hist[0][0] > 300) drag.hist.shift();
       var h0 = drag.hist[0], speed = now - h0[0] > 30 ? dist(q, h0[1]) / ((now - h0[0]) / 1000) : 0;
       if (st.phase === 'test') testMove(a, q, seg);
       else if (st.phase === 'work') work(q, seg, speed);
-    });
+    }
     function up(ev) {
       if (!drag || ev.pointerId !== drag.pid) return;
-      if (drag.kind === 'item') { var d = drag; drag = null; dropItem(d.k, d.at || [0, 0]); return; }
+      if (drag.kind === 'item') {
+        var d = drag; drag = null;
+        if (!d.at) { d.el.setAttribute('transform', 'translate(' + d.home[0] + ' ' + d.home[1] + ')'); return pickItem(d.k); }   /* a tap: pick it up */
+        unselItem(); dropItem(d.k, d.at); return;
+      }
       endDrag(); st.heat = 0; setHeat(0); if (st.phase === 'work') warnEl.textContent = '';
     }
     svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
+
+    /* ---------- no dragging needed: tap-tap laundry, Do the test, and Hold to scrub ---------- */
+    function pickItem(k) {
+      if (st.selItem === k) { unselItem(); return; }
+      unselItem(); st.selItem = k; var g = L.items[k]; g.classList.add('paintfix-sel');
+      g.setAttribute('transform', (g.getAttribute('transform') || '').replace(/ scale\([^)]*\)/, '') + ' scale(1.1)');
+      say('<b>Picked up.</b> Now tap where it goes: the washer, the trash, or anywhere else to leave it out.', 'Picked up. Now tap where it goes: the washer, the trash, or anywhere else to leave it out.', '');
+    }
+    function unselItem() {
+      if (!st || !st.selItem) return; var g = L.items && L.items[st.selItem]; st.selItem = null;
+      if (g) { g.classList.remove('paintfix-sel'); g.setAttribute('transform', (g.getAttribute('transform') || '').replace(/ scale\(1\.1\)/, '')); }
+    }
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && st && st.selItem && alive()) unselItem(); });
+    function holdLabel(k) { return 'Hold to ' + ({ mitt: 'scrub', towel: 'wipe', spray: 'spray', clay: 'glide', da: 'polish', wax: 'spread wax', pen: 'paint' }[k] || 'scrub'); }
+    function tapUI() {
+      var t = L.t, work = !!t && st && st.phase === 'work';
+      testBtn.hidden = !(t && st && st.phase === 'test');
+      holdBtn.hidden = !work; if (work) holdBtn.textContent = '✋ ' + holdLabel(t.k);
+      if (holdBtn.hidden) holdBtn.classList.remove('held');
+    }
+    /* the path the tool follows by itself: zigzag rows through the middle of each progress cell (or along the scratch, or across it) */
+    function autoPath() {
+      var C = CASES[st.c], R = st.phase === 'work' ? st.rounds[st.r] : null, pts = [], x, y, j;
+      function line(a, b) { var n = Math.max(1, Math.ceil(dist(a, b) / 26)); for (var i = 1; i <= n; i++) pts.push([a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n]); }
+      if (st.phase === 'test' && C.test === 'nail' && (C.def === 'primer' || C.def === 'deep')) {
+        var sl = C.def === 'primer' ? SCR_PRI : SCR_DEEP, m = sl[2], d = [sl[3][0] - sl[1][0], sl[3][1] - sl[1][1]], dl = Math.hypot(d[0], d[1]), n = [-d[1] / dl * 140, d[0] / dl * 140];
+        pts.push([m[0] - n[0], m[1] - n[1]]); line(pts[0], [m[0] + n[0], m[1] + n[1]]); return pts;   /* one stroke straight across the scratch */
+      }
+      if (st.phase === 'test' && C.test === 'nail') { pts.push([360, 220]); for (j = 0; j < 8; j++) line(pts[pts.length - 1], [j % 2 ? 360 : 680, 220 + j * 22]); return pts; }
+      if (R && R.line) { var sp = samplePts(R.line); return sp.concat(sp.slice().reverse()); }
+      for (j = 0; j < ROWS; j++) {
+        y = PY + (j + 0.5) * PH / ROWS;
+        var a = [j % 2 ? PX + PW - 45 : PX + 45, y], b = [j % 2 ? PX + 45 : PX + PW - 45, y];
+        if (!pts.length) pts.push(a); else line(pts[pts.length - 1], a);
+        line(a, b);
+      }
+      line(pts[pts.length - 1], pts[0]);
+      return pts;
+    }
+    var auto = null;
+    function autoOff() { if (auto) { clearInterval(auto); auto = null; } holdBtn.classList.remove('held'); }
+    function autoDrag() {   /* the tool goes onto the paint, as if dragged there */
+      if (!st.autoPts) { st.autoPts = autoPath(); st.autoI = 0; }
+      var q = st.autoPts[st.autoI % st.autoPts.length];
+      drag = { kind: 'tool', pid: 'auto', auto: true, off: [0, 0], last: q, hist: [[performance.now(), q]] };
+      L.tool.classList.remove('cc-next'); placeTool(q);
+      if (L.t.k === 'da') { F.tone(110, 0.25, 0.05, 'sawtooth'); drag.t0 = performance.now(); drag.raf = requestAnimationFrame(tick); }
+    }
+    function autoRun(stopAtEnd) {
+      autoOff();
+      auto = setInterval(function () {
+        if (!alive() || !drag || !drag.auto || st.busy || !st.autoPts) return autoOff();
+        st.autoI++;
+        if (stopAtEnd && st.autoI >= st.autoPts.length) { autoOff(); endDrag(); return; }
+        toolMove(st.autoPts[st.autoI % st.autoPts.length]);
+      }, RM ? 40 : 30);
+    }
+    testBtn.addEventListener('click', function () {
+      if (!st || st.busy || st.phase !== 'test' || !L.tool || (drag && !drag.auto)) return;
+      F.audio(); if (!drag) autoDrag(); autoRun(true); tapUI();
+    });
+    function holdStart(e) {
+      if (!st || st.busy || st.phase !== 'work' || !L.tool || (drag && !drag.auto) || auto) return;
+      if (e) { e.preventDefault(); try { holdBtn.setPointerCapture(e.pointerId); } catch (x) { } }
+      F.audio(); if (!drag) autoDrag(); autoRun(false); holdBtn.classList.add('held'); tapUI();
+    }
+    function holdEnd() {
+      if (!auto) return; autoOff();
+      if (!drag || !drag.auto) return tapUI();
+      endDrag(); st.heat = 0; setHeat(0); if (st.phase === 'work' && warnEl.textContent.indexOf('HOT') === 0) warnEl.textContent = '';   /* letting go lifts the pad, the same as ending a drag */
+    }
+    holdBtn.addEventListener('pointerdown', holdStart);
+    holdBtn.addEventListener('pointerup', holdEnd); holdBtn.addEventListener('pointercancel', holdEnd); holdBtn.addEventListener('lostpointercapture', holdEnd);
+    holdBtn.addEventListener('keydown', function (e) { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) holdStart(e); });
+    holdBtn.addEventListener('keyup', function (e) { if (e.key === ' ' || e.key === 'Enter') holdEnd(); });
+    holdBtn.addEventListener('click', function (e) { e.preventDefault(); });
 
     /* DA heat: builds while the pad sits still on the paint, cools while it moves */
     function tick(now) {

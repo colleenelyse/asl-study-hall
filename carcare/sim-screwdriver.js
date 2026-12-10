@@ -23,7 +23,10 @@
       '.screwdriver-title{font:800 34px system-ui,sans-serif;fill:#1c2030}' +
       '.screwdriver-ghost{pointer-events:none;filter:drop-shadow(8px 16px 8px rgba(0,0,0,.4))}' +
       '.screwdriver-ring{fill:rgba(255,225,77,.12);stroke:#ffcf33;stroke-width:6;stroke-dasharray:16 12;opacity:0;transition:opacity .2s}' +
-      '.sim.dragging .screwdriver-ring{opacity:.7}.screwdriver-ring.near{opacity:1!important;fill:rgba(255,225,77,.3)}' +
+      '.screwdriver-row.sel .screwdriver-rowbg{fill:#5a4a10;stroke:#ffcf33;stroke-width:6}.screwdriver-row.sel image,.screwdriver-row.sel > g{transform:translateY(-6px)}' +
+      '.screwdriver-pad{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}.screwdriver-pad:empty{display:none}' +
+      '.screwdriver-pad button{min-width:64px;min-height:52px;font:800 20px system-ui,sans-serif;padding:10px 18px;border-radius:12px;border:3px solid var(--line);background:var(--card2);color:var(--ink);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}' +
+      '.sim.dragging .screwdriver-ring,.sim.picking .screwdriver-ring{opacity:.7}.screwdriver-ring.near{opacity:1!important;fill:rgba(255,225,77,.3)}' +
       '.screwdriver-twist{fill:none;stroke:#ffcf33;stroke-width:8;stroke-dasharray:18 14;animation:screwdriverdash 1s linear infinite}@keyframes screwdriverdash{to{stroke-dashoffset:-64}}' +
       '.screwdriver-pop{font:900 58px system-ui,sans-serif;fill:#ffe14d;stroke:#7a1400;stroke-width:8px;paint-order:stroke;pointer-events:none}' +
       '.screwdriver-pop.good{fill:#7dffa8;stroke:#0d4a22}' +
@@ -56,7 +59,8 @@
 
     box.innerHTML = '<div class="simbar"><div class="simstep screwdriver-step"></div><div class="simstats screwdriver-stats"></div></div>' +
       '<div class="simwrap"><svg class="sim screwdriver-svg" viewBox="0 0 1600 1000" aria-label="A panel with screws and a rack of screwdrivers"></svg></div>' +
-      '<div class="simfb screwdriver-fb"></div><div class="actions screwdriver-act"></div>';
+      '<div class="screwdriver-pad" role="group" aria-label="Turn buttons"></div><div class="simfb screwdriver-fb"></div><div class="actions screwdriver-act"></div>';
+    var padEl = box.querySelector('.screwdriver-pad');
     var svg = box.querySelector('.screwdriver-svg'), stepEl = box.querySelector('.screwdriver-step'), fb = box.querySelector('.screwdriver-fb'), act = box.querySelector('.screwdriver-act'), stats = box.querySelector('.screwdriver-stats');
 
     function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -71,7 +75,7 @@
     function pickStep() {
       var left = st.panels[st.p].screws.filter(function (x) { return !x.done; });
       var onlyPry = left.length && left.every(function (x) { return x.type === 'pry'; });
-      setStep(onlyPry ? 'Separate the rusted bracket: drag the right tool onto it.' : 'Drag the driver that fits from the rack onto a screw.');
+      setStep(onlyPry ? 'Separate the rusted bracket: drag (or tap) the right tool, then the bracket.' : 'Drag (or tap) the driver that fits, then a screw.');
       nextOn([].slice.call(st.rack.querySelectorAll('.screwdriver-row')));
     }
     function showStats() { stats.innerHTML = '<span>Panel ' + Math.min(st.p + 1, 3) + ' of 3</span><span>Mistakes: ' + st.mistakes + '</span>'; }
@@ -118,7 +122,7 @@
     function reset() { ui.stopTalk(); st = { p: 0, mistakes: 0, panels: makePanels(), log: [] }; startPanel(); }
     function startPanel() {
       var P = st.panels[st.p];
-      st.phase = 'pick'; st.busy = false; st.active = null;
+      st.phase = 'pick'; st.busy = false; st.active = null; st.sel = null; padEl.innerHTML = ''; svg.classList.remove('picking');
       svg.innerHTML = '';
       var defs = mk('defs', {}, svg);
       defs.innerHTML = '<radialGradient id="simfire"><stop offset="0" stop-color="#fffbe0"/><stop offset=".35" stop-color="#ffd23c"/><stop offset=".7" stop-color="#ff6a00"/><stop offset="1" stop-color="#ff2a00" stop-opacity="0"/></radialGradient>' +
@@ -204,21 +208,40 @@
       st.panels[st.p].screws.forEach(function (s) { if (s.done) return; var dd = Math.hypot(s.x - x, s.y - y); if (dd < bd) { bd = dd; best = s; } });
       return best;
     }
+    /* tap a driver to pick it up, then tap a screw (same as dragging it there) */
+    function unsel() { if (st && st.sel) { st.sel.row.classList.remove('sel'); st.sel = null; } svg.classList.remove('picking'); }
+    function selDriver(row, d) {
+      if (st.sel && st.sel.d === d) { unsel(); return pickStep(); }
+      unsel(); st.sel = { row: row, d: d }; row.classList.add('sel'); svg.classList.add('picking');
+      setStep('Now tap the screw for the ' + d.name + '. (Tap it again to put it back.)');
+      nextOn([row].concat(st.panels[st.p].screws.filter(function (s) { return !s.done && s.ring; }).map(function (s) { return s.ring; })));
+    }
+    svg.addEventListener('click', function (ev) {
+      if (!st || !st.sel || st.phase !== 'pick' || st.busy || st.rack.contains(ev.target)) return;
+      var p = toSvg(ev), n = nearScrew(p.x, p.y); if (!n) return;
+      var d = st.sel.d; unsel(); pickStep(); judge(d, n);
+    });
+    document.addEventListener('keydown', function escSel(e) {
+      if (!document.body.contains(svg)) return document.removeEventListener('keydown', escSel);
+      if (e.key === 'Escape' && st && st.sel) { unsel(); pickStep(); }
+    });
     function dragDriver(row, d) {
-      var ghost = null, pos = null;
+      var ghost = null, pos = null, p0 = null, moved = 0;
       row.addEventListener('pointerdown', function (ev) {
         if (!st || st.phase !== 'pick' || st.busy) return;
         ev.preventDefault(); F.audio();
-        pos = toSvg(ev); ghost = mk('g', { class: 'screwdriver-ghost' }, st.fx);
+        pos = toSvg(ev); p0 = pos; moved = 0; ghost = mk('g', { class: 'screwdriver-ghost' }, st.fx);
         drawDriver(ghost, d, 0, 0, 400); move();
         row.setPointerCapture(ev.pointerId); svg.classList.add('dragging');
       });
       function move() { ghost.setAttribute('transform', 'translate(' + pos.x + ',' + pos.y + ') rotate(-28)'); var n = nearScrew(pos.x, pos.y); st.panels[st.p].screws.forEach(function (s) { if (s.ring) s.ring.classList.toggle('near', s === n); }); }
-      row.addEventListener('pointermove', function (ev) { if (!ghost) return; pos = toSvg(ev); move(); });
-      function up() {
+      row.addEventListener('pointermove', function (ev) { if (!ghost) return; pos = toSvg(ev); moved = Math.max(moved, Math.hypot(pos.x - p0.x, pos.y - p0.y)); move(); });
+      function up(ev) {
         if (!ghost) return; svg.classList.remove('dragging');
         st.panels[st.p].screws.forEach(function (s) { if (s.ring) s.ring.classList.remove('near'); });
         var n = nearScrew(pos.x, pos.y), g = ghost; ghost = null;
+        if (moved < 12) { g.remove(); if (ev.type === 'pointerup') selDriver(row, d); return; }
+        unsel();
         if (!n) return g.remove();
         g.remove(); judge(d, n);
       }
@@ -341,8 +364,23 @@
       pop(s.x, s.y - R - 50, 'FITS!', true);
       var push = d.type === 'ph' ? ' Push in while you turn so it doesn’t slip out.' : '';
       var dirTxt = ccw ? 'counter-clockwise (lefty loosey) to take it out' : 'clockwise (righty tighty) to tighten it';
-      setStep(ccw ? 'Drag in a circle around the screw COUNTER-CLOCKWISE.' : 'Drag in a circle around the screw CLOCKWISE.'); nextOn([st.handle]);
+      setStep(ccw ? 'Drag in a circle around the screw COUNTER-CLOCKWISE (or hold ↺).' : 'Drag in a circle around the screw CLOCKWISE (or hold ↻).'); nextOn([st.handle]);
+      twistPad();
       say('<b>✓ The ' + d.name + ' fits snugly.</b>' + ui.esc(push) + ' <div class="rightans">Now drag in a circle around the screw, ' + dirTxt + '.</div>', 'The ' + d.name + ' fits snugly.' + push + ' Now drag in a circle around the screw, ' + dirTxt + '.', 'good');
+    }
+    /* ↺ / ↻ buttons: tap for a short turn, hold to keep turning */
+    function twistPad() {
+      padEl.innerHTML = '';
+      [['↺ Counter-clockwise', 'Turn counter-clockwise', -30], ['↻ Clockwise', 'Turn clockwise', 30]].forEach(function (b) {
+        var e = document.createElement('button'); e.type = 'button'; e.textContent = b[0]; e.setAttribute('aria-label', b[1]); padEl.appendChild(e);
+        var t = null;
+        function go() { if (st && st.phase === 'twist') twist(b[2]); }
+        function stop() { clearTimeout(t); clearInterval(t); t = null; }
+        e.addEventListener('pointerdown', function (ev) { ev.preventDefault(); try { e.setPointerCapture(ev.pointerId); } catch (x) {} F.audio(); stop(); go(); t = setTimeout(function () { t = setInterval(go, 110); }, 350); });
+        e.addEventListener('pointerup', stop); e.addEventListener('pointercancel', stop); e.addEventListener('lostpointercapture', stop);
+        e.addEventListener('contextmenu', function (x) { x.preventDefault(); });
+        e.addEventListener('click', function (ev) { if (ev.detail === 0) { F.audio(); go(); } });
+      });
     }
     var last = null;
     svg.addEventListener('pointerdown', function (ev) {
@@ -384,7 +422,7 @@
     }
     function finishScrew() {
       var s = st.active, d = st.drv;
-      st.phase = 'pick'; st.active = null; st.back = 0; s.done = true;
+      st.phase = 'pick'; st.active = null; st.back = 0; s.done = true; padEl.innerHTML = '';
       st.twistG.remove(); s.ring.remove();
       if (s.dir === 'out') {
         sfx.clip();

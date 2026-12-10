@@ -65,7 +65,7 @@ CC.simList.push({ id: 'shoprules', unit: 'safety', icon: '📋', title: 'Shop ru
       '.sr-plain{pointer-events:none}.sr-dk{font:800 26px system-ui,sans-serif;fill:#1d2230;pointer-events:none}' +
       '.sr-btn{cursor:pointer}.sr-btn text{font-weight:900;font-family:system-ui,sans-serif;pointer-events:none}.sr-btn:focus{outline:none}.sr-btn:focus-visible rect{stroke:#fff;stroke-width:5}' +
       '.sr-grab{cursor:grab}.sr-grab.drag{cursor:grabbing}' +
-      '.sr-tap{cursor:pointer}' +
+      '.sr-tap{cursor:pointer}.sr-sel{filter:drop-shadow(0 0 10px #ffe14d) drop-shadow(0 0 4px #ffe14d) drop-shadow(0 10px 8px rgba(0,0,0,.4))}' +
       '.sr-cap{font:900 76px system-ui,sans-serif;fill:#ffe14d;stroke:#7a1400;stroke-width:10px;paint-order:stroke;pointer-events:none}' +
       '.sr-bub{font:800 26px system-ui,sans-serif;fill:#1d2230;pointer-events:none}' +
       '.sr-tgt{fill:rgba(255,225,77,.18);stroke:#ffcf33;stroke-width:6;stroke-dasharray:16 10;pointer-events:none;animation:srpulse 1.1s ease-in-out infinite}@keyframes srpulse{50%{opacity:.4}}' +
@@ -160,11 +160,31 @@ CC.simList.push({ id: 'shoprules', unit: 'safety', icon: '📋', title: 'Shop ru
         function up(e) {
           el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up);
           el.classList.remove('drag');
+          if (moved && st.pk) unsel();
           if (o.end) o.end(toSvg(e), moved);
+          if (!moved && o.tap && !st.busy) pick(el, o.tap);
         }
         el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
       });
     }
+    /* tap a thing, then tap where it goes (for students who can't drag). drop(p) gets the tapped point. */
+    function unsel() { if (st.pk) st.pk.el.classList.remove('sr-sel'); st.pk = null; }
+    function pick(el, t) {
+      if (st.pk && st.pk.el === el) { unsel(); fb.innerHTML = ''; if (t.again) t.again(); return; }
+      unsel(); st.pk = { el: el, drop: t.drop, again: t.again }; el.classList.add('sr-sel');
+      say(ui.esc(t.msg), t.msg, '');
+      bar(t.msg); nextOn([el].concat(t.glow || []));
+    }
+    svg.addEventListener('click', function (ev) {
+      if (!st.pk) return;
+      if (st.busy || !document.body.contains(st.pk.el)) return unsel();
+      for (var e = ev.target; e && e !== svg; e = e.parentNode) {
+        if (e === st.pk.el) return;
+        if (e.getAttribute && e.getAttribute('role') === 'button') return unsel();
+      }
+      st.pk.drop(toSvg(ev));
+    });
+    box.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && st.pk) { var k = st.pk; unsel(); fb.innerHTML = ''; if (k.again) k.again(); } });
     function bubble(x, y, s, o) {
       o = o || {};
       var w = Math.max(120, s.length * 14.2 + 44), h = 60, bx = Math.max(12, Math.min(1588 - w, x - w / 2)), by = y - h - 22;
@@ -192,7 +212,7 @@ CC.simList.push({ id: 'shoprules', unit: 'safety', icon: '📋', title: 'Shop ru
 
     /* a mistake: the result has already played; now why + the right way */
     function oops(o) {
-      st.mistakes++; st.miss.push(STATIONS[st.s].name + ': ' + o.title); showStats();
+      unsel(); st.mistakes++; st.miss.push(STATIONS[st.s].name + ': ' + o.title); showStats();
       st.busy = true;
       say('<b>✗ ' + ui.esc(o.title) + '</b> ' + ui.esc(o.why) + '<div class="rightans">✓ ' + ui.esc(o.right) + '</div>',
         o.title + ' ' + o.why + ' The right way: ' + o.right, 'bad');
@@ -609,18 +629,24 @@ CC.simList.push({ id: 'shoprules', unit: 'safety', icon: '📋', title: 'Shop ru
       mk('circle', { cx: 0, cy: 0, r: 60, fill: 'transparent' }, C.end);
       mk('rect', { x: -34, y: -24, width: 68, height: 48, rx: 12, fill: '#f08a24', stroke: '#a85510', 'stroke-width': 4 }, C.end);
       mk('rect', { x: -20, y: -12, width: 40, height: 24, rx: 6, fill: '#c46a12' }, C.end);
-      C.endLbl = txt(sc, 250, 880, 'Cord end: drag it', 'sr-lbl', { 'text-anchor': 'middle' });
+      C.endLbl = txt(sc, 250, 880, 'Cord end: drag or tap it', 'sr-lbl', { 'text-anchor': 'middle' });
       C.e = [340, 760]; drawCord();
       draggable(C.end, {
         ok: function () { return !C.plugged; },
         move: function (p) { C.e = [Math.max(80, Math.min(1560, p[0])), Math.max(120, Math.min(980, p[1]))]; drawCord(); C.tgt.setAttribute('style', dist(C.e, [1180, 540]) < 80 ? 'fill:rgba(255,225,77,.5)' : ''); },
         end: function () {
-          if (dist(C.e, [1180, 540]) < 80) { C.e = [1180, 540]; C.plugged = true; drawCord(); sfx.clip(); C.tgt.remove(); C.tgtL.remove(); C.endLbl.remove(); C.end.classList.remove('sr-grab'); tapeAsk(); }
+          if (dist(C.e, [1180, 540]) < 80) plug();
           else { C.tgt.setAttribute('style', ''); }
+        },
+        tap: {
+          msg: 'Cord end picked up. Now tap the work light.', glow: [C.tgt],
+          drop: function (p) { if (dist(p, [1180, 540]) < 110) { unsel(); fb.innerHTML = ''; plug(); } },
+          again: function () { cordBar(); }
         }
       });
-      bar('Drag the cord end across the floor to the work light.');
-      nextOn([C.end, C.tgt]);
+      function plug() { C.e = [1180, 540]; C.plugged = true; drawCord(); sfx.clip(); C.tgt.remove(); C.tgtL.remove(); C.endLbl.remove(); C.end.classList.remove('sr-grab'); tapeAsk(); }
+      function cordBar() { bar('Drag (or tap) the cord end, then the work light.'); nextOn([C.end, C.tgt]); }
+      cordBar();
     }
     function drawCord() {
       var C = st.c, e = C.e;
@@ -673,7 +699,7 @@ CC.simList.push({ id: 'shoprules', unit: 'safety', icon: '📋', title: 'Shop ru
       mk('circle', { cx: 330, cy: 800, r: 70, fill: '#d7d9dd', stroke: '#8a8e96', 'stroke-width': 6 }, C.roll);
       mk('circle', { cx: 330, cy: 800, r: 32, fill: '#a9adb4', stroke: '#8a8e96', 'stroke-width': 4 }, C.roll);
       mk('circle', { cx: 330, cy: 800, r: 80, fill: 'transparent' }, C.roll);
-      txt(sc, 330, 920, 'Tape: drag strips', 'sr-lbl', { 'text-anchor': 'middle' });
+      txt(sc, 330, 920, 'Tape: drag or tap', 'sr-lbl', { 'text-anchor': 'middle' });
       var ghost = null;
       draggable(C.roll, {
         ok: function () { return C.tapes < 3; },
@@ -682,19 +708,37 @@ CC.simList.push({ id: 'shoprules', unit: 'safety', icon: '📋', title: 'Shop ru
         end: function (p) {
           if (ghost) ghost.remove(); ghost = null;
           var hit = null; C.spots.forEach(function (s) { s.r.setAttribute('style', ''); if (!C.placed[s.i] && dist(p, [s.x, 540]) < 80) hit = s; });
-          if (!hit) return;
+          if (hit) tapeOn(hit);
+        },
+        tap: {
+          msg: 'Tape picked up. Now tap a yellow spot on the cord.',
+          drop: function (p) {
+            var hit = null; C.spots.forEach(function (s) { if (!C.placed[s.i] && Math.abs(p[0] - s.x) < 60 && Math.abs(p[1] - 540) < 100) hit = s; });
+            if (hit) tapeOn(hit, true);
+          },
+          again: function () { tapeBar(); }
+        }
+      });
+      function tapeOn(hit, tapped) {
           C.placed[hit.i] = true; C.tapes++; hit.r.remove(); F.noise(0.18, 0.25, 3000);
           mk('rect', { x: hit.x - 32, y: 470, width: 64, height: 140, rx: 6, fill: 'rgba(225,228,232,.95)', stroke: '#8a8e96', 'stroke-width': 3 }, C.tapeL);
-          if (C.tapes < 3) { bar('Drag another tape strip onto the cord. ' + (3 - C.tapes) + ' left.'); return; }
-          nextOn([]); st.busy = true;
+          if (C.tapes < 3) {
+            var left = (3 - C.tapes) + ' left.';
+            if (tapped && st.pk) { fb.innerHTML = ''; bar('Now tap another yellow spot on the cord. ' + left); nextOn([C.roll].concat(C.spots.filter(function (s) { return !C.placed[s.i]; }).map(function (s) { return s.r; }))); return; }
+            bar('Drag (or tap) another tape strip onto the cord. ' + left); return;
+          }
+          unsel(); fb.innerHTML = ''; nextOn([]); st.busy = true;
           var w = walker(60);
           tween(2200, function (k) { w.g.setAttribute('transform', 'translate(810,' + lerp(60, 1080, k) + ')'); }, function () {
             stationDone('Cord taped down. Your classmate walked right over it.', 'Cord taped down. Your classmate walked right over it. Grounded three-prong plug, no cuts, taped down in the walkway.');
           });
-        }
-      });
-      bar('Drag tape strips from the roll onto the cord. 3 strips.');
-      nextOn([C.roll].concat(C.spots.map(function (s) { return s.r; })));
+      }
+      function tapeBar() {
+        if (!C.tapes) bar('Drag (or tap) the tape, then the cord. 3 strips.');
+        else bar('Drag (or tap) another tape strip onto the cord. ' + (3 - C.tapes) + ' left.');
+        nextOn([C.roll].concat(C.spots.filter(function (s) { return !C.placed[s.i]; }).map(function (s) { return s.r; })));
+      }
+      tapeBar();
     }
 
     /* ======== 3. LIFTING ======== */
@@ -1096,6 +1140,11 @@ CC.simList.push({ id: 'shoprules', unit: 'safety', icon: '📋', title: 'Shop ru
           H.slotTgt.setAttribute('style', '');
           if (dist(rodTip(), SLOT) < 60) { H.rodA = Math.atan2(SLOT[1] - PIV[1], SLOT[0] - PIV[0]); drawRod(); rodDone(); }
           else { tween(250, function (k) { H.rodA = lerp(H.rodA, 0, k); drawRod(); }); }
+        },
+        tap: {
+          msg: 'Prop rod picked up. Now tap the slot under the hood.', glow: [H.slotTgt],
+          drop: function (p) { if (dist(p, SLOT) < 100) { unsel(); fb.innerHTML = ''; H.rodA = Math.atan2(SLOT[1] - PIV[1], SLOT[0] - PIV[0]); drawRod(); rodDone(); } },
+          again: hoodBar
         }
       });
       var off = null;
@@ -1107,6 +1156,11 @@ CC.simList.push({ id: 'shoprules', unit: 'safety', icon: '📋', title: 'Shop ru
           H.slotTgt.setAttribute('style', '');
           if (dist(p, SLOT) < 160 || dist([H.stickPos[0], H.stickPos[1]], SLOT) < 160) stickProp();
           else placeStick(H.stickHome, -6);
+        },
+        tap: {
+          msg: 'Stick picked up. Now tap the slot under the hood.', glow: [H.slotTgt],
+          drop: function (p) { if (dist(p, SLOT) < 160) { unsel(); fb.innerHTML = ''; stickProp(); } },
+          again: hoodBar
         }
       });
       intro('<b>Station 5: Keep the hood up.</b> You are holding the hood open with one hand. You need both hands free to work.', 'Station 5: Keep the hood up. You are holding the hood open with one hand. You need both hands free to work.');
@@ -1124,7 +1178,7 @@ CC.simList.push({ id: 'shoprules', unit: 'safety', icon: '📋', title: 'Shop ru
     }
     function hoodBar() {
       var H = st.h;
-      bar('Prop the hood: drag the rod or stick, or tap your friend.');
+      bar('Prop the hood: drag (or tap) the rod or stick, or tap your friend.');
       nextOn([H.rod, H.stick, H.friend.g]);
     }
     function slam(why, after) {

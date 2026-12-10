@@ -24,6 +24,7 @@ CC.simList.push({ id: 'boltfix', unit: 'tools', icon: '🪛', title: 'Stuck bolt
       '.sim .boltfix-pop{font:900 64px system-ui,sans-serif;fill:#ffe14d;stroke:#7a1400;stroke-width:9px;paint-order:stroke;pointer-events:none}' +
       '.sim .boltfix-pop.good{fill:#7dffa8;stroke:#0d4a22}' +
       '.sim .boltfix-arrow{fill:none;stroke:#ffcf33;stroke-width:8;stroke-dasharray:16 12;animation:boltfixdash 1s linear infinite;pointer-events:none}@keyframes boltfixdash{to{stroke-dashoffset:-56}}' +
+      '.boltfix-pad{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}.boltfix-pad:empty{display:none}.boltfix-pad button{min-width:64px;min-height:52px;font:800 20px system-ui,sans-serif;padding:10px 18px;border-radius:12px;border:3px solid var(--line);background:var(--card2);color:var(--ink);touch-action:manipulation;user-select:none;-webkit-user-select:none}' +
       '@media (prefers-reduced-motion:reduce){.sim .boltfix-arrow{animation:none}}';
     document.head.appendChild(s);
   }
@@ -42,10 +43,19 @@ CC.simList.push({ id: 'boltfix', unit: 'tools', icon: '🪛', title: 'Stuck bolt
 
     box.innerHTML = '<div class="simbar"><div class="simstep boltfix-step"></div><div class="simstats boltfix-stats"></div></div>' +
       '<div class="simwrap"><svg class="sim boltfix-svg" viewBox="0 0 1600 1000" style="touch-action:none" aria-label="A stuck bolt in the shop and a pegboard of tools"></svg></div>' +
-      '<div class="simfb boltfix-fb"></div><div class="actions boltfix-act"></div>';
+      '<div class="boltfix-pad" role="group" aria-label="Tool buttons"></div><div class="simfb boltfix-fb"></div><div class="actions boltfix-act"></div>';
+    var padEl = box.querySelector('.boltfix-pad');
     var svg = box.querySelector('.boltfix-svg'), stepEl = box.querySelector('.boltfix-step'), fb = box.querySelector('.boltfix-fb'), act = box.querySelector('.boltfix-act'), stats = box.querySelector('.boltfix-stats');
 
     /* ---------- small helpers ---------- */
+    /* on-screen buttons for every drag (tap or click instead of dragging): list of [label, aria label, fn] */
+    function pad(list) {
+      padEl.innerHTML = '';
+      (list || []).forEach(function (b) {
+        var e = document.createElement('button'); e.type = 'button'; e.textContent = b[0]; e.setAttribute('aria-label', b[1]);
+        e.addEventListener('click', function () { FX.audio(); b[2](); }); padEl.appendChild(e);
+      });
+    }
     function plain(h) { return h.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim(); }
     function say(html, kind) { fb.innerHTML = '<div class="msg ' + (kind || '') + '">' + html + '</div>' + ui.sayBtn(plain(html), 'Read'); }
     function hi(list) { [].forEach.call(box.querySelectorAll('.cc-next'), function (e) { e.classList.remove('cc-next'); }); (list || []).forEach(function (e) { if (e) e.classList.add('cc-next'); }); }
@@ -193,7 +203,7 @@ CC.simList.push({ id: 'boltfix', unit: 'tools', icon: '🪛', title: 'Stuck bolt
           mk('path', { d: 'M ' + (F.x - 6) + ',' + F.y + ' C ' + (F.x - 6) + ',' + (F.y - 160) + ' ' + (F.x - 126) + ',' + (F.y - 226) + ' ' + (F.x - 470) + ',' + (F.y - 258), fill: 'none', stroke: '#dfe3ea', 'stroke-width': 7 }, g);
           txt(g, 50, 150, 'brake line', 'boltfix-tag'); txt(g, F.x - 60, 590, 'flare nut', 'boltfix-tag');
         },
-        stages: [{ ask: 'Drag a wrench from the pegboard onto the flare nut.', wall: ['box', 'open', 'adj', 'line'], right: 'line', use: turnUse('line'), wrong: {
+        stages: [{ ask: 'Drag (or tap) a wrench from the pegboard onto the flare nut.', wall: ['box', 'open', 'adj', 'line'], right: 'line', use: turnUse('line'), wrong: {
           box: { kind: 'no', pop: 'BLOCKED', t: 'The box-end wrench can’t get on.', why: 'A box-end wrench is a closed ring. The brake line runs right out of the nut, so the ring can’t get around it.', fix: 'Use a <b>line (flare-nut) wrench</b>: a box wrench with a slot, so it slides over the line.' },
           open: { kind: 'round', t: 'The open-end wrench rounded the nut.', why: 'Flare nuts are soft. An open-end wrench grips only two flats, so it spreads and chews the corners off.', fix: 'Use a <b>line (flare-nut) wrench</b>. It slides over the line and grips almost all the way around.' },
           adj: { kind: 'slip', t: 'The adjustable wrench slipped.', why: 'Its jaws have a little play. On a soft brake fitting they spread, slip, and round the nut, and your knuckles hit metal.', fix: 'Use a <b>line (flare-nut) wrench</b> that fits exactly. And pull a wrench toward you; don’t push it.' } } }]
@@ -210,10 +220,10 @@ CC.simList.push({ id: 'boltfix', unit: 'tools', icon: '🪛', title: 'Stuck bolt
           if (st.si > 0) dSockTop(g, F.x, F.y, 70, 6, false);
         },
         stages: [
-          { ask: 'Drag a socket or wrench from the pegboard onto the bolt.', wall: ['s12', 's6', 'adj'], right: 's6', use: function (next) { sfx.clip(); say('<b>Good: 6-point socket on.</b> Its six flat sides push on the bolt’s flats, not the corners.', 'good'); next(); }, wrong: {
+          { ask: 'Drag (or tap) a socket or wrench from the pegboard onto the bolt.', wall: ['s12', 's6', 'adj'], right: 's6', use: function (next) { sfx.clip(); say('<b>Good: 6-point socket on.</b> Its six flat sides push on the bolt’s flats, not the corners.', 'good'); next(); }, wrong: {
             s12: { kind: 'round', t: 'The 12-point socket slipped and rounded the bolt.', why: 'A 12-point socket grips near the corners. On a rusty, tight bolt the corners give way.', fix: 'Use the <b>6-point</b> socket. It grips the flat sides and rounds off fewer bolts.' },
             adj: { kind: 'slip', t: 'The adjustable wrench slipped.', why: 'An adjustable wrench has play in its jaws. On a very tight bolt it slips, rounds the head, and your knuckles hit metal.', fix: 'Use a <b>6-point socket</b> that fits exactly.' } } },
-          { ask: 'Drag a handle from the pegboard onto the socket.', wall: ['ratchet', 'tw', 'breaker'], right: 'breaker', use: leverUse, wrong: {
+          { ask: 'Drag (or tap) a handle from the pegboard onto the socket.', wall: ['ratchet', 'tw', 'breaker'], right: 'breaker', use: leverUse, wrong: {
             ratchet: { kind: 'strain', t: 'The ratchet won’t budge it.', why: 'A ratchet handle is short (about 10 inches), so you would have to push about 180 pounds. Forcing a ratchet can also break its clicking gears.', fix: 'Use a <b>breaker bar</b>: a long handle with no ratchet, made for breaking tight bolts loose.' },
             tw: TW_NO } }]
       },
@@ -222,13 +232,13 @@ CC.simList.push({ id: 'boltfix', unit: 'tools', icon: '🪛', title: 'Stuck bolt
         lesson: 'Bolt at an angle: socket, then a universal joint, then an extension, then the ratchet.',
         scene: function (g) { drawAngle(g); },
         stages: [
-          { ask: 'Drag the next piece from the pegboard onto the socket.', wall: ['ratchet', 'ext', 'uj'], right: 'uj', use: function (next) { sfx.clip(); say('<b>Good: universal joint on.</b> It swivels, so the next piece can point down past the pipe.', 'good'); next(); }, wrong: {
+          { ask: 'Drag (or tap) the next piece from the pegboard onto the socket.', wall: ['ratchet', 'ext', 'uj'], right: 'uj', use: function (next) { sfx.clip(); say('<b>Good: universal joint on.</b> It swivels, so the next piece can point down past the pipe.', 'good'); next(); }, wrong: {
             ratchet: { kind: 'no', pop: 'CLUNK', show: function (g) { angleRatchet(g, AS, 30, '#d33'); }, t: 'No room to swing.', why: 'Right on the socket, the ratchet points into the exhaust pipe. The handle can’t swing.', fix: 'Add a <b>universal joint</b> first. It swivels, so you can turn the bolt from an angle.' },
             ext: { kind: 'no', pop: 'CLUNK', show: function (g) { var e = axisPt(320); mk('line', { x1: AS.x, y1: AS.y, x2: e.x, y2: e.y, stroke: '#d33', 'stroke-width': 18, 'stroke-linecap': 'round', opacity: 0.85 }, g); }, t: 'The extension runs into the pipe.', why: 'An extension only reaches farther in a straight line, and that straight line hits the exhaust pipe.', fix: 'Put a <b>universal joint</b> (swivel) on first. Then an extension can point down past the pipe.' } } },
-          { ask: 'Drag the next piece onto the universal joint.', wall: ['ratchet', 'uj', 'ext'], right: 'ext', use: function (next) { sfx.clip(); say('<b>Good: extension on.</b> Now the tool comes out below the pipe, where there is room.', 'good'); next(); }, wrong: {
+          { ask: 'Drag (or tap) the next piece onto the universal joint.', wall: ['ratchet', 'uj', 'ext'], right: 'ext', use: function (next) { sfx.clip(); say('<b>Good: extension on.</b> Now the tool comes out below the pipe, where there is room.', 'good'); next(); }, wrong: {
             ratchet: { kind: 'no', pop: 'CLUNK', show: function (g) { angleRatchet(g, AU, 30, '#d33'); }, t: 'Still no room.', why: 'The ratchet would sit right against the pipe, with no room to swing the handle.', fix: 'Add an <b>extension</b> so the ratchet sits down below the pipe, in open space.' },
             uj: { kind: 'no', pop: 'FLOP', t: 'One swivel is enough.', why: 'Two universal joints flop around and are hard to control.', fix: 'Add an <b>extension</b> to reach down past the pipe.' } } },
-          { ask: 'Drag a handle from the pegboard onto the extension.', wall: ['breaker', 'tw', 'ratchet'], right: 'ratchet', use: turnUse('ratchetE'), wrong: {
+          { ask: 'Drag (or tap) a handle from the pegboard onto the extension.', wall: ['breaker', 'tw', 'ratchet'], right: 'ratchet', use: turnUse('ratchetE'), wrong: {
             breaker: { kind: 'no', pop: 'SNAP?', t: 'Too much force for a universal joint.', why: 'A breaker bar puts huge force through the swivel and can snap it. This bolt isn’t rusted tight.', fix: 'Use the <b>ratchet</b>.' },
             tw: TW_NO } }]
       },
@@ -241,7 +251,7 @@ CC.simList.push({ id: 'boltfix', unit: 'tools', icon: '🪛', title: 'Stuck bolt
           headG(g, '#c5cad3'); st.head.setAttribute('d', cornerPath(F.x, F.y, HR, 0.45)); st.k = 0.45;
           txt(g, F.x - 80, 590, 'rounded bolt', 'boltfix-tag');
         },
-        stages: [{ ask: 'Drag a tool from the pegboard onto the rounded bolt.', wall: ['r6', 'open', 'lock', 'bp'], right: 'lock', use: squeezeUse, wrong: {
+        stages: [{ ask: 'Drag (or tap) a tool from the pegboard onto the rounded bolt.', wall: ['r6', 'open', 'lock', 'bp'], right: 'lock', use: squeezeUse, wrong: {
           r6: { kind: 'spin', t: 'The socket just spins.', why: 'A socket needs corners to push on, and these corners are gone.', fix: LOCK_FIX },
           open: { kind: 'slip', t: 'The wrench slipped off.', why: 'An open-end wrench needs two flat sides. A rounded head has none, so it slides off and your knuckles hit metal.', fix: LOCK_FIX },
           bp: { kind: 'no', pop: 'BONK', t: 'A hammer won’t turn a bolt.', why: 'Hitting the head only flattens it more, and the bolt still won’t turn.', fix: LOCK_FIX } } }]
@@ -254,7 +264,7 @@ CC.simList.push({ id: 'boltfix', unit: 'tools', icon: '🪛', title: 'Stuck bolt
           mk('circle', { cx: F.x, cy: F.y, r: HR * 1.35, fill: '#8f96a3', stroke: '#454b57', 'stroke-width': 4 }, g);
           headG(g, '#c5cad3'); txt(g, F.x - 60, 590, '1/2" bolt', 'boltfix-tag');
         },
-        stages: [{ ask: 'Drag the socket that fits onto the 1/2 inch bolt.', wall: ['m12', 'm13', 'i12', 'i916'], right: 'i12', use: turnUse('i12'), wrong: {
+        stages: [{ ask: 'Drag (or tap) the socket that fits onto the 1/2 inch bolt.', wall: ['m12', 'm13', 'i12', 'i916'], right: 'i12', use: turnUse('i12'), wrong: {
           m12: { kind: 'no', pop: 'TOO SMALL', t: 'The 12 mm socket won’t go on.', why: '12 mm is a bit smaller than 1/2 inch, so it can’t fit over the bolt head.', fix: 'The bolt is SAE, so use the SAE size: <b>1/2 inch</b>.' },
           m13: { kind: 'round', wob: true, t: 'Close isn’t good enough.', why: '13 mm is a hair bigger than 1/2 inch. The socket wobbles, grips only the corners, and rounds them off.', fix: 'Match the system: an SAE bolt needs an SAE socket. Use <b>1/2 inch</b>.' },
           i916: { kind: 'round', wob: true, t: 'The 9/16 socket is too big.', why: '9/16 inch is bigger than 1/2 inch (1/2 = 8/16). The loose socket spins on the corners and rounds them off.', fix: 'Use <b>1/2 inch</b>, the exact size.' } } }]
@@ -264,10 +274,10 @@ CC.simList.push({ id: 'boltfix', unit: 'tools', icon: '🪛', title: 'Stuck bolt
         lesson: 'Impact gun: a torque stick so it can’t over-tighten, then finish with a torque wrench set to spec (star pattern).',
         scene: function (g) { drawLug(g); },
         stages: [
-          { ask: 'Drag the piece for the impact gun onto the lug nut.', wall: ['isock', 'csock', 'tstick'], right: 'tstick', use: gunUse, wrong: {
+          { ask: 'Drag (or tap) the piece for the impact gun onto the lug nut.', wall: ['isock', 'csock', 'tstick'], right: 'tstick', use: gunUse, wrong: {
             isock: { kind: 'custom', run: function (w, done) { overTight(true, done); }, t: 'Way too tight!', why: 'With no torque stick, an impact gun can slam a lug nut past 200 ft-lb. That stretches the stud and can warp the brake rotor.', fix: 'Put a <b>torque stick</b> on the gun. It flexes and stops the gun just under the spec.' },
             csock: { kind: 'custom', run: shatter, t: 'The chrome socket cracked apart!', why: 'Chrome sockets are hard and brittle. The hammering of an impact gun can crack them and send pieces flying.', fix: 'Only use <b>impact</b>-rated tools on an impact gun (black, thicker walls, and marked “impact”). Here: a <b>torque stick</b>.' } } },
-          { ask: 'Drag a tool onto the lug nut to finish it at 80 ft-lb.', wall: ['gun', 'breaker', 'tw'], right: 'tw', use: twUse, wrong: {
+          { ask: 'Drag (or tap) a tool onto the lug nut to finish it at 80 ft-lb.', wall: ['gun', 'breaker', 'tw'], right: 'tw', use: twUse, wrong: {
             gun: { kind: 'custom', run: function (w, done) { overTight(false, done); }, t: 'Way too tight!', why: 'Without the torque stick the gun hammers the nut far past 80 ft-lb.', fix: 'Finish with a <b>torque wrench</b> set to 80 ft-lb.' },
             breaker: { kind: 'no', pop: 'NO GAUGE', t: 'A breaker bar can’t measure.', why: 'It has no scale, so you can’t tell when you reach exactly 80 ft-lb.', fix: 'Finish with a <b>torque wrench</b> set to 80 ft-lb.' } } }]
       },
@@ -275,7 +285,7 @@ CC.simList.push({ id: 'boltfix', unit: 'tools', icon: '🪛', title: 'Stuck bolt
         name: 'Rotor rusted to the hub', card: 'The brake rotor is rusted onto the hub. A few good hits will break the rust loose.',
         lesson: 'Stuck part: a dead-blow hammer hits hard without bouncing or denting.',
         scene: function (g) { drawRotor(g); },
-        stages: [{ ask: 'Drag a tool from the pegboard onto the rotor.', wall: ['bp', 'sd', 'db'], right: 'db', use: swingUse, wrong: {
+        stages: [{ ask: 'Drag (or tap) a tool from the pegboard onto the rotor.', wall: ['bp', 'sd', 'db'], right: 'db', use: swingUse, wrong: {
           bp: { kind: 'custom', run: bounce, t: 'The steel hammer bounced and dented the rotor.', why: 'A ball-peen hammer is solid steel. It bounces back at you, chips metal, and dents parts.', fix: 'Use a <b>dead-blow hammer</b>. It is filled with shot, so it doesn’t bounce or dent.' },
           sd: { kind: 'no', pop: 'SNAP', t: 'A screwdriver is not a pry bar.', why: 'Prying or hammering on a screwdriver can snap the tip and send it flying.', fix: 'Use a <b>dead-blow hammer</b> to shake the rust loose.' } } }]
       }
@@ -424,8 +434,8 @@ CC.simList.push({ id: 'boltfix', unit: 'tools', icon: '🪛', title: 'Stuck bolt
         }
         var before = ang; ang += d; setR(ang);
         if (Math.floor(-ang / 12) > Math.floor(-before / 12)) sfx.click();
-        if (o.failAt && ang < o.failAt) { live = false; o.onFail(); return; }
-        if (ang < o.need) { live = false; o.onDone(); }
+        if (o.failAt && ang < o.failAt) { live = false; pad(); o.onFail(); return; }
+        if (ang < o.need) { live = false; pad(); o.onDone(); }
       }
       P.rot.addEventListener('pointerdown', function (ev) { if (!live) return; ev.preventDefault(); FX.audio(); P.rot.setPointerCapture(ev.pointerId); var p = toSvg(ev); last = Math.atan2(p.y - P.c.y, p.x - P.c.x); });
       P.rot.addEventListener('pointermove', function (ev) {
@@ -436,6 +446,8 @@ CC.simList.push({ id: 'boltfix', unit: 'tools', icon: '🪛', title: 'Stuck bolt
       P.rot.addEventListener('pointerup', up); P.rot.addEventListener('pointercancel', up);
       P.rot.setAttribute('tabindex', 0); P.rot.setAttribute('role', 'slider'); P.rot.setAttribute('aria-label', 'Tool handle. Left arrow turns counter-clockwise, right arrow clockwise.');
       P.rot.addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft') { e.preventDefault(); turn(-12); } else if (e.key === 'ArrowRight') { e.preventDefault(); turn(12); } else if (e.key === 'ArrowUp' && o.onRadial) { e.preventDefault(); o.onRadial(null, 2); } });
+      pad([['↺', 'Turn counter-clockwise', function () { turn(-12); }], ['↻', 'Turn clockwise', function () { turn(12); }]]
+        .concat(o.onRadial ? [['Slide hand out ▶', 'Slide your hand out along the bar', function () { if (live) o.onRadial(null, 2); }]] : []));
       setR(0);
       return { kill: function () { live = false; } };
     }
@@ -445,7 +457,7 @@ CC.simList.push({ id: 'boltfix', unit: 'tools', icon: '🪛', title: 'Stuck bolt
       return function (next) {
         var P = place(k), arr = arrow(P.c, 230);
         if (k !== 'ratchetE') P.rot.insertBefore(st.headG, P.rot.firstChild);
-        setStep('Drag the handle UP, along the arrow (counterclockwise), to loosen it.'); hi([P.rot]);
+        setStep('Drag the handle UP, along the arrow (counterclockwise), or tap ↺, to loosen it.'); hi([P.rot]);
         turnable({ P: P, need: -60, onDone: function () { arr.remove(); loose(P.c); next(); } });
       };
     }
@@ -461,7 +473,7 @@ CC.simList.push({ id: 'boltfix', unit: 'tools', icon: '🪛', title: 'Stuck bolt
       var arr = arrow(F, 300), hinted = false;
       function push() { return 150 * 12 / d; }
       var ok = null;
-      function upd() { var o = push() <= 100; if (o !== ok) { ok = o; if (o) { setStep('Drag the bar UP, along the arrow (counterclockwise), to break the bolt loose.'); hi([P.rot]); } else { setStep('Slide the yellow hand dot out along the bar.'); hi([hand]); } } hand.setAttribute('cx', F.x + d * PXI); meter('Push needed (your strength: 100 lb)', push(), 320, 100, 'you', 'lb', true); }
+      function upd() { var o = push() <= 100; if (o !== ok) { ok = o; if (o) { setStep('Drag the bar UP, along the arrow (counterclockwise), or tap ↺, to break the bolt loose.'); hi([P.rot]); } else { setStep('Slide the yellow hand dot out along the bar (or tap Slide hand out).'); hi([hand]); } } hand.setAttribute('cx', F.x + d * PXI); meter('Push needed (your strength: 100 lb)', push(), 320, 100, 'you', 'lb', true); }
       upd();
       say('The bolt needs <b>150 ft-lb</b> to break loose. Push needed = 150 ÷ (handle length in feet). <div class="rightans">The farther out you hold the bar, the less you have to push. Pull it toward you if you can.</div>', '');
       turnable({ P: P, need: -45,
@@ -475,7 +487,8 @@ CC.simList.push({ id: 'boltfix', unit: 'tools', icon: '🪛', title: 'Stuck bolt
       var t = 0, holder = mk('g', {}, st.toolL), inner = mk('g', { transform: 'translate(' + F.x + ',' + F.y + ') scale(' + SCL + ')' }, holder);
       var drag = false;
       function draw() { inner.innerHTML = ''; var e = dPliers(inner, t); mk('circle', { cx: e.ex, cy: e.ey, r: 42, fill: 'transparent', class: 'boltfix-grab' }, inner); }
-      draw(); setStep('Drag the bottom pliers handle UP until it locks.'); hi([holder]);
+      draw(); setStep('Drag the bottom pliers handle UP until it locks (or tap Squeeze).'); hi([holder]);
+      pad([['Squeeze ▲', 'Squeeze the pliers handle up', function () { if (t < 1) { t = Math.min(1, t + 0.25); draw(); if (t >= 1) lockDone(); } }]]);
       holder.addEventListener('pointerdown', function (ev) { ev.preventDefault(); FX.audio(); holder.setPointerCapture(ev.pointerId); drag = true; });
       holder.addEventListener('pointermove', function (ev) {
         if (!drag) return; var p = toSvg(ev), ly = (p.y - F.y) / SCL; t = Math.max(t, Math.min(1, 1 - (ly - 30) / 70)); draw();
@@ -484,7 +497,7 @@ CC.simList.push({ id: 'boltfix', unit: 'tools', icon: '🪛', title: 'Stuck bolt
       holder.addEventListener('pointerup', function () { drag = false; }); holder.addEventListener('pointercancel', function () { drag = false; });
       holder.setAttribute('tabindex', 0); holder.addEventListener('keydown', function (e) { if (e.key === 'ArrowUp' && t < 1) { e.preventDefault(); t = Math.min(1, t + 0.25); draw(); if (t >= 1) lockDone(); } });
       function lockDone() {
-        sfx.clip(); FX.tone(300, 0.08, 0.3, 'square'); pop(F.x, F.y - 200, 'LOCKED', true); holder.remove();
+        pad(); sfx.clip(); FX.tone(300, 0.08, 0.3, 'square'); pop(F.x, F.y - 200, 'LOCKED', true); holder.remove();
         say('<b>Locked on.</b> The jaws bite into the round head and stay clamped.', 'good');
         turnUse('lock')(next);
       }
@@ -533,7 +546,9 @@ CC.simList.push({ id: 'boltfix', unit: 'tools', icon: '🪛', title: 'Stuck bolt
     function swingUse(next) {
       var R = hammerRig('db'), a = 15, hits = 0, drag = false; R.set(a);
       mk('rect', { x: -70, y: -HL - 50, width: 140, height: HL + 60, fill: 'transparent', class: 'boltfix-grab' }, R.g.firstChild);
-      setStep('Drag the hammer back to the RIGHT, then let go.'); hi([R.g]);
+      setStep('Drag the hammer back to the RIGHT, then let go (or use the buttons).'); hi([R.g]);
+      pad([['Pull back ▶', 'Pull the hammer back to the right', function () { if (st.busy2) return; a = Math.min(75, a + 15); R.set(a); }],
+        ['Let go ✋', 'Let go of the hammer', function () { if (st.busy2) return; drag = true; release(); }]]);
       R.g.addEventListener('pointerdown', function (ev) { if (st.busy2) return; ev.preventDefault(); FX.audio(); R.g.setPointerCapture(ev.pointerId); drag = true; });
       R.g.addEventListener('pointermove', function (ev) { if (!drag) return; var p = toSvg(ev); a = Math.max(0, Math.min(75, Math.atan2(p.x - PV.x, PV.y - p.y) * 180 / Math.PI)); R.set(a); });
       function release() {
@@ -545,7 +560,7 @@ CC.simList.push({ id: 'boltfix', unit: 'tools', icon: '🪛', title: 'Stuck bolt
           for (var i = 0; i < 8; i++) { var f = mk('circle', { cx: 303, cy: rnd(200, 460), r: rnd(3, 7), fill: '#a0522d' }, st.fx); if (!RM) f.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(' + rnd(-40, 40) + 'px,' + rnd(120, 260) + 'px)', opacity: 0 }], { duration: 900, fill: 'forwards' }); }
           pop(560, 150, 'THUD', true);
           if (hits < 3) { a = 15; later(function () { animA(R, 0, 15, 200, function () { st.busy2 = false; }); }, 250); return say('<b>Thud.</b> No bounce: the shot inside soaks it up. Hit ' + hits + ' of 3.', 'good'); }
-          st.rustRing.remove(); R.g.remove();
+          st.rustRing.remove(); R.g.remove(); pad();
           if (!RM) st.rotor.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(160px,0)' }], { duration: 700, fill: 'forwards' });
           pop(560, 150, 'LOOSE!', true); st.busy2 = false; next();
         });
@@ -605,15 +620,15 @@ CC.simList.push({ id: 'boltfix', unit: 'tools', icon: '🪛', title: 'Stuck bolt
       if (w.kind === 'no') {
         mistake(TOOLS[k][0]); FX.tone(160, 0.2, 0.25, 'square'); pop(F.x, 120, w.pop || 'NOPE'); shake(st.scene, 2);
         if (w.show) { var tmp = mk('g', {}, st.toolL); w.show(tmp); later(function () { tmp.remove(); }, 1600); }
-        setStep('Try a different tool: drag it from the pegboard.');
+        setStep('Try a different tool: tap or drag it from the pegboard.');
         return bad(w);
       }
       st.busy = true; drawWallOff(); hi([]); fb.innerHTML = '';
-      function after() { bad(w); later(function () { st.met.innerHTML = ''; }, 2500); later(function () { redraw(); st.busy = false; drawWall(); setStep('Try a different tool: drag it from the pegboard.'); }, 400); }
+      function after() { bad(w); later(function () { st.met.innerHTML = ''; }, 2500); later(function () { redraw(); st.busy = false; drawWall(); setStep('Try a different tool: tap or drag it from the pegboard.'); }, 400); }
       if (w.kind === 'custom') { mistake(TOOLS[k][0]); setStep('Watch what happens.'); return w.run(w, after); }
       var P = place(k), arr = arrow(P.c, 230);
       if (w.wob && !RM) P.rot.firstChild.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(6px,-4px)' }, { transform: 'translate(-6px,4px)' }, { transform: 'translate(0,0)' }], { duration: 260, iterations: 3 });
-      setStep('Drag the handle UP, along the arrow (counterclockwise), to loosen it.'); hi([P.rot]);
+      setStep('Drag the handle UP, along the arrow (counterclockwise), or tap ↺, to loosen it.'); hi([P.rot]);
       if (w.kind === 'strain') {
         meter('Push needed (your strength: 100 lb)', 180, 320, 100, 'you', 'lb', true);
         var tries = 0;
@@ -628,9 +643,9 @@ CC.simList.push({ id: 'boltfix', unit: 'tools', icon: '🪛', title: 'Stuck bolt
       } });
     }
     function drawWallOff() { [].forEach.call(st.wall.querySelectorAll('.boltfix-tile'), function (t) { t.classList.add('off'); }); }
-    function redraw() { st.scene.innerHTML = ''; st.toolL.innerHTML = ''; st.fx.innerHTML = ''; st.job.scene(st.scene); }
+    function redraw() { pad(); st.scene.innerHTML = ''; st.toolL.innerHTML = ''; st.fx.innerHTML = ''; st.job.scene(st.scene); }
     function nextStage() {
-      st.si++; hi([]); setStep('Watch: the job is moving on.');
+      st.si++; hi([]); pad(); setStep('Watch: the job is moving on.');
       if (st.si < st.job.stages.length) { later(function () { redraw(); startStage(); }, 900); return; }
       later(function () {
         var last = st.j === st.jobs.length - 1;
@@ -646,7 +661,7 @@ CC.simList.push({ id: 'boltfix', unit: 'tools', icon: '🪛', title: 'Stuck bolt
     }
     function startJob() {
       st.timers.forEach(clearTimeout); st.timers = [];
-      st.job = JOBS[st.jobs[st.j]]; st.si = 0; st.wrongWay = false; st.busy2 = false;
+      st.job = JOBS[st.jobs[st.j]]; st.si = 0; st.wrongWay = false; st.busy2 = false; pad();
       svg.innerHTML = '';
       mk('defs', {}, svg).innerHTML = '<radialGradient id="simfire"><stop offset="0" stop-color="#fffbe0"/><stop offset=".35" stop-color="#ffd23c"/><stop offset=".7" stop-color="#ff6a00"/><stop offset="1" stop-color="#ff2a00" stop-opacity="0"/></radialGradient>' +
         '<linearGradient id="bfm" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8c929e"/><stop offset=".4" stop-color="#eef1f5"/><stop offset=".65" stop-color="#c3c8d1"/><stop offset="1" stop-color="#7d8390"/></linearGradient>' +

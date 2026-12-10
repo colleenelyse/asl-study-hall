@@ -19,6 +19,7 @@
     if (document.getElementById('tirerepair-style')) return;
     var s = document.createElement('style'); s.id = 'tirerepair-style';
     s.textContent =
+      '.sim .tirerepair-sel{filter:drop-shadow(0 0 4px #ffe14d) drop-shadow(0 0 10px #ffcf33) drop-shadow(6px 12px 6px rgba(0,0,0,.4))}' +
       '.sim .tirerepair-tool{cursor:grab}.sim .tirerepair-tool.drag{cursor:grabbing;filter:drop-shadow(8px 16px 8px rgba(0,0,0,.4))}' +
       '.sim .tirerepair-lbl{font:700 28px system-ui,sans-serif;fill:#fff;stroke:#0b0c1c;stroke-width:6px;paint-order:stroke;pointer-events:none}' +
       '.sim .tirerepair-dark{font:700 30px system-ui,sans-serif;fill:#2b2b33;pointer-events:none}' +
@@ -102,25 +103,89 @@
       return T;
     }
     function drag(T, h) {
-      var grab = null, want = null, raf = 0;
+      var grab = null, want = null, raf = 0, p0 = null, moved = false;
+      T.h = h;
       function apply() { raf = 0; if (!grab || !want) return; var x = want[0], y = want[1]; want = null; if (h.move) h.move(x, y); else T.place(x, y); }
+      T.g.setAttribute('tabindex', '0');
+      T.g.addEventListener('keydown', function (e) { if (e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); if (T.held) return letGo(T); if (st.busy || T.fixed || (h.can && !h.can())) return; tapPick(T); });
       T.g.addEventListener('pointerdown', function (ev) {
+        if (T.held) { ev.preventDefault(); return letGo(T); }
         if (st.busy || T.fixed || (h.can && !h.can())) return;
         ev.preventDefault(); F.audio();
-        var p = toSvg(ev); grab = [p.x - T.x, p.y - T.y];
+        var p = toSvg(ev); grab = [p.x - T.x, p.y - T.y]; p0 = p; moved = false; T.cancelled = false;
         T.g.parentNode.appendChild(T.g);                 /* bring to front first, THEN capture */
         T.g.setPointerCapture(ev.pointerId); T.pid = ev.pointerId;
         T.g.classList.add('drag');
         if (h.down) h.down();
       });
       T.g.addEventListener('pointermove', function (ev) {
-        if (!grab) return; var p = toSvg(ev); want = [p.x - grab[0], p.y - grab[1]];
+        if (!grab) return; var p = toSvg(ev); if (!moved && Math.hypot(p.x - p0.x, p.y - p0.y) < 12) return; moved = true; want = [p.x - grab[0], p.y - grab[1]];
         if (!raf) raf = requestAnimationFrame(apply);
       });
-      function up() { if (!grab) return; if (want) apply(); grab = null; T.g.classList.remove('drag'); if (h.up) h.up(); }
+      function up() {
+        if (!grab) return; if (want) apply(); grab = null; T.g.classList.remove('drag');
+        if (!moved) { if (h.up) h.up(); if (!st.busy && !T.fixed) tapPick(T); return; }
+        if (picked === T) unpick();
+        if (h.up) h.up();
+      }
       T.g.addEventListener('pointerup', up); T.g.addEventListener('pointercancel', up);
-      T.cancel = function () { if (!grab) return; grab = null; want = null; T.g.classList.remove('drag'); try { T.g.releasePointerCapture(T.pid); } catch (e) { } };
+      T.cancel = function () { T.cancelled = true; if (!grab) return; grab = null; want = null; T.g.classList.remove('drag'); try { T.g.releasePointerCapture(T.pid); } catch (e) { } };
     }
+    /* ---- tap, then tap where it goes (for students who can't drag): the same down / move / up code runs ---- */
+    var picked = null;
+    function unpick() { if (picked) picked.g.classList.remove('tirerepair-sel'); picked = null; }
+    function tapPick(T, quiet) {
+      if (picked === T && !quiet) { unpick(); return; }
+      unpick(); picked = T; T.g.classList.add('tirerepair-sel');
+      if (!quiet) { sfx.click(); say('Picked up. Now tap where it goes. (Tap it again to put it back.)', ''); }
+    }
+    function tapUse(T, x, y) {
+      var h = T.h, B = st.b;
+      T.cancelled = false;
+      if (h.down) h.down();
+      if (h.move) h.move(x, y); else T.place(x, y);
+      if (T.cancelled || st.busy || T.fixed) return;
+      if (st.filling || (st.phase === 'bench' && B && (B.grip || (B.reaming && !B.reamed) || B.pushing))) return hold(T);
+      if (h.up) h.up();
+    }
+    /* a tool tapped onto its spot stays there; buttons below the picture do the pulling and pushing */
+    function hold(T) {
+      var B = st.b, h = T.h, list = [];
+      T.held = true; T.g.classList.add('tirerepair-sel');
+      function after() {
+        if (!T.held) return;
+        if (T.fixed || T.cancelled) { T.held = false; T.g.classList.remove('tirerepair-sel'); act.innerHTML = ''; return; }
+        if (st.phase === 'bench' && B && !B.grip && !(B.reaming && !B.reamed) && !B.pushing) return letGo(T);
+        if (st.phase === 'bench' && B && B.grip && B.out) return letGo(T);
+        if (st.phase === 'bench' && B && B.reaming && B.reamed) return letGo(T);
+      }
+      if (st.filling) list.push(['✋ Let go of the air hose', function () { letGo(T); }, true]);
+      else if (B.grip) list.push(['▲ Pull up', function () { h.move(HX, B.gy - (B.pull + 65)); after(); }, true]);
+      else if (B.reaming) { list.push(['▼ Push the reamer in', function () { h.move(HX, 600); after(); }, true]); list.push(['▲ Pull the reamer out', function () { h.move(HX, 380); after(); }, true]); }
+      else if (B.pushing) list.push(['▲ Push it up', function () { h.move(HX, T.y - 70); after(); }, true]);
+      if (!st.filling) list.push(['✋ Let go', function () { letGo(T); }]);
+      buttons(list);
+      benchOrFill();
+    }
+    function benchOrFill() { if (st.phase === 'bench') benchStep(); else inflateStep(); }
+    function letGo(T) {
+      if (!T.held) return;
+      T.held = false; T.g.classList.remove('tirerepair-sel'); act.innerHTML = '';
+      if (!T.cancelled && !T.fixed && T.h.up) T.h.up();
+    }
+    svg.addEventListener('pointerdown', function (ev) {
+      if (!picked) return;
+      if (ev.target.closest && ev.target.closest('.tirerepair-tool')) return; /* a tool: it handles itself */
+      if (ev.target.closest && ev.target.closest('.tirerepair-btn')) { unpick(); return; }
+      ev.stopPropagation(); ev.preventDefault();
+      var T = picked; unpick();
+      if (st.busy || !T.g.isConnected || T.fixed || (T.h.can && !T.h.can())) return;
+      F.audio(); fb.innerHTML = '';
+      var p = toSvg(ev);
+      if (T.h.tapTo) return T.h.tapTo(p.x, p.y);
+      tapUse(T, p.x, p.y);
+    }, true);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && picked && svg.isConnected) { unpick(); fb.innerHTML = ''; } });
     function goHome(T, cb) {
       var from = [T.x, T.y], to = T.home, t0 = performance.now();
       (function step(now) { var k = Math.min(1, (now - t0) / 360), e = 1 - Math.pow(1 - k, 3); T.place(from[0] + (to[0] - from[0]) * e, from[1] + (to[1] - from[1]) * e); if (k < 1) requestAnimationFrame(step); else if (cb) cb(); })(t0);
@@ -260,7 +325,20 @@
           }
           check(x, y);
         },
-        up: function () { st.mist.setAttribute('opacity', 0); if (st.sprayT === T) goHome(T); }
+        up: function () { st.mist.setAttribute('opacity', 0); if (st.sprayT === T) goHome(T); },
+        tapTo: function (x, y) {
+          T.cancelled = false; this.down(); var me = this, t0 = performance.now(); st.spraying = true;
+          (function f(now) {
+            if (!svg.isConnected) return;
+            var k = Math.min(1, (now - t0) / 500), a = k * Math.PI * 4, r = 45 * k;
+            if (!T.cancelled) me.move(x + Math.cos(a) * r, y + Math.sin(a) * r);
+            if (k < 1 && !T.cancelled) return requestAnimationFrame(f);
+            st.spraying = false;
+            if (T.cancelled) return;
+            me.up();
+            if (!st.busy && st.phase === 'find') tapPick(T, true);
+          })(t0);
+        }
       });
       return T;
     }
@@ -280,7 +358,7 @@
       }, [1267, 558]);
       st.panel = mk('g', {}, svg);
       fb.innerHTML = ''; act.innerHTML = '';
-      showStep('Drag the spray bottle over the tire to find the leak.');
+      showStep('Drag the spray bottle over the tire to find the leak (or tap it, then tap spots on the tire).');
       nextOn([sp.g]);
     }
     function foundLeak() {
@@ -489,13 +567,13 @@
       var B = st.b;
       if (!msg) {
         if (B.trimmed) { msg = 'Done! The tire goes back on the rim.'; glow = []; }
-        else if (B.grip) { msg = 'Pull the pliers straight up to get it out.'; glow = [B.tools.pliers.g]; }
-        else if (B.reaming && !B.reamed) { msg = 'Drag the reamer down and up: ' + (4 - B.strokes) + ' more.'; glow = [B.tools.reamer.g]; }
-        else if (B.pushing) { msg = 'Push the plug-patch up until the patch is flat inside.'; glow = [B.tools.plug.g]; }
-        else if (B.nailIn && B.pull === 0) { msg = 'Drag a tool to the hole. Which tool comes first?'; glow = allTools(); }
-        else { msg = 'Drag the next tool to the hole. Which one is next?'; glow = allTools(); }
+        else if (B.grip) { msg = 'Pull the pliers straight up to get it out (or tap ▲ Pull up below).'; glow = [B.tools.pliers.g]; }
+        else if (B.reaming && !B.reamed) { msg = 'Drag the reamer down and up (or tap ▼ and ▲ below): ' + (4 - B.strokes) + ' more.'; glow = [B.tools.reamer.g]; }
+        else if (B.pushing) { msg = 'Push the plug-patch up until the patch is flat inside (or tap ▲ Push it up below).'; glow = [B.tools.plug.g]; }
+        else if (B.nailIn && B.pull === 0) { msg = 'Drag (or tap) a tool, then the hole. Which tool comes first?'; glow = allTools(); }
+        else { msg = 'Drag (or tap) the next tool, then the hole. Which one is next?'; glow = allTools(); }
       }
-      showStep(msg); nextOn(glow);
+      showStep(msg); nextOn((glow || []).concat(allBtns()));
     }
     function nearHole(x, y) { return Math.abs(x - HX) < 90 && y > 240 && y < 720; }
     function ring(on, near) { st.b.target.setAttribute('class', 'tirerepair-ring' + (on ? ' on' : '') + (near ? ' near' : '')); }
@@ -519,6 +597,7 @@
     function dragPliers(T) {
       var B = st.b;
       drag(T, {
+        tapTo: function (x, y) { if (B.nailIn && (nearHole(x, y) || dist(x, y, HX, HEAD0 - B.pull) < 120)) { x = HX; y = HEAD0 - B.pull; } tapUse(T, x, y); },
         down: function () { ring(true); },
         move: function (x, y) {
           if (B.grip) {
@@ -586,7 +665,7 @@
           B.reamed = true;
           B.hole.setAttribute('fill', '#121216');
           say('<b>✓ Reamed.</b> The reamer cleaned out the hole and made it smooth and round, so the plug can fill it and seal.', 'good');
-          benchStep('Let go of the reamer. Then drag the next tool to the hole.', [T.g]);
+          benchStep('Let go of the reamer. Then drag (or tap) the next tool, then the hole.', [T.g]);
         } else benchStep();
       }
     }
@@ -722,11 +801,11 @@
     function inRange() { return Math.abs(st.p - STICKER) <= 1; }
     function inflateStep() {
       if (st.phase !== 'inflate') return checkStep();
-      if (st.filling) return showStep('Keep holding the air hose on the valve. Let go at ' + STICKER + '.'), nextOn([]);
+      if (st.filling) return showStep('Keep holding the air hose on the valve. Let go at ' + STICKER + '.'), nextOn([].slice.call(act.querySelectorAll('button')));
       if (st.leaking) return showStep('Keep holding the valve pin. Let go at ' + STICKER + '.'), nextOn([]);
       if (st.p > STICKER + 1) { showStep('Too high. Press and hold the valve stem to let air out.'); return nextOn([st.pinHit]); }
       if (st.p > 0) { showStep('Still low. Hold the air hose on the valve again.'); return nextOn([st.infT.g]); }
-      showStep('Drag the air hose onto the valve stem and hold it there.'); nextOn([st.infT.g]);
+      showStep('Drag the air hose onto the valve stem and hold it there (or tap it, then tap the valve).'); nextOn([st.infT.g]);
     }
     function settle() {
       if (st.phase === 'inflate' && inRange()) {
@@ -746,7 +825,7 @@
       if (!st.rechecked) {
         oops('recheck');
         say('<b>✗ You skipped the re-check.</b> A repair that didn’t seal will slowly leak again, and you’d only find out when the tire is low on the road. <div class="rightans">Spray soapy water on the repair again. No bubbles means it’s sealed.</div>', 'bad');
-        showStep('Drag the spray bottle over the repair.'); nextOn([st.sprayT.g]);
+        showStep('Drag the spray bottle over the repair (or tap it, then the repair).'); nextOn([st.sprayT.g]);
         return;
       }
       st.phase = 'casedone'; st.cur.verdict = 'repaired'; nextOn([]);

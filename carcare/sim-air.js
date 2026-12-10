@@ -16,6 +16,7 @@
       '.sim .air-spot{fill:rgba(255,225,77,.16);stroke:#ffcf33;stroke-width:6;stroke-dasharray:14 10;cursor:pointer;animation:airpulse 1.4s ease-in-out infinite}' +
       '.sim .air-spot:hover{fill:rgba(255,225,77,.38)}@keyframes airpulse{50%{stroke-width:11;fill:rgba(255,225,77,.3)}}' +
       '.sim .air-tap{cursor:pointer}.sim .air-tool{cursor:grab;filter:drop-shadow(3px 6px 4px rgba(0,0,0,.35))}.sim .air-tool.drag{cursor:grabbing;filter:drop-shadow(10px 20px 10px rgba(0,0,0,.35))}' +
+      '.sim .air-hold{cursor:pointer;touch-action:none}.sim .air-hold text{font:900 30px system-ui,sans-serif;fill:#1b1203;pointer-events:none}.sim .air-hold.on rect{fill:#ffe98a}' +
       '.sim .air-chip{font:800 34px system-ui,sans-serif;paint-order:stroke;stroke:#0b0c1c;stroke-width:8px;pointer-events:none}' +
       '.sim .air-lbl{font:700 27px system-ui,sans-serif;fill:#2b2b33;pointer-events:none}' +
       '.sim .air-card{font:700 30px system-ui,sans-serif;fill:#2b2b33;pointer-events:none}' +
@@ -354,7 +355,7 @@
         st.gscreen.textContent = '';
       } else st.gscreen = null;
       st.fx = mk('g', {}, svg);
-      st.g = { x: st.ghome[0], y: st.ghome[1], on: false }; st.c = { x: CHOME[0], y: CHOME[1], on: false, rot: 0 };
+      st.g = { x: st.ghome[0], y: st.ghome[1], on: false }; st.c = { x: CHOME[0], y: CHOME[1], on: false, rot: 0 }; st.holdG = null;
       placeGauge(st.ghome[0], st.ghome[1]); placeChuck(CHOME[0], CHOME[1]);
       dragGauge(); dragChuck();
       setDial(t.read === null ? null : t.read, false);
@@ -366,9 +367,10 @@
       var t = st.cur, msg, hot = [];
       if (st.busy) return;
       if (t.done) { msg = 'This tire is done. Tap Back to the car (below the picture).'; hot = allBtns(); }
-      else if (st.airOn) { msg = st.airRate > 0 ? 'Keep holding the chuck on the valve. Let go to stop.' : 'Keep holding the valve pin. Let go to stop.'; }
+      else if (st.airOn) { msg = st.airRate > 0 ? (st.c.att ? 'Keep holding Hold to fill. Let go to stop.' : 'Keep holding the chuck on the valve. Let go to stop.') : 'Keep holding the valve pin. Let go to stop.'; }
+      else if (st.c && st.c.att) { msg = 'Hold the Hold to fill button to add air. Tap the chuck to take it off.'; hot = [st.holdG, st.chuck]; }
       else if (t.cap) { msg = 'Tap the valve cap on the tire to take it off.'; hot = [st.capOnValve]; }
-      else if (!t.fresh) { msg = t.read === null ? 'Drag the gauge onto the valve to read it.' : 'You changed the air. Drag the gauge onto the valve again.'; hot = [st.gauge]; }
+      else if (!t.fresh) { msg = t.read === null ? 'Drag (or tap) the gauge onto the valve to read it.' : 'You changed the air. Drag (or tap) the gauge onto the valve again.'; hot = [st.gauge]; }
       else { msg = 'Gauge: ' + t.read + ' psi. Check your note card. Then add air, let air out, or cap it.'; hot = [st.chuck, st.stem, st.capDish]; }
       showStep(msg); nextOn(hot);
     }
@@ -426,7 +428,7 @@
       setShape(st.flat);
       st.tireG.setAttribute('transform', 'translate(' + C.x + ',' + (C.y + st.flat) + ') scale(' + st.scale + ')');
       st.stress.setAttribute('opacity', over > 1.5 ? Math.min(1, over / 8) : 0);
-      if (st.c && st.c.on) { var v = valvePt(); placeChuck(v.x, v.y, 45); }
+      if (st.c && (st.c.on || st.c.att)) { var v = valvePt(); placeChuck(v.x, v.y, 45); }
     }
     function capOff() {
       var t = st.cur; if (st.busy || !t.cap) return;
@@ -440,6 +442,7 @@
     }
     function capOn() {
       var t = st.cur; if (st.busy || t.cap || st.g.on || st.c.on) return;
+      detachChuck();
       if (t.read === null) { return say('Check the pressure with the gauge first. That’s why the cap is off.', 'bad'); }
       if (!t.fresh) {
         oops();
@@ -466,7 +469,7 @@
         if (!t.capWarned) { t.capWarned = true; oops(); }
         return say('<b>✗ Put the cap back on first.</b> The valve cap keeps dirt, water, and road salt out of the valve. Without it, the valve can get stuck and slowly leak. <div class="rightans">Tap the cap in the dish to put it back on' + (t.done ? '' : ' (get the pressure right first)') + '.</div>', 'bad');
       }
-      stopAir();
+      detachChuck(); stopAir();
       carPhase();
     }
 
@@ -513,13 +516,21 @@
       st.gauge.addEventListener('pointerdown', function (ev) {
         if (st.busy || st.g.on || st.c.on || st.cur.done) return;
         ev.preventDefault(); F.audio();
-        var p = toSvg(ev); grab = [p.x - st.g.x, p.y - st.g.y];
+        var p = toSvg(ev); grab = [p.x - st.g.x, p.y - st.g.y]; grab.p0 = [p.x, p.y]; grab.moved = false;
         st.gauge.classList.add('drag'); svg.appendChild(st.gauge); svg.appendChild(st.fx); st.gauge.setPointerCapture(ev.pointerId);
         showRing(true, false);
       });
-      st.gauge.addEventListener('pointermove', function (ev) { if (!grab) return; var p = toSvg(ev); placeGauge(p.x - grab[0], p.y - grab[1]); showRing(true, nearValve(st.g.x, st.g.y)); });
+      st.gauge.addEventListener('pointermove', function (ev) {
+        if (!grab) return; var p = toSvg(ev);
+        if (!grab.moved) { if (Math.hypot(p.x - grab.p0[0], p.y - grab.p0[1]) < 8) return; grab.moved = true; }
+        placeGauge(p.x - grab[0], p.y - grab[1]); showRing(true, nearValve(st.g.x, st.g.y));
+      });
       function up() {
-        if (!grab) return; grab = null; st.gauge.classList.remove('drag'); showRing(false, false);
+        if (!grab) return; var g0 = grab; grab = null; st.gauge.classList.remove('drag'); showRing(false, false);
+        if (!g0.moved) {   /* a tap puts the gauge on the valve (for students who can't drag) */
+          if (st.cur.cap) return say('The valve cap is still on. Tap the cap to take it off first.', 'bad');
+          return readGauge();
+        }
         if (!nearValve(st.g.x, st.g.y)) return animTo(placeGauge, st.g, st.ghome);
         if (st.cur.cap) { animTo(placeGauge, st.g, st.ghome); return say('The valve cap is still on. Tap the cap to take it off first.', 'bad'); }
         readGauge();
@@ -527,6 +538,7 @@
       st.gauge.addEventListener('pointerup', up); st.gauge.addEventListener('pointercancel', up);
     }
     function readGauge() {
+      detachChuck();
       var t = st.cur, v = valvePt();
       st.g.on = true; placeGauge(v.x, v.y); F.noise(0.08, 0.12, 5000);
       t.read = Math.round(t.p); t.fresh = true;
@@ -550,12 +562,17 @@
       st.chuck.addEventListener('pointerdown', function (ev) {
         if (st.busy || st.g.on || st.cur.done) return;
         ev.preventDefault(); F.audio();
-        var p = toSvg(ev); grab = [p.x - st.c.x, p.y - st.c.y]; hinted = false;
+        var p = toSvg(ev); grab = [p.x - st.c.x, p.y - st.c.y]; grab.p0 = [p.x, p.y]; grab.moved = false; grab.att = st.c.att; hinted = false;
         st.chuck.classList.add('drag'); svg.appendChild(st.hose); svg.appendChild(st.chuck); svg.appendChild(st.fx); st.chuck.setPointerCapture(ev.pointerId);
-        showRing(true, false);
+        if (!st.c.att) showRing(true, false);
       });
       st.chuck.addEventListener('pointermove', function (ev) {
         if (!grab || st.busy) return; var p = toSvg(ev), x = p.x - grab[0], y = p.y - grab[1], v = valvePt();
+        if (!grab.moved) {
+          if (Math.hypot(p.x - grab.p0[0], p.y - grab.p0[1]) < 8) return;
+          grab.moved = true;
+          if (st.c.att) { st.c.att = false; holdBtn(false); showRing(true, false); }
+        }
         if (st.c.on) { if (Math.hypot(x - v.x, y - v.y) < 110) return; stopAir(); }
         placeChuck(x, y);
         var near = nearValve(x, y); showRing(true, near);
@@ -565,10 +582,42 @@
         st.c.on = true; placeChuck(v.x, v.y, 45); showRing(false, false); startAir();
       });
       function up() {
-        if (!grab) return; grab = null; st.chuck.classList.remove('drag'); showRing(false, false);
+        if (!grab) return; var g0 = grab; grab = null; st.chuck.classList.remove('drag'); showRing(false, false);
+        if (!g0.moved) { if (g0.att) { detachChuck(); fb.innerHTML = ''; tireStep(); } else attachChuck(); return; }
         stopAir(); animTo(placeChuck, st.c, CHOME);
       }
       st.chuck.addEventListener('pointerup', up); st.chuck.addEventListener('pointercancel', up);
+    }
+    /* tap the chuck: it clamps on the valve; then hold the button to fill (for students who can't drag) */
+    function attachChuck() {
+      if (st.cur.cap) { animTo(placeChuck, st.c, CHOME); return say('The valve cap is still on. Tap the cap to take it off first.', 'bad'); }
+      if (st.cur.read === null) { animTo(placeChuck, st.c, CHOME); return say('<b>Check it first.</b> Use the gauge before you add air, so you know how much it needs.', 'bad'); }
+      var v = valvePt(); st.c.att = true; placeChuck(v.x, v.y, 45); sfx.click();
+      holdBtn(true);
+      say('<b>Chuck on the valve.</b> Press and hold <b>Hold to fill</b> to add air. Let go to stop. Tap the chuck to take it off.', '', 'Chuck on the valve. Press and hold Hold to fill to add air. Let go to stop. Tap the chuck to take it off.');
+      tireStep();
+    }
+    function detachChuck() {
+      if (!st.c || !st.c.att) return;
+      st.c.att = false; holdBtn(false); stopAir(); animTo(placeChuck, st.c, CHOME);
+    }
+    function holdBtn(on) {
+      if (st.holdG) { st.holdG.remove(); st.holdG = null; }
+      if (!on) return;
+      var g = st.holdG = mk('g', { class: 'air-hold', role: 'button', tabindex: 0, 'aria-label': 'Hold to fill' }, svg);
+      mk('rect', { x: 1110, y: 800, width: 330, height: 96, rx: 48, fill: '#ffcf33', stroke: '#7a5a00', 'stroke-width': 4 }, g);
+      mk('text', { x: 1275, y: 860, 'text-anchor': 'middle' }, g).textContent = '⬆ Hold to fill';
+      var holding = false;
+      function down() {
+        if (holding || st.busy || !st.c.att || st.airOn || st.cur.done) return;
+        holding = true; g.classList.add('on'); st.c.on = true; startAir();
+      }
+      function up() { if (!holding) return; holding = false; g.classList.remove('on'); stopAir(); }
+      g.addEventListener('pointerdown', function (ev) { ev.preventDefault(); F.audio(); try { g.setPointerCapture(ev.pointerId); } catch (e) {} down(); });
+      g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up); g.addEventListener('lostpointercapture', up);
+      g.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+      g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); down(); } });
+      g.addEventListener('keyup', function (e) { if (e.key === 'Enter' || e.key === ' ') up(); });
     }
     function airLoop(rate) {
       var last = performance.now(), hiss = 0;
@@ -597,6 +646,7 @@
         var t = st.cur; if (st.busy || t.cap || st.g.on || st.c.on || t.done) return;
         if (t.read === null) return say('<b>Check it first.</b> Use the gauge before you let any air out.', 'bad');
         ev.preventDefault(); ev.stopPropagation(); F.audio();
+        detachChuck();
         st.valveHit.setPointerCapture(ev.pointerId); holding = true;
         st.pin.setAttribute('r', 2);
         var v = valvePt();
@@ -619,6 +669,7 @@
       if (wrap) { wrap.classList.remove('shake'); void wrap.offsetWidth; wrap.classList.add('shake'); }
       F.tone(90, 0.4, 0.2, 'square');
       try { st.chuck.dispatchEvent(new PointerEvent('pointerup')); } catch (e) { animTo(placeChuck, st.c, CHOME); }
+      detachChuck();
       say('<b>⚠️ Stop! The tire is over its MAX (' + t.max + ' psi).</b> The max on the sidewall is a safety limit, not a target. Over it, the ride is hard, the tire grips less, and the tire can be damaged. Way too much air can make a tire fail. <div class="rightans">Let air out: hold the valve pin until the gauge reads the door sticker number (' + t.target + ' psi). Then re-check with the gauge.</div>', 'bad');
       showStep('Over the max! Hold the valve pin to let air out.');
     }

@@ -25,6 +25,7 @@ CC.simList.push({ id: 'detailcar', unit: 'detail', icon: '✨', title: 'Detail t
     '.dc-meter{display:inline-block;width:46px;height:8px;border-radius:4px;background:#353a62;vertical-align:middle;overflow:hidden;margin-left:4px}.dc-meter i{display:block;height:100%}' +
     '.sim .dc-lbl{font:800 34px system-ui,sans-serif;fill:#fff;stroke:#0b0c1c;stroke-width:8px;paint-order:stroke;pointer-events:none}' +
     '.sim.dc-scrub{cursor:crosshair}.dc-ba{margin-top:12px}.dc-ba input{width:100%;margin-top:6px}' +
+    '.dc-scrubrow{margin-top:10px}.dc-scrubbtn{min-height:48px;padding:8px 18px;font-size:16px}.dc-scrubbtn.going{opacity:.75}' +
     '.dc-choice{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}' +
     '.dc-tool{position:relative}.dc-tool img.dc-spr{background:radial-gradient(circle,#f6f8fb 0,#d7e0ea 100%);padding:3px;box-sizing:border-box}' +
     '.dc-tool img.dc-badge{position:absolute;top:5px;right:7px;width:26px;height:26px;padding:1px;background:#f6f8fb;border-radius:6px;box-sizing:border-box}' +
@@ -211,10 +212,11 @@ CC.simList.push({ id: 'detailcar', unit: 'detail', icon: '✨', title: 'Detail t
     box.innerHTML = '<div class="simbar"><div class="simstep" id="dcstep"></div><div class="simstats" id="dcstats"></div></div>' +
       '<div class="dc-views" id="dcviews"><div class="simwrap"><svg class="sim" id="dcsvg" viewBox="0 0 1600 900" aria-label="A dirty blue car, side view"></svg></div>' +
       '<div class="dc-pbox"><div class="dc-pcap" id="dcpcap">Close-up of the paint: scrub here</div><div class="dc-pwrap"><canvas class="dc-pc" id="dcpc" width="1000" height="600" aria-label="Close-up of the car paint. Drag the tool over it."></canvas></div></div></div>' +
-      '<div class="dc-tray" id="dctray"></div><div id="dcfb" class="simfb"></div><div class="actions" id="dcact"></div><div id="dcba"></div>';
+      '<div class="dc-scrubrow"><button type="button" class="btn primary dc-scrubbtn" id="dcscrub" hidden>✋ Scrub it</button></div><div class="dc-tray" id="dctray"></div><div id="dcfb" class="simfb"></div><div class="actions" id="dcact"></div><div id="dcba"></div>';
     var svg = document.getElementById('dcsvg'), stepEl = document.getElementById('dcstep'), stats = document.getElementById('dcstats'), tray = document.getElementById('dctray'), fb = document.getElementById('dcfb'), act = document.getElementById('dcact'), baBox = document.getElementById('dcba');
     var st, bodyEl, winEl;
     var views = document.getElementById('dcviews'), pcv = document.getElementById('dcpc'), pcap = document.getElementById('dcpcap');
+    var scrubBtn = document.getElementById('dcscrub');
     var pn = { ok: false, on: false, ctx: pcv.getContext('2d'), L: {}, order: [], pp: null, held: false, haze: 0.5, raf: 0, flash: null, sparkles: null, fades: [] };
 
     function say(html, text, kind) { fb.innerHTML = '<div class="msg ' + (kind || '') + '">' + html + '</div>' + ui.sayBtn(text, 'Read'); }
@@ -510,7 +512,9 @@ CC.simList.push({ id: 'detailcar', unit: 'detail', icon: '✨', title: 'Detail t
     }
     function showStep() {
       if (!st) return; pnShow();
-      var r = turn(), m = r[0];
+      var r = turn(), m = r[0], sv = scrubVerb();
+      scrubBtn.hidden = !sv; if (sv && !auto) scrubBtn.textContent = '✋ ' + sv + ' it';
+      if (sv && /drag/.test(m)) { m = m.replace(/\.$/, '') + ', or tap ' + sv + ' it.'; r[1] = (r[1] || []).concat([scrubBtn]); }
       if (stepEl.getAttribute('data-m') !== m) { stepEl.setAttribute('data-m', m); stepEl.innerHTML = '<b>' + ui.esc(m) + '</b> ' + ui.sayBtn(m); }
       nextOn(r[1]); showStats();
     }
@@ -854,9 +858,72 @@ CC.simList.push({ id: 'detailcar', unit: 'detail', icon: '✨', title: 'Detail t
         order.map(function (t) { return '<button class="dc-tool" data-t="' + t.id + '">' + (t.spr ? '<img class="dc-spr" src="' + PIMG + t.spr + '.png" alt="">' + (t.badge ? '<img class="dc-badge" src="' + PIMG + t.badge + '.png" alt="">' : '') : t.img ? '<img src="img/sim/' + t.img + '.png" alt="">' : t.icon) + ui.esc(t.name) + '</button>'; }).join('');
       [].forEach.call(tray.querySelectorAll('.dc-tool'), function (b) { b.onclick = function () { pick(b.dataset.t); }; });
       enter();
-      say('Pick a tool from the tray, then scrub: drag back and forth over the car. Use the tools in the right order.', 'Pick a tool from the tray, then scrub: drag back and forth over the car. Use the tools in the right order.', '');
+      say('Pick a tool from the tray, then scrub: drag back and forth over the car, or tap Scrub it. Use the tools in the right order.', 'Pick a tool from the tray, then scrub: drag back and forth over the car, or tap Scrub it. Use the tools in the right order.', '');
     }
+    /* ---------- Scrub it: no dragging needed (tap the button and the tool sweeps by itself, through the same stroke code) ---------- */
+    var auto = null;
+    function scrubVerb() {
+      var t = st && st.tool, c = st && cur();
+      if (!t || st.over || st.busy || st.dropOpen || !c || c.id === 'haze' || TNAME[t].bucket) return '';
+      return t === 'hose' || t === 'lube' ? 'Spray' : t === 'towel' || t === 'glass' ? 'Wipe' : t === 'wax' ? 'Spread' : t === 'polisher' ? 'Polish' : 'Scrub';
+    }
+    function sweepPts() {
+      var t = st.tool, c = cur(), pts = [], row = 0, i, x, y;
+      var topFirst = c && c.id === 'wash' && t === 'mitt' && !st.L.mud.clean && prog(st.L.top) < 0.85;   /* wash top to bottom, like a careful student */
+      if (pn.on && t !== 'wbrush') {
+        for (y = 60; y <= (topFirst ? 420 : 545); y += 55, row++) for (i = 0; i <= 23; i++) { x = 40 + i * 40; pts.push({ x: row % 2 ? 1000 - x : x, y: y }); }
+        return { panel: true, pts: pts };
+      }
+      if (t === 'wbrush') { WHEELS.forEach(function (w) { for (var k = 0; k < 44; k++) { var a = k * 0.9, rr = 14 + (k % 11) * 7; pts.push({ x: w[0] + rr * Math.cos(a), y: w[1] + rr * Math.sin(a) }); } }); return { panel: false, pts: pts }; }
+      for (y = 330; y <= (topFirst ? 570 : 645); y += 30, row++) for (i = 0; i <= 40; i++) {
+        x = 210 + i * 30; if (row % 2) x = 1620 - x;
+        if (t === 'glass' ? inWin(x, y) : inBody(x, y) && !inWin(x, y)) pts.push({ x: x, y: y });
+      }
+      return { panel: false, pts: pts };
+    }
+    function autoStop() {
+      if (!auto) return; clearInterval(auto.iv); auto = null;
+      scrubBtn.classList.remove('going');
+      if (st && st.stroke) { pn.held = false; pn.pp = null; up(); } else if (st) showStep();
+    }
+    function autoGo() {
+      if (auto) return autoStop();
+      if (!st || !scrubVerb()) return;
+      F.audio(); ui.stopTalk();
+      if (pn.on && st.tool !== 'wbrush' && !pn.ok) return;
+      var me = st, t0 = st.tool, c0 = cur(), pass = 0, set = null, i = 0, full0 = st.fullNote, started = false;
+      auto = { iv: 0 }; scrubBtn.classList.add('going'); scrubBtn.textContent = '■ Stop';
+      function start(q) {
+        if (set.panel) { var c = clampS(q); pn.pp = q; pn.held = true; strokeStart(p2c(c.x, c.y)); st.stroke.panel = true; st.stroke.plast = q; st.stroke.pcur = q; pnDraw(); }
+        else { st.cursor.setAttribute('cx', q.x); st.cursor.setAttribute('cy', q.y); strokeStart(q); }
+      }
+      function move(q) {
+        var s = st.stroke; if (!s) return false;
+        if (set.panel) { s.pcur = q; var c = clampS(q), cp = p2c(c.x, c.y); strokeMove(cp); if (st.stroke === s && s.last === cp) s.plast = q; pn.pp = q; pnDraw(); }
+        else { st.cursor.setAttribute('cx', q.x); st.cursor.setAttribute('cy', q.y); strokeMove(q); }
+        return true;
+      }
+      auto.iv = setInterval(function () {
+        if (!document.body.contains(svg) || st !== me || st.over || st.busy || st.tool !== t0 || cur() !== c0) return autoStop();
+        for (var k = 0; k < 2; k++) {
+          if (!set || i >= set.pts.length) {
+            if (started) { pn.held = false; up(); }
+            if (++pass > 4 || st.tool !== t0 || cur() !== c0) return autoStop();
+            set = sweepPts(); i = 0; if (!set.pts.length) return autoStop();
+            start(set.pts[i++]); started = true; continue;
+          }
+          if (!move(set.pts[i++])) return autoStop();   /* the stroke was stopped (dry clay) */
+          /* stop where a student would stop: the mitt needs the buckets, the clay needs lube, or there's enough lube */
+          if (t0 === 'mitt' && (st.soap <= 0 || st.dirt >= 1 || (st.fullNote && !full0))) return autoStop();
+          if (t0 === 'clay' && st.lube <= 0) return autoStop();
+          if (t0 === 'lube' && st.lube >= 1) return autoStop();
+          if (st.tool !== t0 || cur() !== c0 || st.busy) return autoStop();
+        }
+      }, RM ? 40 : 30);
+    }
+    scrubBtn.addEventListener('click', autoGo);
     svg.addEventListener('pointerdown', function (ev) {
+      if (auto) autoStop();
       if (!st.tool || st.busy || st.over) return;
       if (pn.on && st.tool !== 'wbrush') return say('Scrub the <b>close-up of the paint</b> (the blue panel) for this step: drag the tool over it.', 'Scrub the close-up of the paint, the blue panel, for this step. Drag the tool over it.', '');
       ev.preventDefault(); svg.setPointerCapture(ev.pointerId); var p = toSvg(ev); st.cursor.setAttribute('cx', p.x); st.cursor.setAttribute('cy', p.y); strokeStart(p); });
@@ -865,6 +932,7 @@ CC.simList.push({ id: 'detailcar', unit: 'detail', icon: '✨', title: 'Detail t
     svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
     svg.addEventListener('pointerleave', function () { if (st.cursor) { st.cursor.setAttribute('cx', -100); } });
     pcv.addEventListener('pointerdown', function (ev) {
+      if (auto) autoStop();
       if (!pn.on || !st.tool || st.busy || st.over) return; ev.preventDefault(); try { pcv.setPointerCapture(ev.pointerId); } catch (e) {}
       var q = toPanel(ev), c = clampS(q); pn.pp = q; pn.held = true;
       strokeStart(p2c(c.x, c.y)); st.stroke.panel = true; st.stroke.plast = q; st.stroke.pcur = q; pnDraw();

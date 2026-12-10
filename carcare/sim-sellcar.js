@@ -145,6 +145,15 @@ CC.simList.push({ id: 'sellcar', unit: 'usedcar', icon: '🏷️', title: 'Sell 
     function select(it) { unsel(); sel = it; it.g.classList.add('sell-sel'); svg.classList.add('sell-picking'); }
     function unsel() { if (sel) sel.g.classList.remove('sell-sel'); sel = null; if (svg) svg.classList.remove('sell-picking'); }
     function tapTarget(el, r, onDrop) { el.addEventListener('click', function () { if (!sel) return; var s = sel; unsel(); s.place(r.x + r.w / 2, r.y + r.h / 2); onDrop(s); }); }
+    /* tap the cloth or sponge (no dragging needed): it scrubs each dirty spot by itself, through the same move code */
+    function autoScrub(it, spots, move) {
+      if (it.auto) return; it.auto = true; var mine = svg, n = 0;
+      var iv = setInterval(function () {
+        var d = spots.filter(function (s) { return s.a > 0; })[0];
+        if (svg !== mine || !d || it.g.style.display === 'none') { clearInterval(iv); it.auto = false; return; }
+        n++; it.place(d.x + (n % 2 ? 26 : -26), d.y + (n % 4 < 2 ? 6 : -6)); move(it);
+      }, RM ? 30 : 70);
+    }
     function hitRect(r, label) { return mk('rect', { x: r.x, y: r.y, width: r.w, height: r.h, rx: 18, class: 'sell-hit', 'aria-label': label || '' }, svg); }
 
     /* a button drawn inside the picture */
@@ -275,18 +284,19 @@ CC.simList.push({ id: 'sellcar', unit: 'usedcar', icon: '🏷️', title: 'Sell 
         mk('rect', { x: -60, y: -40, width: 120, height: 80, fill: 'rgba(0,0,0,0)' }, cg);
         mk('path', { d: 'M -50,-30 Q -10,-40 46,-28 Q 52,0 44,30 Q 0,40 -48,30 Q -56,0 -50,-30 Z', fill: '#4ab0f5', stroke: '#1f6fa8', 'stroke-width': 3 }, cg);
         txt(cg, 0, 9, 'Cloth', { 'font-size': 24, 'font-weight': 900, fill: '#0b2a44' });
-        draggable(cg, 900, 180, {
-          move: function (it) {
+        function rubDust(it) {
             dust.forEach(function (d) { if (d.a <= 0) return; if (Math.abs(d.x - it.x) < 80 && Math.abs(d.y - it.y) < 50) { d.a -= 0.12; d.el.setAttribute('opacity', Math.max(0, d.a * 0.88)); if (d.a <= 0) d.el.remove(); } });
             if (!dust.some(function (d) { return d.a > 0; }) && phase === 'dust') {
               phase = 'records'; cg.style.display = 'none'; good();
               say('<b>✓ The dash is clean.</b> A clean inside makes the whole car feel newer.', 'good');
               startRecords();
             }
-          },
-          tap: function () { setStep('Hold the cloth and rub it back and forth over the dust.', [cg]); }
+        }
+        draggable(cg, 900, 180, {
+          move: rubDust,
+          tap: function (it) { setStep('Wiping the dust off the dash…', [cg]); autoScrub(it, dust, rubDust); }
         });
-        setStep('Drag the cloth back and forth over the dusty dash.', [cg]);
+        setStep('Drag the cloth back and forth over the dusty dash, or tap the cloth.', [cg]);
       }
       function startRecords() {
         foldG = mk('g', { class: 'sell-pop' }, svg); layer.parentNode.insertBefore(foldG, layer);
@@ -321,8 +331,7 @@ CC.simList.push({ id: 'sellcar', unit: 'usedcar', icon: '🏷️', title: 'Sell 
       mk('rect', { x: -58, y: -32, width: 116, height: 64, rx: 18, fill: '#ffd84a', stroke: '#b08a10', 'stroke-width': 3 }, sg);
       txt(sg, 0, 9, 'Sponge', { 'font-size': 24, 'font-weight': 900, fill: '#5a4300' });
       var done = false;
-      draggable(sg, 890, 530, {
-        move: function (it) {
+      function rubMud(it) {
           mud.forEach(function (d) { if (d.a <= 0) return; if (Math.abs(d.x - it.x) < 85 && Math.abs(d.y - it.y) < 60) { d.a -= 0.1; d.el.setAttribute('opacity', Math.max(0, d.a)); if (d.a <= 0) d.el.remove(); } });
           if (!done && !mud.some(function (d) { return d.a > 0; })) {
             done = true; sg.style.display = 'none'; good();
@@ -330,10 +339,12 @@ CC.simList.push({ id: 'sellcar', unit: 'usedcar', icon: '🏷️', title: 'Sell 
             say('<b>✓ Shiny and clean, inside and out.</b> A clean car looks cared for and sells faster. That’s step one of selling: clean it and gather the records.', 'good');
             nextBtn('Next: price it', stage2);
           }
-        },
-        tap: function () { setStep('Hold the sponge and rub it over each mud spot.', [sg]); }
+      }
+      draggable(sg, 890, 530, {
+        move: rubMud,
+        tap: function (it) { setStep('Washing off the mud…', [sg]); autoScrub(it, mud, rubMud); }
       });
-      setStep('Drag the sponge over every mud spot to wash the car.', [sg]);
+      setStep('Drag the sponge over every mud spot to wash the car, or tap the sponge.', [sg]);
     }
 
     /* ================= 2. Price it with a guide ================= */

@@ -64,13 +64,13 @@ CC.simList.push({ id: 'buildtire', unit: 'tires', icon: '🧩', title: 'Build a 
     function guide() {
       var $ = function (id) { return document.getElementById(id); };
       if (st.phase === 'build') {
-        setStep(st.n ? 'Drag the NEXT layer onto the tire (inside out).' : 'Build from the INSIDE out: drag the first layer onto the tire.');
+        setStep(st.n ? 'Drag or tap the NEXT layer to put it on the tire (inside out).' : 'Build from the INSIDE out: drag or tap the first layer to put it on the tire.');
         return nextOn(PARTS.filter(function (p) { return st.card[p.k] && st.card[p.k].g.style.display !== 'none'; }).map(function (p) { return st.card[p.k].g; }));
       }
       if (st.phase === 'mount') {
         if (!st.card.rim) { setStep('Watch: the tire is built.'); return nextOn([]); }
         if (!st.lubed) { setStep('Tap LUBE THE BEADS.'); return nextOn([st.lubeBtn, $('buildtirelube')]); }
-        setStep('Drag the wheel (rim) onto the tire.'); return nextOn([st.card.rim.g]);
+        setStep('Drag or tap the wheel (rim) to put it on the tire.'); return nextOn([st.card.rim.g]);
       }
       if (st.phase === 'inflate') { setStep('Seat the beads with air: where do you stand? Pick below.'); return nextOn(picks()); }
       if (st.phase === 'fill') { setStep('Fill it to what pressure? Pick below.'); return nextOn(picks()); }
@@ -158,7 +158,7 @@ CC.simList.push({ id: 'buildtire', unit: 'tires', icon: '🧩', title: 'Build a 
         if (st.busy) return;
         if (c.k === 'rim' && st.phase !== 'mount') return;
         if (c.k !== 'rim' && st.phase !== 'build') return;
-        ev.preventDefault(); F.audio(); var p = toSvg(ev); grab = [p.x - c.x, p.y - c.y];
+        ev.preventDefault(); F.audio(); var p = toSvg(ev); grab = [p.x - c.x, p.y - c.y]; c.start = [c.x, c.y];
         st.cards.appendChild(c.g); c.g.setPointerCapture(ev.pointerId); c.g.classList.add('drag'); svg.classList.add('dragging');
       });
       c.g.addEventListener('pointermove', function (ev) { if (!grab) return; var p = toSvg(ev); place(c, p.x - grab[0], p.y - grab[1]); });
@@ -166,6 +166,8 @@ CC.simList.push({ id: 'buildtire', unit: 'tires', icon: '🧩', title: 'Build a 
         if (!grab) return;
         if (ev && ev.type === 'pointerup' && ev.clientX) { var pu = toSvg(ev); place(c, pu.x - grab[0], pu.y - grab[1]); }
         grab = null; c.g.classList.remove('drag'); svg.classList.remove('dragging');
+        /* a tap (no real movement) works like Enter: try this layer */
+        if (c.start && Math.hypot(c.x - c.start[0], c.y - c.start[1]) < 12) { place(c, c.start[0], c.start[1]); return drop(c); }
         if (c.x + 142 > 950) { goHome(c); return guide(); }
         drop(c);
       }

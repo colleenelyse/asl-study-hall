@@ -20,7 +20,9 @@
       '.sim .oc-pulse{animation:ocpulse 1.3s ease-in-out infinite}@keyframes ocpulse{50%{opacity:.35}}' +
       '.sim .oc-spot{fill:rgba(255,225,77,.16);stroke:#ffcf33;stroke-width:5;stroke-dasharray:14 10;cursor:pointer}' +
       '.sim .oc-target{fill:rgba(255,225,77,.14);stroke:#ffcf33;stroke-width:5;stroke-dasharray:14 10;opacity:0;transition:opacity .2s;pointer-events:none}' +
-      '.sim.oc-dragging .oc-target{opacity:.85}' +
+      '.sim.oc-dragging .oc-target,.sim.oc-picking .oc-target{opacity:.85}' +
+      '.sim .oc-sel{filter:drop-shadow(0 0 4px #ffe14d) drop-shadow(0 0 10px #ffcf33) drop-shadow(8px 16px 8px rgba(0,0,0,.45))}' +
+      '.sim .oc-rb{cursor:pointer}.sim .oc-rb circle{fill:#ffe14d;stroke:#0b0c1c;stroke-width:6}.sim .oc-rb:hover circle,.sim .oc-rb:focus circle{fill:#fff3a8}.sim .oc-rbt{font:900 64px system-ui,sans-serif;fill:#0b0c1c;text-anchor:middle;pointer-events:none}' +
       '.sim .oc-tap{fill:rgba(255,255,255,0);cursor:pointer}.sim .oc-tap:hover{fill:rgba(255,225,77,.18);stroke:#ffcf33;stroke-width:4}' +
       '.sim .oc-tap.cc-next{fill:rgba(255,225,77,.14);stroke:#ffcf33;stroke-width:5;stroke-dasharray:12 9}' +
       '.sim .oc-lbl{font:800 30px system-ui,sans-serif;fill:#fff;stroke:#0b0c1c;stroke-width:7px;paint-order:stroke;pointer-events:none}' +
@@ -123,24 +125,53 @@
       o.home = function () { o.to(o.hx, o.hy, o.hr, 380); };
       o.draw(); return o;
     }
-    function draggable(o, onDrop, onMove) {
-      var grab = null;
+    /* tap the item, then tap where it goes (for students who can't drag); runs the same drop code as a drag */
+    var tapSel = null;
+    function tapUnsel() { if (tapSel && tapSel.o.g) tapSel.o.g.classList.remove('oc-sel'); tapSel = null; svg.classList.remove('oc-picking'); }
+    function tapPick(o, onDrop, onMove) {
+      if (tapSel && tapSel.o === o) { tapUnsel(); fb.innerHTML = ''; return; }
+      tapUnsel(); tapSel = { o: o, onDrop: onDrop, onMove: onMove };
+      o.g.parentNode.appendChild(o.g); o.g.classList.add('oc-sel'); svg.classList.add('oc-picking'); sfx.click();
+      fb.innerHTML = '<div class="msg">Picked up. Now tap where it goes. (Tap it again to put it back.)</div>';
+    }
+    svg.addEventListener('pointerdown', function (ev) {
+      if (!tapSel) return;
+      var t = tapSel; tapUnsel();
+      if (st.busy || t.o.locked || !t.o.g.isConnected) return;
+      ev.preventDefault(); F.audio(); fb.innerHTML = '';
+      var p = toSvg(ev); t.o.x = p.x; t.o.y = p.y; t.o.draw();
+      if (t.onMove) t.onMove(t.o);
+      if (st.busy) return;
+      if (!t.onDrop(t.o)) t.o.home();
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && tapSel && svg.isConnected) { tapUnsel(); fb.innerHTML = ''; } });
+    function draggable(o, onDrop, onMove, noTap) {
+      var grab = null, start = null;
       o.g.classList.add('oc-drag');
       o.g.addEventListener('pointerdown', function (ev) {
         if (st.busy || o.locked) return;
         ev.preventDefault(); ev.stopPropagation(); F.audio();
-        var p = toSvg(ev); grab = [p.x - o.x, p.y - o.y];
+        var p = toSvg(ev); grab = [p.x - o.x, p.y - o.y]; start = [o.x, o.y, p.x, p.y];
         o.g.parentNode.appendChild(o.g);
         try { o.g.setPointerCapture(ev.pointerId); } catch (e) {}
         o.g.classList.add('oc-lift'); svg.classList.add('oc-dragging');
       });
-      o.g.addEventListener('pointermove', function (ev) { if (!grab) return; var p = toSvg(ev); o.x = p.x - grab[0]; o.y = p.y - grab[1]; o.draw(); if (onMove) onMove(o); });
-      function up() { if (!grab) return; grab = null; o.g.classList.remove('oc-lift'); svg.classList.remove('oc-dragging'); if (st.busy) return; if (!onDrop(o)) o.home(); }
+      o.g.addEventListener('pointermove', function (ev) { if (!grab) return; var p = toSvg(ev); if (Math.hypot(p.x - start[2], p.y - start[3]) < 12 && o.x === start[0] && o.y === start[1]) return; o.x = p.x - grab[0]; o.y = p.y - grab[1]; o.draw(); if (onMove) onMove(o); });
+      function up() {
+        if (!grab) return; grab = null; o.g.classList.remove('oc-lift'); svg.classList.remove('oc-dragging'); if (st.busy) return;
+        if (o.x === start[0] && o.y === start[1]) { if (noTap) { if (typeof noTap === 'function') noTap(); return; } return tapPick(o, onDrop, onMove); }
+        if (tapSel && tapSel.o === o) tapUnsel();
+        if (!onDrop(o)) o.home();
+      }
       o.g.addEventListener('pointerup', up); o.g.addEventListener('pointercancel', up);
+      o.g.setAttribute('tabindex', '0'); o.g.setAttribute('role', 'button');
+      o.g.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && !st.busy && !o.locked) { e.preventDefault(); if (noTap) { if (typeof noTap === 'function') noTap(); return; } tapPick(o, onDrop, onMove); } });
     }
-    /* turn by circling the pointer around a center. fn(deg): + = clockwise on screen */
+    /* turn by circling the pointer around a center. fn(deg): + = clockwise on screen.
+       Also big turn buttons beside the part (tap = a small turn, hold = keep turning). */
     function rotor(el, c, fn) {
-      var last = null, h = { off: false };
+      var last = null, h = {}, off = false, rb = null;
+      Object.defineProperty(h, 'off', { get: function () { return off; }, set: function (v) { off = !!v; if (off && rb) { rb.remove(); rb = null; } } });
       el.addEventListener('pointerdown', function (ev) {
         if (h.off || st.busy) return; ev.preventDefault(); ev.stopPropagation(); F.audio();
         var p = toSvg(ev); last = Math.atan2(p.y - c.y, p.x - c.x);
@@ -155,7 +186,33 @@
       });
       function up() { last = null; }
       el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+      rb = mk('g', {}, L.ui);
+      var by = Math.min(930, c.y + 215);
+      [[-1, '↺', 'Turn counterclockwise'], [1, '↻', 'Turn clockwise']].forEach(function (b) {
+        var g = mk('g', { class: 'oc-rb', transform: 'translate(' + (c.x + b[0] * 72) + ',' + by + ')', tabindex: '0', role: 'button', 'aria-label': b[2] }, rb);
+        mk('circle', { r: 58 }, g); lbl(g, 0, 20, b[1], 'oc-rbt');
+        var tm = null;
+        function stop() { if (tm) { clearInterval(tm); tm = null; } }
+        function turn() { if (h.off || st.busy || !el.isConnected) { stop(); if (!el.isConnected && rb) { rb.remove(); rb = null; } return; } fn(b[0] * 10); }
+        function go(ev) { if (ev) { ev.preventDefault(); ev.stopPropagation(); } if (tm || h.off || st.busy) return; F.audio(); turn(); tm = setInterval(turn, 45); timers.push(tm); }
+        g.addEventListener('pointerdown', go);
+        g.addEventListener('pointerup', stop); g.addEventListener('pointerleave', stop); g.addEventListener('pointercancel', stop);
+        g.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') go(e); });
+        g.addEventListener('keyup', stop); g.addEventListener('blur', stop);
+      });
       return h;
+    }
+    /* a button below the picture: press and hold runs tick(dt) until let go */
+    function holdBtn(label, startFn, tick, endFn) {
+      var b = document.createElement('button'); b.className = 'btn primary oc-hold'; b.innerHTML = label; act.appendChild(b);
+      var held = false;
+      function down(ev) { if (ev) ev.preventDefault(); if (held || st.busy) return; F.audio(); held = true; if (startFn) startFn(); var tok = sceneTok, last = null;
+        requestAnimationFrame(function f(now) { if (!held || tok !== sceneTok || !b.isConnected) { if (held) { held = false; if (endFn) endFn(); } return; } var dt = last === null ? 0 : Math.min(0.1, (now - last) / 1000); last = now; if (tick(dt) === false) { held = false; if (endFn) endFn(); return; } requestAnimationFrame(f); }); }
+      function upF() { if (!held) return; held = false; if (endFn) endFn(); }
+      b.addEventListener('pointerdown', down); b.addEventListener('pointerup', upF); b.addEventListener('pointerleave', upF); b.addEventListener('pointercancel', upF);
+      b.addEventListener('keydown', function (e) { if ((e.key === ' ' || e.key === 'Enter') && !held) down(e); });
+      b.addEventListener('keyup', upF); b.addEventListener('blur', upF);
+      return b;
     }
     function turnHint(cx, cy, r, ccw) {
       var g = mk('g', { class: RM ? '' : 'oc-pulse' }, L.ui);
@@ -283,7 +340,7 @@
     /* ---------- scenes ---------- */
     function scene(view) {
       sceneTok++; timers.forEach(function (t) { clearTimeout(t); clearInterval(t); }); timers = [];
-      svg.innerHTML = ''; svg.classList.remove('oc-dragging');
+      tapSel = null; svg.innerHTML = ''; svg.classList.remove('oc-dragging'); svg.classList.remove('oc-picking');
       var defs = mk('defs', {}, svg);
       defs.innerHTML = '<radialGradient id="simfire"><stop offset="0" stop-color="#fffbe0"/><stop offset=".35" stop-color="#ffd23c"/><stop offset=".7" stop-color="#ff6a00"/><stop offset="1" stop-color="#ff2a00" stop-opacity="0"/></radialGradient>' +
         '<linearGradient id="ocBlue" x1="0" x2="1"><stop offset="0" stop-color="#0f2f8a"/><stop offset=".45" stop-color="#2f6cf0"/><stop offset="1" stop-color="#0d2670"/></linearGradient>' +
@@ -329,7 +386,7 @@
       target(PAN.plug[0], PAN.plug[1], 170, 50);
       var pan = panItem(true);
       var w = item(drawWrench(L.items), SLOT.a[0], SLOT.a[1]); trayLabel(260, 828, 'wrench');
-      setStep(1, 'Drag the drain pan under the drain plug.', [pan.g]);
+      setStep(1, 'Drag (or tap) the drain pan, then the spot under the drain plug.', [pan.g]);
       draggable(pan, function (o) {
         if (Math.abs(o.x - PAN.plug[0]) < 170 && o.y > 560) {
           o.locked = true; o.to(PAN.plug[0], PAN.plug[1]); st.panAt = 'plug'; sfx.click();
@@ -356,7 +413,7 @@
       });
       if (!st.intro) {
         st.intro = true;
-        say('', '🔧 The car is up on the lift.', 'The engine is warm, not hot (warm oil drains faster, hot oil burns). You’re wearing safety glasses and gloves. Drag things with your mouse or finger.');
+        say('', '🔧 The car is up on the lift.', 'The engine is warm, not hot (warm oil drains faster, hot oil burns). You’re wearing safety glasses and gloves. Drag things with your mouse or finger, or tap a thing and then tap where it goes.');
       }
     };
 
@@ -366,11 +423,11 @@
       panItem(false);
       target(PLUG.x, PLUG.y, 60);
       var w = item(drawWrench(L.items), SLOT.a[0], SLOT.a[1]); trayLabel(260, 828, 'wrench');
-      setStep(2, 'Drag the wrench onto the drain plug.', [w.g]);
+      setStep(2, 'Drag (or tap) the wrench, then the drain plug.', [w.g]);
       draggable(w, function (o) {
         if (dist(o.x, o.y, PLUG) > 110) return false;
         o.locked = true; o.x = PLUG.x; o.y = PLUG.y; o.rot = 150; o.draw(); sfx.clip();
-        setStep(2, 'Turn the wrench COUNTERCLOCKWISE: drag its handle around.', [o.g]);
+        setStep(2, 'Turn the wrench COUNTERCLOCKWISE: drag its handle around, or hold ↺.', [o.g]);
         var hint = turnHint(PLUG.x, PLUG.y, 150, true), acc = 0, warned = false, rs = {};
         var h = rotor(o.g, PLUG, function (d) {
           if (acc + d > 25) { d = 25 - acc; if (!warned) { warned = true; oops('That’s tightening.', 'Clockwise tightens (righty-tighty). The plug won’t come out that way, and cranking it tighter can strip the oil pan’s threads.', 'Turn it <b>counterclockwise</b> (lefty-loosey), as you look at the bolt head.'); } }
@@ -386,7 +443,7 @@
       });
       function handOut() {
         var hit = mk('circle', { cx: PLUG.x, cy: PLUG.y, r: 95, class: 'oc-spot' }, L.ui);
-        setStep(2, 'By HAND: circle your finger counterclockwise around the plug.', [hit]);
+        setStep(2, 'By HAND: circle your finger counterclockwise around the plug, or hold ↺.', [hit]);
         var hint = turnHint(PLUG.x, PLUG.y, 125, true), acc = 0, rs = {};
         var h = rotor(hit, PLUG, function (d) {
           if (acc + d > 0) d = -acc;
@@ -459,7 +516,7 @@
       }
       target(PLUG.x, PLUG.y, 60);
       var p = plugInTray('new');
-      setStep(4, 'Drag the drain plug up into the drain hole.', [p.g]);
+      setStep(4, 'Drag (or tap) the drain plug, then the drain hole.', [p.g]);
       draggable(p, function (o) {
         if (dist(o.x, o.y, PLUG) > 100) return false;
         o.g.remove(); sfx.clip();
@@ -471,7 +528,7 @@
       });
       function handIn() {
         var hit = mk('circle', { cx: PLUG.x, cy: PLUG.y, r: 95, class: 'oc-spot' }, L.ui);
-        setStep(4, 'By HAND: circle your finger clockwise around the plug.', [hit]);
+        setStep(4, 'By HAND: circle your finger clockwise around the plug, or hold ↻.', [hit]);
         say('', 'Start it by hand.', 'Turning it in by hand first keeps it from cross-threading.');
         var hint = turnHint(PLUG.x, PLUG.y, 125, false), acc = 0, rs = {};
         var h = rotor(hit, PLUG, function (d) {
@@ -484,7 +541,7 @@
       }
       function wrenchOn() {
         var w = item(drawWrench(L.items), SLOT.a[0], SLOT.a[1]); trayLabel(260, 828, 'wrench');
-        setStep(4, 'Drag the wrench onto the plug.', [w.g]);
+        setStep(4, 'Drag (or tap) the wrench, then the plug.', [w.g]);
         draggable(w, function (o) {
           if (dist(o.x, o.y, PLUG) > 110) return false;
           o.locked = true; o.x = PLUG.x; o.y = PLUG.y; o.rot = 200; o.draw(); sfx.clip();
@@ -524,7 +581,7 @@
           act.innerHTML = '';
           nextOn([]); later(st.filterDone ? P.lower : P.pan2, 1300);
         }, true]]);
-        setStep(4, 'Turn the wrench CLOCKWISE to snug. Then tap Done tightening below.', [w.g].concat(actBtns()));
+        setStep(4, 'Turn the wrench CLOCKWISE to snug (drag its handle, or tap ↻). Then tap Done tightening below.', [w.g].concat(actBtns()));
       }
     };
     function meter(title, zones) {
@@ -545,7 +602,7 @@
       target(PAN.filter[0], PAN.filter[1], 170, 50);
       var pan = panItem(true);
       var fw = item(drawFW(L.items), SLOT.b[0], SLOT.b[1]); trayLabel(SLOT.b[0] + 40, 980, 'filter wrench');
-      setStep(5, 'Drag the drain pan under the oil filter.', [pan.g]);
+      setStep(5, 'Drag (or tap) the drain pan, then the spot under the oil filter.', [pan.g]);
       draggable(pan, function (o) {
         if (Math.abs(o.x - PAN.filter[0]) < 170 && o.y > 560) {
           o.locked = true; o.to(PAN.filter[0], PAN.filter[1]); st.panAt = 'filter'; sfx.click();
@@ -578,11 +635,11 @@
       inset('ref-filter', 'Up close: old filter coming off', 291, 161);
       target(FIL.x, FIL.y, 90);
       var fw = item(drawFW(L.items), SLOT.b[0], SLOT.b[1]); trayLabel(SLOT.b[0] + 40, 980, 'filter wrench');
-      setStep(6, 'Drag the filter wrench onto the oil filter.', [fw.g]);
+      setStep(6, 'Drag (or tap) the filter wrench, then the oil filter.', [fw.g]);
       draggable(fw, function (o) {
         if (dist(o.x, o.y, FIL) > 120) return false;
         o.locked = true; o.x = FIL.x; o.y = FIL.y; o.rot = 10; o.draw(); sfx.clip();
-        setStep(6, 'Turn the filter wrench COUNTERCLOCKWISE: drag its handle around.', [o.g]);
+        setStep(6, 'Turn the filter wrench COUNTERCLOCKWISE: drag its handle around, or hold ↺.', [o.g]);
         var hint = turnHint(FIL.x, FIL.y, 160, true), acc = 0, warned = false, rs = {};
         var h = rotor(o.g, FIL, function (d) {
           if (acc + d > 25) { d = 25 - acc; if (!warned) { warned = true; oops('That’s tightening.', 'Clockwise makes the filter tighter.', 'Turn it <b>counterclockwise</b> (lefty-loosey) to take the old filter off.'); } }
@@ -597,7 +654,7 @@
       });
       function handOff() {
         var hit = mk('circle', { cx: FIL.x, cy: FIL.y, r: 110, class: 'oc-spot' }, L.ui);
-        setStep(6, 'By HAND: circle your finger counterclockwise around the filter.', [hit]);
+        setStep(6, 'By HAND: circle your finger counterclockwise around the filter, or hold ↺.', [hit]);
         var hint = turnHint(FIL.x, FIL.y, 140, true), acc = 0, rs = {};
         var h = rotor(hit, FIL, function (d) {
           if (acc + d > 0) d = -acc;
@@ -657,7 +714,7 @@
       mk('path', { d: 'M 0,-30 C 14,-10 24,4 24,14 A 24,24 0 0 1 -24,14 C -24,4 -14,-10 0,-30 Z', fill: NEW, stroke: '#8a5a08', 'stroke-width': 3 }, dg);
       mk('circle', { cx: -8, cy: 10, r: 6, fill: '#fff', opacity: 0.5 }, dg);
       var dab = item(dg, 1464, 330);
-      draggable(dab, function () { return false; }, function (it) {
+      function dabMove(it) {
         var ex = (it.x - N.x) / GX, ey = (it.y - N.y) / GY, rr = Math.hypot(ex, ey); if (rr < 0.7 || rr > 1.4) return;
         var sec = Math.floor(((Math.atan2(ey, ex) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI / 4));
         if (oiled[sec]) return;
@@ -665,8 +722,9 @@
         var a0 = sec * Math.PI / 4, a1 = a0 + Math.PI / 4;
         mk('path', { d: 'M ' + (N.x + GX * Math.cos(a0)) + ',' + (N.y + GY * Math.sin(a0)) + ' A ' + GX + ' ' + GY + ' 0 0 1 ' + (N.x + GX * Math.cos(a1)) + ',' + (N.y + GY * Math.sin(a1)), stroke: NEW, 'stroke-width': 14, fill: 'none', opacity: 0.85, 'stroke-linecap': 'round' }, shineL);
         if (oilN === 8) { good('Gasket oiled.', 'A thin film of new oil all the way around. It will seal smoothly and come off easily next time.'); btnStep(7, 'Old gasket gone from the engine? Then tap Done below.'); }
-      });
-      lbl(o, 1110, 900, 'Drag the oil drop around the black rubber gasket', 'oc-small');
+      }
+      draggable(dab, function () { return false; }, dabMove, function () { say('', 'Hold the button below the picture.', 'Press and hold <b>Hold to oil the gasket</b> to rub the oil drop around the gasket.'); });
+      lbl(o, 1110, 900, 'Drag the oil drop around the black rubber gasket (or hold the button below)', 'oc-small');
       buttons([['✓ Done: spin on the new filter', function () {
         if (st.stuck && !st.gasketOff) {
           return disaster(function () {
@@ -693,7 +751,12 @@
         if (oilN < 7) return oops('Oil the gasket first.', 'A dry rubber gasket can grab, bunch up, or tear as you tighten it. Then it leaks. It’s also really hard to get off at the next oil change.', 'Rub a thin film of <b>new</b> oil all the way around the rubber gasket.');
         P.install();
       }, true]]);
-      setStep(7, 'Peel off any old gasket. Drag the oil drop around the new gasket.', [dab.g]);
+      var dabA = 0;
+      holdBtn('🛢️ Hold to oil the gasket', null, function (dt) {
+        if (oilN >= 8) return false;
+        dabA += dt * 2.4; dab.x = N.x + GX * Math.cos(dabA); dab.y = N.y + GY * Math.sin(dabA); dab.draw(); dabMove(dab);
+      }, function () { dab.home(); });
+      setStep(7, 'Peel off any old gasket (drag it, or tap it, then tap away). Drag the oil drop around the new gasket, or hold the oil button below.', [dab.g]);
       say('', 'Close-up.', 'Did the old gasket come off with the old filter? Look at the engine’s filter mount. Then rub new oil on the new filter’s gasket.');
     };
 
@@ -705,7 +768,7 @@
       var fw = item(drawFW(L.items), SLOT.b[0], SLOT.b[1]); trayLabel(SLOT.b[0] + 40, 980, 'filter wrench');
       var ng = mk('g', {}, L.items); drawFilter(ng, true); var nf = item(ng, SLOT.c[0], SLOT.c[1]); nf.sc = 0.8; nf.draw(); trayLabel(SLOT.c[0], 975, 'new filter');
       var on = false, acc = 0;
-      setStep(8, 'Drag the new filter up onto the engine’s filter mount.', [nf.g]);
+      setStep(8, 'Drag (or tap) the new filter, then the engine’s filter mount.', [nf.g]);
       draggable(fw, function (o) {
         if (dist(o.x, o.y, FIL) > 130) return false;
         oops('Not the filter wrench.', 'The filter wrench is for taking a stuck filter OFF. Tightening with it squashes the gasket too much: it can leak, and the next person may not get it off.', 'Tighten a new filter by <b>hand</b>: until the gasket touches, then about 3/4 of a turn more.');
@@ -737,7 +800,7 @@
           act.innerHTML = ''; nextOn([]);
           later(P.lower, 1300);
         }, true]]);
-        setStep(8, 'By HAND: circle clockwise on the filter. Then tap That’s hand tight.', [hit].concat(actBtns()));
+        setStep(8, 'By HAND: circle clockwise on the filter, or hold ↻. Then tap That’s hand tight.', [hit].concat(actBtns()));
       }
     };
 
@@ -852,7 +915,9 @@
       function spout(o) { var a = o.rot * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); return { x: o.x + JV[0] * c - JV[1] * s, y: o.y + JV[0] * s + JV[1] * c }; }
       var jug = item(drawJug(L.items), 1390, 560);
       var pouring = false, blocked = false, sl = null, glugT = 0, warnedF = false;
-      draggable(jug, function () { pouring = false; blocked = false; jug.rot = 0; if (sl) { sl.g.remove(); sl = null; } return false; }, function (o) {
+      function jugDrop() { pouring = false; blocked = false; jug.rot = 0; if (sl) { sl.g.remove(); sl = null; } return false; }
+      draggable(jug, jugDrop, jugMove, function () { say('', 'Hold the pour button below the picture.', 'Press and hold <b>Hold to pour</b> to tip the jug over the fill hole.'); });
+      function jugMove(o) {
         o.rot = 0; var sp = spout(o);
         var near = Math.hypot(sp.x - FM.x, sp.y - FM.y) < 130 && !blocked;
         if (near && !st.funnelIn) {
@@ -864,7 +929,7 @@
         o.draw();
         if (near && !pouring) { pouring = true; var q = spout(o); sl = stream(q.x, q.y, FM.x, FM.y + 10, 12, NEW, L.fx); }
         if (!near && pouring) { pouring = false; if (sl) { sl.g.remove(); sl = null; } }
-      });
+      }
       loop(function (now, dt) {
         if (!pouring || st.busy) return;
         st.poured += dt * 0.45; show();
@@ -897,8 +962,11 @@
         good('About ' + st.poured.toFixed(1) + ' quarts in.', 'Next: cap on, then start the engine.');
         P.capOn();
       }, true]]);
-      function pourStep() { setStep(10, 'Hold the jug over the funnel to pour the manual’s amount. Then tap Done pouring.', [jug.g].concat(actBtns())); }
-      if (st.funnelIn) pourStep(); else setStep(10, 'Drag the funnel into the oil fill hole.', [fun.g]);
+      holdBtn('🫗 Hold to pour', function () {
+        jug.x = FM.x - JV[0]; jug.y = FM.y - JV[1] - 30; jug.rot = 0; jugMove(jug);
+      }, function () { if (blocked && !pouring) return false; }, function () { jugDrop(); jug.home(); });
+      function pourStep() { setStep(10, 'Hold the jug over the funnel (drag it, or hold the pour button) to pour the manual’s amount. Then tap Done pouring.', [jug.g].concat(actBtns())); }
+      if (st.funnelIn) pourStep(); else setStep(10, 'Drag (or tap) the funnel, then the oil fill hole.', [fun.g]);
     };
 
     /* ---------- 11: cap on, start, leak check ---------- */
@@ -1054,9 +1122,16 @@
       var rg = mk('g', {}, o); mk('rect', { x: -80, y: -60, width: 160, height: 120, fill: 'rgba(0,0,0,0)' }, rg); img(rg, 'rag', -74, -54, 148, 108);
       var rag = item(rg, 1200, 700), wiped = 0, last = null;
       lbl(o, 1200, 800, 'shop rag', 'oc-small');
-      setStep(12, 'Drag the rag up and down the dipstick to wipe it.', [rg]);
+      setStep(12, 'Drag the rag up and down the dipstick to wipe it, or hold the wipe button below.', [rg].concat(actBtns()));
       say('', 'First pull.', 'Oil is smeared all over it, so you can’t read it yet. Wipe it clean first.');
-      draggable(rag, function () { last = null; return false; }, function (it) {
+      draggable(rag, function () { last = null; return false; }, ragMove, function () { say('', 'Hold the wipe button below the picture.', 'Press and hold <b>Hold to wipe</b> to wipe the rag up and down the dipstick.'); });
+      var ragT = 0;
+      holdBtn('🧽 Hold to wipe', function () { last = null; }, function (dt) {
+        if (wiped >= 600) return false;
+        ragT += dt * 3; rag.x = BX + BW / 2; rag.y = (Y + 360 * k + 40) + (TIP - Y - 360 * k - 40) * (0.5 - 0.5 * Math.cos(ragT)); rag.draw(); ragMove(rag);
+      }, function () { last = null; if (wiped < 600) rag.home(); });
+      nextOn([rg].concat(actBtns()));
+      function ragMove(it) {
         if (wiped >= 600) return;
         var onStick = Math.abs(it.x - (BX + BW / 2)) < 110 && it.y > Y + 360 * k && it.y < TIP + 60;
         if (onStick && last) wiped += Math.hypot(it.x - last[0], it.y - last[1]);
@@ -1068,7 +1143,7 @@
           buttons([['📏 Push it all the way in, then pull it out again', reading, true]]);
           btnStep(12, 'Tap Push it all the way in below the picture.');
         }
-      });
+      }
     }
 
     /* ---------- 13: reset oil life ---------- */
@@ -1148,9 +1223,9 @@
       var jt = lbl(jg, -22, 45, 'USED OIL', 'oc-small'); jt.setAttribute('style', 'font-size:18px');
       img(jg, 'filter-used', 60, -10, 78, 96);
       var J = item(jg, 760, 260);
-      setStep(14, 'Drag the old oil and filter where they belong.', [jg]);
+      setStep(14, 'Drag (or tap) the old oil and filter, then where they belong.', [jg]);
       say('', 'Last step.', 'The old oil is sealed in a jug, and the old filter is in a bag. Where do they go?');
-      lbl(o, 800, 420, 'Drag the old oil and filter', 'oc-lbl');
+      lbl(o, 800, 420, 'Drag or tap the old oil and filter', 'oc-lbl');
       draggable(J, function (it) {
         var dT = dist(it.x, it.y, T), dD = dist(it.x, it.y, D), dR = dist(it.x, it.y, R);
         var m = Math.min(dT, dD, dR); if (m > 230) return false;

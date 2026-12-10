@@ -11,6 +11,8 @@ CC.simList.push({ id: 'torque', unit: 'tools', icon: '🔩', title: 'Torque wren
 
 (function () {
   var CSS =
+    '.sim .torque-sel{filter:drop-shadow(0 0 0 #ffcf33) drop-shadow(0 0 6px #ffcf33) drop-shadow(0 0 3px #ffcf33)}.sim .torque-sel image{transform:translateY(-8px)}' +
+    '.torque-set{min-width:64px;min-height:52px;font-size:22px!important;font-weight:900!important}' +
     '.sim .torque-tap{cursor:pointer}.sim .torque-grab{cursor:grab}.sim .torque-grab.drag{cursor:grabbing}.sim .torque-pull{cursor:pointer}' +
     '.sim .torque-lbl{font:800 26px system-ui,sans-serif;fill:#1f2933;pointer-events:none}' +
     '.sim .torque-sm{font:700 24px system-ui,sans-serif;fill:#3b4652;pointer-events:none}' +
@@ -38,9 +40,9 @@ CC.simList.push({ id: 'torque', unit: 'tools', icon: '🔩', title: 'Torque wren
     var SNUG = 30, RATE = 32, VMIN = 20, VMAX = 150;
     var STEPS = {
       prep: 'Get ready: tap the three right things to do first.',
-      socket: 'Find the right socket. Drag it onto a lug nut.',
+      socket: 'Find the right socket. Drag it onto a lug nut (or tap it, then the nut).',
       snug: 'Pass 1: snug the nuts. Tap them one at a time in a STAR pattern.',
-      set: 'Set the torque wrench: drag its handle up or down to turn it to the spec. Then lock it.',
+      set: 'Set the torque wrench: drag its handle up or down (or tap − and +) to turn it to the spec. Then lock it.',
       torque: 'Pass 2: tap a nut (star pattern), then press and HOLD the wrench handle until it clicks. Let go at the click!',
       quiz: 'Two last questions about the torque wrench.',
       done: 'Done!'
@@ -71,10 +73,11 @@ CC.simList.push({ id: 'torque', unit: 'tools', icon: '🔩', title: 'Torque wren
       if (p === 'prep') { bar('Tap the 3 right things to do, below the picture.'); return nextOn(btns); }
       if (p === 'socket') {
         if ($('torquenew')) { bar('Tap “Put on a new nut and try again”, below.'); return nextOn([$('torquenew')]); }
-        bar('Drag the socket that fits onto a lug nut.'); return nextOn(st.sock.map(function (o) { return o.g; }));
+        if (st.sel) { bar('Now tap the lug nut it goes on. (Tap the socket again to put it back.)'); return nextOn([st.sel.g].concat(st.nutG)); }
+        bar('Drag (or tap) the socket that fits, then a lug nut.'); return nextOn(st.sock.map(function (o) { return o.g; }));
       }
       if (p === 'snug') { bar(st.seq.length ? 'Tap the next nut in a STAR pattern: skip one.' : 'Snug pass: tap any lug nut to start.'); return nextOn(open('snug')); }
-      if (p === 'set') { bar('Drag the wrench handle to the spec, then tap LOCK.'); return nextOn([st.wr, st.lockBtn, $('torquelock')]); }
+      if (p === 'set') { bar('Drag the wrench handle to the spec (or tap − and +), then tap LOCK.'); return nextOn([st.wr, st.lockBtn, $('torquelock')]); }
       if (p === 'torque') {
         if ($('torqueredo')) { bar('Tap “Loosen it and torque it again”, below.'); return nextOn([$('torqueredo')]); }
         if (st.pulling) { bar('Keep holding… let go at the CLICK!'); return nextOn([st.wr]); }
@@ -189,7 +192,15 @@ CC.simList.push({ id: 'torque', unit: 'tools', icon: '🔩', title: 'Torque wren
       nutLooks(); hints();
       act.innerHTML = '';
       if (p === 'prep') prepPanel();
-      if (p === 'set') { act.innerHTML = '<button class="btn primary" id="torquelock">🔒 Lock the setting</button>'; document.getElementById('torquelock').onclick = lockIt; }
+      if (p === 'set') {
+        act.innerHTML = [['-5', '− 5', 'Turn the setting down 5'], ['-1', '− 1', 'Turn the setting down 1'], ['1', '+ 1', 'Turn the setting up 1'], ['5', '+ 5', 'Turn the setting up 5']].map(function (b) {
+          return '<button class="btn torque-set" type="button" data-d="' + b[0] + '" aria-label="' + b[2] + '">' + b[1] + '</button>';
+        }).join('') + '<button class="btn primary" id="torquelock">🔒 Lock the setting</button>';
+        document.getElementById('torquelock').onclick = lockIt;
+        [].forEach.call(act.querySelectorAll('.torque-set'), function (b) {
+          b.onclick = function () { if (st.busy || st.phase !== 'set') return; F.audio(); var v = clamp(st.setting + Number(b.getAttribute('data-d')), VMIN, VMAX); if (v !== st.setting) { st.setting = v; if (v % 5 === 0) sfx.click(); else F.tone(900, 0.02, 0.05, 'square'); drawZoom(); } };
+        });
+      }
     }
     function hints() {
       var h = null, p = st.phase;
@@ -209,23 +220,37 @@ CC.simList.push({ id: 'torque', unit: 'tools', icon: '🔩', title: 'Torque wren
     }
 
     /* ---------- sockets ---------- */
+    /* tap a socket to pick it up, then tap a nut (same as dragging it there) */
+    function unsel() { if (st.sel) st.sel.g.classList.remove('torque-sel'); st.sel = null; }
+    function selSock(o) {
+      if (st.sel === o) { unsel(); fb.innerHTML = ''; return guide(); }
+      unsel(); st.sel = o; o.g.classList.add('torque-sel');
+      say('<b>' + ui.esc(o.s.lbl) + ' socket picked up.</b> Now tap the lug nut it goes on.', '');
+      guide();
+    }
     function sockDrag(o) {
-      var grab = null;
+      var grab = null, p0 = null, moved = 0;
       o.g.addEventListener('pointerdown', function (ev) {
         if (st.busy) return;
         if (st.phase === 'prep') return say('Finish getting ready first: tap the three right things below.', 'bad');
         if (st.phase !== 'socket') return;
-        ev.preventDefault(); F.audio(); var p = toSvg(ev); grab = [p.x - o.x, p.y - o.y];
+        ev.preventDefault(); F.audio(); var p = toSvg(ev); grab = [p.x - o.x, p.y - o.y]; p0 = [o.x, o.y]; moved = 0;
         svg.appendChild(o.g); o.g.setPointerCapture(ev.pointerId); o.g.classList.add('drag');
       });
-      o.g.addEventListener('pointermove', function (ev) { if (!grab) return; var p = toSvg(ev); place(o, p.x - grab[0], p.y - grab[1]); });
-      function up() {
+      o.g.addEventListener('pointermove', function (ev) { if (!grab) return; var p = toSvg(ev); place(o, p.x - grab[0], p.y - grab[1]); moved = Math.max(moved, Math.hypot(o.x - p0[0], o.y - p0[1])); });
+      function up(ev) {
         if (!grab) return; grab = null; o.g.classList.remove('drag');
+        if (moved < 10) { place(o, p0[0], p0[1]); if (ev.type === 'pointerup') selSock(o); return; }
+        unsel();
         var best = -1, bd = 70; LUG.forEach(function (p, i) { var d = Math.hypot(p[0] - o.x, p[1] - o.y); if (d < bd) { bd = d; best = i; } });
         if (best < 0) return goHome(o);
         tryFit(o, best);
       }
       o.g.addEventListener('pointerup', up); o.g.addEventListener('pointercancel', up);
+      o.g.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && st.sel) { e.preventDefault(); unsel(); fb.innerHTML = ''; return guide(); }
+        if ((e.key === 'Enter' || e.key === ' ') && !st.busy && st.phase === 'socket') { e.preventDefault(); F.audio(); selSock(o); }
+      });
     }
     function goHome(o) { var f = [o.x, o.y]; animate(300, function (k) { var e = 1 - Math.pow(1 - k, 3); place(o, f[0] + (o.home[0] - f[0]) * e, f[1] + (o.home[1] - f[1]) * e); }); }
     function tryFit(o, i) {
@@ -281,7 +306,7 @@ CC.simList.push({ id: 'torque', unit: 'tools', icon: '🔩', title: 'Torque wren
     function tapNut(i) {
       if (st.busy) return;
       F.audio();
-      if (st.phase === 'socket') return say('Drag a socket from the tray onto a nut.', '');
+      if (st.phase === 'socket') { if (st.sel) { var o = st.sel; unsel(); return tryFit(o, i); } return say('Drag a socket from the tray onto a nut (or tap a socket, then a nut).', ''); }
       if (st.phase === 'snug') return snugNut(i);
       if (st.phase === 'torque') return pickNut(i);
     }

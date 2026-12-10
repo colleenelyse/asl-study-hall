@@ -14,6 +14,7 @@
   CC.simList.push({ id: 'fluids', unit: 'oil', icon: '🧴', title: 'Fill the fluids', sub: 'Match each bottle to the right cap. Fill to the line, not over.' });
 
   var CSS = '.fl-grab{cursor:grab}.sim.dragging .fl-grab{cursor:grabbing}' +
+    '.fl-grab.sel{filter:drop-shadow(0 0 10px #ffe14d) drop-shadow(0 0 4px #ffe14d) drop-shadow(0 12px 8px rgba(0,0,0,.4))}.sim.fl-picking{cursor:pointer}.sim.fl-picking .fl-cap{opacity:.7}' +
     '.fl-lbl{font:900 21px system-ui,sans-serif;fill:#1b1e3a;pointer-events:none}' +
     '.fl-hint{font:700 28px system-ui,sans-serif;fill:#3a3f5c;pointer-events:none}' +
     '.fl-ptxt{font:800 30px system-ui,sans-serif;fill:#eef0fa;pointer-events:none}' +
@@ -131,7 +132,8 @@
     function jobStep() {
       var j = st.jobs[st.job];
       var extra = j === 'coolant' ? (st.hot ? ' You just drove home, and the engine is HOT.' : st.cooled ? ' The engine has cooled down now.' : ' The car has been parked for hours. The engine is cool.') : JOBNOTE[j];
-      setStep(JOB[j] + extra + ' Drag the right bottle to its cap.');
+      if (st.sel) { setStep('Now tap the cap where the ' + BOT[st.sel.id].short + ' goes.'); layer.wait.style.display = j === 'coolant' ? '' : 'none'; return nextOn([st.sel.g].concat(j === 'coolant' ? [layer.wait] : [])); }
+      setStep(JOB[j] + extra + ' Drag (or tap) the right bottle, then its cap.');
       layer.wait.style.display = j === 'coolant' ? '' : 'none';
       var els = Object.keys(bottles).map(function (k) { return bottles[k].g; });
       if (j === 'coolant') els.push(layer.wait, act.querySelector('#flwait'));
@@ -184,6 +186,23 @@
       (function f(now) { var k = Math.min(1, (now - t0) / 380), e = 1 - Math.pow(1 - k, 3); placeB(bo, fx + (bo.hx - fx) * e, fy + (bo.hy - fy) * e, fr * (1 - e), fs + (1 - fs) * e); if (k < 1) requestAnimationFrame(f); })(t0);
     }
     function nearCap(x, y) { var best = null, bd = 175; Object.keys(CAPS).forEach(function (k) { var d = Math.hypot(CAPS[k].x - x, CAPS[k].y - y); if (d < bd) { bd = d; best = k; } }); return best; }
+    /* tap a bottle, then tap a cap (for students who can't drag) */
+    function unsel(home) { var b = st.sel; if (!b) return; b.g.classList.remove('sel'); st.sel = null; svg.classList.remove('fl-picking'); if (home) goHome(b, true); }
+    function pick(bo) {
+      if (st.sel === bo) { unsel(true); fb.innerHTML = ''; return jobStep(); }
+      unsel(true); st.sel = bo; bo.g.classList.add('sel'); svg.classList.add('fl-picking');
+      layer.bottles.appendChild(bo.g); placeB(bo, bo.hx, bo.hy - 24, -8, 1.04);
+      say('<b>' + BOT[bo.id].name + '</b> picked up. Now tap the cap where it goes.', '');
+      jobStep();
+    }
+    svg.addEventListener('click', function (ev) {
+      if (!st.sel || st.phase !== 'pick' || st.busy) return;
+      for (var el = ev.target; el && el !== svg; el = el.parentNode) if (el.classList && (el.classList.contains('fl-grab') || el.classList.contains('fl-btn'))) return;
+      var p = toSvg(ev), n = nearCap(p.x, p.y);
+      if (!n) return;
+      var bo = st.sel; unsel(false); fb.innerHTML = ''; dropOn(bo, n);
+    });
+    box.addEventListener('keydown', function (e) { if (e.key === 'Escape' && st.sel && st.phase === 'pick') { unsel(true); fb.innerHTML = ''; jobStep(); } });
     function dragBottle(bo) {
       var grab = null;
       bo.g.addEventListener('pointerdown', function (ev) {
@@ -191,25 +210,31 @@
         if (st.phase === 'pour' && st.docked === bo) { ev.preventDefault(); return startPour(ev); }
         if (st.phase !== 'pick') return;
         ev.preventDefault(); F.audio();
-        var p = toSvg(ev); grab = [p.x - bo.x, p.y - bo.y];
+        var p = toSvg(ev); grab = [p.x - bo.x, p.y - bo.y]; grab.p0 = [p.x, p.y]; grab.moved = false;
         layer.bottles.appendChild(bo.g);
         try { bo.g.setPointerCapture(ev.pointerId); } catch (e) {}
-        svg.classList.add('dragging');
-        placeB(bo, bo.x, bo.y, -8, 1.04);
+        if (st.sel !== bo) placeB(bo, bo.x, bo.y, -8, 1.04);
       });
       bo.g.addEventListener('pointermove', function (ev) {
-        if (!grab) return; var p = toSvg(ev); placeB(bo, p.x - grab[0], p.y - grab[1], -8, 1.04);
+        if (!grab) return; var p = toSvg(ev);
+        if (!grab.moved) {
+          if (Math.hypot(p.x - grab.p0[0], p.y - grab.p0[1]) < 8) return;
+          grab.moved = true; svg.classList.add('dragging');
+          if (st.sel === bo) { bo.g.classList.remove('sel'); st.sel = null; svg.classList.remove('fl-picking'); } else unsel(true);
+        }
+        placeB(bo, p.x - grab[0], p.y - grab[1], -8, 1.04);
         var n = nearCap(p.x, p.y - 120); Object.keys(rings).forEach(function (k) { rings[k].classList.toggle('near', k === n); });
       });
       function up(ev) {
-        if (!grab) return; grab = null; svg.classList.remove('dragging');
+        if (!grab) return; var g0 = grab; grab = null; svg.classList.remove('dragging');
         Object.keys(rings).forEach(function (k) { rings[k].classList.remove('near'); });
+        if (!g0.moved) return pick(bo);
         var p = toSvg(ev), n = nearCap(p.x, p.y - 120);
         if (!n) return goHome(bo, true);
         dropOn(bo, n);
       }
       bo.g.addEventListener('pointerup', up); bo.g.addEventListener('pointercancel', up);
-      bo.g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (st.phase === 'pick' && !st.busy) say('Drag this bottle up to a cap with your mouse or finger.', ''); } });
+      bo.g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (st.phase === 'pick' && !st.busy) pick(bo); } });
     }
     /* tip the bottle over the open cap: it turns about its pivot until the pour origin sits above the opening */
     function dock(bo, cap, done) {
@@ -262,7 +287,7 @@
       mk('rect', { x: 0, y: 780, width: 1600, height: 8, fill: '#b9afa4' }, svg);
       mk('rect', { x: 20, y: 1112, width: 1560, height: 26, rx: 6, fill: '#8b6a4c' }, svg);
       mk('rect', { x: 20, y: 1138, width: 1560, height: 14, fill: '#6d523a' }, svg);
-      t(800, 822, 'SHELF: drag a bottle up to the right cap', 'fl-hint', svg);
+      t(800, 822, 'SHELF: drag (or tap) a bottle, then the right cap', 'fl-hint', svg);
       layer.caps = mk('g', {}, svg);
       layer.stream = mk('g', {}, svg);
       layer.bottles = mk('g', {}, svg);
@@ -297,7 +322,7 @@
     }
     function startJob() {
       var j = st.jobs[st.job];
-      st.phase = 'pick'; st.docked = null; st.level = rnd(0.1, 0.24); st.pourMiss = 0; st.cooled = false;
+      st.phase = 'pick'; st.docked = null; st.sel = null; svg.classList.remove('fl-picking'); st.level = rnd(0.1, 0.24); st.pourMiss = 0; st.cooled = false;
       layer.panel.innerHTML = ''; layer.stream.innerHTML = ''; layer.open.innerHTML = '';
       if (j === 'coolant') setTemp(Math.random() < 0.6); else if (st.hot) setTemp(false);
       act.innerHTML = '<button class="btn" id="flwait">⏳ Wait for the engine to cool</button>';

@@ -135,8 +135,8 @@
       var c = st.cur, opts = [].slice.call(act.querySelectorAll('.lk-opt:not([disabled])'));
       if (st.phase === 'inspect' || st.phase === 'id') {
         if (!c.clues.where) { setStep('Tap the puddle under the car.'); return nextOn([L.puddle]); }
-        if (!c.clues.color) { setStep('Drag the white paper towel onto the puddle.'); return nextOn([L.towel]); }
-        if (!c.clues.feel) { setStep('Drag the glove onto the puddle.'); return nextOn([L.glove]); }
+        if (!c.clues.color) { setStep('Drag (or tap) the white paper towel onto the puddle.'); return nextOn([L.towel]); }
+        if (!c.clues.feel) { setStep('Drag (or tap) the glove onto the puddle.'); return nextOn([L.glove]); }
         if (!c.clues.smell) { setStep('Tap WAFT to smell it from a step back.'); return nextOn([L.sniff]); }
         setStep('What is leaking? Pick an answer below the clues.'); return nextOn(opts);
       }
@@ -190,7 +190,7 @@
       mk('rect', { x: 1060, y: 0, width: 540, height: 1000, fill: '#e9e5e4' }, svg);
       mk('rect', { x: 1060, y: 0, width: 6, height: 1000, fill: '#c9c3bd' }, svg);
       t(1330, 70, 'TOOLS', 'lk-sm', svg, { 'font-size': 30 });
-      t(1330, 108, 'drag them onto the puddle', 'lk-sm', svg, { 'font-size': 22 });
+      t(1330, 108, 'drag or tap them', 'lk-sm', svg, { 'font-size': 22 });
       L.tools = mk('g', {}, svg);
       L.fx = mk('g', {}, svg);
       makeTowel(); makeGlove(); makeSniff();
@@ -209,19 +209,21 @@
 
     /* ---------- tools ---------- */
     function tool(g, hx, hy, onDrop) {
-      var pos = { x: hx, y: hy }, grab = null;
+      var pos = { x: hx, y: hy }, grab = null, start = null;
       function place(x, y) { pos.x = x; pos.y = y; g.setAttribute('transform', 'translate(' + x + ',' + y + ')'); }
       place(hx, hy);
       g.addEventListener('pointerdown', function (ev) {
         if ((st.phase !== 'inspect' && st.phase !== 'id') || st.busy) return;
         ev.preventDefault(); F.audio();
-        var p = toSvg(ev); grab = [p.x - pos.x, p.y - pos.y];
+        var p = toSvg(ev); grab = [p.x - pos.x, p.y - pos.y]; start = [pos.x, pos.y];
         try { g.setPointerCapture(ev.pointerId); } catch (e) {}
         L.tools.appendChild(g); svg.classList.add('dragging');
       });
       g.addEventListener('pointermove', function (ev) { if (!grab) return; var p = toSvg(ev); place(p.x - grab[0], p.y - grab[1]); });
       function up(ev) {
         if (!grab) return; grab = null; svg.classList.remove('dragging');
+        /* a tap (no real movement) uses the tool on the puddle, the same as Enter */
+        if (start && Math.hypot(pos.x - start[0], pos.y - start[1]) < 12) return onDrop(place);
         var c = st.cur, near = c && Math.hypot(pos.x - c.x, pos.y - c.y) < c.r * 1.3 + 70;
         if (near) onDrop(place); else { place(hx, hy); if (pos.x < 1060) say('Not on the puddle. Drop it right on the wet spot.', ''); }
       }

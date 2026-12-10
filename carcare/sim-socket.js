@@ -28,7 +28,7 @@
       '.socket-pop{font:900 60px system-ui,sans-serif;fill:#ffe14d;stroke:#7a1400;stroke-width:8px;paint-order:stroke;pointer-events:none}' +
       '.socket-pop.good{fill:#7dffa8;stroke:#0d4a22}' +
       '.socket-tool{cursor:grab;filter:drop-shadow(4px 8px 5px rgba(0,0,0,.35))}.socket-tool.drag{cursor:grabbing}' +
-      '.socket-turn{cursor:grab}' +
+      '.socket-turn{cursor:grab}.socket-tbtn{cursor:pointer}.socket-tbtn:hover rect{filter:brightness(1.08)}' +
       '.socket-arrow{fill:none;stroke:#ffcf33;stroke-width:8;stroke-dasharray:16 12;animation:socketdash 1s linear infinite}@keyframes socketdash{to{stroke-dashoffset:-56}}' +
       '@media (prefers-reduced-motion:reduce){.socket-arrow{animation:none}}';
     document.head.appendChild(s);
@@ -86,7 +86,7 @@
     function sizeStep() {
       var R = st.rounds[st.r];
       var tip = { plain: '', stud: ' (The nut is on a long stud.)', well: ' (It is down in a deep hole.)', tight: ' (It is rusty and very tight.)' }[R.type];
-      setStep('Drag the socket that fits onto the bolt.' + tip);
+      setStep('Drag (or tap) the socket that fits onto the bolt.' + tip);
       nextOn(st.rail.querySelectorAll('.socket-item'));
     }
     function showStats() { stats.innerHTML = '<span>Bolt ' + Math.min(st.r + 1, rounds) + ' of ' + rounds + '</span><span>Mistakes: ' + st.mistakes + '</span>'; }
@@ -253,12 +253,14 @@
       it.addEventListener('pointerdown', function (ev) {
         if (st.phase !== 'size' || st.busy) return;
         ev.preventDefault(); F.audio();
-        var p = toSvg(ev); ghost = sockTop(st.fx, s, p.x, p.y, 0.86);
+        var p = toSvg(ev); ghost = sockTop(st.fx, s, p.x, p.y, 0.86); ghost.sx = p.x; ghost.sy = p.y;
         it.setPointerCapture(ev.pointerId); svg.classList.add('dragging');
       });
       it.addEventListener('pointermove', function (ev) { if (!ghost) return; var p = toSvg(ev); ghost.setAttribute('transform', 'translate(' + p.x + ',' + p.y + ')'); ghost.lastX = p.x; ghost.lastY = p.y; });
       function up() {
-        if (!ghost) return; var gx = ghost.lastX, gy = ghost.lastY; ghost.remove(); ghost = null; svg.classList.remove('dragging');
+        if (!ghost) return; var gx = ghost.lastX, gy = ghost.lastY, tap = gx === undefined || Math.hypot(gx - ghost.sx, gy - ghost.sy) < 12; ghost.remove(); ghost = null; svg.classList.remove('dragging');
+        /* a tap (no real movement) tries this socket, the same as Enter */
+        if (tap) return judgeSize(s);
         if (gx !== undefined && Math.hypot(gx - B.x, gy - B.y) < 150) judgeSize(s);
       }
       it.addEventListener('pointerup', up); it.addEventListener('pointercancel', up);
@@ -314,7 +316,7 @@
       if (R.type === 'stud' && !s.deep) {
         st.mistakes++; showStats(); log('Shallow socket on a nut on a long stud');
         gh.remove(); sideBump(s);
-        setStep('Tap Deep above the picture, then drag the socket again.');
+        setStep('Tap Deep above the picture, then drag (or tap) the socket again.');
         nextOn([box.querySelector('.socket-depth button[data-v="1"]')]);
         return say('<b>✗ Right size, but it can’t reach the nut.</b> The stud sticks up through the nut, so a shallow socket hits the end of the stud and never reaches the nut. <div class="rightans">Switch to <b>Deep</b> above the picture and drag the ' + sname(s) + ' socket again.</div>',
           'Right size, but it can’t reach the nut. The stud sticks up, so a shallow socket hits the end of the stud. Switch to deep and try again.', 'bad');
@@ -372,7 +374,7 @@
       st.phase = 'drive'; measureBtn.disabled = true;
       var R = st.rounds[st.r], g = st.rail; g.innerHTML = '';
       mk('rect', { x: 20, y: 620, width: 1560, height: 365, rx: 18, fill: '#2b3040' }, g);
-      mk('text', { x: 44, y: 662, class: 'socket-tag' }, g).textContent = 'HANDLES: drag one onto the socket';
+      mk('text', { x: 44, y: 662, class: 'socket-tag' }, g).textContent = 'HANDLES: drag (or tap) one onto the socket';
       Object.keys(TOOLS).forEach(function (k) {
         if (k === 'extension' && st.ext) return;
         var T = TOOLS[k], it = mk('g', { class: 'socket-tool', tabindex: 0, role: 'button', 'aria-label': k === 'ratchet' ? 'Ratchet' : 'Extension' }, g);
@@ -382,8 +384,8 @@
         dragTool(it, k);
         it.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dropTool(k, it); } });
       });
-      if (st.ext) setStep('Drag the ratchet onto the extension.');
-      else setStep(R.type === 'well' ? 'Deep hole: drag the handle parts on, in the right order.' : 'Drag the ratchet onto the socket.');
+      if (st.ext) setStep('Drag (or tap) the ratchet onto the extension.');
+      else setStep(R.type === 'well' ? 'Deep hole: drag (or tap) the handle parts on, in the right order.' : 'Drag (or tap) the ratchet onto the socket.');
       nextOn(st.rail.querySelectorAll('.socket-tool'));
     }
     function dragTool(it, k) {
@@ -397,6 +399,8 @@
       it.addEventListener('pointermove', function (ev) { if (!grab) return; var p = toSvg(ev); pos = [p.x - grab[0], p.y - grab[1]]; it.setAttribute('transform', 'translate(' + pos[0] + ',' + pos[1] + ')'); });
       function up() {
         if (!grab) return; grab = null; it.classList.remove('drag'); st.topStack.classList.remove('cc-next');
+        /* a tap (no real movement) puts this handle on, the same as Enter */
+        if (Math.hypot(pos[0] - T.home[0], pos[1] - T.home[1]) < 12) return dropTool(k, it);
         var headX = pos[0] - (k === 'ratchet' ? T.w * 0.4 : T.w * 0.42);
         var onTop = Math.hypot(headX - B.x, pos[1] - B.y) < 200 || Math.hypot(pos[0] - B.x, pos[1] - B.y) < 220;
         var onSide = pos[0] > SV.x && pos[1] < 600;
@@ -410,7 +414,7 @@
         st.ext = true; sfx.clip(); drawSideStack(); it.remove();
         var e = mk('circle', { cx: B.x, cy: B.y, r: 30, fill: 'url(#socketring)', stroke: '#4b515d', 'stroke-width': 3 }, st.topStack);
         mk('rect', { x: B.x - 9, y: B.y - 9, width: 18, height: 18, fill: '#4b515d' }, st.topStack);
-        setStep('Drag the ratchet onto the extension.'); nextOn(st.rail.querySelectorAll('.socket-tool'));
+        setStep('Drag (or tap) the ratchet onto the extension.'); nextOn(st.rail.querySelectorAll('.socket-tool'));
         if (R.type === 'well') return say('<b>✓ Extension on.</b> It goes between the socket and the ratchet, so the ratchet can reach. <div class="rightans">Now the ratchet.</div>', 'Extension on. It goes between the socket and the ratchet. Now the ratchet.', 'good');
         return say('You didn’t need an extension here (the bolt isn’t deep), but it works. <div class="rightans">Now the ratchet.</div>', 'You didn’t need an extension here, but it works. Now the ratchet.', '');
       }
@@ -434,7 +438,7 @@
       st.phase = 'turn';
       var g = st.rail; g.innerHTML = '';
       mk('rect', { x: 20, y: 620, width: 1560, height: 365, rx: 18, fill: '#2b3040' }, g);
-      mk('text', { x: 800, y: 760, 'text-anchor': 'middle', class: 'socket-tag', style: 'font-size:38px' }, g).textContent = 'Drag the ratchet handle around the bolt.';
+      mk('text', { x: 800, y: 760, 'text-anchor': 'middle', class: 'socket-tag', style: 'font-size:38px' }, g).textContent = 'Drag the ratchet handle around the bolt (or tap ↺ ↻).';
       mk('text', { x: 800, y: 830, 'text-anchor': 'middle', class: 'socket-tag', style: 'font-size:30px;fill:#ffe14d' }, g).textContent = 'Righty tighty, lefty loosey.';
       var T = TOOLS.ratchet;
       st.wrench = mk('g', { class: 'socket-turn' }, st.top);
@@ -445,7 +449,7 @@
       setRot(0);
       say('<b>Loosen it:</b> drag the red handle <b>counter-clockwise</b> (up and to the left). <div class="rightans">Pull the handle; don’t push. If it slips, your knuckles move away from sharp parts.</div>',
         'Loosen it: drag the red handle counter-clockwise, up and to the left. Pull the handle, don’t push.', '');
-      setStep('Drag the red handle counter-clockwise (up and left).');
+      setStep('Drag the red handle counter-clockwise (up and left), or tap ↺.');
       nextOn([st.wrench]);
       var last = null;
       st.wrench.addEventListener('pointerdown', function (ev) { if (st.phase !== 'turn' || st.busy) return; ev.preventDefault(); F.audio(); st.wrench.setPointerCapture(ev.pointerId); var p = toSvg(ev); last = Math.atan2(p.y - B.y, p.x - B.x); });
@@ -459,6 +463,16 @@
       st.wrench.setAttribute('tabindex', 0); st.wrench.setAttribute('role', 'slider'); st.wrench.setAttribute('aria-label', 'Ratchet handle. Left arrow turns counter-clockwise, right arrow turns clockwise.');
       st.wrench.addEventListener('keydown', function (e) { if (st.phase !== 'turn' || st.busy) return; if (e.key === 'ArrowLeft') { e.preventDefault(); turn(-15); } else if (e.key === 'ArrowRight') { e.preventDefault(); turn(15); } });
       st.wrench.addEventListener('pointerup', up); st.wrench.addEventListener('pointercancel', up);
+      /* turn buttons, for students who can't drag in a circle */
+      [[-15, '↺', 'Turn counter-clockwise', 600], [15, '↻', 'Turn clockwise', 1000]].forEach(function (b) {
+        var bt = mk('g', { class: 'socket-tbtn', tabindex: 0, role: 'button', 'aria-label': b[2] }, g);
+        mk('rect', { x: b[3] - 110, y: 862, width: 220, height: 100, rx: 50, fill: '#ffcf33', stroke: '#7a5a00', 'stroke-width': 4 }, bt);
+        mk('text', { x: b[3], y: 932, 'text-anchor': 'middle', style: 'font:900 64px system-ui,sans-serif;fill:#1c2030;pointer-events:none' }, bt).textContent = b[1];
+        function go() { if (st.phase !== 'turn' || st.busy) return; F.audio(); turn(b[0]); }
+        bt.addEventListener('click', go);
+        bt.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+      });
+      nextOn([st.wrench, g.querySelector('.socket-tbtn')]);
     }
     function setRot(a) { st.wrench.setAttribute('transform', 'rotate(' + a.toFixed(1) + ' ' + B.x + ' ' + B.y + ')'); }
     function turn(d) {
@@ -468,7 +482,7 @@
         if (st.angle > 25 && !st.wrongDir) {
           st.wrongDir = true; st.mistakes++; showStats(); log('Turned the wrong way (tightened)');
           F.tone(220, 0.12, 0.2, 'square');
-          setStep('Wrong way! Drag it the other way: up and left.');
+          setStep('Wrong way! Drag it the other way: up and left (or tap ↺).');
           say('<b>✗ That way tightens it.</b> Clockwise = tighter. <div class="rightans">Righty tighty, lefty loosey: turn it <b>counter-clockwise</b> to loosen.</div>',
             'That way tightens it. Righty tighty, lefty loosey. Turn it counter-clockwise to loosen.', 'bad');
         }
@@ -495,7 +509,7 @@
       roundBolt(function () {
         st.seated = null; st.ext = false; st.ratchet = false; drawSideStack();
         st.phase = 'size'; st.busy = false; measureBtn.disabled = false; drawRail(); setOpt('pts', 6); drawRail();
-        setStep('Drag the same size 6-point socket onto the bolt.');
+        setStep('Drag (or tap) the same size 6-point socket onto the bolt.');
         nextOn(st.rail.querySelectorAll('.socket-item'));
       });
       pop(B.x, B.y - 230, 'SLIPPED!');

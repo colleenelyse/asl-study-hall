@@ -20,7 +20,8 @@
     '.co-cap{font:800 25px system-ui,sans-serif;fill:#f1f3ff}' +
     '.co-ptr{font:900 32px system-ui,sans-serif;fill:#ffe14d;stroke:#111;stroke-width:7px;paint-order:stroke;pointer-events:none}' +
     '.co-grab{cursor:grab}.sim.dragging .co-grab{cursor:grabbing}' +
-    '.co-tap{cursor:pointer}' +
+    '.co-tap{cursor:pointer}.co-grab.sel{filter:drop-shadow(0 0 10px #ffe14d) drop-shadow(0 0 4px #ffe14d) drop-shadow(0 10px 8px rgba(0,0,0,.45))}.sim.co-picking{cursor:pointer}' +
+    '.co-sbtn{cursor:pointer}.co-sbtn rect{fill:#ffcf33;stroke:#7a5a00;stroke-width:4}.co-sbtn text{font:900 30px system-ui,sans-serif;fill:#1b1203;pointer-events:none}' +
     '.co-stream{stroke-dasharray:14 8;animation:costream .35s linear infinite}@keyframes costream{to{stroke-dashoffset:-22}}' +
     '.co-pour{touch-action:none;user-select:none;-webkit-user-select:none}.co-pour.on{background:#d29a2a;border-color:#d29a2a;color:#1b1203}' +
     '.co-qbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.co-q{font-weight:800;margin:6px 0 2px;font-size:18px}' +
@@ -56,7 +57,7 @@
       steer: '<b>✗ That’s the power steering fluid reservoir.</b> This fluid makes the steering wheel easy to turn. Oil doesn’t go here: the wrong fluid can wreck the steering pump.' + RIGHT_CAP,
       washer: '<b>✗ That’s the windshield washer fluid tank</b> (the blue cap with the windshield symbol). It holds the spray that cleans your windshield. Oil would smear the glass and clog the nozzles.' + RIGHT_CAP
     };
-    var RIGHT_BOTTLE = '<div class="rightans">Use the <b>motor oil</b> bottle (the type in the owner’s manual, like 5W-30). Drag it to the open oil filler.</div>';
+    var RIGHT_BOTTLE = '<div class="rightans">Use the <b>motor oil</b> bottle (the type in the owner’s manual, like 5W-30). Drag (or tap) it, then the open oil filler.</div>';
     var FLUIDS = {
       oil: { name: 'Motor oil', color: '#c98a1c', neck: 126, nx: 0 },
       coolant: { name: 'Coolant', color: '#3fc46a', neck: 128, nx: 0, word: 'SLUDGE!',
@@ -93,18 +94,18 @@
     ];
     var STEP = {
       setup: 'Tap the right answer below the picture.',
-      pull1: 'Drag the yellow dipstick up and out of its tube.',
-      wipe: 'Drag the rag along the dipstick to wipe it clean.',
-      insert1: 'Drag the dipstick back into its tube.',
+      pull1: 'Drag the yellow dipstick up and out of its tube (or tap Pull out).',
+      wipe: 'Drag the rag along the dipstick to wipe it clean (or tap Wipe).',
+      insert1: 'Drag (or tap) the dipstick, then its tube.',
       push1: 'Push the dipstick all the way down.',
       pull2: 'Pull the dipstick out again.',
       readLevel: 'Read the oil line. Tap your answer below.',
       readCond: 'Look at the oil’s color. Tap your answer below.',
       open: 'Tap the oil fill cap to open it.',
-      add: 'Drag the right bottle to the open oil filler.',
+      add: 'Drag (or tap) the right bottle, then the open oil filler.',
       pour: 'Press and hold HOLD TO POUR (or hold the bottle). Stop between ADD and FULL.',
       cap: 'Tap the oil cap to screw it back on.',
-      insert2: 'Drag the dipstick back into its tube.',
+      insert2: 'Drag (or tap) the dipstick, then its tube.',
       push2: 'Push the dipstick all the way down.',
       done: 'Done! Read your results below.'
     };
@@ -118,18 +119,74 @@
     var stepEl = box.querySelector('#costep'), fb = box.querySelector('#cofb'), act = box.querySelector('#coact'), stats = box.querySelector('#costats');
 
     function toSvg(ev) { var p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
+    /* h.tap(p): a press that didn't move (for students who can't drag); return false to run h.up instead */
     function draggable(el, h) {
-      var on = false;
+      var on = false, p0 = null, moved = false;
       el.addEventListener('pointerdown', function (ev) {
         if (st.busy) return;
         var p = toSvg(ev); if (h.down(p) === false) return;
-        ev.preventDefault(); F.audio(); on = true;
+        ev.preventDefault(); F.audio(); on = true; p0 = p; moved = false;
         try { el.setPointerCapture(ev.pointerId); } catch (e) {}
-        svg.classList.add('dragging');
       });
-      el.addEventListener('pointermove', function (ev) { if (on && h.move) h.move(toSvg(ev)); });
-      function up(ev) { if (!on) return; on = false; svg.classList.remove('dragging'); if (h.up) h.up(toSvg(ev)); }
+      el.addEventListener('pointermove', function (ev) {
+        if (!on) return; var p = toSvg(ev);
+        if (!moved) { if (Math.hypot(p.x - p0.x, p.y - p0.y) < 8) return; moved = true; svg.classList.add('dragging'); if (st.sel) unsel(); }
+        if (h.move) h.move(p);
+      });
+      function up(ev) {
+        if (!on) return; on = false; svg.classList.remove('dragging');
+        var p = toSvg(ev);
+        if (!moved && h.tap && h.tap(p) !== false) return;
+        if (h.up) h.up(p);
+      }
       el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+    }
+    /* tap a thing, then tap where it goes. drop(p) returns true when p is a place it can go. */
+    function unsel() { if (st.sel) st.sel.el.classList.remove('sel'); st.sel = null; svg.classList.remove('co-picking'); }
+    function pick(el, msg, drop, back) {
+      if (st.sel && st.sel.el === el) { unsel(); fb.innerHTML = ''; if (back) back(); return; }
+      unsel(); st.sel = { el: el, drop: drop, back: back }; el.classList.add('sel'); svg.classList.add('co-picking');
+      say(msg, ''); setStep(msg);
+    }
+    svg.addEventListener('click', function (ev) {
+      if (!st.sel) return;
+      if (st.busy) return unsel();
+      for (var e = ev.target; e && e !== svg; e = e.parentNode) if (e === st.sel.el) return;
+      if (st.sel.drop(toSvg(ev))) ev.stopPropagation();
+    }, true);
+    box.addEventListener('keydown', function (e) { if (e.key === 'Escape' && st.sel) { var k = st.sel; unsel(); fb.innerHTML = ''; if (k.back) k.back(); } });
+    /* a big button drawn in the picture */
+    function sBtn(parent, x, y, w, h, label, fn) {
+      var g = mk('g', { class: 'co-sbtn', role: 'button', tabindex: 0, 'aria-label': label.replace(/^\S+ /, ''), style: 'display:none' }, parent);
+      mk('rect', { x: x, y: y, width: w, height: h, rx: 18 }, g);
+      g.lbl = mk('text', { x: x + w / 2, y: y + h / 2 + 11, 'text-anchor': 'middle' }, g); g.lbl.textContent = label;
+      g.addEventListener('click', function (ev) { ev.stopPropagation(); if (!st.busy) { F.audio(); fn(); } });
+      g.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); if (!st.busy) fn(); } });
+      return g;
+    }
+    /* the dipstick moves a step at a time with the button (or a tap on the dipstick) */
+    function stickStep() {
+      if (st.busy) return;
+      var ph = st.phase;
+      if (ph === 'pull1' || ph === 'pull2') {
+        st.t = Math.min(T_OUT, st.t + 90); drawTubeStick(); F.noise(0.06, 0.06, 1500);
+        if (st.t >= T_OUT - 2) pulledOut();
+      } else if (ph === 'push1' || ph === 'push2') {
+        st.t = Math.max(T_IN, st.t - 90); drawTubeStick(); F.noise(0.06, 0.06, 1500);
+        if (st.t <= T_IN + 4) { st.t = T_IN; drawTubeStick(); seated(); }
+      }
+    }
+    /* wipe the whole stick in one go: the rag slides along it (same wipe as dragging the rag) */
+    function autoWipe() {
+      if (st.phase !== 'wipe' || st.busy) return;
+      st.busy = true; var x = 200;
+      (function step() {
+        if (st.phase !== 'wipe') { st.busy = false; return; }
+        placeRag(x, TY); wipeAt(x, TY); x += 45;
+        if (x <= 1290) return setTimeout(step, RM ? 5 : 35);
+        st.busy = false;
+        if (st.smears.every(function (s) { return s.gone; })) wiped(); else homeRag();
+      })();
     }
     function say(html, kind) { fb.innerHTML = '<div class="msg ' + (kind || '') + '">' + html + '</div>' + ui.sayBtn(strip(html), 'Read'); }
     function bad(html) { st.mistakes++; showStats(); say(html, 'bad'); }
@@ -142,8 +199,8 @@
       var again = box.querySelector('#coagain'), p = st.phase, t = [];
       if (again) t = [again];
       else if (p === 'setup' || p === 'readLevel' || p === 'readCond') t = [].slice.call(act.querySelectorAll('.co-qbtns button'));
-      else if (p === 'pull1' || p === 'pull2' || p === 'push1' || p === 'push2') t = [stickG];
-      else if (p === 'wipe') t = [rag];
+      else if (p === 'pull1' || p === 'pull2' || p === 'push1' || p === 'push2') t = [stickG, st.stickBtn];
+      else if (p === 'wipe') t = [rag, st.wipeBtn];
       else if (p === 'insert1' || p === 'insert2') t = [trayStick];
       else if (p === 'open') t = Object.keys(capHits).map(function (k) { return capHits[k]; });
       else if (p === 'add') t = bottles.map(function (b) { return b.g; });
@@ -183,6 +240,12 @@
       drawPointers(phase);
       svgPour.style.display = svgDone.style.display = phase === 'pour' ? '' : 'none';
       inset.style.display = (phase === 'readLevel' || phase === 'readCond') ? '' : 'none';
+      if (st.sel) unsel();
+      var pulling = phase === 'pull1' || phase === 'pull2', pushing = phase === 'push1' || phase === 'push2';
+      st.stickBtn.style.display = pulling || pushing ? '' : 'none';
+      st.stickBtn.lbl.textContent = pushing ? '▼ Push in' : '▲ Pull out';
+      st.stickBtn.setAttribute('aria-label', pushing ? 'Push the dipstick in' : 'Pull the dipstick out');
+      st.wipeBtn.style.display = phase === 'wipe' ? '' : 'none';
       refreshGlow();
     }
 
@@ -190,7 +253,7 @@
     function reset() {
       ui.stopTalk();
       var keep = st ? st.disasters : 0;
-      svg.innerHTML = ''; capHits = {}; bottles = [];
+      svg.innerHTML = ''; svg.classList.remove('co-picking'); capHits = {}; bottles = [];
       var defs = mk('defs', {}, svg);
       defs.innerHTML = '<radialGradient id="simfire"><stop offset="0" stop-color="#fffbe0"/><stop offset=".35" stop-color="#ffd23c"/><stop offset=".7" stop-color="#ff6a00"/><stop offset="1" stop-color="#ff2a00" stop-opacity="0"/></radialGradient>' +
         '<linearGradient id="coMetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef1f4"/><stop offset=".35" stop-color="#d3d7dd"/><stop offset=".7" stop-color="#a7adb6"/><stop offset="1" stop-color="#80868f"/></linearGradient>' +
@@ -256,6 +319,7 @@
           st.t = Math.max(T_IN, Math.min(T_OUT, st.drag0.t + proj - st.drag0.proj)); drawTubeStick();
           if ((st.phase === 'pull1' || st.phase === 'pull2') && st.t >= T_OUT - 2) pulledOut();
         },
+        tap: function () { stickStep(); },
         up: function () {
           if (st.phase === 'push1' || st.phase === 'push2') {
             if (st.t <= T_IN + 4) { st.t = T_IN; drawTubeStick(); seated(); }
@@ -283,16 +347,28 @@
           trayStick.style.opacity = 0.25; carry = mk('g', { style: 'pointer-events:none' }, svg); stickShape(carry, 250, st.phase === 'wipe' ? 120 : 0, true); moveCarry(p); mouthRing.style.display = '';
         },
         move: function (p) { moveCarry(p); mouthRing.classList.toggle('near', nearMouth(p)); },
+        tap: function () {
+          carry.remove(); carry = null; trayStick.style.opacity = 1; mouthRing.classList.remove('near');
+          if (st.phase === 'wipe') mouthRing.style.display = 'none';
+          pick(trayStick, 'Dipstick picked up. Now tap its tube in the engine.', function (p) {
+            if (Math.hypot(p.x - M.x, p.y - M.y) >= 120) return false;
+            unsel(); trayIn(); return true;
+          }, function () { go(st.phase); });
+          refreshGlow(); trayStick.classList.add('cc-next'); mouthRing.style.display = '';
+        },
         up: function (p) {
           var ok = nearMouth(p); carry.remove(); carry = null; trayStick.style.opacity = 1; mouthRing.classList.remove('near');
           if (st.phase === 'wipe') mouthRing.style.display = 'none';
           if (!ok) return;
-          if (st.phase === 'wipe') return bad('<b>✗ Wipe it first.</b> The stick is still smeared with oil from pulling it out. Old smears would mix with the new reading. <div class="rightans">Drag the rag along the whole stick, then put it back in.</div>');
+          trayIn();
+        }
+      });
+      function trayIn() {
+          if (st.phase === 'wipe') { mouthRing.style.display = 'none'; return bad('<b>✗ Wipe it first.</b> The stick is still smeared with oil from pulling it out. Old smears would mix with the new reading. <div class="rightans">Drag the rag along the whole stick (or tap Wipe), then put it back in.</div>'); }
           trayStick.style.display = 'none'; trayHint.style.display = ''; st.t = T_OUT; stickG.style.display = ''; drawTubeStick(); F.tone(300, 0.08, 0.15, 'triangle');
           go(st.phase === 'insert1' ? 'push1' : 'push2');
           say('<b>✓ It’s in the tube.</b> Now push it down all the way.', 'good');
-        }
-      });
+      }
       rag = mk('g', { class: 'co-grab', style: 'display:none' }, tray);
       var rb = mk('g', {}, rag);
       mk('path', { d: 'M -58,-34 C -30,-48 20,-44 56,-36 C 64,-8 60,18 54,38 C 20,46 -24,44 -56,36 C -64,10 -62,-12 -58,-34 Z', fill: '#e9edf3', stroke: '#b9c2cf', 'stroke-width': 3 }, rb);
@@ -302,8 +378,12 @@
       draggable(rag, {
         down: function (p) { if (st.phase !== 'wipe') return false; st.rg = [p.x - st.ragPos.x, p.y - st.ragPos.y]; },
         move: function (p) { placeRag(p.x - st.rg[0], p.y - st.rg[1]); wipeAt(st.ragPos.x, st.ragPos.y); },
-        up: function () { if (st.phase === 'wipe') { if (st.smears.every(function (s) { return s.gone; })) wiped(); else homeRag(); } }
+        up: function () { if (st.phase === 'wipe') { if (st.smears.every(function (s) { return s.gone; })) wiped(); else homeRag(); } },
+        tap: function () { autoWipe(); }
       });
+      st.wipeBtn = sBtn(tray, 1330, 928, 240, 54, '🧽 Wipe', autoWipe);
+      st.wipeBtn.querySelector('text').setAttribute('y', 966);
+      st.stickBtn = sBtn(scene, 1240, 290, 250, 80, '▲ Pull out', stickStep);
       gauge = mk('g', { style: 'display:none' }, tray);
       drawGauge();
       buildShelf();
@@ -659,6 +739,16 @@
             b.off = [p.x - b.pos.x, p.y - b.pos.y];
           },
           move: function (p) { if (st.phase === 'add') placeBottle(b, p.x - b.off[0], p.y - b.off[1]); },
+          tap: function () {
+            if (st.holdBottle || st.phase !== 'add') return false;
+            pick(b.g, 'Bottle picked up. Now tap the open oil filler.', function (p) {
+              var o = CAPS.oil;
+              if (Math.hypot(p.x - o.x, p.y - o.y) < 120) { unsel(); if (k === 'oil') startPourPhase(); else wrongFluid(b); return true; }
+              if (Object.keys(CAPS).some(function (c) { return c !== 'oil' && Math.hypot(p.x - CAPS[c].x, p.y - CAPS[c].y) < 90; })) { say('That cap is closed. Bring the bottle to the <b>open oil filler</b> (the hole where you took the cap off).', ''); return true; }
+              return false;
+            }, function () { go('add'); });
+            refreshGlow(); b.g.classList.add('cc-next');
+          },
           up: function (p) {
             if (st.holdBottle) { st.holdBottle = false; stopPour(); return; }
             if (st.phase !== 'add') return;

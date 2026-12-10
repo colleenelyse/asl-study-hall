@@ -15,6 +15,8 @@
     s.textContent =
       '.tread-tire{cursor:pointer}.tread-tire .tr{transition:stroke .2s}.tread-tire.cur .tr{stroke:#ffcf33;stroke-width:8}' +
       '.tread-tool{cursor:grab}.tread-tool.drag{cursor:grabbing;filter:drop-shadow(8px 16px 8px rgba(0,0,0,.4))}' +
+      '.tread-tool.sel{filter:drop-shadow(0 0 10px #ffe14d) drop-shadow(0 0 4px #ffe14d) drop-shadow(8px 16px 8px rgba(0,0,0,.4))}.tread-svg.tread-picking{cursor:pointer}' +
+      '.tread-tbtn{cursor:pointer}.tread-tbtn rect{fill:#fff;stroke:#5a6070;stroke-width:2}.tread-tbtn.on rect{fill:#ffe14d;stroke:#7a5a00}.tread-tbtn text{font:800 19px system-ui,sans-serif;fill:#1c2030;pointer-events:none}' +
       '.tread-lbl{font:700 24px system-ui,sans-serif;fill:#1c2030}.tread-sm{font:600 21px system-ui,sans-serif;fill:#4a5068}' +
       '.tread-big{font:800 32px system-ui,sans-serif;fill:#1c2030}.tread-val{font:800 26px system-ui,sans-serif}' +
       '.tread-wht{font:700 21px system-ui,sans-serif;fill:#e8e8ee}.tread-tag{font:800 22px system-ui,sans-serif;fill:#fff}' +
@@ -110,7 +112,8 @@
         '<linearGradient id="tread-chrome" x1="0" x2="1"><stop offset="0" stop-color="#7d838c"/><stop offset=".3" stop-color="#f4f6f8"/><stop offset=".55" stop-color="#b9bec6"/><stop offset="1" stop-color="#5d626a"/></linearGradient>' +
         '<clipPath id="tread-zclip"><rect x="470" y="570" width="540" height="420" rx="16"/></clipPath>';
       mk('rect', { x: 0, y: 0, width: 1600, height: 1000, fill: '#dfe3e9' }, svg);
-      st = { tires: makeTires(), cur: 0, mistakes: 0, skids: 0, busy: false, quizDone: false, quiz: null, gauge: null, gp: HOME_G.slice(), pp: HOME_P.slice(), pennyDown: false };
+      svg.classList.remove('tread-picking');
+      st = { sel: null, tires: makeTires(), cur: 0, mistakes: 0, skids: 0, busy: false, quizDone: false, quiz: null, gauge: null, gp: HOME_G.slice(), pp: HOME_P.slice(), pennyDown: false };
       st.carG = mk('g', {}, svg);
       /* tool tray */
       mk('rect', { x: 20, y: 640, width: 420, height: 345, rx: 18, fill: '#c3c9d3' }, svg);
@@ -118,7 +121,9 @@
       mk('text', { x: 120, y: 714, 'text-anchor': 'middle', class: 'tread-sm' }, svg).textContent = 'Tread gauge';
       mk('text', { x: 330, y: 714, 'text-anchor': 'middle', class: 'tread-sm' }, svg).textContent = 'Penny';
       st.pennyLbl = mk('text', { x: 330, y: 930, 'text-anchor': 'middle', class: 'tread-sm' }, svg);
-      mk('text', { x: 330, y: 958, 'text-anchor': 'middle', class: 'tread-sm' }, svg).textContent = '(tap it to flip it)';
+      /* buttons for students who can't drag: flip the penny, or pick it up and tap a groove */
+      st.flipBtn = toolBtn(232, '↻ Flip', function () { if (!st.busy && !st.quiz && !cur().done) flipPenny(); });
+      st.pickBtn = toolBtn(334, '✋ Pick up', function () { pickTool('p'); });
       /* panels */
       st.title = mk('text', { x: 470, y: 46, class: 'tread-big' }, svg);
       st.treadG = mk('g', {}, svg);
@@ -133,6 +138,7 @@
       st.gaugeImg = mk('image', { href: 'img/tools/tool-treadgauge.png', width: GW, height: GH }, st.gaugeG);
       setGauge(HOME_G[0], HOME_G[1]);
       st.pennyG = mk('g', { class: 'tread-tool', role: 'button', 'aria-label': 'Penny' }, svg);
+      svg.appendChild(st.flipBtn); svg.appendChild(st.pickBtn);
       mk('circle', { cx: 0, cy: 0, r: 70, fill: 'transparent' }, st.pennyG);
       st.pennyRot = mk('g', {}, st.pennyG);
       coin(st.pennyRot, 46);
@@ -327,6 +333,34 @@
       st.hl.setAttribute('fill', b.g !== undefined ? 'rgba(255,207,51,.38)' : 'rgba(242,102,139,.28)');
       st.hl.setAttribute('opacity', 1);
     }
+    function toolBtn(x, label, fn) {
+      var g = mk('g', { class: 'tread-tbtn tread-ui', role: 'button', tabindex: 0, 'aria-label': label.replace(/^\S+ /, '') }, svg);
+      mk('rect', { x: x, y: 942, width: 96, height: 46, rx: 12 }, g);
+      mk('text', { x: x + 48, y: 972, 'text-anchor': 'middle' }, g).textContent = label;
+      g.addEventListener('click', fn);
+      g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } });
+      return g;
+    }
+    /* tap a tool, then tap a groove (for students who can't drag) */
+    function selEl() { return st.sel === 'g' ? st.gaugeG : st.sel === 'p' ? st.pennyG : null; }
+    function unsel() { var e = selEl(); if (e) e.classList.remove('sel'); st.sel = null; svg.classList.remove('tread-picking'); if (st.pickBtn) st.pickBtn.classList.remove('on'); }
+    function pickTool(w) {
+      if (st.busy || st.quiz || cur().done) return;
+      if (st.sel === w) { unsel(); fb.innerHTML = ''; return showStep(); }
+      unsel(); st.sel = w; selEl().classList.add('sel'); svg.classList.add('tread-picking'); svg.insertBefore(selEl(), st.fx);
+      if (w === 'p') st.pickBtn.classList.add('on');
+      say((w === 'g' ? 'Gauge' : 'Penny') + ' picked up. Now tap a groove in the tread picture.', '');
+      showStep();
+    }
+    svg.addEventListener('click', function (ev) {
+      if (!st.sel || st.busy || st.quiz) return;
+      for (var el = ev.target; el && el !== svg; el = el.parentNode) if (el.classList && (el.classList.contains('tread-tool') || el.classList.contains('tread-ui') || el.classList.contains('tread-tire'))) return;
+      var p = toSvg(ev), w = st.sel;
+      if (!bandAt(p.x, p.y)) return;
+      unsel();
+      if (w === 'g') dropGauge([p.x, p.y]); else dropPenny([p.x, p.y]);
+    });
+    box.addEventListener('keydown', function (e) { if (e.key === 'Escape' && st.sel) { unsel(); fb.innerHTML = ''; showStep(); } });
     function draggable(el, get, set, onDrop, onTap) {
       var grab = null, moved = 0, start;
       el.addEventListener('pointerdown', function (ev) {
@@ -338,6 +372,7 @@
       el.addEventListener('pointermove', function (ev) {
         if (!grab) return; var p = toSvg(ev);
         moved = Math.max(moved, Math.hypot(p.x - start[0], p.y - start[1]));
+        if (moved >= 8 && st.sel) unsel();
         set(p.x - grab[0], p.y - grab[1]); hover(get());
       });
       function up() {
@@ -363,7 +398,7 @@
     }
     function tapGauge() {
       if (st.gauge) return push();
-      say('Drag the gauge onto the tread. Put its pin in a <b>groove</b>.', '');
+      pickTool('g');
     }
     function push() {
       var g = st.gauge; if (!g || st.busy) return;
@@ -420,7 +455,7 @@
       if (!b) return home();
       if (!st.pennyDown) {
         st.mistakes++; showStats(); home();
-        return say('<b>✗ Lincoln’s head is pointing UP.</b> For the penny test, the top of Lincoln’s head goes <b>down into the groove</b>. That way the tread hides part of the head if there is enough tread. <div class="rightans">Tap the penny to flip it so the head points down, then drag it into a groove.</div>', 'bad');
+        return say('<b>✗ Lincoln’s head is pointing UP.</b> For the penny test, the top of Lincoln’s head goes <b>down into the groove</b>. That way the tread hides part of the head if there is enough tread. <div class="rightans">Tap the penny to flip it so the head points down, then drag (or tap) it into a groove.</div>', 'bad');
       }
       if (b.rib !== undefined) { home(); return say('<b>Not on a rib.</b> The penny goes <b>into a groove</b> (the dark channel), so you can see how deep the groove is.', 'bad'); }
       var t = cur(), x = Math.max(TX0 + 40, Math.min(TX1 - 40, p[0])), gd = Math.round(depthAt(t, b.g, x)), shows = gd <= 2;
@@ -571,7 +606,7 @@
       if (st.busy || st.quiz) return;
       var t = st.tires[i];
       if (t.done && !first) return say('<b>' + t.name + ' is done.</b> Pick a tire without a ✓.', '');
-      st.cur = i; st.gauge = null;
+      unsel(); st.cur = i; st.gauge = null;
       setGauge(HOME_G[0], HOME_G[1]); setPenny(HOME_P[0], HOME_P[1]);
       drawCar(); drawTread(); drawPanel(); zoomHint();
       act.innerHTML = ''; if (!first) fb.innerHTML = '';
@@ -584,10 +619,11 @@
       if (t.done) return act.querySelector('.tread-next') ? 'Tap Next tire below the picture.' : 'All four tires done! Here come your results…';
       if (st.quiz) return 'What does the gauge read? Pick an answer below the picture.';
       if (st.gauge) return 'Tap the gauge to push it in.';
+      if (st.sel) return 'Now tap a groove in the tread picture.';
       if (t.stage === 'cause') return 'What caused this wear? Pick an answer below the picture.';
       if (t.stage === 'decide') return 'Go by the LOWEST reading. Keep, replace soon, or replace now? Pick below.';
-      if (miss.length) return t.name + ': drag the gauge into the ' + miss.join(', ') + ' groove' + (miss.length > 1 ? 's' : '') + '.';
-      return st.pennyDown ? 'Penny test: drag the penny into a groove.' : 'Penny test: tap the penny so Lincoln’s head points DOWN.';
+      if (miss.length) return t.name + ': drag (or tap) the gauge, then the ' + miss.join(', ') + ' groove' + (miss.length > 1 ? 's' : '') + '.';
+      return st.pennyDown ? 'Penny test: drag the penny into a groove (or tap Pick up, then a groove).' : 'Penny test: tap the penny (or Flip) so Lincoln’s head points DOWN.';
     }
     function stepGlow() {
       if (st.phase === 'done') return nextOn([act.querySelector('.tread-again')]);
@@ -596,10 +632,11 @@
       if (t.done) return nextOn([act.querySelector('.tread-next')]);
       if (st.quiz) return nextOn(act.querySelectorAll('[data-v]'));
       if (st.gauge) return nextOn([st.gaugeG, act.querySelector('.tread-push')]);
+      if (st.sel) return nextOn([selEl()]);
       if (t.stage === 'cause') return nextOn(act.querySelectorAll('[data-w]'));
       if (t.stage === 'decide') return nextOn(act.querySelectorAll('[data-c]'));
       if (t.read.some(function (a) { return !a.length; })) return nextOn([st.gaugeG]);
-      nextOn([st.pennyG]);
+      nextOn(st.pennyDown ? [st.pennyG, st.pickBtn] : [st.pennyG, st.flipBtn]);
     }
     function showStep() { var m = stepText(); stepEl.innerHTML = '<b>' + ui.esc(m) + '</b> ' + ui.sayBtn(m); showStats(); stepGlow(); }
     function showStats() { stats.innerHTML = '<span>Tires done: ' + st.tires.filter(function (x) { return x.done; }).length + '/4</span><span>Mistakes: ' + st.mistakes + '</span><span>💦 Skids: ' + st.skids + '</span>'; }

@@ -33,6 +33,7 @@
       '.headlight-chips{display:flex;flex-wrap:wrap;gap:5px}.headlight-chips span{font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:#2b2f4d;color:var(--mute)}' +
       '.headlight-chips span.ok{background:rgba(62,207,142,.18);color:var(--goodink)}.headlight-chips span.cur{background:rgba(245,197,55,.2);color:#ffe7a0}' +
       '.headlight-cursor{position:fixed;left:0;top:0;pointer-events:none;z-index:50;transform:translate(-50%,-50%);display:none;filter:drop-shadow(3px 6px 4px rgba(0,0,0,.45))}' +
+      '.headlight-rub{min-height:44px;padding:6px 14px}' +
       '.headlight-cursor svg{display:block}.headlight-fin{margin-top:2px}';
     document.head.appendChild(s);
   }
@@ -133,6 +134,7 @@
     box.innerHTML = '<div class="simbar"><div class="simstep headlight-step"></div><div class="simstats headlight-stats"></div></div>' +
       '<div class="headlight-row"><div class="headlight-left"><div class="simwrap headlight-wrap"><canvas class="sim headlight-cv" width="' + W + '" height="' + H + '" aria-label="A cloudy yellow headlight on a car. Rub tools over the lens."></canvas></div>' +
       '<div class="headlight-hud"><span>This step: <span class="headlight-meter headlight-prog"><i style="width:0"></i></span> <span class="headlight-pct">0%</span></span>' +
+      '<button type="button" class="btn headlight-rub">✋ Rub it</button>' +
       '<span class="headlight-waterbox" hidden>Water: <span class="headlight-meter water headlight-water"><i style="width:0"></i></span></span></div></div>' +
       '<div class="headlight-side"><div class="headlight-chips"></div><div class="headlight-tray"></div><div class="headlight-fin"></div></div></div>' +
       '<div class="simfb headlight-fb"></div><div class="actions headlight-act"></div><div class="headlight-cursor"></div>';
@@ -141,6 +143,7 @@
     var tray = box.querySelector('.headlight-tray'), chips = box.querySelector('.headlight-chips'), fin = box.querySelector('.headlight-fin'), cursor = box.querySelector('.headlight-cursor');
     var progEl = box.querySelector('.headlight-prog i'), pctEl = box.querySelector('.headlight-pct'), waterBox = box.querySelector('.headlight-waterbox'), waterEl = box.querySelector('.headlight-water');
 
+    var rubBtn = box.querySelector('.headlight-rub');
     function say(html, text, kind) { fb.innerHTML = '<div class="msg ' + (kind || '') + '">' + html + '</div>' + ui.sayBtn(text, 'Read'); }
     function setStep(msg) { stepEl.innerHTML = '<b>' + ui.esc(msg) + '</b> ' + ui.sayBtn(msg); }
     /* glow the thing(s) to touch now; clears every other glow in this sim */
@@ -309,7 +312,7 @@
       cursor.style.transform = 'translate(' + (-100 * t.c[0] / t.vb[0]).toFixed(1) + '%,' + (-100 * t.c[1] / t.vb[1]).toFixed(1) + '%)';
       if (k === 'spray') { spray(); return; }
       var S = STEPS[st.s];
-      if (S && !st.busy) { setStep('Rub the ' + (/^[A-Z][a-z]/.test(t.name) ? t.name.charAt(0).toLowerCase() + t.name.slice(1) : t.name) + (k === 'tape' ? ' all the way around the edge.' : ' over the whole lens.')); nextOn([cv, toolBtn(k)]); }
+      if (S && !st.busy) { setStep('Rub the ' + (/^[A-Z][a-z]/.test(t.name) ? t.name.charAt(0).toLowerCase() + t.name.slice(1) : t.name) + (k === 'tape' ? ' all the way around the edge' : ' over the whole lens') + ', or tap Rub it.'); nextOn([cv, toolBtn(k), rubBtn]); }
     }
     function showCursor(ev) { cursor.style.display = 'block'; cursor.style.left = ev.clientX + 'px'; cursor.style.top = ev.clientY + 'px'; }
     function cvPt(ev) {
@@ -320,7 +323,7 @@
     function endStroke() { lastPt = null; noiseT = 0; st.lock = false; }
     cv.addEventListener('pointerdown', function (ev) {
       if (!st || st.busy) return;
-      if (!st.hand) return say('Pick a tool first: drag it from the tray onto the lens, or tap it and then rub the lens.', 'Pick a tool first. Drag it from the tray onto the lens, or tap it and then rub the lens.', '');
+      if (!st.hand) return say('Pick a tool first: drag it from the tray onto the lens, or tap it and then tap Rub it.', 'Pick a tool first. Drag it from the tray onto the lens, or tap it and then tap Rub it.', '');
       ev.preventDefault(); F.audio(); drawing = true; cv.setPointerCapture(ev.pointerId); lastPt = null; showCursor(ev);
       if (st.hand === 'spray') return spray();
       var p = cvPt(ev); if (p) rubTo(p);
@@ -328,12 +331,21 @@
     cv.addEventListener('pointermove', function (ev) { if (!drawing) return; showCursor(ev); var p = cvPt(ev); if (p) rubTo(p); });
     function cvUp() { if (!drawing) return; drawing = false; lastPt = null; cursor.style.display = 'none'; endStroke(); }
     cv.addEventListener('pointerup', cvUp); cv.addEventListener('pointercancel', cvUp);
-    function autoRub() { /* keyboard: sweep the tool across the lens */
-      if (st.hand === 'spray') return;
+    /* tap Rub it (no dragging needed): sweeps the tool in hand across the lens, same as the keyboard */
+    rubBtn.addEventListener('click', function () {
+      if (!st || st.busy || st.autoing) return;
+      F.audio();
+      if (!st.hand) return say('Pick a tool first: tap it in the tray, then tap Rub it.', 'Pick a tool first. Tap it in the tray, then tap Rub it.', '');
+      if (st.hand === 'spray') return spray();
+      autoRub();
+    });
+    function autoRub() { /* keyboard or the Rub it button: sweep the tool across the lens */
+      if (st.hand === 'spray' || st.autoing) return;
+      st.autoing = true; var me = st;
       var pts = [], row = 0; for (var y = 105; y < 535; y += 45, row++) for (var x = 90; x < 960; x += 36) pts.push([row % 2 ? 1050 - x : x, y]);
       if (st.hand === 'tape') pts = tapePts.map(function (p) { return [p[0], p[1]]; });
       lastPt = null; var i = 0;
-      (function go() { if (!alive() || st.busy) return; for (var k = 0; k < 12 && i < pts.length; k++, i++) rubTo(pts[i]); if (i < pts.length) requestAnimationFrame(go); else { lastPt = null; endStroke(); } })();
+      (function go() { if (!alive() || st !== me || st.busy) { me.autoing = false; return; } for (var k = 0; k < 12 && i < pts.length; k++, i++) rubTo(pts[i]); if (i < pts.length) requestAnimationFrame(go); else { me.autoing = false; lastPt = null; endStroke(); } })();
     }
 
     /* ---------- rubbing ---------- */

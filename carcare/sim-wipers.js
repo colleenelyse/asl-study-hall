@@ -22,6 +22,7 @@
       '.sim .wipers-t{font-family:system-ui,sans-serif}' +
       '.sim .wipers-btn{cursor:pointer}.sim .wipers-btn:focus{outline:none}.sim .wipers-btn:focus .wipers-br{stroke:#fff;stroke-width:7}' +
       '.sim .wipers-btn:hover .wipers-br{stroke:#f5c537}' +
+      '.wipers-pad{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}.wipers-pad:empty{display:none}.wipers-pad button{min-width:64px;min-height:52px;font:800 20px system-ui,sans-serif;padding:10px 18px;border-radius:12px;border:3px solid var(--line);background:var(--card2);color:var(--ink);touch-action:manipulation;user-select:none;-webkit-user-select:none}' +
       '.sim .wipers-drag{cursor:grab}.sim .wipers-drag.on{cursor:grabbing}.sim .wipers-drag:focus{outline:none}';
     document.head.appendChild(s);
   }
@@ -61,7 +62,8 @@
     var RM = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     box.innerHTML = '<div class="simbar"><div class="simstep wipers-step"></div><div class="simstats wipers-stats"></div></div>' +
       '<div class="simwrap wipers-wrap"><svg class="sim wipers-svg" viewBox="0 0 1600 1000" aria-label="Wipers and bulbs"></svg></div>' +
-      '<div class="simfb wipers-fb"></div><div class="actions wipers-act"></div>';
+      '<div class="wipers-pad" role="group" aria-label="Turn buttons"></div><div class="simfb wipers-fb"></div><div class="actions wipers-act"></div>';
+    var padEl = box.querySelector('.wipers-pad');
     var svg = box.querySelector('.wipers-svg'), wrap = box.querySelector('.wipers-wrap'), stepEl = box.querySelector('.wipers-step');
     var fb = box.querySelector('.wipers-fb'), act = box.querySelector('.wipers-act'), stats = box.querySelector('.wipers-stats');
     var st = { tok: 0 };
@@ -123,37 +125,49 @@
       g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') go(e); });
       return g;
     }
+    /* on-screen buttons for a drag (tap or click instead of dragging): list of [label, aria label, fn] */
+    function pad(list) {
+      padEl.innerHTML = '';
+      (list || []).forEach(function (b) {
+        var e = document.createElement('button'); e.type = 'button'; e.textContent = b[0]; e.setAttribute('aria-label', b[1]);
+        e.addEventListener('click', function () { F.audio(); b[2](); }); padEl.appendChild(e);
+      });
+    }
     /* a tappable SVG group: tap or Enter */
     function tappable(g, fn) {
       g.addEventListener('click', function (e) { e.preventDefault(); if (st.busy) return; F.audio(); fn(); });
       g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (st.busy) return; F.audio(); fn(); } });
     }
-    /* left-right drag: o = { ok(), no(), get(), set(dx), min, max, target, done(dx), fin() } */
+    /* left-right drag: o = { ok(), no(), get(), set(dx), min, max, target, done(dx), fin() }. A tap (no drag) slides it all the way, like Enter. */
     function hdrag(g, o) {
-      var on = false, x0 = 0, d0 = 0;
+      var on = false, x0 = 0, d0 = 0, moved = 0;
       g.addEventListener('pointerdown', function (ev) {
         if (st.busy) return;
         if (!o.ok()) { if (o.no) o.no(); return; }
         ev.preventDefault(); F.audio(); on = true; g.classList.add('on');
         try { g.setPointerCapture(ev.pointerId); } catch (e) {}
-        x0 = toSvg(ev).x; d0 = o.get();
+        x0 = toSvg(ev).x; d0 = o.get(); moved = 0;
       });
       g.addEventListener('pointermove', function (ev) {
         if (!on) return;
-        var dx = Math.max(o.min, Math.min(o.max, d0 + toSvg(ev).x - x0)); o.set(dx);
+        var mx = toSvg(ev).x - x0; moved = Math.max(moved, Math.abs(mx));
+        var dx = Math.max(o.min, Math.min(o.max, d0 + mx)); o.set(dx);
         if (o.done(dx)) { on = false; g.classList.remove('on'); o.fin(); }
       });
-      function up() { if (!on) return; on = false; g.classList.remove('on'); }
-      g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
-      g.addEventListener('keydown', function (e) {
-        if (e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault();
+      function auto() {
         if (st.busy) return; if (!o.ok()) { if (o.no) o.no(); return; }
         st.busy = true; var a = o.get(), b = o.target;
         anim(600, function (k) { o.set(a + (b - a) * k); }, function () { st.busy = false; o.fin(); });
+      }
+      function up(ev) { if (!on) return; on = false; g.classList.remove('on'); if (ev.type === 'pointerup' && moved < 10) auto(); }
+      g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
+      g.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault();
+        auto();
       });
     }
     function clear() {
-      st.tok++; svg.innerHTML = ''; act.innerHTML = ''; st.busy = false;
+      st.tok++; svg.innerHTML = ''; act.innerHTML = ''; pad(); st.busy = false;
       var d = mk('defs', {}, svg);
       d.innerHTML = '<linearGradient id="wpsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5f7186"/><stop offset="1" stop-color="#9aabbd"/></linearGradient>' +
         '<linearGradient id="wpglass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a9c6dc"/><stop offset="1" stop-color="#d7e6f0"/></linearGradient>' +
@@ -376,7 +390,7 @@
       panelClip();
       say('Outside, with the car off. You’ll replace the driver-side blade.', '');
       st.armMode = 'lift';
-      step('Drag the wiper arm up, off the glass.', [ag]);
+      step('Drag (or tap) the wiper arm up, off the glass.', [ag]);
     }
     function drawArm() {
       var t = otip(st.phi), p = OP, dx = t[0] - p[0], dy = t[1] - p[1], len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len, nx = -uy, ny = ux;
@@ -399,21 +413,31 @@
       }
       st.liftLbl.setAttribute('opacity', st.phi > 50 ? 1 : 0);
     }
+    /* drag the arm; a tap (no drag) moves it all the way, gently, like Enter */
     function armDrag(g) {
-      var on = false;
+      var on = false, p0 = null, moved = 0;
       g.addEventListener('pointerdown', function (ev) {
         if (!st.armMode || st.busy) return;
         ev.preventDefault(); F.audio(); on = true; g.classList.add('on');
         try { g.setPointerCapture(ev.pointerId); } catch (e) {}
+        p0 = toSvg(ev); moved = 0;
       });
       g.addEventListener('pointermove', function (ev) {
         if (!on) return;
-        var q = toSvg(ev); st.phi = phiAt(q.x, q.y); drawArm();
+        var q = toSvg(ev); moved = Math.max(moved, Math.hypot(q.x - p0.x, q.y - p0.y));
+        if (moved < 10) return;
+        st.phi = phiAt(q.x, q.y); drawArm();
         if (st.armMode === 'lift' && st.phi >= 72) { on = false; g.classList.remove('on'); st.phi = PHI; drawArm(); lifted(); }
         else if (st.armMode === 'lower' && st.phi <= 4) { on = false; g.classList.remove('on'); st.phi = 0; drawArm(); lowered(); }
       });
-      function up() {
+      function auto() {
+        if (!st.armMode || st.busy) return;
+        st.busy = true; var a0 = st.phi, a1 = st.armMode === 'lift' ? PHI : 0, m = st.armMode;
+        anim(900, function (k) { st.phi = a0 + (a1 - a0) * k; drawArm(); }, function () { st.busy = false; if (m === 'lift') lifted(); else lowered(); });
+      }
+      function up(ev) {
         if (!on) return; on = false; g.classList.remove('on');
+        if (ev.type === 'pointerup' && moved < 10) return auto();
         if (st.armMode === 'lift' && st.phi > 0) {
           st.busy = true; var p0 = st.phi;
           anim(350, function (k) { st.phi = p0 * (1 - k); drawArm(); }, function () { st.busy = false; F.tone(160, 0.08, 0.15, 'square'); say('The spring pulls the arm back down if you don’t lift it all the way. Lift it until it stays up on its own.', ''); });
@@ -422,9 +446,7 @@
       g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
       g.addEventListener('keydown', function (e) {
         if (e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault();
-        if (!st.armMode || st.busy) return;
-        st.busy = true; var p0 = st.phi, p1 = st.armMode === 'lift' ? PHI : 0, m = st.armMode;
-        anim(900, function (k) { st.phi = p0 + (p1 - p0) * k; drawArm(); }, function () { st.busy = false; if (m === 'lift') lifted(); else lowered(); });
+        auto();
       });
     }
     function lifted() {
@@ -476,7 +498,7 @@
         pill(st.cOv, 1250, 660, 'Slide it this way', { fs: 26 });
         good('Tab pressed.', 'The clip lets go of the hook.');
         st.phase = 'slideOld';
-        step('Drag the old blade left to slide it off the hook.', [g]);
+        step('Drag (or tap) the old blade left to slide it off the hook.', [g]);
       }
       tab.addEventListener('pointerdown', press); tab.addEventListener('keydown', press);
       hdrag(g, {
@@ -593,7 +615,7 @@
         mk('path', { d: arrowHead(1370, 730, 1, 0, 26), fill: '#f5c537' }, st.cOv);
         pill(st.cOv, 1270, 790, 'Slide it on this way', { fs: 26 });
         st.phase = 'slideNew';
-        return step('Drag the new blade right onto the hook until it clicks.', [cb.g]);
+        return step('Drag (or tap) the new blade right onto the hook until it clicks.', [cb.g]);
       }
       miss('len' + s, 'Picked a ' + s + ' in blade (this car needs ' + D + ' in)');
       st.pg.innerHTML = ''; panelTitle('A ' + s + ' IN BLADE WOULD…');
@@ -624,7 +646,7 @@
     }
     function lowerStep() {
       st.armMode = 'lower'; st.phase = 'lower';
-      step('Drag the arm down slowly, all the way to the glass.', [st.armG]);
+      step('Drag (or tap) the arm down slowly, all the way to the glass.', [st.armG]);
     }
     function lowered() {
       st.armMode = null; sfx.click(); st.towelL.innerHTML = '';
@@ -884,20 +906,26 @@
         try { sg.setPointerCapture(ev.pointerId); } catch (e) {}
         last = ang(toSvg(ev)); wrongAcc = 0;
       });
+      /* d: degrees, positive = counterclockwise. Returns true when this turn is over. */
+      function turnBy(d) {
+        st.turn += d;
+        if (st.sockMode === 'remove') {
+          if (st.turn < 0) { wrongAcc += -st.turn; st.turn = 0; if (wrongAcc > 14) { wrongAcc = 0; setSock(); wrongDir(); return true; } }
+          if (st.turn >= 86) { st.turn = 90; setSock(); unlocked(); return true; }
+        } else {
+          if (st.turn > 90) { wrongAcc += st.turn - 90; st.turn = 90; if (wrongAcc > 14 && !st.looseSaid) { st.looseSaid = true; say('That way loosens it. Turn it clockwise to lock it in.', ''); } }
+          if (st.turn <= 4) { st.turn = 0; setSock(); lockedIn(); return true; }
+        }
+        if (Math.abs(st.turn - clickAt) > 15) { clickAt = st.turn; F.tone(300, 0.03, 0.08, 'square'); }
+        setSock(); return false;
+      }
       sg.addEventListener('pointermove', function (ev) {
         if (!on) return;
         var a = ang(toSvg(ev)), d = a - last; if (d > 180) d -= 360; if (d < -180) d += 360; last = a;
-        st.turn += d;
-        if (st.sockMode === 'remove') {
-          if (st.turn < 0) { wrongAcc += -st.turn; st.turn = 0; if (wrongAcc > 14) { on = false; sg.classList.remove('on'); wrongDir(); } }
-          if (st.turn >= 86) { st.turn = 90; setSock(); on = false; sg.classList.remove('on'); return unlocked(); }
-        } else {
-          if (st.turn > 90) { wrongAcc += st.turn - 90; st.turn = 90; if (wrongAcc > 14 && !st.looseSaid) { st.looseSaid = true; say('That way loosens it. Turn it clockwise to lock it in.', ''); } }
-          if (st.turn <= 4) { st.turn = 0; setSock(); on = false; sg.classList.remove('on'); return lockedIn(); }
-        }
-        if (Math.abs(st.turn - clickAt) > 15) { clickAt = st.turn; F.tone(300, 0.03, 0.08, 'square'); }
-        setSock();
+        if (turnBy(d)) { on = false; sg.classList.remove('on'); }
       });
+      function tapTurn(d) { if (st.busy || !st.sockMode) return; turnBy(d); }
+      pad([['↺ Counterclockwise', 'Turn the socket counterclockwise', function () { tapTurn(30); }], ['↻ Clockwise', 'Turn the socket clockwise', function () { tapTurn(-30); }]]);
       function up() { on = false; sg.classList.remove('on'); }
       sg.addEventListener('pointerup', up); sg.addEventListener('pointercancel', up);
       sg.addEventListener('keydown', function (e) {
@@ -914,13 +942,13 @@
         bad('That way tightens it.', 'Clockwise locks the socket in. Forcing it can break the plastic tabs.', 'Turn it <b>counterclockwise</b> (lefty-loosey), a quarter turn.');
       }
       function unlocked() {
-        st.sockMode = null; st.busy = true; nextOn([]); sfx.clip(); ar.innerHTML = '';
+        st.sockMode = null; st.busy = true; nextOn([]); pad(); sfx.clip(); ar.innerHTML = '';
         good('Unlocked: a quarter turn counterclockwise.', 'Now the socket pulls out of the light.');
         step('Watch the socket come out.', []);
         anim(550, function (k) { setSock(1 + 0.35 * k); sg.setAttribute('opacity', f1(1 - 0.6 * k)); }, function () { later(250, sceneBulbSide); });
       }
       function lockedIn() {
-        st.sockMode = null; sfx.clip(); ar.innerHTML = '';
+        st.sockMode = null; pad(); sfx.clip(); ar.innerHTML = '';
         good('Locked in: a quarter turn clockwise.', '');
         pill(st.ui, 1355, 330, 'What’s next?', { fs: 30 });
         var opts = shuffle([{ l: 'Test the light', ok: true }, { l: 'Close the ' + B.lid + ' first' }]);
@@ -944,10 +972,10 @@
         step('What’s next? Tap an answer.', bs);
       }
       st.sockMode = lock ? 'lock' : 'remove';
-      if (lock) step('Turn the socket clockwise, a quarter turn, to lock it.', [sg, ar]);
+      if (lock) step('Turn the socket clockwise, a quarter turn, to lock it: drag it or tap ↻.', [sg, ar]);
       else {
         say('To get the bulb out, turn the socket a quarter turn counterclockwise.', '');
-        step('Drag the socket around counterclockwise, a quarter turn.', [sg, ar]);
+        step('Drag the socket around counterclockwise (or tap ↺), a quarter turn.', [sg, ar]);
       }
     }
     /* the socket out of the light, seen from the side: pull the old bulb, gloves, put the new bulb in */
@@ -996,7 +1024,7 @@
           });
         }
       });
-      step('Drag the old bulb straight out of the socket.', [ob.g]);
+      step('Drag (or tap) the old bulb straight out of the socket.', [ob.g]);
 
       function gloves() {
         var head = st.dead.k === 'head', G = st.gl; G.innerHTML = ''; st.ui.innerHTML = '';
@@ -1067,7 +1095,7 @@
             later(1100, function () { sceneSocket(true); });
           }
         });
-        step('Drag the new bulb straight into the socket.', [nb.g]);
+        step('Drag (or tap) the new bulb straight into the socket.', [nb.g]);
       }
     }
 

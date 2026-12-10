@@ -25,6 +25,7 @@ CC.simList.push({ id: 'wrench', unit: 'tools', icon: '🔧', title: 'Wrench work
       '.sim .wrench-pop{font:900 64px system-ui,sans-serif;fill:#ffe14d;stroke:#7a1400;stroke-width:9px;paint-order:stroke;pointer-events:none}' +
       '.sim .wrench-pop.good{fill:#7dffa8;stroke:#0d4a22}' +
       '.sim .wrench-arrow{fill:none;stroke:#ffcf33;stroke-width:8;stroke-dasharray:16 12;animation:wrenchdash 1s linear infinite;pointer-events:none}@keyframes wrenchdash{to{stroke-dashoffset:-56}}' +
+      '.wrench-pad{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}.wrench-pad:empty{display:none}.wrench-pad button{min-width:64px;min-height:52px;font:800 20px system-ui,sans-serif;padding:10px 18px;border-radius:12px;border:3px solid var(--line);background:var(--card2);color:var(--ink);touch-action:manipulation;user-select:none;-webkit-user-select:none}' +
       '@media (prefers-reduced-motion:reduce){.sim .wrench-arrow{animation:none}}';
     document.head.appendChild(s);
   }
@@ -44,10 +45,19 @@ CC.simList.push({ id: 'wrench', unit: 'tools', icon: '🔧', title: 'Wrench work
 
     box.innerHTML = '<div class="simbar"><div class="simstep wrench-step"></div><div class="simstats wrench-stats"></div></div>' +
       '<div class="simwrap"><svg class="sim wrench-svg" viewBox="0 0 1600 1000" style="touch-action:none" aria-label="A shop job and a pegboard of wrenches and pliers"></svg></div>' +
-      '<div class="simfb wrench-fb"></div><div class="actions wrench-act"></div>';
+      '<div class="wrench-pad" role="group" aria-label="Tool buttons"></div><div class="simfb wrench-fb"></div><div class="actions wrench-act"></div>';
+    var padEl = box.querySelector('.wrench-pad');
     var svg = box.querySelector('.wrench-svg'), stepEl = box.querySelector('.wrench-step'), fb = box.querySelector('.wrench-fb'), act = box.querySelector('.wrench-act'), stats = box.querySelector('.wrench-stats');
 
     /* ---------- small helpers ---------- */
+    /* on-screen buttons for every drag (tap or click instead of dragging): list of [label, aria label, fn] */
+    function pad(list) {
+      padEl.innerHTML = '';
+      (list || []).forEach(function (b) {
+        var e = document.createElement('button'); e.type = 'button'; e.textContent = b[0]; e.setAttribute('aria-label', b[1]);
+        e.addEventListener('click', function () { FX.audio(); b[2](); }); padEl.appendChild(e);
+      });
+    }
     function speak(s) { return s.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/ /g, ' ').replace(/(\d)"/g, '$1 inch').replace(/(\d) ?mm\b/g, '$1 millimeter').replace(/[▼]/g, '').replace(/\s+/g, ' ').trim(); }
     function say(html, kind) { fb.innerHTML = '<div class="msg ' + (kind || '') + '">' + html + '</div>' + ui.sayBtn(speak(html), 'Read'); }
     function hi(list) { [].forEach.call(box.querySelectorAll('.cc-next'), function (e) { e.classList.remove('cc-next'); }); (list || []).forEach(function (e) { if (e) e.classList.add('cc-next'); }); }
@@ -183,7 +193,7 @@ CC.simList.push({ id: 'wrench', unit: 'tools', icon: '🔧', title: 'Wrench work
         name: 'Nut under a pipe', card: 'A pipe runs right over the top of this nut. You can only reach it from the side.',
         lesson: 'Something over the top: an open-end wrench (or the open end of a combination wrench) slides on from the side.',
         scene: drawSide,
-        stages: [{ ask: 'Drag a wrench that can reach this nut.', again: 'Drag a different tool onto the nut.', wall: ['box', 'ratchet', 'open', 'combo'], right: ['open', 'combo'],
+        stages: [{ ask: 'Drag (or tap) a wrench that can reach this nut.', again: 'Drag (or tap) a different tool onto the nut.', wall: ['box', 'ratchet', 'open', 'combo'], right: ['open', 'combo'],
           use: function (k, next) { if (k === 'combo') comboPick(next); else slideUse('open', next); }, wrong: {
             box: { kind: 'no', pop: 'BLOCKED', show: sideBlocked, t: 'The box-end wrench can’t get on.', why: 'A box-end wrench is a closed ring. It has to drop down over the top of the nut, and the pipe is in the way.', fix: SIDE_FIX },
             ratchet: { kind: 'no', pop: 'BLOCKED', show: sideBlocked, t: 'The socket can’t get on.', why: 'A socket has to go down over the top of the nut too, and the pipe is in the way.', fix: SIDE_FIX } } }]
@@ -192,7 +202,7 @@ CC.simList.push({ id: 'wrench', unit: 'tools', icon: '🔧', title: 'Wrench work
         name: 'Tight engine mount bolt', card: 'This engine mount bolt is really tight, but there is plenty of room all around it.',
         lesson: 'Tight bolt with room around it: a box-end wrench (or the box end of a combination wrench). Then pull it toward you.',
         scene: drawTight,
-        stages: [{ ask: 'Drag a wrench onto the tight bolt.', again: 'Drag a different wrench onto the bolt.', wall: ['open', 'adj', 'box', 'combo'], right: ['box', 'combo'],
+        stages: [{ ask: 'Drag (or tap) a wrench onto the tight bolt.', again: 'Drag (or tap) a different wrench onto the bolt.', wall: ['open', 'adj', 'box', 'combo'], right: ['box', 'combo'],
           use: function (k, next) {
             if (k === 'combo') say('<b>Good: the box end of the combination wrench.</b> A combination wrench has an open end and a box end, the same size.', 'good');
             else say('<b>Good: a box-end wrench.</b> The closed ring grips all six corners of the bolt.', 'good');
@@ -211,7 +221,7 @@ CC.simList.push({ id: 'wrench', unit: 'tools', icon: '🔧', title: 'Wrench work
         name: 'Thick round rod', card: 'Grip this thick, round rod and hold it still. It has no flat sides.',
         lesson: 'Thick, round part: slip-joint pliers. Move the pivot to the wide spot for the bigger jaw size.',
         scene: drawRod,
-        stages: [{ ask: 'Drag a tool that can grip the round rod.', again: 'Drag a different tool onto the rod.', wall: ['needle', 'slip', 'dikes', 'box'], right: ['slip'], use: function (k, next) { slipUse(next); }, wrong: {
+        stages: [{ ask: 'Drag (or tap) a tool that can grip the round rod.', again: 'Drag (or tap) a different tool onto the rod.', wall: ['needle', 'slip', 'dikes', 'box'], right: ['slip'], use: function (k, next) { slipUse(next); }, wrong: {
           box: { kind: 'spin', t: 'The box-end wrench just spins.', why: 'A wrench pushes on flat sides and corners. A round rod has none, so the ring spins around it.', fix: SLIP_FIX },
           needle: { kind: 'slip', t: 'The needle-nose pliers slipped off.', why: 'Needle-nose pliers have long, thin jaws for small parts. They can’t hold a thick rod.', fix: SLIP_FIX },
           dikes: { kind: 'no', pop: 'NICK!', show: function (g) { mk('path', { d: 'M ' + (F.x - 10) + ',' + (F.y - 30) + ' l 10,14 l 10,-14', fill: 'none', stroke: '#e0453a', 'stroke-width': 6 }, g); }, t: 'The cutters bit into the rod.', why: 'Diagonal cutters are made to cut. They nick the rod instead of holding it.', fix: SLIP_FIX } } }]
@@ -220,7 +230,7 @@ CC.simList.push({ id: 'wrench', unit: 'tools', icon: '🔧', title: 'Wrench work
         name: 'Old zip tie', card: 'An old zip tie holds this wiring bundle together. Cut it off.',
         lesson: 'Zip ties and wire: diagonal cutters (dikes) cut them.',
         scene: drawZip,
-        stages: [{ ask: 'Drag a tool onto the zip tie.', again: 'Drag a different tool onto the zip tie.', wall: ['needle', 'dikes', 'slip', 'lock'], right: ['dikes'], use: function (k, next) { cutUse(next); }, wrong: {
+        stages: [{ ask: 'Drag (or tap) a tool onto the zip tie.', again: 'Drag (or tap) a different tool onto the zip tie.', wall: ['needle', 'dikes', 'slip', 'lock'], right: ['dikes'], use: function (k, next) { cutUse(next); }, wrong: {
           needle: { kind: 'pinch', pop: 'JUST PINCHES', t: 'Needle-nose pliers only pinch it.', why: 'Needle-nose pliers have long, thin jaws for holding small parts. They grab; they don’t cut.', fix: DIKES_FIX },
           slip: { kind: 'pinch', pop: 'JUST SQUEEZES', t: 'Slip-joint pliers just squeeze it.', why: 'Slip-joint pliers grip things. They have no cutting edge.', fix: DIKES_FIX },
           lock: { kind: 'pinch', pop: 'CLAMPED', t: 'Locking pliers clamp on, but don’t cut.', why: 'Locking pliers clamp down and stay locked. They have no cutting edge.', fix: DIKES_FIX } } }]
@@ -229,7 +239,7 @@ CC.simList.push({ id: 'wrench', unit: 'tools', icon: '🔧', title: 'Wrench work
         name: 'Dropped nut', card: 'You dropped a small nut down a narrow gap between two engine parts. Get it out.',
         lesson: 'Small part in a tight spot: needle-nose pliers, with long, thin jaws.',
         scene: drawDrop,
-        stages: [{ ask: 'Drag a tool that can reach the dropped nut.', again: 'Drag a different tool to the gap.', wall: ['slip', 'lock', 'needle', 'dikes'], right: ['needle'], use: function (k, next) { reachUse(next); }, wrong: {
+        stages: [{ ask: 'Drag (or tap) a tool that can reach the dropped nut.', again: 'Drag (or tap) a different tool to the gap.', wall: ['slip', 'lock', 'needle', 'dikes'], right: ['needle'], use: function (k, next) { reachUse(next); }, wrong: {
           slip: { kind: 'nofit', pop: 'TOO WIDE', t: 'The slip-joint pliers won’t fit.', why: 'Slip-joint pliers have short, wide jaws. They can’t fit down the narrow gap.', fix: NEEDLE_FIX },
           lock: { kind: 'nofit', pop: 'TOO WIDE', t: 'The locking pliers won’t fit.', why: 'Locking pliers have short, wide jaws for clamping. They can’t reach down the gap.', fix: NEEDLE_FIX },
           dikes: { kind: 'nofit', pop: 'WON’T REACH', t: 'The cutters won’t reach it.', why: 'Diagonal cutters are for cutting wire and zip ties. Their short jaws can’t reach down the gap, and they would cut the part, not hold it.', fix: NEEDLE_FIX } } }]
@@ -392,7 +402,7 @@ CC.simList.push({ id: 'wrench', unit: 'tools', icon: '🔧', title: 'Wrench work
       mk('path', { d: 'M ' + hx + ',' + (F.y + 40) + ' Q ' + (hx - 30) + ',' + (F.y + 130) + ' ' + (hx + 10) + ',' + (F.y + 215), class: 'wrench-arrow' }, gd);
       mk('path', { d: 'M ' + (hx - 10) + ',' + (F.y + 205) + ' l 24,40 l 18,-44 z', fill: '#ffcf33' }, gd);
       txt(gd, hx + 40, F.y + 150, 'PULL', 'wrench-tag');
-      var ang = 0, last = null, live = true, PULL = 'Pull the handle down, toward you.';
+      var ang = 0, last = null, live = true, PULL = 'Pull the handle down, toward you (or tap ▼ Pull).';
       if (!o.wait) { setStep(PULL); hi([P.rot]); }
       function turn(d) {
         if (!live) return;
@@ -400,7 +410,7 @@ CC.simList.push({ id: 'wrench', unit: 'tools', icon: '🔧', title: 'Wrench work
         if (d < 0 && Math.floor(-ang / 10) > Math.floor(-before / 10)) sfx.click();
         if (ang >= 14) { live = false; return pushFail(); }
         if (o.check && ang < -8 && o.check() === false) { live = false; return; }
-        if (ang <= -36) { live = false; ang = -36; P.set(ang); gd.remove(); sfx.clip(); FX.tone(660, 0.12, 0.12, 'sine'); pop(F.x, F.y - 160, 'LOOSE!', true); say('<b>Loose!</b> You pulled the wrench toward you. If it slips while you pull, your hand comes toward you, not into the metal.', 'good'); next(); }
+        if (ang <= -36) { live = false; ang = -36; P.set(ang); gd.remove(); pad(); sfx.clip(); FX.tone(660, 0.12, 0.12, 'sine'); pop(F.x, F.y - 160, 'LOOSE!', true); say('<b>Loose!</b> You pulled the wrench toward you. If it slips while you pull, your hand comes toward you, not into the metal.', 'good'); next(); }
       }
       function pushFail() {
         hi([]); setStep('Watch what happens.'); mistake('Pushed the wrench away');
@@ -425,7 +435,9 @@ CC.simList.push({ id: 'wrench', unit: 'tools', icon: '🔧', title: 'Wrench work
       P.rot.addEventListener('pointerup', up); P.rot.addEventListener('pointercancel', up);
       P.rot.setAttribute('tabindex', 0); P.rot.setAttribute('role', 'slider'); P.rot.setAttribute('aria-label', 'Wrench handle. Down arrow pulls it toward you, up arrow pushes it away.');
       P.rot.addEventListener('keydown', function (e) { if (e.key === 'ArrowDown') { e.preventDefault(); turn(-12); } else if (e.key === 'ArrowUp') { e.preventDefault(); turn(12); } });
-      return { reset: function () { ang = 0; P.set(0); live = true; last = null; }, msg: PULL };
+      var btns = [['▼ Pull', 'Pull the handle down, toward you', function () { turn(-12); }], ['▲ Push', 'Push the handle up, away from you', function () { turn(12); }]];
+      pad((o.extra || []).concat(btns));
+      return { btns: btns, reset: function () { ang = 0; P.set(0); live = true; last = null; }, msg: PULL };
     }
 
     /* ---------- right-tool interactions ---------- */
@@ -441,16 +453,17 @@ CC.simList.push({ id: 'wrench', unit: 'tools', icon: '🔧', title: 'Wrench work
       mk('path', { d: 'M ' + (F.x + 330) + ',470 L ' + (F.x + 130) + ',470', class: 'wrench-arrow' }, arr);
       mk('path', { d: 'M ' + (F.x + 130) + ',448 l -40,22 l 40,22 z', fill: '#ffcf33' }, arr);
       function setX() { sw.setAttribute('transform', 'translate(' + dx.toFixed(1) + ',0)'); iw.setAttribute('transform', 'translate(' + (INS.x + dx * 0.6).toFixed(1) + ',' + INS.y + ') scale(1.6)'); }
-      setX(); setStep('Slide the wrench onto the nut: drag it left.'); hi([g]);
+      setX(); setStep('Slide the wrench onto the nut: drag it left (or tap ◀).'); hi([g]);
       var x0 = null, d0 = 0, live = true;
       function moveTo(v) {
         if (!live) return; dx = clamp(v, 0, 260); setX();
-        if (dx < 12) { live = false; dx = 0; setX(); arr.remove(); hi([]); sfx.clip(); pop(F.x, 240, 'SLID ON!', true); say('<b>It slid right on from the side.</b> The U-shaped opening doesn’t need any room above the nut.', 'good'); next(); }
+        if (dx < 12) { live = false; dx = 0; setX(); arr.remove(); hi([]); pad(); sfx.clip(); pop(F.x, 240, 'SLID ON!', true); say('<b>It slid right on from the side.</b> The U-shaped opening doesn’t need any room above the nut.', 'good'); next(); }
       }
       g.addEventListener('pointerdown', function (ev) { if (!live) return; ev.preventDefault(); FX.audio(); g.setPointerCapture(ev.pointerId); x0 = toSvg(ev).x; d0 = dx; });
       g.addEventListener('pointermove', function (ev) { if (x0 === null) return; moveTo(d0 + toSvg(ev).x - x0); });
       g.addEventListener('pointerup', function () { x0 = null; }); g.addEventListener('pointercancel', function () { x0 = null; });
       g.setAttribute('tabindex', 0); g.addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft') { e.preventDefault(); moveTo(dx - 60); } });
+      pad([['◀ Slide left', 'Slide the wrench left onto the nut', function () { moveTo(dx - 60); }]]);
     }
     function comboPick(next) {
       var ov = mk('g', {}, st.toolL), openRight = Math.random() < 0.5, L = 250, s = 1.15;
@@ -493,14 +506,14 @@ CC.simList.push({ id: 'wrench', unit: 'tools', icon: '🔧', title: 'Wrench work
       }
       draw();
       var snug = false, y0 = null, g0 = 0;
-      setStep('Drag the thumb wheel down to close the jaw on the nut.'); hi([wheel]);
+      setStep('Drag the thumb wheel down to close the jaw on the nut (or tap ▼ Roll wheel).'); hi([wheel]);
       say('<b>The jaw is wide open.</b> See the gap between the jaw and the nut? An adjustable wrench has to be set snug first.', '');
       function setGap(v) {
         if (snug) return; gap = clamp(v, 0, 30); draw();
         if (gap < 1.5) {
           snug = true; gap = 0; draw(); sfx.click(); pop(F.x, F.y - 160, 'SNUG', true); lbl.remove();
           say('<b>Snug: no gap.</b> The jaw grips the nut tight. Now pull.', 'good');
-          pull.reset(); setStep(pull.msg); hi([rot]);
+          pull.reset(); pad(pull.btns); setStep(pull.msg); hi([rot]);
         }
       }
       wheel.addEventListener('pointerdown', function (ev) { if (snug) return; ev.preventDefault(); ev.stopPropagation(); FX.audio(); wheel.setPointerCapture(ev.pointerId); y0 = toSvg(ev).y; g0 = gap; });
@@ -509,6 +522,7 @@ CC.simList.push({ id: 'wrench', unit: 'tools', icon: '🔧', title: 'Wrench work
       wheel.addEventListener('keydown', function (e) { if (e.key === 'ArrowDown') { e.preventDefault(); e.stopPropagation(); setGap(gap - 6); } });
       var pull = pullUse(P, function () { lbl.remove(); next(); }, {
         wait: true,
+        extra: [['▼ Roll wheel', 'Roll the thumb wheel down to close the jaw', function () { setGap(gap - 6); }]],
         skip: function (ev) { return wheel.contains(ev.target); },
         check: function () {
           if (snug) return true;
@@ -517,7 +531,7 @@ CC.simList.push({ id: 'wrench', unit: 'tools', icon: '🔧', title: 'Wrench work
           tween(260, function (q) { P.set(-8 - 30 * q, -20 * q, 50 * q); }, function () {
             pop(F.x, 140, 'SLIPPED!'); shake(st.scene, 2);
             say('<b>✗ The wrench slipped.</b> The jaw was still loose, so it slid around the nut and started to round the corners. <div class="rightans">Roll the <b>thumb wheel</b> until the jaw is snug on the nut, with no gap. Then pull.</div>', 'bad');
-            later(function () { pull.reset(); setStep('Drag the thumb wheel down to close the jaw on the nut.'); hi([wheel]); }, 1400);
+            later(function () { pull.reset(); setStep('Drag the thumb wheel down to close the jaw on the nut (or tap ▼ Roll wheel).'); hi([wheel]); }, 1400);
           });
           return false;
         }
@@ -537,17 +551,19 @@ CC.simList.push({ id: 'wrench', unit: 'tools', icon: '🔧', title: 'Wrench work
       }
       draw();
       txt(lbl, px - 60, py + 112, 'pivot: 2 spots', 'wrench-tag', 'middle');
-      setStep('Drag the yellow pivot down to the wide jaw spot.'); hi([knob]);
+      setStep('Drag the yellow pivot down to the wide jaw spot (or tap ▼ Pivot).'); hi([knob]);
+      pad([['▼ Pivot', 'Move the pivot down to the wide spot', function () { if (!phase) setOff(off + 13); }]]);
       say('<b>The jaws are on the small setting.</b> They can’t open wide enough for this thick rod.', '');
       var phase = 0, y0 = null, g0 = 0, start = null;
       function setOff(v) {
         off = clamp(v, 0, 26); draw();
-        if (off > 22) { off = 26; draw(); phase = 1; y0 = null; sfx.click(); pop(px, py - 60, 'WIDE', true); lbl.remove(); setStep('Drag the pliers up onto the round rod.'); hi([inner]); say('<b>Wide setting.</b> The pivot moved to its second spot, so the jaws open bigger.', 'good'); }
+        if (off > 22) { off = 26; draw(); phase = 1; y0 = null; sfx.click(); pop(px, py - 60, 'WIDE', true); lbl.remove(); setStep('Drag (or tap) the pliers up onto the round rod.'); hi([inner]);
+          pad([['▲ Put on the rod', 'Put the pliers on the round rod', snapDrop]]); say('<b>Wide setting.</b> The pivot moved to its second spot, so the jaws open bigger.', 'good'); }
       }
       function tryDrop() {
         var jx = px + dx - 30 * sc, jy = py + dy + 13 * sc;
         if (Math.hypot(jx - F.x, jy - F.y) > 80) return;
-        phase = 2; hi([]); dx = F.x - (px - 30 * sc); dy = F.y - (py + 13 * sc); draw();
+        phase = 2; hi([]); pad(); dx = F.x - (px - 30 * sc); dy = F.y - (py + 13 * sc); draw();
         tween(400, function (q) { s = 8 * (1 - q); draw(); }, function () {
           sfx.clip(); pop(F.x, F.y - 120, 'GRIPPED!', true);
           say('<b>Gripped!</b> On the wide setting the jaws fit all the way around the thick rod.', 'good'); next();
@@ -563,17 +579,19 @@ CC.simList.push({ id: 'wrench', unit: 'tools', icon: '🔧', title: 'Wrench work
         inner.setPointerCapture(ev.pointerId); var p = toSvg(ev); start = { x: p.x, y: p.y, dx: dx, dy: dy };
       });
       inner.addEventListener('pointermove', function (ev) { if (!start || phase !== 1) return; var p = toSvg(ev); dx = start.dx + p.x - start.x; dy = start.dy + p.y - start.y; draw(); });
-      inner.addEventListener('pointerup', function () { if (!start) return; start = null; if (phase === 1) tryDrop(); });
+      function snapDrop() { if (phase !== 1) return; dx = F.x - (px - 30 * sc); dy = F.y - (py + 13 * sc); tryDrop(); }
+      inner.addEventListener('pointerup', function () { if (!start) return; var s0 = start; start = null; if (phase !== 1) return; if (Math.hypot(dx - s0.dx, dy - s0.dy) < 8) snapDrop(); else tryDrop(); });
       inner.addEventListener('pointercancel', function () { start = null; });
       inner.setAttribute('tabindex', 0); inner.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && phase === 1) { e.preventDefault(); dx = F.x - (px - 30 * sc); dy = F.y - (py + 13 * sc); tryDrop(); } });
     }
     function cutUse(next) {
       var P = placeAt('dikes', CUT.x, CUT.y, 180, 1.7, 1, JC.dikes), open = 1, y0 = null, live = true;
-      setStep('Squeeze the cutters: drag them down.'); hi([P.rot]);
+      setStep('Squeeze the cutters: drag them down (or tap Squeeze).'); hi([P.rot]);
+      pad([['✊ Squeeze', 'Squeeze the cutters', function () { setOpen(open - 0.35); }]]);
       function setOpen(v) {
         if (!live) return; open = clamp(v, 0, 1); P.draw(open);
         if (open <= 0.04) {
-          live = false; P.draw(0); sfx.clip(); FX.tone(1400, 0.05, 0.2, 'square'); pop(F.x, F.y - 140, 'SNIP!', true); hi([]);
+          live = false; P.draw(0); pad(); sfx.clip(); FX.tone(1400, 0.05, 0.2, 'square'); pop(F.x, F.y - 140, 'SNIP!', true); hi([]);
           tween(700, function (q) { st.tieG.setAttribute('transform', 'translate(' + (30 * q) + ',' + (320 * q * q) + ')'); st.tieG.style.opacity = String(1 - q); });
           say('<b>Snip!</b> The cutters’ sharp edges went right through the zip tie.', 'good'); next();
         }
@@ -585,12 +603,13 @@ CC.simList.push({ id: 'wrench', unit: 'tools', icon: '🔧', title: 'Wrench work
     }
     function reachUse(next) {
       var start = 320, tip = start, P = placeAt('needle', F.x, start, -90, 1.1, 0.25, TIP.needle), grabbed = false, live = true, y0 = null, t0 = 0;
-      setStep('Drag the pliers down the gap to the nut.'); hi([P.rot]);
+      setStep('Drag the pliers down the gap to the nut (or tap ▼ Down).'); hi([P.rot]);
+      pad([['▼ Down', 'Move the pliers down', function () { setTip(tip + 70); }], ['▲ Up', 'Move the pliers up', function () { setTip(tip - 70); }]]);
       function setTip(v) {
         if (!live) return; tip = clamp(v, 290, 576); P.set(0, 0, tip - start);
         if (grabbed) st.part.setAttribute('transform', 'translate(0,' + (tip - 576).toFixed(1) + ')');
-        if (!grabbed && tip >= 572) { grabbed = true; tip = 576; P.set(0, 0, tip - start); P.draw(0); sfx.click(); pop(F.x + 200, 480, 'GOT IT', true); setStep('Drag the pliers back up, out of the gap.'); y0 = null; }
-        else if (grabbed && tip <= 300) { live = false; hi([]); sfx.clip(); pop(F.x, 240, 'OUT!', true); say('<b>Got it out!</b> The long, thin jaws fit down the narrow gap and held the small nut.', 'good'); next(); }
+        if (!grabbed && tip >= 572) { grabbed = true; tip = 576; P.set(0, 0, tip - start); P.draw(0); sfx.click(); pop(F.x + 200, 480, 'GOT IT', true); setStep('Drag the pliers back up, out of the gap (or tap ▲ Up).'); y0 = null; }
+        else if (grabbed && tip <= 300) { live = false; hi([]); pad(); sfx.clip(); pop(F.x, 240, 'OUT!', true); say('<b>Got it out!</b> The long, thin jaws fit down the narrow gap and held the small nut.', 'good'); next(); }
       }
       P.rot.addEventListener('pointerdown', function (ev) { if (!live) return; ev.preventDefault(); FX.audio(); P.rot.setPointerCapture(ev.pointerId); y0 = toSvg(ev).y; t0 = tip; });
       P.rot.addEventListener('pointermove', function (ev) { if (y0 === null) return; setTip(t0 + toSvg(ev).y - y0); });
@@ -645,9 +664,9 @@ CC.simList.push({ id: 'wrench', unit: 'tools', icon: '🔧', title: 'Wrench work
       wrongAnim(k, w, function () { bad(w); redraw(); st.busy = false; drawWall(); setStep(S.again); });
     }
     function drawWallOff() { tiles().forEach(function (t) { t.classList.add('off'); }); }
-    function redraw() { st.gen = ++GEN; st.scene.innerHTML = ''; st.toolL.innerHTML = ''; st.fx.innerHTML = ''; st.head = null; st.job.scene(st.scene); }
+    function redraw() { pad(); st.gen = ++GEN; st.scene.innerHTML = ''; st.toolL.innerHTML = ''; st.fx.innerHTML = ''; st.head = null; st.job.scene(st.scene); }
     function nextStage() {
-      st.si++; hi([]);
+      st.si++; hi([]); pad();
       if (st.si < st.job.stages.length) { setStep('Watch: the job is moving on.'); later(function () { redraw(); startStage(); }, 900); return; }
       var last = st.j === st.jobs.length - 1;
       setStep(last ? 'Tap See my results.' : 'Tap Next job.');
@@ -663,7 +682,7 @@ CC.simList.push({ id: 'wrench', unit: 'tools', icon: '🔧', title: 'Wrench work
     }
     function startJob() {
       st.timers.forEach(clearTimeout); st.timers = []; st.gen = ++GEN;
-      st.job = JOBS[st.jobs[st.j]]; st.si = 0; st.head = null;
+      st.job = JOBS[st.jobs[st.j]]; st.si = 0; st.head = null; pad();
       svg.innerHTML = '';
       mk('defs', {}, svg).innerHTML = '<radialGradient id="simfire"><stop offset="0" stop-color="#fffbe0"/><stop offset=".35" stop-color="#ffd23c"/><stop offset=".7" stop-color="#ff6a00"/><stop offset="1" stop-color="#ff2a00" stop-opacity="0"/></radialGradient>' +
         '<linearGradient id="wrm" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8c929e"/><stop offset=".4" stop-color="#eef1f5"/><stop offset=".65" stop-color="#c3c8d1"/><stop offset="1" stop-color="#7d8390"/></linearGradient>' +

@@ -301,7 +301,7 @@
       t.g.addEventListener('pointerdown', function (ev) {
         if (!st || st.phase !== 'job' || st.busy) return;
         ev.preventDefault(); F.audio();
-        var p = toSvg(ev); grab = [p.x - t.x, p.y - t.y]; moved = 0;
+        var p = toSvg(ev); grab = [p.x - t.x, p.y - t.y]; moved = 0; t.start = [t.x, t.y];
         st.toolLayer.appendChild(t.g); t.g.setPointerCapture(ev.pointerId); t.g.classList.add('drag'); svg.classList.add('dragging');
       });
       t.g.addEventListener('pointermove', function (ev) {
@@ -311,6 +311,8 @@
       function up(ev) {
         if (!grab) return; grab = null; t.g.classList.remove('drag'); svg.classList.remove('dragging'); st.zone.classList.remove('near');
         var p = ev && ev.clientX !== undefined ? toSvg(ev) : { x: t.x, y: t.y };
+        /* a tap (no real movement) tries this tool on the job, the same as Enter */
+        if (t.start && Math.hypot(t.x - t.start[0], t.y - t.start[1]) < 12) { place(t, t.start[0], t.start[1]); return judge(t); }
         if (inZone(p.x, p.y) || inZone(t.x, t.y)) judge(t); else goHome(t);
       }
       t.g.addEventListener('pointerup', up); t.g.addEventListener('pointercancel', function () { if (grab) { grab = null; t.g.classList.remove('drag'); svg.classList.remove('dragging'); goHome(t); } });
@@ -446,7 +448,7 @@
       mk('text', { x: 84, y: 120, class: 'toolbox-cardsm' }, st.card).textContent = 'JOB CARD #' + (st.i + 1);
       wrapText(job[0], 24).forEach(function (l, i) { mk('text', { x: 84, y: 180 + i * 46, class: 'toolbox-card' }, st.card).textContent = l; });
       mk('line', { x1: 84, y1: 340, x2: 560, y2: 340, stroke: '#d6cfbf', 'stroke-width': 3 }, st.card);
-      setStep(job[0] + ': drag the right tool up onto the job.');
+      setStep(job[0] + ': drag (or tap) the right tool to use it on the job.');
       nextOn(allTools());
       fb.innerHTML = ''; act.innerHTML = '';
       if (timerOn) startTimer(); showStats();
@@ -465,7 +467,7 @@
       var job = st.jobs[st.i], k = job[1];
       st.mistakes++; st.streak = 0; st.firstTry = false; showStats();
       hint(k);
-      setStep('Drag the glowing ' + NAMES[k] + ' onto the job.'); nextOn([st.T[k] && st.T[k].g]);
+      setStep('Drag (or tap) the glowing ' + NAMES[k] + ' onto the job.'); nextOn([st.T[k] && st.T[k].g]);
       say('<b>⏱ Time’s up!</b> The right tool is the <b>' + NAMES[k] + '</b> (it’s glowing). ' + ui.esc(info(k)[0]) + ' <div class="rightans">Drag the ' + NAMES[k] + ' onto the job.</div>',
         'Time’s up! The right tool is the ' + NAMES[k] + '. ' + info(k)[0] + ' Drag it onto the job.', 'bad');
     }
@@ -506,7 +508,7 @@
         say(html, plain('Not the ' + NAMES[t.k] + '. ' + w + ' The ' + NAMES[t.k] + ' is for: ' + low(wi[0]) + ' Right tool: the ' + NAMES[right] + '. It is for: ' + low(ri[0])), 'bad');
         hint(right);
         if (kind === 'drop') drawScene(job);
-        setStep('Drag the glowing ' + NAMES[right] + ' onto the job.'); nextOn([st.T[right] && st.T[right].g]);
+        setStep('Drag (or tap) the glowing ' + NAMES[right] + ' onto the job.'); nextOn([st.T[right] && st.T[right].g]);
       });
     }
     function done() {

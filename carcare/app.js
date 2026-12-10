@@ -148,16 +148,80 @@
       '<div class="card hero"><img class="cover" src="img/cover.png" alt=""><div class="txt"><h2>Car Care Essentials: study for the final</h2>' +
       '<p class="lead">Short notes, flashcards, quizzes that explain every answer, and hands-on practice for every unit. Tap 🔊 anywhere to hear it read aloud.</p>' + sayBtn('Car Care Essentials: study for the final. Short notes, flashcards, quizzes that explain every answer, and hands-on practice for every unit. Tap the speaker button anywhere to hear it read aloud.', 'Read this') + '</div></div>' +
       '<a class="review r4" href="#study"><span class="big">🎯</span><div><b>Study what I need most</b>One tap: about 12 questions picked for you, from what you missed, your weakest units, and safety. About 10 minutes.' + (missCount() ? ' <span class="pill">' + missCount() + ' to try again</span>' : '') + '</div></a>' +
+      countdown() +
       '<a class="review" href="#final"><span class="big">🏁</span><div><b>Final Exam Review</b>A 50-question test like the real final, or practice with answers as you go.' + (fb !== undefined ? ' Your best test: ' + fb + '%.' : fbp !== undefined ? ' Your best practice: ' + fbp + '%.' : '') + '</div></a>' +
       '<a class="review r3" href="#play"><span class="big">🎮</span><div><b>Games &amp; simulators</b>' + playCount() + ' hands-on activities: jump-start a car, change a flat, fix the brakes and more. Each one says which unit it practices.</div></a>' +
       '<a class="review r2" href="#partid"><span class="big">🔎</span><div><b>Part ID round</b>Name the part from a word bank, like the last section of the final.</div></a>' +
       '<div class="quick"><a href="#ready" class="qk">📊 How ready am I?</a><a href="#vin" class="qk">🔢 VIN decoder</a><a href="#tirecode" class="qk">🛞 Tire code reader</a><a href="#oilgrade" class="qk">🛢️ What does 5W-30 mean?</a><a href="#dash" class="qk">🚨 Dashboard lights</a><a href="#bench" class="qk">🧰 Workbench</a><a href="#tools" class="qk">🔧 Tool ID</a></div>' +
       '<div class="sem">Units</div><div class="utiles">' + tiles + '</div>' +
       '<p class="note">Made for studying, not by the class. Where the class slides say something confusing or wrong, the notes point it out in <i>italics</i>. Your scores stay on this device only.</p>';
+    wireCountdown();
     window.scrollTo(0, 0);
   }
 
   /* ---------- how ready am I? (2026-12-09): every unit's quiz, last test, and simulators in one place ---------- */
+  /* final exam countdown (2026-12-10): she types her final's date; each day gets 2-3 tasks picked from her results.
+     Tapping a task marks it done for today (kept on this device). */
+  function dayKey(d) { d = d || new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function daysLeft() {
+    if (!store.examDate) return null;
+    var p = store.examDate.split('-'), ex = new Date(+p[0], +p[1] - 1, +p[2]), t = new Date(); t.setHours(0, 0, 0, 0);
+    return Math.round((ex - t) / 86400000);
+  }
+  function weakUnits(n) {
+    return CC.units.map(function (u) { var sc = unitScore(u.id); return [u, sc === undefined ? -1 : sc]; }).sort(function (a, b) { return a[1] - b[1]; }).slice(0, n).map(function (x) { return x[0]; });
+  }
+  function planTasks(d) {
+    var w = weakUnits(2), u = w[0], sims = (CC.simList || []).filter(function (x) { return x.unit === u.id && !simMastered(x.id); });
+    var sim = sims.filter(function (x) { return best('sim:' + x.id) === undefined; })[0] || sims[0];
+    var T = [];
+    if (d === 0) {
+      T.push(['#final/quick', '⚡ Warm up with a Quick review (5 minutes)']);
+      T.push(['#u/' + u.id, '📖 Skim your ' + u.name + ' notes one last time']);
+    } else if (d === 1) {
+      T.push(['#final/safety', '🦺 Safety challenge']);
+      T.push(['#study', '🎯 Study what I need most']);
+      T.push(['#partid', '🔎 Part ID round']);
+    } else if (d === 2) {
+      T.push(['#final/test', '📝 Full practice test (test mode)']);
+      T.push(['#study', '🎯 Then: Study what I need most']);
+    } else if (d <= 6) {
+      T.push(['#study', '🎯 Study what I need most']);
+      if (sim) T.push(['#sim/' + sim.id, '🎮 ' + sim.title + ' (try 🎯 Challenge mode)']);
+      T.push(['#final/quick', '⚡ Quick review']);
+    } else {
+      T.push(['#u/' + u.id, '📖 Read your weakest unit’s notes: ' + u.name]);
+      T.push(['#quiz/' + u.id, '✅ Take the ' + u.name + ' quiz']);
+      if (sim) T.push(['#sim/' + sim.id, '🎮 ' + sim.title]);
+      T.push(['#study', '🎯 Study what I need most']);
+    }
+    return T;
+  }
+  function countdown() {
+    var d = daysLeft();
+    if (d === null || d < 0) {
+      return '<div class="cdown set"><b>📅 When is your final?</b> <input type="date" id="exdate" aria-label="Date of your final exam"> <button type="button" class="btn" id="exsave">Make my plan</button>' +
+        (d !== null && d < 0 ? ' <span class="small">Your last final date has passed.</span>' : '') + '<div class="small">You get a short study plan for each day until the final. It stays on this device.</div></div>';
+    }
+    var today = dayKey(), done = (store.planDone && store.planDone[today]) || [], T = planTasks(d);
+    var head = d === 0 ? '📅 Your final is TODAY. You’ve got this!' : d === 1 ? '📅 Your final is TOMORROW' : '📅 ' + d + ' days until your final';
+    var talk = head.replace('📅 ', '') + '. Today’s plan: ' + T.map(function (t) { return t[1].replace(/^\S+\s/, ''); }).join('. ') + '.';
+    return '<div class="cdown"><div class="cdhead"><b>' + head + '</b>' + sayBtn(talk, 'Read') + '<button type="button" class="linkbtn" id="exchange">Change date</button></div>' +
+      '<div class="cdsub">Today’s plan' + (d === 1 ? ' (and get some sleep tonight)' : '') + ':</div><div class="cdtasks">' +
+      T.map(function (t, k) { var ok = done.indexOf(t[0]) >= 0; return '<a class="cdtask' + (ok ? ' ok' : '') + '" href="' + t[0] + '" data-t="' + esc(t[0]) + '"><span class="ck">' + (ok ? '✓' : (k + 1)) + '</span>' + esc(t[1]) + '</a>'; }).join('') + '</div></div>';
+  }
+  function wireCountdown() {
+    var sv = document.getElementById('exsave');
+    if (sv) {
+      var inp = document.getElementById('exdate'); inp.min = dayKey();
+      sv.onclick = function () { if (!inp.value) { inp.focus(); return; } store.examDate = inp.value; save(); home(); };
+    }
+    var ch = document.getElementById('exchange'); if (ch) ch.onclick = function () { delete store.examDate; save(); home(); };
+    [].forEach.call(document.querySelectorAll('.cdtask'), function (a) {
+      a.addEventListener('click', function () { var k = dayKey(), t = a.getAttribute('data-t'), prev = (store.planDone && store.planDone[k]) || []; if (prev.indexOf(t) < 0) prev.push(t); store.planDone = {}; store.planDone[k] = prev; save(); });
+    });
+  }
+
   /* a unit's current score: last practice test if there is one, else the best unit quiz */
   function unitScore(uid) {
     var runs = store.finalRuns || [], last = runs.length ? runs[runs.length - 1] : null, t = last && last.by && last.by[uid];

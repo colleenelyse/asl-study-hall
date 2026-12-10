@@ -16,6 +16,7 @@
     '.kit-blink{animation:kitblink 1s steps(1) infinite}@keyframes kitblink{50%{opacity:.1}}' +
     '.kit-spin{transform-box:fill-box;transform-origin:center;animation:kitspin .35s linear infinite}@keyframes kitspin{to{transform:rotate(360deg)}}' +
     '.kit-fall{animation:kitfall 6s linear infinite}@keyframes kitfall{from{transform:translateY(-60px)}to{transform:translateY(60px)}}' +
+    '.kit-picked>rect{stroke:#ffe14d;stroke-width:9}.kit-picked{filter:drop-shadow(0 12px 10px rgba(0,0,0,.5))}' +
     '@media (prefers-reduced-motion:reduce){.kit-blink,.kit-spin,.kit-fall{animation:none}}';
   function addCss() { if (document.getElementById('kit-style')) return; var s = document.createElement('style'); s.id = 'kit-style'; s.textContent = CSS; document.head.appendChild(s); }
   function strip(h) { return String(h).replace(/<[^>]+>/g, ' ').replace(/✗|✓|💥|🎉/g, '').replace(/\s+/g, ' ').trim(); }
@@ -332,7 +333,7 @@
     function shelfLeft() { var out = []; Object.keys(st.cards).forEach(function (id) { if (!st.cards[id]._packed) out.push(st.cards[id]); }); return out; }
     function packTurn() {
       if (st.part !== 1) return;
-      if (st.packed < KIT.length) { turn('Drag a kit item from the shelf into the trunk.', shelfLeft()); return; }
+      if (st.packed < KIT.length) { turn('Drag (or tap) a kit item from the shelf into the trunk.', shelfLeft()); return; }
       act.innerHTML = '<button class="btn primary" id="kitgo">Close the trunk and drive</button>';
       var btn = box.querySelector('#kitgo');
       btn.onclick = function () { ui.stopTalk(); startRoad(); };
@@ -361,7 +362,7 @@
         },
         steps: [
           { type: 'hazard' },
-          { want: ['flashlight'], tgt: 'tire', bar: 'See the flat in the dark: drag the right item onto the tire.',
+          { want: ['flashlight'], tgt: 'tire', bar: 'See the flat in the dark: drag (or tap) the right item onto the tire.',
             what: 'It’s still pitch dark. You can’t see the tire, the lug nuts, or your tools.', why: 'You need light to work safely at night.',
             right: 'Use the <b>flashlight</b>.', soft: { triangles: 'Triangles come next. First you need light, so you can see where you’re walking and what you’re doing.' },
             ok: '<b>✓ Flashlight.</b> Now you can see the flat tire. Next, warn the drivers coming up behind you.', fx: function (L, T) {
@@ -380,7 +381,7 @@
           var c = carSide(L, 480, 682, { hood: true, k: 1.35 });
           T.batt = { x: c.bx, y: c.by, r: 120 }; T.car = c;
         },
-        steps: [{ want: ['cables'], tgt: 'batt', bar: 'Fix the dead battery: drag the right item onto it.',
+        steps: [{ want: ['cables'], tgt: 'batt', bar: 'Fix the dead battery: drag (or tap) the right item onto it.',
           what: 'You turn the key again: click, click. Still dead.', why: 'A dead battery needs power from another battery to crank the engine.',
           right: 'Use the <b>jumper cables or a jump box</b>.', sp: { charger: 'Your phone would charge, but the car battery stays dead.', tools: 'You poke around with a wrench. The battery is still dead: click, click.' },
           ok: '<b>✓ Jumper cables or jump box.</b> Power from another battery cranks the engine, and it starts! Remember the order from the notes: red on the + posts first, and the last black clamp goes on bare metal, away from the battery.',
@@ -395,7 +396,7 @@
           T.wheel = { x: c.fx, y: c.wy, r: 120 }; T.car = c;
           var l = mk('text', { x: c.fx + 140, y: c.wy + 12, 'text-anchor': 'start', class: 'kit-big' }, L); l.textContent = '◀ DRIVE WHEEL';
         },
-        steps: [{ want: ['litter'], tgt: 'wheel', bar: 'Get unstuck: drag the right item onto the drive wheel.',
+        steps: [{ want: ['litter'], tgt: 'wheel', bar: 'Get unstuck: drag (or tap) the right item onto the drive wheel.',
           what: 'The wheel keeps spinning on the slick ice. The car doesn’t move.', why: 'On ice, the tire has nothing to grip.',
           right: 'Pour <b>kitty litter or sand</b> under the drive wheels for traction.',
           sp: { water: 'The water freezes and makes the ice even slicker!', scraper: 'You chip at the ice a little, but the wheel still spins.' },
@@ -424,7 +425,7 @@
           [[790, 468], [818, 474]].forEach(function (p) { mk('circle', { cx: p[0], cy: p[1], r: 6, fill: '#c41a28' }, L); });
           T.cut = { x: 800, y: 450, r: 150 };
         },
-        steps: [{ want: ['firstaid'], tgt: 'cut', bar: 'Take care of the cut: drag the right item onto it.',
+        steps: [{ want: ['firstaid'], tgt: 'cut', bar: 'Take care of the cut: drag (or tap) the right item onto it.',
           what: 'The cut stays open and dirty.', why: 'A cut needs to be cleaned and covered so it doesn’t get infected.',
           right: 'Use the <b>first-aid kit</b>: clean the cut and put a bandage on it.',
           sp: { gloves: 'Gloves protect your hands BEFORE you get hurt. Now the cut needs care first.' },
@@ -446,8 +447,8 @@
           mk('path', { d: 'M 370,700 Q 440,556 600,584 Q 760,552 900,586 Q 1070,540 1200,700 Z', fill: '#f4f8fb', stroke: '#cfdbe5', 'stroke-width': 4 }, L);
           T.driver = { x: c.dx, y: c.dy, r: 125 }; T.car = c;
         },
-        steps: [{ wantAll: ['blanket', 'water'], tgt: 'driver', bar: 'Get ready for a long, cold wait: drag what you need onto the driver.',
-          bar2: 'One more thing for the long wait: drag it onto the driver.',
+        steps: [{ wantAll: ['blanket', 'water'], tgt: 'driver', bar: 'Get ready for a long, cold wait: drag (or tap) what you need onto the driver.',
+          bar2: 'One more thing for the long wait: drag (or tap) it onto the driver.',
           what: 'It doesn’t help you get through a long, cold wait.', why: 'When you’re stuck in winter, you need to stay warm and have something to drink while you wait.',
           right: 'Use the <b>blanket</b> (to stay warm) and the <b>water</b> (to drink).',
           soft: { charger: 'Smart: a charged phone lets you call for help. But you also need to stay warm and have something to drink.', gloves: 'Gloves keep your hands warm, but you need more than that for a long wait.' },
@@ -471,7 +472,7 @@
           var t2 = mk('text', { x: 1370, y: 190, 'text-anchor': 'middle', class: 'kit-lbl' }, s); t2.textContent = 'Front and rear tires:';
           var t3 = mk('text', { x: 1370, y: 236, 'text-anchor': 'middle', class: 'kit-lbl', style: 'font-size:34px' }, s); t3.textContent = '35 PSI cold';
         },
-        steps: [{ want: ['gauge'], tgt: 'tire', bar: 'Find out how much air is in it: drag the right item onto the tire.',
+        steps: [{ want: ['gauge'], tgt: 'tire', bar: 'Find out how much air is in it: drag (or tap) the right item onto the tire.',
           what: 'You still don’t know how much air is in the tire.', why: 'You can’t tell tire pressure just by looking. You have to measure it.',
           right: 'Use the <b>tire gauge</b> on the valve stem. Then fill to the number on the door sticker.',
           ok: '<b>✓ Tire gauge.</b> It reads 24 PSI, but the door sticker says 35 PSI. Add air up to the door-sticker number (not the max on the sidewall). Check it when the tires are cold.',
@@ -488,7 +489,7 @@
           var c = carSide(L, 260, 690, { k: 1.6, frost: true });
           T.glass = { x: c.gx, y: c.gy, r: 150 }; T.car = c;
         },
-        steps: [{ want: ['scraper'], tgt: 'glass', bar: 'Clear the windshield: drag the right item onto it.',
+        steps: [{ want: ['scraper'], tgt: 'glass', bar: 'Clear the windshield: drag (or tap) the right item onto it.',
           what: 'The frost stays put, and you still can’t see out.', why: 'You need clear glass to drive safely.',
           right: 'Use the <b>ice scraper</b>. Scrape the windshield clear before you drive.',
           sp: { water: 'The water freezes on the cold glass and makes even more ice.' },
@@ -513,7 +514,7 @@
           T.ptxt = mk('text', { x: 705, y: 420, 'text-anchor': 'middle', class: 'kit-big' }, p); T.ptxt.textContent = '0%';
           T.phone = { x: 705, y: 370, r: 160 };
         },
-        steps: [{ want: ['charger'], tgt: 'phone', bar: 'Get your phone working: drag the right item onto it.',
+        steps: [{ want: ['charger'], tgt: 'phone', bar: 'Get your phone working: drag (or tap) the right item onto it.',
           what: 'The phone stays dead. You can’t call for help.', why: 'The phone needs power before it can make a call.',
           right: 'Use the <b>phone charger</b>.', sp: { cables: 'Jumper cables are for car batteries, not phones!' },
           ok: '<b>✓ Phone charger.</b> The phone powers up, and you call for help.',
@@ -618,6 +619,15 @@
       bg(st.sceneL, E.mode);
       E.draw(st.sceneL, st.T);
       st.triL = mk('g', {}, svg);
+      /* tap-a-spot layer for placing triangles without dragging (shown only while the triangles are picked up) */
+      st.triPick = false;
+      st.spotHit = mk('rect', { x: 0, y: 0, width: 1600, height: 700, fill: 'transparent', class: 'kit-tap', style: 'display:none' }, svg);
+      st.spotHit.addEventListener('click', function (ev) {
+        var s = curStep();
+        if (!st.triPick || st.busy || st.evDone || !s || s.type !== 'tri') return;
+        F.audio(); placeTri(toSvg(ev));
+        s = curStep(); if (!s || s.type !== 'tri') setTriPick(false);
+      });
       st.tgtRing = mk('circle', { r: 10, fill: 'rgba(255,225,77,.12)', stroke: '#ffcf33', 'stroke-width': 6, 'stroke-dasharray': '16 12', opacity: 0, 'pointer-events': 'none' }, svg);
       var cb = mk('g', {}, svg);
       mk('rect', { x: 330, y: 14, width: 940, height: 58, rx: 14, fill: 'rgba(11,12,28,.82)' }, cb);
@@ -656,8 +666,9 @@
       if (s.type === 'hazard') { turn('Tap the HAZARD button on the dash to turn on your flashers.', [st.T.haz]); return; }
       if (s.type === 'tri') {
         var left = 3 - st.tri.length;
-        if (!st.tri.length) turn('Warn the drivers behind you: drag the right item onto the shoulder behind the car.', trayCards());
-        else turn('Drag ' + left + ' more triangle' + (left > 1 ? 's' : '') + ' onto the shoulder, behind the car, spread out.', [st.tray.triangles.g]);
+        if (st.triPick) turn('Now tap a spot on the shoulder, behind the car (' + left + ' to go, spread out).', [st.tray.triangles.g]);
+        else if (!st.tri.length) turn('Warn the drivers behind you: drag (or tap) the right item, then the shoulder behind the car.', trayCards());
+        else turn('Drag (or tap) ' + left + ' more triangle' + (left > 1 ? 's' : '') + ' onto the shoulder, behind the car, spread out.', [st.tray.triangles.g]);
         return;
       }
       if (s.wantAll && Object.keys(st.got).length) { turn(s.bar2, trayCards()); return; }
@@ -671,6 +682,15 @@
       say('<b>✓ Hazards on.</b> The flashers tell other drivers you’re stopped, so they slow down and move over. Now you need some light.', 'good');
       st.si++; roadTurn();
     }
+    /* tap the triangles, then tap a spot (for students who can't drag) */
+    function setTriPick(on) {
+      st.triPick = !!on;
+      if (st.spotHit) st.spotHit.style.display = on ? '' : 'none';
+      var t = st.tray && st.tray.triangles; if (!t) return;
+      t.g.classList.toggle('kit-picked', !!on);
+      if (on) moveTo(t.g, t.h.x, t.h.y - 16, 1, 160, easeOut); else goHome('triangles', 160);
+    }
+    box.addEventListener('keydown', function (e) { if (e.key === 'Escape' && st && st.triPick && svg.isConnected) { setTriPick(false); roadTurn(); } });
     function goHome(id, ms) { var t = st.tray[id]; moveTo(t.g, t.h.x, t.h.y, 0.92, ms || 300, easeOut); }
     function inScene(p) { return p.y < 700 && p.y > 0 && p.x > 0 && p.x < 1600; }
     function useItem(id, g, p, tapped) {
@@ -682,10 +702,16 @@
         return;
       }
       if (s.type === 'tri') {
-        if (tapped) { goHome(id); if (id === 'triangles') say('Drag the triangles onto the shoulder, behind the car.', ''); else wrong(id, s, st.T.tire); return; }
+        if (tapped && id === 'triangles') {
+          if (st.triPick) { setTriPick(false); roadTurn(); return; }
+          setTriPick(true); say('Triangles picked up. Now tap a spot on the shoulder, behind the car.', ''); roadTurn(); return;
+        }
+        if (tapped) { goHome(id); wrong(id, s, st.T.tire); return; }
         if (!inScene(p)) { goHome(id); return; }
         if (id !== 'triangles') { goHome(id); wrong(id, s, p); return; }
-        placeTri(p); goHome(id, 1); return;
+        placeTri(p); if (st.triPick) moveTo(g, st.tray[id].h.x, st.tray[id].h.y - 16, 1, 1, easeOut); else goHome(id, 1);
+        s = curStep(); if (!s || s.type !== 'tri') setTriPick(false);
+        return;
       }
       var T = st.T[s.tgt];
       if (!tapped && !inScene(p)) { goHome(id); return; }

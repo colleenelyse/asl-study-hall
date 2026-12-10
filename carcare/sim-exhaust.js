@@ -147,7 +147,7 @@
       /* tool tray */
       var tray = mk('g', {}, svg);
       mk('rect', { x: 20, y: 800, width: 380, height: 190, rx: 18, fill: '#1b1e3a', opacity: 0.92 }, tray);
-      var tl = mk('text', { x: 210, y: 834, 'text-anchor': 'middle', class: 'exhaust-sm' }, tray); tl.textContent = 'Drag to the tailpipe:';
+      var tl = mk('text', { x: 210, y: 834, 'text-anchor': 'middle', class: 'exhaust-sm' }, tray); tl.textContent = 'Drag (or tap) to the tailpipe:';
       st.tools = {};
       st.tools.nose = tool('nose', function (g) {
         mk('circle', { cx: 0, cy: 0, r: 52, fill: '#f2d0b0', stroke: '#8a5a3a', 'stroke-width': 4 }, g);
@@ -185,12 +185,14 @@
       t.g.addEventListener('pointerdown', function (ev) {
         if (st.phase !== 'inv') return;
         ev.preventDefault(); F.audio();
-        var p = toSvg(ev); grab = [p.x - t.x, p.y - t.y];
+        var p = toSvg(ev); grab = [p.x - t.x, p.y - t.y]; t.start = [t.x, t.y];
         t.g.classList.add('drag'); svg.appendChild(t.g); t.g.setPointerCapture(ev.pointerId); st.zone.classList.add('on');
       });
       t.g.addEventListener('pointermove', function (ev) { if (!grab) return; var p = toSvg(ev); place(t, p.x - grab[0], p.y - grab[1]); });
       function up() {
         if (!grab) return; grab = null; t.g.classList.remove('drag'); st.zone.classList.remove('on');
+        /* a tap (no real movement) uses the tool, the same as Enter */
+        if (t.start && Math.hypot(t.x - t.start[0], t.y - t.start[1]) < 12) return useTool(t);
         if (Math.hypot(t.x - PIPE[0], t.y - PIPE[1]) < 150) return useTool(t);
         home(t);
         say('Drag it right onto the tailpipe (the round pipe under the bumper).', '');
@@ -272,7 +274,7 @@
       if (st.phase !== 'inv') return;
       if (!st.clues.look) { step('Tap the exhaust smoke to look at it.'); return nextOn([st.look, st.lookLbl]); }
       if (n < 3) {
-        step('Get ' + (3 - n) + ' more clue' + (3 - n > 1 ? 's' : '') + ': drag a tool to the tailpipe, or use a button below.');
+        step('Get ' + (3 - n) + ' more clue' + (3 - n > 1 ? 's' : '') + ': drag (or tap) a tool to the tailpipe, or use a button below.');
         var g = []; if (!st.clues.sniff) g.push(st.tools.nose.g); if (!st.clues.rag) g.push(st.tools.rag.g);
         ['dip', 'cool', 'warm'].forEach(function (k) { if (!st.clues[k]) g.push(tools.querySelector('[data-k="' + k + '"]')); });
         return nextOn(g);

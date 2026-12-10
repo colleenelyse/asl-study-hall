@@ -24,6 +24,8 @@ CC.simList.push({ id: 'interior', unit: 'detail', icon: '🧹', title: 'Interior
     '.sim .interior-tag{font:800 26px system-ui,sans-serif;fill:#fff;stroke:#0b0c1c;stroke-width:6px;paint-order:stroke;pointer-events:none}' +
     '.sim.interior-scrub{cursor:crosshair}.sim .interior-drag{cursor:grab}' +
     '.sim .interior-zone{fill:rgba(255,225,77,.08);stroke:#ffcf33;stroke-width:5;stroke-dasharray:14 10;opacity:.55}' +
+    '.sim .interior-sel{filter:drop-shadow(0 0 5px #ffcf33) drop-shadow(0 0 9px #ffcf33)}.sim.picking .interior-zone{opacity:1;fill:rgba(255,225,77,.2)}' +
+    '.interior-scrubrow{margin-top:10px}.interior-scrubbtn{min-height:48px;padding:8px 18px;font-size:16px}' +
     '.sim.dragging .interior-zone{opacity:1;fill:rgba(255,225,77,.2)}';
   function addCss() { if (document.getElementById('interior-style')) return; var s = document.createElement('style'); s.id = 'interior-style'; s.textContent = CSS; document.head.appendChild(s); }
   var RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -155,9 +157,9 @@ CC.simList.push({ id: 'interior', unit: 'detail', icon: '🧹', title: 'Interior
     var Fx = CC.simFx, mk = Fx.mk, sfx = Fx.sfx;
     box.innerHTML = '<div class="simbar"><div class="simstep" id="intstep"></div><div class="simstats" id="intstats"></div></div>' +
       '<div class="simwrap"><svg class="sim" id="intsvg" viewBox="0 0 1600 900" aria-label="Car detailing scene"></svg></div>' +
-      '<div class="interior-tray" id="inttray"></div><div id="intfb" class="simfb"></div><div class="actions" id="intact"></div>';
+      '<div class="interior-scrubrow"><button type="button" class="btn primary interior-scrubbtn" id="intscrub" hidden>✋ Scrub it</button></div><div class="interior-tray" id="inttray"></div><div id="intfb" class="simfb"></div><div class="actions" id="intact"></div>';
     var svg = document.getElementById('intsvg'), stepEl = document.getElementById('intstep'), stats = document.getElementById('intstats'), tray = document.getElementById('inttray'), fb = document.getElementById('intfb'), act = document.getElementById('intact');
-    var st;
+    var st, scrubBtn = document.getElementById('intscrub');
 
     function say(html, text, kind) { fb.innerHTML = '<div class="msg ' + (kind || '') + '">' + html + '</div>' + ui.sayBtn(text, 'Read'); }
     function bad(head, why, right, text) { st.mistakes++; st.mk[st.part - 1]++; showStats(); say('<b>✗ ' + head + '</b> ' + why + (right ? ' <div class="rightans">' + right + '</div>' : ''), text || (head + ' ' + why + ' ' + (right || '')), 'bad'); }
@@ -257,16 +259,18 @@ CC.simList.push({ id: 'interior', unit: 'detail', icon: '🧹', title: 'Interior
       if (st.over) return st.part === 1 ? ['Read your results, then tap Next: the engine bay.', [document.getElementById('intnext')]] : ['Read your results, or tap Do it again.', [document.getElementById('intagain')]];
       if (!s) return ['', []];
       if (s.id === 'cool' && st.busy) return ['Wait for the engine to cool…', []];
-      if (s.id === 'trash') return ['Drag the trash to the can and the mats out of the car.', st.items.filter(function (i) {
+      if (s.id === 'trash') return ['Drag or tap the trash to the can, and the mats out of the car.', st.items.filter(function (i) {
         return !i.done && (i.kind === 'trash' || !st.items.some(function (j) { return j.kind === 'trash' && j.mat === i.id && !j.done; }));
       }).map(function (i) { return i.el; })];
-      if (s.id === 'cover' && !t) return ['Drag a Plastic cover onto each part water could hurt.', st.items.filter(function (i) { return i.kind === 'cover' && !i.done; }).map(function (i) { return i.el; })];
+      if (s.id === 'cover' && !t) return ['Drag or tap a Plastic cover onto each part water could hurt.', st.items.filter(function (i) { return i.kind === 'cover' && !i.done; }).map(function (i) { return i.el; })];
       if (s.id === 'uncover' && !t) return ['Tap each plastic cover to take it off.', NEED.filter(function (k) { return st.wrapped[k]; }).map(function (k) { return st.wraps[k]; })];
       if (!t) return [PICK[s.id] || SAY[s.id], trayBtns()];
-      return ['Drag the ' + TN(t).name + ' back and forth over ' + (st.part === 1 ? 'the car.' : 'the engine bay.'), [st.tags]];
+      return ['Drag the ' + TN(t).name + ' back and forth over ' + (st.part === 1 ? 'the car' : 'the engine bay') + ', or tap ' + scrubVerb(t) + ' it.', [st.tags, scrubBtn]];
     }
     function showStep() {
       var r = turn(), m = r[0] || (st.part === 1 ? 'The inside is clean!' : 'Done!');
+      scrubBtn.hidden = !st.tool || st.busy || st.over || !!fb.querySelector('#inttry');
+      if (!scrubBtn.hidden && !auto) scrubBtn.textContent = '✋ ' + scrubVerb(st.tool) + ' it';
       if (stepEl.getAttribute('data-m') !== st.part + m) {
         stepEl.setAttribute('data-m', st.part + m);
         stepEl.innerHTML = '<span class="interior-part">Part ' + st.part + ' of 2: ' + (st.part === 1 ? 'Interior' : 'Engine bay') + '</span> <b>' + ui.esc(m) + '</b> ' + ui.sayBtn(m);
@@ -612,7 +616,8 @@ CC.simList.push({ id: 'interior', unit: 'detail', icon: '🧹', title: 'Interior
       }
       el.parentNode.appendChild(el);
       svg.setPointerCapture(ev.pointerId);
-      st.drag = { it: it, dx: p.x - it.x, dy: p.y - it.y };
+      if (st.sel && st.sel !== it) unsel();
+      st.drag = { it: it, dx: p.x - it.x, dy: p.y - it.y, sx: p.x, sy: p.y, ox: it.x, oy: it.y };
       svg.classList.add('dragging'); el.setAttribute('opacity', 0.92);
     }
     function moveDrag(p) {
@@ -625,9 +630,28 @@ CC.simList.push({ id: 'interior', unit: 'detail', icon: '🧹', title: 'Interior
       (function f(now) { var k = Math.min(1, (now - t0) / 300); it.x = x0 + (it.hx - x0) * k; it.y = y0 + (it.hy - y0) * k; place(it, it.sc); if (k < 1) requestAnimationFrame(f); })(t0);
     }
     function spotAt(p) { var best = null, bd = 1e9; SPOTS2.forEach(function (s) { var d = Math.hypot(p.x - s.x, p.y - s.y); if (d < s.r && d < bd) { bd = d; best = s; } }); return best; }
+    /* tap an item, then tap where it goes (for students who can't drag); tap it again or press Esc to put it down */
+    function unsel() { if (!st || !st.sel) return; var it = st.sel; st.sel = null; it.el.classList.remove('interior-sel'); svg.classList.remove('picking'); if (!it.done) place(it, it.sc); }
+    function select(it) {
+      unsel(); st.sel = it; it.el.classList.add('interior-sel'); svg.classList.add('picking'); place(it, (it.sc || 1) * 1.1);
+      say('<b>Picked up.</b> Now tap where it goes.', 'Picked up. Now tap where it goes.', '');
+    }
+    function tapDrop(p) {
+      var it = st.sel; unsel();
+      it.x = p.x; it.y = p.y;
+      if (st.part === 1) return drop1(it, p);
+      drop2(it, p);
+    }
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && st && st.sel && document.body.contains(svg)) { unsel(); showStep(); } });
     function endDrag(p) {
-      var it = st.drag.it; st.drag = null; svg.classList.remove('dragging'); it.el.setAttribute('opacity', 1);
+      var d0 = st.drag, it = d0.it; st.drag = null; svg.classList.remove('dragging'); it.el.setAttribute('opacity', 1);
       [].forEach.call(svg.querySelectorAll('.tring'), function (r) { r.classList.remove('near'); });
+      if (Math.hypot(p.x - d0.sx, p.y - d0.sy) < 10) {   /* a tap, not a drag */
+        it.x = d0.ox; it.y = d0.oy; place(it, it.sc);
+        if (st.sel === it) { unsel(); fb.innerHTML = ''; return showStep(); }
+        return select(it);
+      }
+      unsel();
       if (st.part === 1) return drop1(it, p);
       drop2(it, p);
     }
@@ -880,6 +904,7 @@ CC.simList.push({ id: 'interior', unit: 'detail', icon: '🧹', title: 'Interior
     /* ---------- parts and the end ---------- */
     function startPart(n) {
       ui.stopTalk();
+      autoStop(); st.sel = null;
       st.part = n; st.L = {}; st.tool = null; st.stroke = null; st.drag = null; st.busy = false; st.over = false;
       st.vacEarly = false; st.vacWarned = false; st.sagged = false; st.offHint = false; st.hot = n === 2; st.ouched = false; st.beltOnce = false; st.wrongDrops = 0;
       svg.innerHTML = ''; fb.innerHTML = ''; act.innerHTML = '';
@@ -897,8 +922,8 @@ CC.simList.push({ id: 'interior', unit: 'detail', icon: '🧹', title: 'Interior
         document.getElementById('intskip').onclick = function () { st.skipped = true; startPart(2); };
       }
       enter();
-      if (n === 1) say('Drag the trash and mats first. Then pick a tool from the tray and scrub: drag back and forth over the car. Order matters!', 'Drag the trash and mats first. Then pick a tool from the tray and scrub: drag back and forth over the car. Order matters!', '');
-      else say('Part 2: the engine bay. Use the tray and drag the plastic covers. Careful: you just drove this car.', 'Part 2: the engine bay. Use the tray and drag the plastic covers. Careful: you just drove this car.', '');
+      if (n === 1) say('Drag (or tap) the trash and mats first. Then pick a tool from the tray and scrub: drag back and forth over the car, or tap Scrub it. Order matters!', 'Drag or tap the trash and mats first. Then pick a tool from the tray and scrub: drag back and forth over the car, or tap Scrub it. Order matters!', '');
+      else say('Part 2: the engine bay. Use the tray and drag (or tap) the plastic covers. Careful: you just drove this car.', 'Part 2: the engine bay. Use the tray and drag or tap the plastic covers. Careful: you just drove this car.', '');
     }
     function part1Done() {
       setTool(null); st.over = true; showStep(); sfx.clip();
@@ -932,19 +957,59 @@ CC.simList.push({ id: 'interior', unit: 'detail', icon: '🧹', title: 'Interior
     }
     function reset() { st = { mistakes: 0, mk: [0, 0], uid: 0, skipped: false }; startPart(1); }
 
+    /* ---------- Scrub it: no dragging needed (the tool goes over the dirty spots by itself, through the same stroke code) ---------- */
+    var auto = null;
+    function scrubVerb(t) { return { vac: 'Vacuum', extr: 'Vacuum', torn: 'Spray', degr: 'Spray', hose: 'Spray', pwash: 'Spray', towel: 'Wipe', icln: 'Wipe', glass: 'Wipe', dress: 'Wipe' }[t] || 'Scrub'; }
+    function autoTarget() {
+      var L = activeLayers();
+      for (var i = 0; i < L.length; i++) {
+        if (L[i].id === 'dirt' && !st.L.crumbs.clean && prog(st.L.crumbs) < 0.85) continue;   /* seats first, then carpet */
+        var left = L[i].pts.filter(function (q) { return !q.done; });
+        if (left.length) { left.sort(function (a, b) { return Math.abs(a.y - b.y) > 30 ? a.y - b.y : a.x - b.x; }); return left[0]; }
+      }
+      return null;
+    }
+    function autoStop() {
+      if (!auto) return; clearInterval(auto.iv); auto = null;
+      if (st && st.stroke) { st.stroke = null; checkStep(); }
+      if (st && st.steps) showStep();
+    }
+    function autoGo() {
+      if (auto) return autoStop();
+      if (!st || !st.tool || st.busy || st.over) return;
+      Fx.audio(); ui.stopTalk();
+      var me = st, t0 = st.tool, c0 = cur(), n = 0, first = autoTarget();
+      var start = first ? { x: first.x, y: first.y } : st.part === 1 ? { x: 800, y: 600 } : { x: 810, y: 440 };
+      moveCursor(start); strokeStart(start);
+      if (!st.stroke) return showStep();   /* a dangerous first touch (hose inside, hot engine, uncovered parts) stopped it */
+      auto = { iv: 0 }; scrubBtn.textContent = '■ Stop';
+      auto.iv = setInterval(function () {
+        if (!document.body.contains(svg) || st !== me || st.busy || st.over || st.tool !== t0 || cur() !== c0 || !st.stroke || ++n > 700) return autoStop();
+        var q = autoTarget(), s = st.stroke;
+        if (!q) return autoStop();
+        var dx = q.x - s.last.x, dy = q.y - s.last.y, d = Math.hypot(dx, dy), k = d > 60 ? 60 / d : 1;
+        if (d < 7) { st.stroke = null; checkStep(); if (st === me && st.tool === t0 && !st.busy) strokeStart({ x: q.x, y: q.y }); return; }   /* on the spot but not counted: start a fresh stroke (a new layer may have come in) */
+        var p = { x: s.last.x + dx * k, y: s.last.y + dy * k };
+        moveCursor(p); strokeMove(p);
+      }, RM ? 50 : 40);
+    }
+    scrubBtn.addEventListener('click', autoGo);
+
     /* ---------- pointer ---------- */
     svg.addEventListener('pointerdown', function (ev) {
       if (!st || st.busy || st.over) return;
       Fx.audio();
       var p = toSvg(ev), t = ev.target, dEl = t.closest ? t.closest('[data-drag]') : null, wEl = t.closest ? t.closest('[data-wrap]') : null;
+      if (auto) autoStop();
       if (dEl && svg.contains(dEl)) { ev.preventDefault(); return startDrag(dEl, p, ev); }
+      if (st.sel) { ev.preventDefault(); return tapDrop(p); }
       if (wEl && !st.tool) { ev.preventDefault(); return unwrap(wEl.getAttribute('data-wrap')); }
       if (st.part === 2 && st.hot && !LIQUID[st.tool] && p.x > 190 && p.x < 1410 && p.y > 190 && p.y < 826) { ev.preventDefault(); return ouch(p); }
       if (!st.tool) {
         var c = cur();
-        if (c && c.id === 'trash') return nudge('Drag the trash and the floor mats out first.', 'Drag the trash and the floor mats out first.');
+        if (c && c.id === 'trash') return nudge('Drag or tap the trash and the floor mats out first.', 'Drag or tap the trash and the floor mats out first.');
         if (c && c.id === 'uncover') return nudge('Tap each plastic cover to take it off.', 'Tap each plastic cover to take it off.');
-        if (c && c.id === 'cover') return nudge('Drag a <b>Plastic</b> cover from the left fender onto a part.', 'Drag a plastic cover from the left fender onto a part.');
+        if (c && c.id === 'cover') return nudge('Drag a <b>Plastic</b> cover from the left fender onto a part, or tap the cover and then the part.', 'Drag a plastic cover from the left fender onto a part, or tap the cover and then the part.');
         return nudge('Pick a tool from the tray below the picture first.', 'Pick a tool from the tray below the picture first.');
       }
       ev.preventDefault(); svg.setPointerCapture(ev.pointerId);

@@ -14,6 +14,7 @@
     if (document.getElementById('overheat-css')) return;
     var s = document.createElement('style'); s.id = 'overheat-css';
     s.textContent =
+      '.sim .overheat-jug.sel{filter:drop-shadow(0 0 10px #ffe14d) drop-shadow(0 0 4px #ffe14d)}' +
       '.overheat-btn{cursor:pointer}.overheat-btn:hover .ob{stroke:#ffcf33}' +
       '.overheat-knob{cursor:grab}.overheat-off{opacity:.35}' +
       '.overheat-lbl{font:800 22px system-ui,sans-serif;fill:#d9dce6;letter-spacing:1px}.overheat-sm{font:700 22px system-ui,sans-serif;fill:#b9bfd0}' +
@@ -642,17 +643,20 @@
       st.phase = 'fill'; act.innerHTML = ''; drawMarks();
       var tray = mk('g', {}, null); st.scene.insertBefore(tray, st.marks);
       mk('rect', { x: 20, y: 760, width: 560, height: 225, rx: 18, fill: 'rgba(12,13,31,.85)' }, tray);
-      mk('text', { x: 40, y: 792, class: 'overheat-sm', style: 'fill:#d9dce6' }, tray).textContent = 'Drag a jug';
+      mk('text', { x: 40, y: 792, class: 'overheat-sm', style: 'fill:#d9dce6' }, tray).textContent = 'Drag (or tap) a jug';
       st.rings = {};
-      Object.keys(JTARGET).forEach(function (k) { var t = JTARGET[k]; st.rings[k] = mk('circle', { cx: t[0], cy: t[1], r: t[2] * 0.75, class: 'tring' }, st.scene); });
+      Object.keys(JTARGET).forEach(function (k) {
+        var t = JTARGET[k], r = st.rings[k] = mk('circle', { cx: t[0], cy: t[1], r: t[2] * 0.75, class: 'tring', role: 'button', 'aria-label': { tank: 'Coolant overflow tank', cap: 'Radiator cap', washer: 'Washer fluid tank' }[k] }, st.scene);
+        r.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && st.selJug) { e.preventDefault(); tapDrop(k); } });
+      });
       st.jugs = {};
       ['coolant', 'washer'].forEach(function (k) { st.jugs[k] = makeJug(k); });
-      setStep('Drag the 50/50 COOLANT jug onto the overflow tank.', [st.jugs.coolant.g]);
+      setStep('Drag (or tap) the 50/50 COOLANT jug, then the overflow tank.', [st.jugs.coolant.g]);
       say('The overflow tank is cool to the touch now, so its cap is safe to open. (On many cars it is under pressure too, so never open it hot.) Coolant goes in the <b>overflow tank</b>, not the radiator cap. Use <b>50/50 coolant</b>: half antifreeze, half water, the type your owner’s manual lists.', '');
     }
     function makeJug(k) {
       var J = JUG[k], j = { k: k, x: J.home[0], y: J.home[1], rot: 0 };
-      j.g = mk('g', { class: 'overheat-jug', role: 'button', 'aria-label': J.t1 + ' ' + J.t2 + ' jug', style: 'cursor:grab' }, st.scene);
+      j.g = mk('g', { class: 'overheat-jug', role: 'button', tabindex: 0, 'aria-label': J.t1 + ' ' + J.t2 + ' jug', style: 'cursor:grab' }, st.scene);
       j.flow = mk('path', { d: 'M0,0', fill: 'none', stroke: '#e64d93', 'stroke-width': 11, 'stroke-linecap': 'round', class: 'overheat-flow', opacity: 0 }, st.scene);
       var b = mk('g', {}, j.g);
       mk('rect', { x: -80, y: -140, width: 170, height: 260, fill: 'transparent' }, b);
@@ -663,27 +667,57 @@
       mk('text', { x: 0, y: -2, 'text-anchor': 'middle', style: 'font:900 ' + (J.t1.length > 5 ? 19 : 24) + 'px system-ui,sans-serif;fill:#fff' }, b).textContent = J.t1;
       mk('text', { x: 0, y: 30, 'text-anchor': 'middle', style: 'font:800 ' + (J.t2.length > 6 ? 16 : 18) + 'px system-ui,sans-serif;fill:#fff' }, b).textContent = J.t2;
       placeJug(j);
-      var grab = null;
+      var grab = null, p0 = null, moved = 0;
       j.g.addEventListener('pointerdown', function (ev) {
         if (st.busy || st.phase !== 'fill') return;
         ev.preventDefault(); F.audio(); j.g.setPointerCapture(ev.pointerId);
         if (st.pourReady && k === 'coolant') { st.holding = true; j.flow.setAttribute('opacity', 1); F.noise(0.4, 0.12, 900); return; }
-        var p = toSvg(ev); grab = [p.x - j.x, p.y - j.y]; j.rot = 0; placeJug(j);
+        var p = toSvg(ev); grab = [p.x - j.x, p.y - j.y]; p0 = [j.x, j.y]; moved = 0; j.rot = 0; placeJug(j);
         st.scene.appendChild(j.g); try { j.g.setPointerCapture(ev.pointerId); } catch (e) {} svg.classList.add('dragging');
       });
       j.g.addEventListener('pointermove', function (ev) {
-        if (!grab) return; var p = toSvg(ev); j.x = p.x - grab[0]; j.y = p.y - grab[1]; placeJug(j);
+        if (!grab) return; var p = toSvg(ev); j.x = p.x - grab[0]; j.y = p.y - grab[1]; placeJug(j); moved = Math.max(moved, Math.hypot(j.x - p0[0], j.y - p0[1]));
         var n = target(j); Object.keys(st.rings).forEach(function (r) { st.rings[r].classList.toggle('near', r === n); });
       });
-      function up() {
+      function up(ev) {
         if (st.holding && k === 'coolant') return stopPour(false);
         if (!grab) return; grab = null; svg.classList.remove('dragging');
         Object.keys(st.rings).forEach(function (r) { st.rings[r].classList.remove('near'); });
+        if (moved < 10) { j.x = p0[0]; j.y = p0[1]; placeJug(j); if (ev.type === 'pointerup') selJug(j); return; }
+        unselJug();
         dropJug(j, target(j));
       }
       j.g.addEventListener('pointerup', up); j.g.addEventListener('pointercancel', up);
+      j.g.addEventListener('keydown', function (e) {
+        if (st.busy || st.phase !== 'fill') return;
+        if (e.key === 'Escape' && st.selJug) { e.preventDefault(); return unselJug(true); }
+        if ((e.key === 'Enter' || e.key === ' ') && !st.pourReady) { e.preventDefault(); F.audio(); selJug(j); }
+      });
       return j;
     }
+    /* tap a jug to pick it up, then tap where it goes (same as dragging it there) */
+    function selJug(j) {
+      if (st.selJug === j) return unselJug(true);
+      unselJug(); st.selJug = j; j.g.classList.add('sel'); svg.classList.add('picking');
+      Object.keys(st.rings).forEach(function (r) { st.rings[r].setAttribute('tabindex', 0); });
+      setStep('Now tap where the jug goes. (Tap the jug again to put it back.)', [j.g].concat(Object.keys(st.rings).map(function (r) { return st.rings[r]; })));
+    }
+    function unselJug(restep) {
+      if (st.selJug) st.selJug.g.classList.remove('sel'); st.selJug = null; svg.classList.remove('picking');
+      if (st.rings) Object.keys(st.rings).forEach(function (r) { st.rings[r].removeAttribute('tabindex'); });
+      if (restep) setStep('Drag (or tap) the 50/50 COOLANT jug, then the overflow tank.', [st.jugs.coolant.g]);
+    }
+    function tapDrop(k) {
+      var j = st.selJug; if (!j || st.busy || st.phase !== 'fill') return;
+      unselJug(true); var t = JTARGET[k]; j.x = t[0]; j.y = t[1]; placeJug(j); dropJug(j, k);
+    }
+    svg.addEventListener('click', function (ev) {
+      if (!st || !st.selJug || st.phase !== 'fill' || st.busy) return;
+      if (ev.target.closest && ev.target.closest('.overheat-jug')) return;
+      var p = toSvg(ev), best = null, bd = 1e9;
+      Object.keys(JTARGET).forEach(function (k) { var t = JTARGET[k], d = Math.hypot(t[0] - p.x, t[1] - p.y); if (d < t[2] && d < bd) { bd = d; best = k; } });
+      if (best) tapDrop(best);
+    });
     function placeJug(j) { j.g.setAttribute('transform', 'translate(' + j.x + ',' + j.y + ') rotate(' + j.rot + ')'); }
     function target(j) { var best = null; Object.keys(JTARGET).forEach(function (k) { var t = JTARGET[k]; if (Math.hypot(t[0] - j.x, t[1] - j.y) < t[2]) best = k; }); return best; }
     function jugHome(j) {

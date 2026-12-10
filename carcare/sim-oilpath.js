@@ -32,6 +32,7 @@
     '.oilp-hot.show .oilp-dot{fill:#ff7a1c;stroke:#fff}' +
     '.oilp-tap{cursor:pointer}.oilp-tap.show{stroke:#ffb800;stroke-width:8;stroke-dasharray:14 9}' +
     '.oilp-grab{cursor:grab}.oilp-grab.drag{cursor:grabbing}' +
+    '.oilp-grab.picked{filter:drop-shadow(0 0 5px #ffe14d) drop-shadow(0 0 5px #ffe14d) drop-shadow(0 14px 10px rgba(0,0,0,.45))}.oilp-pickzone{cursor:pointer}' +
     '.oilp-ch{display:flex;flex-direction:column;gap:8px;width:100%}.oilp-ch .choice{width:100%}' +
     '.oilp-q{font-weight:800;width:100%;display:flex;gap:8px;align-items:center;flex-wrap:wrap}' +
     '.oilp-seize{font:900 110px system-ui,sans-serif;fill:#ffe14d;stroke:#7a1400;stroke-width:10px;paint-order:stroke;transform-box:fill-box;transform-origin:center;pointer-events:none}' +
@@ -336,6 +337,20 @@
     function engine(speed) { st.speed = speed; st.decel = 0; if (RM || speed <= 0) return; if (!anim) { st.t0 = 0; anim = requestAnimationFrame(frame); } }
 
     /* ---------- dragging (mouse and touch) ---------- */
+    /* tap a bottle, then tap where it goes (for students who can't drag): a see-through tap zone over the target side */
+    function tapPick(o, x0, w) {
+      if (st.pick === o) { putDown(); return false; }
+      putDown(); st.pick = o; o.g.classList.add('picked'); moveTo(o, o.hx, o.hy - 16);
+      var z = st.pickZone = mk('rect', { x: x0, y: 0, width: w, height: 1000, fill: 'transparent', class: 'oilp-pickzone' }, svg);
+      z.addEventListener('click', function (ev) { if (st.busy || st.pick !== o || !o.can()) return; var p = toSvg(ev); F.audio(); putDown(true); o.drop(p); });
+      return true;
+    }
+    function putDown(keepPos) {
+      var o = st.pick; if (!o) return; st.pick = null; o.g.classList.remove('picked');
+      if (st.pickZone) { st.pickZone.remove(); st.pickZone = null; }
+      if (!keepPos) moveTo(o, o.hx, o.hy);
+    }
+    box.addEventListener('keydown', function (e) { if (e.key === 'Escape' && st && st.pick && svg.isConnected) { putDown(); } });
     function moveTo(o, x, y) { o.x = x; o.y = y; o.g.setAttribute('transform', 'translate(' + x + ',' + y + ')' + (o.s ? ' scale(' + o.s + ')' : '')); }
     function goHome(o) {
       var fx = o.x, fy = o.y, t0 = performance.now();
@@ -605,12 +620,16 @@
     function fillStage() {
       st.stage = 'fill';
       var o = { hx: 1280, hy: 610, s: 0.75, g: mk('g', { class: 'oilp-grab', tabindex: 0, role: 'button', 'aria-label': 'A bottle of motor oil' }, L.panel) };
-      setStep('Drag the oil bottle to where oil goes into the engine.', [o.g]);
+      setStep('Drag (or tap) the oil bottle, then where oil goes into the engine.', [o.g]);
       drawBottle(o.g, { top: 'SP', grade: '5W-30', col: '#e0a21a' });
       moveTo(o, o.hx, o.hy);
       o.can = function () { return st.stage === 'fill'; };
-      o.tap = function () { say('Drag the bottle onto the engine, to the spot where you pour oil in.', ''); };
+      o.tap = function () {
+        if (tapPick(o, 0, 1100)) say('Bottle picked up. Now tap the spot on the engine where you pour oil in.', '');
+        else say('Drag the bottle onto the engine (or tap it, then tap the spot where you pour oil in).', '');
+      };
       o.drop = function (p) {
+        putDown(st.pick === o);
         if (p.x > 1100) return goHome(o);
         if (Math.hypot(p.x - 620, p.y - 50) < 95) {
           st.stage = 'filling'; st.busy = true; sfx.clip(); setStep('Watch the oil level rise…');
@@ -663,7 +682,7 @@
         if (k >= 0.99 && st.stage === 'sludge') sludgeTap();
       }
       st.sludgeLamp = false; setMiles(0);
-      setStep('Drag the purple slider to the right to add miles.', [knob]);
+      setStep('Drag the purple slider to the right (or tap along it) to add miles.', [knob]);
       var dragging = false;
       knob.addEventListener('pointerdown', function (ev) { if (st.stage !== 'sludge') return; ev.preventDefault(); F.audio(); dragging = true; knob.setPointerCapture(ev.pointerId); knob.classList.add('drag'); });
       knob.addEventListener('pointermove', function (ev) { if (!dragging) return; setMiles((toSvg(ev).x - 1170) / 370); });
@@ -820,8 +839,12 @@
         var o = { hx: 50 + spots[i] * 255, hy: 456, g: mk('g', { class: 'oilp-grab', tabindex: 0, role: 'button', 'aria-label': 'Oil bottle: ' + (b.top ? 'API ' + b.top + ', ' : 'no donut, ') + 'SAE ' + b.grade }, R) };
         drawBottle(o.g, b); moveTo(o, o.hx, o.hy); bots.push(o.g);
         o.can = function () { return st.stage === 'bottles' && !done; };
-        o.tap = function () { say('Drag this bottle to the ' + rd.title.toLowerCase() + ' if it’s the right oil.', ''); };
+        o.tap = function () {
+          if (tapPick(o, 1100, 500)) say('Bottle picked up. Now tap the ' + rd.title.toLowerCase() + ' if it’s the right oil.', '');
+          else say('Drag this bottle to the ' + rd.title.toLowerCase() + ' if it’s the right oil (or tap it, then tap the ' + rd.title.toLowerCase() + ').', '');
+        };
         o.drop = function (p) {
+          putDown(st.pick === o);
           if (p.x < 1100) return goHome(o);
           if (!b.ok) { goHome(o); return miss(b.why + '<div class="rightans">The ' + rd.title.toLowerCase() + ' needs <b>' + (rd.kind === 'gas' ? 'API SP' : 'API CK-4') + '</b> (' + (rd.kind === 'gas' ? 'S for Spark' : 'C for Compression') + ') in <b>SAE ' + rd.grade + '</b>.</div>'); }
           done = true; sfx.clip(); sfx.vroom(); nextOn([]);
@@ -834,7 +857,7 @@
         };
         draggable(o);
       });
-      setStep('Read the manual. Drag the right oil to the ' + rd.title.toLowerCase() + '.', bots);
+      setStep('Read the manual. Drag (or tap) the right oil, then the ' + rd.title.toLowerCase() + '.', bots);
     }
 
     /* ================= End ================= */

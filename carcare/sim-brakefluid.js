@@ -17,6 +17,7 @@
     '.bf-spec{font:900 34px system-ui,sans-serif;fill:#ffd84d;pointer-events:none}' +
     '.bf-big{font:900 60px system-ui,sans-serif;fill:#fff;stroke:#5a0716;stroke-width:10px;paint-order:stroke;pointer-events:none}' +
     '.bf-grab{cursor:grab}.sim.dragging .bf-grab{cursor:grabbing}.bf-tap{cursor:pointer}' +
+    '.bf-grab.sel{filter:drop-shadow(0 0 10px #ffe14d) drop-shadow(0 0 4px #ffe14d) drop-shadow(0 10px 8px rgba(0,0,0,.4))}.sim.bf-picking{cursor:pointer}' +
     '.bf-btn{cursor:pointer}.bf-btn text{font:900 32px system-ui,sans-serif;pointer-events:none}.bf-btn.on rect{filter:brightness(1.3)}' +
     '.bf-ring{fill:rgba(255,225,77,.14);stroke:#ffcf33;stroke-width:6;stroke-dasharray:16 10;pointer-events:none}' +
     '.bf-pulse{animation:bfpulse 1.2s ease-in-out infinite}@keyframes bfpulse{50%{opacity:.25}}' +
@@ -56,23 +57,48 @@
       [].forEach.call(box.querySelectorAll('.cc-next'), function (e) { e.classList.remove('cc-next'); });
       [].forEach.call(els || [], function (e) { if (e) e.classList.add('cc-next'); });
     }
-    function pickStep() { setStep('Read the cap: ' + st.spec + '. Drag the matching bottle up to it.'); nextOn(st.bot.map(function (b) { return b.g; })); }
+    function pickStep() { setStep('Read the cap: ' + st.spec + '. Drag (or tap) the matching bottle, then the cap.'); nextOn(st.bot.map(function (b) { return b.g; })); }
     function pourStep() {
       if (st.level < MIN) { setStep('Hold the POUR button. Let go between MIN and MAX.'); nextOn([st.pourBtn]); }
       else { setStep('Tap the cap to put it back on.'); nextOn([L.cap]); }
     }
     function A(el, frames, opt) { if (RM) { var last = frames[frames.length - 1]; if (last.opacity !== undefined) el.setAttribute('opacity', last.opacity); return; } return el.animate(frames, opt); }
     function shake() { var w = svg.closest('.simwrap'); if (!w || RM) return; w.classList.remove('shake'); void w.offsetWidth; w.classList.add('shake'); }
+    /* h.tap(p): a press that didn't move (for students who can't drag) */
     function draggable(el, h) {
-      var on = false;
+      var on = false, p0 = null, moved = false;
       el.addEventListener('pointerdown', function (ev) {
         if (st.busy) return; var p = toSvg(ev); if (h.down(p) === false) return;
-        ev.preventDefault(); F.audio(); on = true; try { el.setPointerCapture(ev.pointerId); } catch (e) {} svg.classList.add('dragging');
+        ev.preventDefault(); F.audio(); on = true; p0 = p; moved = false; try { el.setPointerCapture(ev.pointerId); } catch (e) {}
       });
-      el.addEventListener('pointermove', function (ev) { if (on && h.move) h.move(toSvg(ev)); });
-      function up(ev) { if (!on) return; on = false; svg.classList.remove('dragging'); if (h.up) h.up(toSvg(ev)); }
+      el.addEventListener('pointermove', function (ev) {
+        if (!on) return; var p = toSvg(ev);
+        if (!moved) { if (Math.hypot(p.x - p0.x, p.y - p0.y) < 8) return; moved = true; svg.classList.add('dragging'); if (st.sel) unsel(); }
+        if (h.move) h.move(p);
+      });
+      function up(ev) {
+        if (!on) return; on = false; svg.classList.remove('dragging');
+        if (!moved && h.tap) return h.tap(toSvg(ev));
+        if (h.up) h.up(toSvg(ev));
+      }
       el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
     }
+    /* tap a thing, then tap where it goes. drop(p) returns true when p is a place it can go. */
+    function unsel() { if (st.sel) st.sel.el.classList.remove('sel'); st.sel = null; svg.classList.remove('bf-picking'); }
+    function pick(el, msg, drop, back) {
+      if (st.sel && st.sel.el === el) { unsel(); fb.innerHTML = ''; if (back) back(); return; }
+      unsel(); st.sel = { el: el, drop: drop, back: back }; el.classList.add('sel'); svg.classList.add('bf-picking');
+      say(msg, ''); setStep(msg);
+    }
+    svg.addEventListener('click', function (ev) {
+      if (!st.sel) return;
+      if (st.busy) return unsel();
+      for (var e = ev.target; e && e !== svg; e = e.parentNode) if (e === st.sel.el) return;
+      var k = st.sel;
+      if (k.drop(toSvg(ev))) { ev.stopPropagation(); if (st.sel === k) unsel(); return; }
+      for (e = ev.target; e && e !== svg; e = e.parentNode) if (e.getAttribute && e.getAttribute('role') === 'button') return unsel();
+    }, true);
+    box.addEventListener('keydown', function (e) { if (e.key === 'Escape' && st.sel) { var k = st.sel; unsel(); fb.innerHTML = ''; if (k.back) k.back(); } });
 
     /* ================= part 1: the fill jobs ================= */
     function build() {
@@ -147,6 +173,16 @@
           if (st.phase === 'wipe' && Math.hypot(p.x - MOUTH.x, p.y - 270) < 130) wipeCap();
           else if (st.spill && Math.hypot(p.x - DRIP.x, p.y - DRIP.y) < 130) wipeSpill();
           homeRag();
+        },
+        tap: function () {
+          pick(L.rag, st.spill ? 'Rag picked up. Now tap the drip on the fender.' : st.phase === 'wipe' ? 'Rag picked up. Now tap the cap.' : 'Rag picked up. Now tap what to wipe.', function (p) {
+            var cap = st.phase === 'wipe' && Math.hypot(p.x - MOUTH.x, p.y - 270) < 130, drip = st.spill && Math.hypot(p.x - DRIP.x, p.y - DRIP.y) < 130;
+            if (!cap && !drip) return false;
+            unsel(); homeRag();
+            if (cap) wipeCap(); else wipeSpill();
+            return true;
+          }, function () { if (st.spill) { setStep('Quick! Drag (or tap) the wet rag, then the drip on the fender.'); nextOn([L.rag, st.ring]); } else if (st.phase === 'wipe') { setStep('Fluid is low. Drag (or tap) the wet rag, then the cap, to clean it.'); nextOn([L.rag]); } });
+          if (st.phase === 'wipe' && !st.spill) nextOn([L.rag, L.cap]); else if (st.spill) nextOn([L.rag, st.ring]);
         }
       });
       L.fx = mk('g', {}, svg);
@@ -189,7 +225,14 @@
         draggable(g, {
           down: function (p) { if (st.phase === 'pour' && st.docked === bo) { startPour(true); return false; } if (st.phase !== 'pick') { if (st.phase === 'wipe' || st.phase === 'open') say(st.phase === 'wipe' ? 'First wipe the cap clean with the wet rag.' : 'Open the cap first: tap it.', ''); return false; } grab = [p.x - bo.x, p.y - bo.y]; L.bottles.appendChild(g); },
           move: function (p) { placeB(bo, p.x - grab[0], p.y - grab[1], -8); },
-          up: function (p) { if (Math.hypot(p.x - MOUTH.x, p.y - 380) < 240) dropBottle(bo); else homeB(bo); }
+          up: function (p) { if (Math.hypot(p.x - MOUTH.x, p.y - 380) < 240) dropBottle(bo); else homeB(bo); },
+          tap: function () {
+            pick(g, 'Bottle picked up. Now tap the open reservoir.', function (p) {
+              if (st.phase !== 'pick' || Math.hypot(p.x - MOUTH.x, p.y - 380) >= 240) return false;
+              unsel(); fb.innerHTML = ''; dropBottle(bo); return true;
+            }, pickStep);
+            nextOn([g, L.cap, L.mouth]);
+          }
         });
       });
     }
@@ -200,12 +243,13 @@
 
     function reset() {
       ui.stopTalk(); fb.innerHTML = ''; act.innerHTML = '';
+      if (st) unsel();
       st = { part: 1, specs: shuffle(['DOT 3', 'DOT 4', 'DOT 5.1']), job: 0, mistakes: 0, busy: false, spillJob: Math.floor(Math.random() * 3), log: [] };
       build(); startJob();
     }
     function startJob() {
       var spec = st.spec = st.specs[st.job];
-      st.phase = 'wipe'; st.level = rnd(0.12, 0.24); st.docked = null; st.spill = false; st.spilled = false; st.pourWarn = false;
+      unsel(); st.phase = 'wipe'; st.level = rnd(0.12, 0.24); st.docked = null; st.spill = false; st.spilled = false; st.pourWarn = false;
       L.inres.innerHTML = ''; L.fx.innerHTML = ''; L.panel.innerHTML = ''; L.stream.innerHTML = '';
       L.fluid.setAttribute('fill', GLY); setLevel(); placeCap(false);
       L.capSpec.textContent = '⚠ ' + spec;
@@ -217,7 +261,7 @@
       for (var i = 0; i < 18; i++) mk('circle', { cx: rnd(-85, 85), cy: rnd(-36, 28), r: rnd(3, 7), fill: ['#6b5232', '#8a7048', '#4a3a24'][i % 3] }, L.dirt);
       pedalLook('ready');
       drawBottles(spec);
-      setStep('Fluid is low. Drag the wet rag over the cap to clean it.');
+      setStep('Fluid is low. Drag (or tap) the wet rag, then the cap, to clean it.');
       nextOn([L.rag]);
       showStats();
     }
@@ -306,7 +350,7 @@
         st.spot = mk('ellipse', { cx: DRIP.x, cy: DRIP.y, rx: 26, ry: 16, fill: '#f6e9b0', opacity: 0.9 }, L.paint);
         st.ring = mk('circle', { cx: DRIP.x, cy: DRIP.y, r: 90, class: 'bf-ring' + (RM ? '' : ' bf-pulse') }, L.paint);
         sfx.click();
-        setStep('Quick! Drag the wet rag onto the drip on the fender.'); nextOn([L.rag, st.ring]);
+        setStep('Quick! Drag (or tap) the wet rag, then the drip on the fender.'); nextOn([L.rag, st.ring]);
         say('<b>⚠️ A drip ran down onto the fender!</b> Brake fluid eats paint. Wipe it with the wet rag right away.', 'bad');
         var t0 = performance.now();
         (function eat(now) {
@@ -440,13 +484,13 @@
       { c: '#2a1a0d', name: 'almost black', fresh: false, why: 'Almost black: very old fluid, full of dirt and worn-out bits, and water too.' }
     ];
     function colorStation() {
-      st.part = 2; st.phase = 'sort'; st.sorted = 0; fb.innerHTML = '';
+      unsel(); st.part = 2; st.phase = 'sort'; st.sorted = 0; fb.innerHTML = '';
       svg.innerHTML = '';
       var defs = mk('defs', {}, svg);
       defs.innerHTML = '<linearGradient id="bfwall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef2f6"/><stop offset="1" stop-color="#d5dde6"/></linearGradient>';
       mk('rect', { x: 0, y: 0, width: 1600, height: 1000, fill: 'url(#bfwall)' }, svg);
       mk('rect', { x: 0, y: 470, width: 1600, height: 530, fill: '#4a5266' }, svg);
-      t(800, 60, 'Drag each brake fluid sample into a bin', 'bf-t', svg, { fill: '#1b1e3a' });
+      t(800, 60, 'Drag (or tap) each brake fluid sample, then a bin', 'bf-t', svg, { fill: '#1b1e3a' });
       var bins = [{ k: true, x: 400, label: 'FRESH: OK', sub: 'clear to light yellow', col: '#3ecf8e' }, { k: false, x: 1200, label: 'OLD: FLUSH & REPLACE', sub: 'dark', col: '#f2668b' }];
       st.bins = bins;
       bins.forEach(function (b) {
@@ -462,7 +506,7 @@
       showStats();
     }
     function sortStep() {
-      setStep('Drag each sample into the FRESH bin or the OLD bin.');
+      setStep('Drag (or tap) each sample, then the FRESH bin or the OLD bin.');
       nextOn([].filter.call(L.vials.childNodes, function (v) { return !v.done; }));
     }
     function vial(s, hx, hy) {
@@ -479,8 +523,20 @@
         down: function (p) { if (st.phase !== 'sort' || g.done) return false; grab = [p.x - pos.x, p.y - pos.y]; L.vials.appendChild(g); },
         move: function (p) { place(p.x - grab[0], p.y - grab[1]); },
         up: function (p) {
-          var bin = null; st.bins.forEach(function (b) { if (Math.abs(p.x - b.x) < 340 && p.y > 470) bin = b; });
+          var bin = binAt(p);
           if (!bin) return place(hx, hy);
+          sortInto(bin);
+        },
+        tap: function () {
+          pick(g, 'Sample picked up. Now tap the FRESH bin or the OLD bin.', function (p) {
+            var bin = binAt(p); if (!bin || g.done) return false;
+            unsel(); sortInto(bin); return true;
+          }, sortStep);
+          nextOn([g]);
+        }
+      });
+      function binAt(p) { var bin = null; st.bins.forEach(function (b) { if (Math.abs(p.x - b.x) < 340 && p.y > 470) bin = b; }); return bin; }
+      function sortInto(bin) {
           if (bin.k !== s.fresh) {
             place(hx, hy);
             return bad('<b>✗ Not ' + (bin.k ? 'fresh' : 'old') + '.</b> This one is ' + s.name + '. ' + s.why + '<div class="rightans">Fresh brake fluid is clear to light yellow. As it gets old, heat and dirt turn it dark. Dark fluid = flush and replace. (Color is only a rough clue: clear fluid can still hold water. Shops use test strips or a moisture tester.)</div>');
@@ -490,8 +546,7 @@
           say('<b>✓ ' + (s.fresh ? 'Fresh' : 'Old') + '.</b> ' + s.why, 'good');
           st.sorted++;
           if (st.sorted === SAMPLES.length) { nextOn([]); setTimeout(hygroQ, 500); } else sortStep();
-        }
-      });
+      }
     }
     function hygroQ() {
       st.phase = 'q';

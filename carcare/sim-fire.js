@@ -269,7 +269,7 @@
           r.tongues.forEach(function (tg) { tg.hit = atBase && tg.hp > 0 && Math.abs(tg.x - r.aim.x) < reach; if (tg.hit) { tg.hp -= dt * (sweeping ? 1.15 : 0.2); tg.relight = 0; } });
           var pct = Math.max(0, r.charge / r.chargeMax);
           if (r.chargeBar) r.chargeBar.setAttribute('width', 300 * pct);
-          if (r.phaseStep === 2 && (sweeping || r.stillT > 0.6)) { r.phaseStep = 3; passBadge(3); setStep('S = SWEEP: keep holding and slide side to side across the base.'); }
+          if (r.phaseStep === 2 && (sweeping || r.stillT > 0.6)) { r.phaseStep = 3; passBadge(3); setStep('S = SWEEP: keep holding and slide side to side across the base (or hold Squeeze and sweep).'); }
           if (r.charge <= 0) { r.spraying = false; outOfSpray(); }
         }
       } else r.tongues.forEach(function (tg) { tg.hit = false; });
@@ -490,22 +490,27 @@
       mk('circle', { r: 5, fill: '#ffe14d' }, ret);
       function placeRet() { ret.setAttribute('transform', 'translate(' + r.aim.x + ',' + r.aim.y + ')'); }
       placeRet();
-      setStep('P = PULL the pin: drag the metal ring out of the handle.'); nextOn([r.ext.pin]);
+      setStep('P = PULL the pin: drag the metal ring out of the handle, or tap it.'); nextOn([r.ext.pin]);
       /* pin */
       var pinG = r.ext.pin, ringHit = mk('circle', { cx: 100, cy: -72, r: 40, fill: 'rgba(0,0,0,0)', class: 'fe-grab' }, pinG), pd = null, hint = mk('circle', { cx: 100, cy: -72, r: 40, fill: 'none', stroke: '#ffe14d', 'stroke-width': 5, 'stroke-dasharray': '10 8', 'pointer-events': 'none', class: RM ? '' : 'fe-pulse' }, pinG);
       ringHit.addEventListener('pointerdown', function (ev) { if (r.pinOut || r.busy) return; ev.preventDefault(); ev.stopPropagation(); F.audio(); pd = toSvg(ev); try { ringHit.setPointerCapture(ev.pointerId); } catch (e) {} });
       ringHit.addEventListener('pointermove', function (ev) {
         if (!pd || r.pinOut) return; var p = toSvg(ev), dx = Math.max(0, p.x - pd.x); var dy = (p.y - pd.y) * 0.3;
         pinG.setAttribute('transform', 'translate(' + dx + ',' + dy + ')');
-        if (Math.hypot(p.x - pd.x, p.y - pd.y) > 90) {
+        pd.moved = Math.max(pd.moved || 0, Math.hypot(p.x - pd.x, p.y - pd.y));
+        if (Math.hypot(p.x - pd.x, p.y - pd.y) > 90) pullPin(dx, dy);
+      });
+      function pullPin(dx, dy) {
           r.pinOut = true; pd = null; hint.remove(); sfx.clip(); F.tone(1800, 0.04, 0.08, 'square');
           pinG.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px)', opacity: 1 }, { transform: 'translate(' + (dx + 160) + 'px,' + (dy + 420) + 'px) rotate(200deg)', opacity: 0 }], { duration: 800, easing: 'ease-in', fill: 'forwards' });
           say('good', 'Pin pulled.', 'The plastic tamper seal snapped. Now the handle can squeeze.');
           r.phaseStep = 1; passBadge(1);
-          setStep('A = AIM: drag the yellow target to the base of the flames.'); nextOn([ret]);
-        }
-      });
-      function pinUp() { if (pd && !r.pinOut) pinG.setAttribute('transform', ''); pd = null; }
+          setStep('A = AIM: drag the yellow target to the base of the flames, or tap there.'); nextOn([ret]);
+      }
+      function pinUp() {
+        if (pd && !r.pinOut && (pd.moved || 0) < 12) { if (RM) return pullPin(0, 0); pinG.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(60px,8px)' }], { duration: 220, fill: 'forwards' }); return pullPin(60, 8); }   /* a tap pulls the pin too */
+        if (pd && !r.pinOut) pinG.setAttribute('transform', ''); pd = null;
+      }
       ringHit.addEventListener('pointerup', pinUp); ringHit.addEventListener('pointercancel', pinUp);
       /* lever */
       var lv = r.ext.lever; lv.style.cursor = 'pointer';
@@ -517,7 +522,7 @@
       lv.addEventListener('pointerdown', function (ev) {
         if (r.busy) return; ev.preventDefault(); F.audio();
         if (!r.pinOut) { lv.setAttribute('transform', 'rotate(4 46 -92)'); setTimeout(function () { lv.setAttribute('transform', ''); }, 200); return squeezeEarly(); }
-        if (!r.aimed) return say('', 'Aim first.', 'Drag the yellow target to the base of the fire, then press and hold on it.');
+        if (!r.aimed) return say('', 'Aim first.', 'Drag the yellow target to the base of the fire (or tap there), then press and hold on it.');
         startSpray(ev, lv);
       });
       /* reticle: drag to aim; after aiming, press and hold = squeeze, move = sweep */
@@ -536,10 +541,46 @@
       function retUp() {
         if (!rd) return; rd = null;
         if (r.spraying) stopSpray();
-        if (r.pinOut && !r.aimed) {
-          r.aimed = true; r.phaseStep = 2; passBadge(2);
-          setStep('S = SQUEEZE: press and HOLD on the yellow target.'); nextOn([ret]);
-        }
+        if (r.pinOut && !r.aimed) aimSet();
+      }
+      function aimSet() {
+        r.aimed = true; r.phaseStep = 2; passBadge(2);
+        setStep('S = SQUEEZE: press and HOLD on the yellow target, or hold a Squeeze button below.'); holdBtns(); nextOn([ret].concat([].slice.call(act.querySelectorAll('button'))));
+      }
+      /* no dragging needed: tap anywhere on the scene to aim there (the flames too: that is still a mistake once you spray) */
+      r.tapAim = function (ev) {
+        if (r.busy || r.outDone || r.spraying || r.phase !== 'pass') return;
+        if (!r.pinOut) return say('', 'Pull the pin first.', 'P comes first: drag the metal ring out of the handle, or tap it. Then aim.');
+        var p = toSvg(ev); F.audio();
+        r.aim.x = Math.max(40, Math.min(1560, p.x)); r.aim.y = Math.max(40, Math.min(960, p.y)); placeRet();
+        if (!r.aimed) aimSet();
+      };
+      /* Squeeze buttons: hold to spray in place, or hold to spray and sweep side to side by itself */
+      var sweepT = 0;
+      function holdBtns() {
+        act.innerHTML = '<button class="btn primary fe-hold" type="button" data-sw="0">✋ Hold to squeeze</button><button class="btn primary fe-hold" type="button" data-sw="1">↔ Hold to squeeze and sweep</button>';
+        [].forEach.call(act.querySelectorAll('.fe-hold'), function (b) {
+          var on = false, sw = b.getAttribute('data-sw') === '1';
+          function down(ev) {
+            if (on || r.busy || r.outDone || r.spraying) return; if (ev) ev.preventDefault(); F.audio();
+            if (!r.pinOut) return squeezeEarly();
+            on = true; if (ev && ev.pointerId != null) { try { b.setPointerCapture(ev.pointerId); } catch (e) {} }
+            startSpray(null, null);
+            if (sw) {
+              var cx = r.aim.x, A = Math.max(90, r.f.hw + 30), t0 = performance.now();
+              clearInterval(sweepT);
+              sweepT = setInterval(function () {
+                if (!on || !r.spraying || !svg.isConnected) { clearInterval(sweepT); return; }
+                r.aim.x = Math.max(40, Math.min(1560, cx + A * Math.sin((performance.now() - t0) / 1000 * 3))); placeRet();
+              }, 30);
+            }
+          }
+          function up() { if (!on) return; on = false; clearInterval(sweepT); if (r.spraying) stopSpray(); }
+          b.addEventListener('pointerdown', down);
+          b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('lostpointercapture', up);
+          b.addEventListener('keydown', function (e) { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) down(e); });
+          b.addEventListener('keyup', function (e) { if (e.key === ' ' || e.key === 'Enter') up(); });
+        });
       }
       ret.addEventListener('pointerup', retUp); ret.addEventListener('pointercancel', retUp);
       function startSpray(ev, el) {
@@ -618,6 +659,10 @@
       statsEl.innerHTML = '<span>Mistakes: ' + st.mistakes + '</span><span>🔥 Flare-ups: ' + st.flares + '</span>';
     }
 
+    svg.addEventListener('pointerdown', function (ev) {   /* tap to aim (pass phase only); the pin, target and handle have their own handlers */
+      if (!r || !r.tapAim || r.phase !== 'pass' || (r.ext && r.ext.g.contains(ev.target))) return;
+      ev.preventDefault(); r.tapAim(ev);
+    });
     function start() {
       ui.stopTalk(); hissOff(); fb.innerHTML = '';
       var types = shuffle(['A', 'B', 'C', 'D', 'K']), rounds = types.map(function (t) { return { type: t, big: false }; });

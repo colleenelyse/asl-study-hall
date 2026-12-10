@@ -13,7 +13,9 @@
   window.CC = window.CC || {}; CC.sims = CC.sims || {}; CC.simList = CC.simList || [];
   CC.simList.push({ id: 'flat', unit: 'road', icon: '🛞', title: 'Change a flat tire', sub: 'Chock, loosen, jack, swap, star-tighten. Drop the car? 💥' });
 
-  var CSS = '.fl-tap{cursor:pointer}.fl-grab{cursor:grab}.sim.dragging .fl-grab{cursor:grabbing}' +
+  var CSS = '.fl-tap{cursor:pointer}.sim .fl-sel{filter:drop-shadow(0 0 4px #ffe14d) drop-shadow(0 0 10px #ffcf33) drop-shadow(6px 12px 6px rgba(0,0,0,.4))}' +
+    '.fl-rb{cursor:pointer}.fl-rb circle{fill:#ffe14d;stroke:#0b0c1c;stroke-width:6}.fl-rb:hover circle,.fl-rb:focus circle{fill:#fff3a8}.fl-rbt{font:900 64px system-ui,sans-serif;fill:#0b0c1c;pointer-events:none}' +
+    '.fl-grab{cursor:grab}.sim.dragging .fl-grab{cursor:grabbing}' +
     '.fl-blink{animation:flblink 1s steps(1) infinite}@keyframes flblink{50%{opacity:.15}}' +
     '.fl-small{font:800 24px system-ui,sans-serif;fill:#333}' +
     '.fl-map{font:800 22px system-ui,sans-serif;fill:#3a3f5c;letter-spacing:2px}' +
@@ -62,27 +64,27 @@
         ['Leave it in Neutral so it’s easy to push', 'roll', '<b>✗ Never leave it in Neutral.</b> In Neutral the car can roll, and a rolling car falls off the jack. <div class="rightans">Shift to Park (or first gear in a stick shift) and set the parking brake.</div>']] }
     ];
     var STEP = {
-      chock: 'Put the wheel chock on the wheel DIAGONAL from the flat. Drag it onto the top-view map.',
+      chock: 'Put the wheel chock on the wheel DIAGONAL from the flat. Drag (or tap) it, then the wheel on the top-view map.',
       hubcap: 'Take off the hubcap. Tap it to pry it off.',
       order: 'What comes next?',
       loosen: 'Loosen each lug nut: tap a nut (or drag the wrench onto it), then turn the wrench. Lefty loosey! Just break them loose: don’t take them off yet.',
-      jack: 'Place the jack. Drag it under the car to the right lift point.',
+      jack: 'Place the jack. Drag (or tap) it, then the right lift point under the car.',
       lift: 'Pump the jack handle (drag it down, again and again, or hold the button) until the flat tire clears the ground.',
       removeNuts: 'Take the lug nuts off. Tap each one.',
-      removeFlat: 'Pull the flat tire off. Drag it away from the car.',
-      mountSpare: 'Put the spare on. Drag it onto the wheel studs.',
+      removeFlat: 'Pull the flat tire off. Drag it away (or tap it, then tap beside it).',
+      mountSpare: 'Put the spare on. Drag (or tap) it, then the wheel studs.',
       handTighten: 'Start each lug nut by hand. Tap each stud.',
       lower: 'Lower the car: open the jack’s release valve slowly (hold the button) until the tire sits on the ground.',
       snug: 'Snug the nuts with the lug wrench in a STAR pattern. Tap them in order. (Just snug: the wheel is still in the air.)',
       torque: 'Final tightening: the torque wrench is set to ' + MANUAL.torque + ' ft-lb. For your class: your teacher’s shop uses 100 ft-lb. On a real car: the owner’s manual gives the spec, and this car’s manual says ' + MANUAL.torque + '. Tap the nuts in a STAR pattern until each one clicks.',
-      gauge: 'Check the spare’s air pressure. Drag the tire gauge onto the valve stem.',
+      gauge: 'Check the spare’s air pressure. Drag (or tap) the tire gauge, then the valve stem.',
       gaugeQ: 'Is the spare ready?',
       speed: 'Last question: how fast can you drive on this spare?',
       done: 'Done!'
     };
     var CAR_PHASES = ['setup', 'chock', 'order', 'jack', 'lift', 'lower'];
 
-    var st, svg, carView, wheelView, rig, carG, flatWheelG, hazG, fxC, jackG, pumpG, mapChock, mapMarks, wheelClip, hubL, wheelG, wrenchG, gaugeG, pileG, spareG, fxW, statTxt, readG;
+    var turnG = null, st, svg, carView, wheelView, rig, carG, flatWheelG, hazG, fxC, jackG, pumpG, mapChock, mapMarks, wheelClip, hubL, wheelG, wrenchG, gaugeG, pileG, spareG, fxW, statTxt, readG;
 
     box.innerHTML = '<div class="simbar"><div class="simstep" id="flstep"></div><div class="simstats" id="flstats"></div></div>' +
       '<div class="simwrap"><svg class="sim" id="flsvg" viewBox="0 0 1600 1000" aria-label="A car with a flat tire, a jack, a lug wrench and a spare"></svg></div>' +
@@ -91,19 +93,44 @@
     var stepEl = box.querySelector('#flstep'), fb = box.querySelector('#flfb'), act = box.querySelector('#flact'), stats = box.querySelector('#flstats');
 
     function toSvg(ev) { var p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
+    /* tap-tap for students who can't drag: tap the item (h.tapTo set), then tap where it goes; h.tapTo runs the same drop code */
+    var picked = null;
+    function unpick() { if (picked) picked.el.classList.remove('fl-sel'); picked = null; }
     function draggable(el, h) {
-      var on = false;
+      var on = false, p0 = null, moved = false;
       el.addEventListener('pointerdown', function (ev) {
         if (st.busy) return;
         var p = toSvg(ev); if (h.down(p) === false) return;
-        ev.preventDefault(); ev.stopPropagation(); F.audio(); on = true;
+        ev.preventDefault(); ev.stopPropagation(); F.audio(); on = true; p0 = p; moved = false;
         try { el.setPointerCapture(ev.pointerId); } catch (e) {}
         svg.classList.add('dragging');
       });
-      el.addEventListener('pointermove', function (ev) { if (on && h.move) h.move(toSvg(ev)); });
-      function up(ev) { if (!on) return; on = false; svg.classList.remove('dragging'); if (h.up) h.up(toSvg(ev)); }
+      el.addEventListener('pointermove', function (ev) { if (!on) return; var p = toSvg(ev); if (!moved && Math.hypot(p.x - p0.x, p.y - p0.y) < 12) return; moved = true; if (h.move) h.move(p); });
+      function up(ev) {
+        if (!on) return; on = false; svg.classList.remove('dragging');
+        if (!moved && h.tapTo) {
+          if (picked && picked.el === el) { unpick(); fb.innerHTML = ''; return; }
+          unpick(); picked = { el: el, h: h }; el.classList.add('fl-sel'); F.tone(600, 0.04, 0.08, 'square');
+          say('Picked up. Now tap where it goes. (Tap it again to put it back.)', '');
+          return;
+        }
+        if (picked && picked.el === el) unpick();
+        if (h.up) h.up(moved ? toSvg(ev) : p0);
+      }
       el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+      if (h.tapTo) {
+        el.setAttribute('tabindex', '0'); el.setAttribute('role', 'button');
+        el.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && !st.busy && h.down({ x: -999, y: -999 }) !== false) { e.preventDefault(); if (picked && picked.el === el) { unpick(); fb.innerHTML = ''; return; } unpick(); picked = { el: el, h: h }; el.classList.add('fl-sel'); say('Picked up. Now tap where it goes.', ''); } });
+      }
     }
+    svg.addEventListener('pointerdown', function (ev) {
+      if (!picked) return;
+      var pk = picked; unpick();
+      if (st.busy || !pk.el.isConnected) return;
+      ev.preventDefault(); F.audio(); fb.innerHTML = '';
+      pk.h.tapTo(toSvg(ev));
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && picked && svg.isConnected) { unpick(); fb.innerHTML = ''; } });
     function tap(el, fn) { el.addEventListener('pointerdown', function (ev) { if (st.busy) return; ev.preventDefault(); F.audio(); fn(ev); }); }
     function say(html, kind) { fb.innerHTML = '<div class="msg ' + (kind || '') + '">' + html + '</div>' + ui.sayBtn(strip(html), 'Read'); }
     function bad(html) { st.mistakes++; showStats(); say(html, 'bad'); }
@@ -121,22 +148,22 @@
       if (st.boom) return ['Read what happened, then tap Try again.', btns];
       switch (ph) {
         case 'setup': return [SETUP[st.setup].q + BELOW, btns];
-        case 'chock': return ['Drag the CHOCK on the top-view map to the wheel diagonal from the flat.', [mapChock]];
+        case 'chock': return ['Drag (or tap) the CHOCK, then the wheel diagonal from the flat on the top-view map.', [mapChock]];
         case 'hubcap': return ['Tap the hubcap to pry it off.', [st.hcEl]];
         case 'order': return ['Loosen the nuts or jack it up: which comes first?' + BELOW, btns];
         case 'loosen':
           if (st.wr.on < 0) return ['Tap a tight lug nut to put the wrench on it.', nutEls(function (n) { return n === 'tight'; })];
-          return ['Turn the wrench: drag it around the nut. Lefty loosey!', [wrenchG]];
-        case 'jack': return ['Drag the FLOOR JACK under the car to the right lift point.', [jackG]];
+          return ['Turn the wrench: drag it around the nut, or hold ↺. Lefty loosey!', [wrenchG, turnG]];
+        case 'jack': return ['Drag (or tap) the FLOOR JACK, then the right lift point under the car.', [jackG]];
         case 'lift': return ['Pump the jack: drag its handle down, or hold the button below.', [pumpG, hold]];
         case 'removeNuts': return ['Tap each loose lug nut to spin it off.', nutEls(function (n) { return n === 'loose'; })];
-        case 'removeFlat': return ['Drag the flat tire away from the car.', [wheelG]];
-        case 'mountSpare': return ['Drag the SPARE onto the wheel studs.', [spareG]];
+        case 'removeFlat': return ['Drag the flat tire away from the car (or tap it, then tap beside it).', [wheelG]];
+        case 'mountSpare': return ['Drag (or tap) the SPARE, then the wheel studs.', [spareG]];
         case 'handTighten': return ['Tap each empty stud to start its nut by hand.', nutEls(function (n) { return n === 'off'; })];
         case 'lower': return ['Hold the release-valve button below the picture to lower the car.', [hold]];
         case 'snug': return ['Snug the nuts: tap them in a STAR pattern.', nutEls(function (n) { return n !== 'snug'; })];
         case 'torque': return ['Torque to ' + MANUAL.torque + ' ft-lb: tap the nuts in a STAR pattern.', nutEls(function (n) { return n !== 'torqued'; })];
-        case 'gauge': return ['Drag the tire gauge onto the spare’s valve stem.', [gaugeG]];
+        case 'gauge': return ['Drag (or tap) the tire gauge, then the spare’s valve stem.', [gaugeG]];
         case 'gaugeQ': return ['The gauge says ' + st.psi + ' PSI. Is the spare ready?' + BELOW, btns];
         case 'speed': return ['How fast can you drive on this donut spare?' + BELOW, btns];
         case 'done': return ['Read your results, or tap Do it again.', btns];
@@ -230,7 +257,8 @@
           var b0 = st.jackDrag || st.jackHome; st.jg = [p.x - b0.x, p.y - b0.y];
         },
         move: function (p) { st.jackDrag = { x: p.x - st.jg[0], y: p.y - st.jg[1] }; drawJack(); },
-        up: function () { var d = st.jackDrag; st.jackDrag = null; if (d) dropJack(d.x, d.y); else drawJack(); }
+        up: function () { var d = st.jackDrag; st.jackDrag = null; if (d) dropJack(d.x, d.y); else drawJack(); },
+        tapTo: function (p) { st.jackDrag = null; dropJack(p.x - 137 * JK, p.y > 560 ? GY : p.y); }
       });
       /* pump the handle: drag it down, let it come back up, repeat */
       var py0 = null;
@@ -307,7 +335,8 @@
       draggable(mapChock, {
         down: function (p) { if (st.phase !== 'chock') { if (st.phase === 'setup') say('Finish the safety questions first.', ''); return false; } st.cg = [p.x - st.chockPos.x, p.y - st.chockPos.y]; },
         move: function (p) { st.chockPos = { x: p.x - st.cg[0], y: p.y - st.cg[1] }; drawChock(); },
-        up: function (p) { dropChock(p); }
+        up: function (p) { dropChock(p); },
+        tapTo: function (p) { dropChock(p); }
       });
     }
     /* chock sprite 240x160, contact anchor (20,133); s = scale, flip = face the other way */
@@ -517,7 +546,10 @@
       draggable(wheelG, {
         down: function (p) { if (st.phase !== 'removeFlat') return false; st.wx0 = p.x; },
         move: function (p) { st.wheelDx = p.x - st.wx0; renderWheel(); },
-        up: function () {
+        tapTo: function (p) { if (st.phase !== 'removeFlat') return; st.wheelDx = p.x - CX; flatUp(); },
+        up: function () { flatUp(); }
+      });
+      function flatUp() {
           if (Math.abs(st.wheelDx) > 200) {
             var from = st.wheelDx, to = from < 0 ? -1100 : 1100;
             tween(from, to, 400, easeIn, function (v) { st.wheelDx = v; renderWheel(); }, function () {
@@ -525,12 +557,12 @@
               say('<b>✓ Flat is off.</b> Lay it flat so it can’t roll away. Now put the spare on.', 'good'); go('mountSpare');
             });
           } else { st.wheelDx = 0; renderWheel(); }
-        }
-      });
+      }
       /* spare: drag it on */
       draggable(spareG, {
         down: function (p) { if (st.phase !== 'mountSpare') { if (st.wheel === 'flat') say('The spare goes on after the flat comes off.', ''); return false; } st.sg = p; },
         move: function (p) { st.spareAt = { x: p.x, y: p.y }; drawSpareHome(); },
+        tapTo: function (p) { if (st.phase === 'mountSpare') this.up(p); },
         up: function (p) {
           var hy = hubY();
           if (Math.hypot(p.x - CX, p.y - hy) < 170) {
@@ -560,6 +592,7 @@
       draggable(gaugeG, {
         down: function (p) { if (st.phase !== 'gauge') return false; st.gg = [p.x - st.gpos.x, p.y - st.gpos.y]; },
         move: function (p) { st.gpos = { x: p.x - st.gg[0], y: p.y - st.gg[1] }; placeGauge(); },
+        tapTo: function (p) { if (st.phase !== 'gauge') return; st.gpos = { x: p.x - 135, y: p.y - 184 }; this.up(); },
         up: function () {
           var v = valvePos(), cx = st.gpos.x + 135, cy = st.gpos.y + 184;
           if (Math.hypot(cx - v.x, cy - v.y) < 80) {
@@ -569,6 +602,21 @@
         }
       });
       st.gpos = { x: 320, y: 800 }; placeGauge();
+      /* turn buttons for the lug wrench (tap = a small turn, hold = keep turning) */
+      turnG = mk('g', { style: 'display:none' }, wheelView);
+      var tl = mk('text', { x: 1395, y: 150, 'text-anchor': 'middle', class: 'fl-stat' }, turnG); tl.textContent = 'or turn here';
+      [[-1, '↺', 'Turn the wrench counterclockwise'], [1, '↻', 'Turn the wrench clockwise']].forEach(function (b) {
+        var g = mk('g', { class: 'fl-rb', transform: 'translate(' + (1395 + b[0] * 72) + ',235)', tabindex: '0', role: 'button', 'aria-label': b[2] }, turnG);
+        mk('circle', { r: 58 }, g); var tt = mk('text', { y: 21, 'text-anchor': 'middle', class: 'fl-rbt' }, g); tt.textContent = b[1];
+        var tm = null;
+        function stop() { if (tm) { clearInterval(tm); tm = null; } }
+        function step() { if (st.busy || st.phase !== 'loosen' || st.wr.on < 0 || !svg.isConnected) return stop(); turnWrench(b[0] * 10); }
+        function start(ev) { if (ev) { ev.preventDefault(); ev.stopPropagation(); } if (tm || st.busy) return; F.audio(); step(); tm = setInterval(step, 45); }
+        g.addEventListener('pointerdown', start);
+        ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (e) { g.addEventListener(e, stop); });
+        g.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') start(e); });
+        g.addEventListener('keyup', stop); g.addEventListener('blur', stop);
+      });
       drawSpareHome(); drawPile(); renderWheel();
     }
     var VALVE_R = 165 * WK;
@@ -647,6 +695,7 @@
     function drawWrench() { drawWrench0(); refresh(); }
     function drawWrench0() {
       wrenchG.innerHTML = '';
+      if (turnG) turnG.style.display = st.phase === 'loosen' && st.wr.on >= 0 ? '' : 'none';
       if (['done', 'gauge', 'gaugeQ', 'speed'].indexOf(st.phase) >= 0) return;
       var x, y, th = st.wr.th, a = th * Math.PI / 180;
       if (st.wr.on >= 0) { var q = nutPos(st.wr.on); x = q.x; y = q.y; } else { x = st.wr.x; y = st.wr.y; }

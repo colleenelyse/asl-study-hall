@@ -907,10 +907,20 @@
       });
       var up = function () { dragging = false; };
       S.leverHit.addEventListener('pointerup', up); S.leverHit.addEventListener('pointercancel', up);
+      /* a hold button that pulls the lever up, notch by notch (for anyone who can't drag it) */
+      ctl.innerHTML = '<button type="button" id="bdlv">✋ Pull the lever up (hold)</button>';
+      var lb = document.getElementById('bdlv');
+      lb.addEventListener('pointerdown', function (ev) { if (!P || !P.live) return; ev.preventDefault(); try { lb.setPointerCapture(ev.pointerId); } catch (e) {} FX.audio(); P.leverHold = true; lb.classList.add('on'); });
+      var lup = function () { if (P) P.leverHold = false; lb.classList.remove('on'); };
+      lb.addEventListener('pointerup', lup); lb.addEventListener('pointercancel', lup); lb.addEventListener('lostpointercapture', lup);
+      lb.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+      lb.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); e.stopPropagation(); if (P && P.live) { FX.audio(); P.leverHold = true; lb.classList.add('on'); } } });
+      lb.addEventListener('keyup', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); lup(); } });
       run(tickPark);
     }
     function tickPark(dt) {
       P.t += dt;
+      if (P.leverHold && P.lever < 1) { P.lever = Math.min(1, P.lever + dt * 0.9); var ln = Math.floor(P.lever * 8); if (ln > P.notch) { P.notch = ln; FX.sfx.click(); } placeLever(P.lever); }
       if (!P.burst && P.t > 1.0) {
         P.burst = true; FX.noise(0.18, 0.6, 3000); shake();
         mk('path', { d: 'M -30 -66 L -24 -58 L -32 -54 L -22 -48', fill: 'none', stroke: '#ff3b30', 'stroke-width': 4 }, S.burst);
@@ -926,11 +936,11 @@
       P.x += P.v * dt;
       if (IN.brake && P.burst && !P.pedalTried) {
         P.pedalTried = true;
-        step('The pedal sinks low and barely helps! Drag the parking brake lever UP.', [S.lever]);
+        step('The pedal sinks low and barely helps! Drag the parking brake lever UP (or hold Pull the lever up).', [S.lever, byId('bdlv')]);
         say('<b>The pedal sank almost to the floor.</b> Cars split the brakes into two separate circuits, so one burst line usually leaves about half your brakes. The pedal goes low and stops take much longer. On this steep hill, half isn’t enough.' +
-          '<div class="rightans">The parking brake doesn’t use fluid. Drag the lever up to help stop the car.</div>', null, 'bad');
+          '<div class="rightans">The parking brake doesn’t use fluid. Drag the lever up (or hold Pull the lever up) to help stop the car.</div>', null, 'bad');
       }
-      if (P.lever > 0.05 && !P.said) { P.said = true; step('Keep pulling the lever up until the car stops.', [S.lever]); }
+      if (P.lever > 0.05 && !P.said) { P.said = true; step('Keep pulling the lever up until the car stops.', [S.lever, byId('bdlv')]); }
       var ptarget = IN.brake ? (P.burst ? 0.85 : 0.4) : 0;
       P.pedal += (ptarget - P.pedal) * Math.min(1, dt * (P.burst ? 6 : 12));
       S.pad.setAttribute('transform', 'translate(0,' + (P.pedal * 105).toFixed(1) + ')'); S.arm.setAttribute('y2', (205 + P.pedal * 105).toFixed(1));
@@ -953,19 +963,19 @@
       if (P.v === 0 && P.lever > 0.05) { P.still += dt; if (P.still > 0.4) return parkDone(); } else P.still = 0;
     }
     function parkCrash() {
-      P.live = false; halt(); miss(); IN.brake = false;
+      P.live = false; halt(); miss(); setCtl(null);
       crunchSound(); shake(); FX.sparks(S.fx, P.x + 162, gy(P.x + 162) - 60, 14);
       popText(S.fx, 760, 360, 'CRUNCH!');
       setTimeout(function () {
         if (!alive()) return;
         step('Read what happened, then tap Try again.');
         say('<b>💥 Crunch!</b> The car rolled into the trash cans. With one brake line burst, only half the brakes still work, and that wasn’t enough to stop the car on this hill.' +
-          '<div class="rightans">Pull the parking brake: drag the lever all the way up. It uses a cable, not fluid.</div>', null, 'bad');
+          '<div class="rightans">Pull the parking brake: drag the lever (or hold Pull the lever up) all the way up. It uses a cable, not fluid.</div>', null, 'bad');
         button('🔁 Try again', 'primary', parkRun);
       }, 1100);
     }
     function parkDone() {
-      P.live = false; halt(); IN.brake = false;
+      P.live = false; halt(); setCtl(null);
       st.park = 'done';
       step('Stopped! Tap Next below.');
       say('<b>✓ Stopped!</b> The parking brake is <b>mechanical</b>: the lever pulls a steel cable (yellow now) that squeezes the rear brakes. It needs no brake fluid, so it still works when the hydraulics fail.' +

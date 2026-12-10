@@ -34,6 +34,9 @@
       '.testdrive-opt:hover{border-color:var(--purple)}.testdrive-opt:disabled{opacity:.45}' +
       '.testdrive-clues{margin:4px 0 6px;padding-left:22px;font-size:16px}' +
       '.testdrive-tbl{width:100%;border-collapse:collapse;margin-top:8px;font-size:15px}.testdrive-tbl td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}' +
+      '.testdrive-steer{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}' +
+      '.testdrive-steer button{min-width:64px;min-height:52px;font:800 20px system-ui,sans-serif;padding:12px 20px;border-radius:12px;border:3px solid var(--line);background:var(--card2);color:var(--ink);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}' +
+      '.testdrive-steer button.on{background:#2f6fd6;border-color:#2f6fd6;color:#fff}' +
       '@media (prefers-reduced-motion:reduce){.sim .testdrive-pulse,.sim .testdrive-float{animation:none}}';
     document.head.appendChild(s);
   }
@@ -157,11 +160,22 @@
 
     box.innerHTML = '<div class="simbar"><div class="simstep" id="tdstep"></div><div class="simstats" id="tdstats"></div></div>' +
       '<div class="simwrap"><svg class="sim" id="tdsvg" viewBox="0 0 1600 1000" aria-label="Driver’s view with a steering wheel, speedometer, START button, and gas and brake pedals"></svg></div>' +
+      '<div class="testdrive-steer" role="group" aria-label="Steering buttons"><button type="button" id="tdsl" aria-label="Steer left (hold)">◀ Steer left</button><button type="button" id="tdsr" aria-label="Steer right (hold)">Steer right ▶</button></div>' +
       '<div id="tdfb" class="simfb"></div><div class="actions" id="tdact"></div>';
     var svg = document.getElementById('tdsvg'), stepEl = document.getElementById('tdstep'), fb = document.getElementById('tdfb'),
       act = document.getElementById('tdact'), stats = document.getElementById('tdstats'), wrap = svg.parentNode;
     var st = null, S = {}, timers = [], snd = {}, gen = 0;
-    var IN = { gas: false, brake: false, key: 0, drag: null };
+    var IN = { gas: false, brake: false, key: 0, drag: null, hold: 0 };
+    /* hold-to-steer buttons (for anyone who can't drag the wheel) */
+    [['tdsl', -1], ['tdsr', 1]].forEach(function (p) {
+      var e = document.getElementById(p[0]);
+      e.addEventListener('pointerdown', function (ev) { ev.preventDefault(); try { e.setPointerCapture(ev.pointerId); } catch (x) {} F.audio(); IN.hold = p[1]; e.classList.add('on'); });
+      var up = function () { if (IN.hold === p[1]) IN.hold = 0; e.classList.remove('on'); };
+      e.addEventListener('pointerup', up); e.addEventListener('pointercancel', up); e.addEventListener('lostpointercapture', up);
+      e.addEventListener('contextmenu', function (x) { x.preventDefault(); });
+      e.addEventListener('keydown', function (x) { if ((x.key === 'Enter' || x.key === ' ') && !x.repeat) { x.preventDefault(); x.stopPropagation(); IN.hold = p[1]; e.classList.add('on'); } });
+      e.addEventListener('keyup', function (x) { if (x.key === 'Enter' || x.key === ' ') { x.preventDefault(); x.stopPropagation(); up(); } });
+    });
 
     function alive() { return svg.isConnected; }
     function later(fn, ms) { var t = setTimeout(function () { if (alive()) fn(); }, ms); timers.push(t); return t; }
@@ -363,7 +377,7 @@
     document.addEventListener('keydown', onKey); document.addEventListener('keyup', onKey);
     function gasOn() { return IN.gas || IN.key2 === 'g'; }
     function brakeOn() { return IN.brake || IN.key2 === 'b'; }
-    function steering() { return !!IN.drag || IN.key !== 0; }
+    function steering() { return !!IN.drag || IN.key !== 0 || IN.hold !== 0; }
 
     /* ---------- the shop (inspection) ---------- */
     var SPOTS = {
@@ -565,7 +579,8 @@
       else st.speed -= 3 * dt;
       st.speed = Math.max(0, Math.min(78, st.speed));
       /* steering */
-      if (IN.key) st.wheelA = Math.max(-120, Math.min(120, st.wheelA + IN.key * 160 * dt));
+      var sk = IN.key || IN.hold;
+      if (sk) st.wheelA = Math.max(-120, Math.min(120, st.wheelA + sk * 160 * dt));
       else if (!IN.drag) st.wheelA *= Math.max(0, 1 - dt * 3);
       var pull = 0;
       if (c.trig === 'pull' && live && (st.phase === 'sym' || st.phase === 'stop') && st.speed > 8 && !steering()) pull = (c.side === 'right' ? 1 : -1) * 90;
@@ -657,7 +672,7 @@
     }
     function symStart(c) {
       st.phase = 'sym'; st.symT = 0;
-      if (c.trig === 'belt') return step('Turn the steering wheel left or right.', [S.wheelG]);
+      if (c.trig === 'belt') return step('Turn the steering wheel left or right (drag it, or hold ◀ or ▶).', [S.wheelG, document.getElementById('tdsl'), document.getElementById('tdsr')]);
       if (c.trig === 'grind') return step('Hold BRAKE to stop the car. Listen.', [S.brake.g]);
       if (c.trig === 'shake') { bubble('Highway speed…'); return step('Keep holding GAS. Watch the steering wheel.', [S.gas.g]); }
       if (c.trig === 'pull') { bubble('Straight, flat road.'); return step('Let go of the steering wheel and watch the road.', []); }

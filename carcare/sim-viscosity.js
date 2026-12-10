@@ -85,7 +85,7 @@
       if (st.phase !== 'race') return;
       var R = st.round;
       if (st.racing) { setStep('Watch the oils pour.'); return nextOn([]); }
-      if (st.temp !== R.temp) { setStep(R.temp === 'cold' ? 'Set the thermometer to 0°F: drag the knob DOWN.' : 'Set the thermometer to 212°F: drag the knob UP.'); return nextOn([L.knob]); }
+      if (st.temp !== R.temp) { setStep(R.temp === 'cold' ? 'Set the thermometer to 0°F: drag the knob DOWN or tap ❄️.' : 'Set the thermometer to 212°F: drag the knob UP or tap 🔥.'); return nextOn([L.knob]); }
       if (st.pick === null) {
         setStep('Which oil pours ' + (R.ask === 'fast' ? 'FASTEST' : 'SLOWEST') + '? Tap a funnel, or TIE.');
         return nextOn(st.sta.map(function (x) { return x.g; }).concat([L.svgTie, act.querySelector('#vtie')]));
@@ -139,7 +139,7 @@
         lab.style.pointerEvents = 'auto'; lab.style.cursor = 'pointer';
         lab.addEventListener('click', function () { setTemp(m[2], true); });
       });
-      t(TX, TY1 + 175, 'drag the knob', 'vis-small', g, { 'font-size': 24 });
+      t(TX, TY1 + 175, 'drag or tap', 'vis-small', g, { 'font-size': 24 });
       var k = mk('g', { class: 'vis-knob', role: 'slider', tabindex: 0, 'aria-label': 'Temperature knob. Up for hot, down for cold.' }, g);
       mk('circle', { cx: 0, cy: 0, r: 36, fill: '#2b2f63', stroke: '#fff', 'stroke-width': 5 }, k);
       L.kTxt = t(0, 9, '70°', '', k, { fill: '#fff', style: 'font:900 22px system-ui,sans-serif;pointer-events:none' });
@@ -380,8 +380,8 @@
       var spec = pickOne(['0W-20', '5W-20', '5W-30']);
       var pool = { '0W-20': ['0W-20', '5W-30', '10W-30', '20W-50'], '5W-20': ['5W-20', '0W-20', '10W-40', '5W-30'], '5W-30': ['5W-30', '0W-20', '10W-30', '20W-50'] }[spec];
       st.spec = oil(spec);
-      setStep('Drag the bottle the manual says onto the oil fill cap.');
-      say('Last test: this car’s owner’s manual says <b>SAE ' + spec + '</b>. Drag the right bottle to the oil fill cap.', '');
+      setStep('Drag (or tap) the bottle the manual says onto the oil fill cap.');
+      say('Last test: this car’s owner’s manual says <b>SAE ' + spec + '</b>. Drag (or tap) the right bottle to the oil fill cap.', '');
       var M = L.main;
       /* manual */
       mk('rect', { x: 90, y: 110, width: 380, height: 300, rx: 14, fill: '#2b2f63', stroke: '#1b1e3a', 'stroke-width': 6 }, M);
@@ -417,6 +417,8 @@
       function up(ev) {
         if (!grab) return; grab = null; svg.classList.remove('dragging'); L.capRing.setAttribute('opacity', 0);
         var p = toSvg(ev);
+        /* a tap (no real movement) pours this bottle, the same as Enter */
+        if (Math.hypot(pos.x - hx, pos.y - hy) < 12) { place(hx, hy); return pourManual(o, b, place, hx, hy); }
         if (Math.hypot(p.x - 760, p.y - 330) > 260) return place(hx, hy);
         pourManual(o, b, place, hx, hy);
       }

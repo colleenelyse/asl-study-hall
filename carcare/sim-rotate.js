@@ -4,11 +4,13 @@
    worn tires look worn) onto its new hub, press Check: wrong ones turn red with why. Directional tires put on the other
    side flip around and show their arrows pointing backward. Patterns follow data2.js "Rotation and repair". */
 window.CC = window.CC || {}; CC.sims = CC.sims || {}; CC.simList = CC.simList || [];
-CC.simList.push({ id: 'rotate', unit: 'tires', icon: '🔄', title: 'Tire rotation', sub: 'FWD, RWD/4WD, directional and X patterns. Drag the tires.' });
+CC.simList.push({ id: 'rotate', unit: 'tires', icon: '🔄', title: 'Tire rotation', sub: 'FWD, RWD/4WD, directional and X patterns. Drag or tap the tires.' });
 
 (function () {
   var CSS =
     '.sim .rotate-tire{cursor:grab}.sim .rotate-tire.drag{cursor:grabbing}' +
+    '.sim .rotate-tire.sel{filter:drop-shadow(0 0 10px #ffe14d) drop-shadow(0 0 4px #ffe14d) drop-shadow(0 14px 10px rgba(0,0,0,.45))}.sim .rotate-tire.sel rect.rotate-body{stroke:#ffe14d;stroke-width:8}' +
+    '.sim.rotate-picking .rotate-hub{fill:rgba(255,225,77,.22);cursor:pointer}' +
     '.sim .rotate-lbl{font:800 30px system-ui,sans-serif;fill:#1f2933;pointer-events:none}' +
     '.sim .rotate-sm{font:700 22px system-ui,sans-serif;fill:#3b4652;pointer-events:none}' +
     '.sim .rotate-badge{font:900 24px system-ui,sans-serif;fill:#fff;pointer-events:none}' +
@@ -78,8 +80,9 @@ CC.simList.push({ id: 'rotate', unit: 'tires', icon: '🔄', title: 'Tire rotati
       if (st.phase === 'on') { setStep('This car has ' + ROUNDS[st.r].has + '. Tap WHEELS OFF.'); return nextOn([st.goBtn, $('rotateoff')]); }
       if (st.phase === 'move') {
         var off = st.tires.filter(function (t) { return !t.at; }), bad = st.tires.filter(function (t) { return t.g.classList.contains('rotate-bad'); });
-        if (off.length) { setStep('Drag each tire to its new spot: ' + ROUNDS[st.r].title + '.'); return nextOn(off.map(function (t) { return t.g; })); }
-        if (bad.length) { setStep('Drag the red tires to new spots, then tap CHECK.'); return nextOn(bad.map(function (t) { return t.g; }).concat([st.goBtn])); }
+        if (st.sel) { setStep('Now tap the spot where the ' + st.sel.id + ' tire goes.'); return nextOn([st.sel.g].concat(Object.keys(HUB).map(function (k) { return st.hubEl[k]; }))); }
+        if (off.length) { setStep('Drag (or tap) each tire, then its new spot: ' + ROUNDS[st.r].title + '.'); return nextOn(off.map(function (t) { return t.g; })); }
+        if (bad.length) { setStep('Drag (or tap) the red tires to new spots, then tap CHECK.'); return nextOn(bad.map(function (t) { return t.g; }).concat([st.goBtn])); }
         setStep('Tap CHECK.'); return nextOn([st.goBtn, $('rotatecheck')]);
       }
       if (st.phase === 'done') { setStep(st.r === ROUNDS.length - 1 ? 'Tap FINISH.' : 'Tap NEXT CAR.'); return nextOn([st.goBtn, $('rotatenext')]); }
@@ -89,7 +92,7 @@ CC.simList.push({ id: 'rotate', unit: 'tires', icon: '🔄', title: 'Tire rotati
     function animate(ms, fn, done) { var t0 = performance.now(); (function f(now) { var k = Math.min(1, (now - t0) / ms); fn(k); if (k < 1) requestAnimationFrame(f); else if (done) done(); })(t0); }
 
     function drawCar(R) {
-      svg.innerHTML = '';
+      svg.innerHTML = ''; svg.classList.remove('rotate-picking');
       var defs = mk('defs', {}, svg);
       defs.innerHTML = '<linearGradient id="rotatebody" x2="1"><stop offset="0" stop-color="#2b6595"/><stop offset=".5" stop-color="#4f93c4"/><stop offset="1" stop-color="#2b6595"/></linearGradient>' +
         '<pattern id="rotatefloor" width="80" height="80" patternUnits="userSpaceOnUse"><rect width="80" height="80" fill="#cfd5da"/><path d="M0 0H80V80" fill="none" stroke="#bfc6cc" stroke-width="3"/></pattern>';
@@ -103,7 +106,8 @@ CC.simList.push({ id: 'rotate', unit: 'tires', icon: '🔄', title: 'Tire rotati
       st.hubEl = {};
       Object.keys(HUB).forEach(function (k) {
         var h = HUB[k];
-        st.hubEl[k] = mk('rect', { x: h[0] - TW / 2 - 12, y: h[1] - TH / 2 - 12, width: TW + 24, height: TH + 24, rx: 18, class: 'rotate-hub' }, svg);
+        st.hubEl[k] = mk('rect', { x: h[0] - TW / 2 - 12, y: h[1] - TH / 2 - 12, width: TW + 24, height: TH + 24, rx: 18, class: 'rotate-hub', role: 'button', tabindex: 0, 'aria-label': 'The ' + NAME[k] + ' wheel spot' }, svg);
+        st.hubEl[k].addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && st.sel) { e.preventDefault(); placeAt(st.sel, k); } });
         mk('circle', { cx: h[0], cy: h[1], r: 26, fill: '#8a949e', stroke: '#4b545d', 'stroke-width': 4 }, svg);
         var t = mk('text', { x: h[0] + (h[0] < 800 ? -100 : 100), y: h[1] + 8, 'text-anchor': 'middle', class: 'rotate-sm' }, svg); t.textContent = k;
       });
@@ -138,6 +142,7 @@ CC.simList.push({ id: 'rotate', unit: 'tires', icon: '🔄', title: 'Tire rotati
       mk('rect', { x: -36, y: TH / 2 + 4, width: 72, height: 30, rx: 8, fill: '#fff', stroke: '#9aa4ae', 'stroke-width': 2 }, g);
       var d = mk('text', { x: 0, y: TH / 2 + 26, 'text-anchor': 'middle', class: 'rotate-depth' }, g); d.textContent = depth + '/32';
       var o = { id: id, g: g, x: 0, y: 0, at: id };
+      g.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && st.phase === 'move') { e.preventDefault(); if (st.sel && st.sel !== o && o.at) placeAt(st.sel, o.at); else pick(o); } });
       dragTire(o);
       return o;
     }
@@ -150,7 +155,7 @@ CC.simList.push({ id: 'rotate', unit: 'tires', icon: '🔄', title: 'Tire rotati
 
     function startRound() {
       var R = ROUNDS[st.r];
-      st.phase = 'on'; st.tries = 0;
+      st.phase = 'on'; st.tries = 0; st.sel = null;
       drawCar(R); st.goBtn = null;
       st.tires = ['FL', 'FR', 'RL', 'RR'].map(function (id) { var o = mkTire(id, R); place(o, HUB[id][0], HUB[id][1]); return o; });
       fb.innerHTML = '';
@@ -175,33 +180,63 @@ CC.simList.push({ id: 'rotate', unit: 'tires', icon: '🔄', title: 'Tire rotati
       say('<div class="rotate-chart">' + ROUNDS.map(function (R) { return '<div><b>' + ui.esc(R.title) + ':</b> ' + ui.esc(R.rule.replace(/^[^:]+: /, '')) + '</div>'; }).join('') + '</div>', '',
         'The rotation chart. ' + ROUNDS.map(function (R) { return R.rule; }).join(' '));
     }
+    /* tap a tire, then tap the spot where it goes (for students who can't drag) */
+    function unsel() { if (st.sel) st.sel.g.classList.remove('sel'); st.sel = null; svg.classList.remove('rotate-picking'); }
+    function pick(o) {
+      if (st.sel === o) { unsel(); return guide(); }
+      unsel(); st.sel = o; o.g.classList.add('sel'); svg.classList.add('rotate-picking'); st.tireLayer.appendChild(o.g);
+      say('<b>' + o.id + ' tire picked up.</b> Now tap the spot where it goes.', '');
+      guide();
+    }
+    function placeAt(o, n) {
+      unsel(); o.g.classList.remove('rotate-bad', 'rotate-good');
+      var other = st.tires.filter(function (t) { return t !== o && t.at === n; })[0];
+      if (other) { other.at = null; flipCheck(other); other.g.classList.remove('rotate-bad', 'rotate-good'); moveTo(other, STAGE[other.id][0], STAGE[other.id][1]); }
+      o.at = n; flipCheck(o); sfx.clip(); moveTo(o, HUB[n][0], HUB[n][1], 160); guide();
+    }
+    svg.addEventListener('click', function (ev) {
+      if (!st.sel || st.phase !== 'move') return;
+      for (var el = ev.target; el && el !== svg; el = el.parentNode) if (el.classList && el.classList.contains('rotate-tire')) return;
+      var p = toSvg(ev), best = null, bd = 170;
+      Object.keys(HUB).forEach(function (k) { var d = Math.hypot(HUB[k][0] - p.x, HUB[k][1] - p.y); if (d < bd) { bd = d; best = k; } });
+      if (best) placeAt(st.sel, best);
+    });
+    box.addEventListener('keydown', function (e) { if (e.key === 'Escape' && st.sel) { unsel(); guide(); } });
     function dragTire(o) {
       var grab = null;
       o.g.addEventListener('pointerdown', function (ev) {
         if (st.phase !== 'move') { if (st.phase === 'on') say('Take the wheels off first (the button below).', ''); return; }
-        ev.preventDefault(); F.audio(); var p = toSvg(ev); grab = [p.x - o.x, p.y - o.y];
-        o.g.classList.remove('rotate-bad', 'rotate-good');
+        ev.preventDefault(); F.audio();
+        if (st.sel && st.sel !== o && o.at) { o.tapHub = true; return; }
+        var p = toSvg(ev); grab = [p.x - o.x, p.y - o.y]; grab.start = [o.x, o.y]; grab.at = o.at;
         st.tireLayer.appendChild(o.g); o.g.setPointerCapture(ev.pointerId);
-        if (o.at) { o.at = null; flipCheck(o); }
       });
       o.g.addEventListener('pointermove', function (ev) {
-        if (!grab) return; var p = toSvg(ev); place(o, p.x - grab[0], p.y - grab[1]);
+        if (!grab) return; var p = toSvg(ev);
+        if (!grab.moved) {
+          if (Math.hypot(p.x - grab[0] - grab.start[0], p.y - grab[1] - grab.start[1]) < 12) return;
+          grab.moved = true; if (st.sel) unsel();
+          o.g.classList.remove('rotate-bad', 'rotate-good');
+          if (o.at) { o.at = null; flipCheck(o); }
+        }
+        place(o, p.x - grab[0], p.y - grab[1]);
         var n = nearHub(o); Object.keys(HUB).forEach(function (k) { st.hubEl[k].classList.toggle('near', k === n); });
       });
       function up() {
-        if (!grab) return; grab = null;
+        if (o.tapHub) { o.tapHub = false; if (st.sel && o.at) placeAt(st.sel, o.at); return; }
+        if (!grab) return; var g0 = grab; grab = null;
+        if (!g0.moved) { place(o, g0.start[0], g0.start[1]); return pick(o); }
         Object.keys(HUB).forEach(function (k) { st.hubEl[k].classList.remove('near'); });
         var n = nearHub(o);
         if (!n) { moveTo(o, STAGE[o.id][0], STAGE[o.id][1]); return guide(); }
-        var other = st.tires.filter(function (t) { return t !== o && t.at === n; })[0];
-        if (other) { other.at = null; flipCheck(other); other.g.classList.remove('rotate-bad', 'rotate-good'); moveTo(other, STAGE[other.id][0], STAGE[other.id][1]); }
-        o.at = n; flipCheck(o); sfx.clip(); moveTo(o, HUB[n][0], HUB[n][1], 160); guide();
+        placeAt(o, n);
       }
       o.g.addEventListener('pointerup', up); o.g.addEventListener('pointercancel', up);
     }
     function nearHub(o) { var best = null, bd = 130; Object.keys(HUB).forEach(function (k) { var d = Math.hypot(HUB[k][0] - o.x, HUB[k][1] - o.y); if (d < bd) { bd = d; best = k; } }); return best; }
     function check() {
       if (st.phase !== 'move') return;
+      if (st.sel) unsel();
       var R = ROUNDS[st.r];
       var empty = st.tires.filter(function (t) { return !t.at; });
       if (empty.length) return say('Put all four tires on the car first. ' + empty.length + ' still ' + (empty.length === 1 ? 'is' : 'are') + ' off to the side.', '');
@@ -215,7 +250,7 @@ CC.simList.push({ id: 'rotate', unit: 'tires', icon: '🔄', title: 'Tire rotati
           if (R.dir && t.at[1] !== t.id[1]) extra = ' On the other side it would roll BACKWARD: see its arrow pointing to the back.';
           return '<li><b>' + t.id + '</b> (the ' + NAME[t.id] + ') goes to <b>' + R.map[t.id] + '</b>: ' + ui.esc(R.why[grp]) + '.' + extra + '</li>';
         });
-        return say('<b>✗ ' + wrong.length + ' tire' + (wrong.length === 1 ? ' is' : 's are') + ' in the wrong spot (red).</b><ul>' + lines.join('') + '</ul><div class="rightans">' + ui.esc(R.rule) + ' Drag the red ones and check again.</div>', 'bad');
+        return say('<b>✗ ' + wrong.length + ' tire' + (wrong.length === 1 ? ' is' : 's are') + ' in the wrong spot (red).</b><ul>' + lines.join('') + '</ul><div class="rightans">' + ui.esc(R.rule) + ' Drag (or tap) the red ones and check again.</div>', 'bad');
       }
       sfx.clip(); setTimeout(sfx.clip, 120);
       st.phase = 'done';

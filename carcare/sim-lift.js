@@ -16,6 +16,7 @@
     s.textContent =
       '.sim .lift-car{cursor:grab}.sim .lift-car.drag{cursor:grabbing}' +
       '.sim .lift-pad{cursor:grab}.sim .lift-pad.drag{cursor:grabbing}.sim .lift-tap{cursor:pointer}' +
+      '.sim .lift-pad.sel{filter:drop-shadow(0 0 10px #ffe14d) drop-shadow(0 0 4px #ffe14d) drop-shadow(0 10px 8px rgba(0,0,0,.45))}.sim.lift-picking{cursor:pointer}' +
       '.sim .lift-lbl{font:700 27px system-ui,sans-serif;fill:#2b2b33;pointer-events:none}' +
       '.sim .lift-wlbl{font:700 24px system-ui,sans-serif;fill:#e9edf2;pointer-events:none}' +
       '.sim .lift-pt{fill:#ffcf33;stroke:#7a5a00;stroke-width:2;pointer-events:none}' +
@@ -68,7 +69,8 @@
     }
     function padStep() {
       var left = st.pads.filter(function (p) { return p.parked; });
-      if (left.length) showStep('Drag each yellow pad onto a marked plate. ' + left.length + ' left.', left.map(function (p) { return p.g; }));
+      if (st.sel) showStep('Now tap the spot under the car where this pad goes.', [st.sel.g]);
+      else if (left.length) showStep('Drag (or tap) each yellow pad, then a marked plate. ' + left.length + ' left.', left.map(function (p) { return p.g; }));
       else showStep('Check the pads. Then tap The pads are set' + BELOW + '.', ['liftpadsok']);
     }
     function inches() { return Math.round(carLift() * 0.21); }
@@ -224,9 +226,11 @@
         if (k < 1) return requestAnimationFrame(step);
         st.busy = false;
         say('A car must sit with its <b>balance point</b> (center of gravity) lined up with the posts. Most cars are heavier in front because the engine is there, so the balance point is a little ahead of the middle of the car, about under the front seats.', 'good');
-        act.innerHTML = '<button class="btn primary" id="liftpark">🅿️ Park here</button>';
+        act.innerHTML = '<button class="btn" id="liftback" aria-label="Move the car back (left)">◀ Back</button><button class="btn" id="liftfwd" aria-label="Move the car forward (right)">Forward ▶</button><button class="btn primary" id="liftpark">🅿️ Park here</button>';
+        act.querySelector('#liftback').onclick = function () { nudgeCar(-1); };
+        act.querySelector('#liftfwd').onclick = function () { nudgeCar(1); };
         act.querySelector('#liftpark').onclick = park;
-        showStep('Drag the car to balance it. Then tap Park here' + BELOW + '.', [st.carG, 'liftpark']);
+        showStep('Drag the car (or use ◀ ▶) to balance it. Then tap Park here' + BELOW + '.', [st.carG, 'liftback', 'liftfwd', 'liftpark']);
       })(t0);
       dragCar();
     }
@@ -244,6 +248,12 @@
       });
       function up() { if (grab === null) return; grab = null; st.carG.classList.remove('drag'); }
       st.carG.addEventListener('pointerup', up); st.carG.addEventListener('pointercancel', up);
+    }
+    /* the ◀ / ▶ buttons: for students who can't drag */
+    function nudgeCar(dir) {
+      if (st.phase !== 'center' || st.busy) return;
+      F.audio(); sfx.click();
+      st.carX = Math.max(260, Math.min(1300, st.carX + dir * 30)); updateSide();
     }
     function park() {
       if (st.busy) return;
@@ -270,7 +280,7 @@
       mk('rect', { x: 20, y: 900, width: 560, height: 90, rx: 14, fill: '#fff8c4', stroke: '#e0c95a', 'stroke-width': 3 }, key);
       mk('circle', { cx: 52, cy: 928, r: 15, fill: 'rgba(255,225,77,.25)', stroke: '#c9a000', 'stroke-width': 4, 'stroke-dasharray': '7 5' }, key);
       lbl(80, 937, '= lift point (marked plate)', 'lift-lbl', 'start', key);
-      lbl(40, 976, mode === 'arms' ? 'Tap each arm to swing it out of the way.' : 'Drag each yellow pad onto a lift point.', 'lift-lbl', 'start', key);
+      lbl(40, 976, mode === 'arms' ? 'Tap each arm to swing it out of the way.' : 'Drag (or tap) each yellow pad, then a lift point.', 'lift-lbl', 'start', key);
       /* posts + arms */
       var px = postPX();
       [125, 875].forEach(function (y) { mk('image', { href: IMG + 'post-top.png', x: px - 55, y: y - 55, width: 110, height: 110 }, svg); });
@@ -298,34 +308,60 @@
       st.phase = 'pads';
       drawPlan('pads');
       say('Lift points are strong spots made to hold the car’s weight, usually on the <b>pinch weld</b> or frame, behind the front wheels and ahead of the rear wheels. On this practice car they are the four marked plates. Everything else under there is thinner than it looks. On a real car, always check its manual for the lift points.', 'good');
+      st.sel = null; svg.classList.remove('lift-picking');
       st.pads.forEach(function (p) {
         var grab = null;
         p.g.addEventListener('pointerdown', function (ev) {
           if (st.phase !== 'pads' || st.busy) return;
-          ev.preventDefault(); F.audio(); grab = true;
+          ev.preventDefault(); F.audio(); grab = { x: ev.clientX, y: ev.clientY, moved: false };
           st.armG.appendChild(p.g); p.g.setPointerCapture(ev.pointerId); p.g.classList.add('drag');
         });
         p.g.addEventListener('pointermove', function (ev) {
           if (!grab) return;
+          if (!grab.moved) { if (Math.hypot(ev.clientX - grab.x, ev.clientY - grab.y) < 6) return; grab.moved = true; if (st.sel) unselPad(); }
           var q = toSvg(ev), v = pivot(p);
           p.ang = Math.atan2(q.y - v[1], q.x - v[0]); p.len = Math.hypot(q.x - v[0], q.y - v[1]);
           p.parked = false; drawArm(p);
         });
         function up() {
-          if (!grab) return; grab = null; p.g.classList.remove('drag');
-          var e = padXY(p);
-          /* snap onto a lift point when close */
-          LIFTPTS.forEach(function (q) { if (Math.hypot(e[0] - q[0], e[1] - q[1]) < 36) { var v = pivot(p); p.ang = Math.atan2(q[1] - v[1], q[0] - v[0]); p.len = Math.hypot(q[0] - v[0], q[1] - v[1]); } });
-          e = padXY(p); drawArm(p);
-          p.cat = classify(e[0], e[1]); sfx.click(); padStep();
+          if (!grab) return; var g0 = grab; grab = null; p.g.classList.remove('drag');
+          if (!g0.moved) return pickPad(p);
+          setPad(p, padXY(p), 36);
         }
         p.g.addEventListener('pointerup', up); p.g.addEventListener('pointercancel', up);
+        p.g.setAttribute('tabindex', 0);
+        p.g.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && st.phase === 'pads' && !st.busy) { e.preventDefault(); pickPad(p); } });
       });
       act.innerHTML = '<button class="btn primary" id="liftpadsok">✓ The pads are set</button>';
       document.getElementById('liftpadsok').onclick = padsDone;
       padStep();
     }
+    /* move a pad's arm so the pad sits at e (snaps onto a lift point when close), then sort where it landed */
+    function setPad(p, e, snap) {
+      var v = pivot(p);
+      p.ang = Math.atan2(e[1] - v[1], e[0] - v[0]); p.len = Math.hypot(e[0] - v[0], e[1] - v[1]); p.parked = false; drawArm(p);
+      e = padXY(p);
+      LIFTPTS.forEach(function (q) { if (Math.hypot(e[0] - q[0], e[1] - q[1]) < snap) { p.ang = Math.atan2(q[1] - v[1], q[0] - v[0]); p.len = Math.hypot(q[0] - v[0], q[1] - v[1]); } });
+      e = padXY(p); drawArm(p);
+      p.cat = classify(e[0], e[1]); sfx.click(); padStep();
+    }
+    /* tap a pad, then tap the spot where it goes (for students who can't drag) */
+    function unselPad() { if (st.sel) st.sel.g.classList.remove('sel'); st.sel = null; svg.classList.remove('lift-picking'); }
+    function pickPad(p) {
+      if (st.sel === p) { unselPad(); fb.innerHTML = ''; return padStep(); }
+      unselPad(); st.sel = p; p.g.classList.add('sel'); svg.classList.add('lift-picking');
+      say('Pad picked up. Now tap the spot under the car where it goes.', '');
+      padStep();
+    }
+    svg.addEventListener('click', function (ev) {
+      if (!st.sel || st.phase !== 'pads' || st.busy) return;
+      for (var el = ev.target; el && el !== svg; el = el.parentNode) if (el.classList && el.classList.contains('lift-pad')) return;
+      var q = toSvg(ev), p = st.sel; unselPad(); fb.innerHTML = '';
+      setPad(p, [q.x, q.y], 50);
+    });
+    box.addEventListener('keydown', function (e) { if (e.key === 'Escape' && st.sel) { unselPad(); fb.innerHTML = ''; padStep(); } });
     function padsDone() {
+      unselPad();
       var missing = st.pads.filter(function (p) { return p.parked || !p.cat || p.cat === 'outside'; });
       if (missing.length) return say('<b>Not yet.</b> ' + missing.length + ' pad' + (missing.length > 1 ? 's are' : ' is') + ' not under the car. All four arms have to hold the car.', 'bad');
       var arms = st.pads.filter(function (p) { var c = classify.apply(null, padXY(p)); return c !== p.cat; });
