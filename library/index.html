@@ -29,6 +29,10 @@ main{max-width:1100px;margin:0 auto;padding:22px 26px 120px;position:relative;z-
 h2{font-size:36px;margin:6px 0 4px;text-align:center}
 .hint{text-align:center;color:var(--mute);margin:0 0 22px;font-size:19px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.tiles.many{grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:8px}
+.tiles.many .tile{flex-direction:row;justify-content:flex-start;text-align:left;min-height:58px;padding:8px 10px;gap:8px;border-width:2px}
+.tiles.many .tile .em{font-size:26px;margin:0}
+.tiles.many .tile b{font-size:17px;line-height:1.15}
 .tiles.big{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
 .tile{background:var(--paper);border:3px solid var(--line);border-radius:18px;padding:18px 14px;text-align:center;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;transition:transform .1s,border-color .1s,background .1s;position:relative}
 .tile:active{transform:scale(.97)}
@@ -43,7 +47,12 @@ h2{font-size:36px;margin:6px 0 4px;text-align:center}
 .btn.go:disabled{opacity:.35}
 .btn:active{transform:scale(.97)}
 /* welcome + moving wall of covers */
-.welcome{text-align:center;padding:26px 0 10px;position:relative}
+body.qstep .bar{position:static;background:none;padding:22px 26px 10px}
+body.qstep main{padding-bottom:10px}
+body.onwelcome main{padding-bottom:0}
+/* The welcome box always sits in the middle of the screen (her ask 12/10): centered both ways in the space between the header and the bottom bar. --wtop/--wbot are measured in fitWelcome(). */
+.welcome{text-align:center;padding:10px 0;position:relative;display:flex;flex-direction:column;justify-content:center;min-height:calc(100vh - var(--wtop,90px) - var(--wbot,20px) - 22px);box-sizing:border-box}
+.welcome .panel{width:100%;box-sizing:border-box}
 .welcome .panel{background:rgba(255,253,248,.93);border-radius:30px;padding:30px 30px 36px;max-width:720px;margin:0 auto;box-shadow:0 10px 40px rgba(43,36,32,.18)}
 .welcome h2{font-size:52px;margin-top:0}
 .welcome p{font-size:24px;color:var(--mute);max-width:600px;margin:10px auto 28px}
@@ -157,7 +166,7 @@ body.big .sum{font-size:19px;line-height:1.55}
 .bk .by{margin:0 0 10px;color:var(--mute);font-size:19px}
 .bk .say{position:static;float:right;margin:-4px 0 6px 10px}
 .bktext p{font-size:21px;line-height:1.55;margin:0 0 14px}
-.bkacts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.bkacts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px;position:sticky;bottom:-24px;background:linear-gradient(rgba(255,253,248,0),var(--paper) 30%);padding:18px 0 4px;z-index:2}
 .bkhead{margin:0 56px 10px 0;font-size:20px}.bkhead span{color:var(--mute);font-size:16px;margin-left:8px}
 #gbv{width:100%;height:calc(100vh - 290px);min-height:360px;background:#fff;border:2px solid var(--line);border-radius:12px;overflow:hidden}
 #gbf{width:100%;height:100%;border:0;display:block}
@@ -190,6 +199,13 @@ body.still #wall .row{animation-play-state:paused!important}
 .peergrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:18px;max-width:1100px;margin:0 auto}
 .peerc{background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px;cursor:pointer;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;font:inherit}
 .peerc .cover{width:130px;height:195px}.peerc b{font-size:17px;line-height:1.2}.peerc small{font-size:14px;color:var(--mute)}
+.heretog{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 0 16px}.heretog .btn{font-size:18px;padding:10px 18px;min-height:48px}.heretog .btn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+#wall .bk{pointer-events:auto;cursor:pointer}
+body:not(.onwelcome) #wall .bk{pointer-events:none}
+body.onwelcome main{pointer-events:none}body.onwelcome main .panel{pointer-events:auto}
+.covbtn{border:0;background:none;padding:0;cursor:pointer;align-self:start}.ttlbtn{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left}
+.ttlbtn:hover,.covbtn:hover .cover{filter:brightness(1.05);text-decoration:underline}
+.bkfacts{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px;font-size:18px}.bkfacts li span{display:inline-block;width:1.6em}
 </style>
 </head>
 <body>
@@ -268,7 +284,7 @@ function reset(){
     try{ navigator.sendBeacon('api/event', new Blob([JSON.stringify({campus:S.campus, started:1, searches:0})],{type:'text/plain'})); }catch(e){}
   }
   sendLog();
-  S={step:'welcome', mode:'quiz', campus:fixedCampus(), kind:'', genres:[], interests:[], feel:'', len:'', series:'', results:[], shown:0, chosen:null, page:[], likeBook:null, letter:'★', likeKind:'all', reader:'', wants:[], assign:'', lang:'', quick:'', not:{}};
+  S={step:'welcome', mode:'quiz', campus:fixedCampus(), kind:'', genres:[], interests:[], feel:'', len:'', series:'', results:[], shown:0, chosen:null, page:[], likeBook:null, letter:'★', likeKind:'all', reader:'', wants:[], assign:'', lang:'', quick:'', not:{}, hereOnly:false};
   LOG=null; stopSpeaking(); LANG=LANG0; document.body.classList.remove('big'); BIGPEND=0; closeBack();
 }
 var STEPS = ['campus','reader','assign','want','kind','genres','interests','feel','len','series'];
@@ -342,7 +358,39 @@ function cover(b){
     (b.img?'<img src="'+esc(b.img)+'" alt="" loading="lazy" onerror="this.remove()">':'')+'</div>';
 }
 
+// Measure the header and the bottom bar so the welcome box can sit in the true middle of the screen (CSS .welcome).
+function fitWelcome(){
+  var h=document.querySelector('header'), b=document.getElementById('bar'), r=document.documentElement.style;
+  r.setProperty('--wtop', (h?h.offsetHeight:0)+'px');
+  r.setProperty('--wbot', ((b&&b.offsetHeight&&getComputedStyle(b).display!=='none')?b.offsetHeight+20:20)+'px');
+}
+window.addEventListener('resize', fitWelcome);
+// 🔊 The most natural voice this computer has (her ask 12/10: "the voice is very robotic"). The old code took the first English voice,
+// which on a Mac is often a novelty voice (Albert, Zarvox…). Ranked: neural/natural voices (Edge, Windows, Chromebooks), Google's
+// online voices (Chrome), Apple's Premium/Enhanced, then the plain good ones. Novelty voices are never used.
+var VOICE_CACHE={};
+function bestVoice(es){
+  var key=es?'es':'en'; if(VOICE_CACHE[key]) return VOICE_CACHE[key];
+  var all=(window.speechSynthesis&&speechSynthesis.getVoices())||[];
+  var odd=/Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Wobble|Deranged|Good News|Hysterical|Jester|Organ|Superstar|Trinoids|Whisper|Zarvox|Junior|Ralph|Fred|Kathy|Grandma|Grandpa|Rocko|Shelley|Flo|Eddy|Reed|Sandy|eSpeak/i;
+  var v=all.filter(function(x){ return x.lang && x.lang.toLowerCase().indexOf(key)===0 && !odd.test(x.name); });
+  var rank=function(x){ var n=x.name, l=x.lang.toLowerCase(), r=0;
+    if(/natural|neural|online/i.test(n)) r+=100;
+    if(/^Google/.test(n)) r+=80;
+    if(/premium/i.test(n)) r+=70; else if(/enhanced/i.test(n)) r+=60;
+    if(/Ava|Samantha|Allison|Susan|Zoe|Evan|Nathan|Aria|Jenny|Guy|Michelle|Paulina|Mónica|Monica|Jorge|Juan|Paloma|Sabina|Dalia|Elvira/i.test(n)) r+=20;
+    if(es ? /es-(us|mx|419)/.test(l) : /en-us/.test(l)) r+=15;
+    if(!x.localService) r+=5;
+    return r; };
+  v.sort(function(a,b){ return rank(b)-rank(a); });
+  return (VOICE_CACHE[key]=v[0]||null);
+}
+if(window.speechSynthesis) speechSynthesis.onvoiceschanged=function(){ VOICE_CACHE={}; };
 function draw(keep){
+  // Question screens: Back / Next sit right under the choices (not at the bottom of the screen). Welcome: no scrolling.
+  document.body.classList.toggle('qstep', ['campus','reader','want','assign','kind','genres','interests','feel','len','series','like','quick'].indexOf(S.step)>-1);
+  document.body.classList.toggle('onwelcome', S.step==='welcome');
+  requestAnimationFrame(fitWelcome);
   var y0=window.scrollY;
   if(S.step!==LASTSTEP){ stopSpeaking(); LASTSTEP=S.step; }      // leaving a screen stops the voice
   document.getElementById('campTag').textContent = S.campus ? S.campus+' Campus' : '';
@@ -385,11 +433,11 @@ function draw(keep){
     var fit=DATA.books.filter(kindOK), has=function(g){ return fit.some(function(b){return (b.g||[]).indexOf(g)>-1;}); };
     var live=set.filter(has); if(live.length) set=live; else { set=Object.keys(BF_GENRES).filter(has); }      // only story types that have a book (no dead ends)
     if(ca && ca.genres && ca.genres.length){ set=set.filter(function(g){return ca.genres.indexOf(g)>-1;}); if(!set.length) set=ca.genres.slice(); }
-    h=progress()+'<h2>'+T('What kind of story gets you?')+'</h2><p class="hint">'+T('Pick up to 3.')+'</p><div class="tiles">'+
+    h=progress()+'<h2>'+T('What kind of story gets you?')+'</h2><p class="hint">'+T('Pick up to 3, or skip.')+'</p><div class="tiles'+(set.length>8?' many':'')+'">'+
       set.filter(function(id){return BF_GENRES[id];}).map(function(id){return tile(BF_GENRES[id],S.genres.indexOf(id)>-1,'data-many="genres" data-max="3" data-v="'+id+'"');}).join('')+'</div>';
-    setBar(backBtn()+'<button class="btn go" data-act="next"'+(S.genres.length?'':' disabled')+'>'+T('Next')+'</button>');
+    setBar(backBtn()+'<button class="btn go" data-act="next">'+(S.genres.length?T('Next'):T('Skip'))+'</button>');
   } else if(S.step==='interests'){
-    h=progress()+'<h2>'+T('What are you into?')+'</h2><p class="hint">'+T('Tap as many as you want, or skip.')+'</p><div class="tiles">'+
+    h=progress()+'<h2>'+T('What are you into?')+'</h2><p class="hint">'+T('Tap as many as you want, or skip.')+'</p><div class="tiles many">'+
       Object.keys(BF_INTERESTS).map(function(id){return tile(BF_INTERESTS[id],S.interests.indexOf(id)>-1,'data-many="interests" data-v="'+id+'"');}).join('')+'</div>';
     setBar(backBtn()+'<button class="btn go" data-act="next">'+(S.interests.length?T('Next'):T('Skip'))+'</button>');
   } else if(S.step==='feel'){
@@ -434,15 +482,22 @@ function backBtn(){return '<button class="btn" data-act="back">'+T('← Back')+'
 
 // ===================== The moving wall of covers (welcome screen) =====================
 // Only books that are on a shelf right now (same rule as suggestions). Staff picks first.
+var WALLAT={};
+wall.addEventListener('click', function(e){
+  var c=e.target.closest('[data-wb]'); if(!c || S.step!=='welcome') return;
+  var b=DATA.books.filter(function(x){return x.id===c.dataset.wb;})[0], w=WALLAT[c.dataset.wb]||[];
+  if(b && w.length) openBook({b:b, inAt:w, here:w.indexOf(S.campus)>-1, why:[]});
+});
 function buildWall(){
   var withPics=DATA.books.filter(function(b){return b.img;});
   if(!withPics.length){ wall.innerHTML=''; return; }
   checkShelves(withPics).then(function(sh){
+    WALLAT={}; withPics.forEach(function(b,k){ WALLAT[b.id]=inAt(sh[k]); });
     var ok=withPics.filter(function(b,k){return inAt(sh[k]).length;});
     ok.sort(function(a,b){ return (b.pick?1:0)-(a.pick?1:0) || hash(a.id+new Date().getHours())-hash(b.id+new Date().getHours()); });
     var rows=[[],[],[]]; ok.slice(0,60).forEach(function(b,k){rows[k%3].push(b);});
     wall.innerHTML=rows.map(function(r){
-      var cells=r.map(function(b){return '<div class="bk">'+cover(b)+(b.pick?'<span class="star">'+(b.pickT?T('🍎 Teacher pick'):T('⭐ Staff pick'))+'</span>':'')+'</div>';}).join('');
+      var cells=r.map(function(b){return '<div class="bk" data-wb="'+esc(b.id)+'">'+cover(b)+(b.pick?'<span class="star">'+(b.pickT?T('🍎 Teacher pick'):T('⭐ Staff pick'))+'</span>':'')+'</div>';}).join('');
       return '<div class="row">'+cells+cells+'</div>';
     }).join('');
   }).catch(function(){ wall.innerHTML=''; });
@@ -553,7 +608,7 @@ function findBooks(){
     var outTop=all.slice(0,CFG.maxPicks).filter(function(x){return !x.inAt.length && x.sc>0;}).map(function(x){return x.b.id;});
     logSearch(list, outTop);
     if(!pool.length && LOG) LOG.unmet = quick ? 'quick:'+S.quick : like ? '' : (S.kind||'any')+':'+S.genres.join('+');
-    S.results=list; S.shown=0; S.fit=pool.length;
+    S.allResults=list; S.results=S.hereOnly?list.filter(function(r){return r.here;}):list; S.shown=0; S.fit=pool.length;
     setTimeout(function(){ S.step='results'; draw(); }, Math.max(0,900-(Date.now()-started)));
   }).catch(function(){ S.step='error'; draw(); });
 }
@@ -621,7 +676,17 @@ function whereLine(r){
   if(r.here) return '<p class="where here">'+T('✅ On the shelf here at ')+''+esc(S.campus)+'</p>';
   return '<p class="where there">'+T('🚚 On the shelf at ')+''+esc(r.inAt.join(' and '))+''+T(' Campus (it can be sent here)')+'</p>';
 }
+// 📍 Here now: only books on the shelf at THIS building, for a student who wants to walk out with one today (her ask 12/10).
+function hereToggle(){
+  var all=S.allResults||S.results, nHere=all.filter(function(r){return r.here;}).length;
+  if(!S.hereOnly && (nHere===all.length || !nHere)) return '';      // nothing to narrow
+  return '<div class="heretog" role="group" aria-label="'+T('Where')+'"><button class="btn'+(S.hereOnly?'':' on')+'" data-act="hereAll" aria-pressed="'+!S.hereOnly+'">'+T('📚 Both campuses')+'</button><button class="btn'+(S.hereOnly?' on':'')+'" data-act="hereNow" aria-pressed="'+S.hereOnly+'">'+T('📍 Here now: take one home today')+' ('+nHere+')</button></div>';
+}
 function drawResults(){
+  if(S.hereOnly && !S.results.length && (S.allResults||[]).length){
+    setBar('<button class="btn" data-act="back">'+T('← Change my answers')+'</button><button class="btn go" data-act="home">'+T('Start over')+'</button>');
+    return hereToggle()+'<div class="none"><div class="em">🚚</div><h2>'+T('None of these are on the shelf here right now')+'</h2><p class="hint">'+T('Tap “Both campuses” to see the ones the library can send over.')+'</p></div>';
+  }
   if(!S.results.length){
     setBar('<button class="btn" data-act="back">'+T('← Change my answers')+'</button><button class="btn go" data-act="home">'+T('Start over')+'</button>');
     var tips=loosenTips().map(function(x){return '<li>'+x+'</li>';}).join('');
@@ -637,21 +702,21 @@ function drawResults(){
   if(!S.shown && S.results.length<CFG.minPicks){
     var tp=loosenTips(); head+='<p class="few">'+(S.results.length===1?T('Only 1 book fits everything you picked right now.'):T('Only 2 books fit everything you picked right now.'))+(tp.length?' '+T('Want more? ')+tp[0]:'')+'</p>';
   }
-  head+=nmtLine();
+  head+=hereToggle()+nmtLine();
   return head+'<div class="cards">'+
     page.map(function(r,k){
       var b=r.b, why=[], seen={};
       r.why.forEach(function(w){if(!seen[w]){seen[w]=1;why.push(w);}});
       var note = b.pickNote ? '<p class="pnote">💬 '+(b.pickBy?'<b>'+esc(b.pickBy)+'</b>'+T(' says: '):'')+'“'+esc(b.pickNote)+'”</p>' : '';
       var sums = (b.es || LANG==='es') && b.sumEs ? '<p class="sum" lang="es">'+esc(b.sumEs)+'</p><p class="sum en">'+esc(b.sum)+'</p>' : '<p class="sum">'+esc(b.sum)+'</p>';
-      return '<div class="card'+(b.pick?' staff':'')+'">'+cover(b)+'<div>'+
+      return '<div class="card'+(b.pick?' staff':'')+'"><button class="covbtn" data-back="'+k+'" aria-label="'+T('More about ')+esc(b.t)+'">'+cover(b)+'</button><div>'+
         '<button class="say" data-say="'+k+'" aria-label="Read it to me">🔊</button>'+
         (b.pick?'<div class="badge">'+(b.pickT?T('🍎 Teacher pick'):T('⭐ Staff pick'))+'</div>':'')+
-        '<h3>'+esc(b.t)+'</h3><p class="by">'+T('by ')+esc(b.a)+'</p>'+hookLine(b)+
+        '<h3><button class="ttlbtn" data-back="'+k+'">'+esc(b.t)+'</button></h3><p class="by">'+T('by ')+esc(b.a)+'</p>'+hookLine(b)+
         '<div class="chips">'+(peerOf(b,S.campus)?'<span class="loved">'+T('🙌 A classmate loved it')+'</span>':'')+(isNew(b)?'<span class="loved">'+T('🆕 New on the shelf')+'</span>':'')+(curAssign()?'<span class="loved">'+T('✅ Counts for ')+''+esc(curAssign().name)+'</span>':'')+(DATA.loved[b.id]?'<span class="loved">'+T('💚 Students loved this')+'</span>':'')+(b.buzz&&why.join().indexOf('🔥')<0?'<span>'+T('🔥 Everyone\'s talking about it')+'</span>':'')+why.slice(0,4).map(function(w){return '<span>'+esc(T(w))+'</span>';}).join('')+
         (b.gb?'<span class="len">'+T('📖 Free sample')+'</span>':'')+(b.p?'<span class="len">'+T('about ')+''+b.p+''+T(' pages')+'</span>':'')+(b.s?'<span class="len">'+T('Book 1 of a series')+'</span>':'')+(b.es?'<span class="len">En español</span>':'')+'</div>'+
         whyLine(why)+sums+note+(b.cn?'<div class="heads">'+T('ℹ️ Content notes: ')+esc(LANG==='es'&&b.cnEs?b.cnEs:b.cn)+'</div>':'')+whereLine(r)+
-        '<div class="acts"><button class="btn go" data-pick="'+k+'">'+T('Find this book')+'</button><button class="btn" data-back="'+k+'">'+T('📖 What’s it about?')+'</button></div></div></div>';
+        '<div class="acts"><button class="btn go" data-pick="'+k+'">'+T('Find this book')+'</button><button class="btn" data-back="'+k+'">'+T('📖 More about it')+'</button></div></div></div>';
     }).join('')+'</div><div class="nmtbox" id="nmtBox" hidden></div>';
 }
 // One-line hook (b.line / b.lineEs), written for the Book Finder.
@@ -777,8 +842,8 @@ function sayScreen(){
   speakText(parts.join(' '), LANG==='es', 'screen', document.getElementById('qsay'));
 }
 function speakText(text, es, who, btn){
-  var u=new SpeechSynthesisUtterance(text); u.lang=es?'es-US':'en-US'; u.rate=0.95;
-  var v=speechSynthesis.getVoices().filter(function(x){return x.lang && x.lang.indexOf(es?'es':'en')===0;}); if(v.length) u.voice=v[0];
+  var u=new SpeechSynthesisUtterance(text); u.lang=es?'es-US':'en-US'; u.rate=1;
+  var v=bestVoice(es); if(v) u.voice=v;
   u.onend=function(){ if(speaking===who) stopSpeaking(); }; speaking=who; if(btn) btn.classList.add('on'); speechSynthesis.speak(u);
 }
 function stopSpeaking(){ try{ speechSynthesis.cancel(); }catch(e){} speaking=-1; document.querySelectorAll('.say.on, .qsay.on').forEach(function(x){x.classList.remove('on');}); }
@@ -788,9 +853,8 @@ function sayCard(k){
   stopSpeaking();
   var b=S.page[k].b, es=(b.es || LANG==='es') && b.sumEs;
   var u=new SpeechSynthesisUtterance(es ? b.t+', de '+b.a+'. '+(b.lineEs?b.lineEs+' ':'')+b.sumEs : b.t+', by '+b.a+'. '+(b.line?b.line+' ':'')+b.sum);
-  u.lang = es ? 'es-US' : 'en-US'; u.rate = 0.95;
-  var v=speechSynthesis.getVoices().filter(function(x){return x.lang && x.lang.indexOf(es?'es':'en')===0;});
-  if(v.length) u.voice=v[0];
+  u.lang = es ? 'es-US' : 'en-US'; u.rate = 1;
+  var v=bestVoice(es); if(v) u.voice=v;
   u.onend=function(){ if(speaking===k) stopSpeaking(); };
   speaking=k; var btn=document.querySelector('[data-say="'+k+'"]'); if(btn) btn.classList.add('on');
   speechSynthesis.speak(u);
@@ -801,15 +865,18 @@ function sayCard(k){
 // Book Finder, never the publisher's copy). Books with a Google Books sample (b.gb) can show the first pages right here.
 var BACK=null, GB_VIEW=null;
 function backText(b){ var es=(LANG==='es'||b.es)&&b.backEs; return {t: es?b.backEs:(b.back||b.sum||''), es: !!es}; }
-function openBack(k){
-  var r=S.page[k]; if(!r) return; stopSpeaking(); BACK={k:k,b:r.b,pages:false};
+function openBack(k){ var r=S.page[k]; if(r) openBook(r); }
+// 📖 One "more about this book" panel for every cover you can tap: results, the Peer Picks shelf, and the moving wall (her ask 12/10).
+// r = {b, inAt, here}: where copies are on the shelf right now (the wall and results only ever hold books on a shelf).
+function openBook(r){
+  if(!r || !r.b) return; stopSpeaking(); BACK={item:r,b:r.b,pages:false};
   if(LOG) LOG.back=1; else BACKPEND=1;
   drawBack(); document.getElementById('backBox').hidden=false; try{ document.getElementById('bkClose').focus(); }catch(e){}
 }
 function closeBack(){ var el=document.getElementById('backBox'); if(el) el.hidden=true; if(speaking==='back') stopSpeaking(); BACK=null; GB_VIEW=null; }
 function drawBack(){
   var b=BACK.b, x=backText(b), el=document.getElementById('bkIn');
-  var acts='<div class="bkacts"><button class="btn go" data-bkpick="1">'+T('Find this book')+'</button>'+
+  var acts='<div class="bkacts">'+(S.campus?'<button class="btn go" data-bkpick="1">'+T('Find this book')+'</button>':'')+
     (b.gb?(BACK.pages?'<button class="btn" data-bkpages="0">'+T('📖 What’s it about?')+'</button>':'<button class="btn" data-bkpages="1">'+T('📄 Peek inside')+'</button>'):'')+
     '<button class="btn" data-bkclose="1">'+T('Close')+'</button></div>';
   if(BACK.pages){
@@ -820,7 +887,21 @@ function drawBack(){
   el.innerHTML='<div class="bkgrid"><div class="bkcov">'+cover(b)+'</div><div><h2 id="bkTitle">'+esc(b.t)+'</h2><p class="by">'+T('by ')+esc(b.a)+'</p>'+
     '<button class="say" id="bkSay" aria-label="Read it to me">🔊</button>'+hookLine(b)+
     '<div class="bktext"'+(x.es?' lang="es"':'')+'>'+x.t.split(/\n\n+/).map(function(p){return '<p>'+esc(p)+'</p>';}).join('')+'</div>'+
+    bookFacts(b, BACK.item)+
     (b.cn?'<div class="heads">'+T('ℹ️ Content notes: ')+esc(LANG==='es'&&b.cnEs?b.cnEs:b.cn)+'</div>':'')+'</div></div>'+acts;
+}
+// The quick facts under the summary: where it is, kind, length, series, and its spot on the shelf.
+function bookFacts(b, r){
+  var f=fmtOf(b), kind={graphic:T('Graphic novel'),manga:T('Manga'),verse:T('Novel in verse'),illus:T('Illustrated')}[f] || (b.nf?T('True story / nonfiction'):T('Novel'));
+  var rows=[];
+  if(r && r.inAt) rows.push(['📍', r.here ? (peerOf(b,S.campus)?T('On the 🙌 Peer Picks shelf, right under this screen'):T('On the shelf here at ')+esc(S.campus)) : T('On the shelf at ')+esc(r.inAt.join(' and '))+T(' Campus (it can be sent here)')]);
+  rows.push(['📚', kind+(b.es?' · '+T('In Spanish'):'')]);
+  if(b.p) rows.push(['📏', T('about ')+b.p+T(' pages')+(b.p<=200?' · '+T('a quick read'):b.p>=400?' · '+T('a long one'):'')]);
+  if(b.s) rows.push(['🔗', T('Book 1 of a series')]);
+  if(b.call) rows.push(['🏷️', T('Shelf spot: ')+'<b>'+esc(b.call)+'</b>']);
+  if(isNew(b)) rows.push(['🆕', T('New on the shelf')]);
+  if(DATA.loved[b.id]) rows.push(['💚', T('Students loved this')]);
+  return '<ul class="bkfacts">'+rows.map(function(x){return '<li><span aria-hidden="true">'+x[0]+'</span> '+x[1]+'</li>';}).join('')+'</ul>';
 }
 function loadSample(b){      // the preview runs in its own page (sample.html) so Google's script starts fresh each time
   var g=document.getElementById('gbv'); if(!g) return;
@@ -836,7 +917,7 @@ function loadSample(b){      // the preview runs in its own page (sample.html) s
 function sayBack(){
   if(speaking==='back'){ stopSpeaking(); return; } stopSpeaking(); if(!BACK) return;
   var b=BACK.b, x=backText(b), u=new SpeechSynthesisUtterance(b.t+(x.es?', de ':', by ')+b.a+'. '+x.t.replace(/\n+/g,' '));
-  u.lang=x.es?'es-US':'en-US'; u.rate=0.95; var v=speechSynthesis.getVoices().filter(function(y){return y.lang&&y.lang.indexOf(x.es?'es':'en')===0;}); if(v.length) u.voice=v[0];
+  u.lang=x.es?'es-US':'en-US'; u.rate=1; var v=bestVoice(x.es); if(v) u.voice=v;
   u.onend=function(){ if(speaking==='back') stopSpeaking(); }; speaking='back'; var btn=document.getElementById('bkSay'); if(btn) btn.classList.add('on'); speechSynthesis.speak(u);
 }
 document.addEventListener('keydown',function(e){ if(e.key==='Escape' && BACK) closeBack(); });
@@ -844,7 +925,7 @@ document.getElementById('backBox').addEventListener('click',function(e){
   var t=e.target.closest('button'); if(e.target.id==='backBox'){ closeBack(); return; } if(!t||!BACK) return;
   if(t.id==='bkClose'||t.dataset.bkclose) closeBack();
   else if(t.id==='bkSay') sayBack();
-  else if(t.dataset.bkpick){ var k=BACK.k; closeBack(); stopSpeaking(); S.chosen=S.page[k]; logPick(S.chosen.b.id); S.step='find'; draw(); }
+  else if(t.dataset.bkpick){ var it=BACK.item; closeBack(); stopSpeaking(); if(S.step==='welcome') S.fromWall=1; S.chosen=it; logPick(it.b.id); S.step='find'; draw(); }
   else if(t.dataset.bkpages!=null){ stopSpeaking(); BACK.pages=t.dataset.bkpages==='1'; if(BACK.pages){ if(LOG) LOG.pages=1; else PAGESPEND=1; } GB_VIEW=null; drawBack(); }
   else if(t.dataset.gb&&GB_VIEW){ try{ ({prev:'previousPage',next:'nextPage',in:'zoomIn',out:'zoomOut'})[t.dataset.gb] && GB_VIEW[({prev:'previousPage',next:'nextPage',in:'zoomIn',out:'zoomOut'})[t.dataset.gb]](); }catch(x){} }
 });
@@ -878,6 +959,7 @@ document.addEventListener('click',function(e){
   else if(d.lk){ S.likeKind=d.lk; S.letter='★'; draw(true); }
   else if(d.like){ S.likeBook=DATA.books.filter(function(b){return b.id===d.like;})[0]; if(S.likeBook) findBooks(); }
   else if(d.act==='home'){ reset(); draw(); }
+  else if(d.act==='hereNow' || d.act==='hereAll'){ S.hereOnly = d.act==='hereNow'; if(S.hereOnly && LOG) LOG.herenow=1; var all=S.allResults||S.results; S.results=S.hereOnly?all.filter(function(r){return r.here;}):all; S.shown=0; draw(); window.scrollTo(0,0); }
   else if(d.act==='nmt'){ drawNmt(); }
   else if(d.nmt){ applyNmt(d.nmt); }
   else if(d.act==='nmtUndo'){ S.not={}; findBooks(); }
@@ -885,7 +967,7 @@ document.addEventListener('click',function(e){
   else if(d.act==='next'){ next(); }
   else if(d.act==='back'){ back(); }
   else if(d.act==='more'){ stopSpeaking(); S.shown+=S.page.length; if(S.shown>=S.results.length) S.shown=0; draw(); }
-  else if(d.act==='toResults'){ S.step=S.mode==='peer'?'peer':'results'; draw(); }
+  else if(d.act==='toResults'){ if(S.fromWall){ reset(); draw(); return; } S.step=S.mode==='peer'?'peer':'results'; draw(); }
   else if(d.act==='startPeer'){ openPeer(); }
   else if(d.peerb!=null){ openBack(+d.peerb); }
   else if(d.campus){ S.campus=d.campus; draw(); setTimeout(next,180); }

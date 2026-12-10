@@ -77,7 +77,7 @@ function draw(m){
         '<div><h2>⚡ Quick find buttons</h2>'+bars(s.quick||{},lab(Q),8)+'<h2>Books in</h2>'+bars(s.blang||{},lab(BL),3)+'</div>'+
         '<div><h2>🔎 Asked for, but nothing fit</h2><p class="empty" style="margin:0 0 4px">What students looked for when no book on the list matched at all. A buying list for what\'s missing, not just more copies.</p>'+bars(s.unmet||{},unmetName,8)+
           '<p style="margin:8px 0 0">🚪 Started but left before any books: <b>'+(s.unfinished||0)+'</b></p></div>'+
-        '<div><h2>🤔 Not my thing</h2>'+bars(s.nmt||{},function(k){return NMT_LABEL[k]||k;},8)+'<p style="margin:8px 0 0">📝 Scanned an assignment QR: <b>'+(u.assignqr||0)+'</b><br>🏷️ Scanned a topic card: <b>'+(u.topiccard||0)+'</b></p></div>'+
+        '<div><h2>🤔 Not my thing</h2>'+bars(s.nmt||{},function(k){return NMT_LABEL[k]||k;},8)+'<p style="margin:8px 0 0">📍 Used “Here now” (only books to take home today): <b>'+(u.herenow||0)+'</b><br>📝 Scanned an assignment QR: <b>'+(u.assignqr||0)+'</b><br>🏷️ Scanned a topic card: <b>'+(u.topiccard||0)+'</b></p></div>'+
         '<div><h2>Class assignments used</h2>'+bars(s.assign,function(k){return ASG[k]||'(an assignment since removed)';},6)+'<h2>Thumbs from students (all time)</h2><p style="margin:0">'+thumbs+' thumbs on '+Object.keys(V).length+' books</p></div>'+
       '</div>'+
       '<p class="foot">Counts only. The Book Finder never saves names or anything a student types. A "student" here is one visit to the kiosk. Printed '+new Date().toLocaleDateString('en-US')+'.</p>';

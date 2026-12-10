@@ -114,7 +114,7 @@ async function addEvent(req, env) {
   st.reader = st.reader || {}; st.wants = st.wants || {}; bump(st.reader, str(e.reader, 12).replace(/[^a-z]/g, '')); tags(e.wants, 10).forEach(w => bump(st.wants, w)); st.used = st.used || {}; if (e.es) bump(st.used, 'spanish'); if (e.big) bump(st.used, 'bigtext'); if (e.kind === 'loved') bump(st.used, 'loved'); if (e.card) bump(st.used, 'shelfcard'); if (e.started) { st.unfinished = (st.unfinished || 0) + 1; }
   if (e.unmet) { st.unmet = st.unmet || {}; bump(st.unmet, str(e.unmet, 80).replace(/[^a-z:+]/g, '')); }
   if (Array.isArray(e.nmt)) { st.nmt = st.nmt || {}; e.nmt.slice(0, 8).forEach(x => bump(st.nmt, str(x, 12).replace(/[^a-z]/g, ''))); }
-  if (e.aqr) bump(st.used, 'assignqr'); if (e.topic) bump(st.used, 'topiccard');
+  if (e.aqr) bump(st.used, 'assignqr'); if (e.topic) bump(st.used, 'topiccard'); if (e.herenow) bump(st.used, 'herenow');
   if (e.lang) { st.blang = st.blang || {}; bump(st.blang, str(e.lang, 4).replace(/[^a-z]/g, '')); } if (e.quick) { st.quick = st.quick || {}; bump(st.quick, str(e.quick, 20).replace(/[^a-z]/g, '')); } if (e.back) bump(st.used, 'back'); if (e.pages) bump(st.used, 'pages');
   st.assign = st.assign || {}; bump(st.assign, str(e.assign, 40).replace(/[^a-z0-9-]/g, ''));
   ids(e.shown).forEach(b => bump(st.shown, b)); ids(e.picked).forEach(b => bump(st.picked, b)); ids(e.wantedOut).forEach(b => bump(st.wanted, b));
