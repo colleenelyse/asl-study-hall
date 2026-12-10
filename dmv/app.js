@@ -12,6 +12,8 @@
   try { var sv = JSON.parse(localStorage.getItem(KEY) || '{}'); for (var k in sv) S[k] = sv[k]; } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Couldn’t save in this browser.'); } if (window.permitBadges) window.permitBadges(); }
   var Q = {}; D.bank.forEach(function (q) { Q[q.id] = q; });
+  // 2026-12-10: duplicate questions were merged; move a student's saved progress on a removed copy to the copy that stayed (keep the stronger record)
+  (function () { var m = D.merged || {}, ch = false; Object.keys(m).forEach(function (o) { var r = S.box[o]; if (!r) return; var k = S.box[m[o]]; if (!k || (r.b || 0) > (k.b || 0)) { if (k) { r.n = (r.n || 0) + (k.n || 0); r.w = (r.w || 0) + (k.w || 0); } S.box[m[o]] = r; } else { k.n = (k.n || 0) + (r.n || 0); k.w = (k.w || 0) + (r.w || 0); } delete S.box[o]; ch = true; }); if (ch) save(); })();
   var U = {}; D.units.forEach(function (u) { U[u.id] = u; });
   var main = document.getElementById('main');
 
@@ -86,10 +88,36 @@
 
   // ---------- small helpers ----------
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  // 2026-12-10 driving-vocabulary glossary (Colleen's item 9): the first use of each glossary word on a lesson screen gets a dotted underline;
+  // tapping it shows a plain definition, an example, and sometimes a picture. Lessons and the word list only: never in the practice test.
+  var GL = D.glossary || [], GLre = null, GLmap = {};
+  (function () { var w = []; GL.forEach(function (g) { (D.lang === 'es' ? g.es : g.en).forEach(function (t) { GLmap[t.toLowerCase()] = g; w.push(t); }); });
+    w.sort(function (a, b) { return b.length - a.length; }); if (w.length) GLre = new RegExp('(^|[^\\wáéíóúñ])(' + w.map(function (t) { return t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|') + ')(?![\\wáéíóúñ])', 'i'); })();
+  function glossify(root) {
+    if (!root || !GLre) return; var used = {}, walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), nodes = [], t;
+    while ((t = walk.nextNode())) if (!t.parentNode.closest('a,button,.srcx,.gl')) nodes.push(t);
+    nodes.forEach(function (node) { var txt = node.nodeValue, m, frag = null, last = 0, rest = txt, off = 0;
+      while ((m = GLre.exec(rest))) { var word = m[2], g = GLmap[word.toLowerCase()], at = off + m.index + m[1].length; off = at + word.length; rest = txt.slice(off);
+        if (!g || used[g.id]) continue; used[g.id] = 1; frag = frag || document.createDocumentFragment();
+        frag.appendChild(document.createTextNode(txt.slice(last, at))); var bt = document.createElement('button'); bt.className = 'gl'; bt.type = 'button'; bt.setAttribute('data-g', g.id); bt.textContent = word; frag.appendChild(bt); last = at + word.length; }
+      if (frag) { frag.appendChild(document.createTextNode(txt.slice(last))); node.parentNode.replaceChild(frag, node); } });
+    root.querySelectorAll('.gl').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); glPop(b); }; });
+  }
+  function glCard(g) { var es = D.lang === 'es';
+    return '<b>' + esc((es ? g.es : g.en)[0]) + '</b>' + (es ? ' <span class="mute small">(en inglés: ' + esc(g.en[0]) + ')</span>' : '') + '<p>' + esc(es ? g.def_es : g.def) + '</p>' +
+      (g.ex ? '<p class="small"><i>' + (es ? 'Ejemplo: ' : 'Example: ') + esc(es ? g.ex_es : g.ex) + '</i></p>' : '') + (g.img ? '<img src="img/' + esc(g.img) + '.jpg" alt="" loading="lazy">' : ''); }
+  function glPop(b) { var old = document.getElementById('glpop'); if (old) { old.remove(); if (old.getAttribute('data-for') === b.getAttribute('data-g')) return; }
+    var g = GL.filter(function (x) { return x.id === b.getAttribute('data-g'); })[0]; if (!g) return;
+    var p = document.createElement('div'); p.id = 'glpop'; p.setAttribute('data-for', g.id); p.setAttribute('role', 'dialog'); p.innerHTML = '<button class="glx" aria-label="Close">✕</button>' + glCard(g) + '<a class="small" href="#/words">' + (D.lang === 'es' ? '📘 Todas las palabras' : '📘 All driving words') + '</a>';
+    b.insertAdjacentElement('afterend', p); p.querySelector('.glx').onclick = function () { p.remove(); }; }
+  document.addEventListener('click', function (e) { var p = document.getElementById('glpop'); if (p && !p.contains(e.target)) p.remove(); });
+  function wordList() { var es = D.lang === 'es', L = GL.slice().sort(function (a, b) { return (es ? a.es : a.en)[0].localeCompare((es ? b.es : b.en)[0]); });
+    main.innerHTML = '<div class="card"><h2>📘 ' + (es ? 'Palabras de manejo' : 'Driving words') + '</h2><p class="small mute">' + (es ? 'Palabras del manual, en palabras sencillas. En las lecciones, toca una palabra subrayada para verla.' : 'Words from the handbook, in plain words. In the lessons, tap an underlined word to see it.') + '</p>' +
+      L.map(function (g) { return '<div class="glrow" id="w-' + esc(g.id.replace(/\W+/g, '-')) + '">' + glCard(g) + '</div>'; }).join('') + '<div class="row" style="margin-top:12px"><a class="btn" href="#/">🏠 ' + (es ? 'Curso' : 'Course') + '</a></div></div>'; }
   function md(s) {      // the lesson text format: blank line = new paragraph, "- " = bullet, **bold**
     return String(s || '').split(/\n\s*\n/).map(function (blk) {
       var lines = blk.split('\n'), bul = lines.every(function (l) { return /^\s*- /.test(l) || !l.trim(); });
-      var f = function (t) { return esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); };
+      var f = function (t) { return esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>'); };      // [words](https://...) = an official link
       if (bul) return '<ul>' + lines.filter(function (l) { return l.trim(); }).map(function (l) { return '<li>' + f(l.replace(/^\s*- /, '')) + '</li>'; }).join('') + '</ul>';
       var out = '', items = [];
       lines.forEach(function (l) { if (/^\s*- /.test(l)) items.push('<li>' + f(l.replace(/^\s*- /, '')) + '</li>'); else { if (items.length) { out += '<ul>' + items.join('') + '</ul>'; items = []; } out += (out && !/<\/ul>$/.test(out) ? '<br>' : '') + f(l); } });
@@ -290,10 +318,10 @@
       (D.units.length ? D.units.map(function (u) {
         var st = ustate(u.id), b = (S.units[u.id] || {}).best;
         return '<div class="unit"><div class="t"><span class="ic">' + esc(u.icon || '📘') + '</span><span>' + esc(u.title) + '</span></div><div>' + chip(st) + (b != null ? ' <span class="small mute">Best quiz: ' + b + '%</span>' : '') + '</div>' +
-          '<div class="row"><a class="btn sm ' + (st === 'new' ? 'main' : '') + '" href="#/u/' + u.id + '">📖 ' + (st === 'new' ? 'Start' : 'Lesson') + '</a><a class="btn sm" href="#/quiz/' + u.id + '">✏️ Quiz</a>' + (pod(u.id) ? '<a class="btn sm" href="#/listen/' + u.id + '" title="Podcast episode">🎧</a>' : '') + '</div></div>';
+          '<div class="row"><a class="btn sm ' + (st === 'new' ? 'main' : '') + '" href="#/u/' + u.id + '">📖 ' + (st === 'new' ? 'Start' : 'Lesson') + '</a><a class="btn sm" href="#/quiz/' + u.id + '">✏️ Quiz</a>' + (pod(u.id) ? '<a class="btn sm" href="#/listen/' + u.id + '" title="Read along">💬</a>' : '') + '</div></div>';
       }).join('') : '<p class="mute">The lessons are being written.</p>') + '</div></div>';
     var h = '<div class="card"><div class="row"><div class="grow"><h2 style="margin:0">' + (r.ready ? '🎉 You’re ready to test!' : '🚦 Ready to test?') + '</h2>' +
-      '<div class="small mute">The real test: 35 questions (15 about signs), and you need 28 right to pass.</div></div><div class="big ' + (r.ready ? 'pass' : '') + '">' + r.pct + '%</div></div>' +
+      '<div class="small mute">Our practice test: 35 questions (15 about signs), in the official workbook’s format. You need 28 right (80%) to pass it.</div></div><div class="big ' + (r.ready ? 'pass' : '') + '">' + r.pct + '%</div></div>' +
       '<div class="meter" style="margin-top:10px" aria-label="Ready ' + r.pct + '%"><i style="width:' + r.pct + '%"></i></div>' +
       '<ul class="checks small"><li>' + (r.units === r.unitsN && r.unitsN ? '✅' : '⬜') + ' Master every unit (' + r.units + ' of ' + r.unitsN + '): score 80% or better on its quiz</li>' +
       '<li>' + (r.streak >= 3 ? '✅' : '⬜') + ' Pass 3 practice tests in a row (' + Math.min(r.streak, 3) + ' of 3)</li>' +
@@ -311,13 +339,14 @@
 
     var T = function (href, icon, t, d) { return '<a class="tool" href="' + href + '" style="text-decoration:none"><b>' + icon + ' ' + t + '</b><span>' + d + '</span></a>'; };
     h += '<div class="card"><h2>🎯 Practice</h2><div class="tools">' +
-      (pods().length ? T('#/listen', '🎧', 'Permit Ready podcast', 'Two hosts talk through each unit (not while you drive!)') : '') +
-      T('#/test', '📝', 'Practice test', '35 questions, just like the real one') +
+      (pods().length ? T('#/listen', '💬', 'Read Along', 'Two hosts talk through each unit: a conversation to read') : '') +
+      T('#/test', '📝', 'Practice test', '35 questions, in the official workbook’s format') +
       T('#/review', '🔁', 'Smart review', 'Questions you missed come back until you know them') +
       T('#/shapes', '🔷', 'Sign shapes & colors', 'Learn these first: a sign’s shape tells you a lot') +
       T('#/numbers', '🔢', 'Must-know numbers', 'Feet, ages, hours and limits people forget') +
       T('#/badges', '🎖️', 'My badges', BADGES.filter(function (b) { return S.badge.got[b[0]]; }).length + ' of ' + BADGES.length + ' earned') +
       T('#/signs', '🛑', 'All the signs', 'Every sign in the handbook, with what it means') +
+      T('#/words', '📘', 'Driving words', 'Plain-word meanings of handbook words, with examples') +
       '</div></div>';
     h += '<div class="card"><h2>🪪 Getting your permit</h2><div class="tools">' +
       T('#/teen', '🧑‍🎓', 'Teen driver rules', 'What you can and can’t do with a permit') +
@@ -329,11 +358,27 @@
       T('#/progress', '🖨️', 'My progress report', 'Print it for your teacher or a parent') +
       T('#/ready', '🏅', 'My certificate', r.ready ? 'You earned it!' : 'Unlocks when you’re ready') +
       '</div></div>';
-    main.innerHTML = h;
+    // Two doors (Colleen's item 10, 2026-12-10): same course, same progress, same questions; each door just puts its own cards first.
+    var door = 'permit'; try { door = localStorage.getItem(KEY + '-door') || 'permit'; } catch (e) {}
+    var DOOR = { permit: ['📚', '🚦', '🎉', '🔥', '🎯', '🪪', '🎮', '👥'], driver: ['🎮', '👥', '🔥', '📚', '🎯', '🚦', '🎉', '🪪'] };
+    var bar = '<div class="doors" role="tablist">' + [['permit', '📝', 'Permit Practice', 'Learn the rules and prepare for your written test.'], ['driver', '🚗', 'Driver Practice', 'Apply the rules and make safer driving decisions.']].map(function (d) {
+      return '<button role="tab" aria-selected="' + (door === d[0]) + '" class="door' + (door === d[0] ? ' on' : '') + '" data-door="' + d[0] + '"><b>' + d[1] + ' ' + d[2] + '</b><span>' + d[3] + '</span></button>'; }).join('') + '</div>';
+    main.innerHTML = bar + h;
+    var cards = [].slice.call(main.children).filter(function (c) { return c.classList.contains('card'); }), rank = function (c) { var t = (c.querySelector('h2') || {}).textContent || '', i = DOOR[door].findIndex(function (e) { return t.indexOf(e) === 0; }); return i < 0 ? 99 : i; };
+    cards.map(function (c, i) { return [rank(c), i, c]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).forEach(function (x) { main.appendChild(x[2]); });
+    main.querySelectorAll('[data-door]').forEach(function (b) { b.onclick = function () { try { localStorage.setItem(KEY + '-door', b.getAttribute('data-door')); } catch (e) {} home(); window.scrollTo(0, 0); }; });
   }
 
   // ---------- one question (used by checks, quizzes, review and the test) ----------
   // opts: { feedback: true|false, onAnswer(right, pickIndex) }
+  // Source labels (Colleen, 2026-12-10): Handbook is the default and shows a page number. Extras are labeled
+  // ⚖️ Illinois law or 🏛️ Official Illinois guidance, with the source, section, link and date checked behind a tap.
+  function srcBox(x) {
+    var es = D.lang === 'es', S = D.sources || {}, cs = [].concat(x.cite || []).map(function (k) { return S[k]; }).filter(Boolean), law = x.source === 'law';
+    var lab = law ? (es ? '⚖️ Ley de Illinois' : '⚖️ Illinois law') : (es ? '🏛️ Guía oficial de Illinois' : '🏛️ Official Illinois guidance');
+    return '<details class="srcx ' + (law ? 'law' : 'gd') + '"><summary>' + lab + ' <span class="mute">' + (es ? '(no está en el manual de 2026)' : '(beyond the 2026 handbook)') + '</span></summary>' +
+      cs.map(function (c) { return '<div>' + esc(es && c.es_title ? c.es_title : c.title) + (c.section ? ' · <b>' + esc(c.section) + '</b>' : '') + ' · <a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + (es ? 'Ver la fuente' : 'See the source') + '</a> <span class="mute">(' + (es ? 'revisado ' : 'checked ') + esc(c.verified) + ')</span></div>'; }).join('') + '</details>';
+  }
   function qHtml(q, pick, show, opts, num, total) {
     var order = q._order || (q._order = (q.choices.length === 2 && /^(true|verdadero)$/i.test(q.choices[0])) ? [0, 1] : shuffle(q.choices.map(function (c, i) { return i; })));
     var h = '<div class="top"><span>' + (num ? 'Question ' + num + ' of ' + total : '') + '</span>' + spk('qtext') + '</div>';
@@ -343,7 +388,7 @@
       return '<button class="opt' + cls + '" data-ci="' + ci + '"' + (show ? ' disabled' : '') + '><span class="l">' + 'ABC'[k] + '</span><span>' + esc(q.choices[ci]) + '</span></button>';
     }).join('') + '</div>';
     if (show) h += '<div class="fb ' + (pick === q.answer ? 'ok' : 'no') + '"><b>' + (pick === q.answer ? '✅ Right!' : '❌ Not quite. The answer is: ' + esc(q.choices[q.answer])) + '</b>' + (q.why ? '<div>' + esc(q.why) + '</div>' : '') +
-      (q.quote ? '<div class="src">📖 ' + pageRef(q) + ': ' + quoteHtml(q) + '</div>' : q.page ? '<div class="src">📖 ' + pageRef(q) + '</div>' : '') + '</div>';
+      (q.source && q.source !== 'handbook' ? srcBox(q) : q.quote ? '<div class="src">📖 ' + pageRef(q) + ': ' + quoteHtml(q) + '</div>' : q.page ? '<div class="src">📖 ' + pageRef(q) + '</div>' : '') + '</div>';
     return h;
   }
 
@@ -355,7 +400,7 @@
     function draw() {
       var q = qs[i];
       main.innerHTML = '<div class="card screen"><div class="row" style="margin-bottom:6px"><h2 class="grow" style="margin:0">' + esc(title) + '</h2>' +
-        (mode === 'test' ? '<span class="small mute">No time limit. Take your time.</span>' : '') + '</div>' +
+        (mode === 'test' ? '<span class="small mute">This practice test has no time limit. Take your time.</span>' : '') + '</div>' +
         '<div class="meter" style="height:8px;margin-bottom:12px"><i style="width:' + Math.round(i / qs.length * 100) + '%"></i></div>' +
         qHtml(q, picks[i], shown, {}, i + 1, qs.length) +
         '<div class="row" style="margin-top:6px">' + (mode === 'test' ? '<button class="btn quiet" id="quit">Stop test</button>' : '<a class="btn quiet" href="#/">Stop</a>') + '<span class="grow"></span>' +
@@ -427,14 +472,16 @@
     }
     var s = scr[n];
     main.innerHTML = '<div class="card screen"><div class="top"><span>' + esc(u.icon || '') + ' ' + esc(u.title) + ' · ' + (n + 1) + ' of ' + last + '</span>' + spk('lsn') + '</div>' +
-      (n === 0 && pod(uid) ? '<a class="btn sm noprint" style="float:right;margin:0 0 6px 8px" href="#/listen/' + uid + '">🎧 Listen to this unit</a>' : '') +
-      '<div id="lsn">' + (n === 0 && u.cover ? '<div class="cover"><img src="img/' + esc(u.cover) + '.jpg" alt=""></div>' : '') + (n === 0 && u.intro ? '<p class="mute">' + esc(u.intro) + '</p>' : '') + '<h2>' + esc(s.title) + '</h2>' + visual(s.visual, s.title) + '<div class="body">' + md(s.body) + '</div>' +
+      (n === 0 && pod(uid) ? '<a class="btn sm noprint" style="float:right;margin:0 0 6px 8px" href="#/listen/' + uid + '">💬 Read along with this unit</a>' : '') +
+      '<div id="lsn">' + (n === 0 && u.cover ? '<div class="cover"><img src="img/' + esc(u.cover) + '.jpg" alt=""></div>' : '') + (n === 0 && u.intro ? '<p class="mute">' + esc(u.intro) + '</p>' : '') + '<h2>' + esc(s.title) + '</h2>' + (s.source && s.source !== 'handbook' ? srcBox(s) : '') + visual(s.visual, s.title) + '<div class="body">' + md(s.body) + '</div>' +
+      (s.notes || []).map(function (nt) { return '<div class="supp">' + srcBox(nt) + (nt.title ? '<b>' + esc(nt.title) + '</b>' : '') + '<div class="body">' + md(nt.body) + '</div></div>'; }).join('') +
       (s.remember ? '<div class="remember">🧠 Remember: ' + esc(s.remember) + '</div>' : '') + '</div>' +
       (s.play && /^#\/[a-z]+$/.test(s.play[0]) ? '<div class="row noprint" style="margin:4px 0 10px"><a class="btn main" href="' + s.play[0] + '">' + esc(s.play[1]) + '</a></div>' : '') +
-      (s.page ? '<div class="src">📖 Rules of the Road, page ' + esc(s.page) + '</div>' : '') +
+      (s.page && (!s.source || s.source === 'handbook') ? '<div class="src">📖 Rules of the Road, page ' + esc(s.page) + '</div>' : '') +
       '<div class="dots" aria-hidden="true">' + scr.map(function (x, k) { return '<i class="' + (k <= n ? 'on' : '') + '"></i>'; }).join('') + '<i></i></div>' +
       '<div class="row"><a class="btn" href="#/u/' + uid + '/' + (n - 1) + '"' + (n ? '' : ' style="visibility:hidden"') + '>⬅ Back</a><span class="grow"></span><a class="btn main" href="#/u/' + uid + '/' + (n + 1) + '">' + (n + 1 < last ? 'Next ➜' : '✅ Quick check') + '</a></div></div>';
     if (window.ANIM) window.ANIM.mount(main);
+    main.querySelectorAll('#lsn .body').forEach(glossify);      // vocabulary taps (lessons only)
     window.scrollTo(0, 0);
   }
   function quiz(uid) {
@@ -454,9 +501,10 @@
       var a = shuffle(list.filter(function (q) { var r = rec(q.id); return !r || r.s < 3; })), b = shuffle(list.filter(function (q) { return mastered(q.id); }));
       return a.concat(b).slice(0, n);
     };
-    var signs = pickSome(D.bank.filter(function (q) { return q.kind === 'sign'; }), TEST_SIGNS);
-    var rules = pickSome(D.bank.filter(function (q) { return q.kind !== 'sign'; }), TEST_N - signs.length);
-    main.innerHTML = '<div class="card"><h2>📝 Practice test</h2><ul><li><b>35 questions:</b> ' + signs.length + ' about signs, ' + rules.length + ' about the rules of the road.</li><li>You need <b>28 right</b> to pass (80%).</li><li>Like the real test, you won’t see right or wrong until the end.</li><li>No time limit.</li><li>🔊 Tap the speaker to hear a question. On the real test, you can ask for the test to be read to you.</li></ul>' +
+    var EX = D.bank.filter(function (q) { return q.exam !== false; });      // handbook questions only (Illinois-law extras stay out of the simulated test)
+    var signs = pickSome(EX.filter(function (q) { return q.kind === 'sign'; }), TEST_SIGNS);
+    var rules = pickSome(EX.filter(function (q) { return q.kind !== 'sign'; }), TEST_N - signs.length);
+    main.innerHTML = '<div class="card"><h2>📝 Practice test</h2><ul><li><b>35 questions:</b> ' + signs.length + ' about signs, ' + rules.length + ' about the rules of the road.</li></ul><p>Our practice test contains 35 questions, including 15 traffic sign questions, based on the format described in the official Illinois Rules of the Road Workbook. You need at least 28 correct answers (80%) to pass this practice test. Illinois requires a passing score of 80% on its Class D written examination.</p>' + srcBox({ source: 'law', cite: ['sos-workbook', 'iac-1030-80'] }) + '<ul><li>On this practice test, you won’t see right or wrong until the end.</li><li>This practice test has no time limit.</li><li>🔊 Tap the speaker to hear a question. On the real test, you can ask for the test to be read to you.</li></ul>' +
       '<div class="row"><button class="btn main" id="go">Start the test</button><a class="btn quiet" href="#/">Not now</a></div></div>';
     document.getElementById('go').onclick = function () {
       run(signs.concat(rules).map(function (q) { return q.id; }), 'test', 'Practice test', function (right, qs, picks) {
@@ -467,7 +515,7 @@
         var sr = qs.filter(function (q, k) { return q.kind === 'sign' && picks[k] === q.answer; }).length;
         results('', right, qs, picks, '<div class="row"><div class="grow"><h2 class="' + (pass ? 'pass' : 'fail') + '">' + (pass ? '✅ PASS' : '❌ Not yet') + '</h2><div>You got <b>' + right + ' of ' + qs.length + '</b> right. You need 28 to pass.</div>' +
           '<div class="small mute">Signs: ' + sr + ' of ' + TEST_SIGNS + ' · Rules: ' + (right - sr) + ' of ' + (qs.length - TEST_SIGNS) + '</div></div><div class="big ' + (pass ? 'pass' : 'fail') + '">' + Math.round(right / qs.length * 100) + '%</div></div>' +
-          '<p>' + (pass ? (r.streak >= 3 ? '🎉 That’s 3 passes in a row!' : 'Passes in a row: <b>' + r.streak + ' of 3</b>.') : 'Keep going: every test makes the real one easier.') + '</p>' +
+          '<p>' + (pass ? (r.streak >= 3 ? '🎉 That’s 3 passes in a row!' : 'Passes in a row: <b>' + r.streak + ' of 3</b>.') : 'Keep going: every practice test makes the official one easier.') + '</p>' +
           (weak.length ? '<p>📚 Study these units next: ' + weak.map(function (id) { return '<a href="#/u/' + id + '">' + esc(U[id].title) + '</a>'; }).join(', ') + '</p>' : ''),
           '<a class="btn main" href="#/test?' + now() + '">📝 Another test</a><a class="btn" href="#/review">🔁 Smart review</a>');
       });
@@ -726,7 +774,7 @@
     var top = '<div class="row noprint" style="margin-bottom:10px"><a class="btn" href="#/sheet">' + (es ? '⬅ Todas las hojas' : '⬅ All sheets') + '</a><span class="grow"></span><button class="btn main" onclick="window.print()">🖨️ ' + (es ? 'Imprimir' : 'Print') + '</button></div>';
     var foot = '<p class="small mute shfoot">' + (es ? 'De Reglas de la Carretera de Illinois (Rules of the Road) 2026 · asl.cool/dmv. Los números de página son del manual.' : 'From the Illinois Rules of the Road 2026 · asl.cool/dmv. Page numbers are from the handbook.') + '</p>';
     if (u) { main.innerHTML = '<div class="card">' + top + sheetUnit(u) + foot + '</div>'; return; }
-    if (all) { main.innerHTML = '<div class="card">' + top + '<h1 class="shtitle">' + (es ? '🌙 La noche antes del examen' : '🌙 The night before the test') + '</h1><p class="small">' + (es ? 'El examen real: 35 preguntas (15 de señales). Necesitas 28 correctas. Lleva tus documentos (mira “Qué llevar”). Los números de cada unidad están en su hoja.' : 'The real test: 35 questions (15 about signs). You need 28 right. Bring your documents (see “What to bring”). Each unit’s numbers are on its own sheet.') + '</p><div class="shall">' +
+    if (all) { main.innerHTML = '<div class="card">' + top + '<h1 class="shtitle">' + (es ? '🌙 La noche antes del examen' : '🌙 The night before the test') + '</h1><p class="small">' + (es ? 'Nuestro examen de práctica: 35 preguntas (15 de señales), con el formato del cuaderno oficial. Necesitas 28 correctas (80%). Lleva tus documentos (mira “Qué llevar”). Los números de cada unidad están en su hoja.' : 'Our practice test: 35 questions (15 about signs), in the official workbook’s format. You need 28 right (80%). Bring your documents (see “What to bring”). Each unit’s numbers are on its own sheet.') + '</p><div class="shall">' +
       D.units.map(function (x) { return sheetUnit(x, true); }).join('') + '</div>' + foot + '</div>'; return; }
     main.innerHTML = '<div class="card"><h2>🖨️ ' + (es ? 'Hojas de repaso' : 'Cheat sheets') + '</h2><p>' + (es ? 'Una página por unidad con los números y las reglas que más necesitas. Imprímela o guárdala en tu teléfono (Imprimir › Guardar como PDF).' : 'One page per unit with the numbers and rules you need most. Print it, or save it to your phone (Print › Save as PDF).') + '</p>' +
       '<div class="tools"><a class="tool" href="#/sheet/all" style="text-decoration:none"><b>🌙 ' + (es ? 'La noche antes del examen' : 'The night before the test') + '</b><span>' + (es ? 'Lo más importante de cada unidad, en pocas páginas' : 'The key points of every unit, on a few pages') + '</span></a>' +
@@ -903,12 +951,12 @@
     [SV + 'quiz-30-city-town', 'A street in town. No speed limit sign is posted.', MPH, 2, 'City and town areas: 30 mph.', SP, 'img/speed-30-city-town'],
     [SV + 'quiz-15-alley', 'An alley. No speed limit sign is posted.', MPH, 0, 'Alleys: 15 mph.', SP, 'img/speed-15-alley'],
     [SV + 'quiz-20-school-zone', 'A school zone in town on a school day at 8 a.m. Children are present and the school zone signs are posted.', MPH, 1, 'School zones: 20 mph on school days, 6:30 a.m. to 4 p.m., when children are present and signs are posted.', SP, 'img/speed-20-school-zone'],
-    ['img/speed-20-school-zone', 'The same school zone in town, but it is 6 p.m. on a school day. Read the sign’s hours.', MPH, 2, 'The 20 mph school zone limit only applies on school days, 6:30 a.m. to 4 p.m., when children are present. After that the normal limit for the road applies: city and town areas, 30 mph. Still watch for children.', SP]];
+    ['img/speed-20-school-zone', 'The same school zone in town, but it is 6 p.m. on a school day. The sign has no special hours and no flashing light.', MPH, 2, 'Illinois law sets the school day for the 20 mph limit as 6:30 a.m. to 4 p.m., when children are present. At 6 p.m., the normal limit for the road applies: city and town areas, 30 mph. Still watch for children.', SP]];
   var LIMITS2 = [
     [SV + 'adv-town-posted-25', 'A street in town. The usual town limit is 30 mph, but this sign says 25.', ['20 mph', '25 mph', '30 mph', '35 mph'], 1, 'A posted sign wins. Towns may post different limits.', SP],
     [SV + 'adv-rural-posted-45', 'A road in the country. The usual rural limit is 55 mph, but this sign says 45.', ['45 mph', '55 mph', '65 mph'], 0, 'A posted sign wins over the usual limit.', SP],
     [SV + 'adv-school-zone-children-present', 'It is 8 a.m. on a school day. Children are present and the school speed sign is posted.', ['20 mph', '25 mph', '30 mph'], 0, 'All the school zone conditions are met: 20 mph.', ['special-stops', 3]],
-    [SV + 'adv-school-zone-no-children', 'It is 1 p.m. on a school day, but no children are present. The road’s normal limit is 30 mph.', ['20 mph', '30 mph'], 1, 'The 20 mph school limit applies only when children are present. The normal 30 mph limit applies, but still watch for children.', ['special-stops', 3]],
+    [SV + 'adv-school-zone-no-children', 'It is 1 p.m. on a school day, but no children are anywhere near the road, and no light is flashing. The road’s normal limit is 30 mph.', ['20 mph', '30 mph'], 1, 'The 20 mph school limit applies on school days when children are present close enough to the road to be at risk. With none around, the normal 30 mph applies, but keep watching for children.', ['special-stops', 3]],
     [SV + 'adv-work-zone-no-workers-45', 'A work zone posted at 45 mph. No workers are there right now.', ['45 mph', '55 mph', '65 mph', '70 mph'], 0, 'Obey the work zone speed limit 24 hours a day, 7 days a week, even if no workers are there.', ['special-stops', 0]],
     [SV + 'adv-rural-fog-posted-55', 'Thick fog. The sign says 55 mph. How fast should you go?', ['55 mph: that’s the limit', 'Slower than 55: slow enough to see and stop in time'], 1, 'A speed limit is the most you may drive in good conditions. In fog, slow down and leave more space.', ['safe-driving', 2]]];
   function limitGame() {
@@ -1213,10 +1261,12 @@
   }
   function bring() {
     var b = (D.extras || {}).bring || [], k = 'bring-checks', ck = {}; try { ck = JSON.parse(localStorage.getItem(KEY + '-bring') || '{}'); } catch (e) {}
-    main.innerHTML = '<div class="card"><h2>🎒 What to bring</h2><p class="small mute" style="margin-top:0">From the handbook. Check your Secretary of State facility’s website before you go, in case anything has changed.</p>' +
-      (b.length ? b.map(function (x, i) { return '<label style="display:flex;gap:10px;border-top:1px solid var(--line);padding:10px 0;cursor:pointer"><input type="checkbox" data-i="' + i + '" style="width:22px;height:22px"' + (ck[i] ? ' checked' : '') + '><span><b>' + esc(x.item) + '</b>' + (x.detail ? '<br><span class="small">' + esc(x.detail) + '</span>' : '') + (x.page ? '<br><span class="src">📖 page ' + esc(x.page) + '</span>' : '') + '</span></label>'; }).join('') : '<p>Coming soon.</p>') +
+    // 2026-12-10: checks are saved by item, not by position, so adding an item never moves anyone's checks (old saves are moved over once)
+    if (Object.keys(ck).some(function (x) { return /^\d+$/.test(x); })) { var old = b.filter(function (x) { return !x.source; }), nk = {}; Object.keys(ck).forEach(function (x) { if (/^\d+$/.test(x)) { if (old[+x]) nk[old[+x].item] = ck[x]; } else nk[x] = ck[x]; }); ck = nk; localStorage.setItem(KEY + '-bring', JSON.stringify(ck)); }
+    main.innerHTML = '<div class="card"><h2>🎒 What to bring</h2><p class="small mute" style="margin-top:0">From the handbook, plus one official Secretary of State requirement (labeled). Check your Secretary of State facility’s website before you go, in case anything has changed.</p>' +
+      (b.length ? b.map(function (x, i) { return '<label style="display:flex;gap:10px;border-top:1px solid var(--line);padding:10px 0;cursor:pointer"><input type="checkbox" data-i="' + i + '" style="width:22px;height:22px"' + (ck[x.item] ? ' checked' : '') + '><span><b>' + esc(x.item) + '</b>' + (x.detail ? '<br><span class="small">' + esc(x.detail) + '</span>' : '') + (x.source ? srcBox(x) : '') + (x.page ? '<br><span class="src">📖 page ' + esc(x.page) + '</span>' : '') + '</span></label>'; }).join('') : '<p>Coming soon.</p>') +
       (window.PERMIT_BCLINKS || '') + '<div class="row" style="margin-top:12px"><button class="btn noprint" onclick="window.print()">🖨️ Print</button><a class="btn" href="#/">🏠 Course</a></div></div>';
-    main.querySelectorAll('[data-i]').forEach(function (c) { c.onchange = function () { ck[c.getAttribute('data-i')] = c.checked; localStorage.setItem(KEY + '-bring', JSON.stringify(ck)); }; });
+    main.querySelectorAll('[data-i]').forEach(function (c) { c.onchange = function () { ck[b[+c.getAttribute('data-i')].item] = c.checked; localStorage.setItem(KEY + '-bring', JSON.stringify(ck)); }; });
     void k;
   }
 
@@ -1244,25 +1294,46 @@
   function podLoad(cb) { lazy(POD_JS, function () { POD = window.PERMIT_POD || POD; cb(); }); }
   setTimeout(function () { podLoad(function () { if (pods().length && /^#?\/?$/.test(location.hash)) home(); }); }, 2500);
   var POD = window.PERMIT_POD || { episodes: [] }, PREVIEW = /[?&]preview=1/.test(location.search), podNow = null;
-  function pods() { return (POD.episodes || []).filter(function (e) { return (e.status === 'approved' && e.audio) || PREVIEW; }); }
+  function pods() { return (POD.episodes || []).filter(function (e) { return (e.status === 'approved' && e.audio) || PREVIEW || (e.lines && e.lines.length); }); }      // 2026-12-10: transcripts show now as Read Along; audio joins later
+  function podLines(e) { var x = D.lang === 'es' && (D.pod_es || {})[e.unit]; return x && x.lines && x.lines.length === e.lines.length ? x : { title: e.title, summary: e.summary, lines: e.lines }; }
   function pod(uid) { return pods().filter(function (e) { return e.unit === uid; })[0]; }
   function podEp(e) { return { id: e.unit, title: 'Episode ' + e.episode + ': ' + e.title, sub: e.summary, audio: e.audio, minutes: e.minutes, draft: e.status !== 'approved', hosts: POD.hosts, lines: e.lines }; }
   function listen(uid) {
     var e = uid && pod(uid);
     if (!e) {
-      main.innerHTML = '<div class="card"><h2>🎧 Permit Ready: the podcast</h2><p>Two hosts talk through each unit of the course: what the rules are, why they matter, and a say-it-out-loud quiz at the end. Every episode has the full transcript under it.</p>' +
+      main.innerHTML = '<div class="card"><h2>💬 Read Along: Permit Ready conversations</h2><p>Two hosts, Ms. Lane and Miles, talk through each unit of the course: what the rules are, why they matter, and a say-it-out-loud quiz at the end. Read along at your own speed. Audio versions are coming later.</p>' +
         '<p class="remember" style="background:var(--badbg);color:var(--badink)">🚫 Never listen while you’re the one driving, even with your permit. Listen at home, on the bus, or as a passenger.</p></div>' +
         '<div class="card"><div class="grid">' + pods().map(function (x) {
           var pr = window.Podcast && Podcast.progress('aslcool-permit-pod', x.unit), u = U[x.unit] || {};
-          return '<div class="unit"><div class="t"><span class="ic">' + esc(u.icon || '🎧') + '</span><span>' + x.episode + '. ' + esc(x.title) + '</span></div><div class="small mute">' + esc(x.summary || '') + '</div>' +
+          var tl = podLines(x);
+          return '<div class="unit"><div class="t"><span class="ic">' + esc(u.icon || '💬') + '</span><span>' + x.episode + '. ' + esc(tl.title) + '</span></div><div class="small mute">' + esc(tl.summary || '') + '</div>' +
             '<div>' + (x.status !== 'approved' ? '<span class="chip learn">Draft</span> ' : '') + (pr && pr.done ? '<span class="chip done">✓ Listened</span>' : pr && pr.at ? '<span class="chip learn">Started</span>' : '') + (x.minutes ? ' <span class="small mute">' + x.minutes + ' min</span>' : '') + '</div>' +
-            '<div class="row"><a class="btn sm main" href="#/listen/' + x.unit + '">🎧 Listen</a></div></div>';
+            '<div class="row"><a class="btn sm main" href="#/listen/' + x.unit + '">' + (x.audio && x.status === 'approved' ? '🎧 Listen' : '💬 Read along') + '</a></div></div>';
         }).join('') + '</div></div>';
       return;
     }
     var u = U[uid] || {};
-    main.innerHTML = '<div id="podbox"></div><div class="card"><div class="row"><a class="btn" href="#/listen">🎧 All episodes</a><span class="grow"></span><a class="btn" href="#/u/' + uid + '">📖 Read the lesson</a><a class="btn main" href="#/quiz/' + uid + '">✏️ ' + esc(u.title || '') + ' quiz</a></div></div>';
-    if (window.Podcast) podNow = Podcast.mount(document.getElementById('podbox'), podEp(e), { key: 'aslcool-permit-pod', safety: 'drive' });
+    main.innerHTML = '<div id="podbox"></div><div class="card"><div class="row"><a class="btn" href="#/listen">💬 All conversations</a><span class="grow"></span><a class="btn" href="#/u/' + uid + '">📖 Read the lesson</a><a class="btn main" href="#/quiz/' + uid + '">✏️ ' + esc(u.title || '') + ' quiz</a></div></div>';
+    if (e.audio && e.status === 'approved' && window.Podcast) podNow = Podcast.mount(document.getElementById('podbox'), podEp(e), { key: 'aslcool-permit-pod', safety: 'drive' });
+    else document.getElementById('podbox').innerHTML = readAlong(e, u);
+  }
+  // Read Along (Colleen's item 12, 2026-12-10): the episode as a conversation to read. Two speaker looks, short paragraphs,
+  // comfortable width, the unit's pictures along the way. When audio is added later, approved episodes use the player (which keeps its transcript).
+  function readAlong(e, u) {
+    var es = D.lang === 'es', tl = podLines(e), H = POD.hosts || {}, pics = [];
+    (u.screens || []).forEach(function (sc) { var m = /img:([a-z0-9-]+)(\.jpg)?/.exec(sc.visual || ''); if (m) pics.push({ src: 'img/' + m[1] + (m[2] || '.png'), title: sc.title, words: (sc.title || '').toLowerCase().split(/\W+/).filter(function (w) { return w.length > 4; }) }); });
+    var at = {}, from = 0; pics.forEach(function (p) { for (var i = from; i < e.lines.length; i++) { var t = (e.lines[i].text || '').toLowerCase(); if (p.words.some(function (w) { return t.indexOf(w) >= 0; })) { if (!at[i]) { at[i] = p; from = i + 3; } return; } } });
+    var para = function (t) { var ss = String(t || '').match(/[^.!?]+[.!?…]*["”’)]*\s*/g) || [t], out = [], cur = ''; ss.forEach(function (x) { if ((cur + x).length > 220 && cur) { out.push(cur); cur = ''; } cur += x; }); if (cur) out.push(cur); return out.map(function (p) { return '<p>' + esc(p.trim()) + '</p>'; }).join(''); };
+    var h = '<div class="card ra"><div class="top"><span>💬 ' + (es ? 'Para leer: Permit Ready' : 'Read Along: Permit Ready') + '</span></div><h2>' + esc((es ? 'Episodio ' : 'Episode ') + e.episode + ': ' + tl.title) + '</h2><p class="mute">' + esc(tl.summary || '') + '</p>' +
+      '<div class="ra-who">' + ['lane', 'miles'].map(function (k) { var x = H[k] || {}; return '<span class="ra-tag ' + k + '"><i>' + (k === 'lane' ? 'AL' : 'MP') + '</i> ' + esc(x.full || x.name || k) + '</span>'; }).join('') + '</div>' +
+      (u.cover ? '<div class="cover"><img src="img/' + esc(u.cover) + '.jpg" alt=""></div>' : '') + '<div class="ra-talk">';
+    tl.lines.forEach(function (l, i) {
+      if (at[i]) h += '<figure class="ra-pic"><img src="' + at[i].src + '" alt="' + esc(at[i].title) + '" loading="lazy"><figcaption>' + esc(at[i].title) + '</figcaption></figure>';
+      if (l.who === 'pause') { h += '<div class="ra-pause">⏸️ ' + esc(l.text || (es ? 'Piensa…' : 'Think…')) + '</div>'; return; }
+      var k = l.who === 'miles' ? 'miles' : 'lane', x = H[k] || {};
+      h += '<div class="ra-line ' + k + '"><div class="ra-av" aria-hidden="true">' + (k === 'lane' ? 'AL' : 'MP') + '</div><div class="ra-b"><b>' + esc(x.name || k) + '</b>' + para(l.text) + '</div></div>';
+    });
+    return h + '</div><p class="small mute">' + (es ? 'Un guion escrito con el contenido del curso. Siempre revisa las reglas en la lección y el manual.' : 'A written script based on this course’s lessons. Always check the rules in the lesson and the handbook.') + '</p></div>';
   }
 
   // ---------- router ----------
@@ -1276,7 +1347,7 @@
     if ((m = /^#\/quiz\/([\w-]+)/.exec(h))) return quiz(m[1]);
     if ((m = /^#\/fix\/([\w-]+)/.exec(h))) return U[m[1]] ? fixUnit(m[1]) : home();
     if ((m = /^#\/sheet(?:\/([\w-]+))?$/.exec(h))) return sheets(m[1]);
-    var pages = { '#/test': test, '#/review': review, '#/daily': daily, '#/numbers': numbers, '#/shapes': shapes, '#/who': who, '#/limit': limitGame, '#/road': roadGame, '#/range': function () { if (window.RANGE) window.RANGE.play(main); else home(); }, '#/mirror': function () { if (window.MIRROR) window.MIRROR.play(main); else home(); }, '#/wheel': function () { if (window.WHEEL) window.WHEEL.play(main); else home(); }, '#/signs': signLib, '#/teen': teen, '#/log': logPage, '#/bring': bring, '#/ready': ready, '#/badges': badgesPage, '#/games': gamesPage, '#/search': function () { lookup(decodeURIComponent((location.hash.split('?')[1] || '').replace(/\+/g, ' '))); }, '#/install': function () { installPage(); }, '#/class': function () { lazy(['class.js'], function () { if (location.hash.indexOf('#/class') === 0) window.CLASSGAMES ? window.CLASSGAMES.host(main) : home(); }); }, '#/join': function () { lazy(['class.js'], function () { if (location.hash.indexOf('#/join') === 0) window.CLASSGAMES ? window.CLASSGAMES.join(main) : home(); }); }, '#/drag': function () { window.SOLO ? window.SOLO.drag(main) : home(); }, '#/cones': function () { window.SOLO ? window.SOLO.cones(main) : home(); }, '#/mistake': function () { window.DRILLS3 ? window.DRILLS3.mistake(main) : home(); }, '#/pulled': function () { window.DRILLS3 ? window.DRILLS3.pulled(main) : home(); }, '#/match': signMatch, '#/spot': signSpot, '#/progress': progressPage, '#/tonight': function () { window.DRILLS3 ? window.DRILLS3.tonight(main) : home(); }, '#/final': finalGame, '#/visit': function () { window.DRILLS3 ? window.DRILLS3.visit(main) : home(); }, '#/buy': function () { window.DRILLS3 ? window.DRILLS3.buy(main) : home(); }, '#/hazard': function () { window.DRILLS ? window.DRILLS.hunt(main) : home(); }, '#/follow': function () { window.DRILLS ? window.DRILLS.follow(main) : home(); }, '#/hand': function () { window.DRILLS ? window.DRILLS.hand(main) : home(); }, '#/park': function () { window.DRILLS2 ? window.DRILLS2.park(main) : home(); }, '#/round': function () { window.DRILLS2 ? window.DRILLS2.round(main) : home(); }, '#/crash': function () { window.DRILLS2 ? window.DRILLS2.crash(main) : home(); }, '#/night': function () { window.DRILLS2 ? window.DRILLS2.night(main) : home(); }, '#/bus': function () { window.DRILLS3 ? window.DRILLS3.bus(main) : home(); }, '#/truck': function () { window.DRILLS3 ? window.DRILLS3.truck(main) : home(); }, '#/next': function () { window.DRILLS3 ? window.DRILLS3.next(main) : home(); }, '#/car': function () { window.DRILLS3 ? window.DRILLS3.car(main) : home(); } };
+    var pages = { '#/words': wordList, '#/test': test, '#/review': review, '#/daily': daily, '#/numbers': numbers, '#/shapes': shapes, '#/who': who, '#/limit': limitGame, '#/road': roadGame, '#/range': function () { if (window.RANGE) window.RANGE.play(main); else home(); }, '#/mirror': function () { if (window.MIRROR) window.MIRROR.play(main); else home(); }, '#/wheel': function () { if (window.WHEEL) window.WHEEL.play(main); else home(); }, '#/signs': signLib, '#/teen': teen, '#/log': logPage, '#/bring': bring, '#/ready': ready, '#/badges': badgesPage, '#/games': gamesPage, '#/search': function () { lookup(decodeURIComponent((location.hash.split('?')[1] || '').replace(/\+/g, ' '))); }, '#/install': function () { installPage(); }, '#/class': function () { lazy(['class.js'], function () { if (location.hash.indexOf('#/class') === 0) window.CLASSGAMES ? window.CLASSGAMES.host(main) : home(); }); }, '#/join': function () { lazy(['class.js'], function () { if (location.hash.indexOf('#/join') === 0) window.CLASSGAMES ? window.CLASSGAMES.join(main) : home(); }); }, '#/drag': function () { window.SOLO ? window.SOLO.drag(main) : home(); }, '#/cones': function () { window.SOLO ? window.SOLO.cones(main) : home(); }, '#/mistake': function () { window.DRILLS3 ? window.DRILLS3.mistake(main) : home(); }, '#/pulled': function () { window.DRILLS3 ? window.DRILLS3.pulled(main) : home(); }, '#/match': signMatch, '#/spot': signSpot, '#/progress': progressPage, '#/tonight': function () { window.DRILLS3 ? window.DRILLS3.tonight(main) : home(); }, '#/final': finalGame, '#/visit': function () { window.DRILLS3 ? window.DRILLS3.visit(main) : home(); }, '#/buy': function () { window.DRILLS3 ? window.DRILLS3.buy(main) : home(); }, '#/hazard': function () { window.DRILLS ? window.DRILLS.hunt(main) : home(); }, '#/follow': function () { window.DRILLS ? window.DRILLS.follow(main) : home(); }, '#/hand': function () { window.DRILLS ? window.DRILLS.hand(main) : home(); }, '#/park': function () { window.DRILLS2 ? window.DRILLS2.park(main) : home(); }, '#/round': function () { window.DRILLS2 ? window.DRILLS2.round(main) : home(); }, '#/crash': function () { window.DRILLS2 ? window.DRILLS2.crash(main) : home(); }, '#/night': function () { window.DRILLS2 ? window.DRILLS2.night(main) : home(); }, '#/bus': function () { window.DRILLS3 ? window.DRILLS3.bus(main) : home(); }, '#/truck': function () { window.DRILLS3 ? window.DRILLS3.truck(main) : home(); }, '#/next': function () { window.DRILLS3 ? window.DRILLS3.next(main) : home(); }, '#/car': function () { window.DRILLS3 ? window.DRILLS3.car(main) : home(); } };
     (pages[h] || home)(); window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', route);

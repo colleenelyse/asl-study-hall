@@ -49,12 +49,12 @@
       '.cg .side{display:grid;gap:10px}.cgbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:12px}' +
       '.cgcode{font-size:30px;font-weight:900;letter-spacing:4px;color:var(--yellow)}.cgtime{font-size:34px;font-weight:900;min-width:70px;text-align:center}.cgtime.low{color:#ff6b6b}' +
       '.cgteam{display:flex;align-items:center;gap:10px;border-radius:12px;padding:10px 12px;background:var(--card2);border-left:10px solid var(--c)}.cgteam b{font-size:20px}.cgteam .pts{margin-left:auto;font-size:26px;font-weight:900}' +
-      '.cgteam .sub{font-size:13px;opacity:.8}.cgq{font-size:26px;font-weight:800;line-height:1.3;margin:10px 0}.cgbig{font-size:22px}.cgref{font-size:14px;opacity:.8;margin-top:6px}' +
+      '.cgteam .sub{font-size:13px;opacity:.8}.cgout button{min-width:36px;min-height:32px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;cursor:pointer}.cgq{font-size:26px;font-weight:800;line-height:1.3;margin:10px 0}.cgbig{font-size:22px}.cgref{font-size:14px;opacity:.8;margin-top:6px}' +
       '.cgpic{position:relative;border-radius:14px;overflow:hidden;background:#111;max-height:56vh}.cgpic img{display:block;width:100%;max-height:56vh;object-fit:cover}.cgpic img.ov{position:absolute;inset:0;height:100%}' +
       '.cgsig{display:flex;justify-content:center;align-items:center;background:#1b1f2a;border-radius:18px;padding:16px;height:46vh}.cgsig img{max-height:100%;max-width:100%;object-fit:contain}' +
       '.cgch{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.cgch div{background:var(--card2);border:2px solid var(--line);border-radius:12px;padding:12px;font-size:20px}.cgch .ok{border-color:#3ecf7a;background:#3ecf7a26}.cgch .dim{opacity:.4}' +
       '.cgcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}.cgcard{text-align:left;background:var(--card2);border:2px solid var(--line);border-radius:16px;padding:14px;color:inherit;font:inherit;cursor:pointer}.cgcard:hover,.cgcard.on{border-color:var(--purple)}.cgcard b{font-size:20px;display:block;margin-bottom:4px}' +
-      '.cgstamp{display:inline-block;font-size:44px;font-weight:900;padding:6px 22px;border:6px solid;border-radius:14px;transform:rotate(-6deg);margin:8px 0}.cgstamp.ok{color:#3ecf7a}.cgstamp.no{color:#ff5b5b}' +
+      '.cgstamp{display:inline-block;font-size:44px;font-weight:900;padding:6px 22px;border:6px solid;border-radius:14px;transform:rotate(-6deg);margin:8px 0}.cgstamp.ok{color:#3ecf7a}.cgstamp.warn{color:#ffb020}.cgstamp.no{color:#ff5b5b}' +
       '.cgtrack{display:grid;gap:8px;margin-top:12px}.cglane{position:relative;height:38px;background:#3a3d46;border-radius:10px;border-left:8px solid var(--c)}.cglane .car{position:absolute;top:2px;font-size:28px;transition:left 1.2s ease;transform:scaleX(-1)}.cglane .mi{position:absolute;right:8px;top:8px;font-weight:800;font-size:15px}' +
       '.cgcardflip{display:inline-block;background:#fff;color:#111;border-radius:14px;padding:12px 18px;font-size:20px;box-shadow:0 6px 18px #0006;animation:cgflip .7s ease}@keyframes cgflip{from{transform:rotateY(90deg)}to{transform:none}}' +
       '.cgspin{font-size:80px;text-align:center;padding:30px}.cgpot{font-size:13px}.cgboom{animation:cgshake .5s}@keyframes cgshake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}' +
@@ -112,7 +112,7 @@
     ask: function (id) { return { id: id }; },
     right: function (id, v) { var sc = whoScene(id); return v && sc && String(v.o) === (sc.order || []).join('') ? 1 : 0; },
     score: function (id, G, st) { var pts = [], note = [];
-      st.forEach(function (s, t) { var dbl = s.n && s.votes > s.n / 2; var p = !s.n ? 0 : dbl ? (s.share >= 0.5 ? Math.round(200 * s.share) : 0) : Math.round(100 * s.share);
+      st.forEach(function (s, t) { var dbl = s.n && s.votes > s.n / 2; var p = !s.n ? 0 : dbl ? (s.mult >= 0.5 ? Math.round(200 * s.mult) : 0) : Math.round(100 * s.mult);
         pts.push(p); if (s.n) note.push(teamChip(t) + (dbl ? ' 🎲 ' + (p ? 'doubled!' : 'went for double and missed') : ' 🛡️ safe')); });
       return { pts: pts, note: note.join(' · ') }; },
     reveal: function (id) { var sc = whoScene(id); return { ans: 'The right order: ' + (sc.order || []).map(function (x) { return x === 'P' ? 'the person walking' : 'Car ' + x; }).join(', then '), rule: sc.why, page: sc.page }; },
@@ -163,7 +163,7 @@
     ['🚀', 'Lucky break', 'This round’s miles count double.', function (G, pts) { return pts.map(function (p) { return p * 2; }); }],
     ['🚧', 'Detour', 'The team in the lead loses 20 miles.', function (G, pts) { var m = Math.max.apply(null, G.score.map(function (s, t) { return s + pts[t]; })); return pts.map(function (p, t) { return G.score[t] + p === m && m > 0 ? p - 20 : p; }); }],
     ['🏁', 'Shortcut', 'The team in last place gains 30 miles.', function (G, pts) { var m = Math.min.apply(null, G.score.map(function (s, t) { return s + pts[t]; })); return pts.map(function (p, t) { return G.score[t] + p === m ? p + 30 : p; }); }],
-    ['🦌', 'Deer crossing', 'Teams where everyone got it right gain 25 extra miles.', function (G, pts, st) { return pts.map(function (p, t) { return st[t].n && st[t].share === 1 ? p + 25 : p; }); }],
+    ['🦌', 'Deer crossing', 'Teams where everyone got it right gain 25 extra miles.', function (G, pts, st) { return pts.map(function (p, t) { return st[t].n && st[t].mult === 1 ? p + 25 : p; }); }],
     ['🛞', 'Flat tire', 'One team, picked at random, loses 15 miles.', function (G, pts) { var t = Math.floor(Math.random() * pts.length); G.flat = t; return pts.map(function (p, k) { return k === t ? p - 15 : p; }); }],
     ['⛽', 'Gas stop', 'Nothing happens. Keep driving!', function (G, pts) { return pts; }]];
   function picHtml(p, big) { return /\.(png|jpg)$/.test(p) ? '<img src="' + p + '" alt="" style="max-height:' + (big ? '40vh' : '160px') + ';max-width:100%;object-fit:contain;display:block;margin:0 auto;border-radius:12px">' : '<div style="font-size:' + (big ? 120 : 64) + 'px;text-align:center">' + p + '</div>'; }
@@ -175,7 +175,7 @@
     deck: function (n) { return shuffle(PIT.map(function (x, k) { return k; })).slice(0, n).map(function (k) { return { k: k, o: shuffle([0, 1, 2, 3]) }; }); },
     ask: function (it) { var x = PIT[it.k]; return { pic: x[0], text: x[1], ch: it.o.map(function (j) { return j === 0 ? x[2] : x[3][j - 1]; }) }; },
     right: function (it, v) { return it.o[+v] === 0 ? 1 : 0; },
-    score: function (it, G, st) { var base = st.map(function (s) { return s.n ? Math.round(100 * s.share) : 0; }), c = pick(ROAD_CARDS); G.flat = -1;
+    score: function (it, G, st) { var base = st.map(function (s) { return s.n ? Math.round(100 * s.mult) : 0; }), c = pick(ROAD_CARDS); G.flat = -1;
       var pts = c[3](G, base, st).map(function (p, t) { return Math.max(-G.score[t], p); });
       return { pts: pts, card: [c[0], c[1], c[2] + (c[1] === 'Flat tire' && G.flat >= 0 ? ' (' + TEAMS[G.flat][0] + ')' : '')] }; },
     reveal: function (it) { var x = PIT[it.k]; return { ans: x[2], rule: '', lesson: x[4] }; },
@@ -224,7 +224,7 @@
     },
     ask: function (it) { return { w: it.w, st: it.st, text: WX[it.w][2] }; },
     right: function (it, v) { if (!v) return 0; var c = WX[it.w][3], ok = 0; c.forEach(function (x) { if (x[1].indexOf(v[x[0]]) >= 0) ok++; }); return ok / c.length; },
-    score: function (it, G, st) { return { pts: st.map(function (s) { return s.n ? Math.round(100 * s.share) : 0; }) }; },
+    score: function (it, G, st) { return { pts: st.map(function (s) { return s.n ? Math.round(100 * s.mult) : 0; }) }; },
     reveal: function (it) { return { ans: WX[it.w][3].map(function (x) { return x[2]; }).join(' · '), rule: '' }; },
     board: function (it, el) { var x = WX[it.w];
       el.innerHTML = wxPic(it.w) + '<div class="cgq">' + (it.st === 'B' ? '⚠️ The weather changed! ' : '') + esc(x[2]) + '</div><p class="cgbig">📱 Set your car: 💡 headlights · 🌧️ wipers · 🚗 speed · ↔️ space ahead.</p>'; },
@@ -271,7 +271,7 @@
   function potLine(G) { return '<div class="cgtrack">' + G.score.map(function (s, t) { var p = (G.pot || [])[t] || 0; return '<div class="cgteam" style="--c:' + TEAMS[t][1] + '">' + teamChip(t) + '<span class="cgpot">🔥 riding: <b>' + p + '</b></span><span class="pts">🏦 ' + s + '</span></div>'; }).join('') + '</div>'; }
   GAMES.lights = { title: 'Light Watch', icon: '🚸', rounds: 12, secs: 12, auto: 6,
     blurb: 'Signals change fast. Make the right call, and decide when to bank your points.',
-    how: ['A signal lights up on the board. Everyone taps the right call: Go, Stop, Yield, Slow down, or Change lanes.', 'If at least half your team is right, your team’s “riding” points grow. If not, 💥 your riding points are lost!', 'Tap 🏦 Bank to vote to save your riding points. If most of your team votes Bank, they are safe. The game moves on by itself.'],
+    how: ['A signal lights up on the board. Everyone taps the right call: Go, Stop, Yield, Slow down, or Change lanes.', 'If at least half your team answers and at least half of the team is right, your team’s “riding” points grow. If enough answer but most are wrong, 💥 your riding points are lost! If fewer than half answer, riding points freeze (no gain, no loss).', 'Tap 🏦 Bank to vote to save your riding points. If most of your team votes Bank, they are safe. The game moves on by itself.'],
     deck: function (n) { return shuffle(SIG.map(function (x, k) { return k; })).slice(0, n); },
     init: function (G) { G.pot = G.score.map(function () { return 0; }); },
     ask: function (it) { return { sig: SIG[it][0], text: SIG[it][2] }; },
@@ -281,7 +281,8 @@
       st.forEach(function (s, t) {
         if (!s.n) { if (last && G.pot[t]) { pts.push(G.pot[t]); tl.push('🏦 Banked ' + G.pot[t] + '!'); note.push(teamChip(t) + ' 🏦 banked ' + G.pot[t]); G.pot[t] = 0; } else { pts.push(0); tl.push('🔥 Still riding: ' + G.pot[t]); } return; }
         var line = '';
-        if (s.share >= 0.5) { G.pot[t] += Math.round(100 * s.share); line = '✅ Most of your team was right. 🔥 Riding: ' + G.pot[t]; }
+        if (!s.enough) line = '⏸️ Fewer than half your team answered, so your riding points stay at ' + G.pot[t] + ' (no gain, no loss).';      // frozen, not lost (2026-12-10)
+        else if (s.mult >= 0.5) { G.pot[t] += Math.round(100 * s.mult); line = '✅ Most of your team was right. 🔥 Riding: ' + G.pot[t]; }
         else { line = G.pot[t] ? '💥 Most of your team missed it. You lost ' + G.pot[t] + ' riding points.' : '💥 Most of your team missed it.'; if (G.pot[t]) note.push(teamChip(t) + ' 💥 lost ' + G.pot[t]); G.pot[t] = 0; }
         var bank = s.bank > s.n / 2 || last; if (bank && G.pot[t]) { pts.push(G.pot[t]); note.push(teamChip(t) + ' 🏦 banked ' + G.pot[t]); line += ' 🏦 Banked ' + G.pot[t] + '!'; G.pot[t] = 0; } else pts.push(0);
         tl.push(line);
@@ -304,7 +305,10 @@
   // ---------- 🎫 Ticket or No Ticket? A driver does something; teams bet ----------
   var TPIC = { '🔒': 'residential-neighborhood.jpg', '👥': 'city-day.jpg', '📱': 'pov/phone-in-cupholder.jpg', '🏠': 'pov/driveway-vehicle-backing-out.jpg', '🏫': 'school-zone.jpg', '🚌': 'pov/school-bus-ahead.jpg', '🚆': 'railroad-crossing.jpg', '🛑': 'downtown-intersection.jpg', '↩️': 'downtown-intersection.jpg', '➡️': 'city-day.jpg',
     '🚑': 'pov/emergency-vehicle-in-rearview-mirror.jpg', '⏱️': 'expressway.jpg', '🌧️': 'heavy-rain.jpg', '🚦': 'downtown-intersection.jpg', '🚶': 'downtown-intersection.jpg', '🚲': 'pov/bicyclist-view.jpg', '🚧': 'construction-zone.jpg', '🌙': 'pov/oncoming-headlight-glare.jpg', '🕙': 'night-driving.jpg', '🅿️': 'residential-neighborhood.jpg', '⛰️': 'residential-neighborhood.jpg' };
-  var TEXTRA = [   // [picture, what the driver does, legal?, rule, lesson]
+  // Three answers (Colleen, 2026-12-10): ✅ Legal and safe / 🎫 Not legal / ⚠️ Legal but unsafe. They never overlap: anything that breaks
+  // a law is "Not legal" even if it is also unsafe, and "Legal but unsafe" is only for things no Illinois law forbids (checked 2026-12-10).
+  var TCAT = { safe: '✅ Legal and safe', illegal: '🎫 Not legal', unsafe: '⚠️ Legal but unsafe' }, TORDER = ['safe', 'illegal', 'unsafe'];
+  var TEXTRA = [   // [picture, what the driver does, true = legal and safe / false = not legal / 'unsafe', rule, lesson]
     ['downtown-intersection.jpg', 'After a full stop, a driver turns LEFT on red from a one-way street onto another one-way street going left, letting people walking go first.', true, 'You may turn left on red from a one-way street onto another one-way street (traffic moving left), after a complete stop and yielding.', ['signals-markings', 2]],
     ['rural-two-lane.jpg', 'A driver crosses a double solid yellow line to turn left into a driveway.', true, 'You may cross a double solid yellow line only to turn left into or out of an alley, driveway, private road, or street.', ['signals-markings', 8]],
     ['downtown-intersection.jpg', 'A driver entered the intersection on green to turn left. The light turns red, so the driver finishes the turn.', true, 'If you entered the intersection while the light was green, you may finish your turn even if the light turns red.', ['right-of-way', 4]],
@@ -316,37 +320,43 @@
     ['city-day.jpg', 'A 25-year-old driver watches a live video on their phone while driving.', false, 'Watching or streaming live video on a phone while driving is illegal.', ['equipment', 5]],
     ['rural-two-lane.jpg', 'A driver passes a slow car by driving on the paved shoulder.', false, 'Never pass on the shoulder. Only authorized vehicles may use it to pass.', ['speed-passing-lanes', 4]],
     ['rural-two-lane.jpg', 'A driver flashes the left turn signal to tell the car behind, “Go ahead and pass me.”', false, 'Flashing your turn signal to tell another driver “go ahead and pass” is against the law.', ['speed-passing-lanes', 2]],
-    ['city-day.jpg', 'At a fire, a driver drives over a fire hose without a fire official saying it’s OK.', false, 'Never drive over fire hoses unless a fire official says you may.', ['special-stops', 2]]];
+    ['city-day.jpg', 'At a fire, a driver drives over a fire hose without a fire official saying it’s OK.', false, 'Never drive over fire hoses unless a fire official says you may.', ['special-stops', 2]],
+    ['city-day.jpg', 'A 30-year-old driver wears earbuds in both ears to listen to music while driving.', false, 'Illinois law does not allow headsets while driving. Only a single-sided earpiece is allowed (for a phone call, if you are 19 or older).', ['parking-safety-laws', 7]],
+    ['heavy-rain.jpg', 'In thick fog, where the driver can see only a short way ahead, a driver keeps going the posted 55 mph.', false, '⚖️ Illinois law (625 ILCS 5/11-601): even at or under the speed limit, you must slow down when weather or road conditions call for it. In fog, slow down and use low beams.', ['safe-driving', 2]],
+    ['expressway.jpg', 'After sleeping only 3 hours, a 30-year-old driver keeps driving on a long trip, yawning and blinking, without stopping to rest.', 'unsafe', 'Drowsy driving can make you slow to react, even if you don’t fall asleep. Be rested, and stop often on long trips. (No Illinois law names drowsy driving, but it is dangerous.)', ['safe-driving', 1]],
+    ['expressway.jpg', 'On the expressway, a driver rides for several miles right beside a semi truck, in its blind spot, at the speed limit.', 'unsafe', 'Trucks have big blind spots called No-Zones. Don’t stay beside a truck: pass it or drop back so the driver can see you in the mirrors.', ['sharing-the-road', 7]],
+    ['residential-neighborhood.jpg', 'A driver lets an 11-year-old cousin ride in the front seat, wearing a seat belt, in a car with front air bags.', 'unsafe', 'Children 12 and younger should ride in the back seat, away from the air bags. (Children under 8 must use a child safety seat by law.)', ['parking-safety-laws', 6]]];
   var BETS = [10, 25, 50];
   function tItem(it) {      // { pic, text, legal, rule, lesson }
-    if (it.x != null) { var e = TEXTRA[it.x]; return { pic: V + e[0], text: e[1], legal: e[2], rule: e[3], lesson: e[4] }; }
+    if (it.x != null) { var e = TEXTRA[it.x], cat = e[2] === true ? 'safe' : e[2] === false ? 'illegal' : e[2]; return { pic: V + e[0], text: e[1], legal: cat === 'safe', cat: cat, rule: e[3], lesson: e[4] }; }
     var M = (window.DRILLS3 && window.DRILLS3.moments || [])[it.m]; if (!M) return { pic: '', text: '', legal: true, rule: '' };
-    return { pic: V + (TPIC[M[0]] || 'city-day.jpg'), text: (it.bad ? M[2] : M[1]).replace(/\bJordan\b/g, function (w, at) { return at ? 'the driver' : 'The driver'; }), legal: !it.bad, rule: M[3], lesson: M[7] };
+    return { cat: it.bad ? 'illegal' : 'safe', pic: V + (TPIC[M[0]] || 'city-day.jpg'), text: (it.bad ? M[2] : M[1]).replace(/\bJordan\b/g, function (w, at) { return at ? 'the driver' : 'The driver'; }), legal: !it.bad, rule: M[3], lesson: M[7] };
   }
   GAMES.ticket = { title: 'Ticket or No Ticket?', icon: '🎫', rounds: 10, secs: 30, start: 100,
-    blurb: 'A driver does something. Legal, or a ticket? Bet your team’s points.',
-    how: ['The board shows what a driver does. Everyone votes ✅ Legal or 🎫 Ticket, and picks a bet: 10, 25 or 50 points.', 'Your team’s answer is what most of the team picked, and its bet is the bet most of the team picked.', 'Right: win the bet. Wrong: lose it. Every team starts with 100 points. Some legal ones are surprises!'],
+    blurb: 'A driver does something. Legal and safe, not legal, or legal but unsafe? Bet your team’s points.',
+    how: ['The board shows what a driver does. Everyone votes ✅ Legal and safe, 🎫 Not legal, or ⚠️ Legal but unsafe, and picks a bet: 10, 25 or 50 points.', 'If it breaks a law, it’s 🎫 Not legal, even if it’s also unsafe. ⚠️ Legal but unsafe means no law forbids it, but it’s still risky.', 'Your team’s answer is the one most of the team picked (a tie means no bet), and its bet is the bet most of the team picked.', 'Right: win the bet. Wrong: lose it. Every team starts with 100 points. Some are surprises!'],
     deck: function (n) { var M = (window.DRILLS3 && window.DRILLS3.moments) || [], a = M.map(function (x, k) { return { m: k, bad: Math.random() < 0.5 }; }).filter(function (it) { return !/not a ticket/.test(M[it.m][3]); })      /* safety tips are not tickets (audit 2026-12-10) */.concat(TEXTRA.map(function (x, k) { return { x: k }; }));
-      var d = shuffle(a).slice(0, n), legal = d.filter(function (it) { return tItem(it).legal; }).length;      // keep it close to half and half
-      if (legal < n / 3 || legal > n * 2 / 3) return GAMES.ticket.deck(n); return d; },
+      var d = shuffle(a).slice(0, n), legal = d.filter(function (it) { return tItem(it).legal; }).length, uns = d.filter(function (it) { return tItem(it).cat === 'unsafe'; }).length;      // a good mix of all three
+      if (legal < n / 4 || legal > n / 2 || (n >= 6 && !uns)) return GAMES.ticket.deck(n); return d; },
     ask: function (it) { var t = tItem(it); return { pic: t.pic, text: t.text }; },
-    right: function (it, v) { return v && (v.a === 'legal') === tItem(it).legal ? 1 : 0; },
-    score: function (it, G, st) { var legal = tItem(it).legal, pts = [], note = [];
+    right: function (it, v) { return v && v.a === tItem(it).cat ? 1 : 0; },
+    score: function (it, G, st) { var cat = tItem(it).cat, pts = [], note = [];
       st.forEach(function (s, t) { if (!s.n) { pts.push(0); return; }
-        var L = s.legal, T = s.n - s.legal; if (L === T) { pts.push(0); note.push(teamChip(t) + ' split vote: no bet'); return; }
-        var said = L > T, bet = s.bet; var p = said === legal ? bet : -Math.min(bet, G.score[t]); pts.push(p);
-        note.push(teamChip(t) + ' said ' + (said ? '✅' : '🎫') + ' and bet ' + bet + ': ' + (p >= 0 ? '+' : '') + p); });
+        if (!s.enough) { pts.push(0); note.push(teamChip(t) + ' not enough votes: no bet'); return; }      // fewer than half the team voted
+        var av = s.av || {}, top = TORDER.slice().sort(function (a, b) { return (av[b] || 0) - (av[a] || 0); }); if ((av[top[0]] || 0) === (av[top[1]] || 0)) { pts.push(0); note.push(teamChip(t) + ' tie vote: no bet'); return; }
+        var said = top[0], bet = s.bet; var p = said === cat ? bet : -Math.min(bet, G.score[t]); pts.push(p);
+        note.push(teamChip(t) + ' said ' + TCAT[said].split(' ')[0] + ' and bet ' + bet + ': ' + (p >= 0 ? '+' : '') + p); });
       return { pts: pts, note: note.join(' · ') }; },
-    reveal: function (it) { var t = tItem(it); return { ans: t.legal ? '✅ Legal' : '🎫 Ticket!', rule: t.rule, lesson: t.lesson }; },
+    reveal: function (it) { var t = tItem(it); return { ans: TCAT[t.cat], rule: t.rule, lesson: t.lesson }; },
     board: function (it, el) { var q = GAMES.ticket.ask(it);
-      el.innerHTML = '<div class="cgpic"><img src="' + q.pic + '" alt=""></div><div class="cgq">' + esc(q.text) + '</div><p class="cgbig">📱 ✅ Legal or 🎫 Ticket? Then bet 10, 25 or 50.</p>'; },
+      el.innerHTML = '<div class="cgpic"><img src="' + q.pic + '" alt=""></div><div class="cgq">' + esc(q.text) + '</div><p class="cgbig">📱 ✅ Legal and safe, 🎫 Not legal, or ⚠️ Legal but unsafe? Then bet 10, 25 or 50.</p>'; },
     showBoard: function (it, el) { var t = tItem(it);
-      el.innerHTML = '<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center"><div class="cgpic"><img src="' + (t.legal ? t.pic : OWN + 'sample-traffic-citation.png') + '" alt="" style="object-fit:contain;background:#fff"></div><div>' +
-        '<div class="cgstamp ' + (t.legal ? 'ok' : 'no') + '">' + (t.legal ? '✅ LEGAL' : '🎫 TICKET') + '</div><div class="cgq" style="font-size:20px">' + esc(t.text) + '</div></div></div>'; },
+      el.innerHTML = '<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center"><div class="cgpic"><img src="' + (t.cat !== 'illegal' ? t.pic : OWN + 'sample-traffic-citation.png') + '" alt="" style="object-fit:contain;background:#fff"></div><div>' +
+        '<div class="cgstamp ' + (t.cat === 'safe' ? 'ok' : t.cat === 'unsafe' ? 'warn' : 'no') + '">' + { safe: '✅ LEGAL AND SAFE', illegal: '🎫 NOT LEGAL', unsafe: '⚠️ LEGAL BUT UNSAFE' }[t.cat] + '</div><div class="cgq" style="font-size:20px">' + esc(t.text) + '</div></div></div>'; },
     pad: function (q, el, send, mine) {
       var a = mine && mine.a, bet = (mine && mine.bet) || 25;
       function draw() {
-        el.innerHTML = '<div class="cgpic" style="max-height:200px"><img src="' + q.pic + '" alt="" style="max-height:200px"></div><p><b>' + esc(q.text) + '</b></p><div class="cgseg cgpad"><button data-a="legal"' + (a === 'legal' ? ' class="on"' : '') + '>✅ Legal</button><button data-a="ticket"' + (a === 'ticket' ? ' class="on"' : '') + '>🎫 Ticket</button></div>' +
+        el.innerHTML = '<div class="cgpic" style="max-height:200px"><img src="' + q.pic + '" alt="" style="max-height:200px"></div><p><b>' + esc(q.text) + '</b></p><div class="cgpad">' + TORDER.map(function (k) { return '<button data-a="' + k + '"' + (a === k ? ' class="on"' : '') + '>' + TCAT[k] + '</button>'; }).join('') + '</div>' +
           '<div class="cgrow" style="margin-top:10px"><h4>💰 Bet</h4><div class="cgseg cgpad">' + BETS.map(function (b) { return '<button data-bet="' + b + '"' + (bet === b ? ' class="on"' : '') + '>' + b + '</button>'; }).join('') + '</div></div>';
         [].forEach.call(el.querySelectorAll('[data-a]'), function (x) { x.onclick = function () { a = x.getAttribute('data-a'); draw(); send({ a: a, bet: bet }); }; });
         [].forEach.call(el.querySelectorAll('[data-bet]'), function (x) { x.onclick = function () { bet = +x.getAttribute('data-bet'); draw(); if (a) send({ a: a, bet: bet }); }; });
@@ -354,6 +364,12 @@
       draw();
     } };
 
+  // 🎯 Confidence (Colleen, 2026-12-10): after every 3rd round and on safety rounds (never twice in one round), students may say how
+  // sure they are BEFORE the answer shows. Locking in stops changes. Optional, no points, anonymous, gone when the game closes.
+  var CRIT = /school bus|train|railroad|ambulance|emergency|fire truck|police|pedestrian|person walking|people walking|children|kids|wrong way|wrong-way|skid|blowout|ice|icy|drunk|alcohol|DUI|crash|flagger|worker/i;
+  function cfRound(G, it) { if (!G.conf) return false; if ((G.i + 1) % 3 === 0) return true; var t = ''; try { t = qText(G.gid, it) + ' ' + (GAMES[G.gid].ask(it).text || ''); } catch (e) {} return CRIT.test(t); }
+  var CONF = [[1, '💪 I’m sure'], [2, '🤔 I think I’m right'], [3, '🎲 I’m guessing']];
+  function teamMult(s, elig) { s.elig = elig; s.need = Math.ceil(elig / 2); s.den = Math.max(s.n, s.need); s.mult = s.den ? s.sum / s.den : 0; s.enough = s.n > 0 && s.n >= s.need; return s; }
   var ORDER = ['rush', 'pit', 'weather', 'lights', 'ticket'];
 
   // =====================================================================================================
@@ -373,7 +389,7 @@
     if (gid === 'pit') return GAMES.pit.ask(it).ch[+v] || '';
     if (gid === 'rush') return v.o ? String(v.o).split('').map(function (x) { return x === 'P' ? 'the person walking' : 'Car ' + x; }).join(', then ') : '';
     if (gid === 'lights') return v.c ? callName(v.c) : '';
-    if (gid === 'ticket') return v.a ? (v.a === 'legal' ? '✅ Legal' : '🎫 Ticket') : '';
+    if (gid === 'ticket') return v.a ? (TCAT[v.a] || '') : '';
     if (gid === 'weather') { var miss = WX[it.w][3].filter(function (x) { return x[1].indexOf(v[x[0]]) < 0; })[0]; if (!miss) return '';
       var c = CTL.filter(function (x) { return x[0] === miss[0]; })[0], o = c && c[2].filter(function (x) { return x[0] === v[miss[0]]; })[0]; return (c ? c[1] : miss[0]) + ': ' + (o ? o[1] : v[miss[0]]); }
     return '';
@@ -390,7 +406,7 @@
     if (!S.length) return '<div class="cgq">📊 Class results</div><p class="cgbig">No answers came in during this game.</p>';
     var N = 0, SUM = 0, MS = 0, MN = 0, part = [], team = G.score.map(function () { return [0, 0]; });
     var TM = [], ON = 0, MISS = 0;
-    S.forEach(function (r) { N += r.n; SUM += r.sum; MS += r.ms; MN += r.mn; TM = TM.concat(r.tm || []); if (r.on) { ON += r.on; MISS += Math.max(0, r.on - r.n); } if (r.on) part.push(Math.min(1, r.n / r.on)); r.team.forEach(function (x, t) { if (team[t]) { team[t][0] += x[0]; team[t][1] += x[1]; } }); });
+    S.forEach(function (r) { N += r.n; SUM += r.sum; MS += r.ms; MN += r.mn; TM = TM.concat(r.tm || []); if (r.on) { ON += r.on; MISS += Math.max(0, r.on - r.n); } if (r.on) part.push(Math.min(1, r.n / r.on)); r.team.forEach(function (x, t) { if (team[t]) { team[t][0] += x[0]; team[t][1] += x[1]; team[t][2] = (team[t][2] || 0) + ((r.el || [])[t] || 0); } }); });
     var avg = pc(SUM, N), pAvg = part.length ? Math.round(100 * part.reduce(function (a, b) { return a + b; }, 0) / part.length) : null;
     var half = Math.ceil(S.length / 2), h = [S.slice(0, half), S.slice(half)].map(function (a) { var n = 0, s2 = 0; a.forEach(function (r) { n += r.n; s2 += r.sum; }); return pc(s2, n); });
     var trend = S.length > 1 && h[1] != null ? h[0] + '% → ' + h[1] + '% ' + (h[1] > h[0] + 2 ? '↑' : h[1] < h[0] - 2 ? '↓' : '→') : '–';
@@ -403,11 +419,18 @@
       '<div class="cgbl">' + ALL.map(function (r) { return '<span>' + (G.gid === 'weather' ? (Math.floor(r.i / 2) + 1) + (G.deck[r.i].st === 'B' ? 'B' : 'A') : r.i + 1) + '</span>'; }).join('') + '</div>';
     var ranked = S.slice().sort(function (a, b) { return a.sum / a.n - b.sum / b.n; }), hard = ranked.slice(0, Math.min(3, ranked.length)), easy = ranked.length > 3 ? ranked[ranked.length - 1] : null;
     var row = function (r, em) { var w = topWrong(r); return '<button class="cghard" data-st="' + r.i + '"><div class="small mute">' + esc(roundName(G, r.i)) + ' · tap to show it on the board</div><div style="font-size:19px;font-weight:800;margin:4px 0">' + em + ' ' + pc(r.sum, r.n) + '% right: ' + esc(qText(G.gid, G.deck[r.i])) + '</div>' +
-      (w && em === '🔁' ? '<div>❌ Most common wrong answer: <b>' + esc(w.a) + '</b> (' + w.p + '% picked it)</div>' : '') + '<div>✅ ' + esc(r.res.ans) + ' <span class="small mute">(' + Math.round(r.sum) + ' of ' + r.n + ' right)</span></div>' + spread(r) + '</button>'; };
+      (w && em === '🔁' ? '<div>❌ Most common wrong answer: <b>' + esc(w.a) + '</b> (' + w.p + '% picked it)</div>' : '') + '<div>' + (/^✅/.test(r.res.ans) ? '' : '✅ ') + esc(r.res.ans) + ' <span class="small mute">(' + Math.round(r.sum) + ' of ' + r.n + ' right)</span></div>' + spread(r) + '</button>'; };
     out += '<h3 style="margin:16px 0 0">🔁 Reteach these</h3>' + hard.map(function (r) { return row(r, '🔁'); }).join('') + (easy ? '<h3 style="margin:16px 0 0">⭐ The class has this one</h3>' + row(easy, '⭐') : '');
+    var CF = S.filter(function (r) { return r.cfa; });
+    if (CF.length) { var K = { rh: 0, ru: 0, wh: 0, wu: 0 }, an = 0, cn = 0; CF.forEach(function (r) { an += r.n; cn += r.cfn; Object.keys(K).forEach(function (k) { K[k] += r.cfk[k]; }); });
+      var sw = CF.filter(function (r) { return r.cfk.wh; }).sort(function (a, b) { return b.cfk.wh - a.cfk.wh; }).slice(0, 3);
+      out += '<h3 style="margin:16px 0 0">🎯 How sure were they?</h3><p class="small mute" style="margin:4px 0">Asked on ' + CF.length + ' round' + (CF.length > 1 ? 's' : '') + '. ' + cn + ' of ' + an + ' answers came with a confidence tap (it was optional). Being unsure is not the same as not knowing.</p>' +
+        '<div class="cgst">' + tile(K.rh, '✅ right and sure') + tile(K.ru, '✅ right but unsure') + tile(K.wh, '⚠️ wrong but sure') + tile(K.wu, '❓ wrong and unsure') + '</div>' +
+        (sw.length ? '<h4 style="margin:12px 0 4px">⚠️ Sure but wrong: possible misconceptions to reteach</h4>' + sw.map(function (r) { var b = null, bn = 0; Object.keys(r.swL).forEach(function (k) { if (r.swL[k] > bn) { bn = r.swL[k]; b = k; } });
+          return '<button class="cghard" data-st="' + r.i + '"><div class="small mute">' + esc(roundName(G, r.i)) + ' · tap to show it on the board</div><div style="font-weight:800;margin:4px 0">' + r.cfk.wh + ' sure but wrong: ' + esc(qText(G.gid, G.deck[r.i])) + '</div>' + (b ? '<div>They were sure of: <b>' + esc(b) + '</b></div>' : '') + '<div>' + (/^✅/.test(r.res.ans) ? '' : '✅ ') + esc(r.res.ans) + '</div></button>'; }).join('') : ''); }
     var tOrder = G.score.map(function (x, t) { return t; }).sort(function (a, b) { return G.score[b] - G.score[a]; });
-    out += '<h3 style="margin:16px 0 6px">Teams</h3>' + tOrder.map(function (t) { return '<div class="cgteam" style="--c:' + TEAMS[t][1] + ';margin:6px 0"><b>' + TEAMS[t][2] + ' ' + TEAMS[t][0] + '</b><span>' + (team[t][1] ? pc(team[t][0], team[t][1]) + '% right' : 'no answers') + '</span><span class="pts">' + G.score[t] + (GAMES[G.gid].unit === 'mi' ? ' mi' : ' pts') + '</span></div>'; }).join('') +
-      '<p class="small mute" style="margin-top:12px">No names, and nothing is saved: these numbers disappear when you close the game.</p>';
+    out += '<h3 style="margin:16px 0 6px">Teams</h3>' + tOrder.map(function (t) { return '<div class="cgteam" style="--c:' + TEAMS[t][1] + ';margin:6px 0"><b>' + TEAMS[t][2] + ' ' + TEAMS[t][0] + '</b><span>' + (team[t][1] ? pc(team[t][0], team[t][1]) + '% right (' + Math.round(team[t][0]) + ' of ' + team[t][1] + ')' : 'no answers') + (team[t][2] ? ' · answered ' + Math.min(100, pc(team[t][1], team[t][2])) + '% of chances' : '') + '</span><span class="pts">' + G.score[t] + (GAMES[G.gid].unit === 'mi' ? ' mi' : ' pts') + '</span></div>'; }).join('') +
+      '<p class="small mute" style="margin-top:12px">“% right” is real accuracy (right answers out of answers given). “Answered” is participation. Team game points use a separate rule (right answers out of the larger of answers or half the team), so points and accuracy can differ. No names, and nothing is saved: these numbers disappear when you close the game.</p>';
     return out;
   }
   function statsShow(G, i) {      // one question, full screen on the projector
@@ -439,17 +462,18 @@
         '<div class="row"><label>Teams: <select id="cgnt">' + [2, 3, 4, 5, 6].map(function (n) { return '<option' + (n === 4 ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label>' +
         '<label>' + (b.getAttribute('data-g') === 'weather' ? 'Weather rounds' : 'Rounds') + ': <select id="cgnr">' + [4, 6, 8, 10, 12].concat([g.rounds]).filter(function (v, k, a) { return a.indexOf(v) === k; }).sort(function (x, y) { return x - y; }).map(function (n) { return '<option' + (n === g.rounds ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label>' +
         '<label>Seconds to answer: <select id="cgns">' + [10, 12, 20, 30, 40, 45, 60, 90].concat([g.secs]).filter(function (v, k, a) { return a.indexOf(v) === k; }).sort(function (x, y) { return x - y; }).map(function (n) { return '<option' + (n === g.secs ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label>' +
+        '<label title="After every third round and on safety rounds, students can say how sure they are before the answer is shown. Optional for students; no points."><input type="checkbox" id="cgcf" checked> 🎯 Ask how sure students are</label>' +
         '<span class="grow"></span><button class="btn main" id="cgmake">Open the game ➜</button></div><div id="cgerr" class="small"></div></div>';
-      box.querySelector('#cgmake').onclick = function () { this.disabled = true; make(main, b.getAttribute('data-g'), +box.querySelector('#cgnt').value, +box.querySelector('#cgnr').value, +box.querySelector('#cgns').value, box.querySelector('#cgerr'), this); };
+      box.querySelector('#cgmake').onclick = function () { this.disabled = true; make(main, b.getAttribute('data-g'), +box.querySelector('#cgnt').value, +box.querySelector('#cgnr').value, +box.querySelector('#cgns').value, box.querySelector('#cgerr'), this, box.querySelector('#cgcf').checked); };
       box.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }; });
   }
-  function make(main, gid, nt, nr, secs, err, btn) {
+  function make(main, gid, nt, nr, secs, err, btn, conf) {
     var k = hex(32), tries = 0;
     (function attempt() {
       var code = String(10000 + Math.floor(Math.random() * 90000));
       api(code, 'setup', { k: k }).then(function (j) {
-        if (j.ok) { var G = { gid: gid, code: code, k: k, made: now(), nt: nt, secs: secs, teamOf: {}, score: [], phase: 'lobby', i: -1, deck: GAMES[gid].deck(nr), ans: {} };
+        if (j.ok) { var G = { gid: gid, code: code, k: k, made: now(), nt: nt, secs: secs, teamOf: {}, score: [], phase: 'lobby', i: -1, deck: GAMES[gid].deck(nr), ans: {}, conf: conf !== false };
           for (var t = 0; t < nt; t++) G.score.push(GAMES[gid].start || 0); if (GAMES[gid].init) GAMES[gid].init(G); save(G); run(main, G); }
         else if (j.status === 409 && ++tries < 6) attempt();
         else { err.textContent = '⚠ Could not open a game room (' + (j.error || j.status) + '). Check the internet and try again.'; btn.disabled = false; }
@@ -470,7 +494,9 @@
       if (m.t === 'roster') { H.on = m.on || {}; (m.ids || []).forEach(assign); if (m.r != null && m.r === rkey() && m.ans) Object.keys(m.ans).forEach(function (id) { G.ans[id] = m.ans[id]; }); save(G); publish(); side(); }
       if (m.t === 'join') { H.on[m.id] = 1; if (assign(m.id)) { save(G); publish(); } side(); }
       if (m.t === 'left') { delete H.on[m.id]; side(); }
-      if (m.t === 'ans' && m.r === rkey() && G.phase === 'ask') { G.ans[m.id] = m.v; if (G.t0) (G.atm = G.atm || {})[m.id] = now() - G.t0; save(G); side(); }
+      if (m.t === 'ans' && m.r === rkey() && G.phase === 'ask') { G.lk = G.lk || {}; G.cf = G.cf || {};
+        if (m.v && m.v._lk) { G.lk[m.id] = 1; G.cf[m.id] = m.v._cf || 0; m.v = m.v._v; } else if (G.lk[m.id]) return;      // locked in: the answer can't change after the confidence prompt
+        G.ans[m.id] = m.v; if (G.t0) (G.atm = G.atm || {})[m.id] = now() - G.t0; save(G); side(); }
       if (m.t === 'over') { localStorage.removeItem(KEY); stage.innerHTML = '<p>This game was closed.</p><a class="btn main" href="#/class">New game</a>'; }
     }
     function assign(id) {
@@ -483,15 +509,19 @@
     function publish() {
       var it = G.deck[G.i];
       H.conn.send({ a: 'pub', s: { r: G.phase === 'lobby' || G.phase === 'end' ? G.code + '-' + G.phase : rkey(), g: G.gid, ph: G.phase, open: G.phase === 'ask', ends: G.ends || 0, secs: G.secs, n: G.i + 1, of: G.deck.length,
-        q: G.phase === 'ask' || G.phase === 'show' ? g.ask(it) : null, res: G.phase === 'show' ? G.res : null, nt: G.nt, teamOf: G.teamOf, score: G.score, unit: g.unit || 'pts' } });
+        q: G.phase === 'ask' || G.phase === 'show' ? g.ask(it) : null, res: G.phase === 'show' ? G.res : null, nt: G.nt, teamOf: G.teamOf, score: G.score, unit: g.unit || 'pts', cf: G.phase === 'ask' && G.cfRound ? 1 : 0 } });
     }
     function side() {
       var tb = main.querySelector('#cgteams'); if (!tb) return;
       var mem = G.score.map(function () { return []; }); Object.keys(G.teamOf).forEach(function (id) { mem[G.teamOf[id]].push(id); });
       var order = G.score.map(function (s, t) { return t; }); if (G.phase !== 'lobby') order.sort(function (a, b) { return G.score[b] - G.score[a]; });
       tb.innerHTML = order.map(function (t) { var on = mem[t].filter(function (id) { return H.on[id]; });
-        return '<div class="cgteam" style="--c:' + TEAMS[t][1] + '"><div><b>' + TEAMS[t][2] + ' ' + TEAMS[t][0] + '</b><div class="sub">' + on.length + ' playing</div>' +
+        var out = (G.out || [])[t] || 0, canFix = G.phase === 'show' || G.phase === 'wait';
+        return '<div class="cgteam" style="--c:' + TEAMS[t][1] + '"><div><b>' + TEAMS[t][2] + ' ' + TEAMS[t][0] + '</b><div class="sub">' + on.length + ' playing' + (out ? ' · 📵 ' + out + ' device' + (out > 1 ? 's' : '') + ' out' : '') + '</div>' +
+          (canFix ? '<div class="sub cgout" title="A device that is stuck or broken: leave it out of the team count from the next round">📵 <button data-out="' + t + '" data-d="-1" aria-label="One fewer device out">−</button> <button data-out="' + t + '" data-d="1" aria-label="One more device out">+</button></div>' : '') +
           (G.phase === 'ask' ? '<div class="cgdots">' + on.map(function (id) { return '<i' + (G.ans[id] !== undefined ? ' class="y"' : '') + '></i>'; }).join('') + '</div>' : '') + '</div><span class="pts">' + G.score[t] + (g.unit === 'mi' ? '<small style="font-size:13px"> mi</small>' : '') + '</span></div>'; }).join('');
+      [].forEach.call(tb.querySelectorAll('[data-out]'), function (b) { b.onclick = function () { var t = +b.getAttribute('data-out'); G.out = G.out || G.score.map(function () { return 0; });
+        var on = online().filter(function (id) { return G.teamOf[id] === t; }).length; G.out[t] = Math.max(0, Math.min(on, (G.out[t] || 0) + +b.getAttribute('data-d'))); save(G); side(); }; });
       var on = online(), done = on.filter(function (id) { return G.ans[id] !== undefined; }).length;
       main.querySelector('#cgcount').textContent = G.phase === 'ask' ? '✋ ' + done + ' of ' + on.length + ' answered' : '👥 ' + on.length + ' playing';
       if (G.phase === 'ask' && on.length && done >= on.length && !H.soon) { H.soon = setTimeout(function () { H.soon = null; if (G.phase === 'ask' && online().every(function (id) { return G.ans[id] !== undefined; })) reveal(); }, 1200); }
@@ -501,7 +531,8 @@
       var it = G.deck[G.i];
       if (G.phase === 'lobby') {
         stage.innerHTML = '<div style="text-align:center"><div class="cgq">Join the game!</div><p class="cgbig">On a Chromebook or phone, go to</p><div style="font-size:48px;font-weight:900">asl.cool/dmv</div><p class="cgbig">and tap <b>🙋 Join a class game</b>. The code is</p><div class="cgcode" style="font-size:90px">' + esc(G.code) + '</div>' +
-          '<h3>' + g.icon + ' How to play ' + esc(g.title) + '</h3><ol style="text-align:left;max-width:760px;margin:0 auto" class="cgbig">' + g.how.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol></div>';
+          '<h3>' + g.icon + ' How to play ' + esc(g.title) + '</h3><ol style="text-align:left;max-width:760px;margin:0 auto" class="cgbig">' + g.how.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' +
+          '<p style="max-width:760px;margin:10px auto 0">👥 <b>Everyone counts:</b> your team’s score is its right answers out of everyone who answered, or out of half the team, whichever is bigger. One player can’t carry the team alone, so everybody answer!</p></div>';
         ctl('<button class="btn main" id="cggo">▶ Start the game</button><button class="btn" id="cgmix">🔀 Mix the teams</button><button class="btn" id="cgend">✖ Close the game</button>');
         main.querySelector('#cggo').onclick = function () { G.i = 0; ask(); };
         main.querySelector('#cgmix').onclick = function () { var ids = shuffle(Object.keys(G.teamOf)); G.teamOf = {}; ids.forEach(function (id, k) { G.teamOf[id] = k % G.nt; }); save(G); publish(); side(); };
@@ -531,22 +562,28 @@
       var ce = main.querySelector('#cgend'); if (ce) ce.onclick = function () { if (G.phase !== 'end' && !confirm('Close this game for everyone?')) return; api(G.code, 'end', { k: G.k }).catch(function () {}); localStorage.removeItem(KEY); stopHost(); host(main); };
       side();
     }
+    // Team scoring (Colleen, 2026-12-10): who is ELIGIBLE is set when a round starts (online team members, minus devices the teacher
+    // marked as out between rounds), so leaving mid-round can't shrink the count. Team multiplier = right answers ÷ the larger of
+    // (answers, half the eligible team rounded UP). Real accuracy and participation are reported separately in Class results.
+    function freeze() { G.out = G.out || G.score.map(function () { return 0; }); G.elig = G.score.map(function () { return 0; });
+      online().forEach(function (id) { G.elig[G.teamOf[id]]++; }); G.elig = G.elig.map(function (n, t) { return Math.max(0, n - (G.out[t] || 0)); }); }
     function ask() {
       var it = G.deck[G.i];
-      var go = function () { G.phase = 'ask'; G.ans = {}; G.t0 = now(); G.atm = {}; G.ends = now() + G.secs * 1000; save(G); draw(); publish(); };
+      var go = function () { G.phase = 'ask'; G.ans = {}; G.t0 = now(); G.atm = {}; G.cf = {}; G.lk = {}; G.cfRound = cfRound(G, it); freeze(); G.ends = now() + G.secs * 1000; save(G); draw(); publish(); };
       if (g.between) { G.phase = 'wait'; ctl(''); g.between(it, stage, go); } else go();
     }
     function reveal() {
       if (G.phase !== 'ask') return;
-      var it = G.deck[G.i], st = G.score.map(function () { return { n: 0, sum: 0, share: 0, votes: 0, bank: 0, legal: 0, bets: {} }; }), ok = {};
+      var it = G.deck[G.i], st = G.score.map(function () { return { n: 0, sum: 0, share: 0, votes: 0, bank: 0, legal: 0, av: {}, bets: {} }; }), ok = {};
       G.ansList = [];
       Object.keys(G.ans).forEach(function (id) { var t = G.teamOf[id], v = G.ans[id]; if (t == null) return; var r = g.right(it, v); ok[id] = r; G.ansList.push(v);
-        var s = st[t]; s.n++; s.sum += r; if (v && v.d) s.votes++; if (v && v.b) s.bank++; if (v && v.a === 'legal') s.legal++; if (v && v.bet) s.bets[v.bet] = (s.bets[v.bet] || 0) + 1; });
-      st.forEach(function (s) { s.share = s.n ? s.sum / s.n : 0; var bb = 0; s.bet = BETS[0]; BETS.forEach(function (b) { if ((s.bets[b] || 0) > bb) { bb = s.bets[b]; s.bet = b; } }); });
+        var s = st[t]; s.n++; s.sum += r; if (v && v.d) s.votes++; if (v && v.b) s.bank++; if (v && v.a === 'legal') s.legal++; if (v && v.a) s.av[v.a] = (s.av[v.a] || 0) + 1; if (v && v.bet) s.bets[v.bet] = (s.bets[v.bet] || 0) + 1; });
+      st.forEach(function (s, t) { s.share = s.n ? s.sum / s.n : 0; teamMult(s, (G.elig || [])[t] || 0); var bb = 0; s.bet = BETS[0]; BETS.forEach(function (b) { if ((s.bets[b] || 0) > bb) { bb = s.bets[b]; s.bet = b; } }); });
       var sc = g.score(it, G, st, G.i + 1 >= G.deck.length);
       sc.pts.forEach(function (p, t) { G.score[t] = Math.max(0, G.score[t] + p); });
-      var rv = g.reveal(it), rs = { i: G.i, on: online().length, n: 0, sum: 0, ms: 0, mn: 0, team: G.score.map(function () { return [0, 0]; }), wrong: {}, pick: {}, good: {}, tm: [], res: { ans: rv.ans, rule: rv.rule || '', lesson: rv.lesson, page: rv.page } };
+      var rv = g.reveal(it), rs = { i: G.i, on: online().length, n: 0, sum: 0, ms: 0, mn: 0, team: G.score.map(function () { return [0, 0]; }), el: (G.elig || []).slice(), wrong: {}, pick: {}, good: {}, tm: [], cfa: !!G.cfRound, cfn: 0, cfk: { rh: 0, ru: 0, wh: 0, wu: 0 }, swL: {}, res: { ans: rv.ans, rule: rv.rule || '', lesson: rv.lesson, page: rv.page } };
       Object.keys(ok).forEach(function (id) { var t = G.teamOf[id], r = ok[id]; rs.n++; rs.sum += r; rs.team[t][0] += r; rs.team[t][1]++; if (G.atm && G.atm[id] != null) { rs.ms += G.atm[id]; rs.mn++; rs.tm.push(G.atm[id]); }
+        var c = (G.cf || {})[id]; if (G.cfRound && c) { rs.cfn++; var hi = c === 1; rs.cfk[(r >= 1 ? 'r' : 'w') + (hi ? 'h' : 'u')]++; if (r < 1 && hi) { var LL = ansLabel(G.gid, it, G.ans[id]); if (LL) rs.swL[LL] = (rs.swL[LL] || 0) + 1; } }
         var L = ansLabel(G.gid, it, G.ans[id]); if (L) { rs.pick[L] = (rs.pick[L] || 0) + 1; if (r >= 1) rs.good[L] = 1; } if (r < 1 && L) rs.wrong[L] = (rs.wrong[L] || 0) + 1; });
       G.stats = (G.stats || []).filter(function (x) { return x.i !== G.i; }).concat([rs]);      // 📊 Class results tally
       G.res = { ok: ok, ans: rv.ans, rule: rv.rule, lesson: rv.lesson, page: rv.page, pts: sc.pts, note: sc.note || '', card: sc.card, tl: sc.tl };
@@ -586,10 +623,16 @@
     P.conn = Conn(wsUrl(code, 'role=p&tok=' + tok), function (m) {
       if (m.t === 'me') { P.me = m.id; }
       if (m.t === 's') { render(m.s); }
-      if (m.t === 'got' && P.s && m.r === P.s.r) { P.mine = m.v; var g = main.querySelector('#cgsent'); if (g) g.textContent = '✓ Sent! You can change it until time is up.'; }
+      if (m.t === 'got' && P.s && m.r === P.s.r) { P.mine = m.v; if (m.v && m.v._lk && P.s.ph === 'ask') { lockedView(P.s); return; } var g = main.querySelector('#cgsent'); if (g) g.textContent = '✓ Sent! You can change it until time is up.'; }
       if (m.t === 'over') { body.innerHTML = '<p>The game is over. Thanks for playing! 🚗</p><a class="btn" href="#/">🏠 Course</a>'; main.querySelector('#cgban').textContent = '🏁 Game over'; }
     }, function (up) { var n = main.querySelector('#cgnet'); if (n) n.textContent = up ? '🟢 connected' : '🟠 reconnecting…'; });
     P.tick = setInterval(function () { var tm = main.querySelector('#cgtm'); if (!tm || !P || !P.s || P.s.ph !== 'ask') return; var left = Math.max(0, Math.ceil((P.ends - now()) / 1000)); tm.textContent = '⏱ ' + left; if (P.conn && Math.random() < 0.02) P.conn.send({ a: 'p' }); }, 250);
+    function lockedView(s) {
+      var c = P.mine && P.mine._cf;
+      body.innerHTML = '<div class="small mute">Round ' + s.n + ' of ' + s.of + '</div><div class="cgres">🔒 Locked in!</div><p style="text-align:center"><b>How sure are you?</b> <span class="small mute">(optional, no points)</span></p><div class="cgpad">' +
+        CONF.map(function (x) { return '<button data-cf="' + x[0] + '"' + (c === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div><p class="small mute" style="text-align:center">👀 The answer shows when time is up.</p>';
+      [].forEach.call(body.querySelectorAll('[data-cf]'), function (b) { b.onclick = function () { P.mine = { _v: P.mine._v, _cf: +b.getAttribute('data-cf'), _lk: 1 }; P.conn.send({ a: 'ans', r: s.r, v: P.mine }); lockedView(s); }; });
+    }
     function render(s) {
       var newRound = !P.s || s.r !== P.s.r || s.ph !== P.s.ph; P.s = s;
       if (s.ph === 'ask') P.ends = Math.min(now() + s.secs * 1000 + 2000, Math.max(now(), s.ends || 0));
@@ -599,7 +642,12 @@
       if (!newRound && s.ph === 'ask') return;      // the same question: keep what they have tapped
       if (s.ph === 'lobby') body.innerHTML = '<div class="cgres">' + (g ? g.icon + ' ' + esc(g.title) : '') + '</div><p style="text-align:center">You’re in! 👀 Look at the board. The game starts soon.</p>' + (g ? '<ol class="small">' + g.how.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' : '');
       else if (s.ph === 'ask' && g) { body.innerHTML = '<div class="small mute">' + (s.g === 'weather' ? '' : 'Round ' + s.n + ' of ' + s.of) + '</div><div id="cgpad"></div><div class="cgsent" id="cgsent"></div>';
-        g.pad(s.q, body.querySelector('#cgpad'), function (v) { P.conn.send({ a: 'ans', r: s.r, v: v }); var x = body.querySelector('#cgsent'); if (x) x.textContent = 'Sending…'; }, P.mine); }
+        var mine = P.mine && P.mine._lk ? P.mine._v : P.mine;
+        if (P.mine && P.mine._lk) lockedView(s); else {
+        g.pad(s.q, body.querySelector('#cgpad'), function (v) { P.conn.send({ a: 'ans', r: s.r, v: v }); var x = body.querySelector('#cgsent'); if (x) x.textContent = 'Sending…'; }, mine);
+        if (s.cf) { var lb = document.createElement('div'); lb.className = 'row'; lb.style.marginTop = '12px'; lb.innerHTML = '<button class="btn main" id="cglock">🔒 Lock in my answer</button><span class="small mute grow">Then you can say how sure you are (optional).</span>'; body.appendChild(lb);
+          body.querySelector('#cglock').onclick = function () { if (P.mine === undefined) { var x = body.querySelector('#cgsent'); if (x) x.textContent = 'Pick an answer first.'; return; }
+            var v = P.mine && P.mine._lk ? P.mine._v : P.mine; P.mine = { _v: v, _cf: 0, _lk: 1 }; P.conn.send({ a: 'ans', r: s.r, v: P.mine }); lockedView(s); }; } } }
       else if (s.ph === 'show' && s.res) { var ok = s.res.ok ? s.res.ok[P.me] : undefined;
         body.innerHTML = '<div class="cgres">' + (ok === undefined ? '⏰ You didn’t answer this one.' : ok >= 1 ? '✅ You got it!' : ok > 0 ? '🟡 ' + Math.round(ok * 100) + '% right' : '❌ Not this time') + '</div><div class="fb ' + (ok >= 1 ? 'ok' : 'no') + '"><b>' + esc(s.res.ans) + '</b>' + (s.res.rule ? '<div>' + esc(s.res.rule) + '</div>' : '') + ref(s.res.lesson, s.res.page) + '</div>' +
           (t != null ? '<p style="text-align:center;font-size:20px">' + (s.res.tl ? esc(s.res.tl[t]) : 'Your team: <b>' + (s.res.pts[t] >= 0 ? '+' : '') + s.res.pts[t] + (s.unit === 'mi' ? ' miles' : '') + '</b>') + '</p>' : '') + '<p class="small mute" style="text-align:center">👀 Look at the board.</p>'; }
@@ -609,5 +657,5 @@
     }
   }
   window.addEventListener('hashchange', function () { var h = location.hash; if (!/^#\/class/.test(h)) stopHost(); if (!/^#\/join/.test(h)) stopPlayer(); if (!/^#\/(class|join)/.test(h)) { var m = document.getElementById('main'); if (m) m.style.maxWidth = ''; } });
-  window.CLASSGAMES = { host: host, join: join, games: GAMES, _label: ansLabel, _stats: statsHtml, _sig: SIG, _pit: PIT, _wx: WX, _textra: TEXTRA };
+  window.CLASSGAMES = { host: host, join: join, games: GAMES, _label: ansLabel, _stats: statsHtml, _mult: teamMult, _sig: SIG, _pit: PIT, _wx: WX, _textra: TEXTRA };
 })();
