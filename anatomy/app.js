@@ -110,6 +110,7 @@
         { id: 'nameit', icon: '🟨', name: 'Name the yellow muscle', p: 'One muscle lights up: what is it?', n: 12, gen: function () { return ids('nameit:', FRONTISH.map(function (m) { return m.id; })); } },
         { id: 'does', icon: '⚙️', name: 'What does it do?', p: 'Muscle → its action', n: 12, gen: function () { return ids('does:', FRONTISH.map(function (m) { return m.id; })); } },
         { id: 'oi', icon: '📌', name: 'Origin and insertion', p: 'The 10 starred (*) muscles from your packet', n: 12, gen: function () { var o = []; OIM.forEach(function (m) { o.push('oi:' + m.id + ':o', 'oi:' + m.id + ':i', 'oiw:' + m.id); }); return o; } },
+        { id: 'anti', icon: '↔️', name: 'Opposite muscles', p: 'Which muscle works against it? (antagonists)', n: 10, gen: function () { return AN.muscles.filter(function (m) { return m.anti; }).map(function (m) { return 'anti:' + m.id; }); } },
         { id: 'teams', icon: '🤝', name: 'Teams and movements', p: 'Prime mover, antagonist, synergist, fixator, movement words, muscle jobs', n: 12, gen: function () { return ids('q:major:', range(AN.q.major.length)); } },
         { id: 'moves', icon: '🏃', name: 'Name the movement', p: 'Watch it move: flexion, abduction, dorsiflexion…', n: 12, gen: function () { var o = []; AN.moves.forEach(function (m, i) { o.push('mv:' + i); }); return o.concat(ids('mvn:', range(AN.moves.length)).slice(0, 6)); } },
         { id: 'match', icon: '🔗', name: 'Match it', p: 'Match words to meanings, like the class quiz', match: 'major' }
@@ -267,6 +268,18 @@
       return { id: id, type: 'mc', q: 'What is <b>' + mvy[0] + '</b>?',
         ch: [{ t: mvy[1], ok: true, why: '<b>' + cap(mvy[0]) + '</b>: ' + mvy[1] + '.' }].concat(mo3.map(function (k) {
           return { t: AN.moves[k][1], why: 'That is <b>' + AN.moves[k][0] + '</b>.' };
+        })) };
+    }
+    if (kind === 'anti') {
+      var ma = MUS[bits[1]];
+      var antiIds = AN.muscles.filter(function (x) { return ma.anti.indexOf(x.name) >= 0 || (ma.anti === 'hamstrings' && x.g === 'ham') || (ma.anti === 'quadriceps' && x.g === 'quad'); }).map(function (x) { return x.id; });
+      var helpers = AN.muscles.filter(function (x) { return x.id !== ma.id && ma.g && x.g === ma.g; });
+      var rest = shuffle(AN.muscles.filter(function (x) { return x.id !== ma.id && antiIds.indexOf(x.id) < 0 && !(ma.g && x.g === ma.g) && !x.deep; }));
+      var wrongs = shuffle(helpers).slice(0, 1).concat(rest).slice(0, 3);
+      var opp = ma.anti.indexOf(' and ') > 0 ? 'Their' : 'Its';
+      return { id: id, type: 'mc', q: 'Which works <b>against</b> (is the antagonist of) the <b>' + ma.name + '</b>?', sub: 'The ' + ma.name + ' ' + ma.does + '.',
+        ch: [{ t: ma.anti, ok: true, why: 'The ' + ma.name + ' ' + ma.does + '. The ' + ma.anti + ' do' + (/ and |hamstrings|quadriceps/.test(ma.anti) ? '' : 'es') + ' the opposite, so ' + (/ and |hamstrings|quadriceps/.test(ma.anti) ? 'they are' : 'it is') + ' the antagonist.' }].concat(wrongs.map(function (x) {
+          return { t: x.name, why: ma.g && x.g === ma.g ? 'The ' + x.name + ' <b>helps</b> the ' + ma.name + ' (' + x.does + '). A helper is a synergist, not an antagonist.' : '<b>' + cap(x.name) + '</b>: ' + x.does + '. That is not the opposite of what the ' + ma.name + ' does.' };
         })) };
     }
     if (kind === 'lab') {
@@ -487,7 +500,7 @@
     stopTalk();
     var nBank = Object.keys(store.bank).length;
     var h = '<div class="card hero"><h2>Muscles, made clear 💪</h2><p class="lead">Practice for Unit 4: naming muscles, the major muscles, muscle structure, the sarcomere and the sliding filament theory. Every wrong answer tells you why. Tap 🔊 to hear anything read aloud.</p>' +
-      '<div class="quick"><a class="qk" href="#s/name">🏷️ Start with naming muscles</a><a class="qk" href="#test">📝 Practice test</a><a class="qk" href="#sheet">📄 Decoder sheet</a><a class="qk" href="#x/body">🧍 Explore the body</a><a class="qk" href="#x/sarc">🎚️ Squeeze the sarcomere</a><a class="qk" href="#cards">🃏 Flashcards</a><a class="qk" href="#regions">🗺️ Body regions</a><a class="qk" href="#moves">🏃 Movements</a><a class="qk" href="#myo">📈 Myogram lab</a><a class="qk" href="#progress">📊 My progress</a></div></div>';
+      '<div class="quick"><a class="qk" href="#s/name">🏷️ Start with naming muscles</a><a class="qk" href="#test">📝 Practice test</a><a class="qk" href="#guide">📘 Study guide</a><a class="qk" href="#sheet">📄 Decoder sheet</a><a class="qk" href="#x/body">🧍 Explore the body</a><a class="qk" href="#x/sarc">🎚️ Squeeze the sarcomere</a><a class="qk" href="#cards">🃏 Flashcards</a><a class="qk" href="#regions">🗺️ Body regions</a><a class="qk" href="#moves">🏃 Movements</a><a class="qk" href="#myo">📈 Myogram lab</a><a class="qk" href="#progress">📊 My progress</a></div></div>';
     if (nBank) h += '<a class="review" href="#review"><span class="big">🔁</span><span><b>Review my mistakes</b>' + nBank + ' saved to practice again</span></a>';
     h += '<div class="sem">Unit 4 · Muscular System</div><div class="utiles">' + SECTIONS.map(function (s) {
       var bs = s.acts.map(function (a) { return best(s.id + ':' + a.id); }).filter(function (v) { return v !== undefined; });
@@ -582,6 +595,32 @@
     });
     h += '</div>';
     page(['#s/name', 'Naming muscles'], h);
+  }
+
+  function guide() {
+    stopTalk();
+    var h = '<div class="card guide"><div class="actions noprint" style="margin-top:0"><button class="btn primary" onclick="window.print()">🖨️ Print</button><a class="btn ghost" href="#sheet">📄 Word-part decoder sheet</a></div>' +
+      '<h2>Unit 4 Muscular System: study guide</h2><p class="lead">Everything on this site on one page. Read it, then practice what feels shaky.</p>';
+    SECTIONS.forEach(function (s) {
+      h += '<h3 class="gh" style="color:' + s.color + '">' + s.emoji + ' ' + s.num + '. ' + esc(s.name) + '</h3>';
+      if (s.id === 'name') h += '<ul>' + AN.clues.map(function (c) { return '<li><b>' + esc(c.name) + '</b> tells ' + esc(c.tell) + '. ' + AN.parts.filter(function (p) { return p[1] === c.id; }).slice(0, 5).map(function (p) { return '<i>' + esc(p[0]) + '</i> = ' + esc(p[2]); }).join('; ') + '</li>'; }).join('') + '</ul>';
+      (AN.notes[s.id] || []).forEach(function (n) { h += '<div class="gsub">' + esc(n.h) + '</div><ul>' + n.b.map(function (b) { return '<li>' + b + '</li>'; }).join('') + '</ul>'; });
+      if (s.id === 'major') {
+        h += '<div class="gsub">The muscles, by body region (★ = know the origin and insertion)</div>';
+        AN.regions.forEach(function (r) {
+          h += '<table class="sheet gtab"><tr><th colspan="3">' + r[2] + ' ' + esc(r[1]) + '</th></tr>' + r[3].map(function (id) {
+            var m = MUS[id];
+            return '<tr><td><b>' + esc(m.name) + '</b>' + (m.o ? ' ★' : '') + (m.deep ? ' <span class="small">(deep)</span>' : '') + '</td><td>' + esc(m.where) + '</td><td>' + esc(cap(m.does)) + '.' + (m.o ? '<div class="small">Origin: ' + esc(m.o) + ' · Insertion: ' + esc(m.i) + '</div>' : '') + (m.anti ? '<div class="small">Antagonist: ' + esc(m.anti) + '</div>' : '') + '</td></tr>';
+          }).join('') + '</table>';
+        });
+        h += '<div class="gsub">Movement words</div><table class="sheet gtab">' + AN.moves.map(function (m) { return '<tr><td><b>' + esc(m[0]) + '</b></td><td>' + esc(m[1]) + '</td></tr>'; }).join('') + '</table>';
+      }
+      if (AN.steps && s.id === 'slide') ['contract', 'cycle', 'relax'].forEach(function (k) { h += '<div class="gsub">' + esc(AN.steps[k].name) + '</div><ol>' + AN.steps[k].items.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>'; });
+      var voc = AN.vocab.filter(function (v) { return v[2] === s.id; });
+      if (voc.length) h += '<div class="gsub">Key words</div><table class="sheet gtab">' + voc.map(function (v) { return '<tr><td><b>' + esc(v[0]) + '</b></td><td>' + esc(v[1]) + '</td></tr>'; }).join('') + '</table>';
+    });
+    h += '</div>';
+    page(['#', 'Home'], h);
   }
 
   function allIds() {
@@ -801,6 +840,7 @@
     }
     if (p[0] === 'x') return explore(p[1]);
     if (p[0] === 'sheet') return sheet();
+    if (p[0] === 'guide') return guide();
     if (p[0] === 'cards') return cards(p[1]);
     if (p[0] === 'regions') return regionsPage();
     if (p[0] === 'reg') return regionPage(p[1]);
