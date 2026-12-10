@@ -456,4 +456,68 @@
     },
     count: function (u) { return Object.keys(CONF).filter(function (g) { return CONF[g].ev && !NOQ[g] && (!u || MI.graphUnit[g] === u); }).length * 4; }
   };
+
+  /* ================= Set the price: drag the price line on a competitive firm's cost curves ================= */
+  var PZ = { profit: 'an economic profit', zero: 'zero economic profit (a normal profit)', loss: 'a loss, but it keeps producing', shut: 'shut down' };
+  var SP = [
+    ['profit', 'Show a perfectly competitive firm earning an economic profit in the short run.'],
+    ['loss', 'Show a firm taking a loss in the short run that should still keep producing.'],
+    ['shut', 'Show a firm that should shut down in the short run.'],
+    ['zero', 'Show a perfectly competitive firm in long-run equilibrium.'],
+    ['zero', 'Show a firm earning a normal profit: zero economic profit.'],
+    ['loss', 'A bakery’s sales cover its flour and wages, but not all of its rent. Show where the market price could be.'],
+    ['shut', 'At the market price, a car wash can’t even pay for its workers and soap. Show where the price could be.'],
+    ['profit', 'New firms are about to rush into this market. Show a price that would attract them.'],
+    ['loss', 'Some firms will leave this market in the long run, but this firm stays open for now. Show the price.'],
+    ['zero', 'Firms have no reason to enter or leave this market. Show the price.'],
+    ['shut', 'This firm’s best choice is to make nothing and lose only its fixed cost. Show the price.'],
+    ['profit', 'At the best output, total revenue is greater than total cost. Show the price.'],
+    ['loss', 'Price is above average variable cost but below average total cost. Show it.'],
+    ['shut', 'Price is below the lowest point of average variable cost. Show it.']
+  ];
+  function zoneOf(P, k) { var lo = k.minAVC, z = k.minATC; return Math.abs(P - z) <= 0.15 ? 'zero' : P > z ? 'profit' : P >= lo + 0.08 ? 'loss' : P < lo - 0.04 ? 'shut' : 'edge'; }
+  function priceRender(el, it, done, opts) {
+    var test = opts && opts.test, k = firm({ P: 5, F: 10, m: 1 }, { price: true }), K = { minATC: k.minATC, minAVC: 2.4 };
+    var starts = [7.2, 4.6, 3.1, 1.6].filter(function (x) { return zoneOf(x, K) !== it.z; }), P = starts[Math.floor(Math.random() * starts.length)], locked = false, Pl;
+    el.innerHTML = '<div class="qtxt">' + esc(it.ev) + ' ' + MI.ui.sayBtn(it.ev) + '</div><p class="lead">Drag the white price line (P = MR = D) up or down, or use the buttons.</p><div class="gwrap mvg" style="touch-action:pan-x;cursor:grab"></div>' +
+      '<div class="mvbtn"><span><b>Price</b> <button class="chipbtn" data-p="0.5">▲ Up</button><button class="chipbtn" data-p="-0.5">▼ Down</button><button class="chipbtn" data-p="0.05">▲ a little</button><button class="chipbtn" data-p="-0.05">▼ a little</button></span><span class="small" id="pnow"></span></div>' +
+      '<div class="actions"><button class="btn primary" id="spchk">Check my graph</button></div><div class="fb"></div>';
+    var box = el.querySelector('.mvg');
+    function draw() {
+      var p = Plot({ w: 420, h: 340 }); Pl = p;
+      var MC = function (q) { return 6 - 2.4 * q + 0.3 * q * q; }, AVC = function (q) { return 6 - 1.2 * q + 0.1 * q * q; }, ATC = function (q) { return AVC(q) + 10 / q; };
+      p.axes('Price, cost', 'Output (q)'); p.fn(MC, 1, 10, C.mc, 'MC'); p.fn(ATC, 1.2, 10, C.atc, 'ATC', { labAt: 60 }); p.fn(AVC, 0.5, 10, C.avc, 'AVC', { labAt: 60, ly: 14 });
+      p.line(0, P, 9.8, P, '#ffffff', 'P = MR = D', { lx: -96, ly: -6, w: 4 });
+      box.innerHTML = svg(p.html(), p.W, p.H, 'Perfectly competitive firm');
+      el.querySelector('#pnow').textContent = 'Price now: ' + m2(P);
+    }
+    function setP(x) { if (locked) return; P = Math.max(0.6, Math.min(9.4, Math.round(x * 100) / 100)); draw(); }
+    el.querySelectorAll('[data-p]').forEach(function (b) { b.onclick = function () { setP(P + +b.dataset.p); }; });
+    var drag = null;
+    function py(e) { var r = box.querySelector('svg').getBoundingClientRect(), sy = (e.clientY - r.top) * Pl.H / r.height, y0 = Pl.Y(0), y1 = Pl.Y(10); return (sy - y0) * 10 / (y1 - y0); }
+    box.addEventListener('pointerdown', function (e) { if (locked) return; var y = py(e); if (Math.abs(y - P) > 0.9) return; drag = { y: y, P: P }; box.setPointerCapture(e.pointerId); box.style.cursor = 'grabbing'; e.preventDefault(); });
+    box.addEventListener('pointermove', function (e) { if (drag) setP(drag.P + py(e) - drag.y); });
+    function up() { drag = null; box.style.cursor = 'grab'; }
+    box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+    draw();
+    el.querySelector('#spchk').onclick = function () {
+      locked = true; this.remove(); el.querySelectorAll('[data-p]').forEach(function (b) { b.disabled = true; });
+      var zz = zoneOf(P, K), ok = zz === it.z, c = { t: 'Price ' + m2(P) + (zz === 'edge' ? ' (right at the shutdown point)' : ': ' + PZ[zz]), ok: ok, why: '' };
+      if (test) { done(ok, c); return; }
+      var rule = { profit: 'For a profit, the price must be ABOVE the lowest point of ATC (' + m2(K.minATC) + ').', zero: 'For zero economic profit, the price must equal the lowest point of ATC (' + m2(K.minATC) + '): P = MR = MC = min ATC.', loss: 'For a loss while still producing, the price must be BETWEEN the lowest point of AVC (' + m2(K.minAVC) + ') and the lowest point of ATC (' + m2(K.minATC) + '). The firm covers its variable costs and part of its fixed cost.', shut: 'To shut down, the price must be BELOW the lowest point of AVC (' + m2(K.minAVC) + '): the firm can’t cover even its variable costs, so making nothing loses less.' }[it.z];
+      var out = firm({ P: P, F: 10, m: 1 }, { price: true });
+      el.querySelector('.fb').innerHTML = '<div class="msg ' + (ok ? 'good' : 'bad') + '">' + (ok ? '✅ <b>Right!</b> ' : '❌ <b>Not quite.</b> At ' + m2(P) + ', this firm ' + (zz === 'edge' ? 'is right at the shutdown point, which is too close to call' : zz === 'shut' ? 'should shut down' : 'has ' + PZ[zz]) + '. ') + rule + ' ' + MI.ui.sayBtn(rule) + '</div><div class="small" style="margin-top:10px">📊 Your price, with the profit or loss box:</div><div class="gwrap small-g">' + out.svg + '</div><div class="small">' + esc(out.r.note.replace(/\s*Try [^.]*\./g, '')) + '</div><a class="small glink" href="#graph/pc-loss">🎛️ Play with this graph</a>';
+      done(ok, c);
+    };
+  }
+  MI.tryit.priceDrill = {
+    name: 'Set the price', icon: '🎚️', blurb: 'Drag the price line on a firm’s cost curves to show profit, loss, shut down, or the long run.',
+    make: function (u, n) {
+      if (u && u !== 3) return [];
+      var list = SP.slice().sort(function () { return Math.random() - 0.5; }), out = [];
+      for (var i = 0; i < n; i++) { var x = list[i % list.length]; out.push({ u: 3, render: priceRender, z: x[0], ev: x[1], q: esc(x[1]), ch: [{ t: { profit: 'A price above min ATC', zero: 'A price equal to min ATC', loss: 'A price between min AVC and min ATC', shut: 'A price below min AVC' }[x[0]], ok: true, why: '' }] }); }
+      return out;
+    },
+    count: function (u) { return !u || u === 3 ? SP.length : 0; }
+  };
 })();
