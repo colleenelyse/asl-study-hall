@@ -113,7 +113,7 @@
         { id: 'oi', icon: '📌', name: 'Origin and insertion', p: 'The 10 starred (*) muscles from your packet', n: 12, gen: function () { var o = []; OIM.forEach(function (m) { o.push('oi:' + m.id + ':o', 'oi:' + m.id + ':i', 'oiw:' + m.id); }); return o; } },
         { id: 'anti', icon: '↔️', name: 'Opposite muscles', p: 'Which muscle works against it? (antagonists)', n: 10, gen: function () { return AN.muscles.filter(function (m) { return m.anti; }).map(function (m) { return 'anti:' + m.id; }); } },
         { id: 'teams', icon: '🤝', name: 'Teams and movements', p: 'Prime mover, antagonist, synergist, fixator, movement words, muscle jobs', n: 12, gen: function () { return ids('q:major:', range(AN.q.major.length)); } },
-        { id: 'moves', icon: '🏃', name: 'Name the movement', p: 'Watch it move: flexion, abduction, dorsiflexion…', n: 12, gen: function () { var o = []; AN.moves.forEach(function (m, i) { o.push('mv:' + i); }); return o.concat(ids('mvn:', range(AN.moves.length)).slice(0, 6)); } },
+        { id: 'moves', icon: '🏃', name: 'Name the movement', p: 'Watch it move: flexion, abduction, dorsiflexion…', n: 12, gen: function () { var o = []; AN.moves.forEach(function (m, i) { o.push('mv:' + i); }); return o.concat(shuffle(ids('mvn:', range(AN.moves.length))).slice(0, 6)); } },
         { id: 'match', icon: '🔗', name: 'Match it', p: 'Match words to meanings, like the class quiz', match: 'major' }
       ],
       links: [['#regions', '🗺️', 'Muscles by body region', 'Study one group at a time, the way the slides do'], ['#moves', '🏃', 'See every movement', 'Moving pictures of all 14 movement words'], ['#x/body', '🧍', 'Explore the body', 'Tap any muscle to see its name and job'], ['#cards/muscles', '🃏', 'Muscle flashcards', 'Name ↔ where it is and what it does'], ['#cards/oi', '🃏', 'Origin and insertion flashcards', 'The 10 starred muscles']] },
@@ -180,7 +180,7 @@
     names.forEach(function (n) { alts(n).forEach(function (a) { KNOWN[a] = 1; }); });
     return KNOWN;
   }
-  function norm(t) { return String(t).toLowerCase().replace(/disk/g, 'disc').replace(/[^a-z]/g, ''); }
+  function norm(t) { var n = String(t).toLowerCase().replace(/disk/g, 'disc').replace(/fibre/g, 'fiber').replace(/[^a-z]/g, ''); var m = n.replace(/^the/, '').replace(/muscle$/, ''); return m.length >= 3 ? m : n; }
   function alts(name) {
     var out = [name], m = /^(.*?)\s*\(([^)]*)\)\s*(.*)$/.exec(name);
     if (m) { var a = m[1], b = m[2], c = m[3]; out.push((a + ' ' + c).trim(), (b + ' ' + c).trim()); if (!c) { out.push(a); if (b.length > 1) out.push(b); } }
@@ -191,6 +191,7 @@
     var d = [], i, j; for (i = 0; i <= a.length; i++) { d[i] = [i]; }
     for (j = 1; j <= b.length; j++) d[0][j] = j;
     for (i = 1; i <= a.length; i++) for (j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    for (i = 2; i <= a.length; i++) for (j = 2; j <= b.length; j++) if (a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
     return d[a.length][b.length];
   }
   function checkTyped(typed, name) {
@@ -198,6 +199,8 @@
     var as = alts(name);
     if (as.indexOf(t) >= 0) return 'exact';
     if (known()[t]) return 'wrong';
+    var dA = Math.min.apply(null, as.map(function (a) { return lev(t, a); }));
+    if (Object.keys(known()).some(function (k) { return as.indexOf(k) < 0 && lev(t, k) <= dA; })) return 'wrong';
     for (var i = 0; i < as.length; i++) if (as[i].length >= 6 && lev(t, as[i]) <= Math.max(1, Math.floor(as[i].length / 6))) return 'close';
     return 'wrong';
   }
@@ -352,7 +355,7 @@
 
   function renderItem() {
     stopTalk();
-    var it = makeItem(R.list[R.i]); R.item = it; R.tries = 0; R.done = false;
+    var it = makeItem(R.list[R.i]); R.item = it; R.tries = 0; R.done = false; R.wrongTaps = {};
     var pct = Math.round(R.i / R.list.length * 100);
     var h = '<div class="card"><div class="qtop"><span>' + esc(R.title) + '</span><span>' + (R.i + 1) + ' of ' + R.list.length + '</span></div><div class="bar"><i style="width:' + pct + '%"></i></div>';
     if (it.type === 'mc') {
@@ -461,7 +464,7 @@
   function answerType(val) {
     if (R.done) return;
     var it = R.item, res = val === null ? 'giveup' : checkTyped(val, it.name), show = plainName(it.name);
-    if (res === 'empty') { feedback(false, 'Type your answer first, or tap "' + (R.strict ? 'Skip' : 'Show me') + '."'); return; }
+    if (res === 'empty') { var fbE = document.getElementById('fb'); if (!fbE.querySelector('.emptynote')) fbE.insertAdjacentHTML('beforeend', '<div class="small emptynote">Type your answer first, or tap "' + (R.strict ? 'Skip' : 'Show me') + '."</div>'); return; }
     if (R.strict) return strictAnswer(res === 'exact' || res === 'close', val === null ? '(skipped)' : val, null);
     R.tries++;
     function lock() { document.getElementById('tin').disabled = true; app.querySelectorAll('#tform button, #idk').forEach(function (b) { b.disabled = true; }); }
@@ -479,7 +482,7 @@
     if (R.done) return;
     var it = R.item, d = document.getElementById('tapd');
     d.querySelectorAll('.wrong').forEach(function (g) { g.classList.remove('wrong'); });
-    var nameOf = function (x) { var e = it.partsOf === 'body' ? (MUS[x] ? [MUS[x].name, ''] : null) : AN.art.parts[it.partsOf][x]; return e ? e : [x, '']; };
+    var nameOf = function (x) { var e = AN.art.parts[it.partsOf][x]; return e ? e : [x, '']; };
     if (R.strict) { hlParts(d, p, 'picked'); return strictAnswer(p === it.target, 'you tapped the ' + nameOf(p)[0], null); }
     if (p === it.target) {
       R.tries++;
@@ -488,6 +491,7 @@
       finishItem(R.tries === 1);
       return;
     }
+    if (R.wrongTaps[p]) return; R.wrongTaps[p] = 1;
     R.tries++;
     hlParts(d, p, 'wrong');
     var w = nameOf(p);
@@ -743,6 +747,7 @@
     return out;
   }
   function exam() {
+    stopTalk();
     page(['#', 'Home'], '<div class="card"><h2>⏱️ Test conditions</h2><p class="lead">Practice like it is the real test.</p><ul><li><b>20 questions</b> from the whole unit.</li><li><b>One try</b> per question, no hints.</li><li>You will <b>not</b> see if you are right until the end.</li><li>At the end, every miss shows your answer, the right answer and why.</li></ul><p class="small">🔊 Read-aloud still works.</p><div class="actions"><button class="btn primary" id="go">Start the test</button><a class="btn ghost" href="#test">Use the regular practice test instead</a></div></div>');
     document.getElementById('go').onclick = function () { startRun(testList(), 'exam', 'Test conditions', ['#', 'Home'], true); R.again = exam; };
   }
@@ -876,7 +881,7 @@
       var list = [];
       ms.forEach(function (m) { if (!m.deep) list.push('find:' + m.id); list.push('does:' + m.id); if (m.o) list.push('oi:' + m.id + ':o', 'oi:' + m.id + ':i'); });
       startRun(shuffle(list).slice(0, 12), 'reg:' + rid, r[1], ['#reg/' + rid, r[1]]);
-      R.again = function () { regionPage(rid); };
+      R.again = function () { regionPage(rid); document.getElementById('go').click(); };
     };
   }
 
@@ -947,7 +952,14 @@
     };
   }
 
+  var bankCleaned = false;
+  function cleanBank() {
+    if (bankCleaned) return; bankCleaned = true; var ch = false;
+    Object.keys(store.bank).forEach(function (id) { var ok = false; try { ok = !!makeItem(id); } catch (e) {} if (!ok) { delete store.bank[id]; ch = true; } });
+    if (ch) save();
+  }
   function route() {
+    cleanBank();
     var h = location.hash.replace(/^#\/?/, '');
     var p = h.split('/');
     if (p[0] === 's') return secPage(p[1]);
@@ -971,5 +983,6 @@
     home();
   }
   window.addEventListener('hashchange', route);
+  document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href^="#"]'); if (a && a.getAttribute('href') === (location.hash || '#')) { e.preventDefault(); route(); } });
   route();
 })();

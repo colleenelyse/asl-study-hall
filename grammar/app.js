@@ -85,7 +85,7 @@
   }
 
   /* ---------- building questions ---------- */
-  var ROUND = { write: 6, wsub: 6, wapp: 6, mc: 12, sort: 12, tap: 12, clause: 8, stype: 12, gaps: 10 };
+  var ROUND = { wfix: 6, write: 6, wsub: 6, wapp: 6, mc: 12, sort: 12, tap: 12, clause: 8, stype: 12, gaps: 10 };
   function q(s, a, item) { return { skill: s, act: a, item: item }; }
   function actQuestions(s, a, n) { return shuffle(a.items).slice(0, n || ROUND[a.type] || 12).map(function (it) { return q(s, a, it); }); }
   function mixQuestions(skills, n) {
@@ -648,7 +648,29 @@
       lock(); done(false, v + '<div class="rightans">✅ Right answer: <b>' + esc(ex) + '</b></div>', ex, 'wrong');
     });
   }
-  var R = { wsub: renderWSub, wapp: renderWApp, write: renderWrite, proof: renderProof, order: renderOrder, mc: renderMC, sort: renderSort, stype: renderSType, tap: renderTap, clause: renderClause, gaps: renderGaps };
+  function renderWFix(Q, box, done, ctl) {      /* Skill 6: retype the sentence with the pronoun fixed (2026-12-09) */
+    var it = Q.item, W = wnorm(it[0]), R = wnorm(it[1]);
+    function words(x) { return x.replace(/[.!?]$/, '').split(' '); }
+    function region(a, b) { var i = 0, j = 0; while (i < a.length && i < b.length && a[i].toLowerCase() === b[i].toLowerCase()) i++; while (j < a.length - i && j < b.length - i && a[a.length - 1 - j].toLowerCase() === b[b.length - 1 - j].toLowerCase()) j++; return { s: i, ea: a.length - j, eb: b.length - j }; }
+    var ow = words(W), rw = words(R), want = region(ow, rw), bad = ow.slice(want.s, want.ea).join(' ');
+    var lock = writeUI(box, '<div class="wpair"><p>❌ ' + esc(it[0]) + '</p></div>' + sayBtn(it[0], 'Read it') +
+      '<div class="qq">This sentence has a pronoun mistake. Type the whole sentence again with the pronoun <b>fixed</b>. Change only the pronoun.</div>', null, function (u) {
+      var v = null, uw = words(u);
+      if (u.replace(/[.!?]$/, '').toLowerCase() === R.replace(/[.!?]$/, '').toLowerCase()) {
+        if (!/[.!?]$/.test(u)) v = 'Almost! End the sentence with a period.';
+        else if (u.charAt(0) !== u.charAt(0).toUpperCase()) v = 'Almost! Start with a capital letter.';
+        else { lock(); return done(true, '“' + esc(bad) + '” → “' + esc(rw.slice(want.s, want.eb).join(' ')) + '.” ' + it[2], u, 'ok'); }
+      } else {
+        var g = region(ow, uw);
+        if (g.s === ow.length && g.ea === ow.length && uw.length === ow.length) v = 'That’s the same sentence. Look at “' + esc(bad) + '”: does it match the word it stands for?';
+        else if (g.s < want.s || g.ea > want.ea) v = 'Change only the pronoun (“' + esc(bad) + '”). Keep every other word the same.';
+        else { var put = uw.slice(g.s, g.eb).join(' '); v = '“' + esc(put || '(nothing)') + '” still doesn’t fit. ' + it[2]; }
+      }
+      if (ctl.first) return ctl.retry(v);
+      lock(); done(false, v + '<div class="rightans">✅ Right answer: <b>' + esc(R) + '</b></div>', R, 'wrong');
+    });
+  }
+  var R = { wfix: renderWFix, wsub: renderWSub, wapp: renderWApp, write: renderWrite, proof: renderProof, order: renderOrder, mc: renderMC, sort: renderSort, stype: renderSType, tap: renderTap, clause: renderClause, gaps: renderGaps };
 
   function qLabel(Q) {
     var it = Q.item;
@@ -656,6 +678,7 @@
     if (Q.act.type === 'tap') return tapPlain(it[0]);
     if (Q.act.type === 'gaps') return it[0].replace(/\^/g, '');
     if (Q.act.type === 'order' || Q.act.type === 'proof') return it[0];
+    if (Q.act.type === 'wfix') return it[0];
     if (Q.act.type === 'write' || Q.act.type === 'wsub' || Q.act.type === 'wapp') return it[0] + ' + ' + it[1];
     if (Q.act.hl) return it[0].replace(/\[([^\]]+)\]/, '“$1”');
     if (Q.act.type === 'mc' && /^Which /.test(it[0])) return it[0] + ' (' + it[1] + ')';
@@ -667,7 +690,7 @@
   function simKey(act, item) {
     var aid = act.id, t = act.type;
     if (t === 'sort' || t === 'write') return item[t === 'write' ? 2 : 1];
-    if (t === 'wsub' || t === 'wapp') return null;
+    if (t === 'wsub' || t === 'wapp' || t === 'wfix') return null;
     if (t === 'stype') return typeOf(item[1], item[2]);
     if (t === 'gaps') return (item[0].match(/\^/g) || []).length;
     if (t === 'clause') { var ic = (item.match(/IC:/g) || []).length, dc = (item.match(/DC:/g) || []).length; return typeOf(ic, dc); }
@@ -740,6 +763,7 @@
     else if (aid === 'kind') t.unshift('kinds');
     else if (aid === 'write') t.unshift('semicomma', 'splice', 'tmeaning');
     else if (aid === 'wsub') t.unshift('dcfirst');
+    else if (aid === 'wfix') t.unshift(/\b(or|nor)\b/.test(item[0]) ? 'closer' : /^(Each|Every|A student)\b/.test(item[0]) ? 'eachone' : 'group');
     else if (aid === 'wapp') t.unshift('pairs');
     else if (aid === 'runon') { var RT = { splice: 'splice', fused: 'fused', frag: 'fragment', ok: /^(Because|When|If|Although|Since|After|While|Until)\b/.test(item[0]) ? 'fragment' : 'splice' }; t = [RT[item[5].kind]]; }
     else if (aid === 'type') t.unshift(/phrase|ONE clause|two verbs|compound subject/i.test(item[3]) ? 'phrase' : 'clausecount');
@@ -753,7 +777,7 @@
   }
   function trapHit(Q, pick) {      /* the trap this particular wrong answer fell into */
     var ts = trapsOf(Q.act, Q.item);
-    if (Q.act.id === 'wsub' || Q.act.id === 'wapp') return ts[0] || null;
+    if (Q.act.id === 'wsub' || Q.act.id === 'wapp' || Q.act.id === 'wfix') return ts[0] || null;
     if (Q.act.id === 'write') return { splice: 'splice', fused: 'splice', meaning: 'tmeaning', comma: 'semicomma', 'case': 'semicomma' }[pick] || null;
     if (Q.act.id === 'runon') { var PT = { 'Comma splice': 'splice', 'Fused sentence': 'fused', 'Fragment': 'fragment' }; return Q.item[5].kind === 'ok' ? (PT[pick] || ts[0]) : ts[0]; }
     if (Q.act.type === 'mc' && pick) {
@@ -1134,7 +1158,7 @@
     apart: ['sg-break-it-apart', 'Break it apart', 'Split a long sentence into its parts (clauses), like splitting a word into prefix, root, and suffix.'],
     rule: ['sg-trust-the-rule', 'Trust the rule', 'Use the rule you learned, even if another answer “sounds” fine.']
   };
-  var STRATFOR = { 'sent:wsub': ['rule', 'apart'], 'appo:wapp': ['rule'], 'trans:write': ['rule', 'meaning'], 'trans:pick': ['both', 'meaning'], 'trans:types': ['meaning', 'clues'], 'trans:punct': ['rule', 'apart'], 'pron:find': ['clues', 'subject'], 'pron:agree': ['subject', 'slow'], 'pron:fix': ['subject', 'rule'], 'pron:read': ['clues', 'slow'],
+  var STRATFOR = { 'pron:wfix': ['subject', 'slow'], 'sent:wsub': ['rule', 'apart'], 'appo:wapp': ['rule'], 'trans:write': ['rule', 'meaning'], 'trans:pick': ['both', 'meaning'], 'trans:types': ['meaning', 'clues'], 'trans:punct': ['rule', 'apart'], 'pron:find': ['clues', 'subject'], 'pron:agree': ['subject', 'slow'], 'pron:fix': ['subject', 'rule'], 'pron:read': ['clues', 'slow'],
     'sent:clauses': ['verb', 'clues'], 'sent:type': ['apart', 'verb'], 'sent:conj': ['clues', 'apart'], 'sent:comma': ['rule', 'apart'], 'sent:combine': ['meaning', 'both'], 'sent:runon': ['verb', 'apart'], 'sent:kind': ['rule', 'clues'],
     'appo:appfind': ['clues', 'meaning'], 'appo:appnoun': ['clues', 'subject'], 'appo:ess': ['meaning', 'rule'], 'appo:commas': ['aloud', 'rule'], 'appo:dashes': ['aloud', 'rule'],
     'pos:pos': ['meaning', 'elim'], 'punc:punc': ['aloud', 'clues'], 'mixups:mix': ['both', 'rule'], 'more:more': ['subject', 'slow'], 'rw:rw': ['clues', 'elim'], 'fig:fig': ['clues', 'elim'], 'rw:build': ['clues', 'apart'], 'proof:proof': ['slow', 'aloud'] };

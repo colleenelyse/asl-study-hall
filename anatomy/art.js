@@ -245,7 +245,7 @@
     // tropomyosin: covered on left half, pulled aside on right half
     s += hot('tropo', '<path d="M20,84 C120,72 220,96 320,84" stroke="#a685f2" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M320,84 C360,48 520,50 620,46" stroke="#a685f2" stroke-width="9" fill="none" stroke-linecap="round"/>');
     s += hot('troponin', '<ellipse cx="170" cy="82" rx="16" ry="12" fill="#3ecf8e"/><ellipse cx="460" cy="50" rx="16" ry="12" fill="#3ecf8e"/>');
-    s += hot('ca', '<circle cx="474" cy="38" r="7" fill="#fff" stroke="#4ab0f5" stroke-width="3"/><text x="486" y="43" fill="#fff" font-size="13" font-weight="800">Ca²⁺</text>');
+    s += hot('ca', '<circle cx="474" cy="38" r="7" fill="#fff" stroke="#4ab0f5" stroke-width="3"/>' + (opts.labels !== false ? '<text x="486" y="43" fill="#fff" font-size="13" font-weight="800">Ca²⁺</text>' : '') + '');
     // myosin
     s += hot('myosin', '<rect x="60" y="210" width="540" height="30" rx="14" fill="#f2668b"/>');
     var heads = '';
@@ -254,7 +254,7 @@
     // right heads: attached to actin
     [400, 520].forEach(function (x) { heads += '<path d="M' + x + ',210 L' + (x - 22) + ',128" stroke="#f2668b" stroke-width="9" stroke-linecap="round"/><ellipse cx="' + (x - 24) + '" cy="116" rx="16" ry="11" fill="#ff8fa6"/>'; });
     s += hot('head', heads);
-    s += hot('atp', '<rect x="80" y="122" width="44" height="22" rx="11" fill="#f5c537"/><text x="102" y="138" fill="#2a1f00" font-size="13" font-weight="900" text-anchor="middle">ATP</text>');
+    s += hot('atp', '<rect x="80" y="122" width="44" height="22" rx="11" fill="#f5c537"/>' + (opts.labels !== false ? '<text x="102" y="138" fill="#2a1f00" font-size="13" font-weight="900" text-anchor="middle">ATP</text>' : '') + '');
     if (opts.labels !== false) {
       var L = function (x, y, t, c) { return '<text x="' + x + '" y="' + y + '" fill="' + (c || '#eef0fa') + '" font-size="14" font-weight="800" text-anchor="middle">' + t + '</text>'; };
       s += L(160, 20, 'At rest: tropomyosin covers actin', '#c9b4ff') + L(470, 20, 'Calcium on troponin: actin uncovered', '#b6f5d6') + L(320, 280, 'myosin with heads (crossbridges)', '#ffc3d0');
