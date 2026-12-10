@@ -273,6 +273,25 @@
   if (MI.tryit && MI.tryit.priceDrill) { MI.drill.price = MI.tryit.priceDrill; MI.drillOrder.splice(MI.drillOrder.indexOf('move') + 1, 0, 'price'); }
   if (MI.tryit && MI.tryit.pointDrill) { MI.drill.point = MI.tryit.pointDrill; MI.drillOrder.splice(MI.drillOrder.indexOf('price') + 1, 0, 'point'); }
   if (MI.tryit && MI.tryit.ppcDrill) { MI.drill.ppc = MI.tryit.ppcDrill; MI.drillOrder.splice(MI.drillOrder.indexOf('move'), 0, 'ppc'); }
+  /* drag skills: each drag question is tagged (it.dk) so My progress can show how each graph skill is going */
+  MI.dragSkills = [
+    { k: 'ppc-dot', name: 'Points on, inside, and outside the PPC', href: '#drill/ppc/1' },
+    { k: 'ppc-ends', name: 'Shifting the PPC', href: '#drill/ppc/1' },
+    { k: 'move', name: 'Shifting demand and supply', href: '#drill/move/2' },
+    { k: 'price', name: 'Profit, loss, and shutdown prices', href: '#drill/price/3' },
+    { k: 'point-mono', name: 'Monopoly: price, quantity, and regulation', href: '#drill/point/4' },
+    { k: 'point-mpsy', name: 'Hiring in the labor market', href: '#drill/point/5' },
+    { k: 'point-ext', name: 'Externalities: market vs. best for society', href: '#drill/point/6' }
+  ];
+  function dkOf(id, it) {
+    if (id === 'ppc') return it.kind === 'dot' ? 'ppc-dot' : 'ppc-ends';
+    if (id === 'point') return it.k === 'mono' ? 'point-mono' : it.k === 'mpsy' ? 'point-mpsy' : 'point-ext';
+    return id;
+  }
+  ['ppc', 'move', 'price', 'point'].forEach(function (id) {
+    var dd = MI.drill[id]; if (!dd) return; var mk = dd.make;
+    dd.make = function (u, n) { return mk.call(dd, u, n).map(function (it) { it.dk = dkOf(id, it); return it; }); };
+  });
   /* Graph workout: a mix of every drag-the-graph drill (shown when at least two of them fit) */
   var DRAG = ['ppc', 'move', 'price', 'point'].filter(function (id) { return MI.drill[id]; });
   function dragFor(u) { return DRAG.map(function (id) { return MI.drill[id]; }).filter(function (dd) { return dd.count(u); }); }
