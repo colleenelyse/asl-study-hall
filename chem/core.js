@@ -465,8 +465,18 @@
       h += '<div class="fb"></div><div class="actions left"><button class="btn showhow" data-how><span class="q">?</span> Show me how</button><button class="btn small" data-hint>Show Hint</button><button class="btn textbtn" data-show hidden>Show me the answer</button></div></div>';
       cur.innerHTML = h;
       var fb = cur.querySelector('.fb'), card = cur.querySelector('.step-card');
-      function bad(t) {
-        mistakes++; miss(); fb.className = 'fb show warn'; fb.innerHTML = (t || 'Not quite.') + ' <span class="howtip">Stuck? Press <b>? Show me how</b> below.</span>' + (s.type === 'num' && o.math && o.math.length ? mathLinks(o.math) : '');
+      /* audit 9: say what was picked first, then why; the student still tries again */
+      function pickedHtml(h) {
+        var d = document.createElement('div'); d.innerHTML = h;
+        if (d.querySelector('svg,img,canvas,.art')) return '';
+        var txt = (d.textContent || '').replace(/\s+/g, ' ').trim();
+        return txt && txt.length <= 70 ? d.innerHTML.trim() : '';
+      }
+      function bad(t, picked, typed) {
+        mistakes++; miss(); fb.className = 'fb show warn';
+        var lead = picked != null ? (pickedHtml(picked) ? '<b>You picked “' + pickedHtml(picked).replace(/[.!?]$/, '') + '.”</b> ' : '<b>You picked that one.</b> ') : typed != null ? '<b>You typed ' + C.esc(typed) + (s.unit ? ' ' + s.unit : '') + '.</b> ' : '';
+        var why = t || (lead ? 'That isn’t it yet.' : 'Not quite.');
+        fb.innerHTML = lead + why + (lead ? ' <b>Try again.</b>' : '') + ' <span class="howtip">Stuck? Press <b>? Show me how</b> below.</span>' + (s.type === 'num' && o.math && o.math.length ? mathLinks(o.math) : '');
         var hb = cur.querySelector('[data-how]'); if (hb) { hb.classList.remove('glow'); void hb.offsetWidth; hb.classList.add('glow'); }
         card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
       }
@@ -478,7 +488,7 @@
           var v = parseFloat(raw); if (isNaN(v)) { bad('Type a number.'); return; }
           if (Math.abs(v - s.ans) <= (s.tol == null ? 1e-9 : s.tol)) good();
           else if (s.scale && Math.abs(v / s.scale - s.ans) <= (s.tol == null ? 1e-9 : s.tol)) good(); /* the full number, e.g. 2.408e24 when the box says × 10²³ */
-          else bad(s.fb ? s.fb(v) : '');
+          else bad(s.fb ? s.fb(v) : '', null, inp.value.trim());
         };
         cur.querySelector('[data-ck]').onclick = ck; inp.onkeydown = function (e) { if (e.key === 'Enter') ck(); };
         setTimeout(function () { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 30);
@@ -486,7 +496,7 @@
         s.render(cur.querySelector('.custom'), function () { good(); }, bad);
       } else {
         cur.querySelectorAll('.choice').forEach(function (b) {
-          b.onclick = function () { var x = s.opts[+b.dataset.i]; if (x.ok) good(); else { b.disabled = true; b.classList.add('no'); bad(x.fb); } };
+          b.onclick = function () { var x = s.opts[+b.dataset.i]; if (x.ok) good(); else { b.disabled = true; b.classList.add('no'); bad(x.fb, x.h); } };
         });
       }
       cur.querySelector('[data-hint]').onclick = function () { if (!this._used) { hints++; this._used = 1; } fb.className = 'fb show info'; fb.innerHTML = '💡 ' + (s.hint || 'Look back at the steps above.'); cur.querySelector('[data-show]').hidden = false; };
