@@ -123,7 +123,13 @@ GR.skills = [
       ['My little brother loves bugs.', 'He keeps a jar of ladybugs on his desk.', 'illus'],
       ['The pizza looked burned.', 'It tasted delicious.', 'contr'],
       ['The bridge was closed.', 'We took the long way home.', 'cause'],
-      ['Marcus cleaned his room.', 'He went outside to shoot hoops.', 'time']
+      ['Marcus cleaned his room.', 'He went outside to shoot hoops.', 'time'],
+      ['The forecast called for sun.', 'It rained all day.', 'contr'],
+      ['Our class raised five hundred dollars.', 'We bought new books for the library.', 'cause'],
+      ['Exercise helps your heart.', 'It can improve your mood.', 'add'],
+      ['Many fruits are full of vitamin C.', 'Oranges and strawberries have plenty of it.', 'illus'],
+      ['Sam finished his chores.', 'He rode his bike to the park.', 'time'],
+      ['Mia practiced her speech for weeks.', 'She felt nervous on stage.', 'contr']
     ]},
     { id: 'punct', img: 'u-semi', type: 'mc', icon: '❗', title: 'Punctuate it', desc: 'Semicolons and commas with transitional adverbs', prompt: 'Which sentence is punctuated correctly?', items: [
       ['Which is punctuated correctly?', 'She studied all week; therefore, she passed.', 'Two complete sentences joined by “therefore”: <b>semicolon before, comma after</b>.', [['She studied all week, therefore she passed.', 'A comma can’t join two complete sentences (comma splice), and “therefore” needs a comma after it.'], ['She studied all week; therefore she passed.', 'The semicolon is right, but there needs to be a comma after “therefore.”']]],
@@ -274,7 +280,12 @@ GR.skills = [
       ['The committee shared their plan with the principal.', 'The committee shared its plan with the principal.', 'A committee acts as one group, so your class uses <b>its</b>.'],
       ['A student who studies will see their grades go up.', 'A student who studies will see his or her grades go up.', '“A student” is one person, and your class uses <b>his or her</b>.'],
       ['Either the twins or Grandma will bring their famous pie.', 'Either the twins or Grandma will bring her famous pie.', 'With <b>or</b>, match the closer noun: Grandma → <b>her</b>.'],
-      ['One of the boys lost their glove.', 'One of the boys lost his glove.', 'The antecedent is <b>One</b> (one boy) → <b>his</b>.']
+      ['One of the boys lost their glove.', 'One of the boys lost his glove.', 'The antecedent is <b>One</b> (one boy) → <b>his</b>.'],
+      ['The band played their best song last.', 'The band played its best song last.', 'A band acts as one group, so your class uses <b>its</b>.'],
+      ['Neither the coach nor the players brought his water.', 'Neither the coach nor the players brought their water.', 'With <b>nor</b>, match the closer noun: the players → <b>their</b>.'],
+      ['A teacher should always explain their rules.', 'A teacher should always explain his or her rules.', '“A teacher” is one person, and your class uses <b>his or her</b>.'],
+      ['My sisters lost her keys.', 'My sisters lost their keys.', '“Sisters” is plural → <b>their</b>.'],
+      ['Each of the dogs wagged their tail.', 'Each of the dogs wagged its tail.', 'The antecedent is <b>Each</b> (one dog at a time) → <b>its</b>.']
     ]},
     { id: 'read', type: 'mc', icon: '📖', title: 'Who is it? (reading)', desc: 'Pronouns in a short story', prompt: 'Read the story. Who or what does the pronoun mean?', items: (function () {
       var p = 'Jaylen and his cousin Rosa signed up for the school talent show. They practiced their dance every day after school. One afternoon, Rosa twisted her ankle on the stairs, so Jaylen walked her to the nurse. The nurse wrapped it and told her to rest for a week. Jaylen was worried, but Rosa promised him that she would be ready. On the night of the show, their families sat in the front row and cheered as loudly as they could. When the music started, the two cousins looked at each other and smiled. It was the best night of their year.';
@@ -426,7 +437,13 @@ GR.skills = [
       ['We stayed on the field.', 'The coach blew the whistle.', ['until'], ''],
       ['Jordan practiced every day.', 'He wanted to make the team.', ['because', 'since', 'as'], 'M', ['He practiced every day.', 'Jordan wanted to make the team.', 'S']],
       ['Lena kept running.', 'Her legs were sore.', ['although', 'even though', 'though', 'while'], 'M', ['She kept running.', 'Lena’s legs were sore.', 'S']],
-      ['I couldn’t sleep.', 'My neighbor’s dog barked all night.', ['because', 'since', 'as'], 'M']
+      ['I couldn’t sleep.', 'My neighbor’s dog barked all night.', ['because', 'since', 'as'], 'M'],
+      ['We canceled the picnic.', 'The sky looked stormy.', ['because', 'since', 'as'], ''],
+      ['Carlos finished the race.', 'He had a sore ankle.', ['although', 'even though', 'though', 'while'], 'M', ['He finished the race.', 'Carlos had a sore ankle.', 'S']],
+      ['Your plant will dry out.', 'You water it.', ['unless'], ''],
+      ['Wash the dishes.', 'You go outside.', ['before'], ''],
+      ['Ella stayed home.', 'She had a fever.', ['because', 'since', 'as'], 'M', ['She stayed home.', 'Ella had a fever.', 'S']],
+      ['Everyone loved the movie.', 'It was very long.', ['although', 'even though', 'though', 'while'], '']
     ]},
     { id: 'comma', img: 'u-comma', type: 'mc', icon: '❗', title: 'Comma or no comma?', desc: 'Where the clauses go decides the comma', prompt: 'Which sentence is punctuated correctly?', items: [
       ['Which is correct?', 'Because it was late, we went home.', 'The <b>DC comes first</b>, so put a comma after it.', [['Because it was late we went home.', 'When the dependent clause comes first, you need a comma after it.'], ['Because, it was late we went home.', 'The comma goes at the END of the dependent clause, not after “Because.”']]],
@@ -622,7 +639,13 @@ GR.skills = [
       ['Our dog sleeps on my bed.', 'Our dog is a lazy beagle.', 'dog', 'a lazy beagle'],
       ['I just finished my favorite book.', 'My favorite book is a mystery about a missing painting.', 'book', 'a mystery about a missing painting'],
       ['Denali is in Alaska.', 'Denali is the tallest mountain in North America.', 'Denali', 'the tallest mountain in North America'],
-      ['The Titanic sank in 1912.', 'The Titanic was a huge passenger ship.', 'Titanic', 'a huge passenger ship']
+      ['The Titanic sank in 1912.', 'The Titanic was a huge passenger ship.', 'Titanic', 'a huge passenger ship'],
+      ['Mrs. Kim teaches chemistry.', 'Mrs. Kim is my neighbor.', 'Mrs. Kim', 'my neighbor'],
+      ['Tacos are on the menu today.', 'Tacos are my favorite lunch.', 'Tacos', 'my favorite lunch'],
+      ['We drove to Austin.', 'Austin is the capital of Texas.', 'Austin', 'the capital of Texas'],
+      ['My cat sleeps all day.', 'My cat is a fluffy gray tabby.', 'cat', 'a fluffy gray tabby'],
+      ['Jupiter has dozens of moons.', 'Jupiter is the largest planet.', 'Jupiter', 'the largest planet'],
+      ['I met Mr. Hill today.', 'Mr. Hill is the new principal.', 'Mr. Hill', 'the new principal']
     ]},
     { id: 'commas', img: 'u-comma', type: 'gaps', mark: ',', icon: '✒️', title: 'Add the commas', desc: 'Tap the spaces where commas belong (some need none!)', prompt: 'Tap between words to add commas around the appositive. If it’s essential, add none.', items: [
       ['Our dog^ a lazy beagle^ sleeps on my bed.', 'Extra information in the middle: two commas.'],
