@@ -277,4 +277,5 @@
       '<li>Cooling a saturated solution: grams that crystallize = solubility at the start − solubility at the end.</li>' +
       '<li><b>Dilution</b>: M₁V₁ = M₂V₂ (1 = stock, 2 = after adding water). Water to add = V₂ − V₁.</li></ul></details>'
   };
+  C._sc = { CUR: CUR, graph: graph, sol: sol };
 })();
