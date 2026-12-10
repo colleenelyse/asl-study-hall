@@ -69,6 +69,10 @@
       act.innerHTML = list.map(function (b, i) { return '<button class="btn' + (b[2] ? ' primary' : '') + '" id="airb' + i + '">' + b[0] + '</button>'; }).join('');
       list.forEach(function (b, i) { document.getElementById('airb' + i).onclick = b[1]; });
     }
+    /* glow only what the student should touch now */
+    function nextOn(els) { [].forEach.call(box.querySelectorAll('.cc-next'), function (e) { e.classList.remove('cc-next'); }); (els || []).forEach(function (e) { if (e) e.classList.add('cc-next'); }); }
+    function allBtns() { return [].slice.call(act.querySelectorAll('button')); }
+    function oneBtn(msg) { showStep(msg); nextOn(allBtns()); }
     function oops() { st.mistakes++; showStats(); }
     function lbl(x, y, txt, cls, anchor, parent) { var t = mk('text', { x: x, y: y, 'text-anchor': anchor || 'middle', class: cls || 'plbl' }, parent || svg); t.textContent = txt; return t; }
     function base() {
@@ -136,22 +140,25 @@
       TDEF.forEach(function (d) { if (d.kind !== 'spare') mk('circle', { cx: d.x, cy: d.y, r: 115, fill: 'url(#airhotg)', class: 'air-hot' }, glow); });
       st.glow = glow;
       lbl(1200, 300, 'You just drove', 'plbl'); lbl(1200, 350, '1 hour on the highway.', 'plbl'); lbl(1200, 430, 'The tires are HOT.', 'plbl');
-      showStep('Your tires look low. You just drove for an hour. What do you do?');
       fb.innerHTML = '';
       buttons([
         ['⛽ Check and fill them right now', function () {
           oops();
           say('<b>✗ Not while they’re hot.</b> Driving heats the tires, and hot air pushes harder. A hot tire reads about 2 to 4 psi too high. Fill it to the sticker number now, and it will be low once it cools down. <div class="rightans">Check tires <b>cold</b>: before you drive, or after the car has sat about 3 hours. If you can’t wait, add a few psi over the sticker number and re-check later when they’re cold. Never let air out of a hot tire.</div>', 'bad');
           buttons([['⏳ OK, wait until they’re cold', coolDown, true]]);
+          oneBtn('Tap OK, wait until they’re cold (below the picture).');
         }],
         ['⏳ Wait until they’re cold (about 3 hours, or first thing in the morning)', function () {
           say('<b>✓ Right.</b> Check tire pressure cold. Hot tires read too high, so you would end up with low tires.', 'good');
           coolDown();
         }, true]
       ]);
+      showStep('Your tires look low, and they’re hot. Pick what to do below the picture.');
+      nextOn(allBtns());
     }
     function coolDown() {
       act.innerHTML = '';
+      showStep('Wait: the tires are cooling down.'); nextOn([]);
       st.glow.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1400, fill: 'forwards' });
       var t = lbl(1200, 560, '⏳ 3 hours later…', 'plbl');
       t.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, fill: 'forwards' });
@@ -167,11 +174,12 @@
       lbl(1010, 230, 'Side of the tire', 'air-lbl', 'start');
       s1.addEventListener('click', stickerPhase);
       s2.addEventListener('click', sidewallView);
-      showStep('How much air should these tires have? Tap where you would look.');
       buttons([['🤔 Just guess: 32 psi is normal, right?', function () {
         oops();
         say('<b>✗ Don’t guess.</b> Every car is different. A small car, a minivan, and a pickup can all need different pressures, and the front and rear can be different too. <div class="rightans">Look at the sticker on the <b>driver’s door jamb</b> (or in the owner’s manual).</div>', 'bad');
       }]]);
+      showStep('How much air do these tires need? Tap a yellow circle where you would look.');
+      nextOn([s1, s2].concat(allBtns()));
     }
     function sidewallView() {
       oops();
@@ -180,9 +188,10 @@
       var r = mk('rect', { x: 975, y: 438, width: 565, height: 148, rx: 18, fill: 'rgba(255,60,60,.15)', stroke: '#ff3b3b', 'stroke-width': 8 }, svg);
       r.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, fill: 'forwards' });
       lbl(1258, 660, 'This is the MAX.', 'plbl'); lbl(1258, 712, 'Not your number.', 'plbl');
-      showStep('That number is on the tire, but it is the wrong one.');
+      showStep('Wrong number. Tap Look somewhere else (below the picture).');
       say('<b>✗ That’s the tire’s MAX, not your car’s number.</b> “MAX PRESS 44 PSI” is the most air this tire can safely hold. It’s a limit, like the top of a speedometer. Filling to the max makes a hard, bouncy ride, wears out the middle of the tread, and gives you less grip and longer stops. <div class="rightans">The right number is on the sticker in the <b>driver’s door jamb</b> (also in the owner’s manual).</div>', 'bad');
       buttons([['← Look somewhere else', findPhase, true]]);
+      nextOn(allBtns());
     }
 
     /* ================= phase 3: read the door sticker ================= */
@@ -201,7 +210,7 @@
     }
     function stickerPrompt() {
       var k = ORDER[st.stk];
-      showStep('Tap the COLD tire pressure for the ' + KIND_NAME[k] + ' tire' + (k === 'spare' ? '.' : 's.'));
+      showStep('On the sticker, tap the COLD pressure for the ' + KIND_NAME[k] + ' tire' + (k === 'spare' ? '.' : 's.')); nextOn([]);
     }
     function inBox(p, b) { return p.x >= b[0] && p.x <= b[2] && p.y >= b[1] && p.y <= b[3]; }
     function stickerTap(ev) {
@@ -215,9 +224,9 @@
         st.know[hit] = true; st.stk++;
         if (st.stk < 3) { say('<b>✓ ' + KIND_NAME[hit] + ': ' + STICK[hit] + ' psi.</b>', 'good'); stickerPrompt(); return; }
         svg.onpointerdown = null; st.phase = 'sticker-done';
-        showStep('Got it: front 35, rear 33, spare 60.');
         say('<b>✓ Front 35 psi, rear 33 psi, spare 60 psi.</b> Notice the front and rear are different, and the small spare needs a lot more. These are <b>cold</b> pressures. We’ll keep the numbers on a note card for you.', 'good');
         buttons([['Go to the tires →', carPhase, true]]);
+        oneBtn('Front 35, rear 33, spare 60. Tap Go to the tires below.');
         return;
       }
       var why = null;
@@ -244,8 +253,11 @@
         sp.addEventListener('click', function () { if (!st.busy) tirePhase(d.id); });
       });
       var left = TDEF.filter(function (d) { return !st.tires[d.id].done; }).length;
-      showStep(left ? 'Tap a tire to check it. Do all four AND the spare.' : 'Every tire is set. Tap Done.');
       buttons([['🚗 Done: drive away', driveAway, !left]]);
+      if (left) {
+        showStep('Tap a tire with a yellow circle. ' + left + ' left (the spare counts).');
+        nextOn([].slice.call(svg.querySelectorAll('.air-spot')));
+      } else oneBtn('Every tire is set. Tap Done: drive away (below the picture).');
     }
     function noteCard(x, y, kind) {
       var g = mk('g', {}, svg);
@@ -268,7 +280,7 @@
       var d = prob.def;
       if (prob.kind !== 'spare' && prob.p < prob.target - 2) {
         /* drive on a low tire: it heats up and smokes */
-        st.busy = true; act.innerHTML = '';
+        st.busy = true; act.innerHTML = ''; showStep('Watch what a low tire does.'); nextOn([]);
         var wrap = svg.closest('.simwrap'); wrap.classList.add('rumble');
         F.noise(1.4, 0.18, 300);
         st.carG.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(0,-40px)' }, { transform: 'translate(0,0)' }], { duration: 1600, easing: 'ease-in-out' });
@@ -283,6 +295,7 @@
           wrap.classList.remove('rumble'); st.busy = false;
           say('<b>✗ The ' + prob.name + ' tire is only ' + Math.round(prob.p) + ' psi. It needs ' + prob.target + '.</b> A low tire squishes and bends with every turn of the wheel. That builds up heat, and a hot, low tire can <b>blow out</b> on the highway. Low tires also wear out on both outside edges, make steering sloppy, and burn more gas. <div class="rightans">Go back and fill it to ' + prob.target + ' psi, re-check with the gauge, and put the cap on.</div>', 'bad');
           buttons([['← Go back and fix it', carPhase, true]]);
+          oneBtn('Tap Go back and fix it (below the picture).');
         }, 1900);
         return;
       }
@@ -344,17 +357,19 @@
       placeGauge(st.ghome[0], st.ghome[1]); placeChuck(CHOME[0], CHOME[1]);
       dragGauge(); dragChuck();
       setDial(t.read === null ? null : t.read, false);
-      tireStep();
       fb.innerHTML = '';
       buttons([['← Back to the car', leaveTire]]);
+      tireStep();
     }
     function tireStep() {
-      var t = st.cur, msg;
-      if (t.done) msg = 'This tire is done.';
-      else if (t.cap) msg = t.read === null ? 'Tap the valve cap to take it off.' : 'Put the cap back on when the pressure is right.';
-      else if (!t.fresh) msg = t.read === null ? 'Drag the gauge onto the valve and read it.' : 'You changed the air. Check it again with the gauge.';
-      else msg = 'Compare to the sticker. Hold the air chuck on the valve to add air, or press and hold the valve pin to let air out. When it’s right, tap the cap to put it back on.';
-      showStep(msg);
+      var t = st.cur, msg, hot = [];
+      if (st.busy) return;
+      if (t.done) { msg = 'This tire is done. Tap Back to the car (below the picture).'; hot = allBtns(); }
+      else if (st.airOn) { msg = st.airRate > 0 ? 'Keep holding the chuck on the valve. Let go to stop.' : 'Keep holding the valve pin. Let go to stop.'; }
+      else if (t.cap) { msg = 'Tap the valve cap on the tire to take it off.'; hot = [st.capOnValve]; }
+      else if (!t.fresh) { msg = t.read === null ? 'Drag the gauge onto the valve to read it.' : 'You changed the air. Drag the gauge onto the valve again.'; hot = [st.gauge]; }
+      else { msg = 'Gauge: ' + t.read + ' psi. Check your note card. Then add air, let air out, or cap it.'; hot = [st.chuck, st.stem, st.capDish]; }
+      showStep(msg); nextOn(hot);
     }
     function valvePt() {
       var t = st.cur, s = st.scale || 1, d = st.flat || 0;
@@ -382,7 +397,7 @@
       for (var i = 0; i < 10; i++) { var an = i * Math.PI / 5 + 0.3; mk('line', { x1: Math.cos(an) * 300, y1: Math.sin(an) * 300, x2: Math.cos(an) * 360, y2: Math.sin(an) * 360, stroke: '#ff4b3b', 'stroke-width': 7, 'stroke-linecap': 'round' }, st.stress); }
       /* her valve stem in the valve hole, pointing out at 45 degrees */
       var vg = mk('g', { transform: 'rotate(45)' }, st.tireG);
-      mk('image', { href: IMG + 'valve-stem.png', x: VMOUNT - 8, y: -30, width: 112, height: 60 }, vg);
+      st.stem = mk('image', { href: IMG + 'valve-stem.png', x: VMOUNT - 8, y: -30, width: 112, height: 60 }, vg);
       st.pin = mk('circle', { cx: VR, cy: 0, r: 3.5, fill: '#e8d08a' }, vg);
       st.capOnValve = mk('g', { class: 'air-tap', transform: 'translate(' + (VR - 42) + ',0)', role: 'button', 'aria-label': 'Valve cap' }, vg);
       drawCap(st.capOnValve);
@@ -441,8 +456,8 @@
       t.cap = true; t.done = true; sfx.click();
       st.capDish.style.display = 'none'; st.capOnValve.style.display = ''; st.valveHit.style.display = 'none';
       say('<b>✓ ' + t.read + ' psi and the cap is back on.</b> The cap keeps dirt and water out of the valve. The ' + t.name + ' tire is done.', 'good');
-      tireStep();
       buttons([['← Back to the car', leaveTire, true]]);
+      tireStep();
     }
     function leaveTire() {
       var t = st.cur; if (st.busy) return;
@@ -556,7 +571,7 @@
     }
     function airLoop(rate) {
       var last = performance.now(), hiss = 0;
-      st.airOn = true;
+      st.airOn = true; st.airRate = rate;
       (function step(now) {
         if (!st.airOn || st.phase !== 'tire') return;
         var dt = Math.min(0.1, (now - last) / 1000); last = now;
@@ -569,7 +584,7 @@
         requestAnimationFrame(step);
       })(last);
     }
-    function startAir() { tireStep(); fb.innerHTML = ''; st.warnedMax = false; st.lever.setAttribute('transform', 'rotate(9 56 36)'); airLoop(2.6); }
+    function startAir() { fb.innerHTML = ''; st.warnedMax = false; st.lever.setAttribute('transform', 'rotate(9 56 36)'); airLoop(2.6); tireStep(); }
     function stopAir() {
       if (st.lever) st.lever.removeAttribute('transform');
       if (st.airOn) { st.airOn = false; tireStep(); }
@@ -588,7 +603,7 @@
         var rel = mk('image', { href: IMG + 'air-release-effect.png', x: 0, y: -72, width: 188, height: 144 }, puff);   /* her streaks, narrow end at the pin */
         if (!RM) rel.animate([{ opacity: 0.55, transform: 'scale(.85)' }, { opacity: 1, transform: 'scale(1.08)' }, { opacity: 0.55, transform: 'scale(.85)' }], { duration: 260, iterations: Infinity });
         fb.innerHTML = '';
-        airLoop(-1.7);
+        airLoop(-1.7); tireStep();
       });
       function up() { if (!holding) return; holding = false; st.pin.setAttribute('r', 3.5); if (puff) puff.remove(); stopAir(); }
       st.valveHit.addEventListener('pointerup', up); st.valveHit.addEventListener('pointercancel', up);
@@ -597,6 +612,7 @@
     /* ---- BANG ---- */
     function blowout() {
       var t = st.cur; st.airOn = false; st.c.on = false; st.busy = true;
+      showStep('BANG! The tire blew out. Read why below.'); nextOn([]);
       st.blowouts++; oops();
       var wrap = svg.closest('.simwrap');
       if (wrap) { wrap.classList.remove('shake'); void wrap.offsetWidth; wrap.classList.add('shake'); }
@@ -624,6 +640,7 @@
         fb.innerHTML = '<div class="msg bad boommsg"><b>💥 BANG! The tire blew out.</b> You kept filling way past <b>' + t.max + ' psi</b>, the MAX printed on the side of the tire. Too much air stretches the tire until it bursts, and a bursting tire throws rubber and air hard enough to badly hurt you. <div class="rightans">Add air in short bursts and re-check with the gauge each time. Stop at the door sticker number (' + t.target + ' psi for this tire). Never go over the max on the sidewall.</div></div>' +
           ui.sayBtn('Bang! The tire blew out. You kept filling way past ' + t.max + ' psi, the max printed on the tire. Too much air can burst a tire and badly hurt you. Add air in short bursts, re-check with the gauge, and stop at the door sticker number: ' + t.target + ' psi for this tire.', 'Read why');
         buttons([['Try again with a new tire', function () { st.busy = false; t.p = t.start; t.cap = true; t.read = null; t.fresh = false; t.done = false; tirePhase(t.id); }, true]]);
+        oneBtn('Read why, then tap Try again with a new tire.');
       }, 1000);
     }
 
@@ -632,11 +649,12 @@
       st.phase = 'done';
       var wrap = svg.closest('.simwrap'); F.sfx.vroom();
       st.carG.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(0,-1100px)' }], { duration: 1800, easing: 'ease-in', fill: 'forwards' });
-      showStep('Done!');
+      showStep('Read your results, or tap Do it again.');
       var pct = Math.max(0, 100 - st.mistakes * 10);
       ui.setBest('sim:air', pct); if (!st.mistakes) ui.confetti();
       say('<b>🎉 All five tires are set!</b> Mistakes: ' + st.mistakes + (st.blowouts ? ', blowouts: ' + st.blowouts : '') + '. <div class="rightans"><b>The steps:</b> check the tires cold. Use the number on the driver’s door sticker, not the max on the tire. Cap off, gauge on, read it. Add air in short bursts (or press the valve pin to let air out). Re-check with the gauge. Cap back on. Do all four tires and the spare.</div>', 'good');
       buttons([['Do it again', reset, true]]);
+      nextOn(allBtns());
     }
 
     function reset() {

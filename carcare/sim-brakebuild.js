@@ -37,7 +37,10 @@ CC.simList.push({ id: 'brakebuild', unit: 'brakes', icon: '🧩', title: 'Build 
     function say(html, text, kind) { fb.innerHTML = '<div class="msg ' + (kind || '') + '">' + html + '</div>' + ui.sayBtn(text, 'Read'); }
     function bad(html, text) { st.mistakes++; showStats(); say('<b>✗ ' + html.split('|')[0] + '</b> ' + (html.split('|')[1] || ''), text, 'bad'); }
     function showStats() { stats.innerHTML = '<span>Mistakes: ' + st.mistakes + '</span>'; }
-    function step(m) { stepEl.innerHTML = '<b>' + ui.esc(m) + '</b> ' + ui.sayBtn(m); showStats(); }
+    function step(m, hot) { stepEl.innerHTML = '<b>' + ui.esc(m) + '</b> ' + ui.sayBtn(m); showStats(); nextOn(hot || []); }
+    /* glow only what the student should touch now */
+    function nextOn(els) { [].forEach.call(box.querySelectorAll('.cc-next'), function (e) { e.classList.remove('cc-next'); }); els.forEach(function (e) { if (e) e.classList.add('cc-next'); }); }
+    function byId(id) { return document.getElementById(id); }
     function img(p, name, x, y, w, h, extra) { var a = { href: IMG + name + '.png', x: x, y: y, width: w, height: h }; for (var k in extra) a[k] = extra[k]; return mk('image', a, p); }
     function txt(p, x, y, s, cls, anchor) { var t = mk('text', { x: x, y: y, class: cls || 'bb-lbl', 'text-anchor': anchor || 'middle' }, p); t.textContent = s; return t; }
     function toSvg(ev) { var p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
@@ -178,7 +181,7 @@ CC.simList.push({ id: 'brakebuild', unit: 'brakes', icon: '🧩', title: 'Build 
         }
       }
       spin.addEventListener('click', doSpin); spin.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); doSpin(); } });
-      step('Step 1: Tap "Spin it" and listen to the brake.');
+      step('Tap Spin it and listen to the brake.', [spin]);
     }
     var PADS = [{ k: 'new', mm: 12, inch: 'about 1/2 inch' }, { k: 'used', mm: 6, inch: 'about 1/4 inch' }, { k: 'worn', mm: 2, inch: 'about 1/16 inch' }];
     function measure() {
@@ -211,6 +214,7 @@ CC.simList.push({ id: 'brakebuild', unit: 'brakes', icon: '🧩', title: 'Build 
         place(home[0], home[1]);
         say('<b>' + s.name + ': ' + s.p.mm + ' mm</b> of lining, ' + s.p.inch + '.', s.name + ': ' + s.p.mm + ' millimeters, ' + s.p.inch + '.', '');
         if (st.measured === 3) judge(slots);
+        else step('Drag the yellow gauge onto the next pad. ' + (3 - st.measured) + ' left.', [gz]);
       }
       gz.addEventListener('pointerdown', function (ev) { if (st.phase !== 'measure') return; ev.preventDefault(); var p = toSvg(ev); grab = [p.x - gz.x, p.y - gz.y, gz.x, gz.y]; gz.setPointerCapture(ev.pointerId); gz.classList.add('drag'); svg.classList.add('dragging'); });
       gz.addEventListener('pointermove', function (ev) { if (!grab) return; var p = toSvg(ev); place(p.x - grab[0], p.y - grab[1]); slots.forEach(function (s) { s.ring.classList.toggle('near', Math.hypot(s.x - gz.x, s.y - gz.y) < 110); }); });
@@ -222,12 +226,13 @@ CC.simList.push({ id: 'brakebuild', unit: 'brakes', icon: '🧩', title: 'Build 
       }
       gz.addEventListener('pointerup', up); gz.addEventListener('pointercancel', up);
       gz.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); var nx = slots.filter(function (s) { return !s.done; })[0]; if (nx) drop(nx); } });
-      step('Step 2: Drag the yellow gauge onto each pad’s lining to measure it.');
+      step('Drag the yellow gauge onto each pad’s lining.', [gz]);
     }
     function judge(slots) {
       st.phase = 'judge';
-      step('Step 3: Keep or replace? Decide for each pad.');
       act.innerHTML = slots.map(function (s, i) { return '<div class="bb-judge" data-i="' + i + '"><b style="min-width:150px">' + s.name + ' (' + s.p.mm + ' mm)</b><button class="btn" data-v="keep">✓ Still OK</button><button class="btn" data-v="replace">🔁 Replace</button></div>'; }).join('');
+      function judgeStep() { step('Keep or replace? Tap a button for each pad below the picture.', [].slice.call(act.querySelectorAll('.bb-judge button:not([disabled])'))); }
+      judgeStep();
       [].forEach.call(act.querySelectorAll('.bb-judge'), function (row) {
         var s = slots[+row.dataset.i];
         [].forEach.call(row.querySelectorAll('button'), function (b) {
@@ -239,12 +244,13 @@ CC.simList.push({ id: 'brakebuild', unit: 'brakes', icon: '🧩', title: 'Build 
               return bad('That one is still OK.|' + s.p.mm + ' mm is more than 1/8 inch (about 3 mm), so it has life left. <div class="rightans">Replace only when the lining is under 1/8 inch.</div>', s.p.mm + ' millimeters is more than one eighth inch, so it still has life left.');
             }
             [].forEach.call(row.querySelectorAll('button'), function (x) { x.disabled = true; }); b.classList.add('ok'); sfx.clip();
-            st.judged++;
+            st.judged++; if (st.judged < 3) judgeStep(); else step('Read the message below.');
             say('<b>✓ Right.</b> ' + s.name + ': ' + (right === 'replace' ? 'under 1/8 inch, replace it.' : 'more than 1/8 inch, still OK.'), 'Right. ' + (right === 'replace' ? 'Under one eighth inch, replace it.' : 'More than one eighth inch, still OK.'), 'good');
             if (st.judged === 3) setTimeout(function () {
               say('<b>✓ The squealing car’s pads are like the 2 mm one: worn out.</b> Time for new pads. We took the brake apart. Now put it back together with NEW pads.', 'The squealing car’s pads are worn out. Time for new pads. Now put the brake back together with new pads.', 'good');
               act.innerHTML = '<button class="btn primary" id="bbgo">🔧 Put the brake together</button>';
               document.getElementById('bbgo').onclick = build;
+              step('Tap Put the brake together (below the picture).', [byId('bbgo')]);
             }, 700);
           };
         });
@@ -256,14 +262,14 @@ CC.simList.push({ id: 'brakebuild', unit: 'brakes', icon: '🧩', title: 'Build 
     function W(x, y) { return [C[0] + (x - 160) * S, C[1] + (y - 160) * S]; }
     var ORDER = ['rotor', 'bracket', 'pads', 'caliper', 'bolts', 'hose', 'wheel', 'lugs'];
     var NEXT = {
-      rotor: 'Slide the ROTOR over the wheel studs onto the hub.',
-      bracket: 'Put the CALIPER BRACKET on. It bolts on and wraps around the rotor’s edge.',
-      pads: 'Put the PADS in the bracket. Drop each one in a slot in the cutaway (inner or outer side).',
-      caliper: 'Put the CALIPER on over the pads.',
-      bolts: 'Bolt the caliper down with the SLIDE PIN BOLTS.',
-      hose: 'Connect the BRAKE HOSE to the caliper.',
-      wheel: 'The brake is done. Put the WHEEL on.',
-      lugs: 'Put the LUG NUTS on.'
+      rotor: 'Drag the ROTOR onto the hub, over the wheel studs.',
+      bracket: 'Drag the CALIPER BRACKET onto the hub.',
+      pads: 'Drag each PAD into a yellow slot in the cutaway (inner or outer).',
+      caliper: 'Drag the CALIPER onto the hub, over the pads.',
+      bolts: 'Drag the SLIDE PIN BOLTS onto the hub to bolt the caliper down.',
+      hose: 'Drag the BRAKE HOSE onto the hub to connect the caliper.',
+      wheel: 'The brake is done. Drag the WHEEL onto the hub.',
+      lugs: 'Drag the LUG NUTS onto the wheel.'
     };
     var WHY = {
       bracket: 'The bracket wraps around the rotor’s edge, so the rotor has to be on first. With the bracket on, the rotor can’t slide past it.',
@@ -333,7 +339,14 @@ CC.simList.push({ id: 'brakebuild', unit: 'brakes', icon: '🧩', title: 'Build 
       say('Drag each part from the bench onto the hub, in the right order. (Or tap a part, then tap where it goes.)', 'Drag each part from the bench onto the hub, in the right order. Or tap a part, then tap where it goes.', '');
     }
     function nextPart() { for (var i = 0; i < ORDER.length; i++) { var k = ORDER[i]; if (k === 'pads' ? !(st.done.padin && st.done.padout) : !st.done[k]) return k; } return null; }
-    function showBuildStep() { var n = nextPart(); step(n ? NEXT[n] : 'All parts are on.'); }
+    function showBuildStep() {
+      var n = nextPart(), I = st.items;
+      showSlots(false);
+      if (!n) return step('All parts are on.');
+      if (n === 'caliper' && st.needClamp && !st.compressed) return step('Drag the C-clamp onto the caliper on the bench.', [I.clamp.g, I.caliper.g]);
+      var hot = n === 'pads' ? [I.padin, I.padout].filter(function (it) { return !st.done[it.p.id]; }).map(function (it) { return it.g; }) : [I[n].g];
+      step(NEXT[n], hot);
+    }
     function drawCut() {
       st.cut.innerHTML = '';
       var d = st.done, o = { bracket: d.bracket, padIn: d.padin, padOut: d.padout, tab: true, caliper: d.caliper, hose: d.hose };
@@ -347,7 +360,8 @@ CC.simList.push({ id: 'brakebuild', unit: 'brakes', icon: '🧩', title: 'Build 
       (function s(now) { var k = Math.min(1, (now - t0) / 380), e = 1 - Math.pow(1 - k, 3); moveItem(it, it.home[0] + f[0] * (1 - e), it.home[1] + f[1] * (1 - e)); if (k < 1) requestAnimationFrame(s); })(t0);
     }
     function unsel() { if (st.sel) st.sel.g.classList.remove('sel'); st.sel = null; showSlots(false); }
-    function showSlots(on) { if (st.slots) ['in', 'out'].forEach(function (k) { st.slots[k].el.setAttribute('opacity', on ? 1 : 0); }); }
+    /* the pad slots stay visible for the whole pads step, so students can see where pads go */
+    function showSlots(on) { if (st.slots) ['in', 'out'].forEach(function (k) { st.slots[k].el.setAttribute('opacity', on || (st.phase === 'build' && nextPart() === 'pads') ? 1 : 0); }); }
     function dragItem(it) {
       var grab = null;
       function pick() {
@@ -407,7 +421,7 @@ CC.simList.push({ id: 'brakebuild', unit: 'brakes', icon: '🧩', title: 'Build 
         st.busy = true; moveItem(it, C[0] + 200, C[1]);
         clunk(); it.g.animate([{ transform: 'translate(' + it.dx + 'px,0)' }, { transform: 'translate(' + (it.dx + 18) + 'px,0)' }, { transform: 'translate(' + it.dx + 'px,0)' }], { duration: 300, iterations: 2 });
         return setTimeout(function () {
-          st.busy = false; goHome(it);
+          st.busy = false; goHome(it); st.needClamp = true; showBuildStep();
           bad('It won’t fit!|New pads are much thicker than the worn ones. The caliper’s piston is still pushed out from the old, thin pads, so the caliper can’t slide over the new pads. <div class="rightans">Drag the C-clamp onto the caliper on the bench to push the piston back in first.</div>', 'It won’t fit! New pads are thicker than the worn ones, and the piston is still pushed out. Use the C-clamp to push the piston back in first.');
         }, 650);
       }
@@ -448,7 +462,7 @@ CC.simList.push({ id: 'brakebuild', unit: 'brakes', icon: '🧩', title: 'Build 
         st.benchPiston.setAttribute('transform', 'translate(' + (-44 * k) + ',0)');
         if (k < 1) return requestAnimationFrame(s);
         setTimeout(function () { tool.remove(); goHome(it); it.g.style.display = 'none'; }, 500);
-        st.compressed = true; st.busy = false; sfx.click();
+        st.compressed = true; st.busy = false; sfx.click(); showBuildStep();
         say('<b>✓ Piston pushed back.</b> New pads are thicker than worn ones, so the piston has to go back into the caliper to make room. That pushes fluid back up into the master cylinder reservoir (watch that it doesn’t overflow).',
           'Piston pushed back. New pads are thicker, so the piston has to go back in to make room. That pushes fluid back up into the master cylinder reservoir.', 'good');
       })(t0);
@@ -456,7 +470,8 @@ CC.simList.push({ id: 'brakebuild', unit: 'brakes', icon: '🧩', title: 'Build 
     /* star pattern on the lug nuts */
     function starPhase() {
       st.phase = 'star'; st.star = [];
-      step('Tighten the lug nuts in a STAR pattern: tap them in order.');
+      st.nuts = [];
+      step('Tap the lug nuts in a STAR pattern: skip one each time.');
       say('Tap the lug nuts in a <b>star pattern</b>: skip one each time.', 'Tap the lug nuts in a star pattern: skip one each time.', '');
       st.nuts = STUD.map(function (s, i) {
         var q = W(s[0], s[1]), g = mk('g', { class: 'bb-nut', tabindex: 0, role: 'button', 'aria-label': 'Lug nut ' + (i + 1) }, svg);
@@ -464,8 +479,9 @@ CC.simList.push({ id: 'brakebuild', unit: 'brakes', icon: '🧩', title: 'Build 
         var t = txt(g, q[0], q[1] + 9, '', 'bb-read');
         function tap() { tapNut(i, ring, t); }
         g.addEventListener('click', tap); g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(); } });
-        return { ring: ring, t: t };
+        return { ring: ring, t: t, g: g };
       });
+      nextOn(st.nuts.map(function (n) { return n.g; }));
     }
     function tapNut(i, ring, t) {
       if (st.phase !== 'star' || st.star.indexOf(i) >= 0) return;
@@ -476,11 +492,12 @@ CC.simList.push({ id: 'brakebuild', unit: 'brakes', icon: '🧩', title: 'Build 
       }
       st.star.push(i); F.tone(500 + st.star.length * 80, 0.08, 0.2, 'square');
       ring.setAttribute('fill', 'rgba(62,207,142,.6)'); ring.setAttribute('stroke', '#1f8a5a'); t.textContent = st.star.length;
+      if (st.star.length < 5) nextOn(st.nuts.filter(function (n, k) { return st.star.indexOf(k) < 0; }).map(function (n) { return n.g; }));
       if (st.star.length === 5) {
         say('<b>✓ Star pattern!</b> In the shop you finish with a torque wrench, set to the car’s spec. Now test the brakes.', 'Star pattern! In the shop you finish with a torque wrench, set to the car’s spec. Now test the brakes.', 'good');
         act.innerHTML = '<button class="btn primary" id="bbtest">🚗 Test the brakes</button>';
         document.getElementById('bbtest').onclick = test;
-        step('Ready to test.');
+        step('Tap Test the brakes (below the picture).', [byId('bbtest')]);
       }
     }
 
@@ -531,7 +548,7 @@ CC.simList.push({ id: 'brakebuild', unit: 'brakes', icon: '🧩', title: 'Build 
       pb.addEventListener('keydown', function (e) { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); press(true); } });
       pb.addEventListener('keyup', function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); press(false); } });
       document.getElementById('bbdrive').onclick = drive;
-      step('Test drive. You just put in new pads. Get ready to drive.');
+      step('Get ready to drive. Use BRAKE and Drive below the picture.', [byId('bbped'), byId('bbdrive')]);
       say('You’re in the driver’s seat. Use the <b>BRAKE</b> button (hold it down) and the <b>Drive</b> button. Watch the cutaway.', 'You’re in the driver’s seat. Use the brake button, hold it down, and the drive button. Watch the cutaway.', '');
       st.t = performance.now(); raf = requestAnimationFrame(frame);
     }
@@ -544,7 +561,7 @@ CC.simList.push({ id: 'brakebuild', unit: 'brakes', icon: '🧩', title: 'Build 
       if (!st.driving && st.pressT > 0.15) {
         st.pumps++;
         if (st.gap > 0.01) say('<b>The pedal sank almost to the floor.</b> The piston is moving back out toward the new pads. Keep pumping.', 'The pedal sank almost to the floor. The piston is moving back out toward the new pads. Keep pumping.', '');
-        else if (!st.firm) { st.firm = true; say('<b>✓ Firm pedal.</b> The pads are touching the rotor now. That’s why you <b>pump the brakes before driving</b> after a pad job. Now press Drive.', 'Firm pedal. The pads are touching the rotor now. That is why you pump the brakes before driving after a pad job. Now press Drive.', 'good'); step('Firm pedal. Now press Drive, then stop before the cones.'); }
+        else if (!st.firm) { st.firm = true; say('<b>✓ Firm pedal.</b> The pads are touching the rotor now. That’s why you <b>pump the brakes before driving</b> after a pad job. Now press Drive.', 'Firm pedal. The pads are touching the rotor now. That is why you pump the brakes before driving after a pad job. Now press Drive.', 'good'); step('Firm pedal. Now tap Drive below the picture.', [byId('bbdrive')]); }
       }
       if (st.driving && st.floored && !st.floorMsg) floorMistake();
     }
@@ -556,7 +573,7 @@ CC.simList.push({ id: 'brakebuild', unit: 'brakes', icon: '🧩', title: 'Build 
       if (st.driving || st.phase === 'crash') return;
       st.driving = true; st.phase = 'cruise'; st.speed = 25; sfx.vroom();
       document.getElementById('bbdrive').disabled = true;
-      step('Rolling! Press and HOLD the brake to stop before the cones.');
+      step('Rolling! Press and HOLD BRAKE to stop before the cones.', [byId('bbped')]);
     }
     function frame(now) {
       var dt = Math.min(0.05, (now - st.t) / 1000); st.t = now;
@@ -600,6 +617,7 @@ CC.simList.push({ id: 'brakebuild', unit: 'brakes', icon: '🧩', title: 'Build 
       var wrap = svg.closest('.simwrap'); if (wrap) { wrap.classList.remove('shake'); void wrap.offsetWidth; wrap.classList.add('shake'); }
       [].forEach.call(st.cones.children, function (c, i) { c.animate([{ transform: 'translate(0,0) rotate(0)' }, { transform: 'translate(' + (40 + i * 20) + 'px,-' + (60 + i * 30) + 'px) rotate(' + (90 + i * 60) + 'deg)', opacity: 0.2 }], { duration: 700, fill: 'forwards' }); });
       var t = txt(svg, 1380, 90, 'CRUNCH!', 'boomtxt'); t.setAttribute('style', 'font-size:70px');
+      step('CRUNCH! Watch.');
       var html, text;
       if (st.floored || st.floorMsg || st.gap > 0.01) {
         if (!st.floorMsg) st.mistakes++;
@@ -615,10 +633,11 @@ CC.simList.push({ id: 'brakebuild', unit: 'brakes', icon: '🧩', title: 'Build 
         fb.innerHTML = '<div class="msg bad boommsg">' + html + '</div>' + ui.sayBtn(text, 'Read why');
         act.innerHTML = '<button class="btn primary" id="bbagain">Try the test again</button>';
         document.getElementById('bbagain').onclick = test;
+        step('Read why, then tap Try the test again.', [byId('bbagain')]);
       }, 800);
     }
     function stopped() {
-      st.phase = 'stopped'; stopLoop();
+      st.phase = 'stopped'; stopLoop(); step('Stopped! Read the message below.');
       st.speedT.textContent = '0 mph   🔥 rotor ' + Math.round(80 + st.heat * 520) + '°F';
       if (st.floored && !st.floorMsg) floorMistake();
       setTimeout(done, st.floorMsg ? 2500 : 200);
@@ -626,13 +645,13 @@ CC.simList.push({ id: 'brakebuild', unit: 'brakes', icon: '🧩', title: 'Build 
     function done() {
       var pct = Math.max(0, 100 - st.mistakes * 10);
       ui.setBest('sim:brakebuild', pct); if (!st.mistakes) ui.confetti();
-      step('Done!');
       if (!st.floorMsg) fb.innerHTML = '';
       fb.innerHTML += '<div class="msg good"><b>🎉 Stopped! The rotor is glowing.</b> Friction between the pads and the rotor turned the car’s <b>kinetic energy</b> (motion) into <b>heat</b>. Mistakes: ' + st.mistakes + '. <div class="rightans"><b>The order:</b> listen for the squeal and measure the pads (replace under 1/8 inch). Rotor over the studs, bracket, pads (wear-tab pad on the inner side), push the piston back with a C-clamp, caliper over the pads, slide pin bolts, brake hose, wheel, lug nuts in a star pattern. Pump the pedal until it’s firm before you drive. Pressure path: pedal, booster, master cylinder, brake lines, hose, caliper piston, pads, rotor.</div></div>' +
         ui.sayBtn('Stopped! Friction between the pads and rotor turned the car’s kinetic energy into heat. The order: listen for the squeal and measure the pads. Rotor, bracket, pads with the wear tab pad on the inner side, push the piston back with a C-clamp, caliper, slide pin bolts, brake hose, wheel, lug nuts in a star pattern. Pump the pedal before you drive.', 'Read');
       act.innerHTML = '<button class="btn primary" id="bbredo">Do it again</button><button class="btn" id="bbdrum">🥁 Bonus: build a drum brake</button>';
       document.getElementById('bbredo').onclick = function () { st.mistakes = 0; inspect(); };
       document.getElementById('bbdrum').onclick = drum;
+      step('Read your results, or tap Do it again or the Bonus.', [byId('bbredo'), byId('bbdrum')]);
     }
 
     /* =========================================================== BONUS: drum brake */
@@ -648,7 +667,7 @@ CC.simList.push({ id: 'brakebuild', unit: 'brakes', icon: '🧩', title: 'Build 
       { id: 'drum', name: 'Drum', art: function (g) { img(g, 'drum', 0, 0, 320, 320); } }
     ];
     var DORDER = ['backing', 'wcyl', 'shoes', 'springt', 'adjust', 'springb', 'drum'];
-    var DNEXT = { backing: 'Put the BACKING PLATE on first.', wcyl: 'Bolt the WHEEL CYLINDER on at the top.', shoes: 'Hang both BRAKE SHOES.', springt: 'Hook the top RETURN SPRING between the shoes.', adjust: 'Put the STAR ADJUSTER in at the bottom, between the shoes.', springb: 'Hook the bottom RETURN SPRING.', drum: 'Slide the DRUM on over everything.' };
+    var DNEXT = { backing: 'Drag the BACKING PLATE onto the wheel first.', wcyl: 'Drag the WHEEL CYLINDER onto the wheel (it goes at the top).', shoes: 'Drag both BRAKE SHOES onto the wheel.', springt: 'Drag the top RETURN SPRING onto the wheel.', adjust: 'Drag the STAR ADJUSTER onto the wheel (bottom, between the shoes).', springb: 'Drag the bottom RETURN SPRING onto the wheel.', drum: 'Drag the DRUM onto the wheel, over everything.' };
     var DWHY = {
       wcyl: 'The wheel cylinder bolts to the backing plate, so the plate goes on first.',
       shoes: 'The shoe tips rest against the wheel cylinder’s pistons. Plate first, then the wheel cylinder, then the shoes.',
@@ -691,7 +710,11 @@ CC.simList.push({ id: 'brakebuild', unit: 'brakes', icon: '🧩', title: 'Build 
       say('Bonus round: build a <b>drum brake</b> (most cars have drums on the rear). Drag the parts onto the wheel in order.', 'Bonus round: build a drum brake. Most cars have drums on the rear. Drag the parts onto the wheel in order.', '');
     }
     function dNext() { for (var i = 0; i < DORDER.length; i++) { var k = DORDER[i]; if (k === 'shoes' ? !(st.done.shoel && st.done.shoer) : !st.done[k]) return k; } return null; }
-    function dStep() { var n = dNext(); step(n ? DNEXT[n] : 'Drum brake built!'); }
+    function dStep() {
+      var n = dNext(), I = st.items;
+      if (!n) return step('Drum brake built!');
+      step(DNEXT[n], n === 'shoes' ? [I.shoel, I.shoer].filter(function (it) { return !st.done[it.p.id]; }).map(function (it) { return it.g; }) : [I[n].g]);
+    }
     function dDrop(it) {
       var n = dNext(), id = it.p.shoe ? 'shoes' : it.p.id;
       if (id !== n) { goHome(it); return bad('Not yet.|' + DWHY[id] + ' <div class="rightans">Next: ' + ui.esc(DNEXT[n]) + '</div>', 'Not yet. ' + DWHY[id] + ' Next: ' + DNEXT[n]); }
@@ -709,6 +732,7 @@ CC.simList.push({ id: 'brakebuild', unit: 'brakes', icon: '🧩', title: 'Build 
       document.getElementById('bbredo2').onclick = function () { st.mistakes = 0; inspect(); };
       document.getElementById('bbdpress').onclick = function () {
         F.audio(); sfx.click();
+        step('Watch the shoes. Then tap Back to the disc brake, or press again.', [byId('bbredo2')]);
         var o = { duration: 1800, easing: 'ease-in-out' };
         st.L.drum.animate([{ opacity: 1 }, { opacity: 0.25, offset: 0.2 }, { opacity: 0.25, offset: 0.8 }, { opacity: 1 }], o);
         st.L.shoel.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-6px,0)', offset: 0.35 }, { transform: 'translate(-6px,0)', offset: 0.7 }, { transform: 'translate(0,0)' }], o);
@@ -716,6 +740,7 @@ CC.simList.push({ id: 'brakebuild', unit: 'brakes', icon: '🧩', title: 'Build 
         say('<b>The wheel cylinder pushes the shoes OUT into the drum.</b> Let go, and the return springs pull them back. Drums are cheap and make an easy parking brake, but they don’t get rid of heat well and work poorly wet. The class rule for shoes: at least <b>1/16 inch</b> of lining.',
           'The wheel cylinder pushes the shoes out into the drum. Let go, and the return springs pull them back. Drums are cheap and make an easy parking brake, but they don’t get rid of heat well and work poorly wet. Shoes need at least one sixteenth inch of lining.', 'good');
       };
+      step('Tap Press the brake to see inside (below the picture).', [byId('bbdpress')]);
       fb.innerHTML += '<div class="msg good"><b>🎉 Drum brake built!</b> Mistakes: ' + st.mistakes + '. <div class="rightans">Order: backing plate, wheel cylinder, shoes, top return spring, star adjuster, bottom spring, drum.</div></div>';
       if (!st.mistakes) ui.confetti();
     }

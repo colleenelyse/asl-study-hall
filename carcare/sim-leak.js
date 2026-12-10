@@ -9,7 +9,7 @@
   window.CC = window.CC || {}; CC.sims = CC.sims || {}; CC.simList = CC.simList || [];
   CC.simList.push({ id: 'leak', unit: 'vin', icon: '💧', title: 'Find the leak', sub: 'Blot it, feel it, sniff it. What is leaking, and can you drive?' });
 
-  var CSS = '.lk-lbl{font:800 21px system-ui,sans-serif;fill:#e9ecf7;pointer-events:none;letter-spacing:1px}' +
+  var CSS = '.lk-lbl{font:800 24px system-ui,sans-serif;fill:#e9ecf7;stroke:#1d2a55;stroke-width:5px;paint-order:stroke;pointer-events:none;letter-spacing:1px}' +
     '.lk-t{font:800 30px system-ui,sans-serif;fill:#eef0fa;pointer-events:none}' +
     '.lk-sm{font:700 24px system-ui,sans-serif;fill:#3a3f5c;pointer-events:none}' +
     '.lk-grab{cursor:grab}.sim.dragging .lk-grab{cursor:grabbing}.lk-tap{cursor:pointer}' +
@@ -125,6 +125,23 @@
     function say(html, kind, text) { fb.innerHTML = '<div class="msg ' + (kind || '') + '">' + html + '</div>' + ui.sayBtn(text || strip(html), 'Read'); }
     function showStats() { stats.innerHTML = '<span>Case ' + Math.min(st.n + 1, 5) + ' of 5</span><span>Mistakes: ' + st.mistakes + '</span>'; }
     function setStep(text) { stepEl.innerHTML = '<b>' + ui.esc(text) + '</b> ' + ui.sayBtn(text); showStats(); }
+    /* glow only what to touch now */
+    function nextOn(els) {
+      [].forEach.call(box.querySelectorAll('.cc-next'), function (e) { e.classList.remove('cc-next'); });
+      (els || []).forEach(function (e) { if (e) e.classList.add('cc-next'); });
+    }
+    /* the yellow bar during a case: the next clue to collect, then the question */
+    function guide() {
+      var c = st.cur, opts = [].slice.call(act.querySelectorAll('.lk-opt:not([disabled])'));
+      if (st.phase === 'inspect' || st.phase === 'id') {
+        if (!c.clues.where) { setStep('Tap the puddle under the car.'); return nextOn([L.puddle]); }
+        if (!c.clues.color) { setStep('Drag the white paper towel onto the puddle.'); return nextOn([L.towel]); }
+        if (!c.clues.feel) { setStep('Drag the glove onto the puddle.'); return nextOn([L.glove]); }
+        if (!c.clues.smell) { setStep('Tap SNIFF.'); return nextOn([L.sniff]); }
+        setStep('What is leaking? Pick an answer below the clues.'); return nextOn(opts);
+      }
+      if (st.phase === 'decide') { setStep('What should the owner do? Pick one below.'); return nextOn(opts); }
+    }
     function bad(html) { st.mistakes++; st.cur.miss++; showStats(); say(html, 'bad'); }
 
     /* ---------- the driveway and the car ---------- */
@@ -154,15 +171,15 @@
       t(520, 396, 'TRANS', 'lk-lbl', P, { transform: 'rotate(-90 520 396)' });
       part(372, 206, 58, 56, 'P/S');
       part(616, 150, 74, 66, '');
-      t(653, 190, 'WASH', 'lk-lbl', P, { 'font-size': 18 });
+      t(653, 190, 'WASH', 'lk-lbl', P, { 'font-size': 22 });
       part(366, 300, 62, 42, '');
-      t(397, 328, 'BRK', 'lk-lbl', P, { 'font-size': 18 });
+      t(397, 328, 'BRK', 'lk-lbl', P, { 'font-size': 22 });
       part(430, 720, 180, 96, 'GAS TANK');
       mk('circle', { cx: 660, cy: 352, r: 12, fill: '#e9ecf7', opacity: 0.8 }, P);
-      t(660, 330, 'A/C drain', 'lk-lbl', P, { 'font-size': 17 });
+      t(660, 326, 'A/C drain', 'lk-lbl', P, { 'font-size': 22 });
       /* brake lines */
       mk('path', { d: 'M 397,342 L 397,400 L 352,400 L 352,306 M 397,400 L 688,400 L 688,306 M 397,400 L 397,640 L 352,640 L 352,686 M 397,640 L 688,640 L 688,686', fill: 'none', stroke: '#e9ecf7', 'stroke-width': 3, opacity: 0.55 }, P);
-      t(520, 50, 'FRONT', 'lk-lbl', svg, { fill: '#2b2e39' });
+      t(520, 50, 'FRONT', 'lk-lbl', svg, { fill: '#2b2e39' }).style.stroke = 'none';
       t(140, 980, '◀ driver’s side', 'lk-sm', svg);
       t(920, 980, 'passenger side ▶', 'lk-sm', svg);
       L.ring = mk('g', {}, svg);
@@ -228,7 +245,7 @@
           place(home[0], home[1]);
           clue('color', '🎨 Color', '<span class="lk-sw" style="background:' + c.look[0] + '"></span>' + c.look[1] + (c.fl === 'gas' ? ' (it dries off the towel fast)' : ''), 'Color: ' + c.look[1] + (c.fl === 'gas' ? ', and it dries off the towel fast.' : '.'));
           say('<b>The paper towel shows the true color:</b> ' + c.look[1] + '. On the concrete it just looked like a dark wet spot.', '');
-          showId();
+          showId(); guide();
         }, RM ? 100 : 600);
       });
     }
@@ -239,11 +256,11 @@
       var home = [1330, 540];
       tool(g, home[0], home[1], function (place) {
         var c = st.cur; place(c.x, c.y); sfx.click();
-        setTimeout(function () { place(home[0], home[1]); clue('feel', '✋ Feel', ui.esc(c.feelTxt), 'Feel: ' + c.feelTxt); say('<b>Feel:</b> ' + ui.esc(c.feelTxt) + ' (Always wear gloves: car fluids can be poisonous.)', ''); }, RM ? 100 : 500);
+        setTimeout(function () { place(home[0], home[1]); clue('feel', '✋ Feel', ui.esc(c.feelTxt), 'Feel: ' + c.feelTxt); say('<b>Feel:</b> ' + ui.esc(c.feelTxt) + ' (Always wear gloves: car fluids can be poisonous.)', ''); guide(); }, RM ? 100 : 500);
       });
     }
     function makeSniff() {
-      var g = mk('g', { class: 'lk-tap', role: 'button', tabindex: 0, 'aria-label': 'Sniff' }, svg);
+      var g = L.sniff = mk('g', { class: 'lk-tap', role: 'button', tabindex: 0, 'aria-label': 'Sniff' }, svg);
       mk('rect', { x: 1190, y: 740, width: 280, height: 140, rx: 70, fill: '#a685f2' }, g);
       t(1330, 828, '👃 SNIFF', '', g, { style: 'font:900 40px system-ui,sans-serif;fill:#14102b;pointer-events:none' });
       function go() {
@@ -253,6 +270,7 @@
         for (var i = 0; i < 5; i++) { var w = mk('path', { d: 'M ' + (c.x + rnd(-40, 40)) + ',' + c.y + ' q 12,-20 0,-40 q -12,-20 0,-40', fill: 'none', stroke: '#fff', 'stroke-width': 5, opacity: 0.8 }, L.fx); if (!RM) w.animate([{ transform: 'translateY(0)', opacity: 0.8 }, { transform: 'translateY(-60px)', opacity: 0 }], { duration: 900, delay: i * 120, fill: 'forwards' }); setTimeout(function (el) { return function () { el.remove(); }; }(w), 1600); }
         clue('smell', '👃 Smell', ui.esc(c.smellTxt), 'Smell: ' + c.smellTxt);
         say('<b>Smell:</b> ' + ui.esc(c.smellTxt) + (c.fl === 'gas' ? ' Step back: gas fumes catch fire easily.' : ''), c.fl === 'gas' ? 'bad' : '');
+        guide();
       }
       g.addEventListener('click', go);
       g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
@@ -262,6 +280,7 @@
       var c = st.cur; F.audio(); sfx.click();
       clue('where', '📍 Where', ui.esc(c.whereTxt), 'Where: ' + c.whereTxt);
       say('<b>Where:</b> ' + ui.esc(c.whereTxt) + '. On the concrete it ' + (c.fl === 'ac' ? 'just looks wet.' : 'looks dark and wet. Blot it with the white paper towel to see the true color.'), '');
+      guide();
     }
 
     /* ---------- clues ---------- */
@@ -298,7 +317,8 @@
       st.phase = 'inspect'; act.innerHTML = ''; fb.innerHTML = ''; L.fx.innerHTML = '';
       drawPuddle(); drawClues();
       if (L.blot) { if (L.blot.getAnimations) L.blot.getAnimations().forEach(function (a) { a.cancel(); }); L.blot.setAttribute('opacity', 0); }
-      setStep('Case ' + (st.n + 1) + ' of 5: ' + st.cur.story + ' Inspect the puddle: tap it, blot it with the paper towel, feel it with the glove, and sniff.');
+      say('<b>Case ' + (st.n + 1) + ' of 5:</b> ' + ui.esc(st.cur.story) + ' Inspect the puddle: tap it, blot it with the paper towel, feel it with the glove, and sniff.', '');
+      guide();
     }
     function drawPuddle() {
       var c = st.cur, P = L.puddle; P.innerHTML = ''; L.hit.innerHTML = ''; L.ring.innerHTML = '';
@@ -334,16 +354,18 @@
       if (k !== c.fl) {
         b.classList.add('wrong'); b.disabled = true;
         var tip = c.found < 4 ? ' Tip: use all four clues.' : '';
+        guide();
         return bad('<b>✗ Not ' + FL[k].name + '.</b> ' + FL[k].name + ' is ' + FL[k].fact + '. Your clues: ' + ui.esc(clueSummary()) + '.' + tip + '<div class="rightans">It’s <b>' + FL[c.fl].name + '</b>: ' + FL[c.fl].fact + '. Tap it to go on.</div>');
       }
       b.classList.add('right'); sfx.clip();
       [].forEach.call(act.querySelectorAll('.lk-opt'), function (o) { o.disabled = true; });
-      st.phase = 'decide';
+      st.phase = 'decide'; setStep('Wait for the next question.'); nextOn([]);
       say('<b>✓ Yes: ' + FL[c.fl].name + '.</b> ' + FL[c.fl].name + ' is ' + FL[c.fl].fact + '.', 'good');
       setTimeout(function () {
         act.innerHTML = '<div class="lk-q">So what should the owner do? ' + ui.sayBtn('So what should the owner do? Normal, nothing to fix. Get it fixed soon. Or don’t drive, tow it.', 'Read') + '</div><div class="lk-opts">' +
           ['normal', 'fix', 'dont'].map(function (k2) { return '<button class="lk-opt" data-k="' + k2 + '">' + (k2 === 'normal' ? '✅ ' : k2 === 'fix' ? '🔧 ' : '🛑 ') + ui.esc(DEC[k2]) + '</button>'; }).join('') + '</div>';
         [].forEach.call(act.querySelectorAll('.lk-opt'), function (o) { o.onclick = function () { decide(o); }; });
+        guide();
       }, RM ? 100 : 500);
     }
     function decide(b) {
@@ -352,6 +374,7 @@
       if (k !== FL[c.fl].dec) {
         b.classList.add('wrong'); b.disabled = true;
         if (k === 'normal' && (c.fl === 'brake' || c.fl === 'gas')) danger(c.fl);
+        guide();
         return bad('<b>✗ Not “' + DEC[k] + '.”</b> ' + w[k] + '<div class="rightans">Pick: ' + DEC[FL[c.fl].dec] + '.</div>');
       }
       b.classList.add('right'); sfx.clip();
@@ -360,6 +383,7 @@
       st.log.push([c.fl, c.look[1], FL[c.fl].dec, c.miss]);
       say(w[k], 'good');
       act.innerHTML = '<button class="btn primary" id="lknext">' + (st.n < 4 ? 'Next case ▶' : 'See your results ▶') + '</button>';
+      setStep(st.n < 4 ? 'Tap Next case.' : 'Tap See your results.'); nextOn([act.querySelector('#lknext')]);
       act.querySelector('#lknext').onclick = function () { st.n++; if (st.n < 5) startCase(); else finish(); };
     }
     function danger(fl) {
@@ -373,7 +397,7 @@
     }
     function finish() {
       st.phase = 'done'; act.innerHTML = ''; cluesEl.innerHTML = '';
-      setStep('Done! You checked five leaks.');
+      setStep('Read your results, or tap Do it again.');
       var pct = Math.max(0, 100 - st.mistakes * 10);
       ui.setBest('sim:leak', pct); if (!st.mistakes) ui.confetti();
       var rows = st.log.map(function (r) { return '<li>' + ui.esc(FL[r[0]].name) + ' (' + ui.esc(r[1]) + '): <b>' + ui.esc(DEC[r[2]]) + '</b>' + (r[3] ? ' (' + r[3] + ' miss' + (r[3] > 1 ? 'es' : '') + ')' : ' ✓') + '</li>'; }).join('');
@@ -381,6 +405,7 @@
         '<div class="rightans"><b>Leak colors:</b> brown/black = oil. Red = transmission or power steering. Green, orange or pink and sweet = coolant. Blue = washer fluid. Clear to light yellow and slick by a wheel = brake fluid (don’t drive). Clear water under the front passenger side = A/C (normal). Gas smell = don’t drive. Blot it on a white paper towel to see the true color.</div>';
       say(html, 'good');
       act.innerHTML = '<button class="btn primary" id="lkagain">Do it again</button>';
+      nextOn([act.querySelector('#lkagain')]);
       act.querySelector('#lkagain').onclick = reset;
     }
     reset();

@@ -40,7 +40,36 @@ CC.simList.push({ id: 'jumppack', unit: 'road', icon: '🔌', title: 'Jump pack 
       remove: 'Take the clamps off: tap the clamp that comes off first.',
       done: 'Done!'
     };
-    function step(k) { st.phase = k; var m = STEPS[k]; stepEl.innerHTML = '<b>' + ui.esc(m) + '</b> ' + ui.sayBtn(m); showStats(); }
+    /* the yellow bar: one short thing to do now, and glow what to touch */
+    var BAR = {
+      prep: 'Tap the 3 SAFE things to do, below the picture.',
+      red: 'Drag the RED clamp to the battery’s + post.',
+      black: 'Drag the BLACK clamp to bare metal on the engine.',
+      power: 'Tap the jump pack’s power button.',
+      start: 'Tap Get in the car, below the picture.',
+      off: 'Tap the pack’s power button to turn it OFF.',
+      remove: 'Tap the clamp that comes off first.',
+      done: 'Read your results, or tap Do it again.'
+    };
+    function nextOn(els) {
+      [].forEach.call(box.querySelectorAll('.cc-next'), function (e) { e.classList.remove('cc-next'); });
+      (els || []).forEach(function (e) { if (e) e.classList.add('cc-next'); });
+    }
+    function setBar(m) { stepEl.innerHTML = '<b>' + ui.esc(m) + '</b> ' + ui.sayBtn(m); }
+    function step(k) { st.phase = k; refresh(); showStats(); }
+    function refresh() {
+      var k = st.phase, m = BAR[k], g = [], $ = function (id) { return document.getElementById(id); };
+      if (k === 'prep') g = [].slice.call(act.querySelectorAll('.jprepbtn:not([disabled])'));
+      else if (st.sel) { m = 'Now tap the spot where that clamp goes.'; g = Object.keys(T).filter(function (t) { return !taken(t); }).map(function (t) { return T[t].ring; }); }
+      else if (k === 'red' || k === 'black') g = [st.clamps[k].g];
+      else if (k === 'power' || k === 'off') g = [st.pwr];
+      else if (k === 'start') g = [$('pin')];
+      else if (k === 'remove') { if (st.removed) m = 'Tap the clamp that comes off next.'; g = ['red', 'black'].filter(function (c) { return st.clamps[c].at; }).map(function (c) { return st.clamps[c].g; }); }
+      else if (k === 'done') g = [$('pagain')];
+      if ($('pfix')) { m = 'Tap “Turn the pack off and fix the clamps” below.'; g = [$('pfix')]; }
+      if ($('pign')) { m = 'Press the START button in the car.'; g = [$('pign')]; }
+      setBar(m); nextOn(g);
+    }
 
     function screen(text, color) {
       st.scrText.textContent = text; st.scrText.setAttribute('fill', color || '#7dffa8');
@@ -65,12 +94,12 @@ CC.simList.push({ id: 'jumppack', unit: 'road', icon: '🔌', title: 'Jump pack 
       st.scrText = mk('text', { x: SCR.x + SCR.w / 2, y: SCR.y + SCR.h / 2 + 14, 'text-anchor': 'middle', class: 'jpscr' }, svg);
       st.ledR = mk('circle', { cx: LED.red[0], cy: LED.red[1], r: 11, fill: '#ff3030', filter: 'url(#pglow)', opacity: 0 }, svg);
       st.ledG = mk('circle', { cx: LED.green[0], cy: LED.green[1], r: 11, fill: '#3dff7a', filter: 'url(#pglow)', opacity: 0 }, svg);
-      var pwr = mk('circle', { cx: PWR.x, cy: PWR.y, r: PWR.r + 6, class: 'jppwr', tabindex: 0, role: 'button', 'aria-label': 'Jump pack power button' }, svg);
+      var pwr = st.pwr = mk('circle', { cx: PWR.x, cy: PWR.y, r: PWR.r + 6, class: 'jppwr', tabindex: 0, role: 'button', 'aria-label': 'Jump pack power button' }, svg);
       pwr.addEventListener('click', power);
       pwr.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); power(); } });
       [[290, 50, 'DEAD CAR’S BATTERY'], [PACK.x + PACK.w / 2, 140, 'JUMP PACK'], [1360, 572, 'DEAD CAR’S ENGINE']].forEach(function (l) { var t = mk('text', { x: l[0], y: l[1], 'text-anchor': 'middle', class: 'plbl' }, svg); t.textContent = l[2]; });
       st.targets = mk('g', {}, svg);
-      Object.keys(T).forEach(function (k) { T[k].ring = mk('circle', { cx: T[k].x, cy: T[k].y, r: 64, class: 'tring', tabindex: 0, role: 'button', 'aria-label': NAME[k] }, st.targets); var hit = function () { if (!st.sel) return; var c = st.sel; unsel(); drop(c, k); }; T[k].ring.addEventListener('click', hit); T[k].ring.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hit(); } }); });
+      Object.keys(T).forEach(function (k) { T[k].ring = mk('circle', { cx: T[k].x, cy: T[k].y, r: 64, class: 'tring', tabindex: 0, role: 'button', 'aria-label': NAME[k] }, st.targets); var hit = function () { if (!st.sel) return; var c = st.sel; unsel(); drop(c, k); refresh(); }; T[k].ring.addEventListener('click', hit); T[k].ring.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hit(); } }); });
       st.cables = mk('g', {}, svg); st.fx = mk('g', {}, svg);
       ['red', 'black'].forEach(function (color) {
         var c = { color: color, at: null, h: CW };
@@ -80,7 +109,7 @@ CC.simList.push({ id: 'jumppack', unit: 'road', icon: '🔌', title: 'Jump pack 
         st.clamps[color] = c; place(c, HOME[color][0], HOME[color][1]); drag(c);
       });
       screen(''); leds(false, false);
-      step('prep'); prepPanel();
+      st.phase = 'prep'; prepPanel(); step('prep');
     }
     function place(c, x, y) {
       c.x = x; c.y = y;
@@ -101,9 +130,10 @@ CC.simList.push({ id: 'jumppack', unit: 'road', icon: '🔌', title: 'Jump pack 
     /* tap a clamp, then tap where it goes (for students who can't drag) */
     function unsel() { if (st.sel) st.sel.g.classList.remove('sel'); st.sel = null; svg.classList.remove('picking'); }
     function pick(c) {
-      if (st.sel === c) return unsel();
+      if (st.sel === c) { unsel(); return refresh(); }
       unsel(); st.sel = c; c.g.classList.add('sel'); svg.classList.add('picking');
       fb.innerHTML = '<div class="msg">Clamp picked up. Now tap where it goes.</div>';
+      refresh();
     }
     function drag(c) {
       c.g.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && !c.at) { e.preventDefault(); pick(c); } });
@@ -129,8 +159,8 @@ CC.simList.push({ id: 'jumppack', unit: 'road', icon: '🔌', title: 'Jump pack 
         if (!grab) return; var g0 = grab.start; grab = null; c.g.classList.remove('drag'); svg.classList.remove('dragging');
         if (Math.hypot(c.x - g0[0], c.y - g0[1]) < 12) { place(c, g0[0], g0[1]); return pick(c); }
         Object.keys(T).forEach(function (k) { T[k].ring.classList.remove('near'); });
-        var n = nearest(c.x, c.y); if (!n) return home(c, true);
-        drop(c, n);
+        var n = nearest(c.x, c.y); if (!n) { home(c, true); return refresh(); }
+        drop(c, n); refresh();
       }
       c.g.addEventListener('pointerup', up); c.g.addEventListener('pointercancel', up);
     }
@@ -184,16 +214,18 @@ CC.simList.push({ id: 'jumppack', unit: 'road', icon: '🔌', title: 'Jump pack 
       step('start');
       say('<b>✓ Green light: READY.</b> The pack checked the clamps and is ready to boost.', 'Green light: ready. The pack checked the clamps and is ready to boost.', 'good');
       act.innerHTML = '<button class="btn primary" id="pin">🚗 Get in the car</button>';
+      refresh();
       document.getElementById('pin').onclick = cabin;
     }
     function errBuzz() { F.tone(220, 0.18, 0.18, 'square'); setTimeout(function () { F.tone(220, 0.18, 0.18, 'square'); }, 260); }
     function fixIt(html, text) {
       say(html, text, 'bad');
       act.innerHTML = '<button class="btn primary" id="pfix">Turn the pack off and fix the clamps</button>';
+      refresh();
       document.getElementById('pfix').onclick = function () {
         st.on = false; screen(''); leds(false, false); act.innerHTML = '';
         ['red', 'black'].forEach(function (k) { var c = st.clamps[k]; if (c.at) T[c.at].ring.classList.remove('used'); c.at = null; home(c, true); });
-        st.at = {}; step('red'); fb.innerHTML = '';
+        st.at = {}; act.innerHTML = ''; step('red'); fb.innerHTML = '';
       };
     }
     function cabin() {
@@ -201,16 +233,17 @@ CC.simList.push({ id: 'jumppack', unit: 'road', icon: '🔌', title: 'Jump pack 
       b2.innerHTML = '<div class="jcab"><div class="jcabin"><img src="img/sim/jump-cabin-red.png" alt="Inside the car: steering wheel and dashboard"><button class="jign" id="pign" aria-label="Press the START button"><img src="img/sim/jump-ignition.png" alt=""></button></div>' +
         '<div><b>You’re in the car.</b><br>Foot on the brake, then press START.<br><button class="btn" id="pout">Get out</button></div></div>';
       b2.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-      document.getElementById('pout').onclick = function () { b2.innerHTML = ''; };
+      refresh();
+      document.getElementById('pout').onclick = function () { b2.innerHTML = ''; refresh(); };
       document.getElementById('pign').onclick = function () {
         this.classList.add('on');
         setTimeout(function () {
-          b2.innerHTML = '';
+          b2.innerHTML = ''; refresh();
           if (!st.on || st.phase !== 'start') {
             sfx.click(); st.mistakes++; showStats();
             return say('<b>Click… click.</b> Nothing. The pack isn’t on. <div class="rightans">Press the pack’s power button and wait for the green READY light.</div>', 'Click, click. Nothing. Turn the pack on and wait for the green ready light.', 'bad');
           }
-          sfx.crank(); setTimeout(sfx.vroom, 900); screen('BOOST');
+          sfx.crank(); setTimeout(sfx.vroom, 900); screen('BOOST'); setBar('Watch the car start.'); nextOn([]);
           setTimeout(function () {
             screen('READY 12.6V'); svg.closest('.simwrap').classList.add('rumble'); setTimeout(function () { svg.closest('.simwrap').classList.remove('rumble'); }, 1600);
             act.innerHTML = ''; step('off');
@@ -225,8 +258,8 @@ CC.simList.push({ id: 'jumppack', unit: 'road', icon: '🔌', title: 'Jump pack 
         st.mistakes++; showStats(); F.sparks(st.fx, c.x, c.y, 8);
         return say('<b>✗ Black comes off first.</b> Reverse order: the last clamp on is the first clamp off. If the red clamp swings into metal while black is still connected, it sparks. <div class="rightans">Tap the BLACK clamp on the engine first.</div>', 'Black comes off first. Reverse order: the last clamp on is the first one off.', 'bad');
       }
-      T[c.at].ring.classList.remove('used'); delete st.at[c.color]; c.at = null; home(c, true); sfx.clip();
-      if (st.at.red) return say('<b>✓ Black is off.</b> Now the red one.', 'Black is off. Now the red one.', 'good');
+      T[c.at].ring.classList.remove('used'); delete st.at[c.color]; c.at = null; home(c, true); sfx.clip(); st.removed++;
+      if (st.at.red) { refresh(); return say('<b>✓ Black is off.</b> Now the red one.', 'Black is off. Now the red one.', 'good'); }
       done();
     }
     function done() {
@@ -234,7 +267,7 @@ CC.simList.push({ id: 'jumppack', unit: 'road', icon: '🔌', title: 'Jump pack 
       var pct = Math.max(0, 100 - st.mistakes * 10); ui.setBest('sim:jumppack', pct); if (!st.mistakes) ui.confetti();
       say('<b>🎉 You jump-started the car with a jump pack!</b> Mistakes: ' + st.mistakes + '. <div class="rightans"><b>The order:</b> car off, glasses on, pack OFF. Red on +, black on bare engine metal. Pack ON and wait for READY. Start the car. Pack OFF. Black off, then red. Recharge the pack at home.</div>',
         'You jump-started the car with a jump pack! The order: car off, glasses on, pack off. Red on positive, black on bare engine metal. Pack on, wait for ready. Start the car. Pack off. Black off, then red. Recharge the pack.', 'good');
-      act.innerHTML = '<button class="btn primary" id="pagain">Do it again</button>';
+      act.innerHTML = '<button class="btn primary" id="pagain">Do it again</button>'; refresh();
       document.getElementById('pagain').onclick = reset;
     }
     var PREP = [
@@ -250,10 +283,10 @@ CC.simList.push({ id: 'jumppack', unit: 'road', icon: '🔌', title: 'Jump pack 
       [].forEach.call(act.querySelectorAll('.jprepbtn'), function (b) {
         b.onclick = function () {
           var p = PREP.filter(function (x) { return x[0] === b.dataset.k; })[0]; b.disabled = true;
-          if (!p[1]) { st.mistakes++; showStats(); b.classList.add('no'); return say('<b>✗ No.</b> ' + ui.esc(p[3]), 'No. ' + p[3], 'bad'); }
+          if (!p[1]) { st.mistakes++; showStats(); b.classList.add('no'); refresh(); return say('<b>✗ No.</b> ' + ui.esc(p[3]), 'No. ' + p[3], 'bad'); }
           got[p[0]] = 1; b.classList.add('ok'); sfx.clip();
           if (Object.keys(got).length === 3) { act.innerHTML = ''; step('red'); return say('<b>✓ Ready.</b> ' + ui.esc(p[3]) + ' Now the clamps.', 'Ready. ' + p[3] + ' Now the clamps.', 'good'); }
-          say('<b>✓ Yes.</b> ' + ui.esc(p[3]), 'Yes. ' + p[3], 'good');
+          refresh(); say('<b>✓ Yes.</b> ' + ui.esc(p[3]), 'Yes. ' + p[3], 'good');
         };
       });
     }

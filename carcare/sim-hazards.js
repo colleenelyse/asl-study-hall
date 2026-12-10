@@ -85,6 +85,15 @@ CC.simList.push({ id: 'hazards', unit: 'safety', icon: '🦺', title: 'Shop safe
 
     function say(html, text, kind) { fb.innerHTML = '<div class="msg ' + (kind || '') + '">' + html + '</div>' + ui.sayBtn(text, 'Read'); }
     function stepMsg(m) { stepEl.innerHTML = '<b>' + ui.esc(m) + '</b> ' + ui.sayBtn(m); }
+    /* glow only what the student should touch now */
+    function nextOn(els) { [].forEach.call(box.querySelectorAll('.cc-next'), function (e) { e.classList.remove('cc-next'); }); (els || []).forEach(function (e) { if (e) e.classList.add('cc-next'); }); }
+    function hunt() {
+      if (!st || st.done) return;
+      var left = nActive() - nFound(), hb = document.getElementById('hzhint'), hintOn = hb && !hb.hidden;
+      if (st.hintL && st.hintL.firstChild) { stepMsg('Tap the hazard inside the yellow circle.'); nextOn([]); return; }
+      stepMsg('Tap a hazard in the picture. ' + left + ' left to find.' + (hintOn ? ' Stuck? Tap Hint below.' : ''));
+      nextOn(hintOn ? [hb] : []);
+    }
     function haz(id) { return HAZ.filter(function (h) { return h.id === id; })[0]; }
     function tween(ms, fn, done) {
       if (RM) ms = Math.min(ms, 1);
@@ -334,7 +343,7 @@ CC.simList.push({ id: 'hazards', unit: 'safety', icon: '🦺', title: 'Shop safe
         mk('circle', { cx: 1460, cy: 532, r: 12, fill: '#9aa1aa', stroke: '#222', 'stroke-width': 5 }, belt);
         mk('circle', { cx: 1484, cy: 518, r: 9, fill: '#9aa1aa', stroke: '#222', 'stroke-width': 5 }, belt);
         mk('path', { d: 'M 1450,530 L 1478,512 M 1470,542 L 1492,524', stroke: '#222', 'stroke-width': 4 }, belt);
-        txt(g, 1540, 470, 'ENGINE RUNNING', 'hz-sm', { 'text-anchor': 'middle', fill: '#fff', style: 'font-size:15px;paint-order:stroke;stroke:#000;stroke-width:4px' });
+        txt(g, 1540, 470, 'ENGINE RUNNING', 'hz-sm', { 'text-anchor': 'middle', fill: '#fff', style: 'font-size:22px;paint-order:stroke;stroke:#000;stroke-width:4px' });
         /* exhaust hose from the tailpipe up to the ceiling (a safe thing) */
         mk('path', { d: 'M 1786,622 C 1800,600 1768,570 1772,520 L 1776,30', fill: 'none', stroke: '#3a3a40', 'stroke-width': 20 }, g);
         mk('path', { d: 'M 1786,622 C 1800,600 1768,570 1772,520 L 1776,30', fill: 'none', stroke: '#5a5a62', 'stroke-width': 20, 'stroke-dasharray': '3 9' }, g);
@@ -508,15 +517,15 @@ CC.simList.push({ id: 'hazards', unit: 'safety', icon: '🦺', title: 'Shop safe
       st.lensRing = mk('circle', { r: 105, fill: 'none', stroke: '#1c2030', 'stroke-width': 10 }, st.lens);
       st.lensHandle = mk('path', { d: '', stroke: '#1c2030', 'stroke-width': 22, 'stroke-linecap': 'round' }, st.lens);
       st.lensC = svg.querySelector('#hzlensc');
-      stepMsg('Inspect the shop: tap every hazard you see. There are ' + active.length + '.');
       showStats();
       act.innerHTML = '<button class="btn" id="hzhint" hidden>💡 Hint</button><button class="btn" id="hzdone">I’m done</button>';
       document.getElementById('hzhint').onclick = hint;
       document.getElementById('hzdone').onclick = finish;
+      hunt();
       timer = setInterval(function () {
         if (!document.body.contains(svg)) { clearInterval(timer); return; }
         showStats();
-        if ((Date.now() - st.t0) > 40000) { var h = document.getElementById('hzhint'); if (h) h.hidden = false; }
+        if ((Date.now() - st.t0) > 40000) { var h = document.getElementById('hzhint'); if (h && h.hidden) { h.hidden = false; if (!st.busy) hunt(); } }
       }, 1000);
     }
     function nFound() { return Object.keys(st.found).length; }
@@ -560,12 +569,13 @@ CC.simList.push({ id: 'hazards', unit: 'safety', icon: '🦺', title: 'Shop safe
       if (safe) { st.safeTaps++; showStats(); sfx.click(); return say('<b>✓ That’s safe.</b> ' + ui.esc(safe.msg), 'That is safe. ' + safe.msg, ''); }
       if (id && !st.active[id]) { st.safeTaps++; var h1 = haz(id); sfx.click(); return say('<b>✓ That’s safe.</b> ' + ui.esc(h1.ok) + ' Keep looking.', 'That is safe. ' + h1.ok + ' Keep looking.', ''); }
       st.blankTaps++;
-      if (st.blankTaps >= 4) { var hb = document.getElementById('hzhint'); if (hb) hb.hidden = false; }
+      if (st.blankTaps >= 4) { var hb = document.getElementById('hzhint'); if (hb && hb.hidden) { hb.hidden = false; hunt(); } }
       say('Nothing wrong there. Look at the <b>floor</b>, the <b>walls</b>, and what each <b>person</b> is doing or wearing.', 'Nothing wrong there. Look at the floor, the walls, and what each person is doing or wearing.', '');
     }
     function found(id) {
       var h = haz(id); st.found[id] = true; st.busy = true; showStats(); sfx.clip();
       st.hintL.innerHTML = '';
+      stepMsg('Read why it is a hazard. Watch the fix.'); nextOn([]);
       var b = HOT[id][0];
       HOT[id].forEach(function (bb) { mk('rect', { x: bb[0], y: bb[1], width: bb[2], height: bb[3], rx: 18, fill: 'rgba(62,207,142,.18)', stroke: '#3ecf8e', 'stroke-width': 6 }, st.marks); });
       txt(st.marks, b[0] + 10, Math.max(28, b[1] - 10), '✓ ' + shortName(id), 'hz-tag');
@@ -574,7 +584,7 @@ CC.simList.push({ id: 'hazards', unit: 'safety', icon: '🦺', title: 'Shop safe
       function after() {
         if (!PHOTO) { st.layers[id].innerHTML = ''; st.layers[id].removeAttribute('transform'); st.layers[id].setAttribute('opacity', 1); D[id].draw(st.layers[id], false); }
         st.busy = false;
-        if (nFound() === nActive()) setTimeout(finish, 900);
+        if (nFound() === nActive()) setTimeout(finish, 900); else hunt();
       }
       if (PHOTO) return after();
       D[id].fix(st.layers[id], after);
@@ -587,6 +597,7 @@ CC.simList.push({ id: 'hazards', unit: 'safety', icon: '🦺', title: 'Shop safe
       st.hints++; showStats(); st.hintL.innerHTML = '';
       mk('circle', { cx: b[0] + b[2] / 2 + rnd(-40, 40), cy: b[1] + b[3] / 2 + rnd(-30, 30), r: Math.max(b[2], b[3]) * 0.75 + 40, class: 'hz-hint' }, st.hintL);
       say('<b>💡 Hint:</b> ' + ui.esc(h.clue) + ' (Look in the yellow circle.)', 'Hint: ' + h.clue + ' Look in the yellow circle.', '');
+      if (!st.busy) hunt();
     }
 
     function finish() {
@@ -594,7 +605,7 @@ CC.simList.push({ id: 'hazards', unit: 'safety', icon: '🦺', title: 'Shop safe
       var left = Object.keys(st.active).filter(function (id) { return !st.found[id]; });
       st.done = true; st.end = Date.now(); clearInterval(timer); showStats(); lensAt(null, false); st.hintL.innerHTML = ''; act.innerHTML = '';
       if (!left.length || PHOTO) return endScreen(left);
-      stepMsg('You missed ' + left.length + '. Watch what could happen…');
+      stepMsg('You missed ' + left.length + '. Watch what could happen.'); nextOn([]);
       var worst = left.filter(function (id) { return D[id].crash; }).sort(function (a, b) { return haz(b).sev - haz(a).sev; }).slice(0, 3);
       var i = 0;
       (function next() {
@@ -610,7 +621,7 @@ CC.simList.push({ id: 'hazards', unit: 'safety', icon: '🦺', title: 'Shop safe
       var pct = Math.max(0, Math.round(got / total * 100) - Math.min(10, st.safeTaps * 2));
       ui.setBest('sim:hazards', pct);
       if (!left.length && !st.hints) ui.confetti();
-      stepMsg(left.length ? 'Inspection over. Here’s every hazard.' : 'You found every hazard!');
+      stepMsg((left.length ? 'Inspection over. ' : 'You found every hazard! ') + 'Read your results, or tap Do it again.');
       left.forEach(function (id) { var b = HOT[id][0]; mk('rect', { x: b[0], y: b[1], width: b[2], height: b[3], rx: 18, fill: 'rgba(242,102,139,.15)', stroke: '#f2668b', 'stroke-width': 6 }, st.marks); txt(st.marks, b[0] + 10, Math.max(28, b[1] - 10), '✗ ' + shortName(id), 'hz-tag', { stroke: '#5a0f22' }); });
       var ids = Object.keys(st.active).sort(function (a, b) { return haz(b).sev - haz(a).sev; });
       var list = '<ul class="hz-list">' + ids.map(function (id) { var h = haz(id); return '<li>' + (st.found[id] ? '✅' : '❌') + ' <b>' + ui.esc(h.name) + '</b><br><span class="r">Rule: ' + ui.esc(h.rule) + ' Fix: ' + ui.esc(h.fix) + '</span></li>'; }).join('') + '</ul>';
@@ -619,6 +630,7 @@ CC.simList.push({ id: 'hazards', unit: 'safety', icon: '🦺', title: 'Shop safe
       fb.innerHTML = '<div class="msg ' + (left.length ? 'bad' : 'good') + '">' + head + list + '</div>' + ui.sayBtn(speech, 'Read');
       act.innerHTML = '<button class="btn primary" id="hzagain">Do it again (new hazards)</button>';
       document.getElementById('hzagain').onclick = reset;
+      nextOn([document.getElementById('hzagain')]);
     }
     reset();
   };

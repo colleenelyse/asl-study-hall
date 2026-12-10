@@ -24,7 +24,7 @@
     '.fl-cap{fill:rgba(255,225,77,.12);stroke:#ffcf33;stroke-width:6;stroke-dasharray:16 10;opacity:0;transition:opacity .2s;pointer-events:none}' +
     '.sim.dragging .fl-cap{opacity:.7}.sim .fl-cap.near{opacity:1;fill:rgba(255,225,77,.32);stroke-width:9}' +
     '.fl-blab{font-weight:900;fill:#1b1e3a;pointer-events:none;font-family:system-ui,sans-serif}' +
-    '.fl-cap2{font:800 20px system-ui,sans-serif;fill:#3a2c1e;pointer-events:none}' +
+    '.fl-cap2{font:800 22px system-ui,sans-serif;fill:#3a2c1e;pointer-events:none}' +
     '.fl-wob{transform-box:fill-box;transform-origin:50% 0;animation:flwob .22s ease-in-out infinite alternate}@keyframes flwob{from{transform:scaleX(.82)}to{transform:scaleX(1.12)}}' +
     '.fl-pulse{animation:flpulse .9s ease-in-out infinite alternate}@keyframes flpulse{from{opacity:.45}to{opacity:1}}' +
     '.fl-heat{animation:flheat 1.6s ease-in-out infinite}@keyframes flheat{0%{transform:translateY(0);opacity:0}40%{opacity:.8}100%{transform:translateY(-60px);opacity:0}}' +
@@ -123,6 +123,25 @@
     function say(html, kind, text) { fb.innerHTML = '<div class="msg ' + (kind || '') + '">' + html + '</div>' + ui.sayBtn(text || strip(html), 'Read'); }
     function showStats() { stats.innerHTML = '<span>Job ' + Math.min(st.job + 1, 5) + ' of 5</span><span>Mistakes: ' + st.mistakes + '</span>'; }
     function setStep(text) { stepEl.innerHTML = '<b>' + ui.esc(text) + '</b> ' + ui.sayBtn(text); showStats(); }
+    /* glow the thing(s) to touch now; clears every other glow in this sim */
+    function nextOn(els) {
+      [].forEach.call(box.querySelectorAll('.cc-next'), function (e) { e.classList.remove('cc-next'); });
+      [].forEach.call(els || [], function (e) { if (e) e.classList.add('cc-next'); });
+    }
+    function jobStep() {
+      var j = st.jobs[st.job];
+      var extra = j === 'coolant' ? (st.hot ? ' You just drove home, and the engine is HOT.' : st.cooled ? ' The engine has cooled down now.' : ' The car has been parked for hours. The engine is cool.') : JOBNOTE[j];
+      setStep(JOB[j] + extra + ' Drag the right bottle to its cap.');
+      layer.wait.style.display = j === 'coolant' ? '' : 'none';
+      var els = Object.keys(bottles).map(function (k) { return bottles[k].g; });
+      if (j === 'coolant') els.push(layer.wait, act.querySelector('#flwait'));
+      nextOn(els);
+    }
+    function pourStep() {
+      var isOil = st.cap === 'oil';
+      if (st.level < MIN) { setStep('Hold the HOLD TO POUR button. Let go between ' + (isOil ? 'ADD and FULL.' : 'MIN and MAX.')); nextOn([st.pourBtn]); }
+      else { setStep('Tap Cap on, at the bottom of the picture.'); nextOn([st.capBtn]); }
+    }
 
     /* ---------- bottles ---------- */
     function drawBottle(id) {
@@ -173,8 +192,9 @@
         if (st.phase !== 'pick') return;
         ev.preventDefault(); F.audio();
         var p = toSvg(ev); grab = [p.x - bo.x, p.y - bo.y];
+        layer.bottles.appendChild(bo.g);
         try { bo.g.setPointerCapture(ev.pointerId); } catch (e) {}
-        layer.bottles.appendChild(bo.g); svg.classList.add('dragging');
+        svg.classList.add('dragging');
         placeB(bo, bo.x, bo.y, -8, 1.04);
       });
       bo.g.addEventListener('pointermove', function (ev) {
@@ -229,6 +249,12 @@
       var tg = mk('g', {}, svg);
       mk('rect', { x: 1262, y: 14, width: 324, height: 58, rx: 14, fill: '#14162b', opacity: 0.88 }, tg);
       layer.tempTxt = t(1424, 53, '', 'fl-temp', tg);
+      /* the Wait button, drawn in the picture too (the one under the picture can be off-screen) */
+      layer.wait = mk('g', { class: 'fl-btn', role: 'button', tabindex: 0, 'aria-label': 'Wait for the engine to cool' }, svg);
+      mk('rect', { x: 920, y: 14, width: 330, height: 58, rx: 14, fill: '#2a62c9', stroke: '#14162b', 'stroke-width': 3 }, layer.wait);
+      t(1085, 53, '⏳ Wait to cool', 'fl-temp', layer.wait, { fill: '#fff' });
+      layer.wait.addEventListener('click', function () { F.audio(); waitCool(); });
+      layer.wait.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); waitCool(); } });
       rings = {};
       Object.keys(CAPS).forEach(function (k) { rings[k] = mk('ellipse', { cx: CAPS[k].x, cy: CAPS[k].y, rx: 150, ry: 120, class: 'fl-cap' }, svg); });
       /* shelf */
@@ -271,20 +297,20 @@
     }
     function startJob() {
       var j = st.jobs[st.job];
-      st.phase = 'pick'; st.docked = null; st.level = rnd(0.1, 0.24); st.pourMiss = 0;
+      st.phase = 'pick'; st.docked = null; st.level = rnd(0.1, 0.24); st.pourMiss = 0; st.cooled = false;
       layer.panel.innerHTML = ''; layer.stream.innerHTML = ''; layer.open.innerHTML = '';
       if (j === 'coolant') setTemp(Math.random() < 0.6); else if (st.hot) setTemp(false);
-      var extra = j === 'coolant' ? (st.hot ? ' You just drove home, and the engine is HOT.' : ' The car has been parked for hours. The engine is cool.') : JOBNOTE[j];
-      setStep('Job ' + (st.job + 1) + ' of 5: ' + JOB[j] + extra + ' Drag the right bottle to the right cap.');
       act.innerHTML = '<button class="btn" id="flwait">⏳ Wait for the engine to cool</button>';
       act.querySelector('#flwait').onclick = waitCool;
+      jobStep();
     }
     function waitCool() {
       if (st.busy) return;
       if (!st.hot) return say('The engine is already cool. You’re good to go.', '');
       sfx.click(); st.busy = true;
       say('⏳ Waiting… (in real life, 30 minutes or more, until the top hose and cap are cool to the touch).', '');
-      setTimeout(function () { st.busy = false; setTemp(false); say('<b>✓ Smart.</b> Never open a hot coolant or radiator cap. Now the engine is cool, so the cap is safe to open.', 'good'); }, RM ? 300 : 1500);
+      setStep('Waiting for the engine to cool…'); nextOn([]);
+      setTimeout(function () { st.busy = false; setTemp(false); st.cooled = true; jobStep(); say('<b>✓ Smart.</b> Never open a hot coolant or radiator cap. Now the engine is cool, so the cap is safe to open.', 'good'); }, RM ? 300 : 1500);
     }
     function dropOn(bo, cap) {
       var j = st.jobs[st.job], fl = bo.id;
@@ -307,10 +333,10 @@
       dock(bo, cap);
       mk('ellipse', { cx: CAPS[cap].x, cy: CAPS[cap].y + 18, rx: 52, ry: 30, fill: '#0b0b0e', stroke: '#555', 'stroke-width': 4 }, layer.open);
       var isOil = cap === 'oil';
-      setStep(isOil ? 'Hold to pour, a little at a time. Stop between ADD and FULL. Then tap Cap on.' : 'Hold to pour. Stop when the level is between MIN and MAX. Then tap Cap on.');
       say(isOil ? '<b>✓ Right bottle, right cap.</b> Oil goes in a little at a time. The space from ADD to FULL on the dipstick is about 1 quart. Wait a minute and check the dipstick again before you add more.' : '<b>✓ Right bottle, right cap:</b> ' + CAPS[cap].sym + ' means ' + BOT[cap].short + '.', 'good');
       act.innerHTML = '';
       drawPanel();
+      pourStep();
     }
     var RS = 1.35, RX = 625, RY = 836, DX0 = 600, DY0 = 1000, DS = 2.2;
     function resY(lv) { return 165 - (lv - MIN) / (MAX - MIN) * 65; }   /* her reservoirs: MIN tick y=165, MAX tick y=100 */
@@ -364,6 +390,7 @@
       mk('image', { href: IMG + 'vcap-' + VCAP[cap] + '.png', x: 22, y: 966, width: 110, height: 110 }, cb);
       mk('rect', { x: 150, y: 960, width: 360, height: 120, rx: 26, fill: '#3ecf8e' }, cb);
       t(330, 1033, '✓ Cap on', '', cb, { fill: '#06301c' });
+      st.capBtn = cb;
       cb.addEventListener('click', capOn);
       cb.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); capOn(); } });
       updLevel();
@@ -394,12 +421,14 @@
       if (st.pourBtn) st.pourBtn.classList.remove('on');
       if (st.phase !== 'pour' || st.busy) return;
       var isOil = st.cap === 'oil';
+      pourStep();
       if (st.level < MIN) say('Still below ' + (isOil ? 'ADD' : 'MIN') + '. Pour some more.', '');
       else if (st.level <= MAX) say('<b>✓ Between ' + (isOil ? 'ADD and FULL' : 'MIN and MAX') + '.</b> That’s right. Tap Cap on.', 'good');
       else say('Right at the top line. Stop here and tap Cap on.', '');
     }
     function overfill() {
       st.busy = true; st.mistakes++; showStats(); st.pourMiss++;
+      setStep('Watch: it is too full!'); nextOn([]);
       var c = CAPS[st.cap], col = st.cap === 'oil' ? '#c98a1b' : BOT[st.cap].fl;
       for (var i = 0; i < 9; i++) {
         var d = mk('ellipse', { cx: c.x + rnd(-60, 60), cy: c.y + 30, rx: 10, ry: 16, fill: col, opacity: 0.9 }, layer.fx);
@@ -424,7 +453,7 @@
       }[st.cap];
       setTimeout(function () {
         layer.fx.innerHTML = '';
-        st.level = MAX - 0.03; updLevel(); st.busy = false;
+        st.level = MAX - 0.03; updLevel(); st.busy = false; pourStep();
         say('<b>✗ Over the line!</b> ' + why + '<div class="rightans">Fill to the line, not over. Stop between ' + (st.cap === 'oil' ? 'ADD and FULL' : 'MIN and MAX') + '. (We cleaned up the extra for you. Tap Cap on.)</div>', 'bad');
       }, RM ? 300 : 1300);
     }
@@ -442,6 +471,7 @@
       st.job++;
       if (st.job >= 5) return finish();
       st.phase = 'between';
+      setStep('Done! The next job is coming…'); nextOn([]);
       setTimeout(startJob, 700);
     }
 
@@ -545,6 +575,7 @@
     }
     function wreck(bo, cap, dmg) {
       st.busy = true; st.mistakes++; showStats(); sfx.click();
+      setStep('Watch what this fluid does.'); nextOn([]);
       var c = CAPS[cap];
       dock(bo, cap, function () { drawStream(spoutPt(bo), c.x, c.y + 14, bo.id); });
       setTimeout(function () { layer.stream.innerHTML = ''; anim(dmg[0], cap, bo.id, dmg[1]); }, RM ? 100 : 750);
@@ -554,10 +585,12 @@
         say(dmg[2] + fix + '<div class="rightans">The ' + CAPS[cap].name + ' (' + CAPS[cap].sym + ') takes ' + BOT[cap].short + ' only. Your job: ' + JOB[right].toLowerCase().replace('.', '') + ': the ' + BOT[right].short + ' bottle goes in the cap with ' + CAPS[right].sym + '.</div>', 'bad');
         act.innerHTML = '<button class="btn primary" id="fltry">Try again</button>';
         act.querySelector('#fltry').onclick = function () { layer.fx.innerHTML = ''; st.busy = false; goHome(bo, false); startJob(); };
+        setStep('Read why, then tap Try again below the picture.'); nextOn([act.querySelector('#fltry')]);
       }, RM ? 400 : 2300);
     }
     function steamBurst(bo) {
       st.busy = true; st.mistakes++; st.burned++; showStats();
+      setStep('Watch out!'); nextOn([]);
       dock(bo, 'coolant');
       var c = CAPS.coolant, P = layer.fx;
       var wrap = svg.closest('.simwrap');
@@ -576,13 +609,14 @@
         P.innerHTML = '';
         say('<b>💥 Burned!</b> You opened the coolant cap on a hot engine. The coolant is under pressure and hotter than boiling. When the cap comes off, it sprays out as scalding steam and liquid.<div class="rightans">Never open a hot radiator or coolant cap. Tap “Wait for the engine to cool” first, then open it.</div>', 'bad');
         act.innerHTML = '<button class="btn primary" id="fltry">Try again</button>';
-        act.querySelector('#fltry').onclick = function () { st.busy = false; goHome(bo, false); act.innerHTML = '<button class="btn" id="flwait">⏳ Wait for the engine to cool</button>'; act.querySelector('#flwait').onclick = waitCool; say('The engine is still HOT.', ''); };
+        act.querySelector('#fltry').onclick = function () { st.busy = false; goHome(bo, false); act.innerHTML = '<button class="btn" id="flwait">⏳ Wait for the engine to cool</button>'; act.querySelector('#flwait').onclick = waitCool; say('The engine is still HOT.', ''); jobStep(); };
+        setStep('Read why, then tap Try again below the picture.'); nextOn([act.querySelector('#fltry')]);
       }, RM ? 400 : 1900);
     }
 
     function finish() {
       st.phase = 'done'; act.innerHTML = '';
-      setStep('Done! All five fluids are filled.');
+      setStep('Read your results, or tap Do it again.'); nextOn([]); if (layer.wait) layer.wait.style.display = 'none';
       var pct = Math.max(0, 100 - st.mistakes * 10);
       ui.setBest('sim:fluids', pct); if (!st.mistakes) ui.confetti();
       var html = '<b>🎉 All five fluids are topped off!</b> Mistakes: ' + st.mistakes + (st.burned ? '. Steam burns: ' + st.burned : '') + '.' +
@@ -595,6 +629,7 @@
       say(html, 'good', 'All five fluids are topped off! Mistakes: ' + st.mistakes + '. Match the cap symbol to the bottle. Oil can: motor oil, a little at a time, between add and full. Thermometer in waves: coolant, the type in the owner’s manual, usually 50 50, only when the engine is cool. Never open a hot cap. Circle with an exclamation point: brake fluid, the DOT type on the cap or in the manual. Low brake fluid means a leak or worn pads, so get the brakes checked. Windshield spray: washer fluid, never coolant, and no plain water in winter. Steering wheel: power steering fluid, or what the manual says. Many newer cars have electric steering and no fluid. Bottle colors are not a rule: read the label. Fill to the line, not over.');
       act.innerHTML = '<button class="btn primary" id="flagain">Do it again</button>';
       act.querySelector('#flagain').onclick = reset;
+      nextOn([act.querySelector('#flagain')]);
     }
     reset();
   };

@@ -12,10 +12,11 @@ CC.simList.push({ id: 'rotate', unit: 'tires', icon: '🔄', title: 'Tire rotati
     '.sim .rotate-lbl{font:800 30px system-ui,sans-serif;fill:#1f2933;pointer-events:none}' +
     '.sim .rotate-sm{font:700 22px system-ui,sans-serif;fill:#3b4652;pointer-events:none}' +
     '.sim .rotate-badge{font:900 24px system-ui,sans-serif;fill:#fff;pointer-events:none}' +
-    '.sim .rotate-depth{font:800 20px ui-monospace,Menlo,monospace;fill:#1f2933;pointer-events:none}' +
+    '.sim .rotate-depth{font:800 22px ui-monospace,Menlo,monospace;fill:#1f2933;pointer-events:none}' +
     '.sim .rotate-hub{fill:rgba(255,255,255,.08);stroke:#ffcf33;stroke-width:4;stroke-dasharray:12 9}' +
     '.sim .rotate-hub.near{fill:rgba(255,225,77,.35);stroke-width:8}' +
     '.sim .rotate-bad rect.rotate-body{stroke:#e0525a;stroke-width:9}.sim .rotate-good rect.rotate-body{stroke:#3fbf6a;stroke-width:9}' +
+    '.sim .rotate-go{cursor:pointer}.sim .rotate-go text{font:900 34px system-ui,sans-serif;fill:#1b1203;pointer-events:none}' +
     '.rotate-chart{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;width:100%}';
   function addStyle() { if (document.getElementById('rotate-style')) return; var s = document.createElement('style'); s.id = 'rotate-style'; s.textContent = CSS; document.head.appendChild(s); }
   function plain(h) { return String(h).replace(/<[^>]+>/g, ' ').replace(/[☀-➿]|[\uD800-\uDBFF][\uDC00-\uDFFF]|️/g, '').replace(/\s+/g, ' ').trim(); }
@@ -55,6 +56,35 @@ CC.simList.push({ id: 'rotate', unit: 'tires', icon: '🔄', title: 'Tire rotati
     function say(html, kind, text) { fb.innerHTML = '<div class="msg ' + (kind || '') + '">' + html + '</div>' + ui.sayBtn(text || plain(html), 'Read'); }
     function showStats() { stats.innerHTML = '<span>Round ' + Math.min(st.r + 1, ROUNDS.length) + ' of ' + ROUNDS.length + '</span><span>Mistakes: ' + st.mistakes + '</span>'; }
     function setStep(m) { stepEl.innerHTML = '<b>' + ui.esc(m) + '</b> ' + ui.sayBtn(m); showStats(); }
+    /* glow only what to touch now */
+    function nextOn(els) {
+      [].forEach.call(box.querySelectorAll('.cc-next'), function (e) { e.classList.remove('cc-next'); });
+      (els || []).forEach(function (e) { if (e) e.classList.add('cc-next'); });
+    }
+    /* the main action button, also drawn inside the picture so nobody has to scroll */
+    function svgGo(label, fn) {
+      if (st.goBtn) { st.goBtn.remove(); st.goBtn = null; }
+      if (!label) return null;
+      var g = st.goBtn = mk('g', { class: 'rotate-go', role: 'button', tabindex: 0, 'aria-label': label }, svg);
+      mk('rect', { x: 1230, y: 892, width: 340, height: 84, rx: 42, fill: '#ffcf33', stroke: '#7a5a00', 'stroke-width': 4 }, g);
+      mk('text', { x: 1400, y: 946, 'text-anchor': 'middle' }, g).textContent = label;
+      g.addEventListener('click', fn);
+      g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } });
+      return g;
+    }
+    function guide() {
+      var $ = function (id) { return document.getElementById(id); };
+      if (st.phase === 'prep') { setStep('Tap the 3 right things to do, below the picture.'); return nextOn([].slice.call(act.querySelectorAll('.jprepbtn:not([disabled])'))); }
+      if (st.phase === 'on') { setStep('This car has ' + ROUNDS[st.r].has + '. Tap WHEELS OFF.'); return nextOn([st.goBtn, $('rotateoff')]); }
+      if (st.phase === 'move') {
+        var off = st.tires.filter(function (t) { return !t.at; }), bad = st.tires.filter(function (t) { return t.g.classList.contains('rotate-bad'); });
+        if (off.length) { setStep('Drag each tire to its new spot: ' + ROUNDS[st.r].title + '.'); return nextOn(off.map(function (t) { return t.g; })); }
+        if (bad.length) { setStep('Drag the red tires to new spots, then tap CHECK.'); return nextOn(bad.map(function (t) { return t.g; }).concat([st.goBtn])); }
+        setStep('Tap CHECK.'); return nextOn([st.goBtn, $('rotatecheck')]);
+      }
+      if (st.phase === 'done') { setStep(st.r === ROUNDS.length - 1 ? 'Tap FINISH.' : 'Tap NEXT CAR.'); return nextOn([st.goBtn, $('rotatenext')]); }
+      if (st.phase === 'end') { setStep('Read your results, or tap Do it again.'); return nextOn([$('rotateagain')]); }
+    }
     function toSvg(ev) { var p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
     function animate(ms, fn, done) { var t0 = performance.now(); (function f(now) { var k = Math.min(1, (now - t0) / ms); fn(k); if (k < 1) requestAnimationFrame(f); else if (done) done(); })(t0); }
 
@@ -121,22 +151,24 @@ CC.simList.push({ id: 'rotate', unit: 'tires', icon: '🔄', title: 'Tire rotati
     function startRound() {
       var R = ROUNDS[st.r];
       st.phase = 'on'; st.tries = 0;
-      drawCar(R);
+      drawCar(R); st.goBtn = null;
       st.tires = ['FL', 'FR', 'RL', 'RR'].map(function (id) { var o = mkTire(id, R); place(o, HUB[id][0], HUB[id][1]); return o; });
-      setStep('Round ' + (st.r + 1) + ': this car has ' + R.has + '. First take all four wheels off.');
       fb.innerHTML = '';
+      say('<b>Round ' + (st.r + 1) + ':</b> this car has ' + ui.esc(R.has) + '. First take all four wheels off.', '');
       act.innerHTML = '<button class="btn primary" id="rotateoff">🔧 Take all four wheels off</button><button class="btn" id="rotatechart">📋 Show the rotation chart</button>';
       document.getElementById('rotateoff').onclick = wheelsOff;
       document.getElementById('rotatechart').onclick = chart;
+      svgGo('🔧 WHEELS OFF', wheelsOff); guide();
     }
     function wheelsOff() {
+      if (st.phase !== 'on') return;
       F.audio(); for (var i = 0; i < 6; i++) setTimeout(function () { F.noise(0.06, 0.25, 2500); }, i * 110);
       st.tires.forEach(function (o) { o.at = null; moveTo(o, STAGE[o.id][0], STAGE[o.id][1], 600); flipCheck(o); });
       st.phase = 'move';
-      setStep('Drag each tire to its NEW spot (' + ROUNDS[st.r].title + '). Then press Check.');
       act.innerHTML = '<button class="btn primary" id="rotatecheck">✓ Check</button><button class="btn" id="rotatechart">📋 Show the rotation chart</button>';
       document.getElementById('rotatecheck').onclick = check;
       document.getElementById('rotatechart').onclick = chart;
+      svgGo('✓ CHECK', check); guide();
     }
     function chart() {
       st.peeks++;
@@ -160,20 +192,22 @@ CC.simList.push({ id: 'rotate', unit: 'tires', icon: '🔄', title: 'Tire rotati
         if (!grab) return; grab = null;
         Object.keys(HUB).forEach(function (k) { st.hubEl[k].classList.remove('near'); });
         var n = nearHub(o);
-        if (!n) return moveTo(o, STAGE[o.id][0], STAGE[o.id][1]);
+        if (!n) { moveTo(o, STAGE[o.id][0], STAGE[o.id][1]); return guide(); }
         var other = st.tires.filter(function (t) { return t !== o && t.at === n; })[0];
         if (other) { other.at = null; flipCheck(other); other.g.classList.remove('rotate-bad', 'rotate-good'); moveTo(other, STAGE[other.id][0], STAGE[other.id][1]); }
-        o.at = n; flipCheck(o); sfx.clip(); moveTo(o, HUB[n][0], HUB[n][1], 160);
+        o.at = n; flipCheck(o); sfx.clip(); moveTo(o, HUB[n][0], HUB[n][1], 160); guide();
       }
       o.g.addEventListener('pointerup', up); o.g.addEventListener('pointercancel', up);
     }
     function nearHub(o) { var best = null, bd = 130; Object.keys(HUB).forEach(function (k) { var d = Math.hypot(HUB[k][0] - o.x, HUB[k][1] - o.y); if (d < bd) { bd = d; best = k; } }); return best; }
     function check() {
+      if (st.phase !== 'move') return;
       var R = ROUNDS[st.r];
       var empty = st.tires.filter(function (t) { return !t.at; });
       if (empty.length) return say('Put all four tires on the car first. ' + empty.length + ' still ' + (empty.length === 1 ? 'is' : 'are') + ' off to the side.', '');
       var wrong = st.tires.filter(function (t) { return R.map[t.id] !== t.at; });
       st.tires.forEach(function (t) { t.g.classList.toggle('rotate-bad', R.map[t.id] !== t.at); t.g.classList.toggle('rotate-good', R.map[t.id] === t.at); });
+      guide();
       if (wrong.length) {
         st.mistakes++; st.tries++; showStats(); F.tone(200, 0.15, 0.15, 'square');
         var lines = wrong.map(function (t) {
@@ -188,16 +222,18 @@ CC.simList.push({ id: 'rotate', unit: 'tires', icon: '🔄', title: 'Tire rotati
       say('<b>✓ Rotated right!</b> ' + ui.esc(R.rule) + ' <div class="rightans">' + ui.esc(R.wear) + ' Then the lug nuts go back on by hand, snug in a star pattern, and get torqued to spec.</div>', 'good');
       var last = st.r === ROUNDS.length - 1;
       act.innerHTML = '<button class="btn primary" id="rotatenext">' + (last ? 'Finish' : 'Next car →') + '</button>';
-      document.getElementById('rotatenext').onclick = function () { ui.stopTalk(); if (last) return finish(); st.r++; startRound(); };
+      var next = function () { if (st.phase !== 'done') return; ui.stopTalk(); if (last) return finish(); st.r++; startRound(); };
+      document.getElementById('rotatenext').onclick = next;
+      svgGo(last ? '🏁 FINISH' : 'NEXT CAR →', next); guide();
     }
     function finish() {
-      st.r = ROUNDS.length - 1; setStep('Done!');
+      st.r = ROUNDS.length - 1; st.phase = 'end'; svgGo(null);
       var pct = Math.max(0, 100 - st.mistakes * 10); ui.setBest('sim:rotate', pct); if (!st.mistakes) ui.confetti();
       say('<b>🎉 You rotated all four cars!</b> Mistakes: ' + st.mistakes + '. <div class="rightans"><b>Remember:</b> rotate so all four tires wear evenly, about every 5,000 to 7,500 miles (your slides say about every 10,000), or whatever the owner’s manual says. ' +
         'Front-wheel drive: fronts straight back, rears cross forward. Rear-wheel drive or 4WD: rears straight forward, fronts cross back. Directional: front to back on the same side only. ' +
         'Car on the lift locks, lug nuts on by hand, snug in a star pattern, torque to spec.</div>', 'good');
       act.innerHTML = '<button class="btn primary" id="rotateagain">Do it again</button>';
-      document.getElementById('rotateagain').onclick = reset;
+      document.getElementById('rotateagain').onclick = reset; guide();
     }
 
     var PREP = [
@@ -209,18 +245,18 @@ CC.simList.push({ id: 'rotate', unit: 'tires', icon: '🔄', title: 'Tire rotati
       ['flat', false, 'Only rotate when a tire goes flat', 'Rotation is regular maintenance: about every 5,000 to 7,500 miles, or what the manual says.']
     ];
     function prepPanel() {
-      setStep('Get ready: tap the three right things to do first.');
       var got = {}, order = PREP.slice().sort(function () { return Math.random() - 0.5; });
       act.innerHTML = '<div class="jprepgrid" style="width:100%">' + order.map(function (p) { return '<button class="jprepbtn" data-k="' + p[0] + '">' + ui.esc(p[2]) + '</button>'; }).join('') + '</div>';
       [].forEach.call(act.querySelectorAll('.jprepbtn'), function (b) {
         b.onclick = function () {
           var p = PREP.filter(function (x) { return x[0] === b.dataset.k; })[0]; b.disabled = true;
-          if (!p[1]) { st.mistakes++; showStats(); b.classList.add('no'); return say('<b>✗ No.</b> ' + ui.esc(p[3]), 'bad'); }
+          if (!p[1]) { st.mistakes++; showStats(); b.classList.add('no'); guide(); return say('<b>✗ No.</b> ' + ui.esc(p[3]), 'bad'); }
           got[p[0]] = 1; b.classList.add('ok'); sfx.clip();
           if (Object.keys(got).length === 3) { startRound(); return say('<b>✓ Ready.</b> ' + ui.esc(p[3]) + ' Rotating tires helps them wear evenly, so they last longer.', 'good'); }
-          say('<b>✓ Yes.</b> ' + ui.esc(p[3]), 'good');
+          guide(); say('<b>✓ Yes.</b> ' + ui.esc(p[3]), 'good');
         };
       });
+      guide();
     }
     function reset() {
       ui.stopTalk();

@@ -623,9 +623,60 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
     var svg = box.querySelector('#ucsvg'), stepEl = box.querySelector('#ucstep'), stats = box.querySelector('#ucstats'), fb = box.querySelector('#ucfb'),
       panel = box.querySelector('#ucpanel'), note = box.querySelector('#ucnote'), act = box.querySelector('#ucact'), nav = box.querySelector('#ucnav'), tools = box.querySelector('#uctools'), list = box.querySelector('#uclist');
 
-    function say(html, kind) { fb.innerHTML = '<div class="msg ' + (kind || '') + '">' + html + '</div>' + ui.sayBtn(plain(html), 'Read'); }
+    function say(html, kind) { fb.innerHTML = '<div class="msg ' + (kind || '') + '">' + html + '</div>' + ui.sayBtn(plain(html), 'Read'); refresh(); }
     function hint(t) { say('💡 ' + ui.esc(t)); }
     function step(t) { stepEl.innerHTML = '<b>' + ui.esc(t) + '</b> ' + ui.sayBtn(t); }
+    /* the yellow glow (cc-next) on what to touch now; everything else loses it */
+    function nextOn(els) {
+      [].forEach.call(box.querySelectorAll('.cc-next'), function (e) { e.classList.remove('cc-next'); });
+      (els || []).forEach(function (e) { if (e && e.classList) e.classList.add('cc-next'); });
+    }
+    function sl(nl) { return [].slice.call(nl); }
+    function toolBtn(t) { return tools.querySelector('[data-t="' + t + '"]'); }
+    /* the bar + glow while inspecting: the ONE next thing to do in this view */
+    function refresh() {
+      if (!st || st.mode !== 'inspect') return;
+      var qa = fb.querySelectorAll('[data-a]');
+      if (qa.length) { step('Red flag or OK? Tap one below the picture.'); return nextOn(sl(qa)); }
+      var py = panel.querySelectorAll('[data-y]');
+      if (py.length) { step('What model year is character 10? Pick below.'); return nextOn(sl(py)); }
+      var pm = panel.querySelectorAll('[data-m]');
+      if (pm.length) { step('Do all three VINs and the year match? Pick below.'); return nextOn(sl(pm)); }
+      if (st.deciding) {
+        var off = panel.querySelector('#ucoffer');
+        if (off) { step('Tick the findings to point out. Then tap Make my offer.'); return nextOn(sl(panel.querySelectorAll('.usedcar-chk label')).concat([off])); }
+        step('Your call: buy, negotiate, inspect, or walk away? Pick below.');
+        return nextOn(sl(panel.querySelectorAll('[data-d]:not([disabled])')));
+      }
+      var r = viewStep(); step(r[0]); nextOn(r[1]);
+    }
+    function viewStep() {
+      var plainH = [], darkH = [], dropH = [], toolH = [], startH = null;
+      hots.forEach(function (h) {
+        if (h.tool === 'start') { startH = h; return; }
+        if (h.tool === 'vin') { if (!st.vins[h.which]) toolH.push(h); return; }
+        if (st.log[h.id]) return;
+        if (h.drop) { dropH.push(h); return; }
+        if (h.tool === 'towel' || h.tool === 'obd') { toolH.push(h); return; }
+        if (h.dark) { darkH.push(h); return; }
+        if (h.needStart && !st.started) return;
+        plainH.push(h);
+      });
+      function els(a) { return a.map(function (h) { return h.el; }); }
+      var TN = { magnet: '🧲 Magnet', penny: '🪙 Penny', towel: '🧻 Paper towel', obd: '🔌 OBD scanner', vin: '🔢 VIN compare' };
+      if (dropH.length && st.tool === dropH[0].drop) return st.tool === 'magnet' ? ['Drag the magnet onto a body panel.', [L.mag]] : ['Drag the penny into a tread groove.', [L.pen]];
+      if (darkH.length && st.tool === 'flash') return ['Shine the flashlight around. Tap what you see.', els(darkH)];
+      var tNow = toolH.filter(function (h) { return h.tool === st.tool; });
+      if (tNow.length) return [{ vin: 'Tap the VIN here to copy it.', towel: 'Tap the yellow dipstick to pull it.', obd: 'Tap the OBD port under the dash.' }[st.tool], els(tNow)];
+      if (startH && !st.started) return st.starting ? ['Watch the dash lights…', []] : ['Tap the START button. Watch the dash lights.', [startH.el]];
+      if (plainH.length) return ['Tap a dashed box to inspect it.', els(plainH)];
+      if (darkH.length) return ['It’s dark in there. Pick the 🔦 Flashlight below the picture.', [toolBtn('flash')]];
+      var need = toolH.length ? toolH[0].tool : dropH.length ? dropH[0].drop : null;
+      if (need) return ['Pick the ' + TN[need] + ' tool below the picture.', [toolBtn(need)]];
+      if (!VIEWS.every(function (x) { return st.seen[x[0]]; })) return ['All done here. Tap ▶ above the picture.', [nav.querySelector('#ucnext')]];
+      if (!DSTAGES.every(function (x) { return st.log['td-' + x.k]; })) return ['Tap 🚗 Test drive below the picture.', [toolBtn('drive')]];
+      return ['Done? Tap Done inspecting: decide (at the bottom).', [act.querySelector('#ucdecide')]];
+    }
     function showStats() {
       var red = 0, ok = 0; Object.keys(st.log).forEach(function (k) { if (st.log[k].bad) red++; else ok++; });
       stats.innerHTML = '<span>🚩 Red flags: ' + red + '</span><span>✓ OK: ' + ok + '</span><span>Mistakes: ' + st.mistakes + '</span>';
@@ -665,14 +716,14 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
       [].forEach.call(tools.querySelectorAll('.usedcar-tool'), function (b) { b.onclick = function () { setTool(b.dataset.t); }; });
     }
     function setTool(t) {
-      FX.audio && FX.audio();
+      FX.audio && FX.audio(); st.deciding = false;
       if (t === 'drive') return startDrive();
       st.tool = t; drawTools();
       if (TOOLHOME[t] && st.view !== TOOLHOME[t]) { st.view = TOOLHOME[t]; drawNav(); }
       draw();
       hint(TOOLSAY[t]);
     }
-    function go(v) { st.view = v; st.seen[v] = true; drawNav(); draw(); fb.innerHTML = ''; }
+    function go(v) { st.view = v; st.seen[v] = true; st.deciding = false; drawNav(); draw(); say('<b>' + ui.esc(VIEWHELP[v]) + '</b>'); }
 
     /* ---------- drawing one view + its hotspots ---------- */
     function H(id, r, o) { o = o || {}; o.id = id; o.r = r; return o; }
@@ -681,7 +732,6 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
       L.scene = mk('g', {}, svg); L.dark = mk('g', {}, svg); L.hot = mk('g', {}, svg); L.tool = mk('g', {}, svg); L.fx = mk('g', {}, svg);
       st.seen[st.view] = true;
       hots = (VIEWDRAW[st.view] || function () { return []; })();
-      step(VIEWHELP[st.view]);
       /* darkness + flashlight */
       if (st.darkRects && st.darkRects.length) {
         var mid = 'ucmask' + (++ART.n), m = mk('mask', { id: mid }, L.dark);
@@ -702,6 +752,7 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
       if (st.tool === 'magnet' && st.view === 'side') { svg.classList.add('usedcar-dragmode'); L.magHome = [1470, 120]; L.mag = ART.magnet(L.tool, L.magHome[0], L.magHome[1]); L.toolLbl = txt(L.tool, 1470, 210, 'Drag me'); }
       if (st.tool === 'penny' && st.view === 'tires') { svg.classList.add('usedcar-dragmode'); L.penHome = [1230, 220]; L.pen = ART.penny(L.tool, L.penHome[0], L.penHome[1], 62, true); L.toolLbl = txt(L.tool, 1230, 330, 'Drag the penny into a groove'); }
       if (st.flash && L.hole) moveLight(st.flash[0], st.flash[1]);
+      refresh();
     }
     function moveLight(x, y) { if (!L.hole) return; L.hole.setAttribute('cx', x); L.hole.setAttribute('cy', y); L.holeSoft.setAttribute('cx', x); L.holeSoft.setAttribute('cy', y); }
 
@@ -884,6 +935,7 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
       fb.innerHTML = '<div class="msg"><b>🔍 What you see:</b> ' + ui.esc(seeTxt) + '<div class="usedcar-ask"><button class="btn" data-a="1">🚩 Red flag</button><button class="btn" data-a="0">👍 Looks OK</button></div></div>' + ui.sayBtn('What you see: ' + seeTxt, 'Read');
       [].forEach.call(fb.querySelectorAll('[data-a]'), function (b) { b.onclick = function () { answer(h, b.dataset.a === '1'); }; });
       fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      refresh();
     }
     function answer(h, saysBad) {
       var bad = isBad(h), right = saysBad === bad;
@@ -896,6 +948,7 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
       else say('<b>✗ That one is normal.</b> ' + ui.esc(h.okWhy) + '<div class="rightans">Logged as OK. Save your red flags for real problems, so the seller takes you seriously.</div>', 'bad');
       showStats(); drawNote();
       if (st.afterAnswer) { var f = st.afterAnswer; st.afterAnswer = null; f(); }
+      refresh();
     }
     function drawNote() {
       var keys = Object.keys(st.log);
@@ -994,7 +1047,7 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
     }
     function startEngine() {
       if (st.started) return say('The engine is already running. Tap the dash lights to inspect them.', 'good');
-      sfx.crank && sfx.crank();
+      st.starting = true; sfx.crank && sfx.crank();
       var lamps = L.cab && L.cab.lamp;
       if (lamps) Object.keys(lamps).forEach(function (k) { lamps[k].setAttribute('opacity', 1); });
       say('<b>🔑 Bulb check:</b> every warning light comes on for a second when you start the car. That shows the bulbs work.');
@@ -1013,7 +1066,7 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
       vinPanel();
       var left = ['dash', 'door', 'title'].filter(function (k) { return !st.vins[k]; });
       if (left.length) hint('Copied. Still to copy: ' + left.map(function (k) { return { dash: 'the dash plate (Front)', door: 'the door sticker (Driver side)', title: 'the title (Paperwork)' }[k]; }).join(', ') + '.');
-      else fb.innerHTML = '';
+      else { fb.innerHTML = ''; refresh(); }
     }
     function vinBoxes(v, ref, showDiff) {
       var out = ''; for (var i = 0; i < 17; i++) out += '<span class="vb small' + (showDiff && ref && v[i] !== ref[i] ? ' diff' : '') + (i === 9 ? ' y' : '') + '"><small>' + (i + 1) + '</small>' + v[i] + '</span>';
@@ -1052,15 +1105,16 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
           vinPanel();
         };
       });
+      refresh();
     }
 
     /* ---------- test drive ---------- */
     var DSTAGES = [
-      { k: 'smoke', say: 'Step 1 of 5: Start the engine and watch the tailpipe.', btn: '🔑 Press START' },
-      { k: 'clunk', say: 'Step 2 of 5: Drive slowly over the bumpy road. Hold the gas pedal.', hold: 'gas' },
-      { k: 'pull', say: 'Step 3 of 5: Straight, flat road. Hold the gas to get up to speed.', hold: 'gas' },
-      { k: 'brakes', say: 'Step 4 of 5: Stop sign ahead. Hold the brake until you stop.', hold: 'brake' },
-      { k: 'slip', say: 'Step 5 of 5: Merge onto the highway. Hold the gas all the way down.', hold: 'gas' }
+      { k: 'smoke', say: 'Test 1 of 5: Tap Press START below. Watch the tailpipe.', btn: '🔑 Press START' },
+      { k: 'clunk', say: 'Test 2 of 5: Hold the GAS button below. Drive over the bumps.', hold: 'gas' },
+      { k: 'pull', say: 'Test 3 of 5: Hold the GAS button below to speed up.', hold: 'gas' },
+      { k: 'brakes', say: 'Test 4 of 5: Stop sign ahead! Hold the BRAKE button below.', hold: 'brake' },
+      { k: 'slip', say: 'Test 5 of 5: Merge onto the highway. Hold the GAS button below.', hold: 'gas' }
     ];
     var DRIVEHOT = {
       smoke: function () { return { id: 'td-smoke', flag: 'smoke', short: 'Startup smoke', see: car.v.smoke === 'blue' ? 'A cloud of blue-gray smoke came out of the tailpipe when it started.' : 'Thick white smoke that smells sweet came out of the tailpipe.', why: car.v.smoke === 'blue' ? 'Blue smoke means the engine is burning oil (worn rings or valve seals). Big, expensive engine work.' : 'Thick, sweet white smoke means it’s burning coolant, often a blown head gasket. Very expensive.', okSee: 'It started right up. No smoke.', okWhy: 'A little clear vapor on a cold day is normal. Blue or thick white smoke is not.' }; },
@@ -1071,7 +1125,7 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
     };
     var D = null;
     function startDrive() {
-      st.mode = 'drive'; st.tool = 'look'; fb.innerHTML = ''; panel.innerHTML = '';
+      st.mode = 'drive'; st.tool = 'look'; st.deciding = false; fb.innerHTML = ''; panel.innerHTML = '';
       drawNav(); drawTools();
       svg.innerHTML = ''; ART.defs(svg);
       var R = ART.road(svg);
@@ -1160,8 +1214,9 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
       if (S.k === 'smoke') {
         D.v = 0; D.on = false; D.rpm = 0;
         panel.innerHTML = '<div class="usedcar-ask"><button class="btn primary" id="ucstart">' + S.btn + '</button></div>';
+        nextOn([panel.querySelector('#ucstart')]);
         panel.querySelector('#ucstart').onclick = function () {
-          this.disabled = true; sfx.crank && sfx.crank();
+          this.disabled = true; sfx.crank && sfx.crank(); step('Watch the tailpipe…'); nextOn([]);
           setTimeout(function () {
             if (!D) return;
             sfx.vroom && sfx.vroom(); D.on = true; D.rpm = 1100;
@@ -1172,12 +1227,12 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
       } else if (S.k === 'clunk') {
         D.vmax = 3; D.cruise = false; D.stageStart = D.dist;
         [500, 1100, 1700].forEach(function (a) { var el = mk('g', {}, D.R.bumps); mk('ellipse', { cx: 0, cy: 790, rx: 44, ry: 13, fill: '#e6b422', stroke: '#222', 'stroke-width': 3 }, el); D.bumps.push({ at: D.dist * 3 + a + 400, el: el }); });
-        panel.innerHTML = '<div class="usedcar-ask">' + holdBtn('⬆ Hold the GAS', 'gas') + '</div>'; wireHold();
+        panel.innerHTML = '<div class="usedcar-ask">' + holdBtn('⬆ Hold the GAS', 'gas') + '</div>'; wireHold(); nextOn(sl(panel.querySelectorAll('[data-hold]')));
       } else if (S.k === 'pull') {
         D.vmax = 6; D.cruise = false;
-        panel.innerHTML = '<div class="usedcar-ask">' + holdBtn('⬆ Hold the GAS', 'gas') + '<button class="btn" id="ucloose" disabled>✋ Loosen your grip</button></div>'; wireHold();
+        panel.innerHTML = '<div class="usedcar-ask">' + holdBtn('⬆ Hold the GAS', 'gas') + '<button class="btn" id="ucloose" disabled>✋ Loosen your grip</button></div>'; wireHold(); nextOn(sl(panel.querySelectorAll('[data-hold]')));
         panel.querySelector('#ucloose').onclick = function () {
-          this.disabled = true; D.cruise = true;
+          this.disabled = true; D.cruise = true; step('Watch the car…'); nextOn([]);
           if (car.F.pull) {
             var t0 = performance.now();
             (function f(now) { if (!D) return; var k = Math.min(1, (now - t0) / 1400); D.drift = 50 * k; if (k < 1) requestAnimationFrame(f); else { pop('Drifting right!', 700, 560); setTimeout(function () { if (!D) return; D.drift = 0; ask(); }, 900); } })(t0);
@@ -1185,10 +1240,10 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
         };
       } else if (S.k === 'brakes') {
         D.vmax = 6; D.v = Math.max(D.v, 6); D.cruise = true; D.signAt = D.dist * 3 + 1700; D.R.sign.setAttribute('opacity', 1);
-        panel.innerHTML = '<div class="usedcar-ask">' + holdBtn('⬇ Hold the BRAKE', 'brake') + '</div>'; wireHold();
+        panel.innerHTML = '<div class="usedcar-ask">' + holdBtn('⬇ Hold the BRAKE', 'brake') + '</div>'; wireHold(); nextOn(sl(panel.querySelectorAll('[data-hold]')));
       } else {
         D.vmax = 13; D.cruise = false;
-        panel.innerHTML = '<div class="usedcar-ask">' + holdBtn('⬆ Hold the GAS (floor it)', 'gas') + '</div>'; wireHold();
+        panel.innerHTML = '<div class="usedcar-ask">' + holdBtn('⬆ Hold the GAS (floor it)', 'gas') + '</div>'; wireHold(); nextOn(sl(panel.querySelectorAll('[data-hold]')));
       }
     }
     function smoke() {
@@ -1206,7 +1261,7 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
       if (D.asked) return;
       var s = st.dstage;
       if (s === 'clunk' && D.bumps.length && D.bumps[2].hit && !D.endT) { D.endT = setTimeout(function () { if (!D) return; D.endT = 0; D.gas = false; D.cruise = false; ask(); }, 900); }
-      if (s === 'pull') { var lb = panel.querySelector('#ucloose'); if (lb && lb.disabled && D.v >= 5.6 && !D.cruise && !lb.dataset.used) { lb.disabled = false; lb.dataset.used = 1; D.cruise = true; D.gas = false; step('Now loosen your grip on the wheel for a moment. Does the car go straight?'); } }
+      if (s === 'pull') { var lb = panel.querySelector('#ucloose'); if (lb && lb.disabled && D.v >= 5.6 && !D.cruise && !lb.dataset.used) { lb.disabled = false; lb.dataset.used = 1; D.cruise = true; D.gas = false; step('Tap Loosen your grip below. Does the car go straight?'); nextOn([lb]); } }
       if (s === 'brakes') {
         if (D.brake && D.v > 0.2 && car.F.brakes) {
           D.gt = (D.gt || 0) + 1;
@@ -1232,6 +1287,7 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
       [].forEach.call(panel.querySelectorAll('[data-hold]'), function (b) { b.disabled = true; b.classList.remove('on'); });
       var h = DRIVEHOT[st.dstage]();
       fb.innerHTML = '<div class="msg"><b>How did that feel?</b><div class="usedcar-ask"><button class="btn" data-a="1">🚩 Something’s wrong</button><button class="btn" data-a="0">👍 Felt normal</button></div></div>';
+      step('How did that feel? Pick an answer below.'); nextOn(sl(fb.querySelectorAll('[data-a]')));
       [].forEach.call(fb.querySelectorAll('[data-a]'), function (b) {
         b.onclick = function () {
           var said = b.dataset.a === '1', bad = !!car.F[h.flag];
@@ -1243,8 +1299,9 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
     }
     function stageDone(all) {
       var next = DSTAGES.map(function (s) { return s.k; }).filter(function (k) { return !st.log['td-' + k]; })[0];
-      if (!next || all) { st.dstage = null; step('Test drive done. Head back to the car.'); panel.innerHTML = '<div class="usedcar-ask"><button class="btn primary" id="ucdback">⬅ Back to the car</button></div>'; panel.querySelector('#ucdback').onclick = endDrive; return; }
+      if (!next || all) { st.dstage = null; step('Test drive done. Tap Back to the car below.'); panel.innerHTML = '<div class="usedcar-ask"><button class="btn primary" id="ucdback">⬅ Back to the car</button></div>'; panel.querySelector('#ucdback').onclick = endDrive; nextOn([panel.querySelector('#ucdback')]); return; }
       panel.innerHTML = '<div class="usedcar-ask"><button class="btn primary" id="ucdnext">Next ▶</button><button class="btn" id="ucdback">⬅ Back to the car</button></div>';
+      step('Tap Next below for the next test.'); nextOn([panel.querySelector('#ucdnext')]);
       panel.querySelector('#ucdnext').onclick = function () { st.dstage = next; fb.innerHTML = ''; runStage(); };
       panel.querySelector('#ucdback').onclick = endDrive;
     }
@@ -1255,7 +1312,7 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
 
     /* ---------- deciding ---------- */
     function decidePanel(extra) {
-      st.tool = 'look'; drawTools();
+      st.tool = 'look'; st.deciding = true; drawTools();
       var red = Object.keys(st.log).filter(function (k) { return st.log[k].bad; }).length;
       var msg = 'Your call. You logged ' + red + ' red flag' + (red === 1 ? '' : 's') + '. What do you do?';
       panel.innerHTML = (extra || '') + '<div><b>' + msg + '</b> ' + ui.sayBtn(msg + ' Buy it at the asking price, negotiate using your findings, pay for a pre-purchase inspection, or walk away.') + '</div><div class="usedcar-dec">' +
@@ -1265,6 +1322,7 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
         '<button data-d="walk">🚶 Walk away</button></div><div id="ucsub"></div>';
       [].forEach.call(panel.querySelectorAll('[data-d]'), function (b) { b.onclick = function () { decide(b.dataset.d); }; });
       panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      refresh();
     }
     function decide(d) {
       var c = cats(), probs = Object.keys(car.F), sub = panel.querySelector('#ucsub');
@@ -1322,6 +1380,7 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
           var off = cost(ticked), newP = Math.max(500, Math.round((car.price - off) / 50) * 50), missedT = known2.filter(function (f) { return ticked.indexOf(f) < 0; });
           return finish('nego', '<b>✓ Smart: negotiate.</b> You pointed out ' + ui.esc(names(ticked)) + '. ' + ui.esc(car.sellerFirst) + ' says: “Fair enough. ' + money(newP) + ' and it’s yours.” You saved ' + money(car.price - newP) + '.' + (missedT.length ? ' (You could also have mentioned: ' + ui.esc(names(missedT)) + '.)' : '') + (st.ppi ? '' : ' Before you pay, a pre-purchase inspection is still a good idea.'));
         };
+        refresh();
       }
     }
     function cost(arr) { var t = 0, acc = false; arr.forEach(function (f) { if (f === 'paint' || f === 'filler') { if (!acc) { t += 900; acc = true; } } else t += FLAG[f].cost || 0; }); return t; }
@@ -1344,6 +1403,7 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
       fb.innerHTML = '';
       act.innerHTML = '<button class="btn primary" id="ucagain">🔄 Do it again (new car)</button>';
       act.querySelector('#ucagain').onclick = reset;
+      step('Read your results, or tap Do it again.'); nextOn([act.querySelector('#ucagain')]);
       panel.scrollIntoView({ block: 'start', behavior: 'smooth' });
     }
 
@@ -1357,6 +1417,7 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
       say('<b>🕵️ You’re the detective.</b> Walk around the car with the arrows. Tap anything with a dashed outline and decide: red flag or OK? Use the tools. When you’re done, decide what to do.');
       act.innerHTML = '<button class="btn primary" id="ucdecide">🧾 Done inspecting: decide</button>';
       act.querySelector('#ucdecide').onclick = function () { if (st.mode === 'drive') endDrive(); if (st.mode === 'inspect') decidePanel(); };
+      refresh();
     }
     reset();
   };

@@ -164,6 +164,7 @@ CC.simList.push({ id: 'interior', unit: 'detail', icon: '🧹', title: 'Interior
     function tryAgain(head, why, right, text, after) {
       bad(head, why, right, text);
       fb.innerHTML += '<div class="actions"><button class="btn primary" id="inttry">Try again</button></div>';
+      showStep();
       document.getElementById('inttry').onclick = function () { ui.stopTalk(); st.fx.innerHTML = ''; st.busy = false; fb.innerHTML = ''; if (after) after(); showStep(); };
     }
     /* a gentle reminder that never wipes out a mistake's explanation: below a ✗ message it is added as its own line */
@@ -228,10 +229,49 @@ CC.simList.push({ id: 'interior', unit: 'detail', icon: '🧹', title: 'Interior
       }
       showStep();
     }
+    /* the YOUR TURN bar: one short thing to do now, plus the glow on what to touch (teacher rule: always obvious) */
+    var PICK = {
+      top: 'Where do you start inside? Pick a tool below the picture.',
+      vac: 'Vacuum the seats and the carpet. Pick a tool below.',
+      revac: 'Dust fell on the clean seats! Vacuum again. Pick a tool below.',
+      torn: 'Loosen the stains deep in the fabric. Pick a tool below.',
+      extract: 'Get the dirty cleaner out of the fabric. Pick a tool below.',
+      surf: 'Clean the dash, steering wheel and armrests. Pick a tool below.',
+      glass: 'Last step: clean the inside of the windows. Pick a tool below.',
+      cool: 'You just drove in. What do you do first? Pick below the picture.',
+      degrease: 'Clean off the grease and grime. Pick a tool below.',
+      agitate: 'Work the degreaser into the grime. Pick a tool below.',
+      rinse: 'Rinse the engine bay. Pick a tool below.',
+      dry: 'Dry the engine bay. Pick a tool below.',
+      dress: 'Last step: make the plastic and rubber look new. Pick a tool below.'
+    };
+    function nextOn(els) {
+      els = (els || []).filter(function (e) { return !!e; });
+      [].forEach.call(box.querySelectorAll('.cc-next'), function (e) { if (els.indexOf(e) < 0) e.classList.remove('cc-next'); });
+      els.forEach(function (e) { e.classList.add('cc-next'); });
+    }
+    function trayBtns() { return [].filter.call(tray.querySelectorAll('.interior-tool'), function (b) { return !b.disabled; }); }
+    function turn() {
+      var s = cur(), t = st.tool, again = fb.querySelector('#inttry');
+      if (again) return ['Read what happened, then tap Try again.', [again]];
+      if (st.over) return st.part === 1 ? ['Read your results, then tap Next: the engine bay.', [document.getElementById('intnext')]] : ['Read your results, or tap Do it again.', [document.getElementById('intagain')]];
+      if (!s) return ['', []];
+      if (s.id === 'cool' && st.busy) return ['Wait for the engine to cool…', []];
+      if (s.id === 'trash') return ['Drag the trash to the can and the mats out of the car.', st.items.filter(function (i) {
+        return !i.done && (i.kind === 'trash' || !st.items.some(function (j) { return j.kind === 'trash' && j.mat === i.id && !j.done; }));
+      }).map(function (i) { return i.el; })];
+      if (s.id === 'cover' && !t) return ['Drag a Plastic cover onto each part water could hurt.', st.items.filter(function (i) { return i.kind === 'cover' && !i.done; }).map(function (i) { return i.el; })];
+      if (s.id === 'uncover' && !t) return ['Tap each plastic cover to take it off.', NEED.filter(function (k) { return st.wrapped[k]; }).map(function (k) { return st.wraps[k]; })];
+      if (!t) return [PICK[s.id] || SAY[s.id], trayBtns()];
+      return ['Drag the ' + TN(t).name + ' back and forth over ' + (st.part === 1 ? 'the car.' : 'the engine bay.'), [st.tags]];
+    }
     function showStep() {
-      var s = cur(), m = s ? SAY[s.id] : (st.part === 1 ? 'The inside is clean!' : 'Done!');
-      stepEl.innerHTML = '<span class="interior-part">Part ' + st.part + ' of 2: ' + (st.part === 1 ? 'Interior' : 'Engine bay') + '</span> <b>' + ui.esc(m) + '</b> ' + ui.sayBtn(m);
-      showStats();
+      var r = turn(), m = r[0] || (st.part === 1 ? 'The inside is clean!' : 'Done!');
+      if (stepEl.getAttribute('data-m') !== st.part + m) {
+        stepEl.setAttribute('data-m', st.part + m);
+        stepEl.innerHTML = '<span class="interior-part">Part ' + st.part + ' of 2: ' + (st.part === 1 ? 'Interior' : 'Engine bay') + '</span> <b>' + ui.esc(m) + '</b> ' + ui.sayBtn(m);
+      }
+      nextOn(r[1]); showStats();
     }
     function stepProg(s) {
       if (!s) return null;
@@ -275,7 +315,7 @@ CC.simList.push({ id: 'interior', unit: 'detail', icon: '🧹', title: 'Interior
       st.cur.ring.setAttribute('r', t ? TN(t).r : 0);
       st.cur.icon.innerHTML = t ? ICON[t] : '';
       if (!t) st.cur.g.setAttribute('opacity', 0);
-      if (st.steps) showStats();
+      if (st.steps) showStep();
     }
     function ready(t) {
       var where = st.part === 1 ? 'over the inside of the car' : 'over the engine bay';
@@ -542,7 +582,7 @@ CC.simList.push({ id: 'interior', unit: 'detail', icon: '🧹', title: 'Interior
         'Keep dressing on the plastic covers and the rubber hoses. Never on belts or pulleys.');
     }
     function cool() {
-      st.busy = true; setTool(null);
+      st.busy = true; setTool(null); showStep();
       say('<b>Waiting for the engine to cool…</b> Watch the temperature gauge. (In real life this can take 30 minutes or more.)', 'Waiting for the engine to cool. Watch the temperature gauge. In real life this can take 30 minutes or more.', '');
       var t0 = performance.now(), dur = RM ? 1200 : 4200;
       (function f(now) {
@@ -609,7 +649,7 @@ CC.simList.push({ id: 'interior', unit: 'detail', icon: '🧹', title: 'Interior
       say('Drag the mat out of the car, to the <b>mats spot</b> (top left).', 'Drag the mat out of the car, to the mats spot, top left.', '');
     }
     function itemDone() {
-      showStats();
+      showStep();
       var left = st.items.filter(function (i) { return !i.done; }).length;
       if (left) return fb.innerHTML = '<div class="msg good">✓ Out. ' + left + ' more to go.</div>';
       stepDone(S('trash'));
@@ -626,7 +666,7 @@ CC.simList.push({ id: 'interior', unit: 'detail', icon: '🧹', title: 'Interior
       if (st.wrapped[s.id]) return say(ui.esc(s.name.charAt(0).toUpperCase() + s.name.slice(1)) + ' is already covered.', s.name + ' is already covered.', '');
       it.done = true; it.el.style.display = 'none'; st.wrapped[s.id] = true; sfx.click();
       var w = st.wraps[s.id]; w.style.display = ''; if (!RM) w.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 });
-      showStats();
+      showStep();
       var left = uncovered().length;
       if (left) return fb.innerHTML = '<div class="msg good">✓ ' + ui.esc(s.name.charAt(0).toUpperCase() + s.name.slice(1)) + ' covered. Is anything else electrical?</div>';
       stepDone(S('cover'));
@@ -639,7 +679,7 @@ CC.simList.push({ id: 'interior', unit: 'detail', icon: '🧹', title: 'Interior
       var w = st.wraps[id];
       if (!RM) w.animate([{ opacity: 1, transform: 'translate(0,0)' }, { opacity: 0, transform: 'translate(0,-60px)' }], { duration: 350, fill: 'forwards' });
       setTimeout(function () { w.style.display = 'none'; }, 360);
-      showStats();
+      showStep();
       if (NEED.every(function (k) { return !st.wrapped[k]; })) stepDone(c);
     }
 
@@ -771,7 +811,7 @@ CC.simList.push({ id: 'interior', unit: 'detail', icon: '🧹', title: 'Interior
       PUL.forEach(function (c) { mk('circle', { cx: c[0], cy: c[1], r: c[2], fill: '#6c747c', stroke: '#141414', 'stroke-width': 12 }, g); mk('circle', { cx: c[0], cy: c[1], r: c[2] * 0.35, fill: '#adb5bd' }, g); });
       /* temperature gauge (on the left fender) */
       mk('rect', { x: 12, y: 108, width: 176, height: 150, rx: 16, fill: '#101215', stroke: '#495057', 'stroke-width': 3 }, g);
-      var t = mk('text', { x: 100, y: 136, 'text-anchor': 'middle', fill: '#dee2e6', 'font-size': 19, 'font-weight': 800, 'font-family': 'system-ui, sans-serif' }, g); t.textContent = 'ENGINE TEMP';
+      var t = mk('text', { x: 100, y: 136, 'text-anchor': 'middle', fill: '#dee2e6', 'font-size': 22, 'font-weight': 800, 'font-family': 'system-ui, sans-serif' }, g); t.textContent = 'ENGINE TEMP';
       mk('path', { d: 'M 42 214 A 58 58 0 0 1 100 156', stroke: '#4dabf7', 'stroke-width': 10, fill: 'none' }, g);
       mk('path', { d: 'M 100 156 A 58 58 0 0 1 158 214', stroke: '#ff6b6b', 'stroke-width': 10, fill: 'none' }, g);
       t = mk('text', { x: 30, y: 246, 'text-anchor': 'middle', fill: '#4dabf7', 'font-size': 22, 'font-weight': 900, 'font-family': 'system-ui, sans-serif' }, g); t.textContent = 'C';
@@ -868,6 +908,7 @@ CC.simList.push({ id: 'interior', unit: 'detail', icon: '🧹', title: 'Interior
       say('<b>✓ The inside is clean!</b> Mistakes in Part 1: ' + m + '. <div class="rightans"><b>The order:</b> ' + R1 + '</div>', 'The inside is clean! Mistakes in part 1: ' + m + '. The order: ' + R1, 'good');
       act.innerHTML = '<button class="btn primary" id="intnext">Next: the engine bay</button>';
       document.getElementById('intnext').onclick = function () { startPart(2); };
+      showStep();
     }
     function allDone() {
       setTool(null); st.over = true; showStep();
@@ -887,6 +928,7 @@ CC.simList.push({ id: 'interior', unit: 'detail', icon: '🧹', title: 'Interior
         speak + ' Interior: ' + R1 + ' Engine bay: ' + R2, 'good');
       act.innerHTML = '<button class="btn primary" id="intagain">Do it again</button>';
       document.getElementById('intagain').onclick = reset;
+      showStep();
     }
     function reset() { st = { mistakes: 0, mk: [0, 0], uid: 0, skipped: false }; startPart(1); }
 
@@ -919,7 +961,7 @@ CC.simList.push({ id: 'interior', unit: 'detail', icon: '🧹', title: 'Interior
     function up(ev) {
       if (!st) return;
       if (st.drag) return endDrag(toSvg(ev));
-      if (!st.stroke) return; st.stroke = null; checkStep(); showStats();
+      if (!st.stroke) return; st.stroke = null; checkStep(); showStep();
     }
     svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
     svg.addEventListener('pointerleave', function () { if (st && st.cur && !st.stroke) st.cur.g.setAttribute('opacity', 0); });

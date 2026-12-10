@@ -108,15 +108,53 @@
     function say(html, kind) { fb.innerHTML = '<div class="msg ' + (kind || '') + '">' + html + '</div>' + ui.sayBtn(strip(html), 'Read'); }
     function bad(html) { st.mistakes++; showStats(); say(html, 'bad'); }
     function showStats() { stats.innerHTML = '<span>Mistakes: ' + st.mistakes + '</span><span>💥 Disasters: ' + st.disasters + '</span>'; }
-    function setStep(text) { stepEl.innerHTML = '<b>' + ui.esc(text) + '</b> ' + ui.sayBtn(text); showStats(); }
+    function setStep(text) { if (stepEl.getAttribute('data-m') !== text) { stepEl.setAttribute('data-m', text); stepEl.innerHTML = '<b>' + ui.esc(text) + '</b> ' + ui.sayBtn(text); } showStats(); }
+    /* the YOUR TURN bar + the glow on what to touch now (teacher rule: always obvious; choices glow together) */
+    var BELOW = ' Pick an answer below the picture.';
+    function nextOn(els) {
+      [].forEach.call(box.querySelectorAll('.cc-next'), function (e) { if (els.indexOf(e) < 0) e.classList.remove('cc-next'); });
+      els.forEach(function (e) { if (e && !e.classList.contains('cc-next')) e.classList.add('cc-next'); });
+    }
+    function nutEls(want) { var out = []; (st.nutEls || []).forEach(function (e, i) { if (e && want(st.nuts[i])) out.push(e); }); return out; }
+    function turn() {
+      var ph = st.phase, btns = [].slice.call(act.querySelectorAll('button')), hold = box.querySelector('#flhold');
+      if (st.boom) return ['Read what happened, then tap Try again.', btns];
+      switch (ph) {
+        case 'setup': return [SETUP[st.setup].q + BELOW, btns];
+        case 'chock': return ['Drag the CHOCK on the top-view map to the wheel diagonal from the flat.', [mapChock]];
+        case 'hubcap': return ['Tap the hubcap to pry it off.', [st.hcEl]];
+        case 'order': return ['Loosen the nuts or jack it up: which comes first?' + BELOW, btns];
+        case 'loosen':
+          if (st.wr.on < 0) return ['Tap a tight lug nut to put the wrench on it.', nutEls(function (n) { return n === 'tight'; })];
+          return ['Turn the wrench: drag it around the nut. Lefty loosey!', [wrenchG]];
+        case 'jack': return ['Drag the FLOOR JACK under the car to the right lift point.', [jackG]];
+        case 'lift': return ['Pump the jack: drag its handle down, or hold the button below.', [pumpG, hold]];
+        case 'removeNuts': return ['Tap each loose lug nut to spin it off.', nutEls(function (n) { return n === 'loose'; })];
+        case 'removeFlat': return ['Drag the flat tire away from the car.', [wheelG]];
+        case 'mountSpare': return ['Drag the SPARE onto the wheel studs.', [spareG]];
+        case 'handTighten': return ['Tap each empty stud to start its nut by hand.', nutEls(function (n) { return n === 'off'; })];
+        case 'lower': return ['Hold the release-valve button below the picture to lower the car.', [hold]];
+        case 'snug': return ['Snug the nuts: tap them in a STAR pattern.', nutEls(function (n) { return n !== 'snug'; })];
+        case 'torque': return ['Torque to ' + MANUAL.torque + ' ft-lb: tap the nuts in a STAR pattern.', nutEls(function (n) { return n !== 'torqued'; })];
+        case 'gauge': return ['Drag the tire gauge onto the spare’s valve stem.', [gaugeG]];
+        case 'gaugeQ': return ['The gauge says ' + st.psi + ' PSI. Is the spare ready?' + BELOW, btns];
+        case 'speed': return ['How fast can you drive on this donut spare?' + BELOW, btns];
+        case 'done': return ['Read your results, or tap Do it again.', btns];
+      }
+      return [STEP[ph] || '', []];
+    }
+    function refresh() {
+      if (!st || !stepEl) return;
+      var r = turn(); if (r[0]) setStep(r[0]);
+      nextOn(r[1].filter(function (e) { return !!e; }));
+    }
     function go(phase) {
       st.phase = phase;
       if (phase === 'lift') st.liftedOnce = false;
-      if (STEP[phase]) setStep(STEP[phase]);
       showView(CAR_PHASES.indexOf(phase) >= 0 ? 'car' : 'wheel');
       crawlButton();
       if (phase === 'lift' || phase === 'lower') crankButtons();
-      drawJack(); renderWheel();
+      drawJack(); renderWheel(); refresh();
     }
     function showView(v) {
       if (st.view === v) return; st.view = v;
@@ -138,7 +176,8 @@
       setTimeout(function () {
         fb.innerHTML = '<div class="msg bad boommsg">' + html + '</div>' + ui.sayBtn(strip(html), 'Read why');
         act.innerHTML = '<button class="btn primary" id="flagain">Try again</button>';
-        box.querySelector('#flagain').onclick = function () { fxC.innerHTML = ''; fxW.innerHTML = ''; st.busy = false; fb.innerHTML = ''; act.innerHTML = ''; retry(); };
+        box.querySelector('#flagain').onclick = function () { st.boom = false; fxC.innerHTML = ''; fxW.innerHTML = ''; st.busy = false; fb.innerHTML = ''; act.innerHTML = ''; retry(); refresh(); };
+        st.boom = true; refresh();
       }, 1300);
     }
 
@@ -255,13 +294,13 @@
       mk('rect', { x: 1300, y: 124, width: 222, height: 112, rx: 34, fill: BODY, stroke: '#1b1f2a', 'stroke-width': 4 }, m);
       mk('rect', { x: 1372, y: 138, width: 70, height: 84, rx: 12, fill: '#bfe3f7', stroke: '#1f3550', 'stroke-width': 3 }, m);
       var fr = mk('text', { x: 1262, y: 186, 'text-anchor': 'middle', style: 'font:900 20px system-ui,sans-serif;fill:#3a3f5c' }, m); fr.textContent = '◀';
-      var ft = mk('text', { x: 1262, y: 212, 'text-anchor': 'middle', style: 'font:800 13px system-ui,sans-serif;fill:#3a3f5c' }, m); ft.textContent = 'FRONT';
+      var ft = mk('text', { x: 1262, y: 212, 'text-anchor': 'middle', style: 'font:800 19px system-ui,sans-serif;fill:#3a3f5c' }, m); ft.textContent = 'FRONT';
       Object.keys(MAPW).forEach(function (k) {
         var w = MAPW[k], flat = k === st.flatMap;
         mk('rect', { x: w[0] - 30, y: w[1] - 13, width: 60, height: 26, rx: 8, fill: flat ? '#d9262b' : '#1d1d20' }, m);
-        if (flat) { var ff = mk('text', { x: w[0], y: w[1] + 44, 'text-anchor': 'middle', style: 'font:900 18px system-ui,sans-serif;fill:#d9262b' }, m); ff.textContent = 'FLAT'; }
+        if (flat) { var ff = mk('text', { x: w[0], y: w[1] + 44, 'text-anchor': 'middle', style: 'font:900 22px system-ui,sans-serif;fill:#d9262b' }, m); ff.textContent = 'FLAT'; }
       });
-      var side = mk('text', { x: 1410, y: 340, 'text-anchor': 'middle', style: 'font:700 16px system-ui,sans-serif;fill:#596087' }, m); side.textContent = '▼ the side you see ▼';
+      var side = mk('text', { x: 1410, y: 340, 'text-anchor': 'middle', style: 'font:800 22px system-ui,sans-serif;fill:#596087' }, m); side.textContent = '▼ the side you see ▼';
       mapMarks = mk('g', {}, m);
       mapChock = mk('g', { class: 'fl-grab' }, carView);
       st.chockPos = { x: 1272, y: 296 }; drawChock();
@@ -280,7 +319,8 @@
       if (st.chock) return;
       mk('circle', { cx: st.chockPos.x, cy: st.chockPos.y, r: 46, fill: '#fff', 'fill-opacity': 0 }, mapChock);
       chockShape(mapChock, st.chockPos.x, st.chockPos.y, 0.36);
-      if (st.phase === 'chock' && !svg.classList.contains('dragging')) { var t = mk('text', { x: st.chockPos.x, y: st.chockPos.y - 30, 'text-anchor': 'middle', style: 'font:800 15px system-ui,sans-serif;fill:#6b5200' }, mapChock); t.textContent = 'CHOCK'; }
+      if (st.phase === 'chock' && !svg.classList.contains('dragging')) { var t = mk('text', { x: st.chockPos.x, y: st.chockPos.y - 30, 'text-anchor': 'middle', style: 'font:900 22px system-ui,sans-serif;fill:#6b5200' }, mapChock); t.textContent = 'CHOCK'; }
+      refresh();
     }
     function dropChock(p) {
       var best = null, bd = 75;
@@ -321,7 +361,8 @@
       if (hitAll) mk('rect', { x: 30, y: 140, width: 500, height: 200, fill: '#fff', 'fill-opacity': 0 }, g);
       c = s = null;
     }
-    function drawJack() {
+    function drawJack() { drawJack0(); refresh(); }
+    function drawJack0() {
       if (!jackG) return;
       jackG.innerHTML = ''; pumpG.innerHTML = '';
       if (st.jackGone) return;
@@ -545,7 +586,7 @@
       /* hub sprite: rotor, caliper and the 5 wheel studs (seen when the wheel is off) */
       hubL.innerHTML = '';
       mk('image', { href: 'img/sim/flat-wheel-hub.svg', x: CX - S / 2, y: hy - S / 2, width: S, height: S }, hubL);
-      wheelG.innerHTML = '';
+      wheelG.innerHTML = ''; st.nutEls = []; st.hcEl = null;
       if (st.wheel === 'none') return drawWrench();
       var g = mk('g', { transform: 'translate(' + (CX + st.wheelDx) + ',' + hy + ') rotate(' + st.spin + ')' }, wheelG);
       if (st.wheel === 'flat') {
@@ -562,7 +603,7 @@
       }
       for (var i = 0; i < 5; i++) drawNut(g, i);
       if (st.hubcap && st.wheel === 'flat') {
-        var hc = mk('g', { class: 'fl-tap' }, g);
+        var hc = mk('g', { class: 'fl-tap' }, g); st.hcEl = hc;
         mk('circle', { r: 212, fill: '#d7dbe0', stroke: '#9aa1ab', 'stroke-width': 6 }, hc);
         for (var v = 0; v < 10; v++) mk('rect', { x: 100, y: -10, width: 90, height: 20, rx: 10, fill: '#a3a9b1', transform: 'rotate(' + (v * 36) + ')' }, hc);
         mk('circle', { r: 70, fill: '#c3c8cf', stroke: '#9aa1ab', 'stroke-width': 4 }, hc);
@@ -573,7 +614,7 @@
     /* lug nut sprite (120x120, center 60,60) on each lug anchor; rings show its state */
     function drawNut(g, i) {
       var s = st.nuts[i], a = (-90 + 72 * i) * Math.PI / 180, x = Math.cos(a) * NUT_R, y = Math.sin(a) * NUT_R;
-      var ng = mk('g', { class: 'fl-tap', transform: 'translate(' + x + ',' + y + ')' }, g);
+      var ng = mk('g', { class: 'fl-tap', transform: 'translate(' + x + ',' + y + ')' }, g); st.nutEls[i] = ng;
       mk('circle', { r: 38, fill: '#fff', 'fill-opacity': 0 }, ng);
       if (s === 'off') {
         if (st.phase === 'handTighten') mk('circle', { r: 30, fill: 'none', stroke: '#ffd23c', 'stroke-width': 5, 'stroke-dasharray': '8 7' }, ng);
@@ -603,7 +644,8 @@
     }
     /* cross lug wrench sprite 440x440: socket-tip (67,40), center (220,220); th = direction from the socket toward the wrench center */
     var WR_S = 0.9, WR_A = Math.atan2(180, 153) * 180 / Math.PI, WR_LEN = Math.hypot(153, 180) * 0.9;
-    function drawWrench() {
+    function drawWrench() { drawWrench0(); refresh(); }
+    function drawWrench0() {
       wrenchG.innerHTML = '';
       if (['done', 'gauge', 'gaugeQ', 'speed'].indexOf(st.phase) >= 0) return;
       var x, y, th = st.wr.th, a = th * Math.PI / 180;
@@ -643,6 +685,7 @@
           else { st.jackFirst = true; say('OK, jack it up first. Let’s see what happens…', ''); go('jack'); }
         };
       });
+      refresh();
     }
 
     /* ---------- nuts ---------- */
@@ -762,6 +805,7 @@
           askSpeed();
         };
       });
+      refresh();
     }
     function askSpeed() {
       go('speed');
@@ -775,6 +819,7 @@
           done();
         };
       });
+      refresh();
     }
 
     /* ---------- setup questions ---------- */
@@ -796,6 +841,7 @@
           } else { setupFx(o[1]); bad(o[2]); }
         };
       });
+      refresh();
     }
     function setupFx(k) {
       if (k === 'traffic' || k === 'nohaz') {
@@ -824,6 +870,7 @@
       say(html, 'good');
       act.innerHTML = '<button class="btn primary" id="flagain">Do it again</button>';
       box.querySelector('#flagain').onclick = reset;
+      refresh();
     }
 
     reset();

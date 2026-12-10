@@ -141,6 +141,12 @@
         (timerOn && st.phase === 'job' ? '<span>⏱ ' + st.left + ' s</span>' : '');
     }
     function setStep(msg) { stepEl.innerHTML = '<b>' + ui.esc(msg) + '</b> ' + ui.sayBtn(msg); }
+    /* glow the thing(s) to touch now; clears every other glow in this sim */
+    function nextOn(els) {
+      [].forEach.call(box.querySelectorAll('.cc-next'), function (e) { e.classList.remove('cc-next'); });
+      [].forEach.call(els || [], function (e) { if (e) e.classList.add('cc-next'); });
+    }
+    function allTools() { return st.tools.map(function (k) { return st.T[k] && st.T[k].g; }); }
     function hexPts(cx, cy, r, rot) { var p = []; for (var i = 0; i < 6; i++) { var a = (rot || 0) + i * Math.PI / 3; p.push((cx + r * Math.cos(a)).toFixed(1) + ',' + (cy + r * Math.sin(a)).toFixed(1)); } return p.join(' '); }
     function roundPath(cx, cy, r) { /* a hex with its corners worn round */
       var c = [], i, d = '';
@@ -296,7 +302,7 @@
         if (!st || st.phase !== 'job' || st.busy) return;
         ev.preventDefault(); F.audio();
         var p = toSvg(ev); grab = [p.x - t.x, p.y - t.y]; moved = 0;
-        t.g.setPointerCapture(ev.pointerId); t.g.classList.add('drag'); st.toolLayer.appendChild(t.g); svg.classList.add('dragging');
+        st.toolLayer.appendChild(t.g); t.g.setPointerCapture(ev.pointerId); t.g.classList.add('drag'); svg.classList.add('dragging');
       });
       t.g.addEventListener('pointermove', function (ev) {
         if (!grab) return; var p = toSvg(ev); moved++;
@@ -440,7 +446,8 @@
       mk('text', { x: 84, y: 120, class: 'toolbox-cardsm' }, st.card).textContent = 'JOB CARD #' + (st.i + 1);
       wrapText(job[0], 24).forEach(function (l, i) { mk('text', { x: 84, y: 180 + i * 46, class: 'toolbox-card' }, st.card).textContent = l; });
       mk('line', { x1: 84, y1: 340, x2: 560, y2: 340, stroke: '#d6cfbf', 'stroke-width': 3 }, st.card);
-      setStep('Job ' + (st.i + 1) + ': ' + job[0] + '. Drag the right tool onto the job.');
+      setStep(job[0] + ': drag the right tool up onto the job.');
+      nextOn(allTools());
       fb.innerHTML = ''; act.innerHTML = '';
       if (timerOn) startTimer(); showStats();
     }
@@ -458,6 +465,7 @@
       var job = st.jobs[st.i], k = job[1];
       st.mistakes++; st.streak = 0; st.firstTry = false; showStats();
       hint(k);
+      setStep('Drag the glowing ' + NAMES[k] + ' onto the job.'); nextOn([st.T[k] && st.T[k].g]);
       say('<b>⏱ Time’s up!</b> The right tool is the <b>' + NAMES[k] + '</b> (it’s glowing). ' + ui.esc(info(k)[0]) + ' <div class="rightans">Drag the ' + NAMES[k] + ' onto the job.</div>',
         'Time’s up! The right tool is the ' + NAMES[k] + '. ' + info(k)[0] + ' Drag it onto the job.', 'bad');
     }
@@ -465,7 +473,7 @@
     function judge(t) {
       var job = st.jobs[st.i], right = job[1];
       if (st.busy) return;
-      st.busy = true;
+      st.busy = true; nextOn([]);
       if (t.k === right) {
         t.g.classList.remove('toolbox-hint');
         return goodAnim(t, function () {
@@ -478,12 +486,15 @@
             'Yes: the ' + NAMES[right] + '.' + streakTxt.replace('🔥', '') + ' It is for: ' + low(inf[0]) + ' Tip: ' + inf[1], 'good');
           var last = st.i === 9;
           act.innerHTML = '<button class="btn primary toolbox-next" type="button">' + (last ? 'See my results' : 'Next job →') + '</button>';
+          setStep(last ? 'Tap See my results below the picture.' : 'Tap Next job below the picture.');
+          nextOn([act.querySelector('.toolbox-next')]);
           act.querySelector('.toolbox-next').onclick = function () { ui.stopTalk(); st.i++; if (st.i >= 10) done(); else showJob(); };
           act.querySelector('.toolbox-next').focus();
         });
       }
       st.mistakes++; st.streak = 0; st.firstTry = false; showStats();
       var kind = failKind(t.k, job);
+      setStep('Watch what the ' + NAMES[t.k] + ' does.');
       failAnim(t, kind, function () {
         if (st.car) { st.car.getAnimations && st.car.getAnimations().forEach(function (a) { a.cancel(); }); }
         goHome(t); st.busy = false;
@@ -495,11 +506,12 @@
         say(html, plain('Not the ' + NAMES[t.k] + '. ' + w + ' The ' + NAMES[t.k] + ' is for: ' + low(wi[0]) + ' Right tool: the ' + NAMES[right] + '. It is for: ' + low(ri[0])), 'bad');
         hint(right);
         if (kind === 'drop') drawScene(job);
+        setStep('Drag the glowing ' + NAMES[right] + ' onto the job.'); nextOn([st.T[right] && st.T[right].g]);
       });
     }
     function done() {
       stopTimer(); st.phase = 'done';
-      setStep('Done! Here is how you did.');
+      setStep('Read your results, or tap Do it again.');
       st.toolLayer.innerHTML = ''; st.fx.innerHTML = '';
       var pct = st.right * 10;
       ui.setBest('sim:toolbox', pct); if (st.right === 10) ui.confetti();
@@ -509,6 +521,7 @@
         st.right + ' of 10 on the first try. Best streak: ' + st.best + '. Mistakes: ' + st.mistakes + '.' + (st.missed.length ? ' Practice these: ' + st.missed.map(function (j) { return j[0] + ': ' + NAMES[j[1]]; }).join('. ') + '.' : ' Perfect round!'), 'good');
       act.innerHTML = '<button class="btn primary toolbox-again" type="button">Do it again</button>';
       act.querySelector('.toolbox-again').onclick = reset;
+      nextOn([act.querySelector('.toolbox-again')]);
       showStats();
     }
     reset();

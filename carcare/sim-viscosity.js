@@ -75,6 +75,32 @@
     function showStats() { stats.innerHTML = '<span>Experiment ' + Math.min(st.r + 1, st.rounds.length) + ' of ' + st.rounds.length + '</span><span>Mistakes: ' + st.mistakes + '</span>'; }
     function setStep(text) { stepEl.innerHTML = '<b>' + ui.esc(text) + '</b> ' + ui.sayBtn(text); showStats(); }
     function bad(html) { st.mistakes++; showStats(); say(html, 'bad'); }
+    /* glow only what to touch now */
+    function nextOn(els) {
+      [].forEach.call(box.querySelectorAll('.cc-next'), function (e) { e.classList.remove('cc-next'); });
+      (els || []).forEach(function (e) { if (e) e.classList.add('cc-next'); });
+    }
+    /* the yellow bar during a race: thermometer, then prediction, then Pour */
+    function guide() {
+      if (st.phase !== 'race') return;
+      var R = st.round;
+      if (st.racing) { setStep('Watch the oils pour.'); return nextOn([]); }
+      if (st.temp !== R.temp) { setStep(R.temp === 'cold' ? 'Set the thermometer to 0°F: drag the knob DOWN.' : 'Set the thermometer to 212°F: drag the knob UP.'); return nextOn([L.knob]); }
+      if (st.pick === null) {
+        setStep('Which oil pours ' + (R.ask === 'fast' ? 'FASTEST' : 'SLOWEST') + '? Tap a funnel, or TIE.');
+        return nextOn(st.sta.map(function (x) { return x.g; }).concat([L.svgTie, act.querySelector('#vtie')]));
+      }
+      setStep('Tap POUR to test your prediction.'); nextOn([L.svgPour, act.querySelector('#vpour')]);
+    }
+    /* a button drawn inside the picture, so students do not have to scroll */
+    function svgBtn(x, y, w, label, fill, fn) {
+      var b = mk('g', { class: 'vis-st', role: 'button', tabindex: 0, 'aria-label': label.replace(/[^A-Za-z ]/g, '').trim() }, L.main);
+      mk('rect', { x: x, y: y, width: w, height: 76, rx: 38, fill: fill, stroke: '#1b1e3a', 'stroke-width': 4 }, b);
+      t(x + w / 2, y + 50, label, '', b, { style: 'font:900 32px system-ui,sans-serif;fill:#1b1e3a;pointer-events:none' });
+      b.addEventListener('click', fn);
+      b.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } });
+      return b;
+    }
     function oilColor(o) { var k = Math.min(1, Math.max(0, (o.hot - 10) / 40)); return 'rgb(' + Math.round(232 - 70 * k) + ',' + Math.round(170 - 75 * k) + ',' + Math.round(60 - 35 * k) + ')'; }
 
     /* ---------- the bench ---------- */
@@ -101,19 +127,19 @@
     function buildTherm() {
       var g = L.therm;
       mk('rect', { x: TX - 105, y: 40, width: 210, height: 860, rx: 30, fill: '#fff', opacity: 0.75, stroke: '#b9c3d0', 'stroke-width': 3 }, g);
-      t(TX, 84, 'TEMPERATURE', 'vis-tl', g, { 'font-size': 22 });
+      t(TX, 84, 'TEMPERATURE', 'vis-tl', g, { 'font-size': 24 });
       mk('rect', { x: TX - 18, y: TY0 - 20, width: 36, height: TY1 - TY0 + 90, rx: 18, fill: '#f4f6f9', stroke: '#8a94a6', 'stroke-width': 4 }, g);
       mk('circle', { cx: TX, cy: TY1 + 100, r: 44, fill: '#e53935', stroke: '#8a94a6', 'stroke-width': 4 }, g);
       L.merc = mk('rect', { x: TX - 9, y: tToY(70), width: 18, height: TY1 + 80 - tToY(70), fill: '#e53935' }, g);
       [[0, '0°F', 'cold'], [212, '212°F', 'hot']].forEach(function (m) {
         var y = tToY(m[0]);
         mk('line', { x1: TX - 40, x2: TX - 20, y1: y, y2: y, stroke: '#39405a', 'stroke-width': 4 }, g);
-        t(TX - 62, y + 8, m[1], 'vis-small', g, { 'text-anchor': 'end', 'font-size': 22 });
+        t(TX - 62, y + 8, m[1], 'vis-small', g, { 'text-anchor': 'end', 'font-size': 24 });
         var lab = t(TX + 48, y + 8, m[2] === 'cold' ? '❄️' : '🔥', 'vis-small', g, { 'text-anchor': 'start', 'font-size': 30 });
         lab.style.pointerEvents = 'auto'; lab.style.cursor = 'pointer';
         lab.addEventListener('click', function () { setTemp(m[2], true); });
       });
-      t(TX, TY1 + 175, 'drag the knob', 'vis-small', g, { 'font-size': 20 });
+      t(TX, TY1 + 175, 'drag the knob', 'vis-small', g, { 'font-size': 24 });
       var k = mk('g', { class: 'vis-knob', role: 'slider', tabindex: 0, 'aria-label': 'Temperature knob. Up for hot, down for cold.' }, g);
       mk('circle', { cx: 0, cy: 0, r: 36, fill: '#2b2f63', stroke: '#fff', 'stroke-width': 5 }, k);
       L.kTxt = t(0, 9, '70°', '', k, { fill: '#fff', style: 'font:900 22px system-ui,sans-serif;pointer-events:none' });
@@ -139,6 +165,7 @@
       else (function f(now) { var q = Math.min(1, (now - t0) / 350); placeKnob(Math.round(from + (to - from) * q)); if (q < 1) requestAnimationFrame(f); })(t0);
       tint(k);
       if (user) { sfx.click(); if (st.phase === 'race') say((k === 'cold' ? '❄️ Set to 0°F: a cold winter morning, before the engine starts.' : '🔥 Set to 212°F: a hot engine at running temperature.'), ''); }
+      if (user) guide();
     }
     function tint(k) {
       L.tint.innerHTML = '';
@@ -153,7 +180,7 @@
           p.style.animationDelay = (j * 0.21) + 's';
         }
         t(660, 960, '🔥 212°F: hot engine (running temperature)', 'vis-tl', L.tint, { fill: '#ffd2b8' });
-      } else t(660, 960, 'Room temperature (70°F). Set the thermometer for the experiment.', 'vis-tl', L.tint, { fill: '#cfd3ea', 'font-size': 22 });
+      } else t(600, 960, 'Room temperature (70°F). Set the thermometer for the experiment.', 'vis-tl', L.tint, { fill: '#cfd3ea', 'font-size': 24 });
     }
 
     /* ---------- stations ---------- */
@@ -204,6 +231,7 @@
       st.sta.forEach(function (s, k) { s.g.classList.toggle('pick', k === i); s.flag.setAttribute('opacity', k === i ? 1 : 0); });
       var tb = act.querySelector('#vtie'); if (tb) tb.classList.remove('primary');
       say('Your prediction: <b>' + st.sta[i].o.g + '</b> will pour ' + (st.round.ask === 'fast' ? 'fastest' : 'slowest') + '. Press Pour to test it.', '');
+      guide();
     }
 
     /* ---------- rounds ---------- */
@@ -236,15 +264,20 @@
       var words = (R.ask === 'fast' ? 'FASTEST' : 'SLOWEST');
       var text = R.title + '. Set the thermometer to ' + (R.temp === 'cold' ? '0°F (cold morning)' : '212°F (hot engine)') + '. Then tap the oil you think pours ' + words + ' (or “They tie”), and press Pour.';
       if (R.mono) text = R.title + '. Two single-grade oils (SAE 10 and SAE 30) and one multigrade (10W-30). Set the thermometer to ' + (R.temp === 'cold' ? '0°F' : '212°F') + '. Which pours ' + words + '?';
-      setStep(text);
+      say(ui.esc(text), '');
       act.innerHTML = '<button class="btn" id="vtie">🤝 They tie</button><button class="btn primary" id="vpour">▶ Pour!</button>';
-      act.querySelector('#vtie').onclick = function () {
-        if (st.racing || st.busy) return; st.pick = 'tie'; sfx.click();
+      function pickTie() {
+        if (st.racing || st.busy || st.phase !== 'race') return; st.pick = 'tie'; sfx.click(); F.audio();
         st.sta.forEach(function (s) { s.g.classList.remove('pick'); s.flag.setAttribute('opacity', 0); });
-        this.classList.add('primary');
+        var tb = act.querySelector('#vtie'); if (tb) tb.classList.add('primary');
         say('Your prediction: <b>they tie</b>. Press Pour to test it.', '');
-      };
+        guide();
+      }
+      act.querySelector('#vtie').onclick = pickTie;
       act.querySelector('#vpour').onclick = race;
+      L.svgTie = svgBtn(1120, 912, 200, '🤝 TIE', '#e3e7ee', pickTie);
+      L.svgPour = svgBtn(1350, 912, 200, '▶ POUR', '#ffcf33', race);
+      guide();
     }
     function answer(R) {
       var vals = R.oils.map(function (o) { return idx(o, R.temp); });
@@ -256,9 +289,9 @@
     function race() {
       if (st.racing || st.busy || st.phase !== 'race') return;
       var R = st.round;
-      if (st.temp !== R.temp) return say('Set the thermometer first. This experiment is a <b>' + TNAME[R.temp] + '</b>. Drag the knob ' + (R.temp === 'cold' ? 'down to 0°F' : 'up to 212°F') + ' (or tap ' + (R.temp === 'cold' ? '❄️' : '🔥') + ').', '');
-      if (st.pick === null) return say('Make your prediction first: tap the funnel you think will pour ' + (R.ask === 'fast' ? 'fastest' : 'slowest') + ', or tap “They tie”.', '');
-      st.racing = true; F.audio(); act.innerHTML = '';
+      if (st.temp !== R.temp) { guide(); return say('Set the thermometer first. This experiment is a <b>' + TNAME[R.temp] + '</b>. Drag the knob ' + (R.temp === 'cold' ? 'down to 0°F' : 'up to 212°F') + ' (or tap ' + (R.temp === 'cold' ? '❄️' : '🔥') + ').', ''); }
+      if (st.pick === null) { guide(); return say('Make your prediction first: tap the funnel you think will pour ' + (R.ask === 'fast' ? 'fastest' : 'slowest') + ', or tap “They tie”.', ''); }
+      st.racing = true; F.audio(); act.innerHTML = ''; guide(); L.svgTie.remove(); L.svgPour.remove();
       var ds = R.oils.map(function (o) { return dur(o, R.temp); });
       var T = Math.min(RACE_MAX, Math.max.apply(null, ds) + 0.2), t0 = performance.now(), speed = RM ? 4 : 1;
       var order = ds.map(function (d, i) { return [d, i]; }).sort(function (a, b) { return a[0] - b[0]; });
@@ -323,17 +356,20 @@
     }
     function nextBtn() {
       act.innerHTML = '<button class="btn primary" id="vnext">Next experiment ▶</button>';
+      setStep('Tap Next experiment, below the picture.'); nextOn([act.querySelector('#vnext')]);
       act.querySelector('#vnext').onclick = function () { st.r++; showStats(); startRound(); };
     }
     function showQ(key) {
       var q = Q[key], opts = shuffle(q[1].slice());
       act.innerHTML = '<div class="vis-q">' + ui.esc(q[0]) + ' ' + ui.sayBtn(q[0] + ' ' + opts.map(function (o) { return o[0]; }).join('. ') + '.', 'Read') + '</div><div class="vis-qbtns">' +
         opts.map(function (o, i) { return '<button class="choice" data-i="' + i + '"><span>' + ui.esc(o[0]) + '</span></button>'; }).join('') + '</div>';
+      function qGlow() { nextOn([].slice.call(act.querySelectorAll('.choice:not([disabled])'))); }
+      setStep(q[0] + ' Pick an answer below.'); qGlow();
       [].forEach.call(act.querySelectorAll('.choice'), function (b) {
         b.onclick = function () {
           var o = opts[+b.dataset.i];
           if (o[1]) { b.classList.add('right'); sfx.clip(); say(o[2], 'good'); [].forEach.call(act.querySelectorAll('.choice'), function (c) { c.disabled = true; }); setTimeout(nextBtn, 400); return; }
-          b.classList.add('wrong'); b.disabled = true; bad(o[2]);
+          b.classList.add('wrong'); b.disabled = true; bad(o[2]); qGlow();
         };
       });
     }
@@ -344,7 +380,8 @@
       var spec = pickOne(['0W-20', '5W-20', '5W-30']);
       var pool = { '0W-20': ['0W-20', '5W-30', '10W-30', '20W-50'], '5W-20': ['5W-20', '0W-20', '10W-40', '5W-30'], '5W-30': ['5W-30', '0W-20', '10W-30', '20W-50'] }[spec];
       st.spec = oil(spec);
-      setStep('Last test: this car’s owner’s manual says SAE ' + spec + '. Drag the right bottle to the oil fill cap.');
+      setStep('Drag the bottle the manual says onto the oil fill cap.');
+      say('Last test: this car’s owner’s manual says <b>SAE ' + spec + '</b>. Drag the right bottle to the oil fill cap.', '');
       var M = L.main;
       /* manual */
       mk('rect', { x: 90, y: 110, width: 380, height: 300, rx: 14, fill: '#2b2f63', stroke: '#1b1e3a', 'stroke-width': 6 }, M);
@@ -362,6 +399,7 @@
       t(760, 570, 'OIL FILL CAP', 'vis-tl', M);
       t(1200, 230, 'Tip: the grade is often', 'vis-small', M); t(1200, 266, 'printed right on the cap.', 'vis-small', M);
       shuffle(pool.slice()).forEach(function (gr, i) { manualBottle(oil(gr), 260 + i * 330, 930); });
+      nextOn([].slice.call(L.main.querySelectorAll('.vis-grab')));
     }
     function manualBottle(o, hx, hy) {
       var b = mk('g', { class: 'vis-grab', role: 'button', tabindex: 0, 'aria-label': 'Quart of ' + o.g + ' oil' }, L.main);
@@ -390,7 +428,8 @@
       if (o.g === s.g) {
         st.busy = true; place(900, 180, -125); sfx.clip();
         var line = mk('line', { x1: 800, y1: 260, x2: 762, y2: 330, stroke: '#c98a1b', 'stroke-width': 12, 'stroke-linecap': 'round' }, L.fx);
-        setTimeout(function () { line.remove(); act.innerHTML = '<button class="btn primary" id="vend">See your results ▶</button>'; act.querySelector('#vend').onclick = finish; }, RM ? 200 : 1100);
+        setStep('Watch the oil pour in.'); nextOn([]);
+        setTimeout(function () { line.remove(); act.innerHTML = '<button class="btn primary" id="vend">See your results ▶</button>'; act.querySelector('#vend').onclick = finish; setStep('Tap See your results, below the picture.'); nextOn([act.querySelector('#vend')]); }, RM ? 200 : 1100);
         return say('<b>✓ ' + o.g + ', just like the manual and the cap say.</b> The engine was designed for this thickness: thin enough to reach every part fast on a cold start, thick enough to protect it hot. Using the right grade also keeps the warranty safe.', 'good');
       }
       place(hx, hy);
@@ -404,12 +443,13 @@
 
     function finish() {
       st.phase = 'done'; st.busy = false; act.innerHTML = '';
-      setStep('Lab complete!');
+      setStep('Read your results, or tap Do it again.');
       var pct = Math.max(0, 100 - st.mistakes * 10);
       ui.setBest('sim:viscosity', pct); if (!st.mistakes) ui.confetti();
       var html = '<b>🎉 Lab complete!</b> Mistakes: ' + st.mistakes + '.<div class="rightans"><b>What you proved:</b> Viscosity = resistance to flow. Higher number = thicker = slower. In <b>5W-30</b>, the <b>5W</b> is the winter (cold-start) rating: lower W flows better cold. The <b>30</b> is the thickness at running temperature (hot). Multigrade oil does both jobs. Always use the grade in the owner’s manual (often on the oil cap).</div>';
       say(html, 'good');
       act.innerHTML = '<button class="btn primary" id="vagain">Do it again</button>';
+      nextOn([act.querySelector('#vagain')]);
       act.querySelector('#vagain').onclick = reset;
     }
     reset();

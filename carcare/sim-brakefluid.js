@@ -51,6 +51,16 @@
     function showStats() { stats.innerHTML = '<span>' + (st.part === 2 ? 'Color check' : 'Job ' + Math.min(st.job + 1, 3) + ' of 3') + '</span><span>Mistakes: ' + st.mistakes + '</span>'; }
     function setStep(text) { stepEl.innerHTML = '<b>' + ui.esc(text) + '</b> ' + ui.sayBtn(text); showStats(); }
     function bad(html) { st.mistakes++; showStats(); say(html, 'bad'); }
+    /* glow the thing(s) to touch now; clears every other glow in this sim */
+    function nextOn(els) {
+      [].forEach.call(box.querySelectorAll('.cc-next'), function (e) { e.classList.remove('cc-next'); });
+      [].forEach.call(els || [], function (e) { if (e) e.classList.add('cc-next'); });
+    }
+    function pickStep() { setStep('Read the cap: ' + st.spec + '. Drag the matching bottle up to it.'); nextOn(st.bot.map(function (b) { return b.g; })); }
+    function pourStep() {
+      if (st.level < MIN) { setStep('Hold the POUR button. Let go between MIN and MAX.'); nextOn([st.pourBtn]); }
+      else { setStep('Tap the cap to put it back on.'); nextOn([L.cap]); }
+    }
     function A(el, frames, opt) { if (RM) { var last = frames[frames.length - 1]; if (last.opacity !== undefined) el.setAttribute('opacity', last.opacity); return; } return el.animate(frames, opt); }
     function shake() { var w = svg.closest('.simwrap'); if (!w || RM) return; w.classList.remove('shake'); void w.offsetWidth; w.classList.add('shake'); }
     function draggable(el, h) {
@@ -169,10 +179,10 @@
         mk('path', { d: 'M -48,-12 Q -48,0 -36,0 L 36,0 Q 48,0 48,-12 L 48,-130 L 17,-156 L 17,-172 L -17,-172 L -17,-156 L -48,-130 Z', fill: b.body, stroke: 'rgba(0,0,0,.35)', 'stroke-width': 3 }, g);
         if (b.kind === 'old') mk('rect', { x: -24, y: -206, width: 48, height: 26, rx: 6, fill: '#22232b', transform: 'rotate(-28 0 -190) translate(26,-6)' }, g);
         else mk('rect', { x: -24, y: -198, width: 48, height: 26, rx: 6, fill: '#22232b' }, g);
-        var lh = b.lines.length * 23 + 12, ly = -70 - lh / 2;
-        mk('rect', { x: -40, y: ly, width: 80, height: lh, rx: 5, fill: '#fff', opacity: 0.95 }, g);
-        b.lines.forEach(function (ln, k) { t(0, ly + 27 + k * 23, ln, 'bf-lbl', g, { 'font-size': ln.length > 6 ? 15 : 19 }); });
-        if (b.tag) { mk('rect', { x: -62, y: 12, width: 124, height: 28, rx: 14, fill: '#ffcf33' }, g); t(0, 32, b.tag, 'bf-lbl', g, { 'font-size': 15 }); }
+        var lh = b.lines.length * 26 + 12, ly = -70 - lh / 2;
+        mk('rect', { x: -46, y: ly, width: 92, height: lh, rx: 5, fill: '#fff', opacity: 0.95 }, g);
+        b.lines.forEach(function (ln, k) { t(0, ly + 29 + k * 26, ln, 'bf-lbl', g, { 'font-size': ln.length > 7 ? 17 : 22 }); });
+        if (b.tag) { mk('rect', { x: -88, y: 10, width: 176, height: 36, rx: 18, fill: '#ffcf33' }, g); t(0, 35, b.tag, 'bf-lbl', g, { 'font-size': 20 }); }
         var bo = { d: b, g: g, hx: gap * (i + 0.5), hy: 950, x: 0, y: 0, rot: 0 };
         st.bot.push(bo); placeB(bo, bo.hx, bo.hy, 0);
         var grab = null;
@@ -207,13 +217,14 @@
       for (var i = 0; i < 18; i++) mk('circle', { cx: rnd(-85, 85), cy: rnd(-36, 28), r: rnd(3, 7), fill: ['#6b5232', '#8a7048', '#4a3a24'][i % 3] }, L.dirt);
       pedalLook('ready');
       drawBottles(spec);
-      setStep('Job ' + (st.job + 1) + ' of 3: The brake fluid is low. Read the cap. First, wipe the cap clean: drag the wet rag over it.');
+      setStep('Fluid is low. Drag the wet rag over the cap to clean it.');
+      nextOn([L.rag]);
       showStats();
     }
     function wipeCap() {
       if (st.phase !== 'wipe') return;
       st.phase = 'open'; L.dirt.innerHTML = ''; sfx.clip();
-      setStep('Now open the cap: tap it.');
+      setStep('Tap the cap to open it.'); nextOn([L.cap]);
       say('<b>✓ Cap wiped clean.</b> Now no dirt can fall into the fluid when you open it.', 'good');
     }
     function capTap() {
@@ -228,10 +239,10 @@
           if (RM) c.setAttribute('cy', 272 + 170);
         }
         setTimeout(function () { [].forEach.call(svg.querySelectorAll('.bf-dirt'), function (d) { d.remove(); }); }, 2500);
-        setStep('Read the cap: ' + st.spec + '. Drag the right bottle to the reservoir.');
+        pickStep();
         return say('<b>✗ Wipe the cap first.</b> The dirt on the cap just fell into the brake fluid. Grit can scratch the rubber seals and clog the tiny holes in the master cylinder.<div class="rightans">Always wipe the cap and the area around it before you open it. (We fished the dirt out this time.)</div>', 'bad');
       }
-      if (st.phase === 'open') { placeCap(true); st.phase = 'pick'; sfx.click(); setStep('Read the cap: ' + st.spec + '. Drag the right bottle to the reservoir.'); return say('Cap off. Read what it says: <b>' + st.spec + '</b>.', ''); }
+      if (st.phase === 'open') { placeCap(true); st.phase = 'pick'; sfx.click(); pickStep(); return say('Cap off. Read what it says: <b>' + st.spec + '</b>.', ''); }
       if (st.phase === 'pour') return capOn();
       if (st.phase === 'pick') return say('Pick a bottle first and fill it to the line.', '');
     }
@@ -251,11 +262,11 @@
     function startFill(bo, html) {
       st.phase = 'pour'; st.docked = bo; dockB(bo); sfx.click();
       say(html, html.indexOf('✓') >= 0 ? 'good' : '');
-      setStep('Hold to pour. Stop between MIN and MAX. Then tap the cap to put it back on.');
       var pb = mk('g', { class: 'bf-btn', role: 'button', tabindex: 0, 'aria-label': 'Hold to pour' }, L.panel);
       mk('rect', { x: 820, y: 400, width: 300, height: 110, rx: 24, fill: '#d29a2a' }, pb);
       t(970, 468, 'HOLD TO POUR', '', pb, { fill: '#1b1203' });
       st.pourBtn = pb;
+      pourStep();
       pb.addEventListener('pointerdown', function (ev) { ev.preventDefault(); startPour(true); });
       pb.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); startPour(false); setTimeout(stopPour, 350); } });
     }
@@ -278,6 +289,7 @@
     function stopPour() {
       if (!st.pouring) return; st.pouring = false; L.stream.innerHTML = ''; if (st.pourBtn) st.pourBtn.classList.remove('on');
       if (st.busy || st.spill || st.phase !== 'pour') return;
+      pourStep();
       if (st.level < MIN) say('Still below MIN. Pour a little more.', '');
       else if (st.level <= MAX) say('<b>✓ Between MIN and MAX.</b> Now tap the cap to put it back on.', 'good');
       else say('Right at MAX. Stop here and tap the cap.', '');
@@ -294,7 +306,7 @@
         st.spot = mk('ellipse', { cx: DRIP.x, cy: DRIP.y, rx: 26, ry: 16, fill: '#f6e9b0', opacity: 0.9 }, L.paint);
         st.ring = mk('circle', { cx: DRIP.x, cy: DRIP.y, r: 90, class: 'bf-ring' + (RM ? '' : ' bf-pulse') }, L.paint);
         sfx.click();
-        setStep('Quick! Brake fluid dripped on the fender. Drag the wet rag onto it.');
+        setStep('Quick! Drag the wet rag onto the drip on the fender.'); nextOn([L.rag, st.ring]);
         say('<b>⚠️ A drip ran down onto the fender!</b> Brake fluid eats paint. Wipe it with the wet rag right away.', 'bad');
         var t0 = performance.now();
         (function eat(now) {
@@ -311,7 +323,7 @@
       if (!st.spill) return;
       st.spill = false; sfx.clip(); L.paint.innerHTML = '';
       say('<b>✓ Wiped and rinsed. The paint is saved.</b> Brake fluid eats paint, so wipe spills right away and rinse with water. Keep a rag handy whenever you pour.', 'good');
-      setStep('Keep pouring. Stop between MIN and MAX, then tap the cap.');
+      pourStep();
     }
     function paintRuined() {
       st.spill = false; st.mistakes++; showStats();
@@ -320,10 +332,11 @@
       mk('ellipse', { cx: DRIP.x, cy: DRIP.y, rx: 60, ry: 36, fill: '#8f8f8f', opacity: 0.6 }, L.paint);
       t(DRIP.x, DRIP.y - 60, 'PAINT RUINED', 'bf-big', L.paint, { 'font-size': 40 });
       say('<b>✗ Too slow: the paint blistered and peeled.</b> Brake fluid works like paint stripper. Even a few seconds on the paint can leave a mark.<div class="rightans">Wipe any spill right away and rinse it with water. Keep a wet rag ready before you open the bottle.</div>', 'bad');
-      setStep('Keep pouring. Stop between MIN and MAX, then tap the cap.');
+      pourStep();
     }
     function overfill() {
       st.busy = true; st.mistakes++; showStats();
+      setStep('Watch: it is overflowing.'); nextOn([]);
       for (var i = 0; i < 8; i++) {
         var d = mk('ellipse', { cx: RES.x + rnd(0, 30), cy: RES.y + 10, rx: 9, ry: 14, fill: GLY }, L.fx);
         A(d, [{ transform: 'translate(0,0)', opacity: 1 }, { transform: 'translate(' + (DRIP.x - RES.x + rnd(-40, 20)) + 'px,' + (DRIP.y - RES.y + rnd(-20, 20)) + 'px)', opacity: 0.9 }], { duration: 800, delay: i * 90, easing: 'ease-in', fill: 'forwards' });
@@ -331,7 +344,7 @@
       F.noise(0.5, 0.2, 1500);
       setTimeout(function () {
         L.fx.innerHTML = '';
-        st.level = MAX - 0.03; setLevel(); st.busy = false;
+        st.level = MAX - 0.03; setLevel(); st.busy = false; pourStep();
         say('<b>✗ Over MAX!</b> It overflowed and ran down onto the fender, and brake fluid eats paint. Also, the level needs room: it rises and falls as the brakes work.<div class="rightans">Fill between MIN and MAX, never over. (We wiped up the extra with the wet rag right away.) Now tap the cap.</div>', 'bad');
       }, RM ? 200 : 1100);
     }
@@ -340,7 +353,7 @@
       if (st.level < MIN) return say('Not yet. The level is still below MIN. Hold to pour a little more.', '');
       stopPour(); placeCap(false); sfx.clip();
       L.panel.innerHTML = ''; homeB(st.docked); st.docked = null; st.phase = 'pedal';
-      setStep('Cap on tight. Now test it: tap the brake pedal.');
+      setStep('Tap the brake pedal to test it.'); nextOn([L.ped]);
       say('<b>✓ Cap on tight, and the bottle is closed tight too.</b> A sealed cap keeps moist air out, because brake fluid soaks up water.', 'good');
     }
 
@@ -361,12 +374,15 @@
       st.phase = 'next';
       say('<b>✓ Firm pedal.</b> It stops high and hard, the way it should. Fluid can’t be squeezed, so your push goes straight to the brakes.', 'good');
       act.innerHTML = '<button class="btn primary" id="bfnext">' + (st.job < 2 ? 'Next job ▶' : 'On to the color check ▶') + '</button>';
+      setStep(st.job < 2 ? 'Firm! Tap Next job below the picture.' : 'Firm! Tap On to the color check below the picture.');
+      nextOn([act.querySelector('#bfnext')]);
       act.querySelector('#bfnext').onclick = function () { act.innerHTML = ''; st.job++; if (st.job < 3) startJob(); else colorStation(); };
     }
 
     /* ---------- disasters ---------- */
     function wreck(bo, kind, caption, html) {
       st.busy = true; st.mistakes++; showStats(); sfx.click();
+      setStep('Watch what this fluid does to the brakes.'); nextOn([]);
       dockB(bo);
       var sp = spout(bo);
       mk('line', { x1: sp[0], y1: sp[1], x2: MOUTH.x, y2: 275, stroke: bo.d.fl, 'stroke-width': 10, 'stroke-linecap': 'round', class: 'bf-stream' }, L.stream);
@@ -404,10 +420,12 @@
       setTimeout(function () {
         say(html, 'bad');
         act.innerHTML = '<button class="btn primary" id="bftry">Drain it and try again</button>';
+        setStep('Read why, then tap Drain it and try again below the picture.');
+        nextOn([act.querySelector('#bftry')]);
         act.querySelector('#bftry').onclick = function () {
           act.innerHTML = ''; st.busy = false; L.inres.innerHTML = ''; L.fx.innerHTML = ''; L.fluid.setAttribute('fill', GLY);
           pedalLook('ready'); homeB(bo); st.phase = 'pick';
-          setStep('Read the cap: ' + st.spec + '. Drag the right bottle to the reservoir.'); fb.innerHTML = '';
+          pickStep(); fb.innerHTML = '';
         };
       }, RM ? 500 : 2600);
     }
@@ -440,8 +458,12 @@
       L.vials = mk('g', {}, svg);
       var order = shuffle(SAMPLES.slice()), gap = 1600 / order.length;
       order.forEach(function (s, i) { vial(s, gap * (i + 0.5), 360); });
-      setStep('Color check: brake fluid gets darker as it ages. Drag each sample into FRESH or OLD.');
+      sortStep();
       showStats();
+    }
+    function sortStep() {
+      setStep('Drag each sample into the FRESH bin or the OLD bin.');
+      nextOn([].filter.call(L.vials.childNodes, function (v) { return !v.done; }));
     }
     function vial(s, hx, hy) {
       var g = mk('g', { class: 'bf-grab', role: 'button', tabindex: 0, 'aria-label': 'Sample: ' + s.name }, L.vials);
@@ -467,13 +489,13 @@
           place(bin.x - 200 + bin.n * 200, 945); bin.n++;
           say('<b>✓ ' + (s.fresh ? 'Fresh' : 'Old') + '.</b> ' + s.why, 'good');
           st.sorted++;
-          if (st.sorted === SAMPLES.length) setTimeout(hygroQ, 500);
+          if (st.sorted === SAMPLES.length) { nextOn([]); setTimeout(hygroQ, 500); } else sortStep();
         }
       });
     }
     function hygroQ() {
       st.phase = 'q';
-      setStep('Last question: why does brake fluid get dark and need replacing?');
+      setStep('Why does brake fluid get dark? Pick an answer below the picture.');
       var opts = shuffle([
         ['It soaks up water from the air (it’s hygroscopic), so its boiling point drops', 1, '<b>✓ Right: hygroscopic.</b> Glycol brake fluid (DOT 3, 4, 5.1) pulls water out of the air. Water lowers the boiling point, so hard braking can make vapor bubbles and a spongy pedal. That’s why it gets flushed and replaced on a schedule, and why bottles stay sealed.'],
         ['It burns up a little every time you brake', 0, '<b>✗ No.</b> Brake fluid doesn’t burn. It just carries the pressure from the pedal to the wheels. It wears out because it soaks up water.'],
@@ -482,10 +504,12 @@
       ]);
       act.innerHTML = '<div class="bf-q">Why does brake fluid get dark and need replacing? ' + ui.sayBtn('Why does brake fluid get dark and need replacing? ' + opts.map(function (o) { return o[0]; }).join('. ') + '.', 'Read') + '</div><div class="bf-qb">' +
         opts.map(function (o, i) { return '<button class="choice" data-i="' + i + '"><span>' + ui.esc(o[0]) + '</span></button>'; }).join('') + '</div>';
+      nextOn(act.querySelectorAll('.choice'));
       [].forEach.call(act.querySelectorAll('.choice'), function (b) {
         b.onclick = function () {
           var o = opts[+b.dataset.i];
-          if (!o[1]) { b.classList.add('wrong'); b.disabled = true; return bad(o[2]); }
+          if (!o[1]) { b.classList.add('wrong'); b.disabled = true; b.classList.remove('cc-next'); return bad(o[2]); }
+          nextOn([]);
           b.classList.add('right'); sfx.clip(); say(o[2], 'good');
           [].forEach.call(act.querySelectorAll('.choice'), function (c) { c.disabled = true; });
           setTimeout(finish, RM ? 600 : 1800);
@@ -494,7 +518,7 @@
     }
     function finish() {
       st.phase = 'done';
-      setStep('Brake fluid lab complete!');
+      setStep('Read your results, or tap Do it again.');
       var pct = Math.max(0, 100 - st.mistakes * 10);
       ui.setBest('sim:brakefluid', pct); if (!st.mistakes) ui.confetti();
       var html = '<b>🎉 Lab complete!</b> Mistakes: ' + st.mistakes + '.<div class="rightans"><b>Remember:</b> Wipe the cap, then open it. Use the DOT printed on the cap, from a new sealed bottle. DOT 3, 4 and 5.1 are glycol and mix (a higher one is usually OK if the manual allows). DOT 5 is silicone: never mix it with the others. Fill between MIN and MAX. Brake fluid eats paint: wipe spills right away. It soaks up water (hygroscopic), so dark fluid gets flushed and replaced.</div>' +
@@ -502,6 +526,7 @@
       say(html, 'good');
       act.innerHTML = '<button class="btn primary" id="bfagain">Do it again</button>';
       act.querySelector('#bfagain').onclick = reset;
+      nextOn([act.querySelector('#bfagain')]);
     }
     reset();
   };

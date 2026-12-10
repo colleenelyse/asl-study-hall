@@ -74,7 +74,43 @@ CC.simList.push({ id: 'raise', unit: 'safety', icon: '🛞', title: 'Raise the c
 
     function say(html, kind, text) { fb.innerHTML = '<div class="msg ' + (kind || '') + '">' + html + '</div>' + ui.sayBtn(text || plain(html), 'Read'); }
     function showStats() { stats.innerHTML = '<span>Mistakes: ' + st.mistakes + '</span><span>💥 Drops: ' + st.drops + '</span>'; }
-    function step(p) { st.phase = p; var m = STEPS[p]; stepEl.innerHTML = '<b>' + ui.esc(m) + '</b> ' + ui.sayBtn(m); showStats(); acts(); draw(); }
+    function step(p) { st.phase = p; showStats(); acts(); draw(); }
+    /* the yellow bar: ONE thing to do now, and a glow on the thing to touch (redrawn only when it changes) */
+    function nextOn(els) {
+      els = (els || []).filter(function (e) { return !!e; });
+      [].forEach.call(box.querySelectorAll('.cc-next'), function (e) { if (els.indexOf(e) < 0) e.classList.remove('cc-next'); });
+      els.forEach(function (e) { e.classList.add('cc-next'); });
+    }
+    function btn(id) { return document.getElementById(id); }
+    function guide() {
+      var m, hot = [], ph = st.phase, me = st.stand[st.side], other = st.stand[1 - st.side], below = ' (below the picture)';
+      if (btn('raiseagain')) { m = 'Read why, then tap Try again' + below + '.'; hot = [btn('raiseagain')]; }
+      else if (st.busy) { m = ph === 'work' ? 'Watch: you slide under on the creeper.' : ph === 'shake' ? 'Watch: you push hard on the car.' : 'Watch what happens.'; }
+      else if (ph === 'prep') { m = 'Tap the 3 safe things to do first' + below + '.'; hot = [].slice.call(act.querySelectorAll('.jprepbtn:not([disabled])')); }
+      else if (ph === 'chocks') { m = 'Drag both wheel chocks to the wheel that stays on the ground.'; hot = st.chockG.filter(function (g) { return !st.chock[g.i].at; }); }
+      else if (ph === 'jack') { m = 'Drag the floor jack under a strong lift point.'; hot = [st.jack.body]; }
+      else if ((ph === 'pump' || ph === 'lift2') && st.valve > 0) { m = 'Turn the release valve back to closed.'; hot = [st.dial]; }
+      else if (ph === 'pump') { m = 'Pump the jack handle: drag it down and up.'; hot = [st.jack.handle]; }
+      else if (ph === 'stands') {
+        if (!me.placed) { m = 'Drag the jack stand under the pinch weld.'; hot = [st.sg[st.side]]; }
+        else if (me.n < 4) { m = 'Drag the stand’s top UP until it’s just under the car.'; hot = [st.sg[st.side]]; }
+        else if (!other.placed || other.n < 4) { m = 'Tap Walk to the other side' + below + '.'; hot = [btn('raisewalk')]; }
+        else { m = 'Set both stands to the SAME notch.'; hot = [st.sg[st.side]]; }
+      }
+      else if (ph === 'lowerSt') { m = 'Turn the release valve SLOWLY. Stay in the green.'; hot = [st.dial]; }
+      else if (ph === 'shake') { m = 'Tap Shake test' + below + '.'; hot = [btn('raiseshake')]; }
+      else if (ph === 'work') { m = 'Tap Slide under on the creeper' + below + '.'; hot = [btn('raisework')]; }
+      else if (ph === 'lift2') { m = 'Pump the jack to lift the car just off the stands.'; hot = [st.jack.handle]; }
+      else if (ph === 'remove') {
+        if (me.placed) { m = 'Drag this jack stand out from under the car.'; hot = [st.sg[st.side]]; }
+        else { m = 'Tap Walk to the other side' + below + '.'; hot = [btn('raisewalk')]; }
+      }
+      else if (ph === 'down') { m = 'Turn the release valve slowly to lower the car.'; hot = [st.dial]; }
+      else if (ph === 'jackout') { m = 'Drag the jack out from under the car, to the left.'; hot = [st.jack.body]; }
+      else { m = 'Read your results, or tap Do it again.'; hot = [btn('raisedo')]; }
+      if (m !== st.lastStep) { st.lastStep = m; stepEl.innerHTML = '<b>' + ui.esc(m) + '</b> ' + ui.sayBtn(m); }
+      nextOn(hot);
+    }
     function later(fn, ms) { var t = setTimeout(fn, ms); st.timers.push(t); return t; }
     function oops() { st.mistakes++; showStats(); }
 
@@ -266,6 +302,7 @@ CC.simList.push({ id: 'raise', unit: 'safety', icon: '🛞', title: 'Raise the c
       if (hint) { st.hint.setAttribute('cx', hint[0]); st.hint.setAttribute('cy', hint[1]); st.hint.setAttribute('display', ''); } else st.hint.setAttribute('display', 'none');
       st.dialHint.setAttribute('display', (st.phase === 'lowerSt' || st.phase === 'down') && st.valve <= 0 && !st.busy ? '' : 'none');
       st.standRing.style.display = past('stands') ? '' : 'none';
+      guide();
     }
     function tick(now) {
       if (!document.body.contains(svg)) { loopOn = false; return; }
@@ -515,6 +552,7 @@ CC.simList.push({ id: 'raise', unit: 'safety', icon: '🛞', title: 'Raise the c
       act.innerHTML = '<button class="btn primary" id="raiseagain">' + label + '</button>';
       st.actKey = 'fail';
       document.getElementById('raiseagain').onclick = function () { st.fx.innerHTML = ''; st.big.innerHTML = ''; st.carDamage.innerHTML = ''; st.panDent.innerHTML = ''; retry(); };
+      guide();
     }
     function backToJack() {
       st.busy = false; st.Lov = null; st.spot = null; st.th = 0; st.hand = 0; st.valve = 0; st.carDY = 0; st.jdx = 0; st.jtilt = 0; st.jx = JHOME;
@@ -620,9 +658,10 @@ CC.simList.push({ id: 'raise', unit: 'safety', icon: '🛞', title: 'Raise the c
       if ((b = document.getElementById('raisewalk'))) b.onclick = function () { if (st.busy) return; st.side = 1 - st.side; sfx.click(); acts(); draw(); say(st.side ? 'You walked around to the other side of the car.' : 'You’re back on the first side.', ''); };
       if ((b = document.getElementById('raiseshake'))) b.onclick = shakeTest;
       if ((b = document.getElementById('raisework'))) b.onclick = work;
+      if (st.sg) guide();
     }
     function shakeTest() {
-      if (st.busy) return; st.busy = true; F.noise(0.2, 0.2, 600);
+      if (st.busy) return; st.busy = true; guide(); F.noise(0.2, 0.2, 600);
       animate(800, function (k) { st.wob = Math.sin(k * Math.PI * 5) * 0.5 * (1 - k); draw(); }, function () {
         st.wob = 0; st.busy = false; step('work');
         say('<b>✓ Solid.</b> You pushed hard and the car didn’t move on the stands. Now it’s safe to go under.', 'good');
@@ -656,8 +695,8 @@ CC.simList.push({ id: 'raise', unit: 'safety', icon: '🛞', title: 'Raise the c
       [].forEach.call(act.querySelectorAll('.jprepbtn'), function (b) {
         b.onclick = function () {
           var p = PREP.filter(function (x) { return x[0] === b.dataset.k; })[0]; b.disabled = true;
-          if (!p[1]) { oops(); b.classList.add('no'); return say('<b>✗ No.</b> ' + ui.esc(p[3]), 'bad'); }
-          got[p[0]] = 1; b.classList.add('ok'); sfx.clip();
+          if (!p[1]) { oops(); b.classList.add('no'); guide(); return say('<b>✗ No.</b> ' + ui.esc(p[3]), 'bad'); }
+          got[p[0]] = 1; b.classList.add('ok'); sfx.clip(); guide();
           if (Object.keys(got).length === 3) { step('chocks'); return say('<b>✓ Ready.</b> ' + ui.esc(p[3]) + ' Now the chocks.', 'good'); }
           say('<b>✓ Yes.</b> ' + ui.esc(p[3]), 'good');
         };
@@ -670,6 +709,7 @@ CC.simList.push({ id: 'raise', unit: 'safety', icon: '🛞', title: 'Raise the c
       say('<b>🎉 You raised the car safely and put it back down!</b> Mistakes: ' + st.mistakes + '. Drops: ' + st.drops + '. <div class="rightans"><b>The order:</b> flat hard ground, Park, parking brake. Chock the wheels that stay down. Jack ONLY at a lift point. Pump it up. Jack stands under the pinch welds on both sides, same notch. Lower SLOWLY onto the stands. Shake test. Then you can go under. To finish: lift off the stands, pull them out, lower slowly, roll the jack out, take the chocks away.</div>', 'good');
       act.innerHTML = '<button class="btn primary" id="raisedo">Do it again</button>';
       document.getElementById('raisedo').onclick = reset;
+      guide();
     }
 
     function reset() {

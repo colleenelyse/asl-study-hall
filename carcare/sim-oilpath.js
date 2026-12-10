@@ -16,7 +16,7 @@
     '.oilp-tile{cursor:grab}.oilp-tile.drag{cursor:grabbing}.oilp-tile.drag .oilp-tbg{filter:drop-shadow(6px 14px 8px rgba(0,0,0,.3))}' +
     '.oilp-tile.sel .oilp-tbg{stroke:#ffb800;stroke-width:7}' +
     '.oilp-tname{font:800 32px system-ui,sans-serif;fill:#1b1e3a;pointer-events:none}' +
-    '.oilp-tsub{font:600 21px system-ui,sans-serif;fill:#4a5170;pointer-events:none}' +
+    '.oilp-tsub{font:600 22px system-ui,sans-serif;fill:#4a5170;pointer-events:none}' +
     '.oilp-slot{fill:rgba(255,207,51,.2);stroke:#ffb800;stroke-width:6;stroke-dasharray:16 10;cursor:pointer;animation:oilppulse 1.4s ease-in-out infinite}' +
     '.oilp-slot.near{fill:rgba(255,207,51,.45);stroke-width:9}' +
     '@keyframes oilppulse{50%{opacity:.5}}' +
@@ -117,10 +117,17 @@
     function toSvg(ev) { var p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
     function say(html, kind, text) { fb.innerHTML = '<div class="msg ' + (kind || '') + '">' + html + '</div>' + ui.sayBtn(text || strip(html), 'Read'); }
     function showStats() { stats.innerHTML = '<span>Part ' + st.part + ' of 4</span><span>Mistakes: ' + st.mistakes + '</span><span>💥 Seized: ' + seized + '</span>'; }
-    function setStep(s) { stepEl.innerHTML = '<b>' + ui.esc(s) + '</b> ' + ui.sayBtn(s); showStats(); }
+    /* the YOUR TURN bar + the glow on what to touch now (teacher rule: always obvious; choices glow together) */
+    function nextOn(els) {
+      els = (els || []).filter(function (e) { return !!e; });
+      [].forEach.call(box.querySelectorAll('.cc-next'), function (e) { if (els.indexOf(e) < 0) e.classList.remove('cc-next'); });
+      els.forEach(function (e) { e.classList.add('cc-next'); });
+    }
+    function setStep(s, els) { if (stepEl.getAttribute('data-m') !== s) { stepEl.setAttribute('data-m', s); stepEl.innerHTML = '<b>' + ui.esc(s) + '</b> ' + ui.sayBtn(s); } nextOn(els); showStats(); }
+    function plain(label) { return label.replace(/^[^A-Za-z]+/, '').replace(/\s*→\s*$/, ''); }
     function miss(html) { st.mistakes++; showStats(); say(html, 'bad'); sfx.click(); }
     function later(fn, ms) { var id = setTimeout(function () { if (svg.isConnected) fn(); }, ms); st.timers.push(id); return id; }
-    function btn(label, primary, fn) { var b = document.createElement('button'); b.className = 'btn' + (primary ? ' primary' : ''); b.textContent = label; b.onclick = fn; act.appendChild(b); return b; }
+    function btn(label, primary, fn, bar) { var b = document.createElement('button'); b.className = 'btn' + (primary ? ' primary' : ''); b.textContent = label; b.onclick = fn; act.appendChild(b); if (primary) setStep(bar || 'Tap “' + plain(label) + '” below the picture.', [b]); return b; }
     function show(el, on, ms) { if (!el) return; el.style.transition = RM ? 'none' : 'opacity ' + (ms || 400) + 'ms'; el.style.opacity = on ? 1 : 0; }
     function channel(parent, d, w) {
       mk('path', { d: d, fill: 'none', stroke: '#5d6577', 'stroke-width': (w || 18) + 6, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, parent);
@@ -137,12 +144,13 @@
       var o = shuffle(opts.slice());
       act.innerHTML = '<div class="oilp-q">' + ui.esc(q) + ' ' + ui.sayBtn(q + ' ' + o.map(function (x, i) { return (i + 1) + '. ' + x[0] + '.'; }).join(' '), 'Read') + '</div>' +
         '<div class="oilp-ch">' + o.map(function (x, i) { return '<button class="choice" data-i="' + i + '">' + ui.esc(x[0]) + '</button>'; }).join('') + '</div>';
+      setStep(q + ' Pick an answer below the picture.', [].slice.call(act.querySelectorAll('.choice')));
       [].forEach.call(act.querySelectorAll('.choice'), function (b) {
         b.onclick = function () {
           if (st.busy) return;
           var x = o[+b.dataset.i];
           if (x[1] === 1) { act.innerHTML = ''; sfx.clip(); onRight(x); return; }
-          b.disabled = true;
+          b.disabled = true; b.classList.remove('cc-next');
           if (typeof x[1] === 'function') x[1](); else miss(x[1]);
         };
       });
@@ -374,11 +382,11 @@
         o.can = function () { return st.stage === 'build'; };
         o.move = function (p) { var s = PART[ORDER[st.step]].slot; L.slot.classList.toggle('near', Math.hypot(p.x - s[0], p.y - s[1]) < 200); };
         o.drop = function (p) { L.slot.classList.remove('near'); if (p.x > 1100) return goHome(o); tryPlace(o); };
-        o.tap = function () { if (st.sel === o) return unsel(); unsel(); st.sel = o; o.g.classList.add('sel'); say('Part picked up. Now tap the glowing spot on the engine.', ''); };
+        o.tap = function () { if (st.sel === o) { unsel(); return buildPrompt(); } unsel(); st.sel = o; o.g.classList.add('sel'); say('Part picked up. Now tap the glowing spot on the engine.', ''); setStep('Now tap the glowing spot on the engine.', [L.slot]); };
         draggable(o); return o;
       });
       L.slot = mk('circle', { r: 80, class: 'oilp-slot', tabindex: 0, role: 'button', 'aria-label': 'Glowing spot: where the next part goes' }, L.hot);
-      var hit = function () { if (st.sel) { var o = st.sel; unsel(); tryPlace(o); } else say('First pick a part from the list on the right (drag it here, or tap it and then tap this spot).', ''); };
+      var hit = function () { if (st.sel) { var o = st.sel; unsel(); buildPrompt(); tryPlace(o); } else say('First pick a part from the list on the right (drag it here, or tap it and then tap this spot).', ''); };
       L.slot.addEventListener('click', hit);
       L.slot.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hit(); } });
       moveSlot(); buildPrompt();
@@ -387,8 +395,8 @@
     function unsel() { if (st.sel) st.sel.g.classList.remove('sel'); st.sel = null; }
     function moveSlot() { var p = PART[ORDER[st.step]]; L.slot.setAttribute('cx', p.slot[0]); L.slot.setAttribute('cy', p.slot[1]); L.slot.setAttribute('r', p.r); }
     function buildPrompt() {
-      setStep(st.step === 0 ? 'Step 1: Where does the oil sit while the engine is off? Drag that part onto the glowing spot.' :
-        'Step ' + (st.step + 1) + ': The oil just reached the ' + PART[ORDER[st.step - 1]].name.toLowerCase() + '. Drag the part it reaches NEXT onto the glowing spot.');
+      setStep(st.step === 0 ? 'Where does oil sit when the engine is off? Drag that part to the glowing spot.' :
+        'Oil just reached the ' + PART[ORDER[st.step - 1]].name.toLowerCase() + '. Drag the NEXT part to the glowing spot.', st.tiles.map(function (t) { return t.g; }).concat([L.slot]));
     }
     function tryPlace(o) {
       var want = ORDER[st.step];
@@ -416,11 +424,10 @@
     }
     function startStage() {
       st.stage = 'start';
-      setStep('The path is built. Start the engine and watch the oil.');
       show(L.gauge, true, 500);
       act.innerHTML = '';
       btn('🔑 Start the engine', true, function () {
-        act.innerHTML = ''; st.busy = true;
+        act.innerHTML = ''; st.busy = true; setStep('Watch the oil flow around the engine…');
         sfx.crank(); later(sfx.vroom, 700);
         later(function () {
           engine(7);
@@ -451,7 +458,10 @@
         st.spots[j.k] = g;
       });
       st.jobQ = shuffle(JOBS.slice()); st.jobI = 0; st.jobMiss = 0;
-      setStep(st.jobQ[0].find);
+      jobStep();
+    }
+    function jobStep() {
+      setStep(st.jobQ[st.jobI].find, Object.keys(st.spots).filter(function (k) { return !st.spots[k].classList.contains('done'); }).map(function (k) { return st.spots[k]; }));
     }
     function tapJob(j) {
       if (st.stage !== 'jobs' || st.busy) return;
@@ -467,9 +477,8 @@
       st.jobRows[j.k].textContent = '✓  ' + j.name; st.jobRows[j.k].style.fill = '#16804e';
       say('<b>✓ Yes.</b> ' + j.fact, 'good');
       st.jobI++; st.jobMiss = 0;
-      if (st.jobI < st.jobQ.length) return setStep(st.jobQ[st.jobI].find);
+      if (st.jobI < st.jobQ.length) return jobStep();
       st.stage = 'jobsdone'; L.hot.innerHTML = '';
-      setStep('All 6 jobs found: lubricate, reduce friction, cool, clean, seal, protect.');
       say('<b>✓ All 6 jobs!</b> Oil <b>lubricates</b>, <b>reduces friction</b>, <b>cools</b>, <b>cleans</b>, <b>seals</b> and <b>protects</b>. That’s why an oil change is the most important maintenance job.', 'good');
       act.innerHTML = ''; btn('Next: trouble! →', true, filterStage);
     }
@@ -477,14 +486,14 @@
     /* ================= Part 3: trouble ================= */
     function filterStage() {
       st.stage = 'filter'; st.part = 3; act.innerHTML = ''; fb.innerHTML = ''; L.panel.innerHTML = '';
-      setStep('Trouble 1: This driver never changes the oil filter. Watch it fill up with dirt.');
+      setStep('Watch the oil filter fill up with dirt…');
+      say('<b>Trouble 1:</b> This driver never changes the oil filter. Watch it fill up with dirt.', '');
       st.busy = true;
       if (RM) L.filtDirt.setAttribute('opacity', 1);
       else L.filtDirt.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 2200, fill: 'forwards' });
       later(function () {
         L.filtDirt.setAttribute('opacity', 1); st.busy = false;
         var q = 'The filter is packed with dirt. What happens to the oil now?';
-        setStep(q);
         ask(q, [
           ['A bypass valve opens, and the dirty oil goes around the filter to the engine', 1],
           ['The oil stops, and the engine gets no oil at all', '<b>✗ No.</b> That would kill the engine in seconds, so filters are built to prevent it.<div class="rightans">A <b>bypass valve</b> opens and sends the oil around the clogged filter. The engine never starves.</div>'],
@@ -507,9 +516,9 @@
 
     function lowStage() {
       st.stage = 'low'; act.innerHTML = ''; fb.innerHTML = ''; L.panel.innerHTML = ''; st.busy = false;
-      setStep('Trouble 2: This car has a slow oil leak. Press Drive, and watch the oil level and the gauge.');
+      say('<b>Trouble 2:</b> This car has a slow oil leak. Press Drive, and watch the oil level and the gauge.', '');
       btn('🚗 Drive', true, function () {
-        act.innerHTML = ''; st.busy = true; sfx.vroom();
+        act.innerHTML = ''; st.busy = true; sfx.vroom(); setStep('Watch the oil level and the gauge…');
         var lit = false;
         levelTo(LOW, 3600, function () {
           L.flow.s1.classList.add('air'); flowClass('slow', true, ['s2', 's3', 's4', 's5', 'r1', 'r2']);
@@ -517,7 +526,6 @@
             if (!lit) { lit = true; lamp(true); }
             st.busy = false;
             var q = 'The red oil pressure light is ON. The pickup tube is sucking air, not oil. What do you do?';
-            setStep(q);
             say('<b>Uh oh.</b> The oil level fell below the pickup screen. The pump is sucking <b>air</b>, so the oil pressure dropped and the red light came on.', 'bad');
             ask(q, [
               ['Pull over safely and turn the engine off right away', 1],
@@ -534,7 +542,7 @@
       });
     }
     function seize() {
-      st.busy = true; seized++; st.mistakes++; showStats(); act.innerHTML = '';
+      st.busy = true; seized++; st.mistakes++; showStats(); act.innerHTML = ''; setStep('Uh oh… watch the engine.');
       L.bearRings.forEach(function (c) { c.setAttribute('stroke', '#ff3b1c'); });
       var heat = mk('circle', { cx: 500, cy: 620, r: 30, fill: 'url(#oilp-heat)' }, L.fx);
       heat.animate([{ r: 30, opacity: 0.4 }, { r: 120, opacity: 1 }], { duration: 1800, fill: 'forwards' });
@@ -568,7 +576,7 @@
           L.fx.innerHTML = ''; L.bearRings.forEach(function (c) { c.setAttribute('stroke', '#c99a3a'); });
           L.oil.setAttribute('y', LEVEL); lamp(false); flowClass('air', false); flowClass('slow', false);
           flowsOn(true); engine(7); psiTo(40, 0); lowStage();
-        });
+        }, 'Read what happened, then tap Try again.');
       }, 2700);
     }
     function drawBottle(parent, b) {
@@ -596,8 +604,8 @@
     }
     function fillStage() {
       st.stage = 'fill';
-      setStep('Add oil. Drag the bottle to the place where oil goes into the engine.');
       var o = { hx: 1280, hy: 610, s: 0.75, g: mk('g', { class: 'oilp-grab', tabindex: 0, role: 'button', 'aria-label': 'A bottle of motor oil' }, L.panel) };
+      setStep('Drag the oil bottle to where oil goes into the engine.', [o.g]);
       drawBottle(o.g, { top: 'SP', grade: '5W-30', col: '#e0a21a' });
       moveTo(o, o.hx, o.hy);
       o.can = function () { return st.stage === 'fill'; };
@@ -605,7 +613,7 @@
       o.drop = function (p) {
         if (p.x > 1100) return goHome(o);
         if (Math.hypot(p.x - 620, p.y - 50) < 95) {
-          st.stage = 'filling'; st.busy = true; sfx.clip();
+          st.stage = 'filling'; st.busy = true; sfx.clip(); setStep('Watch the oil level rise…');
           moveTo(o, 560, -40); o.s = 0.45; moveTo(o, 560, -40);
           o.g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 900, delay: 400, fill: 'forwards' });
           for (var i = 0; i < 4; i++) later(function () { F.tone(220 + rnd(-30, 30), 0.12, 0.15, 'sine'); }, 200 + i * 260);
@@ -614,7 +622,7 @@
             say('<b>✓ Oil goes in at the fill cap</b> on top of the engine (it has an oil can on it). Add a little at a time and check the dipstick again: the space from ADD to FULL is about <b>1 quart</b>. Then get the leak fixed.', 'good');
             act.innerHTML = '';
             btn('🔑 Start the engine', true, function () {
-              act.innerHTML = ''; lamp(false); flowClass('air', false); flowClass('slow', false);
+              act.innerHTML = ''; lamp(false); flowClass('air', false); flowClass('slow', false); setStep('Watch the oil pressure come back…');
               sfx.crank(); later(function () { sfx.vroom(); engine(7); flowsOn(true); psiTo(40, 1400); }, 700);
               say('<b>✓ Oil pressure is back</b> and the red light is off.', 'good');
               later(function () { btn('Next trouble →', true, sludgeStage); }, 900);
@@ -631,7 +639,7 @@
 
     function sludgeStage() {
       st.stage = 'sludge'; act.innerHTML = ''; fb.innerHTML = ''; L.panel.innerHTML = '';
-      setStep('Trouble 3: This driver skips EVERY oil change. Drag the miles forward and watch the oil.');
+      say('<b>Trouble 3:</b> This driver skips EVERY oil change. Drag the miles forward and watch the oil.', '');
       var lb = txt(1355, 650, 'Miles since the last oil change', 'oilp-lbl', L.panel); lb.style.fontSize = '24px';
       var val = txt(1355, 722, '0', 'oilp-tname', L.panel); val.style.fontSize = '52px';
       mk('line', { x1: 1170, y1: 820, x2: 1540, y2: 820, stroke: '#4a5170', 'stroke-width': 12, 'stroke-linecap': 'round' }, L.panel);
@@ -655,6 +663,7 @@
         if (k >= 0.99 && st.stage === 'sludge') sludgeTap();
       }
       st.sludgeLamp = false; setMiles(0);
+      setStep('Drag the purple slider to the right to add miles.', [knob]);
       var dragging = false;
       knob.addEventListener('pointerdown', function (ev) { if (st.stage !== 'sludge') return; ev.preventDefault(); F.audio(); dragging = true; knob.setPointerCapture(ev.pointerId); knob.classList.add('drag'); });
       knob.addEventListener('pointermove', function (ev) { if (!dragging) return; setMiles((toSvg(ev).x - 1170) / 370); });
@@ -666,7 +675,7 @@
     function sludgeTap() {
       st.stage = 'sludgetap'; st.tapMiss = 0;
       say('<b>20,000 miles with no oil change.</b> The oil broke down into <b>sludge</b>, a thick black tar. The oil pressure dropped and the red light came on.', 'bad');
-      setStep('Tap the part the sludge clogged, so the pump can’t get oil.');
+      var choices = [];
       L.hot.innerHTML = '';
       var all = mk('rect', { x: 120, y: 30, width: 700, height: 900, fill: 'rgba(0,0,0,0)', class: 'oilp-tap' }, L.hot);
       all.addEventListener('click', function () { sludgeMiss('<b>✗ Not that part.</b> Think about where the oil leaves the pan.', null); });
@@ -678,10 +687,12 @@
       spots.forEach(function (s) {
         var c = mk('circle', { cx: s[1], cy: s[2], r: s[3], fill: 'rgba(0,0,0,0)', class: 'oilp-tap', tabindex: 0, role: 'button', 'aria-label': 'A part of the oiling system' }, L.hot);
         if (s[0] === 'screen') st.screenHit = c;
+        c.setAttribute('stroke', '#ffcf33'); c.setAttribute('stroke-width', 4); c.setAttribute('stroke-dasharray', '10 8'); choices.push(c);
         var go = function (ev) { if (ev) ev.stopPropagation(); if (st.stage !== 'sludgetap') return; if (!s[4]) return sludgeRight(); sludgeMiss(s[4]); };
         c.addEventListener('click', go);
         c.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
       });
+      setStep('Which part did the sludge clog? Tap it on the engine.', choices);
     }
     function sludgeMiss(html) {
       if (st.stage !== 'sludgetap') return;
@@ -722,8 +733,8 @@
         top: 'The <b>top</b> is the <b>API service rating</b>, like SP: what kind of engine it’s for and how new the rating is.',
         bot: 'The <b>bottom</b> says <b>Resource Conserving</b> when the oil helps save fuel.'
       };
-      var qi = 0;
-      setStep(Q[0][1]);
+      var qi = 0, pl = [parts.top, parts.bot, parts.mid];
+      setStep(Q[0][1], pl);
       say('<b>Read the bottle.</b> Every certified oil has this API “donut” on the back. Three parts, three jobs.', '');
       Object.keys(parts).forEach(function (k) {
         parts[k].addEventListener('click', function () {
@@ -736,14 +747,13 @@
           var lb = txt(920, want[3] + 10, want[2], 'oilp-lbl', R, 'start'); lb.style.fontSize = '28px';
           say('<b>✓ Yes.</b> ' + WHAT[k], 'good');
           qi++;
-          if (qi < Q.length) return setStep(Q[qi][1]);
+          if (qi < Q.length) return setStep(Q[qi][1], pl);
           st.stage = 'letters'; lettersStage();
         });
       });
     }
     function lettersStage() {
       var q1 = 'In API SERVICE SP, what does the first letter, S, mean?';
-      setStep(q1);
       ask(q1, [
         ['Spark: the oil is for gasoline engines', 1],
         ['Synthetic oil', '<b>✗ No.</b> Synthetic or not, it isn’t shown by the API letters.<div class="rightans"><b>S = Spark</b> (gasoline engines, with spark plugs). <b>C = Compression</b> (diesel).</div>'],
@@ -752,7 +762,6 @@
       ], function () {
         say('<b>✓ S = Spark</b> (gasoline engines). Diesel oil starts with <b>C = Compression</b>.', 'good');
         var q2 = 'In SP, what does the second letter, P, tell you?';
-        setStep(q2);
         ask(q2, [
           ['The version: later letters in the alphabet are newer', 1],
           ['Premium quality', '<b>✗ No.</b> The second letter isn’t a word.<div class="rightans">It’s the <b>version</b>. Later letters are newer: SP is newer than SN, and much newer than SJ.</div>'],
@@ -806,17 +815,16 @@
       txt(1355, 700, rd.title, 'oilp-lbl', R).style.fontSize = '34px';
       txt(1355, 745, 'Drop the oil here', 'oilp-lbl', R).style.fill = '#4a5170';
       mk('rect', { x: 40, y: 840, width: 1040, height: 28, rx: 6, fill: '#9b6a3c' }, R);
-      setStep('Read the owner’s manual. Then drag the right bottle of oil to the ' + rd.title.toLowerCase() + '.');
-      var spots = shuffle([0, 1, 2, 3]), done = false;
+      var spots = shuffle([0, 1, 2, 3]), done = false, bots = [];
       rd.bottles.forEach(function (b, i) {
         var o = { hx: 50 + spots[i] * 255, hy: 456, g: mk('g', { class: 'oilp-grab', tabindex: 0, role: 'button', 'aria-label': 'Oil bottle: ' + (b.top ? 'API ' + b.top + ', ' : 'no donut, ') + 'SAE ' + b.grade }, R) };
-        drawBottle(o.g, b); moveTo(o, o.hx, o.hy);
+        drawBottle(o.g, b); moveTo(o, o.hx, o.hy); bots.push(o.g);
         o.can = function () { return st.stage === 'bottles' && !done; };
         o.tap = function () { say('Drag this bottle to the ' + rd.title.toLowerCase() + ' if it’s the right oil.', ''); };
         o.drop = function (p) {
           if (p.x < 1100) return goHome(o);
           if (!b.ok) { goHome(o); return miss(b.why + '<div class="rightans">The ' + rd.title.toLowerCase() + ' needs <b>' + (rd.kind === 'gas' ? 'API SP' : 'API CK-4') + '</b> (' + (rd.kind === 'gas' ? 'S for Spark' : 'C for Compression') + ') in <b>SAE ' + rd.grade + '</b>.</div>'); }
-          done = true; sfx.clip(); sfx.vroom();
+          done = true; sfx.clip(); sfx.vroom(); nextOn([]);
           o.g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, fill: 'forwards' });
           if (!RM) car.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-10px)' }, { transform: 'translateY(0)' }], { duration: 450, iterations: 2 });
           say(rd.right, 'good');
@@ -826,6 +834,7 @@
         };
         draggable(o);
       });
+      setStep('Read the manual. Drag the right oil to the ' + rd.title.toLowerCase() + '.', bots);
     }
 
     /* ================= End ================= */
@@ -833,14 +842,14 @@
       st.stage = 'done'; act.innerHTML = '';
       var pct = Math.max(0, 100 - st.mistakes * 5);
       ui.setBest('sim:oilpath', pct); if (!st.mistakes) ui.confetti();
-      setStep('Done! Oil’s whole journey, start to finish.');
+
       var html = '<b>🎉 You followed the oil all the way around!</b> Mistakes: ' + st.mistakes + '. Seized engines: ' + seized + '.' +
         '<div class="rightans"><b>The path:</b> oil pan (drain plug at the bottom) → pickup tube with its screen → oil pump → oil filter → galleries → crankshaft and camshaft bearings → back down to the pan.<br>' +
         '<b>Oil’s 6 jobs:</b> lubricate, reduce friction, cool, clean, seal, protect from rust.<br>' +
         '<b>Trouble:</b> a clogged filter makes the bypass valve send dirty oil around it. Low oil makes the pickup suck air: red oil light means pull over and shut it off. Skipped oil changes make sludge that clogs the pickup screen.<br>' +
         '<b>The bottle:</b> API letters on top (S = Spark/gasoline, C = Compression/diesel, later letter = newer), SAE grade like 10W-30 in the center, Resource Conserving on the bottom. Match the owner’s manual.</div>';
       say(html, 'good');
-      btn('Do it again', true, function () { seized = 0; reset(); });
+      btn('Do it again', true, function () { seized = 0; reset(); }, 'Read your results, or tap Do it again.');
     }
 
     function reset() {

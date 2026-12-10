@@ -16,7 +16,7 @@
     s.textContent =
       '.sim .fe-lbl{font:800 30px system-ui,sans-serif;fill:#fff;stroke:#0b0c1c;stroke-width:7px;paint-order:stroke;pointer-events:none}' +
       '.sim .fe-small{font:800 22px system-ui,sans-serif;fill:#fff;pointer-events:none}' +
-      '.sim .fe-sub{font:600 19px system-ui,sans-serif;fill:#cfd3e0;pointer-events:none}' +
+      '.sim .fe-sub{font:600 22px system-ui,sans-serif;fill:#cfd3e0;pointer-events:none}' +
       '.sim .fe-ext{cursor:pointer}.sim .fe-ext:hover .fe-hl{opacity:1}.sim .fe-hl{opacity:0;transition:opacity .15s}' +
       '.sim .fe-grab{cursor:grab}.sim .fe-reticle{cursor:crosshair}' +
       '.sim .fe-pulse{animation:fepulse 1.2s ease-in-out infinite}@keyframes fepulse{50%{opacity:.4}}' +
@@ -80,17 +80,25 @@
       fb.innerHTML = '<div class="msg ' + kind + '"><b>' + mark + title + '</b> ' + (body || '') + (right ? '<div class="rightans">' + right + '</div>' : '') + '</div>' +
         ui.sayBtn(plain(title + ' ' + (body || '') + ' ' + (right || '')), kind === 'bad' ? 'Read why' : 'Read');
     }
+    /* glow the thing(s) to touch now; clears every other glow in this sim */
+    function nextOn(els) {
+      [].forEach.call(box.querySelectorAll('.cc-next'), function (e) { e.classList.remove('cc-next'); });
+      [].forEach.call(els || [], function (e) { if (e) e.classList.add('cc-next'); });
+    }
     function oops(title, body, right) { st.mistakes++; showStats(); F.tone(160, 0.18, 0.18, 'square'); say('bad', title, body, right); }
     function buttons(list) {
       act.innerHTML = list.map(function (b, i) { return '<button class="btn' + (b[2] ? ' primary' : '') + '" id="fe-b' + i + '">' + b[0] + '</button>'; }).join('');
       list.forEach(function (b, i) { document.getElementById('fe-b' + i).onclick = function () { if (r && r.busy) return; F.audio(); b[1](); }; });
+      nextOn(act.querySelectorAll('button'));
     }
     function bigFail(title, body, right, retry) {
       r.busy = true; st.mistakes++; st.flares++; showStats();
+      setStep('Watch what happens.'); nextOn([]);
       later(function () {
         fb.innerHTML = '<div class="msg bad boommsg"><b>' + title + '</b> ' + body + '<div class="rightans">' + right + '</div></div>' + ui.sayBtn(plain(title + ' ' + body + ' ' + right), 'Read why');
         act.innerHTML = '<button class="btn primary" id="fe-again">Try again</button>';
         document.getElementById('fe-again').onclick = function () { r.busy = false; retry(); };
+        setStep('Read why, then tap Try again below the picture.'); nextOn([document.getElementById('fe-again')]);
       }, 1300);
     }
 
@@ -261,7 +269,7 @@
           r.tongues.forEach(function (tg) { tg.hit = atBase && tg.hp > 0 && Math.abs(tg.x - r.aim.x) < reach; if (tg.hit) { tg.hp -= dt * (sweeping ? 1.15 : 0.2); tg.relight = 0; } });
           var pct = Math.max(0, r.charge / r.chargeMax);
           if (r.chargeBar) r.chargeBar.setAttribute('width', 300 * pct);
-          if (r.phaseStep === 2 && (sweeping || r.stillT > 0.6)) { r.phaseStep = 3; passBadge(3); setStep('S = SWEEP: keep holding and slide side to side across the base of the fire.'); }
+          if (r.phaseStep === 2 && (sweeping || r.stillT > 0.6)) { r.phaseStep = 3; passBadge(3); setStep('S = SWEEP: keep holding and slide side to side across the base.'); }
           if (r.charge <= 0) { r.spraying = false; outOfSpray(); }
         }
       } else r.tongues.forEach(function (tg) { tg.hit = false; });
@@ -340,20 +348,21 @@
       buildScene();
       var head = 'Round ' + (st.i + 1) + ' of ' + st.rounds.length + ': ';
       if (r.big) {
-        setStep(head + 'This fire is already up to the ceiling. What do you do?');
+        setStep(head + 'This fire reaches the ceiling. What do you do? Pick below the picture.');
         say('', '🔥 ' + r.f.name + ', but BIG.', r.f.what + ' It has spread fast and the room is filling with smoke.');
         buttons(shuffle([
           ['🚪 Get out, close the door, pull the fire alarm, call 911', function () {
             sfx.click(); st.cleanRounds++;
             say('good', 'Right: get out.', 'A fire this big is not one to fight. A small extinguisher sprays for only about 10 seconds. Closing the door slows the fire and smoke. Pull the alarm on your way out and call 911 from outside.');
             buttons([[st.i + 1 < st.rounds.length ? 'Next fire ➜' : 'See my results', nextRound, true]]);
+            setStep(st.i + 1 < st.rounds.length ? 'Tap Next fire below the picture.' : 'Tap See my results below the picture.');
           }, false],
           ['🧯 Fight it from 6 to 8 feet back', function () { oops('Too big to fight.', 'This fire is taller than you and spreading. A small extinguisher only lasts about 10 seconds. Only fight a small fire (about trash-can size), with a clear exit behind you.', 'Get out, close the door, pull the alarm, and call 911.'); }],
           ['🏃 Run closer and spray the whole extinguisher at it', function () { oops('That’s how people get trapped.', 'Smoke and heat can knock you out in a minute or two. Getting closer to a big fire puts the fire between you and safety.', 'Get out, close the door, pull the alarm, and call 911.'); }]
         ]));
         return;
       }
-      setStep(head + r.f.name + '. Before you grab an extinguisher: where do you stand?');
+      setStep(head + r.f.name + '. Where do you stand? Pick below the picture.');
       say('', '🔥 ' + r.f.name + '.', r.f.what + ' It’s small, and you’ve been trained. Where do you stand?');
       buttons(shuffle([
         ['📏 About 6 to 8 feet back, with an exit behind me', function () { sfx.click(); say('good', 'Good spot.', 'Six to 8 feet away keeps you out of the heat, and the exit behind you means you can back out if it grows.'); pickPhase(); }],
@@ -365,7 +374,7 @@
 
     function pickPhase() {
       r.phase = 'pick'; act.innerHTML = '';
-      setStep('Grab the right extinguisher for this ' + r.f.name.toLowerCase() + '. Tap one.');
+      setStep('Which extinguisher fits this ' + r.f.name.toLowerCase() + '? Tap one.');
       L.ui.innerHTML = '';
       var p = mk('g', {}, L.ui);
       mk('rect', { x: 0, y: 826, width: 1600, height: 174, fill: 'rgba(12,14,24,.88)' }, p);
@@ -381,6 +390,7 @@
         g.addEventListener('click', go);
         g.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); } });
       });
+      nextOn(L.ui.querySelectorAll('.fe-ext'));
     }
     function choose(ag) {
       var c = r.f.cls, ok = CORRECT[c].indexOf(ag) >= 0;
@@ -467,7 +477,7 @@
       /* charge bar */
       var cb = mk('g', { transform: 'translate(1240,22)' }, L.ui);
       mk('rect', { width: 340, height: 70, rx: 12, fill: 'rgba(16,18,28,.8)', stroke: '#ffffff44', 'stroke-width': 3 }, cb);
-      lbl(cb, 20, 30, 'SPRAY LEFT', 'fe-small', 'start').setAttribute('style', 'font-size:18px');
+      lbl(cb, 20, 32, 'SPRAY LEFT', 'fe-small', 'start').setAttribute('style', 'font-size:22px');
       mk('rect', { x: 20, y: 40, width: 300, height: 18, rx: 6, fill: '#2a2d38' }, cb);
       r.chargeBar = mk('rect', { x: 20, y: 40, width: 300, height: 18, rx: 6, fill: '#3ecf8e' }, cb);
       /* reticle */
@@ -480,7 +490,7 @@
       mk('circle', { r: 5, fill: '#ffe14d' }, ret);
       function placeRet() { ret.setAttribute('transform', 'translate(' + r.aim.x + ',' + r.aim.y + ')'); }
       placeRet();
-      setStep('P = PULL the pin: drag the metal ring out of the handle.');
+      setStep('P = PULL the pin: drag the metal ring out of the handle.'); nextOn([r.ext.pin]);
       /* pin */
       var pinG = r.ext.pin, ringHit = mk('circle', { cx: 100, cy: -72, r: 40, fill: 'rgba(0,0,0,0)', class: 'fe-grab' }, pinG), pd = null, hint = mk('circle', { cx: 100, cy: -72, r: 40, fill: 'none', stroke: '#ffe14d', 'stroke-width': 5, 'stroke-dasharray': '10 8', 'pointer-events': 'none', class: RM ? '' : 'fe-pulse' }, pinG);
       ringHit.addEventListener('pointerdown', function (ev) { if (r.pinOut || r.busy) return; ev.preventDefault(); ev.stopPropagation(); F.audio(); pd = toSvg(ev); try { ringHit.setPointerCapture(ev.pointerId); } catch (e) {} });
@@ -492,7 +502,7 @@
           pinG.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px)', opacity: 1 }, { transform: 'translate(' + (dx + 160) + 'px,' + (dy + 420) + 'px) rotate(200deg)', opacity: 0 }], { duration: 800, easing: 'ease-in', fill: 'forwards' });
           say('good', 'Pin pulled.', 'The plastic tamper seal snapped. Now the handle can squeeze.');
           r.phaseStep = 1; passBadge(1);
-          setStep('A = AIM at the BASE of the fire: drag the yellow target to where the flames start.');
+          setStep('A = AIM: drag the yellow target to the base of the flames.'); nextOn([ret]);
         }
       });
       function pinUp() { if (pd && !r.pinOut) pinG.setAttribute('transform', ''); pd = null; }
@@ -528,7 +538,7 @@
         if (r.spraying) stopSpray();
         if (r.pinOut && !r.aimed) {
           r.aimed = true; r.phaseStep = 2; passBadge(2);
-          setStep('S = SQUEEZE the handle: press and HOLD on the target.');
+          setStep('S = SQUEEZE: press and HOLD on the yellow target.'); nextOn([ret]);
         }
       }
       ret.addEventListener('pointerup', retUp); ret.addEventListener('pointercancel', retUp);
@@ -561,6 +571,7 @@
         ui.sayBtn('Out of spray! A small extinguisher sprays for only about 10 seconds, and the fire is still burning. Aim at the base and sweep side to side right away. In real life, if it runs out: back away, get out, and call 911.', 'Read why');
       act.innerHTML = '<button class="btn primary" id="fe-again">Try again with a new extinguisher</button>';
       document.getElementById('fe-again').onclick = function () { r.busy = false; passPhase(r.ag); };
+      setStep('Read why, then tap Try again below the picture.'); nextOn([document.getElementById('fe-again')]);
     }
     function fireOut() {
       if (r.stopSpray) r.stopSpray(); hissOff();
@@ -570,9 +581,9 @@
       if (!r.squeezeWarned && !r.highWarn) st.cleanRounds++;
       var t = mk('text', { x: r.f.x, y: 330, 'text-anchor': 'middle', class: 'boomtxt' }, L.fx); t.textContent = 'OUT!'; t.setAttribute('style', 'fill:#7ee2a8;stroke:#0b3d22');
       t.animate([{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1)', opacity: 1, offset: 0.4 }, { transform: 'scale(1)', opacity: 1 }], { duration: 650, easing: 'cubic-bezier(.2,1.6,.4,1)', fill: 'forwards' });
-      setStep('The fire is out. Back away, and keep watching it.');
       say('good', 'The fire is out!', 'Back away, but don’t turn your back on it: fires can flare up again. Tell an adult and call the fire department even when it’s out. ' + TIP[r.f.cls]);
       buttons([[st.i + 1 < st.rounds.length ? 'Next fire ➜' : 'See my results', nextRound, true]]);
+      setStep(st.i + 1 < st.rounds.length ? 'It’s out! Back away. Tap Next fire below the picture.' : 'It’s out! Back away. Tap See my results below.');
     }
 
     function finish() {
@@ -596,7 +607,7 @@
       });
       lbl(svg, 800, 900, 'Never water on grease, gasoline, or electrical fires.', 'fe-lbl');
       lbl(svg, 800, 950, 'Stand 6 to 8 feet back with an exit behind you. Too big? Get out and call 911.', 'fe-small').setAttribute('style', 'font-size:24px');
-      setStep('🎉 Fire safety: done!');
+      setStep('Read your results, or tap Do it again.');
       var pct = Math.max(0, 100 - st.mistakes * 8);
       ui.setBest('sim:fire', pct); if (!st.mistakes) ui.confetti();
       var recap = '<ol class="fe-recap"><li><b>Pull</b> the pin.</li><li><b>Aim</b> at the base of the fire.</li><li><b>Squeeze</b> the handle.</li><li><b>Sweep</b> side to side.</li></ol>' +

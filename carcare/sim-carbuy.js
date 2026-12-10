@@ -171,6 +171,13 @@ CC.simList.push({ id: 'carbuy', unit: 'usedcar', icon: '💵', title: 'Car buyin
       wallet();
       if (moved) box.scrollIntoView({ block: 'start', behavior: 'smooth' });
     }
+    /* the instruction bar only (setStep also moves the step strip and clears the messages) */
+    function bar(text) { stepEl.innerHTML = '<b>' + ui.esc(text) + '</b> ' + ui.sayBtn(text); }
+    /* glow the thing(s) to touch now; clears every other glow in this sim */
+    function nextOn(els) {
+      qa('.cc-next').forEach(function (e) { e.classList.remove('cc-next'); });
+      [].forEach.call(els || [], function (e) { if (e && !e.disabled) e.classList.add('cc-next'); });
+    }
     function wallet() {
       q('#cbwallet').innerHTML = '<span>💰 Saved: <b>' + money(W.save) + '</b></span><span>💼 Job: <b>' + money(W.job) + '/month</b></span><span>📅 Car plan: at most <b>' + money(W.limit) + '/month</b> for insurance, gas and upkeep</span>' +
         (st.max ? '<span>🎯 Max car price: <b>' + money(st.max) + '</b></span>' : '') + (st.ppiPaid ? '<span>🔧 Inspections paid: <b>' + money(st.ppiPaid) + '</b></span>' : '');
@@ -188,15 +195,17 @@ CC.simList.push({ id: 'carbuy', unit: 'usedcar', icon: '💵', title: 'Car buyin
       ['trade', 'A trade-in', false, 'A trade-in LOWERS what you pay, and you don’t have a car to trade.']
     ];
     function budget1() {
-      setStep('budget', 'You saved ' + money(W.save) + '. Besides the car’s price, what else comes out of your savings when you buy? Drag those costs into the box.');
+      setStep('budget', 'What else comes out of your savings? Drag those costs into the box.');
       main.innerHTML = '<div class="carbuy-tray" id="cbtray">' + shuffle(CHIPS).map(function (c) { return '<button class="carbuy-chip" data-k="' + c[0] + '">' + ui.esc(c[1]) + '</button>'; }).join('') + '</div>' +
         '<div class="carbuy-box" id="cbbox" aria-label="Paid from savings when you buy"><b style="width:100%;font-size:14px;color:#f5c537">📦 Paid from your savings when you buy (on top of the price)</b></div>';
       act.innerHTML = '<button class="btn primary" id="cbdone1">✓ That’s everything</button>';
       var boxEl = q('#cbbox'), inBox = {};
+      function glow1() { nextOn(qa('#cbtray .carbuy-chip').concat([q('#cbdone1')])); }
+      glow1();
       function drop(chip) {
         var c = CHIPS.filter(function (x) { return x[0] === chip.dataset.k; })[0];
-        if (c[2]) { inBox[c[0]] = 1; chip.classList.add('in'); chip.disabled = true; boxEl.appendChild(chip); sfx.clip(); say('<b>✓ Yes.</b> ' + ui.esc(c[3]), 'good'); }
-        else { chip.classList.remove('no'); void chip.offsetWidth; chip.classList.add('no'); bad('<b>✗ Not that one.</b> ' + ui.esc(c[3]) + '<div class="rightans">Only costs you PAY go in the box.</div>', 'Put “' + c[1] + '” in your costs'); }
+        if (c[2]) { inBox[c[0]] = 1; chip.classList.add('in'); chip.disabled = true; boxEl.appendChild(chip); glow1(); sfx.clip(); say('<b>✓ Yes.</b> ' + ui.esc(c[3]), 'good'); }
+        else { chip.classList.remove('no'); void chip.offsetWidth; chip.classList.add('no'); setTimeout(function () { chip.classList.remove('no'); }, 450); bad('<b>✗ Not that one.</b> ' + ui.esc(c[3]) + '<div class="rightans">Only costs you PAY go in the box.</div>', 'Put “' + c[1] + '” in your costs'); }
       }
       qa('.carbuy-chip').forEach(function (chip) {
         var g = null;
@@ -222,7 +231,7 @@ CC.simList.push({ id: 'carbuy', unit: 'usedcar', icon: '💵', title: 'Car buyin
     }
     /* ================= 1b. budget: set the max price ================= */
     function budget2() {
-      setStep('budget', 'Now slide to pick the most the car itself can cost. Everything together must fit in your ' + money(W.save) + '.');
+      setStep('budget', 'Slide to set your max car price, then tap Lock in.');
       main.innerHTML = '<div class="carbuy-offer"><span>Car price:</span><input type="range" id="cbsl" min="2000" max="' + W.save + '" step="50" value="' + r50(W.save * 0.9) + '" aria-label="Most the car can cost"><span class="val" id="cbslv"></span></div>' +
         '<div class="carbuy-bar" id="cbbar"></div><div class="carbuy-legend"><span style="--c:#a685f2">Car price</span><span style="--c:#f2668b">Sales tax ' + (W.tax * 100).toFixed(2).replace(/\.?0+$/, '') + '%</span><span style="--c:#f5c537">Title + registration</span><span style="--c:#4ab0f5">First insurance</span><span style="--c:#3ecf8e">First maintenance</span></div>' +
         '<div class="carbuy-math" id="cbm"></div>';
@@ -236,6 +245,7 @@ CC.simList.push({ id: 'carbuy', unit: 'usedcar', icon: '💵', title: 'Car buyin
         q('#cbm').textContent = 'Car price            ' + money(p) + '\n+ Sales tax ' + (W.tax * 100) + '%     ' + cents(tax) + '\n+ Title + registration ' + money(FEES) + '\n+ First insurance    ' + money(INS_FIRST) + '\n+ First maintenance  ' + money(MAINT_FIRST) + '\n= Total              ' + cents(tot) + (tot > W.save ? '   ⚠ more than you saved!' : '   ✓ fits');
       }
       sl.oninput = upd; upd();
+      nextOn([sl, q('#cblock')]);
       q('#cblock').onclick = function () {
         var p = +sl.value, tot = p * (1 + W.tax) + FEES + INS_FIRST + MAINT_FIRST;
         if (tot > W.save) return bad('<b>✗ Over budget.</b> With tax, fees, insurance and maintenance that’s ' + cents(tot) + ', but you only have ' + money(W.save) + '. A car with a ' + money(p) + ' price tag costs a lot more than ' + money(p) + '.<div class="rightans">Slide down until the total fits. The most you can spend on the car is about ' + money(W.pmax) + '.</div>', 'Set a max price that was over budget');
@@ -251,15 +261,22 @@ CC.simList.push({ id: 'carbuy', unit: 'usedcar', icon: '💵', title: 'Car buyin
         '<small>' + c.miles.toLocaleString('en-US') + ' miles · ' + (c.seller.dealer ? 'Dealer: ' + ui.esc(c.seller.name) : 'Private seller: ' + ui.esc(c.seller.name)) + '<br>' + c.mpg + ' MPG' + (c.kind.premium ? ' (premium gas)' : '') + ' · Insurance quote: ' + money(c.ins) + '/month<br>Seller says known issues: ' + ui.esc(c.disc) + '</small>' + (extra || '') + '</div>';
     }
     function book() {
-      setStep('book', 'Three listings. Look up each car’s book value (what people actually pay), then decide: is the asking price below, in, or above the fair range?');
+      setStep('book', 'Tap Look up book value on each car.');
       main.innerHTML = '<div class="carbuy-cards">' + W.cars.map(function (c, i) { return cardHTML(c, i, '<div id="cbbk' + i + '"><button class="btn" data-bk="' + i + '">📘 Look up book value</button></div>'); }).join('') + '</div>';
       var done = {};
+      function bookNext() {
+        if (qa('[data-pos]').length) { bar('Is the asking price below, in, or above the fair range?'); nextOn(qa('[data-pos]')); }
+        else if (qa('[data-bk]').length) { bar('Tap Look up book value on the next car.'); nextOn(qa('[data-bk]')); }
+        else if (q('#cbnext2')) { bar('Tap Next: compare and run history reports.'); nextOn([q('#cbnext2')]); }
+      }
+      nextOn(qa('[data-bk]'));
       qa('[data-bk]').forEach(function (b) {
         b.onclick = function () {
           var i = +b.dataset.bk, c = W.cars[i], el = q('#cbbk' + i), lo = Math.min(c.book[0], c.price) * 0.85, hi = Math.max(c.book[1], c.price) * 1.1, pc = function (v) { return (v - lo) / (hi - lo) * 100; };
           sfx.click();
           el.innerHTML = '<div style="margin-top:6px"><b>Fair purchase price: ' + money(c.book[0]) + '–' + money(c.book[1]) + '</b></div><div class="carbuy-range"><i style="left:' + pc(c.book[0]) + '%;width:' + (pc(c.book[1]) - pc(c.book[0])) + '%"></i><b style="left:' + pc(c.price) + '%"></b></div>' +
             '<div class="usedcar-ask" style="display:flex;gap:6px;flex-wrap:wrap">' + [['below', 'Below the range'], ['in', 'In the range'], ['above', 'Above the range']].map(function (o) { return '<button class="btn" data-pos="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>';
+          bookNext();
           [].forEach.call(el.querySelectorAll('[data-pos]'), function (pb) {
             pb.onclick = function () {
               var right = c.price < c.book[0] ? 'below' : c.price > c.book[1] ? 'above' : 'in';
@@ -269,6 +286,7 @@ CC.simList.push({ id: 'carbuy', unit: 'usedcar', icon: '💵', title: 'Car buyin
               done[i] = right;
               el.querySelector('.usedcar-ask').innerHTML = '<b style="color:' + (right === 'in' ? '#0a7a45' : '#b3261e') + '">' + { below: '⚠ Below the range: too good to be true?', in: '✓ In the fair range', above: '⚠ Above the range' }[right] + '</b>';
               if (Object.keys(done).length === 3) { act.innerHTML = '<button class="btn primary" id="cbnext2">Next: compare and run history reports ▶</button>'; q('#cbnext2').onclick = compare; }
+              bookNext();
             };
           });
         };
@@ -277,7 +295,7 @@ CC.simList.push({ id: 'carbuy', unit: 'usedcar', icon: '💵', title: 'Car buyin
 
     /* ================= 3. compare + history ================= */
     function compare() {
-      setStep('compare', 'Run each car’s history report (it uses the VIN). Then pick the car you want to go see.');
+      setStep('compare', 'Tap Run history report on each car.');
       var rows = [['Asking price', function (c) { return money(c.price); }], ['Book value', function (c) { return money(c.book[0]) + '–' + money(c.book[1]); }], ['Miles', function (c) { return c.miles.toLocaleString('en-US'); }],
         ['Fuel economy', function (c) { return c.mpg + ' MPG' + (c.kind.premium ? ', premium' : ''); }], ['Insurance', function (c) { return money(c.ins) + '/mo'; }], ['Known issues', function (c) { return ui.esc(c.disc); }],
         ['Owners', 'owners'], ['Accidents', 'acc'], ['Title', 'title'], ['Service records', 'rec']];
@@ -294,6 +312,8 @@ CC.simList.push({ id: 'carbuy', unit: 'usedcar', icon: '💵', title: 'Car buyin
       main.innerHTML = html;
       act.innerHTML = st.out.filter(Boolean).length ? '<button class="btn" id="cbnone">🚶 Don’t buy any of these (keep saving)</button>' : '';
       if (q('#cbnone')) q('#cbnone').onclick = function () { summary(null); };
+      if (qa('[data-h]').length) nextOn(qa('[data-h]'));
+      else { bar(q('#cbnone') ? 'Tap Go see this car, or keep saving.' : 'Pick a car: tap Go see this car.'); nextOn(qa('[data-go]').concat(q('#cbnone') ? [q('#cbnone')] : [])); }
       qa('[data-h]').forEach(function (b) { b.onclick = function () { st.hist[+b.dataset.h] = true; sfx.click(); var m = fb.innerHTML; compare(); fb.innerHTML = m; var c = W.cars[+b.dataset.h]; if (c.hist.title !== 'Clean') say('<b>⚠ Look at that report:</b> the ' + ui.esc(c.name) + ' has a <b>' + c.hist.title + '</b> title. ' + ui.esc(c.hist.acc) + '.'); }; });
       qa('[data-go]').forEach(function (b) {
         b.onclick = function () {
@@ -309,9 +329,10 @@ CC.simList.push({ id: 'carbuy', unit: 'usedcar', icon: '💵', title: 'Car buyin
     /* ================= 4. monthly cost ================= */
     function monthly() {
       var c = st.car;
-      setStep('monthly', 'Can you afford the ' + c.name + ' every month? Work out the gas, then add it up.');
+      setStep('monthly', 'Type the gas cost per month, then tap Check.');
       var ans = c.gasMo, tries = 0;
       main.innerHTML = '<div class="carbuy-seller"><div style="width:220px">' + carPic(c) + '</div><div class="carbuy-math" style="flex:1;min-width:240px">You drive about ' + W.miles + ' miles a month.\nThis car gets ' + c.mpg + ' MPG. Gas is ' + cents(c.gasPrice) + ' a gallon' + (c.kind.premium ? ' (it needs PREMIUM gas)' : '') + '.\n\nGas per month = miles ÷ MPG × price per gallon\n= ' + W.miles + ' ÷ ' + c.mpg + ' × ' + cents(c.gasPrice) + ' = $ <input class="carbuy-in" id="cbgas" inputmode="decimal" aria-label="Gas per month in dollars"> <button class="btn" id="cbgasok">Check</button></div></div><div id="cbmo"></div>';
+      nextOn([q('#cbgas'), q('#cbgasok')]);
       q('#cbgasok').onclick = function () {
         var v = parseFloat(String(q('#cbgas').value).replace(/[$,]/g, ''));
         if (!(Math.abs(v - ans) <= 2)) {
@@ -322,14 +343,16 @@ CC.simList.push({ id: 'carbuy', unit: 'usedcar', icon: '💵', title: 'Car buyin
         q('#cbgas').value = ans.toFixed(2); q('#cbgas').disabled = true; this.disabled = true;
         q('#cbmo').innerHTML = '<div class="carbuy-math" style="margin-top:10px">Insurance         ' + money(c.ins) + '\n+ Gas             ' + cents(ans) + '\n+ Maintenance set-aside ' + money(MAINT_MO) + '\n= Each month      ' + cents(c.monthly) + '\nYour plan: at most ' + money(W.limit) + ' a month</div>' +
           '<div class="actions"><button class="btn" data-fit="1">👍 It fits my plan</button><button class="btn" data-fit="0">✋ Too much each month</button></div>';
+        bar('Does ' + cents(c.monthly) + ' a month fit your plan? Tap one.'); nextOn(qa('[data-fit]'));
         qa('[data-fit]').forEach(function (b) {
           b.onclick = function () {
             var fits = c.monthly <= W.limit, said = b.dataset.fit === '1';
-            if (said && !fits) { bad('<b>✗ It doesn’t fit.</b> ' + cents(c.monthly) + ' is more than your ' + money(W.limit) + ' plan. ' + (c.ins > 260 ? 'Insurance for a teen on a ' + c.kind.n + ' is expensive. ' : '') + (c.mpg < 25 ? 'Low MPG means lots of gas money. ' : '') + 'A car you can buy but can’t keep driving is a bad deal.<div class="rightans">Pass on this one and pick a car that’s cheaper to run.</div>', 'Forgot monthly costs (insurance, gas)'); st.out[st.ci] = 'Too much each month'; return act.innerHTML = '<button class="btn primary" id="cbback">◀ Back to the listings</button>', q('#cbback').onclick = compare; }
+            if (said && !fits) { bad('<b>✗ It doesn’t fit.</b> ' + cents(c.monthly) + ' is more than your ' + money(W.limit) + ' plan. ' + (c.ins > 260 ? 'Insurance for a teen on a ' + c.kind.n + ' is expensive. ' : '') + (c.mpg < 25 ? 'Low MPG means lots of gas money. ' : '') + 'A car you can buy but can’t keep driving is a bad deal.<div class="rightans">Pass on this one and pick a car that’s cheaper to run.</div>', 'Forgot monthly costs (insurance, gas)'); st.out[st.ci] = 'Too much each month'; act.innerHTML = '<button class="btn primary" id="cbback">◀ Back to the listings</button>'; q('#cbback').onclick = compare; bar('Tap Back to the listings.'); nextOn([q('#cbback')]); return; }
             if (!said && fits) return bad('<b>✗ Check again.</b> ' + cents(c.monthly) + ' is less than your ' + money(W.limit) + ' plan. It fits.', 'Monthly math');
-            if (!fits) { sfx.clip(); st.out[st.ci] = 'Too much each month'; say('<b>✓ Good catch.</b> ' + cents(c.monthly) + ' a month is over your plan. Insurance and gas are part of what a car really costs.', 'good'); act.innerHTML = '<button class="btn primary" id="cbback">◀ Back to the listings</button>'; q('#cbback').onclick = compare; return; }
+            if (!fits) { sfx.clip(); st.out[st.ci] = 'Too much each month'; say('<b>✓ Good catch.</b> ' + cents(c.monthly) + ' a month is over your plan. Insurance and gas are part of what a car really costs.', 'good'); act.innerHTML = '<button class="btn primary" id="cbback">◀ Back to the listings</button>'; q('#cbback').onclick = compare; bar('Tap Back to the listings.'); nextOn([q('#cbback')]); return; }
             sfx.clip(); say('<b>✓ It fits.</b> ' + cents(c.monthly) + ' a month leaves room in your ' + money(W.limit) + ' plan.', 'good');
             act.innerHTML = '<button class="btn primary" id="cbnext4">Next: go see it ▶</button>'; q('#cbnext4').onclick = inspect;
+            bar('Tap Next: go see it.'); nextOn([q('#cbnext4')]);
           };
         });
       };
@@ -341,9 +364,10 @@ CC.simList.push({ id: 'carbuy', unit: 'usedcar', icon: '💵', title: 'Car buyin
     }
     function inspect() {
       var c = st.car;
-      setStep('inspect', 'You’re at the car. The seller says you don’t need a mechanic. Do you get a pre-purchase inspection?');
+      setStep('inspect', 'Do you get a pre-purchase inspection? Tap one.');
       main.innerHTML = sellerBox(c, 'It runs great! My mechanic looked at it last year. You don’t need an inspection.') + '<div class="actions"><button class="btn primary" id="cbppi">🔧 Pay ' + money(PPI) + ' for a pre-purchase inspection</button><button class="btn" id="cbskip">⏭ Skip it: it looks fine</button></div><div id="cbrep"></div>';
       artSeller(q('#cbface'), c.look);
+      nextOn([q('#cbppi'), q('#cbskip')]);
       q('#cbskip').onclick = function () { st.skipped = true; st.repair = c.hidden; nego(); say('You skipped the inspection. Let’s talk price.'); };
       q('#cbppi').onclick = function () {
         st.ppiPaid += PPI; st.inspected = true; wallet(); sfx.click();
@@ -352,13 +376,15 @@ CC.simList.push({ id: 'carbuy', unit: 'usedcar', icon: '💵', title: 'Car buyin
         q('#cbrep').innerHTML = '<div class="carbuy-report"><b>Mechanic’s report</b><ul>' + items.map(function (t, k) { return '<li style="animation-delay:' + (k * 0.5) + 's">' + ui.esc(t) + '</li>'; }).join('') + '</ul>' + ui.sayBtn('Mechanic’s report. ' + items.join(' '), 'Read') + '</div>';
         if (c.hidden && c.hidden.major) {
           act.innerHTML = '<button class="btn primary" id="cbwalk">🚶 Walk away</button><button class="btn" id="cbkeep">🤝 Keep going and bargain</button>';
+          bar('Read the report. Walk away, or keep going?'); nextOn([q('#cbwalk'), q('#cbkeep')]);
           q('#cbwalk').onclick = function () { sfx.clip(); st.out[st.ci] = 'Big repair found'; st.car = null; compare(); say('<b>✓ Smart.</b> That ' + money(PPI) + ' inspection just saved you from a ' + money(c.hidden.cost) + ' repair. That’s exactly why you inspect BEFORE you buy.', 'good'); };
           q('#cbkeep').onclick = function () {
             bad('<b>✗ Walk away.</b> A ' + money(c.hidden.cost) + ' repair on a ' + money(c.price) + ' car eats up your savings. Sellers rarely drop the price that much, and a big repair often means more problems.<div class="rightans">Thank the seller and walk away. Look at another car.</div>', 'Kept going after a major repair was found');
-            act.innerHTML = '<button class="btn primary" id="cbwalk2">🚶 Walk away</button>'; q('#cbwalk2').onclick = function () { st.out[st.ci] = 'Big repair found'; st.car = null; compare(); };
+            act.innerHTML = '<button class="btn primary" id="cbwalk2">🚶 Walk away</button>'; bar('Tap Walk away.'); nextOn([q('#cbwalk2')]); q('#cbwalk2').onclick = function () { st.out[st.ci] = 'Big repair found'; st.car = null; compare(); };
           };
         } else {
           act.innerHTML = '<button class="btn primary" id="cbnext5">Next: negotiate ▶</button>'; q('#cbnext5').onclick = nego;
+          bar('Read the report, then tap Next: negotiate.'); nextOn([q('#cbnext5')]);
           say(c.hidden ? '<b>✓ Good.</b> The mechanic found something small: ' + ui.esc(c.hidden.t) + ' Use it when you bargain.' : '<b>✓ It checks out.</b> Now you can bargain knowing the car is healthy.', 'good');
         }
       };
@@ -367,7 +393,7 @@ CC.simList.push({ id: 'carbuy', unit: 'usedcar', icon: '💵', title: 'Car buyin
     /* ================= 6. negotiate ================= */
     function nego() {
       var c = st.car, N = st.neg = { F: r50(c.price * (c.seller.dealer ? 0.96 : 0.95)), last: c.price, pat: 3, offers: 0, book: false, fix: false, done: false };
-      setStep('nego', 'Make an offer. Use the book value and the inspection to back it up. A fair offer gets a yes; a lowball insults the seller.');
+      setStep('nego', 'Slide to your offer, then tap Make this offer.');
       var chips = '<button class="btn" id="cbmbook">📘 Mention the book value (' + money(c.book[0]) + '–' + money(c.book[1]) + ')</button>' + (st.inspected && c.hidden ? '<button class="btn" id="cbmfix">🔧 Mention: ' + ui.esc(c.hidden.t.split(':')[0]) + ' (' + money(c.hidden.cost) + ')</button>' : '');
       main.innerHTML = sellerBox(c, 'So, are you buying it? I’m asking ' + money(c.price) + '.') +
         '<div class="actions">' + chips + '</div><div class="carbuy-offer"><span>Your offer:</span><button class="btn" id="cbm50">−50</button><input type="range" id="cboff" min="' + r50(c.price * 0.5) + '" max="' + c.price + '" step="50" value="' + r50(c.price * 0.85) + '" aria-label="Your offer"><button class="btn" id="cbp50">+50</button><span class="val" id="cboffv"></span></div>' +
@@ -380,16 +406,22 @@ CC.simList.push({ id: 'carbuy', unit: 'usedcar', icon: '💵', title: 'Car buyin
       function chat(who, t) { var ch = q('#cbchat'); ch.insertAdjacentHTML('beforeend', '<div class="' + who + '">' + ui.esc(t) + '</div>'); ch.scrollTop = 1e6; }
       function pat() { q('#cbpat').textContent = 'Seller’s patience: ' + ['😠', '😐', '🙂', '😊'][N.pat] + ' (' + N.pat + ' of 3)'; }
       pat();
+      function glowN() {
+        if (N.done) return nextOn([]);
+        if (N.pat <= 0) { bar('Pay the asking price, or walk away.'); return nextOn([q('#cbask'), q('#cbwalkn')]); }
+        nextOn([q('#cbmbook'), q('#cbmfix'), sl, q('#cbmake'), q('#cbtake')]);
+      }
+      glowN();
       if (q('#cbmbook')) q('#cbmbook').onclick = function () {
-        this.disabled = true; N.book = true; chat('me', 'Guides say cars like this sell for ' + money(c.book[0]) + ' to ' + money(c.book[1]) + '.');
+        this.disabled = true; this.classList.remove('cc-next'); N.book = true; chat('me', 'Guides say cars like this sell for ' + money(c.book[0]) + ' to ' + money(c.book[1]) + '.');
         if (c.price > c.mid) { N.F = Math.min(N.F, r50(c.mid * 0.98)); chat('s', 'Hm. You did your homework. I could come down some.'); }
         else chat('s', 'Right, and my price is already in that range.');
       };
       if (q('#cbmfix')) q('#cbmfix').onclick = function () {
-        this.disabled = true; N.fix = true; chat('me', 'The mechanic says: ' + c.hidden.t);
+        this.disabled = true; this.classList.remove('cc-next'); N.fix = true; chat('me', 'The mechanic says: ' + c.hidden.t);
         N.F = r50(N.F - c.hidden.cost * 0.8); chat('s', 'I didn’t know that. Okay, I’ll knock some off for it.');
       };
-      function agree(p, how) { N.done = true; st.agreed = p; mood(c.look, 'happy'); sfx.clip(); chat('s', 'Deal! ' + money(p) + ' it is.'); setTimeout(function () { paper(how); }, RM ? 200 : 1400); }
+      function agree(p, how) { N.done = true; nextOn([]); bar('Deal! The bill of sale is coming…'); st.agreed = p; mood(c.look, 'happy'); sfx.clip(); chat('s', 'Deal! ' + money(p) + ' it is.'); setTimeout(function () { paper(how); }, RM ? 200 : 1400); }
       q('#cbmake').onclick = function () {
         if (N.done || N.pat <= 0) return;
         var o = +sl.value; N.offers++; chat('me', 'I can offer ' + money(o) + '.');
@@ -400,7 +432,7 @@ CC.simList.push({ id: 'carbuy', unit: 'usedcar', icon: '💵', title: 'Car buyin
           chat('s', N.pat > 0 ? 'That’s not even close. Are you serious?' : 'We’re done. The price is ' + money(c.price) + ', take it or leave it.');
           bad('<b>✗ Lowball!</b> ' + money(o) + ' is way below what the car is worth' + (N.fix || N.book ? '' : ', and you didn’t give a reason') + '. Insulting offers make sellers stop bargaining.<div class="rightans">Offer near the fair price, minus real repair costs, and say why.</div>', 'Lowballed the seller');
           if (N.pat <= 0) { q('#cbmake').disabled = true; q('#cbacc').innerHTML = ''; }
-          return;
+          glowN(); return;
         }
         var ctr = Math.max(N.F, r50((o + N.last) / 2 + 50));
         if (ctr >= N.last) ctr = Math.max(N.F, N.last - 100);
@@ -408,6 +440,7 @@ CC.simList.push({ id: 'carbuy', unit: 'usedcar', icon: '💵', title: 'Car buyin
         q('#cbacc').innerHTML = '<button class="btn" id="cbtake">🤝 Accept ' + money(ctr) + '</button>';
         q('#cbtake').onclick = function () { agree(N.last, 'counter'); };
         say('The seller came back with ' + money(ctr) + '. Accept, or make another offer.');
+        bar('Tap Accept ' + money(ctr) + ', or make another offer.'); glowN();
       };
       q('#cbask').onclick = function () {
         if (N.done) return;
@@ -421,7 +454,7 @@ CC.simList.push({ id: 'carbuy', unit: 'usedcar', icon: '💵', title: 'Car buyin
     function paper() {
       var c = st.car, wrongPrice = !c.seller.dealer && st.agreed < c.price && Math.random() < 0.6;
       st.paperPrice = wrongPrice ? c.price : st.agreed;
-      setStep('paper', 'Read every line before you sign. Tap ✓ if a line is right, or ✗ to cross out a line that’s wrong.');
+      setStep('paper', 'Read each line. Tap ✓ OK or ✗ Cross out on every line.');
       var lines = [
         ['who', 'Buyer: You · Seller: ' + c.seller.name, true, 'That’s right.'],
         ['car', 'Vehicle: ' + c.name + ', ' + c.miles.toLocaleString('en-US') + ' miles', true, 'The car and miles match.'],
@@ -433,6 +466,10 @@ CC.simList.push({ id: 'carbuy', unit: 'usedcar', icon: '💵', title: 'Car buyin
       st.lines = lines; st.marks = {}; st.kept = {};
       main.innerHTML = '<div class="carbuy-paper"><h4>BILL OF SALE</h4>' + lines.map(function (l) { return '<div class="carbuy-line" data-l="' + l[0] + '"><span>' + ui.esc(l[1]) + '</span><button data-ok="1">✓ OK</button><button data-ok="0">✗ Cross out</button></div>'; }).join('') + '</div>';
       act.innerHTML = '<button class="btn primary" id="cbsign">✍️ Sign it</button>';
+      function glowP() {
+        var open = qa('.carbuy-line button').filter(function (b) { return !b.disabled; });
+        if (open.length) nextOn(open); else { bar('Every line is read. Tap Sign it.'); nextOn([q('#cbsign')]); }
+      }
       qa('.carbuy-line').forEach(function (row) {
         var l = lines.filter(function (x) { return x[0] === row.dataset.l; })[0];
         [].forEach.call(row.querySelectorAll('button'), function (b) {
@@ -442,9 +479,11 @@ CC.simList.push({ id: 'carbuy', unit: 'usedcar', icon: '💵', title: 'Car buyin
             else if (!ok) { bad('<b>✗ That line is fine.</b> ' + ui.esc(l[3]), 'Crossed out a correct line'); st.marks[l[0]] = true; row.className = 'carbuy-line ok'; }
             else { bad('<b>✗ That line is wrong.</b> ' + ui.esc(l[3]) + '<div class="rightans">You okayed it, so it stays in the contract. Always read slowly before you tap OK.</div>', 'Approved a wrong line on the contract'); st.marks[l[0]] = true; st.kept[l[0]] = true; row.className = 'carbuy-line'; }
             [].forEach.call(row.querySelectorAll('button'), function (x) { x.disabled = true; });
+            glowP();
           };
         });
       });
+      glowP();
       q('#cbsign').onclick = function () {
         var unread = lines.filter(function (l) { return !st.marks[l[0]]; });
         st.addon = 0; st.paid = st.agreed;
@@ -456,14 +495,16 @@ CC.simList.push({ id: 'carbuy', unit: 'usedcar', icon: '💵', title: 'Car buyin
         } else if (hurt.length) say('Signed. You read every line, but you okayed: ' + hurt.map(function (l) { return ui.esc(l[1]); }).join('; ') + '. That costs you.', 'bad');
         else { sfx.clip(); say('<b>✓ Signed, and you read every line.</b>', 'good'); }
         act.innerHTML = '<button class="btn primary" id="cbnext7">Next: out-the-door cost ▶</button>'; q('#cbnext7').onclick = otd;
+        bar('Signed. Tap Next: out-the-door cost.'); nextOn([q('#cbnext7')]);
       };
     }
 
     /* ================= 8. out-the-door ================= */
     function otd() {
       var P = st.paid + st.addon, tax = Math.round(P * W.tax * 100) / 100, total = P + tax + FEES, tries = { t: 0, tot: 0 };
-      setStep('otd', 'Work out the out-the-door cost: the price plus sales tax plus title and registration.');
+      setStep('otd', 'Type the sales tax, then tap Check.');
       main.innerHTML = '<div class="carbuy-math">Price' + (st.addon ? ' (+ $599 add-on)' : '') + '          ' + money(P) + '\nSales tax: ' + money(P) + ' × ' + (W.tax * 100) + '% = $ <input class="carbuy-in" id="cbtax" inputmode="decimal" aria-label="Sales tax in dollars"> <button class="btn" id="cbtaxok">Check</button>\n<span id="cbtotrow" hidden>Title ' + money(TITLEFEE) + ' + registration ' + money(REGFEE) + ' = ' + money(FEES) + '\nOut-the-door total = $ <input class="carbuy-in" id="cbtot" inputmode="decimal" aria-label="Out-the-door total in dollars"> <button class="btn" id="cbtotok">Check</button></span></div>';
+      nextOn([q('#cbtax'), q('#cbtaxok')]);
       function num(id) { return parseFloat(String(q(id).value).replace(/[$,]/g, '')); }
       q('#cbtaxok').onclick = function () {
         if (!(Math.abs(num('#cbtax') - tax) <= 1)) {
@@ -472,6 +513,7 @@ CC.simList.push({ id: 'carbuy', unit: 'usedcar', icon: '💵', title: 'Car buyin
           bad('<b>✗ Here’s the math:</b> ' + money(P) + ' × ' + W.tax + ' = <b>' + cents(tax) + '</b>.', 'Sales tax math');
         } else { sfx.clip(); say('<b>✓ Right:</b> ' + cents(tax) + ' in sales tax.', 'good'); }
         q('#cbtax').value = tax.toFixed(2); q('#cbtax').disabled = true; this.disabled = true; q('#cbtotrow').hidden = false;
+        bar('Type the out-the-door total, then tap Check.'); nextOn([q('#cbtot'), q('#cbtotok')]);
       };
       q('#cbtotok').onclick = function () {
         if (!(Math.abs(num('#cbtot') - total) <= 1)) {
@@ -487,22 +529,23 @@ CC.simList.push({ id: 'carbuy', unit: 'usedcar', icon: '💵', title: 'Car buyin
         if (left < 0) bad('<b>✗ Over budget!</b> You’re ' + cents(-left) + ' short. You can’t pay for the first insurance payment and maintenance. Tax and fees add up fast.<div class="rightans">Keep the out-the-door total (plus insurance and maintenance) under your savings. Bargain harder or pick a cheaper car.</div>', 'Bought over budget');
         else if (!fb.querySelector('.bad')) say('<b>✓ ' + cents(total) + ' out the door.</b> You still have ' + cents(left) + ' left after the first insurance payment and maintenance.', 'good');
         act.innerHTML = '<button class="btn primary" id="cbnext8">' + (st.skipped && st.repair ? 'Drive it home ▶' : 'See your deal ▶') + '</button>';
+        bar(st.skipped && st.repair ? 'Tap Drive it home.' : 'Tap See your deal.'); nextOn([q('#cbnext8')]);
         q('#cbnext8').onclick = function () { if (st.skipped && st.repair) reveal(); else summary(st.car); };
       };
     }
     function reveal() {
       var c = st.car, r = st.repair;
-      setStep('end', 'Three weeks later…');
+      setStep('end', 'Three weeks later… Read the bill, then tap See your deal.');
       tone(180, 0.3, 0.2, 'sawtooth'); setTimeout(function () { tone(140, 0.4, 0.2, 'sawtooth'); }, 280);
       main.innerHTML = '<div class="carbuy-bill"><div class="stamp">AS IS</div><b>REPAIR SHOP: INVOICE</b><br>Vehicle: ' + ui.esc(c.name) + '<br><br>' + ui.esc(r.t) + '<br><br><b>TOTAL DUE: ' + money(r.cost) + '</b></div>';
       st.surprise = r.cost;
       bad('<b>✗ Surprise repair: ' + money(r.cost) + '.</b> You skipped the pre-purchase inspection and signed AS IS, so this bill is all yours. A ' + money(PPI) + ' inspection would have found it before you paid' + (r.major ? ', and you would have walked away.' : ', and you could have bargained the price down.') + '<div class="rightans">Always get a pre-purchase inspection before you buy.</div>', 'Skipped the inspection (hidden ' + money(r.cost) + ' repair)');
-      act.innerHTML = '<button class="btn primary" id="cbnext9">See your deal ▶</button>'; q('#cbnext9').onclick = function () { summary(c); };
+      act.innerHTML = '<button class="btn primary" id="cbnext9">See your deal ▶</button>'; q('#cbnext9').onclick = function () { summary(c); }; nextOn([q('#cbnext9')]);
     }
 
     /* ================= 9. summary ================= */
     function summary(c) {
-      setStep('end', 'Your deal compared with the smartest choice.');
+      setStep('end', 'Read your results, or tap Do it again.');
       var S = W.smart, sp = r50(Math.min(S.price * 0.95, S.mid * 0.98) - (S.hidden ? S.hidden.cost * 0.8 : 0)), sotd = sp * (1 + W.tax) + FEES, sleft = W.save - PPI - sotd - INS_FIRST - MAINT_FIRST;
       var mine = c ? { name: c.name, price: st.paid + st.addon, otd: st.otd, ppi: st.ppiPaid, rep: st.surprise || 0, mo: c.monthly } : null;
       if (mine) mine.left = W.save - mine.ppi - mine.otd - INS_FIRST - MAINT_FIRST - mine.rep;
@@ -525,7 +568,7 @@ CC.simList.push({ id: 'carbuy', unit: 'usedcar', icon: '💵', title: 'Car buyin
         (st.mis.length ? '<h4 style="margin:12px 0 4px">Your mistakes</h4><ul>' + st.mis.map(function (t) { return '<li>' + ui.esc(t) + '</li>'; }).join('') + '</ul>' : '') +
         '<div class="rightans"><b>Recap:</b> ' + ui.esc(recap) + '</div>' + ui.sayBtn(verdict + ' Mistakes: ' + st.mistakes + '. ' + trapWhy.join(' ') + ' ' + recap, 'Read');
       act.innerHTML = '<button class="btn primary" id="cbagain">🔄 Do it again (new budget and cars)</button>';
-      q('#cbagain').onclick = reset;
+      q('#cbagain').onclick = reset; nextOn([q('#cbagain')]);
     }
 
     function reset() {

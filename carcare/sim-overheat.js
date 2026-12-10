@@ -16,7 +16,7 @@
     s.textContent =
       '.overheat-btn{cursor:pointer}.overheat-btn:hover .ob{stroke:#ffcf33}' +
       '.overheat-knob{cursor:grab}.overheat-off{opacity:.35}' +
-      '.overheat-lbl{font:800 22px system-ui,sans-serif;fill:#d9dce6;letter-spacing:1px}.overheat-sm{font:700 17px system-ui,sans-serif;fill:#9aa0b4}' +
+      '.overheat-lbl{font:800 22px system-ui,sans-serif;fill:#d9dce6;letter-spacing:1px}.overheat-sm{font:700 22px system-ui,sans-serif;fill:#b9bfd0}' +
       '.overheat-dial{font:800 26px system-ui,sans-serif;fill:#e9ecf4}.overheat-tag{font:800 30px system-ui,sans-serif;fill:#fff;stroke:#0b0c1c;stroke-width:7px;paint-order:stroke}' +
       '.overheat-blink{animation:ohblink .8s steps(1) infinite}@keyframes ohblink{50%{opacity:.15}}' +
       '.overheat-ring{fill:rgba(255,225,77,.12);stroke:#ffcf33;stroke-width:5;stroke-dasharray:14 10;animation:ohpulse 1.4s ease-in-out infinite}@keyframes ohpulse{50%{opacity:.4}}' +
@@ -52,7 +52,23 @@
     function plain(s) { return s.replace(/<[^>]+>/g, '').replace(/✓|✗|♨️|💥|🔧|🎉/g, '').replace(/°F/g, ' degrees').replace(/\s+/g, ' ').trim(); }
     function say(html, kind, text) { fb.innerHTML = '<div class="msg ' + (kind || '') + '">' + html + '</div>' + ui.sayBtn(text || plain(html), 'Read'); }
     function sayBig(html, text) { fb.innerHTML = '<div class="msg bad boommsg">' + html + '</div>' + ui.sayBtn(text || plain(html), 'Read why'); }
-    function setStep(m) { st.stepMsg = m; stepEl.innerHTML = '<b>' + ui.esc(m) + '</b> ' + ui.sayBtn(m); showStats(); }
+    function setStep(m, hot) { st.stepMsg = m; stepEl.innerHTML = '<b>' + ui.esc(m) + '</b> ' + ui.sayBtn(m); showStats(); nextOn(hot || []); }
+    /* glow only what the student should touch now */
+    function nextOn(els) { [].forEach.call(box.querySelectorAll('.cc-next'), function (e) { e.classList.remove('cc-next'); }); els.forEach(function (e) { if (e) e.classList.add('cc-next'); }); }
+    function actBtns() { return [].slice.call(act.querySelectorAll('button:not([disabled])')); }
+    var PULLQ = 'The needle is near H and steam is coming out. Pick what to do below the picture.';
+    var WAITQ = 'Engine off, but steam is still coming out. Pick what to do below the picture.';
+    function controlsStep() {
+      var c = st.ctl, left = [];
+      if (st.ac) left.push(c.ac); if (st.temp !== 4) left.push(c.temp); if (st.fan !== 4) left.push(c.fan);
+      setStep('Set the climate controls on the right to pull heat from the engine. ' + left.length + ' left.', left);
+    }
+    function parkStep() {
+      var c = st.ctl;
+      if (!st.haz && st.keyOn) setStep('Tap HAZARDS. Then tap the key to turn the engine off.', [c.haz]);
+      else if (!st.haz) setStep('Tap HAZARDS to turn on your hazard lights.', [c.haz]);
+      else setStep('Tap the key to turn the engine off.', [c.key]);
+    }
     function showStats() { stats.innerHTML = '<span>Mistakes: ' + st.mistakes + '</span><span>♨️ Ouch: ' + st.ouch + '</span>'; }
     function toSvg(ev) { var p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
     function pol(c, r, deg) { var a = deg * Math.PI / 180; return [c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)]; }
@@ -71,6 +87,7 @@
     function tryAgain(fn) {
       act.innerHTML = '<button class="btn primary oh-again">Try again</button>';
       act.querySelector('.oh-again').onclick = function () { st.busy = false; st.fx.innerHTML = ''; fb.innerHTML = ''; fn(); };
+      setStep('Read why, then tap Try again (below the picture).', actBtns());
     }
     function puff(x, y, dark, big) {
       var c = mk('circle', { cx: 0, cy: 0, r: rnd(14, 24) * (big || 1), fill: dark ? '#4a4a52' : '#ffffff', opacity: 0 }, st.steamG);
@@ -98,7 +115,7 @@
       st.fx = mk('g', {}, svg);
       fb.innerHTML = ''; act.innerHTML = '';
       drawDrive();
-      setStep('The temperature gauge is climbing toward H! Use the dashboard controls to pull heat away from the engine.');
+      controlsStep();
       say('You’re driving on a hot afternoon. Watch the <b>temperature gauge</b> in the middle of the dashboard. Hint: there are three controls on the right that can help.', '');
       if (!looping) { looping = true; requestAnimationFrame(loop); }
     }
@@ -106,7 +123,7 @@
     /* ---------- driving scene ---------- */
     function drawDrive() {
       st.view = 'drive';
-      var s = st.scene; s.innerHTML = '';
+      var s = st.scene; s.innerHTML = ''; st.ctl = {};
       mk('rect', { x: 0, y: 0, width: 1600, height: 620, fill: 'url(#oh-sky)' }, s);
       mk('circle', { cx: 1330, cy: 120, r: 58, fill: '#ffe680' }, s);
       mk('path', { d: 'M0,335 Q220,285 450,322 T900,312 T1600,322 L1600,620 L0,620 Z', fill: '#93c06c' }, s);
@@ -162,13 +179,13 @@
       mk('rect', { x: -34, y: -24, width: 68, height: 48, rx: 18, fill: '#c9ccd2', stroke: '#777', 'stroke-width': 3 }, st.keyG);
       mk('circle', { cx: -16, cy: 0, r: 8, fill: '#2e323b' }, st.keyG);
       mk('text', { x: KEY[0], y: KEY[1] + 100, 'text-anchor': 'middle', class: 'overheat-sm' }, s).textContent = st.keyOn ? 'ENGINE ON' : 'ENGINE OFF';
-      kg.addEventListener('click', tapKey);
+      kg.addEventListener('click', tapKey); st.ctl.key = kg;
       /* hazard */
       var hg = mk('g', { class: 'overheat-btn', role: 'button', 'aria-label': 'Hazard lights' }, s);
       mk('rect', { x: HAZ[0] - 62, y: HAZ[1] - 40, width: 124, height: 80, rx: 16, fill: '#3a3d46', stroke: '#1a1c21', 'stroke-width': 4, class: 'ob' }, hg);
       st.hazTri = mk('polygon', { points: HAZ[0] + ',' + (HAZ[1] - 26) + ' ' + (HAZ[0] + 30) + ',' + (HAZ[1] + 24) + ' ' + (HAZ[0] - 30) + ',' + (HAZ[1] + 24), fill: st.haz ? '#ff4d4d' : 'none', stroke: '#ff4d4d', 'stroke-width': 8, 'stroke-linejoin': 'round', class: st.haz ? 'overheat-blink' : '' }, hg);
       mk('text', { x: HAZ[0], y: HAZ[1] + 66, 'text-anchor': 'middle', class: 'overheat-sm' }, s).textContent = 'HAZARDS';
-      hg.addEventListener('click', tapHaz);
+      hg.addEventListener('click', tapHaz); st.ctl.haz = hg;
       st.arrows = mk('g', { class: 'overheat-blink', opacity: st.haz ? 1 : 0 }, s);
       mk('polygon', { points: '560,672 600,648 600,696', fill: '#3ecf8e' }, st.arrows);
       mk('polygon', { points: '1040,672 1000,648 1000,696', fill: '#3ecf8e' }, st.arrows);
@@ -179,7 +196,7 @@
       st.acLed = mk('rect', { x: AC[0] - 22, y: AC[1] - 32, width: 44, height: 7, rx: 3, fill: st.ac ? '#3ecf8e' : '#1a1c21' }, ag);
       mk('text', { x: AC[0], y: AC[1] + 66, 'text-anchor': 'middle', class: 'overheat-sm' }, s).textContent = st.ac ? 'A/C ON' : 'A/C OFF';
       st.acTxt = s.lastChild;
-      ag.addEventListener('click', tapAC);
+      ag.addEventListener('click', tapAC); st.ctl.ac = ag;
       /* knobs */
       st.knobs = {};
       knob('temp', TK, 'TEMP', ['#2f7de1', '#79a9e6', '#cfcfcf', '#f08a5d', '#e0323c'], null);
@@ -195,7 +212,7 @@
         else mk('text', { x: p[0], y: p[1] + 7, 'text-anchor': 'middle', class: 'overheat-sm', style: 'font-size:' + (i === 4 ? 15 : 19) + 'px;fill:#cfd3da' }, s).textContent = nums[i];
       }
       mk('text', { x: c[0], y: c[1] + 118, 'text-anchor': 'middle', class: 'overheat-lbl' }, s).textContent = label;
-      var g = mk('g', { class: 'overheat-knob', role: 'slider', 'aria-label': label + ' knob' }, s);
+      var g = mk('g', { class: 'overheat-knob', role: 'slider', 'aria-label': label + ' knob' }, s); st.ctl[id] = g;
       mk('circle', { cx: c[0], cy: c[1], r: 66, fill: 'transparent' }, g);
       var rot = mk('g', {}, g);
       mk('circle', { cx: 0, cy: 0, r: 54, fill: 'url(#oh-knob)', stroke: '#111', 'stroke-width': 4 }, rot);
@@ -266,12 +283,12 @@
 
     /* ---------- step 1: controls ---------- */
     function controlsDone() {
+      if (st.phase === 'controls' && fixes() < 3) return controlsStep();
       if (fixes() < 3 || st.phase !== 'controls') return;
-      st.phase = 'wait1';
+      st.phase = 'wait1'; setStep('Watch the temperature gauge.');
       setTimeout(function () {
         st.phase = 'pull'; st.heat = Math.max(st.heat, 0.87);
         say('<b>✓ All three set.</b> That helps, but the needle is still near <b>H</b> and steam is coming from under the hood. The engine has a real problem.', 'good');
-        setStep('The needle is still near H, and steam is coming out from under the hood. What do you do now?');
         pullChoices();
       }, 1300);
     }
@@ -280,7 +297,7 @@
       sfx.click(); st.ac = !st.ac;
       st.acLed.setAttribute('fill', st.ac ? '#3ecf8e' : '#1a1c21'); st.acTxt.textContent = st.ac ? 'A/C ON' : 'A/C OFF';
       if (!st.ac) { st.heat = Math.max(0.6, st.heat - 0.025); say('<b>✓ A/C off.</b> The engine runs the A/C compressor, so the A/C adds work and heat. Its condenser also sits right in front of the radiator and heats the air going into it.', 'good'); controlsDone(); }
-      else { st.mistakes++; showStats(); say('<b>✗ Leave the A/C OFF.</b> It feels like “cooling,” but the A/C cools the cabin, not the engine. It makes the engine work harder and puts more heat in front of the radiator. <div class="rightans">Turn the A/C off.</div>', 'bad'); }
+      else { st.mistakes++; showStats(); controlsStep(); say('<b>✗ Leave the A/C OFF.</b> It feels like “cooling,” but the A/C cools the cabin, not the engine. It makes the engine work harder and puts more heat in front of the radiator. <div class="rightans">Turn the A/C off.</div>', 'bad'); }
     }
     function setKnob(id, pos) {
       if (st.phase !== 'controls') { return say('Leave the heat on full hot and the fan on high for now.', ''); }
@@ -288,11 +305,11 @@
       var c = id === 'temp' ? TK : FK;
       st.knobs[id].setAttribute('transform', 'translate(' + c[0] + ',' + c[1] + ') rotate(' + (-135 + 67.5 * pos) + ')');
       if (id === 'temp') {
-        if (pos < old) { st.mistakes++; showStats(); return say('<b>✗ Wrong way.</b> Cold air won’t help the engine. <div class="rightans">Turn the heat to full <b>HOT</b>. The heater core is a little radiator inside the dashboard: hot air blowing into the car is heat pulled out of the engine. (Roll the windows down if it gets too hot.)</div>', 'bad'); }
+        if (pos < old) { st.mistakes++; showStats(); controlsStep(); return say('<b>✗ Wrong way.</b> Cold air won’t help the engine. <div class="rightans">Turn the heat to full <b>HOT</b>. The heater core is a little radiator inside the dashboard: hot air blowing into the car is heat pulled out of the engine. (Roll the windows down if it gets too hot.)</div>', 'bad'); }
         if (pos === 4) { st.heat = Math.max(0.6, st.heat - 0.025); say('<b>✓ Heat on full HOT.</b> Hot coolant flows through the heater core, a little radiator behind the dashboard. Blasting the heat moves engine heat into the car. Roll the windows down if you need to.', 'good'); return controlsDone(); }
         return say('Warmer… keep turning it all the way to <b>HOT</b>.', '');
       }
-      if (pos < old) { st.mistakes++; showStats(); return say('<b>✗ Wrong way.</b> A slower fan pulls less heat out of the heater core. <div class="rightans">Turn the fan up to <b>MAX</b>.</div>', 'bad'); }
+      if (pos < old) { st.mistakes++; showStats(); controlsStep(); return say('<b>✗ Wrong way.</b> A slower fan pulls less heat out of the heater core. <div class="rightans">Turn the fan up to <b>MAX</b>.</div>', 'bad'); }
       if (pos === 4) { st.heat = Math.max(0.6, st.heat - 0.025); say('<b>✓ Fan on MAX.</b> More air through the heater core pulls more heat out of the coolant.', 'good'); return controlsDone(); }
       say('Faster… turn the fan all the way to <b>MAX</b>.', '');
     }
@@ -303,7 +320,7 @@
         if (k === 'safe') {
           act.innerHTML = ''; st.phase = 'pulling'; st.pulling = 0.001;
           say('<b>✓ Good.</b> Signal, check your mirrors, and pull <b>all the way</b> off the road: a wide shoulder, a parking lot, or the next exit.', 'good');
-          setStep('Pulling over…');
+          setStep('Pulling over. Wait for the car to stop.');
           if (RM) { st.pulling = 0; st.shift = 470; st.speed = 0; setRoad(); setNeedles(); parked(); }
           return;
         }
@@ -311,22 +328,23 @@
         if (k === 'home') return seize();
         honk();
       });
+      setStep(PULLQ, actBtns());
     }
     function honk() {
-      st.busy = true; st.speed = 0;
+      st.busy = true; st.speed = 0; setStep('Watch what happens.');
       var hl = [mk('circle', { cx: 780, cy: 59, r: 4, fill: '#fffbe0' }, st.fx), mk('circle', { cx: 820, cy: 59, r: 4, fill: '#fffbe0' }, st.fx)];
       hl.forEach(function (c) { c.animate([{ r: 4 }, { r: 16 }], { duration: 900, fill: 'forwards' }); });
       F.tone(392, 0.7, 0.18, 'square'); F.tone(494, 0.7, 0.14, 'square');
       setTimeout(function () { bigText(800, 260, 'HONK!', 120); F.tone(392, 0.9, 0.2, 'square'); F.tone(494, 0.9, 0.16, 'square'); shake(); }, 700);
       setTimeout(function () {
         sayBig('<b>✗ Never stop in a traffic lane.</b> Cars behind you are moving fast and may not stop in time. You could be rear-ended. <div class="rightans">Signal and pull <b>all the way off the road</b>: the shoulder, a parking lot, or the next exit. Then turn on your hazards.</div>');
-        tryAgain(function () { st.speed = 1; pullChoices(); setStep('The needle is still near H, and steam is coming out from under the hood. What do you do now?'); });
+        tryAgain(function () { st.speed = 1; pullChoices(); });
       }, 1600);
     }
     function seize() {
       st.busy = true; st.seize = true; st.ouch++; showStats();
       if (wrap) wrap.classList.add('rumble');
-      setStep('Driving on…');
+      setStep('Driving on. Watch what happens.');
       setTimeout(function () {
         if (wrap) wrap.classList.remove('rumble');
         shake(); flash(); bigText(800, 300, 'CLUNK!', 130);
@@ -339,7 +357,7 @@
         sayBig('<b>💥 The engine seized!</b> Driving an overheated engine makes the metal parts swell. The head gasket can blow, the cylinder head can warp, and the pistons can weld themselves to the cylinders. That’s a repair bill in the thousands, or a whole new engine. <div class="rightans">Turn on the heat, then pull over somewhere safe as soon as you can and shut the engine off.</div>');
         tryAgain(function () {
           st.seize = false; st.heat = 0.87; st.speed = 1; st.check.setAttribute('opacity', 0); st.steamG.innerHTML = '';
-          pullChoices(); setStep('The needle is still near H, and steam is coming out from under the hood. What do you do now?');
+          pullChoices();
         });
       }, RM ? 400 : 3500);
     }
@@ -347,7 +365,7 @@
     /* ---------- step 3: hazards + engine off ---------- */
     function parked() {
       st.phase = 'park';
-      setStep('You’re stopped on the shoulder. Turn on your hazard lights, then turn the engine off (tap the key).');
+      parkStep();
       say('<b>✓ You’re off the road.</b> Now let other drivers know you’re stopped, and shut the engine off.', 'good');
     }
     function tapHaz() {
@@ -356,7 +374,7 @@
       if (st.haz) return;
       st.haz = true; sfx.click(); st.hazTri.setAttribute('fill', '#ff4d4d'); if (!RM) st.hazTri.classList.add('overheat-blink'); st.arrows.setAttribute('opacity', 1);
       say('<b>✓ Hazards on.</b> The flashing lights warn other drivers that you’re stopped.', 'good');
-      parkDone();
+      parkStep(); parkDone();
     }
     function tapKey() {
       if (st.busy) return;
@@ -369,13 +387,12 @@
       if (!RM) st.keyG.animate([{ transform: 'translate(' + KEY[0] + 'px,' + KEY[1] + 'px) rotate(0deg)' }, { transform: 'translate(' + KEY[0] + 'px,' + KEY[1] + 'px) rotate(-70deg)' }], { duration: 300, fill: 'forwards' });
       st.keyG.setAttribute('transform', 'translate(' + KEY[0] + ',' + KEY[1] + ') rotate(-70)');
       say(st.haz ? '<b>✓ Engine off.</b> A stopped engine makes no more heat.' : '<b>✓ Engine off.</b> A stopped engine makes no more heat. Don’t forget your hazard lights!', 'good');
-      parkDone();
+      parkStep(); parkDone();
     }
     function parkDone() {
       if (!st.haz || st.keyOn) return;
-      st.phase = 'waitq';
+      st.phase = 'waitq'; setStep('Wait a moment.');
       setTimeout(function () {
-        setStep('The engine is off, but steam is still coming from under the hood. What now?');
         say('<b>✓ Hazards on, engine off.</b> The engine is still very hot, and the coolant inside is under pressure.', 'good');
         waitChoices();
       }, 900);
@@ -391,11 +408,13 @@
       ], function (k) {
         if (k === 'wait') return coolDown();
         st.mistakes++; st.ouch++; showStats(); st.busy = true; act.innerHTML = '';
-        var back = function () { drawDrive(); waitChoices(); setStep('The engine is off, but steam is still coming from under the hood. What now?'); };
+        setStep('Watch what happens.');
+        var back = function () { drawDrive(); waitChoices(); };
         if (k === 'cap') return geyser(back);
         if (k === 'water') return crack(back);
         return steamFace(back);
       });
+      setStep(WAITQ, actBtns());
     }
     function hoodScene() {
       st.view = 'hood'; var s = st.scene; s.innerHTML = '';
@@ -463,7 +482,7 @@
     function coolDown() {
       act.innerHTML = ''; st.busy = true; st.phase = 'cooling';
       say('<b>✓ Smart.</b> Waiting lets the coolant cool and the pressure drop. Stay away from traffic. On a busy highway, it’s often safest to wait in the car with your seat belt on, or behind a guardrail, and call for help if you need it.', 'good');
-      setStep('Waiting for the engine to cool…');
+      setStep('Wait: the engine is cooling down.');
       var o = mk('g', {}, st.fx);
       mk('rect', { x: 0, y: 0, width: 1600, height: 620, fill: '#0b0c1c', opacity: 0.55 }, o);
       mk('circle', { cx: 800, cy: 290, r: 150, fill: '#fff', stroke: '#2b2f3a', 'stroke-width': 10 }, o);
@@ -483,9 +502,9 @@
         label.textContent = '30 minutes later…';
         st.busy = false;
         say('<b>30 minutes later:</b> the steam has stopped and the needle is back down. The engine is cool enough to look under the hood. Keep your hands away from the radiator cap.', 'good');
-        setStep('The engine has cooled. Open the hood.');
         act.innerHTML = '<button class="btn primary oh-hood">🔓 Pull the hood release and open the hood</button>';
         act.querySelector('.oh-hood').onclick = function () { st.fx.innerHTML = ''; openHood(); };
+        setStep('The engine has cooled. Tap Open the hood below the picture.', actBtns());
       })(t0);
     }
 
@@ -493,7 +512,7 @@
     function openHood() {
       hoodScene(); st.phase = 'inspect'; act.innerHTML = '';
       F.noise(0.25, 0.3, 900);
-      setStep('Check the coolant level first. Tap the coolant overflow tank.');
+      setStep('Tap the coolant overflow tank in the photo.');
       say('<b>The hood is open.</b> Find the <b>coolant overflow tank</b>: a see-through plastic tank with colored coolant and MIN / MAX lines. Tap it.', '');
       drawMarks();
     }
@@ -519,7 +538,7 @@
         st.tankShown = true; st.phase = 'cause'; drawTank(); sfx.click();
         var low = st.cause === 'hose' ? 'almost empty' : 'below MIN';
         say('<b>✓ That’s the coolant overflow tank.</b> The coolant is <b>' + low + '</b>. ' + (st.cause === 'hose' ? 'The engine lost a lot of coolant somewhere.' : 'Some boiled away as steam when the engine overheated.') + ' Now find out <b>why</b> it overheated.', 'good');
-        setStep('Look for the problem: check the radiator hose, the belt, and the radiator fan. Tap each one.');
+        setStep('Find the problem: tap the hose, the belt, or the fan.');
         drawMarks(); return;
       }
       if (k === 'cap') { st.mistakes++; showStats(); return say('<b>✗ Leave the radiator cap on.</b> Even after 30 minutes the system can still be hot and under pressure. <div class="rightans">Check the level at the <b>coolant overflow tank</b> (the see-through tank with MIN and MAX lines).</div>', 'bad'); }
@@ -545,9 +564,9 @@
       if (k === st.cause) {
         st.found = true;
         say(CHECK[k].bad, 'good');
-        setStep('You found the problem. Next, add coolant.');
         act.innerHTML = '<button class="btn primary oh-fill">Next: add coolant →</button>';
         act.querySelector('.oh-fill').onclick = startFill;
+        setStep('You found the problem. Tap Next: add coolant (below the picture).', actBtns());
       } else say('<b>✓ Checked.</b> ' + CHECK[k].ok + (st.found ? '' : ' Keep looking.'), 'good');
     }
     function drawMarks() {
@@ -557,7 +576,7 @@
           var s = SPOT[k];
           if (!st.checked[k]) {
             if (st.phase !== 'cause') return;
-            mk('circle', { cx: s[0], cy: s[1], r: s[2], class: 'overheat-ring' }, g);
+            mk('circle', { cx: s[0], cy: s[1], r: s[2], class: 'overheat-ring' + (st.found ? '' : ' cc-next') }, g);
             mk('text', { x: s[0], y: s[1] + s[2] + 34, 'text-anchor': 'middle', class: 'overheat-tag' }, g).textContent = LABEL[k];
             return;
           }
@@ -624,7 +643,7 @@
       Object.keys(JTARGET).forEach(function (k) { var t = JTARGET[k]; st.rings[k] = mk('circle', { cx: t[0], cy: t[1], r: t[2] * 0.75, class: 'tring' }, st.scene); });
       st.jugs = {};
       ['coolant', 'washer'].forEach(function (k) { st.jugs[k] = makeJug(k); });
-      setStep('Drag the 50/50 coolant jug to the overflow tank. Then press and HOLD the jug to pour. Let go at the MAX line.');
+      setStep('Drag the 50/50 COOLANT jug onto the overflow tank.', [st.jugs.coolant.g]);
       say('Coolant goes in the <b>overflow tank</b>, not the radiator cap. Use <b>50/50 coolant</b>: half antifreeze, half water, the type your owner’s manual lists.', '');
     }
     function makeJug(k) {
@@ -684,7 +703,7 @@
       st.scene.appendChild(j.flow);
       st.pourReady = true; sfx.clip();
       Object.keys(st.rings).forEach(function (r) { st.rings[r].classList.add('used'); });
-      setStep('Press and HOLD the jug to pour. Let go when the coolant reaches the MAX line.');
+      setStep('Press and HOLD the jug to pour. Let go at the MAX line.', [j.g]);
       say('<b>✓ Jug in place on the overflow tank.</b> Press and hold the jug to pour. Watch the close-up on the right and let go at <b>MAX</b>.', 'good');
     }
     function stopPour(spilled) {
@@ -694,7 +713,7 @@
         for (var i = 0; i < 16; i++) { var d = mk('circle', { cx: 0, cy: 0, r: rnd(5, 10), fill: '#e64d93' }, st.fx); d.animate([{ transform: 'translate(' + (TANK_IN[0] + rnd(-60, 60)) + 'px,' + (TANK_IN[1] + 40) + 'px)', opacity: 1 }, { transform: 'translate(' + (TANK_IN[0] + rnd(-140, 140)) + 'px,' + (TANK_IN[1] + rnd(300, 600)) + 'px)', opacity: 0 }], { duration: rnd(700, 1200), easing: 'ease-in', fill: 'forwards' }); }
       }
       if (st.level < MAX - 5) return say(st.level < MIN ? 'Still <b>below MIN</b>. Keep pouring: press and hold the jug.' : 'Getting there. It’s above MIN but not up to <b>MAX</b> yet. Press and hold to pour a little more.', '');
-      st.pourReady = false; st.phase = 'decide';
+      st.pourReady = false; st.phase = 'decide'; setStep('Read the message.');
       jugHome(j);
       var msg;
       if (st.level > MAX + 5) {
@@ -708,7 +727,6 @@
 
     /* ---------- step 9: drive or tow ---------- */
     function decideStep() {
-      setStep('The tank is full. Is it safe to drive to a repair shop, or do you need a tow?');
       choices([['drive', '🚗 Drive gently to a nearby repair shop, watching the temp gauge'], ['tow', '🚛 Call a tow truck']], function (k) {
         var c = st.cause;
         if (c === 'fan') {
@@ -727,12 +745,13 @@
         }
         st.mistakes++; showStats(); relapse();
       });
+      setStep('Tank full. Drive to a shop, or call a tow? Pick below the picture.', actBtns());
     }
     function relapse() {
       st.busy = true; act.innerHTML = '';
       var saveKey = st.keyOn, saveHaz = st.haz, saveShift = st.shift;
       st.keyOn = true; st.haz = false; st.shift = 0; st.speed = 0.75; st.heat = 0.55; st.cool = false; st.relapse = true;
-      drawDrive(); setStep('Driving to the shop…');
+      drawDrive(); setStep('Driving to the shop. Watch the gauge.');
       setTimeout(function () {
         sayBig(st.cause === 'hose'
           ? '<b>♨️ Overheating again!</b> The coolant you just added poured right out of the split hose. Within minutes the engine is hot again, and this time it could warp the head or blow the head gasket. <div class="rightans">A leaking or burst hose = call a tow.</div>'
@@ -749,12 +768,13 @@
       var pct = Math.max(0, 100 - st.mistakes * 10);
       ui.setBest('sim:overheat', pct); if (!st.mistakes) ui.confetti();
       var cause = { hose: 'a split radiator hose (tow it)', belt: 'a broken serpentine belt (tow it)', fan: 'a cooling fan that never turned on' }[st.cause];
-      setStep('You handled it! Here’s the recap.');
+
       fb.innerHTML += '<div class="msg good"><b>🎉 You got the car to safety!</b> Mistakes: ' + st.mistakes + '. Today’s problem: ' + cause + '.' +
         '<div class="rightans"><b>If your engine overheats:</b><br>1. Turn the A/C <b>off</b>, the heat on full <b>hot</b>, and the fan on <b>high</b>.<br>2. Signal and pull <b>all the way off the road</b>. Hazards on. Engine off.<br>3. <b>Never</b> open a hot radiator cap, and never pour cold water on a hot engine. Wait about 30 minutes.<br>4. Open the hood. Check the coolant overflow tank. Look for leaks, a burst hose, a broken belt, or a fan that won’t run.<br>5. Add 50/50 coolant to the overflow tank, up to the MAX line, not over.<br>6. Leak or broken belt: call a tow. Not sure? Call a tow.</div></div>' +
         ui.sayBtn('You got the car to safety! Mistakes: ' + st.mistakes + '. If your engine overheats: 1. Turn the A C off, the heat on full hot, and the fan on high. 2. Signal and pull all the way off the road. Hazards on. Engine off. 3. Never open a hot radiator cap, and never pour cold water on a hot engine. Wait about 30 minutes. 4. Open the hood. Check the coolant overflow tank. Look for leaks, a burst hose, a broken belt, or a fan that won’t run. 5. Add 50 50 coolant to the overflow tank, up to the MAX line, not over. 6. Leak or broken belt: call a tow. Not sure? Call a tow.', 'Read the recap');
       act.innerHTML = '<button class="btn primary oh-again">Do it again</button>';
       act.querySelector('.oh-again').onclick = reset;
+      setStep('Read the recap, or tap Do it again.', actBtns());
     }
 
     reset();

@@ -289,6 +289,14 @@ CC.simList.push({ id: 'sds', unit: 'safety', icon: '📄', title: 'Safety data s
     function plain(h) { return String(h).replace(/<(br|li|\/li|div|\/div|ul|\/ul)[^>]*>/g, ' ').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/\s+/g, ' ').trim(); }
     function esc(s) { return ui.esc(s); }
     function step(msg) { stepEl.innerHTML = '<b>' + esc(msg) + '</b> ' + ui.sayBtn(msg); }
+    /* the yellow glow on what to touch now (st.glowEls = this step's set; picking an item glows the targets for a moment) */
+    function glowSet(els) {
+      [].forEach.call(box.querySelectorAll('.cc-next'), function (e) { e.classList.remove('cc-next'); });
+      (els || []).forEach(function (e) { if (e && e.classList) e.classList.add('cc-next'); });
+    }
+    function nextOn(els) { st.glowEls = els || []; glowSet(st.glowEls); }
+    function btnStep(sel, msg) { var b = act.querySelector(sel); nextOn(b ? [b] : []); step(msg); }
+    function itemEls(list) { return list.filter(function (it) { return it && !it.locked; }).map(function (it) { return it.g; }); }
     function say(html, kind, text) { fb.innerHTML = '<div class="msg ' + (kind || '') + '">' + html + '</div>' + ui.sayBtn(text || plain(html), 'Read'); }
     function showStats() {
       var n = 0; Object.keys(st.done || {}).forEach(function () { n++; });
@@ -344,6 +352,7 @@ CC.simList.push({ id: 'sds', unit: 'safety', icon: '📄', title: 'Safety data s
         fb.innerHTML = '<div class="msg bad boommsg">' + html + '</div>' + ui.sayBtn(plain(title + ' ' + why + ' ' + right) + (sec ? ' The answer is in SDS Section ' + sec + '.' : ''), 'Read why');
         act.innerHTML = '<button class="btn primary sds-again">Try again</button>';
         act.querySelector('.sds-again').onclick = function () { st.busy = false; act.innerHTML = ''; runTask(); };
+        btnStep('.sds-again', 'Tap Try again below the picture.');
       }, RM ? 300 : 1500);
     }
 
@@ -363,7 +372,7 @@ CC.simList.push({ id: 'sds', unit: 'safety', icon: '📄', title: 'Safety data s
        items: {g, x, y, hx, hy}  targets: {id, x, y, w, h, el} ; drop(item, target) decides what happens. */
     function place(it, x, y) { it.x = x; it.y = y; it.g.setAttribute('transform', 'translate(' + x + ',' + y + ')'); }
     function goHome(it) { var fx = it.x, fy = it.y; tween(320, function (k) { var e = 1 - Math.pow(1 - k, 3); place(it, fx + (it.hx - fx) * e, fy + (it.hy - fy) * e); }); }
-    function unsel() { if (st.sel) st.sel.g.classList.remove('sel'); st.sel = null; svg.classList.remove('picking'); }
+    function unsel() { var had = !!st.sel; if (st.sel) st.sel.g.classList.remove('sel'); st.sel = null; svg.classList.remove('picking'); if (had) glowSet(st.glowEls); }
     function hitTarget(x, y) {
       var r = null; (st.targets || []).forEach(function (t) { if (x >= t.x && x <= t.x + t.w && y >= t.y && y <= t.y + t.h) r = t; }); return r;
     }
@@ -388,6 +397,7 @@ CC.simList.push({ id: 'sds', unit: 'safety', icon: '📄', title: 'Safety data s
       function pick() {
         if (st.sel === it) return unsel();
         unsel(); st.sel = it; it.g.classList.add('sel'); svg.classList.add('picking');
+        glowSet((st.targets || []).map(function (t) { return t.el; }));
         say('Picked up: ' + esc(label) + '. Now tap (or press Enter on) where it goes.', '', 'Picked up ' + label + '. Now tap where it goes.');
       }
       it.g.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && !st.busy && !st.frozen && !it.locked) { e.preventDefault(); pick(); } });
@@ -552,7 +562,7 @@ CC.simList.push({ id: 'sds', unit: 'safety', icon: '📄', title: 'Safety data s
       mk('rect', { x: 1318, y: 150, width: 214, height: 8, rx: 4, fill: '#555' }, bg);
       txt(bg, 1425, 450, 'SDS binder', 'sds-sm');
       var bx = mk('g', { class: 'sds-tgt', tabindex: 0, role: 'button', 'aria-label': 'The yellow SDS binder. Open the safety data sheet.' }, st.tg);
-      bx.appendChild(st.binderG);
+      bx.appendChild(st.binderG); st.binderBtn = bx;
       mk('rect', { x: 1316, y: 150, width: 218, height: 262, rx: 16, class: 'sds-foc' }, bx);
       bx.addEventListener('click', function () { binder(); });
       bx.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); binder(); } });
@@ -571,7 +581,8 @@ CC.simList.push({ id: 'sds', unit: 'safety', icon: '📄', title: 'Safety data s
         g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
       });
       var n = Object.keys(st.done).length;
-      step(n ? 'Pick the next chemical from the shelf.' : 'Pick a chemical from the shelf. Tap a can or jug.');
+      step(n ? 'Tap the next chemical on the shelf.' : 'Tap a chemical on the shelf.');
+      nextOn(st.chems.filter(function (k) { return !st.done[k]; }).map(function (k) { return st.cans[k].g; }));
     }
     function pickCan(k) {
       if (st.busy || st.phase !== 'shelf' && st.phase !== 'bench') return;
@@ -580,7 +591,8 @@ CC.simList.push({ id: 'sds', unit: 'safety', icon: '📄', title: 'Safety data s
       st.cur = k; st.phase = 'bench'; sfx.click();
       var cn = st.cans[k], fx = cn.x, fy = cn.y;
       tween(450, function (q) { var e = 1 - Math.pow(1 - q, 3); cn.g.setAttribute('transform', 'translate(' + (fx + (800 - fx) * e) + ',' + (fy + (760 - fy) * e - Math.sin(q * Math.PI) * 120) + ')'); });
-      step('Now open its SDS: tap the yellow SDS binder on the wall.');
+      step('Tap the yellow SDS binder on the wall.');
+      nextOn([st.binderBtn]);
       say('You took the <b>' + esc(chem().short) + '</b> to the bench. Before you use any chemical, read its <b>SDS</b> (Safety Data Sheet, also called MSDS). Every chemical in the shop has one.', '');
     }
     function binder() {
@@ -596,7 +608,7 @@ CC.simList.push({ id: 'sds', unit: 'safety', icon: '📄', title: 'Safety data s
       say('<b>📄 The SDS is open.</b> It has 16 numbered sections. Section 2 shows the dangers: <b>' + c.signal + '</b> means ' + (c.signal === 'DANGER' ? 'the more serious hazard.' : 'a less serious (but real) hazard.') + ' The red diamonds are pictograms. Use the sheet to do each job.', 'good');
       act.innerHTML = '<button class="btn primary sds-go">Start the first job</button>';
       act.querySelector('.sds-go').onclick = function () { act.innerHTML = ''; runTask(); };
-      step('Read Section 2 (the dangers). Then start the first job.');
+      btnStep('.sds-go', 'Read Section 2, then tap Start the first job below.');
     }
     function runTask() {
       st.busy = false; st.frozen = false; unsel();
@@ -610,6 +622,7 @@ CC.simList.push({ id: 'sds', unit: 'safety', icon: '📄', title: 'Safety data s
       st.frozen = true; unsel();
       act.innerHTML = '<button class="btn primary sds-next">' + (btnText || 'Next job') + ' →</button>';
       act.querySelector('.sds-next').onclick = function () { act.innerHTML = ''; st.ti++; runTask(); };
+      btnStep('.sds-next', 'Tap ' + (btnText || 'Next job') + ' below the picture.');
     }
     function chemDone() {
       st.done[st.cur] = true; st.log.push(st.cur);
@@ -623,7 +636,7 @@ CC.simList.push({ id: 'sds', unit: 'safety', icon: '📄', title: 'Safety data s
     function taskPPE() {
       var c = chem();
       scene('A worker and a tray of safety gear');
-      step('Section 8 job: drag the gear this chemical needs onto the worker. Then press "Ready".');
+      step('Drag the gear Section 8 lists onto the worker.');
       st.on = {}; st.targets = []; st.items1 = null;
       var tray = st.bg;
       mk('rect', { x: 820, y: 110, width: 740, height: 690, rx: 20, fill: '#eef0f4', stroke: '#b5bcc6', 'stroke-width': 4 }, tray);
@@ -649,13 +662,22 @@ CC.simList.push({ id: 'sds', unit: 'safety', icon: '📄', title: 'Safety data s
       act.innerHTML = '<button class="btn primary sds-ready">✓ Ready to work</button>';
       act.querySelector('.sds-ready').onclick = readyPPE;
       fb.innerHTML = '';
+      say('<b>Section 8 job:</b> drag each piece of gear this chemical needs onto the worker. When the worker is ready, tap <b>Ready to work</b> below the picture.', '');
+      ppeGlow();
+    }
+    function ppeGlow() {
+      var any = Object.keys(st.on || {}).length > 0;
+      step(any ? 'Add more gear, or tap Ready to work below.' : 'Drag the gear Section 8 lists onto the worker.');
+      var els = GEAR_ORDER.map(function (id) { return st.gear[id]; });
+      els = itemEls(els); var b = act.querySelector('.sds-ready'); if (any && b) els.push(b);
+      nextOn(els);
     }
     function drawWorn() {
       st.worn.innerHTML = '';
       var x = 400, y = 930, on = st.on;
       Object.keys(on).forEach(function (slot) {
         var id = on[slot], g = mk('g', { class: 'sds-it', tabindex: 0, role: 'button', 'aria-label': GEAR[id].name + ' (worn). Press Enter to take it off.' }, st.worn);
-        var off = function () { if (st.busy) return; delete st.on[slot]; st.gear[id].g.setAttribute('opacity', 1); st.gear[id].locked = false; drawWorn(); say('Took off the ' + esc(GEAR[id].name.toLowerCase()) + '.', ''); };
+        var off = function () { if (st.busy) return; delete st.on[slot]; st.gear[id].g.setAttribute('opacity', 1); st.gear[id].locked = false; drawWorn(); ppeGlow(); say('Took off the ' + esc(GEAR[id].name.toLowerCase()) + '.', ''); };
         g.addEventListener('click', off); g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); off(); } });
         if (id === 'glasses') { mk('rect', { x: x - 54, y: y - 672, width: 46, height: 32, rx: 10, fill: 'rgba(190,230,255,.55)', stroke: '#222', 'stroke-width': 5 }, g); mk('rect', { x: x + 8, y: y - 672, width: 46, height: 32, rx: 10, fill: 'rgba(190,230,255,.55)', stroke: '#222', 'stroke-width': 5 }, g); mk('path', { d: 'M ' + (x - 8) + ',' + (y - 660) + ' h 16 M ' + (x - 54) + ',' + (y - 664) + ' l -14,-2 M ' + (x + 54) + ',' + (y - 664) + ' l 14,-2', stroke: '#222', 'stroke-width': 5 }, g); }
         if (id === 'shield') { mk('rect', { x: x - 70, y: y - 716, width: 140, height: 18, rx: 6, fill: '#2d3640' }, g); mk('path', { d: 'M ' + (x - 74) + ',' + (y - 700) + ' L ' + (x - 66) + ',' + (y - 590) + ' Q ' + x + ',' + (y - 566) + ' ' + (x + 66) + ',' + (y - 590) + ' L ' + (x + 74) + ',' + (y - 700) + ' Z', fill: 'rgba(190,230,255,.4)', stroke: '#6f8597', 'stroke-width': 4 }, g); }
@@ -680,7 +702,7 @@ CC.simList.push({ id: 'sds', unit: 'safety', icon: '📄', title: 'Safety data s
       if (id === 'muffs') { goHome(it); return wrong('Not for this job.', 'Ear muffs are for loud noise (about 90 decibels or more), not chemicals.', 'Look at Section 8 for the gear this chemical needs.', 8); }
       if (c.need.indexOf(id) < 0) { goHome(it); hl(8); return say('<b>Not needed here.</b> Section 8 doesn’t list the ' + esc(GEAR[id].name.toLowerCase()) + ' for the ' + esc(c.short) + '. Extra gear isn’t wrong, but you don’t need it.', '', 'Not needed here. Section 8 does not list the ' + GEAR[id].name + ' for the ' + c.short + '.'); }
       if (st.on[slot] && st.gear[st.on[slot]]) { st.gear[st.on[slot]].g.setAttribute('opacity', 1); st.gear[st.on[slot]].locked = false; }
-      st.on[slot] = id; it.g.setAttribute('opacity', 0.35); it.locked = true; place(it, it.hx, it.hy); drawWorn(); sfx.clip();
+      st.on[slot] = id; it.g.setAttribute('opacity', 0.35); it.locked = true; place(it, it.hx, it.hy); drawWorn(); sfx.clip(); ppeGlow();
       say('<b>✓ ' + esc(GEAR[id].name) + ' on.</b>', 'good');
     }
     function soak() {
@@ -708,9 +730,9 @@ CC.simList.push({ id: 'sds', unit: 'safety', icon: '📄', title: 'Safety data s
     function taskAid() {
       var c = chem(), a = c.aid;
       scene('A shop wall with first-aid stations');
-      step('Section 4 job: ' + a.story + ' Drag "You" to the right place (or tap it).');
+      step('Drag "You" to the right first-aid station.');
       st.targets = []; fb.innerHTML = ''; act.innerHTML = '';
-      say('<b>⚠ ' + esc(a.story) + '</b> Use Section 4 of the SDS: First aid.', 'bad');
+      say('<b>⚠ ' + esc(a.story) + '</b> Section 4 job: use Section 4 of the SDS (First aid). Drag "You" to the right place, or tap a station.', 'bad');
       STATIONS.forEach(function (s) {
         var g = mk('g', {}, st.tg); station(s.id, g, s.x);
         wrapLines(s.name, 16).forEach(function (l, j) { txt(g, s.x, 640 + j * 30, l, 'sds-sm'); });
@@ -724,6 +746,7 @@ CC.simList.push({ id: 'sds', unit: 'safety', icon: '📄', title: 'Safety data s
       mk('rect', { x: -90, y: -80, width: 180, height: 160, rx: 20, class: 'sds-foc' }, you);
       st.items1 = addItem({ id: 'you', g: you, x: 800, y: 870 }, 'You');
       st.drop = dropAid;
+      nextOn([you]);
     }
     function station(id, g, x) {
       switch (id) {
@@ -784,14 +807,15 @@ CC.simList.push({ id: 'sds', unit: 'safety', icon: '📄', title: 'Safety data s
         swallow: ['Poison Control answers. What do you do?', [['Make them throw up right away', 'Throwing up can do more harm. Only do it if Poison Control tells you to.'], ['Wait to see if they feel sick', 'Washer fluid (methanol) can take hours to make someone sick, and by then it may be too late.'], ['Do what Poison Control says, and have the SDS or the bottle ready', null]],
           'Call <b>Poison Control (' + POISON + ') or 911</b> right away, follow what they say, and have the SDS or bottle ready.']
       }[a.kind];
-      step('Section 4: ' + Q[0]);
+      step(Q[0] + ' Pick an answer below.');
       say('<b>✓ Right place.</b> ' + esc(Q[0]), 'good');
       var opts = Q[1].map(function (o, i) { return [o, i]; }).sort(function () { return Math.random() - 0.5; });
       act.innerHTML = '<div class="sds-pick">' + opts.map(function (o) { return '<button class="btn sds-opt" data-i="' + o[1] + '">' + esc(o[0][0]) + '</button>'; }).join('') + '</div>';
+      nextOn([].slice.call(act.querySelectorAll('.sds-opt')));
       [].forEach.call(act.querySelectorAll('.sds-opt'), function (b) {
         b.onclick = function () {
           var o = Q[1][+b.getAttribute('data-i')];
-          if (o[1]) { b.disabled = true; return wrong('No.', o[1], Q[2] + '<br>Section 4 says: ' + esc(firstAidLine(a.kind)), 4); }
+          if (o[1]) { b.disabled = true; b.classList.remove('cc-next'); return wrong('No.', o[1], Q[2] + '<br>Section 4 says: ' + esc(firstAidLine(a.kind)), 4); }
           if (a.kind === 'eye') flush();
           act.innerHTML = '';
           good('<b>' + Q[2] + '</b> You found it in Section 4 (First aid).');
@@ -807,8 +831,9 @@ CC.simList.push({ id: 'sds', unit: 'safety', icon: '📄', title: 'Safety data s
     function taskHandle() {
       var c = chem();
       scene('A shop with a bench grinder, a space heater and a yellow flammable-storage cabinet');
-      step('Section 7 job: class is over. Drag the ' + c.short + ' to where it should be stored.');
+      step('Drag the ' + c.short + ' to where it should be stored.');
       st.targets = []; fb.innerHTML = ''; act.innerHTML = '';
+      say('<b>Section 7 job:</b> class is over. Where do you store the ' + esc(c.short) + '? Check Section 7 of the SDS (Handling and storage).', '');
       /* grinder */
       var g1 = mk('g', {}, st.tg);
       mk('rect', { x: 120, y: 520, width: 360, height: 30, rx: 5, fill: '#5d6b7a' }, g1); mk('rect', { x: 150, y: 550, width: 24, height: 270, fill: '#46525e' }, g1); mk('rect', { x: 426, y: 550, width: 24, height: 270, fill: '#46525e' }, g1);
@@ -838,6 +863,7 @@ CC.simList.push({ id: 'sds', unit: 'safety', icon: '📄', title: 'Safety data s
       mk('ellipse', { cx: 570, cy: 985, rx: 70, ry: 12, fill: '#000', opacity: 0.18 }, st.bg);
       st.items1 = addItem({ id: 'can', g: g, x: 570, y: 980 }, 'The ' + c.short);
       st.drop = dropHandle;
+      nextOn([g]);
     }
     function dropHandle(it, t) {
       var c = chem();
@@ -861,7 +887,7 @@ CC.simList.push({ id: 'sds', unit: 'safety', icon: '📄', title: 'Safety data s
     function taskFire() {
       var c = chem();
       scene('A small fire on the shop floor and a rack of fire extinguishers');
-      step('Section 5 job: a puddle of ' + c.short + ' caught fire! Drag the right extinguisher to the fire.');
+      step('Drag the right extinguisher to the fire.');
       st.targets = []; fb.innerHTML = ''; act.innerHTML = '';
       say('<b>🔥 Fire!</b> Spilled ' + esc(c.short) + ' is burning. What kind of fire is it? Check Section 5 of the SDS.', 'bad');
       var fg = mk('g', {}, st.tg);
@@ -870,7 +896,7 @@ CC.simList.push({ id: 'sds', unit: 'safety', icon: '📄', title: 'Safety data s
       txt(fg, 360, 560, 'FIRE', 'sds-wlbl', { style: 'font-size:40px' });
       addTarget({ id: 'fire', x: 100, y: 540, w: 520, h: 440, el: fg, label: 'The fire' });
       mk('rect', { x: 720, y: 300, width: 840, height: 30, rx: 6, fill: '#6b737c' }, st.bg);
-      txt(st.bg, 1140, 270, 'Extinguisher rack', 'sds-lbl');
+      txt(st.bg, 1140, 270, 'Extinguisher rack', 'sds-lbl'); var exts = [];
       EXT.forEach(function (e, i) {
         var x = 800 + i * 170, g = mk('g', {}, st.items);
         mk('rect', { x: -40, y: -170, width: 80, height: 260, rx: 30, fill: e.color, stroke: 'rgba(0,0,0,.35)', 'stroke-width': 3 }, g);
@@ -879,17 +905,18 @@ CC.simList.push({ id: 'sds', unit: 'safety', icon: '📄', title: 'Safety data s
         else mk('path', { d: 'M 14,-190 Q 60,-150 50,-40', fill: 'none', stroke: '#222', 'stroke-width': 7 }, g);
         mk('rect', { x: -34, y: -90, width: 68, height: 74, rx: 6, fill: '#fff' }, g);
         txt(g, 0, -40, e.lbl, 'sds-lbl', { style: 'font-size:' + (e.lbl.length > 2 ? 28 : 40) + 'px' });
-        wrapLines(e.name, 11).forEach(function (l, j) { txt(g, 0, 130 + j * 26, l, 'sds-sm', { style: 'font-size:21px' }); });
+        wrapLines(e.name, 11).forEach(function (l, j) { txt(g, 0, 130 + j * 26, l, 'sds-sm', { style: 'font-size:22px' }); });
         mk('rect', { x: -70, y: -215, width: 140, height: 400, rx: 14, class: 'sds-foc' }, g);
-        addItem({ id: e.id, g: g, x: x, y: 560 }, e.name + ' extinguisher');
+        exts.push(addItem({ id: e.id, g: g, x: x, y: 560 }, e.name + ' extinguisher'));
       });
       st.drop = dropFire;
+      nextOn(itemEls(exts));
     }
     function dropFire(it, t) {
       var c = chem();
       if (t.id !== 'fire') return goHome(it);
       if (it.id === 'abc' || it.id === 'co2') {
-        it.locked = true; place(it, 600, 640); st.busy = true;
+        it.locked = true; place(it, 600, 640); st.busy = true; nextOn([]);
         var spray = mk('g', {}, st.fx);
         for (var i = 0; i < 26; i++) { var p = mk('circle', { cx: 560, cy: 520, r: rnd(10, 22), fill: it.id === 'co2' ? '#f4f8ff' : '#fffbe8', opacity: 0.85 }, spray); p.animate([{ transform: 'translate(0,0)', opacity: 0.9 }, { transform: 'translate(' + rnd(-300, -120) + 'px,' + rnd(240, 360) + 'px)', opacity: 0 }], { duration: rnd(500, 900), delay: i * 30, fill: 'forwards' }); }
         F.noise(1.2, 0.3, 2500);
@@ -915,8 +942,9 @@ CC.simList.push({ id: 'sds', unit: 'safety', icon: '📄', title: 'Safety data s
     function taskWaste() {
       var c = chem(), w = c.waste;
       scene('A waste area: rag can, drums, recycling, trash can and a floor drain');
-      step('Section 13 job: the job is done. Drag ' + w.name + ' to the right place.');
+      step('Drag the ' + ({ rag: 'rag', pan: 'drain pan', battery: 'battery', bucket: 'bucket' }[w.item] || 'waste') + ' to the right place.');
       st.targets = []; fb.innerHTML = ''; act.innerHTML = '';
+      say('<b>Section 13 job:</b> the job is done. Where does ' + esc(w.name) + ' go? Check Section 13 of the SDS (Disposal).', '');
       BINS.forEach(function (b) {
         var g = mk('g', {}, st.tg); bin(b.id, g, b.x);
         b.name.forEach(function (l, j) { txt(g, b.x, 880 + j * 30, l, 'sds-sm', { style: 'font-size:22px' }); });
@@ -927,6 +955,7 @@ CC.simList.push({ id: 'sds', unit: 'safety', icon: '📄', title: 'Safety data s
       mk('rect', { x: -110, y: -110, width: 220, height: 130, rx: 14, class: 'sds-foc' }, g);
       st.items1 = addItem({ id: 'waste', g: g, x: 800, y: 200 }, cap(w.name));
       st.drop = dropWaste;
+      nextOn([g]);
     }
     function wasteItem(w, g) {
       if (w.item === 'rag') { mk('path', { d: 'M -80,0 Q -90,-60 -30,-70 Q 20,-100 60,-60 Q 100,-30 80,0 Z', fill: '#d9d4c7', stroke: '#8a826e', 'stroke-width': 3 }, g); mk('path', { d: 'M -40,-30 q 30,-30 70,-6', fill: 'none', stroke: '#7a6a4a', 'stroke-width': 10, opacity: 0.6 }, g); }
@@ -1059,7 +1088,7 @@ CC.simList.push({ id: 'sds', unit: 'safety', icon: '📄', title: 'Safety data s
     }
     function sortCard() {
       scene('Two bins: OSHA and EPA, and a rule card to sort', '#d7dbe2', '#d7dbe2');
-      step('Section 15 job: is this an OSHA rule (workers) or an EPA rule (environment)? Drag the card into a bin. (' + (st.ci + 1) + ' of ' + st.cards.length + ')');
+      step('OSHA (workers) or EPA (environment)? Drag the card to a bin. (' + (st.ci + 1) + ' of ' + st.cards.length + ')');
       st.targets = []; act.innerHTML = '';
       [['osha', 60, 'OSHA', 'Keeps WORKERS safe on the job', '#2b6cb0'], ['epa', 840, 'EPA', 'Protects the ENVIRONMENT: air, water, waste', '#2f9a3a']].forEach(function (b) {
         var g = mk('g', {}, st.tg);
@@ -1076,6 +1105,7 @@ CC.simList.push({ id: 'sds', unit: 'safety', icon: '📄', title: 'Safety data s
       mk('rect', { x: -340, y: -50 - lines.length * 22, width: 680, height: 100 + lines.length * 44, rx: 22, class: 'sds-foc' }, g);
       st.items1 = addItem({ id: 'card', g: g, x: 800, y: 260 }, 'Rule card: ' + r[1]);
       st.drop = dropSort;
+      nextOn([g]);
       if (st.ci === 0) say('<b>✓ All 3 chemicals done!</b> Last job: Section 15 of every SDS (Regulatory information) names the groups that make the rules. Sort each rule: <b>OSHA</b> (workers) or <b>EPA</b> (environment).', 'good');
     }
     function dropSort(it, t) {
@@ -1098,7 +1128,7 @@ CC.simList.push({ id: 'sds', unit: 'safety', icon: '📄', title: 'Safety data s
       st.log.forEach(function (k, i) { var g = mk('g', { transform: 'translate(' + (500 + i * 300) + ',820) scale(.8)' }, st.bg); drawContainer(CHEMS[k], g); });
       var pct = Math.max(0, Math.round(100 - st.mistakes * 6));
       ui.setBest('sim:sds', pct); if (!st.mistakes) ui.confetti();
-      step('Done! You read 3 SDS sheets and used them.');
+      step('Read your results, or tap Do it again.');
       var names = st.log.map(function (k) { return CHEMS[k].short; });
       var html = '<div class="sds-end"><b>🎉 You handled ' + esc(names.join(', ')) + ' safely, using only the SDS.</b> Mistakes: ' + st.mistakes + (st.disasters ? ' (' + st.disasters + ' disaster' + (st.disasters > 1 ? 's' : '') + ')' : '') + '. Score: ' + pct + '%.' +
         '<div class="rightans"><b>Where to look on an SDS:</b><ul>' +
@@ -1112,6 +1142,7 @@ CC.simList.push({ id: 'sds', unit: 'safety', icon: '📄', title: 'Safety data s
       say(html, 'good', 'You handled ' + names.join(', ') + ' safely. Mistakes: ' + st.mistakes + '. Where to look on an SDS: Section 2, the dangers. Section 4, first aid: eye wash for at least 15 minutes. Section 5, fire fighting: burning liquids are Class B, use ABC or CO2, never water. Section 7, storage: flammables in the flammable cabinet. Section 8, PPE: safety glasses and nitrile gloves. Section 13, disposal: oily rags in a closed metal can, recycle oil, coolant and batteries, nothing down the drain. Section 15, the laws: OSHA protects workers, EPA protects the environment.');
       act.innerHTML = '<button class="btn primary sds-again2">Do it again (new chemicals)</button>';
       act.querySelector('.sds-again2').onclick = newGame;
+      nextOn([act.querySelector('.sds-again2')]);
     }
 
     newGame();

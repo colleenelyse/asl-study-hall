@@ -683,6 +683,50 @@
     var u = unit(s.unit);
     page(s.icon + ' ' + esc(s.title), esc(s.sub), ['#u/' + u.id, u.name], '<div class="simphone">📱↻ Tip: turn your phone sideways, or use a Chromebook, to see this bigger.</div><div class="card" id="simbox"></div>');
     CC.sims[id](document.getElementById('simbox'), { sayBtn: sayBtn, esc: esc, setBest: setBest, confetti: confetti, stopTalk: stopTalk });
+    watchSim(document.getElementById('simbox'));
+  }
+
+  /* every sim: flash the "Your turn" bar when the step changes; let the end screen sit in the page instead of pinned */
+  function watchSim(box) {
+    if (!box || !window.MutationObserver) return;
+    var last = '';
+    function check() {
+      var st = box.querySelector('.simstep');
+      if (st) {
+        var t = st.textContent;
+        if (t !== last) { if (last) { st.classList.remove('ccflash'); void st.offsetWidth; st.classList.add('ccflash'); } last = t; }
+      }
+      var fb = box.querySelector('.simfb');
+      if (fb) {
+        var msgs = fb.querySelectorAll('.msg'), m = msgs[msgs.length - 1], txt = m ? m.textContent.replace(/\s+/g, ' ').trim() : '';
+        if (txt && txt !== lastMsg) { lastMsg = txt; if (ready) showPill(fb, m, txt); }
+        if (!txt) { lastMsg = ''; hidePill(); }
+      }
+    }
+    var lastMsg = '', pill = null;
+    function hidePill() { if (pill) { pill.remove(); pill = null; } }
+    function offScreen(el) { var r = el.getBoundingClientRect(); return r.top > window.innerHeight - 40 || r.bottom < 60; }
+    function showPill(fb, m, txt) {
+      hidePill();
+      if (!offScreen(m)) return;
+      pill = document.createElement('button');
+      pill.type = 'button';
+      pill.className = 'ccpill' + (m.classList.contains('bad') ? ' bad' : m.classList.contains('good') ? ' good' : '');
+      pill.innerHTML = '<b>' + (/^\s*(✗|💥|⚡)/.test(txt) ? '⬇ Why?' : '⬇ Read') + '</b><span>' + esc(txt.slice(0, 120)) + '</span>';
+      pill.onclick = function () { m.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); hidePill(); };
+      document.body.appendChild(pill);
+      var me = pill; setTimeout(function () { if (pill === me) { me.classList.add('fade'); setTimeout(function () { if (pill === me) hidePill(); }, 700); } }, 6000);
+    }
+    function onScroll() {
+      if (!box.isConnected) { hidePill(); window.removeEventListener('scroll', onScroll); window.removeEventListener('hashchange', gone); return; }
+      if (pill) { var fb = box.querySelector('.simfb .msg:last-child') || box.querySelector('.simfb'); if (fb && !offScreen(fb)) hidePill(); }
+    }
+    function gone() { hidePill(); window.removeEventListener('scroll', onScroll); window.removeEventListener('hashchange', gone); }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('hashchange', gone);
+    var ready = false;
+    new MutationObserver(check).observe(box, { childList: true, subtree: true, characterData: true });
+    check(); setTimeout(function () { check(); ready = true; }, 600);
   }
 
   /* ---------- router ---------- */

@@ -55,6 +55,27 @@ CC.simList.push({ id: 'buildtire', unit: 'tires', icon: '🧩', title: 'Build a 
     function say(html, kind, text) { fb.innerHTML = '<div class="msg ' + (kind || '') + '">' + html + '</div>' + ui.sayBtn(text || plain(html), 'Read'); }
     function showStats() { stats.innerHTML = '<span>Layers: ' + st.n + ' of ' + PARTS.length + '</span><span>Mistakes: ' + st.mistakes + '</span>'; }
     function setStep(m) { stepEl.innerHTML = '<b>' + ui.esc(m) + '</b> ' + ui.sayBtn(m); showStats(); }
+    /* glow only what to touch now */
+    function nextOn(els) {
+      [].forEach.call(box.querySelectorAll('.cc-next'), function (e) { e.classList.remove('cc-next'); });
+      (els || []).forEach(function (e) { if (e) e.classList.add('cc-next'); });
+    }
+    function picks() { return [].slice.call(act.querySelectorAll('.jprepbtn:not([disabled])')); }
+    function guide() {
+      var $ = function (id) { return document.getElementById(id); };
+      if (st.phase === 'build') {
+        setStep(st.n ? 'Drag the NEXT layer onto the tire (inside out).' : 'Build from the INSIDE out: drag the first layer onto the tire.');
+        return nextOn(PARTS.filter(function (p) { return st.card[p.k] && st.card[p.k].g.style.display !== 'none'; }).map(function (p) { return st.card[p.k].g; }));
+      }
+      if (st.phase === 'mount') {
+        if (!st.card.rim) { setStep('Watch: the tire is built.'); return nextOn([]); }
+        if (!st.lubed) { setStep('Tap LUBE THE BEADS.'); return nextOn([st.lubeBtn, $('buildtirelube')]); }
+        setStep('Drag the wheel (rim) onto the tire.'); return nextOn([st.card.rim.g]);
+      }
+      if (st.phase === 'inflate') { setStep('Seat the beads with air: where do you stand? Pick below.'); return nextOn(picks()); }
+      if (st.phase === 'fill') { setStep('Fill it to what pressure? Pick below.'); return nextOn(picks()); }
+      if (st.phase === 'done') { setStep('Read your results, or tap Do it again.'); return nextOn([$('buildtireagain')]); }
+    }
     function oops() { st.mistakes++; showStats(); }
     function toSvg(ev) { var p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
     function animate(ms, fn, done) { var t0 = performance.now(); (function f(now) { var k = Math.min(1, (now - t0) / ms); fn(k); if (k < 1) requestAnimationFrame(f); else if (done) done(); })(t0); }
@@ -145,7 +166,7 @@ CC.simList.push({ id: 'buildtire', unit: 'tires', icon: '🧩', title: 'Build a 
         if (!grab) return;
         if (ev && ev.type === 'pointerup' && ev.clientX) { var pu = toSvg(ev); place(c, pu.x - grab[0], pu.y - grab[1]); }
         grab = null; c.g.classList.remove('drag'); svg.classList.remove('dragging');
-        if (c.x + 142 > 950) return goHome(c);
+        if (c.x + 142 > 950) { goHome(c); return guide(); }
         drop(c);
       }
       c.g.addEventListener('pointerup', up); c.g.addEventListener('pointercancel', up);
@@ -159,6 +180,7 @@ CC.simList.push({ id: 'buildtire', unit: 'tires', icon: '🧩', title: 'Build a 
         oops(); bounce(c);
         var p = PARTS.filter(function (x) { return x.k === c.k; })[0];
         var why = SPECIAL[c.k + '>' + want.k] || ('The ' + p.name.toLowerCase() + ' come' + (/s$/.test(p.name) ? '' : 's') + ' later. ' + want.first);
+        guide();
         return say('<b>✗ Not yet: ' + ui.esc(p.name) + '.</b> ' + ui.esc(why) + ' <div class="rightans">Next layer: <b>' + ui.esc(want.name) + '</b>.</div>', 'bad');
       }
       c.g.style.display = 'none';
@@ -167,9 +189,9 @@ CC.simList.push({ id: 'buildtire', unit: 'tires', icon: '🧩', title: 'Build a 
       st.n++; sfx.clip(); showStats();
       say('<b>✓ ' + ui.esc(want.name) + ':</b> ' + ui.esc(want.does), 'good');
       if (st.n === PARTS.length) {
-        st.phase = 'mount';
+        st.phase = 'mount'; guide();
         setTimeout(function () { mountPhase(); }, 900);
-      } else setStep('Drag the next layer onto the tire. Build from the inside out.');
+      } else guide();
     }
     function showLayer(k) {
       var g = st.layer[k]; g.setAttribute('display', '');
@@ -181,28 +203,40 @@ CC.simList.push({ id: 'buildtire', unit: 'tires', icon: '🧩', title: 'Build a 
 
     /* ---------- mounting ---------- */
     function mountPhase() {
-      setStep('Now put the tire on the wheel. Lube the beads, then drag the wheel (rim) in.');
       st.card.rim = mkCard('rim', 'Wheel (rim)', 1137, 380);
       act.innerHTML = '<button class="btn" id="buildtirelube">🧴 Lube the beads</button>';
-      document.getElementById('buildtirelube').onclick = function () {
-        if (st.lubed) return; st.lubed = true; this.disabled = true; this.textContent = '✓ Beads lubed'; sfx.clip();
+      /* the same button inside the picture, under the wheel card */
+      var lb = st.lubeBtn = mk('g', { class: 'buildtire-card', role: 'button', tabindex: 0, 'aria-label': 'Lube the beads', style: 'cursor:pointer' }, svg);
+      mk('rect', { x: 1040, y: 700, width: 480, height: 84, rx: 42, fill: '#ffcf33', stroke: '#7a5a00', 'stroke-width': 4 }, lb);
+      mk('text', { x: 1280, y: 754, 'text-anchor': 'middle', class: 'buildtire-lbl' }, lb).textContent = '🧴 LUBE THE BEADS';
+      function lube() {
+        if (st.lubed) return; st.lubed = true; var hb = document.getElementById('buildtirelube'); if (hb) { hb.disabled = true; hb.textContent = '✓ Beads lubed'; } sfx.clip();
+        if (st.lubeBtn) { st.lubeBtn.remove(); st.lubeBtn = null; }
+        guide();
         st.layer.bead.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.6)' }, { filter: 'brightness(1)' }], { duration: 700 });
         say('<b>✓ Beads lubed.</b> Tire lube lets the beads slide over the rim’s edge without tearing.', 'good');
-      };
+      }
+      document.getElementById('buildtirelube').onclick = lube;
+      lb.addEventListener('click', lube);
+      lb.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); lube(); } });
+      say('Now put the tire on the wheel. Lube the beads, then drag the wheel (rim) in.', '');
+      guide();
     }
     function mountRim(c) {
       if (!st.lubed) {
         oops(); bounce(c);
+        guide();
         return say('<b>✗ Dry beads.</b> Without lube, the bead grabs the rim’s edge and can tear, and then the tire won’t seal. <div class="rightans">Tap “Lube the beads” first.</div>', 'bad');
       }
       c.g.style.display = 'none'; showLayer('rim'); sfx.clip();
       F.noise(0.3, 0.15, 1500);
       say('<b>✓ On the wheel.</b> The beads sit on the rim’s bead seats. The low middle of the rim (the drop center) is what let the bead slip over the edge.', 'good');
       st.phase = 'inflate';
-      setStep('Seat the beads with air. Where do you stand?');
+
       act.innerHTML = '<div class="jprepgrid" style="width:100%"><button class="jprepbtn" id="buildtirecage">Put it in the safety cage, seat the beads at low pressure, then fill</button><button class="jprepbtn" id="buildtireover">Lean over the tire on the machine and fill it fast</button></div>';
       document.getElementById('buildtireover').onclick = burst;
       document.getElementById('buildtirecage').onclick = cage;
+      guide();
     }
     function burst() {
       if (st.busy) return; st.busy = true; oops();
@@ -212,6 +246,7 @@ CC.simList.push({ id: 'buildtire', unit: 'tires', icon: '🧩', title: 'Build a 
         st.busy = false;
         fb.innerHTML = '<div class="msg bad boommsg"><b>💥 BANG! The bead blew off the rim.</b> If a bead isn’t seated, or the rim or tire is damaged, the tire can burst apart with enough force to badly hurt or kill someone standing over it. <div class="rightans">Seat the beads at low pressure, then fill the tire inside the safety cage, and stand back.</div></div>' + ui.sayBtn('Bang! The bead blew off the rim. A tire can burst apart with enough force to badly hurt or kill someone standing over it. Seat the beads at low pressure, then fill the tire inside the safety cage, and stand back.', 'Read why');
         var b = document.getElementById('buildtireover'); if (b) { b.disabled = true; b.classList.add('no'); }
+        guide();
       }, 1100);
     }
     function SEC_T(dy) { return 'translate(-353px,' + (-227 + dy) + 'px) scale(1.3)'; }
@@ -220,26 +255,27 @@ CC.simList.push({ id: 'buildtire', unit: 'tires', icon: '🧩', title: 'Build a 
       for (var i = 0; i < 2; i++) setTimeout(function () { F.tone(700, 0.05, 0.2, 'square'); F.noise(0.08, 0.3, 4000); }, 200 + i * 260);
       say('<b>✓ Pop, pop!</b> Both beads snapped onto their seats at low pressure, safely inside the cage.', 'good');
       st.phase = 'fill';
-      setStep('Last step: fill it to what pressure?');
+
       act.innerHTML = '<div class="jprepgrid" style="width:100%"><button class="jprepbtn" id="buildtiredoor">The pressure on the car’s door sticker</button><button class="jprepbtn" id="buildtiremax">The MAX pressure printed on the sidewall</button></div>';
-      document.getElementById('buildtiremax').onclick = function () { oops(); this.disabled = true; this.classList.add('no'); say('<b>✗ No.</b> The number on the sidewall is the most the tire can ever hold, not what to fill it to. <div class="rightans">Fill to the door sticker (the door jamb), with the tire cold.</div>', 'bad'); };
+      guide();
+      document.getElementById('buildtiremax').onclick = function () { oops(); this.disabled = true; this.classList.add('no'); guide(); say('<b>✗ No.</b> The number on the sidewall is the most the tire can ever hold, not what to fill it to. <div class="rightans">Fill to the door sticker (the door jamb), with the tire cold.</div>', 'bad'); };
       document.getElementById('buildtiredoor').onclick = finish;
     }
     function finish() {
-      st.phase = 'done'; setStep('Done!');
+      st.phase = 'done';
       var pct = Math.max(0, 100 - st.mistakes * 10); ui.setBest('sim:buildtire', pct); if (!st.mistakes) ui.confetti();
       var html = '<b>🎉 You built a radial tire and mounted it!</b> Mistakes: ' + st.mistakes + '. <div class="rightans"><b>Inside to outside:</b> inner liner, body plies, beads (the plies wrap around them), sidewalls, steel belts, tread. Mount: lube the beads, onto the rim, seat the beads at low pressure in the safety cage, fill to the door sticker.</div>' +
         '<img class="buildtire-photo" src="img/diagrams/tire-cut.jpg" alt="A real tire cut open, showing its layers">' +
         '<div>A real tire cut open. Can you find the tread, the steel belts, the body plies, the inner liner, the sidewall and the bead wire?</div>';
       fb.innerHTML = '<div class="msg good">' + html + '</div>' + ui.sayBtn(plain(html), 'Read');
       act.innerHTML = '<button class="btn primary" id="buildtireagain">Do it again</button>';
-      document.getElementById('buildtireagain').onclick = reset;
+      document.getElementById('buildtireagain').onclick = reset; guide();
     }
     function reset() {
       ui.stopTalk();
       st = { n: 0, mistakes: 0, phase: 'build', lubed: false, busy: false };
       build(); fb.innerHTML = ''; act.innerHTML = '';
-      setStep('Build the tire from the INSIDE out. Drag the first layer onto the tire.');
+      guide();
     }
     reset();
   };

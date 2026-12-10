@@ -57,7 +57,20 @@
     function later(fn, ms) { var t = setTimeout(fn, ms); timers.push(t); return t; }
     function toSvg(ev) { var p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
     function say(html, kind, text) { fb.innerHTML = '<div class="msg ' + (kind || '') + '">' + html + '</div>' + ui.sayBtn(text || plain(html), 'Read'); }
-    function showStep(msg) { stepEl.innerHTML = '<b>' + ui.esc(msg) + '</b> ' + ui.sayBtn(msg); showStats(); }
+    function showStep(msg, hot) { if (st.lastStep !== msg) { st.lastStep = msg; stepEl.innerHTML = '<b>' + ui.esc(msg) + '</b> ' + ui.sayBtn(msg); } showStats(); nextOn(hot); }
+    var BELOW = ' (below the picture)';
+    function byId(id) { return document.getElementById(id); }
+    /* glow only what the student should touch now (ids or elements) */
+    function nextOn(hot) {
+      var want = (hot || []).map(function (e) { return typeof e === 'string' ? byId(e) : e; }).filter(Boolean);
+      [].forEach.call(box.querySelectorAll('.cc-next'), function (e) { if (want.indexOf(e) < 0) e.classList.remove('cc-next'); });
+      want.forEach(function (e) { e.classList.add('cc-next'); });
+    }
+    function padStep() {
+      var left = st.pads.filter(function (p) { return p.parked; });
+      if (left.length) showStep('Drag each yellow pad onto a marked plate. ' + left.length + ' left.', left.map(function (p) { return p.g; }));
+      else showStep('Check the pads. Then tap The pads are set' + BELOW + '.', ['liftpadsok']);
+    }
     function inches() { return Math.round(carLift() * 0.21); }
     function showStats() {
       stats.innerHTML = '<span>Mistakes: ' + st.mistakes + '</span><span>💥 Falls: ' + st.falls + '</span>' +
@@ -210,10 +223,10 @@
         st.carX = from + (to - from) * e; updateSide();
         if (k < 1) return requestAnimationFrame(step);
         st.busy = false;
-        showStep('Drag the car left or right to balance it between the posts. Then tap Park here.');
         say('A car must sit with its <b>balance point</b> (center of gravity) lined up with the posts. Most cars are heavier in front because the engine is there, so the balance point is a little ahead of the middle of the car, about under the front seats.', 'good');
         act.innerHTML = '<button class="btn primary" id="liftpark">🅿️ Park here</button>';
         act.querySelector('#liftpark').onclick = park;
+        showStep('Drag the car to balance it. Then tap Park here' + BELOW + '.', [st.carG, 'liftpark']);
       })(t0);
       dragCar();
     }
@@ -284,7 +297,6 @@
     function padsPhase() {
       st.phase = 'pads';
       drawPlan('pads');
-      showStep('Swing each of the 4 arms under the car. Drag each yellow pad onto a lift point (the marked plates).');
       say('Lift points are strong spots made to hold the car’s weight, usually on the <b>pinch weld</b> or frame, behind the front wheels and ahead of the rear wheels. On this practice car they are the four marked plates. Everything else under there is thinner than it looks. On a real car, always check its manual for the lift points.', 'good');
       st.pads.forEach(function (p) {
         var grab = null;
@@ -305,12 +317,13 @@
           /* snap onto a lift point when close */
           LIFTPTS.forEach(function (q) { if (Math.hypot(e[0] - q[0], e[1] - q[1]) < 36) { var v = pivot(p); p.ang = Math.atan2(q[1] - v[1], q[0] - v[0]); p.len = Math.hypot(q[0] - v[0], q[1] - v[1]); } });
           e = padXY(p); drawArm(p);
-          p.cat = classify(e[0], e[1]); sfx.click();
+          p.cat = classify(e[0], e[1]); sfx.click(); padStep();
         }
         p.g.addEventListener('pointerup', up); p.g.addEventListener('pointercancel', up);
       });
       act.innerHTML = '<button class="btn primary" id="liftpadsok">✓ The pads are set</button>';
       document.getElementById('liftpadsok').onclick = padsDone;
+      padStep();
     }
     function padsDone() {
       var missing = st.pads.filter(function (p) { return p.parked || !p.cat || p.cat === 'outside'; });
@@ -329,21 +342,28 @@
       stepText();
     }
     function stepText() {
-      var cl = carLift(), m;
-      if (st.phase === 'arms') m = st.pads.every(function (p) { return p.parked; }) ? 'Drive the car off the lift.' : 'Swing the arms out of the way, then drive off.';
-      else if (!st.workDone) {
-        if (cl === 0 && !st.shaken) m = 'Hold ⬆ Raise to lift the car just a few inches off the ground.';
-        else if (!st.shaken) m = 'STOP a few inches up. Do a shake test.';
-        else if (cl < WORK) m = 'Steady. Hold ⬆ Raise to lift it to working height (high enough to stand under).';
-        else if (!st.locked) m = 'Before anyone goes under: lower it onto the safety locks.';
-        else m = 'It’s on the locks. Now you can go under and work.';
+      var cl = carLift(), m, hot;
+      if (st.person) { m = 'Let go of Raise. Then tap your classmate to send them away.'; hot = [st.person.g]; }
+      else if (st.phase === 'arms') {
+        if (st.pads.every(function (p) { return p.parked; })) { m = 'Tap 🚗 Drive off' + BELOW + '.'; hot = ['liftdrive']; }
+        else { m = 'Tap ↔️ Swing the arms out' + BELOW + '.'; hot = ['liftarms']; }
+      } else if (!st.workDone) {
+        if (cl === 0 && !st.shaken) { m = 'Hold ⬆ Raise' + BELOW + ' to lift it a few inches.'; hot = ['liftup']; }
+        else if (!st.shaken && cl > 140) { m = 'Hold ⬇ Lower' + BELOW + ' until it is just off the ground.'; hot = ['liftdn']; }
+        else if (!st.shaken) { m = 'Tap 🤝 Shake test' + BELOW + ' while it is only inches up.'; hot = ['liftshake']; }
+        else if (cl < WORK - 10) { m = 'Hold ⬆ Raise' + BELOW + ' to lift it to working height.'; hot = ['liftup']; }
+        else if (!st.locked) { m = 'Tap 🔒 Lower onto the locks' + BELOW + '.'; hot = ['liftlock']; }
+        else { m = 'Tap 🔧 Go under and work' + BELOW + '.'; hot = ['liftwork']; }
       } else {
-        if (st.itemsLeft() && cl > 0) m = 'Work’s done. Clear everything out from under the car (tap each thing).';
-        else if (cl > 0 && !st.released) m = 'Area is clear. Release the safety locks.';
-        else if (cl > 0) m = 'Hold ⬇ Lower to bring it all the way down.';
-        else m = 'Swing the arms out of the way, then drive off.';
+        if (st.itemsLeft() && cl > 0) {
+          hot = [st.wrench, st.pan, st.creeper].filter(Boolean);
+          m = 'Tap each thing under the car to put it away. ' + hot.length + ' left.';
+        }
+        else if (cl > 0 && !st.released) { m = 'Tap 🔓 Release the locks' + BELOW + '.'; hot = ['liftunlock']; }
+        else if (cl > 0) { m = 'Hold ⬇ Lower' + BELOW + ' to bring it all the way down.'; hot = ['liftdn']; }
+        else { m = 'Tap ↔️ Swing the arms out' + BELOW + '.'; hot = ['liftarms']; }
       }
-      showStep(m);
+      showStep(m, hot);
     }
     function controls() {
       act.innerHTML =
@@ -442,7 +462,7 @@
       if (cl < 4) return say('Raise the car a few inches first, so the tires are just off the ground. Then shake it.', 'bad');
       if (st.shaken) return say('You already did the shake test. It’s steady.', 'good');
       if (cl > 140) return say('Do the shake test only a few inches up. Lower it down close to the ground first.', 'bad');
-      st.busy = true; F.tone(120, 0.15, 0.2);
+      st.busy = true; F.tone(120, 0.15, 0.2); showStep('Watch the shake test.');
       var hand = mk('g', {}, st.fx), piv = POST - st.carX;
       lbl(st.carX + 470, FLOOR - cl - 190, '👋 push!', 'lift-lbl', 'start', hand);
       if (offBad()) {
@@ -506,13 +526,13 @@
       })(t0);
     }
     function failMsg(html, text, retryLabel, retry) {
-      showStep('It fell. Read why, then try again.');
       fb.innerHTML = '<div class="msg bad boommsg">' + html + '</div>' + ui.sayBtn(text || plain(html), 'Read why');
       act.innerHTML = '<button class="btn primary" id="liftagain">' + retryLabel + '</button>';
+      showStep('It fell. Read why, then tap ' + retryLabel + BELOW + '.', ['liftagain']);
       document.getElementById('liftagain').onclick = function () { st.busy = false; st.carLiftOverride = null; st.tilt = 0; retry(); };
     }
     function padFail() {
-      st.hold = null;
+      st.hold = null; showStep('Watch what happens.');
       var bad = st.pads.filter(function (p) { return p.cat !== 'point'; }), p = bad[0];
       var sx = sideX(p), y = FLOOR - ROCK - carLift();
       F.sparks(st.fx, sx, y, 16); F.noise(0.35, 0.6, 2500);
@@ -533,6 +553,7 @@
       }, 450);
     }
     function centerFail(high) {
+      showStep('Watch what happens.');
       var dir = st.off > 0 ? 1 : -1;
       fallCar(dir, function () {
         failMsg('<b>💥 The car tipped off the lift!</b> Its balance point (center of gravity) was too far ' + (dir > 0 ? 'in front of' : 'behind') + ' the posts, so the heavy ' + (dir > 0 ? 'front' : 'back') + ' end tipped down. Most of a car’s weight is up front, because the engine is heavy. ' +
@@ -557,6 +578,7 @@
       })(t0);
       F.tone(660, 0.15, 0.2); later(function () { F.tone(660, 0.15, 0.2); }, 200);
       say('<b>⚠️ Hey! A classmate is walking under the car!</b>', 'bad', 'Hey! A classmate is walking under the car!');
+      stepText();
       g.addEventListener('click', function () {
         if (!st.person || st.person.leaving) return;
         var wasHolding = st.hold; st.hold = null;
@@ -619,7 +641,7 @@
       if (carLift() < WORK - 10) return say('It’s too low to work under. Raise it to working height first.', 'bad');
       if (st.person) return say('Get your classmate out from under the car first. Tap them.', 'bad');
       if (!st.locked) return hydraulicFail();
-      st.busy = true;
+      st.busy = true; showStep('Watch: you go under and work.');
       var g = mk('g', {}, st.people); person(g, '#2f5fa8', true);
       var arm = st.armL, to = st.carX + 60;
       walk(g, 1650, to, 1200, function () {
@@ -643,7 +665,7 @@
       (function step(now) { var k = Math.min(1, (now - t0) / ms), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; g.setAttribute('transform', 'translate(' + (from + (to - from) * e) + ',' + FLOOR + ')'); if (k < 1) return requestAnimationFrame(step); if (cb) cb(); })(t0);
     }
     function hydraulicFail() {
-      st.busy = true;
+      st.busy = true; showStep('Watch what happens.');
       var g = mk('g', {}, st.people); person(g, '#2f5fa8', true);
       walk(g, 1650, 1330, 800, function () {
         /* the hose bursts */
@@ -736,7 +758,6 @@
       if (st.phase !== 'arms') return say('Not now. The arms only swing out once the car is back on the ground at the end.', 'bad');
       st.phase = 'armsplan';
       drawPlan('arms');
-      showStep('Tap each arm to swing it out from under the car.');
       fb.innerHTML = '';
       st.pads.forEach(function (p) {
         p.g.addEventListener('click', function () {
@@ -753,18 +774,24 @@
               say('<b>✓ All four arms are out of the way.</b> Now the car can drive straight off without hitting them.', 'good');
               act.innerHTML = '<button class="btn primary" id="liftback">Back to the lift →</button>';
               document.getElementById('liftback').onclick = function () { st.phase = 'arms'; drawSide(); controls(); stepText(); };
-            }
+              showStep('Tap Back to the lift' + BELOW + '.', ['liftback']);
+            } else armStep();
           })(t0);
         });
       });
       act.innerHTML = '';
+      armStep();
+    }
+    function armStep() {
+      var left = st.pads.filter(function (q) { return !q.parked && !q.moving; });
+      if (left.length) showStep('Tap each arm to swing it out. ' + left.length + ' left.', left.map(function (q) { return q.g; }));
     }
     function driveOff() {
       if (st.busy) return;
       if (st.phase !== 'arms') return say(carLift() > 0 ? 'The car is still up in the air! Lower it all the way first.' : 'You’re not done yet. Follow the steps at the top.', 'bad');
       if (!st.pads.every(function (p) { return p.parked; })) {
         if (!st.armsWarned) { st.armsWarned = true; oops(); }
-        st.busy = true; sfx.vroom();
+        st.busy = true; sfx.vroom(); showStep('Watch what happens.');
         var x0 = st.carX, t0 = performance.now();
         (function step(now) {
           var k = Math.min(1, (now - t0) / 350); st.carX = x0 + 34 * k; updateSide();
@@ -773,11 +800,12 @@
           later(function () {
             st.carX = x0; updateSide(); st.busy = false;
             say('<b>✗ The lift arms were still under the car.</b> The tire ran into an arm, and the arms scraped along the bottom of the car. That bends the arms, damages the rocker panels, and can knock the lift out of adjustment. <div class="rightans">After the car is down, swing all four arms out of the way (↔️), then drive off slowly and straight.</div>', 'bad');
+            stepText();
           }, 900);
         })(t0);
         return;
       }
-      st.phase = 'done'; st.busy = true; act.innerHTML = '';
+      st.phase = 'done'; st.busy = true; act.innerHTML = ''; showStep('Watch the car drive off.');
       sfx.vroom();
       var x1 = st.carX, t1 = performance.now();
       (function go(now) {
@@ -787,12 +815,12 @@
       })(t1);
     }
     function finish() {
-      showStep('Done!');
       var pct = Math.max(0, 100 - st.mistakes * 10);
       ui.setBest('sim:lift', pct); if (!st.mistakes) ui.confetti();
       say('<b>🎉 You lifted the car safely!</b> Mistakes: ' + st.mistakes + (st.falls ? ', falls: ' + st.falls : '') + '. <div class="rightans"><b>The steps:</b> balance the car between the posts (a little toward the front). Swing the arms under and put the pads on the lift points. Raise a few inches and do a shake test. Raise to working height, then lower onto the safety locks before anyone goes under. When you’re done, clear tools and people, release the locks, and lower. Swing the arms out, then drive off.</div>', 'good');
       act.innerHTML = '<button class="btn primary" id="liftagain">Do it again</button>';
       document.getElementById('liftagain').onclick = reset;
+      showStep('Read your results, or tap Do it again' + BELOW + '.', ['liftagain']);
     }
 
     function reset() {

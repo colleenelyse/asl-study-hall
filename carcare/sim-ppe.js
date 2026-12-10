@@ -71,7 +71,8 @@ CC.simList.push({ id: 'ppe', unit: 'safety', icon: '🥽', title: 'Dress for the
     s.textContent =
       '.ppe-tile{cursor:grab}.ppe-tile:focus{outline:none}.ppe-tile:focus .ppe-tbg{stroke:#ffcf33;stroke-width:5}.ppe-tile.on{opacity:.38}' +
       '.ppe-worn{cursor:grab}.ppe-worn:focus{outline:2px dashed #ffcf33}.ppe-ghost{pointer-events:none;filter:drop-shadow(8px 14px 8px rgba(0,0,0,.45))}' +
-      '.ppe-lbl{font:700 19px system-ui,sans-serif;fill:#e6eaf6;pointer-events:none}.ppe-big{font:800 30px system-ui,sans-serif;fill:#fff;pointer-events:none}' +
+      '.ppe-gobtn{cursor:pointer}.ppe-gobtn:focus{outline:none}.ppe-gobtn:focus rect{stroke:#fff;stroke-width:5}' +
+      '.ppe-lbl{font:700 21px system-ui,sans-serif;fill:#e6eaf6;pointer-events:none}.ppe-big{font:800 30px system-ui,sans-serif;fill:#fff;pointer-events:none}' +
       '.ppe-cap{font:900 60px system-ui,sans-serif;fill:#ffe14d;stroke:#7a1400;stroke-width:8px;paint-order:stroke;pointer-events:none}' +
       '.ppe-drop{opacity:0;transition:opacity .2s}.ppe-svg.dragging .ppe-drop{opacity:1}' +
       '.ppe-spin{transform-box:fill-box;transform-origin:center;animation:ppespin .35s linear infinite}@keyframes ppespin{to{transform:rotate(360deg)}}' +
@@ -99,6 +100,32 @@ CC.simList.push({ id: 'ppe', unit: 'safety', icon: '🥽', title: 'Dress for the
     }
     function txt(parent, x, y, s, cls, attrs) { var a = { x: x, y: y, class: cls || 'ppe-lbl' }; for (var k in attrs || {}) a[k] = attrs[k]; var t = mk('text', a, parent); t.textContent = s; return t; }
     function job() { return st.order[st.j]; }
+    function bar(m) { stepEl.innerHTML = '<b>' + ui.esc(m) + '</b> ' + ui.sayBtn(m); }
+    /* glow the thing(s) to touch now; clears every other glow in this sim */
+    function nextOn(els) {
+      [].forEach.call(box.querySelectorAll('.cc-next'), function (e) { e.classList.remove('cc-next'); });
+      [].forEach.call(els || [], function (e) { if (e) e.classList.add('cc-next'); });
+    }
+    /* a big button drawn inside the picture (bottom of the locker), so it is on screen with the student */
+    function svgBtn(label, fn) {
+      st.btnL.innerHTML = ''; if (!label) return null;
+      var g = mk('g', { class: 'ppe-gobtn', role: 'button', tabindex: 0, 'aria-label': label }, st.btnL);
+      mk('rect', { x: 900, y: 862, width: 650, height: 80, rx: 18, fill: '#f5c537', stroke: '#7a5a00', 'stroke-width': 3 }, g);
+      txt(g, 1225, 915, label, 'ppe-big', { 'text-anchor': 'middle', style: 'font-size:34px;font-weight:900;fill:#1b1a08' });
+      g.addEventListener('click', function () { F.audio(); fn(); });
+      g.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); fn(); } });
+      return g;
+    }
+    function dressGlow() {
+      var els = [].slice.call(st.lockL.querySelectorAll('.ppe-tile')).filter(function (t) { return !t.classList.contains('on'); });
+      els = els.concat([].slice.call(st.figL.querySelectorAll('.ppe-worn')), [st.btnL.firstChild, document.getElementById('ppego')]);
+      nextOn(els);
+    }
+    function goButtons() {
+      act.innerHTML = '<button class="btn primary" id="ppego">🛠️ Go to work</button>';
+      document.getElementById('ppego').onclick = go;
+      svgBtn('🛠️ Go to work', go);
+    }
     function names(ids) { return ids.map(function (i) { return ITEMS[i].name.toLowerCase(); }); }
     function list(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
     function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
@@ -290,7 +317,7 @@ CC.simList.push({ id: 'ppe', unit: 'safety', icon: '🥽', title: 'Dress for the
         var p = tileXY(i), t = mk('g', { class: 'ppe-tile', tabindex: 0, role: 'button', 'aria-label': ITEMS[id].name + '. Drag onto the student, or press Enter to put it on.', transform: 'translate(' + p[0] + ',' + p[1] + ')' }, g);
         mk('rect', { class: 'ppe-tbg', width: TILE.w, height: TILE.h, rx: 16, fill: '#2a3142', stroke: '#47506a', 'stroke-width': 3 }, t);
         var ig = mk('g', { transform: 'translate(75,62)' }, t); icon(id, ig);
-        txt(t, 75, 136, ITEMS[id].name, 'ppe-lbl', { 'text-anchor': 'middle', style: ITEMS[id].name.length > 13 ? 'font-size:16px' : '' });
+        txt(t, 75, 136, ITEMS[id].name, 'ppe-lbl', { 'text-anchor': 'middle', style: ITEMS[id].name.length > 13 ? 'font-size:17px' : (ITEMS[id].name.length > 11 ? 'font-size:19px' : '') });
         t.addEventListener('pointerdown', function (ev) { startDrag(ev, id, 'locker'); });
         t.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); if (isOn(id)) takeOff(id); else putOn(id); } });
         st.tiles[id] = t;
@@ -316,6 +343,7 @@ CC.simList.push({ id: 'ppe', unit: 'safety', icon: '🥽', title: 'Dress for the
       drawFigure();
       LOCKER.forEach(function (id) { st.tiles[id].classList.toggle('on', isOn(id)); st.tiles[id].setAttribute('opacity', isOn(id) ? 0.38 : 1); });
       drawTray();
+      if (st.phase === 'dress') dressGlow();
     }
     function putOn(id) {
       var slot = ITEMS[id].slot, old = st.on[slot];
@@ -363,7 +391,7 @@ CC.simList.push({ id: 'ppe', unit: 'safety', icon: '🥽', title: 'Dress for the
       mk('rect', { width: 870, height: 1000, fill: 'url(#ppebg)' }, svg);
       mk('rect', { x: 870, width: 730, height: 1000, fill: '#2a2f3d' }, svg);
       st.drop = mk('rect', { x: DROP[0], y: DROP[1], width: DROP[2], height: DROP[3], rx: 30, class: 'ppe-drop', fill: 'rgba(255,225,77,.08)', stroke: '#ffcf33', 'stroke-width': 5, 'stroke-dasharray': '16 12', opacity: 0 }, svg);
-      st.propL = mk('g', {}, svg); st.figL = mk('g', {}, svg); st.lockL = mk('g', {}, svg); st.fx = mk('g', {}, svg);
+      st.propL = mk('g', {}, svg); st.figL = mk('g', {}, svg); st.lockL = mk('g', {}, svg); st.btnL = mk('g', {}, svg); st.fx = mk('g', {}, svg);
       drawLocker();
       startJob();
     }
@@ -377,12 +405,14 @@ CC.simList.push({ id: 'ppe', unit: 'safety', icon: '🥽', title: 'Dress for the
       if (Math.random() < 0.35) st.on.ears = 'headphones';
       if (Math.random() < 0.3) st.on.feet = 'sandals';
       st.phase = 'dress'; st.fx.innerHTML = ''; st.figL.removeAttribute('transform');
+      goButtons();
       drawProp(); refresh(); showStats();
-      var m = 'Job ' + (st.j + 1) + ': ' + j.task + ' Drag on the right gear. Drag off anything unsafe.';
-      stepEl.innerHTML = '<span class="ppe-job"><b>' + j.icon + ' ' + ui.esc(m) + '</b> ' + ui.sayBtn(m) + '</span>';
+      dressStep();
       fb.innerHTML = '';
-      act.innerHTML = '<button class="btn primary" id="ppego">🛠️ Go to work</button>';
-      document.getElementById('ppego').onclick = go;
+    }
+    function dressStep() {
+      var j = job(), m = j.task + ' Drag gear on (or off), then tap Go to work.';
+      stepEl.innerHTML = '<span class="ppe-job"><b>' + j.icon + ' ' + ui.esc(m) + '</b> ' + ui.sayBtn(m) + '</span>';
     }
     function check() {
       var j = job(), need = ALWAYS_NEED.concat(j.need), bad = ALWAYS_BAD.concat(j.bad), probs = [];
@@ -394,10 +424,11 @@ CC.simList.push({ id: 'ppe', unit: 'safety', icon: '🥽', title: 'Dress for the
     function whyBad(id, jid) { return (WHY_BAD_JOB[jid] && WHY_BAD_JOB[jid][id]) || WHY_BAD[id]; }
     function rightList(j) { return names(ALWAYS_NEED.slice(0, 1).concat(j.need, ALWAYS_NEED.slice(1))); }
     function go() {
-      if (st.busy) return;
+      if (st.busy || st.phase !== 'dress') return;
       var j = job(), probs = check();
       if (!probs.length) return success();
-      st.mistakes += probs.length; showStats(); st.busy = true; st.phase = 'oops'; act.innerHTML = '';
+      st.mistakes += probs.length; showStats(); st.busy = true; st.phase = 'oops'; act.innerHTML = ''; svgBtn(null);
+      nextOn([]); bar('Watch what happens at work.');
       st.log.push({ job: j, probs: probs });
       var anim = pickAnim(j, probs);
       anim.fn(function () {
@@ -407,7 +438,10 @@ CC.simList.push({ id: 'ppe', unit: 'safety', icon: '🥽', title: 'Dress for the
         var text = 'Not safe for this job. ' + probs.map(function (p) { return p.kind === 'missing' ? 'Missing: ' + ITEMS[p.id].name + '. ' + whyMissing(p.id, j.id) : 'Take off: ' + ITEMS[p.id].name + '. ' + whyBad(p.id, j.id); }).join(' ') + ' For this job wear: ' + list(rightList(j)) + '.';
         say(html, text, 'bad');
         act.innerHTML = '<button class="btn primary" id="ppefix">Fix my gear and try again</button>';
-        document.getElementById('ppefix').onclick = function () { st.busy = false; st.phase = 'dress'; st.fx.innerHTML = ''; st.figL.removeAttribute('transform'); refresh(); fb.innerHTML = ''; act.innerHTML = '<button class="btn primary" id="ppego">🛠️ Go to work</button>'; document.getElementById('ppego').onclick = go; };
+        var fix = function () { st.busy = false; st.phase = 'dress'; st.fx.innerHTML = ''; st.figL.removeAttribute('transform'); fb.innerHTML = ''; goButtons(); refresh(); dressStep(); };
+        document.getElementById('ppefix').onclick = fix;
+        bar('Read why, then tap Fix my gear.');
+        nextOn([svgBtn('Fix my gear', fix), document.getElementById('ppefix')]);
       });
     }
     function success() {
@@ -423,12 +457,15 @@ CC.simList.push({ id: 'ppe', unit: 'safety', icon: '🥽', title: 'Dress for the
       st.log.push({ job: j, ok: true });
       var last = st.j >= JOBS.length - 1;
       act.innerHTML = '<button class="btn primary" id="ppenext">' + (last ? 'See my results' : 'Next job ➜') + '</button>';
-      document.getElementById('ppenext').onclick = function () { if (last) return done(); st.j++; startJob(); };
+      var nx = function () { if (last) return done(); st.j++; startJob(); };
+      document.getElementById('ppenext').onclick = nx;
+      bar(last ? 'Dressed right! Tap See my results.' : 'Dressed right! Tap Next job.');
+      nextOn([svgBtn(last ? 'See my results' : 'Next job ➜', nx), document.getElementById('ppenext')]);
     }
     function done() {
       st.phase = 'done'; st.j = JOBS.length - 1; showStats();
       var pct = Math.max(0, 100 - st.mistakes * 5); ui.setBest('sim:ppe', pct); if (!st.mistakes) ui.confetti();
-      var m = 'All 6 jobs done!'; stepEl.innerHTML = '<b>' + m + '</b> ' + ui.sayBtn(m);
+      svgBtn(null); bar('Read your results, or tap Do it again.');
       var rows = JOBS.map(function (j) { return '<tr><td>' + j.icon + ' <b>' + ui.esc(j.title) + '</b></td><td>' + ui.esc(cap(list(rightList(j)))) + (j.bad.length ? '. Not ' + ui.esc(list(names(j.bad))) : '') + '</td></tr>'; }).join('');
       var speech = 'All 6 jobs done. Mistakes: ' + st.mistakes + '. Every job: safety glasses and steel-toe boots. No jewelry, headphones, hoodies or sandals. ' + JOBS.map(function (j) { return j.title + ': ' + list(rightList(j)) + '.'; }).join(' ');
       fb.innerHTML = '<div class="msg ' + (st.mistakes ? '' : 'good') + '"><b>' + (st.mistakes ? '✓ All 6 jobs done.' : '🎉 All 6 jobs done with no mistakes!') + '</b> Mistakes: ' + st.mistakes + '.' +
@@ -436,6 +473,7 @@ CC.simList.push({ id: 'ppe', unit: 'safety', icon: '🥽', title: 'Dress for the
         '<table class="ppe-tbl">' + rows + '</table></div>' + ui.sayBtn(speech, 'Read');
       act.innerHTML = '<button class="btn primary" id="ppeagain">Do it again</button>';
       document.getElementById('ppeagain').onclick = reset;
+      nextOn([document.getElementById('ppeagain')]);
     }
 
     /* ======== consequences ======== */

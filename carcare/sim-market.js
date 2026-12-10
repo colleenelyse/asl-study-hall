@@ -214,11 +214,15 @@ CC.simList.push({ id: 'market', unit: 'usedcar', icon: '📈', title: 'Smart sho
 
     function pills() { stepsEl.innerHTML = STAGES.map(function (s, i) { return '<span class="' + (i === st.stage ? 'on' : i < st.stage ? 'done' : '') + '">' + s + '</span>'; }).join(''); }
     function showStats() { statsEl.innerHTML = '<span>Mistakes: ' + st.mistakes + '</span>'; }
-    function setStep(html) { stepEl.innerHTML = '<span>' + html + '</span>' + ui.sayBtn(plain(html), 'Read'); }
+    function setStep(html, hot) { stepEl.innerHTML = '<span>' + html + '</span>' + ui.sayBtn(plain(html), 'Read'); nextOn(hot || []); }
+    /* glow only what the student should touch now */
+    function nextOn(els) { [].forEach.call(box.querySelectorAll('.cc-next'), function (e) { e.classList.remove('cc-next'); }); els.forEach(function (e) { if (e) e.classList.add('cc-next'); }); }
+    function byId(id) { return document.getElementById(id); }
+    function all(root, sel) { return [].slice.call(root.querySelectorAll(sel)); }
     function say(html, kind) { fb.innerHTML = '<div class="msg ' + (kind || '') + '">' + html + '</div>' + ui.sayBtn(plain(html), 'Read'); }
     function clearFb() { fb.innerHTML = ''; }
     function miss() { st.mistakes++; st.per[st.stage]++; showStats(); }
-    function nextBtn(label, fn) { act.innerHTML = '<button class="btn primary" id="mknext">' + label + '</button>'; document.getElementById('mknext').onclick = function () { ui.stopTalk(); act.innerHTML = ''; clearFb(); fn(); main.scrollIntoView({ block: 'start', behavior: RM ? 'auto' : 'smooth' }); }; }
+    function nextBtn(label, fn) { act.innerHTML = '<button class="btn primary" id="mknext">' + label + '</button>'; document.getElementById('mknext').onclick = function () { ui.stopTalk(); act.innerHTML = ''; clearFb(); fn(); main.scrollIntoView({ block: 'start', behavior: RM ? 'auto' : 'smooth' }); }; setStep('Read the message, then tap <b>' + label + '</b> below.', [byId('mknext')]); }
 
     /* Drag an HTML element to a set of zones. The element stays put (no DOM move); a ghost copy follows the pointer. */
     function htmlDrag(el, zones, onDrop, onTap) {
@@ -265,7 +269,6 @@ CC.simList.push({ id: 'market', unit: 'usedcar', icon: '📈', title: 'Smart sho
       var lo = Math.floor(msrp * 0.885 / 1000) * 1000, hi = Math.ceil(msrp * 1.03 / 1000) * 1000;
       function X(v) { return 90 + (v - lo) / (hi - lo) * 820; }
       var color = pick(COLORS), placed = 0, sel = null, drag = null, tries = {};
-      setStep('Drag each price word onto its dot on the price line. Cheaper is on the left.');
       main.innerHTML = '<div class="simwrap market-light"><svg class="sim" id="mkp" viewBox="0 0 1000 560" aria-label="A new small SUV, a window sticker, and a price line with four dots"></svg></div>';
       var svg = document.getElementById('mkp');
       var bg = mk('g', {}, svg);
@@ -322,8 +325,10 @@ CC.simList.push({ id: 'market', unit: 'usedcar', icon: '📈', title: 'Smart sho
       function pt(ev) { var p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
       function place(t, x, y) { t.x = x; t.y = y; t.g.setAttribute('transform', 'translate(' + x + ',' + y + ')'); }
       function home(t) { place(t, t.hx, t.hy); }
+      function tagStep(m) { setStep(m, order.filter(function (k) { return !tags[k].done; }).map(function (k) { return tags[k].g; })); }
+      tagStep('Drag each price word onto its dot on the price line. Cheaper is on the left.');
       function nearest(t) { var best = null, bd = 90; order.forEach(function (k) { var m = marks[k]; if (m.done) return; var d = Math.abs(m.x - t.x); if (d < bd && t.y > 150 && t.y < 420) { bd = d; best = m; } }); return best; }
-      function select(t) { unselect(); sel = t; t.g.classList.add('sel'); svg.classList.add('market-picking'); setStep('Now tap the dot where <b>' + WORDS[t.w].n + '</b> goes.'); }
+      function select(t) { unselect(); sel = t; t.g.classList.add('sel'); svg.classList.add('market-picking'); setStep('Now tap the dot where <b>' + WORDS[t.w].n + '</b> goes.', order.filter(function (k) { return !marks[k].done; }).map(function (k) { return marks[k].hit; })); }
       function unselect() { if (sel) sel.g.classList.remove('sel'); sel = null; svg.classList.remove('market-picking'); }
       function drop(t, m) {
         if (m.done) { home(t); return; }
@@ -332,7 +337,7 @@ CC.simList.push({ id: 'market', unit: 'usedcar', icon: '📈', title: 'Smart sho
           var ans = tries[t.w] >= 2 ? '<div class="rightans">' + WORDS[t.w].n + ' goes on <b>' + money(P[t.w]) + '</b>. Usually: invoice, then fair price, then asking price, then MSRP.</div>' :
             '<div class="rightans">Hint: ' + WORDS[t.w].n + ' is ' + WORDS[t.w].what + '</div>';
           say('<b>✗ Not that dot.</b> ' + money(P[m.w]) + ' is the <b>' + WORDS[m.w].n + '</b>: ' + WORDS[m.w].what + ans, 'bad');
-          setStep('Drag each price word onto its dot on the price line. Cheaper is on the left.');
+          tagStep('Drag each price word onto its dot on the price line. Cheaper is on the left.');
           return;
         }
         t.done = true; m.done = true; t.g.classList.add('done'); t.g.querySelector('rect').setAttribute('fill', WORDS[t.w].c); t.g.querySelector('rect').setAttribute('stroke', '#1c2030');
@@ -342,7 +347,7 @@ CC.simList.push({ id: 'market', unit: 'usedcar', icon: '📈', title: 'Smart sho
         place(t, m.x, ly); placed++;
         if (CC.simFx) CC.simFx.sfx.clip();
         say('<b>✓ ' + WORDS[t.w].n + ': ' + money(P[t.w]) + '.</b> It’s ' + WORDS[t.w].what, 'good');
-        setStep(placed < 4 ? 'Good. Keep going: drag the next price word onto its dot.' : 'All four placed!');
+        tagStep(placed < 4 ? 'Good. Drag the next price word onto its dot.' : 'All four placed!');
         if (placed === 4) {
           say('<b>✓ The price ladder:</b> invoice (' + money(P.invoice) + ') &lt; fair purchase price (' + money(P.fair) + ') &lt; asking price (' + money(P.asking) + ') &lt; MSRP (' + money(P.msrp) + ').' +
             '<div class="rightans">Aim for the <b>fair purchase price</b>. Maker <b>rebates and incentives</b> can take even more off. Remember: sales tax, title and registration fees get added on top of the price.</div>', 'good');
@@ -401,7 +406,6 @@ CC.simList.push({ id: 'market', unit: 'usedcar', icon: '📈', title: 'Smart sho
     function stage2() {
       st.stage = 1; pills(); clearFb(); act.innerHTML = '';
       var LS = buildListings(), open = null, left = LS.length;
-      setStep('Scroll the listings. Tap one to see it. Drag it by ⠿ (or tap a pile) into <b>Good deal</b>, <b>Ask questions</b> or <b>Walk away</b>. 🔎 runs a VIN history report.');
       main.innerHTML = '<div class="market-row"><div class="market-phone"><div class="market-notch"></div><div class="market-scr" id="mkscr"></div></div>' +
         '<div class="market-bins" id="mkbins">' + ['good', 'ask', 'walk'].map(function (k) { return '<button class="market-bin" data-k="' + k + '">' + PILE[k].icon + ' ' + PILE[k].name + ' <small>' + PILE[k].sub + '</small><small class="market-cnt" id="mkc-' + k + '"></small></button>'; }).join('') + '</div></div>';
       var scr = document.getElementById('mkscr'), bins = [].slice.call(document.querySelectorAll('.market-bin'));
@@ -422,6 +426,7 @@ CC.simList.push({ id: 'market', unit: 'usedcar', icon: '📈', title: 'Smart sho
           var h = c.querySelector('.market-handle');
           if (h) htmlDrag(h, zones, function (k) { sortIt(L, k); }, function () { detail(L); });
         });
+        if (left) setStep('Tap a listing to look at it. ' + left + ' left to sort.', all(scr, '.market-card:not(.sorted)'));
         if (!left) { var d = document.createElement('div'); d.style.cssText = 'padding:14px;text-align:center;font-weight:800;color:#0a7a45'; d.textContent = 'All listings sorted!'; scr.appendChild(d); }
       }
       function detail(L, flagMode) {
@@ -443,7 +448,8 @@ CC.simList.push({ id: 'market', unit: 'usedcar', icon: '📈', title: 'Smart sho
         if (L.vinRun) runVin(L, true);
         [].forEach.call(scr.querySelectorAll('[data-c]'), function (b) { b.onclick = function () { if (L.flagging) tapClue(L, b.dataset.c, b); }; });
         bins.forEach(function (b) { b.disabled = !!L.sorted; });
-        if (!flagMode && !L.sorted) setStep('Look it over. Then drag it (from the list) or tap a pile: <b>Good deal</b>, <b>Ask questions</b> or <b>Walk away</b>.');
+        if (!flagMode && !L.sorted) setStep('Look it over, then tap a pile: <b>Good deal</b>, <b>Ask questions</b> or <b>Walk away</b>.', bins.concat([byId('mkvin')]));
+        else if (!flagMode && left) setStep('This one is sorted. Tap <b>‹ Back</b>.', [byId('mkback')]);
       }
       function runVin(L, quiet) {
         L.vinRun = true; var r = document.getElementById('mkrep'); if (!r) return;
@@ -478,7 +484,7 @@ CC.simList.push({ id: 'market', unit: 'usedcar', icon: '📈', title: 'Smart sho
             '<div class="rightans">Right pile: ' + PILE[L.cat].icon + ' ' + PILE[L.cat].name + '. Now find the ' + (L.cat === 'walk' ? 'red flag' : 'thing to ask about') + ': tap it in the listing.' + (L.hidden && !L.vinRun ? ' Tip: run the VIN report.' : '') + '</div>', 'bad');
         }
         L.tries = 0; detail(L, true);
-        setStep('Tap the ' + (L.cat === 'walk' ? '<b>red flag</b>' : '<b>thing you’d ask the seller about</b>') + ' in this listing (a photo or a line).');
+        setStep('Tap the ' + (L.cat === 'walk' ? '<b>red flag</b>' : '<b>thing you’d ask the seller about</b>') + ' in this listing (a photo or a line).', all(scr, '.market-fact, .market-photo'));
       }
       function tapClue(L, id, el) {
         if (id === 'vin') return;
@@ -499,7 +505,7 @@ CC.simList.push({ id: 'market', unit: 'usedcar', icon: '📈', title: 'Smart sho
       }
       function afterOne() {
         bins.forEach(function (b) { b.disabled = true; });
-        if (left > 0) { setStep('Tap <b>‹ Back</b> for the next listing. ' + left + ' left.'); act.innerHTML = '<button class="btn" id="mkfeed">‹ Back to the listings</button>'; document.getElementById('mkfeed').onclick = function () { act.innerHTML = ''; clearFb(); feed(); scr.scrollTop = 0; }; var bk = document.getElementById('mkback'); if (bk) bk.onclick = function () { act.innerHTML = ''; clearFb(); feed(); }; return; }
+        if (left > 0) { act.innerHTML = '<button class="btn" id="mkfeed">‹ Back to the listings</button>'; document.getElementById('mkfeed').onclick = function () { act.innerHTML = ''; clearFb(); feed(); scr.scrollTop = 0; }; var bk = document.getElementById('mkback'); if (bk) bk.onclick = function () { act.innerHTML = ''; clearFb(); feed(); }; setStep('Read why, then tap <b>‹ Back</b> for the next listing. ' + left + ' left.', [byId('mkback'), byId('mkfeed')]); return; }
         var bk2 = document.getElementById('mkback'); if (bk2) bk2.onclick = function () { feed(); };
         setStep('All listings sorted!');
         fb.innerHTML += '<div class="msg good"><b>Red flags to remember:</b> price way too good, title not in the seller’s name, salvage title not mentioned, no mechanic allowed, flood signs, miles that don’t match. Always run the VIN history report.</div>';
@@ -544,15 +550,16 @@ CC.simList.push({ id: 'market', unit: 'usedcar', icon: '📈', title: 'Smart sho
         parr.textContent = p > p0 ? '▲ higher than normal' : p < p0 ? '▼ lower than normal' : 'normal';
         document.getElementById('mkbv').textContent = B; document.getElementById('mkcv').textContent = C;
       }
-      sb.oninput = function () { B = +sb.value; draw(); };
-      sc.oninput = function () { C = +sc.value; draw(true); };
+      function moved() { var c = byId('mkchk'); if (c && (B !== 6 || C !== 6)) c.classList.add('cc-next'); }
+      sb.oninput = function () { B = +sb.value; draw(); moved(); };
+      sc.oninput = function () { C = +sc.value; draw(true); moved(); };
       function load() {
         B = 6; C = 6; sb.value = 6; sc.value = 6; draw();
         var n = news[ni];
         document.getElementById('mknews').innerHTML = '<div class="market-news"><small>LOCAL NEWS · ' + (ni + 1) + ' of ' + news.length + '</small>' + ui.esc(n.t) + ' ' + ui.sayBtn(n.t, 'Read') + '</div>';
-        setStep('Move ONE slider to show what this news does to the market. Then press <b>Check</b>.');
         act.innerHTML = '<button class="btn primary" id="mkchk">Check</button>';
         document.getElementById('mkchk').onclick = check;
+        setStep('Read the news. Move ONE slider, then tap <b>Check</b> below.', [sb, sc]);
       }
       function check() {
         var n = news[ni], d = { b: B - 6, c: C - 6 }, other = n.k === 'b' ? 'c' : 'b', nm = { b: 'buyers', c: 'cars for sale' };
@@ -568,13 +575,13 @@ CC.simList.push({ id: 'market', unit: 'usedcar', icon: '📈', title: 'Smart sho
         ni++;
         if (ni < news.length) { act.innerHTML = '<button class="btn primary" id="mkn2">Next news story</button>'; document.getElementById('mkn2').onclick = function () { clearFb(); load(); }; }
         else { act.innerHTML = '<button class="btn primary" id="mkn2">Next: city or country?</button>'; document.getElementById('mkn2').onclick = function () { clearFb(); cityCountry(); }; }
+        setStep('Tap <b>' + byId('mkn2').textContent + '</b> below.', [byId('mkn2')]);
       }
       load();
     }
     function cityCountry() {
       act.innerHTML = '';
       var phase = 'drag', tries = 0;
-      setStep('Used cars often cost more in one of these places. Drag the <b>$$$ Higher prices</b> tag onto it.');
       main.innerHTML = '<div class="simwrap market-light"><svg class="sim" id="mkcc" viewBox="0 0 1000 520" aria-label="A busy city and a quiet country town"></svg></div><div id="mkwhy"></div>';
       var svg = document.getElementById('mkcc');
       function scene(x, city) {
@@ -606,25 +613,28 @@ CC.simList.push({ id: 'market', unit: 'usedcar', icon: '📈', title: 'Smart sho
       var T = { x: 500, y: 465 }, drag = null, sel = false;
       function place(x, y) { T.x = x; T.y = y; tag.setAttribute('transform', 'translate(' + x + ',' + y + ')'); }
       place(500, 465);
+      function dragStep() { setStep('Used cars often cost more in one of these places. Drag the <b>$$$ Higher prices</b> tag onto it.', [tag]); }
+      dragStep();
       function pt(ev) { var p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
       function over() { return T.y < 400 ? (T.x < 495 ? 'city' : T.x > 505 ? 'country' : null) : null; }
       tag.addEventListener('pointerdown', function (ev) { if (phase !== 'drag') return; ev.preventDefault(); var p = pt(ev); drag = { dx: p.x - T.x, dy: p.y - T.y, sx: p.x, sy: p.y, moved: false }; try { tag.setPointerCapture(ev.pointerId); } catch (e) {} });
       tag.addEventListener('pointermove', function (ev) { if (!drag) return; var p = pt(ev); if (Math.abs(p.x - drag.sx) + Math.abs(p.y - drag.sy) > 8) drag.moved = true; if (!drag.moved) return; place(p.x - drag.dx, p.y - drag.dy); var o = over(); hits.city.classList.toggle('near', o === 'city'); hits.country.classList.toggle('near', o === 'country'); });
-      var up = function () { if (!drag) return; var dd = drag; drag = null; hits.city.classList.remove('near'); hits.country.classList.remove('near'); if (!dd.moved) { sel = !sel; tag.classList.toggle('sel', sel); svg.classList.toggle('market-picking', sel); if (sel) setStep('Now tap the place where prices are higher.'); return; } var o = over(); if (o) choose(o); else place(500, 465); };
+      var up = function () { if (!drag) return; var dd = drag; drag = null; hits.city.classList.remove('near'); hits.country.classList.remove('near'); if (!dd.moved) { sel = !sel; tag.classList.toggle('sel', sel); svg.classList.toggle('market-picking', sel); if (sel) setStep('Now tap the place where prices are higher.', [hits.city, hits.country]); else dragStep(); return; } var o = over(); if (o) choose(o); else place(500, 465); };
       tag.addEventListener('pointerup', up); tag.addEventListener('pointercancel', up);
       ['city', 'country'].forEach(function (k) { hits[k].addEventListener('click', function () { if (sel && phase === 'drag') { sel = false; tag.classList.remove('sel'); svg.classList.remove('market-picking'); choose(k); } }); hits[k].addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && phase === 'drag') { e.preventDefault(); choose(k); } }); });
       tag.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sel = true; tag.classList.add('sel'); svg.classList.add('market-picking'); } });
       function choose(k) {
         if (k === 'country') {
-          miss(); place(500, 465);
+          miss(); place(500, 465); dragStep();
           say('<b>✗ Not the country town.</b> Fewer people live there, so fewer people are shopping for cars. Less demand usually means lower prices.<div class="rightans">Try the big city: lots of people want cars there.</div>', 'bad');
           return;
         }
         phase = 'why'; place(245, 200); if (CC.simFx) CC.simFx.sfx.clip();
         say('<b>✓ The city.</b> Now: WHY are city prices higher?', 'good');
-        setStep('Pick the reason city prices are often higher.');
         var opts = shuffle([['demand', 'More people want to buy cars (more demand)'], ['sellers', 'More people are selling cars (more supply)'], ['built', 'Cars are built in cities']]);
         document.getElementById('mkwhy').innerHTML = '<div class="market-who"><b>Why?</b><div class="actions">' + opts.map(function (o) { return '<button class="btn" data-k="' + o[0] + '">🏙️ ' + o[1] + '</button>'; }).join('') + '</div></div>';
+        function whyStep() { setStep('Why are city prices often higher? Pick a reason below the picture.', all(byId('mkwhy'), '[data-k]:not([disabled])')); }
+        whyStep();
         [].forEach.call(document.querySelectorAll('#mkwhy [data-k]'), function (b) {
           b.onclick = function () {
             if (b.dataset.k === 'demand') {
@@ -632,7 +642,7 @@ CC.simList.push({ id: 'market', unit: 'usedcar', icon: '📈', title: 'Smart sho
               say('<b>✓ Demand.</b> More people want cars in a city, and more buyers than cars pushes prices up.<div class="rightans">Heads up: your slides say city prices are higher because more people are selling. But more sellers means more supply, and that pushes prices DOWN. Think demand.</div>', 'good');
               nextBtn('Next: sell your old car', stage4); return;
             }
-            miss(); b.disabled = true; tries++;
+            miss(); b.disabled = true; tries++; whyStep();
             if (b.dataset.k === 'sellers') say('<b>✗ That’s the common mix-up.</b> More people selling means more cars for sale (more supply). More supply pushes prices DOWN, not up.' + (tries >= 2 ? '<div class="rightans">The answer: more people want to buy cars (more demand).</div>' : '<div class="rightans">Hint: think about the buyers.</div>'), 'bad');
             else say('<b>✗ No.</b> Where cars are built doesn’t set used-car prices. Buyers and sellers do.' + (tries >= 2 ? '<div class="rightans">The answer: more people want to buy cars (more demand).</div>' : '<div class="rightans">Hint: look at how many people live in the city.</div>'), 'bad');
           };
@@ -660,31 +670,32 @@ CC.simList.push({ id: 'market', unit: 'usedcar', icon: '📈', title: 'Smart sho
       var good = shuffle(JOBS.filter(function (j) { return j[1]; })).slice(0, 6), bad = shuffle(JOBS.filter(function (j) { return !j[1]; })).slice(0, 3);
       var chips = shuffle(good.concat(bad)), left = chips.length, sel = null;
       var priv = rint(60, 85) * 100, trade = r100(priv * rnd(0.72, 0.8)), carYear = rint(2012, 2015);
-      setStep('You’re selling your ' + carYear + ' hatchback yourself (a private sale). Drag each job to <b>Do it</b> or <b>Don’t do it</b>.');
       main.innerHTML = '<div class="market-chips" id="mkchips"></div><div class="market-zones"><div class="market-zone" id="mkzyes" data-k="yes" role="button" tabindex="0"><h4>📋 Do it</h4></div><div class="market-zone" id="mkzno" data-k="no" role="button" tabindex="0"><h4>🚫 Don’t do it</h4></div></div><div id="mkcmp"></div>';
       var tray = document.getElementById('mkchips'), zy = document.getElementById('mkzyes'), zn = document.getElementById('mkzno');
       function zones() { return [{ el: zy, key: 'yes' }, { el: zn, key: 'no' }]; }
+      function chipStep() { setStep('You’re selling your ' + carYear + ' hatchback yourself. Drag each job to <b>Do it</b> or <b>Don’t do it</b>. ' + left + ' left.', all(tray, '.market-chip')); }
+      function zoneStep() { setStep('Now tap <b>Do it</b> or <b>Don’t do it</b>.', [zy, zn]); }
       chips.forEach(function (j, i) {
         var c = document.createElement('div'); c.className = 'market-chip'; c.id = 'mkchip' + i; c.textContent = j[0]; c.tabIndex = 0; c.setAttribute('role', 'button');
         tray.appendChild(c);
-        htmlDrag(c, zones, function (k) { put(c, j, k); }, function () { if (sel) sel.c.classList.remove('sel'); sel = sel && sel.c === c ? null : { c: c, j: j }; if (sel) c.classList.add('sel'); });
-        c.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (sel) sel.c.classList.remove('sel'); sel = { c: c, j: j }; c.classList.add('sel'); } });
+        htmlDrag(c, zones, function (k) { put(c, j, k); }, function () { if (sel) sel.c.classList.remove('sel'); sel = sel && sel.c === c ? null : { c: c, j: j }; if (sel) { c.classList.add('sel'); zoneStep(); } else chipStep(); });
+        c.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (sel) sel.c.classList.remove('sel'); sel = { c: c, j: j }; c.classList.add('sel'); zoneStep(); } });
       });
+      chipStep();
       [zy, zn].forEach(function (z) { var f = function () { if (sel) { var s = sel; sel = null; s.c.classList.remove('sel'); put(s.c, s.j, z.dataset.k); } }; z.addEventListener('click', f); z.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } }); });
       function put(c, j, k) {
         if (c.dataset.lock) return;
         if ((k === 'yes') !== j[1]) {
           miss();
           say('<b>✗ ' + (j[1] ? 'You should do this one.' : 'Don’t do that.') + '</b> ' + j[2] + '<div class="rightans">It goes in ' + (j[1] ? '📋 Do it' : '🚫 Don’t do it') + '.</div>', 'bad');
-          return;
+          chipStep(); return;
         }
         c.dataset.lock = 1; c.classList.add(j[1] ? 'in' : 'out'); (k === 'yes' ? zy : zn).appendChild(c); left--;
         if (CC.simFx) CC.simFx.sfx.clip();
         say('<b>✓ ' + (j[1] ? 'Yes.' : 'Right, don’t.') + '</b> ' + j[2], 'good');
-        if (!left) compare();
+        if (!left) compare(); else chipStep();
       }
       function compare() {
-        setStep('Now compare: trade it in at a dealer, or sell it yourself?');
         var gap = priv - trade;
         document.getElementById('mkcmp').innerHTML = '<div class="market-cmp" style="margin-top:12px">' +
           '<div class="market-opt"><h4>🏢 Trade it in at the dealer</h4><div class="market-big2">' + money(trade) + '</div><div class="market-bar"><i id="mkbt" style="background:#4ab0f5"></i></div>' +
@@ -696,6 +707,7 @@ CC.simList.push({ id: 'market', unit: 'usedcar', icon: '📈', title: 'Smart sho
         clearFb();
         act.innerHTML = '<button class="btn primary" id="mkwho">Help two friends choose</button>';
         document.getElementById('mkwho').onclick = function () { act.innerHTML = ''; friends(); };
+        setStep('Compare trade-in and selling it yourself. Then tap <b>Help two friends choose</b>.', [byId('mkwho')]);
       }
       function friends() {
         var F = shuffle([
@@ -705,15 +717,16 @@ CC.simList.push({ id: 'market', unit: 'usedcar', icon: '📈', title: 'Smart sho
         var box2 = document.createElement('div'); box2.id = 'mkfr'; document.getElementById('mkcmp').appendChild(box2);
         function one() {
           var f = F[fi], tries = 0;
-          setStep('Which is better for ' + f.n + '?');
           box2.innerHTML = '<div class="market-who"><b>' + f.n + '</b>: ' + ui.esc(f.t) + ' ' + ui.sayBtn(f.t, 'Read') + '<div class="actions"><button class="btn" data-k="trade">🏢 Trade it in</button><button class="btn" data-k="priv">🤝 Sell it privately</button></div></div>';
           box2.scrollIntoView({ block: 'nearest', behavior: RM ? 'auto' : 'smooth' });
+          function friendStep() { setStep('Which is better for ' + f.n + '? Pick a button under the story.', all(box2, '[data-k]:not([disabled])')); }
+          friendStep();
           [].forEach.call(box2.querySelectorAll('[data-k]'), function (b) {
             b.onclick = function () {
-              if (b.dataset.k !== f.a) { miss(); tries++; b.disabled = true; say('<b>✗ Not the best fit.</b> ' + (f.a === 'trade' ? 'A private sale takes days of ads, calls and meetups. ' + f.n + ' doesn’t have that time.' : 'A trade-in is fast, but it usually pays less. ' + f.n + ' has time and wants the most money.') + '<div class="rightans">' + f.why + '</div>', 'bad'); return; }
+              if (b.dataset.k !== f.a) { miss(); tries++; b.disabled = true; friendStep(); say('<b>✗ Not the best fit.</b> ' + (f.a === 'trade' ? 'A private sale takes days of ads, calls and meetups. ' + f.n + ' doesn’t have that time.' : 'A trade-in is fast, but it usually pays less. ' + f.n + ' has time and wants the most money.') + '<div class="rightans">' + f.why + '</div>', 'bad'); return; }
               [].forEach.call(box2.querySelectorAll('[data-k]'), function (x) { x.disabled = true; });
               say('<b>✓ Yes.</b> ' + f.why, 'good'); fi++;
-              if (fi < F.length) { act.innerHTML = '<button class="btn primary" id="mkf2">Next friend</button>'; document.getElementById('mkf2').onclick = function () { act.innerHTML = ''; clearFb(); one(); }; }
+              if (fi < F.length) { act.innerHTML = '<button class="btn primary" id="mkf2">Next friend</button>'; document.getElementById('mkf2').onclick = function () { act.innerHTML = ''; clearFb(); one(); }; setStep('Read why, then tap <b>Next friend</b> below.', [byId('mkf2')]); }
               else nextBtn('See my score', finish);
             };
           });
@@ -727,7 +740,7 @@ CC.simList.push({ id: 'market', unit: 'usedcar', icon: '📈', title: 'Smart sho
       st.stage = 4; pills();
       var pct = Math.max(0, 100 - st.mistakes * 4);
       ui.setBest('sim:market', pct); if (!st.mistakes) ui.confetti();
-      setStep('Done! You shopped smart.');
+
       var recap = [
         'Price ladder: invoice &lt; fair purchase price &lt; asking price &lt; MSRP. Aim for the fair purchase price.',
         'Clean title = never a total loss. Salvage = insurance called it a total loss. Rebuilt = salvage, fixed and inspected: cheaper, harder to insure and resell.',
@@ -742,6 +755,7 @@ CC.simList.push({ id: 'market', unit: 'usedcar', icon: '📈', title: 'Smart sho
       clearFb();
       act.innerHTML = '<button class="btn primary" id="mkagain">Do it again</button>';
       document.getElementById('mkagain').onclick = function () { ui.stopTalk(); start(); box.scrollIntoView({ block: 'start', behavior: RM ? 'auto' : 'smooth' }); };
+      setStep('Read your score, or tap <b>Do it again</b>.', [byId('mkagain')]);
     }
 
     function start() { st = { stage: 0, mistakes: 0, per: [0, 0, 0, 0] }; showStats(); stage1(); }

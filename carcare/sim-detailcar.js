@@ -460,7 +460,60 @@ CC.simList.push({ id: 'detailcar', unit: 'detail', icon: '✨', title: 'Detail t
       }
       showStep();
     }
-    function showStep() { var s = cur(), m = s ? (s.id === 'wheels' && st.deferred ? 'The wheels and tires are still dirty. Clean them before you dry the car.' : SAY[s.id]) : 'Done!'; stepEl.innerHTML = '<b>' + ui.esc(m) + '</b> ' + ui.sayBtn(m); pnShow(); showStats(); }
+    /* the YOUR TURN bar: one short thing to do now, and the glow on what to touch (teacher rule: always obvious) */
+    var PICK = {
+      shade: 'Hot sun! Pick what to do first, below the car.',
+      wheels: 'Which part do you clean first? Pick a tool below.',
+      rinse: 'Rinse off the loose dirt. Pick a tool below.',
+      wash: 'Wash the body, two buckets, top to bottom. Pick a tool below.',
+      rinse2: 'Rinse all the soap off. Pick a tool below.',
+      dry: 'Dry the car. Pick a tool below.',
+      clay: 'Tar and sap are stuck on. Pick a tool below.',
+      polish: 'Fix the swirls, spots and dull paint. Pick a tool below.',
+      wax: 'Protect the paint with a thin coat. Pick a tool below.',
+      buff: 'Buff the wax off. Pick a tool below.',
+      glass: 'Last step: clean the windows. Pick a tool below.',
+      resplash: 'Wash the splashed lower panels again. Pick a tool below.',
+      rerinse: 'Rinse the soap off the lower panels. Pick a tool below.'
+    };
+    function nextOn(els) {
+      [].forEach.call(box.querySelectorAll('.cc-next'), function (e) { e.classList.remove('cc-next'); });
+      (els || []).forEach(function (e) { if (e) e.classList.add('cc-next'); });
+    }
+    function trayBtns(ids) { return [].filter.call(tray.querySelectorAll('.dc-tool'), function (b) { return !b.disabled && (!ids || ids.indexOf(b.dataset.t) >= 0); }); }
+    function turn() {
+      var s = cur(), t = st.tool, where = pn.on && t !== 'wbrush' ? 'the close-up' : 'the car', area = pn.on && t !== 'wbrush' ? [pcv.parentNode] : [t === 'glass' ? winEl : bodyEl];
+      if (st.over) return ['Read your results, or tap Do it again.', [document.getElementById('dcagain')]];
+      if (st.dropOpen) return ['The clay bar fell! Pick what to do below.', [document.getElementById('dckeep'), document.getElementById('dctoss')]];
+      if (s && s.id === 'haze') return ['Wait for the wax to dry to a haze…', []];
+      if (!t) {
+        if (s && s.id === 'wheels' && st.deferred) return ['Clean the wheels before you dry. Pick a tool below.', trayBtns()];
+        return [s ? PICK[s.id] : 'Done!', trayBtns()];
+      }
+      if (t === 'wbrush') return ['Scrub both wheels: drag back and forth over them.', [bodyEl]];
+      if (t === 'hose') return ['Spray: drag the hose back and forth over ' + where + '.', area];
+      if (t === 'mitt') {
+        if (st.soap <= 0) return ['Dip the mitt: tap a bucket below.', trayBtns(['soapb', 'rinseb'])];
+        if (st.dirt >= 1) return ['The mitt is full of grit. Tap a bucket below.', trayBtns(['soapb', 'rinseb'])];
+        return ['Scrub: drag the mitt back and forth over ' + where + '.', area];
+      }
+      if (t === 'towel') return ['Wipe: drag the towel back and forth over ' + where + '.', area];
+      if (t === 'lube') return ['Spray: drag over ' + where + ', then tap Clay bar below.', area.concat(trayBtns(['clay']))];
+      if (t === 'clay') {
+        if (st.lube <= 0 && st.lubeEver) return ['Out of lube! Tap Clay lubricant below.', trayBtns(['lube'])];
+        return ['Scrub: drag the clay bar over ' + where + '.', area];
+      }
+      if (t === 'polisher') return ['Polish: drag the polisher over ' + where + '.', area];
+      if (t === 'wax') return ['Spread a thin coat: drag the wax over ' + where + '.', area];
+      if (t === 'glass') return ['Clean: drag back and forth over the windows.', [winEl]];
+      return ['Drag the tool over ' + where + '.', area];
+    }
+    function showStep() {
+      if (!st) return; pnShow();
+      var r = turn(), m = r[0];
+      if (stepEl.getAttribute('data-m') !== m) { stepEl.setAttribute('data-m', m); stepEl.innerHTML = '<b>' + ui.esc(m) + '</b> ' + ui.sayBtn(m); }
+      nextOn(r[1]); showStats();
+    }
     function stepProg(s) { if (!s || !s.layers) return null; var t = 0, d = 0; s.layers.forEach(function (id) { var L = st.L[id]; if (!L) return; if (L.pl && pn.ok) { t += 1; d += prog(L); return; } t += L.pts.length; L.pts.forEach(function (p) { if (p.done) d++; }); }); return t ? d / t : 1; }
     function meter(v, color) { return '<span class="dc-meter"><i style="width:' + Math.round(Math.max(0, Math.min(1, v)) * 100) + '%;background:' + color + '"></i></span>'; }
     function showStats() {
@@ -549,7 +602,7 @@ CC.simList.push({ id: 'detailcar', unit: 'detail', icon: '✨', title: 'Detail t
       [].forEach.call(tray.querySelectorAll('.dc-tool'), function (b) { b.classList.toggle('on', b.dataset.t === t); });
       svg.classList.toggle('dc-scrub', !!t);
       if (st.cursor) st.cursor.setAttribute('r', t && TNAME[t].r ? TNAME[t].r : 0);
-      pnDraw(); showStats();
+      pnDraw(); showStep();
     }
     function pick(t) {
       var c = cur();
@@ -613,13 +666,13 @@ CC.simList.push({ id: 'detailcar', unit: 'detail', icon: '✨', title: 'Detail t
     function bucket(t) {
       if (st.tool !== 'mitt') return say('Pick up the wash mitt first, then dip it in a bucket.', 'Pick up the wash mitt first, then dip it in a bucket.', '');
       if (t === 'rinseb') {
-        st.dirt = 0; st.soap = 0; st.dirtyWarned = false; st.fullNote = false; F.noise(0.4, 0.15, 1500); showStats();
+        st.dirt = 0; st.soap = 0; st.dirtyWarned = false; st.fullNote = false; F.noise(0.4, 0.15, 1500); showStep();
         return say('<b>✓ Rinsed the mitt</b> in the plain-water bucket. The grit sinks to the bottom of this bucket, not into your soap. Now load it with soap.', 'Rinsed the mitt in the plain water bucket. Now load it with soap.', 'good');
       }
       if (st.dirt > 0.35) {
         return bad('Dirty mitt in the soap!', 'Now the grit from the car is in your clean soap, and it goes right back on the paint.', 'Two-bucket method: rinse the mitt in the PLAIN WATER bucket first, then dip it in the soap.', 'Dirty mitt in the soap! Now grit is in your soap. Rinse the mitt in the plain water bucket first, then dip it in the soap.');
       }
-      st.soap = 1; st.dryWarned = false; F.noise(0.4, 0.12, 1200); showStats();
+      st.soap = 1; st.dryWarned = false; F.noise(0.4, 0.12, 1200); showStep();
       say('<b>✓ Soapy mitt.</b> Car wash soap is gentle and leaves the wax alone. Scrub the car, top first.', 'Soapy mitt. Scrub the car, top first.', 'good');
     }
 
@@ -703,11 +756,13 @@ CC.simList.push({ id: 'detailcar', unit: 'detail', icon: '✨', title: 'Detail t
       lbl(810, 280, 'Oops! Dropped the clay');
       fb.innerHTML = '<div class="msg"><b>Oops! The clay bar slipped and fell on the ground.</b> What do you do?</div>' + ui.sayBtn('Oops! The clay bar fell on the ground. What do you do?', 'Read') +
         '<div class="dc-choice"><button class="btn" id="dckeep">Brush it off and keep going</button><button class="btn" id="dctoss">Throw it away and use a fresh piece</button></div>';
-      document.getElementById('dctoss').onclick = function () { st.busy = false; say('<b>✓ Right.</b> A dropped clay bar picks up grit that you can’t get out, and that grit would scratch the paint. Always toss it.', 'Right. A dropped clay bar picks up grit that would scratch the paint. Always toss it.', 'good'); };
+      st.dropOpen = true; showStep();
+      document.getElementById('dctoss').onclick = function () { st.busy = false; st.dropOpen = false; say('<b>✓ Right.</b> A dropped clay bar picks up grit that you can’t get out, and that grit would scratch the paint. Always toss it.', 'Right. A dropped clay bar picks up grit that would scratch the paint. Always toss it.', 'good'); showStep(); };
       document.getElementById('dckeep').onclick = function () {
-        st.busy = false; for (var i = 0; i < 5; i++) { var x = 320 + Math.random() * 900, y = 470 + Math.random() * 150; scratchLine(x, y, x + 90, y + 6); }
+        st.busy = false; st.dropOpen = false; for (var i = 0; i < 5; i++) { var x = 320 + Math.random() * 900, y = 470 + Math.random() * 150; scratchLine(x, y, x + 90, y + 6); }
         lbl(810, 280, 'Scratch!');
         bad('Scratched!', 'Grit from the ground is stuck inside the clay. You can’t brush it out, and now it’s scratching the paint.', 'If you drop the clay bar, throw it away and use a fresh piece.', 'Scratched! Grit from the ground is stuck in the clay. If you drop the clay bar, throw it away.');
+        showStep();
       };
     }
 
@@ -731,6 +786,7 @@ CC.simList.push({ id: 'detailcar', unit: 'detail', icon: '✨', title: 'Detail t
       say('<b>🎉 It shines!</b> Mistakes: ' + st.mistakes + '. <div class="rightans"><b>The order:</b> ' + rec + ' Remember: polish <b>corrects</b>, wax <b>protects</b>.</div>', 'It shines! Mistakes: ' + st.mistakes + '. The order: ' + rec + ' Polish corrects, wax protects.', 'good');
       act.innerHTML = '<button class="btn primary" id="dcagain">Do it again</button>';
       document.getElementById('dcagain').onclick = reset;
+      showStep();
       beforeAfter();
     }
     function beforeAfter() {
@@ -805,7 +861,7 @@ CC.simList.push({ id: 'detailcar', unit: 'detail', icon: '✨', title: 'Detail t
       if (pn.on && st.tool !== 'wbrush') return say('Scrub the <b>close-up of the paint</b> (the blue panel) for this step: drag the tool over it.', 'Scrub the close-up of the paint, the blue panel, for this step. Drag the tool over it.', '');
       ev.preventDefault(); svg.setPointerCapture(ev.pointerId); var p = toSvg(ev); st.cursor.setAttribute('cx', p.x); st.cursor.setAttribute('cy', p.y); strokeStart(p); });
     svg.addEventListener('pointermove', function (ev) { if (!st.tool) return; var p = toSvg(ev); st.cursor.setAttribute('cx', p.x); st.cursor.setAttribute('cy', p.y); if (st.stroke && !st.busy) strokeMove(p); });
-    function up() { if (!st.stroke) return; st.stroke = null; pnMeasureAll(); checkStep(); showStats(); }
+    function up() { if (!st.stroke) return; st.stroke = null; pnMeasureAll(); checkStep(); showStep(); }
     svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
     svg.addEventListener('pointerleave', function () { if (st.cursor) { st.cursor.setAttribute('cx', -100); } });
     pcv.addEventListener('pointerdown', function (ev) {

@@ -22,6 +22,7 @@
       '.sim .oc-target{fill:rgba(255,225,77,.14);stroke:#ffcf33;stroke-width:5;stroke-dasharray:14 10;opacity:0;transition:opacity .2s;pointer-events:none}' +
       '.sim.oc-dragging .oc-target{opacity:.85}' +
       '.sim .oc-tap{fill:rgba(255,255,255,0);cursor:pointer}.sim .oc-tap:hover{fill:rgba(255,225,77,.18);stroke:#ffcf33;stroke-width:4}' +
+      '.sim .oc-tap.cc-next{fill:rgba(255,225,77,.14);stroke:#ffcf33;stroke-width:5;stroke-dasharray:12 9}' +
       '.sim .oc-lbl{font:800 30px system-ui,sans-serif;fill:#fff;stroke:#0b0c1c;stroke-width:7px;paint-order:stroke;pointer-events:none}' +
       '.sim .oc-small{font:800 22px system-ui,sans-serif;fill:#fff;pointer-events:none;letter-spacing:.5px}' +
       '.sim .oc-dark{font:700 26px system-ui,sans-serif;fill:#1d1d24;pointer-events:none}' +
@@ -77,7 +78,9 @@
     function shake() { if (!wrap) return; wrap.classList.remove('shake'); void wrap.offsetWidth; wrap.classList.add('shake'); }
     function rumble(on) { if (wrap && !RM) wrap.classList.toggle('rumble', !!on); }
     function showStats() { statsEl.innerHTML = '<span>Mistakes: ' + st.mistakes + '</span><span>🛢️ Spills and leaks: ' + st.spills + '</span>'; }
-    function setStep(n, text) {
+    function setStep(n, text, els) {
+      st.stepN = n;
+      if (els) nextOn(els);
       var full = (n ? 'Step ' + n + ' of 14: ' : '') + text;
       stepEl.innerHTML = '<b>' + ui.esc(full) + '</b> ' + ui.sayBtn(full);
     }
@@ -87,6 +90,13 @@
         ui.sayBtn(plain(title + ' ' + (body || '') + ' ' + (right || '')), kind === 'bad' ? 'Read why' : 'Read');
     }
     function good(title, body) { say('good', title, body); }
+    /* the yellow glow (cc-next) on what to touch now; everything else loses it */
+    function nextOn(els) {
+      [].forEach.call(box.querySelectorAll('.cc-next'), function (e) { e.classList.remove('cc-next'); });
+      (els || []).forEach(function (e) { if (e && e.classList) e.classList.add('cc-next'); });
+    }
+    function actBtns() { return [].slice.call(act.querySelectorAll('button')); }
+    function btnStep(n, text) { setStep(n, text, actBtns()); }
     function oops(title, body, right) { st.mistakes++; showStats(); F.tone(160, 0.18, 0.18, 'square'); say('bad', title, body, right); }
     function disaster(anim, title, body, right, retry) {
       st.busy = true; st.mistakes++; st.spills++; showStats();
@@ -95,6 +105,7 @@
         fb.innerHTML = '<div class="msg bad boommsg"><b>' + title + '</b> ' + body + '<div class="rightans">' + right + '</div></div>' + ui.sayBtn(plain(title + ' ' + body + ' ' + right), 'Read why');
         act.innerHTML = '<button class="btn primary" id="oc-again">Try again</button>';
         document.getElementById('oc-again').onclick = function () { st.busy = false; rumble(false); fb.innerHTML = ''; retry(); };
+        btnStep(st.stepN, 'Tap Try again below the picture.');
       }, 1500, true);
     }
     function buttons(list) {
@@ -313,16 +324,16 @@
 
     /* ---------- 1: pan under the plug ---------- */
     P.pan1 = function () {
-      scene('under'); setStep(1, 'Slide the drain pan under the drain plug.');
-      act.innerHTML = '';
+      scene('under'); act.innerHTML = '';
       target(PAN.plug[0], PAN.plug[1], 170, 50);
       var pan = panItem(true);
       var w = item(drawWrench(L.items), SLOT.a[0], SLOT.a[1]); trayLabel(260, 828, 'wrench');
+      setStep(1, 'Drag the drain pan under the drain plug.', [pan.g]);
       draggable(pan, function (o) {
         if (Math.abs(o.x - PAN.plug[0]) < 170 && o.y > 560) {
           o.locked = true; o.to(PAN.plug[0], PAN.plug[1]); st.panAt = 'plug'; sfx.click();
           good('Pan in place.', 'It’s right under the drain plug, ready to catch the oil.');
-          later(P.loosen, 900);
+          nextOn([]); later(P.loosen, 900);
           return true;
         }
         if (Math.abs(o.x - PAN.filter[0]) < 170 && o.y > 560) say('bad', 'That’s under the oil filter.', 'The oil comes out of the drain plug first.', 'Put the pan right under the <b>drain plug</b>.');
@@ -350,15 +361,15 @@
 
     /* ---------- 2: loosen the plug ---------- */
     P.loosen = function () {
-      scene('under'); setStep(2, 'Drag the wrench onto the drain plug.');
-      act.innerHTML = '';
+      scene('under'); act.innerHTML = '';
       panItem(false);
       target(PLUG.x, PLUG.y, 60);
       var w = item(drawWrench(L.items), SLOT.a[0], SLOT.a[1]); trayLabel(260, 828, 'wrench');
+      setStep(2, 'Drag the wrench onto the drain plug.', [w.g]);
       draggable(w, function (o) {
         if (dist(o.x, o.y, PLUG) > 110) return false;
         o.locked = true; o.x = PLUG.x; o.y = PLUG.y; o.rot = 150; o.draw(); sfx.clip();
-        setStep(2, 'Turn the wrench COUNTERCLOCKWISE (lefty-loosey) to break the plug loose. Drag the handle around.');
+        setStep(2, 'Turn the wrench COUNTERCLOCKWISE: drag its handle around.', [o.g]);
         var hint = turnHint(PLUG.x, PLUG.y, 150, true), acc = 0, warned = false, rs = {};
         var h = rotor(o.g, PLUG, function (d) {
           if (acc + d > 25) { d = 25 - acc; if (!warned) { warned = true; oops('That’s tightening.', 'Clockwise tightens (righty-tighty). The plug won’t come out that way, and cranking it tighter can strip the oil pan’s threads.', 'Turn it <b>counterclockwise</b> (lefty-loosey), as you look at the bolt head.'); } }
@@ -366,15 +377,15 @@
           if (acc <= -110) {
             h.off = true; hint.remove(); F.noise(0.09, 0.7, 2500); F.tone(110, 0.15, 0.3, 'square');
             good('It broke loose!', 'Now finish by hand. Your hand can feel the last threads, so the plug doesn’t drop into the pan.');
-            o.to(o.hx, o.hy, 0, 450);
+            o.to(o.hx, o.hy, 0, 450); nextOn([]);
             later(handOut, 500);
           }
         });
         return true;
       });
       function handOut() {
-        setStep(2, 'Turn the plug out by HAND: circle your finger counterclockwise around it.');
         var hit = mk('circle', { cx: PLUG.x, cy: PLUG.y, r: 95, class: 'oc-spot' }, L.ui);
+        setStep(2, 'By HAND: circle your finger counterclockwise around the plug.', [hit]);
         var hint = turnHint(PLUG.x, PLUG.y, 125, true), acc = 0, rs = {};
         var h = rotor(hit, PLUG, function (d) {
           if (acc + d > 0) d = -acc;
@@ -395,7 +406,7 @@
 
     /* ---------- 3: drain ---------- */
     P.drain = function () {
-      scene('under'); setStep(3, 'Let the old oil drain out into the pan.');
+      scene('under'); setStep(3, 'Wait for the old oil to drain into the pan.', []);
       var pan = panItem(false); plugInTray('old');
       inset('ref-draining', 'Up close: oil draining', 348, 161);
       var s = stream(PLUG.x, PLUG.y + 12, PAN.plug[0] + 4, PAN.plug[1] - 4, 22, OLD);
@@ -420,6 +431,7 @@
             ['🔩 Put the drain plug back in', function () { P.plug(); }, true],
             ['🫙 Move on to the oil filter', function () { st.skippedPlug = true; P.pan2(); }, true]
           ]));
+          btnStep(3, 'What comes next? Pick below the picture.');
           return false;
         }
       });
@@ -433,20 +445,20 @@
       scene('under'); act.innerHTML = '';
       panItem(false);
       if (!st.washerNew) {
-        setStep(4, 'Get the drain plug ready. Which washer goes on it?');
         plugInTray('old');
         var opts = shuffle([['old', washerSvg(true) + 'Reuse the old washer'], ['new', washerSvg(false) + 'Use a NEW crush washer']]);
         buttons(opts.map(function (o) {
           return [o[1], function () {
             if (o[0] === 'old') return oops('Don’t reuse it.', 'A crush washer is soft metal (copper or aluminum). It squashes flat to seal the first time it’s tightened. Used again, it can’t squash any more, so the plug can drip oil.', 'Put a <b>new</b> crush washer on every oil change. They cost less than a dollar.');
-            st.washerNew = true; sfx.clip(); good('New crush washer on.', 'It will squash a little as you tighten the plug and make a tight seal.'); later(P.plug, 700);
+            st.washerNew = true; sfx.clip(); good('New crush washer on.', 'It will squash a little as you tighten the plug and make a tight seal.'); act.innerHTML = ''; nextOn([]); later(P.plug, 700);
           }, false, 'oc-choice'];
         }));
+        btnStep(4, 'Which washer goes on the drain plug? Pick below.');
         return;
       }
-      setStep(4, 'Drag the drain plug up into the drain hole.');
       target(PLUG.x, PLUG.y, 60);
       var p = plugInTray('new');
+      setStep(4, 'Drag the drain plug up into the drain hole.', [p.g]);
       draggable(p, function (o) {
         if (dist(o.x, o.y, PLUG) > 100) return false;
         o.g.remove(); sfx.clip();
@@ -457,8 +469,9 @@
         return true;
       });
       function handIn() {
-        setStep(4, 'Start it by HAND: circle your finger clockwise around the plug. (This keeps it from cross-threading.)');
         var hit = mk('circle', { cx: PLUG.x, cy: PLUG.y, r: 95, class: 'oc-spot' }, L.ui);
+        setStep(4, 'By HAND: circle your finger clockwise around the plug.', [hit]);
+        say('', 'Start it by hand.', 'Turning it in by hand first keeps it from cross-threading.');
         var hint = turnHint(PLUG.x, PLUG.y, 125, false), acc = 0, rs = {};
         var h = rotor(hit, PLUG, function (d) {
           if (acc + d < 0) d = -acc;
@@ -469,8 +482,8 @@
         });
       }
       function wrenchOn() {
-        setStep(4, 'Drag the wrench onto the plug.');
         var w = item(drawWrench(L.items), SLOT.a[0], SLOT.a[1]); trayLabel(260, 828, 'wrench');
+        setStep(4, 'Drag the wrench onto the plug.', [w.g]);
         draggable(w, function (o) {
           if (dist(o.x, o.y, PLUG) > 110) return false;
           o.locked = true; o.x = PLUG.x; o.y = PLUG.y; o.rot = 200; o.draw(); sfx.clip();
@@ -478,7 +491,7 @@
         });
       }
       function tighten(w) {
-        setStep(4, 'Turn the wrench CLOCKWISE until it’s snug. Then tap “Done tightening.”');
+
         var hint = turnHint(PLUG.x, PLUG.y, 150, false), acc = 0, rs = {};
         var m = meter('How tight is the drain plug?', [[0, 0.35, '#4a5160', 'loose'], [0.35, 0.7, '#2fa86a', 'snug ✓'], [0.7, 1, '#d64545', 'too tight!']]);
         var h = rotor(w.g, PLUG, function (d) {
@@ -508,8 +521,9 @@
           w.to(w.hx, w.hy, 0, 450);
           good('Snug.', 'The plug is tight and the new washer sealed it. (A shop would use a torque wrench set to the spec.)');
           act.innerHTML = '';
-          later(st.filterDone ? P.lower : P.pan2, 1300);
+          nextOn([]); later(st.filterDone ? P.lower : P.pan2, 1300);
         }, true]]);
+        setStep(4, 'Turn the wrench CLOCKWISE to snug. Then tap Done tightening below.', [w.g].concat(actBtns()));
       }
     };
     function meter(title, zones) {
@@ -518,7 +532,7 @@
       lbl(g, 20, 40, title, 'oc-small', 'start');
       zones.forEach(function (z) {
         mk('rect', { x: 20 + 390 * z[0], y: 58, width: 390 * (z[1] - z[0]), height: 30, fill: z[2] }, g);
-        var t = mk('text', { x: 20 + 390 * (z[0] + z[1]) / 2, y: 118, 'text-anchor': 'middle', style: 'font:700 19px system-ui,sans-serif;fill:#d8dbe6;pointer-events:none' }, g); t.textContent = z[3];
+        var t = mk('text', { x: 20 + 390 * (z[0] + z[1]) / 2, y: 120, 'text-anchor': 'middle', style: 'font:700 22px system-ui,sans-serif;fill:#d8dbe6;pointer-events:none' }, g); t.textContent = z[3];
       });
       var n = mk('rect', { x: 17, y: 50, width: 7, height: 46, rx: 3, fill: '#fff', stroke: '#000', 'stroke-width': 1 }, g);
       return function (v) { n.setAttribute('x', 20 + 390 * Math.max(0, Math.min(1, v)) - 3.5); };
@@ -526,16 +540,16 @@
 
     /* ---------- 5: pan under the filter ---------- */
     P.pan2 = function () {
-      scene('under'); setStep(5, 'Move the drain pan under the oil filter.');
-      act.innerHTML = '';
+      scene('under'); act.innerHTML = '';
       target(PAN.filter[0], PAN.filter[1], 170, 50);
       var pan = panItem(true);
       var fw = item(drawFW(L.items), SLOT.b[0], SLOT.b[1]); trayLabel(SLOT.b[0] + 40, 980, 'filter wrench');
+      setStep(5, 'Drag the drain pan under the oil filter.', [pan.g]);
       draggable(pan, function (o) {
         if (Math.abs(o.x - PAN.filter[0]) < 170 && o.y > 560) {
           o.locked = true; o.to(PAN.filter[0], PAN.filter[1]); st.panAt = 'filter'; sfx.click();
           good('Pan under the filter.', 'The old filter is full of oil, and some will pour out when it comes off.');
-          later(P.filterOff, 900); return true;
+          nextOn([]); later(P.filterOff, 900); return true;
         }
         return false;
       });
@@ -558,16 +572,16 @@
 
     /* ---------- 6: filter off ---------- */
     P.filterOff = function () {
-      scene('under'); setStep(6, 'Drag the filter wrench onto the oil filter.');
-      act.innerHTML = '';
+      scene('under'); act.innerHTML = '';
       panItem(false);
       inset('ref-filter', 'Up close: old filter coming off', 291, 161);
       target(FIL.x, FIL.y, 90);
       var fw = item(drawFW(L.items), SLOT.b[0], SLOT.b[1]); trayLabel(SLOT.b[0] + 40, 980, 'filter wrench');
+      setStep(6, 'Drag the filter wrench onto the oil filter.', [fw.g]);
       draggable(fw, function (o) {
         if (dist(o.x, o.y, FIL) > 120) return false;
         o.locked = true; o.x = FIL.x; o.y = FIL.y; o.rot = 10; o.draw(); sfx.clip();
-        setStep(6, 'Turn the filter wrench COUNTERCLOCKWISE to break the filter loose. Drag the handle around.');
+        setStep(6, 'Turn the filter wrench COUNTERCLOCKWISE: drag its handle around.', [o.g]);
         var hint = turnHint(FIL.x, FIL.y, 160, true), acc = 0, warned = false, rs = {};
         var h = rotor(o.g, FIL, function (d) {
           if (acc + d > 25) { d = 25 - acc; if (!warned) { warned = true; oops('That’s tightening.', 'Clockwise makes the filter tighter.', 'Turn it <b>counterclockwise</b> (lefty-loosey) to take the old filter off.'); } }
@@ -575,14 +589,14 @@
           if (acc <= -90) {
             h.off = true; hint.remove(); F.noise(0.08, 0.6, 2500);
             good('It’s loose!', 'Now spin it off by hand. Keep it upright: it’s full of oil.');
-            o.to(o.hx, o.hy, 0, 450); later(handOff, 500);
+            o.to(o.hx, o.hy, 0, 450); nextOn([]); later(handOff, 500);
           }
         });
         return true;
       });
       function handOff() {
-        setStep(6, 'Spin the filter off by HAND: circle your finger counterclockwise around it.');
         var hit = mk('circle', { cx: FIL.x, cy: FIL.y, r: 110, class: 'oc-spot' }, L.ui);
+        setStep(6, 'By HAND: circle your finger counterclockwise around the filter.', [hit]);
         var hint = turnHint(FIL.x, FIL.y, 140, true), acc = 0, rs = {};
         var h = rotor(hit, FIL, function (d) {
           if (acc + d > 0) d = -acc;
@@ -597,7 +611,7 @@
             fi.to(PAN.filter[0] + 40, PAN.filter[1] - 40, 80, 900, function () { fg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: 'forwards' }); splashDrops(PAN.filter[0], PAN.filter[1] - 10, OLD, 10, 80); });
             glug(4);
             later(function () { s.g.remove(); }, 1500);
-            good('The old filter is off.', 'It dropped into the drain pan. Now look closely at the spot on the engine where it was.');
+            good('The old filter is off.', 'It dropped into the drain pan. Now look closely at the spot on the engine where it was.'); nextOn([]);
             later(P.prep, 1900);
           }
         });
@@ -607,7 +621,7 @@
     /* ---------- 7: prep the new filter (close-up) ---------- */
     P.prep = function () {
       scene('under'); act.innerHTML = '';
-      setStep(7, 'Close-up: Did the old gasket come off with the old filter? Then rub new oil on the new filter’s gasket.');
+
       panItem(false);
       var o = mk('g', {}, L.over);
       mk('rect', { width: 1600, height: 1000, fill: 'rgba(10,12,24,.94)' }, o);
@@ -649,7 +663,7 @@
         oiled[sec] = true; oilN++; F.tone(700 + oilN * 40, 0.05, 0.05, 'sine');
         var a0 = sec * Math.PI / 4, a1 = a0 + Math.PI / 4;
         mk('path', { d: 'M ' + (N.x + GX * Math.cos(a0)) + ',' + (N.y + GY * Math.sin(a0)) + ' A ' + GX + ' ' + GY + ' 0 0 1 ' + (N.x + GX * Math.cos(a1)) + ',' + (N.y + GY * Math.sin(a1)), stroke: NEW, 'stroke-width': 14, fill: 'none', opacity: 0.85, 'stroke-linecap': 'round' }, shineL);
-        if (oilN === 8) good('Gasket oiled.', 'A thin film of new oil all the way around. It will seal smoothly and come off easily next time.');
+        if (oilN === 8) { good('Gasket oiled.', 'A thin film of new oil all the way around. It will seal smoothly and come off easily next time.'); btnStep(7, 'Old gasket gone from the engine? Then tap Done below.'); }
       });
       lbl(o, 1110, 900, 'Drag the oil drop around the black rubber gasket', 'oc-small');
       buttons([['✓ Done: spin on the new filter', function () {
@@ -678,17 +692,19 @@
         if (oilN < 7) return oops('Oil the gasket first.', 'A dry rubber gasket can grab, bunch up, or tear as you tighten it. Then it leaks. It’s also really hard to get off at the next oil change.', 'Rub a thin film of <b>new</b> oil all the way around the rubber gasket.');
         P.install();
       }, true]]);
+      setStep(7, 'Peel off any old gasket. Drag the oil drop around the new gasket.', [dab.g]);
+      say('', 'Close-up.', 'Did the old gasket come off with the old filter? Look at the engine’s filter mount. Then rub new oil on the new filter’s gasket.');
     };
 
     /* ---------- 8: new filter on, hand tight ---------- */
     P.install = function () {
-      scene('under'); setStep(8, 'Drag the new filter up onto the engine’s filter mount.');
-      act.innerHTML = '';
+      scene('under'); act.innerHTML = '';
       panItem(false);
       target(FIL.x, FIL.y, 90);
       var fw = item(drawFW(L.items), SLOT.b[0], SLOT.b[1]); trayLabel(SLOT.b[0] + 40, 980, 'filter wrench');
       var ng = mk('g', {}, L.items); drawFilter(ng, true); var nf = item(ng, SLOT.c[0], SLOT.c[1]); nf.sc = 0.8; nf.draw(); trayLabel(SLOT.c[0], 975, 'new filter');
       var on = false, acc = 0;
+      setStep(8, 'Drag the new filter up onto the engine’s filter mount.', [nf.g]);
       draggable(fw, function (o) {
         if (dist(o.x, o.y, FIL) > 130) return false;
         oops('Not the filter wrench.', 'The filter wrench is for taking a stuck filter OFF. Tightening with it squashes the gasket too much: it can leak, and the next person may not get it off.', 'Tighten a new filter by <b>hand</b>: until the gasket touches, then about 3/4 of a turn more.');
@@ -702,8 +718,8 @@
         spin(); return true;
       });
       function spin() {
-        setStep(8, 'Spin it on by HAND, clockwise, until the gasket touches. Then turn about 3/4 of a turn more.');
         var hit = mk('circle', { cx: FIL.x, cy: FIL.y, r: 110, class: 'oc-spot' }, L.ui);
+        say('', 'Spin it on by hand.', 'Turn it clockwise until the gasket touches. Then turn about 3/4 of a turn more.');
         var hint = turnHint(FIL.x, FIL.y, 140, false), touched = false, rs = {};
         var m = meter('Hand-tightening the filter', [[0, 0.5, '#4a5160', 'spinning on'], [0.5, 0.82, '#c9962a', 'gasket touching'], [0.82, 1, '#2fa86a', '+3/4 turn ✓']]);
         rotor(hit, FIL, function (d) {
@@ -717,17 +733,19 @@
           if (acc < 585) return oops('Not tight enough.', acc < 360 ? 'The gasket isn’t even touching the engine yet. It would pour oil.' : 'The gasket is just touching. It needs a bit more to seal, or it will leak.', 'Turn it about <b>3/4 of a turn</b> after the gasket touches (the green zone).');
           hit.remove(); hint.remove(); st.filterDone = true; sfx.clip();
           good('Hand tight.', 'Gasket touching plus about 3/4 of a turn. That’s the rule on most filters (it’s printed on the box).');
-          act.innerHTML = '';
+          act.innerHTML = ''; nextOn([]);
           later(P.lower, 1300);
         }, true]]);
+        setStep(8, 'By HAND: circle clockwise on the filter. Then tap That’s hand tight.', [hit].concat(actBtns()));
       }
     };
 
     /* ---------- 9: lower the car ---------- */
     P.lower = function () {
-      scene('under'); setStep(9, 'Lower the car: press and HOLD the button until it’s down.');
+      scene('under');
       panItem(false);
       act.innerHTML = '<button class="btn primary oc-hold" id="oc-low">⬇ Hold to lower the car</button>';
+      btnStep(9, 'Press and HOLD the Lower button below the picture.');
       var b = document.getElementById('oc-low'), t0 = null, held = false;
       function down(ev) { if (st.busy) return; if (ev) ev.preventDefault(); F.audio(); held = true; t0 = performance.now(); run(); }
       function upF() { held = false; }
@@ -755,24 +773,24 @@
       lbl(g, 20, 32, '📖 OWNER’S MANUAL: ENGINE OIL', 'oc-small', 'start');
       lbl(g, 22, 96, 'Grade:  ' + st.grade, 'oc-dark', 'start');
       lbl(g, 22, 140, 'Capacity with filter:  ' + st.Q.toFixed(1) + ' qt', 'oc-dark', 'start');
-      var t = lbl(g, 22, 178, 'Check the dipstick after refilling.', 'oc-dark', 'start'); t.setAttribute('style', 'font-size:20px;font-weight:600');
+      var t = lbl(g, 22, 178, 'Check the dipstick after refilling.', 'oc-dark', 'start'); t.setAttribute('style', 'font-size:22px;font-weight:600');
     }
     P.hood = function () {
       scene('hood'); manual(L.ui);
       if (st.capOff) return P.pour();
       if (st.gradeOK) return P.cap();
-      setStep(10, 'Read the owner’s manual (top left). Which oil do you grab?');
+
       good('The car is down. Hood up.', 'Look at the owner’s manual first.');
       var all = shuffle(['0W-20', '5W-20', '5W-30', '10W-40'].filter(function (g) { return g !== st.grade; })).slice(0, 2).concat([st.grade]);
       buttons(shuffle(all).map(function (gr) {
         return ['🛢️ ' + gr, function () {
           if (gr !== st.grade) return oops('Wrong oil.', 'The manual says ' + st.grade + '. The numbers are how thick the oil is when cold (the W number) and when hot. The wrong grade may not protect the engine as well and can hurt gas mileage.', 'Use the grade in the owner’s manual: <b>' + st.grade + '</b>.');
-          st.gradeOK = true; sfx.click(); good('Right: ' + st.grade + '.', 'It matches the owner’s manual.'); later(P.cap, 700);
+          st.gradeOK = true; sfx.click(); good('Right: ' + st.grade + '.', 'It matches the owner’s manual.'); act.innerHTML = ''; nextOn([]); later(P.cap, 700);
         }];
       }));
+      btnStep(10, 'Read the manual (top left). Pick the right oil below.');
     };
     P.cap = function () {
-      setStep(10, 'Tap the OIL FILL CAP to take it off.');
       act.innerHTML = '';
       var spots = [
         [HOLE.x, HOLE.y, 62, 'cap'],
@@ -794,6 +812,7 @@
           openCap();
         });
       });
+      setStep(10, 'Tap the OIL FILL CAP on the engine to take it off.', [].slice.call(L.ui.querySelectorAll('.oc-tap')));
     };
     function capOpening() { var g = mk('g', { transform: 'translate(' + HOLE.x + ',' + HOLE.y + ')' }, L.car); mk('ellipse', { rx: 54, ry: 52, fill: '#3a3b40' }, g); img(g, 'fill-neck', -60, -36.5, 120, 90); return g; }
     function openCap() {
@@ -801,20 +820,20 @@
       var cg = drawCap(L.items), c = item(cg, HOLE.x, HOLE.y);
       c.to(HOLE.x, HOLE.y - 40, -200, 400, function () { c.to(1280, 900, -300, 600); });
       F.tone(500, 0.05, 0.1, 'square');
-      good('Cap off.', 'Set it somewhere clean so no dirt gets into the engine.');
+      good('Cap off.', 'Set it somewhere clean so no dirt gets into the engine.'); nextOn([]);
       later(P.pour, 1100);
     }
     P.pour = function () {
       if (!L.opening) { L.opening = capOpening(); var cg = drawCap(L.items); item(cg, 1280, 900, -300); }
-      setStep(10, st.funnelIn ? 'Drag the oil jug over the funnel and HOLD it there to pour. Pour the amount in the owner’s manual.' : 'Put the funnel in the fill hole. Then drag the oil jug over the funnel and HOLD it there to pour the amount in the owner’s manual.');
+
       var gg = mk('g', { transform: 'translate(1150,800)' }, L.ui);
       mk('rect', { width: 430, height: 180, rx: 16, fill: 'rgba(16,18,28,.88)', stroke: 'rgba(255,255,255,.2)', 'stroke-width': 3 }, gg);
       lbl(gg, 20, 40, 'OIL POURED IN', 'oc-small', 'start');
       var val = lbl(gg, 410, 52, '0.0 qt', 'oc-big', 'end'); val.setAttribute('style', 'font-size:42px');
       mk('rect', { x: 20, y: 78, width: 390, height: 32, rx: 8, fill: '#2a2d38' }, gg);
       var fill = mk('rect', { x: 20, y: 78, width: 0, height: 32, rx: 8, fill: NEW }, gg);
-      for (var q = 0; q <= 6; q++) { mk('line', { x1: 20 + q * 65, y1: 110, x2: 20 + q * 65, y2: 122, stroke: '#cfd3e0', 'stroke-width': 3 }, gg); var tq = lbl(gg, 20 + q * 65, 148, String(q), 'oc-small'); tq.setAttribute('style', 'font-size:18px'); }
-      lbl(gg, 215, 172, 'quarts', 'oc-small').setAttribute('style', 'font-size:16px;font-weight:600');
+      for (var q = 0; q <= 6; q++) { mk('line', { x1: 20 + q * 65, y1: 110, x2: 20 + q * 65, y2: 122, stroke: '#cfd3e0', 'stroke-width': 3 }, gg); var tq = lbl(gg, 20 + q * 65, 146, String(q), 'oc-small'); tq.setAttribute('style', 'font-size:22px'); }
+      lbl(gg, 215, 172, 'quarts', 'oc-small').setAttribute('style', 'font-size:20px;font-weight:600');
       function show() { val.textContent = st.poured.toFixed(1) + ' qt'; fill.setAttribute('width', 390 * Math.min(1, st.poured / 6)); }
       show();
       var FM = { x: HOLE.x, y: HOLE.y - 106 };
@@ -824,7 +843,7 @@
         draggable(fun, function (o) {
           if (dist(o.x, o.y, HOLE) > 90) return false;
           o.locked = true; o.x = HOLE.x; o.y = HOLE.y; o.draw(); st.funnelIn = true; sfx.click();
-          setStep(10, 'Drag the oil jug over the funnel and HOLD it there to pour. Pour the amount in the owner’s manual.');
+          pourStep();
           good('Funnel in.', 'Now the oil goes into the engine, not all over it.'); return true;
         });
       } else fun.locked = true;
@@ -877,6 +896,8 @@
         good('About ' + st.poured.toFixed(1) + ' quarts in.', 'Next: cap on, then start the engine.');
         P.capOn();
       }, true]]);
+      function pourStep() { setStep(10, 'Hold the jug over the funnel to pour the manual’s amount. Then tap Done pouring.', [jug.g].concat(actBtns())); }
+      if (st.funnelIn) pourStep(); else setStep(10, 'Drag the funnel into the oil fill hole.', [fun.g]);
     };
 
     /* ---------- 11: cap on, start, leak check ---------- */
@@ -885,14 +906,13 @@
       L.opening = capOpening();
       var cap = item(drawCap(L.items), 1280, 900, -300);
       st.funnelIn = false;
-      setStep(11, 'Funnel out. Put the oil fill cap back on (tap the hole). Then start the engine.');
       var spot = mk('circle', { cx: HOLE.x, cy: HOLE.y, r: 62, class: 'oc-spot' }, L.ui);
       spot.addEventListener('click', function () {
         if (st.busy || !st.capOff) return;
         st.capOff = false; spot.remove(); F.audio();
         cap.to(HOLE.x, HOLE.y, 0, 600, function () { F.tone(500, 0.05, 0.1, 'square'); });
         good('Cap on.', 'Turn it until it’s snug so no oil can splash out.');
-        setStep(11, 'Start the engine and let it run about 30 seconds.');
+        btnStep(11, 'Tap Start the engine below the picture.');
       });
       buttons([['🔑 Start the engine', function () {
         if (st.capOff) {
@@ -916,6 +936,7 @@
         }
         P.start();
       }, true]]);
+      setStep(11, 'Funnel out. Tap the fill hole to put the cap back on.', [spot]);
     };
     function dashLight(parent, on) {
       var g = mk('g', { transform: 'translate(1180,24)' }, parent);
@@ -924,46 +945,47 @@
       mk('path', { d: 'M -42,6 L 14,6 L 34,-10 L 44,-6 L 20,22 L -42,22 Z M -34,6 L -34,-6 L -16,-6 L -16,6 Z', fill: on ? '#ff3b30' : '#3a2222' }, ic);
       mk('circle', { cx: 44, cy: 10, r: 5, fill: on ? '#ff3b30' : '#3a2222' }, ic);
       lbl(g, 150, 58, 'OIL PRESSURE', 'oc-small', 'start');
-      var t = lbl(g, 150, 92, on ? 'LIGHT ON' : 'light off ✓', 'oc-small', 'start'); t.setAttribute('style', 'font-size:20px;fill:' + (on ? '#ff8a80' : '#7ee2a8'));
+      var t = lbl(g, 150, 94, on ? 'LIGHT ON' : 'light off ✓', 'oc-small', 'start'); t.setAttribute('style', 'font-size:22px;fill:' + (on ? '#ff8a80' : '#7ee2a8'));
       return g;
     }
     P.start = function () {
-      act.innerHTML = '';
+      act.innerHTML = ''; setStep(11, 'Wait while the engine starts.', []);
       rumble(true); sfx.crank(); setTimeout(sfx.vroom, 800);
       var d = dashLight(L.ui, true);
       later(function () { d.remove(); dashLight(L.ui, false); }, 1600);
       later(function () {
         good('It started.', 'The red oil pressure light went off in a second or two: oil is flowing. (If it stays on, shut the engine off right away.) Now check for leaks.');
         buttons([['🔦 Look under the car for leaks', P.leak, true]]);
+        btnStep(11, 'Tap Look under the car for leaks below.');
       }, 1800);
     };
     P.leak = function () {
       scene('under'); rumble(true); act.innerHTML = '';
-      setStep(11, 'Engine running. Tap the two places that could leak.');
-      var seen = 0;
+      var seen = 0, spots2 = [];
       [[PLUG.x, PLUG.y, 'Drain plug: dry ✓'], [FIL.x, FIL.y, 'Filter: dry ✓']].forEach(function (p) {
-        var c = mk('circle', { cx: p[0], cy: p[1], r: 85, class: 'oc-spot' }, L.ui);
+        var c = mk('circle', { cx: p[0], cy: p[1], r: 85, class: 'oc-spot' }, L.ui); spots2.push(c);
         c.addEventListener('click', function () {
-          if (c.getAttribute('data-done')) return; c.setAttribute('data-done', 1); F.audio(); sfx.click();
+          if (c.getAttribute('data-done')) return; c.setAttribute('data-done', 1); F.audio(); sfx.click(); c.classList.remove('cc-next');
           c.setAttribute('class', ''); c.setAttribute('fill', 'none'); c.setAttribute('stroke', '#3ecf8e'); c.setAttribute('stroke-width', 8);
           lbl(L.ui, p[0], p[1] + 130, p[2]); seen++;
           if (seen === 2) {
             good('No leaks.', 'The drain plug and the new filter are both dry.');
             buttons([['🔑 Shut off the engine', function () { rumble(false); sfx.click(); P.wait(); }, true]]);
+            btnStep(11, 'Tap Shut off the engine below the picture.');
           }
         });
       });
+      setStep(11, 'Engine running. Tap the two places that could leak.', spots2);
       say('', 'Look under the car.', 'Where could oil leak after an oil change? Tap both spots.');
     };
 
     /* ---------- 12: wait, dipstick ---------- */
     P.wait = function () {
       scene('hood'); manual(L.ui);
-      setStep(12, 'Engine off. Time to check the oil level on the dipstick.');
       buttons([
         ['📏 Check the dipstick right now', function () { oops('Wait a few minutes first.', 'Right after the engine runs, a lot of oil is still up in the top of the engine. The dipstick would read low, and you might add too much.', 'Shut it off, wait a few minutes so the oil drains back down into the pan, then check.'); }],
         ['⏳ Wait a few minutes first', function () {
-          act.innerHTML = '';
+          act.innerHTML = ''; setStep(12, 'Wait a few minutes…', []);
           var g = mk('g', { transform: 'translate(800,500)' }, L.ui);
           mk('circle', { r: 110, fill: '#fffdf3', stroke: '#1d1d24', 'stroke-width': 8 }, g);
           for (var i = 0; i < 12; i++) mk('line', { x1: 0, y1: -92, x2: 0, y2: -80, stroke: '#1d1d24', 'stroke-width': 5, transform: 'rotate(' + i * 30 + ')' }, g);
@@ -974,9 +996,9 @@
           later(function () { g.remove(); dipTap(); }, 1900);
         }, true]
       ]);
+      btnStep(12, 'Engine off. Check the dipstick now, or wait? Pick below.');
     };
     function dipTap() {
-      setStep(12, 'Tap the engine oil dipstick (the yellow loop handle) to pull it out.');
       good('Oil has drained back down.', 'Now the dipstick will read true.');
       var wrong = mk('circle', { cx: HOLE.x, cy: HOLE.y, r: 60, class: 'oc-tap' }, L.ui);
       wrong.addEventListener('click', function () { oops('That’s the oil fill cap.', 'That’s where oil goes in.', 'The dipstick has the <b>yellow loop handle</b>, just up and to the right.'); });
@@ -984,6 +1006,7 @@
       red.addEventListener('click', function () { oops('That’s the red-handled dipstick.', 'On many cars that one is for the transmission.', 'The engine oil dipstick has the <b>yellow loop handle</b>.'); });
       var c = mk('circle', { cx: DIP.x, cy: DIP.y, r: 46, class: 'oc-tap' }, L.ui);
       c.addEventListener('click', function () { if (st.busy) return; F.audio(); sfx.click(); dipPanel(); });
+      setStep(12, 'Tap the engine oil dipstick (yellow loop handle).', [wrong, red, c]);
     }
     function dipPanel() {
       L.over.innerHTML = '';
@@ -994,7 +1017,7 @@
       img(o, 'dipstick-clean', X, Y, 160 * k, 580 * k);
       var wet = mk('g', {}, o);
       [[MAXY, 'FULL'], [MINY, 'ADD']].forEach(function (m) { mk('line', { x1: BX + BW + 4, y1: m[0], x2: BX + BW + 70, y2: m[0], stroke: '#fff', 'stroke-width': 4 }, o); lbl(o, BX + BW + 80, m[0] + 11, m[1], 'oc-lbl', 'start'); });
-      var nt = lbl(o, 1000, (MAXY + MINY) / 2 + 8, '← about 1 quart between →', 'oc-small', 'start'); nt.setAttribute('style', 'font-size:20px;font-weight:600');
+      var nt = lbl(o, 1000, (MAXY + MINY) / 2 + 8, '← about 1 quart between →', 'oc-small', 'start'); nt.setAttribute('style', 'font-size:22px;font-weight:600');
       function wetTo(y, smear) {
         wet.innerHTML = '';
         mk('rect', { x: BX, y: y, width: BW, height: TIP - y, rx: 14, fill: NEW, opacity: 0.82 }, wet);
@@ -1011,25 +1034,27 @@
         }
         if (c === 'low') {
           good('Right: a little low.', 'Add a little at a time, then check again. Too much is as bad as too little.');
-          return buttons([['🛢️ Add a little (about 1/4 quart)', function () { st.poured += 0.25; glug(2); dipPanel(); }, true]]);
+          buttons([['🛢️ Add a little (about 1/4 quart)', function () { st.poured += 0.25; glug(2); dipPanel(); }, true]]);
+          return btnStep(12, 'Tap Add a little below the picture.');
         }
         good('Right: it’s full.', 'Right at the FULL mark. Push the dipstick all the way back in.');
-        act.innerHTML = '';
+        act.innerHTML = ''; setStep(12, 'Full! Wait a moment for the next step.', []);
         later(P.reset, 1400);
       }
       function reading() {
         wetTo(ly);
         var t = lbl(o, 330, 140, '(Pushed back in, pulled out again.)', 'oc-small'); t.setAttribute('style', 'font-size:22px;font-weight:600');
-        setStep(12, 'Read the dipstick. Where does the wet oil stop?');
         buttons([['At FULL', function () { choose('full'); }], ['Low: between ADD and FULL', function () { choose('low'); }], ['Overfull: above FULL', function () { choose('over'); }]]);
+        btnStep(12, 'Where does the wet oil stop? Pick an answer below.');
       }
       if (st.wiped) return reading();
       wetTo(Y + 430 * k, true);
-      setStep(12, 'First pull: oil is smeared all over it, so you can’t read it. Drag the rag up and down the end to wipe it clean.');
       act.innerHTML = '';
       var rg = mk('g', {}, o); mk('rect', { x: -80, y: -60, width: 160, height: 120, fill: 'rgba(0,0,0,0)' }, rg); img(rg, 'rag', -74, -54, 148, 108);
       var rag = item(rg, 1200, 700), wiped = 0, last = null;
       lbl(o, 1200, 800, 'shop rag', 'oc-small');
+      setStep(12, 'Drag the rag up and down the dipstick to wipe it.', [rg]);
+      say('', 'First pull.', 'Oil is smeared all over it, so you can’t read it yet. Wipe it clean first.');
       draggable(rag, function () { last = null; return false; }, function (it) {
         if (wiped >= 600) return;
         var onStick = Math.abs(it.x - (BX + BW / 2)) < 110 && it.y > Y + 360 * k && it.y < TIP + 60;
@@ -1040,6 +1065,7 @@
           st.wiped = true; wet.innerHTML = ''; wet.setAttribute('opacity', 1); sfx.click();
           good('Wiped clean.', 'Now push it all the way back in, then pull it out again to get a true reading.');
           buttons([['📏 Push it all the way in, then pull it out again', reading, true]]);
+          btnStep(12, 'Tap Push it all the way in below the picture.');
         }
       });
     }
@@ -1047,7 +1073,7 @@
     /* ---------- 13: reset oil life ---------- */
     P.reset = function () {
       scene('hood'); act.innerHTML = '';
-      setStep(13, 'Reset the oil life monitor: press and HOLD the RESET button until it says 100%.');
+
       var o = mk('g', {}, L.over);
       mk('rect', { width: 1600, height: 1000, fill: 'rgba(10,12,24,.94)' }, o);
       lbl(o, 800, 90, 'THE DASHBOARD (key on, engine off)');
@@ -1062,6 +1088,7 @@
       mk('circle', { r: 72, fill: '#232838', stroke: '#596384', 'stroke-width': 6 }, kb);
       var ring = mk('circle', { r: 86, fill: 'none', stroke: '#3ecf8e', 'stroke-width': 10, 'stroke-dasharray': '0 999', transform: 'rotate(-90)' }, kb);
       lbl(kb, 0, 10, 'RESET', 'oc-small');
+      setStep(13, 'Press and HOLD the RESET button until it says 100%.', [kb]);
       var held = false, t0 = 0, done = false;
       kb.addEventListener('pointerdown', function (ev) {
         if (done || st.busy) return; ev.preventDefault(); F.audio(); held = true; t0 = performance.now();
@@ -1076,6 +1103,7 @@
             pct.setAttribute('style', 'font-size:84px;fill:#3ecf8e'); warn.textContent = 'Oil life reset ✓'; warn.setAttribute('style', 'fill:#3ecf8e;font-size:22px');
             good('Oil life: 100%.', 'Now the car will remind you at the right time for the next oil change. (Every car does this a little differently: the owner’s manual shows how.)');
             buttons([['Next: the old oil ➜', P.recycle, true]]);
+            btnStep(13, 'Tap Next: the old oil below the picture.');
             return false;
           }
         });
@@ -1087,7 +1115,7 @@
     /* ---------- 14: recycle ---------- */
     P.recycle = function () {
       scene('hood'); act.innerHTML = '';
-      setStep(14, 'The old oil is sealed in a jug, and the old filter is in a bag. Drag them where they belong.');
+
       var o = mk('g', {}, L.over);
       mk('rect', { width: 1600, height: 640, fill: '#bfe3f7' }, o);
       mk('rect', { y: 640, width: 1600, height: 360, fill: '#9aa0a6' }, o);
@@ -1119,6 +1147,8 @@
       var jt = lbl(jg, -22, 45, 'USED OIL', 'oc-small'); jt.setAttribute('style', 'font-size:18px');
       img(jg, 'filter-used', 60, -10, 78, 96);
       var J = item(jg, 760, 260);
+      setStep(14, 'Drag the old oil and filter where they belong.', [jg]);
+      say('', 'Last step.', 'The old oil is sealed in a jug, and the old filter is in a bag. Where do they go?');
       lbl(o, 800, 420, 'Drag the old oil and filter', 'oc-lbl');
       draggable(J, function (it) {
         var dT = dist(it.x, it.y, T), dD = dist(it.x, it.y, D), dR = dist(it.x, it.y, R);
@@ -1134,7 +1164,7 @@
           return false;
         }
         it.locked = true; it.to(R.x, R.y + 40, 0, 400, function () { it.g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: 'forwards' }); });
-        sfx.clip(); good('Recycled.', 'Used oil gets cleaned and re-refined into new oil. Most auto parts stores take used oil and filters for free.');
+        sfx.clip(); nextOn([]); good('Recycled.', 'Used oil gets cleaned and re-refined into new oil. Most auto parts stores take used oil and filters for free.');
         later(done, 1500);
         return true;
       });
@@ -1142,7 +1172,7 @@
 
     function done() {
       scene('hood'); manual(L.ui); act.innerHTML = '';
-      setStep(0, '🎉 Oil change done!');
+
       var pct = Math.max(0, 100 - st.mistakes * 8);
       ui.setBest('sim:oilchange', pct); if (!st.mistakes) ui.confetti();
       var recap = '<ol class="oc-recap">' + STEPS.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>';
@@ -1150,6 +1180,7 @@
         '<div class="rightans"><b>The order:</b>' + recap + '</div></div>' +
         ui.sayBtn('You changed the oil! Mistakes: ' + st.mistakes + '. The order: ' + STEPS.map(function (s, i) { return (i + 1) + '. ' + s + '.'; }).join(' '), 'Read');
       buttons([['Do it again', start, true]]);
+      btnStep(0, 'Read your results, or tap Do it again.');
     }
 
     function start() {

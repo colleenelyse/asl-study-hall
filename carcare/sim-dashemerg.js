@@ -145,6 +145,15 @@
     function txt(h) { var d = document.createElement('div'); d.innerHTML = String(h).replace(/<div/g, ' <div').replace(/<br>/g, '. '); return (d.textContent || '').replace(/\s+/g, ' ').trim(); }
     function say(html, kind, label) { fb.innerHTML = '<div class="msg ' + (kind || '') + '">' + html + '</div>' + ui.sayBtn(txt(html), label || 'Read'); }
     function step(m) { stepEl.innerHTML = '<b>' + ui.esc(m) + '</b> ' + ui.sayBtn(m); showStats(); }
+    /* glow the thing(s) to touch now; clears every other glow in this sim */
+    function nextOn(els) {
+      [].forEach.call(box.querySelectorAll('.cc-next'), function (e) { e.classList.remove('cc-next'); });
+      [].forEach.call(els || [], function (e) { if (e) e.classList.add('cc-next'); });
+    }
+    function nextStep() {
+      step(st.i + 1 < ROUND ? 'Tap Next: keep driving, below the picture.' : 'Tap See my results, below the picture.');
+      nextOn([document.getElementById('denext')]);
+    }
     function showStats() { stats.innerHTML = '<span>Light ' + Math.min(st.i + 1, ROUND) + ' of ' + ROUND + '</span><span>Mistakes: ' + st.mistakes + '</span>'; }
     function dash(k) { return CC.dash.filter(function (d) { return d[0] === k; })[0]; }
     function colorOf(d) { return COLOR[d[2]] || 'yellow'; }
@@ -352,7 +361,7 @@
       st.shiftT = 0; st.target = 55; st.tempT = 0.45; st.fuelT = ev.k === 'fuel' ? 0.06 : 0.7;
       if (ev.k === 'highbeam' || ev.k === 'headlight') st.dim.setAttribute('opacity', 0.35); /* dusk */
       svg.classList.remove('dashemerg-find');
-      step('You’re driving at 55 mph. Keep your eyes on the dashboard…');
+      step('Watch the dashboard. A light will come on soon…'); nextOn([]);
       act.innerHTML = ''; fb.innerHTML = '';
       later(function () { lightUp(ev); }, rnd(1800, 3200));
     }
@@ -367,7 +376,7 @@
         if (ev.plan === 'oil') knockSound(3, 420);
       }
       svg.classList.add('dashemerg-find');
-      step('Ding! A light just came on. Tap the light that is lit up.');
+      step('Ding! Tap the warning light that just lit up.'); nextOn([st.strip]);
     }
     function knockSound(n, gap) { for (var i = 0; i < n; i++) (function (i) { later(function () { F.tone(95, 0.07, 0.28, 'square'); F.noise(0.05, 0.2, 1500); }, i * gap); })(i); }
     function tapSlot(k) {
@@ -384,7 +393,7 @@
     }
     function ask(ev) {
       var plan = PLAN[ev.plan];
-      step('What do you do?');
+      step('What do you do? Pick an answer below the picture.');
       var opts = st.brakeStage ? BRAKE2 : plan.opts;
       var order = st.order && st.order.plan === ev.plan + (st.brakeStage || '') ? st.order.list : shuffle(opts.map(function (o, i) { return i; }));
       st.order = { plan: ev.plan + (st.brakeStage || ''), list: order };
@@ -392,6 +401,7 @@
       act.innerHTML = '<div style="width:100%">' + lightCard(ev, false) + ui.sayBtn('This light is ' + colorOf(dash(ev.k)) + (ev.flashing ? ' and flashing' : '') + '. ' + (ev.sym || '') + ' What do you do? ' + order.map(function (i, n) { return 'Choice ' + (n + 1) + ': ' + opts[i][0] + '.'; }).join(' '), 'Read the choices') +
         '<div class="dashemerg-opts">' + order.map(function (i) { return '<button class="dashemerg-opt" data-i="' + i + '"' + (st.wrong[st.order.plan + i] ? ' disabled' : '') + '>' + ui.esc(opts[i][0]) + '</button>'; }).join('') + '</div></div>';
       [].forEach.call(act.querySelectorAll('.dashemerg-opt'), function (b) { b.onclick = function () { choose(ev, opts[+b.dataset.i], +b.dataset.i); }; });
+      nextOn([].filter.call(act.querySelectorAll('.dashemerg-opt'), function (b) { return !b.disabled; }));
     }
     var BRAKE2 = [
       [P + ', and don’t drive until the brakes are checked', 'ok', 'The parking brake is off, so the red light means a brake problem: often low brake fluid from a leak. Without fluid the pedal can go to the floor. Pull over safely and get it towed or checked before you drive on.'],
@@ -401,7 +411,8 @@
     function choose(ev, o, idx) {
       var d = dash(ev.k), col = colorOf(d), rule = '<span class="dashemerg-rule" style="background:' + RULEBG[col] + '">' + col.toUpperCase() + '</span>' + ui.esc(RULE[col]);
       if (ev.flashing) rule += ' <b>Flashing check engine = stop driving.</b>';
-      act.innerHTML = '';
+      act.innerHTML = ''; nextOn([]);
+      if (o[1] !== 'meh') step('Watch what happens.');
       if (o[1] === 'brakechk') return parkingBrake(ev);
       if (o[1] === 'bad') {
         st.tries++; st.mistakes++; showStats(); st.wrong[st.order.plan + idx] = 1;
@@ -409,6 +420,7 @@
         return consequence(o[3], function () {
           say('<b>✗ ' + ui.esc(o[0]) + ' was the wrong move.</b> ' + ui.esc(o[2]) + '<div class="rightans">' + rule + '</div>', 'bad');
           act.innerHTML = '<button class="btn primary" id="detry">Try again</button>';
+          step('Read why, then tap Try again below the picture.'); nextOn([document.getElementById('detry')]);
           document.getElementById('detry').onclick = function () { undo(); ask(ev); };
         });
       }
@@ -419,6 +431,7 @@
         st.phase = 'anim';
         say('<b>OK, but not the best move.</b> ' + ui.esc(o[2]) + '<div class="rightans">' + rule + '</div>', '');
         act.innerHTML = '<button class="btn" id="detry">Pick the best answer</button>';
+        step('Read why, then tap Pick the best answer.'); nextOn([document.getElementById('detry')]);
         st.log.pop(); if (!st.tries) st.firstTry--; st.tries++; st.wrong[st.order.plan + idx] = 1;
         document.getElementById('detry').onclick = function () { ask(ev); };
         return;
@@ -428,6 +441,7 @@
         say('<b>✓ Right.</b> ' + lightCard(ev, true).replace('class="dashemerg-q"', 'class="dashemerg-q" style="margin:6px 0"') + ui.esc(o[2]) + '<div class="rightans">' + rule + '</div>', 'good');
         act.innerHTML = '<button class="btn primary" id="denext">' + (st.i + 1 < ROUND ? 'Next: keep driving 🚗' : 'See my results') + '</button>';
         document.getElementById('denext').onclick = function () { st.i++; st.brakeStage = null; st.order = null; if (st.i >= ROUND) return done(); drive(); };
+        nextStep();
       });
     }
     function parkingBrake(ev) {
@@ -447,6 +461,7 @@
             '<div class="rightans"><span class="dashemerg-rule" style="background:' + RULEBG.red + '">RED</span>' + ui.esc(RULE.red) + ' If the brake light stays on with the parking brake off, pull over: it can mean low brake fluid.</div>', 'good');
           act.innerHTML = '<button class="btn primary" id="denext">' + (st.i + 1 < ROUND ? 'Next: keep driving 🚗' : 'See my results') + '</button>';
           document.getElementById('denext').onclick = function () { st.i++; st.brakeStage = null; st.order = null; if (st.i >= ROUND) return done(); drive(); };
+          nextStep();
         }, 1300);
         return;
       }
@@ -466,7 +481,7 @@
     function pullOver(cb, auto) {
       if (auto) return easeOver(cb);
       st.phase = 'haz'; st.hazCb = cb; st.haz.classList.add('dashemerg-hazwait');
-      step('Good choice. First tap the HAZARD button (red triangle) so other drivers know you’re stopping.');
+      step('Good choice. Tap the HAZARD button (red triangle) on the dashboard.'); nextOn([st.haz]);
       bubble('Find the hazard button on the dashboard.');
     }
     function hazard() {
@@ -474,7 +489,7 @@
       if (st.phase === 'haz') {
         st.haz.classList.remove('dashemerg-hazwait'); st.hazOn = true; sfx.click();
         var cb = st.hazCb; st.hazCb = null; st.phase = 'anim';
-        step('Hazards on. Easing onto the shoulder…');
+        step('Hazards on. Easing onto the shoulder…'); nextOn([]);
         return easeOver(cb);
       }
       if (st.hazOn) { st.hazOn = false; signal(false); sfx.click(); return; }
@@ -567,7 +582,7 @@
 
     function done() {
       clearTimers(); st.phase = 'done'; st.target = 0; bubble('Trip over. Parked.'); allOff();
-      step('Done! Here’s how you handled the dashboard.');
+      step('Read your results, or tap Do it again.');
       var pct = Math.round(st.firstTry / ROUND * 100);
       ui.setBest('sim:dashemerg', pct); if (!st.mistakes && pct === 100) ui.confetti();
       var rows = st.events.map(function (ev) {
@@ -580,6 +595,7 @@
         '<table class="dashemerg-tbl">' + rows + '</table>', st.mistakes ? '' : 'good', 'Read');
       act.innerHTML = '<button class="btn primary" id="deagain">Do it again</button>';
       document.getElementById('deagain').onclick = reset;
+      nextOn([document.getElementById('deagain')]);
     }
     reset();
   };

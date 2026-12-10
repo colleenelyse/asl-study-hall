@@ -146,10 +146,18 @@
 
     /* ---------- page helpers ---------- */
     function say(html, text, kind) { fb.innerHTML = '<div class="msg ' + (kind || '') + '">' + html + '</div>' + ui.sayBtn(text || plain(html), 'Read'); }
-    function step(msg) { stepEl.innerHTML = '<b>' + ui.esc(msg) + '</b> ' + ui.sayBtn(msg); }
+    /* the YOUR TURN bar + the glow on what to touch now (teacher rule: always obvious; every choice glows together) */
+    function step(msg, els) { if (stepEl.getAttribute('data-m') !== msg) { stepEl.setAttribute('data-m', msg); stepEl.innerHTML = '<b>' + ui.esc(msg) + '</b> ' + ui.sayBtn(msg); } if (els !== undefined) nextOn(els); }
+    function nextOn(els) {
+      els = (els || []).filter(function (e) { return !!e; });
+      [].forEach.call(box.querySelectorAll('.cc-next'), function (e) { if (els.indexOf(e) < 0) e.classList.remove('cc-next'); });
+      els.forEach(function (e) { e.classList.add('cc-next'); });
+    }
+    function byId(id) { return document.getElementById(id); }
+    function choiceBtns() { return [].slice.call(act.querySelectorAll('.choice:not(:disabled)')); }
     function showStats() { stats.innerHTML = '<span>' + ui.esc(st.where) + '</span><span>Mistakes: ' + st.mistakes + '</span>'; }
     function miss() { st.mistakes++; showStats(); }
-    function button(html, cls, fn) { act.innerHTML = '<button class="btn ' + (cls || '') + '" id="bdnext">' + html + '</button>'; document.getElementById('bdnext').onclick = fn; }
+    function button(html, cls, fn) { act.innerHTML = '<button class="btn ' + (cls || '') + '" id="bdnext">' + html + '</button>'; document.getElementById('bdnext').onclick = fn; nextOn([byId('bdnext')]); }
     function toSvg(ev) { var p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
     function txt(parent, x, y, s, cls, anchor) { var t = mk('text', { x: x, y: y, class: cls, 'text-anchor': anchor || 'middle' }, parent); t.textContent = s; return t; }
     function shake() { wrap.classList.remove('shake'); void wrap.offsetWidth; wrap.classList.add('shake'); }
@@ -363,7 +371,7 @@
       orderEl.innerHTML = '<div class="bd-order">📋 <b>Work order, car ' + (st.ci + 1) + '.</b> The customer says: “' + ui.esc(c.complaint) + '”' + ui.sayBtn('Work order. The customer says: ' + c.complaint, 'Read') + '</div>';
       S = drawDrive({ color: c.color }); setSpeed(0); setPedal(0);
       fb.innerHTML = '';
-      step('Car ' + (st.ci + 1) + ': read the work order, then take the car for a test drive.');
+      step('Read the work order. Then tap Start the test drive below.');
       button('🚗 Start the test drive', 'primary', function () { testDrive(c); });
     }
     function testDrive(c) {
@@ -371,7 +379,7 @@
       S = drawDrive({ color: c.color }); setSpeed(0); setPedal(0);
       setCtl('test');
       D = { mode: 'test', live: true, c: c, v: 0, s: 0, x: 700, yaw: 0, pedal: 0, phase: 'cruise', braked: false, pph: 0, sp: 0 };
-      step('Driving at 35 mph…');
+      step('Driving at 35 mph… get ready to brake.', []);
       snd.road = noiseLoop('lowpass', 380);
       if (c.id === 'squeal' || c.id === 'uneven') snd.sq = oscLoop('sine', 3300, 90, 7);
       if (c.id === 'grind') { snd.gr = noiseLoop('bandpass', 190, 0.9); snd.gr2 = oscLoop('sawtooth', 52); }
@@ -381,7 +389,7 @@
       var c = D.c, braking = false, decel = 0, sx = 0, sym = '';
       if (D.phase === 'cruise') {
         D.v = Math.min(480, D.v + 520 * dt);
-        if (D.v >= 480) { D.phase = 'ready'; step('Now press and HOLD the brake pedal until the car stops. Listen and feel.'); }
+        if (D.v >= 480) { D.phase = 'ready'; step('Press and HOLD the brake pedal until the car stops.', [S.pn.pad, byId('bdb')]); }
       } else {
         braking = IN.brake && D.v > 0;
         if (braking) { D.braked = true; decel = c.id === 'soft' ? 115 : 290; } else decel = 30;
@@ -418,7 +426,7 @@
       var c = D.c; D.live = false; halt(); setCtl(null); setPedal(0); brakeLights(S.car, false);
       S.symT.setAttribute('opacity', 0);
       if (!D.braked) {
-        step('Use the brakes to find a brake problem.');
+        step('You never braked. Tap Drive it again below.');
         say('<b>The car rolled to a stop by itself.</b> To find a brake problem, you have to brake. Drive it again and HOLD the brake pedal.', null, 'bad');
         return button('🔁 Drive it again', 'primary', function () { testDrive(c); });
       }
@@ -431,13 +439,14 @@
       diagnose(c);
     }
     function diagnose(c) {
-      step('What is wrong with this car? Pick the cause.');
+
       var pool = ['squeal', 'grind', 'pulse', 'pull', 'soft', 'uneven'].filter(function (k) { return k !== c.id && c.excl.indexOf(k) < 0; });
       var opts = shuffle(pool).slice(0, 3); if (c.id === 'pulse') opts[2] = 'abs';
       opts.push(c.id); opts = shuffle(opts);
       act.innerHTML = '<p class="bd-q"><b>What is causing ' + ui.esc(c.feel) + '?</b></p><div class="choices">' + opts.map(function (k) { return '<button class="choice" data-k="' + k + '">🔎 ' + ui.esc(CAUSES[k].label) + '</button>'; }).join('') + '</div>' +
         '<div class="actions"><button class="btn" id="bdagain">🔁 Drive it again</button></div>';
       document.getElementById('bdagain').onclick = function () { testDrive(c); };
+      step('What is causing ' + c.feel + '? Pick below the picture.', choiceBtns());
       [].forEach.call(act.querySelectorAll('.choice'), function (b) {
         b.onclick = function () {
           var k = b.dataset.k;
@@ -451,6 +460,7 @@
           var a = document.getElementById('bdagain'); if (a && a.parentNode) a.parentNode.remove();
           var d = document.createElement('div'); d.className = 'actions'; d.innerHTML = '<button class="btn primary">🔧 Take it into the shop and fix it</button>';
           act.appendChild(d); d.firstChild.onclick = function () { shop(c); };
+          step('Tap Take it into the shop below.', [d.firstChild]);
         };
       });
     }
@@ -469,7 +479,7 @@
       halt(); D = null; setCtl(null); fb.innerHTML = ''; act.innerHTML = '';
       svg.innerHTML = '';
       var defs = mk('defs', {}, svg); defs.innerHTML = FIRE + '<radialGradient id="bdrot"><stop offset=".3" stop-color="#c4c8cf"/><stop offset="1" stop-color="#9599a2"/></radialGradient>';
-      var F = { c: c, done: {}, sel: null, items: {} }, i;
+      var F = { c: c, done: {}, sel: null, items: {} }, i; st.F = F;
       mk('rect', { x: 0, y: 0, width: 1100, height: 900, fill: '#d3d8e1' }, svg);
       mk('rect', { x: 0, y: 770, width: 1100, height: 130, fill: '#a9afba' }, svg);
       /* tech notes */
@@ -528,9 +538,13 @@
       txt(svg, 1350, 40, 'Parts shelf', 'bd-pl');
       SHELF.forEach(function (k, idx) { F.items[k] = makeItem(F, k, idx); });
       st.where = 'Car ' + (st.ci + 1) + ': repair'; showStats();
-      var msg = c.order ? 'Fix it in the right order: drag parts and tools from the shelf onto the brake or the reservoir.' : 'Fix it: drag the right part or tool from the shelf onto the brake.';
-      step(msg);
+      shopBar(F);
       say('<b>Repair:</b> ' + ui.esc(c.notes.join(' ')) + (c.fix.length > 1 ? ' This one needs ' + c.fix.length + ' things.' : ''), null, '');
+    }
+    function shopBar(F) {
+      if (F.sel) return step('Now tap where it goes: the brake or the fluid reservoir.', [F.rings.brake, F.rings.res]);
+      step(F.c.order ? 'Drag the right parts, in order, onto the brake or reservoir.' : 'Drag the right part from the shelf onto the brake.',
+        Object.keys(F.items).filter(function (k) { return !F.items[k].used; }).map(function (k) { return F.items[k].g; }));
     }
     function makeItem(F, k, idx) {
       var col = idx % 2, row = Math.floor(idx / 2), it = { k: k, hx: 1112 + col * 244, hy: 58 + row * 208 };
@@ -572,12 +586,13 @@
       [['brake', 600, 470], ['res', 910, 245]].forEach(function (t) { var d = Math.hypot(t[1] - cx, t[2] - cy); if (d < bd) { bd = d; best = t[0]; } });
       return best;
     }
-    function unpick(F) { if (F.sel) F.sel.g.classList.remove('sel'); F.sel = null; svg.classList.remove('picking'); }
+    function unpick(F) { if (F.sel) F.sel.g.classList.remove('sel'); F.sel = null; svg.classList.remove('picking'); shopBar(F); }
     function pick(F, it) {
       if (it.used) return;
       if (F.sel === it) return unpick(F);
       unpick(F); F.sel = it; it.g.classList.add('sel'); svg.classList.add('picking');
       fb.innerHTML = '<div class="msg">' + ui.esc(ITEMS[it.k].label) + ' picked up. Now tap where it goes: the brake or the fluid reservoir.</div>';
+      shopBar(F);
     }
     function dropItem(F, it, tk) {
       var c = F.c, k = it.k, need = c.fix.indexOf(k) >= 0;
@@ -605,10 +620,10 @@
           return say('<b>✗ Wrong order.</b> ' + hint + '<div class="rightans">The order: new hose, then fill the fluid, then bleed out the air.</div>', null, 'bad');
         }
       }
-      F.done[k] = 1; it.used = true; it.g.classList.add('used'); home(it); FX.sfx.clip();
+      F.done[k] = 1; it.used = true; it.g.classList.add('used'); home(it); FX.sfx.clip(); shopBar(F);
       applyFix(F, k);
       var left = c.fix.filter(function (x) { return !F.done[x]; });
-      if (!left.length) { F.busy = true; return setTimeout(function () { if (alive()) caseDone(F); }, 900); }
+      if (!left.length) { F.busy = true; step('Fixed it! Watch…', []); return setTimeout(function () { if (alive()) caseDone(F); }, 900); }
       var nice = { pads: 'New pads in.', rotor: 'New rotor on: smooth and even.', caliper: 'New caliper on.', hose: 'Leak fixed: new hose on.', fluid: 'Fluid filled to MAX.', bleed: 'Air bled out.', grease: 'Slide pins cleaned and greased: the caliper slides again.' }[k];
       say('<b>✓ ' + ui.esc(nice) + '</b> Keep going: ' + left.length + ' more.', null, 'good');
     }
@@ -644,7 +659,7 @@
       var c = F.c;
       st.log.push({ c: c, first: st.cur.first, fixMiss: st.cur.fixMiss });
       if (F.drip) clearInterval(F.drip);
-      step('Fixed! ' + (st.ci + 1 < st.cases.length ? 'On to the next customer.' : 'Next: emergency stops with ABS.'));
+      step('Fixed! ' + (st.ci + 1 < st.cases.length ? 'Tap Next customer below.' : 'Tap Next: ABS on a wet road below.'));
       say('<b>✓ Fixed!</b> ' + ui.esc(c.fixed) + '<div class="rightans"><b>' + ui.esc(c.short) + '</b> = ' + ui.esc(c.label) + '. Fix: ' + ui.esc(c.fixText) + '.</div>', null, 'good');
       st.ci++;
       if (st.ci < st.cases.length) button('🚗 Next customer', 'primary', startCase);
@@ -657,7 +672,7 @@
       halt(); D = null; setCtl(null); orderEl.innerHTML = '';
       st.where = 'ABS on a wet road'; showStats();
       S = drawDrive({ color: '#2f6fd6', wet: true, obstacle: OBS, badge: 'Run 1: NO ABS', steer: true }); setSpeed(480); setPedal(0);
-      step('Emergency stop on a wet road. First WITHOUT ABS, then WITH ABS.');
+      step('Read the plan below the picture. Then tap Run 1.');
       say('<b>Rain, 35 mph, and a car is stalled in your lane.</b> Your job: press the brake HARD, hold it, and steer LEFT around the stalled car. (It runs in slow motion so you can see what happens.)' +
         '<div class="rightans"><b>Controls:</b> hold the brake pedal (with a mouse, click it once to hold it down and again to let go). Drag the steering wheel or use the ◀ ▶ buttons. Keyboard: ↓ or Space = brake, ← → = steer.</div>', null, '');
       button('▶ Run 1: car WITHOUT ABS', 'primary', function () { absRun(false); });
@@ -668,7 +683,7 @@
       setSpeed(480); setPedal(0);
       setCtl('abs');
       D = { mode: 'abs', abs: withAbs, live: true, v: 480, s: 0, x: 700, yaw: 0, steer: 0, phase: 'count', cnt: 2.4, pressed: false, released: false, steered: false, ab: 0, pon: false, side: false };
-      step(withAbs ? 'Run 2, WITH ABS: when it says GO, brake hard, hold it, and steer left.' : 'Run 1, NO ABS: when it says GO, brake hard, hold it, and steer left.');
+      step((withAbs ? 'Run 2, WITH ABS' : 'Run 1, NO ABS') + ': at GO, hold the brake and steer left.', [S.pn.pad, S.pn.wheelG, byId('bdb'), byId('bdl'), byId('bdr')]);
       snd.road = noiseLoop('lowpass', 420);
       if (!withAbs) snd.skid = noiseLoop('bandpass', 1500, 2.5);
       S.pn.abs.on(withAbs); S.pn.brk.on(true);
@@ -729,7 +744,7 @@
     function absEnd(crashed) {
       setCtl(null);
       if (!D.abs) {
-        if (!D.pressed) { miss(); step('Try run 1 again: brake and steer.'); say('<b>✗ You never pressed the brake.</b> In an emergency, brake hard right away AND steer.' + (crashed ? '' : ' (Steering alone got you around this time, but you were still going 35 mph.)') + '<div class="rightans">Hold the brake pedal as soon as it says GO, then steer left.</div>', null, 'bad'); return button('🔁 Run 1 again', 'primary', function () { absRun(false); }); }
+        if (!D.pressed) { miss(); step('Try again: tap Run 1 again below.'); say('<b>✗ You never pressed the brake.</b> In an emergency, brake hard right away AND steer.' + (crashed ? '' : ' (Steering alone got you around this time, but you were still going 35 mph.)') + '<div class="rightans">Hold the brake pedal as soon as it says GO, then steer left.</div>', null, 'bad'); return button('🔁 Run 1 again', 'primary', function () { absRun(false); }); }
         if (crashed && !D.released) {
           st.abs1 = 'locked';
           say('<b>💥 That’s what happens without ABS.</b> You pressed hard, and all four wheels <b>locked</b> and slid on the wet road (see the skid marks). A sliding tire can’t steer: you turned the wheel, but the car went straight.' +
@@ -744,7 +759,7 @@
           say('<b>You stopped in time, barely.</b> Look at the skid marks: the wheels locked, and the car slid straight the whole way.' +
             '<div class="rightans">Now try the same stop WITH ABS: brake hard, hold it, and steer left.</div>', null, 'good');
         }
-        step('Run 1 is done. Now the same stop WITH ABS.');
+        step('Run 1 done. Tap Run 2: car WITH ABS below.');
         return button('▶ Run 2: car WITH ABS', 'primary', function () { absRun(true); });
       }
       if (crashed || !D.pressed) {
@@ -753,7 +768,7 @@
           !D.steered ? 'ABS kept the wheels turning so you COULD steer, but you didn’t steer. ABS doesn’t steer for you, and it doesn’t always stop you shorter.' :
           D.released ? 'You let off the brake. With ABS, keep pressing hard the whole time and steer.' :
           'You steered too late or too little. Steer left early, while you keep holding the brake.';
-        step('Try run 2 again.');
+        step('Try again: tap Run 2 again below.');
         say('<b>✗ ' + (crashed ? 'Crunch!' : 'Not quite.') + '</b> ' + ui.esc(why) + '<div class="rightans">Brake hard, hold it, and steer left around the stalled car.</div>', null, 'bad');
         return button('🔁 Run 2 again', 'primary', function () { absRun(true); });
       }
@@ -766,7 +781,7 @@
           '<div class="rightans">In an ABS stop: press hard, hold it, and steer. Don’t pump the brakes.</div>', null, 'good');
       }
       st.abs = D.released ? 'pumped' : 'clean';
-      step('ABS stop done. Two quick questions.');
+      step('ABS stop done! Tap Next below.');
       button('Next: two quick questions ▶', 'primary', function () {
         quiz('In a hard stop, your brake pedal suddenly buzzes and pulses under your foot. What should you do?', [
           ['Keep pressing hard and steer where you want to go', true, 'That is the ABS working. Press hard, hold it, and steer.'],
@@ -785,9 +800,9 @@
     }
     function quiz(q, opts, next) {
       halt(); setCtl(null); fb.innerHTML = '';
-      step(q);
       var order = shuffle(opts), right = opts[0];
       act.innerHTML = '<p class="bd-q"><b>' + ui.esc(q) + '</b> ' + ui.sayBtn(q) + '</p><div class="choices">' + order.map(function (o, i) { return '<button class="choice" data-i="' + i + '">💬 ' + ui.esc(o[0]) + '</button>'; }).join('') + '</div>';
+      step(q + ' Pick below the picture.', choiceBtns());
       [].forEach.call(act.querySelectorAll('.choice'), function (b) {
         b.onclick = function () {
           var o = order[+b.dataset.i];
@@ -796,6 +811,7 @@
           else { miss(); b.classList.add('wrong'); say('<b>✗ Not quite.</b> ' + ui.esc(o[2]) + '<div class="rightans">The answer: <b>' + ui.esc(right[0]) + '</b>. ' + ui.esc(right[2]) + '</div>', null, 'bad'); }
           var d = document.createElement('div'); d.className = 'actions'; d.innerHTML = '<button class="btn primary">Next ▶</button>';
           act.appendChild(d); d.firstChild.onclick = next;
+          step('Tap Next below.', [d.firstChild]);
         };
       });
     }
@@ -863,7 +879,7 @@
       halt(); D = null; P = null; setCtl(null); fb.innerHTML = '';
       st.where = 'Parking brake'; showStats();
       S = drawPark(); placeLever(0); placeCar(140, 0);
-      step('Last one: the parking brake (emergency brake).');
+      step('Read the message below. Then tap Drive down the hill.');
       say('<b>You are driving slowly down a hill.</b> Watch the yellow brake fluid line under the car. When something goes wrong, use what you know about the two kinds of brakes.', null, '');
       button('▶ Drive down the hill', 'primary', parkRun);
     }
@@ -881,7 +897,7 @@
       S = drawPark(); setCtl(null);
       P = { live: true, x: 140, v: 50, t: 0, lever: 0, burst: false, pedalTried: false, still: 0, dripT: 0, pudT: 0, pedal: 0, notch: 0, said: false };
       placeLever(0); placeCar(P.x, 0);
-      step('Driving slowly down the hill…');
+      step('Driving slowly down the hill…', []);
       var dragging = false;
       S.leverHit.addEventListener('pointerdown', function (ev) { if (!P || !P.live) return; ev.preventDefault(); FX.audio(); dragging = true; try { S.leverHit.setPointerCapture(ev.pointerId); } catch (e) {} });
       S.leverHit.addEventListener('pointermove', function (ev) {
@@ -900,7 +916,7 @@
         mk('path', { d: 'M -30 -66 L -24 -58 L -32 -54 L -22 -48', fill: 'none', stroke: '#ff3b30', 'stroke-width': 4 }, S.burst);
         popText(S.fx, 550, 300, 'POP!');
         setTimeout(function () { if (S && S.fx) [].forEach.call(S.fx.querySelectorAll('.bd-big'), function (t) { t.remove(); }); }, 1200);
-        step('A brake line just burst! Quick: press and hold the brake pedal.');
+        step('A brake line burst! Quick: press and hold the brake pedal.', [S.pad]);
         say('<b>Pop! A brake line just burst.</b> Brake fluid is pouring out. The car is rolling faster down the hill.', null, 'bad');
       }
       var acc = 9 - P.lever * 80;
@@ -909,11 +925,11 @@
       P.x += P.v * dt;
       if (IN.brake && P.burst && !P.pedalTried) {
         P.pedalTried = true;
-        step('The pedal does nothing! Drag the parking brake lever UP.');
+        step('The pedal does nothing! Drag the parking brake lever UP.', [S.lever]);
         say('<b>The pedal went all the way to the floor.</b> No brake fluid means no hydraulic pressure, so the pedal brakes can’t work.' +
           '<div class="rightans">The parking brake doesn’t use fluid. Drag the lever up.</div>', null, 'bad');
       }
-      if (P.lever > 0.05 && !P.said) { P.said = true; step('Keep pulling the lever up until the car stops.'); }
+      if (P.lever > 0.05 && !P.said) { P.said = true; step('Keep pulling the lever up until the car stops.', [S.lever]); }
       var ptarget = IN.brake ? (P.burst ? 1 : 0.4) : 0;
       P.pedal += (ptarget - P.pedal) * Math.min(1, dt * (P.burst ? 6 : 12));
       S.pad.setAttribute('transform', 'translate(0,' + (P.pedal * 105).toFixed(1) + ')'); S.arm.setAttribute('y2', (205 + P.pedal * 105).toFixed(1));
@@ -941,7 +957,7 @@
       popText(S.fx, 760, 360, 'CRUNCH!');
       setTimeout(function () {
         if (!alive()) return;
-        step('Try again: use the parking brake.');
+        step('Read what happened, then tap Try again.');
         say('<b>💥 Crunch!</b> The car rolled into the trash cans. With the brake line burst, the pedal brakes have no fluid pressure, so they can’t stop the car.' +
           '<div class="rightans">Pull the parking brake: drag the lever all the way up. It uses a cable, not fluid.</div>', null, 'bad');
         button('🔁 Try again', 'primary', parkRun);
@@ -950,7 +966,7 @@
     function parkDone() {
       P.live = false; halt(); IN.brake = false;
       st.park = 'done';
-      step('Stopped with the parking brake.');
+      step('Stopped! Tap Next below.');
       say('<b>✓ Stopped!</b> The parking brake is <b>mechanical</b>: the lever pulls a steel cable (yellow now) that squeezes the rear brakes. It needs no brake fluid, so it still works when the hydraulics fail.' +
         '<div class="rightans">After a brake line bursts, don’t drive the car. Get it towed and fixed.</div>', null, 'good');
       button('Next: one quick question ▶', 'primary', function () {
@@ -977,7 +993,7 @@
       txt(svg, 800, 540, st.cases.length + ' cars diagnosed and fixed', 'bd-lbl').style.font = '800 36px system-ui,sans-serif';
       txt(svg, 800, 600, 'Mistakes: ' + st.mistakes, 'bd-lbl').style.font = '800 36px system-ui,sans-serif';
       txt(svg, 800, 680, st.mistakes ? 'Do it again for a clean run!' : 'A clean run. Nice work!', 'bd-lbl').style.font = '800 30px system-ui,sans-serif';
-      step('All done! Here is your report.');
+      step('Read your results, or tap Do it again.');
       var rows = st.log.map(function (l) {
         return '<li><b>' + ui.esc(l.c.short) + '</b> → ' + ui.esc(l.c.label) + '. Fix: ' + ui.esc(l.c.fixText) + '.' + (l.first ? '' : ' <i>(missed the cause)</i>') + (l.fixMiss ? ' <i>(' + l.fixMiss + ' repair mistake' + (l.fixMiss > 1 ? 's' : '') + ')</i>' : '') + '</li>';
       }).join('');

@@ -13,9 +13,9 @@
     if (document.getElementById('brakeheat-css')) return;
     var s = document.createElement('style'); s.id = 'brakeheat-css';
     s.textContent =
-      '.brakeheat-lbl{font:800 26px system-ui,sans-serif;fill:#eef0fa}.brakeheat-sm{font:700 20px system-ui,sans-serif;fill:#c9d0e6}' +
+      '.brakeheat-lbl{font:800 26px system-ui,sans-serif;fill:#eef0fa}.brakeheat-sm{font:700 23px system-ui,sans-serif;fill:#c9d0e6}' +
       '.brakeheat-dk{font:700 20px system-ui,sans-serif;fill:#2a2f45}.brakeheat-num{font:800 54px ui-monospace,Menlo,monospace;fill:#e8f6ff}' +
-      '.brakeheat-flag{font:800 19px system-ui,sans-serif}.brakeheat-big{font:900 84px system-ui,sans-serif;fill:#ffe14d;stroke:#7a1400;stroke-width:9px;paint-order:stroke}' +
+      '.brakeheat-flag{font:800 21px system-ui,sans-serif}.brakeheat-big{font:900 84px system-ui,sans-serif;fill:#ffe14d;stroke:#7a1400;stroke-width:9px;paint-order:stroke}' +
       '.brakeheat-pedal{cursor:pointer}.brakeheat-pedal.wait .brakeheat-pad{animation:brakeheatpulse 1s ease-in-out infinite}@keyframes brakeheatpulse{50%{stroke-opacity:1}}' +
       '.brakeheat-ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:10px 0;padding:10px 12px;background:var(--card2);border:1px solid var(--line);border-radius:12px}' +
       '.brakeheat-ctl label{display:flex;align-items:center;gap:8px;font-weight:700}.brakeheat-ctl input[type=range]{width:180px;accent-color:#f5c537}' +
@@ -74,6 +74,21 @@
     function txt(h) { var d = document.createElement('div'); d.innerHTML = String(h).replace(/<div/g, ' <div').replace(/<br>/g, '. '); return (d.textContent || '').replace(/½/g, 'one half').replace(/²/g, ' squared').replace(/1¾/g, 'one and three quarter').replace(/\s+/g, ' ').trim(); }
     function say(html, kind) { fb.innerHTML = '<div class="msg ' + (kind || '') + '">' + html + '</div>' + ui.sayBtn(txt(html), 'Read'); }
     function step(m) { stepEl.innerHTML = '<b>' + ui.esc(m) + '</b> ' + ui.sayBtn(m); showStats(); }
+    /* glow only what to touch now */
+    function nextOn(els) {
+      [].forEach.call(box.querySelectorAll('.cc-next'), function (e) { e.classList.remove('cc-next'); });
+      (els || []).forEach(function (e) { if (e) e.classList.add('cc-next'); });
+    }
+    function choicesOn() { nextOn([].slice.call(card.querySelectorAll('.brakeheat-ch button'))); }
+    /* set-up step: one control at a time, then Drive */
+    function setupStep() {
+      if (st.phase !== 'ready') return;
+      var w = want(), pre = 'Run ' + (st.r + 1) + ' of ' + exp().runs.length + ': ';
+      if (set.speed !== w.speed) { step(pre + 'drag Speed to ' + w.speed + ' mph, below the picture.'); return nextOn([document.getElementById('bhspd')]); }
+      if (set.load !== w.load) { step(pre + 'tap ' + (w.load === 'loaded' ? 'Loaded' : 'Empty') + ', below the picture.'); return nextOn([ctl.querySelector('[data-k="load"] [data-v="' + w.load + '"]')]); }
+      if (set.road !== w.road) { step(pre + 'tap ' + (w.road === 'wet' ? 'Wet' : 'Dry') + ', below the picture.'); return nextOn([ctl.querySelector('[data-k="road"] [data-v="' + w.road + '"]')]); }
+      step(pre + 'tap ▶ Drive, below the picture.'); nextOn([document.getElementById('bhgo')]);
+    }
     function showStats() { stats.innerHTML = '<span>Experiment ' + Math.min(st.e + 1, EXP.length) + ' of ' + EXP.length + '</span><span>Mistakes: ' + st.mistakes + '</span>'; }
     function later(fn, ms) { var my = gen; setTimeout(function () { if (alive() && my === gen) fn(); }, ms); }
     function theory(r) { return r.speed * r.speed / (30 * MU[r.road] * (r.load === 'loaded' ? LOADGRIP : 1)); }
@@ -85,11 +100,11 @@
         '<span><b>Road</b> <span class="brakeheat-seg" data-k="road"><button data-v="dry">Dry</button><button data-v="wet">Wet</button></span></span>' +
         '<button class="btn primary" id="bhgo">▶ Drive</button>';
       var r = document.getElementById('bhspd');
-      r.oninput = function () { set.speed = +r.value; document.getElementById('bhspdv').textContent = set.speed + ' mph'; };
+      r.oninput = function () { set.speed = +r.value; document.getElementById('bhspdv').textContent = set.speed + ' mph'; setupStep(); };
       [].forEach.call(ctl.querySelectorAll('.brakeheat-seg'), function (sg) {
         [].forEach.call(sg.querySelectorAll('button'), function (b) {
           b.classList.toggle('on', set[sg.dataset.k] === b.dataset.v);
-          b.onclick = function () { if (st.phase === 'cruise' || st.phase === 'brake') return; set[sg.dataset.k] = b.dataset.v; drawCtl(); scenery(set); };
+          b.onclick = function () { if (st.phase === 'cruise' || st.phase === 'brake') return; set[sg.dataset.k] = b.dataset.v; drawCtl(); scenery(set); setupStep(); };
         });
       });
       document.getElementById('bhgo').onclick = go;
@@ -194,7 +209,7 @@
       mk('rect', { x: 760, y: 840, width: 420, height: 40, rx: 10, fill: '#22264a', stroke: '#3a3f7a', 'stroke-width': 3 }, g);
       st.heatBar = mk('rect', { x: 764, y: 844, width: 0, height: 32, rx: 8, fill: '#ff8a1c' }, g);
       mk('line', { x1: 760 + 420 * 600 / 1400, y1: 834, x2: 760 + 420 * 600 / 1400, y2: 886, stroke: '#ffcf33', 'stroke-width': 3, 'stroke-dasharray': '6 4' }, g);
-      var fl = mk('text', { x: 760 + 420 * 600 / 1400 + 6, y: 910, class: 'brakeheat-sm', style: 'font-size:16px' }, g); fl.textContent = 'fade starts';
+      var fl = mk('text', { x: 760 + 420 * 600 / 1400 + 6, y: 910, class: 'brakeheat-sm', style: 'font-size:20px' }, g); fl.textContent = 'fade starts';
       st.note = mk('text', { x: 40, y: 960, class: 'brakeheat-sm' }, g);
       /* the pedal */
       st.pedal = mk('g', { class: 'brakeheat-pedal', tabindex: 0, role: 'button', 'aria-label': 'Brake pedal: press and hold' }, svg);
@@ -296,7 +311,7 @@
         if (set.speed !== w.speed) miss.push('drag the Speed slider to ' + w.speed + ' mph');
         if (set.load !== w.load) miss.push('tap ' + (w.load === 'loaded' ? 'Loaded' : 'Empty'));
         if (set.road !== w.road) miss.push('tap ' + (w.road === 'wet' ? 'Wet' : 'Dry'));
-        return say('Set up the test first: ' + miss.join(', ') + '. A fair test changes only one thing at a time.', 'bad');
+        setupStep(); return say('Set up the test first: ' + miss.join(', ') + '. A fair test changes only one thing at a time.', 'bad');
       }
       F.audio(); fb.innerHTML = '';
       st.run = { speed: w.speed, load: w.load, road: w.road, hot: w.hot };
@@ -305,16 +320,17 @@
       st.v = w.speed; st.dist = 0; st.braking = false; st.phase = 'cruise';
       st.pedal.classList.add('wait');
       F.tone(70, 0.8, 0.08, 'sawtooth');
-      step('Driving at ' + w.speed + ' mph. Press and HOLD the BRAKE pedal until the car stops.');
+      step('Press and HOLD the BRAKE pedal until the car stops.'); nextOn([st.pedal]);
+      st.pedal.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
     function press(on) {
       if (on) {
-        if (st.phase === 'cruise') { st.phase = 'brake'; st.braking = true; st.pedal.classList.remove('wait'); squeal(); return; }
-        if (st.phase === 'coast') { st.phase = 'brake'; st.braking = true; fb.innerHTML = ''; return; }
+        if (st.phase === 'cruise') { st.phase = 'brake'; st.braking = true; st.pedal.classList.remove('wait'); squeal(); step('Keep HOLDING the brake until the car stops.'); return; }
+        if (st.phase === 'coast') { st.phase = 'brake'; st.braking = true; fb.innerHTML = ''; step('Keep HOLDING the brake until the car stops.'); return; }
         if (st.phase === 'ready' || st.phase === 'idle') return say('The car is parked. Set the controls, press ▶ Drive, then use the brake.', '');
         return;
       }
-      if (st.braking && st.phase === 'brake') { st.braking = false; st.phase = 'coast'; say('Keep HOLDING the brake until the car stops! (Press it again.)', 'bad'); }
+      if (st.braking && st.phase === 'brake') { st.braking = false; st.phase = 'coast'; step('Press and HOLD the BRAKE pedal again!'); say('Keep HOLDING the brake until the car stops! (Press it again.)', 'bad'); }
     }
     function squeal() { if (st.run && st.run.speed >= 40) F.noise(0.5, 0.06, 3000); }
     function stopped() {
@@ -330,7 +346,7 @@
       st.phase = 'ready';
       var w = want();
       say('<b>Stopped in ' + rec.dist + ' feet.</b> The rotor is at ' + rec.T + '°F.' + (w.hot ? ' No time to cool: next stop right away.' : ''), 'good');
-      step('Run ' + (st.r + 1) + ' of ' + exp().runs.length + ': set ' + wantText(w) + '. Then press ▶ Drive.');
+      setupStep();
     }
     function flag(rec) {
       var x = RX0 + Math.min(MAXFT, rec.dist) * PXFT, k = st.expRuns.length - 1, y = RY - 30 - (k % 3) * 24;
@@ -349,23 +365,23 @@
       var E = exp(); st.r = 0; st.expRuns = []; st.flags.innerHTML = ''; st.T = AMB; st.phase = 'predict'; st.dist = 0; st.truckAt = 0;
       st.truck.setAttribute('opacity', 0); st.truckM.setAttribute('opacity', 0);
       fb.innerHTML = ''; act.innerHTML = ''; lockCtl(true);
-      step(E.title + ': first, make a prediction.');
+      step(E.q + ' Pick a prediction below.');
       var order = E.ch.map(function (c, i) { return i; }).sort(function () { return Math.random() - 0.5; });
       card.innerHTML = '<div class="brakeheat-card"><h4>🔮 ' + ui.esc(E.title) + '</h4>' + ui.esc(E.q) + ' ' + ui.sayBtn(E.q + ' ' + order.map(function (i, n) { return 'Choice ' + (n + 1) + ': ' + E.ch[i][0] + '.'; }).join(' '), 'Read') +
         '<div class="brakeheat-ch">' + order.map(function (i) { return '<button data-i="' + i + '">' + ui.esc(E.ch[i][0]) + '</button>'; }).join('') + '</div></div>';
+      choicesOn();
       [].forEach.call(card.querySelectorAll('.brakeheat-ch button'), function (b) {
         b.onclick = function () {
           st.pred = +b.dataset.i;
           card.innerHTML = '<div class="brakeheat-card"><h4>' + ui.esc(E.title) + '</h4>Your prediction: <b>' + ui.esc(E.ch[st.pred][0]) + '</b>. Now test it.</div>';
           st.phase = 'ready'; lockCtl(false);
-          var w = want();
-          step('Run 1 of ' + E.runs.length + ': set ' + wantText(w) + '. Then press ▶ Drive.');
+          setupStep();
         };
       });
     }
     function results() {
       var E = exp(), R = st.expRuns, ok = E.ch[st.pred][1] === 1, right = E.ch.filter(function (c) { return c[1]; })[0][0];
-      st.phase = 'result'; lockCtl(true); step('Results: was your prediction right?');
+      st.phase = 'result'; lockCtl(true);
       if (ok) st.score++; else { st.mistakes++; showStats(); }
       var cmp = '';
       if (E.id === 'speed') cmp = 'At 30 mph: <b>' + R[0].dist + ' ft</b>. At 60 mph: <b>' + R[1].dist + ' ft</b>. That’s <b>' + (R[1].dist / R[0].dist).toFixed(1) + ' times</b> as far. The rotor got ' + (R[1].T - AMB) + '°F hotter instead of ' + (R[0].T - AMB) + '°F.';
@@ -376,12 +392,13 @@
     }
     function nextBtn() {
       act.innerHTML = '<button class="btn primary" id="bhnext">' + (st.e + 1 < EXP.length ? 'Next experiment ▶' : 'See my results') + '</button>';
+      step(st.e + 1 < EXP.length ? 'Read the results, then tap Next experiment below.' : 'Read the results, then tap See my results below.'); nextOn([document.getElementById('bhnext')]);
       document.getElementById('bhnext').onclick = function () { st.e++; card.innerHTML = ''; if (st.e >= EXP.length) return done(); startExp(); };
     }
     function fadeDecision() {
       var E = exp(), R = st.expRuns, ok = E.ch[st.pred][1] === 1, right = E.ch.filter(function (c) { return c[1]; })[0][0];
       if (ok) st.score++; else { st.mistakes++; showStats(); }
-      st.phase = 'decide'; lockCtl(true); step('Your brakes are fading. Make a decision.');
+      st.phase = 'decide'; lockCtl(true);
       say((ok ? '<b>✓ Your prediction was right!</b> ' : '<b>✗ Not quite.</b> You predicted “' + ui.esc(E.ch[st.pred][0]) + '.” ') +
         'Same 60 mph every time: ' + R.map(function (r) { return '<b>' + r.dist + ' ft</b>'; }).join(' → ') + '. The rotor is at <b>' + R[R.length - 1].T + '°F</b>.' +
         '<div class="rightans">' + (ok ? '' : '<b>The answer:</b> ' + ui.esc(right) + '. ') + E.why + '</div>', ok ? 'good' : 'bad');
@@ -390,15 +407,16 @@
       card.innerHTML = '<div class="brakeheat-card"><h4>⚠️ Decision time</h4>' + ui.esc(Q) + ' ' + ui.sayBtn(Q + ' ' + opts.map(function (o, i) { return 'Choice ' + (i + 1) + ': ' + o[1] + '.'; }).join(' '), 'Read') +
         '<div class="brakeheat-ch">' + opts.map(function (o) { return '<button data-k="' + o[0] + '">' + ui.esc(o[1]) + '</button>'; }).join('') + '</div></div>';
       [].forEach.call(card.querySelectorAll('.brakeheat-ch button'), function (b) { b.onclick = function () { decide(b.dataset.k); }; });
+      step('Brakes fading, traffic ahead: what do you do? Pick below.'); choicesOn();
     }
     function shuffle(a) { return a.slice().sort(function () { return Math.random() - 0.5; }); }
     function decide(k) {
       card.innerHTML = ''; fb.innerHTML = '';
       if (k === 'gear') {
         if (!st.retry) st.score++; st.phase = 'cool';
-        step('Lower gear… pulling over… the brakes cool down.');
+        step('Watch the brakes cool down.'); nextOn([]);
         say('<b>✓ Right.</b> A lower gear lets the engine hold the car back (<b>engine braking</b>), so the brakes don’t have to do all the work. Pulling over gives them time to cool and get their grip back. <div class="rightans">On long hills: slow down BEFORE the hill, use a lower gear, and brake firmly in short bursts instead of riding the pedal the whole way.</div>', 'good');
-        later(function () { st.phase = 'result'; step('Cooled off. The brakes work again.'); nextBtn(); }, 3500);
+        later(function () { st.phase = 'result'; nextBtn(); }, 3500);
         return;
       }
       st.mistakes++; showStats();
@@ -406,6 +424,7 @@
         st.phase = 'result';
         say('<b>✗ No.</b> Cold water on red-hot rotors can crack or warp them (that’s what makes a brake pedal pulse later). And you still have to get down the hill with faded brakes. <div class="rightans">Shift to a lower gear so the engine helps slow the car, and pull over to let the brakes cool in the air.</div>', 'bad');
         act.innerHTML = '<button class="btn primary" id="bhagain">Try again</button>';
+        step('Read why, then tap Try again.'); nextOn([document.getElementById('bhagain')]);
         document.getElementById('bhagain').onclick = function () { act.innerHTML = ''; fadeDecision2(); };
         return;
       }
@@ -413,13 +432,14 @@
       st.run = { speed: 60, load: 'empty', road: 'dry', hot: 1 }; scenery(st.run); st.T = Math.max(st.T, 1150);
       st.v = 60; st.dist = 0; st.truckAt = 300; st.phase = 'brake'; st.braking = true;
       st.truckM.setAttribute('opacity', 1); st.truckM.setAttribute('transform', 'translate(' + (300 * PXFT) + ',0)');
-      step('You keep riding the hot brakes… traffic is stopped ahead!');
+      step('Watch: you keep riding the hot brakes.'); nextOn([]);
       squeal();
     }
     function fadeDecision2() { /* re-ask without counting the prediction again */
       var Q = 'The brakes are smoking and the pedal feels weak. What do you do?';
       card.innerHTML = '<div class="brakeheat-card"><h4>⚠️ Decision time</h4>' + ui.esc(Q) + ' ' + ui.sayBtn(Q, 'Read') + '<div class="brakeheat-ch"><button data-k="keep">Keep riding the brakes and hope they hold</button><button data-k="gear">Shift to a lower gear so the engine helps slow the car, and pull over to let the brakes cool</button></div></div>';
       [].forEach.call(card.querySelectorAll('.brakeheat-ch button'), function (b) { b.onclick = function () { st.retry = true; decide(b.dataset.k); }; });
+      step('The brakes are smoking: what do you do? Pick below.'); choicesOn();
     }
     function crash() {
       st.phase = 'crash'; st.braking = false; st.v = 0; st.truckAt = 0;
@@ -430,17 +450,19 @@
       later(function () {
         say('<b>💥 The brakes faded and you hit the stopped traffic.</b> Red-hot brakes can’t make enough friction, so pressing harder barely helps. <div class="rightans">On a long downhill: shift to a lower gear so the engine helps hold the car back (engine braking), brake in short firm bursts instead of riding the pedal, and pull over to let the brakes cool if they start to smell or smoke.</div>', 'bad');
         act.innerHTML = '<button class="btn primary" id="bhagain">Try again</button>';
+        step('Read why, then tap Try again.'); nextOn([document.getElementById('bhagain')]);
         document.getElementById('bhagain').onclick = function () { t.remove(); st.truck.setAttribute('opacity', 0); act.innerHTML = ''; st.phase = 'decide'; fadeDecision2(); };
       }, 1100);
     }
     function done() {
       st.phase = 'done'; lockCtl(true); card.innerHTML = '';
-      step('Lab complete!');
+      step('Read your results, or tap Do it again.');
       var pct = Math.round(st.score / 5 * 100);
       ui.setBest('sim:brakeheat', pct); if (!st.mistakes) ui.confetti();
       say('<b>🔥 Lab complete!</b> Mistakes: ' + st.mistakes + '.' +
         '<div class="rightans"><b>What you found:</b> Brakes stop a car by turning kinetic energy into heat with friction. Kinetic energy = ½ × mass × speed², so double the speed = about 4 times the stopping distance and heat. More weight = more heat and a longer stop. Wet roads = less tire grip = longer stops. Too much heat = brake fade: use a lower gear on long hills and let hot brakes cool.</div>', st.mistakes ? '' : 'good');
       act.innerHTML = '<button class="btn primary" id="bhagain">Do it again</button>';
+      nextOn([document.getElementById('bhagain')]);
       document.getElementById('bhagain').onclick = reset;
     }
     function reset() {

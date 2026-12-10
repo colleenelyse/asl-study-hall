@@ -106,6 +106,18 @@ CC.simList = [
     var CABLE_IN = { red: [0.62, 0.02], black: [0.38, 0.02] };
     var COIL = { red: [770, 690], black: [830, 700] };
     var st, explosions = 0;
+    var BAR = [
+      'Drag a RED clamp to the DEAD battery’s + post.',
+      'Drag the other RED clamp to the GOOD battery’s + post.',
+      'Drag a BLACK clamp to the GOOD battery’s − post.',
+      'Drag the last BLACK clamp to bare metal on the DEAD engine.'
+    ];
+    /* glow only what the student should touch now */
+    function nextOn(els) {
+      [].forEach.call(box.querySelectorAll('.cc-next'), function (e) { e.classList.remove('cc-next'); });
+      (els || []).forEach(function (e) { if (e) e.classList.add('cc-next'); });
+    }
+    function setBar(msg) { stepEl.innerHTML = '<b>' + ui.esc(msg) + '</b> ' + ui.sayBtn(msg); }
 
     box.innerHTML = '<div class="simbar"><div class="simstep" id="sstep"></div><div class="simstats" id="sstats"></div></div>' +
       '<div class="simwrap jcarswrap" id="scarsw"><svg class="sim jcars" id="scars" viewBox="0 0 1419 286" aria-label="A red car with a dead battery and a blue car with a good battery, hoods up"></svg></div>' +
@@ -137,7 +149,8 @@ CC.simList = [
       box2.innerHTML = '<div class="jcab"><div class="jcabin"><img src="img/sim/jump-cabin-' + c + '.png" alt="Inside the ' + c + ' car: steering wheel and dashboard"><button class="jign" id="sign" aria-label="Press the START button"><img src="img/sim/jump-ignition.png" alt=""></button></div>' +
         '<div><b>You’re in the ' + (c === 'red' ? 'RED car (dead battery)' : 'BLUE car (good battery)') + '.</b><br>Foot on the brake, then press START.<br><button class="btn" id="sout">Get out</button></div></div>';
       box2.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-      document.getElementById('sout').onclick = function () { box2.innerHTML = ''; };
+      setBar('Press the START button in the car.'); nextOn([document.getElementById('sign')]);
+      document.getElementById('sout').onclick = function () { box2.innerHTML = ''; showStep(); };
       document.getElementById('sign').onclick = function () { this.classList.add('on'); var b = this; setTimeout(function () { box2.innerHTML = ''; go(); }, 450); };
     }
     var PREP = [
@@ -157,8 +170,8 @@ CC.simList = [
       [].forEach.call(prep.querySelectorAll('.jprepbtn'), function (b) {
         b.onclick = function () {
           var p = PREP.filter(function (x) { return x[0] === b.dataset.k; })[0];
-          if (p[1]) { done[p[0]] = 1; b.classList.add('ok'); b.disabled = true; sfx.clip(); return say('<b>✓ Yes.</b> ' + ui.esc(p[3]), 'Yes. ' + p[3], 'good'); }
-          st.mistakes++; explosions += p[0] === 'match' ? 1 : 0; showStats(); b.classList.add('no'); b.disabled = true;
+          if (p[1]) { done[p[0]] = 1; b.classList.add('ok'); b.disabled = true; sfx.clip(); showStep(); return say('<b>✓ Yes.</b> ' + ui.esc(p[3]), 'Yes. ' + p[3], 'good'); }
+          st.mistakes++; explosions += p[0] === 'match' ? 1 : 0; showStats(); b.classList.add('no'); b.disabled = true; showStep();
           if (p[0] === 'match') {
             explode(cars, cars.fx, 560, 140, true);
             return setTimeout(function () { say('<b>💥 BOOM!</b> Batteries give off hydrogen gas, and it catches fire easily. Never bring a flame or a cigarette near a battery. <div class="rightans">Use a flashlight or your phone light.</div>', 'Boom! Batteries give off hydrogen gas, which catches fire easily. Never bring a flame near a battery. Use a flashlight.', 'bad'); drawCars(); }, 1600);
@@ -184,7 +197,7 @@ CC.simList = [
       [[290, 50, 'DEAD CAR’S BATTERY'], [835, 50, 'GOOD CAR’S BATTERY'], [1360, 572, 'DEAD CAR’S ENGINE']].forEach(function (l) { var t = mk('text', { x: l[0], y: l[1], 'text-anchor': 'middle', class: 'plbl' }, svg); t.textContent = l[2]; });
       st = { phase: 'connect', step: 0, on: {}, clamps: {}, mistakes: 0, started: false, removeStep: 0, glowLayer: null };
       st.targets = mk('g', {}, svg);
-      Object.keys(T).forEach(function (k) { T[k].ring = mk('circle', { cx: T[k].x, cy: T[k].y, r: 64, class: 'tring', tabindex: 0, role: 'button', 'aria-label': T[k].name }, st.targets); var hit = function () { if (!st.sel) return; var c = st.sel; unsel(); dropOn(c, k); }; T[k].ring.addEventListener('click', hit); T[k].ring.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hit(); } }); });
+      Object.keys(T).forEach(function (k) { T[k].ring = mk('circle', { cx: T[k].x, cy: T[k].y, r: 64, class: 'tring', tabindex: 0, role: 'button', 'aria-label': T[k].name }, st.targets); var hit = function () { if (!st.sel) return; var c = st.sel; unsel(); dropOn(c, k); if (!st.busy) showStep(); }; T[k].ring.addEventListener('click', hit); T[k].ring.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hit(); } }); });
       /* coil */
       var coil = mk('g', {}, svg);
       mk('ellipse', { cx: 800, cy: 690, rx: 190, ry: 46, fill: 'none', stroke: '#141414', 'stroke-width': 18 }, coil);
@@ -207,7 +220,7 @@ CC.simList = [
       });
       explosions = explosions || 0;
       drawCars(); running = {}; box.insertBefore(document.getElementById('scarsw'), prep);
-      if (!prepped) { st.phase = 'prep'; bench.style.display = 'none'; act.innerHTML = ''; fb.innerHTML = ''; showStep(); return prepPanel(); }
+      if (!prepped) { st.phase = 'prep'; bench.style.display = 'none'; act.innerHTML = ''; fb.innerHTML = ''; prepPanel(); return showStep(); }
       prep.innerHTML = ''; bench.style.display = '';
       showStep();
       fb.innerHTML = '';
@@ -231,9 +244,10 @@ CC.simList = [
     /* tap a clamp, then tap where it goes (for students who can't drag) */
     function unsel() { if (st.sel) st.sel.g.classList.remove('sel'); st.sel = null; svg.classList.remove('picking'); }
     function pick(c) {
-      if (st.sel === c) return unsel();
+      if (st.sel === c) { unsel(); return showStep(); }
       unsel(); st.sel = c; c.g.classList.add('sel'); svg.classList.add('picking');
       fb.innerHTML = '<div class="msg">Clamp picked up. Now tap where it goes.</div>';
+      showStep();
     }
     function drag(c) {
       c.g.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && !c.at) { e.preventDefault(); pick(c); } });
@@ -257,7 +271,7 @@ CC.simList = [
         Object.keys(T).forEach(function (k) { T[k].ring.classList.remove('near'); });
         var n = nearest(c.x, c.y);
         if (!n) { home(c, true); return; }
-        dropOn(c, n);
+        dropOn(c, n); if (!st.busy) showStep();
       }
       c.g.addEventListener('pointerup', up); c.g.addEventListener('pointercancel', up);
     }
@@ -322,12 +336,33 @@ CC.simList = [
       setTimeout(function () {
         fb.innerHTML = '<div class="msg bad boommsg">' + html + '</div>' + ui.sayBtn(text, 'Read why');
         act.innerHTML = '<button class="btn primary" id="sagain">Try again</button>';
+        setBar('Read why, then tap Try again.'); nextOn([document.getElementById('sagain')]);
         document.getElementById('sagain').onclick = function () { st.busy = false; reset(); };
       }, 900);
     }
     function showStep() {
-      var msg = st.phase === 'prep' ? 'Get ready first. Tap every safe thing to do before you touch the cables.' : st.phase === 'connect' ? STEP_SAY[st.step] : st.phase === 'start' ? 'Now start the cars.' : st.phase === 'remove' ? 'Take the clamps off in REVERSE order. Tap the clamp that comes off first.' : 'Done!';
-      stepEl.innerHTML = '<b>' + ui.esc(msg) + '</b> ' + ui.sayBtn(msg);
+      var msg = 'Read your results, or tap Do it again.', glow = [], cl = function () { return Object.keys(st.clamps).map(function (id) { return st.clamps[id]; }); };
+      if (st.phase === 'prep') {
+        msg = 'Tap each SAFE thing to do, then tap Ready.';
+        glow = [].slice.call(prep.querySelectorAll('.jprepbtn:not([disabled])')).concat([document.getElementById('shoods')]);
+      } else if (st.phase === 'connect' && st.sel) {
+        msg = 'Now tap the spot where that clamp goes.';
+        glow = Object.keys(T).filter(function (k) { return !st.on[k]; }).map(function (k) { return T[k].ring; });
+      } else if (st.phase === 'connect') {
+        msg = BAR[st.step];
+        glow = cl().filter(function (c) { return !c.at && c.color === PLAN[st.step][0]; }).map(function (c) { return c.g; });
+      } else if (st.phase === 'start') {
+        if (!st.started) { msg = 'Which car starts first? Tap a Get in button below.'; glow = [document.getElementById('sdeadin'), document.getElementById('sgoodin')]; }
+        else { msg = 'Tap Get in the RED car, below the cars.'; glow = [document.getElementById('sdeadin')]; }
+      } else if (st.phase === 'starting') {
+        msg = 'Watch the dead car start.';
+      } else if (st.phase === 'remove') {
+        msg = st.removeStep ? 'Tap the clamp that comes off NEXT.' : 'Tap the clamp that comes off FIRST.';
+        glow = cl().filter(function (c) { return c.at; }).map(function (c) { return c.g; });
+      } else if (st.phase === 'done') {
+        glow = [document.getElementById('sagain')];
+      }
+      setBar(msg); nextOn(glow);
       showStats();
     }
     function showStats() { stats.innerHTML = '<span>Mistakes: ' + st.mistakes + '</span><span>💥 Exploded: ' + explosions + '</span>'; }
@@ -336,20 +371,21 @@ CC.simList = [
       act.parentNode.insertBefore(document.getElementById('scarsw'), act);
       act.innerHTML = '<button class="btn" id="sdeadin">🚗 Get in the RED car (dead)</button><button class="btn primary" id="sgoodin">🚙 Get in the BLUE car (good)</button><div id="scab"></div>' +
         '<button id="sdead" hidden></button><button id="sgood" hidden></button>';
+      showStep(); document.getElementById('scarsw').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       document.getElementById('sdeadin').onclick = function () { cabin('red', function () { document.getElementById('sdead').onclick(); }); };
       document.getElementById('sgoodin').onclick = function () { cabin('blue', function () { document.getElementById('sgood').onclick(); }); };
       document.getElementById('sdead').onclick = function () {
-        if (!st.started) { sfx.click(); st.mistakes++; showStats(); return say('<b>Click… click.</b> Nothing happens. The dead battery has no power yet. <div class="rightans">Start the <b>good</b> car first and let it run a few minutes to charge the dead battery.</div>', 'Click, click. Nothing happens. Start the good car first and let it run a few minutes.', 'bad'); }
-        sfx.crank(); setTimeout(sfx.vroom, 900); setTimeout(function () { carRun('red'); }, 900);
+        if (!st.started) { sfx.click(); st.mistakes++; showStep(); return say('<b>Click… click.</b> Nothing happens. The dead battery has no power yet. <div class="rightans">Start the <b>good</b> car first and let it run a few minutes to charge the dead battery.</div>', 'Click, click. Nothing happens. Start the good car first and let it run a few minutes.', 'bad'); }
+        st.phase = 'starting'; showStep(); sfx.crank(); setTimeout(sfx.vroom, 900); setTimeout(function () { carRun('red'); }, 900);
         var eng = svg.querySelector('image'); svg.closest('.simwrap').classList.add('rumble');
         say('<b>✓ Vroom! The dead car started.</b> Leave it running. Now take the cables off.', 'Vroom! The dead car started. Leave it running. Now take the cables off.', 'good');
         setTimeout(function () { svg.closest('.simwrap').classList.remove('rumble'); removePhase(); }, 1800);
       };
       document.getElementById('sgood').onclick = function () {
-        if (st.started) return say('The blue car is already running.', 'The blue car is already running.', 'good');
+        if (st.started) { showStep(); return say('The blue car is already running.', 'The blue car is already running.', 'good'); }
         st.started = true; sfx.vroom(); carRun('blue');
         svg.classList.add('live');
-        var b = document.getElementById('sgoodin'); b.disabled = true; b.textContent = '⏳ Blue car running… charging';
+        var b = document.getElementById('sgoodin'); b.disabled = true; b.textContent = '⏳ Blue car running… charging'; showStep();
         say('<b>✓ The good car is running.</b> Power flows through the cables into the dead battery. In real life, wait 2 to 3 minutes. (We sped it up.)', 'The good car is running. Power flows into the dead battery. In real life, wait 2 to 3 minutes.', 'good');
         setTimeout(function () { b.textContent = '✓ Blue car ran for 3 minutes'; }, 2200);
       };
@@ -368,6 +404,7 @@ CC.simList = [
       }
       sfx.clip(); T[c.at].ring.classList.remove('used'); delete st.on[c.at]; c.at = null; home(c, true); st.removeStep++;
       if (st.removeStep === 4) return done();
+      showStep();
       say('<b>✓ Off.</b> Keep the clamps from touching each other or any metal.', 'Off. Keep the clamps from touching each other or any metal.', 'good');
     }
     function done() {
@@ -377,6 +414,7 @@ CC.simList = [
       say('<b>🎉 You jump-started the car!</b> Mistakes: ' + st.mistakes + '. <div class="rightans"><b>The order:</b> park, brakes, everything off, glasses, check the battery. Then red on dead +, red on good +, black on good −, black on bare metal of the dead engine. Start the good car, wait, start the dead car. Take them off in reverse.</div>',
         'You jump-started the car! The order: park, brakes, everything off, glasses, check the battery. Then red on dead positive, red on good positive, black on good negative, black on bare metal of the dead engine. Start the good car, wait, start the dead car. Take them off in reverse.', 'good');
       act.innerHTML = '<button class="btn primary" id="sagain">Do it again</button>';
+      showStep();
       document.getElementById('sagain').onclick = reset;
     }
     reset();

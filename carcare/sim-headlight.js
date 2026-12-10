@@ -53,15 +53,15 @@
     heavy: { say: 'This lens has HEAVY oxidation: thick, yellow and crusty.', aria: 'heavy' }
   };
   var STEPS = [
-    { id: 'wash', tool: 'sponge', name: 'Clean the headlight', say: 'Step 1: Get the headlight clean. Rub the whole lens.', done: 'Clean. Dirt and grit under sandpaper would make deep scratches, and tape won’t stick to a dirty surface.' },
-    { id: 'tape', tool: 'tape', name: 'Tape off the paint around it', say: 'Step 2: Protect the paint around the headlight. Rub all the way around the edge.', done: 'Taped. The painter’s tape protects the paint from the sandpaper.' },
-    { id: 's800', tool: 'p800', grit: 800, name: 'Wet-sand with coarse grit (800)', say: 'Step 3: Wet-sand off the yellow layer. Which sandpaper do you START with? Keep it wet.', done: 'The yellow is gone. It looks frosty white: that’s normal. Those are coarse scratches the next papers will remove.' },
-    { id: 's1500', tool: 'p1500', grit: 1500, name: 'Wet-sand with medium grit (1500)', say: 'Step 4: Sand out the scratches from the last paper. Which grit is next? Keep it wet.', done: 'Smoother. Each finer paper removes the scratches from the one before.' },
-    { id: 's3000', tool: 'p3000', grit: 3000, name: 'Wet-sand with fine grit (3000)', say: 'Step 5: One more sanding step. Keep it wet.', done: 'Almost clear now: just a light haze.' },
-    { id: 'polish', tool: 'polish', name: 'Polish and wipe clean', say: 'Step 6: Make the lens clear and shiny.', done: 'Clear and shiny! Polish brings back the shine.' },
-    { id: 'uv', tool: 'uv', name: 'Apply UV sealant / clear coat', say: 'Step 7: Protect the lens so it stays clear. Rub it over the whole lens.', done: 'Sealed! The UV sealant blocks the sun so the plastic doesn’t yellow again.' }
+    { id: 'wash', tool: 'sponge', name: 'Clean the headlight', say: 'Step 1: Get the headlight clean. Rub the whole lens.', bar: 'Step 1: Clean the lens. Pick a tool and rub the whole lens.', done: 'Clean. Dirt and grit under sandpaper would make deep scratches, and tape won’t stick to a dirty surface.' },
+    { id: 'tape', tool: 'tape', name: 'Tape off the paint around it', say: 'Step 2: Protect the paint around the headlight. Rub all the way around the edge.', bar: 'Step 2: Protect the paint. Pick a tool and rub around the edge.', done: 'Taped. The painter’s tape protects the paint from the sandpaper.' },
+    { id: 's800', tool: 'p800', grit: 800, name: 'Wet-sand with coarse grit (800)', say: 'Step 3: Wet-sand off the yellow layer. Which sandpaper do you START with? Keep it wet.', bar: 'Step 3: Which sandpaper do you START with? Keep the lens wet.', done: 'The yellow is gone. It looks frosty white: that’s normal. Those are coarse scratches the next papers will remove.' },
+    { id: 's1500', tool: 'p1500', grit: 1500, name: 'Wet-sand with medium grit (1500)', say: 'Step 4: Sand out the scratches from the last paper. Which grit is next? Keep it wet.', bar: 'Step 4: Which grit is next? Keep the lens wet.', done: 'Smoother. Each finer paper removes the scratches from the one before.' },
+    { id: 's3000', tool: 'p3000', grit: 3000, name: 'Wet-sand with fine grit (3000)', say: 'Step 5: One more sanding step. Keep it wet.', bar: 'Step 5: One more sanding step. Keep the lens wet.', done: 'Almost clear now: just a light haze.' },
+    { id: 'polish', tool: 'polish', name: 'Polish and wipe clean', say: 'Step 6: Make the lens clear and shiny.', bar: 'Step 6: Make the lens clear and shiny. Pick a tool.', done: 'Clear and shiny! Polish brings back the shine.' },
+    { id: 'uv', tool: 'uv', name: 'Apply UV sealant / clear coat', say: 'Step 7: Protect the lens so it stays clear. Rub it over the whole lens.', bar: 'Step 7: Protect the lens so it stays clear. Pick a tool.', done: 'Sealed! The UV sealant blocks the sun so the plastic doesn’t yellow again.' }
   ];
-  var WIPE_SAY = 'Step 6: Polish leaves a haze. Wipe the whole lens with the microfiber towel.';
+  var WIPE_SAY = 'Step 6: Wipe the polish haze off with the microfiber towel.';
   var GRIT = { p800: 800, p1500: 1500, p3000: 3000 };
 
   /* ---------- her tool sprites (labels drawn in code) ---------- */
@@ -143,6 +143,19 @@
 
     function say(html, text, kind) { fb.innerHTML = '<div class="msg ' + (kind || '') + '">' + html + '</div>' + ui.sayBtn(text, 'Read'); }
     function setStep(msg) { stepEl.innerHTML = '<b>' + ui.esc(msg) + '</b> ' + ui.sayBtn(msg); }
+    /* glow the thing(s) to touch now; clears every other glow in this sim */
+    function nextOn(els) {
+      [].forEach.call(box.querySelectorAll('.cc-next'), function (e) { e.classList.remove('cc-next'); });
+      [].forEach.call(els || [], function (e) { if (e) e.classList.add('cc-next'); });
+    }
+    function toolBtns() { return [].slice.call(tray.querySelectorAll('.headlight-tool')); }
+    function toolBtn(k) { return tray.querySelector('.headlight-tool[data-k="' + k + '"]'); }
+    /* the step's tool choice: glow every tool (plus Finished on the last step), never only the right one */
+    function pickGlow() { nextOn(toolBtns().concat([fin.querySelector('.headlight-done')])); }
+    function wrongTool() {
+      if (!st || st.finished || st.s >= STEPS.length) return;
+      setStep('Not that tool now. Pick a different tool from the tray.'); pickGlow();
+    }
     function showStats() { stats.innerHTML = '<span>Step ' + Math.min(st.s + 1, 7) + ' of 7</span><span>Mistakes: ' + st.mistakes + '</span>'; }
     function alive() { return document.body.contains(cv); }
     function canvas() { var c = document.createElement('canvas'); c.width = W; c.height = H; return c; }
@@ -252,15 +265,17 @@
       cv.setAttribute('aria-label', 'A headlight on a blue car with ' + LEVELS[lv].aria + ' oxidation. Rub tools over the lens.');
       if (ready) buildLayers();
       drawTray(); drawChips(); stepUI(); showStats(); redraw();
+      say(ui.esc(LEVELS[lv].say), LEVELS[lv].say, '');
     }
     function stepUI() {
       var S = STEPS[st.s];
       if (!S) return;
-      setStep(S.id === 'wash' ? S.say.replace('Step 1: ', 'Step 1: ' + LEVELS[st.level].say + ' ') : S.id === 'polish' && st.wipe ? WIPE_SAY : S.say); progress(0);
+      setStep(S.id === 'polish' && st.wipe ? WIPE_SAY : S.bar); progress(0);
       waterBox.hidden = !(st.s >= 2 && st.s <= 4); water();
       drawChips();
       fin.innerHTML = st.s >= 6 && !st.finished ? '<button class="btn primary headlight-done" type="button">🚗 Finished: put it back on the car</button>' : '';
       var b = fin.querySelector('.headlight-done'); if (b) b.onclick = finish;
+      if (S.id === 'polish' && st.wipe) nextOn([toolBtn('towel')]); else pickGlow();
     }
     function drawChips() {
       var n = st.sealed ? 7 : st.s;
@@ -292,7 +307,9 @@
       var t = TOOL[k];
       cursor.innerHTML = cursorArt(t);
       cursor.style.transform = 'translate(' + (-100 * t.c[0] / t.vb[0]).toFixed(1) + '%,' + (-100 * t.c[1] / t.vb[1]).toFixed(1) + '%)';
-      if (k === 'spray') spray();
+      if (k === 'spray') { spray(); return; }
+      var S = STEPS[st.s];
+      if (S && !st.busy) { setStep('Rub the ' + (/^[A-Z][a-z]/.test(t.name) ? t.name.charAt(0).toLowerCase() + t.name.slice(1) : t.name) + (k === 'tape' ? ' all the way around the edge.' : ' over the whole lens.')); nextOn([cv, toolBtn(k)]); }
     }
     function showCursor(ev) { cursor.style.display = 'block'; cursor.style.left = ev.clientX + 'px'; cursor.style.top = ev.clientY + 'px'; }
     function cvPt(ev) {
@@ -374,7 +391,7 @@
         if (S.id !== 'polish') {
           st.slowRub += dist;
           if (st.slowRub > 900 && !st.polishWarned) {
-            st.polishWarned = true; mistake('Polished before sanding was done');
+            st.polishWarned = true; mistake('Polished before sanding was done'); wrongTool();
             say('<b>✗ Polish isn’t doing much.</b> Polish is a very mild abrasive. It can’t cut through ' + (S.id === 's800' ? 'the yellow, oxidized layer' : 'sanding scratches') + '. You’d rub for hours. <div class="rightans">Finish wet-sanding first (coarse to fine). Polish comes after the 3000 grit.</div>',
               'Polish isn’t doing much. It can’t cut through ' + (S.id === 's800' ? 'the yellow oxidized layer' : 'sanding scratches') + '. Finish wet-sanding first, coarse to fine. Polish comes after the 3000 grit.', 'bad');
           }
@@ -389,6 +406,7 @@
         if (S.id === 'polish' && st.wipe) return note('Wipe off the polish haze first, or the sealant seals the haze in.');
         if (S.id !== 'uv') {
           if (!st.uvWarned) { st.uvWarned = true; mistake('Put UV sealant on too early'); }
+          wrongTool();
           return say('<b>✗ Not yet.</b> The UV sealant locks in whatever is under it: yellow, scratches and all. <div class="rightans">Seal it last, after it’s sanded and polished clear.</div>', 'Not yet. The UV sealant locks in whatever is under it. Seal it last, after it’s sanded and polished clear.', 'bad');
         }
         mDot('seal', p); redraw();
@@ -399,7 +417,7 @@
       mClear('f'); L.damage.getContext('2d').clearRect(0, 0, W, H); mFill('res');
       st.wipe = true; st.cov = new Uint8Array(cells.length); st.covN = 0; lastPt = null; st.lock = true; st.hand = null;
       [].forEach.call(tray.querySelectorAll('.headlight-tool'), function (x) { x.classList.remove('on'); });
-      sfx.click(); redraw(); progress(0); setStep(WIPE_SAY);
+      sfx.click(); redraw(); progress(0); setStep(WIPE_SAY); nextOn([toolBtn('towel')]);
       say('<b>✓ Polished.</b> Polish leaves a thin, cloudy haze. Wipe it off with a clean microfiber towel.', 'Polished. Polish leaves a thin, cloudy haze. Wipe it off with a clean microfiber towel.', 'good');
     }
     function rinse() { /* the foam rinses away after washing */
@@ -420,7 +438,7 @@
       if (g > S.grit) { /* too fine for this step */
         st.slowRub += dist;
         if (st.slowRub > 700 && !st.slowWarned[S.id]) {
-          st.slowWarned[S.id] = true; mistake('Started with ' + g + ' grit when ' + S.grit + ' was next');
+          st.slowWarned[S.id] = true; mistake('Started with ' + g + ' grit when ' + S.grit + ' was next'); wrongTool();
           say('<b>✗ Barely any progress.</b> ' + g + ' grit is too fine for this step. ' + (S.grit === 800 ? 'Fine paper only smooths. It would take forever to cut through the yellow layer.' : 'It skips a step, so it can’t remove the deeper scratches from the last paper.') + ' <div class="rightans">Go coarse to fine: lower number first. Use the <b>' + S.grit + '</b> now.</div>',
             'Barely any progress. ' + g + ' grit is too fine for this step. Go coarse to fine, lower number first. Use the ' + S.grit + ' now.', 'bad');
         }
@@ -444,15 +462,16 @@
       if (!S || S.id === 'wash' || S.id === 'tape') return note('Water helps when you sand. Right now: ' + (S ? S.name.toLowerCase() : 'you’re done') + '.');
       if (S.id === 'polish' || S.id === 'uv') return note('No more sanding, so no more spraying. Dry the lens and keep going.');
       st.wet = 1; st.lowSaid = false; water(); redraw();
+      setStep('The lens is wet. Pick a sandpaper and rub the lens.'); pickGlow();
       say('<b>💦 Wet.</b> Water keeps the sandpaper from clogging, washes the grit away, and keeps the plastic cool.', 'Wet. Water keeps the sandpaper from clogging, washes the grit away, and keeps the plastic cool.', 'good');
     }
     var noteT = 0;
-    function note(t) { var now = performance.now(); if (now - noteT < 2500) return; noteT = now; say(ui.esc(t), t, ''); }
+    function note(t) { var now = performance.now(); if (now - noteT < 2500) return; noteT = now; say(ui.esc(t), t, ''); wrongTool(); }
     var onceT = {};
     function wrongOnce(key, why, fixStep) {
       var now = performance.now(); if (onceT[key] && now - onceT[key] < 3000) return; onceT[key] = now;
       if (!st['w_' + key]) { st['w_' + key] = 1; mistake(why.split('.')[0]); }
-      var S = STEPS[st.s];
+      var S = STEPS[st.s]; wrongTool();
       say('<b>✗ Not yet.</b> ' + ui.esc(why) + ' <div class="rightans">' + ui.esc(S ? S.say : '') + '</div>', 'Not yet. ' + why, 'bad');
     }
 
@@ -477,7 +496,7 @@
         b.restore();
         redraw();
       }, function () {
-        st.busy = false;
+        st.busy = false; wrongTool();
         say('<b>✗ You scuffed the paint!</b> Sandpaper scratches the car’s paint just as easily as the lens. Now the paint needs its own repair. <div class="rightans">Tape off the paint around the headlight first: rub the painter’s tape all the way around the edge.</div>',
           'You scuffed the paint! Sandpaper scratches the car’s paint just as easily as the lens. Tape off the paint around the headlight first.', 'bad');
       });
@@ -497,6 +516,7 @@
       st.heatX = p[0]; st.heatY = p[1];
       animate(1400, function (k) { st.heat = k < 0.3 ? k / 0.3 : 1 - (k - 0.3) / 0.7; redraw(); }, function () {
         st.heat = 0; st.busy = false; redraw();
+        setStep('Tap the spray bottle to wet the lens, then keep sanding.'); nextOn([toolBtn('spray')]);
         say('<b>✗ Sanding dry!</b> Without water the paper clogs, digs deep scratches, and gets hot enough to soften the plastic. See the scratches? <div class="rightans">Grab the <b>spray bottle</b> and keep the lens wet the whole time you sand. (Wet sanding will smooth those scratches out.)</div>',
           'Sanding dry! Without water the paper clogs, digs deep scratches, and gets hot enough to soften the plastic. Use the spray bottle and keep the lens wet the whole time you sand.', 'bad');
       });
@@ -512,7 +532,7 @@
       d.fillStyle = 'rgba(236,238,240,.25)'; d.beginPath(); d.arc(p[0], p[1], 150, 0, 6.28); d.fill();
       d.restore();
       animate(500, function () { redraw(); }, function () {
-        st.busy = false;
+        st.busy = false; wrongTool();
         var next = S.grit ? 'the ' + S.grit : 'polish';
         say('<b>✗ Hazy scratches!</b> ' + g + ' grit is coarser than the paper you just used, so it put deep scratches back in. Ending on a coarse grit leaves the lens hazy. <div class="rightans">Always go coarse to fine (low number to high) and never go back. Rub with ' + next + ' to smooth that patch out.</div>',
           'Hazy scratches! ' + g + ' grit is coarser than the paper you just used, so it put deep scratches back. Always go coarse to fine and never go back. Rub with ' + next + ' to smooth that patch out.', 'bad');
@@ -530,7 +550,8 @@
       st.s++;
       if (st.s === 5) st.wet = 0;
       showStats();
-      if (st.s >= STEPS.length) { st.s = 6; st.sealed = true; setStep('Sealed. Put it back on the car!'); drawChips(); fin.innerHTML = '<button class="btn primary headlight-done" type="button">🚗 Finished: put it back on the car</button>'; fin.querySelector('.headlight-done').onclick = finish; return; }
+      if (st.s >= STEPS.length) { st.s = 6; st.sealed = true; setStep('Sealed! Tap Finished: put it back on the car.'); drawChips(); fin.innerHTML = '<button class="btn primary headlight-done" type="button">🚗 Finished: put it back on the car</button>'; fin.querySelector('.headlight-done').onclick = finish; nextOn([fin.querySelector('.headlight-done')]); return; }
+      nextOn([]);
       setTimeout(function () { if (alive()) stepUI(); }, 50);
     }
     function peelTape(then) { /* the painter's tape comes off before it goes back on the car */
@@ -541,6 +562,7 @@
     function finish() {
       if (st.busy) return;
       st.busy = true; fin.innerHTML = ''; var sealed = !!st.sealed;
+      setStep('Watch: time passes…'); nextOn([]);
       say('Peel off the painter’s tape…', 'Peel off the painter’s tape.', '');
       peelTape(function () {
         if (!alive()) return;
@@ -561,13 +583,14 @@
           say('<b>✗ It turned yellow again!</b> Sanding and polishing took off the factory UV coating. Bare plastic yellows in the sun in just a few months. <div class="rightans">The last step is always the <b>UV sealant / clear coat</b>. It blocks the sun so it stays clear.</div>',
             'It turned yellow again! Sanding took off the factory UV coating, and bare plastic yellows in the sun in a few months. The last step is always the UV sealant.', 'bad');
           act.innerHTML = '<button class="btn primary headlight-back" type="button">⏪ Go back and seal it</button>';
+          setStep('Read why, then tap Go back and seal it.'); nextOn([act.querySelector('.headlight-back')]);
           act.querySelector('.headlight-back').onclick = function () { act.innerHTML = ''; st.yellow = 0; st.banner = ''; st.peel = 0; st.tapeOff = false; st.busy = false; redraw(); stepUI(); say('Back to the day you polished it. Now protect it.', 'Back to the day you polished it. Now protect it.', ''); };
         });
       });
     }
     function done() {
       st.busy = false;
-      setStep('Done! The headlight is clear and protected.');
+      setStep('Read your results, or tap Do it again.');
       var pct = Math.max(0, 100 - st.mistakes * 10); ui.setBest('sim:headlight', pct); if (!st.mistakes) ui.confetti();
       var order = STEPS.map(function (S) { return S.name; }).join(', then ') + ', then peel off the tape';
       say('<b>💡 Headlight restored!</b> Mistakes: ' + st.mistakes + '.' + (st.log.length ? '<ul style="margin:6px 0 0 18px;padding:0">' + st.log.map(function (l) { return '<li>' + ui.esc(l) + '</li>'; }).join('') + '</ul>' : '') +
@@ -575,6 +598,7 @@
         'Headlight restored! Mistakes: ' + st.mistakes + '. The order: ' + order + '. Keep it wet while you sand, and go coarse to fine. Higher number means finer.', 'good');
       act.innerHTML = '<button class="btn primary headlight-again" type="button">Do it again</button>';
       act.querySelector('.headlight-again').onclick = reset;
+      nextOn([act.querySelector('.headlight-again')]);
     }
 
     setStep('Loading the headlight…');

@@ -114,9 +114,18 @@ CC.simList.push({ id: 'stickers', unit: 'vin', icon: '🏷️', title: 'Sticker 
     function tgt(id) { return TARGETS.filter(function (t) { return t.id === id; })[0]; }
     function nFound() { return Object.keys(st.found).length; }
     function showStats() { stats.innerHTML = '<span>Found: ' + nFound() + ' / ' + TARGETS.length + '</span><span>Wrong taps: ' + st.wrong + '</span>'; }
+    /* glow only what to touch now */
+    function nextOn(els) {
+      [].forEach.call(box.querySelectorAll('.cc-next'), function (e) { e.classList.remove('cc-next'); });
+      (els || []).forEach(function (e) { if (e) e.classList.add('cc-next'); });
+    }
     function stepMsg() {
-      var t = tgt(st.look), m = st.done ? 'You found every sticker!' : 'Find: ' + t.name + '. Pick a camera view, then tap where it is.';
+      var t = tgt(st.look), m, g = [], back = document.getElementById('stkback'), again = document.getElementById('stkagain');
+      if (st.close && back) { m = /results/.test(back.textContent) ? 'Read below, then tap the picture for your results.' : 'Read below, then tap the picture to go back.'; g = [back]; }
+      else if (st.done) { m = 'Read your results, or tap Do it again.'; g = [again]; }
+      else { m = 'Find the ' + t.name + ': tap it on the car, or switch views above.'; g = [].slice.call(cams.querySelectorAll('.stk-cam')); }
       stepEl.innerHTML = '<b>' + ui.esc(m) + '</b> ' + ui.sayBtn(m);
+      nextOn(g);
     }
 
     /* ======== the views ======== */
@@ -256,7 +265,7 @@ CC.simList.push({ id: 'stickers', unit: 'vin', icon: '🏷️', title: 'Sticker 
       mk('circle', { cx: 805, cy: 712, r: 26, fill: '#b8bec8', stroke: '#6c737d', 'stroke-width': 4 }, g);
       mk('rect', { x: 1000, y: 728, width: 110, height: 44, rx: 4, fill: '#f2c230' }, g);
       txt(g, 1055, 748, 'CAUTION', 'stk-s', { 'text-anchor': 'middle', style: 'font-size:14px;font-weight:800' }); txt(g, 1055, 766, 'FAN', 'stk-s', { 'text-anchor': 'middle', style: 'font-size:14px;font-weight:800' });
-      txt(g, 800, 30, 'HOOD (open): look at its underside too', 'stk-s', { 'text-anchor': 'middle', style: 'font-size:20px;font-weight:800;fill:#3a4254' });
+      txt(g, 800, 30, 'HOOD (open): look at its underside too', 'stk-s', { 'text-anchor': 'middle', style: 'font-size:24px;font-weight:800;fill:#3a4254' });
     };
     DRAW.rear = function (g) {
       ground(g);
@@ -466,9 +475,10 @@ CC.simList.push({ id: 'stickers', unit: 'vin', icon: '🏷️', title: 'Sticker 
         (fresh ? 'Found it: ' : '') + t.name + '. Where: ' + t.where + ' What it tells you: ' + t.tells.join(' '), fresh ? 'good' : '');
       var all = nFound() === TARGETS.length;
       act.innerHTML = '<button class="btn primary" id="stkback">' + (all && !st.done ? 'See my results' : '◀ Back to the car') + '</button>';
-      document.getElementById('stkback').onclick = function () { closeUp(true); if (all && !st.done) done(); };
+      document.getElementById('stkback').onclick = function () { closeUp(true); if (all && !st.done) done(); else stepMsg(); };
+      stepMsg();
     }
-    function closeUp(clearFb) { st.close = false; st.closeL.innerHTML = ''; act.innerHTML = st.done ? act.innerHTML : ''; if (clearFb && !st.done) fb.innerHTML = ''; if (st.done) doneButtons(); }
+    function closeUp(clearFb) { st.close = false; st.closeL.innerHTML = ''; act.innerHTML = st.done ? act.innerHTML : ''; if (clearFb && !st.done) fb.innerHTML = ''; if (st.done) doneButtons(); else stepMsg(); }
     function done() {
       st.done = true; stepMsg();
       var pct = Math.max(0, 100 - st.wrong * 5); ui.setBest('sim:stickers', pct); if (!st.wrong) ui.confetti();
@@ -479,7 +489,7 @@ CC.simList.push({ id: 'stickers', unit: 'vin', icon: '🏷️', title: 'Sticker 
         ui.sayBtn('You found all 7. Wrong taps: ' + st.wrong + '. ' + TARGETS.map(function (t) { return t.name + ': ' + t.where + ' ' + t.tells[0]; }).join(' '), 'Read');
       doneButtons();
     }
-    function doneButtons() { act.innerHTML = '<button class="btn primary" id="stkagain">Do it again</button>'; document.getElementById('stkagain').onclick = reset; }
+    function doneButtons() { act.innerHTML = '<button class="btn primary" id="stkagain">Do it again</button>'; document.getElementById('stkagain').onclick = reset; stepMsg(); }
     reset();
   };
 })();

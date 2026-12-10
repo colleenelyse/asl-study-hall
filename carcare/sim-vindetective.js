@@ -40,6 +40,7 @@
     var s = document.createElement('style'); s.id = 'vindetective-css';
     s.textContent =
       '.vindetective-hot{fill:rgba(255,225,77,.001);stroke:transparent;stroke-width:5;cursor:pointer}.vindetective-hot:hover,.vindetective-hot:focus{fill:rgba(255,225,77,.18);stroke:#ffcf33;stroke-dasharray:12 8;outline:none}' +
+      '.vindetective-hot.cc-next{fill:rgba(255,225,77,.16);stroke:#ffcf33;stroke-dasharray:12 8}' +
       '.vindetective-hot.found{fill:rgba(62,207,142,.25);stroke:#3ecf8e;stroke-dasharray:none}' +
       '.vindetective-lbl{font:800 30px system-ui,sans-serif;fill:#fff;stroke:#0b0c1c;stroke-width:7px;paint-order:stroke;pointer-events:none}' +
       '.vindetective-mono{font:800 46px ui-monospace,Menlo,monospace;letter-spacing:4px}.vindetective-t{font:700 26px system-ui,sans-serif}' +
@@ -87,6 +88,21 @@
     function txt(h) { var d = document.createElement('div'); d.innerHTML = String(h).replace(/<div/g, ' <div').replace(/<br>/g, '. '); return (d.textContent || '').replace(/🚩/g, 'Red flag:').replace(/\s+/g, ' ').trim(); }
     function say(html, kind) { fb.innerHTML = '<div class="msg ' + (kind || '') + '">' + html + '</div>' + ui.sayBtn(txt(html), 'Read'); }
     function step(m) { stepEl.innerHTML = '<b>' + ui.esc(m) + '</b> ' + ui.sayBtn(m); showStats(); }
+    /* glow only what to touch now */
+    function nextOn(els) {
+      [].forEach.call(box.querySelectorAll('.cc-next'), function (e) { e.classList.remove('cc-next'); });
+      (els || []).forEach(function (e) { if (e) e.classList.add('cc-next'); });
+    }
+    function go(m, els) { step(m); nextOn(els); }
+    function $(id) { return document.getElementById(id); }
+    function vinRow() { return work.querySelector('.vindetective-big .vinrow'); }
+    function qBtns() { return [].slice.call(work.querySelectorAll('#vdq .vindetective-ch button')); }
+    function findStep() {
+      var n = Object.keys(st.found).length;
+      go(n ? 'Found ' + n + ' of 3. Tap another spot where a VIN could be.' : 'Find the VIN in 3 places: tap a glowing spot.',
+        Object.keys(st.hot).filter(function (k) { return !st.found[k]; }).map(function (k) { return st.hot[k]; }));
+    }
+    function goBtn(m) { go(m, [$('vdgo')]); }
     function showStats() { stats.innerHTML = '<span>Case ' + Math.min(st.c + 1, st.cases.length) + ' of ' + st.cases.length + '</span><span>Mistakes: ' + st.mistakes + '</span>'; }
     function wrong(html) { st.mistakes++; st.caseMiss++; showStats(); sfx.click(); say(html, 'bad'); }
     function spell(v) { return v.split('').join(' '); }
@@ -177,7 +193,8 @@
       var c = cs(); st.found = {}; st.caseMiss = 0; st.flags = []; st.phase = 'find';
       fb.innerHTML = ''; act.innerHTML = ''; work.innerHTML = '';
       listingCard(c); drawScene(); document.getElementById('vdwrap').style.display = '';
-      step('You went to see this car. Find the VIN in 3 places: tap the car and the paperwork where a VIN is.');
+      say('<b>You went to see this car.</b> Find the VIN in 3 places: tap the car and the paperwork where a VIN is.', '');
+      findStep();
     }
     function tapSpot(k) {
       if (st.phase !== 'find' || st.zoomOpen) return;
@@ -220,6 +237,7 @@
       mk('rect', { x: 620, y: 860, width: 360, height: 84, rx: 18, fill: '#a685f2' }, btn);
       var bt = mk('text', { x: 800, y: 914, 'text-anchor': 'middle', style: 'font:800 34px system-ui;fill:#14102b' }, btn); bt.textContent = 'Got it ✓';
       var close = function () { if (!cs() || st.phase !== 'find') return; st.zoomOpen = false; st.zoom.innerHTML = ''; afterFind(); };
+      go('Read the VIN, then tap Got it.', [btn]);
       btn.addEventListener('click', close); btn.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); close(); } });
       var where = { dash: 'Dash plate', door: 'Door jamb sticker', title: 'Title' }[k];
       say('<b>✓ Found it: ' + where + '.</b> VIN: <span style="font-family:ui-monospace,monospace;font-weight:800">' + v + '</span>', 'good');
@@ -227,7 +245,7 @@
     }
     function afterFind() {
       var n = Object.keys(st.found).length;
-      if (n < 3) return step('Found ' + n + ' of 3. Keep looking: where else is the VIN?');
+      if (n < 3) return findStep();
       st.phase = 'compare'; compare();
     }
 
@@ -244,9 +262,9 @@
     function compare() {
       var c = cs();
       document.getElementById('vdwrap').style.display = 'none';
-      step('Compare all four VINs one character at a time. Tap a character that does NOT match, or tap “They all match.”');
       work.innerHTML = '<div class="card inner">' + rowsHtml(c, false) + '<div class="vindetective-ch"><button id="vdsame">✓ They all match</button></div></div>';
-      fb.innerHTML = '';
+      say('Compare all four VINs one character at a time. Tap a character that does NOT match, or tap “They all match.”', '');
+      go('Tap a VIN character that doesn’t match, or They all match.', [work.querySelector('.vindetective-rows'), $('vdsame')]);
       [].forEach.call(work.querySelectorAll('.vb'), function (b) {
         b.onclick = function () {
           if (st.phase !== 'compare') return;
@@ -263,7 +281,7 @@
     }
     function compared(diff) {
       var c = cs(); st.phase = 'decode'; sfx.clip();
-      step(diff ? 'Red flag found! Next, decode the VIN.' : 'They match. Next, decode the VIN.');
+
       work.innerHTML = '<div class="card inner">' + rowsHtml(c, true) + '</div>';
       if (diff) {
         var who = c.type === 'door' ? 'The door sticker doesn’t match the dash plate.' : c.type === 'title' ? 'The title’s VIN doesn’t match the car.' : 'The dash plate doesn’t match the door sticker and the title.';
@@ -271,6 +289,7 @@
         say('<b>✓ Good eye: they don’t match!</b> ' + who + ' <div class="vindetective-flag">🚩 Every VIN on one car must be exactly the same.</div>', 'good');
       } else say('<b>✓ Right: all four match.</b> Same car, same paperwork. Now decode it.', 'good');
       act.innerHTML = '<button class="btn primary" id="vdgo">Decode the VIN ▶</button>';
+      goBtn('Tap Decode the VIN, below.');
       document.getElementById('vdgo').onclick = function () { act.innerHTML = ''; decodeYear(); };
     }
 
@@ -288,13 +307,11 @@
     }
     function decodeYear() {
       var c = cs(), v = c.dash, done = false;
-      step('Tap the character that tells the MODEL YEAR.');
       bigRow(v, function (i) {
         if (done) return;
         if (i !== 9) return wrong('<b>✗ Not that one.</b> You tapped ' + POSNAME(i) + '. <div class="rightans">The model year is character <b>10</b>.</div>');
         done = true; mark([9]); sfx.clip(); fb.innerHTML = '';
         var code = v[9], ys = shuffle([c.year, c.year + 10 <= 2030 ? c.year + 10 : c.year - 3, c.year + (c.year < 2025 ? 1 : -2)].filter(function (y, k, a) { return a.indexOf(y) === k; }));
-        step('Character 10 is “' + code + '.” What year is that?');
         choices('Character 10 is “' + code + '.” What model year is it?', ys.map(String), function (ans) {
           if (+ans !== c.year) return wrong('<b>✗ Not ' + ans + '.</b> ' + ans + ' would be the code ' + yearCode(+ans) + '. <div class="rightans">“' + code + '” = ' + c.year + '. (2001–2009 are the digits 1–9. From 2010 the letters start again at A, with no I, O, Q, U or Z.)</div>');
           sfx.clip();
@@ -302,6 +319,7 @@
           if (!ok) st.flags.push('The VIN says ' + c.year + ', but the ad says ' + c.listYear + '.');
           say('<b>✓ “' + code + '” = ' + c.year + '.</b> ' + (ok ? 'The ad says ' + c.listYear + ' too. ✓' : '<div class="vindetective-flag">🚩 But the ad says <b>' + c.listYear + '</b>! The car is older than the seller claims, so the price is too high.</div>'), ok ? 'good' : 'good');
           act.innerHTML = '<button class="btn primary" id="vdgo">Next: who made it? ▶</button>';
+          goBtn('Tap Next: who made it?, below.');
           document.getElementById('vdgo').onclick = function () { act.innerHTML = ''; decodeWmi(); };
         });
         var ex = document.getElementById('vdextra');
@@ -310,11 +328,12 @@
           var rows = ''; for (var y = 2001; y <= 2030; y++) rows += '<div class="yc"><b>' + yearCode(y) + '</b><span>' + y + '</span></div>';
           ex.innerHTML = '<div class="ygrid">' + rows + '</div>';
         };
+        go('Character 10 is “' + code + '.” What model year is it? Pick below.', qBtns());
       });
+      go('Tap the character that tells the MODEL YEAR.', [vinRow()]);
     }
     function decodeWmi() {
       var c = cs(), v = c.dash, done = false, askCountry = Math.random() < 0.5;
-      step('Tap the characters that tell WHO made the car and WHERE (the WMI).');
       bigRow(v, function (i) {
         if (done) return;
         if (i > 2) return wrong('<b>✗ Not that one.</b> You tapped ' + POSNAME(i) + '. <div class="rightans">The World Manufacturer Identifier (WMI) is characters <b>1 to 3</b>.</div>');
@@ -326,25 +345,28 @@
             if (ans !== C) return wrong('<b>✗ Not ' + ans + '.</b> <div class="rightans">“' + v[0] + '” = ' + c.maker[1] + '. (1, 4, 5 = USA · 2 = Canada · 3 = Mexico · J = Japan · K = Korea · W = Germany · S = UK)</div>');
             wmiDone(c);
           });
+          go('Character 1 is “' + v[0] + '.” Where was the car built? Pick below.', qBtns());
         } else {
           var used = {}, others = []; shuffle(WMI).forEach(function (m) { if (m[2] !== c.maker[2] && !used[m[2]] && others.length < 2) { used[m[2]] = 1; others.push(m[2]); } });
           choices('“' + v.slice(0, 3) + '”: who made this car?', shuffle([c.maker[2]].concat(others)), function (ans) {
             if (ans !== c.maker[2]) return wrong('<b>✗ Not ' + ans + '.</b> <div class="rightans">“' + v.slice(0, 3) + '” = ' + c.maker[2] + ', built in ' + c.maker[1] + '.</div>');
             wmiDone(c);
           });
+          go('“' + v.slice(0, 3) + '”: who made this car? Pick below.', qBtns());
         }
       });
+      go('Tap a character that tells WHO made the car.', [vinRow()]);
     }
     function wmiDone(c) {
       sfx.clip();
       say('<b>✓ “' + c.dash.slice(0, 3) + '” = ' + c.maker[2] + ', built in ' + c.maker[1] + '.</b> The ad says ' + c.maker[2] + ' too. ✓', 'good');
       act.innerHTML = '<button class="btn primary" id="vdgo">Next: is it a real VIN? ▶</button>';
+      goBtn('Tap Next: is it a real VIN?, below.');
       document.getElementById('vdgo').onclick = function () { act.innerHTML = ''; letters(); };
     }
     function letters() {
       var c = cs(), v = c.dash, done = false, badI = -1;
       for (var i = 0; i < 17; i++) if (/[IOQ]/.test(v[i])) badI = i;
-      step('Three letters are NEVER used in a VIN. Tap one if you see it, or tap “None here.”');
       bigRow(v, function (i) {
         if (done) return;
         if (i !== badI) return wrong('<b>✗ “' + v[i] + '” is allowed.</b> <div class="rightans">The letters that never appear in a VIN are <b>I, O and Q</b> (they look like 1 and 0).</div>');
@@ -354,6 +376,8 @@
         checkBtn();
       });
       document.getElementById('vdq').innerHTML = '<div class="vindetective-ch"><button id="vdnone">None here</button></div>';
+      say('Three letters are NEVER used in a VIN. Tap one if you see it, or tap “None here.”', '');
+      go('Tap a letter that is never used in a VIN, or None here.', [vinRow(), $('vdnone')]);
       document.getElementById('vdnone').onclick = function () {
         if (done) return;
         if (badI >= 0) return wrong('<b>✗ Look again.</b> One of these characters is a letter that is never used in a VIN. <div class="rightans">Look for <b>I, O or Q</b>. They’re easy to mix up with 1 and 0.</div>');
@@ -362,20 +386,20 @@
     }
     function checkBtn() {
       act.innerHTML = '<button class="btn primary" id="vdgo">Next: the check digit ▶</button>';
+      goBtn('Tap Next: the check digit, below.');
       document.getElementById('vdgo').onclick = function () { act.innerHTML = ''; checkStep(); };
     }
     function checkStep() {
       var c = cs(), v = c.dash, done = false;
-      step('Tap the CHECK DIGIT.');
       bigRow(v, function (i) {
         if (done) return;
         if (i !== 8) return wrong('<b>✗ Not that one.</b> You tapped ' + POSNAME(i) + '. <div class="rightans">The check digit is character <b>9</b>. It’s always a number 0–9 or the letter X.</div>');
         done = true; mark([8]); sfx.clip(); fb.innerHTML = '';
-        step('Now run the check-digit math on the other 16 characters.');
         var q = document.getElementById('vdq');
         q.innerHTML = '<p>The check digit is worked out from the other 16 characters with a math formula. If it doesn’t match, the VIN was made up or changed. ' + ui.sayBtn('The check digit is worked out from the other 16 characters with a math formula. If it does not match, the VIN was made up or changed.') + '</p><button class="btn primary" id="vdmath">🧮 Run the check-digit math</button><div id="vdres"></div>';
+        go('Tap Run the check-digit math.', [$('vdmath')]);
         document.getElementById('vdmath').onclick = function () {
-          this.disabled = true; var res = document.getElementById('vdres'), want = checkDigit(v);
+          this.disabled = true; go('Wait for the math.', []); var res = document.getElementById('vdres'), want = checkDigit(v);
           res.innerHTML = '<p>Calculating…</p>';
           setTimeout(function () {
             if (!document.body.contains(res)) return;
@@ -388,13 +412,14 @@
           }, RM ? 100 : 900);
         };
       });
+      go('Tap the CHECK DIGIT.', [vinRow()]);
     }
 
     /* ---------- decision ---------- */
     function decision() {
       var c = cs(); st.phase = 'decide';
-      step('Your call: buy this car, or walk away?');
       act.innerHTML = '<button class="btn primary" id="vdbuy">✓ Looks legit: keep going (history report + mechanic)</button><button class="btn" id="vdwalk">🚶 Walk away</button>';
+      go('Your call: buy this car, or walk away? Tap below.', [$('vdbuy'), $('vdwalk')]);
       var flagList = st.flags.length ? '<ul>' + st.flags.map(function (f) { return '<li>' + ui.esc(f) + '</li>'; }).join('') + '</ul>' : '';
       document.getElementById('vdbuy').onclick = function () {
         act.innerHTML = '';
@@ -428,7 +453,7 @@
       }[c.type] || '';
     }
     function busted(c, flagList) {
-      st.phase = 'anim';
+      st.phase = 'anim'; go('Watch what happens.', []);
       document.getElementById('vdwrap').style.display = '';
       st.zoom.innerHTML = ''; st.fx.innerHTML = '';
       var z = st.fx, stamp = { door: 'REBUILT?', title: 'STOLEN', year: 'OVERPAID', letter: 'STOLEN', check: 'FAKE VIN' }[c.type];
@@ -459,17 +484,19 @@
     function nextCase() {
       st.log.push({ c: cs(), miss: st.caseMiss });
       act.innerHTML = '<button class="btn primary" id="vdnext">' + (st.c + 1 < st.cases.length ? 'Next case ▶' : 'See my results') + '</button>';
+      go(st.c + 1 < st.cases.length ? 'Tap Next case, below.' : 'Tap See my results, below.', [$('vdnext')]);
       document.getElementById('vdnext').onclick = function () { st.c++; if (st.c >= st.cases.length) return done(); startCase(); };
     }
     function done() {
       st.phase = 'done'; listEl.innerHTML = ''; work.innerHTML = ''; document.getElementById('vdwrap').style.display = 'none';
-      step('Case files closed!');
+      step('Read your results, or tap Do it again.');
       var pct = Math.max(0, 100 - st.mistakes * 10);
       ui.setBest('sim:vindetective', pct); if (!st.mistakes) ui.confetti();
       var name = { clean: 'All good', door: 'Door sticker didn’t match', title: 'Title for a different car', year: 'Older than the ad said', letter: 'Fake plate (I, O or Q)', check: 'Check digit failed' };
       say('<b>🔎 You solved ' + st.cases.length + ' cases.</b> Mistakes: ' + st.mistakes + '.<ul>' + st.log.map(function (l, i) { return '<li>Case ' + (i + 1) + ' (' + l.c.year + ' ' + ui.esc(l.c.maker[2]) + '): ' + name[l.c.type] + (l.c.type === 'clean' ? ' → buy' : ' → walk away') + (l.miss ? '' : ' ✓') + '</li>'; }).join('') + '</ul>' +
         '<div class="rightans"><b>VIN detective checklist:</b> Find the VIN on the dash (bottom of the windshield, driver’s side), the driver’s door jamb sticker and the title. They must all match the ad. Character 10 = the year. Characters 1–3 = who made it and where. No I, O or Q. Character 9 = the check digit. Then run a history report and get an inspection.</div>', st.mistakes ? '' : 'good');
       act.innerHTML = '<button class="btn primary" id="vdagain">Do it again</button>';
+      nextOn([$('vdagain')]);
       document.getElementById('vdagain').onclick = reset;
     }
     function reset() {

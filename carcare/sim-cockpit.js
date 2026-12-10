@@ -62,6 +62,7 @@ CC.simList.push({ id: 'cockpit', unit: 'road', icon: '🚗', title: 'Behind the 
       '.cockpit-ask{width:100%}.cockpit-ask p{margin:4px 0 6px;font-weight:700}',
       '.sim .cockpit-hit{fill:rgba(255,225,77,0);cursor:pointer;outline:none}',
       '.sim .cockpit-hit:hover,.sim .cockpit-hit:focus-visible{fill:rgba(255,225,77,.16);stroke:#ffcf33;stroke-width:3}',
+      '.sim .cockpit-hit.cc-next{fill:rgba(255,225,77,.16);stroke:#ffcf33;stroke-width:3;stroke-dasharray:8 6}',
       '.sim .cockpit-pill{cursor:pointer;outline:none}.sim .cockpit-pill rect{fill:#222838;stroke:#56607a;stroke-width:2}',
       '.sim .cockpit-pill text{font:800 14px system-ui,sans-serif;fill:#e8ecf5;pointer-events:none}',
       '.sim .cockpit-pill.on rect{fill:#3a3070;stroke:#ffcf33;stroke-width:3}.sim .cockpit-pill:focus-visible rect{stroke:#fff;stroke-width:3}',
@@ -119,17 +120,55 @@ CC.simList.push({ id: 'cockpit', unit: 'road', icon: '🚗', title: 'Behind the 
     function note(title, why) { say('<b>' + ui.esc(title) + '</b> ' + ui.esc(why || ''), title + ' ' + (why || ''), ''); }
     function showStats() { stats.innerHTML = M ? '<span>Mistakes: ' + (M.cur && M.cur.bonus ? M.bm : M.mistakes) + '</span>' : ''; }
     function stepNow() {
-      if (!R) return; var t = typeof R.step === 'function' ? R.step() : R.step;
+      if (!R) return;
+      var t = R.done ? ['Tap ' + (P.nextLabel || 'Next') + ' below the picture.', ['next']] : typeof R.step === 'function' ? R.step() : R.step;
+      var g = null; if (t && typeof t === 'object') { g = t[1] || []; t = t[0]; }
       if (t && t !== P.lastStep) { P.lastStep = t; stepEl.innerHTML = '<b>' + ui.esc(t) + '</b> ' + ui.sayBtn(t); }
+      var gk = (g || []).join(',') + '|' + tab + '|' + (P.outside ? 1 : 0);
+      if (gk !== P.glowKey || P.gdirty) { P.glowKey = gk; P.gdirty = false; nextOn(glowEls(g || [])); }
     }
-    function setStep(t) { P.lastStep = t; stepEl.innerHTML = '<b>' + ui.esc(t) + '</b> ' + ui.sayBtn(t); }
+    function setStep(t, els) { P.lastStep = t; stepEl.innerHTML = '<b>' + ui.esc(t) + '</b> ' + ui.sayBtn(t); P.glowKey = 'end'; nextOn(els || []); }
+    /* the yellow glow (cc-next) on what to touch now */
+    function nextOn(els) {
+      [].forEach.call(box.querySelectorAll('.cc-next'), function (e) { e.classList.remove('cc-next'); });
+      (els || []).forEach(function (e) { if (e && e.classList) e.classList.add('cc-next'); });
+    }
+    var TABFOR = { brake: 'pedals', gas: 'pedals', clutch: 'pedals', shift: 'console', pb: 'console', stalks: 'stalks', lever: 'hood' };
+    function glowEls(toks) {
+      var out = [], cc = P.cc || {}, o = P.out || {};
+      function add(x) { if (x && x.length !== undefined && !x.classList) { [].forEach.call(x, add); return; } if (x) out.push(x); }
+      toks.forEach(function (tk) {
+        var b = tk.split(':')[0], arg = tk.split(':')[1], need = TABFOR[b];
+        if (need && !P.outside) {
+          if (tab !== need) { add(tabsEl.querySelector('.cockpit-tab[data-t="' + need + '"]')); add(G.hit && G.hit[need]); return; }
+          if (b === 'brake' || b === 'gas' || b === 'clutch') add(cc.pedHit && cc.pedHit[b]);
+          else if (b === 'shift') add(cc.shiftHit && (arg ? cc.shiftHit[arg] : Object.keys(cc.shiftHit).map(function (k) { return cc.shiftHit[k]; })));
+          else if (b === 'pb') add(cc.pbHit);
+          else if (b === 'stalks') add((cc.pills || []).map(function (p) { return p.g; }));
+          else if (b === 'lever') add(cc.levHit);
+          return;
+        }
+        if (b === 'ign') add(G.ignHit);
+        else if (b === 'haz') add(G.hazHit);
+        else if (b === 'tabs') add(tabsEl.querySelectorAll('.cockpit-tab'));
+        else if (b === 'ask') add(act.querySelectorAll('.jprepbtn:not([disabled])'));
+        else if (b === 'gap') add(o.gap);
+        else if (b === 'latch') add(o.latch);
+        else if (b === 'hood') add(o.hood);
+        else if (b === 'prop') { add(o.rod); add(o.stick); add($('kpfriend')); add($('kpletgo')); }
+        else if (b === 'hole') add(o.hole);
+        else add($({ next: 'kpnext', out: 'kpout', 'in': 'kpin', ease: 'kpease', drive: 'kpdrive', hint: 'kphint' }[b] || 'none'));
+      });
+      return out;
+    }
     function ask(prompt, list, onRight) {
       var order = shuffle(list);
       act.innerHTML = '<div class="cockpit-ask"><p>' + ui.esc(prompt) + ' ' + ui.sayBtn(prompt + ' ' + order.map(function (c) { return c[0]; }).join('. '), 'Read choices') + '</p><div class="jprepgrid">' +
         order.map(function (c, i) { return '<button class="jprepbtn" data-i="' + i + '">' + ui.esc(c[0]) + '</button>'; }).join('') + '</div></div>';
+      P.gdirty = true;
       [].forEach.call(act.querySelectorAll('.jprepbtn'), function (b) {
         b.onclick = function () {
-          var c = order[+b.dataset.i]; b.disabled = true;
+          var c = order[+b.dataset.i]; b.disabled = true; P.gdirty = true;
           if (!c[1]) { b.classList.add('no'); return oops('Not that.', c[2]); }
           b.classList.add('ok'); onRight(c);
         };
@@ -444,20 +483,21 @@ CC.simList.push({ id: 'cockpit', unit: 'road', icon: '🚗', title: 'Behind the 
       var hz = mk('g', {}, G.cabin);
       mk('image', { href: IMG + 'hazard-button.png', x: 546, y: 391, width: 82.5, height: 67.5 }, hz);
       G.hazGlow = mk('rect', { x: 549, y: 394, width: 76.5, height: 61.5, rx: 11, fill: '#ff3b30', opacity: 0, 'pointer-events': 'none' }, hz);
-      var hzh = hitEl(hz, 'rect', { x: 536, y: 384, width: 102, height: 82, rx: 12 }, 'Hazard lights button (red triangle)');
+      var hzh = hitEl(hz, 'rect', { x: 536, y: 384, width: 102, height: 82, rx: 12 }, 'Hazard lights button (red triangle)'); G.hazHit = hzh; G.hit = {};
       onTap(hzh, toggleHaz);
       /* console readout */
       G.conAuto = mk('g', {}, G.cabin); G.conTxt = {};
       GEARS.forEach(function (g, i) { G.conTxt[g] = txt(G.conAuto, 521 + i * 33, 505, g, 'cockpit-lbl', 'middle'); G.conTxt[g].style.fontSize = '24px'; });
       G.conMan = txt(G.cabin, 587, 505, '', 'cockpit-lbl', 'middle'); G.conMan.style.fontSize = '20px';
       G.conPB = txt(G.cabin, 585, 576, '', 'cockpit-sm', 'middle');
-      onTap(hitEl(G.cabin, 'rect', { x: 498, y: 462, width: 179, height: 136, rx: 10 }, 'Shifter and parking brake: open the close-up'), function () { setTab('console'); });
+      onTap(G.hit.console = hitEl(G.cabin, 'rect', { x: 498, y: 462, width: 179, height: 136, rx: 10 }, 'Shifter and parking brake: open the close-up'), function () { setTab('console'); });
       /* hood release, low on the left */
       mk('image', { href: IMG + 'hood-release.png', x: 16, y: 472, width: 56, height: 40 }, G.cabin);
-      onTap(hitEl(G.cabin, 'rect', { x: 2, y: 452, width: 92, height: 80, rx: 10 }, 'Under the dash by your left knee: open the close-up'), function () { setTab('hood'); });
-      onTap(hitEl(G.cabin, 'rect', { x: 92, y: 424, width: 120, height: 34, rx: 10 }, 'Left stalk: lights and turn signal. Open the close-up'), function () { setTab('stalks'); });
-      onTap(hitEl(G.cabin, 'rect', { x: 296, y: 424, width: 120, height: 34, rx: 10 }, 'Right stalk: wipers. Open the close-up'), function () { setTab('stalks'); });
-      onTap(hitEl(G.cabin, 'rect', { x: 236, y: 540, width: 200, height: 60, rx: 10 }, 'Pedals: open the close-up'), function () { setTab('pedals'); });
+      onTap(G.hit.hood = hitEl(G.cabin, 'rect', { x: 2, y: 452, width: 92, height: 80, rx: 10 }, 'Under the dash by your left knee: open the close-up'), function () { setTab('hood'); });
+      G.hit.stalks = [];
+      onTap(G.hit.stalks[0] = hitEl(G.cabin, 'rect', { x: 92, y: 424, width: 120, height: 34, rx: 10 }, 'Left stalk: lights and turn signal. Open the close-up'), function () { setTab('stalks'); });
+      onTap(G.hit.stalks[1] = hitEl(G.cabin, 'rect', { x: 296, y: 424, width: 120, height: 34, rx: 10 }, 'Right stalk: wipers. Open the close-up'), function () { setTab('stalks'); });
+      onTap(G.hit.pedals = hitEl(G.cabin, 'rect', { x: 236, y: 540, width: 200, height: 60, rx: 10 }, 'Pedals: open the close-up'), function () { setTab('pedals'); });
       G.out = mk('g', { style: 'display:none' }, svg);
       G.fx = mk('g', {}, svg);
     }
@@ -473,7 +513,7 @@ CC.simList.push({ id: 'cockpit', unit: 'road', icon: '🚗', title: 'Behind the 
         mk('image', { href: IMG + 'ignition-key.png', width: 190, height: 110, 'clip-path': 'url(#cockpit-keyclip)' }, G.key);
       }
       G.ignLbl = txt(w, IGN[0], IGN[1] + 54, '', 'cockpit-sm', 'middle'); G.ignLbl.style.fill = '#e8ecf5';
-      var h = hitEl(w, 'circle', { cx: IGN[0], cy: IGN[1], r: 48 }, V.push ? 'ENGINE START STOP button' : 'Ignition key: tap to turn it, press and hold for START');
+      var h = hitEl(w, 'circle', { cx: IGN[0], cy: IGN[1], r: 48 }, V.push ? 'ENGINE START STOP button' : 'Ignition key: tap to turn it, press and hold for START'); G.ignHit = h; P.gdirty = true;
       h.addEventListener('pointerdown', function (ev) { ev.preventDefault(); try { h.setPointerCapture(ev.pointerId); } catch (e) {} ignDown(); });
       h.addEventListener('pointerup', ignUp); h.addEventListener('pointercancel', ignUp);
       h.addEventListener('keydown', function (e) { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); ignDown(); } else if (e.key === ' ' || e.key === 'Enter') e.preventDefault(); });
@@ -636,11 +676,12 @@ CC.simList.push({ id: 'cockpit', unit: 'road', icon: '🚗', title: 'Behind the 
     var TABS = [['pedals', '🦶 Pedals'], ['console', '🕹️ Shifter + parking brake'], ['stalks', '💡 Lights, signals, wipers'], ['hood', '🔧 Under the dash']];
     function setTab(t) { tab = t; buildTabs(); buildClose(); }
     function buildTabs() {
+      P.gdirty = true;
       tabsEl.innerHTML = TABS.map(function (t) { return '<button class="cockpit-tab' + (t[0] === tab ? ' on' : '') + '" data-t="' + t[0] + '"' + (P.outside ? ' disabled' : '') + '>' + t[1] + '</button>'; }).join('');
       [].forEach.call(tabsEl.querySelectorAll('.cockpit-tab'), function (b) { b.onclick = function () { setTab(b.dataset.t); }; });
     }
     function panelBg(title) {
-      csv.innerHTML = ''; P.cc = { pills: [] };
+      csv.innerHTML = ''; P.cc = { pills: [], pedHit: {}, shiftHit: {}, levHit: [] }; P.gdirty = true;
       mk('rect', { x: 0, y: 0, width: 400, height: 480, fill: '#121722' }, csv);
       if (title) txt(csv, 14, 26, title, 'cockpit-lbl');
     }
@@ -666,7 +707,7 @@ CC.simList.push({ id: 'cockpit', unit: 'road', icon: '🚗', title: 'Behind the 
         var stt = txt(csv, x, 350, '', 'cockpit-sm', 'middle');
         var hit = hitEl(csv, 'rect', { x: x + (sp.pad[0] - sp.px) * s - 14, y: 44 + (sp.pad[1] - sp.py) * s - 14, width: sp.pad[2] * s + 28, height: sp.pad[3] * s + 28, rx: 12 },
           w === 'clutch' ? 'Clutch pedal: tap to push it in or let it out, or drag it' : (w === 'brake' ? 'Brake pedal' : 'Gas pedal') + ': tap so your foot stays on, or press and hold');
-        if (w === 'clutch') bindClutch(hit); else bindPedal(hit, w);
+        if (w === 'clutch') bindClutch(hit); else bindPedal(hit, w); P.cc.pedHit[w] = hit;
         P.cc.ped[w] = { g: g, st: stt, x: x, s: s, sp: sp };
       });
       txt(csv, 200, 392, 'Tap = foot stays on. Tap again = foot off.', 'cockpit-sm', 'middle');
@@ -699,7 +740,7 @@ CC.simList.push({ id: 'cockpit', unit: 'road', icon: '🚗', title: 'Behind the 
         GEARS.forEach(function (g) {
           var y = 30 + AUTO_SLOT[g];
           P.cc.gt[g] = txt(csv, 212, y + 6, g + ' = ' + GEAR_NAME[g], 'cockpit-lbl');
-          onTap(hitEl(csv, 'rect', { x: 20, y: y - 24, width: 370, height: 48, rx: 10 }, 'Shift to ' + g + ', ' + GEAR_NAME[g]), function () { shift(g); });
+          onTap(P.cc.shiftHit[g] = hitEl(csv, 'rect', { x: 20, y: y - 24, width: 370, height: 48, rx: 10 }, 'Shift to ' + g + ', ' + GEAR_NAME[g]), function () { shift(g); });
         });
         P.cc.handle = mk('g', { 'class': 'cockpit-grab' }, csv); mk('image', { href: IMG + 'shift-handle.png', width: 100, height: 125 }, P.cc.handle);
         var hd = null;
@@ -712,7 +753,7 @@ CC.simList.push({ id: 'cockpit', unit: 'road', icon: '🚗', title: 'Behind the 
         var bx = 60, by = 30, s = 1.25;
         mk('image', { href: IMG + 'manual-shift-base.png', x: bx, y: by, width: 198 * s, height: 184 * s }, csv);
         txt(csv, bx + 96 * s + 16, by + 90 * s + 18, 'N', 'cockpit-lbl', 'middle');
-        Object.keys(MAN_SLOT).forEach(function (g) { var p = MAN_SLOT[g]; onTap(hitEl(csv, 'circle', { cx: bx + p[0] * s, cy: by + p[1] * s, r: 27 }, 'Shift to ' + (GEAR_NAME[g] || g)), function () { shift(g); }); });
+        Object.keys(MAN_SLOT).forEach(function (g) { var p = MAN_SLOT[g]; onTap(P.cc.shiftHit[g] = hitEl(csv, 'circle', { cx: bx + p[0] * s, cy: by + p[1] * s, r: 27 }, 'Shift to ' + (GEAR_NAME[g] || g)), function () { shift(g); }); });
         P.cc.knob = mk('g', { 'class': 'cockpit-grab' }, csv); mk('image', { href: IMG + 'manual-knob.png', x: -31, y: -31, width: 62, height: 62 }, P.cc.knob);
         P.cc.mbx = [bx, by, s];
         var kd = null;
@@ -725,7 +766,7 @@ CC.simList.push({ id: 'cockpit', unit: 'road', icon: '🚗', title: 'Behind the 
       mk('image', { href: IMG + 'parking-brake-base.png', x: 60, y: 372, width: 220, height: 90 }, csv);
       P.cc.lever = mk('image', { href: IMG + 'parking-brake-lever.png', width: 240, height: 70 }, csv);
       P.cc.pbt = txt(csv, 14, 352, '', 'cockpit-lbl');
-      var pb = hitEl(csv, 'rect', { x: 50, y: 330, width: 340, height: 145, rx: 12 }, 'Parking brake lever: tap to pull it up or release it'), pd = null;
+      var pb = hitEl(csv, 'rect', { x: 50, y: 330, width: 340, height: 145, rx: 12 }, 'Parking brake lever: tap to pull it up or release it'), pd = null; P.cc.pbHit = pb;
       pb.addEventListener('pointerdown', function (ev) { ev.preventDefault(); F.audio(); try { pb.setPointerCapture(ev.pointerId); } catch (e) {} pd = toPt(csv, ev).y; });
       var pup = function (ev) { if (pd === null) return; var dy = toPt(csv, ev).y - pd; pd = null; if (dy < -15) setPB(true); else if (dy > 15) setPB(false); else setPB(!V.pbrake); };
       pb.addEventListener('pointerup', pup); pb.addEventListener('pointercancel', function () { pd = null; });
@@ -778,7 +819,7 @@ CC.simList.push({ id: 'cockpit', unit: 'road', icon: '🚗', title: 'Behind the 
         }
         mk('rect', { x: x - 26, y: y + 84, width: 52, height: 14, rx: 7, fill: '#59616e' }, g);
         var h = hitEl(csv, 'rect', { x: x - 60, y: y - 8, width: 120, height: 120, rx: 12 }, 'Pull the lever with a picture of ' + LEVER[k]);
-        onTap(h, function () { pullLever(k, g); });
+        onTap(h, function () { pullLever(k, g); }); P.cc.levHit.push(h);
         P.cc.lev[k] = g;
       });
       txt(csv, 200, 236, 'Tap a lever to pull it.', 'cockpit-sm', 'middle');
@@ -829,7 +870,7 @@ CC.simList.push({ id: 'cockpit', unit: 'road', icon: '🚗', title: 'Behind the 
     /* ================= outside view: front of the car (hood mission) ================= */
     function showOutside(on) { P.outside = on; G.cabin.style.display = on ? 'none' : ''; G.out.style.display = on ? '' : 'none'; if (on) drawOutside(); buildTabs(); buildClose(); ctlButtons(); }
     function drawOutside() {
-      var g = G.out, H = P.hood, body = '#2f5f9a', up = H.stage === 'up' || H.stage === 'propped'; g.innerHTML = '';
+      var g = G.out, H = P.hood, body = '#2f5f9a', up = H.stage === 'up' || H.stage === 'propped'; g.innerHTML = ''; P.out = { gap: [] }; P.gdirty = true;
       mk('rect', { x: 0, y: 60, width: 760, height: 420, fill: '#6a717c' }, g);
       mk('rect', { x: 40, y: 80, width: 200, height: 90, rx: 4, fill: '#b08d5e' }, g);
       mk('rect', { x: 0, y: 470, width: 760, height: 130, fill: '#3d424a' }, g);
@@ -853,14 +894,14 @@ CC.simList.push({ id: 'cockpit', unit: 'road', icon: '🚗', title: 'Behind the 
         var pts = '155,252 605,252 655,' + e + ' 105,' + e;
         G.hoodOut = mk('polygon', { points: pts, fill: body, stroke: '#244a78', 'stroke-width': 3 }, g);
         mk('polyline', { points: '190,262 570,262', stroke: '#6f9fd6', 'stroke-width': 3, opacity: 0.6 }, g);
-        var hh = hitEl(g, 'polygon', { points: '155,252 605,252 655,' + (e - 4) + ' 105,' + (e - 4) }, 'The hood: tap or drag up to lift it'), hy = null;
+        var hh = hitEl(g, 'polygon', { points: '155,252 605,252 655,' + (e - 4) + ' 105,' + (e - 4) }, 'The hood: tap or drag up to lift it'), hy = null; P.out.hood = hh;
         hh.addEventListener('pointerdown', function (ev) { ev.preventDefault(); F.audio(); try { hh.setPointerCapture(ev.pointerId); } catch (x) {} hy = toPt(svg, ev).y; });
         hh.addEventListener('pointerup', function () { if (hy === null) return; hy = null; liftHood(); });
         hh.addEventListener('pointercancel', function () { hy = null; });
         hh.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); liftHood(); } });
         if (H.stage === 'popped' || H.stage === 'found') {
           for (var z = 0; z < 5; z++) (function (z) {
-            onTap(hitEl(g, 'rect', { x: 132 + z * 99, y: e - 10, width: 97, height: 330 - e + 22, rx: 6 }, 'Feel along the gap under the hood, spot ' + (z + 1) + ' of 5'), function () { feelGap(z); });
+            onTap(P.out.gap[z] = hitEl(g, 'rect', { x: 132 + z * 99, y: e - 10, width: 97, height: 330 - e + 22, rx: 6 }, 'Feel along the gap under the hood, spot ' + (z + 1) + ' of 5'), function () { feelGap(z); });
           })(z);
         }
         if (H.stage === 'found') drawLatch(g, 132 + H.zone * 99 + 48);
@@ -884,10 +925,10 @@ CC.simList.push({ id: 'cockpit', unit: 'road', icon: '🚗', title: 'Behind the 
           mk('line', { x1: 560, y1: 560, x2: 720, y2: 544, stroke: '#8a5a2b', 'stroke-width': 11, 'stroke-linecap': 'round' }, g);
           txt(g, 640, 590, 'a stick', 'cockpit-sm', 'middle').style.fill = '#e8ecf5';
           txt(g, 315, 346, 'prop rod (in its clip)', 'cockpit-sm', 'middle').style.fill = '#e8ecf5';
-          onTap(hitEl(g, 'rect', { x: 548, y: 520, width: 190, height: 60, rx: 10 }, 'Prop the hood with a stick'), function () { oops('Not a stick.', 'A stick can slip, snap or roll and drop the heavy hood on your head or hands.', 'Use the car’s own prop rod (or the hood struts, if the car has them).'); });
-          var tg = hitEl(g, 'circle', { cx: 470, cy: 120, r: 40 }, 'The hole for the prop rod');
+          onTap(P.out.stick = hitEl(g, 'rect', { x: 548, y: 520, width: 190, height: 60, rx: 10 }, 'Prop the hood with a stick'), function () { oops('Not a stick.', 'A stick can slip, snap or roll and drop the heavy hood on your head or hands.', 'Use the car’s own prop rod (or the hood struts, if the car has them).'); });
+          var tg = hitEl(g, 'circle', { cx: 470, cy: 120, r: 40 }, 'The hole for the prop rod'); P.out.hole = tg;
           onTap(tg, function () { if (P.rodSel) placeRod(); else note('That’s the hole for the prop rod.', 'Tap the rod first, then tap here. Or drag the rod up here.'); });
-          var rh = hitEl(g, 'rect', { x: 186, y: 302, width: 256, height: 40, rx: 10 }, 'The prop rod: tap it, then tap the hole, or drag its end to the hole'), rd = null;
+          var rh = hitEl(g, 'rect', { x: 186, y: 302, width: 256, height: 40, rx: 10 }, 'The prop rod: tap it, then tap the hole, or drag its end to the hole'), rd = null; P.out.rod = rh;
           rh.addEventListener('pointerdown', function (ev) { ev.preventDefault(); F.audio(); try { rh.setPointerCapture(ev.pointerId); } catch (x) {} rd = { moved: false }; });
           rh.addEventListener('pointermove', function (ev) { if (!rd) return; var p = toPt(svg, ev); if (Math.hypot(p.x - 430, p.y - 322) > 15) rd.moved = true; if (rd.moved) { G.rod.setAttribute('x2', p.x); G.rod.setAttribute('y2', p.y); rd.p = p; } });
           var rup = function () { if (!rd) return; var r = rd; rd = null; if (!r.moved) { P.rodSel = !P.rodSel; G.rod.setAttribute('stroke', P.rodSel ? '#ffe14d' : '#d6dbe2'); if (P.rodSel) note('Rod picked up.', 'Now tap the hole in the hood.'); return; } if (r.p && Math.hypot(r.p.x - 470, r.p.y - 120) < 55) placeRod(); else { G.rod.setAttribute('x2', 430); G.rod.setAttribute('y2', 322); } };
@@ -908,7 +949,7 @@ CC.simList.push({ id: 'cockpit', unit: 'road', icon: '🚗', title: 'Behind the 
       mk('rect', { x: H.dir > 0 ? 34 : -46, y: -13, width: 12, height: 26, rx: 4, fill: '#f2c230' }, H.lever);
       txt(lens, 0, -52, 'Safety latch', 'cockpit-lbl', 'middle');
       txt(lens, 0, 48, H.dir > 0 ? 'slide →' : '← slide', 'cockpit-lbl', 'middle').style.fill = '#ffe14d';
-      var lh = hitEl(lens, 'rect', { x: -70, y: -34, width: 140, height: 64, rx: 12 }, 'Safety latch lever: slide it ' + (H.dir > 0 ? 'right' : 'left') + ', or tap it'), ld = null;
+      var lh = hitEl(lens, 'rect', { x: -70, y: -34, width: 140, height: 64, rx: 12 }, 'Safety latch lever: slide it ' + (H.dir > 0 ? 'right' : 'left') + ', or tap it'), ld = null; P.out.latch = lh;
       lh.addEventListener('pointerdown', function (ev) { ev.preventDefault(); F.audio(); try { lh.setPointerCapture(ev.pointerId); } catch (x) {} ld = { x: toPt(svg, ev).x, dx: 0, raw: 0 }; });
       lh.addEventListener('pointermove', function (ev) { if (!ld) return; ld.raw = toPt(svg, ev).x - ld.x; ld.dx = clamp(ld.raw * H.dir, 0, 45); H.lever.setAttribute('transform', 'translate(' + (ld.dx * H.dir) + ',0)'); });
       var lup = function () { if (!ld) return; var d = ld; ld = null; if (d.dx >= 28 || Math.abs(d.raw) < 6) return freeLatch(); H.lever.removeAttribute('transform'); if (d.raw * H.dir < -10) note('It slides the other way.', 'Follow the arrow.'); };
@@ -957,14 +998,21 @@ CC.simList.push({ id: 'cockpit', unit: 'road', icon: '🚗', title: 'Behind the 
     }
 
     /* ================= rounds ================= */
+    /* the next thing to do to start an automatic car (key or button), for the bar */
+    function startStep() {
+      if (V.ign === 'run') return V.keyHeld ? ['Let go of the key now!', ['ign']] : ['The engine is running. Watch the gauges.', []];
+      if (V.ign === 'crank') return [V.push ? 'Wait for the engine to start.' : 'Keep holding START until it runs (10 seconds at most).', V.push ? [] : ['ign']];
+      if (V.gear !== 'P') return ['Shift to P (Park).', ['shift:P']];
+      if (!V.brake) return ['Press the brake pedal (tap it so your foot stays on).', ['brake']];
+      if (V.push) return ['Keep your foot on the brake. Press ENGINE START.', ['ign']];
+      if (V.ign === 'off') return ['Tap the key to turn it to ACC.', ['ign']];
+      if (V.ign === 'acc') return ['Tap the key to ON. Watch the dash lights.', ['ign']];
+      return ['Press and HOLD the key in START.', ['ign']];
+    }
     function rStart() {
       var r = {
         setup: function () { newV({ push: Math.random() < 0.5 }); scene({ kind: 'garage' }); tab = 'pedals'; },
-        step: function () {
-          if (V.ign === 'run') return 'The engine is running. Watch the gauges and the warning lights.';
-          return V.push ? 'Start the car. This one has a START button. Check that the shifter is in P. Press and hold the brake pedal (or tap it so your foot stays on). Then press ENGINE START.'
-            : 'Start the car. This one has a key. Check that the shifter is in P. Press and hold the brake (or tap it so your foot stays on). Tap the key to ACC, then to ON and watch the dash lights. Then press and HOLD the key in START until the engine runs.';
-        },
+        step: startStep,
         guard: function (a) {
           if (a === 'crank' && V.gear === 'N') { oops('Use Park.', 'Many cars will start in Neutral, but in Neutral the car can roll. Park locks the transmission so the car stays put.', 'With your foot on the brake, move the shifter to P, then start the car.'); return false; }
         },
@@ -980,8 +1028,8 @@ CC.simList.push({ id: 'cockpit', unit: 'road', icon: '🚗', title: 'Behind the 
     }
     function rWeak() {
       var r = {
-        setup: function () { newV({ push: Math.random() < 0.5, battery: 'weak' }); scene({ kind: 'garage', cold: true }); r.tries = 0; },
-        step: function () { return r.asked ? 'Something is wrong. Pick what you think it is (below).' : 'The next morning it’s 5°F outside. Start the car again' + (V.push ? ' (START button).' : ' (key).'); },
+        setup: function () { newV({ push: Math.random() < 0.5, battery: 'weak' }); scene({ kind: 'garage', cold: true }); r.tries = 0; note('The next morning.', 'It’s 5°F outside. Start the car again' + (V.push ? ' (START button).' : ' (key).')); },
+        step: function () { return r.asked ? ['Something is wrong. What is it? Pick an answer below.', ['ask']] : startStep(); },
         on: function (ev) {
           if (ev !== 'weak') return false;
           r.tries++;
@@ -1003,8 +1051,8 @@ CC.simList.push({ id: 'cockpit', unit: 'road', icon: '🚗', title: 'Behind the 
     }
     function rNoFuel() {
       var r = {
-        setup: function () { newV({ push: false, fuel: 0 }); scene({ kind: 'garage' }); },
-        step: function () { return r.asked ? 'It cranks but won’t start. What’s wrong? Look at the dash, then pick below.' : 'Another day. Start the car (this one has a key). Hold the key in START until it runs.'; },
+        setup: function () { newV({ push: false, fuel: 0 }); scene({ kind: 'garage' }); note('Another day.', 'Start the car. This one has a key.'); },
+        step: function () { return r.asked ? ['It cranks but won’t start. Look at the dash. What’s wrong? Pick below.', ['ask']] : startStep(); },
         on: function (ev) {
           if (ev === 'crankstop') { if (!r.asked) note('It cranks, but it won’t start.', 'Good: you let go. Never crank for more than about 10 seconds at a time.'); doAsk(); return true; }
           if (ev === 'overcrank') { DEF.overcrank(); doAsk(); return true; }
@@ -1033,16 +1081,16 @@ CC.simList.push({ id: 'cockpit', unit: 'road', icon: '🚗', title: 'Behind the 
         step: function () {
           var s = P.hood.stage;
           if (!P.outside) {
-            if (s === 'slammed' && !V.hoodReleased) return 'The hood slammed shut and latched. Pull the hood release lever again, then get out.';
-            if (!V.hoodReleased) return 'You’re in the shop to check the oil. The engine is running. Make the car safe to work on, pull the hood release, then get out.';
-            return 'The hood popped. Make sure the car is safe to work on, then get out and go to the front of the car.';
+            if (s === 'slammed' && !V.hoodReleased) return ['Pull the hood release lever again (🔧 Under the dash).', ['lever']];
+            if (!V.hoodReleased) return ['Make the car safe to work on. Then pull the hood release.', ['tabs']];
+            return ['Is the car safe? Then tap Get out below the picture.', ['out']];
           }
-          if (s === 'popped') return 'The hood is up just a little. A safety latch still holds it. Find the latch: tap along the dark gap under the front edge of the hood.';
-          if (s === 'found') return 'Slide the safety latch the way the arrow points (drag it, or tap it).';
-          if (s === 'free') return 'The latch is open. Lift the hood all the way up (tap or drag the hood).';
-          if (s === 'up') return 'You’re holding the hood up. Prop it open so it can’t fall: pick the right thing to hold it.';
-          if (s === 'slammed') return 'The hood slammed shut and latched. Get back in and pull the release again.';
-          return 'The hood is open and propped.';
+          if (s === 'popped') return ['Find the safety latch: tap along the dark gap under the hood.', ['gap']];
+          if (s === 'found') return ['Slide the safety latch the way the arrow points.', ['latch']];
+          if (s === 'free') return ['Lift the hood: tap it or drag it up.', ['hood']];
+          if (s === 'up') return P.rodSel ? ['Tap the hole in the hood for the rod.', ['hole']] : ['Prop the hood open: pick what holds it up.', ['prop']];
+          if (s === 'slammed') return ['Tap Get back in the car below the picture.', ['in']];
+          return ['The hood is open and propped.', []];
         },
         on: function (ev, k) {
           if (ev !== 'lever') return false;
@@ -1097,6 +1145,7 @@ CC.simList.push({ id: 'cockpit', unit: 'road', icon: '🚗', title: 'Behind the 
       var r = {
         setup: function () {
           scene(CFG[k]); tab = 'stalks'; P.water = k === 'rain' ? 0.5 : 0; r.phase = 1;
+          if (M.ri > 0) note(LIGHT_TXT[k], k === 'night' ? 'Set your lights so you can see as far as possible, then tap Drive on (below the picture).' : 'Set the lights and wipers for this, then tap Drive on (below the picture).');
           act.innerHTML = '<button class="btn primary" id="kpdrive">▶ Drive on</button>';
           $('kpdrive').onclick = function () {
             ui.stopTalk(); var p = check();
@@ -1106,8 +1155,8 @@ CC.simList.push({ id: 'cockpit', unit: 'road', icon: '🚗', title: 'Behind the 
           };
         },
         step: function () {
-          if (r.phase === 2) return 'A car is coming toward you! Do the right thing with your lights before it gets close.';
-          return LIGHT_TXT[k] + (k === 'night' ? ' Set your lights so you can see as far as possible, then tap “Drive on.”' : ' Set the lights and wipers for this, then tap “Drive on.”');
+          if (r.phase === 2) return ['A car is coming! Fix your lights before it gets close.', ['stalks']];
+          return [{ day: 'Sunny day.', dusk: 'Dusk, other cars around.', rain: 'Steady rain.', fog: 'Thick fog.', night: 'Dark, empty road.' }[k] + (k === 'night' ? ' Set lights to see far. Tap Drive on.' : ' Set lights and wipers. Tap Drive on.'), ['stalks', 'drive']];
         },
         tick: function (dt) {
           if (r.phase !== 2 || !S.onc) return;
@@ -1131,8 +1180,12 @@ CC.simList.push({ id: 'cockpit', unit: 'road', icon: '🚗', title: 'Behind the 
     }
     function rStop() {
       var r = {
-        setup: function () { scene({ kind: 'road', time: 'day', wx: 'clear', sign: true }); tab = 'stalks'; r.sig = false; r.stopped = false; },
-        step: function () { return 'Your tire pressure light came on and the car pulls to one side: probably a flat tire. Pull over onto the right shoulder and park the car safely. The shoulder here is on a hill. (Stuck? Tap 💡 Hint.)'; },
+        setup: function () { scene({ kind: 'road', time: 'day', wx: 'clear', sign: true }); tab = 'stalks'; r.sig = false; r.stopped = false; note('Your tire pressure light came on.', 'The car pulls to one side: probably a flat tire. Pull over onto the right shoulder and park the car safely. The shoulder here is on a hill. Stuck? Tap Hint below the picture.'); },
+        step: function () {
+          if (!r.stopped && V.cruise) return ['Flat tire! Pull over onto the right shoulder safely.', ['stalks', 'brake', 'gas']];
+          if (!r.stopped) return ['Slow down and stop on the shoulder.', ['brake', 'gas']];
+          return ['Park the car safely on this hill. Stuck? Tap Hint below.', ['tabs', 'haz', 'ign']];
+        },
         hint: function () {
           if (!r.sig && V.cruise) return 'Push the left stalk UP for the RIGHT turn signal (💡 close-up).';
           if (V.speed > 0.1) return 'Press the brake pedal (🦶 close-up). Tap it so your foot stays on, or hold it, until the car stops.';
@@ -1176,11 +1229,31 @@ CC.simList.push({ id: 'cockpit', unit: 'road', icon: '🚗', title: 'Behind the 
       var r = {
         setup: function () { scene({ kind: 'road', time: 'day', wx: 'clear' }); V.off = V.offT = -450; tab = 'pedals'; },
         step: function () {
-          if (V.ign !== 'run') return 'This car has a stick shift. It’s parked in 1st gear with the parking brake on. Start it: push the clutch all the way IN (the left pedal), then turn the key to ON and hold it in START.';
-          if (V.speed < 1) return 'Get moving: keep the clutch in and the stick in 1st. Release the parking brake. Then let the clutch out SLOWLY with a little gas (tap “Ease the clutch out”, or drag the pedal up slowly).';
-          if (V.gear === '1') return 'Moving in 1st. Hold the gas to speed up. At about 2,500 to 3,000 RPM shift to 2nd: clutch IN, stick to 2, clutch out.';
-          if (V.gear === '2') return 'Now shift to 3rd the same way: clutch in, stick to 3, clutch out. Use the gas to speed up.';
-          return 'Clutch out and cruise in 3rd.';
+          if (V.gear !== r.gPrev) { r.fresh = r.gPrev !== undefined; r.gPrev = V.gear; }
+          if (V.clutch <= 0.3) r.fresh = false;
+          if (V.ign !== 'run') {
+            if (V.ign === 'crank') return ['Keep holding START until it runs (10 seconds at most).', ['ign']];
+            if (V.clutch < 0.8) return ['Push the clutch all the way IN (the left pedal).', ['clutch']];
+            if (V.ign === 'off') return ['Keep the clutch in. Tap the key to ACC.', ['ign']];
+            if (V.ign === 'acc') return ['Keep the clutch in. Tap the key to ON.', ['ign']];
+            return ['Keep the clutch in. Press and HOLD the key in START.', ['ign']];
+          }
+          if (V.keyHeld) return ['Let go of the key now!', ['ign']];
+          if (V.speed < 1) {
+            if (V.clutch < 0.8 && !P.easing) return ['Push the clutch all the way IN.', ['clutch']];
+            if (V.gear !== '1') return ['Move the stick to 1st.', ['shift:1']];
+            if (V.pbrake) return ['Release the parking brake.', ['pb']];
+            return ['Tap Ease the clutch out slowly (below the picture).', ['ease', 'clutch']];
+          }
+          if (r.fresh && V.clutch > 0.3) return ['Let the clutch out: tap Ease the clutch out below.', ['ease', 'clutch']];
+          if (V.gear === '1' || V.gear === '2') {
+            var nx = V.gear === '1' ? '2' : '3';
+            if (V.clutch >= 0.8) return ['Move the stick to ' + nx + (nx === '2' ? 'nd.' : 'rd.'), ['shift:' + nx]];
+            if (V.rpm < 2.5) return ['Hold the GAS pedal to speed up.', ['gas']];
+            return ['Shift to ' + (nx === '2' ? '2nd' : '3rd') + ': push the clutch IN.', ['clutch']];
+          }
+          if (V.clutch > 0.3) return ['Let the clutch out: tap Ease the clutch out below.', ['ease', 'clutch']];
+          return ['Hold the GAS pedal and cruise in 3rd.', ['gas']];
         },
         tick: function () {
           if (V.gear === '3' && V.ign === 'run' && V.clutch < 0.3 && V.speed > 16) {
@@ -1216,7 +1289,7 @@ CC.simList.push({ id: 'cockpit', unit: 'road', icon: '🚗', title: 'Behind the 
         }
       }
       if (V.manual && !R.done) h += '<button class="btn primary" id="kpease">🦶 Ease the clutch out slowly</button>';
-      ctl.innerHTML = h;
+      ctl.innerHTML = h; P.gdirty = true;
       var b;
       if ((b = $('kphint'))) b.onclick = function () { var t = R.hint(); note('Hint:', t); };
       if ((b = $('kpout'))) b.onclick = getOut;
@@ -1228,12 +1301,12 @@ CC.simList.push({ id: 'cockpit', unit: 'road', icon: '🚗', title: 'Behind the 
     function nextBtn() {
       if (R) R.done = true;
       var last = M.ri + 1 >= M.rounds.length, label = !last ? 'Next ▶' : M.cur.bonus ? 'Finish ▶' : M.idx + 1 < M.order.length ? 'Next mission ▶' : 'See my results ▶';
-      act.innerHTML = '<button class="btn primary" id="kpnext">' + label + '</button>';
+      act.innerHTML = '<button class="btn primary" id="kpnext">' + label + '</button>'; P.nextLabel = label.replace(' ▶', ''); P.gdirty = true;
       $('kpnext').onclick = function () { ui.stopTalk(); M.ri++; if (M.ri < M.rounds.length) startRound(); else missionDone(); };
       ctlButtons();
     }
     function startRound() {
-      R = M.rounds[M.ri]; R.done = false; fb.innerHTML = ''; act.innerHTML = ''; P.lastStep = null; P.busy = false; P.rolling = false;
+      R = M.rounds[M.ri]; R.done = false; fb.innerHTML = ''; act.innerHTML = ''; P.lastStep = null; P.busy = false; P.rolling = false; P.gdirty = true;
       if (P.outside) { P.outside = false; G.cabin.style.display = ''; G.out.style.display = 'none'; }
       R.setup(); buildIgnition(); buildTabs(); buildClose(); ctlButtons(); showStats();
     }
@@ -1254,7 +1327,7 @@ CC.simList.push({ id: 'cockpit', unit: 'road', icon: '🚗', title: 'Behind the 
     function endScreen() {
       R = null; ctl.innerHTML = '';
       var pct = Math.max(0, 100 - M.mistakes * 5); ui.setBest('sim:cockpit', pct); if (!M.mistakes) ui.confetti();
-      setStep('Done! Here’s how you did.');
+
       var rows = M.order.map(function (m) { var n = M.per[m.id] || 0; return '<li>' + m.icon + ' <b>' + ui.esc(m.title) + '</b>: ' + n + ' mistake' + (n === 1 ? '' : 's') + '</li>'; }).join('');
       var rec = M.order.map(function (m) { return RECAP[m.id]; });
       fb.innerHTML = '<div class="msg good"><b>🎉 You finished all four missions!</b> Mistakes: ' + M.mistakes + ' (score ' + pct + '%).<ul>' + rows + '</ul><div class="rightans"><b>Remember:</b><ul>' + rec.map(function (t) { return '<li>' + ui.esc(t) + '</li>'; }).join('') + '</ul></div></div>' +
@@ -1262,13 +1335,15 @@ CC.simList.push({ id: 'cockpit', unit: 'road', icon: '🚗', title: 'Behind the 
       act.innerHTML = '<button class="btn primary" id="kpagain">Do it again</button>' + (M.doneIds.manual ? '' : '<button class="btn" id="kpbonus">🕹️ Bonus: drive a stick shift</button>') + '<a class="btn" href="#sim/jump">🔋 Jump-start simulator</a><a class="btn" href="#sim/jumppack">🔌 Jump pack</a>';
       $('kpagain').onclick = function () { ui.stopTalk(); newRun(); };
       if ($('kpbonus')) $('kpbonus').onclick = function () { ui.stopTalk(); startBonus(); };
+      setStep('Read your results, or tap Do it again.', [$('kpagain')]);
     }
     function bonusEnd() {
       R = null; ctl.innerHTML = ''; if (!M.bm) ui.confetti();
-      setStep('Bonus done!');
+
       say('<b>🎉 Stick shift: done!</b> Mistakes in the bonus: ' + M.bm + '. <div class="rightans">' + ui.esc(RECAP.manual) + '</div>', 'Stick shift done! Mistakes in the bonus: ' + M.bm + '. ' + RECAP.manual, 'good');
       act.innerHTML = '<button class="btn primary" id="kpagain">Do it again</button>';
       $('kpagain').onclick = function () { ui.stopTalk(); newRun(); };
+      setStep('Read your results, or tap Do it again.', [$('kpagain')]);
     }
     function newRun() {
       ui.stopTalk();

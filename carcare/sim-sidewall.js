@@ -77,14 +77,22 @@
     function plain(s) { return s.replace(/<[^>]+>/g, ' ').replace(/✓|✗|🎉|💥|⚠️|⚠/g, '').replace(/″/g, ' inch').replace(/\s+/g, ' ').trim(); }
     function say(html, kind, text) { fb.innerHTML = '<div class="msg ' + (kind || '') + '">' + html + '</div>' + ui.sayBtn(text || plain(html), 'Read'); }
     function sayMore(html, text) { fb.innerHTML += '<div class="msg">' + html + '</div>' + ui.sayBtn(text || plain(html), 'Read'); }
-    function stepMsg(msg) { st.stepText = msg; stepEl.innerHTML = '<b>' + ui.esc(msg) + '</b> ' + ui.sayBtn(msg); showStats(); }
+    function stepMsg(msg, hot) { st.stepText = msg; stepEl.innerHTML = '<b>' + ui.esc(msg) + '</b> ' + ui.sayBtn(msg); showStats(); nextOn(hot); }
+    /* glow what the student should touch now: the given picture parts plus every button below the picture */
+    function nextOn(hot) {
+      [].forEach.call(box.querySelectorAll('.cc-next'), function (e) { e.classList.remove('cc-next'); });
+      (hot || []).concat([].slice.call(act.querySelectorAll('button:not([disabled])'))).forEach(function (e) { if (e) e.classList.add('cc-next'); });
+    }
+    var BELOW = ' (below the picture)';
+    function chipStep() { var left = st.chips.filter(function (c) { return !c.done; }); stepMsg('Drag a label onto the part of the code it names. ' + left.length + ' left.', left.map(function (c) { return c.g; })); }
+    function rackStep() { stepMsg('Drag the tire that matches the door sticker onto the car.', st.rack.filter(function (o) { return !o.g.classList.contains('tried'); }).map(function (o) { return o.g; })); }
     function showStats() { stats.innerHTML = '<span>Part ' + st.part + ' of 4</span><span>Mistakes: ' + st.mistakes + '</span>'; }
     function oops() { st.mistakes++; showStats(); }
     function buttons(list, focusFirst) {
       act.innerHTML = '';
       list.forEach(function (b) {
         var e = document.createElement('button'); e.type = 'button'; e.className = 'btn' + (b.primary ? ' primary' : ''); e.textContent = b.t;
-        e.onclick = function () { if (st.busy && !b.always) return; ui.stopTalk(); b.fn(); }; act.appendChild(e);
+        e.onclick = function () { if (st.busy && !b.always) return; ui.stopTalk(); b.fn(); }; e.classList.add('cc-next'); act.appendChild(e);
       });
       if (focusFirst && act.firstChild && act.firstChild.focus) act.firstChild.focus();
     }
@@ -226,9 +234,9 @@
         return c;
       });
       st.sel = null;
-      stepMsg('Drag each label onto the part of the tire’s code it names.');
-      say('<b>Read the sidewall.</b> Every tire has its size and facts printed on its side. Drag each label onto the matching part of the code. Wrong spot? It comes back with the reason.', '');
       buttons([]);
+      chipStep();
+      say('<b>Read the sidewall.</b> Every tire has its size and facts printed on its side. Drag each label onto the matching part of the code. Wrong spot? It comes back with the reason.', '');
     }
 
     function drawSidewall(t, keys) {
@@ -300,9 +308,10 @@
     }
     function selectChip(c) {
       if (st.sel) st.sel.g.classList.remove('sel');
-      if (st.sel === c) { st.sel = null; svg.classList.remove('picking'); return; }
+      if (st.sel === c) { st.sel = null; svg.classList.remove('picking'); return chipStep(); }
       st.sel = c; c.g.classList.add('sel'); svg.classList.add('picking'); sfx.click();
       var m = 'Now tap the part of the code that is the ' + c.chip + '.';
+      stepMsg(m, st.keys.filter(function (k) { return !st.parts[k].done; }).map(function (k) { return st.parts[k].hit; }));
       say('<b>' + c.chip + '</b> picked up. Now tap the part of the tire’s code it names.', '', m);
       var p = st.parts[st.keys.filter(function (k) { return !st.parts[k].done; })[0]];
       if (p && p.hit && p.hit.focus) { try { p.hit.focus({ preventScroll: true }); } catch (e) {} }
@@ -315,7 +324,8 @@
       var left = st.chips.filter(function (c) { return !c.done; });
       say('What is <b>' + ui.esc(st.parts[k].txt) + '</b>? Pick its meaning below.', '', 'What is ' + st.parts[k].txt + '? Pick its meaning below.');
       buttons(left.map(function (c) { return { t: c.chip, fn: function () { clearNear(); act.innerHTML = ''; tryMatch(c.k, k); } }; })
-        .concat([{ t: 'Cancel', fn: function () { clearNear(); act.innerHTML = ''; fb.innerHTML = ''; } }]), true);
+        .concat([{ t: 'Cancel', fn: function () { clearNear(); act.innerHTML = ''; fb.innerHTML = ''; chipStep(); } }]), true);
+      stepMsg('What is ' + st.parts[k].txt + '? Pick its meaning' + BELOW + '.');
     }
     function tryMatch(label, k) {
       var c = st.chips.filter(function (x) { return x.k === label; })[0], L = st.L, p = st.parts[k];
@@ -329,12 +339,12 @@
         var left = st.chips.filter(function (x) { return !x.done; }).length;
         say('<b>✓ ' + c.chip + '.</b> ' + L[k].what + (left ? '' : ' <div class="rightans">All ' + st.keys.length + ' labels are on. You can read a sidewall!</div>'), 'good');
         if (!left) {
-          stepMsg('Every label is on. Next: how old is a tire?');
           buttons([{ t: 'Next: How old is this tire? →', primary: true, fn: phaseAge }], true);
-        }
+          stepMsg('Every label is on. Tap Next: How old is this tire?' + BELOW + '.');
+        } else chipStep();
         return;
       }
-      oops(); sfx.click(); chipHome(c);
+      oops(); sfx.click(); chipHome(c); chipStep();
       say('<b>✗ That isn’t the ' + L[label].chip + '.</b> ' + L[k].what + ' <div class="rightans">The <b>' + L[label].chip + '</b> is ' + L[label].where + '.</div>', 'bad');
     }
 
@@ -378,9 +388,9 @@
       st.ageLines[2].textContent = 'Age: ?';
       st.ageLines[3].textContent = 'Tip: the DOT date is always the LAST 4 digits of the DOT code.';
       st.fx = mk('g', {}, svg);
-      stepMsg('How old is this tire? Tap the 4 digits that tell when it was made.');
-      say('<b>How old is this tire?</b> Tires age even when they sit unused. Tap the 4 digits on the sidewall that tell when it was made.', '');
       buttons([]);
+      stepMsg('Tap the 4 digits on the tire that tell when it was made.', ['dotw', 'plant', 'opt', 'date'].map(function (k) { return st.parts[k].hit; }));
+      say('<b>How old is this tire?</b> Tires age even when they sit unused. Tap the 4 digits on the sidewall that tell when it was made.', '');
     }
     function tapDot(k) {
       var A = st.age; if (A.stage !== 'find') return;
@@ -388,8 +398,8 @@
         A.stage = 'read'; svg.classList.remove('picking'); sfx.clip();
         st.parts.date.el.setAttribute('style', 'fill:#ffe14d');
         ['dotw', 'plant', 'opt', 'date'].forEach(function (q) { st.parts[q].hit.classList.add('done'); st.parts[q].hit.removeAttribute('tabindex'); });
-        stepMsg('What does ' + A.dc + ' mean?');
-        return askRead();
+        askRead();
+        return stepMsg('What does ' + A.dc + ' mean? Pick an answer' + BELOW + '.');
       }
       oops(); sfx.click();
       var why = { dotw: '“DOT” just means the tire meets U.S. Department of Transportation rules.',
@@ -420,7 +430,6 @@
     function askAge() {
       var A = st.age, n = A.age, set = [n];
       [n + 2, n - 2, n + 4, n + 3].forEach(function (v) { if (v >= 0 && set.length < 4 && set.indexOf(v) < 0) set.push(v); });
-      stepMsg('About how old is the tire today?');
       sayMore('It was made in ' + A.yr + '. Today it is ' + NOW + '. <b>About how old is it?</b>');
       buttons(shuffle(set).map(function (v) {
         return { t: v + (v === 1 ? ' year old' : ' years old'), fn: function () {
@@ -430,13 +439,14 @@
             A.stage = 'keep'; A.fresh = false; return later(500, askKeep);
           }
           oops(); sfx.click();
-          say('<b>✗ Not quite.</b> Subtract the year it was made from this year. <div class="rightans">' + NOW + ' − ' + A.yr + ' = about ' + n + (n === 1 ? ' year' : ' years') + ' old.</div>', 'bad');
+          stepMsg('About how old is the tire today? Pick an answer' + BELOW + '.'); say('<b>✗ Not quite.</b> Subtract the year it was made from this year. <div class="rightans">' + NOW + ' − ' + A.yr + ' = about ' + n + (n === 1 ? ' year' : ' years') + ' old.</div>', 'bad');
         } };
       }), true);
+      stepMsg('About how old is the tire today? Pick an answer' + BELOW + '.');
     }
     function askKeep() {
       var A = st.age, old = A.age >= 6;
-      stepMsg('The tread looks great. Keep this tire, or replace it?');
+
       (st.age.fresh ? say : sayMore)('The tread is deep (9/32″), and it is about <b>' + A.age + (A.age === 1 ? ' year' : ' years') + ' old</b>. Keep it on the car, or replace it?');
       buttons([
         { t: '🚗 Keep it on the car', fn: function () {
@@ -446,12 +456,13 @@
         { t: '🔧 Replace it', fn: function () {
           if (old) { sfx.clip(); say('<b>✓ Right. Replace it.</b> Rubber dries out and cracks with age, even when the tread looks new. At about ' + A.age + ' years old, it is too old to trust.', 'good'); return ageDone(); }
           oops(); sfx.click();
-          say('<b>✗ That wastes money.</b> It is only about ' + A.age + (A.age === 1 ? ' year' : ' years') + ' old, and the tread is deep. <div class="rightans">Replace a tire when it is about <b>6 years or older</b>, or when the tread is down to <b>2/32″</b>.</div>', 'bad');
+          stepMsg('Keep this tire, or replace it? Pick' + BELOW + '.'); say('<b>✗ That wastes money.</b> It is only about ' + A.age + (A.age === 1 ? ' year' : ' years') + ' old, and the tread is deep. <div class="rightans">Replace a tire when it is about <b>6 years or older</b>, or when the tread is down to <b>2/32″</b>.</div>', 'bad');
         } }
       ], true);
+      stepMsg('The tread looks great. Keep this tire, or replace it? Pick' + BELOW + '.');
     }
     function blowout() {
-      var A = st.age; st.busy = true; oops(); act.innerHTML = '';
+      var A = st.age; st.busy = true; oops(); act.innerHTML = ''; stepMsg('Watch what happens.');
       /* cracks spread across the old rubber, then it lets go */
       for (var i = 0; i < 9; i++) {
         var x = 120 + i * 160 + Math.random() * 60, y = 250 + Math.random() * 200, d = 'M' + f1(x) + ',' + f1(y);
@@ -466,14 +477,15 @@
           fb.innerHTML = '<div class="msg bad boommsg"><b>💥 Blowout on the highway!</b> At about ' + A.age + ' years old, the rubber had dried out and cracked inside, even with deep tread. Old tires can come apart at highway speed. <div class="rightans">Replace tires that are about <b>6 years or older</b>, even if the tread looks good.</div></div>' +
             ui.sayBtn('Blowout on the highway! At about ' + A.age + ' years old, the rubber had dried out and cracked inside, even with deep tread. Old tires can come apart at highway speed. Replace tires that are about 6 years or older, even if the tread looks good.', 'Read why');
           buttons([{ t: 'Try again', primary: true, always: true, fn: function () { st.crackG.innerHTML = ''; st.fx.innerHTML = ''; st.busy = false; st.age.fresh = true; askKeep(); } }], true);
+          stepMsg('Read why, then tap Try again' + BELOW + '.');
         });
       });
     }
     function bangText(w) { var all = st.fx.querySelectorAll('.boomtxt'), t = all[all.length - 1]; if (t) t.textContent = w; }
     function ageDone() {
       st.age.stage = 'done';
-      stepMsg('Nice dating! Next: pick a tire that fits.');
       buttons([{ t: 'Next: Which tire fits? →', primary: true, fn: phaseFit }], true);
+      stepMsg('Nice dating! Tap Next: Which tire fits?' + BELOW + '.');
     }
 
     /* ================= PART 3: which tire fits this car? ================= */
@@ -571,9 +583,9 @@
         return o;
       });
       st.fitDone = false;
-      stepMsg('Which tire fits? Match the size on the door sticker.');
-      say('The car needs a new rear tire. Read the size on the <b>door sticker</b>, then drag the matching tire from the rack onto the car.', '', 'The car needs a new rear tire. Read the size on the door sticker, then drag the matching tire from the rack onto the car.');
       buttons([]);
+      rackStep();
+      say('The car needs a new rear tire. Read the size on the <b>door sticker</b>, then drag the matching tire from the rack onto the car.', '', 'The car needs a new rear tire. Read the size on the door sticker, then drag the matching tire from the rack onto the car.');
     }
     function setTire(o, x, y) { o.pos = [x, y]; o.g.setAttribute('transform', 'translate(' + f1(x) + ',' + f1(y) + ')'); }
     function tireHome(o, cb) { var f = o.pos.slice(); tween(320, function (e) { setTire(o, f[0] + (o.home[0] - f[0]) * e, f[1] + (o.home[1] - f[1]) * e); }, cb); }
@@ -600,8 +612,8 @@
         o.g.__locked = true; o.g.removeAttribute('tabindex'); o.tagEls.forEach(function (e) { e.remove(); });
         for (var i = 0; i < 5; i++) { var an = i * 72 * Math.PI / 180; mk('circle', { cx: f1(Math.sin(an) * 44), cy: f1(-Math.cos(an) * 44), r: 11, fill: '#d9dde2', stroke: '#6b7079', 'stroke-width': 3 }, o.g); }
         say('<b>✓ It fits.</b> ' + got + ' matches the door sticker exactly: same width (' + car.w + '), same aspect ratio (' + car.a + '), radial, same ' + car.d + '-inch rim.', 'good');
-        stepMsg('It fits! Next: fill it with the right amount of air.');
-        return buttons([{ t: 'Next: Fill it right →', primary: true, fn: phaseFill }], true);
+        buttons([{ t: 'Next: Fill it right →', primary: true, fn: phaseFill }], true);
+        return stepMsg('It fits! Tap Next: Fill it right' + BELOW + '.');
       }
       oops(); o.g.classList.add('tried');
       var why;
@@ -621,7 +633,8 @@
           : '<b>✗ Too narrow.</b> It is <b>' + o.w + ' mm</b> wide, not the <b>' + car.w + '</b> on the sticker. Less grip, and it won’t match the other tires.';
       }
       say(why + ' ' + right, 'bad');
-      later(1100, function () { st.bubble.innerHTML = ''; st.busy = false; tireHome(o); });
+      stepMsg('Read why it doesn’t fit.');
+      later(1100, function () { st.bubble.innerHTML = ''; st.busy = false; tireHome(o); rackStep(); });
     }
 
     /* ================= PART 4: fill it right ================= */
@@ -684,16 +697,15 @@
         if (d) { e.preventDefault(); setTarget(F4.set + d); } else if (e.key === 'Enter') { e.preventDefault(); doFill(); }
       });
       showNeedle(F4.cur); setTarget(F4.cur); drawFillTire(F4.cur);
-      stepMsg('When should you check and fill tire pressure?');
       say('This tire is low. Before you fill it: <b>when</b> should you check and fill tire pressure?', '');
       buttons(shuffle([
         { t: 'When the tires are cold (before driving)', fn: function () { sfx.clip(); say('<b>✓ Right. Check cold.</b> Driving warms the air inside and raises the pressure, so a hot reading looks too high.', 'good'); later(500, startSet); } },
         { t: 'Right after a long drive (tires warm)', fn: function () { oops(); sfx.click(); say('<b>✗ Not when they’re warm.</b> Driving heats the air and raises the pressure a few PSI, so a hot reading looks too high and you’d fill too little. <div class="rightans">Check and fill when the tires are <b>cold</b>, before driving.</div>', 'bad'); later(400, startSet); } }
       ]), true);
+      stepMsg('When should you check and fill tire pressure? Pick' + BELOW + '.');
     }
     function startSet() {
       var F4 = st.fill; F4.stage = 'set';
-      stepMsg('Set the inflator to the right pressure, then press Fill.');
       buttons([
         { t: '−', fn: function () { setTarget(F4.set - 1); } },
         { t: '+', fn: function () { setTarget(F4.set + 1); } },
@@ -701,6 +713,7 @@
       ]);
       act.lastChild.className = 'btn primary sw-fillbtn';
       setTarget(F4.set);
+      stepMsg('Set the yellow marker to the right PSI. Then tap Fill' + BELOW + '.', [st.dial]);
       if (st.dial.focus) { try { st.dial.focus({ preventScroll: true }); } catch (e) {} }
     }
     function setTarget(v) {
@@ -743,7 +756,7 @@
       st.busy = true; act.innerHTML = '';
       var from = F4.cur, to = F4.set;
       if (to !== from) F.noise(1.1, 0.12, to > from ? 3000 : 1800);
-      stepMsg(to > from ? 'Filling…' : to < from ? 'Letting air out…' : 'Checking…');
+      stepMsg(to > from ? 'Filling. Watch the tire.' : to < from ? 'Letting air out. Watch the tire.' : 'Checking. Watch the gauge.');
       var burst = to > F4.max + 3;
       tween(1200, function (e) {
         var v = from + ((burst ? F4.max + 6 : to) - from) * e; showNeedle(v); drawFillTire(v);
@@ -760,6 +773,7 @@
         fb.innerHTML = '<div class="msg bad boommsg"><b>💥 The tire burst!</b> You went way past the sidewall maximum (' + F4.max + ' PSI). Too much air can blow a tire apart. <div class="rightans">Fill to the <b>door sticker</b>: <b>' + F4.door + ' PSI</b>. The sidewall number is only the most it can hold.</div></div>' +
           ui.sayBtn('The tire burst! You went way past the sidewall maximum of ' + F4.max + ' PSI. Too much air can blow a tire apart. Fill to the door sticker: ' + F4.door + ' PSI. The sidewall number is only the most it can hold.', 'Read why');
         buttons([{ t: 'Try again (new tire)', primary: true, always: true, fn: function () { st.fx.innerHTML = ''; F4.cur = ri(18, 23); showNeedle(F4.cur); drawFillTire(F4.cur); st.busy = false; startSet(); } }], true);
+        stepMsg('Read why, then tap Try again' + BELOW + '.');
       });
     }
     function judge() {
@@ -768,8 +782,8 @@
       if (p === F4.door) {
         sfx.clip(); F4.stage = 'done';
         say('<b>✓ Perfect: ' + p + ' PSI.</b> That is the pressure on the door sticker, and the whole tread touches the road. The ' + F4.max + ' PSI on the sidewall is only the most the tire can hold.', 'good');
-        stepMsg('Filled right!');
-        return buttons([{ t: 'See my results →', primary: true, fn: finish }], true);
+        buttons([{ t: 'See my results →', primary: true, fn: finish }], true);
+        return stepMsg('Filled right! Tap See my results' + BELOW + '.');
       }
       oops(); sfx.click();
       var right = '<div class="rightans">Fill to the <b>door sticker</b>: <b>' + F4.door + ' PSI</b>. Use the − and + buttons, then Fill again.</div>', why;
@@ -777,7 +791,6 @@
       else if (p > F4.door) why = '<b>✗ Too much air.</b> ' + p + ' PSI is more than the door sticker’s ' + F4.door + '. The tire bulges in the middle: less grip, and the center wears out.';
       else why = '<b>✗ Too little air.</b> ' + p + ' PSI is less than the door sticker’s ' + F4.door + '. The tire sags: the edges wear, it heats up, and you get worse gas mileage.';
       say(why + ' ' + right, 'bad');
-      stepMsg('Set the inflator to the right pressure, then press Fill.');
       startSet();
     }
 
@@ -786,7 +799,6 @@
       st.phase = 'done';
       var pct = Math.max(0, 100 - st.mistakes * 8), t = st.tire;
       ui.setBest('sim:sidewall', pct); if (!st.mistakes) ui.confetti();
-      stepMsg('Done!');
       var recap = 'Size code: P passenger, ' + t.w + ' = width in mm, ' + t.a + ' = aspect ratio (sidewall is ' + t.a + '% of the width), R = radial, ' + t.d + ' = rim size in inches, ' + t.li + ' = load index, ' + t.sr + ' = speed rating. ' +
         'DOT date: the last 4 digits are the week and year it was made; replace tires about 6 years or older. ' +
         'Fit: every number must match the door sticker. Air: check cold and fill to the door sticker, never the sidewall max.';
@@ -794,6 +806,7 @@
         '<div class="rightans"><b>Remember:</b><br>' + ui.esc(recap) + '</div></div>' +
         ui.sayBtn((st.mistakes ? 'Finished! ' : 'Perfect run! ') + 'Mistakes: ' + st.mistakes + '. Score: ' + pct + ' percent. Remember: ' + recap, 'Read');
       buttons([{ t: 'Do it again (new tire)', primary: true, fn: function () { st = { mistakes: 0, part: 1 }; phaseLabel(); } }], true);
+      stepMsg('Read your results, or tap Do it again' + BELOW + '.');
     }
 
     phaseLabel();

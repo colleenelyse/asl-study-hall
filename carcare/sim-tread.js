@@ -15,9 +15,9 @@
     s.textContent =
       '.tread-tire{cursor:pointer}.tread-tire .tr{transition:stroke .2s}.tread-tire.cur .tr{stroke:#ffcf33;stroke-width:8}' +
       '.tread-tool{cursor:grab}.tread-tool.drag{cursor:grabbing;filter:drop-shadow(8px 16px 8px rgba(0,0,0,.4))}' +
-      '.tread-lbl{font:700 24px system-ui,sans-serif;fill:#1c2030}.tread-sm{font:600 19px system-ui,sans-serif;fill:#4a5068}' +
+      '.tread-lbl{font:700 24px system-ui,sans-serif;fill:#1c2030}.tread-sm{font:600 21px system-ui,sans-serif;fill:#4a5068}' +
       '.tread-big{font:800 32px system-ui,sans-serif;fill:#1c2030}.tread-val{font:800 26px system-ui,sans-serif}' +
-      '.tread-wht{font:700 17px system-ui,sans-serif;fill:#e8e8ee}.tread-tag{font:800 22px system-ui,sans-serif;fill:#fff}' +
+      '.tread-wht{font:700 21px system-ui,sans-serif;fill:#e8e8ee}.tread-tag{font:800 22px system-ui,sans-serif;fill:#fff}' +
       '.tread-choices{display:flex;flex-wrap:wrap;gap:8px;align-items:center}' +
       '.tread-tbl{width:100%;border-collapse:collapse;margin-top:8px;font-size:15px}.tread-tbl td,.tread-tbl th{border:1px solid var(--line);padding:5px 8px;text-align:left}' +
       '.tread-pulse{animation:treadpulse 1.2s ease-in-out infinite}@keyframes treadpulse{50%{opacity:.35}}' +
@@ -65,6 +65,11 @@
     function toSvg(ev) { var p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
     function say(html, kind, text) { fb.innerHTML = '<div class="msg ' + (kind || '') + '">' + html + '</div>' + ui.sayBtn(text || plain(html), 'Read'); }
     function cur() { return st.tires[st.cur]; }
+    /* glow the thing(s) to touch now; clears every other glow in this sim */
+    function nextOn(els) {
+      [].forEach.call(box.querySelectorAll('.cc-next'), function (e) { e.classList.remove('cc-next'); });
+      [].forEach.call(els || [], function (e) { if (e) e.classList.add('cc-next'); });
+    }
 
     function makeTires() {
       var kinds = shuffle(['good', 'soon', 'bald', ['good', 'soon', 'good'][ri(0, 2)]]);
@@ -264,15 +269,15 @@
       if (pushed) {
         /* depth ruler beside the groove: 0 at the tread surface, 1/32 per line */
         var rx = 800, tipY = yS + pinPx, n = Math.min(11, Math.floor((986 - yS) / PXG));
-        mk('rect', { x: rx, y: yS, width: 40, height: n * PXG + 2, fill: '#fafafa', stroke: '#888', 'stroke-width': 1.5 }, z);
+        mk('rect', { x: rx, y: yS, width: 52, height: n * PXG + 2, fill: '#fafafa', stroke: '#888', 'stroke-width': 1.5 }, z);
         for (var v = 0; v <= n; v++) {
           var ty = yS + v * PXG;
           mk('line', { x1: rx, y1: ty, x2: rx + (v % 2 ? 8 : 15), y2: ty, stroke: '#111', 'stroke-width': 2 }, z);
-          if (v % 2 === 0 && v > 0) mk('text', { x: rx + 37, y: ty + 5, 'text-anchor': 'end', style: 'font:700 13px system-ui,sans-serif;fill:#1c2030' }, z).textContent = v;
+          if (v % 2 === 0 && v > 0) mk('text', { x: rx + 49, y: ty + 7, 'text-anchor': 'end', style: 'font:800 20px system-ui,sans-serif;fill:#1c2030' }, z).textContent = v;
         }
-        mk('line', { x1: px + 6, y1: tipY, x2: rx + 40, y2: tipY, stroke: '#ffcf33', 'stroke-width': 3, 'stroke-dasharray': '6 4' }, z);
-        mk('polygon', { points: (rx + 44) + ',' + tipY + ' ' + (rx + 66) + ',' + (tipY - 11) + ' ' + (rx + 66) + ',' + (tipY + 11), fill: '#ffcf33', stroke: '#7a5a00', 'stroke-width': 2 }, z);
-        mk('text', { x: rx + 72, y: Math.min(tipY + 6, 975), class: 'tread-sm', style: 'fill:#fff;font-weight:800;paint-order:stroke;stroke:#2b2b31;stroke-width:4px' }, z).textContent = 'pin tip';
+        mk('line', { x1: px + 6, y1: tipY, x2: rx + 52, y2: tipY, stroke: '#ffcf33', 'stroke-width': 3, 'stroke-dasharray': '6 4' }, z);
+        mk('polygon', { points: (rx + 56) + ',' + tipY + ' ' + (rx + 78) + ',' + (tipY - 11) + ' ' + (rx + 78) + ',' + (tipY + 11), fill: '#ffcf33', stroke: '#7a5a00', 'stroke-width': 2 }, z);
+        mk('text', { x: rx + 84, y: Math.min(tipY + 6, 975), class: 'tread-sm', style: 'fill:#fff;font-weight:800;paint-order:stroke;stroke:#2b2b31;stroke-width:4px' }, z).textContent = 'pin tip';
         if (!hideVal) {
           var big = mk('text', { x: 992, y: 650, 'text-anchor': 'end', class: 'tread-big', style: 'font-size:44px;fill:' + zoneColor(reading) }, z); big.textContent = frac(reading);
           mk('text', { x: 992, y: 676, 'text-anchor': 'end', class: 'tread-sm' }, z).textContent = 'of an inch';
@@ -292,7 +297,7 @@
       coin(inner, 168);
       mk('rect', { x: 470, y: yS, width: 540, height: 990 - yS, fill: '#2b2b31' }, z);
       mk('line', { x1: 470, y1: yS, x2: 1010, y2: yS, stroke: '#55555d', 'stroke-width': 4 }, z);
-      mk('text', { x: 480, y: yS - 10, class: 'tread-sm', style: 'font-size:16px' }, z).textContent = 'top of tread';
+      mk('text', { x: 480, y: yS - 10, class: 'tread-sm', style: 'font-size:20px' }, z).textContent = 'top of tread';
       var shows = gd <= 2;
       var lab = mk('text', { x: 740, y: 984, 'text-anchor': 'middle', class: 'tread-lbl', style: 'fill:' + (shows ? '#ff8a9a' : '#7fe0a8') }, z);
       lab.textContent = shows ? 'All of the head shows!' : 'Head partly covered';
@@ -328,7 +333,7 @@
         if (st.busy || st.quiz || cur().done) return;
         ev.preventDefault(); F.audio();
         var p = toSvg(ev), q = get(); grab = [p.x - q[0], p.y - q[1]]; start = [p.x, p.y]; moved = 0;
-        el.setPointerCapture(ev.pointerId); el.classList.add('drag'); svg.insertBefore(el, st.fx); svg.classList.add('dragging');
+        svg.insertBefore(el, st.fx); el.setPointerCapture(ev.pointerId); el.classList.add('drag'); svg.classList.add('dragging');
       });
       el.addEventListener('pointermove', function (ev) {
         if (!grab) return; var p = toSvg(ev);
@@ -354,6 +359,7 @@
       say('Now <b>push the gauge in</b>: tap the gauge (or the button) so its flat base sits on the tread.', '', 'Now push the gauge in. Tap the gauge so its flat base sits on the tread.');
       act.innerHTML = '<button class="btn primary tread-push">⬇ Push it in</button>';
       act.querySelector('.tread-push').onclick = push;
+      showStep();
     }
     function tapGauge() {
       if (st.gauge) return push();
@@ -408,7 +414,7 @@
     }
 
     /* ---------- penny ---------- */
-    function flipPenny() { st.pennyDown = !st.pennyDown; sfx.click(); showPenny(); if (!RM) st.pennyRot.animate([{ transform: 'rotate(' + (st.pennyDown ? 0 : 180) + 'deg) scale(1)' }, { transform: 'rotate(' + (st.pennyDown ? 90 : 90) + 'deg) scale(1.2)' }, { transform: 'rotate(' + (st.pennyDown ? 180 : 0) + 'deg) scale(1)' }], { duration: 320 }); }
+    function flipPenny() { st.pennyDown = !st.pennyDown; sfx.click(); showPenny(); showStep(); if (!RM) st.pennyRot.animate([{ transform: 'rotate(' + (st.pennyDown ? 0 : 180) + 'deg) scale(1)' }, { transform: 'rotate(' + (st.pennyDown ? 90 : 90) + 'deg) scale(1.2)' }, { transform: 'rotate(' + (st.pennyDown ? 180 : 0) + 'deg) scale(1)' }], { duration: 320 }); }
     function dropPenny(p) {
       var b = bandAt(p[0], p[1]), home = function () { glide(function () { return st.pp; }, setPenny, HOME_P); };
       if (!b) return home();
@@ -459,8 +465,9 @@
         say(html + missedDip(t), 'bad');
         act.innerHTML = '<button class="btn primary tread-again">Try again</button>';
         act.querySelector('.tread-again').onclick = function () { fb.innerHTML = ''; showDecide(); showStep(); };
+        showStep();
       };
-      if (ans === 'now' && c === 'keep') return hydroplane(t);
+      if (ans === 'now' && c === 'keep') { nextOn([]); stepEl.innerHTML = '<b>Watch what happens on a wet road.</b> ' + ui.sayBtn('Watch what happens on a wet road.'); return hydroplane(t); }
       if (ans === 'now') return again('<b>✗ Too late for “soon.”</b> ' + frac(m) + (m < 2 ? ' is below' : ' is right at') + ' the 2/32″ limit (the legal limit and our class rule). That tire is bald <b>today</b>. <div class="rightans">2/32″ or less (or all of Lincoln’s head shows) = replace it NOW.</div>');
       if (ans === 'soon' && c === 'keep') return again('<b>✗ Risky.</b> The lowest spot is only ' + frac(m) + '. Shallow grooves can’t move water out from under the tire, so wet-road braking takes much longer, and it will hit 2/32″ soon. <div class="rightans">3/32″ to 4/32″ = replace SOON. Start shopping now.</div>');
       if (ans === 'soon' && c === 'now') return again('<b>✗ Not yet.</b> ' + frac(m) + ' is still above the 2/32″ limit, so the tire is legal and OK for now. <div class="rightans">3/32″ to 4/32″ = replace SOON (plan and budget for it). Replace NOW only at 2/32″ or less.</div>');
@@ -493,7 +500,7 @@
       say('<b>✓ Right.</b> ' + right + (ART[t.wear] ? '<br>' + art(t.wear, 170) : ''), 'good');
       drawCar();
       var left = st.tires.filter(function (x) { return !x.done; });
-      if (!left.length) return setTimeout(finish, 900);
+      if (!left.length) { showStep(); return setTimeout(finish, 900); }
       act.innerHTML = '<button class="btn primary tread-next">Next tire →</button>';
       act.querySelector('.tread-next').onclick = function () { selectTire(st.tires.indexOf(left[0])); };
       showStep();
@@ -542,6 +549,7 @@
           ui.sayBtn('Hydroplaning! You kept a bald tire. On a wet road the grooves push water out from under the tire. With no grooves, the tire rides on a layer of water. You can’t steer or brake. At 2 thirty-seconds of an inch or less, or when all of Lincoln’s head shows, replace the tire now.', 'Read why');
         act.innerHTML = '<button class="btn primary tread-again">Try again</button>';
         act.querySelector('.tread-again').onclick = function () { o.remove(); st.busy = false; fb.innerHTML = ''; showDecide(); showStep(); };
+        showStep();
       }, RM ? 50 : 2900);
     }
     function money(t, c) {
@@ -555,6 +563,7 @@
       say('<b>💸 Wasted money.</b> This tire still has ' + frac(t.min) + ' of tread at its lowest spot. That’s plenty. New tires cost about $100 to $250 each, plus mounting and balancing. ' + (c === 'now' ? 'Replacing a good tire throws that money away.' : 'It doesn’t need replacing any time soon.') + ' <div class="rightans">More than 4/32″ = keep it. 3/32″ to 4/32″ = replace soon. 2/32″ or less = replace now.</div>', 'bad');
       act.innerHTML = '<button class="btn primary tread-again">Try again</button>';
       act.querySelector('.tread-again').onclick = function () { fb.innerHTML = ''; showDecide(); showStep(); };
+      showStep();
     }
 
     /* ---------- flow ---------- */
@@ -569,14 +578,30 @@
       checkReady(); showStep();
     }
     function stepText() {
-      if (st.phase === 'done') return 'All four tires checked!';
+      if (st.phase === 'done') return 'Read your results, or tap Do it again.';
       var t = cur(), miss = [0, 1, 2].filter(function (i) { return !t.read[i].length; }).map(function (i) { return GNAME[i]; });
-      if (t.stage === 'cause') return 'What caused this wear? Compare the outer, center and inner readings.';
-      if (t.stage === 'decide') return 'Go by the LOWEST reading. Keep it, replace it soon, or replace it now?';
-      if (miss.length) return t.name + ' tire: measure the ' + miss.join(', ') + ' groove' + (miss.length > 1 ? 's' : '') + '. Drag the gauge into a groove where the tread looks most worn, then push it in.';
-      return 'Penny test: tap the penny so Lincoln’s head points DOWN, then drag it into a groove.';
+      if (act.querySelector('.tread-again')) return 'Read why, then tap Try again below the picture.';
+      if (t.done) return act.querySelector('.tread-next') ? 'Tap Next tire below the picture.' : 'All four tires done! Here come your results…';
+      if (st.quiz) return 'What does the gauge read? Pick an answer below the picture.';
+      if (st.gauge) return 'Tap the gauge to push it in.';
+      if (t.stage === 'cause') return 'What caused this wear? Pick an answer below the picture.';
+      if (t.stage === 'decide') return 'Go by the LOWEST reading. Keep, replace soon, or replace now? Pick below.';
+      if (miss.length) return t.name + ': drag the gauge into the ' + miss.join(', ') + ' groove' + (miss.length > 1 ? 's' : '') + '.';
+      return st.pennyDown ? 'Penny test: drag the penny into a groove.' : 'Penny test: tap the penny so Lincoln’s head points DOWN.';
     }
-    function showStep() { var m = stepText(); stepEl.innerHTML = '<b>' + ui.esc(m) + '</b> ' + ui.sayBtn(m); showStats(); }
+    function stepGlow() {
+      if (st.phase === 'done') return nextOn([act.querySelector('.tread-again')]);
+      var t = cur(), again = act.querySelector('.tread-again');
+      if (again) return nextOn([again]);
+      if (t.done) return nextOn([act.querySelector('.tread-next')]);
+      if (st.quiz) return nextOn(act.querySelectorAll('[data-v]'));
+      if (st.gauge) return nextOn([st.gaugeG, act.querySelector('.tread-push')]);
+      if (t.stage === 'cause') return nextOn(act.querySelectorAll('[data-w]'));
+      if (t.stage === 'decide') return nextOn(act.querySelectorAll('[data-c]'));
+      if (t.read.some(function (a) { return !a.length; })) return nextOn([st.gaugeG]);
+      nextOn([st.pennyG]);
+    }
+    function showStep() { var m = stepText(); stepEl.innerHTML = '<b>' + ui.esc(m) + '</b> ' + ui.sayBtn(m); showStats(); stepGlow(); }
     function showStats() { stats.innerHTML = '<span>Tires done: ' + st.tires.filter(function (x) { return x.done; }).length + '/4</span><span>Mistakes: ' + st.mistakes + '</span><span>💦 Skids: ' + st.skids + '</span>'; }
     function finish() {
       st.phase = 'done'; showStep();
@@ -590,6 +615,7 @@
         ui.sayBtn('All four tires checked! Mistakes: ' + st.mistakes + '. How to check tread: put the gauge pin in a groove, not on a rib, push it in, and read where the scale meets the barrel. Measure the outer, center and inner grooves and go by the lowest reading. 2 thirty-seconds or less, or all of Lincoln’s head showing, means replace now. 3 to 4 thirty-seconds means replace soon. More than that, keep it. Center wear means too much air. Both edges means too little air. One edge means alignment. Scalloped dips mean suspension.', 'Read');
       act.innerHTML = '<button class="btn primary tread-again">Do it again</button>';
       act.querySelector('.tread-again').onclick = reset;
+      showStep();
     }
     reset();
   };

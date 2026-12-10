@@ -63,6 +63,17 @@
     function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
     function say(html, text, kind) { fb.innerHTML = '<div class="msg ' + (kind || '') + '">' + html + '</div>' + ui.sayBtn(text, 'Read'); }
     function setStep(msg) { stepEl.innerHTML = '<b>' + ui.esc(msg) + '</b> ' + ui.sayBtn(msg); }
+    /* glow only what to touch now */
+    function nextOn(els) {
+      [].forEach.call(box.querySelectorAll('.cc-next'), function (e) { e.classList.remove('cc-next'); });
+      (els || []).forEach(function (e) { if (e) e.classList.add('cc-next'); });
+    }
+    function pickStep() {
+      var left = st.panels[st.p].screws.filter(function (x) { return !x.done; });
+      var onlyPry = left.length && left.every(function (x) { return x.type === 'pry'; });
+      setStep(onlyPry ? 'Separate the rusted bracket: drag the right tool onto it.' : 'Drag the driver that fits from the rack onto a screw.');
+      nextOn([].slice.call(st.rack.querySelectorAll('.screwdriver-row')));
+    }
     function showStats() { stats.innerHTML = '<span>Panel ' + Math.min(st.p + 1, 3) + ' of 3</span><span>Mistakes: ' + st.mistakes + '</span>'; }
     function toSvg(ev) { var p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
     function pop(x, y, txt, good) {
@@ -123,8 +134,8 @@
       st.rack = mk('g', {}, svg); st.fx = mk('g', {}, svg);
       P.screws.forEach(function (s, i) { s.x = POS[i][0]; s.y = POS[i][1]; s.done = false; s.strip = 0; drawScrew(s); });
       drawRack();
-      setStep(P.name + ': drag the driver that fits onto a screw. Then twist it.');
       fb.innerHTML = ''; act.innerHTML = ''; showStats();
+      pickStep();
     }
     function drawScrew(s) {
       if (s.g) s.g.remove();
@@ -330,7 +341,7 @@
       pop(s.x, s.y - R - 50, 'FITS!', true);
       var push = d.type === 'ph' ? ' Push in while you turn so it doesn’t slip out.' : '';
       var dirTxt = ccw ? 'counter-clockwise (lefty loosey) to take it out' : 'clockwise (righty tighty) to tighten it';
-      setStep('Twist: drag around the screw ' + dirTxt + '.');
+      setStep(ccw ? 'Drag in a circle around the screw COUNTER-CLOCKWISE.' : 'Drag in a circle around the screw CLOCKWISE.'); nextOn([st.handle]);
       say('<b>✓ The ' + d.name + ' fits snugly.</b>' + ui.esc(push) + ' <div class="rightans">Now drag in a circle around the screw, ' + dirTxt + '.</div>', 'The ' + d.name + ' fits snugly.' + push + ' Now drag in a circle around the screw, ' + dirTxt + '.', 'good');
     }
     var last = null;
@@ -389,19 +400,20 @@
     function after(html, text) {
       var P = st.panels[st.p], left = P.screws.filter(function (s) { return !s.done; }).length;
       say(html + (left ? ' <div class="rightans">' + left + ' to go on this panel.</div>' : ''), text + (left ? ' ' + left + ' to go.' : ''), 'good');
-      if (left) { setStep(P.name + ': pick the driver for the next screw.'); return; }
-      setStep(P.name + ' done!');
+      if (left) { pickStep(); return; }
       var last = st.p === 2;
       act.innerHTML = '<button class="btn primary screwdriver-next" type="button">' + (last ? 'See my results' : 'Next panel →') + '</button>';
+      setStep(last ? 'Tap See my results, below the picture.' : 'Tap Next panel, below the picture.'); nextOn([act.querySelector('.screwdriver-next')]);
       act.querySelector('.screwdriver-next').onclick = function () { ui.stopTalk(); st.p++; if (st.p > 2) done(); else startPanel(); };
     }
     function done() {
-      st.phase = 'done'; setStep('Done! All three panels.');
+      st.phase = 'done'; setStep('Read your results, or tap Do it again.');
       var pct = Math.max(0, 100 - st.mistakes * 8); ui.setBest('sim:screwdriver', pct); if (!st.mistakes) ui.confetti();
       var recap = 'Match the tip shape: flat for slotted, Phillips for a cross, Torx for a six-point star, Allen for a hex. Match the size so the tip fills the screw. Push in while you turn. Righty tighty, lefty loosey. Never pry with a screwdriver: use a pry bar.';
       say('<b>🪛 All three panels done!</b> Mistakes: ' + st.mistakes + '.' + (st.log.length ? '<ul style="margin:6px 0 0 18px;padding:0">' + st.log.map(function (l) { return '<li>' + ui.esc(l) + '</li>'; }).join('') + '</ul>' : '') + '<div class="rightans"><b>Remember:</b> ' + ui.esc(recap) + '</div>',
         'All three panels done! Mistakes: ' + st.mistakes + '. Remember: ' + recap, 'good');
       act.innerHTML = '<button class="btn primary screwdriver-again" type="button">Do it again</button>';
+      nextOn([act.querySelector('.screwdriver-again')]);
       act.querySelector('.screwdriver-again').onclick = reset;
       showStats();
     }

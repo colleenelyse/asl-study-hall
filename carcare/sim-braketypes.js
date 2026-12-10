@@ -17,8 +17,8 @@
     if (document.getElementById('braketypes-css')) return;
     var s = document.createElement('style'); s.id = 'braketypes-css';
     s.textContent =
-      '.sim .btl-dk{font:800 26px system-ui,sans-serif;fill:#1d2230;pointer-events:none}.sim .btl-sm{font:700 21px system-ui,sans-serif;fill:#3a4152;pointer-events:none}' +
-      '.sim .btl-lt{font:800 26px system-ui,sans-serif;fill:#eef0fa;pointer-events:none}.sim .btl-lts{font:700 20px system-ui,sans-serif;fill:#c9d0e6;pointer-events:none}' +
+      '.sim .btl-dk{font:800 26px system-ui,sans-serif;fill:#1d2230;pointer-events:none}.sim .btl-sm{font:700 22px system-ui,sans-serif;fill:#3a4152;pointer-events:none}' +
+      '.sim .btl-lt{font:800 26px system-ui,sans-serif;fill:#eef0fa;pointer-events:none}.sim .btl-lts{font:700 22px system-ui,sans-serif;fill:#c9d0e6;pointer-events:none}' +
       '.sim .btl-num{font:800 44px ui-monospace,Menlo,monospace;fill:#e8f6ff;pointer-events:none}.sim .btl-red{font:900 28px system-ui,sans-serif;fill:#d0201a;pointer-events:none}' +
       '.sim .btl-big{font:900 72px system-ui,sans-serif;fill:#ffe14d;stroke:#7a1400;stroke-width:9px;paint-order:stroke;pointer-events:none}' +
       '.sim .btl-tap{cursor:pointer}.sim .btl-tap:focus{outline:none}.sim .btl-tap:focus-visible{filter:drop-shadow(0 0 6px #4ab0f5) drop-shadow(0 0 3px #4ab0f5)}' +
@@ -68,7 +68,29 @@
       st.mistakes++; showStats();
       say('<b>✗ ' + head + '</b> ' + why + (right ? '<div class="rightans">' + right + '</div>' : ''), 'bad');
     }
-    function step(m) { stepEl.innerHTML = '<b>' + ui.esc(m) + '</b> ' + ui.sayBtn(txt(m)); showStats(); }
+    function step(m) { if (stepEl.getAttribute('data-m') !== m) { stepEl.setAttribute('data-m', m); stepEl.innerHTML = '<b>' + ui.esc(m) + '</b> ' + ui.sayBtn(txt(m)); } showStats(); nextOn(glowFor()); }
+    /* the glow on what to touch now (teacher rule: always obvious; when it is a choice, every choice glows) */
+    function nextOn(els) {
+      els = (els || []).filter(function (e) { return !!e; });
+      [].forEach.call(box.querySelectorAll('.cc-next'), function (e) { if (els.indexOf(e) < 0) e.classList.remove('cc-next'); });
+      els.forEach(function (e) { e.classList.add('cc-next'); });
+    }
+    function all(sel, root) { return [].slice.call((root || box).querySelectorAll(sel)); }
+    function glowFor() {
+      var ab = act.querySelector('.btn.primary'), ped = document.getElementById('btlped'), s = st.s;
+      if (ab) return [ab];
+      if (/Hold$/.test(s) || s === 'pedal') return [ped];
+      if (s === 'fixTap' || s === 'floTap' || s === 'sealTap') return [st.rotG, st.back, st.padL, st.cal, st.zPist, st.zSeal];
+      if (s === 'toFloat') return all('#btlseg button[data-m="float"]', ctl);
+      if (s === 'seizeType') return all('#btlseg button', ctl);
+      if (s === 'seizeQ') return all('.btl-ch button:not(:disabled)', card);
+      if (s === 'heat') return [document.getElementById('btlstop')];
+      if (s === 'match') return st.sel ? st.R2.map(function (o) { return o.g; }) : st.cards.filter(function (c) { return !c.done; }).map(function (c) { return c.g; });
+      if (s === 'findMC' || s === 'findValve') return all('[data-part]:not(.btl-slothit)', svg);
+      if (s === 'lines') return st.sel ? SL.filter(function (q) { return !q.filled; }).map(function (q) { return q.el; }) : [st.tiles.line, st.tiles.hose];
+      return [];
+    }
+    var MATCHBAR = 'Drag each card onto the rotor it describes.', LINESBAR = 'Drag a steel LINE or rubber HOSE onto each dashed run. Does that spot move?';
     function showStats() { stats.innerHTML = '<span>Part ' + st.part + ' of 3</span><span>Mistakes: ' + st.mistakes + '</span>'; }
     function toSvg(ev) { var pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); }
     function tagPart(el, name, label) {
@@ -150,7 +172,7 @@
       T(330, 52, '◀ CAR SIDE (inboard)', 'btl-dk'); T(830, 52, 'WHEEL SIDE ▶', 'btl-dk');
       T(505, 985, 'Cutaway, seen from above. Gaps are drawn bigger than real.', 'btl-sm');
       st.back = mk('g', {}, svg);
-      var rot = tagPart(mk('g', {}, svg), 'rotor', 'Rotor');
+      var rot = tagPart(mk('g', {}, svg), 'rotor', 'Rotor'); st.rotG = rot;
       mk('rect', { x: 640, y: 110, width: 60, height: 800, rx: 6, fill: 'url(#btlrotor)', stroke: '#5c6470', 'stroke-width': 3 }, rot);
       for (var i = 0; i < 9; i++) mk('line', { x1: 646, y1: 150 + i * 85, x2: 694, y2: 150 + i * 85, stroke: '#7d8591', 'stroke-width': 2, opacity: 0.6 }, rot);
       T(670, 100, 'Rotor', 'btl-dk');
@@ -319,26 +341,27 @@
       else if (s === 'seizeHold') {
         st.stops++;
         if (st.stops >= 3) { say('Stop 3 of 3 done. Compare the inner pad and the outer pad.', ''); go1('seizeQ'); }
-        else { good('Stop ' + st.stops + ' of 3. Look at the two pads.'); step('Make 3 hard stops: hold the pedal, then let go. (' + st.stops + ' of 3 done)'); }
+        else { good('Stop ' + st.stops + ' of 3. Look at the two pads.'); step('Make 3 hard stops: hold the pedal below, then let go. (' + st.stops + ' of 3)'); }
       }
     }
     var STEP1 = {
-      fixHold: 'This is a FIXED caliper. Hold the brake pedal and watch the pistons. Then let go.',
+      fixHold: 'FIXED caliper: hold the brake pedal below the picture, then let go.',
       fixTap: 'Tap the part that pushed the OUTER pad (wheel side) against the rotor.',
-      toFloat: 'Now switch to a FLOATING caliper (button below).',
-      floHold: 'Hold the pedal. Watch the piston AND the whole caliper body. Then let go.',
-      floTap: 'On this floating caliper, tap the part that pulled the OUTER pad against the rotor.',
-      sealHold: 'Watch the zoom on the right. Hold the pedal, then let go.',
-      sealTap: 'There is no spring in a caliper. Tap the part that pulled the piston back.',
-      seizeType: 'A mechanic says: “The slide pins are seized (rusted stuck).” Which kind of caliper has slide pins? Pick it below.',
-      seizeHold: 'Make 3 hard stops: hold the pedal, then let go. (0 of 3 done)',
-      seizeQ: 'What happened with seized slide pins?'
+      toFloat: 'Tap Floating caliper below the picture.',
+      floHold: 'Hold the pedal below. Watch the piston AND the caliper body. Let go.',
+      floTap: 'Tap the part that pulled the OUTER pad against the rotor.',
+      sealHold: 'Watch the zoom on the right. Hold the pedal below, then let go.',
+      sealTap: 'No spring in a caliper! Tap the part that pulled the piston back.',
+      seizeType: 'The slide pins are seized. Which caliper has slide pins? Pick below.',
+      seizeHold: 'Make 3 hard stops: hold the pedal below, then let go. (0 of 3)',
+      seizeQ: 'What did the seized pins do? Pick an answer below.'
     };
     function go1(s) {
       st.s = s; st.wrongN = 0; step(STEP1[s]); segOn();
       [].forEach.call(svg.querySelectorAll('.btl-hl'), function (e) { e.classList.remove('btl-hl'); });
       if (s === 'seizeType') { st.mode = 'fixed'; st.seized = false; drawCal(); segOn(); }
       if (s === 'seizeQ') seizeQuestion();
+      nextOn(glowFor());
     }
     function chooseMode(m) {
       if (st.press || st.p > 0) return;
@@ -409,11 +432,12 @@
       [].forEach.call(card.querySelectorAll('.btl-ch button'), function (b) {
         b.onclick = function () {
           var c = ch[+b.getAttribute('data-i')];
-          if (!c[1]) { b.classList.add('wrong'); b.disabled = true; return bad('Not quite.', c[2], 'Seized pins: only the <b>inner pad</b> squeezes and wears out fast; the outer pad stays thick.'); }
+          if (!c[1]) { b.classList.add('wrong'); b.disabled = true; b.classList.remove('cc-next'); return bad('Not quite.', c[2], 'Seized pins: only the <b>inner pad</b> squeezes and wears out fast; the outer pad stays thick.'); }
           b.classList.add('right'); [].forEach.call(card.querySelectorAll('.btl-ch button'), function (x) { x.disabled = true; });
           good('Seized slide pins = <b>uneven pad wear</b>: the inner pad wears out fast and the outer pad stays thick. Braking is weaker and the car can pull. <div class="rightans"><b>The fix:</b> clean and grease the slide pins (or replace them) and put on new pads. Pads must be at least <b>1/8"</b> thick.</div>');
           act.innerHTML = '<button class="btn primary" id="btlnext">Next: Rotor bench →</button>';
           document.getElementById('btlnext').onclick = part2;
+          step('Tap “Next: Rotor bench” below.');
         };
       });
       step(STEP1.seizeQ);
@@ -483,7 +507,8 @@
       st.frame = frame2;
       ctl.innerHTML = '<button class="btn primary" id="btlstop" type="button">🔥 Hard stop</button><span id="btlstopn" class="btl-lts"></span>';
       document.getElementById('btlstop').onclick = hardStop;
-      step('Rotor bench: press 🔥 Hard stop 3 times, like hard stops from highway speed. Watch how each rotor gets rid of heat and gas.');
+      say('<b>Rotor bench:</b> press 🔥 Hard stop 3 times, like hard stops from highway speed. Watch how each rotor gets rid of heat and gas.', '');
+      step('Press Hard stop below the picture, 3 times. Watch the heat.');
       showStats();
     }
     function frame2(dt) {
@@ -530,8 +555,9 @@
       });
       if (st.hard === 3) crack();
       if (st.s === 'heat') {
+        if (st.hard < 3) step('Press Hard stop below the picture again (' + st.hard + ' of 3 done).');
         if (st.hard < 3) good('Hard stop ' + st.hard + ' of 3. The brakes turned the car’s motion into <b>heat</b>. Look at the thermometers: which rotor stays hot the longest?');
-        else { st.busy = true; later(function () { st.busy = false; matchStep(); }, RM ? 300 : 1800); }
+        else { st.busy = true; step('Watch the rotors cool down…'); later(function () { st.busy = false; matchStep(); }, RM ? 300 : 1800); }
       }
     }
     function crack() {
@@ -549,7 +575,6 @@
     function matchStep() {
       st.s = 'match';
       good('Look what happened. The <b>solid</b> rotor stays hot the longest: it has no fins. <b>Vented</b> rotors pump air between their plates. <b>Slots</b> wipe out gas and dust. <b>Drilled</b> holes let heat out fastest, but after all that abuse, cracks started at the holes.');
-      step('Drag each card onto the rotor it describes. (Or tap a card, then tap a rotor.)');
       var homes = [0, 1, 2, 3].sort(function () { return Math.random() - 0.5; });
       st.cards = CARDS.map(function (c, i) {
         var o = { c: c, x: RX[homes[i]] - 180, y: 790, hx: RX[homes[i]] - 180, hy: 790 };
@@ -561,6 +586,7 @@
       st.R2.forEach(function (o) { o.zone.setAttribute('opacity', 1); });
       st.onKey = function (k) { if (k.indexOf('card') === 0) selCard(st.cards[+k.slice(4)]); };
       T(800, 770, 'Use cards', 'btl-sm');
+      step(MATCHBAR);
     }
     function place2(o, x, y) { o.x = x; o.y = y; o.g.setAttribute('transform', 'translate(' + x + ',' + y + ')'); }
     function selCard(o) {
@@ -568,6 +594,7 @@
       st.cards.forEach(function (c) { c.g.classList.remove('btl-sel'); });
       st.sel = o; o.g.classList.add('btl-sel');
       say('Card picked: “' + o.c.lines.join(' ') + '”. Now tap (or press Enter on) the rotor it describes.', '');
+      step('Now tap the rotor that card describes.');
     }
     function nearRot(px, py) {
       var best = -1, bd = 1e9;
@@ -603,7 +630,7 @@
       dropCard(st.sel, i);
     }
     function dropCard(o, i) {
-      st.sel = null; o.g.classList.remove('btl-sel');
+      st.sel = null; o.g.classList.remove('btl-sel'); step(MATCHBAR);
       if (o.c.id === ROT[i].id) {
         o.done = true; place2(o, RX[i] - 180, 612); o.g.removeAttribute('tabindex'); o.g.style.cursor = 'default';
         st.R2[i].zone.setAttribute('opacity', 0); st.placed++;
@@ -611,9 +638,9 @@
         good(o.c.why);
         if (st.placed === 4) {
           st.s = 'done2';
-          step('All four rotors matched!');
           act.innerHTML = '<button class="btn primary" id="btlnext">Next: Brake lines map →</button>';
           document.getElementById('btlnext').onclick = part3;
+          step('All four matched! Tap “Next: Brake lines map” below.');
         }
         return;
       }
@@ -718,13 +745,15 @@
       st.onPart = tap3; st.frame = frame3;
       st.onKey = function (k) { if (k.indexOf('tile') === 0) selTile(k.slice(4)); };
       ctl.innerHTML = ''; ctl.appendChild(pedal()); document.getElementById('btlped').disabled = true;
-      step('System map (front of the car at the top). First, tap the MASTER CYLINDER. Hint: it sits on the firewall, in front of the driver.');
+      say('<b>System map:</b> the front of the car is at the top. Hint: the master cylinder sits on the firewall, in front of the driver.', '');
+      step('Tap the MASTER CYLINDER. Hint: on the firewall, in front of the driver.');
     }
     function progress() { st.prog.textContent = 'Runs done: ' + st.filled + ' / ' + SL.length; }
     function selTile(type) {
       if (st.s !== 'lines' || st.busy) return say(st.s === 'findMC' ? 'First tap the master cylinder.' : 'All the lines are in.', '');
       st.sel = type; st.tiles.line.classList.toggle('btl-sel', type === 'line'); st.tiles.hose.classList.toggle('btl-sel', type === 'hose');
       say('Picked: ' + (type === 'line' ? 'a rigid steel brake line' : 'a flexible rubber brake hose') + '. Now tap (or press Enter on) a dashed run on the car.', '');
+      step('Now tap a dashed run on the car.');
     }
     function drag3(g, type) {
       var gh = null, moved = false, start = null;
@@ -757,7 +786,7 @@
           st.mcLbl.textContent = 'Master cylinder'; st.mc.classList.add('btl-hl');
           good('The <b>master cylinder</b> sits on the <b>firewall</b> in front of the driver, bolted to the brake booster. It <b>stores</b> the brake fluid (in the see-through reservoir) and turns your push on the pedal into <b>hydraulic pressure</b>.');
           st.s = 'lines'; progress();
-          return step('Drag a steel LINE or a rubber HOSE onto each dashed run. (Or tap a part, then tap the run.) Think: does that spot ever move?');
+          return step(LINESBAR);
         }
         var w = NAME3[name] || ['Not that.', ''];
         return bad(w[0], w[1], 'The <b>master cylinder</b> is on the <b>firewall</b> (the wall between the engine and the driver), on the driver’s side, with a fluid reservoir on top.');
@@ -793,6 +822,7 @@
     function placeLine(type, i) {
       var s = SL[i]; if (!s || s.filled || st.busy) return;
       st.sel = null; st.tiles.line.classList.remove('btl-sel'); st.tiles.hose.classList.remove('btl-sel');
+      if (st.s === 'lines') step(LINESBAR);
       var want = s.hose ? 'hose' : 'line';
       if (type === want) {
         s.filled = true; s.art = lineArt(s, type, st.lineL); s.el.setAttribute('opacity', 0); s.hit.removeAttribute('tabindex'); s.hit.setAttribute('aria-label', 'Done: ' + s.where);
@@ -834,7 +864,8 @@
           '<div class="rightans">Between the body and the wheel, use a <b>flexible rubber brake hose</b>.</div></div>' +
           ui.sayBtn('Snap! The steel line cracked. The wheel moves, and a rigid steel line can’t bend over and over, so it cracked and the brake fluid sprayed out. No fluid means no brakes. Between the body and the wheel, use a flexible rubber brake hose.', 'Read why');
         act.innerHTML = '<button class="btn primary" id="btlagain">Try again</button>';
-        document.getElementById('btlagain').onclick = function () { st.fx.innerHTML = ''; act.innerHTML = ''; fb.innerHTML = ''; st.busy = false; step('Drag a steel LINE or a rubber HOSE onto each dashed run. (Or tap a part, then tap the run.) Think: does that spot ever move?'); };
+        document.getElementById('btlagain').onclick = function () { st.fx.innerHTML = ''; act.innerHTML = ''; fb.innerHTML = ''; st.busy = false; step(LINESBAR); };
+        step('Read what happened, then tap Try again.');
       }, RM ? 100 : 1100);
     }
     function pedalStep() {
@@ -848,7 +879,7 @@
           T(1340, 620, 'REAR: drums', 'btl-dk'), T(1340, 655, 'about 20%', 'btl-sm')];
         st.fLbl.forEach(function (t) { t.setAttribute('opacity', 0); });
         document.getElementById('btlped').disabled = false;
-        step('All connected! Hold the brake pedal and watch the fluid pressure travel. Then let go.');
+        step('All connected! Hold the brake pedal below the picture, then let go.');
       }, 900);
     }
     function frame3(dt) {
@@ -857,7 +888,7 @@
         if (st.s !== 'pedal') return;
         st.s = 'findValve';
         good('Brake fluid pressure went from the master cylinder through the lines and hoses to all 4 wheels. The front got <b>more</b> pressure than the rear. The fronts do about <b>80%</b> of the stopping because the car’s weight shifts forward.');
-        step('Tap the part that sends LESS pressure to the rear brakes, so the back wheels don’t lock up first.');
+        step('Tap the part that sends LESS pressure to the rear brakes.');
       });
       st.flowOff = (st.flowOff || 0) - (RM ? 0 : dt * 140 * st.p);
       (st.flows || []).forEach(function (f) { f.el.setAttribute('opacity', st.p * (f.rear ? 0.75 : 1)); f.el.setAttribute('stroke-dashoffset', st.flowOff * (f.rear ? 0.5 : 1)); });
@@ -868,7 +899,7 @@
       var ped = document.getElementById('btlped'); if (ped) ped.disabled = true;
       var pct = Math.max(0, 100 - st.mistakes * 6);
       ui.setBest('sim:braketypes', pct); if (!st.mistakes) ui.confetti();
-      step('Lab done!');
+
       var html = '<b>🎉 Brake types lab done!</b> You worked a fixed and a floating caliper, a seized slide pin job, four rotors, and the whole brake line map. Mistakes: ' + st.mistakes + '. Score: ' + pct + '%.' +
         '<div class="rightans"><b>Remember:</b> <b>Fixed</b> caliper: pistons on both sides, the body never moves. <b>Floating</b> caliper: one piston on the car side; the body slides on pins and pulls the outer pad in. ' +
         'Seized pins = the inner pad wears out fast. The <b>square-cut seal</b> pulls the piston back a hair. ' +
@@ -878,6 +909,7 @@
       say(html, 'good');
       act.innerHTML = '<button class="btn primary" id="btlagain">Do it again</button>';
       document.getElementById('btlagain').onclick = start;
+      step('Read your results, or tap Do it again.');
     }
 
     function start() {

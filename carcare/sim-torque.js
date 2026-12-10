@@ -13,9 +13,9 @@ CC.simList.push({ id: 'torque', unit: 'tools', icon: '🔩', title: 'Torque wren
   var CSS =
     '.sim .torque-tap{cursor:pointer}.sim .torque-grab{cursor:grab}.sim .torque-grab.drag{cursor:grabbing}.sim .torque-pull{cursor:pointer}' +
     '.sim .torque-lbl{font:800 26px system-ui,sans-serif;fill:#1f2933;pointer-events:none}' +
-    '.sim .torque-sm{font:700 22px system-ui,sans-serif;fill:#3b4652;pointer-events:none}' +
+    '.sim .torque-sm{font:700 24px system-ui,sans-serif;fill:#3b4652;pointer-events:none}' +
     '.sim .torque-read{font:900 56px ui-monospace,Menlo,monospace;fill:#14212e;pointer-events:none}' +
-    '.sim .torque-num{font:800 22px ui-monospace,Menlo,monospace;fill:#14212e;pointer-events:none}' +
+    '.sim .torque-num{font:800 24px ui-monospace,Menlo,monospace;fill:#14212e;pointer-events:none}' +
     '.sim .torque-big{font:900 92px system-ui,sans-serif;fill:#ffe14d;stroke:#7a1400;stroke-width:9px;paint-order:stroke;pointer-events:none}' +
     '.sim .torque-click{font:900 70px system-ui,sans-serif;fill:#ffffff;stroke:#0f5f2c;stroke-width:9px;paint-order:stroke;pointer-events:none}' +
     '.sim .torque-hint{fill:none;stroke:#ffcf33;stroke-width:6;stroke-dasharray:12 9;pointer-events:none;animation:torquepulse 1.3s ease-in-out infinite}' +
@@ -56,7 +56,34 @@ CC.simList.push({ id: 'torque', unit: 'tools', icon: '🔩', title: 'Torque wren
     function say(html, kind, text) { fb.innerHTML = '<div class="msg ' + (kind || '') + '">' + html + '</div>' + ui.sayBtn(text || plain(html), 'Read'); }
     function showStats() { stats.innerHTML = '<span>Mistakes: ' + st.mistakes + '</span><span>Spec: ' + st.spec + ' ft-lb</span>'; }
     function oops() { st.mistakes++; showStats(); }
-    function step(p) { st.phase = p; var m = STEPS[p]; stepEl.innerHTML = '<b>' + ui.esc(m) + '</b> ' + ui.sayBtn(m); showStats(); layout(); }
+    function step(p) { st.phase = p; var m = STEPS[p]; stepEl.innerHTML = '<b>' + ui.esc(m) + '</b> ' + ui.sayBtn(m); showStats(); layout(); guide(); }
+    function bar(m) { stepEl.innerHTML = '<b>' + ui.esc(m) + '</b> ' + ui.sayBtn(m); }
+    /* glow only what to touch now */
+    function nextOn(els) {
+      [].forEach.call(box.querySelectorAll('.cc-next'), function (e) { e.classList.remove('cc-next'); });
+      (els || []).forEach(function (e) { if (e) e.classList.add('cc-next'); });
+    }
+    /* the yellow bar: the one thing to do right now */
+    function guide() {
+      var p = st.phase, $ = function (id) { return document.getElementById(id); };
+      var open = function (k) { return st.nutG.filter(function (g, i) { return !st.nut[i][k]; }); };
+      var btns = [].slice.call(act.querySelectorAll('.jprepbtn:not([disabled])'));
+      if (p === 'prep') { bar('Tap the 3 right things to do, below the picture.'); return nextOn(btns); }
+      if (p === 'socket') {
+        if ($('torquenew')) { bar('Tap “Put on a new nut and try again”, below.'); return nextOn([$('torquenew')]); }
+        bar('Drag the socket that fits onto a lug nut.'); return nextOn(st.sock.map(function (o) { return o.g; }));
+      }
+      if (p === 'snug') { bar(st.seq.length ? 'Tap the next nut in a STAR pattern: skip one.' : 'Snug pass: tap any lug nut to start.'); return nextOn(open('snug')); }
+      if (p === 'set') { bar('Drag the wrench handle to the spec, then tap LOCK.'); return nextOn([st.wr, st.lockBtn, $('torquelock')]); }
+      if (p === 'torque') {
+        if ($('torqueredo')) { bar('Tap “Loosen it and torque it again”, below.'); return nextOn([$('torqueredo')]); }
+        if (st.pulling) { bar('Keep holding… let go at the CLICK!'); return nextOn([st.wr]); }
+        if (st.cur == null || st.nut[st.cur].done) { bar(st.seq.length ? 'Tap the next nut in a STAR pattern.' : 'Torque pass: tap any lug nut to start.'); return nextOn(open('done')); }
+        bar('Press and HOLD the wrench’s black grip.'); return nextOn([st.wr]);
+      }
+      if (p === 'quiz') { bar(QS[st.q || 0][0] + ' Pick below.'); return nextOn(btns); }
+      if (p === 'done') { bar('Read your results, or tap Do it again.'); return nextOn([$('torqueagain')]); }
+    }
     function toSvg(ev) { var p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
     function animate(ms, fn, done) { var t0 = performance.now(); (function f(now) { var k = Math.min(1, (now - t0) / ms); fn(k); if (k < 1) requestAnimationFrame(f); else if (done) done(); })(t0); }
     function later(fn, ms) { st.timers.push(setTimeout(fn, ms)); }
@@ -130,6 +157,11 @@ CC.simList.push({ id: 'torque', unit: 'tools', icon: '🔩', title: 'Torque wren
       for (var i = 0; i < 10; i++) mk('line', { x1: 1290 + i * 26, y1: 590, x2: 1290 + i * 26, y2: 610, stroke: '#8c96a0', 'stroke-width': 3 }, st.zoom);
       mk('line', { x1: 1278, y1: 580, x2: 1278, y2: 700, stroke: '#e0525a', 'stroke-width': 5 }, st.zoom);
       var zh = mk('text', { x: 1420, y: 668, 'text-anchor': 'middle', class: 'torque-sm' }, st.zoom); zh.textContent = 'handle sleeve'; zh.setAttribute('style', 'fill:#cfd6dc');
+      st.lockBtn = mk('g', { class: 'torque-tap', role: 'button', tabindex: 0, 'aria-label': 'Lock the setting', style: 'cursor:pointer' }, st.zoom);
+      mk('rect', { x: 1020, y: 516, width: 200, height: 56, rx: 28, fill: '#ffcf33', stroke: '#7a5a00', 'stroke-width': 3 }, st.lockBtn);
+      var lk = mk('text', { x: 1120, y: 553, 'text-anchor': 'middle', class: 'torque-lbl' }, st.lockBtn); lk.textContent = '🔒 LOCK';
+      st.lockBtn.addEventListener('click', function () { lockIt(); });
+      st.lockBtn.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); lockIt(); } });
       /* the wrench */
       st.wr = mk('g', { class: 'torque-pull', role: 'button', tabindex: 0, 'aria-label': 'Torque wrench handle' }, svg);
       st.wrInner = mk('g', { transform: 'translate(' + (-68 * WS) + ',' + (-70 * WS) + ') scale(' + WS + ')' }, st.wr);
@@ -216,8 +248,8 @@ CC.simList.push({ id: 'torque', unit: 'tools', icon: '🔩', title: 'Torque wren
           goHome(o);
           fb.innerHTML = '<div class="msg bad boommsg"><b>✗ SLIP! The ' + ui.esc(s.lbl) + ' socket is too big for a ' + st.size + ' mm nut.</b> It spun around the nut and rounded off its corners. Now nothing grips it right, and it’s very hard to get off. <div class="rightans">Use the exact size: ' + st.size + ' mm. A snug 6-point socket grips best.</div></div>' +
             ui.sayBtn('Slip! The ' + s.lbl + ' socket is too big for a ' + st.size + ' millimeter nut. It spun around the nut and rounded off its corners. Use the exact size: ' + st.size + ' millimeters.', 'Read why');
-          act.innerHTML = '<button class="btn primary" id="torquenew">Put on a new nut and try again</button>';
-          document.getElementById('torquenew').onclick = function () { st.nut[i].round = false; st.busy = false; act.innerHTML = ''; fb.innerHTML = ''; nutLooks(); };
+          act.innerHTML = '<button class="btn primary" id="torquenew">Put on a new nut and try again</button>'; guide();
+          document.getElementById('torquenew').onclick = function () { st.nut[i].round = false; st.busy = false; act.innerHTML = ''; fb.innerHTML = ''; nutLooks(); guide(); };
         }, 700);
       });
     }
@@ -268,6 +300,7 @@ CC.simList.push({ id: 'torque', unit: 'tools', icon: '🔩', title: 'Torque wren
         st.seq = []; st.dir = 0;
         return later(function () { step('set'); }, 900);
       }
+      guide();
       say('<b>✓ Snug.</b> ' + (st.seq.length === 1 ? 'Now skip one and go across the wheel.' : 'Keep the star going.'), 'good');
     }
 
@@ -307,7 +340,7 @@ CC.simList.push({ id: 'torque', unit: 'tools', icon: '🔩', title: 'Torque wren
       var p = LUG[i], from = st.wpos.slice(), to = [p[0], p[1], 4];
       st.busy = true;
       animate(380, function (k) { var e = 1 - Math.pow(1 - k, 3); setWrench(from[0] + (to[0] - from[0]) * e, from[1] + (to[1] - from[1]) * e, from[2] + (to[2] - from[2]) * e); }, function () {
-        st.busy = false; sfx.clip(); drawGauge(); nutLooks(); hints();
+        st.busy = false; sfx.clip(); drawGauge(); nutLooks(); hints(); guide();
         say('Wrench is on the nut. Now press and HOLD the handle (the black grip) to pull. Let go when it clicks.', '');
       });
       nutLooks();
@@ -350,7 +383,7 @@ CC.simList.push({ id: 'torque', unit: 'tools', icon: '🔩', title: 'Torque wren
       st.wr.addEventListener('keyup', function (e) { if ((e.key === ' ' || e.key === 'Enter') && st.pulling) { e.preventDefault(); endPull(); } });
     }
     function startPull() {
-      st.pulling = true; st.last = performance.now(); st.clickAt = null; hints();
+      st.pulling = true; st.last = performance.now(); st.clickAt = null; hints(); guide();
       (function f(now) {
         if (!st.pulling) return;
         var dt = Math.min(0.05, (now - st.last) / 1000); st.last = now;
@@ -373,18 +406,19 @@ CC.simList.push({ id: 'torque', unit: 'tools', icon: '🔩', title: 'Torque wren
       st.pulling = false;
       var i = st.cur, n = st.nut[i];
       setWrench(st.wpos[0], st.wpos[1], 4);
-      if (!st.clicked) { drawGauge(); hints(); return say('No click yet (' + Math.round(n.t) + ' ft-lb). Press and hold again: pull slowly and steadily until it clicks.', ''); }
+      if (!st.clicked) { drawGauge(); hints(); guide(); return say('No click yet (' + Math.round(n.t) + ' ft-lb). Press and hold again: pull slowly and steadily until it clicks.', ''); }
       n.done = true;
       if (n.t > st.spec * 1.12) {
         n.over = true; oops(); nutLooks(); drawGauge();
         fb.innerHTML = '<div class="msg bad boommsg"><b>✗ Over-torqued: ' + Math.round(n.t) + ' ft-lb!</b> The wrench clicked at ' + st.spec + ', but you kept pulling. Extra force stretches the wheel stud like taffy. A stretched stud can snap later, and the brake rotor can warp. <div class="rightans">Stop pulling the moment you hear and feel the CLICK. (In the shop: loosen it, check the stud, and torque it again.)</div></div>' + ui.sayBtn('Over-torqued. The wrench clicked, but you kept pulling. Extra force stretches the wheel stud, which can snap later, and the rotor can warp. Stop pulling the moment you hear the click.', 'Read why');
-        act.innerHTML = '<button class="btn primary" id="torqueredo">Loosen it and torque it again</button>';
-        document.getElementById('torqueredo').onclick = function () { n.t = SNUG; n.done = false; n.over = false; n.creak = false; st.clicked = false; act.innerHTML = ''; fb.innerHTML = ''; drawGauge(); nutLooks(); hints(); };
+        act.innerHTML = '<button class="btn primary" id="torqueredo">Loosen it and torque it again</button>'; guide();
+        document.getElementById('torqueredo').onclick = function () { n.t = SNUG; n.done = false; n.over = false; n.creak = false; st.clicked = false; act.innerHTML = ''; fb.innerHTML = ''; drawGauge(); nutLooks(); hints(); guide(); };
         return;
       }
-      nutLooks(); drawGauge();
+      nutLooks(); drawGauge(); guide();
       var left = st.nut.filter(function (x) { return !x.done; }).length;
       if (!left) {
+        bar('Watch: all five nuts are done.'); nextOn([]);
         say('<b>✓ All five clicked at ' + st.spec + ' ft-lb, in a star pattern.</b> The wheel is pulled on flat and even.', 'good');
         return later(quiz, 1100);
       }
@@ -411,12 +445,14 @@ CC.simList.push({ id: 'torque', unit: 'tools', icon: '🔩', title: 'Torque wren
       opts.sort(function () { return Math.random() - 0.5; });
       act.innerHTML = '<div class="torque-q"><div class="msg"><b>' + ui.esc(q[0]) + '</b> ' + ui.sayBtn(q[0] + ' ' + opts.map(function (o) { return o[0]; }).join(' Or: ')) + '</div>' +
         opts.map(function (o, k) { return '<button class="jprepbtn" data-k="' + k + '">' + ui.esc(o[0]) + '</button>'; }).join('') + '</div>';
+      guide();
       [].forEach.call(act.querySelectorAll('.jprepbtn'), function (b) {
         b.onclick = function () {
           var o = opts[+b.dataset.k]; b.disabled = true;
-          if (!o[1]) { oops(); b.classList.add('no'); return say('<b>✗ No.</b> ' + ui.esc(o[2]), 'bad'); }
+          if (!o[1]) { oops(); b.classList.add('no'); guide(); return say('<b>✗ No.</b> ' + ui.esc(o[2]), 'bad'); }
           b.classList.add('ok'); sfx.clip(); say('<b>✓ Right.</b> ' + ui.esc(o[2]), 'good');
           [].forEach.call(act.querySelectorAll('.jprepbtn'), function (x) { x.disabled = true; });
+          nextOn([]);
           later(function () { st.q++; if (st.q < QS.length) showQ(); else finish(); }, 1600);
         };
       });
@@ -425,7 +461,7 @@ CC.simList.push({ id: 'torque', unit: 'tools', icon: '🔩', title: 'Torque wren
       step('done');
       var pct = Math.max(0, 100 - st.mistakes * 10); ui.setBest('sim:torque', pct); if (!st.mistakes) ui.confetti();
       say('<b>🎉 Wheel torqued to spec!</b> Mistakes: ' + st.mistakes + '. <div class="rightans"><b>The order:</b> thread every nut by hand, tire on the ground, look up the spec. Exact-size socket. Snug the nuts in a star pattern. Set the torque wrench to the spec and lock it. Torque each nut in a star pattern and stop at the click. Never loosen with a torque wrench, and store it at its lowest setting.</div>', 'good');
-      act.innerHTML = '<button class="btn primary" id="torqueagain">Do it again (new car)</button>';
+      act.innerHTML = '<button class="btn primary" id="torqueagain">Do it again (new car)</button>'; guide();
       document.getElementById('torqueagain').onclick = reset;
     }
 
@@ -444,8 +480,8 @@ CC.simList.push({ id: 'torque', unit: 'tools', icon: '🔩', title: 'Torque wren
       [].forEach.call(act.querySelectorAll('.jprepbtn'), function (b) {
         b.onclick = function () {
           var p = PREP.filter(function (x) { return x[0] === b.dataset.k; })[0]; b.disabled = true;
-          if (!p[1]) { oops(); b.classList.add('no'); return say('<b>✗ No.</b> ' + ui.esc(p[3]), 'bad'); }
-          got[p[0]] = 1; b.classList.add('ok'); sfx.clip();
+          if (!p[1]) { oops(); b.classList.add('no'); guide(); return say('<b>✗ No.</b> ' + ui.esc(p[3]), 'bad'); }
+          got[p[0]] = 1; b.classList.add('ok'); sfx.clip(); guide();
           if (Object.keys(got).length === 3) { step('socket'); return say('<b>✓ Ready.</b> ' + ui.esc(p[3]), 'good'); }
           say('<b>✓ Yes.</b> ' + ui.esc(p[3]), 'good');
         };

@@ -15,10 +15,11 @@
     s.textContent =
       '.exhaust-tool{cursor:grab}.exhaust-tool.drag{cursor:grabbing;filter:drop-shadow(8px 16px 8px rgba(0,0,0,.4))}' +
       '.exhaust-lbl{font:800 26px system-ui,sans-serif;fill:#fff;stroke:#0b0c1c;stroke-width:7px;paint-order:stroke;pointer-events:none}' +
-      '.exhaust-dk{font:700 24px system-ui,sans-serif;fill:#1c2030}.exhaust-sm{font:700 20px system-ui,sans-serif;fill:#e8ecf8}' +
+      '.exhaust-dk{font:700 24px system-ui,sans-serif;fill:#1c2030}.exhaust-sm{font:700 24px system-ui,sans-serif;fill:#e8ecf8}' +
       '.exhaust-bub{font:800 30px system-ui,sans-serif;fill:#14161f}' +
       '.exhaust-big{font:900 80px system-ui,sans-serif;fill:#ffe14d;stroke:#7a1400;stroke-width:9px;paint-order:stroke}' +
       '.exhaust-look{fill:rgba(255,225,77,.001);cursor:zoom-in}.exhaust-look:hover,.exhaust-look:focus{fill:rgba(255,225,77,.12);stroke:#ffcf33;stroke-width:4;stroke-dasharray:12 8;outline:none}' +
+      '.exhaust-look.cc-next{fill:rgba(255,225,77,.14);stroke:#ffcf33;stroke-width:5;stroke-dasharray:12 8}' +
       '.exhaust-zone{fill:rgba(255,225,77,.12);stroke:#ffcf33;stroke-width:5;stroke-dasharray:14 10;opacity:0;transition:opacity .2s}.exhaust-zone.on{opacity:1}' +
       '.exhaust-tools{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.exhaust-tools .btn.used{border-color:var(--good)}' +
       '.exhaust-ev{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-top:8px}.exhaust-ev h4{margin:0 0 4px;font-size:17px}' +
@@ -95,6 +96,12 @@
     function txt(h) { var d = document.createElement('div'); d.innerHTML = String(h).replace(/<div/g, ' <div').replace(/<li>/g, ' <li>').replace(/<br>/g, '. '); return (d.textContent || '').replace(/\s+/g, ' ').trim(); }
     function say(html, kind) { fb.innerHTML = '<div class="msg ' + (kind || '') + '">' + html + '</div>' + ui.sayBtn(txt(html), 'Read'); }
     function step(m) { stepEl.innerHTML = '<b>' + ui.esc(m) + '</b> ' + ui.sayBtn(m); showStats(); }
+    /* glow only what to touch now */
+    function nextOn(els) {
+      [].forEach.call(box.querySelectorAll('.cc-next'), function (e) { e.classList.remove('cc-next'); });
+      (els || []).forEach(function (e) { if (e) e.classList.add('cc-next'); });
+    }
+    function choicesOn() { nextOn([].slice.call(act.querySelectorAll('button[data-k]:not([disabled])'))); }
     function showStats() { stats.innerHTML = '<span>Car ' + Math.min(st.c + 1, st.order.length) + ' of ' + st.order.length + '</span><span>Mistakes: ' + st.mistakes + '</span>'; }
     function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
     function cs() { return CASES[st.order[st.c]]; }
@@ -262,9 +269,14 @@
     function ready() {
       var n = Object.keys(st.clues).length;
       if (st.phase !== 'inv') return;
-      if (st.clues.look && n >= 3) step('You have enough clues. Investigate more, or press Diagnose.');
-      else if (!st.clues.look) step('Investigate: tap the exhaust to look at it, drag the tools to the tailpipe, and check under the hood.');
-      else step('Good. Use at least 2 more tools to collect clues (' + (n - 1) + ' so far).');
+      if (!st.clues.look) { step('Tap the exhaust smoke to look at it.'); return nextOn([st.look, st.lookLbl]); }
+      if (n < 3) {
+        step('Get ' + (3 - n) + ' more clue' + (3 - n > 1 ? 's' : '') + ': drag a tool to the tailpipe, or use a button below.');
+        var g = []; if (!st.clues.sniff) g.push(st.tools.nose.g); if (!st.clues.rag) g.push(st.tools.rag.g);
+        ['dip', 'cool', 'warm'].forEach(function (k) { if (!st.clues[k]) g.push(tools.querySelector('[data-k="' + k + '"]')); });
+        return nextOn(g);
+      }
+      step('Tap 🔍 Diagnose, below the picture.'); nextOn([document.getElementById('exdiag')]);
     }
     function look() {
       if (st.phase !== 'inv') return;
@@ -285,7 +297,7 @@
       var lvl = c.dip === 'low' ? 520 : fullY + 18, col = c.dip === 'milky' ? '#cdb08a' : (c.dip === 'low' ? '#3a2a14' : '#a8741e');
       mk('rect', { x: 1398, y: lvl, width: 14, height: 548 - lvl, fill: col, opacity: 0.95 }, g);
       if (c.dip === 'milky') for (var i = 0; i < 6; i++) mk('circle', { cx: 1401 + (i % 2) * 8, cy: lvl + 10 + i * 16, r: 3, fill: '#efe3cf' }, g);
-      var nt = mk('text', { x: 1250, y: 540, class: 'exhaust-sm', style: 'font-size:17px' }, g); nt.textContent = c.dip === 'low' ? 'Below ADD!' : c.dip === 'milky' ? 'Milky!' : 'OK';
+      var nt = mk('text', { x: 1250, y: 540, class: 'exhaust-sm', style: 'font-size:22px' }, g); nt.textContent = c.dip === 'low' ? 'Below ADD!' : c.dip === 'milky' ? 'Milky!' : 'OK';
       clue('dip', '🛢️ Dipstick: ' + c.dipText); bubble('');
     }
     function coolant() {
@@ -326,14 +338,15 @@
       var n = Object.keys(st.clues).length;
       if (!st.clues.look || n < 3) {
         var need = []; if (!st.clues.look) need.push('tap the exhaust to look at it'); if (n - (st.clues.look ? 1 : 0) < 2) need.push('use ' + (2 - (n - (st.clues.look ? 1 : 0))) + ' more tool' + ((2 - (n - (st.clues.look ? 1 : 0))) > 1 ? 's' : ''));
-        return say('Gather more clues first: ' + need.join(' and ') + '. A good mechanic checks before guessing.', '');
+        ready(); return say('Gather more clues first: ' + need.join(' and ') + '. A good mechanic checks before guessing.', '');
       }
       st.phase = 'diag'; fb.innerHTML = '';
-      step('What’s going on with this car?');
       var q = 'What’s going on with this car?';
       act.innerHTML = '<div style="width:100%"><b>' + q + '</b> ' + ui.sayBtn(q + ' ' + DIAG.map(function (d, i) { return 'Choice ' + (i + 1) + ': ' + d[1] + '.'; }).join(' '), 'Read the choices') +
         '<div class="exhaust-ch">' + DIAG.map(function (d) { return '<button data-k="' + d[0] + '">' + ui.esc(d[1]) + '</button>'; }).join('') + '</div></div>';
       [].forEach.call(act.querySelectorAll('button[data-k]'), function (b) { b.onclick = function () { pickDiag(b.dataset.k, b); }; });
+      step('What’s going on with this car? Pick an answer below.'); choicesOn();
+      act.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
     var HINT = {
       oil: 'Burning oil makes BLUE-GRAY smoke that smells like burnt oil, and the oil level drops.',
@@ -344,16 +357,16 @@
     function pickDiag(k, b) {
       var c = cs();
       if (k !== c.diag) {
-        st.mistakes++; st.caseMiss++; showStats(); b.disabled = true; sfx.click();
+        st.mistakes++; st.caseMiss++; showStats(); b.disabled = true; sfx.click(); choicesOn();
         return say('<b>✗ Not ' + ui.esc(DIAG.filter(function (d) { return d[0] === k; })[0][1].toLowerCase()) + '.</b> ' + HINT[k] + ' <div class="rightans">Look at your evidence again: ' + ui.esc(Object.keys(st.clues).map(function (x) { return st.clues[x]; }).join(' ')) + '</div>', 'bad');
       }
       sfx.clip(); st.phase = 'decide';
       say('<b>✓ Right!</b> ' + c.why, 'good');
-      step('So what should the owner do?');
       var q = 'What should the owner do?';
       act.innerHTML = '<div style="width:100%"><b>' + q + '</b> ' + ui.sayBtn(q + ' ' + DECIDE.map(function (d, i) { return 'Choice ' + (i + 1) + ': ' + d[1] + '.'; }).join(' '), 'Read the choices') +
         '<div class="exhaust-ch">' + DECIDE.map(function (d) { return '<button data-k="' + d[0] + '">' + ui.esc(d[1]) + '</button>'; }).join('') + '</div></div>';
       [].forEach.call(act.querySelectorAll('button[data-k]'), function (b2) { b2.onclick = function () { pickDecide(b2.dataset.k, b2); }; });
+      step('What should the owner do? Pick an answer below.'); choicesOn();
     }
     function pickDecide(k, b) {
       var c = cs(), id = st.order[st.c];
@@ -364,7 +377,7 @@
         st.log.push([id, st.caseMiss]);
         return nextBtn();
       }
-      st.mistakes++; st.caseMiss++; showStats(); b.disabled = true;
+      st.mistakes++; st.caseMiss++; showStats(); b.disabled = true; choicesOn();
       /* not dangerous: being too careful */
       if (k === 'stop' && c.decide !== 'stop') {
         sfx.click();
@@ -372,10 +385,11 @@
       }
       if (k === 'soon' && c.decide === 'ok') { sfx.click(); return say('<b>✗ Nothing to fix.</b> ' + c.act + ' <div class="rightans">' + c.why + '</div>', 'bad'); }
       /* dangerous: it plays out */
-      st.phase = 'anim'; act.innerHTML = '';
+      st.phase = 'anim'; act.innerHTML = ''; step('Watch what happens.'); nextOn([]);
       consequence(id, function (html) {
         say(html + ' <div class="rightans"><b>The right call:</b> ' + ui.esc(DECIDE.filter(function (d) { return d[0] === c.decide; })[0][1]) + '. ' + c.act + '</div>', 'bad');
         act.innerHTML = '<button class="btn primary" id="extry">Try again</button>';
+        step('Read what happened, then tap Try again.'); nextOn([document.getElementById('extry')]);
         document.getElementById('extry').onclick = function () {
           st.fx.innerHTML = ''; st.cat.setAttribute('opacity', 0); setSmoke(c.smoke, 1); st.car.removeAttribute('transform'); bubble('');
           st.phase = 'diag'; pickDiag(c.diag, document.createElement('button'));
@@ -411,6 +425,7 @@
     }
     function nextBtn() {
       act.innerHTML = '<button class="btn primary" id="exnext">' + (st.c + 1 < st.order.length ? 'Next car ▶' : 'See my results') + '</button>';
+      step(st.c + 1 < st.order.length ? 'Tap Next car, below.' : 'Tap See my results, below.'); nextOn([document.getElementById('exnext')]);
       document.getElementById('exnext').onclick = function () { st.c++; if (st.c >= st.order.length) return done(); startCase(); };
     }
 
@@ -428,13 +443,14 @@
     }
     function done() {
       st.phase = 'done'; gen++; storyEl.innerHTML = ''; tools.innerHTML = ''; evEl.innerHTML = '';
-      step('All cars diagnosed!');
+      step('Read your results, or tap Do it again.');
       var pct = Math.round(st.clean / st.order.length * 100);
       ui.setBest('sim:exhaust', pct); if (!st.mistakes) ui.confetti();
       var NM = { oil: 'Blue-gray smoke → burning oil → fix soon', coolant: 'Thick white, sweet smoke → coolant / head gasket → stop driving', fuel: 'Black smoke → too much fuel → fix soon', cold: 'Thin white wisps on a cold morning → water vapor → normal', drip: 'Clear water drips → condensation → normal' };
       say('<b>💨 You diagnosed ' + st.order.length + ' cars.</b> ' + st.clean + ' with no mistakes. Mistakes: ' + st.mistakes + '.<ul>' + st.log.map(function (l) { return '<li>' + NM[l[0]] + (l[1] ? '' : ' ✓') + '</li>'; }).join('') + '</ul>' +
         '<div class="rightans"><b>Smoke cheat sheet:</b> Blue/gray = burning oil (worn rings or valve seals). Thick white + sweet smell = burning coolant (often a head gasket). Black = too much fuel (running rich). Thin white wisps on a cold morning that go away = normal water vapor.</div>', st.mistakes ? '' : 'good');
       act.innerHTML = '<button class="btn primary" id="exagain">Do it again</button>';
+      nextOn([document.getElementById('exagain')]);
       document.getElementById('exagain').onclick = reset;
     }
     function reset() {
