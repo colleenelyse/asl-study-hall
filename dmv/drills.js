@@ -82,7 +82,7 @@
       frame(main, '🔎 Hazard Hunt', i, deck.length);
       main.querySelector('#dv').innerHTML = '<p><b>' + esc(R.text) + '</b></p><div class="tapnow">👆 Tap every hazard you see. Then tap “Done looking.”</div>' +
         '<div class="shield" id="hs"><img class="bg" src="' + V + R.scene + '.jpg" alt="">' + R.pieces.map(function (p, k) {
-          return '<img class="hz" data-h="' + k + '" src="' + H + p[0] + '.png" alt="" style="left:' + p[1] + '%;bottom:' + (100 - p[2]) + '%;height:' + p[3] + '%;width:auto">'; }).join('') + '</div>' +
+          return '<img class="hz" data-h="' + k + '" tabindex="0" role="button" data-kbd aria-label="' + esc(p[4]) + '" src="' + H + p[0] + '.png" alt="" style="left:' + p[1] + '%;bottom:' + (100 - p[2]) + '%;height:' + p[3] + '%;width:auto">'; }).join('') + '</div>' +
         '<div class="row" style="margin-top:8px"><span class="small mute grow" id="hn">Found 0</span><button class="btn main" id="hd">Done looking</button></div>';
       var sh = main.querySelector('#hs');
       function ring(x, y, d, cls) { var r = document.createElement('div'); r.className = 'ring ' + (cls || ''); r.style.left = x + '%'; r.style.top = y + '%'; if (d) { r.style.width = d + '%'; r.style.height = (d * 1.5) + '%'; } sh.appendChild(r); }

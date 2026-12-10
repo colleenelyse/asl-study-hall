@@ -54,6 +54,11 @@
     var txt = el.innerText; hid.forEach(function (s) { s.style.display = ''; }); say(txt);
   });
   window.addEventListener('hashchange', function () { if (syn) syn.cancel(); });
+  // accessibility (2026-12-09): Enter or Space on a drawing's tap target taps its center
+  document.addEventListener('keydown', function (e) {
+    if ((e.key !== 'Enter' && e.key !== ' ') || !e.target.closest) return; var el = e.target.closest('[data-kbd]'); if (!el) return;
+    e.preventDefault(); var r = el.getBoundingClientRect(); el.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }));
+  });
 
   // ---------- memory of every question (smart review) ----------
   function rec(id) { return S.box[id] || null; }
@@ -160,12 +165,13 @@
     ['#/crash', '🚨', 'At a Crash', 'What to do, and when to report it', 'Laws and paperwork', 'crash:perfect', 'Crashes and Tickets'],
     ['#/next', '⚖️', 'What Happens Next?', 'Suspension, revocation, and how long', 'Laws and paperwork', 'next:perfect', 'Losing Your License + DUI'],
     ['#/car', '🔧', 'Car Check', 'The equipment the law requires', 'Laws and paperwork', 'car:perfect', 'Your Car’s Equipment'],
+    ['#/pulled', '🚓', 'Pulled Over', 'What to do when police stop you', 'Laws and paperwork', 'pulled:perfect', 'Parking and Safety Laws'],
     ['#/tonight', '🌙', 'Can I Drive Tonight?', 'Teen curfew, passengers and phones', 'Laws and paperwork', 'tonight:perfect', 'Teen Drivers'],
     ['#/buy', '🔑', 'Buying a Car', 'Title, plates, insurance and registration', 'Laws and paperwork', 'buy:perfect', 'Owning a Vehicle'],
     ['#/visit', '🪪', 'The DMV Visit', 'Papers, vision, the written test, fees', 'Laws and paperwork', 'visit:perfect', 'Getting Your License'],
-    ['#/final', '🏁', 'Final Challenge', '2 rounds from every game: 28 in a row', 'Final', 'final:perfect', 'Every unit']];
+    ['#/final', '🏁', 'Final Challenge', '2 rounds from every game: 30 in a row', 'Final', 'final:perfect', 'Every unit']];
   // Final Challenge: 2 rounds from each drill game, back to back (the games call CHAL.label in frame() and CHAL.next instead of their own Next button)
-  var CHAL_GAMES = [['DRILLS', 'hunt'], ['DRILLS', 'follow'], ['DRILLS', 'hand'], ['DRILLS2', 'park'], ['DRILLS2', 'round'], ['DRILLS2', 'crash'], ['DRILLS2', 'night'], ['DRILLS3', 'bus'], ['DRILLS3', 'truck'], ['DRILLS3', 'next'], ['DRILLS3', 'car'], ['DRILLS3', 'buy'], ['DRILLS3', 'visit'], ['DRILLS3', 'tonight']];
+  var CHAL_GAMES = [['DRILLS', 'hunt'], ['DRILLS', 'follow'], ['DRILLS', 'hand'], ['DRILLS2', 'park'], ['DRILLS2', 'round'], ['DRILLS2', 'crash'], ['DRILLS2', 'night'], ['DRILLS3', 'bus'], ['DRILLS3', 'truck'], ['DRILLS3', 'next'], ['DRILLS3', 'car'], ['DRILLS3', 'buy'], ['DRILLS3', 'visit'], ['DRILLS3', 'tonight'], ['DRILLS3', 'pulled']];
   window.CHAL = { on: false };
   function finalGame() {
     var list = shuffle(CHAL_GAMES.filter(function (g) { return window[g[0]] && window[g[0]][g[1]]; })), C = window.CHAL = { on: true, gi: 0, k: 0, done: 0, right: 0, per: 2, total: list.length * 2 };
@@ -240,6 +246,7 @@
       T('#/log', '🗒️', 'Practice driving log', 'Track your hours and print it for a parent') +
       T('#/bring', '🎒', 'What to bring', 'Checklist for your Secretary of State visit') +
       '<a class="tool" href="rules-of-the-road-2026.pdf" download="Illinois Rules of the Road 2026.pdf" target="_blank" rel="noopener" style="text-decoration:none"><b>📕 Rules of the Road book</b><span>Download the official 2026 handbook (PDF)</span></a>' +
+      (standalone ? '' : T('#/install', '📲', 'Put it on your home screen', 'Use it like an app, even without Wi-Fi')) +
       T('#/progress', '🖨️', 'My progress report', 'Print it for your teacher or a parent') +
       T('#/ready', '🏅', 'My certificate', r.ready ? 'You earned it!' : 'Unlocks when you’re ready') +
       '</div></div>';
@@ -1047,10 +1054,23 @@
     if ((m = /^#\/u\/([\w-]+)(?:\/(\d+))?/.exec(h))) return lesson(m[1], +(m[2] || 0));
     if ((m = /^#\/listen(?:\/([\w-]+))?/.exec(h))) return listen(m[1]);
     if ((m = /^#\/quiz\/([\w-]+)/.exec(h))) return quiz(m[1]);
-    var pages = { '#/test': test, '#/review': review, '#/numbers': numbers, '#/shapes': shapes, '#/who': who, '#/limit': limitGame, '#/road': roadGame, '#/range': function () { if (window.RANGE) window.RANGE.play(main); else home(); }, '#/mirror': function () { if (window.MIRROR) window.MIRROR.play(main); else home(); }, '#/wheel': function () { if (window.WHEEL) window.WHEEL.play(main); else home(); }, '#/signs': signLib, '#/teen': teen, '#/log': logPage, '#/bring': bring, '#/ready': ready, '#/badges': badgesPage, '#/games': gamesPage, '#/match': signMatch, '#/spot': signSpot, '#/progress': progressPage, '#/tonight': function () { window.DRILLS3 ? window.DRILLS3.tonight(main) : home(); }, '#/final': finalGame, '#/visit': function () { window.DRILLS3 ? window.DRILLS3.visit(main) : home(); }, '#/buy': function () { window.DRILLS3 ? window.DRILLS3.buy(main) : home(); }, '#/hazard': function () { window.DRILLS ? window.DRILLS.hunt(main) : home(); }, '#/follow': function () { window.DRILLS ? window.DRILLS.follow(main) : home(); }, '#/hand': function () { window.DRILLS ? window.DRILLS.hand(main) : home(); }, '#/park': function () { window.DRILLS2 ? window.DRILLS2.park(main) : home(); }, '#/round': function () { window.DRILLS2 ? window.DRILLS2.round(main) : home(); }, '#/crash': function () { window.DRILLS2 ? window.DRILLS2.crash(main) : home(); }, '#/night': function () { window.DRILLS2 ? window.DRILLS2.night(main) : home(); }, '#/bus': function () { window.DRILLS3 ? window.DRILLS3.bus(main) : home(); }, '#/truck': function () { window.DRILLS3 ? window.DRILLS3.truck(main) : home(); }, '#/next': function () { window.DRILLS3 ? window.DRILLS3.next(main) : home(); }, '#/car': function () { window.DRILLS3 ? window.DRILLS3.car(main) : home(); } };
+    var pages = { '#/test': test, '#/review': review, '#/numbers': numbers, '#/shapes': shapes, '#/who': who, '#/limit': limitGame, '#/road': roadGame, '#/range': function () { if (window.RANGE) window.RANGE.play(main); else home(); }, '#/mirror': function () { if (window.MIRROR) window.MIRROR.play(main); else home(); }, '#/wheel': function () { if (window.WHEEL) window.WHEEL.play(main); else home(); }, '#/signs': signLib, '#/teen': teen, '#/log': logPage, '#/bring': bring, '#/ready': ready, '#/badges': badgesPage, '#/games': gamesPage, '#/install': function () { installPage(); }, '#/pulled': function () { window.DRILLS3 ? window.DRILLS3.pulled(main) : home(); }, '#/match': signMatch, '#/spot': signSpot, '#/progress': progressPage, '#/tonight': function () { window.DRILLS3 ? window.DRILLS3.tonight(main) : home(); }, '#/final': finalGame, '#/visit': function () { window.DRILLS3 ? window.DRILLS3.visit(main) : home(); }, '#/buy': function () { window.DRILLS3 ? window.DRILLS3.buy(main) : home(); }, '#/hazard': function () { window.DRILLS ? window.DRILLS.hunt(main) : home(); }, '#/follow': function () { window.DRILLS ? window.DRILLS.follow(main) : home(); }, '#/hand': function () { window.DRILLS ? window.DRILLS.hand(main) : home(); }, '#/park': function () { window.DRILLS2 ? window.DRILLS2.park(main) : home(); }, '#/round': function () { window.DRILLS2 ? window.DRILLS2.round(main) : home(); }, '#/crash': function () { window.DRILLS2 ? window.DRILLS2.crash(main) : home(); }, '#/night': function () { window.DRILLS2 ? window.DRILLS2.night(main) : home(); }, '#/bus': function () { window.DRILLS3 ? window.DRILLS3.bus(main) : home(); }, '#/truck': function () { window.DRILLS3 ? window.DRILLS3.truck(main) : home(); }, '#/next': function () { window.DRILLS3 ? window.DRILLS3.next(main) : home(); }, '#/car': function () { window.DRILLS3 ? window.DRILLS3.car(main) : home(); } };
     (pages[h] || home)(); window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', route);
+  // ---------- install as an app (2026-12-09) ----------
+  var instEvt = null, standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); instEvt = e; if (/^#?\/?$/.test(location.hash)) home(); });
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});
+  function installPage() {
+    var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    main.innerHTML = '<div class="card"><h2>📲 Put it on your home screen</h2>' + (standalone ? '<p>✅ You’re already using it as an app.</p>' :
+      (instEvt ? '<p>Tap the button, then <b>Install</b>.</p><button class="btn main" id="instb">📲 Install Illinois Permit Practice</button>' :
+       ios ? '<ol><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (the square with an arrow up).</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>' :
+       '<ol><li>In <b>Chrome</b> (on a Chromebook, computer or Android phone), open the <b>⋮</b> menu at the top right.</li><li>Choose <b>Cast, save, and share</b> › <b>Install page as app</b> (or <b>Add to Home screen</b> on a phone).</li></ol>')) +
+      '<p class="small mute">Once it’s installed and you’ve opened it on Wi-Fi, the lessons and games work without internet too (pictures you’ve already seen are saved). Your progress stays on this device, just like now.</p><div class="row"><a class="btn" href="#/">🏠 Course</a></div></div>';
+    var b = main.querySelector('#instb'); if (b) b.onclick = function () { instEvt.prompt(); instEvt.userChoice.then(function () { instEvt = null; installPage(); }); };
+  }
   window.permitBadges(); route();
   window.permitTest = { S: S, badges: BADGES, did: did, D: D, readiness: readiness, mark: mark, reviewPool: reviewPool, scene: scene };
 })();

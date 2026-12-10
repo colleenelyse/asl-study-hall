@@ -1,0 +1,17 @@
+{
+ "name": "Illinois Permit Practice",
+ "short_name": "Permit",
+ "description": "Learn the Illinois Rules of the Road, practice, and pass your permit test.",
+ "id": "/dmv/",
+ "start_url": "/dmv/",
+ "scope": "/dmv/",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#12142a",
+ "theme_color": "#12142a",
+ "icons": [
+  { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+  { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+  { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+ ]
+}

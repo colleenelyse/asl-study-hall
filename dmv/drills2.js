@@ -86,10 +86,18 @@
       if (R.q) { main.querySelector('#dv').innerHTML = '<svg class="pic" viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg">' + streetSvg([], 100) + '</svg>'; return ask(main, R, done); }
       main.querySelector('#dv').innerHTML = '<div class="tapnow">👆 Tap the curb (the bottom lane) where you would park. Your car is about 16 feet long.</div><svg class="pic" id="pk" data-z="' + esc(JSON.stringify(zones(R.F).map(function (z) { return [z[0], z[1]]; }))) + '" viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg" style="cursor:pointer">' + streetSvg(R.F) + '</svg><div id="dfb"></div>';
       var svg = main.querySelector('#pk');
+      // keyboard and slider way to park (accessibility, 2026-12-09): move the car, then Park here
+      svg.insertAdjacentHTML('afterend', '<div class="row pkkeys" style="margin-top:6px"><label class="small grow">Or slide your car: <input type="range" id="pkr" min="' + (CAR / 2) + '" max="' + (200 - CAR / 2) + '" step="1" value="100" style="width:100%" aria-label="Where to park along the curb, in feet"></label><button class="btn" id="pkgo">Park here</button></div>');
+      var pkr = main.querySelector('#pkr');
+      pkr.oninput = function () { if (!svg.dataset.done) svg.innerHTML = streetSvg(R.F, +pkr.value); };
+      main.querySelector('#pkgo').onclick = function () { parkAt(+pkr.value); };
       svg.onclick = function (e) {
-        if (svg.dataset.done) return; svg.dataset.done = 1;
         var p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; p = p.matrixTransform(svg.getScreenCTM().inverse());
-        var c = Math.max(CAR / 2, Math.min(200 - CAR / 2, Math.round((p.x - X0) / FT))), lo = c - CAR / 2, hi = c + CAR / 2, bad = [];
+        parkAt(Math.round((p.x - X0) / FT));
+      };
+      function parkAt(c0) {
+        if (svg.dataset.done) return; svg.dataset.done = 1; var kk = main.querySelector('.pkkeys'); if (kk) kk.remove();
+        var c = Math.max(CAR / 2, Math.min(200 - CAR / 2, c0)), lo = c - CAR / 2, hi = c + CAR / 2, bad = [];
         zones(R.F).forEach(function (z) { if (hi > z[0] && lo < z[1]) bad.push(z[2]); });
         svg.innerHTML = streetSvg(R.F, c, true);
         var near = R.F.map(function (f) { var d = hi <= f[1] ? f[1] - hi : lo >= f[2] ? lo - f[2] : 0; return [f, Math.round(d)]; });
@@ -98,7 +106,7 @@
         if (ok) right++;
         main.querySelector('#dfb').innerHTML = '<div class="fb ' + (ok ? 'ok' : 'no') + '"><b>' + (ok ? '✅ Legal spot!' : '❌ You can’t park there.') + '</b><ul>' + lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul><div class="small">The red zones are where no part of a car may be. No parking in front of a driveway; within 15 feet of a fire hydrant; within 20 feet of a fire station driveway or a crosswalk at an intersection; within 30 feet of a STOP sign, YIELD sign or traffic signal; within 50 feet of the nearest rail of a railroad crossing.</div>' + lesson(PK) + '</div>';
         nextBtn(main, i + 1 >= deck.length, function () { i++; round(); });
-      };
+      }
     }
     round();
   }

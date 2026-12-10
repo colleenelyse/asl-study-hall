@@ -53,7 +53,7 @@
   // a car seen from above, pointing up (rot 0) or down (180); tappable when must is given
   function carTop(x, y, rot, color, must, k) {
     var g = '<rect x="-15" y="-24" width="30" height="48" rx="7" fill="' + color + '" stroke="#fff" stroke-width="2"/><rect x="-11" y="-18" width="22" height="10" rx="2" fill="#2a2d33"/><rect x="-11" y="10" width="22" height="7" rx="2" fill="#2a2d33"/>';
-    return '<g class="tc" data-k="' + k + '" data-m="' + (must ? 1 : 0) + '" transform="translate(' + x + ',' + y + ') rotate(' + rot + ')"><circle class="ring" r="34"/>' + g + '<rect x="-30" y="-36" width="60" height="72" fill="transparent"/></g>';
+    return '<g class="tc" tabindex="0" role="button" data-kbd aria-label="Car ' + (k + 1) + '" data-k="' + k + '" data-m="' + (must ? 1 : 0) + '" transform="translate(' + x + ',' + y + ') rotate(' + rot + ')"><circle class="ring" r="34"/>' + g + '<rect x="-30" y="-36" width="60" height="72" fill="transparent"/></g>';
   }
   // tap every car that matches; Check grades it
   function tapCars(main, svgHtml, prompt, explain, ref, done) {
@@ -63,7 +63,9 @@
     main.querySelector('#tchk').onclick = function () {
       this.parentNode.remove(); var ok = true;
       cars.forEach(function (c) { var on = c.classList.contains('on'), m = c.getAttribute('data-m') === '1'; c.classList.remove('on');
-        if (on && m) c.classList.add('right'); else if (on && !m) { c.classList.add('wrong'); ok = false; } else if (!on && m) { c.classList.add('miss'); ok = false; } });
+        if (on && m) c.classList.add('right'); else if (on && !m) { c.classList.add('wrong'); ok = false; } else if (!on && m) { c.classList.add('miss'); ok = false; }
+        var rot = +((/rotate\(([-\d.]+)\)/.exec(c.getAttribute('transform')) || [0, 0])[1]), sym = c.classList.contains('right') ? '✓' : c.classList.contains('wrong') ? '✗' : c.classList.contains('miss') ? '!' : '';
+        if (sym) c.insertAdjacentHTML('beforeend', '<g transform="rotate(' + (-rot) + ')"><circle cx="24" cy="-26" r="13" fill="#12142a" stroke="#fff" stroke-width="2"/><text x="24" y="-20" text-anchor="middle" font-family="Arial" font-size="17" font-weight="900" fill="#fff">' + sym + '</text></g>'); });
       done(ok, '<b>' + (ok ? '✅ Exactly right!' : '❌ Not quite. Green = right, red = wrong, dashed yellow = you missed it.') + '</b><div>' + explain + '</div>' + lesson(ref));
     };
   }
@@ -210,7 +212,7 @@
       '<rect x="40" y="148" width="22" height="26" rx="4" fill="#e0453a"/><rect x="30" y="200" width="16" height="30" fill="#f4f4f4" stroke="#333"/><circle cx="50" cy="196" r="3" fill="#fff"/><rect x="34" y="228" width="30" height="22" rx="6" fill="#2a2d33"/>' +
       '<rect x="96" y="272" width="70" height="12" rx="5" fill="#777"/><rect x="460" y="72" width="22" height="8" rx="2" fill="#333"/><line x1="540" y1="128" x2="582" y2="146" stroke="#222" stroke-width="5"/>' +
       '<path d="M660,186 l14,-8 v20 z" fill="#ddd"/>';
-    Object.keys(PARTS).forEach(function (k) { var p = PARTS[k]; G += '<circle class="spot' + (mark && mark[k] ? ' ' + mark[k] : '') + '" data-p="' + k + '" cx="' + p[0] + '" cy="' + p[1] + '" r="17"/>'; });
+    Object.keys(PARTS).forEach(function (k) { var p = PARTS[k]; G += '<circle class="spot' + (mark && mark[k] ? ' ' + mark[k] : '') + '" tabindex="0" role="button" data-kbd aria-label="Spot ' + (Object.keys(PARTS).indexOf(k) + 1) + '" data-p="' + k + '" cx="' + p[0] + '" cy="' + p[1] + '" r="17"/>'; });
     return '<svg class="pic" id="carv" viewBox="' + (half === 'rear' ? '0 30 420 290' : half === 'front' ? '380 30 420 290' : '0 0 800 320') + '" xmlns="http://www.w3.org/2000/svg" style="cursor:pointer">' + G + '</svg>';
   }
   function carCheck(main) {
@@ -357,7 +359,22 @@
     round();
   }
 
+  // ===================== 🚓 Pulled Over (handbook pp. 21-22: Proper Action When Stopped by Law Enforcement) =====================
+  var POL = ['parking-safety-laws', 8];
+  var STOP = [
+    ['🚨', 'Red and blue lights flash behind you. It’s a police car.', { q: 'What do you do first?', choices: ['Slow down, turn on your signal, and pull onto the right shoulder', 'Stop right where you are, in your lane', 'Keep driving until you find a parking lot'], rule: 'Slow down, signal, and safely pull over onto the right-hand shoulder. Don’t slam on the brakes or stop in the traffic lane.', ref: POL }],
+    ['🌉', 'You are on a bridge with no shoulder.', { q: 'Where do you stop?', choices: ['Keep going to the next safe place, then pull over', 'Right there on the bridge', 'Next to the guardrail on the bridge'], rule: 'Don’t stop on bridges, curves, next to guardrails, walls or medians, or anywhere other cars can’t get by. If there’s no shoulder, go to the next safest place.', ref: POL }],
+    ['🚗', 'You pulled over. The officer is getting out of the police car.', { q: 'What do you do?', choices: ['Stay in the car with both hands on the steering wheel', 'Get out and walk back to meet the officer', 'Start looking for your license under the seat'], rule: 'Stay in the car with both hands in sight on the steering wheel until the officer tells you otherwise. Getting out can look like a threat.', ref: POL }],
+    ['🌙', 'It’s dark out.', { q: 'May you turn on the light inside your car?', choices: ['Yes, that’s fine at night', 'No, never', 'Only after the officer leaves'], rule: 'If you are stopped at night, it is acceptable to turn on your inside light.', ref: POL }],
+    ['🪟', 'You’re watching your side mirror for the officer.', { q: 'Which side of the car might the officer come to?', choices: ['Either side: driver’s or passenger’s', 'Always the driver’s side', 'Always the passenger’s side'], rule: 'Be ready for the officer to come to either the driver or passenger side.', ref: POL }],
+    ['🪪', 'The officer asks for your license and proof of insurance. Your insurance card is in the glove box.', { q: 'What do you do?', choices: ['Tell the officer it’s in the glove box, then follow their directions', 'Lean over and open the glove box right away', 'Say you don’t have it'], rule: 'If your papers are in the glove box or under the seat, or your insurance is on your phone, tell the officer first, then follow their directions before you reach for it.', ref: POL }],
+    ['❓', 'The officer hasn’t said why you were stopped.', { q: 'What should you do?', choices: ['Stay calm and hand over your license, registration and insurance', 'Refuse to show anything until they tell you', 'Argue that you didn’t do anything'], rule: 'Many officers won’t say why until they have your license, registration and insurance. You may have made a small mistake without knowing it, or there may be a problem with your car.', ref: POL }],
+    ['📝', 'The officer writes you a ticket and asks you to sign it.', { q: 'Should you sign?', choices: ['Yes: signing just shows you got it. You can argue it later in traffic court', 'No: signing means you admit you’re guilty', 'Only if you agree with it'], rule: 'Signing a ticket is not admitting guilt, only that you received it. If you think it’s unfair, you can present your case in traffic court. Don’t argue at the scene.', ref: POL }],
+    ['🔦', 'At night on an empty road, a car with no markings flashes a light at you. You can’t tell if it’s really the police.', { q: 'What can you do?', choices: ['Drive slowly with your hazard lights on to a well-lit, busy place or a police station, or call 911', 'Speed away', 'Stop right away on the dark road'], rule: 'If you can’t tell it’s really the police, drive slowly and carefully, turn on your hazard lights, and pull over somewhere well lit and busy, drive to the nearest police station, or call 911.', ref: POL }],
+    ['🛡️', 'You want to know the officer’s name.', { q: 'Must an officer tell you their name and badge number if you ask?', choices: ['Yes', 'No'], rule: 'Officers are required to give their names and badge numbers when asked. You should be treated with dignity and respect. If you think an officer acted wrongly, report it to the officer’s superiors as soon as possible.', ref: POL }]];
+  function pulled(main) { story(main, 'pulled', '🚓', 'Pulled Over', STOP, '🎉 You know what to do if you’re pulled over!', ['#/u/parking-safety-laws/8', '📖 If police pull you over']); }
+
   function visit(main) { story(main, 'visit', '🪪', 'The DMV Visit', VISIT, '🎉 You’re ready for your visit!', ['#/u/license/2', '📖 Bring the right documents']); }
 
-  window.DRILLS3 = { bus: function (m) { css(); bus(m); }, truck: function (m) { css(); truck(m); }, next: function (m) { css(); next(m); }, car: function (m) { css(); carCheck(m); }, buy: function (m) { css(); buy(m); }, visit: function (m) { css(); visit(m); }, tonight: function (m) { css(); tonight(m); } };
+  window.DRILLS3 = { bus: function (m) { css(); bus(m); }, truck: function (m) { css(); truck(m); }, next: function (m) { css(); next(m); }, car: function (m) { css(); carCheck(m); }, buy: function (m) { css(); buy(m); }, visit: function (m) { css(); visit(m); }, tonight: function (m) { css(); tonight(m); }, pulled: function (m) { css(); pulled(m); } };
 })();
