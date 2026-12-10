@@ -205,6 +205,12 @@
   // ---------- home ----------
   function home() {
     var r = readiness(), rc = reviewCount();
+    var unitsCard = '<div class="card"><h2>📚 Learn it: one unit at a time</h2><p class="small mute" style="margin-top:0">Each unit is a short lesson (about 5 minutes) with a quick check, then a quiz. Go in any order.</p><div class="grid">' +
+      (D.units.length ? D.units.map(function (u) {
+        var st = ustate(u.id), b = (S.units[u.id] || {}).best;
+        return '<div class="unit"><div class="t"><span class="ic">' + esc(u.icon || '📘') + '</span><span>' + esc(u.title) + '</span></div><div>' + chip(st) + (b != null ? ' <span class="small mute">Best quiz: ' + b + '%</span>' : '') + '</div>' +
+          '<div class="row"><a class="btn sm ' + (st === 'new' ? 'main' : '') + '" href="#/u/' + u.id + '">📖 ' + (st === 'new' ? 'Start' : 'Lesson') + '</a><a class="btn sm" href="#/quiz/' + u.id + '">✏️ Quiz</a>' + (pod(u.id) ? '<a class="btn sm" href="#/listen/' + u.id + '" title="Podcast episode">🎧</a>' : '') + '</div></div>';
+      }).join('') : '<p class="mute">The lessons are being written.</p>') + '</div></div>';
     var h = '<div class="card"><div class="row"><div class="grow"><h2 style="margin:0">' + (r.ready ? '🎉 You’re ready to test!' : '🚦 Ready to test?') + '</h2>' +
       '<div class="small mute">The real test: 35 questions (15 about signs), and you need 28 right to pass.</div></div><div class="big ' + (r.ready ? 'pass' : '') + '">' + r.pct + '%</div></div>' +
       '<div class="meter" style="margin-top:10px" aria-label="Ready ' + r.pct + '%"><i style="width:' + r.pct + '%"></i></div>' +
@@ -213,16 +219,11 @@
       '<li>⭐ Questions you know cold: ' + r.qm + ' of ' + D.bank.length + '</li></ul>' +
       '<div class="row" style="margin-top:10px"><a class="btn main" href="#/test">📝 Take a practice test</a><a class="btn" href="#/review">🔁 Smart review' + (rc ? ' (' + rc + ' due)' : '') + '</a>' + (r.ready ? '<a class="btn" href="#/ready">🏅 Get my certificate</a>' : '') + '</div></div>';
 
+    h = unitsCard + h;   // Colleen 2026-12-09: the units box is the top box
     var gd = GAMES.filter(function (g) { return g[5] && S.badge.did[g[5]]; }).length, gn = GAMES.filter(function (g) { return g[5]; }).length;
     h += '<div class="card"><div class="row"><h2 class="grow" style="margin:0">🎮 Games and activities</h2><a class="btn sm" href="#/games">See them by topic</a></div><p class="small mute" style="margin:4px 0 10px">Play any of them, any time: no need to open a unit first. ✅ = perfect game (' + gd + ' of ' + gn + ').</p><div class="tools gtools">' +
       GAMES.map(gameTile).join('') + '</div></div>';
 
-    h += '<div class="card"><h2>📚 Learn it: one unit at a time</h2><p class="small mute" style="margin-top:0">Each unit is a short lesson (about 5 minutes) with a quick check, then a quiz. Go in any order.</p><div class="grid">' +
-      (D.units.length ? D.units.map(function (u) {
-        var st = ustate(u.id), b = (S.units[u.id] || {}).best;
-        return '<div class="unit"><div class="t"><span class="ic">' + esc(u.icon || '📘') + '</span><span>' + esc(u.title) + '</span></div><div>' + chip(st) + (b != null ? ' <span class="small mute">Best quiz: ' + b + '%</span>' : '') + '</div>' +
-          '<div class="row"><a class="btn sm ' + (st === 'new' ? 'main' : '') + '" href="#/u/' + u.id + '">📖 ' + (st === 'new' ? 'Start' : 'Lesson') + '</a><a class="btn sm" href="#/quiz/' + u.id + '">✏️ Quiz</a>' + (pod(u.id) ? '<a class="btn sm" href="#/listen/' + u.id + '" title="Podcast episode">🎧</a>' : '') + '</div></div>';
-      }).join('') : '<p class="mute">The lessons are being written.</p>') + '</div></div>';
 
     var T = function (href, icon, t, d) { return '<a class="tool" href="' + href + '" style="text-decoration:none"><b>' + icon + ' ' + t + '</b><span>' + d + '</span></a>'; };
     h += '<div class="card"><h2>🎯 Practice</h2><div class="tools">' +
