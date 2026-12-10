@@ -138,7 +138,7 @@
     var x = Math.min(v.x, xm), y = Y(x) * (1 - v.slack / 100), x2 = Math.min(xm, x + 1), oc = Y(x) - Y(x2);
     p.guide(x, y, '', ''); p.dot(x, y, v.slack ? 'Inside: unused resources' : 'On the curve', v.slack ? '#f5c537' : '#3ecf8e');
     var r = { lines: [['Most pizzas possible', q1(xm * 10) + ' a day'], ['Most robots possible', q1(ym * 10) + ' a day'], ['Making', q1(x * 10) + ' pizzas and ' + q1(y * 10) + ' robots'], ['Cost of 10 more pizzas', x >= xm ? 'not possible' : q1(oc * 10) + ' robots']] };
-    r.note = (v.slack ? 'Unemployment or unused resources put the economy INSIDE the PPC: it could make more of both. The curve itself does not move. ' : 'Every point on the curve is efficient. ') + (straight ? 'A straight PPC means the same opportunity cost every step.' : 'The curve is bowed out, so each extra 10 pizzas costs MORE robots than the last (increasing opportunity cost). Slide the point right to watch the cost grow.') + (xm !== 8 || ym !== 8 ? ' The gray dashed line is where the PPC started: it moved ' + (xm >= 8 && ym >= 8 ? 'out (growth).' : xm <= 8 && ym <= 8 ? 'in (fewer resources).' : 'unevenly.') : '');
+    r.note = (v.slack ? 'Unemployment or unused resources put the economy INSIDE the PPC: it could make more of both. The curve itself does not move. ' : 'Every point on the curve is efficient. ') + (straight ? 'A straight PPC means the same opportunity cost every step.' : 'The curve is bowed out, so each extra 10 pizzas costs MORE robots than the last (increasing opportunity cost). Slide the point right to watch the cost grow.') + (xm !== 8 || ym !== 8 ? ' The gray dashed line is where the PPC started. ' + (xm !== 8 && ym === 8 ? 'Only the pizza end moved ' + (xm > 8 ? 'out' : 'in') + ': the change affects making pizzas, not robots, so the most robots possible stays the same.' : ym !== 8 && xm === 8 ? 'Only the robot end moved ' + (ym > 8 ? 'out' : 'in') + ': the change affects making robots, not pizzas.' : xm >= 8 && ym >= 8 ? 'The whole curve moved out (growth): more of both is possible.' : xm <= 8 && ym <= 8 ? 'The whole curve moved in: fewer resources means less of both is possible.' : 'It moved unevenly.') : '');
     return { svg: svg(p.html(), p.W, p.H, 'Production possibilities'), r: r };
   }
 
@@ -399,5 +399,61 @@
       if (mode.predict && pb) { predict(); el.scrollIntoView({ block: 'start' }); }
       sync(); draw();
     }
+  };
+
+  /* ================= graph-prediction quiz questions (drill "Graph predictions", Daily 10, practice final) =================
+     Only numbers whose direction theory settles for sure are asked (SAFE); double shifts and the elasticity graphs are left out. */
+  var SAFE = /^(Equilibrium (price|quantity|wage|workers)|Quantity traded now|Buyers pay|Sellers keep|Shortage|Surplus \(extra unsold\)|Unemployment|Imports|Made at home|Price at home|Deadweight loss|Best output \(MR = MC\)|Profit|Total revenue|Quantity|Price|Consumer surplus|Workers hired|Wage paid|Most (pizzas|robots) possible|Gini coefficient|Poorest 20% get|Richest 20% get|Total product|Marginal product|Market makes)$/;
+  var NOQ = { elasticity: 1, 'elasticity-extremes': 1 };
+  function nm(t) { t = String(t); if (t.indexOf('→') >= 0) t = t.split('→').pop(); var m = t.match(/(−|-)?\$?([\d,]+(\.\d+)?)/); return m ? (m[1] ? -1 : 1) * parseFloat(m[2].replace(/,/g, '')) : null; }
+  function applyEv(cf, o, vv, e) {
+    if (e === 'lr') { var x = firm(Object.assign({}, vv, { P: 5 }), { price: true }); vv.P = Math.round(x.minATC * 100) / 100; }
+    else if (e === 'lrmc') vv.A = lrA(vv, o);
+    else Object.keys(e).forEach(function (k) { vv[k] = e[k]; });
+    return vv;
+  }
+  function makeQ(id) {
+    var cf = CONF[id], o = cf.o || {}; if (!cf || !cf.ev || NOQ[id]) return null;
+    var v0 = JSON.parse(JSON.stringify(cf.v)); if (id === 'monop-comp-lr') v0.A = lrA(v0, o);
+    var evs = cf.ev.filter(function (e) { return !(e[1] && e[1].dS && e[1].sS); });
+    var e = evs[Math.floor(Math.random() * evs.length)]; if (!e) return null;
+    var b4 = cf.f(v0, o), v1 = applyEv(cf, o, JSON.parse(JSON.stringify(v0)), e[1]), af = cf.f(v1, o), qs = [];
+    b4.r.lines.forEach(function (l, j) {
+      var l2 = af.r.lines.filter(function (x) { return x[0] === l[0]; })[0]; if (!l2 || !SAFE.test(l[0])) return;
+      if (l[0] === 'Consumer surplus' && cf.f !== mono) return;          // CS after a demand shift depends on the curves
+      if (l[0] === 'Deadweight loss' && o.mc) return;                     // DWL as firms enter: not settled by theory
+      var a = nm(l[1]), z = nm(l2[1]); if (a === null || z === null) return;
+      qs.push({ k: l[0], a: l[1], z: l2[1], d: Math.abs(z - a) < 0.005 * Math.max(1, Math.abs(a)) ? 'same' : z > a ? 'up' : 'down' });
+    });
+    if (!qs.length) return null;
+    var ch = qs.filter(function (q) { return q.d !== 'same'; }), st = qs.filter(function (q) { return q.d === 'same'; });
+    var q = (st.length && (Math.random() < 0.25 || !ch.length)) ? st[Math.floor(Math.random() * st.length)] : ch[Math.floor(Math.random() * ch.length)];
+    if (!q) return null;
+    var what = e[0].replace(/^\S+\s/, ''), note = af.r.note.replace(/\s*(Try|Slide|Push|Tap) [^.]*\./g, '').replace(/\s*\(gray dashed lines\)/, ''), lab = q.k.charAt(0).toLowerCase() + q.k.slice(1);
+    var moved = q.d === 'same' ? q.k + ' stays at ' + q.a + '.' : q.k + ' goes from ' + q.a + ' to ' + q.z + '.';
+    var W = { up: 'It increases', down: 'It decreases', same: 'It stays the same' };
+    var chs = ['up', 'down', 'same'].map(function (d) { return { t: W[d], ok: d === q.d, why: d === q.d ? moved + ' ' + note : 'Not this time: ' + moved }; });
+    chs.push({ t: 'It can’t be determined from these facts', ok: false, why: 'Here only one thing changed, so the direction IS determined: ' + moved + ' (“Can’t be determined” is the answer only when two curves shift at once and their effects on a number pull opposite ways.)' });
+    return { u: MI.graphUnit[id], gid: id, render: predRender, b4: b4.svg, af: af.svg, q: '<b>' + esc(MI.graphNames[id] || id) + '.</b> Start from the graph below. What if: <b>' + esc(what) + '</b>? What happens to <b>' + esc(lab) + '</b> (now ' + esc(q.a) + ')?', ch: chs };
+  }
+  function predRender(el, it, done, opts) {
+    el.innerHTML = '<div class="gwrap small-g">' + it.b4 + '</div><div class="pqm"></div>';
+    MI.ui.mcFull(el.querySelector('.pqm'), it, function (ok, c) {
+      if (!(opts && opts.test)) el.querySelector('.fb').insertAdjacentHTML('beforeend', '<div class="small" style="margin-top:10px">📊 After the change:</div><div class="gwrap small-g">' + it.af + '</div><a class="small glink" href="#graph/' + it.gid + '">🎛️ Play with this graph</a>');
+      if (MI.predictTally) MI.predictTally(it.gid, ok);
+      done(ok, c);
+    }, opts);
+  }
+  MI.tryit.drill = {
+    name: 'Graph predictions', icon: '🎯', blurb: 'A what-if hits a graph: does the number go up, down, or stay the same?',
+    make: function (u, n) {
+      var ids = Object.keys(CONF).filter(function (g) { return CONF[g].ev && !NOQ[g] && (!u || MI.graphUnit[g] === u); }), out = [], tries = 0, seen = {};
+      while (out.length < n && tries < 200 && ids.length) {
+        tries++; var it = makeQ(ids[Math.floor(Math.random() * ids.length)]); if (!it) continue;
+        var k = it.q; if (seen[k] && tries < 150) continue; seen[k] = 1; out.push(it);
+      }
+      return out;
+    },
+    count: function (u) { return Object.keys(CONF).filter(function (g) { return CONF[g].ev && !NOQ[g] && (!u || MI.graphUnit[g] === u); }).length * 4; }
   };
 })();

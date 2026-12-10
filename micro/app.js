@@ -111,7 +111,7 @@
   function graphWeakList(gs, links) {
     return '<ul class="tricky">' + gs.weak.map(function (w) { return '<li><b>' + esc(MI.graphNames[w.id]) + '</b> <span class="small">(' + w.pct + '% right in ' + w.n + ' predictions)</span>' + (links ? ' <a href="#graph/' + w.id + '">Try it again →</a>' : '') + '</li>'; }).join('') + '</ul>';
   }
-  MI.ui = { esc: esc, shuffle: shuffle, sayBtn: sayBtn, mc: function (el, x, done) { mc(el, { q: x.q, ch: x.c.map(function (c, j) { return { t: c, ok: j === 0, why: x.w[j] }; }) }, done); }, tally: tally };
+  MI.ui = { esc: esc, shuffle: shuffle, sayBtn: sayBtn, mcFull: mc, mc: function (el, x, done) { mc(el, { q: x.q, ch: x.c.map(function (c, j) { return { t: c, ok: j === 0, why: x.w[j] }; }) }, done); }, tally: tally };
 
   /* ---------- quiz runner ---------- */
   var timerId = null;
@@ -202,7 +202,7 @@
   function finalItems(n, mix) {
     if (!mix) return weighted(n);
     var k = Math.round(n * 0.25), base = weighted(n - k), extra = [];
-    var gens = [MI.drill.tap, MI.drill.which, MI.drill.crunch, MI.drill.shift];
+    var gens = [MI.drill.tap, MI.drill.which, MI.drill.crunch, MI.drill.shift].concat(MI.drill.predict ? [MI.drill.predict] : []);
     for (var i = 0; i < k; i++) { var it = gens[i % gens.length].make(0, 1)[0]; if (it) extra.push(it); }
     return base.concat(extra).sort(function (a, b) { return a.u - b.u; });
   }
@@ -415,7 +415,7 @@
     var used = {}; out.forEach(function (x) { used[x.key] = 1; });
     var pool = shuffle(unitItems(weak[0]).concat(unitItems(weak[1] || weak[0]))).filter(function (x) { return !used[x.key]; });
     out = out.concat(pool.slice(0, 7 - out.length));
-    [MI.drill.tap, MI.drill.crunch, MI.drill.chain].forEach(function (d) { var it = d.make(Math.random() < 0.5 ? weak[0] : 0, 1)[0] || d.make(0, 1)[0]; if (it) out.push(it); });
+    shuffle([MI.drill.tap, MI.drill.crunch, MI.drill.chain].concat(MI.drill.predict ? [MI.drill.predict] : [])).slice(0, 3).forEach(function (d) { var it = d.make(Math.random() < 0.5 ? weak[0] : 0, 1)[0] || d.make(0, 1)[0]; if (it) out.push(it); });
     return shuffle(out);
   }
   function dailyPage() {

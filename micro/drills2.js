@@ -208,4 +208,5 @@
     count: function (u) { return SH.filter(function (x) { return !u || x[0] === u; }).length; }
   };
   MI.drillOrder = ['tap', 'which', 'crunch', 'shift', 'chain', 'match'];
+  if (MI.tryit && MI.tryit.drill) { MI.drill.predict = MI.tryit.drill; MI.drillOrder.push('predict'); }
 })();
