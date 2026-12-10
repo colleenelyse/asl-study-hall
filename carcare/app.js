@@ -1158,11 +1158,41 @@
       '<a class="fmode" href="#final/test"><span class="big">📝</span><div><b>Test mode: like the real final</b>50 questions: 40 from every unit, then 10 Part ID. No answers until you turn it in, just like a real test. Then you see your score for each unit and the why for everything you missed. Takes about 30 to 40 minutes.</div></a>' +
       '<a class="fmode m2" href="#final/practice"><span class="big">💬</span><div><b>Practice mode: answers as you go</b>30 mixed questions. After each one you see if you were right and why. Good for warming up.</div></a>' +
       '<a class="fmode m6" href="#final/unit"><span class="big">📋</span><div><b>Unit test practice</b>Pick a unit (1 to 7) and take a test as long as the real unit test, worth the same points: multiple choice, true or false, and mark all that apply. Answers at the end.' + utestBests() + '</div></a>' +
+      '<a class="fmode m8" href="#class"><span class="big">📚</span><div><b>Your class vs. real cars</b>Every place your teacher’s answer is different from a real car, side by side, and a drill to practice giving his answer.</div></a>' +
       '<a class="fmode m7" href="#print"><span class="big">🖨️</span><div><b>Print a practice test</b>A paper copy of the full final or one unit test, with a name line and an answer key on its own page. New questions every time you print.</div></a>' +
       '<a class="fmode m3" href="#final/quick"><span class="big">⚡</span><div><b>Quick review</b>10 mixed questions, answers as you go. About 5 minutes.' + (best('quick') !== undefined ? ' Best: ' + best('quick') + '%.' : '') + '</div></a>' +
       '<a class="fmode m5" href="#sim/mystery"><span class="big">🕵️</span><div><b>Mystery car: the final challenge</b>A hands-on test of everything: gear up, inspect a car, find its 3 problems, and decide if it is safe to drive. New car every time.' + (best('sim:mystery') !== undefined ? ' Best: ' + best('sim:mystery') + '%.' : '') + '</div></a>' +
       '<a class="fmode m4" href="#final/safety"><span class="big">🦺</span><div><b>Safety challenge</b>12 questions about staying safe: in the shop, on the road, and under the car.' + (best('safetyc') !== undefined ? ' Best: ' + best('safetyc') + '%.' : '') + '</div></a>' +
-      '</div>' + sayBtn('Final Exam Review. These practice questions are written the way your teacher writes his tests. Test mode: like the real final. 50 questions: 40 from every unit, then 10 Part ID. No answers until you turn it in. Then you see your score for each unit and the why for everything you missed. Practice mode: 30 mixed questions, with the answer and the why after each one. Unit test practice: pick a unit and take a test as long as the real unit test, with multiple choice, true or false, and mark all that apply.' + utestBests() + ' Print a practice test: a paper copy of the full final or one unit test, with an answer key. Quick review: 10 mixed questions. Safety challenge: 12 questions about staying safe.', 'Read') + hist);
+      '</div>' + sayBtn('Final Exam Review. These practice questions are written the way your teacher writes his tests. Test mode: like the real final. 50 questions: 40 from every unit, then 10 Part ID. No answers until you turn it in. Then you see your score for each unit and the why for everything you missed. Practice mode: 30 mixed questions, with the answer and the why after each one. Unit test practice: pick a unit and take a test as long as the real unit test, with multiple choice, true or false, and mark all that apply.' + utestBests() + ' Your class versus real cars: every place your teacher’s answer is different from a real car, and a drill to practice giving his answer. Print a practice test: a paper copy of the full final or one unit test, with an answer key. Quick review: 10 mixed questions. Safety challenge: 12 questions about staying safe.', 'Read') + hist);
+  }
+  /* ---------- 📚 Your class vs. real cars (2026-12-10) ----------
+     Every lesson note with a "For your class / On a real car" pair, gathered by unit (read straight from the notes,
+     so it stays in step with them), plus a short drill from the questions that ask for the class answer. */
+  function classRows(u) { return bankRows(u).filter(function (r) { return /For your class|In your class/.test(rowText(r)); }); }
+  function classPage(mode) {
+    if (mode === 'quiz') {
+      page('📚 Drill: answer it your class’s way', 'Questions where your teacher’s answer is different from a real car. Pick the answer your class wants. After each one you see both views.', ['#class', 'Your class vs. real cars'], '<div class="card" id="qz"></div>');
+      var box = document.getElementById('qz');
+      (function go() {
+        var qs = []; CC.units.forEach(function (u) { classRows(u).forEach(function (r) { qs.push(fromBank(r, u.id)); }); });
+        runQuiz(box, shuffle(dedupe(qs)).slice(0, 10), { id: 'classvs', back: '#class', again: go, byUnit: true });
+      })();
+      return;
+    }
+    var n = 0, talk = [], nq = 0;
+    var body = CC.units.map(function (u) {
+      var items = [];
+      (u.notes || []).forEach(function (sec) { sec[1].forEach(function (x) { if (pairOf(x)) items.push(x); }); });
+      nq += classRows(u).length;
+      if (!items.length) return '';
+      n += items.length;
+      talk.push(u.name + '. ' + items.map(function (x) { var p = pairOf(x); return plain(p.lead) + ' For your class: ' + plain(p.cls) + ' ' + p.rl + ': ' + plain(p.real); }).join(' '));
+      return '<div class="card"><h3>' + u.icon + ' ' + esc(u.name) + ' <span class="pill">' + items.length + '</span></h3>' + items.map(ideaHtml).join('') +
+        '<p class="rtip"><a href="#u/' + u.id + '">Open the ' + esc(u.name) + ' unit</a></p></div>';
+    }).join('');
+    page('📚 Your class vs. real cars', 'In ' + n + ' places, what your teacher teaches is different from what you would read about real cars. On his tests and the final, give <b>your class’s answer</b>. The real-car side is there so you know it for later, with where it comes from.', ['#final', 'Final Exam Review'],
+      '<div class="actions"><a class="btn primary" href="#class/quiz">📚 Drill: answer it your class’s way (10 questions)</a>' + sayBtn('Your class versus real cars. On his tests and the final, give your class’s answer. ' + talk.join(' '), 'Read it all') + '</div>' + body +
+      '<div class="actions"><a class="btn primary" href="#class/quiz">📚 Drill: 10 questions</a><a class="btn ghost" href="#final">Back to Final Exam Review</a></div>');
   }
   function finalPractice() {
     page('💬 Final Exam Review: practice', 'Questions from every unit, mixed like the final. The teacher’s review list: Safety, VIN, Roadside, Oil, Brakes, Detailing, Used Car, and Part ID. Tools and Tires were tested this semester too, so they’re mixed in.', ['#final', 'Final Exam Review'], '<div class="card" id="qz"></div>');
@@ -1985,6 +2015,7 @@
       case 'ready': return readyPage();
       case 'print': return printPage(parts[1]);
       case 'progress': return progressPage();
+      case 'class': return classPage(parts[1]);
       case 'study': return studyPage();
       case 'partid': return partIdRound();
       case 'parts': return partsPage(parts[1]);

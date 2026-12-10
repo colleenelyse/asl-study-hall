@@ -203,7 +203,7 @@ CC.units.push({
   notes: [
     ['The VIN', [
       'The <b>VIN</b> (Vehicle Identification Number) is the car’s fingerprint. Every car since <b>1981</b> has <b>17</b> characters. The agency that made that the rule is <b>NHTSA</b> (National Highway Traffic Safety Administration, the federal car-safety agency).',
-      '<b>Parts marked against theft:</b> on many cars the VIN (or a label tied to it) is also put on big parts thieves sell: the <b>engine</b>, the <b>transmission</b>, and <b>body panels</b> like doors, fenders, the hood, and bumpers. <b>Wheels (rims) are not marked.</b> <i>For your class: your teacher ties this rule to 1994. On a real car: NHTSA’s parts-marking rule (the Theft Prevention Standard) began with some 1987 models, the car lines stolen most often, and grew over the years.</i>',
+      '<b>Parts marked against theft:</b> on many cars the VIN (or a label tied to it) is also put on big parts thieves sell: the <b>engine</b>, the <b>transmission</b>, and <b>body panels</b> like doors, fenders, the hood, and bumpers. <b>Wheels (rims) are not marked.</b> <b>For your class:</b> your teacher ties this rule to 1994. <b>On a real car:</b> NHTSA’s parts-marking rule (the Theft Prevention Standard) began with some 1987 models, the car lines stolen most often, and grew over the years.',
       'Where to find it: on the dash at the bottom of the windshield (driver’s side), the driver’s door jamb sticker, the title and registration, and often stamped into the frame or engine (sometimes only part of the VIN).',
       'The VIN never uses the letters <b>I, O or Q</b> (they look like 1 and 0).',
       '<b>Left and right</b> on a car always mean as if you are sitting in the driver’s seat. Left = driver’s side.'
@@ -386,6 +386,7 @@ CC.units.push({
       '<b>S</b> = <b>S</b>park (gasoline engines). <b>C</b> = <b>C</b>ompression (diesel).',
       'The second letter is the version; later letters are newer and usually work in older engines too. <i>(Your slides say current is SP and CG. Gasoline is now SP/SQ; CG is very old. Diesel is now <b>CK-4</b>. <b>FA-4</b> is also current, but it is NOT a drop-in for CK-4: use it only if the owner’s manual allows it.)</i>',
       'The <b>donut</b> is the API service symbol on the back of the bottle: <b>top</b> = API rating (like SP), <b>center</b> = SAE viscosity (like 5W-30), <b>bottom</b> = “Resource Conserving” if it saves fuel.',
+      '<b>API letters:</b> <b>For your class:</b> your teacher says <b>S = spark</b> (gasoline engines) and <b>C = compression</b> (diesel engines). <b>On a real car:</b> the American Petroleum Institute (API) says S stands for <b>Service</b> (gas engines) and C for <b>Commercial</b> (diesel engines). Either way: S for gas, C for diesel.',
       'No donut = it hasn’t been certified. Don’t buy it.'
     ]],
     ['Additives, synthetic, sludge', [

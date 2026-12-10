@@ -163,7 +163,7 @@ CC.units.push({
     ['On a disc brake, what is the friction material that squeezes the rotor?', 'The brake pads', 'The caliper pushes the pads against both sides of the rotor.',
       [['The brake shoes', 'Shoes are in drum brakes.'], ['The wheel cylinder', 'That is a drum-brake part that pushes shoes.'], ['The rotor’s own coating', 'The rotor is what gets squeezed.']]],
     ['Pads or shoes: which goes with which brake?', 'Pads with discs, shoes with drums', 'Disc brakes squeeze a rotor with pads. Drum brakes push shoes out into a drum.',
-      [['Shoes with discs, pads with drums', 'Backward.'], ['Both kinds of brakes use shoes', 'Disc brakes use pads.'], ['Both kinds of brakes use pads', 'Drum brakes use shoes.']]],
+      [['Shoes with discs, pads with drums', 'That is backward. Pads squeeze a disc; shoes press out against the inside of a drum.'], ['Both kinds of brakes use shoes', 'Disc brakes use pads.'], ['Both kinds of brakes use pads', 'Drum brakes use shoes.']]],
     ['Over a year the brake fluid level slowly dropped, with no leaks. Why?', 'The pads wore, so the calipers hold more fluid', 'As pads wear, the pistons move out and more fluid sits in the calipers.',
       [['It boiled off on hot days', 'Brake fluid stays sealed inside the system.'], ['It dried up over the winter', 'Brake fluid doesn’t dry up in a closed system.'], ['Water mixed into the old fluid and used it all up', 'Water makes fluid worse but doesn’t lower the level.']]],
     ['Which is a real cause of low fluid in the brake reservoir?', 'Worn-out pads or a leak', 'Worn pads make the level drop slowly; a leak makes it drop fast.',
@@ -249,7 +249,7 @@ CC.units.push({
       'Tighten lug nuts in a <b>star pattern</b>, then use a torque wrench (your shop: 100 ft-lb, but check the car).',
       'A <b>torque stick</b> <b>limits</b> how tight the impact gun can make the nut (to about its rated number). It does not measure or promise the exact torque. A torque wrench does that.',
       '<b>Putting wheels back on:</b> <b>For your class:</b> run the nuts on with the impact gun on a low setting (level 2), then use the torque stick. <b>On a real car:</b> the Tire Industry Association teaches finishing every lug nut with a torque wrench, in a star pattern.',
-      'Fix a nail in the tread with a <b>plug/patch</b>. <b>Never repair the sidewall.</b> Repair limit: a hole up to 1/4 inch (6 mm), in the tread only. <i>For your class: your lab plugs it from the outside. On a real car: for a permanent repair, the Tire Industry Association says take the tire off the rim and use a plug-patch from the inside.</i>'
+      'Fix a nail in the tread with a <b>plug/patch</b>. <b>Never repair the sidewall.</b> Repair limit: a hole up to 1/4 inch (6 mm), in the tread only. <b>For your class:</b> your lab plugs it from the outside. <b>On a real car:</b> for a permanent repair, the Tire Industry Association says take the tire off the rim and use a plug-patch from the inside.'
     ]],
     ['In the lab', [
       '<b>Tire machine</b>: valve core out to let air out → bead breaker loosens the bead → lube the bead → clamp the wheel → mount head and bar lift the bead over → reverse to mount. Seat the bead at low pressure, then fill to pressure <b>in the safety cage</b>.',
