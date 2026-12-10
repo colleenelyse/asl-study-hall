@@ -92,7 +92,7 @@
       '</div><div class="actions"><a class="btn primary" href="#a/layers/tissue">🧫 Quiz me: name the tissue</a></div></div>');
   }
   function picFor(id) { var c = AN.art.cuOf[id]; return c && Math.random() < 0.5 ? 'cu-' + c[Math.floor(Math.random() * c.length)] : 'body-' + bodyView(id); }
-  function isBodyPic(p) { return p.indexOf('body') === 0 || p.indexOf('cu-') === 0 || ['layers', 'fiber', 'nmj', 'xb', 'mu'].indexOf(p) >= 0; }
+  function isBodyPic(p) { return p.indexOf('body') === 0 || p.indexOf('cu-') === 0 || ['layers', 'fiber', 'nmj', 'xb', 'mu', 'sarcp'].indexOf(p) >= 0; }
   function onPic(m) { return !m.deep || m.view.indexOf('d') >= 0; }
   var VIEWNAME = { f: 'Front', b: 'Back', d: 'Deep front' };
 
@@ -167,11 +167,12 @@
     { id: 'sarc', num: 4, name: 'The sarcomere', color: '#a685f2', emoji: '📏', blurb: 'Z, M, A, I, H, and what shrinks when you flex.',
       acts: [
         { id: 'label', icon: '👆', name: 'Label the sarcomere', p: 'Tap the part we name', n: 8, gen: function () { return ids('lab:sarc:', Object.keys(AN.art.parts.sarc)); } },
+        { id: 'labp', icon: '🔬', name: 'Label the sarcomere picture', p: 'Z disc, M line, filaments, and the bands', n: 8, gen: function () { return ids('lab:sarcp:', Object.keys(AN.art.parts.sarcp)); } },
         { id: 'spell', icon: '⌨️', name: 'Type the sarcomere parts', p: 'Spell the yellow part', n: 8, gen: function () { return ids('spl:sarc:', Object.keys(AN.art.parts.sarc)); } },
         { id: 'quiz', icon: '❓', name: 'Sarcomere quiz', p: 'Bands, filaments, what changes', n: 12, gen: function () { return ids('q:sarc:', range(AN.q.sarc.length)); } },
         { id: 'match', icon: '🔗', name: 'Match it', p: 'Match words to meanings, like the class quiz', match: 'sarc' }
       ],
-      links: [['#x/sarc', '🎚️', 'Squeeze the sarcomere', 'Drag the slider and watch what shrinks']] },
+      links: [['#x/sarc', '🎚️', 'Squeeze the sarcomere', 'Drag the slider and watch what shrinks'], ['#x/sarcp', '🔬', 'Explore the sarcomere picture', 'Tap the filaments and the bands']] },
     { id: 'slide', num: 5, name: 'Sliding filament', color: '#4ab0f5', emoji: '⚡', blurb: 'From nerve signal to powerstroke, in order.',
       acts: [
         { id: 'contract', icon: '🔢', name: 'Put contraction in order', p: 'Tap the steps in order', order: 'contract' },
@@ -733,8 +734,8 @@
   function explore(dia) {
     stopTalk();
     var parts = AN.art.parts[dia === 'body' ? 'body' : dia];
-    var back = { body: ['#s/major', 'Major muscles'], layers: ['#s/layers', 'Muscle structure'], fiber: ['#s/layers', 'Muscle structure'], mu: ['#s/slide', 'Sliding filament'], sarc: ['#s/sarc', 'The sarcomere'], nmj: ['#s/slide', 'Sliding filament'], xb: ['#s/slide', 'Sliding filament'] }[dia] || ['#', 'Home'];
-    var title = { body: 'Explore the body', layers: 'Explore the layers', fiber: 'Inside one muscle fiber', mu: 'Explore a motor unit', sarc: 'Squeeze the sarcomere', nmj: 'Explore the nerve–muscle meeting', xb: 'Explore the crossbridge' }[dia];
+    var back = { body: ['#s/major', 'Major muscles'], layers: ['#s/layers', 'Muscle structure'], fiber: ['#s/layers', 'Muscle structure'], mu: ['#s/slide', 'Sliding filament'], sarcp: ['#s/sarc', 'The sarcomere'], sarc: ['#s/sarc', 'The sarcomere'], nmj: ['#s/slide', 'Sliding filament'], xb: ['#s/slide', 'Sliding filament'] }[dia] || ['#', 'Home'];
+    var title = { body: 'Explore the body', layers: 'Explore the layers', fiber: 'Inside one muscle fiber', mu: 'Explore a motor unit', sarcp: 'The sarcomere, up close', sarc: 'Squeeze the sarcomere', nmj: 'Explore the nerve–muscle meeting', xb: 'Explore the crossbridge' }[dia];
     var h = '<div class="card"><h2>' + title + '</h2><p class="lead">Tap any part to see what it is.' + (dia === 'sarc' ? ' Drag the slider to contract the sarcomere.' : '') + '</p>';
     var view = 'f';
     if (dia === 'body') {

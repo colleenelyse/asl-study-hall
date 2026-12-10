@@ -58,6 +58,16 @@
       atp: ['ATP', 'makes myosin let go, then is split to cock the head back'],
       site: ['binding site', 'a spot on actin where a myosin head can attach; tropomyosin covers it at rest']
     },
+    sarcp: {
+      z: ['Z disc (Z line)', 'the purple zigzag at each end; actin is anchored here'],
+      m: ['M line', 'the center line where the two halves of the myosin meet'],
+      actin: ['actin (thin filament)', 'the blue beaded strands attached to the Z discs'],
+      myosin: ['myosin (thick filament)', 'the red thick filaments in the middle, with heads that grab actin'],
+      a: ['A band', 'the whole length of the myosin (it overlaps actin at its ends); stays the same length'],
+      i: ['I band', 'actin only, on both sides of a Z disc; it shrinks'],
+      h: ['H zone', 'the gap in the middle where there is myosin but no actin; it shrinks'],
+      sarc: ['sarcomere', 'one unit from Z disc to Z disc']
+    },
     mu: {
       cellbody: ['cell body of the motor neuron', 'holds the nucleus; the signal starts here'],
       axon: ['axon', 'the long fiber that carries the impulse toward the muscle'],
@@ -193,12 +203,22 @@
       ['cellbody', 'M87,95 C87,41.8 167,41.8 167,95 C167,148.2 87,148.2 87,95 Z'],
       ['axon', 'M165,120 C230,140 290,150 350,165 L350,185 C290,172 230,165 165,145 Z'],
       ['terminal', 'M199,342 C199,326.0 235,326.0 235,342 C235,358.0 199,358.0 199,342 Z M271,356 C271,340.0 307,340.0 307,356 C307,372.0 271,372.0 271,356 Z M346,332 C346,316.0 382,316.0 382,332 C382,348.0 346,348.0 346,332 Z M407,312 C407,296.0 443,296.0 443,312 C443,328.0 407,328.0 407,312 Z M467,297 C467,281.0 503,281.0 503,297 C503,313.0 467,313.0 467,297 Z M523,272 C523,256.0 559,256.0 559,272 C559,288.0 523,288.0 523,272 Z']
+    ] },
+    sarcp: { img: 'img/sarcomere.jpg', w: 800, h: 392, ih: 290, name: 'The sarcomere', extra: '<g class="brk"><path d="M90 303V321M90 312H710M710 303V321" /><path d="M25 333V351M25 342H128M128 333V351" /><path d="M128 333V351M128 342H668M668 333V351" /><path d="M672 333V351M672 342H775M775 333V351" /><path d="M372 363V381M372 372H428M428 363V381" /><line x1="90" y1="0" x2="90" y2="290" class="brkz"/><line x1="710" y1="0" x2="710" y2="290" class="brkz"/></g>', spots: [
+      ['actin', 'M105 25H370V37H105ZM430 25H695V37H430ZM25 56H210V68H25ZM590 56H775V68H590ZM105 88H272V100H105ZM528 88H695V100H528ZM25 114H205V126H25ZM595 114H775V126H595ZM105 150H272V162H105ZM528 150H695V162H528ZM25 180H205V192H25ZM595 180H775V192H595ZM105 216H272V228H105ZM528 216H695V228H528ZM25 251H370V263H25ZM430 251H775V263H430Z'],
+      ['myosin', 'M128 72H668V88H128ZM128 134H668V151H128ZM128 196H668V213H128Z'],
+      ['z', 'M72 8H108V290H72ZM692 8H728V290H692Z'],
+      ['m', 'M393 66H407V218H393Z'],
+      ['sarc', 'M90 300H710V324H90Z'],
+      ['i', 'M25 330H128V354H25ZM672 330H775V354H672Z'],
+      ['a', 'M130 330H668V354H130Z'],
+      ['h', 'M368 360H432V384H368Z']
     ] }
   };
   function photo(k) {
     var c = PH[k];
     var s = '<svg class="dia body cu photo" viewBox="0 0 ' + c.w + ' ' + c.h + '" role="img" aria-label="' + c.name + '">';
-    s += '<image href="' + c.img + '" x="0" y="0" width="' + c.w + '" height="' + c.h + '"/>';
+    s += '<image href="' + c.img + '" x="0" y="0" width="' + c.w + '" height="' + (c.ih || c.h) + '"/>' + (c.extra || '');
     c.spots.forEach(function (sp) { s += '<g class="hot mus" data-p="' + sp[0] + '"><path d="' + sp[1] + '" fill-rule="evenodd"/></g>'; });
     return s + '</svg>';
   }
@@ -207,6 +227,7 @@
   A.nmj = function () { return photo('nmj'); };
   A.xb = function () { return photo('xb'); };
   A.mu = function () { return photo('mu'); };
+  A.sarcp = function () { return photo('sarcp'); };
   var LIFE = { 'isotonic-isometric': [1000, 625], 'slow-fast-twitch': [1000, 625], 'hypertrophy-atrophy': [1000, 625], 'oxygen-debt': [768, 800], 'antagonists': [768, 800] };
   A.life = function (k) { var d = LIFE[k]; return '<svg class="dia cu life" viewBox="0 0 ' + d[0] + ' ' + d[1] + '" role="img" aria-label="Real-life example"><image href="img/life-' + k + '.jpg" x="0" y="0" width="' + d[0] + '" height="' + d[1] + '"/></svg>'; };
   A.tissue = function (k) { return '<svg class="dia cu tis" viewBox="0 0 700 700" role="img" aria-label="Muscle tissue under a microscope"><image href="img/tissue-' + k + '.jpg" x="0" y="0" width="700" height="700"/></svg>'; };
