@@ -349,7 +349,7 @@
     function cover(p) {
       var r2 = (BR + 4) * (BR + 4);
       for (var i = 0; i < cells.length; i++) { if (st.cov[i]) continue; var c = cells[i], dx = c[0] - p[0], dy = c[1] - p[1]; if (dx * dx + dy * dy < r2) { st.cov[i] = 1; st.covN++; } }
-      var pr = st.covN / cells.length; progress(Math.min(1, pr / 0.92)); return pr;
+      var pr = st.covN / cells.length; progress(Math.min(1, pr / 0.85)); return pr;
     }
     function rubSound() { var now = performance.now(); if (now - noiseT > 120) { noiseT = now; F.noise(0.1, 0.08, GRIT[st.hand] ? 2500 + GRIT[st.hand] : 1200); } }
     function onLens(p) { return inPoly(poly, p[0], p[1]); }
@@ -372,13 +372,13 @@
       if (k === 'sponge') {
         if (S.id !== 'wash') return note('It’s already clean.');
         erase(L.dirt, p); mDot('foam', p); redraw();
-        if (cover(p) >= 0.92) { L.dirt.getContext('2d').clearRect(0, 0, W, H); mFill('foam'); rinse(); stepDone(); }
+        if (cover(p) >= 0.85) { L.dirt.getContext('2d').clearRect(0, 0, W, H); mFill('foam'); rinse(); stepDone(); }
         return;
       }
       if (k === 'towel') {
         if (S.id === 'polish' && st.wipe) {
           mErase('res', p); erase(L.damage, p); redraw();
-          if (cover(p) >= 0.92) { mClear('res'); L.damage.getContext('2d').clearRect(0, 0, W, H); stepDone(); }
+          if (cover(p) >= 0.85) { mClear('res'); L.damage.getContext('2d').clearRect(0, 0, W, H); stepDone(); }
           return;
         }
         return note(S.id === 'wash' ? 'Wash it with the soapy sponge first.' : S.id === 'polish' ? 'Polish first. Then wipe off the haze with the towel.' : S.id === 'uv' ? 'It’s already wiped clean. Time to protect it.' : 'The towel is for wiping off polish. That comes later.');
@@ -399,7 +399,7 @@
         }
         mErase('f', p); erase(L.damage, p); mDot('res', p); redraw();
         if (st.wipe) return note('Polished. Now wipe off the haze with the microfiber towel.');
-        if (cover(p) >= 0.92) polished();
+        if (cover(p) >= 0.85) polished();
         return;
       }
       if (k === 'uv') {
@@ -410,7 +410,7 @@
           return say('<b>✗ Not yet.</b> The UV sealant locks in whatever is under it: yellow, scratches and all. <div class="rightans">Seal it last, after it’s sanded and polished clear.</div>', 'Not yet. The UV sealant locks in whatever is under it. Seal it last, after it’s sanded and polished clear.', 'bad');
         }
         mDot('seal', p); redraw();
-        if (cover(p) >= 0.92) { mFill('seal'); stepDone(); }
+        if (cover(p) >= 0.85) { mFill('seal'); stepDone(); }
       }
     }
     function polished() { /* polish is done: now the towel wipes off her polish haze */
@@ -450,7 +450,7 @@
       else if (S.id === 's1500') { mErase('c', p); mDot('m', p); }
       else { mErase('m', p); mDot('f', p); }
       erase(L.damage, p); redraw();
-      if (cover(p) >= 0.92) {
+      if (cover(p) >= 0.85) {
         if (S.id === 's800') { L.cloudy.getContext('2d').clearRect(0, 0, W, H); mFill('c'); }
         else if (S.id === 's1500') { mClear('c'); mFill('m'); }
         else { mClear('m'); mFill('f'); }
