@@ -163,7 +163,7 @@
       var st = { speed: 0, gear: 'D', belt: true, lights: 'off', wipers: 'off', haz: false, sig: '', wheel: 0, pb: false, gasN: 0, brakeN: 0, door: false, phoneMoving: false, phoneStopped: false, parkMoving: false, dist: R.dist || 0, sigAt: -1 }, L = [], hinted = false, text = R.text, checks = R.checks;
       Object.keys(R.start || {}).forEach(function (x) { st[x] = R.start[x]; });
       var scene = R.scene;
-      if (R.hill) { var hl = HILLS[Math.floor(Math.random() * HILLS.length)]; text = hl[0] + ' Finish parking.'; if (hl[1] < 0) scene = 'pov/steep-hill-uphill-curb'; checks = [
+      var hl; if (R.hill) { hl = HILLS[Math.floor(Math.random() * HILLS.length)]; text = hl[0] + ' Finish parking.'; if (hl[1] < 0) scene = 'pov/steep-hill-uphill-curb'; checks = [
         [function (s) { return s.gear === 'P'; }, 'Shifted into Park', 'Put the car in park and set the parking brake if needed.'],
         [function (s) { return hl[1] > 0 ? s.wheel > 0 : s.wheel < 0; }, hl[2], hl[3]]]; }
       var ref = lesson(R.ref[0], R.ref[1]), night = R.night;
@@ -267,7 +267,7 @@
       main.querySelector('#bdone').onclick = function () {
         stop();
         var res = checks.map(function (c) { return [!!c[0](st, L), c[1], c[2]]; }), all = res.every(function (r) { return r[0]; });
-        if (all && !hinted) safe++;
+        if (all && !hinted) { safe++; if (window.BADGE) window.BADGE.did('wheel:' + (R.hill ? 'hill' + HILLS.indexOf(hl) : R.id)); }
         main.querySelector('.row').outerHTML = '<div class="fb"><h3>' + (all ? '✅ Safe driving!' : '⚠️ Not quite') + (hinted ? ' <span class="small mute">(hint used: doesn’t count)</span>' : '') + '</h3><ul>' +
           res.map(function (r) { return '<li class="' + (r[0] ? 'ok' : 'no') + '">' + (r[0] ? '✓ ' : '✗ ') + '<b>' + esc(r[1]) + '</b><br><span class="small">' + esc(r[2]) + '</span></li>'; }).join('') + '</ul>' +
           '<div class="row">' + (all ? '' : '<button class="btn" id="bagain">↺ Try this one again</button>') + '<span class="grow"></span><button class="btn main" id="bnext">' + (k + 1 < deck.length ? 'Next ➜' : 'See my score') + '</button></div></div>';

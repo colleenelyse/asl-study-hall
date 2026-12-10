@@ -10,7 +10,7 @@
   var KEY = 'aslcool-permit-v1', TEST_N = 35, TEST_SIGNS = 15, PASS = 28, DAYS = [0, 1, 3, 7, 14];
   var S = { box: {}, units: {}, tests: [], log: [], name: '' };
   try { var sv = JSON.parse(localStorage.getItem(KEY) || '{}'); for (var k in sv) S[k] = sv[k]; } catch (e) {}
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Couldn’t save in this browser.'); } }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Couldn’t save in this browser.'); } if (window.permitBadges) window.permitBadges(); }
   var Q = {}; D.bank.forEach(function (q) { Q[q.id] = q; });
   var U = {}; D.units.forEach(function (u) { U[u.id] = u; });
   var main = document.getElementById('main');
@@ -82,6 +82,53 @@
     return { units: m, unitsN: n, streak: streak, last3: last3, qm: qm, pct: Math.min(100, pct), ready: n > 0 && m === n && streak >= 3 };
   }
 
+
+  // ---------- badges (2026-12-10, plan: dev/permit/badges-plan.md; Colleen's batch 15 pictures in anim/badges) ----------
+  // S.badge.did = things done in games (saved once each), S.badge.got = badge id -> date earned
+  S.badge = S.badge || {}; S.badge.did = S.badge.did || {}; S.badge.got = S.badge.got || {};
+  function did(key) { if (!S.badge.did[key]) { S.badge.did[key] = 1; save(); } }
+  function hasAll(keys) { return keys.every(function (k) { return S.badge.did[k]; }); }
+  function mast() { return [].slice.call(arguments).every(function (u) { return ustate(u) === 'done'; }); }
+  var BADGES = [
+    ['learners-permit', 'Learner’s Permit', 'Master your first unit (80% or better on its quiz).', function () { return D.units.some(function (u) { return ustate(u.id) === 'done'; }); }, 1],
+    ['road-sign-master', 'Road Sign Master', 'Master Road Signs and Signals and Road Lines, and get a perfect Read the Road game.', function () { return mast('signs', 'signals-markings') && S.badge.did['road:perfect']; }],
+    ['right-of-way-expert', 'Right of Way Expert', 'Master Who Goes First, and solve every Who Goes First puzzle right on the first try.', function () { return mast('right-of-way') && (D.scenarios || []).length > 0 && hasAll(D.scenarios.map(function (s) { return 'who:' + s.id; })); }],
+    ['school-zone-protector', 'School Zone Protector', 'Get a perfect game in What’s the limit? Level 1 and Level 2.', function () { return hasAll(['limit:1', 'limit:2']); }],
+    ['railroad-safety-expert', 'Railroad Safety Expert', 'Master Special Stops (railroad crossings, school buses, emergency vehicles).', function () { return mast('special-stops'); }],
+    ['safe-following-distance-champion', 'Safe Following Distance Champion', 'Master Safe Driving Skills (it starts with the three-second rule).', function () { return mast('safe-driving'); }],
+    ['perfect-parking', 'Perfect Parking', 'Master Parking and Safety Laws, and get all 3 hill-parking rounds right in Behind the Wheel (uphill, downhill, no curb).', function () { return mast('parking-safety-laws') && hasAll(['wheel:hill0', 'wheel:hill1', 'wheel:hill2']); }],
+    ['night-driving-expert', 'Night Driving Expert', 'Behind the Wheel: the sunset, oncoming high beams, and headlights-fail rounds, each safe without a hint.', function () { return hasAll(['wheel:sunset', 'wheel:dim', 'wheel:nolights']); }],
+    ['winter-driving-expert', 'Winter Driving Expert', 'Behind the Wheel: the snow, heavy rain, and fog rounds, each safe without a hint.', function () { return hasAll(['wheel:winter', 'wheel:rain', 'wheel:fog']); }],
+    ['hazard-hunter', 'Hazard Hunter', 'Behind the Wheel: every emergency round safe without a hint (stranded, blowout, brakes fail, stuck gas pedal, siren, police).', function () { return hasAll(['wheel:stranded', 'wheel:blowout', 'wheel:brakes', 'wheel:stuck', 'wheel:siren', 'wheel:police']); }],
+    ['defensive-driver', 'Defensive Driver', 'Get a perfect Mirror Check game (every round safe, no hints).', function () { return S.badge.did['mirror:perfect']; }],
+    ['car-care-expert', 'Car Care Expert', 'Master Your Car’s Equipment and Owning a Vehicle.', function () { return mast('equipment', 'owning-a-vehicle'); }],
+    ['perfect-practice-test', 'Perfect Practice Test', 'Get 35 out of 35 on a practice test.', function () { return S.tests.some(function (x) { return x.r >= TEST_N; }); }],
+    ['drivers-license', 'Driver’s License', 'Earn the “I’m ready” certificate: every unit mastered and 3 practice tests passed in a row.', function () { return readiness().ready; }, 1],
+    ['road-ready-champion', 'Road Ready Champion', 'Earn all 14 other badges.', function () { return BADGES.slice(0, -1).every(function (b) { return S.badge.got[b[0]]; }); }]];
+  var badgeNew = [];
+  window.permitBadges = function () {
+    var fresh = [];
+    for (var pass = 0; pass < 2; pass++) BADGES.forEach(function (b) { if (!S.badge.got[b[0]] && b[3]()) { S.badge.got[b[0]] = today(); fresh.push(b); } });   // twice: the last badge needs the others
+    if (!fresh.length) return;
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+    badgeNew = badgeNew.concat(fresh); badgePop();
+  };
+  function badgePop() {
+    if (!badgeNew.length || document.getElementById('bpop')) return;
+    var b = badgeNew.shift(), d = document.createElement('div'); d.id = 'bpop'; d.setAttribute('role', 'status');
+    d.innerHTML = '<img src="anim/badges/' + b[0] + '.png" alt=""><div><b>🎉 New badge!</b><div>' + esc(b[1]) + '</div><div class="row" style="margin-top:6px"><a class="btn sm main" href="#/badges">See my badges</a><button class="btn sm" id="bpx">OK</button></div></div>';
+    document.body.appendChild(d);
+    var close = function () { d.remove(); setTimeout(badgePop, 300); };
+    d.querySelector('#bpx').onclick = close; d.querySelector('a').onclick = close;
+  }
+  window.BADGE = { did: did };
+  function badgesPage() {
+    var n = BADGES.filter(function (b) { return S.badge.got[b[0]]; }).length;
+    main.innerHTML = '<div class="card"><h2>🎖️ My badges: ' + n + ' of ' + BADGES.length + '</h2><p class="small mute">Earn them by showing you know it. Saved only in this browser.</p><div class="bgrid">' +
+      BADGES.map(function (b) { var g = S.badge.got[b[0]]; return '<div class="bdg' + (g ? ' got' : '') + '"><img src="anim/badges/' + b[0] + '.png" alt=""><b>' + esc(b[1]) + '</b><div class="small">' + (g ? '✅ Earned ' + esc(new Date(g + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })) : '🔒 ' + esc(b[2])) + '</div>' + (b[4] ? '<div class="small mute">Practice badge, not a real permit or license.</div>' : '') + '</div>'; }).join('') +
+      '</div><div class="row" style="margin-top:12px"><a class="btn" href="#/">🏠 Course</a></div></div>';
+  }
+
   // ---------- home ----------
   function home() {
     var r = readiness(), rc = reviewCount();
@@ -109,6 +156,7 @@
       T('#/numbers', '🔢', 'Must-know numbers', 'Feet, ages, hours and limits people forget') +
       T('#/who', '🚗', 'Who goes first?', 'Right-of-way puzzles with pictures') +
       T('#/wheel', '🚘', 'Behind the Wheel', 'Use the controls: lights, wipers, signals, brakes') +
+      T('#/badges', '🎖️', 'My badges', BADGES.filter(function (b) { return S.badge.got[b[0]]; }).length + ' of ' + BADGES.length + ' earned') +
       T('#/mirror', '🪞', 'Mirror Check', 'Where to look before you move: mirrors and blind spots') +
       T('#/signs', '🛑', 'All the signs', 'Every sign in the handbook, with what it means') +
       '</div></div>';
@@ -460,7 +508,7 @@
       function playRight(cb) { run(order.map(function (id) { return [id]; }), function () { if (cb) cb(); }); }
       function finish() {
         done = true; badge();
-        var ok = picked.join() === order.join(); if (ok) right++; mark(sc.id, ok);
+        var ok = picked.join() === order.join(); if (ok) { right++; did('who:' + sc.id); } mark(sc.id, ok);
         var fb = main.querySelector('#wfb'), wrongFirst = picked[0] !== order[0];
         fb.innerHTML = '<div class="fb ' + (ok ? 'ok' : 'no') + '"><b>' + (ok ? '✅ Right! Watch it play.' : '❌ ' + (wrongFirst ? esc(name(picked[0])) + ' should have waited for ' + esc(name(order[0]).replace(/^The/, 'the')) + '.' : 'Close: the right order is ' + order.map(name).join(', then ') + '.')) + '</b><div>' + esc(sc.why) + '</div>' + (sc.page ? '<div class="src">📖 Rules of the Road, page ' + esc(sc.page) + (sc.quote ? ': <q>' + esc(sc.quote) + '</q>' : '') + '</div>' : '') + '</div>' +
           '<div class="row" style="margin-top:10px"><button class="btn" id="wre">' + (ok ? '↺ Watch again' : '▶ Watch the right way') + '</button><span class="grow"></span><button class="btn main" id="nx">Next ➜</button></div>';
@@ -499,7 +547,7 @@
     var lv2 = /[?&]lv=2/.test(location.hash), deck = shuffle(lv2 ? LIMITS2 : LIMITS), i = 0, right = 0;
     function page(r) { var s = ((U[r[0]] || { screens: [] }).screens || [])[r[1]] || {}; return s.page ? '<div class="src">📖 Rules of the Road, page ' + esc(s.page) + ' · <a href="#/u/' + r[0] + '/' + r[1] + '">' + esc(s.title) + '</a></div>' : ''; }
     function draw(pick) {
-      if (i >= deck.length) { main.innerHTML = '<div class="card"><h2>🎯 ' + (lv2 ? 'Level 2: ' : '') + right + ' of ' + deck.length + '</h2><p>' + (right === deck.length ? (lv2 ? '🎉 You can read the road AND the signs!' : '🎉 You know every Illinois speed limit!') : 'Play again until you get them all. The order changes every time.') + '</p><div class="row">' +
+      if (i >= deck.length) { if (right === deck.length) did('limit:' + (lv2 ? 2 : 1)); main.innerHTML = '<div class="card"><h2>🎯 ' + (lv2 ? 'Level 2: ' : '') + right + ' of ' + deck.length + '</h2><p>' + (right === deck.length ? (lv2 ? '🎉 You can read the road AND the signs!' : '🎉 You know every Illinois speed limit!') : 'Play again until you get them all. The order changes every time.') + '</p><div class="row">' +
         (lv2 ? '<a class="btn main" href="#/limit?lv=2&' + now() + '">Play again</a><a class="btn" href="#/limit?' + now() + '">Level 1</a>' : '<a class="btn main" href="#/limit?lv=2&' + now() + '">Level 2: signs and conditions ➜</a><a class="btn" href="#/limit?' + now() + '">Play again</a>') +
         '<a class="btn" href="#/u/speed-passing-lanes">📖 Speed lesson</a><a class="btn" href="#/">🏠 Course</a></div></div>'; return; }
       var L = deck[i], done = pick != null, src = (done && L[6] ? L[6] : L[0]);
@@ -737,7 +785,7 @@
     var deck = shuffle(ROAD).map(function (q) { var ord = shuffle(q[3].map(function (c, k) { return k; })); q = q.slice(); q[4] = ord.indexOf(q[4]); q[3] = ord.map(function (k) { return q[3][k]; }); return q; }), i = 0, right = 0;      // answer order changes every time
     function page(r) { var s = ((U[r[0]] || { screens: [] }).screens || [])[r[1]] || {}; return s.page ? '<div class="src">📖 Rules of the Road, page ' + esc(s.page) + ' · <a href="#/u/' + r[0] + '/' + r[1] + '">' + esc(s.title) + '</a></div>' : ''; }
     function draw(pick) {
-      if (i >= deck.length) { main.innerHTML = '<div class="card"><h2>🛣️ ' + right + ' of ' + deck.length + '</h2><p>' + (right === deck.length ? '🎉 You can read every line on the road!' : 'Play again until you get them all. The order changes every time.') + '</p><div class="row"><a class="btn main" href="#/road?' + now() + '">Play again</a><a class="btn" href="#/u/signals-markings/7">📖 Road markings lesson</a><a class="btn" href="#/">🏠 Course</a></div></div>'; return; }
+      if (i >= deck.length) { if (right === deck.length) did('road:perfect'); main.innerHTML = '<div class="card"><h2>🛣️ ' + right + ' of ' + deck.length + '</h2><p>' + (right === deck.length ? '🎉 You can read every line on the road!' : 'Play again until you get them all. The order changes every time.') + '</p><div class="row"><a class="btn main" href="#/road?' + now() + '">Play again</a><a class="btn" href="#/u/signals-markings/7">📖 Road markings lesson</a><a class="btn" href="#/">🏠 Course</a></div></div>'; return; }
       var L = deck[i], done = pick != null, pic = done && L[7] ? 'anim/markings/' + L[7] + '.jpg' : 'anim/markings/' + L[0] + '.png';
       main.innerHTML = '<div class="card"><div class="top"><span>🛣️ Read the Road · ' + (i + 1) + ' of ' + deck.length + '</span>' + spk('rq') + '</div>' +
         '<div class="vis pic"><img src="' + pic + '" alt="' + esc(L[1]) + '" style="max-width:' + (done && L[7] ? '560' : '380') + 'px;width:100%;border-radius:12px"></div>' +
@@ -831,10 +879,10 @@
     if ((m = /^#\/u\/([\w-]+)(?:\/(\d+))?/.exec(h))) return lesson(m[1], +(m[2] || 0));
     if ((m = /^#\/listen(?:\/([\w-]+))?/.exec(h))) return listen(m[1]);
     if ((m = /^#\/quiz\/([\w-]+)/.exec(h))) return quiz(m[1]);
-    var pages = { '#/test': test, '#/review': review, '#/numbers': numbers, '#/shapes': shapes, '#/who': who, '#/limit': limitGame, '#/road': roadGame, '#/range': function () { if (window.RANGE) window.RANGE.play(main); else home(); }, '#/mirror': function () { if (window.MIRROR) window.MIRROR.play(main); else home(); }, '#/wheel': function () { if (window.WHEEL) window.WHEEL.play(main); else home(); }, '#/signs': signLib, '#/teen': teen, '#/log': logPage, '#/bring': bring, '#/ready': ready };
+    var pages = { '#/test': test, '#/review': review, '#/numbers': numbers, '#/shapes': shapes, '#/who': who, '#/limit': limitGame, '#/road': roadGame, '#/range': function () { if (window.RANGE) window.RANGE.play(main); else home(); }, '#/mirror': function () { if (window.MIRROR) window.MIRROR.play(main); else home(); }, '#/wheel': function () { if (window.WHEEL) window.WHEEL.play(main); else home(); }, '#/signs': signLib, '#/teen': teen, '#/log': logPage, '#/bring': bring, '#/ready': ready, '#/badges': badgesPage };
     (pages[h] || home)(); window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', route);
-  route();
-  window.permitTest = { S: S, D: D, readiness: readiness, mark: mark, reviewPool: reviewPool, scene: scene };
+  window.permitBadges(); route();
+  window.permitTest = { S: S, badges: BADGES, did: did, D: D, readiness: readiness, mark: mark, reviewPool: reviewPool, scene: scene };
 })();

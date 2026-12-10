@@ -101,6 +101,7 @@
     var forceCase = /[?&]c=(\d)/.exec(location.hash);
     function next() {
       if (k >= deck.length) {
+        if (!only && safe === deck.length && window.BADGE) window.BADGE.did('mirror:perfect');
         main.innerHTML = '<div class="card mck"><h2>🪞 ' + safe + ' of ' + deck.length + ' safe</h2><p>' + (safe === deck.length ? '🎉 You looked in all the right places every time!' : 'Rounds where you used a hint don’t count. Play again: what is hiding, and where, changes every time.') +
           '</p><div class="row"><a class="btn main" href="#/mirror?' + Date.now() + '">Play again</a><a class="btn" href="#/wheel">🚘 Behind the Wheel</a><a class="btn" href="#/">🏠 Course</a></div></div>';
         return;
