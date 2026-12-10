@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Book Finder · Librarian</title>
+<link rel="icon" type="image/png" sizes="512x512" href="../img/logo-512.png">
+<style>
+:root{--bg:#f7f1e6;--paper:#fffdf8;--ink:#2b2420;--mute:#7a6d62;--line:#e4d8c6;--accent:#2f6f62;--soft:#eef5f2;--gold:#e0a526;--red:#b3372a}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.45}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+header{background:var(--accent);color:#fff;padding:10px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:22px}
+nav{display:flex;gap:4px;margin-left:12px}
+nav button{background:transparent;border:0;color:#e3f0ec;padding:8px 14px;border-radius:99px;font-weight:700}
+nav button.on{background:#fff;color:var(--accent)}
+header .right{margin-left:auto;display:flex;gap:8px;align-items:center}
+#saveState{font-size:14px;color:#d6ece5}
+.b{border:2px solid var(--line);background:var(--paper);border-radius:10px;padding:8px 14px;font-weight:700}
+.b.go{background:var(--accent);border-color:var(--accent);color:#fff}
+.b.gold{background:var(--gold);border-color:var(--gold);color:#3a2a00}
+.b.red{color:var(--red);border-color:#e9c2bc}
+.b:disabled{opacity:.4;cursor:default}
+header .b{border-color:rgba(255,255,255,.45);background:transparent;color:#fff}
+header .b.gold{background:var(--gold);border-color:var(--gold);color:#3a2a00}
+[hidden]{display:none!important}
+main{max-width:1200px;margin:0 auto;padding:18px 20px 80px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+h2{margin:0 0 6px;font-size:20px}
+.lead{color:var(--mute);margin:0 0 12px;font-size:14px}
+input[type=text],input[type=number],input[type=password],input[type=search],textarea,select{border:1.5px solid var(--line);border-radius:9px;padding:8px 10px;background:#fff;width:100%}
+textarea{min-height:90px;resize:vertical}
+label.f{display:block;font-size:13px;font-weight:700;color:var(--mute);margin:10px 0 4px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.tools input[type=search]{max-width:320px}
+.filters button{border:1.5px solid var(--line);background:var(--paper);border-radius:99px;padding:5px 12px;font-size:14px}
+.filters button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.list{display:grid;gap:6px}
+.row{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:6px 10px;cursor:pointer}
+.row:hover{border-color:var(--accent)}
+.row.hid{opacity:.5}
+.thumb{width:44px;height:64px;border-radius:3px 6px 6px 3px;overflow:hidden;position:relative;background:linear-gradient(160deg,#2f6f62,#c8553d)}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#fff}
+.row b{display:block}
+.row small{color:var(--mute)}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:1px 8px;margin-left:4px;background:var(--soft);color:var(--accent)}
+.tag.gold{background:#fbeec8;color:#7a5600}.tag.gray{background:#eee;color:#666}.tag.warn{background:#fbe3df;color:var(--red)}
+/* editor */
+#ed{position:fixed;top:0;right:0;bottom:0;width:min(640px,100vw);background:var(--paper);box-shadow:-8px 0 30px rgba(0,0,0,.2);z-index:10;transform:translateX(105%);transition:transform .2s;overflow-y:auto;padding:18px 22px 90px}
+#ed.on{transform:none}
+#ed .head{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+#ed .head h2{flex:1}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chips button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:4px 10px;font-size:14px}
+.chips button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.checks{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px}
+.checks label{display:flex;gap:6px;align-items:center;font-weight:600}
+.coverPick{display:flex;gap:14px;align-items:flex-start}
+.coverPick .thumb{width:90px;height:132px;flex:none}
+.found{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.found button{border:2px solid var(--line);padding:0;border-radius:6px;overflow:hidden;width:70px;height:104px;background:#fff}
+.found button img{width:100%;height:100%;object-fit:cover}
+.foot{position:sticky;bottom:-90px;background:var(--paper);padding:12px 0;display:flex;gap:8px;border-top:1px solid var(--line);margin-top:16px}
+/* stats */
+.bars{display:grid;gap:5px}
+.bar{display:grid;grid-template-columns:180px 1fr 44px;gap:8px;align-items:center;font-size:14px}
+.bar i{display:block;height:14px;border-radius:7px;background:var(--accent)}
+.bar.warn i{background:#d98b2b}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.big{font-size:30px;font-weight:800}
+.nums{display:flex;gap:24px;flex-wrap:wrap}
+.nums div small{display:block;color:var(--mute)}
+#login{max-width:420px;margin:60px auto}
+#msg{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;display:none;z-index:30}
+@media (max-width:760px){.grid2,.two,.three{grid-template-columns:1fr}.bar{grid-template-columns:110px 1fr 36px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>📚 Book Finder · Librarian</h1>
+  <nav id="nav" hidden><button data-tab="books" class="on">Books</button><button data-tab="stats">What students tap</button><button data-tab="settings">Settings</button></nav>
+  <div class="right" id="hdrRight" hidden><span id="saveState"></span><button class="b gold" id="saveBtn" disabled>Save changes</button><button class="b" id="outBtn">Sign out</button></div>
+</header>
+<main id="main"><p>Loading…</p></main>
+<div id="ed"></div>
+<div id="msg"></div>
+
+<script src="tags.js"></script>
+<script>
+'use strict';
+/* The librarian's page for asl.cool/books. Needs the library password (or Colleen's asl.cool password on this device).
+   Everything is saved to asl.cool with "Save changes"; the kiosks pick it up within about 10 minutes. */
+var ME={}, DB=null, BASE='', DIRTY=false, TAB='books', FILTER='all', QUERY='', EDIT=null;
+var main=document.getElementById('main'), ed=document.getElementById('ed');
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function toast(t){var m=document.getElementById('msg');m.textContent=t;m.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){m.style.display='none';},3200);}
+function api(path,opt){return fetch('api/admin/'+path,Object.assign({cache:'no-store',credentials:'same-origin'},opt||{})).then(function(r){return r.json().then(function(d){if(!r.ok)throw Object.assign(new Error(d.error||'Something went wrong.'),d);return d;});});}
+function post(path,body){return api(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});}
+var enc=new TextEncoder();
+function b64(bytes){return btoa(String.fromCharCode.apply(null,new Uint8Array(bytes)));}
+function unb64(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0);});}
+function proof(pw,salt){return crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']).then(function(k){return crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:unb64(salt),iterations:200000},k,256);}).then(b64);}
+function slug(s){return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60);}
+function settings(){ DB.settings=DB.settings||{}; return DB.settings; }
+function setDirty(v){DIRTY=v;document.getElementById('saveBtn').disabled=!v;document.getElementById('saveState').textContent=v?'Not saved yet':'All changes saved';}
+window.addEventListener('beforeunload',function(e){if(DIRTY){e.preventDefault();e.returnValue='';}});
+
+// ---------------- sign in ----------------
+function start(){
+  api('me').then(function(me){ME=me; if(me.colleen||me.librarian) return loadDb(); drawLogin();}).catch(function(){main.innerHTML='<div class="card">This page only works on asl.cool.</div>';});
+}
+function drawLogin(){
+  main.innerHTML='<div id="login" class="card"><h2>Librarian sign-in</h2>'+
+    (ME.pwSet ? '<p class="lead">Type the library password.</p><input type="password" id="pw" autocomplete="current-password" autofocus><p><button class="b go" id="go">Sign in</button></p><p id="err" style="color:var(--red);font-weight:700"></p>'
+              : '<p class="lead">The library password hasn\'t been set yet. Colleen sets it: sign in at asl.cool/colleen on this computer, then reload this page and open Settings.</p>')+'</div>';
+  var go=document.getElementById('go'); if(!go) return;
+  var run=function(){var err=document.getElementById('err');err.textContent='Checking…';
+    proof(document.getElementById('pw').value,ME.salt).then(function(p){return post('login',{proof:p});}).then(function(){start();}).catch(function(e){err.textContent=e.message;});};
+  go.onclick=run; document.getElementById('pw').onkeydown=function(e){if(e.key==='Enter')run();};
+}
+document.getElementById('outBtn').onclick=function(){ if(DIRTY&&!confirm('You have changes that are not saved. Sign out anyway?'))return; post('logout',{}).then(function(){location.reload();}); };
+
+function loadDb(){
+  return api('db').then(function(d){DB=d;BASE=d.updated||'';DB.books=DB.books||[];setDirty(false);
+    document.getElementById('nav').hidden=false;document.getElementById('hdrRight').hidden=false;
+    if(!d.updated) document.getElementById('saveState').textContent='Starter list (not saved yet)';
+    draw();});
+}
+document.getElementById('saveBtn').onclick=function(){
+  var btn=this; btn.disabled=true; document.getElementById('saveState').textContent='Saving…';
+  post('db',{base:BASE,books:DB.books,settings:DB.settings}).then(function(r){BASE=r.updated;DB.updated=r.updated;setDirty(false);toast('Saved. The kiosks will show it within about 10 minutes.');})
+    .catch(function(e){btn.disabled=false;document.getElementById('saveState').textContent='Not saved';alert(e.message);});
+};
+document.getElementById('nav').onclick=function(e){var t=e.target.closest('[data-tab]');if(!t)return;TAB=t.dataset.tab;[].forEach.call(this.children,function(b){b.classList.toggle('on',b===t);});closeEd();draw();};
+
+function draw(){ if(TAB==='books') drawBooks(); else if(TAB==='stats') drawStats(); else drawSettings(); }
+
+// ---------------- books ----------------
+var FILTERS=[['all','All'],['pick','⭐ Staff picks'],['hide','Hidden'],['nocover','No cover'],['es','Spanish'],['gn','Graphic'],['nf','Nonfiction'],['cn','Has heads-up']];
+function matches(b){
+  if(FILTER==='pick'&&!b.pick)return false; if(FILTER==='hide'&&!b.hide)return false; if(FILTER==='nocover'&&b.img)return false;
+  if(FILTER==='es'&&!b.es)return false; if(FILTER==='gn'&&!b.gn)return false; if(FILTER==='nf'&&!b.nf)return false; if(FILTER==='cn'&&!b.cn)return false;
+  if(QUERY){var q=QUERY.toLowerCase(); return (b.t+' '+b.a+' '+b.call).toLowerCase().indexOf(q)>-1;}
+  return true;
+}
+function thumb(b){return '<div class="thumb">'+(b.img?'<img src="'+esc(b.img)+'" alt="" loading="lazy" onerror="this.remove()">':'')+'</div>';}
+function drawBooks(){
+  var list=DB.books.filter(matches).sort(function(a,b){return a.t.localeCompare(b.t);});
+  main.innerHTML='<div class="card"><h2>Books on the kiosk</h2><p class="lead">'+DB.books.length+' books · '+DB.books.filter(function(b){return b.pick;}).length+' staff picks · '+DB.books.filter(function(b){return b.hide;}).length+' hidden. Students only ever see books that are on a shelf right now.</p>'+
+    '<div class="tools"><input type="search" id="q" placeholder="Search title, author or call number" value="'+esc(QUERY)+'"><button class="b go" id="add">+ Add a book</button></div>'+
+    '<div class="tools filters">'+FILTERS.map(function(f){return '<button data-f="'+f[0]+'" class="'+(FILTER===f[0]?'on':'')+'">'+f[1]+'</button>';}).join('')+'</div>'+
+    '<div class="list">'+(list.length?list.map(function(b){
+      return '<div class="row'+(b.hide?' hid':'')+'" data-id="'+esc(b.id)+'">'+thumb(b)+'<div><b>'+esc(b.t)+(b.pick?'<span class="tag gold">⭐ Staff pick</span>':'')+(b.hide?'<span class="tag gray">Hidden</span>':'')+(b.es?'<span class="tag">Español</span>':'')+(!b.sum?'<span class="tag warn">No summary</span>':'')+'</b><small>'+esc(b.a)+' · '+esc(b.call)+'</small></div><small>Edit ›</small></div>';
+    }).join(''):'<p class="lead">No books match.</p>')+'</div></div>';
+  var q=document.getElementById('q'); q.oninput=function(){QUERY=q.value;var pos=q.selectionStart;drawBooks();var n=document.getElementById('q');n.focus();n.setSelectionRange(pos,pos);};
+  document.getElementById('add').onclick=function(){openEd(null);};
+  main.querySelector('.filters').onclick=function(e){var t=e.target.closest('[data-f]');if(t){FILTER=t.dataset.f;drawBooks();}};
+  main.querySelector('.list').onclick=function(e){var r=e.target.closest('.row');if(r)openEd(DB.books.filter(function(b){return b.id===r.dataset.id;})[0]);};
+}
+function blank(){return {id:'',t:'',a:'',nf:false,gn:false,es:false,g:[],i:[],feel:'light',p:0,s:false,call:'',sum:'',sumEs:'',cn:'',img:'',isbn:'',pick:false,hide:false};}
+function chipRow(name,obj,sel){return '<div class="chips" data-chips="'+name+'">'+Object.keys(obj).map(function(k){return '<button type="button" data-k="'+k+'" class="'+(sel.indexOf(k)>-1?'on':'')+'">'+obj[k].em+' '+esc(obj[k].label)+'</button>';}).join('')+'</div>';}
+function openEd(book){
+  var isNew=!book; EDIT={orig:book, b:JSON.parse(JSON.stringify(book||blank()))}; var b=EDIT.b;
+  ed.innerHTML='<div class="head"><h2>'+(isNew?'Add a book':'Edit book')+'</h2><button class="b" id="edClose">Close</button></div>'+
+    '<div class="two"><div><label class="f">Title</label><input type="text" id="e_t" value="'+esc(b.t)+'"></div><div><label class="f">Author</label><input type="text" id="e_a" value="'+esc(b.a)+'"></div></div>'+
+    '<div class="three"><div><label class="f">Call number</label><input type="text" id="e_call" value="'+esc(b.call)+'" placeholder="FIC REY"></div><div><label class="f">Pages (about)</label><input type="number" id="e_p" value="'+(b.p||'')+'"></div><div><label class="f">ISBN (optional)</label><input type="text" id="e_isbn" value="'+esc(b.isbn||'')+'"></div></div>'+
+    '<div class="checks"><label><input type="checkbox" id="e_nf"'+(b.nf?' checked':'')+'> Nonfiction</label><label><input type="checkbox" id="e_gn"'+(b.gn?' checked':'')+'> Graphic novel / manga</label><label><input type="checkbox" id="e_es"'+(b.es?' checked':'')+'> In Spanish</label><label><input type="checkbox" id="e_s"'+(b.s?' checked':'')+'> Book 1 of a series</label></div>'+
+    '<div class="checks"><label><input type="checkbox" id="e_pick"'+(b.pick?' checked':'')+'> ⭐ Staff pick (shown first on the welcome screen, a small boost in matches)</label><label><input type="checkbox" id="e_hide"'+(b.hide?' checked':'')+'> Hide from students</label></div>'+
+    '<label class="f">Kinds of book (the first one matters most)</label>'+chipRow('g',BF_GENRES,b.g)+
+    '<label class="f">Interests</label>'+chipRow('i',BF_INTERESTS,b.i)+
+    '<label class="f">How it feels</label><div class="chips" data-feel>'+BF_FEELS.map(function(f){return '<button type="button" data-k="'+f.id+'" class="'+(b.feel===f.id?'on':'')+'">'+f.em+' '+esc(f.label)+'</button>';}).join('')+'</div>'+
+    '<label class="f">Summary for students (2 or 3 short sentences, no spoilers)</label><textarea id="e_sum">'+esc(b.sum)+'</textarea>'+
+    '<div id="esBox"'+(b.es?'':' hidden')+'><label class="f">Spanish summary (shown first for Spanish books)</label><textarea id="e_sumEs">'+esc(b.sumEs)+'</textarea></div>'+
+    '<label class="f">Heads-up (optional, e.g. "Violence and strong language.")</label><input type="text" id="e_cn" value="'+esc(b.cn)+'">'+
+    '<label class="f">Cover</label><div class="coverPick"><div id="e_thumb">'+thumb(b)+'</div><div style="flex:1"><button class="b" id="findCover" type="button">Find a cover</button> <button class="b" id="noCover" type="button">No picture</button>'+
+    '<input type="text" id="e_img" value="'+esc(b.img)+'" placeholder="or paste a picture link (https://…)" style="margin-top:8px"><div class="found" id="found"></div></div></div>'+
+    '<div class="foot"><button class="b go" id="edDone">Done</button>'+(isNew?'':'<button class="b red" id="edDel">Delete this book</button>')+'<span class="lead" style="margin:auto 0">Then press <b>Save changes</b> at the top.</span></div>';
+  ed.classList.add('on');
+  document.getElementById('edClose').onclick=closeEd;
+  document.getElementById('e_es').onchange=function(){document.getElementById('esBox').hidden=!this.checked;};
+  ed.querySelectorAll('[data-chips]').forEach(function(box){box.onclick=function(e){var t=e.target.closest('[data-k]');if(!t)return;var arr=EDIT.b[box.dataset.chips],i=arr.indexOf(t.dataset.k);if(i>-1)arr.splice(i,1);else arr.push(t.dataset.k);t.classList.toggle('on');};});
+  ed.querySelector('[data-feel]').onclick=function(e){var t=e.target.closest('[data-k]');if(!t)return;EDIT.b.feel=t.dataset.k;[].forEach.call(this.children,function(x){x.classList.toggle('on',x===t);});};
+  document.getElementById('e_img').oninput=function(){EDIT.b.img=this.value.trim();document.getElementById('e_thumb').innerHTML=thumb(EDIT.b);};
+  document.getElementById('noCover').onclick=function(){EDIT.b.img='';document.getElementById('e_img').value='';document.getElementById('e_thumb').innerHTML=thumb(EDIT.b);};
+  document.getElementById('findCover').onclick=findCover;
+  document.getElementById('edDone').onclick=saveEd;
+  var del=document.getElementById('edDel'); if(del) del.onclick=function(){ if(!confirm('Delete "'+EDIT.orig.t+'" from the kiosk? (You can also just hide it.)'))return; DB.books=DB.books.filter(function(x){return x!==EDIT.orig;}); setDirty(true); closeEd(); drawBooks(); };
+}
+function val(id){return document.getElementById(id).value;}
+function saveEd(){
+  var b=EDIT.b;
+  b.t=val('e_t').trim(); b.a=val('e_a').trim(); b.call=val('e_call').trim().toUpperCase(); b.p=parseInt(val('e_p'),10)||0; b.isbn=val('e_isbn').replace(/[^0-9Xx]/g,'');
+  ['nf','gn','es','s','pick','hide'].forEach(function(k){b[k]=document.getElementById('e_'+k).checked;});
+  b.sum=val('e_sum').trim(); b.sumEs=document.getElementById('e_sumEs').value.trim(); b.cn=val('e_cn').trim(); b.img=val('e_img').trim();
+  if(!b.t||!b.a){alert('Please type the title and the author.');return;}
+  if(!b.call){alert('Please type the call number from the spine label.');return;}
+  if(!b.g.length){alert('Please tap at least one kind of book, so students can find it.');return;}
+  if(!b.sum&&!b.hide&&!confirm('This book has no summary yet. Students will see it without one. Keep going?'))return;
+  if(!EDIT.orig){ var id=slug(b.t+' '+b.a.split(' ').pop()), n=2, base=id; while(DB.books.some(function(x){return x.id===id;})) id=base+'-'+(n++); b.id=id; DB.books.push(b); }
+  else { var k=DB.books.indexOf(EDIT.orig); DB.books[k]=b; }
+  setDirty(true); closeEd(); drawBooks(); toast('Changed. Press Save changes when you are done.');
+}
+function closeEd(){ed.classList.remove('on');EDIT=null;}
+// Covers come from Open Library (free). The kiosk shows a colored cover if a picture can't load.
+function findCover(){
+  var box=document.getElementById('found'), isbn=val('e_isbn').replace(/[^0-9Xx]/g,''), t=val('e_t').trim(), a=val('e_a').trim();
+  if(isbn){ var u='https:'+'/'+'/covers.openlibrary.org/b/isbn/'+isbn+'-L.jpg?default=false'; box.innerHTML='<button type="button" data-u="'+u+'"><img src="'+u+'" alt="" onerror="this.parentNode.remove()"></button>'; }
+  else box.innerHTML='';
+  if(!t){ if(!isbn) box.textContent='Type the title first (or the ISBN).'; return; }
+  var q='https:'+'/'+'/openlibrary.org/search.json?limit=12&fields=cover_i,title&title='+encodeURIComponent(t)+(a?'&author='+encodeURIComponent(a):'');
+  box.insertAdjacentHTML('beforeend','<small id="looking">Looking…</small>');
+  fetch(q).then(function(r){return r.json();}).then(function(d){
+    var ids=[]; (d.docs||[]).forEach(function(x){if(x.cover_i&&ids.indexOf(x.cover_i)<0)ids.push(x.cover_i);});
+    var l=document.getElementById('looking'); if(l) l.remove();
+    if(!ids.length&&!isbn){box.textContent='No covers found. Try the ISBN from the back of the book, or paste a picture link.';return;}
+    box.insertAdjacentHTML('beforeend',ids.slice(0,8).map(function(id){var u='https:'+'/'+'/covers.openlibrary.org/b/id/'+id+'-L.jpg';return '<button type="button" data-u="'+u+'"><img src="'+u.replace('-L.','-M.')+'" alt=""></button>';}).join(''));
+  }).catch(function(){box.textContent='Could not reach Open Library from this computer. Paste a picture link instead.';});
+  box.onclick=function(e){var t=e.target.closest('[data-u]');if(!t)return;EDIT.b.img=t.dataset.u;document.getElementById('e_img').value=t.dataset.u;document.getElementById('e_thumb').innerHTML=thumb(EDIT.b);[].forEach.call(box.children,function(x){x.style.borderColor=x===t?'var(--accent)':'';});};
+}
+
+// ---------------- what students tap ----------------
+var MONTH='';
+function label(k,obj){return obj[k]?obj[k].em+' '+obj[k].label:k;}
+function bars(o,lab,warn,max){
+  var keys=Object.keys(o||{}).sort(function(a,b){return o[b]-o[a];}).slice(0,max||12), top=keys.length?o[keys[0]]:1;
+  if(!keys.length) return '<p class="lead">Nothing yet.</p>';
+  return '<div class="bars">'+keys.map(function(k){return '<div class="bar'+(warn?' warn':'')+'"><span>'+esc(lab(k))+'</span><i style="width:'+Math.max(3,o[k]/top*100)+'%"></i><b>'+o[k]+'</b></div>';}).join('')+'</div>';
+}
+function bookName(id){var b=DB.books.filter(function(x){return x.id===id;})[0];return b?b.t:id;}
+function drawStats(){
+  main.innerHTML='<div class="card"><p>Loading…</p></div>';
+  api('stats'+(MONTH?'?m='+MONTH:'')).then(function(d){
+    MONTH=d.month; var s=d.stats||{}, months=d.months.indexOf(d.month)<0?[d.month].concat(d.months):d.months;
+    var KIND={}; BF_KINDS.forEach(function(k){KIND[k.id]=k;}); var FEEL={any:{em:'🤷',label:'Didn\'t mind'}}; BF_FEELS.forEach(function(f){FEEL[f.id]=f;});
+    var LEN={any:{em:'🤷',label:'Didn\'t matter'}}; BF_LENGTHS.forEach(function(f){LEN[f.id]=f;}); var SER={one:{em:'1️⃣',label:'One and done'},series:{em:'📚',label:'Start a series'},any:{em:'🤷',label:'Either'}};
+    main.innerHTML='<div class="card"><div class="tools"><h2 style="margin:0">What students tap</h2><select id="mon" style="width:auto">'+months.map(function(m){return '<option'+(m===MONTH?' selected':'')+'>'+m+'</option>';}).join('')+'</select></div>'+
+      '<p class="lead">Counts only. No names, nothing typed, nothing about who tapped. One student\'s visit = one "use".</p>'+
+      '<div class="nums"><div><span class="big">'+(s.sessions||0)+'</span><small>uses</small></div><div><span class="big">'+(s.searches||0)+'</span><small>searches</small></div><div><span class="big">'+Object.keys(s.picked||{}).reduce(function(n,k){return n+s.picked[k];},0)+'</span><small>books chosen</small></div><div><span class="big">'+(s.noResult||0)+'</span><small>searches where everything was checked out</small></div></div></div>'+
+      '<div class="card"><h2>🛒 Wanted, but checked out</h2><p class="lead">Books that were a top match for a student but had no copy on a shelf. A good list for buying extra copies.</p>'+bars(s.wanted,bookName,true,15)+'</div>'+
+      '<div class="grid2"><div class="card"><h2>Books students chose</h2>'+bars(s.picked,bookName,false,15)+'</div><div class="card"><h2>Books shown most</h2>'+bars(s.shown,bookName,false,15)+'</div>'+
+      '<div class="card"><h2>Kinds of book</h2>'+bars(s.genres,function(k){return label(k,BF_GENRES);})+'</div><div class="card"><h2>Interests</h2>'+bars(s.interests,function(k){return label(k,BF_INTERESTS);})+'</div>'+
+      '<div class="card"><h2>Looking for</h2>'+bars(s.kind,function(k){return label(k,KIND);})+'<h2 style="margin-top:14px">Building</h2>'+bars(s.campus,function(k){return k+' Campus';})+'</div>'+
+      '<div class="card"><h2>Feel</h2>'+bars(s.feel,function(k){return label(k,FEEL);})+'<h2 style="margin-top:14px">Length</h2>'+bars(s.len,function(k){return label(k,LEN);})+'<h2 style="margin-top:14px">Series</h2>'+bars(s.series,function(k){return label(k,SER);})+'</div></div>';
+    document.getElementById('mon').onchange=function(){MONTH=this.value;drawStats();};
+  }).catch(function(e){main.innerHTML='<div class="card">'+esc(e.message)+'</div>';});
+}
+
+// ---------------- settings ----------------
+function drawSettings(){
+  var st=Object.assign({},BF_DEFAULT_SETTINGS,settings()), sec=Object.assign({},BF_DEFAULT_SETTINGS.sections,st.sections||{});
+  var base=/^https?:/.test(location.protocol)?location.origin+location.pathname.replace(/[^\/]*$/,''):'https:'+'/'+'/asl.cool/books/';
+  var SECN={FIC:'Fiction (FIC)',GN:'Graphic novels (GN)',B:'Biographies (B)',SPA:'Spanish (SPA)',NUM:'Nonfiction (numbers)'};
+  main.innerHTML='<div class="card"><h2>Kiosk links</h2><p class="lead">Open the right link on each kiosk. It skips "Which building?" and looks on that building\'s shelves first.</p>'+
+    (st.campuses||['North','South']).map(function(c){var u=base+'?campus='+c.toLowerCase();return '<p><b>'+esc(c)+' Campus:</b> <a href="'+esc(u)+'" target="_blank">'+esc(u)+'</a></p>';}).join('')+'</div>'+
+    '<div class="card"><h2>When a book is at the other building</h2><p class="lead">Students see this under the book.</p><textarea id="s_travel">'+esc(st.travelNote)+'</textarea></div>'+
+    '<div class="card"><h2>Where the shelves are</h2><p class="lead">Students read "Go to ___." You can add where it is in the room, like "the Fiction shelves along the back wall".</p>'+
+      Object.keys(SECN).map(function(k){return '<label class="f">'+SECN[k]+'</label><input type="text" data-sec="'+k+'" value="'+esc(sec[k]||'')+'">';}).join('')+'</div>'+
+    '<div class="card"><h2>Start over when nobody is using it</h2><p class="lead">Seconds without a tap before the kiosk asks "Still there?"</p><input type="number" id="s_idle" min="30" max="600" value="'+(st.idleSeconds||75)+'" style="max-width:120px"></div>'+
+    '<div class="card"><h2>Library password</h2><p class="lead">'+(ME.pwSet?'Change the password the library staff use to open this page.':'Set the password the library staff will use to open this page.')+' At least 8 characters.</p>'+
+      '<div class="two"><div><label class="f">New password</label><input type="password" id="p1" autocomplete="new-password"></div><div><label class="f">Type it again</label><input type="password" id="p2" autocomplete="new-password"></div></div><p><button class="b go" id="setPw">'+(ME.pwSet?'Change password':'Set password')+'</button></p></div>';
+  document.getElementById('s_travel').oninput=function(){settings().travelNote=this.value;setDirty(true);};
+  document.getElementById('s_idle').oninput=function(){settings().idleSeconds=parseInt(this.value,10)||75;setDirty(true);};
+  main.querySelectorAll('[data-sec]').forEach(function(inp){inp.oninput=function(){settings().sections=Object.assign({},settings().sections||{});settings().sections[inp.dataset.sec]=inp.value;setDirty(true);};});
+  document.getElementById('setPw').onclick=function(){
+    var a=val('p1'),b=val('p2'); if(a.length<8){alert('Please use at least 8 characters.');return;} if(a!==b){alert('The two passwords are not the same.');return;}
+    var salt=b64(crypto.getRandomValues(new Uint8Array(18)));
+    proof(a,salt).then(function(p){return post('password',{salt:salt,proof:p});}).then(function(){ME.pwSet=true;toast('Password saved. Give it to the library staff.');drawSettings();}).catch(function(e){alert(e.message);});
+  };
+}
+start();
+</script>
+</body>
+</html>

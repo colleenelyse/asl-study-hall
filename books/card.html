@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>My book</title>
+<link rel="icon" type="image/png" sizes="512x512" href="../img/logo-512.png">
+<style>
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f7f1e6;color:#2b2420;line-height:1.45}
+header{background:#2f6f62;color:#fff;padding:12px 18px;font-weight:800;font-size:20px}
+main{max-width:520px;margin:0 auto;padding:18px}
+.top{display:flex;gap:16px;align-items:flex-start}
+.cover{width:110px;height:162px;border-radius:5px 10px 10px 5px;flex:none;overflow:hidden;position:relative;box-shadow:0 4px 10px rgba(0,0,0,.18);background:linear-gradient(160deg,#2f6f62,#c8553d)}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#fff}
+h1{font-size:24px;margin:0 0 4px;line-height:1.15}
+.by{color:#7a6d62;margin:0}
+.spine{margin:18px 0 6px;background:#fff;border:3px solid #2b2420;border-radius:10px;padding:12px;text-align:center;font:800 30px/1.2 ui-monospace,Menlo,Consolas,monospace}
+.box{background:#fffdf8;border:2px solid #e4d8c6;border-radius:14px;padding:12px 14px;margin:12px 0}
+.away{background:#fff4dd;border-color:#f0c675}
+.sum{font-size:17px}
+small{color:#7a6d62}
+</style>
+</head>
+<body>
+<header>📚 My book</header>
+<main id="m"><p>Loading…</p></main>
+<script>
+// Opened from the Book Finder's QR code. Everything is in the link (no names, nothing saved).
+var q=new URLSearchParams(location.hash.slice(1)), m=document.getElementById('m');
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function show(b){
+  var t=q.get('t')||'', a=q.get('a')||'', c=q.get('c')||'', at=q.get('at')||'', away=q.get('away')==='1';
+  m.innerHTML='<div class="top"><div class="cover">'+(b&&b.img?'<img src="'+esc(b.img)+'" alt="" onerror="this.remove()">':'')+'</div><div><h1>'+esc(t)+'</h1><p class="by">by '+esc(a)+'</p></div></div>'+
+    '<div class="spine">'+esc(c)+'</div><p style="text-align:center;margin:0"><small>Call number</small></p>'+
+    (away?'<div class="box away">🚚 This book is at <b>'+esc(at)+' Campus</b>. Ask at the library desk to have it sent to your building.</div>'
+         :'<div class="box">📍 On the shelf at <b>'+esc(at)+' Campus</b>. Find the call number on the spine, then check it out at the desk.</div>')+
+    (b&&b.sum?'<div class="box sum">'+esc(b.es&&b.sumEs?b.sumEs:b.sum)+'</div>':'')+
+    (b&&b.cn?'<p><small>⚠️ Heads-up: '+esc(b.cn)+'</small></p>':'')+
+    '<p><small>Books move around. If it isn\'t on the shelf, ask at the library desk.</small></p>';
+}
+fetch('api/catalog').then(function(r){if(!r.ok)throw 0;return r.json();}).catch(function(){return fetch('seed.json').then(function(r){return r.json();}).then(function(b){return {books:b};});})
+  .then(function(d){ show((d.books||[]).filter(function(b){return b.id===q.get('id');})[0]); }).catch(function(){ show(null); });
+</script>
+</body>
+</html>
