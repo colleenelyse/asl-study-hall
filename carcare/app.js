@@ -71,10 +71,45 @@
       '<a class="review" href="#final"><span class="big">🏁</span><div><b>Final Exam Review</b>A 50-question test like the real final, or practice with answers as you go.' + (fb !== undefined ? ' Your best test: ' + fb + '%.' : fbp !== undefined ? ' Your best practice: ' + fbp + '%.' : '') + '</div></a>' +
       '<a class="review r3" href="#play"><span class="big">🎮</span><div><b>Games &amp; simulators</b>' + playCount() + ' hands-on activities: jump-start a car, change a flat, fix the brakes and more. Each one says which unit it practices.</div></a>' +
       '<a class="review r2" href="#partid"><span class="big">🔎</span><div><b>Part ID round</b>Name the part from a word bank, like the last section of the final.</div></a>' +
-      '<div class="quick"><a href="#vin" class="qk">🔢 VIN decoder</a><a href="#tirecode" class="qk">🛞 Tire code reader</a><a href="#oilgrade" class="qk">🛢️ What does 5W-30 mean?</a><a href="#dash" class="qk">🚨 Dashboard lights</a><a href="#bench" class="qk">🧰 Workbench</a><a href="#tools" class="qk">🔧 Tool ID</a></div>' +
+      '<div class="quick"><a href="#ready" class="qk">📊 How ready am I?</a><a href="#vin" class="qk">🔢 VIN decoder</a><a href="#tirecode" class="qk">🛞 Tire code reader</a><a href="#oilgrade" class="qk">🛢️ What does 5W-30 mean?</a><a href="#dash" class="qk">🚨 Dashboard lights</a><a href="#bench" class="qk">🧰 Workbench</a><a href="#tools" class="qk">🔧 Tool ID</a></div>' +
       '<div class="sem">Units</div><div class="utiles">' + tiles + '</div>' +
       '<p class="note">Made for studying, not by the class. Where the class slides say something confusing or wrong, the notes point it out in <i>italics</i>. Your scores stay on this device only.</p>';
     window.scrollTo(0, 0);
+  }
+
+  /* ---------- how ready am I? (2026-12-09): every unit's quiz, last test, and simulators in one place ---------- */
+  function readyPage() {
+    var runs = store.finalRuns || [], last = runs.length ? runs[runs.length - 1] : null;
+    var sims = CC.simList || [], simsDone = sims.filter(function (x) { return best('sim:' + x.id) !== undefined; }).length;
+    var strong = 0, talk = [];
+    var rows = CC.units.map(function (u) {
+      var q = best('quiz:' + u.id), t = last && last.by && last.by[u.id] ? last.by[u.id] : null;
+      var tp = t ? Math.round(t[0] / t[1] * 100) : undefined;
+      var score = tp !== undefined ? tp : q;
+      var us = sims.filter(function (x) { return x.unit === u.id; }), ud = us.filter(function (x) { return best('sim:' + x.id) !== undefined; });
+      var todo = us.filter(function (x) { return best('sim:' + x.id) === undefined; });
+      var cls = score === undefined ? 'n' : score >= 80 ? 'g' : score >= 60 ? 'y' : 'r';
+      if (cls === 'g') strong++;
+      var next;
+      if (q === undefined) next = '<a href="#quiz/' + u.id + '">Take the unit quiz</a>';
+      else if (score < 80) next = '<a href="#u/' + u.id + '">Read the notes</a>, then <a href="#quiz/' + u.id + '">redo the quiz</a>';
+      else if (todo.length) next = 'Try <a href="#sim/' + todo[0].id + '">' + todo[0].icon + ' ' + esc(todo[0].title) + '</a>';
+      else next = 'Ready ✓';
+      var nextPlain = next.replace(/<[^>]+>/g, '');
+      talk.push(u.name + ': ' + (score === undefined ? 'not started yet' : score + ' percent') + '. Next: ' + nextPlain + '.');
+      return '<div class="rcard ' + cls + '"><div class="rhead"><a href="#u/' + u.id + '">' + u.icon + ' ' + esc(u.name) + '</a><span class="rbadge">' + (score === undefined ? 'Not started' : score >= 80 ? 'Strong' : score >= 60 ? 'Getting there' : 'Needs work') + '</span></div>' +
+        '<div class="rstats"><span>✅ Quiz best: <b>' + (q === undefined ? '—' : q + '%') + '</b></span><span>📝 Last test: <b>' + (t ? t[0] + ' / ' + t[1] : '—') + '</b></span><span>🎮 Simulators: <b>' + ud.length + ' of ' + us.length + '</b></span></div>' +
+        '<div class="rnext">👉 Next: ' + next + '</div></div>';
+    }).join('');
+    var tb = best('finaltest');
+    var top = '<div class="card"><div class="rtop">' +
+      '<div><div class="big">' + (tb === undefined ? '—' : tb + '%') + '</div>Best test-mode score</div>' +
+      '<div><div class="big">' + strong + ' / ' + CC.units.length + '</div>Units strong (80%+)</div>' +
+      '<div><div class="big">' + simsDone + ' / ' + sims.length + '</div>Simulators done</div></div>' +
+      (tb === undefined ? '<p class="rtip">👉 Start with a <a href="#final/test">full practice test</a>. It shows which units need the most work.</p>' : '<p class="rtip">' + runs.length + ' test run' + (runs.length === 1 ? '' : 's') + ' so far. <a href="#final">See them all</a> or <a href="#final/test">take another test</a>.</p>') + '</div>';
+    var say0 = 'How ready am I? Best test score: ' + (tb === undefined ? 'no test yet' : tb + ' percent') + '. ' + strong + ' of ' + CC.units.length + ' units strong. ' + simsDone + ' of ' + sims.length + ' simulators done. ' + talk.join(' ');
+    page('📊 How ready am I?', 'Each unit uses your last practice test if you have one, or else your best unit quiz. Green = strong (80% or more), yellow = getting there, red = needs work. Scores stay on this device.', ['#', 'Home'],
+      top + sayBtn(say0, 'Read it all') + '<div class="rgrid">' + rows + '</div>');
   }
 
   /* ---------- games & simulators: every interactive activity in one place ---------- */
@@ -840,6 +875,7 @@
       case 'cards': return cards(parts[1]);
       case 'quiz': return quiz(parts[1]);
       case 'final': return finalReview(parts[1]);
+      case 'ready': return readyPage();
       case 'partid': return partIdRound();
       case 'parts': return partsPage(parts[1]);
       case 'order': return orderPage(parts[1]);

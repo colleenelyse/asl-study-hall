@@ -242,6 +242,18 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:20px}
 .srow{margin:10px 0}.srow .chips{margin-top:6px}
 .missed .mx{color:var(--badink);margin:4px 0}
 @media (max-width:560px){.urow,.hrow{grid-template-columns:1fr auto}.urow .hbar,.hrow .hbar{grid-column:1/-1;grid-row:2}}
+/* how ready am I (2026-12-09) */
+.rtop{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;font-size:15px;color:var(--mute)}.rtop .big{font-size:34px;font-weight:900;color:var(--ink)}
+.rtip{margin:12px 0 0;font-size:16px}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:12px}
+.rcard{background:var(--card);border:2px solid var(--line);border-left-width:8px;border-radius:14px;padding:12px 14px}
+.rcard.g{border-left-color:var(--good)}.rcard.y{border-left-color:var(--yellow)}.rcard.r{border-left-color:var(--bad)}.rcard.n{border-left-color:#555b85}
+.rhead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800;font-size:18px}.rhead a{color:var(--ink);text-decoration:none}
+.rbadge{font-size:13px;padding:3px 9px;border-radius:999px;background:#2a2f55;white-space:nowrap}
+.rcard.g .rbadge{background:var(--goodbg);color:var(--goodink)}.rcard.r .rbadge{background:var(--badbg);color:var(--badink)}.rcard.y .rbadge{background:#3d3720;color:#ffe9a6}
+.rstats{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0;font-size:15px;color:var(--mute)}.rstats b{color:var(--ink)}
+.rnext{font-size:16px}
+@media (max-width:560px){.rtop .big{font-size:26px}}
 </style>
 </head>
 <body>
