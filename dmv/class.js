@@ -65,6 +65,11 @@
       '.cgpad{display:grid;gap:10px}.cgpad button{font:inherit;font-size:20px;font-weight:800;padding:14px;border-radius:14px;border:3px solid var(--line);background:var(--card2);color:var(--ink);cursor:pointer;text-align:left}.cgpad button.on{border-color:var(--purple);background:#a685f233}' +
       '.cgseg{display:flex;gap:6px;flex-wrap:wrap}.cgseg button{flex:1;text-align:center;font:inherit;font-size:17px;font-weight:800;padding:10px 6px;border-radius:14px;border:3px solid var(--line);background:var(--card2);color:var(--ink);cursor:pointer}.cgseg button.on{border-color:var(--purple);background:#a685f233}.cgrow{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}.cgrow h4{margin:0 0 6px}' +
       '.cgsent{text-align:center;font-weight:800;color:#3ecf7a;min-height:24px}.cgres{text-align:center;font-size:24px;font-weight:900;margin:8px 0}' +
+      /* class results (2026-12-10) */
+      '.cgst{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0}.cgst div{background:var(--card2);border-radius:14px;padding:12px;text-align:center}.cgst b{display:block;font-size:34px;font-weight:900}.cgst span{font-size:14px;opacity:.85}' +
+      '.cgbars{display:flex;align-items:flex-end;gap:6px;height:150px;margin:8px 0 4px;padding:0 4px;border-bottom:2px solid var(--line)}.cgbars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:13px}.cgbars i{display:block;width:100%;border-radius:6px 6px 0 0;background:#4ab0f5;min-height:3px}.cgbars i.lo{background:#ff8a5b}' +
+      '.cgbl{display:flex;gap:6px;padding:0 4px;font-size:12px;opacity:.8}.cgbl span{flex:1;text-align:center}.cghard{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:var(--card2);border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0;cursor:pointer}.cghard:hover{border-color:var(--yellow)}' +
+      '.cgov{position:fixed;inset:0;background:var(--bg,#111);z-index:50;overflow:auto;padding:20px}.cgov .in{max-width:1100px;margin:0 auto}' +
       '@media (max-width:900px){.cg{grid-template-columns:1fr}}';
     document.head.appendChild(st);
   }
@@ -360,6 +365,58 @@
   function stopHost() { if (!H) return; clearInterval(H.tick); clearInterval(H.ping); clearTimeout(H.auto); clearTimeout(H.soon); if (H.conn) H.conn.close(); H = null; if (FLASH) clearInterval(FLASH); }
   function wide(main, on) { main.style.maxWidth = on ? '1500px' : ''; }
 
+  // ---------- 📊 Class results (2026-12-10, Colleen: "as many analytics as is reasonable"). The projector keeps a tally of each round
+  //   as it is revealed (it already gets every answer to run the game): no names, nothing sent anywhere, gone when the game is closed. ----------
+  function qText(gid, it) { if (gid === 'rush') { var sc = whoScene(it); return sc ? sc.q : ''; } return GAMES[gid].ask(it).text || ''; }
+  function ansLabel(gid, it, v) {      // a student's answer in words, to find the most common wrong answer
+    if (v == null || v === '') return '';
+    if (gid === 'pit') return GAMES.pit.ask(it).ch[+v] || '';
+    if (gid === 'rush') return v.o ? String(v.o).split('').map(function (x) { return x === 'P' ? 'the person walking' : 'Car ' + x; }).join(', then ') : '';
+    if (gid === 'lights') return v.c ? callName(v.c) : '';
+    if (gid === 'ticket') return v.a ? (v.a === 'legal' ? '✅ Legal' : '🎫 Ticket') : '';
+    if (gid === 'weather') { var miss = WX[it.w][3].filter(function (x) { return x[1].indexOf(v[x[0]]) < 0; })[0]; if (!miss) return '';
+      var c = CTL.filter(function (x) { return x[0] === miss[0]; })[0], o = c && c[2].filter(function (x) { return x[0] === v[miss[0]]; })[0]; return (c ? c[1] : miss[0]) + ': ' + (o ? o[1] : v[miss[0]]); }
+    return '';
+  }
+  function roundName(G, i) { return G.gid === 'weather' ? 'Weather ' + (Math.floor(i / 2) + 1) + (G.deck[i].st === 'B' ? ' (changed)' : '') : 'Round ' + (i + 1); }
+  function pc(a, b) { return b ? Math.round(100 * a / b) : null; }
+  function topWrong(r) { var b = null, bn = 0; Object.keys(r.wrong || {}).forEach(function (k) { if (r.wrong[k] > bn) { bn = r.wrong[k]; b = k; } }); return b ? { a: b, p: pc(bn, r.n) } : null; }
+  function statsHtml(G) {
+    var ALL = (G.stats || []).slice().sort(function (a, b) { return a.i - b.i; }), S = ALL.filter(function (r) { return r.n; });
+    if (!S.length) return '<div class="cgq">📊 Class results</div><p class="cgbig">No answers came in during this game.</p>';
+    var N = 0, SUM = 0, MS = 0, MN = 0, part = [], team = G.score.map(function () { return [0, 0]; });
+    S.forEach(function (r) { N += r.n; SUM += r.sum; MS += r.ms; MN += r.mn; if (r.on) part.push(Math.min(1, r.n / r.on)); r.team.forEach(function (x, t) { if (team[t]) { team[t][0] += x[0]; team[t][1] += x[1]; } }); });
+    var avg = pc(SUM, N), pAvg = part.length ? Math.round(100 * part.reduce(function (a, b) { return a + b; }, 0) / part.length) : null;
+    var half = Math.ceil(S.length / 2), h = [S.slice(0, half), S.slice(half)].map(function (a) { var n = 0, s2 = 0; a.forEach(function (r) { n += r.n; s2 += r.sum; }); return pc(s2, n); });
+    var trend = S.length > 1 && h[1] != null ? h[0] + '% → ' + h[1] + '% ' + (h[1] > h[0] + 2 ? '↑' : h[1] < h[0] - 2 ? '↓' : '→') : '–';
+    var tile = function (big, small) { return '<div><b>' + big + '</b><span>' + small + '</span></div>'; };
+    var out = '<div class="cgq">📊 Class results</div><div class="cgst">' + tile(avg + '%', 'class average (all answers right)') + tile(Object.keys(G.teamOf).length, 'students joined') +
+      tile(pAvg == null ? '–' : pAvg + '%', 'answered each round, on average') + tile(MN ? (MS / MN / 1000).toFixed(1) + ' s' : '–', 'average time to answer') + tile(trend, 'first half → second half') + '</div>';
+    out += '<h3 style="margin:16px 0 0">Round by round</h3><div class="cgbars">' + ALL.map(function (r) { var p = pc(r.sum, r.n); return '<div title="' + esc(roundName(G, r.i)) + '"><span>' + (p == null ? '–' : p + '%') + '</span>' + (p == null ? '' : '<i class="' + (p < 60 ? 'lo' : '') + '" style="height:' + Math.max(2, p) + '%"></i>') + '</div>'; }).join('') + '</div>' +
+      '<div class="cgbl">' + ALL.map(function (r) { return '<span>' + (G.gid === 'weather' ? (Math.floor(r.i / 2) + 1) + (G.deck[r.i].st === 'B' ? 'B' : 'A') : r.i + 1) + '</span>'; }).join('') + '</div>';
+    var ranked = S.slice().sort(function (a, b) { return a.sum / a.n - b.sum / b.n; }), hard = ranked.slice(0, Math.min(3, ranked.length)), easy = ranked.length > 3 ? ranked[ranked.length - 1] : null;
+    var row = function (r, em) { var w = topWrong(r); return '<button class="cghard" data-st="' + r.i + '"><div class="small mute">' + esc(roundName(G, r.i)) + ' · tap to show it on the board</div><div style="font-size:19px;font-weight:800;margin:4px 0">' + em + ' ' + pc(r.sum, r.n) + '% right: ' + esc(qText(G.gid, G.deck[r.i])) + '</div>' +
+      (w && em === '🔁' ? '<div>❌ Most common wrong answer: <b>' + esc(w.a) + '</b> (' + w.p + '% picked it)</div>' : '') + '<div>✅ ' + esc(r.res.ans) + '</div></button>'; };
+    out += '<h3 style="margin:16px 0 0">🔁 Reteach these</h3>' + hard.map(function (r) { return row(r, '🔁'); }).join('') + (easy ? '<h3 style="margin:16px 0 0">⭐ The class has this one</h3>' + row(easy, '⭐') : '');
+    var tOrder = G.score.map(function (x, t) { return t; }).sort(function (a, b) { return G.score[b] - G.score[a]; });
+    out += '<h3 style="margin:16px 0 6px">Teams</h3>' + tOrder.map(function (t) { return '<div class="cgteam" style="--c:' + TEAMS[t][1] + ';margin:6px 0"><b>' + TEAMS[t][2] + ' ' + TEAMS[t][0] + '</b><span>' + (team[t][1] ? pc(team[t][0], team[t][1]) + '% right' : 'no answers') + '</span><span class="pts">' + G.score[t] + (GAMES[G.gid].unit === 'mi' ? ' mi' : ' pts') + '</span></div>'; }).join('') +
+      '<p class="small mute" style="margin-top:12px">No names, and nothing is saved: these numbers disappear when you close the game.</p>';
+    return out;
+  }
+  function statsShow(G, i) {      // one question, full screen on the projector
+    var g = GAMES[G.gid], it = G.deck[i], r = (G.stats || []).filter(function (x) { return x.i === i; })[0]; if (!r) return;
+    var ov = document.createElement('div'); ov.className = 'cgov'; ov.innerHTML = '<div class="in"><div class="row" style="margin-bottom:8px"><span class="grow small mute">' + esc(roundName(G, i)) + '</span><button class="btn main" id="cgovx">✖ Back to the results</button></div><div id="cgovb"></div></div>';
+    document.body.appendChild(ov); var b = ov.querySelector('#cgovb'); g.board(it, b, G);
+    [].forEach.call(b.querySelectorAll('.cgtrack'), function (x) { x.remove(); });
+    [].forEach.call(b.querySelectorAll('p.cgbig'), function (x) { if (/📱/.test(x.textContent)) x.remove(); });
+    if (G.gid === 'pit') [].forEach.call(b.querySelectorAll('.cgch div'), function (d) { d.className = it.o[+d.getAttribute('data-k')] === 0 ? 'ok' : 'dim'; });
+    if (G.gid === 'rush') g.showBoard(it, b, G);
+    var w = topWrong(r);
+    b.insertAdjacentHTML('beforeend', '<div class="fb ok" style="margin-top:12px"><div class="cgbig"><b>' + esc(r.res.ans) + '</b></div>' + (r.res.rule ? '<div>' + esc(r.res.rule) + '</div>' : '') + ref(r.res.lesson, r.res.page) +
+      '<div class="cgbig" style="margin-top:8px">' + pc(r.sum, r.n) + '% of the class got it right.' + (w ? ' Most common wrong answer: <b>' + esc(w.a) + '</b> (' + w.p + '%).' : '') + '</div></div>');
+    ov.querySelector('#cgovx').onclick = function () { ov.remove(); };
+  }
+
   function host(main) {
     css(); stopHost(); wide(main, true);
     var old = load();
@@ -406,7 +463,7 @@
       if (m.t === 'roster') { H.on = m.on || {}; (m.ids || []).forEach(assign); if (m.r != null && m.r === rkey() && m.ans) Object.keys(m.ans).forEach(function (id) { G.ans[id] = m.ans[id]; }); save(G); publish(); side(); }
       if (m.t === 'join') { H.on[m.id] = 1; if (assign(m.id)) { save(G); publish(); } side(); }
       if (m.t === 'left') { delete H.on[m.id]; side(); }
-      if (m.t === 'ans' && m.r === rkey() && G.phase === 'ask') { G.ans[m.id] = m.v; save(G); side(); }
+      if (m.t === 'ans' && m.r === rkey() && G.phase === 'ask') { G.ans[m.id] = m.v; if (G.t0) (G.atm = G.atm || {})[m.id] = now() - G.t0; save(G); side(); }
       if (m.t === 'over') { localStorage.removeItem(KEY); stage.innerHTML = '<p>This game was closed.</p><a class="btn main" href="#/class">New game</a>'; }
     }
     function assign(id) {
@@ -460,14 +517,16 @@
       } else if (G.phase === 'end') {
         var order = G.score.map(function (s, t) { return t; }).sort(function (a, b) { return G.score[b] - G.score[a]; });
         stage.innerHTML = '<div style="text-align:center"><div class="cgq">🏆 Final scores</div>' + order.map(function (t, k) { return '<div class="cgteam" style="--c:' + TEAMS[t][1] + ';max-width:640px;margin:8px auto;font-size:' + (k ? 22 : 30) + 'px"><span>' + (['🥇', '🥈', '🥉'][k] || (k + 1) + '.') + '</span><b>' + TEAMS[t][2] + ' ' + TEAMS[t][0] + '</b><span class="pts">' + G.score[t] + (g.unit === 'mi' ? ' mi' : '') + '</span></div>'; }).join('') + '</div>';
-        ctl('<a class="btn main" href="#/class">🎮 Play another game</a><button class="btn" id="cgend">✖ Close the game</button>');
+        if (G.view === 'stats') { stage.innerHTML = statsHtml(G); [].forEach.call(stage.querySelectorAll('[data-st]'), function (b) { b.onclick = function () { statsShow(G, +b.getAttribute('data-st')); }; }); }
+        ctl((G.view === 'stats' ? '<button class="btn main" id="cgview">🏆 Final scores</button>' : '<button class="btn main" id="cgview">📊 Class results</button>') + '<a class="btn" href="#/class">🎮 Play another game</a><button class="btn" id="cgend">✖ Close the game</button>');
+        main.querySelector('#cgview').onclick = function () { G.view = G.view === 'stats' ? '' : 'stats'; save(G); draw(); };
       }
       var ce = main.querySelector('#cgend'); if (ce) ce.onclick = function () { if (G.phase !== 'end' && !confirm('Close this game for everyone?')) return; api(G.code, 'end', { k: G.k }).catch(function () {}); localStorage.removeItem(KEY); stopHost(); host(main); };
       side();
     }
     function ask() {
       var it = G.deck[G.i];
-      var go = function () { G.phase = 'ask'; G.ans = {}; G.ends = now() + G.secs * 1000; save(G); draw(); publish(); };
+      var go = function () { G.phase = 'ask'; G.ans = {}; G.t0 = now(); G.atm = {}; G.ends = now() + G.secs * 1000; save(G); draw(); publish(); };
       if (g.between) { G.phase = 'wait'; ctl(''); g.between(it, stage, go); } else go();
     }
     function reveal() {
@@ -479,7 +538,11 @@
       st.forEach(function (s) { s.share = s.n ? s.sum / s.n : 0; var bb = 0; s.bet = BETS[0]; BETS.forEach(function (b) { if ((s.bets[b] || 0) > bb) { bb = s.bets[b]; s.bet = b; } }); });
       var sc = g.score(it, G, st, G.i + 1 >= G.deck.length);
       sc.pts.forEach(function (p, t) { G.score[t] = Math.max(0, G.score[t] + p); });
-      var rv = g.reveal(it); G.res = { ok: ok, ans: rv.ans, rule: rv.rule, lesson: rv.lesson, page: rv.page, pts: sc.pts, note: sc.note || '', card: sc.card, tl: sc.tl };
+      var rv = g.reveal(it), rs = { i: G.i, on: online().length, n: 0, sum: 0, ms: 0, mn: 0, team: G.score.map(function () { return [0, 0]; }), wrong: {}, res: { ans: rv.ans, rule: rv.rule || '', lesson: rv.lesson, page: rv.page } };
+      Object.keys(ok).forEach(function (id) { var t = G.teamOf[id], r = ok[id]; rs.n++; rs.sum += r; rs.team[t][0] += r; rs.team[t][1]++; if (G.atm && G.atm[id] != null) { rs.ms += G.atm[id]; rs.mn++; }
+        if (r < 1) { var L = ansLabel(G.gid, it, G.ans[id]); if (L) rs.wrong[L] = (rs.wrong[L] || 0) + 1; } });
+      G.stats = (G.stats || []).filter(function (x) { return x.i !== G.i; }).concat([rs]);      // 📊 Class results tally
+      G.res = { ok: ok, ans: rv.ans, rule: rv.rule, lesson: rv.lesson, page: rv.page, pts: sc.pts, note: sc.note || '', card: sc.card, tl: sc.tl };
       G.phase = 'show'; save(G); draw(); publish();
     }
     function next() { clearTimeout(H.auto); G.i++; if (G.i >= G.deck.length) { G.phase = 'end'; save(G); draw(); publish(); return; } ask(); }
@@ -539,5 +602,5 @@
     }
   }
   window.addEventListener('hashchange', function () { var h = location.hash; if (!/^#\/class/.test(h)) stopHost(); if (!/^#\/join/.test(h)) stopPlayer(); if (!/^#\/(class|join)/.test(h)) { var m = document.getElementById('main'); if (m) m.style.maxWidth = ''; } });
-  window.CLASSGAMES = { host: host, join: join, games: GAMES, _sig: SIG, _pit: PIT, _wx: WX, _textra: TEXTRA };
+  window.CLASSGAMES = { host: host, join: join, games: GAMES, _label: ansLabel, _stats: statsHtml, _sig: SIG, _pit: PIT, _wx: WX, _textra: TEXTRA };
 })();

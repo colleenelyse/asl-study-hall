@@ -2,7 +2,7 @@
    Pages and code: the network first (every change shows up right away), the saved copy only with no Wi-Fi.
    Pictures: the saved copy first, saved the first time they are seen. Progress stays in localStorage (not touched here).
    Change VER to replace everything. */
-const VER = 'permit-4', SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'anim.js','app.js','course.js','course-es.js','ui-es.js','diagrams.js','drills.js','drills2.js','drills3.js','class.js','solo.js','mirror.js','podcast.js','range.js','signs.js','wheel.js'];
+const VER = 'permit-5', SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'anim.js','app.js','course.js','course-es.js','ui-es.js','diagrams.js','drills.js','drills2.js','drills3.js','class.js','solo.js','mirror.js','podcast.js','range.js','signs.js','wheel.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VER).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('permit-') && k !== VER).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {

@@ -1,7 +1,7 @@
 /* Arcade for the Illinois permit course (asl.cool/dmv, 2026-12-09, Colleen: "Yes, build all three").
    🏎️ Drag Strip (#/drag): race 3 computer cars; right answers drive you, 3 in a row = turbo, Nitro is a risk.
    🎁 Mystery Cones (#/cones): every right answer lifts a traffic cone (points, double, lose half, swap with the leader).
-   🚗 My Garage (#/garage): tokens from every game buy mystery key boxes; 24 cars to collect.
+   2026-12-10: Colleen removed the Garage and tokens: nothing here is saved; pick any car for this visit.
    Questions are the course's own (469, English or Spanish), with missed and due ones mixed in; every answer shows the rule and the page.
    The cars are everyday vehicles drawn here in code (Colleen 2026-12-09: no car care / how cars work in this course). */
 (function () {
@@ -76,9 +76,8 @@
       '.cones{display:flex;gap:18px;justify-content:center;margin:14px 0}.cones button{background:none;border:0;cursor:pointer;width:110px;padding:0;transition:transform .2s}.cones button:hover{transform:translateY(-6px)}.cones button:disabled{cursor:default;transform:none}' +
       '.cones .pr{font-size:30px;font-weight:900;text-align:center;min-height:40px}.cones .up svg{transform:translateY(-40px) rotate(-12deg);transition:transform .5s}' +
       '.board{display:grid;gap:6px}.board div{display:flex;gap:10px;align-items:center;background:var(--card2);border-radius:10px;padding:6px 10px}.board .me{outline:2px solid var(--yellow)}.board b{margin-left:auto;font-size:20px}' +
-      '.gar{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.gar .slot{background:var(--card2);border:2px solid var(--line);border-radius:14px;padding:8px;text-align:center;cursor:pointer;color:inherit;font:inherit}.gar .slot.fav{outline:3px solid var(--yellow)}' +
-      '.gar .rar{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.5px}.box{font-size:110px;text-align:center;line-height:1.1}.box.shake{animation:boxshake .9s}@keyframes boxshake{10%,30%,50%,70%{transform:rotate(-8deg)}20%,40%,60%,80%{transform:rotate(8deg)}}' +
-      '.reveal{animation:pop .6s cubic-bezier(.3,1.6,.5,1)}@keyframes pop{from{transform:scale(.2);opacity:0}to{transform:none;opacity:1}}.glow{border-radius:18px;padding:14px;max-width:360px;margin:0 auto}';
+      '.gar{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.gar .slot{background:var(--card2);border:2px solid var(--line);border-radius:14px;padding:8px;text-align:center;cursor:pointer;color:inherit;font:inherit}.gar .slot.fav{outline:3px solid var(--yellow)}' +
+      '.gar .rar{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.5px}';
     document.head.appendChild(st);
   }
   function pickQs(n) {      // missed and due questions first (up to 40%), then the rest at random
@@ -94,13 +93,19 @@
       box.innerHTML = k.qHtml(q, pick, true, {}, num, total); onAnswer(ok);
     }; });
   }
-  function favCar() { var S = K().S; return S.fav && S.cars[S.fav] ? S.fav : (Object.keys(S.cars)[0] || 'sedan'); }
+  var myCar = 'sedan', dragLv = 1;      // this visit only (no saving)
+  function favCar() { return myCar; }
+  function carPicker() {      // pick any of the 24 cars, this visit only
+    return '<p style="margin-bottom:4px"><b>Pick your car:</b></p><div class="gar" id="cpick">' + CARS.map(function (c) { return '<button class="slot' + (c[0] === myCar ? ' fav' : '') + '" data-id="' + c[0] + '" aria-label="' + esc(c[1]) + '">' + carSvg(c[0]) + '<div class="small">' + esc(c[1]) + '</div></button>'; }).join('') + '</div>';
+  }
+  function wirePicker(main) { [].forEach.call(main.querySelectorAll('#cpick .slot'), function (b) { b.onclick = function () { myCar = b.getAttribute('data-id'); [].forEach.call(main.querySelectorAll('#cpick .slot'), function (x) { x.classList.toggle('fav', x === b); }); }; }); }
 
   // ============================== 🏎️ Drag Strip ==============================
   function drag(main) {
-    css(); var S = K().S, lv = Math.max(1, Math.min(5, S.dragLv || 1)), N = 24;
-    var bots = shuffle(CARS.filter(function (c) { return c[2] === 'c' && c[0] !== favCar(); })).slice(0, 3).map(function (c, i) { return { id: c[0], name: c[1], pos: 0, sp: 6.2 + lv * 0.9 + i * 0.5 }; });
-    var me = { id: favCar(), name: 'You', pos: 0 }, qs = pickQs(N), i = 0, streak = 0, nitro = false, right = 0, over = false;
+    css(); var lv = dragLv, N = 24;
+    var bots, me, qs = pickQs(N), i = 0, streak = 0, nitro = false, right = 0, over = false;
+    function setup() { bots = shuffle(CARS.filter(function (c) { return c[2] === 'c' && c[0] !== favCar(); })).slice(0, 3).map(function (c, i) { return { id: c[0], name: c[1], pos: 0, sp: 6.2 + lv * 0.9 + i * 0.5 }; });
+    me = { id: favCar(), name: 'You', pos: 0 }; }
     function track() {
       return '<div class="sl" style="margin:10px 0">' + [me].concat(bots).map(function (c) { return '<div class="lane' + (c === me ? ' me' : '') + '"><span class="nm">' + esc(c === me ? '⭐ You' : c.name) + '</span><div class="fin"></div><div class="cr" data-c="' + esc(c.name) + '" style="left:calc(' + Math.min(100, c.pos) + '% * 0.86)">' + carSvg(c.id) + '</div></div>'; }).join('') + '</div>';
     }
@@ -126,14 +131,14 @@
     }
     function finish() {
       over = true; var all = [me].concat(bots).sort(function (a, b) { return b.pos - a.pos; }), place = all.indexOf(me) + 1, win = place === 1;
-      if (win) { S.dragLv = Math.min(5, lv + 1); K().did('drag:win'); K().earn(10); } K().save();
+      if (win) { dragLv = Math.min(5, lv + 1); K().did('drag:win'); }
       main.innerHTML = '<div class="card"><h2>🏁 ' + (win ? '🏆 You won!' : ['', '', '🥈 2nd place', '🥉 3rd place', '4th place'][place]) + '</h2>' + track() +
-        '<p>' + right + ' right out of ' + (i) + ' questions.' + (win ? ' 🪙 +10 tokens! Next race: level ' + S.dragLv + ' (faster cars).' : ' Answer a few more right in a row to get the turbo!') + '</p>' +
-        '<div class="row"><a class="btn main" href="#/drag?' + Date.now() + '">🏎️ Race again</a><a class="btn" href="#/garage">🚗 My Garage</a><a class="btn" href="#/">🏠 Course</a></div></div>';
+        '<p>' + right + ' right out of ' + (i) + ' questions.' + (win ? ' Next race: level ' + dragLv + ' (faster cars).' : ' Answer a few more right in a row to get the turbo!') + '</p>' +
+        '<div class="row"><a class="btn main" href="#/drag?' + Date.now() + '">🏎️ Race again</a><a class="btn" href="#/">🏠 Course</a></div></div>';
     }
     main.innerHTML = '<div class="card"><h2>🏎️ Drag Strip</h2><p>Race 3 computer cars to the finish line. Every <b>right answer</b> drives you forward. Get <b>3 in a row</b> for a ⚡ turbo boost.</p><p><b>🔥 Nitro:</b> turn it on before you answer. Right = a big jump. Wrong = you stall.</p>' +
-      '<p class="small mute">Level ' + lv + '. Win a race and the next one is faster. You’re driving the ' + esc(BYID[me.id][1]) + ' (pick another in 🚗 My Garage).</p><div style="max-width:220px">' + carSvg(me.id) + '</div><div class="row"><button class="btn main" id="dsgo">🏁 Start the race</button><a class="btn" href="#/">🏠 Course</a></div></div>';
-    main.querySelector('#dsgo').onclick = draw;
+      '<p class="small mute">Level ' + lv + '. Win a race and the next one is faster.</p>' + carPicker() + '<div class="row" style="margin-top:10px"><button class="btn main" id="dsgo">🏁 Start the race</button><a class="btn" href="#/">🏠 Course</a></div></div>';
+    wirePicker(main); main.querySelector('#dsgo').onclick = function () { setup(); draw(); };
   }
 
   // ============================== 🎁 Mystery Cones ==============================
@@ -142,7 +147,8 @@
   function coneSvg() { return '<svg viewBox="0 0 100 120" style="width:100%"><polygon points="50,6 82,104 18,104" fill="#ff7a1a"/><polygon points="40,36 60,36 66,56 34,56" fill="#fff"/><polygon points="29,70 71,70 76,86 24,86" fill="#fff"/><rect x="8" y="102" width="84" height="12" rx="4" fill="#e05a00"/></svg>'; }
   function cones(main) {
     css(); var N = 10, qs = pickQs(N), i = 0, right = 0;
-    var me = { id: favCar(), name: 'You', s: 0, me: true }, pl = [me].concat(shuffle(CARS.filter(function (c) { return c[2] === 'c' && c[0] !== me.id; })).slice(0, 3).map(function (c) { return { id: c[0], name: c[1], s: 0 }; }));
+    var me, pl;
+    function setup() { me = { id: favCar(), name: 'You', s: 0, me: true }; pl = [me].concat(shuffle(CARS.filter(function (c) { return c[2] === 'c' && c[0] !== me.id; })).slice(0, 3).map(function (c) { return { id: c[0], name: c[1], s: 0 }; })); }
     function leader(p) { var o = pl.filter(function (x) { return x !== p; }).sort(function (a, b) { return b.s - a.s; })[0]; return o; }
     function apply(p, pr) { if (pr[2]) { pr[2](p); return pr[1]; } var L = leader(p); if (!L || L.s <= p.s) { p.s += 10; return 'Swap… you’re already ahead! +10'; } var t = p.s; p.s = L.s; L.s = t; return 'Swapped with ' + (L.me ? 'YOU' : L.name) + '!'; }
     function board() { return '<div class="board">' + pl.slice().sort(function (a, b) { return b.s - a.s; }).map(function (p) { return '<div' + (p.me ? ' class="me"' : '') + '><span style="width:64px">' + carSvg(p.id) + '</span><span>' + esc(p.me ? '⭐ You' : p.name) + '</span><b>' + p.s + '</b></div>'; }).join('') + '</div>'; }
@@ -167,39 +173,13 @@
     }
     function finish() {
       var all = pl.slice().sort(function (a, b) { return b.s - a.s; }), place = all.indexOf(me) + 1, win = place === 1;
-      if (win) { K().did('cones:win'); K().earn(10); }
-      main.innerHTML = '<div class="card"><h2>' + (win ? '🏆 You won!' : ['', '', '🥈 2nd place', '🥉 3rd place', '4th place'][place]) + '</h2>' + board() + '<p>' + right + ' of ' + N + ' right.' + (win ? ' 🪙 +10 tokens!' : ' More right answers = more cones!') + '</p>' +
-        '<div class="row"><a class="btn main" href="#/cones?' + Date.now() + '">🎁 Play again</a><a class="btn" href="#/garage">🚗 My Garage</a><a class="btn" href="#/">🏠 Course</a></div></div>';
+      if (win) K().did('cones:win');
+      main.innerHTML = '<div class="card"><h2>' + (win ? '🏆 You won!' : ['', '', '🥈 2nd place', '🥉 3rd place', '4th place'][place]) + '</h2>' + board() + '<p>' + right + ' of ' + N + ' right.' + (win ? '' : ' More right answers = more cones!') + '</p>' +
+        '<div class="row"><a class="btn main" href="#/cones?' + Date.now() + '">🎁 Play again</a><a class="btn" href="#/">🏠 Course</a></div></div>';
     }
-    main.innerHTML = '<div class="card"><h2>🎁 Mystery Cones</h2><p>10 questions against 3 computer drivers. Every <b>right answer</b> lets you lift one of 3 traffic cones. Under it could be:</p><ul><li><b>+10, +25 or +50</b> points</li><li><b>×2</b>: double your points</li><li><b>Lose half</b> 😬</li><li><b>Swap with the leader</b>: trade scores with whoever is ahead</li></ul><p class="small mute">The computer drivers lift cones too. Most points after 10 questions wins.</p><div class="row"><button class="btn main" id="mcgo">🎁 Start</button><a class="btn" href="#/">🏠 Course</a></div></div>';
-    main.querySelector('#mcgo').onclick = draw;
+    main.innerHTML = '<div class="card"><h2>🎁 Mystery Cones</h2><p>10 questions against 3 computer drivers. Every <b>right answer</b> lets you lift one of 3 traffic cones. Under it could be:</p><ul><li><b>+10, +25 or +50</b> points</li><li><b>×2</b>: double your points</li><li><b>Lose half</b> 😬</li><li><b>Swap with the leader</b>: trade scores with whoever is ahead</li></ul><p class="small mute">The computer drivers lift cones too. Most points after 10 questions wins.</p>' + carPicker() + '<div class="row" style="margin-top:10px"><button class="btn main" id="mcgo">🎁 Start</button><a class="btn" href="#/">🏠 Course</a></div></div>';
+    wirePicker(main); main.querySelector('#mcgo').onclick = function () { setup(); draw(); };
   }
 
-  // ============================== 🚗 My Garage ==============================
-  var BOX = 50, DUP = 15, ODDS = [[70, 'c'], [22, 'r'], [7, 'e'], [1, 'l']];
-  function garage(main) {
-    css(); var k = K(), S = k.S, have = Object.keys(S.cars).filter(function (id) { return BYID[id]; }).length;
-    main.innerHTML = '<div class="card"><div class="row"><h2 class="grow" style="margin:0">🚗 My Garage</h2><span style="font-size:22px;font-weight:900">🪙 ' + S.tok + '</span></div>' +
-      '<p class="small">Earn 🪙 tokens in every game: 1 for each right answer, +5 for a perfect game, +10 for winning 🏎️ Drag Strip or 🎁 Mystery Cones. A mystery key box costs ' + BOX + '.</p>' +
-      '<div class="row" style="margin-bottom:12px"><button class="btn main" id="gbx"' + (S.tok < BOX ? ' disabled' : '') + '>🎁 Open a mystery box (' + BOX + ' 🪙)</button><span class="small mute grow">' + (S.tok < BOX ? 'You need ' + (BOX - S.tok) + ' more tokens. Play a game!' : 'Common 70% · Rare 22% · Epic 7% · Legendary 1%') + '</span></div>' +
-      '<div id="gopen"></div><h3>Collection: ' + have + ' of ' + CARS.length + '</h3><div class="gar">' + CARS.map(function (c) { var got = S.cars[c[0]], r = RAR[c[2]];
-        return '<button class="slot' + (got && S.fav === c[0] ? ' fav' : '') + '" data-id="' + c[0] + '"' + (got ? '' : ' disabled') + ' style="border-color:' + (got ? r[1] : 'var(--line)') + '">' + carSvg(c[0], { locked: !got }) +
-          '<div><b>' + (got ? esc(c[1]) : '???') + '</b></div><div class="rar" style="color:' + r[1] + '">' + r[0] + (got > 1 ? ' · ×' + got : '') + '</div>' + (got && S.fav === c[0] ? '<div class="small">⭐ Driving this one</div>' : '') + '</button>'; }).join('') + '</div>' +
-      '<p class="small mute" style="margin-top:10px">Tap a car you own to drive it in Drag Strip and Mystery Cones. A car you already have turns into ' + DUP + ' tokens. Your garage stays on this device.</p><div class="row"><a class="btn" href="#/drag">🏎️ Drag Strip</a><a class="btn" href="#/cones">🎁 Mystery Cones</a><a class="btn" href="#/">🏠 Course</a></div></div>';
-    [].forEach.call(main.querySelectorAll('.slot[data-id]'), function (b) { b.onclick = function () { S.fav = b.getAttribute('data-id'); k.save(); garage(main); }; });
-    main.querySelector('#gbx').onclick = function () {
-      if (S.tok < BOX) return; S.tok -= BOX;
-      var rar = weighted(ODDS)[1], pool = CARS.filter(function (c) { return c[2] === rar; }), car = pool[Math.floor(Math.random() * pool.length)], dup = !!S.cars[car[0]];
-      S.cars[car[0]] = (S.cars[car[0]] || 0) + 1; if (dup) S.tok += DUP; if (!S.fav) S.fav = car[0]; k.save();
-      var r = RAR[car[2]], op = main.querySelector('#gopen'); this.disabled = true;
-      op.innerHTML = '<div class="box shake">🎁</div>'; op.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      setTimeout(function () {
-        op.innerHTML = '<div class="glow reveal" style="background:radial-gradient(circle,' + r[1] + '55,transparent 70%);text-align:center"><div class="rar" style="color:' + r[1] + ';font-size:16px">' + (car[2] === 'l' ? '🌟 ' : '') + r[0] + '!</div>' + carSvg(car[0]) +
-          '<h3 style="margin:6px 0">' + esc(car[1]) + '</h3><p class="small">' + (dup ? 'You already have this one: 🪙 +' + DUP + ' tokens back.' : '🆕 New car for your collection!') + '</p><button class="btn main" id="gok">OK</button></div>';
-        op.querySelector('#gok').onclick = function () { garage(main); };
-      }, 1000);
-    };
-  }
-
-  window.SOLO = { drag: drag, cones: cones, garage: garage, cars: CARS };
+  window.SOLO = { drag: drag, cones: cones, cars: CARS };
 })();
