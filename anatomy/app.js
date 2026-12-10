@@ -164,6 +164,8 @@
     }).join('') + '</div>';
   }
 
+  var LOOK = [['maximus', 'major', 'magnus', 'vastus', 'latissimus'], ['dorsi', 'posterior'], ['medialis', 'internal'], ['lateralis', 'external'], ['trapezius', 'rhomboid'], ['minimus', 'minor'], ['longus', 'longissimus'], ['brevis', 'minimus', 'minor']];
+  function look(a, b) { return LOOK.some(function (g) { return g.indexOf(a) >= 0 && g.indexOf(b) >= 0; }); }
   function makeItem(id) {
     var bits = id.split(':'), kind = bits[0];
     if (kind === 'clue') {
@@ -176,8 +178,8 @@
     }
     if (kind === 'mean') {
       var i = +bits[1], p2 = AN.parts[i];
-      var same = others(AN.parts, i, 3, function (x) { return x[1] === p2[1] && x[2] !== p2[2]; });
-      if (same.length < 3) same = same.concat(others(AN.parts, i, 3 - same.length, function (x, k) { return same.indexOf(k) < 0 && x[2] !== p2[2]; }));
+      var same = others(AN.parts, i, 3, function (x) { return x[1] === p2[1] && x[2] !== p2[2] && !look(x[0], p2[0]); });
+      if (same.length < 3) same = same.concat(others(AN.parts, i, 3 - same.length, function (x, k) { return same.indexOf(k) < 0 && x[2] !== p2[2] && !look(x[0], p2[0]); }));
       return { id: id, type: 'mc', q: 'What does <b>' + p2[0] + '</b> mean?', sub: 'It is a ' + CLUE[p2[1]].name.toLowerCase() + ' clue. Example: ' + p2[3],
         ch: [{ t: p2[2], ok: true, why: '<b>' + p2[0] + '</b> = ' + p2[2] + '.' + (p2[4] ? ' ' + p2[4] : '') }].concat(same.map(function (k) {
           var o = AN.parts[k]; return { t: o[2], why: '"' + o[2] + '" is what <b>' + o[0] + '</b> means, not ' + p2[0] + '.' };
@@ -215,8 +217,9 @@
     }
     if (kind === 'does') {
       var m3 = MUS[bits[1]];
-      var pool2 = AN.muscles.filter(function (x) { return x.id !== m3.id && x.does !== m3.does && !(m3.g && x.g === m3.g); });
-      var wr2 = shuffle(pool2).slice(0, 3);
+      var pool2 = AN.muscles.filter(function (x) { return x.id !== m3.id && x.does !== m3.does && !(m3.g && x.g === m3.g) && !(m3.id === 'sartorius' && x.g === 'ham') && !(m3.g === 'ham' && x.id === 'sartorius'); });
+      var seenD = {}; seenD[m3.does] = 1;
+      var wr2 = shuffle(pool2).filter(function (x) { if (seenD[x.does]) return false; seenD[x.does] = 1; return true; }).slice(0, 3);
       return { id: id, type: 'mc', q: 'What does the <b>' + m3.name + '</b> do?', pic: 'body-' + bodyView(m3.id), hl: m3.id,
         ch: [{ t: m3.does, ok: true, why: 'The ' + m3.name + ' (' + m3.where + ') ' + m3.does + '.' + (m3.anti ? ' Its antagonist is the ' + m3.anti + '.' : '') }].concat(wr2.map(function (o) {
           return { t: o.does, why: 'That is what the <b>' + o.name + '</b> does. The ' + m3.name + ' is on the ' + m3.where + '.' };
@@ -231,7 +234,7 @@
       var mo = MUS[bits[1]], which = bits[2], wname = which === 'o' ? 'origin' : 'insertion', right = mo[which];
       var pool3 = [];
       OIM.forEach(function (x) { ['o', 'i'].forEach(function (k2) { if (x[k2] !== right && !(x.id === mo.id)) pool3.push({ t: x[k2], who: x.name, k: k2 === 'o' ? 'origin' : 'insertion' }); }); });
-      var seenT = {}; pool3 = shuffle(pool3).filter(function (x) { if (seenT[x.t]) return false; seenT[x.t] = 1; return true; }).slice(0, 2);
+      var seenT = {}; seenT[mo[which === 'o' ? 'i' : 'o']] = 1; pool3 = shuffle(pool3).filter(function (x) { if (seenT[x.t]) return false; seenT[x.t] = 1; return true; }).slice(0, 2);
       var other = { t: mo[which === 'o' ? 'i' : 'o'], why: 'That is the ' + (which === 'o' ? 'insertion' : 'origin') + ' of the ' + mo.name + ', its other end. ' + (which === 'o' ? 'The origin is on the bone that stays still.' : 'The insertion is on the bone that moves.') };
       return { id: id, type: 'mc', q: 'What is the <b>' + wname + '</b> of the <b>' + mo.name + '</b>?', sub: mo.name + ': ' + mo.where,
         ch: [{ t: right, ok: true, why: 'The ' + mo.name + ' goes from the ' + mo.o + ' (origin) to the ' + mo.i + ' (insertion). It ' + mo.does + '.' }, other].concat(pool3.map(function (x) {
@@ -259,7 +262,7 @@
       var mo2 = [partner].concat(shuffle(AN.moves.map(function (x, k) { return k; }).filter(function (k) { return k !== mi && k !== partner; })).slice(0, 2));
       return { id: id, type: 'mc', q: 'What movement is this?', picTop: 'move-' + mi,
         ch: [{ t: mvx[0], ok: true, why: '<b>' + cap(mvx[0]) + '</b>: ' + mvx[1] + '.' }].concat(mo2.map(function (k) {
-          return { t: AN.moves[k][0], why: '<b>' + cap(AN.moves[k][0]) + '</b> is ' + AN.moves[k][1] + '.' + (k === partner ? ' It is the opposite of what you see.' : '') };
+          return { t: AN.moves[k][0], why: '<b>' + cap(AN.moves[k][0]) + '</b> is ' + AN.moves[k][1] + '.' + (k === partner && mi !== 6 && mi !== 7 ? ' It is the opposite of what you see.' : '') };
         })) };
     }
     if (kind === 'mvn') {
@@ -274,7 +277,8 @@
       var ma = MUS[bits[1]];
       var antiIds = AN.muscles.filter(function (x) { return ma.anti.indexOf(x.name) >= 0 || (ma.anti === 'hamstrings' && x.g === 'ham') || (ma.anti === 'quadriceps' && x.g === 'quad'); }).map(function (x) { return x.id; });
       var helpers = AN.muscles.filter(function (x) { return x.id !== ma.id && ma.g && x.g === ma.g; });
-      var rest = shuffle(AN.muscles.filter(function (x) { return x.id !== ma.id && antiIds.indexOf(x.id) < 0 && !(ma.g && x.g === ma.g) && !x.deep; }));
+      var antiG = antiIds.map(function (k) { return MUS[k].g; }).filter(Boolean);
+      var rest = shuffle(AN.muscles.filter(function (x) { return x.id !== ma.id && antiIds.indexOf(x.id) < 0 && !(ma.g && x.g === ma.g) && !(x.g && antiG.indexOf(x.g) >= 0) && !(ma.g === 'quad' && x.id === 'sartorius') && !(ma.id === 'delt' && x.id === 'pec') && !x.deep; }));
       var wrongs = shuffle(helpers).slice(0, 1).concat(rest).slice(0, 3);
       var opp = ma.anti.indexOf(' and ') > 0 ? 'Their' : 'Its';
       return { id: id, type: 'mc', q: 'Which works <b>against</b> (is the antagonist of) the <b>' + ma.name + '</b>?', sub: 'The ' + ma.name + ' ' + ma.does + '.',
