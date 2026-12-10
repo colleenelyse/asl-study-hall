@@ -293,7 +293,15 @@ CC.units.push({
     ['Where is the brake fluid reservoir usually?', 'On the master cylinder, near the firewall on the driver’s side', 'It sits on the master cylinder, right in front of the driver.',
       [['Next to the radiator', 'That’s coolant.'], ['Under the car', 'It’s under the hood.'], ['Under the driver’s seat', 'Brake fluid lives under the hood, on top of the master cylinder.']]],
     ['Which sticker would tell you the paint color code?', 'The door jamb sticker', 'The door sticker has paint, trim, axle and transmission codes.',
-      [['The emissions sticker', 'That’s engine/emissions info.'], ['The VIN', 'The VIN doesn’t hold color.'], ['The oil change sticker', 'That only shows the next oil change.']]]
+      [['The emissions sticker', 'That’s engine/emissions info.'], ['The VIN', 'The VIN doesn’t hold color.'], ['The oil change sticker', 'That only shows the next oil change.']]],
+    ['What engine facts are on the emissions (VECI) sticker?', 'The engine size and engine family', 'The VECI label under the hood lists the engine size, the engine family, and the emissions rules it meets.',
+      [['The tire size and tire pressure', 'Those are on the door jamb sticker.'], ['The paint code and build date', 'Those are on the door jamb sticker too.'], ['The oil change date and mileage', 'That goes on an oil change reminder sticker.']]],
+    ['Some emissions (VECI) stickers have a drawing. What does it show?', 'How the vacuum hoses are routed', 'It’s a vacuum diagram: a map of the engine’s vacuum hoses.',
+      [['Where to put the floor jack', 'Lift points are in the owner’s manual, not on the VECI sticker.'], ['How to jump-start the car', 'Jump-start steps are in the owner’s manual.'], ['Which way to rotate the tires', 'Rotation patterns aren’t on any sticker under the hood.']]],
+    ['An emissions sticker says ULEV. What does that mean?', 'Ultra-low emission vehicle', 'LEV = low emission, ULEV = ultra-low, SULEV = super ultra-low.',
+      [['Unleaded engine vehicle', 'Close guess, but the U is for ultra-low emissions.'], ['Used light engine vehicle', 'Not a real rating. ULEV is about emissions.'], ['Upper load engine value', 'Load is on the door sticker (GVWR). ULEV is an emissions rating.']]],
+    ['Which would you find on the emissions sticker, NOT on the door sticker?', 'The emissions rules the car meets', 'The VECI label under the hood shows the emissions rules. The door sticker shows tires, weight, paint, and build date.',
+      [['The correct tire pressure', 'That’s on the door jamb sticker.'], ['The GVWR (weight rating)', 'That’s on the door jamb sticker.'], ['The month and year it was built', 'That’s on the door jamb sticker.']]]
   ]
 });
 
@@ -372,7 +380,13 @@ CC.units.push({
     ['Sludge', 'Thick tar from old oil; clogs and kills engines.'],
     ['Oil path', 'Pan → pickup → pump → filter → passages → pan.'],
     ['Dipstick add-to-full', 'About 1 quart.'],
-    ['Severe driving', 'Short trips, idling, dust, towing: change oil sooner.']
+    ['Severe driving', 'Short trips, idling, dust, towing: change oil sooner.'],
+    ['Oil job 1: Lubricate', 'A thin film keeps metal parts from touching.'],
+    ['Oil job 2: Reduce friction', 'Less friction means less wear and less heat.'],
+    ['Oil job 3: Cool', 'Carries heat away from parts the coolant can’t reach.'],
+    ['Oil job 4: Clean', 'Carries dirt to the filter.'],
+    ['Oil job 5: Seal', 'Fills the gap between the piston rings and the cylinder.'],
+    ['Oil job 6: Protect', 'Guards against rust and corrosion inside the engine.']
   ],
   quiz: [
     ['What does viscosity mean?', 'Resistance to flow', 'Viscosity is how thick a liquid is, how hard it is for it to flow.',
@@ -414,7 +428,35 @@ CC.units.push({
     ['Where do you pour new oil in?', 'The oil fill cap on top of the engine', 'The fill cap is marked with an oil can and often the grade.',
       [['The dipstick tube', 'On most cars, use the fill cap.'], ['The radiator', 'That’s coolant!'], ['The drain plug hole', 'That’s at the bottom; it’s for draining.']]],
     ['Which oil should you use?', 'What the owner’s manual says', 'The maker picks the grade the engine was designed for.',
-      [['The thickest you can find', 'Too thick won’t flow on cold starts.'], ['Whatever is cheapest', 'Wrong grade can hurt the engine.'], ['Any oil without a donut', 'No donut = not certified.']]]
+      [['The thickest you can find', 'Too thick won’t flow on cold starts.'], ['Whatever is cheapest', 'Wrong grade can hurt the engine.'], ['Any oil without a donut', 'No donut = not certified.']]],
+    ['How does oil keep metal engine parts from touching?', 'It makes a thin film between them', 'That’s lubrication: a thin layer of oil keeps metal off metal.',
+      [['It cools them so they shrink apart', 'Oil does cool, but the film is what keeps parts apart.'], ['It carries dirt away from them', 'That’s the cleaning job, not what keeps parts apart.'], ['It fills the gaps with sludge', 'Sludge is bad: it clogs passages.']]],
+    ['Oil cools the engine too. Which parts does it cool?', 'Parts the coolant can’t reach', 'Oil carries heat away from moving parts inside the engine that the coolant can’t reach.',
+      [['Only the radiator', 'The radiator cools the coolant. Oil cools parts inside the engine.'], ['Only the oil filter', 'The filter cleans the oil. Oil cools many moving parts.'], ['None: only coolant cools', 'Oil does cool. It is one of its jobs.']]],
+    ['How does oil help keep the engine clean?', 'It carries dirt to the oil filter', 'Oil picks up dirt and carries it to the filter, which traps it.',
+      [['It burns the dirt away', 'Oil doesn’t burn dirt. It carries it to the filter.'], ['It pushes dirt out the tailpipe', 'Dirt in the oil is trapped by the filter, not sent to the exhaust.'], ['It melts dirt into the oil pan', 'Dirt is carried to the filter and trapped there.']]],
+    ['Oil helps seal the engine. Which gap does it seal?', 'Between the piston rings and cylinder', 'Oil fills the tiny gap between the rings and the cylinder wall.',
+      [['Between the oil pan and the ground', 'There’s no seal there. The pan just holds the oil.'], ['Between the radiator cap and radiator', 'The radiator cap has its own rubber seal.'], ['Between the tire and the rim', 'The tire’s bead seals that, not oil.']]],
+    ['Which additives keep dirt suspended so it drains out with the old oil?', 'Detergents and dispersants', 'They hold dirt in the oil so it comes out at the oil change instead of sticking inside.',
+      [['Viscosity index improvers', 'Those make oil multigrade.'], ['Anti-foam additives', 'Those stop bubbles.'], ['Rust and corrosion inhibitors', 'Those stop rust inside the engine.']]],
+    ['What does an anti-foam additive do?', 'Stops bubbles from forming in the oil', 'Spinning parts whip the oil. Anti-foam keeps it from turning into bubbles.',
+      [['Keeps dirt suspended in the oil', 'That’s detergents and dispersants.'], ['Makes the oil multigrade', 'That’s the viscosity index improver.'], ['Stops rust inside the engine', 'That’s rust and corrosion inhibitors.']]],
+    ['Which additive protects the inside of the engine from rust?', 'Rust and corrosion inhibitors', 'They guard metal parts inside the engine against rust and corrosion.',
+      [['Anti-foam additives', 'Those stop bubbles.'], ['Viscosity index improvers', 'Those make oil multigrade.'], ['Anti-wear additives', 'Those help stop parts from wearing. Rust is a different job.']]],
+    ['Oil gets dirty. What else happens to old oil that means you must change it?', 'Its additives wear out', 'Additives wear out, and oil gets dirty. That is why you change it.',
+      [['It turns into water', 'Oil doesn’t turn into water.'], ['It gets too thin to see', 'Oil is changed because additives wear out and dirt builds up.'], ['It makes the filter grow', 'Filters don’t grow. They fill with dirt.']]],
+    ['A bottle of “miracle” engine additive promises more power. What do your notes say?', 'These rarely help and can hurt', 'Bottled “snake oil” additives rarely help. Good oil already has the additives it needs.',
+      [['Add one at every oil change', 'Good oil already has its additives. Extra bottles rarely help.'], ['They work if the oil is synthetic', 'Synthetic or not, bottled miracle additives rarely help.'], ['One can replace an oil change', 'Nothing replaces an oil change.']]],
+    ['On the API donut, what goes in the TOP part?', 'The API service rating, like SP', 'Top = API rating. Center = SAE viscosity. Bottom = Resource Conserving.',
+      [['The SAE grade, like 5W-30', 'That’s in the center.'], ['The words “Resource Conserving”', 'That’s at the bottom, if the oil saves fuel.'], ['The bottle size in quarts', 'Size isn’t part of the donut.']]],
+    ['On the API donut, what goes in the CENTER?', 'The SAE viscosity grade, like 5W-30', 'The center of the donut shows how thick the oil is (its SAE grade).',
+      [['The API service rating, like SP', 'That’s on top.'], ['The change interval in miles', 'The donut doesn’t say how often to change the oil.'], ['The words “Resource Conserving”', 'That’s at the bottom.']]],
+    ['A bottle of oil has no donut on it. What does that tell you?', 'It isn’t certified, so don’t buy it', 'The donut shows the oil meets API standards. No donut = not certified.',
+      [['It’s a synthetic oil', 'Synthetic oils have the donut too.'], ['It’s for diesel engines only', 'Diesel oils can carry the donut too. No donut means not certified.'], ['It’s a thicker racing grade', 'Thickness is the SAE number, not the donut.']]],
+    ['In an API rating like SP, what does the second letter tell you?', 'The version of the standard', 'The second letter is the version. Later letters are newer.',
+      [['How thick the oil is', 'Thickness is the SAE number, like 5W-30.'], ['Whether it’s synthetic', 'API letters don’t say synthetic or not.'], ['Which brand made it', 'Brands aren’t shown in the API rating.']]],
+    ['Which API gasoline rating is newer: SN or SP?', 'SP, because P comes later', 'Later second letters are newer, and they usually work in older engines too.',
+      [['SN, because N comes first', 'Earlier letters are older versions.'], ['They are the same rating', 'The second letter is the version, so they differ.'], ['Neither; both are for diesel', 'S means spark: gasoline engines. C is diesel.']]]
   ]
 });
 

@@ -130,7 +130,21 @@ CC.units.push({
     ['Why are drum brakes usually on the rear?', 'The rear does only about 20% of the braking, and drums are cheap and easy to use as a parking brake', 'Their weaknesses (heat, wet) matter less in the back.',
       [['They stop better than discs', 'Discs stop better.'], ['They cool better', 'They cool worse.'], ['They work better wet', 'They work worse wet.']]],
     ['What does the brake booster do?', 'Uses engine vacuum to make the pedal easier to push', 'Power brakes = booster. (On a real car: most gas cars use engine vacuum. Some diesels, hybrids, and electric cars use a pump or an electric booster instead.)',
-      [['Stores brake fluid', 'That’s the master cylinder reservoir.'], ['Cools the rotors', 'Vents do that.'], ['Adjusts drum shoes', 'That’s the star adjuster.']]]
+      [['Stores brake fluid', 'That’s the master cylinder reservoir.'], ['Cools the rotors', 'Vents do that.'], ['Adjusts drum shoes', 'That’s the star adjuster.']]],
+    ['What are brake lines made of?', 'Rigid steel tubes along the body', 'Brake lines are rigid steel. The flexible parts are the rubber hoses at the wheels.',
+      [['Flexible rubber at each wheel', 'Those are brake hoses.'], ['Clear plastic tubing', 'Plastic can’t hold brake pressure.'], ['Steel cables in a sleeve', 'A cable runs the parking brake. Lines carry fluid.']]],
+    ['Where are the brake hoses on a car?', 'At each wheel', 'Brake hoses are the flexible rubber lines at the wheels. Rigid steel lines run along the body.',
+      [['Along the body, under the doors', 'That’s where the rigid steel lines run.'], ['Inside the master cylinder', 'The master cylinder has a reservoir, not hoses.'], ['Between the pedal and booster', 'The pedal pushes a rod, not a hose.']]],
+    ['Why is a flexible hose used at each wheel instead of a steel line?', 'So the wheel can move and steer', 'The wheels go up and down and turn. A rigid line can’t bend with them.',
+      [['Because hoses hold more pressure', 'Steel lines are the stronger part.'], ['Because rubber cools the fluid', 'Hoses don’t cool the fluid.'], ['Because it is cheaper than steel', 'The hose is there so the wheel can move.']]],
+    ['Which kind of caliper is common on regular, everyday cars?', 'Floating (sliding) caliper', 'Floating calipers are cheaper and common on regular cars. Fixed calipers are for performance cars.',
+      [['Fixed caliper', 'Fixed calipers are stronger and used on performance cars.'], ['Drum caliper', 'Drum brakes use a wheel cylinder, not a caliper.'], ['Master caliper', 'There’s no such part. The master cylinder is at the pedal.']]],
+    ['What lets a floating caliper move so it can squeeze both pads?', 'It slides on pins', 'The floating caliper slides on its pins and pulls the outer pad in.',
+      [['A second piston outside', 'That would be a fixed caliper.'], ['The rotor pushes it', 'The rotor stays put and just spins.'], ['A star adjuster turns it', 'Star adjusters are in drum brakes.']]],
+    ['In your class, a disc brake pad has 1/16 inch of lining left. What should you do?', 'Replace it: pads need at least 1/8 inch', 'For your class, disc pads must have at least 1/8 inch. 1/16 inch is too thin.',
+      [['Keep it: pads need only 1/16 inch', '1/16 inch is the minimum for drum shoes, not disc pads.'], ['Keep it until it starts to squeal', 'Squealing means it’s already too thin.'], ['Flip the pad over and reuse it', 'Pads only have lining on one side.']]],
+    ['In your class, a drum brake shoe has 3/32 inch of lining left. Is it OK?', 'Yes: shoes need at least 1/16 inch', 'For your class, shoes need at least 1/16 inch (2/32). 3/32 inch is a little more than that.',
+      [['No: shoes need at least 1/8 inch', '1/8 inch is the minimum for disc pads, not drum shoes.'], ['No: shoes need at least 1/4 inch', 'Your class minimum for shoes is 1/16 inch.'], ['Only if the car has ABS', 'ABS doesn’t change the shoe minimum: 1/16 inch.']]]
   ]
 });
 
@@ -316,7 +330,10 @@ CC.units.push({
     ['Pre-purchase inspection', 'A mechanic checks the car before you buy.'],
     ['Supply and demand', 'More buyers than cars → higher prices.'],
     ['Private seller', 'Often cheaper, knows the history; sold "as is."'],
-    ['Flood car signs', 'Musty smell, mud under carpet, odd rust.']
+    ['Flood car signs', 'Musty smell, mud under carpet, odd rust.'],
+    ['Getting ready to sell', 'Clean it, gather records, price it with a guide, take good photos, be honest.'],
+    ['Closing the sale', 'Meet in a safe public place, sign over the title, write a bill of sale.'],
+    ['Car stereotypes', 'Don’t buy on a brand’s reputation alone. Check the actual car.']
   ],
   quiz: [
     ['What does MSRP stand for?', 'Manufacturer’s Suggested Retail Price', 'It’s the sticker price the maker suggests.',
@@ -348,7 +365,17 @@ CC.units.push({
     ['Which adds to what you pay at the end?', 'Sales tax, title and registration fees', 'The price on the car isn’t the full cost.',
       [['The MSRP discount', 'Discounts lower it.'], ['A trade-in', 'A trade-in lowers what you pay.'], ['A rebate', 'Rebates lower it.']]],
     ['Which car usually keeps its value best?', 'A model known for reliability', 'Buyers pay more for cars that last.',
-      [['One with a salvage title', 'Worth much less.'], ['The rarest color', 'Color matters a little; reliability matters most.'], ['One with no records', 'Unknown history lowers value.']]]
+      [['One with a salvage title', 'Worth much less.'], ['The rarest color', 'Color matters a little; reliability matters most.'], ['One with no records', 'Unknown history lowers value.']]],
+    ['You sold your car. What do you write up for the buyer?', 'A bill of sale', 'A bill of sale is the written record of the sale. You also sign over the title.',
+      [['A pre-purchase inspection', 'The buyer may get one before buying. It isn’t a record of the sale.'], ['A vehicle history report', 'That’s a report on the VIN, not a record of your sale.'], ['A new door sticker', 'The door sticker comes from the maker and stays on the car.']]],
+    ['Where should you meet someone who wants to buy your car?', 'In a safe public place', 'Meet in a safe public place when you sell a car.',
+      [['At your home, after dark', 'A safe public place is better than your home.'], ['Wherever the buyer picks', 'Pick a safe public place yourself.'], ['In an empty parking lot', 'Empty means no one is around. Choose a safe public place.']]],
+    ['When you sell your car, what do you do with the title?', 'Sign it over to the buyer', 'Signing over the title moves ownership to the buyer. Then write a bill of sale.',
+      [['Keep it until next year', 'The title goes to the buyer when you sell.'], ['Throw it away; it’s not needed', 'The title proves who owns the car.'], ['Mail it back to the maker', 'The maker doesn’t take titles back.']]],
+    ['A friend says, “That brand is always terrible. Never buy one.” What should you do?', 'Check the actual car', 'Don’t buy on stereotypes. Look at this car’s history, inspection, and test drive.',
+      [['Skip every car of that brand', 'That’s buying on a stereotype. Check the actual car.'], ['Offer less because of the brand', 'Price comes from the actual car and the market, not a stereotype.'], ['Buy it only from a dealer', 'Where you buy doesn’t replace checking the car.']]],
+    ['A car is from a brand known for being great. What should you still do?', 'Check its history and get an inspection', 'Even a good brand can have a bad car. Check the actual car.',
+      [['Nothing: the brand name is enough', 'That’s buying on a stereotype.'], ['Pay the full MSRP for it', 'Aim for the fair purchase price, whatever the brand.'], ['Skip the test drive to save time', 'Always test-drive. Every car is different.']]]
   ]
 });
 
@@ -442,7 +469,15 @@ CC.units.push({
     ['What is a Tornador?', 'An air-powered interior cleaning gun', 'It whips cleaner and air into fabric.',
       [['A tire machine part', 'The tire machine has a mount head ("duck"); a Tornador is for interiors.'], ['A clay bar brand', 'Clay is for paint outside; a Tornador cleans inside.'], ['A buffer pad', 'Buffer pads polish paint; a Tornador blows cleaner into fabric.']]],
     ['Before washing an engine bay you should…', 'Let it cool and cover electrical parts', 'Cold water on hot parts can crack them; water in electrical parts causes problems.',
-      [['Pressure-wash it right away', 'High pressure forces water into electrical parts, and hot parts can crack.'], ['Drain the oil', 'Not needed for cleaning.'], ['Start the engine', 'It should be off and cool.']]]
+      [['Pressure-wash it right away', 'High pressure forces water into electrical parts, and hot parts can crack.'], ['Drain the oil', 'Not needed for cleaning.'], ['Start the engine', 'It should be off and cool.']]],
+    ['What do you do FIRST when you detail a car’s interior?', 'Remove the trash and floor mats', 'Trash and mats come out first. Then you work top to bottom.',
+      [['Clean the inside windows', 'Glass is last.'], ['Shampoo the carpet', 'Carpet comes later, after vacuuming.'], ['Wipe down the dashboard', 'Trash and mats come out before you clean surfaces.']]],
+    ['What do you clean LAST in the interior, and with what?', 'The glass, with microfiber', 'Glass goes last, with a microfiber towel.',
+      [['The headliner, with a Tornador', 'The headliner is near the start (top to bottom).'], ['The carpet, with a vacuum', 'Carpet comes before the glass.'], ['The dash, with degreaser', 'The dash comes early, and degreaser is for the engine bay.']]],
+    ['Before you clean the engine bay, which part should you cover with plastic?', 'The fuse box', 'Cover electrical parts like the alternator, fuse box, and air intake.',
+      [['The oil fill cap', 'Keep caps closed, but the parts to cover are the electrical ones.'], ['The radiator fins', 'The parts to cover are electrical: alternator, fuse box, air intake.'], ['The washer fluid tank', 'The parts to cover are electrical: alternator, fuse box, air intake.']]],
+    ['How should you rinse an engine bay after degreasing?', 'With low pressure, not a pressure washer', 'Rinse gently with low pressure. No pressure washer blasting.',
+      [['With a pressure washer, up close', 'Too strong. It can force water into electrical parts.'], ['With hot water while it runs', 'The engine should be cool and off.'], ['Don’t rinse; let it dry on', 'Rinse the degreaser off with low pressure.']]]
   ]
 });
 

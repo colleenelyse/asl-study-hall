@@ -26,13 +26,15 @@
     voice = vs.filter(function (v) { return /Samantha|Google US English|Aria|Jenny|Natural/i.test(v.name); })[0] || vs[0] || null;
   }
   if (window.speechSynthesis) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+  var NUMW = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty', 'twenty-one', 'twenty-two', 'twenty-three', 'twenty-four', 'twenty-five', 'twenty-six', 'twenty-seven', 'twenty-eight', 'twenty-nine', 'thirty', 'thirty-one'];
+  var DENW = { 2: ['half', 'halves'], 4: ['quarter', 'quarters'], 8: ['eighth', 'eighths'], 16: ['sixteenth', 'sixteenths'], 32: ['thirty-second', 'thirty-seconds'], 64: ['sixty-fourth', 'sixty-fourths'] };
+  function fracWords(a, b) { var d = DENW[b], n = NUMW[a]; if (!d || !n) return a + ' over ' + b; return n + ' ' + (a === 1 ? d[0] : d[1]); }
   function plain(html) {
     var d = document.createElement('div'); d.innerHTML = String(html).replace(/<br\s*\/?>/g, '. ').replace(/<\/(li|p|div|h\d)>/g, '. ');
     var t = d.textContent || '';
     t = t.replace(/\b(LT|P)?(\d{3})\/(\d{2})\s?R(\d{2})\b/g, function (m, p, w, a, r) { return (p ? p.split('').join(' ') + ' ' : '') + w + ' slash ' + a + ' R ' + r; })
       .replace(/\b(\d{1,2})W-(\d{2})\b/g, '$1 W $2')
-      .replace(/(\d)\/(\d{1,2})"/g, '$1 $2ths of an inch').replace(/1 8ths of an inch/g, 'one eighth inch').replace(/1 16ths of an inch/g, 'one sixteenth inch').replace(/2 32ths of an inch/g, 'two thirty-seconds of an inch')
-      .replace(/(\d)\/(\d{1,2}) inch/g, function (m, a, b) { var n = { '1/8': 'one eighth', '1/16': 'one sixteenth', '2/32': 'two thirty-seconds', '4/32': 'four thirty-seconds', '1/2': 'one half' }[a + '/' + b]; return (n || a + ' over ' + b) + ' inch'; })
+      .replace(/(\d{1,2})\/(\d{1,2})(?:"|\s?inch(?:es)?\b)/g, function (m, a, b) { return fracWords(+a, +b) + ' of an inch'; })
       .replace(/ft-lb/g, 'foot pounds').replace(/\b(VIN|SAE|API|ABS|PPE|PSI|psi|OBD|SDS|GVWR|MSRP|ATF|CO|EV|LED|TPMS|AWD|EPA|OSHA|DA)(s?)\b/g, function (m, a, pl) { return a.toUpperCase().split('').join(' ') + (pl ? 's' : ''); }).replace(/°F/g, ' degrees').replace(/→/g, ', then ').replace(/[✓✗🔊★•]/g, ' ').replace(/\bvs\.?/g, 'versus').replace(/\s+/g, ' ').trim();
     return t;
   }
@@ -58,6 +60,12 @@
     function lbl() { var r = store.rate || 0.95, n = RATES.filter(function (x) { return x[0] === r; })[0] || RATES[1]; b.innerHTML = '🔊 <span class="sl">Reading speed: </span><b>' + n[1] + '</b>'; b.setAttribute('aria-label', 'Reading speed: ' + n[1]); }
     b.onclick = function () { var r = store.rate || 0.95, k = 0; RATES.forEach(function (x, j) { if (x[0] === r) k = j; }); store.rate = RATES[(k + 1) % RATES.length][0]; save(); lbl(); say('This is how fast I will read.', b); };
     lbl(); hd.appendChild(b);
+    /* bigger text (2026-12-10): three sizes, kept on this device */
+    var t = document.createElement('button'); t.type = 'button'; t.className = 'speed tsize';
+    var SIZES = [[1, 'Normal'], [1.15, 'Big'], [1.3, 'Bigger']];
+    function tl() { var z = store.zoom || 1, n = SIZES.filter(function (x) { return x[0] === z; })[0] || SIZES[0]; t.innerHTML = '🔠 <span class="sl">Text: </span><b>' + n[1] + '</b>'; t.setAttribute('aria-label', 'Text size: ' + n[1]); document.documentElement.style.setProperty('--ccz', z); document.body.classList.toggle('ccbig', z > 1); }
+    t.onclick = function () { var z = store.zoom || 1, k = 0; SIZES.forEach(function (x, j) { if (x[0] === z) k = j; }); store.zoom = SIZES[(k + 1) % SIZES.length][0]; save(); tl(); };
+    tl(); hd.appendChild(t);
   }
 
   /* tap a word to see what it means (2026-12-10). Only in notes, answer explanations and simulator feedback,
