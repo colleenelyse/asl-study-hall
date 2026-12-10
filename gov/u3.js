@@ -89,7 +89,7 @@ GV.U[3] = {
     { h: '3.9 Amendments: Due Process and the Right to Privacy', b: [
       'The word "privacy" is <b>not in the Constitution</b>. The Court has found a right to privacy implied by several amendments and by the 14th Amendment’s due process clause.',
       '<b>Griswold v. Connecticut (1965)</b>, a non-required case: Connecticut banned the use of birth control, even by married couples. The Court struck it down, saying the 1st, 3rd, 4th, 5th, and 9th Amendments create "zones of privacy."',
-      '<b>Roe v. Wade (1973)</b>, required: the Court ruled that the right to privacy (through the 14th Amendment’s due process clause) included a woman’s right to choose an abortion, with limits that grew stronger later in pregnancy. <b>Roe was overturned in 2022 by Dobbs.</b>',
+      '<b>Roe v. Wade (1973)</b> (no longer a required case since fall 2026, but good background): the Court ruled that the right to privacy (through the 14th Amendment’s due process clause) included a woman’s right to choose an abortion, with limits that grew stronger later in pregnancy. <b>Roe was overturned in 2022 by Dobbs.</b>',
       '<b>Planned Parenthood v. Casey (1992)</b>, a non-required case, kept Roe’s core but allowed state rules that did not place an "undue burden" on the right.',
       '<b>Dobbs v. Jackson Women’s Health Organization (2022)</b>, a non-required case: the Court upheld a Mississippi law banning most abortions after 15 weeks and <b>overturned Roe and Casey</b>. The majority said the Constitution does not protect a right to abortion and the issue returns to the people and their <b>elected representatives</b>, mostly in the states.',
       'After Dobbs, state laws on abortion differ widely, from bans to broad protections. This is a clear example of <b>federalism</b> and of how a Court decision can shift policy-making to the states.',
@@ -127,7 +127,8 @@ GV.U[3] = {
       '<b>Majority-minority districts</b> are congressional districts drawn so a racial minority group is a majority of voters, aimed at electing representatives they prefer. <b>Shaw v. Reno (1993)</b>, required (Unit 2 also uses it), said a district drawn mainly by race must pass <b>strict scrutiny</b> under the equal protection clause.',
       'Policies that help one group can be challenged as unfair to another; courts must decide when government may consider race or sex at all.',
       'Debate over the Court’s role: some praise courts for protecting minorities when elected branches will not; others argue big social changes should come from elected officials so they reflect the people’s will.',
-      'King’s Letter adds another path: minorities can use <b>civil disobedience and public pressure</b> to force the majority to act.'
+      'King’s Letter adds another path: minorities can use <b>civil disobedience and public pressure</b> to force the majority to act.',
+      'The <b>Emancipation Proclamation</b> (1863) freed enslaved people in the states in rebellion against the United States. Lincoln issued it under his Article II commander-in-chief power as a war measure, and the <b>13th Amendment</b> (1865) then permanently abolished slavery, a shift toward civil rights for the formerly enslaved.'
     ] },
     { h: '3.13 Affirmative Action', b: [
       '<b>Affirmative action</b> means policies that consider race, sex, or ethnicity in hiring, contracting, or admissions to make up for past discrimination or to increase diversity.',
@@ -201,7 +202,7 @@ GV.U[3] = {
     ['USA PATRIOT Act (2001)', 'Expanded surveillance after 9/11; debated as security vs privacy and 4th Amendment rights.'],
     ['Right to privacy', 'Not written in the Constitution; found implied in several amendments. Griswold (1965) is the starting case.'],
     ['Griswold v. Connecticut (1965)', 'Non-required. Struck down a ban on birth control for married couples; "zones of privacy."'],
-    ['Roe v. Wade (1973)', 'Required. Privacy under 14th Amendment due process included a right to abortion. OVERTURNED by Dobbs (2022).'],
+    ['Roe v. Wade (1973)', 'No longer required (taken off the AP list). Privacy under 14th Amendment due process included a right to abortion. OVERTURNED by Dobbs (2022).'],
     ['Dobbs v. Jackson Women’s Health Organization (2022)', 'Non-required. Upheld Mississippi’s 15-week ban; overturned Roe and Casey; abortion policy returns to elected officials, mostly states.'],
     ['Equal protection clause', '14th Amendment: no state may "deny to any person within its jurisdiction the equal protection of the laws." Basis of Brown.'],
     ['13th, 14th, 15th Amendments', 'Reconstruction: end slavery (1865); citizenship, due process, equal protection (1868); no race test for voting (1870).'],
@@ -220,7 +221,8 @@ GV.U[3] = {
     ['Affirmative action', 'Policies that consider race or sex to widen opportunity. Bakke (1978): no quotas; SFFA (2023): race-conscious college admissions ended.'],
     ['Students for Fair Admissions v. Harvard (2023)', 'Non-required. Race-conscious admissions at Harvard and UNC violate equal protection.'],
     ['Obergefell v. Hodges (2015)', 'Non-required. Same-sex couples have a right to marry under the 14th Amendment.'],
-    ['Federalist No. 51 and minority rights', 'Madison: guard "one part of the society against the injustice of the other part"; ambition counteracts ambition.']
+    ['Federalist No. 51 and minority rights', 'Madison: guard "one part of the society against the injustice of the other part"; ambition counteracts ambition.'],
+    ['Emancipation Proclamation (1863)', 'Lincoln, as commander in chief, freed enslaved people in the states in rebellion; the 13th Amendment (1865) abolished slavery permanently and nationwide.']
   ],
 
   q: [

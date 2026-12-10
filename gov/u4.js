@@ -6,6 +6,7 @@ GV.U[4] = {
       '<b>Individualism</b>: each person is responsible for their own choices and success. It shows up in respect for private property, self-reliance, and the idea that people should be free to make their own way.',
       '<b>Equality of opportunity</b>: everyone should have the same chance to succeed, even if results differ. Free public schools and laws against job discrimination (the Civil Rights Act of 1964) reflect it. It is different from <b>equality of outcome</b> (everyone ending up with similar results), which Americans support much less.',
       '<b>Free enterprise</b>: a market economy where private people and businesses own property, compete, and make most economic choices. The U.S. is really a <b>mixed economy</b>: markets plus some government rules (antitrust laws, the federal minimum wage, food safety inspections).',
+      'Free enterprise traces back to Adam Smith’s <b>The Wealth of Nations</b> (1776): self-interest, competition, the division of labor, and an “invisible hand” that turns private gain into public benefit, with limited government regulation of the market. Today a strong emphasis on free markets is most often linked with conservatives and libertarians.',
       '<b>Rule of law</b>: everyone, including leaders, must follow the law, and laws are applied the same way to all. Example: in <i>United States v. Nixon</i> (1974, a non-required case) the Supreme Court ordered President Nixon to turn over his tapes.',
       '<b>Limited government</b>: government power is restricted to protect individual rights. The Constitution limits it through separation of powers, checks and balances, federalism, and the Bill of Rights. Federalist No. 51 explains why: "If men were angels, no government would be necessary."',
       'Alexis de Tocqueville’s <i>Democracy in America</i> (1835) described Americans as unusually individualistic, equal in social status, and eager to join voluntary groups. These ideas still shape how people describe American political culture.',
@@ -183,7 +184,8 @@ GV.U[4] = {
     ['Budget deficit vs national debt', 'Deficit = spending more than revenue in ONE year. Debt = the total owed from all past deficits.'],
     ['Entitlement program', 'A program that pays benefits to anyone who qualifies (Social Security, Medicare, Medicaid).'],
     ['Social policy', 'Government action on personal and social issues: education, marriage, abortion, crime, guns, drugs, immigration.'],
-    ['Dobbs v. Jackson Women’s Health Organization (2022)', 'A non-required case that overturned Roe v. Wade (1973) and returned abortion policy to the states.']
+    ['Dobbs v. Jackson Women’s Health Organization (2022)', 'A non-required case that overturned Roe v. Wade (1973) and returned abortion policy to the states.'],
+    ['The Wealth of Nations (1776)', 'Adam Smith: self-interest and competition, guided as if by an “invisible hand,” plus the division of labor, create wealth; the classic source of the core value of free enterprise.']
   ],
 
   q: [

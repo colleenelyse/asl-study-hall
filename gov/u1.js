@@ -10,7 +10,8 @@ GV.U[1] = {
       '<b>Republicanism</b>: people elect representatives to make laws for them, instead of voting on every law themselves.',
       'The <b>Declaration of Independence</b> (1776), written mostly by Thomas Jefferson, uses these ideas to justify breaking from Britain. It lists grievances against King George III, such as “imposing Taxes on us without our Consent.”',
       '<b>Montesquieu</b> (<i>The Spirit of the Laws</i>, 1748) argued for <b>separation of powers</b> into legislative, executive, and judicial branches. The Constitution follows his model.',
-      'The <b>Constitution</b> (1787) puts these ideals into practice: elections (popular sovereignty), separation of powers and checks (limited government), and a representative Congress (republicanism).'
+      'The <b>Constitution</b> (1787) puts these ideals into practice: elections (popular sovereignty), separation of powers and checks (limited government), and a representative Congress (republicanism).',
+      'The <b>Gettysburg Address</b> (1863), Abraham Lincoln’s Civil War speech, reaffirmed <b>equality</b> and <b>popular sovereignty</b> as foundations of democracy. It points back to the Declaration’s idea that “all men are created equal” and asks that government “of the people, by the people, for the people” survive.'
     ] },
     { h: '1.2 Types of Democracy', g: 'democracy-models', b: [
       'AP Gov uses three models of democracy. All three show up in the U.S. system, and they often compete.',
@@ -78,7 +79,8 @@ GV.U[1] = {
       '<b>Mandates</b> are rules states must follow. An <b>unfunded mandate</b> comes without money to pay for it; the Americans with Disabilities Act (1990) is a common example. Congress passed the Unfunded Mandates Reform Act in 1995 to limit them.',
       '<b>Conditions of aid</b>: Congress attaches strings to grants. The National Minimum Drinking Age Act (1984) cut some highway money from states that kept a drinking age below 21. The Court upheld this in South Dakota v. Dole (1987), a non-required case.',
       '<b>Dual federalism</b> (“layer cake”): national and state governments each stay in their own area. <b>Cooperative federalism</b> (“marble cake”): the levels work together on shared programs, growing since the New Deal (1930s).',
-      '<b>Devolution</b>: shifting power back to the states, as with the 1996 welfare reform and the Every Student Succeeds Act (2015), which gave states more control than No Child Left Behind (2002).'
+      '<b>Devolution</b>: shifting power back to the states, as with the 1996 welfare reform and the Every Student Succeeds Act (2015), which gave states more control than No Child Left Behind (2002).',
+      '<b>Federalist No. 39</b> (1788), by James Madison, calls the Constitution “neither a national nor a federal Constitution, but a composition of both.” Mixing national and state features limits the concentration of power in any one part of government and gives citizens <b>multiple access points</b> to take part.'
     ] },
     { h: '1.8 Constitutional Interpretations of Federalism', b: [
       'The Constitution’s wording on federalism is open to interpretation, so the national-state balance has shifted over time.',
@@ -172,7 +174,9 @@ GV.U[1] = {
     ['Dual vs cooperative federalism', 'Dual: separate layers (“layer cake”). Cooperative: levels share programs (“marble cake”), growing since the New Deal.'],
     ['Devolution', 'Returning power to the states. Example: 1996 welfare reform; the Every Student Succeeds Act (2015).'],
     ['Full faith and credit clause', 'Article IV: states must honor other states’ public acts, records, and court rulings (marriages, judgments).'],
-    ['Gridlock', 'Slow or stalled lawmaking, often caused by checks and balances and divided government.']
+    ['Gridlock', 'Slow or stalled lawmaking, often caused by checks and balances and divided government.'],
+    ['Gettysburg Address (1863)', 'Lincoln’s Civil War speech reaffirming equality (“all men are created equal”) and popular sovereignty (government “of the people, by the people, for the people”).'],
+    ['Federalist No. 39 (1788)', 'Madison: the Constitution is “a composition of both” national and federal features, which limits concentrated power and creates multiple access points.']
   ],
 
   q: [
