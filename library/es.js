@@ -182,6 +182,7 @@ var BF_ES = {
   "Same author": "Mismo autor",
   "🆕 New on the shelf": "🆕 Nuevo en el estante",
   "🔎 Bigger text": "🔎 Letra más grande",
+  " says: ": " dice: ",
   "Next in the series: ": "Sigue en la serie: ",
   ". Ask at the desk if the library has it.": ". Pregunta en el mostrador si la biblioteca lo tiene.",
   " is on the shelf here too.": " también está en el estante aquí.",

@@ -70,7 +70,7 @@ function draw(m){
         '<div><h2>Books students chose</h2>'+bars(s.picked,book,10)+'</div>'+
         '<div><h2>Kinds of story</h2>'+bars(s.genres,lab(BF_GENRES),8)+'</div>'+
         '<div><h2>Interests</h2>'+bars(s.interests,lab(BF_INTERESTS),8)+'</div>'+
-        '<div><h2>Looking for</h2>'+bars(s.kind,lab(K),6)+'<h2>Building</h2>'+bars(s.campus,function(k){return k+' Campus';},2)+'</div>'+
+        '<div><h2>Looking for</h2>'+bars(s.kind,lab(K),6)+'<h2>Building</h2>'+bars(s.campus,function(k){return k+' Campus';},2)+'<p style="margin:6px 0 0">🏷️ Scanned a shelf card: <b>'+(u.shelfcard||0)+'</b></p></div>'+
         '<div><h2>Class assignments used</h2>'+bars(s.assign,function(k){return ASG[k]||'(an assignment since removed)';},6)+'<h2>Thumbs from students (all time)</h2><p style="margin:0">'+thumbs+' thumbs on '+Object.keys(V).length+' books</p></div>'+
       '</div>'+
       '<p class="foot">Counts only. The Book Finder never saves names or anything a student types. A "student" here is one visit to the kiosk. Printed '+new Date().toLocaleDateString('en-US')+'.</p>';

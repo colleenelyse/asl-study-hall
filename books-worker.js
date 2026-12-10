@@ -38,7 +38,8 @@ const tags = (v, n) => (Array.isArray(v) ? v : []).map(x => str(x, 24).replace(/
 function cleanBook(b) {
   const out = { id: str(b.id, 80).toLowerCase().replace(/[^a-z0-9-]/g, ''), t: str(b.t, 200).trim(), a: str(b.a, 200).trim(), nf: !!b.nf, gn: !!b.gn, es: !!b.es,
     g: tags(b.g, 6), i: tags(b.i, 8), feel: ['light', 'emotional', 'intense'].includes(b.feel) ? b.feel : 'light', p: Math.max(0, Math.min(5000, parseInt(b.p, 10) || 0)), s: !!b.s,
-    call: str(b.call, 60).trim(), sum: str(b.sum, 1200), sumEs: str(b.sumEs, 1200), cn: str(b.cn, 200), cnEs: str(b.cnEs, 200), img: '', isbn: str(b.isbn, 20).replace(/[^0-9Xx]/g, ''), pick: !!b.pick, hide: !!b.hide,
+    call: str(b.call, 60).trim(), sum: str(b.sum, 1200), sumEs: str(b.sumEs, 1200), cn: str(b.cn, 200), cnEs: str(b.cnEs, 200), img: '', isbn: str(b.isbn, 20).replace(/[^0-9Xx]/g, ''), pick: !!b.pick, hide: !!b.hide, pickNote: str(b.pickNote, 220).trim(), pickBy: str(b.pickBy, 60).trim(),      // 💬 staff pick note: one sentence + who said it (typed by library staff)
+   
     lvl: ['easy', 'mid', 'hard'].includes(b.lvl) ? b.lvl : 'mid', teen: !!b.teen, pics: !!b.pics, buzz: !!b.buzz, screen: !!b.screen, hook: !!b.hook, chk: !!b.chk,
     added: /^\d{4}-\d{2}-\d{2}$/.test(b.added || '') ? b.added : '',      // 🆕 new arrival: the day it was marked new (new for settings.newDays days)
     ser: str(b.ser, 120).trim(), no: Math.max(0, Math.min(999, parseInt(b.no, 10) || 0)), next: str(b.next, 200).trim(),      // series name, number, the next book's title      // facts for the honest questions (reading level, about teens, pictures, everyone's talking about it, movie/show, hooks you fast)
@@ -74,7 +75,7 @@ async function addEvent(req, env) {
   bump(st.campus, str(e.campus, 30)); bump(st.kind, str(e.kind, 20).replace(/[^a-z]/g, ''));
   tags(e.genres, 6).forEach(g => bump(st.genres, g)); tags(e.interests, 25).forEach(i => bump(st.interests, i));
   bump(st.feel, str(e.feel, 12).replace(/[^a-z]/g, '')); bump(st.len, str(e.len, 12).replace(/[^a-z]/g, '')); bump(st.series, str(e.series, 12).replace(/[^a-z]/g, ''));
-  st.reader = st.reader || {}; st.wants = st.wants || {}; bump(st.reader, str(e.reader, 12).replace(/[^a-z]/g, '')); tags(e.wants, 10).forEach(w => bump(st.wants, w)); st.used = st.used || {}; if (e.es) bump(st.used, 'spanish'); if (e.big) bump(st.used, 'bigtext'); if (e.kind === 'loved') bump(st.used, 'loved');
+  st.reader = st.reader || {}; st.wants = st.wants || {}; bump(st.reader, str(e.reader, 12).replace(/[^a-z]/g, '')); tags(e.wants, 10).forEach(w => bump(st.wants, w)); st.used = st.used || {}; if (e.es) bump(st.used, 'spanish'); if (e.big) bump(st.used, 'bigtext'); if (e.kind === 'loved') bump(st.used, 'loved'); if (e.card) bump(st.used, 'shelfcard');
   st.assign = st.assign || {}; bump(st.assign, str(e.assign, 40).replace(/[^a-z0-9-]/g, ''));
   ids(e.shown).forEach(b => bump(st.shown, b)); ids(e.picked).forEach(b => bump(st.picked, b)); ids(e.wantedOut).forEach(b => bump(st.wanted, b));
   bump(st.days, new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(new Date()));

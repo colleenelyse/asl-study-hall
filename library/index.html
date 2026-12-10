@@ -132,6 +132,9 @@ h2{font-size:36px;margin:6px 0 4px;text-align:center}
 @media (max-width:860px){.find{grid-template-columns:auto 1fr}.qrbox{grid-column:1/-1;margin:0 auto}}
 @media (max-width:700px){
   body{font-size:17px}h2{font-size:28px}.card{grid-template-columns:1fr}.cover{width:100%;height:160px}.find{grid-template-columns:1fr}.spine{margin:0 auto}.camps{grid-template-columns:1fr}.welcome h2{font-size:36px}
+  /* phones (a shelf card's QR code, the phone page): small buttons in one row so they don't cover the books */
+  .bar{padding:16px 6px 8px;gap:6px}.bar .btn{padding:8px 12px;font-size:14px;border-width:2px;white-space:nowrap}
+  header{padding:10px 14px!important;gap:8px}header h1{font-size:22px!important}header .lang,header .camp{font-size:13px!important;padding:5px 10px!important;margin-left:0!important}
 }
 /* 🔎 Bigger text: larger and higher contrast for students who have trouble reading the screen (resets when the next student starts) */
 body.big main{zoom:1.22}
@@ -141,6 +144,7 @@ body.big{--ink:#000;--mute:#2b2420;--line:#8a7a68}
 body.big .hint,body.big .sum,body.big small,body.big .by{color:#111!important}
 body.big .tile,body.big .card,body.big .btn{border-width:3px}
 body.big .sum{font-size:19px;line-height:1.55}
+.pnote{background:#fff7df;border-left:5px solid var(--gold);border-radius:8px;padding:8px 12px;margin:8px 0;font-size:17px}
 </style>
 </head>
 <body>
@@ -248,7 +252,7 @@ function sendLog(){
 }
 function logSearch(list, outTop){
   LOG = LOG || {campus:S.campus, searches:0, shown:[], picked:[], wantedOut:[], noResult:0};
-  if(BIGPEND||document.body.classList.contains('big')) LOG.big=1; if(LANG==='es') LOG.es=1;
+  if(BIGPEND||document.body.classList.contains('big')) LOG.big=1; if(LANG==='es') LOG.es=1; if(S.card) LOG.card=1;
   LOG.searches++; LOG.campus=S.campus; LOG.kind=S.mode==='like'?'loved':S.kind; LOG.genres=S.genres.slice(); LOG.interests=S.interests.slice();
   LOG.feel=S.feel; LOG.len=S.len; LOG.series=S.series; LOG.reader=S.reader; LOG.wants=S.wants.slice(); LOG.assign=curAssign()?curAssign().id:'';
   if(!list.length) LOG.noResult++;
@@ -480,6 +484,7 @@ function drawResults(){
     page.map(function(r,k){
       var b=r.b, why=[], seen={};
       r.why.forEach(function(w){if(!seen[w]){seen[w]=1;why.push(w);}});
+      var note = b.pickNote ? '<p class="pnote">💬 '+(b.pickBy?'<b>'+esc(b.pickBy)+'</b>'+T(' says: '):'')+'“'+esc(b.pickNote)+'”</p>' : '';
       var sums = (b.es || LANG==='es') && b.sumEs ? '<p class="sum" lang="es">'+esc(b.sumEs)+'</p><p class="sum en">'+esc(b.sum)+'</p>' : '<p class="sum">'+esc(b.sum)+'</p>';
       return '<div class="card'+(b.pick?' staff':'')+'">'+cover(b)+'<div>'+
         '<button class="say" data-say="'+k+'" aria-label="Read it to me">🔊</button>'+
@@ -487,7 +492,7 @@ function drawResults(){
         '<h3>'+esc(b.t)+'</h3><p class="by">'+T('by ')+esc(b.a)+'</p>'+
         '<div class="chips">'+(isNew(b)?'<span class="loved">'+T('🆕 New on the shelf')+'</span>':'')+(curAssign()?'<span class="loved">'+T('✅ Counts for ')+''+esc(curAssign().name)+'</span>':'')+(DATA.loved[b.id]?'<span class="loved">'+T('💚 Students loved this')+'</span>':'')+(b.buzz&&why.join().indexOf('🔥')<0?'<span>'+T('🔥 Everyone\'s talking about it')+'</span>':'')+why.slice(0,4).map(function(w){return '<span>'+esc(T(w))+'</span>';}).join('')+
         (b.p?'<span class="len">'+T('about ')+''+b.p+''+T(' pages')+'</span>':'')+(b.s?'<span class="len">'+T('Book 1 of a series')+'</span>':'')+(b.es?'<span class="len">En español</span>':'')+'</div>'+
-        sums+(b.cn?'<div class="heads">'+T('⚠️ Heads-up: ')+esc(LANG==='es'&&b.cnEs?b.cnEs:b.cn)+'</div>':'')+whereLine(r)+
+        sums+note+(b.cn?'<div class="heads">'+T('⚠️ Heads-up: ')+esc(LANG==='es'&&b.cnEs?b.cnEs:b.cn)+'</div>':'')+whereLine(r)+
         '<div class="acts"><button class="btn go" data-pick="'+k+'">'+T('I want this one')+'</button></div></div></div>';
     }).join('')+'</div>';
 }
@@ -637,7 +642,10 @@ setInterval(function(){ if(S.step==='welcome') loadCatalog().then(function(){ if
 
 reset();
 app.innerHTML='<div class="loading"><span class="em">📖</span></div>';
-loadCatalog().then(function(){ S.campus=fixedCampus()||S.campus; buildWall(); draw(); });
+// A printed shelf card's QR code opens ?campus=north&like=<book id>: straight to books like it that are on the shelf right now (live, so never a checked-out book).
+loadCatalog().then(function(){ S.campus=fixedCampus()||S.campus; buildWall();
+  var lk=params.get('like'), lb=lk && S.campus ? DATA.books.filter(function(b){return b.id===lk;})[0] : null;
+  if(lb){ S.mode='like'; S.likeBook=lb; S.card=1; findBooks(); } else draw(); });
 </script>
 </body>
 </html>

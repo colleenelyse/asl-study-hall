@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Book Finder · Shelf cards</title>
+<link rel="icon" type="image/png" sizes="512x512" href="../img/logo-512.png">
+<style>
+/* Printable shelf cards, 8 to a letter page. Each card stands next to a book students know:
+   "Liked ___? Scan to see books like it that are on the shelf right now."
+   The QR code opens the kiosk's live "books like this" list (index.html?campus=..&like=id), so a printed card
+   never names a book that might be checked out. Opened from the librarian page › Settings. */
+@page{size:letter portrait;margin:.25in}
+*{box-sizing:border-box}
+body{margin:0;background:#e8e2d8;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#2b2420}
+.tools{max-width:1000px;margin:14px auto;background:#fffdf8;border-radius:16px;padding:16px 20px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.tools h1{margin:0 0 4px;font-size:24px;color:#2f6f62}
+.tools p{margin:4px 0 10px;color:#5d5148}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.row button,.row select,.row input{font:inherit;font-weight:700;padding:8px 14px;border-radius:10px;border:1.5px solid #d6c8b3;background:#fff}
+.row button.go{background:#2f6f62;color:#fff;border-color:#2f6f62;cursor:pointer}
+.row button.on{background:#eef5f2;border-color:#2f6f62}
+.pickgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;max-height:320px;overflow:auto;border:1.5px solid #e4d8c6;border-radius:12px;padding:8px;margin-top:6px}
+.pickgrid label{display:flex;gap:8px;align-items:flex-start;font-size:14px;padding:4px 6px;border-radius:8px;cursor:pointer}
+.pickgrid label:hover{background:#f7f1e6}
+.pickgrid small{color:#7a6d62;display:block}
+.sheet{width:8in;height:10.5in;margin:0 auto 20px;background:#fff;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,1fr);box-shadow:0 4px 18px rgba(0,0,0,.18);page-break-after:always;break-after:page}
+.c{border:1px dashed #b9ab98;padding:.18in .2in;display:grid;grid-template-columns:1fr 1.35in;grid-template-rows:auto 1fr auto;gap:0 .15in;overflow:hidden;position:relative}
+.c .top{grid-column:1/-1;display:flex;align-items:center;gap:6px;font-weight:800;color:#2f6f62;font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+.c .txt{display:flex;gap:.14in;align-items:center;min-width:0}
+.c .cov{width:.78in;height:1.17in;flex:none;border-radius:3px 6px 6px 3px;overflow:hidden;background:linear-gradient(160deg,#2f6f62,#c8553d);position:relative;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.c .cov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.c .cov span{position:absolute;inset:4px;color:#fff;font-size:8px;font-weight:800;line-height:1.1}
+.c h2{margin:0;font-size:19px;line-height:1.1;font-weight:900}
+.c h2 i{font-style:normal;color:#c8553d;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.c p{margin:.06in 0 0;font-size:11.5px;line-height:1.3;color:#3d332c}
+.c .qr{grid-row:2;grid-column:2;align-self:center;justify-self:center}
+.c .qr img,.c .qr canvas{width:1.3in!important;height:1.3in!important;display:block}
+.c .foot{grid-column:1/-1;display:flex;justify-content:space-between;font-size:10px;color:#7a6d62;margin-top:.04in}
+.c .foot b{color:#2b2420}
+.empty{text-align:center;color:#7a6d62;padding:30px}
+@media print{body{background:#fff}.tools{display:none}.sheet{box-shadow:none;margin:0}.c{border-color:#ccc}}
+</style>
+</head>
+<body>
+<div class="tools">
+  <h1>🏷️ Shelf cards</h1>
+  <p>Stand a card next to a book students already know. Scanning it shows books <b>like that one that are on the shelf right now</b>, so a card never points to a book that's checked out. 8 cards to a page: cut on the dashed lines. They fit 4×6 or 3.5×5 sign holders, or fold a strip of cardstock into a tent behind them.</p>
+  <div class="row"><b>Building:</b> <span id="camps"></span></div>
+  <div class="row"><b>Show:</b> <span id="kinds"></span> <input type="search" id="q" placeholder="Find a book" style="flex:1;min-width:180px"></div>
+  <div class="row"><button id="best">Pick the best 8 for me</button><button id="none">Clear</button><span id="count"></span><button class="go" onclick="print()" style="margin-left:auto">🖨️ Print</button></div>
+  <div class="pickgrid" id="pick"></div>
+  <p style="margin-top:10px"><small>Only books that have at least 3 similar books at this building are listed, so a scan has something to show. The list is checked live every time someone scans.</small></p>
+</div>
+<div id="out"></div>
+<script src="tags.js"></script>
+<script src="lib/qrcode.min.js"></script>
+<script>
+'use strict';
+var DATA={books:[],settings:{},loved:{}}, CAMP='', KIND='all', SEL=[];
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function campuses(){return (DATA.settings&&DATA.settings.campuses)||['North','South'];}
+function owns(b,c){ return !(b.own&&b.own.length) || b.own.indexOf(c)>-1; }
+function shelfType(b){ return b.es?'es':b.gn?'gn':b.nf?'nf':'fic'; }
+// Same matching as the kiosk's "Books like one I loved" (index.html similar()).
+function similar(b, base){
+  if(b.id===base.id || (b.a===base.a && b.t.split(' (')[0]===base.t.split(' (')[0])) return null;
+  if(!!b.es!==!!base.es) return null;
+  var sc=0;
+  (base.g||[]).forEach(function(g,k){ if((b.g||[]).indexOf(g)>-1) sc+= k===0?4:3; });
+  (base.i||[]).forEach(function(i){ if((b.i||[]).indexOf(i)>-1) sc+=2; });
+  if(b.feel===base.feel) sc+=1.5;
+  sc += shelfType(b)===shelfType(base) ? 2 : -2;
+  if(b.a===base.a) sc+=1.5;
+  return sc;
+}
+function matches(base){ return DATA.books.filter(function(b){ return owns(b,CAMP); }).map(function(b){ return similar(b,base); }).filter(function(s){ return s!=null && s>=6; }).length; }
+// How well known a book is: the ones students walk up to the shelf for.
+function fame(b){ return (b.buzz?3:0)+(b.screen?2:0)+(b.pick?1.5:0)+(DATA.loved[b.id]?2:0)+(b.teen?0.5:0)+(b.s?0.5:0); }
+function kindOK(b){ return KIND==='all' || shelfType(b)===KIND; }
+function link(b){ return location.origin+location.pathname.replace(/shelfcards(\.html)?$/,'')+'?campus='+encodeURIComponent(CAMP.toLowerCase())+'&like='+encodeURIComponent(b.id)+(b.es?'&lang=es':''); }
+function cands(){
+  var q=document.getElementById('q').value.trim().toLowerCase();
+  return DATA.books.filter(function(b){ return owns(b,CAMP) && kindOK(b) && (!q || (b.t+' '+b.a).toLowerCase().indexOf(q)>-1); })
+    .map(function(b){ return {b:b, n:matches(b)}; }).filter(function(x){ return x.n>=3; })
+    .sort(function(x,y){ return fame(y.b)-fame(x.b) || y.n-x.n || x.b.t.localeCompare(y.b.t); });
+}
+function drawTools(){
+  document.getElementById('camps').innerHTML=campuses().map(function(c){return '<button data-c="'+esc(c)+'"'+(c===CAMP?' class="on"':'')+'>'+esc(c)+' Campus</button>';}).join(' ');
+  document.getElementById('kinds').innerHTML=[['all','All'],['fic','Stories'],['nf','True stories'],['gn','Graphic novels'],['es','Spanish']].map(function(k){return '<button data-k="'+k[0]+'"'+(k[0]===KIND?' class="on"':'')+'>'+k[1]+'</button>';}).join(' ');
+  var cs=cands();
+  document.getElementById('pick').innerHTML=cs.length?cs.map(function(x){ var b=x.b; return '<label><input type="checkbox" data-id="'+esc(b.id)+'"'+(SEL.indexOf(b.id)>-1?' checked':'')+'><span>'+esc(b.t)+'<small>'+esc(b.a)+' · '+(x.n>=12?'lots of':x.n)+' similar books here'+(b.buzz?' · 🔥':'')+(b.screen?' · 🎬':'')+'</small></span></label>'; }).join(''):'<p class="empty">No books here yet.</p>';
+  document.getElementById('count').textContent=SEL.length+' card'+(SEL.length===1?'':'s')+' · '+Math.ceil(SEL.length/8)+' page'+(Math.ceil(SEL.length/8)===1?'':'s');
+  drawCards();
+}
+function card(b){
+  var es=!!b.es;
+  return '<div class="c"><div class="top">📚 '+(es?'Buscador de libros':'Book Finder')+'</div>'+
+    '<div class="txt"><div class="cov">'+(b.img?'<img src="'+esc(b.img)+'" alt="">':'<span>'+esc(b.t)+'</span>')+'</div><div>'+
+      '<h2>'+(es?'¿Te gustó <i>':'Liked <i>')+esc(b.t.replace(/\s*\(Volume 1\)$/,''))+'</i>?</h2>'+
+      '<p>'+(es?'Escanea para ver libros parecidos que están en el estante <b>ahora mismo</b>.':'Scan to see books like it that are on the shelf <b>right now</b>.')+'</p></div></div>'+
+    '<div class="qr" data-link="'+esc(link(b))+'"></div>'+
+    '<div class="foot"><span>'+(es?'O usa la pantalla de la biblioteca':'Or use the Book Finder screen')+'</span><span>'+(es?'Junto a':'Goes next to')+' <b>'+esc(b.call||'')+'</b></span></div></div>';
+}
+function drawCards(){
+  var bs=SEL.map(function(id){return DATA.books.filter(function(b){return b.id===id;})[0];}).filter(Boolean), out='';
+  for(var i=0;i<bs.length;i+=8){ var pg=bs.slice(i,i+8).map(card).join(''); for(var k=bs.slice(i,i+8).length;k<8;k++) pg+='<div class="c" style="border-color:transparent"></div>'; out+='<div class="sheet">'+pg+'</div>'; }
+  var o=document.getElementById('out'); o.innerHTML=out||'<p class="empty">Tick books above, or tap "Pick the best 8 for me".</p>';
+  [].forEach.call(o.querySelectorAll('.qr'),function(el){ try{ new QRCode(el,{text:el.dataset.link,width:240,height:240,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M}); }catch(e){} });
+}
+document.body.addEventListener('click',function(e){
+  var t=e.target.closest('button'); if(!t) return;
+  if(t.dataset.c){ CAMP=t.dataset.c; SEL=[]; drawTools(); }
+  else if(t.dataset.k){ KIND=t.dataset.k; drawTools(); }
+  else if(t.id==='best'){ // 8 more, taking turns: stories, graphic novels, stories, true stories, Spanish… so the cards are not all one shelf
+    var have={}, add=[], lists={fic:[],gn:[],nf:[],es:[]}; SEL.forEach(function(id){have[id]=1;});
+    cands().forEach(function(x){ if(!have[x.b.id]) lists[shelfType(x.b)].push(x.b.id); });
+    var order=['fic','gn','fic','nf','fic','es','gn','nf'], k=0, guard=0;
+    while(add.length<8 && guard<200){ var l=lists[order[k%order.length]]; if(l.length) add.push(l.shift()); k++; guard++; }
+    SEL=SEL.concat(add); drawTools(); }
+  else if(t.id==='none'){ SEL=[]; drawTools(); }
+});
+document.getElementById('pick').addEventListener('change',function(e){ var id=e.target.dataset.id; if(!id) return; if(e.target.checked){ if(SEL.indexOf(id)<0) SEL.push(id); } else SEL=SEL.filter(function(x){return x!==id;}); drawTools(); });
+document.getElementById('q').addEventListener('input',drawTools);
+fetch('api/catalog',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();}).catch(function(){return fetch('seed.json').then(function(r){return r.json();}).then(function(b){return {books:b,settings:{}};});})
+  .then(function(d){ DATA.books=(d.books||[]).filter(function(b){return !b.hide;}); DATA.settings=d.settings||{}; (d.loved||[]).forEach(function(id){DATA.loved[id]=1;});
+    var c=(new URLSearchParams(location.search).get('campus')||'').toLowerCase(); CAMP=campuses().filter(function(x){return x.toLowerCase()===c;})[0]||campuses()[0]; drawTools(); });
+</script>
+</body>
+</html>
