@@ -93,7 +93,7 @@ label.f{display:block;font-size:13px;font-weight:700;color:var(--mute);margin:10
 <script src="tags.js"></script>
 <script>
 'use strict';
-/* The librarian's page for asl.cool/books. Needs the library password (or Colleen's asl.cool password on this device).
+/* The librarian's page for asl.cool/library. Needs the library password (or Colleen's asl.cool password on this device).
    Everything is saved to asl.cool with "Save changes"; the kiosks pick it up within about 10 minutes. */
 var ME={}, DB=null, BASE='', DIRTY=false, TAB='books', FILTER='all', QUERY='', EDIT=null;
 var main=document.getElementById('main'), ed=document.getElementById('ed');
@@ -253,7 +253,7 @@ function drawStats(){
 // ---------------- settings ----------------
 function drawSettings(){
   var st=Object.assign({},BF_DEFAULT_SETTINGS,settings()), sec=Object.assign({},BF_DEFAULT_SETTINGS.sections,st.sections||{});
-  var base=/^https?:/.test(location.protocol)?location.origin+location.pathname.replace(/[^\/]*$/,''):'https:'+'/'+'/asl.cool/books/';
+  var base=/^https?:/.test(location.protocol)?location.origin+location.pathname.replace(/[^\/]*$/,''):'https:'+'/'+'/asl.cool/library/';
   var SECN={FIC:'Fiction (FIC)',GN:'Graphic novels (GN)',B:'Biographies (B)',SPA:'Spanish (SPA)',NUM:'Nonfiction (numbers)'};
   main.innerHTML='<div class="card"><h2>Kiosk links</h2><p class="lead">Open the right link on each kiosk. It skips "Which building?" and looks on that building\'s shelves first.</p>'+
     (st.campuses||['North','South']).map(function(c){var u=base+'?campus='+c.toLowerCase();return '<p><b>'+esc(c)+' Campus:</b> <a href="'+esc(u)+'" target="_blank">'+esc(u)+'</a></p>';}).join('')+'</div>'+

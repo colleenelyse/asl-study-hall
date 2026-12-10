@@ -133,8 +133,8 @@ h2{font-size:36px;margin:6px 0 4px;text-align:center}
 <script src="lib/qrcode.min.js"></script>
 <script>
 'use strict';
-/* Book Finder kiosk (2026-12-09). Data: asl.cool/books/api/catalog (the librarian page saves it); if that can't be reached, seed.json.
-   A kiosk can be told its building: asl.cool/books/?campus=north  (then the "Which building?" question is skipped).
+/* Book Finder kiosk (2026-12-09). Data: asl.cool/library/api/catalog (the librarian page saves it); if that can't be reached, seed.json.
+   A kiosk can be told its building: asl.cool/library/?campus=north  (then the "Which building?" question is skipped).
    RULE (the library's): a book that is checked out at every campus is NEVER suggested. checkShelves() asks at every search,
    so a returned book comes back by itself. Nothing about the student is saved or sent: only anonymous taps (what kinds, which books). */
 var CFG = { idleWarnSeconds: 10, minPicks: 3, maxPicks: 5 };
@@ -407,7 +407,7 @@ function drawFind(){
 }
 function cardLink(r){
   var b=r.b, go=r.here?S.campus:r.inAt[0];
-  var base = /^https?:/.test(location.protocol) ? location.origin + location.pathname.replace(/[^\/]*$/, '') : 'https:' + '/' + '/asl.cool/books/';
+  var base = /^https?:/.test(location.protocol) ? location.origin + location.pathname.replace(/[^\/]*$/, '') : 'https:' + '/' + '/asl.cool/library/';
   var q = new URLSearchParams({id:b.id||'', t:b.t, a:b.a, c:b.call, at:go||'', away:r.here?'':'1'});
   return base + 'card.html#' + q.toString();
 }

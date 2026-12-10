@@ -1,11 +1,11 @@
-/* 2026-12-09 Book Finder (asl.cool/books): the library kiosk's server part. Used by worker.js; never served (.assetsignore).
-   KV 'books:db'      = { v, updated, books:[...], settings:{...}, catalogLive:false }. Until the first save: books/seed.json.
+/* 2026-12-09 Book Finder (asl.cool/library): the library kiosk's server part. Used by worker.js; never served (.assetsignore).
+   KV 'books:db'      = { v, updated, books:[...], settings:{...}, catalogLive:false }. Until the first save: library/seed.json.
    KV 'books:pw'      = the LIBRARY password: { salt, hash } where hash = SHA-256 of PBKDF2(password, salt) made in the browser
                         (the password itself never reaches asl.cool). Colleen sets it on the librarian page (her own password cookie works there too).
    KV 'books:stats:YYYY-MM' = anonymous counts for the month: what students tapped, which books were shown and picked,
                         and which top matches were checked out ("wanted"). Never a name, never anything typed.
-   Routes: GET /books/api/catalog (public; hidden books left out)   POST /books/api/event (the kiosk's counts)
-           /books/api/admin/{me,login,logout,password,db,stats}    (library password or Colleen's cookie) */
+   Routes: GET /library/api/catalog (public; hidden books left out)   POST /library/api/event (the kiosk's counts)
+           /library/api/admin/{me,login,logout,password,db,stats}    (library password or Colleen's cookie) */
 
 const MAX_FAILS = 5, FAIL_WINDOW = 600, TZ = 'America/Chicago';
 const enc = new TextEncoder();
@@ -17,7 +17,7 @@ const month = d => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numer
 
 export async function booksDb(env, req) {
   try { const d = await env.LOCKS.get('books:db', 'json'); if (d) return d; } catch (e) {}
-  const r = await env.ASSETS.fetch(new Request(new URL('/books/seed.json', req.url)));
+  const r = await env.ASSETS.fetch(new Request(new URL('/library/seed.json', req.url)));
   return { v: 1, updated: '', seed: true, books: r.ok ? await r.json() : [], settings: {}, catalogLive: false };
 }
 
@@ -28,8 +28,8 @@ async function libOk(req, env) {
   const m = (req.headers.get('cookie') || '').match(/(?:^|;\s*)aslbk=(\d+)\.([0-9a-f]{64})/); if (!m || +m[1] < Date.now()) return false;
   const p = await pw(env); return !!(p && p.hash) && same(m[2], await sig(p.hash, m[1]));
 }
-async function cookieFor(env) { const p = await pw(env), exp = String(Date.now() + 30 * 864e5); return 'aslbk=' + exp + '.' + (await sig(p.hash, exp)) + '; Path=/books; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax'; }
-const clearCookie = 'aslbk=; Path=/books; Max-Age=0; HttpOnly; Secure; SameSite=Lax';
+async function cookieFor(env) { const p = await pw(env), exp = String(Date.now() + 30 * 864e5); return 'aslbk=' + exp + '.' + (await sig(p.hash, exp)) + '; Path=/library; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax'; }
+const clearCookie = 'aslbk=; Path=/library; Max-Age=0; HttpOnly; Secure; SameSite=Lax';
 
 // ---------- cleaning what the librarian page saves ----------
 const str = (v, n) => String(v == null ? '' : v).slice(0, n);
@@ -68,14 +68,14 @@ async function addEvent(req, env) {
 }
 
 export async function booksRoute(req, env, url, p, h) {
-  if (p === '/books/api/catalog') {
+  if (p === '/library/api/catalog') {
     const db = await booksDb(env, req);
     return json({ updated: db.updated, catalogLive: !!db.catalogLive, settings: db.settings || {}, books: (db.books || []).filter(b => !b.hide) }, 200, { 'cache-control': 'public, max-age=60' });
   }
-  if (p === '/books/api/event') return req.method === 'POST' ? addEvent(req, env) : json({ error: 'POST only' }, 405);
-  if (!p.startsWith('/books/api/admin/')) return null;
+  if (p === '/library/api/event') return req.method === 'POST' ? addEvent(req, env) : json({ error: 'POST only' }, 405);
+  if (!p.startsWith('/library/api/admin/')) return null;
 
-  const what = p.slice('/books/api/admin/'.length), colleen = h && h.qOk ? await h.qOk(req, env) : false, lib = await libOk(req, env), P = await pw(env);
+  const what = p.slice('/library/api/admin/'.length), colleen = h && h.qOk ? await h.qOk(req, env) : false, lib = await libOk(req, env), P = await pw(env);
   if (what === 'me') return json({ colleen, librarian: lib, pwSet: !!(P && P.hash), salt: P ? P.salt : '' });
   if (what === 'login') {
     if (req.method !== 'POST') return json({ error: 'POST only' }, 405);
