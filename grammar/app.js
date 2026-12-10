@@ -909,6 +909,10 @@
     ['day7', 'ac-streak', '7-day streak', 'Do your daily practice 7 days in a row.', function (S) { return (S.bestStreak || 0) >= 7; }],
     ['chal', 'nv-challenge', 'Challenge accepted', 'Finish a Challenge round.', function () { return best('challenge') !== undefined; }],
     ['chal90', 'nv-challenge', 'Mountain top', 'Score 90% or more on a Challenge round.', function () { return mastered('challenge'); }],
+    ['clean', 'nv-try-again', 'Clean slate', 'Fix every question on your Review my mistakes list (after it reached 10).', function (S) { return S.clean; }],
+    ['eagle', 'ed-proofread', 'Eagle eye', 'Score 100% on a Proofread it round.', function () { return best('proof') === 100; }],
+    ['builder', 'wr-paragraph-structure', 'Master builder', 'Score 100% on a Build a paragraph round.', function () { return best('build') === 100; }],
+    ['wordsmith', 'fg-metaphor', 'Wordsmith', 'Score 90% or more on the Figurative language quiz.', function () { return mastered('fig'); }],
     ['tools', 'nv-review', 'Toolbox explorer', 'Finish every Toolbox quiz.', function () { return QUIZZES.every(function (z) { return best(z[0]) !== undefined; }); }]
   ];
   function earned() { var S = stats(); return BADGES.filter(function (b) { try { return b[4](S); } catch (e) { return false; } }).map(function (b) { return b[0]; }); }
@@ -955,6 +959,7 @@
     S.rounds++; S.qs += total; S.right += right; if (total && right === total) S.perfect = true;
     if (opt.daily) { store.daily = store.daily || {}; if (store.daily[today()] === undefined || store.daily[today()] < Math.round(100 * right / total)) store.daily[today()] = Math.round(100 * right / total); }
     S.bestStreak = Math.max(S.bestStreak || 0, streak());
+    if ((S.bankMax || 0) >= 10 && !Object.keys(bank()).length) S.clean = true;
     save();
     return earned().filter(function (b) { return before.indexOf(b) < 0; });
   }
@@ -1090,6 +1095,18 @@
     return [x[1], f[1], (FIGWHY[x[1]] || f[2] + ' ' + f[4]), CONFUSE[x[0]].map(function (w) { return [FIGBY[w][1], 'Not ' + FIGBY[w][1].toLowerCase() + ': that ' + FIGBY[w][2].charAt(0).toLowerCase() + FIGBY[w][2].slice(1) + ' Hint: ' + f[4]]; })];
   }) };
   FIG.forEach(function (f) { FIGACT.cimg[f[1]] = 'fg-' + f[0]; });
+  (function () {      /* find it in a poem or story (2026-12-09) */
+    var POEM = ['The morning sun yawned over the hills.', 'The grass was a green carpet, soft and wet.', 'Outside my window, birds chirped and tweeted.', 'I waited at the bus stop for a hundred years.'];
+    var TRUCK = ['Grandpa’s old truck groaned as it climbed the hill.', 'Its engine roared like a lion when he hit the gas.', '“That truck is older than the dinosaurs,” my sister joked.', 'To Grandpa, the rusty truck stood for every adventure he’d ever had.'];
+    var PN = [['personification', 'a sun can’t really yawn; that’s a human action'], ['metaphor', 'it says the grass IS a carpet (no like or as)'], ['onomatopoeia', '“chirped” and “tweeted” sound like the noises birds make'], ['hyperbole', 'nobody waits a hundred years; it’s a huge exaggeration']];
+    var TN = [['personification', 'trucks can’t really groan like a tired person'], ['simile', 'it compares the engine to a lion using “like”'], ['hyperbole', 'no truck is older than the dinosaurs; it’s a huge exaggeration'], ['symbolism', 'the truck stands for a bigger idea: his adventures']];
+    function add(lines, notes, story) {
+      notes.forEach(function (n, k) {
+        FIGACT.items.push(['Which line uses ' + FIGBY[n[0]][1].toLowerCase() + '?', lines[k], 'Yes: ' + n[1] + '.', lines.map(function (l, j) { return j === k ? null : [l, 'That line uses ' + FIGBY[notes[j][0]][1].toLowerCase() + ': ' + notes[j][1] + '.']; }).filter(Boolean), story]);
+      });
+    }
+    add(POEM, PN, POEM.join(' ')); add(TRUCK, TN, TRUCK.join(' '));
+  })();
   var FIGSKILL = { id: 'fig', num: '', name: 'Figurative language', full: 'Figurative language', color: '#b57cf5', icon: '🎭' };
   function figPage() {
     var b = best('fig');
@@ -1107,7 +1124,7 @@
   function bankNote(Q, ok) {
     var k = bankKey(Q); if (!k) return;
     if (ok) { if (bank()[k]) { delete bank()[k]; save(); } }
-    else { bank()[k] = { t: Date.now(), l: qLabel(Q) }; save(); }
+    else { bank()[k] = { t: Date.now(), l: qLabel(Q) }; var S = stats(); S.bankMax = Math.max(S.bankMax || 0, Object.keys(bank()).length); save(); }
   }
   function bankQ(k) {
     var p = k.split('|'), s = skill(p[0]), a = s ? act(s, p[1]) : null;
@@ -1172,7 +1189,7 @@
       document.getElementById('bar').style.width = (100 * (mainNo() - 1) / total) + '%';
       fb.innerHTML = '';
       var tag = (Q.follow ? '<div class="qtag follow">🔁 Same idea, one more time</div> ' : '') + (opt.mixed ? '<div class="qtag" style="--uc:' + Q.skill.color + '">' + (Q.skill.num ? 'Skill ' + Q.skill.num + ' · ' : '') + esc(Q.act.title) + '</div>' : '');
-      var prompt = Q.act.prompt ? '<div class="prompt">' + esc(Q.act.prompt) + '</div>' : '';
+      var prompt = Q.act.prompt && !(Q.act.id === 'fig' && Q.item[4]) ? '<div class="prompt">' + esc(Q.act.prompt) + '</div>' : '';
       qbox.innerHTML = tag + prompt + '<div id="qin"></div>';
       var ctl = { first: !opt.noSecond, retry: function (hint) {
         ctl.first = false; stopTalk();
