@@ -216,6 +216,14 @@
       (GV.labOrder.length ? '<div class="sem">Hands-on labs</div><div class="card"><div class="quick">' + GV.labOrder.map(function (id) { var l = GV.labs[id]; return '<a class="qk" href="#lab/' + id + '">' + l.icon + ' ' + l.name + '</a>'; }).join('') + '</div></div>' : ''));
   }
 
+  function keyBox(u, m) {
+    var k = (GV.keys || {})[u]; if (!k) return '';
+    var cs = (GV.cases || []).filter(function (c) { return c.unit === u && NOTREQ.indexOf(c.id) < 0; }), ds = (GV.docs || []).filter(function (d) { return d.unit === u; });
+    var plain = k.map(function (x) { return x.replace(/<[^>]+>/g, ''); }).join(' ');
+    return '<div class="keybox" style="--uc:' + m.color + '"><div class="kbh"><h3>⭐ Key points: know these cold</h3>' + sayBtn(plain, 'Read them to me') + '</div><ol>' + k.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol>' +
+      (cs.length ? '<div class="kbrow"><b>⚖️ Required cases:</b> ' + cs.map(function (c) { return '<a class="chipbtn" href="#case/' + c.id + '">' + esc(c.name) + ' (' + c.year + ')</a>'; }).join('') + '</div>' : '') +
+      (ds.length ? '<div class="kbrow"><b>📜 Required documents:</b> ' + ds.map(function (d) { return '<a class="chipbtn" href="#doc/' + d.id + '">' + esc(d.name) + '</a>'; }).join('') + '</div>' : '') + '</div>';
+  }
   function unitPage(u) {
     var m = UNITS[u], d = U(u);
     if (!ready(u)) { page(['#', 'Home'], '<div class="card"><h2>' + m.emoji + ' Unit ' + u + ': ' + m.name + '</h2><p class="lead">This unit is still being written. Check back soon!</p></div>'); return; }
@@ -231,6 +239,7 @@
     function act(href, icon, name, p, best) { return '<a class="act" href="' + href + '"><span class="ai">' + icon + '</span><span><div class="an">' + name + '</div><div class="ap">' + p + '</div></span>' + (best != null ? '<span class="lt">Best ' + best + '%</span>' : '') + '</a>'; }
     page(['#', 'Home'],
       '<div class="ptitle"><h2><span class="unum" style="background:' + m.color + '">' + u + '</span> ' + m.name + '</h2><div class="lead">' + m.blurb + ' This unit is ' + m.w + ' of the AP exam.</div></div>' +
+      keyBox(u, m) +
       '<div class="ucols"><div><div class="card"><h3 class="ch">📖 Notes</h3>' + notes + '</div>' + (traps ? '<div class="card"><h3 class="ch">⚠️ Common traps</h3>' + traps + '</div>' : '') + '</div>' +
       '<div><div class="card"><h3 class="ch">✏️ Practice</h3>' +
       act('#quiz/' + u, '❓', 'Quick quiz', '10 questions from the whole unit', store.best['u' + u]) +
@@ -552,8 +561,8 @@
       }).join('');
     }).join('');
     page(['#ra', 'Rolling Assessments'], '<div class="card"><h2>' + a.icon + ' ' + a.name + '</h2><div class="lead">' + raWhen(a) + '</div>' + (a.note ? '<p class="small">' + a.note + '</p>' : '') +
-      '<div class="actions"><a class="btn primary" href="#ra/' + id + '/test">📝 Practice it like the test</a>' + (a.kind === 'cases' ? '<a class="btn primary" href="#ra/' + id + '/practice">🎯 Practice test (20 questions)</a>' : '') + '<a class="btn" href="#ra/' + id + '/drill">❓ Quick drill</a>' + (a.kind === 'cases' ? '<a class="btn" href="#cases">⚖️ More on each case</a>' : '') + '</div>' +
-      (a.kind === 'cases' ? '<div class="small" style="margin-top:10px">Quiz me on one case:</div><div class="chips">' + a.cases.map(function (r) { var b = store.best['rac-' + r]; return '<a class="chipbtn" href="#ra/' + id + '/c/' + r + '">' + esc(caseName(r).split(' v. ')[0].replace('New York Times Co.', 'NYT')) + (b != null ? ' · ' + b + '%' : '') + '</a>'; }).join('') + '</div>' : '') + '</div>' +
+      '<div class="actions"><a class="btn primary" href="#ra/' + id + '/test">📝 Practice it like the test</a>' + ((a.cases || (a.refs && GV.ra.qd)) ? '<a class="btn primary" href="#ra/' + id + '/practice">🎯 Practice test (20 questions)</a>' : '') + '<a class="btn" href="#ra/' + id + '/drill">❓ Quick drill</a>' + (a.kind === 'cases' ? '<a class="btn" href="#cases">⚖️ More on each case</a>' : '') + '</div>' +
+      ((a.cases || (a.refs && GV.ra.qd)) ? '<div class="small" style="margin-top:10px">Quiz me on one ' + (a.refs ? 'document' : 'case') + ':</div><div class="chips">' + (a.cases || a.refs).map(function (r) { var b = store.best['rac-' + r]; return '<a class="chipbtn" href="#ra/' + id + '/c/' + r + '">' + esc(a.refs ? refName(r).replace('Federalist No. ', 'Fed ').replace('Letter from a Birmingham Jail', 'Birmingham Jail') : caseName(r).split(' v. ')[0].replace('New York Times Co.', 'NYT')) + (b != null ? ' · ' + b + '%' : '') + '</a>'; }).join('') + '</div>' : '') + '</div>' +
       (a.kind === 'cases' ? body : '<div class="card"><h3 class="ch">📖 What to know</h3>' + (id === 'articles' ? '<p class="small">🧠 ' + GV.ra.articlesHook + '</p>' : '') + body + '</div>'));
   }
   /* quick multiple-choice drill built from the boxes */
@@ -581,16 +590,17 @@
     }
     return out;
   }
+  function refName(id) { var d = (GV.docs || []).filter(function (x) { return x.id === id; })[0]; return d ? d.name : caseName(id); }
   function raAuthored(a, ref) {
-    var out = [], refs = ref ? [ref] : (a.cases || []);
-    ((GV.ra && GV.ra[a.id === 'scotus1' ? 'q1' : 'q2']) || []).forEach(function (x) { if (refs.indexOf(x.ref) >= 0) out.push({ u: 3, lvl: x.k === 'apply' || x.k === 'compare' ? 2 : 1, q: x.q, tag: caseName(x.ref), ch: x.c.map(function (c, j) { return { t: c, ok: j === 0, why: x.w[j] }; }) }); });
+    var out = [], refs = ref ? [ref] : (a.cases || a.refs || []);
+    ((GV.ra && GV.ra[{ scotus1: 'q1', scotus2: 'q2', docs: 'qd' }[a.id]]) || []).forEach(function (x) { if (refs.indexOf(x.ref) >= 0) out.push({ u: 3, lvl: x.k === 'apply' || x.k === 'compare' ? 2 : 1, q: x.q, tag: refName(x.ref), ch: x.c.map(function (c, j) { return { t: c, ok: j === 0, why: x.w[j] }; }) }); });
     (GV.caseQ || []).forEach(function (x, i) { if (refs.indexOf(x.ref) >= 0) out.push(xItem(i)); });
     return out;
   }
   function raPractice(id, ref) {
-    var a = raById(id); if (!a || a.kind !== 'cases') return raHome();
-    var title = ref ? caseName(ref) : a.name.replace(/ \(\d cases\)/, '') + ': practice test';
-    function make() { var au = raAuthored(a, ref), gen = raDrillItems(a); if (ref) { var nm = caseName(ref); gen = gen.filter(function (g) { return g.ch[0].t === nm || g.q.indexOf(nm) >= 0; }); } return pickN(au, ref ? 10 : 16).concat(pickN(gen, ref ? 2 : 4)); }
+    var a = raById(id); if (!a || !(a.cases || a.refs)) return raHome();
+    var title = ref ? refName(ref) : a.name.replace(/ \(\d cases\)/, '') + ': practice test';
+    function make() { var au = raAuthored(a, ref), gen = raDrillItems(a); if (ref) { var nm = a.refs ? GV.ra.docs[a.refs.indexOf(ref)].name : caseName(ref); gen = gen.filter(function (g) { return g.ch[0].t === nm || g.q.indexOf(nm) >= 0; }); } return pickN(au, ref ? 10 : 16).concat(pickN(gen, ref ? 2 : 4)); }
     runQuiz({ title: title, key: ref ? 'rac-' + ref : 'rap-' + id, back: ['#ra/' + id, a.name], items: shuffle(make()), remake: function () { return shuffle(make()); } });
   }
   function raDrill(id) {

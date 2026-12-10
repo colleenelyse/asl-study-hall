@@ -247,6 +247,12 @@ svg.graph{cursor:zoom-in}a svg.graph,.choice svg.graph{cursor:pointer}
 .card.parch{background:linear-gradient(160deg,#2a2440,var(--card));border-color:#8a6a3a}
 .ucols{grid-template-columns:1fr!important}.ucols>div:last-child{order:-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;align-items:start}.ucols>div:last-child>.card{margin-bottom:0}
 .nbody ul{columns:1}.nbody{font-size:17px}
+.keybox{background:linear-gradient(150deg,color-mix(in srgb,var(--uc) 24%,var(--card)) 0,var(--card) 70%);border:2px solid var(--uc);border-radius:18px;padding:16px 20px;margin-bottom:16px;box-shadow:0 6px 24px rgba(0,0,0,.3)}
+.kbh{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.kbh h3{margin:0;font-size:22px;color:var(--uc)}
+.keybox ol{margin:12px 0 6px;padding-left:0;list-style:none;counter-reset:k;display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:10px}
+.keybox li{counter-increment:k;position:relative;background:#0f1126cc;border:1px solid var(--line);border-radius:12px;padding:10px 12px 10px 48px;font-size:16px;line-height:1.45}
+.keybox li:before{content:counter(k);position:absolute;left:10px;top:10px;width:28px;height:28px;border-radius:50%;background:var(--uc);color:#14102b;font-weight:900;display:grid;place-items:center}
+.keybox li b{color:#ffe49a}.kbrow{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 </style>
 </head>
 <body>
@@ -255,8 +261,10 @@ svg.graph{cursor:zoom-in}a svg.graph,.choice svg.graph{cursor:pointer}
 <footer>Practice only: your answers and scores stay on this device. Questions are our own, written to match the AP U.S. Government and Politics course outline.</footer>
 <script src="diagrams.js"></script>
 <script src="extras.js"></script>
+<script src="keys.js"></script>
 <script src="teacher.js"></script>
 <script src="ra-q2.js"></script>
+<script src="ra-qd.js"></script>
 <script src="u1.js"></script>
 <script src="u2.js"></script>
 <script src="u3.js"></script>
