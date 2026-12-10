@@ -20,6 +20,7 @@
       '.dr3 .tapnow{background:var(--warnbg);color:var(--warnink);border-radius:10px;padding:8px 12px;font-weight:700;margin:0 0 8px}' +
       '.dr3 .tc{cursor:pointer}.dr3 .ring{fill:none;stroke-width:5;display:none}.dr3 .tc.on .ring{display:block;stroke:#a685f2}.dr3 .tc.right .ring{display:block;stroke:#3ecf7a}.dr3 .tc.wrong .ring{display:block;stroke:#f2668b}.dr3 .tc.miss .ring{display:block;stroke:#f5c537;stroke-dasharray:8 6}' +
       '.dr3 .case{background:var(--card2);border:2px solid var(--line);border-left:8px solid var(--yellow);border-radius:12px;padding:14px 16px;font-size:1.1em;margin-bottom:6px}' +
+      '.dr3 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:8px}.dr3 .tile{background:var(--card2);border:2px solid var(--line);border-radius:12px;padding:10px;text-align:left;color:var(--ink);font:inherit;cursor:pointer}.dr3 .tile.on{border-color:var(--purple);background:rgba(166,133,242,.18)}.dr3 .tile.right{border-color:var(--green)}.dr3 .tile.wrong{border-color:#f2668b}.dr3 .tile.miss{border-style:dashed;border-color:var(--yellow)}' +
       '.dr3 .spot{fill:rgba(255,255,255,.12);stroke:#fff;stroke-width:2.5;stroke-dasharray:5 4}.dr3 .spot.right{fill:rgba(62,207,122,.45);stroke:#3ecf7a;stroke-dasharray:none}.dr3 .spot.wrong{fill:rgba(242,102,139,.45);stroke:#f2668b;stroke-dasharray:none}';
     document.head.appendChild(st);
   }
@@ -193,7 +194,7 @@
     ['wiper', 'Rain means you need your wipers. What else must be on?', ['Your headlights', 'Your hazard lights', 'Your high beams'], 'Illinois law: turn your headlights on whenever rain, snow or fog means you need your wipers.', ['equipment', 1]],
     ['muff', 'What does the law say about the muffler?', ['It is required, and changing the exhaust to make it louder is illegal', 'It is optional', 'Louder is fine on weekends'], 'A muffler is required. Changing the exhaust to make it louder is illegal.', ['equipment', 4]],
     ['bumper', 'Which vehicles must have front and rear bumpers?', ['Vehicles weighing 9,000 pounds or less', 'Only trucks', 'Only new cars'], 'Front and rear bumpers are required on vehicles weighing 9,000 pounds or less.', ['equipment', 4]]];
-  function carSide(mark) {
+  function carSide(mark, half) {
     var G = '<rect width="800" height="320" fill="#26304a"/><rect y="290" width="800" height="30" fill="#4a4e57"/>' +
       '<path d="M40,250 L40,170 Q44,140 90,134 L250,128 Q300,70 380,60 L500,60 Q540,62 600,130 L720,146 Q756,152 760,190 L760,250 Z" fill="#3d8bf2" stroke="#fff" stroke-width="3"/>' +
       '<path d="M268,128 Q310,80 380,72 L420,72 L420,128 Z" fill="#9fd0ff" opacity=".8"/><path d="M432,72 L498,72 Q530,76 578,128 L432,128 Z" fill="#9fd0ff" opacity=".8"/>' +
@@ -204,22 +205,23 @@
       '<rect x="96" y="272" width="70" height="12" rx="5" fill="#777"/><rect x="460" y="72" width="22" height="8" rx="2" fill="#333"/><line x1="540" y1="128" x2="582" y2="146" stroke="#222" stroke-width="5"/>' +
       '<path d="M660,186 l14,-8 v20 z" fill="#ddd"/>';
     Object.keys(PARTS).forEach(function (k) { var p = PARTS[k]; G += '<circle class="spot' + (mark && mark[k] ? ' ' + mark[k] : '') + '" data-p="' + k + '" cx="' + p[0] + '" cy="' + p[1] + '" r="17"/>'; });
-    return '<svg class="pic" id="carv" viewBox="0 0 800 320" xmlns="http://www.w3.org/2000/svg" style="cursor:pointer">' + G + '</svg>';
+    return '<svg class="pic" id="carv" viewBox="' + (half === 'rear' ? '0 30 420 290' : half === 'front' ? '380 30 420 290' : '0 0 800 320') + '" xmlns="http://www.w3.org/2000/svg" style="cursor:pointer">' + G + '</svg>';
   }
   function carCheck(main) {
     var deck = shuffle(CARQ).slice(0, 8), i = 0, right = 0;
     function round() {
       if (i >= deck.length) { if (right === deck.length) did('car:perfect'); return score(main, '🔧', right, deck.length, '🎉 Your car passes inspection!', '#/car', ['#/u/equipment/0', '📖 Equipment']); }
       var Q = deck[i], name = PARTS[Q[0]][2]; frame(main, '🔧 Car Check', i, deck.length);
-      main.querySelector('#dv').innerHTML = '<div class="tapnow">👆 Tap the ' + esc(name) + '.</div>' + carSide() + '<div id="dfb0"></div>';
+      var half = main.clientWidth < 560 ? (PARTS[Q[0]][0] < 400 ? 'rear' : 'front') : '';   // phones: zoom to one half so the spots are big enough to tap
+      main.querySelector('#dv').innerHTML = '<div class="tapnow">👆 Tap the ' + esc(name) + '.' + (half ? ' <span class="small">(the ' + (half === 'rear' ? 'back' : 'front') + ' of the car)</span>' : '') + '</div>' + carSide(null, half) + '<div id="dfb0"></div>';
       var svg = main.querySelector('#carv');
       svg.onclick = function (e) {
         if (svg.dataset.done) return;
         var p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; p = p.matrixTransform(svg.getScreenCTM().inverse());
-        var best = null, bd = 1e9; Object.keys(PARTS).forEach(function (k) { var d = Math.hypot(PARTS[k][0] - p.x, PARTS[k][1] - p.y); if (d < bd) { bd = d; best = k; } });
+        var best = null, bd = 1e9; Object.keys(PARTS).forEach(function (k) { if (half && (half === 'rear') !== (PARTS[k][0] < 400)) return; var d = Math.hypot(PARTS[k][0] - p.x, PARTS[k][1] - p.y); if (d < bd) { bd = d; best = k; } });
         if (bd > 60) return;
         svg.dataset.done = 1; var hit = best === Q[0], mark = {}; mark[Q[0]] = 'right'; if (!hit) mark[best] = 'wrong';
-        svg.outerHTML = carSide(mark);
+        svg.outerHTML = carSide(mark, half);
         main.querySelector('#dfb0').innerHTML = '<p>' + (hit ? '✅ That’s the ' + esc(name) + '.' : '❌ That’s the ' + esc(PARTS[best][2]) + '. The ' + esc(name) + (Q[0] === 'brakes' ? ' are' : ' is') + ' in green.') + '</p>';
         ask(main, { q: Q[1], choices: Q[2], rule: Q[3], ref: Q[4] }, function (ok, html) { var both = ok && hit; if (both) right++; fb(main, ok, html + (ok && !hit ? '<div class="small">This one counts once you can find the part, too.</div>' : '')); nextBtn(main, i + 1 >= deck.length, function () { i++; round(); }); });
       };
@@ -227,5 +229,40 @@
     round();
   }
 
-  window.DRILLS3 = { bus: function (m) { css(); bus(m); }, truck: function (m) { css(); truck(m); }, next: function (m) { css(); next(m); }, car: function (m) { css(); carCheck(m); } };
+
+  // ===================== 🚗 Buying a Car =====================
+  var OWN = ['owning-a-vehicle', 0];
+  var BUY = [
+    ['🤝', 'Your neighbor is selling her used car, and you buy it. She is not a car dealer.', { q: 'Who must get the paperwork to the Secretary of State, and how fast?', choices: ['You do, within 20 days', 'Your neighbor, within 1 year', 'Nobody: a handshake is enough'], rule: 'Buying from a private person (not a dealer)? The Secretary of State must get the paperwork within 20 days. A dealer would send it for you.', ref: OWN }],
+    ['📄', 'Your neighbor hands you a paper with the car’s number on it.', { q: 'Which paper proves who owns a car?', choices: ['The Certificate of Title', 'The registration ID card', 'The insurance card'], rule: 'The Certificate of Title proves you own the car. You need it to register.', ref: ['owning-a-vehicle', 1] }],
+    ['📬', 'Time to send everything in.', { tiles: [['An Application for Vehicle Transaction', 1], ['The Certificate of Title, signed, in the seller’s name', 1], ['Title and license plate fees', 1], ['Vehicle Use Tax (with a RUT-50 form)', 1], ['A photocopy of the seller’s driver’s license', 0], ['Your report card', 0], ['Your instruction permit', 0]], n: 4, rule: 'From a private seller, send: an Application for Vehicle Transaction, the signed Certificate of Title in the seller’s name, the title and plate fees, and the Vehicle Use Tax (to the Department of Revenue, with a RUT-50 form).', ref: OWN }],
+    ['🔧', 'Your neighbor is about to hand you the car.', { q: 'What happens to her license plates?', choices: ['She takes them off and keeps them: plates stay with the owner', 'They stay on the car for you', 'She throws them away'], rule: 'In Illinois, plates stay with the owner, not the car. If you sell your car, take the plates off and keep them.', ref: ['owning-a-vehicle', 2] }],
+    ['🪧', 'Your new plates aren’t here yet, so you get a Temporary Registration Permit.', { q: 'Where does it go, and how long is it good for?', choices: ['Where the rear plate goes; 90 days', 'On the dashboard; 1 year', 'In the glove box; 10 days'], rule: 'A Temporary Registration Permit goes where the rear plate goes and is good for 90 days.', ref: ['owning-a-vehicle', 2] }],
+    ['🛡️', 'Before you drive it, you need insurance.', { q: 'What does liability insurance pay for?', choices: ['Injuries or damage you cause to other people', 'Repairs to your own car only', 'Your gas'], rule: 'Every vehicle driven in Illinois must have liability insurance. It pays for injuries or damage you cause to other people in a crash.', ref: ['owning-a-vehicle', 3] }],
+    ['💵', 'The insurance company asks how much coverage you want.', { q: 'What is the least it can cover for injury or death of one person?', choices: ['$25,000', '$2,500', '$250'], rule: 'Minimums: $25,000 for injury or death of one person, $50,000 for more than one person, and $20,000 for damage to someone else’s property.', ref: ['owning-a-vehicle', 3] }],
+    ['📱', 'You’re driving, and you left the paper insurance card at home.', { q: 'Does the insurance card on your phone count as proof?', choices: ['Yes', 'No, only paper counts'], rule: 'Always carry proof of insurance. An insurance card on your phone counts.', ref: ['owning-a-vehicle', 3] }],
+    ['🗓️', 'A year goes by.', { q: 'How often do you pay to register a passenger car?', choices: ['Every year ($151 for a passenger car)', 'Once, when you buy it', 'Every 10 years'], rule: 'You pay registration fees every year. A passenger car costs $151 a year, and renewing more than one month late costs a $20 late fee.', ref: ['owning-a-vehicle', 1] }],
+    ['🏷️', 'Your renewal sticker comes in the mail.', { q: 'Where does it go?', choices: ['The upper right of the rear plate', 'The windshield', 'The front plate, anywhere'], rule: 'Put your renewal sticker on the upper right of the rear plate.', ref: ['owning-a-vehicle', 2] }]];
+  function buy(main) {
+    var i = 0, right = 0, n = BUY.length;
+    function round() {
+      if (i >= n) { if (right === n) did('buy:perfect'); return score(main, '🔑', right, n, '🎉 Your car is legal and on the road!', '#/buy', ['#/u/owning-a-vehicle/0', '📖 Buying a car']); }
+      var B = BUY[i], Q = B[2]; frame(main, '🔑 Buying a Car', i, n);
+      main.querySelector('#dv').innerHTML = '<div class="case"><span style="font-size:1.6em;margin-right:8px">' + B[0] + '</span>' + esc(B[1]) + '</div>';
+      var done = function (ok, html) { if (ok) right++; fb(main, ok, html); nextBtn(main, i + 1 >= n, function () { i++; round(); }); };
+      if (!Q.tiles) return ask(main, Q, done);
+      var tiles = shuffle(Q.tiles);
+      main.querySelector('#dq').innerHTML = '<div class="tapnow">👆 Tap every paper you send (there are ' + Q.n + '). Then tap Check.</div><div class="tiles">' + tiles.map(function (x, k) { return '<button class="tile" data-k="' + k + '">' + esc(x[0]) + '</button>'; }).join('') + '</div><div class="row" style="margin-top:8px"><span class="grow"></span><button class="btn main" id="tchk">Check</button></div><div id="dfb"></div>';
+      main.querySelectorAll('.tile').forEach(function (b) { b.onclick = function () { b.classList.toggle('on'); }; });
+      main.querySelector('#tchk').onclick = function () {
+        this.parentNode.remove(); var ok = true;
+        main.querySelectorAll('.tile').forEach(function (b) { var on = b.classList.contains('on'), g = tiles[+b.getAttribute('data-k')][1]; b.disabled = true; b.classList.remove('on');
+          if (on && g) b.classList.add('right'); else if (on && !g) { b.classList.add('wrong'); ok = false; } else if (!on && g) { b.classList.add('miss'); ok = false; } });
+        done(ok, '<b>' + (ok ? '✅ All 4, and nothing extra!' : '❌ Not quite. Green = right, red = not needed, dashed yellow = you missed it.') + '</b><div>' + esc(Q.rule) + '</div>' + lesson(Q.ref));
+      };
+    }
+    round();
+  }
+
+  window.DRILLS3 = { bus: function (m) { css(); bus(m); }, truck: function (m) { css(); truck(m); }, next: function (m) { css(); next(m); }, car: function (m) { css(); carCheck(m); }, buy: function (m) { css(); buy(m); } };
 })();
