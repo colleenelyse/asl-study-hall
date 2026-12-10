@@ -61,6 +61,7 @@ async function putDb(env, db) {
   if (!(await env.LOCKS.get(k))) { const old = await env.LOCKS.get('books:db'); if (old) await env.LOCKS.put(k, old, { expirationTtl: 35 * 86400 }); }
   await env.LOCKS.put('books:db', JSON.stringify(db));
 }
+const PEER_WHY = ['hooked', 'laugh', 'cry', 'twist', 'think', 'newreader', 'world'];      // tap-only reasons (tags.js BF_PEER_WHY); never typed
 function cleanAssign(a) {
   a = a || {}; const n = v => Math.max(0, Math.min(5000, parseInt(v, 10) || 0));
   return { id: str(a.id, 40).replace(/[^a-z0-9-]/g, '') || ('a' + Math.random().toString(36).slice(2, 8)), name: str(a.name, 80).trim(), note: str(a.note, 300).trim(),
@@ -92,6 +93,8 @@ function cleanSettings(s) {
   if (s.idleSeconds != null) out.idleSeconds = Math.max(30, Math.min(600, parseInt(s.idleSeconds, 10) || 75));
   if (Array.isArray(s.assignments)) out.assignments = s.assignments.slice(0, 40).map(cleanAssign).filter(a => a.name);      // class assignment rules (kiosk: "I have to read one for class")
   if (s.newDays != null) out.newDays = Math.max(7, Math.min(180, parseInt(s.newDays, 10) || 30));
+  if (s.peerMax != null) out.peerMax = Math.max(1, Math.min(60, parseInt(s.peerMax, 10) || 20));      // 🙌 how many books fit on the Peer Picks bookcase
+  if (s.peerWeeks != null) out.peerWeeks = Math.max(1, Math.min(26, parseInt(s.peerWeeks, 10) || 4));      // weeks before a pick is flagged to go back
   if (s.lovedMin != null) out.lovedMin = Math.max(1, Math.min(100, parseInt(s.lovedMin, 10) || 5));
   if (s.sections && typeof s.sections === 'object') { out.sections = {}; Object.keys(s.sections).slice(0, 20).forEach(k => { out.sections[str(k, 10).replace(/[^A-Z]/g, '')] = str(s.sections[k], 200); }); }
   return out;
@@ -160,7 +163,7 @@ export async function booksRoute(req, env, url, p, h) {
     const db = await booksDb(env, req), votes = (await env.LOCKS.get('books:votes', 'json')) || {};
     const st = db.settings || {}, maps = {};
     for (const c of (st.campuses || ['North', 'South'])) { const m = await env.LOCKS.get(mapKey(c), 'json'); if (m && m.img) maps[c] = { v: m.updated || '1', spots: m.spots || {} }; }
-    return json({ updated: db.updated, catalogLive: !!db.catalogLive, settings: st, maps, loved: lovedIds(votes, st.lovedMin || 5), books: (db.books || []).filter(b => !b.hide) }, 200, { 'cache-control': 'public, max-age=60' });
+    return json({ updated: db.updated, catalogLive: !!db.catalogLive, settings: st, maps, loved: lovedIds(votes, st.lovedMin || 5), peer: (await env.LOCKS.get('books:peer', 'json')) || {}, books: (db.books || []).filter(b => !b.hide) }, 200, { 'cache-control': 'public, max-age=60' });
   }
   if (p === '/library/api/vote') return req.method === 'POST' ? addVote(req, env) : json({ error: 'POST only' }, 405);
   if (p === '/library/api/map') {      // the picture itself (big, so it is not in the catalog answer)
@@ -213,6 +216,22 @@ export async function booksRoute(req, env, url, p, h) {
     if (req.method === 'GET') return json({ missing: Object.keys(list).map(k => Object.assign({ key: k }, list[k])).sort((a, b) => a.last < b.last ? 1 : -1) });
     let e = {}; try { e = JSON.parse((await req.text()).slice(0, 300)); } catch (x) { return json({ error: 'That request was not readable.' }, 400); }
     delete list[str(e.key, 120)]; await env.LOCKS.put('books:missing', JSON.stringify(list)); return json({ ok: true });
+  }
+  if (what === 'peer') {      // 🙌 Peer Picks (the bookcase under the kiosk). GET: { North:[{id, why, at}], ... }
+    // POST {campus, id, why, act:'add'|'remove'}: a librarian adds a returned book a student loved, or takes one off. Instant (no Save changes).
+    const all = (await env.LOCKS.get('books:peer', 'json')) || {};
+    if (req.method === 'GET') return json({ peer: all });
+    let e = {}; try { e = JSON.parse((await req.text()).slice(0, 500)); } catch (x) { return json({ error: 'That request was not readable.' }, 400); }
+    const db = await booksDb(env, req), st = db.settings || {}, campus = str(e.campus, 30).trim(), id = str(e.id, 80).replace(/[^a-z0-9-]/g, '');
+    if (!(st.campuses || ['North', 'South']).includes(campus)) return json({ error: 'Which building?' }, 400);
+    const list = (all[campus] || []).filter(x => x.id !== id);
+    if (e.act === 'add') {
+      if (!(db.books || []).some(b => b.id === id)) return json({ error: 'That book is not on the list.' }, 400);
+      if (list.length >= (st.peerMax || 20)) return json({ error: 'The Peer Picks shelf is full (' + (st.peerMax || 20) + ' books). Take one off first.', full: true }, 409);
+      list.push({ id, why: PEER_WHY.includes(e.why) ? e.why : '', at: new Date().toISOString() });
+    } else if (e.act !== 'remove') return json({ error: 'add or remove' }, 400);
+    all[campus] = list; await env.LOCKS.put('books:peer', JSON.stringify(all));
+    return json({ ok: true, peer: all });
   }
   if (what === 'backups') {      // GET: the saved days · POST {day, base}: put that day's copy back (today's state is backed up first)
     if (req.method === 'GET') {

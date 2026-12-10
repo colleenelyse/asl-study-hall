@@ -104,7 +104,7 @@ table.imp td,table.imp th{border-bottom:1px solid var(--line);padding:5px 6px;te
 <body>
 <header>
   <h1>📚 Book Finder · Librarian</h1>
-  <nav id="nav" hidden><button data-tab="books" class="on">Books</button><button data-tab="stats">What students tap</button><button data-tab="check">Quick check</button><button data-tab="assign">Assignments</button><button data-tab="import">Import</button><button data-tab="maps">Shelf maps</button><button data-tab="settings">Settings</button></nav>
+  <nav id="nav" hidden><button data-tab="books" class="on">Books</button><button data-tab="stats">What students tap</button><button data-tab="check">Quick check</button><button data-tab="peer">🙌 Peer Picks</button><button data-tab="assign">Assignments</button><button data-tab="import">Import</button><button data-tab="maps">Shelf maps</button><button data-tab="settings">Settings</button></nav>
   <div class="right" id="hdrRight" hidden><span id="saveState"></span><button class="b gold" id="saveBtn" disabled>Save changes</button><button class="b" id="outBtn">Sign out</button></div>
 </header>
 <main id="main"><p>Loading…</p></main>
@@ -179,8 +179,8 @@ document.getElementById('saveBtn').onclick=function(){
 document.getElementById('nav').onclick=function(e){var t=e.target.closest('[data-tab]');if(!t)return;TAB=t.dataset.tab;[].forEach.call(this.children,function(b){b.classList.toggle('on',b===t);});closeEd();draw();};
 
 var MISSCHK=0;
-function draw(){ if(!MISSCHK){ MISSCHK=1; api('missing').then(function(d){ missBadge((d.missing||[]).length); }).catch(function(){}); }
-  if(TAB==='books') drawBooks(); else if(TAB==='stats') drawStats(); else if(TAB==='import') drawImport(); else if(TAB==='check') drawCheck(); else if(TAB==='assign') drawAssign(); else if(TAB==='maps') drawMaps(); else drawSettings(); }
+function draw(){ main.onclick=null; if(!MISSCHK){ MISSCHK=1; api('missing').then(function(d){ missBadge((d.missing||[]).length); }).catch(function(){}); }
+  if(TAB==='books') drawBooks(); else if(TAB==='stats') drawStats(); else if(TAB==='import') drawImport(); else if(TAB==='check') drawCheck(); else if(TAB==='assign') drawAssign(); else if(TAB==='peer') drawPeer(); else if(TAB==='maps') drawMaps(); else drawSettings(); }
 
 // ---------------- books ----------------
 var FILTERS=[['all','All'],['pick','⭐ Staff picks'],['hide','Hidden'],['nocover','No cover'],['es','Spanish'],['gn','Graphic'],['nf','Nonfiction'],['cn','Has content notes'],['easy','🧩 Easy to read'],['buzz','🔥 Talked about'],['new','🆕 New']];
@@ -333,6 +333,43 @@ function drawMissing(box){
   }).catch(function(){ box.innerHTML=''; });
 }
 function missBadge(n){ var b=document.querySelector('#nav [data-tab="stats"]'); if(b) b.textContent='What students tap'+(n?' (📭 '+n+')':''); }
+
+// ---------------- 🙌 Peer Picks: the bookcase under the kiosk ----------------
+// At the desk: a student returns a book they loved (or the librarian asks). Check it in as usual, then add it here and put it on
+// the Peer Picks shelf. Saved right away (no Save changes). The kiosk shows only picks that are checked in.
+var PEER={camp:'', q:'', pick:null, list:null};
+function drawPeer(){
+  var cs=settings().campuses||['North','South']; if(!PEER.camp) PEER.camp=cs[0];
+  if(!PEER.list){ main.innerHTML='<div class="card"><p>Loading…</p></div>'; api('peer').then(function(d){ PEER.list=d.peer||{}; drawPeer(); }).catch(function(e){ main.innerHTML='<div class="card">'+esc(e.message)+'</div>'; }); return; }
+  var max=settings().peerMax||20, weeks=settings().peerWeeks||4, L=(PEER.list[PEER.camp]||[]).slice().sort(function(a,b){return a.at<b.at?-1:1;});
+  var why=function(id){ var w=BF_PEER_WHY.filter(function(x){return x.id===id;})[0]; return w?w.em+' '+w.label:''; };
+  var old=function(p){ return (Date.now()-Date.parse(p.at))/864e5 >= weeks*7; };
+  var q=PEER.q.trim().toLowerCase(), found=q.length<2?[]:DB.books.filter(function(b){ return !b.hide && (b.t+' '+b.a+' '+(b.call||'')).toLowerCase().indexOf(q)>-1; }).slice(0,8);
+  main.innerHTML='<div class="card"><h2>🙌 Peer Picks · '+esc(PEER.camp)+' Campus</h2>'+
+    '<div class="tools">'+cs.map(function(c){return '<button class="b'+(c===PEER.camp?' go':'')+'" data-pc="'+esc(c)+'">'+esc(c)+'</button>';}).join(' ')+'</div>'+
+    '<p class="lead">When a student returns a book they loved, check it in as usual, then add it here and put it on the Peer Picks shelf by the kiosk. Students see it on the kiosk under <b>🙌 Your peers recommend</b>. It saves right away. <b>'+L.length+' of '+max+'</b> spots used.</p>'+
+    '<label class="f">Add a returned book (type part of the title, author, or call number)</label><input type="search" id="pq" value="'+esc(PEER.q)+'" placeholder="Hunger Games">'+
+    (found.length?'<div class="list" style="margin-top:8px">'+found.map(function(b){ var on=L.some(function(p){return p.id===b.id;});
+      return '<div class="qc" style="grid-template-columns:44px 1fr auto">'+thumb(b)+'<div><b>'+esc(b.t)+'</b><small> '+esc(b.a)+' · '+esc(b.call||'')+'</small></div><div class="ctl">'+(on?'<small>Already on the shelf</small>':'<button class="on" data-padd="'+esc(b.id)+'">'+(PEER.pick===b.id?'✓ Picked: choose a reason below':'＋ Add')+'</button>')+'</div></div>'; }).join('')+'</div>':(q.length>=2?'<p class="lead">No book matches that.</p>':''))+
+    (PEER.pick?'<div class="pnote" style="margin-top:10px"><b>Why did they love it?</b> <small class="lead">(optional: ask, or skip)</small><div class="chips" style="margin-top:6px">'+BF_PEER_WHY.map(function(w){return '<button type="button" data-pwhy="'+w.id+'">'+w.em+' '+esc(w.label)+'</button>';}).join('')+'<button type="button" data-pwhy="">Skip</button></div></div>':'')+
+    '</div>'+
+    '<div class="card"><h2>On the shelf now</h2>'+(L.length?'<div class="list">'+L.map(function(p){ var b=DB.books.filter(function(x){return x.id===p.id;})[0]; if(!b) return '';
+      var days=Math.floor((Date.now()-Date.parse(p.at))/864e5);
+      return '<div class="qc'+(old(p)?'':' ok')+'" style="grid-template-columns:44px 1fr auto">'+thumb(b)+'<div><b>'+esc(b.t)+'</b><small> '+esc(b.call||'')+' · '+(days?days+' day'+(days===1?'':'s'):'today')+(p.why?' · '+esc(why(p.why)):'')+'</small>'+(old(p)?'<small style="display:block;color:var(--red)">Up '+weeks+'+ weeks: back to the regular shelf?</small>':'')+'</div><div class="ctl"><button class="b" data-poff="'+esc(p.id)+'">Take it off</button></div></div>'; }).join('')+'</div>'
+      :'<p class="lead" style="margin:0">Nothing yet. The kiosk hides its 🙌 button until the first book is added.</p>')+
+    '<p class="lead" style="margin:12px 0 0">A pick that gets checked out drops off the kiosk by itself. Take it off here when it leaves the shelf. <a href="peersigns?campus='+esc(PEER.camp.toLowerCase())+'" target="_blank">🖨️ Signs for the desk and the shelf</a></p></div>'+
+    '<div class="card"><h2>Shelf settings</h2><div class="two"><div><label class="f">Books that fit on the shelf</label><input type="number" id="pmax" min="1" max="60" value="'+max+'" style="max-width:120px"></div><div><label class="f">Weeks before a pick is flagged to go back</label><input type="number" id="pwk" min="1" max="26" value="'+weeks+'" style="max-width:120px"></div></div><p class="lead">Press <b>Save changes</b> after changing these.</p></div>';
+  var pq=document.getElementById('pq'); pq.oninput=function(){ PEER.q=this.value; var pos=this.selectionStart; drawPeer(); var n=document.getElementById('pq'); n.focus(); try{ n.setSelectionRange(pos,pos); }catch(e){} };
+  document.getElementById('pmax').onchange=function(){ settings().peerMax=parseInt(this.value,10)||20; setDirty(true); drawPeer(); };
+  document.getElementById('pwk').onchange=function(){ settings().peerWeeks=parseInt(this.value,10)||4; setDirty(true); drawPeer(); };
+  main.onclick=function(e){ var t=e.target.closest('button'); if(!t) return;
+    if(t.dataset.pc){ PEER.camp=t.dataset.pc; PEER.pick=null; drawPeer(); }
+    else if(t.dataset.padd){ PEER.pick=t.dataset.padd; drawPeer(); }
+    else if(t.dataset.pwhy!=null && PEER.pick){ var id=PEER.pick; PEER.pick=null;
+      post('peer',{campus:PEER.camp,id:id,why:t.dataset.pwhy,act:'add'}).then(function(d){ PEER.list=d.peer; PEER.q=''; toast('Added. Put it on the Peer Picks shelf.'); drawPeer(); }).catch(function(x){ alert(x.message); drawPeer(); }); }
+    else if(t.dataset.poff){ post('peer',{campus:PEER.camp,id:t.dataset.poff,act:'remove'}).then(function(d){ PEER.list=d.peer; drawPeer(); }).catch(function(x){ alert(x.message); }); }
+  };
+}
 
 // ---------------- quick check: the facts behind the honest questions, one row per book ----------------
 var QC={kind:'all', only:false};

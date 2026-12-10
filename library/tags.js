@@ -74,6 +74,12 @@ var BF_QUICK = [
 ];
 function hasG(b,g){ return (b.g||[]).indexOf(g)>-1; }
 function fmtOf(b){ return b.fmt || (b.gn ? 'graphic' : 'prose'); }
+// 🙌 Peer Picks: why a classmate loved it (tap-only, so nothing needs moderating). Same ids as PEER_WHY in books-worker.js.
+var BF_PEER_WHY = [
+  {id:'hooked', em:'📖', label:'Couldn\'t put it down'}, {id:'laugh', em:'😂', label:'Made me laugh'}, {id:'cry', em:'🥹', label:'Made me cry'},
+  {id:'twist', em:'🤯', label:'Didn\'t see that twist coming'}, {id:'think', em:'💭', label:'Made me think'},
+  {id:'newreader', em:'🌱', label:'Great if you don\'t usually read'}, {id:'world', em:'🌍', label:'Took me somewhere new'}
+];
 var BF_LENGTHS = [
   {id:'short', em:'🐇', label:'Short', sub:'Under 260 pages'},
   {id:'medium', em:'🐢', label:'Normal', sub:'260 to 400 pages'},

@@ -186,6 +186,10 @@ body.still #wall .row{animation-play-state:paused!important}
 @media (prefers-reduced-motion: reduce){ *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition:none!important;scroll-behavior:auto!important} #wall .row{animation:none!important} }
 .nmtbox{max-width:900px;margin:16px auto 0;background:#fff;border:2px solid var(--line);border-radius:16px;padding:14px 16px;text-align:center}
 .nmtbox b{display:block;font-size:20px;margin-bottom:10px}.nmtb{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.nmtb .btn{font-size:17px;padding:10px 16px;min-height:48px}
+.welcome .btn.peerb{font-size:24px;padding:20px 34px;background:#eef6ff;border-color:#9cc0e6;color:#1f4f82}
+.peergrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:18px;max-width:1100px;margin:0 auto}
+.peerc{background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px;cursor:pointer;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;font:inherit}
+.peerc .cover{width:130px;height:195px}.peerc b{font-size:17px;line-height:1.2}.peerc small{font-size:14px;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -247,6 +251,7 @@ function loadCatalog(){
       DATA.live = !!d.catalogLive; DATA.loaded = true;
       DATA.loved = {}; (d.loved || []).forEach(function(id){ DATA.loved[id] = 1; });
       DATA.maps = d.maps || {};
+      DATA.peer = d.peer || {};      // 🙌 Peer Picks per building: [{id, why, at}] (librarian page › Peer Picks)
     })
     .catch(function(){ DATA.loaded = DATA.books.length > 0; });
 }
@@ -294,7 +299,7 @@ function langRow(){
 }
 function notReader(){ return S && (S.reader==='meh' || S.reader==='have'); }
 function stepList(){
-  var st = S && S.mode==='like' ? ['campus','like'] : S && S.mode==='quick' ? ['campus','quick'] : STEPS.filter(function(k){
+  var st = S && S.mode==='like' ? ['campus','like'] : S && S.mode==='quick' ? ['campus','quick'] : S && S.mode==='peer' ? ['campus','peer'] : STEPS.filter(function(k){
     if(k==='len') return !notReader() && !(S && S.wants.indexOf('short')>-1);
     if(k==='series') return !notReader();
     if(k==='assign') return !!(S && S.reader==='have' && assignments().length);
@@ -313,7 +318,7 @@ function sendLog(){
 function logSearch(list, outTop){
   LOG = LOG || {campus:S.campus, searches:0, shown:[], picked:[], wantedOut:[], noResult:0};
   if(BIGPEND||document.body.classList.contains('big')) LOG.big=1; if(LANG==='es') LOG.es=1; if(S.card) LOG.card=1; if(BACKPEND) LOG.back=1; if(S.aqr) LOG.aqr=1; if(S.topic) LOG.topic=1; if(PAGESPEND) LOG.pages=1; BACKPEND=PAGESPEND=0;
-  LOG.searches++; LOG.campus=S.campus; LOG.kind=S.mode==='like'?'loved':S.mode==='quick'?'quick':S.kind; LOG.quick=S.mode==='quick'?S.quick:''; LOG.lang=S.mode==='quiz'?bookLang():''; LOG.genres=S.genres.slice(); LOG.interests=S.interests.slice();
+  LOG.searches++; LOG.campus=S.campus; LOG.kind=S.mode==='like'?'loved':S.mode==='quick'?'quick':S.mode==='peer'?'peer':S.kind; LOG.quick=S.mode==='quick'?S.quick:''; LOG.lang=S.mode==='quiz'?bookLang():''; LOG.genres=S.genres.slice(); LOG.interests=S.interests.slice();
   LOG.feel=S.feel; LOG.len=S.len; LOG.series=S.series; LOG.reader=S.reader; LOG.wants=S.wants.slice(); LOG.assign=curAssign()?curAssign().id:'';
   if(!list.length) LOG.noResult++;
   outTop.forEach(function(id){ if(LOG.wantedOut.indexOf(id)<0) LOG.wantedOut.push(id); });
@@ -349,7 +354,7 @@ function draw(keep){
   wall.style.display = S.step==='welcome' ? 'flex' : 'none';
   var h='';
   if(S.step==='welcome'){
-    h='<div class="welcome"><div class="panel"><h2>'+T('Find your next book')+'</h2><p>'+T('Be real with us. Tap a few things and we\'ll find up to 5 books that are on the shelf right now.')+'</p><div class="two"><button class="btn go" data-act="start">'+T('Help me find a book')+'</button><button class="btn quickb" data-act="startQuick">'+T('⚡ Find something quick')+'</button></div><div class="two" style="margin-top:14px"><button class="btn love" data-act="startLike">'+T('❤️ Books like one I loved')+'</button></div><div class="tap">'+T('👆 Tap one to start')+'</div><button class="wallp" id="wallPause">'+(document.body.classList.contains('still')?T('▶ Move the covers'):T('⏸ Pause the covers'))+'</button></div></div>';
+    h='<div class="welcome"><div class="panel"><h2>'+T('Find your next book')+'</h2><p>'+T('Be real with us. Tap a few things and we\'ll find up to 5 books that are on the shelf right now.')+'</p><div class="two"><button class="btn go" data-act="start">'+T('Help me find a book')+'</button><button class="btn quickb" data-act="startQuick">'+T('⚡ Find something quick')+'</button></div><div class="two" style="margin-top:14px"><button class="btn love" data-act="startLike">'+T('❤️ Books like one I loved')+'</button>'+(peerHere().length?'<button class="btn peerb" data-act="startPeer">'+T('🙌 Your peers recommend')+'</button>':'')+'</div><div class="tap">'+T('👆 Tap one to start')+'</div><button class="wallp" id="wallPause">'+(document.body.classList.contains('still')?T('▶ Move the covers'):T('⏸ Pause the covers'))+'</button></div></div>';
     setBar('');
   } else if(S.step==='campus'){
     h=progress()+'<h2>'+T('Which building are you in?')+'</h2><p class="hint">'+T('We\'ll look on your shelves first.')+'</p><div class="camps">'+
@@ -404,6 +409,8 @@ function draw(keep){
       BF_QUICK.filter(function(q){ return DATA.books.some(function(b){ return q.test(b) && (q.es || langOK(b)); }); })
         .map(function(q){return tile(q,S.quick===q.id,'data-quick="'+q.id+'"');}).join('')+'</div>';
     setBar(backBtn());
+  } else if(S.step==='peer'){
+    h=drawPeer();
   } else if(S.step==='like'){
     h=progress()+drawLike();
     setBar(backBtn());
@@ -610,6 +617,7 @@ function pageSize(){
   return Math.min(n,rest.length);
 }
 function whereLine(r){
+  if(r.here && peerOf(r.b, S.campus)) return '<p class="where here">'+T('✅ On the 🙌 Peer Picks shelf, right under this screen')+'</p>';
   if(r.here) return '<p class="where here">'+T('✅ On the shelf here at ')+''+esc(S.campus)+'</p>';
   return '<p class="where there">'+T('🚚 On the shelf at ')+''+esc(r.inAt.join(' and '))+''+T(' Campus (it can be sent here)')+'</p>';
 }
@@ -640,7 +648,7 @@ function drawResults(){
         '<button class="say" data-say="'+k+'" aria-label="Read it to me">🔊</button>'+
         (b.pick?'<div class="badge">'+(b.pickT?T('🍎 Teacher pick'):T('⭐ Staff pick'))+'</div>':'')+
         '<h3>'+esc(b.t)+'</h3><p class="by">'+T('by ')+esc(b.a)+'</p>'+hookLine(b)+
-        '<div class="chips">'+(isNew(b)?'<span class="loved">'+T('🆕 New on the shelf')+'</span>':'')+(curAssign()?'<span class="loved">'+T('✅ Counts for ')+''+esc(curAssign().name)+'</span>':'')+(DATA.loved[b.id]?'<span class="loved">'+T('💚 Students loved this')+'</span>':'')+(b.buzz&&why.join().indexOf('🔥')<0?'<span>'+T('🔥 Everyone\'s talking about it')+'</span>':'')+why.slice(0,4).map(function(w){return '<span>'+esc(T(w))+'</span>';}).join('')+
+        '<div class="chips">'+(peerOf(b,S.campus)?'<span class="loved">'+T('🙌 A classmate loved it')+'</span>':'')+(isNew(b)?'<span class="loved">'+T('🆕 New on the shelf')+'</span>':'')+(curAssign()?'<span class="loved">'+T('✅ Counts for ')+''+esc(curAssign().name)+'</span>':'')+(DATA.loved[b.id]?'<span class="loved">'+T('💚 Students loved this')+'</span>':'')+(b.buzz&&why.join().indexOf('🔥')<0?'<span>'+T('🔥 Everyone\'s talking about it')+'</span>':'')+why.slice(0,4).map(function(w){return '<span>'+esc(T(w))+'</span>';}).join('')+
         (b.gb?'<span class="len">'+T('📖 Free sample')+'</span>':'')+(b.p?'<span class="len">'+T('about ')+''+b.p+''+T(' pages')+'</span>':'')+(b.s?'<span class="len">'+T('Book 1 of a series')+'</span>':'')+(b.es?'<span class="len">En español</span>':'')+'</div>'+
         whyLine(why)+sums+note+(b.cn?'<div class="heads">'+T('ℹ️ Content notes: ')+esc(LANG==='es'&&b.cnEs?b.cnEs:b.cn)+'</div>':'')+whereLine(r)+
         '<div class="acts"><button class="btn go" data-pick="'+k+'">'+T('Find this book')+'</button><button class="btn" data-back="'+k+'">'+T('📖 What’s it about?')+'</button></div></div></div>';
@@ -706,7 +714,31 @@ function drawFind(){
     (r.here && !shown && DATA.maps[go] && DATA.maps[go].spots[secKey(b.call)] ? '<div class="mapbox" id="mapbox"><p class="hint" style="margin:12px">'+T('Loading the map…')+'</p></div>' : '')+'</div>';
 }
 // 📍 A book the librarians put on a display (b.disp), at one building (b.dispAt) or both ('').
-function onDisplay(b, campus){ return b.disp && (!b.dispAt || b.dispAt===campus) ? b.disp : ''; }
+function onDisplay(b, campus){
+  if(campus===S.campus && peerOf(b, campus)) return T('the 🙌 Peer Picks shelf right under this screen');
+  return b.disp && (!b.dispAt || b.dispAt===campus) ? b.disp : ''; }
+// ===================== 🙌 Peer Picks: the bookcase under the kiosk =====================
+// Librarians add a book a student loved when it's returned at the desk (tap-only reason, no names). Shown only if it's on the shelf (checked in).
+function peerHere(){ return (DATA.peer && DATA.peer[S.campus]) || []; }
+function peerOf(b, campus){ return ((DATA.peer && DATA.peer[campus]) || []).filter(function(p){ return p.id===b.id; })[0] || null; }
+function peerWhy(p){ var w=p && BF_PEER_WHY.filter(function(x){return x.id===p.why;})[0]; return w ? w.em+' '+T(w.label) : ''; }
+function openPeer(){
+  S.mode='peer'; S.step='loading'; draw();
+  var L=peerHere(), books=L.map(function(p){ return DATA.books.filter(function(b){return b.id===p.id;})[0]; }).filter(Boolean);
+  checkShelves(books).then(function(sh){
+    var items=[]; books.forEach(function(b,k){ var w=inAt(sh[k]); if(w.indexOf(S.campus)>-1) items.push({b:b, here:true, inAt:w, why:[]}); });
+    items.sort(function(x,y){ return (peerOf(y.b,S.campus).at||'') < (peerOf(x.b,S.campus).at||'') ? -1 : 1; });      // newest first
+    S.page=items; S.results=items; logSearch(items, []); logShown(items); S.step='peer'; draw();
+  }).catch(function(){ S.step='error'; draw(); });
+}
+function drawPeer(){
+  setBar('<button class="btn" data-act="home">'+T('← Start over')+'</button>');
+  if(!S.page.length) return '<div class="none"><div class="em">🙌</div><h2>'+T('The Peer Picks shelf is empty right now')+'</h2><p class="hint">'+T('Loved a book? Tell the library desk when you return it, and it can go here for the next reader.')+'</p></div>';
+  return '<h2>'+T('🙌 Your peers highly recommend')+'</h2><p class="hint">'+T('Books your classmates loved, on the shelf right under this screen. Tap one to see what it\'s about.')+'</p>'+
+    '<div class="peergrid">'+S.page.map(function(r,k){ var p=peerOf(r.b,S.campus);
+      return '<button class="peerc" data-peerb="'+k+'">'+cover(r.b)+'<b>'+esc(r.b.t)+'</b>'+(p&&p.why?'<small>'+T('A classmate says: ')+esc(peerWhy(p))+'</small>':'<small>'+T('A classmate loved it')+'</small>')+'</button>'; }).join('')+'</div>'+
+    '<p class="hint" style="margin-top:16px">'+T('Loved a book? Tell the library desk when you return it, and it can go here for the next reader.')+'</p>';
+}
 // Can't find it? Like this one / ask a librarian / "It wasn't on the shelf" (anonymous; it never changes the catalog).
 function cantFind(how){
   var b=S.chosen&&S.chosen.b, box=document.getElementById('cantfind'); if(!b||!box) return;
@@ -732,7 +764,7 @@ function drawQR(){
 // ===================== Read aloud =====================
 var speaking=-1, LASTSTEP='';
 // 🔊 on every question screen and the "where is it" screen: reads the question, the hint, and every choice (or the directions).
-var SAY_STEPS=['campus','reader','assign','want','kind','genres','interests','feel','len','series','quick','like','find'];
+var SAY_STEPS=['peer','campus','reader','assign','want','kind','genres','interests','feel','len','series','quick','like','find'];
 function plain(t){ return String(t||'').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu,'').replace(/\s+/g,' ').trim(); }
 function sayScreen(){
   if(speaking==='screen'){ stopSpeaking(); return; } stopSpeaking();
@@ -853,7 +885,9 @@ document.addEventListener('click',function(e){
   else if(d.act==='next'){ next(); }
   else if(d.act==='back'){ back(); }
   else if(d.act==='more'){ stopSpeaking(); S.shown+=S.page.length; if(S.shown>=S.results.length) S.shown=0; draw(); }
-  else if(d.act==='toResults'){ S.step='results'; draw(); }
+  else if(d.act==='toResults'){ S.step=S.mode==='peer'?'peer':'results'; draw(); }
+  else if(d.act==='startPeer'){ openPeer(); }
+  else if(d.peerb!=null){ openBack(+d.peerb); }
   else if(d.campus){ S.campus=d.campus; draw(); setTimeout(next,180); }
   else if(d.one){
     if(d.one==='kind' && S.kind!==d.v) S.genres=[];
@@ -898,6 +932,7 @@ loadCatalog().then(function(){ S.campus=fixedCampus()||S.campus; buildWall();
   var qk=params.get('quick'), qq=qk && S.campus ? BF_QUICK.filter(function(q){return q.id===qk;})[0] : null;
   var as=params.get('assign'), aa=as && S.campus ? assignments().filter(function(a){return a.id===as;})[0] : null;
   if(lb){ S.mode='like'; S.likeBook=lb; S.card=1; findBooks(); }
+  else if(params.get('peer') && S.campus && peerHere().length){ S.card=1; openPeer(); }
   else if(qq){ S.mode='quick'; S.quick=qq.id; S.topic=1; findBooks(); }                                   // 🏷️ topic shelf card: "Love a good plot twist?"
   else if(aa){ S.mode='quiz'; S.reader='have'; S.assign=aa.id; S.aqr=1; S.step='want'; draw(); }           // 📝 a teacher's assignment QR: skips straight to the questions
   else draw(); });

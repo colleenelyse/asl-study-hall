@@ -57,7 +57,7 @@ function draw(m){
     var s=d.stats||{}, months=d.months.indexOf(d.month)<0?[d.month].concat(d.months):d.months;
     document.getElementById('mon').innerHTML=months.map(function(x){return '<option value="'+x+'"'+(x===d.month?' selected':'')+'>'+monthName(x)+'</option>';}).join('');
     var lab=function(obj){return function(k){return obj[k]?obj[k].em+' '+obj[k].label:k;};};
-    var R={}; BF_READER.forEach(function(r){R[r.id]=r;}); var K={}; BF_KINDS.forEach(function(r){K[r.id]=r;}); K.loved={em:'❤️',label:'Books like one I loved'}; K.quick={em:'⚡',label:'Quick find'}; K.spanish={em:'📗',label:'Libros en español'}; var Q={}; BF_QUICK.forEach(function(q){Q[q.id]=q;}); var BL={en:{em:'🇺🇸',label:'English'},es:{em:'📗',label:'Spanish'},any:{em:'🌎',label:'Either'}};
+    var R={}; BF_READER.forEach(function(r){R[r.id]=r;}); var K={}; BF_KINDS.forEach(function(r){K[r.id]=r;}); K.loved={em:'❤️',label:'Books like one I loved'}; K.peer={em:'🙌',label:'Your peers recommend shelf'}; K.quick={em:'⚡',label:'Quick find'}; K.spanish={em:'📗',label:'Libros en español'}; var Q={}; BF_QUICK.forEach(function(q){Q[q.id]=q;}); var BL={en:{em:'🇺🇸',label:'English'},es:{em:'📗',label:'Spanish'},any:{em:'🌎',label:'Either'}};
     var rd=s.reader||{}, rdTot=sum(rd), notFan=(rd.meh||0)+(rd.have||0), u=s.used||{};
     var book=function(id){return NAMES[id]||id;};
     var unmetName=function(k){ var p=k.split(':'), kind=p[0], rest=p[1]||''; if(kind==='quick'){ var q=BF_QUICK.filter(function(x){return x.id===rest;})[0]; return '⚡ '+(q?q.label:rest); }

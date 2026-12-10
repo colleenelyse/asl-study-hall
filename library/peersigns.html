@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Book Finder · Peer Picks signs</title>
+<link rel="icon" type="image/png" sizes="512x512" href="../img/logo-512.png">
+<style>
+/* 🙌 Peer Picks signs (librarian page › Peer Picks › Signs): one letter page, cut in half.
+   Top: for the library desk. Bottom: for the Peer Picks shelf, with a QR code that opens the kiosk's Peer Picks list (?campus=..&peer=1). */
+@page{size:letter portrait;margin:.4in}
+*{box-sizing:border-box}
+body{margin:0;background:#e8e2d8;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#2b2420}
+.bar{max-width:7.7in;margin:14px auto;display:flex;gap:10px;align-items:center}
+.bar p{margin:0;flex:1;color:#5d5148}
+.bar button{font:inherit;font-weight:700;padding:10px 18px;border-radius:10px;border:0;background:#2f6f62;color:#fff;cursor:pointer}
+.page{width:7.7in;height:10.2in;margin:0 auto 20px;background:#fff;display:grid;grid-template-rows:1fr 1fr;box-shadow:0 4px 18px rgba(0,0,0,.18)}
+.sign{padding:.45in .5in;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;border-bottom:1px dashed #b9ab98}
+.sign:last-child{border-bottom:0}
+.top{font-weight:800;color:#2f6f62;letter-spacing:.05em;text-transform:uppercase;font-size:14px}
+h1{font-size:44px;line-height:1.05;margin:.12in 0}
+.big{font-size:22px;line-height:1.35;margin:0 0 .12in;max-width:6in}
+.es{font-size:16px;color:#7a6d62;margin:0}
+.row{display:flex;gap:.35in;align-items:center;text-align:left}
+#qr img,#qr canvas{width:2.1in!important;height:2.1in!important;display:block}
+.em{font-size:64px;line-height:1}
+@media print{body{background:#fff}.bar{display:none}.page{box-shadow:none;margin:0}}
+</style>
+</head>
+<body>
+<div class="bar"><p>Print, then cut on the dashed line. The top half goes at the desk; the bottom half goes on the Peer Picks shelf.</p><button onclick="print()">🖨️ Print</button></div>
+<div class="page">
+  <div class="sign">
+    <div class="em">🙌</div>
+    <div class="top">📚 Book Finder</div>
+    <h1>Loved this book?</h1>
+    <p class="big">Tell us when you return it. We'll put it on the <b>Peer Picks shelf</b> by the Book Finder screen, so the next reader finds it too.</p>
+    <p class="es">¿Te encantó este libro? Dínoslo cuando lo devuelvas y lo pondremos en el estante de recomendaciones.</p>
+  </div>
+  <div class="sign">
+    <div class="top">📚 Book Finder · <span id="camp"></span></div>
+    <h1>🙌 Your peers highly recommend</h1>
+    <div class="row">
+      <div id="qr"></div>
+      <div>
+        <p class="big"><b>Books your classmates loved.</b> Take one! Check it out at the desk.</p>
+        <p class="big" style="font-size:18px">Tap <b>🙌 Your peers recommend</b> on the screen, or scan to see why they loved each one.</p>
+        <p class="es">Libros que les encantaron a tus compañeros. ¡Llévate uno!</p>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="lib/qrcode.min.js"></script>
+<script>
+'use strict';
+var c=(new URLSearchParams(location.search).get('campus')||'north').replace(/[^a-z ]/g,'');
+document.getElementById('camp').textContent=c.charAt(0).toUpperCase()+c.slice(1)+' Campus';
+var link=location.origin+location.pathname.replace(/peersigns(\.html)?$/,'')+'?campus='+encodeURIComponent(c)+'&peer=1';
+try{ new QRCode(document.getElementById('qr'),{text:link,width:420,height:420,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M}); }catch(e){}
+</script>
+</body>
+</html>
