@@ -146,6 +146,16 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:20px}
 .matchgrid .choice{justify-content:flex-start}.mterm{font-weight:800}.choice.picked{border-color:var(--yellow);background:rgba(245,197,55,.16)}
 .choice.wrong{animation:shake .35s}
 .flash{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;min-height:220px;border:3px solid var(--purple);border-radius:18px;background:var(--card2);padding:20px;text-align:center}
+.toppic{max-width:620px;margin:8px auto 4px}.toppic.movew{max-width:230px}
+.movegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}.movecell{background:var(--card2);border-radius:14px;padding:8px;text-align:center}.movecell svg{width:100%;max-width:200px}
+.mname{font-weight:800;font-size:17px;margin:4px 0}
+.regrow{display:grid;grid-template-columns:minmax(0,300px) 1fr;gap:16px;align-items:start}.regpics{display:grid;gap:8px}.regpics.two{grid-template-columns:1fr 1fr}
+@media (max-width:700px){.regrow{grid-template-columns:1fr}.regpics{grid-template-columns:1fr 1fr;max-width:360px;margin:0 auto}}
+.mcard{background:var(--card2);border-radius:12px;padding:10px 12px;margin-bottom:8px;cursor:pointer}.mcard .mname{margin:0}
+.dia .hot.pick path,.dia .hot.pick{stroke:#fff;stroke-width:3}
+.tabs.wrap{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+table.prog{width:100%;border-collapse:collapse;margin-top:10px}table.prog td{padding:7px 6px;border-bottom:1px solid #ffffff14}table.prog a{color:var(--ink);text-decoration:none}
+table.prog .sechead td{font-weight:800;padding-top:16px}.pcell{width:42%;white-space:nowrap}.pbar{display:inline-block;width:65%;height:10px;border-radius:6px;background:#ffffff1a;margin-right:8px;vertical-align:middle;overflow:hidden}.pbar i{display:block;height:100%}
 .flash .ftxt{font-size:28px;font-weight:800;line-height:1.3}.flash.flipped{border-color:var(--green);background:#16302a}.flash.flipped .ftxt{font-size:21px;font-weight:600}
 @media print{header,footer,.crumbs,.noprint{display:none!important}body{background:#fff!important;color:#000}table.sheet th{background:#eee}table.sheet th,table.sheet td{border-color:#999}.card{background:#fff;border:0}}
 </style>

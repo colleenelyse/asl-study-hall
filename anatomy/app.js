@@ -50,6 +50,8 @@
     if (id === 'sarcslide') return '<div class="small" style="text-align:center">Relaxed</div>' + AN.art.sarc(0, opts) + '<div class="small" style="text-align:center;margin-top:6px">Contracted</div>' + AN.art.sarc(1, opts);
     if (id === 'body-f') return AN.art.body('f', opts);
     if (id === 'body-b') return AN.art.body('b', opts);
+    if (id.indexOf('move-') === 0) return AN.art.move(AN.moves[+id.slice(5)][0]);
+    if (id.indexOf('myo-') === 0) return AN.art.myo(id.slice(4), 4, false);
     return AN.art[id](opts);
   }
   function hlParts(root, p, cls) {
@@ -109,9 +111,10 @@
         { id: 'does', icon: '⚙️', name: 'What does it do?', p: 'Muscle → its action', n: 12, gen: function () { return ids('does:', FRONTISH.map(function (m) { return m.id; })); } },
         { id: 'oi', icon: '📌', name: 'Origin and insertion', p: 'The 10 starred (*) muscles from your packet', n: 12, gen: function () { var o = []; OIM.forEach(function (m) { o.push('oi:' + m.id + ':o', 'oi:' + m.id + ':i', 'oiw:' + m.id); }); return o; } },
         { id: 'teams', icon: '🤝', name: 'Teams and movements', p: 'Prime mover, antagonist, synergist, fixator, movement words, muscle jobs', n: 12, gen: function () { return ids('q:major:', range(AN.q.major.length)); } },
+        { id: 'moves', icon: '🏃', name: 'Name the movement', p: 'Watch it move: flexion, abduction, dorsiflexion…', n: 12, gen: function () { var o = []; AN.moves.forEach(function (m, i) { o.push('mv:' + i); }); return o.concat(ids('mvn:', range(AN.moves.length)).slice(0, 6)); } },
         { id: 'match', icon: '🔗', name: 'Match it', p: 'Match words to meanings, like the class quiz', match: 'major' }
       ],
-      links: [['#x/body', '🧍', 'Explore the body', 'Tap any muscle to see its name and job'], ['#cards/muscles', '🃏', 'Muscle flashcards', 'Name ↔ where it is and what it does'], ['#cards/oi', '🃏', 'Origin and insertion flashcards', 'The 10 starred muscles']] },
+      links: [['#regions', '🗺️', 'Muscles by body region', 'Study one group at a time, the way the slides do'], ['#moves', '🏃', 'See every movement', 'Moving pictures of all 14 movement words'], ['#x/body', '🧍', 'Explore the body', 'Tap any muscle to see its name and job'], ['#cards/muscles', '🃏', 'Muscle flashcards', 'Name ↔ where it is and what it does'], ['#cards/oi', '🃏', 'Origin and insertion flashcards', 'The 10 starred muscles']] },
     { id: 'layers', num: 3, name: 'Muscle structure', color: '#3ecf8e', emoji: '🧵', blurb: 'Muscle → fascicle → fiber → myofibril, and the wrappers.',
       acts: [
         { id: 'label', icon: '👆', name: 'Label the layers', p: 'Tap the part we name', n: 10, gen: function () { return ids('lab:layers:', Object.keys(AN.art.parts.layers)); } },
@@ -142,7 +145,7 @@
         { id: 'quiz', icon: '❓', name: 'Energy and responses quiz', p: 'CP, aerobic, anaerobic, twitch, tetanus, fiber types', n: 14, gen: function () { return ids('q:energy:', range(AN.q.energy.length)); } },
         { id: 'match', icon: '🔗', name: 'Match it', p: 'Match words to meanings', match: 'energy' }
       ],
-      links: [] }
+      links: [['#myo', '📈', 'Myogram lab', 'Twitch, summation, tetanus and recruitment on a live graph']] }
   ];
   var SEC = {}; SECTIONS.forEach(function (s) { SEC[s.id] = s; });
 
@@ -220,7 +223,7 @@
     }
     if (kind === 'q') {
       var qq = AN.q[bits[1]][+bits[2]];
-      return { id: id, type: 'mc', q: qq.q, pic: qq.pic, hl: qq.hl,
+      return { id: id, type: 'mc', q: qq.q, pic: qq.pic, hl: qq.hl, picTop: qq.top,
         ch: qq.c.map(function (t, j) { return { t: t, ok: j === 0, why: qq.w[j] }; }) };
     }
     if (kind === 'oi') {
@@ -248,6 +251,22 @@
       return { id: id, type: 'mc', q: 'What is <b>' + v0[0] + '</b>?',
         ch: [{ t: v0[1], ok: true, why: '<b>' + cap(v0[0]) + '</b>: ' + v0[1] + '.' }].concat(vo.map(function (k) {
           return { t: AN.vocab[k][1], why: 'That describes <b>' + AN.vocab[k][0] + '</b>.' };
+        })) };
+    }
+    if (kind === 'mv') {
+      var mi = +bits[1], mvx = AN.moves[mi], partner = mi ^ 1;
+      var mo2 = [partner].concat(shuffle(AN.moves.map(function (x, k) { return k; }).filter(function (k) { return k !== mi && k !== partner; })).slice(0, 2));
+      return { id: id, type: 'mc', q: 'What movement is this?', picTop: 'move-' + mi,
+        ch: [{ t: mvx[0], ok: true, why: '<b>' + cap(mvx[0]) + '</b>: ' + mvx[1] + '.' }].concat(mo2.map(function (k) {
+          return { t: AN.moves[k][0], why: '<b>' + cap(AN.moves[k][0]) + '</b> is ' + AN.moves[k][1] + '.' + (k === partner ? ' It is the opposite of what you see.' : '') };
+        })) };
+    }
+    if (kind === 'mvn') {
+      var mn = +bits[1], mvy = AN.moves[mn];
+      var mo3 = [mn ^ 1].concat(shuffle(AN.moves.map(function (x, k) { return k; }).filter(function (k) { return k !== mn && k !== (mn ^ 1); })).slice(0, 2));
+      return { id: id, type: 'mc', q: 'What is <b>' + mvy[0] + '</b>?',
+        ch: [{ t: mvy[1], ok: true, why: '<b>' + cap(mvy[0]) + '</b>: ' + mvy[1] + '.' }].concat(mo3.map(function (k) {
+          return { t: AN.moves[k][1], why: 'That is <b>' + AN.moves[k][0] + '</b>.' };
         })) };
     }
     if (kind === 'lab') {
@@ -278,6 +297,7 @@
       if (it.sub) h += '<div class="small">' + esc(it.sub) + '</div>';
       var chs = '<div class="choices">' + R.order.map(function (c, k) { return '<button class="choice" data-k="' + k + '"><b>' + 'ABCD'[k] + '</b><span>' + esc(c.t) + '</span></button>'; }).join('') + '</div>';
       if (it.picBefore) h += '<div class="qsplit"><div class="diawrap bodyw" id="qpic">' + diagram(it.pic) + '</div><div>' + chs.replace('class="choices"', 'class="choices one"') + '<div id="fb"></div><div class="actions" id="nx"></div></div></div>';
+      else if (it.picTop) h += '<div class="diawrap toppic' + (it.picTop.indexOf('move') === 0 ? ' movew' : '') + '">' + diagram(it.picTop) + '</div>' + chs;
       else h += chs;
     } else if (it.type === 'bins') {
       h += '<div class="qq">' + it.q + ' ' + sayBtn(it.q) + '</div><div class="bigpart">' + esc(it.part[0]) + '</div>';
@@ -467,7 +487,7 @@
     stopTalk();
     var nBank = Object.keys(store.bank).length;
     var h = '<div class="card hero"><h2>Muscles, made clear 💪</h2><p class="lead">Practice for Unit 4: naming muscles, the major muscles, muscle structure, the sarcomere and the sliding filament theory. Every wrong answer tells you why. Tap 🔊 to hear anything read aloud.</p>' +
-      '<div class="quick"><a class="qk" href="#s/name">🏷️ Start with naming muscles</a><a class="qk" href="#test">📝 Practice test</a><a class="qk" href="#sheet">📄 Decoder sheet</a><a class="qk" href="#x/body">🧍 Explore the body</a><a class="qk" href="#x/sarc">🎚️ Squeeze the sarcomere</a><a class="qk" href="#cards">🃏 Flashcards</a></div></div>';
+      '<div class="quick"><a class="qk" href="#s/name">🏷️ Start with naming muscles</a><a class="qk" href="#test">📝 Practice test</a><a class="qk" href="#sheet">📄 Decoder sheet</a><a class="qk" href="#x/body">🧍 Explore the body</a><a class="qk" href="#x/sarc">🎚️ Squeeze the sarcomere</a><a class="qk" href="#cards">🃏 Flashcards</a><a class="qk" href="#regions">🗺️ Body regions</a><a class="qk" href="#moves">🏃 Movements</a><a class="qk" href="#myo">📈 Myogram lab</a><a class="qk" href="#progress">📊 My progress</a></div></div>';
     if (nBank) h += '<a class="review" href="#review"><span class="big">🔁</span><span><b>Review my mistakes</b>' + nBank + ' saved to practice again</span></a>';
     h += '<div class="sem">Unit 4 · Muscular System</div><div class="utiles">' + SECTIONS.map(function (s) {
       var bs = s.acts.map(function (a) { return best(s.id + ':' + a.id); }).filter(function (v) { return v !== undefined; });
@@ -671,6 +691,105 @@
     draw();
   }
 
+  /* ---------- body regions ---------- */
+  function regionsPage() {
+    stopTalk();
+    page(['#s/major', 'Major muscles'], '<div class="card"><h2>🗺️ Muscles by body region</h2><p class="lead">Learn one group at a time, in the same order as the class slides. Each group has a study card and its own practice.</p>' +
+      AN.regions.map(function (r) {
+        return '<a class="act" href="#reg/' + r[0] + '"><span class="ai">' + r[2] + '</span><span><div class="an">' + esc(r[1]) + '</div><div class="ap">' + r[3].map(function (id) { return MUS[id].name; }).join(', ') + '</div></span>' + bestTag('reg:' + r[0]) + '</a>';
+      }).join('') + '</div>');
+  }
+  function regionPage(rid) {
+    stopTalk();
+    var r = AN.regions.filter(function (x) { return x[0] === rid; })[0]; if (!r) return regionsPage();
+    var ms = r[3].map(function (id) { return MUS[id]; });
+    var vs = ['f', 'b'].filter(function (v) { return ms.some(function (m) { return !m.deep && m.view.indexOf(v) >= 0; }); });
+    var h = '<div class="card"><h2>' + r[2] + ' ' + esc(r[1]) + '</h2><div class="regrow"><div class="regpics">' + vs.map(function (v) { return '<div><div class="small" style="text-align:center">' + (v === 'f' ? 'Front' : 'Back') + '</div><div class="diawrap bodyw" data-v="' + v + '">' + diagram('body-' + v, { labels: false }) + '</div></div>'; }).join('') + '</div><div>' +
+      ms.map(function (m) {
+        var t = cap(m.name) + '. ' + m.where + '. It ' + m.does + '.' + (m.o ? ' Origin: ' + m.o + '. Insertion: ' + m.i + '.' : '');
+        return '<div class="mcard" data-p="' + m.id + '"><div class="mname">' + esc(m.name) + (m.deep ? ' <span class="lt">deep</span>' : '') + (m.o ? ' <span class="lt">★</span>' : '') + ' ' + sayBtn(t) + '</div><div class="small">' + esc(m.where) + '</div><div>It ' + esc(m.does) + '.</div>' +
+          (m.o ? '<div class="small">📌 Origin: ' + esc(m.o) + ' · Insertion: ' + esc(m.i) + '</div>' : '') + (m.anti ? '<div class="small">Antagonist: ' + esc(m.anti) + '</div>' : '') + '</div>';
+      }).join('') + '</div></div><div class="actions"><button class="btn primary" id="go">🎯 Practice this group</button><a class="btn ghost" href="#regions">All regions</a></div></div>';
+    page(['#regions', 'Body regions'], h);
+    app.querySelectorAll('.regpics .diawrap').forEach(function (d) { ms.forEach(function (m) { if (!m.deep) hlParts(d, m.id, 'hl'); }); });
+    app.querySelectorAll('.mcard').forEach(function (c) {
+      c.onmouseenter = c.onclick = function () { var id = c.getAttribute('data-p'); app.querySelectorAll('.regpics .hot').forEach(function (g) { g.classList.toggle('pick', g.getAttribute('data-p') === id); }); };
+    });
+    document.getElementById('go').onclick = function () {
+      var list = [];
+      ms.forEach(function (m) { if (!m.deep) list.push('find:' + m.id); list.push('does:' + m.id); if (m.o) list.push('oi:' + m.id + ':o', 'oi:' + m.id + ':i'); });
+      startRun(shuffle(list).slice(0, 12), 'reg:' + rid, r[1], ['#reg/' + rid, r[1]]);
+      R.again = function () { regionPage(rid); };
+    };
+  }
+
+  /* ---------- movements gallery ---------- */
+  function movesPage() {
+    stopTalk();
+    page(['#s/major', 'Major muscles'], '<div class="card"><h2>🏃 Movement words</h2><p class="lead">Each picture loops. The yellow part is what moves; the dashed line is where it started. Opposites sit side by side.</p><div class="movegrid">' +
+      AN.moves.map(function (m, i) { return '<div class="movecell">' + AN.art.move(m[0]) + '<div class="mname">' + esc(cap(m[0])) + ' ' + sayBtn(m[0] + ': ' + m[1]) + '</div><div class="small">' + esc(m[1]) + '</div></div>'; }).join('') +
+      '</div><div class="actions"><a class="btn primary" href="#a/major/moves">🎯 Quiz me on movements</a></div></div>');
+  }
+
+  /* ---------- myogram lab ---------- */
+  var MYO = {
+    below: ['Below threshold', 'The stimulus is too weak (below the <b>threshold stimulus</b>), so the fiber does not contract at all. Remember "all or nothing."'],
+    single: ['Single twitch', 'One stimulus at threshold gives one <b>twitch</b>. First the <b>latent period</b> (a short delay while calcium is released), then <b>contraction</b>, then <b>relaxation</b>.'],
+    summation: ['Summation', 'A second stimulus arrives before the muscle has relaxed, so the two twitches add up (<b>summation</b>) and the second peak is higher.'],
+    incomplete: ['Incomplete (unfused) tetanus', 'Stimuli keep coming quickly. Force builds up, but the muscle relaxes <b>a little</b> between stimuli, so the line is wavy.'],
+    complete: ['Complete (fused) tetanus', 'Stimuli come so fast there is <b>no relaxation</b> at all: a smooth, strong, steady contraction. This is how your muscles normally hold a pull.']
+  };
+  function myoLab() {
+    stopTalk();
+    var mode = 'single', units = 4, labels = true;
+    var h = '<div class="card"><h2>📈 Myogram lab</h2><p class="lead">A <b>myogram</b> is a graph of a muscle\'s force over time. Pick how the nerve stimulates the muscle and watch the graph change.</p>' +
+      '<div class="tabs wrap">' + Object.keys(MYO).map(function (k) { return '<button class="mode' + (k === mode ? ' on' : '') + '" data-m="' + k + '">' + MYO[k][0] + '</button>'; }).join('') + '</div>' +
+      '<div class="diawrap" id="myd"></div>' +
+      '<label class="small" for="mu">Motor units turned on (<b>recruitment</b>): <b id="mun">4</b> of 4</label><input type="range" class="slider" id="mu" min="1" max="4" value="4">' +
+      '<div class="infobox" id="info"></div><div class="actions"><a class="btn primary" href="#a/energy/quiz">🎯 Energy and responses quiz</a></div></div>';
+    page(['#s/energy', 'Energy and muscle responses'], h);
+    function draw() {
+      document.getElementById('myd').innerHTML = AN.art.myo(mode, units, labels);
+      var t = '<b>' + MYO[mode][0] + '.</b> ' + MYO[mode][1] + (units < 4 ? ' <br>With fewer motor units turned on, the same pattern makes <b>less force</b>. Turning on more motor units is <b>recruitment</b>.' : '');
+      document.getElementById('info').innerHTML = t + ' ' + sayBtn(t);
+    }
+    app.querySelectorAll('[data-m]').forEach(function (b) { b.onclick = function () { mode = b.getAttribute('data-m'); app.querySelectorAll('[data-m]').forEach(function (x) { x.classList.toggle('on', x === b); }); draw(); }; });
+    document.getElementById('mu').oninput = function () { units = +this.value; document.getElementById('mun').textContent = units; draw(); };
+    draw();
+  }
+
+  /* ---------- progress ---------- */
+  function progressPage() {
+    stopTalk();
+    var rows = '', weak = [];
+    SECTIONS.forEach(function (s) {
+      rows += '<tr class="sechead"><td colspan="2" style="color:' + s.color + '">' + s.emoji + ' ' + esc(s.name) + '</td></tr>';
+      s.acts.forEach(function (a) {
+        var b = best(s.id + ':' + a.id);
+        if (a.gen && (b === undefined || b < 80)) weak.push({ s: s, a: a, b: b === undefined ? -1 : b });
+        rows += '<tr><td><a href="#a/' + s.id + '/' + a.id + '">' + a.icon + ' ' + esc(a.name) + '</a></td><td class="pcell">' + (b === undefined ? '<span class="small">not tried</span>' : '<div class="pbar"><i style="width:' + b + '%;background:' + (b >= 80 ? 'var(--good)' : b >= 60 ? 'var(--yellow)' : 'var(--bad)') + '"></i></div><b>' + b + '%</b>') + '</td></tr>';
+      });
+    });
+    rows += '<tr class="sechead"><td colspan="2" style="color:#f5c537">🗺️ Body regions</td></tr>';
+    AN.regions.forEach(function (r) {
+      var b = best('reg:' + r[0]);
+      rows += '<tr><td><a href="#reg/' + r[0] + '">' + r[2] + ' ' + esc(r[1]) + '</a></td><td class="pcell">' + (b === undefined ? '<span class="small">not tried</span>' : '<div class="pbar"><i style="width:' + b + '%;background:' + (b >= 80 ? 'var(--good)' : b >= 60 ? 'var(--yellow)' : 'var(--bad)') + '"></i></div><b>' + b + '%</b>') + '</td></tr>';
+    });
+    var nBank = Object.keys(store.bank).length;
+    var h = '<div class="card"><h2>📊 My progress</h2><p class="lead">Your best first-try score on each activity. Green is 80% or more. Saved on this device only.</p>' +
+      '<div class="quick"><button class="qk" id="weak">💪 Practice my weak spots</button>' + (nBank ? '<a class="qk" href="#review">🔁 Review ' + nBank + ' mistakes</a>' : '') + '<a class="qk" href="#test">📝 Practice test' + (best('test') !== undefined ? ' (best ' + best('test') + '%)' : '') + '</a></div>' +
+      '<table class="prog">' + rows + '</table></div>';
+    page(['#', 'Home'], h);
+    document.getElementById('weak').onclick = function () {
+      var list = shuffle(Object.keys(store.bank).filter(function (id) { try { return !!makeItem(id); } catch (e) { return false; } })).slice(0, 6);
+      weak.sort(function (x, y) { return x.b - y.b; });
+      var src = weak.length ? weak : SECTIONS.reduce(function (o, s) { return o.concat(s.acts.filter(function (a) { return a.gen; }).map(function (a) { return { s: s, a: a }; })); }, []);
+      var k = 0; while (list.length < 12 && k < 60) { var w = src[k % src.length]; var g = shuffle(w.a.gen()); for (var j = 0; j < g.length; j++) if (list.indexOf(g[j]) < 0) { list.push(g[j]); break; } k++; }
+      startRun(list, null, 'My weak spots', ['#progress', 'My progress']);
+      R.again = progressPage;
+    };
+  }
+
   function route() {
     var h = location.hash.replace(/^#\/?/, '');
     var p = h.split('/');
@@ -683,6 +802,11 @@
     if (p[0] === 'x') return explore(p[1]);
     if (p[0] === 'sheet') return sheet();
     if (p[0] === 'cards') return cards(p[1]);
+    if (p[0] === 'regions') return regionsPage();
+    if (p[0] === 'reg') return regionPage(p[1]);
+    if (p[0] === 'moves') return movesPage();
+    if (p[0] === 'myo') return myoLab();
+    if (p[0] === 'progress') return progressPage();
     if (p[0] === 'test') return test();
     if (p[0] === 'review') return review();
     home();

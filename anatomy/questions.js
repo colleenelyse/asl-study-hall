@@ -532,3 +532,31 @@ AN.q.slide.push(
         'Summation is twitches adding up.',
         'Oxygen debt happens after exercise.'] }
 );
+
+AN.q.energy.push(
+  { q: 'What does this myogram show?', top: 'myo-single', c: ['a single twitch', 'complete (fused) tetanus', 'summation', 'a stimulus below threshold'],
+    w: ['One stimulus, one rise, one fall: a twitch (latent period, contraction, relaxation).',
+        'Complete tetanus is a smooth, flat plateau with no relaxing.',
+        'Summation needs a second stimulus before the muscle relaxes.',
+        'Below threshold there would be no contraction at all.'] },
+  { q: 'What does this myogram show?', top: 'myo-incomplete', c: ['incomplete (unfused) tetanus', 'complete (fused) tetanus', 'a single twitch', 'muscle fatigue'],
+    w: ['Quick stimuli, force builds, but it still relaxes a little between them: the wavy line.',
+        'Complete tetanus is smooth: no waves, no relaxing.',
+        'A single twitch has only one peak.',
+        'Fatigue would show the force dropping, even with stimuli.'] },
+  { q: 'What does this myogram show?', top: 'myo-complete', c: ['complete (fused) tetanus', 'incomplete (unfused) tetanus', 'a single twitch', 'muscle tone'],
+    w: ['Stimuli so fast there is no relaxation: a smooth, strong plateau.',
+        'Incomplete tetanus is wavy, because the muscle relaxes a little.',
+        'A single twitch rises and falls once.',
+        'Muscle tone is a slight contraction at rest, not a strong plateau.'] },
+  { q: 'What does this myogram show?', top: 'myo-summation', c: ['summation: a second stimulus before the muscle relaxed', 'two separate twitches', 'complete (fused) tetanus', 'a stimulus below threshold'],
+    w: ['The second twitch starts on top of the first, so it climbs higher. The twitches add up.',
+        'Separate twitches would drop back to zero before the second one.',
+        'Complete tetanus is a long smooth plateau.',
+        'Below threshold there would be no contraction.'] },
+  { q: 'On a twitch myogram, what is the short flat part right after the stimulus, before the force rises?', top: 'myo-single', c: ['the latent period', 'the refractory period', 'the relaxation period', 'oxygen debt'],
+    w: ['Latent = hidden. Calcium is being released inside, but the force hasn\'t started rising yet.',
+        'The refractory period is the reset time when a fiber can\'t respond again.',
+        'Relaxation is the falling part of the curve.',
+        'Oxygen debt happens after exercise.'] }
+);

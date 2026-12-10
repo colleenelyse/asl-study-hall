@@ -336,3 +336,124 @@
     return s;
   };
 })();
+
+/* ---------- movement words: small looping SVG animations ---------- */
+(function () {
+  var A = AN.art;
+  var SK = '#e8b79e', SKD = '#9c6a52', MV = '#ffd23f', MVD = '#8a6a00';
+  function rot(vals, cx, cy) {
+    return '<animateTransform attributeName="transform" type="rotate" values="' + vals.map(function (v) { return v + ' ' + cx + ' ' + cy; }).join(';') + '" keyTimes="0;.2;.7;1" dur="2.8s" repeatCount="indefinite"/>';
+  }
+  function limb(x1, y1, x2, y2, w, c, d) { return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + d + '" stroke-width="' + (w + 4) + '" stroke-linecap="round"/><line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round"/>'; }
+  function ghost(x1, y1, x2, y2) { return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#a4aaca" stroke-width="3" stroke-dasharray="5 5" stroke-linecap="round"/>'; }
+  function txt(x, y, t) { return '<text x="' + x + '" y="' + y + '" fill="#a4aaca" font-size="12" font-weight="700" text-anchor="middle">' + t + '</text>'; }
+  function torso() { return '<circle cx="100" cy="24" r="16" fill="' + SK + '" stroke="' + SKD + '" stroke-width="2"/><rect x="78" y="42" width="44" height="80" rx="14" fill="' + SK + '" stroke="' + SKD + '" stroke-width="2"/>' + limb(88, 122, 86, 190, 14, SK, SKD) + limb(112, 122, 114, 190, 14, SK, SKD); }
+  function midline() { return '<line x1="100" y1="2" x2="100" y2="198" stroke="#4ab0f5" stroke-width="1.5" stroke-dasharray="3 5"/>' + '<line x1="8" y1="190" x2="22" y2="190" stroke="#4ab0f5" stroke-width="2" stroke-dasharray="3 3"/>' + txt(44, 194, 'midline'); }
+  var B = {};
+  B.flex = function (rev) {
+    var v = rev ? [-130, -130, 0, 0] : [0, 0, -130, -130];
+    return ghost(100, 100, rev ? 154 : 100, rev ? 55 : 170) + limb(100, 26, 100, 100, 16, SK, SKD) + '<g>' + rot(v, 100, 100) + limb(100, 100, 100, 168, 14, MV, MVD) + '<circle cx="100" cy="178" r="10" fill="' + MV + '" stroke="' + MVD + '" stroke-width="2"/></g><circle cx="100" cy="100" r="6" fill="#fff"/>' + txt(138, 192, 'side view, elbow');
+  };
+  B.abd = function (rev) {
+    var v = rev ? [-90, -90, 0, 0] : [0, 0, -90, -90];
+    return midline() + torso() + limb(84, 50, 70, 120, 11, SK, SKD) + ghost(122, 50, rev ? 190 : 124, rev ? 50 : 118) + '<g>' + rot(v, 122, 50) + limb(122, 50, 124, 118, 11, MV, MVD) + '</g>' + txt(160, 16, 'front view');
+  };
+  B.dorsi = function (ang) {
+    return limb(100, 14, 100, 126, 18, SK, SKD) + ghost(100, 132, 160, 136) + '<g>' + rot([0, 0, ang, ang], 100, 132) + '<path d="M88,124 L104,124 C130,126 158,128 166,136 L166,144 L88,144 Z" fill="' + MV + '" stroke="' + MVD + '" stroke-width="2"/></g><circle cx="100" cy="132" r="5" fill="#fff"/>' + txt(138, 176, 'toes point right') + txt(138, 192, 'side view, ankle');
+  };
+  B.rotation = function () {
+    return '<circle cx="100" cy="96" r="52" fill="' + SK + '" stroke="' + SKD + '" stroke-width="2"/><g><animateTransform attributeName="transform" type="translate" values="0 0;-20 0;0 0;20 0;0 0" dur="2.4s" repeatCount="indefinite"/>' +
+      '<circle cx="82" cy="86" r="6" fill="#333"/><circle cx="118" cy="86" r="6" fill="#333"/><path d="M100,92 L95,108 L104,108" fill="none" stroke="' + SKD + '" stroke-width="3"/><path d="M86,122 Q100,130 114,122" fill="none" stroke="#7a2a3a" stroke-width="3"/></g>' +
+      '<path d="M60,30 Q100,10 140,30" fill="none" stroke="' + MV + '" stroke-width="4" marker-end="url(#ah)" marker-start="url(#ah2)"/>' + txt(100, 186, 'head turns on its long axis');
+  };
+  B.circ = function () {
+    var pts = [], i;
+    for (i = 0; i <= 24; i++) { var t = i / 24 * Math.PI * 2; pts.push([Math.round(160 + 26 * Math.cos(t)), Math.round(112 + 26 * Math.sin(t))]); }
+    var xs = pts.map(function (p) { return p[0]; }).join(';'), ys = pts.map(function (p) { return p[1]; }).join(';');
+    return torso() + limb(84, 50, 70, 120, 11, SK, SKD) + '<ellipse cx="160" cy="112" rx="26" ry="26" fill="none" stroke="#a4aaca" stroke-width="2" stroke-dasharray="4 5"/>' +
+      '<line x1="122" y1="50" x2="186" y2="112" stroke="' + MVD + '" stroke-width="15" stroke-linecap="round"><animate attributeName="x2" values="' + xs + '" dur="2.4s" repeatCount="indefinite"/><animate attributeName="y2" values="' + ys + '" dur="2.4s" repeatCount="indefinite"/></line>' +
+      '<line x1="122" y1="50" x2="186" y2="112" stroke="' + MV + '" stroke-width="11" stroke-linecap="round"><animate attributeName="x2" values="' + xs + '" dur="2.4s" repeatCount="indefinite"/><animate attributeName="y2" values="' + ys + '" dur="2.4s" repeatCount="indefinite"/></line>' + txt(150, 16, 'arm circles');
+  };
+  function hand(palm) {
+    var c = palm ? '#f6d2bd' : '#d9a083';
+    var s = '<rect x="76" y="40" width="48" height="64" rx="12" fill="' + c + '" stroke="' + SKD + '" stroke-width="2"/>';
+    [80, 92, 104, 116].forEach(function (x) { s += '<rect x="' + (x - 4) + '" y="10" width="10" height="38" rx="5" fill="' + c + '" stroke="' + SKD + '" stroke-width="2"/>'; });
+    var tx = palm ? 62 : 128;
+    s += '<rect x="' + (tx - 4) + '" y="56" width="12" height="32" rx="6" fill="' + c + '" stroke="' + SKD + '" stroke-width="2" transform="rotate(' + (palm ? -25 : 25) + ' ' + (tx + 2) + ' 80)"/>';
+    s += palm ? '<path d="M84,70 Q100,78 116,68 M86,86 Q100,92 112,84" stroke="#b97d62" stroke-width="2" fill="none"/>' : '<path d="M80,48 L82,52 M92,48 L94,52 M104,48 L106,52 M116,48 L118,52" stroke="#9c6a52" stroke-width="3"/>';
+    s += txt(42, 150, palm ? 'palm' : 'back of');  s += txt(42, 164, palm ? 'side' : 'hand');
+    return s;
+  }
+  B.sup = function (toPalm) {
+    var first = toPalm ? hand(false) : hand(true), second = toPalm ? hand(true) : hand(false);
+    return '<rect x="84" y="104" width="32" height="86" rx="10" fill="' + SK + '" stroke="' + SKD + '" stroke-width="2"/>' +
+      '<g transform="translate(100 0)"><g><animateTransform attributeName="transform" type="scale" values="1 1;1 1;0.05 1;1 1;1 1" keyTimes="0;.3;.5;.7;1" dur="2.8s" repeatCount="indefinite"/><g transform="translate(-100 0)">' +
+      '<g><animate attributeName="opacity" values="1;0" keyTimes="0;.5" calcMode="discrete" dur="2.8s" repeatCount="indefinite"/>' + first + '</g>' +
+      '<g opacity="0"><animate attributeName="opacity" values="0;1" keyTimes="0;.5" calcMode="discrete" dur="2.8s" repeatCount="indefinite"/>' + second + '</g></g></g></g>' +
+      txt(100, 160, '') + txt(150, 186, 'forearm turns');
+  };
+  B.elev = function (rev) {
+    var v = rev ? '-16;-16;0;0' : '0;0;-16;-16';
+    return '<circle cx="100" cy="30" r="16" fill="' + SK + '" stroke="' + SKD + '" stroke-width="2"/><rect x="78" y="62" width="44" height="80" rx="14" fill="' + SK + '" stroke="' + SKD + '" stroke-width="2"/>' +
+      '<g><animateTransform attributeName="transform" type="translate" values="' + v.split(';').map(function (y) { return '0 ' + y; }).join(';') + '" keyTimes="0;.2;.7;1" dur="2.8s" repeatCount="indefinite"/>' +
+      '<path d="M60,66 Q100,52 140,66" stroke="' + MVD + '" stroke-width="16" fill="none" stroke-linecap="round"/><path d="M60,66 Q100,52 140,66" stroke="' + MV + '" stroke-width="12" fill="none" stroke-linecap="round"/>' + limb(60, 68, 56, 140, 11, MV, MVD) + limb(140, 68, 144, 140, 11, MV, MVD) + '</g>' +
+      ghost(60, 66, 140, 66) + txt(100, 186, 'shoulders');
+  };
+  B.inv = function (ang) {
+    return '<line x1="36" y1="10" x2="36" y2="190" stroke="#4ab0f5" stroke-width="1.5" stroke-dasharray="3 5"/>' + txt(36, 198, 'midline') +
+      limb(110, 14, 110, 120, 20, SK, SKD) + ghost(70, 146, 150, 146) + '<g>' + rot([0, 0, ang, ang], 110, 132) + '<path d="M74,128 L146,128 Q154,140 146,152 L74,152 Q66,140 74,128 Z" fill="' + MV + '" stroke="' + MVD + '" stroke-width="2"/>' + txt(110, 166, 'sole') + '</g>' + txt(165, 182, 'back view,') + txt(165, 196, 'right foot');
+  };
+  var MAP = { 'flexion': function () { return B.flex(false); }, 'extension': function () { return B.flex(true); }, 'abduction': function () { return B.abd(false); }, 'adduction': function () { return B.abd(true); },
+    'dorsiflexion': function () { return B.dorsi(-28); }, 'plantar flexion': function () { return B.dorsi(38); }, 'rotation': B.rotation, 'circumduction': B.circ,
+    'supination': function () { return B.sup(true); }, 'pronation': function () { return B.sup(false); }, 'elevation': function () { return B.elev(false); }, 'depression': function () { return B.elev(true); },
+    'inversion': function () { return B.inv(24); }, 'eversion': function () { return B.inv(-24); } };
+  A.move = function (name) {
+    return '<svg class="dia move" viewBox="0 0 200 200" role="img" aria-label="' + name + ' animation"><defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="' + MV + '"/></marker><marker id="ah2" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="' + MV + '"/></marker></defs>' +
+      '<rect width="200" height="200" rx="14" fill="#0f1126"/>' + MAP[name]() + '</svg>';
+  };
+})();
+
+/* ---------- myogram (twitch, summation, tetanus) ---------- */
+(function () {
+  var A = AN.art;
+  var MODES = {
+    below: { stim: [50], weak: true },
+    single: { stim: [50] },
+    summation: { stim: [50, 88] },
+    incomplete: { stim: (function () { var a = []; for (var t = 50; t <= 260; t += 42) a.push(t); return a; })() },
+    complete: { stim: (function () { var a = []; for (var t = 50; t <= 260; t += 7) a.push(t); return a; })() }
+  };
+  A.myoModes = MODES;
+  function tw(dt) {
+    var L = 10, C = 25, Rl = 50;
+    if (dt < L) return 0; var u = dt - L;
+    if (u < C) return Math.sin(Math.PI / 2 * u / C);
+    if (u < C + Rl) return Math.cos(Math.PI / 2 * (u - C) / Rl);
+    return 0;
+  }
+  A.myo = function (mode, units, labels) {
+    var m = MODES[mode] || MODES.single; units = units || 4;
+    var amp = 0.4 + 0.2 * units, X0 = 50, X1 = 580, Y0 = 220, PX = (X1 - X0) / 340, PY = 56;
+    var pts = [];
+    for (var t = 0; t <= 340; t += 1) {
+      var s = 0;
+      if (!m.weak) m.stim.forEach(function (st) { if (t >= st) s += tw(t - st); });
+      var y = 3 * (1 - Math.exp(-s / 3)) * amp;
+      pts.push((X0 + t * PX).toFixed(1) + ',' + (Y0 - y * PY).toFixed(1));
+    }
+    var svg = '<svg class="dia myo" viewBox="0 0 600 270" role="img" aria-label="myogram: ' + mode + '"><rect width="600" height="270" rx="14" fill="#0f1126"/>' +
+      '<line x1="' + X0 + '" y1="' + Y0 + '" x2="' + X1 + '" y2="' + Y0 + '" stroke="#a4aaca" stroke-width="2"/><line x1="' + X0 + '" y1="' + Y0 + '" x2="' + X0 + '" y2="20" stroke="#a4aaca" stroke-width="2"/>' +
+      '<text x="315" y="262" fill="#a4aaca" font-size="13" text-anchor="middle">time →</text><text x="20" y="120" fill="#a4aaca" font-size="13" text-anchor="middle" transform="rotate(-90 20 120)">force (tension) →</text>';
+    m.stim.forEach(function (st) { var x = X0 + st * PX; svg += '<path d="M' + x + ',' + (Y0 + 4) + ' l-5,14 h10 z" fill="' + (m.weak ? '#a4aaca' : '#ffd23f') + '"/>'; });
+    svg += '<text x="' + (X0 + m.stim[0] * PX - 6) + '" y="' + (Y0 + 30) + '" fill="#ffd23f" font-size="11" text-anchor="start">' + (m.weak ? 'weak stimulus (below threshold)' : (m.stim.length > 1 ? '▲ = stimuli' : '▲ = stimulus')) + '</text>';
+    svg += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="#f2668b" stroke-width="3.5" stroke-linejoin="round"/>';
+    if (labels && mode === 'single') {
+      var xs = X0 + 50 * PX, xl = X0 + 60 * PX, xp = X0 + 85 * PX, xe = X0 + 135 * PX, yt = Y0 - 3 * (1 - Math.exp(-1 / 3)) * amp * PY;
+      function br(a, b, y, t, c, an) { return '<path d="M' + a + ',' + (y + 6) + ' v-6 H' + b + ' v6" fill="none" stroke="' + c + '" stroke-width="2"/><text x="' + (an === 'end' ? b - 4 : a + 4) + '" y="' + (y - 6) + '" fill="' + c + '" font-size="12" font-weight="700" text-anchor="' + an + '">' + t + '</text>'; }
+      svg += '<path d="M' + xs + ',' + (Y0 - 22) + ' v-6 M' + xs + ',' + (Y0 - 25) + ' H' + xl + ' M' + xl + ',' + (Y0 - 22) + ' v-6" stroke="#4ab0f5" stroke-width="2"/><text x="' + (xs - 6) + '" y="' + (Y0 - 21) + '" fill="#4ab0f5" font-size="12" font-weight="700" text-anchor="end">latent period →</text>';
+      svg += br(xl, xp - 2, yt - 18, 'contraction', '#3ecf8e', 'end') + br(xp + 2, xe, yt - 18, 'relaxation', '#a685f2', 'start');
+    }
+    if (mode === 'complete') svg += '<text x="' + (X0 + 190 * PX) + '" y="' + (Y0 - 3 * 0.92 * amp * PY - 10) + '" fill="#ffd23f" font-size="12" font-weight="700" text-anchor="middle">smooth plateau: no relaxing</text>';
+    return svg + '</svg>';
+  };
+})();

@@ -426,3 +426,35 @@ AN.vocab = [
   ['elevation', 'lifting a body part (shrug)', 'major'],
   ['depression', 'returning a lifted body part back down', 'major']
 ];
+
+/* body regions, in the order of the class slides */
+AN.regions = [
+  ['face', 'Face', '🙂', ['frontalis', 'occipitalis', 'orboc', 'orbor', 'zygo', 'bucc', 'platysma']],
+  ['jaw', 'Chewing and the head', '🦷', ['masseter', 'temporalis', 'scm']],
+  ['girdle', 'Pectoral girdle (scapula)', '🦴', ['trap', 'pecmin', 'serratus']],
+  ['arm', 'Arm (at the shoulder)', '💪', ['pec', 'lat', 'delt']],
+  ['forearm', 'Forearm (at the elbow)', '🦾', ['biceps', 'brachialis', 'brachiorad', 'triceps']],
+  ['hand', 'Wrist and hand', '✋', ['fcr', 'fcu', 'palmaris', 'extdig']],
+  ['abs', 'Abdominal wall', '🧍', ['rectab', 'extobl', 'intobl', 'transab']],
+  ['thigh', 'Thigh (at the hip)', '🍑', ['glutmax', 'glutmed', 'addlong']],
+  ['leg', 'Leg (at the knee)', '🦵', ['rectfem', 'vastlat', 'vastmed', 'vastint', 'sartorius', 'bicfem', 'semit', 'semim']],
+  ['foot', 'Foot and toes', '🦶', ['tibant', 'peroneus', 'gastroc', 'soleus']]
+];
+
+/* movement words (for the moving pictures) */
+AN.moves = [
+  ['flexion', 'bending a joint so the angle gets smaller'],
+  ['extension', 'straightening a joint so the angle gets bigger'],
+  ['abduction', 'moving a body part away from the midline'],
+  ['adduction', 'moving a body part toward the midline'],
+  ['dorsiflexion', 'pulling the toes up toward the shin'],
+  ['plantar flexion', 'pointing the toes (standing on tiptoe)'],
+  ['rotation', 'turning a bone around its own long axis (shaking your head "no")'],
+  ['circumduction', 'moving in a circle, like drawing a cone (arm circles)'],
+  ['supination', 'turning the palm up (thumbs up)'],
+  ['pronation', 'turning the palm down (thumbs down)'],
+  ['elevation', 'lifting a body part (shoulder shrug)'],
+  ['depression', 'returning a lifted body part back down'],
+  ['inversion', 'turning the sole of the foot in'],
+  ['eversion', 'turning the sole of the foot out']
+];
