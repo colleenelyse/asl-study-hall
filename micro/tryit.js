@@ -826,4 +826,79 @@
     },
     count: function (u) { return !u || u === 2 ? ELQ.length : 0; }
   };
+
+  /* ---------- Place the price control (Unit 2): drag a price ceiling or floor; D: P = 10 - Q, S: P = Q, equilibrium $5 and 5 units ---------- */
+  // [type c/f, goal: 'bind' | 'none' | gap size in units, situation]
+  var PCQ = [
+    ['c', 'bind', 'The city caps apartment rent below the rent that renters and landlords would agree on. Now many renters can’t find an apartment.'],
+    ['c', 'bind', 'After a storm, the state says bottled water can’t sell for more than a price that is lower than the market price.'],
+    ['c', 'none', 'The town says a movie ticket can’t cost more than $9, but tickets already sell for $5.'],
+    ['c', 'none', 'A law says a loaf of bread can’t cost more than $8. Bread sells for $5, and nothing changes.'],
+    ['f', 'bind', 'The government promises dairy farmers a milk price above the market price. Unsold milk piles up.'],
+    ['f', 'bind', 'The state sets a minimum price for concert tickets that is higher than the market price. Many seats go unsold.'],
+    ['f', 'none', 'A rule says gasoline can’t sell for less than $2, but it already sells for $5.'],
+    ['f', 'none', 'A city sets a minimum price of $1.50 for a bus ride that already costs $5 in the market. Nothing changes.'],
+    ['c', 4, 'Set a price ceiling that causes a shortage of 4 units.'],
+    ['c', 6, 'Set a price ceiling that causes a shortage of 6 units.'],
+    ['f', 4, 'Set a price floor that causes a surplus of 4 units.'],
+    ['f', 6, 'Set a price floor that causes a surplus of 6 units.']
+  ];
+  function pcRender(el, it, done, opts) {
+    var test = opts && opts.test, ceil = it.k === 'c', nm = ceil ? 'Price ceiling' : 'Price floor', locked = false, Pl;
+    var hi = typeof it.g === 'number' ? !ceil : (ceil ? it.g === 'none' : it.g === 'bind');   // does the answer sit above $5?
+    var y = hi ? 2 : 8;
+    var m2 = function (v) { return '$' + v.toFixed(2); };
+    el.innerHTML = '<div class="qtxt">' + esc(it.ev) + ' ' + MI.ui.sayBtn(it.ev) + '</div><p class="lead">' + (typeof it.g === 'number' ? '' : 'Show the ' + nm.toLowerCase() + '. ') + 'Drag the yellow <b>' + nm.toLowerCase() + '</b> line up or down (or use the buttons). The market price is <b>$5</b>.</p><div class="gwrap mvg" style="touch-action:none;cursor:grab"></div>' +
+      '<div class="mvbtn"><span><b>' + nm + '</b> <button class="chipbtn" data-y="0.5">▲ Up</button><button class="chipbtn" data-y="-0.5">▼ Down</button></span><span class="small" id="pcv"></span></div>' +
+      '<div class="actions"><button class="btn primary" id="pcchk">Check my graph</button></div><div class="fb"></div>';
+    var box = el.querySelector('.mvg');
+    function base(p) { p.axes('Price', 'Quantity'); p.fn(function (q) { return 10 - q; }, 0.5, 9.5, C.d, 'D', { labAt: 59, lx: 4, ly: 4 }); p.fn(function (q) { return q; }, 0.5, 9.5, C.s, 'S', { labAt: 59, lx: 4, ly: 4 }); }
+    function draw() {
+      var p = Plot({ w: 420, h: 340 }); Pl = p; base(p);
+      p.line(0, y, 10, y, '#ffe14d', '', { w: 3.5 }); p.text(5, y + (y > 8.8 ? -0.55 : 0.3), nm, '#ffe14d', 'middle', 12);
+      box.innerHTML = svg(p.html(), p.W, p.H, 'Supply and demand with a ' + nm.toLowerCase());
+      el.querySelector('#pcv').textContent = nm + ': ' + m2(y);
+    }
+    function clamp(v) { return Math.max(0.5, Math.min(9.5, v)); }
+    el.querySelectorAll('[data-y]').forEach(function (b) { b.onclick = function () { if (locked) return; y = clamp(y + +b.dataset.y); draw(); }; });
+    var drag = null;
+    function pt(e) { var r = box.querySelector('svg').getBoundingClientRect(), sy = (e.clientY - r.top) * Pl.H / r.height; return (sy - Pl.Y(0)) * 10 / (Pl.Y(10) - Pl.Y(0)); }
+    box.addEventListener('pointerdown', function (e) { if (locked) return; var a = pt(e); if (Math.abs(a - y) > 0.9) return; drag = { a: a, y: y }; box.setPointerCapture(e.pointerId); box.style.cursor = 'grabbing'; e.preventDefault(); });
+    box.addEventListener('pointermove', function (e) { if (!drag) return; y = clamp(Math.round((drag.y + pt(e) - drag.a) * 4) / 4); draw(); });
+    function up() { drag = null; box.style.cursor = 'grab'; }
+    box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+    draw();
+    el.querySelector('#pcchk').onclick = function () {
+      locked = true; this.remove(); el.querySelectorAll('.mvbtn button').forEach(function (b) { b.disabled = true; });
+      var mid = y > 4.5 && y < 5.5, above = y >= 5.5, binds = ceil ? y <= 4.5 : y >= 5.5, gap = Math.abs(10 - 2 * y), word = ceil ? 'shortage' : 'surplus';
+      var Qd = 10 - y, Qs = y, ok, msg, tgt;
+      if (typeof it.g === 'number') { tgt = ceil ? (10 - it.g) / 2 : (10 + it.g) / 2; ok = binds && Math.abs(y - tgt) <= 0.3; }
+      else { tgt = it.g === 'none' ? (ceil ? 7.5 : 2.5) : (ceil ? 2.5 : 7.5); ok = !mid && (it.g === 'bind' ? binds : !binds); }
+      var c = { t: nm + ' at ' + m2(y), ok: ok, why: '' };
+      if (ok) msg = '✅ Your ' + nm.toLowerCase() + ' at ' + m2(y) + (binds ? ' binds: buyers want ' + Qd.toFixed(1) + ' units, sellers offer ' + Qs.toFixed(1) + ', a ' + word + ' of ' + gap.toFixed(1) + '.' : ' is ' + (ceil ? 'above' : 'below') + ' $5, so the market stays at $5 and 5 units.');
+      else if (mid) msg = '❌ Your line sits at about the market price ($5), so it’s hard to tell what it does. Move it clearly ' + (hi ? 'ABOVE' : 'BELOW') + ' $5.';
+      else if (typeof it.g === 'number' && binds) msg = '❌ Your ' + nm.toLowerCase() + ' at ' + m2(y) + ' makes a ' + word + ' of ' + gap.toFixed(1) + ' units (buyers want ' + Qd.toFixed(1) + ', sellers offer ' + Qs.toFixed(1) + '). You needed ' + it.g + '. Move it ' + (y > tgt ? 'DOWN' : 'UP') + ' to ' + m2(tgt) + '.';
+      else if (binds) msg = '❌ A ' + nm.toLowerCase() + (ceil ? ' BELOW' : ' ABOVE') + ' $5 binds: it causes a ' + word + '. To have no effect, it must be ' + (ceil ? 'ABOVE' : 'BELOW') + ' the market price.';
+      else msg = '❌ A ' + nm.toLowerCase() + (ceil ? ' ABOVE' : ' BELOW') + ' $5 does nothing: the market price is already ' + (ceil ? 'lower' : 'higher') + '. To cause a ' + word + ', it must be ' + (ceil ? 'BELOW' : 'ABOVE') + ' $5.';
+      if (test) { done(ok, c); return; }
+      var rule = ceil ? 'A price ceiling is a MAXIMUM price. It only matters (binds) when it is set BELOW equilibrium; then buyers want more than sellers offer, a shortage.' : 'A price floor is a MINIMUM price. It only matters (binds) when it is set ABOVE equilibrium; then sellers offer more than buyers want, a surplus.';
+      if (typeof it.g === 'number') rule += ' Here demand is P = 10 − Q and supply is P = Q, so the ' + word + ' at price P is ' + (ceil ? '(10 − P) − P' : 'P − (10 − P)') + '.';
+      var p = Plot({ w: 420, h: 340 }); base(p);
+      if (!ok) p.line(0, tgt, 10, tgt, '#3ecf8e', 'A correct ' + (ceil ? 'ceiling' : 'floor'), { lx: -150, ly: tgt > 5 ? -6 : 16 });
+      p.line(0, y, 10, y, '#ffffff', 'Yours', { dash: true, lx: -45, ly: y > 5 ? -6 : 16 });
+      if (binds) { p.vguide(Qs, y, ''); p.vguide(Qd, y, ''); p.brace(Math.min(Qs, Qd), Math.max(Qs, Qd), 0.6, word.charAt(0).toUpperCase() + word.slice(1) + ' ' + gap.toFixed(1), ceil ? '#ff9f6b' : '#9fd3ff'); }
+      el.querySelector('.fb').innerHTML = '<div class="msg ' + (ok ? 'good' : 'bad') + '">' + (ok ? '✅ <b>Right!</b> ' : '❌ <b>Not quite.</b> ') + rule + ' ' + MI.ui.sayBtn(rule) + '<div style="margin-top:8px">' + msg + '</div></div><div class="small" style="margin-top:10px">📊 ' + (ok ? 'Your ' + nm.toLowerCase() + ':' : 'Your line and a correct one:') + '</div><div class="gwrap small-g">' + svg(p.html(), p.W, p.H, 'Supply and demand with a ' + nm.toLowerCase()) + '</div><a class="small glink" href="#graph/' + (ceil ? 'sd-ceiling' : 'sd-floor') + '">🎛️ Play with this graph</a>';
+      done(ok, c);
+    };
+  }
+  MI.tryit.pcDrill = {
+    name: 'Place the price control', icon: '🚧', blurb: 'Drag a price ceiling or floor to the right spot: binding or not, and the exact shortage or surplus.',
+    make: function (u, n) {
+      if (u && u !== 2) return [];
+      var list = PCQ.slice().sort(function () { return Math.random() - 0.5; }), out = [];
+      for (var i = 0; i < n; i++) { var x = list[i % list.length]; out.push({ u: 2, render: pcRender, k: x[0], g: x[1], ev: x[2], q: esc(x[2]), ch: [{ t: (x[0] === 'c' ? 'Price ceiling ' : 'Price floor ') + (typeof x[1] === 'number' ? 'making a gap of ' + x[1] : x[1] === 'bind' ? 'that binds' : 'that does nothing'), ok: true, why: '' }] }); }
+      return out;
+    },
+    count: function (u) { return !u || u === 2 ? PCQ.length : 0; }
+  };
 })();
