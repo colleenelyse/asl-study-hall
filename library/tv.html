@@ -24,6 +24,7 @@ header .where{margin-left:auto;font-size:2.8vh;font-weight:700;opacity:.9}
 .cover .made{position:absolute;inset:0;padding:2vh;color:#fff;display:flex;flex-direction:column;justify-content:space-between;font-weight:800;font-size:2.6vh}
 .info h2{font-size:6vh;line-height:1.05;margin:0 0 1vh}
 .info .by{font-size:3vh;color:var(--mute);margin:0 0 2vh}
+.info .hook{font-size:3.6vh;font-style:italic;font-weight:600;line-height:1.3;margin:0 0 2vh;max-width:60vw}
 .info .sum{font-size:3vh;line-height:1.35;margin:0 0 2vh;max-width:60vw;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
 .chips{display:flex;flex-wrap:wrap;gap:1vh}
 .chips span{background:#fff;border:.25vh solid var(--line);border-radius:99px;padding:.6vh 1.6vh;font-size:2.4vh;font-weight:700}
@@ -47,7 +48,7 @@ header .where{margin-left:auto;font-size:2.8vh;font-weight:700;opacity:.9}
 <div class="screen">
   <header><h1>📚 On the shelf right now</h1><span class="where" id="where"></span></header>
   <div class="main"><div class="spot" id="spot"></div>
-    <div class="side"><b>Find your next book</b><div id="qr"></div><div class="url" id="url">asl.cool/library</div><small>Scan with your phone. Tap a few things, get 3 to 5 books that are on the shelf.</small></div></div>
+    <div class="side"><b>Find your next book</b><div id="qr"></div><div class="url" id="url">asl.cool/library</div><small>Scan with your phone. Tap a few things, get up to 5 books that are on the shelf.</small></div></div>
   <div class="strip"><div class="lab" id="stripLab">Ready to check out today</div><div class="row" id="strip"></div></div>
 </div>
 <div class="sample" id="sample" hidden>Practice catalog: shelf status is made up</div>
@@ -66,9 +67,9 @@ var COLORS=['#2f6f62','#c8553d','#3b5ba5','#8a4f9e','#b07a1a','#456b2d','#a33b5b
 function cover(b){var c1=COLORS[hash(b.t)%COLORS.length],c2=COLORS[hash(b.a)%COLORS.length];
   return '<div class="cover" style="background:linear-gradient(160deg,'+c1+','+c2+')"><div class="made"><div>'+esc(b.t)+'</div><div>'+esc(b.a)+'</div></div>'+(b.img?'<img src="'+esc(b.img)+'" alt="" onerror="this.remove()">':'')+'</div>';}
 function load(){
-  return fetch('api/catalog',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();}).catch(function(){return fetch('seed.json').then(function(r){return r.json();}).then(function(b){return {books:b};});})
+  return fetch('api/catalog',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();}).catch(function(){return fetch('seed.json').then(function(r){return r.json();}).then(function(b){return {books:b,fallback:true};});})
   .then(function(d){
-    DATA.books=(d.books||[]).filter(function(b){return !b.hide;}); DATA.settings=Object.assign({},BF_DEFAULT_SETTINGS,d.settings||{}); DATA.live=!!d.catalogLive;
+    DATA.fallback=!!d.fallback; DATA.books=(d.books||[]).filter(function(b){return !b.hide;}); DATA.settings=Object.assign({},BF_DEFAULT_SETTINGS,d.settings||{}); DATA.live=!!d.catalogLive;
     DATA.loved={}; (d.loved||[]).forEach(function(id){DATA.loved[id]=1;});
     document.getElementById('sample').hidden=DATA.live;
     var c=campus(); document.getElementById('where').textContent=c?c+' Campus':'North and South';
@@ -77,7 +78,11 @@ function load(){
       IN=DATA.books.filter(function(b,i){var w=inAt(sh[i]);return c?w.indexOf(c)>-1:w.length;});
       build();
     });
-  }).catch(function(){});
+  }).catch(function(){
+    // Can't check the shelves: show NO books (never the last list, it may be out of date). The QR still works.
+    IN=[]; SPOTS=[]; document.getElementById('strip').innerHTML=''; document.getElementById('spot').innerHTML='';
+    document.getElementById('stripLab').textContent='Tap in at the Book Finder to see what\'s on the shelf';
+  });
 }
 function pickSome(list,n,seed){return list.slice().sort(function(a,b){return hash(a.id+seed)-hash(b.id+seed);}).slice(0,n);}
 function build(){
@@ -107,7 +112,7 @@ function show(){
   setTimeout(function(){
     var chips=[]; if(isNew(b)&&s.cat.indexOf('🆕')<0) chips.push('🆕 New on the shelf'); if(DATA.loved[b.id]&&s.cat.indexOf('💚')<0) chips.push('💚 Students loved this'); if(b.buzz&&s.cat.indexOf('🔥')<0) chips.push('🔥 Everyone\'s talking about it');
     (b.g||[]).slice(0,2).forEach(function(g){if(BF_GENRES[g])chips.push(BF_GENRES[g].em+' '+BF_GENRES[g].label);}); if(b.p) chips.push('about '+b.p+' pages');
-    el.innerHTML='<p class="cat">'+esc(s.cat)+'</p>'+cover(b)+'<div class="info"><h2>'+esc(b.t)+'</h2><p class="by">by '+esc(b.a)+'</p>'+(b.pickNote?'<p class="pnote">💬 '+(b.pickBy?'<b>'+esc(b.pickBy)+'</b> says: ':'')+'“'+esc(b.pickNote)+'”</p>':'<p class="sum"'+(b.es&&b.sumEs?' lang="es"':'')+'>'+esc(b.es&&b.sumEs?b.sumEs:b.sum)+'</p>')+'<div class="chips">'+chips.map(function(c){return '<span>'+esc(c)+'</span>';}).join('')+'</div>'+
+    el.innerHTML='<p class="cat">'+esc(s.cat)+'</p>'+cover(b)+'<div class="info"><h2>'+esc(b.t)+'</h2><p class="by">by '+esc(b.a)+'</p>'+(b.line||b.lineEs?'<p class="hook"'+(b.es&&b.lineEs?' lang="es"':'')+'>'+esc(b.es&&b.lineEs?b.lineEs:b.line)+'</p>':'')+(b.pickNote?'<p class="pnote">💬 '+(b.pickBy?'<b>'+esc(b.pickBy)+'</b> says: ':'')+'“'+esc(b.pickNote)+'”</p>':'<p class="sum"'+(b.es&&b.sumEs?' lang="es"':'')+'>'+esc(b.es&&b.sumEs?b.sumEs:b.sum)+'</p>')+'<div class="chips">'+chips.map(function(c){return '<span>'+esc(c)+'</span>';}).join('')+'</div>'+
       '<div class="dots">'+SPOTS.slice(0,Math.min(SPOTS.length,24)).map(function(_,i){return '<i class="'+(i===k%Math.min(SPOTS.length,24)?'on':'')+'"></i>';}).join('')+'</div></div>';
     el.classList.remove('fade');
   },600);

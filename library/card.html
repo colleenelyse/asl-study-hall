@@ -45,7 +45,7 @@ function show(b){
     (away?'<div class="box away">🚚 This book is at <b>'+esc(at)+' Campus</b>. Ask at the library desk to have it sent to your building.</div>'
          :'<div class="box">📍 On the shelf at <b>'+esc(at)+' Campus</b>. Find the call number on the spine, then check it out at the desk.</div>')+
     (b&&b.sum?'<div class="box sum">'+esc(b.es&&b.sumEs?b.sumEs:b.sum)+'</div>':'')+
-    (b&&b.cn?'<p><small>⚠️ Heads-up: '+esc(b.cn)+'</small></p>':'')+
+    (b&&b.cn?'<p><small>ℹ️ Content notes: '+esc(b.cn)+'</small></p>':'')+
     (b&&b.gb?'<a class="sample" target="_blank" rel="noopener" href="'+('https:'+'/'+'/books.google.com/books?id='+encodeURIComponent(b.gb)+'&printsec=frontcover')+'">📖 Read the first pages</a><p style="text-align:center;margin:4px 0 0"><small>A free sample from Google Books. Try a few pages before you go to the shelf.</small></p>':'')+
     '<div id="mapHere"></div><div id="nextHere"></div>'+
     (b?'<div class="box vote"><b>Read it? Tell other students.</b><div class="row"><button data-v="1">👍 Loved it</button><button data-v="-1">👎 Not for me</button></div><p id="vmsg" style="margin:8px 0 0"><small>No names. Just a count.</small></p></div>':'')+

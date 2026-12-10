@@ -39,6 +39,7 @@ function cleanBook(b) {
   const out = { id: str(b.id, 80).toLowerCase().replace(/[^a-z0-9-]/g, ''), t: str(b.t, 200).trim(), a: str(b.a, 200).trim(), nf: !!b.nf, gn: !!b.gn, es: !!b.es,
     g: tags(b.g, 6), i: tags(b.i, 8), feel: ['light', 'emotional', 'intense'].includes(b.feel) ? b.feel : 'light', p: Math.max(0, Math.min(5000, parseInt(b.p, 10) || 0)), s: !!b.s,
     call: str(b.call, 60).trim(), sum: str(b.sum, 1200), sumEs: str(b.sumEs, 1200), cn: str(b.cn, 200), cnEs: str(b.cnEs, 200), img: '', isbn: str(b.isbn, 20).replace(/[^0-9Xx]/g, ''), pick: !!b.pick, hide: !!b.hide, gb: /^[\w-]{6,20}$/.test(b.gb || '') ? b.gb : '',      // 📖 Google Books volume with a free preview ("Read the first pages" on the phone page)
+    line: str(b.line, 200), lineEs: str(b.lineEs, 220),      // one-line hook (original)
     back: str(b.back, 1400), backEs: str(b.backEs, 1600),      // 📖 back-cover summary (original, written for the Book Finder)
     pickNote: str(b.pickNote, 220).trim(), pickBy: str(b.pickBy, 60).trim(),      // 💬 staff pick note: one sentence + who said it (typed by library staff)
    

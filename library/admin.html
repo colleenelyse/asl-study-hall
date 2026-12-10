@@ -181,7 +181,7 @@ document.getElementById('nav').onclick=function(e){var t=e.target.closest('[data
 function draw(){ if(TAB==='books') drawBooks(); else if(TAB==='stats') drawStats(); else if(TAB==='import') drawImport(); else if(TAB==='check') drawCheck(); else if(TAB==='assign') drawAssign(); else if(TAB==='maps') drawMaps(); else drawSettings(); }
 
 // ---------------- books ----------------
-var FILTERS=[['all','All'],['pick','⭐ Staff picks'],['hide','Hidden'],['nocover','No cover'],['es','Spanish'],['gn','Graphic'],['nf','Nonfiction'],['cn','Has heads-up'],['easy','🧩 Easy to read'],['buzz','🔥 Talked about'],['new','🆕 New']];
+var FILTERS=[['all','All'],['pick','⭐ Staff picks'],['hide','Hidden'],['nocover','No cover'],['es','Spanish'],['gn','Graphic'],['nf','Nonfiction'],['cn','Has content notes'],['easy','🧩 Easy to read'],['buzz','🔥 Talked about'],['new','🆕 New']];
 function matches(b){
   if(FILTER==='pick'&&!b.pick)return false; if(FILTER==='hide'&&!b.hide)return false; if(FILTER==='nocover'&&b.img)return false;
   if(FILTER==='es'&&!b.es)return false; if(FILTER==='gn'&&!b.gn)return false; if(FILTER==='nf'&&!b.nf)return false; if(FILTER==='cn'&&!b.cn)return false; if(FILTER==='easy'&&b.lvl!=='easy')return false; if(FILTER==='buzz'&&!b.buzz)return false; if(FILTER==='new'&&!newArrival(b))return false;
@@ -221,9 +221,11 @@ function openEd(book){
     '<label class="f">How it feels</label><div class="chips" data-feel>'+BF_FEELS.map(function(f){return '<button type="button" data-k="'+f.id+'" class="'+(b.feel===f.id?'on':'')+'">'+f.em+' '+esc(f.label)+'</button>';}).join('')+'</div>'+
     '<label class="f">Summary for students (2 or 3 short sentences, no spoilers)</label><textarea id="e_sum">'+esc(b.sum)+'</textarea>'+
     '<div id="esBox"'+(b.es?'':' hidden')+'><label class="f">Spanish summary (shown first for Spanish books)</label><textarea id="e_sumEs">'+esc(b.sumEs)+'</textarea></div>'+
+    '<label class="f">✨ One-line hook (shown under the title on the kiosk and on the TV; one short, intriguing sentence, no spoilers)</label><input type="text" id="e_line" maxlength="200" value="'+esc(b.line||'')+'">'+
+    '<label class="f">✨ One-line hook in Spanish (optional)</label><input type="text" id="e_lineEs" maxlength="220" value="'+esc(b.lineEs||'')+'">'+
     '<label class="f">📖 What’s it about? (the summary a student reads when they tap “What’s it about?” on the kiosk; a short paragraph or two, no spoilers, in your own words)</label><textarea id="e_back" style="min-height:110px">'+esc(b.back||'')+'</textarea>'+
     '<label class="f">📖 What’s it about? in Spanish (optional)</label><textarea id="e_backEs" style="min-height:90px">'+esc(b.backEs||'')+'</textarea>'+
-    '<label class="f">Heads-up (optional, e.g. "Violence and strong language.")</label><input type="text" id="e_cn" value="'+esc(b.cn)+'">'+
+    '<label class="f">ℹ️ Content notes (optional, specific and short, e.g. "Violence, strong language." Leave empty if none.)</label><input type="text" id="e_cn" value="'+esc(b.cn)+'">'+
     '<label class="f">Cover</label><div class="coverPick"><div id="e_thumb">'+thumb(b)+'</div><div style="flex:1"><button class="b" id="findCover" type="button">Find a cover</button> <button class="b" id="noCover" type="button">No picture</button>'+
     '<input type="text" id="e_img" value="'+esc(b.img)+'" placeholder="or paste a picture link (https://…)" style="margin-top:8px"><div class="found" id="found"></div></div></div>'+
     '<div class="foot"><button class="b go" id="edDone">Done</button>'+(isNew?'':'<button class="b red" id="edDel">Delete this book</button>')+'<span class="lead" style="margin:auto 0">Then press <b>Save changes</b> at the top.</span></div>';
@@ -244,7 +246,7 @@ function saveEd(){
   var b=EDIT.b;
   b.t=val('e_t').trim(); b.a=val('e_a').trim(); b.call=val('e_call').trim().toUpperCase(); b.p=parseInt(val('e_p'),10)||0; b.isbn=val('e_isbn').replace(/[^0-9Xx]/g,'');
   ['nf','gn','es','s','pick','hide','teen','pics','buzz','screen','hook'].forEach(function(k){b[k]=document.getElementById('e_'+k).checked;}); b.gb=EDIT.b.gb||''; b.lvl=val('e_lvl'); b.pickNote=val('e_pnote').trim(); b.pickBy=val('e_pby').trim(); if(b.pickNote) b.pick=true; var nw=document.getElementById('e_new').checked; if(nw&&!newArrival(b)) b.added=todayStr(); if(!nw) b.added='';
-  b.sum=val('e_sum').trim(); b.back=val('e_back').trim(); b.backEs=val('e_backEs').trim(); b.sumEs=document.getElementById('e_sumEs').value.trim(); b.cn=val('e_cn').trim(); b.img=val('e_img').trim();
+  b.sum=val('e_sum').trim(); b.line=val('e_line').trim(); b.lineEs=val('e_lineEs').trim(); b.back=val('e_back').trim(); b.backEs=val('e_backEs').trim(); b.sumEs=document.getElementById('e_sumEs').value.trim(); b.cn=val('e_cn').trim(); b.img=val('e_img').trim();
   if(!b.t||!b.a){alert('Please type the title and the author.');return;}
   if(!b.call){alert('Please type the call number from the spine label.');return;}
   if(!b.g.length){alert('Please tap at least one kind of book, so students can find it.');return;}

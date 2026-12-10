@@ -3,6 +3,8 @@
 // ===================== Availability =====================
 // The ONE place the kiosk asks "is this book on a shelf right now?".  Answer per book: { North:'in'|'out'|'none', South:... }
 function checkShelves(books){
+  // If the book list came from the backup file (asl.cool couldn't be reached), there is NO shelf status we can trust: refuse.
+  if (DATA.fallback) return Promise.reject(new Error('Book list is the backup copy'));
   if (!DATA.live) return Promise.resolve(books.map(sampleShelves));
   // The live catalog (Mackin VISION, school network only) plugs in here.
   return Promise.reject(new Error('Catalog not connected'));

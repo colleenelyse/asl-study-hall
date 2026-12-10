@@ -30,7 +30,7 @@ var BF_KINDS = [
   {id:'nonfiction', em:'🌍', label:'Real stuff', sub:'True stories that actually happened'},
   {id:'graphic', em:'💬', label:'Graphic novels & manga', sub:'Pictures, please'},
   {id:'spanish', em:'📗', label:'Libros en español', sub:'Books in Spanish'},
-  {id:'any', em:'🎲', label:'Idk, surprise me', sub:'Any of these'}
+  {id:'any', em:'🎲', label:'I\'m open to anything', sub:'Any of these'}
 ];
 // 2026-12-09 Colleen: "I want some honesty in this kiosk... things actual teenagers would say."
 var BF_READER = [
