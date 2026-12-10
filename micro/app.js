@@ -97,6 +97,20 @@
     });
   }
   function tally(k, ok) { var t = store.tally[k] || [0, 0]; t[1]++; if (ok) t[0]++; store.tally[k] = t; save(); }
+  MI.predictTally = function (id, ok) { tally('g-' + id, ok); };
+  /* graph predictions (Try it › Predict first, Graph challenge): totals and the graphs to try again */
+  function graphStats() {
+    var r = 0, n = 0, weak = [];
+    Object.keys(store.tally).forEach(function (k) {
+      if (k.indexOf('g-') !== 0) return; var v = store.tally[k], id = k.slice(2); r += v[0]; n += v[1];
+      if (MI.graphNames[id] && v[1] >= 3 && v[0] / v[1] < 0.8) weak.push({ id: id, pct: Math.round(100 * v[0] / v[1]), n: v[1] });
+    });
+    weak.sort(function (x, y) { return x.pct - y.pct || y.n - x.n; });
+    return { r: r, n: n, pct: n ? Math.round(100 * r / n) : null, weak: weak.slice(0, 5) };
+  }
+  function graphWeakList(gs, links) {
+    return '<ul class="tricky">' + gs.weak.map(function (w) { return '<li><b>' + esc(MI.graphNames[w.id]) + '</b> <span class="small">(' + w.pct + '% right in ' + w.n + ' predictions)</span>' + (links ? ' <a href="#graph/' + w.id + '">Try it again →</a>' : '') + '</li>'; }).join('') + '</ul>';
+  }
   MI.ui = { esc: esc, shuffle: shuffle, sayBtn: sayBtn, mc: function (el, x, done) { mc(el, { q: x.q, ch: x.c.map(function (c, j) { return { t: c, ok: j === 0, why: x.w[j] }; }) }, done); }, tally: tally };
 
   /* ---------- quiz runner ---------- */
@@ -564,9 +578,10 @@
       '<h2>📋 AP Microeconomics study report</h2>' +
       '<p><label class="noprint small" for="rname">Your name (stays on this device): </label><input id="rname" class="rname" value="' + esc(store.name || '') + '" placeholder="Your name"> <span class="small">· ' + d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) + '</span></p>' +
       '<div style="overflow-x:auto"><table class="sheet rtab"><tr><th>Unit</th><th>Best quiz</th><th>Best AP-level</th><th>All answers</th><th>Seen</th></tr>' + rows + '</table></div>' +
-      '<div class="rgrid"><div><b>' + seenAll + '</b> of ' + qAll + ' questions seen</div><div><b>' + (store.best.final != null ? store.best.final + '%' : '—') + '</b> best practice final</div><div><b>' + ((store.mockHist || []).length ? store.mockHist[store.mockHist.length - 1].ap : '—') + '</b> latest mock AP estimate (rough)</div><div><b>' + streak() + '</b>-day streak (longest ' + ((store.daily || {}).best || 0) + ')</div><div><b>' + known + '</b> flashcards marked “got it”</div><div><b>' + frqs + '</b> free-response questions practiced</div><div><b>' + Object.keys(store.bank).length + '</b> mistakes saved to review</div></div>' +
+      '<div class="rgrid"><div><b>' + seenAll + '</b> of ' + qAll + ' questions seen</div><div><b>' + (store.best.final != null ? store.best.final + '%' : '—') + '</b> best practice final</div><div><b>' + ((store.mockHist || []).length ? store.mockHist[store.mockHist.length - 1].ap : '—') + '</b> latest mock AP estimate (rough)</div><div><b>' + streak() + '</b>-day streak (longest ' + ((store.daily || {}).best || 0) + ')</div><div><b>' + known + '</b> flashcards marked “got it”</div><div><b>' + frqs + '</b> free-response questions practiced</div><div><b>' + Object.keys(store.bank).length + '</b> mistakes saved to review</div>' + (function () { var gs = graphStats(); return '<div><b>' + (gs.n ? gs.pct + '%' : '—') + '</b> graph predictions right' + (gs.n ? ' (' + gs.n + ')' : '') + '</div>'; })() + '</div>' +
       '<h3>Final-review drills (best)</h3><p>' + MI.drillOrder.map(function (id) { var dd = MI.drill[id]; return dd.icon + ' ' + dd.name + ': ' + (store.best['d-' + id] != null ? store.best['d-' + id] + '%' : '—'); }).join(' · ') + '</p>' +
       '<h3>Trickiest topics</h3>' + (tk.length ? trickyList(tk, false) : '<p>None yet: keep practicing and this fills in.</p>') +
+      (function () { var gs = graphStats(); return gs.weak.length ? '<h3>Graphs to practice</h3>' + graphWeakList(gs, false) : ''; })() +
       '<p class="small">From the asl.cool AP Micro Review. Practice only; scores are kept on this device.</p></div>');
     var rn = document.getElementById('rname'); rn.oninput = function () { store.name = rn.value.slice(0, 60); save(); };
   }
@@ -581,7 +596,7 @@
     }).join('');
     var labs = MI.labOrder.filter(function (id) { return store.tally['lab-' + id]; }).map(function (id) { var t = store.tally['lab-' + id]; return '<li>' + MI.labs[id].icon + ' ' + MI.labs[id].name + ': ' + t[0] + ' of ' + t[1] + ' right</li>'; }).join('');
     var frqs = Object.keys(store.frq).length;
-    page(['#', 'Home'], '<div class="card"><h2>📊 My progress</h2>' + rows + (function () { var tk = trickiest(5); return '<h3>🧩 My trickiest topics</h3>' + (tk.length ? trickyList(tk, true) : '<p class="small">Answer more questions and your trickiest topics show up here.</p>'); })() + '<h3>Mock AP exam</h3><p>' + ((store.mockHist || []).length ? store.mockHist.map(function (h) { return h.d + ': estimated ' + h.ap + ' (multiple choice ' + h.mcq + '%, free response ' + h.fr + '%)'; }).join('<br>') : 'Not taken yet.') + '</p><h3>Practice final</h3><p>' + (store.best.final != null ? 'Best: ' + store.best.final + '%' : 'Not taken yet.') + '</p><h3>Daily 10</h3><p>' + (store.best.daily != null ? 'Best: ' + store.best.daily + '%. Longest streak: ' + ((store.daily || {}).best || 0) + ' days.' : 'Not tried yet.') + '</p><h3>Final-review drills</h3><ul>' + MI.drillOrder.map(function (id) { var d = MI.drill[id]; return '<li>' + d.icon + ' ' + d.name + ': ' + (store.best['d-' + id] != null ? 'best ' + store.best['d-' + id] + '% (all units)' : 'not tried yet') + '</li>'; }).join('') + '</ul><h3>Free-response</h3><p>' + frqs + ' question' + (frqs === 1 ? '' : 's') + ' practiced.</p>' + (labs ? '<h3>Lab challenges</h3><ul>' + labs + '</ul>' : '') +
+    page(['#', 'Home'], '<div class="card"><h2>📊 My progress</h2>' + rows + (function () { var tk = trickiest(5); return '<h3>🧩 My trickiest topics</h3>' + (tk.length ? trickyList(tk, true) : '<p class="small">Answer more questions and your trickiest topics show up here.</p>'); })() + '<h3>Mock AP exam</h3><p>' + ((store.mockHist || []).length ? store.mockHist.map(function (h) { return h.d + ': estimated ' + h.ap + ' (multiple choice ' + h.mcq + '%, free response ' + h.fr + '%)'; }).join('<br>') : 'Not taken yet.') + '</p><h3>Practice final</h3><p>' + (store.best.final != null ? 'Best: ' + store.best.final + '%' : 'Not taken yet.') + '</p><h3>Daily 10</h3><p>' + (store.best.daily != null ? 'Best: ' + store.best.daily + '%. Longest streak: ' + ((store.daily || {}).best || 0) + ' days.' : 'Not tried yet.') + '</p><h3>Final-review drills</h3><ul>' + MI.drillOrder.map(function (id) { var d = MI.drill[id]; return '<li>' + d.icon + ' ' + d.name + ': ' + (store.best['d-' + id] != null ? 'best ' + store.best['d-' + id] + '% (all units)' : 'not tried yet') + '</li>'; }).join('') + '</ul>' + (function () { var gs = graphStats(); return '<h3>🎯 Graph predictions</h3><p>' + (gs.n ? gs.r + ' of ' + gs.n + ' right (' + gs.pct + '%).' : 'Not tried yet. Try the <a href="#gchal/0/' + Date.now() + '">🎲 Graph challenge</a>.') + '</p>' + (gs.weak.length ? '<p class="small">Graphs to try again:</p>' + graphWeakList(gs, true) : ''); })() + '<h3>Free-response</h3><p>' + frqs + ' question' + (frqs === 1 ? '' : 's') + ' practiced.</p>' + (labs ? '<h3>Lab challenges</h3><ul>' + labs + '</ul>' : '') +
       '<div class="actions"><a class="btn primary" href="#report">📋 Printable report</a><button class="btn ghost" id="wipe">Start fresh (erase my progress)</button></div></div>');
     document.getElementById('wipe').onclick = function () { if (confirm('Erase all your scores and saved mistakes on this device?')) { store = { best: {}, bank: {}, cards: {}, frq: {}, tally: {}, seen: {}, daily: {} }; save(); progressPage(); } };
   }

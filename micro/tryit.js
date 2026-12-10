@@ -384,7 +384,7 @@
         pd.querySelector('[data-chk]').onclick = function () {
           pd.dataset.done = '1'; this.style.display = 'none'; var right = 0;
           pick.qs.forEach(function (q, j) {
-            var row = pd.querySelector('.pq[data-j="' + j + '"]'), ok = ans[j] === q.d; if (ok) right++;
+            var row = pd.querySelector('.pq[data-j="' + j + '"]'), ok = ans[j] === q.d; if (ok) right++; if (MI.predictTally) MI.predictTally(id, ok);
             row.querySelectorAll('[data-d]').forEach(function (x) { if (x.dataset.d === q.d) x.classList.add('right'); else if (x.dataset.d === ans[j]) x.classList.add('wrong'); });
             row.insertAdjacentHTML('beforeend', '<div class="small">' + (ok ? '✅ ' : '❌ ') + esc(q.k) + ': ' + esc(q.a) + ' → ' + esc(q.z) + '</div>');
           });
