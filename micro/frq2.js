@@ -166,6 +166,38 @@
      "pts": "1 point: −0.5. 1 point: inferior, because the income elasticity is negative."
     }
    ]
+  },
+  {
+   "title": "Pumpkins in October: supply, income, and cross-price elasticity",
+   "g": "pes",
+   "setup": "Pumpkins for carving are sold in a perfectly competitive market in the town of Maple Ridge. Farms plant pumpkins in the spring, so by October the number of pumpkins for sale this season is fixed: farmers cannot grow any more before Halloween. Pumpkins are a normal good.",
+   "parts": [
+    {
+     "q": "(a) Family incomes in Maple Ridge rise this October. Draw a correctly labeled graph of the October pumpkin market, using a vertical supply curve, and show the effect of the income increase on the equilibrium price and quantity.",
+     "a": "Label the axes Price and Quantity. Draw a <b>vertical</b> supply curve at the fixed quantity and a downward-sloping demand curve D<sub>1</sub>. Because pumpkins are normal, higher incomes shift demand <b>right</b> to D<sub>2</sub>. The equilibrium <b>price rises</b>, and the <b>quantity stays the same</b> (it cannot change this season).",
+     "pts": "1 point: correctly labeled graph with vertical supply. 1 point: demand shifts right, price rises, quantity unchanged."
+    },
+    {
+     "q": "(b) What is the price elasticity of supply for pumpkins in October? Explain.",
+     "a": "<b>Zero: perfectly inelastic.</b> The quantity supplied cannot change at all when the price changes, because pumpkins take months to grow and none can be added this season.",
+     "pts": "1 point: zero (perfectly inelastic), with the reason that quantity cannot change in time."
+    },
+    {
+     "q": "(c) After seeing high prices, farmers plant more the next spring. Over that year, the price of a pumpkin rises from $4 to $6, and the quantity supplied rises from 1,000 to 2,000 pumpkins. Using the midpoint method, calculate the price elasticity of supply. Is supply elastic or inelastic over this longer period?",
+     "a": "%ΔQ = 1,000 ÷ 1,500 ≈ 66.7%. %ΔP = $2 ÷ $5 = 40%. E<sub>s</sub> = 66.7% ÷ 40% ≈ <b>1.67</b>, which is greater than 1, so supply is <b>elastic</b>. With more time, farmers can respond much more to a price change.",
+     "pts": "1 point: about 1.67 with work shown. 1 point: elastic."
+    },
+    {
+     "q": "(d) When family incomes rose 10%, the quantity of pumpkins demanded at each price rose 5%. Calculate the income elasticity of demand. Is a pumpkin a necessity or a luxury? Explain.",
+     "a": "5% ÷ 10% = <b>0.5</b>. It is positive, so pumpkins are a normal good, and it is between 0 and 1, so purchases rise more slowly than income: a <b>necessity</b>.",
+     "pts": "1 point: 0.5. 1 point: necessity, because it is positive but less than 1."
+    },
+    {
+     "q": "(e) The price of pumpkin-carving kits rises 20%, and the quantity of pumpkins demanded falls 6%. Calculate the cross-price elasticity of demand for pumpkins, and identify how the two goods are related.",
+     "a": "−6% ÷ 20% = <b>−0.3</b>. It is negative, so pumpkins and carving kits are <b>complements</b>: they are used together, so a pricier kit means fewer pumpkins bought.",
+     "pts": "1 point: −0.3. 1 point: complements, because the sign is negative."
+    }
+   ]
   }
  ],
  "3": [
@@ -239,6 +271,43 @@
      "q": "(d) The market price falls to $20 per repair. Will the kiosk produce or shut down in the short run? Identify its loss and explain.",
      "a": "<b>Shut down</b>, with a loss of <b>$100</b> (its fixed cost). Minimum AVC is $25 (at 2 or 3 repairs: $50 ÷ 2 = $75 ÷ 3 = $25), and $20 is below it, so every way of producing loses more than $100. For example, 2 repairs: TR = $40, TVC = $50, loss = $100 + $10 = $110.",
      "pts": "1 point: “shut down” because P is below minimum AVC ($25). 1 point: a loss of $100."
+    }
+   ]
+  },
+  {
+   "title": "Growing a bike-helmet company: long-run costs",
+   "g": "lratc",
+   "setup": "Brightline makes bike helmets. In the long run it can choose any size of factory. The table shows its long-run average total cost (LRATC) at different output levels.<table class=\"dt\"><tr><th>Helmets per month</th><th>LRATC</th></tr><tr><td>1,000</td><td>$40</td></tr><tr><td>2,000</td><td>$30</td></tr><tr><td>3,000</td><td>$25</td></tr><tr><td>4,000</td><td>$25</td></tr><tr><td>5,000</td><td>$25</td></tr><tr><td>6,000</td><td>$28</td></tr><tr><td>7,000</td><td>$33</td></tr></table>",
+   "parts": [
+    {
+     "q": "(a) Draw a correctly labeled long-run average total cost curve for Brightline. Label the ranges of output with economies of scale, constant returns to scale, and diseconomies of scale.",
+     "a": "Label the axes Average cost and Output. LRATC <b>falls</b> from 1,000 to 3,000 helmets (<b>economies of scale</b>), is <b>flat</b> from 3,000 to 5,000 (<b>constant returns to scale</b>), and <b>rises</b> after 5,000 (<b>diseconomies of scale</b>).",
+     "pts": "1 point: correctly labeled LRATC with the three ranges in the right places."
+    },
+    {
+     "q": "(b) Identify Brightline’s minimum efficient scale.",
+     "a": "<b>3,000 helmets per month</b>: the smallest output where LRATC reaches its lowest level ($25).",
+     "pts": "1 point: 3,000 helmets."
+    },
+    {
+     "q": "(c) Give one reason LRATC falls as Brightline grows from 1,000 to 3,000 helmets.",
+     "a": "Any one: workers can <b>specialize</b> in one task; the company can <b>buy materials in bulk</b> at a discount; it can use <b>large, efficient machines</b> that only pay off at high output.",
+     "pts": "1 point: one correct source of economies of scale."
+    },
+    {
+     "q": "(d) Explain why LRATC rises when Brightline grows from 5,000 to 7,000 helmets.",
+     "a": "<b>Diseconomies of scale:</b> the company is so big that it becomes hard to manage. More layers of managers, slower communication, and coordination problems raise the cost of each helmet.",
+     "pts": "1 point: diseconomies of scale, with a management or coordination reason."
+    },
+    {
+     "q": "(e) A classmate says, “LRATC rises after 5,000 helmets because of diminishing marginal returns.” Is the classmate correct? Explain.",
+     "a": "<b>No.</b> Diminishing marginal returns is a <b>short-run</b> idea: it happens when at least one input (like the factory) is fixed. On the LRATC curve <b>every</b> input can change, so rising LRATC is caused by <b>diseconomies of scale</b>.",
+     "pts": "1 point: no, with the short-run (fixed input) vs long-run (all inputs change) difference."
+    },
+    {
+     "q": "(f) All helmet buyers together buy 30,000 helmets a month at a price of $25. What is the largest number of firms like Brightline that could each produce at minimum efficient scale? Would you expect this market to have many firms or very few? Explain.",
+     "a": "30,000 ÷ 3,000 = <b>10 firms</b>. Since several firms can each reach the lowest average cost, the market can support <b>many</b> firms. (If minimum efficient scale were as large as the whole market, only <b>one</b> firm could produce at the lowest cost: a natural monopoly.)",
+     "pts": "1 point: 10 firms. 1 point: many firms, because MES is small compared with total demand."
     }
    ]
   }

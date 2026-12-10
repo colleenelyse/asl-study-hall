@@ -83,12 +83,12 @@
         btns.forEach(function (x) { x.disabled = true; });
         if (opts.test) { b.classList.add('picked'); done(c.ok, c); return; }
         btns.forEach(function (x, i) { if (ch[i].ok) x.classList.add('right'); else if (x !== b) x.classList.add('dim'); });
-        var fb;
-        if (c.ok) fb = '<div class="msg good">✅ <b>Right!</b> ' + c.why + ' ' + sayBtn(c.why) + '</div>';
+        var fb, rw = function (w) { return String(w || '').replace(/^Right[.!]\s*/, ''); };
+        if (c.ok) fb = '<div class="msg good">✅ <b>Right!</b> ' + rw(c.why) + ' ' + sayBtn(rw(c.why)) + '</div>';
         else {
           b.classList.add('wrong');
           fb = '<div class="msg bad">❌ <b>Not quite.</b> ' + c.why + ' ' + sayBtn(c.why) +
-            '<div class="rightans">✅ <b>' + (it.thumbs ? 'Graph ' + 'ABCD'[ch.indexOf(right)] + ' (green)' : right.t) + '</b>: ' + right.why + ' ' + sayBtn(right.why) + '</div></div>';
+            '<div class="rightans">✅ <b>' + (it.thumbs ? 'Graph ' + 'ABCD'[ch.indexOf(right)] + ' (green)' : right.t) + '</b>: ' + rw(right.why) + ' ' + sayBtn(rw(right.why)) + '</div></div>';
         }
         if (it.g) fb += '<div class="small" style="margin-top:10px">📊 The graph for this idea:</div><div class="gwrap small-g">' + MI.g(it.g) + '</div>';
         el.querySelector('.fb').innerHTML = fb;

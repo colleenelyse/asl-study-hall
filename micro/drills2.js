@@ -268,6 +268,85 @@
     },
     count: function (u) { return SH.filter(function (x) { return !u || x[0] === u; }).length; }
   };
+  /* ===================== Name it (clue sorting for the vocabulary topics: 1.1, 1.2, 4.1, 5.1, 6.3) ===================== */
+  // each set: [unit, topic, ask, bins {key: [label, meaning]}, clues [[key, clue, why]]]
+  var NM = [
+    [1, '1.1', 'Which factor of production is this?', { land: ['Land', 'natural resources, as they come from nature'], labor: ['Labor', 'human time and effort, paid with wages'], cap: ['Capital', 'human-made tools, machines, and buildings used to make other goods'], ent: ['Entrepreneurship', 'the person who combines resources, takes the risk, and earns profit'] }, [
+      ['cap', 'The oven in a bakery', 'The oven is a human-made tool used to make bread.'],
+      ['land', 'The fish in a lake that a fishing company catches', 'Fish come from nature, so they count as land.'],
+      ['labor', 'The hours a cashier works at a grocery store', 'Human time and effort is labor.'],
+      ['ent', 'A student who uses her savings to start a dog-walking business', 'She combines resources and takes the risk of losing her savings.'],
+      ['cap', 'A delivery truck owned by a florist', 'The truck is a human-made tool used to provide a service.'],
+      ['land', 'The oil under a farmer’s field', 'Oil is a natural resource, so it is land.'],
+      ['labor', 'A mechanic’s skill and effort fixing a car', 'Human effort, even very skilled effort, is labor.'],
+      ['cap', 'The computers in a design studio', 'Computers are human-made equipment used to produce designs.'],
+      ['land', 'Sunlight and water that a farm uses to grow corn', 'Sunlight and water come from nature.'],
+      ['ent', 'The person who decides to open a new food truck and risks losing money if it fails', 'Organizing resources and taking the risk is entrepreneurship.'] ]],
+    [1, '1.1', 'Which payment does this resource owner earn?', { wage: ['Wages', 'the payment for labor'], rent: ['Rent', 'the payment for land'], int: ['Interest', 'the payment for capital'], prof: ['Profit', 'the payment for entrepreneurship'] }, [
+      ['rent', 'A farmer pays a landowner to use a field for the summer.', 'Payment for land is rent.'],
+      ['wage', 'A lifeguard is paid $15 an hour.', 'Payment for labor is wages.'],
+      ['prof', 'The owner of a new taco shop keeps what is left after all costs are paid.', 'What the risk-taker keeps is profit.'],
+      ['int', 'A bakery pays a lender each year for the money it borrowed to buy new ovens.', 'Payment for capital is interest.'],
+      ['rent', 'A food truck pays the city to park on a lot by the beach.', 'Paying to use land is rent.'],
+      ['wage', 'A tutor earns $30 for each hour of teaching.', 'Payment for labor is wages.'] ]],
+    [1, '1.2', 'Which kind of economic system is this?', { mkt: ['Market economy', 'buyers and sellers decide what is made, how, and for whom, guided by prices'], cmd: ['Command economy', 'the government decides what is made, how, and for whom'], mix: ['Mixed economy', 'mostly markets, but the government also plays a role'] }, [
+      ['cmd', 'A central planning office tells each factory how many shoes to make this year and sets their price.', 'The government, not buyers and sellers, makes the decisions.'],
+      ['mkt', 'Shops make whatever they think will sell, and prices rise or fall with buyers’ choices. The government does not step in.', 'Prices and private choices decide everything.'],
+      ['mix', 'Most stores set their own prices, but the government runs the post office, sets a minimum wage, and pays for public schools.', 'Markets do most of the work, with some government decisions.'],
+      ['cmd', 'The government assigns each graduate to a job and decides how much each worker is paid.', 'The government answers “for whom” and “how.”'],
+      ['mkt', 'A new phone sells out, so its price climbs and companies rush to make more, with no government rules on price or output.', 'Prices signal what to make, and producers respond on their own.'],
+      ['mix', 'Farmers grow what they choose and sell at market prices, but the government gives them subsidies and inspects food safety.', 'Private choices plus some government roles.'] ]],
+    [4, '4.1', 'Which market structure is this?', { pc: ['Perfect competition', 'many firms, identical products, easy entry: every firm is a price taker'], mc: ['Monopolistic competition', 'many firms, slightly different products, easy entry'], olig: ['Oligopoly', 'a few big firms that watch each other, with high barriers to entry'], mono: ['Monopoly', 'one seller of a product with no close substitutes and high barriers to entry'] }, [
+      ['pc', 'Hundreds of farms sell identical bushels of wheat. No farm can change the market price.', 'Many sellers of an identical product, so each one is a price taker.'],
+      ['mc', 'A street has twelve nail salons. Each one has its own styles and prices, and a new salon can open easily.', 'Many firms selling slightly different products with easy entry.'],
+      ['olig', 'Three big companies sell almost all the country’s cell phone plans, and each one changes prices right after the others do.', 'A few firms that react to one another: interdependence.'],
+      ['mono', 'One company owns the only bridge to an island, and there is no ferry.', 'One seller, no close substitute, and others cannot enter.'],
+      ['mc', 'A town has many pizza places. Each one advertises its own crust and toppings.', 'Product differentiation and advertising with many firms.'],
+      ['olig', 'Two airlines fly between two small cities, and starting a new airline costs millions of dollars.', 'A few firms with a high barrier to entry.'],
+      ['pc', 'Many sellers at a market sell the same grade of eggs, and buyers see no difference between them.', 'Identical products and many sellers.'],
+      ['mono', 'A drug company holds the patent on the only medicine for a rare disease.', 'The patent is a legal barrier: there is one seller.'],
+      ['mc', 'Dozens of coffee shops each sell their own special drinks and try to build loyal customers.', 'Many firms, differentiated products, easy entry.'],
+      ['olig', 'Four companies make nearly all the video game consoles sold, and each one plans its prices around what the others might do.', 'A few large firms that are interdependent.'] ]],
+    [5, '5.1', 'Is this a product market or a factor market?', { prod: ['Product market', 'households buy goods and services from firms'], fact: ['Factor market', 'firms buy or rent resources (labor, land, capital) from households'] }, [
+      ['fact', 'A pizza shop hires a new delivery driver.', 'The firm is buying labor, a resource: factor market.'],
+      ['prod', 'A family buys a large pizza for dinner.', 'A household buys a finished good: product market.'],
+      ['fact', 'A car wash rents a lot from a landowner.', 'The firm is renting land, a resource.'],
+      ['prod', 'A teenager pays for a haircut.', 'A household buys a service: product market.'],
+      ['fact', 'A bakery pays a worker $16 an hour to decorate cakes.', 'Paying wages for labor happens in the factor market.'],
+      ['prod', 'A student buys a used bike from a bike shop.', 'A household buying a good from a firm is the product market.'] ]],
+    [5, '5.1', 'Why does this firm want more workers? (Derived demand)', { der: ['Because more people want the product the workers make', 'derived demand: the demand for labor comes from the demand for the product'], wage: ['Because workers will now accept lower wages', 'a wage change moves along labor demand; it does not explain why demand for labor grew'], gov: ['Because the government requires it', 'firms in a market hire because workers add to revenue, not by order'] }, [
+      ['der', 'Ice-cream sales jump during a heat wave, and the shop hires two more scoopers.', 'The demand for scoopers comes from the demand for ice cream.'],
+      ['der', 'More people start riding bikes to work, and a repair shop hires another mechanic.', 'More demand for bike repairs raises the demand for mechanics.'],
+      ['der', 'A new video game becomes a hit, and the company hires more programmers for updates.', 'Demand for the game creates demand for the people who make it.'] ]],
+    [6, '6.3', 'What kind of good is this?', { priv: ['Private good', 'rival and excludable: one person’s use leaves less, and you can be kept from using it if you do not pay'], pub: ['Public good', 'nonrival and nonexcludable: everyone can use it at once, and no one can be kept out'], com: ['Common resource', 'rival but nonexcludable: anyone can take it, but what one person takes leaves less for others'], club: ['Club good', 'nonrival but excludable: many can share it, but you can be kept out if you do not pay'] }, [
+      ['priv', 'A slice of pizza at a food court', 'If you eat it, no one else can, and you must pay to get it.'],
+      ['pub', 'A lighthouse that warns all passing ships', 'Every ship benefits at once, and no ship can be kept from seeing the light.'],
+      ['com', 'Fish in the open ocean', 'Anyone can fish, but each fish caught is one fewer for others.'],
+      ['club', 'A streaming service that only paying members can watch', 'Many members can watch at once, but non-payers are kept out.'],
+      ['pub', 'A town’s fireworks show that can be seen from every yard', 'Nonrival and no one can be kept from watching.'],
+      ['com', 'A free public park’s grassy field that gets worn out when too many people play on it', 'No one is kept out, but heavy use leaves less for others.'],
+      ['priv', 'A new pair of sneakers', 'Rival and excludable: only the buyer wears them.'],
+      ['club', 'A private swim club with a members-only pool that is rarely crowded', 'Excludable, and members share it without using it up.'],
+      ['pub', 'National defense', 'It protects everyone at once, and no one in the country can be left out.'],
+      ['com', 'Water pumped from an underground source that many farms share', 'Anyone can pump, but each farm’s water leaves less for others.'] ]]
+  ];
+  function nmItems(u) {
+    var out = [];
+    NM.forEach(function (set) {
+      if (u && set[0] !== u) return;
+      set[4].forEach(function (c) {
+        var bins = set[3], keys = Object.keys(bins);
+        var ch = keys.map(function (k) { return { t: bins[k][0], ok: k === c[0], why: k === c[0] ? 'Right. ' + c[2] + ' (' + bins[k][0] + ' = ' + bins[k][1] + '.)' : 'It isn’t “' + bins[k][0] + '” (that means ' + bins[k][1] + '). Here: ' + c[2] }; });
+        out.push({ u: set[0], t: set[1], q: '🏷️ ' + esc(c[1]) + (/[.?!]$/.test(c[1]) ? '' : '.') + ' <b>' + esc(set[2]) + '</b>', ch: ch, dk: 'nameit' });
+      });
+    });
+    return out;
+  }
+  MI.drill.nameit = {
+    name: 'Name it', icon: '🏷️', blurb: 'Read a real-life clue and name the idea: resources, economic systems, market structures, factor markets, kinds of goods.',
+    make: function (u, n) { return shuffle(nmItems(u)).slice(0, n); },
+    count: function (u) { return nmItems(u).length; }
+  };
   MI.drillOrder = ['tap', 'which', 'crunch', 'shift', 'move', 'chain', 'match'];
   if (MI.tryit && MI.tryit.drill) { MI.drill.predict = MI.tryit.drill; MI.drillOrder.push('predict'); }
   if (MI.tryit && MI.tryit.priceDrill) { MI.drill.price = MI.tryit.priceDrill; MI.drillOrder.splice(MI.drillOrder.indexOf('move') + 1, 0, 'price'); }
@@ -281,9 +360,11 @@
   if (MI.tryit && MI.tryit.explainDrill) { MI.drill.explain = MI.tryit.explainDrill; }
   if (MI.tryit && MI.tryit.inspectDrill) { MI.drill.inspect = MI.tryit.inspectDrill; MI.drillOrder.splice(MI.drillOrder.indexOf('point') + 1, 0, 'inspect'); }
   if (MI.tryit && MI.tryit.esortDrill) { MI.drill.esort = MI.tryit.esortDrill; MI.drillOrder.splice(MI.drillOrder.indexOf('tilt') + 1, 0, 'esort'); }
+  MI.drillOrder.splice(MI.drillOrder.indexOf('which'), 0, 'nameit');
   if (MI.drill.explain) MI.drillOrder.splice(MI.drillOrder.indexOf('inspect') + 1, 0, 'explain');
   /* drag skills: each drag question is tagged (it.dk) so My progress can show how each graph skill is going */
   MI.dragSkills = [
+    { k: 'nameit', name: 'Naming ideas from real-life clues', href: '#drill/nameit' },
     { k: 'ppc-dot', name: 'Points on, inside, and outside the PPC', href: '#drill/ppc/1' },
     { k: 'ppc-ends', name: 'Shifting the PPC', href: '#drill/ppc/1' },
     { k: 'spend', name: 'Spending a budget for the most utility', href: '#drill/spend/1' },
