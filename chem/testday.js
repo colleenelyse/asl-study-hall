@@ -20,6 +20,7 @@
       if (u > 4 || a[2]) out.push({ name: x.title, act: x, gen: function () { return x.make(); } });
       if (accel && x.accelMake) out.push({ name: x.title + ' ⚡', act: x, gen: function () { return x.accelMake(); } });
     });
+    if (C.ACT_DETECT && C.DETECT_UNITS && C.DETECT_UNITS.indexOf(u) >= 0) out.push({ name: '🔎 Find the mistake (Unit ' + u + ')', act: C.ACT_DETECT, gen: function () { return C.ACT_DETECT.makeMode(u); } });
     var seen = {}; return out.filter(function (o) { var k = o.name; if (seen[k]) return false; seen[k] = 1; return true; });
   }
   function build() {

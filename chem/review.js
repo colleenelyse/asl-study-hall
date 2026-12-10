@@ -68,6 +68,7 @@
     R.gen = function (s) { var a = C['ACT_' + s[3]]; return s[4] === '@a' ? a.accelMake() : s[4] && a.makeMode ? a.makeMode(s[4]) : a.make(); };
     /* which skill a finished problem belongs to (from the seeded-replay record, see core.js) */
     R.skillOf = function (p) {
+      if (p && p._sk) return R.all().filter(function (s) { return s[1] === p._sk; })[0] || null; /* Chemistry Detective cases name their skill */
       var g = p && p._gen; if (!g) return null;
       var k = g.k.slice(4), mode = g.fn === 'makeMode' ? g.arg : p._mode, list = R.all().filter(function (s) { return s[3] === k; });
       if (!list.length) return null;
