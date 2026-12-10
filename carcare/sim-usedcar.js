@@ -251,6 +251,55 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
     }
     return { g: g, pipe: [x + pipe[0] * s, y + pipe[1] * s], rect: function (x0, y0, x1, y1) { return [x + x0 * s, y + y0 * s, (x1 - x0) * s, (y1 - y0) * s]; } };
   };
+  /* Batch 26 (partial): her hood-open overview and her close engine scene, both 1568 x 1003 and both CLEAN.
+     Problems are never painted on these pictures, so a bad car looks like a good one until the student taps a part:
+     then a close-up (ART.hoodCloseup) crops her engine picture and draws the problem on top in code.
+     Regions are her anchors.json hit areas, [left, top, right, bottom] in her pixels. Nothing is dragged or removed. */
+  var HOOD = { open: 'img/sim/usedcar-hood-open.png', bay: 'img/sim/usedcar-engine-bay.png', overview: [196, 431, 721, 572],
+    regions: { cover: [410, 282, 910, 483], oilcap: [471, 331, 576, 413], dipstick: [551, 601, 611, 680], battery: [1115, 481, 1440, 714],
+      coolant: [124, 280, 336, 514], washer: [143, 523, 259, 695], brake: [1064, 204, 1170, 324], fuse: [1191, 306, 1461, 483], hose: [935, 352, 1114, 649] },
+    /* close-up crops [x, y, w, h] */
+    zoom: { cover: [390, 262, 560, 300], oilcap: [430, 300, 260, 140], battery: [1090, 460, 380, 270], coolant: [90, 270, 300, 250],
+      washer: [110, 505, 200, 200], brake: [1030, 190, 180, 150], fuse: [1170, 290, 310, 210], hose: [905, 340, 250, 320] } };
+  ART.HOOD = HOOD;
+  /* which: 'open' (the whole car, hood up) or 'bay' (the engine close up). o: { x, y, s } */
+  ART.hoodPhoto = function (parent, which, o) {
+    o = o || {}; var s = o.s || 1, x = o.x || 0, y = o.y || 0;
+    var g = mk('g', { transform: 'translate(' + x + ',' + y + ') scale(' + s + ')' }, parent);
+    if (which === 'open') mk('ellipse', { cx: 790, cy: 845, rx: 720, ry: 34, fill: '#000', opacity: 0.22 }, g);
+    mk('image', { href: which === 'open' ? HOOD.open : HOOD.bay, x: 0, y: 0, width: PHOTO.W, height: PHOTO.H }, g);
+    return { g: g, rect: function (x0, y0, x1, y1) { return [x + x0 * s, y + y0 * s, (x1 - x0) * s, (y1 - y0) * s]; } };
+  };
+  /* The close-up of one part: her picture, plus the problem drawn in code when the car has it. F = the car's findings. */
+  ART.hoodCloseup = function (g, part, F) {
+    mk('image', { href: HOOD.bay, x: 0, y: 0, width: PHOTO.W, height: PHOTO.H }, g);
+    if (part === 'oilcap') {
+      /* what is under the cap, drawn beside it (the cap in the picture stays put) */
+      mk('circle', { cx: 640, cy: 372, r: 40, fill: '#16171a', stroke: '#4a4d55', 'stroke-width': 5 }, g);
+      if (F.milky) [[626, 360, 14], [652, 378, 12], [632, 388, 9], [655, 356, 8]].forEach(function (b) { mk('ellipse', { cx: b[0], cy: b[1], rx: b[2], ry: b[2] * 0.7, fill: '#d9c59a', stroke: '#b89c66', 'stroke-width': 2 }, g); });
+      else mk('ellipse', { cx: 630, cy: 362, rx: 12, ry: 6, fill: '#fff', opacity: 0.18 }, g);
+      txt(g, 640, 430, 'Under the cap', 'usedcar-tiny', { style: 'font-size:15px;fill:#fff;stroke:#000;stroke-width:3px;paint-order:stroke' });
+    } else if (part === 'coolant' && F.milky) {
+      mk('path', { d: 'M 136,428 L 322,424 L 322,442 q -30,12 -60,0 q -30,14 -60,2 q -34,12 -66,-2 Z', fill: '#6b4a2a', opacity: 0.92 }, g);
+      [[170, 450], [240, 454], [292, 446]].forEach(function (q) { mk('ellipse', { cx: q[0], cy: q[1], rx: 12, ry: 6, fill: '#5a3d22', opacity: 0.9 }, g); });
+    } else if (part === 'cover' && F.oilleak) {
+      var wid = 'ucwet' + (++ART.n), rg = mk('radialGradient', { id: wid, cx: 0.5, cy: 0.4, r: 0.6 }, g);
+      mk('stop', { offset: 0, 'stop-color': '#5a3c1c' }, rg); mk('stop', { offset: 1, 'stop-color': '#140d07' }, rg);
+      mk('path', { d: 'M 430,468 Q 660,486 900,466', stroke: '#1a1008', 'stroke-width': 9, fill: 'none', opacity: 0.85 }, g);
+      ['M 450,472 q 16,30 6,74 l 16,0 q 8,-44 -6,-74 Z', 'M 610,480 q 14,24 4,58 l 14,0 q 6,-36 -4,-58 Z', 'M 860,470 q 18,28 8,66 l 16,0 q 6,-40 -8,-66 Z'].forEach(function (d) { mk('path', { d: d, fill: 'url(#' + wid + ')', opacity: 0.95 }, g); });
+      [[464, 556], [624, 548], [876, 546]].forEach(function (q) { mk('ellipse', { cx: q[0], cy: q[1], rx: 6, ry: 9, fill: '#120b05' }, g); mk('circle', { cx: q[0] - 2, cy: q[1] - 3, r: 2, fill: '#fff', opacity: 0.4 }, g); });
+    } else if (part === 'battery' && F.battery) {
+      /* crust around BOTH posts; no polarity is taken from the picture's colors */
+      [[1160, 522], [1348, 522]].forEach(function (p) {
+        [[-18, 6, 11, '#e9efe9'], [14, 4, 9, '#86c9bb'], [-4, 14, 10, '#d8e6df'], [20, 14, 7, '#e9efe9'], [-22, -6, 7, '#9fd4c6'], [4, -10, 6, '#e3ece6']].forEach(function (b) {
+          mk('ellipse', { cx: p[0] + b[0], cy: p[1] + b[1], rx: b[2], ry: b[2] * 0.75, fill: b[3], stroke: '#9aa89f', 'stroke-width': 1.5 }, g);
+        });
+      });
+    } else if (part === 'hose' && F.cel) {
+      mk('path', { d: 'M 958,512 l 12,6 l 10,-5 l 12,8 l 10,-4 l 10,6', fill: 'none', stroke: '#c9ccd2', 'stroke-width': 6, opacity: 0.55 }, g);
+      mk('path', { d: 'M 958,512 l 12,6 l 10,-5 l 12,8 l 10,-4 l 10,6', fill: 'none', stroke: '#050505', 'stroke-width': 3 }, g);
+    }
+  };
   /* Front and rear (head-on). */
   var FR = { sedan: { W: 900, h1: 330, h2: 560 }, hatch: { W: 860, h1: 340, h2: 590 }, suv: { W: 960, h1: 430, h2: 690 }, pickup: { W: 1000, h1: 450, h2: 700 }, coupe: { W: 900, h1: 300, h2: 510 } };
   function frBase(g, car, cx, gy, rear) {
@@ -562,6 +611,7 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
     chips: { n: 'Chipped paint on the front fender', cat: 'fix', cost: 100, where: 'Driver side: the front fender', how: 'Look', diag: 'Paint chips on the front fender. Cosmetic: touch-up paint and primer, about $100.' },
     windshield: { n: 'Cracked windshield', cat: 'fix', cost: 300, where: 'Front: the windshield', how: 'Look closely (zoom in)', diag: 'The windshield has a star-shaped crack from a stone chip, in front of the driver. A new windshield: about $300.' },
     haze: { n: 'Cloudy headlight', cat: 'fix', cost: 80, where: 'Front: the driver-side headlight', how: 'Look', diag: 'The driver-side headlight lens is cloudy. Polishing and resealing the lens: about $80.' },
+    battery: { n: 'Corroded battery terminals', cat: 'fix', cost: 40, where: 'Under the hood: the battery', how: 'Look closely', diag: 'Crusty corrosion on both battery terminals. Cleaning the terminals and clamps: about $40. The battery itself tested OK.' },
     scuff: { n: 'Scuffed bumper', cat: 'fix', cost: 150, where: 'Front or rear bumper', how: 'Look', diag: 'Scuffed paint on the BUMPER. Cosmetic: sanding and repainting the plastic bumper cover, about $150.' },
     paint: { n: 'Paint doesn’t match, uneven gaps', cat: 'inspect', cost: 900, where: 'Driver side and front', how: 'Look closely', diag: 'This car was in an accident. The PANEL was repaired and repainted. Frame is straight. Worth about $900 less.' },
     filler: { n: 'Body filler (magnet won’t stick)', cat: 'inspect', cost: 0, where: 'Driver side', how: '🧲 Magnet', diag: 'Thick body filler in the PANEL (part of that accident repair).' },
@@ -613,6 +663,7 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
       if (Math.random() < pc) car.F.windshield = true;
       if (Math.random() < pc) { car.F.haze = true; car.v.haze = 0.55 + Math.random() * 0.4; }
       if (Math.random() < pc) { car.F.scuff = true; car.v.scuff = pick(['front', 'rear']); }
+      if (Math.random() < pc) car.F.battery = true; /* batch 26: shown only in the battery close-up */
     }
     car.v.panel = pick(['fdoor', 'fender']);
     car.v.smoke = car.v.smoke || 'blue';
@@ -763,8 +814,9 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
       var r = viewStep(); step(r[0]); nextOn(r[1]);
     }
     function viewStep() {
-      var plainH = [], darkH = [], dropH = [], toolH = [], startH = null;
+      var plainH = [], darkH = [], dropH = [], toolH = [], startH = null, navH = null;
       hots.forEach(function (h) {
+        if (h.nav) { if (h.next) navH = h; return; }
         if (h.tool === 'start') { startH = h; return; }
         if (h.tool === 'vin') { if (!st.vins[h.which]) toolH.push(h); return; }
         if (st.log[h.id]) return;
@@ -781,6 +833,7 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
       var tNow = toolH.filter(function (h) { return h.tool === st.tool; });
       if (tNow.length) return [{ vin: 'Tap the VIN here to copy it.', towel: 'Tap the yellow dipstick to pull it.', obd: 'Tap the OBD port under the dash.' }[st.tool], els(tNow)];
       if (startH && !st.started) return st.starting ? ['Watch the dash lights…', []] : ['Tap the START button. Watch the dash lights.', [startH.el]];
+      if (navH) return [navH.say, [navH.el]];
       if (plainH.length) return ['Tap a dashed box to inspect it.', els(plainH)];
       if (darkH.length) return ['It’s dark in there. Pick the 🔦 Flashlight below the picture.', [toolBtn('flash')]];
       var need = toolH.length ? toolH[0].tool : dropH.length ? dropH[0].drop : null;
@@ -834,6 +887,7 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
       FX.audio && FX.audio(); st.deciding = false;
       if (t === 'drive') return startDrive();
       st.tool = t; drawTools();
+      if (t === 'towel') st.hoodClose = true;
       if (TOOLHOME[t] && st.view !== TOOLHOME[t]) { st.view = TOOLHOME[t]; drawNav(); }
       draw();
       hint(TOOLSAY[t]);
@@ -977,6 +1031,7 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
       },
       hood: function () {
         st.darkRects = [];
+        if (car.photo) return hoodPhotoView();
         ART.engineBay(L.scene, car, { leak: car.F.oilleak, milky: car.F.milky });
         return [
           H('dipstick', [486, 372, 120, 120], { tool: 'towel', flag: 'milky', label: 'oil dipstick', short: 'Dipstick oil',
@@ -1089,6 +1144,7 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
     function tapHot(h) {
       if (st.mode !== 'inspect') return;
       FX.audio && FX.audio();
+      if (h.nav) return h.nav();
       if (h.tool === 'start') return startEngine();
       if (h.tool === 'vin') { if (st.tool !== 'vin') return hint(h.info); return grabVin(h); }
       if (h.tool === 'towel') { if (st.log[h.id]) return inspect(h); if (st.tool !== 'towel') return hint(h.info); return pullDipstick(h); }
@@ -1098,16 +1154,63 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
       inspect(h);
     }
     function isBad(h) { return h.bad !== undefined ? !!h.bad : !!car.F[h.flag]; }
-    /* close-up for faint things (the windshield crack): her photo layers again, zoomed into the glass */
-    function zoomView(which) {
-      var Z = { front: [470, 240, 420, 180] }[which];
-      panel.innerHTML = '<div class="usedcar-zoom"><b>🔍 Close-up: the windshield</b></div>';
+    /* close-up for faint things (the windshield crack) and for every under-the-hood part on photo cars.
+       z: 'front' (the windshield) or { box: [x, y, w, h] in her pixels, title, part } for the engine picture */
+    function zoomView(z) {
+      if (z === 'front') z = { box: [470, 240, 420, 180], title: 'the windshield' };
+      panel.innerHTML = '<div class="usedcar-zoom"><b>🔍 Close-up: ' + ui.esc(z.title) + '</b></div>';
       var zs = document.createElementNS(NS, 'svg');
-      zs.setAttribute('viewBox', Z.join(' ')); zs.setAttribute('role', 'img');
-      zs.setAttribute('aria-label', 'Close-up of the windshield');
+      zs.setAttribute('viewBox', z.box.join(' ')); zs.setAttribute('role', 'img');
+      zs.setAttribute('aria-label', 'Close-up of ' + z.title);
       zs.setAttribute('style', 'width:100%;max-width:760px;height:auto;display:block;margin-top:6px;border-radius:12px;background:#e9e6e2');
-      ART.photoLayers(mk('g', {}, zs), which, { crack: car.F.windshield, haze: car.F.haze ? car.v.haze : 0 });
+      var zg = mk('g', {}, zs);
+      if (z.part) ART.hoodCloseup(zg, z.part, car.F);
+      else ART.photoLayers(zg, 'front', { crack: car.F.windshield, haze: car.F.haze ? car.v.haze : 0 });
       panel.firstChild.appendChild(zs);
+    }
+    /* Under the hood on photo cars: her overview first, then a camera cut to her engine picture.
+       Look and record only: every part opens a close-up; nothing is dragged, opened or pulled. */
+    function grow(r, m) { m = m || 84; if (r[2] < m) { r[0] -= (m - r[2]) / 2; r[2] = m; } if (r[3] < m) { r[1] -= (m - r[3]) / 2; r[3] = m; } return r; }
+    function hoodPhotoView() {
+      if (!st.hoodClose) {
+        var po = ART.hoodPhoto(L.scene, 'open', { x: 55, y: 20, s: 0.95 }), O = ART.HOOD.overview;
+        return [H('openbay', po.rect(O[0], O[1], O[2], O[3]), { label: 'engine compartment: look closer', say: 'Tap the engine compartment to look closer.', next: true,
+          nav: function () { st.hoodClose = true; draw(); say('<b>Engine off and cool.</b> Tap each part for a close-up. Look only: don’t reach in or pull on anything.'); } })];
+      }
+      var pe = ART.hoodPhoto(L.scene, 'bay', { x: 102, y: 4, s: 0.89 }), R = ART.HOOD.regions, ZB = ART.HOOD.zoom;
+      function r(k) { var q = R[k]; return grow(pe.rect(q[0], q[1], q[2], q[3])); }
+      function z(k, title) { return { box: ZB[k], title: title, part: k }; }
+      var back = mk('g', {}, L.scene);
+      mk('rect', { x: 14, y: 14, width: 250, height: 78, rx: 39, fill: '#111216', opacity: 0.85 }, back);
+      txt(back, 139, 63, '◀ Whole car', 'usedcar-lbl');
+      return [
+        H('engineside', r('cover'), { flag: 'oilleak', zoom: z('cover', 'the engine cover and the edge under it'), label: 'engine cover', short: 'Engine leaks',
+          see: 'Up close: black, wet oil grime runs down from under the edge of the engine cover.', why: 'Fresh, wet oil on the outside means a leak, often a gasket.',
+          okSee: 'Up close: a little dusty around the engine cover, but dry. No wet oil.', okWhy: 'Dust is normal. Wet oil would not be.' }),
+        H('oilcap', r('oilcap'), { flag: 'milky', zoom: z('oilcap', 'the oil filler cap'), label: 'oil filler cap', short: 'Under the oil cap',
+          see: 'Under the oil cap: tan, mayonnaise-like gunk.', why: 'It can mean coolant is mixing into the oil, like milky oil. But short trips in cold weather can also leave water (condensation) under the cap. Check the dipstick and the coolant level, and have a mechanic test it.',
+          okSee: 'Under the oil cap: dark oil, no gunk.', okWhy: 'Normal.' }),
+        H('dipstick', r('dipstick'), { tool: 'towel', flag: 'milky', label: 'oil dipstick', short: 'Dipstick oil',
+          info: 'That’s the dipstick (the yellow handle). Pick the 🧻 paper towel, then tap the dipstick to see the oil’s real color.',
+          see: 'On the paper towel the oil is light brown and milky, like coffee with cream.', why: 'Milky oil means coolant is getting into the oil, often a blown head gasket. That’s a very expensive repair.',
+          okSee: 'On the paper towel the oil is amber-brown and see-through.', okWhy: 'That’s normal oil.' }),
+        H('coolant', r('coolant'), { flag: 'milky', zoom: z('coolant', 'the coolant reservoir'), label: 'coolant reservoir', short: 'Coolant',
+          see: 'Up close: brown, oily sludge floats on top of the coolant.', why: 'Oil in the coolant means oil and coolant are mixing, often a blown head gasket.',
+          okSee: 'Up close: the coolant is clean and bright, with nothing floating on top.', okWhy: 'Normal.' }),
+        H('washer', r('washer'), { zoom: z('washer', 'the washer fluid filler'), label: 'washer fluid filler', short: 'Washer fluid',
+          okSee: 'Up close: the washer fluid cap is on, and the tank isn’t cracked.', okWhy: 'Normal. Washer fluid is cheap to top off.' }),
+        H('brakefluid', r('brake'), { zoom: z('brake', 'the brake fluid reservoir'), label: 'brake fluid reservoir', short: 'Brake fluid',
+          okSee: 'Up close: the brake fluid is light colored, and the level is between MIN and MAX.', okWhy: 'Normal. Very dark brake fluid, or a level below MIN, is worth asking a mechanic about.' }),
+        H('fusebox', r('fuse'), { zoom: z('fuse', 'the fuse box'), label: 'fuse box', short: 'Fuse box',
+          okSee: 'Up close: the fuse box cover is closed and latched. No melted or burned plastic.', okWhy: 'Normal. Melted spots would mean an electrical problem.' }),
+        H('hose', r('hose'), { flag: 'cel', zoom: z('hose', 'the air intake hose'), label: 'air intake hose', short: 'Intake hose',
+          see: 'Up close: a thin crack in the rubber air intake hose, near the clamp.', why: 'A cracked intake hose lets in air the engine computer doesn’t measure. That can turn on the check-engine light. The hose is a cheap part, but have it checked.',
+          okSee: 'Up close: the rubber air intake hose is soft, with no cracks, and the clamps are tight.', okWhy: 'Normal.' }),
+        H('battery', r('battery'), { flag: 'battery', zoom: z('battery', 'the battery'), label: 'battery', short: 'Battery',
+          see: 'Up close: crusty white and blue-green buildup around both battery posts.', why: 'Corrosion on the terminals can cause hard starts. Cleaning it is cheap, but it can also mean an old battery, so have it tested. Don’t touch the crust with bare hands.',
+          okSee: 'Up close: the battery posts are clean, no crusty white or blue corrosion.', okWhy: 'Normal.' }),
+        H('stepback', [14, 14, 250, 78], { label: 'step back to the whole car', nav: function () { st.hoodClose = false; if (panel.querySelector('.usedcar-zoom')) panel.innerHTML = ''; draw(); } })
+      ];
     }
     function inspect(h) {
       if (h.zoom) zoomView(h.zoom); else if (panel.querySelector('.usedcar-zoom')) panel.innerHTML = '';
@@ -1210,6 +1313,7 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
 
     /* ---------- dipstick, scanner, START ---------- */
     function pullDipstick(h) {
+      if (car.photo) { sfx.click(); return towel(h); } /* her dipstick is painted in: no pulling animation, just the towel */
       var rod = mk('line', { x1: 544, y1: 410, x2: 544, y2: 410, stroke: '#c9ccd2', 'stroke-width': 10, 'stroke-linecap': 'round' }, L.fx);
       var t0 = performance.now(), dur = RM ? 1 : 600;
       (function f(now) { var k = Math.min(1, (now - t0) / dur); rod.setAttribute('y2', 410 - 330 * k); if (k < 1) requestAnimationFrame(f); else towel(h); })(t0);
