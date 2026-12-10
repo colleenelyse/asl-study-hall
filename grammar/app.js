@@ -519,11 +519,11 @@
   var PROOFACT = { id: 'proof', type: 'proof', icon: '🔍', title: 'Proofread it', prompt: 'This paragraph has 3 mistakes. Tap each mistake, then press Check.', items: PROOFQ };
   /* ---------- Type it yourself: join two sentences with a transition (2026-12-09) ---------- */
   var WCAT = {
-    contr: ['Contrast', 'shows a surprise or an opposite', ['however', 'nevertheless', 'on the other hand', 'even so']],
+    contr: ['Contrast', 'shows a surprise or an opposite', ['however', 'nevertheless', 'on the other hand', 'even so', 'nonetheless', 'still']],
     cause: ['Cause & Effect', 'shows a result', ['therefore', 'as a result', 'consequently', 'thus']],
-    add: ['Addition', 'adds another point', ['also', 'in addition', 'furthermore', 'moreover']],
-    illus: ['Illustration', 'gives an example', ['for example', 'for instance']],
-    time: ['Time & Sequence', 'shows what happened next', ['afterward', 'later', 'next', 'then']]
+    add: ['Addition', 'adds another point', ['also', 'in addition', 'furthermore', 'moreover', 'additionally', 'besides']],
+    illus: ['Illustration', 'gives an example', ['for example', 'for instance', 'to illustrate', 'specifically']],
+    time: ['Time & Sequence', 'shows what happened next', ['afterward', 'later', 'next', 'then', 'after that', 'afterwards', 'finally']]
   };
   function renderWrite(Q, box, done, ctl) {
     var it = Q.item, A = it[0], B = it[1], cat = WCAT[it[2]];
@@ -543,12 +543,13 @@
     function judge(u) {
       var a = norm(A).replace(/\.$/, ''), b = norm(B).replace(/[.!?]$/, '');
       if (!u) return { k: 'empty', m: 'Type the whole sentence: the first sentence, a transition, then the second sentence.' };
-      if (u.toLowerCase().indexOf(a.toLowerCase()) !== 0) return { k: 'words', m: 'Start with the first sentence, word for word: “' + esc(a) + '”.' };
+      if (u.toLowerCase().indexOf(a.toLowerCase()) !== 0 || /[a-z0-9]/i.test(u.charAt(a.length))) return { k: 'words', m: 'Start with the first sentence, word for word: “' + esc(a) + '”.' };
       var r = u.slice(a.length), j = r.charAt(0);
       r = r.slice(1).trim();
       if (j !== ';' && j !== '.' && j !== ',') { r = (j + r).trim(); j = ''; }
       var all = [], found = null, fcat = null;
       Object.keys(WCAT).forEach(function (k) { WCAT[k][2].forEach(function (w) { all.push([w, k]); }); });
+      (it[3] || []).forEach(function (w) { all.unshift([w, it[2]]); });
       all.sort(function (x, y) { return y[0].length - x[0].length; });
       all.forEach(function (x) { if (!found && r.toLowerCase().indexOf(x[0]) === 0 && !/[a-z]/i.test(r.charAt(x[0].length))) { found = r.slice(0, x[0].length); fcat = x[1]; } });
       if (!found) return { k: 'none', m: 'After the first sentence, add a <b>' + cat[0] + '</b> transition from the word bank (like “' + cat[2][0] + '”).' };
@@ -567,6 +568,7 @@
         if (rest.toLowerCase() === b.toLowerCase() && rest.charAt(0) !== rest.charAt(0).toLowerCase()) return { k: 'case', m: 'After the transition and its comma, the second part keeps going in lowercase: “' + esc(found) + ', ' + esc(lowB.split(' ')[0]) + '…”.' };
         return { k: 'words', m: 'Keep the words of the second sentence the same: “' + esc(lowB.replace(/[.!?]$/, '')) + '”.' };
       }
+      if (u.charAt(0) !== u.charAt(0).toUpperCase()) return { k: 'case', m: 'Start the sentence with a capital letter.' };
       return { k: 'ok', t: found, j: j };
     }
     box.querySelector('#wchk').onclick = function () {
@@ -583,9 +585,9 @@
     };
   }
   /* ---------- Type it yourself for Skill 7 (subordinating conjunctions) and Skill 8 (appositives), 2026-12-09 ---------- */
-  var CONJM = { because: 'gives a reason', since: 'gives a reason', although: 'shows contrast (a surprise)', 'even though': 'shows contrast (a surprise)', though: 'shows contrast (a surprise)', 'if': 'gives a condition', unless: 'means “except if”', when: 'shows time', whenever: 'shows time (every time)', before: 'shows what happens first', after: 'shows what happens later', until: 'shows time up to a moment', 'while': 'shows two things at the same time', once: 'shows time (as soon as)' };
+  var CONJM = { because: 'gives a reason', since: 'gives a reason', although: 'shows contrast (a surprise)', 'even though': 'shows contrast (a surprise)', though: 'shows contrast (a surprise)', 'if': 'gives a condition', unless: 'means “except if”', when: 'shows time', whenever: 'shows time (every time)', before: 'shows what happens first', after: 'shows what happens later', until: 'shows time up to a moment', 'while': 'shows time or contrast', once: 'shows time (as soon as)', as: 'gives a reason' };
   var CONJS = Object.keys(CONJM).sort(function (x, y) { return y.length - x.length; });
-  function wnorm(x) { return String(x).replace(/[‘’']/g, '’').replace(/[“”"]/g, '"').replace(/\s+/g, ' ').replace(/\s+([,;.!?—])/g, '$1').replace(/—\s+/g, '—').trim(); }
+  function wnorm(x) { return String(x).replace(/\s*(--|–)\s*/g, '—').replace(/[‘’']/g, '’').replace(/[“”"]/g, '"').replace(/\s+/g, ' ').replace(/\s+([,;.!?—])/g, '$1').replace(/—\s+/g, '—').trim(); }
   function writeUI(box, top, bank, onCheck) {
     box.innerHTML = top + (bank ? '<div class="wbank">' + bank.map(function (w) { return '<button class="chipbtn wchip" type="button">' + w + '</button>'; }).join('') + '</div>' : '') +
       '<textarea id="wbox" class="wbox" rows="3" spellcheck="false" placeholder="Type the whole sentence here"></textarea><div class="actions"><button class="btn primary" id="wchk">Check</button></div>';
@@ -600,34 +602,44 @@
   function lc1(x) { return x.charAt(0).toLowerCase() + x.slice(1); }
   function uc1(x) { return x.charAt(0).toUpperCase() + x.slice(1); }
   function renderWSub(Q, box, done, ctl) {
-    var it = Q.item, M = wnorm(it[0]).replace(/\.$/, ''), S = wnorm(it[1]).replace(/\.$/, ''), ok = it[2], want = CONJM[ok[0]];
-    var fl = it[3] || '', sl = fl.indexOf('S') >= 0 ? S : lc1(S), ml = fl.indexOf('M') >= 0 ? M : lc1(M);
-    var ex1 = M + ' ' + ok[0] + ' ' + sl + '.', ex2 = uc1(ok[0]) + ' ' + sl + ', ' + ml + '.';
-    var bank = shuffle(ok.slice(0, 1).concat(shuffle(CONJS.filter(function (c) { return CONJM[c] !== want; })).slice(0, 5)));
-    var lock = writeUI(box, '<div class="wpair"><p>1️⃣ ' + esc(it[0]) + '</p><p>2️⃣ ' + esc(it[1]) + '</p></div>' + sayBtn(it[0] + ' ' + it[1] + '. Join them with a word that ' + want + '.', 'Read it') +
-      '<div class="qq">Join them into one sentence. Turn sentence 2 into a <b>dependent clause</b> with a word that <b>' + want + '</b>. You can put it first or last.</div>', bank, function (u) {
-      var low = u.toLowerCase(), m = M.toLowerCase(), s = lc1(S).toLowerCase(), v = null;
+    var it = Q.item, ok = it[2], want = CONJM[ok[0]];
+    function forms(Mr, Sr, fl) { var M = wnorm(Mr).replace(/\.$/, ''), S = wnorm(Sr).replace(/\.$/, ''); fl = fl || ''; return { M: M, S: S, sl: fl.indexOf('S') >= 0 ? S : lc1(S), ml: fl.indexOf('M') >= 0 ? M : lc1(M) }; }
+    var F = forms(it[0], it[1], it[3]), alt = it[4] ? forms(it[4][0], it[4][1], it[4][2]) : null;
+    var ex1 = F.M + ' ' + ok[0] + ' ' + F.sl + '.', ex2 = uc1(ok[0]) + ' ' + (alt || F).sl + ', ' + (alt || F).ml + '.';
+    var bank = shuffle(ok.slice(0, 1).concat(shuffle(CONJS.filter(function (c) { return CONJM[c] !== want && ok.indexOf(c) < 0; })).slice(0, 5)));
+    function judge(u, G) {
+      var low = u.toLowerCase(), m = G.M.toLowerCase(), s = G.sl.toLowerCase(), v = null, c = null, dcFirst = false, comma = false;
       if (!/[.!?]$/.test(u)) v = 'End the sentence with a period.';
-      var body = low.replace(/[.!?]$/, ''), c = null, dcFirst = false;
+      var body = low.replace(/[.!?]$/, '');
       CONJS.forEach(function (x) { if (!c && body.indexOf(x) === 0 && /^[ ,]/.test(body.slice(x.length))) { c = x; dcFirst = true; } });
       if (!v && dcFirst) {
         var r = body.slice(c.length);
         if (r.charAt(0) === ',') v = 'Never put a comma right after “' + c + '.”';
-        else if ((r = r.slice(1)).indexOf(s) !== 0) v = 'After “' + c + '” write sentence 2: “' + esc(sl) + '”.';
-        else { r = r.slice(s.length); if (r.charAt(0) !== ',') v = r.trim() === m ? 'The dependent clause comes first, so put a <b>comma after it</b> (after “' + esc(S.split(' ').pop()) + '”).' : 'Then write sentence 1: “' + esc(M) + '”.'; else if (r.slice(1).trim() !== m) v = 'After the comma, write sentence 1: “' + esc(M) + '”.'; }
+        else if ((r = r.slice(1)).indexOf(s) !== 0) v = 'After “' + c + '” write sentence 2: “' + esc(G.sl) + '”.';
+        else { r = r.slice(s.length); if (r.charAt(0) !== ',') v = r.trim() === m ? 'The dependent clause comes first, so put a <b>comma after it</b> (after “' + esc(G.S.split(' ').pop()) + '”).' : 'Then write sentence 1: “' + esc(G.M) + '”.'; else if (r.slice(1).trim() !== m) v = 'After the comma, write sentence 1: “' + esc(G.M) + '”.'; }
       } else if (!v) {
-        if (body.indexOf(m) !== 0) v = 'Start with sentence 1 (or start with the joining word): “' + esc(M) + '…”.';
+        if (body.indexOf(m) !== 0) v = 'Start with sentence 1 (or start with the joining word): “' + esc(G.M) + '…”.';
         else {
-          var r2 = body.slice(m.length), comma = /^,/.test(r2); r2 = r2.replace(/^,/, '').trim();
+          var r2 = body.slice(m.length); comma = /^,/.test(r2); r2 = r2.replace(/^,/, '').trim();
           CONJS.forEach(function (x) { if (!c && r2.indexOf(x) === 0 && /^[ ,]/.test(r2.slice(x.length))) c = x; });
           if (!c) v = 'Join them with a word that ' + want + ' (like “' + ok[0] + '”).';
-          else if (r2.slice(c.length + 1).replace(/^,\s*/, '') !== s) v = r2.slice(c.length).charAt(0) === ',' ? 'Never put a comma right after “' + c + '.”' : 'After “' + c + '” write sentence 2: “' + esc(sl) + '”.';
-          else if (ok.indexOf(c) >= 0 && comma && !/^(although|even though|though)$/.test(c)) v = 'The independent clause comes first, so you don’t need a comma before “' + c + '.”';
+          else if (r2.slice(c.length + 1).replace(/^,\s*/, '') !== s) v = r2.slice(c.length).charAt(0) === ',' ? 'Never put a comma right after “' + c + '.”' : 'After “' + c + '” write sentence 2: “' + esc(G.sl) + '”.';
+          else if (ok.indexOf(c) >= 0 && comma && !/^(although|even though|though|while)$/.test(c)) v = 'The independent clause comes first, so you don’t need a comma before “' + c + '.”';
         }
       }
       if (!v && c && ok.indexOf(c) < 0) v = '“' + c + '” ' + CONJM[c] + '. These sentences need a word that ' + want + '.';
-      if (!v && u.charAt(0) !== u.charAt(0).toUpperCase()) v = 'Start the sentence with a capital letter.';
-      if (!v) { lock(); return done(true, dcFirst ? 'Dependent clause first, so a comma after it.' : 'Independent clause first, so no comma.' + (/^(although|even though|though)$/.test(c) ? ' (A comma before “' + c + '” is OK too.)' : '') + ' “' + c + '” ' + CONJM[c] + '.', u, 'ok'); }
+      if (!v) {
+        var exp = dcFirst ? uc1(c) + ' ' + G.sl + ', ' + G.ml : G.M + (comma ? ', ' : ' ') + c + ' ' + G.sl;
+        if (u.replace(/[,.!?]/g, '').replace(/\s+/g, ' ') !== exp.replace(/[,.!?]/g, '').replace(/\s+/g, ' ')) v = 'Check your capital letters. Only the first word of the sentence, names, and “I” get capitals.';
+      }
+      return { v: v, c: c, dcFirst: dcFirst };
+    }
+    var lock = writeUI(box, '<div class="wpair"><p>1️⃣ ' + esc(it[0]) + '</p><p>2️⃣ ' + esc(it[1]) + '</p></div>' + sayBtn(it[0] + ' ' + it[1] + ' Join them with a word that ' + want + '.', 'Read it') +
+      '<div class="qq">Join them into one sentence. Turn sentence 2 into a <b>dependent clause</b> with a word that <b>' + want + '</b>. You can put it first or last.</div>', bank, function (u) {
+      var res = judge(u, F);
+      if (res.v && alt) { var r2 = judge(u, alt); if (!r2.v && r2.dcFirst) res = r2; }
+      var v = res.v, c = res.c;
+      if (!v) { lock(); return done(true, (res.dcFirst ? 'Dependent clause first, so a comma after it.' : 'Independent clause first, so no comma.' + (/^(although|even though|though|while)$/.test(c) ? ' (A comma before “' + c + '” is OK too.)' : '')) + ' “' + c + '” ' + CONJM[c] + '.', u, 'ok'); }
       if (ctl.first) return ctl.retry(v);
       lock(); done(false, v + '<div class="rightans">✅ Two ways to write it:<br><b>' + esc(ex1) + '</b><br><b>' + esc(ex2) + '</b></div>', ex1, 'wrong');
     });
@@ -643,6 +655,7 @@
       else if (/\b(is|was|are|were) (a|an|the|my|our|his|her|their)\b/i.test(u.slice(u.indexOf(N) + N.length, u.indexOf(N) + N.length + 20))) v = 'Leave out “is.” The appositive is just the renaming words: “' + esc(A) + '.”';
       else if (strip(u) !== strip(ex)) v = 'Use sentence 1 with “' + esc(A) + '” added right after “' + esc(N) + '.”';
       else if (!/[.!?]$/.test(u)) v = 'End the sentence with a period.';
+      else if (u.replace(/[,—]/g, '').replace(/\s+/g, ' ') !== ex.replace(/[,—]/g, '').replace(/\s+/g, ' ')) v = 'Check your capital letters. Names like “' + esc(N) + '” keep their capitals, and only the first word of the sentence starts with one.';
       else { var n = (u.match(/,/g) || []).length; v = n === 0 ? 'The appositive is extra information, so set it off with ' + (atEnd ? 'a comma before it.' : 'commas on <b>both sides</b>.') : atEnd ? 'Use one comma, right before the appositive.' : 'An appositive in the middle needs commas on <b>both sides</b>: one before “' + esc(A.split(' ')[0]) + '” and one after “' + esc(A.split(' ').pop()) + '.”'; }
       if (ctl.first) return ctl.retry(v);
       lock(); done(false, v + '<div class="rightans">✅ Right answer: <b>' + esc(ex) + '</b></div>', ex, 'wrong');
@@ -659,6 +672,7 @@
       if (u.replace(/[.!?]$/, '').toLowerCase() === R.replace(/[.!?]$/, '').toLowerCase()) {
         if (!/[.!?]$/.test(u)) v = 'Almost! End the sentence with a period.';
         else if (u.charAt(0) !== u.charAt(0).toUpperCase()) v = 'Almost! Start with a capital letter.';
+        else if (u.replace(/[.!?]$/, '') !== R.replace(/[.!?]$/, '')) v = 'Almost! Check your capital letters. Only the first word and names get capitals.';
         else { lock(); return done(true, '“' + esc(bad) + '” → “' + esc(rw.slice(want.s, want.eb).join(' ')) + '.” ' + it[2], u, 'ok'); }
       } else {
         var g = region(ow, uw);
@@ -763,7 +777,7 @@
     else if (aid === 'kind') t.unshift('kinds');
     else if (aid === 'write') t.unshift('semicomma', 'splice', 'tmeaning');
     else if (aid === 'wsub') t.unshift('dcfirst');
-    else if (aid === 'wfix') t.unshift(/\b(or|nor)\b/.test(item[0]) ? 'closer' : /^(Each|Every|A student)\b/.test(item[0]) ? 'eachone' : 'group');
+    else if (aid === 'wfix') t.unshift(/\b(or|nor)\b/.test(item[0]) ? 'closer' : /^(Each|Every|One|A student)\b/.test(item[0]) ? 'eachone' : /^The (team|committee|jury|band)\b/.test(item[0]) ? 'group' : null);
     else if (aid === 'wapp') t.unshift('pairs');
     else if (aid === 'runon') { var RT = { splice: 'splice', fused: 'fused', frag: 'fragment', ok: /^(Because|When|If|Although|Since|After|While|Until)\b/.test(item[0]) ? 'fragment' : 'splice' }; t = [RT[item[5].kind]]; }
     else if (aid === 'type') t.unshift(/phrase|ONE clause|two verbs|compound subject/i.test(item[3]) ? 'phrase' : 'clausecount');
@@ -1077,6 +1091,7 @@
     ['chal90', 'nv-challenge', 'Mountain top', 'Score 90% or more on a Challenge round.', function () { return mastered('challenge'); }],
     ['clean', 'nv-try-again', 'Clean slate', 'Fix every question on your Review my mistakes list (after it reached 10).', function (S) { return S.clean; }],
     ['eagle', 'ed-proofread', 'Eagle eye', 'Score 100% on a Proofread it round.', function () { return best('proof') === 100; }],
+    ['typist', 'ed-insert', 'Wordsmith', 'Score 90% or more on all four Type it yourself activities (Skills 5–8).', function () { return ['trans:write', 'pron:wfix', 'sent:wsub', 'appo:wapp'].every(function (k) { return (best(k) || 0) >= 90; }); }],
     ['builder', 'wr-paragraph-structure', 'Master builder', 'Score 100% on a Build a paragraph round.', function () { return best('build') === 100; }],
     ['wordsmith', 'fg-metaphor', 'Wordsmith', 'Score 90% or more on the Figurative language quiz.', function () { return mastered('fig'); }],
     ['tools', 'nv-review', 'Toolbox explorer', 'Finish every Toolbox quiz.', function () { return QUIZZES.every(function (z) { return best(z[0]) !== undefined; }); }]

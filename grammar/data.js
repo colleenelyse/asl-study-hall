@@ -116,13 +116,13 @@ GR.skills = [
       ['It snowed all night.', 'School was canceled.', 'cause'],
       ['Our team has a great coach.', 'The players work hard.', 'add'],
       ['Some animals sleep all winter.', 'Bears hibernate for months.', 'illus'],
-      ['Jada wanted to sleep in.', 'She got up early to walk the dog.', 'contr'],
+      ['Jada wanted to sleep in.', 'She got up early to walk the dog.', 'contr', ['instead']],
       ['Leo forgot his charger.', 'His phone died before lunch.', 'cause'],
       ['We finished our homework.', 'We watched a movie.', 'time'],
       ['The museum is free on Sundays.', 'It has a great gift shop.', 'add'],
       ['My little brother loves bugs.', 'He keeps a jar of ladybugs on his desk.', 'illus'],
       ['The pizza looked burned.', 'It tasted delicious.', 'contr'],
-      ['The bridge was closed.', 'We took a longer way home.', 'cause'],
+      ['The bridge was closed.', 'We took the long way home.', 'cause'],
       ['Marcus cleaned his room.', 'He went outside to shoot hoops.', 'time']
     ]},
     { id: 'punct', img: 'u-semi', type: 'mc', icon: '❗', title: 'Punctuate it', desc: 'Semicolons and commas with transitional adverbs', prompt: 'Which sentence is punctuated correctly?', items: [
@@ -269,12 +269,12 @@ GR.skills = [
       ['Every student must bring their own pencil.', 'Every student must bring his or her own pencil.', '“Every student” is one person at a time, and your class uses <b>his or her</b>.'],
       ['The team celebrated their big win.', 'The team celebrated its big win.', 'A team acts as one group, so your class uses <b>its</b>.'],
       ['Neither the girls nor Marcus forgot their lunch.', 'Neither the girls nor Marcus forgot his lunch.', 'With <b>nor</b>, match the closer noun: Marcus → <b>his</b>.'],
-      ['The students left its backpacks in the hall.', 'The students left their backpacks in the hall.', '“Students” is plural, and they are people → <b>their</b>.'],
+      ['The students left its backpacks in the hall.', 'The students left their backpacks in the hall.', '“Students” is plural → <b>their</b>.'],
       ['Each of the girls brought their own snack.', 'Each of the girls brought her own snack.', 'The antecedent is <b>Each</b> (one girl at a time) → <b>her</b>.'],
       ['The committee shared their plan with the principal.', 'The committee shared its plan with the principal.', 'A committee acts as one group, so your class uses <b>its</b>.'],
       ['A student who studies will see their grades go up.', 'A student who studies will see his or her grades go up.', '“A student” is one person, and your class uses <b>his or her</b>.'],
-      ['Either my brothers or my dad will drive their car.', 'Either my brothers or my dad will drive his car.', 'With <b>or</b>, match the closer noun: my dad → <b>his</b>.'],
-      ['The jury reached it’s decision quickly.', 'The jury reached its decision quickly.', '“It’s” means “it is.” The decision belongs to the jury → <b>its</b> (no apostrophe).']
+      ['Either the twins or Grandma will bring their famous pie.', 'Either the twins or Grandma will bring her famous pie.', 'With <b>or</b>, match the closer noun: Grandma → <b>her</b>.'],
+      ['One of the boys lost their glove.', 'One of the boys lost his glove.', 'The antecedent is <b>One</b> (one boy) → <b>his</b>.']
     ]},
     { id: 'read', type: 'mc', icon: '📖', title: 'Who is it? (reading)', desc: 'Pronouns in a short story', prompt: 'Read the story. Who or what does the pronoun mean?', items: (function () {
       var p = 'Jaylen and his cousin Rosa signed up for the school talent show. They practiced their dance every day after school. One afternoon, Rosa twisted her ankle on the stairs, so Jaylen walked her to the nurse. The nurse wrapped it and told her to rest for a week. Jaylen was worried, but Rosa promised him that she would be ready. On the night of the show, their families sat in the front row and cheered as loudly as they could. When the music started, the two cousins looked at each other and smiled. It was the best night of their year.';
@@ -419,14 +419,14 @@ GR.skills = [
       ['{Whenever} it snows, our street turns into a sledding hill.', '“Whenever” starts the dependent clause (time).']
     ]},
     { id: 'wsub', img: 'ed-insert', type: 'wsub', noMix: true, icon: '⌨️', title: 'Type it yourself', desc: 'Join two sentences with because, although, until…: you type it', prompt: 'Type one sentence that joins both, with the right joining word and commas.', items: [
-      ['The game was canceled.', 'It rained all afternoon.', ['because', 'since'], ''],
-      ['I finished my essay.', 'I was really tired.', ['although', 'even though', 'though'], 'MS'],
-      ['We will miss the bus.', 'We hurry.', ['unless'], ''],
-      ['Maya brushed her teeth.', 'She went to bed.', ['before'], 'M'],
+      ['The game was canceled.', 'It rained all afternoon.', ['because', 'since', 'as'], ''],
+      ['I finished my essay.', 'I was really tired.', ['although', 'even though', 'though', 'while'], 'MS'],
+      ['We will miss the bus.', 'We leave right now.', ['unless'], ''],
+      ['Maya brushed her teeth.', 'She went to bed.', ['before'], 'M', ['She brushed her teeth.', 'Maya went to bed.', 'S']],
       ['We stayed on the field.', 'The coach blew the whistle.', ['until'], ''],
-      ['Jordan practiced every day.', 'He wanted to make the team.', ['because', 'since'], 'M'],
-      ['Lena kept running.', 'Her legs were sore.', ['although', 'even though', 'though'], 'M'],
-      ['I couldn’t sleep.', 'My neighbor’s dog barked all night.', ['because', 'since'], 'M']
+      ['Jordan practiced every day.', 'He wanted to make the team.', ['because', 'since', 'as'], 'M', ['He practiced every day.', 'Jordan wanted to make the team.', 'S']],
+      ['Lena kept running.', 'Her legs were sore.', ['although', 'even though', 'though', 'while'], 'M', ['She kept running.', 'Lena’s legs were sore.', 'S']],
+      ['I couldn’t sleep.', 'My neighbor’s dog barked all night.', ['because', 'since', 'as'], 'M']
     ]},
     { id: 'comma', img: 'u-comma', type: 'mc', icon: '❗', title: 'Comma or no comma?', desc: 'Where the clauses go decides the comma', prompt: 'Which sentence is punctuated correctly?', items: [
       ['Which is correct?', 'Because it was late, we went home.', 'The <b>DC comes first</b>, so put a comma after it.', [['Because it was late we went home.', 'When the dependent clause comes first, you need a comma after it.'], ['Because, it was late we went home.', 'The comma goes at the END of the dependent clause, not after “Because.”']]],
