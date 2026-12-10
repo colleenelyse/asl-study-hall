@@ -98,6 +98,12 @@ h2{margin:0;font-size:20px}
 .gl-item{padding:10px 4px;border-bottom:1px solid #ffffff14}.gl-term{font-size:19px;font-weight:900}.gl-def{margin:3px 0;line-height:1.45}
 .gl-eq{display:inline-block;font-size:18px;font-weight:800;color:var(--yellow);background:rgba(245,197,55,.1);border:1px solid rgba(245,197,55,.4);border-radius:8px;padding:4px 12px;margin:4px 0}
 .gl-units{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.gl-units a{font-size:12.5px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:2px 10px;text-decoration:none}.gl-units a:hover{color:var(--ink);border-color:var(--purple)}
+.gl-uhead{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin:8px 0 6px;padding:10px 14px;border-radius:12px;background:linear-gradient(135deg,color-mix(in srgb,var(--uc) 40%,#12142a),#1b1e3a 75%);border:1px solid color-mix(in srgb,var(--uc) 55%,transparent)}.gl-uhead b{font-size:19px}.gl-uhead span{font-size:13.5px;color:#e6e8f7;font-weight:700}
+.gl-check{margin:6px 0 10px}.gl-qcard{margin:0}
+.gl-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;padding-bottom:12px}
+.gl-card{background:linear-gradient(180deg,color-mix(in srgb,var(--uc) 16%,#232749),#232749 60%);border:1px solid color-mix(in srgb,var(--uc) 45%,#353a62);border-radius:12px;padding:10px 12px}
+.gl-ct{font-weight:900;font-size:18px;color:color-mix(in srgb,var(--uc) 70%,#fff);margin-bottom:4px}.gl-cd{font-size:15.5px;line-height:1.5}.gl-card .gl-eq{font-size:16px;display:block;margin-top:8px}
+@media print{.gl-check{display:none}.gl-card{background:#fff;color:#000;border:1px solid #bbb}.gl-ct{color:#000}}
 .gl-item mark{background:rgba(245,197,55,.35);color:inherit;border-radius:3px}.gl-none{color:var(--mute);padding:20px 0}
 .uhbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.btn.glu{border-color:var(--purple);color:var(--accentink)}
 @media (max-width:520px){.glbtn{margin-right:6px}.gl-letter{scroll-margin-top:175px}.chips.gl-chips,.gl-az{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.gl-chips .chipbtn,.gl-az button{flex:none}.gl-search{font-size:17px;padding:10px 12px}.gl-top .pt-head h2{font-size:20px}}
@@ -355,94 +361,95 @@ h2{margin:0;font-size:20px}
 <body>
 <header><a href="#/"><img class="hdrlogo" src="img/chem.png?v=3" alt=""><span><h1>Chemistry Practice</h1><span class="sub">Step-by-step help for Chem Prep</span></span></a><button class="ptbtn glbtn" id="glBtn"><b>📖</b><span>Glossary</span></button><button class="ptbtn" id="ptBtn"><b>🧪</b><span>Periodic Table</span></button></header>
 <main id="stage"></main>
-<script src="core.js?v=148"></script>
-<script src="a11y.js?v=148"></script>
-<script src="balance.js?v=148"></script>
-<script src="isotope.js?v=148"></script>
-<script src="names.js?v=148"></script>
-<script src="matter.js?v=148"></script>
-<script src="density.js?v=148"></script>
-<script src="ptable.js?v=148"></script>
-<script src="physchem.js?v=148"></script>
-<script src="ionmaker.js?v=148"></script>
-<script src="trends.js?v=148"></script>
-<script src="bonds.js?v=148"></script>
-<script src="lewis.js?v=148"></script>
-<script src="separate.js?v=148"></script>
-<script src="classify.js?v=148"></script>
-<script src="polarity.js?v=148"></script>
-<script src="imf.js?v=148"></script>
-<script src="rxtypes.js?v=148"></script>
-<script src="predict.js?v=148"></script>
-<script src="moles.js?v=148"></script>
-<script src="solbasics.js?v=148"></script>
-<script src="solcurves.js?v=148"></script>
-<script src="stoich.js?v=148"></script>
-<script src="acids.js?v=148"></script>
-<script src="ph.js?v=148"></script>
-<script src="gases.js?v=148"></script>
-<script src="econfig.js?v=148"></script>
-<script src="coulomb.js?v=148"></script>
-<script src="avgmass.js?v=148"></script>
-<script src="eqbasics.js?v=148"></script>
-<script src="heat.js?v=148"></script>
-<script src="heatcurve.js?v=148"></script>
-<script src="nuclear.js?v=148"></script>
-<script src="calorimetry.js?v=148"></script>
-<script src="states.js?v=148"></script>
-<script src="review.js?v=148"></script>
-<script src="gaslab.js?v=148"></script>
-<script src="heatlab.js?v=148"></script>
-<script src="halflab.js?v=148"></script>
-<script src="chainlab.js?v=148"></script>
-<script src="calorlab.js?v=148"></script>
-<script src="ionlab.js?v=148"></script>
-<script src="sweeplab.js?v=148"></script>
-<script src="seplab.js?v=148"></script>
-<script src="mollab.js?v=148"></script>
-<script src="xtallab.js?v=148"></script>
-<script src="reactlab.js?v=148"></script>
-<script src="mixlab.js?v=148"></script>
-<script src="shoplab.js?v=148"></script>
-<script src="titlab.js?v=148"></script>
-<script src="bakelab.js?v=148"></script>
-<script src="coinlab.js?v=148"></script>
-<script src="halllab.js?v=148"></script>
-<script src="seatlab.js?v=148"></script>
-<script src="tenlab.js?v=148"></script>
-<script src="gradelab.js?v=148"></script>
-<script src="skatelab.js?v=148"></script>
-<script src="bricklab.js?v=148"></script>
-<script src="holdlab.js?v=148"></script>
-<script src="bucketlab.js?v=148"></script>
-<script src="calmlab.js?v=148"></script>
-<script src="hammerlab.js?v=148"></script>
-<script src="letgolab.js?v=148"></script>
-<script src="dancelab.js?v=148"></script>
-<script src="movielab.js?v=148"></script>
-<script src="tuglab.js?v=148"></script>
-<script src="sinklab.js?v=148"></script>
-<script src="garagelab.js?v=148"></script>
-<script src="zoomlab.js?v=148"></script>
-<script src="prefixlab.js?v=148"></script>
-<script src="billlab.js?v=148"></script>
-<script src="cabbagelab.js?v=148"></script>
-<script src="bikelab.js?v=148"></script>
-<script src="lemonlab.js?v=148"></script>
-<script src="scalelab.js?v=148"></script>
-<script src="benchlab.js?v=148"></script>
-<script src="labreview.js?v=148"></script>
-<script src="missed.js?v=148"></script>
-<script src="testday.js?v=148"></script>
-<script src="mathkit.js?v=148"></script>
-<script src="detective.js?v=148"></script>
-<script src="labhelp.js?v=148"></script>
-<script src="labhelp-data.js?v=148"></script>
-<script src="words.js?v=148"></script>
-<script src="glossary.js?v=148"></script>
-<script src="polycards.js?v=148"></script>
-<script src="ionbuild.js?v=148"></script>
-<script src="cards.js?v=148"></script>
+<script src="core.js?v=149"></script>
+<script src="a11y.js?v=149"></script>
+<script src="balance.js?v=149"></script>
+<script src="isotope.js?v=149"></script>
+<script src="names.js?v=149"></script>
+<script src="matter.js?v=149"></script>
+<script src="density.js?v=149"></script>
+<script src="ptable.js?v=149"></script>
+<script src="physchem.js?v=149"></script>
+<script src="ionmaker.js?v=149"></script>
+<script src="trends.js?v=149"></script>
+<script src="bonds.js?v=149"></script>
+<script src="lewis.js?v=149"></script>
+<script src="separate.js?v=149"></script>
+<script src="classify.js?v=149"></script>
+<script src="polarity.js?v=149"></script>
+<script src="imf.js?v=149"></script>
+<script src="rxtypes.js?v=149"></script>
+<script src="predict.js?v=149"></script>
+<script src="moles.js?v=149"></script>
+<script src="solbasics.js?v=149"></script>
+<script src="solcurves.js?v=149"></script>
+<script src="stoich.js?v=149"></script>
+<script src="acids.js?v=149"></script>
+<script src="ph.js?v=149"></script>
+<script src="gases.js?v=149"></script>
+<script src="econfig.js?v=149"></script>
+<script src="coulomb.js?v=149"></script>
+<script src="avgmass.js?v=149"></script>
+<script src="eqbasics.js?v=149"></script>
+<script src="heat.js?v=149"></script>
+<script src="heatcurve.js?v=149"></script>
+<script src="nuclear.js?v=149"></script>
+<script src="calorimetry.js?v=149"></script>
+<script src="states.js?v=149"></script>
+<script src="review.js?v=149"></script>
+<script src="gaslab.js?v=149"></script>
+<script src="heatlab.js?v=149"></script>
+<script src="halflab.js?v=149"></script>
+<script src="chainlab.js?v=149"></script>
+<script src="calorlab.js?v=149"></script>
+<script src="ionlab.js?v=149"></script>
+<script src="sweeplab.js?v=149"></script>
+<script src="seplab.js?v=149"></script>
+<script src="mollab.js?v=149"></script>
+<script src="xtallab.js?v=149"></script>
+<script src="reactlab.js?v=149"></script>
+<script src="mixlab.js?v=149"></script>
+<script src="shoplab.js?v=149"></script>
+<script src="titlab.js?v=149"></script>
+<script src="bakelab.js?v=149"></script>
+<script src="coinlab.js?v=149"></script>
+<script src="halllab.js?v=149"></script>
+<script src="seatlab.js?v=149"></script>
+<script src="tenlab.js?v=149"></script>
+<script src="gradelab.js?v=149"></script>
+<script src="skatelab.js?v=149"></script>
+<script src="bricklab.js?v=149"></script>
+<script src="holdlab.js?v=149"></script>
+<script src="bucketlab.js?v=149"></script>
+<script src="calmlab.js?v=149"></script>
+<script src="hammerlab.js?v=149"></script>
+<script src="letgolab.js?v=149"></script>
+<script src="dancelab.js?v=149"></script>
+<script src="movielab.js?v=149"></script>
+<script src="tuglab.js?v=149"></script>
+<script src="sinklab.js?v=149"></script>
+<script src="garagelab.js?v=149"></script>
+<script src="zoomlab.js?v=149"></script>
+<script src="prefixlab.js?v=149"></script>
+<script src="billlab.js?v=149"></script>
+<script src="cabbagelab.js?v=149"></script>
+<script src="bikelab.js?v=149"></script>
+<script src="lemonlab.js?v=149"></script>
+<script src="scalelab.js?v=149"></script>
+<script src="benchlab.js?v=149"></script>
+<script src="labreview.js?v=149"></script>
+<script src="missed.js?v=149"></script>
+<script src="testday.js?v=149"></script>
+<script src="mathkit.js?v=149"></script>
+<script src="detective.js?v=149"></script>
+<script src="labhelp.js?v=149"></script>
+<script src="labhelp-data.js?v=149"></script>
+<script src="words.js?v=149"></script>
+<script src="glossary.js?v=149"></script>
+<script src="zoom.js?v=149"></script>
+<script src="polycards.js?v=149"></script>
+<script src="ionbuild.js?v=149"></script>
+<script src="cards.js?v=149"></script>
 
 <script>
 (function () {
@@ -555,6 +562,7 @@ h2{margin:0;font-size:20px}
   C.UNITS = UNITS; C.A = A; C.instrumentActs();
   var UC = ['#f2668b', '#f5c537', '#3ecf8e', '#a685f2', '#4ab0f5'];
   function ucol(u) { return UC[(u.n - 1) % UC.length]; }
+  C.unitColor = function (n) { return UC[(n - 1) % UC.length]; };
   function uicon(u) { return '<div class="uicon' + (u.img ? ' pic' : '') + '">' + (u.img ? '<img src="' + u.img + '" alt="">' : '<span class="ul">Unit</span><span class="un">' + u.n + '</span>') + '</div>'; }
   function prog(id) {
     if (id === 'ptable' || (A[id] && A[id].lab)) return '';

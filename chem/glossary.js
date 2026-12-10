@@ -45,10 +45,10 @@
   g('Metal', 'Left of the staircase. Shiny, conducts heat and electricity, malleable. Loses electrons to make + ions.', '4,7');
   g('Nonmetal', 'Right of the staircase (plus H). Dull, brittle, usually does not conduct. Gains electrons to make − ions.', '4,7');
   g('Metalloid', 'Along the staircase (B, Si, Ge, As, Sb, Te). Has some properties of metals and some of nonmetals.', 4, { also: 'semimetal staircase' });
-  g('Alkali metals', 'Group 1 (not H). 1 valence electron, form +1 ions, very reactive.', 4);
-  g('Alkaline earth metals', 'Group 2. 2 valence electrons, form +2 ions.', 4);
+  g('Alkali metals', 'Group 1 (not H). 1 valence electron, form 1+ ions, very reactive.', 4);
+  g('Alkaline earth metals', 'Group 2. 2 valence electrons, form 2+ ions.', 4);
   g('Transition metals', 'Groups 3–12 in the middle. Many can make more than one charge, so their names use Roman numerals.', '4,7');
-  g('Halogens', 'Group 17. 7 valence electrons, form −1 ions, very reactive nonmetals. All are diatomic (F₂, Cl₂, Br₂, I₂).', '4,8');
+  g('Halogens', 'Group 17. 7 valence electrons, form 1− ions, very reactive nonmetals. All are diatomic (F₂, Cl₂, Br₂, I₂).', '4,8');
   g('Noble gases', 'Group 18. Full outer shell (8 valence electrons, He has 2), so they almost never react.', 4);
   g('Valence electrons', 'The electrons in the outer ring (shell). They decide how an atom bonds. Main groups: the last digit of the group number.', '4,6', { also: 'outer shell' });
   g('Octet rule', 'Atoms gain, lose or share electrons to get 8 in their outer shell (H and He want 2).', '4,6');
@@ -258,7 +258,20 @@
     var rows = G.filter(function (e) { return (!unit || e.u.indexOf(unit) >= 0) && (!onlyEq || e.eq) && words.every(function (w) { return e.s.indexOf(w) >= 0; }); });
     if (words.length) rows.sort(function (a, b) { var ta = words.some(function (w) { return a.k.indexOf(w) === 0; }) ? 0 : norm(a.t).indexOf(words[0]) >= 0 ? 1 : 2, tb = words.some(function (w) { return b.k.indexOf(w) === 0; }) ? 0 : norm(b.t).indexOf(words[0]) >= 0 ? 1 : 2; return ta - tb || (a.k < b.k ? -1 : 1); });
     var h = '', last = '';
-    rows.forEach(function (e) {
+    /* one unit and no search: visual term cards in the unit's color, plus a quick check (2026-12-10 redesign) */
+    var cards = unit && !words.length && !onlyEq;
+    box.querySelector('.gl-list').classList.toggle('gl-cardmode', !!cards);
+    if (cards) {
+      var col = C.unitColor ? C.unitColor(unit) : '#a685f2';
+      h = '<div class="gl-uhead" style="--uc:' + col + '"><b>Unit ' + unit + ': ' + UN[unit] + '</b><span>' + rows.length + ' words' + (rows.some(function (e) { return e.eq; }) ? ' · 🟰 ' + rows.filter(function (e) { return e.eq; }).length + ' equations' : '') + '</span></div>' +
+        (C.wordQuiz && C.wordQuiz(unit) ? '<div class="gl-check"><button class="btn primary" data-chk>🧠 Check yourself: one quick question</button></div>' : '') +
+        '<div class="gl-cards">' + rows.map(function (e) {
+          return '<div class="gl-card" style="--uc:' + col + '"><div class="gl-ct">' + e.t + (e.a ? ' <span class="acc">⚡ Accel</span>' : '') + '</div><div class="gl-cd">' + e.d + '</div>' +
+            (e.eq ? '<div class="gl-eq">' + e.eq.replace(/_([a-z]+)/g, '<sub>$1</sub>') + '</div>' : '') + '</div>';
+        }).join('') + '</div>';
+      rows = rows.length ? rows : [];
+    }
+    if (!cards) rows.forEach(function (e) {
       var L = e.k.charAt(0).toUpperCase();
       if (!words.length && L !== last) { h += '<div class="gl-letter" id="gl-' + L + '">' + L + '</div>'; last = L; }
       h += '<div class="gl-item"><div class="gl-term">' + hi(e.t, words) + (e.a ? ' <span class="acc">⚡ Accel</span>' : '') + '</div><div class="gl-def">' + hi(e.d, words) + '</div>' +
@@ -270,6 +283,11 @@
     box.querySelector('.gl-count').textContent = rows.length + (rows.length === 1 ? ' entry' : ' entries');
     var have = {}; rows.forEach(function (e) { have[e.k.charAt(0).toUpperCase()] = 1; });
     box.querySelectorAll('[data-l]').forEach(function (b) { b.disabled = !!words.length || !have[b.dataset.l]; });
+  }
+  function check(el) {
+    var wq = C.wordQuiz && C.wordQuiz(unit); if (!wq || !C.flow) return;
+    el.innerHTML = '<div class="card gl-qcard"><div class="probbox"></div></div>';
+    C.flow(el.querySelector('.probbox'), wq.make(), { nextLabel: '🧠 Another one', onNext: function () { check(el); } });
   }
   function chips() {
     return '<div class="chips gl-chips"><button class="chipbtn' + (!unit && !onlyEq ? ' on' : '') + '" data-u="0">All units</button>' +
@@ -294,6 +312,7 @@
         var u = t.closest('[data-u]');
         if (u) { unit = +u.dataset.u; onlyEq = false; box.querySelector('.gl-chipwrap').innerHTML = chips(); return list(); }
         if (t.closest('[data-eqonly]')) { onlyEq = !onlyEq; unit = 0; box.querySelector('.gl-chipwrap').innerHTML = chips(); return list(); }
+        if (t.closest('[data-chk]')) return check(t.closest('.gl-check'));
         var l = t.closest('[data-l]');
         if (l) { var tgt = box.querySelector('#gl-' + l.dataset.l); if (tgt) tgt.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
       });
