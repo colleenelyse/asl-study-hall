@@ -152,7 +152,7 @@
       '<a class="review" href="#final"><span class="big">🏁</span><div><b>Final Exam Review</b>A 50-question test like the real final, or practice with answers as you go.' + (fb !== undefined ? ' Your best test: ' + fb + '%.' : fbp !== undefined ? ' Your best practice: ' + fbp + '%.' : '') + '</div></a>' +
       '<a class="review r3" href="#play"><span class="big">🎮</span><div><b>Games &amp; simulators</b>' + playCount() + ' hands-on activities: jump-start a car, change a flat, fix the brakes and more. Each one says which unit it practices.</div></a>' +
       '<a class="review r2" href="#partid"><span class="big">🔎</span><div><b>Part ID round</b>Name the part from a word bank, like the last section of the final.</div></a>' +
-      '<div class="quick"><a href="#ready" class="qk">📊 How ready am I?</a><a href="#vin" class="qk">🔢 VIN decoder</a><a href="#tirecode" class="qk">🛞 Tire code reader</a><a href="#oilgrade" class="qk">🛢️ What does 5W-30 mean?</a><a href="#dash" class="qk">🚨 Dashboard lights</a><a href="#bench" class="qk">🧰 Workbench</a><a href="#tools" class="qk">🔧 Tool ID</a></div>' +
+      '<div class="quick"><a href="#ready" class="qk">📊 How ready am I?</a><a href="#progress" class="qk">📤 Send my progress to my teacher</a><a href="#vin" class="qk">🔢 VIN decoder</a><a href="#tirecode" class="qk">🛞 Tire code reader</a><a href="#oilgrade" class="qk">🛢️ What does 5W-30 mean?</a><a href="#dash" class="qk">🚨 Dashboard lights</a><a href="#bench" class="qk">🧰 Workbench</a><a href="#tools" class="qk">🔧 Tool ID</a></div>' +
       '<div class="sem">Units</div><div class="utiles">' + tiles + '</div>' +
       '<p class="note">Made for studying, not by the class. Where the class slides say something confusing or wrong, the notes point it out in <i>italics</i>. Your scores stay on this device only.</p>';
     wireCountdown();
@@ -303,7 +303,150 @@
       (tb === undefined ? '<p class="rtip">👉 Start with a <a href="#final/test">full practice test</a>. It shows which units need the most work.</p>' : '<p class="rtip">' + runs.length + ' test run' + (runs.length === 1 ? '' : 's') + ' so far. <a href="#final">See them all</a> or <a href="#final/test">take another test</a>.</p>') + '</div>';
     var say0 = 'How ready am I? Best test score: ' + (tb === undefined ? 'no test yet' : tb + ' percent') + '. ' + strong + ' of ' + CC.units.length + ' units strong. ' + simsDone + ' of ' + sims.length + ' simulators done. ' + missCount() + ' questions on your try-again list. ' + talk.join(' ');
     page('📊 How ready am I?', 'Each unit uses your last practice test if you have one, or else your best unit test practice, or else your best unit quiz. Green = strong (80% or more), yellow = getting there, red = needs work. Scores stay on this device.', ['#', 'Home'],
-      top + sayBtn(say0, 'Read it all') + '<div class="rgrid">' + rows + '</div>');
+      top + sayBtn(say0, 'Read it all') +
+      '<a class="review r5" href="#progress"><span class="big">📤</span><div><b>Send my progress to my teacher</b>Makes a short summary of your scores that you can copy, email, or screenshot. No name or email is in it.</div></a>' +
+      '<div class="rgrid">' + rows + '</div>');
+  }
+
+  /* ---------- 🖨️ print a practice test (2026-12-10) ----------
+     The full final or one unit test, drawn from the same banks as the online tests (finalQs / unitQs), with a new random draw
+     every time. Choices keep their written order ("all of the above", "A or C"). The answer key starts on its own page. */
+  var LET = 'ABCDEFGH';
+  function ptext(html) { var d = document.createElement('div'); d.innerHTML = String(html == null ? '' : html); return (d.textContent || '').replace(/\s+/g, ' ').trim(); }
+  function printPick() {
+    var tiles = '<a class="ptile" href="#print/final" style="--uc:#e88a2f"><span class="si">🏁</span><b>Full final exam</b><span class="ps">50 questions: 40 from every unit, then 10 Part ID</span></a>' +
+      UNIT_TESTS.map(function (t) {
+        var u = unit(t[0]); if (!u) return '';
+        return '<a class="ptile" href="#print/' + u.id + '" style="--uc:' + u.color + '"><span class="si">' + u.icon + '</span><b>Unit ' + u.n + ': ' + esc(u.name) + '</b><span class="ps">' + t[1] + ' questions, like the real unit test</span></a>';
+      }).join('');
+    var sub = 'Pick a test. You get a paper copy with a name line, the questions, and an answer key that starts on its own page. Every print has new questions.';
+    page('🖨️ Print a practice test', sub, ['#final', 'Final Exam Review'], sayBtn('Print a practice test. ' + sub + ' Pick the full final, or one unit test, units 1 to 7.', 'Read') + '<div class="ptiles">' + tiles + '</div>');
+  }
+  function printPage(which) {
+    if (!which) return printPick();
+    var u = which === 'final' ? null : unit(which);
+    if (which !== 'final' && (!u || !utestLen(which))) return printPick();
+    var qs, secs, D;
+    keepOrder = true;
+    try {
+      if (!u) { D = finalQs(); qs = D.qs; secs = [[0, D.N1, 'Part 1: Every unit', ''], [D.N1, qs.length - D.N1, 'Part 2: Part ID', 'Name the part, tool, or light in each picture.']]; }
+      else {
+        D = unitQs(which); qs = D.qs;
+        secs = [[0, D.nC, 'Part 1: Multiple choice', 'Fill in the circle next to the best answer.'], [D.nC, D.nT, 'Part 2: True or false', 'If any part of the sentence is wrong, the whole thing is false.'], [D.nC + D.nT, D.nM, 'Part 3: Mark all that apply', 'Fill in the square next to every answer that fits. You only get the point if you mark all the right ones and none of the wrong ones.']];
+      }
+    } finally { keepOrder = false; }
+    var title = u ? 'Unit ' + u.n + ' Practice Test: ' + u.name : 'Car Care Essentials: Practice Final Exam';
+    function secHead(k) {
+      var s = secs.filter(function (x) { return x[0] === k && x[1] > 0; })[0];
+      return s ? '<div class="psec"><b>' + esc(s[2]) + '</b>' + (s[3] ? ' <span>' + esc(s[3]) + '</span>' : '') + '</div>' : '';
+    }
+    function qHtml(q, k) {
+      var multi = q.type === 'multi', tf = q.type === 'tf', ch;
+      if (tf) ch = '<div class="pch ptf"><span><i class="pb"></i>True</span><span><i class="pb"></i>False</span></div>';
+      else ch = '<ul class="pch">' + q.choices.map(function (c, j) { return '<li><i class="pb' + (multi ? ' sq' : '') + '"></i><b>' + LET[j] + '.</b> <span>' + esc(c.t) + '</span></li>'; }).join('') + '</ul>';
+      var tag = multi ? (/all that apply/i.test(ptext(q.q)) ? '' : '<span class="pmark">(Mark ALL that apply)</span> ') : tf ? '<span class="pmark">(True or false)</span> ' : '';
+      return secHead(k) + '<div class="pqi" id="pq-' + k + '"><div class="pqt"><span class="pqn">' + (k + 1) + '.</span><div>' + tag + q.q + '</div></div>' +
+        (q.pic ? '<div class="qpic ppic">' + q.pic + '</div>' : '') + ch + '</div>';
+    }
+    function keyRow(q, k) {
+      var a = q.type === 'tf' ? (q.ans === 0 ? 'True' : 'False') : q.type === 'multi' ? q.ans.map(function (j) { return LET[j]; }).join(', ') : LET[q.ans];
+      var at = q.type === 'tf' ? '' : ' <span class="pkat">(' + esc(ansText(q)) + ')</span>';
+      var why = esc(ptext(q.why)).replace(/(For your class:|On a real car:|In real shops:)/g, '<b>$1</b>');
+      var fix = q.fix ? '<i>Wrong part: ' + esc(ptext(q.fix)) + '</i> ' : '';
+      return '<div class="pkr"><b class="pkn">' + (k + 1) + '. ' + a + '</b>' + at + '<div class="pkw">' + fix + why + '</div></div>';
+    }
+    var sheet = '<div class="psheet"><div class="phead"><h1>' + esc(title) + '</h1>' +
+      '<div class="plines"><span>Name: <i class="pline"></i></span><span>Date: <i class="pline sh"></i></span><span>Score: <i class="pline xs"></i> / ' + qs.length + '</span></div>' +
+      '<p class="pinst">' + qs.length + ' questions, 1 point each. Fill in the circle (or the squares) for your answer. The answer key is on the last page' + (qs.length > 30 ? 's' : '') + '.</p></div>' +
+      qs.map(qHtml).join('') +
+      '<div class="pkey"><h2>Answer key: ' + esc(title) + '</h2><p class="pinst">Each answer has a short why. “For your class” is what your teacher expects on the test; “On a real car” is what real repair shops and makers say.</p>' + qs.map(keyRow).join('') + '</div></div>';
+    var talk = title + '. ' + qs.length + ' questions. Tap Print to print it, or New set of questions to get different questions. The answer key starts on a new page at the end.';
+    app.innerHTML = '<div class="noprint"><div class="crumbs"><a href="#print" class="back">← Pick another test</a></div>' +
+      '<div class="ptitle"><h2>🖨️ ' + esc(title) + '</h2><p class="lead">This is what prints. The answer key starts on a new page at the end, so you can keep it apart.</p></div>' +
+      '<div class="actions pbar"><button type="button" class="btn primary" id="pgo">🖨️ Print</button><button type="button" class="btn" id="pnew">🔄 New set of questions</button>' + sayBtn(talk, 'Read') + '</div></div>' + sheet;
+    qs.forEach(function (q, k) { if (q.after) q.after(document.getElementById('pq-' + k)); });
+    [].forEach.call(app.querySelectorAll('.psheet .dg.focus [data-p].hl'), function (n) { n.style.animation = 'none'; });
+    document.getElementById('pgo').onclick = function () { stopTalk(); window.print(); };
+    document.getElementById('pnew').onclick = function () { stopTalk(); printPage(which); var b = document.getElementById('pnew'); if (b) b.focus({ preventScroll: true }); };
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- 📤 send my progress (2026-12-10) ----------
+     A short plain-text summary she can copy, email, or screenshot. No name, email, or anything that identifies her. */
+  function progressInfo() {
+    var sims = CC.simList || [], runs = store.finalRuns || [], rd = store.read || {}, I = {};
+    I.date = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+    I.units = CC.units.map(function (u) {
+      var nr = (u.notes || []).filter(function (s, i) { return rd[u.id + ':' + i]; }).length;
+      return { u: u, read: nr, notes: (u.notes || []).length, quiz: best('quiz:' + u.id), utest: utestLen(u.id) ? best('utest:' + u.id) : null, score: unitScore(u.id) };
+    });
+    var sc = I.units.filter(function (x) { return x.score !== undefined; });
+    I.started = sc.length;
+    I.avg = sc.length ? Math.round(sc.reduce(function (a, x) { return a + x.score; }, 0) / sc.length) : null;
+    I.strong = sc.filter(function (x) { return x.score >= 80; }).length;
+    I.ftBest = best('finaltest');
+    I.last3 = runs.slice(-3).reverse().map(function (r) { var d = new Date(r.d); return { d: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }), s: r.s, n: r.n, p: Math.round(r.s / r.n * 100) }; });
+    I.runs = runs.length;
+    I.simN = sims.length;
+    I.simDone = sims.filter(function (x) { return best('sim:' + x.id) !== undefined; }).length;
+    I.simM = sims.filter(function (x) { return simMastered(x.id); }).length;
+    I.tryAgain = missCount();
+    I.weak = I.units.slice().sort(function (a, b) { return (a.score === undefined ? -1 : a.score) - (b.score === undefined ? -1 : b.score); }).slice(0, 5);
+    var dl = daysLeft();
+    I.exam = dl !== null && dl >= 0 ? { d: dl, s: (function () { var p = store.examDate.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }); })() } : null;
+    if (I.exam) {
+      var done = (store.planDone && store.planDone[dayKey()]) || [];
+      I.plan = planTasks(dl).map(function (t) { return { t: t[1].replace(/^\S+\s/, ''), ok: done.indexOf(t[0]) >= 0 }; });
+    }
+    return I;
+  }
+  function pctTxt(v) { return v === undefined || v === null ? 'not yet' : v + '%'; }
+  function progressText(I, short) {
+    var L = ['My Car Care study progress', I.date, ''];
+    L.push('Overall readiness: ' + (I.avg === null ? 'not started yet' : I.avg + '% average across ' + I.started + ' of ' + I.units.length + ' units started') + '. Units strong (80% or more): ' + I.strong + ' of ' + I.units.length + '.');
+    if (!short) {
+      L.push('', 'By unit (notes read, best quiz, best unit test):');
+      I.units.forEach(function (x) { L.push('- ' + x.u.n + '. ' + x.u.name + ': notes ' + x.read + ' of ' + x.notes + ', quiz ' + pctTxt(x.quiz) + (x.utest === null ? '' : ', unit test ' + pctTxt(x.utest))); });
+    }
+    L.push('', 'Practice final (test mode): best ' + pctTxt(I.ftBest) + (I.last3.length ? '. Last ' + I.last3.length + ': ' + I.last3.map(function (r) { return r.d + ' ' + r.s + '/' + r.n + ' (' + r.p + '%)'; }).join(', ') : '') + '.');
+    L.push('Simulators mastered (Challenge mode, no hints): ' + I.simM + ' of ' + I.simN + '. Tried: ' + I.simDone + '.');
+    L.push('Questions on my try-again list: ' + I.tryAgain + '.');
+    L.push('Weakest units: ' + I.weak.map(function (x) { return x.u.name + ' (' + (x.score === undefined ? 'not started' : x.score + '%') + ')'; }).join(', ') + '.');
+    if (I.exam) {
+      L.push('', 'Final exam: ' + I.exam.s + ' (' + (I.exam.d === 0 ? 'today' : I.exam.d === 1 ? 'tomorrow' : I.exam.d + ' days left') + ').');
+      L.push('Today’s plan: ' + I.plan.filter(function (p) { return p.ok; }).length + ' of ' + I.plan.length + ' done.' + (short ? '' : ' ' + I.plan.map(function (p) { return (p.ok ? '[done] ' : '[not yet] ') + p.t; }).join('; ')));
+    }
+    return L.join('\n');
+  }
+  function pgBar(p) { var c = p === undefined || p === null ? '' : p >= 80 ? 'g' : p >= 60 ? 'y' : 'r'; return '<span class="hbar"><i class="' + c + '" style="width:' + (p ? Math.max(p, 3) : 0) + '%"></i></span>'; }
+  function progressPage() {
+    var I = progressInfo(), text = progressText(I), mailText = text;
+    var SUBJ = 'My Car Care study progress';
+    function mailHref(t) { return 'mailto:?subject=' + encodeURIComponent(SUBJ) + '&body=' + encodeURIComponent(t); }
+    if (mailHref(mailText).length > 1900) mailText = progressText(I, true) + '\n\n(The full list by unit is on the study site. I can show you.)';
+    if (mailHref(mailText).length > 1900) mailText = mailText.slice(0, 1200) + '…';
+    var urows = I.units.map(function (x) {
+      return '<div class="urow"><span>' + x.u.icon + ' ' + esc(x.u.name) + '<span class="small pgsub">Notes ' + x.read + ' of ' + x.notes + ' · Quiz ' + pctTxt(x.quiz) + (x.utest === null ? '' : ' · Unit test ' + pctTxt(x.utest)) + '</span></span>' + pgBar(x.score) + '<b>' + (x.score === undefined ? '—' : x.score + '%') + '</b></div>';
+    }).join('');
+    var shot = '<div class="card pgshot" id="pgshot"><div class="pgh"><b>📤 My Car Care study progress</b><span>' + esc(I.date) + '</span></div>' +
+      '<div class="rtop"><div><div class="big">' + (I.avg === null ? '—' : I.avg + '%') + '</div>Overall readiness</div><div><div class="big">' + I.strong + ' / ' + I.units.length + '</div>Units strong (80%+)</div><div><div class="big">' + (I.ftBest === undefined ? '—' : I.ftBest + '%') + '</div>Best practice final</div>' +
+      '<div><div class="big">' + I.simM + ' / ' + I.simN + '</div>Simulators mastered</div><div><div class="big">' + I.tryAgain + '</div>On my try-again list</div>' + (I.exam ? '<div><div class="big">' + I.exam.d + '</div>Days until the final</div>' : '') + '</div>' +
+      '<h3>Each unit</h3><p class="small">The bar is the unit’s score now: the last practice final if there is one, or else the best unit test, or else the best quiz.</p><div class="ubars">' + urows + '</div>' +
+      (I.last3.length ? '<h3>Last practice finals</h3><div class="ubars">' + I.last3.map(function (r) { return '<div class="urow"><span>' + esc(r.d) + '</span>' + pgBar(r.p) + '<b>' + r.s + ' / ' + r.n + ' (' + r.p + '%)</b></div>'; }).join('') + '</div>' : '') +
+      '<h3>Weakest units</h3><p>' + I.weak.map(function (x) { return esc(x.u.name) + ' (' + (x.score === undefined ? 'not started' : x.score + '%') + ')'; }).join(', ') + '</p>' +
+      (I.exam ? '<h3>Final exam: ' + esc(I.exam.s) + '</h3><p>Today’s plan: ' + I.plan.map(function (p) { return (p.ok ? '✅ ' : '⬜ ') + esc(p.t); }).join(' · ') + '</p>' : '') + '</div>';
+    var sub = 'A short summary of how your studying is going. Copy it, email it, or take a screenshot of the box below. It has no name or email in it.';
+    page('📤 Send my progress to my teacher', sub, ['#ready', 'How ready am I?'],
+      '<div class="card"><label for="pgtext" class="pglbl">Your summary (plain text):</label><textarea id="pgtext" class="pgtext" readonly rows="22">' + esc(text) + '</textarea>' +
+      '<div class="actions pgbtns"><button type="button" class="btn primary" id="pgcopy">📋 Copy</button><a class="btn" id="pgmail" href="' + esc(mailHref(mailText)) + '">✉️ Email it</a>' + sayBtn(text, 'Read') + '<span class="small" id="pgmsg" aria-live="polite"></span></div>' +
+      '<p class="small">Email it opens your email app with the summary filled in. You type your teacher’s address in the To box. Nothing is sent until you press Send there.' + (mailText !== text ? ' The email has a shorter version; Copy gets the whole thing.' : '') + '</p></div>' +
+      '<p class="small">Or take a screenshot of this:</p>' + shot);
+    var msg = document.getElementById('pgmsg'), ta = document.getElementById('pgtext');
+    document.getElementById('pgcopy').onclick = function () {
+      function ok() { msg.textContent = '✓ Copied. Paste it into an email or a message.'; }
+      function old() { ta.focus(); ta.select(); try { document.execCommand('copy'); ok(); } catch (e) { msg.textContent = 'Select the text in the box and copy it.'; } }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, old); else old();
+    };
   }
 
   /* ---------- games & simulators: every interactive activity in one place ---------- */
@@ -665,8 +808,11 @@
       ans: r.a ? 0 : 1, fix: r.a ? '' : (r.fix || ''), why: r.why || '', unit: uid, key: uid + '|' + rowKey(r) }, r);
   }
   function okIdx(ch) { var a = []; ch.forEach(function (c, k) { if (c.ok) a.push(k); }); return a; }
+  /* keepOrder (2026-12-10): the printed practice test keeps mark-all choices in their written order */
+  var keepOrder = false;
   function multiFrom(r, uid) {
-    var ch = shuffle(r.opts.map(function (o) { return { t: o[0], ok: !!o[1], why: o[2] || '' }; }));
+    var ch = r.opts.map(function (o) { return { t: o[0], ok: !!o[1], why: o[2] || '' }; });
+    if (!keepOrder) ch = shuffle(ch);
     return withPic({ type: 'multi', q: esc(r.multi), choices: ch, ans: okIdx(ch), why: r.why || '', unit: uid, key: uid + '|' + rowKey(r) }, r);
   }
   function isRight(q, v) {
@@ -1010,10 +1156,11 @@
       '<a class="fmode" href="#final/test"><span class="big">📝</span><div><b>Test mode: like the real final</b>50 questions: 40 from every unit, then 10 Part ID. No answers until you turn it in, just like a real test. Then you see your score for each unit and the why for everything you missed. Takes about 30 to 40 minutes.</div></a>' +
       '<a class="fmode m2" href="#final/practice"><span class="big">💬</span><div><b>Practice mode: answers as you go</b>30 mixed questions. After each one you see if you were right and why. Good for warming up.</div></a>' +
       '<a class="fmode m6" href="#final/unit"><span class="big">📋</span><div><b>Unit test practice</b>Pick a unit (1 to 7) and take a test as long as the real unit test, worth the same points: multiple choice, true or false, and mark all that apply. Answers at the end.' + utestBests() + '</div></a>' +
+      '<a class="fmode m7" href="#print"><span class="big">🖨️</span><div><b>Print a practice test</b>A paper copy of the full final or one unit test, with a name line and an answer key on its own page. New questions every time you print.</div></a>' +
       '<a class="fmode m3" href="#final/quick"><span class="big">⚡</span><div><b>Quick review</b>10 mixed questions, answers as you go. About 5 minutes.' + (best('quick') !== undefined ? ' Best: ' + best('quick') + '%.' : '') + '</div></a>' +
       '<a class="fmode m5" href="#sim/mystery"><span class="big">🕵️</span><div><b>Mystery car: the final challenge</b>A hands-on test of everything: gear up, inspect a car, find its 3 problems, and decide if it is safe to drive. New car every time.' + (best('sim:mystery') !== undefined ? ' Best: ' + best('sim:mystery') + '%.' : '') + '</div></a>' +
       '<a class="fmode m4" href="#final/safety"><span class="big">🦺</span><div><b>Safety challenge</b>12 questions about staying safe: in the shop, on the road, and under the car.' + (best('safetyc') !== undefined ? ' Best: ' + best('safetyc') + '%.' : '') + '</div></a>' +
-      '</div>' + sayBtn('Final Exam Review. These practice questions are written the way your teacher writes his tests. Test mode: like the real final. 50 questions: 40 from every unit, then 10 Part ID. No answers until you turn it in. Then you see your score for each unit and the why for everything you missed. Practice mode: 30 mixed questions, with the answer and the why after each one. Unit test practice: pick a unit and take a test as long as the real unit test, with multiple choice, true or false, and mark all that apply.' + utestBests() + ' Quick review: 10 mixed questions. Safety challenge: 12 questions about staying safe.', 'Read') + hist);
+      '</div>' + sayBtn('Final Exam Review. These practice questions are written the way your teacher writes his tests. Test mode: like the real final. 50 questions: 40 from every unit, then 10 Part ID. No answers until you turn it in. Then you see your score for each unit and the why for everything you missed. Practice mode: 30 mixed questions, with the answer and the why after each one. Unit test practice: pick a unit and take a test as long as the real unit test, with multiple choice, true or false, and mark all that apply.' + utestBests() + ' Print a practice test: a paper copy of the full final or one unit test, with an answer key. Quick review: 10 mixed questions. Safety challenge: 12 questions about staying safe.', 'Read') + hist);
   }
   function finalPractice() {
     page('💬 Final Exam Review: practice', 'Questions from every unit, mixed like the final. The teacher’s review list: Safety, VIN, Roadside, Oil, Brakes, Detailing, Used Car, and Part ID. Tools and Tires were tested this semester too, so they’re mixed in.', ['#final', 'Final Exam Review'], '<div class="card" id="qz"></div>');
@@ -1071,9 +1218,8 @@
       seen[k] = 1; if (q.topic) seen['topic:' + q.topic] = 1; return true;
     });
   }
-  function finalTest() {
-    page('📝 Final Exam Review: test mode', 'Like the real final: no answers until you turn it in. You can go back and change an answer before you turn it in. Stay on this page until you finish: leaving it starts the test over.', ['#final', 'Final Exam Review'], '<div class="card" id="qz"></div>');
-    var box = document.getElementById('qz');
+  /* the final's 50 questions (2026-12-10: shared by test mode and the printed practice test) */
+  function finalQs() {
     var part1 = [];
     TEST_MIX.forEach(function (m) { part1 = part1.concat(styleTake(m[0], m[1])); });
     part1 = shuffle(part1);
@@ -1082,7 +1228,12 @@
     pid = shuffle(dedupe(pid)).slice(0, 6);
     for (var k = 0; k < 8; k++) { pid.push(toolQ(true)); pid.push(dashQ()); } /* spares: a repeated tool or light is dropped below */
     pid = shuffle(dedupe(part1.concat(pid)).slice(part1.length, part1.length + 10)); /* 10, never naming a light Part 1 already asked about */
-    var qs = part1.concat(pid), N1 = part1.length;
+    return { qs: part1.concat(pid), N1: part1.length };
+  }
+  function finalTest() {
+    page('📝 Final Exam Review: test mode', 'Like the real final: no answers until you turn it in. You can go back and change an answer before you turn it in. Stay on this page until you finish: leaving it starts the test over.', ['#final', 'Final Exam Review'], '<div class="card" id="qz"></div>');
+    var box = document.getElementById('qz');
+    var F = finalQs(), qs = F.qs, N1 = F.N1;
     testUI(box, qs, {
       sec: function (i) { return i < N1 ? 'Part 1: Every unit' : 'Part 2: Part ID'; },
       intro: function (i) { return i === N1 ? '<div class="msg info"><b>Part 2: Part ID.</b> Name the part, tool or light. Like the last part of the real final.</div>' : ''; },
@@ -1155,12 +1306,12 @@
     }).join('');
     var talk = 'Unit test practice. Pick a unit. You get a practice test as long as the real unit test, worth the same points: multiple choice, true or false, and mark all that apply. You see your score and the why for everything you missed when you turn it in.' + utestBests();
     page('📋 Unit test practice', 'Pick a unit. Each practice test is as long as the real unit test and worth the same points: multiple choice, true or false, and mark all that apply. Answers come at the end. Units 8 and 9 have no unit test.', ['#final', 'Final Exam Review'],
-      sayBtn(talk, 'Read') + '<div class="ptiles">' + tiles + '</div>');
+      sayBtn(talk, 'Read') + '<div class="ptiles">' + tiles + '</div>' +
+      '<div class="actions"><a class="btn pbtn" href="#print">🖨️ Print a practice test</a>' + sayBtn('Print a practice test: a paper copy of one unit test or the full final, with an answer key on its own page.', 'Read') + '</div>');
   }
-  function unitTest(id) {
-    var N = utestLen(id), u = unit(id); if (!N || !u) return unitTestPick();
-    page('📋 Unit ' + u.n + ' test practice: ' + esc(u.name), N + ' questions, ' + N + ' points, like the real unit test. No answers until you turn it in. You can go back and change an answer. Leaving this page starts the test over.', ['#final/unit', 'Unit test practice'], '<div class="card" id="qz"></div>');
-    var box = document.getElementById('qz');
+  /* one unit test's questions: multiple choice, then true/false, then mark all (2026-12-10: shared with the printed practice test) */
+  function unitQs(id) {
+    var N = utestLen(id);
     /* 2026-12-10: questions come from the final-style bank (finalstyle.js), written the way her teacher writes his tests.
        Only if a unit runs short do the old banks fill the rest. */
     var pool = shuffle(dedupe(styleQs(id)));
@@ -1177,7 +1328,14 @@
     pool = pool.slice(0, N);
     var mc = cluster(pool.filter(function (q) { return !q.type; })), tf = shuffle(pool.filter(function (q) { return q.type === 'tf'; })), mu = shuffle(pool.filter(function (q) { return q.type === 'multi'; }));
     var nC = mc.length, nT = tf.length, nM = mu.length;
-    var qs = mc.concat(tf, mu), S = [['Part 1: Multiple choice', 0], ['Part 2: True or false', nC], ['Part 3: Mark all that apply', nC + nT]];
+    return { qs: mc.concat(tf, mu), nC: nC, nT: nT, nM: nM };
+  }
+  function unitTest(id) {
+    var N = utestLen(id), u = unit(id); if (!N || !u) return unitTestPick();
+    page('📋 Unit ' + u.n + ' test practice: ' + esc(u.name), N + ' questions, ' + N + ' points, like the real unit test. No answers until you turn it in. You can go back and change an answer. Leaving this page starts the test over.', ['#final/unit', 'Unit test practice'], '<div class="card" id="qz"></div>');
+    var box = document.getElementById('qz');
+    var D = unitQs(id), nC = D.nC, nT = D.nT, nM = D.nM;
+    var qs = D.qs, S = [['Part 1: Multiple choice', 0], ['Part 2: True or false', nC], ['Part 3: Mark all that apply', nC + nT]];
     function secOf(i) { var s = S[0]; S.forEach(function (x) { if (i >= x[1]) s = x; }); return s; }
     testUI(box, qs, {
       sec: function (i) { return secOf(i)[0]; },
@@ -1739,6 +1897,8 @@
       case 'quiz': return quiz(parts[1]);
       case 'final': return finalReview(parts[1], parts[2]);
       case 'ready': return readyPage();
+      case 'print': return printPage(parts[1]);
+      case 'progress': return progressPage();
       case 'study': return studyPage();
       case 'partid': return partIdRound();
       case 'parts': return partsPage(parts[1]);
