@@ -1,0 +1,557 @@
+/* asl.cool/anatomy — engine */
+(function () {
+  var app = document.getElementById('app');
+  var KEY = 'aslcool-anatomy-v1';
+  var store = { best: {}, bank: {} };
+  try { var sv = JSON.parse(localStorage.getItem(KEY)); if (sv) { store.best = sv.best || {}; store.bank = sv.bank || {}; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
+  function best(k) { return store.best[k]; }
+
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  var CLUE = {}; AN.clues.forEach(function (c) { CLUE[c.id] = c; });
+  var MUS = {}; AN.muscles.forEach(function (m) { MUS[m.id] = m; });
+
+  /* ---------- read aloud ---------- */
+  var voice = null, speakingBtn = null;
+  function pickVoice() {
+    if (!window.speechSynthesis) return;
+    var vs = speechSynthesis.getVoices().filter(function (v) { return /^en[-_]US/i.test(v.lang); });
+    voice = vs.filter(function (v) { return /Samantha|Google US English|Aria|Jenny|Natural/i.test(v.name); })[0] || vs[0] || null;
+  }
+  if (window.speechSynthesis) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+  function plain(html) {
+    var d = document.createElement('div');
+    d.innerHTML = String(html).replace(/<br\s*\/?>/gi, '. ').replace(/<\/(li|div|p|tr|h3)>/gi, '. ');
+    return d.textContent.replace(/→/g, ', then ').replace(/Ca²⁺/g, 'calcium').replace(/Na⁺/g, 'sodium').replace(/\bACh\b/g, 'A C H').replace(/\bSR\b/g, 'S R').replace(/\s+/g, ' ').trim();
+  }
+  function say(text, btn) {
+    if (!window.speechSynthesis) { alert('Read aloud isn’t available in this browser.'); return; }
+    if (speechSynthesis.speaking && speakingBtn === btn) { speechSynthesis.cancel(); mark(null); return; }
+    speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text); if (voice) u.voice = voice; u.rate = 0.92;
+    u.onend = u.onerror = function () { if (speakingBtn === btn) mark(null); };
+    mark(btn); speechSynthesis.speak(u);
+  }
+  function mark(b) { if (speakingBtn) speakingBtn.classList.remove('on'); speakingBtn = b; if (b) b.classList.add('on'); }
+  function sayBtn(html, label) { return '<button class="say" type="button" data-say="' + esc(plain(html)) + '" aria-label="Read aloud">🔊' + (label ? ' <span>' + label + '</span>' : '') + '</button>'; }
+  document.addEventListener('click', function (e) { var b = e.target.closest('.say'); if (b) { e.preventDefault(); e.stopPropagation(); say(b.getAttribute('data-say'), b); } }, true);
+  function stopTalk() { if (window.speechSynthesis) speechSynthesis.cancel(); mark(null); }
+
+  function page(back, body) {
+    app.innerHTML = (back ? '<div class="crumbs"><a class="back" href="' + back[0] + '">← ' + esc(back[1]) + '</a></div>' : '') + body;
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- diagrams ---------- */
+  function diagram(id, opts) {
+    if (id === 'sarc') return AN.art.sarc(0, opts);
+    if (id === 'sarcslide') return '<div class="small" style="text-align:center">Relaxed</div>' + AN.art.sarc(0, opts) + '<div class="small" style="text-align:center;margin-top:6px">Contracted</div>' + AN.art.sarc(1, opts);
+    if (id === 'body-f') return AN.art.body('f', opts);
+    if (id === 'body-b') return AN.art.body('b', opts);
+    return AN.art[id](opts);
+  }
+  function hlParts(root, p, cls) {
+    root.querySelectorAll('.hot[data-p="' + p + '"]').forEach(function (g) { g.classList.add(cls || 'hl'); });
+  }
+  function bodyView(id) { return MUS[id].view.indexOf('f') >= 0 ? 'f' : 'b'; }
+
+  /* ---------- order steps ---------- */
+  AN.steps = {
+    contract: { name: 'Contraction, step by step', items: [
+      'A nerve impulse travels down the motor neuron to the synaptic knob.',
+      'The synaptic knob releases acetylcholine (ACh) into the synaptic cleft.',
+      'ACh binds to receptors on the motor end plate.',
+      'Sodium rushes into the muscle fiber; an action potential spreads along the sarcolemma.',
+      'The impulse travels down the T-tubules, deep into the fiber.',
+      'The sarcoplasmic reticulum releases calcium.',
+      'Calcium binds to troponin.',
+      'Troponin pulls tropomyosin off the binding sites on actin.',
+      'Myosin heads (crossbridges) attach to actin.',
+      'Powerstroke: myosin pulls actin toward the center, and the Z lines move closer.',
+      'ATP makes myosin let go, and ATP is used to cock the head back for the next pull.'] },
+    relax: { name: 'Relaxing, step by step', items: [
+      'The nerve impulse stops.',
+      'Acetylcholinesterase breaks down the ACh in the synaptic cleft.',
+      'Calcium is pumped back into the sarcoplasmic reticulum (this uses ATP).',
+      'With no calcium on troponin, tropomyosin covers actin\'s binding sites again.',
+      'Myosin can\'t grab actin, so the filaments slide back and the muscle relaxes.'] }
+  };
+
+  /* ---------- sections & activities ---------- */
+  function range(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); return a; }
+  function ids(prefix, list) { return list.map(function (x) { return prefix + x; }); }
+  var FRONTISH = AN.muscles.filter(function (m) { return m.id !== 'achilles'; });
+
+  var SECTIONS = [
+    { id: 'name', num: 1, name: 'Naming muscles', color: '#f2668b', emoji: '🏷️', blurb: 'Every muscle name is a clue. Crack the code.',
+      acts: [
+        { id: 'clue', icon: '🧩', name: 'Which clue is it?', p: 'Sort each word part into one of the 7 clues', n: 12, gen: function () { return ids('clue:', range(AN.parts.length)); } },
+        { id: 'mean', icon: '🔤', name: 'What does it mean?', p: 'Word part → its meaning', n: 12, gen: function () { return ids('mean:', range(AN.parts.length)); } },
+        { id: 'decode', icon: '🔍', name: 'Decode the name', p: 'Full muscle name → what it tells you', n: 10, gen: function () { return ids('decode:', range(AN.names.length)); } },
+        { id: 'build', icon: '🏗️', name: 'Name that muscle', p: 'Description → the muscle name', n: 10, gen: function () { return ids('build:', range(AN.names.length)); } }
+      ],
+      links: [['#sheet', '📄', 'Word-part decoder sheet', 'All the word parts on one page (printable)']] },
+    { id: 'major', num: 2, name: 'Major muscles', color: '#f5c537', emoji: '💪', blurb: 'Where they are, what they do, who works against whom.',
+      acts: [
+        { id: 'find', icon: '👆', name: 'Find it on the body', p: 'Tap the muscle we name', n: 12, gen: function () { return ids('find:', FRONTISH.map(function (m) { return m.id; })); } },
+        { id: 'nameit', icon: '🟨', name: 'Name the yellow muscle', p: 'One muscle lights up: what is it?', n: 12, gen: function () { return ids('nameit:', FRONTISH.map(function (m) { return m.id; })); } },
+        { id: 'does', icon: '⚙️', name: 'What does it do?', p: 'Muscle → its action', n: 12, gen: function () { return ids('does:', FRONTISH.map(function (m) { return m.id; })); } },
+        { id: 'teams', icon: '🤝', name: 'Teams and movements', p: 'Origin/insertion, prime mover, antagonist, movement words', n: 12, gen: function () { return ids('q:major:', range(AN.q.major.length)); } }
+      ],
+      links: [['#x/body', '🧍', 'Explore the body', 'Tap any muscle to see its name and job']] },
+    { id: 'layers', num: 3, name: 'Muscle structure', color: '#3ecf8e', emoji: '🧵', blurb: 'Muscle → fascicle → fiber → myofibril, and the wrappers.',
+      acts: [
+        { id: 'label', icon: '👆', name: 'Label the layers', p: 'Tap the part we name', n: 10, gen: function () { return ids('lab:layers:', Object.keys(AN.art.parts.layers)); } },
+        { id: 'quiz', icon: '❓', name: 'Structure quiz', p: 'Wrappers, sarco- words, 3 tissue types', n: 12, gen: function () { return ids('q:layers:', range(AN.q.layers.length)); } }
+      ],
+      links: [['#x/layers', '🔎', 'Explore the layers', 'Tap any part to see what it is']] },
+    { id: 'sarc', num: 4, name: 'The sarcomere', color: '#a685f2', emoji: '📏', blurb: 'Z, M, A, I, H, and what shrinks when you flex.',
+      acts: [
+        { id: 'label', icon: '👆', name: 'Label the sarcomere', p: 'Tap the part we name', n: 8, gen: function () { return ids('lab:sarc:', Object.keys(AN.art.parts.sarc)); } },
+        { id: 'quiz', icon: '❓', name: 'Sarcomere quiz', p: 'Bands, filaments, what changes', n: 12, gen: function () { return ids('q:sarc:', range(AN.q.sarc.length)); } }
+      ],
+      links: [['#x/sarc', '🎚️', 'Squeeze the sarcomere', 'Drag the slider and watch what shrinks']] },
+    { id: 'slide', num: 5, name: 'Sliding filament', color: '#4ab0f5', emoji: '⚡', blurb: 'From nerve signal to powerstroke, in order.',
+      acts: [
+        { id: 'contract', icon: '🔢', name: 'Put contraction in order', p: 'Tap the steps in order', order: 'contract' },
+        { id: 'relax', icon: '🔢', name: 'Put relaxing in order', p: 'Tap the steps in order', order: 'relax' },
+        { id: 'labnmj', icon: '👆', name: 'Label the nerve–muscle meeting', p: 'Neuromuscular junction parts', n: 10, gen: function () { return ids('lab:nmj:', Object.keys(AN.art.parts.nmj)); } },
+        { id: 'labxb', icon: '👆', name: 'Label the crossbridge close-up', p: 'Actin, tropomyosin, troponin, myosin', n: 7, gen: function () { return ids('lab:xb:', Object.keys(AN.art.parts.xb)); } },
+        { id: 'quiz', icon: '❓', name: 'Sliding filament quiz', p: 'ACh, sodium, calcium, troponin, ATP', n: 14, gen: function () { return ids('q:slide:', range(AN.q.slide.length)); } }
+      ],
+      links: [['#x/nmj', '🔎', 'Explore the nerve–muscle meeting', 'Neuromuscular junction, T-tubules, SR'], ['#x/xb', '🔎', 'Explore the crossbridge', 'Why calcium unlocks actin']] }
+  ];
+  var SEC = {}; SECTIONS.forEach(function (s) { SEC[s.id] = s; });
+
+  /* ---------- item factory ---------- */
+  function others(list, notIdx, n, filter) {
+    var pool = []; list.forEach(function (x, i) { if (i !== notIdx && (!filter || filter(x, i))) pool.push(i); });
+    return shuffle(pool).slice(0, n);
+  }
+  function piecesHtml(p) {
+    return '<div class="pieces">' + p.map(function (pc) {
+      var c = CLUE[pc[1]];
+      var part = AN.parts.filter(function (x) { return x[0] === pc[0]; })[0];
+      var mean = part ? part[2] : ({ sterno: 'sternum (breastbone)', cleido: 'clavicle (collarbone)', mastoid: 'mastoid process (bump behind the ear)', brachio: 'arm (humerus)' })[pc[0]] || '';
+      return '<span class="piece" style="--pc:' + c.color + '"><small>' + c.emoji + ' ' + c.name + '</small><b>' + esc(pc[0]) + '</b>' + esc(mean) + '</span>';
+    }).join('') + '</div>';
+  }
+
+  function makeItem(id) {
+    var bits = id.split(':'), kind = bits[0];
+    if (kind === 'clue') {
+      var p = AN.parts[+bits[1]]; var c = CLUE[p[1]];
+      return { id: id, type: 'bins', part: p, right: p[1], q: 'Which clue does <b>' + p[0] + '</b> give?',
+        ans: c.emoji + ' ' + c.name,
+        whyRight: '<b>' + p[0] + '</b> means <b>' + p[2] + '</b>, so it tells ' + c.tell + '.' + (p[4] ? ' ' + p[4] : ''),
+        whyWrong: function (cid) { var w = CLUE[cid]; return w.name + ' words tell ' + w.tell + '. <b>' + p[0] + '</b> means "' + p[2] + '," which is not that.'; },
+        hint: 'Think about what "' + p[0] + '" sounds like. ' };
+    }
+    if (kind === 'mean') {
+      var i = +bits[1], p2 = AN.parts[i];
+      var same = others(AN.parts, i, 3, function (x) { return x[1] === p2[1] && x[2] !== p2[2]; });
+      if (same.length < 3) same = same.concat(others(AN.parts, i, 3 - same.length, function (x, k) { return same.indexOf(k) < 0 && x[2] !== p2[2]; }));
+      return { id: id, type: 'mc', q: 'What does <b>' + p2[0] + '</b> mean?', sub: 'It is a ' + CLUE[p2[1]].name.toLowerCase() + ' clue. Example: ' + p2[3],
+        ch: [{ t: p2[2], ok: true, why: '<b>' + p2[0] + '</b> = ' + p2[2] + '.' + (p2[4] ? ' ' + p2[4] : '') }].concat(same.map(function (k) {
+          var o = AN.parts[k]; return { t: o[2], why: '"' + o[2] + '" is what <b>' + o[0] + '</b> means, not ' + p2[0] + '.' };
+        })) };
+    }
+    if (kind === 'decode') {
+      var n = AN.names[+bits[1]];
+      var why = 'Break it apart:' + piecesHtml(n.p);
+      return { id: id, type: 'mc', q: 'What does the name <b>' + n.n + '</b> tell you?',
+        ch: [{ t: n.m, ok: true, why: why + 'Put together: ' + n.m + '.' }].concat(n.w.map(function (w) {
+          return { t: w, why: 'That doesn\'t match every piece of the name. ' + why };
+        })) };
+    }
+    if (kind === 'build') {
+      var k = +bits[1], n2 = AN.names[k];
+      var oth = others(AN.names, k, 3);
+      return { id: id, type: 'mc', q: 'Which muscle name means: <b>' + n2.m + '</b>?',
+        ch: [{ t: n2.n, ok: true, why: piecesHtml(n2.p) }].concat(oth.map(function (j) {
+          var o = AN.names[j]; return { t: o.n, why: '<b>' + o.n + '</b> means ' + o.m + '.' };
+        })) };
+    }
+    if (kind === 'find') {
+      var m = MUS[bits[1]];
+      return { id: id, type: 'tap', dia: 'body-' + bodyView(m.id), target: m.id, partsOf: 'body', ask: 'Tap the <b>' + m.name + '</b>.', label: m.name,
+        hint: 'Look at the ' + m.where.split(/[,(]/)[0] + '.', whyRight: '<b>' + cap(m.name) + '</b>: ' + m.where + '. It ' + m.does + '.' };
+    }
+    if (kind === 'nameit') {
+      var m2 = MUS[bits[1]]; var v = bodyView(m2.id);
+      var pool = AN.muscles.filter(function (x) { return x.id !== m2.id && x.id !== 'achilles' && x.view.indexOf(v) >= 0; });
+      var wr = shuffle(pool).slice(0, 3);
+      return { id: id, type: 'mc', q: 'What is the muscle shown in yellow?', pic: 'body-' + v, picBefore: true, hl: m2.id,
+        ch: [{ t: m2.name, ok: true, why: '<b>' + cap(m2.name) + '</b>: ' + m2.where + '. It ' + m2.does + '.' }].concat(wr.map(function (o) {
+          return { t: o.name, why: 'The ' + o.name + ' is on the ' + o.where + '. Look again at where the yellow muscle sits.' };
+        })) };
+    }
+    if (kind === 'does') {
+      var m3 = MUS[bits[1]];
+      var pool2 = AN.muscles.filter(function (x) { return x.id !== m3.id && x.id !== 'achilles' && x.does !== m3.does && !(m3.g && x.g === m3.g); });
+      var wr2 = shuffle(pool2).slice(0, 3);
+      return { id: id, type: 'mc', q: 'What does the <b>' + m3.name + '</b> do?', pic: 'body-' + bodyView(m3.id), hl: m3.id,
+        ch: [{ t: m3.does, ok: true, why: 'The ' + m3.name + ' (' + m3.where + ') ' + m3.does + '.' + (m3.anti ? ' Its antagonist is the ' + m3.anti + '.' : '') }].concat(wr2.map(function (o) {
+          return { t: o.does, why: 'That is what the <b>' + o.name + '</b> does. The ' + m3.name + ' is on the ' + m3.where + '.' };
+        })) };
+    }
+    if (kind === 'q') {
+      var qq = AN.q[bits[1]][+bits[2]];
+      return { id: id, type: 'mc', q: qq.q, pic: qq.pic, hl: qq.hl,
+        ch: qq.c.map(function (t, j) { return { t: t, ok: j === 0, why: qq.w[j] }; }) };
+    }
+    if (kind === 'lab') {
+      var dia = bits[1], part = bits[2], info = AN.art.parts[dia][part];
+      return { id: id, type: 'tap', dia: dia, target: part, partsOf: dia, ask: 'Tap the <b>' + info[0] + '</b>.', label: info[0],
+        whyRight: '<b>' + cap(info[0]) + '</b>: ' + info[1] + '.' };
+    }
+    return null;
+  }
+
+  /* ---------- runner ---------- */
+  var R = null;
+  function startRun(list, key, title, back) {
+    R = { list: list, key: key, title: title, back: back, i: 0, score: 0, results: [] };
+    renderItem();
+  }
+  function bankAdd(id) { store.bank[id] = Date.now(); save(); }
+  function bankDel(id) { if (store.bank[id]) { delete store.bank[id]; save(); } }
+
+  function renderItem() {
+    stopTalk();
+    var it = makeItem(R.list[R.i]); R.item = it; R.tries = 0; R.done = false;
+    var pct = Math.round(R.i / R.list.length * 100);
+    var h = '<div class="card"><div class="qtop"><span>' + esc(R.title) + '</span><span>' + (R.i + 1) + ' of ' + R.list.length + '</span></div><div class="bar"><i style="width:' + pct + '%"></i></div>';
+    if (it.type === 'mc') {
+      R.order = shuffle(it.ch);
+      h += '<div class="qq">' + it.q + ' ' + sayBtn(it.q + '. ' + R.order.map(function (c, k) { return 'ABCD'[k] + '. ' + c.t; }).join('. ')) + '</div>';
+      if (it.sub) h += '<div class="small">' + esc(it.sub) + '</div>';
+      var chs = '<div class="choices">' + R.order.map(function (c, k) { return '<button class="choice" data-k="' + k + '"><b>' + 'ABCD'[k] + '</b><span>' + esc(c.t) + '</span></button>'; }).join('') + '</div>';
+      if (it.picBefore) h += '<div class="qsplit"><div class="diawrap bodyw" id="qpic">' + diagram(it.pic) + '</div><div>' + chs.replace('class="choices"', 'class="choices one"') + '<div id="fb"></div><div class="actions" id="nx"></div></div></div>';
+      else h += chs;
+    } else if (it.type === 'bins') {
+      h += '<div class="qq">' + it.q + ' ' + sayBtn(it.q) + '</div><div class="bigpart">' + esc(it.part[0]) + '</div>';
+      h += '<div class="bins">' + AN.clues.map(function (c) { return '<button class="choice" data-c="' + c.id + '" style="border-color:' + c.color + '55"><span class="be">' + c.emoji + '</span>' + esc(c.name) + '</button>'; }).join('') + '</div>';
+    } else if (it.type === 'tap') {
+      h += '<div class="tapask">' + it.ask + ' ' + sayBtn(it.ask) + '</div>';
+      h += '<div class="diawrap' + (it.dia.indexOf('body') === 0 ? ' bodyw' : '') + '" id="tapd">' + diagram(it.dia, { labels: false }) + '</div>';
+    }
+    if (!(it.type === 'mc' && it.picBefore)) h += '<div id="fb"></div><div class="actions" id="nx"></div>';
+    h += '</div>';
+    page([R.back[0], R.back[1]], h);
+    if (it.hl) { var qp = document.getElementById('qpic'); if (qp) hlParts(qp, it.hl); }
+    if (it.type === 'mc') app.querySelectorAll('.choice').forEach(function (b) { b.onclick = function () { answerMC(+b.getAttribute('data-k'), b); }; });
+    if (it.type === 'bins') app.querySelectorAll('.choice').forEach(function (b) { b.onclick = function () { answerBin(b.getAttribute('data-c'), b); }; });
+    if (it.type === 'tap') document.getElementById('tapd').addEventListener('click', function (e) { var g = e.target.closest('.hot'); if (g) answerTap(g.getAttribute('data-p')); });
+  }
+
+  function feedback(ok, html, extra) {
+    var fb = document.getElementById('fb');
+    fb.innerHTML = '<div class="msg ' + (ok ? 'good' : 'bad') + '">' + html + ' ' + sayBtn(html) + (extra || '') + '</div>';
+  }
+  function finishItem(scored) {
+    R.done = true;
+    if (scored) { R.score++; bankDel(R.item.id); } else bankAdd(R.item.id);
+    R.results.push({ item: R.item, ok: scored });
+    var last = R.i === R.list.length - 1;
+    document.getElementById('nx').innerHTML = '<button class="btn primary" id="nextb">' + (last ? 'See my score' : 'Next →') + '</button>';
+    var nb = document.getElementById('nextb'); nb.focus({ preventScroll: true });
+    nb.onclick = function () { if (last) scorePage(); else { R.i++; renderItem(); } };
+  }
+  function picHtml(it) {
+    if (!it.pic || it.picBefore) return '';
+    return '<div class="feedpic' + (it.pic.indexOf('body') === 0 ? ' diawrap bodyw' : '') + '" id="fpic">' + diagram(it.pic) + '</div>';
+  }
+  function afterPic(it) { var fp = document.getElementById('fpic'); if (fp && it.hl) hlParts(fp, it.hl); }
+
+  function answerMC(k, btn) {
+    if (R.done) return;
+    var it = R.item, c = R.order[k]; R.tries++;
+    if (c.ok) {
+      btn.classList.add('right');
+      app.querySelectorAll('.choice').forEach(function (b) { b.disabled = true; });
+      feedback(true, (R.tries === 1 ? '✅ Right! ' : '✅ Got it on the second try. ') + c.why, picHtml(it));
+      afterPic(it); finishItem(R.tries === 1);
+    } else {
+      btn.classList.add('wrong'); btn.disabled = true;
+      if (R.tries === 1) {
+        feedback(false, '❌ Not quite. ' + c.why + '<div class="rightans">Try again: one more chance.</div>');
+      } else {
+        var rk = R.order.indexOf(R.order.filter(function (x) { return x.ok; })[0]);
+        app.querySelectorAll('.choice').forEach(function (b, j) { b.disabled = true; if (j === rk) b.classList.add('right'); else if (!b.classList.contains('wrong')) b.classList.add('dim'); });
+        var r = R.order[rk];
+        feedback(false, '❌ ' + c.why + '<div class="rightans">✅ The answer is <b>' + esc(r.t) + '</b>. ' + r.why + '</div>', picHtml(it));
+        afterPic(it); finishItem(false);
+      }
+    }
+  }
+  function answerBin(cid, btn) {
+    if (R.done) return;
+    var it = R.item; R.tries++;
+    if (cid === it.right) {
+      btn.classList.add('right'); app.querySelectorAll('.choice').forEach(function (b) { b.disabled = true; });
+      feedback(true, (R.tries === 1 ? '✅ Right! ' : '✅ Got it on the second try. ') + it.whyRight);
+      finishItem(R.tries === 1);
+    } else {
+      btn.classList.add('wrong'); btn.disabled = true;
+      if (R.tries === 1) feedback(false, '❌ ' + it.whyWrong(cid) + '<div class="rightans">Try again. Tip: ' + esc(CLUE[it.right].tip.split(':')[0]) + '…</div>');
+      else {
+        app.querySelectorAll('.choice').forEach(function (b) { b.disabled = true; if (b.getAttribute('data-c') === it.right) b.classList.add('right'); });
+        feedback(false, '❌ ' + it.whyWrong(cid) + '<div class="rightans">✅ It\'s <b>' + it.ans + '</b>. ' + it.whyRight + '</div>');
+        finishItem(false);
+      }
+    }
+  }
+  function answerTap(p) {
+    if (R.done) return;
+    var it = R.item, d = document.getElementById('tapd');
+    d.querySelectorAll('.wrong').forEach(function (g) { g.classList.remove('wrong'); });
+    var nameOf = function (x) { var e = AN.art.parts[it.partsOf][x]; return e ? e : [x, '']; };
+    if (p === it.target) {
+      R.tries++;
+      hlParts(d, p, 'right');
+      feedback(true, (R.tries === 1 ? '✅ Right! ' : '✅ Got it on the second try. ') + it.whyRight);
+      finishItem(R.tries === 1);
+      return;
+    }
+    R.tries++;
+    hlParts(d, p, 'wrong');
+    var w = nameOf(p);
+    if (R.tries === 1) {
+      feedback(false, '❌ That is the <b>' + esc(w[0]) + '</b>: ' + esc(w[1]) + '.<div class="rightans">Try again: find the ' + esc(it.label) + '.' + (it.hint ? ' Hint: ' + esc(it.hint) : '') + '</div>');
+    } else {
+      hlParts(d, it.target, 'right');
+      feedback(false, '❌ That is the <b>' + esc(w[0]) + '</b>.<div class="rightans">✅ The <b>' + esc(it.label) + '</b> is glowing green. ' + it.whyRight + '</div>');
+      finishItem(false);
+    }
+  }
+
+  function scorePage() {
+    stopTalk();
+    var pct = Math.round(R.score / R.list.length * 100);
+    if (R.key) { if (best(R.key) === undefined || pct > best(R.key)) store.best[R.key] = pct; save(); }
+    var msg = pct === 100 ? 'Perfect! 🎉' : pct >= 90 ? 'Awesome work!' : pct >= 70 ? 'Getting there!' : 'Keep practicing. Every miss is saved for review.';
+    var missed = R.results.filter(function (r) { return !r.ok; });
+    var h = '<div class="card score"><div class="big">' + pct + '%</div><div>' + R.score + ' of ' + R.list.length + ' right on the first try</div><h2 style="margin-top:8px">' + msg + '</h2>' +
+      '<div class="actions" style="justify-content:center"><button class="btn primary" id="again">Go again</button>' + (missed.length ? '<button class="btn" id="pm">Practice the ' + missed.length + ' I missed</button>' : '') + '<a class="btn ghost" href="' + R.back[0] + '">Back</a></div></div>';
+    if (missed.length) {
+      h += '<div class="card missed"><h3 class="ch">What to remember</h3>' + missed.map(function (r) {
+        var it = r.item, ans, why;
+        if (it.type === 'mc') { var rc = it.ch.filter(function (c) { return c.ok; })[0]; ans = rc.t; why = rc.why; }
+        else if (it.type === 'bins') { ans = it.ans; why = it.whyRight; }
+        else { ans = it.label; why = it.whyRight; }
+        return '<div class="mrow"><div class="mq">' + (it.type === 'bins' ? it.q : it.type === 'tap' ? it.ask : it.q) + '</div><div class="ma">✅ ' + esc(ans) + '</div><div class="mw">' + why + '</div></div>';
+      }).join('') + '</div>';
+    }
+    page([R.back[0], R.back[1]], h);
+    if (pct >= 90) confetti();
+    var again = R.again;
+    document.getElementById('again').onclick = function () { again ? again() : startRun(shuffle(R.list), R.key, R.title, R.back); };
+    var pm = document.getElementById('pm'); if (pm) pm.onclick = function () { var b = R.back; startRun(shuffle(missed.map(function (r) { return r.item.id; })), null, 'Practice my misses', b); };
+  }
+  function confetti() {
+    var d = document.createElement('div'); d.className = 'confetti';
+    var cols = ['#f2668b', '#f5c537', '#3ecf8e', '#a685f2', '#4ab0f5'];
+    for (var i = 0; i < 60; i++) { var e = document.createElement('i'); e.style.left = Math.random() * 100 + 'vw'; e.style.background = cols[i % 5]; e.style.animationDelay = Math.random() * .8 + 's'; d.appendChild(e); }
+    document.body.appendChild(d); setTimeout(function () { d.remove(); }, 3500);
+  }
+
+  function runAct(sec, act) {
+    var list = shuffle(act.gen()).slice(0, act.n);
+    var back = ['#s/' + sec.id, sec.name];
+    startRun(list, sec.id + ':' + act.id, act.name, back);
+    R.again = function () { runAct(sec, act); };
+  }
+
+  /* ---------- order activity ---------- */
+  function orderAct(sec, act) {
+    stopTalk();
+    var set = AN.steps[act.order], items = set.items;
+    var st = { next: 0, misses: 0, missedAt: {}, wrongTry: 0 };
+    var pool = shuffle(items.map(function (t, i) { return i; }));
+    var key = sec.id + ':' + act.id;
+    function draw(msg) {
+      var h = '<div class="card"><div class="qtop"><span>' + esc(set.name) + '</span><span>' + st.next + ' of ' + items.length + ' placed</span></div><div class="bar"><i style="width:' + Math.round(st.next / items.length * 100) + '%"></i></div>' +
+        '<div class="qq">Tap the step that comes ' + (st.next === 0 ? '<b>first</b>' : '<b>next</b>') + '. ' + sayBtn('Tap the step that comes ' + (st.next === 0 ? 'first' : 'next')) + '</div>';
+      h += '<ol class="done">' + items.slice(0, st.next).map(function (t, i) { return '<li class="' + (st.missedAt[i] ? 'miss' : '') + '">' + esc(t) + '</li>'; }).join('') + '</ol>';
+      h += '<div id="fb">' + (msg || '') + '</div>';
+      if (st.next < items.length) {
+        h += '<div class="ostack">' + pool.filter(function (i) { return i >= st.next; }).map(function (i) { return '<button class="ostep" data-i="' + i + '">' + esc(items[i]) + '</button>'; }).join('') + '</div>';
+        h += '<div class="actions">' + sayBtn('The steps left are: ' + pool.filter(function (i) { return i >= st.next; }).map(function (i) { return items[i]; }).join(' '), 'Read all the steps') + '</div>';
+      } else {
+        var pct = Math.round((items.length - st.misses) / items.length * 100);
+        if (best(key) === undefined || pct > best(key)) store.best[key] = pct; save();
+        h += '<div class="score"><div class="big">' + pct + '%</div><div>' + (items.length - st.misses) + ' of ' + items.length + ' steps placed on the first try</div>' +
+          '<div class="actions" style="justify-content:center"><button class="btn primary" id="again">Go again</button><a class="btn ghost" href="#s/' + sec.id + '">Back</a></div></div>';
+        if (pct >= 90) confetti();
+      }
+      h += '</div>';
+      page(['#s/' + sec.id, sec.name], h);
+      app.querySelectorAll('.ostep').forEach(function (b) { b.onclick = function () { tap(+b.getAttribute('data-i'), b); }; });
+      var ag = document.getElementById('again'); if (ag) ag.onclick = function () { orderAct(sec, act); };
+    }
+    function tap(i, b) {
+      if (i === st.next) {
+        st.next++; st.wrongTry = 0;
+        draw('<div class="msg good">✅ Yes! ' + (st.next < items.length ? 'Now what happens next?' : 'All in order.') + '</div>');
+      } else {
+        st.wrongTry++;
+        if (!st.missedAt[st.next]) { st.missedAt[st.next] = 1; st.misses++; }
+        b.classList.remove('wrong'); void b.offsetWidth; b.classList.add('wrong');
+        var prev = st.next > 0 ? items[st.next - 1] : null;
+        var txt = i > st.next ? 'Not yet. That happens later.' + (prev ? ' Right now we have: "' + prev + '" What does that cause?' : ' Start at the very beginning.') : '';
+        if (st.wrongTry >= 2) {
+          txt += '<div class="rightans">Hint: the next step is <b>' + esc(items[st.next]) + '</b></div>';
+          app.querySelectorAll('.ostep').forEach(function (x) { if (+x.getAttribute('data-i') === st.next) x.style.borderColor = 'var(--good)'; });
+        }
+        document.getElementById('fb').innerHTML = '<div class="msg bad">❌ ' + txt + ' ' + sayBtn(txt) + '</div>';
+      }
+    }
+    draw();
+  }
+
+  /* ---------- pages ---------- */
+  function bestTag(k) { var b = best(k); return b === undefined ? '' : '<span class="lt">Best ' + b + '%</span>'; }
+
+  function home() {
+    stopTalk();
+    var nBank = Object.keys(store.bank).length;
+    var h = '<div class="card hero"><h2>Muscles, made clear 💪</h2><p class="lead">Practice for Unit 4: naming muscles, the major muscles, muscle structure, the sarcomere and the sliding filament theory. Every wrong answer tells you why. Tap 🔊 to hear anything read aloud.</p>' +
+      '<div class="quick"><a class="qk" href="#s/name">🏷️ Start with naming muscles</a><a class="qk" href="#test">📝 Practice test</a><a class="qk" href="#sheet">📄 Decoder sheet</a><a class="qk" href="#x/body">🧍 Explore the body</a><a class="qk" href="#x/sarc">🎚️ Squeeze the sarcomere</a></div></div>';
+    if (nBank) h += '<a class="review" href="#review"><span class="big">🔁</span><span><b>Review my mistakes</b>' + nBank + ' saved to practice again</span></a>';
+    h += '<div class="sem">Unit 4 · Muscular System</div><div class="utiles">' + SECTIONS.map(function (s) {
+      var bs = s.acts.map(function (a) { return best(s.id + ':' + a.id); }).filter(function (v) { return v !== undefined; });
+      return '<a class="utile" style="--uc:' + s.color + '" href="#s/' + s.id + '"><div class="uicon"><span class="un">' + s.num + '</span>' + s.emoji + '</div><h3>' + esc(s.name) + '</h3><div class="ut">' + esc(s.blurb) + '</div>' +
+        (bs.length ? '<div class="best">' + bs.length + ' of ' + s.acts.length + ' tried · best avg ' + Math.round(bs.reduce(function (a, b) { return a + b; }, 0) / bs.length) + '%</div>' : '') + '</a>';
+    }).join('') + '<a class="utile" style="--uc:#ff9f43" href="#test"><div class="uicon">📝</div><h3>Practice test</h3><div class="ut">20 mixed questions from every part</div>' + (best('test') !== undefined ? '<div class="best">Best ' + best('test') + '%</div>' : '') + '</a></div>';
+    page(null, h);
+  }
+
+  function secPage(id) {
+    stopTalk();
+    var s = SEC[id]; if (!s) return home();
+    var notesKey = { name: 'name', major: 'major', layers: 'layers', sarc: 'sarc', slide: 'slide' }[id];
+    var notes = AN.notes[notesKey] || [];
+    var h = '<div class="card ptitle" style="border-color:' + s.color + '"><h2>' + s.emoji + ' ' + esc(s.name) + '</h2><div class="lead" style="margin-bottom:0">' + esc(s.blurb) + '</div></div>';
+    h += '<div class="ucols"><div class="card"><h3 class="ch">📖 Learn it</h3>';
+    if (id === 'name') {
+      h += '<div class="nbody" style="padding:0 0 8px">' + AN.clues.map(function (c) {
+        var ex = AN.parts.filter(function (p) { return p[1] === c.id; }).slice(0, 6).map(function (p) { return '<b>' + p[0] + '</b> = ' + p[2]; }).join(' · ');
+        return '<details class="nsec"><summary><span style="color:' + c.color + '">' + c.emoji + ' ' + c.name + '</span> <span class="small">tells ' + esc(c.tell) + '</span></summary><div class="nbody">' + sayBtn(c.name + ' clue. It tells ' + c.tell + '. ' + c.tip + ' Examples: ' + plain(ex)) + '<p>' + esc(c.tip) + '</p><p>' + ex + '</p></div></details>';
+      }).join('') + '</div>';
+    }
+    h += notes.map(function (n, i) {
+      return '<details class="nsec"' + (i === 0 && id !== 'name' ? ' open' : '') + '><summary>' + esc(n.h) + '</summary><div class="nbody">' + sayBtn(n.h + '. ' + n.b.join(' ')) + '<ul>' + n.b.map(function (b) { return '<li>' + b + '</li>'; }).join('') + '</ul></div></details>';
+    }).join('');
+    h += '</div><div class="card"><h3 class="ch">🎯 Practice</h3>';
+    h += (s.links || []).map(function (l) { return '<a class="act see" href="' + l[0] + '"><span class="ai">' + l[1] + '</span><span><div class="an">' + esc(l[2]) + '</div><div class="ap">' + esc(l[3]) + '</div></span></a>'; }).join('');
+    h += s.acts.map(function (a) { return '<a class="act" href="#a/' + s.id + '/' + a.id + '"><span class="ai">' + a.icon + '</span><span><div class="an">' + esc(a.name) + '</div><div class="ap">' + esc(a.p) + '</div></span>' + bestTag(s.id + ':' + a.id) + '</a>'; }).join('');
+    h += '</div></div>';
+    page(['#', 'Home'], h);
+  }
+
+  function explore(dia) {
+    stopTalk();
+    var parts = AN.art.parts[dia === 'body' ? 'body' : dia];
+    var back = { body: ['#s/major', 'Major muscles'], layers: ['#s/layers', 'Muscle structure'], sarc: ['#s/sarc', 'The sarcomere'], nmj: ['#s/slide', 'Sliding filament'], xb: ['#s/slide', 'Sliding filament'] }[dia] || ['#', 'Home'];
+    var title = { body: 'Explore the body', layers: 'Explore the layers', sarc: 'Squeeze the sarcomere', nmj: 'Explore the nerve–muscle meeting', xb: 'Explore the crossbridge' }[dia];
+    var h = '<div class="card"><h2>' + title + '</h2><p class="lead">Tap any part to see what it is.' + (dia === 'sarc' ? ' Drag the slider to contract the sarcomere.' : '') + '</p>';
+    var view = 'f';
+    if (dia === 'body') {
+      h += '<div class="bodyrow"><div><div class="tabs"><button class="mode on" data-v="f">Front</button><button class="mode" data-v="b">Back</button></div><div class="diawrap bodyw" id="exd"></div></div><div><div class="infobox" id="info">Tap a muscle, or a name below.</div><div class="mlist" id="ml"></div></div></div>';
+    } else {
+      h += '<div class="diawrap" id="exd"></div>';
+      if (dia === 'sarc') h += '<input type="range" class="slider" id="sl" min="0" max="100" value="0" aria-label="Contract the sarcomere"><div class="small" style="display:flex;justify-content:space-between"><span>Relaxed</span><span>Contracted</span></div><div class="meas" id="meas"></div>';
+      h += '<div class="infobox" id="info">Tap a part of the picture.</div>';
+    }
+    h += '</div>';
+    page(back, h);
+    var exd = document.getElementById('exd'), info = document.getElementById('info'), sel = null;
+    function draw(t) {
+      exd.innerHTML = dia === 'body' ? AN.art.body(view) : dia === 'sarc' ? AN.art.sarc(t || 0) : AN.art[dia]();
+      if (sel) hlParts(exd, sel);
+      if (dia === 'body') {
+        var list = AN.muscles.filter(function (m) { return m.view.indexOf(view) >= 0; });
+        document.getElementById('ml').innerHTML = list.map(function (m) { return '<button class="chipbtn' + (sel === m.id ? ' on' : '') + '" data-p="' + m.id + '">' + esc(m.name) + '</button>'; }).join('');
+        document.getElementById('ml').querySelectorAll('button').forEach(function (b) { b.onclick = function () { pick(b.getAttribute('data-p')); }; });
+      }
+    }
+    function pick(p) {
+      sel = p; var e = parts[p];
+      info.innerHTML = '<b>' + esc(cap(e[0])) + '</b> ' + sayBtn(e[0] + '. ' + e[1]) + '<div>' + esc(cap(e[1])) + '.</div>' +
+        (dia === 'body' && MUS[p].anti ? '<div class="small">Antagonist: ' + esc(MUS[p].anti) + '</div>' : '');
+      draw(curT);
+    }
+    var curT = 0;
+    exd.addEventListener('click', function (e) { var g = e.target.closest('.hot'); if (g) pick(g.getAttribute('data-p')); });
+    if (dia === 'body') app.querySelectorAll('.tabs .mode').forEach(function (b) {
+      b.onclick = function () { view = b.getAttribute('data-v'); app.querySelectorAll('.tabs .mode').forEach(function (x) { x.classList.toggle('on', x === b); }); if (sel && MUS[sel].view.indexOf(view) < 0) sel = null; draw(); };
+    });
+    if (dia === 'sarc') {
+      var sl = document.getElementById('sl'), meas = document.getElementById('meas');
+      var upd = function () {
+        curT = sl.value / 100; draw(curT);
+        var L = 220 - 62 * curT, H = Math.max(0, 2 * (L - 150)), I = Math.max(0, 2 * (L - 150));
+        var f = function (v) { return (v / 200).toFixed(2) + ' µm'; };
+        meas.innerHTML = '<div><span>Sarcomere</span><b class="' + (curT ? 'shr' : '') + '">' + f(2 * L) + '</b>' + (curT ? 'shorter ⬇' : '') + '</div><div><span>A band</span><b class="same">' + f(300) + '</b>same ✔</div><div><span>I band</span><b class="' + (curT ? 'shr' : '') + '">' + f(I) + '</b>' + (curT ? 'shrinks ⬇' : '') + '</div><div><span>H zone</span><b class="' + (curT ? 'shr' : '') + '">' + f(H) + '</b>' + (curT ? (H < 20 ? 'almost gone!' : 'shrinks ⬇') : '') + '</div>';
+      };
+      sl.oninput = upd; upd();
+    } else draw();
+  }
+
+  function sheet() {
+    stopTalk();
+    var h = '<div class="card"><div class="actions noprint" style="margin-top:0"><button class="btn primary" onclick="window.print()">🖨️ Print</button></div><h2>Muscle name decoder sheet</h2><p class="lead">Split the name into pieces. Each piece is one of 7 clues.</p>';
+    AN.clues.forEach(function (c) {
+      var rows = AN.parts.filter(function (p) { return p[1] === c.id; });
+      h += '<div class="sheeth"><span>' + c.emoji + '</span><b>' + esc(c.name) + '</b> <span class="small">tells ' + esc(c.tell) + '</span> ' + sayBtn(c.name + ': ' + rows.map(function (r) { return r[0] + ' means ' + r[2]; }).join('. ')) + '</div>';
+      h += '<table class="sheet"><tr><th>Word part</th><th>Means</th><th>Example</th></tr>' + rows.map(function (r) { return '<tr><td><b>' + esc(r[0]) + '</b></td><td>' + esc(r[2]) + (r[4] ? '<div class="small">' + esc(r[4]) + '</div>' : '') + '</td><td>' + esc(r[3]) + '</td></tr>'; }).join('') + '</table>';
+    });
+    h += '</div>';
+    page(['#s/name', 'Naming muscles'], h);
+  }
+
+  function allIds() {
+    var out = [];
+    SECTIONS.forEach(function (s) { s.acts.forEach(function (a) { if (a.gen) out.push({ s: s.id, list: shuffle(a.gen()) }); }); });
+    return out;
+  }
+  function test() {
+    var groups = allIds(), list = [], seen = {};
+    // 20: lean on naming muscles (8), then the rest
+    var want = { name: 8, major: 4, layers: 2, sarc: 3, slide: 3 };
+    Object.keys(want).forEach(function (sid) {
+      var g = shuffle(groups.filter(function (x) { return x.s === sid; }));
+      var n = 0, k = 0;
+      while (n < want[sid] && k < 200) { var grp = g[k % g.length]; var id = grp.list.pop(); k++; if (id && !seen[id]) { seen[id] = 1; list.push(id); n++; } }
+    });
+    startRun(shuffle(list), 'test', 'Practice test', ['#', 'Home']);
+    R.again = test;
+  }
+  function review() {
+    var list = Object.keys(store.bank).filter(function (id) { try { return !!makeItem(id); } catch (e) { return false; } });
+    if (!list.length) { page(['#', 'Home'], '<div class="card"><h2>Nothing to review 🎉</h2><p class="lead">Questions you miss are saved here. Right now the list is empty.</p></div>'); return; }
+    startRun(shuffle(list).slice(0, 10), null, 'Review my mistakes', ['#', 'Home']);
+    R.again = review;
+  }
+
+  function route() {
+    var h = location.hash.replace(/^#\/?/, '');
+    var p = h.split('/');
+    if (p[0] === 's') return secPage(p[1]);
+    if (p[0] === 'a') {
+      var s = SEC[p[1]]; if (!s) return home();
+      var a = s.acts.filter(function (x) { return x.id === p[2]; })[0]; if (!a) return secPage(s.id);
+      return a.order ? orderAct(s, a) : runAct(s, a);
+    }
+    if (p[0] === 'x') return explore(p[1]);
+    if (p[0] === 'sheet') return sheet();
+    if (p[0] === 'test') return test();
+    if (p[0] === 'review') return review();
+    home();
+  }
+  window.addEventListener('hashchange', route);
+  route();
+})();
