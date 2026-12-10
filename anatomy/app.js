@@ -108,6 +108,7 @@
       acts: [
         { id: 'find', icon: '👆', name: 'Find it on the body', p: 'Tap the muscle we name', n: 12, gen: function () { return ids('find:', FRONTISH.map(function (m) { return m.id; })); } },
         { id: 'nameit', icon: '🟨', name: 'Name the yellow muscle', p: 'One muscle lights up: what is it?', n: 12, gen: function () { return ids('nameit:', FRONTISH.map(function (m) { return m.id; })); } },
+        { id: 'spell', icon: '⌨️', name: 'Type the name', p: 'Spell the yellow muscle, like a labeling test', n: 12, gen: function () { return ids('spell:', FRONTISH.map(function (m) { return m.id; })); } },
         { id: 'does', icon: '⚙️', name: 'What does it do?', p: 'Muscle → its action', n: 12, gen: function () { return ids('does:', FRONTISH.map(function (m) { return m.id; })); } },
         { id: 'oi', icon: '📌', name: 'Origin and insertion', p: 'The 10 starred (*) muscles from your packet', n: 12, gen: function () { var o = []; OIM.forEach(function (m) { o.push('oi:' + m.id + ':o', 'oi:' + m.id + ':i', 'oiw:' + m.id); }); return o; } },
         { id: 'anti', icon: '↔️', name: 'Opposite muscles', p: 'Which muscle works against it? (antagonists)', n: 10, gen: function () { return AN.muscles.filter(function (m) { return m.anti; }).map(function (m) { return 'anti:' + m.id; }); } },
@@ -119,6 +120,7 @@
     { id: 'layers', num: 3, name: 'Muscle structure', color: '#3ecf8e', emoji: '🧵', blurb: 'Muscle → fascicle → fiber → myofibril, and the wrappers.',
       acts: [
         { id: 'label', icon: '👆', name: 'Label the layers', p: 'Tap the part we name', n: 10, gen: function () { return ids('lab:layers:', Object.keys(AN.art.parts.layers)); } },
+        { id: 'spell', icon: '⌨️', name: 'Type the layer names', p: 'Spell the yellow part', n: 10, gen: function () { return ids('spl:layers:', Object.keys(AN.art.parts.layers)); } },
         { id: 'quiz', icon: '❓', name: 'Structure quiz', p: 'Wrappers, sarco- words, 3 tissue types', n: 12, gen: function () { return ids('q:layers:', range(AN.q.layers.length)); } },
         { id: 'match', icon: '🔗', name: 'Match it', p: 'Match words to meanings, like the class quiz', match: 'layers' }
       ],
@@ -126,6 +128,7 @@
     { id: 'sarc', num: 4, name: 'The sarcomere', color: '#a685f2', emoji: '📏', blurb: 'Z, M, A, I, H, and what shrinks when you flex.',
       acts: [
         { id: 'label', icon: '👆', name: 'Label the sarcomere', p: 'Tap the part we name', n: 8, gen: function () { return ids('lab:sarc:', Object.keys(AN.art.parts.sarc)); } },
+        { id: 'spell', icon: '⌨️', name: 'Type the sarcomere parts', p: 'Spell the yellow part', n: 8, gen: function () { return ids('spl:sarc:', Object.keys(AN.art.parts.sarc)); } },
         { id: 'quiz', icon: '❓', name: 'Sarcomere quiz', p: 'Bands, filaments, what changes', n: 12, gen: function () { return ids('q:sarc:', range(AN.q.sarc.length)); } },
         { id: 'match', icon: '🔗', name: 'Match it', p: 'Match words to meanings, like the class quiz', match: 'sarc' }
       ],
@@ -137,6 +140,7 @@
         { id: 'relax', icon: '🔢', name: 'Put relaxing in order', p: 'Tap the steps in order', order: 'relax' },
         { id: 'labnmj', icon: '👆', name: 'Label the nerve–muscle meeting', p: 'Neuromuscular junction parts', n: 10, gen: function () { return ids('lab:nmj:', Object.keys(AN.art.parts.nmj)); } },
         { id: 'labxb', icon: '👆', name: 'Label the crossbridge close-up', p: 'Actin, tropomyosin, troponin, myosin', n: 7, gen: function () { return ids('lab:xb:', Object.keys(AN.art.parts.xb)); } },
+        { id: 'spell', icon: '⌨️', name: 'Type the part names', p: 'Nerve–muscle meeting and crossbridge parts', n: 10, gen: function () { return ids('spl:nmj:', Object.keys(AN.art.parts.nmj)).concat(ids('spl:xb:', Object.keys(AN.art.parts.xb))); } },
         { id: 'quiz', icon: '❓', name: 'Sliding filament quiz', p: 'ACh, sodium, calcium, troponin, ATP', n: 14, gen: function () { return ids('q:slide:', range(AN.q.slide.length)); } },
         { id: 'match', icon: '🔗', name: 'Match it', p: 'Match words to meanings, like the class quiz', match: 'slide' }
       ],
@@ -166,6 +170,39 @@
 
   var LOOK = [['maximus', 'major', 'magnus', 'vastus', 'latissimus'], ['dorsi', 'posterior'], ['medialis', 'internal'], ['lateralis', 'external'], ['trapezius', 'rhomboid'], ['minimus', 'minor'], ['longus', 'longissimus'], ['brevis', 'minimus', 'minor']];
   function look(a, b) { return LOOK.some(function (g) { return g.indexOf(a) >= 0 && g.indexOf(b) >= 0; }); }
+  /* ---------- typed answers ---------- */
+  var EXTRA = { 'cross-bridge head (myosin head)': ['crossbridge', 'cross bridge', 'crossbridge head', 'myosin head'], 'acetylcholine (ACh) in vesicles': ['acetylcholine', 'ACh', 'synaptic vesicles', 'vesicles'] };
+  var KNOWN = null;
+  function known() {
+    if (KNOWN) return KNOWN; KNOWN = {};
+    var names = AN.muscles.map(function (m) { return m.name; });
+    Object.keys(AN.art.parts).forEach(function (d) { Object.keys(AN.art.parts[d]).forEach(function (k) { names.push(AN.art.parts[d][k][0]); }); });
+    names.forEach(function (n) { alts(n).forEach(function (a) { KNOWN[a] = 1; }); });
+    return KNOWN;
+  }
+  function norm(t) { return String(t).toLowerCase().replace(/disk/g, 'disc').replace(/[^a-z]/g, ''); }
+  function alts(name) {
+    var out = [name], m = /^(.*?)\s*\(([^)]*)\)\s*(.*)$/.exec(name);
+    if (m) { var a = m[1], b = m[2], c = m[3]; out.push((a + ' ' + c).trim(), (b + ' ' + c).trim()); if (!c) { out.push(a); if (b.length > 1) out.push(b); } }
+    (EXTRA[name] || []).forEach(function (x) { out.push(x); });
+    return out.map(norm).filter(function (x, i, arr) { return x && arr.indexOf(x) === i; });
+  }
+  function lev(a, b) {
+    var d = [], i, j; for (i = 0; i <= a.length; i++) { d[i] = [i]; }
+    for (j = 1; j <= b.length; j++) d[0][j] = j;
+    for (i = 1; i <= a.length; i++) for (j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    return d[a.length][b.length];
+  }
+  function checkTyped(typed, name) {
+    var t = norm(typed); if (!t) return 'empty';
+    var as = alts(name);
+    if (as.indexOf(t) >= 0) return 'exact';
+    if (known()[t]) return 'wrong';
+    for (var i = 0; i < as.length; i++) if (as[i].length >= 6 && lev(t, as[i]) <= Math.max(1, Math.floor(as[i].length / 6))) return 'close';
+    return 'wrong';
+  }
+  function plainName(name) { return name.replace(/\s*\([^)]*\)/, '').replace(/ in vesicles$/, ''); }
+
   function makeItem(id) {
     var bits = id.split(':'), kind = bits[0];
     if (kind === 'clue') {
@@ -286,6 +323,16 @@
           return { t: x.name, why: ma.g && x.g === ma.g ? 'The ' + x.name + ' <b>helps</b> the ' + ma.name + ' (' + x.does + '). A helper is a synergist, not an antagonist.' : '<b>' + cap(x.name) + '</b>: ' + x.does + '. That is not the opposite of what the ' + ma.name + ' does.' };
         })) };
     }
+    if (kind === 'spell') {
+      var ms = MUS[bits[1]];
+      return { id: id, type: 'type', pic: 'body-' + bodyView(ms.id), hl: ms.id, ask: 'Type the name of the muscle in yellow.', name: ms.name,
+        whyRight: '<b>' + cap(ms.name) + '</b>: ' + ms.where + '. It ' + ms.does + '.' };
+    }
+    if (kind === 'spl') {
+      var sd = bits[1], sp = bits[2], si = AN.art.parts[sd][sp];
+      return { id: id, type: 'type', pic: sd, hl: sp, ask: 'Type the name of the glowing part.', name: si[0],
+        whyRight: '<b>' + cap(si[0]) + '</b>: ' + si[1] + '.' };
+    }
     if (kind === 'lab') {
       var dia = bits[1], part = bits[2], info = AN.art.parts[dia][part];
       return { id: id, type: 'tap', dia: dia, target: part, partsOf: dia, ask: 'Tap the <b>' + info[0] + '</b>.', label: info[0],
@@ -319,16 +366,27 @@
     } else if (it.type === 'bins') {
       h += '<div class="qq">' + it.q + ' ' + sayBtn(it.q) + '</div><div class="bigpart">' + esc(it.part[0]) + '</div>';
       h += '<div class="bins">' + AN.clues.map(function (c) { return '<button class="choice" data-c="' + c.id + '" style="border-color:' + c.color + '55"><span class="be">' + c.emoji + '</span>' + esc(c.name) + '</button>'; }).join('') + '</div>';
+    } else if (it.type === 'type') {
+      var isBody = it.pic.indexOf('body') === 0;
+      var box = '<div class="tapask">' + it.ask + ' ' + sayBtn(it.ask) + '</div><form id="tform" class="typeform" autocomplete="off"><input id="tin" class="typein" type="text" spellcheck="false" autocapitalize="off" aria-label="Your answer" placeholder="Type it here"><button class="btn primary" type="submit">Check</button></form><button class="btn ghost small" id="idk" type="button">Show me</button>';
+      if (isBody) h += '<div class="qsplit"><div class="diawrap bodyw" id="qpic">' + diagram(it.pic, { labels: false }) + '</div><div>' + box + '<div id="fb"></div><div class="actions" id="nx"></div></div></div>';
+      else h += '<div class="diawrap" id="qpic">' + diagram(it.pic, { labels: false }) + '</div>' + box;
     } else if (it.type === 'tap') {
       h += '<div class="tapask">' + it.ask + ' ' + sayBtn(it.ask) + '</div>';
       h += '<div class="diawrap' + (it.dia.indexOf('body') === 0 ? ' bodyw' : '') + '" id="tapd">' + diagram(it.dia, { labels: false }) + '</div>';
     }
-    if (!(it.type === 'mc' && it.picBefore)) h += '<div id="fb"></div><div class="actions" id="nx"></div>';
+    if (!(it.type === 'mc' && it.picBefore) && !(it.type === 'type' && it.pic.indexOf('body') === 0)) h += '<div id="fb"></div><div class="actions" id="nx"></div>';
     h += '</div>';
     page([R.back[0], R.back[1]], h);
-    if (it.hl) { var qp = document.getElementById('qpic'); if (qp) hlParts(qp, it.hl); }
+    if (it.hl) { var qp = document.getElementById('qpic'); if (qp) {
+      if (it.type === 'type' && it.pic.indexOf('body') !== 0) { hlParts(qp, it.hl, 'ask'); qp.classList.add('asking'); } else hlParts(qp, it.hl); } }
     if (it.type === 'mc') app.querySelectorAll('.choice').forEach(function (b) { b.onclick = function () { answerMC(+b.getAttribute('data-k'), b); }; });
     if (it.type === 'bins') app.querySelectorAll('.choice').forEach(function (b) { b.onclick = function () { answerBin(b.getAttribute('data-c'), b); }; });
+    if (it.type === 'type') {
+      var tin = document.getElementById('tin'); tin.focus({ preventScroll: true });
+      document.getElementById('tform').onsubmit = function (e) { e.preventDefault(); answerType(tin.value); };
+      document.getElementById('idk').onclick = function () { answerType(null); };
+    }
     if (it.type === 'tap') document.getElementById('tapd').addEventListener('click', function (e) { var g = e.target.closest('.hot'); if (g) answerTap(g.getAttribute('data-p')); });
   }
 
@@ -388,6 +446,22 @@
         finishItem(false);
       }
     }
+  }
+  function answerType(val) {
+    if (R.done) return;
+    var it = R.item, res = val === null ? 'giveup' : checkTyped(val, it.name), show = plainName(it.name);
+    if (res === 'empty') { feedback(false, 'Type your answer first, or tap "Show me."'); return; }
+    R.tries++;
+    function lock() { document.getElementById('tin').disabled = true; app.querySelectorAll('#tform button, #idk').forEach(function (b) { b.disabled = true; }); }
+    if (res === 'exact') { lock(); feedback(true, (R.tries === 1 ? '✅ Right! ' : '✅ Got it on the second try. ') + it.whyRight); finishItem(R.tries === 1); return; }
+    if (res === 'close') { lock(); feedback(true, '✅ Right, but check the spelling: <b>' + esc(show) + '</b>. ' + it.whyRight); finishItem(R.tries === 1); bankAdd(it.id); return; }
+    if (res === 'wrong' && R.tries === 1) {
+      var first = show.split(' ').map(function (w) { return w.slice(0, 2); }).join(' … ');
+      feedback(false, '❌ Not quite. Hint: it starts with <b>' + esc(first) + '</b>. One more try.');
+      var tin = document.getElementById('tin'); tin.select(); document.getElementById('fb').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return;
+    }
+    lock(); setTimeout(function () { var f = document.getElementById('fb'); if (f) f.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 30); feedback(false, '📝 The answer is <b>' + esc(show) + '</b>. ' + it.whyRight + (val ? '<div class="small">You typed: ' + esc(val) + '</div>' : ''));
+    finishItem(false);
   }
   function answerTap(p) {
     if (R.done) return;
