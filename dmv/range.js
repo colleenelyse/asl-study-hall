@@ -60,7 +60,7 @@
     }
     function quiz() {
       var tot = mode === 'next' ? 4 : 5;
-      if (n >= tot) { shell('<div class="fb ok"><h3>' + score + ' of ' + tot + '</h3><p>' + (score === tot ? '🎉 You know the range!' : 'Play again until you get them all.') + '</p><a class="btn main" href="#/range?m=' + mode + '&' + Date.now() + '">Play again</a></div>'); return; }
+      if (n >= tot) { if (window.PERMIT_TOK) window.PERMIT_TOK(score, tot); shell('<div class="fb ok"><h3>' + score + ' of ' + tot + '</h3><p>' + (score === tot ? '🎉 You know the range!' : 'Play again until you get them all.') + '</p><a class="btn main" href="#/range?m=' + mode + '&' + Date.now() + '">Play again</a></div>'); return; }
       var order = quiz.order || (quiz.order = shuffle(mode === 'next' ? [1, 2, 3, 4] : [1, 2, 3, 4, 5])), k = order[n], q, right, choices;
       if (mode === 'where') { q = 'Which station is lit up on the map?'; right = ST[k - 1][1]; }
       else { q = 'You just finished station ' + k + ', ' + ST[k - 1][1] + '. Where do you go next?'; right = ST[k][1]; }

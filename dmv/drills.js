@@ -47,6 +47,7 @@
     main.querySelector('.card').appendChild(d); d.querySelector('button').onclick = go;
   }
   function score(main, icon, right, n, msg, again, back) {
+    if (window.PERMIT_TOK && !(window.CHAL && window.CHAL.on)) window.PERMIT_TOK(right, n);      // tokens for the Garage
     main.innerHTML = '<div class="card dr"><h2>' + icon + ' ' + right + ' of ' + n + '</h2><p>' + (right === n ? msg : 'Play again until you get them all. The order changes every time.') + '</p>' +
       '<div class="row"><a class="btn main" href="' + again + '?' + Date.now() + '">Play again</a>' + (back ? '<a class="btn" href="' + back[0] + '">' + back[1] + '</a>' : '') + '<a class="btn" href="#/">🏠 Course</a></div></div>';
   }

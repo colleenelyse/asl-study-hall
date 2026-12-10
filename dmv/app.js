@@ -136,6 +136,7 @@
     var r = S.box[id] || { b: 0, s: 0, n: 0, w: 0, due: 0 };
     r.n++; if (right) { r.s++; r.b = Math.min(4, r.b + 1); } else { r.w++; r.s = 0; r.b = 0; }
     r.due = now() + DAYS[r.b] * 864e5 - 36e5; S.box[id] = r; save();
+    if (right && Q[id]) earn(1, true);      // a course question answered right: 1 token
   }
   function mastered(id) { var r = rec(id); return !!(r && r.s >= 3); }
   function reviewPool() {
@@ -164,6 +165,10 @@
   // S.badge.did = things done in games (saved once each), S.badge.got = badge id -> date earned
   S.badge = S.badge || {}; S.badge.did = S.badge.did || {}; S.badge.got = S.badge.got || {};
   function did(key) { if (!S.badge.did[key]) { S.badge.did[key] = 1; save(); } }
+  // ---------- 🪙 tokens for the Garage (2026-12-09, Car Collection): 1 per right answer anywhere, +5 for a perfect game ----------
+  S.tok = S.tok || 0; S.cars = S.cars || {};
+  function earn(n, quiet) { n = Math.round(n) || 0; if (n <= 0) return; S.tok += n; save(); if (!quiet) toast('🪙 +' + n + ' token' + (n === 1 ? '' : 's') + ' for your Garage!'); }
+  window.PERMIT_TOK = function (right, total) { earn((+right || 0) + (total && +right === +total ? 5 : 0)); };
   function hasAll(keys) { return keys.every(function (k) { return S.badge.did[k]; }); }
   function mast() { return [].slice.call(arguments).every(function (u) { return ustate(u) === 'done'; }); }
   var BADGES = [
@@ -240,6 +245,9 @@
     ['#/tonight', '🌙', 'Can I Drive Tonight?', 'Teen curfew, passengers and phones', 'Laws and paperwork', 'tonight:perfect', 'Teen Drivers'],
     ['#/buy', '🔑', 'Buying a Car', 'Title, plates, insurance and registration', 'Laws and paperwork', 'buy:perfect', 'Owning a Vehicle'],
     ['#/visit', '🪪', 'The DMV Visit', 'Papers, vision, the written test, fees', 'Laws and paperwork', 'visit:perfect', 'Getting Your License'],
+    ['#/drag', '🏎️', 'Drag Strip', 'Race 3 cars: right answers drive you forward', 'Arcade', 'drag:win', 'Every unit'],
+    ['#/cones', '🎁', 'Mystery Cones', 'Lift a traffic cone after every right answer', 'Arcade', 'cones:win', 'Every unit'],
+    ['#/garage', '🚗', 'My Garage', 'Spend your tokens on mystery boxes and collect cars', 'Arcade', '', 'Tokens from every game'],
     ['#/final', '🏁', 'Final Challenge', '2 rounds from every game: 30 in a row', 'Final', 'final:perfect', 'Every unit']];
   // Final Challenge: 2 rounds from each drill game, back to back (the games call CHAL.label in frame() and CHAL.next instead of their own Next button)
   var CHAL_GAMES = [['DRILLS', 'hunt'], ['DRILLS', 'follow'], ['DRILLS', 'hand'], ['DRILLS2', 'park'], ['DRILLS2', 'round'], ['DRILLS2', 'crash'], ['DRILLS2', 'night'], ['DRILLS3', 'bus'], ['DRILLS3', 'truck'], ['DRILLS3', 'next'], ['DRILLS3', 'car'], ['DRILLS3', 'buy'], ['DRILLS3', 'visit'], ['DRILLS3', 'tonight'], ['DRILLS3', 'pulled']];
@@ -256,7 +264,7 @@
     };
     function start() {
       if (C.gi >= list.length) {
-        C.on = false; if (C.right === C.total) did('final:perfect');
+        C.on = false; window.PERMIT_TOK(C.right, C.total); if (C.right === C.total) did('final:perfect');
         main.innerHTML = '<div class="card"><h2>🏁 ' + C.right + ' of ' + C.total + '</h2><p>' + (C.right === C.total ? '🎉 A perfect Final Challenge! You know this book.' : C.right >= C.total * 0.8 ? 'Great work! Play the games you missed, then try again for a perfect run.' : 'Keep practicing: play the games one at a time, then come back.') + '</p><div class="row"><a class="btn main" href="#/final?' + now() + '">Try again</a><a class="btn" href="#/games">🎮 Games</a><a class="btn" href="#/">🏠 Course</a></div></div>';
         return;
       }
@@ -271,8 +279,8 @@
   }
   function gamesPage() {
     var done = GAMES.filter(function (g) { return g[5] && S.badge.did[g[5]]; }).length, all = GAMES.filter(function (g) { return g[5]; }).length, h = '';
-    ['Final', 'On the road', 'Signs and rules', 'Laws and paperwork'].forEach(function (sec) {
-      h += '<h3 style="margin:14px 0 6px">' + (sec === 'Final' ? 'Ready for a challenge?' : sec) + '</h3><div class="tools">' + GAMES.filter(function (g) { return g[4] === sec; }).map(function (g) {
+    ['Final', 'Arcade', 'On the road', 'Signs and rules', 'Laws and paperwork'].forEach(function (sec) {
+      h += '<h3 style="margin:14px 0 6px">' + (sec === 'Final' ? 'Ready for a challenge?' : sec === 'Arcade' ? '🕹️ Arcade · 🪙 ' + S.tok + ' tokens' : sec) + '</h3><div class="tools">' + GAMES.filter(function (g) { return g[4] === sec; }).map(function (g) {
         return gameTile(g);
       }).join('') + '</div>';
     });
@@ -301,7 +309,7 @@
       '<a class="tool" href="#/join" style="text-decoration:none"><b>🙋 Join a class game</b><span>Your teacher has a game on the board? Type its code here.</span></a>' +
       '<a class="tool" href="#/class" style="text-decoration:none"><b>📽️ Run a class game</b><span>For teachers: Rush Hour, Pit Stop, Weather Window, Light Watch, Ticket or No Ticket?</span></a></div></div>';
     var gd = GAMES.filter(function (g) { return g[5] && S.badge.did[g[5]]; }).length, gn = GAMES.filter(function (g) { return g[5]; }).length;
-    h += '<div class="card"><div class="row"><h2 class="grow" style="margin:0">🎮 Games and activities</h2><a class="btn sm" href="#/games">See them by topic</a></div><p class="small mute" style="margin:4px 0 10px">Play any of them, any time: no need to open a unit first. ✅ = perfect game (' + gd + ' of ' + gn + ').</p><div class="tools gtools">' +
+    h += '<div class="card"><div class="row"><h2 class="grow" style="margin:0">🎮 Games and activities</h2><a class="btn sm" href="#/games">See them by topic</a></div><p class="small mute" style="margin:4px 0 10px">Play any of them, any time: no need to open a unit first. ✅ = perfect game (' + gd + ' of ' + gn + '). 🪙 ' + S.tok + ' tokens · <a href="#/garage">🚗 My Garage</a></p><div class="tools gtools">' +
       GAMES.map(gameTile).join('') + '</div></div>';
 
 
@@ -562,7 +570,7 @@
     var game = function () {
       var deck = shuffle(items), i = 0, right = 0, picked = null;
       var draw = function () {
-        if (i >= deck.length) { main.innerHTML = '<div class="card"><h2>🔷 ' + right + ' of ' + deck.length + '</h2><p>' + (right === deck.length ? '🎉 Perfect! You know your shapes and colors.' : 'Play again until you get them all.') + '</p><button class="btn main" id="again">Play again</button> <a class="btn" href="#/">🏠 Course</a></div>'; document.getElementById('again').onclick = game; return; }
+        if (i >= deck.length) { window.PERMIT_TOK(right, deck.length); main.innerHTML = '<div class="card"><h2>🔷 ' + right + ' of ' + deck.length + '</h2><p>' + (right === deck.length ? '🎉 Perfect! You know your shapes and colors.' : 'Play again until you get them all.') + '</p><button class="btn main" id="again">Play again</button> <a class="btn" href="#/">🏠 Course</a></div>'; document.getElementById('again').onclick = game; return; }
         var x = deck[i], opts = shuffle([x].concat(shuffle(items.filter(function (y) { return y.id !== x.id && y.meaning !== x.meaning; })).slice(0, 2)));
         main.innerHTML = '<div class="card"><div class="top"><span>🔷 ' + (i + 1) + ' of ' + deck.length + '</span><span>⭐ ' + right + '</span></div><div class="qsign">' + signHtml(x.id) + '</div><div class="q">What does a sign ' + (x.g === 'shapes' ? 'shaped like this' : 'in this color') + ' mean?</div>' +
           opts.map(function (o, k) { var cls = picked == null ? '' : o.id === x.id ? ' right' : o.id === picked ? ' wrong' : ''; return '<button class="opt' + cls + '" data-id="' + o.id + '"' + (picked != null ? ' disabled' : '') + '><span class="l">' + 'ABC'[k] + '</span><span>' + esc(o.meaning) + '</span></button>'; }).join('') +
@@ -603,7 +611,7 @@
       }; });
     }
     function finish() {
-      if (!miss) did('match:perfect');
+      window.PERMIT_TOK(6 - Math.min(6, miss), 6); if (!miss) did('match:perfect');
       main.querySelector('#mfb').innerHTML = '<div class="fb ' + (miss ? 'no' : 'ok') + '"><b>' + (miss ? '🧩 All 6 matched, with ' + miss + ' mistake' + (miss === 1 ? '' : 's') + '. Try for zero!' : '🎉 All 6 matched with no mistakes!') + '</b></div><div class="row" style="margin-top:10px"><a class="btn main" href="#/match?' + now() + '">New signs</a><a class="btn" href="#/signs">🛑 All the signs</a><a class="btn" href="#/">🏠 Course</a></div>';
     }
     draw();
@@ -611,7 +619,7 @@
   function signSpot() {
     var pool = signPool(), deck = shuffle(pool).slice(0, 8), i = 0, right = 0;
     function round() {
-      if (i >= deck.length) { if (right === deck.length) did('spot:perfect'); main.innerHTML = '<div class="card"><h2>👀 ' + right + ' of ' + deck.length + '</h2><p>' + (right === deck.length ? '🎉 You can spot any sign!' : 'Play again until you get them all. The signs change every time.') + '</p><div class="row"><a class="btn main" href="#/spot?' + now() + '">Play again</a><a class="btn" href="#/signs">🛑 All the signs</a><a class="btn" href="#/">🏠 Course</a></div></div>'; return; }
+      if (i >= deck.length) { window.PERMIT_TOK(right, deck.length); if (right === deck.length) did('spot:perfect'); main.innerHTML = '<div class="card"><h2>👀 ' + right + ' of ' + deck.length + '</h2><p>' + (right === deck.length ? '🎉 You can spot any sign!' : 'Play again until you get them all. The signs change every time.') + '</p><div class="row"><a class="btn main" href="#/spot?' + now() + '">Play again</a><a class="btn" href="#/signs">🛑 All the signs</a><a class="btn" href="#/">🏠 Course</a></div></div>'; return; }
       var id = deck[i], s = D.signs[id], same = shuffle(pool.filter(function (x) { return x !== id && D.signs[x].category === s.category; })), other = shuffle(pool.filter(function (x) { return x !== id; }));
       var opts = shuffle([id].concat(same.concat(other).filter(function (x, k, a) { return a.indexOf(x) === k; }).slice(0, 3)));
       main.innerHTML = '<div class="card"><div class="top"><span>👀 Sign Spotter · ' + (i + 1) + ' of ' + deck.length + '</span>' + spk('spq') + '</div><div id="spq"><p class="q" style="font-size:1.15em"><b>Which sign means:</b> ' + esc(s.meaning) + '</p></div>' +
@@ -807,7 +815,7 @@
     var only = /[?&]w=(wgf-\d+)/.exec(location.hash); if (only) list = list.filter(function (s) { return s.id === only[1]; });
     function name(id) { return D.lang === 'es' ? (id === 'P' ? 'La persona que camina' : 'El auto ' + id) : id === 'P' ? 'The person walking' : 'Car ' + id; }
     function draw() {
-      if (i >= list.length) { main.innerHTML = '<div class="card"><h2>🚗 ' + right + ' of ' + list.length + '</h2><p>Right-of-way is one of the hardest parts of the test. Play again until you get them all.</p><a class="btn main" href="#/who?' + now() + '">Play again</a> <a class="btn" href="#/u/right-of-way">📖 Right-of-way lesson</a></div>'; return; }
+      if (i >= list.length) { window.PERMIT_TOK(right, list.length); main.innerHTML = '<div class="card"><h2>🚗 ' + right + ' of ' + list.length + '</h2><p>Right-of-way is one of the hardest parts of the test. Play again until you get them all.</p><a class="btn main" href="#/who?' + now() + '">Play again</a> <a class="btn" href="#/u/right-of-way">📖 Right-of-way lesson</a></div>'; return; }
       var sc = list[i], picked = [], done = false, items = (sc.cars || []).map(function (c) { return c.id; }).concat((sc.pedestrians || []).length ? ['P'] : []), order = sc.order || [], anim = null;
       var arr = (sc.cars || []).map(function (c) { return c.arrived; }).filter(function (v, k, a) { return v && a.indexOf(v) === k; }).length > 1, tie = !arr && (sc.cars || []).length > 1 && (sc.cars || []).every(function (c) { return c.arrived && c.arrived === sc.cars[0].arrived; }) && /stop|uncontrolled/.test(sc.setup), notes = (sc.cars || []).map(function (c) { return '<li><b>Car ' + esc(c.id) + '</b>' + (arr && c.arrived ? ' got there ' + ['', 'first', 'second', 'third', 'fourth'][c.arrived] : '') + (c.note ? (arr && c.arrived ? ', ' : ' ') + esc(c.note) : '') + (c.to ? ' · wants to ' + esc(String(c.to).replace('turn-', 'turn ').replace(/^(north|south|east|west)$/, 'go $1')) : '') + '</li>'; }).join('');
       var ask = sc.tapq || (items.length > 2 ? String(sc.q).replace(/Which car goes first\??/, '') + ' Tap them in the order they go.' : String(sc.q).replace(/(Which car|Which|Who) goes first\??/, 'Tap who goes first.'));
@@ -905,7 +913,7 @@
     var lv2 = /[?&]lv=2/.test(location.hash), deck = shuffle(lv2 ? LIMITS2 : LIMITS), i = 0, right = 0;
     function page(r) { var s = ((U[r[0]] || { screens: [] }).screens || [])[r[1]] || {}; return s.page ? '<div class="src">📖 Rules of the Road, page ' + esc(s.page) + ' · <a href="#/u/' + r[0] + '/' + r[1] + '">' + esc(s.title) + '</a></div>' : ''; }
     function draw(pick) {
-      if (i >= deck.length) { if (right === deck.length) did('limit:' + (lv2 ? 2 : 1)); main.innerHTML = '<div class="card"><h2>🎯 ' + (lv2 ? 'Level 2: ' : '') + right + ' of ' + deck.length + '</h2><p>' + (right === deck.length ? (lv2 ? '🎉 You can read the road AND the signs!' : '🎉 You know every Illinois speed limit!') : 'Play again until you get them all. The order changes every time.') + '</p><div class="row">' +
+      if (i >= deck.length) { window.PERMIT_TOK(right, deck.length); if (right === deck.length) did('limit:' + (lv2 ? 2 : 1)); main.innerHTML = '<div class="card"><h2>🎯 ' + (lv2 ? 'Level 2: ' : '') + right + ' of ' + deck.length + '</h2><p>' + (right === deck.length ? (lv2 ? '🎉 You can read the road AND the signs!' : '🎉 You know every Illinois speed limit!') : 'Play again until you get them all. The order changes every time.') + '</p><div class="row">' +
         (lv2 ? '<a class="btn main" href="#/limit?lv=2&' + now() + '">Play again</a><a class="btn" href="#/limit?' + now() + '">Level 1</a>' : '<a class="btn main" href="#/limit?lv=2&' + now() + '">Level 2: signs and conditions ➜</a><a class="btn" href="#/limit?' + now() + '">Play again</a>') +
         '<a class="btn" href="#/u/speed-passing-lanes">📖 Speed lesson</a><a class="btn" href="#/">🏠 Course</a></div></div>'; return; }
       var L = deck[i], done = pick != null, src = (done && L[6] ? L[6] : L[0]);
@@ -1160,7 +1168,7 @@
     var deck = shuffle(ROAD).map(function (q) { var ord = shuffle(q[3].map(function (c, k) { return k; })); q = q.slice(); q[4] = ord.indexOf(q[4]); q[3] = ord.map(function (k) { return q[3][k]; }); return q; }), i = 0, right = 0;      // answer order changes every time
     function page(r) { var s = ((U[r[0]] || { screens: [] }).screens || [])[r[1]] || {}; return s.page ? '<div class="src">📖 Rules of the Road, page ' + esc(s.page) + ' · <a href="#/u/' + r[0] + '/' + r[1] + '">' + esc(s.title) + '</a></div>' : ''; }
     function draw(pick) {
-      if (i >= deck.length) { if (right === deck.length) did('road:perfect'); main.innerHTML = '<div class="card"><h2>🛣️ ' + right + ' of ' + deck.length + '</h2><p>' + (right === deck.length ? '🎉 You can read every line on the road!' : 'Play again until you get them all. The order changes every time.') + '</p><div class="row"><a class="btn main" href="#/road?' + now() + '">Play again</a><a class="btn" href="#/u/signals-markings/7">📖 Road markings lesson</a><a class="btn" href="#/">🏠 Course</a></div></div>'; return; }
+      if (i >= deck.length) { window.PERMIT_TOK(right, deck.length); if (right === deck.length) did('road:perfect'); main.innerHTML = '<div class="card"><h2>🛣️ ' + right + ' of ' + deck.length + '</h2><p>' + (right === deck.length ? '🎉 You can read every line on the road!' : 'Play again until you get them all. The order changes every time.') + '</p><div class="row"><a class="btn main" href="#/road?' + now() + '">Play again</a><a class="btn" href="#/u/signals-markings/7">📖 Road markings lesson</a><a class="btn" href="#/">🏠 Course</a></div></div>'; return; }
       var L = deck[i], done = pick != null, pic = done && L[7] ? 'anim/markings/' + L[7] + '.jpg' : 'anim/markings/' + L[0] + '.png';
       main.innerHTML = '<div class="card"><div class="top"><span>🛣️ Read the Road · ' + (i + 1) + ' of ' + deck.length + '</span>' + spk('rq') + '</div>' +
         '<div class="vis pic"><img src="' + pic + '" alt="' + esc(L[1]) + '" style="max-width:' + (done && L[7] ? '560' : '380') + 'px;width:100%;border-radius:12px"></div>' +
@@ -1257,7 +1265,7 @@
     if ((m = /^#\/quiz\/([\w-]+)/.exec(h))) return quiz(m[1]);
     if ((m = /^#\/fix\/([\w-]+)/.exec(h))) return U[m[1]] ? fixUnit(m[1]) : home();
     if ((m = /^#\/sheet(?:\/([\w-]+))?$/.exec(h))) return sheets(m[1]);
-    var pages = { '#/test': test, '#/review': review, '#/daily': daily, '#/numbers': numbers, '#/shapes': shapes, '#/who': who, '#/limit': limitGame, '#/road': roadGame, '#/range': function () { if (window.RANGE) window.RANGE.play(main); else home(); }, '#/mirror': function () { if (window.MIRROR) window.MIRROR.play(main); else home(); }, '#/wheel': function () { if (window.WHEEL) window.WHEEL.play(main); else home(); }, '#/signs': signLib, '#/teen': teen, '#/log': logPage, '#/bring': bring, '#/ready': ready, '#/badges': badgesPage, '#/games': gamesPage, '#/search': function () { lookup(decodeURIComponent((location.hash.split('?')[1] || '').replace(/\+/g, ' '))); }, '#/install': function () { installPage(); }, '#/class': function () { window.CLASSGAMES ? window.CLASSGAMES.host(main) : home(); }, '#/join': function () { window.CLASSGAMES ? window.CLASSGAMES.join(main) : home(); }, '#/mistake': function () { window.DRILLS3 ? window.DRILLS3.mistake(main) : home(); }, '#/pulled': function () { window.DRILLS3 ? window.DRILLS3.pulled(main) : home(); }, '#/match': signMatch, '#/spot': signSpot, '#/progress': progressPage, '#/tonight': function () { window.DRILLS3 ? window.DRILLS3.tonight(main) : home(); }, '#/final': finalGame, '#/visit': function () { window.DRILLS3 ? window.DRILLS3.visit(main) : home(); }, '#/buy': function () { window.DRILLS3 ? window.DRILLS3.buy(main) : home(); }, '#/hazard': function () { window.DRILLS ? window.DRILLS.hunt(main) : home(); }, '#/follow': function () { window.DRILLS ? window.DRILLS.follow(main) : home(); }, '#/hand': function () { window.DRILLS ? window.DRILLS.hand(main) : home(); }, '#/park': function () { window.DRILLS2 ? window.DRILLS2.park(main) : home(); }, '#/round': function () { window.DRILLS2 ? window.DRILLS2.round(main) : home(); }, '#/crash': function () { window.DRILLS2 ? window.DRILLS2.crash(main) : home(); }, '#/night': function () { window.DRILLS2 ? window.DRILLS2.night(main) : home(); }, '#/bus': function () { window.DRILLS3 ? window.DRILLS3.bus(main) : home(); }, '#/truck': function () { window.DRILLS3 ? window.DRILLS3.truck(main) : home(); }, '#/next': function () { window.DRILLS3 ? window.DRILLS3.next(main) : home(); }, '#/car': function () { window.DRILLS3 ? window.DRILLS3.car(main) : home(); } };
+    var pages = { '#/test': test, '#/review': review, '#/daily': daily, '#/numbers': numbers, '#/shapes': shapes, '#/who': who, '#/limit': limitGame, '#/road': roadGame, '#/range': function () { if (window.RANGE) window.RANGE.play(main); else home(); }, '#/mirror': function () { if (window.MIRROR) window.MIRROR.play(main); else home(); }, '#/wheel': function () { if (window.WHEEL) window.WHEEL.play(main); else home(); }, '#/signs': signLib, '#/teen': teen, '#/log': logPage, '#/bring': bring, '#/ready': ready, '#/badges': badgesPage, '#/games': gamesPage, '#/search': function () { lookup(decodeURIComponent((location.hash.split('?')[1] || '').replace(/\+/g, ' '))); }, '#/install': function () { installPage(); }, '#/class': function () { window.CLASSGAMES ? window.CLASSGAMES.host(main) : home(); }, '#/join': function () { window.CLASSGAMES ? window.CLASSGAMES.join(main) : home(); }, '#/drag': function () { window.SOLO ? window.SOLO.drag(main) : home(); }, '#/cones': function () { window.SOLO ? window.SOLO.cones(main) : home(); }, '#/garage': function () { window.SOLO ? window.SOLO.garage(main) : home(); }, '#/mistake': function () { window.DRILLS3 ? window.DRILLS3.mistake(main) : home(); }, '#/pulled': function () { window.DRILLS3 ? window.DRILLS3.pulled(main) : home(); }, '#/match': signMatch, '#/spot': signSpot, '#/progress': progressPage, '#/tonight': function () { window.DRILLS3 ? window.DRILLS3.tonight(main) : home(); }, '#/final': finalGame, '#/visit': function () { window.DRILLS3 ? window.DRILLS3.visit(main) : home(); }, '#/buy': function () { window.DRILLS3 ? window.DRILLS3.buy(main) : home(); }, '#/hazard': function () { window.DRILLS ? window.DRILLS.hunt(main) : home(); }, '#/follow': function () { window.DRILLS ? window.DRILLS.follow(main) : home(); }, '#/hand': function () { window.DRILLS ? window.DRILLS.hand(main) : home(); }, '#/park': function () { window.DRILLS2 ? window.DRILLS2.park(main) : home(); }, '#/round': function () { window.DRILLS2 ? window.DRILLS2.round(main) : home(); }, '#/crash': function () { window.DRILLS2 ? window.DRILLS2.crash(main) : home(); }, '#/night': function () { window.DRILLS2 ? window.DRILLS2.night(main) : home(); }, '#/bus': function () { window.DRILLS3 ? window.DRILLS3.bus(main) : home(); }, '#/truck': function () { window.DRILLS3 ? window.DRILLS3.truck(main) : home(); }, '#/next': function () { window.DRILLS3 ? window.DRILLS3.next(main) : home(); }, '#/car': function () { window.DRILLS3 ? window.DRILLS3.car(main) : home(); } };
     (pages[h] || home)(); window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', route);
@@ -1275,6 +1283,7 @@
     var b = main.querySelector('#instb'); if (b) b.onclick = function () { instEvt.prompt(); instEvt.userChoice.then(function () { instEvt = null; installPage(); }); };
   }
   window.WHO_KIT = { scene: scene, paths: whoPaths };      // class games (class.js): Rush Hour draws and drives these intersections
+  window.PERMIT_KIT = { qHtml: qHtml, mark: mark, reviewPool: reviewPool, Q: Q, S: S, save: save, earn: earn, toast: toast, did: did };      // solo.js: Drag Strip, Mystery Cones, the Garage
   window.permitBadges(); route();
   window.permitTest = { S: S, badges: BADGES, did: did, D: D, readiness: readiness, mark: mark, reviewPool: reviewPool, scene: scene };
 })();

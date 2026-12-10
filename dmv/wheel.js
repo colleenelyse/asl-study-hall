@@ -153,7 +153,7 @@
     function next() {
       stop();
       if (k >= deck.length) {
-        main.innerHTML = '<div class="card btw"><h2>🚘 ' + safe + ' of ' + deck.length + ' safe</h2><p>' + (safe === deck.length ? '🎉 Every round safe! You know your controls.' : 'Rounds where you used a hint don’t count. Play again for a new mix of situations.') +
+        if (window.PERMIT_TOK) window.PERMIT_TOK(safe, deck.length); main.innerHTML = '<div class="card btw"><h2>🚘 ' + safe + ' of ' + deck.length + ' safe</h2><p>' + (safe === deck.length ? '🎉 Every round safe! You know your controls.' : 'Rounds where you used a hint don’t count. Play again for a new mix of situations.') +
           '</p><div class="row"><a class="btn main" href="#/wheel?' + Date.now() + '">Play again</a><a class="btn" href="#/">🏠 Course</a></div></div>';
         return;
       }
