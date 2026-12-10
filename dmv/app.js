@@ -15,6 +15,74 @@
   var U = {}; D.units.forEach(function (u) { U[u.id] = u; });
   var main = document.getElementById('main');
 
+  // ---------- Español (2026-12-09) ----------
+  // Course text comes from course-es.js. On-screen text written in the code is swapped through ui-es.js
+  // (window.PERMIT_UI_ES: English text with every number as # -> Spanish with #). Drawings (svg) are never touched.
+  var ES = D.lang === 'es' && window.PERMIT_UI_ES ? window.PERMIT_UI_ES : null;
+  (function () {
+    var lb = document.getElementById('langBtn'); if (!lb) return;
+    lb.innerHTML = D.lang === 'es' ? '🌎 <span class="lbw">English</span><span class="lbs">EN</span>' : '🌎 <span class="lbw">Español</span><span class="lbs">ES</span>'; lb.setAttribute('lang', D.lang === 'es' ? 'en' : 'es');
+    lb.onclick = function () { try { localStorage.setItem(KEY + '-lang', D.lang === 'es' ? 'en' : 'es'); } catch (e) {} location.reload(); };
+  })();
+  var DONE = new Set();      // text we produced: never translate it again (stops A->B->A loops)
+  // joined pieces: "❌ The answer is: " + an answer, "🔒 " + a badge rule, "Title · 3 of 8"
+  var PRE = [['❌ Not quite. The answer is: ', '❌ Casi. La respuesta es: '], ['❌ The answer is: ', '❌ La respuesta es: '], ['You picked: ', 'Elegiste: '],
+    ['📘 From: ', '📘 De la unidad: '], ['📖 Rules of the Road, page ', '📖 Manual Rules of the Road, página '], ['Rules of the Road, page ', 'Manual Rules of the Road, página '], ['page ', 'página '],
+    ['✔ Counts for: ', '✔ Cuenta como: '], ['✘ Doesn’t count: ', '✘ No cuenta: '], ['Question ', 'Pregunta ']];
+  function trES(s) {
+    var r = trES1(s); if (r != null || !ES || !s || DONE.has(s)) return r;
+    var m = /^(\s*)([\s\S]*?)(\s*)$/.exec(s), core = m[2], out = null, k;
+    for (k = 0; k < PRE.length && out == null; k++) if (core.indexOf(PRE[k][0]) === 0) { var rest = core.slice(PRE[k][0].length); out = PRE[k][1] + (trES1(rest) || trES2(rest) || rest); }
+    if (out == null) out = trES2(core);
+    if (out == null && /\d+ of \d+/.test(core) && !/[A-Za-z]{3}/.test(core.replace(/\d+ of \d+/g, ''))) out = core;
+    if (out == null) return null;
+    out = m[1] + out.replace(/(\d+) of (\d+)/g, '$1 de $2') + m[3]; DONE.add(out); return out;
+  }
+  function trES2(core, depth) {      // split a joined line into pieces, translate the pieces we know, put it back together
+    depth = depth || 0; if (depth > 4) return null;
+    var one = function (p) {
+      var x = trES1(p); if (x != null) return x;
+      if (/[.!?]$/.test(p)) { x = trES1(p.slice(0, -1)); if (x != null) return x + p.slice(-1); } else { x = trES1(p + '.'); if (x != null) return x.replace(/\.$/, ''); }
+      var e = /^([^A-Za-z¿¡]+?)\s*([A-Za-z][\s\S]*)$/.exec(p); if (e && e[1] && !/\d/.test(e[1])) { x = one(e[2]) || trES2(e[2], depth + 1); if (x != null) return e[1] + ' ' + x.replace(/^\s+/, ''); }
+      if (/^\d+ of \d+$/.test(p)) return p.replace(' of ', ' de ');
+      return null;
+    };
+    var seps = [/(\. )/, /( · )/, /(: )/, /(, | and )/];
+    for (var k = 0; k < seps.length; k++) {
+      var bits = core.split(seps[k]); if (bits.length < 3) continue;
+      var all = k >= 3, miss = 0, changed = false, out = bits.map(function (b, n) { if (n % 2) return b === ' and ' ? ' y ' : b; var x = one(b) || trES2(b, depth + 1); if (x != null) { changed = true; return x; } miss++; return b; });
+      if (changed && !(all && miss)) return out.join('');      // a list (", " / " and ") only if every part is known
+    }
+    return depth ? null : one(core);
+  }
+  function trES1(s) {
+    if (!ES || !s || DONE.has(s) || !/[A-Za-z]{2}/.test(s)) return null;
+    var m = /^(\s*)([\s\S]*?)(\s*)$/.exec(s), core = m[2], nums = [], key = core.replace(/\d[\d,.:]*/g, function (n) { nums.push(n); return '#'; });
+    var v = ES[key]; if (v == null) return null; var k = 0;
+    var r = m[1] + v.replace(/#/g, function () { return nums[k++] || ''; }) + m[3]; DONE.add(r); return r;
+  }
+  function trNode(root) {
+    if (!ES) return;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, { acceptNode: function (n) {
+      if (n.nodeType === 1) return /^(svg|script|style|textarea)$/i.test(n.nodeName) || n.hasAttribute('data-noes') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP;
+      return NodeFilter.FILTER_ACCEPT; } }), n, list = [];
+    while ((n = w.nextNode())) list.push(n);
+    list.forEach(function (n) { var v = trES(n.nodeValue); if (v != null && v !== n.nodeValue) n.nodeValue = v; });
+    if (root.querySelectorAll) [].forEach.call(root.querySelectorAll('[aria-label],[title],[placeholder]'), function (el) {
+      if (el.closest('svg')) return;
+      ['aria-label', 'title', 'placeholder'].forEach(function (a) { var o = el.getAttribute(a), v = trES(o); if (v != null && v !== o) el.setAttribute(a, v); }); });
+  }
+  if (ES) {
+    var busy = false;
+    new MutationObserver(function (ms) { if (busy) return; busy = true; ms.forEach(function (m) {
+      if (m.type === 'characterData') { var v = trES(m.target.nodeValue); if (v != null && v !== m.target.nodeValue && !(m.target.parentNode && m.target.parentNode.closest && m.target.parentNode.closest('svg'))) m.target.nodeValue = v; }
+      else [].forEach.call(m.addedNodes, function (a) { if (a.nodeType === 3) { if (!(a.parentNode && a.parentNode.closest && a.parentNode.closest('svg'))) { var v = trES(a.nodeValue); if (v != null) a.nodeValue = v; } } else if (a.nodeType === 1 && !a.closest('svg')) trNode(a); });
+    }); busy = false; }).observe(document.body, { childList: true, subtree: true, characterData: true });
+    document.addEventListener('DOMContentLoaded', function () { trNode(document.body); });
+    var _alert = window.confirm; window.confirm = function (s) { return _alert(trES(s) || s); };
+    document.title = 'Permiso de Illinois: práctica · asl.cool';
+  }
+
   // ---------- small helpers ----------
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function md(s) {      // the lesson text format: blank line = new paragraph, "- " = bullet, **bold**
@@ -35,7 +103,8 @@
   function signName(id) { var s = D.signs[id] || (window.SIGNS && window.SIGNS[id]); return s ? s.name : id; }
   function now() { return Date.now(); }
   function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
-  function pageRef(q) { return q.page ? 'Rules of the Road, page ' + esc(q.page) : ''; }
+  function pageRef(q) { return q.page ? (D.lang === 'es' ? 'Manual Rules of the Road, página ' : 'Rules of the Road, page ') + esc(q.page) : ''; }
+  function quoteHtml(q) { return '<q lang="en" data-noes>' + esc(q.quote) + '</q>' + (D.lang === 'es' ? ' <span class="small mute" data-noes>(texto del manual en inglés)</span>' : ''); }
 
   // ---------- read aloud (the browser's own voice; nothing is sent anywhere) ----------
   var syn = window.speechSynthesis;
@@ -43,8 +112,8 @@
     if (!syn) return toast('This browser can’t read aloud.');
     if (syn.speaking) { syn.cancel(); if (say.last === text) { say.last = ''; return; } }
     say.last = text;
-    var parts = String(text).replace(/\s+/g, ' ').match(/[^.!?]+[.!?]*/g) || [text], vs = syn.getVoices().filter(function (v) { return /^en-US/i.test(v.lang); });
-    parts.forEach(function (p) { var u = new SpeechSynthesisUtterance(p.trim()); u.lang = 'en-US'; if (vs.length) u.voice = vs.filter(function (v) { return /Google US English/.test(v.name); })[0] || vs[0]; syn.speak(u); });
+    var parts = String(text).replace(/\s+/g, ' ').match(/[^.!?]+[.!?]*/g) || [text], es = D.lang === 'es', vs = syn.getVoices().filter(function (v) { return es ? /^es/i.test(v.lang) : /^en-US/i.test(v.lang); });
+    parts.forEach(function (p) { var u = new SpeechSynthesisUtterance(p.trim()); u.lang = es ? 'es-US' : 'en-US'; if (vs.length) u.voice = vs.filter(function (v) { return es ? /es-US|es-MX/.test(v.lang) : /Google US English/.test(v.name); })[0] || vs[0]; syn.speak(u); });
   }
   function spk(id) { return '<button class="spk noprint" title="Read aloud" aria-label="Read aloud" data-say="' + id + '">🔊</button>'; }
   document.addEventListener('click', function (e) {
@@ -264,7 +333,7 @@
       return '<button class="opt' + cls + '" data-ci="' + ci + '"' + (show ? ' disabled' : '') + '><span class="l">' + 'ABC'[k] + '</span><span>' + esc(q.choices[ci]) + '</span></button>';
     }).join('') + '</div>';
     if (show) h += '<div class="fb ' + (pick === q.answer ? 'ok' : 'no') + '"><b>' + (pick === q.answer ? '✅ Right!' : '❌ Not quite. The answer is: ' + esc(q.choices[q.answer])) + '</b>' + (q.why ? '<div>' + esc(q.why) + '</div>' : '') +
-      (q.quote ? '<div class="src">📖 ' + pageRef(q) + ': <q>' + esc(q.quote) + '</q></div>' : q.page ? '<div class="src">📖 ' + pageRef(q) + '</div>' : '') + '</div>';
+      (q.quote ? '<div class="src">📖 ' + pageRef(q) + ': ' + quoteHtml(q) + '</div>' : q.page ? '<div class="src">📖 ' + pageRef(q) + '</div>' : '') + '</div>';
     return h;
   }
 
@@ -312,7 +381,7 @@
           var q = x.q;
           return '<div style="border-top:1px solid var(--line);padding:12px 0">' + (q.sign ? '<div class="qsign" style="justify-content:flex-start">' + signHtml(q.sign).replace('<svg', '<svg style="width:90px;height:90px"') + '</div>' : '') +
             '<b>' + esc(q.q) + '</b><div class="fb no" style="margin-top:6px">' + (x.p != null ? 'You picked: ' + esc(q.choices[x.p]) + '<br>' : '') + '<b>Answer: ' + esc(q.choices[q.answer]) + '</b>' + (q.why ? '<div>' + esc(q.why) + '</div>' : '') +
-            (q.page ? '<div class="src">📖 ' + pageRef(q) + (q.quote ? ': <q>' + esc(q.quote) + '</q>' : '') + '</div>' : '') + '</div></div>';
+            (q.page ? '<div class="src">📖 ' + pageRef(q) + (q.quote ? ': ' + quoteHtml(q) : '') + '</div>' : '') + '</div></div>';
         }).join('') + '</div>';
     }
     main.innerHTML = h; window.scrollTo(0, 0);
@@ -651,7 +720,7 @@
     var list = shuffle(D.scenarios || []), i = 0, right = 0;
     if (!list.length) { main.innerHTML = '<div class="card"><h2>🚗 Who goes first?</h2><p>Coming soon.</p><a class="btn" href="#/">🏠 Course</a></div>'; return; }
     var only = /[?&]w=(wgf-\d+)/.exec(location.hash); if (only) list = list.filter(function (s) { return s.id === only[1]; });
-    function name(id) { return id === 'P' ? 'The person walking' : 'Car ' + id; }
+    function name(id) { return D.lang === 'es' ? (id === 'P' ? 'La persona que camina' : 'El auto ' + id) : id === 'P' ? 'The person walking' : 'Car ' + id; }
     function draw() {
       if (i >= list.length) { main.innerHTML = '<div class="card"><h2>🚗 ' + right + ' of ' + list.length + '</h2><p>Right-of-way is one of the hardest parts of the test. Play again until you get them all.</p><a class="btn main" href="#/who?' + now() + '">Play again</a> <a class="btn" href="#/u/right-of-way">📖 Right-of-way lesson</a></div>'; return; }
       var sc = list[i], picked = [], done = false, items = (sc.cars || []).map(function (c) { return c.id; }).concat((sc.pedestrians || []).length ? ['P'] : []), order = sc.order || [], anim = null;
@@ -713,7 +782,8 @@
         done = true; badge();
         var ok = picked.join() === order.join(); if (ok) { right++; did('who:' + sc.id); } mark(sc.id, ok);
         var fb = main.querySelector('#wfb'), wrongFirst = picked[0] !== order[0];
-        fb.innerHTML = '<div class="fb ' + (ok ? 'ok' : 'no') + '"><b>' + (ok ? '✅ Right! Watch it play.' : '❌ ' + (wrongFirst ? esc(name(picked[0])) + ' should have waited for ' + esc(name(order[0]).replace(/^The/, 'the')) + '.' : 'Close: the right order is ' + order.map(name).join(', then ') + '.')) + '</b><div>' + esc(sc.why) + '</div>' + (sc.page ? '<div class="src">📖 Rules of the Road, page ' + esc(sc.page) + (sc.quote ? ': <q>' + esc(sc.quote) + '</q>' : '') + '</div>' : '') + '</div>' +
+        fb.innerHTML = '<div class="fb ' + (ok ? 'ok' : 'no') + '"><b>' + (D.lang === 'es' ? (ok ? '✅ ¡Correcto! Mira cómo pasan.' : '❌ ' + (wrongFirst ? esc(name(picked[0])) + ' debió esperar a ' + esc(name(order[0]).replace(/^El /, 'el ').replace(/^La /, 'la ')) + '.' : 'Casi: el orden correcto es ' + order.map(name).join(', luego ') + '.')) :
+          (ok ? '✅ Right! Watch it play.' : '❌ ' + (wrongFirst ? esc(name(picked[0])) + ' should have waited for ' + esc(name(order[0]).replace(/^The/, 'the')) + '.' : 'Close: the right order is ' + order.map(name).join(', then ') + '.'))) + '</b><div>' + esc(sc.why) + '</div>' + (sc.page ? '<div class="src">📖 ' + pageRef(sc) + (sc.quote ? ': ' + quoteHtml(sc) : '') + '</div>' : '') + '</div>' +
           '<div class="row" style="margin-top:10px"><button class="btn" id="wre">' + (ok ? '↺ Watch again' : '▶ Watch the right way') + '</button><span class="grow"></span><button class="btn main" id="nx">Next ➜</button></div>';
         main.querySelector('#nx').onclick = function () { if (anim) cancelAnimationFrame(anim); i++; draw(); };
         main.querySelector('#wre').onclick = function () { playRight(); };
