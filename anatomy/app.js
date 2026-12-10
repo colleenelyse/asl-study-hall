@@ -75,6 +75,13 @@
     ['layers', 'tendon-vs-ligament', '<b>Left:</b> a <b>tendon</b> connects muscle to bone. <b>Right:</b> <b>ligaments</b> connect bone to bone, like these crossing straps that hold the knee together.'],
     ['energy', 'motor-unit-recruitment', '<b>Recruitment:</b> <b>left</b>, only one motor neuron fires, so only its fibers contract (a light lift). <b>Right</b>, all three fire, so many more fibers contract and the force is much stronger.'],
     ['energy', 'muscle-fatigue-recovery', '<b>Left:</b> <b>muscle fatigue</b>: not enough ATP and lactic acid building up. <b>Right:</b> after rest and extra breathing (repaying the oxygen debt), the muscles recover.']
+,
+    ['energy', 'atp', '<b>ATP</b> (adenosine triphosphate): an adenine (blue), a sugar (red), and <b>three phosphates</b> (gold). Snapping off the last phosphate releases the energy muscles use. Stored ATP lasts only about <b>6 seconds</b>.'],
+    ['energy', 'creatine-phosphate', '<b>Creatine phosphate</b> (left) hands its phosphate to <b>ADP</b> (right, only two phosphates), which turns it back into ATP. Fast, but it runs out in about <b>10 to 20 seconds</b>.'],
+    ['energy', 'aerobic-respiration', '<b>Aerobic respiration</b> needs a <b>mitochondrion</b>, <b>oxygen</b> (blue), and <b>glucose</b>. It makes lots of ATP, plus carbon dioxide and water. Slow, but it can last for hours.'],
+    ['energy', 'mitochondrion', 'A <b>mitochondrion</b>: the folded inner membrane gives lots of room to make ATP. Slow-twitch (red) fibers are packed with them.'],
+    ['energy', 'anaerobic-glycolysis', '<b>Anaerobic respiration</b> (no oxygen): one <b>glucose</b> (left) is split into two small molecules (right) that become <b>lactic acid</b>. It makes only a little ATP (middle).'],
+    ['slide', 'calcium-release', 'The <b>sarcoplasmic reticulum</b> (purple) releases <b>calcium</b> (gold) around the filaments. Calcium binds troponin, tropomyosin moves, and the myosin heads can grab actin.']
   ];
   var LIFEQ = [
     ['isotonic-isometric', 'On the left, he is doing a biceps curl. What kind of contraction is it?', ['isotonic', 'isometric', 'complete tetanus', 'muscle tone'], 'A curl is <b>isotonic</b>: the muscle shortens and the arm moves.'],
@@ -94,6 +101,12 @@
     ['tendon-vs-ligament', 'On the right, the straps inside the knee connect bone to bone. What are they?', ['ligaments', 'tendons', 'fascicles', 'myofibrils'], '<b>Ligaments</b> connect bone to bone. Tendons connect muscle to bone.'],
     ['motor-unit-recruitment', 'On the right, all three motor neurons fire. What is this called, and why do it?', ['recruitment: more motor units make more force', 'tetanus: the muscle never relaxes', 'muscle tone: a few fibers stay ready', 'fatigue: the muscle runs out of ATP'], '<b>Recruitment</b> is turning on more motor units for more force.'],
     ['muscle-fatigue-recovery', 'On the left, his muscles cannot keep contracting. What is this?', ['muscle fatigue', 'muscle tone', 'hypertrophy', 'complete tetanus'], '<b>Muscle fatigue</b>: not enough ATP, and lactic acid builds up.']
+,
+    ['atp', 'How many phosphates does ATP have?', ['three', 'two', 'one', 'four'], '<b>Tri</b>phosphate = three phosphates. ADP (<b>di</b>phosphate) has two.'],
+    ['creatine-phosphate', 'Creatine phosphate gives its phosphate to ADP. What does that make?', ['ATP', 'lactic acid', 'glucose', 'acetylcholine'], 'Adding a phosphate to ADP remakes <b>ATP</b>. This is the fastest way to remake ATP, but it lasts only 10 to 20 seconds.'],
+    ['aerobic-respiration', 'Which way of making ATP needs a mitochondrion and oxygen?', ['aerobic respiration', 'anaerobic respiration', 'creatine phosphate', 'stored ATP'], '<b>Aerobic</b> respiration happens in the mitochondria and needs oxygen. It makes the most ATP.'],
+    ['anaerobic-glycolysis', 'Without oxygen, glucose is split and the leftovers become what?', ['lactic acid', 'carbon dioxide and water', 'creatine phosphate', 'acetylcholine'], 'In <b>anaerobic</b> respiration, glucose becomes pyruvic acid, then <b>lactic acid</b>.'],
+    ['calcium-release', 'What releases the calcium (gold) onto the filaments?', ['the sarcoplasmic reticulum', 'the mitochondrion', 'the motor neuron', 'the T-tubule'], 'The <b>sarcoplasmic reticulum</b> stores calcium and releases it when the impulse arrives.']
   ];
   var TIS = [
     ['skeletal', 'skeletal muscle', 'long, straight, unbranched fibers with stripes (striations) and many nuclei pushed to the edges.', 'It moves the bones and is voluntary.', 'Long parallel fibers, stripes, many nuclei at the edges'],
