@@ -539,19 +539,63 @@
     ['so', 0, 'Show where a monopoly would have to produce for there to be NO deadweight loss.'],
     ['so', 1, 'Show the socially optimal point for this natural monopoly.']
   ];
+  /* each kind of graph: its curves, the correct point, the rule, and the mistakes worth naming */
+  function ptSpec(it) {
+    if (it.k === 'mono') {
+      var nat = it.nat, o = nat ? { nat: true } : {}, v = nat ? { A: it.A, c: 2, F: 12, t: 0, reg: '', disc: false } : { A: it.A, m: 1, F: 5, t: 0, reg: '', disc: false };
+      var k = monoCalc(Object.assign({}, v, { reg: it.g === 'so' ? 'mc' : it.g === 'fair' ? 'atc' : '' }), o);
+      return { yl: 'Price, cost', xl: 'Quantity', ql: 'Q', pl: 'P', unit: ' thousand', title: nat ? 'Natural monopoly' : 'Monopoly', link: nat ? 'natural-monopoly' : 'monopoly', Q: k.Q, P: k.P, rule: FG[it.g][1],
+        curves: function (p) { p.fn(k.D, 0, 10, C.d, 'D', { labAt: 50, lx: 4, ly: -6 }); p.fn(k.MR, 0, 10, C.mr, 'MR', { labAt: 40, lx: 4, ly: 12 }); p.fn(k.MC, nat ? 0 : 0.8, 10, C.mc, 'MC'); p.fn(k.ATC, nat ? 0.9 : 1.1, 10, C.atc, 'ATC', { labAt: 59 }); },
+        mark: function (p) { if (it.g === 'max') p.dot(k.Q, k.MR(k.Q), 'MR = MC', '#ffe14d', 6, 14); },
+        oops: function (Q, P, okQ, okP) {
+          if (okQ && !okP && it.g === 'max' && Math.abs(P - k.MR(k.Q)) <= 0.35) return '⚠️ The classic mistake: you put the price where MR = MC. That point only gives the QUANTITY. The monopoly charges the most buyers will pay for that quantity, so go straight UP to the demand curve.';
+          if (!okQ && it.g === 'max' && Math.abs(Q - k.Qso) <= 0.3) return '⚠️ You found where demand meets MC. That is the socially optimal amount, not what a profit-maximizing monopoly makes. It uses MR = MC, which is a smaller quantity.';
+          if (!okQ && it.g !== 'max' && Math.abs(Q - k.Qm) <= 0.3) return '⚠️ You found the monopoly’s own choice (MR = MC). This question asks for the regulated point, which uses the demand curve.';
+          return '';
+        } };
+    }
+    if (it.k === 'mpsy') {
+      var a = it.A, S = function (L) { return 1 + 0.8 * L; }, MRC = function (L) { return 1 + 1.6 * L; }, MRP = function (L) { return a - 0.8 * L; };
+      var Lm = (a - 1) / 2.4, Lc = (a - 1) / 1.6, L = it.g === 'hire' ? Lm : Lc;
+      return { yl: 'Wage', xl: 'Workers', ql: 'L', pl: 'W', unit: ' thousand workers', title: 'Monopsony', link: 'monopsony', Q: L, P: S(L),
+        rule: it.g === 'hire' ? 'A monopsony hires where MRP = MRC. Then it pays the lowest wage those workers will accept: go DOWN to the supply curve.' : 'A competitive labor market settles where labor demand (MRP) meets labor supply.',
+        curves: function (p) { p.fn(S, 0, 10, C.s, 'S = AFC'); p.fn(MRC, 0, 10, C.mr, 'MRC'); p.fn(MRP, 0, 10, C.d, 'MRP = D', { labAt: 55, lx: -10, ly: -10 }); },
+        mark: function (p) { if (it.g === 'hire') p.dot(Lm, MRC(Lm), 'MRP = MRC', '#ffe14d', 6, -6); },
+        oops: function (Q, P, okQ, okP) {
+          if (okQ && !okP && it.g === 'hire' && Math.abs(P - MRC(Lm)) <= 0.35) return '⚠️ The classic mistake: you put the wage where MRP = MRC. That point only gives the NUMBER OF WORKERS. The monopsony pays only what the supply curve says those workers need, so go straight DOWN to the supply curve.';
+          if (!okQ && it.g === 'hire' && Math.abs(Q - Lc) <= 0.3) return '⚠️ You found where MRP meets supply. That is the competitive outcome. A monopsony hires FEWER workers, where MRP = MRC.';
+          if (!okQ && it.g === 'comp' && Math.abs(Q - Lm) <= 0.3) return '⚠️ You found the monopsony’s choice (MRP = MRC). A competitive market hires where MRP meets supply.';
+          return '';
+        } };
+    }
+    // externalities
+    var e = it.A, D = function (q) { return 10 - q; }, Sx = function (q) { return 2 + 0.6 * q; }, neg = it.k === 'neg';
+    var MSC = function (q) { return Sx(q) + e; }, MSB = function (q) { return D(q) + e; };
+    var Qm = 8 / 1.6, Qo = neg ? (8 - e) / 1.6 : (8 + e) / 1.6, mkt = it.g === 'mkt', Qt = mkt ? Qm : Qo, Pt = mkt ? D(Qm) : neg ? D(Qo) : Sx(Qo);
+    return { yl: 'Price, cost, benefit', xl: 'Quantity', ql: 'Q', pl: 'P', unit: ' thousand', title: neg ? 'Negative externality' : 'Positive externality', link: neg ? 'ext-neg' : 'ext-pos', Q: Qt, P: Pt,
+      rule: mkt ? 'The market ignores the ' + (neg ? 'outside cost' : 'outside benefit') + ': it settles where private demand (MPB) meets private supply (MPC).' : neg ? 'The socially optimal amount is where MSB (here, demand) meets MSC, which includes the harm to others.' : 'The socially optimal amount is where MSB, which includes the benefit to others, meets MSC (here, supply).',
+      curves: function (p) {
+        if (neg) { p.fn(D, 0, 10, C.d, 'D = MPB = MSB', { labAt: 8, lx: 6, ly: -6 }); p.fn(Sx, 0, 10, C.s, 'S = MPC', { labAt: 42, lx: 10, ly: 22 }); p.fn(MSC, 0, 10, C.soc, 'MSC'); }
+        else { p.fn(D, 0, 10, C.d, 'D = MPB', { labAt: 30, lx: -72, ly: 18 }); p.fn(MSB, 0, 10, C.atc, 'MSB', { labAt: 8, lx: 6, ly: -6 }); p.fn(Sx, 0, 10, C.s, 'S = MPC = MSC', { labAt: 40, lx: 10, ly: 22 }); }
+      },
+      mark: function () {},
+      oops: function (Q, P, okQ) {
+        var other = mkt ? Qo : Qm;
+        if (!okQ && Math.abs(Q - other) <= 0.3) return mkt ? '⚠️ You found the socially optimal amount. The question asks what the MARKET does on its own, ignoring the ' + (neg ? 'harm' : 'benefit') + ' to others.' : '⚠️ You found the market amount. The socially optimal amount counts the ' + (neg ? 'harm' : 'benefit') + ' to others, so it is ' + (neg ? 'SMALLER' : 'LARGER') + '.';
+        return '';
+      } };
+  }
   function pointRender(el, it, done, opts) {
-    var test = opts && opts.test, nat = it.nat, o = nat ? { nat: true } : {}, v = nat ? { A: it.A, c: 2, F: 12, t: 0, reg: '', disc: false } : { A: it.A, m: 1, F: 5, t: 0, reg: '', disc: false };
-    var k = monoCalc(Object.assign({}, v, { reg: it.g === 'so' ? 'mc' : it.g === 'fair' ? 'atc' : '' }), o), locked = false, Pl;
-    var Q = Math.abs(k.Q - 1.2) > Math.abs(k.Q - 8.8) ? 1.2 : 8.8, P = Math.abs(k.P - 0.8) > Math.abs(k.P - 9.2) ? 0.8 : 9.2;   // start far from the answer
-    el.innerHTML = '<div class="qtxt">' + esc(it.ev) + ' ' + MI.ui.sayBtn(it.ev) + '</div><p class="lead">Drag the <b>dashed Q line</b> sideways and the <b>white P line</b> up or down (or use the buttons) so they cross at the right point.</p><div class="gwrap mvg" style="touch-action:none;cursor:grab"></div>' +
-      '<div class="mvbtn"><span><b>Q</b> <button class="chipbtn" data-q="-0.5">◀</button><button class="chipbtn" data-q="-0.1">◀ a little</button><button class="chipbtn" data-q="0.1">a little ▶</button><button class="chipbtn" data-q="0.5">▶</button></span><span><b>P</b> <button class="chipbtn" data-y="0.5">▲</button><button class="chipbtn" data-y="0.1">▲ a little</button><button class="chipbtn" data-y="-0.1">▼ a little</button><button class="chipbtn" data-y="-0.5">▼</button></span><span class="small" id="pnow"></span></div>' +
+    var test = opts && opts.test, sp = ptSpec(it), locked = false, Pl, u2 = sp.ql === 'L';
+    var Q = Math.abs(sp.Q - 1.2) > Math.abs(sp.Q - 8.8) ? 1.2 : 8.8, P = Math.abs(sp.P - 0.8) > Math.abs(sp.P - 9.2) ? 0.8 : 9.2;   // start far from the answer
+    el.innerHTML = '<div class="qtxt">' + esc(it.ev) + ' ' + MI.ui.sayBtn(it.ev) + '</div><p class="lead">Drag the <b>dashed ' + sp.ql + ' line</b> sideways and the <b>white ' + sp.pl + ' line</b> up or down (or use the buttons) so they cross at the right point.</p><div class="gwrap mvg" style="touch-action:none;cursor:grab"></div>' +
+      '<div class="mvbtn"><span><b>' + sp.ql + '</b> <button class="chipbtn" data-q="-0.5">◀</button><button class="chipbtn" data-q="-0.1">◀ a little</button><button class="chipbtn" data-q="0.1">a little ▶</button><button class="chipbtn" data-q="0.5">▶</button></span><span><b>' + sp.pl + '</b> <button class="chipbtn" data-y="0.5">▲</button><button class="chipbtn" data-y="0.1">▲ a little</button><button class="chipbtn" data-y="-0.1">▼ a little</button><button class="chipbtn" data-y="-0.5">▼</button></span><span class="small" id="pnow"></span></div>' +
       '<div class="actions"><button class="btn primary" id="fpchk">Check my point</button></div><div class="fb"></div>';
     var box = el.querySelector('.mvg');
-    function curves(p) { p.fn(k.D, 0, 10, C.d, 'D', { labAt: 50, lx: 4, ly: -6 }); p.fn(k.MR, 0, 10, C.mr, 'MR', { labAt: 40, lx: 4, ly: 12 }); p.fn(k.MC, nat ? 0 : 0.8, 10, C.mc, 'MC'); p.fn(k.ATC, nat ? 0.9 : 1.1, 10, C.atc, 'ATC', { labAt: 59 }); }
     function draw() {
-      var p = Plot({ w: 420, h: 340 }); Pl = p; p.axes('Price, cost', 'Quantity'); curves(p);
-      p.line(Q, 0.05, Q, 9.8, '#ffffff', 'Q', { dash: true, w: 3, labAt: 1, lx: 4, ly: 12 }); p.line(0, P, 9.8, P, '#ffffff', 'P', { w: 3, lx: -16, ly: -6 }); p.dot(Q, P, '', '#ffe14d');
-      box.innerHTML = svg(p.html(), p.W, p.H, 'Monopoly'); el.querySelector('#pnow').textContent = 'Q = ' + q1(Q) + ' thousand, P = ' + m2(P);
+      var p = Plot({ w: 420, h: 340 }); Pl = p; p.axes(sp.yl, sp.xl); sp.curves(p);
+      p.line(Q, 0.05, Q, 9.8, '#ffffff', sp.ql, { dash: true, w: 3, labAt: 1, lx: 4, ly: 12 }); p.line(0, P, 9.8, P, '#ffffff', sp.pl, { w: 3, lx: -16, ly: -6 }); p.dot(Q, P, '', '#ffe14d');
+      box.innerHTML = svg(p.html(), p.W, p.H, sp.title); el.querySelector('#pnow').textContent = sp.ql + ' = ' + q1(Q) + sp.unit + ', ' + sp.pl + ' = ' + m2(P);
     }
     function set(q, pr) { if (locked) return; Q = Math.max(0.2, Math.min(9.8, Math.round(q * 100) / 100)); P = Math.max(0.2, Math.min(9.8, Math.round(pr * 100) / 100)); draw(); }
     el.querySelectorAll('[data-q]').forEach(function (b) { b.onclick = function () { set(Q + +b.dataset.q, P); }; });
@@ -569,29 +613,44 @@
     draw();
     el.querySelector('#fpchk').onclick = function () {
       locked = true; this.remove(); el.querySelectorAll('[data-q],[data-y]').forEach(function (b) { b.disabled = true; });
-      var okQ = Math.abs(Q - k.Q) <= 0.3, okP = Math.abs(P - k.P) <= 0.3, ok = okQ && okP, c = { t: 'Q = ' + q1(Q) + ', P = ' + m2(P), ok: ok, why: '' };
+      var okQ = Math.abs(Q - sp.Q) <= 0.3, okP = Math.abs(P - sp.P) <= 0.3, ok = okQ && okP, c = { t: sp.ql + ' = ' + q1(Q) + ', ' + sp.pl + ' = ' + m2(P), ok: ok, why: '' };
       if (test) { done(ok, c); return; }
-      var tip = [];
-      if (okQ && !okP && it.g === 'max' && Math.abs(P - k.MR(k.Q)) <= 0.35) tip.push('⚠️ The classic mistake: you put the price where MR = MC. That point only gives the QUANTITY. The monopoly charges the most buyers will pay for that quantity, so go straight UP to the demand curve.');
-      else if (!okQ && it.g === 'max' && Math.abs(Q - k.Qso) <= 0.3) tip.push('⚠️ You found where demand meets MC. That is the socially optimal amount, not what a profit-maximizing monopoly makes. It uses MR = MC, which is a smaller quantity.');
-      else if (!okQ && it.g !== 'max' && Math.abs(Q - k.Qm) <= 0.3) tip.push('⚠️ You found the monopoly’s own choice (MR = MC). This question asks for the regulated point, which uses the demand curve.');
-      if (!okQ) tip.push('Your quantity is off: the right quantity is ' + q1(k.Q) + ' thousand.'); else tip.push('✅ Your quantity is right.');
-      if (!okP) tip.push('Your price is off: the right price is ' + m2(k.P) + '.'); else tip.push('✅ Your price is right.');
-      var p = Plot({ w: 420, h: 340 }); p.axes('Price, cost', 'Quantity'); curves(p);
-      if (it.g === 'max') p.dot(k.Q, k.MR(k.Q), 'MR = MC', '#ffe14d', 6, 14);
-      p.guide(k.Q, k.P, 'Q', 'P'); p.dot(k.Q, k.P, 'correct', '#3ecf8e', 6, -8); p.dot(Q, P, 'yours', '#ffffff', 6, 14);
-      el.querySelector('.fb').innerHTML = '<div class="msg ' + (ok ? 'good' : 'bad') + '">' + (ok ? '✅ <b>Right!</b> ' : '❌ <b>Not quite.</b> ') + FG[it.g][1] + ' ' + MI.ui.sayBtn(FG[it.g][1] + ' ' + tip.join(' ')) + '<div style="margin-top:8px">' + tip.join('<br>') + '</div></div><div class="small" style="margin-top:10px">📊 Your point and the correct point:</div><div class="gwrap small-g">' + svg(p.html(), p.W, p.H, 'Monopoly') + '</div><a class="small glink" href="#graph/' + (nat ? 'natural-monopoly' : 'monopoly') + '">🎛️ Play with this graph</a>';
+      var tip = [], oo = sp.oops(Q, P, okQ, okP); if (oo) tip.push(oo);
+      var qn = u2 ? 'number of workers' : 'quantity', pn = u2 ? 'wage' : 'price';
+      tip.push(okQ ? '✅ Your ' + qn + ' is right.' : 'Your ' + qn + ' is off: the right ' + qn + ' is ' + q1(sp.Q) + sp.unit + '.');
+      tip.push(okP ? '✅ Your ' + pn + ' is right.' : 'Your ' + pn + ' is off: the right ' + pn + ' is ' + m2(sp.P) + '.');
+      var p = Plot({ w: 420, h: 340 }); p.axes(sp.yl, sp.xl); sp.curves(p); sp.mark(p);
+      p.guide(sp.Q, sp.P, sp.ql, sp.pl); p.dot(sp.Q, sp.P, 'correct', '#3ecf8e', 6, -8); p.dot(Q, P, 'yours', '#ffffff', 6, 14);
+      el.querySelector('.fb').innerHTML = '<div class="msg ' + (ok ? 'good' : 'bad') + '">' + (ok ? '✅ <b>Right!</b> ' : '❌ <b>Not quite.</b> ') + sp.rule + ' ' + MI.ui.sayBtn(sp.rule + ' ' + tip.join(' ')) + '<div style="margin-top:8px">' + tip.join('<br>') + '</div></div><div class="small" style="margin-top:10px">📊 Your point and the correct point:</div><div class="gwrap small-g">' + svg(p.html(), p.W, p.H, sp.title) + '</div><a class="small glink" href="#graph/' + sp.link + '">🎛️ Play with this graph</a>';
       done(ok, c);
     };
   }
+  /* [unit, kind, goal, monopoly-is-natural, situation] */
+  var FP2 = FP.map(function (x) { return [4, 'mono', x[0], x[1], x[2]]; }).concat([
+    [5, 'mpsy', 'hire', 0, 'The only big employer in a small mountain town hires to maximize profit. Show how many workers it hires and the wage it pays.'],
+    [5, 'mpsy', 'hire', 0, 'A hospital is the only employer of nurses in its area (a monopsony). Show its hiring and wage.'],
+    [5, 'mpsy', 'comp', 0, 'If this labor market were perfectly competitive instead, how many workers would be hired, and at what wage?'],
+    [5, 'mpsy', 'hire', 0, 'A monopsony picks the number of workers where MRP = MRC. Show that number and the wage.'],
+    [5, 'mpsy', 'comp', 0, 'Show the wage and employment that a competitive market would reach with this same supply and MRP.'],
+    [6, 'neg', 'mkt', 0, 'A factory’s smoke harms people downwind, but nobody makes it pay for that. Show how much the market makes, and the price.'],
+    [6, 'neg', 'opt', 0, 'Show the socially optimal amount of this polluting good, where MSB = MSC.'],
+    [6, 'neg', 'opt', 0, 'Phone use while driving hurts other drivers. Show the amount that is best for society as a whole.'],
+    [6, 'pos', 'mkt', 0, 'Flu shots protect people who don’t get one too, but buyers think only about themselves. Show the market amount and price.'],
+    [6, 'pos', 'opt', 0, 'Show the socially optimal number of tutoring sessions, counting the benefit to the whole community (MSB = MSC).'],
+    [6, 'pos', 'opt', 0, 'Show the amount of this good with a positive externality where there would be no deadweight loss.']
+  ]);
+  var GOALT = { max: 'The profit-maximizing point', so: 'The socially optimal point (P = MC)', fair: 'The fair-return point (P = ATC)', hire: 'MRP = MRC for workers, wage from supply', comp: 'Where MRP meets supply', mkt: 'Where MPB meets MPC (the market)', opt: 'Where MSB = MSC (socially optimal)' };
   MI.tryit.pointDrill = {
-    name: 'Find the point', icon: '📍', blurb: 'Drag the quantity and price lines to the monopoly’s profit-maximizing, socially optimal, or fair-return point.',
+    name: 'Find the point', icon: '📍', blurb: 'Drag the lines to the right point: monopoly pricing, monopsony hiring, or the market vs. the best amount with an externality.',
     make: function (u, n) {
-      if (u && u !== 4) return [];
-      var list = FP.slice().sort(function () { return Math.random() - 0.5; }), out = [];
-      for (var i = 0; i < n; i++) { var x = list[i % list.length]; out.push({ u: 4, render: pointRender, g: x[0], nat: !!x[1], A: [9.5, 10, 10.5, 11][Math.floor(Math.random() * 4)], ev: x[2], q: esc(x[2]), ch: [{ t: 'The ' + FG[x[0]][0] + ': ' + FG[x[0]][1], ok: true, why: '' }] }); }
+      var pool = FP2.filter(function (x) { return !u || x[0] === u; }); if (!pool.length) return [];
+      var list = pool.slice().sort(function () { return Math.random() - 0.5; }), out = [];
+      for (var i = 0; i < n; i++) {
+        var x = list[i % list.length], A = x[1] === 'mono' ? [9.5, 10, 10.5, 11] : x[1] === 'mpsy' ? [8.5, 9, 9.5, 10] : [1.5, 2, 2.5];
+        out.push({ u: x[0], render: pointRender, k: x[1], g: x[2], nat: !!x[3], A: A[Math.floor(Math.random() * A.length)], ev: x[4], q: esc(x[4]), ch: [{ t: GOALT[x[2]], ok: true, why: '' }] });
+      }
       return out;
     },
-    count: function (u) { return !u || u === 4 ? FP.length : 0; }
+    count: function (u) { return FP2.filter(function (x) { return !u || x[0] === u; }).length; }
   };
 })();

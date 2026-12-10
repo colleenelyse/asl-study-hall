@@ -491,7 +491,7 @@ function drawResults(){
         (b.pick?'<div class="badge">'+T('⭐ Staff pick')+'</div>':'')+
         '<h3>'+esc(b.t)+'</h3><p class="by">'+T('by ')+esc(b.a)+'</p>'+
         '<div class="chips">'+(isNew(b)?'<span class="loved">'+T('🆕 New on the shelf')+'</span>':'')+(curAssign()?'<span class="loved">'+T('✅ Counts for ')+''+esc(curAssign().name)+'</span>':'')+(DATA.loved[b.id]?'<span class="loved">'+T('💚 Students loved this')+'</span>':'')+(b.buzz&&why.join().indexOf('🔥')<0?'<span>'+T('🔥 Everyone\'s talking about it')+'</span>':'')+why.slice(0,4).map(function(w){return '<span>'+esc(T(w))+'</span>';}).join('')+
-        (b.p?'<span class="len">'+T('about ')+''+b.p+''+T(' pages')+'</span>':'')+(b.s?'<span class="len">'+T('Book 1 of a series')+'</span>':'')+(b.es?'<span class="len">En español</span>':'')+'</div>'+
+        (b.gb?'<span class="len">'+T('📖 Free sample')+'</span>':'')+(b.p?'<span class="len">'+T('about ')+''+b.p+''+T(' pages')+'</span>':'')+(b.s?'<span class="len">'+T('Book 1 of a series')+'</span>':'')+(b.es?'<span class="len">En español</span>':'')+'</div>'+
         sums+note+(b.cn?'<div class="heads">'+T('⚠️ Heads-up: ')+esc(LANG==='es'&&b.cnEs?b.cnEs:b.cn)+'</div>':'')+whereLine(r)+
         '<div class="acts"><button class="btn go" data-pick="'+k+'">'+T('I want this one')+'</button></div></div></div>';
     }).join('')+'</div>';
@@ -547,7 +547,7 @@ function drawFind(){
     (r.here ? '' : '<div class="alert travel">🚚 '+esc(settings().travelNote)+'</div>')+
     '<div class="alert tip" id="nextSer" hidden></div>'+
     '<div class="alert tip">'+T('💡 Not on the shelf after all? Someone may be reading it at a table. Ask at the desk.')+'</div></div>'+
-    '<div class="qrbox"><div id="qr"></div><p>'+T('📱 Scan to save this book on your phone')+'</p></div>'+
+    '<div class="qrbox"><div id="qr"></div><p>'+(b.gb?T('📱 Scan to save this book and read the first pages on your phone'):T('📱 Scan to save this book on your phone'))+'</p></div>'+
     (r.here && DATA.maps[go] && DATA.maps[go].spots[secKey(b.call)] ? '<div class="mapbox" id="mapbox"><p class="hint" style="margin:12px">'+T('Loading the map…')+'</p></div>' : '')+'</div>';
 }
 function cardLink(r){

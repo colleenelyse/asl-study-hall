@@ -183,6 +183,8 @@ var BF_ES = {
   "🆕 New on the shelf": "🆕 Nuevo en el estante",
   "🔎 Bigger text": "🔎 Letra más grande",
   " says: ": " dice: ",
+  "📖 Free sample": "📖 Muestra gratis",
+  "📱 Scan to save this book and read the first pages on your phone": "📱 Escanea para guardar este libro y leer las primeras páginas en tu teléfono",
   "Next in the series: ": "Sigue en la serie: ",
   ". Ask at the desk if the library has it.": ". Pregunta en el mostrador si la biblioteca lo tiene.",
   " is on the shelf here too.": " también está en el estante aquí.",

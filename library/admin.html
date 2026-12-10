@@ -129,6 +129,23 @@ function proof(pw,salt){return crypto.subtle.importKey('raw',enc.encode(pw),'PBK
 function slug(s){return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60);}
 function todayStr(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
 function newArrival(b){ if(!b||!b.added) return false; var d=Date.parse(b.added+'T12:00:00'); return !isNaN(d) && (Date.now()-d)<=((settings().newDays||30)*864e5); }
+// 📖 Free sample: Google Books' preview checker (no key needed), loaded as a script with a callback.
+function drawGb(){
+  var box=document.getElementById('gbBox'); if(!box) return; var gb=EDIT.b.gb;
+  box.innerHTML = gb ? '✅ Has a sample. <a target="_blank" rel="noopener" href="'+('https:'+'/'+'/books.google.com/books?id='+encodeURIComponent(gb)+'&printsec=frontcover')+'">Check that it is the right book</a> · <button type="button" class="b" id="gbOff">Remove it</button>'
+    : 'No sample yet. <button type="button" class="b" id="gbFind">Look for one (uses the ISBN above)</button> <span id="gbMsg"></span>';
+}
+function gbFind(){
+  var isbn=val('e_isbn').replace(/[^0-9Xx]/g,''), msg=document.getElementById('gbMsg');
+  if(!isbn){ msg.textContent='Type the ISBN first (on the back of the book).'; return; }
+  msg.textContent='Looking…';
+  window.gbFound=function(d){ var v=d['ISBN:'+isbn], m=v&&v.preview_url&&/id=([\w-]+)/.exec(v.preview_url);
+    if(v&&v.embeddable&&(v.preview==='partial'||v.preview==='full')&&m){ EDIT.b.gb=m[1]; drawGb(); }
+    else msg.textContent='Google has no free sample for that ISBN. Another edition might.'; };
+  var sc=document.createElement('script'); sc.src='https:'+'/'+'/books.google.com/books?bibkeys=ISBN:'+isbn+'&jscmd=viewapi&callback=gbFound';
+  sc.onerror=function(){ msg.textContent='Could not reach Google Books.'; }; document.body.appendChild(sc);
+}
+document.addEventListener('click',function(e){ if(!e.target.id) return; if(e.target.id==='gbFind') gbFind(); if(e.target.id==='gbOff'){ EDIT.b.gb=''; drawGb(); } });
 function settings(){ DB.settings=DB.settings||{}; return DB.settings; }
 function setDirty(v){DIRTY=v;document.getElementById('saveBtn').disabled=!v;document.getElementById('saveState').textContent=v?'Not saved yet':'All changes saved';}
 window.addEventListener('beforeunload',function(e){if(DIRTY){e.preventDefault();e.returnValue='';}});
@@ -195,6 +212,7 @@ function openEd(book){
     '<div class="three"><div><label class="f">Call number</label><input type="text" id="e_call" value="'+esc(b.call)+'" placeholder="FIC REY"></div><div><label class="f">Pages (about)</label><input type="number" id="e_p" value="'+(b.p||'')+'"></div><div><label class="f">ISBN (optional)</label><input type="text" id="e_isbn" value="'+esc(b.isbn||'')+'"></div></div>'+
     '<div class="checks"><label><input type="checkbox" id="e_nf"'+(b.nf?' checked':'')+'> Nonfiction</label><label><input type="checkbox" id="e_gn"'+(b.gn?' checked':'')+'> Graphic novel / manga</label><label><input type="checkbox" id="e_es"'+(b.es?' checked':'')+'> In Spanish</label><label><input type="checkbox" id="e_s"'+(b.s?' checked':'')+'> Book 1 of a series</label></div>'+
     '<div class="checks"><label><input type="checkbox" id="e_new"'+(newArrival(b)||isNew?' checked':'')+'> 🆕 New arrival (badge and a small boost for '+(settings().newDays||30)+' days)</label><label><input type="checkbox" id="e_pick"'+(b.pick?' checked':'')+'> ⭐ Staff pick (shown first on the welcome screen, a small boost in matches)</label><label><input type="checkbox" id="e_hide"'+(b.hide?' checked':'')+'> Hide from students</label></div>'+
+    '<div class="pnote"><label class="f">📖 Free sample (Google Books)</label><div id="gbBox"></div></div>'+
     '<div class="pnote"><label class="f">💬 Staff pick note (optional, one sentence students will see)</label><input type="text" id="e_pnote" maxlength="220" placeholder="I read this in one night." value="'+esc(b.pickNote||'')+'"><label class="f">Who says it</label><input type="text" id="e_pby" maxlength="60" placeholder="Ms. Lee, library" value="'+esc(b.pickBy||'')+'"><p class="lead" style="margin:4px 0 0">Shows on the kiosk card and the hallway TV. A note makes the book a staff pick. Use a staff name only, never a student\'s.</p></div>'+
     '<label class="f">For the honest questions</label><div class="checks" style="margin-top:0"><label>Reading level <select id="e_lvl" style="width:auto;margin-left:6px">'+[['easy','Easy'],['mid','Typical teen book'],['hard','Challenging']].map(function(o){return '<option value="'+o[0]+'"'+((b.lvl||'mid')===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></label>'+
       [['teen','🧑‍🤝‍🧑 About teens'],['pics','🖼️ Has pictures'],['buzz','🔥 Everyone\'s talking about it'],['screen','🎬 Movie or show'],['hook','⚡ Hooks you fast']].map(function(o){return '<label><input type="checkbox" id="e_'+o[0]+'"'+(b[o[0]]?' checked':'')+'> '+o[1]+'</label>';}).join('')+'</div>'+
@@ -207,6 +225,7 @@ function openEd(book){
     '<label class="f">Cover</label><div class="coverPick"><div id="e_thumb">'+thumb(b)+'</div><div style="flex:1"><button class="b" id="findCover" type="button">Find a cover</button> <button class="b" id="noCover" type="button">No picture</button>'+
     '<input type="text" id="e_img" value="'+esc(b.img)+'" placeholder="or paste a picture link (https://…)" style="margin-top:8px"><div class="found" id="found"></div></div></div>'+
     '<div class="foot"><button class="b go" id="edDone">Done</button>'+(isNew?'':'<button class="b red" id="edDel">Delete this book</button>')+'<span class="lead" style="margin:auto 0">Then press <b>Save changes</b> at the top.</span></div>';
+  drawGb();
   ed.classList.add('on');
   document.getElementById('edClose').onclick=closeEd;
   document.getElementById('e_es').onchange=function(){document.getElementById('esBox').hidden=!this.checked;};
@@ -222,7 +241,7 @@ function val(id){return document.getElementById(id).value;}
 function saveEd(){
   var b=EDIT.b;
   b.t=val('e_t').trim(); b.a=val('e_a').trim(); b.call=val('e_call').trim().toUpperCase(); b.p=parseInt(val('e_p'),10)||0; b.isbn=val('e_isbn').replace(/[^0-9Xx]/g,'');
-  ['nf','gn','es','s','pick','hide','teen','pics','buzz','screen','hook'].forEach(function(k){b[k]=document.getElementById('e_'+k).checked;}); b.lvl=val('e_lvl'); b.pickNote=val('e_pnote').trim(); b.pickBy=val('e_pby').trim(); if(b.pickNote) b.pick=true; var nw=document.getElementById('e_new').checked; if(nw&&!newArrival(b)) b.added=todayStr(); if(!nw) b.added='';
+  ['nf','gn','es','s','pick','hide','teen','pics','buzz','screen','hook'].forEach(function(k){b[k]=document.getElementById('e_'+k).checked;}); b.gb=EDIT.b.gb||''; b.lvl=val('e_lvl'); b.pickNote=val('e_pnote').trim(); b.pickBy=val('e_pby').trim(); if(b.pickNote) b.pick=true; var nw=document.getElementById('e_new').checked; if(nw&&!newArrival(b)) b.added=todayStr(); if(!nw) b.added='';
   b.sum=val('e_sum').trim(); b.sumEs=document.getElementById('e_sumEs').value.trim(); b.cn=val('e_cn').trim(); b.img=val('e_img').trim();
   if(!b.t||!b.a){alert('Please type the title and the author.');return;}
   if(!b.call){alert('Please type the call number from the spine label.');return;}
@@ -453,7 +472,7 @@ function drawSettings(){
   var st=Object.assign({},BF_DEFAULT_SETTINGS,settings()), sec=Object.assign({},BF_DEFAULT_SETTINGS.sections,st.sections||{});
   var base=/^https?:/.test(location.protocol)?location.origin+location.pathname.replace(/[^\/]*$/,''):'https:'+'/'+'/asl.cool/library/';
   var SECN={FIC:'Fiction (FIC)',GN:'Graphic novels (GN)',B:'Biographies (B)',SPA:'Spanish (SPA)',NUM:'Nonfiction (numbers)'};
-  main.innerHTML='<div class="card"><h2>Guides to print</h2><p><a href="shelfcards" target="_blank">🏷️ Shelf cards (8 to a page)</a> · <a href="howto.html" target="_blank">📄 Librarian how-to (one page)</a> · <a href="setup.html" target="_blank">🖥️ Setting up a kiosk</a> · <a href="poster.html" target="_blank">🪧 Hallway poster with a QR code</a></p></div>'+
+  main.innerHTML='<div class="card"><h2>Guides to print</h2><p><a href="checklist" target="_blank">✅ Launch-day checklist</a> · <a href="shelfcards" target="_blank">🏷️ Shelf cards (8 to a page)</a> · <a href="howto.html" target="_blank">📄 Librarian how-to (one page)</a> · <a href="setup.html" target="_blank">🖥️ Setting up a kiosk</a> · <a href="poster.html" target="_blank">🪧 Hallway poster with a QR code</a></p></div>'+
     '<div class="card"><h2>📺 Hallway or library TV</h2><p class="lead">Shows books that are on the shelf right now: staff picks, what students loved, what everyone\'s talking about, plus a QR code. Open the link on the TV\'s computer and press F11 for full screen. Nothing to tap.</p>'+
       (settings().campuses||BF_DEFAULT_SETTINGS.campuses).map(function(c){var u=(/^https?:/.test(location.protocol)?location.origin+location.pathname.replace(/[^\/]*$/,''):'https:'+'/'+'/asl.cool/library/')+'tv?campus='+c.toLowerCase();return '<p><b>'+esc(c)+' Campus:</b> <a href="'+esc(u)+'" target="_blank">'+esc(u)+'</a></p>';}).join('')+'</div><div class="card"><h2>Kiosk links</h2><p class="lead">Open the right link on each kiosk. It skips "Which building?" and looks on that building\'s shelves first.</p>'+
     (st.campuses||['North','South']).map(function(c){var u=base+'?campus='+c.toLowerCase();return '<p><b>'+esc(c)+' Campus:</b> <a href="'+esc(u)+'" target="_blank">'+esc(u)+'</a></p>';}).join('')+'</div>'+

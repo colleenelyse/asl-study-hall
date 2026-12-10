@@ -27,6 +27,7 @@ small{color:#7a6d62}
 .map{position:relative;border-radius:12px;overflow:hidden;border:2px solid #e4d8c6;margin:12px 0;background:#fff}
 .map img{display:block;width:100%}
 .map .dot{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:#e0452b;border:3px solid #fff;box-shadow:0 0 0 3px rgba(224,69,43,.35)}
+.sample{display:block;text-align:center;background:#2f6f62;color:#fff;text-decoration:none;font-weight:800;font-size:19px;padding:14px;border-radius:14px;margin:14px 0 0}
 </style>
 </head>
 <body>
@@ -45,6 +46,7 @@ function show(b){
          :'<div class="box">📍 On the shelf at <b>'+esc(at)+' Campus</b>. Find the call number on the spine, then check it out at the desk.</div>')+
     (b&&b.sum?'<div class="box sum">'+esc(b.es&&b.sumEs?b.sumEs:b.sum)+'</div>':'')+
     (b&&b.cn?'<p><small>⚠️ Heads-up: '+esc(b.cn)+'</small></p>':'')+
+    (b&&b.gb?'<a class="sample" target="_blank" rel="noopener" href="'+('https:'+'/'+'/books.google.com/books?id='+encodeURIComponent(b.gb)+'&printsec=frontcover')+'">📖 Read the first pages</a><p style="text-align:center;margin:4px 0 0"><small>A free sample from Google Books. Try a few pages before you go to the shelf.</small></p>':'')+
     '<div id="mapHere"></div><div id="nextHere"></div>'+
     (b?'<div class="box vote"><b>Read it? Tell other students.</b><div class="row"><button data-v="1">👍 Loved it</button><button data-v="-1">👎 Not for me</button></div><p id="vmsg" style="margin:8px 0 0"><small>No names. Just a count.</small></p></div>':'')+
     '<p><small>Books move around. If it isn\'t on the shelf, ask at the library desk.</small></p>';
