@@ -3,7 +3,7 @@
   var app = document.getElementById('app');
   var KEY = 'aslcool-anatomy-v1';
   var store = { best: {}, bank: {} };
-  try { var sv = JSON.parse(localStorage.getItem(KEY)); if (sv) { store.best = sv.best || {}; store.bank = sv.bank || {}; store.warm = sv.warm || null; } } catch (e) {}
+  try { var sv = JSON.parse(localStorage.getItem(KEY)); if (sv) { store.best = sv.best || {}; store.bank = sv.bank || {}; store.warm = sv.warm || null; store.answered = sv.answered || 0; } } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
   function best(k) { return store.best[k]; }
 
@@ -400,7 +400,9 @@
   }
   function finishItem(scored) {
     R.done = true;
+    store.answered = (store.answered || 0) + 1;
     if (scored) { R.score++; bankDel(R.item.id); } else bankAdd(R.item.id);
+    save();
     R.results.push({ item: R.item, ok: scored });
     var last = R.i === R.list.length - 1;
     document.getElementById('nx').innerHTML = '<button class="btn primary" id="nextb">' + (last ? 'See my score' : 'Next →') + '</button>';
@@ -986,7 +988,7 @@
     });
     var nBank = Object.keys(store.bank).length;
     var h = '<div class="card"><h2>📊 My progress</h2><p class="lead">Your best first-try score on each activity. Green is 80% or more. Saved on this device only.</p>' +
-      '<div class="quick"><button class="qk" id="weak">💪 Practice my weak spots</button>' + (nBank ? '<a class="qk" href="#review">🔁 Review ' + nBank + ' mistakes</a>' : '') + '<a class="qk" href="#test">📝 Practice test' + (best('test') !== undefined ? ' (best ' + best('test') + '%)' : '') + '</a></div>' +
+      '<div class="quick"><button class="qk" id="weak">💪 Practice my weak spots</button>' + (nBank ? '<a class="qk" href="#review">🔁 Review ' + nBank + (nBank === 1 ? ' mistake' : ' mistakes') + '</a>' : '') + '<a class="qk" href="#test">📝 Practice test' + (best('test') !== undefined ? ' (best ' + best('test') + '%)' : '') + '</a><button class="qk" id="share">📋 Send my progress</button></div><div id="sharebox"></div>' +
       nextCard() + '<table class="prog">' + rows + '</table></div>';
     page(['#', 'Home'], h);
     document.getElementById('weak').onclick = function () {
@@ -997,6 +999,39 @@
       startRun(list, null, 'My weak spots', ['#progress', 'My progress']);
       R.again = progressPage;
     };
+    document.getElementById('share').onclick = function () {
+      var txt = progressText();
+      var box = document.getElementById('sharebox');
+      box.innerHTML = '<div class="sharebox"><p class="small" id="shmsg">Copy this and paste it into a Canvas message or an email to your teacher. It has no name in it.</p><textarea id="shtxt" readonly rows="12"></textarea><div class="actions"><button class="btn primary" id="shcopy">Copy</button></div></div>';
+      var ta = document.getElementById('shtxt'); ta.value = txt;
+      function copied() { document.getElementById('shmsg').innerHTML = '✅ Copied! Now paste it into a Canvas message or an email to your teacher.'; }
+      document.getElementById('shcopy').onclick = function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(copied, function () { ta.select(); try { document.execCommand('copy'); copied(); } catch (e) {} });
+        else { ta.select(); try { document.execCommand('copy'); copied(); } catch (e) {} }
+      };
+      document.getElementById('shcopy').click();
+      box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    };
+  }
+  function progressText() {
+    var d = new Date(), L = [];
+    L.push('Muscle Study progress (asl.cool/anatomy), ' + d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) + ' ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }));
+    L.push('');
+    L.push('Practice test best: ' + (best('test') === undefined ? 'not tried' : best('test') + '%'));
+    L.push('Test conditions best: ' + (best('exam') === undefined ? 'not tried' : best('exam') + '%'));
+    var st = warmStreak(); L.push('Daily warm-up: ' + (store.warm ? (st ? st + '-day streak, ' : 'no streak right now, ') + store.warm.days + ' day' + (store.warm.days === 1 ? '' : 's') + ' in all' : 'not tried'));
+    L.push('Questions answered: ' + (store.answered || 0));
+    L.push('Saved mistakes to review: ' + Object.keys(store.bank).length);
+    var strong = [], work = [], none = 0;
+    SECTIONS.forEach(function (sc) { sc.acts.forEach(function (a) { var b = best(sc.id + ':' + a.id); var nm = sc.name + ' > ' + a.name; if (b === undefined) none++; else if (b >= 80) strong.push(nm + ' ' + b + '%'); else work.push({ t: nm + ' ' + b + '%', b: b }); }); });
+    AN.regions.forEach(function (r) { var b = best('reg:' + r[0]); var nm = 'Body region > ' + r[1]; if (b === undefined) none++; else if (b >= 80) strong.push(nm + ' ' + b + '%'); else work.push({ t: nm + ' ' + b + '%', b: b }); });
+    work.sort(function (x, y) { return x.b - y.b; });
+    L.push('');
+    L.push('Needs work (under 80%):' + (work.length ? '' : ' none'));
+    work.forEach(function (w) { L.push('  - ' + w.t); });
+    L.push('Strong (80% or more): ' + (strong.length ? strong.length + (strong.length === 1 ? ' activity' : ' activities') : 'none yet'));
+    L.push('Not tried yet: ' + none + (none === 1 ? ' activity' : ' activities'));
+    return L.join('\n');
   }
 
   var bankCleaned = false;
