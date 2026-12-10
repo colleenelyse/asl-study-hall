@@ -39,17 +39,26 @@
       var d = deck(), left = d.filter(function (x) { return !st.known[x[0]]; });
       queue = C.shuffle(left.length ? left : d);
     }
+    function head() {
+      return '<div class="card"><a class="back" href="#/unit/4">← Unit 4</a><h2 style="margin:6px 0 2px">🃏 Polyatomic Ion Flashcards</h2>' +
+        '<p class="lead" style="margin:0">Groups of atoms that stay together as one ion. Learn the formula, the charge and the name.</p>' +
+        '<div class="ion-top"><div class="chips" data-g="deck">' + [['p', 'Chem Prep (6)'], ['a', '⚡ Accel (all ' + IONS.length + ')']].map(function (m) { return '<button class="chipbtn' + (st.deck === m[0] ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>' +
+        '<div class="chips" data-g="dir">' + [['f', 'Formula → name'], ['n', 'Name → formula'], ['b', '🧩 Word builder']].map(function (m) { return '<button class="chipbtn' + (st.dir === m[0] ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div></div>';
+    }
+    function chipsWire() {
+      stage.querySelectorAll('.chips[data-g] .chipbtn').forEach(function (b) {
+        b.onclick = function () { st[b.parentNode.dataset.g] = b.dataset.v; save(); if (b.parentNode.dataset.g === 'deck') fresh(); draw(); };
+      });
+    }
     function draw() {
+      if (st.dir === 'b') { C.ionBuilder(stage, css + head(), deck(), chipsWire); return; }
       var d = deck(), nk = d.filter(function (x) { return st.known[x[0]]; }).length;
       if (!queue.length) fresh();
       cur = queue[0]; flipped = false;
       var allDone = nk === d.length;
       var front = st.dir === 'f' ? '<div class="ion-big">' + form(cur) + '</div>' : '<div class="ion-big nm">' + cur[2] + '</div>';
       var back = st.dir === 'f' ? '<div class="ion-big nm">' + cur[2] + '</div><div class="ion-big" style="font-size:30px;margin-top:6px">' + form(cur) + '</div>' : '<div class="ion-big">' + form(cur) + '</div><div class="ion-big nm" style="font-size:22px;margin-top:6px">' + cur[2] + '</div>';
-      stage.innerHTML = css + '<div class="card"><a class="back" href="#/unit/4">← Unit 4</a><h2 style="margin:6px 0 2px">🃏 Polyatomic Ion Flashcards</h2>' +
-        '<p class="lead" style="margin:0">Groups of atoms that stay together as one ion. Learn the formula, the charge and the name.</p>' +
-        '<div class="ion-top"><div class="chips" data-g="deck">' + [['p', 'Chem Prep (6)'], ['a', '⚡ Accel (all ' + IONS.length + ')']].map(function (m) { return '<button class="chipbtn' + (st.deck === m[0] ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>' +
-        '<div class="chips" data-g="dir">' + [['f', 'Formula → name'], ['n', 'Name → formula']].map(function (m) { return '<button class="chipbtn' + (st.dir === m[0] ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div></div>' +
+      stage.innerHTML = css + head() +
         (allDone ? '<p style="text-align:center;font-size:18px;color:var(--green);font-weight:800;margin:0 0 8px">🎉 You know all ' + d.length + '! Keep going to review, or start over.</p>' : '') +
         '<div class="ion-scene"><div class="ion-card" tabindex="0" role="button" aria-label="Flashcard. Tap to flip."><div class="ion-face">' + front + '<div class="ion-tap">Say it, then tap to flip</div></div>' +
         '<div class="ion-face back">' + back + '<div class="ion-tip">' + cur[4] + '</div></div></div></div>' +
@@ -64,9 +73,7 @@
       stage.querySelector('.ion-yes').onclick = function () { st.known[cur[0]] = 1; save(); queue.shift(); draw(); };
       stage.querySelector('.ion-no').onclick = function () { delete st.known[cur[0]]; save(); queue.shift(); queue.splice(Math.min(3, queue.length), 0, cur); draw(); };
       stage.querySelector('[data-reset]').onclick = function (e) { e.preventDefault(); deck().forEach(function (x) { delete st.known[x[0]]; }); save(); fresh(); draw(); };
-      stage.querySelectorAll('.chips[data-g] .chipbtn').forEach(function (b) {
-        b.onclick = function () { st[b.parentNode.dataset.g] = b.dataset.v; save(); if (b.parentNode.dataset.g === 'deck') fresh(); draw(); };
-      });
+      chipsWire();
     }
     fresh(); draw();
   };
