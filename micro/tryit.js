@@ -321,7 +321,9 @@
   /* ================= the panel ================= */
   MI.tryit = {
     has: function (id) { return !!CONF[id]; },
-    mount: function (el, id) {
+    canPredict: function (id) { return !!(CONF[id] && CONF[id].ev) && id !== 'elasticity-extremes'; },
+    mount: function (el, id, mode) {
+      mode = mode || {};
       var cf = CONF[id], o = cf.o || {}, v0 = JSON.parse(JSON.stringify(cf.v)), v = JSON.parse(JSON.stringify(v0));
       if (id === 'monop-comp-lr') { v0.A = v.A = lrA(v, o); }
       var ctl = cf.ctl;
@@ -387,13 +389,14 @@
             row.insertAdjacentHTML('beforeend', '<div class="small">' + (ok ? '✅ ' : '❌ ') + esc(q.k) + ': ' + esc(q.a) + ' → ' + esc(q.z) + '</div>');
           });
           v = pick.v2; sync(); draw();
-          pd.querySelector('.pres').innerHTML = '<div class="msg ' + (right === pick.qs.length ? 'good' : 'info') + '">' + right + ' of ' + pick.qs.length + ' right. The graph above now shows this what-if; read why in the blue box.</div><div class="actions"><button class="btn primary" data-again="1">🎯 Another one</button></div>';
+          pd.querySelector('.pres').innerHTML = '<div class="msg ' + (right === pick.qs.length ? 'good' : 'info') + '">' + right + ' of ' + pick.qs.length + ' right. The graph above now shows this what-if; read why in the blue box.</div><div class="actions"><button class="btn' + (mode.next ? '' : ' primary') + '" data-again="1">🎯 Another one on this graph</button>' + (mode.next ? '<a class="btn primary" href="' + mode.next + '">🎲 Next graph</a>' : '') + '</div>';
           pd.querySelector('[data-again]').onclick = predict;
           var sv = MI.tryit.score = MI.tryit.score || { r: 0, n: 0 }; sv.r += right; sv.n += pick.qs.length;
         };
         pd.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       }
       var pb = el.querySelector('[data-pred]'); if (pb) pb.onclick = predict;
+      if (mode.predict && pb) { predict(); el.scrollIntoView({ block: 'start' }); }
       sync(); draw();
     }
   };

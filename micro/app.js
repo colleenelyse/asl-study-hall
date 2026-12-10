@@ -151,7 +151,7 @@
         (misses.length ? '<div class="card missed"><h3 class="ch">What you missed</h3>' + misses.map(function (l) {
           var r = l.it.ch.filter(function (x) { return x.ok; })[0];
           if (l.it.sc) return '<div class="mrow"><div class="mq">' + l.it.q + '</div><div class="mw">You tapped: ' + l.picked.t + '. ' + l.picked.why + '</div><div class="ma">✅ ' + r.t + '</div><div class="mw">' + r.why + ' ' + sayBtn(r.why) + '</div></div>';
-          return '<div class="mrow"><div class="mq">' + l.it.q + '</div>' + (l.it.g ? '<div class="gwrap small-g">' + MI.g(l.it.g) + '</div>' : '') + '<div class="mw">You picked: ' + l.picked.t + '. ' + l.picked.why + '</div><div class="ma">✅ ' + r.t + '</div><div class="mw">' + r.why + ' ' + sayBtn(r.why) + '</div></div>';
+          return '<div class="mrow"><div class="mq">' + l.it.q + '</div>' + (l.it.g ? '<div class="gwrap small-g">' + MI.g(l.it.g) + '</div>' + '<a class="small glink" href="#graph/' + l.it.g + '">🎛️ Play with this graph</a>' : '') + '<div class="mw">You picked: ' + l.picked.t + '. ' + l.picked.why + '</div><div class="ma">✅ ' + r.t + '</div><div class="mw">' + r.why + ' ' + sayBtn(r.why) + '</div></div>';
         }).join('') + '</div>' : ''));
       if (score >= 90) confetti();
       if (o.onFinish) o.onFinish(score, timeUp);
@@ -221,7 +221,7 @@
         : '<a class="review" href="#daily" style="background:linear-gradient(135deg,#1f8a5b,#2f8fd6)"><span class="big">📅</span><span><small>' + (streak() ? '🔥 ' + streak() + '-day streak' : 'Start a streak') + '</small><b>Daily 10</b>10 quick questions aimed at your weak spots and saved mistakes.</span></a>') +
       '<div class="sem">Final exam review</div>' +
       '<div class="card"><div class="actions" style="margin-top:0">' +
-      '<a class="btn primary" href="#final">🎓 Practice final</a><a class="btn primary" href="#mock">🏁 Mock AP exam</a>' + MI.drillOrder.map(function (id) { var d = MI.drill[id]; return '<a class="btn" href="#drill/' + id + '">' + d.icon + ' ' + d.name + (store.best['d-' + id] != null ? ' · ' + store.best['d-' + id] + '%' : '') + '</a>'; }).join('') + '<a class="btn" href="#frq">✍️ Free-response practice</a><a class="btn" href="#graphs">📊 The must-know graphs</a><a class="btn" href="#sheet">📄 Cheat sheet</a><a class="btn" href="#guide">📘 Study guides</a>' + (podEps().length ? '<a class="btn" href="#pod">🎧 Podcast</a>' : '') + '' +
+      '<a class="btn primary" href="#final">🎓 Practice final</a><a class="btn primary" href="#mock">🏁 Mock AP exam</a>' + MI.drillOrder.map(function (id) { var d = MI.drill[id]; return '<a class="btn" href="#drill/' + id + '">' + d.icon + ' ' + d.name + (store.best['d-' + id] != null ? ' · ' + store.best['d-' + id] + '%' : '') + '</a>'; }).join('') + '<a class="btn" href="#frq">✍️ Free-response practice</a><a class="btn" href="#graphs">📊 The must-know graphs</a><a class="btn" href="#gchal/0/' + Date.now() + '">🎲 Graph challenge</a><a class="btn" href="#sheet">📄 Cheat sheet</a><a class="btn" href="#guide">📘 Study guides</a>' + (podEps().length ? '<a class="btn" href="#pod">🎧 Podcast</a>' : '') + '' +
       '<a class="btn" href="#cards/all">🃏 All flashcards</a><a class="btn" href="#review">🔁 Review my mistakes' + (bank ? ' (' + bank + ')' : '') + '</a><a class="btn" href="#progress">📊 My progress</a></div></div>' +
       '<div class="sem">Units</div><div class="utiles">' + tiles + '</div>' +
       '<div class="sem">Hands-on labs</div><div class="card"><div class="quick">' + MI.labOrder.map(function (id) { var l = MI.labs[id]; return '<a class="qk" href="#lab/' + id + '">' + l.icon + ' ' + l.name + '</a>'; }).join('') + '</div></div>');
@@ -249,7 +249,7 @@
     var m = UNITS[u], d = U(u);
     if (!ready(u)) { page(['#', 'Home'], '<div class="card"><h2>' + m.emoji + ' Unit ' + u + ': ' + m.name + '</h2><p class="lead">This unit is still being written. Check back soon!</p></div>'); return; }
     var notes = d.notes.map(function (n, i) {
-      var body = '<ul>' + n.b.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' + (n.g ? '<div class="gwrap small-g">' + MI.g(n.g) + '</div>' : '');
+      var body = '<ul>' + n.b.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' + (n.g ? '<div class="gwrap small-g">' + MI.g(n.g) + '</div>' + '<a class="small glink" href="#graph/' + n.g + '">🎛️ Play with this graph</a>' : '');
       return '<details class="nsec"' + (i === 0 ? ' open' : '') + '><summary>' + esc(n.h) + '</summary><div class="nbody">' + sayBtn(n.h + '. ' + n.b.join('. '), 'Read it to me') + body + '</div></details>';
     }).join('');
     var traps = (d.traps || []).map(function (t) { return '<div class="trap"><b>⚠️ ' + t[0] + '</b><br>' + t[1] + ' ' + sayBtn(t[0] + '. ' + t[1]) + '</div>'; }).join('');
@@ -270,7 +270,7 @@
       MI.drillOrder.filter(function (id) { return MI.drill[id].count(u); }).map(function (id) { var dd = MI.drill[id]; return act('#drill/' + id + '/' + u, dd.icon, dd.name, dd.blurb, store.best['d-' + id + u]); }).join('') +
       '<div class="small" style="margin-top:10px">Practice one topic:</div><div class="chips">' + topics(u).map(function (t) { return '<a class="chipbtn" href="#quiz/' + u + '/t/' + t + '" title="' + esc(topicName(u, t)) + '">' + t + '</a>'; }).join('') + '</div></div>' +
       (labs.length ? '<div class="card"><h3 class="ch">🧪 Labs</h3>' + labs.map(function (id) { var l = MI.labs[id]; return act('#lab/' + id, l.icon, l.name, l.blurb); }).join('') + '</div>' : '') +
-      (gr.length ? '<div class="card"><h3 class="ch">📊 Graphs to know</h3><div class="chips">' + gr.map(function (g) { return '<a class="chipbtn" href="#graph/' + g + '">' + MI.graphNames[g] + '</a>'; }).join('') + '</div></div>' : '') +
+      (gr.length ? '<div class="card"><h3 class="ch">📊 Graphs to know</h3><p class="small">Each graph has 🎛️ Try it: change the facts and watch it move.</p>' + (gr.some(MI.tryit.canPredict) ? act('#gchal/' + u + '/' + Date.now(), '🎲', 'Graph challenge', 'A random Unit ' + u + ' graph: predict what happens, then watch') : '') + '<div class="chips">' + gr.map(function (g) { return '<a class="chipbtn" href="#graph/' + g + '">' + MI.graphNames[g] + '</a>'; }).join('') + '</div></div>' : '') +
       '</div></div>');
     podMount(podEps(u));
   }
@@ -470,7 +470,7 @@
         body += '<div class="frqpart"><b>' + cur.q + '</b> ' + sayBtn(cur.q) + '<p class="small">Answer on paper first. Then:</p><div class="actions"><button class="btn primary" id="show">Show the model answer</button></div><div id="ans"></div></div>';
       } else {
         var s = got.filter(Boolean).length; store.frq[u + ':' + i] = [s, f.parts.length]; save();
-        body += (f.g ? '<h3>The graph</h3><div class="gwrap">' + MI.g(f.g) + '</div>' : '') + '<div class="msg ' + (s === f.parts.length ? 'good' : 'info') + '">You earned ' + s + ' of ' + f.parts.length + ' points. ' + (s === f.parts.length ? '🌟 Full marks!' : 'Look at the parts marked “Not yet,” then try another question.') + '</div>' +
+        body += (f.g ? '<h3>The graph</h3><div class="gwrap">' + MI.g(f.g) + '</div>' + '<a class="small glink" href="#graph/' + f.g + '">🎛️ Play with this graph</a>' : '') + '<div class="msg ' + (s === f.parts.length ? 'good' : 'info') + '">You earned ' + s + ' of ' + f.parts.length + ' points. ' + (s === f.parts.length ? '🌟 Full marks!' : 'Look at the parts marked “Not yet,” then try another question.') + '</div>' +
           '<div class="actions"><a class="btn primary" href="#frq">More free-response</a><a class="btn" href="#u/' + u + '">Unit ' + u + '</a></div>';
       }
       page(['#frq', 'Free-response'], body + '</div>');
@@ -493,13 +493,20 @@
       var gs = Object.keys(MI.graphUnit).filter(function (g) { return MI.graphUnit[g] === u; });
       out += '<div class="sem">' + UNITS[u].emoji + ' Unit ' + u + ': ' + UNITS[u].name + '</div><div class="gal">' + gs.map(function (g) { return '<a href="#graph/' + g + '">' + MI.g(g) + MI.graphNames[g] + '</a>'; }).join('') + '</div>';
     });
-    page(['#', 'Home'], '<div class="card"><h2>📊 The must-know graphs</h2><p class="lead">AP free-response questions almost always ask you to draw one of these. Tap one for the “how to draw it” tips. ' + sayBtn('AP free-response questions almost always ask you to draw one of these. Tap one for the how to draw it tips.') + '</p></div>' + out);
+    page(['#', 'Home'], '<div class="card"><h2>📊 The must-know graphs</h2><p class="lead">AP free-response questions almost always ask you to draw one of these. Tap one for the “how to draw it” tips, then change the facts with 🎛️ Try it and test yourself with 🎯 Predict first. ' + sayBtn('AP free-response questions almost always ask you to draw one of these. Tap one for the how to draw it tips, then change the facts with Try it, and test yourself with Predict first.') + '</p><div class="actions"><a class="btn primary" href="#gchal/0/' + Date.now() + '">🎲 Graph challenge: a random graph, predict what happens</a></div></div>' + out);
   }
-  function graphPage(id) {
+  function graphChallenge(u) {
+    var pool = Object.keys(MI.graphUnit).filter(function (g) { return (!u || MI.graphUnit[g] === u) && MI.tryit.canPredict(g); });
+    var last = sessionStorage.getItem('micro-gchal'), pick = pool.filter(function (g) { return g !== last; });
+    var id = (pick.length ? pick : pool)[Math.floor(Math.random() * (pick.length || pool.length))];
+    sessionStorage.setItem('micro-gchal', id);
+    graphPage(id, { predict: true, next: '#gchal/' + u + '/' + Date.now() });
+  }
+  function graphPage(id, mode) {
     var tips = MI.graphTips[id] || [], u = MI.graphUnit[id];
     page(['#graphs', 'All graphs'], '<div class="card"><h2>' + esc(MI.graphNames[id] || id) + '</h2><div class="small">Unit ' + u + '</div><div class="gwrap wide">' + MI.g(id) + '</div>' + (MI.tryit && MI.tryit.has(id) ? '<div id="tryit"></div>' : '') + '<h3>How to draw it</h3><ul>' + tips.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>' + sayBtn((MI.graphNames[id] || '') + '. ' + tips.join(' '), 'Read it to me') +
       '<p class="small">Practice: cover the screen, draw it on paper with every label, then compare.</p><div class="actions"><a class="btn" href="#u/' + u + '">Unit ' + u + '</a></div></div>');
-    var te = document.getElementById('tryit'); if (te) MI.tryit.mount(te, id);
+    var te = document.getElementById('tryit'); if (te) MI.tryit.mount(te, id, mode);
   }
 
   function guidePage(u) {
@@ -601,6 +608,7 @@
       if (p[0] === 'frq') return p.length >= 3 ? frqPage(+p[1], +p[2]) : frqList(p[1] ? +p[1] : 0);
       if (p[0] === 'graphs') return graphsPage();
       if (p[0] === 'graph') return graphPage(p[1]);
+      if (p[0] === 'gchal') return graphChallenge(+p[1] || 0);
       if (p[0] === 'sheet') return sheetPage();
       if (p[0] === 'guide') return p[1] ? guidePage(+p[1]) : guidesPage();
       if (p[0] === 'progress') return progressPage();
