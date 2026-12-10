@@ -15,7 +15,7 @@
   var BCOL = { R: '#ef4444', B: '#3b82f6' };
   /* kind: el, cmp, homo, het. parts: [shape, count]; lay: gas (spread), solid (grid), liquid (loose), split (het: each part in its own area), ionic (Na/Cl grid) */
   var REAL = [
-    { n: 'a gold ring', eye: 'gold', parts: [['Au', 20]], lay: 'solid', k: 'el' },
+    { n: 'a pure (24-karat) gold ring', eye: 'gold', parts: [['Au', 20]], lay: 'solid', k: 'el' },
     { n: 'helium in a balloon', eye: 'balloon', parts: [['He', 12]], lay: 'gas', k: 'el' },
     { n: 'oxygen gas in a tank', eye: 'jar', parts: [['O2', 10]], lay: 'gas', k: 'el' },
     { n: 'pure water', eye: 'water', parts: [['H2O', 14]], lay: 'liquid', k: 'cmp' },

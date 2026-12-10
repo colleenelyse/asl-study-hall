@@ -23,9 +23,9 @@
   };
   var REAL = {
     synth: [{ p: ['Na', 'Cl'], b: [[0], [1]], a: [[0, 1]], eq: '2Na + Cl₂ → 2NaCl' }, { p: ['Fe', 'S'], b: [[0], [1]], a: [[0, 1]], eq: 'Fe + S → FeS' }],
-    decomp: [{ p: ['H₂', 'O'], b: [[0, 1]], a: [[0], [1]], eq: '2H₂O → 2H₂ + O₂' }, { p: ['CaO', 'CO₂'], b: [[0, 1]], a: [[0], [1]], eq: 'CaCO₃ → CaO + CO₂' }],
+    decomp: [{ p: ['H₂O', 'CO₂'], b: [[0, 1]], a: [[0], [1]], eq: 'H₂CO₃ → H₂O + CO₂' }, { p: ['CaO', 'CO₂'], b: [[0, 1]], a: [[0], [1]], eq: 'CaCO₃ → CaO + CO₂' }],
     single: [{ p: ['Zn', 'Cu', 'SO₄'], b: [[0], [1, 2]], a: [[0, 2], [1]], eq: 'Zn + CuSO₄ → ZnSO₄ + Cu' }, { p: ['Mg', 'H', 'Cl'], b: [[0], [1, 2]], a: [[0, 2], [1]], eq: 'Mg + 2HCl → MgCl₂ + H₂' }],
-    double: [{ p: ['Ag', 'NO₃', 'Na', 'Cl'], b: [[0, 1], [2, 3]], a: [[0, 3], [2, 1]], eq: 'AgNO₃ + NaCl → AgCl + NaNO₃' }, { p: ['Ba', 'Cl₂', 'Na₂', 'SO₄'], b: [[0, 1], [2, 3]], a: [[0, 3], [2, 1]], eq: 'BaCl₂ + Na₂SO₄ → BaSO₄ + 2NaCl' }],
+    double: [{ p: ['Ag', 'NO₃', 'Na', 'Cl'], b: [[0, 1], [2, 3]], a: [[0, 3], [2, 1]], eq: 'AgNO₃ + NaCl → AgCl + NaNO₃' }, { p: ['Na', 'OH', 'H', 'Cl'], b: [[0, 1], [2, 3]], a: [[0, 3], [2, 1]], eq: 'NaOH + HCl → NaCl + H₂O' }],
     comb: [{ p: ['CH₄', 'O₂', 'CO₂', 'H₂O'], b: [[0], [1]], a: [[2], [3]], eq: 'CH₄ + 2O₂ → CO₂ + 2H₂O', burn: 1 }, { p: ['C₃H₈', 'O₂', 'CO₂', 'H₂O'], b: [[0], [1]], a: [[2], [3]], eq: 'C₃H₈ + 5O₂ → 3CO₂ + 4H₂O', burn: 1 }]
   };
   var mode = 'fam', P = null, streak = 0, raf = 0;

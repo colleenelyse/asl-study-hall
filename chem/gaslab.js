@@ -105,7 +105,7 @@
         stage.querySelector('#rT').textContent = T + ' K'; stage.querySelector('#rN').textContent = N;
         if (changed) {
           why = changed === 'V' ? (V < 2 ? 'Less room → particles hit the walls more often → <b>higher pressure</b>.' : 'More room → particles hit the walls less often → <b>lower pressure</b>.') :
-            changed === 'T' ? (mode === 'charles' ? (T > 300 ? 'Hotter → faster particles push the piston up → <b>bigger volume</b>, same pressure.' : 'Colder → slower particles → the piston sinks → <b>smaller volume</b>.') : (T > 300 ? 'Hotter → faster particles hit harder and more often → <b>higher pressure</b>.' : 'Colder → slower particles hit softer and less often → <b>lower pressure</b>.')) :
+            changed === 'T' && T === 300 ? 'Back to the starting temperature (300 K) → everything is back where it started.' : changed === 'T' ? (mode === 'charles' ? (T > 300 ? 'Hotter → faster particles push the piston up → <b>bigger volume</b>, same pressure.' : 'Colder → slower particles → the piston sinks → <b>smaller volume</b>.') : (T > 300 ? 'Hotter → faster particles hit harder and more often → <b>higher pressure</b>.' : 'Colder → slower particles hit softer and less often → <b>lower pressure</b>.')) :
             (N > 20 ? 'More particles → more wall hits → <b>higher pressure</b>.' : 'Fewer particles → fewer wall hits → <b>lower pressure</b>.');
         }
         stage.querySelector('#gWhy').innerHTML = why || 'Watch the yellow flashes: every one is a particle hitting the wall. More hits (and harder hits) = more pressure.';

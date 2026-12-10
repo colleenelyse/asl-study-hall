@@ -122,7 +122,7 @@
         };
       }
       function step3() {
-        var Q = B.querySelector('#pxQ'), it = P.two.b.charAt(0) === 'o' ? P.two : P.one.b.charAt(0) === 'o' ? P.one : null;
+        var Q = B.querySelector('#pxQ'), drops = function (x) { return x.b.charAt(0) === 'o' && preFor(x.n2, x.b) !== PRE[x.n2]; }, it = drops(P.two) ? P.two : drops(P.one) ? P.one : null;
         var qs = [], one = P.two.n1 === 1 ? P.two : P.one.n1 === 1 ? P.one : null, mono2 = P.two.n2 === 1 ? P.two : P.one.n2 === 1 ? P.one : null;
         if (one) qs.push({ q: 'In “' + full(one, one.n1, one.n2) + '”, why is there no prefix on “' + one.a + '”?', a: 'Never mono on the first word: no prefix means one', w: ['It’s a typo', 'The first word never has a prefix'] });
         if (it) qs.push({ q: 'Why “' + preFor(it.n2, it.b) + it.b + '” and not “' + PRE[it.n2] + it.b + '”?', a: 'A prefix ending in a or o drops that letter before a word starting with o', w: ['It’s a different number', 'Both spellings are fine'] });
