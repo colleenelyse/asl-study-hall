@@ -517,7 +517,7 @@
         setTimeout(function () { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 30);
       } else if (s.type === 'custom') {
         var done1 = false;
-        s.render(cur.querySelector('.custom'), function () { if (!done1) { done1 = true; record(true, '✓'); } }, function () { if (!done1) { done1 = true; record(false, '✗'); } });
+        s.render(cur.querySelector('.custom'), function (g) { if (!done1) { done1 = true; record(true, g || '✓'); } }, function (m, g) { if (!done1) { done1 = true; record(false, g || '✗'); } });
       } else {
         cur.querySelectorAll('.choice').forEach(function (b) { b.onclick = function () { var x = s.opts[+b.dataset.i]; record(x.ok, x.h); }; });
       }

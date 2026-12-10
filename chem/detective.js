@@ -419,8 +419,8 @@
           var pick = function () {
             if (done || L.classList.contains('cleared') || L.classList.contains('nope')) return;
             lockStamp();
-            if (+L.dataset.ln === c.at) { done = true; L.classList.add('found'); ok(); }
-            else { L.classList.add('nope'); bad(+L.dataset.ln > c.at ? 'That line follows correctly from the one before it. The mistake starts <b>earlier</b>.' : 'That line is fine. Look <b>later</b> in the work.'); }
+            if (+L.dataset.ln === c.at) { done = true; L.classList.add('found'); ok('Line ' + CIRC[c.at]); }
+            else { L.classList.add('nope'); bad(+L.dataset.ln > c.at ? 'That line follows correctly from the one before it. The mistake starts <b>earlier</b>.' : 'That line is fine. Look <b>later</b> in the work.', 'Line ' + CIRC[+L.dataset.ln]); }
           };
           L.onclick = pick;
           L.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } };
