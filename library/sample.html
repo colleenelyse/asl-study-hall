@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Book Finder · First pages</title>
+<style>
+/* The Google Books preview for one book (sample?id=<Google Books volume id>). The kiosk shows this page in a frame inside
+   "Back of the book", and turns pages with its own big buttons through window.V. Google's script only starts while a page
+   is loading, which is why this is its own page. */
+html,body{margin:0;height:100%;background:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#v{position:absolute;inset:0}
+#msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#7a6d62;font-size:18px;text-align:center;padding:20px}
+</style>
+</head>
+<body>
+<div id="msg">Opening the first pages…</div>
+<div id="v"></div>
+<script src="https://www.google.com/books/jsapi.js"></script>
+<script>
+window.STATE='loading'; window.V=null;
+(function(){
+  var id=(new URLSearchParams(location.search).get('id')||'').replace(/[^\w-]/g,'');
+  function fail(){ window.STATE='fail'; document.getElementById('msg').textContent=''; }
+  if(!id || !window.google || !google.books){ fail(); return; }
+  google.books.load();
+  google.books.setOnLoadCallback(function(){
+    window.V=new google.books.DefaultViewer(document.getElementById('v'));
+    window.V.load(id, fail, function(){ window.STATE='ok'; document.getElementById('msg').textContent=''; });
+  });
+})();
+</script>
+</body>
+</html>

@@ -146,6 +146,24 @@ body.big .tile,body.big .card,body.big .btn{border-width:3px}
 body.big .sum{font-size:19px;line-height:1.55}
 .pnote{background:#fff7df;border-left:5px solid var(--gold);border-radius:8px;padding:8px 12px;margin:8px 0;font-size:17px}
 .whyline{margin:8px 0 2px;font-size:17px;color:var(--accent)}
+/* 📖 Back of the book */
+#backBox{position:fixed;inset:0;background:rgba(30,24,20,.55);z-index:20;display:flex;align-items:center;justify-content:center;padding:24px}
+#backBox[hidden]{display:none}
+.bk{background:var(--paper);border-radius:22px;max-width:1000px;width:100%;max-height:calc(100vh - 48px);overflow:auto;padding:28px 30px 22px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.bkx{position:absolute;top:12px;right:14px;width:48px;height:48px;border-radius:50%;border:2px solid var(--line);background:#fff;font-size:22px;cursor:pointer}
+.bkgrid{display:grid;grid-template-columns:240px 1fr;gap:28px;align-items:start}
+.bkcov .cover{width:240px;height:360px}
+.bk h2{text-align:left;margin:0 56px 4px 0;font-size:32px;line-height:1.15}
+.bk .by{margin:0 0 10px;color:var(--mute);font-size:19px}
+.bk .say{position:static;float:right;margin:-4px 0 6px 10px}
+.bktext p{font-size:21px;line-height:1.55;margin:0 0 14px}
+.bkacts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.bkhead{margin:0 56px 10px 0;font-size:20px}.bkhead span{color:var(--mute);font-size:16px;margin-left:8px}
+#gbv{width:100%;height:calc(100vh - 290px);min-height:360px;background:#fff;border:2px solid var(--line);border-radius:12px;overflow:hidden}
+#gbf{width:100%;height:100%;border:0;display:block}
+.bkturn{display:flex;gap:10px;justify-content:center;margin-top:10px}
+.bkturn .btn{padding:10px 26px;font-size:20px}
+@media (max-width:700px){.bkgrid{grid-template-columns:1fr}.bkcov{display:none}.bk{padding:20px 16px}.bk h2{font-size:24px}.bktext p{font-size:17px}}
 </style>
 </head>
 <body>
@@ -159,6 +177,7 @@ body.big .sum{font-size:19px;line-height:1.55}
 <div id="wall"></div>
 <main id="app"></main>
 <div class="bar" id="bar"></div>
+<div id="backBox" hidden><div class="bk"><button class="bkx" id="bkClose" aria-label="Close">✕</button><div id="bkIn"></div></div></div>
 <div id="idle"><div class="box"><h2 id="idleH">Still there?</h2><p><span id="idleP">Tap anywhere to keep going. Starting over in</span> <b id="idleN">10</b>…</p></div></div>
 <div class="sample" id="sampleTag" hidden>Practice catalog: shelf status is made up</div>
 
@@ -176,7 +195,7 @@ function T(x){ return LANG==='es' && typeof BF_ES!=='undefined' && BF_ES[x] ? BF
    RULE (the library's): a book that is checked out at every campus is NEVER suggested. checkShelves() asks at every search,
    so a returned book comes back by itself. Nothing about the student is saved or sent: only anonymous taps (what kinds, which books). */
 var CFG = { idleWarnSeconds: 10, minPicks: 3, maxPicks: 5 };
-var BIGPEND=0;
+var BIGPEND=0, BACKPEND=0, PAGESPEND=0;
 var DATA = { books: [], settings: BF_DEFAULT_SETTINGS, live: false, loaded: false, loved: {}, maps: {} }, MAPIMG = {};
 var ANY = {id:'any', em:'🤷', label:'Don\'t care'};
 var SERIES = [
@@ -218,7 +237,7 @@ var S, LOG;
 function reset(){
   sendLog();
   S={step:'welcome', mode:'quiz', campus:fixedCampus(), kind:'', genres:[], interests:[], feel:'', len:'', series:'', results:[], shown:0, chosen:null, page:[], likeBook:null, letter:'★', likeKind:'all', reader:'', wants:[], assign:''};
-  LOG=null; stopSpeaking(); LANG=LANG0; document.body.classList.remove('big'); BIGPEND=0;
+  LOG=null; stopSpeaking(); LANG=LANG0; document.body.classList.remove('big'); BIGPEND=0; closeBack();
 }
 var STEPS = ['campus','reader','assign','want','kind','genres','interests','feel','len','series'];
 // Honest answers make the quiz shorter: someone who doesn't like reading skips length and series; "short" answers the length question.
@@ -253,7 +272,7 @@ function sendLog(){
 }
 function logSearch(list, outTop){
   LOG = LOG || {campus:S.campus, searches:0, shown:[], picked:[], wantedOut:[], noResult:0};
-  if(BIGPEND||document.body.classList.contains('big')) LOG.big=1; if(LANG==='es') LOG.es=1; if(S.card) LOG.card=1;
+  if(BIGPEND||document.body.classList.contains('big')) LOG.big=1; if(LANG==='es') LOG.es=1; if(S.card) LOG.card=1; if(BACKPEND) LOG.back=1; if(PAGESPEND) LOG.pages=1; BACKPEND=PAGESPEND=0;
   LOG.searches++; LOG.campus=S.campus; LOG.kind=S.mode==='like'?'loved':S.kind; LOG.genres=S.genres.slice(); LOG.interests=S.interests.slice();
   LOG.feel=S.feel; LOG.len=S.len; LOG.series=S.series; LOG.reader=S.reader; LOG.wants=S.wants.slice(); LOG.assign=curAssign()?curAssign().id:'';
   if(!list.length) LOG.noResult++;
@@ -508,7 +527,7 @@ function drawResults(){
         '<div class="chips">'+(isNew(b)?'<span class="loved">'+T('🆕 New on the shelf')+'</span>':'')+(curAssign()?'<span class="loved">'+T('✅ Counts for ')+''+esc(curAssign().name)+'</span>':'')+(DATA.loved[b.id]?'<span class="loved">'+T('💚 Students loved this')+'</span>':'')+(b.buzz&&why.join().indexOf('🔥')<0?'<span>'+T('🔥 Everyone\'s talking about it')+'</span>':'')+why.slice(0,4).map(function(w){return '<span>'+esc(T(w))+'</span>';}).join('')+
         (b.gb?'<span class="len">'+T('📖 Free sample')+'</span>':'')+(b.p?'<span class="len">'+T('about ')+''+b.p+''+T(' pages')+'</span>':'')+(b.s?'<span class="len">'+T('Book 1 of a series')+'</span>':'')+(b.es?'<span class="len">En español</span>':'')+'</div>'+
         whyLine(why)+sums+note+(b.cn?'<div class="heads">'+T('⚠️ Heads-up: ')+esc(LANG==='es'&&b.cnEs?b.cnEs:b.cn)+'</div>':'')+whereLine(r)+
-        '<div class="acts"><button class="btn go" data-pick="'+k+'">'+T('I want this one')+'</button></div></div></div>';
+        '<div class="acts"><button class="btn go" data-pick="'+k+'">'+T('I want this one')+'</button><button class="btn" data-back="'+k+'">'+T('📖 Back of the book')+'</button></div></div></div>';
     }).join('')+'</div>';
 }
 function secKey(call){
@@ -594,6 +613,58 @@ function sayCard(k){
   speechSynthesis.speak(u);
 }
 
+// ===================== 📖 Back of the book =====================
+// Like picking a book up and turning it over: a big cover and the back-cover summary (b.back / b.backEs, written for the
+// Book Finder, never the publisher's copy). Books with a Google Books sample (b.gb) can show the first pages right here.
+var BACK=null, GB_VIEW=null;
+function backText(b){ var es=(LANG==='es'||b.es)&&b.backEs; return {t: es?b.backEs:(b.back||b.sum||''), es: !!es}; }
+function openBack(k){
+  var r=S.page[k]; if(!r) return; stopSpeaking(); BACK={k:k,b:r.b,pages:false};
+  if(LOG) LOG.back=1; else BACKPEND=1;
+  drawBack(); document.getElementById('backBox').hidden=false;
+}
+function closeBack(){ var el=document.getElementById('backBox'); if(el) el.hidden=true; if(speaking==='back') stopSpeaking(); BACK=null; GB_VIEW=null; }
+function drawBack(){
+  var b=BACK.b, x=backText(b), el=document.getElementById('bkIn');
+  var acts='<div class="bkacts"><button class="btn go" data-bkpick="1">'+T('I want this one')+'</button>'+
+    (b.gb?(BACK.pages?'<button class="btn" data-bkpages="0">'+T('📖 Back of the book')+'</button>':'<button class="btn" data-bkpages="1">'+T('📄 Read the first pages')+'</button>'):'')+
+    '<button class="btn" data-bkclose="1">'+T('Close')+'</button></div>';
+  if(BACK.pages){
+    el.innerHTML='<div class="bkpages"><div class="bkhead"><b>'+esc(b.t)+'</b> <span>'+T('A free sample from Google Books')+'</span></div><div id="gbv"><p class="hint">'+T('Opening the first pages…')+'</p></div>'+
+      '<div class="bkturn"><button class="btn" data-gb="prev">'+T('‹ Page')+'</button><button class="btn" data-gb="out">−</button><button class="btn" data-gb="in">+</button><button class="btn" data-gb="next">'+T('Page ›')+'</button></div></div>'+acts;
+    loadSample(b); return;
+  }
+  el.innerHTML='<div class="bkgrid"><div class="bkcov">'+cover(b)+'</div><div><h2>'+esc(b.t)+'</h2><p class="by">'+T('by ')+esc(b.a)+'</p>'+
+    '<button class="say" id="bkSay" aria-label="Read it to me">🔊</button>'+
+    '<div class="bktext"'+(x.es?' lang="es"':'')+'>'+x.t.split(/\n\n+/).map(function(p){return '<p>'+esc(p)+'</p>';}).join('')+'</div>'+
+    (b.cn?'<div class="heads">'+T('⚠️ Heads-up: ')+esc(LANG==='es'&&b.cnEs?b.cnEs:b.cn)+'</div>':'')+'</div></div>'+acts;
+}
+function loadSample(b){      // the preview runs in its own page (sample.html) so Google's script starts fresh each time
+  var g=document.getElementById('gbv'); if(!g) return;
+  g.innerHTML='<iframe id="gbf" title="First pages" src="sample?id='+encodeURIComponent(b.gb)+'"></iframe>';
+  var f=document.getElementById('gbf'), t0=Date.now();
+  var poll=setInterval(function(){
+    if(!BACK||BACK.b!==b||!document.getElementById('gbf')){ clearInterval(poll); return; }
+    var st=''; try{ st=f.contentWindow.STATE; }catch(e){}
+    if(st==='ok'){ clearInterval(poll); GB_VIEW=f.contentWindow.V; }
+    else if(st==='fail'||Date.now()-t0>15000){ clearInterval(poll); g.innerHTML='<p class="hint" style="padding:30px">'+T('The sample did not open. Scan the QR code after you pick the book to read it on your phone.')+'</p>'; }
+  },400);
+}
+function sayBack(){
+  if(speaking==='back'){ stopSpeaking(); return; } stopSpeaking(); if(!BACK) return;
+  var b=BACK.b, x=backText(b), u=new SpeechSynthesisUtterance(b.t+(x.es?', de ':', by ')+b.a+'. '+x.t.replace(/\n+/g,' '));
+  u.lang=x.es?'es-US':'en-US'; u.rate=0.95; var v=speechSynthesis.getVoices().filter(function(y){return y.lang&&y.lang.indexOf(x.es?'es':'en')===0;}); if(v.length) u.voice=v[0];
+  u.onend=function(){ if(speaking==='back') stopSpeaking(); }; speaking='back'; var btn=document.getElementById('bkSay'); if(btn) btn.classList.add('on'); speechSynthesis.speak(u);
+}
+document.getElementById('backBox').addEventListener('click',function(e){
+  var t=e.target.closest('button'); if(e.target.id==='backBox'){ closeBack(); return; } if(!t||!BACK) return;
+  if(t.id==='bkClose'||t.dataset.bkclose) closeBack();
+  else if(t.id==='bkSay') sayBack();
+  else if(t.dataset.bkpick){ var k=BACK.k; closeBack(); stopSpeaking(); S.chosen=S.page[k]; logPick(S.chosen.b.id); S.step='find'; draw(); }
+  else if(t.dataset.bkpages!=null){ stopSpeaking(); BACK.pages=t.dataset.bkpages==='1'; if(BACK.pages){ if(LOG) LOG.pages=1; else PAGESPEND=1; } GB_VIEW=null; drawBack(); }
+  else if(t.dataset.gb&&GB_VIEW){ try{ ({prev:'previousPage',next:'nextPage',in:'zoomIn',out:'zoomOut'})[t.dataset.gb] && GB_VIEW[({prev:'previousPage',next:'nextPage',in:'zoomIn',out:'zoomOut'})[t.dataset.gb]](); }catch(x){} }
+});
+
 // ===================== Taps =====================
 function next(){
   var list=stepList(), k=list.indexOf(S.step);
@@ -633,6 +704,7 @@ document.addEventListener('click',function(e){
     draw(true);
   }
   else if(d.say!=null){ sayCard(+d.say); }
+  else if(d.back!=null){ openBack(+d.back); }
   else if(d.pick!=null){ stopSpeaking(); S.chosen=S.page[+d.pick]; logPick(S.chosen.b.id); S.step='find'; draw(); }
 });
 
