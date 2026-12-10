@@ -207,6 +207,8 @@
   A.nmj = function () { return photo('nmj'); };
   A.xb = function () { return photo('xb'); };
   A.mu = function () { return photo('mu'); };
+  var LIFE = { 'isotonic-isometric': [1000, 625], 'slow-fast-twitch': [1000, 625], 'hypertrophy-atrophy': [1000, 625], 'oxygen-debt': [768, 800], 'antagonists': [768, 800] };
+  A.life = function (k) { var d = LIFE[k]; return '<svg class="dia cu life" viewBox="0 0 ' + d[0] + ' ' + d[1] + '" role="img" aria-label="Real-life example"><image href="img/life-' + k + '.jpg" x="0" y="0" width="' + d[0] + '" height="' + d[1] + '"/></svg>'; };
   A.tissue = function (k) { return '<svg class="dia cu tis" viewBox="0 0 700 700" role="img" aria-label="Muscle tissue under a microscope"><image href="img/tissue-' + k + '.jpg" x="0" y="0" width="700" height="700"/></svg>'; };
 
   /* ---------- crossbridge close-up ---------- */

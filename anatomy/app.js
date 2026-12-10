@@ -53,6 +53,7 @@
     if (id === 'body-d') return AN.art.body('d', opts);
     if (id.indexOf('cu-') === 0) return AN.art.cu(id.slice(3));
     if (id.indexOf('tis-') === 0) return AN.art.tissue(id.slice(4));
+    if (id.indexOf('life-') === 0) return AN.art.life(id.slice(5));
     if (id.indexOf('move-') === 0) return AN.art.move(AN.moves[+id.slice(5)][0]);
     if (id.indexOf('myo-') === 0) return AN.art.myo(id.slice(4), 4, false);
     return AN.art[id](opts);
@@ -61,6 +62,24 @@
     root.querySelectorAll('.hot[data-p="' + p + '"]').forEach(function (g) { g.classList.add(cls || 'hl'); });
   }
   function bodyView(id) { var v = MUS[id].view; return v.indexOf('f') >= 0 ? 'f' : v.indexOf('b') >= 0 ? 'b' : 'd'; }
+  var LIFECARDS = [
+    ['energy', 'isotonic-isometric', '<b>Left:</b> a biceps curl is <b>isotonic</b>: the muscle shortens and the arm moves. <b>Right:</b> a plank is <b>isometric</b>: lots of tension, but the muscle does not change length.'],
+    ['energy', 'slow-fast-twitch', '<b>Left:</b> long, steady running uses <b>slow-twitch (red)</b> fibers, which resist fatigue. <b>Right:</b> a sprint start uses <b>fast-twitch (white)</b> fibers: fast and powerful, but they tire quickly.'],
+    ['energy', 'oxygen-debt', 'After a sprint you keep breathing hard to repay the <b>oxygen debt</b>: the extra oxygen needed to turn lactic acid back into glucose.'],
+    ['energy', 'hypertrophy-atrophy', '<b>Left:</b> forceful exercise makes muscle fibers bigger (<b>hypertrophy</b>). <b>Right:</b> a cast keeps the arm still, so its muscles shrink (<b>atrophy</b>).'],
+    ['major', 'antagonists', '<b>Left:</b> lifting bends the elbow. The <b>biceps brachii</b> is the prime mover, and its <b>antagonist</b>, the triceps brachii, relaxes. <b>Right:</b> the arm is straight (extended); the <b>triceps brachii</b> is the muscle that extends the elbow.']
+  ];
+  var LIFEQ = [
+    ['isotonic-isometric', 'On the left, he is doing a biceps curl. What kind of contraction is it?', ['isotonic', 'isometric', 'complete tetanus', 'muscle tone'], 'A curl is <b>isotonic</b>: the muscle shortens and the arm moves.'],
+    ['isotonic-isometric', 'On the right, he is holding a plank. What kind of contraction is it?', ['isometric', 'isotonic', 'a single twitch', 'summation'], 'A plank is <b>isometric</b>: tension rises but the muscles do not change length.'],
+    ['slow-fast-twitch', 'On the left, she is on a long, steady run. Which fibers does she mostly use?', ['slow-twitch (red) fibers', 'fast-twitch (white) fibers', 'smooth muscle fibers', 'cardiac muscle fibers'], '<b>Slow-twitch (red)</b> fibers have lots of myoglobin and mitochondria, so they resist fatigue: perfect for endurance.'],
+    ['slow-fast-twitch', 'On the right, he explodes out of the starting blocks. Which fibers does he mostly use?', ['fast-twitch (white) fibers', 'slow-twitch (red) fibers', 'smooth muscle fibers', 'cardiac muscle fibers'], '<b>Fast-twitch (white)</b> fibers contract fast and powerfully, but they tire quickly.'],
+    ['oxygen-debt', 'She just finished a sprint and cannot stop breathing hard. Why?', ['She is repaying an oxygen debt: extra oxygen to turn lactic acid back into glucose.', 'Her muscles are rebuilding creatine phosphate without any oxygen.', 'Her muscles are stuck in complete tetanus.', 'Her muscle tone has dropped to zero.'], 'After hard exercise, the body needs extra oxygen (the <b>oxygen debt</b>) to turn the lactic acid back into glucose.'],
+    ['antagonists', 'On the left, lifting the backpack bends his elbow. Which muscle is the prime mover?', ['biceps brachii', 'triceps brachii', 'deltoid', 'pectoralis major'], 'The <b>biceps brachii</b> is the prime mover for bending (flexing) the elbow.'],
+    ['antagonists', 'While his elbow bends, which muscle is the antagonist that relaxes?', ['triceps brachii', 'biceps brachii', 'brachialis', 'latissimus dorsi'], 'The <b>triceps brachii</b> does the opposite movement (extends the elbow), so it is the antagonist and relaxes.'],
+    ['hypertrophy-atrophy', 'On the left, she lifts weights week after week. What happens to her muscle fibers?', ['They get bigger (hypertrophy).', 'They shrink (atrophy).', 'They turn into smooth muscle.', 'They stay in tetanus.'], 'Forceful exercise makes muscle fibers bigger: <b>hypertrophy</b>.'],
+    ['hypertrophy-atrophy', 'On the right, her arm has been in a cast for weeks. What happens to those muscles?', ['They shrink (atrophy).', 'They get bigger (hypertrophy).', 'They gain more nuclei.', 'They build up an oxygen debt.'], 'Muscles that are not used shrink: <b>atrophy</b>.']
+  ];
   var TIS = [
     ['skeletal', 'skeletal muscle', 'long, straight, unbranched fibers with stripes (striations) and many nuclei pushed to the edges.', 'It moves the bones and is voluntary.', 'Long parallel fibers, stripes, many nuclei at the edges'],
     ['cardiac', 'cardiac muscle', 'branched, striped cells with one or two nuclei in the middle, joined by dark wavy lines (intercalated discs).', 'Found only in the heart; involuntary.', 'Branching cells joined by dark wavy intercalated discs'],
@@ -169,7 +188,8 @@
     { id: 'energy', num: 6, name: 'Energy and muscle responses', color: '#ff9f43', emoji: '🔋', blurb: 'ATP sources, twitch and tetanus, tone, fast and slow fibers.',
       acts: [
         { id: 'quiz', icon: '❓', name: 'Energy and responses quiz', p: 'CP, aerobic, anaerobic, twitch, tetanus, fiber types', n: 14, gen: function () { return ids('q:energy:', range(AN.q.energy.length)); } },
-        { id: 'match', icon: '🔗', name: 'Match it', p: 'Match words to meanings', match: 'energy' }
+        { id: 'match', icon: '🔗', name: 'Match it', p: 'Match words to meanings', match: 'energy' },
+        { id: 'life', icon: '🏋️', name: 'Picture it', p: 'Real-life pictures: curls, planks, sprints, casts', n: 9, gen: function () { return ids('life:', range(LIFEQ.length)); } }
       ],
       links: [['#myo', '📈', 'Myogram lab', 'Twitch, summation, tetanus and recruitment on a live graph']] }
   ];
@@ -300,6 +320,11 @@
         ch: [{ t: m3.does, ok: true, why: 'The ' + m3.name + ' (' + m3.where + ') ' + m3.does + '.' + (m3.anti ? ' Its antagonist is the ' + m3.anti + '.' : '') }].concat(wr2.map(function (o) {
           return { t: o.does, why: 'That is what the <b>' + o.name + '</b> does. The ' + m3.name + ' is on the ' + m3.where + '.' };
         })) };
+    }
+    if (kind === 'life') {
+      var lq = LIFEQ[+bits[1]]; if (!lq) return null;
+      return { id: id, type: 'mc', q: lq[1], pic: 'life-' + lq[0], picBefore: true,
+        ch: lq[2].map(function (c, k) { return { t: c, ok: k === 0, why: k === 0 ? lq[3] : 'Not quite. ' + lq[3] }; }) };
     }
     if (kind === 'tis') {
       var tt = TIS.filter(function (x) { return x[0] === bits[1]; })[0];
@@ -674,7 +699,7 @@
     if (nBank) h += '<a class="review" href="#review"><span class="big">🔁</span><span><b>Review my mistakes</b>' + nBank + ' saved to practice again</span></a>';
     h += '<div class="sem">Unit 4 · Muscular System</div><div class="utiles">' + SECTIONS.map(function (s) {
       var bs = s.acts.map(function (a) { return best(s.id + ':' + a.id); }).filter(function (v) { return v !== undefined; });
-      return '<a class="utile" style="--uc:' + s.color + '" href="#s/' + s.id + '"><div class="uicon"><span class="un">' + s.num + '</span>' + s.emoji + '</div><h3>' + esc(s.name) + '</h3><div class="ut">' + esc(s.blurb) + '</div>' +
+      return '<a class="utile" style="--uc:' + s.color + '" href="#s/' + s.id + '"><div class="uicon"><img class="uimg" src="img/tile-' + s.id + '.jpg" alt=""><span class="un">' + s.num + '</span></div><h3>' + esc(s.name) + '</h3><div class="ut">' + esc(s.blurb) + '</div>' +
         (bs.length ? '<div class="best">' + bs.length + ' of ' + s.acts.length + ' tried · best avg ' + Math.round(bs.reduce(function (a, b) { return a + b; }, 0) / bs.length) + '%</div>' : '') + '</a>';
     }).join('') + '<a class="utile" style="--uc:#ff9f43" href="#test"><div class="uicon">📝</div><h3>Practice test</h3><div class="ut">20 mixed questions from every part</div>' + (best('test') !== undefined ? '<div class="best">Best ' + best('test') + '%</div>' : '') + '</a></div>';
     page(null, h);
@@ -696,6 +721,8 @@
     h += notes.map(function (n, i) {
       return '<details class="nsec"' + (i === 0 && id !== 'name' ? ' open' : '') + '><summary>' + esc(n.h) + '</summary><div class="nbody">' + sayBtn(n.h + '. ' + n.b.join(' ')) + '<ul>' + n.b.map(function (b) { return '<li>' + b + '</li>'; }).join('') + '</ul></div></details>';
     }).join('');
+    var lc = LIFECARDS.filter(function (c) { return c[0] === id; });
+    if (lc.length) h += '<h3 class="ch" style="margin-top:14px">🏋️ In real life</h3><div class="lifegrid">' + lc.map(function (c) { return '<figure class="lifecard"><div class="diawrap cuw">' + AN.art.life(c[1]) + '</div><figcaption>' + c[2] + ' ' + sayBtn(c[2]) + '</figcaption></figure>'; }).join('') + '</div>';
     h += '</div><div class="card"><h3 class="ch">🎯 Practice</h3>';
     h += (s.links || []).map(function (l) { return '<a class="act see" href="' + l[0] + '"><span class="ai">' + l[1] + '</span><span><div class="an">' + esc(l[2]) + '</div><div class="ap">' + esc(l[3]) + '</div></span></a>'; }).join('');
     h += s.acts.map(function (a) { return '<a class="act" href="#a/' + s.id + '/' + a.id + '"><span class="ai">' + a.icon + '</span><span><div class="an">' + esc(a.name) + '</div><div class="ap">' + esc(a.p) + '</div></span>' + bestTag(s.id + ':' + a.id) + '</a>'; }).join('');
