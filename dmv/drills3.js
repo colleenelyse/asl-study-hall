@@ -21,6 +21,8 @@
       '.dr3 .tc{cursor:pointer}.dr3 .ring{fill:none;stroke-width:5;display:none}.dr3 .tc.on .ring{display:block;stroke:#a685f2}.dr3 .tc.right .ring{display:block;stroke:#3ecf7a}.dr3 .tc.wrong .ring{display:block;stroke:#f2668b}.dr3 .tc.miss .ring{display:block;stroke:#f5c537;stroke-dasharray:8 6}' +
       '.dr3 .case{background:var(--card2);border:2px solid var(--line);border-left:8px solid var(--yellow);border-radius:12px;padding:14px 16px;font-size:1.1em;margin-bottom:6px}' +
       '.dr3 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:8px}.dr3 .tile{background:var(--card2);border:2px solid var(--line);border-radius:12px;padding:10px;text-align:left;color:var(--ink);font:inherit;cursor:pointer}.dr3 .tile.on{border-color:var(--purple);background:rgba(166,133,242,.18)}.dr3 .tile.right{border-color:var(--green)}.dr3 .tile.wrong{border-color:#f2668b}.dr3 .tile.miss{border-style:dashed;border-color:var(--yellow)}' +
+      '.dr3 .needs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;position:sticky;top:0;z-index:2;background:var(--card);padding:6px 0}.dr3 .need{border:2px solid var(--line);border-radius:999px;padding:5px 10px;font-weight:700;font-size:14px}.dr3 .need.got{border-color:var(--green);background:rgba(62,207,122,.16)}' +
+      '.dr3 .packcols{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:640px){.dr3 .packcols{grid-template-columns:1fr}}.dr3 .packcols h4{margin:4px 0}.dr3 .packcols .tiles{grid-template-columns:1fr}.dr3 .pe{font-size:1.3em}.dr3 .inbag{border-color:var(--purple)}.dr3 .counts{display:block;margin-top:4px;font-size:13px;font-weight:700}.dr3 .counts.cy{color:#3ecf7a}.dr3 .counts.cn{color:#f2668b}.dr3 .bclinks{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--card2)}' +
       '.dr3 .spot{fill:rgba(255,255,255,.12);stroke:#fff;stroke-width:2.5;stroke-dasharray:5 4}.dr3 .spot.right{fill:rgba(62,207,122,.45);stroke:#3ecf7a;stroke-dasharray:none}.dr3 .spot.wrong{fill:rgba(242,102,139,.45);stroke:#f2668b;stroke-dasharray:none}';
     document.head.appendChild(st);
   }
@@ -44,7 +46,7 @@
     main.querySelectorAll('#dq .opt').forEach(function (b) { b.onclick = function () {
       var k = +b.getAttribute('data-k'), ok = k === 0;
       main.querySelectorAll('#dq .opt').forEach(function (x) { x.disabled = true; if (+x.getAttribute('data-k') === 0) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
-      done(ok, '<b>' + (ok ? '✅ Right!' : '❌ The answer is: ' + esc(o.choices[0])) + '</b><div>' + esc(o.rule) + '</div>' + lesson(o.ref));
+      done(ok, '<b>' + (ok ? '✅ Right!' : '❌ The answer is: ' + esc(o.choices[0])) + '</b><div>' + esc(o.rule) + '</div>' + (o.links ? BCLINKS : '') + lesson(o.ref));
     }; });
   }
   function fb(main, ok, html) { main.querySelector('#dfb').innerHTML = '<div class="fb ' + (ok ? 'ok' : 'no') + '">' + html + '</div>'; }
@@ -251,9 +253,28 @@
 
   // ===================== 🪪 The DMV Visit =====================
   var LIC = ['license', 2];
+  var BC_IL = 'https:' + '/' + '/dph.illinois.gov/topics-services/birth-death-other-records/birth-records.html', BC_US = 'https:' + '/' + '/www.cdc.gov/nchs/w2w/index.htm';
+  var BCLINKS = '<div class="bclinks">📄 Need a new birth certificate? Born in Illinois: <a href="' + BC_IL + '" target="_blank" rel="noopener">order one from the Illinois Department of Public Health</a>. Born somewhere else: <a href="' + BC_US + '" target="_blank" rel="noopener">find your state’s vital records office</a>. It can take a few weeks, so order early.</div>';
+  window.PERMIT_BCLINKS = BCLINKS;
+  // what each thing proves: A signature, B date of birth, C Social Security number, D where you live (handbook, Acceptable Identification Documents)
+  var NEEDS = [['A', '✍️', 'Signature'], ['B', '🎂', 'Date of birth'], ['C', '🔢', 'Social Security number'], ['D', '🏠', 'Where you live']];
+  var PACK = [
+    ['📄', 'Your original birth certificate (certified, with the raised seal)', 'B', ''],
+    ['💳', 'Your Social Security card', 'AC', ''],
+    ['🛂', 'Your U.S. passport', 'AB', ''],
+    ['🏦', 'Your own debit card (Visa or Mastercard)', 'A', ''],
+    ['🧾', 'A pay stub from your job, with your name, full Social Security number and home address', 'CD', ''],
+    ['🏫', 'A letter to you from your school, on school letterhead, dated this month, with your address', 'D', ''],
+    ['📊', 'Your high school report card, with your name and home address', 'D', ''],
+    ['📠', 'A photocopy of your birth certificate', '', 'Photocopies are not accepted. Bring the original or a certified copy.'],
+    ['📱', 'A photo of your Social Security card on your phone', '', 'A picture is a copy. Bring the real card.'],
+    ['✉️', 'A bill addressed to your mom or dad', '', 'Proof of where you live must have YOUR name on it.'],
+    ['🪪', 'Your instruction permit', '', 'Your instruction permit does not count as ID.'],
+    ['🎟️', 'Your gym membership card', '', 'Club and membership cards are on the handbook’s “not accepted” list.']];
+
   var VISIT = [
-    ['🎒', 'Today you go to a Secretary of State driver’s license facility. First, the papers.', { tiles: [['Your date of birth', 1], ['Your Social Security number', 1], ['Where you live (residency)', 1], ['Your signature', 1], ['Your school grades', 0], ['That you own a car', 0], ['Your phone number', 0]], n: 4, intro: 'For a first standard license, you must bring proof of 4 things. Tap all 4.', rule: 'For a first standard license, bring proof of your date of birth, your Social Security number, where you live (residency) and your signature. One document can count for more than one thing.', ref: LIC }],
-    ['📠', 'You only have a copy of your birth certificate from the printer.', { q: 'Will the facility take a photocopy?', choices: ['No: photocopies are not accepted', 'Yes, if it is in color', 'Yes, if a parent signs it'], rule: 'Photocopies are not accepted. Bring the real document.', ref: LIC }],
+    ['🎒', 'Tomorrow you go to a Secretary of State driver’s license facility. Pack your bag tonight.', { pack: true, rule: 'For a first standard license, bring one document for each: your signature, your date of birth, your Social Security number, and where you live. One document can count for more than one. Photocopies are not accepted, and proof of where you live must have your own name and address.', ref: LIC }],
+    ['📠', 'You only have a copy of your birth certificate from the printer.', { q: 'Will the facility take a photocopy?', choices: ['No: photocopies are not accepted', 'Yes, if it is in color', 'Yes, if a parent signs it'], rule: 'Photocopies are not accepted. Bring the original birth certificate or a certified copy (one with a raised seal or stamp from the state). If you can’t find yours, order a new one.', ref: LIC, links: true }],
     ['🪪', 'You already have your instruction permit with you.', { q: 'Does your instruction permit count as ID for your license?', choices: ['No', 'Yes'], rule: 'Your instruction permit does not count as ID. Bring the documents that prove each thing.', ref: LIC }],
     ['👓', 'First test: the vision screening.', { q: 'What vision do you need (with or without glasses or contacts)?', choices: ['At least 20/40', 'Perfect 20/20', 'At least 20/100'], rule: 'You need vision of at least 20/40, with or without glasses or contacts. Between 20/41 and 20/70, you may drive in daylight only.', ref: ['license', 5] }],
     ['↔️', 'The screening also checks your side (peripheral) vision.', { q: 'How much side vision do you need?', choices: ['At least 140 degrees', 'At least 45 degrees', 'At least 360 degrees'], rule: 'You need at least 140 degrees of side vision (peripheral vision), with or without glasses or contacts.', ref: ['license', 5] }],
@@ -263,6 +284,29 @@
     ['📵', 'Someone at the next desk is caught looking at their phone during the test.', { q: 'What happens?', choices: ['They fail, and must wait 30 days to try again', 'Nothing, if they put it away', 'They get one more try right away'], rule: 'No phones or open books. If you are caught cheating, you fail and must wait 30 days to try again.', ref: ['license', 6] }],
     ['💵', 'You passed! Time to pay for your instruction permit.', { q: 'How much does an instruction permit cost?', choices: ['$20', '$200', 'It’s free'], rule: 'An instruction permit costs $20. Fees can change, so check ilsos.gov for the newest prices.', ref: ['license', 9] }],
     ['🏠', 'A few months later, your family moves to a new house.', { q: 'How soon must you tell the Secretary of State?', choices: ['Within 10 days', 'Within 1 year', 'Only when your license expires'], rule: 'Moved? Tell the Secretary of State within 10 days: at a DMV, on ilsos.gov, or by letter. Changed your name? Within 30 days.', ref: ['license', 4] }]];
+  function packRound(main, Q, done) {
+    var items = shuffle(PACK), bag = {};
+    function draw() {
+      var have = {}; Object.keys(bag).forEach(function (k) { items[k][2].split('').forEach(function (g) { have[g] = 1; }); });
+      var allSet = NEEDS.every(function (n) { return have[n[0]]; }), packed = Object.keys(bag);
+      main.querySelector('#dq').innerHTML =
+        '<div class="needs">' + NEEDS.map(function (n) { return '<span class="need' + (have[n[0]] ? ' got' : '') + '">' + (have[n[0]] ? '☑️' : '⬜') + ' ' + n[1] + ' ' + n[2] + '</span>'; }).join('') + '</div>' +
+        '<div class="tapnow">👆 Tap things on the table to pack them. Tap something in your bag to put it back. Pack until every box is checked.</div>' +
+        '<div class="packcols"><div><h4>🗄️ On the table</h4><div class="tiles">' + items.map(function (x, k) { return bag[k] ? '' : '<button class="tile pk" data-k="' + k + '"><span class="pe">' + x[0] + '</span> ' + esc(x[1]) + '</button>'; }).join('') + '</div></div>' +
+        '<div><h4>🎒 Your bag (' + packed.length + ')</h4><div class="tiles">' + (packed.length ? packed.map(function (k) { var x = items[k];
+          return '<button class="tile pk inbag" data-k="' + k + '"><span class="pe">' + x[0] + '</span> ' + esc(x[1]) + '<span class="counts ' + (x[2] ? 'cy' : 'cn') + '">' + (x[2] ? '✔ Counts for: ' + x[2].split('').map(function (g) { var n = NEEDS.filter(function (z) { return z[0] === g; })[0]; return n[1] + ' ' + n[2]; }).join(', ') : '✘ Doesn’t count: ' + esc(x[3])) + '</span></button>'; }).join('') : '<p class="small mute">Empty.</p>') + '</div></div></div>' +
+        '<div class="row" style="margin-top:8px"><span class="grow"></span><button class="btn main" id="tchk"' + (allSet ? '' : ' disabled') + '>' + (allSet ? 'I’m packed!' : 'Check every box first') + '</button></div><div id="dfb"></div>';
+      main.querySelectorAll('.tile.pk').forEach(function (b) { b.onclick = function () { var k = b.getAttribute('data-k'); if (bag[k]) delete bag[k]; else bag[k] = 1; draw(); }; });
+      main.querySelector('#tchk').onclick = function () {
+        var junk = Object.keys(bag).filter(function (k) { return !items[k][2]; });
+        main.querySelectorAll('.tile.pk').forEach(function (b) { b.disabled = true; });
+        this.parentNode.remove();
+        var ok = !junk.length;
+        done(ok, '<b>' + (ok ? '✅ Every box checked, and nothing useless in your bag!' : '❌ Every box is checked, but you also packed ' + junk.length + ' thing' + (junk.length > 1 ? 's' : '') + ' that won’t count. Leave ' + (junk.length > 1 ? 'them' : 'it') + ' home next time.') + '</b><div>' + esc(Q.rule) + '</div>' + BCLINKS + lesson(Q.ref));
+      };
+    }
+    draw();
+  }
   function story(main, key, icon, title, list, msg, back) {
     var i = 0, right = 0, n = list.length;
     function round() {
@@ -270,6 +314,7 @@
       var B = list[i], Q = B[2]; frame(main, icon + ' ' + title, i, n);
       main.querySelector('#dv').innerHTML = '<div class="case"><span style="font-size:1.6em;margin-right:8px">' + B[0] + '</span>' + esc(B[1]) + '</div>';
       var done = function (ok, html) { if (ok) right++; fb(main, ok, html); nextBtn(main, i + 1 >= n, function () { i++; round(); }); };
+      if (Q.pack) return packRound(main, Q, done);
       if (!Q.tiles) return ask(main, Q, done);
       var tiles = shuffle(Q.tiles);
       main.querySelector('#dq').innerHTML = '<div class="tapnow">👆 ' + esc(Q.intro || 'Tap every paper you send (there are ' + Q.n + ').') + ' Then tap Check.</div><div class="tiles">' + tiles.map(function (x, k) { return '<button class="tile" data-k="' + k + '">' + esc(x[0]) + '</button>'; }).join('') + '</div><div class="row" style="margin-top:8px"><span class="grow"></span><button class="btn main" id="tchk">Check</button></div><div id="dfb"></div>';

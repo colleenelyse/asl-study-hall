@@ -916,7 +916,7 @@
     var b = (D.extras || {}).bring || [], k = 'bring-checks', ck = {}; try { ck = JSON.parse(localStorage.getItem(KEY + '-bring') || '{}'); } catch (e) {}
     main.innerHTML = '<div class="card"><h2>🎒 What to bring</h2><p class="small mute" style="margin-top:0">From the handbook. Check your Secretary of State facility’s website before you go, in case anything has changed.</p>' +
       (b.length ? b.map(function (x, i) { return '<label style="display:flex;gap:10px;border-top:1px solid var(--line);padding:10px 0;cursor:pointer"><input type="checkbox" data-i="' + i + '" style="width:22px;height:22px"' + (ck[i] ? ' checked' : '') + '><span><b>' + esc(x.item) + '</b>' + (x.detail ? '<br><span class="small">' + esc(x.detail) + '</span>' : '') + (x.page ? '<br><span class="src">📖 page ' + esc(x.page) + '</span>' : '') + '</span></label>'; }).join('') : '<p>Coming soon.</p>') +
-      '<div class="row" style="margin-top:12px"><button class="btn noprint" onclick="window.print()">🖨️ Print</button><a class="btn" href="#/">🏠 Course</a></div></div>';
+      (window.PERMIT_BCLINKS || '') + '<div class="row" style="margin-top:12px"><button class="btn noprint" onclick="window.print()">🖨️ Print</button><a class="btn" href="#/">🏠 Course</a></div></div>';
     main.querySelectorAll('[data-i]').forEach(function (c) { c.onchange = function () { ck[c.getAttribute('data-i')] = c.checked; localStorage.setItem(KEY + '-bring', JSON.stringify(ck)); }; });
     void k;
   }
