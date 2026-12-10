@@ -195,7 +195,13 @@ GR.skills = [
       ['The {phone} rang, but nobody answered [it].', '“It” means the phone.'],
       ['Before {Ava} gave the speech, [she] took a deep breath.', '“She” means Ava.'],
       ['Because [they] were tired, the {hikers} stopped to rest.', 'Tricky! Here the pronoun comes <b>first</b>. “They” means the hikers.'],
-      ['The {school} updated [its] website over the summer.', 'A school is one thing → “its.”']
+      ['The {school} updated [its] website over the summer.', 'A school is one thing → “its.”'],
+      ['The {cat} chased [its] tail around the kitchen.', 'One animal (not named) → “its” means the cat.'],
+      ['Jamal thanked {Sofia} because [she] lent him a pencil.', '“She” is one girl or woman, and Sofia is the one who lent the pencil.'],
+      ['Neither the coach nor the {players} remembered [their] water bottles.', 'With <b>nor</b>, the pronoun matches the closer noun: players → their.'],
+      ['Before [she] left for work, {Ms. Diaz} packed a lunch.', 'Tricky! The pronoun comes <b>first</b>. “She” means Ms. Diaz.'],
+      ['{Each} of the boys packed [his] own lunch.', 'The antecedent is <b>Each</b> (one boy at a time), not “boys.” That’s why it is “his,” not “their.”'],
+      ['The {students} who finished early handed in [their] tests.', '“Their” means the students (more than one, so plural).']
     ]},
     { id: 'agree', type: 'mc', icon: '🧩', title: 'Make it agree', desc: 'Choose the pronoun that matches', prompt: 'Choose the pronoun that agrees with its antecedent.', items: [
       ['The jury announced ____ verdict.', 'its', 'A jury acts as <b>one group</b>, so it is singular: its.', [['their', 'The jury is deciding together as one group, so your class uses “its.”'], ['his', 'A jury is a group, not one man.']]],
