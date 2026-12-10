@@ -433,7 +433,7 @@
       return pick('.prob-intro svg') || pick('.prob-intro .eqbig') || pick('.prob-intro .bridge') || pick('.prob-intro .final') || pick('.prob-intro .given-line') || cardEl;
     }
     function coach(s, n, total, go) {
-      var h = '<div class="coach-head"><span class="steptag">Step ' + n + ' of ' + total + '</span>' + (s.label ? '<b>' + s.label.replace(/:$/, '') + '</b>' : '') + '<button class="coach-x" data-x aria-label="Close">✕</button></div>' +
+      var h = '<div class="coach-head"><span class="steptag">Step ' + n + ' of ' + total + '</span>' + (s.label ? '<b>' + s.label.replace(/:$/, '') + '</b>' : '') + (C.sayBtn ? C.sayBtn('coach') : '') + '<button class="coach-x" data-x aria-label="Close">✕</button></div>' +
         (o.walk && n === 1 ? '<p class="coach-walk">Let’s solve this one together, one step at a time.</p>' : '') +
         (s.hint ? '<div class="cs cs-how"><div class="csh">How to do it</div>' + s.hint + '</div>' : '<div class="cs cs-what"><div class="csh">What we’re doing</div>' + s.q + '</div>') +
         '<div class="cs cs-ans"><div class="csh">The answer</div><div class="exans">' + answerHtml(s) + '</div></div>' +
@@ -445,7 +445,7 @@
     function next() {
       if (at >= prob.steps.length) return finish();
       var s = prob.steps[at], n = at + 1, total = prob.steps.length;
-      var h = '<div class="step-card' + (o.example ? ' ex' : '') + '"><div class="steptag">Step ' + n + ' of ' + total + '</div>' + (s.art ? '<div class="art">' + s.art + '</div>' : '') + '<div class="q">' + s.q + '</div>';
+      var h = '<div class="step-card' + (o.example ? ' ex' : '') + '"><div class="stephead"><div class="steptag">Step ' + n + ' of ' + total + '</div>' + (C.sayBtn ? C.sayBtn('step') : '') + '</div>' + (s.art ? '<div class="art">' + s.art + '</div>' : '') + '<div class="q">' + s.q + '</div>';
       if (o.example) {
         h += '<div class="exans">' + answerHtml(s) + '</div>' + (s.why ? '<div class="why">' + s.why + '</div>' : '') + '<div class="actions left"><button class="btn small" data-explain>📖 Explain this step</button><button class="btn primary" data-go>Next step →</button></div></div>';
         cur.innerHTML = h;
@@ -604,24 +604,95 @@
   };
   /* an activity page: mode buttons (Watch an example / Practice), a counter for this visit, and a Next button that makes a new problem.
      a = { id, title, icon, unit, blurb, example(): prob, make(): prob, top: extra html (settings) } */
+  /* ---------- Continue Learning (2026-12-10): the last activity, round and problem, saved on this device only ---------- */
+  var PKEY = 'aslcool-chem-place';
+  C.placeGet = function () { try { var x = JSON.parse(localStorage.getItem(PKEY)); return x && x.h && Date.now() - x.at < 45 * 864e5 ? x : null; } catch (e) { return null; } };
+  C.placeSave = function (x) { x.at = Date.now(); try { localStorage.setItem(PKEY, JSON.stringify(x)); } catch (e) {} };
+  /* Continue → sets this once, so the activity reopens the saved round and problem (a normal visit starts fresh) */
+  C.placeResume = function () { var x = C.placeGet(); if (!x) return; try { sessionStorage.setItem(PKEY + '-go', x.id || ''); } catch (e) {} if (location.hash === x.h) { location.hash = '#/'; } location.hash = x.h; };
+  function resumeFor(id) { var x = C.placeGet(), f = null; try { f = sessionStorage.getItem(PKEY + '-go'); sessionStorage.removeItem(PKEY + '-go'); } catch (e) {} return x && f != null && f === x.id && x.id === id ? x : null; }
+
+  /* ---------- the activity page: 👀 Watch an example / ✏️ Practice. Practice comes in rounds of ROUND problems
+     (2026-12-10, her design standards): "Problem 2 of 5", then a round screen with what went well, one recommended
+     next step, Keep practicing and Return to Unit. ---------- */
+  var ROUND = 5;
   C.activity = function (stage, a, mode) {
-    var solved = 0, starsT = 0;
-    stage.innerHTML = '<div class="card"><div class="levelhead"><a class="back" href="' + (a.back ? a.back[0] : '#/' + (a.unit ? 'unit/' + a.unit[0] : '')) + '">' + (a.back ? a.back[1] : a.unit ? '← Unit ' + a.unit[0] : '← All units') + '</a><h2>' + a.icon + ' ' + a.title + '</h2><span class="blurb">' + a.blurb + '</span></div>' +
-      '<div class="modebar"><button class="mode" data-m="ex">👀 Watch an example</button><button class="mode" data-m="go">✏️ Practice</button><span class="sess"></span></div>' + (a.top || '') +
+    var solved = 0, starsT = 0, rd = { n: 0, list: [] }, extra = null, back = a.back ? a.back[0] : '#/' + (a.unit ? 'unit/' + a.unit[0] : '');
+    var backTxt = a.back ? a.back[1] : a.unit ? '← Unit ' + a.unit[0] : '← All units';
+    stage.innerHTML = '<div class="card"><div class="levelhead"><a class="back" href="' + back + '">' + backTxt + '</a><h2>' + a.icon + ' ' + a.title + '</h2><span class="blurb">' + a.blurb + '</span></div>' +
+      '<div class="modebar"><button class="mode" data-m="ex">👀 Watch an example</button><button class="mode" data-m="go">✏️ Practice</button><span class="sess" aria-live="polite"></span></div>' + (a.top || '') +
       '<div class="probbox"></div></div>' + (a.ref || '');
-    var box = stage.querySelector('.probbox'), sess = stage.querySelector('.sess');
+    var box = stage.querySelector('.probbox'), sess = stage.querySelector('.sess'), curM = 'ex';
     if (a.mount) a.mount(stage);
     C.trackChips(stage);
-    function paintSess() { sess.innerHTML = solved ? 'This visit: ' + solved + ' solved · ★ ' + starsT : ''; }
-    function run(m) {
-      stage.querySelectorAll('.mode').forEach(function (b) { b.classList.toggle('on', b.dataset.m === m); });
-      var p = m === 'ex' ? a.example() : a.make();
-      C.flow(box, p, { math: C.MATHFOR && C.MATHFOR[a.id], onMiss: m === 'ex' ? null : function () { C.missAdd(p, a.id); }, example: m === 'ex', nextLabel: m === 'ex' ? null : a.nextLabel, onDone: function (s) { if (m !== 'ex') { solved++; starsT += s; C.tally(a.id, s); if (C.masteryRecord) C.masteryRecord(p, s); if (a.onStars) a.onStars(s, p); paintSess(); } }, onNext: function () { run('go'); box.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
+    function snip(p) { var d = document.createElement('div'); d.innerHTML = p.intro || ''; d.querySelectorAll('.eqstrip,.art,svg,figure,details,.mathhelp').forEach(function (x) { x.remove(); }); d.querySelectorAll('sub').forEach(function (x) { x.textContent = x.textContent.replace(/\d/g, function (c) { return '₀₁₂₃₄₅₆₇₈₉'[c]; }); }); d.querySelectorAll('p,div,li').forEach(function (x) { x.insertAdjacentText('beforeend', ' '); }); var t = (d.textContent || '').replace(/\s+/g, ' ').trim(); return t.length > 120 ? t.slice(0, 117) + '…' : t; }
+    function paintSess(doneNow) {
+      if (curM !== 'go') { sess.innerHTML = solved ? 'This visit: ' + solved + ' solved · ★ ' + starsT : ''; return; }
+      var tot = extra ? extra.length : ROUND, at = extra ? extra.at + 1 : rd.n + (doneNow ? 0 : 1);
+      sess.innerHTML = '<span class="rdpos">' + (extra ? 'Missed question ' : 'Problem ') + Math.min(at, tot) + ' of ' + tot + '</span><span class="rdbar" aria-hidden="true">' +
+        Array.apply(null, Array(tot)).map(function (x, i) { var it = extra ? null : rd.list[i]; return '<i class="' + (it ? (it.s === 3 ? 'ok' : 'meh') : i === at - 1 ? 'cur' : '') + '"></i>'; }).join('') + '</span>';
     }
-    stage.querySelectorAll('.mode').forEach(function (b) { b.onclick = function () { run(b.dataset.m); }; });
-    a.rerun = function () { run('go'); };
+    function save(p) { if (curM !== 'go' || extra || !a.id) return; C.placeSave({ id: a.id, h: location.hash, t: a.title, i: a.icon, u: a.unit ? a.unit[0] : null, g: p && p._gen || null, n: rd.n, list: rd.list }); }
+    function run(m, given) {
+      curM = m;
+      stage.querySelectorAll('.mode').forEach(function (b) { b.classList.toggle('on', b.dataset.m === m); });
+      if (m === 'go' && !extra && rd.n >= ROUND) rd = { n: 0, list: [] };
+      var p = given || (m === 'ex' ? a.example() : extra ? C.replay(extra.list[extra.at]) || a.make() : a.make());
+      /* no repeats inside one round: try a few times for a problem not already seen this round */
+      if (!given && m === 'go' && !extra) { var seen = rd.list.map(function (x) { return x.x; }); for (var tries = 0; tries < 6 && seen.indexOf(snip(p)) >= 0; tries++) p = a.make(); }
+      paintSess(); save(p);
+      C.flow(box, p, { math: C.MATHFOR && C.MATHFOR[a.id], onMiss: m === 'ex' ? null : function () { C.missAdd(p, a.id); }, example: m === 'ex',
+        nextLabel: m === 'ex' ? null : function (st) {
+          if (extra) return extra.at + 1 >= extra.length ? 'See how I did →' : 'Next missed question →';
+          if (rd.n + 1 >= ROUND) return 'See how I did →';
+          return (typeof a.nextLabel === 'function' ? a.nextLabel(st) : a.nextLabel) || null;
+        },
+        onDone: function (s) {
+          if (m === 'ex') return;
+          solved++; starsT += s; C.tally(a.id, s); if (C.masteryRecord) C.masteryRecord(p, s); if (a.onStars) a.onStars(s, p);
+          var row = { s: s, g: p._gen || null, x: snip(p) };
+          if (extra) { extra.res.push(row); } else { rd.list.push(row); rd.n++; save(null); }
+          paintSess(true);
+        },
+        onNext: function () {
+          if (m !== 'ex' && extra) { extra.at++; if (extra.at >= extra.length) return roundEnd(true); return run('go'); }
+          if (m !== 'ex' && rd.n >= ROUND) return roundEnd(false);
+          run('go'); box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } });
+    }
+    /* the round screen: never a dead end. One recommended next step (solid button), two other choices (outlined). */
+    function roundEnd(wasExtra) {
+      C.coachClose();
+      var list = wasExtra ? extra.res : rd.list, clean = list.filter(function (x) { return x.s === 3; }).length, st = list.reduce(function (t, x) { return t + x.s; }, 0);
+      var miss = rd.list.filter(function (x) { return x.s < 3 && x.g; });
+      if (wasExtra) miss = extra.res.filter(function (x) { return x.s < 3 && x.g; });
+      extra = null; curM = 'done'; sess.innerHTML = '';
+      var u = a.unit ? a.unit[0] : null, rec;
+      if (miss.length) rec = { t: '🔁 Practice Missed Questions (' + miss.length + ')', why: 'Try the exact problems that gave you trouble, while they are fresh.', go: function () { extra = { list: miss.map(function (x) { return x.g; }), length: miss.length, at: 0, res: [] }; run('go'); } };
+      else {
+        var nxt = C.nextSkill ? C.nextSkill(u, a.id) : null;
+        if (nxt) rec = { t: (nxt.lvl === 'new' ? 'Next: ' : 'Practice next: ') + nxt.name + ' →', why: nxt.lvl === 'new' ? 'You haven’t tried this Unit ' + u + ' skill yet.' : 'Your Unit ' + u + ' map says this skill needs more practice.', href: nxt.href };
+        else if (u) rec = { t: '🎯 Unit ' + u + ' Review →', why: 'Every skill in this unit is looking good. Mix them all together, like the test.', href: '#/ureview/' + u };
+        else rec = { t: '↩ Return to Unit →', why: '', href: back || '#/' };
+      }
+      var tone = clean === list.length ? '🎉 Every problem solved on your own.' : clean >= list.length - 1 ? 'Nice round.' : 'This is what practice is for.';
+      box.innerHTML = '<div class="rdend" role="status"><h3>' + (wasExtra ? 'Missed questions done' : 'Round done') + ': ' + clean + ' of ' + list.length + ' solved on your own</h3>' +
+        '<p class="rdsub">' + tone + ' ★ ' + st + ' of ' + list.length * 3 + ' stars. ✓ = no mistakes or hints, △ = you needed help.</p>' +
+        '<ol class="rdlist">' + list.map(function (x) { return '<li class="' + (x.s === 3 ? 'ok' : 'meh') + '"><span class="rdm" aria-hidden="true">' + (x.s === 3 ? '✓' : '△') + '</span><span class="rdx">' + C.esc(x.x || 'Problem') + '</span><span class="rds" aria-label="' + x.s + ' stars">' + C.starRow(x.s) + '</span></li>'; }).join('') + '</ol>' +
+        '<div class="rdrec"><div class="rdlab">Recommended next</div>' + (rec.href ? '<a class="btn primary big" href="' + rec.href + '">' + rec.t + '</a>' : '<button class="btn primary big" data-rec>' + rec.t + '</button>') + (rec.why ? '<p class="rdwhy">' + rec.why + '</p>' : '') + '</div>' +
+        '<div class="actions left"><button class="btn" data-more>✏️ Keep Practicing (' + ROUND + ' more)</button><a class="btn" href="' + (back || '#/') + '">↩ Return to ' + (u ? 'Unit ' + u : 'the list') + '</a></div></div>';
+      var rb = box.querySelector('[data-rec]'); if (rb) rb.onclick = rec.go;
+      box.querySelector('[data-more]').onclick = function () { rd = { n: 0, list: [] }; run('go'); };
+      if (C.placeGet() && C.placeGet().id === a.id) C.placeSave({ id: a.id, h: location.hash, t: a.title, i: a.icon, u: u, g: null, n: ROUND, list: rd.list, done: 1 });
+      box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    stage.querySelectorAll('.mode').forEach(function (b) { b.onclick = function () { extra = null; if (b.dataset.m === 'go' && curM === 'done') rd = { n: 0, list: [] }; run(b.dataset.m); }; });
+    a.rerun = function () { extra = null; run('go'); };
+    var res = resumeFor(a.id);
+    if (res && !res.done) { rd = { n: res.n || 0, list: res.list || [] }; return run('go', res.g ? C.replay(res.g) : null); }
     run(mode || (C.tallyOf(a.id)[0] ? 'go' : 'ex'));
   };
+
   /* Chem Prep or ⚡ Chem Accel (2026-12-10): saved in this browser. null = not chosen (everything shows). */
   var TKEY = 'aslcool-chem-track';
   C.track = function () { try { var t = localStorage.getItem(TKEY); return t === 'prep' || t === 'accel' ? t : null; } catch (e) { return null; } };

@@ -595,5 +595,123 @@
     round();
   }
 
-  window.DRILLS3 = { parallel: function (m) { css(); parallel(m); }, bus: function (m) { css(); bus(m); }, truck: function (m) { css(); truck(m); }, next: function (m) { css(); next(m); }, car: function (m) { css(); carCheck(m); }, buy: function (m) { css(); buy(m); }, visit: function (m) { css(); visit(m); }, tonight: function (m) { css(); tonight(m); }, pulled: function (m) { css(); pulled(m); }, mistake: function (m) { css(); spotMistake(m); }, detective: function (m) { css(); detective(m); }, moments: MOMENTS, pairs: PAIRS };
+  // ===================== 🔄 Turnabouts and Parking Lots (2026-12-10, Colleen's batch 29 pictures in anim/moves) =====================
+  // [id, icon, title, start text (only when frame 00 is a start picture) or null, [steps], lesson]. Steps show frame k (or k+1 when there is a start picture).
+  var MV = 'anim/moves/';
+  var MOVES = [
+    ['two-point-left-alley', '↩️', 'Turnabout using an alley', 'Start in your lane. The alley is on your left.', ['Signal left. Check traffic, then turn into the alley when it is clear.', 'Pull all the way into the alley and stop.', 'Before you back across the sidewalk, stop. Yield to people walking and to traffic.', 'Back up slowly into the near lane, looking behind you and all around. Stop, shift to drive, and go when it is safe.'], ['license', 8]],
+    ['three-point-turn', '🔄', 'Three-point turn', 'Start on the right side of a street with no traffic coming.', ['Check all around and signal left. Turn left slowly toward the other side. Stop before the curb.', 'Check all around again. Back up slowly while steering right. Stop before you reach the edge of the road.', 'Check traffic. Drive forward while steering left, and straighten out in your lane.'], null],
+    ['right-angle-parking', '↘️', 'Angle parking (space on the right)', null, ['Check traffic and signal toward the space. Drive slowly, with room to turn.', 'Turn toward the middle of the space.', 'Straighten the wheels as the car lines up. Stop before the end of the space, then shift to Park.'], null],
+    ['left-angle-parking', '↗️', 'Angle parking (space on the left)', null, ['Check traffic and signal toward the space. Drive slowly, with room to turn.', 'Turn toward the middle of the space.', 'Straighten the wheels as the car lines up. Stop before the end of the space, then shift to Park.'], null],
+    ['perpendicular-parking', '⬇️', 'Pulling into a parking space', null, ['Check all around and signal toward the space.', 'Turn slowly into the space. Watch both front corners of your car.', 'Straighten, center the car, and stop before the end line.'], null],
+    ['reverse-parking', '⬆️', 'Backing into a parking space', null, ['Drive slowly past the space and stop. Check your mirrors, your blind spots, and behind you.', 'Back up slowly, steering toward the space. Watch the front of your car swing out.', 'Straighten as the car lines up and keep backing slowly. Stop before the end of the space.'], null],
+    ['backing-out', '🔙', 'Backing out of a parking space', null, ['Check all around. Yield to people walking and to cars, then back up slowly.', 'Back straight until the front of your car is past the cars next to you.', 'Turn slowly to line up with the aisle. Stop, check traffic, and shift to drive.'], null],
+    ['leave-curb', '➡️', 'Pulling away from the curb', null, ['Signal left. Check your mirrors and look over your left shoulder. Yield to traffic.', 'Pull forward slowly and steer away from the curb. Make sure you clear the car ahead.', 'Straighten out in the lane, and turn off your signal.'], null]];
+  var SPK = '<button class="k-spk noprint" aria-label="Read aloud" data-say="kread">🔊 <span>Read Aloud</span></button>';
+  function moves(main) {
+    var q = (location.hash.split('?')[1] || '').split('&')[0];
+    if (q === 'quiz') return movesQuiz(main);
+    var M = MOVES.filter(function (m) { return m[0] === q; })[0];
+    if (M) return moveSteps(main, M, 0);
+    main.innerHTML = '<div class="card dr3" id="kread"><div class="row"><h2 class="grow" style="margin:0 0 8px">🔄 Turnabouts and Parking Lots</h2>' + SPK + '</div>' +
+      '<p>Pick a move to see it step by step. Every move starts the same way: <b>check all around, signal, and go slowly.</b></p>' +
+      '<div class="row" style="margin:0 0 10px"><a class="btn main" href="#/moves?quiz">🧩 Name That Move</a><a class="btn" href="#/parallel">🅿️ Parallel Parking</a></div>' +
+      '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px">' + MOVES.map(function (m) {
+        return '<a class="pk" href="#/moves?' + m[0] + '" style="text-decoration:none"><img src="' + MV + m[0] + '-sequence.jpg" alt="" style="width:100%;border-radius:10px"><span class="pc"><b>' + m[1] + ' ' + esc(m[2]) + '</b></span></a>'; }).join('') + '</div>' +
+      '<h3 style="margin:16px 0 6px">💡 Good to know</h3><div class="pair">' +
+      '<figure style="margin:0"><img src="' + MV + 'reverse-front-swing.jpg" alt="A car backing up and turning. Its front end swings out the other way." style="width:100%;border-radius:10px"><figcaption>When you back up and turn, the <b>front</b> of your car swings out the other way. Watch it so you don’t hit the car next to you.</figcaption></figure>' +
+      '<figure style="margin:0"><img src="' + MV + 'front-rear-wheel-paths.jpg" alt="A turning car. The back wheels take a tighter path than the front wheels." style="width:100%;border-radius:10px"><figcaption>When you turn, your <b>back wheels</b> take a tighter path than your front wheels. Leave room at corners and curbs.</figcaption></figure></div>' +
+      '<p class="small mute">These pictures show the usual way to do each move. Follow your driving teacher if they show you a different way. Neighboring spaces are empty in the pictures.</p>' +
+      '<div class="row" style="margin-top:10px"><a class="btn" href="#/">🏠 Course</a></div></div>';
+  }
+  function moveSteps(main, M, n) {
+    var steps = (M[3] ? [M[3]] : []).concat(M[4]), N = steps.length, last = n >= N;
+    var pic = last ? M[0] + '-sequence' : M[0] + '-frame-0' + n;
+    var label = M[3] ? (n === 0 ? 'Start' : 'Step ' + n + ' of ' + (N - 1)) : 'Step ' + (n + 1) + ' of ' + N;
+    main.innerHTML = '<div class="card dr3" id="kread"><div class="top"><span>' + M[1] + ' <span>' + esc(M[2]) + '</span> · <span>' + (last ? 'The whole move' : label) + '</span></span>' + SPK + '</div>' +
+      '<img src="' + MV + pic + '.jpg" alt="' + esc(M[2]) + '" style="width:100%;border-radius:12px">' +
+      (last ? '<p><b>The whole move.</b> The numbers show where the car goes, in order. The dotted line is the path of the back wheels.</p>' + (M[5] ? lesson(M[5]) : '') : '<p style="font-size:1.1em;margin:10px 0">' + esc(steps[n]) + '</p>') +
+      '<div class="row" style="margin-top:10px">' + (n ? '<button class="btn" id="mback"><span aria-hidden="true">⬅</span> Back</button>' : '<a class="btn" href="#/moves"><span aria-hidden="true">⬅</span> All Moves</a>') + '<span class="grow"></span>' +
+      (last ? '<a class="btn main" href="#/moves">All Moves</a>' : '<button class="btn main" id="mnext">Next <span aria-hidden="true">➜</span></button>') + '</div></div>';
+    if (main.querySelector('#mback')) main.querySelector('#mback').onclick = function () { moveSteps(main, M, n - 1); };
+    if (main.querySelector('#mnext')) main.querySelector('#mnext').onclick = function () { moveSteps(main, M, n + 1); };
+    window.scrollTo(0, 0);
+  }
+  function movesQuiz(main) {
+    var deck = shuffle(MOVES), i = 0, right = 0;
+    function round() {
+      if (i >= deck.length) { if (right === deck.length) did('moves:perfect'); return score(main, '🔄', right, deck.length, '🎉 You know every move!', '#/moves?quiz', ['#/moves', 'All Moves']); }
+      var M = deck[i], wrong = shuffle(MOVES.filter(function (x) { return x !== M; })).slice(0, 2), ch = shuffle([M].concat(wrong));
+      frame(main, '🧩 Name That Move', i, deck.length);
+      main.querySelector('#dv').innerHTML = '<img src="' + MV + M[0] + '-sequence.jpg" alt="A car making a move, shown in numbered steps." style="width:100%;border-radius:12px">';
+      main.querySelector('#dq').innerHTML = '<p><b>The numbers show where the car goes, in order. Which move is this?</b></p><div class="opts">' + ch.map(function (x) { return '<button class="opt" data-ok="' + (x === M ? 1 : 0) + '"><span>' + esc(x[2]) + '</span></button>'; }).join('') + '</div><div id="dfb"></div>';
+      main.querySelectorAll('#dq .opt').forEach(function (b) { b.onclick = function () {
+        var ok = b.getAttribute('data-ok') === '1'; if (ok) right++;
+        main.querySelectorAll('#dq .opt').forEach(function (x) { x.disabled = true; if (x.getAttribute('data-ok') === '1') x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
+        fb(main, ok, '<b>' + (ok ? '✅ Right!' : '❌ The answer is: ' + esc(M[2])) + '</b><div>' + M[4].map(function (s, k) { return (k + 1) + '. ' + esc(s); }).join('<br>') + '</div>' + (M[5] ? lesson(M[5]) : ''));
+        nextBtn(main, i + 1 >= deck.length, function () { i++; round(); window.scrollTo(0, 0); });
+      }; });
+    }
+    round();
+  }
+
+  // ===================== ⏪ Backing Up (2026-12-10, Colleen's batch 30 pictures in anim/reverse) =====================
+  var RV = 'anim/reverse/', RREF = ['license', 8];
+  var RSTEPS = [
+    ['straight-line-50-feet', 'Back up straight', 'On the driving exam, you back up about 50 feet, slowly and in a straight line. Turn your head to the right and look out the back window.', 'driver-looking-back', 'Turn your head and look back. Can’t turn your head because of a health condition? Tell the examiner. You may use your mirrors.'],
+    ['reverse-steer-left', 'Turn the wheel left: the back goes left', 'When you back up with the wheel turned left, the back of the car moves left, and the front swings right.', null, ''],
+    ['reverse-steer-right', 'Turn the wheel right: the back goes right', 'When you back up with the wheel turned right, the back of the car moves right, and the front swings left.', null, ''],
+    ['front-end-swing', 'Watch the front of your car too', 'When you back up and turn, the front corners of your car swing out the other way. Look forward now and then to check them.', null, ''],
+    ['backing-around-corner', 'Backing around a corner', 'Check the whole path: behind you, beside you, and the front of your car. If you can’t see well or you are not sure there is room, stop.', null, ''],
+    ['backup-camera-display', 'A camera is a helper, not a replacement', 'A backup camera can miss people, bikes, and cars at the sides. Use your mirrors, and turn your head to look.', null, '']];
+  var RQS = [
+    ['straight-line-50-feet', 'On the driving exam, how should you back up?', ['Slowly and straight, about 50 feet, turning your head to look out the back window.', 'Quickly, so it is over fast, using only the camera.', 'Using only your mirrors, without turning your head.'], 'Back up slowly and smoothly in a straight line. Turn your head to the right and look to the rear.', 1],
+    ['quiz-steer-left', 'The front wheels are turned left. You back up. Which way does the back of the car go?', ['Left', 'Right', 'Straight back'], 'Backing up, the back of the car goes the way you turn the wheel: left. The front swings right.'],
+    ['quiz-steer-right', 'The front wheels are turned right. You back up. Which way does the back of the car go?', ['Right', 'Left', 'Straight back'], 'Backing up, the back of the car goes the way you turn the wheel: right. The front swings left.'],
+    ['front-end-swing', 'You are backing up and turning. What else must you watch?', ['The front corners of your car, which swing out the other way.', 'Nothing. Only the back of the car moves.', 'Only the backup camera.'], 'When you back up and turn, the front of your car swings out. Check it so you don’t hit anything.'],
+    ['cone-drifting', 'You are backing between cones and drifting toward one. What should you do?', ['Stop before you hit it. Check, then make a small fix or pull forward and line up again.', 'Speed up to get past it.', 'Keep going. Cones are soft.'], 'Stop before you touch the cone. Then fix it slowly. Stopping to fix it is always OK.'],
+    ['cone-stop-and-reposition', 'The car is about to hit a cone. Should you keep backing up?', ['No. Stop, then pull forward and line up again.', 'Yes. Finish first, then fix it.', 'Yes, but turn the wheel hard.'], 'Stop before you hit the cone, then pull forward and try again.'],
+    ['correction-crooked', 'The car is crooked between the lines. How can you fix it?', ['Stop, check all around, and pull forward to straighten. Then back up again.', 'Keep backing and hope it straightens out.', 'Turn the wheel all the way and speed up.'], 'Stop, check the space around you, and pull forward to straighten out if you need to.'],
+    ['backup-camera-display', 'Is a backup camera enough by itself?', ['No. Also check your mirrors and turn your head to look.', 'Yes. The camera shows everything.', 'Yes, if the lines on the screen are green.'], 'A camera can miss people, bikes, and cars at the sides. Always check all around too.']];
+  function reverse(main) {
+    var q = (location.hash.split('?')[1] || '').split('&')[0];
+    if (q === 'quiz') return revQuiz(main);
+    if (q === 'watch') return revWatch(main, 0);
+    main.innerHTML = '<div class="card dr3" id="kread"><div class="row"><h2 class="grow" style="margin:0 0 8px">⏪ Backing Up</h2>' + SPK + '</div>' +
+      '<p>Learn to back up slowly and safely, and what to do when it goes wrong. There is no timer. Stopping to fix your position is always OK.</p>' +
+      '<img src="' + RV + 'straight-line-50-feet.jpg" alt="A car backing up 50 feet in a straight line." style="width:100%;border-radius:12px">' +
+      '<div class="row" style="margin-top:12px"><a class="btn main" href="#/reverse?watch">▶ Watch the Steps</a><a class="btn" href="#/reverse?quiz">🧩 Backing Up Quiz</a><a class="btn" href="#/moves">🔄 Turnabouts and Parking Lots</a><a class="btn" href="#/">🏠 Course</a></div>' + lesson(RREF) + '</div>';
+  }
+  function revWatch(main, n) {
+    var s = RSTEPS[n], N = RSTEPS.length;
+    main.innerHTML = '<div class="card dr3" id="kread"><div class="top"><span>⏪ <span>Backing Up</span> · <span>Step ' + (n + 1) + ' of ' + N + '</span></span>' + SPK + '</div>' +
+      '<img src="' + RV + s[0] + '.jpg" alt="' + esc(s[1]) + '" style="width:100%;max-height:48vh;object-fit:contain;' + (s[0] === 'backup-camera-display' ? 'max-width:360px;display:block;margin:0 auto;' : '') + 'border-radius:12px">' +
+      '<h3 style="margin:10px 0 4px">' + esc(s[1]) + '</h3><p style="margin:0 0 6px">' + esc(s[2]) + '</p>' +
+      (s[3] ? '<div class="row" style="align-items:center;gap:10px"><img src="' + RV + s[3] + '.jpg" alt="A driver turning her head to look out the back window." style="width:130px;border-radius:10px"><p class="small grow" style="margin:0">' + esc(s[4]) + '</p></div>' : '') +
+      (n === 0 ? lesson(RREF) : '') +
+      '<div class="row" style="margin-top:10px">' + (n ? '<button class="btn" id="rback"><span aria-hidden="true">⬅</span> Back</button>' : '<a class="btn" href="#/reverse"><span aria-hidden="true">⬅</span> Back</a>') + '<span class="grow"></span>' +
+      (n < N - 1 ? '<button class="btn main" id="rnext">Next <span aria-hidden="true">➜</span></button>' : '<a class="btn main" href="#/reverse?quiz">🧩 Backing Up Quiz</a>') + '</div></div>';
+    if (main.querySelector('#rback')) main.querySelector('#rback').onclick = function () { revWatch(main, n - 1); };
+    if (main.querySelector('#rnext')) main.querySelector('#rnext').onclick = function () { revWatch(main, n + 1); };
+    window.scrollTo(0, 0);
+  }
+  function revQuiz(main) {
+    var deck = shuffle(RQS), i = 0, right = 0;
+    function round() {
+      if (i >= deck.length) { if (right === deck.length) did('reverse:perfect'); return score(main, '⏪', right, deck.length, '🎉 You know how to back up safely!', '#/reverse?quiz', ['#/reverse?watch', '▶ Watch the Steps']); }
+      var P = deck[i], order = shuffle([0, 1, 2]);
+      frame(main, '🧩 Backing Up Quiz', i, deck.length);
+      main.querySelector('#dv').innerHTML = '<img src="' + RV + P[0] + '.jpg" alt="' + esc(P[1]) + '" style="width:100%;max-height:48vh;object-fit:contain;' + (P[0] === 'backup-camera-display' ? 'max-width:360px;display:block;margin:0 auto;' : '') + 'border-radius:12px">';
+      main.querySelector('#dq').innerHTML = '<p><b>' + esc(P[1]) + '</b></p><div class="opts">' + order.map(function (k) { return '<button class="opt" data-k="' + k + '"><span>' + esc(P[2][k]) + '</span></button>'; }).join('') + '</div><div id="dfb"></div>';
+      main.querySelectorAll('#dq .opt').forEach(function (b) { b.onclick = function () {
+        var ok = b.getAttribute('data-k') === '0'; if (ok) right++;
+        main.querySelectorAll('#dq .opt').forEach(function (x) { x.disabled = true; if (x.getAttribute('data-k') === '0') x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
+        fb(main, ok, '<b>' + (ok ? '✅ Right!' : '❌ The answer is: ' + esc(P[2][0])) + '</b><div>' + esc(P[3]) + '</div>' + (P[4] ? lesson(RREF) : ''));
+        nextBtn(main, i + 1 >= deck.length, function () { i++; round(); window.scrollTo(0, 0); });
+      }; });
+    }
+    round();
+  }
+
+  window.DRILLS3 = { reverse: function (m) { css(); reverse(m); }, moves: function (m) { css(); moves(m); }, parallel: function (m) { css(); parallel(m); }, bus: function (m) { css(); bus(m); }, truck: function (m) { css(); truck(m); }, next: function (m) { css(); next(m); }, car: function (m) { css(); carCheck(m); }, buy: function (m) { css(); buy(m); }, visit: function (m) { css(); visit(m); }, tonight: function (m) { css(); tonight(m); }, pulled: function (m) { css(); pulled(m); }, mistake: function (m) { css(); spotMistake(m); }, detective: function (m) { css(); detective(m); }, moments: MOMENTS, pairs: PAIRS };
 })();

@@ -149,6 +149,24 @@
   C.pageReview = function (stage, parts) { R1.page(stage, parts); };
   C.pageReview2 = function (stage, parts) { R2.page(stage, parts); };
   C.unitMap = function (u) { return forUnit(u).unitMap(u); };
+  /* the one recommended next skill in a unit after a practice round (2026-12-10): a skill that needs practice first,
+     then one not tried yet, skipping the activity just practiced. null = the whole unit looks good (→ Unit review). */
+  var RANK = { red: 0, yellow: 1, new: 2 };
+  C.nextSkill = function (u, actId) {
+    if (!u) return null;
+    var R = forUnit(u), key = actId ? 'ACT_' + actId.toUpperCase() : '', A = C.A || {};
+    var cands = R.list(u).filter(function (s) { var l = R.level(s[1]); return l !== 'green' && C['ACT_' + s[3]] && 'ACT_' + s[3] !== key && !(A[actId] && C['ACT_' + s[3]] === A[actId]); });
+    cands.sort(function (x, y) { return RANK[R.level(x[1])] - RANK[R.level(y[1])]; });
+    var s = cands[0]; if (!s) return null;
+    return { id: s[1], name: s[2], lvl: R.level(s[1]), href: '#/' + R.cfg.route + '/skill/' + s[1] };
+  };
+  /* home page: the skills that need practice most, across the whole course (red first, then yellow) */
+  C.weakSkills = function () {
+    var out = [];
+    [R1, R2].forEach(function (R) { R.list().forEach(function (s) { var l = R.level(s[1]); if (l === 'red' || l === 'yellow') out.push({ id: s[1], name: s[2], u: s[0], lvl: l, href: '#/' + R.cfg.route + '/skill/' + s[1] }); }); });
+    out.sort(function (x, y) { return RANK[x.lvl] - RANK[y.lvl] || x.u - y.u; });
+    return out;
+  };
   /* called by C.activity after every finished practice problem, anywhere on the site */
   C.masteryRecord = function (p, stars) {
     [R1, R2].forEach(function (R) {

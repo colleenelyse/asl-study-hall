@@ -81,6 +81,7 @@
   C.labOpen = function (stage, a) {
     if (obs) { obs.disconnect(); obs = null; }
     var r = a.page(stage), H = C.LABHELP && C.LABHELP[a.id];
+    if (a.lab && a.id && C.placeSave) C.placeSave({ id: a.id, h: location.hash, t: a.title, i: a.icon, u: a.unit ? a.unit[0] : null, lab: 1 }); /* Continue Learning */
     if (!H || !a.lab) return r;
     css();
     decorate(stage, a.id, H);

@@ -266,7 +266,7 @@
       h = '<div class="gl-uhead" style="--uc:' + col + '"><b>Unit ' + unit + ': ' + UN[unit] + '</b><span>' + rows.length + ' words' + (rows.some(function (e) { return e.eq; }) ? ' · 🟰 ' + rows.filter(function (e) { return e.eq; }).length + ' equations' : '') + '</span></div>' +
         (C.wordQuiz && C.wordQuiz(unit) ? '<div class="gl-check"><button class="btn primary" data-chk>🧠 Check yourself: one quick question</button></div>' : '') +
         '<div class="gl-cards">' + rows.map(function (e) {
-          return '<div class="gl-card" style="--uc:' + col + '"><div class="gl-ct">' + e.t + (e.a ? ' <span class="acc">⚡ Accel</span>' : '') + '</div><div class="gl-cd">' + e.d + '</div>' +
+          return '<div class="gl-card" style="--uc:' + col + '"><div class="gl-ct">' + e.t + (e.a ? ' <span class="acc">⚡ Accel</span>' : '') + (C.sayBtn ? C.sayBtn('card') : '') + '</div><div class="gl-cd">' + e.d + '</div>' +
             (e.eq ? '<div class="gl-eq">' + e.eq.replace(/_([a-z]+)/g, '<sub>$1</sub>') + '</div>' : '') + '</div>';
         }).join('') + '</div>';
       rows = rows.length ? rows : [];
