@@ -17,6 +17,8 @@
   function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
   function unit(id) { for (var i = 0; i < CC.units.length; i++) if (CC.units[i].id === id) return CC.units[i]; return null; }
   function el(html) { var d = document.createElement('div'); d.innerHTML = html; return d.firstElementChild; }
+  /* every simulator's id, unit, icon, title and sub, in listing order (sims-index.js; the sim files load only when opened) */
+  function simIdx() { return CC.simIndex || CC.simList || []; }
 
   /* ---------- read aloud ---------- */
   var voice = null;
@@ -172,7 +174,7 @@
     return CC.units.map(function (u) { var sc = unitScore(u.id); return [u, sc === undefined ? -1 : sc]; }).sort(function (a, b) { return a[1] - b[1]; }).slice(0, n).map(function (x) { return x[0]; });
   }
   function planTasks(d) {
-    var w = weakUnits(2), u = w[0], sims = (CC.simList || []).filter(function (x) { return x.unit === u.id && !simMastered(x.id); });
+    var w = weakUnits(2), u = w[0], sims = simIdx().filter(function (x) { return x.unit === u.id && !simMastered(x.id); });
     var sim = sims.filter(function (x) { return best('sim:' + x.id) === undefined; })[0] || sims[0];
     var T = [];
     if (d === 0) {
@@ -260,7 +262,7 @@
       qs.push(Math.random() < 0.5 && ds.length ? partQ(pick(ds), true) : (Math.random() < 0.5 ? toolQ(true) : dashQ()));
       var weak = order[0][0];
       runQuiz(box, shuffle(dedupe(qs)).slice(0, 12), { id: 'study', back: '#', again: go, byUnit: true, extra: function () {
-        var sims = (CC.simList || []).filter(function (x) { return x.unit === weak && !simMastered(x.id); });
+        var sims = simIdx().filter(function (x) { return x.unit === weak && !simMastered(x.id); });
         var s = sims.filter(function (x) { return best('sim:' + x.id) === undefined; })[0] || sims[0];
         var left = missCount();
         return '<div class="card inner"><h3>Next</h3>' + (left ? '<p>' + left + ' question' + (left === 1 ? ' is' : 's are') + ' still on your try-again list. Come back later and tap <b>Study what I need most</b> again.</p>' : '<p>Your try-again list is empty. 🎉</p>') +
@@ -271,7 +273,7 @@
 
   function readyPage() {
     var runs = store.finalRuns || [], last = runs.length ? runs[runs.length - 1] : null;
-    var sims = CC.simList || [], simsDone = sims.filter(function (x) { return best('sim:' + x.id) !== undefined; }).length;
+    var sims = simIdx(), simsDone = sims.filter(function (x) { return best('sim:' + x.id) !== undefined; }).length;
     var strong = 0, talk = [];
     var rows = CC.units.map(function (u) {
       var q = best('quiz:' + u.id), t = last && last.by && last.by[u.id] ? last.by[u.id] : null;
@@ -374,7 +376,7 @@
   /* ---------- 📤 send my progress (2026-12-10) ----------
      A short plain-text summary she can copy, email, or screenshot. No name, email, or anything that identifies her. */
   function progressInfo() {
-    var sims = CC.simList || [], runs = store.finalRuns || [], rd = store.read || {}, I = {};
+    var sims = simIdx(), runs = store.finalRuns || [], rd = store.read || {}, I = {};
     I.date = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
     I.units = CC.units.map(function (u) {
       var nr = (u.notes || []).filter(function (s, i) { return rd[u.id + ':' + i]; }).length;
@@ -452,7 +454,7 @@
   /* ---------- games & simulators: every interactive activity in one place ---------- */
   function playItems() {
     var L = [];
-    (CC.simList || []).forEach(function (x) { L.push({ h: '#sim/' + x.id, i: x.icon, t: x.title, s: x.sub, u: x.unit, k: 'sim', b: best('sim:' + x.id) }); });
+    simIdx().forEach(function (x) { L.push({ h: '#sim/' + x.id, i: x.icon, t: x.title, s: x.sub, u: x.unit, k: 'sim', b: best('sim:' + x.id) }); });
     [['#vin', '🔢', 'VIN decoder', 'Tap each character; then practice', 'vin'],
      ['#tirecode', '🛞', 'Tire code reader', 'Read P215/65R15 and the DOT date', 'tires'],
      ['#oilgrade', '🛢️', 'Oil grades (5W-30)', 'Which is thicker? What does W mean?', 'oil'],
@@ -690,7 +692,7 @@
   }
   function unitPage(id) {
     var u = unit(id); if (!u) return home();
-    var sims = (CC.simList || []).filter(function (s) { return s.unit === id; });
+    var sims = simIdx().filter(function (s) { return s.unit === id; });
     var nq = bankRows(u).length, ut = best('utest:' + id), rd = store.read || {};
     var nread = u.notes.filter(function (s, i) { return rd[id + ':' + i]; }).length;
     function tile(h, icon, name, sub, b) { return '<a class="ptile" href="' + h + '" style="--uc:' + u.color + '"><span class="si">' + icon + '</span><b>' + esc(name) + '</b>' + (sub ? '<span class="ps">' + esc(sub) + '</span>' : '') + (b !== undefined ? '<span class="best">Best: ' + b + '%</span>' : '') + '</a>'; }
@@ -1261,7 +1263,7 @@
       var weak = units.filter(function (u) { return by[u][0] / by[u][1] < 0.8; }).slice(0, 3);
       var study = weak.length ? '<div class="card inner"><h3>Study these next</h3>' + weak.map(function (u) {
         var U = unit(u); if (!U) return '';
-        var sims = (CC.simList || []).filter(function (s) { return s.unit === u; }).slice(0, 3);
+        var sims = simIdx().filter(function (s) { return s.unit === u; }).slice(0, 3);
         return '<div class="srow"><b>' + U.icon + ' ' + esc(U.name) + '</b> <span class="small">(' + by[u][0] + ' of ' + by[u][1] + ' right)</span><div class="chips">' +
           '<a class="chipbtn on" href="#u/' + u + '">📖 Notes</a><a class="chipbtn" href="#cards/' + u + '">🃏 Flashcards</a><a class="chipbtn" href="#quiz/' + u + '">✅ Quiz</a>' +
           sims.map(function (s) { return '<a class="chipbtn" href="#sim/' + s.id + '">' + s.icon + ' ' + esc(s.title) + '</a>'; }).join('') + '</div></div>';
@@ -1803,8 +1805,92 @@
   }
 
   /* ---------- simulators (sims.js) ---------- */
+  /* Lazy loading (2026-12-10): a sim's file (plus sims.js and any file it borrows from, CC.simDeps) loads the first
+     time it is opened. Scripts are added with async = false so they run in order while downloading together. */
+  var simFiles = {};   /* file -> 'ok' | 'wait' (a script tag is out) */
+  var simWaiters = {}; /* file -> [callbacks] */
+  var simTok = 0;
+  function simUrl(f) { var v = CC.simVer && CC.simVer[f]; return f + (v ? '?v=' + v : ''); }
+  function simChain(s) {
+    var f = s.file || ('sim-' + s.id + '.js'), L = [CC.simBase || 'sims.js'];
+    ((CC.simDeps || {})[f] || []).forEach(function (d) { if (L.indexOf(d) < 0) L.push(d); });
+    if (L.indexOf(f) < 0) L.push(f);
+    return L;
+  }
+  function simLoadFile(f, cb) {
+    if (simFiles[f] === 'ok') return cb(true);
+    (simWaiters[f] = simWaiters[f] || []).push(cb);
+    if (simFiles[f] === 'wait') return;
+    simFiles[f] = 'wait';
+    var sc = document.createElement('script');
+    sc.src = simUrl(f); sc.async = false;
+    function done(ok) {
+      sc.onload = sc.onerror = null;
+      if (ok) simFiles[f] = 'ok'; else { delete simFiles[f]; if (sc.parentNode) sc.parentNode.removeChild(sc); }
+      var w = simWaiters[f] || []; delete simWaiters[f];
+      w.forEach(function (fn) { fn(ok); });
+    }
+    sc.onload = function () { done(true); };
+    sc.onerror = function () { done(false); };
+    document.body.appendChild(sc);
+  }
+  function simLoad(s, cb) {
+    var L = simChain(s), left = L.length, res = {};
+    L.forEach(function (f) {
+      simLoadFile(f, function (ok) {
+        res[f] = ok;
+        if (--left) return;
+        var bad = -1;
+        L.forEach(function (g, i) { if (!res[g] && bad < 0) bad = i; });
+        var fine = bad < 0 && simReady(s);
+        /* a file that ran after a missing one may have run without its helpers: fetch it again next time */
+        if (!fine) L.forEach(function (g, i) { if (i >= (bad < 0 ? L.length - 1 : bad)) delete simFiles[g]; });
+        cb(fine);
+      });
+    });
+  }
+  /* while a student is on a sim, quietly fetch (not run) the next sims in the same unit so they open fast */
+  function simPrefetch(s) {
+    var all = simIdx(), same = all.filter(function (x) { return x.unit === s.unit; }), i = same.indexOf(s), next = [];
+    for (var k = 1; k < same.length && next.length < 2; k++) next.push(same[(i + k) % same.length]);
+    setTimeout(function () {
+      next.forEach(function (x) {
+        simChain(x).forEach(function (f) {
+          if (simFiles[f] || document.querySelector('link[data-simpf="' + f + '"]')) return;
+          var l = document.createElement('link'); l.rel = 'prefetch'; l.as = 'script'; l.href = simUrl(f); l.setAttribute('data-simpf', f);
+          document.head.appendChild(l);
+        });
+      });
+    }, 1500);
+  }
+  /* ready = its runner exists and every file it needs ran (when the sims are all on the page, as before, CC.simIndex is absent) */
+  function simReady(s) {
+    if (!CC.sims || typeof CC.sims[s.id] !== 'function') return false;
+    return !CC.simIndex || simChain(s).every(function (f) { return simFiles[f] === 'ok'; });
+  }
+  function simLoadPage(s) {
+    var u = unit(s.unit), tok = ++simTok, slow;
+    function here() { var p = location.hash.replace(/^#/, '').split('/'); return tok === simTok && p[0] === 'sim' && p[1] === s.id; }
+    function fail(slowOnly) {
+      var box = document.getElementById('simbox'); if (!box) return;
+      box.innerHTML = '<p><b>' + (slowOnly ? 'This is taking a while.' : 'This simulator didn’t load.') + '</b> ' +
+        (slowOnly ? 'Your internet may be slow.' : 'Check that you are online.') + ' Then tap Try again.</p>' +
+        '<p><button type="button" class="btn primary" id="simretry">↻ Try again</button></p>';
+      document.getElementById('simretry').onclick = function () { simPage(s.id); };
+    }
+    page(s.icon + ' ' + esc(s.title), esc(s.sub), ['#u/' + u.id, u.name], '<div class="card" id="simbox"><p>Loading…</p></div>');
+    slow = setTimeout(function () { if (here()) fail(true); }, 15000);
+    simLoad(s, function (ok) {
+      clearTimeout(slow);
+      if (!here()) return;
+      if (ok) simPage(s.id); else fail(false);
+    });
+  }
+
   function simPage(id) {
-    var s = (CC.simList || []).filter(function (x) { return x.id === id; })[0]; if (!s || !CC.sims[id]) return home();
+    var s = simIdx().filter(function (x) { return x.id === id; })[0]; if (!s) return home();
+    if (!simReady(s)) return simLoadPage(s);
+    simTok++; simPrefetch(s);
     var u = unit(s.unit);
     var chal = !!store.chal, hints = 0;
     var cb = best('simc:' + id), ch = store['simh:' + id];

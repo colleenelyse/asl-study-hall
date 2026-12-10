@@ -824,5 +824,45 @@
     round();
   }
 
-  window.DRILLS3 = { control: function (m) { css(); control(m); }, turns: function (m) { css(); turns(m); }, reverse: function (m) { css(); reverse(m); }, moves: function (m) { css(); moves(m); }, parallel: function (m) { css(); parallel(m); }, bus: function (m) { css(); bus(m); }, truck: function (m) { css(); truck(m); }, next: function (m) { css(); next(m); }, car: function (m) { css(); carCheck(m); }, buy: function (m) { css(); buy(m); }, visit: function (m) { css(); visit(m); }, tonight: function (m) { css(); tonight(m); }, pulled: function (m) { css(); pulled(m); }, mistake: function (m) { css(); spotMistake(m); }, detective: function (m) { css(); detective(m); }, moments: MOMENTS, pairs: PAIRS };
+  // ===================== 📏 How Big Is Your Car? (2026-12-10, Colleen's batch 33 pictures in anim/size) =====================
+  // Not in the handbook: judging clearance is usual driver-ed teaching (labeled on the page). The numbers describe one example car only.
+  var SZ = 'anim/size/';
+  var SQS = [
+    ['vehicle-dimensions', 'You need to fit through a narrow opening. Which width matters?', ['The width from mirror to mirror (7.2 feet here)', 'The width of the body only (6.2 feet here)', 'The length of the car (15 feet here)'], 'Your side mirrors stick out past the body. Count them when you judge a tight space.', 'A car seen from above: 15 feet long, 6.2 feet wide at the body, and 7.2 feet wide counting the mirrors.'],
+    ['garage-9-feet', 'This car is 7.2 feet wide with its mirrors. The opening is 9 feet wide. Will it fit?', ['Yes, if the car is lined up straight and goes slowly.', 'No. It is too wide.', 'Yes, so you can drive through fast.'], 'There is room, but not much: about 10 inches on each side. Line up straight and go slowly.', 'A car seen from above, lined up with a 9-foot opening between two walls.'],
+    ['garage-7-feet', 'This car is 7.2 feet wide with its mirrors. The opening is 7 feet wide. What should you do?', ['Stop. The mirrors are wider than the opening, so find another way.', 'Go slowly. It will squeeze through.', 'Speed up so the mirrors bend back.'], 'The opening is narrower than the car with its mirrors. Stop and choose another way.', 'A car seen from above, lined up with a 7-foot opening between two walls.'],
+    ['driver-side-6-in', 'There is a wall on the driver’s side. Which part of the car is closest to it?', ['The driver’s side mirror', 'The front bumper', 'The back tire'], 'The mirror sticks out the farthest. Check the mirrors as well as the body.', 'A car seen from above with a wall 6 inches from its driver’s side mirror.'],
+    ['passenger-side-24-in', 'Which side of the car is the wall on?', ['The passenger side (the right side)', 'The driver’s side (the left side)', 'In front of the car'], 'In the U.S., the driver sits on the left, so the right side is the passenger side. That side is harder to judge from the driver’s seat.', 'A car seen from above with a wall 24 inches from its passenger side mirror.'],
+    ['front-bumper-6-in', 'You are pulling forward into a garage. The bumper is this close to the wall. What should you do?', ['Stop now.', 'Keep going a little more.', 'Speed up to finish parking.'], 'When you are very close, stop before you touch. If you are not sure, stop and check.', 'A car seen from above with its front bumper 6 inches from a wall.'],
+    ['rear-bumper-6-in', 'You are backing up toward a wall. The back bumper is this close. What should you do?', ['Stop now.', 'Keep backing until you hear a bump.', 'Watch only the backup camera and keep going.'], 'Stop before contact. A backup camera helps, but it does not replace your mirrors and turning around to look.', 'A car seen from above with its back bumper 6 inches from a wall.'],
+    ['low-obstacle-front', 'Why look around your car before you get in and drive?', ['Low things close to the car can be hidden by the hood.', 'To check if the car is clean.', 'You don’t need to. The mirrors show everything.'], 'From the driver’s seat, you can’t see the ground right in front of the car. Small children, pets, and toys can be hidden there.', 'A car seen from the side. A dotted line from the driver’s eyes goes over the hood and misses a small box on the ground in front of the car.']];
+  function size(main) {
+    var q = (location.hash.split('?')[1] || '').split('&')[0];
+    if (q === 'quiz') return sizeQuiz(main);
+    main.innerHTML = '<div class="card dr3" id="kread"><div class="row"><h2 class="grow" style="margin:0 0 8px">📏 How Big Is Your Car?</h2>' + SPK + '</div>' +
+      '<p>Know how much room your car needs. Your mirrors stick out past the body, and you can’t see low things close to the car. If you are not sure there is room, stop and check.</p>' +
+      '<div class="pair"><figure style="margin:0"><img src="' + SZ + 'vehicle-dimensions.jpg" alt="' + esc(SQS[0][4]) + '" style="width:100%;border-radius:12px"><figcaption class="small">This example car is 15 feet long and 6.2 feet wide. With its mirrors, it is 7.2 feet wide.</figcaption></figure>' +
+      '<figure style="margin:0"><img src="' + SZ + 'low-obstacle-front.jpg" alt="' + esc(SQS[7][4]) + '" style="width:100%;border-radius:12px"><figcaption class="small">Low things close to the car can be hidden by the hood. Walk around your car before you drive.</figcaption></figure></div>' +
+      '<div class="row" style="margin-top:12px"><a class="btn main" href="#/size?quiz">🧩 Will It Fit?</a><a class="btn" href="#/control">🎛️ Car Control</a><a class="btn" href="#/">🏠 Course</a></div>' +
+      '<p class="small mute">This is not in the Rules of the Road handbook. It is the way most driving teachers show it. The numbers are for one example car, not rules for every car. Follow your driving teacher.</p></div>';
+  }
+  function sizeQuiz(main) {
+    var deck = shuffle(SQS), i = 0, right = 0;
+    function round() {
+      if (i >= deck.length) { if (right === deck.length) did('size:perfect'); return score(main, '📏', right, deck.length, '🎉 You know how big your car is!', '#/size?quiz', ['#/size', '📏 How Big Is Your Car?']); }
+      var P = deck[i], order = shuffle([0, 1, 2]);
+      frame(main, '🧩 Will It Fit?', i, deck.length);
+      main.querySelector('#dv').innerHTML = '<img src="' + SZ + P[0] + '.jpg" alt="' + esc(P[4]) + '" style="width:100%;max-height:46vh;object-fit:contain;border-radius:12px">';
+      main.querySelector('#dq').innerHTML = '<p><b>' + esc(P[1]) + '</b></p><div class="opts">' + order.map(function (k) { return '<button class="opt" data-k="' + k + '"><span>' + esc(P[2][k]) + '</span></button>'; }).join('') + '</div><div id="dfb"></div>';
+      main.querySelectorAll('#dq .opt').forEach(function (b) { b.onclick = function () {
+        var ok = b.getAttribute('data-k') === '0'; if (ok) right++;
+        main.querySelectorAll('#dq .opt').forEach(function (x) { x.disabled = true; if (x.getAttribute('data-k') === '0') x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
+        fb(main, ok, '<b>' + (ok ? '✅ Right!' : '❌ The answer is: ' + esc(P[2][0])) + '</b><div>' + esc(P[3]) + '</div>');
+        nextBtn(main, i + 1 >= deck.length, function () { i++; round(); window.scrollTo(0, 0); });
+      }; });
+    }
+    round();
+  }
+
+  window.DRILLS3 = { size: function (m) { css(); size(m); }, control: function (m) { css(); control(m); }, turns: function (m) { css(); turns(m); }, reverse: function (m) { css(); reverse(m); }, moves: function (m) { css(); moves(m); }, parallel: function (m) { css(); parallel(m); }, bus: function (m) { css(); bus(m); }, truck: function (m) { css(); truck(m); }, next: function (m) { css(); next(m); }, car: function (m) { css(); carCheck(m); }, buy: function (m) { css(); buy(m); }, visit: function (m) { css(); visit(m); }, tonight: function (m) { css(); tonight(m); }, pulled: function (m) { css(); pulled(m); }, mistake: function (m) { css(); spotMistake(m); }, detective: function (m) { css(); detective(m); }, moments: MOMENTS, pairs: PAIRS };
 })();
