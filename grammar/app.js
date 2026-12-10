@@ -78,6 +78,7 @@
     }).join('');
     var mb = best('mix:' + s.id);
     acts += '<a class="act mixact" href="#mix/' + s.id + '"><span class="ai">' + ico('nv-mixed-review', 'aiimg') + '</span><span><span class="an">Mixed practice: Skill ' + s.num + '</span><br><span class="ap">15 questions from every activity above</span></span>' + (mb !== undefined ? '<span class="lt">' + mb + '%</span>' : '') + '</a>';
+    acts += '<a class="act" href="#cards/' + s.id + '"><span class="ai">' + ico('s-sticky', 'aiimg') + '</span><span><span class="an">Rule flashcards: Skill ' + s.num + '</span><br><span class="ap">Quick review of the rules, one card at a time</span></span></a>';
     page(['#', 'All skills'],
       '<div class="ptitle"><span class="unum" style="background:' + s.color + '">' + s.num + '</span> <h2 style="display:inline;vertical-align:middle">' + esc(s.full) + '</h2></div>' +
       '<div class="ucols"><div class="card"><h3 class="ch">' + ico('nv-review', 'h2img') + 'Learn it</h3>' + notes + '</div><div class="card"><h3 class="ch">' + ico('nv-practice', 'h2img') + 'Practice</h3>' + acts + '</div></div>');
@@ -1145,6 +1146,61 @@
     run(shuffle(list.slice(0, 10)), { mixed: true, review: true, noFollow: true, title: '📝 Review my mistakes', key: null, back: ['#', 'All skills'], again: reviewRun });
   }
 
+  /* ---------- rule flashcards (2026-12-09) ---------- */
+  var CARDS = [
+    ['trans', 'What does a transition do?', 'It connects two ideas and shows <b>how</b> they are related: add, example, result, contrast, time, and more.', 'The bus was late. <b>As a result,</b> I missed first period.'],
+    ['trans', 'A transition starts a sentence. What punctuation goes after it?', 'A <b>comma</b>.', '<b>However,</b> we stayed until the end.'],
+    ['trans', 'How do you join two complete sentences with a word like “however”?', '<b>Semicolon before</b> it, <b>comma after</b> it.', 'It rained<b>;</b> however<b>,</b> we still played.'],
+    ['trans', 'A transition interrupts the middle of a sentence. What do you add?', 'A <b>comma on both sides</b>.', 'We<b>,</b> however<b>,</b> stayed.'],
+    ['trans', 'Name 3 transitions that show a RESULT.', 'as a result, therefore, consequently (also: so, thus).', 'I studied<b>; therefore,</b> I passed.'],
+    ['trans', 'Name 3 transitions that show a CONTRAST.', 'however, on the other hand, nevertheless (also: instead, still).', 'I was tired<b>; nevertheless,</b> I finished.'],
+    ['pron', 'What is an antecedent?', 'The noun a pronoun refers back to.', '<b>Maya</b> lost <b>her</b> keys. (Maya → her)'],
+    ['pron', 'One person (a student, the girl) vs. more than one (the students)?', 'One → <b>he, she, he or she</b>. More than one → <b>they, their</b>.', 'A student should bring <b>his or her</b> book. The students brought <b>their</b> books.'],
+    ['pron', 'Groups acting as one (team, class, band, family) take which pronoun?', '<b>it / its</b>.', 'The team won <b>its</b> first game.'],
+    ['pron', '“Each,” “one” and “every” are singular or plural?', '<b>Singular</b>. Skip the “of the …” words to find the real subject.', '<b>Each</b> of the boys brought <b>his</b> lunch.'],
+    ['pron', 'Two nouns joined by “or” or “nor.” Which one does the pronoun match?', 'The <b>closer</b> noun (the magnet rule).', 'Neither the coach nor the <b>players</b> forgot <b>their</b> water.'],
+    ['pron', 'its or it’s?', '<b>its</b> = belongs to it. <b>it’s</b> = it is (or it has).', '<b>It’s</b> cold, so the dog wants <b>its</b> blanket.'],
+    ['pron', 'What about everyone, everybody, someone, anyone?', 'Your class slides accept <b>their</b>.', '<b>Everyone</b> grabbed <b>their</b> coat.'],
+    ['sent', 'What is an independent clause (IC)?', 'A <b>subject + verb</b> that makes a complete thought. It can stand alone.', '<b>The dog barked.</b>'],
+    ['sent', 'What is a dependent clause (DC)?', 'A subject + verb that starts with a <b>marker word</b> (because, when, if, although, since…). It can’t stand alone.', '<b>because the dog barked</b>'],
+    ['sent', 'Simple, compound, complex, compound-complex?', 'Simple = 1 IC. Compound = 2+ ICs. Complex = 1 IC + 1+ DC. Compound-complex = 2+ ICs + 1+ DC.', 'I ran. (simple) / I ran, and she walked. (compound) / I ran because I was late. (complex) / I ran, and she walked because we were late. (compound-complex)'],
+    ['sent', 'What are the FANBOYS?', '<b>F</b>or, <b>A</b>nd, <b>N</b>or, <b>B</b>ut, <b>O</b>r, <b>Y</b>et, <b>S</b>o. Put a comma before one when it joins two ICs.', 'I was hungry<b>, so</b> I ate.'],
+    ['sent', 'The DC comes first. Comma or no comma?', '<b>Comma</b> after the DC. (IC first? Usually no comma.)', 'When the bell rang<b>,</b> we left. / We left when the bell rang.'],
+    ['sent', 'What is a comma splice, and how do you fix it?', 'Two ICs joined with <b>only a comma</b>. Fix: period, semicolon, or comma + FANBOYS.', '<s>I was late, I missed it.</s> → I was late<b>;</b> I missed it.'],
+    ['sent', 'What is a fragment?', 'A piece of a sentence: missing a subject or verb, or a DC standing alone.', '<s>Because I forgot.</s> → I was late because I forgot.'],
+    ['appo', 'What is an appositive?', 'A noun phrase that <b>renames</b> the noun right next to it.', 'Ms. Lee, <b>our science teacher</b>, brought a snake.'],
+    ['appo', 'Essential or extra? How do you tell, and what changes?', '<b>Cover it up.</b> Still clear which one? It’s extra → commas. Not clear? Essential → no commas.', 'My friend <b>Sam</b> (I have many friends) vs. My mom, <b>Lisa</b>, (I have one mom)'],
+    ['appo', 'How do dashes work with extra information?', 'Dashes set off extra info with <b>emphasis</b>. Use a pair in the middle, one at the end.', 'The prize — <b>a brand-new bike</b> — was mine.'],
+    ['appo', 'What is the Oxford comma?', 'The comma before “and” or “or” in a list of three or more.', 'I invited my parents, Taylor<b>,</b> and Jordan.']
+  ];
+  function cardsPage(only) {
+    store.cards = store.cards || {};
+    var deck = CARDS.map(function (c, k) { return k; }).filter(function (k) { return !only || CARDS[k][0] === only; });
+    var queue = shuffle(deck.filter(function (k) { return !store.cards[k]; })).concat(shuffle(deck.filter(function (k) { return store.cards[k]; })));
+    var flipped = false;
+    function known() { return deck.filter(function (k) { return store.cards[k]; }).length; }
+    function draw() {
+      var k = queue[0], c = CARDS[k], s = skill(c[0]);
+      page(['#', 'All skills'], '<div class="card"><h2>' + ico('s-sticky', 'h2img') + 'Rule flashcards</h2><p class="lead">Read the question, say the answer in your head, then tap the card to check. <b>' + known() + ' of ' + deck.length + '</b> marked “Got it.”</p>' +
+        '<div class="chips"><a class="chipbtn' + (!only ? ' on' : '') + '" href="#cards">All skills</a>' + GR.skills.map(function (x) { return '<a class="chipbtn' + (only === x.id ? ' on' : '') + '" href="#cards/' + x.id + '">' + x.icon + ' Skill ' + x.num + '</a>'; }).join('') + '</div></div>' +
+        '<div class="fcard' + (flipped ? ' flip' : '') + '" id="fc" style="--uc:' + s.color + '"><div class="fctag">' + s.icon + ' Skill ' + s.num + ': ' + esc(s.name) + (store.cards[k] ? ' · ✅ got it before' : '') + '</div>' +
+        (flipped ? '<div class="fcq small">' + esc(c[1]) + '</div><div class="fca">' + c[2] + '</div><div class="fcex">Example: ' + c[3] + '</div>' : '<div class="fcq">' + esc(c[1]) + '</div><div class="small fchint">👆 Tap to flip</div>') + '</div>' +
+        '<div class="actions" style="justify-content:center">' + sayBtn(flipped ? plain(c[2]) + ' Example: ' + plain(c[3]) : c[1], flipped ? 'Read answer' : 'Read question') +
+        (flipped ? '<button class="btn" id="again">🔁 Study again</button><button class="btn primary" id="got">✅ Got it</button>' : '<button class="btn primary" id="flip">Flip</button>') + '</div>');
+      document.getElementById('fc').onclick = function () { flipped = !flipped; draw(); };
+      var f = document.getElementById('flip'); if (f) f.onclick = function () { flipped = true; draw(); };
+      var g = document.getElementById('got'); if (g) g.onclick = function () { store.cards[k] = 1; save(); queue.shift(); next(); };
+      var a = document.getElementById('again'); if (a) a.onclick = function () { delete store.cards[k]; save(); queue.push(queue.shift()); next(); };
+    }
+    function next() {
+      flipped = false;
+      if (queue.length) return draw();
+      page(['#', 'All skills'], '<div class="card" style="text-align:center">' + ico('ac-completed', 'scimg') + '<h2>Deck done!</h2><p class="lead">You have <b>' + known() + ' of ' + deck.length + '</b> cards marked “Got it.” Now try the rules for real in a practice round.</p><div class="actions" style="justify-content:center"><a class="btn primary" href="' + (only ? '#mix/' + only : '#test') + '">' + (only ? 'Mixed practice for this skill' : '📝 Practice test') + '</a><button class="btn" id="reset">↺ Start the deck over</button></div></div>');
+      document.getElementById('reset').onclick = function () { deck.forEach(function (k) { delete store.cards[k]; }); save(); cardsPage(only); };
+    }
+    next();
+  }
+
   /* ---------- check your own writing (Colleen's editing icons, 2026-12-09) ---------- */
   var EDIT = [
     ['reread', 'ed-reread', 'Reread', 'Read your whole piece slowly, out loud or in a whisper. Does every sentence make sense?', ['If you run out of breath, the sentence may be a run-on (comma splice or fused sentence).', 'If a sentence sounds unfinished (“Because I was late.”), it’s a fragment: hook it to a complete sentence.']],
@@ -1171,7 +1227,7 @@
     document.getElementById('edclr').onclick = function () { store.edit = {}; save(); editPage(); };
   }
   function toolbox() {
-    var T = [['#pos', 'pos-noun', 'Parts of speech', 'Noun, verb, adverb… + quiz'], ['#punc', 'm-quotation-marks', 'Punctuation', 'Every mark + quiz'], ['#mixups', 'cw-their-there-theyre', 'Mix-ups', 'their/there/they’re… + quiz'], ['#more', 'gr-subject-verb-agreement', 'More grammar rules', 'verbs, plurals, modifiers… + quiz'], ['#rw', 'rd-main-idea', 'Reading and writing words', 'main idea, thesis, claim… + quiz'], ['#fig', 'fg-simile', 'Figurative language', 'simile, metaphor, idiom… + quiz'], ['#strategies', 'sg-trust-the-rule', 'Test strategies', '10 smart moves for any question'], ['#edit', 'ed-proofread', 'Check your writing', '8-step editing checklist'], ['#traps', 'pg-traps', 'Grammar Traps', TRAPS.length + ' common mistakes']];
+    var T = [['#cards', 's-sticky', 'Rule flashcards', CARDS.length + ' cards for Skills 5–8'], ['#pos', 'pos-noun', 'Parts of speech', 'Noun, verb, adverb… + quiz'], ['#punc', 'm-quotation-marks', 'Punctuation', 'Every mark + quiz'], ['#mixups', 'cw-their-there-theyre', 'Mix-ups', 'their/there/they’re… + quiz'], ['#more', 'gr-subject-verb-agreement', 'More grammar rules', 'verbs, plurals, modifiers… + quiz'], ['#rw', 'rd-main-idea', 'Reading and writing words', 'main idea, thesis, claim… + quiz'], ['#fig', 'fg-simile', 'Figurative language', 'simile, metaphor, idiom… + quiz'], ['#strategies', 'sg-trust-the-rule', 'Test strategies', '10 smart moves for any question'], ['#edit', 'ed-proofread', 'Check your writing', '8-step editing checklist'], ['#traps', 'pg-traps', 'Grammar Traps', TRAPS.length + ' common mistakes']];
     return '<h3 class="ch" style="margin:18px 0 8px">🧰 Toolbox</h3><div class="tools">' + T.map(function (t) { return '<a class="tool" href="' + t[0] + '">' + ico(t[1], 'toolimg') + '<b>' + t[2] + '</b><span>' + t[3] + '</span></a>'; }).join('') + '</div>';
   }
 
@@ -1293,6 +1349,7 @@
     if (h[0] === 'mixups') return mixPage();
     if (h[0] === 'more') return morePage();
     if (h[0] === 'progress') return progressPage();
+    if (h[0] === 'cards') return cardsPage(h[1] && skill(h[1]) ? h[1] : null);
     if (h[0] === 'review') return reviewRun();
     if (h[0] === 'strategies') return stratPage();
     if (h[0] === 'cert') return certPage(h[1]);
