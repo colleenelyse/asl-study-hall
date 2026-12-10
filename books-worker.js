@@ -5,6 +5,7 @@
    KV 'books:stats:YYYY-MM' = anonymous counts for the month: what students tapped, which books were shown and picked,
                         and which top matches were checked out ("wanted"). Never a name, never anything typed.
    Routes: GET /library/api/catalog (public; hidden books left out)   POST /library/api/event (the kiosk's counts)
+           POST /library/api/vote (thumbs from the QR page)   GET /library/api/map?c=North (shelf map picture + spots)
            /library/api/admin/{me,login,logout,password,db,stats}    (library password or Colleen's cookie) */
 
 const MAX_FAILS = 5, FAIL_WINDOW = 600, TZ = 'America/Chicago';
@@ -37,7 +38,9 @@ const tags = (v, n) => (Array.isArray(v) ? v : []).map(x => str(x, 24).replace(/
 function cleanBook(b) {
   const out = { id: str(b.id, 80).toLowerCase().replace(/[^a-z0-9-]/g, ''), t: str(b.t, 200).trim(), a: str(b.a, 200).trim(), nf: !!b.nf, gn: !!b.gn, es: !!b.es,
     g: tags(b.g, 6), i: tags(b.i, 8), feel: ['light', 'emotional', 'intense'].includes(b.feel) ? b.feel : 'light', p: Math.max(0, Math.min(5000, parseInt(b.p, 10) || 0)), s: !!b.s,
-    call: str(b.call, 60).trim(), sum: str(b.sum, 1200), sumEs: str(b.sumEs, 1200), cn: str(b.cn, 200), img: '', isbn: str(b.isbn, 20).replace(/[^0-9Xx]/g, ''), pick: !!b.pick, hide: !!b.hide };
+    call: str(b.call, 60).trim(), sum: str(b.sum, 1200), sumEs: str(b.sumEs, 1200), cn: str(b.cn, 200), img: '', isbn: str(b.isbn, 20).replace(/[^0-9Xx]/g, ''), pick: !!b.pick, hide: !!b.hide,
+    lvl: ['easy', 'mid', 'hard'].includes(b.lvl) ? b.lvl : 'mid', teen: !!b.teen, pics: !!b.pics, buzz: !!b.buzz, screen: !!b.screen, hook: !!b.hook,      // facts for the honest questions (reading level, about teens, pictures, everyone's talking about it, movie/show, hooks you fast)
+    own: (Array.isArray(b.own) ? b.own : []).map(c => str(c, 30).trim()).filter(Boolean).slice(0, 4) };      // own = which campuses have a copy (from a catalog import); empty = not known
   const img = str(b.img, 400); if (/^(https:\/\/|covers\/)[^\s"'<>]+$/.test(img)) out.img = img;
   return out.id && out.t ? out : null;
 }
@@ -46,6 +49,7 @@ function cleanSettings(s) {
   if (Array.isArray(s.campuses)) out.campuses = s.campuses.map(c => str(c, 30).trim()).filter(Boolean).slice(0, 4);
   if (s.travelNote != null) out.travelNote = str(s.travelNote, 400);
   if (s.idleSeconds != null) out.idleSeconds = Math.max(30, Math.min(600, parseInt(s.idleSeconds, 10) || 75));
+  if (s.lovedMin != null) out.lovedMin = Math.max(1, Math.min(100, parseInt(s.lovedMin, 10) || 5));
   if (s.sections && typeof s.sections === 'object') { out.sections = {}; Object.keys(s.sections).slice(0, 20).forEach(k => { out.sections[str(k, 10).replace(/[^A-Z]/g, '')] = str(s.sections[k], 200); }); }
   return out;
 }
@@ -56,21 +60,49 @@ async function addEvent(req, env) {
   const text = await req.text(); if (text.length > 6000) return json({ ok: false }, 413);
   let e; try { e = JSON.parse(text); } catch (x) { return json({ ok: false }, 400); }
   const id = v => str(v, 80).replace(/[^a-z0-9-]/g, ''), ids = v => (Array.isArray(v) ? v : []).map(id).filter(Boolean).slice(0, 30);
-  const key = 'books:stats:' + month(), st = (await env.LOCKS.get(key, 'json')) || { sessions: 0, searches: 0, noResult: 0, campus: {}, kind: {}, genres: {}, interests: {}, feel: {}, len: {}, series: {}, shown: {}, picked: {}, wanted: {}, days: {} };
+  const key = 'books:stats:' + month(), st = (await env.LOCKS.get(key, 'json')) || { sessions: 0, searches: 0, noResult: 0, campus: {}, kind: {}, genres: {}, interests: {}, feel: {}, len: {}, series: {}, reader: {}, wants: {}, shown: {}, picked: {}, wanted: {}, days: {} };
   st.sessions++; st.searches += Math.min(50, +e.searches || 0); st.noResult += Math.min(50, +e.noResult || 0);
   bump(st.campus, str(e.campus, 30)); bump(st.kind, str(e.kind, 20).replace(/[^a-z]/g, ''));
   tags(e.genres, 6).forEach(g => bump(st.genres, g)); tags(e.interests, 25).forEach(i => bump(st.interests, i));
   bump(st.feel, str(e.feel, 12).replace(/[^a-z]/g, '')); bump(st.len, str(e.len, 12).replace(/[^a-z]/g, '')); bump(st.series, str(e.series, 12).replace(/[^a-z]/g, ''));
+  st.reader = st.reader || {}; st.wants = st.wants || {}; bump(st.reader, str(e.reader, 12).replace(/[^a-z]/g, '')); tags(e.wants, 10).forEach(w => bump(st.wants, w));
   ids(e.shown).forEach(b => bump(st.shown, b)); ids(e.picked).forEach(b => bump(st.picked, b)); ids(e.wantedOut).forEach(b => bump(st.wanted, b));
   bump(st.days, new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(new Date()));
   await env.LOCKS.put(key, JSON.stringify(st), { expirationTtl: 3 * 365 * 86400 });
   return json({ ok: true });
 }
 
+// ---------- students' thumbs up / down (from the QR page on their phone; one per book per phone, kept on the phone) ----------
+// KV 'books:votes' = { id: [up, down] }. A book is "loved" with at least settings.lovedMin thumbs up (default 5) and 75% or more of them up.
+function lovedIds(votes, min) { return Object.keys(votes || {}).filter(id => { const [u, d] = votes[id]; return u >= min && u / (u + d) >= 0.75; }); }
+async function addVote(req, env) {
+  const ip = req.headers.get('cf-connecting-ip') || 'unknown', rk = 'bkvote:' + ip, n = +(await env.LOCKS.get(rk) || 0);
+  if (n >= 60) return json({ ok: false, error: 'Too many taps. Try again later.' }, 429);
+  let e = {}; try { e = JSON.parse((await req.text()).slice(0, 500)); } catch (x) { return json({ ok: false }, 400); }
+  const id = str(e.id, 80).replace(/[^a-z0-9-]/g, ''), v = [1, -1, 0].includes(e.v) ? e.v : null, prev = [1, -1, 0].includes(e.prev) ? e.prev : 0;
+  if (!id || v === null || v === prev) return json({ ok: false }, 400);
+  const db = await booksDb(env, req); if (!(db.books || []).some(b => b.id === id && !b.hide)) return json({ ok: false }, 404);
+  const votes = (await env.LOCKS.get('books:votes', 'json')) || {}, c = votes[id] || [0, 0];
+  if (prev === 1) c[0] = Math.max(0, c[0] - 1); if (prev === -1) c[1] = Math.max(0, c[1] - 1);
+  if (v === 1) c[0]++; if (v === -1) c[1]++;
+  votes[id] = c; await env.LOCKS.put('books:votes', JSON.stringify(votes));
+  await env.LOCKS.put(rk, String(n + 1), { expirationTtl: 3600 });
+  return json({ ok: true });
+}
+// ---------- shelf maps: KV 'books:map:<campus>' = { img (a JPEG made small in the librarian's browser), spots: { FIC: {x, y} ... } in percent } ----------
+const mapKey = c => 'books:map:' + str(c, 30).replace(/[^A-Za-z0-9 ]/g, '');
+
 export async function booksRoute(req, env, url, p, h) {
   if (p === '/library/api/catalog') {
-    const db = await booksDb(env, req);
-    return json({ updated: db.updated, catalogLive: !!db.catalogLive, settings: db.settings || {}, books: (db.books || []).filter(b => !b.hide) }, 200, { 'cache-control': 'public, max-age=60' });
+    const db = await booksDb(env, req), votes = (await env.LOCKS.get('books:votes', 'json')) || {};
+    const st = db.settings || {}, maps = {};
+    for (const c of (st.campuses || ['North', 'South'])) { const m = await env.LOCKS.get(mapKey(c), 'json'); if (m && m.img) maps[c] = { v: m.updated || '1', spots: m.spots || {} }; }
+    return json({ updated: db.updated, catalogLive: !!db.catalogLive, settings: st, maps, loved: lovedIds(votes, st.lovedMin || 5), books: (db.books || []).filter(b => !b.hide) }, 200, { 'cache-control': 'public, max-age=60' });
+  }
+  if (p === '/library/api/vote') return req.method === 'POST' ? addVote(req, env) : json({ error: 'POST only' }, 405);
+  if (p === '/library/api/map') {      // the picture itself (big, so it is not in the catalog answer)
+    const m = await env.LOCKS.get(mapKey(url.searchParams.get('c') || ''), 'json');
+    return json(m && m.img ? { img: m.img, spots: m.spots || {}, updated: m.updated } : { img: '' }, 200, { 'cache-control': 'public, max-age=300' });
   }
   if (p === '/library/api/event') return req.method === 'POST' ? addEvent(req, env) : json({ error: 'POST only' }, 405);
   if (!p.startsWith('/library/api/admin/')) return null;
@@ -111,11 +143,25 @@ export async function booksRoute(req, env, url, p, h) {
     await env.LOCKS.put('books:db', JSON.stringify(db));
     return json({ ok: true, updated: db.updated, count: books.length });
   }
+  if (what === 'map') {
+    if (req.method !== 'POST') return json({ error: 'POST only' }, 405);
+    const text = await req.text(); if (text.length > 3e6) return json({ error: 'That picture is too big. Try a smaller one.' }, 413);
+    let body = {}; try { body = JSON.parse(text); } catch (e) { return json({ error: 'That request was not readable.' }, 400); }
+    const key = mapKey(body.campus || ''); if (key === 'books:map:') return json({ error: 'Which building?' }, 400);
+    const cur = (await env.LOCKS.get(key, 'json')) || {}, spots = {};
+    Object.keys(body.spots || {}).slice(0, 30).forEach(k => { const v = body.spots[k] || {}, x = +v.x, y = +v.y; if (x >= 0 && x <= 100 && y >= 0 && y <= 100) spots[str(k, 10).replace(/[^A-Z]/g, '')] = { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 }; });
+    let img = cur.img || '';
+    if (body.img === '') img = '';
+    else if (typeof body.img === 'string') { if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(body.img)) return json({ error: 'That picture could not be read.' }, 400); img = body.img; }
+    const m = { img, spots, updated: new Date().toISOString() };
+    await env.LOCKS.put(key, JSON.stringify(m));
+    return json({ ok: true, updated: m.updated });
+  }
   if (what === 'stats') {
     const m = /^\d{4}-\d{2}$/.test(url.searchParams.get('m') || '') ? url.searchParams.get('m') : month();
     const months = []; let cursor;
     do { const r = await env.LOCKS.list({ prefix: 'books:stats:', cursor }); r.keys.forEach(k => months.push(k.name.slice(12))); cursor = r.list_complete ? null : r.cursor; } while (cursor);
-    return json({ month: m, months: months.sort().reverse(), stats: await env.LOCKS.get('books:stats:' + m, 'json') });
+    return json({ month: m, months: months.sort().reverse(), stats: await env.LOCKS.get('books:stats:' + m, 'json'), votes: (await env.LOCKS.get('books:votes', 'json')) || {} });
   }
   return json({ error: 'Not found' }, 404);
 }

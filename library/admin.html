@@ -77,13 +77,24 @@ label.f{display:block;font-size:13px;font-weight:700;color:var(--mute);margin:10
 .nums div small{display:block;color:var(--mute)}
 #login{max-width:420px;margin:60px auto}
 #msg{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;display:none;z-index:30}
+/* import + maps */
+table.imp{border-collapse:collapse;width:100%;font-size:14px}
+table.imp td,table.imp th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
+.mapwrap{position:relative;display:inline-block;max-width:100%;border:2px solid var(--line);border-radius:10px;overflow:hidden;cursor:crosshair;background:#fff}
+.mapwrap img{display:block;max-width:100%;max-height:70vh}
+.mapwrap .pin{position:absolute;transform:translate(-50%,-50%);background:#e0452b;color:#fff;font-weight:800;font-size:12px;padding:3px 7px;border-radius:99px;border:2px solid #fff;white-space:nowrap;pointer-events:none}
+.mapwrap .pin.cur{background:var(--accent);box-shadow:0 0 0 4px rgba(47,111,98,.3)}
+.secs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.secs button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:5px 12px;font-size:14px}
+.secs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.secs button.done::after{content:' ✓'}
 @media (max-width:760px){.grid2,.two,.three{grid-template-columns:1fr}.bar{grid-template-columns:110px 1fr 36px}}
 </style>
 </head>
 <body>
 <header>
   <h1>📚 Book Finder · Librarian</h1>
-  <nav id="nav" hidden><button data-tab="books" class="on">Books</button><button data-tab="stats">What students tap</button><button data-tab="settings">Settings</button></nav>
+  <nav id="nav" hidden><button data-tab="books" class="on">Books</button><button data-tab="stats">What students tap</button><button data-tab="import">Import</button><button data-tab="maps">Shelf maps</button><button data-tab="settings">Settings</button></nav>
   <div class="right" id="hdrRight" hidden><span id="saveState"></span><button class="b gold" id="saveBtn" disabled>Save changes</button><button class="b" id="outBtn">Sign out</button></div>
 </header>
 <main id="main"><p>Loading…</p></main>
@@ -138,13 +149,13 @@ document.getElementById('saveBtn').onclick=function(){
 };
 document.getElementById('nav').onclick=function(e){var t=e.target.closest('[data-tab]');if(!t)return;TAB=t.dataset.tab;[].forEach.call(this.children,function(b){b.classList.toggle('on',b===t);});closeEd();draw();};
 
-function draw(){ if(TAB==='books') drawBooks(); else if(TAB==='stats') drawStats(); else drawSettings(); }
+function draw(){ if(TAB==='books') drawBooks(); else if(TAB==='stats') drawStats(); else if(TAB==='import') drawImport(); else if(TAB==='maps') drawMaps(); else drawSettings(); }
 
 // ---------------- books ----------------
-var FILTERS=[['all','All'],['pick','⭐ Staff picks'],['hide','Hidden'],['nocover','No cover'],['es','Spanish'],['gn','Graphic'],['nf','Nonfiction'],['cn','Has heads-up']];
+var FILTERS=[['all','All'],['pick','⭐ Staff picks'],['hide','Hidden'],['nocover','No cover'],['es','Spanish'],['gn','Graphic'],['nf','Nonfiction'],['cn','Has heads-up'],['easy','🧩 Easy to read'],['buzz','🔥 Talked about']];
 function matches(b){
   if(FILTER==='pick'&&!b.pick)return false; if(FILTER==='hide'&&!b.hide)return false; if(FILTER==='nocover'&&b.img)return false;
-  if(FILTER==='es'&&!b.es)return false; if(FILTER==='gn'&&!b.gn)return false; if(FILTER==='nf'&&!b.nf)return false; if(FILTER==='cn'&&!b.cn)return false;
+  if(FILTER==='es'&&!b.es)return false; if(FILTER==='gn'&&!b.gn)return false; if(FILTER==='nf'&&!b.nf)return false; if(FILTER==='cn'&&!b.cn)return false; if(FILTER==='easy'&&b.lvl!=='easy')return false; if(FILTER==='buzz'&&!b.buzz)return false;
   if(QUERY){var q=QUERY.toLowerCase(); return (b.t+' '+b.a+' '+b.call).toLowerCase().indexOf(q)>-1;}
   return true;
 }
@@ -167,10 +178,13 @@ function chipRow(name,obj,sel){return '<div class="chips" data-chips="'+name+'">
 function openEd(book){
   var isNew=!book; EDIT={orig:book, b:JSON.parse(JSON.stringify(book||blank()))}; var b=EDIT.b;
   ed.innerHTML='<div class="head"><h2>'+(isNew?'Add a book':'Edit book')+'</h2><button class="b" id="edClose">Close</button></div>'+
+    ownNote(b)+
     '<div class="two"><div><label class="f">Title</label><input type="text" id="e_t" value="'+esc(b.t)+'"></div><div><label class="f">Author</label><input type="text" id="e_a" value="'+esc(b.a)+'"></div></div>'+
     '<div class="three"><div><label class="f">Call number</label><input type="text" id="e_call" value="'+esc(b.call)+'" placeholder="FIC REY"></div><div><label class="f">Pages (about)</label><input type="number" id="e_p" value="'+(b.p||'')+'"></div><div><label class="f">ISBN (optional)</label><input type="text" id="e_isbn" value="'+esc(b.isbn||'')+'"></div></div>'+
     '<div class="checks"><label><input type="checkbox" id="e_nf"'+(b.nf?' checked':'')+'> Nonfiction</label><label><input type="checkbox" id="e_gn"'+(b.gn?' checked':'')+'> Graphic novel / manga</label><label><input type="checkbox" id="e_es"'+(b.es?' checked':'')+'> In Spanish</label><label><input type="checkbox" id="e_s"'+(b.s?' checked':'')+'> Book 1 of a series</label></div>'+
     '<div class="checks"><label><input type="checkbox" id="e_pick"'+(b.pick?' checked':'')+'> ⭐ Staff pick (shown first on the welcome screen, a small boost in matches)</label><label><input type="checkbox" id="e_hide"'+(b.hide?' checked':'')+'> Hide from students</label></div>'+
+    '<label class="f">For the honest questions</label><div class="checks" style="margin-top:0"><label>Reading level <select id="e_lvl" style="width:auto;margin-left:6px">'+[['easy','Easy'],['mid','Typical teen book'],['hard','Challenging']].map(function(o){return '<option value="'+o[0]+'"'+((b.lvl||'mid')===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></label>'+
+      [['teen','🧑‍🤝‍🧑 About teens'],['pics','🖼️ Has pictures'],['buzz','🔥 Everyone\'s talking about it'],['screen','🎬 Movie or show'],['hook','⚡ Hooks you fast']].map(function(o){return '<label><input type="checkbox" id="e_'+o[0]+'"'+(b[o[0]]?' checked':'')+'> '+o[1]+'</label>';}).join('')+'</div>'+
     '<label class="f">Kinds of book (the first one matters most)</label>'+chipRow('g',BF_GENRES,b.g)+
     '<label class="f">Interests</label>'+chipRow('i',BF_INTERESTS,b.i)+
     '<label class="f">How it feels</label><div class="chips" data-feel>'+BF_FEELS.map(function(f){return '<button type="button" data-k="'+f.id+'" class="'+(b.feel===f.id?'on':'')+'">'+f.em+' '+esc(f.label)+'</button>';}).join('')+'</div>'+
@@ -195,7 +209,7 @@ function val(id){return document.getElementById(id).value;}
 function saveEd(){
   var b=EDIT.b;
   b.t=val('e_t').trim(); b.a=val('e_a').trim(); b.call=val('e_call').trim().toUpperCase(); b.p=parseInt(val('e_p'),10)||0; b.isbn=val('e_isbn').replace(/[^0-9Xx]/g,'');
-  ['nf','gn','es','s','pick','hide'].forEach(function(k){b[k]=document.getElementById('e_'+k).checked;});
+  ['nf','gn','es','s','pick','hide','teen','pics','buzz','screen','hook'].forEach(function(k){b[k]=document.getElementById('e_'+k).checked;}); b.lvl=val('e_lvl');
   b.sum=val('e_sum').trim(); b.sumEs=document.getElementById('e_sumEs').value.trim(); b.cn=val('e_cn').trim(); b.img=val('e_img').trim();
   if(!b.t||!b.a){alert('Please type the title and the author.');return;}
   if(!b.call){alert('Please type the call number from the spine label.');return;}
@@ -205,6 +219,7 @@ function saveEd(){
   else { var k=DB.books.indexOf(EDIT.orig); DB.books[k]=b; }
   setDirty(true); closeEd(); drawBooks(); toast('Changed. Press Save changes when you are done.');
 }
+function ownNote(b){return b&&b.own&&b.own.length?'<p class="lead">From the catalog import: copies at '+b.own.map(esc).join(' and ')+'.</p>':'';}
 function closeEd(){ed.classList.remove('on');EDIT=null;}
 // Covers come from Open Library (free). The kiosk shows a colored cover if a picture can't load.
 function findCover(){
@@ -245,25 +260,147 @@ function drawStats(){
       '<div class="grid2"><div class="card"><h2>Books students chose</h2>'+bars(s.picked,bookName,false,15)+'</div><div class="card"><h2>Books shown most</h2>'+bars(s.shown,bookName,false,15)+'</div>'+
       '<div class="card"><h2>Kinds of book</h2>'+bars(s.genres,function(k){return label(k,BF_GENRES);})+'</div><div class="card"><h2>Interests</h2>'+bars(s.interests,function(k){return label(k,BF_INTERESTS);})+'</div>'+
       '<div class="card"><h2>Looking for</h2>'+bars(s.kind,function(k){return label(k,KIND);})+'<h2 style="margin-top:14px">Building</h2>'+bars(s.campus,function(k){return k+' Campus';})+'</div>'+
+      '<div class="card"><h2>How students feel about reading</h2>'+bars(s.reader,function(k){var o=BF_READER.filter(function(x){return x.id===k;})[0];return o?o.em+' '+o.label:k;})+'<h2 style="margin-top:14px">What would make a book work</h2>'+bars(s.wants,function(k){return label(k,BF_WANTS);})+'</div>'+
       '<div class="card"><h2>Feel</h2>'+bars(s.feel,function(k){return label(k,FEEL);})+'<h2 style="margin-top:14px">Length</h2>'+bars(s.len,function(k){return label(k,LEN);})+'<h2 style="margin-top:14px">Series</h2>'+bars(s.series,function(k){return label(k,SER);})+'</div></div>';
+    var V=d.votes||{}, min=settings().lovedMin||5, vk=Object.keys(V).filter(function(k){return V[k][0]+V[k][1]>0;}).sort(function(a,b){return (V[b][0]-V[b][1])-(V[a][0]-V[a][1]);});
+    main.insertAdjacentHTML('beforeend','<div class="card"><h2>👍 Students\' thumbs (all time)</h2><p class="lead">From the phone page students open with the QR code. A book with at least '+min+' thumbs up, and 3 out of 4 thumbs up, gets "💚 Students loved this" on the kiosk. Change the number in Settings.</p>'+
+      (vk.length?'<table class="imp"><tr><th>Book</th><th>👍</th><th>👎</th><th></th></tr>'+vk.slice(0,40).map(function(k){var u=V[k][0],dn=V[k][1],lv=u>=min&&u/(u+dn)>=.75;return '<tr><td>'+esc(bookName(k))+'</td><td>'+u+'</td><td>'+dn+'</td><td>'+(lv?'<span class="tag">💚 Loved</span>':'')+'</td></tr>';}).join('')+'</table>':'<p class="lead">No thumbs yet.</p>')+'</div>');
     document.getElementById('mon').onchange=function(){MONTH=this.value;drawStats();};
   }).catch(function(e){main.innerHTML='<div class="card">'+esc(e.message)+'</div>';});
 }
+
+// ---------------- import from a catalog spreadsheet ----------------
+// The catalog can export a title list as a spreadsheet. Save it as CSV (or copy the cells and paste them). We match each row to a kiosk book by ISBN,
+// or by title + author, and bring in the real call number and which building has a copy. New books come in hidden, so they can be tagged first.
+var IMP=null;
+var IMP_FIELDS=[['t','Title',/^(title|book title|titulo)$/i],['a','Author',/^(author|authors|author name|autor)$/i],['call','Call number',/call|spine|shelf/i],['isbn','ISBN',/isbn/i],['site','Building / location',/site|campus|building|location|library|school/i],['status','Status (optional)',/status|availab|circ/i]];
+function parseTable(text){
+  text=String(text).replace(/^\uFEFF/,''); var first=text.split(/\r?\n/)[0]||'', sep=(first.split('\t').length>first.split(',').length)?'\t':',';
+  var rows=[],row=[],f='',q=false;
+  for(var i=0;i<text.length;i++){var c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){f+='"';i++;} else q=false; } else f+=c; }
+    else if(c==='"' && f==='') q=true;
+    else if(c===sep){ row.push(f); f=''; }
+    else if(c==='\n'||c==='\r'){ if(c==='\r'&&text[i+1]==='\n') i++; row.push(f); f=''; if(row.some(function(x){return x.trim();})) rows.push(row); row=[]; }
+    else f+=c; }
+  row.push(f); if(row.some(function(x){return x.trim();})) rows.push(row);
+  return rows;
+}
+function fixTitle(t){var m=String(t||'').trim().match(/^(.*),\s*(The|A|An|El|La|Los|Las)$/i);return m?m[2]+' '+m[1]:String(t||'').trim();}
+function normT(t){return String(fixTitle(t)).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s*[:(\[].*$/,'').replace(/^(the|a|an)\s+/,'').replace(/[^a-z0-9]+/g,' ').trim();}
+function lastName(a){a=String(a||'').trim(); if(a.indexOf(',')>-1) a=a.split(',')[0]; else a=a.split(/\s+&\s+|\s+and\s+/)[0].split(/\s+/).pop(); return a.toLowerCase().normalize('NFD').replace(/[^a-z]/g,'');}
+function cleanIsbn(x){return String(x||'').replace(/[^0-9Xx]/g,'');}
+function guessCampus(v){var l=String(v).toLowerCase(), cs=(settings().campuses||BF_DEFAULT_SETTINGS.campuses); for(var i=0;i<cs.length;i++){ if(l.indexOf(cs[i].toLowerCase())>-1) return cs[i]; } if(/^n\b/.test(l)) return 'North'; if(/^s\b/.test(l)) return 'South'; return '';}
+function drawImport(){
+  if(!IMP){
+    main.innerHTML='<div class="card"><h2>Import from the library catalog</h2><p class="lead">Bring in the real call numbers, and which building has each book, from a list the catalog exports. Nothing changes until you check the list and press <b>Bring these in</b>, then <b>Save changes</b>.</p>'+
+      '<ol class="lead" style="font-size:15px;color:var(--ink)"><li>In the catalog, export a title list (a report of titles) as a spreadsheet. Include title, author, call number, ISBN and the building (site) if you can.</li><li>If it is an Excel file, open it and use <b>File › Save As › CSV</b> (or Google Sheets: <b>File › Download › Comma-separated values</b>).</li><li>Choose the file below, or copy all the cells and paste them in the box.</li></ol>'+
+      '<p><input type="file" id="impFile" accept=".csv,.tsv,.txt,text/csv,text/plain"></p><label class="f">…or paste the cells here</label><textarea id="impPaste" placeholder="Title, Author, Call number, ISBN, Site"></textarea><p><button class="b go" id="impRead">Read the list</button></p></div>';
+    var go=function(text){ var rows=parseTable(text); if(rows.length<2){alert('That list looks empty. It needs a top row of column names and at least one book.');return;}
+      var head=rows[0].map(function(h){return h.trim();}), map={};
+      IMP_FIELDS.forEach(function(f){ var k=head.findIndex(function(h,i){ return f[2].test(h) && Object.keys(map).every(function(x){return map[x]!==i;}); }); map[f[0]]=k; });
+      IMP={head:head, rows:rows.slice(1), map:map, sites:{}, addNew:true}; drawImport(); };
+    document.getElementById('impFile').onchange=function(){var f=this.files[0]; if(!f) return; var r=new FileReader(); r.onload=function(){go(r.result);}; r.readAsText(f);};
+    document.getElementById('impRead').onclick=function(){go(val('impPaste'));};
+    return;
+  }
+  var M=IMP.map, cs=(settings().campuses||BF_DEFAULT_SETTINGS.campuses), cell=function(r,k){return M[k]>-1?String(r[M[k]]||'').trim():'';};
+  // building values found in the list
+  var siteVals={}; IMP.rows.forEach(function(r){var v=cell(r,'site'); if(v) siteVals[v]=(siteVals[v]||0)+1;});
+  Object.keys(siteVals).forEach(function(v){ if(!(v in IMP.sites)) IMP.sites[v]=guessCampus(v); });
+  // group rows into titles
+  var byIsbn={}, byTA={}; DB.books.forEach(function(b){ if(b.isbn) byIsbn[cleanIsbn(b.isbn)]=b; byTA[normT(b.t)+'|'+lastName(b.a)]=b; byTA[normT(b.t)+'|']=byTA[normT(b.t)+'|']||b; });
+  var groups={}, order=[];
+  IMP.rows.forEach(function(r){ var t=fixTitle(cell(r,'t')); if(!t) return; var a=cell(r,'a'), isbn=cleanIsbn(cell(r,'isbn')), key=normT(t)+'|'+lastName(a);
+    var g=groups[key]; if(!g){ g=groups[key]={t:t,a:a,isbn:isbn,call:cell(r,'call'),own:{},book:null}; order.push(key); }
+    if(!g.isbn&&isbn) g.isbn=isbn; if(!g.call) g.call=cell(r,'call');
+    var c=IMP.sites[cell(r,'site')]; if(c) g.own[c]=1; });
+  order.forEach(function(k){ var g=groups[k]; g.book=(g.isbn&&byIsbn[g.isbn])||byTA[k]||(lastName(g.a)?null:byTA[normT(g.t)+'|'])||null; });
+  var found=order.filter(function(k){return groups[k].book;}), fresh=order.filter(function(k){return !groups[k].book;});
+  var changed=found.filter(function(k){var g=groups[k];return g.call&&g.call!==g.book.call;});
+  var notInList=DB.books.filter(function(b){return !order.some(function(k){return groups[k].book===b;});});
+  IMP.groups=groups; IMP.found=found; IMP.fresh=fresh;
+  var opt=function(k){return '<select data-map="'+k+'" style="width:auto"><option value="-1">(not in this list)</option>'+IMP.head.map(function(h,i){return '<option value="'+i+'"'+(M[k]===i?' selected':'')+'>'+esc(h||('Column '+(i+1)))+'</option>';}).join('')+'</select>';};
+  main.innerHTML='<div class="card"><h2>Check the columns</h2><p class="lead">'+IMP.rows.length+' rows read. We guessed which column is which; fix any that are wrong.</p><table class="imp">'+
+      IMP_FIELDS.map(function(f){return '<tr><th>'+f[1]+'</th><td>'+opt(f[0])+'</td></tr>';}).join('')+'</table></div>'+
+    (Object.keys(siteVals).length?'<div class="card"><h2>Which building is each?</h2><table class="imp">'+Object.keys(siteVals).map(function(v){return '<tr><td>'+esc(v)+' <small>('+siteVals[v]+' rows)</small></td><td><select data-site="'+esc(v)+'" style="width:auto"><option value="">(not a building we use)</option>'+cs.map(function(c){return '<option'+(IMP.sites[v]===c?' selected':'')+'>'+esc(c)+'</option>';}).join('')+'</select></td></tr>';}).join('')+'</table></div>':'')+
+    '<div class="card"><h2>What will happen</h2><div class="nums"><div><span class="big">'+found.length+'</span><small>kiosk books found in the list</small></div><div><span class="big">'+changed.length+'</span><small>call numbers that will change</small></div><div><span class="big">'+fresh.length+'</span><small>books not on the kiosk yet</small></div><div><span class="big">'+notInList.length+'</span><small>kiosk books not in this list</small></div></div>'+
+      '<div class="checks"><label><input type="checkbox" id="impNew"'+(IMP.addNew?' checked':'')+'> Add the '+fresh.length+' new books, <b>hidden</b> (they need kinds and a summary before students see them)</label></div>'+
+      (changed.length?'<h2 style="margin-top:14px;font-size:17px">Call number changes</h2><table class="imp"><tr><th>Book</th><th>Now</th><th>From the catalog</th></tr>'+changed.slice(0,60).map(function(k){var g=groups[k];return '<tr><td>'+esc(g.book.t)+'</td><td>'+esc(g.book.call)+'</td><td><b>'+esc(g.call)+'</b></td></tr>';}).join('')+'</table>'+(changed.length>60?'<p class="lead">…and '+(changed.length-60)+' more.</p>':''):'')+
+      (notInList.length&&found.length?'<p class="lead" style="margin-top:12px">Kiosk books not in this list stay as they are. If the library doesn\'t own one, hide or delete it on the Books tab.</p>':'')+
+      '<p style="margin-top:14px"><button class="b go" id="impGo">Bring these in</button> <button class="b" id="impBack">Start over</button></p></div>';
+  main.querySelectorAll('[data-map]').forEach(function(sel){sel.onchange=function(){IMP.map[sel.dataset.map]=+sel.value;drawImport();};});
+  main.querySelectorAll('[data-site]').forEach(function(sel){sel.onchange=function(){IMP.sites[sel.dataset.site]=sel.value;drawImport();};});
+  document.getElementById('impNew').onchange=function(){IMP.addNew=this.checked;};
+  document.getElementById('impBack').onclick=function(){IMP=null;drawImport();};
+  document.getElementById('impGo').onclick=function(){
+    var n1=0,n2=0,ids={}; DB.books.forEach(function(b){ids[b.id]=1;});
+    found.forEach(function(k){var g=groups[k],b=g.book; if(g.call) b.call=g.call; if(g.isbn&&!b.isbn) b.isbn=g.isbn; var own=Object.keys(g.own); if(own.length) b.own=own; n1++;});
+    if(IMP.addNew) fresh.forEach(function(k){var g=groups[k],id=slug(g.t),n=2; while(ids[id]) id=slug(g.t)+'-'+(n++); ids[id]=1;
+      var b=blank(); b.id=id; b.t=g.t; b.a=g.a; b.call=g.call; b.isbn=g.isbn; b.own=Object.keys(g.own); b.hide=true;
+      var c=String(g.call).toUpperCase(); if(/^GN\b/.test(c)) b.gn=true; if(/^SPA\b/.test(c)) b.es=true; if(/^[0-9B]/.test(c)) b.nf=true;
+      DB.books.push(b); n2++;});
+    IMP=null; setDirty(true); TAB='books'; FILTER=n2?'hide':'all';
+    [].forEach.call(document.getElementById('nav').children,function(x){x.classList.toggle('on',x.dataset.tab==='books');});
+    drawBooks(); toast('Updated '+n1+' books'+(n2?' and added '+n2+' hidden '+(n2===1?'one':'ones'):'')+'. Press Save changes to keep it.');
+  };
+}
+
+// ---------------- shelf maps ----------------
+// A picture of each library's floor plan, with a pin for each shelf area. The kiosk shows the map with the pin glowing.
+var MAPS={}, MAPC='', MAPSEC='';
+function mapSections(){
+  var sec=Object.assign({},BF_DEFAULT_SETTINGS.sections,settings().sections||{}), keys=Object.keys(sec);
+  DB.books.forEach(function(b){var f=String(b.call||'').toUpperCase().split(' ')[0]||''; var k=f==='SPA'?'SPA':/^[0-9]/.test(f)?'NUM':f; if(k&&/^[A-Z]{1,6}$/.test(k)&&keys.indexOf(k)<0) keys.push(k);});
+  return keys;
+}
+var SECNAME={FIC:'Fiction',GN:'Graphic & manga',B:'Biographies',SPA:'Spanish',NUM:'Nonfiction (numbers)'};
+function drawMaps(){
+  var cs=(settings().campuses||BF_DEFAULT_SETTINGS.campuses); if(!MAPC) MAPC=cs[0];
+  if(!MAPS[MAPC]){ main.innerHTML='<div class="card"><p>Loading…</p></div>';
+    fetch('api/map?c='+encodeURIComponent(MAPC),{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){MAPS[MAPC]={img:d.img||'',spots:d.spots||{},dirty:false};drawMaps();}).catch(function(){MAPS[MAPC]={img:'',spots:{},dirty:false};drawMaps();}); return; }
+  var M=MAPS[MAPC], keys=mapSections(); if(!MAPSEC||keys.indexOf(MAPSEC)<0) MAPSEC=keys[0];
+  main.innerHTML='<div class="card"><div class="tools"><h2 style="margin:0">Shelf maps</h2>'+cs.map(function(c){return '<button class="b'+(c===MAPC?' go':'')+'" data-mc="'+esc(c)+'">'+esc(c)+' Campus</button>';}).join('')+'</div>'+
+    '<p class="lead">Add a picture of the '+esc(MAPC)+' library (a floor plan, a drawing, or a photo taken from above). Then pick a shelf area and tap the map where it is. When a student picks a book, the kiosk shows this map with that spot glowing.</p>'+
+    '<p><input type="file" id="mapFile" accept="image/jpeg,image/png,image/webp"> '+(M.img?'<button class="b red" id="mapDel">Remove the picture</button>':'')+'</p>'+
+    (M.img?'<div class="secs">'+keys.map(function(k){return '<button data-sec="'+k+'" class="'+(k===MAPSEC?'on ':'')+(M.spots[k]?'done':'')+'">'+esc(SECNAME[k]||k)+'</button>';}).join('')+'</div>'+
+      '<p class="lead">Now tap where <b>'+esc(SECNAME[MAPSEC]||MAPSEC)+'</b> is. '+(M.spots[MAPSEC]?'<button class="b" id="pinDel" style="padding:2px 10px">Take this pin off</button>':'')+'</p>'+
+      '<div class="mapwrap" id="mapwrap"><img src="'+M.img+'" alt="">'+keys.filter(function(k){return M.spots[k];}).map(function(k){return '<span class="pin'+(k===MAPSEC?' cur':'')+'" style="left:'+M.spots[k].x+'%;top:'+M.spots[k].y+'%">'+esc(SECNAME[k]||k)+'</span>';}).join('')+'</div>'
+     :'<p class="lead">No picture yet.</p>')+
+    '<p style="margin-top:14px"><button class="b gold" id="mapSave"'+(M.dirty?'':' disabled')+'>Save this map</button> <small class="lead">'+(M.dirty?'Not saved yet':'Saved')+'</small></p></div>';
+  main.querySelectorAll('[data-mc]').forEach(function(b){b.onclick=function(){ if(M.dirty&&!confirm('This map is not saved. Switch anyway?'))return; MAPC=b.dataset.mc; drawMaps();};});
+  main.querySelectorAll('[data-sec]').forEach(function(b){b.onclick=function(){MAPSEC=b.dataset.sec;drawMaps();};});
+  var wrap=document.getElementById('mapwrap'); if(wrap) wrap.onclick=function(e){var r=wrap.querySelector('img').getBoundingClientRect();
+    M.spots[MAPSEC]={x:Math.round((e.clientX-r.left)/r.width*1000)/10,y:Math.round((e.clientY-r.top)/r.height*1000)/10}; M.dirty=true;
+    var i=keys.indexOf(MAPSEC); for(var j=1;j<=keys.length;j++){var k=keys[(i+j)%keys.length]; if(!M.spots[k]){MAPSEC=k;break;}} drawMaps();};
+  var pd=document.getElementById('pinDel'); if(pd) pd.onclick=function(){delete M.spots[MAPSEC];M.dirty=true;drawMaps();};
+  var del=document.getElementById('mapDel'); if(del) del.onclick=function(){ if(!confirm('Remove the '+MAPC+' map picture and its pins?')) return; M.img=''; M.spots={}; M.dirty=true; M.cleared=true; drawMaps(); };
+  document.getElementById('mapFile').onchange=function(){ var f=this.files[0]; if(!f) return; var rd=new FileReader();
+    rd.onload=function(){ var im=new Image(); im.onload=function(){ var sc=Math.min(1,1600/Math.max(im.width,im.height)), cv=document.createElement('canvas'); cv.width=Math.round(im.width*sc); cv.height=Math.round(im.height*sc);
+      var cx=cv.getContext('2d'); cx.fillStyle='#fff'; cx.fillRect(0,0,cv.width,cv.height); cx.drawImage(im,0,0,cv.width,cv.height);
+      M.img=cv.toDataURL('image/jpeg',0.8); M.dirty=true; M.newImg=true; drawMaps(); }; im.onerror=function(){alert('That picture could not be opened. Try a JPG or PNG.');}; im.src=rd.result; };
+    rd.readAsDataURL(f); };
+  document.getElementById('mapSave').onclick=function(){ var body={campus:MAPC,spots:M.spots}; if(M.newImg||M.cleared) body.img=M.img;
+    post('map',body).then(function(){M.dirty=false;M.newImg=false;M.cleared=false;toast('Map saved. The kiosks will show it within about 10 minutes.');drawMaps();}).catch(function(e){alert(e.message);}); };
+}
+window.addEventListener('beforeunload',function(e){ if(Object.keys(MAPS).some(function(k){return MAPS[k].dirty;})){e.preventDefault();e.returnValue='';} });
 
 // ---------------- settings ----------------
 function drawSettings(){
   var st=Object.assign({},BF_DEFAULT_SETTINGS,settings()), sec=Object.assign({},BF_DEFAULT_SETTINGS.sections,st.sections||{});
   var base=/^https?:/.test(location.protocol)?location.origin+location.pathname.replace(/[^\/]*$/,''):'https:'+'/'+'/asl.cool/library/';
   var SECN={FIC:'Fiction (FIC)',GN:'Graphic novels (GN)',B:'Biographies (B)',SPA:'Spanish (SPA)',NUM:'Nonfiction (numbers)'};
-  main.innerHTML='<div class="card"><h2>Kiosk links</h2><p class="lead">Open the right link on each kiosk. It skips "Which building?" and looks on that building\'s shelves first.</p>'+
+  main.innerHTML='<div class="card"><h2>Guides to print</h2><p><a href="howto.html" target="_blank">📄 Librarian how-to (one page)</a> · <a href="setup.html" target="_blank">🖥️ Setting up a kiosk</a> · <a href="poster.html" target="_blank">🪧 Hallway poster with a QR code</a></p></div><div class="card"><h2>Kiosk links</h2><p class="lead">Open the right link on each kiosk. It skips "Which building?" and looks on that building\'s shelves first.</p>'+
     (st.campuses||['North','South']).map(function(c){var u=base+'?campus='+c.toLowerCase();return '<p><b>'+esc(c)+' Campus:</b> <a href="'+esc(u)+'" target="_blank">'+esc(u)+'</a></p>';}).join('')+'</div>'+
     '<div class="card"><h2>When a book is at the other building</h2><p class="lead">Students see this under the book.</p><textarea id="s_travel">'+esc(st.travelNote)+'</textarea></div>'+
     '<div class="card"><h2>Where the shelves are</h2><p class="lead">Students read "Go to ___." You can add where it is in the room, like "the Fiction shelves along the back wall".</p>'+
       Object.keys(SECN).map(function(k){return '<label class="f">'+SECN[k]+'</label><input type="text" data-sec="'+k+'" value="'+esc(sec[k]||'')+'">';}).join('')+'</div>'+
     '<div class="card"><h2>Start over when nobody is using it</h2><p class="lead">Seconds without a tap before the kiosk asks "Still there?"</p><input type="number" id="s_idle" min="30" max="600" value="'+(st.idleSeconds||75)+'" style="max-width:120px"></div>'+
+    '<div class="card"><h2>"Students loved this"</h2><p class="lead">How many thumbs up a book needs (and 3 out of 4 thumbs up) before the kiosk shows 💚 Students loved this.</p><input type="number" id="s_loved" min="1" max="100" value="'+(st.lovedMin||5)+'" style="max-width:120px"></div>'+
     '<div class="card"><h2>Library password</h2><p class="lead">'+(ME.pwSet?'Change the password the library staff use to open this page.':'Set the password the library staff will use to open this page.')+' At least 8 characters.</p>'+
       '<div class="two"><div><label class="f">New password</label><input type="password" id="p1" autocomplete="new-password"></div><div><label class="f">Type it again</label><input type="password" id="p2" autocomplete="new-password"></div></div><p><button class="b go" id="setPw">'+(ME.pwSet?'Change password':'Set password')+'</button></p></div>';
   document.getElementById('s_travel').oninput=function(){settings().travelNote=this.value;setDirty(true);};
+  document.getElementById('s_loved').oninput=function(){settings().lovedMin=parseInt(this.value,10)||5;setDirty(true);};
   document.getElementById('s_idle').oninput=function(){settings().idleSeconds=parseInt(this.value,10)||75;setDirty(true);};
   main.querySelectorAll('[data-sec]').forEach(function(inp){inp.oninput=function(){settings().sections=Object.assign({},settings().sections||{});settings().sections[inp.dataset.sec]=inp.value;setDirty(true);};});
   document.getElementById('setPw').onclick=function(){

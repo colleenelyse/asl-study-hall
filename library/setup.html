@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Book Finder kiosk setup guide</title>
+<link rel="icon" type="image/png" sizes="512x512" href="../img/logo-512.png">
+<style>
+  :root { --bg: #f7f1e6; --ink: #2b2420; --accent: #2f6f62; --soft: #e9e0cf; --card: #fffaf1; }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body { margin: 0; color: var(--ink); background: var(--bg); font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 28px 22px 60px; }
+  header.top { border-bottom: 4px solid var(--accent); padding-bottom: 14px; margin-bottom: 22px; }
+  header.top .brand { font-size: 2.1rem; font-weight: 800; margin: 0; color: var(--accent); letter-spacing: -0.01em; }
+  header.top .sub { font-size: 1.35rem; font-weight: 600; margin: 2px 0 0; }
+  header.top p { margin: 10px 0 0; }
+  h2 { color: var(--accent); font-size: 1.45rem; margin: 0 0 6px; }
+  h3 { font-size: 1.08rem; margin: 18px 0 6px; }
+  section { background: var(--card); border: 1px solid var(--soft); border-radius: 14px; padding: 20px 22px; margin: 0 0 22px; }
+  ol, ul { padding-left: 1.4em; margin: 8px 0; }
+  li { margin: 6px 0; }
+  .see { display: block; margin-top: 3px; padding-left: 10px; border-left: 3px solid var(--accent); color: #4a403a; }
+  .see::before { content: "You should see: "; font-weight: 700; color: var(--accent); }
+  .links { margin: 8px 0 0; }
+  .links a { word-break: break-all; }
+  .url { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.95em; background: var(--soft); padding: 1px 6px; border-radius: 5px; word-break: break-all; }
+  .box { background: var(--soft); border-radius: 10px; padding: 12px 14px; margin: 12px 0; }
+  .note { font-size: 0.95rem; color: #4a403a; }
+  .warn { border-left: 4px solid #b5532f; background: #fbeee6; padding: 10px 14px; border-radius: 8px; margin: 12px 0; }
+  .sources { font-size: 0.9rem; border-top: 1px dashed #c9bda8; margin-top: 16px; padding-top: 8px; }
+  .sources a { color: var(--accent); }
+  a { color: var(--accent); }
+  kbd { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.9em; border: 1px solid #bfb39f; border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; background: #fff; }
+  .toc { columns: 2; column-gap: 28px; }
+  .check li { list-style: none; position: relative; padding-left: 4px; }
+  .check li::before { content: "\2610"; position: absolute; left: -1.3em; color: var(--accent); }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0; }
+  td, th { border: 1px solid var(--soft); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--soft); }
+  footer { font-size: 0.9rem; color: #6a5d53; text-align: center; margin-top: 30px; }
+
+  @media (max-width: 600px) { .toc { columns: 1; } body { font-size: 16px; } }
+
+  @media print {
+    @page { size: letter; margin: 0.6in; }
+    html, body { background: #fff; }
+    body { font-size: 11.5pt; }
+    .wrap { max-width: none; padding: 0; }
+    section { background: none; border: none; border-radius: 0; padding: 0; margin: 0 0 14pt; }
+    section.big { break-before: page; page-break-before: always; }
+    .box, .warn, th, .url, kbd { background: none; }
+    .box, .warn { border: 1px solid #999; }
+    h2, h3 { break-after: avoid; page-break-after: avoid; }
+    li, .box, .warn { break-inside: avoid; page-break-inside: avoid; }
+    a { color: var(--ink); text-decoration: underline; }
+    a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.85em; word-break: break-all; }
+    .toc a::after { content: ""; }
+    .noprint { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <p class="brand">📚 Book Finder</p>
+  <p class="sub">Kiosk setup guide</p>
+  <p>This guide is for library staff. It shows how to keep a touchscreen device showing only the Book Finder, full screen, so students cannot wander to other sites. It also shows how to make the Book Finder come back by itself after the device restarts.</p>
+</header>
+
+<section>
+  <h2>Before you start</h2>
+  <p>Each building has its own link. Use the one for your building.</p>
+  <table>
+    <tr><th>Building</th><th>Book Finder link</th></tr>
+    <tr><td>North Campus</td><td><span class="url">https://asl.cool/library/?campus=north</span></td></tr>
+    <tr><td>South Campus</td><td><span class="url">https://asl.cool/library/?campus=south</span></td></tr>
+  </table>
+  <p>The Book Finder already does some kiosk work on its own:</p>
+  <ul>
+    <li>It goes back to its start screen after about 75 seconds with no taps.</li>
+    <li>It works by touch, so no mouse or keyboard is needed.</li>
+    <li>It blocks the right-click menu.</li>
+  </ul>
+  <p>What it cannot do by itself is stop someone from leaving the page, opening a new tab, or closing the browser. That is what the steps below are for.</p>
+  <h3>Pick your device</h3>
+  <ol class="toc">
+    <li><a href="#chromebook-managed">School-managed Chromebook</a> (the usual case)</li>
+    <li><a href="#chromebook-quick">Chromebook without tech help</a> (temporary)</li>
+    <li><a href="#ipad">iPad</a></li>
+    <li><a href="#windows">Windows touchscreen or computer</a></li>
+    <li><a href="#daily">Every morning, and if something looks wrong</a></li>
+  </ol>
+</section>
+
+<section class="big" id="chromebook-managed">
+  <h2>1. School-managed Chromebook (the usual case)</h2>
+  <p>A true locked kiosk on a Chromebook is set up in the district's Google Admin console. Library staff usually cannot open that console, so this section is what to ask your tech department for. You can print this page and hand it to them.</p>
+
+  <h3>What to ask your tech department for</h3>
+  <div class="box">
+    <p><strong>Request:</strong> Please set up this Chromebook as a single-app kiosk that opens the library Book Finder.</p>
+    <ol>
+      <li><strong>Device is enrolled.</strong> The Chromebook must be enrolled in the district's Google Admin console and placed in an organizational unit for library kiosks. Kiosk mode needs a ChromeOS Education Upgrade (or Kiosk &amp; Signage Upgrade) license on the device.</li>
+      <li><strong>Add the website as a kiosk app.</strong> In the Admin console: <strong>Menu &gt; Devices &gt; Chrome &gt; Apps &amp; extensions &gt; Kiosks</strong>. Pick the kiosk organizational unit. Point to <strong>Add</strong>, then click <strong>Add by URL</strong>. Enter the link for this building (below). Click <strong>Save</strong>.</li>
+      <li><strong>Turn on auto-launch.</strong> On the same <strong>Kiosks</strong> page, next to <strong>Auto-launch app</strong>, choose the Book Finder web app. Click <strong>Save</strong>. This makes the Chromebook open straight into the Book Finder when it turns on.</li>
+      <li><strong>Restart and test.</strong> Restart the Chromebook so the new settings apply.</li>
+    </ol>
+    <p><strong>URL to use</strong> (one per building):</p>
+    <ul>
+      <li>North Campus: <span class="url">https://asl.cool/library/?campus=north</span></li>
+      <li>South Campus: <span class="url">https://asl.cool/library/?campus=south</span></li>
+    </ul>
+    <p class="note">The Book Finder loads everything from asl.cool, so no extra allowed sites should be needed.</p>
+  </div>
+
+  <h3>After your tech department is done</h3>
+  <ol>
+    <li>Turn the Chromebook off, then on again.
+      <span class="see">the Chromebook skips the sign-in screen and opens the Book Finder full screen, with no tabs, no address bar, and no shelf at the bottom.</span></li>
+    <li>Tap a few buttons, then leave it alone for about 2 minutes.
+      <span class="see">the Book Finder goes back to its start screen.</span></li>
+    <li>Check the campus name or link on the screen matches your building.
+      <span class="see">your own building's books, not the other campus.</span></li>
+  </ol>
+
+  <p class="sources">Official help pages:
+    <a href="https://support.google.com/chrome/a/answer/9781496">Add web apps to Chrome kiosks (Google)</a>;
+    <a href="https://support.google.com/chrome/a/answer/6137033">Manage Chrome kiosk app settings (Google)</a>.
+  </p>
+</section>
+
+<section class="big" id="chromebook-quick">
+  <h2>2. Chromebook without tech help (temporary)</h2>
+  <p>Use this only until your tech department can set up the real kiosk. It makes the Book Finder fill the screen, but it does not lock anything.</p>
+  <ol>
+    <li>Sign in to the Chromebook and open the Chrome browser.</li>
+    <li>Type your building's link into the address bar and press <kbd>Enter</kbd>.
+      <span class="see">the Book Finder start screen.</span></li>
+    <li>Close every other tab.</li>
+    <li>Press the <strong>full-screen key</strong> on the top row of the keyboard. It looks like a small rectangle with corners, and sits just to the right of the refresh key (where F4 would be on other keyboards).
+      <span class="see">the Book Finder fills the whole screen. The tabs, the address bar, and the shelf at the bottom are gone.</span></li>
+    <li>To leave full screen later, press the same key again.</li>
+    <li>Turn off sleep while plugged in, if your account allows it: click the time in the bottom right, then <strong>Settings</strong> (the gear). Type <strong>power</strong> in the search box, open the <strong>Power</strong> settings, and set <strong>While charging</strong> to <strong>Keep display on</strong>.</li>
+  </ol>
+  <div class="warn">
+    <strong>What this cannot prevent:</strong>
+    <ul>
+      <li>A student can press the full-screen key again, open a new tab, or type a different address.</li>
+      <li>A student can close the browser or sign the account out.</li>
+      <li>After a restart, someone has to sign in and open the Book Finder again by hand.</li>
+      <li>The Chromebook stays signed in to a staff or library account, so check that nothing private is open in other windows.</li>
+    </ul>
+    Keep the device where staff can see it, and ask for the managed kiosk in section 1.
+  </div>
+  <p class="sources">Official help pages:
+    <a href="https://support.google.com/chromebook/answer/1047364">Use your Chromebook keyboard (Google)</a>;
+    <a href="https://support.google.com/chromebook/answer/183101">Chromebook keyboard shortcuts (Google)</a>.
+  </p>
+</section>
+
+<section class="big" id="ipad">
+  <h2>3. iPad</h2>
+  <p>On an iPad you do two things: add the Book Finder to the Home Screen so it opens full screen like an app, then use Guided Access to lock the iPad into it.</p>
+
+  <h3>Part A: Add the Book Finder to the Home Screen</h3>
+  <ol>
+    <li>Open <strong>Safari</strong> and go to your building's link.
+      <span class="see">the Book Finder start screen.</span></li>
+    <li>Tap the <strong>Share</strong> button (a square with an arrow pointing up). Tap <strong>View More</strong> if you see it, then tap <strong>Add to Home Screen</strong>.</li>
+    <li>Make sure <strong>Open as Web App</strong> is turned on.</li>
+    <li>Tap <strong>Add</strong>.
+      <span class="see">a new Book Finder icon on the Home Screen.</span></li>
+    <li>Tap the new icon.
+      <span class="see">the Book Finder with no Safari address bar or tabs at the top.</span></li>
+  </ol>
+  <p class="note">On older iPads the menu wording can be a little different. Look for <strong>Add to Home Screen</strong> in the Share menu.</p>
+
+  <h3>Part B: Turn on Guided Access (one time)</h3>
+  <ol>
+    <li>Open <strong>Settings &gt; Accessibility &gt; Guided Access</strong> and turn <strong>Guided Access</strong> on.</li>
+    <li>Tap <strong>Passcode Settings &gt; Set Guided Access Passcode</strong> and choose a passcode. Share it only with library staff. You can also let Face ID or Touch ID end a session.</li>
+    <li>Tap <strong>Display Auto-Lock</strong> and choose <strong>Never</strong>, so the screen stays on during the day.
+      <span class="see">Guided Access shows as on, and a passcode is set.</span></li>
+  </ol>
+
+  <h3>Part C: Start Guided Access each time you set up the kiosk</h3>
+  <ol>
+    <li>Open the Book Finder from its Home Screen icon.</li>
+    <li>Triple-click the <strong>top button</strong> (on an iPad with a Home button, triple-click the <strong>Home button</strong>). If a menu appears, tap <strong>Guided Access</strong>.</li>
+    <li>Tap <strong>Options</strong> (or <strong>Session Settings</strong>). Leave <strong>Touch</strong> on. Turn off the top button and volume buttons if you like.</li>
+    <li>Tap <strong>Start</strong>.
+      <span class="see">a short "Guided Access Started" message. Pressing the Home button or swiping up no longer leaves the Book Finder.</span></li>
+  </ol>
+
+  <h3>To end Guided Access</h3>
+  <ol>
+    <li>Triple-click the top button (or the Home button).</li>
+    <li>Enter the Guided Access passcode (or use Face ID or Touch ID).</li>
+    <li>Tap <strong>End</strong>.
+      <span class="see">you can leave the Book Finder and use the iPad normally.</span></li>
+  </ol>
+
+  <div class="warn"><strong>Good to know:</strong> If the iPad restarts or the battery dies, Guided Access does not start again by itself. Open the Book Finder and start Guided Access again.</div>
+  <div class="box"><strong>District-managed iPads:</strong> If your district manages its iPads (with a device management system), ask your tech department to lock the iPad to the Book Finder with <strong>Single App Mode</strong> (also called <strong>App Lock</strong>). That locks it fully, survives restarts, and needs no passcode from library staff. Give them your building's link.</div>
+
+  <p class="sources">Official help pages:
+    <a href="https://support.apple.com/en-us/111795">Use Guided Access with iPhone and iPad (Apple)</a>;
+    <a href="https://support.apple.com/guide/ipad/open-as-web-app-ipad8f1f7a29/ipados">Turn a website into an app in Safari on iPad (Apple)</a>;
+    <a href="https://support.apple.com/guide/deployment/app-lock-payload-settings-dep80a981/web">App Lock settings for managed devices (Apple)</a>.
+  </p>
+</section>
+
+<section class="big" id="windows">
+  <h2>4. Windows touchscreen or computer</h2>
+
+  <h3>The locked way: Edge kiosk mode (ask IT)</h3>
+  <p>Windows has a built-in kiosk feature called <strong>Assigned Access</strong>. It signs in to a special kiosk account and opens only Microsoft Edge, full screen, at one website. It needs an administrator account, and on district computers it is usually set up by IT, so this is what to ask for.</p>
+  <div class="box">
+    <p><strong>Request:</strong> Please set up this computer as a single-app kiosk running Microsoft Edge kiosk mode, as a <strong>digital sign or interactive display</strong> (full screen), opening the library Book Finder.</p>
+    <ul>
+      <li>URL: <span class="url">https://asl.cool/library/?campus=north</span> or <span class="url">https://asl.cool/library/?campus=south</span></li>
+      <li>On one or two computers this can be done in <strong>Settings &gt; Accounts &gt; Other users &gt; Set up a kiosk &gt; Get started</strong>. Choose <strong>Microsoft Edge</strong>, then the digital or interactive signage option, then enter the URL.</li>
+      <li>For many computers, IT can push the same setup through Intune or another management tool.</li>
+      <li>The Book Finder already resets itself after about 75 seconds, so a long Edge idle restart is fine.</li>
+    </ul>
+  </div>
+  <h3>After IT is done</h3>
+  <ol>
+    <li>Restart the computer.
+      <span class="see">Windows signs in to the kiosk account by itself and opens the Book Finder full screen, with no taskbar and no address bar.</span></li>
+    <li>Staff can leave the kiosk by pressing <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>Delete</kbd> and signing out (IT may have changed this key).</li>
+  </ol>
+
+  <h3>The quick way: full screen with F11 (not locked)</h3>
+  <ol>
+    <li>Open <strong>Microsoft Edge</strong> (or Chrome) and go to your building's link.</li>
+    <li>Close every other tab.</li>
+    <li>Press <kbd>F11</kbd>. On some keyboards you must hold <kbd>Fn</kbd> while pressing <kbd>F11</kbd>.
+      <span class="see">the Book Finder fills the screen, and the tabs and address bar are hidden.</span></li>
+    <li>Press <kbd>F11</kbd> again to leave full screen.</li>
+  </ol>
+  <div class="warn"><strong>What this cannot prevent:</strong> a student with a keyboard can press <kbd>F11</kbd>, open new tabs, or close the browser. On a touchscreen with no keyboard, swiping from the top edge can bring the browser back. After a restart someone must open the page again. Use this only until IT can set up kiosk mode.</div>
+
+  <p class="sources">Official help pages:
+    <a href="https://learn.microsoft.com/en-us/deployedge/microsoft-edge-configure-kiosk-mode">Configure Microsoft Edge kiosk mode (Microsoft)</a>;
+    <a href="https://learn.microsoft.com/en-us/windows/configuration/assigned-access/quickstart-kiosk">Configure a single-app kiosk with Assigned Access (Microsoft)</a>.
+  </p>
+</section>
+
+<section class="big" id="daily">
+  <h2>5. Every morning</h2>
+  <ul class="check">
+    <li><strong>Right building:</strong> the Book Finder is showing your campus. If you are not sure, reload it from your building's link.</li>
+    <li><strong>Plugged in:</strong> the charger is connected and the device shows it is charging.</li>
+    <li><strong>Screen brightness:</strong> bright enough to read from a step back, not at full glare.</li>
+    <li><strong>Wipe the screen:</strong> use a soft cloth and a screen-safe wipe. Turn the screen off or lock it first so wiping does not tap buttons.</li>
+    <li><strong>Quick test:</strong> search for one book you know is on the shelf.
+      <span class="see">the book, with where to find it.</span></li>
+  </ul>
+
+  <h3>If something looks wrong</h3>
+  <ol>
+    <li><strong>Reload the page.</strong> On a Chromebook or Windows computer, press <kbd>Ctrl</kbd> + <kbd>R</kbd> (or the refresh key). On an iPad, end Guided Access, close the Book Finder, and open it again from its Home Screen icon. In a managed kiosk, restarting the device does the same thing.</li>
+    <li><strong>A "Practice catalog" tag on the screen</strong> means the shelf status is not live yet. Books show up, but whether a book is in or checked out is made up for practice. The Book Finder still works for browsing.</li>
+    <li><strong>Wrong campus:</strong> the device was given the other building's link. Fix the link (or ask your tech department to fix the kiosk URL).</li>
+    <li><strong>Still stuck?</strong> Ask Colleen. Tell her which building, which device, and what you see on the screen.</li>
+  </ol>
+</section>
+
+<footer>Book Finder kiosk setup guide. Menu names checked against official help pages in December 2026; device makers sometimes rename menus.</footer>
+
+</div>
+</body>
+</html>

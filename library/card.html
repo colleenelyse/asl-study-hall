@@ -20,6 +20,13 @@ h1{font-size:24px;margin:0 0 4px;line-height:1.15}
 .away{background:#fff4dd;border-color:#f0c675}
 .sum{font-size:17px}
 small{color:#7a6d62}
+.vote{text-align:center}
+.vote .row{display:flex;gap:10px;justify-content:center;margin-top:8px}
+.vote button{font:inherit;font-weight:800;font-size:18px;padding:12px 18px;border-radius:14px;border:2px solid #e4d8c6;background:#fff;cursor:pointer}
+.vote button.on{background:#2f6f62;border-color:#2f6f62;color:#fff}
+.map{position:relative;border-radius:12px;overflow:hidden;border:2px solid #e4d8c6;margin:12px 0;background:#fff}
+.map img{display:block;width:100%}
+.map .dot{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:#e0452b;border:3px solid #fff;box-shadow:0 0 0 3px rgba(224,69,43,.35)}
 </style>
 </head>
 <body>
@@ -37,10 +44,30 @@ function show(b){
          :'<div class="box">📍 On the shelf at <b>'+esc(at)+' Campus</b>. Find the call number on the spine, then check it out at the desk.</div>')+
     (b&&b.sum?'<div class="box sum">'+esc(b.es&&b.sumEs?b.sumEs:b.sum)+'</div>':'')+
     (b&&b.cn?'<p><small>⚠️ Heads-up: '+esc(b.cn)+'</small></p>':'')+
+    '<div id="mapHere"></div>'+
+    (b?'<div class="box vote"><b>Read it? Tell other students.</b><div class="row"><button data-v="1">👍 Loved it</button><button data-v="-1">👎 Not for me</button></div><p id="vmsg" style="margin:8px 0 0"><small>No names. Just a count.</small></p></div>':'')+
     '<p><small>Books move around. If it isn\'t on the shelf, ask at the library desk.</small></p>';
+  if(b) wireVote(b.id);
+}
+// Thumbs: one per book per phone (remembered on this phone only). Books with lots of thumbs up get "Students loved this" on the kiosk.
+function wireVote(id){
+  var key='bkvote:'+id, cur=+(localStorage.getItem(key)||0), box=m.querySelector('.vote');
+  var paint=function(){ [].forEach.call(box.querySelectorAll('button'),function(x){ x.classList.toggle('on', +x.dataset.v===cur); }); };
+  paint();
+  box.onclick=function(e){ var t=e.target.closest('[data-v]'); if(!t) return; var v=+t.dataset.v, nv=v===cur?0:v;
+    fetch('api/vote',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:id,v:nv,prev:cur})}).then(function(r){return r.json();}).then(function(d){
+      if(!d.ok) throw 0; cur=nv; localStorage.setItem(key,String(cur)); paint();
+      document.getElementById('vmsg').innerHTML='<small>'+(cur===1?'Thanks! 💚':cur===-1?'Thanks for telling us.':'Taken back.')+'</small>'; })
+    .catch(function(){ document.getElementById('vmsg').innerHTML='<small>That didn\'t go through. Try again later.</small>'; }); };
+}
+function showMap(d,b){
+  var at=q.get('at')||'', away=q.get('away')==='1'; if(away||!b||!d.maps||!d.maps[at]) return;
+  var first=String(b.call||'').toUpperCase().split(' ')[0]||'', k=first==='SPA'?'SPA':/^[0-9]/.test(first)?'NUM':first, spot=d.maps[at].spots[k]; if(!spot) return;
+  fetch('api/map?c='+encodeURIComponent(at)).then(function(r){return r.json();}).then(function(x){ if(!x.img) return;
+    document.getElementById('mapHere').innerHTML='<div class="map"><img src="'+x.img+'" alt="Map of the library"><span class="dot" style="left:'+spot.x+'%;top:'+spot.y+'%"></span></div><p style="text-align:center;margin:-4px 0 0"><small>The red dot is where your book is.</small></p>'; }).catch(function(){});
 }
 fetch('api/catalog').then(function(r){if(!r.ok)throw 0;return r.json();}).catch(function(){return fetch('seed.json').then(function(r){return r.json();}).then(function(b){return {books:b};});})
-  .then(function(d){ show((d.books||[]).filter(function(b){return b.id===q.get('id');})[0]); }).catch(function(){ show(null); });
+  .then(function(d){ var b=(d.books||[]).filter(function(b){return b.id===q.get('id');})[0]; show(b); showMap(d,b); }).catch(function(){ show(null); });
 </script>
 </body>
 </html>

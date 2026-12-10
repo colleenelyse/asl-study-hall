@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Book Finder poster</title>
+<link rel="icon" type="image/png" sizes="512x512" href="../img/logo-512.png">
+<style>
+@page{size:letter portrait;margin:0}
+*{box-sizing:border-box}
+body{margin:0;background:#ddd;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#2b2420}
+.bar{max-width:8.5in;margin:14px auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:15px}
+.bar button{font:inherit;font-weight:800;padding:9px 16px;border-radius:10px;border:0;background:#2f6f62;color:#fff;cursor:pointer}
+.bar label{display:flex;gap:6px;align-items:center}
+.sheet{width:8.5in;height:11in;margin:0 auto 20px;background:#f7f1e6;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:.55in .5in .45in;box-shadow:0 4px 18px rgba(0,0,0,.2)}
+.covers{display:grid;grid-template-columns:repeat(6,1fr);gap:.12in;width:100%;transform:rotate(-4deg) scale(1.08);margin:-.1in 0 .25in}
+.covers div{aspect-ratio:2/3;border-radius:4px 8px 8px 4px;overflow:hidden;background:linear-gradient(160deg,#2f6f62,#c8553d);box-shadow:0 3px 8px rgba(0,0,0,.25)}
+.covers img{width:100%;height:100%;object-fit:cover;display:block}
+h1{font-size:62px;line-height:1;margin:.1in 0 .08in;text-align:center;letter-spacing:-1px}
+.sub{font-size:24px;text-align:center;margin:0 0 .25in;max-width:6.6in}
+.mid{display:flex;gap:.4in;align-items:center;background:#fff;border-radius:22px;padding:.3in .4in;border:3px solid #2f6f62}
+#qr{width:2.3in;height:2.3in}#qr img,#qr canvas{width:100%!important;height:100%!important}
+.steps{font-size:22px;line-height:1.5;margin:0;padding-left:1.1em}
+.steps b{color:#2f6f62}
+.url{margin-top:.2in;font:800 30px/1 ui-monospace,Menlo,Consolas,monospace;color:#2f6f62}
+.foot{margin-top:auto;font-size:16px;text-align:center;color:#7a6d62}
+@media print{body{background:#fff}.bar{display:none}.sheet{margin:0;box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="bar"><button onclick="print()">🖨️ Print</button>
+  <label>QR opens: <select id="camp"><option value="">Either building (asks)</option><option value="north">North Campus</option><option value="south">South Campus</option></select></label>
+  <span>Print on letter paper, "Fit to page" off. Colors look best on a color printer.</span></div>
+<div class="sheet">
+  <div class="covers" id="covers"></div>
+  <h1>📚 Find your next book</h1>
+  <p class="sub">Tap a few things you like. Get 3 to 5 books that are on the shelf <b>right now</b>.</p>
+  <div class="mid"><div id="qr"></div>
+    <ol class="steps"><li>Scan with your phone camera</li><li>Tap what you like</li><li>Pick a book and <b>go get it</b></li></ol></div>
+  <div class="url" id="url">asl.cool/library</div>
+  <p class="foot">Or use the Book Finder screen in the library. No sign-in, nothing saved about you.</p>
+</div>
+<script src="lib/qrcode.min.js"></script>
+<script>
+var BASE='https:'+'/'+'/asl.cool/library/';
+function drawQR(){ var c=document.getElementById('camp').value, link=BASE+(c?'?campus='+c:''), el=document.getElementById('qr'); el.innerHTML='';
+  new QRCode(el,{text:link,width:600,height:600,colorDark:'#2b2420',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+  document.getElementById('url').textContent='asl.cool/library'+(c?'?campus='+c:''); }
+document.getElementById('camp').onchange=drawQR; drawQR();
+// Covers: staff picks first, then the rest; only books with a cover picture.
+fetch('api/catalog').then(function(r){if(!r.ok)throw 0;return r.json();}).catch(function(){return fetch('seed.json').then(function(r){return r.json();}).then(function(b){return {books:b};});})
+  .then(function(d){ var bs=(d.books||[]).filter(function(b){return b.img&&!b.es;}); bs.sort(function(a,b){return (b.pick?1:0)-(a.pick?1:0)||(a.id<b.id?-1:1);});
+    var pick=[], step=Math.max(1,Math.floor(bs.length/12)); for(var i=0;i<bs.length&&pick.length<12;i+=step) pick.push(bs[i]);
+    document.getElementById('covers').innerHTML=pick.map(function(b){return '<div><img src="'+b.img.replace(/"/g,'')+'" alt=""></div>';}).join(''); });
+</script>
+</body>
+</html>
