@@ -1434,6 +1434,19 @@
     document.documentElement.style.zoom = o.size || '';
     document.body.classList.toggle('easy', !!o.easy);
   }
+  function guidePage() {      /* For teachers and families (2026-12-09) */
+    var nQ = 0, nA = 0; GR.skills.forEach(function (s) { s.acts.forEach(function (a) { nA++; nQ += a.items.length; }); });
+    function sec(t, body) { return '<h3 class="ch">' + t + '</h3>' + body; }
+    page(['#', 'All skills'], '<div class="card guide"><h2>👩‍🏫 For teachers and families</h2><p class="lead">A quick guide to what this site is, how it teaches, and how to see a student’s progress.</p>' + sayBtn('For teachers and families. This is free practice for English 3, Skills 5 through 8. There is no sign-in, and nothing is sent anywhere. Progress is saved on the device.', 'Read the summary') +
+      sec('📚 What it is', '<p>Free practice for <b>English 3, Skills 5–8</b>: ' + GR.skills.map(function (s) { return s.name; }).join(', ').replace(/, ([^,]*)$/, ', and $1') + '. It has ' + nA + ' activities and about ' + Math.round(nQ / 10) * 10 + ' questions in the skills, plus a Toolbox of extra practice (proofreading, building paragraphs, reading and writing words, figurative language, parts of speech, and punctuation).</p><p>Every sentence is written for this site. It does not copy class worksheets or tests.</p>') +
+      sec('🧠 How it teaches', '<ul><li>Every answer gets an explanation, right or wrong.</li><li>A wrong first answer gets a hint and a second try.</li><li>After a miss, a follow-up question on the same idea comes next.</li><li>Missed questions go into <b>Review my mistakes</b> until they’re answered right.</li><li><b>Type it yourself</b> (one per skill) has students write the sentence, and it names the exact mistake: a comma splice, a missing comma, a wrong capital, or a word with the wrong meaning.</li><li>🔊 reads everything aloud.</li></ul>') +
+      sec('📏 Rules it follows', '<p>It follows the class answer key:</p><ul><li>Group nouns (team, jury, committee, band) take <b>its</b>.</li><li>“Everyone” and “someone” may take <b>their</b>.</li><li>“A student,” “each,” “every,” and “one” take <b>he or she</b> / <b>his or her</b>.</li><li>With <b>or</b> or <b>nor</b>, the pronoun matches the closer noun.</li><li>Transitional words get a comma after them; joining two sentences needs a semicolon or a period.</li><li>A dependent clause first gets a comma after it; an independent clause first usually gets none.</li><li>Extra (nonessential) appositives get commas; needed (essential) ones don’t.</li><li>The Oxford comma and American spelling are used everywhere.</li></ul>') +
+      sec('🛟 Supports', '<p>The <a href="#settings">⚙️ Settings</a> button (top right) has <b>larger text</b>, <b>read-aloud speed</b>, <b>read aloud automatically</b> (questions, or questions and answers), and <b>easier-to-read letters</b>. Keyboard shortcuts: A–D to answer, Enter for next, R to read aloud.</p>') +
+      sec('📈 Seeing progress', '<ul><li><a href="#progress">My progress</a> shows the best score on every activity. 90% or more counts as mastered.</li><li>The <b>🖨️ Printable progress report</b> on that page can be printed or saved as a PDF to share.</li><li>A skill with every activity mastered earns a printable certificate.</li><li>The <b>Practice test</b> (20 questions, no hints until the end) is a good check before a real test.</li></ul>') +
+      sec('🔒 Privacy', '<p>There is no sign-in, and answers are never sent anywhere. Progress is saved only in this browser on this device. A different Chromebook or browser starts fresh, and clearing browsing data erases it, so print the progress report if it needs to be kept.</p>') +
+      '<div class="actions noprint"><button class="btn" id="gprint">🖨️ Print this guide</button><a class="btn" href="#sheet">🖨️ Printable rule sheet</a></div></div>');
+    document.getElementById('gprint').onclick = function () { window.print(); };
+  }
   function settingsPage() {
     var o = store.opts || (store.opts = {});
     function group(key, list, def) { return '<div class="chips">' + list.map(function (x) { return '<button class="chipbtn' + ((o[key] || def) === x[0] ? ' on' : '') + '" data-k="' + key + '" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>'; }
@@ -1614,6 +1627,7 @@
     if (h[0] === 'more') return morePage();
     if (h[0] === 'progress') return progressPage();
     if (h[0] === 'settings') return settingsPage();
+    if (h[0] === 'guide') return guidePage();
     if (h[0] === 'report') return reportPage();
     if (h[0] === 'sheet') return sheetPage();
     if (h[0] === 'cards') return cardsPage(h[1] && skill(h[1]) ? h[1] : null);
