@@ -2,7 +2,7 @@
 (function () {
   var app = document.getElementById('app');
   var KEY = 'aslcool-micro-v1';
-  var store = { best: {}, bank: {}, cards: {}, frq: {}, tally: {}, seen: {} };
+  var store = { best: {}, bank: {}, cards: {}, frq: {}, tally: {}, seen: {}, daily: {} };
   try { var sv = JSON.parse(localStorage.getItem(KEY)); if (sv) for (var k in store) if (sv[k]) store[k] = sv[k]; } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
 
@@ -132,6 +132,7 @@
       clearInterval(timerId);
       var done = log.length, score = Math.round(right / items.length * 100);
       if (o.key) { if (store.best[o.key] == null || score > store.best[o.key]) store.best[o.key] = score; save(); }
+      if (o.onFinish) o.onFinish(score);
       var byU = {};
       log.forEach(function (l) { var b = byU[l.it.u] || (byU[l.it.u] = [0, 0]); b[1]++; if (l.ok) b[0]++; });
       var misses = log.filter(function (l) { return !l.ok; });
@@ -201,6 +202,8 @@
     page(null,
       '<div class="card hero"><h2>Get ready for the final 🎓</h2><p class="lead">All 6 units of AP Microeconomics. Read the notes, play with the graphs, practice, and then take a practice final. Every wrong answer tells you why. ' + sayBtn('Get ready for the final. All 6 units of AP Microeconomics. Read the notes, play with the graphs, practice, and then take a practice final. Every wrong answer tells you why.') + '</p></div>' +
       '<a class="review" href="' + ns[0] + '"><span class="big">' + ns[1] + '</span><span><small>▶ Do this next</small><b>' + esc(ns[2]) + '</b>' + esc(ns[3]) + '</span></a>' +
+      ((store.daily || {}).d === today() ? '<div class="card" style="padding:12px 16px">✅ Daily 10 done today. 🔥 ' + streak() + '-day streak. <a href="#daily">Do another</a></div>'
+        : '<a class="review" href="#daily" style="background:linear-gradient(135deg,#1f8a5b,#2f8fd6)"><span class="big">📅</span><span><small>' + (streak() ? '🔥 ' + streak() + '-day streak' : 'Start a streak') + '</small><b>Daily 10</b>10 quick questions aimed at your weak spots and saved mistakes.</span></a>') +
       '<div class="sem">Final exam review</div>' +
       '<div class="card"><div class="actions" style="margin-top:0">' +
       '<a class="btn primary" href="#final">🎓 Practice final</a>' + MI.drillOrder.map(function (id) { var d = MI.drill[id]; return '<a class="btn" href="#drill/' + id + '">' + d.icon + ' ' + d.name + (store.best['d-' + id] != null ? ' · ' + store.best['d-' + id] + '%' : '') + '</a>'; }).join('') + '<a class="btn" href="#frq">✍️ Free-response practice</a><a class="btn" href="#graphs">📊 The must-know graphs</a><a class="btn" href="#sheet">📄 Cheat sheet</a>' +
@@ -266,6 +269,26 @@
     var d = MI.drill[id]; if (!d) return home();
     var make = function () { return d.make(u, 10); };
     runQuiz({ title: d.name + (u ? ': Unit ' + u : ': all units'), key: 'd-' + id + (u || ''), back: u ? ['#u/' + u, 'Unit ' + u] : ['#', 'Home'], items: make(), remake: make });
+  }
+  function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function yesterday() { var d = new Date(Date.now() - 864e5); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function streak() { var dl = store.daily || {}; return dl.d === today() || dl.d === yesterday() ? dl.streak || 0 : 0; }
+  function dailyItems() {
+    var units = [1, 2, 3, 4, 5, 6].filter(ready).sort(function (a, b) { var x = unitBest(a), y = unitBest(b); return (x == null ? -1 : x) - (y == null ? -1 : y); });
+    var weak = units.slice(0, 2), out = [];
+    pickN(Object.keys(store.bank), 3).forEach(function (k) { var p = k.split(':'), it = item(+p[0], +p[1]); if (it) out.push(it); });
+    var used = {}; out.forEach(function (x) { used[x.key] = 1; });
+    var pool = shuffle(unitItems(weak[0]).concat(unitItems(weak[1] || weak[0]))).filter(function (x) { return !used[x.key]; });
+    out = out.concat(pool.slice(0, 7 - out.length));
+    [MI.drill.tap, MI.drill.crunch, MI.drill.chain].forEach(function (d) { var it = d.make(Math.random() < 0.5 ? weak[0] : 0, 1)[0] || d.make(0, 1)[0]; if (it) out.push(it); });
+    return shuffle(out);
+  }
+  function dailyPage() {
+    runQuiz({ title: 'Daily 10', key: 'daily', back: ['#', 'Home'], items: dailyItems(), remake: dailyItems, onFinish: function () {
+      var dl = store.daily || {}, t = today();
+      if (dl.d !== t) { dl.streak = dl.d === yesterday() ? (dl.streak || 0) + 1 : 1; dl.d = t; dl.best = Math.max(dl.best || 0, dl.streak); store.daily = dl; save(); }
+      var sc = document.querySelector('.score p'); if (sc) sc.insertAdjacentHTML('afterend', '<p><b>🔥 ' + dl.streak + '-day streak!</b> Come back tomorrow for a new Daily 10.</p>');
+    } });
   }
   function reviewPage() {
     var keys = Object.keys(store.bank);
@@ -373,9 +396,9 @@
     }).join('');
     var labs = MI.labOrder.filter(function (id) { return store.tally['lab-' + id]; }).map(function (id) { var t = store.tally['lab-' + id]; return '<li>' + MI.labs[id].icon + ' ' + MI.labs[id].name + ': ' + t[0] + ' of ' + t[1] + ' right</li>'; }).join('');
     var frqs = Object.keys(store.frq).length;
-    page(['#', 'Home'], '<div class="card"><h2>📊 My progress</h2>' + rows + '<h3>Practice final</h3><p>' + (store.best.final != null ? 'Best: ' + store.best.final + '%' : 'Not taken yet.') + '</p><h3>Final-review drills</h3><ul>' + MI.drillOrder.map(function (id) { var d = MI.drill[id]; return '<li>' + d.icon + ' ' + d.name + ': ' + (store.best['d-' + id] != null ? 'best ' + store.best['d-' + id] + '% (all units)' : 'not tried yet') + '</li>'; }).join('') + '</ul><h3>Free-response</h3><p>' + frqs + ' question' + (frqs === 1 ? '' : 's') + ' practiced.</p>' + (labs ? '<h3>Lab challenges</h3><ul>' + labs + '</ul>' : '') +
+    page(['#', 'Home'], '<div class="card"><h2>📊 My progress</h2>' + rows + '<h3>Practice final</h3><p>' + (store.best.final != null ? 'Best: ' + store.best.final + '%' : 'Not taken yet.') + '</p><h3>Daily 10</h3><p>' + (store.best.daily != null ? 'Best: ' + store.best.daily + '%. Longest streak: ' + ((store.daily || {}).best || 0) + ' days.' : 'Not tried yet.') + '</p><h3>Final-review drills</h3><ul>' + MI.drillOrder.map(function (id) { var d = MI.drill[id]; return '<li>' + d.icon + ' ' + d.name + ': ' + (store.best['d-' + id] != null ? 'best ' + store.best['d-' + id] + '% (all units)' : 'not tried yet') + '</li>'; }).join('') + '</ul><h3>Free-response</h3><p>' + frqs + ' question' + (frqs === 1 ? '' : 's') + ' practiced.</p>' + (labs ? '<h3>Lab challenges</h3><ul>' + labs + '</ul>' : '') +
       '<div class="actions"><button class="btn ghost" id="wipe">Start fresh (erase my progress)</button></div></div>');
-    document.getElementById('wipe').onclick = function () { if (confirm('Erase all your scores and saved mistakes on this device?')) { store = { best: {}, bank: {}, cards: {}, frq: {}, tally: {}, seen: {} }; save(); progressPage(); } };
+    document.getElementById('wipe').onclick = function () { if (confirm('Erase all your scores and saved mistakes on this device?')) { store = { best: {}, bank: {}, cards: {}, frq: {}, tally: {}, seen: {}, daily: {} }; save(); progressPage(); } };
   }
 
   function labPage(id) {
@@ -393,6 +416,7 @@
       if (p[0] === 'quiz') return quizRoute(+p[1], p[2], p[3]);
       if (p[0] === 'final') return finalPage();
       if (p[0] === 'review') return reviewPage();
+      if (p[0] === 'daily') return dailyPage();
       if (p[0] === 'drill') return drillRoute(p[1], p[2] ? +p[2] : 0);
       if (p[0] === 'cards') return cardsPage(p[1] || 'all');
       if (p[0] === 'frq') return p.length >= 3 ? frqPage(+p[1], +p[2]) : frqList(p[1] ? +p[1] : 0);
