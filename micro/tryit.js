@@ -520,4 +520,78 @@
     },
     count: function (u) { return !u || u === 3 ? SP.length : 0; }
   };
+
+  /* ================= Find the point: drag Q and P on a monopoly graph (profit max, socially optimal, fair return) ================= */
+  var FG = {
+    max: ['the profit-maximizing quantity and price', 'MR = MC gives the quantity. Then go UP to the demand curve for the price.'],
+    so: ['the socially optimal (allocatively efficient) quantity and price', 'Socially optimal is where demand meets MC: P = MC.'],
+    fair: ['the fair-return quantity and price', 'Fair return is where demand meets ATC: P = ATC, so economic profit is zero.']
+  };
+  var FP = [
+    ['max', 0, 'A town’s only internet provider wants to earn as much profit as it can. Show its quantity and price.'],
+    ['max', 0, 'A drug company holds the only patent on a new allergy medicine. Show the profit-maximizing quantity and price.'],
+    ['max', 1, 'An unregulated water utility (a natural monopoly) maximizes profit. Show its quantity and price.'],
+    ['so', 0, 'The government wants this monopoly to make the allocatively efficient amount. Show that quantity and price.'],
+    ['so', 1, 'Regulators force the power company to charge P = MC. Show the quantity and price.'],
+    ['fair', 1, 'Regulators set a fair-return price so the water utility breaks even. Show the quantity and price.'],
+    ['fair', 1, 'The city wants the bus company to earn zero economic profit without a subsidy. Show the quantity and price.'],
+    ['max', 0, 'A one-of-a-kind theme park picks the output where its profit is greatest. Show its quantity and price.'],
+    ['so', 0, 'Show where a monopoly would have to produce for there to be NO deadweight loss.'],
+    ['so', 1, 'Show the socially optimal point for this natural monopoly.']
+  ];
+  function pointRender(el, it, done, opts) {
+    var test = opts && opts.test, nat = it.nat, o = nat ? { nat: true } : {}, v = nat ? { A: it.A, c: 2, F: 12, t: 0, reg: '', disc: false } : { A: it.A, m: 1, F: 5, t: 0, reg: '', disc: false };
+    var k = monoCalc(Object.assign({}, v, { reg: it.g === 'so' ? 'mc' : it.g === 'fair' ? 'atc' : '' }), o), locked = false, Pl;
+    var Q = Math.abs(k.Q - 1.2) > Math.abs(k.Q - 8.8) ? 1.2 : 8.8, P = Math.abs(k.P - 0.8) > Math.abs(k.P - 9.2) ? 0.8 : 9.2;   // start far from the answer
+    el.innerHTML = '<div class="qtxt">' + esc(it.ev) + ' ' + MI.ui.sayBtn(it.ev) + '</div><p class="lead">Drag the <b>dashed Q line</b> sideways and the <b>white P line</b> up or down (or use the buttons) so they cross at the right point.</p><div class="gwrap mvg" style="touch-action:none;cursor:grab"></div>' +
+      '<div class="mvbtn"><span><b>Q</b> <button class="chipbtn" data-q="-0.5">◀</button><button class="chipbtn" data-q="-0.1">◀ a little</button><button class="chipbtn" data-q="0.1">a little ▶</button><button class="chipbtn" data-q="0.5">▶</button></span><span><b>P</b> <button class="chipbtn" data-y="0.5">▲</button><button class="chipbtn" data-y="0.1">▲ a little</button><button class="chipbtn" data-y="-0.1">▼ a little</button><button class="chipbtn" data-y="-0.5">▼</button></span><span class="small" id="pnow"></span></div>' +
+      '<div class="actions"><button class="btn primary" id="fpchk">Check my point</button></div><div class="fb"></div>';
+    var box = el.querySelector('.mvg');
+    function curves(p) { p.fn(k.D, 0, 10, C.d, 'D', { labAt: 50, lx: 4, ly: -6 }); p.fn(k.MR, 0, 10, C.mr, 'MR', { labAt: 40, lx: 4, ly: 12 }); p.fn(k.MC, nat ? 0 : 0.8, 10, C.mc, 'MC'); p.fn(k.ATC, nat ? 0.9 : 1.1, 10, C.atc, 'ATC', { labAt: 59 }); }
+    function draw() {
+      var p = Plot({ w: 420, h: 340 }); Pl = p; p.axes('Price, cost', 'Quantity'); curves(p);
+      p.line(Q, 0.05, Q, 9.8, '#ffffff', 'Q', { dash: true, w: 3, labAt: 1, lx: 4, ly: 12 }); p.line(0, P, 9.8, P, '#ffffff', 'P', { w: 3, lx: -16, ly: -6 }); p.dot(Q, P, '', '#ffe14d');
+      box.innerHTML = svg(p.html(), p.W, p.H, 'Monopoly'); el.querySelector('#pnow').textContent = 'Q = ' + q1(Q) + ' thousand, P = ' + m2(P);
+    }
+    function set(q, pr) { if (locked) return; Q = Math.max(0.2, Math.min(9.8, Math.round(q * 100) / 100)); P = Math.max(0.2, Math.min(9.8, Math.round(pr * 100) / 100)); draw(); }
+    el.querySelectorAll('[data-q]').forEach(function (b) { b.onclick = function () { set(Q + +b.dataset.q, P); }; });
+    el.querySelectorAll('[data-y]').forEach(function (b) { b.onclick = function () { set(Q, P + +b.dataset.y); }; });
+    var drag = null;
+    function pt(e) { var r = box.querySelector('svg').getBoundingClientRect(), sx = (e.clientX - r.left) * Pl.W / r.width, sy = (e.clientY - r.top) * Pl.H / r.height; return { q: (sx - Pl.X(0)) * 10 / (Pl.X(10) - Pl.X(0)), p: (sy - Pl.Y(0)) * 10 / (Pl.Y(10) - Pl.Y(0)) }; }
+    box.addEventListener('pointerdown', function (e) {
+      if (locked) return; var a = pt(e), dq = Math.abs(a.q - Q), dp = Math.abs(a.p - P);
+      var w = dq < 0.3 && dp < 0.3 ? 'both' : dq <= dp ? (dq < 0.7 ? 'q' : null) : (dp < 0.7 ? 'p' : null); if (!w) return;
+      drag = { w: w, a: a, Q: Q, P: P }; box.setPointerCapture(e.pointerId); box.style.cursor = 'grabbing'; e.preventDefault();
+    });
+    box.addEventListener('pointermove', function (e) { if (!drag) return; var a = pt(e); set(drag.w === 'p' ? drag.Q : drag.Q + a.q - drag.a.q, drag.w === 'q' ? drag.P : drag.P + a.p - drag.a.p); });
+    function up() { drag = null; box.style.cursor = 'grab'; }
+    box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+    draw();
+    el.querySelector('#fpchk').onclick = function () {
+      locked = true; this.remove(); el.querySelectorAll('[data-q],[data-y]').forEach(function (b) { b.disabled = true; });
+      var okQ = Math.abs(Q - k.Q) <= 0.3, okP = Math.abs(P - k.P) <= 0.3, ok = okQ && okP, c = { t: 'Q = ' + q1(Q) + ', P = ' + m2(P), ok: ok, why: '' };
+      if (test) { done(ok, c); return; }
+      var tip = [];
+      if (okQ && !okP && it.g === 'max' && Math.abs(P - k.MR(k.Q)) <= 0.35) tip.push('⚠️ The classic mistake: you put the price where MR = MC. That point only gives the QUANTITY. The monopoly charges the most buyers will pay for that quantity, so go straight UP to the demand curve.');
+      else if (!okQ && it.g === 'max' && Math.abs(Q - k.Qso) <= 0.3) tip.push('⚠️ You found where demand meets MC. That is the socially optimal amount, not what a profit-maximizing monopoly makes. It uses MR = MC, which is a smaller quantity.');
+      else if (!okQ && it.g !== 'max' && Math.abs(Q - k.Qm) <= 0.3) tip.push('⚠️ You found the monopoly’s own choice (MR = MC). This question asks for the regulated point, which uses the demand curve.');
+      if (!okQ) tip.push('Your quantity is off: the right quantity is ' + q1(k.Q) + ' thousand.'); else tip.push('✅ Your quantity is right.');
+      if (!okP) tip.push('Your price is off: the right price is ' + m2(k.P) + '.'); else tip.push('✅ Your price is right.');
+      var p = Plot({ w: 420, h: 340 }); p.axes('Price, cost', 'Quantity'); curves(p);
+      if (it.g === 'max') p.dot(k.Q, k.MR(k.Q), 'MR = MC', '#ffe14d', 6, 14);
+      p.guide(k.Q, k.P, 'Q', 'P'); p.dot(k.Q, k.P, 'correct', '#3ecf8e', 6, -8); p.dot(Q, P, 'yours', '#ffffff', 6, 14);
+      el.querySelector('.fb').innerHTML = '<div class="msg ' + (ok ? 'good' : 'bad') + '">' + (ok ? '✅ <b>Right!</b> ' : '❌ <b>Not quite.</b> ') + FG[it.g][1] + ' ' + MI.ui.sayBtn(FG[it.g][1] + ' ' + tip.join(' ')) + '<div style="margin-top:8px">' + tip.join('<br>') + '</div></div><div class="small" style="margin-top:10px">📊 Your point and the correct point:</div><div class="gwrap small-g">' + svg(p.html(), p.W, p.H, 'Monopoly') + '</div><a class="small glink" href="#graph/' + (nat ? 'natural-monopoly' : 'monopoly') + '">🎛️ Play with this graph</a>';
+      done(ok, c);
+    };
+  }
+  MI.tryit.pointDrill = {
+    name: 'Find the point', icon: '📍', blurb: 'Drag the quantity and price lines to the monopoly’s profit-maximizing, socially optimal, or fair-return point.',
+    make: function (u, n) {
+      if (u && u !== 4) return [];
+      var list = FP.slice().sort(function () { return Math.random() - 0.5; }), out = [];
+      for (var i = 0; i < n; i++) { var x = list[i % list.length]; out.push({ u: 4, render: pointRender, g: x[0], nat: !!x[1], A: [9.5, 10, 10.5, 11][Math.floor(Math.random() * 4)], ev: x[2], q: esc(x[2]), ch: [{ t: 'The ' + FG[x[0]][0] + ': ' + FG[x[0]][1], ok: true, why: '' }] }); }
+      return out;
+    },
+    count: function (u) { return !u || u === 4 ? FP.length : 0; }
+  };
 })();
