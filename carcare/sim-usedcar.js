@@ -9,7 +9,9 @@
    like sim-vindetective.js, because app.js keeps them private.
    Batch 24 (2026-12-10): her blue sedan photo (img/sim/usedcar-side-blue.png) is the driver-side view for blue sedans
    with no accident repair, with her scratch, chip, and rocker-rust decals placed from anchors.json. Every other car
-   (other colors and body types, and every repainted-panel car) keeps the drawn car, because her photo and decals are blue. */
+   (other colors and body types, and every repainted-panel car) keeps the drawn car, because her photo and decals are blue.
+   Batch 25: the same photo cars use her front and rear three-quarter photos on the Front and Rear tabs, with three
+   photo-only findings (cracked windshield with a close-up, cloudy headlight, scuffed front or rear bumper). */
 window.CC = window.CC || {}; CC.sims = CC.sims || {}; CC.simList = CC.simList || [];
 CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-car detective', sub: 'Inspect a used car for sale. Find the red flags, then decide.' });
 
@@ -204,6 +206,50 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
     });
     if (o.sticker) mk('rect', { x: 836, y: 612, width: 22, height: 38, rx: 3, fill: '#f4f4ef', stroke: '#888', 'stroke-width': 2 }, g);
     return { g: g, rect: function (x0, y0, x1, y1) { return [x + x0 * s, y + y0 * s, (x1 - x0) * s, (y1 - y0) * s]; } };
+  };
+  /* Batch 25: the same blue sedan from the front-driver and rear-driver three-quarter angles (same 1568 x 1003 canvas).
+     Placements from her anchors.json; the crack is clipped to her windshield mask, the haze is her vector headlight shape. */
+  var PHOTO3 = {
+    front: { base: 'img/sim/usedcar-front-blue.png',
+      glass: 'M 436 383 Q 517 300 604 265 Q 724 246 854 265 L 740 400 Q 587 409 436 383 Z',
+      lamp: 'M 412 578 Q 426 550 455 538 Q 533 514 641 503 Q 628 533 589 555 Q 523 579 412 583 Z',
+      crack: ['img/sim/usedcar-windshield-crack.png', [0.3355240401245244, 0.25017255924534093, 0.1355499827049464, 0.16463516880908774]],
+      scuff: [0.1324569523330218, 0.5978524055163701, 0.10526714460318601, 0.05380132893245729] },
+    rear: { base: 'img/sim/usedcar-rear-blue.png',
+      scuff: [0.7137368661606565, 0.5803892669816637, 0.18125468607171102, 0.09415232563180026] },
+    scuffImg: 'img/sim/usedcar-bumper-scuff.png'
+  };
+  ART.PHOTO3 = PHOTO3;
+  /* Layers inside one view, in her layer order. which: 'front' | 'rear'. o: { crack, scuff, haze (0 to 1), sooty } */
+  ART.photoLayers = function (g, which, o) {
+    var V = PHOTO3[which], W = PHOTO.W, Hh = PHOTO.H;
+    mk('image', { href: V.base, x: 0, y: 0, width: W, height: Hh }, g);
+    if (which === 'front' && o.crack) {
+      var cid = 'ucwsclip' + (++ART.n), cp = mk('clipPath', { id: cid }, g); mk('path', { d: V.glass }, cp);
+      var r = V.crack[1];
+      mk('image', { href: V.crack[0], x: r[0] * W, y: r[1] * Hh, width: r[2] * W, height: r[3] * Hh, preserveAspectRatio: 'none', 'clip-path': 'url(#' + cid + ')' }, g);
+    }
+    if (o.scuff) { var q = V.scuff; mk('image', { href: PHOTO3.scuffImg, x: q[0] * W, y: q[1] * Hh, width: q[2] * W, height: q[3] * Hh, preserveAspectRatio: 'none' }, g); }
+    if (which === 'front' && o.haze) {
+      var hid = 'uchaze' + (++ART.n), lg = mk('linearGradient', { id: hid, x1: 0, y1: 0, x2: 0, y2: 1 }, g);
+      mk('stop', { 'stop-color': '#e9dda8', 'stop-opacity': 0.75 }, lg); mk('stop', { offset: 1, 'stop-color': '#dce0cc', 'stop-opacity': 0.65 }, lg);
+      mk('path', { d: V.lamp, fill: 'url(#' + hid + ')', opacity: o.haze }, g);
+    }
+  };
+  /* o: { x, y, s, crack, scuff, haze, vinPlate } or for the rear { sooty }. Returns rect() like carSidePhoto, plus the tailpipe spot. */
+  ART.carEndPhoto = function (parent, car, which, o) {
+    o = o || {}; var s = o.s || 1, x = o.x || 0, y = o.y || 0;
+    var g = mk('g', { transform: 'translate(' + x + ',' + y + ') scale(' + s + ')' }, parent);
+    mk('ellipse', which === 'front' ? { cx: 800, cy: 840, rx: 720, ry: 34, fill: '#000', opacity: 0.22 } : { cx: 790, cy: 850, rx: 740, ry: 36, fill: '#000', opacity: 0.22 }, g);
+    ART.photoLayers(g, which, o);
+    if (which === 'front' && o.vinPlate) mk('rect', { x: 742, y: 388, width: 40, height: 13, rx: 2, fill: '#c9ccd2', stroke: '#666', 'stroke-width': 2, transform: 'rotate(-6 762 394)' }, g);
+    var pipe = [1158, 744];
+    if (which === 'rear') {
+      /* a drawn exhaust tip just under the bumper (the photo hides it), so the tailpipe check still works */
+      mk('ellipse', { cx: pipe[0], cy: pipe[1], rx: 30, ry: 13, fill: '#2a2b30', stroke: '#8d9199', 'stroke-width': 5 }, g);
+      mk('ellipse', { cx: pipe[0], cy: pipe[1] + 1, rx: 18, ry: 7, fill: o.sooty ? '#0a0806' : '#77777a' }, g);
+    }
+    return { g: g, pipe: [x + pipe[0] * s, y + pipe[1] * s], rect: function (x0, y0, x1, y1) { return [x + x0 * s, y + y0 * s, (x1 - x0) * s, (y1 - y0) * s]; } };
   };
   /* Front and rear (head-on). */
   var FR = { sedan: { W: 900, h1: 330, h2: 560 }, hatch: { W: 860, h1: 340, h2: 590 }, suv: { W: 960, h1: 430, h2: 690 }, pickup: { W: 1000, h1: 450, h2: 700 }, coupe: { W: 900, h1: 300, h2: 510 } };
@@ -514,6 +560,9 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
     frame: { n: 'Rotted frame', cat: 'walk', where: 'Underneath', how: '🔦 Flashlight', diag: 'The frame is rusted through in two spots. Not safe in a crash. I would not buy it.' },
     scratches: { n: 'Deep scratches on the driver door', cat: 'fix', cost: 400, where: 'Driver side: the front door', how: 'Look', diag: 'Deep scratches through the paint on the driver door. Cosmetic: the body shop can fill, prime, and paint the spot for about $400.' },
     chips: { n: 'Chipped paint on the front fender', cat: 'fix', cost: 100, where: 'Driver side: the front fender', how: 'Look', diag: 'Paint chips on the front fender. Cosmetic: touch-up paint and primer, about $100.' },
+    windshield: { n: 'Cracked windshield', cat: 'fix', cost: 300, where: 'Front: the windshield', how: 'Look closely (zoom in)', diag: 'The windshield has a star-shaped crack from a stone chip, in front of the driver. A new windshield: about $300.' },
+    haze: { n: 'Cloudy headlight', cat: 'fix', cost: 80, where: 'Front: the driver-side headlight', how: 'Look', diag: 'The driver-side headlight lens is cloudy. Polishing and resealing the lens: about $80.' },
+    scuff: { n: 'Scuffed bumper', cat: 'fix', cost: 150, where: 'Front or rear bumper', how: 'Look', diag: 'Scuffed paint on the BUMPER. Cosmetic: sanding and repainting the plastic bumper cover, about $150.' },
     paint: { n: 'Paint doesn’t match, uneven gaps', cat: 'inspect', cost: 900, where: 'Driver side and front', how: 'Look closely', diag: 'This car was in an accident. The PANEL was repaired and repainted. Frame is straight. Worth about $900 less.' },
     filler: { n: 'Body filler (magnet won’t stick)', cat: 'inspect', cost: 0, where: 'Driver side', how: '🧲 Magnet', diag: 'Thick body filler in the PANEL (part of that accident repair).' },
     tirewear: { n: 'Uneven tire wear', cat: 'fix', cost: 260, where: 'Tires', how: 'Look, 🪙 penny', diag: 'Front tires are worn on the inside edge: two new tires, about $260.' },
@@ -558,6 +607,13 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
     var car = { type: type, typeName: TYPENAME[type], color: col[0], colorName: col[1], year: year, F: {}, v: roll.v, profile: roll.profile };
     roll.flags.forEach(function (k) { car.F[k] = true; });
     car.photo = type === 'sedan' && col[1] === 'blue' && !wreck;
+    if (car.photo) {
+      /* batch 25: defects her front and rear photos can show. Saved on the car, so every view agrees. */
+      var pc = roll.profile === 'clean' ? 0.12 : 0.25;
+      if (Math.random() < pc) car.F.windshield = true;
+      if (Math.random() < pc) { car.F.haze = true; car.v.haze = 0.55 + Math.random() * 0.4; }
+      if (Math.random() < pc) { car.F.scuff = true; car.v.scuff = pick(['front', 'rear']); }
+    }
     car.v.panel = pick(['fdoor', 'fender']);
     car.v.smoke = car.v.smoke || 'blue';
     car.seller = pick(NAMES); car.sellerFirst = car.seller.split(' ')[0];
@@ -746,6 +802,7 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
     function diag(f) {
       if (f === 'smoke') return car.v.smoke === 'blue' ? 'Blue smoke: the engine burns oil (worn piston rings). $3,000+ of engine work. Walk away.' : 'White, sweet-smelling smoke: it burns coolant (head gasket). $2,500+. Walk away.';
       if (f === 'rocker' && car.photo) return 'Flaking rust on the driver-side rocker panel. I checked how deep it goes: cutting out the bad metal and welding in a patch is about $450.';
+      if (f === 'scuff') return FLAG.scuff.diag.replace('BUMPER', car.v.scuff + ' bumper');
       if (f === 'odo') return 'The pedals, seat and steering wheel look like 150,000+ miles of wear, not ' + car.miles.toLocaleString('en-US') + '. Ask to see the mileage records.';
       return FLAG[f].diag.replace('PANEL', PANELNAME[car.v.panel]);
     }
@@ -781,7 +838,7 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
       draw();
       hint(TOOLSAY[t]);
     }
-    function go(v) { st.view = v; st.seen[v] = true; st.deciding = false; drawNav(); draw(); say('<b>' + ui.esc(VIEWHELP[v]) + '</b>'); }
+    function go(v) { if (panel.querySelector('.usedcar-zoom')) panel.innerHTML = ''; st.view = v; st.seen[v] = true; st.deciding = false; drawNav(); draw(); say('<b>' + ui.esc(VIEWHELP[v]) + '</b>'); }
 
     /* ---------- drawing one view + its hotspots ---------- */
     function H(id, r, o) { o = o || {}; o.id = id; o.r = r; return o; }
@@ -817,6 +874,24 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
     var VIEWDRAW = {
       front: function () {
         st.darkRects = [];
+        if (car.photo) {
+          /* her front three-quarter photo (batch 25); the windshield opens a close-up, because the crack is faint */
+          var pf = ART.carEndPhoto(L.scene, car, 'front', { x: 55, y: 20, s: 0.95, crack: car.F.windshield, scuff: car.F.scuff && car.v.scuff === 'front', haze: car.F.haze ? car.v.haze : 0, vinPlate: true });
+          return [
+            H('windshield', pf.rect(515, 262, 726, 386), { flag: 'windshield', zoom: 'front', label: 'windshield', short: 'Windshield',
+              see: 'Up close: a star-shaped crack spreads out from a small chip in the windshield, in front of the driver.', why: 'A crack in the driver’s view can fail a safety inspection, and cracks spread with bumps and temperature changes. Get it fixed. Look only: don’t touch cracked glass.',
+              okSee: 'Up close: the windshield is clear. No chips or cracks.', okWhy: 'A clear windshield is what you want. Tiny specks that aren’t chips are fine.' }),
+            H('dashvin', pf.rect(740, 360, 830, 445), { tool: 'vin', which: 'dash', label: 'VIN plate on the dash', info: 'That’s the VIN plate, at the bottom of the windshield on the driver’s side. Pick the 🔢 VIN tool to copy it.' }),
+            H('fgap', pf.rect(640, 446, 800, 528), { flag: 'paint', label: 'gap between the hood and the driver-side fender', short: 'Hood and fender gap',
+              see: '', why: '', okSee: 'The hood gaps are thin and even on both sides.', okWhy: 'Even gaps are what the factory makes.' }),
+            H('lights', pf.rect(400, 498, 636, 592), { flag: 'haze', label: 'driver-side headlight', short: 'Headlights',
+              see: 'The driver-side headlight lens is cloudy and yellow-gray.', why: 'A cloudy lens lets less light through, so you see less at night. Polishing the lens or a new one fixes it. Use it to bargain.',
+              okSee: 'The driver-side headlight lens is clear, and both headlights look the same age.', okWhy: 'Clear lenses light the road well, and matching lights mean no sign that one corner was replaced.' }),
+            H('fbumper', pf.rect(180, 594, 400, 680), { flag: 'scuff', bad: car.F.scuff && car.v.scuff === 'front', label: 'front bumper', short: 'Front bumper',
+              see: 'Dark scuff marks and scraped paint on the front bumper, at the driver-side corner.', why: 'The bumper cover is plastic. A scuff is cosmetic, often from a parking bump. Check that it isn’t cracked or loose, then use it to bargain.',
+              okSee: 'The front bumper paint is clean. No scuffs.', okWhy: 'A few stone specks are normal. Scrapes and paint marks from another car are worth noting.' })
+          ];
+        }
         var f = ART.carFront(L.scene, car, { cx: 800, gy: 850, gapRight: car.F.paint, newRight: car.F.paint && car.v.panel === 'fender' });
         return [
           H('dashvin', [f.R - 270, f.yh - 112, 120, 62], { tool: 'vin', which: 'dash', label: 'VIN plate on the dash', info: 'That’s the VIN plate, at the bottom of the windshield on the driver’s side. Pick the 🔢 VIN tool to copy it.' }),
@@ -877,6 +952,20 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
       rear: function () {
         st.darkRects = [];
         var sooty = car.F.smoke && car.v.smoke === 'blue';
+        if (car.photo) {
+          /* her rear three-quarter photo (batch 25) */
+          var pr = ART.carEndPhoto(L.scene, car, 'rear', { x: 55, y: 20, s: 0.95, scuff: car.F.scuff && car.v.scuff === 'rear', sooty: sooty });
+          return [
+            H('tailpipe', pr.rect(1088, 712, 1228, 800), { flag: 'smoke', bad: sooty, label: 'tailpipe', short: 'Tailpipe',
+              see: 'Wet, oily black soot inside the tailpipe.', why: 'Oily soot means the engine is burning oil. Watch for blue smoke on the test drive.',
+              okSee: 'Dry, light gray soot inside the tailpipe.', okWhy: 'That’s normal.' }),
+            H('trunkgap', pr.rect(1100, 330, 1490, 410), { label: 'trunk lid gaps', short: 'Trunk gaps',
+              okSee: 'The gaps around the trunk lid are thin and even.', okWhy: 'No sign the rear was hit.' }),
+            H('rbumper', pr.rect(1100, 595, 1420, 690), { flag: 'scuff', bad: car.F.scuff && car.v.scuff === 'rear', label: 'rear bumper', short: 'Rear bumper',
+              see: 'Dark scuff marks and scraped paint on the rear bumper.', why: 'The bumper cover is plastic. A scuff is cosmetic, often from a parking bump. Check that it isn’t cracked or loose, then use it to bargain.',
+              okSee: 'The rear bumper paint is clean. No scuffs.', okWhy: 'A few light marks are normal. Scrapes and paint marks from another car are worth noting.' })
+          ];
+        }
         var f = ART.carRear(L.scene, car, { cx: 800, gy: 850, sooty: sooty });
         return [
           H('tailpipe', [f.pipe[0] - 70, f.pipe[1] - 50, 140, 100], { flag: 'smoke', bad: sooty, label: 'tailpipe', short: 'Tailpipe',
@@ -1009,7 +1098,19 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
       inspect(h);
     }
     function isBad(h) { return h.bad !== undefined ? !!h.bad : !!car.F[h.flag]; }
+    /* close-up for faint things (the windshield crack): her photo layers again, zoomed into the glass */
+    function zoomView(which) {
+      var Z = { front: [470, 240, 420, 180] }[which];
+      panel.innerHTML = '<div class="usedcar-zoom"><b>🔍 Close-up: the windshield</b></div>';
+      var zs = document.createElementNS(NS, 'svg');
+      zs.setAttribute('viewBox', Z.join(' ')); zs.setAttribute('role', 'img');
+      zs.setAttribute('aria-label', 'Close-up of the windshield');
+      zs.setAttribute('style', 'width:100%;max-width:760px;height:auto;display:block;margin-top:6px;border-radius:12px;background:#e9e6e2');
+      ART.photoLayers(mk('g', {}, zs), which, { crack: car.F.windshield, haze: car.F.haze ? car.v.haze : 0 });
+      panel.firstChild.appendChild(zs);
+    }
     function inspect(h) {
+      if (h.zoom) zoomView(h.zoom); else if (panel.querySelector('.usedcar-zoom')) panel.innerHTML = '';
       var bad = isBad(h), seeTxt = bad ? h.see : h.okSee;
       if (st.log[h.id]) {
         var lg = st.log[h.id];
