@@ -123,7 +123,7 @@
   // the hill round is one of three, picked each time
   var HILLS = [
     ['You parked facing DOWNHILL next to a curb (the curb is on your right).', 1, 'Turn your wheels toward the curb (right)', 'Downhill, with a curb: turn wheels toward the curb.'],
-    ['You parked facing UPHILL next to a curb (the curb is on your right).', -1, 'Turn your wheels away from the curb (left)', 'Uphill, with a curb: turn wheels away from the curb.'],
+    ['You parked facing UPHILL next to a curb (the curb is on your right).', -1, 'Turn your wheels away from the curb (left)', 'Uphill, with a curb: turn wheels away from the curb. (That’s the handbook’s rule and the test’s answer. Illinois law words hill parking differently.)'],
     ['You parked on a hill with NO curb.', 1, 'Turn your wheels toward the side of the road (right)', 'No curb (up or down): turn wheels toward the side of the road (to the right).']];
 
   // ---------- the controls ----------
