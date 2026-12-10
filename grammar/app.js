@@ -541,6 +541,7 @@
       c.onclick = function () { var s = ta.selectionStart || ta.value.length, v = ta.value; ta.value = v.slice(0, s) + c.textContent + v.slice(ta.selectionEnd || s); ta.focus(); ta.selectionStart = ta.selectionEnd = s + c.textContent.length; };
     });
     ta.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); box.querySelector('#wchk').click(); } };
+    prefill(box, ta, A + ' ' + B, 'Both sentences are already in the box. Add the transition and fix the punctuation to make one sentence.');
     function norm(x) { return String(x).replace(/[‘’]/g, '’').replace(/'/g, '’').replace(/[“”"]/g, '"').replace(/\s+/g, ' ').replace(/\s+([,;.!?])/g, '$1').trim(); }
     function judge(u) {
       var a = norm(A).replace(/\.$/, ''), b = norm(B).replace(/[.!?]$/, '');
@@ -554,7 +555,7 @@
       (it[3] || []).forEach(function (w) { all.unshift([w, it[2]]); });
       all.sort(function (x, y) { return y[0].length - x[0].length; });
       all.forEach(function (x) { if (!found && r.toLowerCase().indexOf(x[0]) === 0 && !/[a-z]/i.test(r.charAt(x[0].length))) { found = r.slice(0, x[0].length); fcat = x[1]; } });
-      if (!found) return { k: 'none', m: 'After the first sentence, add a <b>' + cat[0] + '</b> transition from the word bank (like “' + cat[2][0] + '”).' };
+      if (!found) return { k: 'none', m: 'After the first sentence, add ' + (/^[AEIOU]/.test(cat[0]) ? 'an' : 'a') + ' <b>' + cat[0] + '</b> transition from the word bank (like “' + cat[2][0] + '”).' };
       if (fcat !== it[2]) return { k: 'meaning', m: '“' + esc(found) + '” is a <b>' + WCAT[fcat][0] + '</b> transition: it ' + WCAT[fcat][1] + '. These two sentences need one that ' + cat[1] + '.' };
       if (j === ',') return { k: 'splice', m: 'A comma can’t join two complete sentences (comma splice). Put a <b>semicolon</b> before “' + esc(found.toLowerCase()) + '” or end the first sentence with a period.' };
       if (j === '') return { k: 'fused', m: 'The two sentences run together. Put a <b>semicolon</b> (or a period) before “' + esc(found.toLowerCase()) + '.”' };
@@ -578,11 +579,11 @@
       if (v.k === 'empty') { ta.focus(); return; }
       var good = '<div class="rightans">✅ Two ways to write it:<br><b>' + esc(ex) + '</b><br><b>' + esc(ex2) + '</b></div>';
       if (v.k === 'ok') {
-        ta.disabled = true; box.querySelectorAll('.wchip,#wchk').forEach(function (b) { b.disabled = true; });
+        ta.disabled = true; box.querySelectorAll('.wchip,#wchk,.actions .btn').forEach(function (b) { b.disabled = true; });
         return done(true, (v.j === ';' ? 'Semicolon before the transition, comma after it.' : 'Period, then the transition starts the new sentence with a comma after it.') + ' “' + esc(v.t) + '” ' + cat[1] + '.', u, 'ok');
       }
       if (ctl.first) return ctl.retry(v.m);
-      ta.disabled = true; box.querySelectorAll('.wchip,#wchk').forEach(function (b) { b.disabled = true; });
+      ta.disabled = true; box.querySelectorAll('.wchip,#wchk,.actions .btn').forEach(function (b) { b.disabled = true; });
       done(false, v.m + good, ex, v.k);
     };
   }
@@ -590,8 +591,15 @@
   var CONJM = { because: 'gives a reason', since: 'gives a reason', although: 'shows contrast (a surprise)', 'even though': 'shows contrast (a surprise)', though: 'shows contrast (a surprise)', 'if': 'gives a condition', unless: 'means “except if”', when: 'shows time', whenever: 'shows time (every time)', before: 'shows what happens first', after: 'shows what happens later', until: 'shows time up to a moment', 'while': 'shows time or contrast', once: 'shows time (as soon as)', as: 'gives a reason' };
   var CONJS = Object.keys(CONJM).sort(function (x, y) { return y.length - x.length; });
   function wnorm(x) { return String(x).replace(/\s*(--|–)\s*/g, '—').replace(/[‘’']/g, '’').replace(/[“”"]/g, '"').replace(/\s+/g, ' ').replace(/\s+([,;.!?—])/g, '$1').replace(/—\s+/g, '—').trim(); }
+  function prefill(box, ta, text, note) {      /* start the box with the given text to edit (2026-12-10) */
+    ta.value = text;
+    ta.insertAdjacentHTML('beforebegin', '<div class="wnote">✏️ ' + note + '</div>');
+    var acts = box.querySelector('.actions'), b = document.createElement('button');
+    b.className = 'btn'; b.type = 'button'; b.textContent = '↺ Start over'; acts.appendChild(b);
+    b.onclick = function () { if (!ta.disabled) { ta.value = text; ta.focus(); } };
+  }
   function patHint(html) { return '<details class="wpat"><summary>💡 Show me the pattern</summary><div>' + html + '</div></details>'; }
-  function writeUI(box, top, bank, onCheck) {
+  function writeUI(box, top, bank, onCheck, pre, note) {
     box.innerHTML = top + (bank ? '<div class="wbank">' + bank.map(function (w) { return '<button class="chipbtn wchip" type="button">' + w + '</button>'; }).join('') + '</div>' : '') +
       '<textarea id="wbox" class="wbox" rows="3" spellcheck="false" autocorrect="off" placeholder="Type the whole sentence here"></textarea><div class="actions"><button class="btn primary" id="wchk">Check</button></div>';
     var ta = box.querySelector('#wbox');
@@ -600,7 +608,8 @@
     });
     ta.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); box.querySelector('#wchk').click(); } };
     box.querySelector('#wchk').onclick = function () { if (!wnorm(ta.value)) { ta.focus(); return; } onCheck(wnorm(ta.value)); };
-    return function lock() { ta.disabled = true; box.querySelectorAll('.wchip,#wchk').forEach(function (b) { b.disabled = true; }); };
+    if (pre) prefill(box, ta, pre, note);
+    return function lock() { ta.disabled = true; box.querySelectorAll('.wchip,#wchk,.actions .btn').forEach(function (b) { b.disabled = true; }); };
   }
   function lc1(x) { return x.charAt(0).toLowerCase() + x.slice(1); }
   function uc1(x) { return x.charAt(0).toUpperCase() + x.slice(1); }
@@ -645,7 +654,7 @@
       if (!v) { lock(); return done(true, (res.dcFirst ? 'Dependent clause first, so a comma after it.' : 'Independent clause first, so no comma.' + (/^(although|even though|though|while)$/.test(c) ? ' (A comma before “' + c + '” is OK too.)' : '')) + ' “' + c + '” ' + CONJM[c] + '.', u, 'ok'); }
       if (ctl.first) return ctl.retry(v);
       lock(); done(false, v + '<div class="rightans">✅ Two ways to write it:<br><b>' + esc(ex1) + '</b><br><b>' + esc(ex2) + '</b></div>', ex1, 'wrong');
-    });
+    }, it[0] + ' ' + it[1], 'Both sentences are already in the box. Add the joining word and fix the punctuation to make one sentence.');
   }
   function renderWApp(Q, box, done, ctl) {
     var it = Q.item, M = wnorm(it[0]), N = it[2], A = it[3], i = M.indexOf(N), after = M.slice(i + N.length);
@@ -662,7 +671,7 @@
       else { var n = (u.match(/,/g) || []).length; v = n === 0 ? 'The appositive is extra information, so set it off with ' + (atEnd ? 'a comma before it.' : 'commas on <b>both sides</b>.') : atEnd ? 'Use one comma, right before the appositive.' : 'An appositive in the middle needs commas on <b>both sides</b>: one before “' + esc(A.split(' ')[0]) + '” and one after “' + esc(A.split(' ').pop()) + '.”'; }
       if (ctl.first) return ctl.retry(v);
       lock(); done(false, v + '<div class="rightans">✅ Right answer: <b>' + esc(ex) + '</b></div>', ex, 'wrong');
-    });
+    }, it[0] + ' ' + it[1], 'Both sentences are already in the box. Move the renaming words into sentence 1 and delete what you don’t need.');
   }
   function renderWFix(Q, box, done, ctl) {      /* Skill 6: retype the sentence with the pronoun fixed (2026-12-09) */
     var it = Q.item, W = wnorm(it[0]), R = wnorm(it[1]);
@@ -685,7 +694,7 @@
       }
       if (ctl.first) return ctl.retry(v);
       lock(); done(false, v + '<div class="rightans">✅ Right answer: <b>' + esc(R) + '</b></div>', R, 'wrong');
-    });
+    }, it[0], 'The sentence is already in the box. Fix the pronoun.');
   }
   var R = { wfix: renderWFix, wsub: renderWSub, wapp: renderWApp, write: renderWrite, proof: renderProof, order: renderOrder, mc: renderMC, sort: renderSort, stype: renderSType, tap: renderTap, clause: renderClause, gaps: renderGaps };
 
