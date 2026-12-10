@@ -44,7 +44,7 @@
     main.querySelectorAll('#dq .opt').forEach(function (b) { b.onclick = function () {
       var k = +b.getAttribute('data-k'), ok = k === 0;
       main.querySelectorAll('#dq .opt').forEach(function (x) { x.disabled = true; if (+x.getAttribute('data-k') === 0) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
-      done(ok, '<b>' + (ok ? '✅ Right!' : '❌ The answer is: ' + esc(o.choices[0])) + '</b><div>' + esc(o.rule) + '</div>' + lesson(o.ref));
+      done(ok, '<b>' + (ok ? '✅ Right!' : '❌ The answer is: ' + esc(o.choices[0])) + '</b><div>' + esc(o.rule) + '</div>' + (!ok && window.PERMIT_MISS && window.PERMIT_MISS(o.ref, o.q + ' ' + o.choices[0] + ' ' + o.rule) ? '<div class="small">🔁 A question about this is now in your Smart review.</div>' : '') + lesson(o.ref));
     }; });
   }
   function fb(main, ok, html) { main.querySelector('#dfb').innerHTML = '<div class="fb ' + (ok ? 'ok' : 'no') + '">' + html + '</div>'; }

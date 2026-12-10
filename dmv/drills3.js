@@ -41,12 +41,12 @@
       '<div class="row"><a class="btn main" href="' + again + '?' + Date.now() + '">Play again</a>' + (back ? '<a class="btn" href="' + back[0] + '">' + back[1] + '</a>' : '') + '<a class="btn" href="#/">🏠 Course</a></div></div>';
   }
   function ask(main, o, done) {   // choices[0] is right; shown shuffled
-    var ch = shuffle(o.choices.map(function (c, k) { return k; }));
+    var ch = o.order || shuffle(o.choices.map(function (c, k) { return k; }));
     main.querySelector('#dq').innerHTML = '<p><b>' + esc(o.q) + '</b></p><div class="opts">' + ch.map(function (k) { return '<button class="opt" data-k="' + k + '"><span>' + esc(o.choices[k]) + '</span></button>'; }).join('') + '</div><div id="dfb"></div>';
     main.querySelectorAll('#dq .opt').forEach(function (b) { b.onclick = function () {
       var k = +b.getAttribute('data-k'), ok = k === 0;
       main.querySelectorAll('#dq .opt').forEach(function (x) { x.disabled = true; if (+x.getAttribute('data-k') === 0) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
-      done(ok, '<b>' + (ok ? '✅ Right!' : '❌ The answer is: ' + esc(o.choices[0])) + '</b><div>' + esc(o.rule) + '</div>' + (o.links ? BCLINKS : '') + lesson(o.ref));
+      done(ok, '<b>' + (ok ? '✅ Right!' : '❌ The answer is: ' + esc(o.choices[0])) + '</b><div>' + esc(o.rule) + '</div>' + (!ok && window.PERMIT_MISS && window.PERMIT_MISS(o.ref, o.q + ' ' + o.choices[0] + ' ' + o.rule) ? '<div class="small">🔁 A question about this is now in your Smart review.</div>' : '') + (o.links ? BCLINKS : '') + lesson(o.ref));
     }; });
   }
   function fb(main, ok, html) { main.querySelector('#dfb').innerHTML = '<div class="fb ' + (ok ? 'ok' : 'no') + '">' + html + '</div>'; }
@@ -329,7 +329,35 @@
     round();
   }
 
+  // ===================== 🌙 Can I Drive Tonight? (teen rules) =====================
+  var T5 = ['teen-drivers', 5], T6 = ['teen-drivers', 6], T7 = ['teen-drivers', 7], T2 = ['teen-drivers', 2];
+  var NO_NIGHT = 'No: it’s during the nighttime limit', NO_PASS = 'No: too many passengers', NO_ADULT = 'No: the adult in the car doesn’t qualify', NO_PHONE = 'No: no phone while driving', YES = 'Yes, it’s legal';
+  function tq(card, right, rule, ref) { var all = [YES, NO_NIGHT, NO_PASS, NO_ADULT, NO_PHONE], ch = [right].concat(all.filter(function (x) { return x !== right; }));   // all five, always in the same order
+    return { card: card, q: 'Is this drive legal?', choices: ch, order: all.map(function (x) { return ch.indexOf(x); }), rule: rule, ref: ref }; }
+  var TONIGHT = [
+    tq(['Maya, 16', 'Instruction permit', 'Thursday, 9:15 p.m.', 'Her mom (licensed for 20 years) in the front seat'], YES, 'Permit drivers may drive with a parent or guardian who is 21 or older, licensed, with at least one year of driving, in the front seat. Sunday-Thursday the nighttime limit starts at 10 p.m.', T2),
+    tq(['Maya, 16', 'Instruction permit', 'Thursday, 10:30 p.m.', 'Her mom in the front seat'], NO_NIGHT, 'Permit and new drivers under 18 may not drive Sunday-Thursday from 10 p.m. to 6 a.m., even with a parent.', T5),
+    tq(['Leo, 17', 'License for 4 months', 'Saturday, 10:45 p.m.', 'Driving alone'], YES, 'On Friday and Saturday, the nighttime limit starts at 11 p.m.', T5),
+    tq(['Leo, 17', 'License for 4 months', 'Saturday, 11:20 p.m.', 'Driving alone'], NO_NIGHT, 'Friday-Saturday, drivers under 18 may not drive from 11 p.m. to 6 a.m.', T5),
+    tq(['Jada, 16', 'License for 2 months', 'Monday, 5:30 a.m.', 'Driving alone to swim practice'], NO_NIGHT, 'The nighttime limit lasts until 6 a.m.', T5),
+    tq(['Ava, 16', 'License for 3 months', 'Tuesday, 3:15 p.m.', 'Two friends from school (both 16)'], NO_PASS, 'For the first 12 months with a license (or until 18), you may have only one passenger under 20, not counting brothers, sisters, stepsiblings and your own children.', T6),
+    tq(['Ava, 16', 'License for 3 months', 'Tuesday, 3:15 p.m.', 'Her little brother and one friend'], YES, 'Brothers, sisters, stepsiblings, children and stepchildren don’t count toward the one-passenger limit. So one friend plus her brother is fine.', T6),
+    tq(['Sam, 16', 'Instruction permit', 'Saturday, 2 p.m.', 'His cousin, 19, who has had a license for 3 years'], NO_ADULT, 'With a permit, the adult beside you must be 21 or older, with a valid license and at least one year of driving experience (or your driver ed instructor).', T2),
+    tq(['Noah, 17', 'License for 6 months', 'Wednesday, 4 p.m.', 'Talking to a friend on hands-free while driving'], NO_PHONE, 'Under 19, you may not use a phone while driving, not even hands-free. The only exception is an emergency call.', T7),
+    tq(['Noah, 17', 'License for 6 months', 'Wednesday, 4 p.m.', 'Sees a crash and calls 911 while driving'], YES, 'Under 19, phones are off-limits while driving, except to call police, a health care provider or emergency services in an emergency.', T7),
+    tq(['Eli, 18', 'License since 16, no tickets', 'Tuesday, 11:30 p.m.', 'Three friends'], YES, 'At 18, Eli is in the Full Licensing Phase: the nighttime and passenger limits for under-18 drivers no longer apply (a ticket can make them last longer).', ['teen-drivers', 4])];
+  function tonight(main) {
+    var deck = shuffle(TONIGHT).slice(0, 8), i = 0, right = 0;
+    function round() {
+      if (i >= deck.length) { if (right === deck.length) did('tonight:perfect'); return score(main, '🌙', right, deck.length, '🎉 You know the teen driving rules!', '#/tonight', ['#/teen', '🧑‍🎓 Teen driver rules']); }
+      var Q = deck[i]; frame(main, '🌙 Can I Drive Tonight?', i, deck.length);
+      main.querySelector('#dv').innerHTML = '<div class="case"><div style="font-size:1.15em"><b>' + esc(Q.card[0]) + '</b> · ' + esc(Q.card[1]) + '</div><div>🕒 ' + esc(Q.card[2]) + '</div><div>🚗 ' + esc(Q.card[3]) + '</div></div>';
+      ask(main, Q, function (ok, html) { if (ok) right++; fb(main, ok, html); nextBtn(main, i + 1 >= deck.length, function () { i++; round(); }); });
+    }
+    round();
+  }
+
   function visit(main) { story(main, 'visit', '🪪', 'The DMV Visit', VISIT, '🎉 You’re ready for your visit!', ['#/u/license/2', '📖 Bring the right documents']); }
 
-  window.DRILLS3 = { bus: function (m) { css(); bus(m); }, truck: function (m) { css(); truck(m); }, next: function (m) { css(); next(m); }, car: function (m) { css(); carCheck(m); }, buy: function (m) { css(); buy(m); }, visit: function (m) { css(); visit(m); } };
+  window.DRILLS3 = { bus: function (m) { css(); bus(m); }, truck: function (m) { css(); truck(m); }, next: function (m) { css(); next(m); }, car: function (m) { css(); carCheck(m); }, buy: function (m) { css(); buy(m); }, visit: function (m) { css(); visit(m); }, tonight: function (m) { css(); tonight(m); } };
 })();

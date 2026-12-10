@@ -148,6 +148,8 @@
     ['#/round', '🔄', 'Roundabout', 'Yield, enter right, signal right to exit', 'On the road', 'round:perfect', 'Who Goes First'],
     ['#/night', '🌙', 'Night Lights', 'When to dim your high beams', 'On the road', 'night:perfect', 'Safe Driving Skills'],
     ['#/hand', '✋', 'Hand Signals', 'Turn and stop signals with your arm', 'On the road', 'hand:perfect', 'Who Goes First'],
+    ['#/spot', '👀', 'Sign Spotter', 'Read the meaning, find the sign', 'Signs and rules', 'spot:perfect', 'Road Signs'],
+    ['#/match', '🧩', 'Match it: signs', 'Match 6 signs to what they mean', 'Signs and rules', 'match:perfect', 'Road Signs'],
     ['#/road', '🛣️', 'Read the Road', 'Lines and markings on the road', 'Signs and rules', 'road:perfect', 'Signals and Road Lines'],
     ['#/limit', '🎯', 'What’s the limit?', 'Illinois speed limits', 'Signs and rules', 'limit:1', 'Speed, Passing and Lanes'],
     ['#/limit?lv=2', '🎯', 'What’s the limit? Level 2', 'Read the road AND the signs', 'Signs and rules', 'limit:2', 'Speed, Passing and Lanes + Road Signs'],
@@ -158,11 +160,12 @@
     ['#/crash', '🚨', 'At a Crash', 'What to do, and when to report it', 'Laws and paperwork', 'crash:perfect', 'Crashes and Tickets'],
     ['#/next', '⚖️', 'What Happens Next?', 'Suspension, revocation, and how long', 'Laws and paperwork', 'next:perfect', 'Losing Your License + DUI'],
     ['#/car', '🔧', 'Car Check', 'The equipment the law requires', 'Laws and paperwork', 'car:perfect', 'Your Car’s Equipment'],
+    ['#/tonight', '🌙', 'Can I Drive Tonight?', 'Teen curfew, passengers and phones', 'Laws and paperwork', 'tonight:perfect', 'Teen Drivers'],
     ['#/buy', '🔑', 'Buying a Car', 'Title, plates, insurance and registration', 'Laws and paperwork', 'buy:perfect', 'Owning a Vehicle'],
     ['#/visit', '🪪', 'The DMV Visit', 'Papers, vision, the written test, fees', 'Laws and paperwork', 'visit:perfect', 'Getting Your License'],
-    ['#/final', '🏁', 'Final Challenge', '2 rounds from every game: 26 in a row', 'Final', 'final:perfect', 'Every unit']];
+    ['#/final', '🏁', 'Final Challenge', '2 rounds from every game: 28 in a row', 'Final', 'final:perfect', 'Every unit']];
   // Final Challenge: 2 rounds from each drill game, back to back (the games call CHAL.label in frame() and CHAL.next instead of their own Next button)
-  var CHAL_GAMES = [['DRILLS', 'hunt'], ['DRILLS', 'follow'], ['DRILLS', 'hand'], ['DRILLS2', 'park'], ['DRILLS2', 'round'], ['DRILLS2', 'crash'], ['DRILLS2', 'night'], ['DRILLS3', 'bus'], ['DRILLS3', 'truck'], ['DRILLS3', 'next'], ['DRILLS3', 'car'], ['DRILLS3', 'buy'], ['DRILLS3', 'visit']];
+  var CHAL_GAMES = [['DRILLS', 'hunt'], ['DRILLS', 'follow'], ['DRILLS', 'hand'], ['DRILLS2', 'park'], ['DRILLS2', 'round'], ['DRILLS2', 'crash'], ['DRILLS2', 'night'], ['DRILLS3', 'bus'], ['DRILLS3', 'truck'], ['DRILLS3', 'next'], ['DRILLS3', 'car'], ['DRILLS3', 'buy'], ['DRILLS3', 'visit'], ['DRILLS3', 'tonight']];
   window.CHAL = { on: false };
   function finalGame() {
     var list = shuffle(CHAL_GAMES.filter(function (g) { return window[g[0]] && window[g[0]][g[1]]; })), C = window.CHAL = { on: true, gi: 0, k: 0, done: 0, right: 0, per: 2, total: list.length * 2 };
@@ -236,6 +239,7 @@
       T('#/log', '🗒️', 'Practice driving log', 'Track your hours and print it for a parent') +
       T('#/bring', '🎒', 'What to bring', 'Checklist for your Secretary of State visit') +
       '<a class="tool" href="rules-of-the-road-2026.pdf" download="Illinois Rules of the Road 2026.pdf" target="_blank" rel="noopener" style="text-decoration:none"><b>📕 Rules of the Road book</b><span>Download the official 2026 handbook (PDF)</span></a>' +
+      T('#/progress', '🖨️', 'My progress report', 'Print it for your teacher or a parent') +
       T('#/ready', '🏅', 'My certificate', r.ready ? 'You earned it!' : 'Unlocks when you’re ready') +
       '</div></div>';
     main.innerHTML = h;
@@ -451,6 +455,80 @@
     main.innerHTML = '<div class="card"><h2>🛑 All the signs</h2><p class="small mute" style="margin-top:0">Every sign, signal and marking pictured in the handbook (our own drawings). <a href="#/shapes">Learn the shapes and colors first.</a></p>' +
       keys.map(function (c) { return '<h3 style="margin-top:16px">' + esc(names[c] || c) + '</h3><div class="signlib">' + cats[c].map(function (id) { var s = D.signs[id]; return '<div class="s">' + signHtml(id) + '<b style="display:block">' + esc(s.name) + '</b>' + esc(s.meaning || '') + '</div>'; }).join('') + '</div>'; }).join('') +
       '<div class="row" style="margin-top:14px"><a class="btn main" href="#/quiz/signs">✏️ Signs quiz</a><a class="btn" href="#/">🏠 Course</a></div></div>';
+  }
+
+  // ---------- 🛑 sign games (2026-12-09): Match it + Sign Spotter ----------
+  function signPool(maxLen) { return Object.keys(D.signs).filter(function (id) { var s = D.signs[id]; return !s.group && window.SIGNS[id] && s.meaning && s.category !== 'marking' && (!maxLen || s.meaning.length <= maxLen); }); }
+  function signMatch() {
+    var ids = shuffle(signPool(95)).slice(0, 6), left = shuffle(ids), right = shuffle(ids), pick = null, miss = 0, got = {};
+    function draw() {
+      main.innerHTML = '<div class="card"><div class="top"><span>🧩 Match it · ' + Object.keys(got).length + ' of 6 matched · ' + miss + ' mistake' + (miss === 1 ? '' : 's') + '</span></div><div class="tapnow">👆 Tap a sign, then tap what it means.</div>' +
+        '<div class="mgrid"><div class="mcol">' + left.map(function (id) { return '<button class="mcard ms' + (got[id] ? ' done' : '') + (pick === id ? ' on' : '') + '" data-s="' + id + '"' + (got[id] ? ' disabled' : '') + '>' + signHtml(id) + '</button>'; }).join('') + '</div>' +
+        '<div class="mcol">' + right.map(function (id) { return '<button class="mcard mm' + (got[id] ? ' done' : '') + '" data-m="' + id + '"' + (got[id] ? ' disabled' : '') + '>' + (got[id] ? '<b>' + esc(D.signs[id].name) + '</b><br>' : '') + esc(D.signs[id].meaning) + '</button>'; }).join('') + '</div></div><div id="mfb"></div></div>';
+      main.querySelectorAll('.ms').forEach(function (b) { b.onclick = function () { pick = b.getAttribute('data-s'); draw(); }; });
+      main.querySelectorAll('.mm').forEach(function (b) { b.onclick = function () {
+        if (!pick) return toast('Tap a sign first.');
+        var m = b.getAttribute('data-m');
+        if (m === pick) { got[m] = 1; pick = null; draw(); if (Object.keys(got).length === 6) finish(); }
+        else { miss++; b.classList.add('wrong'); var p0 = pick; setTimeout(function () { pick = p0; draw(); }, 700); }
+      }; });
+    }
+    function finish() {
+      if (!miss) did('match:perfect');
+      main.querySelector('#mfb').innerHTML = '<div class="fb ' + (miss ? 'no' : 'ok') + '"><b>' + (miss ? '🧩 All 6 matched, with ' + miss + ' mistake' + (miss === 1 ? '' : 's') + '. Try for zero!' : '🎉 All 6 matched with no mistakes!') + '</b></div><div class="row" style="margin-top:10px"><a class="btn main" href="#/match?' + now() + '">New signs</a><a class="btn" href="#/signs">🛑 All the signs</a><a class="btn" href="#/">🏠 Course</a></div>';
+    }
+    draw();
+  }
+  function signSpot() {
+    var pool = signPool(), deck = shuffle(pool).slice(0, 8), i = 0, right = 0;
+    function round() {
+      if (i >= deck.length) { if (right === deck.length) did('spot:perfect'); main.innerHTML = '<div class="card"><h2>👀 ' + right + ' of ' + deck.length + '</h2><p>' + (right === deck.length ? '🎉 You can spot any sign!' : 'Play again until you get them all. The signs change every time.') + '</p><div class="row"><a class="btn main" href="#/spot?' + now() + '">Play again</a><a class="btn" href="#/signs">🛑 All the signs</a><a class="btn" href="#/">🏠 Course</a></div></div>'; return; }
+      var id = deck[i], s = D.signs[id], same = shuffle(pool.filter(function (x) { return x !== id && D.signs[x].category === s.category; })), other = shuffle(pool.filter(function (x) { return x !== id; }));
+      var opts = shuffle([id].concat(same.concat(other).filter(function (x, k, a) { return a.indexOf(x) === k; }).slice(0, 3)));
+      main.innerHTML = '<div class="card"><div class="top"><span>👀 Sign Spotter · ' + (i + 1) + ' of ' + deck.length + '</span>' + spk('spq') + '</div><div id="spq"><p class="q" style="font-size:1.15em"><b>Which sign means:</b> ' + esc(s.meaning) + '</p></div>' +
+        '<div class="spgrid">' + opts.map(function (x) { return '<button class="mcard sp" data-x="' + x + '">' + signHtml(x) + '</button>'; }).join('') + '</div><div id="spfb"></div></div>';
+      main.querySelectorAll('.sp').forEach(function (b) { b.onclick = function () {
+        var x = b.getAttribute('data-x'), ok = x === id; if (ok) right++;
+        main.querySelectorAll('.sp').forEach(function (c) { c.disabled = true; var cx = c.getAttribute('data-x'); if (cx === id) c.classList.add('right'); else if (c === b) c.classList.add('wrong'); c.insertAdjacentHTML('beforeend', '<span class="small" style="display:block">' + esc(D.signs[cx].name) + '</span>'); });
+        var rv = !ok && missSign(id);
+        main.querySelector('#spfb').innerHTML = '<div class="fb ' + (ok ? 'ok' : 'no') + '"><b>' + (ok ? '✅ Right! ' : '❌ That one is “' + esc(D.signs[x].name) + '.” ') + 'The answer is ' + esc(s.name) + '.</b>' + (rv ? '<div class="small">🔁 A question about this sign is now in your Smart review.</div>' : '') + (s.page ? '<div class="src">📖 Rules of the Road, page ' + esc(s.page) + '</div>' : '') + '</div><div class="row" style="margin-top:10px"><span class="grow"></span><button class="btn main" id="spn">' + (i + 1 >= deck.length ? 'See my score' : 'Next ➜') + '</button></div>';
+        main.querySelector('#spn').onclick = function () { i++; round(); window.scrollTo(0, 0); };
+      }; });
+    }
+    round();
+  }
+  // a missed sign or game fact puts the closest course question into Smart review
+  function bestQ(pool, text) {
+    var stop = ' what your with that this from they have when must will which there their into about would only also than then them more drive driver drivers driving vehicle vehicles ', words = (String(text).toLowerCase().match(/[a-z0-9$,]{4,}/g) || []).filter(function (w, k, a) { return stop.indexOf(' ' + w + ' ') < 0 && a.indexOf(w) === k; }), best = null, bs = 2;
+    pool.forEach(function (q) { var h = (q.q + ' ' + q.why).toLowerCase(), sc = 0; words.forEach(function (w) { if (h.indexOf(w) >= 0) sc++; }); if (sc > bs) { bs = sc; best = q; } });
+    return best;
+  }
+  function missSign(id) { var nm = signName(id).toLowerCase(), sp = D.bank.filter(function (x) { return x.unit === 'signs' || x.unit === 'signals-markings'; }), q = sp.filter(function (x) { return (x.q + ' ' + x.why).toLowerCase().indexOf(nm) >= 0; })[0] || bestQ(sp, signName(id) + ' ' + (D.signs[id].meaning || '')); if (q) mark(q.id, false); return !!q; }
+  window.PERMIT_MISS = function (ref, text) {
+    if (!ref) return false;
+    var U = D.units.filter(function (u) { return u.id === ref[0]; })[0], sc = U && U.screens[ref[1]], pages = [];
+    if (sc && sc.page) String(sc.page).split(/[^0-9-]+/).forEach(function (r) { var m = r.split('-'); for (var p = +m[0]; p <= +(m[1] || m[0]); p++) pages.push(String(p)); });
+    var pool = D.bank.filter(function (q) { return q.unit === ref[0] && (!pages.length || pages.indexOf(String(q.page).split(/[^0-9]/)[0]) >= 0); });
+    var q = bestQ(pool, text) || bestQ(D.bank.filter(function (q) { return q.unit === ref[0]; }), text);
+    if (!q) return false;
+    mark(q.id, false); return true;
+  };
+
+  // ---------- 🖨️ my progress report (printable; nothing is sent anywhere) ----------
+  function progressPage() {
+    var r = readiness(), nm = localStorage.getItem(KEY + '-name') || '', tests = S.tests || [], best = tests.reduce(function (m, x) { return Math.max(m, x.r); }, 0);
+    var perfect = GAMES.filter(function (g) { return g[5] && S.badge.did[g[5]]; }), badges = BADGES.filter(function (b) { return S.badge.got[b[0]]; });
+    main.innerHTML = '<div class="card report"><h2>🖨️ My progress report</h2>' +
+      '<p><label>Name: <input id="pnm" value="' + esc(nm) + '" placeholder="Type your name" style="font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card2);color:var(--ink);min-width:220px"></label> <span class="small mute">Date: ' + esc(new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })) + '</span></p>' +
+      '<p class="small mute noprint">Your name stays in this browser only. Print it, or save it as a PDF, to show your teacher or a parent.</p>' +
+      '<h3>🚦 Ready to test: ' + r.pct + '%' + (r.ready ? ' 🎉' : '') + '</h3><ul><li>Units mastered: ' + r.units + ' of ' + r.unitsN + '</li><li>Practice tests passed in a row: ' + Math.min(r.streak, 3) + ' of 3</li><li>Questions known cold: ' + r.qm + ' of ' + D.bank.length + '</li></ul>' +
+      '<h3>📚 Units</h3><table class="rtab"><tr><th>Unit</th><th>Status</th><th>Best quiz</th></tr>' + D.units.map(function (u) { var st = ustate(u.id), b = (S.units[u.id] || {}).best; return '<tr><td>' + esc(u.title) + '</td><td>' + { new: 'Not started', learn: 'Learning', done: '✓ Mastered' }[st] + '</td><td>' + (b != null ? b + '%' : '–') + '</td></tr>'; }).join('') + '</table>' +
+      '<h3>📝 Practice tests (' + tests.length + ')</h3>' + (tests.length ? '<p>Best: ' + best + ' of ' + TEST_N + ' · Last ' + Math.min(5, tests.length) + ': ' + tests.slice(-5).map(function (x) { return x.r + (x.pass ? ' ✓' : ''); }).join(', ') + ' <span class="small mute">(28 right passes)</span></p>' : '<p class="mute">None yet.</p>') +
+      '<h3>🎮 Perfect games (' + perfect.length + ' of ' + GAMES.filter(function (g) { return g[5]; }).length + ')</h3><p>' + (perfect.length ? perfect.map(function (g) { return g[1] + ' ' + esc(g[2]); }).join(' · ') : '<span class="mute">None yet.</span>') + '</p>' +
+      '<h3>🎖️ Badges (' + badges.length + ' of ' + BADGES.length + ')</h3><p>' + (badges.length ? badges.map(function (b) { return esc(b[1]); }).join(' · ') : '<span class="mute">None yet.</span>') + '</p>' +
+      '<p class="small mute">Illinois Permit Practice (asl.cool/dmv). Practice only: not an official test, permit or license.</p>' +
+      '<div class="row noprint" style="margin-top:12px"><button class="btn main" onclick="window.print()">🖨️ Print or save as PDF</button><a class="btn" href="#/">🏠 Course</a></div></div>';
+    main.querySelector('#pnm').oninput = function () { try { localStorage.setItem(KEY + '-name', this.value.slice(0, 60)); } catch (e) {} };
   }
 
   // ---------- who goes first? (top-down pictures) ----------
@@ -968,7 +1046,7 @@
     if ((m = /^#\/u\/([\w-]+)(?:\/(\d+))?/.exec(h))) return lesson(m[1], +(m[2] || 0));
     if ((m = /^#\/listen(?:\/([\w-]+))?/.exec(h))) return listen(m[1]);
     if ((m = /^#\/quiz\/([\w-]+)/.exec(h))) return quiz(m[1]);
-    var pages = { '#/test': test, '#/review': review, '#/numbers': numbers, '#/shapes': shapes, '#/who': who, '#/limit': limitGame, '#/road': roadGame, '#/range': function () { if (window.RANGE) window.RANGE.play(main); else home(); }, '#/mirror': function () { if (window.MIRROR) window.MIRROR.play(main); else home(); }, '#/wheel': function () { if (window.WHEEL) window.WHEEL.play(main); else home(); }, '#/signs': signLib, '#/teen': teen, '#/log': logPage, '#/bring': bring, '#/ready': ready, '#/badges': badgesPage, '#/games': gamesPage, '#/final': finalGame, '#/visit': function () { window.DRILLS3 ? window.DRILLS3.visit(main) : home(); }, '#/buy': function () { window.DRILLS3 ? window.DRILLS3.buy(main) : home(); }, '#/hazard': function () { window.DRILLS ? window.DRILLS.hunt(main) : home(); }, '#/follow': function () { window.DRILLS ? window.DRILLS.follow(main) : home(); }, '#/hand': function () { window.DRILLS ? window.DRILLS.hand(main) : home(); }, '#/park': function () { window.DRILLS2 ? window.DRILLS2.park(main) : home(); }, '#/round': function () { window.DRILLS2 ? window.DRILLS2.round(main) : home(); }, '#/crash': function () { window.DRILLS2 ? window.DRILLS2.crash(main) : home(); }, '#/night': function () { window.DRILLS2 ? window.DRILLS2.night(main) : home(); }, '#/bus': function () { window.DRILLS3 ? window.DRILLS3.bus(main) : home(); }, '#/truck': function () { window.DRILLS3 ? window.DRILLS3.truck(main) : home(); }, '#/next': function () { window.DRILLS3 ? window.DRILLS3.next(main) : home(); }, '#/car': function () { window.DRILLS3 ? window.DRILLS3.car(main) : home(); } };
+    var pages = { '#/test': test, '#/review': review, '#/numbers': numbers, '#/shapes': shapes, '#/who': who, '#/limit': limitGame, '#/road': roadGame, '#/range': function () { if (window.RANGE) window.RANGE.play(main); else home(); }, '#/mirror': function () { if (window.MIRROR) window.MIRROR.play(main); else home(); }, '#/wheel': function () { if (window.WHEEL) window.WHEEL.play(main); else home(); }, '#/signs': signLib, '#/teen': teen, '#/log': logPage, '#/bring': bring, '#/ready': ready, '#/badges': badgesPage, '#/games': gamesPage, '#/match': signMatch, '#/spot': signSpot, '#/progress': progressPage, '#/tonight': function () { window.DRILLS3 ? window.DRILLS3.tonight(main) : home(); }, '#/final': finalGame, '#/visit': function () { window.DRILLS3 ? window.DRILLS3.visit(main) : home(); }, '#/buy': function () { window.DRILLS3 ? window.DRILLS3.buy(main) : home(); }, '#/hazard': function () { window.DRILLS ? window.DRILLS.hunt(main) : home(); }, '#/follow': function () { window.DRILLS ? window.DRILLS.follow(main) : home(); }, '#/hand': function () { window.DRILLS ? window.DRILLS.hand(main) : home(); }, '#/park': function () { window.DRILLS2 ? window.DRILLS2.park(main) : home(); }, '#/round': function () { window.DRILLS2 ? window.DRILLS2.round(main) : home(); }, '#/crash': function () { window.DRILLS2 ? window.DRILLS2.crash(main) : home(); }, '#/night': function () { window.DRILLS2 ? window.DRILLS2.night(main) : home(); }, '#/bus': function () { window.DRILLS3 ? window.DRILLS3.bus(main) : home(); }, '#/truck': function () { window.DRILLS3 ? window.DRILLS3.truck(main) : home(); }, '#/next': function () { window.DRILLS3 ? window.DRILLS3.next(main) : home(); }, '#/car': function () { window.DRILLS3 ? window.DRILLS3.car(main) : home(); } };
     (pages[h] || home)(); window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', route);
