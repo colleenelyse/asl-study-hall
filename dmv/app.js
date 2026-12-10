@@ -314,8 +314,9 @@
       T('#/teen', '🧑‍🎓', 'Teen driver rules', 'What you can and can’t do with a permit') +
       T('#/log', '🗒️', 'Practice driving log', 'Track your hours and print it for a parent') +
       T('#/bring', '🎒', 'What to bring', 'Checklist for your Secretary of State visit') +
-      '<a class="tool" href="rules-of-the-road-2026.pdf" download="Illinois Rules of the Road 2026.pdf" target="_blank" rel="noopener" style="text-decoration:none"><b>📕 Rules of the Road book</b><span>Download the official 2026 handbook (PDF)</span></a>' +
+      '<a class="tool" href="rules-of-the-road-2026.pdf" download="Illinois Rules of the Road 2026.pdf" target="_blank" rel="noopener" style="text-decoration:none"><b>📕 Rules of the Road book</b><span>' + (D.lang === 'es' ? 'Descarga el manual oficial 2026 (PDF). Solo está en inglés en línea: pregunta en una oficina de la Secretaría de Estado si tienen una copia en español.' : 'Download the official 2026 handbook (PDF)') + '</span></a>' +
       (standalone ? '' : T('#/install', '📲', 'Put it on your home screen', 'Use it like an app, even without Wi-Fi')) +
+      T('#/sheet', '📄', 'Cheat sheets', 'One printable page per unit, plus the night before') +
       T('#/progress', '🖨️', 'My progress report', 'Print it for your teacher or a parent') +
       T('#/ready', '🏅', 'My certificate', r.ready ? 'You earned it!' : 'Unlocks when you’re ready') +
       '</div></div>';
@@ -325,7 +326,7 @@
   // ---------- one question (used by checks, quizzes, review and the test) ----------
   // opts: { feedback: true|false, onAnswer(right, pickIndex) }
   function qHtml(q, pick, show, opts, num, total) {
-    var order = q._order || (q._order = (q.choices.length === 2 && /^true$/i.test(q.choices[0])) ? [0, 1] : shuffle(q.choices.map(function (c, i) { return i; })));
+    var order = q._order || (q._order = (q.choices.length === 2 && /^(true|verdadero)$/i.test(q.choices[0])) ? [0, 1] : shuffle(q.choices.map(function (c, i) { return i; })));
     var h = '<div class="top"><span>' + (num ? 'Question ' + num + ' of ' + total : '') + '</span>' + spk('qtext') + '</div>';
     h += (q.sign ? '<div class="qsign" aria-label="' + esc(signName(q.sign)) + '">' + signHtml(q.sign) + '</div>' : '') + '<div id="qtext"><div class="q">' + esc(q.q) + '</div>';
     h += order.map(function (ci, k) {
@@ -638,6 +639,28 @@
   };
 
   // ---------- 🖨️ my progress report (printable; nothing is sent anywhere) ----------
+  // ---------- 🖨️ cheat sheets (2026-12-09): one page per unit + "the night before" (everything) ----------
+  function sheetUnit(u, compact) {
+    var es = D.lang === 'es', rem = (u.screens || []).filter(function (x) { return x.remember; }), nums = u.numbers || [];
+    var h = '<div class="sheet"><h2>' + esc(u.icon || '📘') + ' ' + esc(u.title) + '</h2>';
+    if (nums.length && !compact) h += '<h3>' + (es ? '🔢 Números que debes saber' : '🔢 Must-know numbers') + '</h3><table class="sh"><tbody>' +
+      nums.map(function (n) { return '<tr><td>' + esc(n.q) + '</td><td class="na">' + esc(n.a) + '</td>' + (compact ? '' : '<td class="pg">' + esc(n.page) + '</td>') + '</tr>'; }).join('') + '</tbody></table>';
+    if (rem.length) h += (compact ? '' : '<h3>' + (es ? '🧠 Lo más importante' : '🧠 Key points') + '</h3>') + '<ul class="shl">' + rem.map(function (x) { return '<li>' + md(x.remember).replace(/^<p>|<\/p>$/g, '') + (compact || !x.page ? '' : ' <span class="pg">p. ' + esc(x.page) + '</span>') + '</li>'; }).join('') + '</ul>';
+    if (u.id === 'signs' && D.extras.shapes && !compact) h += '<h3>' + (es ? '🔷 Formas y colores' : '🔷 Shapes and colors') + '</h3><table class="sh"><tbody>' + D.extras.shapes.map(function (x) { return '<tr><td><b>' + esc(x.shape || x.color) + '</b>' + (x.shape && x.color ? ' · ' + esc(x.color) : '') + '</td><td>' + esc(x.means) + '</td></tr>'; }).join('') + '</tbody></table>';
+    return h + '</div>';
+  }
+  function sheets(which) {
+    var es = D.lang === 'es', u = U[which], all = which === 'all';
+    var top = '<div class="row noprint" style="margin-bottom:10px"><a class="btn" href="#/sheet">' + (es ? '⬅ Todas las hojas' : '⬅ All sheets') + '</a><span class="grow"></span><button class="btn main" onclick="window.print()">🖨️ ' + (es ? 'Imprimir' : 'Print') + '</button></div>';
+    var foot = '<p class="small mute shfoot">' + (es ? 'De Reglas de la Carretera de Illinois (Rules of the Road) 2026 · asl.cool/dmv. Los números de página son del manual.' : 'From the Illinois Rules of the Road 2026 · asl.cool/dmv. Page numbers are from the handbook.') + '</p>';
+    if (u) { main.innerHTML = '<div class="card">' + top + sheetUnit(u) + foot + '</div>'; return; }
+    if (all) { main.innerHTML = '<div class="card">' + top + '<h1 class="shtitle">' + (es ? '🌙 La noche antes del examen' : '🌙 The night before the test') + '</h1><p class="small">' + (es ? 'El examen real: 35 preguntas (15 de señales). Necesitas 28 correctas. Lleva tus documentos (mira “Qué llevar”). Los números de cada unidad están en su hoja.' : 'The real test: 35 questions (15 about signs). You need 28 right. Bring your documents (see “What to bring”). Each unit’s numbers are on its own sheet.') + '</p><div class="shall">' +
+      D.units.map(function (x) { return sheetUnit(x, true); }).join('') + '</div>' + foot + '</div>'; return; }
+    main.innerHTML = '<div class="card"><h2>🖨️ ' + (es ? 'Hojas de repaso' : 'Cheat sheets') + '</h2><p>' + (es ? 'Una página por unidad con los números y las reglas que más necesitas. Imprímela o guárdala en tu teléfono (Imprimir › Guardar como PDF).' : 'One page per unit with the numbers and rules you need most. Print it, or save it to your phone (Print › Save as PDF).') + '</p>' +
+      '<div class="tools"><a class="tool" href="#/sheet/all" style="text-decoration:none"><b>🌙 ' + (es ? 'La noche antes del examen' : 'The night before the test') + '</b><span>' + (es ? 'Lo más importante de cada unidad, en pocas páginas' : 'The key points of every unit, on a few pages') + '</span></a>' +
+      D.units.map(function (x) { return '<a class="tool" href="#/sheet/' + x.id + '" style="text-decoration:none"><b>' + esc(x.icon || '📘') + ' ' + esc(x.title) + '</b><span>' + (x.numbers || []).length + (es ? ' números · ' : ' numbers · ') + (x.screens || []).filter(function (y) { return y.remember; }).length + (es ? ' puntos clave' : ' key points') + '</span></a>'; }).join('') + '</div><div class="row" style="margin-top:12px"><a class="btn" href="#/">🏠 ' + (es ? 'Curso' : 'Course') + '</a></div></div>';
+  }
+
   function progressPage() {
     var r = readiness(), nm = localStorage.getItem(KEY + '-name') || '', tests = S.tests || [], best = tests.reduce(function (m, x) { return Math.max(m, x.r); }, 0);
     var perfect = GAMES.filter(function (g) { return g[5] && S.badge.did[g[5]]; }), badges = BADGES.filter(function (b) { return S.badge.got[b[0]]; });
@@ -1171,6 +1194,7 @@
     if ((m = /^#\/listen(?:\/([\w-]+))?/.exec(h))) return listen(m[1]);
     if ((m = /^#\/quiz\/([\w-]+)/.exec(h))) return quiz(m[1]);
     if ((m = /^#\/fix\/([\w-]+)/.exec(h))) return U[m[1]] ? fixUnit(m[1]) : home();
+    if ((m = /^#\/sheet(?:\/([\w-]+))?$/.exec(h))) return sheets(m[1]);
     var pages = { '#/test': test, '#/review': review, '#/daily': daily, '#/numbers': numbers, '#/shapes': shapes, '#/who': who, '#/limit': limitGame, '#/road': roadGame, '#/range': function () { if (window.RANGE) window.RANGE.play(main); else home(); }, '#/mirror': function () { if (window.MIRROR) window.MIRROR.play(main); else home(); }, '#/wheel': function () { if (window.WHEEL) window.WHEEL.play(main); else home(); }, '#/signs': signLib, '#/teen': teen, '#/log': logPage, '#/bring': bring, '#/ready': ready, '#/badges': badgesPage, '#/games': gamesPage, '#/install': function () { installPage(); }, '#/pulled': function () { window.DRILLS3 ? window.DRILLS3.pulled(main) : home(); }, '#/match': signMatch, '#/spot': signSpot, '#/progress': progressPage, '#/tonight': function () { window.DRILLS3 ? window.DRILLS3.tonight(main) : home(); }, '#/final': finalGame, '#/visit': function () { window.DRILLS3 ? window.DRILLS3.visit(main) : home(); }, '#/buy': function () { window.DRILLS3 ? window.DRILLS3.buy(main) : home(); }, '#/hazard': function () { window.DRILLS ? window.DRILLS.hunt(main) : home(); }, '#/follow': function () { window.DRILLS ? window.DRILLS.follow(main) : home(); }, '#/hand': function () { window.DRILLS ? window.DRILLS.hand(main) : home(); }, '#/park': function () { window.DRILLS2 ? window.DRILLS2.park(main) : home(); }, '#/round': function () { window.DRILLS2 ? window.DRILLS2.round(main) : home(); }, '#/crash': function () { window.DRILLS2 ? window.DRILLS2.crash(main) : home(); }, '#/night': function () { window.DRILLS2 ? window.DRILLS2.night(main) : home(); }, '#/bus': function () { window.DRILLS3 ? window.DRILLS3.bus(main) : home(); }, '#/truck': function () { window.DRILLS3 ? window.DRILLS3.truck(main) : home(); }, '#/next': function () { window.DRILLS3 ? window.DRILLS3.next(main) : home(); }, '#/car': function () { window.DRILLS3 ? window.DRILLS3.car(main) : home(); } };
     (pages[h] || home)(); window.scrollTo(0, 0);
   }
