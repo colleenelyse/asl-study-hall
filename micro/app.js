@@ -140,7 +140,6 @@
       clearInterval(timerId);
       var done = log.length, score = Math.round(right / items.length * 100);
       if (o.key) { if (store.best[o.key] == null || score > store.best[o.key]) store.best[o.key] = score; save(); }
-      if (o.onFinish) o.onFinish(score);
       var byU = {};
       log.forEach(function (l) { var b = byU[l.it.u] || (byU[l.it.u] = [0, 0]); b[1]++; if (l.ok) b[0]++; });
       var misses = log.filter(function (l) { return !l.ok; });
@@ -155,6 +154,7 @@
           return '<div class="mrow"><div class="mq">' + l.it.q + '</div>' + (l.it.g ? '<div class="gwrap small-g">' + MI.g(l.it.g) + '</div>' : '') + '<div class="mw">You picked: ' + l.picked.t + '. ' + l.picked.why + '</div><div class="ma">✅ ' + r.t + '</div><div class="mw">' + r.why + ' ' + sayBtn(r.why) + '</div></div>';
         }).join('') + '</div>' : ''));
       if (score >= 90) confetti();
+      if (o.onFinish) o.onFinish(score, timeUp);
       var rd = document.getElementById('redo');
       if (rd) rd.onclick = function () { var m = misses.map(function (l) { return l.it; }); runQuiz({ title: 'The ones I missed', back: o.back, items: shuffle(m), remake: function () { return shuffle(m); } }); };
       document.getElementById('again').onclick = function () { o.items = o.remake ? o.remake() : shuffle(items); runQuiz(o); };
@@ -221,7 +221,7 @@
         : '<a class="review" href="#daily" style="background:linear-gradient(135deg,#1f8a5b,#2f8fd6)"><span class="big">📅</span><span><small>' + (streak() ? '🔥 ' + streak() + '-day streak' : 'Start a streak') + '</small><b>Daily 10</b>10 quick questions aimed at your weak spots and saved mistakes.</span></a>') +
       '<div class="sem">Final exam review</div>' +
       '<div class="card"><div class="actions" style="margin-top:0">' +
-      '<a class="btn primary" href="#final">🎓 Practice final</a>' + MI.drillOrder.map(function (id) { var d = MI.drill[id]; return '<a class="btn" href="#drill/' + id + '">' + d.icon + ' ' + d.name + (store.best['d-' + id] != null ? ' · ' + store.best['d-' + id] + '%' : '') + '</a>'; }).join('') + '<a class="btn" href="#frq">✍️ Free-response practice</a><a class="btn" href="#graphs">📊 The must-know graphs</a><a class="btn" href="#sheet">📄 Cheat sheet</a><a class="btn" href="#guide">📘 Study guides</a>' + (podEps().length ? '<a class="btn" href="#pod">🎧 Podcast</a>' : '') + '' +
+      '<a class="btn primary" href="#final">🎓 Practice final</a><a class="btn primary" href="#mock">🏁 Mock AP exam</a>' + MI.drillOrder.map(function (id) { var d = MI.drill[id]; return '<a class="btn" href="#drill/' + id + '">' + d.icon + ' ' + d.name + (store.best['d-' + id] != null ? ' · ' + store.best['d-' + id] + '%' : '') + '</a>'; }).join('') + '<a class="btn" href="#frq">✍️ Free-response practice</a><a class="btn" href="#graphs">📊 The must-know graphs</a><a class="btn" href="#sheet">📄 Cheat sheet</a><a class="btn" href="#guide">📘 Study guides</a>' + (podEps().length ? '<a class="btn" href="#pod">🎧 Podcast</a>' : '') + '' +
       '<a class="btn" href="#cards/all">🃏 All flashcards</a><a class="btn" href="#review">🔁 Review my mistakes' + (bank ? ' (' + bank + ')' : '') + '</a><a class="btn" href="#progress">📊 My progress</a></div></div>' +
       '<div class="sem">Units</div><div class="utiles">' + tiles + '</div>' +
       '<div class="sem">Hands-on labs</div><div class="card"><div class="quick">' + MI.labOrder.map(function (id) { var l = MI.labs[id]; return '<a class="qk" href="#lab/' + id + '">' + l.icon + ' ' + l.name + '</a>'; }).join('') + '</div></div>');
@@ -282,6 +282,91 @@
     runQuiz({ title: 'Unit ' + u + ': ' + m.name, key: 'u' + u, back: ['#u/' + u, 'Unit ' + u], remake: function () { return pickN(unitItems(u), 10); }, items: pickN(unitItems(u), 10) });
   }
 
+  /* ---------- Mock AP exam: Section I = 60 questions in 70 minutes; Section II = 3 free-response (1 long, 2 short) in 60 minutes,
+     self-scored with the model answers. Composite = 2/3 multiple choice + 1/3 free response (long counts half of Section II). ---------- */
+  var mockFR = null;
+  function apEst(c) { return c >= 70 ? 5 : c >= 57 ? 4 : c >= 45 ? 3 : c >= 33 ? 2 : 1; }
+  function mockPage() {
+    var m = store.mock || {}, last = (store.mockHist || []).slice(-1)[0];
+    page(['#', 'Home'], '<div class="card setup"><h2>🏁 Mock AP exam</h2><p class="lead">The whole exam, the real way: Section I is 60 multiple-choice questions in 70 minutes. Section II is 3 free-response questions (one long, two short) in 60 minutes, written on paper and then graded with the model answers. ' + sayBtn('The whole exam, the real way. Section I is 60 multiple-choice questions in 70 minutes. Section two is 3 free-response questions in 60 minutes, written on paper and then graded with the model answers.') + '</p>' +
+      '<ul><li>Set aside about 2 hours and 15 minutes, or do Section I now and Section II later (your Section I score is saved).</li><li>Have paper and a pencil ready for Section II.</li><li>No feedback until the end, just like the real thing.</li></ul>' +
+      (m.mcq != null && m.fr == null ? '<div class="msg info">Section I is done: <b>' + m.mcq + '%</b>. Ready for Section II?</div><div class="actions"><button class="btn primary" id="s2">Start Section II →</button><button class="btn" id="s1">Redo Section I</button></div>'
+        : '<div class="actions"><button class="btn primary" id="s1">Start Section I →</button></div>') +
+      (last ? '<p class="small">Last mock exam (' + last.d + '): multiple choice ' + last.mcq + '%, free response ' + last.fr + '%, estimated AP score ' + last.ap + '.</p>' : '') + '</div>');
+    var b2 = document.getElementById('s2'); if (b2) b2.onclick = mockSec2;
+    document.getElementById('s1').onclick = function () {
+      runQuiz({ title: 'Mock exam, Section I', key: 'mock1', back: ['#mock', 'Mock AP exam'], test: true, minutes: 70, items: finalItems(60, true),
+        onFinish: function (score) {
+          store.mock = { mcq: score }; save();
+          var sc = document.querySelector('.score .actions');
+          if (sc) sc.insertAdjacentHTML('beforebegin', '<div class="msg info" style="text-align:left">Section I saved. Take a short break if you like, then do Section II (free response). It counts for one third of the exam. <div class="actions"><a class="btn primary" href="#mock">Go to Section II →</a></div></div>');
+        } });
+    };
+  }
+  function pickFR() {
+    var all = [];
+    [1, 2, 3, 4, 5, 6].forEach(function (u) { (U(u).frq || []).forEach(function (f, i) { all.push({ u: u, i: i, f: f }); }); });
+    all = shuffle(all);
+    var longs = all.filter(function (x) { return x.u >= 2 && x.u <= 4; }).sort(function (a, b) { return b.f.parts.length - a.f.parts.length; });
+    var L = longs.slice(0, 4)[Math.floor(Math.random() * Math.min(4, longs.length))];
+    var shorts = all.filter(function (x) { return x !== L && x.u !== L.u; }).sort(function (a, b) { return a.f.parts.length - b.f.parts.length; }), S = [];
+    shorts.forEach(function (x) { if (S.length < 2 && !S.some(function (y) { return y.u === x.u; })) S.push(x); });
+    return [L].concat(shuffle(S));
+  }
+  function mockSec2() {
+    var qs = pickFR(), t0 = Date.now();
+    mockFR = qs;
+    page(['#mock', 'Mock AP exam'], '<div class="card"><div class="qtop"><span>Mock exam, Section II</span><span class="timer" id="tm"></span></div>' +
+      '<p class="lead">Write your answers on paper. Draw every graph with labeled axes and labeled curves. When you’re done (or time is up), grade yourself with the model answers.</p></div>' +
+      qs.map(function (x, n) {
+        return '<div class="card"><h3>Question ' + (n + 1) + (n === 0 ? ' (long, counts half of Section II)' : ' (short)') + ': ' + esc(x.f.title) + '</h3><div class="qtxt" style="font-weight:500">' + x.f.setup + ' ' + sayBtn(x.f.setup) + '</div>' +
+          x.f.parts.map(function (p) { return '<div class="frqpart"><b>' + p.q + '</b> ' + sayBtn(p.q) + '</div>'; }).join('') + '</div>';
+      }).join('') + '<div class="actions"><button class="btn primary" id="grade">I’m done writing: grade my answers →</button></div>');
+    function tick() {
+      var el = document.getElementById('tm'); if (!el) { clearInterval(timerId); return; }
+      var left = 3600 - Math.floor((Date.now() - t0) / 1000);
+      if (left <= 0) { clearInterval(timerId); el.textContent = '⏱ Time’s up: put your pencil down'; return; }
+      el.textContent = '⏱ ' + Math.floor(left / 60) + ':' + ('0' + left % 60).slice(-2);
+    }
+    clearInterval(timerId); tick(); timerId = setInterval(tick, 1000);
+    document.getElementById('grade').onclick = function () { clearInterval(timerId); mockGrade(qs); };
+  }
+  function mockGrade(qs) {
+    var got = qs.map(function (x) { return x.f.parts.map(function () { return null; }); });
+    page(['#mock', 'Mock AP exam'], '<div class="card"><h2>Grade your free response</h2><p class="lead">For each part, read the model answer and what earns the point. Be strict, like a real grader: if a label is missing, the point is missed.</p></div>' +
+      qs.map(function (x, n) {
+        return '<div class="card"><h3>Question ' + (n + 1) + ': ' + esc(x.f.title) + '</h3>' + (x.f.g ? '<div class="gwrap small-g">' + MI.g(x.f.g) + '</div>' : '') +
+          x.f.parts.map(function (p, j) {
+            return '<div class="frqpart"><b>' + p.q + '</b><div class="model">' + p.a + ' ' + sayBtn(p.a) + '<div class="pts">To earn the point: ' + p.pts + '</div></div>' +
+              '<div class="actions" data-q="' + n + '" data-p="' + j + '"><button class="btn mk" data-v="1">✅ I earned it</button><button class="btn mk" data-v="0">🔁 Missed it</button></div></div>';
+          }).join('') + '</div>';
+      }).join('') + '<div class="actions"><button class="btn primary" id="fin" disabled>See my estimated AP score →</button><span class="small" id="left"></span></div>');
+    function upd() {
+      var n = 0; got.forEach(function (g) { g.forEach(function (v) { if (v === null) n++; }); });
+      document.getElementById('fin').disabled = n > 0; document.getElementById('left').textContent = n ? n + ' part' + (n > 1 ? 's' : '') + ' left to grade' : '';
+    }
+    document.querySelectorAll('.mk').forEach(function (b) {
+      b.onclick = function () {
+        var a = b.parentNode; got[+a.dataset.q][+a.dataset.p] = b.dataset.v === '1';
+        a.querySelectorAll('.mk').forEach(function (x) { x.classList.remove('primary'); }); b.classList.add('primary'); upd();
+      };
+    });
+    upd();
+    document.getElementById('fin').onclick = function () {
+      var pct = got.map(function (g) { return g.filter(Boolean).length / g.length; });
+      var fr = Math.round(100 * (pct[0] * 0.5 + pct[1] * 0.25 + pct[2] * 0.25));
+      qs.forEach(function (x, n) { store.frq[x.u + ':' + x.i] = [got[n].filter(Boolean).length, got[n].length]; });
+      var mcq = (store.mock || {}).mcq || 0, comp = Math.round(mcq * 2 / 3 + fr / 3), ap = apEst(comp);
+      var d = new Date(), ds = (d.getMonth() + 1) + '/' + d.getDate();
+      store.mockHist = (store.mockHist || []).concat([{ d: ds, mcq: mcq, fr: fr, comp: comp, ap: ap }]).slice(-10); store.mock = {}; save();
+      page(['#mock', 'Mock AP exam'], '<div class="card score"><div class="small">Mock AP exam</div><div class="big">' + ap + '</div><div><b>Estimated AP score</b> (out of 5)</div>' +
+        '<div style="text-align:left;max-width:520px;margin:14px auto"><div class="prow"><span>Section I: multiple choice (two thirds)</span><span>' + mcq + '%</span></div><div class="prow"><span>Section II: free response (one third)</span><span>' + fr + '%</span></div><div class="prow"><span><b>Combined</b></span><span><b>' + comp + ' of 100</b></span></div></div>' +
+        '<p>' + (ap >= 4 ? '🌟 You’re on track. Keep the streak going and review your misses.' : ap === 3 ? '👍 Passing range. Your trickiest topics are the fastest way up.' : '💪 Not there yet, and that’s what practice is for. Start with your trickiest topics.') + '</p>' +
+        '<p class="small">This is a rough estimate. The College Board sets the real cutoffs each year and doesn’t publish them ahead of time, and your free-response score here is self-graded.</p>' +
+        '<div class="actions" style="justify-content:center"><a class="btn primary" href="#progress">🧩 My trickiest topics</a><a class="btn" href="#mock">Mock exam page</a></div></div>');
+      if (ap >= 4) confetti();
+    };
+  }
   function finalPage() {
     var have = [1, 2, 3, 4, 5, 6].filter(ready);
     page(['#', 'Home'], '<div class="card setup"><h2>🎓 Practice final</h2><p class="lead">Questions from every unit, weighted the way the AP exam weights them (Units 2 and 3 count most). ' + sayBtn('Questions from every unit, weighted the way the AP exam weights them. Units 2 and 3 count most.') + '</p>' +
@@ -471,7 +556,7 @@
       '<h2>📋 AP Microeconomics study report</h2>' +
       '<p><label class="noprint small" for="rname">Your name (stays on this device): </label><input id="rname" class="rname" value="' + esc(store.name || '') + '" placeholder="Your name"> <span class="small">· ' + d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) + '</span></p>' +
       '<div style="overflow-x:auto"><table class="sheet rtab"><tr><th>Unit</th><th>Best quiz</th><th>Best AP-level</th><th>All answers</th><th>Seen</th></tr>' + rows + '</table></div>' +
-      '<div class="rgrid"><div><b>' + seenAll + '</b> of ' + qAll + ' questions seen</div><div><b>' + (store.best.final != null ? store.best.final + '%' : '—') + '</b> best practice final</div><div><b>' + streak() + '</b>-day streak (longest ' + ((store.daily || {}).best || 0) + ')</div><div><b>' + known + '</b> flashcards marked “got it”</div><div><b>' + frqs + '</b> free-response questions practiced</div><div><b>' + Object.keys(store.bank).length + '</b> mistakes saved to review</div></div>' +
+      '<div class="rgrid"><div><b>' + seenAll + '</b> of ' + qAll + ' questions seen</div><div><b>' + (store.best.final != null ? store.best.final + '%' : '—') + '</b> best practice final</div><div><b>' + ((store.mockHist || []).length ? store.mockHist[store.mockHist.length - 1].ap : '—') + '</b> latest mock AP estimate (rough)</div><div><b>' + streak() + '</b>-day streak (longest ' + ((store.daily || {}).best || 0) + ')</div><div><b>' + known + '</b> flashcards marked “got it”</div><div><b>' + frqs + '</b> free-response questions practiced</div><div><b>' + Object.keys(store.bank).length + '</b> mistakes saved to review</div></div>' +
       '<h3>Final-review drills (best)</h3><p>' + MI.drillOrder.map(function (id) { var dd = MI.drill[id]; return dd.icon + ' ' + dd.name + ': ' + (store.best['d-' + id] != null ? store.best['d-' + id] + '%' : '—'); }).join(' · ') + '</p>' +
       '<h3>Trickiest topics</h3>' + (tk.length ? trickyList(tk, false) : '<p>None yet: keep practicing and this fills in.</p>') +
       '<p class="small">From the asl.cool AP Micro Review. Practice only; scores are kept on this device.</p></div>');
@@ -488,7 +573,7 @@
     }).join('');
     var labs = MI.labOrder.filter(function (id) { return store.tally['lab-' + id]; }).map(function (id) { var t = store.tally['lab-' + id]; return '<li>' + MI.labs[id].icon + ' ' + MI.labs[id].name + ': ' + t[0] + ' of ' + t[1] + ' right</li>'; }).join('');
     var frqs = Object.keys(store.frq).length;
-    page(['#', 'Home'], '<div class="card"><h2>📊 My progress</h2>' + rows + (function () { var tk = trickiest(5); return '<h3>🧩 My trickiest topics</h3>' + (tk.length ? trickyList(tk, true) : '<p class="small">Answer more questions and your trickiest topics show up here.</p>'); })() + '<h3>Practice final</h3><p>' + (store.best.final != null ? 'Best: ' + store.best.final + '%' : 'Not taken yet.') + '</p><h3>Daily 10</h3><p>' + (store.best.daily != null ? 'Best: ' + store.best.daily + '%. Longest streak: ' + ((store.daily || {}).best || 0) + ' days.' : 'Not tried yet.') + '</p><h3>Final-review drills</h3><ul>' + MI.drillOrder.map(function (id) { var d = MI.drill[id]; return '<li>' + d.icon + ' ' + d.name + ': ' + (store.best['d-' + id] != null ? 'best ' + store.best['d-' + id] + '% (all units)' : 'not tried yet') + '</li>'; }).join('') + '</ul><h3>Free-response</h3><p>' + frqs + ' question' + (frqs === 1 ? '' : 's') + ' practiced.</p>' + (labs ? '<h3>Lab challenges</h3><ul>' + labs + '</ul>' : '') +
+    page(['#', 'Home'], '<div class="card"><h2>📊 My progress</h2>' + rows + (function () { var tk = trickiest(5); return '<h3>🧩 My trickiest topics</h3>' + (tk.length ? trickyList(tk, true) : '<p class="small">Answer more questions and your trickiest topics show up here.</p>'); })() + '<h3>Mock AP exam</h3><p>' + ((store.mockHist || []).length ? store.mockHist.map(function (h) { return h.d + ': estimated ' + h.ap + ' (multiple choice ' + h.mcq + '%, free response ' + h.fr + '%)'; }).join('<br>') : 'Not taken yet.') + '</p><h3>Practice final</h3><p>' + (store.best.final != null ? 'Best: ' + store.best.final + '%' : 'Not taken yet.') + '</p><h3>Daily 10</h3><p>' + (store.best.daily != null ? 'Best: ' + store.best.daily + '%. Longest streak: ' + ((store.daily || {}).best || 0) + ' days.' : 'Not tried yet.') + '</p><h3>Final-review drills</h3><ul>' + MI.drillOrder.map(function (id) { var d = MI.drill[id]; return '<li>' + d.icon + ' ' + d.name + ': ' + (store.best['d-' + id] != null ? 'best ' + store.best['d-' + id] + '% (all units)' : 'not tried yet') + '</li>'; }).join('') + '</ul><h3>Free-response</h3><p>' + frqs + ' question' + (frqs === 1 ? '' : 's') + ' practiced.</p>' + (labs ? '<h3>Lab challenges</h3><ul>' + labs + '</ul>' : '') +
       '<div class="actions"><a class="btn primary" href="#report">📋 Printable report</a><button class="btn ghost" id="wipe">Start fresh (erase my progress)</button></div></div>');
     document.getElementById('wipe').onclick = function () { if (confirm('Erase all your scores and saved mistakes on this device?')) { store = { best: {}, bank: {}, cards: {}, frq: {}, tally: {}, seen: {}, daily: {} }; save(); progressPage(); } };
   }
@@ -507,6 +592,7 @@
       if (p[0] === 'u') return unitPage(+p[1]);
       if (p[0] === 'quiz') return quizRoute(+p[1], p[2], p[3]);
       if (p[0] === 'final') return finalPage();
+      if (p[0] === 'mock') return mockPage();
       if (p[0] === 'review') return reviewPage();
       if (p[0] === 'daily') return dailyPage();
       if (p[0] === 'drill') return drillRoute(p[1], p[2] ? +p[2] : 0);
