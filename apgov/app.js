@@ -427,6 +427,7 @@
 
   /* ---------- visuals: full-screen diagrams, clause colors, vote meter, case cards ---------- */
   function dia(id, cls) { return id ? '<div class="gwrap ' + (cls || '') + '"><button class="zoomable" data-dia="' + esc(id) + '" aria-label="Enlarge: ' + esc(GV.graphNames[id] || id) + '">' + GV.g(id) + '<span class="zbadge">🔍 Tap to enlarge</span></button></div>' : ''; }
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.zoomimg'); if (!b) return; var o = document.createElement('div'); o.className = 'imgov'; o.innerHTML = '<img src="' + b.dataset.src + '" alt="">'; o.onclick = function () { o.remove(); }; document.body.appendChild(o); });
   function bigPic(id, cls) { return dia(id, cls || 'big'); }
   function openZoom(id) {
     var z = 1, ov = document.createElement('div'); ov.className = 'zoomov';
@@ -468,14 +469,14 @@
   function caseCard(c, ra) {
     var cl = clauseOf((ra && ra.clause) || c.clause), col = cl[1];
     function panel(icon, h, txt, extra) { return txt ? '<div class="cpan"><div class="cph">' + icon + ' ' + h + '</div><div>' + txt + ' ' + sayBtn(h + '. ' + txt) + '</div>' + (extra || '') + '</div>' : ''; }
-    return '<div class="ccard" style="--cc:' + col + '"><div class="chead"><div class="cyear">' + c.year + '</div><div><div class="cname">' + esc(c.name) + '</div><span class="cbadge">' + cl[2] + '</span></div></div>' +
+    return '<div class="ccard" style="--cc:' + col + '"><button class="cpic zoomimg" data-src="img/cases/' + c.id + '.jpg"><img src="img/cases/' + c.id + '.jpg?v=1" alt="" loading="lazy" onerror="this.parentNode.remove()"></button><div class="chead"><div class="cyear">' + c.year + '</div><div><div class="cname">' + esc(c.name) + '</div><span class="cbadge">' + cl[2] + '</span></div></div>' +
       (c.clue ? '<div class="chook">🧠 ' + c.clue + '</div>' : '') +
       '<div class="cpans">' + panel('🔎', 'What happened', ra ? ra.bg : c.facts) + panel('📜', 'The Constitution', ra ? ra.clause : c.clause, c.question ? '<div class="cq">❓ ' + c.question + '</div>' : '') + panel('🔨', 'The ruling', ra ? ra.rule : c.holding) + '</div>' +
       voteMeter(ra ? ra.vote : c.holding) + (ra && ra.alt ? '<div class="msg info">📚 ' + ra.alt + '</div>' : '') + '</div>';
   }
   function caseTimeline(list) {
     var used = {};
-    var rows = list.map(function (c) { var cl = clauseOf(c.clause); used[cl[2]] = cl[1]; return '<a class="tl" href="#case/' + c.id + '" style="--cc:' + cl[1] + '"><span class="tly">' + c.year + '</span><span class="tld"></span><span class="tln"><b>' + esc(c.name) + '</b><small>' + (c.clue || '') + '</small></span></a>'; }).join('');
+    var rows = list.map(function (c) { var cl = clauseOf(c.clause); used[cl[2]] = cl[1]; return '<a class="tl" href="#case/' + c.id + '" style="--cc:' + cl[1] + '"><span class="tly">' + c.year + '</span><span class="tld"></span><span class="tln"><img class="tlimg" src="img/cases/' + c.id + '.jpg?v=1" alt="" loading="lazy" onerror="this.remove()"><b>' + esc(c.name) + '</b><small>' + (c.clue || '') + '</small></span></a>'; }).join('');
     return '<div class="legend2">' + Object.keys(used).map(function (k) { return '<span style="--cc:' + used[k] + '">' + k + '</span>'; }).join('') + '</div><div class="tlwrap">' + rows + '</div>';
   }
 
