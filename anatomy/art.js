@@ -6,12 +6,12 @@
   /* part names + one-line descriptions, per diagram */
   A.parts = {
     sarc: {
-      z: ['Z line', 'the border at each end of a sarcomere; actin is anchored here'],
+      z: ['Z line (Z disc)', 'the border at each end of a sarcomere; actin is anchored here'],
       m: ['M line', 'the center line that holds the myosin filaments together'],
       actin: ['actin (thin filament)', 'thin filaments attached to the Z lines; myosin grabs them'],
       myosin: ['myosin (thick filament)', 'thick filaments in the middle, with heads that form crossbridges'],
-      a: ['A band', 'the whole length of the myosin (dArk band); it stays the same length'],
-      i: ['I band', 'the actin-only part on both sides of a Z line (lIght band); it shrinks'],
+      a: ['A band (dark band)', 'where actin and myosin overlap; the whole length of the myosin; it stays the same length'],
+      i: ['I band (light band)', 'the actin-only part on both sides of a Z line; it shrinks'],
       h: ['H zone', 'the myosin-only part in the center; it shrinks and can disappear'],
       sarc: ['sarcomere', 'one unit from Z line to Z line; the basic unit of contraction']
     },
@@ -22,7 +22,7 @@
       cleft: ['synaptic cleft', 'the tiny gap between the neuron and the muscle'],
       endplate: ['motor end plate', 'the part of the sarcolemma that receives the message (it has ACh receptors)'],
       sarcolemma: ['sarcolemma', 'the cell membrane of the muscle fiber'],
-      ttub: ['T-tubule', 'a tunnel of sarcolemma that carries the impulse deep into the fiber'],
+      ttub: ['T-tubule (transverse tubule)', 'a tunnel of sarcolemma that carries the impulse deep into the fiber'],
       sr: ['sarcoplasmic reticulum (SR)', 'stores calcium and releases it when the impulse arrives'],
       ca: ['calcium (Ca²⁺)', 'released by the SR; it binds troponin'],
       myofib: ['myofibril', 'strands of sarcomeres inside the muscle fiber']
@@ -44,7 +44,7 @@
       tropo: ['tropomyosin', 'a strand lying along actin that covers the binding sites at rest'],
       troponin: ['troponin', 'binds calcium and pulls tropomyosin off the binding sites'],
       ca: ['calcium (Ca²⁺)', 'binds to troponin, which uncovers actin'],
-      head: ['myosin head (crossbridge)', 'grabs actin and pulls in a powerstroke'],
+      head: ['cross-bridge head (myosin head)', 'grabs actin and pulls in a powerstroke'],
       myosin: ['myosin (thick filament)', 'the thick filament the heads stick out from'],
       atp: ['ATP', 'makes myosin let go, then is split to cock the head back']
     }
@@ -271,24 +271,29 @@
     ['frontalis', 'M150,15 C134,15 123,24 121,40 C130,37 140,36 150,37 Z'],
     ['orboc', 'M138,43 C147,43 149,49 149,51 C149,56 145,58 138,58 C131,58 127,55 127,51 C127,47 131,43 138,43 Z'],
     ['zygo', 'M125,56 L130,54 L144,69 L140,72 Z'],
-    ['masseter', 'M121,60 C119,68 121,76 127,81 L134,79 C132,71 130,64 128,58 Z'],
+    ['masseter', 'M121,60 C119,68 121,76 127,81 L132,80 C130,72 129,64 128,58 Z'],
+    ['bucc', 'M131,70 C135,69 138,72 138,76 L134,81 C132,79 130,74 131,70 Z'],
+    ['platysma', 'M131,84 L137,85 C134,95 126,103 112,110 L104,109 C118,102 126,94 131,84 Z'],
     ['scm', 'M127,74 L133,71 L149,104 L142,107 Z'],
     ['trap', 'M134,88 C126,96 112,100 97,104 L103,109 C116,107 128,103 141,99 Z'],
     ['pec', 'M149,108 L104,110 C99,120 96,134 94,148 C110,162 130,166 149,164 Z'],
     ['delt', 'M98,104 C82,104 68,114 65,132 L69,164 C76,158 84,150 88,140 L101,114 Z'],
     ['serratus', 'M97,152 L105,160 L99,166 L107,174 L101,180 L108,188 L104,192 C100,180 96,166 97,152 Z'],
+    ['brachialis', 'M62,196 C60,214 62,232 68,248 L77,246 C73,232 73,214 75,196 Z'],
     ['biceps', 'M84,156 C74,174 72,212 78,244 L92,242 C96,214 96,178 92,158 Z'],
-    ['brachiorad', 'M70,252 C60,272 55,302 57,330 L63,332 C66,302 72,278 80,256 Z'],
-    ['forearmflex', 'M82,258 C76,282 70,312 66,342 L72,346 C76,318 82,292 88,264 Z'],
+    ['brachiorad', 'M60,250 C53,276 49,304 49,330 L56,332 C57,304 61,278 68,253 Z'],
+    ['fcr', 'M68,258 C62,284 58,312 57,338 L62,340 C64,312 68,286 74,260 Z'],
+    ['palmaris', 'M75,260 C70,286 66,312 64,340 L68,341 C71,314 74,288 79,262 Z'],
+    ['fcu', 'M80,262 C76,288 72,314 70,342 L74,342 C78,316 82,292 86,266 Z'],
     ['extobl', 'M113,172 L130,170 C128,210 130,250 134,290 L121,294 C113,272 110,244 110,210 Z'],
     ['rectab', 'M132,168 L149,168 L149,292 L136,290 C132,250 130,206 132,168 Z'],
     ['vastlat', 'M98,330 C92,370 94,420 104,456 L114,452 C106,420 102,370 104,326 Z'],
     ['rectfem', 'M108,326 C104,370 108,416 118,448 L128,446 C128,408 124,366 116,330 Z'],
     ['addlong', 'M134,312 L148,318 L148,332 C142,350 138,362 133,372 C129,352 129,330 134,312 Z'],
-    ['gracilis', 'M140,340 L148,346 L145,452 L139,454 Z'],
     ['vastmed', 'M130,400 C138,412 142,436 136,458 L126,456 C126,440 126,420 130,400 Z'],
     ['sartorius', 'M100,306 L110,302 C122,352 136,410 144,456 L136,460 C126,412 112,356 100,306 Z'],
-    ['tibant', 'M110,492 C106,520 108,556 116,584 L122,584 C120,556 120,522 120,492 Z'],
+    ['peroneus', 'M102,494 C100,520 101,548 106,572 L110,570 C107,548 106,520 108,494 Z'],
+    ['tibant', 'M112,492 C108,520 110,556 117,584 L123,584 C121,556 121,522 122,492 Z'],
     ['gastroc', 'M128,486 C140,496 142,524 136,548 L130,540 C130,520 128,500 128,486 Z'],
     ['soleus', 'M132,550 L137,552 C137,566 135,576 133,586 L128,584 Z']
   ];
@@ -296,18 +301,16 @@
     ['delt', 'M98,104 C82,104 68,114 65,132 L69,164 C76,158 84,150 88,140 L101,114 Z'],
     ['lat', 'M104,184 C116,178 132,172 146,190 L150,234 L150,282 C140,286 124,286 112,280 C110,250 108,220 104,184 Z'],
     ['trap', 'M150,60 C146,74 138,90 98,104 L104,110 C122,112 136,124 144,150 L150,232 Z'],
-    ['infra', 'M108,124 C124,122 136,128 140,136 C136,150 126,162 112,166 C108,150 106,136 108,124 Z'],
-    ['teres', 'M110,168 C120,166 128,166 132,170 C124,178 114,182 104,182 Z'],
     ['triceps', 'M66,142 C62,172 64,210 72,246 L88,244 C92,216 92,182 88,150 C80,148 72,146 66,142 Z'],
-    ['forearmext', 'M62,256 C56,286 54,316 56,340 L72,344 C76,316 80,286 84,258 Z'],
+    ['extdig', 'M62,256 C56,286 54,316 56,340 L72,344 C76,316 80,286 84,258 Z'],
+    ['occipitalis', 'M150,46 C138,46 126,50 121,60 C130,68 140,70 150,70 Z'],
     ['glutmed', 'M106,284 C120,280 138,282 149,288 L149,300 C134,300 118,304 104,312 C102,300 102,292 106,284 Z'],
     ['glutmax', 'M102,310 C118,302 136,300 149,302 L149,352 C134,360 116,358 100,348 C98,334 98,320 102,310 Z'],
     ['bicfem', 'M100,358 C98,392 100,428 108,458 L118,456 C116,424 114,390 114,360 Z'],
     ['semit', 'M118,362 C118,396 122,430 128,458 L135,456 C135,424 133,392 131,362 Z'],
     ['semim', 'M134,364 C139,396 143,426 145,452 L138,456 C138,424 136,392 134,364 Z'],
     ['gastroc', 'M104,476 C98,500 102,530 114,548 L120,546 L121,480 Z M124,480 L125,546 L131,548 C141,530 143,500 137,476 Z'],
-    ['soleus', 'M104,540 C104,556 108,568 116,574 L118,560 Z M127,560 L129,574 C135,568 139,556 139,540 Z'],
-    ['achilles', 'M118,560 L127,560 L126,602 L119,602 Z']
+    ['soleus', 'M104,540 C104,556 108,568 116,574 L118,560 Z M127,560 L129,574 C135,568 139,556 139,540 Z']
   ];
 
   A.body = function (view, opts) {
@@ -327,7 +330,7 @@
         '<line x1="150" y1="168" x2="150" y2="292" stroke="#6b1e2b" stroke-width="2.5"/>' +
         '<circle cx="121" cy="468" r="8" fill="#e8d6c0" stroke="#9c6a52"/><circle cx="179" cy="468" r="8" fill="#e8d6c0" stroke="#9c6a52"/></g>';
     } else {
-      s += '<g pointer-events="none"><path d="M150,60 L150,300" stroke="#6b1e2b" stroke-width="2"/><ellipse cx="150" cy="36" rx="30" ry="30" fill="#5b3a2a" opacity=".55"/></g>';
+      s += '<g pointer-events="none"><path d="M150,60 L150,300" stroke="#6b1e2b" stroke-width="2"/><ellipse cx="150" cy="28" rx="30" ry="20" fill="#5b3a2a" opacity=".55"/></g>';
     }
     s += '</svg>';
     return s;

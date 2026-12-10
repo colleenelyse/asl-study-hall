@@ -71,6 +71,13 @@
       'Myosin heads (crossbridges) attach to actin.',
       'Powerstroke: myosin pulls actin toward the center, and the Z lines move closer.',
       'ATP makes myosin let go, and ATP is used to cock the head back for the next pull.'] },
+    cycle: { name: 'The crossbridge cycle', items: [
+      'ATP is broken down into ADP + P, which "cocks" the myosin head.',
+      'Calcium has uncovered actin, so the cocked myosin head attaches to a binding site on actin.',
+      'Powerstroke: the head springs forward and pulls the actin; ADP and P are released.',
+      'A new ATP binds to the myosin head (it is not broken down yet).',
+      'The myosin head lets go of actin.',
+      'The new ATP is broken down, cocking the head again, ready to grab the next spot.'] },
     relax: { name: 'Relaxing, step by step', items: [
       'The nerve impulse stops.',
       'Acetylcholinesterase breaks down the ACh in the synaptic cleft.',
@@ -82,7 +89,9 @@
   /* ---------- sections & activities ---------- */
   function range(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); return a; }
   function ids(prefix, list) { return list.map(function (x) { return prefix + x; }); }
-  var FRONTISH = AN.muscles.filter(function (m) { return m.id !== 'achilles'; });
+  var FRONTISH = AN.muscles.filter(function (m) { return !m.deep; });
+  var OIM = AN.muscles.filter(function (m) { return m.o; });
+  function vocIds(sec) { var out = []; AN.vocab.forEach(function (v, i) { if (!sec || v[2] === sec) out.push('voc:' + i); }); return out; }
 
   var SECTIONS = [
     { id: 'name', num: 1, name: 'Naming muscles', color: '#f2668b', emoji: '🏷️', blurb: 'Every muscle name is a clue. Crack the code.',
@@ -98,30 +107,42 @@
         { id: 'find', icon: '👆', name: 'Find it on the body', p: 'Tap the muscle we name', n: 12, gen: function () { return ids('find:', FRONTISH.map(function (m) { return m.id; })); } },
         { id: 'nameit', icon: '🟨', name: 'Name the yellow muscle', p: 'One muscle lights up: what is it?', n: 12, gen: function () { return ids('nameit:', FRONTISH.map(function (m) { return m.id; })); } },
         { id: 'does', icon: '⚙️', name: 'What does it do?', p: 'Muscle → its action', n: 12, gen: function () { return ids('does:', FRONTISH.map(function (m) { return m.id; })); } },
-        { id: 'teams', icon: '🤝', name: 'Teams and movements', p: 'Origin/insertion, prime mover, antagonist, movement words', n: 12, gen: function () { return ids('q:major:', range(AN.q.major.length)); } }
+        { id: 'oi', icon: '📌', name: 'Origin and insertion', p: 'The 10 starred (*) muscles from your packet', n: 12, gen: function () { var o = []; OIM.forEach(function (m) { o.push('oi:' + m.id + ':o', 'oi:' + m.id + ':i', 'oiw:' + m.id); }); return o; } },
+        { id: 'teams', icon: '🤝', name: 'Teams and movements', p: 'Prime mover, antagonist, synergist, fixator, movement words, muscle jobs', n: 12, gen: function () { return ids('q:major:', range(AN.q.major.length)); } },
+        { id: 'match', icon: '🔗', name: 'Match it', p: 'Match words to meanings, like the class quiz', match: 'major' }
       ],
-      links: [['#x/body', '🧍', 'Explore the body', 'Tap any muscle to see its name and job']] },
+      links: [['#x/body', '🧍', 'Explore the body', 'Tap any muscle to see its name and job'], ['#cards/muscles', '🃏', 'Muscle flashcards', 'Name ↔ where it is and what it does'], ['#cards/oi', '🃏', 'Origin and insertion flashcards', 'The 10 starred muscles']] },
     { id: 'layers', num: 3, name: 'Muscle structure', color: '#3ecf8e', emoji: '🧵', blurb: 'Muscle → fascicle → fiber → myofibril, and the wrappers.',
       acts: [
         { id: 'label', icon: '👆', name: 'Label the layers', p: 'Tap the part we name', n: 10, gen: function () { return ids('lab:layers:', Object.keys(AN.art.parts.layers)); } },
-        { id: 'quiz', icon: '❓', name: 'Structure quiz', p: 'Wrappers, sarco- words, 3 tissue types', n: 12, gen: function () { return ids('q:layers:', range(AN.q.layers.length)); } }
+        { id: 'quiz', icon: '❓', name: 'Structure quiz', p: 'Wrappers, sarco- words, 3 tissue types', n: 12, gen: function () { return ids('q:layers:', range(AN.q.layers.length)); } },
+        { id: 'match', icon: '🔗', name: 'Match it', p: 'Match words to meanings, like the class quiz', match: 'layers' }
       ],
       links: [['#x/layers', '🔎', 'Explore the layers', 'Tap any part to see what it is']] },
     { id: 'sarc', num: 4, name: 'The sarcomere', color: '#a685f2', emoji: '📏', blurb: 'Z, M, A, I, H, and what shrinks when you flex.',
       acts: [
         { id: 'label', icon: '👆', name: 'Label the sarcomere', p: 'Tap the part we name', n: 8, gen: function () { return ids('lab:sarc:', Object.keys(AN.art.parts.sarc)); } },
-        { id: 'quiz', icon: '❓', name: 'Sarcomere quiz', p: 'Bands, filaments, what changes', n: 12, gen: function () { return ids('q:sarc:', range(AN.q.sarc.length)); } }
+        { id: 'quiz', icon: '❓', name: 'Sarcomere quiz', p: 'Bands, filaments, what changes', n: 12, gen: function () { return ids('q:sarc:', range(AN.q.sarc.length)); } },
+        { id: 'match', icon: '🔗', name: 'Match it', p: 'Match words to meanings, like the class quiz', match: 'sarc' }
       ],
       links: [['#x/sarc', '🎚️', 'Squeeze the sarcomere', 'Drag the slider and watch what shrinks']] },
     { id: 'slide', num: 5, name: 'Sliding filament', color: '#4ab0f5', emoji: '⚡', blurb: 'From nerve signal to powerstroke, in order.',
       acts: [
         { id: 'contract', icon: '🔢', name: 'Put contraction in order', p: 'Tap the steps in order', order: 'contract' },
+        { id: 'cycle', icon: '🔁', name: 'Put the crossbridge cycle in order', p: 'ATP, cock, attach, powerstroke, let go', order: 'cycle' },
         { id: 'relax', icon: '🔢', name: 'Put relaxing in order', p: 'Tap the steps in order', order: 'relax' },
         { id: 'labnmj', icon: '👆', name: 'Label the nerve–muscle meeting', p: 'Neuromuscular junction parts', n: 10, gen: function () { return ids('lab:nmj:', Object.keys(AN.art.parts.nmj)); } },
         { id: 'labxb', icon: '👆', name: 'Label the crossbridge close-up', p: 'Actin, tropomyosin, troponin, myosin', n: 7, gen: function () { return ids('lab:xb:', Object.keys(AN.art.parts.xb)); } },
-        { id: 'quiz', icon: '❓', name: 'Sliding filament quiz', p: 'ACh, sodium, calcium, troponin, ATP', n: 14, gen: function () { return ids('q:slide:', range(AN.q.slide.length)); } }
+        { id: 'quiz', icon: '❓', name: 'Sliding filament quiz', p: 'ACh, sodium, calcium, troponin, ATP', n: 14, gen: function () { return ids('q:slide:', range(AN.q.slide.length)); } },
+        { id: 'match', icon: '🔗', name: 'Match it', p: 'Match words to meanings, like the class quiz', match: 'slide' }
       ],
-      links: [['#x/nmj', '🔎', 'Explore the nerve–muscle meeting', 'Neuromuscular junction, T-tubules, SR'], ['#x/xb', '🔎', 'Explore the crossbridge', 'Why calcium unlocks actin']] }
+      links: [['#x/nmj', '🔎', 'Explore the nerve–muscle meeting', 'Neuromuscular junction, T-tubules, SR'], ['#x/xb', '🔎', 'Explore the crossbridge', 'Why calcium unlocks actin']] },
+    { id: 'energy', num: 6, name: 'Energy and muscle responses', color: '#ff9f43', emoji: '🔋', blurb: 'ATP sources, twitch and tetanus, tone, fast and slow fibers.',
+      acts: [
+        { id: 'quiz', icon: '❓', name: 'Energy and responses quiz', p: 'CP, aerobic, anaerobic, twitch, tetanus, fiber types', n: 14, gen: function () { return ids('q:energy:', range(AN.q.energy.length)); } },
+        { id: 'match', icon: '🔗', name: 'Match it', p: 'Match words to meanings', match: 'energy' }
+      ],
+      links: [] }
   ];
   var SEC = {}; SECTIONS.forEach(function (s) { SEC[s.id] = s; });
 
@@ -181,7 +202,7 @@
     }
     if (kind === 'nameit') {
       var m2 = MUS[bits[1]]; var v = bodyView(m2.id);
-      var pool = AN.muscles.filter(function (x) { return x.id !== m2.id && x.id !== 'achilles' && x.view.indexOf(v) >= 0; });
+      var pool = AN.muscles.filter(function (x) { return x.id !== m2.id && !x.deep && x.view.indexOf(v) >= 0; });
       var wr = shuffle(pool).slice(0, 3);
       return { id: id, type: 'mc', q: 'What is the muscle shown in yellow?', pic: 'body-' + v, picBefore: true, hl: m2.id,
         ch: [{ t: m2.name, ok: true, why: '<b>' + cap(m2.name) + '</b>: ' + m2.where + '. It ' + m2.does + '.' }].concat(wr.map(function (o) {
@@ -190,7 +211,7 @@
     }
     if (kind === 'does') {
       var m3 = MUS[bits[1]];
-      var pool2 = AN.muscles.filter(function (x) { return x.id !== m3.id && x.id !== 'achilles' && x.does !== m3.does && !(m3.g && x.g === m3.g); });
+      var pool2 = AN.muscles.filter(function (x) { return x.id !== m3.id && x.does !== m3.does && !(m3.g && x.g === m3.g); });
       var wr2 = shuffle(pool2).slice(0, 3);
       return { id: id, type: 'mc', q: 'What does the <b>' + m3.name + '</b> do?', pic: 'body-' + bodyView(m3.id), hl: m3.id,
         ch: [{ t: m3.does, ok: true, why: 'The ' + m3.name + ' (' + m3.where + ') ' + m3.does + '.' + (m3.anti ? ' Its antagonist is the ' + m3.anti + '.' : '') }].concat(wr2.map(function (o) {
@@ -201,6 +222,33 @@
       var qq = AN.q[bits[1]][+bits[2]];
       return { id: id, type: 'mc', q: qq.q, pic: qq.pic, hl: qq.hl,
         ch: qq.c.map(function (t, j) { return { t: t, ok: j === 0, why: qq.w[j] }; }) };
+    }
+    if (kind === 'oi') {
+      var mo = MUS[bits[1]], which = bits[2], wname = which === 'o' ? 'origin' : 'insertion', right = mo[which];
+      var pool3 = [];
+      OIM.forEach(function (x) { ['o', 'i'].forEach(function (k2) { if (x[k2] !== right && !(x.id === mo.id)) pool3.push({ t: x[k2], who: x.name, k: k2 === 'o' ? 'origin' : 'insertion' }); }); });
+      var seenT = {}; pool3 = shuffle(pool3).filter(function (x) { if (seenT[x.t]) return false; seenT[x.t] = 1; return true; }).slice(0, 2);
+      var other = { t: mo[which === 'o' ? 'i' : 'o'], why: 'That is the ' + (which === 'o' ? 'insertion' : 'origin') + ' of the ' + mo.name + ', its other end. ' + (which === 'o' ? 'The origin is on the bone that stays still.' : 'The insertion is on the bone that moves.') };
+      return { id: id, type: 'mc', q: 'What is the <b>' + wname + '</b> of the <b>' + mo.name + '</b>?', sub: mo.name + ': ' + mo.where,
+        ch: [{ t: right, ok: true, why: 'The ' + mo.name + ' goes from the ' + mo.o + ' (origin) to the ' + mo.i + ' (insertion). It ' + mo.does + '.' }, other].concat(pool3.map(function (x) {
+          return { t: x.t, why: 'That is the ' + x.k + ' of the ' + x.who + '.' };
+        })) };
+    }
+    if (kind === 'oiw') {
+      var mw = MUS[bits[1]];
+      var oth2 = shuffle(OIM.filter(function (x) { return x.id !== mw.id; })).slice(0, 3);
+      return { id: id, type: 'mc', q: 'Which muscle has its origin at the <b>' + mw.o + '</b> and its insertion at the <b>' + mw.i + '</b>?',
+        ch: [{ t: mw.name, ok: true, why: 'The ' + mw.name + ' (' + mw.where + ') ' + mw.does + '.' }].concat(oth2.map(function (x) {
+          return { t: x.name, why: 'The ' + x.name + ' goes from the ' + x.o + ' to the ' + x.i + '.' };
+        })) };
+    }
+    if (kind === 'voc') {
+      var vi = +bits[1], v0 = AN.vocab[vi];
+      var vo = shuffle(AN.vocab.map(function (x, k) { return k; }).filter(function (k) { return k !== vi && AN.vocab[k][2] === v0[2]; })).slice(0, 3);
+      return { id: id, type: 'mc', q: 'What is <b>' + v0[0] + '</b>?',
+        ch: [{ t: v0[1], ok: true, why: '<b>' + cap(v0[0]) + '</b>: ' + v0[1] + '.' }].concat(vo.map(function (k) {
+          return { t: AN.vocab[k][1], why: 'That describes <b>' + AN.vocab[k][0] + '</b>.' };
+        })) };
     }
     if (kind === 'lab') {
       var dia = bits[1], part = bits[2], info = AN.art.parts[dia][part];
@@ -419,7 +467,7 @@
     stopTalk();
     var nBank = Object.keys(store.bank).length;
     var h = '<div class="card hero"><h2>Muscles, made clear 💪</h2><p class="lead">Practice for Unit 4: naming muscles, the major muscles, muscle structure, the sarcomere and the sliding filament theory. Every wrong answer tells you why. Tap 🔊 to hear anything read aloud.</p>' +
-      '<div class="quick"><a class="qk" href="#s/name">🏷️ Start with naming muscles</a><a class="qk" href="#test">📝 Practice test</a><a class="qk" href="#sheet">📄 Decoder sheet</a><a class="qk" href="#x/body">🧍 Explore the body</a><a class="qk" href="#x/sarc">🎚️ Squeeze the sarcomere</a></div></div>';
+      '<div class="quick"><a class="qk" href="#s/name">🏷️ Start with naming muscles</a><a class="qk" href="#test">📝 Practice test</a><a class="qk" href="#sheet">📄 Decoder sheet</a><a class="qk" href="#x/body">🧍 Explore the body</a><a class="qk" href="#x/sarc">🎚️ Squeeze the sarcomere</a><a class="qk" href="#cards">🃏 Flashcards</a></div></div>';
     if (nBank) h += '<a class="review" href="#review"><span class="big">🔁</span><span><b>Review my mistakes</b>' + nBank + ' saved to practice again</span></a>';
     h += '<div class="sem">Unit 4 · Muscular System</div><div class="utiles">' + SECTIONS.map(function (s) {
       var bs = s.acts.map(function (a) { return best(s.id + ':' + a.id); }).filter(function (v) { return v !== undefined; });
@@ -432,7 +480,7 @@
   function secPage(id) {
     stopTalk();
     var s = SEC[id]; if (!s) return home();
-    var notesKey = { name: 'name', major: 'major', layers: 'layers', sarc: 'sarc', slide: 'slide' }[id];
+    var notesKey = id;
     var notes = AN.notes[notesKey] || [];
     var h = '<div class="card ptitle" style="border-color:' + s.color + '"><h2>' + s.emoji + ' ' + esc(s.name) + '</h2><div class="lead" style="margin-bottom:0">' + esc(s.blurb) + '</div></div>';
     h += '<div class="ucols"><div class="card"><h3 class="ch">📖 Learn it</h3>';
@@ -473,21 +521,24 @@
       exd.innerHTML = dia === 'body' ? AN.art.body(view) : dia === 'sarc' ? AN.art.sarc(t || 0) : AN.art[dia]();
       if (sel) hlParts(exd, sel);
       if (dia === 'body') {
-        var list = AN.muscles.filter(function (m) { return m.view.indexOf(view) >= 0; });
-        document.getElementById('ml').innerHTML = list.map(function (m) { return '<button class="chipbtn' + (sel === m.id ? ' on' : '') + '" data-p="' + m.id + '">' + esc(m.name) + '</button>'; }).join('');
+        var list = AN.muscles.filter(function (m) { return m.view.indexOf(view) >= 0 && !m.deep; });
+        var deep = AN.muscles.filter(function (m) { return m.deep; });
+        document.getElementById('ml').innerHTML = list.map(function (m) { return '<button class="chipbtn' + (sel === m.id ? ' on' : '') + '" data-p="' + m.id + '">' + esc(m.name) + '</button>'; }).join('') +
+          '<div class="small" style="width:100%;margin-top:8px">Deep muscles (hidden under others, not on the picture):</div>' + deep.map(function (m) { return '<button class="chipbtn' + (sel === m.id ? ' on' : '') + '" data-p="' + m.id + '">' + esc(m.name) + '</button>'; }).join('');
         document.getElementById('ml').querySelectorAll('button').forEach(function (b) { b.onclick = function () { pick(b.getAttribute('data-p')); }; });
       }
     }
     function pick(p) {
       sel = p; var e = parts[p];
       info.innerHTML = '<b>' + esc(cap(e[0])) + '</b> ' + sayBtn(e[0] + '. ' + e[1]) + '<div>' + esc(cap(e[1])) + '.</div>' +
+        (dia === 'body' && MUS[p].o ? '<div class="small">📌 Origin: ' + esc(MUS[p].o) + ' · Insertion: ' + esc(MUS[p].i) + '</div>' : '') +
         (dia === 'body' && MUS[p].anti ? '<div class="small">Antagonist: ' + esc(MUS[p].anti) + '</div>' : '');
       draw(curT);
     }
     var curT = 0;
     exd.addEventListener('click', function (e) { var g = e.target.closest('.hot'); if (g) pick(g.getAttribute('data-p')); });
     if (dia === 'body') app.querySelectorAll('.tabs .mode').forEach(function (b) {
-      b.onclick = function () { view = b.getAttribute('data-v'); app.querySelectorAll('.tabs .mode').forEach(function (x) { x.classList.toggle('on', x === b); }); if (sel && MUS[sel].view.indexOf(view) < 0) sel = null; draw(); };
+      b.onclick = function () { view = b.getAttribute('data-v'); app.querySelectorAll('.tabs .mode').forEach(function (x) { x.classList.toggle('on', x === b); }); if (sel && MUS[sel].view.indexOf(view) < 0 && !MUS[sel].deep) sel = null; draw(); };
     });
     if (dia === 'sarc') {
       var sl = document.getElementById('sl'), meas = document.getElementById('meas');
@@ -521,7 +572,7 @@
   function test() {
     var groups = allIds(), list = [], seen = {};
     // 20: lean on naming muscles (8), then the rest
-    var want = { name: 8, major: 4, layers: 2, sarc: 3, slide: 3 };
+    var want = { name: 6, major: 5, layers: 2, sarc: 3, slide: 2, energy: 2 };
     Object.keys(want).forEach(function (sid) {
       var g = shuffle(groups.filter(function (x) { return x.s === sid; }));
       var n = 0, k = 0;
@@ -537,6 +588,89 @@
     R.again = review;
   }
 
+  /* ---------- match it ---------- */
+  function matchAct(sec, act) {
+    stopTalk();
+    var all = vocIds(act.match).map(function (x) { return +x.split(':')[1]; });
+    var pick = shuffle(all).slice(0, 6);
+    var defs = shuffle(pick.slice());
+    var key = sec.id + ':' + act.id, st = { sel: null, done: {}, miss: {}, n: 0 };
+    var h = '<div class="card"><div class="qtop"><span>Match it</span><span id="mc">0 of ' + pick.length + '</span></div>' +
+      '<div class="qq">Tap a word, then tap its meaning. ' + sayBtn('Tap a word, then tap its meaning.') + '</div>' +
+      '<div class="matchgrid"><div id="ml">' + pick.map(function (i) { return '<button class="choice mterm" data-i="' + i + '">' + esc(AN.vocab[i][0]) + '</button>'; }).join('') + '</div>' +
+      '<div id="mr">' + defs.map(function (i) { return '<button class="choice mdef" data-i="' + i + '">' + esc(AN.vocab[i][1]) + '</button>'; }).join('') + '</div></div>' +
+      '<div id="fb"></div><div class="actions" id="nx"></div></div>';
+    page(['#s/' + sec.id, sec.name], h);
+    app.querySelectorAll('.mterm').forEach(function (b) { b.onclick = function () { app.querySelectorAll('.mterm').forEach(function (x) { x.classList.remove('picked'); }); b.classList.add('picked'); st.sel = +b.getAttribute('data-i'); }; });
+    app.querySelectorAll('.mdef').forEach(function (b) {
+      b.onclick = function () {
+        if (st.sel === null) { document.getElementById('fb').innerHTML = '<div class="msg bad">Tap a word on the left first.</div>'; return; }
+        var d = +b.getAttribute('data-i'), t = st.sel, tb = app.querySelector('.mterm[data-i="' + t + '"]');
+        if (d === t) {
+          tb.classList.remove('picked'); tb.classList.add('right'); b.classList.add('right'); tb.disabled = b.disabled = true; st.n++; st.sel = null;
+          if (!st.miss[t]) bankDel('voc:' + t);
+          document.getElementById('mc').textContent = st.n + ' of ' + pick.length;
+          document.getElementById('fb').innerHTML = '<div class="msg good">✅ <b>' + esc(AN.vocab[t][0]) + '</b>: ' + esc(AN.vocab[t][1]) + '.</div>';
+          if (st.n === pick.length) {
+            var right = pick.filter(function (i) { return !st.miss[i]; }).length, pct = Math.round(right / pick.length * 100);
+            if (best(key) === undefined || pct > best(key)) store.best[key] = pct; save();
+            document.getElementById('fb').innerHTML = '<div class="score"><div class="big">' + pct + '%</div><div>' + right + ' of ' + pick.length + ' matched on the first try</div></div>';
+            document.getElementById('nx').innerHTML = '<button class="btn primary" id="again">New set</button><a class="btn ghost" href="#s/' + sec.id + '">Back</a>';
+            document.getElementById('again').onclick = function () { matchAct(sec, act); };
+            if (pct >= 90) confetti();
+          }
+        } else {
+          st.miss[t] = 1; bankAdd('voc:' + t);
+          b.classList.remove('wrong'); void b.offsetWidth; b.classList.add('wrong'); setTimeout(function () { b.classList.remove('wrong'); }, 700);
+          var msg = '❌ That meaning goes with <b>' + esc(AN.vocab[d][0]) + '</b>, not ' + esc(AN.vocab[t][0]) + '. Try another.';
+          document.getElementById('fb').innerHTML = '<div class="msg bad">' + msg + ' ' + sayBtn(msg) + '</div>';
+        }
+      };
+    });
+  }
+
+  /* ---------- flashcards ---------- */
+  var DECKS = {
+    parts: ['Word parts', function () { return AN.parts.map(function (p) { return [p[0], p[2] + ' (' + CLUE[p[1]].name.toLowerCase() + ' clue). Example: ' + p[3]]; }); }],
+    muscles: ['Muscles', function () { return AN.muscles.map(function (m) { return [m.name, m.where + '. ' + cap(m.does) + '.']; }); }],
+    oi: ['Origin and insertion', function () { return OIM.map(function (m) { return [m.name, 'Origin: ' + m.o + '. Insertion: ' + m.i + '.']; }); }],
+    layers: ['Muscle structure words', function () { return vocDeck('layers'); }],
+    sarc: ['Sarcomere words', function () { return vocDeck('sarc'); }],
+    slide: ['Sliding filament words', function () { return vocDeck('slide'); }],
+    major: ['Movements and teams', function () { return vocDeck('major'); }],
+    energy: ['Energy and responses words', function () { return vocDeck('energy'); }]
+  };
+  function vocDeck(sec) { return AN.vocab.filter(function (v) { return v[2] === sec; }).map(function (v) { return [v[0], cap(v[1]) + '.']; }); }
+  function cards(deck) {
+    stopTalk();
+    if (!DECKS[deck]) {
+      page(['#', 'Home'], '<div class="card"><h2>🃏 Flashcards</h2><p class="lead">Pick a deck. Tap the card to flip it.</p>' + Object.keys(DECKS).map(function (k) {
+        return '<a class="act" href="#cards/' + k + '"><span class="ai">🃏</span><span><div class="an">' + esc(DECKS[k][0]) + '</div><div class="ap">' + DECKS[k][1]().length + ' cards</div></span></a>';
+      }).join('') + '</div>');
+      return;
+    }
+    var all = DECKS[deck][1](), queue = shuffle(all.map(function (c, i) { return i; })), known = 0, flip = false, backFirst = false;
+    function draw() {
+      if (!queue.length) {
+        page(['#cards', 'Flashcards'], '<div class="card score"><div class="big">🎉</div><h2>You know all ' + all.length + ' cards!</h2><div class="actions" style="justify-content:center"><button class="btn primary" id="again">Go again</button><a class="btn ghost" href="#cards">Other decks</a></div></div>');
+        document.getElementById('again').onclick = function () { cards(deck); }; confetti(); return;
+      }
+      var c = all[queue[0]], front = backFirst ? c[1] : c[0], back = backFirst ? c[0] : c[1];
+      var h = '<div class="card"><div class="qtop"><span>' + esc(DECKS[deck][0]) + '</span><span>' + known + ' known · ' + queue.length + ' left</span></div><div class="bar"><i style="width:' + Math.round(known / all.length * 100) + '%"></i></div>' +
+        '<div class="modebar"><button class="mode' + (backFirst ? '' : ' on') + '" id="mf">Show the word first</button><button class="mode' + (backFirst ? ' on' : '') + '" id="mb">Show the meaning first</button></div>' +
+        '<button class="flash' + (flip ? ' flipped' : '') + '" id="fc"><span class="ftxt">' + esc(flip ? back : front) + '</span><span class="small">' + (flip ? '' : 'Tap to flip') + '</span></button>' +
+        '<div class="actions" style="justify-content:center">' + sayBtn(flip ? front + '. ' + back : front) +
+        (flip ? '<button class="btn" id="still">🔁 Still learning</button><button class="btn primary" id="got">✅ Got it</button>' : '') + '</div></div>';
+      page(['#cards', 'Flashcards'], h);
+      document.getElementById('fc').onclick = function () { flip = !flip; draw(); };
+      document.getElementById('mf').onclick = function () { backFirst = false; flip = false; draw(); };
+      document.getElementById('mb').onclick = function () { backFirst = true; flip = false; draw(); };
+      var g = document.getElementById('got'); if (g) g.onclick = function () { queue.shift(); known++; flip = false; draw(); };
+      var sl = document.getElementById('still'); if (sl) sl.onclick = function () { var x = queue.shift(); queue.splice(Math.min(3, queue.length), 0, x); flip = false; draw(); };
+    }
+    draw();
+  }
+
   function route() {
     var h = location.hash.replace(/^#\/?/, '');
     var p = h.split('/');
@@ -544,10 +678,11 @@
     if (p[0] === 'a') {
       var s = SEC[p[1]]; if (!s) return home();
       var a = s.acts.filter(function (x) { return x.id === p[2]; })[0]; if (!a) return secPage(s.id);
-      return a.order ? orderAct(s, a) : runAct(s, a);
+      return a.order ? orderAct(s, a) : a.match ? matchAct(s, a) : runAct(s, a);
     }
     if (p[0] === 'x') return explore(p[1]);
     if (p[0] === 'sheet') return sheet();
+    if (p[0] === 'cards') return cards(p[1]);
     if (p[0] === 'test') return test();
     if (p[0] === 'review') return review();
     home();
