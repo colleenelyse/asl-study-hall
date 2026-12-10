@@ -263,7 +263,7 @@
     list.forEach(function (e) {
       var el = document.getElementById('pod-' + e.id); if (!el) return;
       Podcast.mount(el, { id: 'micro-' + e.id, title: 'Episode ' + e.episode + ': ' + e.title, sub: e.summary + (e.minutes ? ' (' + e.minutes + ' min)' : ''), audio: e.audio, minutes: e.minutes,
-        draft: e.status !== 'approved', hosts: window.MICRO_POD.hosts, lines: e.lines }, { key: 'aslcool-micro-pod' });
+        draft: e.status !== 'approved', hosts: window.MICRO_POD.hosts, lines: e.lines }, MI.podvis && MI.podvis.has(e.id) ? { key: 'aslcool-micro-pod', stage: true, onLine: MI.podvis.stage(e.id, e.lines) } : { key: 'aslcool-micro-pod' });
     });
   }
   function podSlots(list) { return list.map(function (e) { return '<div id="pod-' + e.id + '" class="noprint"></div>'; }).join(''); }

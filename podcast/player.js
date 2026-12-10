@@ -6,6 +6,8 @@
                hosts: { lane: { name: 'Ms. Lane', color: '#a685f2' }, ... },
                lines: [ { t: 12.3, who: 'lane', text: '…' }, { t: 20, who: 'pause', text: 'Think…' } ] }
    t = the second the line starts (optional: without times the transcript still shows, it just doesn't follow along).
+   opts.stage = true adds a picture panel above the transcript; opts.onLine(i, stageEl) is called whenever the current line
+   changes (i = -1 before the first line), so a page can draw something for each line (asl.cool/micro builds graphs, 2026-12-10).
    Saves only where each episode stopped and its speed, in this browser (localStorage opts.key). Nothing is sent anywhere. */
 (function () {
   var CSS = '.pod{background:var(--card,#1b1e3a);border:1px solid var(--line,#353a62);border-radius:14px;padding:14px 16px;margin-bottom:14px;color:var(--ink,#eef0fa)}' +
@@ -24,6 +26,7 @@
     '.pod .pl b{margin-right:6px}.pod .pl.pz{color:var(--mute,#a4aaca);font-style:italic}' +
     '.pod .prow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}' +
     '.pod .pq{border:none;background:none;color:var(--mute,#a4aaca);font:inherit;font-size:14px;cursor:pointer;text-decoration:underline}' +
+    '.pod .pstage{margin-top:12px}' +
     '.pod .perr{color:var(--pod-err,#ffc2d2);font-size:14px;margin-top:6px}' +
     '@media print{.pod .pbar,.pod .psafe,.pod .prow{display:none}.pod .ptx{max-height:none;border:none}}';
   var SAFETY = {
@@ -55,7 +58,7 @@
         '<input type="range" min="0" max="1000" value="0" aria-label="Where you are in the episode">' +
         '<span class="pt">0:00 / ' + (ep.minutes ? ep.minutes + ' min' : '…') + '</span>' +
         '<button class="pb" data-a="speed" aria-label="Speed" title="Speed">1×</button></div>' : '<div class="psub">The audio isn’t ready yet. You can read the transcript.</div>') +
-      '<div class="perr" hidden></div>' +
+      '<div class="perr" hidden></div>' + (opts.stage ? '<div class="pstage" aria-live="polite"></div>' : '') +
       (lines.length ? '<div class="prow"><b>Transcript</b><button class="pq" data-a="all">Show it all</button></div><div class="ptx" aria-live="off">' + lines.map(function (l, i) {
         var h = hosts[l.who], pz = l.who === 'pause';
         return '<button class="pl' + (pz ? ' pz' : '') + '" data-i="' + i + '"' + (timed ? '' : ' tabindex="-1"') + '>' +
@@ -63,8 +66,15 @@
       }).join('') + '</div>' : '') + '</div>';
     var box = el.firstChild, q = function (s) { return box.querySelector(s); };
     var tx = q('.ptx');
+    if (tx && !timed && opts.onLine) tx.querySelectorAll('.pl').forEach(function (b) { b.removeAttribute('tabindex'); });
     if (tx) q('[data-a=all]').onclick = function () { var all = tx.classList.toggle('all'); this.textContent = all ? 'Show less' : 'Show it all'; };
-    if (!ep.audio) return { stop: function () {} };
+    var stage = q('.pstage'), seen = -2;
+    function onLine(i) { if (opts.onLine && i !== seen) { seen = i; opts.onLine(i, stage); } }
+    onLine(-1);
+    if (!ep.audio) {   // no audio yet: tapping a line still shows its picture
+      if (tx && opts.onLine) tx.onclick = function (e) { var b = e.target.closest('.pl'); if (!b) return; var on = tx.querySelector('.pl.on'); if (on) on.classList.remove('on'); b.classList.add('on'); onLine(+b.dataset.i); };
+      return { stop: function () {} };
+    }
 
     var a = new Audio(); a.preload = 'metadata'; a.src = ep.audio;
     var bar = q('input'), tm = q('.pt'), pb = q('[data-a=play]'), sp = q('[data-a=speed]'), err = q('.perr'), cur = -1, dragging = false;
@@ -82,6 +92,7 @@
         if (i !== cur) {
           if (cur >= 0) tx.children[cur].classList.remove('on');
           cur = i;
+          onLine(i);
           if (i >= 0) { var b = tx.children[i]; b.classList.add('on'); if (!a.paused) { var top = b.offsetTop - tx.offsetTop - tx.clientHeight / 3; tx.scrollTo({ top: top, behavior: 'smooth' }); } }
         }
       }
