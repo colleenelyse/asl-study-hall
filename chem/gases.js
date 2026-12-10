@@ -439,7 +439,7 @@
     top: '<div class="chips" id="gaMode">' + [['mix', 'Mixed'], ['kmt', 'Gas particles'], ['rel', 'What happens?'], ['graph', 'Graphs'], ['data', 'Data tables'], ['calc', 'Calculations'], ['ideal', '⚡ PV = nRT'], ['stp', '⚡ STP (22.4 L)'], ['dal', '⚡ Partial pressures']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return EX[exN++ % EX.length](); },
     makeMode: function (m) { var keep = mode; mode = m; try { return this.make(); } finally { mode = keep; } },
-    make: function () { var m = mode === 'mix' ? C.pick(['kmt', 'rel', 'rel', 'graph', 'data', 'calc', 'calc', 'calc']) : mode; return m === 'kmt' ? kmtProb() : m === 'data' ? dataProb() : m === 'dal' ? daltonProb() : m === 'ideal' ? idealProb() : m === 'stp' ? stpProb() : m === 'rel' ? relProb() : m === 'graph' ? graphProb() : Math.random() < 0.3 ? calc2Prob() : calcProb(); },
+    make: function () { var m = C.noteMode(mode === 'mix' ? C.pick(['kmt', 'rel', 'rel', 'graph', 'data', 'calc', 'calc', 'calc']) : mode); return m === 'kmt' ? kmtProb() : m === 'data' ? dataProb() : m === 'dal' ? daltonProb() : m === 'ideal' ? idealProb() : m === 'stp' ? stpProb() : m === 'rel' ? relProb() : m === 'graph' ? graphProb() : Math.random() < 0.3 ? calc2Prob() : calcProb(); },
     accelMake: function () { var r = Math.random(); return r < 0.45 ? idealProb() : r < 0.75 ? stpProb() : daltonProb(); },
     mount: function (stage) {
       var b = stage.querySelector('#gaMode'); if (!b) return;

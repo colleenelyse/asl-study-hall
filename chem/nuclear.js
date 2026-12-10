@@ -333,7 +333,7 @@
     top: '<div class="chips" id="nuMode">' + [['mix', 'Mixed'], ['band', 'Band of stability'], ['decay', 'Decay: α β γ'], ['ff', 'Fission & fusion'], ['half', 'Half-life']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return EX[exN++ % EX.length](); },
     makeMode: function (m) { var keep = mode; mode = m; try { return this.make(); } finally { mode = keep; } },
-    make: function () { return pick(mode === 'mix' ? C.pick(['band', 'decay', 'decay', 'ff', 'half', 'half']) : mode); },
+    make: function () { return pick(C.noteMode(mode === 'mix' ? C.pick(['band', 'decay', 'decay', 'ff', 'half', 'half']) : mode)); },
     mount: function (stage) {
       var b = stage.querySelector('#nuMode'); if (!b) return;
       b.querySelectorAll('.chipbtn').forEach(function (x) { x.onclick = function () { mode = x.dataset.v; try { localStorage.setItem(MODE_KEY, mode); } catch (e) {} b.querySelectorAll('.chipbtn').forEach(function (y) { y.classList.toggle('on', y === x); }); C.ACT_NUCLEAR.rerun(); }; });

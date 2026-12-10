@@ -7,14 +7,14 @@
   'use strict';
   var C = window.Chem;
   var KEY = 'aslcool-chem-testday', st = {};
-  function load() { try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { st = {}; } if (!st.units) st.units = [1, 2, 3, 4]; if (!st.n) st.n = 10; if (!st.hist) st.hist = []; }
+  function load() { try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { st = {}; } if (!st.units) st.units = [1, 2, 3, 4]; if (!st.n) st.n = 10; if (st.accel == null && C.track()) st.accel = C.track() === 'accel'; if (!st.hist) st.hist = []; }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
   var SKIP = { ptable: 1, elcards: 1, labcards: 1, polycards: 1, balance: 1 };
   /* every skill a unit can test: Semester 1 uses the Final Review's skill list (one mode of one activity each) */
   function pool(u, accel) {
     var out = [], U = (C.UNITS || []).filter(function (x) { return x.n === u; })[0], A = C.A || {};
-    if (u <= 4 && C._fr) C._fr.SK.forEach(function (s) { if (s[0] === u && C['ACT_' + s[3]]) out.push({ name: s[2], act: C['ACT_' + s[3]], gen: function () { return C._fr.gen(s); } }); });
-    if (U) U.acts.forEach(function (a) {
+    if (u <= 4 && C._fr) C._fr.SK.forEach(function (s) { if (s[0] === u && (accel || !s[5]) && C['ACT_' + s[3]]) out.push({ name: s[2], act: C['ACT_' + s[3]], gen: function () { return C._fr.gen(s); } }); });
+    if (U && u > 4) U.acts.forEach(function (a) {
       var x = A[a[0]]; if (!x || x.lab || SKIP[a[0]] || typeof x.make !== 'function') return;
       if (a[2] && !accel) return;
       if (u > 4 || a[2]) out.push({ name: x.title, act: x, gen: function () { return x.make(); } });

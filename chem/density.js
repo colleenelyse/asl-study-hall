@@ -242,7 +242,7 @@
     example: function () { return EX[exN++ % EX.length](); },
     makeMode: function (m) { var keep = mode; mode = m; try { return this.make(); } finally { mode = keep; } },
     make: function () {
-      var m = mode === 'mix' ? C.pick(['lab', 'lab', 'block', 'graph', 'word', 'word']) : mode;
+      var m = C.noteMode(mode === 'mix' ? C.pick(['lab', 'lab', 'block', 'graph', 'word', 'word']) : mode);
       return m === 'lab' ? displacement() : m === 'block' ? blockProb() : m === 'graph' ? graphProb() : word();
     },
     mount: function (stage) {

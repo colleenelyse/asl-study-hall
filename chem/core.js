@@ -281,6 +281,8 @@
   function rng(seed) { var a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   var depth = 0, ORIG = {};
   function runSeeded(seed, f) { var keep = Math.random; Math.random = rng(seed); depth++; try { return f(); } finally { depth--; Math.random = keep; } }
+  var innerMode = null; /* the mode a mixed make() picked inside, for the mastery map */
+  C.noteMode = function (m) { if (depth && innerMode == null) innerMode = m; return m; };
   C.instrumentActs = function () {
     Object.keys(C).forEach(function (k) {
       if (!/^ACT_/.test(k) || !C[k] || C[k]._wrapped) return;
@@ -289,10 +291,11 @@
         if (typeof a[fn] !== 'function') return;
         var f = a[fn]; ORIG[k][fn] = f;
         a[fn] = function (arg) {
-          if (depth) return f.apply(a, arguments);
+          if (depth) { if (fn === 'makeMode' && innerMode == null) innerMode = arg; return f.apply(a, arguments); }
+          innerMode = null;
           var seed = Math.floor(Math.random() * 4294967296), args = arguments;
           var p = runSeeded(seed, function () { return f.apply(a, args); });
-          if (p && typeof p === 'object') p._gen = { k: k, fn: fn, arg: arg === undefined ? null : arg, seed: seed };
+          if (p && typeof p === 'object') { p._gen = { k: k, fn: fn, arg: arg === undefined ? null : arg, seed: seed }; if (fn !== 'makeMode' && innerMode != null) p._mode = innerMode; }
           return p;
         };
       });
@@ -608,15 +611,26 @@
       '<div class="probbox"></div></div>' + (a.ref || '');
     var box = stage.querySelector('.probbox'), sess = stage.querySelector('.sess');
     if (a.mount) a.mount(stage);
+    C.trackChips(stage);
     function paintSess() { sess.innerHTML = solved ? 'This visit: ' + solved + ' solved · ★ ' + starsT : ''; }
     function run(m) {
       stage.querySelectorAll('.mode').forEach(function (b) { b.classList.toggle('on', b.dataset.m === m); });
       var p = m === 'ex' ? a.example() : a.make();
-      C.flow(box, p, { math: C.MATHFOR && C.MATHFOR[a.id], onMiss: m === 'ex' ? null : function () { C.missAdd(p, a.id); }, example: m === 'ex', nextLabel: m === 'ex' ? null : a.nextLabel, onDone: function (s) { if (m !== 'ex') { solved++; starsT += s; C.tally(a.id, s); if (a.onStars) a.onStars(s, p); paintSess(); } }, onNext: function () { run('go'); box.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
+      C.flow(box, p, { math: C.MATHFOR && C.MATHFOR[a.id], onMiss: m === 'ex' ? null : function () { C.missAdd(p, a.id); }, example: m === 'ex', nextLabel: m === 'ex' ? null : a.nextLabel, onDone: function (s) { if (m !== 'ex') { solved++; starsT += s; C.tally(a.id, s); if (C.masteryRecord) C.masteryRecord(p, s); if (a.onStars) a.onStars(s, p); paintSess(); } }, onNext: function () { run('go'); box.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
     }
     stage.querySelectorAll('.mode').forEach(function (b) { b.onclick = function () { run(b.dataset.m); }; });
     a.rerun = function () { run('go'); };
     run(mode || (C.tallyOf(a.id)[0] ? 'go' : 'ex'));
+  };
+  /* Chem Prep or ⚡ Chem Accel (2026-12-10): saved in this browser. null = not chosen (everything shows). */
+  var TKEY = 'aslcool-chem-track';
+  C.track = function () { try { var t = localStorage.getItem(TKEY); return t === 'prep' || t === 'accel' ? t : null; } catch (e) { return null; } };
+  C.setTrack = function (t) { try { localStorage.setItem(TKEY, t); } catch (e) {} document.documentElement.classList.toggle('prep', t === 'prep'); };
+  document.documentElement.classList.toggle('prep', C.track() === 'prep');
+  /* Chem Prep hides the ⚡ mode buttons inside activities (unless one is already picked) */
+  C.trackChips = function (stage) {
+    if (C.track() !== 'prep') return;
+    stage.querySelectorAll('.chipbtn').forEach(function (b) { if (/^\s*⚡/.test(b.textContent) && !b.classList.contains('on')) b.hidden = true; });
   };
   C.starRow = function (n) { return '<span class="stars">' + '★★★'.slice(0, n) + '<span class="off">' + '★★★'.slice(0, 3 - n) + '</span></span>'; };
 })();

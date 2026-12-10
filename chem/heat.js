@@ -255,7 +255,7 @@
       '<div class="chips" id="htUnit" style="margin-top:6px"><span class="labnote" style="align-self:center;margin:0 4px 0 0">Heat units:</span>' + [['cal', 'Calories (our class)'], ['J', 'Joules']].map(function (m) { return '<button class="chipbtn' + (m[0] === hu ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return EX[exN++ % EX.length](); },
     makeMode: function (m) { var keep = mode; mode = m; try { return this.make(); } finally { mode = keep; } },
-    make: function () { return pickMode(mode === 'mix' ? C.pick(['flow', 'diag', 'diag', 'curve', 'q', 'q']) : mode); },
+    make: function () { return pickMode(C.noteMode(mode === 'mix' ? C.pick(['flow', 'diag', 'diag', 'curve', 'q', 'q']) : mode)); },
     mount: function (stage) {
       var uu = stage.querySelector('#htUnit');
       if (uu) uu.querySelectorAll('.chipbtn').forEach(function (x) { x.onclick = function () { hu = x.dataset.v; try { localStorage.setItem(UKEY, hu); } catch (e) {} uu.querySelectorAll('.chipbtn').forEach(function (y) { y.classList.toggle('on', y === x); }); C.ACT_HEAT.rerun(); }; });
