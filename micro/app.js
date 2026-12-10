@@ -309,8 +309,8 @@
     all = shuffle(all);
     var longs = all.filter(function (x) { return x.u >= 2 && x.u <= 4; }).sort(function (a, b) { return b.f.parts.length - a.f.parts.length; });
     var L = longs.slice(0, 4)[Math.floor(Math.random() * Math.min(4, longs.length))];
-    var shorts = all.filter(function (x) { return x !== L && x.u !== L.u; }).sort(function (a, b) { return a.f.parts.length - b.f.parts.length; }), S = [];
-    shorts.forEach(function (x) { if (S.length < 2 && !S.some(function (y) { return y.u === x.u; })) S.push(x); });
+    var shorts = all.filter(function (x) { return x !== L && x.u !== L.u && x.f.title !== L.f.title; }).sort(function (a, b) { return a.f.parts.length - b.f.parts.length; }), S = [];
+    shorts.forEach(function (x) { if (S.length < 2 && !S.some(function (y) { return y.u === x.u || y.f.title === x.f.title; })) S.push(x); });
     return [L].concat(shuffle(S));
   }
   function mockSec2() {
