@@ -83,6 +83,7 @@
       cancelAnimationFrame(raf); E = 0; dir = 0; log = []; done = {}; mkParts();
       stage.innerHTML = CSS + '<div class="card"><div class="levelhead"><a class="back" href="#/unit/2">← Unit 2</a><h2>🔥 Heat It Yourself</h2><span class="blurb">' + this.blurb + '</span></div>' +
         '<div class="hbtns"><button class="hold heat" data-d="1">🔥 Hold to heat</button><button class="hold cool" data-d="-1">❄️ Hold to cool</button></div>' +
+        '<label class="hlatch" style="display:inline-flex;gap:8px;align-items:center;font-size:15px;margin:-2px 0 8px"><input type="checkbox" id="hLatch"> Tap to start and stop (no holding)</label>' +
         '<div class="chips" id="hRate"><span class="labnote" style="align-self:center;margin:0 4px 0 0">Flame:</span>' + [['low', 'Low'], ['med', 'Medium'], ['high', 'High']].map(function (r) { return '<button class="chipbtn' + (r[0] === rate ? ' on' : '') + '" data-v="' + r[0] + '">' + r[1] + '</button>'; }).join('') + '<button class="chipbtn" id="hRst" style="margin-left:auto">↺ Start over</button></div>' +
         '<div class="hlab" style="margin-top:10px"><div id="hCurve"></div><div><div id="hBox" style="max-width:300px;margin:0 auto"></div></div></div>' +
         '<div class="hnow" id="hNow" aria-live="polite"></div>' +
@@ -92,11 +93,14 @@
       var cur = stage.querySelector('#hCurve'), box = stage.querySelector('#hBox'), now = stage.querySelector('#hNow'), lg = stage.querySelector('#hLog'), pS = null;
       function hold(b, on) { dir = on ? +b.dataset.d : 0; stage.querySelectorAll('.hold').forEach(function (x) { x.classList.toggle('on', on && x === b); }); }
       stage.querySelectorAll('.hold').forEach(function (b) {
-        b.addEventListener('pointerdown', function (e) { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (er) {} hold(b, 1); });
-        ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) { b.addEventListener(ev, function () { hold(b, 0); }); });
-        b.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); hold(b, 1); } });
-        b.addEventListener('keyup', function () { hold(b, 0); });
+        function latch() { var l = stage.querySelector('#hLatch'); return l && l.checked; }
+        function flip() { hold(b, dir !== +b.dataset.d ? 1 : 0); b.textContent = (dir === +b.dataset.d ? '⏹ Stop ' : (+b.dataset.d > 0 ? '🔥 ' : '❄️ ') + 'Tap to ') + (+b.dataset.d > 0 ? 'heat' : 'cool'); stage.querySelectorAll('.hold').forEach(function (x) { if (x !== b) x.textContent = (+x.dataset.d > 0 ? '🔥 Tap to heat' : '❄️ Tap to cool'); }); }
+        b.addEventListener('pointerdown', function (e) { e.preventDefault(); if (latch()) { flip(); return; } try { b.setPointerCapture(e.pointerId); } catch (er) {} hold(b, 1); });
+        ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) { b.addEventListener(ev, function () { if (!latch()) hold(b, 0); }); });
+        b.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (latch()) { if (!e.repeat) flip(); } else hold(b, 1); } });
+        b.addEventListener('keyup', function () { if (!latch()) hold(b, 0); });
       });
+      stage.querySelector('#hLatch').onchange = function () { var on = this.checked; dir = 0; stage.querySelectorAll('.hold').forEach(function (x) { x.classList.remove('on'); x.textContent = (+x.dataset.d > 0 ? '🔥 ' : '❄️ ') + (on ? 'Tap to ' : 'Hold to ') + (+x.dataset.d > 0 ? 'heat' : 'cool'); }); };
       stage.querySelectorAll('#hRate .chipbtn[data-v]').forEach(function (b) { b.onclick = function () { rate = b.dataset.v; stage.querySelectorAll('#hRate .chipbtn[data-v]').forEach(function (y) { y.classList.toggle('on', y === b); }); }; });
       stage.querySelector('#hRst').onclick = function () { E = 0; log = []; done = {}; mkParts(); lg.innerHTML = ''; };
       function paint(st) {

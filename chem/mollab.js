@@ -124,6 +124,7 @@
       /* drag from the tray */
       function pt(e) { var s = fl.querySelector('svg').getBoundingClientRect(); return [(e.clientX - s.left) / s.width * 300, (e.clientY - s.top) / s.height * 300]; }
       stage.querySelectorAll('#mlTray button').forEach(function (b) {
+        b.addEventListener('click', function (e) { if (e.detail === 0) attach(b.dataset.s); }); /* keyboard Enter / Space adds the atom */
         b.addEventListener('pointerdown', function (e) { e.preventDefault(); var p = pt(e); dragging = { s: b.dataset.s, x: p[0], y: p[1], x0: e.clientX, y0: e.clientY }; try { b.setPointerCapture(e.pointerId); } catch (er) {} });
         b.addEventListener('pointermove', function (e) { if (!dragging) return; var p = pt(e); dragging.x = p[0]; dragging.y = p[1]; fl.innerHTML = flat(nearest(p[0], p[1])); });
         b.addEventListener('pointerup', function (e) {

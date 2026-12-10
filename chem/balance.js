@@ -149,7 +149,7 @@
       h += '<div class="comp"><div class="coefbox"><button class="step" data-i="' + i + '" data-d="-1" aria-label="less">−</button>' +
         '<input class="coef" type="number" min="1" max="99" inputmode="numeric" data-i="' + i + '" value="1" aria-label="number in front of ' + c.f + '">' +
         '<button class="step" data-i="' + i + '" data-d="1" aria-label="more">+</button></div>' +
-        '<div class="formula" data-i="' + i + '" title="Why can’t I change this?">' + C.fmt(c.f) + (o.states && o.states[i] ? '<span class="state">' + o.states[i] + '</span>' : '') + '</div>' +
+        '<div class="formula" data-i="' + i + '" tabindex="0" role="button" title="Why can’t I change this?">' + C.fmt(c.f) + (o.states && o.states[i] ? '<span class="state">' + o.states[i] + '</span>' : '') + '</div>' +
         '<div class="mols" data-m="' + i + '"></div><div class="count-label" data-l="' + i + '"></div></div>';
     });
     h += '</div><div class="actions">' + (o.how ? '<button class="btn showhow" data-a="how"><span class="q">?</span> Show me how</button>' : '') + '<button class="btn primary" data-a="check">Check</button><button class="btn" data-a="hint">Hint</button>' +
@@ -238,7 +238,7 @@
       inp.onblur = function () { inp.value = coefs[+inp.dataset.i]; };
       inp.onfocus = function () { inp.select(); };
     });
-    qa('.formula').forEach(function (f) { f.onclick = function () { C.toast(SUBTIP); }; });
+    if (!el._subtip) { el._subtip = 1; el.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.formula')) C.toast(SUBTIP); }); el.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('formula')) { e.preventDefault(); C.toast(SUBTIP); } }); }
     q('[data-a="check"]').onclick = check;
     if (o.how) q('[data-a="how"]').onclick = o.how;
     q('[data-a="hint"]').onclick = hint;

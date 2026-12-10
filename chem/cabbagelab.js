@@ -5,6 +5,8 @@
 (function () {
   'use strict';
   var C = window.Chem;
+  /* a color word for every swatch, so the match never depends on seeing color alone (2026-12-10) */
+  var CN = [null, 'deep red', 'red', 'pink', 'pink-purple', 'purple', 'violet', 'blue-violet', 'blue', 'sky blue', 'teal', 'green', 'yellow-green', 'gold', 'yellow'];
   var COL = [null, '#e11d48', '#f43f5e', '#ec4899', '#d946ef', '#a855f7', '#8b5cf6', '#7c3aed', '#3b82f6', '#0ea5e9', '#14b8a6', '#22c55e', '#84cc16', '#eab308', '#facc15'];
   var FAM = [['lemon juice', 2, '#fef9c3'], ['vinegar', 3, '#f8fafc'], ['lemon-lime soda', 3, '#f0fdf4'], ['orange juice', 4, '#fdba74'], ['black coffee', 5, '#78350f'], ['milk', 6, '#f8fafc'],
     ['pure water', 7, '#e0f2fe'], ['baking soda in water', 8, '#f8fafc'], ['hand soap in water', 10, '#f1f5f9'], ['ammonia cleaner', 11, '#f8fafc'], ['bleach', 12, '#fefce8']];
@@ -24,18 +26,19 @@
     h += '<path d="M56 50 L74 222 H166 L184 50" fill="none" stroke="#e2e8f0" stroke-width="3"/>';
     if (P.drip) { var dy = 20 + (P.drip % 1) * 50; h += '<rect x="108" y="6" width="24" height="16" rx="4" fill="#7c3aed"/><path d="M114 22 h12 l-3 10 h-6z" fill="#cbd5e1"/><ellipse cx="120" cy="' + (30 + dy).toFixed(1) + '" rx="4" ry="6" fill="#7c3aed"/>'; }
     h += '<text x="120" y="' + (H - 10) + '" text-anchor="middle" font-size="13" fill="#cbd5e1">' + P.n + '</text>';
-    return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="the cup" style="width:100%;max-width:260px;height:auto;display:block;margin:0 auto">' + h + '</svg>';
+    if (t >= 1) h += '<text x="120" y="42" text-anchor="middle" font-size="14" font-weight="800" fill="#eef0fa">Color: ' + CN[P.pH] + '</text>';
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="the cup' + (t >= 1 ? ', now ' + CN[P.pH] : '') + '" style="width:100%;max-width:260px;height:auto;display:block;margin:0 auto">' + h + '</svg>';
   }
   function chart(pick) {
     var h = '<div class="ph">';
-    for (var p = 1; p <= 14; p++) h += '<button class="sw' + (pick === p ? ' on' : '') + '" data-p="' + p + '" style="background:' + COL[p] + '">' + p + '</button>';
+    for (var p = 1; p <= 14; p++) h += '<button class="sw' + (pick === p ? ' on' : '') + '" data-p="' + p + '" style="background:' + COL[p] + '" aria-label="pH ' + p + ', ' + CN[p] + '">' + p + '<small>' + CN[p] + '</small></button>';
     return h + '</div><div class="phl"><span>1–6 acid</span><span>7 neutral</span><span>8–14 base</span></div>';
   }
   var CSS = '<style>.cb .fb{display:block}.cb .qbox{background:#1d2247;border-left:4px solid #a685f2;border-radius:8px;padding:10px;margin-top:10px;font-size:16px}.cb .qbox .choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.cb .sfb{margin-top:6px;font-size:15px}' +
     '.cb .grid2{display:grid;grid-template-columns:1fr 1.3fr;gap:10px;align-items:center}@media(max-width:620px){.cb .grid2{grid-template-columns:1fr}}' +
-    '.cb .ph{display:grid;grid-template-columns:repeat(14,1fr);gap:3px;margin-top:6px}.cb .sw{height:44px;border-radius:6px;border:2px solid #0006;color:#fff;font-weight:900;font-size:13px;cursor:pointer;text-shadow:0 1px 2px #000a;padding:0}.cb .sw.on{outline:3px solid #fff}.cb .sw:disabled{cursor:default}' +
+    '.cb .ph{display:grid;grid-template-columns:repeat(14,1fr);gap:3px;margin-top:6px}.cb .sw small{display:block;font-size:9.5px;font-weight:700;line-height:1.05;margin-top:2px}.cb .sw{min-height:44px;border-radius:6px;border:2px solid #0006;color:#fff;font-weight:900;font-size:13px;cursor:pointer;text-shadow:0 1px 2px #000a;padding:0}.cb .sw.on{outline:3px solid #fff}.cb .sw:disabled{cursor:default}' +
     '.cb .phl{display:flex;justify-content:space-between;font-size:12px;color:#a4aaca;margin-top:3px}.cb .safe{font-size:13.5px;color:#fde68a}' +
-    '@media(max-width:620px){.cb .ph{grid-template-columns:repeat(7,1fr)}.cb .sw{height:40px}}' +
+    '@media(max-width:620px){.cb .ph{grid-template-columns:repeat(7,1fr)}.cb .sw{min-height:40px}}' +
     '.cb table.map{width:100%;border-collapse:collapse;margin-top:8px;font-size:14.5px}.cb table.map td,.cb table.map th{border:1px solid #2f3566;padding:6px;text-align:left}.cb table.map th{background:#252a55}</style>';
   C.LAB_CABBAGE = {
     id: 'cabbagelab', title: 'Cabbage Juice Test', icon: '🥬', unit: [11], lab: true,
