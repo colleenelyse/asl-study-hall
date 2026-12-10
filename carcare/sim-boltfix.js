@@ -388,7 +388,7 @@ CC.simList.push({ id: 'boltfix', unit: 'tools', icon: '🪛', title: 'Stuck bolt
     /* ---------- placing a tool on the fastener (for turning) ---------- */
     function place(k) {
       var rot = mk('g', {}, st.toolL), inner, c = F, start = 25;
-      if (k === 'ratchetE') { c = AE; start = 10; inner = mk('g', { transform: 'translate(' + c.x + ',' + c.y + ') scale(1.2)' }, rot); dRatchet(inner, 220); }
+      if (k === 'ratchetE') { c = AE; start = 75; inner = mk('g', { transform: 'translate(' + c.x + ',' + c.y + ') scale(1.2)' }, rot); dRatchet(inner, 220); }
       else {
         if (/^[smi]\d|^r6/.test(k)) dSockTop(rot, F.x, F.y, 70, k === 's12' ? 12 : 6, false);
         inner = mk('g', { transform: 'translate(' + F.x + ',' + F.y + ') scale(' + SCL + ')' }, rot);
@@ -445,7 +445,7 @@ CC.simList.push({ id: 'boltfix', unit: 'tools', icon: '🪛', title: 'Stuck bolt
       return function (next) {
         var P = place(k), arr = arrow(P.c, 230);
         if (k !== 'ratchetE') P.rot.insertBefore(st.headG, P.rot.firstChild);
-        setStep('Drag the handle to the LEFT (counterclockwise) to loosen it.'); hi([P.rot]);
+        setStep('Drag the handle UP, along the arrow (counterclockwise), to loosen it.'); hi([P.rot]);
         turnable({ P: P, need: -60, onDone: function () { arr.remove(); loose(P.c); next(); } });
       };
     }
@@ -461,7 +461,7 @@ CC.simList.push({ id: 'boltfix', unit: 'tools', icon: '🪛', title: 'Stuck bolt
       var arr = arrow(F, 300), hinted = false;
       function push() { return 150 * 12 / d; }
       var ok = null;
-      function upd() { var o = push() <= 100; if (o !== ok) { ok = o; if (o) { setStep('Drag the bar to the LEFT (counterclockwise) to break the bolt loose.'); hi([P.rot]); } else { setStep('Slide the yellow hand dot out along the bar.'); hi([hand]); } } hand.setAttribute('cx', F.x + d * PXI); meter('Push needed (your strength: 100 lb)', push(), 320, 100, 'you', 'lb', true); }
+      function upd() { var o = push() <= 100; if (o !== ok) { ok = o; if (o) { setStep('Drag the bar UP, along the arrow (counterclockwise), to break the bolt loose.'); hi([P.rot]); } else { setStep('Slide the yellow hand dot out along the bar.'); hi([hand]); } } hand.setAttribute('cx', F.x + d * PXI); meter('Push needed (your strength: 100 lb)', push(), 320, 100, 'you', 'lb', true); }
       upd();
       say('The bolt needs <b>150 ft-lb</b> to break loose. Push needed = 150 ÷ (handle length in feet). <div class="rightans">The farther out you hold the bar, the less you have to push. Pull it toward you if you can.</div>', '');
       turnable({ P: P, need: -45,
@@ -613,7 +613,7 @@ CC.simList.push({ id: 'boltfix', unit: 'tools', icon: '🪛', title: 'Stuck bolt
       if (w.kind === 'custom') { mistake(TOOLS[k][0]); setStep('Watch what happens.'); return w.run(w, after); }
       var P = place(k), arr = arrow(P.c, 230);
       if (w.wob && !RM) P.rot.firstChild.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(6px,-4px)' }, { transform: 'translate(-6px,4px)' }, { transform: 'translate(0,0)' }], { duration: 260, iterations: 3 });
-      setStep('Drag the handle to the LEFT (counterclockwise) to loosen it.'); hi([P.rot]);
+      setStep('Drag the handle UP, along the arrow (counterclockwise), to loosen it.'); hi([P.rot]);
       if (w.kind === 'strain') {
         meter('Push needed (your strength: 100 lb)', 180, 320, 100, 'you', 'lb', true);
         var tries = 0;

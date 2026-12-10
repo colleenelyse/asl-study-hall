@@ -714,7 +714,8 @@
       pill.className = 'ccpill' + (m.classList.contains('bad') ? ' bad' : m.classList.contains('good') ? ' good' : '');
       pill.innerHTML = '<b>' + (/^\s*(✗|💥|⚡)/.test(txt) ? '⬇ Why?' : '⬇ Read') + '</b><span>' + esc(txt.slice(0, 120)) + '</span>';
       pill.onclick = function () { m.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); hidePill(); };
-      document.body.appendChild(pill);
+      var bar = box.querySelector('.simbar'); if (!bar) { pill = null; return; }
+      var stats = bar.querySelector('.simstats'); if (stats && stats.parentNode === bar) bar.insertBefore(pill, stats); else bar.appendChild(pill);
       var me = pill; setTimeout(function () { if (pill === me) { me.classList.add('fade'); setTimeout(function () { if (pill === me) hidePill(); }, 700); } }, 6000);
     }
     function onScroll() {
