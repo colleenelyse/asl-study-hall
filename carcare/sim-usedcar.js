@@ -6,7 +6,10 @@
    pre-purchase inspection, or walk away. Ends with "what you missed".
    All car art is drawn in code in the ART functions below (exported as CC.usedcarArt, also used by sim-carbuy.js),
    so her photos can replace them later. VIN year codes and check digit are copied from app.js (vinPage),
-   like sim-vindetective.js, because app.js keeps them private. */
+   like sim-vindetective.js, because app.js keeps them private.
+   Batch 24 (2026-12-10): her blue sedan photo (img/sim/usedcar-side-blue.png) is the driver-side view for blue sedans
+   with no accident repair, with her scratch, chip, and rocker-rust decals placed from anchors.json. Every other car
+   (other colors and body types, and every repainted-panel car) keeps the drawn car, because her photo and decals are blue. */
 window.CC = window.CC || {}; CC.sims = CC.sims || {}; CC.simList = CC.simList || [];
 CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-car detective', sub: 'Inspect a used car for sale. Find the red flags, then decide.' });
 
@@ -153,11 +156,55 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
     mk('path', { d: B.tl, fill: '#c4262e', stroke: dk, 'stroke-width': 2 }, g);
     mk('path', { d: B.mir, fill: col, stroke: dk, 'stroke-width': 2 }, g);
     if (o.sticker) mk('rect', { x: B.panels.fdoor[0] + 4, y: B.rk[2] - 64, width: 18, height: 30, rx: 2, fill: '#f4f4ef', stroke: '#888' }, g);
+    if (o.scratches) {
+      var S = ART.spots(car.type).scratches;
+      [[0, 22, 0.9, 6], [0.15, 42, 0.7, 26], [0.3, 60, 0.5, 46]].forEach(function (k) {
+        var x0 = S[0] + k[0] * (S[2] - S[0]), x1 = S[0] + k[2] * (S[2] - S[0]), ya = S[1] + k[1], yb = S[1] + k[3];
+        var d = 'M ' + x0 + ',' + ya + ' L ' + x1 + ',' + yb;
+        mk('path', { d: d, stroke: '#2b2f36', 'stroke-width': 7, 'stroke-linecap': 'round', opacity: 0.55 }, g);
+        mk('path', { d: d, stroke: '#d6dade', 'stroke-width': 3, 'stroke-linecap': 'round' }, g);
+      });
+    }
+    if (o.chips) {
+      var C = ART.spots(car.type).chips;
+      [[0.2, 0.3, 7], [0.42, 0.22, 5], [0.55, 0.5, 9], [0.3, 0.62, 4], [0.75, 0.38, 6], [0.65, 0.72, 4], [0.85, 0.6, 3]].forEach(function (k) {
+        mk('ellipse', { cx: C[0] + k[0] * (C[2] - C[0]), cy: C[1] + k[1] * (C[3] - C[1]), rx: k[2], ry: k[2] * 0.75, fill: '#c9ced5', stroke: dk, 'stroke-width': 1.5 }, g);
+      });
+    }
     B.wheels.forEach(function (wx) { ART.wheel(g, wx, B.wy, B.wr); });
     return { g: g, pt: function (lx, ly) { return [o.mirror ? x + (1000 - lx) * s : x + lx * s, y + ly * s]; },
       rect: function (lx0, ly0, lx1, ly1) { var a = this.pt(lx0, ly0), b = this.pt(lx1, ly1); return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])]; } };
   };
   ART.n = 0;
+  /* Where the drawn car shows door scratches (front 40% of the front door) and fender chips (front of the fender),
+     in the side view's local box: [x0, y0, x1, y1]. The paint-and-gaps check uses the rest of those panels. */
+  ART.spots = function (type) {
+    var B = BODY[type], D = B.panels.fdoor, F = B.panels.fender, y0 = B.rk[2] - 88, y1 = B.rk[2] - 12;
+    var dm = D[0] + 0.6 * (D[1] - D[0]), fm = F[0] + 0.55 * (F[1] - F[0]);
+    return { scratches: [dm, y0, D[1] - 10, y1], chips: [fm, y0, F[1] - 10, y1], doorSplit: dm, fenderSplit: fm };
+  };
+  /* Her photo (batch 24): blue sedan, driver side, facing left. Native 1568 x 1003; the decals sit at
+     anchors.json's image_rect_normalized (whole-image rectangles, slight nonuniform scale allowed). */
+  var PHOTO = { W: 1568, H: 1003, base: 'img/sim/usedcar-side-blue.png',
+    decals: [['scratches', 'img/sim/usedcar-scratches.png', [0.34040475, 0.46238166, 0.14121889, 0.22022739]],
+      ['rust', 'img/sim/usedcar-rocker-rust.png', [0.35693268, 0.66634488, 0.19078069, 0.09929998]],
+      ['chips', 'img/sim/usedcar-chips.png', [0.14936224, 0.4718847, 0.05331633, 0.083939]]],
+    panels: { fender: [60, 465, 460, 580], fdoor: [480, 520, 855, 690], rdoor: [875, 520, 1185, 690], quarter: [1210, 470, 1510, 590] } };
+  ART.PHOTO = PHOTO;
+  /* o: { x, y, s, rust, scratches, chips, sticker }. Returns rect(x0, y0, x1, y1) in photo pixels -> [x, y, w, h] on the stage. */
+  ART.carSidePhoto = function (parent, car, o) {
+    o = o || {}; var s = o.s || 1, x = o.x || 0, y = o.y || 0;
+    var g = mk('g', { transform: 'translate(' + x + ',' + y + ') scale(' + s + ')' }, parent);
+    mk('ellipse', { cx: 790, cy: 805, rx: 760, ry: 22, fill: '#000', opacity: 0.25 }, g);
+    mk('image', { href: PHOTO.base, x: 0, y: 0, width: PHOTO.W, height: PHOTO.H }, g);
+    PHOTO.decals.forEach(function (d) {
+      if (!o[d[0]]) return;
+      var r = d[2];
+      mk('image', { href: d[1], x: r[0] * PHOTO.W, y: r[1] * PHOTO.H, width: r[2] * PHOTO.W, height: r[3] * PHOTO.H, preserveAspectRatio: 'none' }, g);
+    });
+    if (o.sticker) mk('rect', { x: 836, y: 612, width: 22, height: 38, rx: 3, fill: '#f4f4ef', stroke: '#888', 'stroke-width': 2 }, g);
+    return { g: g, rect: function (x0, y0, x1, y1) { return [x + x0 * s, y + y0 * s, (x1 - x0) * s, (y1 - y0) * s]; } };
+  };
   /* Front and rear (head-on). */
   var FR = { sedan: { W: 900, h1: 330, h2: 560 }, hatch: { W: 860, h1: 340, h2: 590 }, suv: { W: 960, h1: 430, h2: 690 }, pickup: { W: 1000, h1: 450, h2: 700 }, coupe: { W: 900, h1: 300, h2: 510 } };
   function frBase(g, car, cx, gy, rear) {
@@ -465,6 +512,8 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
   var FLAG = {
     rocker: { n: 'Rust on the rocker panels', cat: 'fix', cost: 450, where: 'Driver side: the strip under the doors', how: 'Look', diag: 'Rust on the rocker panels. Still surface rust: about $450 to repair.' },
     frame: { n: 'Rotted frame', cat: 'walk', where: 'Underneath', how: '🔦 Flashlight', diag: 'The frame is rusted through in two spots. Not safe in a crash. I would not buy it.' },
+    scratches: { n: 'Deep scratches on the driver door', cat: 'fix', cost: 400, where: 'Driver side: the front door', how: 'Look', diag: 'Deep scratches through the paint on the driver door. Cosmetic: the body shop can fill, prime, and paint the spot for about $400.' },
+    chips: { n: 'Chipped paint on the front fender', cat: 'fix', cost: 100, where: 'Driver side: the front fender', how: 'Look', diag: 'Paint chips on the front fender. Cosmetic: touch-up paint and primer, about $100.' },
     paint: { n: 'Paint doesn’t match, uneven gaps', cat: 'inspect', cost: 900, where: 'Driver side and front', how: 'Look closely', diag: 'This car was in an accident. The PANEL was repaired and repainted. Frame is straight. Worth about $900 less.' },
     filler: { n: 'Body filler (magnet won’t stick)', cat: 'inspect', cost: 0, where: 'Driver side', how: '🧲 Magnet', diag: 'Thick body filler in the PANEL (part of that accident repair).' },
     tirewear: { n: 'Uneven tire wear', cat: 'fix', cost: 260, where: 'Tires', how: 'Look, 🪙 penny', diag: 'Front tires are worn on the inside edge: two new tires, about $260.' },
@@ -496,12 +545,19 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
     else if (P === 'trans') { f.push('slip', 'cel'); maybe('clunk', 0.5); if (Math.random() < 0.35) { f.push('vin'); v.vin = pick(['title', 'year']); } }
     else if (P === 'rust') { f.push('frame', 'rocker'); maybe('clunk', 0.5); }
     else { f.push('smoke', 'oilleak'); v.smoke = 'blue'; maybe('cel', 0.5); }
+    /* cosmetic paint damage: bargaining points, not deal-breakers */
+    if (P === 'clean') maybe('chips', 0.2);
+    else { maybe('scratches', 0.3); maybe('chips', 0.3); }
     return { flags: f, v: v, profile: P };
   }
   function makeCar() {
-    var type = pick(['sedan', 'sedan', 'hatch', 'suv', 'pickup']), col = pick(COLORS), year = rint(2011, 2019), roll = rollFlags();
+    var roll = rollFlags(), wreck = roll.flags.indexOf('paint') >= 0;
+    /* about half the cars without accident repair are her photographed blue sedan */
+    var usePhoto = !wreck && Math.random() < 0.5;
+    var type = usePhoto ? 'sedan' : pick(['sedan', 'sedan', 'hatch', 'suv', 'pickup']), col = usePhoto ? COLORS[1] : pick(COLORS), year = rint(2011, 2019);
     var car = { type: type, typeName: TYPENAME[type], color: col[0], colorName: col[1], year: year, F: {}, v: roll.v, profile: roll.profile };
     roll.flags.forEach(function (k) { car.F[k] = true; });
+    car.photo = type === 'sedan' && col[1] === 'blue' && !wreck;
     car.v.panel = pick(['fdoor', 'fender']);
     car.v.smoke = car.v.smoke || 'blue';
     car.seller = pick(NAMES); car.sellerFirst = car.seller.split(' ')[0];
@@ -689,6 +745,7 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
     function names(arr) { return arr.map(function (f) { return FLAG[f].n.toLowerCase(); }).join(', '); }
     function diag(f) {
       if (f === 'smoke') return car.v.smoke === 'blue' ? 'Blue smoke: the engine burns oil (worn piston rings). $3,000+ of engine work. Walk away.' : 'White, sweet-smelling smoke: it burns coolant (head gasket). $2,500+. Walk away.';
+      if (f === 'rocker' && car.photo) return 'Flaking rust on the driver-side rocker panel. I checked how deep it goes: cutting out the bad metal and welding in a patch is about $450.';
       if (f === 'odo') return 'The pedals, seat and steering wheel look like 150,000+ miles of wear, not ' + car.miles.toLocaleString('en-US') + '. Ask to see the mileage records.';
       return FLAG[f].diag.replace('PANEL', PANELNAME[car.v.panel]);
     }
@@ -699,7 +756,8 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
         '<div><span class="tg">FOR SALE</span><b>' + car.listYear + ' ' + car.typeName + '</b> · ' + car.colorName + ' · ' + car.miles.toLocaleString('en-US') + ' miles</div>' +
         '<div class="pr">' + money(car.price) + '</div><div class="q">“Runs great. Never been in an accident. Clean title.” — ' + ui.esc(car.sellerFirst) + ', private seller</div></div>' +
         ui.sayBtn('For sale: ' + car.listYear + ' ' + car.typeName + ', ' + car.miles + ' miles, ' + money(car.price) + '. The seller says: runs great, never been in an accident, clean title.', 'Read') + '</div>';
-      var ps = list.querySelector('svg'); ART.defs(ps); ART.carSide(ps, car, { x: 0, y: 10, s: 1 });
+      var ps = list.querySelector('svg'); ART.defs(ps);
+      if (car.photo) ART.carSidePhoto(ps, car, { x: 30, y: -79, s: 0.6 }); else ART.carSide(ps, car, { x: 0, y: 10, s: 1 });
     }
     function drawNav() {
       if (st.mode !== 'inspect') { nav.innerHTML = ''; return; }
@@ -772,23 +830,48 @@ CC.simList.push({ id: 'usedcar', unit: 'usedcar', icon: '🕵️', title: 'Used-
       },
       side: function () {
         st.darkRects = [];
-        var acc = car.F.paint, pnl = car.v.panel;
-        var c = ART.carSide(L.scene, car, { x: 140, y: 280, s: 1.3, mirror: true, panel: acc ? pnl : null, tint: acc ? shade(car.color, car.color === '#eeeeea' ? -0.08 : 0.14) : null, gaps: acc, rust: car.F.rocker, sticker: true });
-        var B = BODY[car.type], out = [];
-        var lookP = acc ? pnl : 'fdoor', P = B.panels[lookP];
-        out.push(H('rocker', c.rect(B.rk[0], B.rk[2] - 6, B.rk[1], B.bot + 4), { flag: 'rocker', label: 'rocker panel under the doors', short: 'Rocker panels',
-          see: 'Bubbling paint and orange rust along the strip under the doors.', why: 'Rust spreads under the paint. It can be fixed, but it costs money, so use it to bargain, and have a mechanic check how deep it goes.',
-          okSee: 'The strip under the doors is solid, with clean paint.', okWhy: 'No rust here.' }));
-        out.push(H('paint', c.rect(P[0] + 24, B.rk[2] - 90, P[1] - 24, B.rk[2] - 10), { flag: 'paint', label: 'paint on the ' + PANELNAME[lookP], short: 'Paint and gaps',
-          see: 'The ' + PANELNAME[pnl] + ' is a slightly different shade than the panels next to it, and the gaps around it are uneven.', why: 'Paint that doesn’t quite match and uneven gaps between panels are signs of a past accident and body work.',
-          okSee: 'The paint color matches from panel to panel and the gaps are even.', okWhy: 'No sign of body work.' }));
-        out.push(H('doorvin', c.rect(B.panels.fdoor[0] - 16, B.rk[2] - 80, B.panels.fdoor[0] + 40, B.rk[2] - 24), { tool: 'vin', which: 'door', label: 'door sticker with the VIN', info: 'That’s the door jamb sticker. It lists the VIN. Pick the 🔢 VIN tool to copy it.' }));
-        Object.keys(B.panels).forEach(function (k) {
-          var Q = B.panels[k];
-          out.push(H('mag-' + k, c.rect(Q[0] + 10, B.rk[2] - 110, Q[1] - 10, B.rk[2] - 4), { drop: 'magnet', flag: 'filler', bad: car.F.filler && pnl === k, label: PANELNAME[k], short: 'Magnet: ' + PANELNAME[k],
+        var acc = car.F.paint, pnl = car.v.panel, out = [];
+        var ROCK = { flag: 'rocker', label: 'rocker panel under the doors', short: 'Rocker panels',
+          see: car.photo ? 'Flaking orange rust along the strip under the doors. In a few spots it looks like it may have rusted through.' : 'Bubbling paint and orange rust along the strip under the doors.',
+          why: 'Rust spreads under the paint. It can be fixed, but it costs money, so use it to bargain, and have a mechanic check how deep it goes.',
+          okSee: 'The strip under the doors is solid, with clean paint.', okWhy: 'No rust here.' };
+        var SCR = { flag: 'scratches', label: 'front of the driver door', short: 'Door scratches',
+          see: 'Long, deep scratches across the driver door. They go through the paint to the gray layer underneath.', why: 'Deep scratches are cosmetic: the car drives the same. But bare metal can rust, so they should be painted. Use them to bargain.',
+          okSee: 'The driver door paint is smooth and shiny. No deep scratches.', okWhy: 'Tiny swirl marks are normal on a used car. Scratches through the paint are not.' };
+        var CHP = { flag: 'chips', label: 'front of the fender', short: 'Fender chips',
+          see: 'Small chips on the front fender where the paint has flaked off, showing gray underneath.', why: 'Chips are cosmetic, often from gravel hitting the car on the road. Touch them up so they don’t rust, and use them to bargain.',
+          okSee: 'The paint on the front fender is smooth, with no chips.', okWhy: 'A few tiny specks are normal. Chips that show the layer underneath are worth noting.' };
+        var DVIN = { tool: 'vin', which: 'door', label: 'door sticker with the VIN', info: 'That’s the door jamb sticker. It lists the VIN. Pick the 🔢 VIN tool to copy it.' };
+        function magnet(k, r) {
+          out.push(H('mag-' + k, r, { drop: 'magnet', flag: 'filler', bad: car.F.filler && pnl === k, label: PANELNAME[k], short: 'Magnet: ' + PANELNAME[k],
             see: 'The magnet slides right off the ' + PANELNAME[k] + '!', why: 'Magnets stick to steel, not to plastic body filler. Thick filler hides a dent repair from an accident. (Some cars have aluminum or plastic panels where a magnet never sticks, so check that it sticks on the same panel on the other side.)',
             okSee: 'Clack! The magnet sticks to the ' + PANELNAME[k] + '. Solid steel.', okWhy: 'It’s steel, no thick filler under the paint.' }));
-        });
+        }
+        if (car.photo) {
+          /* her photo: hotspots in the photo's own pixels (see ART.PHOTO). Photo cars never have the repainted panel. */
+          var p = ART.carSidePhoto(L.scene, car, { x: 55, y: 26, s: 0.95, rust: car.F.rocker, scratches: car.F.scratches, chips: car.F.chips, sticker: true });
+          out.push(H('rocker', p.rect(460, 676, 1115, 770), ROCK));
+          out.push(H('chips', p.rect(215, 455, 340, 580), CHP));
+          out.push(H('scratches', p.rect(530, 505, 770, 650), SCR));
+          out.push(H('paint', p.rect(785, 440, 955, 580), { flag: 'paint', label: 'paint and the gap between the doors', short: 'Paint and gaps',
+            see: '', why: '', okSee: 'The paint color matches from panel to panel and the gaps are even.', okWhy: 'No sign of body work.' }));
+          out.push(H('doorvin', p.rect(800, 582, 900, 674), DVIN));
+          Object.keys(ART.PHOTO.panels).forEach(function (k) { var Q = ART.PHOTO.panels[k]; magnet(k, p.rect(Q[0], Q[1], Q[2], Q[3])); });
+          return out;
+        }
+        var c = ART.carSide(L.scene, car, { x: 140, y: 280, s: 1.3, mirror: true, panel: acc ? pnl : null, tint: acc ? shade(car.color, car.color === '#eeeeea' ? -0.08 : 0.14) : null, gaps: acc, rust: car.F.rocker, scratches: car.F.scratches, chips: car.F.chips, sticker: true });
+        var B = BODY[car.type], SP = ART.spots(car.type);
+        var lookP = acc ? pnl : (B.panels.rdoor ? 'rdoor' : 'fdoor'), P = B.panels[lookP];
+        /* the paint check shares the front door with the scratches and the fender with the chips, so it takes the other part */
+        var px1 = lookP === 'fdoor' ? SP.doorSplit - 8 : lookP === 'fender' ? SP.fenderSplit - 8 : P[1] - 24;
+        out.push(H('rocker', c.rect(B.rk[0], B.rk[2] - 6, B.rk[1], B.bot + 4), ROCK));
+        out.push(H('paint', c.rect(P[0] + 24, B.rk[2] - 90, px1, B.rk[2] - 10), { flag: 'paint', label: 'paint on the ' + PANELNAME[lookP], short: 'Paint and gaps',
+          see: 'The ' + PANELNAME[pnl] + ' is a slightly different shade than the panels next to it, and the gaps around it are uneven.', why: 'Paint that doesn’t quite match and uneven gaps between panels are signs of a past accident and body work.',
+          okSee: 'The paint color matches from panel to panel and the gaps are even.', okWhy: 'No sign of body work.' }));
+        out.push(H('scratches', c.rect(SP.scratches[0], SP.scratches[1], SP.scratches[2], SP.scratches[3]), SCR));
+        out.push(H('chips', c.rect(SP.chips[0], SP.chips[1], SP.chips[2], SP.chips[3]), CHP));
+        out.push(H('doorvin', c.rect(B.panels.fdoor[0] - 16, B.rk[2] - 80, B.panels.fdoor[0] + 40, B.rk[2] - 24), DVIN));
+        Object.keys(B.panels).forEach(function (k) { var Q = B.panels[k]; magnet(k, c.rect(Q[0] + 10, B.rk[2] - 110, Q[1] - 10, B.rk[2] - 4)); });
         return out;
       },
       rear: function () {
