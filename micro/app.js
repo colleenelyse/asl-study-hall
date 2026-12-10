@@ -117,6 +117,7 @@
     });
     return { r: r, n: n, pct: n ? Math.round(100 * r / n) : null, rows: rows };
   }
+  MI.dragWeight = function (k) { var v = store.tally['k-' + k]; if (!v || v[1] < 3) return 2; return v[0] / v[1] < 0.8 ? 3 : 1; };
   function dragList(ds, links) {
     return '<ul class="tricky">' + ds.rows.map(function (w) { return '<li>' + (w.weak ? '🔁 ' : w.n >= 3 ? '✅ ' : '') + '<b>' + esc(w.s.name) + '</b> <span class="small">(' + w.pct + '% right in ' + w.n + ')</span>' + (links && w.weak ? ' <a href="' + w.s.href + '">Practice →</a>' : '') + '</li>'; }).join('') + '</ul>';
   }

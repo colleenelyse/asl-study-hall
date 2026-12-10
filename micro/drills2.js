@@ -296,11 +296,19 @@
   var DRAG = ['ppc', 'move', 'price', 'point'].filter(function (id) { return MI.drill[id]; });
   function dragFor(u) { return DRAG.map(function (id) { return MI.drill[id]; }).filter(function (dd) { return dd.count(u); }); }
   MI.drill.workout = {
-    name: 'Graph workout', icon: '🖐️', blurb: 'A mix of every drag-the-graph drill: PPC, shifts, firm prices, monopoly, labor, and externalities.',
+    name: 'Graph workout', icon: '🖐️', blurb: 'A mix of every drag-the-graph drill: PPC, shifts, firm prices, monopoly, labor, and externalities. It gives you more of the skills you miss most.',
     make: function (u, n) {
       var ds = dragFor(u); if (!ds.length) return [];
-      var per = ds.map(function (dd) { return dd.make(u, n); }), out = [];
-      for (var i = 0; out.length < n && i < n * ds.length; i++) { var it = per[i % ds.length][Math.floor(i / ds.length)]; if (it) out.push(it); }
+      /* group the questions by skill, then pick skills by weight: missed most (under 80%) 3, not tried yet 2, doing well 1 */
+      var groups = {}, seen = {}, out = [];
+      ds.forEach(function (dd) { dd.make(u, n).forEach(function (it) { var id = it.dk + '|' + it.q; if (seen[id]) return; seen[id] = 1; (groups[it.dk] = groups[it.dk] || []).push(it); }); });
+      var wt = function (k) { return MI.dragWeight ? MI.dragWeight(k) : 1; };
+      while (out.length < n) {
+        var ks = Object.keys(groups).filter(function (k) { return groups[k].length; }); if (!ks.length) break;
+        var tot = ks.reduce(function (s, k) { return s + wt(k); }, 0), r = Math.random() * tot, pick = ks[ks.length - 1];
+        for (var j = 0; j < ks.length; j++) { r -= wt(ks[j]); if (r < 0) { pick = ks[j]; break; } }
+        out.push(groups[pick].shift());
+      }
       return shuffle(out);
     },
     count: function (u) { var ds = dragFor(u); return ds.length >= 2 ? ds.reduce(function (a, dd) { return a + dd.count(u); }, 0) : 0; }
