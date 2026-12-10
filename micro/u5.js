@@ -51,7 +51,7 @@ MI.U[5] = (function () {
         '<b>Labor supply shifts right</b> with: population growth or immigration, more people wanting to work, better working conditions or benefits (nonwage factors), lower wages in other jobs these workers could do, or easier entry (fewer licensing rules).',
         '<b>Labor supply shifts left</b> with: tougher licensing or training requirements, more dangerous or unpleasant work, or higher wages in similar jobs elsewhere.',
         'After a shift, read the new market wage and quantity where the new curves cross, just like supply and demand for goods.'
-      ] },
+      ], g: 'labor-shift' },
       { h: '5.3 Profit-Maximizing Behavior in Perfectly Competitive Factor Markets', b: [
         'In a perfectly competitive labor market, the firm is a <b>wage taker</b>. The market sets the wage where market supply meets market demand.',
         'The firm can hire as many workers as it wants at that wage, so the labor supply to the firm is <b>horizontal at the market wage</b>, and <b>MRC = wage</b>.',

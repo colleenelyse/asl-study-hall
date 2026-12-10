@@ -144,6 +144,14 @@
     [5, 'A training program graduates many new certified welders.', 'welders (labor)', 0, 1, 'down', 'up', 'More qualified workers shift labor supply right: the wage falls and employment rises.'],
     [5, 'Other jobs that need the same skills start paying a lot more.', 'lifeguards (labor)', 0, -1, 'up', 'down', 'Workers leave for the better-paying jobs: labor supply shifts left, so the wage rises and employment falls.'],
     [5, 'The demand for the furniture a factory makes falls.', 'furniture workers (labor)', -1, 0, 'down', 'down', 'Labor demand is derived from the demand for the product. Lower product demand lowers the product price and MRP: labor demand shifts left.'],
+    [5, 'Cheaper self-checkout machines can do the work of cashiers.', 'cashiers (labor)', -1, 0, 'down', 'down', 'The machines are substitutes for cashiers. When they get cheaper, stores use more machines and fewer cashiers: labor demand shifts left.'],
+    [5, 'Delivery vans get much cheaper, and every delivery driver needs a van.', 'delivery drivers (labor)', 1, 0, 'up', 'up', 'Vans and drivers are complements: cheaper vans mean more deliveries and more drivers wanted. Labor demand shifts right.'],
+    [5, 'A state adds 500 more training hours to get a hair stylist license.', 'hair stylists (labor)', 0, -1, 'up', 'down', 'Tougher licensing means fewer people can enter the job: labor supply shifts left, so the wage rises and fewer stylists work.'],
+    [5, 'Many young families move to a growing town.', 'restaurant servers in that town (labor)', 0, 1, 'down', 'up', 'More people looking for work shifts labor supply right: the wage falls and more servers are hired.'],
+    [5, 'Roofing work becomes more dangerous because of a new kind of steep roof.', 'roofers (labor)', 0, -1, 'up', 'down', 'Worse or riskier working conditions make fewer people willing to do the job at each wage: labor supply shifts left.'],
+    [5, 'People buy far more electric bikes, and a new tool makes each bike mechanic faster.', 'bike mechanics (labor)', 1, 0, 'up', 'up', 'Both changes raise MRP (higher product demand and higher MP), so labor demand shifts right twice over.'],
+    [5, 'Demand for home solar panels jumps, and a new training school graduates many solar installers.', 'solar installers (labor)', 1, 1, '?', 'up', 'Labor demand shifts right (derived demand) and labor supply shifts right (more trained workers). Employment surely rises; the wage depends on which shift is bigger.'],
+    [5, 'Fewer people want to work as night-shift guards because a new day job nearby pays more, and buildings also want fewer guards because cameras got cheaper.', 'night guards (labor)', -1, -1, '?', 'down', 'Cheaper cameras (a substitute) shift labor demand left, and better jobs elsewhere shift labor supply left. Employment surely falls; the wage could go either way.'],
     [5, 'The wage that grocery stores pay cashiers rises.', 'cashiers (labor)', 0, 0, null, null, 'Trap! A change in the wage itself is a movement along the labor demand and supply curves, not a shift.']
   ];
   function shGraph(it) {
@@ -318,6 +326,21 @@
       ['der', 'Ice-cream sales jump during a heat wave, and the shop hires two more scoopers.', 'The demand for scoopers comes from the demand for ice cream.'],
       ['der', 'More people start riding bikes to work, and a repair shop hires another mechanic.', 'More demand for bike repairs raises the demand for mechanics.'],
       ['der', 'A new video game becomes a hit, and the company hires more programmers for updates.', 'Demand for the game creates demand for the people who make it.'] ]],
+    [5, '5.2', 'Which curve shifts in this labor market, and which way?', { dr: ['Labor demand shifts right', 'firms want more workers at every wage (MRP rose)'], dl: ['Labor demand shifts left', 'firms want fewer workers at every wage (MRP fell)'], sr: ['Labor supply shifts right', 'more people want this job at every wage'], sl: ['Labor supply shifts left', 'fewer people want this job at every wage'], mv: ['No shift: a movement along a curve', 'only the wage itself changed'] }, [
+      ['dr', 'The price of the strawberries that pickers harvest rises.', 'Labor demand is MRP = MP × P, so a higher product price raises it.'],
+      ['dr', 'New scanners let each warehouse worker sort twice as many packages.', 'Higher marginal product (MP) raises MRP.'],
+      ['dr', 'Paint sprayers that painters use get much cheaper.', 'The sprayers are complements to painters: cheaper tools mean more painting jobs.'],
+      ['dl', 'Robots that can do a welder’s job get much cheaper.', 'Robots are substitutes for welders, so firms switch to robots.'],
+      ['dl', 'People buy far fewer printed newspapers.', 'Derived demand: less demand for the product means less demand for printing workers.'],
+      ['dl', 'The price of the cookies a bakery sells falls.', 'A lower product price lowers MRP.'],
+      ['sr', 'Many families move to a fast-growing city.', 'More people available to work shifts labor supply right.'],
+      ['sr', 'A community college starts a free program that trains new nurses.', 'More qualified workers shift supply right.'],
+      ['sr', 'A company adds free child care, making the job more attractive.', 'Better nonwage benefits make more people willing to take the job at each wage.'],
+      ['sl', 'A state requires an extra year of school to get a plumbing license.', 'Tougher licensing keeps people out of the job.'],
+      ['sl', 'A similar job at the factory next door starts paying much more.', 'Workers leave for the better-paying job.'],
+      ['sl', 'A job becomes more dangerous.', 'Fewer people are willing to do riskier work at the same wage.'],
+      ['mv', 'The wage for lifeguards rises, so pools hire fewer lifeguards.', 'The wage changed, so firms moved along the labor demand curve.'],
+      ['mv', 'The wage for tutors rises, so more college students sign up to tutor.', 'The wage changed, so workers moved along the labor supply curve.'] ]],
     [6, '6.3', 'What kind of good is this?', { priv: ['Private good', 'rival and excludable: one person’s use leaves less, and you can be kept from using it if you do not pay'], pub: ['Public good', 'nonrival and nonexcludable: everyone can use it at once, and no one can be kept out'], com: ['Common resource', 'rival but nonexcludable: anyone can take it, but what one person takes leaves less for others'], club: ['Club good', 'nonrival but excludable: many can share it, but you can be kept out if you do not pay'] }, [
       ['priv', 'A slice of pizza at a food court', 'If you eat it, no one else can, and you must pay to get it.'],
       ['pub', 'A lighthouse that warns all passing ships', 'Every ship benefits at once, and no ship can be kept from seeing the light.'],
@@ -337,7 +360,7 @@
       set[4].forEach(function (c) {
         var bins = set[3], keys = Object.keys(bins);
         var ch = keys.map(function (k) { return { t: bins[k][0], ok: k === c[0], why: k === c[0] ? 'Right. ' + c[2] + ' (' + bins[k][0] + ' = ' + bins[k][1] + '.)' : 'It isn’t “' + bins[k][0] + '” (that means ' + bins[k][1] + '). Here: ' + c[2] }; });
-        out.push({ u: set[0], t: set[1], q: '🏷️ ' + esc(c[1]) + (/[.?!]$/.test(c[1]) ? '' : '.') + ' <b>' + esc(set[2]) + '</b>', ch: ch, dk: 'nameit' });
+        out.push({ u: set[0], t: set[1], q: '🏷️ ' + esc(c[1]) + (/[.?!]$/.test(c[1]) ? '' : '.') + ' <b>' + esc(set[2]) + '</b>', ch: ch, dk: 'nameit', keep: keys.length > 4 ? 1 : 0 });
       });
     });
     return out;

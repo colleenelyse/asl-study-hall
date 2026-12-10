@@ -32,6 +32,7 @@ MI.graphTips = {
   'monop-comp-sr': ['Looks just like a monopoly graph, but demand is flatter (many close substitutes).', 'Short run: can earn a profit or a loss.'],
   'monop-comp-lr': ['Long run: entry pushes demand LEFT until it just touches ATC (tangent).', 'Zero economic profit, but P > MC and P > min ATC.', 'Excess capacity: Q is less than the output at min ATC.'],
   'price-disc': ['Perfect price discrimination: each buyer pays their highest price, so MR = D.', 'Output rises to where D = MC: no deadweight loss.', 'Consumer surplus becomes zero; all of it goes to the firm.'],
+  'labor-shift': ['Labor demand = MRP = MP × P: it shifts with the product price, productivity, and the prices of other inputs.', 'Labor supply shifts with population, licensing rules, working conditions, and wages in other jobs.', 'A change in the WAGE itself is a movement along the curves, not a shift.'],
   'labor-pc': ['Market graph sets the wage. The firm is a WAGE TAKER: W = MRC = S is flat.', 'The firm’s labor demand = MRP. Hire where MRP = MRC.'],
   monopsony: ['MRC is ABOVE the labor supply curve.', 'Hire where MRP = MRC, then go DOWN to supply to find the wage.', 'Fewer workers and a lower wage than a competitive market.'],
   'min-wage': ['A minimum wage is a price floor in the labor market.', 'Above equilibrium it causes unemployment (more people want jobs than are hired).'],

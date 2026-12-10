@@ -74,8 +74,8 @@
   function mc(el, it, done, opts) {
     opts = opts || {};
     var ch = it.keep ? it.ch.slice() : shuffle(it.ch);
-    el.innerHTML = '<div class="qtxt">' + it.q + ' ' + sayBtn(it.thumbs ? it.q : it.q + '. ' + ch.map(function (c, i) { return 'ABCD'[i] + '. ' + c.t; }).join('. ')) + '</div>' +
-      '<div class="choices' + (it.thumbs ? ' thumbs' : '') + '">' + ch.map(function (c, i) { return '<button class="choice" data-i="' + i + '"><b>' + 'ABCD'[i] + '</b><span>' + c.t + '</span></button>'; }).join('') + '</div><div class="fb"></div>';
+    el.innerHTML = '<div class="qtxt">' + it.q + ' ' + sayBtn(it.thumbs ? it.q : it.q + '. ' + ch.map(function (c, i) { return 'ABCDEF'[i] + '. ' + c.t; }).join('. ')) + '</div>' +
+      '<div class="choices' + (it.thumbs ? ' thumbs' : '') + '">' + ch.map(function (c, i) { return '<button class="choice" data-i="' + i + '"><b>' + 'ABCDEF'[i] + '</b><span>' + c.t + '</span></button>'; }).join('') + '</div><div class="fb"></div>';
     var btns = el.querySelectorAll('.choice');
     btns.forEach(function (b) {
       b.onclick = function () {
@@ -88,7 +88,7 @@
         else {
           b.classList.add('wrong');
           fb = '<div class="msg bad">❌ <b>Not quite.</b> ' + c.why + ' ' + sayBtn(c.why) +
-            '<div class="rightans">✅ <b>' + (it.thumbs ? 'Graph ' + 'ABCD'[ch.indexOf(right)] + ' (green)' : right.t) + '</b>: ' + rw(right.why) + ' ' + sayBtn(rw(right.why)) + '</div></div>';
+            '<div class="rightans">✅ <b>' + (it.thumbs ? 'Graph ' + 'ABCDEF'[ch.indexOf(right)] + ' (green)' : right.t) + '</b>: ' + rw(right.why) + ' ' + sayBtn(rw(right.why)) + '</div></div>';
         }
         if (it.g) fb += '<div class="small" style="margin-top:10px">📊 The graph for this idea:</div><div class="gwrap small-g">' + MI.g(it.g) + '</div>';
         el.querySelector('.fb').innerHTML = fb;

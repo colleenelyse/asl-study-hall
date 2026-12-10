@@ -443,6 +443,17 @@ MI.U = MI.U || {};
     p.line(0, 5, 9.6, 5, C.s, 'W = MRC = S', { lx: -92, ly: -7 }); p.line(0.5, 9.5, 9, 1, C.d, 'D = MRP', { labAt: 1 });
     p.guide(5, 5, 'Hire here', 'W*'); p.dot(5, 5, 'MRP = MRC', '#fff', 6, -8);
   }, 'Perfectly competitive labor market and firm'); };
+  G['labor-shift'] = function () { return one(function (p) {
+    p.axes('Wage', 'Workers', 'Labor demand (MRP) increases');
+    var D2 = function (q) { return 13 - q; };
+    p.line(0.5, 9.5, 9.5, 0.5, C.ax, 'D₁', { labAt: 1, dash: true });
+    p.line(0, 1, 10, 9, C.s, 'S labor');
+    p.fn(D2, 3, 10, C.d, 'D₂');
+    var q2 = 12 / 1.8, w2 = D2(q2);
+    p.guide(5, 5, 'Q₁', 'W₁'); p.guide(q2, w2, 'Q₂', 'W₂', '#fff');
+    p.dot(5, 5); p.dot(q2, w2, '', '#f5c537');
+    p.arrow(7.3, 2.9, 9.2, 3.9, '#fff');
+  }, 'Labor demand increases: wage and employment rise'); };
   G.monopsony = function () { return one(function (p) {
     p.axes('Wage', 'Workers', 'Monopsony (one big employer)');
     var Sl = function (L) { return 1 + 0.8 * L; }, MRC = function (L) { return 1 + 1.6 * L; }, MRP = function (L) { return 9 - 0.8 * L; };
@@ -494,8 +505,8 @@ MI.U = MI.U || {};
     elasticity: 'Elastic vs inelastic demand', 'elasticity-extremes': 'Perfectly elastic and inelastic', 'tp-mp': 'Total, marginal, and average product', costs: 'Short-run cost curves',
     'pc-profit': 'Perfect competition: profit', 'pc-loss': 'Perfect competition: loss', 'pc-shutdown': 'Perfect competition: shut down', 'pc-supply': "Firm's supply curve", 'pc-lr': 'Perfect competition: long run', lratc: 'Long-run average total cost (economies of scale)', pes: 'Elasticity of supply: short run vs long run',
     monopoly: 'Monopoly', 'natural-monopoly': 'Natural monopoly and regulation', 'monop-comp-sr': 'Monopolistic competition: short run', 'monop-comp-lr': 'Monopolistic competition: long run', 'price-disc': 'Perfect price discrimination',
-    'labor-pc': 'Competitive labor market', monopsony: 'Monopsony', 'min-wage': 'Minimum wage', 'ext-neg': 'Negative externality', 'ext-pos': 'Positive externality', lorenz: 'Lorenz curve'
+    'labor-pc': 'Competitive labor market', 'labor-shift': 'Labor demand and supply shifts', monopsony: 'Monopsony', 'min-wage': 'Minimum wage', 'ext-neg': 'Negative externality', 'ext-pos': 'Positive externality', lorenz: 'Lorenz curve'
   };
   MI.graphUnit = { ppc: 1, 'ppc-line': 1, 'ppc-out': 1, 'ppc-onegood': 1, sd: 2, 'sd-d-up': 2, 'sd-d-down': 2, 'sd-s-up': 2, 'sd-s-down': 2, 'sd-surplus-areas': 2, 'sd-ceiling': 2, 'sd-floor': 2, 'sd-tax': 2, 'sd-world': 2, 'sd-tariff': 2, 'sd-export': 2, elasticity: 2, 'elasticity-extremes': 2, pes: 2,
-    'tp-mp': 3, costs: 3, 'pc-profit': 3, 'pc-loss': 3, 'pc-shutdown': 3, 'pc-supply': 3, 'pc-lr': 3, lratc: 3, monopoly: 4, 'natural-monopoly': 4, 'monop-comp-sr': 4, 'monop-comp-lr': 4, 'price-disc': 4, 'labor-pc': 5, monopsony: 5, 'min-wage': 5, 'ext-neg': 6, 'ext-pos': 6, lorenz: 6 };
+    'labor-shift': 5, 'tp-mp': 3, costs: 3, 'pc-profit': 3, 'pc-loss': 3, 'pc-shutdown': 3, 'pc-supply': 3, 'pc-lr': 3, lratc: 3, monopoly: 4, 'natural-monopoly': 4, 'monop-comp-sr': 4, 'monop-comp-lr': 4, 'price-disc': 4, 'labor-pc': 5, monopsony: 5, 'min-wage': 5, 'ext-neg': 6, 'ext-pos': 6, lorenz: 6 };
 })();
