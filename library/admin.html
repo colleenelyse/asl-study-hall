@@ -221,8 +221,8 @@ function openEd(book){
     '<label class="f">How it feels</label><div class="chips" data-feel>'+BF_FEELS.map(function(f){return '<button type="button" data-k="'+f.id+'" class="'+(b.feel===f.id?'on':'')+'">'+f.em+' '+esc(f.label)+'</button>';}).join('')+'</div>'+
     '<label class="f">Summary for students (2 or 3 short sentences, no spoilers)</label><textarea id="e_sum">'+esc(b.sum)+'</textarea>'+
     '<div id="esBox"'+(b.es?'':' hidden')+'><label class="f">Spanish summary (shown first for Spanish books)</label><textarea id="e_sumEs">'+esc(b.sumEs)+'</textarea></div>'+
-    '<label class="f">📖 Back of the book (what a student reads when they tap "Back of the book" on the kiosk; a short paragraph or two, no spoilers, in your own words)</label><textarea id="e_back" style="min-height:110px">'+esc(b.back||'')+'</textarea>'+
-    '<label class="f">📖 Back of the book in Spanish (optional)</label><textarea id="e_backEs" style="min-height:90px">'+esc(b.backEs||'')+'</textarea>'+
+    '<label class="f">📖 What’s it about? (the summary a student reads when they tap “What’s it about?” on the kiosk; a short paragraph or two, no spoilers, in your own words)</label><textarea id="e_back" style="min-height:110px">'+esc(b.back||'')+'</textarea>'+
+    '<label class="f">📖 What’s it about? in Spanish (optional)</label><textarea id="e_backEs" style="min-height:90px">'+esc(b.backEs||'')+'</textarea>'+
     '<label class="f">Heads-up (optional, e.g. "Violence and strong language.")</label><input type="text" id="e_cn" value="'+esc(b.cn)+'">'+
     '<label class="f">Cover</label><div class="coverPick"><div id="e_thumb">'+thumb(b)+'</div><div style="flex:1"><button class="b" id="findCover" type="button">Find a cover</button> <button class="b" id="noCover" type="button">No picture</button>'+
     '<input type="text" id="e_img" value="'+esc(b.img)+'" placeholder="or paste a picture link (https://…)" style="margin-top:8px"><div class="found" id="found"></div></div></div>'+

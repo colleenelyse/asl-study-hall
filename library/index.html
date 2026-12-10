@@ -146,7 +146,7 @@ body.big .tile,body.big .card,body.big .btn{border-width:3px}
 body.big .sum{font-size:19px;line-height:1.55}
 .pnote{background:#fff7df;border-left:5px solid var(--gold);border-radius:8px;padding:8px 12px;margin:8px 0;font-size:17px}
 .whyline{margin:8px 0 2px;font-size:17px;color:var(--accent)}
-/* 📖 Back of the book */
+/* 📖 What’s it about? (summary panel) */
 #backBox{position:fixed;inset:0;background:rgba(30,24,20,.55);z-index:20;display:flex;align-items:center;justify-content:center;padding:24px}
 #backBox[hidden]{display:none}
 .bk{background:var(--paper);border-radius:22px;max-width:1000px;width:100%;max-height:calc(100vh - 48px);overflow:auto;padding:28px 30px 22px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.35)}
@@ -527,7 +527,7 @@ function drawResults(){
         '<div class="chips">'+(isNew(b)?'<span class="loved">'+T('🆕 New on the shelf')+'</span>':'')+(curAssign()?'<span class="loved">'+T('✅ Counts for ')+''+esc(curAssign().name)+'</span>':'')+(DATA.loved[b.id]?'<span class="loved">'+T('💚 Students loved this')+'</span>':'')+(b.buzz&&why.join().indexOf('🔥')<0?'<span>'+T('🔥 Everyone\'s talking about it')+'</span>':'')+why.slice(0,4).map(function(w){return '<span>'+esc(T(w))+'</span>';}).join('')+
         (b.gb?'<span class="len">'+T('📖 Free sample')+'</span>':'')+(b.p?'<span class="len">'+T('about ')+''+b.p+''+T(' pages')+'</span>':'')+(b.s?'<span class="len">'+T('Book 1 of a series')+'</span>':'')+(b.es?'<span class="len">En español</span>':'')+'</div>'+
         whyLine(why)+sums+note+(b.cn?'<div class="heads">'+T('⚠️ Heads-up: ')+esc(LANG==='es'&&b.cnEs?b.cnEs:b.cn)+'</div>':'')+whereLine(r)+
-        '<div class="acts"><button class="btn go" data-pick="'+k+'">'+T('I want this one')+'</button><button class="btn" data-back="'+k+'">'+T('📖 Back of the book')+'</button></div></div></div>';
+        '<div class="acts"><button class="btn go" data-pick="'+k+'">'+T('I want this one')+'</button><button class="btn" data-back="'+k+'">'+T('📖 What’s it about?')+'</button></div></div></div>';
     }).join('')+'</div>';
 }
 function secKey(call){
@@ -613,7 +613,7 @@ function sayCard(k){
   speechSynthesis.speak(u);
 }
 
-// ===================== 📖 Back of the book =====================
+// ===================== 📖 What’s it about? (summary panel) =====================
 // Like picking a book up and turning it over: a big cover and the back-cover summary (b.back / b.backEs, written for the
 // Book Finder, never the publisher's copy). Books with a Google Books sample (b.gb) can show the first pages right here.
 var BACK=null, GB_VIEW=null;
@@ -627,10 +627,10 @@ function closeBack(){ var el=document.getElementById('backBox'); if(el) el.hidde
 function drawBack(){
   var b=BACK.b, x=backText(b), el=document.getElementById('bkIn');
   var acts='<div class="bkacts"><button class="btn go" data-bkpick="1">'+T('I want this one')+'</button>'+
-    (b.gb?(BACK.pages?'<button class="btn" data-bkpages="0">'+T('📖 Back of the book')+'</button>':'<button class="btn" data-bkpages="1">'+T('📄 Read the first pages')+'</button>'):'')+
+    (b.gb?(BACK.pages?'<button class="btn" data-bkpages="0">'+T('📖 What’s it about?')+'</button>':'<button class="btn" data-bkpages="1">'+T('📄 Peek inside')+'</button>'):'')+
     '<button class="btn" data-bkclose="1">'+T('Close')+'</button></div>';
   if(BACK.pages){
-    el.innerHTML='<div class="bkpages"><div class="bkhead"><b>'+esc(b.t)+'</b> <span>'+T('A free sample from Google Books')+'</span></div><div id="gbv"><p class="hint">'+T('Opening the first pages…')+'</p></div>'+
+    el.innerHTML='<div class="bkpages"><div class="bkhead"><b>'+esc(b.t)+'</b> <span>'+T('A free sample from Google Books')+'</span></div><div id="gbv"><p class="hint">'+T('Flipping it open…')+'</p></div>'+
       '<div class="bkturn"><button class="btn" data-gb="prev">'+T('‹ Page')+'</button><button class="btn" data-gb="out">−</button><button class="btn" data-gb="in">+</button><button class="btn" data-gb="next">'+T('Page ›')+'</button></div></div>'+acts;
     loadSample(b); return;
   }
