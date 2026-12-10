@@ -257,10 +257,16 @@ mark.hl{background:rgba(245,197,55,.3);color:#fff;border-bottom:3px solid var(--
 .rpmeta{text-align:center;margin-bottom:10px}.rpstats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}.rpstats div{border:1px solid #ccc;border-radius:8px;padding:6px;text-align:center;font-size:12px;color:#555}.rpstats b{display:block;font-size:18px;color:#222}
 .rptab{width:100%;border-collapse:collapse;font-size:13px}.rptab td,.rptab th{border-bottom:1px solid #ddd;padding:4px 6px;text-align:left}.rptab td:last-child,.rptab th:last-child{text-align:right;width:110px}.rpsk th{background:#f1eefb;padding-top:8px;text-align:left!important}.rpn{color:#999}.rpfoot{font-size:11px;color:#666;margin-top:8px}
 @media print{.rptab{font-size:10.5px}.rptab td,.rptab th{padding:2px 6px}.rpstats b{font-size:14px}}
+header{display:flex;justify-content:center;align-items:center;gap:10px}header>a:first-child{flex:0 1 1040px;margin:0}
+.setbtn{flex:none;margin:0;gap:4px;align-self:center;text-decoration:none;color:var(--ink);font-size:15px;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--card2)}@media(max-width:600px){.setbtn span{display:none}}
+body.easy,body.easy button,body.easy input{font-family:Verdana,Tahoma,"Trebuchet MS",sans-serif!important;letter-spacing:.03em;word-spacing:.14em}body.easy{line-height:1.7}body.easy .lead,body.easy p,body.easy li{line-height:1.75}
+.chipbtn{cursor:pointer;font:inherit}
+.setpage h3.ch{margin:20px 0 8px}
+@media(max-width:520px){.trow{flex-wrap:wrap}.trow>div{min-width:0;flex:1 1 200px}}
 </style>
 </head>
 <body>
-<header><a href="#"><img src="img/grammar.svg" alt=""><div><h1>Grammar Practice</h1><div class="sub">English 3 · Skills 5–8</div></div></a></header>
+<header><a href="#"><img src="img/grammar.svg" alt=""><div><h1>Grammar Practice</h1><div class="sub">English 3 · Skills 5–8</div></div></a><a class="setbtn" href="#settings" aria-label="Settings">⚙️<span> Settings</span></a></header>
 <main id="app"></main>
 <footer>Practice only: your answers and scores stay on this device.</footer>
 <script src="data.js"></script>

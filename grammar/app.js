@@ -32,7 +32,7 @@
     if (!window.speechSynthesis) { alert('Read aloud isn’t available in this browser.'); return; }
     if (speechSynthesis.speaking && speakingBtn === btn) { speechSynthesis.cancel(); mark(null); return; }
     speechSynthesis.cancel();
-    var u = new SpeechSynthesisUtterance(text); if (voice) u.voice = voice; u.rate = 0.95;
+    var u = new SpeechSynthesisUtterance(text); if (voice) u.voice = voice; u.rate = +((store.opts || {}).rate || 0.95);
     u.onend = u.onerror = function () { if (speakingBtn === btn) mark(null); };
     mark(btn); speechSynthesis.speak(u);
   }
@@ -405,7 +405,9 @@
   function tapArrow(line, from, to, label) {
     if (!from || !to) return;
     var box = line.getBoundingClientRect(), a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
-    var x1 = a.left + a.width / 2 - box.left, y1 = a.top - box.top, x2 = b.left + b.width / 2 - box.left, y2 = b.top - box.top;
+    var z = box.width / (line.offsetWidth || box.width) || 1;      /* page zoom (Settings → Text size) */
+    box = { left: box.left, top: box.top, width: box.width / z, height: box.height / z };
+    var x1 = (a.left + a.width / 2 - box.left) / z, y1 = (a.top - box.top) / z, x2 = (b.left + b.width / 2 - box.left) / z, y2 = (b.top - box.top) / z;
     var top = Math.min(y1, y2) - 30, mid = (x1 + x2) / 2;
     var NS = 'http:' + '/' + '/www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('class', 'tarrow'); svg.setAttribute('width', box.width); svg.setAttribute('height', box.height);
@@ -1244,6 +1246,40 @@
     return '<a class="nextup-card" href="' + n[0] + '">' + ico(n[1], 'toolimg') + '<span><span class="small">▶ Do this next</span><b>' + esc(n[2]) + '</b><span class="small">' + esc(n[3]) + '</span></span><span class="go">Go →</span></a>';
   }
 
+  /* ---------- reading supports + keyboard shortcuts (2026-12-09) ---------- */
+  var SIZES = [['1', 'Normal'], ['1.15', 'Large'], ['1.3', 'Extra large']], RATES = [['0.75', 'Slow'], ['0.95', 'Normal'], ['1.15', 'Fast']];
+  function applySettings() {
+    var o = store.opts || {};
+    document.documentElement.style.zoom = o.size || '';
+    document.body.classList.toggle('easy', !!o.easy);
+  }
+  function settingsPage() {
+    var o = store.opts || (store.opts = {});
+    function group(key, list, def) { return '<div class="chips">' + list.map(function (x) { return '<button class="chipbtn' + ((o[key] || def) === x[0] ? ' on' : '') + '" data-k="' + key + '" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>'; }
+    page(['#', 'All skills'], '<div class="card setpage"><h2>⚙️ Settings</h2><p class="lead">Make the site easier to read. Your choices are saved on this device.</p>' +
+      '<h3 class="ch">🔠 Text size</h3>' + group('size', SIZES, '1') +
+      '<h3 class="ch">🔊 Read-aloud speed</h3>' + group('rate', RATES, '0.95') + '<p>' + sayBtn('This is how fast I will read to you.', 'Try it') + '</p>' +
+      '<h3 class="ch">📖 Easier-to-read letters</h3>' + group('easy', [['', 'Off'], ['1', 'On: rounder letters, more space between words and lines']], '') +
+      '<h3 class="ch">⌨️ Keyboard shortcuts</h3><p class="small">On a question: press <b>A</b>, <b>B</b>, <b>C</b>, or <b>D</b> (or 1–4) to pick an answer, and <b>Enter</b> to go to the next question. Press <b>R</b> to read the question aloud.</p></div>');
+    document.querySelectorAll('#app .chipbtn[data-k]').forEach(function (b) {
+      b.onclick = function () { var k = b.getAttribute('data-k'), v = b.getAttribute('data-v'); if (v) o[k] = v; else delete o[k]; save(); applySettings(); settingsPage(); };
+    });
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var t = e.target, tag = t && t.tagName; if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    var qin = document.getElementById('qin'), key = e.key.toLowerCase();
+    if (key === 'enter' && tag !== 'BUTTON' && tag !== 'A') {
+      var go = document.getElementById('nx') || ['pchk', 'ochk', 'chk'].map(function (id) { return document.getElementById(id); }).filter(function (b) { return b && !b.disabled; })[0];
+      if (go) { e.preventDefault(); go.click(); }
+      return;
+    }
+    if (!qin || document.getElementById('nx')) return;
+    var idx = 'abcd'.indexOf(key); if (idx < 0) idx = '1234'.indexOf(key);
+    if (idx >= 0) { var cs = qin.querySelectorAll('.choice'); if (cs[idx] && !cs[idx].disabled) { e.preventDefault(); cs[idx].click(); } return; }
+    if (key === 'r') { var sb = document.querySelector('#qbox .say'); if (sb) { e.preventDefault(); sb.click(); } }
+  });
+
   /* ---------- check your own writing (Colleen's editing icons, 2026-12-09) ---------- */
   var EDIT = [
     ['reread', 'ed-reread', 'Reread', 'Read your whole piece slowly, out loud or in a whisper. Does every sentence make sense?', ['If you run out of breath, the sentence may be a run-on (comma splice or fused sentence).', 'If a sentence sounds unfinished (“Because I was late.”), it’s a fragment: hook it to a complete sentence.']],
@@ -1392,6 +1428,7 @@
     if (h[0] === 'mixups') return mixPage();
     if (h[0] === 'more') return morePage();
     if (h[0] === 'progress') return progressPage();
+    if (h[0] === 'settings') return settingsPage();
     if (h[0] === 'report') return reportPage();
     if (h[0] === 'sheet') return sheetPage();
     if (h[0] === 'cards') return cardsPage(h[1] && skill(h[1]) ? h[1] : null);
@@ -1430,5 +1467,6 @@
     home();
   }
   window.addEventListener('hashchange', route);
+  applySettings();
   route();
 })();
