@@ -50,7 +50,7 @@
         [function (s, L) { var w = L.indexOf('wheel:-1'), k = L.indexOf('look:L'); return k >= 0 && (w < 0 || k < w); }, 'Turned your head to check behind and to the left', 'Before you move left, turn your head and check behind you and to the left.'],
         [function (s, L) { var w = L.indexOf('wheel:-1'), g = L.indexOf('sig:L'); return g >= 0 && (w < 0 || g < w); }, 'Left signal on before steering', 'If it is clear, use your left-turn signal and move over carefully.'],
         [function (s, L) { return L.indexOf('wheel:-1') >= 0 && s.wheel > -2; }, 'Steered gently left', 'Move over carefully.']] },
-    { id: 'school', scene: 'school-zone', text: 'A school zone on a school day. Children are present. You are going 35 mph.', start: { speed: 35 },
+    { id: 'school', scene: 'school-zone', text: 'A school zone on a school day at 8 a.m. The school speed limit sign is posted and children are present. You are going 35 mph.', start: { speed: 35 },
       hint: ['brake'], ref: ['special-stops', 3],
       checks: [
         [function (s) { return s.speed <= 20; }, 'Slowed to 20 mph or less', 'In a school zone on school days when children are present: slow down to 20 mph.'],
@@ -187,9 +187,9 @@
           wp.style.opacity = 1;
           if (pause > 0) pause--; else if (++tick % fast === 0) { frame += dir; if (frame >= 5) dir = -1; if (frame <= 0) { dir = 1; if (st.wipers === 'intermittent') pause = 12; } wp.src = V + 'wipers-wiper-0' + frame + '.png'; }
         }
-        blink = !blink; inds();
+        if (++bt % 4 === 0) { blink = !blink; inds(); }      // about 1.4 flashes a second (seizure-safe, like real blinkers; audit 2026-12-10)
       }, 90));
-      var tick = 0, blink = false;
+      var tick = 0, bt = 0, blink = false;
       function log(x) { L.push(x); }
       // tap spots, in the 1200 x 960 drawing: [x, y, w, h]
       function spot(x, y, w, h, act, key, label, extra) { return '<button class="spot" style="left:' + (x / 12) + '%;top:' + (y / 9.6) + '%;width:' + (w / 12) + '%;height:' + (h / 9.6) + '%"' + (act ? ' data-a="' + act + '"' : '') + ' data-k="' + key + '"' + (extra || '') + ' aria-label="' + esc(label.replace(/<[^>]+>/g, '')) + '"><span>' + label + '</span></button>'; }

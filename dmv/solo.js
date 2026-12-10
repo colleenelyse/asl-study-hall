@@ -72,6 +72,10 @@
     st.textContent = '.sl .lane{position:relative;height:58px;border-bottom:2px dashed #ffffff40;background:#3a3d46}.sl .lane:first-child{border-radius:12px 12px 0 0}.sl .lane:last-child{border-radius:0 0 12px 12px;border-bottom:0}' +
       '.sl .lane .cr{position:absolute;top:6px;width:84px;transition:left .9s cubic-bezier(.3,.9,.4,1)}.sl .lane .nm{position:absolute;left:6px;top:2px;font-size:11px;opacity:.75;z-index:2}.sl .fin{position:absolute;right:0;top:0;bottom:0;width:12px;background:repeating-linear-gradient(0deg,#fff 0 6px,#111 6px 12px);opacity:.85}' +
       '.sl .me .nm{opacity:1;font-weight:800;color:var(--yellow)}.sl .boost{animation:slboost .6s}@keyframes slboost{50%{filter:drop-shadow(0 0 10px #ffb347)}}.sl .stall{animation:slstall .5s}@keyframes slstall{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}' +
+      '.rw{border-radius:14px;overflow:hidden;background:#1d2230;border:2px solid #0006}.rw .st{height:34px;background:radial-gradient(circle at 6px 9px,#ffd166 3px,transparent 4px) 0 0/16px 15px,radial-gradient(circle at 12px 9px,#ef476f 3px,transparent 4px) 4px 8px/18px 15px,radial-gradient(circle at 4px 9px,#06d6a0 3px,transparent 4px) 9px 3px/14px 15px,linear-gradient(#5b6274,#454b5b)}' +
+      '.rw .bn{display:flex;align-items:center;gap:10px;padding:4px 10px;background:repeating-linear-gradient(90deg,#d62828 0 14px,#fff 14px 28px) bottom/100% 5px no-repeat,#14213d;color:#fff;font-weight:900;letter-spacing:.14em;font-size:13px}.rw .bn b{flex:1;text-align:center}' +
+      '.rw .lt{display:flex;flex-direction:column;gap:2px;background:#111;padding:3px;border-radius:6px}.rw .lt i{width:9px;height:9px;border-radius:50%;background:#333}.rw .lt i.g{background:#38e07b;box-shadow:0 0 6px #38e07b}' +
+      '.rw .sl{margin:0!important;border-top:5px solid #9aa1b1;border-bottom:5px solid #9aa1b1}.rw .sl .lane:first-child,.rw .sl .lane:last-child{border-radius:0}' +
       '.sl .nitro{font:inherit;font-weight:800;border-radius:12px;padding:8px 14px;border:3px solid var(--line);background:var(--card2);color:var(--ink);cursor:pointer}.sl .nitro.on{border-color:#ff8a1f;background:#ff8a1f33}' +
       '.cones{display:flex;gap:18px;justify-content:center;margin:14px 0}.cones button{background:none;border:0;cursor:pointer;width:110px;padding:0;transition:transform .2s}.cones button:hover{transform:translateY(-6px)}.cones button:disabled{cursor:default;transform:none}' +
       '.cones .pr{font-size:30px;font-weight:900;text-align:center;min-height:40px}.cones .up svg{transform:translateY(-40px) rotate(-12deg);transition:transform .5s}' +
@@ -107,7 +111,8 @@
     function setup() { bots = shuffle(CARS.filter(function (c) { return c[2] === 'c' && c[0] !== favCar(); })).slice(0, 3).map(function (c, i) { return { id: c[0], name: c[1], pos: 0, sp: 6.2 + lv * 0.9 + i * 0.5 }; });
     me = { id: favCar(), name: 'You', pos: 0 }; }
     function track() {
-      return '<div class="sl" style="margin:10px 0">' + [me].concat(bots).map(function (c) { return '<div class="lane' + (c === me ? ' me' : '') + '"><span class="nm">' + esc(c === me ? '⭐ You' : c.name) + '</span><div class="fin"></div><div class="cr" data-c="' + esc(c.name) + '" style="left:calc(' + Math.min(100, c.pos) + '% * 0.86)">' + carSvg(c.id) + '</div></div>'; }).join('') + '</div>';
+      return '<div class="rw" style="margin:10px 0"><div class="st" aria-hidden="true"></div><div class="bn"><span class="lt" aria-hidden="true"><i></i><i></i><i class="g"></i></span><b>🏁 PERMIT RACEWAY 🏁</b><span class="lt" aria-hidden="true"><i></i><i></i><i class="g"></i></span></div>' +
+        '<div class="sl" style="margin:10px 0">' + [me].concat(bots).map(function (c) { return '<div class="lane' + (c === me ? ' me' : '') + '"><span class="nm">' + esc(c === me ? '⭐ You' : c.name) + '</span><div class="fin"></div><div class="cr" data-c="' + esc(c.name) + '" style="left:calc(' + Math.min(100, c.pos) + '% * 0.86)">' + carSvg(c.id) + '</div></div>'; }).join('') + '</div></div>';
     }
     function move() { [me].concat(bots).forEach(function (c) { var el = main.querySelector('[data-c="' + c.name + '"]'); if (el) el.style.left = 'calc(' + Math.min(100, c.pos) + '% * 0.86)'; }); }
     function draw() {
@@ -154,7 +159,7 @@
     function board() { return '<div class="board">' + pl.slice().sort(function (a, b) { return b.s - a.s; }).map(function (p) { return '<div' + (p.me ? ' class="me"' : '') + '><span style="width:64px">' + carSvg(p.id) + '</span><span>' + esc(p.me ? '⭐ You' : p.name) + '</span><b>' + p.s + '</b></div>'; }).join('') + '</div>'; }
     function draw() {
       if (i >= N) return finish();
-      main.innerHTML = '<div class="card"><div class="row"><h2 class="grow" style="margin:0">🎁 Mystery Cones</h2><span class="small">Question ' + (i + 1) + ' of ' + N + '</span></div><div style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px;align-items:start"><div class="card screen" id="mcq"></div><div>' + board() + '<div id="mcfeed" class="small" style="margin-top:8px"></div></div></div></div>';
+      main.innerHTML = '<div class="card"><div class="row"><h2 class="grow" style="margin:0">🎁 Mystery Cones</h2><span class="small">Question ' + (i + 1) + ' of ' + N + '</span></div><div style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px;align-items:start"><div class="card screen" id="mcq"></div><div>' + board() + '<div class="small" style="margin-top:6px">🎯 Accuracy: <b>' + right + ' of ' + i + '</b> right (separate from points)</div><div id="mcfeed" class="small" style="margin-top:8px"></div></div></div></div>';
       ask(main.querySelector('#mcq'), qs[i], i + 1, N, function (ok) {
         var box = main.querySelector('#mcq'), feed = [];
         pl.forEach(function (p) { if (p.me || Math.random() > 0.68) return; var pr = weighted(PRIZES); feed.push('🚗 ' + esc(p.name) + ': ' + esc(apply(p, pr))); });
@@ -174,7 +179,7 @@
     function finish() {
       var all = pl.slice().sort(function (a, b) { return b.s - a.s; }), place = all.indexOf(me) + 1, win = place === 1;
       if (win) K().did('cones:win');
-      main.innerHTML = '<div class="card"><h2>' + (win ? '🏆 You won!' : ['', '', '🥈 2nd place', '🥉 3rd place', '4th place'][place]) + '</h2>' + board() + '<p>' + right + ' of ' + N + ' right.' + (win ? '' : ' More right answers = more cones!') + '</p>' +
+      main.innerHTML = '<div class="card"><h2>' + (win ? '🏆 You won!' : ['', '', '🥈 2nd place', '🥉 3rd place', '4th place'][place]) + '</h2>' + board() + '<p>🎯 Accuracy: <b>' + right + ' of ' + N + ' right (' + Math.round(right / N * 100) + '%)</b>. Points depend on the cones and luck; accuracy shows what you know.' + (win ? '' : ' More right answers = more cones!') + '</p>' +
         '<div class="row"><a class="btn main" href="#/cones?' + Date.now() + '">🎁 Play again</a><a class="btn" href="#/">🏠 Course</a></div></div>';
     }
     main.innerHTML = '<div class="card"><h2>🎁 Mystery Cones</h2><p>10 questions against 3 computer drivers. Every <b>right answer</b> lets you lift one of 3 traffic cones. Under it could be:</p><ul><li><b>+10, +25 or +50</b> points</li><li><b>×2</b>: double your points</li><li><b>Lose half</b> 😬</li><li><b>Swap with the leader</b>: trade scores with whoever is ahead</li></ul><p class="small mute">The computer drivers lift cones too. Most points after 10 questions wins.</p>' + carPicker() + '<div class="row" style="margin-top:10px"><button class="btn main" id="mcgo">🎁 Start</button><a class="btn" href="#/">🏠 Course</a></div></div>';

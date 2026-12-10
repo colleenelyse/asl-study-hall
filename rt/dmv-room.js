@@ -11,7 +11,7 @@
    Messages: host -> {a:'pub', s} (the board every student sees) | {a:'ping'}
              student -> {a:'ans', r, v} (an answer for round r; the newest one counts) | {a:'hi'}
              room -> host {t:'roster', ids, on, ans} | {t:'join', id} | {t:'left', id} | {t:'ans', id, r, v}
-             room -> student {t:'me', id} | {t:'s', s} | {t:'got', r} | {t:'over'} */
+             room -> student {t:'me', id} | {t:'s', s} (s.res.ok holds only that student's own result) | {t:'got', r} | {t:'over'} */
 const json = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 const same = (a, b) => { if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
 const MAX_P = 80, LIFE = 8 * 3600e3;
@@ -23,6 +23,9 @@ export class DmvRoom {
   socks(tag) { return this.ctx.getWebSockets(tag); }
   send(ws, o) { try { ws.send(JSON.stringify(o)); } catch (e) {} }
   toHost(o) { this.socks('host').forEach(ws => this.send(ws, o)); }
+  // each student device gets only its OWN right/wrong (audit 2026-12-10): res.ok is narrowed to { [id]: value }
+  view(id) { const p = this.s && this.s.pub; if (!p || !p.res || !p.res.ok || typeof p.res.ok !== 'object') return p;
+    const ok = {}; if (id && p.res.ok[id] !== undefined) ok[id] = p.res.ok[id]; return Object.assign({}, p, { res: Object.assign({}, p.res, { ok }) }); }
   online() { const on = {}; this.socks('p').forEach(ws => { const a = ws.deserializeAttachment(); if (a && a.id) on[a.id] = 1; }); return on; }
 
   async fetch(req) {
@@ -63,7 +66,7 @@ export class DmvRoom {
     if (!id) { if (this.s.n >= MAX_P) return new Response('full', { status: 409 }); id = 'p' + (++this.s.n); this.s.ids[tok] = id; await this.save(); }
     this.ctx.acceptWebSocket(server, ['p', id]); server.serializeAttachment({ id });
     this.send(server, { t: 'me', id });
-    if (this.s.pub) this.send(server, { t: 's', s: this.s.pub });
+    if (this.s.pub) this.send(server, { t: 's', s: this.view(id) });
     if (this.s.ans[id] !== undefined) this.send(server, { t: 'got', r: this.s.r, v: this.s.ans[id] });
     this.toHost({ t: 'join', id });
     return new Response(null, { status: 101, webSocket: client });
@@ -79,7 +82,7 @@ export class DmvRoom {
         const r = m.s.r == null ? null : String(m.s.r);
         if (r !== this.s.r) { this.s.r = r; this.s.ans = {}; }      // a new round: last round's answers are dropped
         this.s.pub = m.s; await this.save();
-        const msg = JSON.stringify({ t: 's', s: m.s }); this.socks('p').forEach(x => { try { x.send(msg); } catch (e) {} });
+        this.socks('p').forEach(x => { const xa = x.deserializeAttachment() || {}; this.send(x, { t: 's', s: this.view(xa.id) }); });
       }
       if (m.a === 'ping') this.send(ws, { t: 'pong' });
       return;
@@ -92,7 +95,7 @@ export class DmvRoom {
       this.send(ws, { t: 'got', r: this.s.r, v: m.v });
       return;
     }
-    if (m.a === 'hi' && this.s.pub) this.send(ws, { t: 's', s: this.s.pub });
+    if (m.a === 'hi' && this.s.pub) this.send(ws, { t: 's', s: this.view(a.id) });
   }
   async webSocketClose(ws) { const a = ws.deserializeAttachment() || {}; try { ws.close(); } catch (e) {}
     if (a.id && !this.socks(a.id).some(x => x !== ws && x.readyState === 1)) this.toHost({ t: 'left', id: a.id }); }

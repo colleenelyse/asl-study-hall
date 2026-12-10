@@ -214,7 +214,7 @@
   var CTL_PIC = { l: { off: 'headlight-control-off', low: 'headlight-control-low', high: 'headlight-control-high' }, w: { off: 'wiper-control-off', on: 'wiper-control-low' } };
   function wxPic(w) { var x = WX[w]; return '<div class="cgpic"><img src="' + V + x[0] + '" alt="">' + (x[1] ? '<img class="ov" src="' + V + x[1] + '" alt="">' : '') + '</div>'; }
   GAMES.weather = { title: 'Weather Window', icon: '🌧️', rounds: 4, secs: 40,
-    blurb: 'Rain, fog, snow, night. Set your car up the way the law says.',
+    blurb: 'Rain, fog, snow, night. Set your car up the safe and legal way.',
     how: ['The board shows the view out the windshield. Everyone sets their own car: headlights, wipers, speed, and space.', 'Your team scores by how many settings its members got right.', 'Then the forecast changes. Fix your settings fast!'],
     deck: function (n) { var a = []; for (var i = 0; i < n; i++) { var w = pick(Object.keys(WX).filter(function (k) { return k !== 'oncoming'; })); a.push({ w: w, st: 'A' }, { w: null, st: 'B', from: w }); } return a; },
     between: function (it, el, go) {      // stage B: spin the forecast
@@ -326,7 +326,7 @@
   GAMES.ticket = { title: 'Ticket or No Ticket?', icon: '🎫', rounds: 10, secs: 30, start: 100,
     blurb: 'A driver does something. Legal, or a ticket? Bet your team’s points.',
     how: ['The board shows what a driver does. Everyone votes ✅ Legal or 🎫 Ticket, and picks a bet: 10, 25 or 50 points.', 'Your team’s answer is what most of the team picked, and its bet is the bet most of the team picked.', 'Right: win the bet. Wrong: lose it. Every team starts with 100 points. Some legal ones are surprises!'],
-    deck: function (n) { var M = (window.DRILLS3 && window.DRILLS3.moments) || [], a = M.map(function (x, k) { return { m: k, bad: Math.random() < 0.5 }; }).concat(TEXTRA.map(function (x, k) { return { x: k }; }));
+    deck: function (n) { var M = (window.DRILLS3 && window.DRILLS3.moments) || [], a = M.map(function (x, k) { return { m: k, bad: Math.random() < 0.5 }; }).filter(function (it) { return !/not a ticket/.test(M[it.m][3]); })      /* safety tips are not tickets (audit 2026-12-10) */.concat(TEXTRA.map(function (x, k) { return { x: k }; }));
       var d = shuffle(a).slice(0, n), legal = d.filter(function (it) { return tItem(it).legal; }).length;      // keep it close to half and half
       if (legal < n / 3 || legal > n * 2 / 3) return GAMES.ticket.deck(n); return d; },
     ask: function (it) { var t = tItem(it); return { pic: t.pic, text: t.text }; },
@@ -381,22 +381,29 @@
   function roundName(G, i) { return G.gid === 'weather' ? 'Weather ' + (Math.floor(i / 2) + 1) + (G.deck[i].st === 'B' ? ' (changed)' : '') : 'Round ' + (i + 1); }
   function pc(a, b) { return b ? Math.round(100 * a / b) : null; }
   function topWrong(r) { var b = null, bn = 0; Object.keys(r.wrong || {}).forEach(function (k) { if (r.wrong[k] > bn) { bn = r.wrong[k]; b = k; } }); return b ? { a: b, p: pc(bn, r.n) } : null; }
+  function median(a) { a = a.slice().sort(function (x, y) { return x - y; }); var k = a.length >> 1; return !a.length ? null : a.length % 2 ? a[k] : (a[k - 1] + a[k]) / 2; }
+  function spread(r) {      // how the class answered: every choice picked, most first (audit 2026-12-10)
+    var P = r.pick || {}, ks = Object.keys(P).sort(function (a, b) { return P[b] - P[a]; }); if (!ks.length) return '';
+    return '<div class="small" style="margin-top:4px">How the class answered: ' + ks.map(function (k) { return esc(k) + ' <b>' + P[k] + '</b>' + ((r.good || {})[k] ? ' <span style="color:var(--green)">(right)</span>' : ''); }).join(' · ') + (r.on > r.n ? ' · ⏰ no answer <b>' + (r.on - r.n) + '</b>' : '') + '</div>'; }
   function statsHtml(G) {
     var ALL = (G.stats || []).slice().sort(function (a, b) { return a.i - b.i; }), S = ALL.filter(function (r) { return r.n; });
     if (!S.length) return '<div class="cgq">📊 Class results</div><p class="cgbig">No answers came in during this game.</p>';
     var N = 0, SUM = 0, MS = 0, MN = 0, part = [], team = G.score.map(function () { return [0, 0]; });
-    S.forEach(function (r) { N += r.n; SUM += r.sum; MS += r.ms; MN += r.mn; if (r.on) part.push(Math.min(1, r.n / r.on)); r.team.forEach(function (x, t) { if (team[t]) { team[t][0] += x[0]; team[t][1] += x[1]; } }); });
+    var TM = [], ON = 0, MISS = 0;
+    S.forEach(function (r) { N += r.n; SUM += r.sum; MS += r.ms; MN += r.mn; TM = TM.concat(r.tm || []); if (r.on) { ON += r.on; MISS += Math.max(0, r.on - r.n); } if (r.on) part.push(Math.min(1, r.n / r.on)); r.team.forEach(function (x, t) { if (team[t]) { team[t][0] += x[0]; team[t][1] += x[1]; } }); });
     var avg = pc(SUM, N), pAvg = part.length ? Math.round(100 * part.reduce(function (a, b) { return a + b; }, 0) / part.length) : null;
     var half = Math.ceil(S.length / 2), h = [S.slice(0, half), S.slice(half)].map(function (a) { var n = 0, s2 = 0; a.forEach(function (r) { n += r.n; s2 += r.sum; }); return pc(s2, n); });
     var trend = S.length > 1 && h[1] != null ? h[0] + '% → ' + h[1] + '% ' + (h[1] > h[0] + 2 ? '↑' : h[1] < h[0] - 2 ? '↓' : '→') : '–';
     var tile = function (big, small) { return '<div><b>' + big + '</b><span>' + small + '</span></div>'; };
-    var out = '<div class="cgq">📊 Class results</div><div class="cgst">' + tile(avg + '%', 'class average (all answers right)') + tile(Object.keys(G.teamOf).length, 'students joined') +
-      tile(pAvg == null ? '–' : pAvg + '%', 'answered each round, on average') + tile(MN ? (MS / MN / 1000).toFixed(1) + ' s' : '–', 'average time to answer') + tile(trend, 'first half → second half') + '</div>';
+    var med = median(TM), joined = Object.keys(G.teamOf).length;
+    var out = '<div class="cgq">📊 Class results</div>' + (joined < 5 ? '<p class="fb no" style="margin:8px 0">⚠️ Only ' + joined + ' student' + (joined === 1 ? '' : 's') + ' joined, so these numbers are too small to say much about the class.</p>' : '') +
+      '<div class="cgst">' + tile(avg + '%', 'class average: ' + Math.round(SUM) + ' of ' + N + ' answers right') + tile(joined, 'students joined') +
+      tile(pAvg == null ? '–' : pAvg + '%', 'answered each round, on average') + tile(ON ? pc(MISS, ON) + '%' : '–', 'ran out of time (' + MISS + ' of ' + ON + ' chances)') + tile(med != null ? (med / 1000).toFixed(1) + ' s' : '–', 'typical (median) time to answer') + tile(trend, 'first half → second half') + '</div>';
     out += '<h3 style="margin:16px 0 0">Round by round</h3><div class="cgbars">' + ALL.map(function (r) { var p = pc(r.sum, r.n); return '<div title="' + esc(roundName(G, r.i)) + '"><span>' + (p == null ? '–' : p + '%') + '</span>' + (p == null ? '' : '<i class="' + (p < 60 ? 'lo' : '') + '" style="height:' + Math.max(2, p) + '%"></i>') + '</div>'; }).join('') + '</div>' +
       '<div class="cgbl">' + ALL.map(function (r) { return '<span>' + (G.gid === 'weather' ? (Math.floor(r.i / 2) + 1) + (G.deck[r.i].st === 'B' ? 'B' : 'A') : r.i + 1) + '</span>'; }).join('') + '</div>';
     var ranked = S.slice().sort(function (a, b) { return a.sum / a.n - b.sum / b.n; }), hard = ranked.slice(0, Math.min(3, ranked.length)), easy = ranked.length > 3 ? ranked[ranked.length - 1] : null;
     var row = function (r, em) { var w = topWrong(r); return '<button class="cghard" data-st="' + r.i + '"><div class="small mute">' + esc(roundName(G, r.i)) + ' · tap to show it on the board</div><div style="font-size:19px;font-weight:800;margin:4px 0">' + em + ' ' + pc(r.sum, r.n) + '% right: ' + esc(qText(G.gid, G.deck[r.i])) + '</div>' +
-      (w && em === '🔁' ? '<div>❌ Most common wrong answer: <b>' + esc(w.a) + '</b> (' + w.p + '% picked it)</div>' : '') + '<div>✅ ' + esc(r.res.ans) + '</div></button>'; };
+      (w && em === '🔁' ? '<div>❌ Most common wrong answer: <b>' + esc(w.a) + '</b> (' + w.p + '% picked it)</div>' : '') + '<div>✅ ' + esc(r.res.ans) + ' <span class="small mute">(' + Math.round(r.sum) + ' of ' + r.n + ' right)</span></div>' + spread(r) + '</button>'; };
     out += '<h3 style="margin:16px 0 0">🔁 Reteach these</h3>' + hard.map(function (r) { return row(r, '🔁'); }).join('') + (easy ? '<h3 style="margin:16px 0 0">⭐ The class has this one</h3>' + row(easy, '⭐') : '');
     var tOrder = G.score.map(function (x, t) { return t; }).sort(function (a, b) { return G.score[b] - G.score[a]; });
     out += '<h3 style="margin:16px 0 6px">Teams</h3>' + tOrder.map(function (t) { return '<div class="cgteam" style="--c:' + TEAMS[t][1] + ';margin:6px 0"><b>' + TEAMS[t][2] + ' ' + TEAMS[t][0] + '</b><span>' + (team[t][1] ? pc(team[t][0], team[t][1]) + '% right' : 'no answers') + '</span><span class="pts">' + G.score[t] + (GAMES[G.gid].unit === 'mi' ? ' mi' : ' pts') + '</span></div>'; }).join('') +
@@ -413,7 +420,7 @@
     if (G.gid === 'rush') g.showBoard(it, b, G);
     var w = topWrong(r);
     b.insertAdjacentHTML('beforeend', '<div class="fb ok" style="margin-top:12px"><div class="cgbig"><b>' + esc(r.res.ans) + '</b></div>' + (r.res.rule ? '<div>' + esc(r.res.rule) + '</div>' : '') + ref(r.res.lesson, r.res.page) +
-      '<div class="cgbig" style="margin-top:8px">' + pc(r.sum, r.n) + '% of the class got it right.' + (w ? ' Most common wrong answer: <b>' + esc(w.a) + '</b> (' + w.p + '%).' : '') + '</div></div>');
+      '<div class="cgbig" style="margin-top:8px">' + pc(r.sum, r.n) + '% of the class got it right (' + Math.round(r.sum) + ' of ' + r.n + ').' + (w ? ' Most common wrong answer: <b>' + esc(w.a) + '</b> (' + w.p + '%).' : '') + '</div>' + spread(r) + '</div>');
     ov.querySelector('#cgovx').onclick = function () { ov.remove(); };
   }
 
@@ -538,9 +545,9 @@
       st.forEach(function (s) { s.share = s.n ? s.sum / s.n : 0; var bb = 0; s.bet = BETS[0]; BETS.forEach(function (b) { if ((s.bets[b] || 0) > bb) { bb = s.bets[b]; s.bet = b; } }); });
       var sc = g.score(it, G, st, G.i + 1 >= G.deck.length);
       sc.pts.forEach(function (p, t) { G.score[t] = Math.max(0, G.score[t] + p); });
-      var rv = g.reveal(it), rs = { i: G.i, on: online().length, n: 0, sum: 0, ms: 0, mn: 0, team: G.score.map(function () { return [0, 0]; }), wrong: {}, res: { ans: rv.ans, rule: rv.rule || '', lesson: rv.lesson, page: rv.page } };
-      Object.keys(ok).forEach(function (id) { var t = G.teamOf[id], r = ok[id]; rs.n++; rs.sum += r; rs.team[t][0] += r; rs.team[t][1]++; if (G.atm && G.atm[id] != null) { rs.ms += G.atm[id]; rs.mn++; }
-        if (r < 1) { var L = ansLabel(G.gid, it, G.ans[id]); if (L) rs.wrong[L] = (rs.wrong[L] || 0) + 1; } });
+      var rv = g.reveal(it), rs = { i: G.i, on: online().length, n: 0, sum: 0, ms: 0, mn: 0, team: G.score.map(function () { return [0, 0]; }), wrong: {}, pick: {}, good: {}, tm: [], res: { ans: rv.ans, rule: rv.rule || '', lesson: rv.lesson, page: rv.page } };
+      Object.keys(ok).forEach(function (id) { var t = G.teamOf[id], r = ok[id]; rs.n++; rs.sum += r; rs.team[t][0] += r; rs.team[t][1]++; if (G.atm && G.atm[id] != null) { rs.ms += G.atm[id]; rs.mn++; rs.tm.push(G.atm[id]); }
+        var L = ansLabel(G.gid, it, G.ans[id]); if (L) { rs.pick[L] = (rs.pick[L] || 0) + 1; if (r >= 1) rs.good[L] = 1; } if (r < 1 && L) rs.wrong[L] = (rs.wrong[L] || 0) + 1; });
       G.stats = (G.stats || []).filter(function (x) { return x.i !== G.i; }).concat([rs]);      // 📊 Class results tally
       G.res = { ok: ok, ans: rv.ans, rule: rv.rule, lesson: rv.lesson, page: rv.page, pts: sc.pts, note: sc.note || '', card: sc.card, tl: sc.tl };
       G.phase = 'show'; save(G); draw(); publish();

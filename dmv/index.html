@@ -56,7 +56,9 @@ h2{margin:0 0 8px;font-size:22px}h3{margin:0 0 6px;font-size:18px}
 .big{font-size:42px;font-weight:900;line-height:1}
 .pass{color:var(--green)}.fail{color:var(--pink)}
 .flash{animation:fl 1s steps(1) infinite}@keyframes fl{50%{opacity:.15}}
-@media (prefers-reduced-motion:reduce){.flash{animation-duration:2.5s}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important;scroll-behavior:auto!important}}
+/* touch targets at least 44 px (audit 2026-12-10) */
+.btn.sm{min-height:44px;min-width:44px;justify-content:center}.spk{min-width:44px;min-height:44px}
 .flip{min-height:170px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;font-size:21px;font-weight:700;padding:20px}
 .flip .a{color:var(--green);font-size:26px;margin-top:12px}
 table.log{width:100%;border-collapse:collapse;font-size:15px}table.log th,table.log td{border-bottom:1px solid var(--line);padding:6px;text-align:left}
@@ -97,10 +99,7 @@ table.log{width:100%;border-collapse:collapse;font-size:15px}table.log th,table.
 <script src="drills.js"></script>
 <script src="drills2.js"></script>
 <script src="drills3.js"></script>
-<script src="class.js"></script>
 <script src="solo.js"></script>
-<script src="../podcast/player.js"></script>
-<script src="podcast.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
