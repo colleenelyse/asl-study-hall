@@ -68,6 +68,13 @@
     ['energy', 'oxygen-debt', 'After a sprint you keep breathing hard to repay the <b>oxygen debt</b>: the extra oxygen needed to turn lactic acid back into glucose.'],
     ['energy', 'hypertrophy-atrophy', '<b>Left:</b> forceful exercise makes muscle fibers bigger (<b>hypertrophy</b>). <b>Right:</b> a cast keeps the arm still, so its muscles shrink (<b>atrophy</b>).'],
     ['major', 'antagonists', '<b>Left:</b> lifting bends the elbow. The <b>biceps brachii</b> is the prime mover, and its <b>antagonist</b>, the triceps brachii, relaxes. <b>Right:</b> the arm is straight (extended); the <b>triceps brachii</b> is the muscle that extends the elbow.']
+,
+    ['major', 'muscle-origin-insertion', 'The biceps brachii runs from the <b>scapula</b> (its <b>origin</b>: the end that stays still) to the forearm (its <b>insertion</b>: the end that moves). When it contracts, the insertion is pulled toward the origin.'],
+    ['major', 'agonist-antagonist', '<b>Red</b> = biceps brachii, <b>blue</b> = triceps brachii. <b>Left:</b> bending the elbow, the biceps is the prime mover and the triceps is the antagonist. <b>Right:</b> straightening the elbow, the jobs switch.'],
+    ['layers', 'muscle-bone-attachment', 'The muscle fibers end in a white <b>tendon</b>, and the tendon is anchored into the bone. Muscles pull on bones through their tendons.'],
+    ['layers', 'tendon-vs-ligament', '<b>Left:</b> a <b>tendon</b> connects muscle to bone. <b>Right:</b> <b>ligaments</b> connect bone to bone, like these crossing straps that hold the knee together.'],
+    ['energy', 'motor-unit-recruitment', '<b>Recruitment:</b> <b>left</b>, only one motor neuron fires, so only its fibers contract (a light lift). <b>Right</b>, all three fire, so many more fibers contract and the force is much stronger.'],
+    ['energy', 'muscle-fatigue-recovery', '<b>Left:</b> <b>muscle fatigue</b>: not enough ATP and lactic acid building up. <b>Right:</b> after rest and extra breathing (repaying the oxygen debt), the muscles recover.']
   ];
   var LIFEQ = [
     ['isotonic-isometric', 'On the left, he is doing a biceps curl. What kind of contraction is it?', ['isotonic', 'isometric', 'complete tetanus', 'muscle tone'], 'A curl is <b>isotonic</b>: the muscle shortens and the arm moves.'],
@@ -79,6 +86,14 @@
     ['antagonists', 'While his elbow bends, which muscle is the antagonist that relaxes?', ['triceps brachii', 'biceps brachii', 'brachialis', 'latissimus dorsi'], 'The <b>triceps brachii</b> does the opposite movement (extends the elbow), so it is the antagonist and relaxes.'],
     ['hypertrophy-atrophy', 'On the left, she lifts weights week after week. What happens to her muscle fibers?', ['They get bigger (hypertrophy).', 'They shrink (atrophy).', 'They turn into smooth muscle.', 'They stay in tetanus.'], 'Forceful exercise makes muscle fibers bigger: <b>hypertrophy</b>.'],
     ['hypertrophy-atrophy', 'On the right, her arm has been in a cast for weeks. What happens to those muscles?', ['They shrink (atrophy).', 'They get bigger (hypertrophy).', 'They gain more nuclei.', 'They build up an oxygen debt.'], 'Muscles that are not used shrink: <b>atrophy</b>.']
+,
+    ['muscle-origin-insertion', 'The biceps brachii is attached at the scapula and on the forearm. Which end is the origin?', ['the scapula end, which stays still', 'the forearm end, which moves', 'the middle of the muscle', 'whichever end is bigger'], 'The <b>origin</b> is the attachment on the bone that stays still: here, the scapula. The <b>insertion</b> is on the forearm, which moves.'],
+    ['muscle-origin-insertion', 'When the biceps brachii contracts, what happens?', ['The insertion is pulled toward the origin.', 'The origin is pulled toward the insertion.', 'The muscle pushes the forearm away.', 'Both bones stay still.'], 'Muscles only pull: the <b>insertion</b> (on the bone that moves) is pulled toward the <b>origin</b>.'],
+    ['agonist-antagonist', 'On the right, the arm straightens. Which muscle is the prime mover now?', ['triceps brachii (blue)', 'biceps brachii (red)', 'deltoid', 'brachioradialis'], 'Straightening (extending) the elbow is the <b>triceps brachii</b>\'s job, so now the biceps is the antagonist.'],
+    ['muscle-bone-attachment', 'What is the white band that ties the muscle to the bone?', ['a tendon', 'a ligament', 'the sarcolemma', 'the endomysium'], 'A <b>tendon</b> connects muscle to bone.'],
+    ['tendon-vs-ligament', 'On the right, the straps inside the knee connect bone to bone. What are they?', ['ligaments', 'tendons', 'fascicles', 'myofibrils'], '<b>Ligaments</b> connect bone to bone. Tendons connect muscle to bone.'],
+    ['motor-unit-recruitment', 'On the right, all three motor neurons fire. What is this called, and why do it?', ['recruitment: more motor units make more force', 'tetanus: the muscle never relaxes', 'muscle tone: a few fibers stay ready', 'fatigue: the muscle runs out of ATP'], '<b>Recruitment</b> is turning on more motor units for more force.'],
+    ['muscle-fatigue-recovery', 'On the left, his muscles cannot keep contracting. What is this?', ['muscle fatigue', 'muscle tone', 'hypertrophy', 'complete tetanus'], '<b>Muscle fatigue</b>: not enough ATP, and lactic acid builds up.']
   ];
   var TIS = [
     ['skeletal', 'skeletal muscle', 'long, straight, unbranched fibers with stripes (striations) and many nuclei pushed to the edges.', 'It moves the bones and is voluntary.', 'Long parallel fibers, stripes, many nuclei at the edges'],
@@ -190,7 +205,7 @@
       acts: [
         { id: 'quiz', icon: '❓', name: 'Energy and responses quiz', p: 'CP, aerobic, anaerobic, twitch, tetanus, fiber types', n: 14, gen: function () { return ids('q:energy:', range(AN.q.energy.length)); } },
         { id: 'match', icon: '🔗', name: 'Match it', p: 'Match words to meanings', match: 'energy' },
-        { id: 'life', icon: '🏋️', name: 'Picture it', p: 'Real-life pictures: curls, planks, sprints, casts', n: 9, gen: function () { return ids('life:', range(LIFEQ.length)); } }
+        { id: 'life', icon: '🏋️', name: 'Picture it', p: 'Questions about the pictures from every section', n: 10, gen: function () { return ids('life:', range(LIFEQ.length)); } }
       ],
       links: [['#myo', '📈', 'Myogram lab', 'Twitch, summation, tetanus and recruitment on a live graph']] }
   ];
@@ -723,7 +738,7 @@
       return '<details class="nsec"' + (i === 0 && id !== 'name' ? ' open' : '') + '><summary>' + esc(n.h) + '</summary><div class="nbody">' + sayBtn(n.h + '. ' + n.b.join(' ')) + '<ul>' + n.b.map(function (b) { return '<li>' + b + '</li>'; }).join('') + '</ul></div></details>';
     }).join('');
     var lc = LIFECARDS.filter(function (c) { return c[0] === id; });
-    if (lc.length) h += '<h3 class="ch" style="margin-top:14px">🏋️ In real life</h3><div class="lifegrid">' + lc.map(function (c) { return '<figure class="lifecard"><div class="diawrap cuw">' + AN.art.life(c[1]) + '</div><figcaption>' + c[2] + ' ' + sayBtn(c[2]) + '</figcaption></figure>'; }).join('') + '</div>';
+    if (lc.length) h += '<h3 class="ch" style="margin-top:14px">🖼️ See it</h3><div class="lifegrid">' + lc.map(function (c) { return '<figure class="lifecard"><div class="diawrap cuw">' + AN.art.life(c[1]) + '</div><figcaption>' + c[2] + ' ' + sayBtn(c[2]) + '</figcaption></figure>'; }).join('') + '</div>';
     h += '</div><div class="card"><h3 class="ch">🎯 Practice</h3>';
     h += (s.links || []).map(function (l) { return '<a class="act see" href="' + l[0] + '"><span class="ai">' + l[1] + '</span><span><div class="an">' + esc(l[2]) + '</div><div class="ap">' + esc(l[3]) + '</div></span></a>'; }).join('');
     h += s.acts.map(function (a) { return '<a class="act" href="#a/' + s.id + '/' + a.id + '"><span class="ai">' + a.icon + '</span><span><div class="an">' + esc(a.name) + '</div><div class="ap">' + esc(a.p) + '</div></span>' + bestTag(s.id + ':' + a.id) + '</a>'; }).join('');
