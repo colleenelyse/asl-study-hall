@@ -225,7 +225,7 @@
       '<li>⭐ Questions you know cold: ' + r.qm + ' of ' + D.bank.length + '</li></ul>' +
       '<div class="row" style="margin-top:10px"><a class="btn main" href="#/test">📝 Take a practice test</a><a class="btn" href="#/review">🔁 Smart review' + (rc ? ' (' + rc + ' due)' : '') + '</a>' + (r.ready ? '<a class="btn" href="#/ready">🏅 Get my certificate</a>' : '') + '</div></div>';
 
-    h = unitsCard + h;   // Colleen 2026-12-09: the units box is the top box
+    h = unitsCard + h + todayCard();   // Colleen 2026-12-09: the units box is the top box
     var gd = GAMES.filter(function (g) { return g[5] && S.badge.did[g[5]]; }).length, gn = GAMES.filter(function (g) { return g[5]; }).length;
     h += '<div class="card"><div class="row"><h2 class="grow" style="margin:0">🎮 Games and activities</h2><a class="btn sm" href="#/games">See them by topic</a></div><p class="small mute" style="margin:4px 0 10px">Play any of them, any time: no need to open a unit first. ✅ = perfect game (' + gd + ' of ' + gn + ').</p><div class="tools gtools">' +
       GAMES.map(gameTile).join('') + '</div></div>';
@@ -405,6 +405,52 @@
       results('', right, qs, picks, '<h2>🔁 ' + right + ' of ' + qs.length + '</h2><p>' + (left ? left + ' question' + (left > 1 ? 's are' : ' is') + ' still due.' : 'All caught up for now!') + ' A question you get right comes back later (1 day, then 3, then a week) so you remember it on test day.</p>',
         left ? '<a class="btn main" href="#/review?' + now() + '">🔁 Keep going</a>' : '<a class="btn main" href="#/test">📝 Practice test</a>');
     });
+  }
+
+  // ---------- 🔥 Daily 5 + 🎯 Weak spots (2026-12-09) ----------
+  // S.daily = { last: 'YYYY-MM-DD', streak, best, n }. A day counts once all 5 are answered.
+  S.daily = S.daily || { last: '', streak: 0, best: 0, n: 0 };
+  function dayStr(off) { var d = new Date(); d.setDate(d.getDate() + off); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function dailyStreak() { var L = S.daily.last; return (L === today() || L === dayStr(-1)) ? S.daily.streak : 0; }
+  function weakSpots() {      // units where the most questions are missed and not yet re-learned
+    var c = {};
+    D.bank.forEach(function (q) { var r = rec(q.id); if (r && r.w > 0 && r.s < 3 && q.unit && U[q.unit]) (c[q.unit] = c[q.unit] || []).push(q.id); });
+    return Object.keys(c).filter(function (u) { return c[u].length >= 2; }).sort(function (a, b) { return c[b].length - c[a].length; }).slice(0, 3).map(function (u) { return { unit: u, ids: c[u] }; });
+  }
+  function daily() {
+    var p = reviewPool(), ids = p.missed.concat(p.due), ws = weakSpots().map(function (w) { return w.unit; });
+    if (ids.length < 5) ids = ids.concat(p.fresh.filter(function (id) { return ws.indexOf(Q[id].unit) >= 0; }));
+    if (ids.length < 5) ids = ids.concat(p.fresh);
+    if (ids.length < 5) ids = ids.concat(shuffle(D.bank.map(function (q) { return q.id; })));
+    ids = ids.filter(function (id, k) { return ids.indexOf(id) === k; }).slice(0, 5);
+    var already = S.daily.last === today();
+    run(ids, 'daily', '🔥 Daily 5', function (right, qs, picks) {
+      if (!already) { S.daily.streak = S.daily.last === dayStr(-1) ? S.daily.streak + 1 : 1; S.daily.last = today(); S.daily.best = Math.max(S.daily.best || 0, S.daily.streak); S.daily.n = (S.daily.n || 0) + 1; save(); }
+      var st = S.daily.streak;
+      results('', right, qs, picks, '<h2>🔥 ' + right + ' of ' + qs.length + '</h2><p>' + (already ? 'Extra practice today: nice! Your streak is still <b>' + st + ' day' + (st > 1 ? 's' : '') + '</b>.' :
+        'Day streak: <b>' + st + '</b>' + (st > 1 ? ' 🔥 in a row!' : '. Come back tomorrow to keep it going.') + (S.daily.best > st ? ' (Your best: ' + S.daily.best + '.)' : '')) + '</p>',
+        '<a class="btn" href="#/daily?' + now() + '">🔥 5 more</a><a class="btn main" href="#/">🏠 Course</a>');
+    });
+  }
+  function fixUnit(uid) {      // the questions you’ve missed in one unit
+    var w = weakSpots().filter(function (x) { return x.unit === uid; })[0], ids = w ? shuffle(w.ids).slice(0, 10) : [];
+    if (!ids.length) { location.hash = '#/quiz/' + uid; return; }
+    run(ids, 'review', '🎯 ' + U[uid].title + ': the ones you missed', function (right, qs, picks) {
+      results('', right, qs, picks, '<h2>🎯 ' + right + ' of ' + qs.length + '</h2><p>Get a question right 3 times in a row and it leaves your weak spots.</p>', '<a class="btn main" href="#/u/' + uid + '">📖 Lesson</a><a class="btn" href="#/">🏠 Course</a>');
+    });
+  }
+  function todayCard() {
+    var st = dailyStreak(), doneToday = S.daily.last === today(), ws = weakSpots();
+    var h = '<div class="card"><div class="row"><div class="grow"><h2 style="margin:0">🔥 Daily 5</h2><div class="small mute">' + (doneToday ? '✅ Done for today. Streak: <b>' + st + ' day' + (st > 1 ? 's' : '') + '</b>. See you tomorrow!' :
+      st ? 'Five quick questions keep your <b>' + st + '-day streak</b> going.' : 'Five quick questions a day, picked from what you need most. Start a streak!') + '</div></div>' +
+      '<div class="big" aria-label="Streak ' + st + ' days">' + (st ? '🔥' + st : '🔥') + '</div></div><div class="row" style="margin-top:8px"><a class="btn ' + (doneToday ? '' : 'main') + '" href="#/daily">' + (doneToday ? '🔥 5 more' : '🔥 Do today’s 5') + '</a></div>';
+    if (ws.length) h += '<h3 style="margin:16px 0 4px">🎯 Your weak spots</h3><p class="small mute" style="margin:0 0 8px">The units where you’ve missed the most questions (and haven’t gotten them right since).</p>' +
+      ws.map(function (w) {
+        var u = U[w.unit], g = GAMES.filter(function (x) { return x[6] === u.title; })[0];
+        return '<div class="unit" style="margin-bottom:8px"><div class="t"><span class="ic">' + esc(u.icon || '📘') + '</span><span>' + esc(u.title) + '</span></div><div class="small mute">' + w.ids.length + ' question' + (w.ids.length > 1 ? 's' : '') + ' to fix</div>' +
+          '<div class="row"><a class="btn sm main" href="#/fix/' + w.unit + '">🎯 Practice these</a><a class="btn sm" href="#/u/' + w.unit + '">📖 Lesson</a>' + (g ? '<a class="btn sm" href="' + g[0] + '">' + g[1] + ' ' + esc(g[2]) + '</a>' : '') + '</div></div>';
+      }).join('');
+    return h + '</div>';
   }
 
   // ---------- must-know numbers (flash cards, you grade yourself) ----------
@@ -1054,7 +1100,8 @@
     if ((m = /^#\/u\/([\w-]+)(?:\/(\d+))?/.exec(h))) return lesson(m[1], +(m[2] || 0));
     if ((m = /^#\/listen(?:\/([\w-]+))?/.exec(h))) return listen(m[1]);
     if ((m = /^#\/quiz\/([\w-]+)/.exec(h))) return quiz(m[1]);
-    var pages = { '#/test': test, '#/review': review, '#/numbers': numbers, '#/shapes': shapes, '#/who': who, '#/limit': limitGame, '#/road': roadGame, '#/range': function () { if (window.RANGE) window.RANGE.play(main); else home(); }, '#/mirror': function () { if (window.MIRROR) window.MIRROR.play(main); else home(); }, '#/wheel': function () { if (window.WHEEL) window.WHEEL.play(main); else home(); }, '#/signs': signLib, '#/teen': teen, '#/log': logPage, '#/bring': bring, '#/ready': ready, '#/badges': badgesPage, '#/games': gamesPage, '#/install': function () { installPage(); }, '#/pulled': function () { window.DRILLS3 ? window.DRILLS3.pulled(main) : home(); }, '#/match': signMatch, '#/spot': signSpot, '#/progress': progressPage, '#/tonight': function () { window.DRILLS3 ? window.DRILLS3.tonight(main) : home(); }, '#/final': finalGame, '#/visit': function () { window.DRILLS3 ? window.DRILLS3.visit(main) : home(); }, '#/buy': function () { window.DRILLS3 ? window.DRILLS3.buy(main) : home(); }, '#/hazard': function () { window.DRILLS ? window.DRILLS.hunt(main) : home(); }, '#/follow': function () { window.DRILLS ? window.DRILLS.follow(main) : home(); }, '#/hand': function () { window.DRILLS ? window.DRILLS.hand(main) : home(); }, '#/park': function () { window.DRILLS2 ? window.DRILLS2.park(main) : home(); }, '#/round': function () { window.DRILLS2 ? window.DRILLS2.round(main) : home(); }, '#/crash': function () { window.DRILLS2 ? window.DRILLS2.crash(main) : home(); }, '#/night': function () { window.DRILLS2 ? window.DRILLS2.night(main) : home(); }, '#/bus': function () { window.DRILLS3 ? window.DRILLS3.bus(main) : home(); }, '#/truck': function () { window.DRILLS3 ? window.DRILLS3.truck(main) : home(); }, '#/next': function () { window.DRILLS3 ? window.DRILLS3.next(main) : home(); }, '#/car': function () { window.DRILLS3 ? window.DRILLS3.car(main) : home(); } };
+    if ((m = /^#\/fix\/([\w-]+)/.exec(h))) return U[m[1]] ? fixUnit(m[1]) : home();
+    var pages = { '#/test': test, '#/review': review, '#/daily': daily, '#/numbers': numbers, '#/shapes': shapes, '#/who': who, '#/limit': limitGame, '#/road': roadGame, '#/range': function () { if (window.RANGE) window.RANGE.play(main); else home(); }, '#/mirror': function () { if (window.MIRROR) window.MIRROR.play(main); else home(); }, '#/wheel': function () { if (window.WHEEL) window.WHEEL.play(main); else home(); }, '#/signs': signLib, '#/teen': teen, '#/log': logPage, '#/bring': bring, '#/ready': ready, '#/badges': badgesPage, '#/games': gamesPage, '#/install': function () { installPage(); }, '#/pulled': function () { window.DRILLS3 ? window.DRILLS3.pulled(main) : home(); }, '#/match': signMatch, '#/spot': signSpot, '#/progress': progressPage, '#/tonight': function () { window.DRILLS3 ? window.DRILLS3.tonight(main) : home(); }, '#/final': finalGame, '#/visit': function () { window.DRILLS3 ? window.DRILLS3.visit(main) : home(); }, '#/buy': function () { window.DRILLS3 ? window.DRILLS3.buy(main) : home(); }, '#/hazard': function () { window.DRILLS ? window.DRILLS.hunt(main) : home(); }, '#/follow': function () { window.DRILLS ? window.DRILLS.follow(main) : home(); }, '#/hand': function () { window.DRILLS ? window.DRILLS.hand(main) : home(); }, '#/park': function () { window.DRILLS2 ? window.DRILLS2.park(main) : home(); }, '#/round': function () { window.DRILLS2 ? window.DRILLS2.round(main) : home(); }, '#/crash': function () { window.DRILLS2 ? window.DRILLS2.crash(main) : home(); }, '#/night': function () { window.DRILLS2 ? window.DRILLS2.night(main) : home(); }, '#/bus': function () { window.DRILLS3 ? window.DRILLS3.bus(main) : home(); }, '#/truck': function () { window.DRILLS3 ? window.DRILLS3.truck(main) : home(); }, '#/next': function () { window.DRILLS3 ? window.DRILLS3.next(main) : home(); }, '#/car': function () { window.DRILLS3 ? window.DRILLS3.car(main) : home(); } };
     (pages[h] || home)(); window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', route);
