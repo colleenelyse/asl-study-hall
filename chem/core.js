@@ -402,6 +402,7 @@
     C.coachClose();
     o = o || {};
     var at = 0, mistakes = 0, hints = 0, reveals = 0, finished = false, missed = false, results = [];
+    function mathLinks(ids) { var N = { msci: '🔢 Scientific notation', msig: '🎯 Sig figs', mrearr: '🔀 Rearranging formulas', mdim: '⛓️ Unit chains', mtemp: '🌡️ °C ↔ K', mgraph: '📈 Reading graphs' }; return '<span class="mathhelp">🧮 Math help: ' + ids.map(function (id) { return '<a href="#/' + id + '">' + N[id] + '</a>'; }).join(' · ') + '</span>'; }
     function miss() { if (!missed) { missed = true; if (o.onMiss) o.onMiss(); } }
     box.innerHTML = '<div class="prob-intro">' + prob.intro + '</div><ol class="done-steps"></ol><div class="cur-step"></div><div class="prob-end"></div>';
     var doneEl = box.querySelector('.done-steps'), cur = box.querySelector('.cur-step'), end = box.querySelector('.prob-end');
@@ -460,7 +461,7 @@
       cur.innerHTML = h;
       var fb = cur.querySelector('.fb'), card = cur.querySelector('.step-card');
       function bad(t) {
-        mistakes++; miss(); fb.className = 'fb show warn'; fb.innerHTML = (t || 'Not quite.') + ' <span class="howtip">Stuck? Press <b>? Show me how</b> below.</span>';
+        mistakes++; miss(); fb.className = 'fb show warn'; fb.innerHTML = (t || 'Not quite.') + ' <span class="howtip">Stuck? Press <b>? Show me how</b> below.</span>' + (s.type === 'num' && o.math && o.math.length ? mathLinks(o.math) : '');
         var hb = cur.querySelector('[data-how]'); if (hb) { hb.classList.remove('glow'); void hb.offsetWidth; hb.classList.add('glow'); }
         card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
       }
@@ -602,7 +603,7 @@
      a = { id, title, icon, unit, blurb, example(): prob, make(): prob, top: extra html (settings) } */
   C.activity = function (stage, a, mode) {
     var solved = 0, starsT = 0;
-    stage.innerHTML = '<div class="card"><div class="levelhead"><a class="back" href="#/' + (a.unit ? 'unit/' + a.unit[0] : '') + '">' + (a.unit ? '← Unit ' + a.unit[0] : '← All units') + '</a><h2>' + a.icon + ' ' + a.title + '</h2><span class="blurb">' + a.blurb + '</span></div>' +
+    stage.innerHTML = '<div class="card"><div class="levelhead"><a class="back" href="' + (a.back ? a.back[0] : '#/' + (a.unit ? 'unit/' + a.unit[0] : '')) + '">' + (a.back ? a.back[1] : a.unit ? '← Unit ' + a.unit[0] : '← All units') + '</a><h2>' + a.icon + ' ' + a.title + '</h2><span class="blurb">' + a.blurb + '</span></div>' +
       '<div class="modebar"><button class="mode" data-m="ex">👀 Watch an example</button><button class="mode" data-m="go">✏️ Practice</button><span class="sess"></span></div>' + (a.top || '') +
       '<div class="probbox"></div></div>' + (a.ref || '');
     var box = stage.querySelector('.probbox'), sess = stage.querySelector('.sess');
@@ -611,7 +612,7 @@
     function run(m) {
       stage.querySelectorAll('.mode').forEach(function (b) { b.classList.toggle('on', b.dataset.m === m); });
       var p = m === 'ex' ? a.example() : a.make();
-      C.flow(box, p, { onMiss: m === 'ex' ? null : function () { C.missAdd(p, a.id); }, example: m === 'ex', nextLabel: m === 'ex' ? null : a.nextLabel, onDone: function (s) { if (m !== 'ex') { solved++; starsT += s; C.tally(a.id, s); if (a.onStars) a.onStars(s, p); paintSess(); } }, onNext: function () { run('go'); box.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
+      C.flow(box, p, { math: C.MATHFOR && C.MATHFOR[a.id], onMiss: m === 'ex' ? null : function () { C.missAdd(p, a.id); }, example: m === 'ex', nextLabel: m === 'ex' ? null : a.nextLabel, onDone: function (s) { if (m !== 'ex') { solved++; starsT += s; C.tally(a.id, s); if (a.onStars) a.onStars(s, p); paintSess(); } }, onNext: function () { run('go'); box.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
     }
     stage.querySelectorAll('.mode').forEach(function (b) { b.onclick = function () { run(b.dataset.m); }; });
     a.rerun = function () { run('go'); };
