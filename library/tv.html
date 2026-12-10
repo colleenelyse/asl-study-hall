@@ -90,7 +90,8 @@ function build(){
   var hr=String(new Date().getHours()), en=IN.filter(function(b){return !b.es;});
   var groups=[
     ['🆕 New on the shelf', IN.filter(function(b){return isNew(b);})],
-    ['⭐ Staff pick', en.filter(function(b){return b.pick;})],
+    ['⭐ Staff pick', en.filter(function(b){return b.pick&&!b.pickT;})],
+    ['🍎 Teachers recommend', en.filter(function(b){return b.pick&&b.pickT;})],
     ['💚 Students loved this', IN.filter(function(b){return DATA.loved[b.id];})],
     ['🔥 Everyone\'s talking about it', en.filter(function(b){return b.buzz;})],
     ['🧩 Quick, easy read', en.filter(function(b){return b.lvl==='easy'&&!b.gn&&(b.p||300)<260;})],

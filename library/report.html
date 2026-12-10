@@ -40,6 +40,7 @@ h2{font-size:14px;margin:10px 0 5px;color:#2f6f62;border-bottom:1.5px solid #e4d
 <div class="page" id="page"><p>Loading…</p></div>
 <script src="tags.js"></script>
 <script>
+var NMT_LABEL={long:'Too long',serious:'Too serious',action:'Not enough action',romance:'Too much romance',read:'Already read these',easier:'Easier to follow',harder:'More of a challenge',kinds:'Different kinds of story'};
 'use strict';
 var page=document.getElementById('page');
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
@@ -59,19 +60,24 @@ function draw(m){
     var R={}; BF_READER.forEach(function(r){R[r.id]=r;}); var K={}; BF_KINDS.forEach(function(r){K[r.id]=r;}); K.loved={em:'❤️',label:'Books like one I loved'}; K.quick={em:'⚡',label:'Quick find'}; K.spanish={em:'📗',label:'Libros en español'}; var Q={}; BF_QUICK.forEach(function(q){Q[q.id]=q;}); var BL={en:{em:'🇺🇸',label:'English'},es:{em:'📗',label:'Spanish'},any:{em:'🌎',label:'Either'}};
     var rd=s.reader||{}, rdTot=sum(rd), notFan=(rd.meh||0)+(rd.have||0), u=s.used||{};
     var book=function(id){return NAMES[id]||id;};
+    var unmetName=function(k){ var p=k.split(':'), kind=p[0], rest=p[1]||''; if(kind==='quick'){ var q=BF_QUICK.filter(function(x){return x.id===rest;})[0]; return '⚡ '+(q?q.label:rest); }
+      return (K[kind]?K[kind].label:kind==='any'?'Any kind':kind)+(rest?' · '+rest.split('+').map(function(g){return BF_GENRES[g]?BF_GENRES[g].label:g;}).join(', '):''); };
     var V=d.votes||{}, thumbs=sum(Object.keys(V).reduce(function(o,k){o[k]=V[k][0]+V[k][1];return o;},{}));
     page.innerHTML='<h1>📚 Book Finder · '+esc(monthName(d.month))+'</h1><p class="sub">North and South Campus libraries · what students tapped on the kiosk and their phones</p>'+
-      '<div class="nums"><div><b>'+(s.sessions||0)+'</b>students used it</div><div><b>'+(s.searches||0)+'</b>searches</div><div><b>'+sum(s.picked)+'</b>books chosen</div><div><b>'+(u.spanish||0)+'</b>used it in Spanish</div><div><b>'+(u.bigtext||0)+'</b>used bigger text</div></div>'+
+      '<div class="nums"><div><b>'+(s.sessions||0)+'</b>students used it</div><div><b>'+(s.searches||0)+'</b>searches</div><div><b>'+sum(s.picked)+'</b>location requests</div><div><b>'+(u.spanish||0)+'</b>used it in Spanish</div><div><b>'+(u.bigtext||0)+'</b>used bigger text</div></div>'+
       (rdTot?'<div class="note"><b>'+Math.round(notFan/rdTot*100)+'%</b> of students who answered said reading is <b>not really their thing</b> or they only read <b>for a class</b>. The kiosk gave them books that were easier to start, and every book it suggested was on a shelf.</div>':'')+
       '<div class="grid">'+
         '<div><h2>How students feel about reading</h2>'+bars(rd,lab(R),4)+'</div>'+
         '<div><h2>What would make a book work for them</h2>'+bars(s.wants,lab(BF_WANTS),8)+'</div>'+
         '<div><h2>🛒 Wanted, but every copy was checked out</h2><p class="empty" style="margin:0 0 4px">A buying list: top matches with no copy on a shelf.</p>'+bars(s.wanted,book,10,true)+'</div>'+
-        '<div><h2>Books students chose</h2>'+bars(s.picked,book,10)+'</div>'+
+        '<div><h2>Books students asked to find</h2><p class="empty" style="margin:0 0 4px">Tapped “Find this book.” Not proof they checked it out.</p>'+bars(s.picked,book,10)+'</div>'+
         '<div><h2>Kinds of story</h2>'+bars(s.genres,lab(BF_GENRES),8)+'</div>'+
         '<div><h2>Interests</h2>'+bars(s.interests,lab(BF_INTERESTS),8)+'</div>'+
         '<div><h2>Looking for</h2>'+bars(s.kind,lab(K),6)+'<h2>Building</h2>'+bars(s.campus,function(k){return k+' Campus';},2)+'<p style="margin:6px 0 0">🏷️ Scanned a shelf card: <b>'+(u.shelfcard||0)+'</b><br>📖 Read a book’s summary: <b>'+(u.back||0)+'</b><br>📄 Peeked inside a book: <b>'+(u.pages||0)+'</b></p></div>'+
         '<div><h2>⚡ Quick find buttons</h2>'+bars(s.quick||{},lab(Q),8)+'<h2>Books in</h2>'+bars(s.blang||{},lab(BL),3)+'</div>'+
+        '<div><h2>🔎 Asked for, but nothing fit</h2><p class="empty" style="margin:0 0 4px">What students looked for when no book on the list matched at all. A buying list for what\'s missing, not just more copies.</p>'+bars(s.unmet||{},unmetName,8)+
+          '<p style="margin:8px 0 0">🚪 Started but left before any books: <b>'+(s.unfinished||0)+'</b></p></div>'+
+        '<div><h2>🤔 Not my thing</h2>'+bars(s.nmt||{},function(k){return NMT_LABEL[k]||k;},8)+'<p style="margin:8px 0 0">📝 Scanned an assignment QR: <b>'+(u.assignqr||0)+'</b><br>🏷️ Scanned a topic card: <b>'+(u.topiccard||0)+'</b></p></div>'+
         '<div><h2>Class assignments used</h2>'+bars(s.assign,function(k){return ASG[k]||'(an assignment since removed)';},6)+'<h2>Thumbs from students (all time)</h2><p style="margin:0">'+thumbs+' thumbs on '+Object.keys(V).length+' books</p></div>'+
       '</div>'+
       '<p class="foot">Counts only. The Book Finder never saves names or anything a student types. A "student" here is one visit to the kiosk. Printed '+new Date().toLocaleDateString('en-US')+'.</p>';

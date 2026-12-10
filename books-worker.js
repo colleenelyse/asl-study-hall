@@ -44,7 +44,7 @@ function cleanBook(b) {
     disp: str(b.disp, 120).trim(), dispAt: str(b.dispAt, 30).trim(),      // 📍 on display right now (e.g. the New Arrivals table); dispAt = which building, '' = both
     line: str(b.line, 200), lineEs: str(b.lineEs, 220),      // one-line hook (original)
     back: str(b.back, 1400), backEs: str(b.backEs, 1600),      // 📖 back-cover summary (original, written for the Book Finder)
-    pickNote: str(b.pickNote, 220).trim(), pickBy: str(b.pickBy, 60).trim(),      // 💬 staff pick note: one sentence + who said it (typed by library staff)
+    pickNote: str(b.pickNote, 220).trim(), pickBy: str(b.pickBy, 60).trim(), pickT: !!b.pickT,      // pickT: a teacher's pick (🍎) instead of the library's (⭐)      // 💬 staff pick note: one sentence + who said it (typed by library staff)
    
     lvl: ['easy', 'mid', 'hard'].includes(b.lvl) ? b.lvl : 'mid', teen: !!b.teen, pics: !!b.pics, buzz: !!b.buzz, screen: !!b.screen, hook: !!b.hook, chk: !!b.chk,
     added: /^\d{4}-\d{2}-\d{2}$/.test(b.added || '') ? b.added : '',      // 🆕 new arrival: the day it was marked new (new for settings.newDays days)
@@ -64,7 +64,7 @@ async function putDb(env, db) {
 function cleanAssign(a) {
   a = a || {}; const n = v => Math.max(0, Math.min(5000, parseInt(v, 10) || 0));
   return { id: str(a.id, 40).replace(/[^a-z0-9-]/g, '') || ('a' + Math.random().toString(36).slice(2, 8)), name: str(a.name, 80).trim(), note: str(a.note, 300).trim(),
-    fic: a.fic !== false, nf: !!a.nf, gn: !!a.gn, es: !!a.es, minP: n(a.minP), maxP: n(a.maxP), genres: tags(a.genres, 19),
+    fic: a.fic !== false, nf: !!a.nf, gn: !!a.gn, es: !!a.es, noManga: !!a.noManga, noVerse: !!a.noVerse, minP: n(a.minP), maxP: n(a.maxP), genres: tags(a.genres, 19),
     until: /^\d{4}-\d{2}-\d{2}$/.test(a.until || '') ? a.until : '' };
 }
 // ---------- teacher requests (library/request.html): a teacher asks for a class assignment; the librarian adds or declines it ----------
@@ -108,7 +108,11 @@ async function addEvent(req, env) {
   bump(st.campus, str(e.campus, 30)); bump(st.kind, str(e.kind, 20).replace(/[^a-z]/g, ''));
   tags(e.genres, 6).forEach(g => bump(st.genres, g)); tags(e.interests, 25).forEach(i => bump(st.interests, i));
   bump(st.feel, str(e.feel, 12).replace(/[^a-z]/g, '')); bump(st.len, str(e.len, 12).replace(/[^a-z]/g, '')); bump(st.series, str(e.series, 12).replace(/[^a-z]/g, ''));
-  st.reader = st.reader || {}; st.wants = st.wants || {}; bump(st.reader, str(e.reader, 12).replace(/[^a-z]/g, '')); tags(e.wants, 10).forEach(w => bump(st.wants, w)); st.used = st.used || {}; if (e.es) bump(st.used, 'spanish'); if (e.big) bump(st.used, 'bigtext'); if (e.kind === 'loved') bump(st.used, 'loved'); if (e.card) bump(st.used, 'shelfcard'); if (e.lang) { st.blang = st.blang || {}; bump(st.blang, str(e.lang, 4).replace(/[^a-z]/g, '')); } if (e.quick) { st.quick = st.quick || {}; bump(st.quick, str(e.quick, 20).replace(/[^a-z]/g, '')); } if (e.back) bump(st.used, 'back'); if (e.pages) bump(st.used, 'pages');
+  st.reader = st.reader || {}; st.wants = st.wants || {}; bump(st.reader, str(e.reader, 12).replace(/[^a-z]/g, '')); tags(e.wants, 10).forEach(w => bump(st.wants, w)); st.used = st.used || {}; if (e.es) bump(st.used, 'spanish'); if (e.big) bump(st.used, 'bigtext'); if (e.kind === 'loved') bump(st.used, 'loved'); if (e.card) bump(st.used, 'shelfcard'); if (e.started) { st.unfinished = (st.unfinished || 0) + 1; }
+  if (e.unmet) { st.unmet = st.unmet || {}; bump(st.unmet, str(e.unmet, 80).replace(/[^a-z:+]/g, '')); }
+  if (Array.isArray(e.nmt)) { st.nmt = st.nmt || {}; e.nmt.slice(0, 8).forEach(x => bump(st.nmt, str(x, 12).replace(/[^a-z]/g, ''))); }
+  if (e.aqr) bump(st.used, 'assignqr'); if (e.topic) bump(st.used, 'topiccard');
+  if (e.lang) { st.blang = st.blang || {}; bump(st.blang, str(e.lang, 4).replace(/[^a-z]/g, '')); } if (e.quick) { st.quick = st.quick || {}; bump(st.quick, str(e.quick, 20).replace(/[^a-z]/g, '')); } if (e.back) bump(st.used, 'back'); if (e.pages) bump(st.used, 'pages');
   st.assign = st.assign || {}; bump(st.assign, str(e.assign, 40).replace(/[^a-z0-9-]/g, ''));
   ids(e.shown).forEach(b => bump(st.shown, b)); ids(e.picked).forEach(b => bump(st.picked, b)); ids(e.wantedOut).forEach(b => bump(st.wanted, b));
   bump(st.days, new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(new Date()));

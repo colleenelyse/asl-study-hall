@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Book Finder · Assignment sign</title>
+<link rel="icon" type="image/png" sizes="512x512" href="../img/logo-512.png">
+<style>
+/* One printable page for a class assignment (librarian page › Assignments › 🖨️ sign): a big QR code that opens the kiosk
+   at ?campus=..&assign=<id>, which skips straight to the questions with only books that count. Live every scan. */
+@page{size:letter portrait;margin:.5in}
+body{margin:0;background:#e8e2d8;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#2b2420}
+.page{width:7.5in;min-height:9.5in;margin:20px auto;background:#fff;padding:.6in;box-sizing:border-box;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,.18)}
+.top{font-weight:800;color:#2f6f62;letter-spacing:.05em;text-transform:uppercase}
+h1{font-size:40px;line-height:1.1;margin:.2in 0 .1in}
+.note{font-size:22px;color:#5d5148;margin:0 0 .3in}
+#qr{display:inline-block;padding:14px;border:3px solid #2b2420;border-radius:18px}
+#qr img,#qr canvas{width:3.6in!important;height:3.6in!important;display:block}
+.how{font-size:22px;margin:.3in 0 .1in}
+.small{font-size:15px;color:#7a6d62}
+.url{font-family:ui-monospace,Menlo,monospace;font-size:14px;word-break:break-all;color:#5d5148}
+.bar{max-width:7.5in;margin:14px auto;display:flex;gap:10px;justify-content:flex-end}
+.bar button{font:inherit;font-weight:700;padding:10px 18px;border-radius:10px;border:0;background:#2f6f62;color:#fff;cursor:pointer}
+@media print{body{background:#fff}.bar{display:none}.page{box-shadow:none;margin:0}}
+</style>
+</head>
+<body>
+<div class="bar"><button onclick="print()">🖨️ Print</button></div>
+<div class="page" id="page"><p class="small">Loading…</p></div>
+<script src="tags.js"></script>
+<script src="lib/qrcode.min.js"></script>
+<script>
+'use strict';
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var q=new URLSearchParams(location.search), id=(q.get('id')||'').replace(/[^a-z0-9-]/g,''), campus=(q.get('campus')||'').replace(/[^a-z ]/g,'');
+fetch('api/catalog',{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(d){
+  var a=((d.settings||{}).assignments||[]).filter(function(x){return x.id===id;})[0], el=document.getElementById('page');
+  if(!a){ el.innerHTML='<h1>That assignment isn\'t saved yet</h1><p class="note">On the librarian page, press <b>Save changes</b>, then open this sign again.</p>'; return; }
+  var camp=campus.charAt(0).toUpperCase()+campus.slice(1);
+  var link=location.origin+location.pathname.replace(/assignsign(\.html)?$/,'')+'?campus='+encodeURIComponent(campus)+'&assign='+encodeURIComponent(id);
+  el.innerHTML='<div class="top">📚 Book Finder · '+esc(camp)+' Campus library</div><h1>'+esc(a.name)+'</h1>'+(a.note?'<p class="note">'+esc(a.note)+'</p>':'<p class="note">Find a book that counts for this assignment.</p>')+
+    '<div id="qr"></div><p class="how"><b>Scan with your phone</b>, answer a few quick questions, and get books that count <b>and are on the shelf right now</b>.</p>'+
+    '<p class="small">Or tap “I have to read one for class” on the Book Finder screen in the library.'+(a.until?' This assignment shows until '+esc(new Date(a.until+'T12:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric'}))+'.':'')+'</p><p class="url">'+esc(link)+'</p>';
+  new QRCode(document.getElementById('qr'),{text:link,width:520,height:520,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+}).catch(function(){ document.getElementById('page').innerHTML='<h1>The sign can\'t load right now</h1><p class="note">Try again in a minute.</p>'; });
+</script>
+</body>
+</html>

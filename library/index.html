@@ -184,6 +184,8 @@ body.still #wall .row{animation-play-state:paused!important}
 .cantfind b{display:block;font-size:19px;margin-bottom:8px}.cantfind p{margin:0 0 10px;font-size:17px}
 .cfb{display:flex;flex-wrap:wrap;gap:8px}.cantfind .btn{font-size:17px;padding:10px 16px;min-height:48px}
 @media (prefers-reduced-motion: reduce){ *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition:none!important;scroll-behavior:auto!important} #wall .row{animation:none!important} }
+.nmtbox{max-width:900px;margin:16px auto 0;background:#fff;border:2px solid var(--line);border-radius:16px;padding:14px 16px;text-align:center}
+.nmtbox b{display:block;font-size:20px;margin-bottom:10px}.nmtb{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.nmtb .btn{font-size:17px;padding:10px 16px;min-height:48px}
 </style>
 </head>
 <body>
@@ -256,8 +258,12 @@ var params = new URLSearchParams(location.search);
 function fixedCampus(){ var c=(params.get('campus')||'').toLowerCase(); return campuses().filter(function(x){return x.toLowerCase()===c;})[0]||''; }
 var S, LOG;
 function reset(){
+  // A visit that got past the welcome screen but never reached any books: counted as "started but left" (nothing else is sent).
+  if(S && !LOG && S.step && ['welcome','loading','error'].indexOf(S.step)<0 && /^https?:/.test(location.protocol)){
+    try{ navigator.sendBeacon('api/event', new Blob([JSON.stringify({campus:S.campus, started:1, searches:0})],{type:'text/plain'})); }catch(e){}
+  }
   sendLog();
-  S={step:'welcome', mode:'quiz', campus:fixedCampus(), kind:'', genres:[], interests:[], feel:'', len:'', series:'', results:[], shown:0, chosen:null, page:[], likeBook:null, letter:'★', likeKind:'all', reader:'', wants:[], assign:'', lang:'', quick:''};
+  S={step:'welcome', mode:'quiz', campus:fixedCampus(), kind:'', genres:[], interests:[], feel:'', len:'', series:'', results:[], shown:0, chosen:null, page:[], likeBook:null, letter:'★', likeKind:'all', reader:'', wants:[], assign:'', lang:'', quick:'', not:{}};
   LOG=null; stopSpeaking(); LANG=LANG0; document.body.classList.remove('big'); BIGPEND=0; closeBack();
 }
 var STEPS = ['campus','reader','assign','want','kind','genres','interests','feel','len','series'];
@@ -269,6 +275,7 @@ function curAssign(){ if(!S || S.reader!=='have' || !S.assign) return null; retu
 function assignOK(b){
   var a=curAssign(); if(!a) return true;
   if(b.es){ if(!a.es) return false; } else if(b.gn){ if(!a.gn) return false; } else if(b.nf){ if(!a.nf) return false; } else if(!a.fic) return false;
+  if(a.noManga && fmtOf(b)==='manga') return false; if(a.noVerse && fmtOf(b)==='verse') return false;
   var p=b.p||0; if(a.minP && p<a.minP) return false; if(a.maxP && p>a.maxP) return false;
   if(a.genres && a.genres.length && !(b.g||[]).some(function(g){return a.genres.indexOf(g)>-1;})) return false;
   return true;
@@ -305,7 +312,7 @@ function sendLog(){
 }
 function logSearch(list, outTop){
   LOG = LOG || {campus:S.campus, searches:0, shown:[], picked:[], wantedOut:[], noResult:0};
-  if(BIGPEND||document.body.classList.contains('big')) LOG.big=1; if(LANG==='es') LOG.es=1; if(S.card) LOG.card=1; if(BACKPEND) LOG.back=1; if(PAGESPEND) LOG.pages=1; BACKPEND=PAGESPEND=0;
+  if(BIGPEND||document.body.classList.contains('big')) LOG.big=1; if(LANG==='es') LOG.es=1; if(S.card) LOG.card=1; if(BACKPEND) LOG.back=1; if(S.aqr) LOG.aqr=1; if(S.topic) LOG.topic=1; if(PAGESPEND) LOG.pages=1; BACKPEND=PAGESPEND=0;
   LOG.searches++; LOG.campus=S.campus; LOG.kind=S.mode==='like'?'loved':S.mode==='quick'?'quick':S.kind; LOG.quick=S.mode==='quick'?S.quick:''; LOG.lang=S.mode==='quiz'?bookLang():''; LOG.genres=S.genres.slice(); LOG.interests=S.interests.slice();
   LOG.feel=S.feel; LOG.len=S.len; LOG.series=S.series; LOG.reader=S.reader; LOG.wants=S.wants.slice(); LOG.assign=curAssign()?curAssign().id:'';
   if(!list.length) LOG.noResult++;
@@ -428,7 +435,7 @@ function buildWall(){
     ok.sort(function(a,b){ return (b.pick?1:0)-(a.pick?1:0) || hash(a.id+new Date().getHours())-hash(b.id+new Date().getHours()); });
     var rows=[[],[],[]]; ok.slice(0,60).forEach(function(b,k){rows[k%3].push(b);});
     wall.innerHTML=rows.map(function(r){
-      var cells=r.map(function(b){return '<div class="bk">'+cover(b)+(b.pick?'<span class="star">'+T('⭐ Staff pick')+'</span>':'')+'</div>';}).join('');
+      var cells=r.map(function(b){return '<div class="bk">'+cover(b)+(b.pick?'<span class="star">'+(b.pickT?T('🍎 Teacher pick'):T('⭐ Staff pick'))+'</span>':'')+'</div>';}).join('');
       return '<div class="row">'+cells+cells+'</div>';
     }).join('');
   }).catch(function(){ wall.innerHTML=''; });
@@ -524,6 +531,7 @@ function findBooks(){
   var pool=like ? DATA.books.filter(function(b){ var r=similar(b,S.likeBook); return r && r.why.length; })
     : quick ? DATA.books.filter(function(b){ return quick.test(b) && (quick.es || langOK(b)); })
     : DATA.books.filter(function(b){ return kindOK(b) && fitsGenres(b); });
+  pool=pool.filter(notMine);
   var seed=String(Math.random());          // variety: equally good matches come up in a different order each search
   var started=Date.now();
   checkShelves(pool).then(function(shelves){
@@ -537,6 +545,7 @@ function findBooks(){
     all.sort(cmp); list.sort(cmp); list=spread(list);
     var outTop=all.slice(0,CFG.maxPicks).filter(function(x){return !x.inAt.length && x.sc>0;}).map(function(x){return x.b.id;});
     logSearch(list, outTop);
+    if(!pool.length && LOG) LOG.unmet = quick ? 'quick:'+S.quick : like ? '' : (S.kind||'any')+':'+S.genres.join('+');
     S.results=list; S.shown=0; S.fit=pool.length;
     setTimeout(function(){ S.step='results'; draw(); }, Math.max(0,900-(Date.now()-started)));
   }).catch(function(){ S.step='error'; draw(); });
@@ -554,6 +563,7 @@ function spread(list){
 }
 // What they could change to see more (shown when 0, 1, or 2 books fit).
 function loosenTips(){
+  var n=S.not||{}; if(Object.keys(n).some(function(k){ return k==='read' ? (n.read||[]).length : n[k]; })) return [T('Tap ↩ Undo to bring back the books “Not my thing” left out.')];
   if(S.mode==='like') return [T('Try a different book you loved.')];
   if(S.mode==='quick') return [T('Try another button, or go back and tap “Help me find a book.”')];
   var t=[];
@@ -562,6 +572,37 @@ function loosenTips(){
   if(S.genres.length<3) t.push(T('Pick one or two more kinds of story.'));
   if(S.wants.length) t.push(T('Tap fewer things on “What would make a book work for you?”'));
   return t.slice(0,2);
+}
+// 🤔 Not my thing: one tap changes THIS search (nothing is saved about the student). Each is a plain filter on the book's facts.
+var NMT=[['long','🐘','Too long'],['serious','🌧️','Too serious'],['action','💥','Not enough action'],['romance','💔','Too much romance'],
+  ['easier','🧩','Something easier to follow'],['harder','🧠','Something more challenging'],['read','✅','I\'ve read these'],['kinds','🔀','Different kinds of story']];
+function notMine(b){
+  var n=S.not||{}, lvl=b.lvl||'mid', f=fmtOf(b);
+  if(n.long && (b.p||0)>260) return false;
+  if(n.serious && (b.feel==='emotional' || (b.g||[]).indexOf('horror')>-1)) return false;
+  if(n.action && !(b.feel==='intense' || (b.g||[]).some(function(g){return ['adventure','thriller','horror','mystery'].indexOf(g)>-1;}))) return false;
+  if(n.romance && (b.g||[]).indexOf('romance')>-1) return false;
+  if(n.easier && !(lvl==='easy' || f==='graphic' || f==='manga' || f==='verse')) return false;
+  if(n.harder && lvl!=='hard') return false;
+  if(n.read && n.read.indexOf(b.id)>-1) return false;
+  return true;
+}
+function drawNmt(){
+  var el=document.getElementById('nmtBox'); if(!el) return;
+  el.hidden=false; el.innerHTML='<b>'+T('What wasn\'t right? Tap one and we\'ll look again.')+'</b><div class="nmtb">'+NMT.map(function(o){ return '<button class="btn" data-nmt="'+o[0]+'"><span aria-hidden="true">'+o[1]+'</span> '+T(o[2])+'</button>'; }).join('')+'</div>';
+  el.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function applyNmt(k){
+  if(LOG){ LOG.nmt=LOG.nmt||[]; if(LOG.nmt.indexOf(k)<0) LOG.nmt.push(k); }
+  if(k==='kinds'){ S.not={}; S.step = S.mode==='like' ? 'like' : S.mode==='quick' ? 'quick' : 'genres'; draw(); return; }
+  S.not=S.not||{};
+  if(k==='read'){ S.not.read=(S.not.read||[]).concat(S.page.map(function(r){return r.b.id;})); }
+  else { S.not[k]=1; if(k==='easier') delete S.not.harder; if(k==='harder') delete S.not.easier; }
+  findBooks();
+}
+function nmtLine(){
+  var n=S.not||{}, on=NMT.filter(function(o){ return o[0]==='read' ? (n.read||[]).length : n[o[0]]; });
+  return on.length ? '<p class="few">'+T('Changed for you: ')+on.map(function(o){return T(o[2]);}).join(' · ')+' <button class="btn" data-act="nmtUndo" style="padding:6px 14px;font-size:16px;min-height:40px">'+T('↩ Undo')+'</button></p>' : '';
 }
 function pageSize(){
   var rest=S.results.slice(S.shown), top=rest[0]?rest[0].sc:0, n=CFG.minPicks;
@@ -576,18 +617,19 @@ function drawResults(){
   if(!S.results.length){
     setBar('<button class="btn" data-act="back">'+T('← Change my answers')+'</button><button class="btn go" data-act="home">'+T('Start over')+'</button>');
     var tips=loosenTips().map(function(x){return '<li>'+x+'</li>';}).join('');
-    return S.fit ? '<div class="none"><div class="em">🙈</div><h2>'+T('Every match is checked out right now')+'</h2><p class="hint">'+T('Try different answers, or ask at the desk.')+'</p>'+(tips?'<ul class="tips">'+tips+'</ul>':'')+'</div>'
-      : '<div class="none"><div class="em">🔎</div><h2>'+T('Nothing on our shelves fits all of that')+'</h2><p class="hint">'+T('Change one answer and we\'ll look again:')+'</p>'+(tips?'<ul class="tips">'+tips+'</ul>':'')+'</div>';
+    return S.fit ? '<div class="none"><div class="em">🙈</div><h2>'+T('Every match is checked out right now')+'</h2><p class="hint">'+T('Try different answers, or ask at the desk.')+'</p>'+(tips?'<ul class="tips">'+tips+'</ul>':'')+nmtLine()+'</div>'
+      : '<div class="none"><div class="em">🔎</div><h2>'+T('Nothing on our shelves fits all of that')+'</h2><p class="hint">'+T('Change one answer and we\'ll look again:')+'</p>'+(tips?'<ul class="tips">'+tips+'</ul>':'')+nmtLine()+'</div>';
   }
   var n=pageSize(), page=S.results.slice(S.shown,S.shown+n);
   S.page=page; logShown(page);
   var more=S.results.length>S.shown+n || S.shown>0;
-  setBar('<button class="btn" data-act="back">'+(S.mode==='like'?''+T('← Pick a different book')+'':''+T('← Change my answers')+'')+'</button>'+(more?'<button class="btn" data-act="more">'+T('Show me different ones')+'</button>':'')+'<button class="btn" data-act="home">'+T('Start over')+'</button>');
+  setBar('<button class="btn" data-act="back">'+(S.mode==='like'?''+T('← Pick a different book')+'':''+T('← Change my answers')+'')+'</button>'+(more?'<button class="btn" data-act="more">'+T('Show me different ones')+'</button>':'')+'<button class="btn" data-act="nmt">'+T('🤔 Not my thing')+'</button><button class="btn" data-act="home">'+T('Start over')+'</button>');
   var head = S.mode==='like' && S.likeBook ? '<div class="because">'+cover(S.likeBook)+'<div><h2 style="text-align:left;margin:0">'+(S.shown?T('More books'):T('Books'))+''+T(' like ')+''+esc(S.likeBook.t)+'</h2><p class="hint" style="text-align:left;margin:0">'+T('Every one of these is on a shelf right now. Tap the one you want.')+'</p></div></div>'
     : '<h2>'+(S.shown?''+T('Here are some more')+'':''+T('Here are your books!')+'')+'</h2><p class="hint">'+T('Every one of these is on a shelf right now. Tap the one you want.')+'</p>';
   if(!S.shown && S.results.length<CFG.minPicks){
     var tp=loosenTips(); head+='<p class="few">'+(S.results.length===1?T('Only 1 book fits everything you picked right now.'):T('Only 2 books fit everything you picked right now.'))+(tp.length?' '+T('Want more? ')+tp[0]:'')+'</p>';
   }
+  head+=nmtLine();
   return head+'<div class="cards">'+
     page.map(function(r,k){
       var b=r.b, why=[], seen={};
@@ -596,13 +638,13 @@ function drawResults(){
       var sums = (b.es || LANG==='es') && b.sumEs ? '<p class="sum" lang="es">'+esc(b.sumEs)+'</p><p class="sum en">'+esc(b.sum)+'</p>' : '<p class="sum">'+esc(b.sum)+'</p>';
       return '<div class="card'+(b.pick?' staff':'')+'">'+cover(b)+'<div>'+
         '<button class="say" data-say="'+k+'" aria-label="Read it to me">🔊</button>'+
-        (b.pick?'<div class="badge">'+T('⭐ Staff pick')+'</div>':'')+
+        (b.pick?'<div class="badge">'+(b.pickT?T('🍎 Teacher pick'):T('⭐ Staff pick'))+'</div>':'')+
         '<h3>'+esc(b.t)+'</h3><p class="by">'+T('by ')+esc(b.a)+'</p>'+hookLine(b)+
         '<div class="chips">'+(isNew(b)?'<span class="loved">'+T('🆕 New on the shelf')+'</span>':'')+(curAssign()?'<span class="loved">'+T('✅ Counts for ')+''+esc(curAssign().name)+'</span>':'')+(DATA.loved[b.id]?'<span class="loved">'+T('💚 Students loved this')+'</span>':'')+(b.buzz&&why.join().indexOf('🔥')<0?'<span>'+T('🔥 Everyone\'s talking about it')+'</span>':'')+why.slice(0,4).map(function(w){return '<span>'+esc(T(w))+'</span>';}).join('')+
         (b.gb?'<span class="len">'+T('📖 Free sample')+'</span>':'')+(b.p?'<span class="len">'+T('about ')+''+b.p+''+T(' pages')+'</span>':'')+(b.s?'<span class="len">'+T('Book 1 of a series')+'</span>':'')+(b.es?'<span class="len">En español</span>':'')+'</div>'+
         whyLine(why)+sums+note+(b.cn?'<div class="heads">'+T('ℹ️ Content notes: ')+esc(LANG==='es'&&b.cnEs?b.cnEs:b.cn)+'</div>':'')+whereLine(r)+
         '<div class="acts"><button class="btn go" data-pick="'+k+'">'+T('Find this book')+'</button><button class="btn" data-back="'+k+'">'+T('📖 What’s it about?')+'</button></div></div></div>';
-    }).join('')+'</div>';
+    }).join('')+'</div><div class="nmtbox" id="nmtBox" hidden></div>';
 }
 // One-line hook (b.line / b.lineEs), written for the Book Finder.
 function hookText(b){ return ((LANG==='es'||b.es)&&b.lineEs) ? b.lineEs : (b.line||''); }
@@ -804,6 +846,9 @@ document.addEventListener('click',function(e){
   else if(d.lk){ S.likeKind=d.lk; S.letter='★'; draw(true); }
   else if(d.like){ S.likeBook=DATA.books.filter(function(b){return b.id===d.like;})[0]; if(S.likeBook) findBooks(); }
   else if(d.act==='home'){ reset(); draw(); }
+  else if(d.act==='nmt'){ drawNmt(); }
+  else if(d.nmt){ applyNmt(d.nmt); }
+  else if(d.act==='nmtUndo'){ S.not={}; findBooks(); }
   else if(d.act==='retry'){ S.step='loading'; draw(); loadCatalog().then(findBooks); }
   else if(d.act==='next'){ next(); }
   else if(d.act==='back'){ back(); }
@@ -850,7 +895,12 @@ app.innerHTML='<div class="loading"><span class="em">📖</span></div>';
 // A printed shelf card's QR code opens ?campus=north&like=<book id>: straight to books like it that are on the shelf right now (live, so never a checked-out book).
 loadCatalog().then(function(){ S.campus=fixedCampus()||S.campus; buildWall();
   var lk=params.get('like'), lb=lk && S.campus ? DATA.books.filter(function(b){return b.id===lk;})[0] : null;
-  if(lb){ S.mode='like'; S.likeBook=lb; S.card=1; findBooks(); } else draw(); });
+  var qk=params.get('quick'), qq=qk && S.campus ? BF_QUICK.filter(function(q){return q.id===qk;})[0] : null;
+  var as=params.get('assign'), aa=as && S.campus ? assignments().filter(function(a){return a.id===as;})[0] : null;
+  if(lb){ S.mode='like'; S.likeBook=lb; S.card=1; findBooks(); }
+  else if(qq){ S.mode='quick'; S.quick=qq.id; S.topic=1; findBooks(); }                                   // 🏷️ topic shelf card: "Love a good plot twist?"
+  else if(aa){ S.mode='quiz'; S.reader='have'; S.assign=aa.id; S.aqr=1; S.step='want'; draw(); }           // 📝 a teacher's assignment QR: skips straight to the questions
+  else draw(); });
 </script>
 </body>
 </html>
