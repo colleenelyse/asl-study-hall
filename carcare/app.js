@@ -64,11 +64,11 @@
       return '<a class="utile" href="#u/' + u.id + '" style="--uc:' + u.color + '"><div class="uicon"><span class="un">' + u.n + '</span>' + (CC.unitImg ? '<img class="uimg" src="img/units/unit-' + u.id + '.png" alt="">' : '<span class="ue">' + u.icon + '</span>') + '</div>' +
         '<h3>' + esc(u.name) + '</h3><div class="ut">' + esc(u.test) + '</div>' + (b !== undefined ? '<div class="best">Best quiz: ' + b + '%</div>' : '') + '</a>';
     }).join('');
-    var fb = best('final');
+    var fb = best('finaltest'), fbp = best('final');
     app.innerHTML =
       '<div class="card hero"><img class="cover" src="img/cover.png" alt=""><div class="txt"><h2>Car Care Essentials: study for the final</h2>' +
       '<p class="lead">Short notes, flashcards, quizzes that explain every answer, and hands-on practice for every unit. Tap 🔊 anywhere to hear it read aloud.</p>' + sayBtn('Car Care Essentials: study for the final. Short notes, flashcards, quizzes that explain every answer, and hands-on practice for every unit. Tap the speaker button anywhere to hear it read aloud.', 'Read this') + '</div></div>' +
-      '<a class="review" href="#final"><span class="big">🏁</span><div><b>Final Exam Review</b>Mixed questions from every unit, like the real final.' + (fb !== undefined ? ' Your best: ' + fb + '%.' : '') + '</div></a>' +
+      '<a class="review" href="#final"><span class="big">🏁</span><div><b>Final Exam Review</b>A 50-question test like the real final, or practice with answers as you go.' + (fb !== undefined ? ' Your best test: ' + fb + '%.' : fbp !== undefined ? ' Your best practice: ' + fbp + '%.' : '') + '</div></a>' +
       '<a class="review r3" href="#play"><span class="big">🎮</span><div><b>Games &amp; simulators</b>' + playCount() + ' hands-on activities: jump-start a car, change a flat, fix the brakes and more. Each one says which unit it practices.</div></a>' +
       '<a class="review r2" href="#partid"><span class="big">🔎</span><div><b>Part ID round</b>Name the part from a word bank, like the last section of the final.</div></a>' +
       '<div class="quick"><a href="#vin" class="qk">🔢 VIN decoder</a><a href="#tirecode" class="qk">🛞 Tire code reader</a><a href="#oilgrade" class="qk">🛢️ What does 5W-30 mean?</a><a href="#dash" class="qk">🚨 Dashboard lights</a><a href="#bench" class="qk">🧰 Workbench</a><a href="#tools" class="qk">🔧 Tool ID</a></div>' +
@@ -243,14 +243,115 @@
 
   /* ---------- final review ---------- */
   var FINAL_MIX = [['safety', 4], ['tools', 2], ['vin', 4], ['road', 4], ['oil', 4], ['brakes', 4], ['tires', 2], ['detail', 3], ['usedcar', 3]];
-  function finalReview() {
-    page('🏁 Final Exam Review', 'Questions from every unit, mixed like the final. The teacher’s review list: Safety, VIN, Roadside, Oil, Brakes, Detailing, Used Car, and Part ID. Tools and Tires were tested this semester too, so they’re mixed in.', ['#', 'Home'], '<div class="card" id="qz"></div>');
+  /* Test mode (2026-12-09): like the real final. 40 unit questions, then a 10-question Part ID section.
+     No answers until she turns it in; then a score by unit, every miss explained, simulators to try, and a run history. */
+  var TEST_MIX = [['safety', 5], ['tools', 2], ['vin', 5], ['road', 5], ['oil', 5], ['brakes', 5], ['tires', 3], ['detail', 5], ['usedcar', 5]];
+  function finalReview(mode) {
+    if (mode === 'test') return finalTest();
+    if (mode === 'practice') return finalPractice();
+    var runs = store.finalRuns || [];
+    var hist = runs.length ? '<div class="card"><h3>Your test runs</h3><div class="hist">' + runs.slice().reverse().map(function (r) {
+      var pct = Math.round(r.s / r.n * 100), d = new Date(r.d);
+      return '<div class="hrow"><span>' + esc(d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })) + ' ' + esc(d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })) + '</span><span class="hbar"><i class="' + (pct >= 80 ? 'g' : pct >= 60 ? 'y' : 'r') + '" style="width:' + pct + '%"></i></span><b>' + r.s + ' / ' + r.n + ' (' + pct + '%)</b></div>';
+    }).join('') + '</div></div>' : '';
+    page('🏁 Final Exam Review', 'Two ways to practice for the final. Pick one.', ['#', 'Home'],
+      '<div class="fmodes">' +
+      '<a class="fmode" href="#final/test"><span class="big">📝</span><div><b>Test mode: like the real final</b>50 questions: 40 from every unit, then 10 Part ID. No answers until you turn it in, just like a real test. Then you see your score for each unit and the why for everything you missed. Takes about 30 to 40 minutes.</div></a>' +
+      '<a class="fmode m2" href="#final/practice"><span class="big">💬</span><div><b>Practice mode: answers as you go</b>30 mixed questions. After each one you see if you were right and why. Good for warming up.</div></a>' +
+      '</div>' + sayBtn('Final Exam Review. Test mode: like the real final. 50 questions: 40 from every unit, then 10 Part ID. No answers until you turn it in. Then you see your score for each unit and the why for everything you missed. Practice mode: 30 mixed questions, with the answer and the why after each one.', 'Read') + hist);
+  }
+  function finalPractice() {
+    page('💬 Final Exam Review: practice', 'Questions from every unit, mixed like the final. The teacher’s review list: Safety, VIN, Roadside, Oil, Brakes, Detailing, Used Car, and Part ID. Tools and Tires were tested this semester too, so they’re mixed in.', ['#final', 'Final Exam Review'], '<div class="card" id="qz"></div>');
     var box = document.getElementById('qz');
     (function go() {
       var qs = [];
       FINAL_MIX.forEach(function (m) { qs = qs.concat(shuffle(unitQuestions(m[0])).slice(0, m[1])); });
-      runQuiz(box, shuffle(qs), { id: 'final', back: '#', again: go, byUnit: true });
+      runQuiz(box, shuffle(qs), { id: 'final', back: '#final', again: go, byUnit: true });
     })();
+  }
+  function dedupe(qs) { var seen = {}; return qs.filter(function (q) { var k = plain(q.q) + '|' + (q.pic ? q.pic.length : 0) + '|' + q.choices[q.ans].t; if (seen[k]) return false; seen[k] = 1; return true; }); }
+  function finalTest() {
+    page('📝 Final Exam Review: test mode', 'Like the real final: no answers until you turn it in. You can go back and change an answer before you turn it in. Stay on this page until you finish: leaving it starts the test over.', ['#final', 'Final Exam Review'], '<div class="card" id="qz"></div>');
+    var box = document.getElementById('qz');
+    var part1 = [];
+    TEST_MIX.forEach(function (m) { part1 = part1.concat(shuffle(dedupe(unitQuestions(m[0]))).slice(0, m[1])); });
+    part1 = shuffle(part1);
+    var pid = [];
+    CC.diagrams.filter(function (d) { return !d.steps; }).forEach(function (d) { pid.push(partQ(d, true)); });
+    pid = shuffle(dedupe(pid)).slice(0, 6);
+    for (var k = 0; k < 2; k++) { pid.push(toolQ(true)); pid.push(dashQ()); }
+    pid = shuffle(dedupe(pid)).slice(0, 10);
+    var qs = part1.concat(pid), N1 = part1.length, picks = [], i = 0;
+    function show() {
+      var q = qs[i], sec = i < N1 ? 'Part 1: Every unit' : 'Part 2: Part ID';
+      var readText = plain(q.q) + '. ' + q.choices.map(function (c, k) { return 'Choice ' + 'ABCDEFGH'[k] + ': ' + c.t + '.'; }).join(' ');
+      var answered = picks.filter(function (p) { return p !== undefined; }).length;
+      box.innerHTML = '<div class="qtop"><span class="qn">' + sec + ' · Question ' + (i + 1) + ' of ' + qs.length + '</span><span class="qs">' + answered + ' answered</span></div>' +
+        '<div class="bar"><i style="width:' + Math.round(answered / qs.length * 100) + '%"></i></div>' +
+        (i === N1 ? '<div class="msg info"><b>Part 2: Part ID.</b> Name the part, tool or light. Like the last part of the real final.</div>' : '') +
+        (q.pic ? '<div class="qpic">' + q.pic + '</div>' : '') +
+        '<div class="qq">' + q.q + '</div>' + sayBtn(readText, 'Read question and choices') +
+        '<div class="choices">' + q.choices.map(function (c, k) { return '<button class="choice' + (picks[i] === k ? ' picked' : '') + '" data-k="' + k + '"><b>' + 'ABCDEFGH'[k] + '</b><span>' + esc(c.t) + '</span></button>'; }).join('') + '</div>' +
+        '<div class="actions tnav">' + (i > 0 ? '<button class="btn ghost" id="bk">← Back</button>' : '') +
+        '<button class="btn primary" id="nx"' + (picks[i] === undefined ? ' disabled' : '') + '>' + (i + 1 < qs.length ? 'Next →' : 'Turn it in ✓') + '</button></div>' +
+        (picks[i] === undefined ? '<p class="note tnote">Tap an answer to go on.</p>' : '');
+      if (q.after) q.after(box);
+      box.querySelectorAll('.choice').forEach(function (b) {
+        b.onclick = function () {
+          picks[i] = +b.getAttribute('data-k');
+          box.querySelectorAll('.choice').forEach(function (c) { c.classList.toggle('picked', c === b); });
+          var nx = document.getElementById('nx'); nx.disabled = false; nx.focus({ preventScroll: true });
+          var tn = box.querySelector('.tnote'); if (tn) tn.remove();
+          nx.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        };
+      });
+      var bk = document.getElementById('bk'); if (bk) bk.onclick = function () { stopTalk(); i--; show(); };
+      document.getElementById('nx').onclick = function () { stopTalk(); if (picks[i] === undefined) return; i++; if (i < qs.length) { show(); window.scrollTo({ top: box.offsetTop - 70, behavior: 'smooth' }); } else done(); };
+    }
+    function done() {
+      var right = 0, by = {}, missed = [];
+      qs.forEach(function (q, k) {
+        var u = q.unit || 'tools', ok = picks[k] === q.ans;
+        if (!by[u]) by[u] = [0, 0];
+        by[u][1]++;
+        if (ok) { right++; by[u][0]++; } else missed.push({ q: q, k: picks[k], n: k + 1 });
+      });
+      var pct = Math.round(right / qs.length * 100);
+      setBest('finaltest', pct);
+      store.finalRuns = (store.finalRuns || []).concat([{ d: Date.now(), s: right, n: qs.length, by: by }]).slice(-10);
+      save();
+      var msg = pct === 100 ? 'Perfect!' : pct >= 90 ? 'Excellent. You’re ready.' : pct >= 80 ? 'Great work!' : pct >= 70 ? 'Close. Study the red units below.' : pct >= 60 ? 'Getting there. Study the red units below.' : 'Keep practicing. Start with the red units below.';
+      var units = Object.keys(by).sort(function (a, b) { return by[a][0] / by[a][1] - by[b][0] / by[b][1]; });
+      var rows = units.map(function (u) {
+        var U = unit(u), r = by[u], p = Math.round(r[0] / r[1] * 100);
+        return '<a class="urow" href="#u/' + u + '"><span>' + (U ? U.icon + ' ' + esc(U.name) : esc(u)) + '</span><span class="hbar"><i class="' + (p >= 80 ? 'g' : p >= 60 ? 'y' : 'r') + '" style="width:' + Math.max(p, 3) + '%"></i></span><b>' + r[0] + ' / ' + r[1] + '</b></a>';
+      }).join('');
+      var weak = units.filter(function (u) { return by[u][0] / by[u][1] < 0.8; }).slice(0, 3);
+      var study = weak.length ? '<div class="card inner"><h3>Study these next</h3>' + weak.map(function (u) {
+        var U = unit(u); if (!U) return '';
+        var sims = (CC.simList || []).filter(function (s) { return s.unit === u; }).slice(0, 3);
+        return '<div class="srow"><b>' + U.icon + ' ' + esc(U.name) + '</b> <span class="small">(' + by[u][0] + ' of ' + by[u][1] + ' right)</span><div class="chips">' +
+          '<a class="chipbtn on" href="#u/' + u + '">📖 Notes</a><a class="chipbtn" href="#cards/' + u + '">🃏 Flashcards</a><a class="chipbtn" href="#quiz/' + u + '">✅ Quiz</a>' +
+          sims.map(function (s) { return '<a class="chipbtn" href="#sim/' + s.id + '">' + s.icon + ' ' + esc(s.title) + '</a>'; }).join('') + '</div></div>';
+      }).join('') + '</div>' : '';
+      var talk = 'You got ' + right + ' out of ' + qs.length + '. ' + pct + ' percent. ' + msg + ' ' + units.map(function (u) { var U = unit(u); return (U ? U.name : u) + ': ' + by[u][0] + ' of ' + by[u][1] + '.'; }).join(' ');
+      box.innerHTML = '<div class="score"><div class="big">' + right + ' / ' + qs.length + '</div><div>' + pct + '% · ' + msg + '</div>' + sayBtn(talk, 'Read my score') + '</div>' +
+        '<div class="card inner"><h3>Your score by unit</h3><p class="small">Weakest first. Tap a unit to open its notes.</p><div class="ubars">' + rows + '</div></div>' + study +
+        (missed.length ? '<h3>What you missed (' + missed.length + ')</h3><div class="missed">' + missed.map(function (m) {
+          var q = m.q, picked = q.choices[m.k], good = q.choices[q.ans];
+          var t = 'Question ' + m.n + '. ' + plain(q.q) + '. You picked ' + picked.t + '. ' + (picked.why || '') + ' The answer is ' + good.t + '. ' + plain(q.why);
+          return '<div class="mrow">' + (q.pic ? '<div class="mpic">' + q.pic + '</div>' : '') + '<div><div class="mq"><span class="small">Question ' + m.n + '.</span> ' + q.q + '</div>' +
+            '<div class="mx">✗ You picked <b>' + esc(picked.t) + '</b>' + (picked.why ? ': ' + esc(picked.why) : '') + '</div>' +
+            '<div class="ma">✓ ' + esc(good.t) + '</div><div class="mw">' + q.why + '</div>' + sayBtn(t, 'Read why') + '</div></div>';
+        }).join('') + '</div>' : '<p>You didn’t miss any. 🎉</p>') +
+        '<div class="actions">' + (missed.length ? '<button class="btn primary" id="redo">Practice the ones I missed</button>' : '') + '<button class="btn" id="again">Take a new test</button><a class="btn ghost" href="#final">Done</a></div>';
+      if (pct >= 80) confetti();
+      var r = document.getElementById('redo');
+      if (r) r.onclick = function () { runQuiz(box, shuffle(missed.map(function (m) { return m.q; })).map(reshuffle), { back: '#final', again: finalTest }); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+      document.getElementById('again').onclick = function () { finalTest(); };
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    show();
   }
   function partIdRound() {
     page('🔎 Part ID round', 'Name the glowing part (or the picture) using the word bank, like the last part of the final.', ['#', 'Home'], '<div class="card" id="qz"></div>');
@@ -738,7 +839,7 @@
       case 'u': return unitPage(parts[1]);
       case 'cards': return cards(parts[1]);
       case 'quiz': return quiz(parts[1]);
-      case 'final': return finalReview();
+      case 'final': return finalReview(parts[1]);
       case 'partid': return partIdRound();
       case 'parts': return partsPage(parts[1]);
       case 'order': return orderPage(parts[1]);
