@@ -1146,4 +1146,115 @@
     count: function (u) { return INSPECT.filter(function (c) { return !u || c.u === u; }).length * 4; }
   };
 
+  /* ---------- Market and firm (Unit 3): one event, the market graph and one firm side by side, short run to long run ---------- */
+  var MF_MC = function (q) { return 0.15 * q * q - 1.2 * q + 4; }, MF_AVC = function (q) { return 0.05 * q * q - 0.6 * q + 4; };
+  var MF_Q0 = (1.2 + Math.sqrt(1.44 + 0.6)) / 0.3, MF_F = (5 - MF_AVC(MF_Q0)) * MF_Q0;
+  var MF_ATC = function (q) { return MF_AVC(q) + MF_F / q; };
+  function mfQ(P) { return (1.2 + Math.sqrt(1.44 - 0.6 * (4 - P))) / 0.3; }
+  var MF_STORIES = [
+    ['up', 'bagels', 'a bagel shop', 'A health report says bagels are a great breakfast, and many more people want them.'],
+    ['up', 'tomatoes', 'a tomato farm', 'A salsa recipe goes viral, and many more people want tomatoes.'],
+    ['up', 'phone cases', 'a phone-case maker', 'A popular new phone comes out, and everyone who buys one wants a case.'],
+    ['up', 'sunscreen', 'a sunscreen maker', 'The summer is extra hot and sunny, and many more people want sunscreen.'],
+    ['down', 'bagels', 'a bagel shop', 'Cream cheese, which people eat with bagels, gets much more expensive.'],
+    ['down', 'tomatoes', 'a tomato farm', 'A false rumor scares people away from eating tomatoes.'],
+    ['down', 'phone cases', 'a phone-case maker', 'New phones come with a tough shell built in, so fewer people want a case.'],
+    ['down', 'sunscreen', 'a sunscreen maker', 'The summer is cool and rainy, and fewer people want sunscreen.']
+  ];
+  function mfRender(el, it, done, opts) {
+    var test = opts && opts.test, up = it.dir === 'up', P2 = up ? 7 : 4, stage = 0, firstTry = [], fy = 5, FP, locked = false, dragOn = false;
+    var m2 = function (v) { return '$' + v.toFixed(2); };
+    el.innerHTML = '<div class="qtxt">' + esc(it.ev) + ' ' + MI.ui.sayBtn(it.ev) + '</div><p class="lead">Left: the whole market for ' + esc(it.good) + '. Right: ' + esc(it.firm) + ', one of many small firms in perfect competition. They start in long-run equilibrium at $5. Assume a constant-cost industry (costs don’t change as firms enter or leave).</p>' +
+      '<div class="mfrow" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center"><div style="flex:1 1 280px;max-width:360px"><div class="small" style="text-align:center;font-weight:700">🏬 The market</div><div class="gwrap small-g mfm"></div></div><div style="flex:1 1 280px;max-width:360px"><div class="small" style="text-align:center;font-weight:700">🏪 One firm</div><div class="gwrap small-g mff" style="touch-action:none"></div></div></div>' +
+      '<div class="mfstep" style="margin-top:10px"></div><div class="fb"></div>';
+    var mb = el.querySelector('.mfm'), fb = el.querySelector('.mff'), sb = el.querySelector('.mfstep'), fbk = el.querySelector('.fb');
+    function drawMarket() {
+      var p = Plot({ w: 320, h: 270, xmax: 20, ymax: 10 });
+      p.axes('Price', 'Quantity (thousands)');
+      p.fn(function (q) { return 9 - q / 2; }, 0, 18, C.d, 'D₁', { labAt: 59, lx: 4, ly: up ? 4 : 14 });
+      p.fn(function (q) { return q / 2 + 1; }, 0, 18, C.s, 'S₁', { labAt: 59, lx: 4 });
+      if (stage >= 1) {
+        p.fn(function (q) { return (up ? 13 : 7) - q / 2; }, 0, up ? 20 : 14, C.d, 'D₂', { labAt: 59, lx: 4, dash: true });
+        var q2 = up ? 12 : 6; p.guide(q2, P2, '', 'P₂ ' + m2(P2).replace('.00', '')); p.dot(q2, P2, '');
+      }
+      if (stage >= 4) {
+        p.fn(function (q) { return q / 2 + (up ? -3 : 3); }, up ? 6 : 0, up ? 20 : 14, C.s, 'S₂', { labAt: 59, lx: 4, dash: true });
+        p.dot(up ? 16 : 4, 5, 'LR', '#3ecf8e', 6, -8);
+      }
+      p.hguide(8, 5, '$5'); p.dot(8, 5, '');
+      mb.innerHTML = svg(p.html(), p.W, p.H, 'The market for ' + it.good);
+    }
+    function drawFirm() {
+      var p = Plot({ w: 320, h: 270, xmax: 12, ymax: 10 }); FP = p;
+      p.axes('Price, cost', 'Quantity (q)');
+      var P = dragOn ? fy : stage >= 4 ? 5 : stage >= 2 ? P2 : 5, q = mfQ(P);
+      if (stage === 3) { var a = MF_ATC(q); p.area([[0, P], [q, P], [q, a], [0, a]], up ? 'rgba(62,207,142,.4)' : 'rgba(255,107,107,.4)'); p.text(q / 2, (P + a) / 2 - 0.15, up ? 'Profit' : 'Loss', '#fff', 'middle', 11); }
+      p.fn(MF_MC, 1.2, 11.39, C.mc, 'MC', { labAt: 59, lx: 4 });
+      p.fn(MF_ATC, 2.6, 12, C.atc, 'ATC', { labAt: 59, lx: -30, ly: -6 });
+      p.fn(MF_AVC, 0.5, 12, C.avc, 'AVC', { labAt: 59, lx: -32, ly: 14 });
+      p.dot(6, MF_AVC(6), 'min AVC $2.20', C.avc, -44, 28);
+      if (dragOn) { p.line(0, P, 12, P, '#ffe14d', '', { w: 3.5 }); p.text(0.3, P + (P > 9 ? -0.5 : 0.3), 'P = MR = D  ' + m2(P), '#ffe14d', 'start', 11); }
+      else { p.line(0, P, 12, P, C.p, ''); p.text(0.3, P + (stage === 3 && !up ? -0.6 : 0.3), 'P = MR = D', C.p, 'start', 11); p.vguide(q, P, 'q ≈ ' + q.toFixed(1)); }
+      fb.innerHTML = svg(p.html(), p.W, p.H, 'One firm’s cost curves and price');
+    }
+    function draw() { drawMarket(); drawFirm(); }
+    var STEPS = [
+      { q: 'Step 1 of 4: What happens in the MARKET?', ch: [['dr', 'Market demand shifts right'], ['dl', 'Market demand shifts left'], ['sr', 'Market supply shifts right'], ['sl', 'Market supply shifts left']], ans: up ? 'dr' : 'dl',
+        why: function () { return (up ? 'More buyers want ' + it.good + ' at every price, so market DEMAND shifts RIGHT.' : 'Fewer buyers want ' + it.good + ' at every price, so market DEMAND shifts LEFT.') + ' Supply doesn’t shift yet: nothing changed for sellers. The market price ' + (up ? 'rises' : 'falls') + ' from $5 to ' + m2(P2) + '.'; } },
+      { drag: true, q: 'Step 2 of 4: The firm is a price taker. Drag its yellow price line (or use the buttons) to its new price.',
+        why: function () { return 'A perfectly competitive firm takes the MARKET price, so its price line (P = MR = D) moves to the new market price, ' + m2(P2) + '. The firm’s line is flat because it can sell all it wants at that price.'; } },
+      { q: 'Step 3 of 4: In the short run, how is the firm doing?', ch: [['profit', 'It earns an economic profit'], ['loss', 'It takes a loss but keeps producing'], ['zero', 'It earns zero economic profit'], ['shut', 'It shuts down']], ans: up ? 'profit' : 'loss',
+        why: function () { return up ? 'At $7 the firm makes more (where P = MR = MC, about 10 units). The price is ABOVE ATC there, so it earns an economic profit: the green rectangle.' : 'At $4 the firm makes less (where P = MR = MC, 8 units). The price is BELOW ATC there, so it takes a loss (the red rectangle). But $4 is above the lowest AVC ($2.20), so it keeps producing in the short run: it covers its variable costs and part of its fixed cost.'; } },
+      { q: 'Step 4 of 4: What happens in the LONG RUN?', ch: [['in', 'Firms enter; market supply shifts right'], ['out', 'Firms leave; market supply shifts left'], ['none', 'Nothing: the ' + (up ? 'profit' : 'loss') + ' lasts'], ['dback', 'Market demand shifts back']], ans: up ? 'in' : 'out',
+        why: function () { return up ? 'Economic profit attracts NEW firms. Entry shifts market SUPPLY RIGHT until the price falls back to the lowest ATC ($5). Each firm is back to zero economic profit, making about 8.8 units. The market sells more in total because there are more firms.' : 'Losses make some firms LEAVE. Exit shifts market SUPPLY LEFT until the price rises back to the lowest ATC ($5). The firms that stay are back to zero economic profit, making about 8.8 units. The market sells less in total because there are fewer firms.'; } }
+    ];
+    function showStep() {
+      var s = STEPS[stage];
+      if (!s) { finish(); return; }
+      if (s.drag) {
+        dragOn = true; drawFirm();
+        sb.innerHTML = '<div class="qtxt" style="font-size:1rem">' + esc(s.q) + ' ' + MI.ui.sayBtn(s.q) + '</div><div class="mvbtn"><span><b>Firm’s price</b> <button class="chipbtn" data-y="0.5">▲ Up</button><button class="chipbtn" data-y="-0.5">▼ Down</button></span></div><div class="actions"><button class="btn primary mfchk">Check the firm’s price</button></div>';
+        sb.querySelectorAll('[data-y]').forEach(function (b) { b.onclick = function () { if (locked) return; fy = Math.max(0.5, Math.min(9.5, fy + +b.dataset.y)); drawFirm(); }; });
+        sb.querySelector('.mfchk').onclick = function () { answer(Math.abs(fy - P2) <= 0.25, 'You set ' + m2(fy) + '.'); };
+      } else {
+        sb.innerHTML = '<div class="qtxt" style="font-size:1rem">' + esc(s.q) + ' ' + MI.ui.sayBtn(s.q) + '</div><div class="choices">' + (stage === 0 ? s.ch.slice().sort(function () { return Math.random() - 0.5; }) : s.ch).map(function (c, i) { return '<button class="choice mfc" data-k="' + c[0] + '"><b>' + 'ABCD'[i] + '</b><span>' + esc(c[1]) + '</span></button>'; }).join('') + '</div>';
+        sb.querySelectorAll('.mfc').forEach(function (b) { b.onclick = function () { if (locked) return; sb.querySelectorAll('.mfc').forEach(function (x) { x.disabled = true; if (!test && x.dataset.k === s.ans) x.classList.add('right'); }); if (test) b.style.borderColor = 'var(--purple)'; else if (b.dataset.k !== s.ans) b.classList.add('wrong'); answer(b.dataset.k === s.ans, 'You picked: ' + b.querySelector('span').textContent + '.'); }; });
+      }
+    }
+    function answer(ok, said) {
+      locked = true; firstTry.push(ok); var s = STEPS[stage];
+      if (s.drag) { fy = P2; dragOn = false; sb.querySelectorAll('button').forEach(function (b) { b.disabled = true; }); }
+      stage++; draw();
+      var why = s.why();
+      fbk.innerHTML = test ? '' : '<div class="msg ' + (ok ? 'good' : 'bad') + '">' + (ok ? '✅ <b>Right!</b> ' : '❌ <b>Not quite.</b> ' + esc(said) + ' ') + why + ' ' + MI.ui.sayBtn(why) + '</div>';
+      var last = stage >= STEPS.length;
+      fbk.insertAdjacentHTML('beforeend', '<div class="actions"><button class="btn primary mfnext">' + (last ? 'See how I did' : 'Next step →') + '</button></div>');
+      fbk.querySelector('.mfnext').onclick = function () { locked = false; fbk.innerHTML = ''; showStep(); };
+    }
+    function finish() {
+      var ok = firstTry.every(Boolean), n = firstTry.filter(Boolean).length, c = { t: n + ' of 4 steps right', ok: ok, why: '' };
+      sb.innerHTML = '';
+      if (test) { done(ok, c); return; }
+      var sum = up ? 'The whole story: demand rises → price rises → firms profit → new firms enter → supply rises → price falls back to min ATC, with zero economic profit again.' : 'The whole story: demand falls → price falls → firms take losses → some firms leave → supply falls → price rises back to min ATC, with zero economic profit again.';
+      fbk.innerHTML = '<div class="msg ' + (ok ? 'good' : 'bad') + '">' + (ok ? '✅ <b>All 4 steps right!</b> ' : '❌ <b>' + n + ' of 4 steps right.</b> ') + sum + ' ' + MI.ui.sayBtn(sum) + '</div><a class="small glink" href="#graph/pc-lr">🎛️ Play with this graph</a>';
+      done(ok, c);
+    }
+    var drag = null;
+    function ptY(e) { var r = fb.querySelector('svg').getBoundingClientRect(), sy = (e.clientY - r.top) * FP.H / r.height; return (sy - FP.Y(0)) * 10 / (FP.Y(10) - FP.Y(0)); }
+    fb.addEventListener('pointerdown', function (e) { if (!dragOn || locked) return; var a = ptY(e); if (Math.abs(a - fy) > 0.9) return; drag = { a: a, y: fy }; fb.setPointerCapture(e.pointerId); e.preventDefault(); });
+    fb.addEventListener('pointermove', function (e) { if (!drag) return; fy = Math.max(0.5, Math.min(9.5, Math.round((drag.y + ptY(e) - drag.a) * 4) / 4)); drawFirm(); });
+    function upd() { drag = null; } fb.addEventListener('pointerup', upd); fb.addEventListener('pointercancel', upd);
+    draw(); showStep();
+  }
+  MI.tryit.mfDrill = {
+    name: 'Market and firm', icon: '🏪', blurb: 'One event, two graphs side by side: shift the market, move the firm’s price, judge its profit, then play out the long run.',
+    make: function (u, n) {
+      if (u && u !== 3) return [];
+      var list = MF_STORIES.slice().sort(function () { return Math.random() - 0.5; }), out = [];
+      for (var i = 0; i < n; i++) { var x = list[i % list.length]; out.push({ u: 3, render: mfRender, dir: x[0], good: x[1], firm: x[2], ev: x[3], dk: 'mktfirm', q: esc(x[3]), ch: [{ t: 'Demand ' + (x[0] === 'up' ? 'right, profit, firms enter' : 'left, loss, firms leave'), ok: true, why: '' }] }); }
+      return out;
+    },
+    count: function (u) { return !u || u === 3 ? MF_STORIES.length : 0; }
+  };
+
 })();
