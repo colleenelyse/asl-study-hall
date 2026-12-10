@@ -1,0 +1,231 @@
+/* Four more practice games for the permit course (asl.cool/dmv), 2026-12-09, approved by Colleen. All drawn in code.
+   #/bus    Who Must Stop?     tap every car that must stop for the school bus (two-lane vs four-lane), plus bus and railroad questions.
+   #/truck  Truck No-Zones     tap every car the truck driver can't see, plus sharing-the-road questions.
+   #/next   What Happens Next? short cases: suspension, revocation, cancellation, denial, and how long.
+   #/car    Car Check          tap the part, then answer what the law says it must do.
+   Every answer comes from a lesson line (handbook pages shown). Practice only, no timer. */
+(function () {
+  'use strict';
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function lesson(r) {
+    var D = window.PERMIT || { units: [] }, U = (D.units || []).filter(function (x) { return x.id === r[0]; })[0], s = U && U.screens && U.screens[r[1]];
+    return s ? '<div class="src">📖 Rules of the Road' + (s.page ? ', page ' + esc(s.page) : '') + ' · <a href="#/u/' + r[0] + '/' + r[1] + '">' + esc(s.title) + '</a></div>' : '';
+  }
+  function did(k) { if (window.BADGE) window.BADGE.did(k); }
+  function css() {
+    if (document.getElementById('dr3css')) return;
+    var st = document.createElement('style'); st.id = 'dr3css';
+    st.textContent = '.dr3 svg.pic{width:100%;display:block;border-radius:14px;margin:0 auto}.dr3 .opts{display:grid;gap:8px;margin-top:10px}' +
+      '.dr3 .tapnow{background:var(--warnbg);color:var(--warnink);border-radius:10px;padding:8px 12px;font-weight:700;margin:0 0 8px}' +
+      '.dr3 .tc{cursor:pointer}.dr3 .ring{fill:none;stroke-width:5;display:none}.dr3 .tc.on .ring{display:block;stroke:#a685f2}.dr3 .tc.right .ring{display:block;stroke:#3ecf7a}.dr3 .tc.wrong .ring{display:block;stroke:#f2668b}.dr3 .tc.miss .ring{display:block;stroke:#f5c537;stroke-dasharray:8 6}' +
+      '.dr3 .case{background:var(--card2);border:2px solid var(--line);border-left:8px solid var(--yellow);border-radius:12px;padding:14px 16px;font-size:1.1em;margin-bottom:6px}' +
+      '.dr3 .spot{fill:rgba(255,255,255,.12);stroke:#fff;stroke-width:2.5;stroke-dasharray:5 4}.dr3 .spot.right{fill:rgba(62,207,122,.45);stroke:#3ecf7a;stroke-dasharray:none}.dr3 .spot.wrong{fill:rgba(242,102,139,.45);stroke:#f2668b;stroke-dasharray:none}';
+    document.head.appendChild(st);
+  }
+  function frame(main, title, i, n) { main.innerHTML = '<div class="card dr3"><div class="top"><span>' + title + ' · ' + (i + 1) + ' of ' + n + '</span></div><div id="dv"></div><div id="dq"></div></div>'; }
+  function nextBtn(main, last, go) {
+    var d = document.createElement('div'); d.className = 'row'; d.style.marginTop = '10px';
+    d.innerHTML = '<span class="grow"></span><button class="btn main">' + (last ? 'See my score' : 'Next ➜') + '</button>';
+    main.querySelector('.card').appendChild(d); d.querySelector('button').onclick = go;
+  }
+  function score(main, icon, right, n, msg, again, back) {
+    main.innerHTML = '<div class="card dr3"><h2>' + icon + ' ' + right + ' of ' + n + '</h2><p>' + (right === n ? msg : 'Play again until you get them all. The order changes every time.') + '</p>' +
+      '<div class="row"><a class="btn main" href="' + again + '?' + Date.now() + '">Play again</a>' + (back ? '<a class="btn" href="' + back[0] + '">' + back[1] + '</a>' : '') + '<a class="btn" href="#/">🏠 Course</a></div></div>';
+  }
+  function ask(main, o, done) {   // choices[0] is right; shown shuffled
+    var ch = shuffle(o.choices.map(function (c, k) { return k; }));
+    main.querySelector('#dq').innerHTML = '<p><b>' + esc(o.q) + '</b></p><div class="opts">' + ch.map(function (k) { return '<button class="opt" data-k="' + k + '"><span>' + esc(o.choices[k]) + '</span></button>'; }).join('') + '</div><div id="dfb"></div>';
+    main.querySelectorAll('#dq .opt').forEach(function (b) { b.onclick = function () {
+      var k = +b.getAttribute('data-k'), ok = k === 0;
+      main.querySelectorAll('#dq .opt').forEach(function (x) { x.disabled = true; if (+x.getAttribute('data-k') === 0) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
+      done(ok, '<b>' + (ok ? '✅ Right!' : '❌ The answer is: ' + esc(o.choices[0])) + '</b><div>' + esc(o.rule) + '</div>' + lesson(o.ref));
+    }; });
+  }
+  function fb(main, ok, html) { main.querySelector('#dfb').innerHTML = '<div class="fb ' + (ok ? 'ok' : 'no') + '">' + html + '</div>'; }
+  // a car seen from above, pointing up (rot 0) or down (180); tappable when must is given
+  function carTop(x, y, rot, color, must, k) {
+    var g = '<rect x="-15" y="-24" width="30" height="48" rx="7" fill="' + color + '" stroke="#fff" stroke-width="2"/><rect x="-11" y="-18" width="22" height="10" rx="2" fill="#2a2d33"/><rect x="-11" y="10" width="22" height="7" rx="2" fill="#2a2d33"/>';
+    return '<g class="tc" data-k="' + k + '" data-m="' + (must ? 1 : 0) + '" transform="translate(' + x + ',' + y + ') rotate(' + rot + ')"><circle class="ring" r="34"/>' + g + '<rect x="-30" y="-36" width="60" height="72" fill="transparent"/></g>';
+  }
+  // tap every car that matches; Check grades it
+  function tapCars(main, svgHtml, prompt, explain, ref, done) {
+    main.querySelector('#dv').innerHTML = '<div class="tapnow">👆 ' + prompt + ' Then tap Check.</div>' + svgHtml + '<div class="row" style="margin-top:8px"><span class="grow"></span><button class="btn main" id="tchk">Check</button></div><div id="dfb"></div>';
+    var cars = main.querySelectorAll('#dv .tc');
+    cars.forEach(function (c) { c.onclick = function () { if (!main.querySelector('#tchk')) return; c.classList.toggle('on'); }; });
+    main.querySelector('#tchk').onclick = function () {
+      this.parentNode.remove(); var ok = true;
+      cars.forEach(function (c) { var on = c.classList.contains('on'), m = c.getAttribute('data-m') === '1'; c.classList.remove('on');
+        if (on && m) c.classList.add('right'); else if (on && !m) { c.classList.add('wrong'); ok = false; } else if (!on && m) { c.classList.add('miss'); ok = false; } });
+      done(ok, '<b>' + (ok ? '✅ Exactly right!' : '❌ Not quite. Green = right, red = wrong, dashed yellow = you missed it.') + '</b><div>' + explain + '</div>' + lesson(ref));
+    };
+  }
+
+  // ===================== 🚌 Who Must Stop? =====================
+  var BUSR = ['special-stops', 4];
+  function busSvg(four, cars) {
+    var G = '<rect width="400" height="600" fill="#6a9a5a"/>';
+    if (four) G += '<rect x="80" width="240" height="600" fill="#4a4e57"/><line x1="197" y1="0" x2="197" y2="600" stroke="#f5c537" stroke-width="3"/><line x1="203" y1="0" x2="203" y2="600" stroke="#f5c537" stroke-width="3"/><line x1="140" y1="0" x2="140" y2="600" stroke="#fff" stroke-width="3" stroke-dasharray="20 16"/><line x1="260" y1="0" x2="260" y2="600" stroke="#fff" stroke-width="3" stroke-dasharray="20 16"/>';
+    else G += '<rect x="140" width="120" height="600" fill="#4a4e57"/><line x1="200" y1="0" x2="200" y2="600" stroke="#f5c537" stroke-width="3" stroke-dasharray="20 16"/>';
+    var bx = four ? 290 : 230;
+    G += '<g transform="translate(' + bx + ',290)"><rect x="-22" y="-70" width="44" height="140" rx="6" fill="#f5b800" stroke="#222" stroke-width="2"/><rect x="-16" y="-60" width="32" height="14" rx="2" fill="#2a2d33"/>' +
+      '<circle cx="-14" cy="-66" r="5" fill="#ff2a2a"/><circle cx="14" cy="-66" r="5" fill="#ff2a2a"/><circle cx="-14" cy="66" r="5" fill="#ff2a2a"/><circle cx="14" cy="66" r="5" fill="#ff2a2a"/>' +
+      '<line x1="-22" y1="-40" x2="-40" y2="-40" stroke="#222" stroke-width="3"/><polygon points="-46,-50 -38,-50 -32,-44 -32,-36 -38,-30 -46,-30 -52,-36 -52,-44" fill="#c8102e" stroke="#fff" stroke-width="2"/>' +
+      '<text y="10" text-anchor="middle" font-family="Arial" font-size="11" font-weight="900" fill="#222" transform="rotate(-90)">SCHOOL BUS</text></g>';
+    G += cars.join('');
+    return '<svg class="pic" viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg" style="max-width:380px">' + G + '</svg>';
+  }
+  function busRound(four) {
+    // spots: [x, y, rot, must]
+    var nb = four ? [[290, 450], [290, 545], [230, 430], [230, 530]] : [[230, 450], [230, 545]],
+      sb = four ? [[170, 150], [170, 50], [110, 130], [110, 35]] : [[170, 150], [170, 50]];
+    nb = shuffle(nb).slice(0, four ? 2 + Math.floor(Math.random() * 2) : 1 + Math.floor(Math.random() * 2));
+    sb = shuffle(sb).slice(0, four ? 1 + Math.floor(Math.random() * 2) : 1 + Math.floor(Math.random() * 2));
+    var cols = shuffle(['#3d8bf2', '#9a6cf0', '#e0453a', '#2fb37a', '#e98a2c', '#cfd3da']), k = 0, out = [];
+    nb.forEach(function (p) { out.push(carTop(p[0], p[1], 0, cols[k % 6], true, k++)); });
+    sb.forEach(function (p) { out.push(carTop(p[0], p[1], 180, cols[k % 6], !four, k++)); });
+    return { four: four, svg: busSvg(four, out) };
+  }
+  var BUSQ = [
+    { q: 'You stopped for a school bus. When may you go again?', choices: ['When the stop arm goes back in and the lights turn off, or the driver waves you on', 'As soon as the children are on the sidewalk', 'After 30 seconds'], rule: 'Stay stopped until the stop arm goes back in and the lights turn off, or the bus driver waves you on.', ref: ['special-stops', 5] },
+    { q: 'How far before a stop does a school bus start flashing its lights in town?', choices: ['At least 100 feet', 'At least 20 feet', 'At least 500 feet'], rule: 'A school bus flashes its lights at least 100 feet before a stop (200 feet in rural areas).', ref: ['special-stops', 5] },
+    { q: 'What happens if you pass a stopped school bus with its stop arm out?', choices: ['License suspension, a $300 fine and community service', 'Only a warning', 'A $25 fine'], rule: 'Passing a stopped school bus with flashing lights and the stop arm out leads to a license suspension, a $300 fine and community service.', ref: ['special-stops', 5] },
+    { q: 'A school bus is stopped with its arm out in a school parking lot. Must you stop?', choices: ['Yes', 'No, the law is only for roads'], rule: 'You must stop for a loading school bus on any roadway, highway or private road, and in school parking lots.', ref: BUSR },
+    { q: 'The railroad lights are flashing. Where do you stop?', choices: ['15 to 50 feet from the crossing', 'Right on the tracks', '5 feet from the crossing'], rule: 'Stop 15 to 50 feet from the crossing if the lights are flashing, the gate is down, or a train is coming.', ref: ['special-stops', 6] },
+    { q: 'The train passed and the gate went up. What do you do before you cross?', choices: ['Make sure the lights stopped flashing and check all the tracks for another train', 'Go right away', 'Honk and go'], rule: 'Go only after the gate is all the way up and the lights stop flashing. Then check all the tracks for another train.', ref: ['special-stops', 6] },
+    { q: 'Your car stalls on the railroad tracks. What do you do?', choices: ['Everyone gets out, calls 911, and moves away at an angle toward the train', 'Stay in the car and keep trying to start it', 'Get out and run away from the train along the tracks'], rule: 'Everyone gets out right away, call 911, and move away from the tracks at a 45-degree angle toward the train, away from flying pieces.', ref: ['special-stops', 8] },
+    { q: 'A crossing has only a crossbuck (the X-shaped railroad sign). It works like a…', choices: ['YIELD sign: slow down, look both ways and listen', 'STOP sign every time', 'Green light'], rule: 'A crossbuck works like a YIELD sign. Slow down, look both ways and listen for a train.', ref: ['special-stops', 7] }];
+  function bus(main) {
+    var deck = shuffle([busRound(false), busRound(true), busRound(false), busRound(true)]).concat(shuffle(BUSQ).slice(0, 4)), i = 0, right = 0;
+    function round() {
+      if (i >= deck.length) { if (right === deck.length) did('bus:perfect'); return score(main, '🚌', right, deck.length, '🎉 You know exactly when to stop!', '#/bus', ['#/u/special-stops/4', '📖 School buses']); }
+      var R = deck[i]; frame(main, '🚌 Who Must Stop?', i, deck.length);
+      var done = function (ok, html) { if (ok) right++; fb(main, ok, html); nextBtn(main, i + 1 >= deck.length, function () { i++; round(); }); };
+      if (R.svg) {
+        main.querySelector('#dq').innerHTML = '<p><b>' + (R.four ? 'A four-lane road.' : 'A two-lane road.') + '</b> The school bus is stopped to load children, with its lights flashing and the stop arm out.</p>';
+        tapCars(main, R.svg, 'Tap every car that must stop.', R.four ? 'On a four-lane road, cars behind the bus (on its side) must stop. Cars on the other side, going the opposite direction, do not have to stop. That is the only exception.' : 'On a two-lane road, every car must stop, from both directions.', BUSR, done);
+        main.querySelector('#dv').insertBefore(main.querySelector('#dq p'), main.querySelector('#dv').firstChild);
+      } else ask(main, R, done);
+    }
+    round();
+  }
+
+  // ===================== 🚚 Truck No-Zones =====================
+  var TRR = ['sharing-the-road', 7];
+  var SLOTS = [[210, 165, 1, 'right in front'], [210, 525, 1, 'right behind'], [290, 360, 1, 'beside the trailer on the right'], [290, 250, 1, 'beside the cab on the right'], [130, 330, 1, 'beside the trailer on the left'],
+    [130, 575, 0, 'well back in the next lane'], [290, 70, 0, 'well ahead in the next lane'], [130, 70, 0, 'well ahead in the next lane'], [210, 40, 0, 'far ahead']];
+  function truckSvg(cars) {
+    var G = '<rect width="420" height="620" fill="#6a9a5a"/><rect x="90" width="240" height="620" fill="#4a4e57"/><line x1="170" y1="0" x2="170" y2="620" stroke="#fff" stroke-width="3" stroke-dasharray="20 16"/><line x1="250" y1="0" x2="250" y2="620" stroke="#fff" stroke-width="3" stroke-dasharray="20 16"/>' +
+      '<g transform="translate(210,0)"><rect x="-28" y="214" width="56" height="58" rx="8" fill="#d9442f" stroke="#fff" stroke-width="2"/><rect x="-22" y="220" width="44" height="14" rx="3" fill="#2a2d33"/><rect x="-38" y="238" width="10" height="6" fill="#ddd"/><rect x="28" y="238" width="10" height="6" fill="#ddd"/>' +
+      '<rect x="-30" y="276" width="60" height="200" rx="4" fill="#e6e8ec" stroke="#888" stroke-width="2"/><text y="380" text-anchor="middle" font-family="Arial" font-size="14" font-weight="900" fill="#888" transform="rotate(-90 0 376)">TRUCK</text></g>' +
+      '<text x="10" y="610" font-family="Arial" font-size="12" fill="#fff">all traffic ⬆</text>';
+    return '<svg class="pic" viewBox="0 0 420 620" xmlns="http://www.w3.org/2000/svg" style="max-width:380px">' + G + cars.join('') + '</svg>';
+  }
+  function truckRound() {
+    var nz = shuffle(SLOTS.filter(function (s) { return s[2]; })).slice(0, 2 + Math.floor(Math.random() * 2)),
+      ok = shuffle(SLOTS.filter(function (s) { return !s[2]; })).slice(0, 1 + Math.floor(Math.random() * 2));
+    var cols = shuffle(['#3d8bf2', '#9a6cf0', '#2fb37a', '#e98a2c', '#cfd3da', '#f5c537']);
+    return { svg: truckSvg(nz.concat(ok).map(function (s, k) { return carTop(s[0], s[1], 0, cols[k], s[2], k); })), names: nz.map(function (s) { return s[3]; }) };
+  }
+  var TRQ = [
+    { q: 'A truck ahead is making a wide right turn and leaves a space on its right. What do you do?', choices: ['Stay back: never pull into that space', 'Pull into the space and pass on the right', 'Honk so the truck finishes faster'], rule: 'Trucks make wide right turns and may leave a space on the right. Do not pull into it.', ref: TRR },
+    { q: 'You are passing a big truck. How?', choices: ['Pass quickly, and don’t ride beside it', 'Slowly, so the driver notices you', 'Stay beside it until it moves over'], rule: 'Pass quickly. Do not ride beside a truck: along both sides are No-Zones.', ref: TRR },
+    { q: 'You are following a truck at night. What about your headlights?', choices: ['Dim them', 'Use high beams so the driver sees you', 'Turn them off'], rule: 'Dim your headlights when following a truck at night.', ref: TRR },
+    { q: 'How much space do you leave when you pass a bicycle?', choices: ['At least 3 feet from your side mirror to the bike', 'At least 1 foot', 'None: bikes must move over'], rule: 'Pass slowly and leave at least 3 feet from your side mirror to the bike.', ref: ['sharing-the-road', 4] },
+    { q: 'Can a car share a lane with a motorcycle?', choices: ['No: a motorcycle gets the whole lane', 'Yes, if the lane is wide', 'Yes, on the highway'], rule: 'A motorcycle gets the whole lane. Never share a lane with one.', ref: ['sharing-the-road', 2] },
+    { q: 'How far back do you follow a motorcycle?', choices: ['At least 3 to 4 seconds', '1 second', 'Right behind it, so other cars can’t cut in'], rule: 'Leave at least 3 to 4 seconds between you and a motorcycle ahead. Motorcycles can stop in a shorter distance than a car.', ref: ['sharing-the-road', 3] },
+    { q: 'You see an orange triangle on the back of a farm tractor. What does it mean?', choices: ['A slow-moving vehicle (usually 5 to 20 mph)', 'The driver is about to turn', 'A wide load'], rule: 'Farm tractors, construction machines and horse-drawn buggies usually go only 5 to 20 mph, and show an orange triangle on the back.', ref: ['sharing-the-road', 8] },
+    { q: 'You come up behind a horse on the road. What do you do?', choices: ['Pass slowly, and never honk', 'Honk so the rider knows you are there', 'Pass fast to get by quickly'], rule: 'Never honk your horn near a horse. Pass slowly and be ready to stop.', ref: ['sharing-the-road', 9] },
+    { q: 'Someone with a white cane is crossing the street. Who goes first?', choices: ['They do: stop and let them cross', 'You do, if your light is green', 'Whoever got there first'], rule: 'A person using a guide dog, white cane, wheelchair or other helping device has the right of way.', ref: ['sharing-the-road', 1] }];
+  function truck(main) {
+    var deck = [truckRound(), truckRound(), truckRound(), truckRound()].concat(shuffle(TRQ).slice(0, 4)), i = 0, right = 0;
+    function round() {
+      if (i >= deck.length) { if (right === deck.length) did('truck:perfect'); return score(main, '🚚', right, deck.length, '🎉 You stay out of the No-Zones!', '#/truck', ['#/u/sharing-the-road/7', '📖 Big trucks']); }
+      var R = deck[i]; frame(main, '🚚 Truck No-Zones', i, deck.length);
+      var done = function (ok, html) { if (ok) right++; fb(main, ok, html); nextBtn(main, i + 1 >= deck.length, function () { i++; round(); }); };
+      if (R.svg) tapCars(main, R.svg, 'Tap every car the truck driver can’t see (in a No-Zone).', 'No-Zones are right in front, right behind, and along both sides of the truck. Here: ' + esc(R.names.join(', ')) + '. Stay where the driver can see you in the side mirrors, and give trucks extra space: they need longer to stop.', TRR, done);
+      else ask(main, R, done);
+    }
+    round();
+  }
+
+  // ===================== ⚖️ What Happens Next? =====================
+  var CASES = [
+    ['Maya is 17. She drives with a little alcohol in her system, well under .08.', 'Her license is suspended for at least 3 months', ['Nothing: she is under the legal limit', 'A warning only'], 'Under 21: zero tolerance. Any trace of alcohol while driving means a suspension of at least 3 months.', ['dui', 2]],
+    ['Jordan is 19 and is convicted of DUI for the first time.', 'Revoked for at least 2 years', ['Suspended for 30 days', 'Revoked for 6 months'], 'A DUI conviction under 21 means the license is revoked for at least 2 years (first offense).', ['dui', 2]],
+    ['Sam is 30. Sam fails a breath test (BAC .10) for the first time.', 'Suspended for 6 months', ['Suspended for 1 week', 'Revoked for life'], 'Failing the test (.08 or more) means a statutory summary suspension of 6 months for a first offender.', ['dui', 5]],
+    ['Alex is 25 and refuses to take a breath test after being pulled over.', 'Suspended for 1 year', ['Nothing: you can always say no', 'Suspended for 1 month'], 'By driving in Illinois you have already agreed to be tested (implied consent). Refusing means a 1-year suspension for a first offender.', ['dui', 5]],
+    ['Chris is convicted of DUI for the second time in 20 years.', 'Revoked for at least 5 years', ['Revoked for at least 1 year', 'Suspended for 3 months'], 'A 2nd DUI conviction within 20 years means revocation for at least 5 years.', ['dui', 6]],
+    ['Taylor is 17 and is convicted of speeding twice in the same year.', 'Suspended for at least 30 days', ['Nothing until the third ticket', 'Revoked for life'], 'Under 21, two or more moving violations within 24 months means at least a 30-day suspension. (Adults get three in 12 months.)', ['teen-drivers', 9]],
+    ['Riley drives right past a stopped school bus with its stop arm out.', 'License suspension, a $300 fine and community service', ['A $50 fine', 'A warning'], 'Passing a stopped school bus with its stop arm out leads to a suspension, a $300 fine and community service.', ['special-stops', 5]],
+    ['Drew is caught drag racing on a city street.', 'Revocation', ['Only a fine', 'A 1-week suspension'], 'Drag racing or street racing can lead to revocation: the license is taken away with no end date.', ['losing-your-license', 1]],
+    ['Jamie is 16, has no license or permit, and drives the family car to a friend’s house.', 'Denial: Jamie can’t apply for a license until 18 (a permit is still possible)', ['Nothing, since nobody was hurt', 'A 1-week suspension'], 'Under 18, driving without a license or permit means you cannot apply for a license until your 18th birthday.', ['losing-your-license', 5]],
+    ['Morgan’s license is suspended, and Morgan drives anyway.', 'A longer suspension, and Morgan could go to jail', ['Nothing, if Morgan drives carefully', 'The suspension ends early'], 'Driving while suspended or revoked makes it longer, and you can go to jail.', ['losing-your-license', 6]],
+    ['Casey lied on a license application.', 'Cancellation', ['Nothing, once the license is printed', 'A $10 fine'], 'Lying on a license or ID application is a reason for cancellation: the license is ended until the reason is fixed.', ['losing-your-license', 4]],
+    ['Avery is 17. Avery’s mom decides to cancel Avery’s license.', 'She can: a parent can cancel it any time until 18', ['She can’t: only a judge can', 'Only after a ticket'], 'A parent or guardian can cancel a 16- or 17-year-old’s license at any time, for any reason, until they turn 18.', ['teen-drivers', 9]],
+    ['Parker leaves the scene of a crash where someone was hurt.', 'Revocation', ['A warning', 'A $100 fine'], 'Leaving the scene of a crash where someone was hurt or killed can lead to revocation, and criminal charges.', ['losing-your-license', 1]],
+    ['Quinn, 16, has a license for 2 months and drives 3 friends (none are family) home from school.', 'It’s against the rules: only one passenger under 20 for the first 12 months', ['That’s fine with a license', 'Fine if everyone wears a belt'], 'For the first 12 months with a license (or until 18), you may have only one passenger under 20. Brothers, sisters and your own children don’t count.', ['teen-drivers', 6]]];
+  function next(main) {
+    var deck = shuffle(CASES).slice(0, 8), i = 0, right = 0;
+    function round() {
+      if (i >= deck.length) { if (right === deck.length) did('next:perfect'); return score(main, '⚖️', right, deck.length, '🎉 You know what’s at stake!', '#/next', ['#/u/losing-your-license/0', '📖 Four ways to lose it']); }
+      var C = deck[i]; frame(main, '⚖️ What Happens Next?', i, deck.length);
+      main.querySelector('#dv').innerHTML = '<div class="case">' + esc(C[0]) + '</div>';
+      ask(main, { q: 'What happens next?', choices: [C[1]].concat(C[2]), rule: C[3], ref: C[4] }, function (ok, html) { if (ok) right++; fb(main, ok, html); nextBtn(main, i + 1 >= deck.length, function () { i++; round(); }); });
+    }
+    round();
+  }
+
+  // ===================== 🔧 Car Check =====================
+  var EQ = ['equipment', 0];
+  var PARTS = { brakes: [560, 262, 'brakes'], horn: [668, 188, 'horn'], head: [728, 165, 'headlight'], signal: [733, 202, 'front turn signal'], bumper: [747, 239, 'front bumper'], wind: [520, 98, 'windshield'], wiper: [565, 139, 'wiper'],
+    mirror: [471, 82, 'rearview mirror'], tail: [51, 161, 'taillight'], plate: [38, 215, 'license plate light'], muff: [131, 278, 'muffler']};
+  var CARQ = [
+    ['brakes', 'The foot brake must stop the car from 20 mph within…', ['30 feet', '55 feet', '100 feet'], 'The foot brake must stop the car from 20 mph within 30 feet.', ['equipment', 0]],
+    ['brakes', 'The emergency (parking) brake must stop the car from 20 mph within…', ['55 feet', '30 feet', '200 feet'], 'The emergency brake must stop it from 20 mph within 55 feet, and hold the car on a hill.', ['equipment', 0]],
+    ['horn', 'Your horn must be heard from…', ['200 feet', '20 feet', '1 mile'], 'A horn must be heard from 200 feet. Sirens, whistles and bells are only for emergency vehicles.', ['equipment', 4]],
+    ['head', 'Headlights must be on when you can’t see objects how far away?', ['1,000 feet', '100 feet', '50 feet'], 'Turn headlights on from sunset to sunrise, when you need your wipers, and when you can’t see objects 1,000 feet away.', ['equipment', 1]],
+    ['tail', 'Taillights must be seen from how far behind?', ['500 feet', '50 feet', '5,000 feet'], 'Cars need two red taillights you can see from 500 feet behind.', ['equipment', 2]],
+    ['signal', 'Turn signals must be seen from…', ['300 feet', '30 feet', '3,000 feet'], 'Turn signals on the front and rear must be visible from 300 feet.', ['equipment', 2]],
+    ['plate', 'The license plate light must make the plate readable from…', ['50 feet', '500 feet', '5 feet'], 'A white light must make the plate readable from 50 feet. It must be on whenever the headlights are on.', ['equipment', 2]],
+    ['mirror', 'Your rearview mirror must let you see at least how far behind?', ['200 feet', '20 feet', '2,000 feet'], 'A rearview mirror must let you see at least 200 feet behind.', ['equipment', 3]],
+    ['wind', 'How much tint may a windshield have?', ['Only a 6-inch strip across the top', 'As much as you like', 'Half of the windshield'], 'No tint on the windshield, except a 6-inch strip across the top. It must be clear of snow, ice, fog and cracks that block your view.', ['equipment', 3]],
+    ['wiper', 'Rain means you need your wipers. What else must be on?', ['Your headlights', 'Your hazard lights', 'Your high beams'], 'Illinois law: turn your headlights on whenever rain, snow or fog means you need your wipers.', ['equipment', 1]],
+    ['muff', 'What does the law say about the muffler?', ['It is required, and changing the exhaust to make it louder is illegal', 'It is optional', 'Louder is fine on weekends'], 'A muffler is required. Changing the exhaust to make it louder is illegal.', ['equipment', 4]],
+    ['bumper', 'Which vehicles must have front and rear bumpers?', ['Vehicles weighing 9,000 pounds or less', 'Only trucks', 'Only new cars'], 'Front and rear bumpers are required on vehicles weighing 9,000 pounds or less.', ['equipment', 4]]];
+  function carSide(mark) {
+    var G = '<rect width="800" height="320" fill="#26304a"/><rect y="290" width="800" height="30" fill="#4a4e57"/>' +
+      '<path d="M40,250 L40,170 Q44,140 90,134 L250,128 Q300,70 380,60 L500,60 Q540,62 600,130 L720,146 Q756,152 760,190 L760,250 Z" fill="#3d8bf2" stroke="#fff" stroke-width="3"/>' +
+      '<path d="M268,128 Q310,80 380,72 L420,72 L420,128 Z" fill="#9fd0ff" opacity=".8"/><path d="M432,72 L498,72 Q530,76 578,128 L432,128 Z" fill="#9fd0ff" opacity=".8"/>' +
+      '<line x1="160" y1="200" x2="700" y2="200" stroke="#2a6fd1" stroke-width="3"/><rect x="380" y="150" width="30" height="6" rx="3" fill="#2a6fd1"/>' +
+      '<circle cx="200" cy="262" r="38" fill="#222"/><circle cx="200" cy="262" r="16" fill="#999"/><circle cx="560" cy="262" r="38" fill="#222"/><circle cx="560" cy="262" r="16" fill="#999"/>' +
+      '<rect x="708" y="156" width="40" height="18" rx="6" fill="#fff6c8"/><rect x="720" y="196" width="26" height="12" rx="3" fill="#f5a623"/><rect x="730" y="228" width="34" height="22" rx="6" fill="#2a2d33"/>' +
+      '<rect x="40" y="148" width="22" height="26" rx="4" fill="#e0453a"/><rect x="30" y="200" width="16" height="30" fill="#f4f4f4" stroke="#333"/><circle cx="50" cy="196" r="3" fill="#fff"/><rect x="34" y="228" width="30" height="22" rx="6" fill="#2a2d33"/>' +
+      '<rect x="96" y="272" width="70" height="12" rx="5" fill="#777"/><rect x="460" y="72" width="22" height="8" rx="2" fill="#333"/><line x1="540" y1="128" x2="582" y2="146" stroke="#222" stroke-width="5"/>' +
+      '<path d="M660,186 l14,-8 v20 z" fill="#ddd"/>';
+    Object.keys(PARTS).forEach(function (k) { var p = PARTS[k]; G += '<circle class="spot' + (mark && mark[k] ? ' ' + mark[k] : '') + '" data-p="' + k + '" cx="' + p[0] + '" cy="' + p[1] + '" r="17"/>'; });
+    return '<svg class="pic" id="carv" viewBox="0 0 800 320" xmlns="http://www.w3.org/2000/svg" style="cursor:pointer">' + G + '</svg>';
+  }
+  function carCheck(main) {
+    var deck = shuffle(CARQ).slice(0, 8), i = 0, right = 0;
+    function round() {
+      if (i >= deck.length) { if (right === deck.length) did('car:perfect'); return score(main, '🔧', right, deck.length, '🎉 Your car passes inspection!', '#/car', ['#/u/equipment/0', '📖 Equipment']); }
+      var Q = deck[i], name = PARTS[Q[0]][2]; frame(main, '🔧 Car Check', i, deck.length);
+      main.querySelector('#dv').innerHTML = '<div class="tapnow">👆 Tap the ' + esc(name) + '.</div>' + carSide() + '<div id="dfb0"></div>';
+      var svg = main.querySelector('#carv');
+      svg.onclick = function (e) {
+        if (svg.dataset.done) return;
+        var p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; p = p.matrixTransform(svg.getScreenCTM().inverse());
+        var best = null, bd = 1e9; Object.keys(PARTS).forEach(function (k) { var d = Math.hypot(PARTS[k][0] - p.x, PARTS[k][1] - p.y); if (d < bd) { bd = d; best = k; } });
+        if (bd > 60) return;
+        svg.dataset.done = 1; var hit = best === Q[0], mark = {}; mark[Q[0]] = 'right'; if (!hit) mark[best] = 'wrong';
+        svg.outerHTML = carSide(mark);
+        main.querySelector('#dfb0').innerHTML = '<p>' + (hit ? '✅ That’s the ' + esc(name) + '.' : '❌ That’s the ' + esc(PARTS[best][2]) + '. The ' + esc(name) + (Q[0] === 'brakes' ? ' are' : ' is') + ' in green.') + '</p>';
+        ask(main, { q: Q[1], choices: Q[2], rule: Q[3], ref: Q[4] }, function (ok, html) { var both = ok && hit; if (both) right++; fb(main, ok, html + (ok && !hit ? '<div class="small">This one counts once you can find the part, too.</div>' : '')); nextBtn(main, i + 1 >= deck.length, function () { i++; round(); }); });
+      };
+    }
+    round();
+  }
+
+  window.DRILLS3 = { bus: function (m) { css(); bus(m); }, truck: function (m) { css(); truck(m); }, next: function (m) { css(); next(m); }, car: function (m) { css(); carCheck(m); } };
+})();
