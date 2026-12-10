@@ -24,8 +24,12 @@
       '.dr3 .spot{fill:rgba(255,255,255,.12);stroke:#fff;stroke-width:2.5;stroke-dasharray:5 4}.dr3 .spot.right{fill:rgba(62,207,122,.45);stroke:#3ecf7a;stroke-dasharray:none}.dr3 .spot.wrong{fill:rgba(242,102,139,.45);stroke:#f2668b;stroke-dasharray:none}';
     document.head.appendChild(st);
   }
-  function frame(main, title, i, n) { main.innerHTML = '<div class="card dr3"><div class="top"><span>' + title + ' · ' + (i + 1) + ' of ' + n + '</span></div><div id="dv"></div><div id="dq"></div></div>'; }
+  function frame(main, title, i, n) {
+    var lab = window.CHAL && window.CHAL.on ? window.CHAL.label(title) : title + ' · ' + (i + 1) + ' of ' + n;
+    main.innerHTML = '<div class="card dr3"><div class="top"><span>' + lab + '</span><button class="spk noprint" title="Read aloud" aria-label="Read aloud" data-say="dread">🔊</button></div><div id="dread"><div id="dv"></div><div id="dq"></div></div></div>';
+  }
   function nextBtn(main, last, go) {
+    if (window.CHAL && window.CHAL.on) return window.CHAL.next(main, go);   // Final Challenge (app.js) takes over the Next button
     var d = document.createElement('div'); d.className = 'row'; d.style.marginTop = '10px';
     d.innerHTML = '<span class="grow"></span><button class="btn main">' + (last ? 'See my score' : 'Next ➜') + '</button>';
     main.querySelector('.card').appendChild(d); d.querySelector('button').onclick = go;
@@ -243,26 +247,44 @@
     ['📱', 'You’re driving, and you left the paper insurance card at home.', { q: 'Does the insurance card on your phone count as proof?', choices: ['Yes', 'No, only paper counts'], rule: 'Always carry proof of insurance. An insurance card on your phone counts.', ref: ['owning-a-vehicle', 3] }],
     ['🗓️', 'A year goes by.', { q: 'How often do you pay to register a passenger car?', choices: ['Every year ($151 for a passenger car)', 'Once, when you buy it', 'Every 10 years'], rule: 'You pay registration fees every year. A passenger car costs $151 a year, and renewing more than one month late costs a $20 late fee.', ref: ['owning-a-vehicle', 1] }],
     ['🏷️', 'Your renewal sticker comes in the mail.', { q: 'Where does it go?', choices: ['The upper right of the rear plate', 'The windshield', 'The front plate, anywhere'], rule: 'Put your renewal sticker on the upper right of the rear plate.', ref: ['owning-a-vehicle', 2] }]];
-  function buy(main) {
-    var i = 0, right = 0, n = BUY.length;
+  function buy(main) { story(main, 'buy', '🔑', 'Buying a Car', BUY, '🎉 Your car is legal and on the road!', ['#/u/owning-a-vehicle/0', '📖 Buying a car']); }
+
+  // ===================== 🪪 The DMV Visit =====================
+  var LIC = ['license', 2];
+  var VISIT = [
+    ['🎒', 'Today you go to a Secretary of State driver’s license facility. First, the papers.', { tiles: [['Your date of birth', 1], ['Your Social Security number', 1], ['Where you live (residency)', 1], ['Your signature', 1], ['Your school grades', 0], ['That you own a car', 0], ['Your phone number', 0]], n: 4, intro: 'For a first standard license, you must bring proof of 4 things. Tap all 4.', rule: 'For a first standard license, bring proof of your date of birth, your Social Security number, where you live (residency) and your signature. One document can count for more than one thing.', ref: LIC }],
+    ['📠', 'You only have a copy of your birth certificate from the printer.', { q: 'Will the facility take a photocopy?', choices: ['No: photocopies are not accepted', 'Yes, if it is in color', 'Yes, if a parent signs it'], rule: 'Photocopies are not accepted. Bring the real document.', ref: LIC }],
+    ['🪪', 'You already have your instruction permit with you.', { q: 'Does your instruction permit count as ID for your license?', choices: ['No', 'Yes'], rule: 'Your instruction permit does not count as ID. Bring the documents that prove each thing.', ref: LIC }],
+    ['👓', 'First test: the vision screening.', { q: 'What vision do you need (with or without glasses or contacts)?', choices: ['At least 20/40', 'Perfect 20/20', 'At least 20/100'], rule: 'You need vision of at least 20/40, with or without glasses or contacts. Between 20/41 and 20/70, you may drive in daylight only.', ref: ['license', 5] }],
+    ['↔️', 'The screening also checks your side (peripheral) vision.', { q: 'How much side vision do you need?', choices: ['At least 140 degrees', 'At least 45 degrees', 'At least 360 degrees'], rule: 'You need at least 140 degrees of side vision (peripheral vision), with or without glasses or contacts.', ref: ['license', 5] }],
+    ['🤟', 'Your friend is Deaf and is getting a license next month.', { q: 'Can the Secretary of State give her an interpreter?', choices: ['Yes: ask before the visit', 'No', 'Only if she brings her own'], rule: 'Interpreters are available for people who are deaf or hard of hearing. Ask before your visit (312-814-5683, or 888-261-5238 TTY).', ref: ['license', 7] }],
+    ['📖', 'Next: the written test. A classmate reads slowly and is worried.', { q: 'What help can he ask for?', choices: ['An oral exam: the test read aloud (Monday through Thursday)', 'Extra time at home with the book', 'Nothing: everyone takes it the same way'], rule: 'Oral exams can be asked for in person at any facility, Monday through Thursday, for people with a language barrier or a reading or learning disability.', ref: ['license', 7] }],
+    ['📝', 'You take the written test.', { q: 'How many tries do you get to pass it?', choices: ['Three tries within one year of paying your fee', 'One try', 'As many as you want'], rule: 'You get three tries to pass each exam within one year of paying your fee.', ref: ['license', 6] }],
+    ['📵', 'Someone at the next desk is caught looking at their phone during the test.', { q: 'What happens?', choices: ['They fail, and must wait 30 days to try again', 'Nothing, if they put it away', 'They get one more try right away'], rule: 'No phones or open books. If you are caught cheating, you fail and must wait 30 days to try again.', ref: ['license', 6] }],
+    ['💵', 'You passed! Time to pay for your instruction permit.', { q: 'How much does an instruction permit cost?', choices: ['$20', '$200', 'It’s free'], rule: 'An instruction permit costs $20. Fees can change, so check ilsos.gov for the newest prices.', ref: ['license', 9] }],
+    ['🏠', 'A few months later, your family moves to a new house.', { q: 'How soon must you tell the Secretary of State?', choices: ['Within 10 days', 'Within 1 year', 'Only when your license expires'], rule: 'Moved? Tell the Secretary of State within 10 days: at a DMV, on ilsos.gov, or by letter. Changed your name? Within 30 days.', ref: ['license', 4] }]];
+  function story(main, key, icon, title, list, msg, back) {
+    var i = 0, right = 0, n = list.length;
     function round() {
-      if (i >= n) { if (right === n) did('buy:perfect'); return score(main, '🔑', right, n, '🎉 Your car is legal and on the road!', '#/buy', ['#/u/owning-a-vehicle/0', '📖 Buying a car']); }
-      var B = BUY[i], Q = B[2]; frame(main, '🔑 Buying a Car', i, n);
+      if (i >= n) { if (right === n) did(key + ':perfect'); return score(main, icon, right, n, msg, '#/' + key, back); }
+      var B = list[i], Q = B[2]; frame(main, icon + ' ' + title, i, n);
       main.querySelector('#dv').innerHTML = '<div class="case"><span style="font-size:1.6em;margin-right:8px">' + B[0] + '</span>' + esc(B[1]) + '</div>';
       var done = function (ok, html) { if (ok) right++; fb(main, ok, html); nextBtn(main, i + 1 >= n, function () { i++; round(); }); };
       if (!Q.tiles) return ask(main, Q, done);
       var tiles = shuffle(Q.tiles);
-      main.querySelector('#dq').innerHTML = '<div class="tapnow">👆 Tap every paper you send (there are ' + Q.n + '). Then tap Check.</div><div class="tiles">' + tiles.map(function (x, k) { return '<button class="tile" data-k="' + k + '">' + esc(x[0]) + '</button>'; }).join('') + '</div><div class="row" style="margin-top:8px"><span class="grow"></span><button class="btn main" id="tchk">Check</button></div><div id="dfb"></div>';
+      main.querySelector('#dq').innerHTML = '<div class="tapnow">👆 ' + esc(Q.intro || 'Tap every paper you send (there are ' + Q.n + ').') + ' Then tap Check.</div><div class="tiles">' + tiles.map(function (x, k) { return '<button class="tile" data-k="' + k + '">' + esc(x[0]) + '</button>'; }).join('') + '</div><div class="row" style="margin-top:8px"><span class="grow"></span><button class="btn main" id="tchk">Check</button></div><div id="dfb"></div>';
       main.querySelectorAll('.tile').forEach(function (b) { b.onclick = function () { b.classList.toggle('on'); }; });
       main.querySelector('#tchk').onclick = function () {
         this.parentNode.remove(); var ok = true;
         main.querySelectorAll('.tile').forEach(function (b) { var on = b.classList.contains('on'), g = tiles[+b.getAttribute('data-k')][1]; b.disabled = true; b.classList.remove('on');
           if (on && g) b.classList.add('right'); else if (on && !g) { b.classList.add('wrong'); ok = false; } else if (!on && g) { b.classList.add('miss'); ok = false; } });
-        done(ok, '<b>' + (ok ? '✅ All 4, and nothing extra!' : '❌ Not quite. Green = right, red = not needed, dashed yellow = you missed it.') + '</b><div>' + esc(Q.rule) + '</div>' + lesson(Q.ref));
+        done(ok, '<b>' + (ok ? '✅ All ' + Q.n + ', and nothing extra!' : '❌ Not quite. Green = right, red = not needed, dashed yellow = you missed it.') + '</b><div>' + esc(Q.rule) + '</div>' + lesson(Q.ref));
       };
     }
     round();
   }
 
-  window.DRILLS3 = { bus: function (m) { css(); bus(m); }, truck: function (m) { css(); truck(m); }, next: function (m) { css(); next(m); }, car: function (m) { css(); carCheck(m); }, buy: function (m) { css(); buy(m); } };
+  function visit(main) { story(main, 'visit', '🪪', 'The DMV Visit', VISIT, '🎉 You’re ready for your visit!', ['#/u/license/2', '📖 Bring the right documents']); }
+
+  window.DRILLS3 = { bus: function (m) { css(); bus(m); }, truck: function (m) { css(); truck(m); }, next: function (m) { css(); next(m); }, car: function (m) { css(); carCheck(m); }, buy: function (m) { css(); buy(m); }, visit: function (m) { css(); visit(m); } };
 })();

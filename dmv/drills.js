@@ -37,9 +37,11 @@
     }; });
   }
   function frame(main, title, i, n) {
-    main.innerHTML = '<div class="card dr"><div class="top"><span>' + title + ' · ' + (i + 1) + ' of ' + n + '</span></div><div id="dv"></div><div id="dq"></div></div>';
+    var lab = window.CHAL && window.CHAL.on ? window.CHAL.label(title) : title + ' · ' + (i + 1) + ' of ' + n;
+    main.innerHTML = '<div class="card dr"><div class="top"><span>' + lab + '</span><button class="spk noprint" title="Read aloud" aria-label="Read aloud" data-say="dread">🔊</button></div><div id="dread"><div id="dv"></div><div id="dq"></div></div></div>';
   }
   function nextBtn(main, last, go) {
+    if (window.CHAL && window.CHAL.on) return window.CHAL.next(main, go);   // Final Challenge (app.js) takes over the Next button
     var d = document.createElement('div'); d.className = 'row'; d.style.marginTop = '10px';
     d.innerHTML = '<span class="grow"></span><button class="btn main">' + (last ? 'See my score' : 'Next ➜') + '</button>';
     main.querySelector('.card').appendChild(d); d.querySelector('button').onclick = go;

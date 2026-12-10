@@ -49,7 +49,9 @@
   function spk(id) { return '<button class="spk noprint" title="Read aloud" aria-label="Read aloud" data-say="' + id + '">🔊</button>'; }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-say]'); if (!b) return;
-    var el = document.getElementById(b.getAttribute('data-say')); if (el) say(el.innerText);
+    var el = document.getElementById(b.getAttribute('data-say')); if (!el) return;
+    var hid = [].slice.call(el.querySelectorAll('svg')); hid.forEach(function (s) { s.style.display = 'none'; });   // skip drawings' labels
+    var txt = el.innerText; hid.forEach(function (s) { s.style.display = ''; }); say(txt);
   });
   window.addEventListener('hashchange', function () { if (syn) syn.cancel(); });
 
@@ -109,7 +111,7 @@
     ['on-the-road', 'On the Road', 'Get a perfect game in Hazard Hunt, Three-Second Rule, Roundabout and Night Lights.', function () { return hasAll(['hazard:perfect', 'follow:perfect', 'round:perfect', 'night:perfect']); }, 0, '🛣️'],
     ['rule-keeper', 'Rule Keeper', 'Get a perfect game in Can I Park Here?, Who Must Stop?, At a Crash and What Happens Next?', function () { return hasAll(['park:perfect', 'bus:perfect', 'crash:perfect', 'next:perfect']); }, 0, '⚖️'],
     ['share-the-road', 'Share the Road', 'Get a perfect game in Truck No-Zones and Hand Signals.', function () { return hasAll(['truck:perfect', 'hand:perfect']); }, 0, '🚚'],
-    ['inspector', 'Inspector', 'Get a perfect game in Car Check and Buying a Car.', function () { return hasAll(['car:perfect', 'buy:perfect']); }, 0, '🔧'],
+    ['inspector', 'Inspector', 'Get a perfect game in Car Check, Buying a Car and The DMV Visit.', function () { return hasAll(['car:perfect', 'buy:perfect', 'visit:perfect']); }, 0, '🔧'],
     ['game-master', 'Game Master', 'Get a perfect game in every game on the Games page.', function () { return !!(GAMES && GAMES.length) && GAMES.every(function (g) { return !g[5] || S.badge.did[g[5]]; }); }, 0, '🎮']];
   function bimg(b, cls) { return b[5] ? '<div class="bemo' + (cls || '') + '">' + b[5] + '</div>' : '<img src="anim/badges/' + b[0] + '.png" alt="">'; }
   var badgeNew = [];
@@ -137,32 +139,61 @@
   }
 
   // ---------- games page (2026-12-09) ----------
-  // [href, icon, title, what it practices, section, perfect key (shows ✓)]
+  // [href, icon, title, what it practices, section, perfect key (shows ✓), unit it comes from]
   var GAMES = [
-    ['#/wheel', '🚘', 'Behind the Wheel', 'Use the controls: lights, wipers, signals, brakes', 'On the road', ''],
-    ['#/mirror', '🪞', 'Mirror Check', 'Mirrors and blind spots before you move', 'On the road', 'mirror:perfect'],
-    ['#/hazard', '🔎', 'Hazard Hunt', 'Spot every hazard, then choose what to do', 'On the road', 'hazard:perfect'],
-    ['#/follow', '⏱️', 'Three-Second Rule', 'Following distance, in good and bad weather', 'On the road', 'follow:perfect'],
-    ['#/round', '🔄', 'Roundabout', 'Yield, enter right, signal right to exit', 'On the road', 'round:perfect'],
-    ['#/night', '🌙', 'Night Lights', 'When to dim your high beams', 'On the road', 'night:perfect'],
-    ['#/hand', '✋', 'Hand Signals', 'Turn and stop signals with your arm', 'On the road', 'hand:perfect'],
-    ['#/road', '🛣️', 'Read the Road', 'Lines and markings on the road', 'Signs and rules', 'road:perfect'],
-    ['#/limit', '🎯', 'What’s the limit?', 'Illinois speed limits', 'Signs and rules', 'limit:1'],
-    ['#/limit?lv=2', '🎯', 'What’s the limit? Level 2', 'Read the road AND the signs', 'Signs and rules', 'limit:2'],
-    ['#/who', '🚗', 'Who goes first?', 'Right-of-way puzzles', 'Signs and rules', ''],
-    ['#/park', '🅿️', 'Can I Park Here?', 'Parking distances: hydrants, crosswalks, stop signs', 'Signs and rules', 'park:perfect'],
-    ['#/bus', '🚌', 'Who Must Stop?', 'School buses and railroad crossings', 'Signs and rules', 'bus:perfect'],
-    ['#/truck', '🚚', 'Truck No-Zones', 'Trucks, bikes, motorcycles and walkers', 'Signs and rules', 'truck:perfect'],
-    ['#/crash', '🚨', 'At a Crash', 'What to do, and when to report it', 'Laws and paperwork', 'crash:perfect'],
-    ['#/next', '⚖️', 'What Happens Next?', 'Suspension, revocation, and how long', 'Laws and paperwork', 'next:perfect'],
-    ['#/car', '🔧', 'Car Check', 'The equipment the law requires', 'Laws and paperwork', 'car:perfect'],
-    ['#/buy', '🔑', 'Buying a Car', 'Title, plates, insurance and registration', 'Laws and paperwork', 'buy:perfect']];
+    ['#/wheel', '🚘', 'Behind the Wheel', 'Use the controls: lights, wipers, signals, brakes', 'On the road', '', 'Safe Driving Skills'],
+    ['#/mirror', '🪞', 'Mirror Check', 'Mirrors and blind spots before you move', 'On the road', 'mirror:perfect', 'Speed, Passing and Lanes'],
+    ['#/hazard', '🔎', 'Hazard Hunt', 'Spot every hazard, then choose what to do', 'On the road', 'hazard:perfect', 'Sharing the Road'],
+    ['#/follow', '⏱️', 'Three-Second Rule', 'Following distance, in good and bad weather', 'On the road', 'follow:perfect', 'Safe Driving Skills'],
+    ['#/round', '🔄', 'Roundabout', 'Yield, enter right, signal right to exit', 'On the road', 'round:perfect', 'Who Goes First'],
+    ['#/night', '🌙', 'Night Lights', 'When to dim your high beams', 'On the road', 'night:perfect', 'Safe Driving Skills'],
+    ['#/hand', '✋', 'Hand Signals', 'Turn and stop signals with your arm', 'On the road', 'hand:perfect', 'Who Goes First'],
+    ['#/road', '🛣️', 'Read the Road', 'Lines and markings on the road', 'Signs and rules', 'road:perfect', 'Signals and Road Lines'],
+    ['#/limit', '🎯', 'What’s the limit?', 'Illinois speed limits', 'Signs and rules', 'limit:1', 'Speed, Passing and Lanes'],
+    ['#/limit?lv=2', '🎯', 'What’s the limit? Level 2', 'Read the road AND the signs', 'Signs and rules', 'limit:2', 'Speed, Passing and Lanes + Road Signs'],
+    ['#/who', '🚗', 'Who goes first?', 'Right-of-way puzzles', 'Signs and rules', '', 'Who Goes First'],
+    ['#/park', '🅿️', 'Can I Park Here?', 'Parking distances: hydrants, crosswalks, stop signs', 'Signs and rules', 'park:perfect', 'Parking and Safety Laws'],
+    ['#/bus', '🚌', 'Who Must Stop?', 'School buses and railroad crossings', 'Signs and rules', 'bus:perfect', 'Special Stops'],
+    ['#/truck', '🚚', 'Truck No-Zones', 'Trucks, bikes, motorcycles and walkers', 'Signs and rules', 'truck:perfect', 'Sharing the Road'],
+    ['#/crash', '🚨', 'At a Crash', 'What to do, and when to report it', 'Laws and paperwork', 'crash:perfect', 'Crashes and Tickets'],
+    ['#/next', '⚖️', 'What Happens Next?', 'Suspension, revocation, and how long', 'Laws and paperwork', 'next:perfect', 'Losing Your License + DUI'],
+    ['#/car', '🔧', 'Car Check', 'The equipment the law requires', 'Laws and paperwork', 'car:perfect', 'Your Car’s Equipment'],
+    ['#/buy', '🔑', 'Buying a Car', 'Title, plates, insurance and registration', 'Laws and paperwork', 'buy:perfect', 'Owning a Vehicle'],
+    ['#/visit', '🪪', 'The DMV Visit', 'Papers, vision, the written test, fees', 'Laws and paperwork', 'visit:perfect', 'Getting Your License'],
+    ['#/final', '🏁', 'Final Challenge', '2 rounds from every game: 26 in a row', 'Final', 'final:perfect', 'Every unit']];
+  // Final Challenge: 2 rounds from each drill game, back to back (the games call CHAL.label in frame() and CHAL.next instead of their own Next button)
+  var CHAL_GAMES = [['DRILLS', 'hunt'], ['DRILLS', 'follow'], ['DRILLS', 'hand'], ['DRILLS2', 'park'], ['DRILLS2', 'round'], ['DRILLS2', 'crash'], ['DRILLS2', 'night'], ['DRILLS3', 'bus'], ['DRILLS3', 'truck'], ['DRILLS3', 'next'], ['DRILLS3', 'car'], ['DRILLS3', 'buy'], ['DRILLS3', 'visit']];
+  window.CHAL = { on: false };
+  function finalGame() {
+    var list = shuffle(CHAL_GAMES.filter(function (g) { return window[g[0]] && window[g[0]][g[1]]; })), C = window.CHAL = { on: true, gi: 0, k: 0, done: 0, right: 0, per: 2, total: list.length * 2 };
+    C.label = function (title) { return '🏁 Final Challenge · ' + (C.done + 1) + ' of ' + C.total + ' · ' + title.replace(/^\S+\s/, ''); };
+    C.next = function (m, go) {
+      var ok = !!m.querySelector('#dfb .fb.ok'); C.done++; C.k++; if (ok) C.right++;
+      var d = document.createElement('div'); d.className = 'row'; d.style.marginTop = '10px';
+      d.innerHTML = '<span class="small mute">⭐ ' + C.right + ' of ' + C.done + '</span><span class="grow"></span><button class="btn main">' + (C.done >= C.total ? 'See my score' : 'Next ➜') + '</button>';
+      m.querySelector('.card').appendChild(d);
+      d.querySelector('button').onclick = function () { if (window.speechSynthesis) speechSynthesis.cancel(); window.scrollTo(0, 0); if (C.k < C.per) return go(); C.gi++; C.k = 0; start(); };
+    };
+    function start() {
+      if (C.gi >= list.length) {
+        C.on = false; if (C.right === C.total) did('final:perfect');
+        main.innerHTML = '<div class="card"><h2>🏁 ' + C.right + ' of ' + C.total + '</h2><p>' + (C.right === C.total ? '🎉 A perfect Final Challenge! You know this book.' : C.right >= C.total * 0.8 ? 'Great work! Play the games you missed, then try again for a perfect run.' : 'Keep practicing: play the games one at a time, then come back.') + '</p><div class="row"><a class="btn main" href="#/final?' + now() + '">Try again</a><a class="btn" href="#/games">🎮 Games</a><a class="btn" href="#/">🏠 Course</a></div></div>';
+        return;
+      }
+      var g = list[C.gi]; window[g[0]][g[1]](main);
+    }
+    start();
+  }
+
+  function gameTile(g) {
+    var ok = g[5] && S.badge.did[g[5]];
+    return '<a class="tool" href="' + g[0] + '" style="text-decoration:none"><b>' + g[1] + ' ' + esc(g[2]) + (ok ? ' <span title="Perfect game">✅</span>' : '') + '</b><span>' + esc(g[3]) + '</span><span class="gfrom">📘 From: ' + esc(g[6]) + '</span></a>';
+  }
   function gamesPage() {
     var done = GAMES.filter(function (g) { return g[5] && S.badge.did[g[5]]; }).length, all = GAMES.filter(function (g) { return g[5]; }).length, h = '';
-    ['On the road', 'Signs and rules', 'Laws and paperwork'].forEach(function (sec) {
-      h += '<h3 style="margin:14px 0 6px">' + sec + '</h3><div class="tools">' + GAMES.filter(function (g) { return g[4] === sec; }).map(function (g) {
-        var ok = g[5] && S.badge.did[g[5]];
-        return '<a class="tool" href="' + g[0] + '" style="text-decoration:none"><b>' + g[1] + ' ' + esc(g[2]) + (ok ? ' <span title="Perfect game">✅</span>' : '') + '</b><span>' + esc(g[3]) + '</span></a>';
+    ['Final', 'On the road', 'Signs and rules', 'Laws and paperwork'].forEach(function (sec) {
+      h += '<h3 style="margin:14px 0 6px">' + (sec === 'Final' ? 'Ready for a challenge?' : sec) + '</h3><div class="tools">' + GAMES.filter(function (g) { return g[4] === sec; }).map(function (g) {
+        return gameTile(g);
       }).join('') + '</div>';
     });
     main.innerHTML = '<div class="card"><h2>🎮 Games</h2><p class="small mute" style="margin-top:0">Practice by playing. ✅ = you got a perfect game (' + done + ' of ' + all + '). Every answer comes from the Rules of the Road.</p>' + h + '<div class="row" style="margin-top:12px"><a class="btn" href="#/badges">🎖️ My badges</a><a class="btn" href="#/">🏠 Course</a></div></div>';
@@ -179,6 +210,10 @@
       '<li>⭐ Questions you know cold: ' + r.qm + ' of ' + D.bank.length + '</li></ul>' +
       '<div class="row" style="margin-top:10px"><a class="btn main" href="#/test">📝 Take a practice test</a><a class="btn" href="#/review">🔁 Smart review' + (rc ? ' (' + rc + ' due)' : '') + '</a>' + (r.ready ? '<a class="btn" href="#/ready">🏅 Get my certificate</a>' : '') + '</div></div>';
 
+    var gd = GAMES.filter(function (g) { return g[5] && S.badge.did[g[5]]; }).length, gn = GAMES.filter(function (g) { return g[5]; }).length;
+    h += '<div class="card"><div class="row"><h2 class="grow" style="margin:0">🎮 Games and activities</h2><a class="btn sm" href="#/games">See them by topic</a></div><p class="small mute" style="margin:4px 0 10px">Play any of them, any time: no need to open a unit first. ✅ = perfect game (' + gd + ' of ' + gn + ').</p><div class="tools gtools">' +
+      GAMES.map(gameTile).join('') + '</div></div>';
+
     h += '<div class="card"><h2>📚 Learn it: one unit at a time</h2><p class="small mute" style="margin-top:0">Each unit is a short lesson (about 5 minutes) with a quick check, then a quiz. Go in any order.</p><div class="grid">' +
       (D.units.length ? D.units.map(function (u) {
         var st = ustate(u.id), b = (S.units[u.id] || {}).best;
@@ -189,13 +224,10 @@
     var T = function (href, icon, t, d) { return '<a class="tool" href="' + href + '" style="text-decoration:none"><b>' + icon + ' ' + t + '</b><span>' + d + '</span></a>'; };
     h += '<div class="card"><h2>🎯 Practice</h2><div class="tools">' +
       (pods().length ? T('#/listen', '🎧', 'Permit Ready podcast', 'Two hosts talk through each unit (not while you drive!)') : '') +
-      T('#/games', '🎮', 'Games', GAMES.length + ' games: hazards, parking, school buses, trucks and more') +
       T('#/test', '📝', 'Practice test', '35 questions, just like the real one') +
       T('#/review', '🔁', 'Smart review', 'Questions you missed come back until you know them') +
       T('#/shapes', '🔷', 'Sign shapes & colors', 'Learn these first: a sign’s shape tells you a lot') +
       T('#/numbers', '🔢', 'Must-know numbers', 'Feet, ages, hours and limits people forget') +
-      T('#/who', '🚗', 'Who goes first?', 'Right-of-way puzzles with pictures') +
-      T('#/wheel', '🚘', 'Behind the Wheel', 'Use the controls: lights, wipers, signals, brakes') +
       T('#/badges', '🎖️', 'My badges', BADGES.filter(function (b) { return S.badge.got[b[0]]; }).length + ' of ' + BADGES.length + ' earned') +
       T('#/signs', '🛑', 'All the signs', 'Every sign in the handbook, with what it means') +
       '</div></div>';
@@ -931,11 +963,12 @@
   function route() {
     var h = location.hash.replace(/\?.*$/, ''), m;
     if (podNow) { podNow.stop(); podNow = null; }
+    if (h !== '#/final') window.CHAL.on = false;
     document.getElementById('homeBtn').style.visibility = (h === '' || h === '#/' || h === '#') ? 'hidden' : 'visible';
     if ((m = /^#\/u\/([\w-]+)(?:\/(\d+))?/.exec(h))) return lesson(m[1], +(m[2] || 0));
     if ((m = /^#\/listen(?:\/([\w-]+))?/.exec(h))) return listen(m[1]);
     if ((m = /^#\/quiz\/([\w-]+)/.exec(h))) return quiz(m[1]);
-    var pages = { '#/test': test, '#/review': review, '#/numbers': numbers, '#/shapes': shapes, '#/who': who, '#/limit': limitGame, '#/road': roadGame, '#/range': function () { if (window.RANGE) window.RANGE.play(main); else home(); }, '#/mirror': function () { if (window.MIRROR) window.MIRROR.play(main); else home(); }, '#/wheel': function () { if (window.WHEEL) window.WHEEL.play(main); else home(); }, '#/signs': signLib, '#/teen': teen, '#/log': logPage, '#/bring': bring, '#/ready': ready, '#/badges': badgesPage, '#/games': gamesPage, '#/buy': function () { window.DRILLS3 ? window.DRILLS3.buy(main) : home(); }, '#/hazard': function () { window.DRILLS ? window.DRILLS.hunt(main) : home(); }, '#/follow': function () { window.DRILLS ? window.DRILLS.follow(main) : home(); }, '#/hand': function () { window.DRILLS ? window.DRILLS.hand(main) : home(); }, '#/park': function () { window.DRILLS2 ? window.DRILLS2.park(main) : home(); }, '#/round': function () { window.DRILLS2 ? window.DRILLS2.round(main) : home(); }, '#/crash': function () { window.DRILLS2 ? window.DRILLS2.crash(main) : home(); }, '#/night': function () { window.DRILLS2 ? window.DRILLS2.night(main) : home(); }, '#/bus': function () { window.DRILLS3 ? window.DRILLS3.bus(main) : home(); }, '#/truck': function () { window.DRILLS3 ? window.DRILLS3.truck(main) : home(); }, '#/next': function () { window.DRILLS3 ? window.DRILLS3.next(main) : home(); }, '#/car': function () { window.DRILLS3 ? window.DRILLS3.car(main) : home(); } };
+    var pages = { '#/test': test, '#/review': review, '#/numbers': numbers, '#/shapes': shapes, '#/who': who, '#/limit': limitGame, '#/road': roadGame, '#/range': function () { if (window.RANGE) window.RANGE.play(main); else home(); }, '#/mirror': function () { if (window.MIRROR) window.MIRROR.play(main); else home(); }, '#/wheel': function () { if (window.WHEEL) window.WHEEL.play(main); else home(); }, '#/signs': signLib, '#/teen': teen, '#/log': logPage, '#/bring': bring, '#/ready': ready, '#/badges': badgesPage, '#/games': gamesPage, '#/final': finalGame, '#/visit': function () { window.DRILLS3 ? window.DRILLS3.visit(main) : home(); }, '#/buy': function () { window.DRILLS3 ? window.DRILLS3.buy(main) : home(); }, '#/hazard': function () { window.DRILLS ? window.DRILLS.hunt(main) : home(); }, '#/follow': function () { window.DRILLS ? window.DRILLS.follow(main) : home(); }, '#/hand': function () { window.DRILLS ? window.DRILLS.hand(main) : home(); }, '#/park': function () { window.DRILLS2 ? window.DRILLS2.park(main) : home(); }, '#/round': function () { window.DRILLS2 ? window.DRILLS2.round(main) : home(); }, '#/crash': function () { window.DRILLS2 ? window.DRILLS2.crash(main) : home(); }, '#/night': function () { window.DRILLS2 ? window.DRILLS2.night(main) : home(); }, '#/bus': function () { window.DRILLS3 ? window.DRILLS3.bus(main) : home(); }, '#/truck': function () { window.DRILLS3 ? window.DRILLS3.truck(main) : home(); }, '#/next': function () { window.DRILLS3 ? window.DRILLS3.next(main) : home(); }, '#/car': function () { window.DRILLS3 ? window.DRILLS3.car(main) : home(); } };
     (pages[h] || home)(); window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', route);
