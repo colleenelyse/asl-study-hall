@@ -278,7 +278,9 @@
   if (MI.tryit && MI.tryit.areaDrill) { MI.drill.area = MI.tryit.areaDrill; MI.drillOrder.splice(MI.drillOrder.indexOf('control') + 1, 0, 'area'); }
   if (MI.tryit && MI.tryit.mfDrill) { MI.drill.mktfirm = MI.tryit.mfDrill; MI.drillOrder.splice(MI.drillOrder.indexOf('price') + 1, 0, 'mktfirm'); }
   if (MI.tryit && MI.tryit.spendDrill) { MI.drill.spend = MI.tryit.spendDrill; MI.drillOrder.splice(MI.drillOrder.indexOf('ppc') + 1, 0, 'spend'); }
+  if (MI.tryit && MI.tryit.explainDrill) { MI.drill.explain = MI.tryit.explainDrill; }
   if (MI.tryit && MI.tryit.inspectDrill) { MI.drill.inspect = MI.tryit.inspectDrill; MI.drillOrder.splice(MI.drillOrder.indexOf('point') + 1, 0, 'inspect'); }
+  if (MI.drill.explain) MI.drillOrder.splice(MI.drillOrder.indexOf('inspect') + 1, 0, 'explain');
   /* drag skills: each drag question is tagged (it.dk) so My progress can show how each graph skill is going */
   MI.dragSkills = [
     { k: 'ppc-dot', name: 'Points on, inside, and outside the PPC', href: '#drill/ppc/1' },
@@ -293,7 +295,8 @@
     { k: 'point-mpsy', name: 'Hiring in the labor market', href: '#drill/point/5' },
     { k: 'point-ext', name: 'Externalities: market vs. best for society', href: '#drill/point/6' },
     { k: 'mktfirm', name: 'Market and firm, short run to long run', href: '#drill/mktfirm' },
-    { k: 'inspect', name: 'Spotting mistakes in a graph', href: '#drill/inspect' }
+    { k: 'inspect', name: 'Spotting mistakes in a graph', href: '#drill/inspect' },
+    { k: 'explain', name: 'Writing complete explanations', href: '#drill/explain' }
   ];
   function dkOf(id, it) {
     if (id === 'ppc') return it.kind === 'dot' ? 'ppc-dot' : 'ppc-ends';

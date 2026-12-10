@@ -1336,4 +1336,159 @@
     count: function (u) { return !u || u === 1 ? SPEND.length : 0; }
   };
 
+  /* ---------- Explain it (all units): build a 3-part free-response explanation (what, why, rule); hints fade as you go ---------- */
+  // each: [unit, situation, ask, [what, ...wrong], [why, ...wrong], [rule, ...wrong]]  (first in each list is right)
+  var EXPL = [
+    [1, 'A country makes only cars and wheat. It moves more and more workers from farming into car factories.', 'Explain why each extra car costs more wheat than the one before.',
+      ['Each extra car costs more and more wheat.', 'Each extra car costs the same amount of wheat.', 'Each extra car costs less wheat than the one before.'],
+      ['Resources are not equally good at both goods, so the workers moved last are the best farmers.', 'Workers get lazier as more of them are hired.', 'Cars become more popular, so their price rises.'],
+      ['That is increasing opportunity cost, which is why the PPC bows outward.', 'That is why the PPC shifts outward over time.', 'That is why the PPC is a straight line.']],
+    [1, 'In one day, Ana can make 10 scarves or 5 hats. Ben can make 4 scarves or 4 hats.', 'Explain who should make the hats.',
+      ['Ben should make the hats.', 'Ana should make the hats.', 'They should each make half the hats.'],
+      ['Each hat costs Ben only 1 scarf, but it costs Ana 2 scarves.', 'Ana can make more hats in a day than Ben can.', 'Ben is slower at everything, so he should do the easier job.'],
+      ['The person with the lower opportunity cost has the comparative advantage.', 'The person with the absolute advantage should make the good.', 'Trade only helps the person who is faster.']],
+    [2, 'People eat peanut butter and jelly together. The price of peanut butter rises.', 'Explain what happens to the equilibrium price of jelly.',
+      ['The equilibrium price of jelly falls.', 'The equilibrium price of jelly rises.', 'The equilibrium price of jelly stays the same.'],
+      ['Jelly is a complement, so the demand for jelly decreases (shifts left).', 'Jelly is a substitute, so the demand for jelly increases.', 'The supply of jelly decreases.'],
+      ['With supply unchanged, lower demand means a lower equilibrium price and quantity.', 'A change in demand never changes the price.', 'Lower demand raises the price because sellers need more money.']],
+    [2, 'A bus company raises its fares. Riders’ demand for the bus is price inelastic.', 'Explain what happens to the company’s total revenue.',
+      ['Total revenue rises.', 'Total revenue falls.', 'Total revenue stays exactly the same.'],
+      ['Demand is inelastic, so the percent drop in riders is smaller than the percent rise in price.', 'Fewer people ride, so the company must earn less.', 'Inelastic means riders don’t notice the price at all.'],
+      ['When demand is inelastic, price and total revenue move in the same direction.', 'Price and total revenue always move in opposite directions.', 'Total revenue only depends on the number of riders.']],
+    [2, 'The city sets a rent ceiling below the equilibrium rent.', 'Explain what happens in the apartment market.',
+      ['There is a shortage of apartments.', 'There is a surplus of apartments.', 'Nothing changes in the apartment market.'],
+      ['At the lower rent, the quantity demanded rises and the quantity supplied falls.', 'Landlords offer more apartments at a lower rent.', 'The ceiling shifts the demand curve to the left.'],
+      ['A binding ceiling (below equilibrium) stops the price from rising to clear the market.', 'A ceiling only matters when it is set above equilibrium.', 'A ceiling always raises the market price.']],
+    [2, 'A $1 per-unit tax is put on a medicine. Buyers’ demand for it is very inelastic, and supply is elastic.', 'Explain who pays most of the tax.',
+      ['Buyers pay most of the tax.', 'Sellers pay most of the tax, because the government collects it from them.', 'Buyers and sellers always split it exactly in half.'],
+      ['Buyers can’t easily cut back, so the price they pay rises by most of the tax.', 'Buyers can easily switch to another medicine.', 'Sellers can’t raise their price at all.'],
+      ['The less elastic side of the market bears more of a tax.', 'Whoever the law says pays the tax bears all of it.', 'The more elastic side of the market bears more of a tax.']],
+    [3, 'A perfectly competitive bakery gets a per-unit subsidy for each loaf it makes.', 'Explain what happens to its profit-maximizing quantity in the short run.',
+      ['Its quantity increases.', 'Its quantity stays the same.', 'Its quantity decreases.'],
+      ['The per-unit subsidy lowers its marginal cost (MC shifts down).', 'The bakery gets more money.', 'The subsidy raises the market price of bread.'],
+      ['MR = MC now happens at a greater quantity.', 'A firm makes more whenever its total revenue rises.', 'The firm now makes the quantity where ATC is lowest.']],
+    [3, 'The rent for a perfectly competitive firm’s shop (a fixed cost) doubles.', 'Explain what happens to its profit-maximizing quantity in the short run.',
+      ['Its quantity stays the same.', 'Its quantity falls.', 'Its quantity rises.'],
+      ['Rent is a fixed cost, so it doesn’t change marginal cost.', 'Higher costs always mean the firm makes less.', 'Higher rent raises the market price.'],
+      ['MR and MC don’t change, so MR = MC is at the same quantity; only profit falls.', 'The firm now makes the quantity where ATC is lowest.', 'The firm must shut down when any cost rises.']],
+    [3, 'Firms in a perfectly competitive industry are earning economic profits.', 'Explain what happens to the market price in the long run.',
+      ['The market price falls.', 'The market price rises.', 'The market price stays where it is.'],
+      ['Profits attract new firms, which shifts market supply to the right.', 'Firms raise their prices to keep their profits.', 'Buyers lose interest, so demand shifts left.'],
+      ['Entry continues until price equals minimum ATC and economic profit is zero.', 'Profits last forever because firms are price takers.', 'Entry continues until accounting profit is zero.']],
+    [3, 'The market price falls below a perfectly competitive firm’s minimum average variable cost (AVC).', 'Explain what the firm should do in the short run.',
+      ['It should shut down (make nothing).', 'It should keep producing to help pay its fixed costs.', 'It should raise its price above the market price.'],
+      ['Its revenue would not even cover its variable costs.', 'The price is below ATC.', 'It is losing customers to other firms.'],
+      ['Shutting down keeps its loss to just its fixed cost.', 'A firm should shut down whenever it has any loss.', 'A firm should always make the quantity where MR = MC, even below AVC.']],
+    [4, 'A single-price monopoly maximizes its profit.', 'Explain why it is not allocatively efficient.',
+      ['It makes less than the amount that is best for society.', 'It makes more than the amount that is best for society.', 'It makes exactly the amount that is best for society.'],
+      ['It makes the quantity where MR = MC, and its price there (on the demand curve) is above MC.', 'It makes the quantity where demand equals MC.', 'Its ATC is always rising.'],
+      ['Allocative efficiency needs P = MC; because P > MC, there is deadweight loss.', 'Allocative efficiency means making the quantity where ATC is lowest.', 'Any firm that earns a profit is inefficient.']],
+    [4, 'Two coffee shops each choose a high or a low price. For Shop A, the low price gives a bigger payoff no matter what Shop B does.', 'Explain what Shop A will do.',
+      ['Shop A will choose the low price.', 'Shop A will choose the high price to cooperate.', 'Shop A will copy whatever Shop B did last time.'],
+      ['Low is better for Shop A whether Shop B picks high or low.', 'Low prices always bring the most customers.', 'Shop B will surely pick high.'],
+      ['A strategy that is best no matter what the other player does is a dominant strategy.', 'Players always choose the outcome with the biggest total payoff for both.', 'Every game has a dominant strategy for every player.']],
+    [5, 'A new machine makes each factory worker more productive. The price of the product doesn’t change.', 'Explain what happens to the demand for these workers.',
+      ['The demand for these workers increases (shifts right).', 'The demand for these workers decreases.', 'The demand for these workers doesn’t change.'],
+      ['Marginal product rises, so each worker’s MRP (MP × price) rises.', 'Workers ask for higher wages.', 'Machines always replace workers.'],
+      ['Firms hire where MRP = the wage (MRC), so they want more workers at every wage.', 'Firms hire until the wage equals the product’s price.', 'Labor demand only depends on the number of workers looking for jobs.']],
+    [5, 'A monopsony employer pays a wage below the competitive wage. A minimum wage is set between the monopsony wage and the competitive wage.', 'Explain what happens to employment.',
+      ['Employment increases.', 'Employment decreases, like it does with any minimum wage.', 'Employment stays exactly the same.'],
+      ['The minimum wage makes the marginal factor cost (MFC) flat at the minimum wage, below the old MFC.', 'The higher wage means the firm can afford fewer workers.', 'More workers move to town.'],
+      ['The firm hires where MRP = MFC, which is now at a larger number of workers.', 'A minimum wage always causes a surplus of labor.', 'The firm hires where MRP equals the old wage.']],
+    [6, 'A factory’s smoke harms its neighbors. No one makes the factory pay for the harm.', 'Explain whether the market makes the amount that is best for society.',
+      ['The market makes too much.', 'The market makes too little.', 'The market makes exactly the best amount.'],
+      ['The factory ignores the harm, so the marginal social cost is above its private cost (MSC > MPC).', 'The smoke raises the factory’s own costs.', 'Buyers don’t want things made near smoke.'],
+      ['The market makes the quantity where demand meets MPC, beyond where demand meets MSC, so there is deadweight loss.', 'Markets always make the efficient amount.', 'The best amount for society is always zero pollution.']],
+    [6, 'Everyone in town can see a big fireworks show, whether they paid or not.', 'Explain why a private firm might not put on the show.',
+      ['Too little would be provided, maybe none at all.', 'Firms would put on too many shows.', 'The show would be provided at exactly the right amount.'],
+      ['It is non-excludable, so people can watch without paying (free riders).', 'It is rival: one person watching leaves less for others.', 'Fireworks are too dangerous to sell.'],
+      ['A firm can’t collect enough to cover its cost, so markets underprovide public goods.', 'A public good is any good the government provides.', 'Public goods always earn large profits.']]
+  ];
+  var EX_PART = [['what', '1. What happens?'], ['why', '2. Why does it happen?'], ['rule', '3. What economic rule connects them?']];
+  function exShuf(a) { return a.slice().sort(function () { return Math.random() - 0.5; }); }
+  function exRender(el, it, done, opts) {
+    var test = opts && opts.test, x = EXPL[it.ei], lvl = test && it.lvl === 3 ? 2 : it.lvl, locked = false;
+    var right = [x[3][0], x[4][0], x[5][0]], model = right.join(' ');
+    var head = '<div class="qtxt">✍️ ' + esc(x[1]) + ' <b>' + esc(x[2]) + '</b> ' + MI.ui.sayBtn(x[1] + ' ' + x[2]) + '</div>';
+    var hint = { 1: '🪜 <b>Full hints:</b> build the explanation one part at a time.', 2: '🪜 <b>Fewer hints:</b> pick the THREE sentences that make a complete explanation. Some are wrong or only partly right.', 3: '🪜 <b>No hints:</b> write your own explanation, then check it against a model answer.' }[lvl];
+    el.innerHTML = '<style>.exchk:disabled{opacity:.45;cursor:not-allowed}</style>' + head + '<p class="lead">' + hint + '</p><div class="exbody"></div><div class="actions"><button class="btn primary exchk" disabled>Check my explanation</button></div><div class="fb"></div>';
+    var body = el.querySelector('.exbody'), chk = el.querySelector('.exchk');
+    var lists = [x[3], x[4], x[5]].map(exShuf), pick = [null, null, null], pool, chosen = [];
+    function why(ok, parts) {
+      return '<div class="small" style="margin-top:8px"><b>A complete explanation:</b> ' + EX_PART.map(function (p, i) { return '<b>' + ['What', 'Why', 'Rule'][i] + ':</b> ' + esc(right[i]); }).join(' ') + '</div>';
+    }
+    if (lvl === 1) {
+      body.innerHTML = EX_PART.map(function (p, i) { return '<div style="margin:10px 0"><div style="font-weight:800;margin-bottom:6px">' + p[1] + '</div><div class="choices">' + lists[i].map(function (s, j) { return '<button class="choice exc" data-p="' + i + '" data-j="' + j + '"><b>' + 'ABC'[j] + '</b><span>' + esc(s) + '</span></button>'; }).join('') + '</div></div>'; }).join('');
+      body.addEventListener('click', function (e) {
+        var b = e.target.closest('.exc'); if (!b || locked) return; var i = +b.dataset.p;
+        pick[i] = lists[i][+b.dataset.j];
+        body.querySelectorAll('.exc[data-p="' + i + '"]').forEach(function (z) { z.style.borderColor = z === b ? 'var(--purple)' : ''; z.style.background = z === b ? 'rgba(166,133,242,.18)' : ''; });
+        chk.disabled = pick.some(function (v) { return v === null; });
+      });
+    } else if (lvl === 2) {
+      pool = exShuf([].concat(x[3], x[4], x[5]));
+      var paintPool = function () {
+        body.innerHTML = '<div class="card" style="padding:10px 12px;margin:8px 0;min-height:48px"><div class="small" style="font-weight:700;margin-bottom:4px">Your explanation (' + chosen.length + ' of 3):</div>' + (chosen.length ? chosen.map(function (s) { return esc(s); }).join(' ') : '<span class="small">Tap sentences below to add them. Tap again to remove.</span>') + '</div><div class="choices">' + pool.map(function (s, j) { var on = chosen.indexOf(s) >= 0; return '<button class="choice exp" data-j="' + j + '" aria-pressed="' + on + '" style="' + (on ? 'border-color:var(--purple);background:rgba(166,133,242,.18)' : '') + '"><span>' + (on ? '✔ ' : '') + esc(s) + '</span></button>'; }).join('') + '</div>';
+        chk.disabled = chosen.length !== 3;
+      };
+      body.addEventListener('click', function (e) {
+        var b = e.target.closest('.exp'); if (!b || locked) return; var s = pool[+b.dataset.j], k = chosen.indexOf(s);
+        if (k >= 0) chosen.splice(k, 1); else if (chosen.length < 3) chosen.push(s);
+        paintPool();
+      });
+      paintPool();
+    } else {
+      body.innerHTML = '<textarea class="exta" rows="5" style="width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--card2);color:inherit" placeholder="Write 2 or 3 sentences: what happens, why, and the rule that connects them." aria-label="Your explanation"></textarea>';
+      var ta = body.querySelector('.exta');
+      ta.addEventListener('input', function () { chk.disabled = ta.value.trim().split(/\s+/).length < 6; });
+      chk.textContent = 'Compare with a model answer';
+    }
+    chk.onclick = function () {
+      if (locked) return;
+      if (lvl === 3) {
+        locked = true; chk.remove(); body.querySelector('.exta').readOnly = true;
+        var fbx = el.querySelector('.fb');
+        fbx.innerHTML = '<div class="msg"><b>Model answer:</b> ' + esc(model) + ' ' + MI.ui.sayBtn(model) + '<div style="margin-top:10px;font-weight:700">Check yours honestly. Did your explanation…</div>' + EX_PART.map(function (p, i) { return '<label style="display:flex;gap:8px;align-items:flex-start;margin:8px 0"><input type="checkbox" class="exck" style="width:22px;height:22px;margin-top:2px"><span><b>' + ['say what happens', 'say why (the cause)', 'name the economic rule'][i] + '</b>: “' + esc(right[i]) + '”</span></label>'; }).join('') + '<div class="small">Your words can be different. What matters is that each idea is there.</div></div><div class="actions"><button class="btn primary exself">Done checking</button></div>';
+        fbx.querySelector('.exself').onclick = function () {
+          var n = [].filter.call(fbx.querySelectorAll('.exck'), function (c) { return c.checked; }).length, ok = n === 3;
+          fbx.querySelectorAll('.exck').forEach(function (c) { c.disabled = true; }); this.remove();
+          fbx.insertAdjacentHTML('beforeend', '<div class="msg ' + (ok ? 'good' : 'bad') + '" style="margin-top:8px">' + (ok ? '✅ <b>Complete explanation!</b> You had all three parts.' : '📝 <b>' + n + ' of 3 parts.</b> On the AP exam, a missing “why” or rule can cost the point even when the answer is right. Try adding the missing part next time.') + '</div>');
+          done(ok, { t: n + ' of 3 parts (self-checked)', ok: ok, why: '' });
+        };
+        return;
+      }
+      locked = true; chk.remove();
+      var got = lvl === 1 ? pick : chosen, ok, rows = [];
+      if (lvl === 1) { ok = pick.every(function (v, i) { return v === right[i]; }); }
+      else { ok = right.every(function (s) { return chosen.indexOf(s) >= 0; }); }
+      var c = { t: ok ? 'Complete explanation' : 'Explanation not complete', ok: ok, why: '' };
+      if (test) { body.querySelectorAll('button').forEach(function (b) { b.disabled = true; }); done(ok, c); return; }
+      body.querySelectorAll('button').forEach(function (b) {
+        b.disabled = true; var s = b.querySelector('span').textContent.replace(/^✔ /, '');
+        if (right.indexOf(s) >= 0) { b.classList.add('right'); b.style.borderColor = ''; b.style.background = ''; }
+        else if (got.indexOf(s) >= 0) { b.classList.add('wrong'); b.style.borderColor = ''; b.style.background = ''; }
+      });
+      got.forEach(function (s, i) {
+        if (right.indexOf(s) >= 0) return;
+        var part = [x[3], x[4], x[5]].map(function (l) { return l.indexOf(s) >= 0; }).indexOf(true);
+        rows.push('<li>“' + esc(s) + '” ' + (part === 0 ? 'gets the result wrong.' : part === 1 ? 'is not the real cause.' : 'is not the rule that explains it.') + '</li>');
+      });
+      var missing = right.filter(function (s) { return got.indexOf(s) < 0; }).map(function (s) { return ['the result', 'the cause', 'the rule'][right.indexOf(s)]; });
+      var say = (ok ? 'Right! ' : 'Not quite. ') + 'A complete explanation: ' + model;
+      el.querySelector('.fb').innerHTML = '<div class="msg ' + (ok ? 'good' : 'bad') + '">' + (ok ? '✅ <b>Complete explanation!</b> It says what happens, why, and the rule that connects them.' : '❌ <b>Not complete yet.</b> ' + (missing.length ? 'It is missing ' + missing.join(' and ') + '.' : '')) + ' ' + MI.ui.sayBtn(say) + (rows.length ? '<ul style="margin:8px 0 0;padding-left:18px">' + rows.join('') + '</ul>' : '') + why() + '</div>';
+      done(ok, c);
+    };
+  }
+  MI.tryit.explainDrill = {
+    name: 'Explain it', icon: '✍️', blurb: 'Build free-response explanations: what happens, why, and the rule. The hints fade as you go, until you write your own.',
+    make: function (u, n) {
+      var list = EXPL.map(function (x, i) { return i; }).filter(function (i) { return !u || EXPL[i][0] === u; }), out = [];
+      if (!list.length) return [];
+      list = exShuf(list);
+      for (var i = 0; i < n; i++) { var ei = list[i % list.length], lv = i < n * 0.4 ? 1 : i < n * 0.7 ? 2 : 3; out.push({ u: EXPL[ei][0], render: exRender, ei: ei, lvl: lv === 3 ? 3 : lv, dk: 'explain', q: esc('✍️ ' + EXPL[ei][1] + ' ' + EXPL[ei][2]), ch: [{ t: EXPL[ei][3][0] + ' ' + EXPL[ei][4][0] + ' ' + EXPL[ei][5][0], ok: true, why: '' }] }); }
+      return out;
+    },
+    count: function (u) { return EXPL.filter(function (x) { return !u || x[0] === u; }).length; }
+  };
+
 })();
