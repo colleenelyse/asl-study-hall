@@ -221,12 +221,30 @@
         : '<a class="review" href="#daily" style="background:linear-gradient(135deg,#1f8a5b,#2f8fd6)"><span class="big">📅</span><span><small>' + (streak() ? '🔥 ' + streak() + '-day streak' : 'Start a streak') + '</small><b>Daily 10</b>10 quick questions aimed at your weak spots and saved mistakes.</span></a>') +
       '<div class="sem">Final exam review</div>' +
       '<div class="card"><div class="actions" style="margin-top:0">' +
-      '<a class="btn primary" href="#final">🎓 Practice final</a>' + MI.drillOrder.map(function (id) { var d = MI.drill[id]; return '<a class="btn" href="#drill/' + id + '">' + d.icon + ' ' + d.name + (store.best['d-' + id] != null ? ' · ' + store.best['d-' + id] + '%' : '') + '</a>'; }).join('') + '<a class="btn" href="#frq">✍️ Free-response practice</a><a class="btn" href="#graphs">📊 The must-know graphs</a><a class="btn" href="#sheet">📄 Cheat sheet</a><a class="btn" href="#guide">📘 Study guides</a>' +
+      '<a class="btn primary" href="#final">🎓 Practice final</a>' + MI.drillOrder.map(function (id) { var d = MI.drill[id]; return '<a class="btn" href="#drill/' + id + '">' + d.icon + ' ' + d.name + (store.best['d-' + id] != null ? ' · ' + store.best['d-' + id] + '%' : '') + '</a>'; }).join('') + '<a class="btn" href="#frq">✍️ Free-response practice</a><a class="btn" href="#graphs">📊 The must-know graphs</a><a class="btn" href="#sheet">📄 Cheat sheet</a><a class="btn" href="#guide">📘 Study guides</a>' + (podEps().length ? '<a class="btn" href="#pod">🎧 Podcast</a>' : '') + '' +
       '<a class="btn" href="#cards/all">🃏 All flashcards</a><a class="btn" href="#review">🔁 Review my mistakes' + (bank ? ' (' + bank + ')' : '') + '</a><a class="btn" href="#progress">📊 My progress</a></div></div>' +
       '<div class="sem">Units</div><div class="utiles">' + tiles + '</div>' +
       '<div class="sem">Hands-on labs</div><div class="card"><div class="quick">' + MI.labOrder.map(function (id) { var l = MI.labs[id]; return '<a class="qk" href="#lab/' + id + '">' + l.icon + ' ' + l.name + '</a>'; }).join('') + '</div></div>');
   }
 
+  /* ---------- Everyday Econ podcast (Colleen 2026-12-09; shared player ../podcast/player.js, episodes in podcast.js).
+     Students see an episode only when it is approved AND has audio; ?preview=1 shows drafts. ---------- */
+  var PREVIEW = /[?&]preview=1/.test(location.search);
+  function podEps(u) { var P = window.MICRO_POD; if (!P || !window.Podcast) return []; return P.episodes.filter(function (e) { return (!u || e.unit === u) && (PREVIEW || (e.status === 'approved' && e.audio)); }); }
+  function podMount(list) {
+    list.forEach(function (e) {
+      var el = document.getElementById('pod-' + e.id); if (!el) return;
+      Podcast.mount(el, { id: 'micro-' + e.id, title: 'Episode ' + e.episode + ': ' + e.title, sub: e.summary + (e.minutes ? ' (' + e.minutes + ' min)' : ''), audio: e.audio, minutes: e.minutes,
+        draft: e.status !== 'approved', hosts: window.MICRO_POD.hosts, lines: e.lines }, { key: 'aslcool-micro-pod' });
+    });
+  }
+  function podSlots(list) { return list.map(function (e) { return '<div id="pod-' + e.id + '" class="noprint"></div>'; }).join(''); }
+  function podPage() {
+    var list = podEps();
+    page(['#', 'Home'], '<div class="card"><h2>🎧 Everyday Econ podcast</h2><p class="lead">Short episodes that walk through AP Micro with everyday examples. Ms. Nell explains, and Max asks the questions you might ask. Every episode has the words on screen, so you can read along. ' + sayBtn('Short episodes that walk through AP Micro with everyday examples.') + '</p></div>' +
+      (list.length ? podSlots(list) : '<div class="card">New episodes are on the way. Check back soon!</div>'));
+    podMount(list);
+  }
   function unitPage(u) {
     var m = UNITS[u], d = U(u);
     if (!ready(u)) { page(['#', 'Home'], '<div class="card"><h2>' + m.emoji + ' Unit ' + u + ': ' + m.name + '</h2><p class="lead">This unit is still being written. Check back soon!</p></div>'); return; }
@@ -241,6 +259,7 @@
     function act(href, icon, name, p, best) { return '<a class="act" href="' + href + '"><span class="ai">' + icon + '</span><span><div class="an">' + name + '</div><div class="ap">' + p + '</div></span>' + (best != null ? '<span class="lt">Best ' + best + '%</span>' : '') + '</a>'; }
     page(['#', 'Home'],
       '<div class="ptitle"><h2><span class="unum" style="background:' + m.color + '">' + u + '</span> ' + m.name + '</h2><div class="lead">' + m.blurb + ' This unit is ' + m.w + ' of the AP exam.</div></div>' +
+      (podEps(u).length ? '<div class="card"><h3 class="ch">🎧 Listen first</h3>' + podSlots(podEps(u)) + '</div>' : '') +
       '<div class="ucols"><div><div class="card"><h3 class="ch">📖 Notes</h3>' + notes + '</div>' + (traps ? '<div class="card"><h3 class="ch">⚠️ Common traps</h3>' + traps + '</div>' : '') + '</div>' +
       '<div><div class="card"><h3 class="ch">✏️ Practice</h3>' +
       act('#quiz/' + u, '❓', 'Quick quiz', '10 questions from the whole unit', store.best['u' + u]) +
@@ -253,6 +272,7 @@
       (labs.length ? '<div class="card"><h3 class="ch">🧪 Labs</h3>' + labs.map(function (id) { var l = MI.labs[id]; return act('#lab/' + id, l.icon, l.name, l.blurb); }).join('') + '</div>' : '') +
       (gr.length ? '<div class="card"><h3 class="ch">📊 Graphs to know</h3><div class="chips">' + gr.map(function (g) { return '<a class="chipbtn" href="#graph/' + g + '">' + MI.graphNames[g] + '</a>'; }).join('') + '</div></div>' : '') +
       '</div></div>');
+    podMount(podEps(u));
   }
 
   function quizRoute(u, mode, t) {
@@ -498,6 +518,7 @@
       if (p[0] === 'guide') return p[1] ? guidePage(+p[1]) : guidesPage();
       if (p[0] === 'progress') return progressPage();
       if (p[0] === 'report') return reportPage();
+      if (p[0] === 'pod') return podPage();
       if (p[0] === 'lab') return labPage(p[1]);
       home();
     } catch (e) { console.error(e); page(['#', 'Home'], '<div class="card">Something went wrong on this page. <a href="#">Go home</a></div>'); }
