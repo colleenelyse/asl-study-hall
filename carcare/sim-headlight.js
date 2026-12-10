@@ -26,10 +26,10 @@
       '.headlight-meter{display:inline-block;width:120px;height:12px;border-radius:6px;background:#2b2f4d;overflow:hidden;vertical-align:middle;margin-left:6px}' +
       '.headlight-meter i{display:block;height:100%;background:var(--green);transition:width .15s}' +
       '.headlight-meter.water i{background:var(--blue)}.headlight-meter.low i{background:var(--pink)}' +
-      '.headlight-side{flex:1 1 230px;display:flex;flex-direction:column;gap:10px}' +
-      '.headlight-tray{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}' +
-      '.headlight-tool{display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:12px;border:2px solid var(--line);background:var(--card2);color:var(--ink);font-weight:700;font-size:14px;line-height:1.2;text-align:left;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}' +
-      '.headlight-tool svg{flex:0 0 auto}.headlight-tool.on{border-color:var(--yellow);background:#3a3a2a;box-shadow:0 0 0 3px rgba(245,197,55,.3)}' +
+      '.headlight-side{flex:1 1 230px;min-width:0;display:flex;flex-direction:column;gap:10px}' +
+      '.headlight-tray{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}' +
+      '.headlight-tool{min-width:0;display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:12px;border:2px solid var(--line);background:var(--card2);color:var(--ink);font-weight:700;font-size:14px;line-height:1.2;text-align:left;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}' +
+      '.headlight-tool svg{flex:0 0 auto}@media (max-width:480px){.headlight-tool{font-size:13px;gap:6px;padding:5px 7px}.headlight-tool svg{width:44px;height:auto}}.headlight-tool.on{border-color:var(--yellow);background:#3a3a2a;box-shadow:0 0 0 3px rgba(245,197,55,.3)}' +
       '.headlight-chips{display:flex;flex-wrap:wrap;gap:5px}.headlight-chips span{font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:#2b2f4d;color:var(--mute)}' +
       '.headlight-chips span.ok{background:rgba(62,207,142,.18);color:var(--goodink)}.headlight-chips span.cur{background:rgba(245,197,55,.2);color:#ffe7a0}' +
       '.headlight-cursor{position:fixed;left:0;top:0;pointer-events:none;z-index:50;transform:translate(-50%,-50%);display:none;filter:drop-shadow(3px 6px 4px rgba(0,0,0,.45))}' +

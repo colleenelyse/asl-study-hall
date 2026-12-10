@@ -213,7 +213,7 @@
         showStep('Drag the car left or right to balance it between the posts. Then tap Park here.');
         say('A car must sit with its <b>balance point</b> (center of gravity) lined up with the posts. Most cars are heavier in front because the engine is there, so the balance point is a little ahead of the middle of the car, about under the front seats.', 'good');
         act.innerHTML = '<button class="btn primary" id="liftpark">🅿️ Park here</button>';
-        document.getElementById('liftpark').onclick = park;
+        act.querySelector('#liftpark').onclick = park;
       })(t0);
       dragCar();
     }
