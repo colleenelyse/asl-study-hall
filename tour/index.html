@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>ASL Study: A Tour for Families</title><link rel="icon" type="image/png" sizes="512x512" href="../img/logo-512.png"><link rel="apple-touch-icon" href="../img/logo-180.png">
+<title>ASL Study Hall Demo</title><link rel="icon" type="image/png" sizes="512x512" href="../img/logo-512.png"><link rel="apple-touch-icon" href="../img/logo-180.png">
 
 <!-- The family tour (Colleen 2026-10-23): no sign-in, no cookies, no ads, no analytics. Pictures: dev/tour-shots.py. The app: app.html (dev/build-tour.py). -->
 <style>
@@ -45,13 +45,14 @@ section { padding-block: 56px 8px }
 .note { background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--mint); border-radius: 12px; padding: 14px 18px; color: var(--soft); max-width: 52em }
 footer { padding-block: 48px 64px; color: var(--soft); font-size: .92rem; text-align: center }
 @media (max-width: 820px) { header.hero .wrap, .feature, .feature.flip { grid-template-columns: minmax(0, 1fr) } .feature.flip .txt { order: 0 } .hero .shot { transform: none } }
+.feature.solo{grid-template-columns:1fr;display:block}
 </style>
 </head>
 <body>
 <header class="hero">
   <div class="wrap">
     <div>
-      <p class="eyebrow">A tour for families</p>
+      <p class="eyebrow">Demo</p>
       <h1>ASL Study: the app your student uses in ASL class</h1>
       <p class="lead">Your student’s ASL teacher built this app for their classes: practice with real sign videos, a 3D hand that fingerspells and signs numbers, a webcam that reads your student’s fingerspelling, optional Summative Stackers that reward steady studying, story games, class games for the projector, and tools that help the teacher see who needs help. Take a look around!</p>
       <div class="row"><a class="btn" href="app.html">▶ Try it as a student</a><a class="btn ghost" href="#fingerspelling">See the 3D hand and webcam</a></div>
@@ -132,15 +133,15 @@ footer { padding-block: 48px 64px; color: var(--soft); font-size: .92rem; text-a
     </div>
     <h3 style="margin-top:34px">On the projector: class games</h3>
     <p class="intro" style="margin-bottom:0">The whole class joins with a code and plays together, with teams balanced so everyone has a fair chance. (These need a class, so they are not in this tour.)</p>
-    <ul class="chips"><li>🏗️ Tower Climb</li><li>🏁 Race Day</li><li>👥 1 vs. The Mob</li><li>⚓ Sea Battle</li><li>🏝️ Treasure Island</li><li>🔓 Breach</li><li>🏦 The Vault (partners across the room)</li><li>🎪 Carnival After Dark (team escape room)</li><li>🐂 Wagon Train</li><li>📅 The Assistants</li><li>🎡 Spin &amp; Spell</li><li>🕵️ Who’s Who (partners across the room)</li><li>📷 Camera Race to 50</li><li>🫙 Fill the Jar</li></ul>
+    <ul class="chips"><li>🏗️ Tower Climb</li><li>🏁 Race Day</li><li>👥 1 vs. The Mob</li><li>⚓ Sea Battle</li><li>🏝️ Treasure Island</li><li>🔓 Breach</li><li>🏦 The Vault (partners across the room)</li><li>🎪 Carnival After Dark (team escape room)</li><li>🐂 Wagon West (the whole class together)</li><li>📅 The Assistants</li><li>🎡 Spin &amp; Spell</li><li>🕵️ Who’s Who (partners across the room)</li><li>📷 Camera Race to 50</li><li>🫙 Fill the Jar</li></ul>
   </section>
 
   <section id="rewards">
     <p class="eyebrow" style="color:#c7781a">4 · Rewards</p>
     <h2>Reasons to come back every day</h2>
     <div class="feature flip">
-      <div class="txt"><span class="tag">Rewards</span><h3>Tokens, tickets, characters and badges</h3>
-        <ul><li>Every right answer earns <b>Tokens</b> for characters, backgrounds and effects in the <b>Shop</b>.</li><li><b>Tickets</b> for real classroom prizes.</li><li>Collect every letter of the alphabet, badges, and a <b>Sign Collection</b>.</li><li>Streaks with freezes for days off, and a birthday celebration.</li></ul>
+      <div class="txt"><span class="tag">Rewards</span><h3>Tokens, characters and badges</h3>
+        <ul><li>Every right answer earns <b>Tokens</b> for characters, backgrounds and effects in the <b>Shop</b>.</li><li>Collect every letter of the alphabet, badges, and a <b>Sign Collection</b>.</li><li>Streaks with freezes for days off, and a birthday celebration.</li></ul>
         <div class="row"><a class="btn small" href="app.html#go=shop">Open the Shop</a><a class="btn small blue" href="app.html#go=me">See a student page</a></div></div>
       <img class="shot" src="shots/me.jpg" alt="A student page with letters and badges" loading="lazy" width="1280" height="860">
     </div>
@@ -149,12 +150,10 @@ footer { padding-block: 48px 64px; color: var(--soft); font-size: .92rem; text-a
   <section id="teacher">
     <p class="eyebrow" style="color:var(--blue)">5 · For the teacher</p>
     <h2>Tools that show who needs help</h2>
-    <div class="feature">
-      <div class="txt"><span class="tag teach">Teacher</span><h3>The class dashboard (made-up students)</h3>
-        <p>Tickets and tokens for participation and effort with one tap. Every teacher tool is on the menu above it (🔒 in the tour: they open in the full version):</p>
-        <ul class="chips" style="margin-bottom:14px"><li>Daily report</li><li>Vocab stats and problem spots</li><li>Student reports</li><li>Fingerspelling results</li><li>Test maker</li><li>Seating chart</li><li>Group maker</li><li>Name picker</li><li>Timer, dice and scoreboard</li><li>Prize queue</li><li>Summative Stacker progress bars</li><li>Tests in the app</li></ul>
-        <div class="row"><a class="btn small" href="app.html#go=dash">Peek at the dashboard</a></div></div>
-      <img class="shot" src="shots/dash.jpg" alt="The teacher dashboard with sample students" loading="lazy" width="1280" height="860">
+    <div class="feature solo">
+      <div class="txt"><span class="tag teach">Teacher</span><h3>Reports and classroom tools</h3>
+        <p>The teacher sees who is practicing, which signs are hard for the class, and who needs help. Every teacher tool opens in the full version (🔒 in the tour):</p>
+        <ul class="chips" style="margin-bottom:14px"><li>Daily report</li><li>Vocab stats and problem spots</li><li>Student reports</li><li>Fingerspelling results</li><li>Test maker</li><li>Tests in the app</li><li>Summative Stacker progress bars</li><li>Seating chart</li><li>Group maker</li><li>Name picker</li><li>Timer, dice and scoreboard</li></ul></div>
     </div>
   </section>
 
