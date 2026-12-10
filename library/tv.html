@@ -82,6 +82,7 @@ function pickSome(list,n,seed){return list.slice().sort(function(a,b){return has
 function build(){
   var hr=String(new Date().getHours()), en=IN.filter(function(b){return !b.es;});
   var groups=[
+    ['🆕 New on the shelf', IN.filter(function(b){return isNew(b);})],
     ['⭐ Staff pick', en.filter(function(b){return b.pick;})],
     ['💚 Students loved this', IN.filter(function(b){return DATA.loved[b.id];})],
     ['🔥 Everyone\'s talking about it', en.filter(function(b){return b.buzz;})],
@@ -103,7 +104,7 @@ function show(){
   var s=SPOTS[k%SPOTS.length], b=s.b;
   el.classList.add('fade');
   setTimeout(function(){
-    var chips=[]; if(DATA.loved[b.id]&&s.cat.indexOf('💚')<0) chips.push('💚 Students loved this'); if(b.buzz&&s.cat.indexOf('🔥')<0) chips.push('🔥 Everyone\'s talking about it');
+    var chips=[]; if(isNew(b)&&s.cat.indexOf('🆕')<0) chips.push('🆕 New on the shelf'); if(DATA.loved[b.id]&&s.cat.indexOf('💚')<0) chips.push('💚 Students loved this'); if(b.buzz&&s.cat.indexOf('🔥')<0) chips.push('🔥 Everyone\'s talking about it');
     (b.g||[]).slice(0,2).forEach(function(g){if(BF_GENRES[g])chips.push(BF_GENRES[g].em+' '+BF_GENRES[g].label);}); if(b.p) chips.push('about '+b.p+' pages');
     el.innerHTML='<p class="cat">'+esc(s.cat)+'</p>'+cover(b)+'<div class="info"><h2>'+esc(b.t)+'</h2><p class="by">by '+esc(b.a)+'</p><p class="sum"'+(b.es&&b.sumEs?' lang="es"':'')+'>'+esc(b.es&&b.sumEs?b.sumEs:b.sum)+'</p><div class="chips">'+chips.map(function(c){return '<span>'+esc(c)+'</span>';}).join('')+'</div>'+
       '<div class="dots">'+SPOTS.slice(0,Math.min(SPOTS.length,24)).map(function(_,i){return '<i class="'+(i===k%Math.min(SPOTS.length,24)?'on':'')+'"></i>';}).join('')+'</div></div>';

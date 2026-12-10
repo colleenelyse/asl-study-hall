@@ -127,6 +127,8 @@ function b64(bytes){return btoa(String.fromCharCode.apply(null,new Uint8Array(by
 function unb64(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0);});}
 function proof(pw,salt){return crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']).then(function(k){return crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:unb64(salt),iterations:200000},k,256);}).then(b64);}
 function slug(s){return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60);}
+function todayStr(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+function newArrival(b){ if(!b||!b.added) return false; var d=Date.parse(b.added+'T12:00:00'); return !isNaN(d) && (Date.now()-d)<=((settings().newDays||30)*864e5); }
 function settings(){ DB.settings=DB.settings||{}; return DB.settings; }
 function setDirty(v){DIRTY=v;document.getElementById('saveBtn').disabled=!v;document.getElementById('saveState').textContent=v?'Not saved yet':'All changes saved';}
 window.addEventListener('beforeunload',function(e){if(DIRTY){e.preventDefault();e.returnValue='';}});
@@ -162,10 +164,10 @@ document.getElementById('nav').onclick=function(e){var t=e.target.closest('[data
 function draw(){ if(TAB==='books') drawBooks(); else if(TAB==='stats') drawStats(); else if(TAB==='import') drawImport(); else if(TAB==='check') drawCheck(); else if(TAB==='assign') drawAssign(); else if(TAB==='maps') drawMaps(); else drawSettings(); }
 
 // ---------------- books ----------------
-var FILTERS=[['all','All'],['pick','⭐ Staff picks'],['hide','Hidden'],['nocover','No cover'],['es','Spanish'],['gn','Graphic'],['nf','Nonfiction'],['cn','Has heads-up'],['easy','🧩 Easy to read'],['buzz','🔥 Talked about']];
+var FILTERS=[['all','All'],['pick','⭐ Staff picks'],['hide','Hidden'],['nocover','No cover'],['es','Spanish'],['gn','Graphic'],['nf','Nonfiction'],['cn','Has heads-up'],['easy','🧩 Easy to read'],['buzz','🔥 Talked about'],['new','🆕 New']];
 function matches(b){
   if(FILTER==='pick'&&!b.pick)return false; if(FILTER==='hide'&&!b.hide)return false; if(FILTER==='nocover'&&b.img)return false;
-  if(FILTER==='es'&&!b.es)return false; if(FILTER==='gn'&&!b.gn)return false; if(FILTER==='nf'&&!b.nf)return false; if(FILTER==='cn'&&!b.cn)return false; if(FILTER==='easy'&&b.lvl!=='easy')return false; if(FILTER==='buzz'&&!b.buzz)return false;
+  if(FILTER==='es'&&!b.es)return false; if(FILTER==='gn'&&!b.gn)return false; if(FILTER==='nf'&&!b.nf)return false; if(FILTER==='cn'&&!b.cn)return false; if(FILTER==='easy'&&b.lvl!=='easy')return false; if(FILTER==='buzz'&&!b.buzz)return false; if(FILTER==='new'&&!newArrival(b))return false;
   if(QUERY){var q=QUERY.toLowerCase(); return (b.t+' '+b.a+' '+b.call).toLowerCase().indexOf(q)>-1;}
   return true;
 }
@@ -192,7 +194,7 @@ function openEd(book){
     '<div class="two"><div><label class="f">Title</label><input type="text" id="e_t" value="'+esc(b.t)+'"></div><div><label class="f">Author</label><input type="text" id="e_a" value="'+esc(b.a)+'"></div></div>'+
     '<div class="three"><div><label class="f">Call number</label><input type="text" id="e_call" value="'+esc(b.call)+'" placeholder="FIC REY"></div><div><label class="f">Pages (about)</label><input type="number" id="e_p" value="'+(b.p||'')+'"></div><div><label class="f">ISBN (optional)</label><input type="text" id="e_isbn" value="'+esc(b.isbn||'')+'"></div></div>'+
     '<div class="checks"><label><input type="checkbox" id="e_nf"'+(b.nf?' checked':'')+'> Nonfiction</label><label><input type="checkbox" id="e_gn"'+(b.gn?' checked':'')+'> Graphic novel / manga</label><label><input type="checkbox" id="e_es"'+(b.es?' checked':'')+'> In Spanish</label><label><input type="checkbox" id="e_s"'+(b.s?' checked':'')+'> Book 1 of a series</label></div>'+
-    '<div class="checks"><label><input type="checkbox" id="e_pick"'+(b.pick?' checked':'')+'> ⭐ Staff pick (shown first on the welcome screen, a small boost in matches)</label><label><input type="checkbox" id="e_hide"'+(b.hide?' checked':'')+'> Hide from students</label></div>'+
+    '<div class="checks"><label><input type="checkbox" id="e_new"'+(newArrival(b)||isNew?' checked':'')+'> 🆕 New arrival (badge and a small boost for '+(settings().newDays||30)+' days)</label><label><input type="checkbox" id="e_pick"'+(b.pick?' checked':'')+'> ⭐ Staff pick (shown first on the welcome screen, a small boost in matches)</label><label><input type="checkbox" id="e_hide"'+(b.hide?' checked':'')+'> Hide from students</label></div>'+
     '<label class="f">For the honest questions</label><div class="checks" style="margin-top:0"><label>Reading level <select id="e_lvl" style="width:auto;margin-left:6px">'+[['easy','Easy'],['mid','Typical teen book'],['hard','Challenging']].map(function(o){return '<option value="'+o[0]+'"'+((b.lvl||'mid')===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></label>'+
       [['teen','🧑‍🤝‍🧑 About teens'],['pics','🖼️ Has pictures'],['buzz','🔥 Everyone\'s talking about it'],['screen','🎬 Movie or show'],['hook','⚡ Hooks you fast']].map(function(o){return '<label><input type="checkbox" id="e_'+o[0]+'"'+(b[o[0]]?' checked':'')+'> '+o[1]+'</label>';}).join('')+'</div>'+
     '<label class="f">Kinds of book (the first one matters most)</label>'+chipRow('g',BF_GENRES,b.g)+
@@ -219,7 +221,7 @@ function val(id){return document.getElementById(id).value;}
 function saveEd(){
   var b=EDIT.b;
   b.t=val('e_t').trim(); b.a=val('e_a').trim(); b.call=val('e_call').trim().toUpperCase(); b.p=parseInt(val('e_p'),10)||0; b.isbn=val('e_isbn').replace(/[^0-9Xx]/g,'');
-  ['nf','gn','es','s','pick','hide','teen','pics','buzz','screen','hook'].forEach(function(k){b[k]=document.getElementById('e_'+k).checked;}); b.lvl=val('e_lvl');
+  ['nf','gn','es','s','pick','hide','teen','pics','buzz','screen','hook'].forEach(function(k){b[k]=document.getElementById('e_'+k).checked;}); b.lvl=val('e_lvl'); var nw=document.getElementById('e_new').checked; if(nw&&!newArrival(b)) b.added=todayStr(); if(!nw) b.added='';
   b.sum=val('e_sum').trim(); b.sumEs=document.getElementById('e_sumEs').value.trim(); b.cn=val('e_cn').trim(); b.img=val('e_img').trim();
   if(!b.t||!b.a){alert('Please type the title and the author.');return;}
   if(!b.call){alert('Please type the call number from the spine label.');return;}
@@ -264,7 +266,7 @@ function drawStats(){
     var KIND={}; BF_KINDS.forEach(function(k){KIND[k.id]=k;}); var FEEL={any:{em:'🤷',label:'Didn\'t mind'}}; BF_FEELS.forEach(function(f){FEEL[f.id]=f;});
     var LEN={any:{em:'🤷',label:'Didn\'t matter'}}; BF_LENGTHS.forEach(function(f){LEN[f.id]=f;}); var SER={one:{em:'1️⃣',label:'One and done'},series:{em:'📚',label:'Start a series'},any:{em:'🤷',label:'Either'}};
     main.innerHTML='<div class="card"><div class="tools"><h2 style="margin:0">What students tap</h2><select id="mon" style="width:auto">'+months.map(function(m){return '<option'+(m===MONTH?' selected':'')+'>'+m+'</option>';}).join('')+'</select></div>'+
-      '<p class="lead">Counts only. No names, nothing typed, nothing about who tapped. One student\'s visit = one "use".</p>'+
+      '<p class="lead">Counts only. No names, nothing typed, nothing about who tapped. One student\'s visit = one "use".</p><p><a class="b go" style="text-decoration:none;display:inline-block" target="_blank" href="report?m='+MONTH+'">🖨️ One-page report for this month</a></p>'+
       '<div class="nums"><div><span class="big">'+(s.sessions||0)+'</span><small>uses</small></div><div><span class="big">'+(s.searches||0)+'</span><small>searches</small></div><div><span class="big">'+Object.keys(s.picked||{}).reduce(function(n,k){return n+s.picked[k];},0)+'</span><small>books chosen</small></div><div><span class="big">'+(s.noResult||0)+'</span><small>searches where everything was checked out</small></div></div></div>'+
       '<div class="card"><h2>🛒 Wanted, but checked out</h2><p class="lead">Books that were a top match for a student but had no copy on a shelf. A good list for buying extra copies.</p>'+bars(s.wanted,bookName,true,15)+'</div>'+
       '<div class="grid2"><div class="card"><h2>Books students chose</h2>'+bars(s.picked,bookName,false,15)+'</div><div class="card"><h2>Books shown most</h2>'+bars(s.shown,bookName,false,15)+'</div>'+
@@ -397,7 +399,7 @@ function drawImport(){
     var n1=0,n2=0,ids={}; DB.books.forEach(function(b){ids[b.id]=1;});
     found.forEach(function(k){var g=groups[k],b=g.book; if(g.call) b.call=g.call; if(g.isbn&&!b.isbn) b.isbn=g.isbn; var own=Object.keys(g.own); if(own.length) b.own=own; n1++;});
     if(IMP.addNew) fresh.forEach(function(k){var g=groups[k],id=slug(g.t),n=2; while(ids[id]) id=slug(g.t)+'-'+(n++); ids[id]=1;
-      var b=blank(); b.id=id; b.t=g.t; b.a=g.a; b.call=g.call; b.isbn=g.isbn; b.own=Object.keys(g.own); b.hide=true;
+      var b=blank(); b.added=todayStr(); b.id=id; b.t=g.t; b.a=g.a; b.call=g.call; b.isbn=g.isbn; b.own=Object.keys(g.own); b.hide=true;
       var c=String(g.call).toUpperCase(); if(/^GN\b/.test(c)) b.gn=true; if(/^SPA\b/.test(c)) b.es=true; if(/^[0-9B]/.test(c)) b.nf=true;
       DB.books.push(b); n2++;});
     IMP=null; setDirty(true); TAB='books'; FILTER=n2?'hide':'all';
@@ -458,10 +460,12 @@ function drawSettings(){
     '<div class="card"><h2>Where the shelves are</h2><p class="lead">Students read "Go to ___." You can add where it is in the room, like "the Fiction shelves along the back wall".</p>'+
       Object.keys(SECN).map(function(k){return '<label class="f">'+SECN[k]+'</label><input type="text" data-sec="'+k+'" value="'+esc(sec[k]||'')+'">';}).join('')+'</div>'+
     '<div class="card"><h2>Start over when nobody is using it</h2><p class="lead">Seconds without a tap before the kiosk asks "Still there?"</p><input type="number" id="s_idle" min="30" max="600" value="'+(st.idleSeconds||75)+'" style="max-width:120px"></div>'+
+    '<div class="card"><h2>🆕 New arrivals</h2><p class="lead">How many days a book stays "New on the shelf" after you mark it new (books brought in with Import are marked new).</p><input type="number" id="s_newd" min="7" max="180" value="'+(st.newDays||30)+'" style="max-width:120px"></div>'+
     '<div class="card"><h2>"Students loved this"</h2><p class="lead">How many thumbs up a book needs (and 3 out of 4 thumbs up) before the kiosk shows 💚 Students loved this.</p><input type="number" id="s_loved" min="1" max="100" value="'+(st.lovedMin||5)+'" style="max-width:120px"></div>'+
     '<div class="card"><h2>Library password</h2><p class="lead">'+(ME.pwSet?'Change the password the library staff use to open this page.':'Set the password the library staff will use to open this page.')+' At least 8 characters.</p>'+
       '<div class="two"><div><label class="f">New password</label><input type="password" id="p1" autocomplete="new-password"></div><div><label class="f">Type it again</label><input type="password" id="p2" autocomplete="new-password"></div></div><p><button class="b go" id="setPw">'+(ME.pwSet?'Change password':'Set password')+'</button></p></div>';
   document.getElementById('s_travel').oninput=function(){settings().travelNote=this.value;setDirty(true);};
+  document.getElementById('s_newd').oninput=function(){settings().newDays=parseInt(this.value,10)||30;setDirty(true);};
   document.getElementById('s_loved').oninput=function(){settings().lovedMin=parseInt(this.value,10)||5;setDirty(true);};
   document.getElementById('s_idle').oninput=function(){settings().idleSeconds=parseInt(this.value,10)||75;setDirty(true);};
   main.querySelectorAll('[data-sec]').forEach(function(inp){inp.oninput=function(){settings().sections=Object.assign({},settings().sections||{});settings().sections[inp.dataset.sec]=inp.value;setDirty(true);};});

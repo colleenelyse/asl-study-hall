@@ -32,6 +32,7 @@ small{color:#7a6d62}
 <body>
 <header>📚 My book</header>
 <main id="m"><p>Loading…</p></main>
+<script src="shelves.js"></script>
 <script>
 // Opened from the Book Finder's QR code. Everything is in the link (no names, nothing saved).
 var q=new URLSearchParams(location.hash.slice(1)), m=document.getElementById('m');
@@ -44,7 +45,7 @@ function show(b){
          :'<div class="box">📍 On the shelf at <b>'+esc(at)+' Campus</b>. Find the call number on the spine, then check it out at the desk.</div>')+
     (b&&b.sum?'<div class="box sum">'+esc(b.es&&b.sumEs?b.sumEs:b.sum)+'</div>':'')+
     (b&&b.cn?'<p><small>⚠️ Heads-up: '+esc(b.cn)+'</small></p>':'')+
-    '<div id="mapHere"></div>'+
+    '<div id="mapHere"></div><div id="nextHere"></div>'+
     (b?'<div class="box vote"><b>Read it? Tell other students.</b><div class="row"><button data-v="1">👍 Loved it</button><button data-v="-1">👎 Not for me</button></div><p id="vmsg" style="margin:8px 0 0"><small>No names. Just a count.</small></p></div>':'')+
     '<p><small>Books move around. If it isn\'t on the shelf, ask at the library desk.</small></p>';
   if(b) wireVote(b.id);
@@ -60,6 +61,20 @@ function wireVote(id){
       document.getElementById('vmsg').innerHTML='<small>'+(cur===1?'Thanks! 💚':cur===-1?'Thanks for telling us.':'Taken back.')+'</small>'; })
     .catch(function(){ document.getElementById('vmsg').innerHTML='<small>That didn\'t go through. Try again later.</small>'; }); };
 }
+// Next in the series (shelves.js): uses the same "on a shelf right now" check as the kiosk.
+var DATA={books:[],settings:{},live:false};
+function settings(){return DATA.settings||{};}
+function campuses(){return (DATA.settings&&DATA.settings.campuses)||['North','South'];}
+function showNext(d,b){
+  if(!b||!b.next) return; DATA.books=d.books||[]; DATA.settings=d.settings||{}; DATA.live=!!d.catalogLive;
+  var at=q.get('at')||'';
+  seriesNext(b).then(function(n){ if(!n) return; var t='📚 Next in the series: <b>'+esc(n.title)+'</b>';
+    if(!n.known) t+='. Ask at the library desk if the library has it.';
+    else if(n.inAt.indexOf(at)>-1) t+=' is on the shelf at '+esc(at)+' Campus too.';
+    else if(n.inAt.length) t+=' is at '+esc(n.inAt[0])+' Campus. Ask to have it sent when you\'re ready.';
+    else t+=' is checked out right now. Ask at the desk to get in line for it.';
+    document.getElementById('nextHere').innerHTML='<div class="box">'+t+'<br><small>Checked just now. Shelves change during the day.</small></div>'; });
+}
 function showMap(d,b){
   var at=q.get('at')||'', away=q.get('away')==='1'; if(away||!b||!d.maps||!d.maps[at]) return;
   var first=String(b.call||'').toUpperCase().split(' ')[0]||'', k=first==='SPA'?'SPA':/^[0-9]/.test(first)?'NUM':first, spot=d.maps[at].spots[k]; if(!spot) return;
@@ -67,7 +82,7 @@ function showMap(d,b){
     document.getElementById('mapHere').innerHTML='<div class="map"><img src="'+x.img+'" alt="Map of the library"><span class="dot" style="left:'+spot.x+'%;top:'+spot.y+'%"></span></div><p style="text-align:center;margin:-4px 0 0"><small>The red dot is where your book is.</small></p>'; }).catch(function(){});
 }
 fetch('api/catalog').then(function(r){if(!r.ok)throw 0;return r.json();}).catch(function(){return fetch('seed.json').then(function(r){return r.json();}).then(function(b){return {books:b};});})
-  .then(function(d){ var b=(d.books||[]).filter(function(b){return b.id===q.get('id');})[0]; show(b); showMap(d,b); }).catch(function(){ show(null); });
+  .then(function(d){ var b=(d.books||[]).filter(function(b){return b.id===q.get('id');})[0]; show(b); showMap(d,b); showNext(d,b); }).catch(function(){ show(null); });
 </script>
 </body>
 </html>

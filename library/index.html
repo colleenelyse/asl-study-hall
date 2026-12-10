@@ -15,8 +15,8 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 header{display:flex;align-items:center;gap:14px;padding:14px 26px;background:var(--accent);color:#fff;position:relative;z-index:3}
 header .lang{margin-left:12px;background:#fff;color:var(--accent);border:0;border-radius:99px;padding:8px 16px;font:inherit;font-weight:800;font-size:17px;cursor:pointer}
 header .logo{font-size:34px}
-header h1{margin:0;font-size:28px;letter-spacing:.01em}
-header .camp{margin-left:auto;font-size:17px;background:rgba(255,255,255,.16);padding:6px 14px;border-radius:99px}
+header h1{margin:0 auto 0 0;font-size:28px;letter-spacing:.01em}
+header .camp{font-size:17px;background:rgba(255,255,255,.16);padding:6px 14px;border-radius:99px}
 header .camp:empty{display:none}
 .sample{position:fixed;right:10px;bottom:8px;font-size:12px;color:var(--mute);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:3px 8px;z-index:5}
 main{max-width:1100px;margin:0 auto;padding:22px 26px 120px;position:relative;z-index:2}
@@ -133,6 +133,14 @@ h2{font-size:36px;margin:6px 0 4px;text-align:center}
 @media (max-width:700px){
   body{font-size:17px}h2{font-size:28px}.card{grid-template-columns:1fr}.cover{width:100%;height:160px}.find{grid-template-columns:1fr}.spine{margin:0 auto}.camps{grid-template-columns:1fr}.welcome h2{font-size:36px}
 }
+/* 🔎 Bigger text: larger and higher contrast for students who have trouble reading the screen (resets when the next student starts) */
+body.big main{zoom:1.22}
+body.big .bar{zoom:1.15}
+@media (max-width:900px){body.big .bar{zoom:1}body.big main{zoom:1.12}header{flex-wrap:wrap}}
+body.big{--ink:#000;--mute:#2b2420;--line:#8a7a68}
+body.big .hint,body.big .sum,body.big small,body.big .by{color:#111!important}
+body.big .tile,body.big .card,body.big .btn{border-width:3px}
+body.big .sum{font-size:19px;line-height:1.55}
 </style>
 </head>
 <body>
@@ -140,6 +148,7 @@ h2{font-size:36px;margin:6px 0 4px;text-align:center}
   <span class="logo">📚</span>
   <h1>Book Finder</h1>
   <span class="camp" id="campTag"></span>
+  <button class="lang" id="bigBtn" aria-label="Bigger text">🔎 Bigger text</button>
   <button class="lang" id="langBtn" aria-label="Español / English">🌎 Español</button>
 </header>
 <div id="wall"></div>
@@ -162,6 +171,7 @@ function T(x){ return LANG==='es' && typeof BF_ES!=='undefined' && BF_ES[x] ? BF
    RULE (the library's): a book that is checked out at every campus is NEVER suggested. checkShelves() asks at every search,
    so a returned book comes back by itself. Nothing about the student is saved or sent: only anonymous taps (what kinds, which books). */
 var CFG = { idleWarnSeconds: 10, minPicks: 3, maxPicks: 5 };
+var BIGPEND=0;
 var DATA = { books: [], settings: BF_DEFAULT_SETTINGS, live: false, loaded: false, loved: {}, maps: {} }, MAPIMG = {};
 var ANY = {id:'any', em:'🤷', label:'Don\'t care'};
 var SERIES = [
@@ -203,7 +213,7 @@ var S, LOG;
 function reset(){
   sendLog();
   S={step:'welcome', mode:'quiz', campus:fixedCampus(), kind:'', genres:[], interests:[], feel:'', len:'', series:'', results:[], shown:0, chosen:null, page:[], likeBook:null, letter:'★', likeKind:'all', reader:'', wants:[], assign:''};
-  LOG=null; stopSpeaking(); LANG=LANG0;
+  LOG=null; stopSpeaking(); LANG=LANG0; document.body.classList.remove('big'); BIGPEND=0;
 }
 var STEPS = ['campus','reader','assign','want','kind','genres','interests','feel','len','series'];
 // Honest answers make the quiz shorter: someone who doesn't like reading skips length and series; "short" answers the length question.
@@ -238,6 +248,7 @@ function sendLog(){
 }
 function logSearch(list, outTop){
   LOG = LOG || {campus:S.campus, searches:0, shown:[], picked:[], wantedOut:[], noResult:0};
+  if(BIGPEND||document.body.classList.contains('big')) LOG.big=1; if(LANG==='es') LOG.es=1;
   LOG.searches++; LOG.campus=S.campus; LOG.kind=S.mode==='like'?'loved':S.kind; LOG.genres=S.genres.slice(); LOG.interests=S.interests.slice();
   LOG.feel=S.feel; LOG.len=S.len; LOG.series=S.series; LOG.reader=S.reader; LOG.wants=S.wants.slice(); LOG.assign=curAssign()?curAssign().id:'';
   if(!list.length) LOG.noResult++;
@@ -265,7 +276,8 @@ function cover(b){
 function draw(keep){
   var y0=window.scrollY;
   document.getElementById('campTag').textContent = S.campus ? S.campus+' Campus' : '';
-  document.getElementById('langBtn').textContent = LANG==='es' ? '🌎 English' : '🌎 Español'; document.documentElement.lang=LANG;
+  document.getElementById('langBtn').textContent = LANG==='es' ? '🌎 English' : '🌎 Español';
+  var big=document.body.classList.contains('big'); document.getElementById('bigBtn').textContent = big ? T('🔎 Normal text') : T('🔎 Bigger text'); document.documentElement.lang=LANG;
   document.getElementById('idleH').textContent=T('Still there?'); document.getElementById('idleP').textContent=T('Tap anywhere to keep going. Starting over in');
   document.getElementById('sampleTag').textContent=T('Practice catalog: shelf status is made up');
   document.getElementById('sampleTag').hidden = DATA.live;
@@ -334,7 +346,7 @@ function draw(keep){
     setBar('<button class="btn go" data-act="home">'+T('Start over')+'</button>');
   }
   app.innerHTML='<section class="screen">'+h+'</section>';
-  if(S.step==='find'){ drawQR(); drawMap(); }
+  if(S.step==='find'){ drawQR(); drawMap(); drawNext(); }
   window.scrollTo(0,keep?y0:0);
 }
 function backBtn(){return '<button class="btn" data-act="back">'+T('← Back')+'</button>';}
@@ -405,6 +417,7 @@ function score(b){
   if(!S.genres.some(function(g){return (b.g||[]).indexOf(g)>-1;})) sc-=2;
   if(b.pick) sc+=1;
   if(DATA.loved[b.id]) sc+=0.5;
+  if(isNew(b)) sc+=1;
   return {sc:sc, why:why};
 }
 // "Books like one I loved": share kinds and interests with the book they tapped, same shelf type (story, real life, graphic, Spanish).
@@ -472,7 +485,7 @@ function drawResults(){
         '<button class="say" data-say="'+k+'" aria-label="Read it to me">🔊</button>'+
         (b.pick?'<div class="badge">'+T('⭐ Staff pick')+'</div>':'')+
         '<h3>'+esc(b.t)+'</h3><p class="by">'+T('by ')+esc(b.a)+'</p>'+
-        '<div class="chips">'+(curAssign()?'<span class="loved">'+T('✅ Counts for ')+''+esc(curAssign().name)+'</span>':'')+(DATA.loved[b.id]?'<span class="loved">'+T('💚 Students loved this')+'</span>':'')+(b.buzz&&why.join().indexOf('🔥')<0?'<span>'+T('🔥 Everyone\'s talking about it')+'</span>':'')+why.slice(0,4).map(function(w){return '<span>'+esc(T(w))+'</span>';}).join('')+
+        '<div class="chips">'+(isNew(b)?'<span class="loved">'+T('🆕 New on the shelf')+'</span>':'')+(curAssign()?'<span class="loved">'+T('✅ Counts for ')+''+esc(curAssign().name)+'</span>':'')+(DATA.loved[b.id]?'<span class="loved">'+T('💚 Students loved this')+'</span>':'')+(b.buzz&&why.join().indexOf('🔥')<0?'<span>'+T('🔥 Everyone\'s talking about it')+'</span>':'')+why.slice(0,4).map(function(w){return '<span>'+esc(T(w))+'</span>';}).join('')+
         (b.p?'<span class="len">'+T('about ')+''+b.p+''+T(' pages')+'</span>':'')+(b.s?'<span class="len">'+T('Book 1 of a series')+'</span>':'')+(b.es?'<span class="len">En español</span>':'')+'</div>'+
         sums+(b.cn?'<div class="heads">'+T('⚠️ Heads-up: ')+esc(LANG==='es'&&b.cnEs?b.cnEs:b.cn)+'</div>':'')+whereLine(r)+
         '<div class="acts"><button class="btn go" data-pick="'+k+'">'+T('I want this one')+'</button></div></div></div>';
@@ -483,6 +496,16 @@ function secKey(call){
   if(first==='SPA') return 'SPA';
   if(/^\d/.test(first)) return 'NUM';
   return first;
+}
+function drawNext(){
+  var b=S.chosen&&S.chosen.b; if(!b||!b.next) return;
+  seriesNext(b).then(function(n){ var el=document.getElementById('nextSer'); if(!el||!n||S.chosen.b!==b) return;
+    var t='📚 '+T('Next in the series: ')+'<b>'+esc(n.title)+'</b>';
+    if(!n.known) t+=T('. Ask at the desk if the library has it.');
+    else if(n.inAt.indexOf(S.campus)>-1) t+=T(' is on the shelf here too.');
+    else if(n.inAt.length) t+=T(' is at ')+esc(n.inAt[0])+T(' Campus. Ask to have it sent when you\'re ready.');
+    else t+=T(' is checked out right now. Ask at the desk to get in line for it.');
+    el.innerHTML=t; el.hidden=false; });
 }
 function drawMap(){
   var box=document.getElementById('mapbox'); if(!box) return;
@@ -517,6 +540,7 @@ function drawFind(){
     '<div><h3>'+esc(b.t)+'</h3><p class="by">'+T('by ')+esc(b.a)+' · '+T('Call number ')+'<b>'+esc(b.call)+'</b> · '+esc(go)+' Campus</p>'+
     '<ol class="steps">'+steps.map(function(s){return '<li>'+s+'</li>';}).join('')+'</ol>'+
     (r.here ? '' : '<div class="alert travel">🚚 '+esc(settings().travelNote)+'</div>')+
+    '<div class="alert tip" id="nextSer" hidden></div>'+
     '<div class="alert tip">'+T('💡 Not on the shelf after all? Someone may be reading it at a table. Ask at the desk.')+'</div></div>'+
     '<div class="qrbox"><div id="qr"></div><p>'+T('📱 Scan to save this book on your phone')+'</p></div>'+
     (r.here && DATA.maps[go] && DATA.maps[go].spots[secKey(b.call)] ? '<div class="mapbox" id="mapbox"><p class="hint" style="margin:12px">'+T('Loading the map…')+'</p></div>' : '')+'</div>';
@@ -565,6 +589,7 @@ function back(){
 document.addEventListener('click',function(e){
   var t=e.target.closest('button'); if(!t) return;
   var d=t.dataset;
+  if(t.id==='bigBtn'){ document.body.classList.toggle('big'); if(LOG) LOG.big=1; else BIGPEND=1; draw(true); return; }
   if(t.id==='langBtn'){ stopSpeaking(); LANG=LANG==='es'?'en':'es'; if(LOG) LOG.es=1; draw(true); if(S.step==='find') { drawQR(); drawMap(); } return; }
   if(d.act==='start'){ S.mode='quiz'; S.step=stepList()[0]; draw(); }
   else if(d.act==='startLike'){ S.mode='like'; S.step=stepList()[0]; draw(); }

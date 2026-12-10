@@ -17,3 +17,19 @@ function sampleShelves(b){
 }
 function inAt(sh){ return campuses().filter(function(c){ return sh[c]==='in'; }); }
 
+
+// 🆕 New arrivals: a book marked new on the librarian page (b.added = the day) stays new for settings().newDays days (30 unless changed).
+function isNew(b){
+  if(!b || !b.added) return false;
+  var d=Date.parse(b.added+'T12:00:00'); if(isNaN(d)) return false;
+  return (Date.now()-d) <= ((settings().newDays||30)*864e5);
+}
+
+// 📚 Next in the series: find book.next in the list and say where it is (checked out is said plainly; it is never offered as a suggestion).
+function seriesNext(b){
+  if(!b || !b.next) return Promise.resolve(null);
+  var norm=function(t){return String(t||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();}, key=norm(b.next);
+  var nb=(DATA.books||[]).filter(function(x){return norm(x.t)===key && !x.hide;})[0];
+  if(!nb) return Promise.resolve({title:b.next, known:false});
+  return checkShelves([nb]).then(function(sh){ return {title:nb.t, known:true, book:nb, inAt:inAt(sh[0])}; }).catch(function(){ return {title:b.next, known:false}; });
+}
