@@ -73,7 +73,7 @@
   /* one multiple-choice question; opts.test = no feedback */
   function mc(el, it, done, opts) {
     opts = opts || {};
-    var ch = shuffle(it.ch);
+    var ch = it.keep ? it.ch.slice() : shuffle(it.ch);
     el.innerHTML = '<div class="qtxt">' + it.q + ' ' + sayBtn(it.thumbs ? it.q : it.q + '. ' + ch.map(function (c, i) { return 'ABCD'[i] + '. ' + c.t; }).join('. ')) + '</div>' +
       '<div class="choices' + (it.thumbs ? ' thumbs' : '') + '">' + ch.map(function (c, i) { return '<button class="choice" data-i="' + i + '"><b>' + 'ABCD'[i] + '</b><span>' + c.t + '</span></button>'; }).join('') + '</div><div class="fb"></div>';
     var btns = el.querySelectorAll('.choice');
@@ -277,6 +277,7 @@
   function dia(id, cls) { return id ? '<div class="gwrap ' + (cls || '') + '"><button class="zoomable" data-dia="' + esc(id) + '" aria-label="Enlarge: ' + esc(MI.graphNames[id] || id) + '">' + MI.g(id) + '<span class="zbadge">🔍 Tap to enlarge</span></button></div>' : ''; }
   function termOf(x) { var m = /^\s*<b>([^<]{2,70})<\/b>\s*(?:\(([^)]{1,60})\))?\s*[:—–-]?\s*/.exec(x); return m ? { t: m[1], rest: x.slice(m[0].length), alt: m[2] } : null; }
   function boldTerms(list) { var out = []; list.forEach(function (x) { var re = /<b>([^<]{2,40})<\/b>/g, m; while ((m = re.exec(x))) { var t = m[1].replace(/[:.]$/, ''); if (out.indexOf(t) < 0 && !/^(NOT|ONE|ALL|BOTH|LESS|MORE|NO|YES)$/.test(t)) out.push(t); } }); return out; }
+  var TOPIC_PICS = ['2.6'];
   function lessonCard(u, n, i, color) {
     var num = (/^(\d+\.\d+)/.exec(n.h) || [])[1] || '', title = n.h.replace(/^\d+\.\d+\s*/, '');
     var terms = [], ideas = [], teacher = [];
@@ -284,16 +285,16 @@
       if (/Your teacher|your teacher’s|your class/i.test(x)) { teacher.push(x); return; }
       var t = termOf(x); if (t && t.rest.length > 8) terms.push(t); else ideas.push(x);
     });
-    var read = store.seen['n' + u + ':' + i];
+    var read = store.seen['n' + u + ':' + i], pic = TOPIC_PICS.indexOf(num) >= 0;
     var body = (ideas.length ? '<div class="ideas">' + ideas.map(function (x) { return '<div class="idea">' + x + '</div>'; }).join('') + '</div>' : '') +
       (n.g ? dia(n.g, 'big') + '<a class="small glink" href="#graph/' + n.g + '">🎛️ Play with this graph</a>' : '') +
       (terms.length ? '<div class="kgrid">' + terms.map(function (t, k) { return '<div class="tcard" style="--uc:' + color + '"><div class="tt">' + t.t + (t.alt ? ' <span class="talt">(' + t.alt + ')</span>' : '') + '</div><div class="tb">' + t.rest + '</div></div>'; }).join('') + '</div>' : '') +
       teacher.map(function (x) { return '<div class="kteach">📚 ' + x + '</div>'; }).join('') +
       '<div class="checkme" data-u="' + u + '" data-t="' + num + '"><button class="btn">🧠 Check yourself: one quick question on ' + num + '</button></div>' +
       '<div class="actions"><button class="btn ghost markread" data-k="n' + u + ':' + i + '">' + (read ? '✅ Read' : '☐ Mark as read') + '</button><a class="btn ghost" href="#quiz/' + u + '/t/' + num + '">❓ 10 questions on ' + num + '</a></div>';
-    return '<details class="lesson" id="les-' + i + '" style="--uc:' + color + '"' + (i === 0 ? ' open' : '') + '><summary><span class="lnum">' + num + '</span><span class="ltitle">' + esc(title) +
+    return '<details class="lesson" id="les-' + i + '" style="--uc:' + color + '"' + (i === 0 ? ' open' : '') + '><summary>' + (pic ? '<img class="lthumb" src="img/t' + num + '.jpg?v=1" alt="" loading="lazy">' : '') + '<span class="lnum">' + num + '</span><span class="ltitle">' + esc(title) +
       '<span class="lmeta">' + (terms.length ? terms.length + ' key terms' : n.b.length + ' ideas') + (n.g ? ' · 🗺️ ' + esc(MI.graphNames[n.g] || 'diagram') : '') + '</span></span>' + (read ? '<span class="lread">✅</span>' : '') + '</summary>' +
-      '<div class="lbody">' + sayBtn(n.h + '. ' + n.b.join('. '), 'Read it to me') + body + '</div></details>';
+      '<div class="lbody">' + (pic ? '<img class="lpic" src="img/t' + num + '.jpg?v=1" alt="" loading="lazy">' : '') + sayBtn(n.h + '. ' + n.b.join('. '), 'Read it to me') + body + '</div></details>';
   }
   function unitPage(u) {
     var m = UNITS[u], d = U(u);

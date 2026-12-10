@@ -347,6 +347,123 @@
     make: function (u, n) { return shuffle(nmItems(u)).slice(0, n); },
     count: function (u) { return nmItems(u).length; }
   };
+  /* ===================== One more? (1.5 cost-benefit / marginal analysis): sunk costs and MB vs MC ===================== */
+  var SUNK = [
+    ['You paid $15 for a movie ticket (no refunds). Thirty minutes in, the movie is awful. A friend texts: come to a party you would enjoy more than the rest of the movie. What should you do?', 'Leave for the party', ['Stay, or the $15 is wasted', 'Stay only if the ticket cost more than $20', 'It depends on how much the popcorn cost'], 'The $15 is gone whether you stay or go: a sunk cost. Compare only what is still ahead: the rest of the movie vs. the party. The party is worth more, so go.'],
+    ['A city has spent $8 million on half of a new bridge. Engineers now say finishing it will cost $10 million more and the finished bridge will bring only $6 million of benefits. What should the city do?', 'Stop building: the next $10 million brings only $6 million of benefits', ['Finish it, so the $8 million is not wasted', 'Finish it, because $8 million + $6 million is more than $10 million', 'Spend another $8 million first, then decide'], 'The $8 million already spent is sunk: it cannot come back either way. The choice is about the FUTURE: $10 million more cost for $6 million of benefit is a loss.'],
+    ['You bought a $40 nonrefundable concert ticket. The night of the show, you are sick and would honestly enjoy resting more than going. What should you do?', 'Stay home and rest', ['Go, or you lose $40', 'Go, because $40 is a lot of money', 'Go for exactly half the show'], 'The $40 is sunk: you paid it whether you go or not. Pick the choice that is better from now on: resting.'],
+    ['A bakery bought a $5,000 oven last year. It cannot be sold. A new oven would cut the bakery’s costs by $3,000 a year and costs $2,000 to buy. Should the bakery buy the new oven?', 'Yes: it costs $2,000 and saves $3,000 a year', ['No, because the old $5,000 oven would be wasted', 'No, because $5,000 is more than $3,000', 'Only if the old oven breaks'], 'The $5,000 already spent on the old oven is sunk. Compare the new choice only: $2,000 of cost for $3,000 of savings each year.'],
+    ['You have studied 4 hours for a test. A 5th hour would raise your score by about 1 point, and you value that point less than the hour of sleep you would give up. What should you do?', 'Stop studying and sleep', ['Keep going, since you already put in 4 hours', 'Study 4 more hours to match the first 4', 'Keep going until you are too tired to read'], 'Think at the margin: the 5th hour’s extra benefit (1 point) is worth less than its cost (an hour of sleep). The first 4 hours are already spent and do not change that.'],
+    ['A company spent $2 million developing a game app. Finishing it will cost $500,000 more, and it is expected to bring in $900,000. Should the company finish it?', 'Yes: $500,000 more brings in $900,000', ['No, because it will never earn back the $2 million', 'No, because $2.5 million is more than $900,000', 'Only if it can also earn back the $2 million'], 'The $2 million is sunk. Looking forward, spending $500,000 to earn $900,000 adds $400,000, so finishing is the better choice, even though the project as a whole lost money.']
+  ];
+  var MCTX = [
+    ['hours of tutoring before your final', 'hour', 'hours', 'Each hour costs $', 'Total benefit (what it is worth to you)', 'a $20 sign-up fee you already paid and cannot get back'],
+    ['batches of cookies for the bake sale', 'batch', 'batches', 'Ingredients for each batch cost $', 'Total money raised', 'the $15 you already spent on a table rental that cannot be refunded'],
+    ['rounds of mini-golf', 'round', 'rounds', 'Each round costs $', 'Total enjoyment (in dollars you would pay)', 'the $10 you already paid to park'],
+    ['hours to keep your car-wash fundraiser open', 'hour', 'hours', 'Each extra hour costs $', 'Total money raised', 'the $25 already spent on signs'],
+    ['games at the arcade', 'game', 'games', 'Each game costs $', 'Total enjoyment (in dollars you would pay)', 'the $5 entry fee you already paid']
+  ];
+  function mgItem() {
+    var cx = MCTX[Math.floor(Math.random() * MCTX.length)], mb = [], v = 30 + Math.floor(Math.random() * 7) * 5;
+    for (var i = 0; i < 6; i++) { mb.push(v); v -= 4 + Math.floor(Math.random() * 3) * 2; if (v < 2) v = 2 + i; }
+    for (i = 1; i < 6; i++) if (mb[i] >= mb[i - 1]) mb[i] = mb[i - 1] - 2;
+    var k = 2 + Math.floor(Math.random() * 3), c = mb[k] + Math.floor((mb[k - 1] - mb[k]) / 2);
+    if (c <= mb[k] || c >= mb[k - 1]) return null;
+    var tb = [], t = 0; mb.forEach(function (x) { t += x; tb.push(t); });
+    var tab = '<table class="dt"><tr><th>' + cx[2].charAt(0).toUpperCase() + cx[2].slice(1) + '</th><th>' + esc(cx[4]) + '</th></tr>' + tb.map(function (x, i) { return '<tr><td>' + (i + 1) + '</td><td>$' + x + '</td></tr>'; }).join('') + '</table>';
+    var q = 'How many ' + esc(cx[0]) + '? ' + esc(cx[3]) + c + '. (Ignore ' + esc(cx[5]) + '.)' + '<div style="overflow-x:auto">' + tab + '</div>Pick the number that gives the most net benefit (total benefit minus total cost).';
+    var mbs = mb.map(function (x, i) { return 'unit ' + (i + 1) + ': $' + x; }).join(', ');
+    var rule = 'Marginal benefit (the change in total benefit) is ' + mb.map(function (x) { return '$' + x; }).join(', ') + '. Keep going while the next one’s marginal benefit is at least its $' + c + ' cost: that is ' + k + ' ' + (k === 1 ? cx[1] : cx[2]) + ' (the ' + ['first', 'second', 'third', 'fourth', 'fifth', 'sixth'][k] + ' one would add only $' + mb[k] + '). The money already spent is sunk, so it does not change the answer.';
+    var ch = [{ t: String(k), ok: true, why: 'Right. ' + rule },
+      { t: '6', why: 'Six gives the most TOTAL benefit, but it ignores cost: the last few each add less than $' + c + '. ' + rule },
+      { t: String(k + 1), why: 'Number ' + (k + 1) + ' adds only $' + mb[k] + ' but costs $' + c + ', so it lowers net benefit. ' + rule },
+      { t: String(k - 1), why: 'Stopping here leaves out number ' + k + ', which adds $' + mb[k - 1] + ' for a cost of $' + c + '. ' + rule }];
+    if (k + 1 === 6) ch.splice(1, 1, { t: '1', why: 'One is too few: the next ones each add more than their $' + c + ' cost. ' + rule });
+    return { u: 1, t: '1.5', q: '🔢 ' + q, ch: ch, dk: 'margin' };
+  }
+  MI.drill.margin = {
+    name: 'One more?', icon: '➕', blurb: 'Decide at the margin: compare the NEXT unit’s benefit with its cost, and ignore sunk costs. New numbers every time.',
+    make: function (u, n) {
+      if (u && u !== 1) return [];
+      var out = shuffle(SUNK.slice()).slice(0, Math.ceil(n / 2)).map(function (x) {
+        return { u: 1, t: '1.5', q: '🤔 ' + esc(x[0]), dk: 'margin', ch: [{ t: x[1], ok: true, why: 'Right. ' + x[3] }].concat(x[2].map(function (w) { return { t: w, why: x[3] }; })) };
+      }), t = 0;
+      while (out.length < n && t++ < 200) { var it = mgItem(); if (it) out.push(it); }
+      return shuffle(out);
+    },
+    count: function (u) { return !u || u === 1 ? 30 : 0; }
+  };
+
+  /* ===================== Compare these: sort statements between two side-by-side ideas ===================== */
+  // [unit, topic, A, B, [[statement, 'A'|'B'|'both'|'none', why]]]
+  var CMP = [
+    [4, '4.4', 'Perfect competition (long run)', 'Monopolistic competition (long run)', [
+      ['Firms earn zero economic profit.', 'both', 'In both, easy entry and exit push economic profit to zero in the long run.'],
+      ['Price equals the lowest point of ATC.', 'A', 'Only perfect competition ends at min ATC. In monopolistic competition, demand touches ATC on its downward-sloping part.'],
+      ['Price is greater than marginal cost.', 'B', 'A monopolistically competitive firm faces downward-sloping demand, so P > MR = MC. In perfect competition P = MC.'],
+      ['Each firm has excess capacity.', 'B', 'In monopolistic competition, the firm produces less than the output at min ATC. That gap is excess capacity.'],
+      ['Firms sell identical products.', 'A', 'Perfect competition has identical products; monopolistic competition has slightly different ones.'],
+      ['Firms can enter and leave easily.', 'both', 'Both have low barriers to entry, which is why profits go to zero.'],
+      ['Firms advertise to make their product stand out.', 'B', 'Advertising makes sense only when products are differentiated.'],
+      ['The firm is allocatively efficient (P = MC).', 'A', 'Only perfect competition reaches P = MC.'],
+      ['Barriers to entry let firms keep economic profit in the long run.', 'none', 'Neither has high barriers to entry, so neither keeps long-run economic profit.'],
+      ['The demand curve facing each firm is horizontal.', 'A', 'A perfectly competitive firm is a price taker: its demand is a flat line at the market price.'],
+      ['The firm’s demand curve slopes down and just touches ATC.', 'B', 'That tangency is the long-run picture in monopolistic competition.'] ]],
+    [4, '4.3', 'Single-price monopoly', 'Perfect price discrimination', [
+      ['The firm produces where MR = MC.', 'both', 'Every profit-maximizing firm produces where MR = MC.'],
+      ['The MR curve lies below the demand curve.', 'A', 'A single-price monopoly must lower the price on every unit to sell one more, so MR is below demand.'],
+      ['The MR curve is the same as the demand curve.', 'B', 'With perfect price discrimination, the firm lowers the price only for the extra buyer, so MR = demand.'],
+      ['The firm produces the allocatively efficient quantity.', 'B', 'With MR = demand, MR = MC happens where demand meets MC: the efficient quantity.'],
+      ['Consumer surplus is zero.', 'B', 'Each buyer pays the most they are willing to pay, so no consumer surplus is left.'],
+      ['There is deadweight loss.', 'A', 'A single-price monopoly produces less than the efficient amount. A perfect price discriminator does not.'],
+      ['Every buyer pays the same price.', 'A', 'That is what “single-price” means.'],
+      ['The firm must stop buyers from reselling the good.', 'B', 'Price discrimination fails if low-price buyers can resell to high-price buyers.'],
+      ['The firm is a price taker.', 'none', 'Both are price makers: they face downward-sloping demand.'] ]],
+    [3, '3.1', 'Short run', 'Long run', [
+      ['At least one input is fixed.', 'A', 'That is the definition of the short run.'],
+      ['Every input can change.', 'B', 'That is the definition of the long run.'],
+      ['Diminishing marginal returns make marginal cost rise.', 'A', 'Diminishing returns happen because an input is fixed: a short-run idea.'],
+      ['New firms can enter, and old firms can leave.', 'B', 'Entry and exit take time: a long-run idea.'],
+      ['Economies and diseconomies of scale shape the cost curve.', 'B', 'Scale effects come from changing EVERY input, so they belong to the long run.'],
+      ['A firm with a loss keeps producing if price is at least AVC.', 'A', 'The shutdown rule is a short-run rule. In the long run, a firm with a loss leaves.'],
+      ['The firm has fixed costs it must pay even if it produces nothing.', 'A', 'In the long run there are no fixed costs: every input can change.'],
+      ['A profit-maximizing firm produces where MR = MC.', 'both', 'MR = MC is the output rule in both.'] ]],
+    [6, '6.2', 'Negative externality', 'Positive externality', [
+      ['The market produces more than the socially efficient amount.', 'A', 'Sellers ignore the harm to others, so too much is made.'],
+      ['The market produces less than the socially efficient amount.', 'B', 'Buyers ignore the benefit to others, so too little is bought.'],
+      ['There is deadweight loss at the market quantity.', 'both', 'Either way, the market quantity is not the efficient one, so surplus is lost.'],
+      ['A per-unit tax equal to the external cost fixes it.', 'A', 'The tax makes sellers count the harm.'],
+      ['A per-unit subsidy equal to the external benefit fixes it.', 'B', 'The subsidy rewards buyers or sellers for the extra benefit.'],
+      ['Marginal social cost is above marginal private cost.', 'A', 'MSC = MPC + external cost.'],
+      ['Marginal social benefit is above marginal private benefit.', 'B', 'MSB = MPB + external benefit.'],
+      ['The free-market outcome is allocatively efficient.', 'none', 'Externalities are market failures: the market outcome is not efficient in either case.'] ]],
+    [6, '6.3', 'Public good', 'Common resource', [
+      ['No one can be kept from using it (nonexcludable).', 'both', 'Both are nonexcludable.'],
+      ['One person’s use leaves less for others (rival).', 'B', 'Common resources are rival, like fish or grazing land.'],
+      ['Many people can use it at once without using it up (nonrival).', 'A', 'Public goods are nonrival, like a lighthouse.'],
+      ['Free riders mean private markets make too little of it.', 'A', 'The free-rider problem leads to underproduction of public goods.'],
+      ['It tends to be overused (the tragedy of the commons).', 'B', 'Because it is rival and free to use, everyone takes too much.'],
+      ['National defense', 'A', 'Nonrival and nonexcludable.'],
+      ['Fish in the open ocean', 'B', 'Rival and nonexcludable.'],
+      ['Only people who pay can use it (excludable).', 'none', 'Both are nonexcludable.'] ]]
+  ];
+  function cmpItems(u) {
+    var out = [];
+    CMP.forEach(function (set) {
+      if (u && set[0] !== u) return;
+      set[4].forEach(function (x) {
+        var lab = { A: 'Only ' + set[2], B: 'Only ' + set[3], both: 'Both', none: 'Neither' };
+        var ch = ['A', 'B', 'both', 'none'].map(function (k) { return { t: lab[k], ok: k === x[1], why: (k === x[1] ? 'Right. ' : 'The answer is “' + lab[x[1]] + '.” ') + x[2] }; });
+        out.push({ u: set[0], t: set[1], q: '⚖️ <b>' + esc(set[2]) + '</b> vs. <b>' + esc(set[3]) + '</b>. Which does this describe?<div style="margin-top:8px;font-size:1.08em">“' + esc(x[0]) + '”</div>', ch: ch, dk: 'compare', keep: 1 });
+      });
+    });
+    return out;
+  }
+  MI.drill.compare = {
+    name: 'Compare these', icon: '⚖️', blurb: 'Two ideas side by side: does each statement fit one, both, or neither?',
+    make: function (u, n) { return shuffle(cmpItems(u)).slice(0, n); },
+    count: function (u) { return cmpItems(u).length; }
+  };
   MI.drillOrder = ['tap', 'which', 'crunch', 'shift', 'move', 'chain', 'match'];
   if (MI.tryit && MI.tryit.drill) { MI.drill.predict = MI.tryit.drill; MI.drillOrder.push('predict'); }
   if (MI.tryit && MI.tryit.priceDrill) { MI.drill.price = MI.tryit.priceDrill; MI.drillOrder.splice(MI.drillOrder.indexOf('move') + 1, 0, 'price'); }
@@ -361,9 +478,13 @@
   if (MI.tryit && MI.tryit.inspectDrill) { MI.drill.inspect = MI.tryit.inspectDrill; MI.drillOrder.splice(MI.drillOrder.indexOf('point') + 1, 0, 'inspect'); }
   if (MI.tryit && MI.tryit.esortDrill) { MI.drill.esort = MI.tryit.esortDrill; MI.drillOrder.splice(MI.drillOrder.indexOf('tilt') + 1, 0, 'esort'); }
   MI.drillOrder.splice(MI.drillOrder.indexOf('which'), 0, 'nameit');
+  MI.drillOrder.splice(MI.drillOrder.indexOf('which'), 0, 'compare');
+  MI.drillOrder.splice(MI.drillOrder.indexOf('spend'), 0, 'margin');
   if (MI.drill.explain) MI.drillOrder.splice(MI.drillOrder.indexOf('inspect') + 1, 0, 'explain');
   /* drag skills: each drag question is tagged (it.dk) so My progress can show how each graph skill is going */
   MI.dragSkills = [
+    { k: 'margin', name: 'Deciding at the margin (and ignoring sunk costs)', href: '#drill/margin/1' },
+    { k: 'compare', name: 'Comparing two ideas side by side', href: '#drill/compare' },
     { k: 'nameit', name: 'Naming ideas from real-life clues', href: '#drill/nameit' },
     { k: 'ppc-dot', name: 'Points on, inside, and outside the PPC', href: '#drill/ppc/1' },
     { k: 'ppc-ends', name: 'Shifting the PPC', href: '#drill/ppc/1' },
