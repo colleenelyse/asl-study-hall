@@ -65,6 +65,7 @@ MI.U[3] = {
    "g": "pc-shutdown",
    "b": [
     "<b>Shutdown rule (short run):</b> shut down if <b>P < minimum AVC</b> (revenue does not even cover variable costs). A shut-down firm loses its fixed cost.",
+    "At exactly <b>P = minimum AVC</b>, the firm is <b>indifferent</b>: producing and shutting down lose the same amount (the fixed cost). Below that price, it shuts down.",
     "If <b>minimum AVC ≤ P < minimum ATC</b>, keep producing at a loss. Revenue pays all variable costs and part of the fixed costs, so the loss is smaller than the fixed cost.",
     "<b>Break-even price</b> = minimum ATC. There the firm earns zero economic profit (normal profit).",
     "A perfectly competitive firm’s <b>short-run supply curve</b> is its MC curve above minimum AVC.",
@@ -125,6 +126,10 @@ MI.U[3] = {
   [
    "Long-run price in a constant-cost industry",
    "After entry or exit, the price returns to its original level (minimum ATC). Market quantity changes; each firm’s q goes back to where it was."
+  ],
+  [
+   "Thinking a firm must shut down when P = minimum AVC",
+   "At exactly P = minimum AVC the firm is indifferent: either way it loses its fixed cost. It shuts down only when P falls <i>below</i> minimum AVC."
   ]
  ],
  "cards": [
@@ -283,6 +288,10 @@ MI.U[3] = {
   [
    "Decreasing-cost industry",
    "Long-run supply slopes down; growth lowers input prices."
+  ],
+  [
+   "Price exactly at minimum AVC",
+   "The firm is indifferent between producing and shutting down: either way, the loss equals the fixed cost."
   ]
  ],
  "q": [
@@ -1518,6 +1527,23 @@ MI.U[3] = {
     "They do maximize profit (MR = MC); competition removes the economic profit."
    ],
    "lvl": 1
+  },
+  {
+   "t": "3.6",
+   "q": "A perfectly competitive firm’s minimum AVC is $12, and its fixed cost is $200. The market price falls to exactly $12. In the short run, what is true?",
+   "c": [
+    "Producing and shutting down both lose $200, so the firm is indifferent.",
+    "The firm must shut down, because the price does not cover ATC.",
+    "The firm earns zero economic profit.",
+    "The firm loses more than $200 if it keeps producing."
+   ],
+   "w": [
+    "At P = minimum AVC, revenue covers exactly the variable costs and nothing toward fixed costs, so producing loses the $200 fixed cost, the same as shutting down.",
+    "Not covering ATC means a loss, not a shutdown. The shutdown rule compares the price with AVC, not ATC.",
+    "Zero economic profit happens at P = minimum ATC, which is above minimum AVC.",
+    "At P = minimum AVC, revenue covers all variable costs, so the loss is exactly the fixed cost, not more."
+   ],
+   "lvl": 2
   }
  ],
  "frq": [

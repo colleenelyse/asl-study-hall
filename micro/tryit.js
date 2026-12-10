@@ -123,7 +123,7 @@
       var pq = Math.abs(Q2 - Q1) / ((Q1 + Q2) / 2), pp = Math.abs(P2 - P1) / ((P1 + P2) / 2), ed = pp ? pq / pp : 0;
       var word = kind === 'vert' ? 'perfectly inelastic' : ed > 1.005 ? 'elastic' : ed < 0.995 ? 'inelastic' : 'unit elastic';
       r.lines = [['Price', m2(P1) + ' → ' + m2(P2)], ['Quantity', q1(Q1) + ' → ' + q1(Q2) + ' thousand'], ['% change in quantity (midpoint)', Math.round(pq * 100) + '%'], ['% change in price (midpoint)', Math.round(pp * 100) + '%'], ['Elasticity', (Math.round(ed * 100) / 100).toFixed(2) + ' (' + word + ')'], ['Total revenue', big(TR1) + ' → ' + big(TR2)]];
-      r.note = P2 === P1 ? 'Move the new-price slider to change the price from $5.00.' : kind === 'vert' ? 'Perfectly inelastic: buyers buy the same amount at any price, so revenue moves with the price.' : 'Demand is ' + word + ' here: quantity changes by ' + (ed > 1.005 ? 'MORE' : ed < 0.995 ? 'LESS' : 'the same') + ' percent than price. Total revenue test: the price ' + (P2 > P1 ? 'rose' : 'fell') + ' and revenue ' + dir(TR1, TR2, 'rose', 'fell') + (ed > 1.005 ? ', so demand is elastic (price and revenue move opposite ways).' : ed < 0.995 ? ', so demand is inelastic (price and revenue move the same way).' : '.') + ' Purple box = old revenue, teal box = new revenue. Steeper lines are more inelastic in this price range.';
+      r.note = P2 === P1 ? 'Move the new-price slider to change the price from $5.00.' : kind === 'vert' ? 'Perfectly inelastic: buyers buy the same amount at any price, so revenue moves with the price.' : 'Demand is ' + word + ' here: quantity changes by ' + (ed > 1.005 ? 'MORE' : ed < 0.995 ? 'LESS' : 'the same') + ' percent than price. Total revenue test: the price ' + (P2 > P1 ? 'rose' : 'fell') + ' and revenue ' + dir(TR1, TR2, 'rose', 'fell') + (ed > 1.005 ? ', so demand is elastic (price and revenue move opposite ways).' : ed < 0.995 ? ', so demand is inelastic (price and revenue move the same way).' : '.') + ' Purple box = old revenue, teal box = new revenue. Every slope here pivots through the same starting point ($5), so a steeper line is more inelastic at that point.';
     }
     return { svg: svg(p.html(), p.W, p.H, 'Elasticity'), r: r };
   }
@@ -811,7 +811,7 @@
       p.axes('Price', 'Quantity');
       p.line(g[0][0], g[0][1], g[1][0], g[1][1], '#3ecf8e', 'Correct', { lx: 6, ly: -6 });
       p.line(y[0][0], y[0][1], y[1][0], y[1][1], '#ffffff', 'Yours', { dash: true, lx: 6, ly: 14 });
-      var rule = ELR[it.a] + (it.a === 'e' || it.a === 'i' ? ' (On the same axes, steeper means less elastic.)' : '');
+      var rule = ELR[it.a] + (it.a === 'e' || it.a === 'i' ? ' (When two demand curves go through the same point, the steeper one is less elastic. Slope alone is not elasticity: a straight line is elastic at the top and inelastic at the bottom.)' : '');
       el.querySelector('.fb').innerHTML = '<div class="msg ' + (ok ? 'good' : 'bad') + '">' + (ok ? '✅ <b>Right!</b> ' : '❌ <b>Not quite.</b> ') + rule + ' ' + MI.ui.sayBtn(rule) + '<div style="margin-top:8px">' + msg + '</div></div><div class="small" style="margin-top:10px">📊 Your demand curve and the correct one:</div><div class="gwrap small-g">' + svg(p.html(), p.W, p.H, 'Demand') + '</div><a class="small glink" href="#graph/' + (it.a === 'pe' || it.a === 'pi' ? 'elasticity-extremes' : 'elasticity') + '">🎛️ Play with this graph</a>';
       done(ok, c);
     };

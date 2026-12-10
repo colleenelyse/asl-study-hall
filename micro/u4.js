@@ -17,6 +17,7 @@ MI.U[4] = {
    "b": [
     "One seller, no close substitutes, high barriers to entry. A linear demand curve has an MR curve that starts at the same point and falls twice as fast.",
     "<b>Graph steps:</b> find Q where MR = MC → go straight up to the <b>demand curve</b> for the price → go up (or down) to ATC at that Q. Profit = (P − ATC) × Q, the rectangle between P and ATC.",
+    "A monopoly is <b>not</b> guaranteed a profit. If ATC is above the price at the MR = MC quantity, it takes a loss: the rectangle between ATC and the price. If the loss lasts, it leaves in the long run.",
     "Compared with perfect competition: <b>higher price, lower quantity</b>, P > MC (not allocatively efficient), not at minimum ATC (not productively efficient), and <b>deadweight loss</b> (the triangle between demand and MC from the monopoly quantity to the quantity where P = MC). Barriers let profits last in the long run.",
     "A monopolist only produces on the <b>elastic</b> part of demand. MC > 0, so MR = MC means MR > 0, and MR is positive only where demand is elastic. Total revenue is highest where MR = 0 (unit elastic).",
     "<b>Natural monopoly:</b> economies of scale are so large that one firm can supply the whole market at the lowest ATC; ATC is still falling where it meets demand. Regulation choices: <b>socially optimal price P = MC</b> (allocatively efficient, but P < ATC, so the firm has a loss and needs a subsidy) or <b>fair-return price P = ATC</b> (zero economic profit; more output than an unregulated monopoly, but less than P = MC).",
@@ -100,6 +101,10 @@ MI.U[4] = {
   [
    "Comparing the wrong payoffs",
    "For the row player, hold the column player’s choice fixed and compare the row player’s first numbers. For the column player, hold the row fixed and compare the second numbers."
+  ],
+  [
+   "“A monopoly always makes a profit”",
+   "Market power doesn’t guarantee profit. If ATC is above the price at the MR = MC quantity, the monopoly takes a loss of (ATC − P) × Q."
   ]
  ],
  "cards": [
@@ -234,6 +239,10 @@ MI.U[4] = {
   [
    "How to find a Nash equilibrium in a matrix",
    "Check each cell: would either player switch, holding the other’s choice fixed? If neither would, it is a Nash equilibrium."
+  ],
+  [
+   "Monopoly with a loss",
+   "At the MR = MC quantity, the price (read on demand) is below ATC. Loss = (ATC − P) × Q."
   ]
  ],
  "q": [
@@ -1309,6 +1318,23 @@ MI.U[4] = {
     "There is only one Nash equilibrium: both Undercut."
    ],
    "lvl": 1
+  },
+  {
+   "t": "4.2",
+   "q": "A monopoly produces where MR = MC, at 50 units. At 50 units, demand shows a price of $18 and ATC is $21. What is true?",
+   "c": [
+    "It takes a loss of $150.",
+    "It earns a profit of $150, because a monopoly always earns a profit.",
+    "It earns zero economic profit.",
+    "It should raise its price to $21 to cover ATC."
+   ],
+   "w": [
+    "Loss = (ATC − P) × Q = ($21 − $18) × 50 = $150. Market power doesn’t guarantee a profit.",
+    "A monopoly can take a loss when ATC is above the price. Here ATC ($21) is above P ($18).",
+    "Zero economic profit would need P = ATC at the chosen quantity.",
+    "At $21, buyers would buy fewer units. The demand curve already shows the highest price it can charge for 50 units, and MR = MC already gives the smallest possible loss."
+   ],
+   "lvl": 2
   }
  ],
  "frq": [
