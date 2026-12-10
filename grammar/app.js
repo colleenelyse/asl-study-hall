@@ -532,6 +532,7 @@
     var lowB = B.charAt(0).toLowerCase() + B.slice(1), ex = A.replace(/\.$/, '') + '; ' + cat[2][0] + ', ' + lowB, ex2 = A + ' ' + cat[2][0].charAt(0).toUpperCase() + cat[2][0].slice(1) + ', ' + lowB;
     box.innerHTML = '<div class="wpair"><p>1️⃣ ' + esc(A) + '</p><p>2️⃣ ' + esc(B) + '</p></div>' + sayBtn(A + ' ' + B + '. Join them with a ' + cat[0] + ' transition.', 'Read it') +
       '<div class="qq">Join them into one sentence with a <b>' + cat[0] + '</b> transition (it ' + cat[1] + ').</div>' +
+      patHint('<p><span class="pb">Sentence 1</span> <b class="pm">;</b> <span class="pb t">transition</span><b class="pm">,</b> <span class="pb">sentence 2 (lowercase)</span><b class="pm">.</b></p><p class="small">or</p><p><span class="pb">Sentence 1</span><b class="pm">.</b> <span class="pb t">Transition</span><b class="pm">,</b> <span class="pb">sentence 2</span><b class="pm">.</b></p><p class="small">Example: ' + (it[2] === 'cause' ? 'I was tired<b>;</b> <b>however,</b> I finished my essay.' : 'I was hungry<b>;</b> <b>therefore,</b> I made a sandwich.') + '</p>') +
       '<div class="wbank">' + bank.map(function (w) { return '<button class="chipbtn wchip" type="button">' + w + '</button>'; }).join('') + '</div>' +
       '<textarea id="wbox" class="wbox" rows="3" spellcheck="false" autocorrect="off" autocapitalize="off" placeholder="Type the whole sentence here"></textarea>' +
       '<div class="actions"><button class="btn primary" id="wchk">Check</button></div>';
@@ -589,6 +590,7 @@
   var CONJM = { because: 'gives a reason', since: 'gives a reason', although: 'shows contrast (a surprise)', 'even though': 'shows contrast (a surprise)', though: 'shows contrast (a surprise)', 'if': 'gives a condition', unless: 'means “except if”', when: 'shows time', whenever: 'shows time (every time)', before: 'shows what happens first', after: 'shows what happens later', until: 'shows time up to a moment', 'while': 'shows time or contrast', once: 'shows time (as soon as)', as: 'gives a reason' };
   var CONJS = Object.keys(CONJM).sort(function (x, y) { return y.length - x.length; });
   function wnorm(x) { return String(x).replace(/\s*(--|–)\s*/g, '—').replace(/[‘’']/g, '’').replace(/[“”"]/g, '"').replace(/\s+/g, ' ').replace(/\s+([,;.!?—])/g, '$1').replace(/—\s+/g, '—').trim(); }
+  function patHint(html) { return '<details class="wpat"><summary>💡 Show me the pattern</summary><div>' + html + '</div></details>'; }
   function writeUI(box, top, bank, onCheck) {
     box.innerHTML = top + (bank ? '<div class="wbank">' + bank.map(function (w) { return '<button class="chipbtn wchip" type="button">' + w + '</button>'; }).join('') + '</div>' : '') +
       '<textarea id="wbox" class="wbox" rows="3" spellcheck="false" autocorrect="off" placeholder="Type the whole sentence here"></textarea><div class="actions"><button class="btn primary" id="wchk">Check</button></div>';
@@ -636,7 +638,7 @@
       return { v: v, c: c, dcFirst: dcFirst };
     }
     var lock = writeUI(box, '<div class="wpair"><p>1️⃣ ' + esc(it[0]) + '</p><p>2️⃣ ' + esc(it[1]) + '</p></div>' + sayBtn(it[0] + ' ' + it[1] + ' Join them with a word that ' + want + '.', 'Read it') +
-      '<div class="qq">Join them into one sentence. Turn sentence 2 into a <b>dependent clause</b> with a word that <b>' + want + '</b>. You can put it first or last.</div>', bank, function (u) {
+      '<div class="qq">Join them into one sentence. Turn sentence 2 into a <b>dependent clause</b> with a word that <b>' + want + '</b>. You can put it first or last.</div>' + patHint('<p><span class="pb">Sentence 1</span> <span class="pb t">joining word</span> <span class="pb">sentence 2</span><b class="pm">.</b> <span class="small">(no comma)</span></p><p class="small">or</p><p><span class="pb t">Joining word</span> <span class="pb">sentence 2</span><b class="pm">,</b> <span class="pb">sentence 1</span><b class="pm">.</b> <span class="small">(comma after the first part)</span></p><p class="small">Example: ' + (ok.indexOf('because') >= 0 ? 'I went out <b>although</b> it was cold. / <b>Although</b> it was cold<b>,</b> I went out.' : 'I stayed in <b>because</b> it was cold. / <b>Because</b> it was cold<b>,</b> I stayed in.') + '</p>'), bank, function (u) {
       var res = judge(u, F);
       if (res.v && alt) { var r2 = judge(u, alt); if (!r2.v && r2.dcFirst) res = r2; }
       var v = res.v, c = res.c;
@@ -649,7 +651,7 @@
     var it = Q.item, M = wnorm(it[0]), N = it[2], A = it[3], i = M.indexOf(N), after = M.slice(i + N.length);
     var atEnd = /^[.!?]$/.test(after), ex = M.slice(0, i + N.length) + ', ' + A + (atEnd ? after : ',' + after), exD = M.slice(0, i + N.length) + '—' + A + (atEnd ? after : '—' + after.replace(/^\s+/, ''));
     var lock = writeUI(box, '<div class="wpair"><p>1️⃣ ' + esc(it[0]) + '</p><p>2️⃣ ' + esc(it[1]) + '</p></div>' + sayBtn(it[0] + ' ' + it[1], 'Read it') +
-      '<div class="qq">Put the information from sentence 2 into sentence 1 as an <b>appositive</b> right after “' + esc(N) + '.”</div>', null, function (u) {
+      '<div class="qq">Put the information from sentence 2 into sentence 1 as an <b>appositive</b> right after “' + esc(N) + '.”</div>' + patHint('<p><span class="pb">' + esc(N) + '</span><b class="pm">,</b> <span class="pb t">the renaming words</span><b class="pm">,</b> <span class="pb">the rest of sentence 1</span><b class="pm">.</b></p><p class="small">Leave out “is.” If the noun is at the end of the sentence, you only need the first comma.</p><p class="small">Example: Max<b>,</b> <b>my little brother,</b> loves trucks.</p>'), null, function (u) {
       var v = null, strip = function (x) { return x.replace(/[,—]/g, '').replace(/\s+/g, ' ').trim().toLowerCase(); };
       if (u === ex || u === exD) { lock(); return done(true, '“' + esc(A) + '” renames “' + esc(N) + '.” It’s extra information, so it gets ' + (atEnd ? 'a comma before it.' : 'commas on both sides.'), u, 'ok'); }
       if (/\b(who|which|that) (is|was|are|were)\b/i.test(u)) v = 'That’s a “who is” clause. An appositive is just the renaming words: “' + esc(A) + '.”';
@@ -668,7 +670,7 @@
     function region(a, b) { var i = 0, j = 0; while (i < a.length && i < b.length && a[i].toLowerCase() === b[i].toLowerCase()) i++; while (j < a.length - i && j < b.length - i && a[a.length - 1 - j].toLowerCase() === b[b.length - 1 - j].toLowerCase()) j++; return { s: i, ea: a.length - j, eb: b.length - j }; }
     var ow = words(W), rw = words(R), want = region(ow, rw), bad = ow.slice(want.s, want.ea).join(' ');
     var lock = writeUI(box, '<div class="wpair"><p>❌ ' + esc(it[0]) + '</p></div>' + sayBtn(it[0], 'Read it') +
-      '<div class="qq">This sentence has a pronoun mistake. Type the whole sentence again with the pronoun <b>fixed</b>. Change only the pronoun.</div>', null, function (u) {
+      '<div class="qq">This sentence has a pronoun mistake. Type the whole sentence again with the pronoun <b>fixed</b>. Change only the pronoun.</div>' + patHint('<ol><li>Find the pronoun (he, she, it, they, his, her, its, their…).</li><li>Find the word it stands for.</li><li>Ask: <b>one or more than one?</b> A person, a thing, or a <b>group</b> (team, band, jury → its)?</li><li>“Each,” “every,” “one,” or “a student” → one person: <b>his or her</b>.</li><li>With <b>or / nor</b>, match the closer noun.</li></ol>'), null, function (u) {
       var v = null, uw = words(u);
       if (u.replace(/[.!?]$/, '').toLowerCase() === R.replace(/[.!?]$/, '').toLowerCase()) {
         if (!/[.!?]$/.test(u)) v = 'Almost! End the sentence with a period.';
