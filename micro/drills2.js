@@ -277,11 +277,13 @@
   if (MI.tryit && MI.tryit.pcDrill) { MI.drill.control = MI.tryit.pcDrill; MI.drillOrder.splice(MI.drillOrder.indexOf('tilt') + 1, 0, 'control'); }
   if (MI.tryit && MI.tryit.areaDrill) { MI.drill.area = MI.tryit.areaDrill; MI.drillOrder.splice(MI.drillOrder.indexOf('control') + 1, 0, 'area'); }
   if (MI.tryit && MI.tryit.mfDrill) { MI.drill.mktfirm = MI.tryit.mfDrill; MI.drillOrder.splice(MI.drillOrder.indexOf('price') + 1, 0, 'mktfirm'); }
+  if (MI.tryit && MI.tryit.spendDrill) { MI.drill.spend = MI.tryit.spendDrill; MI.drillOrder.splice(MI.drillOrder.indexOf('ppc') + 1, 0, 'spend'); }
   if (MI.tryit && MI.tryit.inspectDrill) { MI.drill.inspect = MI.tryit.inspectDrill; MI.drillOrder.splice(MI.drillOrder.indexOf('point') + 1, 0, 'inspect'); }
   /* drag skills: each drag question is tagged (it.dk) so My progress can show how each graph skill is going */
   MI.dragSkills = [
     { k: 'ppc-dot', name: 'Points on, inside, and outside the PPC', href: '#drill/ppc/1' },
     { k: 'ppc-ends', name: 'Shifting the PPC', href: '#drill/ppc/1' },
+    { k: 'spend', name: 'Spending a budget for the most utility', href: '#drill/spend/1' },
     { k: 'move', name: 'Shifting demand and supply', href: '#drill/move/2' },
     { k: 'tilt', name: 'Elastic and inelastic demand', href: '#drill/tilt/2' },
     { k: 'control', name: 'Price ceilings and floors', href: '#drill/control/2' },

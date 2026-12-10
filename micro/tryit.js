@@ -1257,4 +1257,83 @@
     count: function (u) { return !u || u === 3 ? MF_STORIES.length : 0; }
   };
 
+  /* ---------- Spend It Wisely (Unit 1): fill a basket to get the most total utility for a budget (MU per dollar) ---------- */
+  var SPEND = [
+    { at: 'at a food truck', B: 10, g: [['🍕', 'pizza slice', 'pizza slices', 2, [16, 12, 10, 8, 4, 2]], ['🥤', 'soda', 'sodas', 1, [9, 8, 6, 5, 4, 2]]] },
+    { at: 'at the county fair', B: 12, g: [['🎟️', 'ride ticket', 'ride tickets', 3, [30, 24, 18, 15, 9, 3]], ['🍿', 'bag of popcorn', 'bags of popcorn', 1, [9, 8, 6, 5, 4, 2]]] },
+    { at: 'on books and music', B: 12, g: [['📚', 'used book', 'used books', 4, [32, 24, 20, 12, 8, 4]], ['🎵', 'song download', 'song downloads', 1, [10, 8, 7, 6, 5, 2]]] },
+    { at: 'at lunch', B: 10, g: [['🌮', 'taco', 'tacos', 3, [18, 15, 12, 9, 6, 3]], ['🍪', 'cookie', 'cookies', 1, [8, 7, 6, 5, 4, 2]]] },
+    { at: 'at the mall', B: 16, g: [['🧋', 'bubble tea', 'bubble teas', 4, [36, 28, 20, 12, 8, 4]], ['🎮', 'arcade token', 'arcade tokens', 1, [8, 7, 6, 5, 3, 1]]] },
+    { at: 'at the fun park', B: 16, g: [['⛳', 'mini-golf round', 'mini-golf rounds', 4, [40, 32, 24, 16, 8, 4]], ['✨', 'sticker pack', 'sticker packs', 1, [9, 8, 7, 6, 4, 2]]] },
+    { at: 'at a clothing sale', B: 24, g: [['🧢', 'cap', 'caps', 6, [48, 42, 30, 18, 12, 6]], ['🧦', 'pair of fun socks', 'pairs of fun socks', 2, [18, 14, 10, 8, 6, 2]]] },
+    { at: 'at the bakery', B: 9, g: [['🥯', 'bagel', 'bagels', 2, [16, 12, 10, 6, 4, 2]], ['🧃', 'juice box', 'juice boxes', 1, [7, 6, 5, 3, 2, 1]]] }
+  ];
+  function spTU(g, n) { var t = 0; for (var i = 0; i < n; i++) t += g[4][i]; return t; }
+  function spBest(sc) {
+    var best = -1, bx = 0, by = 0, a = sc.g[0], b = sc.g[1];
+    for (var x = 0; x <= 6; x++) for (var y = 0; y <= 6; y++) { if (x * a[3] + y * b[3] > sc.B) continue; var t = spTU(a, x) + spTU(b, y); if (t > best) { best = t; bx = x; by = y; } }
+    return { x: bx, y: by, tu: best };
+  }
+  function spRender(el, it, done, opts) {
+    var test = opts && opts.test, sc = SPEND[it.si], n = [0, 0], locked = false, best = spBest(sc);
+    var cnt = function (g, k) { return k + ' ' + (k === 1 ? g[1] : g[2]); };
+    var intro = 'You have $' + sc.B + ' to spend ' + sc.at + '. The tables show the marginal utility (MU): the extra satisfaction, in utils, from each one you buy. Fill your basket to get the MOST total utility without going over $' + sc.B + '.';
+    el.innerHTML = '<style>.sptab td,.sptab th{padding:5px 8px;text-align:center}@media (max-width:480px){.sptab{font-size:12px!important}.sptab td,.sptab th{padding:4px 3px}.sptab th:first-child{padding:4px 1px}}</style><div class="qtxt">🛒 ' + esc(intro) + ' ' + MI.ui.sayBtn(intro) + '</div><div class="sprows"></div><div class="spstat" style="margin:10px 0;font-weight:700"></div><div class="actions"><button class="btn primary spchk">Check my basket</button></div><div class="fb"></div>';
+    var rows = el.querySelector('.sprows'), stat = el.querySelector('.spstat');
+    function spent() { return n[0] * sc.g[0][3] + n[1] * sc.g[1][3]; }
+    function table(g, k, show) {
+      var h = '<table class="dt sptab" style="margin:6px 0;font-size:15px"><tr><th>' + g[0] + '</th>' + g[4].map(function (v, i) { return '<th>' + (i + 1) + '</th>'; }).join('') + '</tr><tr><th>MU</th>' + g[4].map(function (v, i) { return '<td style="' + (i < n[k] ? 'background:rgba(166,133,242,.35);font-weight:800' : '') + '">' + v + '</td>'; }).join('') + '</tr>';
+      if (show) h += '<tr><th>MU/$</th>' + g[4].map(function (v, i) { var inBest = i < (k ? best.y : best.x); return '<td style="' + (inBest ? 'outline:2px solid #3ecf8e;outline-offset:-2px;' : '') + (i < n[k] ? 'background:rgba(166,133,242,.35);' : '') + '">' + (Math.round(v / g[3] * 100) / 100) + '</td>'; }).join('') + '</tr>';
+      return h + '</table>';
+    }
+    function paint(show) {
+      rows.innerHTML = sc.g.map(function (g, k) {
+        return '<div class="card" style="margin:8px 0;padding:10px 8px"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between"><b style="font-size:17px">' + g[0] + ' ' + esc(g[2].charAt(0).toUpperCase() + g[2].slice(1)) + ': $' + g[3] + ' each</b>' +
+          (show ? '<span class="small">You bought ' + n[k] + '</span>' : '<span><button class="chipbtn spb" data-k="' + k + '" data-d="-1" aria-label="One fewer ' + esc(g[1]) + '"' + (n[k] ? '' : ' disabled') + '>−</button> <b style="display:inline-block;min-width:24px;text-align:center">' + n[k] + '</b> <button class="chipbtn spb" data-k="' + k + '" data-d="1" aria-label="One more ' + esc(g[1]) + '"' + (n[k] < 6 && spent() + g[3] <= sc.B ? '' : ' disabled') + '>+</button></span>') +
+          '</div><div style="overflow-x:auto">' + table(g, k, show) + '</div></div>';
+      }).join('');
+      var s = spent(), tu = spTU(sc.g[0], n[0]) + spTU(sc.g[1], n[1]);
+      stat.innerHTML = '💵 Spent $' + s + ' of $' + sc.B + ' · left $' + (sc.B - s) + ' · 😊 Total utility: ' + tu + ' utils';
+    }
+    rows.addEventListener('click', function (e) {
+      var b = e.target.closest('.spb'); if (!b || locked || b.disabled) return;
+      var k = +b.dataset.k, d = +b.dataset.d, g = sc.g[k];
+      if (d > 0 && (n[k] >= 6 || spent() + g[3] > sc.B)) return;
+      n[k] = Math.max(0, n[k] + d); paint(false);
+    });
+    paint(false);
+    el.querySelector('.spchk').onclick = function () {
+      if (locked) return; locked = true; this.remove();
+      var tu = spTU(sc.g[0], n[0]) + spTU(sc.g[1], n[1]), ok = tu === best.tu, c = { t: 'Your basket: ' + cnt(sc.g[0], n[0]) + ' and ' + cnt(sc.g[1], n[1]) + ' (' + tu + ' utils)', ok: ok, why: '' };
+      if (test) { paint(true); rows.querySelectorAll('tr:last-child').forEach(function (r) { r.remove(); }); done(ok, c); return; }
+      paint(true);
+      var a = sc.g[0], b = sc.g[1], r = a[4][best.x - 1] / a[3];
+      var rule = 'The best basket is ' + cnt(a, best.x) + ' and ' + cnt(b, best.y) + ' for ' + best.tu + ' utils. Buy each next unit by its MU PER DOLLAR (MU ÷ price), not its MU. At the best basket, the last dollar spent on each good gives the same MU per dollar (' + r + ' = ' + r + '), and all $' + sc.B + ' is spent.';
+      var tips = [];
+      if (!ok) {
+        var left = sc.B - spent();
+        var more = sc.g.filter(function (g, k) { return n[k] < 6 && g[3] <= left; }).map(function (g) { var k = sc.g.indexOf(g); return 'another ' + g[1] + ' would have added ' + g[4][n[k]] + ' more utils'; });
+        if (more.length) tips.push('You left $' + left + ' unspent: ' + more.join(', and ') + '.');
+        [[0, 1], [1, 0]].forEach(function (pr) {
+          var g = sc.g[pr[0]], h = sc.g[pr[1]], i = n[pr[0]], j = n[pr[1]];
+          if (i > 0 && j < 6 && g[4][i - 1] / g[3] < h[4][j] / h[3]) tips.push('Your last ' + g[1] + ' gave only ' + (Math.round(g[4][i - 1] / g[3] * 100) / 100) + ' utils per dollar, but your next ' + h[1] + ' would have given ' + (Math.round(h[4][j] / h[3] * 100) / 100) + ' per dollar. Swap money toward the ' + h[2] + '.');
+        });
+        if (n[0] * a[3] + n[1] * b[3] <= sc.B && a[4][0] > b[4][0] && n[0] > best.x) tips.push('A ' + a[1] + ' gives more utils than a ' + b[1] + ', but it also costs ' + a[3] + ' times as much. Compare MU per dollar, not MU.');
+      }
+      var say = (ok ? 'Right! ' : 'Not quite. Your basket gives ' + tu + ' utils. ') + rule + ' ' + tips.join(' ');
+      el.querySelector('.fb').innerHTML = '<div class="msg ' + (ok ? 'good' : 'bad') + '">' + (ok ? '✅ <b>Best basket!</b> ' : '❌ <b>Not the best.</b> Your basket gives ' + tu + ' utils. ') + rule + ' ' + MI.ui.sayBtn(say) + (tips.length ? '<ul style="margin:8px 0 0;padding-left:18px">' + tips.slice(0, 2).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : '') + '<div class="small" style="margin-top:6px">Purple = what you bought. Green outline = the best basket.</div></div>';
+      done(ok, c);
+    };
+  }
+  MI.tryit.spendDrill = {
+    name: 'Spend It Wisely', icon: '🛒', blurb: 'Fill a shopping basket on a budget to get the most total utility. Compare MU per dollar, not just MU.',
+    make: function (u, n) {
+      if (u && u !== 1) return [];
+      var list = SPEND.map(function (x, i) { return i; }).sort(function () { return Math.random() - 0.5; }), out = [];
+      for (var i = 0; i < n; i++) { var si = list[i % list.length], sc = SPEND[si], b = spBest(sc); out.push({ u: 1, render: spRender, si: si, dk: 'spend', q: esc('🛒 You have $' + sc.B + ' to spend ' + sc.at + '. Get the most total utility.'), ch: [{ t: 'Best basket: ' + b.x + ' ' + sc.g[0][2] + ' and ' + b.y + ' ' + sc.g[1][2] + ' (' + b.tu + ' utils)', ok: true, why: '' }] }); }
+      return out;
+    },
+    count: function (u) { return !u || u === 1 ? SPEND.length : 0; }
+  };
+
 })();
