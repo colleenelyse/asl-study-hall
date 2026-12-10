@@ -86,7 +86,7 @@
   }
 
   /* ---------- building questions ---------- */
-  var ROUND = { wfix: 6, write: 6, wsub: 6, wapp: 6, mc: 12, sort: 12, tap: 12, clause: 8, stype: 12, gaps: 10 };
+  var ROUND = { wdash: 6, wfix: 6, write: 6, wsub: 6, wapp: 6, mc: 12, sort: 12, tap: 12, clause: 8, stype: 12, gaps: 10 };
   function q(s, a, item) { return { skill: s, act: a, item: item }; }
   function actQuestions(s, a, n) { return shuffle(a.items).slice(0, n || ROUND[a.type] || 12).map(function (it) { return q(s, a, it); }); }
   function mixQuestions(skills, n) {
@@ -716,7 +716,28 @@
       lock(); done(false, v + '<div class="rightans">✅ Right answer: <b>' + markDiff(it[0], R) + '</b>' + DIFFNOTE + '</div>', R, 'wrong');
     }, it[0], 'The sentence is already in the box. Fix the pronoun.');
   }
-  var R = { wfix: renderWFix, wsub: renderWSub, wapp: renderWApp, write: renderWrite, proof: renderProof, order: renderOrder, mc: renderMC, sort: renderSort, stype: renderSType, tap: renderTap, clause: renderClause, gaps: renderGaps };
+  function renderWDash(Q, box, done, ctl) {      /* Skill 8: type the dashes as two hyphens (2026-12-10) */
+    var it = Q.item, T = wnorm(it[1]), nT = (T.match(/—/g) || []).length;
+    var plain = function (x) { return x.replace(/[—,]/g, ' ').replace(/\s+/g, ' ').replace(/[.!?]$/, '').trim().toLowerCase(); };
+    var lock = writeUI(box, '<div class="wpair"><p>' + esc(it[0]) + '</p></div>' + sayBtn(it[0], 'Read it') +
+      '<div class="qq">Add <b>dashes</b> where they belong. Type each dash as <b>two hyphens</b> (--), with no spaces around it.</div>' +
+      patHint('<p><b>Around a list that has its own commas:</b> My cousins<b>--</b>Ella, Max, and Rio<b>--</b>came over.</p><p><b>Around an interruption in the middle:</b> Everyone<b>--</b>even the teacher<b>--</b>laughed.</p><p><b>One dash for a point, list, or sudden turn at the end:</b> I wanted one thing<b>--</b>a puppy.</p><p class="small">A dash replaces the comma. Never use a comma and a dash together.</p>'), null, function (u) {
+      var v = null, nU = (u.match(/—/g) || []).length;
+      if (u === T) { lock(); return done(true, it[2], u, 'ok'); }
+      if (u.replace(/[.!?]$/, '').toLowerCase() === T.replace(/[.!?]$/, '').toLowerCase()) {
+        v = !/[.!?]$/.test(u) ? 'Almost! End the sentence with a period.' : 'Almost! Check your capital letters: keep them the way they were.';
+      }
+      else if (!nU && /(^|[^-])-([^-]|$)/.test(u)) v = 'A dash is <b>two</b> hyphens (--), not one (-). One hyphen is for words like “well-known.”';
+      else if (plain(u) !== plain(T)) v = 'Keep the words the same. Only add dashes (and take out commas a dash replaces).';
+      else if (/,—|—,/.test(u)) v = 'A dash <b>replaces</b> the comma. Don’t use a comma and a dash together.';
+      else if (!nU) v = 'This sentence needs ' + (nT === 1 ? 'one dash' : 'two dashes') + '. ' + it[2];
+      else if (nU !== nT) v = nT === 2 ? 'The extra part is in the <b>middle</b>, so it needs a dash on <b>both</b> sides.' : 'Only <b>one</b> dash here: the point comes at the <b>end</b> of the sentence.';
+      else v = 'Right number of dashes, but not in the right spot. ' + it[2];
+      if (ctl.first) return ctl.retry(v);
+      lock(); done(false, v + '<div class="rightans">✅ Right answer: <b>' + markDiff(it[0], T) + '</b>' + DIFFNOTE + '<div class="small">Typed: ' + esc(T.replace(/—/g, '--')) + '</div></div>', T, 'wrong');
+    }, it[0], 'The sentence is already in the box. Add the dashes.');
+  }
+  var R = { wdash: renderWDash, wfix: renderWFix, wsub: renderWSub, wapp: renderWApp, write: renderWrite, proof: renderProof, order: renderOrder, mc: renderMC, sort: renderSort, stype: renderSType, tap: renderTap, clause: renderClause, gaps: renderGaps };
 
   function qLabel(Q) {
     var it = Q.item;
@@ -724,7 +745,7 @@
     if (Q.act.type === 'tap') return tapPlain(it[0]);
     if (Q.act.type === 'gaps') return it[0].replace(/\^/g, '');
     if (Q.act.type === 'order' || Q.act.type === 'proof') return it[0];
-    if (Q.act.type === 'wfix') return it[0];
+    if (Q.act.type === 'wfix' || Q.act.type === 'wdash') return it[0];
     if (Q.act.type === 'write' || Q.act.type === 'wsub' || Q.act.type === 'wapp') return it[0] + ' + ' + it[1];
     if (Q.act.hl) return it[0].replace(/\[([^\]]+)\]/, '“$1”');
     if (Q.act.type === 'mc' && /^Which /.test(it[0])) return it[0] + ' (' + it[1] + ')';
@@ -736,6 +757,7 @@
   function simKey(act, item) {
     var aid = act.id, t = act.type;
     if (t === 'sort' || t === 'write') return item[t === 'write' ? 2 : 1];
+    if (t === 'wdash') return item[3];
     if (t === 'wsub' || t === 'wapp' || t === 'wfix') return null;
     if (t === 'stype') return typeOf(item[1], item[2]);
     if (t === 'gaps') return (item[0].match(/\^/g) || []).length;
@@ -811,6 +833,7 @@
     else if (aid === 'wsub') t.unshift('dcfirst');
     else if (aid === 'wfix') t.unshift(/\b(or|nor)\b/.test(item[0]) ? 'closer' : /^(Each|Every|One|A student)\b/.test(item[0]) ? 'eachone' : /^The (team|committee|jury|band)\b/.test(item[0]) ? 'group' : null);
     else if (aid === 'wapp') t.unshift('pairs');
+    else if (aid === 'wdash') t.unshift(item[3]);
     else if (aid === 'runon') { var RT = { splice: 'splice', fused: 'fused', frag: 'fragment', ok: /^(Because|When|If|Although|Since|After|While|Until)\b/.test(item[0]) ? 'fragment' : 'splice' }; t = [RT[item[5].kind]]; }
     else if (aid === 'type') t.unshift(/phrase|ONE clause|two verbs|compound subject/i.test(item[3]) ? 'phrase' : 'clausecount');
     else if (aid === 'comma') { var c = skelKind(item[1]); t.unshift(c === 'fan' ? 'fanboys' : c === 'semi' ? 'splice' : 'dcfirst'); }
@@ -823,7 +846,7 @@
   }
   function trapHit(Q, pick) {      /* the trap this particular wrong answer fell into */
     var ts = trapsOf(Q.act, Q.item);
-    if (Q.act.id === 'wsub' || Q.act.id === 'wapp' || Q.act.id === 'wfix') return ts[0] || null;
+    if (Q.act.id === 'wsub' || Q.act.id === 'wapp' || Q.act.id === 'wfix' || Q.act.id === 'wdash') return ts[0] || null;
     if (Q.act.id === 'write') return { splice: 'splice', fused: 'splice', meaning: 'tmeaning', comma: 'semicomma', 'case': 'semicomma' }[pick] || null;
     if (Q.act.id === 'runon') { var PT = { 'Comma splice': 'splice', 'Fused sentence': 'fused', 'Fragment': 'fragment' }; return Q.item[5].kind === 'ok' ? (PT[pick] || ts[0]) : ts[0]; }
     if (Q.act.type === 'mc' && pick) {
@@ -1208,7 +1231,7 @@
     apart: ['sg-break-it-apart', 'Break it apart', 'Split a long sentence into its parts (clauses), like splitting a word into prefix, root, and suffix.'],
     rule: ['sg-trust-the-rule', 'Trust the rule', 'Use the rule you learned, even if another answer “sounds” fine.']
   };
-  var STRATFOR = { 'pron:wfix': ['subject', 'slow'], 'sent:wsub': ['rule', 'apart'], 'appo:wapp': ['rule'], 'trans:write': ['rule', 'meaning'], 'trans:pick': ['both', 'meaning'], 'trans:types': ['meaning', 'clues'], 'trans:punct': ['rule', 'apart'], 'pron:find': ['clues', 'subject'], 'pron:agree': ['subject', 'slow'], 'pron:fix': ['subject', 'rule'], 'pron:read': ['clues', 'slow'],
+  var STRATFOR = { 'appo:wdash': ['rule'], 'pron:wfix': ['subject', 'slow'], 'sent:wsub': ['rule', 'apart'], 'appo:wapp': ['rule'], 'trans:write': ['rule', 'meaning'], 'trans:pick': ['both', 'meaning'], 'trans:types': ['meaning', 'clues'], 'trans:punct': ['rule', 'apart'], 'pron:find': ['clues', 'subject'], 'pron:agree': ['subject', 'slow'], 'pron:fix': ['subject', 'rule'], 'pron:read': ['clues', 'slow'],
     'sent:clauses': ['verb', 'clues'], 'sent:type': ['apart', 'verb'], 'sent:conj': ['clues', 'apart'], 'sent:comma': ['rule', 'apart'], 'sent:combine': ['meaning', 'both'], 'sent:runon': ['verb', 'apart'], 'sent:kind': ['rule', 'clues'],
     'appo:appfind': ['clues', 'meaning'], 'appo:appnoun': ['clues', 'subject'], 'appo:ess': ['meaning', 'rule'], 'appo:commas': ['aloud', 'rule'], 'appo:dashes': ['aloud', 'rule'],
     'pos:pos': ['meaning', 'elim'], 'punc:punc': ['aloud', 'clues'], 'mixups:mix': ['both', 'rule'], 'more:more': ['subject', 'slow'], 'rw:rw': ['clues', 'elim'], 'fig:fig': ['clues', 'elim'], 'rw:build': ['clues', 'apart'], 'proof:proof': ['slow', 'aloud'] };
@@ -1721,7 +1744,7 @@
     if (h[0] === 'morequiz') { var goR = function () { run(shuffle(MOREQ).slice(0, 10).map(function (it) { return q(MORESKILL, MOREACT, it); }), { title: '📏 More grammar', key: 'more', back: ['#more', 'More grammar rules'], again: goR }); }; return goR(); }
     if (h[0] === 'rw') return rwPage();
     if (h[0] === 'proof') { var goP = function () { run(shuffle(PROOFACT.items).slice(0, 5).map(function (it) { return q(PROOFSKILL, PROOFACT, it); }), { title: '🔍 Proofread it', key: 'proof', noFollow: true, back: ['#edit', 'Check your writing'], again: goP }); }; return goP(); }
-    if (h[0] === 'writing') { var goW = function () { var qs = []; GR.skills.forEach(function (s) { s.acts.forEach(function (a) { if (/^w/.test(a.type)) shuffle(a.items).slice(0, 2).forEach(function (it) { qs.push(q(s, a, it)); }); }); }); run(qs, { title: '⌨️ Writing workout', key: 'writing', mixed: true, noFollow: true, back: ['#', 'All skills'], again: goW }); }; return goW(); }
+    if (h[0] === 'writing') { var goW = function () { var qs = []; GR.skills.forEach(function (s) { var pool = []; s.acts.forEach(function (a) { if (/^w/.test(a.type)) a.items.forEach(function (it) { pool.push(q(s, a, it)); }); }); shuffle(pool).slice(0, 2).forEach(function (x) { qs.push(x); }); }); run(qs, { title: '⌨️ Writing workout', key: 'writing', mixed: true, noFollow: true, back: ['#', 'All skills'], again: goW }); }; return goW(); }
     if (h[0] === 'build') { var goB = function () { run(shuffle(BUILDACT.items).slice(0, 5).map(function (it) { return q(RWSKILL, BUILDACT, it); }), { title: '🧱 Build a paragraph', key: 'build', noFollow: true, back: ['#rw', 'Reading and writing words'], again: goB }); }; return goB(); }
     if (h[0] === 'fig') return figPage();
     if (h[0] === 'figquiz') { var goF = function () { run(shuffle(FIGACT.items).slice(0, 10).map(function (it) { return q(FIGSKILL, FIGACT, it); }), { title: '🎭 Figurative language', key: 'fig', back: ['#fig', 'Figurative language'], again: goF }); }; return goF(); }

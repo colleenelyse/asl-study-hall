@@ -686,6 +686,22 @@ GR.skills = [
       ['We waited at the stop for an hour^ for nothing.', 'One dash shows the disappointing turn at the end.'],
       ['Only one thing could make this day better^ pizza.', 'One dash adds a strong point at the end.'],
       ['The weather^ cold, windy, and rainy^ ruined our picnic.', 'The interruption has commas inside it, so dashes go around it.']
+    ]},
+    { id: 'wdash', img: 'u-dash', type: 'wdash', noMix: true, icon: '⌨️', title: 'Type the dashes', desc: 'Add the dashes yourself, typed as two hyphens (--)', prompt: 'Type the sentence with dashes where they belong. Type a dash as two hyphens (--).', items: [
+      ['My favorite foods, pizza, tacos, and pho, are all on this menu.', 'My favorite foods—pizza, tacos, and pho—are all on this menu.', 'The appositive is a list with its own commas, so dashes go around it. They replace the outside commas.', 'dashlist'],
+      ['Three states, Ohio, Iowa, and Utah, have only four letters.', 'Three states—Ohio, Iowa, and Utah—have only four letters.', 'The list already has commas inside it, so dashes go around it in place of the outside commas.', 'dashlist'],
+      ['My art supplies, paint, brushes, and clay, fit in one bag.', 'My art supplies—paint, brushes, and clay—fit in one bag.', 'The appositive is a list with commas inside, so dashes go around it.', 'dashlist'],
+      ['Her pets, two cats, a lizard, and a fish, live in her room.', 'Her pets—two cats, a lizard, and a fish—live in her room.', 'The list has its own commas, so dashes go around it in place of the outside commas.', 'dashlist'],
+      ['My grandma and she is 85 years old still runs every morning.', 'My grandma—and she is 85 years old—still runs every morning.', 'The interruption is in the middle, so it needs a dash on <b>both</b> sides.', 'pairs'],
+      ['The movie and I am not kidding lasted four hours.', 'The movie—and I am not kidding—lasted four hours.', 'Two dashes go around the interruption in the middle.', 'pairs'],
+      ['Everything on my plate even the broccoli was gone in five minutes.', 'Everything on my plate—even the broccoli—was gone in five minutes.', 'The surprise is in the middle, so it needs a dash on <b>both</b> sides.', 'pairs'],
+      ['Mr. Reyes and this surprised everyone canceled the quiz.', 'Mr. Reyes—and this surprised everyone—canceled the quiz.', 'Two dashes go around the interruption in the middle.', 'pairs'],
+      ['I opened the box and found exactly what I wanted a new phone.', 'I opened the box and found exactly what I wanted—a new phone.', 'One dash sets up the big point at the end.', 'dashend'],
+      ['There was only one problem with the plan the bus never came.', 'There was only one problem with the plan—the bus never came.', 'One dash introduces the point at the end.', 'dashend'],
+      ['I finally finished my essay then the computer froze.', 'I finally finished my essay—then the computer froze.', 'One dash shows a <b>sudden turn</b>.', 'dashend'],
+      ['She needed three things for the hike water, sunscreen, and a map.', 'She needed three things for the hike—water, sunscreen, and a map.', 'One dash introduces the list at the end.', 'dashend'],
+      ['The trophy went to the last team we expected us.', 'The trophy went to the last team we expected—us.', 'One dash sets up the surprise at the end.', 'dashend'],
+      ['I know who ate the last cookie my dad.', 'I know who ate the last cookie—my dad.', 'One dash sets up the big reveal at the end.', 'dashend']
     ]}
   ]
 }
