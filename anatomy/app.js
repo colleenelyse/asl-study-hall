@@ -379,6 +379,7 @@
       h += '<div class="diawrap' + (it.dia.indexOf('body') === 0 ? ' bodyw' : '') + '" id="tapd">' + diagram(it.dia, { labels: false }) + '</div>';
     }
     if (!(it.type === 'mc' && it.picBefore) && !(it.type === 'type' && it.pic.indexOf('body') === 0)) h += '<div id="fb"></div><div class="actions" id="nx"></div>';
+    if (R.i === 0 && (it.type === 'mc' || it.type === 'bins')) h += '<div class="small kbhint">⌨️ On a keyboard: press ' + (it.type === 'mc' ? 'A, B, C or D' : '1 to 7') + ' to answer, then Enter for the next question.</div>';
     h += '</div>';
     page([R.back[0], R.back[1]], h);
     if (it.hl) { var qp = document.getElementById('qpic'); if (qp) {
@@ -1001,6 +1002,22 @@
     });
   }
   new MutationObserver(function () { applyZoom(); }).observe(app, { childList: true, subtree: true });
+
+  /* ---------- keyboard: A-D / 1-4 pick, Enter = next ---------- */
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var tag = (e.target.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+    if (e.key === 'Enter') {
+      if (tag === 'button' || tag === 'a') return;
+      var nb = document.getElementById('nextb'); if (nb) { e.preventDefault(); nb.click(); }
+      return;
+    }
+    var k = e.key.toLowerCase(), idx = 'abcdefgh'.indexOf(k); if (idx < 0) idx = '12345678'.indexOf(k);
+    if (idx < 0 || k === '') return;
+    var bs = app.querySelectorAll('.choices .choice, .bins .choice'); if (!bs.length || document.getElementById('nextb')) return;
+    var b = bs[idx]; if (b && !b.disabled) { e.preventDefault(); b.click(); }
+  });
 
   window.addEventListener('hashchange', route);
   document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href^="#"]'); if (a && a.getAttribute('href') === (location.hash || '#')) { e.preventDefault(); route(); } });
