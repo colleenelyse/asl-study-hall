@@ -745,4 +745,85 @@
     },
     count: function (u) { return !u || u === 1 ? PPQ.length : 0; }
   };
+
+  /* ---------- Tilt the demand curve (Unit 2): drag demand steeper or flatter to show how elastic it is ---------- */
+  // zones by the angle of demand (degrees from flat): pe flat, e fairly flat, mid (can't tell), i fairly steep, pi vertical
+  var ELQ = [
+    ['pi', 'A life-saving medicine has no substitutes. Patients need the same dose no matter what it costs.'],
+    ['pi', 'A town has one source of tap water, and each home needs a set amount to drink and cook, whatever the price.'],
+    ['pe', 'Hundreds of farms sell identical corn. One farm can sell all it wants at the market price, but nothing at even a penny more.'],
+    ['pe', 'A small shop sells identical bags of ice right next to many other sellers. If it charges a cent above the going price, every buyer walks next door.'],
+    ['i', 'Gasoline next week. Drivers still have to get to work, so they cut back only a little when the price rises.'],
+    ['i', 'Table salt. It costs very little and has no good substitute, so people buy about the same amount when the price goes up.'],
+    ['i', 'Electricity during a heat wave. People keep the air conditioning running, cutting back only a little when the price jumps.'],
+    ['i', 'A textbook the teacher requires for class. A few students borrow or share, but most still buy it when the price rises.'],
+    ['e', 'One flavor of sparkling water on a shelf full of other flavors and brands.'],
+    ['e', 'Dinner at a fancy restaurant. It’s a treat, so families skip it when the price goes up.'],
+    ['e', 'Plane tickets for a vacation booked months ahead. Travelers have time to compare, drive instead, or go somewhere else.'],
+    ['e', 'One brand of plain white T-shirts at a mall full of stores selling almost the same shirt.']
+  ];
+  var ELN = { pe: 'perfectly elastic (flat)', e: 'elastic (fairly flat)', mid: 'in between (hard to tell)', i: 'inelastic (fairly steep)', pi: 'perfectly inelastic (vertical)' };
+  var ELR = {
+    pe: 'Perfectly elastic demand is a FLAT line. At even a tiny bit more than the going price, buyers buy none at all, because identical choices are everywhere.',
+    e: 'Elastic demand is fairly FLAT. Buyers change how much they buy a lot when the price changes, usually because there are many substitutes or the good is a luxury.',
+    i: 'Inelastic demand is fairly STEEP. Buyers keep buying close to the same amount when the price changes: few substitutes, a need, or a small part of the budget.',
+    pi: 'Perfectly inelastic demand is a VERTICAL line. Buyers buy exactly the same amount at any price because they must have it and nothing else will do.'
+  };
+  function elZone(t) { return t <= 7 ? 'pe' : t < 38 ? 'e' : t <= 52 ? 'mid' : t < 83 ? 'i' : 'pi'; }
+  function elRender(el, it, done, opts) {
+    var test = opts && opts.test, th = 45, locked = false, Pl, L = 4.6;
+    el.innerHTML = '<div class="qtxt">' + esc(it.ev) + ' ' + MI.ui.sayBtn(it.ev) + '</div><p class="lead">Show the demand for it. Drag the yellow end of the demand curve to tip it <b>steeper</b> or <b>flatter</b> (or use the buttons).</p><div class="gwrap mvg" style="touch-action:none;cursor:grab"></div>' +
+      '<div class="mvbtn"><span><b>Demand</b> <button class="chipbtn" data-t="13">Steeper ⤴</button><button class="chipbtn" data-t="-13">Flatter ⤵</button></span><button class="chipbtn" data-r="1">↺ Put it back</button></div>' +
+      '<div class="actions"><button class="btn primary" id="elchk">Check my graph</button></div><div class="fb"></div>';
+    var box = el.querySelector('.mvg');
+    function ends(t) { var r = t * Math.PI / 180, c = Math.cos(r), s = Math.sin(r); return [[5 - L * c, 5 + L * s], [5 + L * c, 5 - L * s]]; }
+    function draw() {
+      var p = Plot({ w: 420, h: 340 }); Pl = p; p.axes('Price', 'Quantity');
+      var e = ends(th); p.line(e[0][0], e[0][1], e[1][0], e[1][1], C.d, 'D', { w: 4, lx: 6, ly: 4 });
+      p.dot(e[0][0], e[0][1], '', '#ffe14d');
+      box.innerHTML = svg(p.html(), p.W, p.H, 'Demand');
+    }
+    function clamp(v) { return Math.max(0, Math.min(90, v)); }
+    el.querySelectorAll('[data-t],[data-r]').forEach(function (b) { b.onclick = function () { if (locked) return; th = b.dataset.r ? 45 : clamp(th + +b.dataset.t); draw(); }; });
+    var drag = false;
+    function pt(e) { var r = box.querySelector('svg').getBoundingClientRect(), sx = (e.clientX - r.left) * Pl.W / r.width, sy = (e.clientY - r.top) * Pl.H / r.height; return { x: (sx - Pl.X(0)) * 10 / (Pl.X(10) - Pl.X(0)), y: (sy - Pl.Y(0)) * 10 / (Pl.Y(10) - Pl.Y(0)) }; }
+    box.addEventListener('pointerdown', function (e) {
+      if (locked) return; var a = pt(e), h = ends(th)[0];
+      if (Math.hypot(a.x - h[0], a.y - h[1]) > 1.6) return; drag = true; box.setPointerCapture(e.pointerId); box.style.cursor = 'grabbing'; e.preventDefault();
+    });
+    box.addEventListener('pointermove', function (e) {
+      if (!drag) return; var a = pt(e), dx = 5 - a.x, dy = a.y - 5;
+      if (dx <= 0.05 && dy <= 0.05) return; th = clamp(Math.atan2(Math.max(dy, 0), Math.max(dx, 0)) * 180 / Math.PI); draw();
+    });
+    function up() { drag = false; box.style.cursor = 'grab'; }
+    box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+    draw();
+    el.querySelector('#elchk').onclick = function () {
+      locked = true; this.remove(); el.querySelectorAll('.mvbtn button').forEach(function (b) { b.disabled = true; });
+      var z = elZone(th), ok = z === it.a, c = { t: 'Demand ' + ELN[z], ok: ok, why: '' }, msg;
+      if (ok) msg = '✅ Your demand curve is ' + ELN[z] + '.';
+      else if (z === 'mid') msg = '❌ Your curve is in the middle, so it doesn’t show either way. Tip it clearly ' + (it.a === 'i' || it.a === 'pi' ? 'STEEPER' : 'FLATTER') + '.';
+      else if ((it.a === 'i' && z === 'pi') || (it.a === 'e' && z === 'pe')) msg = '❌ Too far: you made it ' + ELN[z] + '. That would mean buyers ' + (z === 'pi' ? 'don’t change at ALL' : 'buy NONE above one price') + '. Here they change ' + (z === 'pi' ? 'a little' : 'a lot, but not all the way') + ', so it should be ' + ELN[it.a] + '.';
+      else if ((it.a === 'pi' && z === 'i') || (it.a === 'pe' && z === 'e')) msg = '❌ Close, but not all the way. Buyers here ' + (it.a === 'pi' ? 'buy EXACTLY the same amount at any price' : 'buy NOTHING above the going price') + ', so the line should be ' + ELN[it.a] + '.';
+      else msg = '❌ You made it ' + ELN[z] + ', but it should be ' + ELN[it.a] + '.';
+      if (test) { done(ok, c); return; }
+      var p = Plot({ w: 420, h: 340 }), tc = { pe: 0, e: 22, i: 68, pi: 90 }[it.a], g = ends(tc), y = ends(th);
+      p.axes('Price', 'Quantity');
+      p.line(g[0][0], g[0][1], g[1][0], g[1][1], '#3ecf8e', 'Correct', { lx: 6, ly: -6 });
+      p.line(y[0][0], y[0][1], y[1][0], y[1][1], '#ffffff', 'Yours', { dash: true, lx: 6, ly: 14 });
+      var rule = ELR[it.a] + (it.a === 'e' || it.a === 'i' ? ' (On the same axes, steeper means less elastic.)' : '');
+      el.querySelector('.fb').innerHTML = '<div class="msg ' + (ok ? 'good' : 'bad') + '">' + (ok ? '✅ <b>Right!</b> ' : '❌ <b>Not quite.</b> ') + rule + ' ' + MI.ui.sayBtn(rule) + '<div style="margin-top:8px">' + msg + '</div></div><div class="small" style="margin-top:10px">📊 Your demand curve and the correct one:</div><div class="gwrap small-g">' + svg(p.html(), p.W, p.H, 'Demand') + '</div><a class="small glink" href="#graph/' + (it.a === 'pe' || it.a === 'pi' ? 'elasticity-extremes' : 'elasticity') + '">🎛️ Play with this graph</a>';
+      done(ok, c);
+    };
+  }
+  MI.tryit.elDrill = {
+    name: 'Tilt the demand curve', icon: '📏', blurb: 'Read about a good, then tip its demand curve steeper or flatter to show how elastic it is.',
+    make: function (u, n) {
+      if (u && u !== 2) return [];
+      var list = ELQ.slice().sort(function () { return Math.random() - 0.5; }), out = [];
+      for (var i = 0; i < n; i++) { var x = list[i % list.length]; out.push({ u: 2, render: elRender, a: x[0], ev: x[1], q: esc(x[1]), ch: [{ t: 'Demand ' + ELN[x[0]], ok: true, why: '' }] }); }
+      return out;
+    },
+    count: function (u) { return !u || u === 2 ? ELQ.length : 0; }
+  };
 })();
