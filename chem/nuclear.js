@@ -340,5 +340,5 @@
       '<li><b>Fission</b> = a big nucleus splits (power plants). <b>Fusion</b> = small nuclei join (the sun). Both release huge energy.</li>' +
       '<li><b>Half-life:</b> number of half-lives = time ÷ half-life. Halve the amount that many times.</li></ul></details>'
   };
-  C._nu = { bandProb: bandProb, decayProb: decayProb, ffProb: ffProb, halfProb: halfProb };
+  C._nu = { bandProb: bandProb, decayProb: decayProb, ffProb: ffProb, halfProb: halfProb, chart: chart, center: center, wid: wid };
 })();

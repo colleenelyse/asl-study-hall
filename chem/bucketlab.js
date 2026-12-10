@@ -82,7 +82,7 @@
       }
       function pour(cb) {
         var t0 = performance.now(), V = B.querySelector('#buV');
-        (function st(t) { if (!V.isConnected) return; var f = Math.min(1, (t - t0) / 2600); V.innerHTML = draw(f); if (f < 1) raf = requestAnimationFrame(st); else cb(); })(t0);
+        (function st(t) { if (!V.isConnected) return; var f = Math.max(0, Math.min(1, (t - t0) / 2600)); V.innerHTML = draw(f); if (f < 1) raf = requestAnimationFrame(st); else cb(); })(t0);
       }
       function q2() {
         var i = bk() ? C.pick([0, 1, 2]) : C.pick([0, 1, 2].filter(function (k) { return P.mats[k][0] !== 'water'; }));
