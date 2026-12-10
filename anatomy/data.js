@@ -214,11 +214,11 @@ AN.muscles = [
   { id: 'bicfem', name: 'biceps femoris', g: 'ham', view: 'b', where: 'back of the thigh, lateral side (hamstring)', does: 'flexes the leg at the knee', anti: 'quadriceps' },
   { id: 'semit', name: 'semitendinosus', g: 'ham', view: 'b', where: 'back of the thigh, medial side (hamstring)', does: 'flexes the leg at the knee', anti: 'quadriceps' },
   { id: 'semim', name: 'semimembranosus', g: 'ham', view: 'b', where: 'back of the thigh, most medial (hamstring)', does: 'flexes the leg at the knee', anti: 'quadriceps' },
-  { id: 'tibant', name: 'tibialis anterior', view: 'f', where: 'front of the shin, in front of the tibia', does: 'dorsiflexion (pulls the toes up toward the shin)', anti: 'gastrocnemius and soleus' },
-  { id: 'peroneus', name: 'fibularis (peroneus) longus', view: 'f', where: 'lateral lower leg, next to the fibula', does: 'eversion (turns the sole of the foot out)' },
-  { id: 'gastroc', name: 'gastrocnemius', g: 'plantar', view: 'fb', where: 'calf, back of the lower leg (two origins)', does: 'plantar flexion: points the toes (prime mover)', anti: 'tibialis anterior',
+  { id: 'tibant', name: 'tibialis anterior', view: 'f', where: 'front of the shin, in front of the tibia', does: 'dorsiflexes the foot (pulls the toes up toward the shin)', anti: 'gastrocnemius and soleus' },
+  { id: 'peroneus', name: 'fibularis (peroneus) longus', view: 'f', where: 'lateral lower leg, next to the fibula', does: 'everts the foot (turns the sole of the foot out)' },
+  { id: 'gastroc', name: 'gastrocnemius', g: 'plantar', view: 'fb', where: 'calf, back of the lower leg (two origins)', does: 'plantar flexes the foot: points the toes (prime mover)', anti: 'tibialis anterior',
     o: 'condyles of the femur', i: 'calcaneus (heel bone)' },
-  { id: 'soleus', name: 'soleus', g: 'plantar', view: 'fb', where: 'deep to the gastrocnemius, low on the calf', does: 'plantar flexion: points the toes (synergist)', anti: 'tibialis anterior' }
+  { id: 'soleus', name: 'soleus', g: 'plantar', view: 'fb', where: 'deep to the gastrocnemius, low on the calf', does: 'plantar flexes the foot: points the toes (synergist)', anti: 'tibialis anterior' }
 ];
 
 /* ---------- notes (Learn it) ---------- */

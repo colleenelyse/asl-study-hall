@@ -620,7 +620,7 @@
       '<div class="qgroups">' +
       '<div class="qg"><span class="ql">📖 Learn</span><div class="quick"><a class="qk" href="#guide">📘 Study guide</a><a class="qk" href="#regions">🗺️ Body regions</a><a class="qk" href="#cards">🃏 Flashcards</a><a class="qk" href="#sheet">📄 Decoder sheet</a></div></div>' +
       '<div class="qg"><span class="ql">🔎 Explore</span><div class="quick"><a class="qk" href="#x/body">🧍 The body</a><a class="qk" href="#moves">🏃 Movements</a><a class="qk" href="#x/sarc">🎚️ Sarcomere</a><a class="qk" href="#myo">📈 Myogram lab</a></div></div>' +
-      '<div class="qg"><span class="ql">✅ Check yourself</span><div class="quick"><a class="qk" href="#test">📝 Practice test</a><a class="qk" href="#exam">⏱️ Test conditions</a><a class="qk" href="#progress">📊 My progress</a></div></div>' +
+      '<div class="qg"><span class="ql">✅ Check yourself</span><div class="quick"><a class="qk" href="#test">📝 Practice test</a><a class="qk" href="#exam">⏱️ Test conditions</a><a class="qk" href="#print">🖨️ Paper test</a><a class="qk" href="#progress">📊 My progress</a></div></div>' +
       '</div></div>';
     var wd = warmDone(), ws = warmStreak();
     h += '<a class="warm' + (wd ? ' done' : '') + '" href="#warm"><span class="big">' + (wd ? '✅' : '☀️') + '</span><span><b>Daily warm-up</b>' + (wd ? 'Done for today. See you tomorrow!' : '10 questions, about 5 minutes') + (ws ? ' · 🔥 ' + ws + '-day streak' : '') + '</span></a>';
@@ -759,6 +759,61 @@
     document.getElementById('go').onclick = function () { startRun(testList(), 'exam', 'Test conditions', ['#', 'Home'], true); R.again = exam; };
   }
   function test() { startRun(testList(), 'test', 'Practice test', ['#', 'Home']); R.again = test; }
+
+  /* ---------- printable paper test + answer key ---------- */
+  function paperOk(id) {
+    var it; try { it = makeItem(id); } catch (e) { return null; }
+    if (!it || it.type === 'tap') return null;
+    if (it.type === 'type' && it.pic.indexOf('body') !== 0) return null;
+    if (it.type === 'mc' && it.picTop && it.picTop.indexOf('move') === 0) return null;
+    return it;
+  }
+  function printTest() {
+    stopTalk();
+    var items = [], seen = {}, tries = 0;
+    while (items.length < 20 && tries < 12) { testList().forEach(function (id) { if (items.length < 20 && !seen[id]) { var it = paperOk(id); if (it) { seen[id] = 1; items.push(it); } } }); tries++; }
+    var key = [], qs = items.map(function (it, n) {
+      var h = '<div class="pq"><div class="pqn">' + (n + 1) + '.</div><div class="pqb">';
+      if (it.type === 'mc') {
+        var order = shuffle(it.ch), r = 0; order.forEach(function (c, k) { if (c.ok) r = k; });
+        h += '<div class="pqq">' + it.q + '</div>';
+        if (it.picBefore) h += '<div class="ppic body" data-hl="' + (it.hl || '') + '">' + diagram(it.pic) + '</div>';
+        else if (it.picTop) h += '<div class="ppic">' + diagram(it.picTop) + '</div>';
+        h += '<ol class="pch" type="A">' + order.map(function (c) { return '<li>' + esc(c.t) + '</li>'; }).join('') + '</ol>';
+        key.push({ a: 'ABCD'[r] + '. ' + esc(order[r].t), w: order[r].why });
+      } else if (it.type === 'bins') {
+        h += '<div class="pqq">' + it.q.replace(/<span class="say[^]*$/, '') + '</div><div class="pbig">' + esc(it.part[0]) + '</div>';
+        var bi = 0; AN.clues.forEach(function (c, k) { if (c.id === it.right) bi = k; });
+        h += '<ol class="pch two" type="A">' + AN.clues.map(function (c) { return '<li>' + esc(c.name) + '</li>'; }).join('') + '</ol>';
+        key.push({ a: 'ABCDEFG'[bi] + '. ' + esc(AN.clues[bi].name), w: it.whyRight });
+      } else {
+        var isBody = it.pic.indexOf('body') === 0;
+        h += '<div class="pqq">' + (isBody ? 'Write the name of the muscle in yellow.' : 'Write the name of the bright part (everything else is faded).') + '</div><div class="ppic' + (isBody ? ' body' : ' asking') + '" data-hl="' + (it.hl || '') + '" data-cls="' + (isBody ? 'hl' : 'ask') + '">' + diagram(it.pic, { labels: false }) + '</div><div class="pline">Answer: </div>';
+        key.push({ a: esc(plainName(it.name)), w: it.whyRight });
+      }
+      return h + '</div></div>';
+    });
+    var h = '<div class="card noprint"><h2>🖨️ Paper practice test</h2><p class="lead">20 new questions from the whole unit, ready to print. The answer key prints on its own page at the end, so you can check your work after.</p>' +
+      '<label class="small"><input type="checkbox" id="pk" checked> Include the answer key</label><div class="actions"><button class="btn primary" id="pp">🖨️ Print</button><button class="btn" id="pn">🔄 New questions</button></div><p class="small">Tip: pictures use color (the asked part is yellow), so a color printer works best. Questions where you tap a picture stay online only.</p></div>' +
+      '<div class="paper"><div class="phead"><b>Muscular System: Practice Test</b><span>Name ______________________ &nbsp; Date __________</span></div>' + qs.join('') + '</div>' +
+      '<div class="paper pkey" id="pkey"><div class="phead"><b>Answer key</b><span>Muscular System: Practice Test</span></div><ol class="klist">' + key.map(function (k) { return '<li><b>' + k.a + '</b><div class="kw">' + (k.w || '') + '</div></li>'; }).join('') + '</ol></div>';
+    page(['#', 'Home'], h);
+    app.querySelectorAll('.ppic[data-hl]').forEach(function (d) {
+      var p = d.getAttribute('data-hl'); if (!p) return; hlParts(d, p, d.getAttribute('data-cls') || 'hl');
+      var svg = d.querySelector('svg.body'), hs = d.querySelectorAll('.hl'); if (!svg || !hs.length) return;
+      try {
+        var x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9;
+        hs.forEach(function (g) { var b = g.getBBox(); x1 = Math.min(x1, b.x); y1 = Math.min(y1, b.y); x2 = Math.max(x2, b.x + b.width); y2 = Math.max(y2, b.y + b.height); });
+        var cx = (x1 + x2) / 2, cy = (y1 + y2) / 2, w = Math.max(150, (x2 - x1) + 90), hh = w * 1.15;
+        if (hh < (y2 - y1) + 90) { hh = (y2 - y1) + 90; w = hh / 1.15; }
+        var vx = Math.max(0, Math.min(300 - w, cx - w / 2)), vy = Math.max(0, Math.min(630 - hh, cy - hh / 2));
+        svg.setAttribute('viewBox', vx.toFixed(0) + ' ' + vy.toFixed(0) + ' ' + w.toFixed(0) + ' ' + hh.toFixed(0)); d.classList.add('zoomed');
+      } catch (e) {}
+    });
+    document.getElementById('pp').onclick = function () { window.print(); };
+    document.getElementById('pn').onclick = function () { printTest(); window.scrollTo(0, 0); };
+    document.getElementById('pk').onchange = function () { document.getElementById('pkey').classList.toggle('nokey', !this.checked); };
+  }
 
   /* ---------- daily warm-up: 10 questions, about 5 minutes ---------- */
   function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
@@ -1062,6 +1117,7 @@
     if (p[0] === 'test') return test();
     if (p[0] === 'exam') return exam();
     if (p[0] === 'warm') return warmup();
+    if (p[0] === 'print') return printTest();
     if (p[0] === 'review') return review();
     home();
   }
