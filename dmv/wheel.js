@@ -94,6 +94,27 @@
         [function (s, L) { return L.indexOf('wheel:1') >= 0; }, 'Pulled to the right side of the road', 'When an emergency vehicle comes with lights and/or a siren, pull to the right side of the road right away.'],
         [function (s) { return s.speed < 40; }, 'Slowed down (or stopped) to let it pass', 'Let it pass. Sometimes you will need to stop completely.'],
         [function (s) { return !s.phoneMoving; }, 'Did not touch the phone', 'Under 19: no phone while driving.']] },
+    // 2026-12-10: Colleen's batch 20 signal scenes (anim/view/signal). Flashing = two pictures swapped, 600 ms on / 500 ms off.
+    { id: 'darksig', scene: 'signal/nonfunctioning-traffic-light', text: 'The power is out. The traffic lights ahead are completely dark, and no officer is directing traffic. You are going 20 mph.', start: { speed: 20 },
+      hint: ['brake', 'lookL', 'lookR'], ref: ['signals-markings', 0],
+      checks: [
+        [function (s) { return s.speed === 0; }, 'Came to a complete stop', 'When traffic lights are not working, treat the intersection as an all-way stop: come to a complete stop.'],
+        [function (s, L) { return L.indexOf('look:L') >= 0 && L.indexOf('look:R') >= 0; }, 'Looked left and right', 'Then look, and let others go first if they have the right-of-way.']] },
+    { id: 'flashred', scene: 'signal/solid-red-light', flash: 'signal/nonfunctioning-traffic-light', text: 'The traffic lights ahead are FLASHING red. You want to go straight. You are going 20 mph.', start: { speed: 20 },
+      hint: ['brake', 'lookL', 'lookR'], ref: ['signals-markings', 3],
+      checks: [
+        [function (s) { return s.speed === 0; }, 'Came to a complete stop', 'Flashing red: treat it like a stop sign. You must stop.'],
+        [function (s, L) { return L.indexOf('look:L') >= 0 && L.indexOf('look:R') >= 0; }, 'Looked left and right', 'Let traffic in the intersection or crosswalk go, then go when it is safe.']] },
+    { id: 'flashyellow', scene: 'signal/solid-yellow-light', flash: 'signal/nonfunctioning-traffic-light', text: 'The traffic lights ahead are FLASHING yellow. You are going 30 mph.', start: { speed: 30 },
+      hint: ['brake'], ref: ['signals-markings', 3],
+      checks: [
+        [function (s) { return s.speed < 30; }, 'Slowed down', 'Flashing yellow: go ahead into the intersection with caution (be extra careful).'],
+        [function (s) { return s.speed > 0; }, 'Kept going (no full stop needed)', 'Flashing yellow is not a stop. Flashing RED means stop.']] },
+    { id: 'blocked', scene: 'signal/green-light-blocked-intersection', text: 'Your light is green, but the cars on the other side of the intersection are backed up. There is no room for your car over there. You are going 20 mph.', start: { speed: 20 },
+      hint: ['brake'], ref: ['right-of-way', 0],
+      checks: [
+        [function (s) { return s.speed === 0; }, 'Stopped and waited behind the stop line', 'Do not drive into an intersection unless there is enough space on the other side, even on a green light.'],
+        [function (s) { return s.gasN === 0; }, 'Did not speed up to squeeze in', 'If you get stuck in the middle, you block the cross traffic and the crosswalk.']] },
     { id: 'hill', scene: 'residential-neighborhood', hill: true, start: { speed: 0, gear: 'D', belt: true },
       hint: ['gear', 'wheel'], ref: ['parking-safety-laws', 0] },
     { id: 'stuck', scene: 'rural-two-lane', text: 'Your gas pedal is stuck! You are going 50 mph.', start: { speed: 50 }, stuck: true,
@@ -170,7 +191,7 @@
       main.innerHTML = '<div class="card btw"><div class="top"><span>🚘 Behind the Wheel · ' + (k + 1) + ' of ' + deck.length + '</span></div>' +
         '<div class="sit">' + esc(text) + '</div><div class="tapnow">👇 What do you do? Tap the controls in the car, then tap <b>Done</b>.</div>' +
         '<div class="cab">' +
-        '<div class="shield' + (R.shake ? ' shake' : '') + '"><img src="' + V + scene + '.jpg" alt="">' + (R.over || []).map(function (o) { return '<img src="' + V + 'overlays-' + o + '.png" alt="">'; }).join('') +
+        '<div class="shield' + (R.shake ? ' shake' : '') + '"><img id="bscn" src="' + V + scene + '.jpg" alt="">' + (R.over || []).map(function (o) { return '<img src="' + V + 'overlays-' + o + '.png" alt="">'; }).join('') +
         (R.pieces || []).map(function (p) { return '<img class="pc" src="' + H + p[0] + '.png" alt="" style="left:' + p[1] + '%;top:' + p[2] + '%;width:' + p[3] + '%">'; }).join('') +
         '<div class="glow" id="bgl"></div><img id="bwp" src="' + V + 'wipers-wiper-00.png" alt="" style="opacity:0">' +
         (R.dist ? '<div class="hud" id="bds"></div>' : '') + '</div>' +
@@ -190,6 +211,11 @@
         if (++bt % 4 === 0) { blink = !blink; inds(); }      // about 1.4 flashes a second (seizure-safe, like real blinkers; audit 2026-12-10)
       }, 90));
       var tick = 0, bt = 0, blink = false;
+      if (R.flash && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {   // flashing signal: 600 ms on, 500 ms off (reduced motion: the lit picture stays; the words say flashing)
+        var scn = main.querySelector('#bscn'), fon = true, pics = [V + scene + '.jpg', V + R.flash + '.jpg'];
+        new Image().src = pics[1];
+        (function flip() { if (!document.body.contains(scn)) return; fon = !fon; scn.src = pics[fon ? 0 : 1]; timers.push(setTimeout(flip, fon ? 600 : 500)); })();
+      }
       function log(x) { L.push(x); }
       // tap spots, in the 1200 x 960 drawing: [x, y, w, h]
       function spot(x, y, w, h, act, key, label, extra) { return '<button class="spot" style="left:' + (x / 12) + '%;top:' + (y / 9.6) + '%;width:' + (w / 12) + '%;height:' + (h / 9.6) + '%"' + (act ? ' data-a="' + act + '"' : '') + ' data-k="' + key + '"' + (extra || '') + ' aria-label="' + esc(label.replace(/<[^>]+>/g, '')) + '"><span>' + label + '</span></button>'; }

@@ -1,0 +1,238 @@
+{
+  "batch": 20,
+  "sub_batch": "20a",
+  "title": "Know the Signal \u2014 circular indications and outages",
+  "complete_batch": false,
+  "remaining": [
+    "protected-left-turn",
+    "flashing-yellow-left-arrow",
+    "red-left-turn-arrow",
+    "pedestrian-walk",
+    "flashing-dont-walk",
+    "steady-dont-walk",
+    "green-downward-lane-arrow",
+    "yellow-lane-x",
+    "red-lane-x"
+  ],
+  "canvas": {
+    "width": 1536,
+    "height": 1024
+  },
+  "assets": [
+    {
+      "id": "solid-red-light",
+      "image": "images/solid-red-light.png",
+      "alt": "Driver view toward a clear suburban intersection with solid red light signals.",
+      "scenario": "You are approaching in the right-hand lane and intend to continue straight. No officer is directing traffic. The roadway is dry.",
+      "question": "Where must you stop?",
+      "expected_response": "Stop before the marked stop line.",
+      "interaction": "click-stop-line",
+      "animation": null,
+      "source": "https://www.ilga.gov/legislation/ilcs/fulltext?DocName=062500050K11-306",
+      "stop_line_hotspot_normalized": [
+        [
+          0.298,
+          0.659
+        ],
+        [
+          0.697,
+          0.663
+        ],
+        [
+          0.707,
+          0.681
+        ],
+        [
+          0.286,
+          0.677
+        ]
+      ]
+    },
+    {
+      "id": "solid-yellow-light",
+      "image": "images/solid-yellow-light.png",
+      "alt": "Driver view toward a clear suburban intersection with solid yellow light signals.",
+      "scenario": "You are approaching in the right-hand lane and intend to continue straight. No officer is directing traffic. The roadway is dry. The signal has just changed from green. You have enough distance to stop safely before the line.",
+      "question": "What is your next action?",
+      "expected_response": "Stop before the line when you can do so safely; do not accelerate to beat red.",
+      "interaction": "brake",
+      "animation": null,
+      "source": "https://www.ilsos.gov/content/dam/publications/pdf_publications/dsd_a112.pdf",
+      "stop_line_hotspot_normalized": [
+        [
+          0.298,
+          0.659
+        ],
+        [
+          0.697,
+          0.663
+        ],
+        [
+          0.707,
+          0.681
+        ],
+        [
+          0.286,
+          0.677
+        ]
+      ]
+    },
+    {
+      "id": "solid-green-light",
+      "image": "images/solid-green-light.png",
+      "alt": "Driver view toward a clear suburban intersection with solid green light signals.",
+      "scenario": "You are approaching in the right-hand lane and intend to continue straight. No officer is directing traffic. The roadway is dry.",
+      "question": "What must you check before moving?",
+      "expected_response": "Check for vehicles and pedestrians, yield as needed, then proceed when clear.",
+      "interaction": "check-then-proceed",
+      "animation": null,
+      "source": "https://www.ilga.gov/legislation/ilcs/fulltext?DocName=062500050K11-306",
+      "stop_line_hotspot_normalized": [
+        [
+          0.298,
+          0.659
+        ],
+        [
+          0.697,
+          0.663
+        ],
+        [
+          0.707,
+          0.681
+        ],
+        [
+          0.286,
+          0.677
+        ]
+      ]
+    },
+    {
+      "id": "green-light-blocked-intersection",
+      "image": "images/green-light-blocked-intersection.png",
+      "alt": "Driver view toward an intersection with green circular signals and a stationary queue blocking the exit.",
+      "scenario": "You are approaching in the right-hand lane and intend to continue straight. No officer is directing traffic. The roadway is dry. The queue is stationary. There is insufficient exit space for your entire vehicle.",
+      "question": "Should you enter now?",
+      "expected_response": "Wait before the stop line until there is space beyond the intersection and crosswalk.",
+      "interaction": "wait-for-exit-space",
+      "animation": null,
+      "source": "https://www.ilga.gov/legislation/ilcs/fulltext?DocName=062500050K11-1425",
+      "stop_line_hotspot_normalized": [
+        [
+          0.298,
+          0.659
+        ],
+        [
+          0.697,
+          0.663
+        ],
+        [
+          0.707,
+          0.681
+        ],
+        [
+          0.286,
+          0.677
+        ]
+      ]
+    },
+    {
+      "id": "flashing-red",
+      "image": "images/flashing-red-on.png",
+      "alt": "Driver view toward a clear suburban intersection with flashing red signals.",
+      "scenario": "You are approaching in the right-hand lane and intend to continue straight. No officer is directing traffic. The roadway is dry. The signal flashes continuously. Do not infer the cross street signal from this view.",
+      "question": "Sequence your actions.",
+      "expected_response": "Stop, check and yield, then proceed when safe.",
+      "interaction": "sequence",
+      "animation": {
+        "on": "images/flashing-red-on.png",
+        "off": "images/flashing-red-off.png",
+        "on_ms": 600,
+        "off_ms": 500
+      },
+      "source": "https://www.ilsos.gov/content/dam/publications/pdf_publications/dsd_a112.pdf",
+      "stop_line_hotspot_normalized": [
+        [
+          0.298,
+          0.659
+        ],
+        [
+          0.697,
+          0.663
+        ],
+        [
+          0.707,
+          0.681
+        ],
+        [
+          0.286,
+          0.677
+        ]
+      ]
+    },
+    {
+      "id": "flashing-yellow",
+      "image": "images/flashing-yellow-on.png",
+      "alt": "Driver view toward a clear suburban intersection with flashing yellow signals.",
+      "scenario": "You are approaching in the right-hand lane and intend to continue straight. No officer is directing traffic. The roadway is dry. The signal flashes continuously. Cross street traffic may still pose a hazard.",
+      "question": "What is your next action?",
+      "expected_response": "Proceed with caution, checking for conflicts.",
+      "interaction": "scan-then-proceed",
+      "animation": {
+        "on": "images/flashing-yellow-on.png",
+        "off": "images/flashing-yellow-off.png",
+        "on_ms": 600,
+        "off_ms": 500
+      },
+      "source": "https://www.ilsos.gov/content/dam/publications/pdf_publications/dsd_a112.pdf",
+      "stop_line_hotspot_normalized": [
+        [
+          0.298,
+          0.659
+        ],
+        [
+          0.697,
+          0.663
+        ],
+        [
+          0.707,
+          0.681
+        ],
+        [
+          0.286,
+          0.677
+        ]
+      ]
+    },
+    {
+      "id": "nonfunctioning-traffic-light",
+      "image": "images/nonfunctioning-traffic-light.png",
+      "alt": "Driver view toward a clear intersection with all visible signal lenses dark.",
+      "scenario": "You are approaching in the right-hand lane and intend to continue straight. No officer is directing traffic. The roadway is dry. All traffic-control signals at this intersection are nonfunctioning.",
+      "question": "How do you treat this intersection?",
+      "expected_response": "Use all-way-stop procedures; stop, look, yield, then proceed when safe.",
+      "interaction": "sequence",
+      "animation": null,
+      "source": "https://www.ilsos.gov/content/dam/publications/pdf_publications/dsd_a112.pdf",
+      "stop_line_hotspot_normalized": [
+        [
+          0.298,
+          0.659
+        ],
+        [
+          0.697,
+          0.663
+        ],
+        [
+          0.707,
+          0.681
+        ],
+        [
+          0.286,
+          0.677
+        ]
+      ]
+    }
+  ],
+  "flashing_policy": "Never test flashing versus steady from a single still. Play at least two full cycles or explicitly describe flashing. Off frames are not outage scenarios.",
+  "reviewed_date": "2026-12-10"
+}
