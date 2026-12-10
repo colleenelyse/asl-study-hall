@@ -115,6 +115,22 @@
       checks: [
         [function (s) { return s.speed === 0; }, 'Stopped and waited behind the stop line', 'Do not drive into an intersection unless there is enough space on the other side, even on a green light.'],
         [function (s) { return s.gasN === 0; }, 'Did not speed up to squeeze in', 'If you get stuck in the middle, you block the cross traffic and the crosswalk.']] },
+    // 2026-12-10: batch 20B left-turn arrows (the overhead left signal is for the left-turn lane; the round green is for the lane to the right)
+    { id: 'greenarrow', top: true, scene: 'signal/protected-left-turn', text: 'You are stopped in the left-turn lane and want to turn left. Your left-turn signal shows a GREEN ARROW. The crosswalks and the street you are turning onto are clear.', start: { speed: 0 },
+      hint: ['sigL', 'wheelL', 'gas'], ref: ['signals-markings', 4],
+      checks: [
+        [function (s, L) { return L.indexOf('sig:L') >= 0; }, 'Left signal on', 'Signal before you turn.'],
+        [function (s, L) { return L.indexOf('wheel:-1') >= 0 && s.gasN >= 1; }, 'Turned left', 'A green arrow pointing left: you may turn left (after yielding to anyone still in the intersection or crosswalk).']] },
+    { id: 'yellowarrow', top: true, scene: 'signal/flashing-yellow-left-arrow-on', flash: 'signal/flashing-yellow-left-arrow-off', text: 'You are stopped in the left-turn lane and want to turn left. Your left-turn arrow is FLASHING yellow, and the silver car is coming toward you through the intersection.', start: { speed: 0 },
+      hint: ['sigL'], ref: ['signals-markings', 4],
+      checks: [
+        [function (s, L) { return L.indexOf('sig:L') >= 0; }, 'Left signal on', 'Signal before you turn.'],
+        [function (s) { return s.gasN === 0; }, 'Waited for the silver car to pass', 'Flashing yellow arrow: you may turn only after yielding to oncoming vehicles and people walking. Turning now would cut in front of the silver car.']] },
+    { id: 'redarrow', top: true, scene: 'signal/red-left-turn-arrow', text: 'You are stopped in the left-turn lane and want to turn left. Your left-turn arrow is RED. The round green light is for the lane to your right. Both streets are two-way.', start: { speed: 0 },
+      hint: ['sigL'], ref: ['signals-markings', 4],
+      checks: [
+        [function (s, L) { return L.indexOf('sig:L') >= 0; }, 'Left signal on', 'Signal before you turn.'],
+        [function (s) { return s.gasN === 0; }, 'Stayed behind the stop line', 'A steady red arrow means do not turn that way until a green arrow appears. The green light is for the other lane, not yours.']] },
     { id: 'hill', scene: 'residential-neighborhood', hill: true, start: { speed: 0, gear: 'D', belt: true },
       hint: ['gear', 'wheel'], ref: ['parking-safety-laws', 0] },
     { id: 'stuck', scene: 'rural-two-lane', text: 'Your gas pedal is stuck! You are going 50 mph.', start: { speed: 50 }, stuck: true,
@@ -191,7 +207,7 @@
       main.innerHTML = '<div class="card btw"><div class="top"><span>🚘 Behind the Wheel · ' + (k + 1) + ' of ' + deck.length + '</span></div>' +
         '<div class="sit">' + esc(text) + '</div><div class="tapnow">👇 What do you do? Tap the controls in the car, then tap <b>Done</b>.</div>' +
         '<div class="cab">' +
-        '<div class="shield' + (R.shake ? ' shake' : '') + '"><img id="bscn" src="' + V + scene + '.jpg" alt="">' + (R.over || []).map(function (o) { return '<img src="' + V + 'overlays-' + o + '.png" alt="">'; }).join('') +
+        '<div class="shield' + (R.shake ? ' shake' : '') + '"><img id="bscn" src="' + V + scene + '.jpg" alt=""' + (R.top ? ' style="object-position:50% 0%"' : '') + '>' + (R.over || []).map(function (o) { return '<img src="' + V + 'overlays-' + o + '.png" alt="">'; }).join('') +
         (R.pieces || []).map(function (p) { return '<img class="pc" src="' + H + p[0] + '.png" alt="" style="left:' + p[1] + '%;top:' + p[2] + '%;width:' + p[3] + '%">'; }).join('') +
         '<div class="glow" id="bgl"></div><img id="bwp" src="' + V + 'wipers-wiper-00.png" alt="" style="opacity:0">' +
         (R.dist ? '<div class="hud" id="bds"></div>' : '') + '</div>' +
@@ -224,7 +240,7 @@
       function cockpit() {                                        // stand-in drawing of the driver's seat (Colleen's picture replaces it later)
         var w = st.wheel * 45, gp = st.flashGas, bp = st.flashBrake, G = '';
         G += '<path d="M0,0 H1200 V36 Q600,26 0,36Z" fill="#15171b"/><path d="M0,0 L110,36 L40,556 L0,556Z" fill="#1d2026"/><path d="M1200,0 L1090,36 L1160,556 L1200,556Z" fill="#1d2026"/>';
-        G += '<rect x="470" y="34" width="260" height="92" rx="22" fill="#2a2d33"/><rect x="482" y="44" width="236" height="72" rx="16" fill="#8fa6b8"/>';
+        if (!R.top) G += '<rect x="470" y="34" width="260" height="92" rx="22" fill="#2a2d33"/><rect x="482" y="44" width="236" height="72" rx="16" fill="#8fa6b8"/>';   // R.top: overhead signals, so no mirror in the way
         G += '<rect x="18" y="392" width="146" height="96" rx="22" fill="#2a2d33"/><rect x="28" y="402" width="126" height="76" rx="16" fill="#8fa6b8"/><rect x="1036" y="392" width="146" height="96" rx="22" fill="#2a2d33"/><rect x="1046" y="402" width="126" height="76" rx="16" fill="#8fa6b8"/>';
         G += '<path d="M0,546 Q600,500 1200,546 V960 H0Z" fill="#24272e"/><path d="M0,546 Q600,500 1200,546" stroke="#3a3e47" stroke-width="6" fill="none"/>';
         G += '<rect x="250" y="540" width="300" height="106" rx="40" fill="#0b0d11" stroke="#333842" stroke-width="4"/><text x="400" y="622" text-anchor="middle" font-family="Arial" font-size="50" font-weight="800" fill="#e8f1ff">' + st.speed + '<tspan font-size="20" fill="#8fa6b8"> mph</tspan></text>';

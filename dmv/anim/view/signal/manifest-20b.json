@@ -1,0 +1,138 @@
+{
+  "batch": 20,
+  "sub_batch": "20b",
+  "title": "Know the Signal \u2014 left-turn decisions",
+  "canvas": {
+    "width": 1536,
+    "height": 1024,
+    "aspect_ratio": "3:2"
+  },
+  "complete_batch": false,
+  "assets": [
+    {
+      "id": "protected-left-turn",
+      "image": "images/protected-left-turn.png",
+      "background": "backgrounds/left-turn-oncoming-stopped-dark-signals.png",
+      "lighting": "layers/protected-left-lighting.png",
+      "alt": "Driver view from a marked left-turn lane: a green left arrow is illuminated alongside a red circular through indication; an oncoming car waits beyond the intersection.",
+      "scenario": "You are stopped behind the line in the marked left-turn lane. Both this road and the cross street are two-way. You intend to turn left. No officer is directing traffic. The oncoming car is stopped. Your turn path, destination lane and crosswalks are clear.",
+      "question": "Which signal controls your lane, and may you turn?",
+      "expected_response": "Use the green left arrow; turn after checking and yielding to anyone lawfully in the intersection or crosswalk.",
+      "interaction": "select-signal-then-trace-turn",
+      "animation": null,
+      "source": "https://www.ilsos.gov/content/dam/publications/pdf_publications/dsd_a112.pdf",
+      "source_location": "Chapter 10, printed page 78 (PDF page 81)",
+      "hotspots_normalized": {
+        "left_turn_signal": {
+          "x": 0.54,
+          "y": 0.095,
+          "width": 0.065,
+          "height": 0.273
+        },
+        "through_signal": {
+          "x": 0.706,
+          "y": 0.104,
+          "width": 0.065,
+          "height": 0.22
+        }
+      }
+    },
+    {
+      "id": "flashing-yellow-left-arrow",
+      "image": "images/flashing-yellow-left-arrow-on.png",
+      "background": "backgrounds/left-turn-oncoming-conflict-dark-signals.png",
+      "lighting": "layers/flashing-yellow-left-on-lighting.png",
+      "alt": "Driver view from a marked left-turn lane: the yellow left arrow flashes while a silver oncoming car approaches across the left-turn path; the separate through indication is green.",
+      "scenario": "You are stopped behind the line in the marked left-turn lane. Both this road and the cross street are two-way. You intend to turn left. No officer is directing traffic. The yellow left arrow is flashing. The silver car is moving toward you through the intersection and conflicts with your intended turn.",
+      "question": "Can you begin turning across the silver car\u2019s path now?",
+      "expected_response": "No. Yield to the approaching car; turn only after conflicts clear and a safe gap exists.",
+      "interaction": "identify-conflict-and-hold-brake",
+      "animation": {
+        "on": "images/flashing-yellow-left-arrow-on.png",
+        "off": "images/flashing-yellow-left-arrow-off.png",
+        "on_ms": 600,
+        "off_ms": 500,
+        "repeat": true,
+        "minimum_cycles_before_question": 2,
+        "scope": "Only the yellow left arrow flashes; the adjacent circular green stays lit."
+      },
+      "source": "https://www.ilsos.gov/content/dam/publications/pdf_publications/dsd_a112.pdf",
+      "source_location": "Chapter 10, printed page 78 (PDF page 81)",
+      "hotspots_normalized": {
+        "left_turn_signal": {
+          "x": 0.54,
+          "y": 0.095,
+          "width": 0.065,
+          "height": 0.273
+        },
+        "through_signal": {
+          "x": 0.706,
+          "y": 0.104,
+          "width": 0.065,
+          "height": 0.22
+        },
+        "oncoming_car": {
+          "x": 0.298,
+          "y": 0.447,
+          "width": 0.156,
+          "height": 0.165
+        }
+      }
+    },
+    {
+      "id": "red-left-turn-arrow",
+      "image": "images/red-left-turn-arrow.png",
+      "background": "backgrounds/left-turn-oncoming-stopped-dark-signals.png",
+      "lighting": "layers/red-left-arrow-lighting.png",
+      "alt": "Driver view from a marked left-turn lane facing a red left arrow; a separate green circular signal controls the adjacent through lane.",
+      "scenario": "You are stopped behind the line in the marked left-turn lane. Both this road and the cross street are two-way. You intend to turn left. No officer is directing traffic. Your left-turn arrow is red. The circular green signal is for the separate lane to your right.",
+      "question": "Does the adjacent circular green allow your left turn now?",
+      "expected_response": "No. Remain behind the stop line; your lane\u2019s red arrow prohibits this left turn.",
+      "interaction": "select-controlling-signal-and-wait",
+      "animation": null,
+      "source": "https://www.ilsos.gov/content/dam/publications/pdf_publications/dsd_a112.pdf",
+      "source_location": "Chapter 10, printed page 78 (PDF page 81)",
+      "hotspots_normalized": {
+        "left_turn_signal": {
+          "x": 0.54,
+          "y": 0.095,
+          "width": 0.065,
+          "height": 0.273
+        },
+        "through_signal": {
+          "x": 0.706,
+          "y": 0.104,
+          "width": 0.065,
+          "height": 0.22
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "handbook",
+      "url": "https://www.ilsos.gov/content/dam/publications/pdf_publications/dsd_a112.pdf",
+      "edition": "2026",
+      "location": "Chapter 10, p. 78"
+    },
+    {
+      "id": "vehicle-code",
+      "url": "https://www.ilga.gov/Documents/legislation/ilcs/documents/062500050K11-306.htm",
+      "location": "625 ILCS 5/11-306"
+    },
+    {
+      "id": "mutcd",
+      "url": "https://mutcd.fhwa.dot.gov/pdfs/11th_Edition/mutcd11thedition.pdf",
+      "location": "11th Edition, Figure 4F-7 and Section 4G.01"
+    }
+  ],
+  "remaining_batch_20_subjects": [
+    "pedestrian-walk",
+    "flashing-dont-walk",
+    "steady-dont-walk",
+    "green-downward-lane-arrow",
+    "yellow-lane-x",
+    "red-lane-x"
+  ],
+  "reviewed_date": "2026-12-10"
+}
