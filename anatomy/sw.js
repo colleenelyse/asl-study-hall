@@ -1,0 +1,16 @@
+/* asl.cool/anatomy offline copy, 2026-12-09: Colleen asked for "works without internet".
+   Network first (every update shows up right away); the saved copy only when there is no Wi-Fi.
+   Progress stays in localStorage (not touched here). Change VER to replace everything. */
+const VER = 'anatomy-1', SHELL = ['./', 'index.html', 'data.js', 'questions.js', 'art.js', 'app.js', '../img/logo-512.png'];
+self.addEventListener('install', e => { e.waitUntil(caches.open(VER).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('anatomy-') && k !== VER).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('fetch', e => {
+  const u = new URL(e.request.url);
+  if (e.request.method !== 'GET' || u.origin !== location.origin) return;
+  let key;
+  if (u.pathname.startsWith('/anatomy/')) { const rest = u.pathname.replace(/^\/anatomy\//, ''); key = rest === '' ? './' : rest; }
+  else if (u.pathname === '/img/logo-512.png') key = '../img/logo-512.png';
+  else return;
+  e.respondWith(fetch(e.request).then(r => { if (r.ok) { const c = r.clone(); caches.open(VER).then(x => x.put(key, c)); } return r; })
+    .catch(() => caches.match(key).then(hit => hit || (e.request.mode === 'navigate' ? caches.match('./') : Response.error()))));
+});

@@ -178,6 +178,15 @@ table.prog .sechead td{font-weight:800;padding-top:16px}.pcell{width:42%;white-s
 .ppic{max-width:420px;margin:6px 0}.ppic.body{max-width:150px}.ppic.body.zoomed{max-width:220px}.ppic svg{width:100%;height:auto}.ppic.asking .hot{opacity:.35}.ppic.asking .hot.ask{opacity:1}
 .pkey .klist{padding-left:26px}.pkey li{margin:0 0 8px;break-inside:avoid}.pkey .kw{font-size:13px;color:#444}.pkey.nokey{display:none}.ppic .myo rect[fill="#0f1126"]{fill:#fff;stroke:#999}.ppic .myo [fill="#ffd23f"]{fill:#9a6b00}.ppic .myo [stroke="#ffd23f"]{stroke:#9a6b00}.ppic .myo [fill="#a4aaca"]{fill:#555}.ppic .myo [stroke="#a4aaca"]{stroke:#777}.pkey .pieces{display:flex;flex-wrap:wrap;gap:4px 14px;margin:2px 0}.pkey .piece{display:inline;background:none!important;border:0!important;padding:0!important;color:#333!important;font-size:13px;min-width:0;box-shadow:none!important}.pkey .piece small{display:inline;color:#666!important;font-size:12px;letter-spacing:0;text-transform:none}.pkey .piece b{display:inline;color:#111!important;font-size:13px;margin:0 4px}
 @media print{.paper{border-radius:0;padding:0;margin:0}.pkey{break-before:page}.ppic{max-width:330px}.ppic.body{max-width:120px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.wlist{padding-left:24px}.wlist li{margin:8px 0;display:flex;gap:8px;align-items:baseline}.wlist li a{flex:1;color:var(--ink);text-decoration:none;display:flex;flex-direction:column;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card2)}.wlist li a:hover{border-color:var(--blue)}.wbest{min-width:44px;text-align:right}
+.wtxt{width:100%;box-sizing:border-box;margin-top:10px;font:inherit;font-size:17px;line-height:1.5;background:#0f1126;color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:12px}.wtxt:focus{outline:none;border-color:var(--blue)}
+.wcheck{margin-top:12px}.wpts{display:flex;flex-direction:column;gap:6px}.wpt{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card2);cursor:pointer}.wpt.on{border-color:var(--good);background:var(--goodbg)}.wpt input{margin-top:4px;width:18px;height:18px;flex:none}
+.wscore{margin:10px 0;font-size:16px}.wmodel{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px}.wmodel summary{cursor:pointer;font-weight:700}
+.trick{margin-top:8px;padding:7px 10px;border-radius:9px;background:rgba(245,197,55,.12);border:1px dashed rgba(245,197,55,.6);font-size:15px}.pkey .trick{background:none;border:0;padding:0;margin-top:2px;color:#444}
+.rdbtn{margin-left:auto;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px;font-weight:800;font-size:17px;padding:6px 11px;cursor:pointer}.rdbtn[aria-expanded="true"]{border-color:var(--blue)}
+.rdpanel{max-width:980px;margin:8px auto 0;padding:12px 16px;background:var(--card);border:1px solid var(--line);border-radius:12px;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center}.rdpanel[hidden]{display:none}.rdrow{display:flex;gap:8px;align-items:center}.rdpanel button{background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-weight:800;font-size:16px;cursor:pointer}.rdpanel input{width:18px;height:18px}
+body.spaced{font-family:Verdana,"Noto Sans",Tahoma,Arial,sans-serif;letter-spacing:.035em;word-spacing:.12em;line-height:1.75}body.spaced i,body.spaced em{font-style:normal}body.spaced .choice,body.spaced .lead,body.spaced p,body.spaced li{line-height:1.75}
+#app{zoom:var(--rz,1)}header{display:flex;align-items:center;gap:10px}@media print{.rdpanel,.rdbtn{display:none!important}#app{zoom:1}}
 .zbar{display:flex;flex-wrap:wrap;gap:5px;align-items:center;justify-content:center;margin:2px 0 6px;font-size:14px}.zbar button{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700}.zbar button.on{border-color:var(--yellow);background:rgba(245,197,55,.16)}
 .typeform{display:flex;gap:8px;margin:10px 0 6px}.typein{flex:1;min-width:0;font-size:20px;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:#0f1126;color:var(--ink)}.typein:focus{outline:none;border-color:var(--yellow)}
 .btn.small{padding:6px 12px;font-size:14px}
@@ -186,12 +195,13 @@ table.prog .sechead td{font-weight:800;padding-top:16px}.pcell{width:42%;white-s
 </style>
 </head>
 <body>
-<header><a href="#"><img src="../img/logo-512.png" alt=""><div><h1>Muscle Study</h1><div class="sub">Human Anatomy &amp; Physiology · Unit 4 Muscular System</div></div></a></header>
+<header><a href="#"><img src="../img/logo-512.png" alt=""><div><h1>Muscle Study</h1><div class="sub">Human Anatomy &amp; Physiology · Unit 4 Muscular System</div></div></a><button type="button" id="rdbtn" class="rdbtn" aria-expanded="false" aria-controls="rdpanel" title="Reading options">Aa</button></header><div id="rdpanel" class="rdpanel" hidden><b>Reading options</b><div class="rdrow">Text size <button type="button" data-z="-1" aria-label="Smaller text">A−</button><span id="rdz">100%</span><button type="button" data-z="1" aria-label="Bigger text">A+</button></div><label class="rdrow"><input type="checkbox" id="rdsp"> Spaced-out, easier-to-read text</label><div class="small" id="rdnet"></div></div>
 <main id="app"></main>
 <footer>Practice only: your answers and scores stay on this device.</footer>
 <script src="data.js"></script>
 <script src="questions.js"></script>
 <script src="art.js"></script>
 <script src="app.js"></script>
+<script>try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) {}</script>
 </body>
 </html>

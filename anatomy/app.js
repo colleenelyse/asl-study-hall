@@ -3,7 +3,7 @@
   var app = document.getElementById('app');
   var KEY = 'aslcool-anatomy-v1';
   var store = { best: {}, bank: {} };
-  try { var sv = JSON.parse(localStorage.getItem(KEY)); if (sv) { store.best = sv.best || {}; store.bank = sv.bank || {}; store.warm = sv.warm || null; store.answered = sv.answered || 0; } } catch (e) {}
+  try { var sv = JSON.parse(localStorage.getItem(KEY)); if (sv) { store.best = sv.best || {}; store.bank = sv.bank || {}; store.warm = sv.warm || null; store.answered = sv.answered || 0; store.wrote = sv.wrote || {}; } } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
   function best(k) { return store.best[k]; }
 
@@ -207,6 +207,20 @@
   function plainName(name) { return name.replace(/\s*\([^)]*\)/, '').replace(/ in vesicles$/, ''); }
 
   function makeItem(id) {
+    var it = makeItem0(id); if (!it || it.trickDone) return it;
+    var mid = null;
+    if (it.target && MUS[it.target]) mid = it.target; else if (it.hl && MUS[it.hl]) mid = it.hl;
+    else id.split(':').slice(1).forEach(function (b) { if (!mid && MUS[b]) mid = b; });
+    var tr = mid && AN.tricks[mid];
+    if (tr) {
+      var th = '<div class="trick">💡 ' + esc(tr) + '</div>';
+      if (it.whyRight) it.whyRight += th;
+      if (it.ch) it.ch.forEach(function (c) { if (c.ok) c.why = (c.why || '') + th; });
+    }
+    it.trickDone = true;
+    return it;
+  }
+  function makeItem0(id) {
     var bits = id.split(':'), kind = bits[0];
     if (kind === 'clue') {
       var p = AN.parts[+bits[1]]; var c = CLUE[p[1]];
@@ -618,9 +632,9 @@
     var nBank = Object.keys(store.bank).length;
     var h = '<div class="card hero"><h2>Muscles, made clear 💪</h2><p class="lead">Practice for Unit 4: naming muscles, the major muscles, muscle structure, the sarcomere and the sliding filament theory. Every wrong answer tells you why. Tap 🔊 to hear anything read aloud.</p>' +
       '<div class="qgroups">' +
-      '<div class="qg"><span class="ql">📖 Learn</span><div class="quick"><a class="qk" href="#guide">📘 Study guide</a><a class="qk" href="#regions">🗺️ Body regions</a><a class="qk" href="#cards">🃏 Flashcards</a><a class="qk" href="#sheet">📄 Decoder sheet</a></div></div>' +
+      '<div class="qg"><span class="ql">📖 Learn</span><div class="quick"><a class="qk" href="#guide">📘 Study guide</a><a class="qk" href="#regions">🗺️ Body regions</a><a class="qk" href="#cards">🃏 Flashcards</a><a class="qk" href="#sheet">📄 Decoder sheet</a><a class="qk" href="#tricks">💡 Memory tricks</a></div></div>' +
       '<div class="qg"><span class="ql">🔎 Explore</span><div class="quick"><a class="qk" href="#x/body">🧍 The body</a><a class="qk" href="#moves">🏃 Movements</a><a class="qk" href="#x/sarc">🎚️ Sarcomere</a><a class="qk" href="#myo">📈 Myogram lab</a></div></div>' +
-      '<div class="qg"><span class="ql">✅ Check yourself</span><div class="quick"><a class="qk" href="#test">📝 Practice test</a><a class="qk" href="#exam">⏱️ Test conditions</a><a class="qk" href="#print">🖨️ Paper test</a><a class="qk" href="#progress">📊 My progress</a></div></div>' +
+      '<div class="qg"><span class="ql">✅ Check yourself</span><div class="quick"><a class="qk" href="#test">📝 Practice test</a><a class="qk" href="#exam">⏱️ Test conditions</a><a class="qk" href="#write">✍️ Short answers</a><a class="qk" href="#print">🖨️ Paper test</a><a class="qk" href="#progress">📊 My progress</a></div></div>' +
       '</div></div>';
     var wd = warmDone(), ws = warmStreak();
     h += '<a class="warm' + (wd ? ' done' : '') + '" href="#warm"><span class="big">' + (wd ? '✅' : '☀️') + '</span><span><b>Daily warm-up</b>' + (wd ? 'Done for today. See you tomorrow!' : '10 questions, about 5 minutes') + (ws ? ' · 🔥 ' + ws + '-day streak' : '') + '</span></a>';
@@ -735,7 +749,7 @@
         AN.regions.forEach(function (r) {
           h += '<table class="sheet gtab"><tr><th colspan="3">' + r[2] + ' ' + esc(r[1]) + '</th></tr>' + r[3].map(function (id) {
             var m = MUS[id];
-            return '<tr><td><b>' + esc(m.name) + '</b>' + (m.o ? ' ★' : '') + (m.deep ? ' <span class="small">(deep)</span>' : '') + (m.slides ? ' <span class="small">(on the slides)</span>' : '') + '</td><td>' + esc(m.where) + '</td><td>' + esc(cap(m.does)) + '.' + (m.o ? '<div class="small">Origin: ' + esc(m.o) + ' · Insertion: ' + esc(m.i) + '</div>' : '') + (m.anti ? '<div class="small">Antagonist: ' + esc(m.anti) + '</div>' : '') + '</td></tr>';
+            return '<tr><td><b>' + esc(m.name) + '</b>' + (m.o ? ' ★' : '') + (m.deep ? ' <span class="small">(deep)</span>' : '') + (m.slides ? ' <span class="small">(on the slides)</span>' : '') + '</td><td>' + esc(m.where) + '</td><td>' + esc(cap(m.does)) + '.' + (m.o ? '<div class="small">Origin: ' + esc(m.o) + ' · Insertion: ' + esc(m.i) + '</div>' : '') + (m.anti ? '<div class="small">Antagonist: ' + esc(m.anti) + '</div>' : '') + (AN.tricks[id] ? '<div class="small">💡 ' + esc(AN.tricks[id]) + '</div>' : '') + '</td></tr>';
           }).join('') + '</table>';
         });
         h += '<div class="gsub">Movement words</div><table class="sheet gtab">' + AN.moves.map(function (m) { return '<tr><td><b>' + esc(m[0]) + '</b></td><td>' + esc(m[1]) + '</td></tr>'; }).join('') + '</table>';
@@ -744,6 +758,7 @@
       var voc = AN.vocab.filter(function (v) { return v[2] === s.id; });
       if (voc.length) h += '<div class="gsub">Key words</div><table class="sheet gtab">' + voc.map(function (v) { return '<tr><td><b>' + esc(v[0]) + '</b></td><td>' + esc(v[1]) + '</td></tr>'; }).join('') + '</table>';
     });
+    h += '<h3 class="gh" style="color:#f5c537">💡 Memory tricks</h3><table class="sheet gtab">' + AN.conceptTricks.map(function (t) { return '<tr><td><b>' + esc(t[0]) + '</b></td><td>' + t[1] + '</td></tr>'; }).join('') + '</table>';
     h += '</div>';
     page(['#', 'Home'], h);
   }
@@ -759,6 +774,65 @@
     document.getElementById('go').onclick = function () { startRun(testList(), 'exam', 'Test conditions', ['#', 'Home'], true); R.again = exam; };
   }
   function test() { startRun(testList(), 'test', 'Practice test', ['#', 'Home']); R.again = test; }
+
+  /* ---------- short-answer practice ---------- */
+  if (!store.wrote) store.wrote = {};
+  function secOf(id) { return SECTIONS.filter(function (s) { return s.id === id; })[0]; }
+  function writeList() {
+    stopTalk();
+    var h = '<div class="card"><h2>✍️ Short answers</h2><p class="lead">Practice explaining in your own words, like a written test question. Write your answer, then check it against the key points.</p>' +
+      '<ol class="wlist">' + AN.write.map(function (w) { var sc = secOf(w.sec), b = store.wrote[w.id]; return '<li><a href="#write/' + w.id + '"><span class="small" style="color:' + sc.color + '">' + sc.emoji + ' ' + esc(sc.name) + '</span><span>' + esc(w.q) + '</span></a>' + (b !== undefined ? '<b class="wbest" style="color:' + (b >= 80 ? 'var(--good)' : b >= 50 ? 'var(--yellow)' : 'var(--bad)') + '">' + b + '%</b>' : '') + '</li>'; }).join('') + '</ol></div>';
+    page(['#', 'Home'], h);
+  }
+  function writeOne(id) {
+    stopTalk();
+    var idx = -1; AN.write.forEach(function (w, i) { if (w.id === id) idx = i; }); if (idx < 0) return writeList();
+    var w = AN.write[idx], sc = secOf(w.sec), next = AN.write[(idx + 1) % AN.write.length];
+    var h = '<div class="card"><div class="qtop"><span>✍️ Short answer</span><span>' + (idx + 1) + ' of ' + AN.write.length + '</span></div>' +
+      '<div class="small" style="color:' + sc.color + '">' + sc.emoji + ' ' + esc(sc.name) + '</div><div class="qq">' + esc(w.q) + ' ' + sayBtn(w.q) + '</div>' +
+      '<textarea id="wtxt" class="wtxt" rows="7" placeholder="Write your answer here, in full sentences."></textarea>' +
+      '<div class="actions"><button class="btn primary" id="wchk">Check my answer</button><button class="btn ghost" id="wskip">I\'m stuck: show the key points</button></div><div id="wres"></div></div>';
+    page(['#write', 'Short answers'], h);
+    var ta = document.getElementById('wtxt');
+    try { var draft = sessionStorage.getItem('anat-w-' + id); if (draft) ta.value = draft; } catch (e) {}
+    ta.addEventListener('input', function () { try { sessionStorage.setItem('anat-w-' + id, ta.value); } catch (e) {} });
+    function check(stuck) {
+      var txt = ta.value.trim();
+      if (!stuck && txt.split(/\s+/).length < 5) { document.getElementById('wres').innerHTML = '<div class="msg bad">Write at least a sentence or two first. If you are stuck, tap "I\'m stuck."</div>'; return; }
+      var found = w.pts.map(function (pt) { return !stuck && pt.k.every(function (r) { return new RegExp(r, 'i').test(txt); }); });
+      var r = '<div class="wcheck"><h3 class="ch">' + (stuck ? 'Key points a full answer needs' : 'Check your answer') + '</h3>' +
+        (stuck ? '' : '<p class="small">Tick each point your answer really says. ✨ marks points it looks like you mentioned, but you decide: untick it if you didn\'t really say it.</p>') +
+        '<div class="wpts">' + w.pts.map(function (pt, i) { return '<label class="wpt' + (found[i] ? ' on' : '') + '"><input type="checkbox" data-i="' + i + '"' + (found[i] ? ' checked' : '') + (stuck ? ' disabled' : '') + '><span>' + (found[i] ? '✨ ' : '') + esc(pt.t) + '</span></label>'; }).join('') + '</div>' +
+        (stuck ? '' : '<div class="wscore" id="wsc"></div>') +
+        '<details class="wmodel"' + (stuck ? ' open' : '') + '><summary>See a model answer</summary><p>' + esc(w.model) + ' ' + sayBtn(w.model) + '</p></details>' +
+        '<div class="actions">' + (stuck ? '<button class="btn primary" id="wtry">Now try writing it</button>' : '<button class="btn" id="wagain">Rewrite and check again</button>') + '<a class="btn primary" href="#write/' + next.id + '">Next question →</a></div></div>';
+      document.getElementById('wres').innerHTML = r;
+      function score() {
+        var boxes = app.querySelectorAll('.wpts input'), n = 0; boxes.forEach(function (b) { if (b.checked) n++; b.parentNode.classList.toggle('on', b.checked); });
+        var pct = Math.round(n / boxes.length * 100);
+        if (store.wrote[w.id] === undefined || pct > store.wrote[w.id]) { store.wrote[w.id] = pct; save(); }
+        var miss = boxes.length - n;
+        document.getElementById('wsc').innerHTML = '<b>' + n + ' of ' + boxes.length + ' key points</b> · ' + (miss === 0 ? 'Complete answer! 🎉' : 'Add the ' + (miss === 1 ? 'missing point' : miss + ' missing points') + ' and you have a full-credit answer.');
+      }
+      if (!stuck) { app.querySelectorAll('.wpts input').forEach(function (b) { b.onchange = score; }); score(); }
+      var ag = document.getElementById('wagain'); if (ag) ag.onclick = function () { document.getElementById('wres').innerHTML = ''; ta.focus(); };
+      var tr = document.getElementById('wtry'); if (tr) tr.onclick = function () { document.getElementById('wres').innerHTML = ''; ta.focus(); };
+      document.getElementById('wres').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+    document.getElementById('wchk').onclick = function () { check(false); };
+    document.getElementById('wskip').onclick = function () { check(true); };
+  }
+
+  /* ---------- memory tricks page ---------- */
+  function tricksPage() {
+    stopTalk();
+    var h = '<div class="card"><h2>💡 Memory tricks</h2><p class="lead">Quick hooks for the hard parts. The same tricks pop up when you miss a question.</p><h3 class="ch">Big ideas</h3><table class="sheet gtab">' +
+      AN.conceptTricks.map(function (t) { return '<tr><td><b>' + esc(t[0]) + '</b></td><td>' + t[1] + '</td></tr>'; }).join('') + '</table>';
+    AN.regions.forEach(function (r) {
+      h += '<h3 class="ch">' + r[2] + ' ' + esc(r[1]) + '</h3><table class="sheet gtab">' + r[3].map(function (id) { return '<tr><td><b>' + esc(MUS[id].name) + '</b></td><td>' + esc(AN.tricks[id] || '') + '</td></tr>'; }).join('') + '</table>';
+    });
+    page(['#', 'Home'], h + '</div>');
+  }
 
   /* ---------- printable paper test + answer key ---------- */
   function paperOk(id) {
@@ -918,7 +992,7 @@
   /* ---------- flashcards ---------- */
   var DECKS = {
     parts: ['Word parts', function () { return AN.parts.map(function (p) { return [p[0], p[2] + ' (' + CLUE[p[1]].name.toLowerCase() + ' clue). Example: ' + p[3]]; }); }],
-    muscles: ['Muscles', function () { return AN.muscles.map(function (m) { return [m.name, m.where + '. ' + cap(m.does) + '.']; }); }],
+    muscles: ['Muscles', function () { return AN.muscles.map(function (m) { return [m.name, m.where + '. ' + cap(m.does) + '.' + (AN.tricks[m.id] ? ' 💡 ' + AN.tricks[m.id] : '')]; }); }],
     oi: ['Origin and insertion', function () { return OIM.map(function (m) { return [m.name, 'Origin: ' + m.o + '. Insertion: ' + m.i + '.']; }); }],
     layers: ['Muscle structure words', function () { return vocDeck('layers'); }],
     sarc: ['Sarcomere words', function () { return vocDeck('sarc'); }],
@@ -973,7 +1047,7 @@
     var h = '<div class="card"><h2>' + r[2] + ' ' + esc(r[1]) + '</h2><div class="regrow"><div class="regpics">' + vs.map(function (v) { return '<div><div class="small" style="text-align:center">' + (v === 'f' ? 'Front' : 'Back') + '</div><div class="diawrap bodyw" data-v="' + v + '">' + diagram('body-' + v, { labels: false }) + '</div></div>'; }).join('') + '</div><div>' +
       ms.map(function (m) {
         var t = cap(m.name) + '. ' + m.where + '. It ' + m.does + '.' + (m.o ? ' Origin: ' + m.o + '. Insertion: ' + m.i + '.' : '');
-        return '<div class="mcard" data-p="' + m.id + '"><div class="mname">' + esc(m.name) + (m.deep ? ' <span class="lt">deep</span>' : '') + (m.slides ? ' <span class="lt">on the slides</span>' : '') + (m.o ? ' <span class="lt">★</span>' : '') + ' ' + sayBtn(t) + '</div><div class="small">' + esc(m.where) + '</div><div>It ' + esc(m.does) + '.</div>' +
+        return '<div class="mcard" data-p="' + m.id + '"><div class="mname">' + esc(m.name) + (m.deep ? ' <span class="lt">deep</span>' : '') + (m.slides ? ' <span class="lt">on the slides</span>' : '') + (m.o ? ' <span class="lt">★</span>' : '') + ' ' + sayBtn(t) + '</div><div class="small">' + esc(m.where) + '</div><div>It ' + esc(m.does) + '.</div>' + (AN.tricks[m.id] ? '<div class="small">💡 ' + esc(AN.tricks[m.id]) + '</div>' : '') +
           (m.o ? '<div class="small">📌 Origin: ' + esc(m.o) + ' · Insertion: ' + esc(m.i) + '</div>' : '') + (m.anti ? '<div class="small">Antagonist: ' + esc(m.anti) + '</div>' : '') + '</div>';
       }).join('') + '</div></div><div class="actions"><button class="btn primary" id="go">🎯 Practice this group</button><a class="btn ghost" href="#regions">All regions</a></div></div>';
     page(['#regions', 'Body regions'], h);
@@ -1077,6 +1151,7 @@
     L.push('Test conditions best: ' + (best('exam') === undefined ? 'not tried' : best('exam') + '%'));
     var st = warmStreak(); L.push('Daily warm-up: ' + (store.warm ? (st ? st + '-day streak, ' : 'no streak right now, ') + store.warm.days + ' day' + (store.warm.days === 1 ? '' : 's') + ' in all' : 'not tried'));
     L.push('Questions answered: ' + (store.answered || 0));
+    var wk = Object.keys(store.wrote || {}); L.push('Short answers: ' + (wk.length ? wk.length + ' of ' + AN.write.length + ' tried, average ' + Math.round(wk.reduce(function (t, k) { return t + store.wrote[k]; }, 0) / wk.length) + '% of key points' : 'not tried'));
     L.push('Saved mistakes to review: ' + Object.keys(store.bank).length);
     var strong = [], work = [], none = 0;
     SECTIONS.forEach(function (sc) { sc.acts.forEach(function (a) { var b = best(sc.id + ':' + a.id); var nm = sc.name + ' > ' + a.name; if (b === undefined) none++; else if (b >= 80) strong.push(nm + ' ' + b + '%'); else work.push({ t: nm + ' ' + b + '%', b: b }); }); });
@@ -1119,6 +1194,8 @@
     if (p[0] === 'exam') return exam();
     if (p[0] === 'warm') return warmup();
     if (p[0] === 'print') return printTest();
+    if (p[0] === 'write') return p[1] ? writeOne(p[1]) : writeList();
+    if (p[0] === 'tricks') return tricksPage();
     if (p[0] === 'review') return review();
     home();
   }
@@ -1157,6 +1234,25 @@
     var bs = app.querySelectorAll('.choices .choice, .bins .choice'); if (!bs.length || document.getElementById('nextb')) return;
     var b = bs[idx]; if (b && !b.disabled) { e.preventDefault(); b.click(); }
   });
+
+  /* ---------- reading options: text size + spaced-out text (saved on this device) ---------- */
+  (function () {
+    var RK = 'aslcool-anatomy-read', ZS = [0.9, 1, 1.15, 1.3, 1.5], rs = { z: 1, sp: false };
+    try { var sv = JSON.parse(localStorage.getItem(RK)); if (sv) rs = { z: ZS.indexOf(sv.z) >= 0 ? sv.z : 1, sp: !!sv.sp }; } catch (e) {}
+    var btn = document.getElementById('rdbtn'), pan = document.getElementById('rdpanel'); if (!btn || !pan) return;
+    function apply() {
+      document.documentElement.style.setProperty('--rz', rs.z);
+      document.body.classList.toggle('spaced', rs.sp);
+      document.getElementById('rdz').textContent = Math.round(rs.z * 100) + '%';
+      document.getElementById('rdsp').checked = rs.sp;
+      try { localStorage.setItem(RK, JSON.stringify(rs)); } catch (e) {}
+    }
+    btn.onclick = function () { var open = pan.hasAttribute('hidden'); if (open) pan.removeAttribute('hidden'); else pan.setAttribute('hidden', ''); btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      document.getElementById('rdnet').textContent = ('serviceWorker' in navigator) ? '📶 After your first visit, this site also works without internet on this device.' : ''; };
+    pan.querySelectorAll('[data-z]').forEach(function (b) { b.onclick = function () { var i = ZS.indexOf(rs.z) + (+b.getAttribute('data-z')); rs.z = ZS[Math.max(0, Math.min(ZS.length - 1, i))]; apply(); }; });
+    document.getElementById('rdsp').onchange = function () { rs.sp = this.checked; apply(); };
+    apply();
+  })();
 
   window.addEventListener('hashchange', route);
   document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href^="#"]'); if (a && a.getAttribute('href') === (location.hash || '#')) { e.preventDefault(); route(); } });

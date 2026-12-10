@@ -469,3 +469,180 @@ AN.moves = [
   ['inversion', 'turning the sole of the foot in'],
   ['eversion', 'turning the sole of the foot out']
 ];
+
+/* ---------- short-answer practice (2026-12-09): write it, then check against key points.
+   k = regex patterns; a point is "found" when EVERY pattern in k matches (each pattern can have | alternatives).
+   Auto-finding is only a suggestion: the student ticks what they really said. ---------- */
+AN.write = [
+  { id: 'steps', sec: 'slide', q: 'Explain how a nerve signal makes a skeletal muscle fiber contract. Start at the neuromuscular junction and end with the powerstroke.',
+    pts: [
+      { t: 'The motor neuron releases acetylcholine (ACh) into the synaptic cleft.', k: ['acetylcholine|\\bach\\b'] },
+      { t: 'ACh binds to the motor end plate; sodium rushes in and an action potential (impulse) spreads along the sarcolemma and down the T-tubules.', k: ['sodium|sarcolemma|t.?tubule|action potential|impulse|end plate'] },
+      { t: 'The sarcoplasmic reticulum (SR) releases calcium.', k: ['sarcoplasmic|\\bsr\\b', 'calcium|\\bca\\b'] },
+      { t: 'Calcium binds to troponin.', k: ['(calcium|\\bca\\b)[^.;]{0,30}troponin|troponin[^.;]{0,30}(calcium|\\bca\\b)'] },
+      { t: 'Troponin moves tropomyosin off the binding sites on actin.', k: ['tropomyosin[^.;]{0,40}(move|off|away|uncover|expos|shift)|(move|uncover|expos|shift)[^.;]{0,30}tropomyosin'] },
+      { t: 'Myosin heads (cross-bridges) attach to actin and do the powerstroke, pulling actin toward the center (Z lines move closer).', k: ['myosin', 'actin', 'pull|powerstroke|power stroke|slide|attach|bind'] }
+    ],
+    model: 'At the neuromuscular junction the motor neuron releases acetylcholine into the synaptic cleft. ACh binds to the motor end plate, sodium rushes into the fiber, and an action potential spreads along the sarcolemma and down the T-tubules. This makes the sarcoplasmic reticulum release calcium (in class: sodium stimulates the release of calcium). Calcium binds to troponin, which moves tropomyosin off the binding sites on actin. Myosin heads (cross-bridges) attach to actin and do the powerstroke, pulling the actin toward the center of the sarcomere, so the Z lines move closer and the sarcomere shortens.' },
+  { id: 'bands', sec: 'sarc', q: 'During a contraction, what happens to the sarcomere, the A band, the I band and the H zone? Explain why.',
+    pts: [
+      { t: 'The sarcomere shortens: the Z lines move closer together.', k: ['(sarcomere|z.?(line|disc)s?)(?:(?!\\b(a|i|h|dark|light)[ -]?(band|zone))[^.;]){0,40}(short|closer|contract)'] },
+      { t: 'The A band stays the same length.', k: ['\\b(a|dark)[ -]?band(?:(?!\\b(i|h|light)[ -]?(band|zone)|short|shrink|smaller)[^.;]){0,40}(same|stay|unchanged|n.?t change|no change)'] },
+      { t: 'The I band gets shorter.', k: ['\\b(i|light)[ -]?band(?:(?!\\b(a|dark)[ -]?band|same|stay|long|bigger|grow)[^.;]){0,40}(short|smaller|shrink|narrow)'] },
+      { t: 'The H zone gets shorter or disappears.', k: ['\\bh[ -]?zone(?:(?!\\b(a|dark)[ -]?band|same|stay|long|bigger|grow)[^.;]){0,40}(short|smaller|shrink|disappear|gone|narrow)'] },
+      { t: 'Why: the filaments slide past each other; actin and myosin do not get shorter.', k: ['slid', 'actin|myosin|filament'] }
+    ],
+    model: 'The sarcomere gets shorter because the Z lines are pulled closer together. The A band stays the same length because it is the length of the myosin, and myosin does not change length. The I band and the H zone both get shorter (the H zone can disappear), because the actin slides in toward the center and overlaps more with the myosin. The filaments slide past each other; they do not shrink.' },
+  { id: 'atp', sec: 'slide', q: 'What does ATP do in a muscle contraction? What happens if there is no ATP?',
+    pts: [
+      { t: 'ATP makes the myosin head let go of (detach from) actin.', k: ['atp', 'let go|release|detach|unbind|unattach|break'] },
+      { t: 'ATP is used to cock (re-load) the myosin head so it can grab again.', k: ['cock|reload|re-load|reset|energy'] },
+      { t: 'With no ATP, myosin stays stuck to actin: rigor mortis.', k: ['rigor|stiff|stuck|can.?t let go|cannot let go|won.?t let go|stay[^.;]{0,15}(attached|bound|stuck|contracted|on)'] }
+    ],
+    model: 'ATP gives the energy to cock (re-load) the myosin head so it is ready to grab actin again, and ATP is what makes the myosin head let go of the actin after the powerstroke. Without ATP, the myosin heads stay stuck to the actin and the muscle stays stiff. That is rigor mortis after death.' },
+  { id: 'relax', sec: 'slide', q: 'Explain how a muscle relaxes after a contraction.',
+    pts: [
+      { t: 'The enzyme acetylcholinesterase breaks down ACh, so the signal stops.', k: ['acetylcholinesterase|cholinesterase|break.{0,12}(ach|acetylcholine)|(ach|acetylcholine).{0,25}(broken|break)'] },
+      { t: 'Calcium is pumped back into the sarcoplasmic reticulum.', k: ['(calcium|\\bca\\b)[^.;]{0,40}(pump|back|return|stor|taken up|reabsorb)'] },
+      { t: 'Tropomyosin covers the binding sites on actin again, so myosin can not attach.', k: ['cover|block|in the way'] },
+      { t: 'The filaments slide back; gravity or the antagonist muscle stretches the muscle (muscles only pull).', k: ['slide|slid|stretch|antagonist|gravity|lengthen'] }
+    ],
+    model: 'The enzyme acetylcholinesterase breaks down the acetylcholine, so the signal stops. Calcium is pumped back into the sarcoplasmic reticulum. Without calcium, tropomyosin covers the binding sites on actin again, so the myosin heads can not attach. The filaments slide back apart. The muscle does not push itself back out: gravity or the antagonist muscle stretches it.' },
+  { id: 'teams', sec: 'major', q: 'Use bending the elbow to explain a prime mover, an antagonist and a synergist.',
+    pts: [
+      { t: 'Prime mover: the muscle that does most of the work. The biceps brachii is the prime mover for bending (flexing) the elbow.', k: ['biceps[^.;,]{0,40}(prime|main|\\bagonist)|(prime|main|\\bagonist)( mover)?( for [^.;,]{0,30})?\\s+(is|=|:)\\s+(the\\s+)?biceps'] },
+      { t: 'Antagonist: does the opposite movement and relaxes. The triceps brachii is the antagonist.', k: ['triceps[^.;,]{0,40}antagonist|antagonist\\s+(is|=|:)\\s+(the\\s+)?triceps'] },
+      { t: 'Synergist: a helper. The brachialis (and brachioradialis) help the biceps.', k: ['(synergist|help|assist)[^.;]{0,50}brachi(alis|oradialis)|brachi(alis|oradialis)[^.;]{0,50}(synergist|help|assist)'] }
+    ],
+    model: 'The biceps brachii is the prime mover for bending (flexing) the elbow: it does most of the work. The triceps brachii is the antagonist: it does the opposite movement (straightens the elbow) and relaxes so the biceps can work. The brachialis is a synergist (and the brachioradialis helps too): it helps the biceps bend the elbow.' },
+  { id: 'oi', sec: 'major', q: 'What is the difference between a muscle\'s origin and its insertion? What happens to them when the muscle contracts?',
+    pts: [
+      { t: 'The origin is the attachment on the bone that does not move.', k: ['origin(?:(?!insertion)[^.;]){0,60}(not move|n.?t move|immovable|stationary|stays|still|fixed)'] },
+      { t: 'The insertion is the attachment on the bone that moves.', k: ['insertion(?:(?!origin|not move|n.?t move|still|stays|fixed|stationary)[^.;]){0,60}move'] },
+      { t: 'When the muscle contracts, the insertion is pulled toward the origin.', k: ['insertion[^.;]{0,40}(toward|closer|to)[^.;]{0,20}origin|pulled?[^.;]{0,20}(toward|closer to|to)\\s+(the\\s+)?origin'] }
+    ],
+    model: 'The origin is where the muscle attaches to the bone that does not move. The insertion is where it attaches to the bone that moves. When the muscle contracts, it pulls the insertion toward the origin. (Muscles can only pull, never push.)' },
+  { id: 'levels', sec: 'layers', q: 'Describe the structure of a skeletal muscle from biggest to smallest. Include the three connective-tissue wrappers.',
+    pts: [
+      { t: 'The whole muscle is wrapped in epimysium.', k: ['epimysium'] },
+      { t: 'A fascicle (bundle of fibers) is wrapped in perimysium.', k: ['fascicle(?:(?!epimysium|endomysium)[^.;]){0,50}perimysium|perimysium\\s+(wraps|surrounds|covers|is around|goes around)(?:(?!epimysium|endomysium|fiber|cell)[^.;]){0,30}fascicle'] },
+      { t: 'A muscle fiber (one cell) is wrapped in endomysium.', k: ['(fiber|fibre|cell)(?:(?!epimysium|perimysium|fascicle)[^.;]){0,50}endomysium|endomysium\\s+(wraps|surrounds|covers|is around|goes around)(?:(?!epimysium|perimysium|fascicle)[^.;]){0,30}(fiber|fibre|cell)'] },
+      { t: 'Inside the fiber are myofibrils, made of sarcomeres.', k: ['myofibril'] },
+      { t: 'The myofilaments are actin (thin) and myosin (thick); in class, tropomyosin too.', k: ['actin', 'myosin'] }
+    ],
+    model: 'The whole muscle is wrapped in epimysium. It is made of fascicles (bundles of fibers), each wrapped in perimysium. Each muscle fiber is one cell, wrapped in endomysium. Inside the fiber are myofibrils, which are rows of sarcomeres. The sarcomeres are made of myofilaments: thin actin and thick myosin (in class, tropomyosin counts as a myofilament too).' },
+  { id: 'types', sec: 'layers', q: 'Compare skeletal, cardiac and smooth muscle. Where is each found, is it voluntary, and is it striated?',
+    pts: [
+      { t: 'Skeletal: moves bones, voluntary, striated.', k: ['skeletal(?:(?!cardiac|smooth)[^.]){0,60}\\bvoluntary'] },
+      { t: 'Cardiac: only in the heart, involuntary, striated (with intercalated discs).', k: ['(cardiac|heart)(?:(?!skeletal|smooth)[^.]){0,60}involuntary'] },
+      { t: 'Smooth: walls of hollow organs (stomach, intestines, blood vessels), involuntary, not striated.', k: ['smooth', 'organ|stomach|intestin|vessel|bladder|hollow'] },
+      { t: 'Striated: skeletal and cardiac are striated; smooth is not.', k: ['striat|stripe'] }
+    ],
+    model: 'Skeletal muscle is attached to bones and moves them; it is voluntary and striated. Cardiac muscle is only in the heart; it is involuntary and striated, with branched cells joined by intercalated discs. Smooth muscle is in the walls of hollow organs like the stomach, intestines, blood vessels and bladder; it is involuntary and not striated.' },
+  { id: 'tetanus', sec: 'energy', q: 'Compare a single twitch, summation, incomplete tetanus and complete tetanus. What is different about how often the stimuli come?',
+    pts: [
+      { t: 'A twitch is one quick contraction and relaxation from one stimulus.', k: ['twitch', 'one|single'] },
+      { t: 'Summation: a second stimulus comes before the muscle fully relaxes, so the contractions add up.', k: ['summation|add'] },
+      { t: 'Incomplete (unfused) tetanus: stimuli come fast; the muscle relaxes a little between them (wavy line).', k: ['(incomplete|unfused)(?:(?!\\bcomplete|\\bfused|no relax|not relax)[^.]){0,80}(relax|wav|partial|little)|(relax|wav|partial|little)(?:(?!\\bcomplete|\\bfused|no relax|not relax)[^.]){0,80}(incomplete|unfused)'] },
+      { t: 'Complete (fused) tetanus: stimuli come so fast there is no relaxation: a smooth, strong, steady contraction.', k: ['\\b(complete|fused)(?:(?!incomplete|unfused)[^.]){0,80}(no relax|not relax|smooth|steady|plateau|sustain)|(no relax|not relax|smooth|steady|plateau|sustain)(?:(?!incomplete|unfused)[^.]){0,80}\\b(complete|fused)'] }
+    ],
+    model: 'A twitch is a single, quick contraction and relaxation from one stimulus. In summation, a second stimulus comes before the muscle has fully relaxed, so the second contraction adds on top of the first and is stronger. When stimuli come quickly, the muscle only relaxes a little between them: incomplete (unfused) tetanus, a wavy line. When stimuli come so fast that there is no relaxation at all, the contraction is smooth, strong and steady: complete (fused) tetanus.' },
+  { id: 'atpsources', sec: 'energy', q: 'Name three ways a muscle gets the ATP it needs. Which is fastest, and which lasts longest?',
+    pts: [
+      { t: 'Creatine phosphate (CP) gives its energy to ADP to remake ATP. Fast, but lasts only about 10 to 20 seconds.', k: ['creatine|\\bcp\\b'] },
+      { t: 'Aerobic respiration: with oxygen, in the mitochondria; makes lots of ATP; slow but lasts for hours.', k: ['\\baerobic|mitochondria|with oxygen'] },
+      { t: 'Anaerobic respiration: without oxygen; makes a little ATP and lactic acid.', k: ['anaerobic|without oxygen|no oxygen|lactic'] },
+      { t: 'Creatine phosphate is the fastest.', k: ['(creatine|\\bcp\\b)(?:(?!aerobic)[\\s\\S]){0,80}(fast|quick)'] },
+      { t: 'Aerobic respiration lasts the longest (hours).', k: ['\\baerobic(?:(?!anaerobic|creatine)[^.]){0,160}(hour|longest|last)'] }
+    ],
+    model: 'First, creatine phosphate gives its energy to ADP to remake ATP. This is the fastest, but it runs out in about 10 to 20 seconds. Aerobic respiration uses oxygen in the mitochondria and makes a lot of ATP (plus carbon dioxide and water); it is slower but can last for hours. Anaerobic respiration happens without oxygen during hard exercise; it makes only a little ATP and produces lactic acid. (Stored ATP itself lasts only about 6 seconds.)' },
+  { id: 'iso', sec: 'energy', q: 'What is the difference between an isotonic and an isometric contraction? Give an example of each.',
+    pts: [
+      { t: 'Isotonic: tension rises and the muscle shortens (the body part moves).', k: ['isotonic(?:(?!isometric|\\bnot\\b|n.t\\b)[^.]){0,60}(shorten|moves|movement|changes length)'] },
+      { t: 'Example of isotonic: a biceps curl, lifting something, walking.', k: ['isotonic(?:(?!isometric)[^.]){0,100}(curl|lift|walk|run|squat|push.?up|jump|throw|climb)'] },
+      { t: 'Isometric: tension rises but the muscle does not change length (nothing moves).', k: ['isometric(?:(?!isotonic|shortens|moves)[^.]){0,60}(not|no |same|n.?t|unchanged|stays|static)'] },
+      { t: 'Example of isometric: a plank, pushing against a wall, holding something still.', k: ['isometric(?:(?!isotonic)[^.]){0,100}(plank|wall|hold|static)'] }
+    ],
+    model: 'In an isotonic contraction, tension rises and the muscle shortens, so the body part moves, like a biceps curl. In an isometric contraction, tension rises but the muscle can not shorten, so nothing moves, like holding a plank or pushing against a wall.' },
+  { id: 'fibers', sec: 'energy', q: 'Compare slow-twitch and fast-twitch muscle fibers. Which would a marathon runner want, and which would a sprinter want?',
+    pts: [
+      { t: 'Slow twitch (red): lots of myoglobin, blood and mitochondria.', k: ['slow(?:(?!fast)[\\s\\S]){0,80}(myoglobin|mitochondri|red|blood)'] },
+      { t: 'Slow twitch resists fatigue: endurance, like a marathon runner.', k: ['slow(?:(?!fast)[\\s\\S]){0,200}(endurance|marathon|long distance|resist|don.?t tire|do not tire)'] },
+      { t: 'Fast twitch (white): less myoglobin and mitochondria; fast and powerful but tires quickly.', k: ['fast|white', 'power|quick|tire|fatigue|strong'] },
+      { t: 'A sprinter wants fast-twitch fibers.', k: ['sprint(?:(?!slow)[^.]){0,40}fast|fast(?:(?!slow)[^.]){0,150}sprint'] }
+    ],
+    model: 'Slow-twitch (red) fibers have lots of myoglobin, blood and mitochondria. They make ATP with oxygen, resist fatigue and are built for endurance, so a marathon runner wants them. Fast-twitch (white) fibers have less myoglobin and fewer mitochondria but lots of SR. They contract fast and powerfully but tire quickly, so a sprinter wants them.' },
+  { id: 'decode', sec: 'name', q: 'Explain how the name "flexor carpi radialis" tells you where the muscle is and what it does.',
+    pts: [
+      { t: 'Flexor = action: it bends (flexes) a joint.', k: ['flex|bend'] },
+      { t: 'Carpi = location: the wrist.', k: ['carpi|wrist'] },
+      { t: 'Radialis = location: on the radius side (the thumb side) of the forearm.', k: ['radi|thumb'] },
+      { t: 'Put together: it bends (flexes) the wrist, on the thumb side.', k: ['wrist', 'flex|bend'] }
+    ],
+    model: '"Flexor" is an action clue: it bends a joint. "Carpi" is a location clue: the wrist. "Radialis" is a location clue: along the radius, the thumb side of the forearm. Put together, the flexor carpi radialis is a forearm muscle on the thumb side that bends (flexes) the wrist.' }
+];
+
+/* ---------- memory tricks (2026-12-09) ---------- */
+AN.tricks = {
+  frontalis: 'Front of the head: the forehead muscle that raises your eyebrows in surprise.',
+  occipitalis: 'Sits on the occipital bone at the back of the head (where your "ponytail" would start).',
+  orboc: 'Orbicularis = a ring (orbit). Oculi = eye, like "ocular." A ring around the eye.',
+  orbor: 'Orbicularis = a ring. Oris = mouth, like "oral." A ring around the mouth: the kissing muscle.',
+  zygo: 'It pulls the corners of the mouth up toward the zygomatic bone (cheekbone): the smiling muscle.',
+  bucc: 'Buccinator = trumpeter (Latin buccina = trumpet; bucca = cheek). Blow out hard like a trumpet player: the squeeze that pushes air out of your cheeks is the buccinator.',
+  platysma: 'Platy = flat (like a plateau, or a platypus, whose name means "flat foot"): a thin, flat sheet over the front of the neck.',
+  masseter: 'From the Greek word for "chewer." Clench your teeth and feel it bulge at the angle of your jaw.',
+  temporalis: 'On the temporal bone. Put your fingers on your temples and chew: you can feel it work.',
+  scm: 'The name is a map: sterno (sternum) + cleido (clavicle) to mastoid (the bump behind the ear).',
+  trap: 'Trapezius = trapezoid (a four-sided table shape). The left and right together make a big diamond (kite) on the upper back. Shrug your shoulders.',
+  pecmin: 'Pec = chest (your "pecs"). Minor = the smaller one, hiding under the pectoralis major.',
+  serratus: 'Serrated like the teeth of a bread knife, on the front (anterior) side of the ribs.',
+  pec: 'Pec = chest. Major = the big one: the "pecs" a bench press builds.',
+  lat: 'Latissimus = widest, dorsi = back: the widest muscle of the back (a swimmer\'s "lats").',
+  delt: 'Shaped like the Greek letter delta (Δ), a triangle capping the shoulder.',
+  biceps: 'Bi = 2 heads, brachii = arm. The "make a muscle" muscle.',
+  brachialis: 'Brachialis just means "of the arm." It lies under the biceps and helps it bend the elbow.',
+  brachiorad: 'Brachio (arm) + radialis (radius): it runs from the arm down to the radius.',
+  triceps: 'Tri = 3 heads, on the back of the arm. Biceps bends, triceps straightens.',
+  fcr: 'Read the name: flexor (bends) + carpi (wrist) + radialis (radius, thumb side).',
+  palmaris: 'Palmaris = palm, longus = long. Touch your thumb to your pinky and flex your wrist: its tendon pops up (some people don\'t have one).',
+  fcu: 'Read the name: flexor (bends) + carpi (wrist) + ulnaris (ulna, pinky side).',
+  ecrl: 'Read the name: extensor (straightens) + carpi (wrist) + radialis (thumb side) + longus (long).',
+  extdig: 'Extensor (straightens) + digitorum (digits = fingers): it straightens the fingers.',
+  ecu: 'Read the name: extensor (straightens) + carpi (wrist) + ulnaris (ulna, pinky side).',
+  rectab: 'Rectus = straight (like a rectangle): the "six-pack" runs straight up and down the belly.',
+  extobl: 'Put your hands in your front pockets: your fingers point the way its fibers run (down and in).',
+  intobl: 'Internal = under the external oblique, with fibers running the other way (at a right angle).',
+  transab: 'Transverse = across: it wraps across the belly like a belt or a corset.',
+  glutmax: 'Gluteus = buttock, maximus = biggest. Your "glutes" for climbing stairs.',
+  glutmed: 'Medius = middle-size. It lifts the leg out to the side.',
+  addlong: 'ADDuctor ADDs the leg back to the body. Longus = long.',
+  rectfem: 'Rectus = straight, femoris = femur. Quad = 4: rectus femoris + the 3 vastus muscles make the quadriceps.',
+  vastlat: 'Vastus = huge; lateralis = the outer side of the thigh.',
+  vastmed: 'Vastus = huge; medialis = toward the midline (the inner side) of the thigh: the teardrop above the knee.',
+  vastint: 'Vastus = huge; intermedius = in between, hidden under the rectus femoris.',
+  sartorius: 'Sartor = tailor. Tailors once sat cross-legged to sew, and crossing your legs is what this muscle does.',
+  bicfem: 'Bi = 2 heads, femoris = femur: the "biceps" of the thigh, one of the 3 hamstrings.',
+  semit: 'SemiTENdinosus has a long TENdon. One of the 3 hamstrings.',
+  semim: 'SemiMEMBRANosus has a flat, MEMBRANE-like tendon and lies under the semitendinosus.',
+  tibant: 'On the tibia, in front. Lift your toes: you can feel it tighten on your shin.',
+  peroneus: 'On the fibula (the outer lower-leg bone), and long. It turns the sole of the foot out.',
+  gastroc: 'Gastro = belly (like "gastric"): the "belly" of the leg, your calf bulge. Stand on tiptoe.',
+  soleus: 'Shaped like a sole fish: a flat muscle under the gastrocnemius.'
+};
+AN.conceptTricks = [
+  ['A band vs. I band', 'd<b>A</b>rk has an A; l<b>I</b>ght has an I. A band = dark, I band = light.'],
+  ['What shrinks', '"<b>HI</b>, I shrink!" The H zone and I band shrink; the A band stays the same.'],
+  ['Thin vs. thick', 'Ac<b>thin</b> is thin. Myosin is the thick one with the heads.'],
+  ['Connective tissue wrappers', 'Outside in: <b>Epi</b> (upon the whole muscle), <b>Peri</b> (around each fascicle), <b>Endo</b> (within, around each fiber).'],
+  ['Origin vs. insertion', 'The origin stays home (it does not move). The insertion is the end that gets moved.'],
+  ['Calcium', 'Calcium is the key: it binds troponin, troponin moves tropomyosin, and the binding sites open.'],
+  ['ATP', 'No ATP, no letting go. That is why the body stiffens after death (rigor mortis).'],
+  ['Isotonic vs. isometric', 'Iso-<b>metric</b> = same <b>measure</b> (length does not change). Iso-<b>tonic</b>: the muscle shortens and the part moves.'],
+  ['Slow vs. fast twitch', 'Think chicken: dark meat (legs, always walking) is slow twitch and red; white meat (the breast, which flaps the wings in short bursts) is fast twitch.'],
+  ['Abduction vs. adduction', '<b>Ab</b>duct = take away (like abducting someone). <b>Add</b>uct = add it back to the body.'],
+  ['Supination', 'Palms up, like holding a bowl of <b>soup</b>.'],
+  ['Dorsiflexion', 'Dorsum = the top of the foot. Dorsiflexion pulls the top of the foot and the toes up toward the shin, like a dorsal fin on top of a shark.'],
+  ['Prime mover', 'Prime = first: the main muscle doing the job.'],
+  ['Antagonist', 'In a story, the antagonist works against the hero. The antagonist muscle does the opposite move.']
+];
