@@ -91,9 +91,9 @@
   g('Expanded octet', 'A central atom from period 3 or below with more than 8 electrons around it (PCl₅, SF₆).', 6, { a: 1 });
   g('Trigonal bipyramidal', 'Five groups around the center: three around the middle (120°) and one above and below (90°) (PCl₅).', 6, { a: 1, also: 'shape' });
   g('Octahedral', 'Six groups around the center, all at 90° (SF₆).', 6, { a: 1, also: 'shape' });
-  g('Nonpolar covalent bond', 'Electrons are shared equally. Electronegativity difference less than 0.4.', 6);
-  g('Polar covalent bond', 'Electrons are shared unequally. Difference 0.4 to 1.7. The more electronegative atom is δ−.', 6);
-  g('Electronegativity difference', 'Bigger minus smaller. It tells the bond type.', '6,7', { eq: 'difference = bigger EN − smaller EN', also: 'polarity bond type 0.4 1.7' });
+  g('Nonpolar covalent bond', 'Electrons are shared equally. Electronegativity difference less than 0.5.', 6);
+  g('Polar covalent bond', 'Electrons are shared unequally. Difference 0.5 to 1.7. The more electronegative atom is δ−.', 6);
+  g('Electronegativity difference', 'Bigger minus smaller. It tells the bond type.', '6,7', { eq: 'difference = bigger EN − smaller EN', also: 'polarity bond type 0.5 1.7' });
   g('Partial charge (δ+ and δ−)', 'The slightly negative end (δ−) of a polar bond is the atom that pulls harder; the other end is δ+.', 6, { also: 'delta' });
   g('Dipole', 'A molecule or bond with a + end and a − end. The arrow points toward the δ− end.', 6);
   g('Polar molecule', 'One side of the molecule is slightly negative and the other side slightly positive. Lone pairs on the center or different outer atoms make it polar.', 6, { a: 0 });
@@ -169,8 +169,6 @@
   g('Moles ⇄ particles', 'Moles to particles: multiply by 6.02 × 10²³. Particles to moles: divide.', 9, { eq: 'particles = mol × 6.02 × 10²³' });
   g('Molarity (M)', 'Concentration: moles of solute per liter of SOLUTION. Change mL to L first.', '9,11', { eq: 'M = mol ÷ L', also: 'molar concentration' });
   g('Volumetric flask', 'A flask with one line that marks an exact volume. Put the solute in, then add water up to the line.', 9);
-  g('Chromatography', 'Separating the parts of a mixture (like ink colors) by how far each travels up paper with a solvent. Farther = more attracted to the solvent.', 9);
-  g('Rf value', 'How far a spot moved compared with the solvent in chromatography. Always between 0 and 1.', 9, { eq: 'R_f = spot distance ÷ solvent distance', also: 'retention factor' });
   g('Percent composition', 'The percent of a compound’s mass that comes from each element.', 9, { a: 1, eq: '% = mass of element in 1 mol ÷ molar mass × 100' });
   g('Empirical formula', 'The simplest whole-number ratio of atoms (CH₂O). Percent → grams → moles → ÷ smallest → × to whole numbers.', 9, { a: 1 });
   /* ---------- Unit 7: Stoichiometry ---------- */

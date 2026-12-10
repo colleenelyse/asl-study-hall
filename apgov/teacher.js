@@ -8,7 +8,7 @@ GV.ra = {
   list: [
     { id: 'articles', icon: '🏛️', name: 'Articles of the Constitution', dates: ['2026-09-09', '2026-10-16'], kind: 'rows', boxes: ['Main focus', 'Key powers and ideas'] },
     { id: 'docs', icon: '📜', name: 'Foundational Documents', dates: ['2026-10-08', '2026-12-14'], kind: 'docs', refs: ['declaration', 'articles', 'fed10', 'brutus1', 'fed39', 'fed51', 'fed70', 'fed78', 'emancipation', 'gettysburg', 'wealth', 'birmingham'], note: 'The second take adds 4 documents: the Emancipation Proclamation, the Gettysburg Address, The Wealth of Nations, and the Letter from Birmingham Jail.' },
-    { id: 'amend', icon: '📃', name: 'Amendments', dates: ['2026-11-23', '2026-12-07'], kind: 'rows', boxes: ['What it says'], scale: [[19, 10], [17, 9], [15, 8], [13, 7], [11, 6], [0, 5]], scaleOf: 21 },
+    { id: 'amend', icon: '📃', name: 'Amendments', dates: ['2026-11-23', '2026-12-07'], refs: ['a1', 'a1est', 'a1fe', 'a2', 'a4', 'a5', 'a6', 'a8', 'a9', 'a10', 'a13', 'a14', 'a14ep', 'a14dp', 'a22', 'a25', 'a15', 'a17', 'a19', 'a24', 'a26'], kind: 'rows', boxes: ['What it says'], scale: [[19, 10], [17, 9], [15, 8], [13, 7], [11, 6], [0, 5]], scaleOf: 21 },
     { id: 'scotus1', icon: '⚖️', name: 'SCOTUS Required Cases, Part 1 (6 cases)', dates: ['2026-11-04', '2026-11-24'], kind: 'cases', cases: ['marbury', 'mcculloch', 'baker', 'shaw', 'lopez', 'citizens'] },
     { id: 'scotus2', icon: '⚖️', name: 'SCOTUS Required Cases, Part 2 (8 cases)', dates: ['2026-11-19', '2026-12-11'], kind: 'cases', cases: ['brown', 'engel', 'gideon', 'mcdonald', 'nyt', 'schenck', 'tinker', 'yoder'] }
   ],

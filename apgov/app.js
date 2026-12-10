@@ -144,7 +144,7 @@
       var done = log.length, score = Math.round(right / items.length * 100);
       if (o.key) { if (store.best[o.key] == null || score > store.best[o.key]) store.best[o.key] = score; save(); }
       var byU = {};
-      log.forEach(function (l) { var b = byU[l.it.u] || (byU[l.it.u] = [0, 0]); b[1]++; if (l.ok) b[0]++; });
+      log.forEach(function (l) { if (!UNITS[l.it.u]) return; var b = byU[l.it.u] || (byU[l.it.u] = [0, 0]); b[1]++; if (l.ok) b[0]++; });
       var misses = log.filter(function (l) { return !l.ok; });
       var units = Object.keys(byU);
       page(o.back, '<div class="card score"><div class="small">' + esc(o.title) + (timeUp ? ' · ⏱ time’s up' : '') + '</div><div class="big">' + score + '%</div><div>' + right + ' of ' + items.length + ' right' + (done < items.length ? ' (' + (items.length - done) + ' not answered)' : '') + '</div>' +
@@ -590,8 +590,8 @@
       }).join('');
     }).join('');
     page(['#ra', 'Rolling Assessments'], '<div class="card"><h2>' + a.icon + ' ' + a.name + '</h2><div class="lead">' + raWhen(a) + '</div>' + (a.note ? '<p class="small">' + a.note + '</p>' : '') +
-      '<div class="actions"><a class="btn primary" href="#ra/' + id + '/test">📝 Practice it like the test</a>' + ((a.cases || (a.refs && GV.ra.qd)) ? '<a class="btn primary" href="#ra/' + id + '/practice">🎯 Practice test (20 questions)</a>' : '') + '<a class="btn" href="#ra/' + id + '/drill">❓ Quick drill</a>' + (a.kind === 'cases' ? '<a class="btn" href="#cases">⚖️ More on each case</a>' : '') + '</div>' +
-      ((a.cases || (a.refs && GV.ra.qd)) ? '<div class="small" style="margin-top:10px">Quiz me on one ' + (a.refs ? 'document' : 'case') + ':</div><div class="chips">' + (a.cases || a.refs).map(function (r) { var b = store.best['rac-' + r]; return '<a class="chipbtn" href="#ra/' + id + '/c/' + r + '">' + esc(a.refs ? refName(r).replace('Federalist No. ', 'Fed ').replace('Letter from a Birmingham Jail', 'Birmingham Jail') : caseName(r).split(' v. ')[0].replace('New York Times Co.', 'NYT')) + (b != null ? ' · ' + b + '%' : '') + '</a>'; }).join('') + '</div>' : '') + '</div>' +
+      '<div class="actions"><a class="btn primary" href="#ra/' + id + '/test">📝 Practice it like the test</a>' + (raHasQ(a) ? '<a class="btn primary" href="#ra/' + id + '/practice">🎯 Practice test (20 questions)</a>' : '') + '<a class="btn" href="#ra/' + id + '/drill">❓ Quick drill</a>' + (a.kind === 'cases' ? '<a class="btn" href="#cases">⚖️ More on each case</a>' : '') + '</div>' +
+      (raHasQ(a) ? '<div class="small" style="margin-top:10px">Quiz me on one ' + (a.id === 'amend' ? 'amendment' : a.refs ? 'document' : 'case') + ':</div><div class="chips">' + (a.cases || a.refs).map(function (r) { var b = store.best['rac-' + r]; return '<a class="chipbtn" href="#ra/' + id + '/c/' + r + '">' + esc(a.id === 'amend' ? amName(r).replace(' Amendment', '').replace(' (the five freedoms)', ': five freedoms').replace(' clause', '') : a.refs ? refName(r).replace('Federalist No. ', 'Fed ').replace('Letter from a Birmingham Jail', 'Birmingham Jail') : caseName(r).split(' v. ')[0].replace('New York Times Co.', 'NYT')) + (b != null ? ' · ' + b + '%' : '') + '</a>'; }).join('') + '</div>' : '') + '</div>' +
       (a.kind === 'cases' ? body : '<div class="card"><h3 class="ch">📖 What to know</h3>' + (id === 'articles' ? '<p class="small">🧠 ' + GV.ra.articlesHook + '</p>' : '') + body + '</div>'));
   }
   /* quick multiple-choice drill built from the boxes */
@@ -619,17 +619,20 @@
     }
     return out;
   }
-  function refName(id) { var d = (GV.docs || []).filter(function (x) { return x.id === id; })[0]; return d ? d.name : caseName(id); }
+  var AMQ = { scotus1: 'q1', scotus2: 'q2', docs: 'qd', amend: 'qa' };
+  function raHasQ(a) { return !!(a.cases || (a.refs && GV.ra[AMQ[a.id]])); }
+  function amName(id) { var a = raById('amend'), i = a && a.refs ? a.refs.indexOf(id) : -1; return i >= 0 ? GV.ra.amend[i][0] : ''; }
+  function refName(id) { if (/^a\d/.test(id)) return amName(id); var d = (GV.docs || []).filter(function (x) { return x.id === id; })[0]; return d ? d.name : caseName(id); }
   function raAuthored(a, ref) {
     var out = [], refs = ref ? [ref] : (a.cases || a.refs || []);
-    ((GV.ra && GV.ra[{ scotus1: 'q1', scotus2: 'q2', docs: 'qd' }[a.id]]) || []).forEach(function (x) { if (refs.indexOf(x.ref) >= 0) out.push({ u: 3, lvl: x.k === 'apply' || x.k === 'compare' ? 2 : 1, q: x.q, tag: refName(x.ref), ch: x.c.map(function (c, j) { return { t: c, ok: j === 0, why: x.w[j] }; }) }); });
+    ((GV.ra && GV.ra[AMQ[a.id]]) || []).forEach(function (x) { if (refs.indexOf(x.ref) >= 0) out.push({ u: 3, lvl: x.k === 'apply' || x.k === 'compare' ? 2 : 1, q: x.q, tag: refName(x.ref), ch: x.c.map(function (c, j) { return { t: c, ok: j === 0, why: x.w[j] }; }) }); });
     (GV.caseQ || []).forEach(function (x, i) { if (refs.indexOf(x.ref) >= 0) out.push(xItem(i)); });
     return out;
   }
   function raPractice(id, ref) {
     var a = raById(id); if (!a || !(a.cases || a.refs)) return raHome();
     var title = ref ? refName(ref) : a.name.replace(/ \(\d cases\)/, '') + ': practice test';
-    function make() { var au = raAuthored(a, ref), gen = raDrillItems(a); if (ref) { var nm = a.refs ? GV.ra.docs[a.refs.indexOf(ref)].name : caseName(ref); gen = gen.filter(function (g) { return g.ch[0].t === nm || g.q.indexOf(nm) >= 0; }); } return pickN(au, ref ? 10 : 16).concat(pickN(gen, ref ? 2 : 4)); }
+    function make() { var au = raAuthored(a, ref), gen = raDrillItems(a); if (ref) { var nm = a.id === 'amend' ? amName(ref) : a.refs ? GV.ra.docs[a.refs.indexOf(ref)].name : caseName(ref); gen = gen.filter(function (g) { return g.ch[0].t === nm || g.q.indexOf(nm) >= 0; }); } return pickN(au, ref ? 10 : 16).concat(pickN(gen, ref ? 2 : 4)); }
     runQuiz({ title: title, key: ref ? 'rac-' + ref : 'rap-' + id, back: ['#ra/' + id, a.name], items: shuffle(make()), remake: function () { return shuffle(make()); } });
   }
   function raDrill(id) {

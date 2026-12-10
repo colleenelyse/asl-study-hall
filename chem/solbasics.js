@@ -301,13 +301,14 @@
       done: '<div class="final">' + x[1] + '</div>' };
   }
   var MODE_KEY = 'aslcool-chem-solbasics', mode = 'mix'; try { mode = localStorage.getItem(MODE_KEY) || 'mix'; } catch (e) {}
+  if (mode === 'chrom') mode = 'mix'; /* chromatography was dropped 2026-12-10 (off-list); chromProb stays so saved missed questions still replay */
   var exN = 0, EX = [function () { return ssProb(SS[0]); }, function () { return likeProb(SOL[0], SOLV[0]); }, function () { return likeProb(SOL[8], SOLV[0]); }, function () { return elProb(EL[0]); }, function () { return elProb(EL[7]); }, function () { return elProb(EL[9]); }];
   C.ACT_SOLBASICS = {
     id: 'solbasics', title: 'Solution Basics', icon: '🥤', unit: [9],
     blurb: 'Solute or solvent, like dissolves like, and strong, weak or nonelectrolytes.',
-    top: '<div class="chips" id="sbMode">' + [['mix', 'Mixed'], ['ss', 'Solute & solvent'], ['like', 'Like dissolves like'], ['el', 'Electrolytes'], ['dis', 'Dissolving equation'], ['chrom', 'Chromatography'], ['fast', 'Dissolve faster']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
+    top: '<div class="chips" id="sbMode">' + [['mix', 'Mixed'], ['ss', 'Solute & solvent'], ['like', 'Like dissolves like'], ['el', 'Electrolytes'], ['dis', 'Dissolving equation'], ['fast', 'Dissolve faster']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return EX[exN++ % EX.length](); },
-    make: function () { var m = mode === 'mix' ? C.pick(['ss', 'like', 'like', 'el', 'el', 'dis', 'dis', 'chrom', 'fast']) : mode; return m === 'ss' ? ssProb() : m === 'like' ? likeProb() : m === 'el' ? elProb() : m === 'dis' ? disProb() : m === 'chrom' ? chromProb() : fastProb(); },
+    make: function () { var m = mode === 'mix' ? C.pick(['ss', 'like', 'like', 'el', 'el', 'dis', 'dis', 'fast']) : mode; return m === 'ss' ? ssProb() : m === 'like' ? likeProb() : m === 'el' ? elProb() : m === 'dis' ? disProb() : m === 'chrom' ? chromProb() : fastProb(); },
     mount: function (stage) {
       var b = stage.querySelector('#sbMode'); if (!b) return;
       b.querySelectorAll('.chipbtn').forEach(function (x) { x.onclick = function () { mode = x.dataset.v; try { localStorage.setItem(MODE_KEY, mode); } catch (e) {} b.querySelectorAll('.chipbtn').forEach(function (y) { y.classList.toggle('on', y === x); }); C.ACT_SOLBASICS.rerun(); }; });
@@ -317,7 +318,6 @@
       '<li><b>Like dissolves like</b>: polar and ionic dissolve in polar (water). Nonpolar dissolves in nonpolar (oil, hexane).</li>' +
       '<li><b>Electrolytes</b> make ions in water and conduct electricity. Strong: soluble ionic compounds and strong acids. Weak: weak acids (vinegar), ammonia. Non: sugars, alcohols.</li>' +
       '<li><b>Dissolving equation</b>: CaCl₂(s) → Ca²⁺(aq) + 2 Cl⁻(aq). Polyatomic ions stay together. Molecular: C₆H₁₂O₆(s) → C₆H₁₂O₆(aq).</li>' +
-      '<li><b>Chromatography</b>: separates a mixture’s dyes. R<sub>f</sub> = spot distance ÷ solvent distance. Farther = more attracted to the solvent.</li>' +
       '<li>Dissolve <b>faster</b>: stir, heat, smaller pieces.</li></ul></details>'
   };
 })();

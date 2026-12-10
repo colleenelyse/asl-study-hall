@@ -134,17 +134,18 @@
   }
 
   var MODE_KEY = 'aslcool-chem-calor', mode = 'mix'; try { mode = localStorage.getItem(MODE_KEY) || 'mix'; } catch (e) {}
-  var exN = 0, EX = [ideaProb, metalProb, foodProb];
+  if (mode === 'food') mode = 'mix'; /* burning food was dropped 2026-12-10 (off-list); foodProb stays so saved missed questions still replay */
+  var exN = 0, EX = [ideaProb, metalProb];
   function pick(m) { return m === 'metal' ? metalProb() : m === 'food' ? foodProb() : ideaProb(); }
   function chips(id, list, on) { return '<div class="chips" id="' + id + '">' + list.map(function (m) { return '<button class="chipbtn' + (m[0] === on ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>'; }
   C.ACT_CALOR = {
     id: 'calor', title: 'Calorimetry', icon: '☕', unit: [2],
     blurb: 'Heat lost by the hot thing = heat gained by the water. Find a mystery metal, and measure the energy in a snack.',
-    top: chips('caMode', [['mix', 'Mixed'], ['idea', 'Big ideas'], ['metal', 'Hot metal in water'], ['food', 'Burning food']], mode) +
+    top: chips('caMode', [['mix', 'Mixed'], ['idea', 'Big ideas'], ['metal', 'Hot metal in water']], mode) +
       '<div class="chips" id="caUnit" style="margin-top:6px"><span class="labnote" style="align-self:center;margin:0 4px 0 0">Heat units:</span>' + [['cal', 'Calories (our class)'], ['J', 'Joules']].map(function (m) { return '<button class="chipbtn' + (m[0] === hu() ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return EX[exN++ % EX.length](); },
     makeMode: function (m) { var keep = mode; mode = m; try { return this.make(); } finally { mode = keep; } },
-    make: function () { return pick(C.noteMode(mode === 'mix' ? C.pick(['idea', 'metal', 'metal', 'food']) : mode)); },
+    make: function () { return pick(C.noteMode(mode === 'mix' ? C.pick(['idea', 'metal', 'metal']) : mode)); },
     mount: function (stage) {
       var b = stage.querySelector('#caMode'), uu = stage.querySelector('#caUnit');
       if (uu) uu.querySelectorAll('.chipbtn').forEach(function (x) { x.classList.toggle('on', x.dataset.v === hu()); x.onclick = function () { try { localStorage.setItem(UKEY, x.dataset.v); } catch (e) {} uu.querySelectorAll('.chipbtn').forEach(function (y) { y.classList.toggle('on', y === x); }); C.ACT_CALOR.rerun(); }; });
@@ -154,7 +155,6 @@
       '<li><b>Heat lost by the hot thing = heat gained by the water.</b> Heat flows hot → cold until both are the same temperature.</li>' +
       '<li>Water: q = m × c × ΔT with c = 1.00 cal/g·°C (or 4.18 J/g·°C). Use the WATER’s mass and ΔT.</li>' +
       '<li>Then the metal: c = q ÷ (m × ΔT), using the METAL’s mass and ΔT. Match c to the table to name it.</li>' +
-      '<li>1 food Calorie (capital C) = 1000 calories = 4184 J.</li>' +
       '<li>A foam cup with a lid keeps heat in. Heat that escapes makes your answer too small.</li></ul></details>'
   };
   C._ca = { metalProb: metalProb, foodProb: foodProb, ideaProb: ideaProb };
