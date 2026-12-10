@@ -199,10 +199,10 @@
     });
     return out; // in unit order, like a real exam that moves through topics
   }
-  function finalItems(n, mix) {
+  function finalItems(n, mix, drag) {
     if (!mix) return weighted(n);
     var k = Math.round(n * 0.25), base = weighted(n - k), extra = [];
-    var gens = [MI.drill.tap, MI.drill.which, MI.drill.crunch, MI.drill.shift].concat(MI.drill.predict ? [MI.drill.predict] : []);
+    var gens = [MI.drill.tap, MI.drill.which, MI.drill.crunch, MI.drill.shift].concat(MI.drill.predict ? [MI.drill.predict] : []).concat(drag && MI.drill.workout ? [MI.drill.workout] : []);   // drag questions: practice final only, never the mock (the real MCQ has none)
     for (var i = 0; i < k; i++) { var it = gens[i % gens.length].make(0, 1)[0]; if (it) extra.push(it); }
     return base.concat(extra).sort(function (a, b) { return a.u - b.u; });
   }
@@ -396,7 +396,7 @@
     });
     document.getElementById('start').onclick = function () {
       var timed = document.getElementById('tmr').checked, mix = document.getElementById('mix').checked;
-      runQuiz({ title: 'Practice final (' + st.len + ')', key: 'final', back: ['#final', 'Practice final'], test: st.how === 'test', minutes: timed ? Math.round(st.len * 70 / 60) : 0, items: finalItems(st.len, mix), remake: function () { return finalItems(st.len, mix); } });
+      runQuiz({ title: 'Practice final (' + st.len + ')', key: 'final', back: ['#final', 'Practice final'], test: st.how === 'test', minutes: timed ? Math.round(st.len * 70 / 60) : 0, items: finalItems(st.len, mix, true), remake: function () { return finalItems(st.len, mix, true); } });
     };
   }
 
@@ -415,7 +415,7 @@
     var used = {}; out.forEach(function (x) { used[x.key] = 1; });
     var pool = shuffle(unitItems(weak[0]).concat(unitItems(weak[1] || weak[0]))).filter(function (x) { return !used[x.key]; });
     out = out.concat(pool.slice(0, 7 - out.length));
-    shuffle([MI.drill.tap, MI.drill.crunch, MI.drill.chain].concat(MI.drill.predict ? [MI.drill.predict] : [])).slice(0, 3).forEach(function (d) { var it = d.make(Math.random() < 0.5 ? weak[0] : 0, 1)[0] || d.make(0, 1)[0]; if (it) out.push(it); });
+    shuffle([MI.drill.tap, MI.drill.crunch, MI.drill.chain].concat(MI.drill.predict ? [MI.drill.predict] : []).concat(MI.drill.workout ? [MI.drill.workout] : [])).slice(0, 3).forEach(function (d) { var it = d.make(Math.random() < 0.5 ? weak[0] : 0, 1)[0] || d.make(0, 1)[0]; if (it) out.push(it); });
     return shuffle(out);
   }
   function dailyPage() {

@@ -273,4 +273,18 @@
   if (MI.tryit && MI.tryit.priceDrill) { MI.drill.price = MI.tryit.priceDrill; MI.drillOrder.splice(MI.drillOrder.indexOf('move') + 1, 0, 'price'); }
   if (MI.tryit && MI.tryit.pointDrill) { MI.drill.point = MI.tryit.pointDrill; MI.drillOrder.splice(MI.drillOrder.indexOf('price') + 1, 0, 'point'); }
   if (MI.tryit && MI.tryit.ppcDrill) { MI.drill.ppc = MI.tryit.ppcDrill; MI.drillOrder.splice(MI.drillOrder.indexOf('move'), 0, 'ppc'); }
+  /* Graph workout: a mix of every drag-the-graph drill (shown when at least two of them fit) */
+  var DRAG = ['ppc', 'move', 'price', 'point'].filter(function (id) { return MI.drill[id]; });
+  function dragFor(u) { return DRAG.map(function (id) { return MI.drill[id]; }).filter(function (dd) { return dd.count(u); }); }
+  MI.drill.workout = {
+    name: 'Graph workout', icon: '🖐️', blurb: 'A mix of every drag-the-graph drill: PPC, shifts, firm prices, monopoly, labor, and externalities.',
+    make: function (u, n) {
+      var ds = dragFor(u); if (!ds.length) return [];
+      var per = ds.map(function (dd) { return dd.make(u, n); }), out = [];
+      for (var i = 0; out.length < n && i < n * ds.length; i++) { var it = per[i % ds.length][Math.floor(i / ds.length)]; if (it) out.push(it); }
+      return shuffle(out);
+    },
+    count: function (u) { var ds = dragFor(u); return ds.length >= 2 ? ds.reduce(function (a, dd) { return a + dd.count(u); }, 0) : 0; }
+  };
+  if (DRAG.length) MI.drillOrder.splice(MI.drillOrder.indexOf(DRAG[0]), 0, 'workout');
 })();
