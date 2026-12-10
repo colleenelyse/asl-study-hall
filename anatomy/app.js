@@ -593,7 +593,11 @@
     stopTalk();
     var nBank = Object.keys(store.bank).length;
     var h = '<div class="card hero"><h2>Muscles, made clear 💪</h2><p class="lead">Practice for Unit 4: naming muscles, the major muscles, muscle structure, the sarcomere and the sliding filament theory. Every wrong answer tells you why. Tap 🔊 to hear anything read aloud.</p>' +
-      '<div class="quick"><a class="qk" href="#s/name">🏷️ Start with naming muscles</a><a class="qk" href="#test">📝 Practice test</a><a class="qk" href="#guide">📘 Study guide</a><a class="qk" href="#sheet">📄 Decoder sheet</a><a class="qk" href="#x/body">🧍 Explore the body</a><a class="qk" href="#x/sarc">🎚️ Squeeze the sarcomere</a><a class="qk" href="#cards">🃏 Flashcards</a><a class="qk" href="#regions">🗺️ Body regions</a><a class="qk" href="#moves">🏃 Movements</a><a class="qk" href="#myo">📈 Myogram lab</a><a class="qk" href="#progress">📊 My progress</a></div></div>';
+      '<div class="qgroups">' +
+      '<div class="qg"><span class="ql">📖 Learn</span><div class="quick"><a class="qk" href="#guide">📘 Study guide</a><a class="qk" href="#regions">🗺️ Body regions</a><a class="qk" href="#cards">🃏 Flashcards</a><a class="qk" href="#sheet">📄 Decoder sheet</a></div></div>' +
+      '<div class="qg"><span class="ql">🔎 Explore</span><div class="quick"><a class="qk" href="#x/body">🧍 The body</a><a class="qk" href="#moves">🏃 Movements</a><a class="qk" href="#x/sarc">🎚️ Sarcomere</a><a class="qk" href="#myo">📈 Myogram lab</a></div></div>' +
+      '<div class="qg"><span class="ql">✅ Check yourself</span><div class="quick"><a class="qk" href="#test">📝 Practice test</a><a class="qk" href="#progress">📊 My progress</a></div></div>' +
+      '</div></div>';
     h += nextCard();
     if (nBank) h += '<a class="review" href="#review"><span class="big">🔁</span><span><b>Review my mistakes</b>' + nBank + ' saved to practice again</span></a>';
     h += '<div class="sem">Unit 4 · Muscular System</div><div class="utiles">' + SECTIONS.map(function (s) {
