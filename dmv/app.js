@@ -20,6 +20,7 @@
   // (window.PERMIT_UI_ES: English text with every number as # -> Spanish with #). Drawings (svg) are never touched.
   var ES = D.lang === 'es' && window.PERMIT_UI_ES ? window.PERMIT_UI_ES : null;
   (function () {
+    var fbn = document.getElementById('findBtn'); if (fbn && D.lang === 'es') { fbn.title = 'Búscalo'; fbn.setAttribute('aria-label', 'Búscalo'); }
     var lb = document.getElementById('langBtn'); if (!lb) return;
     lb.innerHTML = D.lang === 'es' ? '🌎 <span class="lbw">English</span><span class="lbs">EN</span>' : '🌎 <span class="lbw">Español</span><span class="lbs">ES</span>'; lb.setAttribute('lang', D.lang === 'es' ? 'en' : 'es');
     lb.onclick = function () { try { localStorage.setItem(KEY + '-lang', D.lang === 'es' ? 'en' : 'es'); } catch (e) {} location.reload(); };
@@ -235,6 +236,7 @@
     ['#/next', '⚖️', 'What Happens Next?', 'Suspension, revocation, and how long', 'Laws and paperwork', 'next:perfect', 'Losing Your License + DUI'],
     ['#/car', '🔧', 'Car Check', 'The equipment the law requires', 'Laws and paperwork', 'car:perfect', 'Your Car’s Equipment'],
     ['#/pulled', '🚓', 'Pulled Over', 'What to do when police stop you', 'Laws and paperwork', 'pulled:perfect', 'Parking and Safety Laws'],
+    ['#/mistake', '🕵️', 'Spot the Mistake', 'Find where Jordan breaks the rules on a drive', 'Laws and paperwork', 'mistake:perfect', 'Every unit'],
     ['#/tonight', '🌙', 'Can I Drive Tonight?', 'Teen curfew, passengers and phones', 'Laws and paperwork', 'tonight:perfect', 'Teen Drivers'],
     ['#/buy', '🔑', 'Buying a Car', 'Title, plates, insurance and registration', 'Laws and paperwork', 'buy:perfect', 'Owning a Vehicle'],
     ['#/visit', '🪪', 'The DMV Visit', 'Papers, vision, the written test, fees', 'Laws and paperwork', 'visit:perfect', 'Getting Your License'],
@@ -639,6 +641,63 @@
   };
 
   // ---------- 🖨️ my progress report (printable; nothing is sent anywhere) ----------
+  // ---------- 🔎 Look It Up (2026-12-09): search lessons, must-know numbers and signs (this language; no internet, no AI) ----------
+  var SIDX = null;
+  var STOP_W = ' a an the of to in on at for and or is are be do i my me you your it what when where how can if with by from does should must about that this de la el los las un una y o en es se que como cuando donde para por con del al mi tu puedo debo ';
+  var SYN = { phone: 'cellphone cell celular teléfono', cellphone: 'phone', bus: 'autobús', hydrant: 'hidrante', speed: 'mph velocidad límite', limit: 'mph', drunk: 'alcohol dui bac', alcohol: 'dui bac', weed: 'cannabis', ticket: 'multa citation', crash: 'choque accident', accident: 'crash choque', train: 'railroad ferrocarril', railroad: 'train', lights: 'headlights faros', headlights: 'lights', park: 'parking estacionar', parking: 'park', passenger: 'passengers pasajeros', curfew: 'nighttime limits nocturnos límites', 'toque': 'nighttime nocturnos', seatbelt: 'belt cinturón', belt: 'seat', license: 'licencia', permit: 'permiso' };
+  function stem(w) { return w.length > 4 ? w.replace(/(ing|es|s)$/, '') : w; }
+  function words(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\*\*/g, '').split(/[^a-z0-9.%$]+/).filter(Boolean); }
+  function buildIdx() {
+    var a = [];
+    D.units.forEach(function (u) {
+      (u.screens || []).forEach(function (sc, i) { a.push({ kind: 'lesson', u: u, i: i, title: sc.title, text: (sc.body || '') + ' ' + (sc.remember || ''), page: sc.page }); });
+      (u.numbers || []).forEach(function (n) { a.push({ kind: 'number', u: u, title: n.q, text: n.a, page: n.page }); });
+    });
+    Object.keys(D.signs).forEach(function (id) { var g = D.signs[id]; a.push({ kind: 'sign', id: id, title: g.name, text: g.meaning || '', page: g.page }); });
+    a.forEach(function (x) { x.tw = words(x.title).map(stem); x.bw = words(x.text).map(stem); });
+    return a;
+  }
+  function searchQ(q) {
+    SIDX = SIDX || buildIdx();
+    var terms = words(q).filter(function (w) { return STOP_W.indexOf(' ' + w + ' ') < 0; });
+    if (!terms.length) return [];
+    var groups = terms.map(function (w) { return [stem(w)].concat(words(SYN[w] || '').map(stem)); });
+    return SIDX.map(function (x) {
+      var sc = 0, hit = 0;
+      groups.forEach(function (g) { var t = 0; g.forEach(function (w, k) { var m = k ? 0.6 : 1;
+        if (x.tw.indexOf(w) >= 0) t = Math.max(t, 4 * m); else if (x.bw.indexOf(w) >= 0) t = Math.max(t, (1 + Math.min(2, x.bw.filter(function (v) { return v === w; }).length * 0.3)) * m);
+        else if (w.length > 3 && x.tw.concat(x.bw).some(function (v) { return v.indexOf(w) === 0; })) t = Math.max(t, 0.7 * m); }); if (t) hit++; sc += t; });
+      if (hit < Math.min(groups.length, 2)) return null;
+      return { x: x, s: sc * (hit / groups.length) + (x.kind === 'number' ? 0.5 : 0) };
+    }).filter(Boolean).sort(function (a, b) { return b.s - a.s; }).slice(0, 12).map(function (r) { return r.x; });
+  }
+  function snippet(text, q) {
+    var plain = String(text || '').replace(/\*\*/g, '').replace(/\n+/g, ' ').replace(/^- /g, ''), ws = words(q).filter(function (w) { return w.length > 2 && STOP_W.indexOf(' ' + w + ' ') < 0; });
+    var low = plain.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), at = -1;
+    ws.some(function (w) { at = low.indexOf(stem(w)); return at >= 0; });
+    var st = Math.max(0, at - 60), out = (st ? '…' : '') + plain.slice(st, st + 200) + (plain.length > st + 200 ? '…' : '');
+    out = esc(out); ws.forEach(function (w) { out = out.replace(new RegExp('(' + stem(w).replace(/[.%$]/g, '\\$&') + '[a-záéíóúñ]*)', 'gi'), '<mark>$1</mark>'); });
+    return out;
+  }
+  function pdfLink(page) { var n = parseInt(page, 10); return n ? '<a href="rules-of-the-road-2026.pdf#page=' + (n + 3) + '" target="_blank" rel="noopener">📕 ' + (D.lang === 'es' ? 'Manual, pág. ' : 'Handbook p. ') + esc(page) + '</a>' : ''; }
+  function lookup(q) {
+    var es = D.lang === 'es';
+    main.innerHTML = '<div class="card"><h2>🔎 ' + (es ? 'Búscalo' : 'Look It Up') + '</h2><form id="sf" class="row" role="search"><input id="sq" type="search" class="grow" style="padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-size:18px" placeholder="' + (es ? 'Ej.: autobús escolar, hidrante, toque de queda' : 'e.g. school bus, hydrant, curfew') + '" aria-label="' + (es ? 'Buscar' : 'Search') + '" data-noes><button class="btn main" type="submit">🔎 ' + (es ? 'Buscar' : 'Search') + '</button></form><div id="sr" aria-live="polite"></div></div>';
+    var inp = main.querySelector('#sq'), box = main.querySelector('#sr');
+    function show(v) {
+      if (!v.trim()) { box.innerHTML = '<p class="small mute">' + (es ? 'Escribe una palabra o una pregunta. Busca en todas las lecciones, los números y las señales.' : 'Type a word or a question. It searches every lesson, number and sign.') + '</p>'; return; }
+      var r = searchQ(v);
+      box.innerHTML = r.length ? '<p class="small mute">' + r.length + (es ? ' resultados' : ' results') + '</p>' + r.map(function (x) {
+        var head = x.kind === 'sign' ? '<span class="srsign">' + signHtml(x.id) + '</span>' : '', where = x.kind === 'sign' ? (es ? '🛑 Señal' : '🛑 Sign') : esc((x.u.icon || '📘') + ' ' + x.u.title) + (x.kind === 'number' ? (es ? ' · 🔢 Número' : ' · 🔢 Number') : '');
+        var go = x.kind === 'lesson' ? '<a href="#/u/' + x.u.id + '/' + x.i + '">📖 ' + (es ? 'Abrir la lección' : 'Open the lesson') + '</a>' : x.kind === 'number' ? '<a href="#/u/' + x.u.id + '">📖 ' + (es ? 'Lección' : 'Lesson') + '</a>' : '<a href="#/signs">🛑 ' + (es ? 'Todas las señales' : 'All signs') + '</a>';
+        return '<div class="sres">' + head + '<div class="grow"><div class="small mute">' + where + '</div><b>' + snippet(x.title, v) + '</b>' + (x.kind === 'number' ? ' <span class="na">→ ' + esc(x.text) + '</span>' : '<div class="small">' + snippet(x.text, v) + '</div>') + '<div class="row small" style="gap:14px;margin-top:4px">' + go + pdfLink(x.page) + '</div></div></div>';
+      }).join('') : '<p>' + (es ? 'No encontré nada. Prueba con otra palabra (por ejemplo “estacionar” o “alcohol”).' : 'Nothing found. Try a different word (like “parking” or “alcohol”).') + '</p>';
+    }
+    main.querySelector('#sf').onsubmit = function (e) { e.preventDefault(); history.replaceState(null, '', '#/search?' + encodeURIComponent(inp.value)); show(inp.value); };
+    var t; inp.oninput = function () { clearTimeout(t); t = setTimeout(function () { show(inp.value); }, 200); };
+    inp.value = q || ''; show(inp.value); inp.focus();
+  }
+
   // ---------- 🖨️ cheat sheets (2026-12-09): one page per unit + "the night before" (everything) ----------
   function sheetUnit(u, compact) {
     var es = D.lang === 'es', rem = (u.screens || []).filter(function (x) { return x.remember; }), nums = u.numbers || [];
@@ -1195,7 +1254,7 @@
     if ((m = /^#\/quiz\/([\w-]+)/.exec(h))) return quiz(m[1]);
     if ((m = /^#\/fix\/([\w-]+)/.exec(h))) return U[m[1]] ? fixUnit(m[1]) : home();
     if ((m = /^#\/sheet(?:\/([\w-]+))?$/.exec(h))) return sheets(m[1]);
-    var pages = { '#/test': test, '#/review': review, '#/daily': daily, '#/numbers': numbers, '#/shapes': shapes, '#/who': who, '#/limit': limitGame, '#/road': roadGame, '#/range': function () { if (window.RANGE) window.RANGE.play(main); else home(); }, '#/mirror': function () { if (window.MIRROR) window.MIRROR.play(main); else home(); }, '#/wheel': function () { if (window.WHEEL) window.WHEEL.play(main); else home(); }, '#/signs': signLib, '#/teen': teen, '#/log': logPage, '#/bring': bring, '#/ready': ready, '#/badges': badgesPage, '#/games': gamesPage, '#/install': function () { installPage(); }, '#/pulled': function () { window.DRILLS3 ? window.DRILLS3.pulled(main) : home(); }, '#/match': signMatch, '#/spot': signSpot, '#/progress': progressPage, '#/tonight': function () { window.DRILLS3 ? window.DRILLS3.tonight(main) : home(); }, '#/final': finalGame, '#/visit': function () { window.DRILLS3 ? window.DRILLS3.visit(main) : home(); }, '#/buy': function () { window.DRILLS3 ? window.DRILLS3.buy(main) : home(); }, '#/hazard': function () { window.DRILLS ? window.DRILLS.hunt(main) : home(); }, '#/follow': function () { window.DRILLS ? window.DRILLS.follow(main) : home(); }, '#/hand': function () { window.DRILLS ? window.DRILLS.hand(main) : home(); }, '#/park': function () { window.DRILLS2 ? window.DRILLS2.park(main) : home(); }, '#/round': function () { window.DRILLS2 ? window.DRILLS2.round(main) : home(); }, '#/crash': function () { window.DRILLS2 ? window.DRILLS2.crash(main) : home(); }, '#/night': function () { window.DRILLS2 ? window.DRILLS2.night(main) : home(); }, '#/bus': function () { window.DRILLS3 ? window.DRILLS3.bus(main) : home(); }, '#/truck': function () { window.DRILLS3 ? window.DRILLS3.truck(main) : home(); }, '#/next': function () { window.DRILLS3 ? window.DRILLS3.next(main) : home(); }, '#/car': function () { window.DRILLS3 ? window.DRILLS3.car(main) : home(); } };
+    var pages = { '#/test': test, '#/review': review, '#/daily': daily, '#/numbers': numbers, '#/shapes': shapes, '#/who': who, '#/limit': limitGame, '#/road': roadGame, '#/range': function () { if (window.RANGE) window.RANGE.play(main); else home(); }, '#/mirror': function () { if (window.MIRROR) window.MIRROR.play(main); else home(); }, '#/wheel': function () { if (window.WHEEL) window.WHEEL.play(main); else home(); }, '#/signs': signLib, '#/teen': teen, '#/log': logPage, '#/bring': bring, '#/ready': ready, '#/badges': badgesPage, '#/games': gamesPage, '#/search': function () { lookup(decodeURIComponent((location.hash.split('?')[1] || '').replace(/\+/g, ' '))); }, '#/install': function () { installPage(); }, '#/mistake': function () { window.DRILLS3 ? window.DRILLS3.mistake(main) : home(); }, '#/pulled': function () { window.DRILLS3 ? window.DRILLS3.pulled(main) : home(); }, '#/match': signMatch, '#/spot': signSpot, '#/progress': progressPage, '#/tonight': function () { window.DRILLS3 ? window.DRILLS3.tonight(main) : home(); }, '#/final': finalGame, '#/visit': function () { window.DRILLS3 ? window.DRILLS3.visit(main) : home(); }, '#/buy': function () { window.DRILLS3 ? window.DRILLS3.buy(main) : home(); }, '#/hazard': function () { window.DRILLS ? window.DRILLS.hunt(main) : home(); }, '#/follow': function () { window.DRILLS ? window.DRILLS.follow(main) : home(); }, '#/hand': function () { window.DRILLS ? window.DRILLS.hand(main) : home(); }, '#/park': function () { window.DRILLS2 ? window.DRILLS2.park(main) : home(); }, '#/round': function () { window.DRILLS2 ? window.DRILLS2.round(main) : home(); }, '#/crash': function () { window.DRILLS2 ? window.DRILLS2.crash(main) : home(); }, '#/night': function () { window.DRILLS2 ? window.DRILLS2.night(main) : home(); }, '#/bus': function () { window.DRILLS3 ? window.DRILLS3.bus(main) : home(); }, '#/truck': function () { window.DRILLS3 ? window.DRILLS3.truck(main) : home(); }, '#/next': function () { window.DRILLS3 ? window.DRILLS3.next(main) : home(); }, '#/car': function () { window.DRILLS3 ? window.DRILLS3.car(main) : home(); } };
     (pages[h] || home)(); window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', route);
