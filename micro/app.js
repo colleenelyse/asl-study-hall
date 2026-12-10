@@ -188,8 +188,8 @@
   function finalItems(n, mix) {
     if (!mix) return weighted(n);
     var k = Math.round(n * 0.25), base = weighted(n - k), extra = [];
-    var gens = [MI.drill.tap, MI.drill.which, MI.drill.crunch];
-    for (var i = 0; i < k; i++) { var it = gens[i % 3].make(0, 1)[0]; if (it) extra.push(it); }
+    var gens = [MI.drill.tap, MI.drill.which, MI.drill.crunch, MI.drill.shift];
+    for (var i = 0; i < k; i++) { var it = gens[i % gens.length].make(0, 1)[0]; if (it) extra.push(it); }
     return base.concat(extra).sort(function (a, b) { return a.u - b.u; });
   }
 

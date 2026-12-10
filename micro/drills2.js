@@ -113,5 +113,99 @@
     },
     count: function (u) { return 1; }
   };
-  MI.drillOrder = ['tap', 'which', 'crunch', 'chain', 'match'];
+
+  /* ===================== Shift it (2026-12-09): which curve, which way, then P and Q ===================== */
+  // [unit, event, market, demand shift (+1 right, -1 left, 0 none), supply shift, price, quantity, why]
+  // price/quantity: 'up', 'down', '?' (can't tell); both shifts 0 = movement along a curve (the good's own price changed)
+  var SH = [
+    [2, 'Incomes rise, and restaurant meals are a normal good.', 'restaurant meals', 1, 0, 'up', 'up', 'Higher income raises demand for a normal good: demand shifts right, so price and quantity both rise.'],
+    [2, 'Incomes rise, and store-brand instant noodles are an inferior good.', 'instant noodles', -1, 0, 'down', 'down', 'For an inferior good, higher income LOWERS demand: demand shifts left, so price and quantity both fall.'],
+    [2, 'The price of coffee jumps, and tea is a substitute for coffee.', 'tea', 1, 0, 'up', 'up', 'People switch from coffee to tea: demand for tea shifts right. Price and quantity of tea rise.'],
+    [2, 'The price of hot dog buns rises, and buns are a complement to hot dogs.', 'hot dogs', -1, 0, 'down', 'down', 'Complements are used together. Pricier buns mean fewer hot dog cookouts: demand for hot dogs shifts left.'],
+    [2, 'A viral video makes a sneaker style the thing everyone wants.', 'that sneaker', 1, 0, 'up', 'up', 'A change in tastes toward the good shifts demand right.'],
+    [2, 'Buyers expect game consoles to cost much more next month.', 'game consoles (this month)', 1, 0, 'up', 'up', 'Expecting a higher price later makes people buy NOW: today’s demand shifts right.'],
+    [2, 'A new apartment building fills up with families right next to a pizza place.', 'pizza in that neighborhood', 1, 0, 'up', 'up', 'More buyers shift demand right.'],
+    [2, 'The price of flour rises.', 'bread', 0, -1, 'up', 'down', 'Flour is an input. Higher input costs shift supply left: price rises and quantity falls.'],
+    [2, 'New machines make phone screens much cheaper to produce.', 'phone screens', 0, 1, 'down', 'up', 'Better technology lowers costs and shifts supply right: price falls and quantity rises.'],
+    [2, 'Five new food trucks start selling tacos downtown.', 'tacos downtown', 0, 1, 'down', 'up', 'More sellers shift supply right.'],
+    [2, 'The government puts a per-unit tax on sellers of sports drinks.', 'sports drinks', 0, -1, 'up', 'down', 'A per-unit tax on sellers works like a higher cost: supply shifts left (up by the tax).'],
+    [2, 'The government gives solar panel makers a per-unit subsidy.', 'solar panels', 0, 1, 'down', 'up', 'A subsidy to producers lowers their cost per unit: supply shifts right.'],
+    [2, 'An early frost destroys much of the orange crop.', 'oranges', 0, -1, 'up', 'down', 'Bad weather cuts how much farmers can supply: supply shifts left.'],
+    [2, 'The price of soybeans rises, and farmers can grow either corn or soybeans on the same land.', 'corn', 0, -1, 'up', 'down', 'Farmers switch land to the now pricier soybeans, so the supply of corn shifts left.'],
+    [2, 'Gas stations expect gasoline prices to jump next week.', 'gasoline (this week)', 0, -1, 'up', 'down', 'Sellers who expect a higher price later hold some back now: today’s supply shifts left.'],
+    [2, 'The price of movie tickets rises.', 'movie tickets', 0, 0, null, null, 'Trap! A change in the good’s OWN price does not shift either curve. It is a movement ALONG the demand curve: a change in quantity demanded, not in demand.'],
+    [2, 'Pizza places raise their prices, and people buy fewer pizzas.', 'pizza', 0, 0, null, null, 'Trap! Buying less because the price went up is a movement along the demand curve (a change in quantity demanded). Neither curve shifts.'],
+    [2, 'Incomes rise (a normal good), AND new technology lowers the cost of making laptops.', 'laptops', 1, 1, '?', 'up', 'Demand right and supply right: both push quantity UP. But demand pushes price up and supply pushes it down, so the price change can’t be told without knowing which shift is bigger.'],
+    [2, 'The cost of cocoa rises, AND chocolate becomes more popular.', 'chocolate bars', 1, -1, 'up', '?', 'Supply left and demand right: both push price UP. Quantity is pulled both ways, so the quantity change can’t be told.'],
+    [2, 'Streaming gets cheaper (a substitute), AND new theaters open.', 'movie theater tickets', -1, 1, 'down', '?', 'Demand left and supply right: both push price DOWN. Quantity is pulled both ways, so it can’t be told.'],
+    [2, 'Sugary drinks fall out of style, AND a per-unit tax is put on sellers of sugary drinks.', 'sugary drinks', -1, -1, '?', 'down', 'Demand left and supply left: both push quantity DOWN. Price is pulled both ways, so it can’t be told.'],
+    [5, 'The price of the cupcakes a bakery sells rises.', 'bakery workers (labor)', 1, 0, 'up', 'up', 'Labor demand is MRP = MP × P. A higher product price raises MRP, so the demand for workers shifts right: the wage and the number of workers rise.'],
+    [5, 'New equipment makes each warehouse worker able to pack more boxes.', 'warehouse workers (labor)', 1, 0, 'up', 'up', 'Higher productivity (MP) raises MRP: labor demand shifts right.'],
+    [5, 'A training program graduates many new certified welders.', 'welders (labor)', 0, 1, 'down', 'up', 'More qualified workers shift labor supply right: the wage falls and employment rises.'],
+    [5, 'Other jobs that need the same skills start paying a lot more.', 'lifeguards (labor)', 0, -1, 'up', 'down', 'Workers leave for the better-paying jobs: labor supply shifts left, so the wage rises and employment falls.'],
+    [5, 'The demand for the furniture a factory makes falls.', 'furniture workers (labor)', -1, 0, 'down', 'down', 'Labor demand is derived from the demand for the product. Lower product demand lowers the product price and MRP: labor demand shifts left.'],
+    [5, 'The wage that grocery stores pay cashiers rises.', 'cashiers (labor)', 0, 0, null, null, 'Trap! A change in the wage itself is a movement along the labor demand and supply curves, not a shift.']
+  ];
+  function shGraph(it) {
+    var lab = it.u === 5, p = MI.Plot({ w: 420, h: 330 }), C = MI.C;
+    p.axes(lab ? 'Wage' : 'Price', lab ? 'Workers' : 'Quantity');
+    function dl(a, col, l, dash) { var x0 = Math.max(0, a - 10), x1 = Math.min(10, a); p.line(x0, a - x0, x1, a - x1, col, l, { dash: dash, labAt: 1 }); }
+    function sl(b, col, l, dash) { var x0 = Math.max(0, -b / 0.8), x1 = Math.min(10, (10 - b) / 0.8); p.line(x0, b + 0.8 * x0, x1, b + 0.8 * x1, col, l, { dash: dash }); }
+    var a1 = 10, b1 = 1, a2 = 10 + 2 * it.d, b2 = 1 - 1.6 * it.s;
+    dl(a1, C.d, it.d ? 'D1' : 'D'); sl(b1, C.s, it.s ? 'S1' : 'S');
+    if (it.d) dl(a2, C.d, 'D2', true);
+    if (it.s) sl(b2, C.s, 'S2', true);
+    var q1 = (a1 - b1) / 1.8, q2 = (a2 - b2) / 1.8;
+    p.dot(q1, a1 - q1, it.d || it.s ? 'E1' : 'E');
+    if (it.d || it.s) { p.dot(q2, a2 - q2, 'E2'); p.arrow(q1, a1 - q1, q1 + (q2 - q1) * 0.82, (a1 - q1) + ((a2 - q2) - (a1 - q1)) * 0.82, '#ffe14d'); }
+    return MI.svg(p.html(), p.W, p.H, 'The market for ' + it.mk);
+  }
+  function shRender(el, it, done, opts) {
+    var st = { cv: null, dd: null, sd: null, P: null, Q: null }, test = opts && opts.test;
+    function grp(id, label, opts2) { return '<div class="shq" id="' + id + '"><div class="small"><b>' + label + '</b></div><div class="modebar">' + opts2.map(function (o) { return '<button class="mode" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div></div>'; }
+    el.innerHTML = '<div class="qtxt">' + esc(it.ev) + ' ' + MI.ui.sayBtn(it.ev) + '</div><p class="lead">In the market for <b>' + esc(it.mk) + '</b>:</p>' +
+      grp('cv', '1. Which curve shifts?', [['D', 'Demand'], ['S', 'Supply'], ['B', 'Both'], ['N', 'Neither (a movement along a curve)']]) +
+      '<div id="dirs"></div><div id="pq"></div><div class="actions"><button class="btn primary" id="chk" disabled>Check</button></div><div class="fb"></div>';
+    function bind(id, key, after) {
+      el.querySelectorAll('#' + id + ' .mode').forEach(function (b) {
+        b.onclick = function () { el.querySelectorAll('#' + id + ' .mode').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); st[key] = b.dataset.v; if (after) after(); ready(); };
+      });
+    }
+    function dirsUI() {
+      var h = '';
+      if (st.cv === 'D' || st.cv === 'B') h += grp('dd', '2. Demand shifts…', [['1', 'Right (increase)'], ['-1', 'Left (decrease)']]);
+      if (st.cv === 'S' || st.cv === 'B') h += grp('sd', (st.cv === 'B' ? '' : '2. ') + 'Supply shifts…', [['1', 'Right (increase)'], ['-1', 'Left (decrease)']]);
+      el.querySelector('#dirs').innerHTML = h; st.dd = st.sd = null;
+      el.querySelector('#pq').innerHTML = st.cv === 'N' ? '' : grp('pp', '3. The equilibrium ' + (it.u === 5 ? 'wage' : 'price') + '…', [['up', 'Rises'], ['down', 'Falls'], ['?', 'Can’t tell']]) + grp('qq', 'The equilibrium quantity…', [['up', 'Rises'], ['down', 'Falls'], ['?', 'Can’t tell']]);
+      st.P = st.Q = null;
+      bind('dd', 'dd'); bind('sd', 'sd'); bind('pp', 'P'); bind('qq', 'Q');
+    }
+    function ready() {
+      var ok = st.cv && (st.cv === 'N' || ((st.cv !== 'D' && st.cv !== 'B' || st.dd) && (st.cv !== 'S' && st.cv !== 'B' || st.sd) && st.P && st.Q));
+      el.querySelector('#chk').disabled = !ok;
+    }
+    bind('cv', 'cv', dirsUI);
+    el.querySelector('#chk').onclick = function () {
+      var d = st.cv === 'D' || st.cv === 'B' ? +st.dd : 0, s = st.cv === 'S' || st.cv === 'B' ? +st.sd : 0;
+      var good = d === it.d && s === it.s && (st.cv === 'N' ? !it.P : st.P === it.P && st.Q === it.Q);
+      el.querySelectorAll('button').forEach(function (b) { if (!b.classList.contains('say')) b.disabled = true; });
+      var word = function (v) { return v === 'up' ? 'rises' : v === 'down' ? 'falls' : 'can’t be told'; };
+      var ans = !it.d && !it.s ? 'Neither curve shifts (a movement along the curve).' : [it.d ? 'Demand shifts ' + (it.d > 0 ? 'right' : 'left') : '', it.s ? 'Supply shifts ' + (it.s > 0 ? 'right' : 'left') : ''].filter(Boolean).join('; ') + '. ' + (it.u === 5 ? 'Wage ' : 'Price ') + word(it.P) + '; quantity ' + word(it.Q) + '.';
+      var pick = { t: st.cv === 'N' ? 'Neither curve shifts' : [d ? 'Demand ' + (d > 0 ? 'right' : 'left') : '', s ? 'Supply ' + (s > 0 ? 'right' : 'left') : ''].filter(Boolean).join(', ') + '; ' + (it.u === 5 ? 'wage ' : 'price ') + word(st.P) + ', quantity ' + word(st.Q), why: good ? it.why : 'The right answer: ' + ans + ' ' + it.why };
+      if (!test) el.querySelector('.fb').innerHTML = '<div class="msg ' + (good ? 'good' : 'bad') + '">' + (good ? '✅ <b>Right!</b> ' : '❌ <b>Not quite.</b> You said: ' + esc(pick.t) + '.<div class="rightans">✅ <b>' + esc(ans) + '</b></div>') + ' ' + esc(it.why) + ' ' + MI.ui.sayBtn(ans + ' ' + it.why) + '</div><div class="gwrap">' + shGraph(it) + '</div>';
+      done(good, pick);
+    };
+  }
+  MI.drill.shift = {
+    name: 'Shift it', icon: '↔️', blurb: 'Which curve shifts, which way, and what happens to price and quantity (including double shifts).',
+    make: function (u, n) {
+      return shuffle(SH.filter(function (x) { return !u || x[0] === u; })).slice(0, n).map(function (x) {
+        var w = function (v) { return v === 'up' ? 'rises' : v === 'down' ? 'falls' : 'can’t be told'; };
+        var ans = !x[3] && !x[4] ? 'Neither curve shifts (a movement along the curve)' : [x[3] ? 'Demand shifts ' + (x[3] > 0 ? 'right' : 'left') : '', x[4] ? 'Supply shifts ' + (x[4] > 0 ? 'right' : 'left') : ''].filter(Boolean).join('; ') + '. ' + (x[0] === 5 ? 'Wage ' : 'Price ') + w(x[5]) + '; quantity ' + w(x[6]);
+        return { u: x[0], render: shRender, ev: x[1], mk: x[2], d: x[3], s: x[4], P: x[5], Q: x[6], why: x[7], q: esc(x[1]) + ' (market for ' + esc(x[2]) + ')', ch: [{ t: ans, ok: true, why: x[7] }] };
+      });
+    },
+    count: function (u) { return SH.filter(function (x) { return !u || x[0] === u; }).length; }
+  };
+  MI.drillOrder = ['tap', 'which', 'crunch', 'shift', 'chain', 'match'];
 })();

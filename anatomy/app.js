@@ -354,7 +354,7 @@
   function bankDel(id) { if (store.bank[id]) { delete store.bank[id]; save(); } }
 
   function renderItem() {
-    stopTalk();
+    stopTalk(); zoomNow = 'all';
     var it = makeItem(R.list[R.i]); R.item = it; R.tries = 0; R.done = false; R.wrongTaps = {};
     var pct = Math.round(R.i / R.list.length * 100);
     var h = '<div class="card"><div class="qtop"><span>' + esc(R.title) + '</span><span>' + (R.i + 1) + ' of ' + R.list.length + '</span></div><div class="bar"><i style="width:' + pct + '%"></i></div>';
@@ -363,7 +363,7 @@
       h += '<div class="qq">' + it.q + ' ' + sayBtn(it.q + '. ' + R.order.map(function (c, k) { return 'ABCD'[k] + '. ' + c.t; }).join('. ')) + '</div>';
       if (it.sub) h += '<div class="small">' + esc(it.sub) + '</div>';
       var chs = '<div class="choices">' + R.order.map(function (c, k) { return '<button class="choice" data-k="' + k + '"><b>' + 'ABCD'[k] + '</b><span>' + esc(c.t) + '</span></button>'; }).join('') + '</div>';
-      if (it.picBefore) h += '<div class="qsplit"><div class="diawrap bodyw" id="qpic">' + diagram(it.pic) + '</div><div>' + chs.replace('class="choices"', 'class="choices one"') + '<div id="fb"></div><div class="actions" id="nx"></div></div></div>';
+      if (it.picBefore) h += '<div class="qsplit"><div><div class="diawrap bodyw" id="qpic">' + diagram(it.pic) + '</div></div><div>' + chs.replace('class="choices"', 'class="choices one"') + '<div id="fb"></div><div class="actions" id="nx"></div></div></div>';
       else if (it.picTop) h += '<div class="diawrap toppic' + (it.picTop.indexOf('move') === 0 ? ' movew' : '') + '">' + diagram(it.picTop) + '</div>' + chs;
       else h += chs;
     } else if (it.type === 'bins') {
@@ -372,7 +372,7 @@
     } else if (it.type === 'type') {
       var isBody = it.pic.indexOf('body') === 0;
       var box = '<div class="tapask">' + it.ask + ' ' + sayBtn(it.ask) + '</div><form id="tform" class="typeform" autocomplete="off"><input id="tin" class="typein" type="text" spellcheck="false" autocapitalize="off" aria-label="Your answer" placeholder="Type it here"><button class="btn primary" type="submit">Check</button></form><button class="btn ghost small" id="idk" type="button">' + (R.strict ? 'Skip' : 'Show me') + '</button>';
-      if (isBody) h += '<div class="qsplit"><div class="diawrap bodyw" id="qpic">' + diagram(it.pic, { labels: false }) + '</div><div>' + box + '<div id="fb"></div><div class="actions" id="nx"></div></div></div>';
+      if (isBody) h += '<div class="qsplit"><div><div class="diawrap bodyw" id="qpic">' + diagram(it.pic, { labels: false }) + '</div></div><div>' + box + '<div id="fb"></div><div class="actions" id="nx"></div></div></div>';
       else h += '<div class="diawrap" id="qpic">' + diagram(it.pic, { labels: false }) + '</div>' + box;
     } else if (it.type === 'tap') {
       h += '<div class="tapask">' + it.ask + ' ' + sayBtn(it.ask) + '</div>';
@@ -501,7 +501,7 @@
     if (R.tries === 1) {
       feedback(false, '❌ That is the <b>' + esc(w[0]) + '</b>: ' + esc(w[1]) + '.<div class="rightans">Try again: find the ' + esc(it.label) + '.' + (it.hint ? ' Hint: ' + esc(it.hint) : '') + '</div>');
     } else {
-      hlParts(d, it.target, 'right');
+      zoomNow = 'all'; applyZoom(); hlParts(d, it.target, 'right');
       feedback(false, '❌ That is the <b>' + esc(w[0]) + '</b>.<div class="rightans">✅ The <b>' + esc(it.label) + '</b> is glowing green. ' + it.whyRight + '</div>');
       finishItem(false);
     }
@@ -1059,10 +1059,11 @@
       var box = document.getElementById('sharebox');
       box.innerHTML = '<div class="sharebox"><p class="small" id="shmsg">Copy this and paste it into a Canvas message or an email to your teacher. It has no name in it.</p><textarea id="shtxt" readonly rows="12"></textarea><div class="actions"><button class="btn primary" id="shcopy">Copy</button></div></div>';
       var ta = document.getElementById('shtxt'); ta.value = txt;
+      function handCopy() { ta.select(); document.getElementById('shmsg').textContent = 'Select all the text in the box below and copy it (Ctrl+C), then paste it into a Canvas message or an email to your teacher.'; }
       function copied() { document.getElementById('shmsg').innerHTML = '✅ Copied! Now paste it into a Canvas message or an email to your teacher.'; }
       document.getElementById('shcopy').onclick = function () {
-        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(copied, function () { ta.select(); try { document.execCommand('copy'); copied(); } catch (e) {} });
-        else { ta.select(); try { document.execCommand('copy'); copied(); } catch (e) {} }
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(copied, function () { ta.select(); try { if (document.execCommand('copy')) copied(); else handCopy(); } catch (e) { handCopy(); } });
+        else { ta.select(); try { if (document.execCommand('copy')) copied(); else handCopy(); } catch (e) { handCopy(); } }
       };
       document.getElementById('shcopy').click();
       box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
