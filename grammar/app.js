@@ -532,7 +532,7 @@
     box.innerHTML = '<div class="wpair"><p>1️⃣ ' + esc(A) + '</p><p>2️⃣ ' + esc(B) + '</p></div>' + sayBtn(A + ' ' + B + '. Join them with a ' + cat[0] + ' transition.', 'Read it') +
       '<div class="qq">Join them into one sentence with a <b>' + cat[0] + '</b> transition (it ' + cat[1] + ').</div>' +
       '<div class="wbank">' + bank.map(function (w) { return '<button class="chipbtn wchip" type="button">' + w + '</button>'; }).join('') + '</div>' +
-      '<textarea id="wbox" class="wbox" rows="3" spellcheck="false" autocapitalize="off" placeholder="Type the whole sentence here"></textarea>' +
+      '<textarea id="wbox" class="wbox" rows="3" spellcheck="false" autocorrect="off" autocapitalize="off" placeholder="Type the whole sentence here"></textarea>' +
       '<div class="actions"><button class="btn primary" id="wchk">Check</button></div>';
     var ta = box.querySelector('#wbox');
     box.querySelectorAll('.wchip').forEach(function (c) {
@@ -590,7 +590,7 @@
   function wnorm(x) { return String(x).replace(/\s*(--|–)\s*/g, '—').replace(/[‘’']/g, '’').replace(/[“”"]/g, '"').replace(/\s+/g, ' ').replace(/\s+([,;.!?—])/g, '$1').replace(/—\s+/g, '—').trim(); }
   function writeUI(box, top, bank, onCheck) {
     box.innerHTML = top + (bank ? '<div class="wbank">' + bank.map(function (w) { return '<button class="chipbtn wchip" type="button">' + w + '</button>'; }).join('') + '</div>' : '') +
-      '<textarea id="wbox" class="wbox" rows="3" spellcheck="false" placeholder="Type the whole sentence here"></textarea><div class="actions"><button class="btn primary" id="wchk">Check</button></div>';
+      '<textarea id="wbox" class="wbox" rows="3" spellcheck="false" autocorrect="off" placeholder="Type the whole sentence here"></textarea><div class="actions"><button class="btn primary" id="wchk">Check</button></div>';
     var ta = box.querySelector('#wbox');
     box.querySelectorAll('.wchip').forEach(function (c) {
       c.onclick = function () { var s = ta.selectionStart || ta.value.length, v = ta.value; ta.value = v.slice(0, s) + c.textContent + v.slice(ta.selectionEnd || s); ta.focus(); ta.selectionStart = ta.selectionEnd = s + c.textContent.length; };
@@ -1367,6 +1367,31 @@
     ['appo', 'How do dashes work with extra information?', 'Dashes set off extra info with <b>emphasis</b>. Use a pair in the middle, one at the end.', 'The prize—<b>a brand-new bike</b>—was mine.'],
     ['appo', 'What is the Oxford comma?', 'The comma before “and” or “or” in a list of three or more.', 'I invited my parents, Taylor<b>,</b> and Jordan.']
   ];
+  function worksheetPage(sel) {      /* printable practice worksheet + answer key (2026-12-09) */
+    var on = (sel || GR.skills.map(function (s) { return s.id; }).join(',')).split(',').filter(function (x) { return x && x !== 'none'; });
+    var n = 0, key = [], body = GR.skills.filter(function (s) { return on.indexOf(s.id) >= 0; }).map(function (s) {
+      var pool = []; s.acts.forEach(function (a) { if (a.type === 'mc' && !a.cimg) a.items.forEach(function (it) { if (!it[4]) pool.push({ a: a, it: it }); }); });
+      var qs = shuffle(pool).slice(0, 10);
+      return '<div class="wsk"><h3>Skill ' + s.num + ': ' + esc(s.name) + '</h3>' + qs.map(function (x) {
+        n++; var it = x.it, ch = shuffle([it[1]].concat(it[3].map(function (w) { return w[0]; }))), k = ch.indexOf(it[1]);
+        var qt = it[0].replace(/^Which is (correct|punctuated correctly)\?$/, 'Which sentence is punctuated correctly?');
+        if (x.a.hl) qt = qt.replace(/\[([^\]]+)\]/, '“$1”');
+        key.push('<li><b>' + 'ABCD'[k] + '</b> ' + esc(plain(it[2]).replace(/\s+/g, ' ')) + '</li>');
+        return '<div class="wsq"><b>' + n + '.</b> ' + (x.a.prompt && !/^Which/.test(qt) ? '<span class="wsp">' + esc(x.a.prompt) + '</span> ' : '') + blanked(qt) +
+          '<div class="wsc">' + ch.map(function (c, j) { return '<span><b>' + 'ABCD'[j] + '</b> ' + esc(c) + '</span>'; }).join('') + '</div></div>';
+      }).join('') + '</div>';
+    }).join('');
+    page(['#', 'All skills'], '<div class="card noprint"><h2>🖨️ Practice worksheet</h2><p class="lead">Pick the skills, then print. Every worksheet is new, and the answer key prints on its own page.</p><div class="chips">' +
+      GR.skills.map(function (s) { return '<button class="chipbtn' + (on.indexOf(s.id) >= 0 ? ' on' : '') + '" data-s="' + s.id + '">Skill ' + s.num + ': ' + esc(s.name) + '</button>'; }).join('') +
+      '</div><div class="actions"><button class="btn primary" id="wsprint">🖨️ Print</button><button class="btn" id="wsnew">🔀 New questions</button></div></div>' +
+      '<div class="rsheet wsheet"><div class="rshead">English 3 Grammar Practice · Worksheet</div><div class="wsname">Name ______________________ Date ____________</div><p class="wsdir">Choose the best answer. Circle the letter.</p>' + (n ? body : '<p>Pick at least one skill.</p>') +
+      '<div class="wskey"><div class="rshead">Answer key</div><ol>' + key.join('') + '</ol></div></div>');
+    document.querySelectorAll('#app .chipbtn[data-s]').forEach(function (b) {
+      b.onclick = function () { var id = b.getAttribute('data-s'), i = on.indexOf(id); if (i >= 0) on.splice(i, 1); else on.push(id); location.hash = '#worksheet/' + (on.join(',') || 'none'); };
+    });
+    document.getElementById('wsprint').onclick = function () { window.print(); };
+    document.getElementById('wsnew').onclick = function () { worksheetPage(on.join(',') || 'none'); };
+  }
   function sheetPage() {      /* printable one-page rule sheet built from the flashcards (2026-12-09) */
     page(['#cards', 'Rule flashcards'], '<div class="card noprint"><h2>' + ico('s-sticky', 'h2img') + 'Rule sheet</h2><p class="lead">All 24 rules on one page. Print it or save it as a PDF to study anywhere.</p><div class="actions"><button class="btn primary" id="shprint">🖨️ Print</button></div></div>' +
       '<div class="rsheet"><div class="rshead">English 3 Grammar · Skills 5–8 Rule Sheet</div><div class="rsgrid">' + GR.skills.map(function (s) {
@@ -1383,7 +1408,7 @@
     function known() { return deck.filter(function (k) { return store.cards[k]; }).length; }
     function draw() {
       var k = queue[0], c = CARDS[k], s = skill(c[0]);
-      page(['#', 'All skills'], '<div class="card"><h2>' + ico('s-sticky', 'h2img') + 'Rule flashcards</h2><p class="lead">Read the question, say the answer in your head, then tap the card to check. <b>' + known() + ' of ' + deck.length + '</b> marked “Got it.” <a href="#sheet">🖨️ Printable rule sheet</a></p>' +
+      page(['#', 'All skills'], '<div class="card"><h2>' + ico('s-sticky', 'h2img') + 'Rule flashcards</h2><p class="lead">Read the question, say the answer in your head, then tap the card to check. <b>' + known() + ' of ' + deck.length + '</b> marked “Got it.” <a href="#sheet">🖨️ Printable rule sheet</a> · <a href="#worksheet">🖨️ Practice worksheet</a></p>' +
         '<div class="chips"><a class="chipbtn' + (!only ? ' on' : '') + '" href="#cards">All skills</a>' + GR.skills.map(function (x) { return '<a class="chipbtn' + (only === x.id ? ' on' : '') + '" href="#cards/' + x.id + '">' + x.icon + ' Skill ' + x.num + '</a>'; }).join('') + '</div></div>' +
         '<div class="fcard' + (flipped ? ' flip' : '') + '" id="fc" style="--uc:' + s.color + '"><div class="fctag">' + s.icon + ' Skill ' + s.num + ': ' + esc(s.name) + (store.cards[k] ? ' · ✅ got it before' : '') + '</div>' +
         (flipped ? '<div class="fcq small">' + esc(c[1]) + '</div><div class="fca">' + c[2] + '</div><div class="fcex">Example: ' + c[3] + '</div>' : '<div class="fcq">' + esc(c[1]) + '</div><div class="small fchint">👆 Tap to flip</div>') + '</div>' +
@@ -1444,7 +1469,7 @@
       sec('🛟 Supports', '<p>The <a href="#settings">⚙️ Settings</a> button (top right) has <b>larger text</b>, <b>read-aloud speed</b>, <b>read aloud automatically</b> (questions, or questions and answers), and <b>easier-to-read letters</b>. Keyboard shortcuts: A–D to answer, Enter for next, R to read aloud.</p>') +
       sec('📈 Seeing progress', '<ul><li><a href="#progress">My progress</a> shows the best score on every activity. 90% or more counts as mastered.</li><li>The <b>🖨️ Printable progress report</b> on that page can be printed or saved as a PDF to share.</li><li>A skill with every activity mastered earns a printable certificate.</li><li>The <b>Practice test</b> (20 questions, no hints until the end) is a good check before a real test.</li></ul>') +
       sec('🔒 Privacy', '<p>There is no sign-in, and answers are never sent anywhere. Progress is saved only in this browser on this device. A different Chromebook or browser starts fresh, and clearing browsing data erases it, so print the progress report if it needs to be kept.</p>') +
-      '<div class="actions noprint"><button class="btn" id="gprint">🖨️ Print this guide</button><a class="btn" href="#sheet">🖨️ Printable rule sheet</a></div></div>');
+      '<div class="actions noprint"><button class="btn" id="gprint">🖨️ Print this guide</button><a class="btn" href="#sheet">🖨️ Printable rule sheet</a><a class="btn" href="#worksheet">🖨️ Practice worksheet</a></div></div>');
     document.getElementById('gprint').onclick = function () { window.print(); };
   }
   function settingsPage() {
@@ -1628,6 +1653,7 @@
     if (h[0] === 'progress') return progressPage();
     if (h[0] === 'settings') return settingsPage();
     if (h[0] === 'guide') return guidePage();
+    if (h[0] === 'worksheet') return worksheetPage(h[1] === undefined ? null : h[1]);
     if (h[0] === 'report') return reportPage();
     if (h[0] === 'sheet') return sheetPage();
     if (h[0] === 'cards') return cardsPage(h[1] && skill(h[1]) ? h[1] : null);
