@@ -208,6 +208,7 @@ body.onwelcome main{pointer-events:none}body.onwelcome main .panel{pointer-event
 .ttlbtn:hover,.covbtn:hover .cover{filter:brightness(1.05);text-decoration:underline}
 .bkfacts{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px;font-size:18px}.bkfacts li span{display:inline-block;width:1.6em}
 .heretog.qkind{margin:0 0 12px}.qor{text-align:center;color:var(--mute);font-size:17px;font-weight:700;margin:10px 0 6px}
+.qrbox.hold{border:3px solid #2f6f62;background:#eef7f3}
 </style>
 </head>
 <body>
@@ -785,7 +786,7 @@ function drawFind(){
   var steps = r.here && shown ? ['📍 '+T('Right now it\'s on display: ')+esc(shown)+'.', ''+T('Check it out at the library desk.')+'']
     : r.here
     ? [''+T('Go to ')+''+esc(section(b.call))+'.', spotLine(b.call), ''+T('Check it out at the library desk.')+'']
-    : [''+T('Show this screen at the library desk.')+'',''+T('Ask them to send it from ')+''+esc(go)+' Campus.',''+T('They\'ll let you know when it\'s here.')+''];
+    : [T('📲 Scan the code with your phone and sign in with your school Google account.'), T('Tap <b>Hold</b>. It will be sent here to ')+esc(S.campus)+' Campus.', T('The library lets you know when it\'s ready. No phone? Show this screen at the library desk.')];
   setBar('<button class="btn" data-act="toResults">'+T('← Back to my books')+'</button><button class="btn go" data-act="home">'+T('I\'m done')+'</button>');
   return '<h2>'+T('Great pick! Here\'s where it is')+'</h2><p class="hint">'+T('Scan the code to take it with you, or snap a picture of this screen.')+'</p>'+
     '<div class="find"><div class="spine">'+parts.map(function(p){return '<div>'+esc(p)+'</div>';}).join('')+'</div>'+
@@ -794,7 +795,8 @@ function drawFind(){
     (r.here ? '' : '<div class="alert travel">🚚 '+esc(settings().travelNote)+'</div>')+
     '<div class="alert tip" id="nextSer" hidden></div>'+
     (r.here ? '<div class="cantfind" id="cantfind"><b>'+T('Can\'t find it?')+'</b><div class="cfb"><button class="btn" data-cf="like">'+T('🔁 Show me books like this one')+'</button><button class="btn" data-cf="ask">'+T('🙋 I\'ll ask a librarian')+'</button><button class="btn" data-cf="report">'+T('📭 It wasn\'t on the shelf')+'</button></div></div>' : '')+'</div>'+
-    '<div class="qrbox"><div id="qr"></div><p>'+(b.gb?T('📱 Scan to save this book and read the first pages on your phone'):T('📱 Scan to save this book on your phone'))+'</p></div>'+
+    (r.here ? '<div class="qrbox"><div id="qr"></div><p>'+(b.gb?T('📱 Scan to save this book and read the first pages on your phone'):T('📱 Scan to save this book on your phone'))+'</p></div>'
+      : '<div class="qrbox hold"><div id="qr"></div><p><b>'+T('📲 Scan to put a hold on it')+'</b><br>'+T('It opens this book in the library catalog.')+'</p></div>')+
     (r.here && !shown && DATA.maps[go] && DATA.maps[go].spots[secKey(b.call)] ? '<div class="mapbox" id="mapbox"><p class="hint" style="margin:12px">'+T('Loading the map…')+'</p></div>' : '')+'</div>';
 }
 // 📍 A book the librarians put on a display (b.disp), at one building (b.dispAt) or both ('').
@@ -836,12 +838,13 @@ function cantFind(how){
 function cardLink(r){
   var b=r.b, go=r.here?S.campus:r.inAt[0];
   var base = /^https?:/.test(location.protocol) ? location.origin + location.pathname.replace(/[^\/]*$/, '') : 'https:' + '/' + '/asl.cool/library/';
-  var q = new URLSearchParams({id:b.id||'', t:b.t, a:b.a, c:b.call, at:go||'', away:r.here?'':'1'});
+  var q = new URLSearchParams({id:b.id||'', t:b.t, a:b.a, c:b.call, at:go||'', away:r.here?'':'1', to:S.campus||''});
   return base + 'card.html#' + q.toString();
 }
+function holdQR(b){ return /^https?:/.test(location.protocol) ? location.origin+location.pathname.replace(/[^\/]*$/,'')+'api/hold?id='+encodeURIComponent(b.id) : bfHoldLink(b); }
 function drawQR(){
   var el=document.getElementById('qr'); if(!el) return;
-  try { new QRCode(el, { text: cardLink(S.chosen), width: 170, height: 170, colorDark: '#2b2420', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M }); }
+  try { new QRCode(el, { text: S.chosen.here ? cardLink(S.chosen) : holdQR(S.chosen.b), width: 170, height: 170, colorDark: '#2b2420', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M }); }
   catch(e){ el.parentNode.style.display='none'; }
 }
 

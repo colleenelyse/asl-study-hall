@@ -72,6 +72,16 @@ var BF_QUICK = [
   {id:'verse', em:'✍️', label:'Told in poems', test:function(b){return fmtOf(b)==='verse';}},
   {id:'spanish', em:'📗', label:'Libros en español', test:function(b){return !!b.es;}, es:true}
 ];
+// 📲 Holds: the library sends a book between campuses through a Hold in Mackin VISION, placed by the student under their own
+// school Google sign-in (pickup = their building). The Book Finder never places holds or asks who you are: it only links to the book.
+// b.mk = its Mackin record (librarian page), else a title search in the catalog.
+var BF_MACKIN = 'https:' + '//' + 'lths.mackinvision.com';
+function bfHoldLink(b){
+  if(b && b.mk) return BF_MACKIN+'/library/home/resources/details/'+encodeURIComponent(b.mk);
+  var t=String((b&&b.t)||'').replace(/\s*\([^)]*\)\s*/g,' ').replace(/:.*$/,'').trim();
+  return BF_MACKIN+'/library/home/search?search=%5B%5D&facets='+encodeURIComponent(JSON.stringify([{field:'title',terms:[],uuids:[],advancedSearchTerm:t}]))+
+    '&useListInput=false&isReloadFacets=true&isFromMainSearchBox=true&isFederated=false&searchField=title&searchTerm='+encodeURIComponent(t)+'&origin=';
+}
 function hasG(b,g){ return (b.g||[]).indexOf(g)>-1; }
 function fmtOf(b){ return b.fmt || (b.gn ? 'graphic' : 'prose'); }
 // 🙌 Peer Picks: why a classmate loved it (tap-only, so nothing needs moderating). Same ids as PEER_WHY in books-worker.js.
@@ -88,7 +98,7 @@ var BF_LENGTHS = [
 // Default settings; the librarian page can change them (saved on asl.cool).
 var BF_DEFAULT_SETTINGS = {
   campuses: ['North', 'South'],
-  travelNote: 'Ask at the library desk to have it sent over. It takes a little time to arrive, so plan ahead.',
+  travelNote: 'It takes a little time to come from the other campus, so plan ahead.',
   idleSeconds: 75,
   sections: {
     FIC: 'the Fiction shelves (A to Z by the author\'s last name)',

@@ -34,6 +34,7 @@ small{color:#7a6d62}
 <header>📚 My book</header>
 <main id="m"><p>Loading…</p></main>
 <script src="shelves.js"></script>
+<script src="tags.js"></script>
 <script>
 // Opened from the Book Finder's QR code. Everything is in the link (no names, nothing saved).
 var q=new URLSearchParams(location.hash.slice(1)), m=document.getElementById('m');
@@ -42,7 +43,8 @@ function show(b){
   var t=q.get('t')||'', a=q.get('a')||'', c=q.get('c')||'', at=q.get('at')||'', away=q.get('away')==='1';
   m.innerHTML='<div class="top"><div class="cover">'+(b&&b.img?'<img src="'+esc(b.img)+'" alt="" onerror="this.remove()">':'')+'</div><div><h1>'+esc(t)+'</h1><p class="by">by '+esc(a)+'</p></div></div>'+
     '<div class="spine">'+esc(c)+'</div><p style="text-align:center;margin:0"><small>Call number</small></p>'+
-    (away?'<div class="box away">🚚 This book is at <b>'+esc(at)+' Campus</b>. Ask at the library desk to have it sent to your building.</div>'
+    (away?'<div class="box away">🚚 This book is at <b>'+esc(at)+' Campus</b>. Put a hold on it and the library will send it'+(q.get('to')?' to <b>'+esc(q.get('to'))+' Campus</b>':' to your building')+'.</div>'+
+          '<a class="sample hold" target="_blank" rel="noopener" href="'+esc(bfHoldLink(b||{t:t}))+'">📲 Put a hold on it</a><p style="text-align:center;margin:4px 0 12px"><small>Sign in with your school Google account, then tap <b>Hold</b>. Or ask at the library desk.</small></p>'
          :'<div class="box">📍 On the shelf at <b>'+esc(at)+' Campus</b>. Find the call number on the spine, then check it out at the desk.</div>')+
     (b&&b.sum?'<div class="box sum">'+esc(b.es&&b.sumEs?b.sumEs:b.sum)+'</div>':'')+
     (b&&b.cn?'<p><small>ℹ️ Content notes: '+esc(b.cn)+'</small></p>':'')+

@@ -44,7 +44,8 @@ function cleanBook(b) {
     disp: str(b.disp, 120).trim(), dispAt: str(b.dispAt, 30).trim(),      // 📍 on display right now (e.g. the New Arrivals table); dispAt = which building, '' = both
     line: str(b.line, 200), lineEs: str(b.lineEs, 220),      // one-line hook (original)
     back: str(b.back, 1400), backEs: str(b.backEs, 1600),      // 📖 back-cover summary (original, written for the Book Finder)
-    pickNote: str(b.pickNote, 220).trim(), pickBy: str(b.pickBy, 60).trim(), pickT: !!b.pickT,      // pickT: a teacher's pick (🍎) instead of the library's (⭐)      // 💬 staff pick note: one sentence + who said it (typed by library staff)
+    pickNote: str(b.pickNote, 220).trim(), pickBy: str(b.pickBy, 60).trim(), pickT: !!b.pickT, mk: /^[0-9a-f]{32}$/.test(b.mk || '') ? b.mk : '',      // 📲 the book's Mackin VISION record (hold QR goes straight to it)
+      // pickT: a teacher's pick (🍎) instead of the library's (⭐)      // 💬 staff pick note: one sentence + who said it (typed by library staff)
    
     lvl: ['easy', 'mid', 'hard'].includes(b.lvl) ? b.lvl : 'mid', teen: !!b.teen, pics: !!b.pics, buzz: !!b.buzz, screen: !!b.screen, hook: !!b.hook, chk: !!b.chk,
     added: /^\d{4}-\d{2}-\d{2}$/.test(b.added || '') ? b.added : '',      // 🆕 new arrival: the day it was marked new (new for settings.newDays days)
@@ -159,6 +160,15 @@ async function addVote(req, env) {
 const mapKey = c => 'books:map:' + str(c, 30).replace(/[^A-Za-z0-9 ]/g, '');
 
 export async function booksRoute(req, env, url, p, h) {
+  if (p === '/library/api/hold') {      // 📲 short address for the kiosk's Hold QR: forwards to the book in Mackin VISION (its record, else a title search)
+    const id = str(url.searchParams.get('id'), 80).replace(/[^a-z0-9-]/g, ''), db = await booksDb(env, req), b = (db.books || []).find(x => x.id === id);
+    const M = 'https://lths.mackinvision.com';
+    if (!b) return Response.redirect(M + '/library/', 302);
+    if (b.mk) return Response.redirect(M + '/library/home/resources/details/' + b.mk, 302);
+    const t = String(b.t).replace(/\s*\([^)]*\)\s*/g, ' ').replace(/:.*$/, '').trim();
+    return Response.redirect(M + '/library/home/search?search=%5B%5D&facets=' + encodeURIComponent(JSON.stringify([{ field: 'title', terms: [], uuids: [], advancedSearchTerm: t }])) +
+      '&useListInput=false&isReloadFacets=true&isFromMainSearchBox=true&isFederated=false&searchField=title&searchTerm=' + encodeURIComponent(t) + '&origin=', 302);
+  }
   if (p === '/library/api/catalog') {
     const db = await booksDb(env, req), votes = (await env.LOCKS.get('books:votes', 'json')) || {};
     const st = db.settings || {}, maps = {};
