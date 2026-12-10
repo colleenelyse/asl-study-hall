@@ -11,7 +11,7 @@ var GR = {};
 GR.skills = [
 /* ================= SKILL 5 ================= */
 { id: 'trans', num: 5, name: 'Transitions', full: 'Transitions and Transitional Adverbs', icon: '🔗', color: '#4ab0f5',
-  blurb: 'Words like however, therefore and for example that connect ideas.',
+  blurb: 'Words like however, therefore, and for example that connect ideas.',
   notes: [
     ['What a transition does', [
       'A <b>transition</b> is a word or phrase that connects one idea to the next, so the reader knows how the ideas are related.',
@@ -164,7 +164,7 @@ GR.skills = [
       '<b>Things are never “their” when there is only one:</b> The flower lost <b>its</b> petals.'
     ]],
     ['Unclear pronouns', [
-      'Sometimes a pronoun could mean two people: “When Maya called Jess, <b>she</b> was upset.” Who was upset? Usually the answer is the <b>most recent noun that makes sense</b>, but good writers fix it: “Jess was upset when Maya called.”',
+      'Sometimes a pronoun could mean two people: “When Maya called Jess, <b>she</b> was upset.” Who was upset? The reader can’t tell, so good writers fix it: “Jess was upset when Maya called.”',
       'In a reading passage, look back for the <b>closest noun that fits</b> in number (one or more than one) and makes sense.'
     ]]
   ],
@@ -362,7 +362,7 @@ GR.skills = [
     ]},
     { id: 'combine', img: 'ed-rearrange', type: 'mc', icon: '🔀', title: 'Combine the sentences', desc: 'Pick the best way to join two sentences', prompt: 'Which sentence combines the two the best?', items: [
       ['Combine: “He didn’t go to practice. He was sick.”', 'He didn’t go to practice because he was sick.', '“Because” shows the real <b>reason</b>: he was sick, so he skipped practice.', [['When he didn’t go to practice, he was sick.', 'This changes the meaning: it sounds like skipping practice made him sick.'], ['He didn’t go to practice, because, he was sick.', 'No commas are needed here (IC first), and never put one right after “because.”']]],
-      ['Combine: “I will text you. I arrive at school.”', 'I will text you when I arrive at school.', '“When” shows the <b>time</b> you will text.', [['I will text you although I arrive at school.', '“Although” shows contrast, but there’s nothing surprising here.'], ['When I will text you, I arrive at school.', 'This mixes up which part is the condition; it doesn’t make sense.']]],
+      ['Combine: “I will text you. I arrive at school.”', 'I will text you when I arrive at school.', '“When” shows the <b>time</b> you will text.', [['I will text you although I arrive at school.', '“Although” shows contrast, but there’s nothing surprising here.'], ['When I will text you, I arrive at school.', 'This mixes up which part is the time; it doesn’t make sense.']]],
       ['Combine: “We will go outside. It stops raining.”', 'We will go outside if it stops raining.', '“If” shows the <b>condition</b>: only when the rain stops.', [['We will go outside unless it stops raining.', '“Unless” means you’d go outside only if it KEEPS raining. That’s backwards.'], ['We will go outside, if it stops raining.', 'The IC comes first, so you don’t need a comma.']]],
       ['Combine: “You won’t pass the class. You complete the work.”', 'You won’t pass the class unless you complete the work.', '“Unless” means “if you don’t.” You won’t pass if you don’t do the work.', [['You won’t pass the class because you complete the work.', 'Doing the work isn’t a reason to fail.'], ['You won’t pass the class if you complete the work.', 'This says doing the work makes you fail. Backwards!']]],
       ['Combine: “She was nervous. She gave her presentation.”', 'Although she was nervous, she gave her presentation.', '“Although” shows <b>contrast</b>: nervous, but she did it anyway. DC first → comma.', [['She was nervous, she gave her presentation.', 'Two complete sentences with only a comma = comma splice.'], ['Because she was nervous, she gave her presentation.', 'Being nervous isn’t the reason she gave it.']]],
@@ -381,7 +381,7 @@ GR.skills = [
         return [s, NAME[t], (t === 'ok' ? '✅ ' + note : WHY[t] + (note ? ' ' + note : '') + '<br>One fix: <b>' + fix + '</b>'),
           Object.keys(NAME).filter(function (k) { return k !== t; }).map(function (k) { return [NAME[k], DEF[k] + ' ' + CLUE[t]]; }), '', { kind: t, fix: fix }];
       }
-      return { id: 'runon', img: 'e-splice', type: 'mc', icon: '🚚', title: 'Run-on, fragment, or correct?', desc: 'Spot comma splices, fused sentences and fragments', prompt: 'Is this sentence correct, or which mistake does it have?', cwide: true,
+      return { id: 'runon', img: 'e-splice', type: 'mc', icon: '🚚', title: 'Run-on, fragment, or correct?', desc: 'Spot comma splices, fused sentences, and fragments', prompt: 'Is this sentence correct, or which mistake does it have?', cwide: true,
         cimg: { 'Comma splice': 'r-splice', 'Fused sentence': 'r-fused', 'Fragment': 'r-fragment', 'Correct': 'f-period' },
         items: [
           r('Because the bus was late, we missed first period.', 'ok', '', 'A dependent clause hooked to a complete sentence with a comma: a complex sentence.'),
@@ -479,13 +479,13 @@ GR.skills = [
     { id: 'appnoun', img: 'a-nametag', type: 'tap', icon: '🎯', title: 'Find the noun it renames', desc: 'The appositive is highlighted; tap its noun', prompt: 'The appositive is highlighted. Tap the noun it renames.', items: [
       ['My {aunt}, [a nurse at the hospital], works nights.', 'The appositive renames “aunt.”'],
       ['{Mars}, [the fourth planet from the sun], looks red.', 'The appositive renames “Mars.”'],
-      ['Our {coach} [Ms. Diaz] never misses a practice.', '“Ms. Diaz” renames “coach.”'],
+      ['My {cousin} [Leo] never misses a practice.', '“Leo” renames “cousin.”'],
       ['[A champion swimmer], {Katie} trains before school every day.', 'The appositive comes first and renames “Katie.”'],
       ['We read {The Giver}, [a novel about memory], in eighth grade.', 'The appositive renames the book “The Giver.”'],
       ['{Pizza}, [my favorite food], is on the lunch menu today.', 'The appositive renames “Pizza.”'],
       ['The {principal}, [Dr. Lewis], made the announcement.', '“Dr. Lewis” renames “principal.”'],
       ['I adopted a {puppy}, [a fluffy golden retriever].', 'The appositive renames “puppy.”'],
-      ['My best {friend} [Jada] moved to Texas.', '“Jada” renames “friend.”'],
+      ['My {friend} [Jada] moved to Texas.', '“Jada” renames “friend.”'],
       ['The {Titanic}, [a huge passenger ship], sank in 1912.', 'The appositive renames “Titanic.”'],
       ['[The oldest student in our class], {Marco} turns eighteen in March.', 'The appositive comes first and renames “Marco.”']
     ]},
@@ -498,7 +498,7 @@ GR.skills = [
         ess('The poet Langston Hughes wrote about Harlem.', 'The poet Langston Hughes wrote about Harlem.', 'There are many poets; you need the name to know which one.', 'Langston Hughes'),
         ess('The movie Up made me cry.', 'The movie Up made me cry.', 'Which movie? You need the title.', 'Up'),
         ext('My car a silver Toyota needs new tires.', 'My car, a silver Toyota, needs new tires.', 'You have one car, so “a silver Toyota” is extra.'),
-        ext('Mount Everest the tallest mountain in the world is in Nepal.', 'Mount Everest, the tallest mountain in the world, is in Nepal.', 'The name already tells which mountain; the rest is extra.'),
+        ext('Mount Everest the tallest mountain in the world is on the border of Nepal and China.', 'Mount Everest, the tallest mountain in the world, is on the border of Nepal and China.', 'The name already tells which mountain; the rest is extra.'),
         ess('My friend Sam is coming over.', 'My friend Sam is coming over.', 'You have more than one friend, so “Sam” tells which one.', 'Sam'),
         ext('Ms. Lee our band director plays the trumpet.', 'Ms. Lee, our band director, plays the trumpet.', 'Her name already tells who; “our band director” is extra.'),
         ext('Pizza my favorite food is on the menu today.', 'Pizza, my favorite food, is on the menu today.', '“Pizza” already tells what; the rest is extra.'),
@@ -612,20 +612,20 @@ GR.ante = {
   GR.ante['“The class voted on their field trip.”'] = ['The class', 'group', 'its', 'their'];
   GR.ante['“My mom and I cleaned their garage.”'] = ['My mom and I', 'we', 'our', 'their'];
   GR.ante['“The phone fell off it’s charger.”'] = ['The phone', 'thing', 'its', 'it’s'];
-  var p3 = 'Marcus and his little sister, Talia, built a robot for the science fair. He wrote the code, and she painted the robot bright green. The night before the fair, it stopped working. Talia found a loose wire and showed it to Marcus. He fixed it in five minutes. At the fair, the judges asked them how the robot worked. Marcus let Talia explain, because she knew the answer better than anyone.';
+  var p3 = 'Marcus and his little sister, Talia, built a robot for the science fair. He wrote the code, and she painted the robot bright green. The night before the fair, it stopped working. Talia found a loose wire and showed it to Marcus. He fixed it in five minutes. At the fair, the judges asked them how the robot worked. Marcus let Talia explain because she knew the answer better than anyone.';
   add('pron', 'read', [
     ['In “she painted the robot bright green,” who is “she”?', 'Talia', 'The only girl named is Talia, Marcus’s little sister.', [['the judges', 'The judges aren’t in the story yet, and “she” means one person.'], ['the robot', 'A robot is a thing (“it”), not “she.”']], p3],
     ['In “it stopped working,” what is “it”?', 'the robot', 'The robot is the thing that can work or stop working.', [['the science fair', 'The fair hadn’t started yet: it was “the night before the fair.”'], ['the paint', 'Paint doesn’t “work.” The robot does.']], p3],
     ['In “showed it to Marcus,” what is “it”?', 'the loose wire', 'Talia found a loose wire and showed IT: the closest noun that makes sense.', [['the code', 'Marcus wrote the code; Talia found a wire.'], ['the fair', 'The fair hadn’t happened yet.']], p3],
     ['In “the judges asked them,” who are “them”?', 'Marcus and Talia', 'The judges asked the two kids who built the robot.', [['the judges', 'The judges are the ones asking.'], ['the winners', 'No winners have been named in the story.']], p3],
-    ['In “because she knew the answer,” who is “she”?', 'Talia', 'Marcus let Talia explain, because SHE knew it best.', [['a judge', '“She” is the person Marcus let explain: Talia.'], ['Marcus', '“He” would mean Marcus. “She” means Talia.']], p3]
+    ['In “because she knew the answer,” who is “she”?', 'Talia', 'Marcus let Talia explain because SHE knew it best.', [['a judge', '“She” is the person Marcus let explain: Talia.'], ['Marcus', '“He” would mean Marcus. “She” means Talia.']], p3]
   ]);
   var Wc = 'Which is correct?';
   add('sent', 'comma', [
     [Wc, 'If you need help, ask Mr. Lee.', 'The <b>DC comes first</b>, so put a comma after it.', [['If you need help ask Mr. Lee.', 'When the dependent clause comes first, you need a comma after it.'], ['If, you need help ask Mr. Lee.', 'The comma goes at the END of the dependent clause, not after “If.”']]],
     [Wc, 'Ask Mr. Lee if you need help.', 'The <b>IC comes first</b>, so no comma is needed.', [['Ask Mr. Lee, if you need help.', 'When the independent clause comes first, you don’t need a comma.'], ['Ask Mr. Lee if, you need help.', 'Never put a comma right after the conjunction.']]],
     [Wc, 'Although it was cold, we swam in the lake.', 'DC first → comma after “cold.”', [['Although it was cold we swam in the lake.', 'The DC comes first, so it needs a comma after it.'], ['Although it was cold we, swam in the lake.', 'The comma goes at the end of the dependent clause, right after “cold.”']]],
-    [Wc, 'We swam in the lake although it was cold.', 'IC first → no comma.', [['We swam in the lake, although it was cold.', 'Your class rule: IC first, no comma.'], ['We swam in the lake although, it was cold.', 'Never put a comma right after the conjunction.']]],
+    [Wc, 'We swam in the lake until it got dark.', 'IC first → no comma before “until.”', [['We swam in the lake, until it got dark.', 'When the independent clause comes first, “until” doesn’t need a comma in front of it.'], ['We swam in the lake until, it got dark.', 'Never put a comma right after the conjunction.']]],
     [Wc, 'I finished my homework, so I watched a movie.', 'Two complete sentences + “so” (FANBOYS): <b>comma before “so.”</b>', [['I finished my homework so I watched a movie.', 'Two complete sentences joined by “so” need a comma before “so.”'], ['I finished my homework, I watched a movie.', 'A comma alone can’t join two complete sentences (comma splice).']]],
     [Wc, 'The power went out; we lit candles.', 'Two complete sentences and no joining word → <b>semicolon</b>.', [['The power went out, we lit candles.', 'A comma alone can’t join two complete sentences (comma splice).'], ['The power went out we lit candles.', 'Nothing separates the two complete sentences (fused sentence).']]],
     [Wc, 'After the game ended, we went out for tacos.', 'DC first → comma after “ended.”', [['After the game ended we went out for tacos.', 'The DC comes first, so it needs a comma after it.'], ['After the game, ended we went out for tacos.', 'The comma goes at the end of the whole dependent clause, after “ended.”']]],
@@ -692,7 +692,7 @@ GR.ante = {
     ['A big fan of pizza^ my uncle orders it every Friday.', 'The appositive is at the start, so only ONE comma, right after it.'],
     ['The game Minecraft is popular at our school.', 'Essential (which game?), so <b>no commas</b>.'],
     ['My mom^ a nurse^ works night shifts.', 'Extra information in the middle: two commas.'],
-    ['We visited my grandparents in Denver^ a city in the mountains.', 'The appositive is at the end, so only ONE comma.']
+    ['We visited my grandparents in Denver^ a city near the Rocky Mountains.', 'The appositive is at the end, so only ONE comma.']
   ]);
   add('appo', 'dashes', [
     ['The best part of the trip^ the roller coasters^ lasted only two minutes.', 'Dashes around the interruption, like strong commas.'],
