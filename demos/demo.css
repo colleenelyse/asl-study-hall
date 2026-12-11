@@ -45,3 +45,7 @@ footer { padding-block: 40px 56px; text-align: center; color: var(--soft) } foot
 .others { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 12px 0 0 }
 .gcard ul { margin: 4px 0 0; padding-left: 1.1em; font-size: .93rem; line-height: 1.45; color: var(--ink) }
 .gcard li { margin: 3px 0 }
+.getpw { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 20px; margin: 26px 0; padding: 18px 22px; border-radius: 18px; background: #FFF6D6; border: 2px solid #F2C14E }
+.getpw div { flex: 1 1 320px; min-width: 0 }
+.getpw b { display: block; font-size: 1.15rem; margin-bottom: 4px; color: var(--ink) }
+.getpw span { color: var(--ink); line-height: 1.5 }
