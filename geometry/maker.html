@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Geometry Figure Maker · asl.cool</title>
+<link rel="icon" type="image/png" sizes="512x512" href="../img/logo-512.png">
+<link rel="stylesheet" href="../kit/kit.css?v=1">
+<link rel="stylesheet" href="maker.css?v=1">
+</head>
+<body>
+<div class="small-note card" role="note">
+  <img src="../img/logo-512.png" alt="" width="56" height="56">
+  <h1>Geometry Figure Maker</h1>
+  <p>This teacher tool needs a bigger screen. Please open it on a Chromebook, laptop, or tablet.</p>
+</div>
+<div id="wrap">
+<header class="top">
+  <img src="../img/logo-512.png" alt="" class="logo">
+  <div class="ttl"><h1>Geometry Figure Maker</h1><span class="sub">For teachers: draw test figures</span></div>
+  <div class="acts" role="toolbar" aria-label="File and picture">
+    <button class="k-btn k-secondary sm" id="bTemplates" type="button">Templates</button>
+    <button class="k-btn k-secondary sm" id="bMine" type="button">My figures</button>
+    <button class="k-btn k-secondary sm" id="bNew" type="button">New</button>
+    <span class="sep"></span>
+    <button class="k-btn k-secondary sm ic" id="bUndo" type="button" title="Undo (Ctrl+Z)" aria-label="Undo">&#8630;</button>
+    <button class="k-btn k-secondary sm ic" id="bRedo" type="button" title="Redo (Ctrl+Shift+Z)" aria-label="Redo">&#8631;</button>
+    <span class="sep"></span>
+    <button class="k-btn k-primary sm" id="bCopy" type="button">Copy picture</button>
+    <button class="k-btn k-secondary sm" id="bPng" type="button">Download PNG</button>
+    <button class="k-btn k-secondary sm" id="bSvg" type="button">Download SVG</button>
+    <button class="k-btn k-tertiary sm" id="bHelp" type="button">Help</button>
+  </div>
+</header>
+<div class="app">
+  <nav id="tools" aria-label="Drawing tools"></nav>
+  <main id="stagewrap" class="bg-check">
+    <svg id="stage" xmlns="http://www.w3.org/2000/svg" tabindex="0" role="img" aria-label="Drawing area"></svg>
+    <div id="hint" aria-live="polite"></div>
+    <div id="zoombar">
+      <button type="button" id="zOut" aria-label="Zoom out" title="Zoom out">&#8722;</button>
+      <button type="button" id="zFit" title="Fit the drawing on screen">Fit</button>
+      <button type="button" id="zIn" aria-label="Zoom in" title="Zoom in">+</button>
+    </div>
+  </main>
+  <aside id="panel" aria-label="Settings for the selected item"></aside>
+</div>
+</div>
+<div id="modal" class="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="mhead"><h2 id="mTitle"></h2><button type="button" class="k-btn k-secondary sm" id="mClose">Close</button></div><div id="mBody"></div></div></div>
+<div id="pop" class="pop" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="fileIn" accept=".json,application/json" hidden>
+<script src="maker.js?v=1"></script>
+</body>
+</html>

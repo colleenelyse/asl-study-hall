@@ -169,7 +169,7 @@
     h += '<div class="label sec">More Ways to Study</div><div class="ways">' +
       way('#/cards', 'cards', 'Flashcards', 'Vocabulary, theorems, and postulates') +
       way('#/vocab', 'book', 'Vocabulary and Theorems', 'Look up any word or theorem') +
-      (Object.keys(GEO.labs || {}).length ? way('#/labs', 'lab', 'Hands-on Labs', 'Move sliders and watch the geometry change') : '') + '</div>';
+      (Object.keys(GEO.labs || {}).length ? way('#/labs', 'lab', 'Hands-on Labs', 'Drag, slide, and explore the geometry') : '') + '</div>';
     h += '<p class="foot">Your progress is saved in this browser only. No sign-in, and nothing is sent anywhere.</p>';
     page(h);
   }
@@ -477,15 +477,19 @@
   /* ================= LABS ================= */
   function labsFor(n) { return Object.keys(GEO.labs || {}).filter(function (k) { return GEO.labs[k].u === n && ready(n); }); }
   function labsPage() {
-    var h = back('#/', 'All Units') + '<h2>' + I('lab') + ' Hands-on Labs</h2><p class="lead">Change the picture with sliders and menus. Watch what stays the same.</p><div class="ways">' +
-      Object.keys(GEO.labs).filter(function (k) { return uOpen(GEO.labs[k].u); }).map(function (k) { var L = GEO.labs[k]; return way('#/lab/' + k, 'lab', L.name + ' <small style="display:inline">· Unit ' + L.u + '</small>', L.blurb); }).join('') + '</div>';
+    var ks = Object.keys(GEO.labs).filter(function (k) { return uOpen(GEO.labs[k].u); });
+    var h = back('#/', 'All Units') + '<h2>' + I('lab') + ' Hands-on Labs</h2><p class="lead">Drag the dots, move the sliders, and flip the switches. Watch what changes and what stays the same.</p>';
+    ALLU.forEach(function (n) {
+      var mine = ks.filter(function (k) { return GEO.labs[k].u === n; }).sort(function (a, b) { return String(GEO.labs[a].lesson).localeCompare(String(GEO.labs[b].lesson), undefined, { numeric: true }); });
+      if (mine.length) h += '<h3 class="sec" style="color:' + uc(n) + '">Unit ' + n + ': ' + UNITS[n].name + '</h3><div class="ways">' + mine.map(function (k) { var L = GEO.labs[k]; return way('#/lab/' + k, 'lab', L.name + ' <small style="display:inline">· Lesson ' + L.lesson + '</small>', L.blurb); }).join('') + '</div>';
+    });
     page(h, 'Labs');
   }
   function labPage(id) {
     var L = (GEO.labs || {})[id]; if (!L) return labsPage();
     spot.save({ href: '#/lab/' + id, label: L.name, where: 'Unit ' + L.u + ' · Hands-on Lab', u: L.u });
     page('<div class="k-bar"><a class="k-btn k-tertiary" href="#/u/' + L.u + '">← Return to Unit</a><span class="k-name">Unit ' + L.u + ' · <b>Hands-on Lab</b></span></div><h2>' + L.name + '</h2><p class="lead">' + L.blurb + '</p><div class="card" id="labbox"></div>' +
-      '<div class="k-next"><p class="k-why">Recommended next: use what you just saw on real questions.</p><div class="row">' + btn('#/p/' + L.lesson, 'Practice ' + L.lesson, 'primary', 'practice') + btn('#/l/' + L.lesson, 'Lesson ' + L.lesson) + btn('#/labs', 'All Labs', 'tertiary') + '</div></div>', L.name);
+      (L.noNext ? '<div class="k-next"><div class="row">' + btn('#/labs', 'All Labs', 'tertiary') + '</div></div>' : '<div class="k-next"><p class="k-why">Recommended next: use what you just saw on real questions.</p><div class="row">' + btn('#/p/' + L.lesson, 'Practice ' + L.lesson, 'primary', 'practice') + btn('#/l/' + L.lesson, 'Lesson ' + L.lesson) + btn('#/labs', 'All Labs', 'tertiary') + '</div></div>'), L.name);
     L.render(document.getElementById('labbox'));
   }
 

@@ -158,6 +158,27 @@ table.dt th{background:var(--k-surface2)}
 .lab-sl select{min-height:44px;font:inherit;padding:6px 10px;border-radius:8px;border:2px solid var(--k-line);background:var(--k-surface2);color:var(--k-ink)}
 .chkrow{flex-direction:row;align-items:center;min-height:44px}.chkrow input{width:22px;height:22px;accent-color:var(--k-accent)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips .k-btn{white-space:normal;text-align:left;font-size:15px}
+/* simulators (sim.js) */
+.sim .simgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media (min-width:900px){.sim .simgrid{grid-template-columns:minmax(0,62fr) minmax(0,38fr);align-items:start}}
+.sim.big .simgrid{grid-template-columns:minmax(0,1fr)}
+.simfig{background:#141631;border-radius:var(--k-radius-sm);padding:8px;text-align:center}
+.sim.hc .simfig{background:#000}
+.simtools{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start;margin:0 0 6px}
+.simtools .k-btn{min-height:40px;padding:4px 10px;font-size:14px}
+.svgwrap{width:100%;line-height:0}.simsvg{display:block;margin:0 auto;user-select:none;-webkit-user-select:none}
+.simsvg .hd{cursor:grab;outline:none}.simsvg .hd:focus .hdr,.simsvg .hd.on .hdr{stroke:#fff;stroke-width:4}
+.simhelp{font-size:13px;color:var(--k-mute);margin:6px 0 0;line-height:1.4}
+.simout{font-size:16px}.simout table{border-collapse:collapse;width:100%;margin:6px 0}.simout td,.simout th{border-bottom:1px solid var(--k-line);padding:5px 6px;text-align:left}
+.simout .big{font-size:22px;font-weight:800}.simout .rule{background:var(--k-accent-soft);border-left:4px solid var(--k-accent);padding:6px 10px;border-radius:6px;margin:8px 0}
+.showp{background:var(--k-surface2);border:1px solid var(--k-line);border-radius:var(--k-radius-sm);padding:6px 12px;margin-top:12px}
+.showp summary{font-weight:800;cursor:pointer;min-height:36px;display:flex;align-items:center}
+.sws{display:flex;flex-wrap:wrap;gap:6px 14px}.sws2{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:8px;padding-top:8px;border-top:1px solid var(--k-line)}
+.sw{display:inline-flex;align-items:center;gap:6px;min-height:36px;font-weight:600;font-size:15px;cursor:pointer}.sw input{width:20px;height:20px;accent-color:var(--k-accent)}
+.sws2 select{min-height:36px;font:inherit;padding:2px 6px;border-radius:6px;border:2px solid var(--k-line);background:var(--k-surface);color:var(--k-ink)}
+.predict,.chal{background:var(--k-surface2);border:1px solid var(--k-line);border-left:6px solid var(--k-warn,#f5c537);border-radius:var(--k-radius-sm);padding:10px 14px;margin:0 0 12px}
+.chal{margin-top:12px;border-left-color:var(--k-accent)}.chq{font-weight:700}.chok{color:#3ecf8e;font-weight:700}.chno{color:#f5c537;font-weight:700}
+.estbar{margin-top:8px}
 .labout{margin-top:12px}.labout ul{padding-left:20px;margin:4px 0}
 .sym{font-family:"Cambria Math","STIX Two Math","Noto Sans Math","Segoe UI Symbol","DejaVu Sans",serif;font-size:1.12em;font-style:normal;line-height:1}
 .foot{color:var(--k-mute);font-size:14px;text-align:center;margin:32px 0 8px}
@@ -178,6 +199,11 @@ table.dt th{background:var(--k-surface2)}
 <script src="u5.js?v=1"></script>
 <script src="u6.js?v=1"></script>
 <script src="labs.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script src="sim.js?v=1"></script>
+<script src="sims.js?v=1"></script>
+<script src="sims-b.js?v=1"></script>
+<script src="sims-c.js?v=1"></script>
+<script src="proof.js?v=1"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
