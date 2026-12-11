@@ -46,6 +46,7 @@ html{color-scheme:dark;background:#0E1130}
 .sc-d{position:absolute;top:8px;right:8px;font:700 10.5px/1.6 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:0 7px;border-radius:999px;background:#283170;color:#D3DDFF}
 body.in .sc-d{display:none}
 .sc-grid.sc-wide{grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
+.ash-out{display:inline-block;margin:8px 0 0;min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid #fff;background:transparent;color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer}.ash-out:hover{background:rgba(255,255,255,.15)}.ash-out:focus-visible{outline:3px solid #FFC83D;outline-offset:2px}
 </style><!-- temporary (Colleen, 2026-10-14): shop links hidden until her school approves the domain; delete the next line to show them --> <style>[data-shop]{display:none!important}body.shopok [data-shop]{display:revert!important}</style><script>try{if(localStorage.getItem('aslNoShop'))document.documentElement.classList.add('noshop')}catch(e){}</script></head>
 <body><main>
 <div class="top"><h1 style="margin:0"><img src="img/aslcool.png" alt="ASL.cool" width="600" height="416" style="height:110px;width:auto;display:block"></h1><span style="display:flex;gap:10px;flex-wrap:wrap"><a data-shop class="tpt" href="https://aslstudyhall.com" target="_blank" rel="noopener" style="background:#05274C;color:#fff">🛍️ Shop ASL Study Hall</a><a data-shop class="tpt" href="https://www.teacherspayteachers.com/store/jaq-joey-boutique" target="_blank" rel="noopener">🛒 Shop on TpT</a></span></div>
@@ -160,7 +161,7 @@ let SLOCKS = /*SLOCKS*/[{"v":1,"iter":100000,"salt":"WlJmr7luxUa0SAo1tYFebw==","
      a password that works says so, big and green, and the list gets a heading */
   function show(got, admin, fresh) {
     document.body.classList.add('in'); document.querySelectorAll('a[data-go]').forEach(x => { x.href = x.dataset.go; if (/^https?:/.test(x.dataset.go)) { x.target = '_blank'; x.rel = 'noopener'; } });      /* 2026-12-10 Colleen: with a password the same links open the real programs, without one the demos */
-    const an = document.getElementById('ashnote'); if (an) an.textContent = 'Your password works on this device, so this opens the real app.';
+    const an = document.getElementById('ashnote'); if (an) an.innerHTML = 'Your password works on this device, so this opens the real app. <button type="button" class="ash-out" id="lockit2">' + (admin ? 'Forget my password on this device' : 'Use a different password') + '</button>';      /* 2026-12-10 Colleen: the forget button must be easy to find, to see the page as someone without the password */
     const tools = Array.isArray(got) ? got : (got && got.tools) || [];
     $('#unlock').hidden = true; $('#welcome').hidden = true;
     const shop = admin || !!(got && got.shop);      // Colleen: teachers see the shop (their password has Show the shop on), students do not
@@ -172,7 +173,7 @@ let SLOCKS = /*SLOCKS*/[{"v":1,"iter":100000,"salt":"WlJmr7luxUa0SAo1tYFebw==","
       '<p style="text-align:right"><button class="lock" id="lockit">' + (admin ? 'Forget my password on this device' : 'Use a different password') + '</button></p>';
     if (shop) { const f = $('#featured'); if (f) $('#shopslot').appendChild(f); }      // the products card moves under the list for teachers
     if (fresh) { const t = $('#tools'); try { t.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { t.scrollIntoView(); } }
-    $('#lockit').onclick = () => { document.body.classList.remove('shopok'); document.documentElement.classList.remove('noshop'); try { localStorage.removeItem('aslNoShop'); } catch (e) {} const f = $('#featured'); if (f) $('#welcome .duo').appendChild(f); put(KEY, null); put(CKEY, null); document.body.classList.remove('in'); document.querySelectorAll('a[data-go]').forEach(x => { x.href = x.dataset.demo || x.href; }); $('#tools').innerHTML = ''; $('#unlock').hidden = false; $('#welcome').hidden = false; $('#pw').value = ''; };
+    $('#lockit').onclick = $('#lockit2').onclick = () => { document.body.classList.remove('shopok'); document.documentElement.classList.remove('noshop'); try { localStorage.removeItem('aslNoShop'); } catch (e) {} const f = $('#featured'); if (f) $('#welcome .duo').appendChild(f); put(KEY, null); put(CKEY, null); document.body.classList.remove('in'); document.querySelectorAll('a[data-go]').forEach(x => { x.href = x.dataset.demo || x.href; }); $('#tools').innerHTML = ''; $('#unlock').hidden = false; $('#welcome').hidden = false; $('#pw').value = ''; const an2 = document.getElementById('ashnote'); if (an2) an2.textContent = 'Have a class password? Type it in the box below, and this button opens the real app. Without one, it opens the demo.'; try { document.querySelector('.ash').scrollIntoView({ block: 'start' }); } catch (e) {} };
   }
   const openWith = async (key, L) => JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(L.iv) }, key, b64(L.data))));
   async function keyFor(pw, L) {
