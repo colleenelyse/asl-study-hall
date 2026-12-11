@@ -26,6 +26,8 @@
   var F = window.ASLF || null;
   function on(id) { return !F || F.show(id); }
   function mk(id) { return F ? F.mark(id) : ''; }
+  function qo(t) { return !!(F && F.qOff && F.qOff(t)); }      // per-question switch: a teacher hid this question (2026-12-11)
+  function qb(t, u) { return F && F.qBtn ? F.qBtn(t, u) : ''; }
   function ready(n) { return !!(GV.U[n] && GV.U[n].q && GV.U[n].q.length) && on('u' + n); }
 
   /* ---------- read aloud ---------- */
@@ -76,10 +78,10 @@
     var x = (GV.caseQ || [])[i]; if (!x) return null;
     return { key: 'x:' + i, u: x.u, t: x.t, ref: x.ref, lvl: x.lvl || 1, q: x.q, g: x.g, s: x.s, ch: x.c.map(function (c, j) { return { t: c, ok: j === 0, why: x.w[j] }; }) };
   }
-  function fromKey(k) { var p = k.split(':'); return p[0] === 'x' ? xItem(+p[1]) : item(+p[0], +p[1]); }
+  function fromKey(k) { var p = k.split(':'), it = p[0] === 'x' ? xItem(+p[1]) : item(+p[0], +p[1]); return it && !qo(it.q) ? it : null; }
   function unitItems(u, filt) {
-    var out = []; U(u).q.forEach(function (x, i) { if (!filt || filt(x)) out.push(item(u, i)); });
-    (GV.caseQ || []).forEach(function (x, i) { if (x.u === u && NOTREQ.indexOf(x.ref) < 0 && (!filt || filt(x))) out.push(xItem(i)); });
+    var out = []; U(u).q.forEach(function (x, i) { if ((!filt || filt(x)) && !qo(x.q)) out.push(item(u, i)); });
+    (GV.caseQ || []).forEach(function (x, i) { if (x.u === u && NOTREQ.indexOf(x.ref) < 0 && (!filt || filt(x)) && !qo(x.q)) out.push(xItem(i)); });
     return out;
   }
   function topics(u) { var t = []; U(u).q.forEach(function (x) { if (x.t && t.indexOf(x.t) < 0) t.push(x.t); }); return t.sort(function (a, b) { return parseFloat(a.split('.')[1]) - parseFloat(b.split('.')[1]); }); }
@@ -89,7 +91,7 @@
   function mc(el, it, done, opts) {
     opts = opts || {};
     var ch = shuffle(it.ch);
-    el.innerHTML = (it.s ? dia(it.s) : '') + '<div class="qtxt">' + it.q + ' ' + sayBtn(it.q + '. ' + ch.map(function (c, i) { return 'ABCD'[i] + '. ' + c.t; }).join('. ')) + '</div>' +
+    el.innerHTML = (it.s ? dia(it.s) : '') + '<div class="qtxt">' + it.q + ' ' + sayBtn(it.q + '. ' + ch.map(function (c, i) { return 'ABCD'[i] + '. ' + c.t; }).join('. ')) + '</div>' + qb(it.q, it.u ? 'Unit ' + it.u : '') +
       '<div class="choices">' + ch.map(function (c, i) { return '<button class="choice" data-i="' + i + '"><b>' + 'ABCD'[i] + '</b><span>' + c.t + '</span></button>'; }).join('') + '</div><div class="fb"></div>';
     var btns = el.querySelectorAll('.choice');
     btns.forEach(function (b) {
@@ -219,7 +221,8 @@
         ['cardsall', '#cards/all', '🃏 All flashcards'], ['review', '#review', '🔁 Review my mistakes' + (bank ? ' (' + bank + ')' : '')]].filter(function (x) { return on(x[0]); })
         .map(function (x) { return '<a class="btn' + (x[3] ? ' primary' : '') + (F && !F.open(x[0]) ? ' aslf-dim' : '') + '" href="' + x[1] + '">' + x[2] + '</a>'; }).join('') +
       '<a class="btn" href="#progress">📊 My progress</a></div></div>' +
-      '<div class="card cgentry" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><div style="flex:1;min-width:220px"><b style="font-size:18px">👥 Class games</b><div class="small">Play together in class: your teacher puts a game on the board, and you join with a code.</div></div><a class="btn primary" href="#join">🙋 Join a class game</a><a class="btn" href="#class">📽️ Run a class game (teachers)</a></div>' +
+      '<div class="card cgentry"><div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><div style="flex:1;min-width:220px"><b style="font-size:18px">🎮 Games</b><div class="small">Play solo any time, at your own pace. Or play together in class: your teacher puts a game on the board, and you join with a code.</div></div><a class="btn primary" href="#join">🙋 Join a class game</a><a class="btn" href="#class">📽️ Run a class game (teachers)</a></div>' +
+        '<div class="sem" style="margin-top:12px">🎮 Play solo</div><div class="quick">' + SOLO_GAMES.map(function (x) { return '<a class="qk" href="#solo/' + x[0] + '">' + x[1] + ' ' + x[2] + '</a>'; }).join('') + '<a class="qk" href="#solo">🎮 All solo games</a></div></div>' +
       '<div class="sem">Units</div><div class="utiles">' + tiles + '</div>' +
       (GV.labOrder.length ? '<div class="sem">Hands-on labs</div><div class="card"><div class="quick">' + GV.labOrder.map(function (id) { var l = GV.labs[id]; return '<a class="qk" href="#lab/' + id + '">' + l.icon + ' ' + l.name + '</a>'; }).join('') + '</div></div>' : ''));
   }
@@ -252,7 +255,7 @@
       '<span class="lmeta">' + (terms.length ? terms.length + ' key terms' : n.b.length + ' ideas') + (n.g ? ' · 📊 ' + esc(GV.graphNames[n.g] || 'diagram') : '') + '</span></span>' + (read ? '<span class="lread">✅</span>' : '') + '</summary>' +
       '<div class="lbody">' + sayBtn(n.h + '. ' + n.b.join('. '), 'Read it to me') + body + '</div></details>';
   }
-  function unitPage(u) {
+  function unitPage(u, sec) {
     var m = UNITS[u], d = U(u);
     if (F && UNITS[u] && !on('u' + u)) { page(['#', 'Home'], F.closed); return; }
     if (!ready(u)) { page(['#', 'Home'], '<div class="card"><h2>' + m.emoji + ' Unit ' + u + ': ' + m.name + '</h2><p class="lead">This unit is still being written. Check back soon!</p></div>'); return; }
@@ -262,19 +265,30 @@
     var nread = d.notes.filter(function (n, i) { return store.seen['n' + u + ':' + i]; }).length;
     function tile(href, icon, name, p, best) { return '<a class="ptile" href="' + href + '"><span class="pti">' + icon + '</span><b>' + name + '</b><span class="ptp">' + p + '</span>' + (best != null ? '<span class="lt">Best ' + best + '%</span>' : '') + '</a>'; }
     var traps = (d.traps || []).map(function (t) { return '<div class="trapc"><div class="trx">❌ ' + t[0] + '</div><div class="trf">✅ ' + t[1] + '</div>' + sayBtn(t[0] + '. ' + t[1]) + '</div>'; }).join('');
-    page(['#', 'Home'],
-      '<div class="ubanner" style="--uc:' + m.color + '"><img src="img/b' + u + '.jpg?v=1" alt=""' + (u === 1 ? ' style="object-position:center 8%"' : '') + '></div><div class="uhero hasban" style="--uc:' + m.color + '"><div class="uhe"><img class="uhimg" src="img/u' + u + '.jpg?v=1" alt=""></div><div><div class="uhn">Unit ' + u + ' · ' + m.w + ' of the AP exam</div><h2>' + m.name + '</h2><div class="uhb">' + m.blurb + '</div>' +
+    /* 2026-12-11 unit hub (kit/hub.js): Simulators for class first, then Learn · Practice · Quiz · Games, each on its own page (#u/3/learn) */
+    var hub = { base: '#u/' + u, sections: [
+      { key: 'sim', title: 'For class', blurb: 'Put it on the board: class games, diagrams, and labs.',
+        items: [].concat(on('class') ? [{ href: '#class', icon: '👥', name: 'Class games', sub: 'Everyone plays on their own device; the board shows the game' }] : [],
+          labs.map(function (id) { var l = GV.labs[id]; return { href: '#lab/' + id, icon: l.icon, name: esc(l.name), sub: 'Hands-on lab', done: !!store.tally['lab-' + id] }; }),
+          on('graphs') ? gr.map(function (g) { return { href: '#graph/' + g, icon: '🗺️', name: esc(GV.graphNames[g]), sub: 'Diagram to show and explain' }; }) : []) },
+      { key: 'learn', note: nread + ' of ' + d.notes.length + ' lessons read', done: nread >= d.notes.length,
+        html: keyBox(u, m) +
+          (gr.length ? '<div class="sem">🗺️ Diagrams</div><div class="mstrip">' + gr.map(function (g) { return '<button class="mthumb zoomable" data-dia="' + g + '">' + GV.g(g) + '<span>' + esc(GV.graphNames[g]) + '</span></button>'; }).join('') + '</div>' : '') +
+          '<div class="sem">📖 Lessons</div><div class="tnav">' + d.notes.map(function (n, i) { var num = (/^(\d+\.\d+)/.exec(n.h) || [])[1] || (i + 1); return '<button class="chipbtn' + (store.seen['n' + u + ':' + i] ? ' on' : '') + '" data-go="' + i + '" title="' + esc(n.h) + '">' + num + '</button>'; }).join('') + '</div>' +
+          d.notes.map(function (n, i) { return lessonCard(u, n, i, m.color); }).join('') },
+      { key: 'practice', done: false,
+        items: on('u' + u + '.cards') ? [{ href: '#cards/' + u, icon: '🃏', name: 'Flashcards' + mk('u' + u + '.cards'), sub: d.cards.length + ' cards' }] : [],
+        html: traps ? '<div class="sem">⚠️ Common traps: the mistake and the fix</div><div class="trapgrid">' + traps + '</div>' : '' },
+      { key: 'quiz', done: unitBest(u) != null,
+        items: [].concat(on('u' + u + '.quiz') ? [{ href: '#quiz/' + u, icon: '❓', name: 'Quick quiz' + mk('u' + u + '.quiz'), sub: '10 from the whole unit', best: store.best['u' + u] }] : [],
+          hard && on('u' + u + '.hard') ? [{ href: '#quiz/' + u + '/hard', icon: '🔥', name: 'AP-level challenge' + mk('u' + u + '.hard'), sub: '10 harder questions', best: store.best['u' + u + 'h'] }] : [],
+          d.frq && d.frq.length && on('u' + u + '.frq') ? [{ href: '#frq/' + u, icon: '✍️', name: 'Free response' + mk('u' + u + '.frq'), sub: d.frq.length + ' AP-style questions' }] : []) },
+    ] };
+    hub.sections[0].items.length > 6 && (hub.simCap = 4); if (sec && !KHUB.has(hub, sec)) sec = '';
+    page(sec ? ['#u/' + u, 'Unit ' + u] : ['#', 'Home'],
+      (sec ? '' : '<div class="ubanner" style="--uc:' + m.color + '"><img src="img/b' + u + '.jpg?v=1" alt=""' + (u === 1 ? ' style="object-position:center 8%"' : '') + '></div>') + '<div class="uhero' + (sec ? ' kh-compact' : ' hasban') + '" style="--uc:' + m.color + '"><div class="uhe"><img class="uhimg" src="img/u' + u + '.jpg?v=1" alt=""></div><div><div class="uhn">Unit ' + u + ' · ' + m.w + ' of the AP exam</div><h2>' + m.name + '</h2><div class="uhb">' + m.blurb + '</div>' +
       '<div class="pills"><span>📖 ' + d.notes.length + ' topics</span><span>❓ ' + d.q.length + ' questions</span><span>🃏 ' + d.cards.length + ' flashcards</span>' + (gr.length ? '<span>🗺️ ' + gr.length + ' diagrams</span>' : '') + '<span>✅ ' + nread + ' of ' + d.notes.length + ' read</span></div></div></div>' +
-      keyBox(u, m) +
-      (gr.length ? '<div class="mstrip">' + gr.map(function (g) { return '<button class="mthumb zoomable" data-dia="' + g + '">' + GV.g(g) + '<span>' + esc(GV.graphNames[g]) + '</span></button>'; }).join('') + '</div>' : '') +
-      '<div class="ptiles">' + (on('u' + u + '.quiz') ? tile('#quiz/' + u, '❓', 'Quick quiz' + mk('u' + u + '.quiz'), '10 from the whole unit', store.best['u' + u]) : '') +
-      (hard && on('u' + u + '.hard') ? tile('#quiz/' + u + '/hard', '🔥', 'AP-level challenge' + mk('u' + u + '.hard'), '10 harder questions', store.best['u' + u + 'h']) : '') +
-      (on('u' + u + '.cards') ? tile('#cards/' + u, '🃏', 'Flashcards' + mk('u' + u + '.cards'), d.cards.length + ' cards') : '') +
-      labs.map(function (id) { var l = GV.labs[id]; return tile('#lab/' + id, l.icon, l.name, 'Hands-on lab'); }).join('') +
-      (d.frq && d.frq.length && on('u' + u + '.frq') ? tile('#frq/' + u, '✍️', 'Free response' + mk('u' + u + '.frq'), d.frq.length + ' AP-style questions') : '') + '</div>' +
-      '<div class="sem">📖 Lessons</div><div class="tnav">' + d.notes.map(function (n, i) { var num = (/^(\d+\.\d+)/.exec(n.h) || [])[1] || (i + 1); return '<button class="chipbtn' + (store.seen['n' + u + ':' + i] ? ' on' : '') + '" data-go="' + i + '" title="' + esc(n.h) + '">' + num + '</button>'; }).join('') + '</div>' +
-      d.notes.map(function (n, i) { return lessonCard(u, n, i, m.color); }).join('') +
-      (traps ? '<div class="sem">⚠️ Common traps: the mistake and the fix</div><div class="trapgrid">' + traps + '</div>' : ''));
+      (sec ? KHUB.section(hub, sec) : KHUB.chooser(hub)));
     app.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { var el = document.getElementById('les-' + b.dataset.go); el.open = true; el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });
     app.querySelectorAll('.markread').forEach(function (b) { b.onclick = function () { var k = b.dataset.k; if (store.seen[k]) delete store.seen[k]; else store.seen[k] = 1; save(); b.textContent = store.seen[k] ? '✅ Read' : '☐ Mark as read'; }; });
     function checkOne(c) {
@@ -327,7 +341,7 @@
   /* ---------- flashcards ---------- */
   function cardsPage(which) {
     var list = [];
-    (which === 'all' ? ALL.filter(function (u) { return ready(u) && on('u' + u + '.cards'); }) : [+which]).forEach(function (u) { U(u).cards.forEach(function (c, i) { list.push({ u: u, k: u + ':' + i, f: c[0], b: c[1] }); }); });
+    (which === 'all' ? ALL.filter(function (u) { return ready(u) && on('u' + u + '.cards'); }) : [+which]).forEach(function (u) { U(u).cards.forEach(function (c, i) { if (!qo(c[0])) list.push({ u: u, k: u + ':' + i, f: c[0], b: c[1] }); }); });
     var back = which === 'all' ? ['#', 'Home'] : ['#u/' + which, 'Unit ' + which];
     var deck = shuffle(list.filter(function (c) { return !store.cards[c.k]; }));
     if (!list.length) { page(back, '<div class="card">No cards yet.</div>'); return; }
@@ -341,7 +355,7 @@
       var c = deck[i];
       page(back, '<div class="card"><div class="qtop"><span>Flashcards' + (which === 'all' ? '' : ': Unit ' + which) + '</span><span>' + (i + 1) + ' / ' + deck.length + '</span></div><div class="bar"><i style="width:' + (i / deck.length * 100) + '%"></i></div>' +
         '<button class="flash' + (flipped ? ' flipped' : '') + '" id="fc"><span class="small">' + (flipped ? 'Answer' : 'Unit ' + c.u + ' · tap to flip') + '</span><span class="ftxt">' + (flipped ? c.b : c.f) + '</span></button>' +
-        '<div class="actions" style="justify-content:center">' + sayBtn(flipped ? c.b : c.f) + (flipped ? '<button class="btn" id="again">🔁 Study again</button><button class="btn primary" id="got">✅ Got it</button>' : '<button class="btn primary" id="flip">Flip</button>') + '</div></div>');
+        '<div class="actions" style="justify-content:center">' + sayBtn(flipped ? c.b : c.f) + qb(c.f, 'Unit ' + c.u + ' flashcard') + (flipped ? '<button class="btn" id="again">🔁 Study again</button><button class="btn primary" id="got">✅ Got it</button>' : '<button class="btn primary" id="flip">Flip</button>') + '</div></div>');
       document.getElementById('fc').onclick = function () { flipped = !flipped; show(); };
       var f = document.getElementById('flip'); if (f) f.onclick = function () { flipped = true; show(); };
       var a = document.getElementById('again'); if (a) a.onclick = function () { deck.push(c); i++; flipped = false; show(); };
@@ -494,7 +508,7 @@
   var NOTREQ = ['roe'];
   function refs(kind) { return ((kind === 'case' ? GV.cases : GV.docs) || []).filter(function (r) { return NOTREQ.indexOf(r.id) < 0; }); }
   function refById(kind, id) { return refs(kind).filter(function (r) { return r.id === id; })[0]; }
-  function refQ(id) { var out = []; (GV.caseQ || []).forEach(function (x, i) { if (x.ref === id) out.push(xItem(i)); }); return out; }
+  function refQ(id) { var out = []; (GV.caseQ || []).forEach(function (x, i) { if (x.ref === id && !qo(x.q)) out.push(xItem(i)); }); return out; }
   var MATCH = {
     case: [['facts', '🔎 Facts → case', 'Read what happened. Which case is it?'], ['holding', '🔨 Ruling → case', 'Read the decision. Which case is it?'], ['clause', '📜 Case → clause', 'Which part of the Constitution was the case about?']],
     doc: [['big', '💡 Big idea → document', 'Read the main argument. Which document is it?'], ['quote', '💬 Quote → document', 'Read the quote. Which document is it from?'], ['author', '✒️ Document → author', 'Who wrote it?']]
@@ -551,7 +565,7 @@
     var back = ['#' + kind + 's', kind === 'case' ? 'All cases' : 'All documents'];
     if (mode === 'q') {
       var ids = refs(kind).map(function (r) { return r.id; }), all = [];
-      (GV.caseQ || []).forEach(function (x, i) { if (ids.indexOf(x.ref) >= 0) all.push(xItem(i)); });
+      (GV.caseQ || []).forEach(function (x, i) { if (ids.indexOf(x.ref) >= 0 && !qo(x.q)) all.push(xItem(i)); });
       return runQuiz({ title: kind === 'case' ? 'Required cases: AP-style' : 'Required documents: AP-style', key: 'm-' + kind + '-q', back: back, items: pickN(all, 10), remake: function () { return pickN(all, 10); } });
     }
     var m = MATCH[kind].filter(function (x) { return x[0] === mode; })[0] || MATCH[kind][0];
@@ -642,10 +656,11 @@
   function amName(id) { var a = raById('amend'), i = a && a.refs ? a.refs.indexOf(id) : -1; return i >= 0 ? GV.ra.amend[i][0] : ''; }
   function artName(id) { if (id === 'aoc') return 'Articles of Confederation'; var a = raById('articles'), i = a && a.refs ? a.refs.indexOf(id) : -1; return i >= 0 ? GV.ra.articles[i][0] : ''; }
   function refName(id) { if (/^a\d/.test(id)) return amName(id); if (/^art\d|^aoc$/.test(id)) return artName(id); var d = (GV.docs || []).filter(function (x) { return x.id === id; })[0]; return d ? d.name : caseName(id); }
+  GV.refName = refName;      // class games (class.js): Amendment Auction card names
   function raAuthored(a, ref) {
     var out = [], refs = ref ? [ref] : (a.cases || a.refs || []);
     ((GV.ra && GV.ra[AMQ[a.id]]) || []).forEach(function (x) { if (refs.indexOf(x.ref) >= 0) out.push({ u: 3, lvl: x.k === 'apply' || x.k === 'compare' ? 2 : 1, q: x.q, tag: refName(x.ref), ch: x.c.map(function (c, j) { return { t: c, ok: j === 0, why: x.w[j] }; }) }); });
-    (GV.caseQ || []).forEach(function (x, i) { if (refs.indexOf(x.ref) >= 0) out.push(xItem(i)); });
+    (GV.caseQ || []).forEach(function (x, i) { if (refs.indexOf(x.ref) >= 0 && !qo(x.q)) out.push(xItem(i)); });
     return out;
   }
   function raPractice(id, ref) {
@@ -686,11 +701,13 @@
   }
 
   // 👥 Class games (2026-12-11): loaded only when someone opens them (class.js, cg-data.js)
+  // Solo games (class.js soloIds, in its menu order). Keep in step with class.js GROUPS.
+  var SOLO_GAMES = [['vault', '🔐', 'Crack the Vault'], ['tug', '🪢', 'Founders’ Tug-of-War'], ['flaw', '🧩', 'Fix the Flaw'], ['fed', '🎚️', 'Federalism Slider'], ['triangle', '🔺', 'Iron Triangle'], ['court', '⚖️', 'Supreme Court in Session'], ['branch', '🏛️', 'Three Branches'], ['bill', '📜', 'Bill’s Journey'], ['race', '🗳️', 'Race to 270'], ['rights', '🧱', 'Rights Map'], ['auction', '💎', 'Amendment Auction'], ['lines', '🗺️', 'Draw the Lines'], ['poll', '📊', 'Poll Lab'], ['budget', '💵', 'Budget Battle'], ['chart', '📈', 'Chart Challenge']];
   function classGames(which) {
     function go() { if (window.GOVGAMES) window.GOVGAMES[which](app); else page(['#', 'Home'], '<div class="card">The class games could not load. Check the internet and try again.</div>'); }
     if (window.GOVGAMES) return go();
     app.innerHTML = '<div class="card">Loading the class games…</div>';
-    var files = ['cg-data.js?v=1', 'class.js?v=1'], k = 0;
+    var files = ['cg-data.js?v=2', 'cg-data2.js?v=1', 'class.js?v=3'], k = 0;
     (function next() { if (k >= files.length) return go(); var sc = document.createElement('script'); sc.src = files[k++]; sc.onload = next; sc.onerror = go; document.body.appendChild(sc); })();
   }
   function route() {
@@ -698,11 +715,11 @@
     var h = location.hash.replace(/^#\/?/, ''), p = h.split('/');
     try {
       if (!h) return home();
-      if (p[0] === 'class' || /^join/.test(p[0])) return classGames(/^join/.test(p[0]) ? 'join' : 'host');
+      if (p[0] === 'class' || p[0] === 'solo' || /^join/.test(p[0])) return classGames(/^join/.test(p[0]) ? 'join' : p[0] === 'solo' ? 'solo' : 'host');
       var gid = { final: 'final', review: 'review', graphs: 'graphs', graph: 'graphs', sheet: 'sheet', ra: 'ra', cases: 'cases', case: 'cases', docs: 'docs', doc: 'docs', u: 'u' + p[1],
         quiz: 'u' + p[1] + (p[2] === 'hard' ? '.hard' : '.quiz'), cards: !p[1] || p[1] === 'all' ? 'cardsall' : 'u' + p[1] + '.cards', frq: p[1] ? 'u' + p[1] + '.frq' : 'frq' }[p[0]];
       if (F && gid && !on(gid)) return page(['#', 'Home'], F.closed);      // a student following an old link to something that's off
-      if (p[0] === 'u') return unitPage(+p[1]);
+      if (p[0] === 'u') return unitPage(+p[1], p[2] || '');
       if (p[0] === 'quiz') return quizRoute(+p[1], p[2], p[3]);
       if (p[0] === 'final') return finalPage();
       if (p[0] === 'review') return reviewPage();

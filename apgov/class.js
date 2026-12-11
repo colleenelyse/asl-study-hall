@@ -16,6 +16,7 @@
   function range(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); return a; }
   function hex(n) { var a = new Uint8Array(n / 2); (window.crypto || window.msCrypto).getRandomValues(a); return [].map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
   function now() { return Date.now(); }
+  function rich(s) { return esc(s).replace(/&lt;(\/?)(i|b|em|strong)&gt;/g, '<$1$2>'); }      // keeps italics/bold in course questions
   function strip(s) { return String(s || '').replace(/<[^>]+>/g, '').replace(/^(Right|Correct|Yes)[.!]\s*/i, ''); }
   function ref(src) { return src ? '<div class="cgref">📖 ' + esc(src) + '</div>' : ''; }
   function api(code, op, body) {
@@ -66,6 +67,17 @@
       '.cgessay{display:grid;gap:8px;margin-top:10px}.cgessay div{background:var(--card2);border-left:8px solid var(--c);border-radius:10px;padding:10px 12px}.cgessay p{margin:4px 0;font-size:15px}' +
       '.cgcrisis{display:inline-block;font-weight:900;padding:4px 12px;border-radius:999px;background:#ff8a5b33;color:#ffb48a}' +
       '.cgdbl{display:inline-block;font-weight:900;padding:4px 12px;border-radius:999px;background:#a685f233;color:#cdb9ff}' +
+      '.cglines{display:grid;gap:3px;background:#0b0f1a;padding:6px;border-radius:12px;width:max-content}.cgvoter{position:relative;display:flex;align-items:center;justify-content:center;background:#1c2335;border:0;border-radius:8px;cursor:pointer;padding:0;color:#111;font:inherit;box-sizing:border-box}.cgvoter i{position:absolute;right:3px;bottom:1px;font-style:normal;font-weight:900;font-size:12px}' +
+      '.cgdist{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.cgdist span{color:#111;font-weight:800;border-radius:8px;padding:4px 8px;font-size:14px}' +
+      '.cgpline{position:relative;margin:20px 10px 10px;overflow:hidden}.cgpline .axis{position:absolute;left:0;right:0;top:40px;height:4px;background:#fff4;border-radius:2px}.cgpline .tick{position:absolute;top:48px;transform:translateX(-50%);font-size:12px;opacity:.7}.cgpline .truth{position:absolute;top:0;transform:translateX(-50%);text-align:center;font-size:26px;line-height:1}.cgpline .truth b{display:block;font-size:16px}.cgpline .truth small{display:block;font-size:11px;opacity:.8}.cgpline .truth:after{content:"";position:absolute;left:50%;top:30px;height:900px;border-left:2px dashed #f5c537aa}' +
+      '.cgpline .pm{position:absolute;transform:translateX(-12px);transition:left 1.6s cubic-bezier(.2,.9,.3,1.2);white-space:nowrap;font-size:15px}.cgpline .pm i{display:inline-block;width:22px;height:22px;border-radius:50%;background:var(--c);vertical-align:middle;margin-right:6px;box-shadow:0 0 0 3px #0008}.cgpline .pm small{opacity:.75}.cgpline .pm.l{transform:translateX(calc(-100% + 12px));display:flex;flex-direction:row-reverse;gap:6px;align-items:center}.cgpline .pm.l i{margin:0}' +
+      '.cgbud{display:flex;height:46px;border-radius:10px;overflow:hidden;background:#fff1;margin-top:4px}.cgbud div{display:flex;align-items:center;justify-content:center;overflow:hidden;border-right:2px solid #0b0f1a;animation:cggrow .9s ease;transform-origin:left}.cgbud span{font-size:12px;font-weight:800;color:#111;white-space:nowrap;padding:0 4px}.cgbud .mute{color:var(--ink)}@keyframes cggrow{from{transform:scaleX(0)}to{transform:none}}' +
+      '.cgtri{width:100%;max-height:48vh}.cgtri .tlab{background:#1c2335;border:2px solid #a685f2;border-radius:12px;padding:8px;font-weight:800;font-size:16px;text-align:center;color:#fff;min-height:40px}' +
+      '.cgslide{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0;position:relative}.cgstop{display:flex;flex-direction:column;justify-content:flex-end;min-height:190px}.cgstop .pile{text-align:center;font-size:22px;color:#f5c537;word-break:break-all;line-height:1}.cgstop .pile b{display:block;font-size:30px}.cgstop .lab{background:var(--card2);border:3px solid var(--line);border-radius:14px;padding:12px;text-align:center;font-weight:800;font-size:18px;margin-top:22px;transition:all .5s}.cgstop.ok .lab{border-color:#3ecf7a;background:#3ecf7a33;transform:scale(1.06)}.cgstop.dim{opacity:.35}' +
+      '.cgslidepad{display:grid;gap:8px}.cgslidepad button{font:inherit;font-size:19px;font-weight:800;padding:14px;border-radius:14px;border:3px solid var(--line);background:var(--card2);color:var(--ink);cursor:pointer;min-height:48px}.cgslidepad button.on{border-color:var(--purple);background:#a685f233}' +
+      '.cgrmap{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}.cgrmap>div{background:var(--card2);border:2px solid var(--line);border-radius:10px;padding:6px;font-size:13px;min-height:74px}.cgrmap .am{font-size:11px;opacity:.7}.cgrmap>.offer{border-color:var(--yellow);box-shadow:0 0 0 2px #f5c53766}.cgrmap>.owned{background:color-mix(in srgb,var(--c) 30%,var(--card2));border-color:var(--c)}.cgrmap .who{font-weight:900}.cgrmap .fact{font-size:11px;margin-top:2px}' +
+      '.cgcardup{display:block;width:max-content;max-width:100%;box-sizing:border-box;background:linear-gradient(135deg,#f5c537,#ff9a3c);color:#111;border-radius:16px;padding:12px 20px;margin-bottom:8px;box-shadow:0 8px 24px #0008;animation:cgflip .7s ease}.cgcardup .k{font-weight:800;font-size:14px}.cgcardup .n{font-weight:900;font-size:28px}.cgcardup .g{font-weight:800}@keyframes cgflip{from{transform:rotateY(90deg)}to{transform:none}}' +
+      '.cgsolob{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:14px;align-items:start;margin-top:10px}.cgsolob .stage{min-height:0;padding:16px;overflow:auto}.cgsolo .cgban{margin-bottom:0}a.cgcard{display:block;text-decoration:none;color:var(--ink)}' +
       /* student screens */
       '.cgp{max-width:560px;margin:0 auto}.cgban{border-radius:16px;padding:12px 16px;color:#111;font-weight:900;font-size:22px;display:flex;align-items:center;gap:10px;margin-bottom:12px}.cgban .grow{flex:1}' +
       '.cgpad{display:grid;gap:10px}.cgpad button{font:inherit;font-size:19px;font-weight:800;padding:14px;border-radius:14px;border:3px solid var(--line);background:var(--card2);color:var(--ink);cursor:pointer;text-align:left;min-height:44px}.cgpad button.on{border-color:var(--purple);background:#a685f233}' +
@@ -78,7 +90,7 @@
       '.cgbl{display:flex;gap:6px;padding:0 4px;font-size:12px;opacity:.8}.cgbl span{flex:1;text-align:center}.cghard{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:var(--card2);border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0;cursor:pointer}.cghard:hover{border-color:var(--yellow)}' +
       '.cgov{position:fixed;inset:0;background:var(--bg,#111);z-index:50;overflow:auto;padding:20px}.cgov .in{max-width:1100px;margin:0 auto}' +
       '.btn:focus-visible,.cgpad button:focus-visible,.cgkeys button:focus-visible,.cgseg button:focus-visible,.cgcard:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}' +
-      '@media (max-width:900px){.cg{grid-template-columns:1fr}.cgnum{grid-template-columns:1fr}.cgstates{grid-template-columns:1fr}}';
+      '@media (max-width:900px){.cgsolob{grid-template-columns:1fr}.cgrmap{grid-template-columns:repeat(4,1fr)}.cgslide{grid-template-columns:1fr 1fr}.cg{grid-template-columns:1fr}.cgnum{grid-template-columns:1fr}.cgstates{grid-template-columns:1fr}}';
     document.head.appendChild(st);
   }
   function teamChip(t) { return '<span style="color:' + TEAMS[t][1] + ';font-weight:900">' + TEAMS[t][2] + ' ' + TEAMS[t][0] + '</span>'; }
@@ -87,14 +99,14 @@
 
   // ---------- shared pieces for multiple-choice rounds ----------
   function mcBoard(q, el, extra) {
-    el.innerHTML = (extra || '') + '<div class="cgq">' + esc(q.text) + '</div><div class="cgch">' + q.ch.map(function (c, k) { return '<div data-k="' + k + '"><b>' + 'ABCD'[k] + '.</b> ' + esc(c) + '</div>'; }).join('') + '</div><p class="cgbig">📱 Answer on your device.</p>';
+    el.innerHTML = (extra || '') + '<div class="cgq">' + rich(q.text) + '</div><div class="cgch">' + q.ch.map(function (c, k) { return '<div data-k="' + k + '"><b>' + 'ABCD'[k] + '.</b> ' + rich(c) + '</div>'; }).join('') + '</div><p class="cgbig">📱 Answer on your device.</p>';
   }
   function mcShow(el, rightPos) { [].forEach.call(el.querySelectorAll('.cgch div'), function (d) { d.className = +d.getAttribute('data-k') === rightPos ? 'ok' : 'dim'; }); }
   function mcPad(q, el, send, mine, rest) {      // rest: extra rows below the choices (a risk pick, a state...): [{key, title, opts:[[val,label]]}]
     var v = {}; if (mine && typeof mine === 'object') Object.keys(mine).forEach(function (k) { v[k] = mine[k]; });
     (rest || []).forEach(function (r) { if (v[r.key] == null && r.def != null) v[r.key] = r.def; });
     function draw() {
-      el.innerHTML = (q.pre || '') + '<p><b>' + esc(q.text) + '</b></p><div class="cgpad">' + q.ch.map(function (c, k) { return '<button data-a="' + k + '"' + (v.a === k ? ' class="on"' : '') + '><b>' + 'ABCD'[k] + '.</b> ' + esc(c) + '</button>'; }).join('') + '</div>' +
+      el.innerHTML = (q.pre || '') + '<p><b>' + rich(q.text) + '</b></p><div class="cgpad">' + q.ch.map(function (c, k) { return '<button data-a="' + k + '"' + (v.a === k ? ' class="on"' : '') + '><b>' + 'ABCD'[k] + '.</b> ' + rich(c) + '</button>'; }).join('') + '</div>' +
         (rest || []).map(function (r) { return '<div class="cgrow"><h4>' + r.title + '</h4><div class="cgseg">' + r.opts.map(function (o) { return '<button data-r="' + r.key + '" data-v="' + o[0] + '"' + (String(v[r.key]) === String(o[0]) ? ' class="on"' : '') + '>' + o[1] + '</button>'; }).join('') + '</div></div>'; }).join('');
       [].forEach.call(el.querySelectorAll('[data-a]'), function (x) { x.onclick = function () { v.a = +x.getAttribute('data-a'); draw(); send(v); }; });
       [].forEach.call(el.querySelectorAll('[data-r]'), function (x) { x.onclick = function () { var r = x.getAttribute('data-r'), val = x.getAttribute('data-v'); v[r] = /^\d+$/.test(val) ? +val : val; draw(); if (v.a != null) send(v); }; });
@@ -247,7 +259,7 @@
     deck: function (n) { var B = C().branch; return shuffle(range(B.length)).slice(0, n).map(function (i) { return { i: i, o: shuffle([0, 1, 2, 3]) }; }); },
     ask: function (it) { var b = C().branch[it.i], all = [b.ok].concat(b.no); return { text: b.a, by: b.by, ch: it.o.map(function (k) { return all[k]; }) }; },
     right: function (it, v) { return v && v.a === it.o.indexOf(0) ? 1 : 0; },
-    label: function (it, v) { return v && v.a != null ? this.ask(it).ch[v.a] : ''; },
+    label: function (it, v) { return v && v.a != null ? strip(this.ask(it).ch[v.a]) : ''; },
     score: function (it, G, st) { var c = C().branch[it.i].c, note = [];
       var pts = st.map(function (s, t) { var duty = roleOf(t, G.i) === c; if (duty) note.push(teamChip(t) + ' was on duty as ' + C().branchName[c] + ' (×2)'); return Math.round(100 * s.mult * (duty ? 2 : 1)); });
       return { pts: pts, note: note.join(' · ') }; },
@@ -357,7 +369,7 @@
       return out.map(function (x) { x.o = shuffle([0, 1, 2, 3]); return x; }); },
     ask: function (it) { var c = C().charts[it.c], q = c.q[it.q]; return { text: q[0], ch: it.o.map(function (k) { return q[1 + k]; }), c: it.c }; },
     right: function (it, v) { return v && v.a === it.o.indexOf(0) ? 1 : 0; },
-    label: function (it, v) { return v && v.a != null ? this.ask(it).ch[v.a] : ''; },
+    label: function (it, v) { return v && v.a != null ? strip(this.ask(it).ch[v.a]) : ''; },
     score: function (it, G, st) { return std(it, G, st); },
     reveal: function (it) { var q = C().charts[it.c].q[it.q]; return { ans: q[1], rule: q[5] }; },
     board: function (it, el) { var c = C().charts[it.c], q = this.ask(it);
@@ -375,7 +387,7 @@
     deck: function (n) { var R = shuffle(range(C().relay.length)), out = []; for (var k = 0; k < Math.ceil(n / 5) && k < R.length; k++) for (var p = 0; p < 5; p++) out.push({ r: R[k], k: p, o: shuffle([0, 1, 2, 3]) }); return out; },
     ask: function (it) { var R = C().relay[it.r], P = R.parts[it.k]; return { text: C().relayParts[it.k] + ': which is strongest?', prompt: R.p, docs: R.docs, part: it.k, ch: it.o.map(function (j) { return P[j]; }) }; },
     right: function (it, v) { return v && v.a === it.o.indexOf(0) ? 1 : 0; },
-    label: function (it, v) { return v && v.a != null ? this.ask(it).ch[v.a] : ''; },
+    label: function (it, v) { return v && v.a != null ? strip(this.ask(it).ch[v.a]) : ''; },
     score: function (it, G, st) { G.essay = G.essay || G.score.map(function () { return []; });
       st.forEach(function (s, t) { var a = top(s, 'a'); (G.essay[t] = G.essay[t] || [])[it.k] = a == null ? null : it.o[+a]; });
       return std(it, G, st); },
@@ -388,11 +400,240 @@
         return '<div style="--c:' + TEAMS[t][1] + '">' + teamChip(t) + ' · ' + e.filter(function (x) { return x === 0; }).length + ' of 5 parts strong' + R.parts.map(function (P, k) { var x = e[k]; return '<p>' + (x === 0 ? '✅' : x == null ? '⬜' : '❌') + ' <b>' + C().relayParts[k] + ':</b> ' + (x == null ? '<i>no team choice (tie or no answers)</i>' : esc(P[x])) + '</p>'; }).join('') + '</div>'; }).join('') + '</div>'); },
     pad: function (q, el, send, mine) { q.pre = '<div class="small"><b>✍️</b> ' + esc(q.prompt) + '</div>'; mcPad(q, el, send, mine); } };
 
+  // =====================================================================================================
+  // SET 2 (2026-12-11): Draw the Lines, Poll Lab, Budget Battle, Iron Triangle, Rights Map, Federalism Slider, Amendment Auction
+  // =====================================================================================================
+  function C2() { return GV.CG2; }
+  function topOr(s, key, fb) { var t = top(s, key); if (t != null) return t; var m = (s.vk || {})[key] || {}, ks = Object.keys(m).sort(function (a, b) { return m[b] - m[a]; }); return ks.length ? ks[0] : fb; }
+  function rowsPad(q, el, send, mine, rows, head) {      // tap-to-pick rows; sends the whole answer each time
+    var v = mine && typeof mine === 'object' ? JSON.parse(JSON.stringify(mine)) : {};
+    rows.forEach(function (r) { if (v[r.key] == null && r.def != null) v[r.key] = r.def; });
+    function draw() {
+      el.innerHTML = (head || '') + rows.map(function (r) { return '<div class="cgrow"><h4>' + r.title + '</h4><div class="' + (r.seg ? 'cgseg' : 'cgpad') + '">' + r.opts.map(function (o) { return '<button data-k="' + r.key + '" data-v="' + o[0] + '"' + (String(v[r.key]) === String(o[0]) ? ' class="on"' : '') + '>' + o[1] + '</button>'; }).join('') + '</div></div>'; }).join('');
+      [].forEach.call(el.querySelectorAll('[data-k]'), function (x) { x.onclick = function () { var k = x.getAttribute('data-k'), val = x.getAttribute('data-v'); v[k] = /^\d+$/.test(val) ? +val : val; draw(); send(v); }; });
+    }
+    draw();
+  }
+
+  // ---------- 🗺️ DRAW THE LINES ----------
+  var LW = 5, LH = 4, DCOL = ['#ffd166', '#06d6a0', '#ef8fd1', '#8ecae6'];
+  function lnb(i) { var x = i % LW, y = (i / LW) | 0, o = []; if (x > 0) o.push(i - 1); if (x < LW - 1) o.push(i + 1); if (y > 0) o.push(i - LW); if (y < LH - 1) o.push(i + LW); return o; }
+  function linesCheck(m, lay) {      // m: 20 characters '0'-'4'
+    m = String(m || ''); var out = { sizes: [0, 0, 0, 0], conn: [false, false, false, false], purple: [0, 0, 0, 0], valid: false, pw: 0 };
+    if (m.length !== LW * LH) return out;
+    for (var i = 0; i < m.length; i++) { var d = +m[i] - 1; if (d >= 0 && d < 4) { out.sizes[d]++; if (lay[i] === 'P') out.purple[d]++; } }
+    for (var d2 = 0; d2 < 4; d2++) { var cells = []; for (var j = 0; j < m.length; j++) if (+m[j] - 1 === d2) cells.push(j); if (!cells.length) continue;
+      var seen = {}, st = [cells[0]]; seen[cells[0]] = 1; while (st.length) { var c = st.pop(); lnb(c).forEach(function (n) { if (!seen[n] && +m[n] - 1 === d2) { seen[n] = 1; st.push(n); } }); }
+      out.conn[d2] = Object.keys(seen).length === cells.length; }
+    out.valid = out.sizes.every(function (s) { return s === 5; }) && out.conn.every(Boolean);
+    out.pw = out.purple.filter(function (p) { return p >= 3; }).length; return out;
+  }
+  function linesSolve(lay, goal) {      // one legal map that meets the goal (searches all 501 legal maps)
+    var a = []; for (var i = 0; i < 20; i++) a.push(-1); var found = null;
+    function regions(start) { var out = {}, set = [start];
+      (function grow() { if (set.length === 5) { out[set.slice().sort(function (x, y) { return x - y; }).join(',')] = 1; return; }
+        var cand = {}; set.forEach(function (c) { lnb(c).forEach(function (n) { if (a[n] < 0 && set.indexOf(n) < 0 && n > start) cand[n] = 1; }); });
+        Object.keys(cand).forEach(function (n) { set.push(+n); grow(); set.pop(); }); })();
+      return Object.keys(out).map(function (s) { return s.split(',').map(Number); }); }
+    (function rec(k) { if (found) return; var start = a.indexOf(-1); if (start < 0) { var m = a.map(function (x) { return x + 1; }).join(''); if (linesCheck(m, lay).pw === goal) found = m; return; }
+      regions(start).forEach(function (r) { if (found) return; r.forEach(function (c) { a[c] = k; }); rec(k + 1); r.forEach(function (c) { a[c] = -1; }); }); })(0);
+    return found;
+  }
+  function linesGrid(lay, m, big, ids) {      // the state: voters, and districts if m is given
+    var sz = 'min(' + (big ? 74 : 56) + 'px,' + (big ? 15 : 16) + 'vw)', chk = m ? linesCheck(m, lay) : null;
+    var html = '<div class="cglines" style="grid-template-columns:repeat(' + LW + ',' + sz + ')">';
+    for (var i = 0; i < LW * LH; i++) { var d = m ? +m[i] - 1 : -1, x = i % LW, y = (i / LW) | 0;
+      var bd = function (n, side) { return (n < 0 || !m || +m[n] !== +m[i]) && m && d >= 0 ? side + ':4px solid #111;' : ''; };
+      var st = 'width:' + sz + ';height:' + sz + ';' + (d >= 0 ? 'background:' + DCOL[d] + ';' : '') + (m ? bd(x > 0 ? i - 1 : -1, 'border-left') + bd(x < LW - 1 ? i + 1 : -1, 'border-right') + bd(y > 0 ? i - LW : -1, 'border-top') + bd(y < LH - 1 ? i + LW : -1, 'border-bottom') : '');
+      html += (ids ? '<button data-c="' + i + '" aria-label="Voter ' + (i + 1) + ', ' + (lay[i] === 'P' ? 'Purple' : 'Orange') + (d >= 0 ? ', district ' + (d + 1) : '') + '"' : '<div') + ' class="cgvoter" style="' + st + '"><span style="font-size:' + (big ? 34 : 26) + 'px">' + (lay[i] === 'P' ? '🟣' : '🟠') + '</span>' + (d >= 0 ? '<i>' + (d + 1) + '</i>' : '') + (ids ? '</button>' : '</div>'); }
+    html += '</div>';
+    if (chk) html += '<div class="cgdist">' + [0, 1, 2, 3].map(function (d) { var ok = chk.sizes[d] === 5 && chk.conn[d]; return '<span style="background:' + DCOL[d] + '">' + (d + 1) + ': ' + chk.sizes[d] + '/5 ' + (chk.sizes[d] ? (chk.conn[d] ? '' : '⛓️‍💥') : '') + (ok ? (chk.purple[d] >= 3 ? ' 🟣 wins' : ' 🟠 wins') : '') + '</span>'; }).join('') + '</div>';
+    return html;
+  }
+  GAMES.lines = { title: 'Draw the Lines', icon: '🗺️', rounds: 6, secs: 90, roundsOpts: [4, 6], group: 'sim',
+    blurb: 'Everyone draws congressional districts on their device. Make a fair map, then gerrymander one. Learn packing and cracking by doing it.',
+    how: ['The board shows a small state: 20 voters, 🟣 Purple and 🟠 Orange (made-up parties).', 'On your device, split it into 4 districts of exactly 5 voters each. Pick a district number, then tap voters. Every district must be connected.', 'A district goes to the party with 3 or more of its 5 voters. Each round has a goal: a fair map, or a map rigged for one party.', 'A legal map earns partial credit; a legal map that meets the goal earns full credit.'],
+    deck: function (n) { return range(Math.min(n, C2().lines.length)).map(function (i) { return { i: i }; }); },
+    ask: function (it) { var L = C2().lines[it.i]; return { text: L.t + ': ' + L.d, t: L.t, d: L.d, m: L.m, goal: L.goal }; },
+    right: function (it, v) { var L = C2().lines[it.i], c = linesCheck(v && v.m, L.m); return !c.valid ? 0 : c.pw === L.goal ? 1 : 0.4; },
+    label: function (it, v) { var c = linesCheck(v && v.m, C2().lines[it.i].m); return !v || !v.m ? '' : c.valid ? 'a legal map: Purple wins ' + c.pw : 'not a legal map yet'; },
+    score: function (it, G, st) { return std(it, G, st); },
+    reveal: function (it) { var L = C2().lines[it.i]; return { ans: 'A legal map where Purple wins ' + L.goal + ' of 4 districts', rule: L.y }; },
+    live: function (G, el) { var b = el.querySelector('.cglive'); if (!b) return; var L = C2().lines[G.deck[G.i].i], n = 0, ok = 0, goal = 0;
+      Object.keys(G.ans).forEach(function (id) { var v = G.ans[id], c = linesCheck(v && v.m, L.m); n++; if (c.valid) { ok++; if (c.pw === L.goal) goal++; } });
+      b.innerHTML = '✏️ <b>' + n + '</b> maps in · <b>' + ok + '</b> legal · <b>' + goal + '</b> meet the goal'; },
+    board: function (it, el, G) { var L = C2().lines[it.i], P = L.m.split('').filter(function (c) { return c === 'P'; }).length;
+      el.innerHTML = '<span class="cgdbl">🗺️ ' + esc(L.t) + '</span><div class="cgq">' + esc(L.d) + '</div><div style="display:flex;gap:24px;align-items:center;flex-wrap:wrap">' + linesGrid(L.m, null, true) +
+        '<div class="cgbig"><div>🟣 Purple: <b>' + P + '</b> voters (' + Math.round(P * 5) + '%)</div><div>🟠 Orange: <b>' + (20 - P) + '</b> voters (' + Math.round((20 - P) * 5) + '%)</div><p class="small" style="max-width:420px">' + esc(C2().linesRules) + '</p><div class="cglive cgbig"></div></div></div><p class="cgbig">📱 Draw your map on your device.</p>';
+      this.live(G, el); },
+    showBoard: function (it, el, G) { var L = C2().lines[it.i], ex = null;
+      (G.ansList || []).forEach(function (v) { if (!ex && v && linesCheck(v.m, L.m).valid && linesCheck(v.m, L.m).pw === L.goal) ex = v.m; });
+      var who = ex ? 'A map from the class that meets the goal' : 'One map that meets the goal'; ex = ex || linesSolve(L.m, L.goal);
+      el.innerHTML = '<span class="cgdbl">🗺️ ' + esc(L.t) + '</span><div class="cgq">' + esc(L.d) + '</div><div class="row" style="gap:24px;align-items:flex-start"><div><div class="small">' + who + '</div>' + (ex ? linesGrid(L.m, ex, true) : '') + '</div><div class="cgbig" style="flex:1;min-width:260px"><div class="cgstamp ok">🟣 ' + L.goal + ' · 🟠 ' + (4 - L.goal) + '</div><div class="cglive"></div></div></div>'; },
+    pad: function (q, el, send, mine) { var m = (mine && mine.m) || '00000000000000000000', pen = 1;
+      function draw() { var c = linesCheck(m, q.m);
+        el.innerHTML = '<p><b>' + esc(q.t) + ':</b> ' + esc(q.d) + '</p><div class="cgrow" style="margin:0 0 8px"><h4>✏️ Paint with district:</h4><div class="cgseg">' + [1, 2, 3, 4].map(function (d) { return '<button data-pen="' + d + '" style="background:' + DCOL[d - 1] + ';color:#111' + (pen === d ? ';outline:4px solid #fff' : '') + '">' + d + '</button>'; }).join('') + '<button data-pen="0"' + (pen === 0 ? ' class="on"' : '') + '>🧽 Erase</button></div></div>' +
+          '<div style="display:flex;justify-content:center">' + linesGrid(q.m, m, false, true) + '</div>' +
+          '<div class="cgres" style="font-size:19px">' + (c.valid ? (c.pw === q.goal ? '✅ Legal, and it meets the goal!' : '🟡 Legal map: Purple wins ' + c.pw + '. The goal is ' + q.goal + '.') : '✏️ Keep going: 4 districts × 5 voters, all connected.') + '</div>' +
+          '<button class="btn" id="lnclear" style="width:100%">↺ Start over</button>';
+        [].forEach.call(el.querySelectorAll('[data-pen]'), function (b) { b.onclick = function () { pen = +b.getAttribute('data-pen'); draw(); }; });
+        [].forEach.call(el.querySelectorAll('[data-c]'), function (b) { b.onclick = function () { var i = +b.getAttribute('data-c'); m = m.slice(0, i) + (m[i] === String(pen) ? '0' : String(pen)) + m.slice(i + 1); draw(); send({ m: m }); }; });
+        el.querySelector('#lnclear').onclick = function () { m = '00000000000000000000'; draw(); send({ m: m }); };
+      }
+      draw(); } };
+
+  // ---------- 📊 POLL LAB ----------
+  var MOE = { 50: 14, 400: 5, 1500: 2.5 };
+  function pollLab(k, list) { var x = list.filter(function (o) { return String(o[0]) === String(k); })[0]; return x ? x[1] : ''; }
+  GAMES.poll = { title: 'Poll Lab', icon: '📊', rounds: 5, secs: 45, group: 'sim',
+    blurb: 'Teams design a poll: who to ask, how many, and how to word it. Then the game runs every team’s poll. Whose result lands closest to the truth?',
+    how: ['A question needs a poll. On your device, pick how to choose people, how many to ask, and the wording.', 'Your team’s poll uses the choices most of your team made. The game then “runs” it, with real randomness.', 'Bad samples (online, hallway, rally) and loaded wording push the result off. Small samples bounce around more (bigger margin of error).', 'You score for good poll design, and the team whose result lands closest to the true answer gets a 50-point bonus.'],
+    deck: function (n) { return shuffle(range(C2().poll.length)).slice(0, n).map(function (i) { return { i: i }; }); },
+    ask: function (it) { var p = C2().poll[it.i]; return { text: 'Design a poll: ' + p.t, t: p.t, w: p.w, rally: p.rally[0] }; },
+    right: function (it, v) { if (!v) return 0; return (v.me === 'r' ? 0.4 : 0) + (+v.sz === 1500 ? 0.3 : +v.sz === 400 ? 0.2 : 0) + (v.wd === 'n' ? 0.3 : 0); },
+    label: function (it, v) { return v && v.me ? pollLab(v.me, C2().pollMethods).replace(/\s*\(.*\)/, '') : ''; },
+    score: function (it, G, st) { var p = C2().poll[it.i], res = [], best = 1e9, note = [];
+      st.forEach(function (s, t) { if (!s.n) { res.push(null); return; }
+        var me = topOr(s, 'me', 'o'), sz = +topOr(s, 'sz', 400), wd = topOr(s, 'wd', 'n');
+        var bias = me === 'r' ? 0 : me === 'h' ? p.hall : me === 'y' ? p.rally[1] : (Math.random() < 0.5 ? -1 : 1) * (5 + Math.random() * 6);
+        bias += wd === 'u' ? 10 : wd === 'd' ? -10 : 0;
+        var val = Math.max(2, Math.min(98, Math.round(p.truth + bias + (Math.random() * 2 - 1) * MOE[sz])));
+        res.push({ t: t, val: val, me: me, sz: sz, wd: wd }); best = Math.min(best, Math.abs(val - p.truth)); });
+      G.pres = res;
+      var pts = st.map(function (s, t) { var r = res[t], p2 = Math.round(100 * s.mult); if (r && Math.abs(r.val - p.truth) === best) { p2 += 50; note.push(teamChip(t) + ' was closest (+50)'); } return p2; });
+      return { pts: pts, note: note.join(' · ') }; },
+    reveal: function (it) { var p = C2().poll[it.i]; return { ans: 'The true answer: ' + p.truth + '% agree. The best poll: a random sample, 1,500 people, neutral wording.', rule: 'Only a random sample represents everyone. Online, hallway, and rally samples are self-selected or skewed. Bigger samples have a smaller margin of error, and loaded wording pushes answers one way.' }; },
+    board: function (it, el) { var p = C2().poll[it.i];
+      el.innerHTML = '<span class="cgdbl">📊 Poll Lab</span><div class="cgq">' + esc(p.t) + '</div><div class="fb"><b>Three ways to word it:</b><ol style="margin:6px 0 0">' + p.w.map(function (w) { return '<li class="cgbig" style="font-size:19px">' + esc(w) + '</li>'; }).join('') + '</ol></div><p class="cgbig">📱 Pick how to choose people, how many, and the wording. The rally option means people at ' + esc(p.rally[0]) + '.</p>'; },
+    showBoard: function (it, el, G) { var p = C2().poll[it.i], R = (G.pres || []).filter(Boolean);
+      var line = '<div class="cgpline"><div class="axis"></div>' + [0, 25, 50, 75, 100].map(function (x) { return '<span class="tick" style="left:' + x + '%">' + x + '%</span>'; }).join('') +
+        '<div class="truth" style="left:' + p.truth + '%">⭐<b>' + p.truth + '%</b><small>the truth</small></div>' +
+        R.map(function (r, k) { return '<div class="pm' + (r.val > 55 ? ' l' : '') + '" data-to="' + r.val + '" style="left:50%;top:' + (70 + k * 34) + 'px;--c:' + TEAMS[r.t][1] + '"><i></i>' + TEAMS[r.t][2] + ' <b>' + r.val + '%</b> <small>' + esc(pollLab(r.me, C2().pollMethods).split(' (')[0]) + ' · ' + r.sz + ' · ' + esc(pollLab(r.wd, C2().pollWords).replace(/^\S+\s/, '')) + '</small></div>'; }).join('') + '</div>';
+      el.innerHTML = '<span class="cgdbl">📊 Poll Lab</span><div class="cgq">' + esc(p.t) + '</div><h3 style="margin:6px 0">🗳️ Each team’s poll result</h3>' + line.replace('class="cgpline"', 'class="cgpline" style="height:' + (90 + R.length * 34) + 'px"');
+      setTimeout(function () { [].forEach.call(el.querySelectorAll('.pm'), function (x) { x.style.left = x.getAttribute('data-to') + '%'; }); }, 60); },
+    pad: function (q, el, send, mine) { rowsPad(q, el, send, mine, [
+        { key: 'me', title: '1️⃣ How will you choose people?', opts: C2().pollMethods.map(function (o) { return [o[0], o[0] === 'y' ? '📣 People at ' + q.rally : o[1]]; }) },
+        { key: 'sz', title: '2️⃣ How many people?', opts: C2().pollSizes },
+        { key: 'wd', title: '3️⃣ Which wording?', opts: q.w.map(function (w, k) { return [['n', 'u', 'd'][k], '“' + w + '”']; }) }], '<p><b>📊 ' + esc(q.t) + '</b></p>'); } };
+
+  // ---------- 💵 BUDGET BATTLE ----------
+  GAMES.budget = { title: 'Budget Battle', icon: '💵', rounds: 8, secs: 30, group: 'sim',
+    blurb: 'A program appears. Is it mandatory or discretionary, and how big a slice of the federal budget is it? Watch the budget fill in.',
+    how: ['A federal program appears on the board.', 'On your device: is it 📌 mandatory (set by law), 🗳️ discretionary (Congress decides each year), or 💳 interest on the debt? And how big is it: tiny, medium, or huge?', 'Half the points for each part. 💎 Diamond rounds count double.', 'The budget bar fills in as the game goes. Watch for the surprises!'],
+    init: function (G) { G.bud = []; },
+    deck: function (n) { return shuffle(range(C2().budget.length)).slice(0, n).map(function (i, k) { return { i: i, dbl: k > 0 && Math.random() < 0.25 ? 1 : 0 }; }); },
+    ask: function (it) { var b = C2().budget[it.i]; return { text: b[0], dbl: it.dbl }; },
+    right: function (it, v) { var b = C2().budget[it.i]; return v ? (v.k === b[1] ? 0.5 : 0) + (v.s === b[3] ? 0.5 : 0) : 0; },
+    label: function (it, v) { return v ? [pollLab(v.k, C2().budgetKinds).split(':')[0], pollLab(v.s, C2().budgetSizes).split(':')[0]].filter(Boolean).join(' · ') : ''; },
+    score: function (it, G, st) { G.bud = (G.bud || []).filter(function (x) { return x !== it.i; }).concat([it.i]); return std(it, G, st, it.dbl ? 2 : 1); },
+    reveal: function (it) { var b = C2().budget[it.i]; return { ans: b[0] + ': ' + pollLab(b[1], C2().budgetKinds).split(':')[0].replace(/^\S+\s/, '') + ', about ' + b[2] + '% of federal spending', rule: b[4], src: 'Shares are rounded, approximate recent figures.' }; },
+    bar: function (G) { var B = C2().budget, KC = { m: '#4ab0f5', d: '#f5c537', i: '#ef5b5b' }, items = (G.bud || []).map(function (i) { return B[i]; }), tot = items.reduce(function (a, b) { return a + b[2]; }, 0);
+      return '<div class="small" style="margin-top:12px">💵 The federal budget so far (100% = all federal spending) · <span style="color:#4ab0f5">■ mandatory</span> <span style="color:#f5c537">■ discretionary</span> <span style="color:#ef5b5b">■ interest</span></div><div class="cgbud">' +
+        items.map(function (b) { return '<div style="width:' + b[2] + '%;background:' + KC[b[1]] + '" title="' + esc(b[0]) + ' ' + b[2] + '%"><span>' + (b[2] >= 5 ? esc(b[0].split(' (')[0]) + ' ' + b[2] + '%' : '') + '</span></div>'; }).join('') + '<div style="flex:1;background:transparent"><span class="mute">' + (tot < 99 ? 'everything else ' + Math.round(100 - tot) + '%' : '') + '</span></div></div>'; },
+    board: function (it, el, G) { var q = this.ask(it);
+      el.innerHTML = (q.dbl ? '<span class="cgdbl">💎 Diamond round: double points</span>' : '') + '<div class="cgq" style="font-size:40px;text-align:center;margin:30px 0">💵 ' + esc(q.text) + '</div><p class="cgbig" style="text-align:center">📱 Mandatory, discretionary, or interest? Tiny, medium, or huge?</p>' + this.bar(G); },
+    showBoard: function (it, el, G) { var b = C2().budget[it.i]; var bb = el.querySelector('.cgbud'); if (bb) bb.parentNode.removeChild(bb.previousSibling), bb.outerHTML = this.bar(G);
+      el.querySelector('.cgq').insertAdjacentHTML('afterend', '<div style="text-align:center"><div class="cgstamp ok">' + b[2] + '%</div></div>'); },
+    pad: function (q, el, send, mine) { rowsPad(q, el, send, mine, [{ key: 'k', title: '1️⃣ What kind of spending?', opts: C2().budgetKinds }, { key: 's', title: '2️⃣ How big a slice?', opts: C2().budgetSizes, seg: true }], (q.dbl ? '<span class="cgdbl">💎 Double points</span>' : '') + '<p style="font-size:22px"><b>💵 ' + esc(q.text) + '</b></p>'); } };
+
+  // ---------- 🔺 IRON TRIANGLE ----------
+  var TRI = [['g', '👥 Interest group'], ['c', '🏛️ Congressional committee'], ['a', '🏢 Federal agency']];
+  function triSvg(T, show) { var lab = function (k) { return show ? esc(T[k]) : '❓'; };
+    return '<svg viewBox="0 0 700 380" class="cgtri"><polygon points="350,40 70,330 630,330" fill="#ffffff08" stroke="#a685f2" stroke-width="4"/>' +
+      (show ? '<text x="185" y="175" fill="#cdb9ff" font-size="15" text-anchor="middle" transform="rotate(-46 185 175)">election support →</text><text x="515" y="175" fill="#cdb9ff" font-size="15" text-anchor="middle" transform="rotate(46 515 175)">money + friendly oversight →</text><text x="350" y="318" fill="#cdb9ff" font-size="15" text-anchor="middle">← rules that help the group</text>' : '') +
+      '<foreignObject x="225" y="0" width="250" height="80"><div class="tlab">👥 ' + lab('g') + '</div></foreignObject><foreignObject x="0" y="300" width="250" height="80"><div class="tlab">🏛️ ' + lab('c') + '</div></foreignObject><foreignObject x="450" y="300" width="250" height="80"><div class="tlab">🏢 ' + lab('a') + '</div></foreignObject>' +
+      '<text x="350" y="230" fill="#fff" font-size="22" font-weight="800" text-anchor="middle">' + esc(T.i) + '</text></svg>'; }
+  GAMES.triangle = { title: 'Iron Triangle', icon: '🔺', rounds: 6, secs: 45, group: 'warm',
+    blurb: 'A policy issue appears. Build its iron triangle: the interest group, the committee, and the agency. Then bet on your team.',
+    how: ['The board shows a policy issue, like farm subsidies.', 'On your device, pick the three corners of its iron triangle: 👥 the interest group, 🏛️ the congressional committee, and 🏢 the federal agency.', 'Your team also bets 10, 25, or 50. If at least half your team builds the triangle right, you win the bet; if not, you lose it.', 'Points for every corner you get right.'],
+    deck: function (n) { var T = C2().triangle; return shuffle(range(T.length)).slice(0, n).map(function (i) { var o = {}; TRI.forEach(function (x) { o[x[0]] = shuffle([i].concat(shuffle(range(T.length).filter(function (j) { return j !== i; })).slice(0, 3))); }); return { i: i, o: o }; }); },
+    ask: function (it) { var T = C2().triangle; return { text: T[it.i].i, opts: TRI.map(function (x) { return it.o[x[0]].map(function (j) { return T[j][x[0]]; }); }) }; },
+    right: function (it, v) { if (!v) return 0; var n = 0; TRI.forEach(function (x) { if (v[x[0]] === it.o[x[0]].indexOf(it.i)) n++; }); return n / 3; },
+    label: function (it, v) { if (!v) return ''; var T = C2().triangle, out = []; TRI.forEach(function (x) { if (v[x[0]] != null && v[x[0]] !== it.o[x[0]].indexOf(it.i)) out.push(T[it.o[x[0]][v[x[0]]]][x[0]]); }); return out.length ? 'wrong corner: ' + out[0] : 'all three right'; },
+    score: function (it, G, st) { var note = [];
+      var pts = st.map(function (s, t) { var p = Math.round(100 * s.mult); if (!s.n) return p; var bet = +topOr(s, 'b', 25), win = s.mult >= 0.5; note.push(teamChip(t) + ' bet ' + bet + (win ? ': won!' : ': lost')); return p + (win ? bet : -bet); });
+      return { pts: pts, note: note.join(' · ') }; },
+    reveal: function (it) { var T = C2().triangle[it.i]; return { ans: T.g + ' · ' + T.c + ' · ' + T.a, rule: C2().triangleWhy }; },
+    board: function (it, el) { var T = C2().triangle[it.i]; el.innerHTML = '<span class="cgdbl">🔺 Build the iron triangle</span><div class="cgsvg">' + triSvg(T, false) + '</div><p class="cgbig">📱 Pick the interest group, the committee, and the agency. Then bet.</p>'; },
+    showBoard: function (it, el) { var T = C2().triangle[it.i]; var s = el.querySelector('.cgsvg'); if (s) s.innerHTML = triSvg(T, true); },
+    pad: function (q, el, send, mine) { rowsPad(q, el, send, mine, TRI.map(function (x, k) { return { key: x[0], title: x[1], opts: q.opts[k].map(function (o, j) { return [j, esc(o)]; }) }; }).concat([{ key: 'b', title: '💰 Your team’s bet', def: 25, seg: true, opts: [[10, '10'], [25, '25'], [50, '50']] }]), '<p><b>🔺 ' + esc(q.text) + '</b></p>'); } };
+
+  // ---------- ⚖️ FEDERALISM SLIDER ----------
+  GAMES.fed = { title: 'Federalism Slider', icon: '🎚️', rounds: 10, secs: 25, group: 'warm',
+    blurb: 'Who holds the power: national, state, both, or neither? Plus grants, mandates, and the clauses behind them. The class’s votes slide live.',
+    how: ['A power or a situation appears on the board.', 'Slide it where it belongs: 🇺🇸 national, 🤝 both, 🏠 state, or 🚫 neither. Some rounds ask about grants and mandates, or which part of the Constitution is involved.', 'Watch the board: the class’s answers pile up live as you vote.', 'Teams score for every right answer.'],
+    deck: function (n) { return shuffle(range(C2().fed.length)).slice(0, n).map(function (i) { return { i: i }; }); },
+    ask: function (it) { var f = C2().fed[it.i]; return { text: f[0], kind: f[1], q: C2().fedQ[f[1]], ch: C2().fedOpts[f[1]] }; },
+    right: function (it, v) { return v && v.a === C2().fed[it.i][2] ? 1 : 0; },
+    label: function (it, v) { return v && v.a ? pollLab(v.a, C2().fedOpts[C2().fed[it.i][1]]) : ''; },
+    score: function (it, G, st) { return std(it, G, st); },
+    reveal: function (it) { var f = C2().fed[it.i]; return { ans: pollLab(f[2], C2().fedOpts[f[1]]), rule: f[3] }; },
+    live: function (G, el) { var it = G.deck[G.i], f = C2().fed[it.i], cnt = {}; Object.keys(G.ans).forEach(function (id) { var v = G.ans[id]; if (v && v.a) cnt[v.a] = (cnt[v.a] || 0) + 1; });
+      [].forEach.call(el.querySelectorAll('.cgstop'), function (s) { var k = s.getAttribute('data-k'), n = cnt[k] || 0; s.querySelector('.pile').innerHTML = n ? '<b>' + n + '</b>' + '<span>' + new Array(Math.min(n, 20) + 1).join('•') + '</span>' : ''; }); },
+    board: function (it, el, G) { var q = this.ask(it);
+      el.innerHTML = '<span class="cgdbl">🎚️ ' + esc(q.q) + '</span><div class="cgq" style="font-size:32px">' + esc(q.text) + '</div><div class="cgslide ' + q.kind + '">' + q.ch.map(function (o) { return '<div class="cgstop" data-k="' + o[0] + '"><div class="pile"></div><div class="lab">' + esc(o[1]) + '</div></div>'; }).join('') + '</div><p class="cgbig">📱 Slide it where it belongs on your device.</p>';
+      this.live(G, el); },
+    showBoard: function (it, el, G) { var f = C2().fed[it.i]; [].forEach.call(el.querySelectorAll('.cgstop'), function (s) { s.classList.add(s.getAttribute('data-k') === f[2] ? 'ok' : 'dim'); }); this.live(G, el); },
+    pad: function (q, el, send, mine) { var a = mine && mine.a;
+      function draw() { el.innerHTML = '<p class="small"><b>' + esc(q.q) + '</b></p><p style="font-size:21px"><b>' + esc(q.text) + '</b></p><div class="cgslidepad">' + q.ch.map(function (o) { return '<button data-a="' + o[0] + '"' + (a === o[0] ? ' class="on"' : '') + '>' + esc(o[1]) + '</button>'; }).join('') + '</div>';
+        [].forEach.call(el.querySelectorAll('[data-a]'), function (x) { x.onclick = function () { a = x.getAttribute('data-a'); draw(); send({ a: a }); }; }); }
+      draw(); } };
+
+  // ---------- 🧱 RIGHTS MAP ----------
+  GAMES.rights = { title: 'Rights Map', icon: '🧱', rounds: 10, secs: 35, group: 'big',
+    blurb: 'Claim squares on the Bill of Rights board by answering civil liberties questions. Steal another team’s square, if you dare. Learn which rights apply to the states.',
+    how: ['The board is the Bill of Rights: 14 protections. Each round offers 3 of them.', 'Answer the civil liberties question, and vote on which offered square your team wants.', 'At least half your team right claims an empty square. Stealing another team’s square takes 75% right. If two teams go for the same square, the higher score takes it.', 'Each claimed square shows whether that right applies to the states (selective incorporation). Squares are worth 50 each.'],
+    init: function (G) { G.own = {}; },
+    deck: function (n) { var q = courseQ([3], n); return q.map(function (x) { x.sq = shuffle(range(C2().rights.length)).slice(0, 3).sort(function (a, b) { return a - b; }); return x; }); },
+    ask: function (it) { var q = cq(it); return { text: q.text, ch: q.ch, sq: it.sq }; },
+    pubx: function (q, G) { q.own = G.own || {}; },
+    right: function (it, v) { return v && v.a === it.o.indexOf(0) ? 1 : 0; },
+    label: function (it, v) { return v && v.a != null ? strip(cq(it).ch[v.a]) : ''; },
+    score: function (it, G, st) { var R = C2().rights, want = {}, note = []; G.own = G.own || {};
+      st.forEach(function (s, t) { if (!s.n) return; var k = +topOr(s, 'sq', 0), sq = it.sq[k] != null ? it.sq[k] : it.sq[0], cur = G.own[sq];
+        if (cur === t) { note.push(teamChip(t) + ' already owns ' + R[sq][0]); return; }
+        var need = cur != null ? 0.75 : 0.5; if (s.mult >= need - 1e-9) (want[sq] = want[sq] || []).push([t, s.mult]); else note.push(teamChip(t) + ' missed ' + R[sq][0] + (cur != null ? ' (a steal needs 75%)' : '')); });
+      var pts = st.map(function (s) { return Math.round(100 * s.mult); });
+      Object.keys(want).forEach(function (sq) { var a = want[sq].sort(function (x, y) { return y[1] - x[1]; }); if (a[1] && a[1][1] === a[0][1]) { note.push('🤝 ' + R[sq][0] + ': a tie, nobody claims it'); return; }
+        var t = a[0][0], prev = G.own[sq]; G.own[sq] = t; pts[t] += 50; if (prev != null) pts[prev] -= 50; note.push(teamChip(t) + (prev != null ? ' STOLE ' : ' claimed ') + R[sq][0] + (prev != null ? ' from ' + teamChip(prev) : '')); });
+      G.lastSq = Object.keys(want).map(Number);
+      return { pts: pts, note: note.join(' · ') }; },
+    reveal: function (it) { var q = cq(it); return { ans: strip(q.ch[q.right]), rule: q.why, src: q.topic ? 'Topic ' + q.topic : '' }; },
+    map: function (G, offer, show) { var R = C2().rights, own = G.own || {};
+      return '<div class="cgrmap">' + R.map(function (r, k) { var t = own[k], on = offer && offer.indexOf(k) >= 0;
+        return '<div class="' + (on ? 'offer ' : '') + (t != null ? 'owned' : '') + '" style="' + (t != null ? '--c:' + TEAMS[t][1] : '') + '"><div class="am">' + ord(r[1]) + '</div><b>' + esc(r[0]) + '</b>' + (t != null ? '<div class="who">' + TEAMS[t][2] + ' ' + TEAMS[t][0] + '</div><div class="fact">' + (r[2] ? '✅ Applies to the states' : '🚫 NOT applied to the states') + '</div>' + (show && (G.lastSq || []).indexOf(k) >= 0 ? '<div class="fact small">' + esc(r[3]) + '</div>' : '') : '') + '</div>'; }).join('') + '</div>'; },
+    board: function (it, el, G) { var q = this.ask(it); mcBoard(q, el, '<span class="cgdbl">🧱 Up for grabs: ' + it.sq.map(function (k) { return esc(C2().rights[k][0]); }).join(' · ') + '</span>'); el.insertAdjacentHTML('beforeend', this.map(G, it.sq)); },
+    showBoard: function (it, el, G) { mcShow(el, it.o.indexOf(0)); var m = el.querySelector('.cgrmap'); if (m) m.outerHTML = this.map(G, it.sq, true); if (G.i + 1 >= G.deck.length) el.insertAdjacentHTML('beforeend', '<div class="fb" style="margin-top:8px">' + esc(C2().rightsWhy) + '</div>'); },
+    pad: function (q, el, send, mine) { var R = C2().rights, own = q.own || {};
+      mcPad(q, el, send, mine, [{ key: 'sq', title: '🧱 Which square should your team claim?', def: 0, opts: q.sq.map(function (k, j) { var t = own[k]; return [j, esc(R[k][0]) + (t != null ? ' (' + TEAMS[t][2] + ' owns it: steal needs 75%)' : '')]; }) }]); } };
+
+  // ---------- 💎 AMENDMENT AUCTION ----------
+  var AUCSETS = ['q1', 'q2', 'qd', 'qa', 'qr'];
+  GAMES.auction = { title: 'Amendment Auction', icon: '💎', rounds: 8, secs: 40, group: 'big',
+    blurb: 'A card goes up for auction: a case, a document, an amendment, or an article. Bid on it, then prove you know it. Big bids, big risks.',
+    how: ['Each round, one card goes up for auction: a required case, a founding document, an amendment, or an article of the Constitution.', 'Everyone answers the question about the card AND votes on a bid: 0, 25, 50, or 100. Your team’s bid is the one most of your team picked.', 'The team with the highest bid wins the card. If at least half that team is right, it earns DOUBLE its bid. If not, it loses the bid. Tied top bids cancel out.', 'Every team also earns points for right answers, so even a 0 bid can pay.'],
+    deck: function (n) { var all = [], seen = {}; AUCSETS.forEach(function (k) { (GV.ra[k] || []).forEach(function (x, j) { if (x.c && x.c.length === 4) all.push({ s: k, k: j, ref: x.ref }); }); });
+      return shuffle(all).filter(function (x) { if (seen[x.ref]) return false; seen[x.ref] = 1; return true; }).slice(0, n).map(function (x) { return { s: x.s, k: x.k, o: shuffle([0, 1, 2, 3]) }; }); },
+    item: function (it) { return GV.ra[it.s][it.k]; },
+    ask: function (it) { var x = this.item(it); return { text: x.q, ch: it.o.map(function (k) { return x.c[k]; }), card: strip((GV.refName ? GV.refName(x.ref) : x.ref) || x.ref), kind: { q1: '⚖️ Case', q2: '⚖️ Case', qd: '📜 Document', qa: '📃 Amendment', qr: '🏛️ Article' }[it.s] }; },
+    right: function (it, v) { return v && v.a === it.o.indexOf(0) ? 1 : 0; },
+    label: function (it, v) { return v && v.a != null ? strip(this.ask(it).ch[v.a]) : ''; },
+    score: function (it, G, st) { var bids = st.map(function (s) { return s.n ? +topOr(s, 'b', 0) : 0; }), max = Math.max.apply(null, bids), win = -1, note = [];
+      if (max > 0) { var tops = bids.map(function (b, t) { return b === max ? t : -1; }).filter(function (t) { return t >= 0; }); if (tops.length === 1) win = tops[0]; else note.push('🤝 Tied top bids of ' + max + ': no sale'); }
+      var pts = st.map(function (s, t) { var p = Math.round(50 * s.mult); if (t === win) { var ok = s.mult >= 0.5; p += ok ? 2 * max : -max; note.unshift('🔨 SOLD to ' + teamChip(t) + ' for ' + max + ': ' + (ok ? 'they knew it, +' + 2 * max + '!' : 'not enough right, −' + max)); } return p; });
+      G.sold = win >= 0 ? [win, max] : null;
+      return { pts: pts, note: note.join(' · ') || 'No bids this round.' }; },
+    reveal: function (it) { var x = this.item(it); return { ans: strip(x.c[0]), rule: strip(x.w && x.w[0]) }; },
+    board: function (it, el) { var q = this.ask(it);
+      mcBoard(q, el, '<div class="cgcardup"><div class="k">' + q.kind + '</div><div class="n">' + esc(q.card) + '</div><div class="g">🔨 Going once… going twice…</div></div>'); el.querySelector('p.cgbig').textContent = '📱 Answer AND bid: 0, 25, 50, or 100.'; },
+    showBoard: function (it, el, G) { mcShow(el, it.o.indexOf(0)); var g = el.querySelector('.cgcardup .g'); if (g) g.innerHTML = G.sold ? '🔨 SOLD to ' + teamChip(G.sold[0]) + ' for ' + G.sold[1] + '!' : '🔨 No sale this round'; },
+    pad: function (q, el, send, mine) { q.pre = '<div class="cgcardup small"><div class="k">' + q.kind + '</div><div class="n" style="font-size:22px">' + esc(q.card) + '</div></div>'; mcPad(q, el, send, mine, [{ key: 'b', title: '🔨 Your bid', def: 0, opts: [[0, '0'], [25, '25'], [50, '50'], [100, '100']] }]); } };
+
   // 🎯 Confidence: after every third round, students may say how sure they are before the answer shows. Optional, no points, anonymous.
   function cfRound(G) { return !!G.conf && (G.i + 1) % 3 === 0; }
   var CONF = [[1, '💪 I’m sure'], [2, '🤔 I think I’m right'], [3, '🎲 I’m guessing']];
   function teamMult(s, elig) { s.elig = elig; s.need = Math.ceil(elig / 2); s.den = Math.max(s.n, s.need); s.mult = s.den ? s.sum / s.den : 0; s.enough = s.n > 0 && s.n >= s.need; return s; }
-  var GROUPS = [['warm', '⚡ Quick warm-ups (5 to 10 minutes)', ['vault', 'tug', 'flaw']], ['big', '🎲 Strategy games', ['court', 'branch', 'bill', 'race']], ['skill', '📝 Exam skills', ['chart', 'relay']]];
+  var GROUPS = [['warm', '⚡ Quick warm-ups (5 to 10 minutes)', ['vault', 'tug', 'flaw', 'fed', 'triangle']], ['big', '🎲 Strategy games', ['court', 'branch', 'bill', 'race', 'rights', 'auction']], ['sim', '🧪 Hands-on simulations', ['lines', 'poll', 'budget']], ['skill', '📝 Exam skills', ['chart', 'relay']]];
 
   // =====================================================================================================
   // THE PROJECTOR (#class)
@@ -446,7 +687,8 @@
     document.body.appendChild(ov); var b = ov.querySelector('#cgovb'); g.board(it, b, G);
     [].forEach.call(b.querySelectorAll('.cgvault,.cgrope,.cgbill,.cgbench,.cglegend,.cgtrack'), function (x) { x.remove(); });
     [].forEach.call(b.querySelectorAll('p.cgbig'), function (x) { if (/📱/.test(x.textContent)) x.remove(); });
-    if (b.querySelector('.cgch') && it.o) { var rp = G.gid === 'flaw' ? it.o.indexOf(it.i) : it.o.indexOf(0); mcShow(b, rp); }
+    if (b.querySelector('.cgch') && it.o && !it.o.g) { var rp = G.gid === 'flaw' ? it.o.indexOf(it.i) : it.o.indexOf(0); mcShow(b, rp); }
+    [].forEach.call(b.querySelectorAll('.cgrmap,.cgbud,.cglive'), function (x) { x.remove(); });
     var w = topWrong(r);
     b.insertAdjacentHTML('beforeend', '<div class="fb ok" style="margin-top:12px"><div class="cgbig"><b>' + esc(r.res.ans) + '</b></div>' + (r.res.rule ? '<div>' + esc(r.res.rule) + '</div>' : '') + ref(r.res.src) +
       '<div class="cgbig" style="margin-top:8px">' + pc(r.sum, r.n) + '% of the class got it right (' + Math.round(r.sum) + ' of ' + r.n + ').' + (w ? ' Most common wrong answer: <b>' + esc(w.a) + '</b> (' + w.p + '%).' : '') + '</div>' + spread(r) + '</div>');
@@ -516,6 +758,7 @@
     function publish() {
       var it = G.deck[G.i], q = G.phase === 'ask' || G.phase === 'show' ? g.ask(it) : null;
       if (q && G.gid === 'branch') q.roles = G.score.map(function (s, t) { return roleOf(t, G.i); });
+      if (q && g.pubx) g.pubx(q, G);
       H.conn.send({ a: 'pub', s: { r: G.phase === 'lobby' || G.phase === 'end' ? G.code + '-' + G.phase : rkey(), g: G.gid, ph: G.phase, open: G.phase === 'ask', ends: G.ends || 0, secs: G.secs, n: G.i + 1, of: G.deck.length,
         q: q, res: G.phase === 'show' ? G.res : null, nt: G.nt, teamOf: G.teamOf, score: G.score, cf: G.phase === 'ask' && G.cfRound ? 1 : 0 } });
     }
@@ -658,6 +901,89 @@
       else body.innerHTML = '<p>👀 Look at the board…</p>';
     }
   }
-  window.addEventListener('hashchange', function () { var h = location.hash; if (!/^#class/.test(h)) stopHost(); if (!/^#join/.test(h)) stopPlayer(); if (!/^#(class|join)/.test(h)) { var m = document.getElementById('app'); if (m) m.style.maxWidth = ''; } });
-  window.GOVGAMES = { host: host, join: join, games: GAMES, _stats: statsHtml, _mult: teamMult, _chart: chartSvg, _tug: tugItems, _top: top };
+  // =====================================================================================================
+  // 🎮 SOLO MODE (2026-12-11, Colleen: "students should also be able to play games solo"). The same games, one player,
+  // no timer, no room and nothing sent anywhere. The player is a team of one, so team rules (bets, bids, claims) still work.
+  // Best scores stay on this device (SOLOK).
+  // =====================================================================================================
+  var SOLOK = 'aslcool-apgov-solo', SOLO_SKIP = { relay: 1 };      // relay splits one essay across a team: it needs classmates
+  var SOLO_NOTE = { tug: 'You pull for the Federalists every round.', branch: 'You play a different branch each round. On-duty rounds count double.', court: 'Your vote is the whole Court.', race: 'You run the campaign alone: can you reach 270?', poll: 'Your poll runs against the truth: get within a few points.', rights: 'Claim as many squares as you can.', auction: 'Bid on every card: a right answer pays double your bid, a wrong one loses it.', triangle: 'Bet on yourself: all three corners right wins the bet.' };
+  function soloBest() { try { return JSON.parse(localStorage.getItem(SOLOK) || '{}'); } catch (e) { return {}; } }
+  function soloIds() { var out = []; GROUPS.forEach(function (gr) { gr[2].forEach(function (id) { if (!SOLO_SKIP[id]) out.push(id); }); }); return out; }
+  function solo(main, gid) {
+    css(); stopHost(); stopPlayer(); wide(main, true);
+    gid = gid || (/^#solo\/(\w+)/.exec(location.hash) || [])[1];
+    var best = soloBest();
+    if (!gid || !GAMES[gid] || SOLO_SKIP[gid]) {
+      main.innerHTML = '<div class="crumbs"><a class="back" href="#">← Home</a></div><div class="card"><h2>🎮 Play solo</h2><p>The class games, just for you. No timer and no code: take your time, read every explanation, and try to beat your best score.</p>' +
+        GROUPS.map(function (gr) { var ids = gr[2].filter(function (id) { return !SOLO_SKIP[id]; }); if (!ids.length) return ''; return '<h3 style="margin:14px 0 8px">' + gr[1].replace(/\s*\(.*\)/, '') + '</h3><div class="cgcards">' + ids.map(function (id) { var g = GAMES[id], b = best[id]; return '<a class="cgcard" href="#solo/' + id + '"><b>' + g.icon + ' ' + esc(g.title) + '</b>' + esc(g.blurb) + (b ? '<div class="small" style="margin-top:6px">⭐ Your best: ' + b.s + ' (' + b.p + '% right)</div>' : '') + '</a>'; }).join('') + '</div>'; }).join('') + '</div>';
+      return;
+    }
+    var g = GAMES[gid], ro = g.roundsOpts || [5, g.rounds, 10].filter(function (v, k, a) { return a.indexOf(v) === k; }).sort(function (x, y) { return x - y; });
+    var intro = function () {
+      main.innerHTML = '<div class="crumbs"><a class="back" href="#solo">← Solo games</a></div><div class="card cgp" style="max-width:820px;margin:0 auto"><h2>' + g.icon + ' ' + esc(g.title) + ' <span class="small">solo</span></h2><p>' + esc(g.blurb) + '</p>' +
+        (SOLO_NOTE[gid] ? '<div class="fb">🎮 <b>Solo:</b> ' + esc(SOLO_NOTE[gid]) + '</div>' : '') + '<h3>How to play</h3><ol>' + g.how.map(function (x) { return '<li>' + esc(x.replace(/ on your device/gi, '').replace(/your team’s|your team's/gi, 'your').replace(/your team/gi, 'you')) + '</li>'; }).join('') + '</ol>' +
+        '<div class="cgrow"><h4>How many rounds?</h4><div class="cgseg" id="soro">' + ro.map(function (n) { return '<button data-n="' + n + '"' + (n === g.rounds ? ' class="on"' : '') + '>' + n + '</button>'; }).join('') + '</div></div>' +
+        (best[gid] ? '<p>⭐ Your best: <b>' + best[gid].s + '</b> (' + best[gid].p + '% right)</p>' : '') + '<button class="btn primary" id="sogo" style="font-size:20px;width:100%">▶ Start</button></div>';
+      var n = g.rounds; [].forEach.call(main.querySelectorAll('#soro [data-n]'), function (b) { b.onclick = function () { n = +b.getAttribute('data-n'); [].forEach.call(main.querySelectorAll('#soro [data-n]'), function (x) { x.classList.toggle('on', x === b); }); }; });
+      main.querySelector('#sogo').onclick = function () { start(n); };
+    };
+    var G, cur;
+    function start(n) {
+      var nt = g.teams || 1;
+      G = { gid: gid, solo: 1, deck: g.deck(n), i: 0, score: range(nt).map(function () { return 0; }), teamOf: { me: 0 }, nt: nt, ans: {}, right: 0, phase: 'ask' };
+      if (g.init) g.init(G);
+      ask();
+    }
+    function frame(inner) {
+      main.innerHTML = '<div class="crumbs"><a class="back" href="#solo">← Solo games</a></div><div class="cgsolo"><div class="cgban" style="background:var(--purple);color:#111"><span>' + g.icon + '</span><span class="grow">' + esc(g.title) + ' · round ' + (G.i + 1) + ' of ' + G.deck.length + '</span><span>⭐ ' + G.score[0] + '</span></div>' + inner + '</div>';
+    }
+    function tidy(b) {
+      [].forEach.call(b.querySelectorAll('p.cgbig'), function (x) { if (/📱/.test(x.textContent)) x.remove(); });
+      [].forEach.call(b.querySelectorAll('.cglive'), function (x) { x.remove(); });
+    }
+    function ask() {
+      G.phase = 'ask'; G.ans = {}; cur = undefined;
+      var it = G.deck[G.i], q = g.ask(it);
+      if (gid === 'branch') q.roles = G.score.map(function (s, t) { return roleOf(t, G.i); });
+      if (g.pubx) g.pubx(q, G);
+      frame('<div class="cgsolob"><div class="card stage" id="sob"></div><div class="card" id="sop"><div id="cgpad"></div><button class="btn primary" id="sochk" style="width:100%;font-size:20px;margin-top:12px" disabled>✔ Check my answer</button></div></div>');
+      var b = main.querySelector('#sob'); g.board(it, b, G); tidy(b);
+      if (gid === 'branch') b.insertAdjacentHTML('afterbegin', '<div class="fb">🎮 This round you are ' + esc(roleOf(0, G.i)) + '.</div>');
+      var chk = main.querySelector('#sochk');
+      g.pad(q, main.querySelector('#cgpad'), function (v) { cur = v; chk.disabled = false; }, undefined, 0);
+      chk.onclick = check;
+    }
+    function check() {
+      if (cur === undefined) return;
+      var it = G.deck[G.i], st = G.score.map(function () { return { n: 0, sum: 0, vk: {} }; }), r = g.right(it, cur), s = st[0];
+      G.ans = { me: cur }; G.ansList = [cur];
+      s.n = 1; s.sum = r; if (cur && typeof cur === 'object') Object.keys(cur).forEach(function (k) { var x = cur[k]; if (x == null || typeof x === 'object') return; s.vk[k] = {}; s.vk[k][x] = 1; });
+      st.forEach(function (x, t) { teamMult(x, t === 0 ? 1 : 0); });
+      var sc = g.score(it, G, st, G.i + 1 >= G.deck.length), rv = g.reveal(it), p = sc.pts[0] || 0;
+      G.score[0] = Math.max(0, G.score[0] + p); G.right += r;
+      G.res = { ok: { me: r }, ans: rv.ans, rule: rv.rule, src: rv.src, pts: sc.pts, note: sc.note || '' };
+      G.phase = 'show';
+      var last = G.i + 1 >= G.deck.length;
+      frame('<div class="cgsolob"><div class="card stage" id="sob"></div><div class="card" id="sop"><div class="cgres">' + (r >= 1 ? '✅ You got it!' : r > 0 ? '🟡 ' + Math.round(r * 100) + '% right' : '❌ Not this time') + '</div>' +
+        '<p style="text-align:center;font-size:22px"><b>' + (p >= 0 ? '+' : '') + p + '</b> points</p>' + (sc.note ? '<div class="small" style="text-align:center;margin-bottom:8px">' + soloNote(sc.note) + '</div>' : '') +
+        '<div class="fb ' + (r >= 1 ? 'ok' : 'no') + '"><b>' + esc(rv.ans) + '</b>' + (rv.rule ? '<div>' + esc(rv.rule) + '</div>' : '') + ref(rv.src) + '</div>' +
+        '<button class="btn primary" id="sonext" style="width:100%;font-size:20px;margin-top:12px">' + (last ? '🏁 See my score' : 'Next ➜') + '</button></div></div>');
+      var b = main.querySelector('#sob'); g.board(it, b, G); g.showBoard(it, b, G); tidy(b);
+      var nx = main.querySelector('#sonext'); nx.onclick = function () { if (last) end(); else { G.i++; ask(); } }; nx.focus();
+    }
+    function soloNote(n) { return n.split(teamChip(0)).join('<b>You</b>').replace(/<b>You<\/b> (was|is)\b/g, function (m, w) { return '<b>You</b> ' + (w === 'was' ? 'were' : 'are'); }).replace(/<b>You<\/b> (bet|missed|claimed|stayed|already owns)/g, function (m, w) { return '<b>You</b> ' + (w === 'already owns' ? 'already own' : w); }).replace(/to <b>You<\/b>/g, 'to <b>you</b>').replace(/from <b>You<\/b>/g, 'from <b>you</b>'); }
+    function end() {
+      var pct = Math.round(100 * G.right / G.deck.length), bs = soloBest(), old = bs[gid], isBest = !old || G.score[0] > old.s;
+      if (isBest) { bs[gid] = { s: G.score[0], p: pct }; try { localStorage.setItem(SOLOK, JSON.stringify(bs)); } catch (e) {} }
+      main.innerHTML = '<div class="crumbs"><a class="back" href="#solo">← Solo games</a></div><div class="card cgp" style="max-width:720px;margin:0 auto;text-align:center"><div style="font-size:60px">' + (pct >= 80 ? '🏆' : pct >= 60 ? '🎉' : '💪') + '</div><h2>' + g.icon + ' ' + esc(g.title) + ': done!</h2>' +
+        '<div class="cgres">⭐ ' + G.score[0] + ' points</div><p style="font-size:20px">You got <b>' + pct + '%</b> right.' + (isBest ? (old ? ' 🎊 A new best score!' : '') : ' Your best is ' + old.s + '.') + '</p>' +
+        '<p>' + (pct >= 80 ? 'Excellent work. Try a harder game next!' : pct >= 60 ? 'Good work. Play again to lock it in.' : 'Every round teaches something. Play again and read each explanation.') + '</p>' +
+        '<div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn primary" id="soagain">🔁 Play again</button><a class="btn" href="#solo">🎮 Another solo game</a><a class="btn" href="#">🏠 Home</a></div></div>';
+      main.querySelector('#soagain').onclick = intro;
+    }
+    intro();
+  }
+  window.addEventListener('hashchange', function () { var h = location.hash; if (!/^#class/.test(h)) stopHost(); if (!/^#join/.test(h)) stopPlayer(); if (!/^#(class|join|solo)/.test(h)) { var m = document.getElementById('app'); if (m) m.style.maxWidth = ''; } });
+  window.GOVGAMES = { host: host, join: join, solo: solo, soloIds: soloIds, games: GAMES, _stats: statsHtml, _mult: teamMult, _chart: chartSvg, _tug: tugItems, _top: top };
 })();
