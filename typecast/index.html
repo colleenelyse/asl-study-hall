@@ -241,13 +241,25 @@
   .tile:active { transform: scale(.97); }
   .tile[aria-pressed="true"] { background: #3d3348; color: var(--paper); border-color: var(--gold); }
   .tile.shake { animation: shake .35s; }
-  /* Sort / hunches (Colleen 2026-12-06): letter marks in colors outside the four group colors */
+  /* Sort / hunches (Colleen 2026-12-06; 2026-12-10: no letters on the cards, shades of grey instead, never a game color).
+     A card in a hunch turns that hunch's grey (a picture card gets a grey frame); a card in more than one hunch also shows a small grey bar for each. */
   .tile { position: relative; }
-  .hmarks { position: absolute; top: 3px; right: 4px; display: flex; gap: 2px; }
-  .hmarks i, .hchip .hl { font-style: normal; font-weight: 800; font-size: 11px; line-height: 16px; min-width: 16px; height: 16px; border-radius: 8px; text-align: center; color: #fff; padding: 0 3px; }
-  .h0 .hl, .hmarks i.h0 { background: #2a8c80; } .h1 .hl, .hmarks i.h1 { background: #3f6fb0; } .h2 .hl, .hmarks i.h2 { background: #b8860b; } .h3 .hl, .hmarks i.h3 { background: #5b8c3a; }
+  .deck .tile.hg0, .deck .tile.sorting[aria-pressed="true"].hg0 { background: #e2e2e2; color: var(--ink); }
+  .deck .tile.hg1, .deck .tile.sorting[aria-pressed="true"].hg1 { background: #b9b9b9; color: var(--ink); }
+  .deck .tile.hg2, .deck .tile.sorting[aria-pressed="true"].hg2 { background: #8f8f8f; color: var(--ink); }
+  .deck .tile.hg3, .deck .tile.sorting[aria-pressed="true"].hg3 { background: #5c5c5c; color: #fff; }
+  .deck .tile.pic.hg0 { box-shadow: 0 0 0 6px #e2e2e2 inset; } .deck .tile.pic.hg1 { box-shadow: 0 0 0 6px #b9b9b9 inset; }
+  .deck .tile.pic.hg2 { box-shadow: 0 0 0 6px #8f8f8f inset; } .deck .tile.pic.hg3 { box-shadow: 0 0 0 6px #5c5c5c inset; }
+  .hbars { position: absolute; left: 6px; right: 6px; bottom: 4px; display: flex; gap: 3px; pointer-events: none; }
+  .hbars i { flex: 1; height: 5px; border-radius: 3px; border: 1px solid rgba(0,0,0,.35); }
+  .g0 { background: #e2e2e2; } .g1 { background: #b9b9b9; } .g2 { background: #8f8f8f; } .g3 { background: #5c5c5c; }
+  .hchip .hl { display: inline-block; width: 16px; height: 16px; border-radius: 4px; border: 1px solid rgba(255,255,255,.6); vertical-align: -3px; }
   .tile.sorting { outline: 2px dashed rgba(212,175,55,.55); outline-offset: -4px; }
-  .deck .tile.sorting[aria-pressed="true"], .tile.sorting.inh { background: #e9f4f1; color: var(--ink); border-color: #2a8c80; }
+  .deck .tile.sorting[aria-pressed="true"], .tile.sorting.inh { color: var(--ink); outline: 3px solid var(--gold); outline-offset: -5px; }
+  /* 2026-12-10: Show names on Difficult and Expert picture boards: the picture's name under it, never its show */
+  .tile.pic.named { flex-direction: column; }
+  .tile.pic.named img { height: auto; min-height: 0; flex: 1 1 0; }
+  .tile.pic .pname { display: block; font-size: 11px; font-weight: 650; line-height: 1.15; color: var(--ink); padding: 1px 2px 0; }
   .sortbar { margin: 6px 0; padding: 6px 8px; border: 1px solid rgba(212,175,55,.45); border-radius: 10px; display: grid; gap: 6px; }
   .hchips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
   .hchip { display: inline-flex; align-items: center; gap: 6px; background: transparent; color: var(--paper); border: 1px solid rgba(212,175,55,.6); border-radius: 999px; padding: 3px 10px 3px 4px; font: inherit; font-size: 13px; cursor: pointer; }
@@ -810,10 +822,14 @@
   // picture puzzles (type 'pictures', 2026-12-06): a tile is a picture id; p.pictures[id] = { alt, file }. Words for it come from tname().
   function picOf(t) { return S && S.p && (S.p.type === 'pictures' || S.p.type === 'mixed') && S.p.pictures ? S.p.pictures[t] || null : null; }      // mixed (2026-12-07): words + one picture per group
   function tname(t) { var x = picOf(t); return x ? x.alt : t; }
+  function picBoard() { return S.p.type === 'pictures' || S.p.type === 'mixed'; }
+  // Colleen 2026-12-10: Difficult and Expert picture boards get a Show names button (the picture's name under it, never its show)
+  function namesOk() { return picBoard() && (S.p.knowledge === 'hard' || S.p.knowledge === 'expert'); }
   function picImg(t, cls) { var x = picOf(t); return x ? el('img', { src: x.file, alt: x.alt, class: cls || null, draggable: 'false', decoding: 'async' }) : null; }
   function showT(t) { if (S && S.p && S.p.type === 'pairs') t = t.replace(' & ', '\n& ');      // a pair: one name per line
     return t.replace(/[A-Za-z]{12,}/g, function (w) { return BREAKS[w] ? BREAKS[w].replace(/-/g, '\u00ad') : w; }); }
-  function nudge(g) { if (S.p.type === 'pictures' || S.p.type === 'mixed') return 'Here is one group.'; var c = cat(g), k = c.round + '|' + c.name, h = (window.TC_HINTS || {})[k] || (window.TC_HINTS_AUTO || {})[k]; if (h) return h; var n = (NUDGE[c.round] || {})[c.family]; return 'One group is about ' + (n || 'something its ' + (c.round || 'tiles') + ' share') + '.'; }
+  function nudge(g) { if (S.p.type === 'pictures' || S.p.type === 'mixed') return '';      // 2026-12-10: no "Here is one group." (her ruling: never helpful)
+    var c = cat(g), k = c.round + '|' + c.name, h = (window.TC_HINTS || {})[k] || (window.TC_HINTS_AUTO || {})[k]; if (h) return h; var n = (NUDGE[c.round] || {})[c.family]; return 'One group is about ' + (n || 'something its ' + (c.round || 'tiles') + ' share') + '.'; }
   function hintTarget() {
     var open = S.p.groups.filter(function (g) { return S.solved.indexOf(g) < 0; })
       .sort(function (a, b) { return ORDER.indexOf(a.level) - ORDER.indexOf(b.level); });
@@ -824,11 +840,20 @@
   function useHint() {
     if (S.over) return; var g = hintTarget(); if (!g) return;
     if (Date.now() - (S.hintAt || 0) < 600) return; S.hintAt = Date.now();      // 2026-12-06: a quick double tap is ONE hint
-    S.pulse = null; S.lastTile = null;      // 2026-12-06: a new hint stops any glow still running from the last one
+    S.pulse = null; S.lastTile = null; S.lastTile2 = null;      // 2026-12-06: a new hint stops any glow still running from the last one
     // Colleen 2026-12-06: on picture boards the first hint ("Each group is 4 things from one musical") is true for every group, so it is skipped:
     // the first hint already lights up a picture.
     var fresh = !S.clue || S.clue.g !== g; if (fresh) S.clue = { g: g, step: 1 };
-    if (!fresh || S.p.type === 'pictures' || S.p.type === 'mixed') {
+    // Colleen 2026-12-10: "Here is one group. X is in it." is never helpful, so on picture and Words + Pictures boards the first hint
+    // for a group names TWO of its cards at once (one hint), and both light up.
+    if (fresh && (S.p.type === 'pictures' || S.p.type === 'mixed')) {
+      var two = g.tiles.filter(function (x) { return S.hinted.indexOf(x) < 0 && S.left.indexOf(x) >= 0; }).slice(0, 2), had = g.tiles.filter(function (x) { return S.hinted.indexOf(x) >= 0 && S.left.indexOf(x) >= 0; }).length;
+      two = two.slice(0, Math.max(0, 2 - had));
+      two.forEach(function (x) { S.hinted.push(x); });
+      S.clue.step = 3; S.lastTile = two[0] || null; S.lastTile2 = two[1] || null;
+      if (two.length) S.pulse = { t: two[0], t2: two[1], at: Date.now() };
+      if (!two.length) S.clue.step = 4;
+    } else if (!fresh || S.p.type === 'pictures' || S.p.type === 'mixed') {
       S.clue.step++;
       if (S.clue.step <= 3) {
         var t = g.tiles.filter(function (x) { return S.hinted.indexOf(x) < 0 && S.left.indexOf(x) >= 0; })[0];
@@ -841,7 +866,7 @@
   // Colleen 2026-12-06: reread the latest hint and replay its glow, free (S.hints does not change). Only the latest hint's tile, if it named one.
   function replayHint() {
     if (S.over || !S.clue || S.solved.indexOf(S.clue.g) >= 0) return;
-    S.pulse = S.lastTile && S.left.indexOf(S.lastTile) >= 0 ? { t: S.lastTile, at: Date.now() } : null;
+    S.pulse = S.lastTile && S.left.indexOf(S.lastTile) >= 0 ? { t: S.lastTile, t2: S.lastTile2 && S.left.indexOf(S.lastTile2) >= 0 ? S.lastTile2 : null, at: Date.now() } : null;
     render(); say('Hint: ' + hintText());
   }
   function tilesPhrase(g, tiles) {
@@ -850,7 +875,8 @@
     var notes = tiles.map(function (t) { return oneShow && S.p.type !== 'shows' ? '' : tileNote(t); });
     var same = tiles.length > 1 && notes[0] && notes.every(function (n) { return n === notes[0]; });
     var names = tiles.map(function (t, i) { return tname(t) + (!same && notes[i] ? ' (' + notes[i] + ')' : ''); }).join(' and ');
-    return ' ' + names + (same ? ' (both ' + notes[0] + ')' : '') + (tiles.length > 1 ? ' are' : ' is') + ' in it.';
+    return (S.p.type === 'pictures' || S.p.type === 'mixed') && S.clue && S.clue.step < 4 ? names + (tiles.length > 1 ? ' are in the same group.' : ' is in a group.')      // 2026-12-10
+      : ' ' + names + (same ? ' (both ' + notes[0] + ')' : '') + (tiles.length > 1 ? ' are' : ' is') + ' in it.';
   }
   function hintText() {
     var g = S.clue.g, tiles = S.hinted.filter(function (t) { return g.tiles.indexOf(t) >= 0; });
@@ -870,7 +896,9 @@
   // the opening year on show boards.
   function tileNote(t, onCard) {
     // Colleen 2026-12-04: the "Show titles" button puts "from <musical>" on EVERY card of a character or song board (never on show boards)
-    if (onCard ? !(S.titles && S.p.type !== 'shows') : (S.hinted.indexOf(t) < 0 && !(S.titles && S.p.type !== 'shows'))) return '';   // 2026-12-06: no note left on a hinted card
+    // 2026-12-10: on picture and Words + Pictures boards the button shows picture names instead (picBoard), never a show
+    var tOn = S.titles && S.p.type !== 'shows' && !picBoard();
+    if (onCard ? !tOn : (S.hinted.indexOf(t) < 0 && !tOn)) return '';   // 2026-12-06: no note left on a hinted card
     if (S.p.type === 'shows') { var I = (window.TC_SHOWINFO || {})[t]; return I && I.year ? 'opened ' + I.year : ''; }
     var g = groupOf(t), m = g && (cat(g).members || []).filter(function (x) { return x.t === t || x.alt === t; })[0];
     if (m && m.show && S.hinted.indexOf(t) < 0 && (S.p.knowledge === 'hard' || S.p.knowledge === 'expert')) {
@@ -885,7 +913,7 @@
   }
   function hintLine() { var a = [];
     if (S.hints) a.push('💡 ' + S.hints + ' hint' + (S.hints === 1 ? '' : 's'));
-    if (S.titlesUsed) a.push('🎭 show titles on');
+    if (S.titlesUsed) a.push(picBoard() ? '🖼️ picture names on' : '🎭 show titles on');
     return a.join(' · '); }
 
   // Colleen 2026-12-06 (Difficult and Expert): "help me sort through red herrings". Sort mode: up to 4 hunches (A-D), each any number
@@ -901,7 +929,7 @@
     S.hunches.forEach(function (h, i) {
       chips.appendChild(el('button', { class: 'hchip h' + i + (S.sorting && S.hunch === i ? ' act' : ''), 'aria-pressed': String(S.sorting && S.hunch === i),
         onclick: function () { S.sorting = true; S.hunch = i; S.sel = []; render(); say('Hunch ' + HL[i] + ' chosen. Tap tiles to add or remove them.'); } },
-        [el('b', { class: 'hl', text: HL[i] }), (h.name || 'Hunch ' + HL[i]) + ' (' + h.tiles.length + ')']));
+        [el('b', { class: 'hl g' + i, 'aria-hidden': 'true' }), (h.name || 'Hunch ' + HL[i]) + ' (' + h.tiles.length + ')']));
     });
     if (S.sorting && S.hunches.length < 4) chips.appendChild(el('button', { class: 'hchip new', onclick: function () {
       S.hunches.push({ name: '', tiles: [] }); S.hunch = S.hunches.length - 1; render(); say('New hunch ' + HL[S.hunch] + '. Tap tiles to add them.'); } }, ['+ New hunch']));
@@ -1049,12 +1077,14 @@
       var grid = el('div', { class: 'grid', role: 'group', 'aria-label': 'Tiles. Arrow keys move, Enter or Space selects.' });
       grid.style.gridTemplateColumns = 'repeat(' + f.cols + ', minmax(0, 1fr))'; if (f.cols === 4) grid.classList.add('c4');
       S.left.forEach(function (t, i) {
-        var pz = S.pulse && S.pulse.t === t ? Date.now() - S.pulse.at : -1, glow = pz >= 0 && pz < 1800;
+        var pz = S.pulse && (S.pulse.t === t || S.pulse.t2 === t) ? Date.now() - S.pulse.at : -1, glow = pz >= 0 && pz < 1800;
         var pic = picOf(t), b = el('button', { class: 'tile' + (S.p.type === 'pairs' ? ' pair' : '') + (pic ? ' pic' : t.length > 17 ? ' long' : '') + (glow ? ' pulse' : ''), 'aria-pressed': String(S.sel.indexOf(t) >= 0), 'aria-label': pic ? pic.alt : null,
           'aria-description': S.hinted.indexOf(t) >= 0 ? 'hinted' : null,
-          'data-i': i, 'data-t': t, onclick: function () { toggle(t); } }, pic ? [picImg(t)] : tileNote(t, true) ? [showT(t), el('small', { class: 'tnote', text: tileNote(t, true) })] : [showT(t)]);
+          'data-i': i, 'data-t': t, onclick: function () { toggle(t); } }, pic ? (S.titles && namesOk() ? [picImg(t), el('span', { class: 'pname', 'aria-hidden': 'true', text: pic.alt })] : [picImg(t)]) : tileNote(t, true) ? [showT(t), el('small', { class: 'tnote', text: tileNote(t, true) })] : [showT(t)]);
+        if (pic && S.titles && namesOk()) b.classList.add('named');
         if (canSort()) { var mk = (S.hunches || []).map(function (h, hi) { return h.tiles.indexOf(t) >= 0 ? hi : -1; }).filter(function (x) { return x >= 0; });
-          if (mk.length) { b.appendChild(el('span', { class: 'hmarks', 'aria-hidden': 'true' }, mk.map(function (hi) { return el('i', { class: 'h' + hi, text: HL[hi] }); })));
+          // Colleen 2026-12-10: no letters on the cards; the card turns its hunch's grey, with a grey bar per hunch when it is in more than one
+          if (mk.length) { b.classList.add('hg' + mk[0]); if (mk.length > 1) b.appendChild(el('span', { class: 'hbars', 'aria-hidden': 'true' }, mk.map(function (hi) { return el('i', { class: 'g' + hi }); })));
             b.setAttribute('aria-description', ((b.getAttribute('aria-description') || '') + ' in hunch ' + mk.map(function (hi) { return HL[hi] + (S.hunches[hi].name ? ' ' + S.hunches[hi].name : ''); }).join(' and ')).trim()); }
           if (S.sorting) { b.classList.add('sorting'); if (S.hunches[S.hunch] && S.hunches[S.hunch].tiles.indexOf(t) >= 0) b.classList.add('inh'); b.setAttribute('aria-pressed', String(!!(S.hunches[S.hunch] && S.hunches[S.hunch].tiles.indexOf(t) >= 0))); } }
         if (glow) { b.style.animationDelay = (-pz) + 'ms'; setTimeout(function () { b.classList.remove('pulse'); b.style.animationDelay = ''; if (S.pulse && S.pulse.t === t && Date.now() - S.pulse.at >= 1790) S.pulse = null; }, 1800 - pz); }   // a redraw mid-glow carries on where it was
@@ -1084,7 +1114,9 @@
         canSort() ? el('button', { class: 'btn' + (S.sorting ? ' on' : ''), 'aria-pressed': String(!!S.sorting), title: 'Sort tiles into your own hunches before you guess. It doesn\u2019t count as a hint.',
           onclick: function () { S.sorting = !S.sorting; S.sel = []; if (S.sorting) { if (!S.hunches.length) S.hunches.push({ name: '', tiles: [] }); S.hunch = Math.max(0, S.hunch); } else { S.hunch = -1; lineUp(); } S.msg = ''; render(); say(S.sorting ? 'Sorting on. Tap tiles to add them to a hunch.' : 'Sorting off. Hunches lined up together.'); } }, [icon('shuffle'), S.sorting ? 'Done sorting' : 'Sort']) : null,
         S.p.type !== 'shows' && S.p.type !== 'pictures' && S.p.type !== 'mixed' ? el('button', { class: 'btn' + (S.titles ? ' on' : ''), 'aria-pressed': String(S.titles), title: 'Shows which musical each card comes from. Your result says you used it.',
-          onclick: function () { S.titles = !S.titles; if (S.titles) S.titlesUsed = true; S.msg = ''; render(); say(S.titles ? 'Show titles on.' : 'Show titles off.'); } }, [icon('ticket'), S.titles ? 'Hide titles' : 'Show titles']) : null,
+          onclick: function () { S.titles = !S.titles; if (S.titles) S.titlesUsed = true; S.msg = ''; render(); say(S.titles ? 'Show titles on.' : 'Show titles off.'); } }, [icon('ticket'), S.titles ? 'Hide titles' : 'Show titles'])
+        : namesOk() ? el('button', { class: 'btn' + (S.titles ? ' on' : ''), 'aria-pressed': String(S.titles), title: 'Writes what each picture is under it (never its show). Your result says you used it.',
+          onclick: function () { S.titles = !S.titles; if (S.titles) S.titlesUsed = true; S.msg = ''; render(); say(S.titles ? 'Picture names on.' : 'Picture names off.'); } }, [icon('ticket'), S.titles ? 'Hide names' : 'Show names']) : null,
         el('button', { class: 'btn', onclick: useHint, title: 'Hints are free, but your result shows how many you used.', disabled: hintTarget() ? null : 'disabled' }, [icon('bulb'), 'Hint']),
         el('button', { class: 'btn primary submit' + (S.sel.length === f.size ? ' ready' : ''), onclick: submit, disabled: S.sel.length === f.size ? null : 'disabled',
           'aria-label': 'Submit (' + S.sel.length + ' of ' + f.size + ' picked)' }, [icon('check'), el('span', { text: 'Submit' }), el('small', { class: 'cnt', text: S.sel.length + '/' + f.size })])]));
@@ -1257,7 +1289,7 @@
       el('p', { class: 'outcome ' + outcome({ won: S.won, mistakes: S.mistakes, hints: S.hints, titles: S.titlesUsed }), text: OUTCOME[outcome({ won: S.won, mistakes: S.mistakes, hints: S.hints, titles: S.titlesUsed })] + (S.practice ? ' (practice)' : '') }),
       (function () { var h = holidayFor(p, S.daily ? S.daily.date : (S.preview ? PLAY_DAY : null)); return h ? el('p', { class: 'holiday', text: h.greeting + (h.group ? ' The \u201c' + h.group + '\u201d group was picked for the day.' : '') }) : null; })(),
       (function () { var d = dedicationsFor(p, S.daily ? S.daily.date : (S.preview ? PLAY_DAY : null)); return d.length ? el('div', {}, d.map(function (t) { return el('p', { class: 'holiday', text: t }); })) : null; })(),
-      el('p', { class: 'sub', text: S.won ? 'Solved with ' + S.mistakes + ' mistake' + (S.mistakes === 1 ? '' : 's') + (S.hints ? ' and ' + S.hints + ' hint' + (S.hints === 1 ? '' : 's') : '') + (S.titlesUsed ? ', with show titles on' : '') + '.' : 'Here are the groups you were missing. Open "Why?" on any row.' }),
+      el('p', { class: 'sub', text: S.won ? 'Solved with ' + S.mistakes + ' mistake' + (S.mistakes === 1 ? '' : 's') + (S.hints ? ' and ' + S.hints + ' hint' + (S.hints === 1 ? '' : 's') : '') + (S.titlesUsed ? (picBoard() ? ', with picture names on' : ', with show titles on') : '') + '.' : 'Here are the groups you were missing. Open "Why?" on any row.' }),
       starsBox,
       nextUpBox(),
       noticeBox(p),      // Colleen 2026-12-06: Did You Notice? right under the result, above everything else, so more people open it
