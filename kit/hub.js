@@ -53,7 +53,12 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function ic(key) { var m = META[key]; return typeof window.KICON === 'function' ? window.KICON(m.icon) : '<span aria-hidden="true">' + m.em + '</span>'; }
   function meta(s) { var m = META[s.key] || {}; return { title: s.title || m.title, blurb: s.blurb || m.blurb }; }
-  function live(o) { return ORDER.map(function (k) { return (o.sections || []).filter(function (s) { return s.key === k; })[0]; }).filter(function (s) { return s && ((s.items && s.items.length) || s.html); }); }
+  /* Teacher Portal (2026-12-11): a student never gets a tile for a part their teacher closed, so a section whose tiles are all closed drops out
+     (no empty Quiz page, no "3 activities" that aren't there). Teachers keep every tile; the portal's layer dims the closed ones. */
+  function shut(it) { var F = window.ASLF; return !!(F && typeof F.hit === 'function' && !(F.teacher && !F.preview) && it && it.href && F.hit(it.href)); }
+  function live(o) { return ORDER.map(function (k) { return (o.sections || []).filter(function (s) { return s.key === k; })[0]; }).filter(Boolean)
+    .map(function (s) { if (!s.items || !s.items.some(shut)) return s; var c = {}; for (var x in s) c[x] = s[x]; c.items = s.items.filter(function (it) { return !shut(it); }); return c; })
+    .filter(function (s) { return (s.items && s.items.length) || s.html; }); }
   function tile(it) {
     return '<a class="kh-tile" href="' + esc(it.href) + '"' + (it.attrs || '') + '><span class="kh-ti" aria-hidden="true">' + (it.icon || '•') + '</span><span><b>' + it.name + '</b>' +
       (it.sub ? '<small>' + it.sub + '</small>' : '') + (it.best != null ? '<span class="kh-best">Best ' + it.best + '%</span>' : it.done ? '<span class="kh-best">✓ Done</span>' : '') + '</span></a>';
