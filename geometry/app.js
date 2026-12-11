@@ -176,28 +176,36 @@
   function way(href, icon, b, small) { return '<a class="way" href="' + href + '"><span class="wi">' + I(icon) + '</span><span><b>' + b + '</b><small>' + small + '</small></span></a>'; }
 
   /* ================= UNIT ================= */
-  function unitPage(n) {
+  /* 2026-12-11 unit hub (kit/hub.js): Simulators for class first, then Learn · Practice · Quiz, each on its own page (#/u/3/learn) */
+  function unitPage(n, sec) {
     var u = UNITS[n]; if (!u || !ready(n)) return home();
     var L = U(n).lessons, rd = L.filter(function (x) { return store.read[x.id]; }).length;
     var prac = L.filter(function (x) { return (store.tq[x.id] || []).length >= 4; }).length, best = store.best['t' + n];
-    var nx = firstOpenLesson(n), nm = missKeys(n).length;
-    var h = back('#/', 'All Units') + '<div class="uhead" style="--uc:' + uc(n) + '"><span class="bigic">' + uicon(n, 40) + '</span><div><div class="label" style="margin:0">Unit ' + n + '</div><h2>' + u.name + '</h2></div></div>' +
-      '<p class="lead">' + u.blurb + '</p><div class="uprog" style="margin:-8px 0 16px"><span>' + rd + ' of ' + L.length + ' lessons read</span><span>' + prac + ' of ' + L.length + ' lessons practiced</span>' + (best != null ? '<span>Unit test best: ' + best + '%</span>' : '') + '</div>';
-    if (nx) h += '<div class="k-next" style="--k-accent:' + uc(n) + '"><p class="k-why">Recommended next: ' + esc(nx.why) + '</p><div class="row"><a class="k-btn k-primary" href="' + nx.href + '">' + esc(nx.label) + '</a><span>' + esc(nx.name) + '</span></div></div>';
-    else h += '<div class="k-next"><p class="k-why">You finished every lesson and the unit test. Keep it fresh with mixed practice or move on to the next unit.</p><div class="row">' + btn('#/p/' + n, 'Mixed Practice', 'primary', 'practice') + (ready(n + 1) ? btn('#/u/' + (n + 1), 'Go to Unit ' + (n + 1)) : '') + '</div></div>';
-    h += '<h3 class="sec">' + I('book') + ' Learn</h3><ul class="list" style="--uc:' + uc(n) + '">' + L.map(function (x) {
-      var st = tstat(x.id);
-      return '<li class="litem"><span class="lnum">' + x.id + '</span><span class="lname"><a href="#/l/' + x.id + '">' + esc(x.h) + '</a></span>' + badge(st) +
-        '<span class="row"><a class="k-btn k-secondary" href="#/l/' + x.id + '">Lesson</a><a class="k-btn k-secondary" href="#/p/' + x.id + '">Practice</a></span></li>';
-    }).join('') + '</ul>';
-    h += '<h3 class="sec">' + I('practice') + ' Practice and Review</h3><div class="grp">' +
-      way('#/p/' + n, 'practice', 'Mixed Practice', '12 questions from the whole unit') +
-      way('#/cards/' + n, 'cards', 'Flashcards', U(n).cards.length + ' cards for Unit ' + n) +
-      way('#/missed/' + n, 'review', 'Practice Missed Questions', nm ? nm + ' waiting from this unit' : 'None waiting right now') + '</div>';
-    var labs = labsFor(n);
-    if (labs.length) h += '<h3 class="sec">' + I('lab') + ' Explore</h3><div class="grp">' + labs.map(function (id) { return way('#/lab/' + id, 'lab', GEO.labs[id].name, GEO.labs[id].blurb); }).join('') + '</div>';
-    h += '<h3 class="sec">' + I('test') + ' Test</h3><div class="grp">' + way('#/test/' + n, 'test', 'Unit ' + n + ' Practice Test', '20 questions. See your answers at the end.' + (best != null ? ' Best: ' + best + '%' : '')) + '</div>';
-    if (U(n).traps.length) h += '<details class="more sec"><summary>Common mistakes in this unit (' + U(n).traps.length + ')</summary>' + U(n).traps.map(function (t) { return '<div class="trap"><b>' + t[0] + '</b>' + t[1] + ' ' + spk(t[0] + '. ' + t[1]) + '</div>'; }).join('') + '</details>';
+    var nx = firstOpenLesson(n), nm = missKeys(n).length, labs = labsFor(n);
+    var hub = { base: '#/u/' + n, sections: [
+      { key: 'sim', blurb: 'Drag, slide, and explore. Great on the board in class.', items: labs.map(function (id) { return { href: '#/lab/' + id, icon: I('lab'), name: esc(GEO.labs[id].name), sub: GEO.labs[id].blurb }; }) },
+      { key: 'learn', note: rd + ' of ' + L.length + ' lessons read', done: rd >= L.length,
+        html: '<ul class="list" style="--uc:' + uc(n) + '">' + L.map(function (x) {
+          var st = tstat(x.id);
+          return '<li class="litem"><span class="lnum">' + x.id + '</span><span class="lname"><a href="#/l/' + x.id + '">' + esc(x.h) + '</a></span>' + badge(st) +
+            '<span class="row"><a class="k-btn k-secondary" href="#/l/' + x.id + '">Lesson</a><a class="k-btn k-secondary" href="#/p/' + x.id + '">Practice</a></span></li>';
+        }).join('') + '</ul>' },
+      { key: 'practice', note: prac + ' of ' + L.length + ' lessons practiced', done: prac >= L.length,
+        items: [{ href: '#/p/' + n, icon: I('practice'), name: 'Mixed Practice', sub: '12 questions from the whole unit' },
+          { href: '#/cards/' + n, icon: I('cards'), name: 'Flashcards', sub: U(n).cards.length + ' cards for Unit ' + n },
+          { href: '#/missed/' + n, icon: I('review'), name: 'Practice Missed Questions', sub: nm ? nm + ' waiting from this unit' : 'None waiting right now' }],
+        html: U(n).traps.length ? '<details class="more sec"><summary>Common mistakes in this unit (' + U(n).traps.length + ')</summary>' + U(n).traps.map(function (t) { return '<div class="trap"><b>' + t[0] + '</b>' + t[1] + ' ' + spk(t[0] + '. ' + t[1]) + '</div>'; }).join('') + '</details>' : '' },
+      { key: 'quiz', done: best != null, items: [{ href: '#/test/' + n, icon: I('test'), name: 'Unit ' + n + ' Practice Test', sub: '20 questions. See your answers at the end.', best: best }] }
+    ] };
+    if (labs.length > 6) hub.simCap = 4;
+    if (sec && !KHUB.has(hub, sec)) sec = '';
+    var h = back(sec ? '#/u/' + n : '#/', sec ? 'Unit ' + n : 'All Units') + '<div class="uhead" style="--uc:' + uc(n) + '"><span class="bigic">' + uicon(n, sec ? 28 : 40) + '</span><div><div class="label" style="margin:0">Unit ' + n + '</div><h2>' + u.name + '</h2></div></div>';
+    if (!sec) {
+      h += '<p class="lead">' + u.blurb + '</p><div class="uprog" style="margin:-8px 0 16px"><span>' + rd + ' of ' + L.length + ' lessons read</span><span>' + prac + ' of ' + L.length + ' lessons practiced</span>' + (best != null ? '<span>Unit test best: ' + best + '%</span>' : '') + '</div>';
+      if (nx) h += '<div class="k-next" style="--k-accent:' + uc(n) + '"><p class="k-why">Recommended next: ' + esc(nx.why) + '</p><div class="row"><a class="k-btn k-primary" href="' + nx.href + '">' + esc(nx.label) + '</a><span>' + esc(nx.name) + '</span></div></div>';
+      else h += '<div class="k-next"><p class="k-why">You finished every lesson and the unit test. Keep it fresh with mixed practice or move on to the next unit.</p><div class="row">' + btn('#/p/' + n, 'Mixed Practice', 'primary', 'practice') + (ready(n + 1) ? btn('#/u/' + (n + 1), 'Go to Unit ' + (n + 1)) : '') + '</div></div>';
+    }
+    h += sec ? KHUB.section(hub, sec) : KHUB.chooser(hub);
     page(h, 'Unit ' + n);
   }
 
@@ -499,7 +507,7 @@
     var p = (location.hash || '#/').replace(/^#\/?/, '').split('/');
     if (fresh !== true && store.cur && !/^(p|test|missed|daily|freview|pfinal)$/.test(p[0])) { /* left an activity: keep its saved spot */ }
     switch (p[0]) {
-      case 'u': return unitPage(+p[1]);
+      case 'u': return unitPage(+p[1], p[2] || '');
       case 'l': return lessonPage(p[1]);
       case 'p': return practiceRoute(p[1]);
       case 'test': return testRoute(+p[1]);
