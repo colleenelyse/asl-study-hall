@@ -556,12 +556,13 @@
     var su = S.units[uid] || {}, scr = u.screens || [], last = scr.length, at = su.at > 0 && !su.read ? Math.min(su.at, last - 1) : 0, best = su.best;
     var games = UNIT_GAMES[uid] || [], gTile = function (g) { return { href: g[0], icon: g[1], name: esc(g[2]), sub: esc(g[3]), done: !!(g[5] && S.badge.did[g[5]]) }; };
     var mine = GAMES.filter(function (g) { return games.indexOf(g[0]) >= 0 && linkOpen(g[0]); });
+    var forClass = function (g) { return g[4] === 'On the road' || g[0] === '#/who'; };      // Colleen 2026-12-11: "move who goes first to for class"
     var miss = (weakSpots().filter(function (w) { return w.unit === uid; })[0] || { ids: [] }).ids.length;
     var keep = function (list) { return list.filter(function (it) { return it && linkOpen(it.href); }); };
     var hub = { base: '#/u/' + uid, sections: [
       { key: 'sim', title: 'For class', blurb: 'Put one on the board: class games and driving simulators.',
         items: keep([{ href: '#/class', icon: '📽️', name: 'Run a class game', sub: 'For teachers: Rush Hour, Road Trip Rescue, Weather Window, Light Watch, Ticket or No Ticket?' },
-          { href: '#/join', icon: '🙋', name: 'Join a class game', sub: 'Your teacher has a game on the board? Type its code here.' }].concat(mine.filter(function (g) { return g[4] === 'On the road'; }).map(gTile))) },
+          { href: '#/join', icon: '🙋', name: 'Join a class game', sub: 'Your teacher has a game on the board? Type its code here.' }].concat(mine.filter(forClass).map(gTile))) },
       { key: 'learn', blurb: 'Short lesson screens with pictures, plus a conversation and a cheat sheet.', done: !!su.read,
         items: keep([{ href: '#/u/' + uid + '/' + at, icon: '📖', name: 'Lesson', sub: su.read ? 'Read it again' : at ? 'Continue Learning' : last + ' short screens', done: !!su.read },
           pod(uid) ? { href: '#/listen/' + uid, icon: '💬', name: 'Read Along', sub: 'Two hosts talk through each unit: a conversation to read' } : null,
@@ -574,7 +575,7 @@
           { href: '#/signs', icon: '🛑', name: 'All the signs', sub: 'Every sign in the handbook, with what it means' }] : [])) },
       { key: 'quiz', done: best >= 80,
         items: keep([{ href: '#/quiz/' + uid, icon: '✏️', name: 'Unit quiz', sub: '15 questions. Get 80% to master the unit.', best: best != null ? best : null }]) },
-      { key: 'games', blurb: 'Learn by playing. Every answer comes from the Rules of the Road.', items: mine.filter(function (g) { return g[4] !== 'On the road'; }).map(gTile) }
+      { key: 'games', blurb: 'Learn by playing. Every answer comes from the Rules of the Road.', items: mine.filter(function (g) { return !forClass(g); }).map(gTile) }
     ] };
     if (sec && !KHUB.has(hub, sec)) sec = '';
     var st = ustate(uid);
