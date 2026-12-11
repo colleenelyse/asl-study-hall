@@ -303,6 +303,19 @@
     return { svg: svg(p.html(), p.W, p.H, 'Price elasticity of supply'), r: r };
   }
 
+  /* 2026-12-10: a what-if that shifts demand or supply ADDS to the shift already on the graph (it used to set it, so
+     "A substitute gets pricier" after "Incomes rise" lowered demand). If the slider is already at its end, start that shift over. */
+  var SHIFT = { dS: 1, sS: 1 };
+  function setEv(vv, e) {
+    Object.keys(e).forEach(function (k) {
+      if (!SHIFT[k]) { vv[k] = e[k]; return; }
+      if (!e[k]) return;
+      var cur = vv[k] || 0, nx = Math.max(-3, Math.min(3, cur + e[k]));
+      if (nx === cur) nx = Math.max(-3, Math.min(3, e[k]));
+      vv[k] = nx;
+    });
+    return vv;
+  }
   /* ================= controls ================= */
   var R = function (id, label, min, max, step, fmt) { return { id: id, label: label, min: min, max: max, step: step, fmt: fmt }; };
   var sh = function (x) { return x === 0 ? 'no change' : (x > 0 ? 'increase ' : 'decrease ') + Math.abs(x).toFixed(1); };
@@ -391,7 +404,7 @@
         if (e === 'lr') { var x = firm(Object.assign({}, vv, { P: 5 }), { price: true }); vv.P = Math.round(x.minATC * 100) / 100; }
         else if (e === 'lrmc') vv.A = lrA(vv, o);
         else if (typeof e === 'function') e(vv);
-        else Object.keys(e).forEach(function (k) { vv[k] = e[k]; });
+        else setEv(vv, e);
         return vv;
       }
       var pd = el.querySelector('.tpred');
@@ -458,7 +471,7 @@
     if (e === 'lr') { var x = firm(Object.assign({}, vv, { P: 5 }), { price: true }); vv.P = Math.round(x.minATC * 100) / 100; }
     else if (e === 'lrmc') vv.A = lrA(vv, o);
     else if (typeof e === 'function') e(vv);
-    else Object.keys(e).forEach(function (k) { vv[k] = e[k]; });
+    else setEv(vv, e);
     return vv;
   }
   function makeQ(id) {

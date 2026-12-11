@@ -1570,6 +1570,9 @@
       card.innerHTML = verdict + '<h3>' + esc(t[1]) + '</h3><p>' + esc(t[2]) + '</p><p><b>Use it for:</b> ' + esc(info[0]) + '</p><p class="tip"><b>💡 Tip:</b> ' + esc(info[1]) + '</p>' +
         '<div class="actions">' + sayBtn(talk, 'Read aloud') + '<button type="button" class="btn" id="benchzoom">🔍 Enlarge</button><button class="btn primary" id="putback">' + (round && round.done ? 'Next tool →' : 'Put it back') + '</button></div>';
       lifted = { ov: ov, lf: lf, b: b, rot: lf.style.transform };
+      // 2026-12-10: leaving the page (any link, Back, or the menu) takes the lifted tool's pop-up away with it
+      var onNav = function () { window.removeEventListener('hashchange', onNav); if (lifted && lifted.ov === ov) { stopTalk(); lifted = null; } ov.remove(); };
+      window.addEventListener('hashchange', onNav);
       requestAnimationFrame(function () { requestAnimationFrame(function () {
         ov.classList.add('up');
         lf.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + s + ') rotate(0deg)';
