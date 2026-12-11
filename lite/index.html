@@ -264,7 +264,7 @@ function showCols() {
 }
 function setup() {
   document.title = 'Study Hall Lite: make a set';
-  app.innerHTML = `<div class="top"><h1>Study Hall Lite</h1><a href="#guide" target="_blank" rel="noopener" class="small" style="font-weight:800">📖 Game guide</a></div><p class="mut">Turn any two-column list into flashcards and games for your students. No accounts, no setup.</p>
+  app.innerHTML = `<div class="top"><h1>Study Hall Lite</h1><a href="#guide" target="_blank" rel="noopener" class="small" style="font-weight:800">📖 Game guide</a></div><p class="mut">Turn any two-column list into flashcards and games for your students. No accounts, no setup.</p><p class="mut small">🔒 Private: the cards travel inside the link you share, and the only thing saved is each player’s best scores, in their own browser.</p>
   <section class="card"><h2>1. Your list</h2><ol class="steps"><li>In Google Sheets or Excel, put the word or question in <b>column A</b> and the answer in <b>column B</b>.</li><li>A cell can be words, or a <b>link to a picture or GIF</b> (a Google Drive file shared with "Anyone with the link" works too).</li><li>Select the cells, copy, and paste them in the box below. Or paste the link to a Google Sheet shared as "Anyone with the link can view"; then changes to the sheet show up for students automatically.</li></ol>
   <textarea id="paste" placeholder="Paste your two columns here (or a Google Sheet link)"></textarea><p class="msg" id="pmsg"></p><div id="pv"></div><div id="cols"></div></section>
   <section class="card"><h2>2. Name it</h2><input type="text" id="title" placeholder="For example: Unit 3 vocabulary" maxlength="80"></section>

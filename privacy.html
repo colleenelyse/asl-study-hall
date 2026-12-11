@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy and Data · asl.cool</title><link rel="icon" type="image/png" sizes="512x512" href="img/logo-512.png"><link rel="apple-touch-icon" href="img/logo-180.png">
+<meta name="description" content="What the asl.cool study sites save, where, and what never leaves your device.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Nunito:wght@500;700;800&display=swap">
+<!-- 2026-12-10 (Colleen: "make it obvious to parents that nothing is collecting data"). Every line was checked against the code that day.
+     Keep it TRUE: when a site starts saving or sending something new, change this page (and PRIVACY in dev/build-demos.py). -->
+<style>
+:root{--bg:#F6F2EA;--ink:#1B1E3C;--soft:#555b7a;--card:#fff;--line:#E3D9CC;--mint:#1f9a77;--link:#2F6BFF}
+@media (prefers-color-scheme:dark){:root{--bg:#10122b;--ink:#eef0ff;--soft:#b4b9d8;--card:#1a1d3d;--line:#2c3060;--mint:#3dbf9a;--link:#8fb0ff;color-scheme:dark}}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.55 Nunito,system-ui,sans-serif}
+main{max-width:780px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-left)) 48px}
+h1{font:600 36px/1.15 Fredoka,system-ui,sans-serif;margin:0 0 6px}h2{font:600 22px Fredoka,system-ui,sans-serif;margin:0 0 8px}
+.lead{color:var(--soft);margin:0 0 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 22px;margin-top:16px}
+.card.short{border-left:6px solid var(--mint)}
+ul{margin:0;padding-left:0;list-style:none;display:grid;gap:7px}li{padding-left:26px;position:relative}
+li::before{content:"✓";position:absolute;left:3px;color:var(--mint);font-weight:900}
+a{color:var(--link)}.back{display:inline-block;margin-bottom:12px;font-weight:700}
+.small{font-size:.92rem;color:var(--soft)}
+</style></head>
+<body><main>
+<a class="back" href="./">&larr; Back to asl.cool</a>
+<h1>🔒 Privacy and Data</h1>
+<p class="lead">Plain answers about what these study sites save, where it goes, and what never leaves your device.</p>
+
+<div class="card short"><h2>The short version</h2><ul>
+<li><b>No ads</b> and <b>no tracking or analytics scripts</b> on the study sites.</li>
+<li><b>Most sites need no sign-in and ask for no names.</b> Progress is saved only in the browser on that device. Clearing the browser clears it.</li>
+<li><b>Nothing is sold or shared.</b> There is no AI reading student work.</li>
+<li>Where a school Google sign-in is used, work is saved in the <b>teacher’s</b> Google account at school, inside the school’s Google Workspace.</li>
+</ul></div>
+
+<div class="card"><h2>Saved only on this device</h2>
+<p>These sites have no sign-in. Anything saved stays in the browser on the device being used, and answers are never sent anywhere:</p>
+<ul>
+<li>Chemistry, AP Microeconomics, AP Human Geography, AP Government, Anatomy and Physiology, Grammar, Car Care, and Driver’s Ed practice</li>
+<li>Résumé Builder, Citation Helper, and GPA Calculator (a pasted transcript is read right on the page and never leaves it)</li>
+<li>Fingerspelling and Numbers practice, Study Hall Lite, and Who Do You Think You Are?</li>
+<li>WordSearch Studio saves nothing at all: close the page and the puzzle is gone.</li>
+</ul></div>
+
+<div class="card"><h2>Only when you choose to send it</h2><ul>
+<li><b>“Send my progress to my teacher”</b> and <b>“Email to my teacher”</b> open an email draft or copy a summary. Nothing is sent until the student presses Send in their own email.</li>
+<li><b>Card suggestions</b> (Who Do You Think You Are?) and <b>“Spot a mistake?”</b> notes are sent only when someone presses the button, with no name.</li>
+</ul></div>
+
+<div class="card"><h2>When a school Google sign-in is used</h2><ul>
+<li><b>The ASL class app (ASL Study)</b> is the teacher’s own app inside the school’s Google Workspace. Student work, scores, and recordings for class assignments are saved in the teacher’s Google Sheet and school Google Drive.</li>
+<li><b>ASL Spellbound and ASL NumberWise:</b> students in the class can sign in so practice counts in the class app. Without signing in, practice stays on the phone.</li>
+<li><b>Grade Calculator:</b> signing in is optional. Students who sign in keep their classes on any device; their school email and saved grades are kept in a Google Sheet in the teacher’s school Google Drive, seen only by the teacher.</li>
+<li><b>QuizMe:</b> signing in is optional. Without it, sets stay in the browser. Students who sign in keep their sets on any device; their school email and sets are kept in a Google Sheet in the teacher’s school Google Drive. Other students can’t see them.</li>
+<li><b>Card sets</b> a student shares in the class app are stored on asl.cool with the student’s first name, last initial, and class, so the teacher can see who made each one. They are never shown to the public.</li>
+</ul></div>
+
+<div class="card"><h2>Live class games</h2><ul>
+<li>During a whole-class game, answers go to a short-lived game room on asl.cool. Players are numbers, not names, and the room is deleted when the game ends.</li>
+</ul></div>
+
+<div class="card"><h2>Camera, microphone, and voices</h2><ul>
+<li><b>The camera games</b> read hand positions right on the device. No video or picture is recorded, saved, or sent.</li>
+<li><b>The hearing simulators and the noise meter</b> change or measure sound right in the browser. Nothing is recorded.</li>
+<li><b>Recording assignments</b> in the ASL class app (signing videos for the teacher) are saved to the teacher’s school Google Drive, not anywhere public.</li>
+<li><b>Read aloud</b> uses the browser’s own voices, and <b>🎤 Say it</b> uses the browser’s own speech recognition. In Chrome, Google may process that text or sound.</li>
+<li>The hearing simulators play videos through YouTube, which has its own privacy rules.</li>
+</ul></div>
+
+<div class="card"><h2>Counts with no names</h2><ul>
+<li>A few pages keep simple counts so the teacher can tell what is used: the Grade Calculator counts visits, the ASL Study demo counts which screens are opened, and Typecast (a theatre puzzle game) keeps the wrong guesses on each puzzle to make better puzzles.</li>
+<li>These keep no names. Instead of an internet address, they store a scrambled code that changes every day.</li>
+</ul></div>
+
+<div class="card"><h2>Hosting</h2><ul>
+<li>The pages are served by Cloudflare. Like any web host, it sees a visitor’s internet address in order to deliver the page.</li>
+<li>Wrong password tries are remembered for 10 minutes to stop guessing. The class password itself is never sent or stored: the page checks it right in the browser.</li>
+</ul>
+<p class="small">More detail for the fingerspelling and numbers practice: <a href="fingerspelling/privacy.html">its own privacy page</a>.</p></div>
+</main></body></html>

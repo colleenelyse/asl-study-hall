@@ -244,18 +244,23 @@
   /* Sort / hunches (Colleen 2026-12-06; 2026-12-10: no letters on the cards, shades of grey instead, never a game color).
      A card in a hunch turns that hunch's grey (a picture card gets a grey frame); a card in more than one hunch also shows a small grey bar for each. */
   .tile { position: relative; }
-  .deck .tile.hg0, .deck .tile.sorting[aria-pressed="true"].hg0 { background: #e2e2e2; color: var(--ink); }
-  .deck .tile.hg1, .deck .tile.sorting[aria-pressed="true"].hg1 { background: #b9b9b9; color: var(--ink); }
-  .deck .tile.hg2, .deck .tile.sorting[aria-pressed="true"].hg2 { background: #8f8f8f; color: var(--ink); }
-  .deck .tile.hg3, .deck .tile.sorting[aria-pressed="true"].hg3 { background: #5c5c5c; color: #fff; }
-  .deck .tile.pic.hg0 { box-shadow: 0 0 0 6px #e2e2e2 inset; } .deck .tile.pic.hg1 { box-shadow: 0 0 0 6px #b9b9b9 inset; }
-  .deck .tile.pic.hg2 { box-shadow: 0 0 0 6px #8f8f8f inset; } .deck .tile.pic.hg3 { box-shadow: 0 0 0 6px #5c5c5c inset; }
-  .hbars { position: absolute; left: 6px; right: 6px; bottom: 4px; display: flex; gap: 3px; pointer-events: none; }
-  .hbars i { flex: 1; height: 5px; border-radius: 3px; border: 1px solid rgba(0,0,0,.35); }
-  .g0 { background: #e2e2e2; } .g1 { background: #b9b9b9; } .g2 { background: #8f8f8f; } .g3 { background: #5c5c5c; }
+  .deck .tile.hg0, .deck .tile.sorting[aria-pressed="true"].hg0 { background: #cfcfcf; color: var(--ink); border-color: #3a3a3a; }
+  .deck .tile.hg1, .deck .tile.sorting[aria-pressed="true"].hg1 { background: #a8a8a8; color: var(--ink); border-color: #3a3a3a; }
+  .deck .tile.hg2, .deck .tile.sorting[aria-pressed="true"].hg2 { background: #808080; color: var(--ink); border-color: #3a3a3a; }
+  .deck .tile.hg3, .deck .tile.sorting[aria-pressed="true"].hg3 { background: #505050; color: #fff; border-color: #222; }
+  /* picture cards stay cream (the pictures are saved on it), so they get a thick grey frame with a dark edge, even while picked in Sort */
+  .board .deck .tile.pic.hg0, .board .deck .tile.pic.hg0[aria-pressed="true"] { border: 2px solid #333 !important; box-shadow: inset 0 0 0 8px #cfcfcf !important; }
+  .board .deck .tile.pic.hg1, .board .deck .tile.pic.hg1[aria-pressed="true"] { border: 2px solid #333 !important; box-shadow: inset 0 0 0 8px #a8a8a8 !important; }
+  .board .deck .tile.pic.hg2, .board .deck .tile.pic.hg2[aria-pressed="true"] { border: 2px solid #333 !important; box-shadow: inset 0 0 0 8px #808080 !important; }
+  .board .deck .tile.pic.hg3, .board .deck .tile.pic.hg3[aria-pressed="true"] { border: 2px solid #333 !important; box-shadow: inset 0 0 0 8px #505050 !important; }
+  .board .deck .tile.pic[class*="hg"] { padding: 9px !important; }
+  .hbars { position: absolute; left: 8px; right: 40px; top: 4px; display: flex; gap: 3px; pointer-events: none; z-index: 3; }
+  .hbars i { flex: 1; max-width: 26px; height: 6px; border-radius: 3px; border: 1px solid #222; }
+  .g0 { background: #cfcfcf; } .g1 { background: #a8a8a8; } .g2 { background: #808080; } .g3 { background: #505050; }
   .hchip .hl { display: inline-block; width: 16px; height: 16px; border-radius: 4px; border: 1px solid rgba(255,255,255,.6); vertical-align: -3px; }
   .tile.sorting { outline: 2px dashed rgba(212,175,55,.55); outline-offset: -4px; }
-  .deck .tile.sorting[aria-pressed="true"], .tile.sorting.inh { color: var(--ink); outline: 3px solid var(--gold); outline-offset: -5px; }
+  .deck .tile.sorting[aria-pressed="true"], .tile.sorting.inh { color: var(--ink); }
+  .tile.sorting[class*="hg"] { outline: none; }      /* a card already in a hunch shows only its grey */
   /* 2026-12-10: Show names on Difficult and Expert picture boards: the picture's name under it, never its show */
   .tile.pic.named { flex-direction: column; }
   .tile.pic.named img { height: auto; min-height: 0; flex: 1 1 0; }

@@ -1,0 +1,17 @@
+{
+ "name": "QuizMe",
+ "short_name": "QuizMe",
+ "description": "Paste any list and learn it for real: smart review, flashcards, games and a printable practice test.",
+ "id": "/quizme/",
+ "start_url": "/quizme/",
+ "scope": "/quizme/",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#12142a",
+ "theme_color": "#0c0d1f",
+ "icons": [
+  { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+  { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+  { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+ ]
+}

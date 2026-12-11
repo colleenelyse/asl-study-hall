@@ -2,13 +2,18 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>QuizMe · asl.cool</title>
 <link rel="icon" type="image/png" sizes="512x512" href="../img/logo-512.png">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0c0d1f">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="QuizMe"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <!-- 2026-12-08 QuizMe (Colleen's student helper apps): a student pastes any list (spreadsheet cells, CSV, Quizlet export, "word - meaning" lines)
      and studies it: smart review (Learn), flashcards, starred cards, a printable practice test, a share link, and Study Hall Lite's 11 games
-     (opened at /lite/#...&from=/quizme/). No sign-in, no AI; sets and progress are saved only in this browser (localStorage aslcool-quizme-v1). -->
+     (opened at /lite/#...&from=/quizme/). No AI. Signed out, sets and progress are saved only in this browser (localStorage aslcool-quizme-v1).
+     ASL Study 4.547 (2026-12-10): optional sign-in with a school Google account (the Grade Calculator's door: ?app=signin&back=quizme, api_qmLoad /
+     api_qmSave in QuizMe.gs) keeps the sets in the "QuizMe saves" sheet in Colleen's school Drive, so they come back on any device; home-screen app
+     (manifest.json, sw.js, icon-*.png from existing-icons/QuizMe.png; ?help shows the steps). -->
 <style>
 :root{color-scheme:dark;--pink:#f2668b;--yellow:#f5c537;--green:#3ecf8e;--purple:#a685f2;--blue:#4ab0f5;--bg:#12142a;--card:#1b1e3a;--card2:#232749;--ink:#eef0fa;--mute:#a4aaca;--line:#353a62;--goodbg:rgba(62,207,142,.15);--goodink:#9ff0c9;--badbg:rgba(242,102,139,.15);--badink:#ffc2d2;--accent2:rgba(166,133,242,.18);--warnbg:rgba(245,197,55,.13);--warnink:#ffe49a}
 *{box-sizing:border-box}
@@ -59,7 +64,44 @@ table.cards th{color:var(--mute);font-weight:700;position:sticky;top:0;backgroun
 .toast.on{transform:translateX(-50%) translateY(0)}
 .foot{text-align:center;color:var(--mute);font-size:13px;margin:6px 16px 24px}
 #printout{display:none}
+/* 4.547 saving to the school account */
+.acct{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}.acct>div{flex:1 1 240px;min-width:0}.acct p{margin:4px 0 0}
+.btn.g{background:#fff;color:#1f1f1f;border-color:#dadce0}.btn.g:hover{background:#f1f3f4;border-color:#dadce0}.btn.g svg{flex:none}
+.acct details{flex-basis:100%}.acct summary{cursor:pointer;padding:6px 0}.acct form{margin-top:6px}
+.saved{color:var(--goodink)}.warn{color:var(--warnink)}
+.phonelink{display:inline-block;margin-top:10px;font-size:15px;font-weight:700;text-decoration:none;padding:8px 0}
+/* 4.547 phones (375 px and up): bigger tap targets, no zoom on typing (16 px), safe areas around the notch and home bar */
+button,a,input,select,label{touch-action:manipulation}
+header{padding-top:calc(env(safe-area-inset-top,0px) + 10px);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.foot{margin-bottom:calc(env(safe-area-inset-bottom,0px) + 24px)}.toast{bottom:calc(env(safe-area-inset-bottom,0px) + 22px)}
+@media (pointer:coarse){
+  .btn,.seg button,.set,.act,.opt{min-height:44px}.star{min-width:44px;min-height:44px}.btn.x{min-width:44px;min-height:44px}
+  .in,textarea.in,.ed td input{font-size:16px}label.small input[type=checkbox],label.row input[type=checkbox]{width:22px;height:22px}
+}
+@media (max-width:520px){
+  main{padding-top:12px}.card{padding:14px}header img{width:42px;height:42px}header h1{font-size:23px}header .sub{font-size:13px}
+  .seg{display:flex;width:100%}.seg button{flex:1;padding:7px 6px}
+  .flip{font-size:24px;min-height:200px;padding:18px}.q{font-size:21px}
+  .ed td,.ed th{padding:4px 3px}
+}
+/* the home-screen steps (?help), same layout as asl.cool/grade */
+#appsteps{position:fixed;inset:0;z-index:9999;overflow-y:auto;background:var(--bg);color:var(--ink);padding:calc(env(safe-area-inset-top,0px) + 24px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 32px) max(16px,env(safe-area-inset-left,0px))}
+#appsteps main{max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:18px;padding:0}
+#appsteps .top{display:flex;align-items:center;gap:14px}#appsteps .top img{width:72px;height:72px;border-radius:17px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+#appsteps h1{font-size:28px;line-height:1.1;margin:0}#appsteps .sub{margin:2px 0 0;color:var(--mute);font-size:15px}
+#appsteps h2{font-size:20px;margin:0 0 10px}
+#appsteps ol{margin:0;padding:0;list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:12px}
+#appsteps ol li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start}
+#appsteps ol li::before{content:counter(s);width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#140c2e;background:var(--yellow)}
+#appsteps ol li:nth-child(2)::before{background:var(--green)}#appsteps ol li:nth-child(3)::before{background:var(--purple)}#appsteps ol li:nth-child(4)::before{background:var(--blue)}#appsteps ol li:nth-child(5)::before{background:var(--pink)}
+#appsteps .ic{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:28px;padding:0 6px;border-radius:8px;background:var(--card2);border:1px solid var(--line);font-weight:800;vertical-align:middle}
+#appsteps .ic svg{width:18px;height:18px}#appsteps b.k{color:var(--yellow)}#appsteps .note{color:var(--mute);font-size:15px;margin:10px 0 0}
+#appsteps .tabs{display:flex;gap:8px;margin-bottom:12px}#appsteps .tabs button{flex:1;font-weight:800;font-size:15px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink)}
+#appsteps .tabs button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+#appsteps .go{display:block;width:100%;justify-content:center;font-size:19px;padding:14px 18px;border-radius:999px}
 @media print{
+  #appsteps{display:none!important}
   header,main,.foot,.toast{display:none!important}body{background:#fff;color:#000;font-size:13pt}
   #printout{display:block}#printout h1{font-size:20pt;margin:0 0 4pt}#printout h2{font-size:14pt;margin:16pt 0 6pt;border-bottom:1px solid #000}
   #printout .nm{margin:6pt 0 12pt}#printout ol{padding-left:22pt}#printout li{margin:0 0 9pt;break-inside:avoid}
@@ -70,6 +112,28 @@ table.cards th{color:var(--mute);font-weight:700;position:sticky;top:0;backgroun
 </style>
 </head>
 <body>
+<div id="appsteps" hidden><main>
+  <div class="top"><img src="icon-180.png" alt="" width="72" height="72"><div><h1>QuizMe</h1><p class="sub">Add QuizMe to your phone’s Home Screen</p></div></div>
+  <section class="card">
+    <h2>Add the icon (one time)</h2>
+    <div class="tabs" role="group" aria-label="Your phone"><button type="button" data-p="ios" aria-pressed="false">iPhone</button><button type="button" data-p="android" aria-pressed="false">Android</button></div>
+    <div data-for="ios" hidden><ol>
+      <li><span>Open this page in <b class="k">Safari</b>.</span></li>
+      <li><span>Tap <b class="k">Share</b> <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></span> at the bottom of the screen. Don’t see it? Tap <span class="ic">•••</span> first.</span></li>
+      <li><span>Tap <b class="k">Add to Home Screen</b>. Don’t see it? Scroll down, or tap <b class="k">More</b> <span class="ic">•••</span>.</span></li>
+      <li><span>If you see <b class="k">Open as Web App</b>, leave it turned on.</span></li>
+      <li><span>Tap <b class="k">Add</b>. The QuizMe icon is now on your Home Screen.</span></li>
+    </ol></div>
+    <div data-for="android" hidden><button class="btn main go" type="button" id="appstepsinst" hidden style="margin-bottom:12px">📲 Install now</button><ol>
+      <li><span>Open this page in <b class="k">Chrome</b>.</span></li>
+      <li><span>Tap the menu <span class="ic" aria-label="menu">⋮</span> at the top right.</span></li>
+      <li><span>Tap <b class="k">Install app</b> (it may say <b class="k">Add to Home screen</b>).</span></li>
+      <li><span>Tap <b class="k">Install</b> (or <b class="k">Add</b>). The QuizMe icon is now on your Home Screen.</span></li>
+    </ol></div>
+    <p class="note">Then open QuizMe from the icon. To see your sets on every device, sign in once with your school Google account.</p>
+  </section>
+  <button class="btn main go" type="button" id="appstepsgo">Go to QuizMe</button>
+</main></div>
 <header>
   <img src="../img/logo-512.png" alt="">
   <div><h1>QuizMe</h1><div class="sub">Paste any list. Learn it for real.</div></div>
@@ -77,15 +141,17 @@ table.cards th{color:var(--mute);font-weight:700;position:sticky;top:0;backgroun
 </header>
 <main id="main"></main>
 <div id="printout"></div>
-<p class="foot">🔒 Your sets are saved only in this browser on this device. No sign-in, nothing sent anywhere, no AI.</p>
+<p class="foot" id="foot">🔒 Your sets are saved only in this browser on this device. Nothing is sent anywhere. No AI.</p>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 (function () {
   'use strict';
   var KEY = 'aslcool-quizme-v1', DAYS = [0, 0, 0, 1, 3, 7], main = document.getElementById('main');
-  var DB = { sets: [] };
+  var DB = { sets: [], gone: [] };
   try { var sv = JSON.parse(localStorage.getItem(KEY) || '{}'); if (sv && sv.sets) DB = sv; } catch (e) {}
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) { toast('This browser is full. Delete an old set.'); } }
+  if (!Array.isArray(DB.gone)) DB.gone = [];
+  function keep() { try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) { toast('This browser is full. Delete an old set.'); } }
+  function save() { var c = cur(); if (c) c.t = now(); keep(); sync(); }      // 4.547 c.t = when this set last changed (newest wins when two devices meet)
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -101,6 +167,93 @@ table.cards th{color:var(--mute);font-weight:700;position:sticky;top:0;backgroun
   }
   function show(v) { var p = pic(v); return p ? '<img src="' + esc(p) + '" alt="">' : esc(v); }
   function plain(v) { return pic(v) ? '(picture)' : String(v); }
+
+  // ---------- 4.547 saving to the school account (the Grade Calculator's Google door; QuizMe.gs on the server) ----------
+  // Signed out: nothing changes (this browser only). Signed in: the sets load from the account, and every change is saved there 4 seconds later.
+  var DOOR = 'https:' + '/' + '/script.google.com/macros/s/AKfycbztGe8rphjshwYO8meZJTAFv3GumJHWpg3k8w69S-MTlnbpc3JxfRg5mXVHbnAN4aeg/exec';
+  var MAIN = 'https:' + '/' + '/script.google.com/a/macros/d204.lths.net/s/AKfycbxzZdyNoOmmUBxph0wvG8q8lMPThIRy46lncYWGHxbzVB4I4WYTaMVACB9LVxXwAv4z/exec';
+  var TK = 'quizme-tok', INSTALLED = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  function getTok() { try { return localStorage.getItem(TK) || ''; } catch (e) { return ''; } }
+  function putTok(v) { try { if (v) localStorage.setItem(TK, v); else localStorage.removeItem(TK); } catch (e) {} }
+  function tok() { var t = getTok(); return t.split('~')[1] === 'g' ? t : ''; }      // only a Google sign-in can save sets
+  function me() { var p = tok().split('~'); return p.length >= 4 ? p[2] : ''; }
+  function call(fn, args, bg) {
+    var body = JSON.stringify({ fn: fn, args: args, app: 'quizme' });
+    return fetch(DOOR, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body, keepalive: !!bg && body.length < 60000 })
+      .then(function (r) { return r.json(); }).then(function (j) { if (j && 'e' in j) throw new Error(j.e); return j ? j.r : null; });
+  }
+  var SV = { state: '', msg: '', timer: 0, busy: false, again: false };
+  function sync() { if (!tok()) return; clearTimeout(SV.timer); SV.state = 'wait'; paintAcct(); SV.timer = setTimeout(push, 4000); }
+  function flush() { if (SV.state === 'wait') { clearTimeout(SV.timer); push(true); } }      // leaving the page (or opening the games) saves right away
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flush(); });
+  window.addEventListener('pagehide', flush);
+  function push(bg) {
+    if (!tok()) return Promise.resolve(); if (SV.busy) { SV.again = true; return Promise.resolve(); }
+    SV.busy = true; SV.state = 'saving'; paintAcct();
+    return call('api_qmSave', [tok(), { sets: DB.sets, gone: DB.gone }], bg).then(function () { SV.busy = false; SV.state = 'saved'; paintAcct(); if (SV.again) { SV.again = false; push(); } })
+      .catch(function (e) { SV.busy = false; fail(e); });
+  }
+  function fail(e) {
+    var m = String((e && e.message) || e);
+    if (/APPSIGNIN/.test(m)) { putTok(null); SV.state = 'out'; SV.msg = m.replace(/^APPSIGNIN:\s*/, ''); }
+    else if (/fetch|network|Load failed/i.test(m)) { SV.state = 'off'; SV.msg = 'No internet right now. Your sets are kept on this device and saved when you’re back online.'; setTimeout(push, 30000); }
+    else { SV.state = 'err'; SV.msg = m.replace(/^BUSY:\s*/, ''); if (/BUSY/.test(m)) setTimeout(push, 15000); }
+    paintAcct();
+  }
+  function stamp(s) { return Math.max(s.t || 0, s.used || 0, s.made || 0); }
+  function inActivity() { return /^#\/s\/[a-z0-9]+\/\w+/.test(location.hash); }
+  function load() {      // after sign-in and on every visit: the account's sets, plus anything made here before signing in (newest copy of a set wins)
+    SV.state = 'loading'; paintAcct();
+    return call('api_qmLoad', [tok()]).then(function (r) {
+      var mine = me(), d = r && r.data && Array.isArray(r.data.sets) ? r.data : { sets: [], gone: [] };
+      var local = DB.owner && DB.owner !== mine ? { sets: [], gone: [] } : DB;      // someone else's sets on this device are never added to this account
+      var gone = (d.gone || []).concat(local.gone || []).filter(function (x, i, a) { return a.indexOf(x) === i; }).slice(-300);
+      var by = {}, order = [], newer = false;
+      d.sets.forEach(function (s) { if (s && s.id && !by[s.id]) { by[s.id] = s; order.push(s.id); } });
+      local.sets.forEach(function (s) {
+        var o = by[s.id]; if (!o) order.push(s.id);
+        if (!o || stamp(s) > stamp(o) || (s.id === CUR && inActivity())) { if (!o || JSON.stringify(o) !== JSON.stringify(s)) newer = true; by[s.id] = s; }      // the set open right now stays the one on screen
+      });
+      var before = JSON.stringify(DB.sets);
+      DB = { owner: mine, sets: order.filter(function (id) { return gone.indexOf(id) < 0; }).map(function (id) { return by[id]; }), gone: gone };
+      keep(); SV.state = 'saved'; paintAcct();
+      if (newer || gone.length !== (d.gone || []).length || !r || !r.data) push();
+      if (JSON.stringify(DB.sets) !== before) refresh();
+    }).catch(fail);
+  }
+  function refresh() {      // show the account's sets without losing what the student is doing
+    var h = location.hash; if (inActivity() || /^#\/get\/./.test(h)) return;
+    if ($('paste')) home({ title: $('title').value, text: $('paste').value }); else route();
+  }
+  function claimCode(code) {
+    SV.state = 'loading'; paintAcct();
+    call('api_appClaim', [code]).then(function (r) { putTok(r.tok); if (!tok()) throw new Error('Use Sign in with Google to save your sets.'); toast('✓ Signed in'); return load(); })
+      .catch(function (e) { putTok(null); SV.state = 'out'; SV.msg = String((e && e.message) || e).replace(/^APPSIGNIN:\s*/, ''); paintAcct(); });
+  }
+  var GLOGO = '<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.8-6A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.7l7.9-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6C6.6 42.6 14.6 48 24 48z"/></svg>';
+  var WHERE = 'They are saved in a school Google Sheet kept by the teacher who runs asl.cool. Other students can’t see them.';
+  function paintAcct() {
+    var e = me(), f = $('foot');
+    if (f) f.textContent = e ? '☁️ Your sets are saved on this device and in your school account, so they come back on any device where you sign in. No AI.' : '🔒 Your sets are saved only in this browser on this device. Nothing is sent anywhere. No AI.';
+    var el = $('acct'); if (!el) return;
+    var phone = INSTALLED ? '' : '<a class="phonelink" id="phonebtn" href="?help">📲 Add QuizMe to your phone</a>';
+    if (!e) {
+      el.innerHTML = '<div><h2 style="font-size:19px;margin:0">☁️ Save your sets</h2><p class="small mute">' + (SV.state === 'out' && SV.msg ? '<span class="warn">' + esc(SV.msg) + '</span> ' : '') + 'Sign in with your school Google account to keep your sets and see them on any device. ' + WHERE + '</p></div>' +
+        '<button class="btn g" id="gsign">' + GLOGO + 'Sign in with Google</button>' +
+        '<details class="small"' + (INSTALLED ? ' open' : '') + '><summary><b>I have a code from the Google page</b></summary><form id="gcode" class="row"><input class="in" id="gcodein" inputmode="numeric" autocomplete="one-time-code" enterkeyhint="go" maxlength="6" placeholder="123456" style="width:120px" aria-label="The 6-digit code"><button class="btn" type="submit">Sign in</button></form></details>' + phone;
+      $('gsign').onclick = function () { location.href = MAIN + '?app=signin&back=quizme'; };
+      $('gcode').onsubmit = function (ev) { ev.preventDefault(); var v = $('gcodein').value.replace(/\D/g, ''); if (v.length !== 6) { toast('Type the 6 numbers from the Google page.'); return; } claimCode(v); };
+      return;
+    }
+    var s = { wait: 'Saving soon…', saving: 'Saving…', saved: '✓ Saved', loading: 'Loading your sets…', off: '⚠️ ' + SV.msg, err: '⚠️ Not saved: ' + SV.msg }[SV.state] || '✓ Saved';
+    el.innerHTML = '<div><h2 style="font-size:19px;margin:0">☁️ Signed in as ' + esc(e) + '</h2><p class="small"><span class="' + (/^⚠️/.test(s) ? 'warn' : 'saved') + '">' + esc(s) + '</span> <span class="mute">Your sets come back on any device where you sign in. ' + WHERE + '</span></p></div>' +
+      '<button class="btn quiet" id="gout">Sign out</button>' + phone;
+    $('gout').onclick = function () {
+      if (!confirm('Sign out? Your sets stay saved in your school account, and they are removed from this device.')) return;
+      var bye = function () { clearTimeout(SV.timer); putTok(null); DB = { sets: [], gone: [] }; keep(); SV.state = ''; SV.again = false; location.hash = '#/'; home(); toast('Signed out.'); };
+      if (SV.state === 'wait' || SV.state === 'off' || SV.state === 'err') { clearTimeout(SV.timer); SV.busy = false; push().then(bye, bye); } else bye();
+    };
+  }
 
   // ---------- reading a pasted list ----------
   // Spreadsheet cells (tabs), CSV (commas, with "quoted, cells"), a Quizlet export (tab or custom), or lines like "word - meaning" / "word: meaning" / "word = meaning".
@@ -175,7 +328,8 @@ table.cards th{color:var(--mute);font-weight:700;position:sticky;top:0;backgroun
     h += '<div class="card"><h2>📚 My sets</h2>' + (DB.sets.length ? DB.sets.slice().sort(function (a, b) { return (b.used || 0) - (a.used || 0); }).map(function (s) {
       return '<button class="set" data-open="' + s.id + '"><div class="row"><b class="grow" style="font-size:17px">' + esc(s.title) + '</b><span class="small mute">' + s.cards.length + ' cards</span></div>' + barHtml(s) + '</button>';
     }).join('') : '<p class="mute">Your sets will show up here. Try it: <button class="btn sm" id="sample">👀 Make a sample set</button></p>') + '</div>';
-    main.innerHTML = h; window.scrollTo(0, 0);
+    h += '<div class="card acct" id="acct"></div>';      // 4.547 sign in to save your sets (paintAcct)
+    main.innerHTML = h; window.scrollTo(0, 0); paintAcct();
     var P = null;
     var check = function () {
       P = parseList($('paste').value);
@@ -221,7 +375,7 @@ table.cards th{color:var(--mute);font-weight:700;position:sticky;top:0;backgroun
     main.querySelectorAll('[data-star]').forEach(function (b) { b.onclick = function () { var c = s.cards[+b.getAttribute('data-star')]; c.star = !c.star; save(); setPage(id); }; });
     main.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { location.hash = '#/s/' + id + '/' + b.getAttribute('data-go'); }; });
     $('reset').onclick = function () { if (confirm('Start “' + s.title + '” over? Your progress on every card will be cleared.')) { s.cards.forEach(function (c) { delete c.p; }); save(); setPage(id); } };
-    $('del').onclick = function () { if (confirm('Delete “' + s.title + '”? This can’t be undone.')) { DB.sets = DB.sets.filter(function (x) { return x !== s; }); save(); location.hash = '#/'; } };
+    $('del').onclick = function () { if (confirm('Delete “' + s.title + '”? This can’t be undone.')) { DB.sets = DB.sets.filter(function (x) { return x !== s; }); DB.gone.push(s.id); CUR = null; save(); location.hash = '#/'; } };      // 4.547 gone: deleted on every device
     window.scrollTo(0, 0);
   }
   function pool(s) { return s.onlyStar && s.cards.some(function (c) { return c.star; }) ? s.cards.filter(function (c) { return c.star; }) : s.cards; }
@@ -242,7 +396,7 @@ table.cards th{color:var(--mute);font-weight:700;position:sticky;top:0;backgroun
       var it = q[i], f = face(it.c, it.d), typed = it.r && it.r.b >= 2 && !pic(f[1]) && String(f[1]).length <= 60;
       var head = '<div class="card"><div class="top"><span>🧠 Learn · ' + (i + 1) + ' of ' + q.length + '</span><span>' + (it.r ? (it.r.s === 0 ? '🔁 You missed this one' : '🟨 Review') : '✨ New') + '</span></div><div class="q">' + show(f[0]) + '</div>';
       if (typed) {
-        main.innerHTML = head + '<input class="in typein" id="ty" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the answer"><div class="row" style="margin-top:10px"><button class="btn quiet" id="idk">I don’t know</button><span class="grow"></span><button class="btn main" id="chk">Check</button></div><div id="fb"></div></div>';
+        main.innerHTML = head + '<input class="in typein" id="ty" enterkeyhint="done" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the answer"><div class="row" style="margin-top:10px"><button class="btn quiet" id="idk">I don’t know</button><span class="grow"></span><button class="btn main" id="chk">Check</button></div><div id="fb"></div></div>';
         var go = function (gaveUp) {
           var v = $('ty').value, ok = !gaveUp && same(v, f[1]), close = !ok && !gaveUp && near(v, f[1]);
           if (close) { $('fb').innerHTML = '<div class="fb no">Almost! Check your spelling and try again.</div>'; $('ty').focus(); return; }
@@ -315,7 +469,8 @@ table.cards th{color:var(--mute);font-weight:700;position:sticky;top:0;backgroun
     pack(p.map(function (c) { return [c.a, c.b]; })).then(function (d) {
       var q = new URLSearchParams({ t: s.title, g: 'flash,quiz,match,memory,yesno,speed,type,toast,mob,isle,sea', d: d, from: '/quizme/#/s/' + s.id });
       if (s.dir === 'ba') q.set('q', 'b');
-      location.href = '../lite/#' + q.toString();
+      var go = function () { location.href = '../lite/#' + q.toString(); };
+      if (SV.state === 'wait') { clearTimeout(SV.timer); push().then(go, go); } else go();      // 4.547 save to the account before leaving for the games
     });
   }
 
@@ -323,7 +478,7 @@ table.cards th{color:var(--mute);font-weight:700;position:sticky;top:0;backgroun
   function test(s) {
     var p = pool(s), n = Math.min(p.length, 20);
     main.innerHTML = '<div class="card"><h2>🖨️ Practice test</h2><p class="small mute" style="margin-top:0">Makes a paper test from ' + (s.onlyStar ? 'your starred cards' : 'this set') + ' with an answer key on the last page. Each time you make it, the questions change.</p>' +
-      '<div class="row"><label class="small">Questions <input type="number" class="in" id="tn" min="4" max="' + p.length + '" value="' + n + '" style="width:80px"></label></div>' +
+      '<div class="row"><label class="small">Questions <input type="number" inputmode="numeric" class="in" id="tn" min="4" max="' + p.length + '" value="' + n + '" style="width:80px"></label></div>' +
       '<div class="row" style="margin-top:10px"><label class="small"><input type="checkbox" id="tm" checked> Matching</label><label class="small"><input type="checkbox" id="tc" checked> Multiple choice</label><label class="small"><input type="checkbox" id="tw" checked> Write the answer</label><label class="small"><input type="checkbox" id="tt"> True or false</label></div>' +
       '<div class="row" style="margin-top:12px"><button class="btn main" id="mk">🖨️ Make and print</button><a class="btn" href="#/s/' + s.id + '">Back</a></div></div>';
     $('mk').onclick = function () {
@@ -418,8 +573,26 @@ table.cards th{color:var(--mute);font-weight:700;position:sticky;top:0;backgroun
     home();
   }
   window.addEventListener('hashchange', route);
-  route();
-  window.quizmeTest = { DB: DB, parseList: parseList, same: same, near: near, stats: stats, dueCards: dueCards };
+  var claim = /^#claim=(\d{6})$/.exec(location.hash);      // 4.547 back from the Google sign-in page with a one-time code
+  if (claim) history.replaceState(null, '', location.pathname + location.search);
+  route(); paintAcct();
+  if (claim) claimCode(claim[1]); else if (tok()) load();
+  window.quizmeTest = { get DB() { return DB; }, parseList: parseList, same: same, near: near, stats: stats, dueCards: dueCards, load: load, push: push, SV: SV };
+})();
+</script>
+<script>      /* 4.547 home-screen app: the steps (?help), Install now on Android Chrome, and the offline copy (sw.js); the same as asl.cool/grade */
+(function () {
+  var bip = null, inst = document.getElementById('appstepsinst');
+  addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); bip = e; inst.hidden = false; });
+  addEventListener('appinstalled', function () { bip = null; inst.hidden = true; });
+  inst.onclick = function () { if (!bip) return; bip.prompt(); bip.userChoice.then(function () { bip = null; inst.hidden = true; }); };
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+  if (!/[?&]help/.test(location.search)) return;
+  var box = document.getElementById('appsteps'), android = /Android/.test(navigator.userAgent || ''); box.hidden = false;
+  function pick(p) { box.querySelectorAll('[data-for]').forEach(function (d) { d.hidden = d.getAttribute('data-for') !== p; }); box.querySelectorAll('.tabs button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-p') === p)); }); }
+  box.querySelectorAll('.tabs button').forEach(function (b) { b.onclick = function () { pick(b.getAttribute('data-p')); }; });
+  pick(android ? 'android' : 'ios');
+  document.getElementById('appstepsgo').onclick = function () { box.hidden = true; history.replaceState(null, '', location.pathname + location.hash); };
 })();
 </script>
 </body>

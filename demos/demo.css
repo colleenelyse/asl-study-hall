@@ -75,3 +75,10 @@ footer { padding-block: 40px 56px; text-align: center; color: var(--soft) } foot
 .bp li { position: relative; padding-left: 26px }
 .bp li::before { content: "✓"; position: absolute; left: 0; top: 0; width: 18px; height: 18px; border-radius: 50%; background: var(--a); color: #14172E; font: 800 11px/18px system-ui, sans-serif; text-align: center; margin-top: 2px }
 @media (prefers-reduced-motion: reduce) { .bp { transition: none } .bp:hover { transform: none } }
+/* 2026-12-10 privacy box for families (built by dev/build-demos.py PRIVACY) */
+.privacy { background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--mint); border-radius: 16px; padding: 18px 22px; margin: 34px 0 10px; box-shadow: var(--shadow) }
+.privacy h2 { margin: 0 0 8px; font-size: 1.3rem }
+.privacy ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px }
+.privacy li { padding-left: 28px; position: relative }
+.privacy li::before { content: "✓"; position: absolute; left: 4px; color: var(--mint); font-weight: 900 }
+.promise a { color: inherit; font-weight: 700 }

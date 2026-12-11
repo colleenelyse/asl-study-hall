@@ -9,7 +9,7 @@ import { SpreadsheetApp, CacheService, PropertiesService, LockService, Session, 
  * then choose ASL Study > Set up or repair this sheet.
  */
 
-var VERSION = '4.544';
+var VERSION = '4.547';
 /* What this edition includes. The trial edition leaves out Sign of the Day (an ASL feature) and the A to Z letters:
    students pick any avatar from the teacher's avatar folder, or upload their own picture for the teacher to approve.
    The code for both stays, so Colleen's own build and the older tests can still switch them on. */
@@ -572,7 +572,7 @@ var FEATURES = [
   ['ws', 'Sign of the Day', 'Student pages', 'The daily sentence with one new sign, its rewards and weekly quiz.'],
   ['dict', 'Dictionary', 'Student pages', 'The searchable list of every sign.'],
   ['audio', 'Read aloud', 'Student pages', 'Speaker buttons that read terms and definitions aloud, each side in its own language (Settings and Units tabs).'],
-  ['tower', 'Tower Climb', 'Class games', ''], ['race', 'Race Day', 'Class games', ''], ['path', 'Candy Path', 'Class games', ''], ['mob', '1 vs. The Mob', 'Class games', ''], ['camrace', 'Camera Race to 50', 'Class games', ''], ['sea', 'Sea Battle', 'Class games', ''], ['isle', 'Treasure Island', 'Class games', ''], ['train', 'Wagon Train', 'Class games', ''], ['wall', 'Logo Wall', 'Class games', ''], ['asst', 'The Assistants', 'Class games', ''], ['spin', 'Spin & Spell', 'Class games', ''], ['whos', 'Who\'s Who', 'Class games', ''], ['case', 'Case Closed', 'Class games', ''], ['breach', 'Breach', 'Class games', ''], ['vault', 'The Vault', 'Class games', ''], ['jar', 'Fill the Jar', 'Class games', ''],
+  ['tower', 'Tower Climb', 'Class games', ''], ['race', 'Race Day', 'Class games', ''], ['path', 'Candy Path', 'Class games', ''], ['mob', '1 vs. The Mob', 'Class games', ''], ['camrace', 'Camera Race to 50', 'Class games', ''], ['sea', 'Sea Battle', 'Class games', ''], ['isle', 'Treasure Island', 'Class games', ''], ['train', 'Wagon West', 'Class games', ''], ['wall', 'Logo Wall', 'Class games', ''], ['asst', 'The Assistants', 'Class games', ''], ['spin', 'Spin & Spell', 'Class games', ''], ['whos', 'Who\'s Who', 'Class games', ''], ['case', 'Case Closed', 'Class games', ''], ['breach', 'Breach', 'Class games', ''], ['vault', 'The Vault', 'Class games', ''], ['jar', 'Fill the Jar', 'Class games', ''],
   ['push', 'Push to students', 'Teacher tools', 'Messages, links and polls that pop up on student screens.'],
   ['gift', 'Gift page', 'Teacher tools', 'Giving themes, characters, Tickets or Tokens from the Gift page.'],
   ['focus', 'Study Sidekick', 'Teacher tools', 'On-task time: a sidekick floats over ASL Study while students focus, and focused minutes earn the reward you choose.'],
@@ -587,6 +587,9 @@ var FEATURES = [
   ['photos', 'Class photos', 'Teacher tools', 'Your own photos of students, for seating charts, groups and the name picker.']
 ];
 /* switches that already have their own Settings row: [key, row, name, group, what it does] */
+/** 4.545 (Colleen: "turn off pip by default"): parts that start turned OFF. They are on only when listed in the Settings row
+    "Parts turned on that start off" (App settings writes it when she switches one on). Listing one in "Parts of the app turned off" still turns it off. */
+var PARTS_DEFAULT_OFF = ['pipcheer'];
 var FEATURE_ROWS = [
   ['ranks', 'Show leaderboards', 'Ranks (leaderboards)', 'Rewards', 'The Ranks tab with weekly and all-time leaderboards.'],
   ['rice', 'Use Freerice bonus', 'Freerice bonus', 'Rewards', 'Bonus Tokens for Freerice grains.'],
@@ -674,6 +677,7 @@ var DEFAULTS = [
   ['Race Day picture: where the road is', '5-95, 39-75', 'Where the road sits in the picture, as percentages: start line to finish line from the left edge, then the top and bottom of the road from the top edge. 5-95, 39-75 fits the race track picture.'],
   ['Tokens for answering a poll', 5, 'Tokens a student gets the first time they vote in a poll you push to them (changing a vote does not pay again). This is the starting amount on the Push page; you can change it on each poll. 0 means no Tokens.'],
   ['Parts of the app turned off', '', 'Set from App settings in the teacher menu: the parts of the app students do not see, separated by commas. Turning a part back on loses nothing.'],
+  ['Parts turned on that start off', '', 'Set from App settings in the teacher menu: parts that start turned off (Pip celebrations) and that you switched on, separated by commas.'],
   ['Say It page link', 'https:' + '/' + '/colleenelyse.github.io/study-hall-sayit/', 'The web address of the Say It page, where students say words out loud and get instant feedback (it runs outside ASL Study so the browser can use the microphone). Empty hides the Say It game.'],
   ['Fingerspelling page link', 'https:' + '/' + '/asl.cool/fingerspelling/', 'The web address of ASL Fingerspelling Practice: games where a 3D hand fingerspells words (it runs outside ASL Study). Students open it from the Fingerspelling button on Practice. To hide the button, add Fingerspelling to Parts of the app turned off.'],      // 3.74
   ['Seating charts: kiosk link', '', 'Optional. To share seating charts and saved layouts with your Hall Pass Kiosk: on the kiosk Seating page press 🔗 Connect ASL Study and copy its link here (and the key below). Then a change in either app shows in both.'],
@@ -704,7 +708,7 @@ var DEFAULTS = [
   ['Sea Battle aiming', 'Tap, Square, Words', 'Sea Battle: how students fire. Any of: Tap (tap the square), Square (fingerspell the column letter and sign the row number to the camera), Words (fingerspell the column word and the row word to the camera).'],
   ['Sea Battle numbers', 'Easy', 'Sea Battle, Square aiming: how high the row numbers go. Easy (up to 24), Medium (up to 50) or Hard (up to 99).'],
   ['Sea Battle power-shot speed', 'Auto', 'Sea Battle: signing a square this fast earns a power shot. Auto = your class\'s typical expressive speed from the Fingerspelling Stats tab (camera seconds per letter and per number); or type seconds per letter, like 1.5.'],
-  ['Wagon Train winning team Tokens', 25, 'Wagon Train (class game): bonus Tokens for each student on the winning wagon, paid when you press Save and close. Teachers get none. 0 = no bonus.'],
+  ['Wagon Train winning team Tokens', 25, 'Wagon West (class game): bonus Tokens for each student on the winning wagon, paid when you press Save and close. Teachers get none. 0 = no bonus.'],
   ['The Assistants winning team Tokens', 25, 'The Assistants (class game): bonus Tokens for each student on the winning team (the most calendar points), paid when you press Save and close. Teachers get none. 0 = no bonus.'],
   ['Who\'s Who Tokens per win', 5, 'Who\'s Who (class game): Tokens for each round a student wins (guessing their partner\'s person), up to 10 rounds a game, paid when you press Save and close. Teachers get none. 0 = no Tokens.'],
   ['Spin & Spell winning team Tokens', 25, 'Spin & Spell (class game): bonus Tokens for each student on the winning team (the most points), paid when you press Save and close. Teachers get none. 0 = no bonus.'],
@@ -1035,6 +1039,9 @@ function buildStatic_(locked) {
     offTxt.split(',').forEach(function (x) { x = x.trim(); if (x) off[x] = 1; });
     if (off['printable tests']) off['test maker'] = 1;      /* turned off before it was renamed (G1.19.2) */
     FEATURES.forEach(function (d) { f[d[0]] = !(off[d[1].toLowerCase()] || off[d[0].toLowerCase()]); });
+    var onTxt = str_(raw['Parts turned on that start off'] !== undefined ? raw['Parts turned on that start off'] : g('Parts turned on that start off')).toLowerCase(), onL = {};      /* 4.545 */
+    onTxt.split(',').forEach(function (x) { x = x.trim(); if (x) onL[x] = 1; });
+    FEATURES.forEach(function (d) { if (PARTS_DEFAULT_OFF.indexOf(d[0]) >= 0) f[d[0]] = f[d[0]] && !!(onL[d[1].toLowerCase()] || onL[d[0].toLowerCase()]); });
     if (!PRACTICE_KEYS.some(function (k) { return f[k]; })) f.learn = true;        // never leave students with nothing to practice
     f.classRewards = f.classRewards && f.tickets;
     S.rice = S.rice && f.tokens && TRIAL.rice;
@@ -1509,7 +1516,7 @@ function doPost(e) {
     if (!APP_REQ && APP_OPEN.indexOf(fn) < 0) throw new Error('APPSIGNIN: Please sign in again.');
     if (APP_REQ) { APP_REQ.app = APP_IDS[str_(body.app)] ? str_(body.app) : 'studyhall'; APP_REQ.home = !!body.home; }      /* 4.487 which app, and whether it was opened from the Home Screen */
     out = { r: f.apply(null, args) };
-    if (APP_REQ && str_(body.app) !== 'grade') appUse_(APP_REQ.key, APP_REQ.app, APP_REQ.home, false);      /* 4.499 the Grade Calculator keeps its own Grade Calculator Use tab (GradeCalc.gs) */
+    if (APP_REQ && ['grade', 'quizme'].indexOf(str_(body.app)) < 0) appUse_(APP_REQ.key, APP_REQ.app, APP_REQ.home, false);      /* 4.499 the Grade Calculator keeps its own Grade Calculator Use tab (GradeCalc.gs); 4.547 QuizMe its QuizMe Use tab (QuizMe.gs) */
   } catch (err) { out = { e: String((err && err.message) || err) }; }
   APP_REQ = null;      // one request only
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
@@ -1534,7 +1541,7 @@ function api_appClaim(code) {
   return { tok: appToken_(em, 'google') };
 }
 /* ?app=signin on the usual link: Google already knows who this is, so make a one-time code and send them back to the app */
-var APP_BACK = { grade: ['https:' + '/' + '/asl.cool/grade/', 'the Grade Calculator'], spellbound: ['https:' + '/' + '/asl.cool/spellbound/', 'ASL Spellbound'], numberwise: ['https:' + '/' + '/asl.cool/numberwise/', 'ASL NumberWise']      /* 2026-11-12 renamed (Colleen: "rename it to NumberWise") */ };      /* 4.482 the small phone apps sign in the same way */
+var APP_BACK = { grade: ['https:' + '/' + '/asl.cool/grade/', 'the Grade Calculator'], quizme: ['https:' + '/' + '/asl.cool/quizme/', 'QuizMe'],      /* 4.547 */ spellbound: ['https:' + '/' + '/asl.cool/spellbound/', 'ASL Spellbound'], numberwise: ['https:' + '/' + '/asl.cool/numberwise/', 'ASL NumberWise']      /* 2026-11-12 renamed (Colleen: "rename it to NumberWise") */ };      /* 4.482 the small phone apps sign in the same way */
 function appSigninPage_(back) {
   var dest = APP_BACK[str_(back)] || [APP_URL, 'ASL Study Hall'];
   var em = ''; try { em = str_(Session.getActiveUser().getEmail()).toLowerCase(); } catch (e) {}
@@ -3509,7 +3516,7 @@ function liveTeams_(g, players) {
   if (g.mode === 'breach' && g.breach) { players.forEach(function (p) { if (t[p[8]]) t[p[8]][2]++; }); t.forEach(function (x) { x[1] = brPts_(g.breach, x[3]); }); t.sort(function (a, b) { return (b[1] - a[1]) || (a[3] - b[3]); }); return t; }      // 4.68 Breach: cracks first, then right boxes
   if (g.mode === 'escape' && g.escr) { players.forEach(function (p) { if (t[p[8]]) t[p[8]][2]++; }); t.forEach(function (x) { x[1] = escrPts_(g.escr, x[3]); }); t.sort(function (a, b) { return (b[1] - a[1]) || (a[3] - b[3]); }); return t; }      // 4.58 team escape room
   if (g.mode === 'case' && g.casec) { players.forEach(function (p) { if (t[p[8]]) t[p[8]][2]++; }); t.forEach(function (x) { x[1] = g.casec.pts[x[3]] || 0; }); t.sort(function (a, b) { return (b[1] - a[1]) || (a[3] - b[3]); }); return t; }      // Case Closed: case points
-  if (g.mode === 'train' && g.train) { players.forEach(function (p) { if (t[p[8]]) t[p[8]][2]++; }); t.forEach(function (x) { x[1] = trainScore_(g.train, x[3]).total; }); t.sort(function (a, b) { return (b[1] - a[1]) || (a[3] - b[3]); }); return t; }      // 4.270 Wagon Train: health + supplies
+  if (g.mode === 'train' && g.train) { players.forEach(function (p) { if (t[p[8]]) t[p[8]][2]++; }); t.forEach(function (x) { x[1] = trainScore_(g.train, x[3]).total; }); t.sort(function (a, b) { return (b[1] - a[1]) || (a[3] - b[3]); }); return t; }      // 4.270 Wagon West: health + supplies
   if (g.mode === 'spin' && g.spin) { players.forEach(function (p) { if (t[p[8]]) t[p[8]][2]++; }); t.forEach(function (x) { x[1] = g.spin.tot[x[3]] || 0; }); t.sort(function (a, b) { return (b[1] - a[1]) || (a[3] - b[3]); }); return t; }      // 4.288 Spin & Spell: the teams' points
   if (g.mode === 'asst' && g.asst) { players.forEach(function (p) { if (t[p[8]]) t[p[8]][2]++; }); t.forEach(function (x) { x[1] = asstR1_(g.asst.tot[x[3]] || 0); }); t.sort(function (a, b) { return (b[1] - a[1]) || (a[3] - b[3]); }); return t; }      // 4.287 The Assistants: calendar points
   if (g.mode === 'wall' && g.wall) { var wp = wallPts_(g.wall, g.teams); players.forEach(function (p) { if (t[p[8]]) t[p[8]][2]++; }); t.forEach(function (x) { x[1] = wp[x[3]] || 0; }); t.sort(function (a, b) { return (b[1] - a[1]) || (a[3] - b[3]); }); return t; }      // 4.279 Logo Wall: logo points
@@ -3612,7 +3619,7 @@ function api_liveHost(auth, ids, minutes, dist, bank, mode, teams, pvp, opt) {
         // 4.53: the items are the teacher's signs
   if ((camMode || seaNoSigns || mode === 'vault' || mode === 'wall' || mode === 'asst' || mode === 'spin' || mode === 'whos') && mode !== 'case') ids = [];      /* 4.291 Who's Who: its own people and questions */      /* 4.288 Spin & Spell: puzzles from the unit tabs, not questions */      /* 4.287 The Assistants: its own Unit 5 signs */      /* 4.279 Logo Wall: logos, not signs */      // 4.105 The Vault has its own things to sign
   else if (ids.length < 4) throw new Error('Pick at least 4 signs that have GIFs under "What to study" first.');
-  minutes = mode === 'whos' && !Math.floor(num_(minutes)) ? Math.min(teacher ? 45 : 15, WHOS.mins) : mode === 'spin' ? spinMins_(opt, teacher) : mode === 'asst' ? asstMins_(opt, teacher) : mode === 'train' ? trainMins_(minutes, teacher) : Math.max(1, Math.min(teacher ? 45 : 15, Math.floor(num_(minutes)) || 5));      // 4.270 Wagon Train: 30 minutes unless the teacher picks (the trip paces itself to it)
+  minutes = mode === 'whos' && !Math.floor(num_(minutes)) ? Math.min(teacher ? 45 : 15, WHOS.mins) : mode === 'spin' ? spinMins_(opt, teacher) : mode === 'asst' ? asstMins_(opt, teacher) : mode === 'train' ? trainMins_(minutes, teacher) : Math.max(1, Math.min(teacher ? 45 : 15, Math.floor(num_(minutes)) || 5));      // 4.270 Wagon West: 30 minutes unless the teacher picks (the trip paces itself to it)
   bank = str_(bank);
   var seenName = {}, chars = charFiles_().filter(function (f) { return !bank || f.set.toLowerCase() === bank.toLowerCase(); }).slice(0, 150).map(function (f) {
     var nm = charName_(f.name) || 'Character', k = nm.toLowerCase(); seenName[k] = (seenName[k] || 0) + 1;
@@ -3639,7 +3646,7 @@ function api_liveHost(auth, ids, minutes, dist, bank, mode, teams, pvp, opt) {
     g.breach = breachNew_(teams, opt);      /* 4.92 untimed: until a crew wins; 4.93 a practice round is always untimed */ g.seaWays = (opt && opt.seaWays instanceof Array ? opt.seaWays : ['signs']).map(str_).filter(function (w) { return ['signs', 'fingerspelling', 'numbers', 'camera'].indexOf(w) >= 0; }); if (!g.seaWays.length) g.seaWays = ['signs']; }      // 4.68 Breach      // 4.58 the team escape room: one carnival for the class
   if (g.mode === 'case') { g.casec = caseNew_(teams, opt); g.seaWays = (opt && opt.seaWays instanceof Array ? opt.seaWays : ['signs']).map(str_).filter(function (w) { return ['signs', 'fingerspelling', 'numbers', 'camera'].indexOf(w) >= 0; }); if (!g.seaWays.length) g.seaWays = ['signs']; }      // 4.53 Case Closed
   if (g.mode === 'isle') { g.isle = isleNew_(teams, opt); g.seaWays = (opt && opt.seaWays instanceof Array ? opt.seaWays : ['signs']).map(str_).filter(function (w) { return ['signs', 'fingerspelling', 'numbers', 'camera'].indexOf(w) >= 0; }); if (!g.seaWays.length) g.seaWays = ['signs']; }      // 4.47 Treasure Island (the ways to earn share Sea Battle's field)
-  if (g.mode === 'train') { g.train = trainNew_(teams, minutes); g.seaWays = ['signs']; }      // 4.270 Wagon Train
+  if (g.mode === 'train') { g.train = trainNew_(teams, minutes); g.seaWays = ['signs']; }      // 4.270 Wagon West
   if (g.mode === 'spin') { g.spin = spinNew_(opt, st, teacher); if (!g.spin.deck.length) throw new Error('Spin & Spell found no words to use. Pick a unit with English words, or type your own puzzles.'); }      // 4.288 Spin & Spell (the teams are made at Start)
   if (g.mode === 'whos') g.whos = whosNew_(opt);      // 4.291 Who's Who (partners are made at Start; late joiners play the computer)
   if (g.mode === 'asst') g.asst = asstNew_(opt, st, teacher ? 45 : 15);      // 4.287 The Assistants (the teams and the first week are made at Start)
@@ -3713,7 +3720,7 @@ function api_liveControl(auth, code, action) {
   if (action === 'clear') { mobForget_(g.id); var won = []; var practiceOnly = !!(g.breach && g.breach.practice);      /* 4.93 a Breach practice round counts toward nothing */
     try { if (g.vault && g.vault.rt) vaultRtFinish_(g); } catch (e) {} try { if (g.breach && g.breach.rt) breachRtFinish_(g); } catch (e) {} try { if (!practiceOnly) liveRecord_(g); } catch (e) {} try { won = practiceOnly ? [] : liveAward_(g); } catch (e) { won = []; } var cap = null; try { cap = seaCaptainBonus_(g); } catch (e) { cap = null; } var trainBonus = null; try { trainBonus = trainPay_(g); } catch (e) { trainBonus = null; } var wallBonus = null; try { wallBonus = wallPay_(g); } catch (e) { wallBonus = null; } var asstBonus = null; try { asstBonus = asstPay_(g); } catch (e) { asstBonus = null; } var spinBonus = null; try { spinBonus = spinPay_(g); } catch (e) { spinBonus = null; } var whosBonus = null; try { whosBonus = whosPay_(g); } catch (e) { whosBonus = null; } try { wallLogoSave_(g); } catch (e) {}      /* 4.283 the logo leaderboards */ var bonus = null; try { bonus = practiceOnly ? null : liveBonusPay_(g); } catch (e) { bonus = null; } cache.remove('llq:' + g.id); cache.remove('live:' + g.id); cache.remove('livehost:' + g.host); cache.remove('lj:' + g.id); try { PropertiesService.getDocumentProperties().deleteProperty('lj:' + g.id); } catch (e) {} return { game: null, won: won, capBonus: cap, trainBonus: trainBonus, wallBonus: wallBonus, asstBonus: asstBonus, spinBonus: spinBonus, whosBonus: whosBonus, bonus: bonus }; }
   if (action === 'start' && !g.ends && g.teams && !g.tmap) { lock_(function () {      /* 4.103 teams are made only now, with everyone who joined: even by strength (4.102). 4.98: Breach's automatic crews also pick how many */
-      var joined = liveJoinedSure_(g.id), who = Object.keys(joined), n = g.breach && g.brAuto ? Math.max(2, Math.min(6, Math.floor(who.length / g.brAuto))) : g.train ? trainWagons_(who.length) : g.wall ? wallTeams_(who.length) : g.asst ? asstTeams_(who.length) : g.spin ? spinTeams_(who.length) : g.teams;      /* 4.270 Wagon Train: families of 4 to 6; 4.279 Logo Wall: 3 to 6 teams */
+      var joined = liveJoinedSure_(g.id), who = Object.keys(joined), n = g.breach && g.brAuto ? Math.max(2, Math.min(6, Math.floor(who.length / g.brAuto))) : g.train ? trainWagons_(who.length) : g.wall ? wallTeams_(who.length) : g.asst ? asstTeams_(who.length) : g.spin ? spinTeams_(who.length) : g.teams;      /* 4.270 Wagon West: families of 4 to 6; 4.279 Logo Wall: 3 to 6 teams */
       var none = who.filter(function (e) { return !(joined[e][2] >= 0 && joined[e][2] < n); });      /* only players without a team (in class: everyone) */
       g.apart = seatApart_(who);      /* 4.129 keep-aways, also for anyone who joins later */
       if (none.length === who.length) { var deal = evenTeams_(who, n, g.apart); who.forEach(function (e) { joined[e][2] = deal[e]; }); }
@@ -3847,7 +3854,7 @@ function api_livePing(auth, code, p) {
   if (g.mode === 'escape' && phase === 'on' && escrDue_(g)) { try { lock_(function () { var g2 = liveGet_(code); if (g2 && escrTick_(g2)) livePut_(g2); }); g = liveGet_(code) || g; } catch (e) {} }      // 4.58 class events
   if (g.mode === 'breach' && phase === 'on' && breachDue_(g)) { try { lock_(function () { var g2 = liveGet_(code); if (g2 && breachTick_(g2)) livePut_(g2); }); g = liveGet_(code) || g; } catch (e) {} }      // 4.68 Breach
   if (g.mode === 'case' && phase === 'on' && caseDue_(g)) { var tkc = false; try { tkc = lock_(function () { var g2 = liveGet_(code); if (g2 && caseTick_(g2)) { livePut_(g2); return true; } return false; }); } catch (e) {} if (tkc) g = liveGet_(code) || g; }      // 4.53 cases open and close
-  if (g.mode === 'train' && phase === 'on' && trainDue_(g)) { var tkt = false; try { tkt = lock_(function () { var g2 = liveGet_(code); if (g2 && trainTick_(g2)) { livePut_(g2); return true; } return false; }); } catch (e) {} if (tkt) { g = liveGet_(code) || g; phase = livePhase_(g); } }      // 4.270 Wagon Train moves along
+  if (g.mode === 'train' && phase === 'on' && trainDue_(g)) { var tkt = false; try { tkt = lock_(function () { var g2 = liveGet_(code); if (g2 && trainTick_(g2)) { livePut_(g2); return true; } return false; }); } catch (e) {} if (tkt) { g = liveGet_(code) || g; phase = livePhase_(g); } }      // 4.270 Wagon West moves along
   if (g.mode === 'wall' && phase === 'on' && g.wall && wallDue_(g)) { try { lock_(function () { var g2 = liveGet_(code); if (g2 && wallTick_(g2)) livePut_(g2); }); } catch (e) {} g = liveGet_(code) || g; }      // 4.279 gold logos come and go
   if (g.mode === 'spin' && phase === 'on' && g.spin && spinDue_(g)) { try { lock_(function () { var g2 = liveGet_(code); if (g2 && spinTick_(g2)) livePut_(g2); }); } catch (e) {} g = liveGet_(code) || g; phase = livePhase_(g); }      // 4.288
   if (g.mode === 'asst' && phase === 'on' && g.asst && asstDue_(g)) { try { lock_(function () { var g2 = liveGet_(code); if (g2 && asstTick_(g2)) livePut_(g2); }); } catch (e) {} g = liveGet_(code) || g; phase = livePhase_(g); }      // 4.287 The Assistants moves along
@@ -4019,7 +4026,7 @@ function liveBonusPay_(g) {
     return out;
   });
 }
-function liveGameName_(g) { return ({ tower: 'Tower Climb', race: 'Race Day', path: 'Candy Path', camrace: 'Camera Race', jar: 'Fill the Jar', sea: 'Sea Battle', isle: 'Treasure Island', 'case': 'Case Closed', escape: 'the class escape room', breach: 'Breach', train: 'Wagon Train', wall: 'Logo Wall', asst: 'The Assistants', spin: 'Spin & Spell', whos: 'Who\'s Who' })[g.mode] || 'the class game'; }
+function liveGameName_(g) { return ({ tower: 'Tower Climb', race: 'Race Day', path: 'Candy Path', camrace: 'Camera Race', jar: 'Fill the Jar', sea: 'Sea Battle', isle: 'Treasure Island', 'case': 'Case Closed', escape: 'the class escape room', breach: 'Breach', train: 'Wagon West', wall: 'Logo Wall', asst: 'The Assistants', spin: 'Spin & Spell', whos: 'Who\'s Who' })[g.mode] || 'the class game'; }
 /* ── late joiners ── */
 function liveLateQ_(code) { var q = parse_(CacheService.getScriptCache().get('llq:' + code), []); return q instanceof Array ? q : []; }
 function liveLateSave_(code, q) { CacheService.getScriptCache().put('llq:' + code, JSON.stringify(q.slice(-60)), LIVE_TTL); }
@@ -7641,9 +7648,11 @@ function api_appSettingsSave(auth, on) {
   on = on && typeof on === 'object' ? on : {};
   var isOn = function (k) { return on[k] !== false; };
   if (!PRACTICE_KEYS.some(isOn)) throw new Error('Leave at least one way to practice turned on.');
-  var off = FEATURES.filter(function (d) { return !isOn(d[0]); }).map(function (d) { return d[1]; });
+  var off = FEATURES.filter(function (d) { return !isOn(d[0]) && PARTS_DEFAULT_OFF.indexOf(d[0]) < 0; }).map(function (d) { return d[1]; }),
+    onDef = FEATURES.filter(function (d) { return PARTS_DEFAULT_OFF.indexOf(d[0]) >= 0 && on[d[0]] === true; }).map(function (d) { return d[1]; });      /* 4.545 parts that start off: on only when she ticks them */
   lock_(function () {
     setSettingRow_('Parts of the app turned off', off.join(', '));
+    setSettingRow_('Parts turned on that start off', onDef.join(', '));
     FEATURE_ROWS.forEach(function (d) { if (d[0] in on) setSettingRow_(d[1], isOn(d[0]) ? 'Yes' : 'No'); });
   });
   cacheDrop_('static'); cacheDrop_('boards'); STATIC_ = null;
@@ -9639,8 +9648,8 @@ function trainPay_(g) {
   var sh = stuSheet_(), H = stuHead_(sh), when = new Date(), led = [], hist = [], paid = [], batch = 'train-' + g.id + '-' + String(g.made).slice(-6), team = TEAM_NAMES[lead[3]] || '';
   rows_(sh, 2, H.n).forEach(function (v, i) { var key = str_(v[H.Email]).toLowerCase(); if (!want[key] || teach[key]) return;
     var o = stuObj_(H, v, i + 2); o.Tokens = num_(o.Tokens) + amt; writeStu_(sh, o); paid.push(str_(o.Name).split(' ')[0]);
-    led.push([when, batch, key, o.Name, o.Class, 'Tokens', amt, 'Wagon Train: the winning wagon', '', '']);
-    hist.push([when, key, o.Name, o.Class, 'train', amt + ' ' + st.settings.tok + ': Wagon Train, the winning wagon', 0, 'Gift', 'new: 🐂 Your wagon (' + team + ') won Wagon Train! +' + amt + ' ' + st.settings.tok + '.']); });
+    led.push([when, batch, key, o.Name, o.Class, 'Tokens', amt, 'Wagon West: the winning wagon', '', '']);
+    hist.push([when, key, o.Name, o.Class, 'train', amt + ' ' + st.settings.tok + ': Wagon West, the winning wagon', 0, 'Gift', 'new: 🐂 Your wagon (' + team + ') won Wagon West! +' + amt + ' ' + st.settings.tok + '.']); });
   if (led.length) { var lsh = ledgerSheet_(); lsh.getRange(lsh.getLastRow() + 1, 1, led.length, LEDGER_HEAD.length).setValues(led); var rsh = ss_().getSheetByName(TABS.redeem); rsh.getRange(rsh.getLastRow() + 1, 1, hist.length, REDEEM_HEAD.length).setValues(hist); giftFlag_(Object.keys(want)); }
   cacheDrop_('boards');
   return { team: lead[3], amt: amt, names: paid };

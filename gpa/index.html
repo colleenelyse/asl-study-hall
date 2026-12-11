@@ -75,6 +75,8 @@ table.pts th{background:var(--card2);color:var(--mute);font-size:13px}
 details{margin-top:6px}
 summary{cursor:pointer;font-weight:800;font-size:17px}
 .foot{grid-column:1/-1;text-align:center;color:var(--mute);font-size:13px;margin:0 0 20px}
+#tpIn{width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:10px;border-radius:12px;border:2px solid var(--line, #c9cbe0);margin:6px 0 8px;resize:vertical}
+.tpsem{margin:10px 0 4px;font-weight:800}.tpt{width:100%;border-collapse:collapse;font-size:14px}.tpt td{padding:3px 6px;border-bottom:1px solid rgba(128,128,160,.25)}.tpt td.lv,.tpt td.g{white-space:nowrap;font-weight:700}.tpwarn{color:#b45309}
 </style>
 </head>
 <body>
@@ -105,6 +107,16 @@ summary{cursor:pointer;font-weight:800;font-size:17px}
       </div>
     </div>
 
+    <div class="card" id="tpaste">
+      <details id="tpDet">
+        <summary>📋 Paste your transcript from Infinite Campus</summary>
+        <p class="lead">Fill in every past semester at once. In Infinite Campus, open your <b>transcript</b>, select all of it (<b>Ctrl+A</b>, or <b>⌘+A</b> on a Mac), copy it (<b>Ctrl+C</b>), and paste it in the box (<b>Ctrl+V</b>).</p>
+        <p class="small">🔒 <b>Your transcript never leaves this page.</b> It is read right here in your browser. Nothing is sent anywhere, and only the classes, levels, and grades are kept, on this device only.</p>
+        <textarea id="tpIn" rows="6" placeholder="Paste your transcript here" aria-label="Paste your transcript here"></textarea>
+        <div class="btns"><button class="btn" id="tpRead">Read my transcript</button></div>
+        <div id="tpOut" aria-live="polite"></div>
+      </details>
+    </div>
     <div id="sems"></div>
     <div class="btns" style="margin-bottom:14px">
       <button class="btn" id="addSem">➕ Add a past semester</button>
@@ -301,6 +313,57 @@ summary{cursor:pointer;font-weight:800;font-size:17px}
   ['pU', 'pW', 'pN'].forEach(function (id) {
     document.getElementById(id).addEventListener('input', function () { S.prior[{ pU: 'u', pW: 'w', pN: 'n' }[id]] = this.value; save(); renderResults(); });
   });
+
+
+  /* 2026-12-10: paste a transcript from Infinite Campus. Read only here in the browser; nothing is sent anywhere.
+     A class line has a letter grade and (usually) its level in the course name (LIII, LIV, LV). Years like 2025-26 and
+     terms like S1 / Semester 2 start a new semester. The student checks the list, then Use these classes. */
+  function tpParse(txt) {
+    var lines = String(txt).split(/\r?\n/), cur = { y: '', t: '' }, groups = [], byKey = {};
+    var GR = /^(A|B|C|D|F|WF|CR|NC|P|AU|AS)[+-]?$/i, LV = /\bL(?:evel\s*)?(III|IV|V|3|4|5)\b/i, YR = /\b(20\d\d)\s*[-–\/]\s*(?:20)?(\d\d)\b/, TM = /\b(?:S|SEM|Semester|Term|T)\s*-?\s*([12])\b/i;
+    lines.forEach(function (line) {
+      var raw = line.trim(); if (!raw) return;
+      var cells = raw.indexOf('\t') >= 0 ? raw.split('\t').map(function (c) { return c.trim(); }).filter(Boolean) : raw.split(/\s{2,}|\s(?=\S+$)/).map(function (c) { return c.trim(); }).filter(Boolean);
+      var gi = -1; for (var i = cells.length - 1; i >= 1; i--) if (GR.test(cells[i])) { gi = i; break; }
+      var lv = raw.match(LV), y = raw.match(YR), t = raw.match(TM);
+      if (gi < 0 || !(lv || /[a-z]{3}/i.test(cells.slice(0, gi).join(' ')))) {      // not a class line: maybe a year or term heading
+        if (y) { cur.y = y[1] + '-' + y[2]; cur.t = ''; }
+        if (t) cur.t = t[1];
+        return;
+      }
+      var g = cells[gi].toUpperCase().replace(/[+-]$/, '');
+      if (g === 'CR' || g === 'P' || g === 'AU' || g === 'AS') g = 'NC';
+      var name = cells.slice(0, gi).filter(function (c) { return !/^[\d.]+$/.test(c) && !TM.test(c) || c.length > 6; }).join(' ')
+        .replace(LV, '').replace(/^[A-Z]{1,4}\d{3,5}(-\d+)?\s*/, '').replace(/\s{2,}/g, ' ').trim();
+      var level = lv ? { 3: 'III', 4: 'IV', 5: 'V' }[lv[1]] || lv[1].toUpperCase() : 'III';
+      var yy = y ? y[1] + '-' + y[2] : cur.y, tt = t ? t[1] : cur.t, key = yy + '|' + tt;
+      if (!byKey[key]) { byKey[key] = { name: (yy ? yy + ' ' : '') + (tt ? 'Semester ' + tt : (yy ? '' : 'Past semester')), rows: [] }; groups.push(byKey[key]); }
+      byKey[key].rows.push({ c: name.slice(0, 60), lv: level, g: g, guess: !lv });
+    });
+    groups.forEach(function (gp) { gp.name = gp.name.trim() || 'Past semester'; });
+    return groups;
+  }
+  var tpFound = null;
+  document.getElementById('tpRead').onclick = function () {
+    var out = document.getElementById('tpOut'); tpFound = tpParse(document.getElementById('tpIn').value);
+    var n = tpFound.reduce(function (a, g) { return a + g.rows.length; }, 0);
+    if (!n) { out.innerHTML = '<p class="tpwarn">I couldn’t find any classes with letter grades in that. Try selecting the whole transcript page again, or type your classes in below.</p>'; return; }
+    var guesses = 0, h = '<p><b>I found ' + n + ' class' + (n === 1 ? '' : 'es') + ' in ' + tpFound.length + ' semester' + (tpFound.length === 1 ? '' : 's') + '.</b> Check them, then use them.</p>';
+    tpFound.forEach(function (g) {
+      h += '<div class="tpsem">' + esc(g.name) + '</div><table class="tpt">' + g.rows.map(function (r) { if (r.guess) guesses++;
+        return '<tr><td>' + esc(r.c || 'Class') + '</td><td class="lv">Level ' + r.lv + (r.guess ? ' <span class="tpwarn" title="No level found in the course name">?</span>' : '') + '</td><td class="g">' + (r.g === 'NC' ? 'not counted' : r.g) + '</td></tr>'; }).join('') + '</table>';
+    });
+    if (guesses) h += '<p class="small tpwarn">? = no level in the course name, so it is set to Level III. Fix it after you use these classes.</p>';
+    h += '<div class="btns"><button class="btn" id="tpUse">Use these classes</button></div><p class="small">This replaces the semesters on this page. Your GPA-so-far boxes are turned off, since these classes cover it.</p>';
+    out.innerHTML = h;
+    document.getElementById('tpUse').onclick = function () {
+      S.sems = tpFound.map(function (g) { return { name: g.name, rows: g.rows.map(function (r) { return { c: r.c, lv: r.lv, g: r.g }; }) }; });
+      S.prior.on = false; save(); renderAll();
+      out.innerHTML = '<p><b>✓ Done.</b> Your classes are filled in below. The last semester counts as “this semester.”</p>';
+      document.getElementById('sems').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+  };
+  window.gpaParseTest = tpParse;
 
   // For the checks: LT's handbook example must give 2.28 / 2.85.
   window.gpaSelfTest = function () {
