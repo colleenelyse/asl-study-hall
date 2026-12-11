@@ -1,0 +1,15 @@
+{
+  "name": "Typecast",
+  "short_name": "Typecast",
+  "description": "There’s a musical for that! Sort the tiles into four hidden groups.",
+  "start_url": "/typecast/",
+  "scope": "/typecast/",
+  "display": "standalone",
+  "background_color": "#0E1130",
+  "theme_color": "#0E1130",
+  "icons": [
+    { "src": "icon/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
