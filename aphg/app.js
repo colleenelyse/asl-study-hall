@@ -476,9 +476,13 @@
       '<p class="small">Practice: cover the screen, sketch it on paper with every label, then compare.</p><div class="actions"><a class="btn" href="#u/' + u + '">Unit ' + u + '</a></div></div>');
   }
 
+  /* Teacher Portal (2026-12-11): a closed unit's part of the cheat sheet is left out for students; teachers see it tagged */
+  function sheetUnit(s) { var m = /Unit (\d+)/.exec(s[0]); return m ? 'u' + m[1] : ''; }
+  function sheetOpen(s) { var id = sheetUnit(s); return !id || !window.ASLF || window.ASLF.show(id); }
+  function sheetMark(s) { var id = sheetUnit(s); return id && window.ASLF && window.ASLF.mark ? window.ASLF.mark(id) : ''; }
   function sheetPage() {
     page(['#', 'Home'], '<div class="card"><div class="actions noprint" style="margin-top:0"><button class="btn primary" onclick="print()">🖨️ Print</button></div><h2>📄 AP Human Geography cheat sheet</h2><p class="lead">Every key term, model, and formula in one place. (You can’t bring it to the test, but writing it out from memory is great practice.)</p>' +
-      HG.sheet.map(function (s) { return '<div class="sheeth">' + s[0] + '</div><table class="sheet">' + s[1].map(function (r) { return '<tr><th style="width:30%">' + r[0] + '</th><td>' + r[1] + '</td></tr>'; }).join('') + '</table>'; }).join('') + '</div>');
+      HG.sheet.filter(sheetOpen).map(function (s) { return '<div class="sheeth">' + s[0] + sheetMark(s) + '</div><table class="sheet">' + s[1].map(function (r) { return '<tr><th style="width:30%">' + r[0] + '</th><td>' + r[1] + '</td></tr>'; }).join('') + '</table>'; }).join('') + '</div>');
   }
 
   function progressPage() {

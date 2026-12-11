@@ -648,9 +648,13 @@
     page(['#', 'Home'], '<div class="card"><h2>📘 Study guides</h2><p class="lead">One printable page per unit: all the notes, the traps, the graphs with drawing tips, and the key terms. Great for studying on paper. ' + sayBtn('One printable page per unit: all the notes, the traps, the graphs with drawing tips, and the key terms.') + '</p>' +
       [1, 2, 3, 4, 5, 6].map(function (u) { return '<a class="act" href="#guide/' + u + '"><span class="ai">' + UNITS[u].emoji + '</span><span><div class="an">Unit ' + u + ': ' + UNITS[u].name + '</div><div class="ap">' + UNITS[u].w + ' of the exam</div></span></a>'; }).join('') + '</div>');
   }
+  /* Teacher Portal (2026-12-11): a closed unit's part of the cheat sheet is left out for students; teachers see it tagged */
+  function sheetUnit(s) { var m = /Unit (\d+)/.exec(s[0]); return m ? 'u' + m[1] : ''; }
+  function sheetOpen(s) { var id = sheetUnit(s); return !id || !window.ASLF || window.ASLF.show(id); }
+  function sheetMark(s) { var id = sheetUnit(s); return id && window.ASLF && window.ASLF.mark ? window.ASLF.mark(id) : ''; }
   function sheetPage() {
     page(['#', 'Home'], '<div class="card"><div class="actions noprint" style="margin-top:0"><button class="btn primary" onclick="print()">🖨️ Print</button></div><h2>📄 AP Micro cheat sheet</h2><p class="lead">Every rule and formula on one page. (You can’t bring it to the test, but writing it out from memory is great practice.)</p>' +
-      MI.sheet.map(function (s) { return '<div class="sheeth">' + s[0] + '</div><table class="sheet">' + s[1].map(function (r) { return '<tr><th style="width:30%">' + r[0] + '</th><td>' + r[1] + '</td></tr>'; }).join('') + '</table>'; }).join('') + '</div>');
+      MI.sheet.filter(sheetOpen).map(function (s) { return '<div class="sheeth">' + s[0] + sheetMark(s) + '</div><table class="sheet">' + s[1].map(function (r) { return '<tr><th style="width:30%">' + r[0] + '</th><td>' + r[1] + '</td></tr>'; }).join('') + '</table>'; }).join('') + '</div>');
   }
 
   /* topics with the lowest accuracy (at least 3 tries), else the most saved mistakes */
@@ -724,7 +728,7 @@
     var dr = store.tally['k-draw'];
     /* next steps: heavier units that need the most work first */
     var rank = { none: 2, prog: 2, need: 1.5, done: 0 }, steps = [];
-    rs.filter(function (r) { return r.st !== 'done'; }).sort(function (a, b) { return rank[b.st] * UNITS[b.u].wt - rank[a.st] * UNITS[a.u].wt; }).forEach(function (r) {
+    rs.filter(function (r) { return r.st !== 'done' && unitOpen('u' + r.u); }).sort(function (a, b) { return rank[b.st] * UNITS[b.u].wt - rank[a.st] * UNITS[a.u].wt; }).forEach(function (r) {
       if (steps.length >= 3) return;
       var m = UNITS[r.u];
       if (r.st === 'none' || r.st === 'prog') steps.push(['#quiz/' + r.u, m.emoji + ' Unit ' + r.u + ': ' + m.name, r.st === 'none' ? 'Start with a quick quiz. This unit is ' + m.w + ' of the exam.' : 'Keep going: answer ' + (20 - r.n) + ' more questions here.']);
@@ -742,7 +746,7 @@
       '<div class="card"><div class="rgrid"><div><b>' + mast.length + ' of 6</b> units mastered</div><div><b>' + Math.round(100 * wDone / wAll) + '%</b> of the exam’s weight is in units you have mastered</div></div>' +
       (steps.length ? '<h3>Your next steps</h3>' + steps.map(function (x, i) { return '<a class="act" href="' + x[0] + '"><span class="ai">' + (i + 1) + '</span><span><div class="an">' + x[1] + '</div><div class="ap">' + x[2] + '</div></span></a>'; }).join('') : '<div class="msg good">🎉 Every unit is Mastered. Keep it fresh with the Daily 10 and a timed mock AP exam.</div>') + '</div>' +
       '<div class="card"><h3 style="margin-top:0">Unit by unit</h3>' + rs.map(function (r) {
-        var m = UNITS[r.u], s = RST[r.st];
+        var m = UNITS[r.u], s = unitOpen('u' + r.u) ? RST[r.st] : ['Not open yet', '#8b91b8', '🔒'];      // Teacher Portal (2026-12-11): a closed unit says so instead of Not started
         return '<div class="prow"><span>' + m.emoji + ' Unit ' + r.u + ': ' + m.name + ' <span class="small">(' + m.w + ')</span></span><span style="color:' + s[1] + ';font-weight:800;white-space:nowrap">' + s[2] + ' ' + s[0] + '</span></div>' +
           '<div class="small" style="margin:-4px 0 12px">' + (r.n ? r.r + ' of ' + r.n + ' right · ' + r.tried + ' of ' + r.tops + ' topics tried' + (r.hasHard ? ' · AP-level best ' + (r.hard != null ? r.hard + '%' : 'not taken') : '') : 'No questions answered yet.') +
           (r.why.length ? '<br>To master it: ' + r.why.join(' ') : '') + (r.weak.length ? '<br>Topics that need review: ' + r.weak.slice(0, 3).map(function (w) { return '<a href="#quiz/' + r.u + '/t/' + w.t + '">' + w.t + '</a> (' + w.pct + '%)'; }).join(', ') : '') + '</div>';
