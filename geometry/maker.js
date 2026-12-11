@@ -14,7 +14,7 @@ var DEG = Math.PI / 180;
 var fig, sel = [], tool = 'select', drawing = null, drag = null;
 var undoStack = [], redoStack = [], pendingSnap = false;
 var view = { x: -300, y: -200, z: 1 };
-var ui = { bg: 'check', scale: 2, xf: { k: 'reflect', how: 'y', deg: 90, dx: 3, dy: -2, f: 2, c: '' }, rpolyN: 6, lastInput: null };
+var ui = { bg: 'check', scale: 2, xf: { k: 'reflect', how: 'y', deg: 90, dx: 3, dy: -2, f: 2, c: '' }, rpolyN: 6, lastInput: null, unit: 'all', cat: 'lines', open: {} };
 var store = { cur: null, saved: [], ui: null };
 var P = {}, BY = {};
 var spaceDown = false;
@@ -672,12 +672,12 @@ function updateUndoBtns() { $('#bUndo').disabled = !undoStack.length && !drawing
 function loadStore() {
   try { var s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') store = s; } catch (e) { }
   if (!store.saved) store.saved = [];
-  if (store.ui) { ui.bg = store.ui.bg || ui.bg; ui.scale = store.ui.scale || ui.scale; }
+  if (store.ui) { ui.bg = store.ui.bg || ui.bg; ui.scale = store.ui.scale || ui.scale; ui.unit = store.ui.unit || 'all'; ui.cat = store.ui.cat == null ? 'lines' : store.ui.cat; ui.open = store.ui.open || {}; }
   fig = store.cur && store.cur.items ? store.cur : blankFig();
   var b = blankSet(); for (var k in b) if (!(k in fig.set)) fig.set[k] = b[k];
 }
 function saveStore() {
-  store.cur = fig; store.ui = { bg: ui.bg, scale: ui.scale };
+  store.cur = fig; store.ui = { bg: ui.bg, scale: ui.scale, unit: ui.unit, cat: ui.cat, open: ui.open };
   try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { toast('Could not save in this browser (storage full or blocked).'); }
 }
 function scheduleSave() { clearTimeout(scheduleSave.t); scheduleSave.t = setTimeout(saveStore, 400); }
@@ -911,23 +911,6 @@ var ICONS = {
   xf: '<path d="M4 18l4-9 4 9zM20 18l-4-9-4 9" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M12 3v18" stroke="currentColor" stroke-dasharray="2 2"/>'
 };
 function icon(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[k] || '') + '</svg>'; }
-function buildTools() {
-  var h = '', grp = '';
-  TOOLS.forEach(function (t) {
-    if (t.g !== grp) { if (grp) h += '</div>'; grp = t.g; h += '<h2>' + t.g + '</h2><div class="grid">'; }
-    h += '<button type="button" class="tb" data-tool="' + t.id + '" title="' + esc(t.n + (t.key ? ' (' + t.key.toUpperCase() + ')' : '')) + '">' + icon(t.id) + '<span>' + esc(t.n) + '</span></button>';
-  });
-  h += '</div><h2>Add a shape</h2><div class="grid">';
-  [['tri', 'Triangle'], ['quad', 'Quadrilateral'], ['plane', 'Coordinate plane'], ['nline', 'Number line'], ['solid', '3D solid'], ['net', 'Net']].forEach(function (b) {
-    h += '<button type="button" class="tb" data-menu="' + b[0] + '">' + icon(b[0]) + '<span>' + b[1] + '</span></button>';
-  });
-  h += '</div><h2>Constructions</h2><div class="grid">';
-  [['mid', 'Midpoint'], ['perpbis', 'Perpendicular bisector'], ['anglebis', 'Angle bisector'], ['alt', 'Altitude'], ['median', 'Median'], ['par', 'Parallel line'], ['perp', 'Perpendicular line'], ['tangent', 'Tangent']].forEach(function (b) {
-    h += '<button type="button" class="tb" data-build="' + b[0] + '">' + icon('build') + '<span>' + b[1] + '</span></button>';
-  });
-  h += '</div><p class="mute" style="margin:8px 4px">Constructions use what you select first. Transformations are in the right panel when a shape is selected.</p>';
-  $('#tools').innerHTML = h;
-}
 function setTool(t) {
   if (drawing) cancelDrawing();
   tool = t;
@@ -1098,7 +1081,7 @@ function openMenu(kind, btn) {
   if (kind === 'plane') { closePop(); addPlane(); return; }
   if (kind === 'nline') { closePop(); addNline(); return; }
   (SHAPES[kind] || []).forEach(function (s, i) { h += '<button type="button" data-i="' + i + '">' + esc(s[0]) + '</button>'; });
-  pop.innerHTML = h; pop.hidden = false;
+  pop.className = 'pop'; pop.removeAttribute('data-for'); pop.innerHTML = h; pop.hidden = false;
   var r = btn.getBoundingClientRect();
   pop.style.left = (r.right + 6) + 'px'; pop.style.top = Math.max(8, Math.min(window.innerHeight - pop.offsetHeight - 8, r.top)) + 'px';
   pop.onclick = function (e) {
@@ -1108,7 +1091,32 @@ function openMenu(kind, btn) {
   };
   var f = pop.querySelector('button'); if (f) f.focus();
 }
-function closePop() { $('#pop').hidden = true; }
+function openDl(btn) {
+  var pop = $('#pop');
+  if (!pop.hidden && pop.getAttribute('data-for') === 'dl') { closePop(); return; }
+  function draw(step) {
+    var h;
+    if (step === 'png') {
+      h = '<p class="phead">PNG picture: how sharp?</p>';
+      [[1, 'Normal', 'slides'], [2, 'Sharp', 'printed tests'], [3, 'Extra sharp', 'posters']].forEach(function (o) { h += '<button type="button" data-png="' + o[0] + '"' + (ui.scale === o[0] ? ' class="on"' : '') + '>' + o[1] + '<small>' + o[2] + '</small></button>'; });
+      h += '<button type="button" class="back" data-dl="back">← Back</button>';
+    } else {
+      h = '<button type="button" data-dl="png">PNG picture<small>See-through. Works everywhere.</small></button><button type="button" data-dl="svg">SVG drawing<small>Stays crisp at any size (Word, Slides).</small></button>';
+    }
+    pop.innerHTML = h; var f = pop.querySelector('button'); if (f) f.focus();
+  }
+  pop.className = 'pop dl'; pop.setAttribute('data-for', 'dl'); pop.hidden = false; draw('');
+  var r = btn.getBoundingClientRect();
+  pop.style.left = Math.max(8, Math.min(window.innerWidth - 268, r.right - 260)) + 'px'; pop.style.top = (r.bottom + 6) + 'px';
+  pop.onclick = function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var d = b.getAttribute('data-dl');
+    if (d === 'png') draw('png'); else if (d === 'back') draw('');
+    else if (d === 'svg') { closePop(); doSVG(); }
+    else if (b.getAttribute('data-png')) { ui.scale = +b.getAttribute('data-png'); saveStore(); closePop(); doPNG(); }
+  };
+}
+function closePop() { var p = $('#pop'); p.className = 'pop'; p.removeAttribute('data-for'); $('#pop').hidden = true; }
 
 /* ---------------- constructions ---------------- */
 function selOf(t) { return sel.filter(function (id) { return BY[id] && BY[id].t === t; }); }
@@ -1193,6 +1201,133 @@ function build(kind) {
     } else { undoStack.pop(); return toast('That point is inside the circle, so there is no tangent through it.'); }
   }
   sel = out.slice(0, 1); setTool('select'); renderStage(); buildPanel();
+}
+
+/* ---------------- tool rail: unit picker, categories, live narrowing ---------------- */
+var UNIT_OPTS = [
+  ['all', 'All units'],
+  ['1', 'Unit 1: Tools of Geometry'], ['2', 'Unit 2: Reasoning and Proof'], ['3', 'Unit 3: Parallel and Perpendicular Lines'],
+  ['4', 'Unit 4: Transformations'], ['5', 'Unit 5: Congruent Triangles'], ['6', 'Unit 6: Relationships Within Triangles'],
+  ['rt', 'Right triangles'], ['circ', 'Circles'], ['vol', 'Area and volume (3D)']
+];
+var UNIT_ITEMS = {
+  '1': ['ray', 'line', 'ang', 'mid', 'comp', 'circ', 'perpbis', 'anglebis', 'plane', 'nline', 'poly', 'tri', 'quad'],
+  '2': ['ray', 'line', 'ang', 'mid', 'anglebis', 'perp', 'par', 'tri', 'nline'],
+  '3': ['ray', 'line', 'ang', 'par', 'perp', 'plane', 'comp'],
+  '4': ['plane', 'tri', 'quad', 'poly', 'rpoly', 'line', 'vec', 'ang'],
+  '5': ['tri', 'quad', 'poly', 'ang', 'mid', 'anglebis', 'alt', 'plane'],
+  '6': ['tri', 'ang', 'perpbis', 'anglebis', 'median', 'alt', 'mid', 'circ', 'comp', 'plane'],
+  'rt': ['tri', 'ang', 'poly', 'alt', 'plane'],
+  'circ': ['circ', 'chord', 'secant', 'arc', 'sector', 'tangent', 'ang', 'tri', 'poly', 'rpoly'],
+  'vol': ['solid', 'net', 'poly', 'rpoly', 'quad', 'tri', 'circ', 'sector']
+};
+/* which units each template fits, by template name */
+var TPL_UNITS = {
+  'Parallel lines and a transversal': ['3', '2'], 'Two triangles: congruence proof': ['5', '2'], 'Isosceles triangle': ['5'],
+  'Right triangle a, b, c': ['rt'], 'Inscribed angle': ['circ'], 'Central angle and arc': ['circ'], 'Tangent to a circle': ['circ'],
+  'Two chords that cross': ['circ'], 'Coordinate grid with a triangle': ['1', '3', '4', '5'], 'Reflection over the y-axis': ['4'],
+  'Similar triangles': ['4', 'rt'], 'Exterior angle': ['5', '6'], 'Triangle midsegment': ['6'], '30°-60°-90° triangle': ['rt'],
+  'Parallelogram with diagonals': ['5'], 'Cylinder with r and h': ['vol'], 'Rectangular prism': ['vol'], 'Cone': ['vol'],
+  'Square pyramid': ['vol'], 'Sphere': ['vol'], 'Cube net': ['vol'], 'Rectangular prism net': ['vol'],
+  'Number line inequality': ['1', '2'], 'Empty coordinate plane': ['1', '3', '4', '5'], 'Angle bisector': ['1', '6'], 'Vertical angles': ['1', '2', '3']
+};
+var BASICS = ['select', 'pan', 'point', 'seg', 'txt', 'ang'];
+var MENUS = { tri: 'Triangle', quad: 'Quadrilateral', plane: 'Coordinate plane', nline: 'Number line', solid: '3D solid', net: 'Net' };
+var BUILDS = {
+  mid: ['Midpoint', 'a segment, or two points'], perpbis: ['Perpendicular bisector', 'a segment, or two points'],
+  anglebis: ['Angle bisector', 'an angle mark, or 3 points'], alt: ['Altitude', 'a corner and the opposite side'],
+  median: ['Median', 'a corner and the opposite side'], par: ['Parallel line', 'a point and a line'],
+  perp: ['Perpendicular line', 'a point and a line'], tangent: ['Tangent', 'a circle and a point']
+};
+var CATS = [
+  { id: 'lines', n: 'Lines and angles', ic: 'line', items: ['ray', 'line', 'vec', 'ang', 'par', 'perp', 'anglebis', 'mid'] },
+  { id: 'tri', n: 'Triangles', ic: 'tri', items: ['tri', 'poly', 'alt', 'median', 'perpbis', 'anglebis', 'mid'] },
+  { id: 'poly', n: 'Polygons', ic: 'quad', items: ['quad', 'poly', 'rpoly'] },
+  { id: 'graph', n: 'Graphs and number lines', ic: 'plane', items: ['plane', 'nline', 'vec'] },
+  { id: 'circ', n: 'Circles', ic: 'circ', items: ['circ', 'chord', 'secant', 'arc', 'sector', 'tangent'] },
+  { id: 'solid', n: '3D solids and nets', ic: 'solid', items: ['solid', 'net'] },
+  { id: 'cons', n: 'Constructions', ic: 'comp', items: ['comp', 'mid', 'perpbis', 'anglebis', 'par', 'perp', 'alt', 'median', 'tangent'] }
+];
+function canBuild(k) {
+  if (!sel.length) return false;
+  var segs = selOf('seg'), pts = selOf('pt');
+  if (k === 'mid' || k === 'perpbis') return !!twoPts();
+  if (k === 'anglebis') return selOf('ang').length > 0 || pts.length === 3;
+  if (k === 'alt' || k === 'median') return !!vertexAndBase();
+  if (k === 'par' || k === 'perp') return (segs.length > 0 && pts.length > 0) || pts.length === 3;
+  if (k === 'tangent') return selOf('circ').length > 0 && pts.length > 0;
+  return false;
+}
+function unitHas(id) { return ui.unit === 'all' || (UNIT_ITEMS[ui.unit] || []).indexOf(id) >= 0; }
+function tplFits(t) { return ui.unit === 'all' || (TPL_UNITS[t.n] || []).indexOf(ui.unit) >= 0; }
+function railBtn(id, dim) {
+  var t = toolDef(id);
+  if (t) return '<button type="button" class="tb" data-tool="' + id + '" title="' + esc(t.n + (t.key ? ' (' + t.key.toUpperCase() + ')' : '')) + '">' + icon(id) + '<span>' + esc(t.n) + '</span></button>';
+  if (MENUS[id]) return '<button type="button" class="tb" data-menu="' + id + '">' + icon(id) + '<span>' + MENUS[id] + '</span></button>';
+  var b = BUILDS[id]; if (!b) return '';
+  if (dim) return '<button type="button" class="tb need" data-build="' + id + '" title="First select ' + esc(b[1]) + '">' + icon('build') + '<span>' + b[0] + '</span><small>Select ' + esc(b[1]) + '</small></button>';
+  return '<button type="button" class="tb go" data-build="' + id + '" title="Use what you selected">' + icon('build') + '<span>' + b[0] + '</span></button>';
+}
+var railSig = '';
+function buildTools(force) {
+  var ready = Object.keys(BUILDS).filter(function (k) { return unitHas(k) && canBuild(k); });
+  var sig = ui.unit + '|' + ui.cat + '|' + ready.join(',') + '|' + (sel.length ? 1 : 0);
+  if (!force && sig === railSig) return;
+  railSig = sig;
+  var h = '<h2>Basics</h2><div class="grid g3">';
+  BASICS.forEach(function (id) { if (id === 'ang' && ui.unit === 'vol') return; h += railBtn(id); });
+  h += '</div>';
+  if (ready.length) {
+    h += '<div class="ready"><h2>For what you selected</h2><div class="grid">';
+    ready.forEach(function (k) { h += railBtn(k); });
+    h += '</div></div>';
+  }
+  if (ui.unit !== 'all') {
+    var tp = []; TEMPLATES.forEach(function (t, i) { if (tplFits(t)) tp.push(i); });
+    if (tp.length) {
+      h += '<details class="cat" data-cat="tpl"' + (ui.cat === 'tpl' ? ' open' : '') + '><summary>' + icon('build') + '<span>Ready-made figures</span><b>' + tp.length + '</b></summary><div class="tlist">';
+      tp.forEach(function (i) { h += '<button type="button" data-tpl="' + i + '">' + esc(TEMPLATES[i].n) + '</button>'; });
+      h += '</div></details>';
+    }
+  }
+  var shown = 0;
+  CATS.forEach(function (c) {
+    var items = c.items.filter(unitHas);
+    if (!items.length) return;
+    shown++;
+    var now = items.filter(function (id) { return !BUILDS[id] || canBuild(id); }), later = items.filter(function (id) { return BUILDS[id] && !canBuild(id); });
+    h += '<details class="cat" data-cat="' + c.id + '"' + (ui.cat === c.id ? ' open' : '') + '><summary>' + icon(c.ic) + '<span>' + esc(c.n) + '</span><b>' + items.length + '</b></summary>';
+    if (now.length) { h += '<div class="grid">'; now.forEach(function (id) { h += railBtn(id); }); h += '</div>'; }
+    if (later.length) {
+      h += '<div class="later"><p>' + (now.length ? 'After you select something:' : 'Select part of your drawing first, then:') + '</p>';
+      later.forEach(function (id) { h += '<button type="button" class="needchip" data-build="' + id + '" title="First select ' + esc(BUILDS[id][1]) + '">' + esc(BUILDS[id][0]) + '<small>' + esc(BUILDS[id][1]) + '</small></button>'; });
+      h += '</div>';
+    }
+    if (c.id === 'poly' || c.id === 'tri' || c.id === 'graph') { if (unitHas('vec') || ui.unit === '4') h += '<p class="mute tip">To reflect, rotate, slide, or dilate: select a shape, then look on the right.</p>'; }
+    h += '</details>';
+  });
+  if (ui.unit !== 'all') h += '<p class="mute unitnote">Showing only what ' + esc(unitName(ui.unit)) + ' needs. <button type="button" class="linkbtn" data-unit="all">Show every tool</button></p>';
+  $('#tools').innerHTML = h;
+  Array.prototype.forEach.call(document.querySelectorAll('#tools .tb[data-tool]'), function (b) { var on = b.getAttribute('data-tool') === tool; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+}
+function unitName(u) { for (var i = 0; i < UNIT_OPTS.length; i++) if (UNIT_OPTS[i][0] === u) return UNIT_OPTS[i][0].length === 1 ? 'Unit ' + u : UNIT_OPTS[i][1]; return ''; }
+function firstCat() {
+  if (ui.unit !== 'all' && TEMPLATES.some(tplFits)) return 'tpl';
+  for (var i = 0; i < CATS.length; i++) if (CATS[i].items.some(unitHas)) return CATS[i].id;
+  return '';
+}
+function setUnit(u) {
+  ui.unit = u; ui.cat = firstCat();
+  var s = $('#unitSel'); if (s) s.value = u;
+  saveStore(); buildTools(true); buildPanel();
+}
+function railToggle(e) {
+  var d = e.target; if (!d.classList || !d.classList.contains('cat')) return;
+  if (d.open) {
+    ui.cat = d.getAttribute('data-cat');
+    Array.prototype.forEach.call(document.querySelectorAll('#tools details.cat'), function (o) { if (o !== d && o.open) o.open = false; });
+  } else if (ui.cat === d.getAttribute('data-cat')) ui.cat = '';
+  railSig = ''; saveStore();
 }
 
 /* ---------------- transformations ---------------- */
@@ -1394,11 +1529,10 @@ function actionsBlock() {
   return '<div class="btns"><button type="button" class="k-btn k-secondary" data-act="dup">Duplicate</button><button type="button" class="k-btn k-secondary" data-act="del">Delete</button><button type="button" class="k-btn k-secondary" data-act="front">To front</button><button type="button" class="k-btn k-secondary" data-act="back">To back</button></div>';
 }
 function figSettings() {
-  var s = fig.set, h = '<h2>Figure settings</h2><p class="mute">Nothing selected. Pick a tool on the left, start from a <a href="#" data-act="templates">template</a>, or click something to change it.</p>';
+  var s = fig.set, h = '<h2>Figure settings</h2><p class="mute">Nothing selected. Click part of your drawing to change just that part. These settings are for the whole picture.</p>';
   h += fRow('Name', inText('name', fig.name, 'Untitled figure', 'data-fig'));
   h += '<h3>Picture</h3>';
   h += fRow('Style', segBtns('print', [['true', 'Print (black)'], ['false', 'Color']], String(s.print), 'data-s'));
-  h += fRow('PNG size', segBtns('scale', [[1, '1x'], [2, '2x'], [3, '3x']], ui.scale, 'data-ui'));
   h += fRow('Preview', segBtns('bg', [['check', 'Clear'], ['white', 'White'], ['dark', 'Dark']], ui.bg, 'data-ui'));
   h += '<p class="mute" style="margin:0 0 6px">The download is always see-through (transparent). Preview only changes what you see here.</p>';
   h += chk('nts', s.nts, 'Write “Not drawn to scale” under the figure', 'data-s');
@@ -1413,7 +1547,7 @@ function figSettings() {
   h += '<p class="mute" style="margin:0 0 6px">One grid square = 1 unit.</p>';
   h += '<h3>Snapping</h3>';
   h += fRow('Snap to grid', segBtns('snap', [['off', 'Off'], ['half', '½ unit'], ['whole', '1 unit']], s.snap, 'data-s'));
-  h += fRow('Snap angles', segBtns('deg', [[0, 'Off'], [1, '1°'], [5, '5°'], [15, '15°']], s.deg, 'data-s'));
+  if (ui.unit !== 'vol') h += fRow('Snap angles', segBtns('deg', [[0, 'Off'], [1, '1°'], [5, '5°'], [15, '15°']], s.deg, 'data-s'));
   h += chk('grid', s.grid, 'Show dot grid while editing (never in the picture)', 'data-s');
   h += '<h3>Keyboard</h3><p class="mute">Delete removes · Ctrl+Z undo · Ctrl+Shift+Z redo · Ctrl+D duplicate · arrow keys nudge · Esc stops drawing · V select · P point · S segment · L line · R ray · G polygon · C circle · A angle · T text</p>';
   return h;
@@ -1549,6 +1683,18 @@ function netPanel(it) {
   return h;
 }
 function compPanel(it) { return '<h2>Compass arc</h2>' + fRow('Swing (°)', inNum('span', it.span, 5)) + '<p class="mute">Drag the dashed point to change the radius or direction.</p>'; }
+/* fold the panel into sections people can open and close; closed ones start closed */
+var FOLD_CLOSED = { 'fig:Labels': 1, 'fig:Measuring': 1, 'fig:Snapping': 1, 'fig:Keyboard': 1, 'it:Look': 1, 'it:Math symbols': 1, 'it:Exact position': 1 };
+function foldPanel(h, ctx) {
+  var parts = h.split('<h3>'), out = parts[0];
+  for (var i = 1; i < parts.length; i++) {
+    var j = parts[i].indexOf('</h3>'), title = parts[i].slice(0, j), body = parts[i].slice(j + 5), key = ctx + ':' + title.replace(/<[^>]*>/g, '');
+    var open = key in ui.open ? ui.open[key] : !FOLD_CLOSED[key];
+    if (key === 'it:Make a transformed copy' && !(key in ui.open)) open = ui.unit === '4' || !!planeItem();
+    out += '<details class="sec" data-sec="' + esc(key) + '"' + (open ? ' open' : '') + '><summary>' + title + '</summary><div class="secb">' + body + '</div></details>';
+  }
+  return out;
+}
 function buildPanel() {
   if (!panel) return;
   var h = '';
@@ -1567,9 +1713,11 @@ function buildPanel() {
     h += styleBlock({ t: 'multi', color: first.color, w: first.w, dash: first.dash || 'solid' });
     h += xfBlock() + '<h3>Actions</h3>' + actionsBlock();
   }
+  h = foldPanel(h, sel.length ? 'it' : 'fig');
   h += '<p class="privacy">Private: your figures stay in this browser. Nothing is uploaded or sent anywhere.</p>';
   panel.innerHTML = h;
   updateReadouts();
+  buildTools();
 }
 function setProp(k, v) {
   var parts = k.split('.');
@@ -1751,7 +1899,7 @@ function dataToBlob(url) { var bin = atob(url.split(',')[1]), a = new Uint8Array
 function copyFallback(why) {
   makePNG(ui.scale, function (r) {
     if (!r) return emptyMsg();
-    openModal('Copy the picture by hand', '<p>' + esc(why) + ' You can still copy it:</p><ol><li>Right-click the picture below (on a Chromebook, tap with two fingers).</li><li>Choose <b>Copy image</b>.</li><li>Go to your document and press <b>Ctrl+V</b>.</li></ol><p>Or use <b>Download PNG</b> and insert the file.</p><div style="background:#fff;border-radius:8px;padding:10px;text-align:center"><img src="' + r.url + '" alt="Your figure" style="max-width:100%;height:auto;width:' + Math.round(r.w / ui.scale) + 'px"></div>');
+    openModal('Copy the picture by hand', '<p>' + esc(why) + ' You can still copy it:</p><ol><li>Right-click the picture below (on a Chromebook, tap with two fingers).</li><li>Choose <b>Copy image</b>.</li><li>Go to your document and press <b>Ctrl+V</b>.</li></ol><p>Or use <b>Download › PNG picture</b> and insert the file.</p><div style="background:#fff;border-radius:8px;padding:10px;text-align:center"><img src="' + r.url + '" alt="Your figure" style="max-width:100%;height:auto;width:' + Math.round(r.w / ui.scale) + 'px"></div>');
   });
 }
 
@@ -1759,13 +1907,29 @@ function copyFallback(why) {
 function openModal(title, html) { $('#toast').className = ''; $('#mTitle').textContent = title; $('#mBody').innerHTML = html; $('#modal').hidden = false; setTimeout(function () { $('#mClose').focus(); }, 20); }
 function closeModal() { $('#modal').hidden = true; svg.focus(); }
 function thumbSVG(f) { var s = buildSVG(f); return s ? s.svg.replace(/width="\d+" height="\d+"/, 'width="100%" preserveAspectRatio="xMidYMid meet"') : '<span class="mute">Empty</span>'; }
-function openTemplates() {
-  var h = '<p class="mute">Click one to start from it. Your current figure is replaced (Undo brings it back). Everything stays editable.</p><div class="tgal">';
-  TEMPLATES.forEach(function (t, i) {
-    var f = buildTemplateFig(t);
+var TPL_TOPIC = { lines: /parallel|transversal|vertical|bisector|number line/i, tri: /triangle|isosceles|exterior|midsegment|30°/i, poly: /parallelogram/i, graph: /coordinate|reflection|number line/i, circ: /circle|inscribed|central|tangent|chord/i, solid: /cylinder|prism|cone|pyramid|sphere|net/i };
+var tplView = { all: false, topic: '' };
+function openTemplates(keep) {
+  if (!keep) { tplView.all = ui.unit === 'all'; tplView.topic = ''; }
+  var list = [];
+  TEMPLATES.forEach(function (t, i) { if ((tplView.all || tplFits(t)) && (!tplView.topic || TPL_TOPIC[tplView.topic].test(t.n + ' ' + t.d))) list.push(i); });
+  var h = '<div class="tfilt" role="group" aria-label="Narrow the templates">';
+  if (ui.unit !== 'all') h += '<button type="button" class="chip' + (!tplView.all ? ' on' : '') + '" data-tv="unit">' + esc(unitName(ui.unit)) + '</button><button type="button" class="chip' + (tplView.all ? ' on' : '') + '" data-tv="every">Every unit</button><span class="sep"></span>';
+  h += '<button type="button" class="chip' + (!tplView.topic ? ' on' : '') + '" data-tt="">Any topic</button>';
+  CATS.forEach(function (c) {
+    if (!TPL_TOPIC[c.id]) return;
+    var n = TEMPLATES.filter(function (t) { return (tplView.all || tplFits(t)) && TPL_TOPIC[c.id].test(t.n + ' ' + t.d); }).length;
+    if (n) h += '<button type="button" class="chip' + (tplView.topic === c.id ? ' on' : '') + '" data-tt="' + c.id + '">' + esc(c.n) + ' <b>' + n + '</b></button>';
+  });
+  h += '</div><p class="mute">Click one to start from it. Your current figure is replaced (Undo brings it back). Everything stays editable.</p><div class="tgal">';
+  list.forEach(function (i) {
+    var t = TEMPLATES[i], f = buildTemplateFig(t);
     h += '<button type="button" class="tcard" data-tpl="' + i + '"><span class="th">' + thumbSVG(f) + '</span>' + esc(t.n) + '<small>' + esc(t.d) + '</small></button>';
   });
-  openModal('Templates', h + '</div>');
+  if (!list.length) h += '<p>No templates match. Pick “Any topic” or “Every unit.”</p>';
+  var wasOpen = !$('#modal').hidden, sc = $('#modal .mbox').scrollTop;
+  openModal('Templates' + (tplView.all ? '' : ' for ' + unitName(ui.unit)), h + '</div>');
+  if (wasOpen && keep) { $('#modal .mbox').scrollTop = sc; var f0 = $('#mBody .chip.on[data-tt]'); if (f0) f0.focus(); }
 }
 function buildTemplateFig(t) {
   var keep = fig, f = blankFig(); f.set.print = keep.set.print; f.set.font = keep.set.font; f.name = t.n;
@@ -1822,10 +1986,10 @@ function openHelp() {
   openModal('Help: making and pasting figures', '<div class="help">' +
     '<h3>Make a figure</h3><ol><li>Start from <b>Templates</b>, or pick a tool on the left (Segment, Polygon, Circle…).</li><li>Click the <b>Select</b> arrow, then click any part to change it in the right panel: labels, tick marks, angle marks, shading, exact lengths and angles.</li><li>Drag points to reshape. Drag a letter to move just the label.</li><li>To make an image for a transformation question, select the shape and use <b>Make a transformed copy</b> in the right panel.</li></ol>' +
     '<h3>Paste into Google Docs</h3><ol><li>Click <b>Copy picture</b> (top right).</li><li>In your Google Doc, click where the picture goes.</li><li>Press <b>Ctrl+V</b> (Cmd+V on a Mac). Drag a corner of the picture to resize it.</li></ol>' +
-    '<h3>Canvas quiz (New Quizzes or Classic)</h3><ol><li>Click <b>Copy picture</b>, click in the question box, and press <b>Ctrl+V</b>.</li><li>If Canvas will not paste it: click <b>Download PNG</b>, then in the question editor choose the image button (<b>Upload Image</b>) and pick the file from Downloads.</li></ol>' +
-    '<h3>Google Forms</h3><ol><li>Forms do not take pasted pictures. Click <b>Download PNG</b>.</li><li>In the question, click the picture icon (<b>Add image</b>) and upload the file.</li></ol>' +
+    '<h3>Canvas quiz (New Quizzes or Classic)</h3><ol><li>Click <b>Copy picture</b>, click in the question box, and press <b>Ctrl+V</b>.</li><li>If Canvas will not paste it: click <b>Download › PNG picture</b>, then in the question editor choose the image button (<b>Upload Image</b>) and pick the file from Downloads.</li></ol>' +
+    '<h3>Google Forms</h3><ol><li>Forms do not take pasted pictures. Click <b>Download › PNG picture</b>.</li><li>In the question, click the picture icon (<b>Add image</b>) and upload the file.</li></ol>' +
     '<h3>Microsoft Word</h3><ol><li>Click <b>Copy picture</b>, then press <b>Ctrl+V</b> in Word. Or use <b>Insert › Pictures</b> with the downloaded PNG.</li></ol>' +
-    '<h3>Good to know</h3><ul><li>The picture is cropped close to your drawing and the background is see-through, so it sits nicely on a white test page.</li><li><b>Print (black)</b> style is best for paper tests. <b>Color</b> is nice for slides.</li><li><b>PNG size 2x</b> stays sharp when printed. 3x is extra sharp.</li><li><b>Download SVG</b> gives a picture that stays crisp at any size (for Word, Slides, or design apps).</li><li>Your current figure is saved automatically. Use <b>My figures</b> to keep a library and to share figure files with other teachers.</li><li>Want a figure that is <b>not</b> to scale? Type any labels you like and turn on “Not drawn to scale” in Figure settings (click an empty spot to see them).</li></ul>' +
+    '<h3>Good to know</h3><ul><li>The picture is cropped close to your drawing and the background is see-through, so it sits nicely on a white test page.</li><li><b>Print (black)</b> style is best for paper tests. <b>Color</b> is nice for slides.</li><li><b>Sharp</b> (under Download › PNG picture) stays crisp when printed. Extra sharp is for posters.</li><li><b>Download › SVG drawing</b> gives a picture that stays crisp at any size (for Word, Slides, or design apps).</li><li>Your current figure is saved automatically. Use <b>My figures</b> to keep a library and to share figure files with other teachers.</li><li>Want a figure that is <b>not</b> to scale? Type any labels you like and turn on “Not drawn to scale” in Figure settings (click an empty spot to see them).</li></ul>' +
     '<p class="mute">Private: nothing you make here is uploaded or sent anywhere.</p></div>');
 }
 
@@ -1963,8 +2127,14 @@ function init() {
   svg = $('#stage'); stagewrap = $('#stagewrap'); panel = $('#panel'); hint = $('#hint');
   loadStore(); idx();
   stagewrap.className = 'bg-' + ui.bg;
-  buildTools();
+  var us = $('#unitSel'); us.innerHTML = UNIT_OPTS.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === ui.unit ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('');
+  us.addEventListener('change', function () { setUnit(us.value); });
+  buildTools(true);
+  $('#tools').addEventListener('toggle', railToggle, true);
+  panel.addEventListener('toggle', function (e) { var d = e.target; if (d.classList && d.classList.contains('sec')) { ui.open[d.getAttribute('data-sec')] = d.open; saveStore(); } }, true);
   $('#tools').addEventListener('click', function (e) {
+    var ub = e.target.closest('[data-unit]'); if (ub) { setUnit(ub.getAttribute('data-unit')); return; }
+    var tb = e.target.closest('[data-tpl]'); if (tb) { if (fig.items.length && !window.confirm('Replace your drawing with “' + TEMPLATES[+tb.getAttribute('data-tpl')].n + '”? (Undo brings it back.)')) return; useTemplate(+tb.getAttribute('data-tpl')); return; }
     var b = e.target.closest('button'); if (!b) return;
     if (b.getAttribute('data-tool')) setTool(b.getAttribute('data-tool'));
     else if (b.getAttribute('data-menu')) openMenu(b.getAttribute('data-menu'), b);
@@ -1979,15 +2149,15 @@ function init() {
   svg.addEventListener('contextmenu', function (e) { e.preventDefault(); if (drawing) cancelDrawing(); });
   document.addEventListener('keydown', onKey);
   document.addEventListener('keyup', function (e) { if (e.key === ' ') spaceDown = false; });
-  document.addEventListener('pointerdown', function (e) { if (!$('#pop').hidden && !e.target.closest('#pop') && !e.target.closest('[data-menu]')) closePop(); });
+  document.addEventListener('pointerdown', function (e) { if (!$('#pop').hidden && !e.target.closest('#pop') && !e.target.closest('[data-menu]') && !e.target.closest('#bDl')) closePop(); });
   panel.addEventListener('input', panelInput);
   panel.addEventListener('change', function () { pendingSnap = false; buildPanelSoon(); });
   panel.addEventListener('click', panelClick);
   panel.addEventListener('focusin', function (e) { var t = e.target; if ((t.tagName === 'INPUT' && t.type === 'text') || t.tagName === 'TEXTAREA') ui.lastInput = t; });
   panel.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.getAttribute('data-set')) { e.preventDefault(); doSet(e.target.getAttribute('data-set')); } });
   $('#bUndo').onclick = undo; $('#bRedo').onclick = redo;
-  $('#bCopy').onclick = doCopy; $('#bPng').onclick = doPNG; $('#bSvg').onclick = doSVG;
-  $('#bTemplates').onclick = openTemplates; $('#bMine').onclick = openMine; $('#bHelp').onclick = openHelp;
+  $('#bCopy').onclick = doCopy; $('#bDl').onclick = function () { openDl(this); };
+  $('#bTemplates').onclick = function () { openTemplates(); }; $('#bMine').onclick = openMine; $('#bHelp').onclick = openHelp;
   $('#bNew').onclick = function () {
     if (fig.items.length && !window.confirm('Start a new, empty figure? (Undo can bring this one back. Use My figures to keep it for later.)')) return;
     snap(); var s = fig.set; fig = blankFig(); fig.set = s; fig.set.nts = false; sel = []; idx(); setTool('select'); renderStage(); fitView(); buildPanel();
@@ -1996,6 +2166,8 @@ function init() {
   $('#modal').addEventListener('click', function (e) {
     if (e.target.id === 'modal') { closeModal(); return; }
     var b = e.target.closest('button'); if (!b) return;
+    if (b.getAttribute('data-tv')) { tplView.all = b.getAttribute('data-tv') === 'every'; tplView.topic = ''; openTemplates(true); return; }
+    if (b.getAttribute('data-tt') != null) { tplView.topic = b.getAttribute('data-tt'); openTemplates(true); return; }
     if (b.getAttribute('data-tpl') != null) useTemplate(+b.getAttribute('data-tpl'));
     else if (b.getAttribute('data-mine')) mineAct(b);
   });
