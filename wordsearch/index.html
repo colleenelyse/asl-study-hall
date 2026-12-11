@@ -4059,7 +4059,7 @@ document.addEventListener('keydown', e => {
 
 <style>
 /* Play on Screen: find the words right on the screen; each one found is locked in with its own color */
-#playView { position: fixed; inset: 0; z-index: 9000; background: #fffdf8; display: none; flex-direction: column; overflow: auto; }
+#playView { position: fixed; inset: 0; z-index: 9000; background: #fffdf8; color: #2b2118; color-scheme: light; display: none; flex-direction: column; overflow: auto; }  /* 2026-12-10: own dark text; it used to inherit the page's light text (cream on cream) */
 #playView.on { display: flex; }
 .play-top { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between; padding: 12px 18px; border-bottom: 2px solid #eee3d3; background: #fff; position: sticky; top: 0; z-index: 2; }
 .play-top h2 { margin: 0; font-size: 24px; }
