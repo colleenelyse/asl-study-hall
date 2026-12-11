@@ -62,7 +62,7 @@ var DEFAULTS = {
   net: { kind: 'cube', x: 0, y: 0, a: 2, b: 3, c: 1.5, labels: true, fill: 'none', dash: 'solid' },
   comp: { span: 60, dash: 'solid' }
 };
-var TYPE_NAMES = { pt: 'Point', seg: 'Segment', poly: 'Polygon', circ: 'Circle', arc: 'Arc', ang: 'Angle mark', txt: 'Text', plane: 'Coordinate plane', nline: 'Number line', solid: '3D solid', net: 'Net', comp: 'Compass arc' };
+var TYPE_NAMES = { pt: 'Point', seg: 'Segment', poly: 'Polygon', circ: 'Circle', arc: 'Arc', ang: 'Angle', txt: 'Text', plane: 'Coordinate plane', nline: 'Number line', solid: '3D solid', net: 'Net', comp: 'Compass arc' };
 
 function nid() { return 'i' + (fig.nid++); }
 function addItem(t, props) {
@@ -264,7 +264,16 @@ function labelPos(it, adj) {
   var nb = adj[it.id] || [], s = { x: 0, y: 0 }, first = null;
   nb.forEach(function (q) { if (P[q]) { var u = unit(sub(P[q], p)); if (!first) first = u; s = add2(s, u); } });
   if (it.on && BY[it.on] && P[BY[it.on].c]) { var uc = unit(sub(P[BY[it.on].c], p)); s = add2(s, mul(uc, 1.5)); if (!first) first = uc; }
-  var d;
+  var d, tip = null;
+  /* the far end of a ray or line has an arrowhead past it: put the letter beside the point, not on the arrow */
+  fig.items.forEach(function (o) { if (!tip && o.t === 'seg' && (o.kind === 'ray' || o.kind === 'line') && (o.b === it.id || (o.kind === 'line' && o.a === it.id)) && P[o.a] && P[o.b]) tip = o; });
+  if (tip && nb.length <= 1) {
+    var other = tip.a === it.id ? tip.b : tip.a, u2 = unit(sub(p, P[other])), pd = perp(u2), away = { x: 0, y: 0 };
+    (adj[other] || []).forEach(function (q) { if (q !== it.id && P[q]) away = add2(away, sub(P[q], P[other])); });
+    if (Math.abs(away.x) + Math.abs(away.y) > 0.1) { if (pd.x * away.x + pd.y * away.y > 0) pd = mul(pd, -1); }
+    else if (pd.y > 0) pd = mul(pd, -1);
+    return { x: p.x + pd.x * off, y: p.y + pd.y * off };
+  }
   if (Math.abs(s.x) + Math.abs(s.y) < 0.3) {
     if (first) { d = perp(first); if (d.y > 0) d = mul(d, -1); }
     else d = unit({ x: 0.75, y: -0.65 });
@@ -879,7 +888,7 @@ var TOOLS = [
   { g: 'Draw', id: 'secant', n: 'Secant', hint: 'Click two places on a circle; the line keeps going.' },
   { g: 'Draw', id: 'arc', n: 'Arc', hint: 'Click the center, the start of the arc, then the end (counterclockwise is the short way).' },
   { g: 'Draw', id: 'sector', n: 'Sector', hint: 'Click the center, the start, then the end. Shading is in the panel.' },
-  { g: 'Draw', id: 'ang', n: 'Angle mark', key: 'a', hint: 'Click a point on one side, the vertex, then a point on the other side.' },
+  { g: 'Draw', id: 'ang', n: 'Angle', key: 'a', hint: 'Click a point on one side, then the corner, then a point on the other side. Missing sides are drawn for you.' },
   { g: 'Draw', id: 'comp', n: 'Compass arc', hint: 'Click the compass point (center), then where the pencil swings.' },
   { g: 'Draw', id: 'txt', n: 'Text', key: 't', hint: 'Click where the words should go.' }
 ];
@@ -1003,10 +1012,31 @@ function toolClick(w, e) {
   }
   if (t === 'ang' && drawing.pts.length === 3) {
     var A = P[drawing.pts[0]], V = P[drawing.pts[1]], B = P[drawing.pts[2]], m = angleAt(A, V, B);
+    [drawing.pts[0], drawing.pts[2]].forEach(function (q) { if (!joined(drawing.pts[1], q)) addItem('seg', { a: drawing.pts[1], b: q, kind: 'ray' }); });
     var gid = addItem('ang', { a: drawing.pts[0], v: drawing.pts[1], b: drawing.pts[2], mark: Math.abs(m - 90) < 0.6 ? 'box' : 'arc' });
     finishDrawing([gid]); return;
   }
   renderStage();
+}
+/* is there already a side from point v through point q? (a segment, ray, line, or polygon edge) */
+function joined(v, q) {
+  var V = P[v], Q = P[q]; if (!V || !Q) return false;
+  function onIt(X, A, B, kind) {
+    var dx = B.x - A.x, dy = B.y - A.y, L = Math.sqrt(dx * dx + dy * dy); if (L < 1) return false;
+    if (Math.abs((X.x - A.x) * dy - (X.y - A.y) * dx) / L > 2) return false;
+    var t = ((X.x - A.x) * dx + (X.y - A.y) * dy) / (L * L);
+    return kind === 'line' || (kind === 'ray' && t > -0.01) || (t > -0.01 && t < 1.01);
+  }
+  return fig.items.some(function (it) {
+    if (it.t === 'seg' && P[it.a] && P[it.b]) {
+      if (onIt(V, P[it.a], P[it.b], it.kind) && onIt(Q, P[it.a], P[it.b], it.kind)) return true;
+      /* a piece that starts at v and points toward q (like AD when D is on AC) */
+      if ((it.a === v || it.b === v) && onIt(Q, P[it.a], P[it.b], 'line')) { var o = P[it.a === v ? it.b : it.a]; return (o.x - V.x) * (Q.x - V.x) + (o.y - V.y) * (Q.y - V.y) > 0; }
+      return false;
+    }
+    if (it.t === 'poly') { for (var i = 0; i < it.pts.length; i++) { var a = it.pts[i], b = it.pts[(i + 1) % it.pts.length]; if ((a === v && b === q) || (a === q && b === v)) return true; } }
+    return false;
+  });
 }
 function finishPoly() {
   if (!drawing || drawing.pts.length < 3) return;
@@ -1153,7 +1183,7 @@ function build(kind) {
     var angs = selOf('ang'), a, v, b, pts = selOf('pt');
     if (angs.length) { a = BY[angs[0]].a; v = BY[angs[0]].v; b = BY[angs[0]].b; }
     else if (pts.length === 3) { a = pts[0]; v = pts[1]; b = pts[2]; }
-    else return toast('Select an angle mark, or three points (side, vertex, side) in that order.');
+    else return toast('Select an angle, or three points (side, vertex, side) in that order.');
     snap(); q1 = mkPt(0, 0, { dep: { t: 'bis', a: a, v: v, b: b, len: 4 }, hidden: true, label: '' });
     out = [addItem('seg', { a: v, b: q1, kind: 'ray' }), addItem('ang', { a: a, v: v, b: q1, arcs: 1, ticks: 1, r: 26 }), addItem('ang', { a: q1, v: v, b: b, arcs: 1, ticks: 1, r: 26 })];
   } else if (kind === 'alt' || kind === 'median') {
@@ -1235,7 +1265,7 @@ var BASICS = ['select', 'pan', 'point', 'seg', 'txt', 'ang'];
 var MENUS = { tri: 'Triangle', quad: 'Quadrilateral', plane: 'Coordinate plane', nline: 'Number line', solid: '3D solid', net: 'Net' };
 var BUILDS = {
   mid: ['Midpoint', 'a segment, or two points'], perpbis: ['Perpendicular bisector', 'a segment, or two points'],
-  anglebis: ['Angle bisector', 'an angle mark, or 3 points'], alt: ['Altitude', 'a corner and the opposite side'],
+  anglebis: ['Angle bisector', 'an angle, or 3 points'], alt: ['Altitude', 'a corner and the opposite side'],
   median: ['Median', 'a corner and the opposite side'], par: ['Parallel line', 'a point and a line'],
   perp: ['Perpendicular line', 'a point and a line'], tangent: ['Tangent', 'a circle and a point']
 };
@@ -2189,7 +2219,7 @@ window.GM = {
   svg: function () { var s = buildSVG(); return s && s.svg; },
   setTool: setTool, build: build, select: function (ids) { sel = ids.slice(); renderStage(); buildPanel(); },
   addSolid: addSolid, addNet: addNet, addPlane: addPlane, shape: function (k, i) { SHAPES[k][i][1](); }, makeImage: makeImage, ui: ui,
-  undo: undo, redo: redo, del: deleteSel, dup: duplicateSel, fit: fitView, P: function () { return P; }
+  joined: function (a, b) { return joined(a, b); }, undo: undo, redo: redo, del: deleteSel, dup: duplicateSel, fit: fitView, P: function () { return P; }
 };
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
