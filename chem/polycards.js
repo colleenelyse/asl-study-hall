@@ -23,7 +23,7 @@
   try { var sv = JSON.parse(localStorage.getItem(KEY) || '{}'); if (sv.deck) st.deck = sv.deck; if (sv.dir) st.dir = sv.dir; if (sv.known) st.known = sv.known; } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
   function form(x) { return C.fmt(x[0]) + '<sup>' + C.chargeTxt(x[1]) + '</sup>'; }
-  function deck() { return IONS.filter(function (x) { return st.deck === 'a' || x[3] === 'p'; }); }
+  function deck() { return IONS.filter(function (x) { return (st.deck === 'a' || x[3] === 'p') && !C.qOff(x[0]); }); } /* per-question switch (2026-12-11): ions a teacher hid are left out */
   var css = '<style>.ion-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 12px}.ion-top .chips{display:flex;gap:6px;flex-wrap:wrap}' +
     '.ion-scene{perspective:1200px;max-width:520px;margin:0 auto}.ion-card{position:relative;height:250px;transition:transform .5s;transform-style:preserve-3d;cursor:pointer;user-select:none;-webkit-user-select:none}' +
     '.ion-card.flip{transform:rotateY(180deg)}.ion-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:20px;border:2px solid var(--line);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;text-align:center}' +
@@ -51,6 +51,7 @@
       });
     }
     function draw() {
+      if (!deck().length) { stage.innerHTML = css + head() + '<p>No cards in this deck are on right now.</p></div>'; chipsWire(); return; }
       if (st.dir === 'b') { C.ionBuilder(stage, css + head(), deck(), chipsWire); return; }
       var d = deck(), nk = d.filter(function (x) { return st.known[x[0]]; }).length;
       if (!queue.length) fresh();
@@ -61,7 +62,7 @@
       stage.innerHTML = css + head() +
         (allDone ? '<p style="text-align:center;font-size:18px;color:var(--green);font-weight:800;margin:0 0 8px">🎉 You know all ' + d.length + '! Keep going to review, or start over.</p>' : '') +
         '<div class="ion-scene"><div class="ion-card" tabindex="0" role="button" aria-label="Flashcard. Tap to flip."><div class="ion-face">' + front + '<div class="ion-tap">Say it, then tap to flip</div></div>' +
-        '<div class="ion-face back">' + back + '<div class="ion-tip">' + cur[4] + '</div></div></div></div>' +
+        '<div class="ion-face back">' + back + '<div class="ion-tip">' + cur[4] + '</div></div></div></div>' + C.qBtn(cur[0], 'Unit 4 flashcard') +
         '<div class="ion-btns"><button class="btn ion-no">↻ Not yet</button><button class="btn ion-yes">✓ Got it</button></div>' +
         '<div class="ion-bar"><i style="width:' + Math.round(nk / d.length * 100) + '%"></i></div><div class="ion-count">' + nk + ' of ' + d.length + ' known · <a href="#" data-reset="1">start over</a></div></div>' +
         '<details class="card help"><summary>See the whole list</summary><div class="ion-list">' + d.map(function (x) { return '<div class="' + (st.known[x[0]] ? 'k' : '') + '"><b>' + form(x) + '</b><span>' + x[2] + '</span></div>'; }).join('') + '</div>' +

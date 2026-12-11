@@ -13,6 +13,29 @@
     return !any || open;
   };
   C.NONE_OPEN = 'Your teacher hasn’t opened any units for this yet.';
+  /* per-question switch (2026-12-11): C.qOff(text) = a teacher hid this question from students (always false for a signed-in teacher);
+     C.qBtn(text, label) = the teacher's 🙈 toggle ('' for students). A written bank item's prompt (C.qText) is an object's q text or an
+     array whose first item is a sentence. C.pick / C.shuffle leave hidden items out (all of them hidden = keep the list as it is), and
+     the first written item C.pick chooses while a problem is made becomes p._q, so C.flow shows the toggle under it.
+     Problems made only from numbers have no p._q: they can't be hidden. */
+  C.qOff = function (t) { return !!(t && window.ASLF && window.ASLF.qOff && window.ASLF.qOff(t)); };
+  C.qBtn = function (t, label) { return t && window.ASLF && window.ASLF.qBtn ? window.ASLF.qBtn(t, label || '') : ''; };
+  C.qText = function (x) {
+    if (!x || typeof x !== 'object') return null;
+    if (typeof x.q === 'string' && x.q.length > 11) return x.q;
+    return Array.isArray(x) && typeof x[0] === 'string' && x[0].length >= 20 && x[0].indexOf(' ') > 0 ? x[0] : null;
+  };
+  function qKeep(a) {
+    if (!Array.isArray(a) || !window.ASLF || !window.ASLF.qOff) return a;
+    var b = a.filter(function (x) { return !C.qOff(C.qText(x)); });
+    return b.length ? b : a;
+  }
+  var qSeen = null; /* the first written bank item C.pick chose since C.qMark() */
+  /* only a bank item the problem actually asks (its text is in the problem's intro or first step) gets the toggle */
+  function qNorm(t) { return String(t || '').replace(/<[^>]*>/g, ' ').replace(/&[a-z]+;/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase(); }
+  function qShown(p, t) { var st = p.steps && p.steps[0]; return qNorm((p.intro || '') + ' ' + (st && typeof st.q === 'string' ? st.q : '')).indexOf(qNorm(t)) >= 0; }
+  C.qMark = function () { qSeen = null; };
+  C.qGot = function () { return qSeen; };
   /* 2026-12-10 audit 10 (her standards, section 15): one drawn icon per KIND of activity (kit/icons.js), not emoji */
   C.actType = function (id) {
     id = String(id || '');
@@ -45,8 +68,8 @@
 
   /* ---------- small helpers ---------- */
   C.esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  C.pick = function (a) { return a[Math.floor(Math.random() * a.length)]; };
-  C.shuffle = function (a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
+  C.pick = function (a) { a = qKeep(a); var x = a[Math.floor(Math.random() * a.length)]; if (qSeen === null) qSeen = C.qText(x); return x; };
+  C.shuffle = function (a) { a = qKeep(a).slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
   function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = a % b; a = b; b = t; } return a; }
   C.gcd = gcd;
 
@@ -318,7 +341,7 @@
      _gen = { k: 'ACT_GASES', fn: 'make' | 'makeMode' | 'accelMake', arg, seed }. Only the outermost call is recorded. ---------- */
   function rng(seed) { var a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   var depth = 0, ORIG = {};
-  function runSeeded(seed, f) { var keep = Math.random; Math.random = rng(seed); depth++; try { return f(); } finally { depth--; Math.random = keep; } }
+  function runSeeded(seed, f) { var keep = Math.random; Math.random = rng(seed); depth++; qSeen = null; try { var p = f(); if (p && typeof p === 'object' && qSeen && p._q === undefined && qShown(p, qSeen)) p._q = qSeen; return p; } finally { depth--; Math.random = keep; } }
   var innerMode = null; /* the mode a mixed make() picked inside, for the mastery map */
   C.noteMode = function (m) { if (depth && innerMode == null) innerMode = m; return m; };
   C.instrumentActs = function () {
@@ -359,7 +382,7 @@
     var l = C.missList(), id = g.k + '|' + g.fn + '|' + g.arg + '|' + g.seed;
     l = l.filter(function (x) { return x.id !== id; });
     var a = C[g.k] || {}, txt = plain(p.intro);
-    l.unshift({ id: id, g: g, t: a.title || 'Problem', u: a.unit ? a.unit[0] : null, x: txt.length > 110 ? txt.slice(0, 107) + '…' : txt, at: Date.now(), ok: 0, from: from || '' });
+    l.unshift({ id: id, g: g, q: p._q || null, t: a.title || 'Problem', u: a.unit ? a.unit[0] : null, x: txt.length > 110 ? txt.slice(0, 107) + '…' : txt, at: Date.now(), ok: 0, from: from || '' });
     C.missSave(l);
   };
   /* ---------- toast and confetti ---------- */
@@ -447,7 +470,8 @@
     var at = 0, mistakes = 0, hints = 0, reveals = 0, finished = false, missed = false, results = [];
     function mathLinks(ids) { var N = { msci: '🔢 Scientific notation', msig: '🎯 Sig figs', mrearr: '🔀 Rearranging formulas', mdim: '⛓️ Unit chains', mtemp: '🌡️ °C ↔ K', mgraph: '📈 Reading graphs' }; return '<span class="mathhelp">🧮 Math help: ' + ids.map(function (id) { return '<a href="#/' + id + '">' + N[id] + '</a>'; }).join(' · ') + '</span>'; }
     function miss() { if (!missed) { missed = true; if (o.onMiss) o.onMiss(); } }
-    box.innerHTML = '<div class="prob-intro">' + prob.intro + '</div><ol class="done-steps"></ol><div class="cur-step"></div><div class="prob-end"></div>';
+    var qa = prob._q && prob._gen && C[prob._gen.k], ql = prob._ql || (qa ? (qa.unit ? 'Unit ' + qa.unit[0] + ' ' : '') + (qa.title || '') : '');
+    box.innerHTML = '<div class="prob-intro">' + prob.intro + '</div>' + (prob._q ? C.qBtn(prob._q, ql) : '') + '<ol class="done-steps"></ol><div class="cur-step"></div><div class="prob-end"></div>';
     var doneEl = box.querySelector('.done-steps'), cur = box.querySelector('.cur-step'), end = box.querySelector('.prob-end');
     function answerHtml(s) { if (s.show) return s.show; if (s.type === 'num') return fmtNum(s.ans) + (s.unit ? ' ' + s.unit : ''); var r = s.opts.filter(function (x) { return x.ok; })[0]; return r ? r.h : ''; }
     function addDone(s, how) {

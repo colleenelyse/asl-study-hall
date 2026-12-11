@@ -134,9 +134,9 @@
         B.querySelectorAll('[data-n]').forEach(function (b) { b.onclick = function () { var n = +b.dataset.n || 0, O = order(); R = { list: !n ? O.slice() : C.shuffle(O).slice(0, n), i: 0, right: 0, missed: [] }; if (n) R.list.sort(function (x, y) { return O.indexOf(x) - O.indexOf(y); }); ask(); }; });
       }
       function ask() {
-        var id = R.list[R.i], L = Q[id], it = L[3](), tried = false;
+        C.qMark(); var id = R.list[R.i], L = Q[id], it = L[3](), tried = false, qt = C.qGot(); /* qt: the written question picked (per-question switch, 2026-12-11) */
         B.innerHTML = '<div class="prog">Question ' + (R.i + 1) + ' of ' + R.list.length + ' · ' + R.right + ' right on the first try</div><div class="bar"><i style="width:' + (R.i / R.list.length * 100).toFixed(1) + '%"></i></div>' +
-          '<div class="qbox"><span class="from">' + L[0] + ' From the lab: ' + L[1] + '</span><div>' + it.q + '</div><div class="choices">' + it.o.map(function (o, k) { return '<button class="btn" data-i="' + k + '">' + o.h + '</button>'; }).join('') + '</div>' +
+          '<div class="qbox"><span class="from">' + L[0] + ' From the lab: ' + L[1] + '</span><div>' + it.q + '</div>' + (qt ? C.qBtn(qt, 'Lab review: ' + L[1]) : '') + '<div class="choices">' + it.o.map(function (o, k) { return '<button class="btn" data-i="' + k + '">' + o.h + '</button>'; }).join('') + '</div>' +
           '<div class="actions"><button class="btn showhow" id="lrH">🧪 Remember the lab</button></div><div class="hintb" id="lrHb" hidden></div><div class="sfb" id="lrF"></div></div>';
         B.querySelector('#lrH').onclick = function () { var h = B.querySelector('#lrHb'); h.hidden = false; h.innerHTML = L[2]; };
         B.querySelectorAll('[data-i]').forEach(function (b) {

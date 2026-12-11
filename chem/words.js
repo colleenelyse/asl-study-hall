@@ -12,7 +12,7 @@
     if (b.length > 2) d = d.replace(new RegExp(esc(b), 'gi'), '_____');
     return d;
   }
-  function pool(n) { return C.GLOSSARY.filter(function (e) { return !e.a && e.u.indexOf(n) >= 0; }); }
+  function pool(n) { return C.GLOSSARY.filter(function (e) { return !e.a && e.u.indexOf(n) >= 0 && !C.qOff(e.t); }); } /* per-question switch (2026-12-11): a word a teacher hid is left out */
   function others(list, e, key, k) {
     var seen = {}, out = []; seen[key(e)] = 1;
     C.shuffle(list.slice()).forEach(function (x) { var v = key(x); if (x !== e && v && !seen[v] && out.length < k) { seen[v] = 1; out.push(x); } });
@@ -75,8 +75,8 @@
       var e, tries = 0; do { e = C.pick(P); } while (recent.indexOf(e) >= 0 && ++tries < 30);
       recent.push(e); if (recent.length > Math.min(8, P.length - 2)) recent.shift();
       var r = Math.random();
-      if (e.eq && !/^[xy] /.test(e.eq) && r < 0.4) return eqQ(e, P);
-      return r < 0.7 ? defToWord(e, P) : wordToDef(e, P);
+      var p = e.eq && !/^[xy] /.test(e.eq) && r < 0.4 ? eqQ(e, P) : r < 0.7 ? defToWord(e, P) : wordToDef(e, P);
+      p._q = e.t; p._ql = 'Unit ' + n + ' word'; return p; /* the word is the card's front: C.flow shows the teacher's hide toggle */
     }
     return { id: 'words' + n, title: 'Unit ' + n + ' Word Quiz', icon: '🃏', unit: [n],
       blurb: 'The words and equations of Unit ' + n + (name ? ' (' + name + ')' : '') + ', from the 📖 Glossary: ' + P.length + ' in all.',

@@ -1090,7 +1090,7 @@
   function plainText(h) { return String(h).replace(/<[^>]*>/g, ''); }
   function cardPool(k) {
     var U = HG.U && HG.U[k]; if (!U || !U.cards) return [];
-    return U.cards.filter(function (c) { return plainText(c[0]).length <= 45 && plainText(c[1]).length <= 130; });
+    return U.cards.filter(function (c) { return !(window.ASLF && window.ASLF.qOff && window.ASLF.qOff(c[0])) && plainText(c[0]).length <= 45 && plainText(c[1]).length <= 130; });
   }
   function matchRender(el, it, done, opts) {
     var pairs = it.pairs, left = shuffle(pairs.map(function (p, i) { return i; })), right = shuffle(pairs.map(function (p, i) { return i; }));

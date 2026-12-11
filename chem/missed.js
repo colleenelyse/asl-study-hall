@@ -13,7 +13,7 @@
   function ago(t) { var d = Math.round((Date.now() - t) / 86400000); return d <= 0 ? 'today' : d === 1 ? 'yesterday' : d + ' days ago'; }
   function pips(ok) { return '<span class="pips" title="Right ' + ok + ' of 2 times">' + '<i class="' + (ok > 0 ? 'on' : '') + '"></i><i class="' + (ok > 1 ? 'on' : '') + '"></i></span>'; }
   /* 2026-12-11 Teacher Portal: questions from a closed unit stay saved but are skipped while it is closed */
-  function openMiss() { return C.missList().filter(function (x) { return C[x.g.k] && (x.u == null || C.unitOpen(x.u)); }); }
+  function openMiss() { return C.missList().filter(function (x) { return C[x.g.k] && (x.u == null || C.unitOpen(x.u)) && !C.qOff(x.q); }); } /* 2026-12-11: questions a teacher hid are left out */
   function list(stage) {
     var l = openMiss();
     var h = CSS + '<div class="card"><div class="levelhead"><a class="back" href="#/">↩ All Units</a><h2>🔁 My Missed Questions</h2><span class="blurb">Every problem you missed, saved so you can try the exact same one again. Get it right with no hints, then get one like it right, and it leaves your list.</span></div>';

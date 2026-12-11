@@ -72,11 +72,15 @@ label.check{display:flex;gap:10px;align-items:flex-start;font-weight:700;margin:
     <section class="card" id="siteed" hidden>
       <div class="row" style="margin-top:0;flex-wrap:wrap"><button type="button" class="btn3" id="sback" style="padding-left:0">← All sites</button></div>
       <h2 id="sname"></h2>
+      <p class="hint" id="slocked" hidden>🔒 On this site, a closed unit’s questions are <b>locked</b>: they aren’t sent to students’ devices at all, not just hidden.</p>
       <div class="row" style="flex-wrap:wrap;margin-top:4px"><a class="btn2" id="sopen" target="_blank" rel="noopener">Open the site ↗</a><a class="btn2" id="sstudent" target="_blank" rel="noopener">See it as a student ↗</a></div>
       <p class="hint" style="margin-top:12px">Make your changes, then press <b>Save changes</b> at the bottom. Students see them the next time they open or reload the site. You can undo any saved change under History.</p>
       <label class="check"><input type="checkbox" id="sauto"><span>Show new things automatically <span class="opt">(otherwise new parts Colleen adds wait for you or a co-teacher to turn them on)</span></span></label>
       <div id="sgroups"></div>
       <div class="savebar" id="ssave"><span id="scount">No changes yet</span><span style="flex:1"></span><button type="button" class="btn3" id="sdiscard" hidden>Discard</button><button type="button" class="btn1" id="ssavebtn" disabled>Save changes</button></div>
+      <h3 style="margin:24px 0 4px">Hidden questions</h3>
+      <p class="hint" style="margin-top:0">To hide a single question, open the site while you’re signed in here and press <b>🙈 Hide from students</b> under it. It disappears for students everywhere on the site.</p>
+      <div id="shq"></div>
       <h3 style="margin:24px 0 8px">History</h3>
       <div id="shist"></div>
       <div class="semester">
@@ -220,10 +224,13 @@ label.check{display:flex;gap:10px;align-items:flex-start;font-weight:700;margin:
       ${v === 'date' ? `<input type="date" data-fd value="${esc(e.d)}" aria-label="Date ${esc(f.name)} opens">` : ''}</div>`;
   }
   function drawSite() {
-    const S = SITE; $('#sname').textContent = S.name; $('#sopen').href = '/' + S.site + '/'; $('#sstudent').href = '/' + S.site + '/?student=1'; $('#sauto').checked = DAUTO === null ? S.auto : DAUTO; showDirty();
+    const S = SITE; $('#sname').textContent = S.name; $('#slocked').hidden = !S.locked; $('#sopen').href = '/' + S.site + '/'; $('#sstudent').href = '/' + S.site + '/?student=1'; $('#sauto').checked = DAUTO === null ? S.auto : DAUTO; showDirty();
     const units = S.features.filter(f => f.kind === 'unit'), secs = S.features.filter(f => f.kind === 'section');
     $('#sgroups').innerHTML = (units.length ? '<div class="grp"><h3>Units</h3>' + units.map(u => frow(u) + S.features.filter(k => k.parent === u.id).map(frow).join('')).join('') + '</div>' : '')
       + (secs.length ? '<div class="grp"><h3>Whole course</h3>' + secs.map(frow).join('') + '</div>' : '');
+    $('#shq').innerHTML = S.q && S.q.length ? S.q.map(q => `<div class="hrow"><span class="what" style="flex:1 1 260px">“${esc(q.txt)}”<br><span class="when">${q.u ? esc(q.u) + ' · ' : ''}hidden by ${esc(q.n)}, ${new Date(q.t).toLocaleDateString([], { month: 'short', day: 'numeric' })}</span></span><button type="button" class="btn3" data-showq="${esc(q.id)}">Show again</button></div>`).join('')
+      + (S.q.length > 1 ? '<div class="row" style="margin-top:8px"><button type="button" class="btn3" id="sallq" style="padding-left:0">Show all ' + S.q.length + ' again</button></div>' : '')
+      : '<p class="hint">No hidden questions.</p>';
     $('#shist').innerHTML = S.hist.length ? S.hist.map(h => `<div class="hrow${h.undone ? ' undone' : ''}"><span class="when">${new Date(h.t).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</span><span class="what"><b>${esc(h.n)}</b> ${esc(h.txt)}</span>${!h.undone && h.act !== 'undo' ? `<button type="button" class="btn3" data-undo="${esc(h.k)}">Undo</button>` : h.undone ? '<span class="when">(undone)</span>' : ''}</div>`).join('')
       : '<p class="hint">No changes yet. Everything shows the way Colleen set it up.</p>';
   }
@@ -246,6 +253,9 @@ label.check{display:flex;gap:10px;align-items:flex-start;font-weight:700;margin:
     const d0 = DRAFT, a0 = DAUTO; DRAFT = {}; DAUTO = null; const ok = await siteSave(body, 'Saved. Students see it the next time they open or reload the site.'); if (!ok) { DRAFT = d0; DAUTO = a0; drawSite(); } };
   $('#sdiscard').onclick = () => { DRAFT = {}; DAUTO = null; drawSite(); $('#smsg').textContent = 'Changes discarded.'; };
   window.addEventListener('beforeunload', e => { if (dirtyN()) { e.preventDefault(); e.returnValue = ''; } });
+  $('#shq').addEventListener('click', e => { if (dirtyN()) { $('#smsg').className = 'msg bad'; $('#smsg').textContent = 'Save or discard your changes first.'; return; }
+    const b = e.target.closest('[data-showq]'); if (b) siteSave({ showq: b.dataset.showq }, 'That question is back for students.');
+    if (e.target.id === 'sallq' && confirm('Show all hidden questions on ' + SITE.name + ' again? (You can undo this under History.)')) siteSave({ allq: 'show' }, 'All hidden questions are back.'); });
   $('#shist').addEventListener('click', e => { const b = e.target.closest('[data-undo]'); if (b && dirtyN()) { $('#smsg').className = 'msg bad'; $('#smsg').textContent = 'Save or discard your changes first.'; return; } if (b) siteSave({ undo: b.dataset.undo }, 'Undone.'); });
   $('#sauto').onchange = () => { const v = $('#sauto').checked; DAUTO = v === SITE.auto ? null : v; showDirty(); };
   function semester(body, ask, ok) { if (dirtyN()) { $('#smsg').className = 'msg bad'; $('#smsg').textContent = 'Save or discard your changes first.'; return; } if (confirm(ask)) siteSave(body, ok); }

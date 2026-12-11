@@ -16,7 +16,15 @@
   (function () { var m = D.merged || {}, ch = false; Object.keys(m).forEach(function (o) { var r = S.box[o]; if (!r) return; var k = S.box[m[o]]; if (!k || (r.b || 0) > (k.b || 0)) { if (k) { r.n = (r.n || 0) + (k.n || 0); r.w = (r.w || 0) + (k.w || 0); } S.box[m[o]] = r; } else { k.n = (k.n || 0) + (r.n || 0); k.w = (k.w || 0) + (r.w || 0); } delete S.box[o]; ch = true; }); if (ch) save(); })();
   var U = {}; D.units.forEach(function (u) { U[u.id] = u; });
   function unitOpen(id) { return !window.ASLF || window.ASLF.show(id); }      // 2026-12-11 Teacher Portal: closed units stay out of mixed practice
-  function qOpen(id) { var q = Q[id]; return !!q && (!q.unit || unitOpen(q.unit)); }
+  // per-question switch (2026-12-11): a teacher hides one question. The id is made from the ENGLISH prompt, so one switch covers
+  // both languages: in Spanish mode the English prompts are read from course.js (by question id). Until that arrives nothing is hidden and no button shows.
+  var QEN = D.lang === 'es' ? null : true;
+  if (!QEN && window.ASLF && window.ASLF.qOff && window.fetch) fetch('course.js').then(function (r) { return r.text(); }).then(function (t) {
+    var m = {}; JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)).bank.forEach(function (x) { m[x.id] = x.q; }); QEN = m; }).catch(function () {});
+  function qEn(q) { return QEN === true ? q.q : QEN ? QEN[q.id] || null : null; }
+  function qHid(q) { var t = qEn(q); return !!(t && window.ASLF && window.ASLF.qOff && window.ASLF.qOff(t)); }
+  function qBtn(q) { var t = qEn(q), u = U[q.unit]; return t && window.ASLF && window.ASLF.qBtn ? window.ASLF.qBtn(t, u ? u.title : 'Permit') : ''; }
+  function qOpen(id) { var q = Q[id]; return !!q && (!q.unit || unitOpen(q.unit)) && !qHid(q); }
   var main = document.getElementById('main');
   var SPOT = window.KIT ? window.KIT.spot('dmv') : { save: function () {}, get: function () { return null; }, clear: function () {} };      // 2026-12-10 shared kit
 
@@ -177,7 +185,7 @@
   function reviewCount() { var p = reviewPool(); return p.missed.length + p.due.length; }
 
   // ---------- unit status ----------
-  function unitQs(uid) { return D.bank.filter(function (q) { return q.unit === uid; }).map(function (q) { return q.id; }); }
+  function unitQs(uid) { return D.bank.filter(function (q) { return q.unit === uid && !qHid(q); }).map(function (q) { return q.id; }); }
   function ustate(uid) { var u = S.units[uid] || {}; return u.best >= 80 ? 'done' : (u.read || u.best != null || u.at > 0) ? 'learn' : 'new'; }
   function chip(st) { return '<span class="chip ' + st + '">' + { new: '○ Not started', learn: '◐ In progress', done: '✓ Mastered' }[st] + '</span>'; }
 
@@ -394,7 +402,7 @@
   function kitSpk(id) { return '<button class="k-spk noprint" aria-label="Read aloud" data-say="' + id + '">🔊 <span>Read Aloud</span></button>'; }
   function qHtml(q, pick, show, opts, num, total) {
     var order = q._order || (q._order = (q.choices.length === 2 && /^(true|verdadero)$/i.test(q.choices[0])) ? [0, 1] : shuffle(q.choices.map(function (c, i) { return i; })));
-    var h = (q.sign ? '<div class="qsign" aria-label="' + esc(signName(q.sign)) + '">' + signHtml(q.sign) + '</div>' : '') + '<div id="qtext"><div class="k-q">' + esc(q.q) + '</div>';
+    var h = (q.sign ? '<div class="qsign" aria-label="' + esc(signName(q.sign)) + '">' + signHtml(q.sign) + '</div>' : '') + '<div id="qtext"><div class="k-q">' + esc(q.q) + '</div>' + qBtn(q);
     h += '<div role="group" aria-label="Answers">' + order.map(function (ci, k) {
       var cls = show ? (ci === q.answer ? ' k-right' : ci === pick ? ' k-wrong' : '') : (ci === pick ? ' k-pick' : '');
       var mark = show ? (ci === q.answer ? '<span class="k-mark">✓ Right answer</span>' : ci === pick ? '<span class="k-mark">✗ Your answer</span>' : '') : '';
@@ -499,7 +507,7 @@
     S.units[uid] = S.units[uid] || {};
     if (n === last) {      // quick check: 5 of the unit's own questions
       S.units[uid].read = true; save();
-      var pool = shuffle((u.questions || []).length ? u.questions : unitQs(uid)).slice(0, 5);
+      var pool = shuffle(((u.questions || []).length ? u.questions : unitQs(uid)).filter(function (id) { return !Q[id] || !qHid(Q[id]); })).slice(0, 5);
       return run(pool, 'check', u.icon + ' ' + u.title + (D.lang === 'es' ? ': repaso rápido' : ': quick check'), function (right, qs, picks) {
         results('', right, qs, picks, '<h2>' + (right >= qs.length - 1 ? '🌟' : '👍') + ' Quick check: ' + right + ' of ' + qs.length + '</h2><p>' + (right >= qs.length - 1 ? 'Great! Now take the unit quiz to master it.' : 'Look back at the lesson, or take the quiz: the questions you missed will come back in Smart review.') + '</p>',
           '<a class="btn main" href="#/quiz/' + uid + '">✏️ Unit quiz</a><a class="btn" href="#/u/' + uid + '">📖 Lesson again</a>');
@@ -589,7 +597,7 @@
   function dailyStreak() { var L = S.daily.last; return (L === today() || L === dayStr(-1)) ? S.daily.streak : 0; }
   function weakSpots() {      // units where the most questions are missed and not yet re-learned
     var c = {};
-    D.bank.forEach(function (q) { var r = rec(q.id); if (r && r.w > 0 && r.s < 3 && q.unit && U[q.unit] && unitOpen(q.unit)) (c[q.unit] = c[q.unit] || []).push(q.id); });
+    D.bank.forEach(function (q) { var r = rec(q.id); if (r && r.w > 0 && r.s < 3 && q.unit && U[q.unit] && unitOpen(q.unit) && !qHid(q)) (c[q.unit] = c[q.unit] || []).push(q.id); });
     return Object.keys(c).filter(function (u) { return c[u].length >= 2; }).sort(function (a, b) { return c[b].length - c[a].length; }).slice(0, 3).map(function (u) { return { unit: u, ids: c[u] }; });
   }
   function daily() {

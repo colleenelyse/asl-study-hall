@@ -23,6 +23,8 @@
   function has(n) { return !!(MI.U[n] && MI.U[n].q && MI.U[n].q.length); }
   function unitOpen(id) { return !window.ASLF || window.ASLF.show(id); }  // 2026-12-11 Teacher Portal: closed units stay out of mixed practice (ids u1..u6 in features.json)
   function ready(n) { return has(n) && unitOpen('u' + n); }
+  function qo(t) { return !!(window.ASLF && window.ASLF.qOff && window.ASLF.qOff(t)); }      // per-question switch (2026-12-11): a teacher hid this question
+  function qb(t, u) { return window.ASLF && window.ASLF.qBtn ? window.ASLF.qBtn(t, u) : ''; }   // the teacher's hide button ('' for students)
   var CLOSED_MSG = 'Your teacher hasn’t opened any units for this yet.';
   /* all-units drills (u = 0): when some units are closed, build the round from the open units only (each drill's own make(unit, n)) */
   function anyClosed() { for (var k = 1; k <= 6; k++) if (!unitOpen('u' + k)) return true; return false; }
@@ -79,10 +81,10 @@
 
   /* ---------- items ---------- */
   function item(u, i) {
-    var x = U(u).q[i]; if (!x) return null;
+    var x = U(u).q[i]; if (!x || qo(x.q)) return null;
     return { key: u + ':' + i, u: u, t: x.t, lvl: x.lvl || 1, q: x.q, g: x.g, ch: x.c.map(function (c, j) { return { t: c, ok: j === 0, why: x.w[j] }; }) };
   }
-  function unitItems(u, filt) { var out = []; U(u).q.forEach(function (x, i) { if (!filt || filt(x)) out.push(item(u, i)); }); return out; }
+  function unitItems(u, filt) { var out = []; U(u).q.forEach(function (x, i) { if ((!filt || filt(x)) && !qo(x.q)) out.push(item(u, i)); }); return out; }
   function topics(u) { var t = []; U(u).q.forEach(function (x) { if (x.t && t.indexOf(x.t) < 0) t.push(x.t); }); return t.sort(function (a, b) { return parseFloat(a.split('.')[1]) - parseFloat(b.split('.')[1]); }); }
   function topicName(u, t) { var n = U(u).notes.filter(function (x) { return x.h && x.h.indexOf(t + ' ') === 0; })[0]; return n ? n.h : t; }
 
@@ -90,7 +92,7 @@
   function mc(el, it, done, opts) {
     opts = opts || {};
     var ch = it.keep ? it.ch.slice() : shuffle(it.ch);
-    el.innerHTML = '<div class="qtxt">' + it.q + ' ' + sayBtn(it.thumbs ? it.q : it.q + '. ' + ch.map(function (c, i) { return 'ABCDEF'[i] + '. ' + c.t; }).join('. ')) + '</div>' +
+    el.innerHTML = '<div class="qtxt">' + it.q + ' ' + sayBtn(it.thumbs ? it.q : it.q + '. ' + ch.map(function (c, i) { return 'ABCDEF'[i] + '. ' + c.t; }).join('. ')) + '</div>' + (it.key ? qb(it.q, 'Unit ' + it.u) : '') +
       '<div class="choices' + (it.thumbs ? ' thumbs' : '') + '">' + ch.map(function (c, i) { return '<button class="choice" data-i="' + i + '"><b>' + 'ABCDEF'[i] + '</b><span>' + c.t + '</span></button>'; }).join('') + '</div><div class="fb"></div>';
     var btns = el.querySelectorAll('.choice');
     btns.forEach(function (b) {
@@ -343,6 +345,7 @@
     app.querySelectorAll('.markread').forEach(function (b) { b.onclick = function () { var k = b.dataset.k; if (store.seen[k]) delete store.seen[k]; else store.seen[k] = 1; save(); b.textContent = store.seen[k] ? '✅ Read' : '☐ Mark as read'; }; });
     function checkOne(c) {
       var pool = unitItems(+c.dataset.u, function (x) { return x.t === c.dataset.t; }); if (!pool.length) pool = unitItems(+c.dataset.u);
+      if (!pool.length) { c.innerHTML = '<div class="small">No questions yet. Check back soon!</div>'; return; }
       var it = pool[Math.floor(Math.random() * pool.length)];
       c.innerHTML = '<div class="card inner"></div>';
       mc(c.firstChild, it, function (ok) {
@@ -528,7 +531,7 @@
   /* ---------- flashcards ---------- */
   function cardsPage(which) {
     var list = [];
-    (which === 'all' ? [1, 2, 3, 4, 5, 6].filter(function (u) { return unitOpen('u' + u) && unitOpen('u' + u + '.cards'); }) : [+which]).forEach(function (u) { U(u).cards.forEach(function (c, i) { list.push({ u: u, k: u + ':' + i, f: c[0], b: c[1] }); }); });
+    (which === 'all' ? [1, 2, 3, 4, 5, 6].filter(function (u) { return unitOpen('u' + u) && unitOpen('u' + u + '.cards'); }) : [+which]).forEach(function (u) { U(u).cards.forEach(function (c, i) { if (!qo(c[0])) list.push({ u: u, k: u + ':' + i, f: c[0], b: c[1] }); }); });
     var back = which === 'all' ? ['#', 'Home'] : ['#u/' + which, 'Unit ' + which];
     var deck = shuffle(list.filter(function (c) { return !store.cards[c.k]; }));
     if (!list.length) { page(back, '<div class="card">' + (which === 'all' && window.ASLF ? CLOSED_MSG : 'No cards yet.') + '</div>'); return; }
@@ -542,7 +545,7 @@
       var c = deck[i];
       page(back, '<div class="card"><div class="qtop"><span>Flashcards' + (which === 'all' ? '' : ': Unit ' + which) + '</span><span>' + (i + 1) + ' / ' + deck.length + '</span></div><div class="bar"><i style="width:' + (i / deck.length * 100) + '%"></i></div>' +
         '<button class="flash' + (flipped ? ' flipped' : '') + '" id="fc"><span class="small">' + (flipped ? 'Answer' : 'Unit ' + c.u + ' · tap to flip') + '</span><span class="ftxt">' + (flipped ? c.b : c.f) + '</span></button>' +
-        '<div class="actions" style="justify-content:center">' + sayBtn(flipped ? c.b : c.f) + (flipped ? '<button class="btn" id="again">🔁 Study again</button><button class="btn primary" id="got">✅ Got it</button>' : '<button class="btn primary" id="flip">Flip</button>') + '</div></div>');
+        '<div class="actions" style="justify-content:center">' + sayBtn(flipped ? c.b : c.f) + qb(c.f, 'Unit ' + c.u + ' flashcard') + (flipped ? '<button class="btn" id="again">🔁 Study again</button><button class="btn primary" id="got">✅ Got it</button>' : '<button class="btn primary" id="flip">Flip</button>') + '</div></div>');
       document.getElementById('fc').onclick = function () { flipped = !flipped; show(); };
       var f = document.getElementById('flip'); if (f) f.onclick = function () { flipped = true; show(); };
       var a = document.getElementById('again'); if (a) a.onclick = function () { deck.push(c); i++; flipped = false; show(); };

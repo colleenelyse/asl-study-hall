@@ -26,6 +26,8 @@
   var F = window.ASLF || null;
   function on(id) { return !F || F.show(id); }
   function mk(id) { return F ? F.mark(id) : ''; }
+  function qo(t) { return !!(F && F.qOff && F.qOff(t)); }      // per-question switch: a teacher hid this question (2026-12-11)
+  function qb(t, u) { return F && F.qBtn ? F.qBtn(t, u) : ''; }
   function ready(n) { return !!(GV.U[n] && GV.U[n].q && GV.U[n].q.length) && on('u' + n); }
 
   /* ---------- read aloud ---------- */
@@ -76,10 +78,10 @@
     var x = (GV.caseQ || [])[i]; if (!x) return null;
     return { key: 'x:' + i, u: x.u, t: x.t, ref: x.ref, lvl: x.lvl || 1, q: x.q, g: x.g, s: x.s, ch: x.c.map(function (c, j) { return { t: c, ok: j === 0, why: x.w[j] }; }) };
   }
-  function fromKey(k) { var p = k.split(':'); return p[0] === 'x' ? xItem(+p[1]) : item(+p[0], +p[1]); }
+  function fromKey(k) { var p = k.split(':'), it = p[0] === 'x' ? xItem(+p[1]) : item(+p[0], +p[1]); return it && !qo(it.q) ? it : null; }
   function unitItems(u, filt) {
-    var out = []; U(u).q.forEach(function (x, i) { if (!filt || filt(x)) out.push(item(u, i)); });
-    (GV.caseQ || []).forEach(function (x, i) { if (x.u === u && NOTREQ.indexOf(x.ref) < 0 && (!filt || filt(x))) out.push(xItem(i)); });
+    var out = []; U(u).q.forEach(function (x, i) { if ((!filt || filt(x)) && !qo(x.q)) out.push(item(u, i)); });
+    (GV.caseQ || []).forEach(function (x, i) { if (x.u === u && NOTREQ.indexOf(x.ref) < 0 && (!filt || filt(x)) && !qo(x.q)) out.push(xItem(i)); });
     return out;
   }
   function topics(u) { var t = []; U(u).q.forEach(function (x) { if (x.t && t.indexOf(x.t) < 0) t.push(x.t); }); return t.sort(function (a, b) { return parseFloat(a.split('.')[1]) - parseFloat(b.split('.')[1]); }); }
@@ -89,7 +91,7 @@
   function mc(el, it, done, opts) {
     opts = opts || {};
     var ch = shuffle(it.ch);
-    el.innerHTML = (it.s ? dia(it.s) : '') + '<div class="qtxt">' + it.q + ' ' + sayBtn(it.q + '. ' + ch.map(function (c, i) { return 'ABCD'[i] + '. ' + c.t; }).join('. ')) + '</div>' +
+    el.innerHTML = (it.s ? dia(it.s) : '') + '<div class="qtxt">' + it.q + ' ' + sayBtn(it.q + '. ' + ch.map(function (c, i) { return 'ABCD'[i] + '. ' + c.t; }).join('. ')) + '</div>' + qb(it.q, it.u ? 'Unit ' + it.u : '') +
       '<div class="choices">' + ch.map(function (c, i) { return '<button class="choice" data-i="' + i + '"><b>' + 'ABCD'[i] + '</b><span>' + c.t + '</span></button>'; }).join('') + '</div><div class="fb"></div>';
     var btns = el.querySelectorAll('.choice');
     btns.forEach(function (b) {
@@ -328,7 +330,7 @@
   /* ---------- flashcards ---------- */
   function cardsPage(which) {
     var list = [];
-    (which === 'all' ? ALL.filter(function (u) { return ready(u) && on('u' + u + '.cards'); }) : [+which]).forEach(function (u) { U(u).cards.forEach(function (c, i) { list.push({ u: u, k: u + ':' + i, f: c[0], b: c[1] }); }); });
+    (which === 'all' ? ALL.filter(function (u) { return ready(u) && on('u' + u + '.cards'); }) : [+which]).forEach(function (u) { U(u).cards.forEach(function (c, i) { if (!qo(c[0])) list.push({ u: u, k: u + ':' + i, f: c[0], b: c[1] }); }); });
     var back = which === 'all' ? ['#', 'Home'] : ['#u/' + which, 'Unit ' + which];
     var deck = shuffle(list.filter(function (c) { return !store.cards[c.k]; }));
     if (!list.length) { page(back, '<div class="card">No cards yet.</div>'); return; }
@@ -342,7 +344,7 @@
       var c = deck[i];
       page(back, '<div class="card"><div class="qtop"><span>Flashcards' + (which === 'all' ? '' : ': Unit ' + which) + '</span><span>' + (i + 1) + ' / ' + deck.length + '</span></div><div class="bar"><i style="width:' + (i / deck.length * 100) + '%"></i></div>' +
         '<button class="flash' + (flipped ? ' flipped' : '') + '" id="fc"><span class="small">' + (flipped ? 'Answer' : 'Unit ' + c.u + ' · tap to flip') + '</span><span class="ftxt">' + (flipped ? c.b : c.f) + '</span></button>' +
-        '<div class="actions" style="justify-content:center">' + sayBtn(flipped ? c.b : c.f) + (flipped ? '<button class="btn" id="again">🔁 Study again</button><button class="btn primary" id="got">✅ Got it</button>' : '<button class="btn primary" id="flip">Flip</button>') + '</div></div>');
+        '<div class="actions" style="justify-content:center">' + sayBtn(flipped ? c.b : c.f) + qb(c.f, 'Unit ' + c.u + ' flashcard') + (flipped ? '<button class="btn" id="again">🔁 Study again</button><button class="btn primary" id="got">✅ Got it</button>' : '<button class="btn primary" id="flip">Flip</button>') + '</div></div>');
       document.getElementById('fc').onclick = function () { flipped = !flipped; show(); };
       var f = document.getElementById('flip'); if (f) f.onclick = function () { flipped = true; show(); };
       var a = document.getElementById('again'); if (a) a.onclick = function () { deck.push(c); i++; flipped = false; show(); };
@@ -495,7 +497,7 @@
   var NOTREQ = ['roe'];
   function refs(kind) { return ((kind === 'case' ? GV.cases : GV.docs) || []).filter(function (r) { return NOTREQ.indexOf(r.id) < 0; }); }
   function refById(kind, id) { return refs(kind).filter(function (r) { return r.id === id; })[0]; }
-  function refQ(id) { var out = []; (GV.caseQ || []).forEach(function (x, i) { if (x.ref === id) out.push(xItem(i)); }); return out; }
+  function refQ(id) { var out = []; (GV.caseQ || []).forEach(function (x, i) { if (x.ref === id && !qo(x.q)) out.push(xItem(i)); }); return out; }
   var MATCH = {
     case: [['facts', '🔎 Facts → case', 'Read what happened. Which case is it?'], ['holding', '🔨 Ruling → case', 'Read the decision. Which case is it?'], ['clause', '📜 Case → clause', 'Which part of the Constitution was the case about?']],
     doc: [['big', '💡 Big idea → document', 'Read the main argument. Which document is it?'], ['quote', '💬 Quote → document', 'Read the quote. Which document is it from?'], ['author', '✒️ Document → author', 'Who wrote it?']]
@@ -552,7 +554,7 @@
     var back = ['#' + kind + 's', kind === 'case' ? 'All cases' : 'All documents'];
     if (mode === 'q') {
       var ids = refs(kind).map(function (r) { return r.id; }), all = [];
-      (GV.caseQ || []).forEach(function (x, i) { if (ids.indexOf(x.ref) >= 0) all.push(xItem(i)); });
+      (GV.caseQ || []).forEach(function (x, i) { if (ids.indexOf(x.ref) >= 0 && !qo(x.q)) all.push(xItem(i)); });
       return runQuiz({ title: kind === 'case' ? 'Required cases: AP-style' : 'Required documents: AP-style', key: 'm-' + kind + '-q', back: back, items: pickN(all, 10), remake: function () { return pickN(all, 10); } });
     }
     var m = MATCH[kind].filter(function (x) { return x[0] === mode; })[0] || MATCH[kind][0];
@@ -647,7 +649,7 @@
   function raAuthored(a, ref) {
     var out = [], refs = ref ? [ref] : (a.cases || a.refs || []);
     ((GV.ra && GV.ra[AMQ[a.id]]) || []).forEach(function (x) { if (refs.indexOf(x.ref) >= 0) out.push({ u: 3, lvl: x.k === 'apply' || x.k === 'compare' ? 2 : 1, q: x.q, tag: refName(x.ref), ch: x.c.map(function (c, j) { return { t: c, ok: j === 0, why: x.w[j] }; }) }); });
-    (GV.caseQ || []).forEach(function (x, i) { if (refs.indexOf(x.ref) >= 0) out.push(xItem(i)); });
+    (GV.caseQ || []).forEach(function (x, i) { if (refs.indexOf(x.ref) >= 0 && !qo(x.q)) out.push(xItem(i)); });
     return out;
   }
   function raPractice(id, ref) {

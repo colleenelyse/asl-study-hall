@@ -232,6 +232,17 @@
     var b = String(id).split(':'), sid = b[0] === 'voc' ? (AN.vocab[+b[1]] || [])[2] : KEYSEC[idKey(id)];
     return !sid || secOpen(SEC[sid]);
   }
+  function qo(t) { return !!(t && window.ASLF && window.ASLF.qOff && window.ASLF.qOff(t)); }      // per-question switch (2026-12-11): a teacher hid this question
+  function qb(t, u) { return t && window.ASLF && window.ASLF.qBtn ? window.ASLF.qBtn(t, u) : ''; }
+  var QCOUNT = null;
+  function qText(id) {      /* a question's original prompt, or '' when it can't be hidden (prompts shared by many questions, like "Name the muscle in yellow") */
+    if (!window.ASLF || !(window.ASLF.qOff || window.ASLF.qBtn)) return '';
+    function txt(x) { var it = null; try { it = makeItem0(x); } catch (e) {} return it ? String(it.q || it.ask || '') : ''; }
+    if (!QCOUNT) { QCOUNT = {}; SECTIONS.forEach(function (sc) { sc.acts.forEach(function (a) { if (a.gen) a.gen().forEach(function (x) { var t = txt(x); QCOUNT[t] = (QCOUNT[t] || 0) + 1; }); }); }); }
+    var t = txt(id); return QCOUNT[t] === 1 || /^(q|life):/.test(id) ? t : '';      /* written bank questions: same words = same question */
+  }
+  function qOK(id) { return !qo(qText(id)); }
+  function qUnit(id) { var sc = SEC[KEYSEC[idKey(id)]]; return sc ? 'Unit ' + sc.num : ''; }
 
   /* ---------- item factory ---------- */
   function others(list, notIdx, n, filter) {
@@ -456,6 +467,7 @@
   /* ---------- runner ---------- */
   var R = null;
   function startRun(list, key, title, back, strict) {
+    list = list.filter(qOK);      /* per-question switches (2026-12-11) */
     if (!list.length) { R = { list: [] }; page(back, '<div class="card"><h2>Nothing here yet</h2><p class="lead">Your teacher hasn\'t opened any units for this yet.</p></div>'); return; }      /* 2026-12-11: every unit closed */
     R = { list: list, key: key, title: title, back: back, i: 0, score: 0, results: [], strict: !!strict };
     renderItem();
@@ -466,26 +478,27 @@
   function renderItem() {
     stopTalk(); zoomNow = 'all';
     var it = makeItem(R.list[R.i]); R.item = it; R.tries = 0; R.done = false; R.wrongTaps = {};
+    var qbt = qb(qText(R.list[R.i]), qUnit(R.list[R.i]));      /* teacher's Hide button (2026-12-11) */
     var pct = Math.round(R.i / R.list.length * 100);
     var h = '<div class="card"><div class="qtop"><span>' + esc(R.title) + '</span><span>' + (R.i + 1) + ' of ' + R.list.length + '</span></div><div class="bar"><i style="width:' + pct + '%"></i></div>';
     if (it.type === 'mc') {
       R.order = shuffle(it.ch);
-      h += '<div class="qq">' + it.q + ' ' + sayBtn(it.q + '. ' + R.order.map(function (c, k) { return 'ABCD'[k] + '. ' + c.t; }).join('. ')) + '</div>';
+      h += '<div class="qq">' + it.q + ' ' + sayBtn(it.q + '. ' + R.order.map(function (c, k) { return 'ABCD'[k] + '. ' + c.t; }).join('. ')) + '</div>' + qbt;
       if (it.sub) h += '<div class="small">' + esc(it.sub) + '</div>';
       var chs = '<div class="choices">' + R.order.map(function (c, k) { return '<button class="choice" data-k="' + k + '"><b>' + 'ABCD'[k] + '</b><span>' + esc(c.t) + '</span></button>'; }).join('') + '</div>';
       if (it.picBefore) h += '<div class="qsplit"><div><div class="diawrap bodyw" id="qpic">' + diagram(it.pic) + '</div></div><div>' + chs.replace('class="choices"', 'class="choices one"') + '<div id="fb"></div><div class="actions" id="nx"></div></div></div>';
       else if (it.picTop) h += '<div class="diawrap toppic' + (it.picTop.indexOf('move') === 0 ? ' movew' : '') + '">' + diagram(it.picTop) + '</div>' + chs;
       else h += chs;
     } else if (it.type === 'bins') {
-      h += '<div class="qq">' + it.q + ' ' + sayBtn(it.q) + '</div><div class="bigpart">' + esc(it.part[0]) + '</div>';
+      h += '<div class="qq">' + it.q + ' ' + sayBtn(it.q) + '</div>' + qbt + '<div class="bigpart">' + esc(it.part[0]) + '</div>';
       h += '<div class="bins">' + AN.clues.map(function (c) { return '<button class="choice" data-c="' + c.id + '" style="border-color:' + c.color + '55"><span class="be">' + c.emoji + '</span>' + esc(c.name) + '</button>'; }).join('') + '</div>';
     } else if (it.type === 'type') {
       var isBody = isBodyPic(it.pic);
-      var box = '<div class="tapask">' + it.ask + ' ' + sayBtn(it.ask) + '</div><form id="tform" class="typeform" autocomplete="off"><input id="tin" class="typein" type="text" spellcheck="false" autocapitalize="off" aria-label="Your answer" placeholder="Type it here"><button class="btn primary" type="submit">Check</button></form><button class="btn ghost small" id="idk" type="button">' + (R.strict ? 'Skip' : 'Show me') + '</button>';
+      var box = '<div class="tapask">' + it.ask + ' ' + sayBtn(it.ask) + '</div>' + qbt + '<form id="tform" class="typeform" autocomplete="off"><input id="tin" class="typein" type="text" spellcheck="false" autocapitalize="off" aria-label="Your answer" placeholder="Type it here"><button class="btn primary" type="submit">Check</button></form><button class="btn ghost small" id="idk" type="button">' + (R.strict ? 'Skip' : 'Show me') + '</button>';
       if (isBody) h += '<div class="qsplit"><div><div class="diawrap bodyw" id="qpic">' + diagram(it.pic, { labels: false }) + '</div></div><div>' + box + '<div id="fb"></div><div class="actions" id="nx"></div></div></div>';
       else h += '<div class="diawrap" id="qpic">' + diagram(it.pic, { labels: false }) + '</div>' + box;
     } else if (it.type === 'tap') {
-      h += '<div class="tapask">' + it.ask + ' ' + sayBtn(it.ask) + '</div>';
+      h += '<div class="tapask">' + it.ask + ' ' + sayBtn(it.ask) + '</div>' + qbt;
       h += '<div class="diawrap' + (isBodyPic(it.dia) ? ' bodyw' : '') + '" id="tapd">' + diagram(it.dia, { labels: false }) + '</div>';
     }
     if (!(it.type === 'mc' && it.picBefore) && !(it.type === 'type' && isBodyPic(it.pic))) h += '<div id="fb"></div><div class="actions" id="nx"></div>';
@@ -651,7 +664,7 @@
   }
 
   function runAct(sec, act) {
-    var list = shuffle(act.gen()).slice(0, act.n);
+    var list = shuffle(act.gen()).filter(qOK).slice(0, act.n);
     var back = ['#s/' + sec.id, sec.name];
     startRun(list, sec.id + ':' + act.id, act.name, back);
     R.again = function () { runAct(sec, act); };
@@ -864,7 +877,7 @@
 
   function allIds() {
     var out = [];
-    openSecs().forEach(function (s) { s.acts.forEach(function (a) { if (a.gen) out.push({ s: s.id, list: shuffle(a.gen()) }); }); });
+    openSecs().forEach(function (s) { s.acts.forEach(function (a) { if (a.gen) out.push({ s: s.id, list: shuffle(a.gen().filter(qOK)) }); }); });
     return out;
   }
   function exam() {
@@ -883,13 +896,13 @@
       '<ol class="wlist">' + openWrites().map(function (w) { var sc = secOf(w.sec), b = store.wrote[w.id]; return '<li><a href="#write/' + w.id + '"><span class="small" style="color:' + sc.color + '">' + sc.emoji + ' ' + esc(sc.name) + '</span><span>' + esc(w.q) + '</span></a>' + (b !== undefined ? '<b class="wbest" style="color:' + (b >= 80 ? 'var(--good)' : b >= 50 ? 'var(--yellow)' : 'var(--bad)') + '">' + b + '%</b>' : '') + '</li>'; }).join('') + '</ol></div>';
     page(['#', 'Home'], h);
   }
-  function openWrites() { return AN.write.filter(function (w) { return secOpen(secOf(w.sec)); }); }
+  function openWrites() { return AN.write.filter(function (w) { return secOpen(secOf(w.sec)) && !qo(w.q); }); }
   function writeOne(id) {
     stopTalk();
     var WR = openWrites(), idx = -1; WR.forEach(function (w, i) { if (w.id === id) idx = i; }); if (idx < 0) return writeList();
     var w = WR[idx], sc = secOf(w.sec), next = WR[(idx + 1) % WR.length];
     var h = '<div class="card"><div class="qtop"><span>✍️ Short answer</span><span>' + (idx + 1) + ' of ' + WR.length + '</span></div>' +
-      '<div class="small" style="color:' + sc.color + '">' + sc.emoji + ' ' + esc(sc.name) + '</div><div class="qq">' + esc(w.q) + ' ' + sayBtn(w.q) + '</div>' +
+      '<div class="small" style="color:' + sc.color + '">' + sc.emoji + ' ' + esc(sc.name) + '</div><div class="qq">' + esc(w.q) + ' ' + sayBtn(w.q) + '</div>' + qb(w.q, 'Unit ' + sc.num + ' short answer') +
       '<textarea id="wtxt" class="wtxt" rows="7" placeholder="Write your answer here, in full sentences."></textarea>' +
       '<div class="actions"><button class="btn primary" id="wchk">Check my answer</button><button class="btn ghost" id="wskip">I\'m stuck: show the key points</button></div><div id="wres"></div></div>';
     page(['#write', 'Short answers'], h);
@@ -1112,7 +1125,8 @@
       }).join('') + (openSecs().length ? '' : '<p>Your teacher hasn\'t opened any units for this yet.</p>') + '</div>');
       return;
     }
-    var all = DECKS[deck][1](), queue = shuffle(all.map(function (c, i) { return i; })), known = 0, flip = false, backFirst = false;
+    var all = DECKS[deck][1]().filter(function (c) { return !qo(c[0]); }), queue = shuffle(all.map(function (c, i) { return i; })), known = 0, flip = false, backFirst = false;
+    if (!all.length) { page(['#cards', 'Flashcards'], '<div class="card"><h2>Nothing here yet</h2><p class="lead">Your teacher has hidden every card in this deck.</p><a class="btn ghost" href="#cards">Other decks</a></div>'); return; }
     function draw() {
       if (!queue.length) {
         page(['#cards', 'Flashcards'], '<div class="card score"><div class="big">🎉</div><h2>You know all ' + all.length + ' cards!</h2><div class="actions" style="justify-content:center"><button class="btn primary" id="again">Go again</button><a class="btn ghost" href="#cards">Other decks</a></div></div>');
@@ -1122,7 +1136,7 @@
       var h = '<div class="card"><div class="qtop"><span>' + esc(DECKS[deck][0]) + '</span><span>' + known + ' known · ' + queue.length + ' left</span></div><div class="bar"><i style="width:' + Math.round(known / all.length * 100) + '%"></i></div>' +
         '<div class="modebar"><button class="mode' + (backFirst ? '' : ' on') + '" id="mf">Show the word first</button><button class="mode' + (backFirst ? ' on' : '') + '" id="mb">Show the meaning first</button></div>' +
         '<button class="flash' + (flip ? ' flipped' : '') + '" id="fc"><span class="ftxt">' + esc(flip ? back : front) + '</span><span class="small">' + (flip ? '' : 'Tap to flip') + '</span></button>' +
-        '<div class="actions" style="justify-content:center">' + sayBtn(flip ? front + '. ' + back : front) +
+        '<div class="actions" style="justify-content:center">' + sayBtn(flip ? front + '. ' + back : front) + qb(c[0], DECKS[deck][0] + ' flashcard') +
         (flip ? '<button class="btn" id="still">🔁 Still learning</button><button class="btn primary" id="got">✅ Got it</button>' : '') + '</div></div>';
       page(['#cards', 'Flashcards'], h);
       document.getElementById('fc').onclick = function () { flip = !flip; draw(); };
@@ -1162,7 +1176,7 @@
     document.getElementById('go').onclick = function () {
       var list = [];
       ms.forEach(function (m) { if (onPic(m)) list.push('find:' + m.id); list.push('does:' + m.id); if (m.o) list.push('oi:' + m.id + ':o', 'oi:' + m.id + ':i'); });
-      startRun(shuffle(list).slice(0, 12), 'reg:' + rid, r[1], ['#reg/' + rid, r[1]]);
+      startRun(shuffle(list.filter(qOK)).slice(0, 12), 'reg:' + rid, r[1], ['#reg/' + rid, r[1]]);
       R.again = function () { regionPage(rid); document.getElementById('go').click(); };
     };
   }

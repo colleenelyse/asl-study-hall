@@ -26,6 +26,8 @@
   function has(n) { return !!(HG.U[n] && HG.U[n].q && HG.U[n].q.length); }
   function unitOpen(id) { return !window.ASLF || window.ASLF.show(id); }  // 2026-12-11 Teacher Portal: closed units stay out of mixed practice (ids u1..u7 in features.json)
   function ready(n) { return has(n) && unitOpen('u' + n); }
+  function qo(t) { return !!(window.ASLF && window.ASLF.qOff && window.ASLF.qOff(t)); }      // per-question switch (2026-12-11): a teacher hid this question
+  function qb(t, u) { return window.ASLF && window.ASLF.qBtn ? window.ASLF.qBtn(t, u) : ''; }   // the teacher's hide button ('' for students)
   var CLOSED_MSG = 'Your teacher hasn’t opened any units for this yet.';
 
   /* ---------- read aloud ---------- */
@@ -69,10 +71,10 @@
 
   /* ---------- items ---------- */
   function item(u, i) {
-    var x = U(u).q[i]; if (!x) return null;
+    var x = U(u).q[i]; if (!x || qo(x.q)) return null;
     return { key: u + ':' + i, u: u, t: x.t, lvl: x.lvl || 1, q: x.q, g: x.g, s: x.s, ch: x.c.map(function (c, j) { return { t: c, ok: j === 0, why: x.w[j] }; }) };
   }
-  function unitItems(u, filt) { var out = []; U(u).q.forEach(function (x, i) { if (!filt || filt(x)) out.push(item(u, i)); }); return out; }
+  function unitItems(u, filt) { var out = []; U(u).q.forEach(function (x, i) { if ((!filt || filt(x)) && !qo(x.q)) out.push(item(u, i)); }); return out; }
   function topics(u) { var t = []; U(u).q.forEach(function (x) { if (x.t && t.indexOf(x.t) < 0) t.push(x.t); }); return t.sort(function (a, b) { return parseFloat(a.split('.')[1]) - parseFloat(b.split('.')[1]); }); }
   function topicName(u, t) { var n = U(u).notes.filter(function (x) { return x.h && x.h.indexOf(t + ' ') === 0; })[0]; return n ? n.h : t; }
 
@@ -80,7 +82,7 @@
   function mc(el, it, done, opts) {
     opts = opts || {};
     var ch = shuffle(it.ch);
-    el.innerHTML = (it.s ? dia(it.s) : '') + '<div class="qtxt">' + it.q + ' ' + sayBtn(it.q + '. ' + ch.map(function (c, i) { return 'ABCD'[i] + '. ' + c.t; }).join('. ')) + '</div>' +
+    el.innerHTML = (it.s ? dia(it.s) : '') + '<div class="qtxt">' + it.q + ' ' + sayBtn(it.q + '. ' + ch.map(function (c, i) { return 'ABCD'[i] + '. ' + c.t; }).join('. ')) + '</div>' + (it.key || it.hid ? qb(it.hid || it.q, it.hid ? 'Unit ' + it.u + ' study guide term' : 'Unit ' + it.u) : '') +
       '<div class="choices">' + ch.map(function (c, i) { return '<button class="choice" data-i="' + i + '"><b>' + 'ABCD'[i] + '</b><span>' + c.t + '</span></button>'; }).join('') + '</div><div class="fb"></div>';
     var btns = el.querySelectorAll('.choice');
     btns.forEach(function (b) {
@@ -267,6 +269,7 @@
     app.querySelectorAll('.markread').forEach(function (b) { b.onclick = function () { var k = b.dataset.k; if (store.seen[k]) delete store.seen[k]; else store.seen[k] = 1; save(); b.textContent = store.seen[k] ? '✅ Read' : '☐ Mark as read'; }; });
     function checkOne(c) {
       var pool = unitItems(+c.dataset.u, function (x) { return x.t === c.dataset.t; }); if (!pool.length) pool = unitItems(+c.dataset.u);
+      if (!pool.length) { c.innerHTML = '<div class="small">No questions yet. Check back soon!</div>'; return; }
       var it = pool[Math.floor(Math.random() * pool.length)];
       c.innerHTML = '<div class="card inner"></div>';
       mc(c.firstChild, it, function (ok) {
@@ -344,16 +347,16 @@
       }).join('') + '</div>');
   }
   function sgItems(u, n) {
-    var list = (HG.SG || []).filter(function (x) { return sgOpen(x, u); });
+    var list = (HG.SG || []).filter(function (x) { return sgOpen(x, u) && !qo(x.term); });
     return shuffle(list).slice(0, n).map(function (x) {
       var pool = shuffle((HG.SG || []).filter(function (y) { return y !== x && y.u === x.u && y.term !== x.term; })).slice(0, 3);
       var askEx = Math.random() < 0.4;
-      return { u: x.u, q: askEx ? 'Which study guide term does this example show?<br><i>' + x.ex + '</i>' : 'Which study guide term matches this definition?<br><i>' + x.def + '</i>',
+      return { u: x.u, hid: x.term, q: askEx ? 'Which study guide term does this example show?<br><i>' + x.ex + '</i>' : 'Which study guide term matches this definition?<br><i>' + x.def + '</i>',
         ch: [{ t: esc(x.term), ok: true, why: x.def }].concat(pool.map(function (y) { return { t: esc(y.term), ok: false, why: '<b>' + esc(y.term) + '</b> means: ' + y.def }; })) };
     });
   }
   function sgCards(u) {
-    var list = shuffle((HG.SG || []).filter(function (x) { return sgOpen(x, u); }));
+    var list = shuffle((HG.SG || []).filter(function (x) { return sgOpen(x, u) && !qo(x.term); }));
     var i = 0, flipped = false, back = ['#sg' + (u ? '/' + u : ''), 'Study guide terms'];
     if (!list.length) { page(back, '<div class="card">' + CLOSED_MSG + '</div>'); return; }
     function show() {
@@ -361,7 +364,7 @@
       var x = list[i], b = '<b>Definition:</b> ' + x.def + '<br><b>Example:</b> ' + x.ex + '<br><b>Relate:</b> ' + x.relate;
       page(back, '<div class="card"><div class="qtop"><span>Study guide flashcards</span><span>' + (i + 1) + ' / ' + list.length + '</span></div><div class="bar"><i style="width:' + (i / list.length * 100) + '%"></i></div>' +
         '<button class="flash' + (flipped ? ' flipped' : '') + '" id="fc"><span class="small">' + (flipped ? 'Unit ' + x.u : 'Unit ' + x.u + ' · say the definition, an example, and a related term, then tap') + '</span><span class="ftxt">' + (flipped ? b : esc(x.term)) + '</span></button>' +
-        '<div class="actions" style="justify-content:center">' + sayBtn(flipped ? b : x.term) + (flipped ? '<button class="btn" id="again">🔁 Study again</button><button class="btn primary" id="got">✅ Got it</button>' : '<button class="btn primary" id="flip">Flip</button>') + '</div></div>');
+        '<div class="actions" style="justify-content:center">' + sayBtn(flipped ? b : x.term) + qb(x.term, 'Unit ' + x.u + ' study guide term') + (flipped ? '<button class="btn" id="again">🔁 Study again</button><button class="btn primary" id="got">✅ Got it</button>' : '<button class="btn primary" id="flip">Flip</button>') + '</div></div>');
       document.getElementById('fc').onclick = function () { flipped = !flipped; show(); };
       var f = document.getElementById('flip'); if (f) f.onclick = function () { flipped = true; show(); };
       var a = document.getElementById('again'); if (a) a.onclick = function () { list.push(x); i++; flipped = false; show(); };
@@ -381,7 +384,7 @@
   /* ---------- flashcards ---------- */
   function cardsPage(which) {
     var list = [];
-    (which === 'all' ? ALL.filter(function (u) { return unitOpen('u' + u) && unitOpen('u' + u + '.cards'); }) : [+which]).forEach(function (u) { U(u).cards.forEach(function (c, i) { list.push({ u: u, k: u + ':' + i, f: c[0], b: c[1] }); }); });
+    (which === 'all' ? ALL.filter(function (u) { return unitOpen('u' + u) && unitOpen('u' + u + '.cards'); }) : [+which]).forEach(function (u) { U(u).cards.forEach(function (c, i) { if (!qo(c[0])) list.push({ u: u, k: u + ':' + i, f: c[0], b: c[1] }); }); });
     var back = which === 'all' ? ['#', 'Home'] : ['#u/' + which, 'Unit ' + which];
     var deck = shuffle(list.filter(function (c) { return !store.cards[c.k]; }));
     if (!list.length) { page(back, '<div class="card">' + (which === 'all' && window.ASLF ? CLOSED_MSG : 'No cards yet.') + '</div>'); return; }
@@ -395,7 +398,7 @@
       var c = deck[i];
       page(back, '<div class="card"><div class="qtop"><span>Flashcards' + (which === 'all' ? '' : ': Unit ' + which) + '</span><span>' + (i + 1) + ' / ' + deck.length + '</span></div><div class="bar"><i style="width:' + (i / deck.length * 100) + '%"></i></div>' +
         '<button class="flash' + (flipped ? ' flipped' : '') + '" id="fc"><span class="small">' + (flipped ? 'Answer' : 'Unit ' + c.u + ' · tap to flip') + '</span><span class="ftxt">' + (flipped ? c.b : c.f) + '</span></button>' +
-        '<div class="actions" style="justify-content:center">' + sayBtn(flipped ? c.b : c.f) + (flipped ? '<button class="btn" id="again">🔁 Study again</button><button class="btn primary" id="got">✅ Got it</button>' : '<button class="btn primary" id="flip">Flip</button>') + '</div></div>');
+        '<div class="actions" style="justify-content:center">' + sayBtn(flipped ? c.b : c.f) + qb(c.f, 'Unit ' + c.u + ' flashcard') + (flipped ? '<button class="btn" id="again">🔁 Study again</button><button class="btn primary" id="got">✅ Got it</button>' : '<button class="btn primary" id="flip">Flip</button>') + '</div></div>');
       document.getElementById('fc').onclick = function () { flipped = !flipped; show(); };
       var f = document.getElementById('flip'); if (f) f.onclick = function () { flipped = true; show(); };
       var a = document.getElementById('again'); if (a) a.onclick = function () { deck.push(c); i++; flipped = false; show(); };

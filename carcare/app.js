@@ -19,6 +19,9 @@
   /* 2026-12-11 Teacher Portal: closed units stay out of mixed practice (unit ids = features.json unit ids) */
   function unitOpen(id) { return !window.ASLF || window.ASLF.show(id); }
   function openUnits() { return CC.units.filter(function (u) { return unitOpen(u.id); }); }
+  /* per-question switch (2026-12-11): a teacher hid this question / flashcard (always false for a signed-in teacher); qBtn = the teacher's hide toggle */
+  function qOff(t) { return !!(window.ASLF && window.ASLF.qOff && window.ASLF.qOff(t)); }
+  function qBtn(t, u) { return window.ASLF && window.ASLF.qBtn ? window.ASLF.qBtn(t, u) : ''; }
   function openMix(mix) { return mix.filter(function (m) { return unitOpen(m[0]); }); }
   var NONE_OPEN = '<p>Your teacher hasn’t opened any units for this yet.</p>';
   function el(html) { var d = document.createElement('div'); d.innerHTML = html; return d.firstElementChild; }
@@ -244,7 +247,7 @@
   /* Study what I need most (2026-12-10): one button, a short mixed set built from her own results */
   function bankIndex() {
     var idx = {};
-    openUnits().forEach(function (u) { bankRows(u).concat((CC.finalStyle && CC.finalStyle[u.id]) || []).forEach(function (r) { idx[u.id + '|' + rowKey(r)] = [r, u.id]; }); });
+    openUnits().forEach(function (u) { bankRows(u).concat(((CC.finalStyle && CC.finalStyle[u.id]) || []).filter(rowOn)).forEach(function (r) { idx[u.id + '|' + rowKey(r)] = [r, u.id]; }); });
     return idx;
   }
   function oldestFrom(uid, n, taken) {
@@ -657,7 +660,7 @@
     plain(sec[0] + ' ' + sec[1].join(' ')).toLowerCase().split(/[^a-z0-9]+/).forEach(function (w) { if (w.length >= 5) words[w] = 1; });
     var sc = rows.map(function (r) { var n = 0, seen = {}; plain(rowText(r)).toLowerCase().split(/[^a-z0-9]+/).forEach(function (w) { if (words[w] && !seen[w]) { seen[w] = 1; n++; } }); return [r, n]; })
       .sort(function (a, b) { return b[1] - a[1]; }).slice(0, 6);
-    return fromBank(pick(sc)[0], u.id);
+    return sc.length ? fromBank(pick(sc)[0], u.id) : null;
   }
   /* every answer explained, right or wrong */
   function allWhys(q) {
@@ -673,6 +676,7 @@
   }
   function checkOne(box, u, sec) {
     var q = checkPick(u, sec);
+    if (!q) { box.innerHTML = '<p class="small">No check questions are on for this unit right now.</p>'; return; }
     box.innerHTML = '<div class="card inner ckq">' + (q.pic ? '<div class="qpic">' + qPicHtml(q) + '</div>' : '') + qHead(q) + sayBtn(readText(q), 'Read question and choices') + choicesHtml(q) +
       (q.type === 'multi' ? '<div class="actions chkrow"><button type="button" class="btn primary" id="chk" disabled>Check ✓</button><span class="small">Mark every answer that fits, then tap Check.</span></div>' : '') + '<div class="ckfb"></div></div>';
     var card = box.firstChild;
@@ -730,7 +734,7 @@
     CC.orders.filter(function (o) { return o.unit === id; }).forEach(function (o) { addP(orderInfo(o.id)); });
     if (id === 'tools') (CC.tools || []).forEach(function (t) { if (CC.toolImgs && CC.toolImgs[t[0]]) strip.push(zoomPic(CC.toolPic(t, 150), t[1], t[1] + '. ' + t[2], 'mthumb zlight')); });
     if (id === 'road') CC.dash.forEach(function (d) { strip.push(zoomPic(CC.dashSvg(d, 110), d[1] + ' light', d[1] + ' light. ' + d[3], 'mthumb zdark')); });
-    var traps = ((CC.more && CC.more[id]) || []).filter(function (r) { return r.tf && !r.a && r.fix; });
+    var traps = ((CC.more && CC.more[id]) || []).filter(function (r) { return r.tf && !r.a && r.fix && rowOn(r); });
     var shown = {};
     var talkTop = 'Unit ' + u.n + ': ' + u.name + '. ' + u.test + '. ' + u.notes.length + ' lessons, ' + nq + ' questions, ' + sims.length + ' simulators.' + (utestLen(id) ? ' Unit test best: ' + (ut === undefined ? 'not tried yet.' : ut + ' percent.') : '') + ' ' + nread + ' of ' + u.notes.length + ' lessons read.';
     page('<span class="unum" style="background:' + u.color + '">' + u.n + '</span> ' + esc(u.name), '', ['#', 'All units'],
@@ -766,13 +770,13 @@
   /* ---------- flashcards ---------- */
   function cards(id) {
     var u = unit(id); if (!u) return home();
-    var deck = u.cards.slice(), i = 0, flipped = false;
+    var deck = u.cards.filter(function (c) { return !qOff(c[0]); }), i = 0, flipped = false;
     page('🃏 Flashcards: ' + esc(u.name), 'Tap the card to flip it.', ['#u/' + id, u.name], '<div class="card"><div id="fc"></div></div>');
     var box = document.getElementById('fc');
     function draw() {
       var c = deck[i];
       box.innerHTML = '<div class="fcount">' + (i + 1) + ' of ' + deck.length + '</div>' +
-        '<button class="flash' + (flipped ? ' back' : '') + '" id="flip"><span class="side">' + (flipped ? 'Answer' : 'Term') + '</span><span class="ftxt">' + (flipped ? c[1] : c[0]) + '</span></button>' +
+        '<button class="flash' + (flipped ? ' back' : '') + '" id="flip"><span class="side">' + (flipped ? 'Answer' : 'Term') + '</span><span class="ftxt">' + (flipped ? c[1] : c[0]) + '</span></button>' + qBtn(c[0], 'Unit ' + u.n + ' flashcard') +
         '<div class="actions">' + sayBtn(flipped ? c[0] + '. ' + c[1] : c[0], 'Read') + '<button class="btn" id="prev">← Back</button><button class="btn" id="flip2">Flip</button><button class="btn primary" id="next">Next →</button><button class="btn ghost" id="shuf">🔀 Shuffle</button></div>';
       document.getElementById('flip').onclick = document.getElementById('flip2').onclick = function () { flipped = !flipped; draw(); };
       document.getElementById('next').onclick = function () { i = (i + 1) % deck.length; flipped = false; draw(); };
@@ -788,7 +792,9 @@
        type 'tf' (true/false): choices True and False, ans 0 or 1, fix = the exact wrong part of a false sentence.
        type 'multi' (mark all that apply): choices [{t, ok, why}], ans = the list of right indexes. Right only for exactly that set.
      An answer (v) is a choice index, or for 'multi' a list of indexes. */
-  function bankRows(u) { return u.quiz.concat((CC.more && CC.more[u.id]) || []); }
+  function rowQ(r) { return Array.isArray(r) ? r[0] : (r.tf || r.multi || r.mc); }
+  function rowOn(r) { return !qOff(rowQ(r)); }
+  function bankRows(u) { return u.quiz.concat((CC.more && CC.more[u.id]) || []).filter(rowOn); }
   /* picture rows (pics.js, 2026-12-10): an array row's 5th item, or .pic on a tf / multi row, is a CC.pics id; the 6th item (or .topic)
      marks a "name it" question so one set never names the same light twice. The picture id is part of the key, so the same
      question text with a different picture is a different question. */
@@ -802,6 +808,9 @@
   }
   function rowText(r) { return Array.isArray(r) ? r[0] + ' ' + r[1] + ' ' + r[2] : rowKey(r) + ' ' + (r.why || '') + ' ' + (r.fix || '') + ' ' + (r.opts || []).map(function (o) { return o[0]; }).join(' '); }
   function fromBank(row, uid) {
+    var q = fromRow(row, uid); q.p = rowQ(row); return q; /* q.p = the original prompt, for the hide switch */
+  }
+  function fromRow(row, uid) {
     if (!Array.isArray(row)) return row.mc ? mcFrom(row, uid) : row.tf ? tfFrom(row, uid) : multiFrom(row, uid);
     var seen = {}; seen[row[1]] = 1;
     var ch = [{ t: row[1], why: row[2], ok: true }].concat(row[3].filter(function (w) { if (seen[w[0]]) return false; seen[w[0]] = 1; return true; }).map(function (w) { return { t: w[0], why: w[1] }; }));
@@ -839,7 +848,8 @@
     return v === undefined || !q.choices[v] ? 'nothing' : q.choices[v].t;
   }
   var TYPE_LBL = { tf: 'True or false?', multi: 'Mark ALL that apply' };
-  function qHead(q) { return (TYPE_LBL[q.type] ? '<div class="qtype ' + q.type + '">' + TYPE_LBL[q.type] + '</div>' : '') + '<div class="qq">' + q.q + '</div>'; }
+  function qHead(q) { return (TYPE_LBL[q.type] ? '<div class="qtype ' + q.type + '">' + TYPE_LBL[q.type] + '</div>' : '') + '<div class="qq">' + q.q + '</div>' + qHide(q); }
+  function qHide(q) { var U = q.p && unit(q.unit); return q.p ? qBtn(q.p, U ? 'Unit ' + U.n : '') : ''; }
   function lookText(q) { return q.alt ? 'Look at the picture. ' + q.alt + ' ' : ''; }
   function readText(q) {
     if (q.type === 'tf') return lookText(q) + 'True or false? ' + plain(q.q) + ' Is that true, or false?';
@@ -1059,7 +1069,7 @@
           return (opt.intro ? opt.intro(k) : '') + '<section class="cvq' + (picks[k] === undefined ? '' : ' done') + '" id="cvq-' + k + '" data-i="' + k + '" aria-labelledby="cvqn-' + k + '">' +
             '<div class="cvqh"><span class="cvqn" id="cvqn-' + k + '">Question ' + (k + 1) + '</span><span class="cvpts">1 pts</span></div>' +
             '<div class="cvqb">' + (q.pic ? '<div class="qpic cvpic">' + qPicHtml(q) + '</div>' : '') +
-            (TYPE_LBL[q.type] ? '<div class="qtype ' + q.type + '">' + TYPE_LBL[q.type] + '</div>' : '') + '<div class="cvtext">' + q.q + '</div>' +
+            (TYPE_LBL[q.type] ? '<div class="qtype ' + q.type + '">' + TYPE_LBL[q.type] + '</div>' : '') + '<div class="cvtext">' + q.q + '</div>' + qHide(q) +
             sayBtn('Question ' + (k + 1) + '. ' + readText(q), 'Read question and choices') + cvChoices(q, k, picks[k], false) + '</div></section>';
         }).join('') +
         '<div class="cvfoot"><span class="cvleft" id="cvleft" aria-live="polite"></span><button type="button" class="cvbtn" id="cvsub">Submit Quiz</button></div>' +
@@ -1122,7 +1132,7 @@
       return '<section class="cvq res' + (ok ? ' isok' : ' isbad') + '" id="cvq-' + k + '" aria-labelledby="cvqn-' + k + '">' +
         '<div class="cvqh"><span class="cvqn" id="cvqn-' + k + '">Question ' + (k + 1) + '</span>' + (ok ? '' : '<span class="cvinc">Incorrect</span>') + '<span class="cvpts">' + (ok ? 1 : 0) + ' / 1 pts</span></div>' +
         '<div class="cvqb">' + (q.pic ? '<div class="qpic cvpic">' + qPicHtml(q) + '</div>' : '') +
-        (TYPE_LBL[q.type] ? '<div class="qtype ' + q.type + '">' + TYPE_LBL[q.type] + '</div>' : '') + '<div class="cvtext">' + q.q + '</div>' +
+        (TYPE_LBL[q.type] ? '<div class="qtype ' + q.type + '">' + TYPE_LBL[q.type] + '</div>' : '') + '<div class="cvtext">' + q.q + '</div>' + qHide(q) +
         sayBtn('Question ' + (k + 1) + '. ' + readText(q), 'Read question and choices') +
         (v === undefined ? '<p class="cvnone">You did not answer this question.</p>' : '') + cvChoices(q, k, v, true) +
         (ok ? '' : '<div class="cvwhy"><div class="cvwhyh">Why</div>' + m.body + sayBtn(talk, 'Read why') + '</div>') + '</div></section>';
@@ -1239,7 +1249,7 @@
     })();
   }
   /* final-style bank (finalstyle.js): every row of a unit as a question */
-  function styleQs(id) { return ((CC.finalStyle && CC.finalStyle[id]) || []).map(function (r) { return fromBank(r, id); }); }
+  function styleQs(id) { return ((CC.finalStyle && CC.finalStyle[id]) || []).filter(rowOn).map(function (r) { return fromBank(r, id); }); }
   /* n questions from a unit's final-style bank; the old bank fills in only if it runs short */
   function styleTake(id, n) {
     var qs = shuffle(dedupe(styleQs(id))).slice(0, n);

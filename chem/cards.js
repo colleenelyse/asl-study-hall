@@ -11,12 +11,17 @@
     var st = { deck: cfg.decks[0][0], dir: cfg.dirs[0][0], known: {} };
     try { var sv = JSON.parse(localStorage.getItem(cfg.key) || '{}'); if (sv.deck) st.deck = sv.deck; if (sv.dir) st.dir = sv.dir; if (sv.known) st.known = sv.known; } catch (e) {}
     function save() { try { localStorage.setItem(cfg.key, JSON.stringify(st)); } catch (e) {} }
-    function deck() { var f = cfg.decks.filter(function (d) { return d[0] === st.deck; })[0] || cfg.decks[0]; return cfg.items.filter(f[2]); }
+    function deck() { var f = cfg.decks.filter(function (d) { return d[0] === st.deck; })[0] || cfg.decks[0]; return cfg.items.filter(f[2]).filter(function (x) { return !C.qOff(cfg.qkey(x)); }); } /* per-question switch (2026-12-11): cards a teacher hid are left out */
     var queue = [], cur = null, flipped = false;
     function fresh() { var d = deck(), left = d.filter(function (x) { return !st.known[x.id]; }); queue = C.shuffle(left.length ? left : d); }
     function chips(g, list) { return '<div class="chips" data-g="' + g + '">' + list.map(function (m) { return '<button class="chipbtn' + (st[g] === m[0] ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>'; }
     function draw() {
       var d = deck(), nk = d.filter(function (x) { return st.known[x.id]; }).length;
+      if (!d.length) {
+        stage.innerHTML = '<div class="card"><a class="back" href="#/unit/' + cfg.unit + '">↩ Return to Unit ' + cfg.unit + '</a><h2 style="margin:6px 0 2px">' + cfg.title + '</h2><div class="ion-top">' + chips('deck', cfg.decks.map(function (x) { return [x[0], x[1]]; })) + '</div><p>No cards in this deck are on right now.</p></div>';
+        stage.querySelectorAll('.chips[data-g] .chipbtn').forEach(function (b) { b.onclick = function () { st.deck = b.dataset.v; save(); fresh(); draw(); }; });
+        return;
+      }
       if (!queue.length) fresh();
       cur = queue[0]; flipped = false;
       stage.innerHTML = C.ION_CSS + '<style>.ion-card.tall{height:300px}.ion-face svg{display:block}.cd-use{font-size:17px;margin-top:8px;max-width:430px;line-height:1.35}' +
@@ -27,7 +32,7 @@
         '<p class="lead" style="margin:0">' + cfg.lead + '</p><div class="ion-top">' + chips('deck', cfg.decks.map(function (x) { return [x[0], x[1] + ' (' + cfg.items.filter(x[2]).length + ')']; })) + chips('dir', cfg.dirs) + '</div>' +
         (nk === d.length ? '<p style="text-align:center;font-size:18px;color:var(--green);font-weight:800;margin:0 0 8px">🎉 You know all ' + d.length + '! Keep going to review, or start over.</p>' : '') +
         '<div class="ion-scene"><div class="ion-card' + (cfg.tall ? ' tall' : '') + '" tabindex="0" role="button" aria-label="Flashcard. Tap to flip."><div class="ion-face">' + cfg.front(cur, st.dir) + '<div class="ion-tap">Say it, then tap to flip</div></div>' +
-        '<div class="ion-face back">' + cfg.back(cur, st.dir) + '</div></div></div>' +
+        '<div class="ion-face back">' + cfg.back(cur, st.dir) + '</div></div></div>' + C.qBtn(cfg.qkey(cur), 'Unit ' + cfg.unit + ' flashcard') +
         '<div class="ion-btns"><button class="btn ion-no">↻ Not yet</button><button class="btn ion-yes">✓ Got it</button></div>' +
         '<div class="ion-bar"><i style="width:' + Math.round(nk / d.length * 100) + '%"></i></div><div class="ion-count">' + nk + ' of ' + d.length + ' known · <a href="#" data-reset="1">start over</a></div></div>' +
         '<details class="card help"><summary>See the whole list</summary><div class="ion-list">' + d.map(function (x) { return '<div class="' + (st.known[x.id] ? 'k' : '') + '">' + cfg.row(x) + '</div>'; }).join('') + '</div>' +
@@ -75,7 +80,7 @@
   function tile(x) { return '<div class="cd-tile"><i>' + x.z + '</i><b>' + x.s + '</b></div>'; }
   C.pageElCards = function (stage) {
     deckPage(stage, {
-      key: 'aslcool-chem-elcards', unit: 1, title: '🔤 Element Names & Symbols',
+      key: 'aslcool-chem-elcards', qkey: function (x) { return x.s; }, unit: 1, title: '🔤 Element Names & Symbols',
       lead: 'Unit 1 asks you to know element names and symbols. A symbol is one capital letter, sometimes with one lowercase letter after it.',
       decks: [['p', 'First 20', function (x) { return x.z <= 20; }], ['a', 'All', function () { return true; }]],
       dirs: [['f', 'Symbol → name'], ['n', 'Name → symbol']],
@@ -168,7 +173,7 @@
   function pic(x, px) { return '<svg viewBox="0 0 120 120" width="' + px + '" height="' + px + '" role="img" aria-label="' + x.n + '">' + x.svg + '</svg>'; }
   C.pageLabCards = function (stage) {
     deckPage(stage, {
-      key: 'aslcool-chem-labcards', unit: 1, title: '🧪 Lab Equipment', tall: 1,
+      key: 'aslcool-chem-labcards', qkey: function (x) { return x.n; }, unit: 1, title: '🧪 Lab Equipment', tall: 1,
       lead: 'Know each piece of lab equipment by sight, its name and what it is for.',
       decks: [['a', 'All the equipment', function () { return true; }], ['h', 'Heating tools', function (x) { return /burner|ringstand|gauze|crucible|ctongs|btongs|holder|hotplate|triangle|evap/.test(x.id); }], ['g', 'Glass and measuring', function (x) { return /beaker|flask|cylinder|tube|funnel|dropper|thermo|balance|watch|rod|wash/.test(x.id); }]],
       dirs: [['f', 'Picture → name'], ['n', 'Name → picture']],

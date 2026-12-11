@@ -102,7 +102,7 @@
     name: 'Match it', icon: '🔗', blurb: 'Match vocabulary words to their meanings, 5 at a time.',
     make: function (u, n) {
       var pools = {}, out = [];
-      [1, 2, 3, 4, 5, 6].forEach(function (k) { if ((!u || k === u) && MI.U[k]) pools[k] = shuffle(MI.U[k].cards.filter(function (c) { return c[0].length < 60 && c[1].length < 140; })); });
+      [1, 2, 3, 4, 5, 6].forEach(function (k) { if ((!u || k === u) && MI.U[k]) pools[k] = shuffle(MI.U[k].cards.filter(function (c) { return !(window.ASLF && window.ASLF.qOff && window.ASLF.qOff(c[0])) && c[0].length < 60 && c[1].length < 140; })); });
       for (var tries = 0; out.length < n && tries < 50; tries++) {
         var ks = Object.keys(pools).filter(function (k) { return pools[k].length >= 5; }); if (!ks.length) break;
         var k = +ks[Math.floor(Math.random() * ks.length)], grp = pools[k].splice(0, 5), seen = {};
