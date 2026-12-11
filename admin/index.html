@@ -437,7 +437,7 @@ table.g tr:hover td,table.g tr:hover th.rowh{background:#F4F7FF}
     $('#tsites').innerHTML = $('#tpeople').innerHTML = '<p class="empty">Loading…</p>';
     let d; try { d = await rqCall({ action: 'teachers' }); } catch (e) { $('#tsites').innerHTML = '<p class="empty">' + esc(e.message) + '</p>'; $('#tpeople').innerHTML = ''; return; }
     const day = t => t ? new Date(String(t).length === 10 ? t + 'T12:00:00' : t).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' }) : '';
-    $('#tsites').innerHTML = d.sites.map(x => x.missing ? `<div class="row1"><span class="tt"><b>${esc(x.site)}</b> <span class="hint">(no feature list yet)</span></span></div>` :
+    $('#tsites').innerHTML = d.sites.slice().sort((a, b) => String(a.name).localeCompare(String(b.name), 'en', { numeric: true, sensitivity: 'base' })).map(x => x.missing ? `<div class="row1"><span class="tt"><b>${esc(x.site)}</b> <span class="hint">(no feature list yet)</span></span></div>` :
       `<div class="row1" style="flex-wrap:wrap;gap:8px"><span class="tt" style="white-space:normal;flex:1 1 260px"><b>${esc(x.name)}</b>
         <span class="pill ${x.hidden ? 'off' : 'on'}">${x.hidden ? x.hidden + ' hidden from students' : 'Students see everything'}</span>${x.dated ? ` <span class="pill wait">${x.dated} opening later</span>` : ''}${x.waiting ? ` <span class="pill wait">${x.waiting} new, waiting</span>` : ''}
         <span class="meta" style="display:block">${x.last ? 'Last change: ' + esc(x.last.n) + ' ' + esc(x.last.txt) + ' · ' + day(x.last.t) : 'No changes yet'}${x.auto ? ' · new things show automatically' : ''}</span></span>

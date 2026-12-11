@@ -195,7 +195,7 @@ label.check{display:flex;gap:10px;align-items:flex-start;font-weight:700;margin:
   const niceDay = d => { const [y, m, dd] = d.split('-').map(Number); return new Date(y, m - 1, dd).toLocaleDateString([], { month: 'short', day: 'numeric' }); };
   async function loadSites() {
     try { const d = await (await fetch('/teach/api/site', { cache: 'no-store' })).json();
-      $('#sitelist').innerHTML = d.sites.map(x => `<button type="button" class="sitebtn" data-site="${esc(x.site)}" ${x.managed ? '' : 'disabled'}><span>${esc(x.name)}</span><small>${x.managed ? 'Choose what students see →' : 'Coming soon'}</small></button>`).join('');
+      $('#sitelist').innerHTML = d.sites.slice().sort((a, b) => String(a.name).localeCompare(String(b.name), 'en', { numeric: true, sensitivity: 'base' })).map(x => `<button type="button" class="sitebtn" data-site="${esc(x.site)}" ${x.managed ? '' : 'disabled'}><span>${esc(x.name)}</span><small>${x.managed ? 'Choose what students see →' : 'Coming soon'}</small></button>`).join('');
     } catch (e) { $('#sitelist').innerHTML = '<p class="hint">Couldn’t load the sites. Reload the page to try again.</p>'; }
   }
   $('#sitelist').addEventListener('click', e => { const b = e.target.closest('[data-site]'); if (b && !b.disabled) location.hash = 'site=' + b.dataset.site; });
