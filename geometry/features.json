@@ -655,6 +655,200 @@
    "name": "“See it in real life” photos in lessons",
    "kind": "section",
    "added": "2026-12-11"
+  },
+  {
+   "id": "steps",
+   "name": "Step-by-Step Solving (all)",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "steps$"
+   ]
+  },
+  {
+   "id": "u1.steps.seg",
+   "name": "Unit 1 Step by Step: Segment Addition",
+   "short": "Step by step: Segment Addition",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "steps/seg"
+   ]
+  },
+  {
+   "id": "u1.steps.mid",
+   "name": "Unit 1 Step by Step: Midpoint: Find x and the Length",
+   "short": "Step by step: Midpoint: Find x and the Length",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "steps/mid"
+   ]
+  },
+  {
+   "id": "u1.steps.dist",
+   "name": "Unit 1 Step by Step: The Distance Formula",
+   "short": "Step by step: The Distance Formula",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "steps/dist"
+   ]
+  },
+  {
+   "id": "u1.steps.midpt",
+   "name": "Unit 1 Step by Step: The Midpoint Formula",
+   "short": "Step by step: The Midpoint Formula",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "steps/midpt"
+   ]
+  },
+  {
+   "id": "u1.steps.bisect",
+   "name": "Unit 1 Step by Step: Angle Bisector",
+   "short": "Step by step: Angle Bisector",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "steps/bisect"
+   ]
+  },
+  {
+   "id": "u1.steps.angpair",
+   "name": "Unit 1 Step by Step: Angle Pairs: Find the Angles",
+   "short": "Step by step: Angle Pairs: Find the Angles",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "steps/angpair"
+   ]
+  },
+  {
+   "id": "u2.steps.algprop",
+   "name": "Unit 2 Step by Step: Solve and Justify (Properties of Equality)",
+   "short": "Step by step: Solve and Justify (Properties of Equality)",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "steps/algprop"
+   ]
+  },
+  {
+   "id": "u3.steps.parallel",
+   "name": "Unit 3 Step by Step: Parallel Lines: Find the Angles",
+   "short": "Step by step: Parallel Lines: Find the Angles",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-11",
+   "match": [
+    "steps/parallel"
+   ]
+  },
+  {
+   "id": "u3.steps.slope",
+   "name": "Unit 3 Step by Step: Slope from Two Points",
+   "short": "Step by step: Slope from Two Points",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-11",
+   "match": [
+    "steps/slope"
+   ]
+  },
+  {
+   "id": "u3.steps.lineq",
+   "name": "Unit 3 Step by Step: Parallel and Perpendicular Lines",
+   "short": "Step by step: Parallel and Perpendicular Lines",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-11",
+   "match": [
+    "steps/lineq"
+   ]
+  },
+  {
+   "id": "u4.steps.transform",
+   "name": "Unit 4 Step by Step: Transform a Triangle",
+   "short": "Step by step: Transform a Triangle",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "steps/transform"
+   ]
+  },
+  {
+   "id": "u5.steps.tri",
+   "name": "Unit 5 Step by Step: Triangle Sum and Exterior Angles",
+   "short": "Step by step: Triangle Sum and Exterior Angles",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-11",
+   "match": [
+    "steps/tri"
+   ]
+  },
+  {
+   "id": "u5.steps.iso",
+   "name": "Unit 5 Step by Step: Isosceles Triangles: Base Angles",
+   "short": "Step by step: Isosceles Triangles: Base Angles",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-11",
+   "match": [
+    "steps/iso"
+   ]
+  },
+  {
+   "id": "u6.steps.perpbis",
+   "name": "Unit 6 Step by Step: Perpendicular Bisector Theorem",
+   "short": "Step by step: Perpendicular Bisector Theorem",
+   "kind": "activity",
+   "parent": "u6",
+   "added": "2026-12-11",
+   "match": [
+    "steps/perpbis"
+   ]
+  },
+  {
+   "id": "u6.steps.centroid",
+   "name": "Unit 6 Step by Step: Centroid: the 2 : 1 Rule",
+   "short": "Step by step: Centroid: the 2 : 1 Rule",
+   "kind": "activity",
+   "parent": "u6",
+   "added": "2026-12-11",
+   "match": [
+    "steps/centroid"
+   ]
+  },
+  {
+   "id": "u6.steps.midseg",
+   "name": "Unit 6 Step by Step: Triangle Midsegment",
+   "short": "Step by step: Triangle Midsegment",
+   "kind": "activity",
+   "parent": "u6",
+   "added": "2026-12-11",
+   "match": [
+    "steps/midseg"
+   ]
+  },
+  {
+   "id": "scratch",
+   "name": "✏️ Scratch Paper (write on the screen)",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "scratch-paper"
+   ]
   }
  ]
 }

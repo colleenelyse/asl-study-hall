@@ -37,7 +37,11 @@
   function frac(p, q) { if (q < 0) { p = -p; q = -q; } var g = gcd(p, q) || 1; p /= g; q /= g; return q === 1 ? mn(p) : mn(p) + '/' + q; }
   function fr(top, bot) { return '<span class="sfr"><span>' + top + '</span><span>' + bot + '</span></span>'; }
   function eqLine(s) { return poly([s.A, s.B, s.C]) + ' = ' + mn(s.D); }
-  function ok(label, to, why, tag) { return { label: label, ok: true, to: to, why: why, tag: tag || '' }; }
+  function ok(label, to, why, tag, op, arrows) { return { label: label, ok: true, to: to, why: why, tag: tag || '', op: op, arrows: arrows }; }
+  function addOp(n) { return n < 0 ? '+' + (-n) : '−' + n; }      // undo +n: write −n under both sides
+  function both(t) { return [t, t]; }
+  function df(a, inner) { return '<span class="df">' + a + '</span>(' + inner + ')'; }
+  function dts(list) { var out = ''; list.forEach(function (t) { var c = t[0], v = t[1] || ''; if (!c) return; var mag = Math.abs(c), body = v ? (mag === 1 ? '' : mag) + v : String(mag); out += (out ? (c < 0 ? ' − ' : ' + ') : (c < 0 ? '−' : '')) + '<span class="dt">' + body + '</span>'; }); return out; }
   function no(label, why) { return { label: label, ok: false, why: why }; }
 
   /* =====================================================================================================
@@ -84,9 +88,9 @@
     var M = [];
     if (s.t === 'eq') {
       var g = gcdN([s.A, s.B, s.C, s.D]), disc = s.B * s.B - 4 * s.A * s.C;
-      if (s.D !== 0) M.push(ok(s.D > 0 ? 'Subtract ' + s.D + ' from both sides' : 'Add ' + (-s.D) + ' to both sides', E(s.A, s.B, s.C - s.D, 0), 'MUST = 0! Factoring and the quadratic formula only work when one side is 0, so move the ' + mn(s.D) + ' over.', 'move'));
-      if (g > 1) M.push(ok('Divide every term by ' + g, E(s.A / g, s.B / g, s.C / g, s.D / g), 'Every number shares the factor ' + g + ' (the GCF). Dividing both sides by it makes the numbers smaller, and the solutions stay the same.', 'gcf'));
-      if (s.B === 0 && s.C !== 0) M.push(ok('Get x² alone: move the ' + mn(s.C) + ' to the other side', { t: 'iso', a: s.A, h: 0, R: s.D - s.C }, 'There is no x term, so the square root method is fastest. First get the squared part alone: ' + (s.C > 0 ? 'subtract ' + s.C : 'add ' + (-s.C)) + ' on both sides.', 'sqrt'));
+      if (s.D !== 0) M.push(ok(s.D > 0 ? 'Subtract ' + s.D + ' from both sides' : 'Add ' + (-s.D) + ' to both sides', E(s.A, s.B, s.C - s.D, 0), 'MUST = 0! Factoring and the quadratic formula only work when one side is 0, so move the ' + mn(s.D) + ' over.', 'move', both(addOp(s.D))));
+      if (g > 1) M.push(ok('Divide every term by ' + g, E(s.A / g, s.B / g, s.C / g, s.D / g), 'Every number shares the factor ' + g + ' (the GCF). Dividing both sides by it makes the numbers smaller, and the solutions stay the same.', 'gcf', both('÷ ' + g)));
+      if (s.B === 0 && s.C !== 0) M.push(ok('Get x² alone: move the ' + mn(s.C) + ' to the other side', { t: 'iso', a: s.A, h: 0, R: s.D - s.C }, 'There is no x term, so the square root method is fastest. First get the squared part alone: ' + (s.C > 0 ? 'subtract ' + s.C : 'add ' + (-s.C)) + ' on both sides.', 'sqrt', both(addOp(s.C))));
       if (s.D === 0) {
         if (s.B !== 0 && isSq(disc)) {
           if (g === 1 && s.A === 1) { var f = intFactors(1, s.B, s.C); M.push(ok('Factor: find two numbers that multiply to ' + mn(s.C) + ' and add to ' + mn(s.B), { t: 'fac', g: 1, m1: 1, u1: f[1], m2: 1, u2: f[3] }, mn(f[1]) + ' × ' + par(f[3]) + ' = ' + mn(s.C) + ' and ' + mn(f[1]) + ' + ' + par(f[3]) + ' = ' + mn(s.B) + ', so the factors are (' + lin(1, f[1]) + ')(' + lin(1, f[3]) + ').', 'factor')); }
@@ -104,21 +108,21 @@
       }
       M.push(no('Divide both sides by x', 'Never divide by x: it can throw away a solution, and x would still be in the equation.'));
     } else if (s.t === 'vx') {
-      if (s.k !== 0) M.push(ok(s.k > 0 ? 'Subtract ' + s.k + ' from both sides' : 'Add ' + (-s.k) + ' to both sides', { t: 'iso', a: s.a, h: s.h, R: s.d - s.k }, 'Undo the steps in reverse order: the ' + mn(s.k) + ' was added last, so it comes off first. That gets the squared part alone.', 'sqrt'));
-      if (s.a !== 1) { if (s.k % s.a === 0 && s.d % s.a === 0) M.push(ok('Divide every term by ' + s.a, { t: 'vx', a: 1, h: s.h, k: s.k / s.a, d: s.d / s.a }, 'Every term divides evenly by ' + s.a + ', so this works too.', 'gcf'));
+      if (s.k !== 0) M.push(ok(s.k > 0 ? 'Subtract ' + s.k + ' from both sides' : 'Add ' + (-s.k) + ' to both sides', { t: 'iso', a: s.a, h: s.h, R: s.d - s.k }, 'Undo the steps in reverse order: the ' + mn(s.k) + ' was added last, so it comes off first. That gets the squared part alone.', 'sqrt', both(addOp(s.k))));
+      if (s.a !== 1) { if (s.k % s.a === 0 && s.d % s.a === 0) M.push(ok('Divide every term by ' + s.a, { t: 'vx', a: 1, h: s.h, k: s.k / s.a, d: s.d / s.a }, 'Every term divides evenly by ' + s.a + ', so this works too.', 'gcf', both('÷ ' + s.a)));
         else M.push(no('Divide both sides by ' + s.a + ' first', 'Reverse order of operations: undo the ' + mn(s.k) + ' first, then the × ' + s.a + '. Dividing now would make fractions.')); }
       M.push(ok('Multiply out (' + xh(s.h) + ')² and use standard form', E(s.a, -2 * s.a * s.h, s.a * s.h * s.h + s.k, s.d), 'This works too, but it is longer. When x shows up only once, the square root method is faster.', 'expand'));
       M.push(no('Take the square root of both sides now', 'Get the squared part alone first. The ' + mn(s.k) + (s.a !== 1 ? ' and the ' + s.a : '') + ' are in the way.'));
     } else if (s.t === 'iso') {
-      if (s.a !== 1) { M.push(ok('Divide both sides by ' + s.a, { t: 'iso', a: 1, h: s.h, R: s.R / s.a }, 'The square is multiplied by ' + s.a + '. Divide to get it completely alone: ' + mn(s.R) + ' ÷ ' + s.a + ' = ' + mn(s.R / s.a) + '.', 'sqrt'));
+      if (s.a !== 1) { M.push(ok('Divide both sides by ' + s.a, { t: 'iso', a: 1, h: s.h, R: s.R / s.a }, 'The square is multiplied by ' + s.a + '. Divide to get it completely alone: ' + mn(s.R) + ' ÷ ' + s.a + ' = ' + mn(s.R / s.a) + '.', 'sqrt', both('÷ ' + s.a)));
         M.push(no('Take the square root of both sides', 'Get the square completely alone first: divide by ' + s.a + '.')); }
       else { var sq = s.h ? '(' + xh(s.h) + ')²' : 'x²';
-        M.push(ok('Take the square root of both sides (with ±)', { t: 'pm', h: s.h, R: s.R, simp: !needSimp(s.R), mv: false }, 'Undo a square with a square root. Two numbers square to ' + mn(s.R) + ' (a positive and a negative), so write ±.' + (s.R < 0 ? ' The number is negative, so the answers will be imaginary (i).' : ''), 'sqrt'));
+        M.push(ok('Take the square root of both sides (with ±)', { t: 'pm', h: s.h, R: s.R, simp: !needSimp(s.R), mv: false }, 'Undo a square with a square root. Two numbers square to ' + mn(s.R) + ' (a positive and a negative), so write ±.' + (s.R < 0 ? ' The number is negative, so the answers will be imaginary (i).' : ''), 'sqrt', ['√', '±√']));
         M.push(no('Take the square root of both sides (positive only)', 'You lose an answer! A negative number squared is positive too, so ' + sq + ' = ' + mn(s.R) + ' has two solutions: write ±.')); }
     } else if (s.t === 'pm') {
       if (!s.simp) { var pp = sqParts(s.R), why = s.R < 0 ? '√(' + mn(s.R) + ') = √' + (-s.R) + ' · √(−1) = ' + simpRoot(s.R) + '. (√(−1) = i.)' : isSq(s.R) ? '√' + s.R + ' = ' + Math.sqrt(s.R) + ' because ' + Math.sqrt(s.R) + ' × ' + Math.sqrt(s.R) + ' = ' + s.R + '.' : s.R + ' = ' + pp[0] * pp[0] + ' × ' + pp[1] + ', and √' + pp[0] * pp[0] + ' = ' + pp[0] + ', so √' + s.R + ' = ' + simpRoot(s.R) + '.';
         M.push(ok('Simplify √(' + mn(s.R) + ')', { t: 'pm', h: s.h, R: s.R, simp: true, mv: s.mv }, why, 'simp')); }
-      if (s.h && !s.mv) M.push(ok(s.h > 0 ? 'Add ' + s.h + ' to both sides' : 'Subtract ' + (-s.h) + ' from both sides', { t: 'pm', h: s.h, R: s.R, simp: s.simp, mv: true }, 'Get x alone: undo the ' + (s.h > 0 ? '− ' + s.h : '+ ' + (-s.h)) + '. The ± part stays as it is.', 'mvh'));
+      if (s.h && !s.mv) M.push(ok(s.h > 0 ? 'Add ' + s.h + ' to both sides' : 'Subtract ' + (-s.h) + ' from both sides', { t: 'pm', h: s.h, R: s.R, simp: s.simp, mv: true }, 'Get x alone: undo the ' + (s.h > 0 ? '− ' + s.h : '+ ' + (-s.h)) + '. The ± part stays as it is.', 'mvh', both(addOp(-s.h))));
       if (s.simp && (!s.h || s.mv) && s.R >= 0 && isSq(s.R)) { var r0 = Math.sqrt(s.R); M.push(ok('Write the two answers (one with +, one with −)', { t: 'ans', txt: ansTxt([mn(s.h + r0), mn(s.h - r0)]) }, s.h ? mn(s.h) + ' + ' + r0 + ' = ' + mn(s.h + r0) + ' and ' + mn(s.h) + ' − ' + r0 + ' = ' + mn(s.h - r0) + '.' : '±' + r0 + ' means x = ' + r0 + ' or x = −' + r0 + '.', 'fin')); }
       if (s.h && !s.mv) M.push(no('Square both sides again', 'That undoes the step you just did. Keep going toward x alone.'));
     } else if (s.t === 'split') {
@@ -185,7 +189,7 @@
     view: function (s) { var a = s.a, h = s.h, k = s.k;
       if (s.st === 0) return 'y = ' + coef(a, '(' + xh(h) + ')²') + plusK(k);
       if (s.st === 5) return 'y = ' + coef(a, '(' + xh(h) + ')(' + xh(h) + ')') + plusK(k);
-      if (s.st === 1) return 'y = ' + coef(a, '(' + poly([1, -2 * h, h * h]) + ')') + plusK(k);
+      if (s.st === 1) return 'y = ' + (a === 1 ? '(' + poly([1, -2 * h, h * h]) + ')' : df(a === -1 ? '−1' : mn(a), dts([[1, 'x²'], [-2 * h, 'x'], [h * h, '']]))) + plusK(k);
       if (s.st === 2) return 'y = ' + terms([[a, 'x²'], [-2 * a * h, 'x'], [a * h * h, '']]) + plusK(k);
       return 'y = ' + poly([a, -2 * a * h, a * h * h + k]); },
     moves: function (s) { var a = s.a, h = s.h, k = s.k, M = [];
@@ -198,7 +202,7 @@
         M.push(ok('FOIL: multiply the two binomials', { st: 1, a: a, h: h, k: k }, 'First x·x = x², Outer + Inner ' + mn(-h) + 'x + ' + par(-h) + 'x = ' + mn(-2 * h) + 'x, Last ' + par(-h) + ' × ' + par(-h) + ' = ' + h * h + '.', 'sq'));
         M.push(no('Multiply just the firsts and the lasts', 'That skips the Outer and Inner terms, which make the middle term ' + mn(-2 * h) + 'x.'));
       } else if (s.st === 1) {
-        if (a !== 1) M.push(ok('Distribute the ' + a + ' to every term in the parentheses', { st: 2, a: a, h: h, k: k }, a + ' × x² = ' + coef(a, 'x²') + ', ' + a + ' × ' + par(-2 * h) + 'x = ' + mn(-2 * a * h) + 'x, ' + a + ' × ' + h * h + ' = ' + mn(a * h * h) + '. The ' + mn(k) + ' is outside, so it is not multiplied.', 'dist'));
+        if (a !== 1) M.push(ok('Distribute the ' + a + ' to every term in the parentheses', { st: 2, a: a, h: h, k: k }, a + ' × x² = ' + coef(a, 'x²') + ', ' + a + ' × ' + par(-2 * h) + 'x = ' + mn(-2 * a * h) + 'x, ' + a + ' × ' + h * h + ' = ' + mn(a * h * h) + '. The ' + mn(k) + ' is outside, so it is not multiplied.', 'dist', null, true));
         else M.push(ok('Combine the numbers: ' + h * h + plusK(k), { st: 3, a: a, h: h, k: k }, h * h + plusK(k) + ' = ' + mn(h * h + k) + '. Now it is in standard form.', 'comb'));
         M.push(no('Add the ' + mn(k) + ' inside the parentheses', 'The ' + mn(k) + ' is outside the parentheses' + (a !== 1 ? ' and does not get multiplied by ' + a + '. Distribute first, then combine.' : '. You can add it to the number, but not to the x terms.')));
       } else if (s.st === 2) {
@@ -238,7 +242,7 @@
     pref: ['in', 'plug'],
     view: function (s) { var m = s.m, b = s.b, c = s.c, k = s.k, g = k * k + c, F = 'f(x) = ' + poly([m, b]) + ', g(x) = ' + poly([1, 0, c]) + '. Find f(g(' + mn(k) + ')).';
       if (s.st === 0) return F; if (s.st === 1) return 'g(' + mn(k) + ') = ' + mn(g) + ', so f(g(' + mn(k) + ')) = f(' + mn(g) + ')';
-      if (s.st === 2) return 'f(g(x)) = ' + m + '(' + poly([1, 0, c]) + ')' + plusK(b); if (s.st === 3) return 'f(g(x)) = ' + poly([m, 0, m * c + b]);
+      if (s.st === 2) return 'f(g(x)) = ' + df(mn(m), dts([[1, 'x²'], [c, '']])) + plusK(b); if (s.st === 3) return 'f(g(x)) = ' + poly([m, 0, m * c + b]);
       return 'f(g(' + mn(k) + ')) = ' + mn(m * g + b); },
     moves: function (s) { var m = s.m, b = s.b, c = s.c, k = s.k, g = k * k + c, M = [], o = function (st) { return { st: st, m: m, b: b, c: c, k: k }; };
       if (s.st === 0) { M.push(ok('Find g(' + mn(k) + ') first (inside first)', o(1), 'g(' + mn(k) + ') = (' + mn(k) + ')²' + plusK(c) + ' = ' + k * k + plusK(c) + ' = ' + mn(g) + '. The inside function always goes first.', 'in'));
@@ -246,7 +250,7 @@
         M.push(no('Find f(' + mn(k) + ') first', 'f(g(' + mn(k) + ')) works from the inside out: g gets ' + mn(k) + ' first, then f gets g’s answer.'));
         M.push(no('Multiply f(' + mn(k) + ') × g(' + mn(k) + ')', 'f(g(x)) is not multiplying. It means: put g’s output into f.')); }
       else if (s.st === 1) M.push(ok('Plug ' + mn(g) + ' into f', o(4), 'f(' + mn(g) + ') = ' + m + '(' + mn(g) + ')' + plusK(b) + ' = ' + mn(m * g) + plusK(b) + ' = ' + mn(m * g + b) + '.', 'plug'));
-      else if (s.st === 2) { M.push(ok('Distribute and combine', o(3), m + ' × x² = ' + coef(m, 'x²') + ', ' + m + ' × ' + par(c) + ' = ' + mn(m * c) + ', then ' + mn(m * c) + plusK(b) + ' = ' + mn(m * c + b) + '.', 'build'));
+      else if (s.st === 2) { M.push(ok('Distribute and combine', o(3), m + ' × x² = ' + coef(m, 'x²') + ', ' + m + ' × ' + par(c) + ' = ' + mn(m * c) + ', then ' + mn(m * c) + plusK(b) + ' = ' + mn(m * c + b) + '.', 'build', null, true));
         M.push(ok('Plug in x = ' + mn(k) + ' now', o(4), m + '((' + mn(k) + ')²' + plusK(c) + ')' + plusK(b) + ' = ' + m + '(' + mn(g) + ')' + plusK(b) + ' = ' + mn(m * g + b) + '.', 'plug')); }
       else if (s.st === 3) M.push(ok('Plug in x = ' + mn(k), o(4), mn(m) + '(' + mn(k) + ')²' + plusK(m * c + b) + ' = ' + mn(m * k * k) + plusK(m * c + b) + ' = ' + mn(m * g + b) + '.', 'plug'));
       return M; },
@@ -341,15 +345,15 @@
       return ['√(' + xh(-A) + ') = ' + lin(1, c), xh(-A) + ' = ' + poly([1, 2 * c, c * c]), poly([1, B, C0]) + ' = 0', '(' + xh(s.r1) + ')(' + xh(s.r2) + ') = 0', 'x = ' + mn(s.r1) + ' or x = ' + mn(s.r2), 'x = ' + mn(s.r1) + ' ✓ &nbsp; (x = ' + mn(s.r2) + ' is extraneous ✗)'][s.st]; },
     moves: function (s) { var M = [], o = function (st) { var n = JSON.parse(JSON.stringify(s)); n.st = st; return n; };
       if (s.k === 'A') { var v = s.c - s.b, x = v * v - s.a;
-        if (s.st === 0) { M.push(ok(s.b > 0 ? 'Subtract ' + s.b + ' from both sides' : 'Add ' + (-s.b) + ' to both sides', o(1), 'Get the square root alone before squaring.', 'iso'));
+        if (s.st === 0) { M.push(ok(s.b > 0 ? 'Subtract ' + s.b + ' from both sides' : 'Add ' + (-s.b) + ' to both sides', o(1), 'Get the square root alone before squaring.', 'iso', both(addOp(s.b))));
           M.push(no('Square both sides now', 'With the ' + mn(s.b) + ' still there, squaring gives (√(' + xh(-s.a) + ')' + plusK(s.b) + ')², which has a messy middle term. Get the root alone first.')); }
-        else if (s.st === 1) { M.push(ok('Square both sides', o(2), 'Squaring undoes a square root: (√(' + xh(-s.a) + '))² = ' + xh(-s.a) + ', and ' + v + '² = ' + v * v + '.', 'sq'));
+        else if (s.st === 1) { M.push(ok('Square both sides', o(2), 'Squaring undoes a square root: (√(' + xh(-s.a) + '))² = ' + xh(-s.a) + ', and ' + v + '² = ' + v * v + '.', 'sq', both('( )²')));
           M.push(no('Take the square root of both sides', 'To undo a square root, SQUARE. Taking another root goes the wrong way.')); }
-        else if (s.st === 2) M.push(ok(s.a > 0 ? 'Subtract ' + s.a + ' from both sides' : 'Add ' + (-s.a) + ' to both sides', o(3), 'Get x alone: x = ' + v * v + ' ' + (s.a > 0 ? '− ' + s.a : '+ ' + (-s.a)) + ' = ' + mn(x) + '.', 'move'));
+        else if (s.st === 2) M.push(ok(s.a > 0 ? 'Subtract ' + s.a + ' from both sides' : 'Add ' + (-s.a) + ' to both sides', o(3), 'Get x alone: x = ' + v * v + ' ' + (s.a > 0 ? '− ' + s.a : '+ ' + (-s.a)) + ' = ' + mn(x) + '.', 'move', both(addOp(s.a))));
         else if (s.st === 3) { M.push(ok('Check it in the original equation', o(4), '√(' + mn(x) + plusK(s.a) + ')' + plusK(s.b) + ' = √' + v * v + plusK(s.b) + ' = ' + v + plusK(s.b) + ' = ' + mn(s.c) + ' ✓. It works.', 'chk'));
           M.push(no('Stop: that’s the answer', 'Always check a radical equation. Squaring both sides can create answers that don’t really work.')); }
       } else { var c = s.c, A = s.a, B = 2 * c - 1, C0 = c * c - A;
-        if (s.st === 0) { M.push(ok('Square both sides', o(1), 'The root is already alone, so square both sides. The left side becomes ' + xh(-A) + '. The right side: (' + lin(1, c) + ')² = (' + lin(1, c) + ')(' + lin(1, c) + ') = ' + poly([1, 2 * c, c * c]) + '.', 'sq'));
+        if (s.st === 0) { M.push(ok('Square both sides', o(1), 'The root is already alone, so square both sides. The left side becomes ' + xh(-A) + '. The right side: (' + lin(1, c) + ')² = (' + lin(1, c) + ')(' + lin(1, c) + ') = ' + poly([1, 2 * c, c * c]) + '.', 'sq', both('( )²')));
           M.push(no('Square both sides: (' + lin(1, c) + ')² = x² + ' + c * c, 'Squaring a binomial has a middle term: (' + lin(1, c) + ')² = ' + poly([1, 2 * c, c * c]) + '.')); }
         else if (s.st === 1) { M.push(ok('Move everything to one side (MUST = 0)', o(2), 'Subtract ' + xh(-A) + ' from both sides so one side is 0: ' + poly([1, 2 * c, c * c]) + ' − x' + (A < 0 ? ' + ' + (-A) : ' − ' + A) + ' becomes ' + poly([1, B, C0]) + ' = 0.', 'move'));
           M.push(no('Factor the right side now', 'MUST = 0! Get everything on one side before factoring.')); }
@@ -365,92 +369,7 @@
   GEO.stepsOrder = ['comp', 'tostd', 'vertex', 'factor1', 'gcf', 'split', 'sqrt', 'formula', 'best', 'synth', 'expo', 'roots', 'radeq'];
   GEO.stepsLesson = { '1.4': 'comp', '2.3': 'tostd', '2.4': 'vertex', '3.1': 'factor1', '3.2': 'gcf', '3.3': 'split', '3.4': 'sqrt', '3.5': 'formula', '3.6': 'best', '4.3': 'synth', '4.5': 'synth', '5.1': 'expo', '5.3': 'roots', '5.5': 'radeq' };
 
-  /* =====================================================================================================
-     ENGINE: Show Me path (class method), shortest path (breadth-first search), My Turn options
-     ===================================================================================================== */
-  function key(s) { return JSON.stringify(s); }
-  function okMoves(sk, s) { return sk.moves(s).filter(function (m) { return m.ok; }); }
-  function prefRank(sk, m) { var i = (sk.pref || []).indexOf(m.tag); return i < 0 ? 99 : i; }
-  function showPath(sk, s0) { var path = [], s = s0;
-    for (var n = 0; n < 25 && !sk.done(s); n++) { var ms = okMoves(sk, s); if (!ms.length) break; ms.sort(function (a, b) { return prefRank(sk, a) - prefRank(sk, b); }); path.push(ms[0]); s = ms[0].to; }
-    return path; }
-  function shortest(sk, s0) { var q = [[s0, []]], seen = {}; seen[key(s0)] = 1;
-    while (q.length) { var cur = q.shift(); if (sk.done(cur[0])) return cur[1]; if (cur[1].length > 14) continue;
-      okMoves(sk, cur[0]).forEach(function (m) { var k = key(m.to); if (!seen[k]) { seen[k] = 1; q.push([m.to, cur[1].concat([m])]); } }); }
-    return null; }
-  function options(sk, s) { var ms = sk.moves(s), good = ms.filter(function (m) { return m.ok; }), bad = shuffle(ms.filter(function (m) { return !m.ok; })).slice(0, Math.max(1, 4 - good.length)); return shuffle(good.concat(bad)); }
-  GEO.stepsApi = { showPath: showPath, shortest: shortest, options: options };
-
-  /* =====================================================================================================
-     PAGE: GEO.stepsRender(el, id, mode) — the problem, Show Me (one step at a time), then My Turn
-     ===================================================================================================== */
-  var CSS = '.stp{display:grid;gap:12px}.stp .prob{font-size:clamp(22px,3vw,30px);font-weight:800;line-height:1.5}.stp .goal{color:var(--k-mute);font-weight:700;margin:0 0 4px}' +
-    '.stp .stline{font-size:clamp(20px,2.6vw,26px);font-weight:700;line-height:1.6;overflow-x:auto}.stp .sfr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 4px}.stp .sfr>span:first-child{border-bottom:2px solid currentColor;padding:0 4px}.stp .sfr>span{padding:0 4px}' +
-    '.stp sup{font-size:.68em}.stp .step{background:var(--k-surface);border:1px solid var(--k-line);border-left:6px solid var(--k-accent);border-radius:12px;padding:12px 16px;animation:stpin .35s ease both}.stp .step .n{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--k-mute)}' +
-    '.stp .step .do{font-weight:800;font-size:18px;margin:2px 0}.stp .step .why{color:var(--k-ink);opacity:.9;margin:4px 0 8px}.stp .step.start{border-left-color:var(--k-mute)}.stp .step.end{border-left-color:#3ecf8e;background:rgba(62,207,142,.08)}' +
-    '.stp .alt{display:inline-block;font-size:13px;font-weight:800;color:#ffe49a;background:rgba(245,197,55,.13);border-radius:999px;padding:2px 10px;margin-left:6px}' +
-    '.stp .opts{display:grid;gap:8px}.stp .opts button{text-align:left;min-height:48px;padding:10px 14px;border-radius:12px;border:2px solid var(--k-line);background:var(--k-surface2);color:var(--k-ink);font:inherit;font-size:17px;font-weight:700;cursor:pointer}.stp .opts button:hover{border-color:var(--k-accent)}.stp .opts button[disabled]{opacity:.45;cursor:default;text-decoration:line-through}' +
-    '.stp .nope{border:2px solid #e0466e;background:rgba(242,102,139,.12);border-radius:12px;padding:10px 14px}.stp .tabs{display:flex;gap:8px;flex-wrap:wrap}.stp .tabs .on{background:var(--k-accent);border-color:var(--k-accent);color:var(--k-accent-ink)}' +
-    '.stp .sum{display:flex;gap:12px;flex-wrap:wrap}.stp .sum div{flex:1;min-width:150px;background:var(--k-surface2);border-radius:12px;padding:10px;text-align:center}.stp .sum b{display:block;font-size:28px}' +
-    '.stp table.syn{border-collapse:collapse;margin:8px 0;font-size:17px}.stp table.syn td{padding:2px 10px;text-align:right}.stp table.syn .bx{border-right:2px solid currentColor;border-bottom:2px solid currentColor}.stp table.syn tr.bot td{border-top:2px solid currentColor;font-weight:800}.stp table.syn tr.bot td:first-child{border-top:0}.stp table.syn .rem{color:#ffe49a}' +
-    '.stp ol.path{margin:6px 0;padding-left:1.4em}.stp ol.path li{margin:2px 0}@keyframes stpin{from{opacity:0;transform:translateY(8px)}}@media (prefers-reduced-motion:reduce){.stp .step{animation:none}}';
-  function css() { if (document.getElementById('stpcss')) return; var st = document.createElement('style'); st.id = 'stpcss'; st.textContent = CSS; document.head.appendChild(st); }
-  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
-  function stepBox(n, m, line, cls, extra) { return '<div class="step' + (cls ? ' ' + cls : '') + '"><div class="n">Step ' + n + '</div><div class="do">' + m.label + (extra || '') + '</div><div class="why">' + m.why + '</div><div class="stline">' + line + '</div></div>'; }
-  GEO.stepsRender = function (el, id, mode, onDone) {
-    css(); var sk = S[id]; if (!sk) { el.innerHTML = ''; return; }
-    var s0 = sk.gen(), path = null;
-    function head(active) { return '<div class="tabs" role="group" aria-label="Mode"><button class="k-btn k-secondary' + (active === 'show' ? ' on' : '') + '" data-m="show" aria-pressed="' + (active === 'show') + '">Show Me</button><button class="k-btn k-secondary' + (active === 'play' ? ' on' : '') + '" data-m="play" aria-pressed="' + (active === 'play') + '">My Turn</button><button class="k-btn k-tertiary" data-new="1">New Problem</button></div>' +
-      '<div class="card"><p class="goal">' + (sk.goal ? esc(sk.goal) : '') + '</p><div class="prob">' + sk.view(s0) + '</div></div>'; }
-    function wire(active) { [].forEach.call(el.querySelectorAll('[data-m]'), function (b) { b.onclick = function () { mode = b.getAttribute('data-m'); draw(); }; });
-      el.querySelector('[data-new]').onclick = function () { s0 = sk.gen(); path = null; draw(); }; }
-    function draw() { if (mode === 'play') play(); else show(); if (onDone) onDone(mode); }
-    function show() {
-      path = path || showPath(sk, s0); var shown = 0;
-      function paint() {
-        var h = '<div class="stp">' + head('show') + '<div id="stl">', s = s0;
-        for (var i = 0; i < shown; i++) { var m = path[i]; s = m.to; h += stepBox(i + 1, m, sk.view(s), i === path.length - 1 ? 'end' : ''); }
-        h += '</div>' + (shown < path.length ? '<div class="row"><button class="k-btn k-primary" id="stnext">Next Step</button><button class="k-btn k-secondary" id="stall">Show All Steps</button><span class="mute">' + shown + ' of ' + path.length + ' steps</span></div>'
-          : '<div class="k-next"><p class="k-why">Done in ' + path.length + ' steps. Now you choose the steps: some problems can be solved in more than one order.</p><div class="row"><button class="k-btn k-primary" id="stgo">Try One: My Turn</button><button class="k-btn k-secondary" id="stagain">Show Me Another</button></div></div>') + '</div>';
-        el.innerHTML = h; wire('show');
-        var nx = el.querySelector('#stnext'); if (nx) { nx.onclick = function () { shown++; paint(); var last = el.querySelectorAll('.step'); if (last.length) last[last.length - 1].scrollIntoView({ block: 'nearest', behavior: 'smooth' }); var b = el.querySelector('#stnext') || el.querySelector('#stgo'); if (b) b.focus(); }; }
-        var al = el.querySelector('#stall'); if (al) al.onclick = function () { shown = path.length; paint(); };
-        var go = el.querySelector('#stgo'); if (go) go.onclick = function () { mode = 'play'; s0 = sk.gen(); path = null; draw(); };
-        var ag = el.querySelector('#stagain'); if (ag) ag.onclick = function () { s0 = sk.gen(); path = null; draw(); };
-      }
-      paint();
-    }
-    function play() {
-      var hist = [s0], taken = [], wrong = 0, hints = 0, note = '', dis = {}, opts = null;
-      function cur() { return hist[hist.length - 1]; }
-      function paint() {
-        var s = cur(), fin = sk.done(s), h = '<div class="stp">' + head('play'), si = s0;
-        taken.forEach(function (t, i) { si = t.m.to; h += stepBox(i + 1, t.m, sk.view(si), fin && i === taken.length - 1 ? 'end' : '', (t.alt ? '<span class="alt">Another way that works</span>' : '') + (t.hint ? '<span class="alt">Shown as a hint</span>' : '')); });
-        if (!fin) {
-          if (!opts) opts = options(sk, s);
-          h += '<div class="card"><div style="font-weight:700;color:var(--k-mute)">Now: <span style="color:var(--k-ink)">' + sk.view(s) + '</span></div><p style="font-weight:800;font-size:19px;margin:6px 0 10px">What should you do next?</p><div class="opts">' + opts.map(function (m, i) { return '<button data-o="' + i + '"' + (dis[i] ? ' disabled' : '') + '>' + m.label + '</button>'; }).join('') + '</div>' + note +
-            '<div class="row" style="margin-top:10px"><button class="k-btn k-tertiary" id="sthint">Stuck? Show the next step</button>' + (taken.length ? '<button class="k-btn k-tertiary" id="stundo">↩ Undo last step</button>' : '') + '</div></div>';
-        } else {
-          var best = shortest(sk, s0) || [], mine = taken.length;
-          h += '<div class="card"><h3>✅ Solved!</h3><div class="sum"><div><b>' + mine + '</b>your steps</div><div><b>' + best.length + '</b>shortest way</div><div><b>' + wrong + '</b>tries that didn’t work</div></div>' +
-            (mine > best.length ? '<p>You found a way that works. A shorter path:</p><ol class="path">' + best.map(function (m) { return '<li>' + m.label + '</li>'; }).join('') + '</ol>' : '<p>' + (mine === best.length ? 'That is the shortest way. ' : '') + (hints ? '' : 'Nicely done.') + '</p>') +
-            '<div class="row"><button class="k-btn k-primary" id="stmore">Next Problem</button><button class="k-btn k-secondary" id="stshow">Show Me One</button><button class="k-btn k-tertiary" id="stredo">↩ Solve this one a different way</button></div></div>';
-        }
-        el.innerHTML = h + '</div>'; wire('play');
-        [].forEach.call(el.querySelectorAll('[data-o]'), function (b) { b.onclick = function () { var i = +b.getAttribute('data-o'), m = opts[i];
-          if (!m.ok) { wrong++; dis[i] = 1; note = '<div class="nope" role="status"><b>Not this step.</b> ' + m.why + '</div>'; paint(); return; }
-          var sp = showPath(sk, s); take(m, sp.length && sp[0].label !== m.label); }; });
-        var hb = el.querySelector('#sthint'); if (hb) hb.onclick = function () { var sp = showPath(sk, cur()); if (sp.length) { hints++; take(sp[0], false, true); } };
-        var ub = el.querySelector('#stundo'); if (ub) ub.onclick = function () { hist.pop(); taken.pop(); reset(); paint(); };
-        var mb = el.querySelector('#stmore'); if (mb) mb.onclick = function () { s0 = sk.gen(); play(); };
-        var sb = el.querySelector('#stshow'); if (sb) sb.onclick = function () { mode = 'show'; s0 = sk.gen(); path = null; draw(); };
-        var rb = el.querySelector('#stredo'); if (rb) rb.onclick = function () { hist = [s0]; taken = []; wrong = 0; hints = 0; reset(); paint(); };
-        var steps = el.querySelectorAll('.step'); if (steps.length && taken.length) steps[steps.length - 1].scrollIntoView({ block: 'nearest' });
-      }
-      function reset() { note = ''; dis = {}; opts = null; }
-      function take(m, alt, hint) { hist.push(m.to); taken.push({ m: m, alt: alt, hint: hint }); reset(); paint(); var f = el.querySelector('.opts button:not([disabled])') || el.querySelector('#stmore'); if (f) f.focus({ preventScroll: true }); }
-      paint();
-    }
-    draw();
-  };
+  /* Engine and display: kit/steps-core.js (shared with /geometry; layout from Colleen's sample, 2026-12-11). */
+  GEO.stepsApi = window.STEPS;
+  GEO.stepsRender = function (el, id, mode) { if (S[id]) window.STEPS.render(el, S[id], mode || 'show'); else el.innerHTML = ''; };
 })();
