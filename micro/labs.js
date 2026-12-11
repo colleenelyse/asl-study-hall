@@ -517,5 +517,95 @@
       shell(); render();
     } };
 
-  MI.labOrder = ['trade', 'shift', 'controls', 'elastic', 'costs', 'firm', 'mono', 'game', 'hire', 'ext'];
+  /* =============== Divide the Pie (6.5 inequality): split a town's income into five slices, see the Lorenz curve and Gini =============== */
+  L.pie = { name: 'Divide the Pie', unit: 6, icon: '🥧', blurb: 'Split a town’s income among five groups. Watch the Lorenz curve and the Gini coefficient, then try taxes and transfers.',
+    render: function (el) {
+      var COLS = ['#5ee0e0', '#7aa7ff', '#b98cff', '#ff8fc7', '#f5c537'];
+      var NAMES = ['Poorest 20%', 'Second 20%', 'Middle 20%', 'Fourth 20%', 'Richest 20%'];
+      var PRE = { equal: [20, 20, 20, 20, 20], town: [4, 9, 15, 23, 49], very: [1, 3, 6, 15, 75], fair: [10, 15, 19, 24, 32] };
+      var st = { sh: PRE.town.slice(), goal: null, tries: 0 };
+      function tot() { return st.sh.reduce(function (a, b) { return a + b; }, 0); }
+      function sorted() { return st.sh.slice().sort(function (a, b) { return a - b; }); }
+      function gini(sh) { var t = sh.reduce(function (a, b) { return a + b; }, 0), c = 0, prev = 0, area = 0; sh.forEach(function (x) { c += x / t; area += 0.2 * (c + prev); prev = c; }); return Math.max(0, 1 - area); }
+      function g2(x) { return (Math.round(x * 100) / 100).toFixed(2); }
+      function pieSvg(sh) {
+        var t = sh.reduce(function (a, b) { return a + b; }, 0) || 1, a0 = -Math.PI / 2, out = '', cx = 110, cy = 110, r = 96;
+        sh.forEach(function (x, i) {
+          if (x <= 0) return; var a1 = a0 + 2 * Math.PI * x / t;
+          if (x >= t - 0.001) out += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + COLS[i] + '"/>';
+          else out += '<path d="M' + cx + ' ' + cy + ' L' + (cx + r * Math.cos(a0)).toFixed(1) + ' ' + (cy + r * Math.sin(a0)).toFixed(1) + ' A' + r + ' ' + r + ' 0 ' + (a1 - a0 > Math.PI ? 1 : 0) + ' 1 ' + (cx + r * Math.cos(a1)).toFixed(1) + ' ' + (cy + r * Math.sin(a1)).toFixed(1) + ' Z" fill="' + COLS[i] + '" stroke="#14162e" stroke-width="2"/>';
+          var am = (a0 + a1) / 2; if (x / t > 0.05) out += '<text x="' + (cx + r * 0.62 * Math.cos(am)).toFixed(1) + '" y="' + (cy + r * 0.62 * Math.sin(am) + 5).toFixed(1) + '" text-anchor="middle" font-size="15" font-weight="900" fill="#14102b">' + Math.round(100 * x / t) + '%</text>';
+          a0 = a1;
+        });
+        return '<svg viewBox="0 0 220 220" width="220" height="220" role="img" aria-label="Income pie in five slices" style="max-width:100%">' + out + '</svg>';
+      }
+      function lorenzSvg(sh) {
+        var t = sh.reduce(function (a, b) { return a + b; }, 0), pts = [[0, 0]], c = 0;
+        sh.forEach(function (x, i) { c += x / t; pts.push([2 * (i + 1), 10 * c]); });
+        var Lf = function (x) { var k = Math.min(4, Math.floor(x / 2)), f = (x - 2 * k) / 2; return pts[k][1] + (pts[k + 1][1] - pts[k][1]) * f; };
+        var p = Plot({ w: 420, h: 340 });
+        p.axes('% of income', '% of households');
+        p.fnArea(function (x) { return x; }, Lf, 0, 10, 'rgba(245,197,55,.28)', '', 0, 0);
+        p.line(0, 0, 10, 10, C.ax, 'Perfect equality', { lx: -110, ly: -8 });
+        p.path(pts, C.d, '', { w: 3.2 });
+        pts.forEach(function (q, i) { if (i) p.dot(q[0], q[1], '', COLS[i - 1]); });
+        return svg(p.html(), p.W, p.H, 'Lorenz curve for your town');
+      }
+      el.innerHTML = '<p class="lead">This town’s households are lined up from poorest to richest and split into five equal groups of 20%. Decide what <b>share of all the income</b> each group gets. The slices must add to 100%.</p>' +
+        '<div class="actions" style="flex-wrap:wrap"><button class="chipbtn" data-p="equal">⚖️ Perfect equality</button><button class="chipbtn" data-p="town">🏘️ A typical town</button><button class="chipbtn" data-p="fair">🤝 More equal</button><button class="chipbtn" data-p="very">🏰 Very unequal</button></div>' +
+        '<div class="labgrid"><div><div style="text-align:center" id="pie"></div><div id="sls"></div><div id="tot" class="small"></div></div><div><div class="gwrap" id="lz"></div><div id="ro"></div></div></div>' +
+        '<h3 style="margin-top:14px">💸 Try a policy</h3><div class="actions" style="flex-wrap:wrap"><button class="chipbtn" data-g="prog">🏛️ Progressive tax + transfers</button><button class="chipbtn" data-g="reg">🧾 Regressive tax</button><button class="chipbtn" data-g="wage">💵 Raise wages for the lowest-paid jobs</button></div><div id="pol"></div>' +
+        '<h3 style="margin-top:14px">🎯 Challenge</h3><div id="ch"></div>';
+      function sliders() {
+        $(el, '#sls').innerHTML = st.sh.map(function (x, i) { return '<label class="small" style="display:block;margin-top:6px"><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:' + COLS[i] + ';margin-right:6px"></span>' + NAMES[i] + ': <b id="v' + i + '">' + x + '%</b></label><input type="range" class="slider" min="0" max="90" step="1" value="' + x + '" data-i="' + i + '" aria-label="' + NAMES[i] + ' share">'; }).join('');
+        el.querySelectorAll('#sls input').forEach(function (r) { r.oninput = function () { st.sh[+r.dataset.i] = +r.value; $(el, '#v' + r.dataset.i).textContent = r.value + '%'; draw(); }; });
+      }
+      function draw() {
+        var t = tot();
+        $(el, '#pie').innerHTML = pieSvg(st.sh);
+        if (t !== 100) {
+          $(el, '#tot').innerHTML = '<div class="msg bad">Your slices add to <b>' + t + '%</b>. Make them add to exactly 100%. <button class="chipbtn" id="fixit">Fix it for me</button></div>';
+          $(el, '#fixit').onclick = function () { var s = st.sh.map(function (x) { return x * 100 / (t || 1); }), r = s.map(Math.floor), left = 100 - r.reduce(function (a, b) { return a + b; }, 0); s.map(function (x, i) { return [x - r[i], i]; }).sort(function (a, b) { return b[0] - a[0]; }).slice(0, left).forEach(function (z) { r[z[1]]++; }); if (!t) r = [20, 20, 20, 20, 20]; st.sh = r; sliders(); draw(); };
+          $(el, '#lz').innerHTML = ''; $(el, '#ro').innerHTML = ''; return;
+        }
+        var so = sorted(), g = gini(so), out = [], c = 0, msg;
+        $(el, '#tot').innerHTML = '<div class="small">✅ The slices add to 100%.' + (so.join() !== st.sh.join() ? ' A Lorenz curve always lines groups up from the smallest share to the largest, so the graph sorts your slices first.' : '') + '</div>';
+        $(el, '#lz').innerHTML = lorenzSvg(so);
+        so.forEach(function (x, i) { c += x; out.push(['Bottom ' + (20 * (i + 1)) + '% have', c + '% of income']); });
+        msg = g < 0.005 ? 'Every group gets the same share: the Lorenz curve sits on the line of equality, and the Gini is 0.' : g < 0.3 ? 'Fairly equal: the Lorenz curve stays close to the diagonal.' : g < 0.45 ? 'In between: real countries with a Gini near 0.3 to 0.45 look like this.' : 'Very unequal: the curve bows far from the diagonal, so the shaded gap (and the Gini) is large.';
+        $(el, '#ro').innerHTML = readout([['Gini coefficient', g2(g)], ['Poorest 20% get', so[0] + '%'], ['Richest 20% get', so[4] + '%']]) + '<div class="small">Gini = shaded area ÷ the whole triangle under the diagonal. 0 = perfect equality; closer to 1 = more unequal.</div><div class="msg">' + msg + ' ' + ui().sayBtn(msg) + '</div>';
+      }
+      el.querySelectorAll('[data-p]').forEach(function (b) { b.onclick = function () { st.sh = PRE[b.dataset.p].slice(); sliders(); draw(); $(el, '#pol').innerHTML = ''; }; });
+      el.querySelectorAll('[data-g]').forEach(function (b) {
+        b.onclick = function () {
+          if (tot() !== 100) { $(el, '#pol').innerHTML = '<div class="msg bad">First make the slices add to 100%.</div>'; return; }
+          var before = sorted(), g0 = gini(before), a = before.slice(), k = b.dataset.g, txt;
+          if (k === 'prog') { var take = Math.min(8, a[4] - a[3]), take2 = Math.min(3, a[3] - a[2]); a[4] -= take; a[3] -= take2; a[0] += Math.ceil((take + take2) / 2); a[1] += Math.floor((take + take2) / 2);
+            txt = 'A progressive tax takes a bigger percentage from higher incomes, and transfers (like food aid or tax credits) go to lower incomes. The richest group gave up ' + take + ' points, so the curve moves TOWARD the diagonal and the Gini falls.'; }
+          else if (k === 'reg') { var t2 = Math.min(2, a[0]), t3 = Math.min(2, a[1]); a[0] -= t2; a[1] -= t3; a[4] += t2 + t3;
+            txt = 'A regressive tax (like a sales tax on basics) takes a bigger percentage of income from poorer households. After-tax income shifts toward the top, so the curve bows AWAY from the diagonal and the Gini rises.'; }
+          else { var t4 = Math.min(3, a[4]); a[4] -= t4; a[0] += 2; a[1] += t4 - 2;
+            txt = 'Higher pay for the lowest-paid jobs raises the bottom groups’ share of income. The curve moves toward the diagonal and the Gini falls.'; }
+          if (a.join() === before.join()) { $(el, '#pol').innerHTML = '<div class="msg">Every group already has the same share, so this policy has nothing to move. Pick another town first.</div>'; return; }
+          st.sh = a; sliders(); draw();
+          var g1 = gini(a); txt += ' Gini: ' + g2(g0) + ' → ' + g2(g1) + '.';
+          $(el, '#pol').innerHTML = '<div class="msg ' + (g1 < g0 ? 'good' : 'bad') + '">' + txt + ' ' + ui().sayBtn(txt) + '</div>';
+        };
+      });
+      function challenge() {
+        var goals = [[0.15, 0.22, 'a fairly equal town'], [0.30, 0.36, 'a town in the middle'], [0.50, 0.58, 'a very unequal town']];
+        st.goal = goals[Math.floor(Math.random() * goals.length)];
+        $(el, '#ch').innerHTML = '<p>Set the five slices so the Gini is between <b>' + g2(st.goal[0]) + '</b> and <b>' + g2(st.goal[1]) + '</b> (' + st.goal[2] + ').</p><div class="actions"><button class="btn primary" id="chk">Check my town</button><button class="btn ghost" id="nw">New goal</button></div><div id="chf"></div>';
+        $(el, '#nw').onclick = challenge;
+        $(el, '#chk').onclick = function () {
+          if (tot() !== 100) { $(el, '#chf').innerHTML = '<div class="msg bad">First make the slices add to 100%.</div>'; return; }
+          var g = gini(sorted()), ok = g >= st.goal[0] - 0.005 && g <= st.goal[1] + 0.005;
+          var m = ok ? '✅ Right! Your Gini is ' + g2(g) + '.' : '❌ Your Gini is ' + g2(g) + '. ' + (g < st.goal[0] ? 'That is too equal: give the richest group more and the poorest less.' : 'That is too unequal: move some income from the richest group to the poorer groups.');
+          $(el, '#chf').innerHTML = '<div class="msg ' + (ok ? 'good' : 'bad') + '">' + m + ' ' + ui().sayBtn(m) + '</div>';
+        };
+      }
+      sliders(); draw(); challenge();
+    } };
+
+  MI.labOrder = ['trade', 'shift', 'controls', 'elastic', 'costs', 'firm', 'mono', 'game', 'hire', 'ext', 'pie'];
 })();
