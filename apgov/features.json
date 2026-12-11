@@ -270,6 +270,12 @@
    "name": "Solo games",
    "kind": "section",
    "added": "2026-12-11"
+  },
+  {
+   "id": "mock",
+   "name": "Full mock exam",
+   "kind": "section",
+   "added": "2026-12-11"
   }
  ]
 }

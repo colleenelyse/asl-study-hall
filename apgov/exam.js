@@ -269,9 +269,9 @@
     }
     return [{ pt: 1, label: 'To earn the point: ' + pts, needs: ['My answer says what this point needs (compare with the model).'].concat(verb && VERB[verb] ? [VERB[verb][0]] : []) }];
   }
-  function frq(u, i) {
+  function frq(u, i, mo) {      // mo (mock exam): { answers: [...], back: [href, label], onSave: function (got, total) }
     var U = ui(), f = (U.U(u).frq || [])[i]; if (!f) { location.hash = '#frq'; return; }
-    var key = u + ':' + i, d = drafts['f' + key] || (drafts['f' + key] = { a: [] }), r = RUBRIC[f.kind] || RUBRIC.concept, K = KIND[f.kind] || KIND.concept;
+    var key = u + ':' + i, d = mo ? { a: mo.answers || [] } : drafts['f' + key] || (drafts['f' + key] = { a: [] }), r = RUBRIC[f.kind] || RUBRIC.concept, K = KIND[f.kind] || KIND.concept;
     var top = '<div class="card"><div class="small">' + K.join(' ') + ' · Unit ' + u + '</div><h2>' + esc(f.title) + '</h2>' + (f.s ? U.dia(f.s, 'big') : '') + '<div class="qtxt" style="font-weight:500">' + f.setup + ' ' + say(f.setup) + '</div>' +
       '<details class="rubric"><summary><b>📋 How this question is scored on the AP exam: ' + r.total + ' points, ' + r.time + '</b></summary><table>' + r.rows.map(function (x) { return '<tr><td>' + x[0] + '</td><td>' + x[1] + ' pt' + (x[1] > 1 ? 's' : '') + '</td></tr>'; }).join('') + '</table>' +
       (f.kind === 'argument' ? '<p class="small">Evidence: 1 point for one accurate, relevant piece; 2 points if that piece supports your claim; 3 points for two pieces that support your claim, with one from a listed document.</p>' : '') + '</details>';
@@ -294,8 +294,8 @@
           cs.map(function (c, j) { return '<div class="small" style="margin-top:8px"><b>' + c.label + '</b>' + (c.pt ? ' <span class="ptbox">' + c.pt + ' pt</span>' : '') + '</div>' + c.needs.map(function (n, m) { return '<label class="chk"><input type="checkbox" data-c="' + k + '-' + j + '-' + m + '"><span>' + n + '</span></label>'; }).join(''); }).join('') +
           (v && VERB[v] && VERB[v][1] ? '<div class="lose">⚠️ ' + VERB[v][1] + '</div>' : '') + '</div>';
       }).join('');
-      U.page(['#frq', 'Free-response'], top + '<p class="tipline">Read the full-credit answer next to yours. Tick a box only if your answer really does it. A point counts only when every box under it is ticked.</p>' + body +
-        '<div class="card inner" id="tot"></div><div class="actions"><button class="btn primary" id="save">✅ Save my score</button><button class="btn" id="edit">✏️ Change my answer</button><a class="btn" href="#frq">More free-response</a></div></div>');
+      U.page(mo ? mo.back : ['#frq', 'Free-response'], top + '<p class="tipline">Read the full-credit answer next to yours. Tick a box only if your answer really does it. A point counts only when every box under it is ticked.</p>' + body +
+        '<div class="card inner" id="tot"></div><div class="actions"><button class="btn primary" id="save">✅ Save my score</button>' + (mo ? '<a class="btn" href="' + mo.back[0] + '">' + esc(mo.back[1]) + '</a>' : '<button class="btn" id="edit">✏️ Change my answer</button><a class="btn" href="#frq">More free-response</a>') + '</div></div>');
       function tally() {
         var got = 0, parts = [], ev = { acc: 0, sup: 0, doc: false };
         f.parts.forEach(function (p, k) {
@@ -316,15 +316,15 @@
       }
       document.querySelectorAll('.chk input').forEach(function (cb) { cb.onchange = function () { ticks[cb.dataset.c] = cb.checked; cb.parentNode.classList.toggle('on', cb.checked); show(); }; });
       show();
-      document.getElementById('edit').onclick = write;
+      var ed = document.getElementById('edit'); if (ed) ed.onclick = write;
       document.getElementById('save').onclick = function () {
-        var s = show(), st = U.st(); st.frq[key] = [s.got, r.total]; U.save();
+        var s = show(), st = U.st(); st.frq[key] = [s.got, r.total]; U.save(); if (mo && mo.onSave) mo.onSave(s.got, r.total);
         if (s.got === r.total) U.confetti();
         document.getElementById('tot').insertAdjacentHTML('beforeend', '<div class="msg ' + (s.got === r.total ? 'good">🌟 Full marks! Saved.' : 'info">Saved. Look at the boxes you couldn’t tick: that’s what to add next time.') + '</div>');
         this.disabled = true;
       };
     }
-    write();
+    if (mo) score(); else write();
   }
 
   /* ---------- 3. Argument Essay builder ---------- */
@@ -448,5 +448,5 @@
     render();
   }
 
-  GV.exam = { item: item, count: count, stim: stim, frq: frq, essay: function (p) { return p[1] ? essay(p) : essayList(); }, ensure: ensure };
+  GV.exam = { item: item, count: count, stimItems: function (n) { ensure(); return pickSets(function () { return true; }, n); }, rubric: RUBRIC, kinds: KIND, stim: stim, frq: frq, essay: function (p) { return p[1] ? essay(p) : essayList(); }, ensure: ensure };
 })();
