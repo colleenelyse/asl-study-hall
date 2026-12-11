@@ -1531,7 +1531,7 @@
   /* ---------- do this next: one clear suggestion on the home page (2026-12-09) ---------- */
   function nextStep() {
     var S = stats(), nb = Object.keys(bank()).length;
-    if (!S.rounds && openSkills().length) return ['#s/' + openSkills()[0].id + '/learn', 'nv-practice', 'Start with Skill 5', 'Read the Learn notes for Skill 5, then try the first Practice activity.'];
+    if (!S.rounds && openSkills().length) return ['#s/' + openSkills()[0].id + '/learn', 'nv-practice', 'Start with Skill ' + openSkills()[0].num, 'Read the Learn notes for Skill ' + openSkills()[0].num + ', then try the first Practice activity.'];      // names the first OPEN skill (Teacher Portal, 2026-12-11)
     if (!dailyDone()) return ['#daily', 'nv-daily-practice', 'Do today’s daily practice', '10 quick questions' + (streak() ? ' · keep your ' + streak() + '-day streak going' : ' · start a streak') + '.'];
     if (nb >= 5) return ['#review', 'nv-review', 'Review your mistakes', 'You have ' + nb + ' missed questions saved. Fix them before they become habits.'];
     var all = []; openSkills().forEach(function (s) { s.acts.forEach(function (a) { all.push({ s: s, a: a, v: best(s.id + ':' + a.id) }); }); });

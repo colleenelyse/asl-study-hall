@@ -516,6 +516,17 @@
    ]
   },
   {
+   "id": "u6.lab-pie",
+   "name": "Unit 6 Divide the Pie",
+   "short": "Divide the Pie",
+   "kind": "activity",
+   "parent": "u6",
+   "added": "2026-12-11",
+   "match": [
+    "lab/pie"
+   ]
+  },
+  {
    "id": "final",
    "name": "Practice final",
    "kind": "section",
