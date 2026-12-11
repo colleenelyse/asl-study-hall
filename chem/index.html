@@ -646,15 +646,17 @@ h2 .k-ic,.ughead .k-ic{color:var(--accent)}
     var place = C.placeGet(), weak = C.weakSkills ? C.weakSkills() : [], nMiss = C.missList().length;
     var h = '<div class="card hero slim"><img class="heroimg" src="img/chem.png?v=3" alt=""><div class="txt"><h2>Make chemistry make sense</h2>' +
       '<p class="lead">Every activity starts with <b>' + C.ico('example') + ' Watch an example</b>, then <b>' + C.ico('practice') + ' Practice</b> in rounds of 5, checked step by step.</p>' + trackCard() + '</div></div>';
-    if (place) {
+    var PAF = window.ASLF, pShut = place && ((place.u && !C.unitOpen(place.u)) || (PAF && PAF.hit && !(PAF.teacher && !PAF.preview) && place.h && PAF.hit(place.h)));      // Teacher Portal: never offer to continue in a part a teacher closed (2026-12-11)
+    if (place && !pShut) {
       var pu = place.u && UNITS.filter(function (u) { return u.n === place.u; })[0];
       var where = place.lab ? 'Hands-on lab' : place.done ? 'Round finished · ready for a new one' : place.n ? 'Practice · problem ' + Math.min(place.n + 1, 5) + ' of 5' : 'Practice · problem 1 of 5';
       h += '<div class="card nextcard" style="--uc:' + (pu ? ucol(pu) : '#a685f2') + '"><div class="nlab">Continue Learning</div><div class="nrow"><span class="nic" aria-hidden="true">' + C.ico(place.lab ? 'lab' : C.actType(place.id)) + '</span><div class="ntxt">' +
         (pu ? '<div class="nunit">Unit ' + pu.n + ': ' + pu.name + '</div>' : '') + '<b>' + C.esc(place.t || 'Your last activity') + '</b><div class="nwhere">' + where + '</div></div>' +
         '<button class="btn primary big" data-resume>Continue →</button></div></div>';
     } else {
-      h += '<div class="card nextcard" style="--uc:#f2668b"><div class="nlab">Start Studying</div><div class="nrow"><span class="nic" aria-hidden="true">' + C.ico('path') + '</span><div class="ntxt"><div class="nunit">Unit 1: Gases</div><b>Pick any unit below, or start at the beginning.</b><div class="nwhere">Your place is saved on this device, so you can come back to it.</div></div>' +
-        '<a class="btn primary big" href="#/unit/1">Start →</a></div></div>';
+      var u0 = UNITS.filter(function (u) { return C.unitOpen(u.n); })[0] || UNITS[0];      // the first unit a teacher has open
+      h += '<div class="card nextcard" style="--uc:#f2668b"><div class="nlab">Start Studying</div><div class="nrow"><span class="nic" aria-hidden="true">' + C.ico('path') + '</span><div class="ntxt"><div class="nunit">Unit ' + u0.n + ': ' + u0.name + '</div><b>Pick any unit below, or start at the beginning.</b><div class="nwhere">Your place is saved on this device, so you can come back to it.</div></div>' +
+        '<a class="btn primary big" href="#/unit/' + u0.n + '">Start →</a></div></div>';
     }
     if (weak.length || nMiss) {
       h += '<div class="card recard"><div class="nlab">Recommended Review</div>' +
