@@ -707,7 +707,7 @@
     function go() { if (window.GOVGAMES) window.GOVGAMES[which](app); else page(['#', 'Home'], '<div class="card">The class games could not load. Check the internet and try again.</div>'); }
     if (window.GOVGAMES) return go();
     app.innerHTML = '<div class="card">Loading the class games…</div>';
-    var files = ['cg-data.js?v=2', 'cg-data2.js?v=1', 'class.js?v=3'], k = 0;
+    var files = ['cg-data.js?v=2', 'cg-data2.js?v=1', 'class.js?v=4'], k = 0;
     (function next() { if (k >= files.length) return go(); var sc = document.createElement('script'); sc.src = files[k++]; sc.onload = next; sc.onerror = go; document.body.appendChild(sc); })();
   }
   function route() {
