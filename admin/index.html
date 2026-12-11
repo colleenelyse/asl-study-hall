@@ -45,6 +45,7 @@ main{padding:24px 32px 120px;max-width:1000px;width:100%}
 .notice{background:var(--warn-bg);border:1.5px solid var(--warn-line);border-radius:12px;padding:12px 16px;margin:0 0 16px}
 /* list rows */
 .list{border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+.row1{display:flex;align-items:center;gap:12px;padding:10px 12px;border-top:1px solid var(--line);min-height:56px}.row1:first-child{border-top:0}.row1 .tt{min-width:0}.row1 .meta{font-size:14px;color:var(--muted);margin-top:2px}
 .item{border-top:1px solid var(--line)}.item:first-child{border-top:0}
 .item .sum{display:flex;align-items:center;gap:12px;padding:8px 12px;min-height:56px}
 .item .ic{width:36px;text-align:center;font-size:22px;flex:none}
@@ -112,7 +113,7 @@ table.g tr:hover td,table.g tr:hover th.rowh{background:#F4F7FF}
     <div class="grp">Store</div>
     <button type="button" data-go="shop">Shop and products</button>
     <div class="grp">Study sites</div>
-    <button type="button" data-go="teachers">Teachers <span class="soon">Next</span></button>
+    <button type="button" data-go="teachers">Teachers</button>
     <button type="button" data-go="requests">Requests <span class="n" id="n-requests"></span></button>
     <div class="grp">Account</div>
     <button type="button" data-go="me">Your password</button>
@@ -162,15 +163,13 @@ table.g tr:hover td,table.g tr:hover th.rowh{background:#F4F7FF}
     </section>
 
     <section data-sec="teachers" hidden>
-      <h2>Teachers <span class="pill wait">Coming next</span></h2>
-      <p class="lead">This is where the teacher controls for the study sites will live (the plan you approved on Dec 11):</p>
-      <ul class="lead">
-        <li>Teachers sign in with their school Google account.</li>
-        <li>For each study site: turn units and activities On, Off, or On from a date. You can change any of them too.</li>
-        <li>New features wait for you or a teacher to turn them on.</li>
-        <li>A history of every change, with names and Undo.</li>
-      </ul>
-      <p class="hint">Nothing here yet. First step: check that the district lets teachers use Google sign-in on asl.cool.</p>
+      <h2>Teachers</h2>
+      <p class="lead">Teachers sign in at <a href="/teach/" target="_blank" rel="noopener">asl.cool/teach</a> with their school Google account and choose what students see on each study site. To change a site yourself, sign in there too (you're a teacher as well) and click the site.</p>
+      <h3 style="margin:24px 0 8px">Study sites</h3>
+      <div class="list" id="tsites"><p class="empty">Loading…</p></div>
+      <h3 style="margin:24px 0 8px">Teachers who have signed in</h3>
+      <p class="hint">Only their name, school email, and the first and last day they signed in are kept.</p>
+      <div class="list" id="tpeople"><p class="empty">Loading…</p></div>
     </section>
 
     <section data-sec="requests" hidden>
@@ -245,6 +244,7 @@ table.g tr:hover td,table.g tr:hover th.rowh{background:#F4F7FF}
     $$('nav.side [data-go]').forEach(b => { if (b.dataset.go === name) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     if (name === 'grid') drawGrid();
     if (name === 'requests' && curPw) loadRequests();
+    if (name === 'teachers' && curPw) loadTeachers();
     if (location.hash.slice(1) !== name) history.replaceState(null, '', '#' + name);
     if (focus !== false) { window.scrollTo(0, 0); $('#main').focus({ preventScroll: true }); }
   }
@@ -432,6 +432,18 @@ table.g tr:hover td,table.g tr:hover th.rowh{background:#F4F7FF}
   async function rqCall(body) {
     const r = await fetch('/admin/requests', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ proof: tob64(await pbkdf2(curPw, b64(state.vsalt), ITER)) }, body)) }), d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(d.error || 'That didn’t work. Try again.'); return d;
+  }
+  async function loadTeachers() {      // 2026-12-11: who has signed in at asl.cool/teach, and what each study site hides
+    $('#tsites').innerHTML = $('#tpeople').innerHTML = '<p class="empty">Loading…</p>';
+    let d; try { d = await rqCall({ action: 'teachers' }); } catch (e) { $('#tsites').innerHTML = '<p class="empty">' + esc(e.message) + '</p>'; $('#tpeople').innerHTML = ''; return; }
+    const day = t => t ? new Date(String(t).length === 10 ? t + 'T12:00:00' : t).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+    $('#tsites').innerHTML = d.sites.map(x => x.missing ? `<div class="row1"><span class="tt"><b>${esc(x.site)}</b> <span class="hint">(no feature list yet)</span></span></div>` :
+      `<div class="row1" style="flex-wrap:wrap;gap:8px"><span class="tt" style="white-space:normal;flex:1 1 260px"><b>${esc(x.name)}</b>
+        <span class="pill ${x.hidden ? 'off' : 'on'}">${x.hidden ? x.hidden + ' hidden from students' : 'Students see everything'}</span>${x.dated ? ` <span class="pill wait">${x.dated} opening later</span>` : ''}${x.waiting ? ` <span class="pill wait">${x.waiting} new, waiting</span>` : ''}
+        <span class="meta" style="display:block">${x.last ? 'Last change: ' + esc(x.last.n) + ' ' + esc(x.last.txt) + ' · ' + day(x.last.t) : 'No changes yet'}${x.auto ? ' · new things show automatically' : ''}</span></span>
+        <a class="btn2 sm" href="/teach/#site=${esc(x.site)}" target="_blank" rel="noopener">Manage ↗</a><a class="btn3 sm" href="/${esc(x.site)}/" target="_blank" rel="noopener">Open ↗</a></div>`).join('');
+    $('#tpeople').innerHTML = d.people.length ? d.people.map(p => `<div class="row1"><span class="tt" style="white-space:normal"><b>${esc(p.n || p.email)}</b> <a href="mailto:${esc(p.email)}">${esc(p.email)}</a>
+        <span class="meta" style="display:block">First signed in ${day(p.first)} · last ${day(p.last)}</span></span></div>`).join('') : '<p class="empty">No teachers have signed in yet.</p>';
   }
   async function loadRequests() {
     $('#rqlist').innerHTML = '<p class="empty">Loading…</p>';
