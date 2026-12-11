@@ -79,7 +79,16 @@ label.check{display:flex;gap:10px;align-items:flex-start;font-weight:700;margin:
       <div class="savebar" id="ssave"><span id="scount">No changes yet</span><span style="flex:1"></span><button type="button" class="btn3" id="sdiscard" hidden>Discard</button><button type="button" class="btn1" id="ssavebtn" disabled>Save changes</button></div>
       <h3 style="margin:24px 0 8px">History</h3>
       <div id="shist"></div>
-      <div class="row" style="margin-top:16px"><button type="button" class="btn3 danger" id="sreset" style="padding-left:0">Put everything back to how Colleen set it</button></div>
+      <div class="semester">
+        <h3 style="margin:24px 0 4px">Start a new semester</h3>
+        <p class="hint" style="margin-top:0">Pick one. Either choice shows up in History as one change, so one Undo puts everything back.</p>
+        <div class="row" style="flex-wrap:wrap;gap:12px;margin-top:8px">
+          <button type="button" class="btn2" id="sclosed">🔒 Close every unit</button><span class="hint" style="flex:1 1 260px">Students see no units until you turn each one on or give it an opening date. Course-wide parts (like the practice final) keep their settings.</span>
+        </div>
+        <div class="row" style="flex-wrap:wrap;gap:12px;margin-top:8px">
+          <button type="button" class="btn2" id="sreset">🔓 Open everything</button><span class="hint" style="flex:1 1 260px">Back to how Colleen set it up: students see every unit and section.</span>
+        </div>
+      </div>
       <p class="msg" id="smsg" aria-live="polite"></p>
       <div class="row" style="margin-top:8px"><button type="button" class="btn2" id="sback2">← Back to all sites</button></div>
     </section>
@@ -239,7 +248,9 @@ label.check{display:flex;gap:10px;align-items:flex-start;font-weight:700;margin:
   window.addEventListener('beforeunload', e => { if (dirtyN()) { e.preventDefault(); e.returnValue = ''; } });
   $('#shist').addEventListener('click', e => { const b = e.target.closest('[data-undo]'); if (b && dirtyN()) { $('#smsg').className = 'msg bad'; $('#smsg').textContent = 'Save or discard your changes first.'; return; } if (b) siteSave({ undo: b.dataset.undo }, 'Undone.'); });
   $('#sauto').onchange = () => { const v = $('#sauto').checked; DAUTO = v === SITE.auto ? null : v; showDirty(); };
-  $('#sreset').onclick = () => { if (dirtyN()) { $('#smsg').className = 'msg bad'; $('#smsg').textContent = 'Save or discard your changes first.'; return; } if (confirm('Put everything on ' + SITE.name + ' back to how Colleen set it? Your co-teachers’ changes are undone too. (You can undo this below.)')) siteSave({ reset: true }, 'Everything is back to how Colleen set it.'); };
+  function semester(body, ask, ok) { if (dirtyN()) { $('#smsg').className = 'msg bad'; $('#smsg').textContent = 'Save or discard your changes first.'; return; } if (confirm(ask)) siteSave(body, ok); }
+  $('#sclosed').onclick = () => semester({ semester: 'closed' }, 'Close every unit on ' + SITE.name + '? Students won’t see any unit until a teacher turns it on. This changes it for your co-teachers’ students too. (You can undo this under History.)', 'New semester: every unit is closed. Turn units on (or give them dates) as you teach them.');
+  $('#sreset').onclick = () => semester({ reset: true }, 'Open everything on ' + SITE.name + '? Every unit and section goes back to how Colleen set it, and your co-teachers’ changes are undone too. (You can undo this under History.)', 'Everything is open again.');
   $('#signout').onclick = async () => { await fetch('/teach/api/signout', { method: 'POST' }).catch(() => {}); if (window.google && google.accounts) google.accounts.id.disableAutoSelect(); show(null); };
   fetch('/teach/api/me', { cache: 'no-store' }).then(r => r.json()).then(d => { OPTS = { types: d.types || [], sites: d.sites || [] }; show(d.teacher); }).catch(() => show(null));
   const s = document.createElement('script'); s.src = 'https:' + '//accounts.google.com/gsi/client'; s.async = true;
