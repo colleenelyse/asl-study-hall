@@ -302,25 +302,27 @@
     POD_NOW = Podcast.mount(el, { id: e.lesson ? 'lesson-' + e.lesson : 'week-' + tid, title: (e.lesson ? 'Bonus episode: ' : 'This week’s episode: ') + (e.title || t.name || ''), sub: e.summary, audio: e.audio, minutes: e.minutes,
       draft: e.status !== 'approved', hosts: window.ADULT_POD.hosts, lines: e.lines }, { key: 'aslcool-adulting-pod', vars: { '--card2': 'var(--bg2)', '--purple': 'var(--acc)', '--pod-playink': 'var(--accink)', '--pod-err': 'var(--bad)' } });
   }
-  function viewLesson(id, cardId, from) {
+  // 2026-12-11 unit hub (kit/hub.js), Colleen: "i want people to first choose if they want to learn and it takes them to lessons or practice or quiz or games or simulators
+  // ... simulators that a teacher might choose to use during class ... at the top". Here the lesson is the unit: #/l/<id> = the chooser,
+  // #/l/<id>/sim|learn|practice|quiz = one part (#/l/<id>/c/<card> still opens Learn with that card turned over).
+  //   For class (sim): Present mode (cards on the board) + the hands-on models (deductible calculator, pay stub).
+  //   Learn: intro, fun fact, podcast, Word of the Week, the Find out cards, Do/Don't + steps + good-to-know blocks, Related, Learn more.
+  //   Practice: the "What would you do?" choices and checklists.   Quiz: Check yourself.   The 0-10 "How much new information" question ends every part.
+  var SIM_ACTS = { deductible: 1, paystub: 1 };
+  function viewLesson(id, cardId, from, sec) {
     var l = L[id]; if (!l) { page('<div class="panel"><h1>We couldn\'t find that lesson</h1><p>It may have moved. Try searching for it.</p></div>', ''); return; }
     var ty = TYPES[l.type] || TYPES['good-to-know'], tid = LESSON_THEME[id], v = l.vocab, h = '';
     var sched = (DB.schedule || []).filter(function (s) { return s.lesson === id && s.date <= TODAY; }).map(function (s) { return s.date; }).sort().pop();
     from = from || sched;
-    h += '<div style="--tc:' + tc(id) + '">';
-    h += '<a class="back" href="#/calendar' + (from ? '/' + from.slice(0, 7) : '') + '">← ' + (from ? 'Back to the calendar' : 'Calendar') + '</a>';
-    h += '<div class="lhead"><div class="chips">' + themeChip(tid) + '<span class="chip">' + ty[0] + ' ' + ty[1] + '</span>' + (l.jurisdiction && JUR[l.jurisdiction] ? '<span class="chip jur">' + JUR[l.jurisdiction] + '</span>' : '') + statusChip(l) + (from ? '<span class="chip">' + esc(longDate(from)) + '</span>' : '') + '</div>' +
-      '<div class="saywrap" data-say><h1>' + esc(l.title) + '</h1>' + spk() + '</div>' +
-      '<div class="saywrap" data-say><div class="intro">' + md(l.intro) + '</div>' + spk() + '</div>' +
+    if (cardId) sec = 'learn';
+    var acts = l.activities || [], simActs = acts.filter(function (a) { return SIM_ACTS[a.type]; }), tryActs = acts.filter(function (a) { return !SIM_ACTS[a.type]; });
+    var actHtml = function (a) { return '<section class="act" id="act-' + esc(a.id) + '" style="--tc:' + tc(id) + '"><h2>' + esc(a.title || 'Try it') + '</h2><div data-act="' + esc(a.id) + '"></div></section>'; };
+    var nCards = (l.cards || []).length, nSeen = (l.cards || []).filter(function (c) { return ME.explored[id + '/' + c.id]; }).length;
+    var learn = '<div class="saywrap" data-say><div class="intro">' + md(l.intro) + '</div>' + spk() + '</div>' +
       (l.funFact ? '<aside class="funfact saywrap" data-say><div><b class="fl">🤓 Fun fact</b>' + inline(l.funFact) + '</div>' + spk(1) + '</aside>' : '') +      // 2026-12-08 Colleen: a fun fact wherever there is a good one
-      podSlot(tid, id) +
-      '<div class="row noprint" style="margin-top:10px">' +
-        '<button class="btn sm" type="button" data-savelesson>' + (ME.saved.lessons.indexOf(id) >= 0 ? '★ Saved' : '☆ Save') + '</button>' +
-        '<button class="btn sm" type="button" data-share="#/l/' + esc(id) + '">🔗 Share</button>' +
-        '<a class="btn sm" href="#/present/' + esc(id) + '">🖥️ Present</a>' +
-        '<button class="btn sm" type="button" data-readpage>▶️ Read the whole page</button></div></div>';
+      podSlot(tid, id);
     if (v) {
-      h += '<section class="panel vocab"><div><div class="saywrap" data-say><div><div class="mute" style="font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:.8rem">📖 Word of the Week</div><div class="vword">' + esc(v.word) + '</div><div class="pron" style="margin-top:6px">' + esc(v.say || '') + (v.pos ? ' · <i>' + esc(v.pos) + '</i>' : '') + '</div></div>' +
+      learn += '<section class="panel vocab"><div><div class="saywrap" data-say><div><div class="mute" style="font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:.8rem">📖 Word of the Week</div><div class="vword">' + esc(v.word) + '</div><div class="pron" style="margin-top:6px">' + esc(v.say || '') + (v.pos ? ' · <i>' + esc(v.pos) + '</i>' : '') + '</div></div>' +
         '<button class="btn" type="button" data-pron="' + esc(v.word) + '">🗣️ Say it</button></div>' +
         '<div class="box saywrap" data-say style="margin-top:14px"><div><h3>What it means</h3><p style="margin:0;font-size:1.15rem;font-weight:600">' + inline(v.def) + '</p></div>' + spk(1) + '</div>' +
         '<div class="box saywrap" data-say><div><h3>Why you need this word</h3>' + md(v.why) + '</div>' + spk(1) + '</div></div><div>' +
@@ -330,21 +332,42 @@
         ((v.relatedWords || []).length ? '<p class="mute" style="margin:4px 0 0">Related words: ' + v.relatedWords.map(esc).join(', ') + '</p>' : '') +
         '</div></section>';
     }
-    h += '<div class="cardbar"><h2>' + (l.cards.length > 1 ? 'Tap a card to find out' : 'Find out') + '</h2>' + progHtml(l) +
-      '<button class="btn sm" type="button" data-revealall>Reveal all answers</button><button class="btn sm" type="button" data-flipall>Flip all back</button></div>';
-    h += '<div class="cards">' + (l.cards || []).map(function (c) { return cardHtml(l, c); }).join('') + '</div>';
-    (l.blocks || []).forEach(function (b) { h += blockHtml(b); });
-    (l.activities || []).forEach(function (a) { h += '<section class="act" style="--tc:' + tc(id) + '"><h2>' + esc(a.title || 'Try it') + '</h2><div data-act="' + esc(a.id) + '"></div></section>'; });
-    if ((l.check || []).length) h += '<section class="sect panel"><div class="saywrap"><h2>Check yourself</h2></div><p class="mute" style="margin-top:0">Just for you. Nothing is graded or saved.</p><div data-check></div></section>';
-    h += '<section class="sect panel rate" id="ratep">' + rateHtml(id, 'r') + '</section>';
+    if (nCards) learn += '<div class="cardbar"><h2>' + (nCards > 1 ? 'Tap a card to find out' : 'Find out') + '</h2>' + progHtml(l) +
+      '<button class="btn sm" type="button" data-revealall>Reveal all answers</button><button class="btn sm" type="button" data-flipall>Flip all back</button></div>' +
+      '<div class="cards">' + l.cards.map(function (c) { return cardHtml(l, c); }).join('') + '</div>';
+    (l.blocks || []).forEach(function (b) { learn += blockHtml(b); });
     var rel = (l.related || []).filter(function (r) { return L[r]; });
-    if (rel.length) h += '<section class="sect"><h2>Related</h2><div class="rel">' + rel.map(function (r) { var x = L[r]; return '<a class="relc" style="--tc:' + tc(r) + '" href="#/l/' + esc(r) + '"><b>' + esc(x.icon || '') + ' ' + esc(x.title) + '</b><span class="mute">' + inline(x.hook) + '</span></a>'; }).join('') + '</div></section>';
-    if ((l.resources || []).length) h += '<section class="sect panel"><h2>Learn more</h2>' + l.resources.map(function (r) {
+    if (rel.length) learn += '<section class="sect"><h2>Related</h2><div class="rel">' + rel.map(function (r) { var x = L[r]; return '<a class="relc" style="--tc:' + tc(r) + '" href="#/l/' + esc(r) + '"><b>' + esc(x.icon || '') + ' ' + esc(x.title) + '</b><span class="mute">' + inline(x.hook) + '</span></a>'; }).join('') + '</div></section>';
+    if ((l.resources || []).length) learn += '<section class="sect panel"><h2>Learn more</h2>' + l.resources.map(function (r) {
       return '<div class="res" data-say><div style="flex:1"><a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.title) + ' ↗</a><div class="mute" style="font-size:.9rem">' + esc(r.org || '') + (r.jur && JUR[r.jur] ? ' · ' + JUR[r.jur] : '') + '</div><div>' + inline(r.desc || '') + '</div></div>' + spk(1) + '</div>';
     }).join('') + (l.reviewed ? '<p class="mute" style="font-size:.85rem;margin-bottom:0">Last checked for accuracy: ' + esc(longDate(l.reviewed)) + '</p>' : '') + '</section>';
+    var nCheck = (l.check || []).length, base = '#/l/' + id;
+    var presentTile = nCards ? [{ href: '#/present/' + id, icon: '🖥️', name: 'Present the cards', sub: 'One card at a time, big on the board. ← → to move, space to flip.' }] : [];
+    var hub = { base: base, backLabel: 'Return to Lesson', sections: [
+      { key: 'sim', title: 'For class', blurb: 'Put it on the board to teach with, or explore on your own.',
+        items: presentTile.concat(simActs.map(function (a) { return { href: base + '/sim', icon: a.type === 'paystub' ? '🧾' : '🧮', name: esc(a.title || 'Try it'), sub: a.type === 'paystub' ? 'Tap each line of a real-looking pay stub' : 'Move the slider and compare the plans' }; })),
+        html: simActs.map(actHtml).join('') },
+      { key: 'learn', blurb: 'Read the lesson and turn over the Find out cards.', note: nCards ? nSeen + ' of ' + nCards + ' cards explored' : '', done: nCards > 0 && nSeen >= nCards, html: learn },
+      { key: 'practice', blurb: 'Try it: real-life choices and checklists.', note: tryActs.length ? tryActs.length + (tryActs.length === 1 ? ' activity' : ' activities') : '', html: tryActs.map(actHtml).join('') },
+      { key: 'quiz', title: 'Check yourself', blurb: 'Just for you. Nothing is graded or saved.', note: nCheck ? nCheck + (nCheck === 1 ? ' question' : ' questions') : '', html: nCheck ? '<section class="sect panel" style="margin-top:0"><div data-check></div></section>' : '' }
+    ] };
+    if (sec && !KHUB.has(hub, sec)) sec = '';
+    if (!sec) hub.sections[0].html = '';      // the chooser shows the For class tiles; the models themselves open on the For class page
+    else hub.sections[0].items = presentTile;
+    h += '<div style="--tc:' + tc(id) + '">';
+    h += sec ? '<a class="back" href="' + base + '">← ' + esc(l.title) + '</a>' : '<a class="back" href="#/calendar' + (from ? '/' + from.slice(0, 7) : '') + '">← ' + (from ? 'Back to the calendar' : 'Calendar') + '</a>';
+    h += '<div class="lhead' + (sec ? ' kh-compact' : '') + '"><div class="chips">' + themeChip(tid) + '<span class="chip">' + ty[0] + ' ' + ty[1] + '</span>' + (l.jurisdiction && JUR[l.jurisdiction] ? '<span class="chip jur">' + JUR[l.jurisdiction] + '</span>' : '') + statusChip(l) + (from ? '<span class="chip">' + esc(longDate(from)) + '</span>' : '') + '</div>' +
+      '<div class="saywrap" data-say><h1>' + esc(l.title) + '</h1>' + spk() + '</div>' +
+      (sec ? '' : '<div class="saywrap" data-say><p class="hook" style="margin:0">' + inline(l.hook) + '</p>' + spk() + '</div>') +
+      '<div class="row noprint" style="margin-top:10px">' +
+        '<button class="btn sm" type="button" data-savelesson>' + (ME.saved.lessons.indexOf(id) >= 0 ? '★ Saved' : '☆ Save') + '</button>' +
+        '<button class="btn sm" type="button" data-share="#/l/' + esc(id) + '">🔗 Share</button>' +
+        (sec ? '<button class="btn sm" type="button" data-readpage>▶️ Read the whole page</button>' : '') + '</div></div>';
+    h += sec ? KHUB.section(hub, sec) : KHUB.chooser(hub);
+    if (sec) h += '<section class="sect panel rate" id="ratep">' + rateHtml(id, 'r') + '</section>';
     h += '</div>';
     page(h, '', l.title);
-    (l.activities || []).forEach(function (a) { var el = $('[data-act="' + a.id + '"]'); if (el && window.Acts) Acts.mount(el, a, H); });
+    acts.forEach(function (a) { var el = $('[data-act="' + a.id + '"]'); if (el && window.Acts) Acts.mount(el, a, H); });      // only the activities on this page are found
     var ch = $('[data-check]'); if (ch && window.Acts) Acts.check(ch, l.check, H);
     $('#main').dataset.lesson = id; SHOWN = id; podMount(tid, id);
     if (cardId) { var ce = $('#card-' + cardId); if (ce) { flip(ce, true); ce.classList.add('hl'); setTimeout(function () { ce.scrollIntoView({ block: 'center' }); }, 30); } }
@@ -560,7 +583,7 @@
     var h = location.hash || '#/', m, qs = {}, qi = h.indexOf('?');
     if (qi >= 0) { h.slice(qi + 1).split('&').forEach(function (p) { var kv = p.split('='); qs[decodeURIComponent(kv[0])] = decodeURIComponent((kv[1] || '').replace(/\+/g, ' ')); }); h = h.slice(0, qi); }
     $('#main').dataset.lesson = '';
-    if ((m = /^#\/l\/([a-z0-9-]+)(?:\/c\/([a-z0-9-]+))?\/?$/.exec(h))) viewLesson(m[1], m[2], qs.from);
+    if ((m = /^#\/l\/([a-z0-9-]+)(?:\/c\/([a-z0-9-]+)|\/([a-z]+))?\/?$/.exec(h))) viewLesson(m[1], m[2], qs.from, m[3] || '');      // 2026-12-11 unit hub (kit/hub.js): #/l/<id>/learn etc.
     else if ((m = /^#\/present\/([a-z0-9-]+)\/?(\d*)$/.exec(h))) { viewPresent(m[1], m[2]); if (L[m[1]]) SHOWN = m[1]; }
     else if ((m = /^#\/calendar(?:\/(\d{4}-\d{2}))?$/.exec(h))) viewCalendar(m[1]);
     else if ((m = /^#\/day\/(\d{4}-\d{2}-\d{2})$/.exec(h))) { var s = BYDATE[m[1]]; if (s && m[1] <= TODAY) viewLesson(s.lesson, null, m[1]); else viewCalendar(m[1].slice(0, 7)); }

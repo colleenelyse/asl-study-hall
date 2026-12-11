@@ -92,6 +92,7 @@ h2{margin:0;font-size:20px}
 .unithead{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .unithead .uicon{width:110px;margin:0}
 .unithead .uicon .un{font-size:52px}
+.unithead.kh-compact{padding:12px 16px;gap:12px}.unithead.kh-compact .uicon{width:56px}.unithead.kh-compact .uicon .un{font-size:26px}.unithead.kh-compact .lead{display:none}.unithead.kh-compact h2{font-size:22px;margin:0}
 .ugroup{margin-top:16px}.ughead{font-size:20px;margin:0 2px 2px}.ugsub{color:var(--mute);margin:0 2px 8px;font-size:15px}.urec{border-left:6px solid var(--uc);padding:16px 16px}
 .ast{align-self:flex-start;font-size:13px;font-weight:800;border-radius:999px;padding:4px 8px;background:#2a2f55;color:var(--mute)}.ast.prog{background:rgba(74,176,245,.18);color:#a9dbff}.ast.need{background:rgba(245,158,11,.18);color:#fde68a}.ast.mast{background:rgba(34,197,94,.18);color:#86efac}
 .acards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
@@ -420,6 +421,7 @@ h2 .k-ic,.ughead .k-ic{color:var(--accent)}
 <header><a href="#/"><img class="hdrlogo" src="img/chem.png?v=3" alt=""><span><h1>Chemistry Practice</h1><span class="sub">Step-by-step help for Chem Prep</span></span></a><button class="ptbtn glbtn" id="glBtn" aria-label="Glossary"><b><svg class="k-ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 5v13.5c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5V20"/></svg></b><span>Glossary</span></button><button class="ptbtn" id="ptBtn" aria-label="Periodic Table"><b><svg class="k-ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h3v3h3v3h6V7h3V4h3v11H3z"/><path d="M7 19h10"/></svg></b><span>Periodic Table</span></button></header>
 <main id="stage"></main>
 <script src="../kit/icons.js?v=153"></script>
+<script src="../kit/hub.js?v=2"></script>
 <script src="core.js?v=153"></script>
 <script src="say.js?v=153"></script>
 <script src="a11y.js?v=153"></script>
@@ -713,46 +715,63 @@ h2 .k-ic,.ughead .k-ic{color:var(--accent)}
     h += '<div class="sem">🃏 Flashcard games <span style="text-transform:none;letter-spacing:0;font-weight:600">(' + cards.length + ')</span></div><div class="ltiles">' + cards.map(tile).join('') + '</div>';
     stage.innerHTML = h;
   }
-  function unitPage(n) {
+  /* 2026-12-11 unit hub (kit/hub.js): #/unit/3 shows the unit header, Recommended next, then the chooser
+     (hands-on labs for class first, then Learn · Practice · Quiz · Games); #/unit/3/learn etc. shows one section.
+     Labs + the periodic table → for class; step-by-step skills (watch an example, then practice) → Learn;
+     flashcards, the word quiz, the unit map and missed questions → Practice; Unit Review + Test Day → Quiz; Chemistry Detective → Games. */
+  function unitPage(n, sec) {
     var u = UNITS.filter(function (x) { return x.n === n; })[0];
     if (!u) return home();
-    var h = '<div class="card unithead" style="--uc:' + ucol(u) + '">' + uicon(u) + '<div><a class="back" href="#/">↩ All Units</a><h2>Unit ' + u.n + ': ' + u.name + '</h2><p class="lead">' + u.t + '</p><div class="uhbtns">' + '<a class="btn glu" href="#/words/' + u.n + '">' + C.ico('cards') + ' Unit ' + u.n + ' word quiz</a>' + (u.n === 4 || u.n === 7 || u.n === 9 ? '<a class="btn glu" href="#/ions">' + C.ico('cards') + ' Polyatomic ion flashcards</a>' : '') + '<button class="btn glu" data-gl="' + u.n + '">' + C.ico('book') + ' Unit ' + u.n + ' words and equations</button></div></div></div>' + C.unitMap(u.n) + '<div>';
-    /* 2026-12-10 audit 6: one Recommended next card, then the activities grouped by purpose, each with its status */
-    var GR = { learn: [], apply: [], play: [], test: [] };
+    var col = ucol(u), sims = [], skills = [], prac = [], quiz = [], games = [], nSk = 0, nMast = 0;
     u.acts.forEach(function (a) {
       if (a[2] && C.track() === 'prep') return;
       var x = actOf(a[0]); if (!x) return;
-      var p = prog(a[0]), st = C.actStatus ? C.actStatus(a[0], u.n) : null, g = x.lab ? 'apply' : /flashcards/.test(a[1]) ? 'play' : 'learn';
-      GR[g].push('<div class="acard" style="--uc:' + ucol(u) + '"><div class="ah"><span class="ai">' + C.ico(C.actType(a[0])) + '</span><h3>' + x.title + '</h3><span class="lt">' + a[1] + '</span></div>' +
+      var p = prog(a[0]), st = C.actStatus ? C.actStatus(a[0], u.n) : null, acc = a[2] ? ' <span class="acc">⚡ Accel</span>' : '';
+      if (a[0] === 'ptable') { sims.push({ href: '#/table', attrs: ' data-pt="1"', icon: C.ico('table'), name: x.title, sub: 'Interactive periodic table · ' + a[1] }); return; }
+      if (x.lab) { sims.push({ href: '#/' + a[0], icon: C.ico(C.actType(a[0])), name: x.title + acc, sub: a[1] + (st ? ' · ' + st[1] : '') }); return; }
+      if (/flashcards/.test(a[1])) { prac.push({ href: '#/' + a[0], icon: C.ico(C.actType(a[0])), name: x.title + acc, sub: p || (st ? st[1] : a[1]) }); return; }
+      nSk++; if (st && st[0] === 'mast') nMast++;
+      skills.push('<div class="acard" style="--uc:' + col + '"><div class="ah"><span class="ai">' + C.ico(C.actType(a[0])) + '</span><h3>' + x.title + '</h3><span class="lt">' + a[1] + '</span></div>' +
         (st ? '<div class="ast ' + st[0] + '">' + st[1] + '</div>' : '') +
         (x.blurb ? '<div>' + x.blurb + '</div>' : '') + '<ul>' + (DO[a[0]] || []).map(function (d) { return '<li>' + d + '</li>'; }).join('') + '</ul>' +
         (p ? '<div class="ap">' + p + '</div>' : '') +
-        (a[0] === 'ptable' ? '<button class="btn primary" data-pt="1">Open the table</button>' : x.lab ? '<a class="btn primary" href="#/' + a[0] + '">Open the lab →</a>' : '<a class="btn primary" href="#/' + a[0] + '">' + (p ? 'Continue' : 'Start') + ' →</a>') + '</div>');
+        '<a class="btn primary" href="#/' + a[0] + '">' + (p ? 'Continue' : 'Start') + ' →</a></div>');
     });
-    if (C.DETECT_UNITS && C.DETECT_UNITS.indexOf(n) >= 0) GR.play.push('<div class="acard" style="--uc:' + ucol(u) + '"><div class="ah"><span class="ai">' + C.ico('game') + '</span><h3>Chemistry Detective</h3><span class="lt">find the mistake</span></div><div>Someone’s Unit ' + n + ' homework has one mistake. Find the line, name the trap, and fix the answer.</div><a class="btn primary" href="#/detect/' + n + '">Open the case file →</a></div>');
+    prac.unshift({ href: '#/words/' + u.n, icon: C.ico('cards'), name: 'Unit ' + u.n + ' word quiz', sub: 'The words and equations for this unit' });
+    if (u.n === 4 || u.n === 7 || u.n === 9) prac.push({ href: '#/ions', icon: C.ico('cards'), name: 'Polyatomic ion flashcards', sub: 'Formula on the front, name on the back' });
     var nMissU = C.missList().filter(function (x) { return x.u === n; }).length;
-    if (u.acts.some(function (a) { return !a[2] && A[a[0]] && A[a[0]].make; })) GR.test.push('<div class="acard" style="--uc:' + ucol(u) + '"><div class="ah"><span class="ai">' + C.ico('review') + '</span><h3>Unit ' + n + ' Review</h3><span class="lt">test prep</span></div><div>A mix of every Unit ' + n + ' skill, like the test. Your map shows what to study next.</div><a class="btn primary" href="#/ureview/' + n + '">Start →</a></div>');
-    GR.test.push('<div class="acard" style="--uc:' + ucol(u) + '"><div class="ah"><span class="ai">' + C.ico('review') + '</span><h3>My Missed Questions</h3><span class="lt">' + (nMissU ? nMissU + ' from this unit' : 'none yet') + '</span></div><div>' + (nMissU ? 'Try the exact problems you missed again, until you get them right twice.' : 'Problems you miss are saved here, so you can try them again.') + '</div><a class="btn primary" href="#/missed">Open →</a></div>');
-    GR.test.push('<div class="acard" style="--uc:' + ucol(u) + '"><div class="ah"><span class="ai">' + C.ico('test') + '</span><h3>Test Day Mode</h3><span class="lt">practice test</span></div><div>No hints, one try each, your score at the end. Pick this unit or several.</div><a class="btn primary" href="#/testday">Start →</a></div>');
-    var place = C.placeGet(), rec = null;
-    if (place && place.u === n && !place.done) rec = { t: 'Continue: ' + C.esc(place.t), why: place.lab ? 'Pick up the lab where you left off.' : 'You were on problem ' + Math.min((place.n || 0) + 1, 5) + ' of 5.', go: 1 };
-    else { var nx = C.nextSkill ? C.nextSkill(n) : null; if (nx) rec = { t: nx.name + ' →', why: nx.lvl === 'new' ? 'You haven’t tried this skill yet.' : 'Your map says this skill needs more practice.', href: nx.href }; else if (GR.test.length > 2) rec = { t: 'Unit ' + n + ' Review →', why: 'Every skill on your map is looking good. Mix them all together, like the test.', href: '#/ureview/' + n }; }
-    if (rec) h += '<div class="card urec" style="--uc:' + ucol(u) + '"><div class="nlab">Recommended next</div><div class="nrow"><div class="ntxt"><b>' + rec.t.replace(/ →$/, '') + '</b><div class="nwhere">' + rec.why + '</div></div>' + (rec.go ? '<button class="btn primary big" data-resume>Continue →</button>' : '<a class="btn primary big" href="' + rec.href + '">Start →</a>') + '</div></div>';
-    h += '</div>';
-    [['learn', 'practice|Learn and Practice', 'Step-by-step problems: watch an example, then practice in rounds of 5.'], ['apply', 'lab|Apply: hands-on labs', 'Try the chemistry yourself, then answer questions about it.'], ['play', 'game|Play', 'Flashcards and games.'], ['test', 'test|Test and Review', 'Check yourself before the test.']].forEach(function (g) {
-      if (!GR[g[0]].length) return;
-      h += '<section class="ugroup" aria-label="' + g[1].split('|')[1] + '"><h3 class="ughead">' + C.ico(g[1].split('|')[0]) + ' ' + g[1].split('|')[1] + '</h3><p class="ugsub">' + g[2] + '</p><div class="acards">' + GR[g[0]].join('') + '</div></section>';
-    });
+    prac.push({ href: '#/missed', icon: C.ico('review'), name: 'My Missed Questions', sub: nMissU ? nMissU + ' from this unit: try them again until you get them right twice' : 'None yet. Problems you miss are saved here, so you can try them again.' });
+    if (u.acts.some(function (a) { return !a[2] && A[a[0]] && A[a[0]].make; })) quiz.push({ href: '#/ureview/' + n, icon: C.ico('review'), name: 'Unit ' + n + ' Review', sub: 'Test prep: a mix of every Unit ' + n + ' skill, like the test. Your map shows what to study next.' });
+    quiz.push({ href: '#/testday', icon: C.ico('test'), name: 'Test Day Mode', sub: 'Practice test: no hints, one try each, your score at the end. Pick this unit or several.' });
+    if (C.DETECT_UNITS && C.DETECT_UNITS.indexOf(n) >= 0) games.push({ href: '#/detect/' + n, icon: C.ico('game'), name: 'Chemistry Detective', sub: 'Someone’s Unit ' + n + ' homework has one mistake. Find the line, name the trap, and fix the answer.' });
+    var soon = '';
     if (u.soon.length || (!u.acts.length && !u.soon.length)) {
-      h += '<section class="ugroup"><h3 class="ughead">Coming later</h3><div class="acards">';
-      u.soon.forEach(function (s) { h += '<div class="acard later"><div class="ah"><h3>' + s + '</h3><span class="lt">Coming</span></div><div class="ap">' + (SOON[s] || '') + '</div></div>'; });
-      if (!u.acts.length && !u.soon.length) h += '<div class="acard later"><h3>Coming later</h3><div class="ap">Activities for this unit will show up here before you get to it.</div></div>';
-      h += '</div></section>';
+      soon = '<section class="ugroup"><h3 class="ughead">Coming later</h3><div class="acards">';
+      u.soon.forEach(function (s) { soon += '<div class="acard later"><div class="ah"><h3>' + s + '</h3><span class="lt">Coming</span></div><div class="ap">' + (SOON[s] || '') + '</div></div>'; });
+      if (!u.acts.length && !u.soon.length) soon += '<div class="acard later"><h3>Coming later</h3><div class="ap">Activities for this unit will show up here before you get to it.</div></div>';
+      soon += '</div></section>';
     }
+    var hub = { base: '#/unit/' + n, sections: [
+      { key: 'sim', title: 'Hands-on labs · for class', blurb: 'Put one on the board to teach with, or try the chemistry yourself.', items: sims },
+      { key: 'learn', blurb: 'Step by step: watch a worked example, then practice in rounds of 5.', note: nSk ? nMast + ' of ' + nSk + ' skills mastered' : '', done: nSk > 0 && nMast >= nSk,
+        html: skills.length ? '<p class="ugsub"><button class="btn glu" data-gl="' + n + '">' + C.ico('book') + ' Unit ' + n + ' words and equations</button></p><div class="acards">' + skills.join('') + '</div>' : '' },
+      { key: 'practice', blurb: 'Flashcards, the word quiz, your skill map, and the problems you missed.', items: prac, html: C.unitMap(n) },
+      { key: 'quiz', blurb: 'Check yourself before the test.', items: quiz },
+      { key: 'games', items: games }] };
+    if (!skills.length) hub.sections[2].html = '<p class="ugsub"><button class="btn glu" data-gl="' + n + '">' + C.ico('book') + ' Unit ' + n + ' words and equations</button></p>' + hub.sections[2].html;
+    if (sec && !KHUB.has(hub, sec)) sec = '';
+    var h = '<div class="card unithead' + (sec ? ' kh-compact' : '') + '" style="--uc:' + col + '">' + uicon(u) + '<div><a class="back" href="' + (sec ? '#/unit/' + n + '">↩ Unit ' + n : '#/">↩ All Units') + '</a><h2>Unit ' + u.n + ': ' + u.name + '</h2><p class="lead">' + u.t + '</p></div></div>';
+    if (!sec) {
+      var place = C.placeGet(), rec = null;
+      if (place && place.u === n && !place.done) rec = { t: 'Continue: ' + C.esc(place.t), why: place.lab ? 'Pick up the lab where you left off.' : 'You were on problem ' + Math.min((place.n || 0) + 1, 5) + ' of 5.', go: 1 };
+      else { var nx = C.nextSkill ? C.nextSkill(n) : null; if (nx) rec = { t: nx.name + ' →', why: nx.lvl === 'new' ? 'You haven’t tried this skill yet.' : 'Your map says this skill needs more practice.', href: nx.href }; else if (quiz.length > 1) rec = { t: 'Unit ' + n + ' Review →', why: 'Every skill on your map is looking good. Mix them all together, like the test.', href: '#/ureview/' + n }; }
+      if (rec) h += '<div class="card urec" style="--uc:' + col + '"><div class="nlab">Recommended next</div><div class="nrow"><div class="ntxt"><b>' + rec.t.replace(/ →$/, '') + '</b><div class="nwhere">' + rec.why + '</div></div>' + (rec.go ? '<button class="btn primary big" data-resume>Continue →</button>' : '<a class="btn primary big" href="' + rec.href + '">Start →</a>') + '</div></div>';
+    }
+    h += '<div style="--uc:' + col + '">' + (sec ? KHUB.section(hub, sec) : KHUB.chooser(hub) + soon) + '</div>';
     stage.innerHTML = h;
     var rsm = stage.querySelector('[data-resume]'); if (rsm) rsm.onclick = function () { C.placeResume(); };
-    var b = stage.querySelector('[data-pt]'); if (b) b.onclick = function () { C.ptOpen(); };
-    var gb = stage.querySelector('[data-gl]'); if (gb) gb.onclick = function () { C.glOpen({ unit: n }); };
+    stage.querySelectorAll('[data-pt]').forEach(function (b) { b.onclick = function (e) { e.preventDefault(); C.ptOpen(); }; });
+    stage.querySelectorAll('[data-gl]').forEach(function (b) { b.onclick = function () { C.glOpen({ unit: n }); }; });
   }
   var REVIEW = {
     id: 'review', title: 'Semester 1 Final Review', icon: '🎯', blurb: 'A random mix of Units 1–4: gases, density, heat and states of matter, the atom, ions, the periodic table and trends.',
@@ -795,7 +814,7 @@ h2 .k-ic,.ughead .k-ic{color:var(--accent)}
     if (p[0] === 'labcards') return C.pageLabCards(stage);
     if (p[0] === 'balance') return C.pageBalance(stage, p[1], p[2] == null ? null : parseInt(p[2], 10));
     if (p[0] === 'labs') return labsPage();
-    if (p[0] === 'unit') return unitPage(parseInt(p[1], 10));
+    if (p[0] === 'unit') return unitPage(parseInt(p[1], 10), p[2] || '');
     if (p[0] === 'review') return C.pageReview(stage, p);
     if (p[0] === 'review2') return C.pageReview2(stage, p);
     if (p[0] === 'testday') return C.pageTestDay(stage);

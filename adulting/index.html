@@ -261,6 +261,10 @@ body.present header.top,body.present #readbar{display:none}
 @media print{header.top,#readbar,.noprint,nav{display:none!important}body{background:#fff;color:#000}main{padding:0}
   body.print-one main>*:not(.printme){display:none!important}.printme{box-shadow:none!important;border:none!important}}
 footer{max-width:1180px;margin:0 auto;padding:0 18px 40px;color:var(--mute);font-size:.9rem}
+/* 2026-12-11 unit hub (kit/hub.js): the hub uses this site's own colors in every theme (light, dark, high contrast); compact header on a section page */
+.kh{--k-surface:var(--card);--k-surface2:var(--bg2);--k-ink:var(--ink);--k-mute:var(--mute);--k-line:var(--line);--k-accent:var(--acc);--k-good-ink:var(--good)}
+.kh .kh-tag,.kh .kh-tabs a[aria-current=page]{color:var(--accink)}.kh .kh-tag.ok{color:var(--good)}.kh .kh-mode .kh-mi svg{flex:none}.kh .kh-modes .kh-mode{padding-top:36px}.kh .kh-modes .kh-tag{top:9px}
+.lhead .hook{font-size:1.2rem;font-weight:700;line-height:1.35}.lhead.kh-compact{margin-bottom:12px}.lhead.kh-compact h1{font-size:1.6rem;margin:4px 0}
 </style>
 </head>
 <body>
@@ -296,6 +300,8 @@ footer{max-width:1180px;margin:0 auto;padding:0 18px 40px;color:var(--mute);font
 <script src="acts.js?v=1"></script>
 <script src="../podcast/player.js?v=1"></script>
 <script src="podcast.js?v=1"></script>
-<script src="app.js?v=2"></script>
+<script src="../kit/icons.js?v=1"></script>
+<script src="../kit/hub.js?v=2"></script><!-- 2026-12-11 unit hub (kit/hub.js) -->
+<script src="app.js?v=3"></script>
 </body>
 </html>

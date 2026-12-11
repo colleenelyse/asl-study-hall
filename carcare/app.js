@@ -189,7 +189,7 @@
     var T = [];
     if (d === 0) {
       T.push(['#final/quick', '⚡ Warm up with a Quick review (5 minutes)']);
-      T.push(['#u/' + u.id, '📖 Skim your ' + u.name + ' notes one last time']);
+      T.push(['#u/' + u.id + '/learn', '📖 Skim your ' + u.name + ' notes one last time']);
     } else if (d === 1) {
       T.push(['#final/safety', '🦺 Safety challenge']);
       T.push(['#study', '🎯 Study what I need most']);
@@ -204,7 +204,7 @@
       if (sim) T.push(['#sim/' + sim.id, '🎮 ' + sim.title + ' (try 🎯 Challenge mode)']);
       else T.push(['#final/quick', '⚡ Quick review']);
     } else {
-      T.push(['#u/' + u.id, '📖 Read your weakest unit’s notes: ' + u.name]);
+      T.push(['#u/' + u.id + '/learn', '📖 Read your weakest unit’s notes: ' + u.name]);
       T.push(['#quiz/' + u.id, '✅ Take the ' + u.name + ' quiz']);
       if (sim) T.push(['#sim/' + sim.id, '🎮 ' + sim.title]);
       T.push(['#study', '🎯 Study what I need most']);
@@ -299,7 +299,7 @@
       if (cls === 'g') strong++;
       var next;
       if (q === undefined) next = '<a href="#quiz/' + u.id + '">Take the unit quiz</a>';
-      else if (score < 80) next = '<a href="#u/' + u.id + '">Read the notes</a>, then <a href="#quiz/' + u.id + '">redo the quiz</a>';
+      else if (score < 80) next = '<a href="#u/' + u.id + '/learn">Read the notes</a>, then <a href="#quiz/' + u.id + '">redo the quiz</a>';
       else if (todo.length) next = 'Try <a href="#sim/' + todo[0].id + '">' + todo[0].icon + ' ' + esc(todo[0].title) + '</a>';
       else next = 'Ready ✓';
       var nextPlain = next.replace(/<[^>]+>/g, '');
@@ -706,25 +706,31 @@
       '<span class="lmeta">' + meta + '</span></span>' + (read ? '<span class="lread">✅</span>' : '') + '</summary>' +
       '<div class="lbody">' + sayBtn(sec[0] + '. ' + sec[1].join(' '), 'Read this lesson') + body + '</div></details>';
   }
-  function unitPage(id) {
+  /* 2026-12-11 unit hub (kit/hub.js): #u/oil shows the unit header + the chooser (Simulators for class first, then
+     Learn · Practice · Quiz); #u/oil/learn etc. shows one section. Simulators + the interactive readers (VIN decoder, tire code
+     reader, oil grades, workbench) → Simulators; pictures, lessons and dashboard lights → Learn; flashcards, parts, in order,
+     sort it, Tool ID and common mistakes → Practice; unit quiz + unit test practice → Quiz. Teacher switches still work by link
+     (the Teacher Portal hides the same hrefs); a section whose links are all switched off is left out for students. */
+  function linkOff(h) { var F = window.ASLF; return !!(F && F.hit && !(F.teacher && !F.preview) && F.hit(h)); }
+  function unitPage(id, sec) {
     var u = unit(id); if (!u) return home();
     var sims = simIdx().filter(function (s) { return s.unit === id; });
     var nq = bankRows(u).length, ut = best('utest:' + id), rd = store.read || {};
     var nread = u.notes.filter(function (s, i) { return rd[id + ':' + i]; }).length;
-    function tile(h, icon, name, sub, b) { return '<a class="ptile" href="' + h + '" style="--uc:' + u.color + '"><span class="si">' + icon + '</span><b>' + esc(name) + '</b>' + (sub ? '<span class="ps">' + esc(sub) + '</span>' : '') + (b !== undefined ? '<span class="best">Best: ' + b + '%</span>' : '') + '</a>'; }
-    var main = tile('#quiz/' + id, '✅', 'Unit quiz', '10 questions, every answer explained', best('quiz:' + id)) + tile('#cards/' + id, '🃏', 'Flashcards', u.cards.length + ' cards') +
-      (utestLen(id) ? tile('#final/unit/' + id, '📋', 'Unit test practice', utestLen(id) + ' questions, like the real unit test', ut) : '');
-    var simT = sims.map(function (s) { return tile('#sim/' + s.id, s.icon, (simMastered(s.id) ? '🎯 ' : '') + s.title, s.sub, best('sim:' + s.id)); }).join('');
+    function it(h, icon, name, sub, b) { return { href: h, icon: icon, name: esc(name), sub: sub ? esc(sub) : '', best: b }; }
+    var main = [it('#quiz/' + id, '✅', 'Unit quiz', '10 questions, every answer explained', best('quiz:' + id))].concat(utestLen(id) ? [it('#final/unit/' + id, '📋', 'Unit test practice', utestLen(id) + ' questions, like the real unit test', ut)] : []);
+    var simT = sims.map(function (s) { return it('#sim/' + s.id, s.icon, (simMastered(s.id) ? '🎯 ' : '') + s.title, s.sub, best('sim:' + s.id)); });
     var more = [];
-    if (id === 'vin') more.push(['#vin', '🔢', 'VIN decoder', 'Tap each character; then practice']);
-    if (id === 'tires') more.push(['#tirecode', '🛞', 'Tire code reader', 'Read P215/65R15 and the DOT date']);
-    if (id === 'oil') more.push(['#oilgrade', '🛢️', 'Oil grades (5W-30)', 'Which is thicker? What does W mean?']);
-    if (id === 'road') more.push(['#dash', '🚨', 'Dashboard lights', 'What each light means']);
-    if (id === 'tools') { more.push(['#bench', '🧰', 'Workbench', 'Pick up each tool and learn what it’s for', best('bench')]); more.push(['#tools', '🔧', 'Tool ID', 'Pictures with a word bank, like the test']); }
+    if (id === 'vin') simT.push(it('#vin', '🔢', 'VIN decoder', 'Tap each character; then practice'));
+    if (id === 'tires') simT.push(it('#tirecode', '🛞', 'Tire code reader', 'Read P215/65R15 and the DOT date'));
+    if (id === 'oil') simT.push(it('#oilgrade', '🛢️', 'Oil grades (5W-30)', 'Which is thicker? What does W mean?'));
+    if (id === 'tools') simT.push(it('#bench', '🧰', 'Workbench', 'Pick up each tool and learn what it’s for', best('bench')));
+    var learnT = id === 'road' ? [it('#dash', '🚨', 'Dashboard lights', 'What each light means: learn them, then a quiz')] : [];
+    if (id === 'tools') more.push(['#tools', '🔧', 'Tool ID', 'Pictures with a word bank, like the test']);
     CC.diagrams.filter(function (d) { return d.unit === id; }).forEach(function (d) { more.push(['#parts/' + d.id, d.steps ? '🔌' : (d.photoOnly ? '📷' : '🔎'), (d.steps ? '' : 'Parts: ') + d.title, d.steps ? 'Tap where each clamp goes, in order' : 'Explore, name it, find it', best('parts:' + d.id)]); });
     CC.orders.filter(function (o) { return o.unit === id; }).forEach(function (o) { more.push(['#order/' + o.id, '🔢', 'In order: ' + o.title, o.steps.length + ' steps', best('order:' + o.id)]); });
     CC.sorts.filter(function (s) { return s.unit === id; }).forEach(function (s) { more.push(['#sort/' + s.id, '🗂️', 'Sort it: ' + s.title, s.items.length + ' items', best('sort:' + s.id)]); });
-    var moreT = more.map(function (a) { return tile(a[0], a[1], a[2], a[3], a[4]); }).join('');
+    var moreT = [it('#cards/' + id, '🃏', 'Flashcards', u.cards.length + ' cards')].concat(more.map(function (a) { return it(a[0], a[1], a[2], a[3], a[4]); }));
     /* the picture strip: every photo used in this unit's lessons, then her other photo diagrams for this unit */
     var strip = [], seenSrc = {};
     function addP(p) { if (p && !seenSrc[p.src]) { seenSrc[p.src] = 1; strip.push(zoomPic('<img src="' + p.src + '" alt="" loading="lazy">', p.title, p.alt, 'mthumb') ); } }
@@ -737,21 +743,25 @@
     var traps = ((CC.more && CC.more[id]) || []).filter(function (r) { return r.tf && !r.a && r.fix && rowOn(r); });
     var shown = {};
     var talkTop = 'Unit ' + u.n + ': ' + u.name + '. ' + u.test + '. ' + u.notes.length + ' lessons, ' + nq + ' questions, ' + sims.length + ' simulators.' + (utestLen(id) ? ' Unit test best: ' + (ut === undefined ? 'not tried yet.' : ut + ' percent.') : '') + ' ' + nread + ' of ' + u.notes.length + ' lessons read.';
-    page('<span class="unum" style="background:' + u.color + '">' + u.n + '</span> ' + esc(u.name), '', ['#', 'All units'],
-      '<div class="uhero" style="--uc:' + u.color + '">' + (CC.unitImg ? '<img class="uhe" src="img/units/unit-' + u.id + '.png" alt="">' : '<div class="uhe">' + u.icon + '</div>') +
+    var hub = { base: '#u/' + id, sections: [
+      { key: 'sim', items: simT.filter(function (x) { return !linkOff(x.href); }) },
+      { key: 'learn', note: nread + ' of ' + u.notes.length + ' lessons read', done: nread >= u.notes.length, items: learnT.filter(function (x) { return !linkOff(x.href); }),
+        html: (strip.length ? '<div class="sem">📷 Pictures in this unit (tap one to enlarge)</div><div class="mstrip">' + strip.join('') + '</div>' : '') +
+          '<div class="sem">📖 Lessons</div><p class="small lhint">Tap a <span class="term demo">dotted word</span> to see what it means. Tap a picture to enlarge it.</p>' +
+          '<div class="lnav">' + u.notes.map(function (s, i) { return '<button type="button" class="chipbtn' + (rd[id + ':' + i] ? ' on' : '') + '" data-go="' + i + '">' + (rd[id + ':' + i] ? '✅ ' : '') + (i + 1) + '. ' + esc(s[0]) + '</button>'; }).join('') + '</div>' +
+          u.notes.map(function (s, i) { return lessonCard(u, s, i, shown); }).join('') },
+      { key: 'practice', blurb: 'Flashcards, parts, steps in order, sorting, and common mistakes.', items: moreT.filter(function (x) { return !linkOff(x.href); }),
+        html: (traps.length ? '<div class="sem">⚠️ Common mistakes: the mistake and the fix</div><div class="trapgrid">' + traps.map(function (r) {
+        return '<div class="trapc"><div class="trx"><span class="cpl">❌ The mistake</span>' + esc(r.tf) + '</div><div class="trf"><span class="cpl">✅ The fix</span>' + esc(r.fix) + (r.why ? ' ' + esc(r.why) : '') + '</div>' + sayBtn('The mistake: ' + r.tf + ' The fix: ' + r.fix + ' ' + (r.why || ''), 'Read') + '</div>';
+      }).join('') + '</div>' : '') },
+      { key: 'quiz', done: best('quiz:' + id) !== undefined, items: main.filter(function (x) { return !linkOff(x.href); }) }] };
+    if (sec && !KHUB.has(hub, sec)) sec = '';
+    page('<span class="unum" style="background:' + u.color + '">' + u.n + '</span> ' + esc(u.name), '', sec ? ['#u/' + id, 'Unit ' + u.n + ': ' + u.name] : ['#', 'All units'],
+      '<div class="uhero' + (sec ? ' kh-compact' : '') + '" style="--uc:' + u.color + '">' + (CC.unitImg ? '<img class="uhe" src="img/units/unit-' + u.id + '.png" alt="">' : '<div class="uhe">' + u.icon + '</div>') +
       '<div><div class="uhn">Unit ' + u.n + '</div><div class="uhb">' + esc(u.test) + '</div>' +
       '<div class="upills"><span>📖 ' + u.notes.length + ' lessons</span><span>❓ ' + nq + ' questions</span><span>🎮 ' + sims.length + ' simulator' + (sims.length === 1 ? '' : 's') + '</span>' +
       (utestLen(id) ? '<span>📋 Unit test best: ' + (ut === undefined ? 'not tried' : ut + '%') + '</span>' : '') + '<span>✅ ' + nread + ' of ' + u.notes.length + ' read</span></div>' + sayBtn(talkTop, 'Read') + '</div></div>' +
-      (strip.length ? '<div class="sem">📷 Pictures in this unit (tap one to enlarge)</div><div class="mstrip">' + strip.join('') + '</div>' : '') +
-      '<div class="sem">🎯 Practice</div><div class="ptiles">' + main + '</div>' +
-      (simT ? '<div class="sem">🎮 Hands-on simulators (' + sims.length + ')</div><div class="ptiles">' + simT + '</div>' : '') +
-      (moreT ? '<div class="sem">🔎 More practice</div><div class="ptiles">' + moreT + '</div>' : '') +
-      '<div class="sem">📖 Lessons</div><p class="small lhint">Tap a <span class="term demo">dotted word</span> to see what it means. Tap a picture to enlarge it.</p>' +
-      '<div class="lnav">' + u.notes.map(function (s, i) { return '<button type="button" class="chipbtn' + (rd[id + ':' + i] ? ' on' : '') + '" data-go="' + i + '">' + (rd[id + ':' + i] ? '✅ ' : '') + (i + 1) + '. ' + esc(s[0]) + '</button>'; }).join('') + '</div>' +
-      u.notes.map(function (s, i) { return lessonCard(u, s, i, shown); }).join('') +
-      (traps.length ? '<div class="sem">⚠️ Common mistakes: the mistake and the fix</div><div class="trapgrid">' + traps.map(function (r) {
-        return '<div class="trapc"><div class="trx"><span class="cpl">❌ The mistake</span>' + esc(r.tf) + '</div><div class="trf"><span class="cpl">✅ The fix</span>' + esc(r.fix) + (r.why ? ' ' + esc(r.why) : '') + '</div>' + sayBtn('The mistake: ' + r.tf + ' The fix: ' + r.fix + ' ' + (r.why || ''), 'Read') + '</div>';
-      }).join('') + '</div>' : ''));
+      '<div style="--uc:' + u.color + '">' + (sec ? KHUB.section(hub, sec) : KHUB.chooser(hub)) + '</div>');
     [].forEach.call(app.querySelectorAll('.lcard .ideas, .trapgrid'), linkTerms);
     app.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { var el2 = document.getElementById('les-' + b.getAttribute('data-go')); el2.open = true; el2.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });
     app.querySelectorAll('.markread').forEach(function (b) {
@@ -1319,7 +1329,7 @@
         var U = unit(u); if (!U) return '';
         var sims = simIdx().filter(function (s) { return s.unit === u; }).slice(0, 3);
         return '<div class="srow"><b>' + U.icon + ' ' + esc(U.name) + '</b> <span class="small">(' + by[u][0] + ' of ' + by[u][1] + ' right)</span><div class="chips">' +
-          '<a class="chipbtn on" href="#u/' + u + '">📖 Notes</a><a class="chipbtn" href="#cards/' + u + '">🃏 Flashcards</a><a class="chipbtn" href="#quiz/' + u + '">✅ Quiz</a>' +
+          '<a class="chipbtn on" href="#u/' + u + '/learn">📖 Notes</a><a class="chipbtn" href="#cards/' + u + '">🃏 Flashcards</a><a class="chipbtn" href="#quiz/' + u + '">✅ Quiz</a>' +
           sims.map(function (s) { return '<a class="chipbtn" href="#sim/' + s.id + '">' + s.icon + ' ' + esc(s.title) + '</a>'; }).join('') + '</div></div>';
       }).join('') + '</div>' : '';
       var talk = 'You got ' + right + ' out of ' + qs.length + '. ' + pct + ' percent. ' + msg + ' ' + units.map(function (u) { var U = unit(u); return (U ? U.name : u) + ': ' + by[u][0] + ' of ' + by[u][1] + '.'; }).join(' ');
@@ -1418,7 +1428,7 @@
       var talk = 'Unit ' + u.n + ' test practice. You got ' + right + ' out of ' + qs.length + ' points. ' + pct + ' percent. ' + msg + nb + ' ' + part.map(function (x, j) { return x[1] ? names[j] + ': ' + x[0] + ' of ' + x[1] + '.' : ''; }).join(' ');
       var sumHtml = '<div class="card inner"><h3>Your score by part</h3><div class="ubars">' + parts + '</div></div>';
       var actHtml = '<div class="actions">' + (missed.length ? '<button class="btn primary" id="redo">' + (cv ? 'Try the ones I missed' : 'Practice the ones I missed') + '</button>' : '') + '<button class="btn" id="again">Take a new ' + esc(u.name) + ' test</button>' +
-        '<a class="btn" href="#u/' + u.id + '">📖 ' + esc(u.name) + ' notes</a><a class="btn ghost" href="#final/unit">Pick another unit</a></div>';
+        '<a class="btn" href="#u/' + u.id + '/learn">📖 ' + esc(u.name) + ' notes</a><a class="btn ghost" href="#final/unit">Pick another unit</a></div>';
       if (cv) cvResults(box, qs, picks, { line: pct + '% · ' + msg + nb, talk: talk, summary: sumHtml, actions: actHtml });
       else {
         box.innerHTML = '<div class="score"><div class="big">' + right + ' / ' + qs.length + ' points</div><div>' + pct + '% · ' + msg + nb + '</div>' + sayBtn(talk, 'Read my score') + '</div>' + sumHtml +
@@ -2035,7 +2045,7 @@
     stopTalk();
     var h = location.hash.replace(/^#/, ''), parts = h.split('/');
     switch (parts[0]) {
-      case 'u': return unitPage(parts[1]);
+      case 'u': return unitPage(parts[1], parts[2] || '');
       case 'cards': return cards(parts[1]);
       case 'quiz': return quiz(parts[1]);
       case 'final': return finalReview(parts[1], parts[2]);

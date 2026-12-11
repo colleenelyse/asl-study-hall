@@ -255,7 +255,7 @@
       '<span class="lmeta">' + (terms.length ? terms.length + ' key terms' : n.b.length + ' ideas') + (n.g ? ' · 📊 ' + esc(GV.graphNames[n.g] || 'diagram') : '') + '</span></span>' + (read ? '<span class="lread">✅</span>' : '') + '</summary>' +
       '<div class="lbody">' + sayBtn(n.h + '. ' + n.b.join('. '), 'Read it to me') + body + '</div></details>';
   }
-  function unitPage(u) {
+  function unitPage(u, sec) {
     var m = UNITS[u], d = U(u);
     if (F && UNITS[u] && !on('u' + u)) { page(['#', 'Home'], F.closed); return; }
     if (!ready(u)) { page(['#', 'Home'], '<div class="card"><h2>' + m.emoji + ' Unit ' + u + ': ' + m.name + '</h2><p class="lead">This unit is still being written. Check back soon!</p></div>'); return; }
@@ -265,19 +265,30 @@
     var nread = d.notes.filter(function (n, i) { return store.seen['n' + u + ':' + i]; }).length;
     function tile(href, icon, name, p, best) { return '<a class="ptile" href="' + href + '"><span class="pti">' + icon + '</span><b>' + name + '</b><span class="ptp">' + p + '</span>' + (best != null ? '<span class="lt">Best ' + best + '%</span>' : '') + '</a>'; }
     var traps = (d.traps || []).map(function (t) { return '<div class="trapc"><div class="trx">❌ ' + t[0] + '</div><div class="trf">✅ ' + t[1] + '</div>' + sayBtn(t[0] + '. ' + t[1]) + '</div>'; }).join('');
-    page(['#', 'Home'],
-      '<div class="ubanner" style="--uc:' + m.color + '"><img src="img/b' + u + '.jpg?v=1" alt=""' + (u === 1 ? ' style="object-position:center 8%"' : '') + '></div><div class="uhero hasban" style="--uc:' + m.color + '"><div class="uhe"><img class="uhimg" src="img/u' + u + '.jpg?v=1" alt=""></div><div><div class="uhn">Unit ' + u + ' · ' + m.w + ' of the AP exam</div><h2>' + m.name + '</h2><div class="uhb">' + m.blurb + '</div>' +
+    /* 2026-12-11 unit hub (kit/hub.js): Simulators for class first, then Learn · Practice · Quiz · Games, each on its own page (#u/3/learn) */
+    var hub = { base: '#u/' + u, sections: [
+      { key: 'sim', title: 'For class', blurb: 'Put it on the board: class games, diagrams, and labs.',
+        items: [].concat(on('class') ? [{ href: '#class', icon: '👥', name: 'Class games', sub: 'Everyone plays on their own device; the board shows the game' }] : [],
+          labs.map(function (id) { var l = GV.labs[id]; return { href: '#lab/' + id, icon: l.icon, name: esc(l.name), sub: 'Hands-on lab', done: !!store.tally['lab-' + id] }; }),
+          on('graphs') ? gr.map(function (g) { return { href: '#graph/' + g, icon: '🗺️', name: esc(GV.graphNames[g]), sub: 'Diagram to show and explain' }; }) : []) },
+      { key: 'learn', note: nread + ' of ' + d.notes.length + ' lessons read', done: nread >= d.notes.length,
+        html: keyBox(u, m) +
+          (gr.length ? '<div class="sem">🗺️ Diagrams</div><div class="mstrip">' + gr.map(function (g) { return '<button class="mthumb zoomable" data-dia="' + g + '">' + GV.g(g) + '<span>' + esc(GV.graphNames[g]) + '</span></button>'; }).join('') + '</div>' : '') +
+          '<div class="sem">📖 Lessons</div><div class="tnav">' + d.notes.map(function (n, i) { var num = (/^(\d+\.\d+)/.exec(n.h) || [])[1] || (i + 1); return '<button class="chipbtn' + (store.seen['n' + u + ':' + i] ? ' on' : '') + '" data-go="' + i + '" title="' + esc(n.h) + '">' + num + '</button>'; }).join('') + '</div>' +
+          d.notes.map(function (n, i) { return lessonCard(u, n, i, m.color); }).join('') },
+      { key: 'practice', done: false,
+        items: on('u' + u + '.cards') ? [{ href: '#cards/' + u, icon: '🃏', name: 'Flashcards' + mk('u' + u + '.cards'), sub: d.cards.length + ' cards' }] : [],
+        html: traps ? '<div class="sem">⚠️ Common traps: the mistake and the fix</div><div class="trapgrid">' + traps + '</div>' : '' },
+      { key: 'quiz', done: unitBest(u) != null,
+        items: [].concat(on('u' + u + '.quiz') ? [{ href: '#quiz/' + u, icon: '❓', name: 'Quick quiz' + mk('u' + u + '.quiz'), sub: '10 from the whole unit', best: store.best['u' + u] }] : [],
+          hard && on('u' + u + '.hard') ? [{ href: '#quiz/' + u + '/hard', icon: '🔥', name: 'AP-level challenge' + mk('u' + u + '.hard'), sub: '10 harder questions', best: store.best['u' + u + 'h'] }] : [],
+          d.frq && d.frq.length && on('u' + u + '.frq') ? [{ href: '#frq/' + u, icon: '✍️', name: 'Free response' + mk('u' + u + '.frq'), sub: d.frq.length + ' AP-style questions' }] : []) },
+    ] };
+    hub.sections[0].items.length > 6 && (hub.simCap = 4); if (sec && !KHUB.has(hub, sec)) sec = '';
+    page(sec ? ['#u/' + u, 'Unit ' + u] : ['#', 'Home'],
+      (sec ? '' : '<div class="ubanner" style="--uc:' + m.color + '"><img src="img/b' + u + '.jpg?v=1" alt=""' + (u === 1 ? ' style="object-position:center 8%"' : '') + '></div>') + '<div class="uhero' + (sec ? ' kh-compact' : ' hasban') + '" style="--uc:' + m.color + '"><div class="uhe"><img class="uhimg" src="img/u' + u + '.jpg?v=1" alt=""></div><div><div class="uhn">Unit ' + u + ' · ' + m.w + ' of the AP exam</div><h2>' + m.name + '</h2><div class="uhb">' + m.blurb + '</div>' +
       '<div class="pills"><span>📖 ' + d.notes.length + ' topics</span><span>❓ ' + d.q.length + ' questions</span><span>🃏 ' + d.cards.length + ' flashcards</span>' + (gr.length ? '<span>🗺️ ' + gr.length + ' diagrams</span>' : '') + '<span>✅ ' + nread + ' of ' + d.notes.length + ' read</span></div></div></div>' +
-      keyBox(u, m) +
-      (gr.length ? '<div class="mstrip">' + gr.map(function (g) { return '<button class="mthumb zoomable" data-dia="' + g + '">' + GV.g(g) + '<span>' + esc(GV.graphNames[g]) + '</span></button>'; }).join('') + '</div>' : '') +
-      '<div class="ptiles">' + (on('u' + u + '.quiz') ? tile('#quiz/' + u, '❓', 'Quick quiz' + mk('u' + u + '.quiz'), '10 from the whole unit', store.best['u' + u]) : '') +
-      (hard && on('u' + u + '.hard') ? tile('#quiz/' + u + '/hard', '🔥', 'AP-level challenge' + mk('u' + u + '.hard'), '10 harder questions', store.best['u' + u + 'h']) : '') +
-      (on('u' + u + '.cards') ? tile('#cards/' + u, '🃏', 'Flashcards' + mk('u' + u + '.cards'), d.cards.length + ' cards') : '') +
-      labs.map(function (id) { var l = GV.labs[id]; return tile('#lab/' + id, l.icon, l.name, 'Hands-on lab'); }).join('') +
-      (d.frq && d.frq.length && on('u' + u + '.frq') ? tile('#frq/' + u, '✍️', 'Free response' + mk('u' + u + '.frq'), d.frq.length + ' AP-style questions') : '') + '</div>' +
-      '<div class="sem">📖 Lessons</div><div class="tnav">' + d.notes.map(function (n, i) { var num = (/^(\d+\.\d+)/.exec(n.h) || [])[1] || (i + 1); return '<button class="chipbtn' + (store.seen['n' + u + ':' + i] ? ' on' : '') + '" data-go="' + i + '" title="' + esc(n.h) + '">' + num + '</button>'; }).join('') + '</div>' +
-      d.notes.map(function (n, i) { return lessonCard(u, n, i, m.color); }).join('') +
-      (traps ? '<div class="sem">⚠️ Common traps: the mistake and the fix</div><div class="trapgrid">' + traps + '</div>' : ''));
+      (sec ? KHUB.section(hub, sec) : KHUB.chooser(hub)));
     app.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { var el = document.getElementById('les-' + b.dataset.go); el.open = true; el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });
     app.querySelectorAll('.markread').forEach(function (b) { b.onclick = function () { var k = b.dataset.k; if (store.seen[k]) delete store.seen[k]; else store.seen[k] = 1; save(); b.textContent = store.seen[k] ? '✅ Read' : '☐ Mark as read'; }; });
     function checkOne(c) {
@@ -708,7 +719,7 @@
       var gid = { final: 'final', review: 'review', graphs: 'graphs', graph: 'graphs', sheet: 'sheet', ra: 'ra', cases: 'cases', case: 'cases', docs: 'docs', doc: 'docs', u: 'u' + p[1],
         quiz: 'u' + p[1] + (p[2] === 'hard' ? '.hard' : '.quiz'), cards: !p[1] || p[1] === 'all' ? 'cardsall' : 'u' + p[1] + '.cards', frq: p[1] ? 'u' + p[1] + '.frq' : 'frq' }[p[0]];
       if (F && gid && !on(gid)) return page(['#', 'Home'], F.closed);      // a student following an old link to something that's off
-      if (p[0] === 'u') return unitPage(+p[1]);
+      if (p[0] === 'u') return unitPage(+p[1], p[2] || '');
       if (p[0] === 'quiz') return quizRoute(+p[1], p[2], p[3]);
       if (p[0] === 'final') return finalPage();
       if (p[0] === 'review') return reviewPage();

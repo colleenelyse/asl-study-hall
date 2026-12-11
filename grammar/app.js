@@ -75,7 +75,7 @@
     return '<div class="card trick"><h3 class="ch">' + ico('pg-trick', 'h2img') + 'Your trickiest rules</h3><p class="small" style="margin:0 0 6px">The traps you’ve fallen into most. Practice one until it stops getting you.</p>' + tk.map(function (id) { return trapRow(id, true); }).join('') + '</div>';
   }
   /* ---------- skill page ---------- */
-  function skillPage(id) {
+  function skillPage(id, sec) {
     var s = skill(id); if (!s) return home();
     var notes = s.notes.map(function (sec, i) {
       var txt = sec[0] + '. ' + sec[1].map(plain).join(' ');
@@ -86,11 +86,20 @@
       return '<a class="act" href="#a/' + s.id + '/' + a.id + '"><span class="ai">' + (a.img ? ico(a.img, 'aiimg') : a.icon) + '</span><span><span class="an">' + esc(a.title) + '</span><br><span class="ap">' + esc(a.desc) + '</span></span>' + (b !== undefined ? '<span class="lt">' + b + '%</span>' : '') + masteryBadge(s.id + ':' + a.id) + '</a>';
     }).join('');
     var mb = best('mix:' + s.id);
-    acts += '<a class="act mixact" href="#mix/' + s.id + '"><span class="ai">' + ico('nv-mixed-review', 'aiimg') + '</span><span><span class="an">Mixed practice: Skill ' + s.num + '</span><br><span class="ap">15 questions from every activity above</span></span>' + (mb !== undefined ? '<span class="lt">' + mb + '%</span>' : '') + '</a>';
+    var mix = '<a class="act mixact" href="#mix/' + s.id + '"><span class="ai">' + ico('nv-mixed-review', 'aiimg') + '</span><span><span class="an">Mixed practice: Skill ' + s.num + '</span><br><span class="ap">15 questions from every Practice activity</span></span>' + (mb !== undefined ? '<span class="lt">' + mb + '%</span>' : '') + '</a>';
     acts += '<a class="act" href="#cards/' + s.id + '"><span class="ai">' + ico('s-sticky', 'aiimg') + '</span><span><span class="an">Rule flashcards: Skill ' + s.num + '</span><br><span class="ap">Quick review of the rules, one card at a time</span></span></a>';
-    page(['#', 'All skills'],
-      '<div class="ptitle"><span class="unum" style="background:' + s.color + '">' + s.num + '</span> <h2 style="display:inline;vertical-align:middle">' + esc(s.full) + '</h2></div>' +
-      '<div class="ucols"><div class="card"><h3 class="ch">' + ico('nv-review', 'h2img') + 'Learn it</h3>' + notes + '</div><div class="card"><h3 class="ch">' + ico('nv-practice', 'h2img') + 'Practice</h3>' + acts + '</div></div>');
+    var tried = s.acts.filter(function (a) { return best(s.id + ':' + a.id) !== undefined; }).length;
+    /* 2026-12-11 unit hub (kit/hub.js): a skill page is a chooser (Learn · Practice · Quiz); each opens its own page (#s/trans/learn).
+       Grammar has no simulators or games per skill, so those sections are left out. Links keep their old hrefs, so the Teacher Portal switches still hide them. */
+    var hub = { base: '#s/' + s.id, backLabel: 'Return to Skill', sections: [
+      { key: 'learn', blurb: 'The rules with examples. Tap 🔊 to hear any part.', note: s.notes.length + ' parts', done: tried > 0, html: '<div class="card">' + notes + '</div>' },
+      { key: 'practice', blurb: 'One rule at a time. Every wrong answer tells you why.', note: (s.acts.length + 1) + ' activities · ' + tried + ' of ' + s.acts.length + ' practiced', done: tried >= s.acts.length, html: '<div class="card">' + acts + '</div>' },
+      { key: 'quiz', blurb: 'Mixed questions from the whole skill. See your score.', note: mb !== undefined ? 'Best ' + mb + '%' : 'Not taken yet', done: mb !== undefined, html: '<div class="card">' + mix + '</div>' }
+    ] };
+    if (sec && !KHUB.has(hub, sec)) sec = '';
+    page(sec ? ['#s/' + s.id, 'Skill ' + s.num + ': ' + s.name] : ['#', 'All skills'],
+      '<div class="ptitle"><span class="unum" style="background:' + s.color + '">' + s.num + '</span> <h2 style="display:inline;vertical-align:middle">' + esc(s.full) + '</h2>' + (sec ? '' : '<p class="lead">' + esc(s.blurb) + '</p>') + '</div>' +
+      '<div class="kh" style="--uc:' + s.color + '">' + (sec ? KHUB.section(hub, sec) : KHUB.chooser(hub)) + '</div>');
   }
 
   /* ---------- building questions ---------- */
@@ -1522,7 +1531,7 @@
   /* ---------- do this next: one clear suggestion on the home page (2026-12-09) ---------- */
   function nextStep() {
     var S = stats(), nb = Object.keys(bank()).length;
-    if (!S.rounds && openSkills().length) return ['#s/' + openSkills()[0].id, 'nv-practice', 'Start with Skill 5', 'Read the “Learn it” notes for Skill 5, then try the first activity.'];
+    if (!S.rounds && openSkills().length) return ['#s/' + openSkills()[0].id + '/learn', 'nv-practice', 'Start with Skill 5', 'Read the Learn notes for Skill 5, then try the first Practice activity.'];
     if (!dailyDone()) return ['#daily', 'nv-daily-practice', 'Do today’s daily practice', '10 quick questions' + (streak() ? ' · keep your ' + streak() + '-day streak going' : ' · start a streak') + '.'];
     if (nb >= 5) return ['#review', 'nv-review', 'Review your mistakes', 'You have ' + nb + ' missed questions saved. Fix them before they become habits.'];
     var all = []; openSkills().forEach(function (s) { s.acts.forEach(function (a) { all.push({ s: s, a: a, v: best(s.id + ':' + a.id) }); }); });
@@ -1751,7 +1760,7 @@
   function route() {
     stopTalk();
     var h = location.hash.replace(/^#\/?/, '').split('/');
-    if (h[0] === 's' && skill(h[1])) return skillPage(h[1]);
+    if (h[0] === 's' && skill(h[1])) return skillPage(h[1], h[2] || '');
     if (h[0] === 'a') {
       var s = skill(h[1]), a = s && act(s, h[2]);
       if (a) { var go = function () { run(actQuestions(s, a), { title: 'Skill ' + s.num + ' · ' + a.title, key: s.id + ':' + a.id, back: ['#s/' + s.id, 'Skill ' + s.num + ': ' + s.name], again: go }); }; return go(); }

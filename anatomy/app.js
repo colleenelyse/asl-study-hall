@@ -757,13 +757,12 @@
     page(null, h);
   }
 
-  function secPage(id) {
+  function secPage(id, sec) {
     stopTalk();
     var s = SEC[id]; if (!s) return home();
     var notesKey = id;
     var notes = AN.notes[notesKey] || [];
-    var h = '<div class="card ptitle" style="border-color:' + s.color + '"><h2>' + s.emoji + ' ' + esc(s.name) + '</h2><div class="lead" style="margin-bottom:0">' + esc(s.blurb) + '</div></div>';
-    h += '<div class="ucols"><div class="card"><h3 class="ch">📖 Learn it</h3>';
+    var h = '';
     if (id === 'name') {
       h += '<div class="nbody" style="padding:0 0 8px">' + AN.clues.map(function (c) {
         var ex = AN.parts.filter(function (p) { return p[1] === c.id; }).slice(0, 6).map(function (p) { return '<b>' + p[0] + '</b> = ' + p[2]; }).join(' · ');
@@ -775,11 +774,31 @@
     }).join('');
     var lc = LIFECARDS.filter(function (c) { return c[0] === id; });
     if (lc.length) h += '<h3 class="ch" style="margin-top:14px">🖼️ See it</h3><div class="lifegrid">' + lc.map(function (c) { return '<figure class="lifecard"><div class="diawrap cuw">' + AN.art.life(c[1]) + '</div><figcaption>' + c[2] + ' ' + sayBtn(c[2]) + '</figcaption></figure>'; }).join('') + '</div>';
-    h += '</div><div class="card"><h3 class="ch">🎯 Practice</h3>';
-    h += (s.links || []).map(function (l) { return '<a class="act see" href="' + l[0] + '"><span class="ai">' + l[1] + '</span><span><div class="an">' + esc(l[2]) + '</div><div class="ap">' + esc(l[3]) + '</div></span></a>'; }).join('');
-    h += s.acts.map(function (a) { return '<a class="act" href="#a/' + s.id + '/' + a.id + '"><span class="ai">' + a.icon + '</span><span><div class="an">' + esc(a.name) + '</div><div class="ap">' + esc(a.p) + '</div></span>' + bestTag(s.id + ':' + a.id) + '</a>'; }).join('');
-    h += '</div></div>';
-    page(['#', 'Home'], h);
+    /* 2026-12-11 unit hub (kit/hub.js): Simulators first (the interactive pictures and labs a teacher can put on the board), then Learn · Practice · Quiz,
+       each on its own page (#s/major/learn). Every old link keeps its href, so the Teacher Portal switches (features.json "match") still hide them. */
+    function linkTile(l) { return { href: l[0], icon: l[1], name: esc(l[2]), sub: esc(l[3]) }; }
+    function actTile(a) { return { href: '#a/' + s.id + '/' + a.id, icon: a.icon, name: esc(a.name), sub: esc(a.p), best: best(s.id + ':' + a.id) }; }
+    var SIMLINK = /^#(x\/|myo$|moves$)/, links = s.links || [];
+    var quizActs = s.acts.filter(function (a) { return a.id === 'quiz' || a.id === 'life'; }), pracActs = s.acts.filter(function (a) { return quizActs.indexOf(a) < 0; });
+    var tried = s.acts.filter(function (a) { return best(s.id + ':' + a.id) !== undefined; }).length;
+    var have = links.map(function (l) { return l[0]; });
+    var decks = Object.keys(DECKSEC).filter(function (k) { return DECKSEC[k] === id && have.indexOf('#cards/' + k) < 0; }).map(function (k) { return ['#cards/' + k, '🃏', DECKS[k][0] + ' flashcards', 'Tap the card to flip it']; });
+    var pracLinks = links.filter(function (l) { return /^#cards\//.test(l[0]); }).concat(decks);
+    var nDone = function (list) { return list.filter(function (a) { return best(s.id + ':' + a.id) !== undefined; }).length; };
+    var hub = { base: '#s/' + s.id, sections: [
+      { key: 'sim', blurb: 'Tap any part to see what it is. Put one on the board in class.', items: links.filter(function (l) { return SIMLINK.test(l[0]); }).map(linkTile) },
+      { key: 'learn', blurb: 'Notes with pictures. Tap 🔊 to hear any part.', note: (notes.length + (id === 'name' ? AN.clues.length : 0)) + ' topics', done: tried > 0,
+        items: links.filter(function (l) { return !SIMLINK.test(l[0]) && !/^#cards\//.test(l[0]); }).map(linkTile),
+        html: '<div class="card">' + h + '</div>' },
+      { key: 'practice', blurb: 'Labeling, sorting, matching, and flashcards. Every wrong answer tells you why.', note: pracActs.length + pracLinks.length + ' activities · ' + nDone(pracActs) + ' of ' + pracActs.length + ' tried',
+        done: nDone(pracActs) >= pracActs.length, items: pracActs.map(actTile).concat(pracLinks.map(linkTile)) },
+      { key: 'quiz', note: quizActs.length === 1 ? (best(s.id + ':' + quizActs[0].id) !== undefined ? 'Best ' + best(s.id + ':' + quizActs[0].id) + '%' : '1 quiz') : quizActs.length + ' quizzes',
+        done: quizActs.length > 0 && nDone(quizActs) >= quizActs.length, items: quizActs.map(actTile) }
+    ] };
+    if (sec && !KHUB.has(hub, sec)) sec = '';
+    page(sec ? ['#s/' + s.id, s.name] : ['#', 'Home'],
+      '<div class="card ptitle" style="border-color:' + s.color + (sec ? ';padding:10px 16px' : '') + '"><h2>' + s.emoji + ' ' + esc(s.name) + '</h2>' + (sec ? '' : '<div class="lead" style="margin-bottom:0">' + esc(s.blurb) + '</div>') + '</div>' +
+      '<div class="kh" style="--uc:' + s.color + '">' + (sec ? KHUB.section(hub, sec) : KHUB.chooser(hub)) + '</div>');
   }
 
   function explore(dia) {
@@ -1293,7 +1312,7 @@
     cleanBank();
     var h = location.hash.replace(/^#\/?/, '');
     var p = h.split('/');
-    if (p[0] === 's') return secPage(p[1]);
+    if (p[0] === 's') return secPage(p[1], p[2] || '');
     if (p[0] === 'a') {
       var s = SEC[p[1]]; if (!s) return home();
       var a = s.acts.filter(function (x) { return x.id === p[2]; })[0]; if (!a) return secPage(s.id);

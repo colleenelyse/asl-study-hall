@@ -241,7 +241,7 @@
       '<span class="lmeta">' + (terms.length ? terms.length + ' key terms' : n.b.length + ' ideas') + (n.g ? ' · 🗺️ ' + esc(HG.graphNames[n.g] || 'diagram') : '') + '</span></span>' + (read ? '<span class="lread">✅</span>' : '') + '</summary>' +
       '<div class="lbody">' + sayBtn(n.h + '. ' + n.b.join('. '), 'Read it to me') + body + '</div></details>';
   }
-  function unitPage(u) {
+  function unitPage(u, sec) {
     var m = UNITS[u], d = U(u);
     if (!has(u)) { page(['#', 'Home'], '<div class="card"><h2>' + m.emoji + ' Unit ' + u + ': ' + m.name + '</h2><p class="lead">This unit is still being written. Check back soon!</p></div>'); return; }
     var hard = d.q.filter(function (x) { return x.lvl === 2; }).length;
@@ -249,22 +249,31 @@
     var gr = Object.keys(HG.graphUnit).filter(function (g) { return HG.graphUnit[g] === u; });
     var ds = HG.drillOrder.filter(function (id) { return HG.drill[id].count(u); });
     var nread = d.notes.filter(function (n, i) { return store.seen['n' + u + ':' + i]; }).length;
-    function tile(href, icon, name, p, best) { return '<a class="ptile" href="' + href + '"><span class="pti">' + icon + '</span><b>' + name + '</b><span class="ptp">' + p + '</span>' + (best != null ? '<span class="lt">Best ' + best + '%</span>' : '') + '</a>'; }
     var traps = (d.traps || []).map(function (t) { return '<div class="trapc"><div class="trx">❌ ' + t[0] + '</div><div class="trf">✅ ' + t[1] + '</div>' + sayBtn(t[0] + '. ' + t[1]) + '</div>'; }).join('');
-    page(['#', 'Home'],
-      '<div class="uhero" style="--uc:' + m.color + '"><div class="uhe"><img class="uhimg" src="img/u' + u + '.jpg?v=1" alt=""></div><div><div class="uhn">Unit ' + u + ' · ' + m.w + ' of the AP exam</div><h2>' + m.name + '</h2><div class="uhb">' + m.blurb + '</div>' +
+    /* 2026-12-11 unit hub (kit/hub.js): Simulators for class first (labs + models to show), then Learn · Practice · Quiz, each on its own page (#u/3/learn) */
+    var hub = { base: '#u/' + u, sections: [
+      { key: 'sim',
+        items: [].concat(labs.map(function (id) { var l = HG.labs[id]; return { href: '#lab/' + id, icon: l.icon, name: esc(l.name), sub: 'Hands-on lab' }; }),
+          gr.map(function (g) { return { href: '#graph/' + g, icon: '🗺️', name: esc(HG.graphNames[g] || g), sub: 'Model to show and explain' }; })) },
+      { key: 'learn', note: nread + ' of ' + d.notes.length + ' lessons read', done: nread >= d.notes.length,
+        items: (HG.SG || []).some(function (x) { return x.u === u; }) ? [{ href: '#sg/' + u, icon: '📋', name: 'Study guide terms', sub: 'Your final’s term list' }] : [],
+        html: (gr.length ? '<div class="sem">🗺️ Models</div><div class="mstrip">' + gr.map(function (g) { return '<button class="mthumb zoomable" data-dia="' + g + '">' + HG.g(g) + '<span>' + esc(HG.graphNames[g]) + '</span></button>'; }).join('') + '</div>' : '') +
+          '<div class="sem">📖 Lessons</div><div class="tnav">' + d.notes.map(function (n, i) { var num = (/^(\d+\.\d+)/.exec(n.h) || [])[1] || (i + 1); return '<button class="chipbtn' + (store.seen['n' + u + ':' + i] ? ' on' : '') + '" data-go="' + i + '" title="' + esc(n.h) + '">' + num + '</button>'; }).join('') + '</div>' +
+          d.notes.map(function (n, i) { return lessonCard(u, n, i, m.color); }).join('') },
+      { key: 'practice', done: false,
+        items: [].concat([{ href: '#cards/' + u, icon: '🃏', name: 'Flashcards', sub: d.cards.length + ' cards' }],
+          ds.map(function (id) { var dd = HG.drill[id]; return { href: '#drill/' + id + '/' + u, icon: dd.icon, name: esc(dd.name), sub: dd.blurb, best: store.best['d-' + id + u] }; })),
+        html: traps ? '<div class="sem">⚠️ Common traps: the mistake and the fix</div><div class="trapgrid">' + traps + '</div>' : '' },
+      { key: 'quiz', done: unitBest(u) != null,
+        items: [].concat([{ href: '#quiz/' + u, icon: '❓', name: 'Quick quiz', sub: '10 from the whole unit', best: store.best['u' + u] }],
+          hard ? [{ href: '#quiz/' + u + '/hard', icon: '🔥', name: 'AP-level challenge', sub: '10 harder questions', best: store.best['u' + u + 'h'] }] : [],
+          d.frq && d.frq.length ? [{ href: '#frq/' + u, icon: '✍️', name: 'Free response', sub: d.frq.length + ' AP-style questions' }] : []) }
+    ] };
+    hub.sections[0].items.length > 6 && (hub.simCap = 4); if (sec && !KHUB.has(hub, sec)) sec = '';
+    page(sec ? ['#u/' + u, 'Unit ' + u] : ['#', 'Home'],
+      '<div class="uhero' + (sec ? ' kh-compact' : '') + '" style="--uc:' + m.color + '"><div class="uhe"><img class="uhimg" src="img/u' + u + '.jpg?v=1" alt=""></div><div><div class="uhn">Unit ' + u + ' · ' + m.w + ' of the AP exam</div><h2>' + m.name + '</h2><div class="uhb">' + m.blurb + '</div>' +
       '<div class="pills"><span>📖 ' + d.notes.length + ' topics</span><span>❓ ' + d.q.length + ' questions</span><span>🃏 ' + d.cards.length + ' flashcards</span>' + (gr.length ? '<span>🗺️ ' + gr.length + ' models</span>' : '') + '<span>✅ ' + nread + ' of ' + d.notes.length + ' read</span></div></div></div>' +
-      (gr.length ? '<div class="mstrip">' + gr.map(function (g) { return '<button class="mthumb zoomable" data-dia="' + g + '">' + HG.g(g) + '<span>' + esc(HG.graphNames[g]) + '</span></button>'; }).join('') + '</div>' : '') +
-      '<div class="ptiles">' + tile('#quiz/' + u, '❓', 'Quick quiz', '10 from the whole unit', store.best['u' + u]) +
-      (hard ? tile('#quiz/' + u + '/hard', '🔥', 'AP-level challenge', '10 harder questions', store.best['u' + u + 'h']) : '') +
-      tile('#cards/' + u, '🃏', 'Flashcards', d.cards.length + ' cards') +
-      ((HG.SG || []).some(function (x) { return x.u === u; }) ? tile('#sg/' + u, '📋', 'Study guide terms', 'Your final’s term list') : '') +
-      ds.map(function (id) { var dd = HG.drill[id]; return tile('#drill/' + id + '/' + u, dd.icon, dd.name, dd.blurb, store.best['d-' + id + u]); }).join('') +
-      labs.map(function (id) { var l = HG.labs[id]; return tile('#lab/' + id, l.icon, l.name, 'Hands-on lab'); }).join('') +
-      (d.frq && d.frq.length ? tile('#frq/' + u, '✍️', 'Free response', d.frq.length + ' AP-style questions') : '') + '</div>' +
-      '<div class="sem">📖 Lessons</div><div class="tnav">' + d.notes.map(function (n, i) { var num = (/^(\d+\.\d+)/.exec(n.h) || [])[1] || (i + 1); return '<button class="chipbtn' + (store.seen['n' + u + ':' + i] ? ' on' : '') + '" data-go="' + i + '" title="' + esc(n.h) + '">' + num + '</button>'; }).join('') + '</div>' +
-      d.notes.map(function (n, i) { return lessonCard(u, n, i, m.color); }).join('') +
-      (traps ? '<div class="sem">⚠️ Common traps: the mistake and the fix</div><div class="trapgrid">' + traps + '</div>' : ''));
+      (sec ? KHUB.section(hub, sec) : KHUB.chooser(hub)));
     app.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { var el = document.getElementById('les-' + b.dataset.go); el.open = true; el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });
     app.querySelectorAll('.markread').forEach(function (b) { b.onclick = function () { var k = b.dataset.k; if (store.seen[k]) delete store.seen[k]; else store.seen[k] = 1; save(); b.textContent = store.seen[k] ? '✅ Read' : '☐ Mark as read'; }; });
     function checkOne(c) {
@@ -536,7 +545,7 @@
     var h = location.hash.replace(/^#\/?/, ''), p = h.split('/');
     try {
       if (!h) return home();
-      if (p[0] === 'u') return unitPage(+p[1]);
+      if (p[0] === 'u') return unitPage(+p[1], p[2] || '');
       if (p[0] === 'quiz') return quizRoute(+p[1], p[2], p[3]);
       if (p[0] === 'final') return finalPage(p[1]);
       if (p[0] === 'sg') return sgPage(p[1] ? +p[1] : 0);
