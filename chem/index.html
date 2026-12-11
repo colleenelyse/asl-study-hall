@@ -773,14 +773,18 @@ h2 .k-ic,.ughead .k-ic{color:var(--accent)}
   }
   var REVIEWA = {
     id: 'reviewa', title: 'Accel Semester 1 Review', icon: '⚡', blurb: 'Chem Accel’s Semester 1 topics: atoms, the periodic table, naming, bonding and reactions. A random mix, with the extra Accel skills.',
-    example: function () { return C.pick([C.ACT_AVGMASS, C.ACT_ECONFIG, C.ACT_COULOMB, C.ACT_LEWIS, C.ACT_PREDICT]).example(); },
+    example: function () { var ex = [C.ACT_AVGMASS, C.ACT_ECONFIG, C.ACT_COULOMB, C.ACT_LEWIS, C.ACT_PREDICT].filter(C.actOpen); return C.pick(ex.length ? ex : reviewaLists().plain).example(); },
     make: function () {
-      var plain = [C.ACT_MATTER, C.ACT_ISOTOPE, C.ACT_CLASSIFY, C.ACT_TRENDS, C.ACT_NAMES, C.ACT_LEWIS, C.ACT_POLARITY, C.ACT_IMF, C.ACT_BONDS, C.ACT_RXTYPES, C.ACT_PREDICT];
-      var acc = [C.ACT_AVGMASS, C.ACT_ECONFIG, C.ACT_ECONFIG, C.ACT_COULOMB, C.ACT_LEWIS, C.ACT_PREDICT, C.ACT_POLARITY, C.ACT_IMF, C.ACT_TRENDS, C.ACT_BONDS, C.ACT_NAMES];
-      if (Math.random() < 0.55) { var a = C.pick(acc); return a.accelMake ? a.accelMake() : a.make(); }
+      var L = reviewaLists(), plain = L.plain, acc = L.acc;
+      if (acc.length && (!plain.length || Math.random() < 0.55)) { var a = C.pick(acc); return a.accelMake ? a.accelMake() : a.make(); }
       return C.pick(plain).make();
     }
   };
+  /* 2026-12-11 Teacher Portal: activities only from open units */
+  function reviewaLists() {
+    return { plain: [C.ACT_MATTER, C.ACT_ISOTOPE, C.ACT_CLASSIFY, C.ACT_TRENDS, C.ACT_NAMES, C.ACT_LEWIS, C.ACT_POLARITY, C.ACT_IMF, C.ACT_BONDS, C.ACT_RXTYPES, C.ACT_PREDICT].filter(C.actOpen),
+      acc: [C.ACT_AVGMASS, C.ACT_ECONFIG, C.ACT_ECONFIG, C.ACT_COULOMB, C.ACT_LEWIS, C.ACT_PREDICT, C.ACT_POLARITY, C.ACT_IMF, C.ACT_TRENDS, C.ACT_BONDS, C.ACT_NAMES].filter(C.actOpen) };
+  }
   function route() {
     var p = (location.hash.replace(/^#\/?/, '') || '').split('/');
     window.scrollTo(0, 0);
@@ -798,7 +802,7 @@ h2 .k-ic,.ughead .k-ic{color:var(--accent)}
     if (p[0] === 'math') return C.mathPage(stage);
     if (p[0] === 'detect') return C.detectPage(stage, p[1]);
     if (p[0] === 'missed') return C.pageMissed(stage, p);
-    if (p[0] === 'reviewa') return C.activity(stage, REVIEWA, 'go');
+    if (p[0] === 'reviewa') { var RL = reviewaLists(); if (!RL.plain.length && !RL.acc.length) { stage.innerHTML = '<div class="card"><div class="levelhead"><a class="back" href="#/">↩ All Units</a><h2>⚡ ' + REVIEWA.title + '</h2></div><p>' + C.NONE_OPEN + '</p></div>'; return; } return C.activity(stage, REVIEWA, 'go'); }
     if (p[0] === 'words') { var wu = UNITS.filter(function (x) { return x.n === parseInt(p[1], 10); })[0], wq = wu && C.wordQuiz(wu.n, wu.name); if (wq) return C.activity(stage, wq, 'go'); }
     if (p[0] === 'ureview') { var un = parseInt(p[1], 10); location.replace('#/' + (un <= 4 ? 'review' : 'review2') + '/go/mix/' + un); return; }
     if (A[p[0]] && A[p[0]].page) return C.labOpen(stage, A[p[0]]);

@@ -960,7 +960,8 @@
     });
   }
 
-  function setsFor(u) { return SORTS.filter(function (s) { return !u || s.u === u; }); }
+  function uOpen(k) { return !window.ASLF || window.ASLF.show('u' + k); }  // 2026-12-11 Teacher Portal: all-units drills skip closed units
+  function setsFor(u) { return SORTS.filter(function (s) { return u ? s.u === u : uOpen(s.u); }); }
   function fill(list, n) {
     // n items from list; reuse (with new examples) when the list is short, never the same set twice in a row
     var out = [], bag = [];
@@ -1073,7 +1074,7 @@
       };
     });
   }
-  function ordFor(u) { return ORD.filter(function (c) { return !u || c[0] === u; }); }
+  function ordFor(u) { return ORD.filter(function (c) { return u ? c[0] === u : uOpen(c[0]); }); }
   function ordItem(c) {
     return { u: c[0], t: c[1], render: orderRender, prompt: c[2], steps: c[3], why: c[4], skill: 'order',
       q: esc(c[2]), ch: [{ t: esc(c[3].join(' → ')), ok: true, why: esc(c[4]) }] };
@@ -1127,14 +1128,14 @@
     });
   }
   function matchCount(u) {
-    var t = 0; [1, 2, 3, 4, 5, 6, 7].forEach(function (k) { if (!u || k === u) t += Math.floor(cardPool(k).length / 5); }); return t;
+    var t = 0; [1, 2, 3, 4, 5, 6, 7].forEach(function (k) { if (u ? k === u : uOpen(k)) t += Math.floor(cardPool(k).length / 5); }); return t;
   }
   HG.drill.match = {
     name: 'Match it', icon: '🔗', blurb: 'Match AP vocabulary terms to their meanings, 5 at a time.',
     make: function (u, n) {
       var pools = {}, out = [];
       function refill(k) { pools[k] = shuffle(cardPool(k)); }
-      [1, 2, 3, 4, 5, 6, 7].forEach(function (k) { if (!u || k === u) refill(k); });
+      [1, 2, 3, 4, 5, 6, 7].forEach(function (k) { if (u ? k === u : uOpen(k)) refill(k); });
       for (var tries = 0; out.length < n && tries < 400; tries++) {
         var ks = Object.keys(pools).filter(function (k) { return cardPool(+k).length >= 5; }); if (!ks.length) break;
         var k = +ks[Math.floor(Math.random() * ks.length)];

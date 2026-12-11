@@ -23,7 +23,10 @@
   ];
   var ALL = [1, 2, 3, 4, 5, 6, 7];
   function U(n) { return HG.U[n] || { notes: [], traps: [], cards: [], q: [], frq: [] }; }
-  function ready(n) { return !!(HG.U[n] && HG.U[n].q && HG.U[n].q.length); }
+  function has(n) { return !!(HG.U[n] && HG.U[n].q && HG.U[n].q.length); }
+  function unitOpen(id) { return !window.ASLF || window.ASLF.show(id); }  // 2026-12-11 Teacher Portal: closed units stay out of mixed practice (ids u1..u7 in features.json)
+  function ready(n) { return has(n) && unitOpen('u' + n); }
+  var CLOSED_MSG = 'Your teacher hasn’t opened any units for this yet.';
 
   /* ---------- read aloud ---------- */
   var voice = null, speakingBtn = null;
@@ -166,6 +169,7 @@
   function weighted(n, scope) {
     var avail = (scope === 'sem1' ? SEM1.units : ALL).filter(ready), W = function (u) { return scope === 'sem1' ? SEM1.wt[u] : UNITS[u].wt; }, tot = 0;
     avail.forEach(function (u) { tot += W(u); });
+    if (!avail.length) return [];
     var counts = {}, sum = 0;
     avail.forEach(function (u) { counts[u] = Math.floor(n * W(u) / tot); sum += counts[u]; });
     var rems = avail.slice().sort(function (a, b) { return (n * W(b) / tot % 1) - (n * W(a) / tot % 1); });
@@ -195,7 +199,7 @@
     var ns = nextStep();
     var tile = function (u) {
       var m = UNITS[u], b = unitBest(u);
-      return '<a class="utile" href="#u/' + u + '" style="--uc:' + m.color + '"><div class="upic"><img src="img/u' + u + '.jpg?v=1" alt="" loading="lazy"><span class="un">' + u + '</span></div><h3>' + m.name + '</h3><div class="ut">' + m.w + ' of the AP exam</div>' + (b != null ? '<div class="best">Best: ' + b + '%</div>' : ready(u) ? '' : '<div class="ut">Coming soon</div>') + '</a>';
+      return '<a class="utile" href="#u/' + u + '" style="--uc:' + m.color + '"><div class="upic"><img src="img/u' + u + '.jpg?v=1" alt="" loading="lazy"><span class="un">' + u + '</span></div><h3>' + m.name + '</h3><div class="ut">' + m.w + ' of the AP exam</div>' + (b != null ? '<div class="best">Best: ' + b + '%</div>' : has(u) ? '' : '<div class="ut">Coming soon</div>') + '</a>';
     };
     var tiles = [1, 2, 3, 4].map(tile).join(''), tiles2 = [5, 6, 7].map(tile).join('');
     var bank = Object.keys(store.bank).length;
@@ -237,7 +241,7 @@
   }
   function unitPage(u) {
     var m = UNITS[u], d = U(u);
-    if (!ready(u)) { page(['#', 'Home'], '<div class="card"><h2>' + m.emoji + ' Unit ' + u + ': ' + m.name + '</h2><p class="lead">This unit is still being written. Check back soon!</p></div>'); return; }
+    if (!has(u)) { page(['#', 'Home'], '<div class="card"><h2>' + m.emoji + ' Unit ' + u + ': ' + m.name + '</h2><p class="lead">This unit is still being written. Check back soon!</p></div>'); return; }
     var hard = d.q.filter(function (x) { return x.lvl === 2; }).length;
     var labs = HG.labOrder.filter(function (id) { return HG.labs[id].unit === u; });
     var gr = Object.keys(HG.graphUnit).filter(function (g) { return HG.graphUnit[g] === u; });
@@ -317,15 +321,17 @@
     });
     document.getElementById('start').onclick = function () {
       var timed = document.getElementById('tmr').checked;
+      if (!weighted(1, scope).length) { page(['#final/' + scope, 'Practice final'], '<div class="card">' + CLOSED_MSG + '</div>'); return; }
       runQuiz({ title: (sem ? 'Semester 1 final' : 'AP practice final') + ' (' + st.len + ')', key: sem ? 'sem1' : 'final', back: ['#final/' + scope, 'Practice final'], test: st.how === 'test', minutes: timed ? st.len : 0, items: weighted(st.len, scope), remake: function () { return weighted(st.len, scope); } });
     };
   }
 
   /* ---------- the class study guide terms (sg.js: HG.SG) ---------- */
+  function sgOpen(x, u) { return u ? x.u === u : unitOpen('u' + x.u); }  // all-units list: skip closed units
   function sgPage(u) {
-    var list = (HG.SG || []).filter(function (x) { return !u || x.u === u; });
-    if (!list.length) { page(['#', 'Home'], '<div class="card">The study guide terms are coming soon.</div>'); return; }
-    var units = [1, 2, 3, 4].filter(function (k) { return (HG.SG || []).some(function (x) { return x.u === k; }); });
+    var list = (HG.SG || []).filter(function (x) { return sgOpen(x, u); });
+    if (!list.length) { page(['#', 'Home'], '<div class="card">' + ((HG.SG || []).length && !u ? CLOSED_MSG : 'The study guide terms are coming soon.') + '</div>'); return; }
+    var units = [1, 2, 3, 4].filter(function (k) { return unitOpen('u' + k) && (HG.SG || []).some(function (x) { return x.u === k; }); });
     var intro = 'Every key term from your Semester 1 study guide, the way your teacher asks for it: the definition, an explanation, a real example, and how it relates to another term. Cover the right side and say each part out loud, then check.';
     page(['#', 'Home'], '<div class="card guide"><h2>📋 Final study guide terms</h2><p class="lead">' + intro + ' ' + sayBtn(intro) + '</p>' +
       '<div class="chips"><a class="chipbtn' + (u ? '' : ' on') + '" href="#sg">All units</a>' + units.map(function (k) { return '<a class="chipbtn' + (u === k ? ' on' : '') + '" href="#sg/' + k + '">Unit ' + k + '</a>'; }).join('') + '</div>' +
@@ -338,7 +344,7 @@
       }).join('') + '</div>');
   }
   function sgItems(u, n) {
-    var list = (HG.SG || []).filter(function (x) { return !u || x.u === u; });
+    var list = (HG.SG || []).filter(function (x) { return sgOpen(x, u); });
     return shuffle(list).slice(0, n).map(function (x) {
       var pool = shuffle((HG.SG || []).filter(function (y) { return y !== x && y.u === x.u && y.term !== x.term; })).slice(0, 3);
       var askEx = Math.random() < 0.4;
@@ -347,8 +353,9 @@
     });
   }
   function sgCards(u) {
-    var list = shuffle((HG.SG || []).filter(function (x) { return !u || x.u === u; }));
+    var list = shuffle((HG.SG || []).filter(function (x) { return sgOpen(x, u); }));
     var i = 0, flipped = false, back = ['#sg' + (u ? '/' + u : ''), 'Study guide terms'];
+    if (!list.length) { page(back, '<div class="card">' + CLOSED_MSG + '</div>'); return; }
     function show() {
       if (i >= list.length) { page(back, '<div class="card score"><div class="big">🃏</div><h2>Deck done!</h2><div class="actions" style="justify-content:center"><a class="btn primary" href="#sgcards/' + (u || 0) + '/' + Date.now() + '">Shuffle and go again</a><a class="btn" href="' + back[0] + '">Back</a></div></div>'); return; }
       var x = list[i], b = '<b>Definition:</b> ' + x.def + '<br><b>Example:</b> ' + x.ex + '<br><b>Relate:</b> ' + x.relate;
@@ -366,17 +373,18 @@
   function reviewPage() {
     var keys = Object.keys(store.bank);
     if (!keys.length) { page(['#', 'Home'], '<div class="card"><h2>🔁 Review my mistakes</h2><p class="lead">Nothing here yet. When you miss a question anywhere on the site, it lands here. Get it right once and it leaves.</p></div>'); return; }
-    var items = keys.map(function (k) { var p = k.split(':'); return item(+p[0], +p[1]); }).filter(Boolean);
-    runQuiz({ title: 'Review my mistakes', back: ['#', 'Home'], items: pickN(items, 10), remake: function () { return pickN(Object.keys(store.bank).map(function (k) { var p = k.split(':'); return item(+p[0], +p[1]); }).filter(Boolean), 10); } });
+    var items = keys.map(function (k) { var p = k.split(':'); return unitOpen('u' + p[0]) ? item(+p[0], +p[1]) : null; }).filter(Boolean);  // saved mistakes from closed units are kept, just skipped
+    if (!items.length) { page(['#', 'Home'], '<div class="card"><h2>🔁 Review my mistakes</h2><p class="lead">' + CLOSED_MSG + '</p></div>'); return; }
+    runQuiz({ title: 'Review my mistakes', back: ['#', 'Home'], items: pickN(items, 10), remake: function () { return pickN(Object.keys(store.bank).map(function (k) { var p = k.split(':'); return unitOpen('u' + p[0]) ? item(+p[0], +p[1]) : null; }).filter(Boolean), 10); } });
   }
 
   /* ---------- flashcards ---------- */
   function cardsPage(which) {
     var list = [];
-    (which === 'all' ? ALL : [+which]).forEach(function (u) { U(u).cards.forEach(function (c, i) { list.push({ u: u, k: u + ':' + i, f: c[0], b: c[1] }); }); });
+    (which === 'all' ? ALL.filter(function (u) { return unitOpen('u' + u) && unitOpen('u' + u + '.cards'); }) : [+which]).forEach(function (u) { U(u).cards.forEach(function (c, i) { list.push({ u: u, k: u + ':' + i, f: c[0], b: c[1] }); }); });
     var back = which === 'all' ? ['#', 'Home'] : ['#u/' + which, 'Unit ' + which];
     var deck = shuffle(list.filter(function (c) { return !store.cards[c.k]; }));
-    if (!list.length) { page(back, '<div class="card">No cards yet.</div>'); return; }
+    if (!list.length) { page(back, '<div class="card">' + (which === 'all' && window.ASLF ? CLOSED_MSG : 'No cards yet.') + '</div>'); return; }
     var i = 0, flipped = false;
     function show() {
       if (i >= deck.length) {
@@ -402,6 +410,7 @@
     var out = '';
     ALL.forEach(function (u) {
       if (only && u !== only) return;
+      if (!only && !(unitOpen('u' + u) && unitOpen('u' + u + '.frq'))) return;
       var f = U(u).frq || []; if (!f.length) return;
       out += '<div class="card"><h3 class="ch">' + UNITS[u].emoji + ' Unit ' + u + ': ' + UNITS[u].name + '</h3>' + f.map(function (x, i) {
         var s = store.frq[u + ':' + i];
@@ -441,7 +450,7 @@
   /* ---------- graphs ---------- */
   function graphsPage() {
     var out = '';
-    ALL.forEach(function (u) {
+    ALL.filter(function (u) { return unitOpen('u' + u); }).forEach(function (u) {
       var gs = Object.keys(HG.graphUnit).filter(function (g) { return HG.graphUnit[g] === u; });
       out += '<div class="sem">' + UNITS[u].emoji + ' Unit ' + u + ': ' + UNITS[u].name + '</div><div class="gal">' + gs.map(function (g) { return '<a href="#graph/' + g + '">' + HG.g(g) + HG.graphNames[g] + '</a>'; }).join('') + '</div>';
     });
@@ -484,6 +493,7 @@
   function drillRoute(id, u) {
     var d = HG.drill[id]; if (!d) return home();
     var make = function () { return d.make(u || 0, 10); };
+    if (!u && window.ASLF && !ALL.some(function (k) { return unitOpen('u' + k) && d.count(k); })) return page(['#drills', 'Drills'], '<div class="card">' + CLOSED_MSG + '</div>');
     runQuiz({ title: d.name + (u ? ': Unit ' + u : ': all units'), key: 'd-' + id + (u || ''), back: u ? ['#u/' + u, 'Unit ' + u] : ['#drills', 'Drills'], items: make(), remake: make });
   }
   function drillsPage() {
@@ -500,17 +510,18 @@
   function streak() { var dl = store.daily || {}; return dl.d === today() || dl.d === yesterday() ? dl.streak || 0 : 0; }
   function dailyItems() {
     // saved mistakes first, then weak units, then a little of everything; plus 2 drill items
-    var out = [], bank = shuffle(Object.keys(store.bank)).slice(0, 4).map(function (k) { var p = k.split(':'); return item(+p[0], +p[1]); }).filter(Boolean);
+    var out = [], bank = shuffle(Object.keys(store.bank).filter(function (k) { return unitOpen('u' + k.split(':')[0]); })).slice(0, 4).map(function (k) { var p = k.split(':'); return item(+p[0], +p[1]); }).filter(Boolean);
     out = out.concat(bank);
     var weak = SEM1.units.filter(ready).sort(function (a, b) { return (unitBest(a) == null ? -1 : unitBest(a)) - (unitBest(b) == null ? -1 : unitBest(b)); }).slice(0, 3);
     var have = {}; out.forEach(function (x) { have[x.key] = 1; });
     var pool = shuffle([].concat.apply([], weak.map(function (u) { return unitItems(u); })).concat(shuffle([].concat.apply([], SEM1.units.filter(ready).map(function (u) { return unitItems(u, function (x) { return inScope(u, x, 'sem1'); }); }))).slice(0, 20)));
     pool.forEach(function (x) { if (out.length < 8 && !have[x.key]) { have[x.key] = 1; out.push(x); } });
     var ds = HG.drillOrder.filter(function (id) { return !HG.drill[id].noDaily; });
-    shuffle(ds).slice(0, 2).forEach(function (id) { var us = SEM1.units.filter(function (k) { return HG.drill[id].count(k); }); if (!us.length) return; var m = HG.drill[id].make(us[Math.floor(Math.random() * us.length)], 1); if (m && m[0]) out.push(m[0]); });
+    shuffle(ds).slice(0, 2).forEach(function (id) { var us = SEM1.units.filter(function (k) { return unitOpen('u' + k) && HG.drill[id].count(k); }); if (!us.length) return; var m = HG.drill[id].make(us[Math.floor(Math.random() * us.length)], 1); if (m && m[0]) out.push(m[0]); });
     return shuffle(out).slice(0, 10);
   }
   function dailyPage() {
+    if (window.ASLF && !SEM1.units.some(ready)) return page(['#', 'Home'], '<div class="card">' + CLOSED_MSG + '</div>');
     runQuiz({ title: 'Daily 10', key: 'daily', back: ['#', 'Home'], items: dailyItems(), remake: dailyItems, onFinish: function () {
       var dl = store.daily || {}, t = today();
       if (dl.d !== t) { dl.streak = dl.d === yesterday() ? (dl.streak || 0) + 1 : 1; dl.d = t; dl.best = Math.max(dl.best || 0, dl.streak); store.daily = dl; save(); }

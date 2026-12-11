@@ -87,7 +87,7 @@
   function pickQs(n) {      // missed and due questions first (up to 40%), then the rest at random
     var k = K(), p = k.reviewPool(), out = p.missed.concat(p.due).slice(0, Math.ceil(n * 0.4)), seen = {};
     out.forEach(function (id) { seen[id] = 1; });
-    shuffle(Object.keys(k.Q)).forEach(function (id) { if (out.length < n && !seen[id]) { out.push(id); seen[id] = 1; } });
+    shuffle(Object.keys(k.Q)).forEach(function (id) { if (out.length < n && !seen[id] && (!k.qOpen || k.qOpen(id))) { out.push(id); seen[id] = 1; } });
     return shuffle(out).map(function (id) { var q = k.Q[id]; delete q._order; return q; });
   }
   function ask(box, q, num, total, onAnswer) {      // the course's own question screen; onAnswer(ok) after a tap
@@ -108,6 +108,7 @@
   function drag(main) {
     css(); var lv = dragLv, N = 24;
     var bots, me, qs = pickQs(N), i = 0, streak = 0, nitro = false, right = 0, over = false;
+    if (!qs.length) { main.innerHTML = '<div class="card"><h2>🏎️ Drag Strip</h2><p>Your teacher hasn’t opened any units for this yet.</p><a class="btn" href="#/games">🎮 Games</a></div>'; return; }      // 2026-12-11 Teacher Portal
     function setup() { bots = shuffle(CARS.filter(function (c) { return c[2] === 'c' && c[0] !== favCar(); })).slice(0, 3).map(function (c, i) { return { id: c[0], name: c[1], pos: 0, sp: 6.2 + lv * 0.9 + i * 0.5 }; });
     me = { id: favCar(), name: 'You', pos: 0 }; }
     function track() {
@@ -152,6 +153,7 @@
   function coneSvg() { return '<svg viewBox="0 0 100 120" style="width:100%"><polygon points="50,6 82,104 18,104" fill="#ff7a1a"/><polygon points="40,36 60,36 66,56 34,56" fill="#fff"/><polygon points="29,70 71,70 76,86 24,86" fill="#fff"/><rect x="8" y="102" width="84" height="12" rx="4" fill="#e05a00"/></svg>'; }
   function cones(main) {
     css(); var N = 10, qs = pickQs(N), i = 0, right = 0;
+    if (!qs.length) { main.innerHTML = '<div class="card"><h2>🎁 Mystery Cones</h2><p>Your teacher hasn’t opened any units for this yet.</p><a class="btn" href="#/games">🎮 Games</a></div>'; return; }      // 2026-12-11 Teacher Portal
     var me, pl;
     function setup() { me = { id: favCar(), name: 'You', s: 0, me: true }; pl = [me].concat(shuffle(CARS.filter(function (c) { return c[2] === 'c' && c[0] !== me.id; })).slice(0, 3).map(function (c) { return { id: c[0], name: c[1], s: 0 }; })); }
     function leader(p) { var o = pl.filter(function (x) { return x !== p; }).sort(function (a, b) { return b.s - a.s; })[0]; return o; }

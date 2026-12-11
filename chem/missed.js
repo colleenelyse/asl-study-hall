@@ -12,8 +12,10 @@
     '.msnote{font-size:13.5px;color:var(--muted,#a4aaca);margin-top:10px}.mshead{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.mshead .tag{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:3px 10px}</style>';
   function ago(t) { var d = Math.round((Date.now() - t) / 86400000); return d <= 0 ? 'today' : d === 1 ? 'yesterday' : d + ' days ago'; }
   function pips(ok) { return '<span class="pips" title="Right ' + ok + ' of 2 times">' + '<i class="' + (ok > 0 ? 'on' : '') + '"></i><i class="' + (ok > 1 ? 'on' : '') + '"></i></span>'; }
+  /* 2026-12-11 Teacher Portal: questions from a closed unit stay saved but are skipped while it is closed */
+  function openMiss() { return C.missList().filter(function (x) { return C[x.g.k] && (x.u == null || C.unitOpen(x.u)); }); }
   function list(stage) {
-    var l = C.missList().filter(function (x) { return C[x.g.k]; });
+    var l = openMiss();
     var h = CSS + '<div class="card"><div class="levelhead"><a class="back" href="#/">↩ All Units</a><h2>🔁 My Missed Questions</h2><span class="blurb">Every problem you missed, saved so you can try the exact same one again. Get it right with no hints, then get one like it right, and it leaves your list.</span></div>';
     if (!l.length) h += '<div class="msempty"><b>Nothing here yet 🎉</b>When you miss a step in practice or on Test Day, the problem shows up here.</div>';
     else {
@@ -31,7 +33,7 @@
   }
   /* practice: one saved item (index) or the whole list, oldest-first is not needed: newest first, one at a time */
   function practice(stage, idx) {
-    var queue = C.missList().filter(function (x) { return C[x.g.k]; }).map(function (x) { return x.id; });
+    var queue = openMiss().map(function (x) { return x.id; });
     if (idx != null && queue[idx]) queue = [queue[idx]];
     if (!queue.length) { location.hash = '#/missed'; return; }
     var qi = 0;

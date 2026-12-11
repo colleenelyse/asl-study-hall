@@ -449,7 +449,7 @@
   }
   function lockStamp() { locked = true; document.querySelectorAll('.dt-st').forEach(function (b) { b.disabled = true; }); }
   function onPage() { return !!document.querySelector('.dtpage'); }
-  function recipesFor(u) { return R.filter(function (r) { return u === 'any' || r.u === +u; }); }
+  function recipesFor(u) { return R.filter(function (r) { return C.unitOpen(r.u) && (u === 'any' || r.u === +u); }); } /* 2026-12-11: closed units' cases are skipped */
 
   /* ======================= the page: case board, rank, evidence ======================= */
   if (!document.getElementById('dtCss')) {
@@ -507,7 +507,7 @@
       '<li>Ranks: 🔰 Rookie → 🕵️ Detective (30) → 🔎 Inspector (90) → 🎖️ Chief Inspector (200). Saved on this device only.</li></ul></details>';
   }
   function boardHtml(sel) {
-    return '<div class="dt-cork" role="group" aria-label="Pick a case file">' + ['any'].concat(UNITS_WITH).map(function (u) {
+    return '<div class="dt-cork" role="group" aria-label="Pick a case file">' + ['any'].concat(UNITS_WITH.filter(function (u) { return C.unitOpen(u); })).map(function (u) {
       var n = recipesFor(u).length;
       return '<button type="button" class="dt-file' + (String(u) === String(sel) ? ' on' : '') + '" data-u="' + u + '">' + (u === 'any' ? '📁 Any unit' : '📁 Unit ' + u) + '<small>' + (u === 'any' ? 'all ' + n + ' traps' : (UN[u] || '') + ' · ' + n + ' trap' + (n > 1 ? 's' : '')) + '</small></button>';
     }).join('') + '</div><div class="dt-rankbox">' + rankHtml() + '</div>';
@@ -527,7 +527,7 @@
       return p;
     },
     makeMode: function (u) {
-      var list = recipesFor(u == null ? 'any' : u); if (!list.length) list = R;
+      var list = recipesFor(u == null ? 'any' : u); if (!list.length) list = recipesFor('any'); if (!list.length) list = R;
       return build(C.pick(list));
     },
     mount: function (stage) {
@@ -571,6 +571,7 @@
   /* #/detect or #/detect/6 (a unit's case file) */
   C.detectPage = function (stage, u) {
     if (u) { var s = load(); s.unit = UNITS_WITH.indexOf(+u) >= 0 ? String(+u) : 'any'; save(s); }
+    if (!recipesFor('any').length) { stage.innerHTML = '<div class="card"><div class="levelhead"><a class="back" href="#/">↩ All Units</a><h2>🔎 Chemistry Detective</h2></div><p>' + C.NONE_OPEN + '</p></div>'; return; }
     C.activity(stage, C.ACT_DETECT);
   };
 })();

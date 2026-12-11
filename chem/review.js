@@ -55,7 +55,7 @@
     function save() { try { localStorage.setItem(cfg.key, JSON.stringify(st)); } catch (e) {} }
     load();
     R.all = function () { return cfg.sk(); };
-    R.list = function (u) { var acc = C.track() !== 'prep'; return R.all().filter(function (s) { return (acc || !s[5]) && (u == null || s[0] === u); }); };
+    R.list = function (u) { var acc = C.track() !== 'prep'; return R.all().filter(function (s) { return (acc || !s[5]) && (u == null || s[0] === u) && C.unitOpen(s[0]); }); }; /* 2026-12-11: closed units left out */
     R.by = function (id) { return R.all().filter(function (s) { return s[1] === id; })[0]; };
     R.level = function (id) {
       load(); var a = st[id]; if (!a || !a.length) return 'new';
@@ -114,6 +114,7 @@
     };
     R.practice = function (stage, how, sid, u) {
       var cur = null, retry = 0, lastStars = 3, one = sid && R.by(sid);
+      if (!one && !R.list(u).length) { stage.innerHTML = '<div class="card"><div class="levelhead"><a class="back" href="#/">↩ All Units</a><h2>' + C.ico('review') + ' ' + cfg.title + '</h2></div><p>' + C.NONE_OPEN + '</p></div>'; return; }
       function choose() {
         if (one) return one;
         if (cur && lastStars < 3 && retry < 2) { retry++; return cur; }

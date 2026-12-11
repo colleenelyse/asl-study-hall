@@ -116,7 +116,7 @@
   };
   var ORDER = ['halllab', 'gaslab', 'sinklab', 'heatlab', 'calorlab', 'bucketlab', 'calmlab', 'halflab', 'chainlab', 'gradelab', 'garagelab', 'ionlab', 'sweeplab', 'benchlab'];
   /* Your Grade Average (average atomic mass) is Chem Accel only (2026-12-10): Prep students skip its question */
-  function order() { return C.track && C.track() === 'prep' ? ORDER.filter(function (x) { return x !== 'gradelab'; }) : ORDER; }
+  function order() { return (C.track && C.track() === 'prep' ? ORDER.filter(function (x) { return x !== 'gradelab'; }) : ORDER).filter(function (x) { return C.actOpen(x); }); } /* 2026-12-11: labs in closed units are skipped */
   var CSS = '<style>.lr .qbox{background:#1d2247;border-left:4px solid #a685f2;border-radius:8px;padding:12px;margin-top:10px;font-size:17px}.lr .choices{display:flex;flex-direction:column;gap:8px;margin-top:10px}.lr .choices .btn{text-align:left;justify-content:flex-start}' +
     '.lr .from{display:inline-block;background:#252a55;border-radius:999px;padding:3px 10px;font-size:13.5px;color:#cbd5e1;margin-bottom:6px}.lr .prog{font-size:14px;color:#a4aaca;margin:6px 0}.lr .sfb{margin-top:8px;font-size:15.5px}.lr .hintb{margin-top:8px;font-size:15px;background:#252a55;border-radius:8px;padding:8px}' +
     '.lr .bar{height:8px;background:#252a55;border-radius:4px;overflow:hidden}.lr .bar i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#f5c537)}.lr .pick{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.lr .revisit a{display:block;margin-top:6px}' +
@@ -129,6 +129,7 @@
       stage.innerHTML = CSS + '<div class="card lr"><div class="levelhead"><a class="back" href="#/">↩ All Units</a><h2>🧪 Semester 1 Lab Review</h2><span class="blurb">' + this.blurb + '</span></div><div id="lrB"></div></div>';
       var B = stage.querySelector('#lrB');
       function start() {
+        if (!order().length) { B.innerHTML = '<div class="qbox">' + C.NONE_OPEN + '</div>'; return; }
         B.innerHTML = '<div class="qbox">Pick a round. Every question comes from one of your Semester 1 labs, from the Crowded Hallway to the Test Bench.<div class="pick"><button class="btn primary" data-n="7">⚡ Quick round (7 questions)</button><button class="btn" data-n="all">🏁 Full round (' + order().length + ' questions, one from every lab)</button></div></div>';
         B.querySelectorAll('[data-n]').forEach(function (b) { b.onclick = function () { var n = +b.dataset.n || 0, O = order(); R = { list: !n ? O.slice() : C.shuffle(O).slice(0, n), i: 0, right: 0, missed: [] }; if (n) R.list.sort(function (x, y) { return O.indexOf(x) - O.indexOf(y); }); ask(); }; });
       }

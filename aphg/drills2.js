@@ -433,7 +433,8 @@
     }
     return null;
   }
-  function genList(u) { return GEN.filter(function (g) { return !u || g.u === u; }); }
+  function uOpen(k) { return !window.ASLF || window.ASLF.show('u' + k); }  // 2026-12-11 Teacher Portal: all-units drills skip closed units
+  function genList(u) { return GEN.filter(function (g) { return u ? g.u === u : uOpen(g.u); }); }
 
   HG.drill.crunch = {
     name: 'Crunch the numbers', icon: '🧮', blurb: 'Population, city, and development math with fresh numbers every time. The wrong answers are the real mistakes.',
@@ -587,7 +588,7 @@
       ['The Gender Inequality Index: it counts women’s health, empowerment, and work.', 'GDP and GNI measure money only; they would look similar here.', 'Sectors show jobs.', 'Rostow is about growth stages.']]
   ];
 
-  function wmList(u) { var out = []; WM.forEach(function (x, i) { if (!u || x[0] === u) out.push(i); }); return out; }
+  function wmList(u) { var out = []; WM.forEach(function (x, i) { if (u ? x[0] === u : uOpen(x[0])) out.push(i); }); return out; }
   function wmRender(el, it, done, opts) {
     var x = WM[it.wi], test = opts && opts.test, names = HG.graphNames || {};
     var ids = [x[3]].concat(x[4]), whys = x[5], ord = shuffle([0, 1, 2, 3]);
@@ -866,7 +867,7 @@
       ['Right. A real Industrial Revolution city.', 'That was long before the Industrial Revolution.', 'That is a later change, caused by cars.'])
   ];
 
-  function exList(u) { var out = []; EX.forEach(function (x, i) { if (!u || x.u === u) out.push(i); }); return out; }
+  function exList(u) { var out = []; EX.forEach(function (x, i) { if (u ? x.u === u : uOpen(x.u)) out.push(i); }); return out; }
   function para(x) { return x.c[0] + ' ' + x.b[0] + ' A real example: ' + x.e[0]; }
   function paraHtml(x) { return '<span class="ex-c">' + x.c[0] + '</span> <span class="ex-b">' + x.b[0] + '</span> <span class="ex-e">A real example: ' + x.e[0] + '</span>'; }
   function exRender(el, it, done, opts) {

@@ -15,6 +15,8 @@
   // 2026-12-10: duplicate questions were merged; move a student's saved progress on a removed copy to the copy that stayed (keep the stronger record)
   (function () { var m = D.merged || {}, ch = false; Object.keys(m).forEach(function (o) { var r = S.box[o]; if (!r) return; var k = S.box[m[o]]; if (!k || (r.b || 0) > (k.b || 0)) { if (k) { r.n = (r.n || 0) + (k.n || 0); r.w = (r.w || 0) + (k.w || 0); } S.box[m[o]] = r; } else { k.n = (k.n || 0) + (r.n || 0); k.w = (k.w || 0) + (r.w || 0); } delete S.box[o]; ch = true; }); if (ch) save(); })();
   var U = {}; D.units.forEach(function (u) { U[u.id] = u; });
+  function unitOpen(id) { return !window.ASLF || window.ASLF.show(id); }      // 2026-12-11 Teacher Portal: closed units stay out of mixed practice
+  function qOpen(id) { var q = Q[id]; return !!q && (!q.unit || unitOpen(q.unit)); }
   var main = document.getElementById('main');
   var SPOT = window.KIT ? window.KIT.spot('dmv') : { save: function () {}, get: function () { return null; }, clear: function () {} };      // 2026-12-10 shared kit
 
@@ -169,7 +171,7 @@
   function mastered(id) { var r = rec(id); return !!(r && r.s >= 3); }
   function reviewPool() {
     var t = now(), missed = [], due = [], fresh = [];
-    D.bank.forEach(function (q) { var r = rec(q.id); if (!r) fresh.push(q.id); else if (r.s < 3 && r.w > 0 && r.due <= t) missed.push(q.id); else if (r.due <= t && r.s < 3) due.push(q.id); });
+    D.bank.forEach(function (q) { if (!qOpen(q.id)) return; var r = rec(q.id); if (!r) fresh.push(q.id); else if (r.s < 3 && r.w > 0 && r.due <= t) missed.push(q.id); else if (r.due <= t && r.s < 3) due.push(q.id); });
     return { missed: shuffle(missed), due: shuffle(due), fresh: shuffle(fresh) };
   }
   function reviewCount() { var p = reviewPool(); return p.missed.length + p.due.length; }
@@ -415,7 +417,7 @@
     var spotKey = String(location.hash || '#/').split('?')[0], sp = SPOT.get();
     if (sp && sp.kind === 'run' && sp.key === spotKey && sp.mode === mode && Date.now() - (sp.at || 0) < 14 * 864e5) {
       var back = (sp.ids || []).map(function (id) { return Q[id]; });
-      if (back.length && back.every(Boolean)) { qs = back; qs.forEach(function (q) { delete q._order; }); i = Math.min(sp.i || 0, qs.length - 1); picks = sp.picks || []; shown = !!sp.shown; }
+      if (back.length && back.every(function (q) { return q && qOpen(q.id); })) { qs = back; qs.forEach(function (q) { delete q._order; }); i = Math.min(sp.i || 0, qs.length - 1); picks = sp.picks || []; shown = !!sp.shown; }
     }
     if (!qs.length) { main.innerHTML = '<div class="card"><h2>' + esc(title) + '</h2><p>No questions here yet.</p><a class="btn" href="#/">Back</a></div>'; return; }
     var feedback = mode !== 'test';
@@ -536,20 +538,21 @@
       var a = shuffle(list.filter(function (q) { var r = rec(q.id); return !r || r.s < 3; })), b = shuffle(list.filter(function (q) { return mastered(q.id); }));
       return a.concat(b).slice(0, n);
     };
-    var EX = D.bank.filter(function (q) { return q.exam !== false; });      // handbook questions only (Illinois-law extras stay out of the simulated test)
+    var EX = D.bank.filter(function (q) { return q.exam !== false && qOpen(q.id); });      // handbook questions only (Illinois-law extras stay out of the simulated test)
     var signs = pickSome(EX.filter(function (q) { return q.kind === 'sign'; }), TEST_SIGNS);
     var rules = pickSome(EX.filter(function (q) { return q.kind !== 'sign'; }), TEST_N - signs.length);
-    main.innerHTML = '<div class="card"><h2>📝 Practice test</h2><ul><li><b>35 questions:</b> ' + signs.length + ' about signs, ' + rules.length + ' about the rules of the road.</li></ul><p>Our practice test contains 35 questions, including 15 traffic sign questions, based on the format described in the official Illinois Rules of the Road Workbook. You need at least 28 correct answers (80%) to pass this practice test. Illinois requires a passing score of 80% on its Class D written examination.</p>' + srcBox({ source: 'law', cite: ['sos-workbook', 'iac-1030-80'] }) + '<ul><li>On this practice test, you won’t see right or wrong until the end.</li><li>This practice test has no time limit.</li><li>🔊 Tap the speaker to hear a question. On the real test, you can ask for the test to be read to you.</li></ul>' +
+    if (!signs.length && !rules.length) { main.innerHTML = '<div class="card"><h2>📝 Practice test</h2><p>Your teacher hasn’t opened any units for this yet.</p><a class="btn" href="#/">🏠 Course</a></div>'; return; }
+    main.innerHTML = '<div class="card"><h2>📝 Practice test</h2><ul><li><b>' + (signs.length + rules.length) + ' questions:</b> ' + signs.length + ' about signs, ' + rules.length + ' about the rules of the road.</li></ul><p>Our practice test contains 35 questions, including 15 traffic sign questions, based on the format described in the official Illinois Rules of the Road Workbook. You need at least 28 correct answers (80%) to pass this practice test. Illinois requires a passing score of 80% on its Class D written examination.</p>' + srcBox({ source: 'law', cite: ['sos-workbook', 'iac-1030-80'] }) + '<ul><li>On this practice test, you won’t see right or wrong until the end.</li><li>This practice test has no time limit.</li><li>🔊 Tap the speaker to hear a question. On the real test, you can ask for the test to be read to you.</li></ul>' +
       '<div class="row"><button class="btn main" id="go">Start the test</button><a class="btn quiet" href="#/">Not now</a></div></div>';
     document.getElementById('go').onclick = function () {
       run(signs.concat(rules).map(function (q) { return q.id; }), 'test', 'Practice test', function (right, qs, picks) {
-        var pass = right >= PASS; S.tests.push({ d: today(), r: right, n: qs.length, pass: pass }); save();
+        var need = qs.length >= TEST_N ? PASS : Math.ceil(qs.length * PASS / TEST_N), pass = right >= need; S.tests.push({ d: today(), r: right, n: qs.length, pass: pass }); save();
         var r = readiness(), su = {};
         qs.forEach(function (q, k) { if (q.kind !== 'sign' && picks[k] !== q.answer && q.unit) su[q.unit] = (su[q.unit] || 0) + 1; });
         var weak = Object.keys(su).sort(function (a, b) { return su[b] - su[a]; }).slice(0, 3).filter(function (id) { return U[id]; });
         var sr = qs.filter(function (q, k) { return q.kind === 'sign' && picks[k] === q.answer; }).length;
-        results('', right, qs, picks, '<div class="row"><div class="grow"><h2 class="' + (pass ? 'pass' : 'fail') + '">' + (pass ? '✅ PASS' : '❌ Not yet') + '</h2><div>You got <b>' + right + ' of ' + qs.length + '</b> right. You need 28 to pass.</div>' +
-          '<div class="small mute">Signs: ' + sr + ' of ' + TEST_SIGNS + ' · Rules: ' + (right - sr) + ' of ' + (qs.length - TEST_SIGNS) + '</div></div><div class="big ' + (pass ? 'pass' : 'fail') + '">' + Math.round(right / qs.length * 100) + '%</div></div>' +
+        results('', right, qs, picks, '<div class="row"><div class="grow"><h2 class="' + (pass ? 'pass' : 'fail') + '">' + (pass ? '✅ PASS' : '❌ Not yet') + '</h2><div>You got <b>' + right + ' of ' + qs.length + '</b> right. You need ' + need + ' to pass.</div>' +
+          '<div class="small mute">Signs: ' + sr + ' of ' + signs.length + ' · Rules: ' + (right - sr) + ' of ' + (qs.length - signs.length) + '</div></div><div class="big ' + (pass ? 'pass' : 'fail') + '">' + Math.round(right / qs.length * 100) + '%</div></div>' +
           '<p>' + (pass ? (r.streak >= 3 ? '🎉 That’s 3 passes in a row!' : 'Passes in a row: <b>' + r.streak + ' of 3</b>.') : 'Keep going: every practice test makes the official one easier.') + '</p>' +
           (weak.length ? '<p>📚 Study these units next: ' + weak.map(function (id) { return '<a href="#/u/' + id + '">' + esc(U[id].title) + '</a>'; }).join(', ') + '</p>' : ''),
           '<a class="btn main" href="#/test?' + now() + '">📝 Another test</a><a class="btn" href="#/review">🔁 Smart review</a>');
@@ -561,7 +564,7 @@
   // 2026-12-10: Practice Missed Questions = exactly the questions just missed (saved on this device).
   function missed() {
     var ids = []; try { ids = JSON.parse(localStorage.getItem(KEY + '-missed') || '[]'); } catch (e) {}
-    ids = ids.filter(function (id) { return Q[id]; });
+    ids = ids.filter(function (id) { return Q[id] && qOpen(id); });
     if (!ids.length) return review();
     run(shuffle(ids), 'review', '🎯 Practice Missed Questions', function (right, qs, picks) {
       results('', right, qs, picks, '<h2>🎯 ' + right + ' of ' + qs.length + ' correct</h2><p>' + (right === qs.length ? 'You got every one this time.' : 'The ones you missed come back in Smart review until you know them.') + '</p>',
@@ -586,14 +589,14 @@
   function dailyStreak() { var L = S.daily.last; return (L === today() || L === dayStr(-1)) ? S.daily.streak : 0; }
   function weakSpots() {      // units where the most questions are missed and not yet re-learned
     var c = {};
-    D.bank.forEach(function (q) { var r = rec(q.id); if (r && r.w > 0 && r.s < 3 && q.unit && U[q.unit]) (c[q.unit] = c[q.unit] || []).push(q.id); });
+    D.bank.forEach(function (q) { var r = rec(q.id); if (r && r.w > 0 && r.s < 3 && q.unit && U[q.unit] && unitOpen(q.unit)) (c[q.unit] = c[q.unit] || []).push(q.id); });
     return Object.keys(c).filter(function (u) { return c[u].length >= 2; }).sort(function (a, b) { return c[b].length - c[a].length; }).slice(0, 3).map(function (u) { return { unit: u, ids: c[u] }; });
   }
   function daily() {
     var p = reviewPool(), ids = p.missed.concat(p.due), ws = weakSpots().map(function (w) { return w.unit; });
     if (ids.length < 5) ids = ids.concat(p.fresh.filter(function (id) { return ws.indexOf(Q[id].unit) >= 0; }));
     if (ids.length < 5) ids = ids.concat(p.fresh);
-    if (ids.length < 5) ids = ids.concat(shuffle(D.bank.map(function (q) { return q.id; })));
+    if (ids.length < 5) ids = ids.concat(shuffle(D.bank.map(function (q) { return q.id; }).filter(qOpen)));
     ids = ids.filter(function (id, k) { return ids.indexOf(id) === k; }).slice(0, 5);
     var already = S.daily.last === today();
     run(ids, 'daily', '🔥 Daily 5', function (right, qs, picks) {
@@ -627,7 +630,7 @@
 
   // ---------- must-know numbers (flash cards, you grade yourself) ----------
   function numbers() {
-    var cards = []; D.units.forEach(function (u) { (u.numbers || []).forEach(function (c, k) { cards.push({ id: 'num-' + u.id + '-' + k, q: c.q, a: c.a, page: c.page, unit: u.title }); }); });
+    var cards = []; D.units.filter(function (u) { return unitOpen(u.id); }).forEach(function (u) { (u.numbers || []).forEach(function (c, k) { cards.push({ id: 'num-' + u.id + '-' + k, q: c.q, a: c.a, page: c.page, unit: u.title }); }); });
     if (!cards.length) { main.innerHTML = '<div class="card"><h2>🔢 Must-know numbers</h2><p>The numbers come with the lessons. Check back soon.</p><a class="btn" href="#/">🏠 Course</a></div>'; return; }
     var t = now(), deck = shuffle(cards.filter(function (c) { var r = rec(c.id); return !r || r.due <= t; })).slice(0, 12), i = 0, open = false, got = 0;
     if (!deck.length) deck = shuffle(cards).slice(0, 12);
@@ -749,7 +752,7 @@
   function words(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\*\*/g, '').split(/[^a-z0-9.%$]+/).filter(Boolean); }
   function buildIdx() {
     var a = [];
-    D.units.forEach(function (u) {
+    D.units.filter(function (u) { return unitOpen(u.id); }).forEach(function (u) {
       (u.screens || []).forEach(function (sc, i) { a.push({ kind: 'lesson', u: u, i: i, title: sc.title, text: (sc.body || '') + ' ' + (sc.remember || ''), page: sc.page }); });
       (u.numbers || []).forEach(function (n) { a.push({ kind: 'number', u: u, title: n.q, text: n.a, page: n.page }); });
     });
@@ -820,7 +823,7 @@
     var foot = '<p class="small mute shfoot">' + (es ? 'De Reglas de la Carretera de Illinois (Rules of the Road) 2026 · asl.cool/dmv. Los números de página son del manual.' : 'From the Illinois Rules of the Road 2026 · asl.cool/dmv. Page numbers are from the handbook.') + '</p>';
     if (u) { main.innerHTML = '<div class="card">' + top + sheetUnit(u) + foot + '</div>'; return; }
     if (all) { main.innerHTML = '<div class="card">' + top + '<h1 class="shtitle">' + (es ? '🌙 La noche antes del examen' : '🌙 The night before the test') + '</h1><p class="small">' + (es ? 'Nuestro examen de práctica: 35 preguntas (15 de señales), con el formato del cuaderno oficial. Necesitas 28 correctas (80%). Lleva tus documentos (mira “Qué llevar”). Los números de cada unidad están en su hoja.' : 'Our practice test: 35 questions (15 about signs), in the official workbook’s format. You need 28 right (80%). Bring your documents (see “What to bring”). Each unit’s numbers are on its own sheet.') + '</p><div class="shall">' +
-      D.units.map(function (x) { return sheetUnit(x, true); }).join('') + '</div>' + foot + '</div>'; return; }
+      D.units.filter(function (x) { return unitOpen(x.id); }).map(function (x) { return sheetUnit(x, true); }).join('') + '</div>' + foot + '</div>'; return; }
     main.innerHTML = '<div class="card"><h2>🖨️ ' + (es ? 'Hojas de repaso' : 'Cheat sheets') + '</h2><p>' + (es ? 'Una página por unidad con los números y las reglas que más necesitas. Imprímela o guárdala en tu teléfono (Imprimir › Guardar como PDF).' : 'One page per unit with the numbers and rules you need most. Print it, or save it to your phone (Print › Save as PDF).') + '</p>' +
       '<div class="tools"><a class="tool" href="#/sheet/all" style="text-decoration:none"><b>🌙 ' + (es ? 'La noche antes del examen' : 'The night before the test') + '</b><span>' + (es ? 'Lo más importante de cada unidad, en pocas páginas' : 'The key points of every unit, on a few pages') + '</span></a>' +
       D.units.map(function (x) { return '<a class="tool" href="#/sheet/' + x.id + '" style="text-decoration:none"><b>' + esc(x.icon || '📘') + ' ' + esc(x.title) + '</b><span>' + (x.numbers || []).length + (es ? ' números · ' : ' numbers · ') + (x.screens || []).filter(function (y) { return y.remember; }).length + (es ? ' puntos clave' : ' key points') + '</span></a>'; }).join('') + '</div><div class="row" style="margin-top:12px"><a class="btn" href="#/">🏠 ' + (es ? 'Curso' : 'Course') + '</a></div></div>';
@@ -1348,7 +1351,7 @@
     if (!e) {
       main.innerHTML = '<div class="card"><h2>💬 Read Along: Permit Ready conversations</h2><p>Two hosts, Ms. Lane and Miles, talk through each unit of the course: what the rules are, why they matter, and a say-it-out-loud quiz at the end. Read along at your own speed. Audio versions are coming later.</p>' +
         '<p class="remember" style="background:var(--badbg);color:var(--badink)">🚫 Never listen while you’re the one driving, even with your permit. Listen at home, on the bus, or as a passenger.</p></div>' +
-        '<div class="card"><div class="grid">' + pods().map(function (x) {
+        '<div class="card"><div class="grid">' + pods().filter(function (x) { return unitOpen(x.unit); }).map(function (x) {
           var pr = window.Podcast && Podcast.progress('aslcool-permit-pod', x.unit), u = U[x.unit] || {};
           var tl = podLines(x);
           return '<div class="unit"><div class="t"><span class="ic">' + esc(u.icon || '💬') + '</span><span>' + x.episode + '. ' + esc(tl.title) + '</span></div><div class="small mute">' + esc(tl.summary || '') + '</div>' +
@@ -1410,7 +1413,7 @@
     var b = main.querySelector('#instb'); if (b) b.onclick = function () { instEvt.prompt(); instEvt.userChoice.then(function () { instEvt = null; installPage(); }); };
   }
   window.WHO_KIT = { scene: scene, paths: whoPaths };      // class games (class.js): Rush Hour draws and drives these intersections
-  window.PERMIT_KIT = { qHtml: qHtml, mark: mark, reviewPool: reviewPool, Q: Q, S: S, save: save, toast: toast, did: did };      // solo.js: Drag Strip, Mystery Cones, the Garage
+  window.PERMIT_KIT = { qHtml: qHtml, mark: mark, reviewPool: reviewPool, Q: Q, qOpen: qOpen, S: S, save: save, toast: toast, did: did };      // solo.js: Drag Strip, Mystery Cones, the Garage
   window.permitBadges(); route();
   window.permitTest = { S: S, badges: BADGES, did: did, D: D, readiness: readiness, mark: mark, reviewPool: reviewPool, scene: scene };
 })();

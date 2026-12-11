@@ -23,8 +23,9 @@
     if (C.ACT_DETECT && C.DETECT_UNITS && C.DETECT_UNITS.indexOf(u) >= 0) out.push({ name: '🔎 Find the mistake (Unit ' + u + ')', act: C.ACT_DETECT, gen: function () { return C.ACT_DETECT.makeMode(u); } });
     var seen = {}; return out.filter(function (o) { var k = o.name; if (seen[k]) return false; seen[k] = 1; return true; });
   }
+  function openSel() { return st.units.filter(function (u) { return C.unitOpen(u); }); } /* 2026-12-11: closed units are skipped */
   function build() {
-    var units = st.units.slice().sort(function (a, b) { return a - b; }), list = [], used = {};
+    var units = openSel().sort(function (a, b) { return a - b; }), list = [], used = {};
     for (var i = 0; i < st.n; i++) {
       var u = units[i % units.length], P = pool(u, st.accel);
       if (!P.length) continue;
@@ -44,7 +45,7 @@
     load();
     var h = CSS + '<div class="card"><div class="levelhead"><a class="back" href="#/">↩ All Units</a><h2>📝 Test Day Mode</h2><span class="blurb">A practice test, like the real one: no hints, one try on each step, and you find out how you did at the end. No timer.</span></div>';
     [1, 2].forEach(function (sem) {
-      h += '<div class="tdrow"><h3>Semester ' + sem + ' units</h3><div class="tdu">' + (C.UNITS || []).filter(function (u) { return u.sem === sem; }).map(function (u) {
+      h += '<div class="tdrow"><h3>Semester ' + sem + ' units</h3><div class="tdu">' + (C.UNITS || []).filter(function (u) { return u.sem === sem && C.unitOpen(u.n); }).map(function (u) {
         return '<button class="chipbtn' + (st.units.indexOf(u.n) >= 0 ? ' on' : '') + '" data-u="' + u.n + '" aria-pressed="' + (st.units.indexOf(u.n) >= 0) + '" title="' + C.esc(u.name) + '">' + u.n + ' · ' + C.esc(u.name) + '</button>'; }).join('') + '</div></div>';
     });
     h += '<div class="tdrow"><h3>How many questions?</h3><div class="tdu" id="tdN">' + [5, 10, 15, 20].map(function (n) { return '<button class="chipbtn' + (st.n === n ? ' on' : '') + '" data-n="' + n + '">' + n + '</button>'; }).join('') + '</div></div>' +
@@ -58,7 +59,7 @@
     stage.querySelectorAll('[data-a]').forEach(function (b) { b.onclick = function () { st.accel = b.dataset.a === '1'; save(); stage.querySelectorAll('[data-a]').forEach(function (y) { y.classList.toggle('on', y === b); }); }; });
     var clr = stage.querySelector('#tdClr'); if (clr) clr.onclick = function () { if (window.confirm('Clear your saved test scores? This cannot be undone.')) { st.hist = []; save(); setup(stage); } };
     stage.querySelector('#tdGo').onclick = function () {
-      if (!st.units.length) { var f = stage.querySelector('#tdFb'); f.className = 'fb show warn'; f.innerHTML = 'Pick at least one unit.'; return; }
+      if (!openSel().length) { var f = stage.querySelector('#tdFb'); f.className = 'fb show warn'; f.innerHTML = (C.UNITS || []).some(function (u) { return C.unitOpen(u.n); }) ? 'Pick at least one unit.' : C.NONE_OPEN; return; }
       run(stage, build());
     };
   }

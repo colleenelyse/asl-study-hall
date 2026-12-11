@@ -4,6 +4,15 @@
 (function () {
   'use strict';
   var C = window.Chem = {};
+  /* 2026-12-11 Teacher Portal: closed units stay out of mixed practice. features.json unit ids are 'u' + the unit number.
+     C.actOpen: an activity (id like 'heat', or the ACT object) is open if any unit that lists it is open. */
+  C.unitOpen = function (n) { n = String(n); return !window.ASLF || window.ASLF.show(/^\d+$/.test(n) ? 'u' + n : n); };
+  C.actOpen = function (x) {
+    var ids = typeof x === 'string' ? [x] : Object.keys(C.A || {}).filter(function (k) { return C.A[k] === x; }), any = false, open = false;
+    (C.UNITS || []).forEach(function (u) { u.acts.forEach(function (a) { if (ids.indexOf(a[0]) >= 0) { any = true; if (C.unitOpen(u.n)) open = true; } }); });
+    return !any || open;
+  };
+  C.NONE_OPEN = 'Your teacher hasn’t opened any units for this yet.';
   /* 2026-12-10 audit 10 (her standards, section 15): one drawn icon per KIND of activity (kit/icons.js), not emoji */
   C.actType = function (id) {
     id = String(id || '');

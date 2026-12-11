@@ -223,6 +223,15 @@
       links: [['#myo', '📈', 'Myogram lab', 'Twitch, summation, tetanus and recruitment on a live graph']] }
   ];
   var SEC = {}; SECTIONS.forEach(function (s) { SEC[s.id] = s; });
+  function unitOpen(id) { return !window.ASLF || window.ASLF.show(id); }      // 2026-12-11 Teacher Portal: closed units stay out of mixed practice
+  function secOpen(sc) { return !sc || unitOpen('u' + sc.num); }      /* section num 1-6 = features.json u1-u6 */
+  function openSecs() { return SECTIONS.filter(secOpen); }
+  function idKey(id) { var b = String(id).split(':'); return /^(q|lab|spl)$/.test(b[0]) ? b[0] + ':' + b[1] : b[0]; }
+  var KEYSEC = {}; SECTIONS.forEach(function (sc) { sc.acts.forEach(function (a) { if (a.gen) a.gen().forEach(function (id) { if (!KEYSEC[idKey(id)]) KEYSEC[idKey(id)] = sc.id; }); }); });
+  function itemOpen(id) {      /* which section a question id comes from (saved mistakes, warm-up); unknown ids stay open */
+    var b = String(id).split(':'), sid = b[0] === 'voc' ? (AN.vocab[+b[1]] || [])[2] : KEYSEC[idKey(id)];
+    return !sid || secOpen(SEC[sid]);
+  }
 
   /* ---------- item factory ---------- */
   function others(list, notIdx, n, filter) {
@@ -447,6 +456,7 @@
   /* ---------- runner ---------- */
   var R = null;
   function startRun(list, key, title, back, strict) {
+    if (!list.length) { R = { list: [] }; page(back, '<div class="card"><h2>Nothing here yet</h2><p class="lead">Your teacher hasn\'t opened any units for this yet.</p></div>'); return; }      /* 2026-12-11: every unit closed */
     R = { list: list, key: key, title: title, back: back, i: 0, score: 0, results: [], strict: !!strict };
     renderItem();
   }
@@ -699,7 +709,7 @@
 
   function nextUp() {
     var all = [];
-    SECTIONS.forEach(function (sc) { sc.acts.forEach(function (a) { all.push({ s: sc, a: a, b: best(sc.id + ':' + a.id) }); }); });
+    openSecs().forEach(function (sc) { sc.acts.forEach(function (a) { all.push({ s: sc, a: a, b: best(sc.id + ':' + a.id) }); }); });
     var fresh = all.filter(function (x) { return x.b === undefined; })[0];
     if (fresh) return { href: '#a/' + fresh.s.id + '/' + fresh.a.id, icon: fresh.a.icon, t: fresh.a.name, why: 'Next new activity in ' + fresh.s.name + ' (' + (all.length - all.filter(function (x) { return x.b === undefined; }).length) + ' of ' + all.length + ' tried so far).' };
     var low = all.filter(function (x) { return x.b < 80; }).sort(function (x, y) { return x.b - y.b; })[0];
@@ -829,7 +839,7 @@
     stopTalk();
     var h = '<div class="card guide"><div class="actions noprint" style="margin-top:0"><button class="btn primary" onclick="window.print()">🖨️ Print</button><a class="btn ghost" href="#sheet">📄 Word-part decoder sheet</a></div>' +
       '<h2>Unit 4 Muscular System: study guide</h2><p class="lead">Everything on this site on one page. Read it, then practice what feels shaky.</p>';
-    SECTIONS.forEach(function (s) {
+    openSecs().forEach(function (s) {
       h += '<h3 class="gh" style="color:' + s.color + '">' + s.emoji + ' ' + s.num + '. ' + esc(s.name) + '</h3>';
       if (s.id === 'name') h += '<ul>' + AN.clues.map(function (c) { return '<li><b>' + esc(c.name) + '</b> tells ' + esc(c.tell) + '. ' + AN.parts.filter(function (p) { return p[1] === c.id; }).slice(0, 5).map(function (p) { return '<i>' + esc(p[0]) + '</i> = ' + esc(p[2]); }).join('; ') + '</li>'; }).join('') + '</ul>';
       (AN.notes[s.id] || []).forEach(function (n) { h += '<div class="gsub">' + esc(n.h) + '</div><ul>' + n.b.map(function (b) { return '<li>' + b + '</li>'; }).join('') + '</ul>'; });
@@ -854,7 +864,7 @@
 
   function allIds() {
     var out = [];
-    SECTIONS.forEach(function (s) { s.acts.forEach(function (a) { if (a.gen) out.push({ s: s.id, list: shuffle(a.gen()) }); }); });
+    openSecs().forEach(function (s) { s.acts.forEach(function (a) { if (a.gen) out.push({ s: s.id, list: shuffle(a.gen()) }); }); });
     return out;
   }
   function exam() {
@@ -870,14 +880,15 @@
   function writeList() {
     stopTalk();
     var h = '<div class="card"><h2>✍️ Short answers</h2><p class="lead">Practice explaining in your own words, like a written test question. Write your answer, then check it against the key points.</p>' +
-      '<ol class="wlist">' + AN.write.map(function (w) { var sc = secOf(w.sec), b = store.wrote[w.id]; return '<li><a href="#write/' + w.id + '"><span class="small" style="color:' + sc.color + '">' + sc.emoji + ' ' + esc(sc.name) + '</span><span>' + esc(w.q) + '</span></a>' + (b !== undefined ? '<b class="wbest" style="color:' + (b >= 80 ? 'var(--good)' : b >= 50 ? 'var(--yellow)' : 'var(--bad)') + '">' + b + '%</b>' : '') + '</li>'; }).join('') + '</ol></div>';
+      '<ol class="wlist">' + openWrites().map(function (w) { var sc = secOf(w.sec), b = store.wrote[w.id]; return '<li><a href="#write/' + w.id + '"><span class="small" style="color:' + sc.color + '">' + sc.emoji + ' ' + esc(sc.name) + '</span><span>' + esc(w.q) + '</span></a>' + (b !== undefined ? '<b class="wbest" style="color:' + (b >= 80 ? 'var(--good)' : b >= 50 ? 'var(--yellow)' : 'var(--bad)') + '">' + b + '%</b>' : '') + '</li>'; }).join('') + '</ol></div>';
     page(['#', 'Home'], h);
   }
+  function openWrites() { return AN.write.filter(function (w) { return secOpen(secOf(w.sec)); }); }
   function writeOne(id) {
     stopTalk();
-    var idx = -1; AN.write.forEach(function (w, i) { if (w.id === id) idx = i; }); if (idx < 0) return writeList();
-    var w = AN.write[idx], sc = secOf(w.sec), next = AN.write[(idx + 1) % AN.write.length];
-    var h = '<div class="card"><div class="qtop"><span>✍️ Short answer</span><span>' + (idx + 1) + ' of ' + AN.write.length + '</span></div>' +
+    var WR = openWrites(), idx = -1; WR.forEach(function (w, i) { if (w.id === id) idx = i; }); if (idx < 0) return writeList();
+    var w = WR[idx], sc = secOf(w.sec), next = WR[(idx + 1) % WR.length];
+    var h = '<div class="card"><div class="qtop"><span>✍️ Short answer</span><span>' + (idx + 1) + ' of ' + WR.length + '</span></div>' +
       '<div class="small" style="color:' + sc.color + '">' + sc.emoji + ' ' + esc(sc.name) + '</div><div class="qq">' + esc(w.q) + ' ' + sayBtn(w.q) + '</div>' +
       '<textarea id="wtxt" class="wtxt" rows="7" placeholder="Write your answer here, in full sentences."></textarea>' +
       '<div class="actions"><button class="btn primary" id="wchk">Check my answer</button><button class="btn ghost" id="wskip">I\'m stuck: show the key points</button></div><div id="wres"></div></div>';
@@ -984,7 +995,7 @@
   function warmStreak() { var w = store.warm; if (!w) return 0; return (w.last === today() || w.last === dayBefore(today())) ? w.streak : 0; }
   function warmDone() { return !!(store.warm && store.warm.last === today()); }
   function weakSections() {
-    return SECTIONS.map(function (sc) {
+    return openSecs().map(function (sc) {
       var bs = sc.acts.map(function (a) { return best(sc.id + ':' + a.id); });
       var avg = bs.reduce(function (t, b) { return t + (b === undefined ? 50 : b); }, 0) / bs.length;
       return { id: sc.id, name: sc.name, avg: avg };
@@ -994,13 +1005,13 @@
     var list = [], seen = {};
     function add(id) { if (id && !seen[id] && list.length < 10) { var ok = false; try { ok = !!makeItem(id); } catch (e) {} if (ok) { seen[id] = 1; list.push(id); } } }
     // 1) up to 4 saved misses, oldest first
-    Object.keys(store.bank).sort(function (a, b) { return store.bank[a] - store.bank[b]; }).slice(0, 8).forEach(function (id) { if (list.length < 4) add(id); });
+    Object.keys(store.bank).filter(itemOpen).sort(function (a, b) { return store.bank[a] - store.bank[b]; }).slice(0, 8).forEach(function (id) { if (list.length < 4) add(id); });
     // 2) the two weakest sections, 2-3 each
     var groups = allIds(), weak = weakSections().slice(0, 2);
     weak.forEach(function (w, wi) { var g = shuffle(groups.filter(function (x) { return x.s === w.id; })), n = 0, k = 0, want = wi === 0 ? 3 : 2; while (n < want && k < 100) { var before = list.length; add(g[k % g.length].list.pop()); if (list.length > before) n++; k++; } });
     // 3) fill with a mix of the whole unit
     testList().forEach(add);
-    return { list: shuffle(list), weak: weak.map(function (w) { return w.name; }), misses: Math.min(4, Object.keys(store.bank).length) };
+    return { list: shuffle(list), weak: weak.map(function (w) { return w.name; }), misses: Math.min(4, Object.keys(store.bank).filter(itemOpen).length) };
   }
   function warmup() {
     stopTalk();
@@ -1025,13 +1036,15 @@
     var want = { name: 6, major: 5, layers: 2, sarc: 3, slide: 2, energy: 2 };
     Object.keys(want).forEach(function (sid) {
       var g = shuffle(groups.filter(function (x) { return x.s === sid; }));
+      if (!g.length) return;      /* closed unit (2026-12-11) */
       var n = 0, k = 0;
       while (n < want[sid] && k < 200) { var grp = g[k % g.length]; var id = grp.list.pop(); k++; if (id && !seen[id]) { seen[id] = 1; list.push(id); n++; } }
     });
+    for (var f = 0; list.length < 20 && groups.length && f < 400; f++) { var fid = groups[f % groups.length].list.pop(); if (fid && !seen[fid]) { seen[fid] = 1; list.push(fid); } }      /* units closed: fill to 20 from the open ones */
     return shuffle(list);
   }
   function review() {
-    var list = Object.keys(store.bank).filter(function (id) { try { return !!makeItem(id); } catch (e) { return false; } });
+    var list = Object.keys(store.bank).filter(itemOpen).filter(function (id) { try { return !!makeItem(id); } catch (e) { return false; } });      /* closed units: kept, just skipped */
     if (!list.length) { page(['#', 'Home'], '<div class="card"><h2>Nothing to review 🎉</h2><p class="lead">Questions you miss are saved here. Right now the list is empty.</p></div>'); return; }
     startRun(shuffle(list).slice(0, 10), null, 'Review my mistakes', ['#', 'Home']);
     R.again = review;
@@ -1089,13 +1102,14 @@
     major: ['Movements and teams', function () { return vocDeck('major'); }],
     energy: ['Energy and responses words', function () { return vocDeck('energy'); }]
   };
+  var DECKSEC = { parts: 'name', muscles: 'major', oi: 'major', major: 'major', layers: 'layers', sarc: 'sarc', slide: 'slide', energy: 'energy' };
   function vocDeck(sec) { return AN.vocab.filter(function (v) { return v[2] === sec; }).map(function (v) { return [v[0], cap(v[1]) + '.']; }); }
   function cards(deck) {
     stopTalk();
     if (!DECKS[deck]) {
-      page(['#', 'Home'], '<div class="card"><h2>🃏 Flashcards</h2><p class="lead">Pick a deck. Tap the card to flip it.</p>' + Object.keys(DECKS).map(function (k) {
+      page(['#', 'Home'], '<div class="card"><h2>🃏 Flashcards</h2><p class="lead">Pick a deck. Tap the card to flip it.</p>' + Object.keys(DECKS).filter(function (k) { return secOpen(SEC[DECKSEC[k]]); }).map(function (k) {
         return '<a class="act" href="#cards/' + k + '"><span class="ai">🃏</span><span><div class="an">' + esc(DECKS[k][0]) + '</div><div class="ap">' + DECKS[k][1]().length + ' cards</div></span></a>';
-      }).join('') + '</div>');
+      }).join('') + (openSecs().length ? '' : '<p>Your teacher hasn\'t opened any units for this yet.</p>') + '</div>');
       return;
     }
     var all = DECKS[deck][1](), queue = shuffle(all.map(function (c, i) { return i; })), known = 0, flip = false, backFirst = false;
@@ -1196,7 +1210,7 @@
       rows += '<tr class="sechead"><td colspan="2" style="color:' + s.color + '">' + s.emoji + ' ' + esc(s.name) + '</td></tr>';
       s.acts.forEach(function (a) {
         var b = best(s.id + ':' + a.id);
-        if (a.gen && (b === undefined || b < 80)) weak.push({ s: s, a: a, b: b === undefined ? -1 : b });
+        if (a.gen && secOpen(s) && (b === undefined || b < 80)) weak.push({ s: s, a: a, b: b === undefined ? -1 : b });
         rows += '<tr><td><a href="#a/' + s.id + '/' + a.id + '">' + a.icon + ' ' + esc(a.name) + '</a></td><td class="pcell">' + (b === undefined ? '<span class="small">not tried</span>' : '<div class="pbar"><i style="width:' + b + '%;background:' + (b >= 80 ? 'var(--good)' : b >= 60 ? 'var(--yellow)' : 'var(--bad)') + '"></i></div><b>' + b + '%</b>') + '</td></tr>';
       });
     });
@@ -1211,10 +1225,10 @@
       nextCard() + '<table class="prog">' + rows + '</table></div>';
     page(['#', 'Home'], h);
     document.getElementById('weak').onclick = function () {
-      var list = shuffle(Object.keys(store.bank).filter(function (id) { try { return !!makeItem(id); } catch (e) { return false; } })).slice(0, 6);
+      var list = shuffle(Object.keys(store.bank).filter(itemOpen).filter(function (id) { try { return !!makeItem(id); } catch (e) { return false; } })).slice(0, 6);
       weak.sort(function (x, y) { return x.b - y.b; });
-      var src = weak.length ? weak : SECTIONS.reduce(function (o, s) { return o.concat(s.acts.filter(function (a) { return a.gen; }).map(function (a) { return { s: s, a: a }; })); }, []);
-      var k = 0; while (list.length < 12 && k < 60) { var w = src[k % src.length]; var g = shuffle(w.a.gen()); for (var j = 0; j < g.length; j++) if (list.indexOf(g[j]) < 0) { list.push(g[j]); break; } k++; }
+      var src = weak.length ? weak : openSecs().reduce(function (o, s) { return o.concat(s.acts.filter(function (a) { return a.gen; }).map(function (a) { return { s: s, a: a }; })); }, []);
+      var k = 0; while (src.length && list.length < 12 && k < 60) { var w = src[k % src.length]; var g = shuffle(w.a.gen()); for (var j = 0; j < g.length; j++) if (list.indexOf(g[j]) < 0) { list.push(g[j]); break; } k++; }
       startRun(list, null, 'My weak spots', ['#progress', 'My progress']);
       R.again = progressPage;
     };

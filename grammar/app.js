@@ -14,6 +14,9 @@
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function skill(id) { for (var i = 0; i < GR.skills.length; i++) if (GR.skills[i].id === id) return GR.skills[i]; return null; }
   function act(s, id) { for (var i = 0; i < s.acts.length; i++) if (s.acts[i].id === id) return s.acts[i]; return null; }
+  function unitOpen(id) { return !window.ASLF || window.ASLF.show(id); }      // 2026-12-11 Teacher Portal: closed units stay out of mixed practice
+  function skillOpen(s) { return !s || typeof s.num !== 'number' || unitOpen('s' + s.num); }      /* Skill 5-8 = features.json s5-s8; Toolbox skills always open */
+  function openSkills() { return GR.skills.filter(skillOpen); }
 
   /* ---------- read aloud ---------- */
   var voice = null, speakingBtn = null;
@@ -872,7 +875,7 @@
   }
   function trapPool(id) {
     var pool = [];
-    GR.skills.forEach(function (s) { s.acts.forEach(function (a) { if (a.noMix) return; a.items.forEach(function (it) { if (trapsOf(a, it).indexOf(id) >= 0) pool.push({ skill: s, act: a, item: it }); }); }); });
+    openSkills().forEach(function (s) { s.acts.forEach(function (a) { if (a.noMix) return; a.items.forEach(function (it) { if (trapsOf(a, it).indexOf(id) >= 0) pool.push({ skill: s, act: a, item: it }); }); }); });
     return pool;
   }
   function trapRow(id, compact) {
@@ -882,7 +885,7 @@
       (n ? '<a class="btn small" href="#trap/' + id + '">Practice (' + Math.min(n, 8) + ')</a>' : '') + '</div>';
   }
   function trapsPage() {
-    var bySkill = GR.skills.map(function (sk) {
+    var bySkill = openSkills().map(function (sk) {
       var list = TRAPS.filter(function (t) { return t[3] === sk.id; });
       return '<div class="card"><h3 class="ch">' + sk.icon + ' Skill ' + sk.num + ': ' + esc(sk.name) + '</h3>' + list.map(function (t) { return trapRow(t[0]); }).join('') + '</div>';
     }).join('');
@@ -1114,7 +1117,7 @@
   var HARD = ['trans:punct', 'pron:fix', 'sent:clauses', 'sent:type', 'sent:comma', 'sent:combine', 'sent:runon', 'appo:ess', 'appo:commas', 'appo:dashes'];
   function challengeQs() {
     var pool = [];
-    HARD.forEach(function (k) { var p = k.split(':'), s = skill(p[0]), a = act(s, p[1]); a.items.forEach(function (it) { pool.push(q(s, a, it)); }); });
+    HARD.forEach(function (k) { var p = k.split(':'), s = skill(p[0]); if (!skillOpen(s)) return; var a = act(s, p[1]); a.items.forEach(function (it) { pool.push(q(s, a, it)); }); });
     var picked = [], seen = {};
     shuffle(pool).forEach(function (x) { var k = x.act.id; if (picked.length < 15 && (seen[k] || 0) < 2) { picked.push(x); seen[k] = (seen[k] || 0) + 1; } });
     return picked;
@@ -1123,11 +1126,11 @@
     var out = [], used = [];
     function addQ(x) { if (x && used.indexOf(x.item) < 0) { used.push(x.item); out.push(x); } }
     trickiest(3).forEach(function (id) { shuffle(trapPool(id)).slice(0, 2).forEach(addQ); });
-    var acts = []; GR.skills.forEach(function (s) { s.acts.forEach(function (a) { if (a.noMix) return; var b = best(s.id + ':' + a.id); acts.push({ s: s, a: a, b: b === undefined ? 50 : b, r: Math.random() }); }); });
+    var acts = []; openSkills().forEach(function (s) { s.acts.forEach(function (a) { if (a.noMix) return; var b = best(s.id + ':' + a.id); acts.push({ s: s, a: a, b: b === undefined ? 50 : b, r: Math.random() }); }); });
     acts.sort(function (x, y) { return x.b - y.b || x.r - y.r; });
-    for (var k = 0; out.length < 10 && k < 40; k++) { var A = acts[k % acts.length]; addQ(q(A.s, A.a, A.a.items[Math.floor(Math.random() * A.a.items.length)])); }
+    for (var k = 0; acts.length && out.length < 10 && k < 40; k++) { var A = acts[k % acts.length]; addQ(q(A.s, A.a, A.a.items[Math.floor(Math.random() * A.a.items.length)])); }
     out = shuffle(out).slice(0, 8);      /* plus one sentence to type and one Proofread it paragraph */
-    var W = []; GR.skills.forEach(function (s) { s.acts.forEach(function (a) { if (/^w/.test(a.type)) W.push({ s: s, a: a, b: best(s.id + ':' + a.id) === undefined ? 50 : best(s.id + ':' + a.id), r: Math.random() }); }); });
+    var W = []; openSkills().forEach(function (s) { s.acts.forEach(function (a) { if (/^w/.test(a.type)) W.push({ s: s, a: a, b: best(s.id + ':' + a.id) === undefined ? 50 : best(s.id + ':' + a.id), r: Math.random() }); }); });
     W.sort(function (x, y) { return x.b - y.b || x.r - y.r; });
     if (W.length) out.push(q(W[0].s, W[0].a, W[0].a.items[Math.floor(Math.random() * W[0].a.items.length)]));
     out.push(q(PROOFSKILL, PROOFACT, PROOFACT.items[Math.floor(Math.random() * PROOFACT.items.length)]));
@@ -1393,7 +1396,7 @@
     return out;
   }
   function reviewRun() {
-    var list = bankList();
+    var list = bankList().filter(function (Q) { return skillOpen(Q.skill); });      /* closed skills: kept, just skipped */
     if (!list.length) return page(['#', 'All skills'], '<div class="card" style="text-align:center">' + ico('nv-review', 'scimg') + '<h2>Nothing to review!</h2><p class="lead">When you miss a question anywhere on this site, it gets saved here so you can try it again later. Your list is empty right now.</p><div class="actions" style="justify-content:center"><a class="btn primary" href="#daily">Do your daily practice</a></div></div>');
     run(shuffle(list.slice(0, 10)), { mixed: true, review: true, noFollow: true, title: '📝 Review my mistakes', key: null, back: ['#', 'All skills'], again: reviewRun });
   }
@@ -1451,8 +1454,8 @@
   }
   var wsN, wsKey;
   function worksheetPage(sel) {      /* printable practice worksheet + answer key (2026-12-09) */
-    var on = (sel || GR.skills.map(function (s) { return s.id; }).join(',')).split(',').filter(function (x) { return x && x !== 'none'; });
-    wsN = 0; wsKey = []; var body = GR.skills.filter(function (s) { return on.indexOf(s.id) >= 0; }).map(function (s) {
+    var on = (sel || openSkills().map(function (s) { return s.id; }).join(',')).split(',').filter(function (x) { return x && x !== 'none'; });
+    wsN = 0; wsKey = []; var body = openSkills().filter(function (s) { return on.indexOf(s.id) >= 0; }).map(function (s) {
       var pool = []; s.acts.forEach(function (a) { if (a.type === 'mc' && !a.cimg) a.items.forEach(function (it) { if (!it[4]) pool.push({ a: a, it: it }); }); });
       var qs = shuffle(pool).slice(0, 10);
       return '<div class="wsk"><h3>Skill ' + s.num + ': ' + esc(s.name) + '</h3>' + qs.map(function (x) {
@@ -1465,7 +1468,7 @@
       }).join('') + wsWrite(s) + '</div>';
     }).join('');
     page(['#', 'All skills'], '<div class="card noprint"><h2>🖨️ Practice worksheet</h2><p class="lead">Pick the skills, then print. Every worksheet is new, and the answer key prints on its own page.</p><div class="chips">' +
-      GR.skills.map(function (s) { return '<button class="chipbtn' + (on.indexOf(s.id) >= 0 ? ' on' : '') + '" data-s="' + s.id + '">Skill ' + s.num + ': ' + esc(s.name) + '</button>'; }).join('') +
+      openSkills().map(function (s) { return '<button class="chipbtn' + (on.indexOf(s.id) >= 0 ? ' on' : '') + '" data-s="' + s.id + '">Skill ' + s.num + ': ' + esc(s.name) + '</button>'; }).join('') +
       '</div><div class="actions"><button class="btn primary" id="wsprint">🖨️ Print</button><button class="btn" id="wsnew">🔀 New questions</button></div></div>' +
       '<div class="rsheet wsheet"><div class="rshead">English 3 Grammar Practice · Worksheet</div><div class="wsname">Name ______________________ Date ____________</div><p class="wsdir">Multiple choice: circle the letter of the best answer. Write it: write one complete sentence on the lines.</p>' + (wsN ? body : '<p>Pick at least one skill.</p>') +
       '<div class="wskey"><div class="rshead">Answer key</div><ol>' + wsKey.join('') + '</ol></div></div>');
@@ -1477,7 +1480,7 @@
   }
   function sheetPage() {      /* printable one-page rule sheet built from the flashcards (2026-12-09) */
     page(['#cards', 'Rule flashcards'], '<div class="card noprint"><h2>' + ico('s-sticky', 'h2img') + 'Rule sheet</h2><p class="lead">All 24 rules on one page. Print it or save it as a PDF to study anywhere.</p><div class="actions"><button class="btn primary" id="shprint">🖨️ Print</button></div></div>' +
-      '<div class="rsheet"><div class="rshead">English 3 Grammar · Skills 5–8 Rule Sheet</div><div class="rsgrid">' + GR.skills.map(function (s) {
+      '<div class="rsheet"><div class="rshead">English 3 Grammar · Skills 5–8 Rule Sheet</div><div class="rsgrid">' + openSkills().map(function (s) {
         return '<div class="rsk" style="--uc:' + s.color + '"><h3>' + s.icon + ' Skill ' + s.num + ': ' + esc(s.name) + '</h3>' + CARDS.filter(function (c) { return c[0] === s.id; }).map(function (c) {
           return '<div class="rsr"><b>' + esc(c[1]) + '</b><br>' + c[2] + '<div class="rsex">' + c[3] + '</div></div>'; }).join('') + '</div>';
       }).join('') + '</div></div>');
@@ -1485,14 +1488,15 @@
   }
   function cardsPage(only) {
     store.cards = store.cards || {};
-    var deck = CARDS.map(function (c, k) { return k; }).filter(function (k) { return !only || CARDS[k][0] === only; });
+    var deck = CARDS.map(function (c, k) { return k; }).filter(function (k) { return only ? CARDS[k][0] === only : skillOpen(skill(CARDS[k][0])); });
+    if (!deck.length) return page(['#', 'All skills'], '<div class="card" style="text-align:center"><h2>No cards yet</h2><p class="lead">Your teacher hasn’t opened any skills for this yet.</p></div>');
     var queue = shuffle(deck.filter(function (k) { return !store.cards[k]; })).concat(shuffle(deck.filter(function (k) { return store.cards[k]; })));
     var flipped = false;
     function known() { return deck.filter(function (k) { return store.cards[k]; }).length; }
     function draw() {
       var k = queue[0], c = CARDS[k], s = skill(c[0]);
       page(['#', 'All skills'], '<div class="card"><h2>' + ico('s-sticky', 'h2img') + 'Rule flashcards</h2><p class="lead">Read the question, say the answer in your head, then tap the card to check. <b>' + known() + ' of ' + deck.length + '</b> marked “Got it.” <a href="#sheet">🖨️ Printable rule sheet</a> · <a href="#worksheet">🖨️ Practice worksheet</a></p>' +
-        '<div class="chips"><a class="chipbtn' + (!only ? ' on' : '') + '" href="#cards">All skills</a>' + GR.skills.map(function (x) { return '<a class="chipbtn' + (only === x.id ? ' on' : '') + '" href="#cards/' + x.id + '">' + x.icon + ' Skill ' + x.num + '</a>'; }).join('') + '</div></div>' +
+        '<div class="chips"><a class="chipbtn' + (!only ? ' on' : '') + '" href="#cards">All skills</a>' + openSkills().map(function (x) { return '<a class="chipbtn' + (only === x.id ? ' on' : '') + '" href="#cards/' + x.id + '">' + x.icon + ' Skill ' + x.num + '</a>'; }).join('') + '</div></div>' +
         '<div class="fcard' + (flipped ? ' flip' : '') + '" id="fc" style="--uc:' + s.color + '"><div class="fctag">' + s.icon + ' Skill ' + s.num + ': ' + esc(s.name) + (store.cards[k] ? ' · ✅ got it before' : '') + '</div>' +
         (flipped ? '<div class="fcq small">' + esc(c[1]) + '</div><div class="fca">' + c[2] + '</div><div class="fcex">Example: ' + c[3] + '</div>' : '<div class="fcq">' + esc(c[1]) + '</div><div class="small fchint">👆 Tap to flip</div>') + '</div>' +
         '<div class="actions" style="justify-content:center">' + sayBtn(flipped ? plain(c[2]) + ' Example: ' + plain(c[3]) : c[1], flipped ? 'Read answer' : 'Read question') +
@@ -1514,10 +1518,10 @@
   /* ---------- do this next: one clear suggestion on the home page (2026-12-09) ---------- */
   function nextStep() {
     var S = stats(), nb = Object.keys(bank()).length;
-    if (!S.rounds) return ['#s/' + GR.skills[0].id, 'nv-practice', 'Start with Skill 5', 'Read the “Learn it” notes for Skill 5, then try the first activity.'];
+    if (!S.rounds && openSkills().length) return ['#s/' + openSkills()[0].id, 'nv-practice', 'Start with Skill 5', 'Read the “Learn it” notes for Skill 5, then try the first activity.'];
     if (!dailyDone()) return ['#daily', 'nv-daily-practice', 'Do today’s daily practice', '10 quick questions' + (streak() ? ' · keep your ' + streak() + '-day streak going' : ' · start a streak') + '.'];
     if (nb >= 5) return ['#review', 'nv-review', 'Review your mistakes', 'You have ' + nb + ' missed questions saved. Fix them before they become habits.'];
-    var all = []; GR.skills.forEach(function (s) { s.acts.forEach(function (a) { all.push({ s: s, a: a, v: best(s.id + ':' + a.id) }); }); });
+    var all = []; openSkills().forEach(function (s) { s.acts.forEach(function (a) { all.push({ s: s, a: a, v: best(s.id + ':' + a.id) }); }); });
     var weak = all.filter(function (x) { return x.v !== undefined && x.v < 70; }).sort(function (x, y) { return x.v - y.v; })[0];
     var fresh = all.filter(function (x) { return x.v === undefined; })[0];
     var polish = all.filter(function (x) { return x.v !== undefined && x.v < MASTER; }).sort(function (x, y) { return x.v - y.v; })[0];
@@ -1531,7 +1535,7 @@
     var t = d ? new Date(d + 'T00:00:00') : null, days = t ? Math.round((t - now) / 864e5) : null;
     if (t && days < 0) { delete store.testDate; save(); t = null; }
     if (!t) return '<div class="tcard"><span>📅 Grammar test coming up?</span> <input type="date" id="tdate" min="' + today() + '"> <button class="btn small" id="tsave">Start my countdown</button></div>';
-    var all = []; GR.skills.forEach(function (s) { s.acts.forEach(function (a) { if (!a.noMix) all.push({ s: s, a: a, v: best(s.id + ':' + a.id) }); }); });
+    var all = []; openSkills().forEach(function (s) { s.acts.forEach(function (a) { if (!a.noMix) all.push({ s: s, a: a, v: best(s.id + ':' + a.id) }); }); });
     all.sort(function (x, y) { return (x.v === undefined ? 65 : x.v) - (y.v === undefined ? 65 : y.v); });
     var plan = [[dailyDone(), '#daily', 'Daily practice (10 questions)']];
     if (days <= 1) plan.push([mastered('testmode'), '#test', 'Take the practice test (no hints)'], [false, '#sheet', 'Read over the rule sheet']);
@@ -1635,6 +1639,7 @@
 
   /* ---------- the runner ---------- */
   function run(qs, opt) {
+    if (!qs.length) return page(opt.back, '<div class="card" style="text-align:center"><h2>Nothing here yet</h2><p class="lead">Your teacher hasn’t opened any skills for this yet.</p></div>');      /* 2026-12-11: every skill closed */
     var i = 0, right = 0, fixed = 0, fT = 0, fR = 0, missed = [], roundTraps = {}, per = {}, total = qs.length, used = qs.map(function (q) { return q.item; });
     page(opt.back,
       '<div class="card"><div class="qtop"><span>' + esc(opt.title) + '</span><span id="cnt"></span></div><div class="bar"><i id="bar"></i></div><div id="qbox"></div><div id="fb"></div></div>');
@@ -1769,7 +1774,7 @@
     if (h[0] === 'morequiz') { var goR = function () { run(shuffle(MOREQ).slice(0, 10).map(function (it) { return q(MORESKILL, MOREACT, it); }), { title: '📏 More grammar', key: 'more', back: ['#more', 'More grammar rules'], again: goR }); }; return goR(); }
     if (h[0] === 'rw') return rwPage();
     if (h[0] === 'proof') { var goP = function () { run(shuffle(PROOFACT.items).slice(0, 5).map(function (it) { return q(PROOFSKILL, PROOFACT, it); }), { title: '🔍 Proofread it', key: 'proof', noFollow: true, back: ['#edit', 'Check your writing'], again: goP }); }; return goP(); }
-    if (h[0] === 'writing') { var goW = function () { var qs = []; GR.skills.forEach(function (s) { var pool = []; s.acts.forEach(function (a) { if (/^w/.test(a.type)) a.items.forEach(function (it) { pool.push(q(s, a, it)); }); }); shuffle(pool).slice(0, 2).forEach(function (x) { qs.push(x); }); }); run(qs, { title: '⌨️ Writing workout', key: 'writing', mixed: true, noFollow: true, back: ['#', 'All skills'], again: goW }); }; return goW(); }
+    if (h[0] === 'writing') { var goW = function () { var qs = []; openSkills().forEach(function (s) { var pool = []; s.acts.forEach(function (a) { if (/^w/.test(a.type)) a.items.forEach(function (it) { pool.push(q(s, a, it)); }); }); shuffle(pool).slice(0, 2).forEach(function (x) { qs.push(x); }); }); run(qs, { title: '⌨️ Writing workout', key: 'writing', mixed: true, noFollow: true, back: ['#', 'All skills'], again: goW }); }; return goW(); }
     if (h[0] === 'build') { var goB = function () { run(shuffle(BUILDACT.items).slice(0, 5).map(function (it) { return q(RWSKILL, BUILDACT, it); }), { title: '🧱 Build a paragraph', key: 'build', noFollow: true, back: ['#rw', 'Reading and writing words'], again: goB }); }; return goB(); }
     if (h[0] === 'fig') return figPage();
     if (h[0] === 'figquiz') { var goF = function () { run(shuffle(FIGACT.items).slice(0, 10).map(function (it) { return q(FIGSKILL, FIGACT, it); }), { title: '🎭 Figurative language', key: 'fig', back: ['#fig', 'Figurative language'], again: goF }); }; return goF(); }
@@ -1783,13 +1788,13 @@
       return go3();
     }
     if (h[0] === 'test') {
-      var goT = function () { run(shuffle([].concat.apply([], GR.skills.map(function (s) { return mixQuestions([s], 5); }))), { mixed: true, test: true, noSecond: true, noFollow: true, title: '📝 Practice test: Skills 5–8', key: 'testmode', back: ['#', 'All skills'], again: goT }); };
+      var goT = function () { run(shuffle([].concat.apply([], openSkills().map(function (s) { return mixQuestions([s], 5); }))), { mixed: true, test: true, noSecond: true, noFollow: true, title: '📝 Practice test: Skills 5–8', key: 'testmode', back: ['#', 'All skills'], again: goT }); };
       return goT();
     }
     if (h[0] === 'mix') {
       var one = h[1] && skill(h[1]);
       var go2 = function () {
-        run(mixQuestions(one ? [one] : GR.skills, one ? 15 : 20), { mixed: true, title: one ? 'Skill ' + one.num + ' mixed practice' : 'Skills 5–8 Test Practice', key: 'mix:' + (one ? one.id : 'all'), back: one ? ['#s/' + one.id, 'Skill ' + one.num + ': ' + one.name] : ['#', 'All skills'], again: go2 });
+        run(mixQuestions(one ? [one] : openSkills(), one ? 15 : 20), { mixed: true, title: one ? 'Skill ' + one.num + ' mixed practice' : 'Skills 5–8 Test Practice', key: 'mix:' + (one ? one.id : 'all'), back: one ? ['#s/' + one.id, 'Skill ' + one.num + ': ' + one.name] : ['#', 'All skills'], again: go2 });
       };
       return go2();
     }

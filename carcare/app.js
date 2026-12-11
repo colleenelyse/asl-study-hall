@@ -16,6 +16,11 @@
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
   function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
   function unit(id) { for (var i = 0; i < CC.units.length; i++) if (CC.units[i].id === id) return CC.units[i]; return null; }
+  /* 2026-12-11 Teacher Portal: closed units stay out of mixed practice (unit ids = features.json unit ids) */
+  function unitOpen(id) { return !window.ASLF || window.ASLF.show(id); }
+  function openUnits() { return CC.units.filter(function (u) { return unitOpen(u.id); }); }
+  function openMix(mix) { return mix.filter(function (m) { return unitOpen(m[0]); }); }
+  var NONE_OPEN = '<p>Your teacher hasn’t opened any units for this yet.</p>';
   function el(html) { var d = document.createElement('div'); d.innerHTML = html; return d.firstElementChild; }
   /* every simulator's id, unit, icon, title and sub, in listing order (sims-index.js; the sim files load only when opened) */
   function simIdx() { return CC.simIndex || CC.simList || []; }
@@ -171,10 +176,12 @@
     return Math.round((ex - t) / 86400000);
   }
   function weakUnits(n) {
-    return CC.units.map(function (u) { var sc = unitScore(u.id); return [u, sc === undefined ? -1 : sc]; }).sort(function (a, b) { return a[1] - b[1]; }).slice(0, n).map(function (x) { return x[0]; });
+    return openUnits().map(function (u) { var sc = unitScore(u.id); return [u, sc === undefined ? -1 : sc]; }).sort(function (a, b) { return a[1] - b[1]; }).slice(0, n).map(function (x) { return x[0]; });
   }
   function planTasks(d) {
-    var w = weakUnits(2), u = w[0], sims = simIdx().filter(function (x) { return x.unit === u.id && !simMastered(x.id); });
+    var w = weakUnits(2), u = w[0];
+    if (!u) return [['#final', '🏁 Final Exam Review']];
+    var sims = simIdx().filter(function (x) { return x.unit === u.id && !simMastered(x.id); });
     var sim = sims.filter(function (x) { return best('sim:' + x.id) === undefined; })[0] || sims[0];
     var T = [];
     if (d === 0) {
@@ -190,7 +197,7 @@
     } else if (d <= 6) {
       var ut = weakTestUnit();
       T.push(['#study', '🎯 Study what I need most']);
-      T.push(['#final/unit/' + ut.id, '📋 Unit test practice: ' + ut.name]);
+      if (ut) T.push(['#final/unit/' + ut.id, '📋 Unit test practice: ' + ut.name]);
       if (sim) T.push(['#sim/' + sim.id, '🎮 ' + sim.title + ' (try 🎯 Challenge mode)']);
       else T.push(['#final/quick', '⚡ Quick review']);
     } else {
@@ -237,11 +244,11 @@
   /* Study what I need most (2026-12-10): one button, a short mixed set built from her own results */
   function bankIndex() {
     var idx = {};
-    CC.units.forEach(function (u) { bankRows(u).concat((CC.finalStyle && CC.finalStyle[u.id]) || []).forEach(function (r) { idx[u.id + '|' + rowKey(r)] = [r, u.id]; }); });
+    openUnits().forEach(function (u) { bankRows(u).concat((CC.finalStyle && CC.finalStyle[u.id]) || []).forEach(function (r) { idx[u.id + '|' + rowKey(r)] = [r, u.id]; }); });
     return idx;
   }
   function oldestFrom(uid, n, taken) {
-    var seen = store.seen || {}, u = unit(uid); if (!u) return [];
+    var seen = store.seen || {}, u = unit(uid); if (!u || !unitOpen(uid)) return [];
     return shuffle(bankRows(u)).filter(function (r) { return !taken[uid + '|' + rowKey(r)]; })
       .sort(function (a, b) { return (seen[uid + '|' + rowKey(a)] || 0) - (seen[uid + '|' + rowKey(b)] || 0); })
       .slice(0, n).map(function (r) { taken[uid + '|' + rowKey(r)] = 1; return fromBank(r, uid); });
@@ -254,12 +261,16 @@
       Object.keys(mq).filter(function (k) { return idx[k] && now - mq[k].t > 2 * 60000; })
         .sort(function (a, b) { return mq[b].w - mq[a].w || mq[a].t - mq[b].t; }).slice(0, 5)
         .forEach(function (k) { taken[k] = 1; qs.push(fromBank(idx[k][0], idx[k][1])); });
-      var order = CC.units.map(function (u) { var sc = unitScore(u.id); return [u.id, sc === undefined ? -1 : sc]; }).sort(function (a, b) { return a[1] - b[1]; });
+      var order = openUnits().map(function (u) { var sc = unitScore(u.id); return [u.id, sc === undefined ? -1 : sc]; }).sort(function (a, b) { return a[1] - b[1]; });
+      if (!order.length) { box.innerHTML = NONE_OPEN; return; }
       order.slice(0, 2).forEach(function (o) { qs = qs.concat(oldestFrom(o[0], 2, taken)); });
       qs = qs.concat(oldestFrom('safety', 2, taken));
       shuffle(order.slice(2)).slice(0, 12 - qs.length - 1).forEach(function (o) { qs = qs.concat(oldestFrom(o[0], 1, taken)); });
-      var ds = CC.diagrams.filter(function (d) { return !d.steps; });
-      qs.push(Math.random() < 0.5 && ds.length ? partQ(pick(ds), true) : (Math.random() < 0.5 ? toolQ(true) : dashQ()));
+      var ds = CC.diagrams.filter(function (d) { return !d.steps && unitOpen(d.unit); }), pq = [];
+      if (ds.length) pq.push(function () { return partQ(pick(ds), true); });
+      if (unitOpen('tools')) pq.push(function () { return toolQ(true); });
+      if (unitOpen('road')) pq.push(dashQ);
+      if (pq.length) qs.push(pick(pq)());
       var weak = order[0][0];
       runQuiz(box, shuffle(dedupe(qs)).slice(0, 12), { id: 'study', back: '#', again: go, byUnit: true, extra: function () {
         var sims = simIdx().filter(function (x) { return x.unit === weak && !simMastered(x.id); });
@@ -318,7 +329,7 @@
   function printPick() {
     var tiles = '<a class="ptile" href="#print/final" style="--uc:#e88a2f"><span class="si">🏁</span><b>Full final exam</b><span class="ps">50 questions: 40 from every unit, then 10 Part ID</span></a>' +
       UNIT_TESTS.map(function (t) {
-        var u = unit(t[0]); if (!u) return '';
+        var u = unit(t[0]); if (!u || !unitOpen(u.id)) return '';
         return '<a class="ptile" href="#print/' + u.id + '" style="--uc:' + u.color + '"><span class="si">' + u.icon + '</span><b>Unit ' + u.n + ': ' + esc(u.name) + '</b><span class="ps">' + t[1] + ' questions, like the real unit test</span></a>';
       }).join('');
     var sub = 'Pick a test. You get a paper copy with a name line, the questions, and an answer key that starts on its own page. Every print has new questions.';
@@ -327,7 +338,7 @@
   function printPage(which) {
     if (!which) return printPick();
     var u = which === 'final' ? null : unit(which);
-    if (which !== 'final' && (!u || !utestLen(which))) return printPick();
+    if (which !== 'final' && (!u || !utestLen(which) || !unitOpen(which))) return printPick();
     var qs, secs, D;
     keepOrder = true;
     try {
@@ -337,6 +348,7 @@
         secs = [[0, D.nC, 'Part 1: Multiple choice', 'Fill in the circle next to the best answer.'], [D.nC, D.nT, 'Part 2: True or false', 'If any part of the sentence is wrong, the whole thing is false.'], [D.nC + D.nT, D.nM, 'Part 3: Mark all that apply', 'Fill in the square next to every answer that fits. You only get the point if you mark all the right ones and none of the wrong ones.']];
       }
     } finally { keepOrder = false; }
+    if (!qs.length) return page('🖨️ Print a practice test', '', ['#print', 'Print a practice test'], '<div class="card">' + NONE_OPEN + '</div>');
     var title = u ? 'Unit ' + u.n + ' Practice Test: ' + u.name : 'Car Care Essentials: Practice Final Exam';
     function secHead(k) {
       var s = secs.filter(function (x) { return x[0] === k && x[1] > 0; })[0];
@@ -945,6 +957,7 @@
       (TYPE_LBL[q.type] ? '<span class="qtype sm ' + q.type + '">' + TYPE_LBL[q.type] + '</span> ' : '') + q.q + '</div>' + m.body + sayBtn(m.t, 'Read why') + '</div></div>';
   }
   function runQuiz(box, qs, opt) {
+    if (!qs.length) { box.innerHTML = NONE_OPEN + (opt.back ? '<div class="actions"><a class="btn ghost" href="' + opt.back + '">Done</a></div>' : ''); return; }
     var i = 0, right = 0, missed = [];
     function show() {
       var q = qs[i];
@@ -1007,6 +1020,7 @@
       '<span class="small cvtoghint">' + (cvOn() ? 'All the questions on one page, like the real test.' : 'One question at a time.') + '</span></div>';
   }
   function testUI(box, qs, opt) {
+    if (!qs.length) { box.innerHTML = NONE_OPEN; return; }
     var picks = [], i = 0;
     function render() {
       stopTalk();
@@ -1174,13 +1188,13 @@
       page('📚 Drill: answer it your class’s way', 'Questions where your teacher’s answer is different from a real car. Pick the answer your class wants. After each one you see both views.', ['#class', 'Your class vs. real cars'], '<div class="card" id="qz"></div>');
       var box = document.getElementById('qz');
       (function go() {
-        var qs = []; CC.units.forEach(function (u) { classRows(u).forEach(function (r) { qs.push(fromBank(r, u.id)); }); });
+        var qs = []; openUnits().forEach(function (u) { classRows(u).forEach(function (r) { qs.push(fromBank(r, u.id)); }); });
         runQuiz(box, shuffle(dedupe(qs)).slice(0, 10), { id: 'classvs', back: '#class', again: go, byUnit: true });
       })();
       return;
     }
     var n = 0, talk = [], nq = 0;
-    var body = CC.units.map(function (u) {
+    var body = openUnits().map(function (u) {
       var items = [];
       (u.notes || []).forEach(function (sec) { sec[1].forEach(function (x) { if (pairOf(x)) items.push(x); }); });
       nq += classRows(u).length;
@@ -1189,7 +1203,7 @@
       talk.push(u.name + '. ' + items.map(function (x) { var p = pairOf(x); return plain(p.lead) + ' For your class: ' + plain(p.cls) + ' ' + p.rl + ': ' + plain(p.real); }).join(' '));
       return '<div class="card"><h3>' + u.icon + ' ' + esc(u.name) + ' <span class="pill">' + items.length + '</span></h3>' + items.map(ideaHtml).join('') +
         '<p class="rtip"><a href="#u/' + u.id + '">Open the ' + esc(u.name) + ' unit</a></p></div>';
-    }).join('');
+    }).join('') || '<div class="card">' + NONE_OPEN + '</div>';
     page('📚 Your class vs. real cars', 'In ' + n + ' places, what your teacher teaches is different from what you would read about real cars. On his tests and the final, give <b>your class’s answer</b>. The real-car side is there so you know it for later, with where it comes from.', ['#final', 'Final Exam Review'],
       '<div class="actions"><a class="btn primary" href="#class/quiz">📚 Drill: answer it your class’s way (10 questions)</a>' + sayBtn('Your class versus real cars. On his tests and the final, give your class’s answer. ' + talk.join(' '), 'Read it all') + '</div>' + body +
       '<div class="actions"><a class="btn primary" href="#class/quiz">📚 Drill: 10 questions</a><a class="btn ghost" href="#final">Back to Final Exam Review</a></div>');
@@ -1199,7 +1213,7 @@
     var box = document.getElementById('qz');
     (function go() {
       var qs = [];
-      FINAL_MIX.forEach(function (m) { qs = qs.concat(styleTake(m[0], m[1])); });
+      openMix(FINAL_MIX).forEach(function (m) { qs = qs.concat(styleTake(m[0], m[1])); });
       runQuiz(box, shuffle(qs), { id: 'final', back: '#final', again: go, byUnit: true });
     })();
   }
@@ -1212,13 +1226,13 @@
       var qs = [];
       if (safety) {
         var more = [];
-        CC.units.filter(function (u) { return u.id !== 'safety'; }).forEach(function (u) {
+        openUnits().filter(function (u) { return u.id !== 'safety'; }).forEach(function (u) {
           more = more.concat(shuffle(bankRows(u).filter(function (r) { return SAFE_RE.test(rowText(r)); })).slice(0, 3).map(function (r) { return fromBank(r, u.id); }));
         });
         more = shuffle(dedupe(more)).slice(0, 5);
-        qs = shuffle(dedupe(bankRows(unit('safety')).map(function (r) { return fromBank(r, 'safety'); }))).slice(0, 12 - more.length).concat(more);
+        qs = (unitOpen('safety') ? shuffle(dedupe(bankRows(unit('safety')).map(function (r) { return fromBank(r, 'safety'); }))).slice(0, 12 - more.length) : []).concat(more);
       } else {
-        FINAL_MIX.forEach(function (m) { qs = qs.concat(shuffle(unitQuestions(m[0])).slice(0, 2)); });
+        openMix(FINAL_MIX).forEach(function (m) { qs = qs.concat(shuffle(unitQuestions(m[0])).slice(0, 2)); });
         qs = shuffle(dedupe(qs)).slice(0, 10);
       }
       runQuiz(box, shuffle(qs), { id: safety ? 'safetyc' : 'quick', back: '#final', again: go, byUnit: true });
@@ -1253,12 +1267,12 @@
   /* the final's 50 questions (2026-12-10: shared by test mode and the printed practice test) */
   function finalQs() {
     var part1 = [];
-    TEST_MIX.forEach(function (m) { part1 = part1.concat(styleTake(m[0], m[1])); });
+    openMix(TEST_MIX).forEach(function (m) { part1 = part1.concat(styleTake(m[0], m[1])); });
     part1 = shuffle(part1);
     var pid = [];
-    CC.diagrams.filter(function (d) { return !d.steps; }).forEach(function (d) { pid.push(partQ(d, true)); });
+    CC.diagrams.filter(function (d) { return !d.steps && unitOpen(d.unit); }).forEach(function (d) { pid.push(partQ(d, true)); });
     pid = shuffle(dedupe(pid)).slice(0, 6);
-    for (var k = 0; k < 8; k++) { pid.push(toolQ(true)); pid.push(dashQ()); } /* spares: a repeated tool or light is dropped below */
+    for (var k = 0; k < 8; k++) { if (unitOpen('tools')) pid.push(toolQ(true)); if (unitOpen('road')) pid.push(dashQ()); } /* spares: a repeated tool or light is dropped below */
     pid = shuffle(dedupe(part1.concat(pid)).slice(part1.length, part1.length + 10)); /* 10, never naming a light Part 1 already asked about */
     return { qs: part1.concat(pid), N1: part1.length };
   }
@@ -1324,7 +1338,7 @@
   function utestLen(id) { var t = UNIT_TESTS.filter(function (x) { return x[0] === id; })[0]; return t ? t[1] : 0; }
   function weakTestUnit() {
     return UNIT_TESTS.map(function (t) { var b = best('utest:' + t[0]), sc = b !== undefined ? b : unitScore(t[0]); return [unit(t[0]), sc === undefined ? -1 : sc]; })
-      .filter(function (x) { return x[0]; }).sort(function (a, b) { return a[1] - b[1]; })[0][0];
+      .filter(function (x) { return x[0] && unitOpen(x[0].id); }).sort(function (a, b) { return a[1] - b[1]; }).concat([[null]])[0][0];
   }
   function utestBests() {
     var L = UNIT_TESTS.filter(function (t) { return best('utest:' + t[0]) !== undefined; }).map(function (t) { return unit(t[0]).name + ' ' + best('utest:' + t[0]) + '%'; });
@@ -1413,8 +1427,8 @@
     var box = document.getElementById('qz');
     (function go() {
       var qs = [];
-      CC.diagrams.filter(function (d) { return !d.steps; }).forEach(function (d) { qs.push(partQ(d, true)); qs.push(partQ(d, true)); });
-      for (var k = 0; k < 3; k++) { qs.push(toolQ(true)); qs.push(dashQ()); }
+      CC.diagrams.filter(function (d) { return !d.steps && unitOpen(d.unit); }).forEach(function (d) { qs.push(partQ(d, true)); qs.push(partQ(d, true)); });
+      for (var k = 0; k < 3; k++) { if (unitOpen('tools')) qs.push(toolQ(true)); if (unitOpen('road')) qs.push(dashQ()); }
       runQuiz(box, shuffle(qs).slice(0, 15), { id: 'partid', back: '#', again: go, byUnit: true });
     })();
   }

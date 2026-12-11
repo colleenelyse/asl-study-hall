@@ -39,6 +39,8 @@
   /* ---------- content index ---------- */
   function U(n) { return GEO.U[n] || { lessons: [], q: [], cards: [], traps: [] }; }
   function ready(n) { return !!(GEO.U[n] && GEO.U[n].q && GEO.U[n].q.length); }
+  function unitOpen(id) { return !window.ASLF || window.ASLF.show(id); } // 2026-12-11 Teacher Portal: closed units stay out of mixed practice
+  function uOpen(n) { return unitOpen('u' + n); }
   var Q = {}, LESS = {}, ORDER = [];
   ALLU.forEach(function (n) {
     U(n).lessons.forEach(function (L, i) { LESS[L.id] = { u: n, i: i, L: L }; ORDER.push(L.id); });
@@ -47,7 +49,7 @@
       Q[key] = { key: key, u: n, t: x.t, q: x.q, f: x.f, h: x.h, sol: x.sol || [], lvl: x.lvl || 1, ch: x.c.map(function (c, j) { return { t: c, ok: j === 0, why: x.w[j] }; }) };
     });
   });
-  function qOf(filter) { var out = []; for (var k in Q) if (filter(Q[k])) out.push(Q[k]); return out; }
+  function qOf(filter) { var out = []; for (var k in Q) if (uOpen(Q[k].u) && filter(Q[k])) out.push(Q[k]); return out; }
   function lname(id) { var x = LESS[id]; return x ? x.L.h : id; }
 
   /* ---------- progress (this browser only) ---------- */
@@ -66,7 +68,7 @@
     return { k: 'new', label: '○ Not started', n: 0, r: 0 };
   }
   function badge(s) { return '<span class="k-status k-' + s.k + '">' + s.label + '</span>'; }
-  function missKeys(u) { return Object.keys(store.miss).filter(function (k) { return Q[k] && (!u || Q[k].u === u); }); }
+  function missKeys(u) { return Object.keys(store.miss).filter(function (k) { return Q[k] && uOpen(Q[k].u) && (!u || Q[k].u === u); }); }
 
   /* ---------- read aloud ---------- */
   var voice = null, talking = null;
@@ -241,7 +243,7 @@
   function runQuiz(o) {
     if (!o.items.length) { page(back(o.back[0], o.back[1]) + '<div class="card"><h2>' + esc(o.title) + '</h2><p>There are no questions here right now.</p>' + btn(o.back[0], o.back[1], 'primary') + '</div>'); return; }
     var c = store.cur;
-    if (c && c.id === o.id && c.i > 0 && c.i < c.keys.length && c.keys.every(function (k) { return Q[k]; })) {
+    if (c && c.id === o.id && c.i > 0 && c.i < c.keys.length && c.keys.every(function (k) { return Q[k] && uOpen(Q[k].u); })) {
       page(back(o.back[0], o.back[1]) + '<div class="card"><h2>' + esc(o.title) + '</h2><p>You stopped on question ' + (c.i + 1) + ' of ' + c.keys.length + ' (' + c.right + ' right so far).</p><div class="row"><button class="k-btn k-primary" id="res">Continue Where I Left Off</button><button class="k-btn k-secondary" id="over">Start Over</button></div></div>', o.title);
       document.getElementById('res').onclick = function () { go(c); };
       document.getElementById('over').onclick = function () { go(null); };
@@ -386,13 +388,14 @@
     var weak = studied.filter(function (id) { return tstat(id).k === 'more'; });
     add(qOf(function (q) { return weak.indexOf(q.t) >= 0; }), 3);
     add(qOf(function (q) { return studied.indexOf(q.t) >= 0; }), 10 - out.length);
-    if (out.length < 10) add(qOf(function (q) { return q.u === ALLU.filter(ready)[0]; }), 10 - out.length);
+    if (out.length < 10) add(qOf(function (q) { return q.u === ALLU.filter(ready).filter(uOpen)[0]; }), 10 - out.length);
     runQuiz({ id: 'd' + today(), title: 'Daily 10', sub: 'Review', items: shuffle(out), back: ['#/', 'All Units'], kind: 'daily' });
   }
 
   /* ================= FINAL ================= */
   function finalPage() {
-    var avail = ALLU.filter(ready), sel = store.finalU || avail.filter(function (n) { return n <= 5; });
+    var avail = ALLU.filter(ready).filter(uOpen), sel = store.finalU || avail.filter(function (n) { return n <= 5; });
+    if (!avail.length) { page(back('#/', 'All Units') + '<div class="card"><h2>Semester 1 Final Review</h2><p>Your teacher hasn\'t opened any units for this yet.</p></div>', 'Final Review'); return; }
     var h = back('#/', 'All Units') + '<div class="card"><h2>' + I('test') + ' Semester 1 Final Review</h2><p class="lead">Pick the units on your final. Questions are mixed evenly across every lesson in those units.</p>' +
       '<div class="label">Units on my final</div><div class="chk" id="uset">' + avail.map(function (n) { return '<label><input type="checkbox" value="' + n + '"' + (sel.indexOf(n) >= 0 ? ' checked' : '') + '> Unit ' + n + ': ' + UNITS[n].name + '</label>'; }).join('') + '</div>' +
       '<div class="label sec" style="margin-top:24px">How many questions?</div><div class="chk" id="nset">' + [20, 30, 40].map(function (k) { return '<label><input type="radio" name="n" value="' + k + '"' + (k === 30 ? ' checked' : '') + '> ' + k + ' questions</label>'; }).join('') + '</div>' +
@@ -410,13 +413,13 @@
     document.getElementById('pf').onclick = function () { go(true); };
   }
   function finalRun(test, us, n) {
-    var units = String(us).split('').map(Number).filter(ready);
+    var units = String(us).split('').map(Number).filter(ready).filter(uOpen);
     runQuiz({ id: (test ? 'pf' : 'fr') + us + n, title: test ? 'Practice Final' : 'Final Review', sub: 'Units ' + units.join(', '), items: spread(units, +n || 30), back: ['#/final', 'Final Review'], test: test, kind: test ? 'test' : 'final', bestKey: test ? 'final' : null });
   }
 
   /* ================= FLASHCARDS ================= */
   function cardsPage(u) {
-    var units = u ? [+u] : ALLU.filter(ready), all = [];
+    var units = u ? [+u] : ALLU.filter(ready).filter(uOpen), all = [];
     units.forEach(function (n) { U(n).cards.forEach(function (c) { all.push({ u: n, f: c[0], b: c[1], fig: c[2], key: n + ':' + hash(c[0]) }); }); });
     if (!all.length) return home();
     var deck = shuffle(all.filter(function (c) { return !store.cards[c.key]; })); if (!deck.length) deck = shuffle(all);
@@ -459,7 +462,7 @@
   /* ================= VOCABULARY ================= */
   function vocabPage() {
     var h = back('#/', 'All Units') + '<h2>' + I('book') + ' Vocabulary and Theorems</h2><p class="lead">Every flashcard in one place. Type to search.</p><input class="search" id="vs" type="search" placeholder="Search, for example: vertical angles" aria-label="Search vocabulary and theorems">';
-    ALLU.filter(ready).forEach(function (n) {
+    ALLU.filter(ready).filter(uOpen).forEach(function (n) {
       h += '<h3 class="sec" style="color:' + uc(n) + '">Unit ' + n + ': ' + UNITS[n].name + '</h3><div class="vgrid">' + U(n).cards.map(function (c) {
         return '<div class="vcard" style="--uc:' + uc(n) + '" data-s="' + esc(plain(c[0] + ' ' + c[1]).toLowerCase()) + '"><b>' + c[0] + '</b>' + c[1] + (c[2] ? fig(c[2]) : '') + '</div>';
       }).join('') + '</div>';
@@ -473,7 +476,7 @@
   function labsFor(n) { return Object.keys(GEO.labs || {}).filter(function (k) { return GEO.labs[k].u === n && ready(n); }); }
   function labsPage() {
     var h = back('#/', 'All Units') + '<h2>' + I('lab') + ' Hands-on Labs</h2><p class="lead">Change the picture with sliders and menus. Watch what stays the same.</p><div class="ways">' +
-      Object.keys(GEO.labs).map(function (k) { var L = GEO.labs[k]; return way('#/lab/' + k, 'lab', L.name + ' <small style="display:inline">· Unit ' + L.u + '</small>', L.blurb); }).join('') + '</div>';
+      Object.keys(GEO.labs).filter(function (k) { return uOpen(GEO.labs[k].u); }).map(function (k) { var L = GEO.labs[k]; return way('#/lab/' + k, 'lab', L.name + ' <small style="display:inline">· Unit ' + L.u + '</small>', L.blurb); }).join('') + '</div>';
     page(h, 'Labs');
   }
   function labPage(id) {
