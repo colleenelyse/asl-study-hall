@@ -258,6 +258,18 @@
    "name": "Argument Essay builder",
    "kind": "section",
    "added": "2026-12-11"
+  },
+  {
+   "id": "class",
+   "name": "Class games (students join with a code)",
+   "kind": "section",
+   "added": "2026-12-11"
+  },
+  {
+   "id": "solo",
+   "name": "Solo games",
+   "kind": "section",
+   "added": "2026-12-11"
   }
  ]
 }

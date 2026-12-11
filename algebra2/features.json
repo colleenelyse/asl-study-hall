@@ -601,6 +601,70 @@
    "match": [
     "test/5"
    ]
+  },
+  {
+   "id": "final",
+   "name": "Final exam review",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "final",
+    "freview"
+   ]
+  },
+  {
+   "id": "pfinal",
+   "name": "Practice final",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "pfinal"
+   ]
+  },
+  {
+   "id": "daily",
+   "name": "Daily 10",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "daily"
+   ]
+  },
+  {
+   "id": "missed",
+   "name": "Review my mistakes",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "missed$"
+   ]
+  },
+  {
+   "id": "cards",
+   "name": "All flashcards",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "cards$"
+   ]
+  },
+  {
+   "id": "labs",
+   "name": "Labs page",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "labs"
+   ]
+  },
+  {
+   "id": "vocab",
+   "name": "Vocabulary",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "vocab"
+   ]
   }
  ]
 }

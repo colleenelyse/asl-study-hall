@@ -221,8 +221,8 @@
         ['cardsall', '#cards/all', '🃏 All flashcards'], ['review', '#review', '🔁 Review my mistakes' + (bank ? ' (' + bank + ')' : '')]].filter(function (x) { return on(x[0]); })
         .map(function (x) { return '<a class="btn' + (x[3] ? ' primary' : '') + (F && !F.open(x[0]) ? ' aslf-dim' : '') + '" href="' + x[1] + '">' + x[2] + '</a>'; }).join('') +
       '<a class="btn" href="#progress">📊 My progress</a></div></div>' +
-      '<div class="card cgentry"><div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><div style="flex:1;min-width:220px"><b style="font-size:18px">🎮 Games</b><div class="small">Play solo any time, at your own pace. Or play together in class: your teacher puts a game on the board, and you join with a code.</div></div><a class="btn primary" href="#join">🙋 Join a class game</a><a class="btn" href="#class">📽️ Run a class game (teachers)</a></div>' +
-        '<div class="sem" style="margin-top:12px">🎮 Play solo</div><div class="quick">' + SOLO_GAMES.map(function (x) { return '<a class="qk" href="#solo/' + x[0] + '">' + x[1] + ' ' + x[2] + '</a>'; }).join('') + '<a class="qk" href="#solo">🎮 All solo games</a></div></div>' +
+      (on('class') || on('solo') ? '<div class="card cgentry"><div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><div style="flex:1;min-width:220px"><b style="font-size:18px">🎮 Games</b><div class="small">Play solo any time, at your own pace. Or play together in class: your teacher puts a game on the board, and you join with a code.</div></div>' + (on('class') ? '<a class="btn primary' + (F && !F.open('class') ? ' aslf-dim' : '') + '" href="#join">🙋 Join a class game</a><a class="btn" href="#class">📽️ Run a class game (teachers)</a>' : '') + '</div>' +
+        (on('solo') ? '<div class="sem" style="margin-top:12px">🎮 Play solo' + (F && !F.open('solo') ? F.mark('solo') : '') + '</div><div class="quick' + (F && !F.open('solo') ? ' aslf-dim' : '') + '">' + SOLO_GAMES.map(function (x) { return '<a class="qk" href="#solo/' + x[0] + '">' + x[1] + ' ' + x[2] + '</a>'; }).join('') + '<a class="qk" href="#solo">🎮 All solo games</a></div>' : '') + '</div>' : '') +
       '<div class="sem">Units</div><div class="utiles">' + tiles + '</div>' +
       (GV.labOrder.length ? '<div class="sem">Hands-on labs</div><div class="card"><div class="quick">' + GV.labOrder.map(function (id) { var l = GV.labs[id]; return '<a class="qk" href="#lab/' + id + '">' + l.icon + ' ' + l.name + '</a>'; }).join('') + '</div></div>' : ''));
   }
@@ -717,6 +717,7 @@
     var h = location.hash.replace(/^#\/?/, ''), p = h.split('/');
     try {
       if (!h) return home();
+      if (F && (p[0] === 'solo' ? !on('solo') : (p[0] === 'class' || /^join/.test(p[0])) && !on('class'))) return page(['#', 'Home'], F.closed);      // Teacher Portal switches (2026-12-11)
       if (p[0] === 'class' || p[0] === 'solo' || /^join/.test(p[0])) return classGames(/^join/.test(p[0]) ? 'join' : p[0] === 'solo' ? 'solo' : 'host');
       var gid = { final: 'final', review: 'review', graphs: 'graphs', graph: 'graphs', sheet: 'sheet', ra: 'ra', cases: 'cases', case: 'cases', docs: 'docs', doc: 'docs', u: 'u' + p[1],
         quiz: 'u' + p[1] + (p[2] === 'hard' ? '.hard' : '.quiz'), cards: !p[1] || p[1] === 'all' ? 'cardsall' : 'u' + p[1] + '.cards', frq: p[1] ? 'u' + p[1] + '.frq' : 'frq', stim: 'stim', essay: 'essay' }[p[0]];

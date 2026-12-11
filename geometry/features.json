@@ -640,6 +640,15 @@
     "labs",
     "lab"
    ]
+  },
+  {
+   "id": "vocab",
+   "name": "Vocabulary",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "vocab"
+   ]
   }
  ]
 }
