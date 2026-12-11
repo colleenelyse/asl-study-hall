@@ -129,7 +129,8 @@
     draw();
   }
   function courseQ(units, n) {      // course questions from these units: { u, k, o } (o = the order the 4 choices are shown in)
-    var all = []; units.forEach(function (u) { (GV.U[u].q || []).forEach(function (x, k) { if (x.c && x.c.length === 4) all.push({ u: u, k: k }); }); });
+    var F = window.ASLF, hid = function (t) { return !!(F && F.hq && F.hq.length && F.qid && F.hq.indexOf(F.qid(t)) >= 0); };      // Teacher Portal: a question a teacher hid stays out of class games too, even on the teacher's own screen (2026-12-11)
+    var all = []; units.forEach(function (u) { (GV.U[u].q || []).forEach(function (x, k) { if (x.c && x.c.length === 4 && !hid(x.q)) all.push({ u: u, k: k }); }); });
     return shuffle(all).slice(0, n).map(function (x) { x.o = shuffle([0, 1, 2, 3]); return x; });
   }
   function cq(it) { var x = GV.U[it.u].q[it.k]; return { text: x.q, ch: it.o.map(function (k) { return x.c[k]; }), why: strip(x.w && x.w[0]), right: it.o.indexOf(0), topic: x.t }; }
