@@ -1,0 +1,606 @@
+{
+ "site": "algebra2",
+ "name": "Algebra 2 Prep",
+ "note": "Teacher Portal feature list (2026-12-11). Ids are permanent: never rename or reuse one; add new ones with today's date as added.",
+ "features": [
+  {
+   "id": "u1",
+   "name": "Unit 1: Functions",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/1",
+    "p/1",
+    "cards/1",
+    "missed/1"
+   ]
+  },
+  {
+   "id": "u1.l1.1",
+   "name": "Lesson 1.1: Evaluating Functions",
+   "short": "Lesson 1.1: Evaluating Functions",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "l/1.1",
+    "p/1.1"
+   ]
+  },
+  {
+   "id": "u1.l1.2",
+   "name": "Lesson 1.2: Piecewise Functions",
+   "short": "Lesson 1.2: Piecewise Functions",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "l/1.2",
+    "p/1.2"
+   ]
+  },
+  {
+   "id": "u1.l1.3",
+   "name": "Lesson 1.3: Function Operations",
+   "short": "Lesson 1.3: Function Operations",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "l/1.3",
+    "p/1.3"
+   ]
+  },
+  {
+   "id": "u1.l1.4",
+   "name": "Lesson 1.4: Composite Functions",
+   "short": "Lesson 1.4: Composite Functions",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "l/1.4",
+    "p/1.4"
+   ]
+  },
+  {
+   "id": "u1.l1.5",
+   "name": "Lesson 1.5: Domain and Range",
+   "short": "Lesson 1.5: Domain and Range",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "l/1.5",
+    "p/1.5"
+   ]
+  },
+  {
+   "id": "u1.l1.6",
+   "name": "Lesson 1.6: Graph Analysis",
+   "short": "Lesson 1.6: Graph Analysis",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "l/1.6",
+    "p/1.6"
+   ]
+  },
+  {
+   "id": "u1.l1.7",
+   "name": "Lesson 1.7: Average Rate of Change",
+   "short": "Lesson 1.7: Average Rate of Change",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "l/1.7",
+    "p/1.7"
+   ]
+  },
+  {
+   "id": "u1.l1.8",
+   "name": "Lesson 1.8: Absolute Value Functions & Shifts",
+   "short": "Lesson 1.8: Absolute Value Functions & Shifts",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "l/1.8",
+    "p/1.8"
+   ]
+  },
+  {
+   "id": "u1.l1.9",
+   "name": "Lesson 1.9: Stretches and Shrinks",
+   "short": "Lesson 1.9: Stretches and Shrinks",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "l/1.9",
+    "p/1.9"
+   ]
+  },
+  {
+   "id": "u1.lab.transform",
+   "name": "Transformation Lab (lab)",
+   "short": "Transformation Lab",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "lab/transform"
+   ]
+  },
+  {
+   "id": "u1.lab.rate",
+   "name": "Rate of Change Lab (lab)",
+   "short": "Rate of Change Lab",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "lab/rate"
+   ]
+  },
+  {
+   "id": "u1.test",
+   "name": "Unit 1 Practice Test",
+   "short": "Unit 1 Practice Test",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "test/1"
+   ]
+  },
+  {
+   "id": "u2",
+   "name": "Unit 2: Graphs of Quadratic Functions",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/2",
+    "p/2",
+    "cards/2",
+    "missed/2"
+   ]
+  },
+  {
+   "id": "u2.l2.1",
+   "name": "Lesson 2.1: Vertex and Intercept Forms",
+   "short": "Lesson 2.1: Vertex and Intercept Forms",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "l/2.1",
+    "p/2.1"
+   ]
+  },
+  {
+   "id": "u2.l2.2",
+   "name": "Lesson 2.2: Sketching Graphs",
+   "short": "Lesson 2.2: Sketching Graphs",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "l/2.2",
+    "p/2.2"
+   ]
+  },
+  {
+   "id": "u2.l2.3",
+   "name": "Lesson 2.3: Converting to Standard Form",
+   "short": "Lesson 2.3: Converting to Standard Form",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "l/2.3",
+    "p/2.3"
+   ]
+  },
+  {
+   "id": "u2.l2.4",
+   "name": "Lesson 2.4: Sketching Standard Form",
+   "short": "Lesson 2.4: Sketching Standard Form",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "l/2.4",
+    "p/2.4"
+   ]
+  },
+  {
+   "id": "u2.l2.5",
+   "name": "Lesson 2.5: Applications of Quadratics",
+   "short": "Lesson 2.5: Applications of Quadratics",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "l/2.5",
+    "p/2.5"
+   ]
+  },
+  {
+   "id": "u2.lab.parabola",
+   "name": "Parabola Lab (lab)",
+   "short": "Parabola Lab",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "lab/parabola"
+   ]
+  },
+  {
+   "id": "u2.lab.launch",
+   "name": "Launch Lab (lab)",
+   "short": "Launch Lab",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "lab/launch"
+   ]
+  },
+  {
+   "id": "u2.test",
+   "name": "Unit 2 Practice Test",
+   "short": "Unit 2 Practice Test",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "test/2"
+   ]
+  },
+  {
+   "id": "u3",
+   "name": "Unit 3: Solving Quadratic Equations",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/3",
+    "p/3",
+    "cards/3",
+    "missed/3"
+   ]
+  },
+  {
+   "id": "u3.l3.1",
+   "name": "Lesson 3.1: Factoring",
+   "short": "Lesson 3.1: Factoring",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-11",
+   "match": [
+    "l/3.1",
+    "p/3.1"
+   ]
+  },
+  {
+   "id": "u3.l3.2",
+   "name": "Lesson 3.2: Factoring Out a GCF",
+   "short": "Lesson 3.2: Factoring Out a GCF",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-11",
+   "match": [
+    "l/3.2",
+    "p/3.2"
+   ]
+  },
+  {
+   "id": "u3.l3.3",
+   "name": "Lesson 3.3: Factoring (a > 1)",
+   "short": "Lesson 3.3: Factoring (a > 1)",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-11",
+   "match": [
+    "l/3.3",
+    "p/3.3"
+   ]
+  },
+  {
+   "id": "u3.l3.4",
+   "name": "Lesson 3.4: Square Root Method",
+   "short": "Lesson 3.4: Square Root Method",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-11",
+   "match": [
+    "l/3.4",
+    "p/3.4"
+   ]
+  },
+  {
+   "id": "u3.l3.5",
+   "name": "Lesson 3.5: The Quadratic Formula",
+   "short": "Lesson 3.5: The Quadratic Formula",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-11",
+   "match": [
+    "l/3.5",
+    "p/3.5"
+   ]
+  },
+  {
+   "id": "u3.l3.6",
+   "name": "Lesson 3.6: Choosing the Best Method",
+   "short": "Lesson 3.6: Choosing the Best Method",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-11",
+   "match": [
+    "l/3.6",
+    "p/3.6"
+   ]
+  },
+  {
+   "id": "u3.lab.formula",
+   "name": "Quadratic Formula Lab (lab)",
+   "short": "Quadratic Formula Lab",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-11",
+   "match": [
+    "lab/formula"
+   ]
+  },
+  {
+   "id": "u3.test",
+   "name": "Unit 3 Practice Test",
+   "short": "Unit 3 Practice Test",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-11",
+   "match": [
+    "test/3"
+   ]
+  },
+  {
+   "id": "u4",
+   "name": "Unit 4: Polynomials",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/4",
+    "p/4",
+    "cards/4",
+    "missed/4"
+   ]
+  },
+  {
+   "id": "u4.l4.1",
+   "name": "Lesson 4.1: Intro to Polynomial Functions",
+   "short": "Lesson 4.1: Intro to Polynomial Functions",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "l/4.1",
+    "p/4.1"
+   ]
+  },
+  {
+   "id": "u4.l4.2",
+   "name": "Lesson 4.2: Solving Polynomial Equations",
+   "short": "Lesson 4.2: Solving Polynomial Equations",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "l/4.2",
+    "p/4.2"
+   ]
+  },
+  {
+   "id": "u4.l4.3",
+   "name": "Lesson 4.3: Is It a Factor?",
+   "short": "Lesson 4.3: Is It a Factor?",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "l/4.3",
+    "p/4.3"
+   ]
+  },
+  {
+   "id": "u4.l4.4",
+   "name": "Lesson 4.4: Graphs of Polynomial Functions",
+   "short": "Lesson 4.4: Graphs of Polynomial Functions",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "l/4.4",
+    "p/4.4"
+   ]
+  },
+  {
+   "id": "u4.l4.5",
+   "name": "Lesson 4.5: Zeros of a Polynomial",
+   "short": "Lesson 4.5: Zeros of a Polynomial",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "l/4.5",
+    "p/4.5"
+   ]
+  },
+  {
+   "id": "u4.l4.6",
+   "name": "Lesson 4.6: Multiplicity",
+   "short": "Lesson 4.6: Multiplicity",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "l/4.6",
+    "p/4.6"
+   ]
+  },
+  {
+   "id": "u4.l4.7",
+   "name": "Lesson 4.7: Finding Zeros with Desmos",
+   "short": "Lesson 4.7: Finding Zeros with Desmos",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "l/4.7",
+    "p/4.7"
+   ]
+  },
+  {
+   "id": "u4.lab.synth",
+   "name": "Synthetic Division Stepper (lab)",
+   "short": "Synthetic Division Stepper",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "lab/synth"
+   ]
+  },
+  {
+   "id": "u4.lab.multi",
+   "name": "Zeros and Multiplicity Lab (lab)",
+   "short": "Zeros and Multiplicity Lab",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "lab/multi"
+   ]
+  },
+  {
+   "id": "u4.test",
+   "name": "Unit 4 Practice Test",
+   "short": "Unit 4 Practice Test",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "test/4"
+   ]
+  },
+  {
+   "id": "u5",
+   "name": "Unit 5: Exponents and Roots",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/5",
+    "p/5",
+    "cards/5",
+    "missed/5"
+   ]
+  },
+  {
+   "id": "u5.l5.1",
+   "name": "Lesson 5.1: Exponent Rules",
+   "short": "Lesson 5.1: Exponent Rules",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-11",
+   "match": [
+    "l/5.1",
+    "p/5.1"
+   ]
+  },
+  {
+   "id": "u5.l5.2",
+   "name": "Lesson 5.2: Rational Exponents",
+   "short": "Lesson 5.2: Rational Exponents",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-11",
+   "match": [
+    "l/5.2",
+    "p/5.2"
+   ]
+  },
+  {
+   "id": "u5.l5.3",
+   "name": "Lesson 5.3: Simplifying Square and Cube Roots",
+   "short": "Lesson 5.3: Simplifying Square and Cube Roots",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-11",
+   "match": [
+    "l/5.3",
+    "p/5.3"
+   ]
+  },
+  {
+   "id": "u5.l5.4",
+   "name": "Lesson 5.4: Operations with Radicals",
+   "short": "Lesson 5.4: Operations with Radicals",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-11",
+   "match": [
+    "l/5.4",
+    "p/5.4"
+   ]
+  },
+  {
+   "id": "u5.l5.5",
+   "name": "Lesson 5.5: Solving Radical Equations",
+   "short": "Lesson 5.5: Solving Radical Equations",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-11",
+   "match": [
+    "l/5.5",
+    "p/5.5"
+   ]
+  },
+  {
+   "id": "u5.l5.6",
+   "name": "Lesson 5.6: Solving Rational Exponent Equations",
+   "short": "Lesson 5.6: Solving Rational Exponent Equations",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-11",
+   "match": [
+    "l/5.6",
+    "p/5.6"
+   ]
+  },
+  {
+   "id": "u5.lab.roots",
+   "name": "Root Simplifier (lab)",
+   "short": "Root Simplifier",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-11",
+   "match": [
+    "lab/roots"
+   ]
+  },
+  {
+   "id": "u5.test",
+   "name": "Unit 5 Practice Test",
+   "short": "Unit 5 Practice Test",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-11",
+   "match": [
+    "test/5"
+   ]
+  }
+ ]
+}

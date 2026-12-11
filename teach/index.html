@@ -195,7 +195,7 @@ label.check{display:flex;gap:10px;align-items:flex-start;font-weight:700;margin:
   $('#sitelist').addEventListener('click', e => { const b = e.target.closest('[data-site]'); if (b && !b.disabled) location.hash = 'site=' + b.dataset.site; });
   $('#sback2').onclick = () => $('#sback').click();
   $('#sback').onclick = () => { if (dirtyN() && !confirm('You have changes that aren’t saved. Leave without saving them?')) return; DRAFT = {}; DAUTO = null; location.hash = ''; };
-  function fromHash() { const m = /site=([a-z]+)/.exec(location.hash); if (m && !$('#in').hidden) openSite(m[1]); else { $('#siteed').hidden = true; $('#sites').hidden = false; if (location.hash === '#note') $('#note').scrollIntoView(); } }
+  function fromHash() { const m = /site=([a-z][a-z0-9]*)/.exec(location.hash); if (m && !$('#in').hidden) openSite(m[1]); else { $('#siteed').hidden = true; $('#sites').hidden = false; if (location.hash === '#note') $('#note').scrollIntoView(); } }
   window.addEventListener('hashchange', fromHash);
   async function siteCall(site, body) {
     const r = await fetch('/teach/api/site?site=' + encodeURIComponent(site), body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' }), d = await r.json();
