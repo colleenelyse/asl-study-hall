@@ -189,7 +189,7 @@
   function unitBest(u) { var b = [store.best['u' + u], store.best['u' + u + 'h']].filter(function (x) { return x != null; }); return b.length ? Math.max.apply(null, b) : null; }
   function nextStep() {
     for (var u = 1; u <= 5; u++) if (ready(u) && unitBest(u) == null) return ['#u/' + u, UNITS[u].emoji, 'Start Unit ' + u + ': ' + UNITS[u].name, 'Read the notes, then take the quick quiz.'];
-    var bank = Object.keys(store.bank).length;
+    var bank = bankKeys().length;
     if (bank >= 5) return ['#review', '🔁', 'Review your ' + bank + ' saved mistakes', 'Get them right once and they leave the list.'];
     var low = null; for (var v = 1; v <= 5; v++) if (ready(v) && unitBest(v) < 80 && (!low || unitBest(v) < unitBest(low))) low = v;
     if (low) return ['#u/' + low, UNITS[low].emoji, 'Bring Unit ' + low + ' up to 80%', 'Your best so far: ' + unitBest(low) + '%. Try the quiz again.'];
@@ -209,7 +209,7 @@
       var m = UNITS[u], b = unitBest(u);
       return '<a class="utile" href="#u/' + u + '" style="--uc:' + m.color + '"><div class="upic"><img src="img/u' + u + '.jpg?v=1" alt="" loading="lazy"><span class="un">' + u + '</span></div><h3>' + m.name + '</h3>' + mk('u' + u) + '<div class="ut">' + m.w + ' of the AP exam</div>' + (b != null ? '<div class="best">Best: ' + b + '%</div>' : ready(u) ? '' : '<div class="ut">Coming soon</div>') + '</a>';
     }).join('');
-    var bank = Object.keys(store.bank).length;
+    var bank = bankKeys().length;
     page(null,
       '<div class="card hero hpic"><img class="hpimg" src="img/overview.jpg?v=1" alt=""><div><h2>Get ready for the final 🎓</h2><p class="lead">All 5 units of AP U.S. Government and Politics, plus the 14 required Supreme Court cases and the 13 required documents. Read the notes, practice, and then take a practice final. Every wrong answer tells you why. ' + sayBtn('Get ready for the final. All 5 units of AP U.S. Government and Politics, plus the 14 required Supreme Court cases and the 13 required documents. Read the notes, practice, and then take a practice final. Every wrong answer tells you why.') + '</p></div></div>' +
       raCard() + '<a class="review" href="' + ns[0] + '"><span class="big">' + ns[1] + '</span><span><small>▶ Do this next</small><b>' + esc(ns[2]) + '</b>' + esc(ns[3]) + '</span></a>' +
@@ -219,6 +219,7 @@
         ['cardsall', '#cards/all', '🃏 All flashcards'], ['review', '#review', '🔁 Review my mistakes' + (bank ? ' (' + bank + ')' : '')]].filter(function (x) { return on(x[0]); })
         .map(function (x) { return '<a class="btn' + (x[3] ? ' primary' : '') + (F && !F.open(x[0]) ? ' aslf-dim' : '') + '" href="' + x[1] + '">' + x[2] + '</a>'; }).join('') +
       '<a class="btn" href="#progress">📊 My progress</a></div></div>' +
+      '<div class="card cgentry" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><div style="flex:1;min-width:220px"><b style="font-size:18px">👥 Class games</b><div class="small">Play together in class: your teacher puts a game on the board, and you join with a code.</div></div><a class="btn primary" href="#join">🙋 Join a class game</a><a class="btn" href="#class">📽️ Run a class game (teachers)</a></div>' +
       '<div class="sem">Units</div><div class="utiles">' + tiles + '</div>' +
       (GV.labOrder.length ? '<div class="sem">Hands-on labs</div><div class="card"><div class="quick">' + GV.labOrder.map(function (id) { var l = GV.labs[id]; return '<a class="qk" href="#lab/' + id + '">' + l.icon + ' ' + l.name + '</a>'; }).join('') + '</div></div>' : ''));
   }
@@ -315,11 +316,12 @@
     };
   }
 
+  function bankKeys() { return Object.keys(store.bank).filter(function (k) { var u = k.split(':')[0]; return u === 'x' || on('u' + u); }); }      // closed units stay out (2026-12-11)
   function reviewPage() {
-    var keys = Object.keys(store.bank);
+    var keys = bankKeys();
     if (!keys.length) { page(['#', 'Home'], '<div class="card"><h2>🔁 Review my mistakes</h2><p class="lead">Nothing here yet. When you miss a question anywhere on the site, it lands here. Get it right once and it leaves.</p></div>'); return; }
     var items = keys.map(fromKey).filter(Boolean);
-    runQuiz({ title: 'Review my mistakes', back: ['#', 'Home'], items: pickN(items, 10), remake: function () { return pickN(Object.keys(store.bank).map(fromKey).filter(Boolean), 10); } });
+    runQuiz({ title: 'Review my mistakes', back: ['#', 'Home'], items: pickN(items, 10), remake: function () { return pickN(bankKeys().map(fromKey).filter(Boolean), 10); } });
   }
 
   /* ---------- flashcards ---------- */
@@ -589,6 +591,7 @@
   }
   var AMCAP = ["Speech, religion, press, assembly, and petition", "Keep and bear arms", "No soldiers housed in your home", "No unreasonable searches and seizures", "Plead the Fifth; due process (federal)", "Speedy public trial, jury, and a lawyer", "Jury trials in civil cases", "No cruel and unusual punishment", "Rights beyond the ones listed", "Leftover powers go to the states or the people", "Limits lawsuits against states", "Separate electoral votes for President and Vice President", "Abolished slavery", "Citizenship, equal protection, due process (states)", "No denying the vote because of race", "Federal income tax", "The people elect senators", "Prohibition (banned alcohol)", "Women’s right to vote", "New terms start in January (lame duck)", "Ended Prohibition", "Two-term limit for the President", "Electoral votes for Washington, D.C.", "No poll taxes", "Presidential succession and disability", "Voting age 18", "Congress’s pay raises wait until after an election"];
   var ONLIST = [1, 2, 4, 5, 6, 8, 9, 10, 13, 14, 15, 17, 19, 22, 24, 25, 26];
+  GV.AMCAP = AMCAP;      // class games (class.js): Crack the Vault shows these captions
   function numGallery() {
     return '<div class="card"><h3 class="ch">🔢 Remember the number</h3><p class="small">Each picture builds the amendment’s number into a memory hook. Tap one to see it big. ⭐ = on your teacher’s list.</p><div class="numgrid">' + AMCAP.map(function (c, i) { var n = i + 1; return '<button class="numt zoomimg" data-src="img/num/' + n + '.jpg"><img src="img/num/' + n + '.jpg?v=1" alt="" loading="lazy" onerror="this.parentNode.remove()"><span><b>' + n + (ONLIST.indexOf(n) >= 0 ? ' ⭐' : '') + '</b> ' + c + '</span></button>'; }).join('') + '</div></div>';
   }
@@ -682,11 +685,20 @@
     show();
   }
 
+  // 👥 Class games (2026-12-11): loaded only when someone opens them (class.js, cg-data.js)
+  function classGames(which) {
+    function go() { if (window.GOVGAMES) window.GOVGAMES[which](app); else page(['#', 'Home'], '<div class="card">The class games could not load. Check the internet and try again.</div>'); }
+    if (window.GOVGAMES) return go();
+    app.innerHTML = '<div class="card">Loading the class games…</div>';
+    var files = ['cg-data.js?v=1', 'class.js?v=1'], k = 0;
+    (function next() { if (k >= files.length) return go(); var sc = document.createElement('script'); sc.src = files[k++]; sc.onload = next; sc.onerror = go; document.body.appendChild(sc); })();
+  }
   function route() {
     stopTalk(); clearInterval(timerId);
     var h = location.hash.replace(/^#\/?/, ''), p = h.split('/');
     try {
       if (!h) return home();
+      if (p[0] === 'class' || /^join/.test(p[0])) return classGames(/^join/.test(p[0]) ? 'join' : 'host');
       var gid = { final: 'final', review: 'review', graphs: 'graphs', graph: 'graphs', sheet: 'sheet', ra: 'ra', cases: 'cases', case: 'cases', docs: 'docs', doc: 'docs', u: 'u' + p[1],
         quiz: 'u' + p[1] + (p[2] === 'hard' ? '.hard' : '.quiz'), cards: !p[1] || p[1] === 'all' ? 'cardsall' : 'u' + p[1] + '.cards', frq: p[1] ? 'u' + p[1] + '.frq' : 'frq' }[p[0]];
       if (F && gid && !on(gid)) return page(['#', 'Home'], F.closed);      // a student following an old link to something that's off
