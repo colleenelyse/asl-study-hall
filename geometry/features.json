@@ -649,6 +649,12 @@
    "match": [
     "vocab"
    ]
+  },
+  {
+   "id": "photos",
+   "name": "“See it in real life” photos in lessons",
+   "kind": "section",
+   "added": "2026-12-11"
   }
  ]
 }

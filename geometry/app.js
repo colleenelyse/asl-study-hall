@@ -230,9 +230,10 @@
     }).join('') + '</ul></div>';
     if (L.tips && L.tips.length) h += L.tips.map(function (t) { return '<div class="tip"><b>Tip:</b> ' + t + '</div>'; }).join('');
     /* 2026-12-11 real-world photos (photos.js) */
-    ((GEO.photos || {})[id] || []).forEach(function (ph) {
+    var PF = window.ASLF;      // Teacher Portal switch 'photos' (2026-12-11): students skip the photos when a teacher turns them off; teachers see them tagged
+    if (!PF || PF.show('photos')) ((GEO.photos || {})[id] || []).forEach(function (ph) {
       h += '<figure class="card real"><img src="img/real/' + ph.src + '.jpg" alt="' + esc(ph.alt) + '" loading="lazy" width="1000" height="667">' +
-        '<figcaption><div class="label">' + I('lab') + ' See it in real life</div><p>' + ph.cap + '</p>' +
+        '<figcaption><div class="label">' + I('lab') + ' See it in real life' + (PF && PF.mark ? PF.mark('photos') : '') + '</div><p>' + ph.cap + '</p>' +
         '<div class="rq"><b>Think about it:</b> ' + ph.q + '</div>' +
         '<button class="k-btn k-secondary" type="button" data-rshow>Show the answer</button><div class="ra" hidden><b>Answer:</b> ' + ph.a + '</div></figcaption></figure>';
     });
