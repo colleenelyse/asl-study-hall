@@ -7,12 +7,12 @@ GV.CG2 = {
   lines: [
     { m: 'PPOOOPPOOOPPOOOPPPPO', goal: 2, t: 'Draw a FAIR map', d: 'Purple and Orange each have half the voters. Draw a map where each party wins 2 districts.', y: 'A fair map gives each party about the same share of seats as its share of votes: 50% of the votes, 2 of 4 seats. (417 of the 501 legal maps do this.)' },
     { m: 'PPOOOPPOOOPPOOOPPPPO', goal: 3, t: 'Gerrymander for Purple', d: 'Same state, same voters. Now draw a map where Purple wins 3 of the 4 districts.', y: 'Purple wins 75% of the seats with 50% of the votes by CRACKING Orange voters (splitting them so they fall just short in several districts) and PACKING the rest into one district. Only 33 of 501 legal maps do it.' },
-    { m: 'OOPOOOPPPOOOPOOOOPOO', goal: 2, t: 'Win with fewer votes', d: 'Purple has only 6 of 20 voters (30%). Draw a map where Purple still wins 2 of the 4 districts.', y: 'With smart lines, 30% of the votes can win 50% of the seats: give Purple exactly 3 voters in two districts and waste none. Just 24 of 501 legal maps manage it. This is why courts hear redistricting cases (Baker v. Carr).' },
+    { m: 'OOPOOOPPPOOOPOOOOPOO', goal: 2, t: 'Win with fewer votes', d: 'Purple has only 6 of 20 voters (30%). Draw a map where Purple still wins 2 of the 4 districts.', y: 'With smart lines, 30% of the votes can win 50% of the seats: give Purple exactly 3 voters in two districts and waste none. Just 24 of 501 legal maps manage it. Courts hear cases about unequal district populations (Baker v. Carr) and districts drawn by race (Shaw v. Reno), but in Rucho v. Common Cause (2019) the Supreme Court said partisan gerrymandering is for states and Congress to fix.' },
     { m: 'OOPOOOPPPOOOPOOOOPOO', goal: 1, t: 'Draw a FAIR map', d: 'Same state: Purple has 30% of the voters. Draw the fair map: Purple wins 1 district, Orange wins 3.', y: '30% of the votes is closest to 1 of 4 seats (25%). Most legal maps (337 of 501) give that result.' },
     { m: 'PPOPPOPPOPPOPPOOOOPP', goal: 4, t: 'Shut Orange out', d: 'Purple has 12 of 20 voters (60%). Draw a map where Purple wins ALL 4 districts.', y: 'Purple needs exactly 3 voters in every district: CRACK Orange so it is a loser everywhere. With 60% of the votes Purple takes 100% of the seats. Only 16 of 501 legal maps do it.' },
     { m: 'PPOPPOPPOPPOPPOOOOPP', goal: 2, t: 'Pack Purple', d: 'Same state, Purple still has 60%. Now draw a map where Orange (40%) wins 2 of the 4 districts.', y: 'PACK Purple voters into two districts (5 of 5 and 4 of 5 Purple) so their extra votes are wasted, and Orange wins the other two. 28 of 501 legal maps do it.' }
   ],
-  linesRules: 'A legal map: 4 districts, exactly 5 voters each, and every district must be connected (squares touching side to side, not just at corners). Equal populations are required by “one person, one vote” (Baker v. Carr), and districts drawn mainly by race can be challenged (Shaw v. Reno).',
+  linesRules: 'A legal map: 4 districts, exactly 5 voters each, and every district must be connected (squares touching side to side, not just at corners). Equal populations are required by “one person, one vote,” which followed Baker v. Carr, and districts drawn mainly by race can be challenged (Shaw v. Reno).',
   // 📊 Poll Lab: { t: topic, truth: the real share who agree (made up), w: [neutral wording, wording that pushes up, wording that pushes down], hall: how far the school-hallway sample is off, rally: [which rally, how far off] }
   poll: [
     { t: 'Should the school day start later?', truth: 58, w: ['Do you support or oppose starting the school day one hour later?', 'Don’t you agree that tired students deserve a later start to the school day?', 'Should schools give up after-school time to start the day later?'], hall: 25, rally: ['a rally for later start times', 18] },
@@ -49,7 +49,7 @@ GV.CG2 = {
     { i: 'Building highways', g: 'Road builders and trucking companies', c: 'Transportation and Infrastructure Committee', a: 'Department of Transportation' },
     { i: 'Approving new medicines', g: 'Drug companies', c: 'Health committees (like Energy and Commerce)', a: 'Food and Drug Administration (FDA)' },
     { i: 'Airline safety rules', g: 'Airlines and pilots’ unions', c: 'Aviation and transportation committees', a: 'Federal Aviation Administration (FAA)' },
-    { i: 'Funding public schools', g: 'Teachers’ unions and school groups', c: 'Education committees', a: 'Department of Education' },
+    { i: 'Funding public schools', g: 'Teachers’ unions and school groups', c: 'Education committees', a: 'Department of Education (and the agencies that run its programs)' },
     { i: 'Rules for power plant pollution', g: 'Energy companies and environmental groups', c: 'Energy and environment committees', a: 'Environmental Protection Agency (EPA)' }
   ],
   triangleWhy: 'An iron triangle links an interest group, a congressional committee, and an agency. The group gives the committee members election support, the committee gives the agency money and friendly oversight, and the agency writes rules that help the group.',
@@ -76,7 +76,7 @@ GV.CG2 = {
     ['Declaring war', 'who', 'N', 'Declaring war is an enumerated (delegated) power of Congress.'],
     ['Coining money', 'who', 'N', 'Only the national government can coin money (states could under the Articles, which caused chaos).'],
     ['Making treaties with other countries', 'who', 'N', 'Foreign affairs belong to the national government: the President makes treaties with the Senate’s approval.'],
-    ['Running elections and setting up local governments', 'who', 'S', 'States run elections and create cities and counties: reserved powers (10th Amendment).'],
+    ['Running elections and setting up local governments', 'who', 'S', 'States run elections and create cities and counties: reserved powers (10th Amendment), though Congress can set some rules for federal elections.'],
     ['Issuing driver’s licenses and marriage licenses', 'who', 'S', 'Licensing is a reserved state power.'],
     ['Collecting taxes', 'who', 'B', 'Both levels can tax: a concurrent power.'],
     ['Setting up courts and borrowing money', 'who', 'B', 'Both national and state governments have their own courts and can borrow: concurrent powers.'],
