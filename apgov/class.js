@@ -60,7 +60,7 @@
       '.cgrope{position:relative;height:90px;margin:16px 0;background:linear-gradient(90deg,#ef5b5b22,transparent 40%,transparent 60%,#4ab0f522);border-radius:14px}.cgrope .ln{position:absolute;left:4%;right:4%;top:43px;height:6px;background:#c9a46a;border-radius:3px}.cgrope .mid{position:absolute;left:50%;top:10px;bottom:10px;border-left:3px dashed #fff6}.cgrope .knot{position:absolute;top:26px;font-size:34px;transition:left 1s ease;transform:translateX(-50%)}' +
       '.cgmeter{height:22px;background:#fff1;border-radius:11px;overflow:hidden;margin:8px 0}.cgmeter i{display:block;height:100%;transition:width 1s ease}' +
       '.cgbench{display:flex;justify-content:center;gap:8px;margin:12px 0;flex-wrap:wrap}.cgbench span{width:46px;height:46px;border-radius:50% 50% 10px 10px;background:#fff2;display:flex;align-items:center;justify-content:center;font-size:22px;border:2px solid #fff3}' +
-      '.cgroles{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}.cgroles div{flex:1;min-width:150px;border-radius:12px;padding:10px;background:var(--card2);border-left:8px solid var(--c);font-weight:800}.cgroles .duty{outline:3px solid var(--yellow)}' +
+      '.cgroles{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}.cgroles div{flex:1;min-width:150px;border-radius:12px;padding:10px;background:var(--card2);border-left:8px solid var(--c);font-weight:800}.cgroles .duty{outline:3px solid var(--yellow)}.cgtally{font-size:14px;font-weight:700;color:var(--mute);margin-top:6px}.cgwho{display:inline-block;font-size:.8em;font-weight:800;color:var(--yellow);margin-left:6px}' +
       '.cgbill{display:grid;grid-template-columns:110px repeat(7,1fr);gap:4px;align-items:center;margin-top:12px;font-size:13px}.cgbill .h{text-align:center;opacity:.8;font-weight:700}.cgbill .c{height:40px;background:#fff1;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:24px}.cgbill .t{font-weight:900}' +
       '.cgstates{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}.cgstates div{background:var(--card2);border:2px solid var(--line);border-radius:14px;padding:12px;text-align:center}.cgstates b{display:block;font-size:22px}.cgstates .ev{font-size:34px;font-weight:900;color:var(--yellow)}.cgstates .storm{border-color:#4ab0f5}' +
       '.cgwon{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.cgwon span{font-size:12px;font-weight:800;padding:2px 6px;border-radius:6px;color:#111}' +
@@ -77,7 +77,7 @@
       '.cgslidepad{display:grid;gap:8px}.cgslidepad button{font:inherit;font-size:19px;font-weight:800;padding:14px;border-radius:14px;border:3px solid var(--line);background:var(--card2);color:var(--ink);cursor:pointer;min-height:48px}.cgslidepad button.on{border-color:var(--purple);background:#a685f233}' +
       '.cgrmap{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}.cgrmap>div{background:var(--card2);border:2px solid var(--line);border-radius:10px;padding:6px;font-size:13px;min-height:74px}.cgrmap .am{font-size:11px;opacity:.7}.cgrmap>.offer{border-color:var(--yellow);box-shadow:0 0 0 2px #f5c53766}.cgrmap>.owned{background:color-mix(in srgb,var(--c) 30%,var(--card2));border-color:var(--c)}.cgrmap .who{font-weight:900}.cgrmap .fact{font-size:11px;margin-top:2px}' +
       '.cgcardup{display:block;width:max-content;max-width:100%;box-sizing:border-box;background:linear-gradient(135deg,#f5c537,#ff9a3c);color:#111;border-radius:16px;padding:12px 20px;margin-bottom:8px;box-shadow:0 8px 24px #0008;animation:cgflip .7s ease}.cgcardup .k{font-weight:800;font-size:14px}.cgcardup .n{font-weight:900;font-size:28px}.cgcardup .g{font-weight:800}@keyframes cgflip{from{transform:rotateY(90deg)}to{transform:none}}' +
-      '.cgsolob{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:14px;align-items:start;margin-top:10px}.cgsolob .stage{min-height:0;padding:16px;overflow:auto}#sop svg{display:none}.cgsolo .cgban{margin-bottom:0}a.cgcard{display:block;text-decoration:none;color:var(--ink)}' +
+      '.cgsolob{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:14px;align-items:start;margin-top:10px}.cgsolob .stage{min-height:0;padding:16px;overflow:auto}#sop svg{display:none}#sob:not(.cgshow) .cgch{display:none}.cgsolob.hasq #cgpad .cgpq{display:none}.cgsolo .cgban{margin-bottom:0}a.cgcard{display:block;text-decoration:none;color:var(--ink)}' +
       '.cgq{animation:cgin .5s ease both}.cgch div{animation:cgin .45s ease both;transition:opacity .6s,transform .6s}.cgch div:nth-child(2){animation-delay:.08s}.cgch div:nth-child(3){animation-delay:.16s}.cgch div:nth-child(4){animation-delay:.24s}.cgch .dim{transform:scale(.97)}.cgshow .cgq,.cgshow .cgch div{animation:none}.cgshow .cgch .ok,.cgch .ok{animation:cgpulse .9s ease 2}' +
       '@keyframes cgin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}@keyframes cgpulse{50%{transform:scale(1.04);box-shadow:0 0 0 6px #3ecf7a55}}@keyframes cgpop{from{opacity:0;transform:scale(.3)}70%{transform:scale(1.15)}to{opacity:1;transform:none}}@keyframes cgshake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}@keyframes cgfade{from{opacity:0}}' +
       '.cgstamp{animation:cgslam .6s cubic-bezier(.2,1.5,.4,1) both}@keyframes cgslam{from{opacity:0;transform:scale(2.6) rotate(-14deg)}to{opacity:1;transform:rotate(-4deg)}}' +
@@ -114,14 +114,14 @@
 
   // ---------- shared pieces for multiple-choice rounds ----------
   function mcBoard(q, el, extra) {
-    el.innerHTML = (extra || '') + '<div class="cgq">' + rich(q.text) + '</div><div class="cgch">' + q.ch.map(function (c, k) { return '<div data-k="' + k + '"><b>' + 'ABCD'[k] + '.</b> ' + rich(c) + '</div>'; }).join('') + '</div><p class="cgbig">📱 Answer on your device.</p>';
+    el.innerHTML = (extra || '') + '<div class="cgq">' + rich(q.text) + '</div><div class="cgch">' + q.ch.map(function (c, k) { return '<div data-k="' + k + '"><b>' + 'ABCDEF'[k] + '.</b> ' + rich(c) + '</div>'; }).join('') + '</div><p class="cgbig">📱 Answer on your device.</p>';
   }
   function mcShow(el, rightPos) { [].forEach.call(el.querySelectorAll('.cgch div'), function (d) { d.className = +d.getAttribute('data-k') === rightPos ? 'ok' : 'dim'; }); }
   function mcPad(q, el, send, mine, rest) {      // rest: extra rows below the choices (a risk pick, a state...): [{key, title, opts:[[val,label]]}]
     var v = {}; if (mine && typeof mine === 'object') Object.keys(mine).forEach(function (k) { v[k] = mine[k]; });
     (rest || []).forEach(function (r) { if (v[r.key] == null && r.def != null) v[r.key] = r.def; });
     function draw() {
-      el.innerHTML = (q.pre || '') + '<p><b>' + rich(q.text) + '</b></p><div class="cgpad">' + q.ch.map(function (c, k) { return '<button data-a="' + k + '"' + (v.a === k ? ' class="on"' : '') + '><b>' + 'ABCD'[k] + '.</b> ' + rich(c) + '</button>'; }).join('') + '</div>' +
+      el.innerHTML = (q.pre || '') + '<p class="cgpq"><b>' + rich(q.text) + '</b></p><div class="cgpad">' + q.ch.map(function (c, k) { return '<button data-a="' + k + '"' + (v.a === k ? ' class="on"' : '') + '><b>' + 'ABCDEF'[k] + '.</b> ' + rich(c) + '</button>'; }).join('') + '</div>' +
         (rest || []).map(function (r) { return '<div class="cgrow"><h4>' + r.title + '</h4><div class="cgseg">' + r.opts.map(function (o) { return '<button data-r="' + r.key + '" data-v="' + o[0] + '"' + (String(v[r.key]) === String(o[0]) ? ' class="on"' : '') + '>' + o[1] + '</button>'; }).join('') + '</div></div>'; }).join('');
       [].forEach.call(el.querySelectorAll('[data-a]'), function (x) { x.onclick = function () { v.a = +x.getAttribute('data-a'); draw(); send(v); }; });
       [].forEach.call(el.querySelectorAll('[data-r]'), function (x) { x.onclick = function () { var r = x.getAttribute('data-r'), val = x.getAttribute('data-v'); v[r] = /^\d+$/.test(val) ? +val : val; draw(); if (v.a != null) send(v); }; });
@@ -268,22 +268,44 @@
   // =====================================================================================================
   var ROLES = ['L', 'P', 'J'];
   function roleOf(t, i) { return ROLES[(t + i) % 3]; }
-  GAMES.branch = { title: 'Three Branches', icon: '🏛️', rounds: 9, secs: 30, teams: 3, group: 'big',
-    blurb: 'The class becomes Congress, the President, and the courts. One branch acts; name the check. The checking branch earns double.',
-    how: ['Three teams: 🏛️ Congress, 🦅 President, and ⚖️ Courts. The roles rotate every round.', 'The board shows something one branch does. Everyone picks the check that stops it.', 'The team playing the branch that does the checking is ON DUTY: its points count double.', 'Learn every branch: by the end, each team has played all three.'],
-    deck: function (n) { var B = C().branch; return shuffle(range(B.length)).slice(0, n).map(function (i) { return { i: i, o: shuffle([0, 1, 2, 3]) }; }); },
-    ask: function (it) { var b = C().branch[it.i], all = [b.ok].concat(b.no); return { text: b.a, by: b.by, ch: it.o.map(function (k) { return all[k]; }) }; },
-    right: function (it, v) { return v && v.a === it.o.indexOf(0) ? 1 : 0; },
+  /* 2026-12-11 rebuilt (Colleen): every team answers "What should WE do?" from its own seat, so the right answer depends on the team's branch.
+     Choices (same for everyone, shuffled): 0 step in with the real check (right for the checking branch), 1 not our power, we hope it happens (right for the
+     third branch), 2 that's us, we wait to see if we get checked (right for the branch that acted), 3 and 4 the same with a wrong check, 5 that's us, nobody can check us.
+     The pad adds the team's branch to the answer (v.r) so right() can judge it from that seat. */
+  function brOpts(b) { return ['✋ We step in: ' + b.ok, '🙏 Not our power. We hope this happens: ' + b.ok, '🪞 We’re the problem: it’s us. We wait to see if another branch checks us.', '✋ We step in: ' + b.no[0], '🙏 Not our power. We hope this happens: ' + b.no[0], '🪞 We’re the problem: it’s us, and nobody can check us.']; }
+  function brThird(b) { return ROLES.filter(function (r) { return r !== b.by && r !== b.c; })[0]; }
+  function brRight(b, role) { return role === b.c ? 0 : role === b.by ? 2 : 1; }
+  GAMES.branch = { title: 'Three Branches', icon: '🏛️', rounds: 9, secs: 40, teams: 3, group: 'big',
+    blurb: 'The class becomes Congress, the President, and the courts. One branch acts. Each team decides: do WE step in, hope another branch does, or are we the problem?',
+    how: ['Three teams: 🏛️ Congress, 🦅 President, and ⚖️ Courts. The roles rotate every round, so every team plays every branch.', 'The board shows something one branch does. Each team answers “What should WE do?” from its own seat.', 'If your branch has the power to check it, step in with the right check. If it isn’t your power, say so and hope the right check happens. If your branch did it: “We’re the problem: it’s us.”', 'Scoring: the team with the check earns 200 for the right check and loses 100 if it misses (the action goes through unchecked). Everyone else earns 100. Stepping in when the power isn’t yours costs 50: that’s overstepping.', 'Each student’s answer counts for part of the team, so one wrong answer can’t sink a team. One laptop per group works too: the game puts one device on each team.'],
+    deck: function (n) { var B = C().branch; return shuffle(range(B.length)).slice(0, n).map(function (i) { return { i: i, o: shuffle([0, 1, 2, 3, 4, 5]) }; }); },
+    ask: function (it) { var b = C().branch[it.i], all = brOpts(b); return { text: b.a + ' What should your branch do?', by: b.by, ch: it.o.map(function (k) { return all[k]; }) }; },
+    right: function (it, v) { if (!v || v.a == null || !v.r) return 0; return it.o[v.a] === brRight(C().branch[it.i], v.r) ? 1 : 0; },
     label: function (it, v) { return v && v.a != null ? strip(this.ask(it).ch[v.a]) : ''; },
-    score: function (it, G, st) { var c = C().branch[it.i].c, note = [];
-      var pts = st.map(function (s, t) { var duty = roleOf(t, G.i) === c; if (duty) note.push(teamChip(t) + ' was on duty as ' + C().branchName[c] + ' (×2)'); return Math.round(100 * s.mult * (duty ? 2 : 1)); });
+    score: function (it, G, st) { var b = C().branch[it.i], N = C().branchName, note = [];
+      var pts = st.map(function (s, t) { var role = roleOf(t, G.i), den = s.den || Math.max(s.n, 1), A = (s.vk && s.vk.a) || {}, over = 0;
+        Object.keys(A).forEach(function (k) { var o = it.o[+k]; if ((o === 0 || o === 3) && role !== b.c) over += A[k]; });
+        var wrong = Math.max(0, (s.n - s.sum) / den), p;
+        if (role === b.c) { p = 200 * s.mult - 100 * wrong; if (s.n) note.push(teamChip(t) + ' had the check as ' + N[role] + (wrong > 0 ? ' (a miss lets the action go through: −100 × ' + Math.round(wrong * 100) + '%)' : ' (×2)')); }
+        else { p = 100 * s.mult - 50 * over / den; if (over) note.push(teamChip(t) + ' overstepped: that power isn’t ' + N[role] + '’s (−50 × ' + Math.round(over / den * 100) + '%)'); }
+        return Math.round(p); });
       return { pts: pts, note: note.join(' · ') }; },
-    reveal: function (it) { var b = C().branch[it.i]; return { ans: C().branchName[b.c] + ': ' + b.ok, rule: b.y }; },
+    reveal: function (it) { var b = C().branch[it.i], N = C().branchName;
+      return { ans: N[b.c] + ' steps in: ' + b.ok, rule: N[b.by] + ' acted, so its answer is “We’re the problem: it’s us.” ' + N[brThird(b)] + ' has no power here, so its answer is “Not our power. We hope this happens.” ' + b.y }; },
     board: function (it, el, G) { var q = this.ask(it);
       mcBoard(q, el, '<div class="cgroles">' + G.score.map(function (s, t) { var r = roleOf(t, G.i); return '<div style="--c:' + TEAMS[t][1] + '">' + teamChip(t) + '<br>' + C().branchName[r] + '</div>'; }).join('') + '</div><span class="cgcrisis">' + C().branchName[q.by] + ' acts</span>'); },
-    showBoard: function (it, el, G) { mcShow(el, it.o.indexOf(0)); var c = C().branch[it.i].c; el.insertAdjacentHTML('afterbegin', '<div class="cgstamp no">🛑 Checked!</div>');
-      [].forEach.call(el.querySelectorAll('.cgroles div'), function (d, t) { if (roleOf(t, G.i) === c) d.classList.add('duty'); }); },
-    pad: function (q, el, send, mine, t, G) { q.pre = t != null && q.roles ? '<div class="cgrow" style="margin:0 0 10px"><b>Your team is ' + C().branchName[q.roles[t]] + ' this round.</b></div>' : ''; mcPad(q, el, send, mine); } };
+    showBoard: function (it, el, G) { var b = C().branch[it.i], N = C().branchName, who = {}; who[0] = b.c; who[1] = brThird(b); who[2] = b.by;
+      [].forEach.call(el.querySelectorAll('.cgch div'), function (d) { var o = it.o[+d.getAttribute('data-k')]; if (who[o]) { d.className = 'ok'; d.insertAdjacentHTML('beforeend', ' <span class="cgwho">← right for ' + N[who[o]] + '</span>'); } else d.className = 'dim'; });
+      el.insertAdjacentHTML('afterbegin', '<div class="cgstamp no">🛑 Checked!</div>');
+      [].forEach.call(el.querySelectorAll('.cgroles div'), function (d, t) { if (roleOf(t, G.i) === b.c) d.classList.add('duty'); });
+      if (!G.solo) {      // how each team answered: counts only, no names
+        var cnt = G.score.map(function () { return [0, 0, 0]; });
+        Object.keys(G.ans || {}).forEach(function (id) { var v = G.ans[id], t = G.teamOf[id]; if (t == null || !v || v.a == null || it.o[v.a] == null) return; cnt[t][[0, 1, 2, 0, 1, 2][it.o[v.a]]]++; });
+        [].forEach.call(el.querySelectorAll('.cgroles div'), function (d, t) { if (cnt[t]) d.insertAdjacentHTML('beforeend', '<div class="cgtally">✋ ' + cnt[t][0] + ' stepped in · 🙏 ' + cnt[t][1] + ' hoped · 🪞 ' + cnt[t][2] + ' “it’s us”</div>'); });
+      } },
+    pad: function (q, el, send, mine, t, G) { var role = t != null && q.roles ? q.roles[t] : null;
+      q.pre = role ? '<div class="cgrow" style="margin:0 0 10px"><b>' + (G && G.solo ? 'You are ' : 'Your team is ') + C().branchName[role] + ' this round.</b></div>' : '';
+      mcPad(q, el, function (v) { v.r = role; send(v); }, mine); } };
 
   // =====================================================================================================
   // 📜 BILL'S JOURNEY: answer to move your team's bill toward becoming a law; chance cards; steady or fast-track
@@ -997,7 +1019,7 @@
   // Best scores stay on this device (SOLOK).
   // =====================================================================================================
   var SOLOK = 'aslcool-apgov-solo', SOLO_SKIP = { relay: 1 };      // relay splits one essay across a team: it needs classmates
-  var SOLO_NOTE = { tug: 'You pull for the Federalists every round.', branch: 'You play a different branch each round. On-duty rounds count double.', court: 'Your vote is the whole Court.', race: 'You run the campaign alone: can you reach 270?', poll: 'Your poll runs against the truth: get within a few points.', rights: 'Claim as many squares as you can.', auction: 'Bid on every card: a right answer pays double your bid, a wrong one loses it.', triangle: 'Bet on yourself: all three corners right wins the bet.' };
+  var SOLO_NOTE = { tug: 'You pull for the Federalists every round.', branch: 'You play a different branch each round. Answer from your seat: step in, hope another branch does, or admit it was you. Rounds where you have the check count double.', court: 'Your vote is the whole Court.', race: 'You run the campaign alone: can you reach 270?', poll: 'Your poll runs against the truth: get within a few points.', rights: 'Claim as many squares as you can.', auction: 'Bid on every card: a right answer pays double your bid, a wrong one loses it.', triangle: 'Bet on yourself: all three corners right wins the bet.' };
   function soloBest() { try { return JSON.parse(localStorage.getItem(SOLOK) || '{}'); } catch (e) { return {}; } }
   function soloIds() { var out = []; GROUPS.forEach(function (gr) { gr[2].forEach(function (id) { if (!SOLO_SKIP[id]) out.push(id); }); }); return out; }
   function solo(main, gid) {
@@ -1039,9 +1061,9 @@
       if (g.pubx) g.pubx(q, G);
       frame('<div class="cgsolob"><div class="card stage" id="sob"></div><div class="card" id="sop"><div id="cgpad"></div><button class="btn primary" id="sochk" style="width:100%;font-size:20px;margin-top:12px" disabled>✔ Check my answer</button></div></div>');
       var b = main.querySelector('#sob'); g.board(it, b, G); tidy(b);
-      if (gid === 'branch') b.insertAdjacentHTML('afterbegin', '<div class="fb">🎮 This round you are ' + esc(roleOf(0, G.i)) + '.</div>');
       var chk = main.querySelector('#sochk');
-      g.pad(q, main.querySelector('#cgpad'), function (v) { cur = v; chk.disabled = false; }, undefined, 0);
+      g.pad(q, main.querySelector('#cgpad'), function (v) { cur = v; chk.disabled = false; }, undefined, 0, G);
+      if (b.querySelector('.cgq') && b.querySelector('.cgch')) main.querySelector('.cgsolob').classList.add('hasq');      // solo: question on the board, choices only on the pad (no doubles)
       chk.onclick = function () { if (cur === undefined) return; chk.disabled = true; FX.drum(main.querySelector('#sop'), check, true); };
     }
     function check() {
