@@ -78,7 +78,7 @@
     var x = (GV.caseQ || [])[i]; if (!x) return null;
     return { key: 'x:' + i, u: x.u, t: x.t, ref: x.ref, lvl: x.lvl || 1, q: x.q, g: x.g, s: x.s, ch: x.c.map(function (c, j) { return { t: c, ok: j === 0, why: x.w[j] }; }) };
   }
-  function fromKey(k) { var p = k.split(':'), it = p[0] === 'x' ? xItem(+p[1]) : item(+p[0], +p[1]); return it && !qo(it.q) ? it : null; }
+  function fromKey(k) { var p = k.split(':'), it = p[0] === 's' ? (GV.exam && on('stim') ? GV.exam.item(k) : null) : p[0] === 'x' ? xItem(+p[1]) : item(+p[0], +p[1]); return it && !qo(it.q) ? it : null; }
   function unitItems(u, filt) {
     var out = []; U(u).q.forEach(function (x, i) { if ((!filt || filt(x)) && !qo(x.q)) out.push(item(u, i)); });
     (GV.caseQ || []).forEach(function (x, i) { if (x.u === u && NOTREQ.indexOf(x.ref) < 0 && (!filt || filt(x)) && !qo(x.q)) out.push(xItem(i)); });
@@ -217,7 +217,7 @@
       raCard() + '<a class="review" href="' + ns[0] + '"><span class="big">' + ns[1] + '</span><span><small>▶ Do this next</small><b>' + esc(ns[2]) + '</b>' + esc(ns[3]) + '</span></a>' +
       '<div class="sem">Final exam review</div>' +
       '<div class="card"><div class="actions" style="margin-top:0">' +
-      [['final', '#final', '🎓 Practice final', 1], ['frq', '#frq', '✍️ Free-response practice'], ['cases', '#cases', '⚖️ Required cases'], ['docs', '#docs', '📜 Required documents'], ['graphs', '#graphs', '📊 Diagrams'], ['sheet', '#sheet', '📄 Cheat sheet'],
+      [['final', '#final', '🎓 Practice final', 1], ['frq', '#frq', '✍️ Free-response practice'], ['stim', '#stim', '📊 Charts, maps & cartoons'], ['essay', '#essay', '🗣️ Argument Essay builder'], ['cases', '#cases', '⚖️ Required cases'], ['docs', '#docs', '📜 Required documents'], ['graphs', '#graphs', '📊 Diagrams'], ['sheet', '#sheet', '📄 Cheat sheet'],
         ['cardsall', '#cards/all', '🃏 All flashcards'], ['review', '#review', '🔁 Review my mistakes' + (bank ? ' (' + bank + ')' : '')]].filter(function (x) { return on(x[0]); })
         .map(function (x) { return '<a class="btn' + (x[3] ? ' primary' : '') + (F && !F.open(x[0]) ? ' aslf-dim' : '') + '" href="' + x[1] + '">' + x[2] + '</a>'; }).join('') +
       '<a class="btn" href="#progress">📊 My progress</a></div></div>' +
@@ -282,7 +282,8 @@
       { key: 'quiz', done: unitBest(u) != null,
         items: [].concat(on('u' + u + '.quiz') ? [{ href: '#quiz/' + u, icon: '❓', name: 'Quick quiz' + mk('u' + u + '.quiz'), sub: '10 from the whole unit', best: store.best['u' + u] }] : [],
           hard && on('u' + u + '.hard') ? [{ href: '#quiz/' + u + '/hard', icon: '🔥', name: 'AP-level challenge' + mk('u' + u + '.hard'), sub: '10 harder questions', best: store.best['u' + u + 'h'] }] : [],
-          d.frq && d.frq.length && on('u' + u + '.frq') ? [{ href: '#frq/' + u, icon: '✍️', name: 'Free response' + mk('u' + u + '.frq'), sub: d.frq.length + ' AP-style questions' }] : []) },
+          GV.exam && on('stim') && GV.exam.count(u) ? [{ href: '#stim/u/' + u, icon: '📊', name: 'Charts, maps & cartoons' + mk('stim'), sub: GV.exam.count(u) + ' AP-style questions with a stimulus', best: store.best['stim-u' + u] }] : [],
+          d.frq && d.frq.length && on('u' + u + '.frq') ? [{ href: '#frq/' + u, icon: '✍️', name: 'Free response' + mk('u' + u + '.frq'), sub: d.frq.length + ' AP-style questions, scored with the AP rubric' }] : []) },
     ] };
     hub.sections[0].items.length > 6 && (hub.simCap = 4); if (sec && !KHUB.has(hub, sec)) sec = '';
     page(sec ? ['#u/' + u, 'Unit ' + u] : ['#', 'Home'],
@@ -330,7 +331,7 @@
     };
   }
 
-  function bankKeys() { return Object.keys(store.bank).filter(function (k) { var u = k.split(':')[0]; return u === 'x' || on('u' + u); }); }      // closed units stay out (2026-12-11)
+  function bankKeys() { return Object.keys(store.bank).filter(function (k) { var u = k.split(':')[0]; return u === 'x' || (u === 's' ? on('stim') : on('u' + u)); }); }      // closed units stay out (2026-12-11)
   function reviewPage() {
     var keys = bankKeys();
     if (!keys.length) { page(['#', 'Home'], '<div class="card"><h2>🔁 Review my mistakes</h2><p class="lead">Nothing here yet. When you miss a question anywhere on the site, it lands here. Get it right once and it leaves.</p></div>'); return; }
@@ -377,9 +378,9 @@
         return '<a class="act" href="#frq/' + u + '/' + i + '"><span class="ai">' + (FRQK[x.kind] || FRQK.concept)[0] + '</span><span><div class="an">' + esc(x.title) + '</div><div class="ap">' + (FRQK[x.kind] || FRQK.concept)[1] + ' · ' + x.parts.length + ' parts</div></span>' + (s ? '<span class="lt">' + s[0] + '/' + s[1] + '</span>' : '') + '</a>';
       }).join('') + '</div>';
     });
-    var intro = 'The AP exam has 4 free-response questions in 100 minutes: a Concept Application (3 points), a Quantitative Analysis with a chart or table (4 points), a SCOTUS Comparison of a required case with one you have not studied (4 points), and an Argument Essay (6 points). Graders give a point for each part you answer correctly, using the task verb. Write your answer on paper first, then check yourself against the model answer.';
+    var intro = 'The AP exam has 4 free-response questions in 100 minutes: a Concept Application (3 points), a Quantitative Analysis with a chart or table (4 points), a SCOTUS Comparison of a required case with one you have not studied (4 points), and an Argument Essay (6 points). Graders give a point for each part you answer correctly, using the task verb. Type or write your answer, then score it part by part with the AP rubric.';
     page(only ? ['#u/' + only, 'Unit ' + only] : ['#', 'Home'], '<div class="card"><h2>✍️ Free-response practice</h2><p class="lead">' + intro + ' ' + sayBtn(intro) + '</p>' +
-      '<p class="small">Task verbs: <b>Identify</b> = name it. <b>Describe</b> = give the important details. <b>Explain</b> = say why or how, with cause and effect. <b>Compare</b> = say how two things are alike or different. <b>Develop an argument</b> = make a claim, back it with evidence from a required document, explain your reasoning, and answer the other side.</p></div>' + (out || '<div class="card">Coming soon.</div>'));  }
+      '<p class="small">Task verbs: <b>Identify</b> = name it. <b>Describe</b> = give the important details. <b>Explain</b> = say why or how, with cause and effect. <b>Compare</b> = say how two things are alike or different. <b>Develop an argument</b> = make a claim, back it with evidence from a required document, explain your reasoning, and answer the other side.</p>' + (GV.exam && on('essay') ? '<div class="actions"><a class="btn" href="#essay">🗣️ Argument Essay builder: step by step</a></div>' : '') + '</div>' + (out || '<div class="card">Coming soon.</div>'));  }
   function frqPage(u, i) {
     var f = U(u).frq[i]; if (!f) return frqList();
     var k = 0, got = [];
@@ -710,6 +711,7 @@
     var files = ['cg-data.js?v=2', 'cg-data2.js?v=1', 'class.js?v=4'], k = 0;
     (function next() { if (k >= files.length) return go(); var sc = document.createElement('script'); sc.src = files[k++]; sc.onload = next; sc.onerror = go; document.body.appendChild(sc); })();
   }
+  GV.ui.runQuiz = runQuiz; GV.ui.page = page; GV.ui.dia = dia; GV.ui.st = function () { return store; }; GV.ui.save = save; GV.ui.units = UNITS; GV.ui.on = on; GV.ui.confetti = confetti; GV.ui.U = U;      // for exam.js (2026-12-11)
   function route() {
     stopTalk(); clearInterval(timerId);
     var h = location.hash.replace(/^#\/?/, ''), p = h.split('/');
@@ -717,14 +719,16 @@
       if (!h) return home();
       if (p[0] === 'class' || p[0] === 'solo' || /^join/.test(p[0])) return classGames(/^join/.test(p[0]) ? 'join' : p[0] === 'solo' ? 'solo' : 'host');
       var gid = { final: 'final', review: 'review', graphs: 'graphs', graph: 'graphs', sheet: 'sheet', ra: 'ra', cases: 'cases', case: 'cases', docs: 'docs', doc: 'docs', u: 'u' + p[1],
-        quiz: 'u' + p[1] + (p[2] === 'hard' ? '.hard' : '.quiz'), cards: !p[1] || p[1] === 'all' ? 'cardsall' : 'u' + p[1] + '.cards', frq: p[1] ? 'u' + p[1] + '.frq' : 'frq' }[p[0]];
+        quiz: 'u' + p[1] + (p[2] === 'hard' ? '.hard' : '.quiz'), cards: !p[1] || p[1] === 'all' ? 'cardsall' : 'u' + p[1] + '.cards', frq: p[1] ? 'u' + p[1] + '.frq' : 'frq', stim: 'stim', essay: 'essay' }[p[0]];
       if (F && gid && !on(gid)) return page(['#', 'Home'], F.closed);      // a student following an old link to something that's off
       if (p[0] === 'u') return unitPage(+p[1], p[2] || '');
       if (p[0] === 'quiz') return quizRoute(+p[1], p[2], p[3]);
       if (p[0] === 'final') return finalPage();
       if (p[0] === 'review') return reviewPage();
       if (p[0] === 'cards') return cardsPage(p[1] || 'all');
-      if (p[0] === 'frq') return p.length >= 3 ? frqPage(+p[1], +p[2]) : frqList(p[1] ? +p[1] : 0);
+      if (p[0] === 'frq') return p.length >= 3 ? (GV.exam ? GV.exam.frq(+p[1], +p[2]) : frqPage(+p[1], +p[2])) : frqList(p[1] ? +p[1] : 0);
+      if (p[0] === 'stim' && GV.exam) return GV.exam.stim(p);
+      if (p[0] === 'essay' && GV.exam) return GV.exam.essay(p);
       if (p[0] === 'graphs') return graphsPage();
       if (p[0] === 'graph') return graphPage(p[1]);
       if (p[0] === 'sheet') return sheetPage();

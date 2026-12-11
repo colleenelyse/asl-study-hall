@@ -246,6 +246,18 @@
    "name": "Review my mistakes",
    "kind": "section",
    "added": "2026-12-10"
+  },
+  {
+   "id": "stim",
+   "name": "Charts, maps & cartoons",
+   "kind": "section",
+   "added": "2026-12-11"
+  },
+  {
+   "id": "essay",
+   "name": "Argument Essay builder",
+   "kind": "section",
+   "added": "2026-12-11"
   }
  ]
 }
