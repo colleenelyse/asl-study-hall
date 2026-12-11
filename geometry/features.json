@@ -1,0 +1,645 @@
+{
+ "site": "geometry",
+ "name": "Geometry Prep",
+ "note": "Teacher Portal feature list (2026-12-11). Ids are permanent: never rename or reuse one; add new ones with today's date as added.",
+ "features": [
+  {
+   "id": "u1",
+   "name": "Unit 1: Tools of Geometry",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/1",
+    "p/1"
+   ]
+  },
+  {
+   "id": "u1.l1.1",
+   "name": "Lesson 1.1: Points, Lines, and Planes",
+   "short": "Lesson 1.1: Points, Lines, and Planes",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "l/1.1",
+    "p/1.1"
+   ]
+  },
+  {
+   "id": "u1.l1.2",
+   "name": "Lesson 1.2: Measuring and Constructing Segments",
+   "short": "Lesson 1.2: Measuring and Constructing Segments",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "l/1.2",
+    "p/1.2"
+   ]
+  },
+  {
+   "id": "u1.l1.3",
+   "name": "Lesson 1.3: Midpoint and Distance",
+   "short": "Lesson 1.3: Midpoint and Distance",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "l/1.3",
+    "p/1.3"
+   ]
+  },
+  {
+   "id": "u1.l1.4",
+   "name": "Lesson 1.4: Perimeter and Area on the Coordinate Plane",
+   "short": "Lesson 1.4: Perimeter and Area on the Coordinate Plane",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "l/1.4",
+    "p/1.4"
+   ]
+  },
+  {
+   "id": "u1.l1.5",
+   "name": "Lesson 1.5: Measuring and Classifying Angles",
+   "short": "Lesson 1.5: Measuring and Classifying Angles",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "l/1.5",
+    "p/1.5"
+   ]
+  },
+  {
+   "id": "u1.l1.6",
+   "name": "Lesson 1.6: Angle Pairs",
+   "short": "Lesson 1.6: Angle Pairs",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "l/1.6",
+    "p/1.6"
+   ]
+  },
+  {
+   "id": "u1.test",
+   "name": "Unit 1 Practice Test",
+   "short": "Practice Test",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "test/1"
+   ]
+  },
+  {
+   "id": "u2",
+   "name": "Unit 2: Reasoning and Proof",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/2",
+    "p/2"
+   ]
+  },
+  {
+   "id": "u2.l2.1",
+   "name": "Lesson 2.1: Conditional Statements",
+   "short": "Lesson 2.1: Conditional Statements",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "l/2.1",
+    "p/2.1"
+   ]
+  },
+  {
+   "id": "u2.l2.2",
+   "name": "Lesson 2.2: Inductive and Deductive Reasoning",
+   "short": "Lesson 2.2: Inductive and Deductive Reasoning",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "l/2.2",
+    "p/2.2"
+   ]
+  },
+  {
+   "id": "u2.l2.3",
+   "name": "Lesson 2.3: Postulates and Diagrams",
+   "short": "Lesson 2.3: Postulates and Diagrams",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "l/2.3",
+    "p/2.3"
+   ]
+  },
+  {
+   "id": "u2.l2.4",
+   "name": "Lesson 2.4: Algebraic Reasoning",
+   "short": "Lesson 2.4: Algebraic Reasoning",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "l/2.4",
+    "p/2.4"
+   ]
+  },
+  {
+   "id": "u2.l2.5",
+   "name": "Lesson 2.5: Proving Statements about Segments and Angles",
+   "short": "Lesson 2.5: Proving Statements about Segments and Angles",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "l/2.5",
+    "p/2.5"
+   ]
+  },
+  {
+   "id": "u2.l2.6",
+   "name": "Lesson 2.6: Proving Geometric Relationships",
+   "short": "Lesson 2.6: Proving Geometric Relationships",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "l/2.6",
+    "p/2.6"
+   ]
+  },
+  {
+   "id": "u2.test",
+   "name": "Unit 2 Practice Test",
+   "short": "Practice Test",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "test/2"
+   ]
+  },
+  {
+   "id": "u3",
+   "name": "Unit 3: Parallel and Perpendicular Lines",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/3",
+    "p/3"
+   ]
+  },
+  {
+   "id": "u3.l3.1",
+   "name": "Lesson 3.1: Pairs of Lines and Angles",
+   "short": "Lesson 3.1: Pairs of Lines and Angles",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-11",
+   "match": [
+    "l/3.1",
+    "p/3.1"
+   ]
+  },
+  {
+   "id": "u3.l3.2",
+   "name": "Lesson 3.2: Parallel Lines and Transversals",
+   "short": "Lesson 3.2: Parallel Lines and Transversals",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-11",
+   "match": [
+    "l/3.2",
+    "p/3.2"
+   ]
+  },
+  {
+   "id": "u3.l3.3",
+   "name": "Lesson 3.3: Proofs with Parallel Lines",
+   "short": "Lesson 3.3: Proofs with Parallel Lines",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-11",
+   "match": [
+    "l/3.3",
+    "p/3.3"
+   ]
+  },
+  {
+   "id": "u3.l3.4",
+   "name": "Lesson 3.4: Proofs with Perpendicular Lines",
+   "short": "Lesson 3.4: Proofs with Perpendicular Lines",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-11",
+   "match": [
+    "l/3.4",
+    "p/3.4"
+   ]
+  },
+  {
+   "id": "u3.l3.5",
+   "name": "Lesson 3.5: Slopes of Lines",
+   "short": "Lesson 3.5: Slopes of Lines",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-11",
+   "match": [
+    "l/3.5",
+    "p/3.5"
+   ]
+  },
+  {
+   "id": "u3.l3.6",
+   "name": "Lesson 3.6: Equations of Parallel and Perpendicular Lines",
+   "short": "Lesson 3.6: Equations of Parallel and Perpendicular Lines",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-11",
+   "match": [
+    "l/3.6",
+    "p/3.6"
+   ]
+  },
+  {
+   "id": "u3.test",
+   "name": "Unit 3 Practice Test",
+   "short": "Practice Test",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-11",
+   "match": [
+    "test/3"
+   ]
+  },
+  {
+   "id": "u4",
+   "name": "Unit 4: Transformations",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/4",
+    "p/4"
+   ]
+  },
+  {
+   "id": "u4.l4.1",
+   "name": "Lesson 4.1: Translations",
+   "short": "Lesson 4.1: Translations",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "l/4.1",
+    "p/4.1"
+   ]
+  },
+  {
+   "id": "u4.l4.2",
+   "name": "Lesson 4.2: Reflections",
+   "short": "Lesson 4.2: Reflections",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "l/4.2",
+    "p/4.2"
+   ]
+  },
+  {
+   "id": "u4.l4.3",
+   "name": "Lesson 4.3: Rotations",
+   "short": "Lesson 4.3: Rotations",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "l/4.3",
+    "p/4.3"
+   ]
+  },
+  {
+   "id": "u4.l4.4",
+   "name": "Lesson 4.4: Congruence and Transformations",
+   "short": "Lesson 4.4: Congruence and Transformations",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "l/4.4",
+    "p/4.4"
+   ]
+  },
+  {
+   "id": "u4.l4.5",
+   "name": "Lesson 4.5: Dilations",
+   "short": "Lesson 4.5: Dilations",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "l/4.5",
+    "p/4.5"
+   ]
+  },
+  {
+   "id": "u4.l4.6",
+   "name": "Lesson 4.6: Similarity and Transformations",
+   "short": "Lesson 4.6: Similarity and Transformations",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "l/4.6",
+    "p/4.6"
+   ]
+  },
+  {
+   "id": "u4.test",
+   "name": "Unit 4 Practice Test",
+   "short": "Practice Test",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "test/4"
+   ]
+  },
+  {
+   "id": "u5",
+   "name": "Unit 5: Congruent Triangles",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/5",
+    "p/5"
+   ]
+  },
+  {
+   "id": "u5.l5.1",
+   "name": "Lesson 5.1: Angles of Triangles",
+   "short": "Lesson 5.1: Angles of Triangles",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-11",
+   "match": [
+    "l/5.1",
+    "p/5.1"
+   ]
+  },
+  {
+   "id": "u5.l5.2",
+   "name": "Lesson 5.2: Congruent Polygons",
+   "short": "Lesson 5.2: Congruent Polygons",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-11",
+   "match": [
+    "l/5.2",
+    "p/5.2"
+   ]
+  },
+  {
+   "id": "u5.l5.3",
+   "name": "Lesson 5.3: Proving Triangles Congruent by SAS",
+   "short": "Lesson 5.3: Proving Triangles Congruent by SAS",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-11",
+   "match": [
+    "l/5.3",
+    "p/5.3"
+   ]
+  },
+  {
+   "id": "u5.l5.4",
+   "name": "Lesson 5.4: Isosceles and Equilateral Triangles",
+   "short": "Lesson 5.4: Isosceles and Equilateral Triangles",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-11",
+   "match": [
+    "l/5.4",
+    "p/5.4"
+   ]
+  },
+  {
+   "id": "u5.l5.5",
+   "name": "Lesson 5.5: Proving Triangles Congruent by SSS and HL",
+   "short": "Lesson 5.5: Proving Triangles Congruent by SSS and HL",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-11",
+   "match": [
+    "l/5.5",
+    "p/5.5"
+   ]
+  },
+  {
+   "id": "u5.l5.6",
+   "name": "Lesson 5.6: Proving Triangles Congruent by ASA and AAS",
+   "short": "Lesson 5.6: Proving Triangles Congruent by ASA and AAS",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-11",
+   "match": [
+    "l/5.6",
+    "p/5.6"
+   ]
+  },
+  {
+   "id": "u5.l5.7",
+   "name": "Lesson 5.7: Using Congruent Triangles (CPCTC)",
+   "short": "Lesson 5.7: Using Congruent Triangles (CPCTC)",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-11",
+   "match": [
+    "l/5.7",
+    "p/5.7"
+   ]
+  },
+  {
+   "id": "u5.l5.8",
+   "name": "Lesson 5.8: Coordinate Proofs",
+   "short": "Lesson 5.8: Coordinate Proofs",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-11",
+   "match": [
+    "l/5.8",
+    "p/5.8"
+   ]
+  },
+  {
+   "id": "u5.test",
+   "name": "Unit 5 Practice Test",
+   "short": "Practice Test",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-11",
+   "match": [
+    "test/5"
+   ]
+  },
+  {
+   "id": "u6",
+   "name": "Unit 6: Relationships Within Triangles",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/6",
+    "p/6"
+   ]
+  },
+  {
+   "id": "u6.l6.1",
+   "name": "Lesson 6.1: Perpendicular and Angle Bisectors",
+   "short": "Lesson 6.1: Perpendicular and Angle Bisectors",
+   "kind": "activity",
+   "parent": "u6",
+   "added": "2026-12-11",
+   "match": [
+    "l/6.1",
+    "p/6.1"
+   ]
+  },
+  {
+   "id": "u6.l6.2",
+   "name": "Lesson 6.2: Bisectors of Triangles",
+   "short": "Lesson 6.2: Bisectors of Triangles",
+   "kind": "activity",
+   "parent": "u6",
+   "added": "2026-12-11",
+   "match": [
+    "l/6.2",
+    "p/6.2"
+   ]
+  },
+  {
+   "id": "u6.l6.3",
+   "name": "Lesson 6.3: Medians and Altitudes of Triangles",
+   "short": "Lesson 6.3: Medians and Altitudes of Triangles",
+   "kind": "activity",
+   "parent": "u6",
+   "added": "2026-12-11",
+   "match": [
+    "l/6.3",
+    "p/6.3"
+   ]
+  },
+  {
+   "id": "u6.l6.4",
+   "name": "Lesson 6.4: The Triangle Midsegment Theorem",
+   "short": "Lesson 6.4: The Triangle Midsegment Theorem",
+   "kind": "activity",
+   "parent": "u6",
+   "added": "2026-12-11",
+   "match": [
+    "l/6.4",
+    "p/6.4"
+   ]
+  },
+  {
+   "id": "u6.l6.5",
+   "name": "Lesson 6.5: Indirect Proof and Inequalities in One Triangle",
+   "short": "Lesson 6.5: Indirect Proof and Inequalities in One Triangle",
+   "kind": "activity",
+   "parent": "u6",
+   "added": "2026-12-11",
+   "match": [
+    "l/6.5",
+    "p/6.5"
+   ]
+  },
+  {
+   "id": "u6.l6.6",
+   "name": "Lesson 6.6: Inequalities in Two Triangles",
+   "short": "Lesson 6.6: Inequalities in Two Triangles",
+   "kind": "activity",
+   "parent": "u6",
+   "added": "2026-12-11",
+   "match": [
+    "l/6.6",
+    "p/6.6"
+   ]
+  },
+  {
+   "id": "u6.test",
+   "name": "Unit 6 Practice Test",
+   "short": "Practice Test",
+   "kind": "activity",
+   "parent": "u6",
+   "added": "2026-12-11",
+   "match": [
+    "test/6"
+   ]
+  },
+  {
+   "id": "final",
+   "name": "Semester 1 Final Review",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "final",
+    "freview"
+   ]
+  },
+  {
+   "id": "pfinal",
+   "name": "Practice Final",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "pfinal"
+   ]
+  },
+  {
+   "id": "daily",
+   "name": "Daily 10",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "daily"
+   ]
+  },
+  {
+   "id": "missed",
+   "name": "Practice Missed Questions",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "missed"
+   ]
+  },
+  {
+   "id": "cards",
+   "name": "Flashcards",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "cards"
+   ]
+  },
+  {
+   "id": "labs",
+   "name": "Hands-on Labs",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "labs",
+    "lab"
+   ]
+  }
+ ]
+}

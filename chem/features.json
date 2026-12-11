@@ -1,0 +1,931 @@
+{
+ "site": "chem",
+ "name": "Chem Prep",
+ "note": "Teacher Portal feature list (2026-12-11). Ids are permanent: never rename or reuse one; add new ones with today's date as added.",
+ "features": [
+  {
+   "id": "u1",
+   "name": "Unit 1: Gases",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "unit/1"
+   ]
+  },
+  {
+   "id": "u1.gases",
+   "name": "Unit 1 Gas Laws",
+   "short": "Gas Laws",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "gases",
+    "review/skill/g-kmt",
+    "review/skill/g-rel",
+    "review/skill/g-graph",
+    "review/skill/g-data",
+    "review/skill/g-calc",
+    "review/skill/g-acc"
+   ]
+  },
+  {
+   "id": "u1.density",
+   "name": "Unit 1 Density Lab",
+   "short": "Density Lab",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "density",
+    "review/skill/d-lab",
+    "review/skill/d-block",
+    "review/skill/d-graph",
+    "review/skill/d-word"
+   ]
+  },
+  {
+   "id": "u1.labs",
+   "name": "Unit 1 Hands-on labs (The Crowded Hallway, Gas Lab, Sink or Float)",
+   "short": "Hands-on labs",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "halllab",
+    "gaslab",
+    "sinklab"
+   ]
+  },
+  {
+   "id": "u1.review",
+   "name": "Unit 1 Review",
+   "short": "Unit 1 Review",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "ureview/1",
+    "review/go/mix/1"
+   ]
+  },
+  {
+   "id": "u2",
+   "name": "Unit 2: Heat & States of Matter",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "unit/2"
+   ]
+  },
+  {
+   "id": "u2.states",
+   "name": "Unit 2 States of Matter & Energy",
+   "short": "States of Matter & Energy",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "states",
+    "review/skill/s-state",
+    "review/skill/s-energy",
+    "review/skill/s-evap"
+   ]
+  },
+  {
+   "id": "u2.heat",
+   "name": "Unit 2 Heat & Energy",
+   "short": "Heat & Energy",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "heat",
+    "review/skill/h-flow",
+    "review/skill/h-curve",
+    "review/skill/h-q",
+    "review2/skill/heat"
+   ]
+  },
+  {
+   "id": "u2.hcurve",
+   "name": "Unit 2 Heating Curve Math",
+   "short": "Heating Curve Math",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "hcurve",
+    "review/skill/hc-one",
+    "review/skill/hc-multi"
+   ]
+  },
+  {
+   "id": "u2.calor",
+   "name": "Unit 2 Calorimetry",
+   "short": "Calorimetry",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "calor",
+    "review/skill/c-idea",
+    "review/skill/c-metal"
+   ]
+  },
+  {
+   "id": "u2.labs",
+   "name": "Unit 2 Hands-on labs (Heat It Yourself, Calorimeter Lab Bench, Wide Bucket, Narrow Bucket)",
+   "short": "Hands-on labs",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "heatlab",
+    "calorlab",
+    "bucketlab"
+   ]
+  },
+  {
+   "id": "u2.review",
+   "name": "Unit 2 Review",
+   "short": "Unit 2 Review",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "ureview/2",
+    "review/go/mix/2"
+   ]
+  },
+  {
+   "id": "u3",
+   "name": "Unit 3: Atom & Nuclear",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "unit/3"
+   ]
+  },
+  {
+   "id": "u3.isotope",
+   "name": "Unit 3 Atom & Isotope Table",
+   "short": "Atom & Isotope Table",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-11",
+   "match": [
+    "isotope",
+    "review/skill/i-atom"
+   ]
+  },
+  {
+   "id": "u3.nuclear",
+   "name": "Unit 3 Nuclear Chemistry",
+   "short": "Nuclear Chemistry",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-11",
+   "match": [
+    "nuclear",
+    "review/skill/n-band",
+    "review/skill/n-decay",
+    "review/skill/n-ff",
+    "review/skill/n-half"
+   ]
+  },
+  {
+   "id": "u3.avgmass",
+   "name": "Unit 3 Average Atomic Mass (⚡ Accel)",
+   "short": "Average Atomic Mass (⚡ Accel)",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-11",
+   "match": [
+    "avgmass",
+    "review/skill/avgmass"
+   ]
+  },
+  {
+   "id": "u3.labs",
+   "name": "Unit 3 Hands-on labs (Calm the Class, Candy Half-Life Lab, Uranium Decay Chain, Your Grade Average)",
+   "short": "Hands-on labs",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-11",
+   "match": [
+    "calmlab",
+    "halflab",
+    "chainlab",
+    "gradelab"
+   ]
+  },
+  {
+   "id": "u3.review",
+   "name": "Unit 3 Review",
+   "short": "Unit 3 Review",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-11",
+   "match": [
+    "ureview/3",
+    "review/go/mix/3"
+   ]
+  },
+  {
+   "id": "u4",
+   "name": "Unit 4: Periodic Table & Ions",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "unit/4"
+   ]
+  },
+  {
+   "id": "u4.classify",
+   "name": "Unit 4 Element Classifier",
+   "short": "Element Classifier",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "classify",
+    "review/skill/cl-loc",
+    "review/skill/cl-prop"
+   ]
+  },
+  {
+   "id": "u4.ionmaker",
+   "name": "Unit 4 Ion Maker",
+   "short": "Ion Maker",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "ionmaker",
+    "review/skill/ion"
+   ]
+  },
+  {
+   "id": "u4.trends",
+   "name": "Unit 4 Trend Ranker",
+   "short": "Trend Ranker",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "trends",
+    "review/skill/t-rad",
+    "review/skill/t-en",
+    "review/skill/t-ie",
+    "review/skill/t-react",
+    "review/skill/t-acc"
+   ]
+  },
+  {
+   "id": "u4.econfig",
+   "name": "Unit 4 Electron Configurations (⚡ Accel)",
+   "short": "Electron Configurations (⚡ Accel)",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "econfig",
+    "review/skill/econfig"
+   ]
+  },
+  {
+   "id": "u4.coulomb",
+   "name": "Unit 4 Coulomb’s Law (⚡ Accel)",
+   "short": "Coulomb’s Law (⚡ Accel)",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "coulomb",
+    "review/skill/coulomb",
+    "review2/skill/coulomb"
+   ]
+  },
+  {
+   "id": "u4.labs",
+   "name": "Unit 4 Hands-on labs (Parking Garage, Test Bench, Electron Lab, Trend Sweep)",
+   "short": "Hands-on labs",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "garagelab",
+    "benchlab",
+    "ionlab",
+    "sweeplab"
+   ]
+  },
+  {
+   "id": "u4.review",
+   "name": "Unit 4 Review",
+   "short": "Unit 4 Review",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "ureview/4",
+    "review/go/mix/4"
+   ]
+  },
+  {
+   "id": "u5",
+   "name": "Unit 5: Matter & Changes",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "unit/5"
+   ]
+  },
+  {
+   "id": "u5.matter",
+   "name": "Unit 5 Matter Sorter",
+   "short": "Matter Sorter",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-11",
+   "match": [
+    "matter",
+    "review2/skill/matter"
+   ]
+  },
+  {
+   "id": "u5.separate",
+   "name": "Unit 5 Separating Mixtures",
+   "short": "Separating Mixtures",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-11",
+   "match": [
+    "separate",
+    "review2/skill/separate"
+   ]
+  },
+  {
+   "id": "u5.physchem",
+   "name": "Unit 5 Physical or Chemical?",
+   "short": "Physical or Chemical?",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-11",
+   "match": [
+    "physchem",
+    "review2/skill/physchem"
+   ]
+  },
+  {
+   "id": "u5.labs",
+   "name": "Unit 5 Hands-on labs (Look Closer, Separation Bench, Same Models or New Models?, Sealed or Open?)",
+   "short": "Hands-on labs",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-11",
+   "match": [
+    "zoomlab",
+    "seplab",
+    "bricklab",
+    "scalelab"
+   ]
+  },
+  {
+   "id": "u5.review",
+   "name": "Unit 5 Review",
+   "short": "Unit 5 Review",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-11",
+   "match": [
+    "ureview/5",
+    "review2/go/mix/5"
+   ]
+  },
+  {
+   "id": "u6",
+   "name": "Unit 6: Covalent Compounds",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "unit/6"
+   ]
+  },
+  {
+   "id": "u6.names",
+   "name": "Unit 6 Formula & Name Builder",
+   "short": "Formula & Name Builder",
+   "kind": "activity",
+   "parent": "u6",
+   "added": "2026-12-11",
+   "match": [
+    "names",
+    "review2/skill/names",
+    "review2/skill/names-a"
+   ]
+  },
+  {
+   "id": "u6.polarity",
+   "name": "Unit 6 Bond Polarity",
+   "short": "Bond Polarity",
+   "kind": "activity",
+   "parent": "u6",
+   "added": "2026-12-11",
+   "match": [
+    "polarity",
+    "review2/skill/polarity",
+    "review2/skill/polarity-a"
+   ]
+  },
+  {
+   "id": "u6.lewis",
+   "name": "Unit 6 Lewis Structures & Shapes",
+   "short": "Lewis Structures & Shapes",
+   "kind": "activity",
+   "parent": "u6",
+   "added": "2026-12-11",
+   "match": [
+    "lewis",
+    "review2/skill/lewis",
+    "review2/skill/lewis-a"
+   ]
+  },
+  {
+   "id": "u6.imf",
+   "name": "Unit 6 Intermolecular Forces",
+   "short": "Intermolecular Forces",
+   "kind": "activity",
+   "parent": "u6",
+   "added": "2026-12-11",
+   "match": [
+    "imf",
+    "review2/skill/imf",
+    "review2/skill/imf-a"
+   ]
+  },
+  {
+   "id": "u6.labs",
+   "name": "Unit 6 Hands-on labs (Prefix Builder, Tug of War, Molecule Builder, Hold On!)",
+   "short": "Hands-on labs",
+   "kind": "activity",
+   "parent": "u6",
+   "added": "2026-12-11",
+   "match": [
+    "prefixlab",
+    "tuglab",
+    "mollab",
+    "holdlab"
+   ]
+  },
+  {
+   "id": "u6.review",
+   "name": "Unit 6 Review",
+   "short": "Unit 6 Review",
+   "kind": "activity",
+   "parent": "u6",
+   "added": "2026-12-11",
+   "match": [
+    "ureview/6",
+    "review2/go/mix/6"
+   ]
+  },
+  {
+   "id": "u7",
+   "name": "Unit 7: Ionic & Metallic Bonding",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "unit/7"
+   ]
+  },
+  {
+   "id": "u7.bonds",
+   "name": "Unit 7 Bond Type Detective",
+   "short": "Bond Type Detective",
+   "kind": "activity",
+   "parent": "u7",
+   "added": "2026-12-11",
+   "match": [
+    "bonds",
+    "review2/skill/bonds",
+    "review2/skill/bonds-a"
+   ]
+  },
+  {
+   "id": "u7.labs",
+   "name": "Unit 7 Hands-on labs (Balance the Bill, Crystal Builder, Hammer Time)",
+   "short": "Hands-on labs",
+   "kind": "activity",
+   "parent": "u7",
+   "added": "2026-12-11",
+   "match": [
+    "billlab",
+    "xtallab",
+    "hammerlab"
+   ]
+  },
+  {
+   "id": "u7.review",
+   "name": "Unit 7 Review",
+   "short": "Unit 7 Review",
+   "kind": "activity",
+   "parent": "u7",
+   "added": "2026-12-11",
+   "match": [
+    "ureview/7",
+    "review2/go/mix/7"
+   ]
+  },
+  {
+   "id": "u8",
+   "name": "Unit 8: Chemical Reactions",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "unit/8"
+   ]
+  },
+  {
+   "id": "u8.eqbasics",
+   "name": "Unit 8 Equation Basics",
+   "short": "Equation Basics",
+   "kind": "activity",
+   "parent": "u8",
+   "added": "2026-12-11",
+   "match": [
+    "eqbasics",
+    "review2/skill/eqbasics"
+   ]
+  },
+  {
+   "id": "u8.rxtypes",
+   "name": "Unit 8 Reaction Types",
+   "short": "Reaction Types",
+   "kind": "activity",
+   "parent": "u8",
+   "added": "2026-12-11",
+   "match": [
+    "rxtypes",
+    "review2/skill/rxtypes"
+   ]
+  },
+  {
+   "id": "u8.predict",
+   "name": "Unit 8 Predict the Products",
+   "short": "Predict the Products",
+   "kind": "activity",
+   "parent": "u8",
+   "added": "2026-12-11",
+   "match": [
+    "predict",
+    "review2/skill/predict",
+    "review2/skill/predict-a"
+   ]
+  },
+  {
+   "id": "u8.balance",
+   "name": "Unit 8 Balance It!",
+   "short": "Balance It!",
+   "kind": "activity",
+   "parent": "u8",
+   "added": "2026-12-11",
+   "match": [
+    "balance"
+   ]
+  },
+  {
+   "id": "u8.labs",
+   "name": "Unit 8 Hands-on labs (Dance Floor, Molecule Reactor, Who Gets the Seat?)",
+   "short": "Hands-on labs",
+   "kind": "activity",
+   "parent": "u8",
+   "added": "2026-12-11",
+   "match": [
+    "dancelab",
+    "reactlab",
+    "seatlab"
+   ]
+  },
+  {
+   "id": "u8.review",
+   "name": "Unit 8 Review",
+   "short": "Unit 8 Review",
+   "kind": "activity",
+   "parent": "u8",
+   "added": "2026-12-11",
+   "match": [
+    "ureview/8",
+    "review2/go/mix/8"
+   ]
+  },
+  {
+   "id": "u9",
+   "name": "Unit 9: Solutions & Moles",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "unit/9"
+   ]
+  },
+  {
+   "id": "u9.solbasics",
+   "name": "Unit 9 Solution Basics",
+   "short": "Solution Basics",
+   "kind": "activity",
+   "parent": "u9",
+   "added": "2026-12-11",
+   "match": [
+    "solbasics",
+    "review2/skill/solbasics"
+   ]
+  },
+  {
+   "id": "u9.solcurves",
+   "name": "Unit 9 Solubility Curves & Dilution",
+   "short": "Solubility Curves & Dilution",
+   "kind": "activity",
+   "parent": "u9",
+   "added": "2026-12-11",
+   "match": [
+    "solcurves",
+    "review2/skill/solcurves"
+   ]
+  },
+  {
+   "id": "u9.moles",
+   "name": "Unit 9 Molar Mass & Moles",
+   "short": "Molar Mass & Moles",
+   "kind": "activity",
+   "parent": "u9",
+   "added": "2026-12-11",
+   "match": [
+    "moles",
+    "review2/skill/moles",
+    "review2/skill/moles-a"
+   ]
+  },
+  {
+   "id": "u9.labs",
+   "name": "Unit 9 Hands-on labs (Movie Night, Solution Mixer, Lemonade Stand, Count by Weighing)",
+   "short": "Hands-on labs",
+   "kind": "activity",
+   "parent": "u9",
+   "added": "2026-12-11",
+   "match": [
+    "movielab",
+    "mixlab",
+    "lemonlab",
+    "coinlab"
+   ]
+  },
+  {
+   "id": "u9.review",
+   "name": "Unit 9 Review",
+   "short": "Unit 9 Review",
+   "kind": "activity",
+   "parent": "u9",
+   "added": "2026-12-11",
+   "match": [
+    "ureview/9",
+    "review2/go/mix/9"
+   ]
+  },
+  {
+   "id": "u10",
+   "name": "Unit 10: Stoichiometry",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "unit/10"
+   ]
+  },
+  {
+   "id": "u10.stoich",
+   "name": "Unit 10 Stoichiometry",
+   "short": "Stoichiometry",
+   "kind": "activity",
+   "parent": "u10",
+   "added": "2026-12-11",
+   "match": [
+    "stoich",
+    "review2/skill/stoich",
+    "review2/skill/stoich-a"
+   ]
+  },
+  {
+   "id": "u10.labs",
+   "name": "Unit 10 Hands-on labs (Bike Shop, Sandwich Shop, Cookie Bakery, Skate Park)",
+   "short": "Hands-on labs",
+   "kind": "activity",
+   "parent": "u10",
+   "added": "2026-12-11",
+   "match": [
+    "bikelab",
+    "shoplab",
+    "bakelab",
+    "skatelab"
+   ]
+  },
+  {
+   "id": "u10.review",
+   "name": "Unit 10 Review",
+   "short": "Unit 10 Review",
+   "kind": "activity",
+   "parent": "u10",
+   "added": "2026-12-11",
+   "match": [
+    "ureview/10",
+    "review2/go/mix/10"
+   ]
+  },
+  {
+   "id": "u11",
+   "name": "Unit 11: Acids & Bases",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "unit/11"
+   ]
+  },
+  {
+   "id": "u11.acids",
+   "name": "Unit 11 Acids & Bases",
+   "short": "Acids & Bases",
+   "kind": "activity",
+   "parent": "u11",
+   "added": "2026-12-11",
+   "match": [
+    "acids",
+    "review2/skill/acids",
+    "review2/skill/acids-a"
+   ]
+  },
+  {
+   "id": "u11.ph",
+   "name": "Unit 11 pH & pOH",
+   "short": "pH & pOH",
+   "kind": "activity",
+   "parent": "u11",
+   "added": "2026-12-11",
+   "match": [
+    "ph",
+    "review2/skill/ph"
+   ]
+  },
+  {
+   "id": "u11.labs",
+   "name": "Unit 11 Hands-on labs (Let Go!, Cabbage Juice Test, Times Ten, Titration)",
+   "short": "Hands-on labs",
+   "kind": "activity",
+   "parent": "u11",
+   "added": "2026-12-11",
+   "match": [
+    "letgolab",
+    "cabbagelab",
+    "tenlab",
+    "titlab"
+   ]
+  },
+  {
+   "id": "u11.review",
+   "name": "Unit 11 Review",
+   "short": "Unit 11 Review",
+   "kind": "activity",
+   "parent": "u11",
+   "added": "2026-12-11",
+   "match": [
+    "ureview/11",
+    "review2/go/mix/11"
+   ]
+  },
+  {
+   "id": "labs",
+   "name": "Labs & Games page",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "labs"
+   ]
+  },
+  {
+   "id": "review",
+   "name": "Semester 1 Final Review",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "review$",
+    "review/go/mix$",
+    "review/go/missed"
+   ]
+  },
+  {
+   "id": "labreview",
+   "name": "Semester 1 Lab Review",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "labreview"
+   ]
+  },
+  {
+   "id": "review2",
+   "name": "Semester 2 Review",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "review2$",
+    "review2/go/mix$",
+    "review2/go/missed"
+   ]
+  },
+  {
+   "id": "reviewa",
+   "name": "Accel Semester 1 Final Review",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "reviewa"
+   ]
+  },
+  {
+   "id": "testday",
+   "name": "Test Day Mode",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "testday"
+   ]
+  },
+  {
+   "id": "detect",
+   "name": "Chemistry Detective",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "detect"
+   ]
+  },
+  {
+   "id": "math",
+   "name": "Chemistry Math Toolkit",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "math",
+    "msci",
+    "msig",
+    "mrearr",
+    "mdim",
+    "mtemp",
+    "mgraph"
+   ]
+  },
+  {
+   "id": "missed",
+   "name": "My Missed Questions",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "missed"
+   ]
+  },
+  {
+   "id": "ions",
+   "name": "Polyatomic Ion Flashcards",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "ions"
+   ]
+  },
+  {
+   "id": "elcards",
+   "name": "Element Names & Symbols flashcards",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "elcards"
+   ]
+  },
+  {
+   "id": "labcards",
+   "name": "Lab Equipment flashcards",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "labcards"
+   ]
+  },
+  {
+   "id": "words",
+   "name": "Unit word quizzes",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "words"
+   ]
+  }
+ ]
+}

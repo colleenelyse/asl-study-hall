@@ -1,0 +1,659 @@
+{
+ "site": "aphg",
+ "name": "AP Human Geography",
+ "note": "Teacher Portal feature list (2026-12-11). Ids are permanent: never rename or reuse one; add new ones with today's date as added.",
+ "features": [
+  {
+   "id": "u1",
+   "name": "Unit 1: Thinking Geographically",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/1",
+    "quiz/1/t",
+    "drill/*/1"
+   ]
+  },
+  {
+   "id": "u1.quiz",
+   "name": "Unit 1 Quick quiz",
+   "short": "Quick quiz",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "quiz/1$"
+   ]
+  },
+  {
+   "id": "u1.hard",
+   "name": "Unit 1 AP-level challenge",
+   "short": "AP-level challenge",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "quiz/1/hard"
+   ]
+  },
+  {
+   "id": "u1.cards",
+   "name": "Unit 1 Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "cards/1"
+   ]
+  },
+  {
+   "id": "u1.sg",
+   "name": "Unit 1 Study guide terms",
+   "short": "Study guide terms",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "sg/1",
+    "sgquiz/1",
+    "sgcards/1"
+   ]
+  },
+  {
+   "id": "u1.frq",
+   "name": "Unit 1 Free response",
+   "short": "Free response",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "frq/1"
+   ]
+  },
+  {
+   "id": "u1.lab-mercator",
+   "name": "Unit 1 Map projection lab",
+   "short": "Map projection lab",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "lab/mercator"
+   ]
+  },
+  {
+   "id": "u2",
+   "name": "Unit 2: Population and Migration",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/2",
+    "quiz/2/t",
+    "drill/*/2"
+   ]
+  },
+  {
+   "id": "u2.quiz",
+   "name": "Unit 2 Quick quiz",
+   "short": "Quick quiz",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "quiz/2$"
+   ]
+  },
+  {
+   "id": "u2.hard",
+   "name": "Unit 2 AP-level challenge",
+   "short": "AP-level challenge",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "quiz/2/hard"
+   ]
+  },
+  {
+   "id": "u2.cards",
+   "name": "Unit 2 Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "cards/2"
+   ]
+  },
+  {
+   "id": "u2.sg",
+   "name": "Unit 2 Study guide terms",
+   "short": "Study guide terms",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "sg/2",
+    "sgquiz/2",
+    "sgcards/2"
+   ]
+  },
+  {
+   "id": "u2.frq",
+   "name": "Unit 2 Free response",
+   "short": "Free response",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "frq/2"
+   ]
+  },
+  {
+   "id": "u2.lab-dtm",
+   "name": "Unit 2 DTM explorer",
+   "short": "DTM explorer",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "lab/dtm"
+   ]
+  },
+  {
+   "id": "u2.lab-pyramid",
+   "name": "Unit 2 Pyramid lab",
+   "short": "Pyramid lab",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "lab/pyramid"
+   ]
+  },
+  {
+   "id": "u2.lab-density",
+   "name": "Unit 2 Three densities",
+   "short": "Three densities",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "lab/density"
+   ]
+  },
+  {
+   "id": "u3",
+   "name": "Unit 3: Cultural Patterns and Processes",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/3",
+    "quiz/3/t",
+    "drill/*/3"
+   ]
+  },
+  {
+   "id": "u3.quiz",
+   "name": "Unit 3 Quick quiz",
+   "short": "Quick quiz",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-11",
+   "match": [
+    "quiz/3$"
+   ]
+  },
+  {
+   "id": "u3.hard",
+   "name": "Unit 3 AP-level challenge",
+   "short": "AP-level challenge",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-11",
+   "match": [
+    "quiz/3/hard"
+   ]
+  },
+  {
+   "id": "u3.cards",
+   "name": "Unit 3 Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-11",
+   "match": [
+    "cards/3"
+   ]
+  },
+  {
+   "id": "u3.sg",
+   "name": "Unit 3 Study guide terms",
+   "short": "Study guide terms",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-11",
+   "match": [
+    "sg/3",
+    "sgquiz/3",
+    "sgcards/3"
+   ]
+  },
+  {
+   "id": "u3.frq",
+   "name": "Unit 3 Free response",
+   "short": "Free response",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-11",
+   "match": [
+    "frq/3"
+   ]
+  },
+  {
+   "id": "u4",
+   "name": "Unit 4: Political Patterns and Processes",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/4",
+    "quiz/4/t",
+    "drill/*/4"
+   ]
+  },
+  {
+   "id": "u4.quiz",
+   "name": "Unit 4 Quick quiz",
+   "short": "Quick quiz",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "quiz/4$"
+   ]
+  },
+  {
+   "id": "u4.hard",
+   "name": "Unit 4 AP-level challenge",
+   "short": "AP-level challenge",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "quiz/4/hard"
+   ]
+  },
+  {
+   "id": "u4.cards",
+   "name": "Unit 4 Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "cards/4"
+   ]
+  },
+  {
+   "id": "u4.sg",
+   "name": "Unit 4 Study guide terms",
+   "short": "Study guide terms",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "sg/4",
+    "sgquiz/4",
+    "sgcards/4"
+   ]
+  },
+  {
+   "id": "u4.frq",
+   "name": "Unit 4 Free response",
+   "short": "Free response",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "frq/4"
+   ]
+  },
+  {
+   "id": "u4.lab-gerrymander",
+   "name": "Unit 4 Redistricting lab",
+   "short": "Redistricting lab",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "lab/gerrymander"
+   ]
+  },
+  {
+   "id": "u5",
+   "name": "Unit 5: Agriculture and Rural Land Use",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/5",
+    "quiz/5/t",
+    "drill/*/5"
+   ]
+  },
+  {
+   "id": "u5.quiz",
+   "name": "Unit 5 Quick quiz",
+   "short": "Quick quiz",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-11",
+   "match": [
+    "quiz/5$"
+   ]
+  },
+  {
+   "id": "u5.hard",
+   "name": "Unit 5 AP-level challenge",
+   "short": "AP-level challenge",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-11",
+   "match": [
+    "quiz/5/hard"
+   ]
+  },
+  {
+   "id": "u5.cards",
+   "name": "Unit 5 Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-11",
+   "match": [
+    "cards/5"
+   ]
+  },
+  {
+   "id": "u5.frq",
+   "name": "Unit 5 Free response",
+   "short": "Free response",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-11",
+   "match": [
+    "frq/5"
+   ]
+  },
+  {
+   "id": "u5.lab-vonthunen",
+   "name": "Unit 5 Von Thünen lab",
+   "short": "Von Thünen lab",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-11",
+   "match": [
+    "lab/vonthunen"
+   ]
+  },
+  {
+   "id": "u6",
+   "name": "Unit 6: Cities and Urban Land Use",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/6",
+    "quiz/6/t",
+    "drill/*/6"
+   ]
+  },
+  {
+   "id": "u6.quiz",
+   "name": "Unit 6 Quick quiz",
+   "short": "Quick quiz",
+   "kind": "activity",
+   "parent": "u6",
+   "added": "2026-12-11",
+   "match": [
+    "quiz/6$"
+   ]
+  },
+  {
+   "id": "u6.hard",
+   "name": "Unit 6 AP-level challenge",
+   "short": "AP-level challenge",
+   "kind": "activity",
+   "parent": "u6",
+   "added": "2026-12-11",
+   "match": [
+    "quiz/6/hard"
+   ]
+  },
+  {
+   "id": "u6.cards",
+   "name": "Unit 6 Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "u6",
+   "added": "2026-12-11",
+   "match": [
+    "cards/6"
+   ]
+  },
+  {
+   "id": "u6.frq",
+   "name": "Unit 6 Free response",
+   "short": "Free response",
+   "kind": "activity",
+   "parent": "u6",
+   "added": "2026-12-11",
+   "match": [
+    "frq/6"
+   ]
+  },
+  {
+   "id": "u6.lab-bidrent",
+   "name": "Unit 6 Bid-rent lab",
+   "short": "Bid-rent lab",
+   "kind": "activity",
+   "parent": "u6",
+   "added": "2026-12-11",
+   "match": [
+    "lab/bidrent"
+   ]
+  },
+  {
+   "id": "u6.lab-gravity",
+   "name": "Unit 6 Gravity model lab",
+   "short": "Gravity model lab",
+   "kind": "activity",
+   "parent": "u6",
+   "added": "2026-12-11",
+   "match": [
+    "lab/gravity"
+   ]
+  },
+  {
+   "id": "u6.lab-centralplace",
+   "name": "Unit 6 Central place lab",
+   "short": "Central place lab",
+   "kind": "activity",
+   "parent": "u6",
+   "added": "2026-12-11",
+   "match": [
+    "lab/centralplace"
+   ]
+  },
+  {
+   "id": "u7",
+   "name": "Unit 7: Industrial and Economic Development",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/7",
+    "quiz/7/t",
+    "drill/*/7"
+   ]
+  },
+  {
+   "id": "u7.quiz",
+   "name": "Unit 7 Quick quiz",
+   "short": "Quick quiz",
+   "kind": "activity",
+   "parent": "u7",
+   "added": "2026-12-11",
+   "match": [
+    "quiz/7$"
+   ]
+  },
+  {
+   "id": "u7.hard",
+   "name": "Unit 7 AP-level challenge",
+   "short": "AP-level challenge",
+   "kind": "activity",
+   "parent": "u7",
+   "added": "2026-12-11",
+   "match": [
+    "quiz/7/hard"
+   ]
+  },
+  {
+   "id": "u7.cards",
+   "name": "Unit 7 Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "u7",
+   "added": "2026-12-11",
+   "match": [
+    "cards/7"
+   ]
+  },
+  {
+   "id": "u7.frq",
+   "name": "Unit 7 Free response",
+   "short": "Free response",
+   "kind": "activity",
+   "parent": "u7",
+   "added": "2026-12-11",
+   "match": [
+    "frq/7"
+   ]
+  },
+  {
+   "id": "u7.lab-weber",
+   "name": "Unit 7 Weber location lab",
+   "short": "Weber location lab",
+   "kind": "activity",
+   "parent": "u7",
+   "added": "2026-12-11",
+   "match": [
+    "lab/weber"
+   ]
+  },
+  {
+   "id": "final",
+   "name": "Semester 1 practice final",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "final$",
+    "final/sem1"
+   ]
+  },
+  {
+   "id": "final-ap",
+   "name": "Whole AP course practice final",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "final/ap"
+   ]
+  },
+  {
+   "id": "sg",
+   "name": "Final study guide terms",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "sg",
+    "sgquiz",
+    "sgcards"
+   ]
+  },
+  {
+   "id": "daily",
+   "name": "Daily 10",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "daily"
+   ]
+  },
+  {
+   "id": "drills",
+   "name": "Drills",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "drills",
+    "drill"
+   ]
+  },
+  {
+   "id": "labs",
+   "name": "Labs",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "labs",
+    "lab"
+   ]
+  },
+  {
+   "id": "frq",
+   "name": "Free-response practice",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "frq$"
+   ]
+  },
+  {
+   "id": "graphs",
+   "name": "Models and diagrams",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "graphs",
+    "graph"
+   ]
+  },
+  {
+   "id": "sheet",
+   "name": "Cheat sheet",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "sheet"
+   ]
+  },
+  {
+   "id": "cards",
+   "name": "All flashcards",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "cards/all"
+   ]
+  },
+  {
+   "id": "review",
+   "name": "Review my mistakes",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "review"
+   ]
+  }
+ ]
+}

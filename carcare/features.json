@@ -1,0 +1,742 @@
+{
+ "site": "carcare",
+ "name": "Car Care Essentials",
+ "note": "Teacher Portal feature list (2026-12-11). Ids are permanent: never rename or reuse one; add new ones with today's date as added.",
+ "features": [
+  {
+   "id": "safety",
+   "name": "Unit 1: Shop Safety",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/safety"
+   ]
+  },
+  {
+   "id": "safety.quiz",
+   "name": "Unit 1 Unit quiz",
+   "short": "Unit quiz",
+   "kind": "activity",
+   "parent": "safety",
+   "added": "2026-12-11",
+   "match": [
+    "quiz/safety"
+   ]
+  },
+  {
+   "id": "safety.cards",
+   "name": "Unit 1 Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "safety",
+   "added": "2026-12-11",
+   "match": [
+    "cards/safety"
+   ]
+  },
+  {
+   "id": "safety.utest",
+   "name": "Unit 1 Unit test practice",
+   "short": "Unit test practice",
+   "kind": "activity",
+   "parent": "safety",
+   "added": "2026-12-11",
+   "match": [
+    "final/unit/safety"
+   ]
+  },
+  {
+   "id": "safety.sims",
+   "name": "Unit 1 Hands-on simulators",
+   "short": "Hands-on simulators",
+   "kind": "activity",
+   "parent": "safety",
+   "added": "2026-12-11",
+   "match": [
+    "sim/fire",
+    "sim/lift",
+    "sim/raise",
+    "sim/hazards",
+    "sim/ppe",
+    "sim/shoprules",
+    "sim/sds"
+   ]
+  },
+  {
+   "id": "safety.more",
+   "name": "Unit 1 More practice: parts, in order, sort it",
+   "short": "More practice: parts, in order, sort it",
+   "kind": "activity",
+   "parent": "safety",
+   "added": "2026-12-11",
+   "match": [
+    "order/pass",
+    "order/lift",
+    "sort/fireclass",
+    "sort/agencies"
+   ]
+  },
+  {
+   "id": "tools",
+   "name": "Unit 2: Tools",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/tools"
+   ]
+  },
+  {
+   "id": "tools.quiz",
+   "name": "Unit 2 Unit quiz",
+   "short": "Unit quiz",
+   "kind": "activity",
+   "parent": "tools",
+   "added": "2026-12-11",
+   "match": [
+    "quiz/tools"
+   ]
+  },
+  {
+   "id": "tools.cards",
+   "name": "Unit 2 Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "tools",
+   "added": "2026-12-11",
+   "match": [
+    "cards/tools"
+   ]
+  },
+  {
+   "id": "tools.utest",
+   "name": "Unit 2 Unit test practice",
+   "short": "Unit test practice",
+   "kind": "activity",
+   "parent": "tools",
+   "added": "2026-12-11",
+   "match": [
+    "final/unit/tools"
+   ]
+  },
+  {
+   "id": "tools.sims",
+   "name": "Unit 2 Hands-on simulators",
+   "short": "Hands-on simulators",
+   "kind": "activity",
+   "parent": "tools",
+   "added": "2026-12-11",
+   "match": [
+    "sim/torque",
+    "sim/toolbox",
+    "sim/socket",
+    "sim/screwdriver",
+    "sim/boltfix",
+    "sim/wrench",
+    "sim/meter",
+    "sim/fusebox"
+   ]
+  },
+  {
+   "id": "tools.bench",
+   "name": "Unit 2 Workbench",
+   "short": "Workbench",
+   "kind": "activity",
+   "parent": "tools",
+   "added": "2026-12-11",
+   "match": [
+    "bench"
+   ]
+  },
+  {
+   "id": "tools.toolid",
+   "name": "Unit 2 Tool ID",
+   "short": "Tool ID",
+   "kind": "activity",
+   "parent": "tools",
+   "added": "2026-12-11",
+   "match": [
+    "tools"
+   ]
+  },
+  {
+   "id": "vin",
+   "name": "Unit 3: VIN & Under the Hood",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/vin"
+   ]
+  },
+  {
+   "id": "vin.quiz",
+   "name": "Unit 3 Unit quiz",
+   "short": "Unit quiz",
+   "kind": "activity",
+   "parent": "vin",
+   "added": "2026-12-11",
+   "match": [
+    "quiz/vin"
+   ]
+  },
+  {
+   "id": "vin.cards",
+   "name": "Unit 3 Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "vin",
+   "added": "2026-12-11",
+   "match": [
+    "cards/vin"
+   ]
+  },
+  {
+   "id": "vin.utest",
+   "name": "Unit 3 Unit test practice",
+   "short": "Unit test practice",
+   "kind": "activity",
+   "parent": "vin",
+   "added": "2026-12-11",
+   "match": [
+    "final/unit/vin"
+   ]
+  },
+  {
+   "id": "vin.sims",
+   "name": "Unit 3 Hands-on simulators",
+   "short": "Hands-on simulators",
+   "kind": "activity",
+   "parent": "vin",
+   "added": "2026-12-11",
+   "match": [
+    "sim/leak",
+    "sim/vindetective",
+    "sim/stickers",
+    "sim/coolant",
+    "sim/coolpath"
+   ]
+  },
+  {
+   "id": "vin.more",
+   "name": "Unit 3 More practice: diagrams and parts, in order, sort it",
+   "short": "More practice: parts, in order, sort it",
+   "kind": "activity",
+   "parent": "vin",
+   "added": "2026-12-11",
+   "match": [
+    "parts/hood",
+    "sort/leaks",
+    "sort/sticker",
+    "parts/caps"
+   ]
+  },
+  {
+   "id": "vin.vindecoder",
+   "name": "Unit 3 VIN decoder",
+   "short": "VIN decoder",
+   "kind": "activity",
+   "parent": "vin",
+   "added": "2026-12-11",
+   "match": [
+    "vin"
+   ]
+  },
+  {
+   "id": "oil",
+   "name": "Unit 4: Oil & Lubrication",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/oil"
+   ]
+  },
+  {
+   "id": "oil.quiz",
+   "name": "Unit 4 Unit quiz",
+   "short": "Unit quiz",
+   "kind": "activity",
+   "parent": "oil",
+   "added": "2026-12-11",
+   "match": [
+    "quiz/oil"
+   ]
+  },
+  {
+   "id": "oil.cards",
+   "name": "Unit 4 Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "oil",
+   "added": "2026-12-11",
+   "match": [
+    "cards/oil"
+   ]
+  },
+  {
+   "id": "oil.utest",
+   "name": "Unit 4 Unit test practice",
+   "short": "Unit test practice",
+   "kind": "activity",
+   "parent": "oil",
+   "added": "2026-12-11",
+   "match": [
+    "final/unit/oil"
+   ]
+  },
+  {
+   "id": "oil.sims",
+   "name": "Unit 4 Hands-on simulators",
+   "short": "Hands-on simulators",
+   "kind": "activity",
+   "parent": "oil",
+   "added": "2026-12-11",
+   "match": [
+    "sim/checkoil",
+    "sim/oilchange",
+    "sim/fluids",
+    "sim/viscosity",
+    "sim/oilpath"
+   ]
+  },
+  {
+   "id": "oil.more",
+   "name": "Unit 4 More practice: diagrams and parts, in order, sort it",
+   "short": "More practice: parts, in order, sort it",
+   "kind": "activity",
+   "parent": "oil",
+   "added": "2026-12-11",
+   "match": [
+    "parts/oil",
+    "order/checkoil",
+    "order/oilchange",
+    "order/oilpath",
+    "parts/under"
+   ]
+  },
+  {
+   "id": "oil.oilgrade",
+   "name": "Unit 4 Oil grades (5W-30)",
+   "short": "Oil grades (5W-30)",
+   "kind": "activity",
+   "parent": "oil",
+   "added": "2026-12-11",
+   "match": [
+    "oilgrade"
+   ]
+  },
+  {
+   "id": "road",
+   "name": "Unit 5: Roadside Safety",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/road"
+   ]
+  },
+  {
+   "id": "road.quiz",
+   "name": "Unit 5 Unit quiz",
+   "short": "Unit quiz",
+   "kind": "activity",
+   "parent": "road",
+   "added": "2026-12-11",
+   "match": [
+    "quiz/road"
+   ]
+  },
+  {
+   "id": "road.cards",
+   "name": "Unit 5 Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "road",
+   "added": "2026-12-11",
+   "match": [
+    "cards/road"
+   ]
+  },
+  {
+   "id": "road.utest",
+   "name": "Unit 5 Unit test practice",
+   "short": "Unit test practice",
+   "kind": "activity",
+   "parent": "road",
+   "added": "2026-12-11",
+   "match": [
+    "final/unit/road"
+   ]
+  },
+  {
+   "id": "road.sims",
+   "name": "Unit 5 Hands-on simulators",
+   "short": "Hands-on simulators",
+   "kind": "activity",
+   "parent": "road",
+   "added": "2026-12-11",
+   "match": [
+    "sim/jump",
+    "sim/jumppack",
+    "sim/flat",
+    "sim/kit",
+    "sim/overheat",
+    "sim/wipers",
+    "sim/dashemerg",
+    "sim/testdrive",
+    "sim/exhaust",
+    "sim/cockpit",
+    "sim/nostart",
+    "sim/charging"
+   ]
+  },
+  {
+   "id": "road.more",
+   "name": "Unit 5 More practice: diagrams and parts, in order, sort it",
+   "short": "More practice: parts, in order, sort it",
+   "kind": "activity",
+   "parent": "road",
+   "added": "2026-12-11",
+   "match": [
+    "order/jump",
+    "order/flat",
+    "sort/smoke",
+    "sort/dashcolor",
+    "parts/jump"
+   ]
+  },
+  {
+   "id": "road.dash",
+   "name": "Unit 5 Dashboard lights",
+   "short": "Dashboard lights",
+   "kind": "activity",
+   "parent": "road",
+   "added": "2026-12-11",
+   "match": [
+    "dash"
+   ]
+  },
+  {
+   "id": "brakes",
+   "name": "Unit 6: Brakes",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/brakes"
+   ]
+  },
+  {
+   "id": "brakes.quiz",
+   "name": "Unit 6 Unit quiz",
+   "short": "Unit quiz",
+   "kind": "activity",
+   "parent": "brakes",
+   "added": "2026-12-11",
+   "match": [
+    "quiz/brakes"
+   ]
+  },
+  {
+   "id": "brakes.cards",
+   "name": "Unit 6 Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "brakes",
+   "added": "2026-12-11",
+   "match": [
+    "cards/brakes"
+   ]
+  },
+  {
+   "id": "brakes.utest",
+   "name": "Unit 6 Unit test practice",
+   "short": "Unit test practice",
+   "kind": "activity",
+   "parent": "brakes",
+   "added": "2026-12-11",
+   "match": [
+    "final/unit/brakes"
+   ]
+  },
+  {
+   "id": "brakes.sims",
+   "name": "Unit 6 Hands-on simulators",
+   "short": "Hands-on simulators",
+   "kind": "activity",
+   "parent": "brakes",
+   "added": "2026-12-11",
+   "match": [
+    "sim/brakefluid",
+    "sim/brakeheat",
+    "sim/brakebuild",
+    "sim/braketypes",
+    "sim/brakedoc",
+    "sim/measure"
+   ]
+  },
+  {
+   "id": "brakes.more",
+   "name": "Unit 6 More practice: parts, in order, sort it",
+   "short": "More practice: parts, in order, sort it",
+   "kind": "activity",
+   "parent": "brakes",
+   "added": "2026-12-11",
+   "match": [
+    "parts/disc",
+    "parts/drum",
+    "parts/bsys",
+    "order/brakepath",
+    "sort/brakefluid",
+    "sort/calipers"
+   ]
+  },
+  {
+   "id": "tires",
+   "name": "Unit 7: Tires",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/tires"
+   ]
+  },
+  {
+   "id": "tires.quiz",
+   "name": "Unit 7 Unit quiz",
+   "short": "Unit quiz",
+   "kind": "activity",
+   "parent": "tires",
+   "added": "2026-12-11",
+   "match": [
+    "quiz/tires"
+   ]
+  },
+  {
+   "id": "tires.cards",
+   "name": "Unit 7 Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "tires",
+   "added": "2026-12-11",
+   "match": [
+    "cards/tires"
+   ]
+  },
+  {
+   "id": "tires.utest",
+   "name": "Unit 7 Unit test practice",
+   "short": "Unit test practice",
+   "kind": "activity",
+   "parent": "tires",
+   "added": "2026-12-11",
+   "match": [
+    "final/unit/tires"
+   ]
+  },
+  {
+   "id": "tires.sims",
+   "name": "Unit 7 Hands-on simulators",
+   "short": "Hands-on simulators",
+   "kind": "activity",
+   "parent": "tires",
+   "added": "2026-12-11",
+   "match": [
+    "sim/air",
+    "sim/tirerepair",
+    "sim/tread",
+    "sim/rotate",
+    "sim/buildtire",
+    "sim/sidewall"
+   ]
+  },
+  {
+   "id": "tires.more",
+   "name": "Unit 7 More practice: diagrams and parts, in order, sort it",
+   "short": "More practice: parts, in order, sort it",
+   "kind": "activity",
+   "parent": "tires",
+   "added": "2026-12-11",
+   "match": [
+    "parts/tire",
+    "order/rotate",
+    "order/plug",
+    "sort/wear",
+    "parts/tire2",
+    "parts/sidewall",
+    "parts/sticker"
+   ]
+  },
+  {
+   "id": "tires.tirecode",
+   "name": "Unit 7 Tire code reader",
+   "short": "Tire code reader",
+   "kind": "activity",
+   "parent": "tires",
+   "added": "2026-12-11",
+   "match": [
+    "tirecode"
+   ]
+  },
+  {
+   "id": "usedcar",
+   "name": "Unit 8: Buying a Used Car",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/usedcar"
+   ]
+  },
+  {
+   "id": "usedcar.quiz",
+   "name": "Unit 8 Unit quiz",
+   "short": "Unit quiz",
+   "kind": "activity",
+   "parent": "usedcar",
+   "added": "2026-12-11",
+   "match": [
+    "quiz/usedcar"
+   ]
+  },
+  {
+   "id": "usedcar.cards",
+   "name": "Unit 8 Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "usedcar",
+   "added": "2026-12-11",
+   "match": [
+    "cards/usedcar"
+   ]
+  },
+  {
+   "id": "usedcar.sims",
+   "name": "Unit 8 Hands-on simulators",
+   "short": "Hands-on simulators",
+   "kind": "activity",
+   "parent": "usedcar",
+   "added": "2026-12-11",
+   "match": [
+    "sim/usedcar",
+    "sim/carbuy",
+    "sim/market",
+    "sim/sellcar",
+    "sim/mystery"
+   ]
+  },
+  {
+   "id": "usedcar.more",
+   "name": "Unit 8 More practice: parts, in order, sort it",
+   "short": "More practice: parts, in order, sort it",
+   "kind": "activity",
+   "parent": "usedcar",
+   "added": "2026-12-11",
+   "match": [
+    "sort/title"
+   ]
+  },
+  {
+   "id": "detail",
+   "name": "Unit 9: Detailing",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/detail"
+   ]
+  },
+  {
+   "id": "detail.quiz",
+   "name": "Unit 9 Unit quiz",
+   "short": "Unit quiz",
+   "kind": "activity",
+   "parent": "detail",
+   "added": "2026-12-11",
+   "match": [
+    "quiz/detail"
+   ]
+  },
+  {
+   "id": "detail.cards",
+   "name": "Unit 9 Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "detail",
+   "added": "2026-12-11",
+   "match": [
+    "cards/detail"
+   ]
+  },
+  {
+   "id": "detail.sims",
+   "name": "Unit 9 Hands-on simulators",
+   "short": "Hands-on simulators",
+   "kind": "activity",
+   "parent": "detail",
+   "added": "2026-12-11",
+   "match": [
+    "sim/headlight",
+    "sim/detailcar",
+    "sim/interior",
+    "sim/paintfix"
+   ]
+  },
+  {
+   "id": "detail.more",
+   "name": "Unit 9 More practice: parts, in order, sort it",
+   "short": "More practice: parts, in order, sort it",
+   "kind": "activity",
+   "parent": "detail",
+   "added": "2026-12-11",
+   "match": [
+    "order/detailorder",
+    "order/headlight",
+    "sort/polishwax"
+   ]
+  },
+  {
+   "id": "study",
+   "name": "Study what I need most",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "study"
+   ]
+  },
+  {
+   "id": "final",
+   "name": "Final Exam Review (test mode, practice mode, quick review, safety challenge)",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "final$",
+    "final/test",
+    "final/practice",
+    "final/quick",
+    "final/safety",
+    "final/unit$"
+   ]
+  },
+  {
+   "id": "class",
+   "name": "Your class vs. real cars (and its drill)",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "class"
+   ]
+  },
+  {
+   "id": "partid",
+   "name": "Part ID round",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "partid"
+   ]
+  },
+  {
+   "id": "play",
+   "name": "Games & simulators page",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "play"
+   ]
+  }
+ ]
+}

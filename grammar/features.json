@@ -1,0 +1,557 @@
+{
+ "site": "grammar",
+ "name": "English 3 Grammar",
+ "note": "Teacher Portal feature list (2026-12-11). Ids are permanent: never rename or reuse one; add new ones with today's date as added.",
+ "features": [
+  {
+   "id": "s5",
+   "name": "Skill 5: Transitions",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "s/trans"
+   ]
+  },
+  {
+   "id": "s5.pick",
+   "name": "Skill 5 Pick the transition",
+   "short": "Pick the transition",
+   "kind": "activity",
+   "parent": "s5",
+   "added": "2026-12-11",
+   "match": [
+    "a/trans/pick"
+   ]
+  },
+  {
+   "id": "s5.types",
+   "name": "Skill 5 Name the type",
+   "short": "Name the type",
+   "kind": "activity",
+   "parent": "s5",
+   "added": "2026-12-11",
+   "match": [
+    "a/trans/types"
+   ]
+  },
+  {
+   "id": "s5.write",
+   "name": "Skill 5 Type it yourself",
+   "short": "Type it yourself",
+   "kind": "activity",
+   "parent": "s5",
+   "added": "2026-12-11",
+   "match": [
+    "a/trans/write"
+   ]
+  },
+  {
+   "id": "s5.punct",
+   "name": "Skill 5 Punctuate it",
+   "short": "Punctuate it",
+   "kind": "activity",
+   "parent": "s5",
+   "added": "2026-12-11",
+   "match": [
+    "a/trans/punct"
+   ]
+  },
+  {
+   "id": "s5.mix",
+   "name": "Skill 5 Mixed practice",
+   "short": "Mixed practice",
+   "kind": "activity",
+   "parent": "s5",
+   "added": "2026-12-11",
+   "match": [
+    "mix/trans"
+   ]
+  },
+  {
+   "id": "s5.cards",
+   "name": "Skill 5 Rule flashcards",
+   "short": "Rule flashcards",
+   "kind": "activity",
+   "parent": "s5",
+   "added": "2026-12-11",
+   "match": [
+    "cards/trans"
+   ]
+  },
+  {
+   "id": "s6",
+   "name": "Skill 6: Pronoun–Antecedent",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "s/pron"
+   ]
+  },
+  {
+   "id": "s6.find",
+   "name": "Skill 6 Find the antecedent",
+   "short": "Find the antecedent",
+   "kind": "activity",
+   "parent": "s6",
+   "added": "2026-12-11",
+   "match": [
+    "a/pron/find"
+   ]
+  },
+  {
+   "id": "s6.agree",
+   "name": "Skill 6 Make it agree",
+   "short": "Make it agree",
+   "kind": "activity",
+   "parent": "s6",
+   "added": "2026-12-11",
+   "match": [
+    "a/pron/agree"
+   ]
+  },
+  {
+   "id": "s6.fix",
+   "name": "Skill 6 Fix the mistake",
+   "short": "Fix the mistake",
+   "kind": "activity",
+   "parent": "s6",
+   "added": "2026-12-11",
+   "match": [
+    "a/pron/fix"
+   ]
+  },
+  {
+   "id": "s6.wfix",
+   "name": "Skill 6 Type it yourself",
+   "short": "Type it yourself",
+   "kind": "activity",
+   "parent": "s6",
+   "added": "2026-12-11",
+   "match": [
+    "a/pron/wfix"
+   ]
+  },
+  {
+   "id": "s6.read",
+   "name": "Skill 6 Who is it? (reading)",
+   "short": "Who is it? (reading)",
+   "kind": "activity",
+   "parent": "s6",
+   "added": "2026-12-11",
+   "match": [
+    "a/pron/read"
+   ]
+  },
+  {
+   "id": "s6.mix",
+   "name": "Skill 6 Mixed practice",
+   "short": "Mixed practice",
+   "kind": "activity",
+   "parent": "s6",
+   "added": "2026-12-11",
+   "match": [
+    "mix/pron"
+   ]
+  },
+  {
+   "id": "s6.cards",
+   "name": "Skill 6 Rule flashcards",
+   "short": "Rule flashcards",
+   "kind": "activity",
+   "parent": "s6",
+   "added": "2026-12-11",
+   "match": [
+    "cards/pron"
+   ]
+  },
+  {
+   "id": "s7",
+   "name": "Skill 7: Sentence Structure",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "s/sent"
+   ]
+  },
+  {
+   "id": "s7.clauses",
+   "name": "Skill 7 Label the clauses",
+   "short": "Label the clauses",
+   "kind": "activity",
+   "parent": "s7",
+   "added": "2026-12-11",
+   "match": [
+    "a/sent/clauses"
+   ]
+  },
+  {
+   "id": "s7.type",
+   "name": "Skill 7 Name the sentence type",
+   "short": "Name the sentence type",
+   "kind": "activity",
+   "parent": "s7",
+   "added": "2026-12-11",
+   "match": [
+    "a/sent/type"
+   ]
+  },
+  {
+   "id": "s7.conj",
+   "name": "Skill 7 Find the subordinating conjunction",
+   "short": "Find the subordinating conjunction",
+   "kind": "activity",
+   "parent": "s7",
+   "added": "2026-12-11",
+   "match": [
+    "a/sent/conj"
+   ]
+  },
+  {
+   "id": "s7.wsub",
+   "name": "Skill 7 Type it yourself",
+   "short": "Type it yourself",
+   "kind": "activity",
+   "parent": "s7",
+   "added": "2026-12-11",
+   "match": [
+    "a/sent/wsub"
+   ]
+  },
+  {
+   "id": "s7.comma",
+   "name": "Skill 7 Comma or no comma?",
+   "short": "Comma or no comma?",
+   "kind": "activity",
+   "parent": "s7",
+   "added": "2026-12-11",
+   "match": [
+    "a/sent/comma"
+   ]
+  },
+  {
+   "id": "s7.combine",
+   "name": "Skill 7 Combine the sentences",
+   "short": "Combine the sentences",
+   "kind": "activity",
+   "parent": "s7",
+   "added": "2026-12-11",
+   "match": [
+    "a/sent/combine"
+   ]
+  },
+  {
+   "id": "s7.runon",
+   "name": "Skill 7 Run-on, fragment, or correct?",
+   "short": "Run-on, fragment, or correct?",
+   "kind": "activity",
+   "parent": "s7",
+   "added": "2026-12-11",
+   "match": [
+    "a/sent/runon"
+   ]
+  },
+  {
+   "id": "s7.kind",
+   "name": "Skill 7 Which kind of connector?",
+   "short": "Which kind of connector?",
+   "kind": "activity",
+   "parent": "s7",
+   "added": "2026-12-11",
+   "match": [
+    "a/sent/kind"
+   ]
+  },
+  {
+   "id": "s7.mix",
+   "name": "Skill 7 Mixed practice",
+   "short": "Mixed practice",
+   "kind": "activity",
+   "parent": "s7",
+   "added": "2026-12-11",
+   "match": [
+    "mix/sent"
+   ]
+  },
+  {
+   "id": "s7.cards",
+   "name": "Skill 7 Rule flashcards",
+   "short": "Rule flashcards",
+   "kind": "activity",
+   "parent": "s7",
+   "added": "2026-12-11",
+   "match": [
+    "cards/sent"
+   ]
+  },
+  {
+   "id": "s8",
+   "name": "Skill 8: Appositives & Dashes",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "s/appo"
+   ]
+  },
+  {
+   "id": "s8.appfind",
+   "name": "Skill 8 Find the appositive",
+   "short": "Find the appositive",
+   "kind": "activity",
+   "parent": "s8",
+   "added": "2026-12-11",
+   "match": [
+    "a/appo/appfind"
+   ]
+  },
+  {
+   "id": "s8.appnoun",
+   "name": "Skill 8 Find the noun it renames",
+   "short": "Find the noun it renames",
+   "kind": "activity",
+   "parent": "s8",
+   "added": "2026-12-11",
+   "match": [
+    "a/appo/appnoun"
+   ]
+  },
+  {
+   "id": "s8.ess",
+   "name": "Skill 8 Essential or extra?",
+   "short": "Essential or extra?",
+   "kind": "activity",
+   "parent": "s8",
+   "added": "2026-12-11",
+   "match": [
+    "a/appo/ess"
+   ]
+  },
+  {
+   "id": "s8.wapp",
+   "name": "Skill 8 Type it yourself",
+   "short": "Type it yourself",
+   "kind": "activity",
+   "parent": "s8",
+   "added": "2026-12-11",
+   "match": [
+    "a/appo/wapp"
+   ]
+  },
+  {
+   "id": "s8.commas",
+   "name": "Skill 8 Add the commas",
+   "short": "Add the commas",
+   "kind": "activity",
+   "parent": "s8",
+   "added": "2026-12-11",
+   "match": [
+    "a/appo/commas"
+   ]
+  },
+  {
+   "id": "s8.dashes",
+   "name": "Skill 8 Add the dashes",
+   "short": "Add the dashes",
+   "kind": "activity",
+   "parent": "s8",
+   "added": "2026-12-11",
+   "match": [
+    "a/appo/dashes"
+   ]
+  },
+  {
+   "id": "s8.wdash",
+   "name": "Skill 8 Type the dashes",
+   "short": "Type the dashes",
+   "kind": "activity",
+   "parent": "s8",
+   "added": "2026-12-11",
+   "match": [
+    "a/appo/wdash"
+   ]
+  },
+  {
+   "id": "s8.mix",
+   "name": "Skill 8 Mixed practice",
+   "short": "Mixed practice",
+   "kind": "activity",
+   "parent": "s8",
+   "added": "2026-12-11",
+   "match": [
+    "mix/appo"
+   ]
+  },
+  {
+   "id": "s8.cards",
+   "name": "Skill 8 Rule flashcards",
+   "short": "Rule flashcards",
+   "kind": "activity",
+   "parent": "s8",
+   "added": "2026-12-11",
+   "match": [
+    "cards/appo"
+   ]
+  },
+  {
+   "id": "testprac",
+   "name": "Skills 5–8 Test Practice",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "mix$"
+   ]
+  },
+  {
+   "id": "testmode",
+   "name": "Practice test mode",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "test"
+   ]
+  },
+  {
+   "id": "daily",
+   "name": "Daily practice",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "daily"
+   ]
+  },
+  {
+   "id": "challenge",
+   "name": "Challenge",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "challenge"
+   ]
+  },
+  {
+   "id": "review",
+   "name": "Review my mistakes",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "review"
+   ]
+  },
+  {
+   "id": "writing",
+   "name": "Writing workout",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "writing"
+   ]
+  },
+  {
+   "id": "cards",
+   "name": "Rule flashcards (all skills)",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "cards$"
+   ]
+  },
+  {
+   "id": "pos",
+   "name": "Parts of speech",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "pos",
+    "posquiz"
+   ]
+  },
+  {
+   "id": "punc",
+   "name": "Punctuation",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "punc",
+    "puncquiz"
+   ]
+  },
+  {
+   "id": "mixups",
+   "name": "Mix-ups",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "mixups",
+    "mixquiz"
+   ]
+  },
+  {
+   "id": "more",
+   "name": "More grammar rules",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "more",
+    "morequiz"
+   ]
+  },
+  {
+   "id": "rw",
+   "name": "Reading and writing words",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "rw",
+    "rwquiz",
+    "build"
+   ]
+  },
+  {
+   "id": "fig",
+   "name": "Figurative language",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "fig",
+    "figquiz"
+   ]
+  },
+  {
+   "id": "strategies",
+   "name": "Test strategies",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "strategies"
+   ]
+  },
+  {
+   "id": "edit",
+   "name": "Check your writing",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "edit",
+    "proof"
+   ]
+  },
+  {
+   "id": "traps",
+   "name": "Grammar Traps",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "traps",
+    "trap"
+   ]
+  },
+  {
+   "id": "badges",
+   "name": "Achievements",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "badges"
+   ]
+  }
+ ]
+}

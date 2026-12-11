@@ -1,0 +1,637 @@
+{
+ "site": "micro",
+ "name": "AP Microeconomics",
+ "note": "Teacher Portal feature list (2026-12-11). Ids are permanent: never rename or reuse one; add new ones with today's date as added.",
+ "features": [
+  {
+   "id": "u1",
+   "name": "Unit 1: Basic Economic Concepts",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/1",
+    "quiz/1/t",
+    "drill/*/1",
+    "gchal/1"
+   ]
+  },
+  {
+   "id": "u1.quiz",
+   "name": "Unit 1 Quick quiz",
+   "short": "Quick quiz",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "quiz/1$"
+   ]
+  },
+  {
+   "id": "u1.hard",
+   "name": "Unit 1 AP-level challenge",
+   "short": "AP-level challenge",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "quiz/1/hard"
+   ]
+  },
+  {
+   "id": "u1.cards",
+   "name": "Unit 1 Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "cards/1"
+   ]
+  },
+  {
+   "id": "u1.guide",
+   "name": "Unit 1 Printable study guide",
+   "short": "Printable study guide",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "guide/1"
+   ]
+  },
+  {
+   "id": "u1.frq",
+   "name": "Unit 1 Free response",
+   "short": "Free response",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "frq/1"
+   ]
+  },
+  {
+   "id": "u1.lab-trade",
+   "name": "Unit 1 Comparative advantage",
+   "short": "Comparative advantage",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "lab/trade"
+   ]
+  },
+  {
+   "id": "u2",
+   "name": "Unit 2: Supply and Demand",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/2",
+    "quiz/2/t",
+    "drill/*/2",
+    "gchal/2"
+   ]
+  },
+  {
+   "id": "u2.quiz",
+   "name": "Unit 2 Quick quiz",
+   "short": "Quick quiz",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "quiz/2$"
+   ]
+  },
+  {
+   "id": "u2.hard",
+   "name": "Unit 2 AP-level challenge",
+   "short": "AP-level challenge",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "quiz/2/hard"
+   ]
+  },
+  {
+   "id": "u2.cards",
+   "name": "Unit 2 Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "cards/2"
+   ]
+  },
+  {
+   "id": "u2.guide",
+   "name": "Unit 2 Printable study guide",
+   "short": "Printable study guide",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "guide/2"
+   ]
+  },
+  {
+   "id": "u2.frq",
+   "name": "Unit 2 Free response",
+   "short": "Free response",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "frq/2"
+   ]
+  },
+  {
+   "id": "u2.lab-shift",
+   "name": "Unit 2 Supply and demand shifter",
+   "short": "Supply and demand shifter",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "lab/shift"
+   ]
+  },
+  {
+   "id": "u2.lab-controls",
+   "name": "Unit 2 Price ceilings, floors, and taxes",
+   "short": "Price ceilings, floors, and taxes",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "lab/controls"
+   ]
+  },
+  {
+   "id": "u2.lab-elastic",
+   "name": "Unit 2 Elasticity calculator",
+   "short": "Elasticity calculator",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "lab/elastic"
+   ]
+  },
+  {
+   "id": "u3",
+   "name": "Unit 3: Production, Cost, and Perfect Competition",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/3",
+    "quiz/3/t",
+    "drill/*/3",
+    "gchal/3"
+   ]
+  },
+  {
+   "id": "u3.quiz",
+   "name": "Unit 3 Quick quiz",
+   "short": "Quick quiz",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-11",
+   "match": [
+    "quiz/3$"
+   ]
+  },
+  {
+   "id": "u3.hard",
+   "name": "Unit 3 AP-level challenge",
+   "short": "AP-level challenge",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-11",
+   "match": [
+    "quiz/3/hard"
+   ]
+  },
+  {
+   "id": "u3.cards",
+   "name": "Unit 3 Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-11",
+   "match": [
+    "cards/3"
+   ]
+  },
+  {
+   "id": "u3.guide",
+   "name": "Unit 3 Printable study guide",
+   "short": "Printable study guide",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-11",
+   "match": [
+    "guide/3"
+   ]
+  },
+  {
+   "id": "u3.frq",
+   "name": "Unit 3 Free response",
+   "short": "Free response",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-11",
+   "match": [
+    "frq/3"
+   ]
+  },
+  {
+   "id": "u3.lab-costs",
+   "name": "Unit 3 Cost table practice",
+   "short": "Cost table practice",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-11",
+   "match": [
+    "lab/costs"
+   ]
+  },
+  {
+   "id": "u3.lab-firm",
+   "name": "Unit 3 Perfect competition firm",
+   "short": "Perfect competition firm",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-11",
+   "match": [
+    "lab/firm"
+   ]
+  },
+  {
+   "id": "u4",
+   "name": "Unit 4: Imperfect Competition",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/4",
+    "quiz/4/t",
+    "drill/*/4",
+    "gchal/4"
+   ]
+  },
+  {
+   "id": "u4.quiz",
+   "name": "Unit 4 Quick quiz",
+   "short": "Quick quiz",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "quiz/4$"
+   ]
+  },
+  {
+   "id": "u4.hard",
+   "name": "Unit 4 AP-level challenge",
+   "short": "AP-level challenge",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "quiz/4/hard"
+   ]
+  },
+  {
+   "id": "u4.cards",
+   "name": "Unit 4 Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "cards/4"
+   ]
+  },
+  {
+   "id": "u4.guide",
+   "name": "Unit 4 Printable study guide",
+   "short": "Printable study guide",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "guide/4"
+   ]
+  },
+  {
+   "id": "u4.frq",
+   "name": "Unit 4 Free response",
+   "short": "Free response",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "frq/4"
+   ]
+  },
+  {
+   "id": "u4.lab-mono",
+   "name": "Unit 4 Monopoly: taxes and regulation",
+   "short": "Monopoly: taxes and regulation",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "lab/mono"
+   ]
+  },
+  {
+   "id": "u4.lab-game",
+   "name": "Unit 4 Game theory: payoff matrices",
+   "short": "Game theory: payoff matrices",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "lab/game"
+   ]
+  },
+  {
+   "id": "u5",
+   "name": "Unit 5: Factor Markets",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/5",
+    "quiz/5/t",
+    "drill/*/5",
+    "gchal/5"
+   ]
+  },
+  {
+   "id": "u5.quiz",
+   "name": "Unit 5 Quick quiz",
+   "short": "Quick quiz",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-11",
+   "match": [
+    "quiz/5$"
+   ]
+  },
+  {
+   "id": "u5.hard",
+   "name": "Unit 5 AP-level challenge",
+   "short": "AP-level challenge",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-11",
+   "match": [
+    "quiz/5/hard"
+   ]
+  },
+  {
+   "id": "u5.cards",
+   "name": "Unit 5 Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-11",
+   "match": [
+    "cards/5"
+   ]
+  },
+  {
+   "id": "u5.guide",
+   "name": "Unit 5 Printable study guide",
+   "short": "Printable study guide",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-11",
+   "match": [
+    "guide/5"
+   ]
+  },
+  {
+   "id": "u5.frq",
+   "name": "Unit 5 Free response",
+   "short": "Free response",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-11",
+   "match": [
+    "frq/5"
+   ]
+  },
+  {
+   "id": "u5.lab-hire",
+   "name": "Unit 5 How many workers to hire?",
+   "short": "How many workers to hire?",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-11",
+   "match": [
+    "lab/hire"
+   ]
+  },
+  {
+   "id": "u6",
+   "name": "Unit 6: Market Failure and the Role of Government",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/6",
+    "quiz/6/t",
+    "drill/*/6",
+    "gchal/6"
+   ]
+  },
+  {
+   "id": "u6.quiz",
+   "name": "Unit 6 Quick quiz",
+   "short": "Quick quiz",
+   "kind": "activity",
+   "parent": "u6",
+   "added": "2026-12-11",
+   "match": [
+    "quiz/6$"
+   ]
+  },
+  {
+   "id": "u6.hard",
+   "name": "Unit 6 AP-level challenge",
+   "short": "AP-level challenge",
+   "kind": "activity",
+   "parent": "u6",
+   "added": "2026-12-11",
+   "match": [
+    "quiz/6/hard"
+   ]
+  },
+  {
+   "id": "u6.cards",
+   "name": "Unit 6 Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "u6",
+   "added": "2026-12-11",
+   "match": [
+    "cards/6"
+   ]
+  },
+  {
+   "id": "u6.guide",
+   "name": "Unit 6 Printable study guide",
+   "short": "Printable study guide",
+   "kind": "activity",
+   "parent": "u6",
+   "added": "2026-12-11",
+   "match": [
+    "guide/6"
+   ]
+  },
+  {
+   "id": "u6.frq",
+   "name": "Unit 6 Free response",
+   "short": "Free response",
+   "kind": "activity",
+   "parent": "u6",
+   "added": "2026-12-11",
+   "match": [
+    "frq/6"
+   ]
+  },
+  {
+   "id": "u6.lab-ext",
+   "name": "Unit 6 Fix the externality",
+   "short": "Fix the externality",
+   "kind": "activity",
+   "parent": "u6",
+   "added": "2026-12-11",
+   "match": [
+    "lab/ext"
+   ]
+  },
+  {
+   "id": "final",
+   "name": "Practice final",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "final"
+   ]
+  },
+  {
+   "id": "mock",
+   "name": "Mock AP exam",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "mock"
+   ]
+  },
+  {
+   "id": "daily",
+   "name": "Daily 10",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "daily"
+   ]
+  },
+  {
+   "id": "drills",
+   "name": "Drills (every quick-round button on the home page)",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "drill"
+   ]
+  },
+  {
+   "id": "frq",
+   "name": "Free-response practice",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "frq$"
+   ]
+  },
+  {
+   "id": "graphs",
+   "name": "The must-know graphs",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "graphs",
+    "graph"
+   ]
+  },
+  {
+   "id": "gchal",
+   "name": "Graph challenge (all units)",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "gchal"
+   ]
+  },
+  {
+   "id": "labs",
+   "name": "Hands-on labs",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "lab"
+   ]
+  },
+  {
+   "id": "sheet",
+   "name": "Cheat sheet",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "sheet"
+   ]
+  },
+  {
+   "id": "guides",
+   "name": "Study guides",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "guide"
+   ]
+  },
+  {
+   "id": "pod",
+   "name": "Podcast",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "pod"
+   ]
+  },
+  {
+   "id": "cards",
+   "name": "All flashcards",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "cards/all"
+   ]
+  },
+  {
+   "id": "review",
+   "name": "Review my mistakes",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "review"
+   ]
+  }
+ ]
+}

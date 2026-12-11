@@ -1,0 +1,703 @@
+{
+ "site": "dmv",
+ "name": "Illinois Permit Course",
+ "note": "Teacher Portal feature list (2026-12-11). Ids are permanent: never rename or reuse one; add new ones with today's date as added.",
+ "features": [
+  {
+   "id": "license",
+   "name": "Getting Your License",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/license",
+    "fix/license",
+    "sheet/license"
+   ]
+  },
+  {
+   "id": "license.quiz",
+   "name": "Getting Your License Quiz",
+   "short": "Quiz",
+   "kind": "activity",
+   "parent": "license",
+   "added": "2026-12-11",
+   "match": [
+    "quiz/license"
+   ]
+  },
+  {
+   "id": "license.listen",
+   "name": "Getting Your License Read Along",
+   "short": "Read Along",
+   "kind": "activity",
+   "parent": "license",
+   "added": "2026-12-11",
+   "match": [
+    "listen/license"
+   ]
+  },
+  {
+   "id": "teen-drivers",
+   "name": "Teen Drivers",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/teen-drivers",
+    "fix/teen-drivers",
+    "sheet/teen-drivers"
+   ]
+  },
+  {
+   "id": "teen-drivers.quiz",
+   "name": "Teen Drivers Quiz",
+   "short": "Quiz",
+   "kind": "activity",
+   "parent": "teen-drivers",
+   "added": "2026-12-11",
+   "match": [
+    "quiz/teen-drivers"
+   ]
+  },
+  {
+   "id": "teen-drivers.listen",
+   "name": "Teen Drivers Read Along",
+   "short": "Read Along",
+   "kind": "activity",
+   "parent": "teen-drivers",
+   "added": "2026-12-11",
+   "match": [
+    "listen/teen-drivers"
+   ]
+  },
+  {
+   "id": "right-of-way",
+   "name": "Who Goes First",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/right-of-way",
+    "fix/right-of-way",
+    "sheet/right-of-way"
+   ]
+  },
+  {
+   "id": "right-of-way.quiz",
+   "name": "Who Goes First Quiz",
+   "short": "Quiz",
+   "kind": "activity",
+   "parent": "right-of-way",
+   "added": "2026-12-11",
+   "match": [
+    "quiz/right-of-way"
+   ]
+  },
+  {
+   "id": "right-of-way.listen",
+   "name": "Who Goes First Read Along",
+   "short": "Read Along",
+   "kind": "activity",
+   "parent": "right-of-way",
+   "added": "2026-12-11",
+   "match": [
+    "listen/right-of-way"
+   ]
+  },
+  {
+   "id": "speed-passing-lanes",
+   "name": "Speed, Passing and Lanes",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/speed-passing-lanes",
+    "fix/speed-passing-lanes",
+    "sheet/speed-passing-lanes"
+   ]
+  },
+  {
+   "id": "speed-passing-lanes.quiz",
+   "name": "Speed, Passing and Lanes Quiz",
+   "short": "Quiz",
+   "kind": "activity",
+   "parent": "speed-passing-lanes",
+   "added": "2026-12-11",
+   "match": [
+    "quiz/speed-passing-lanes"
+   ]
+  },
+  {
+   "id": "speed-passing-lanes.listen",
+   "name": "Speed, Passing and Lanes Read Along",
+   "short": "Read Along",
+   "kind": "activity",
+   "parent": "speed-passing-lanes",
+   "added": "2026-12-11",
+   "match": [
+    "listen/speed-passing-lanes"
+   ]
+  },
+  {
+   "id": "special-stops",
+   "name": "Special Stops",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/special-stops",
+    "fix/special-stops",
+    "sheet/special-stops"
+   ]
+  },
+  {
+   "id": "special-stops.quiz",
+   "name": "Special Stops Quiz",
+   "short": "Quiz",
+   "kind": "activity",
+   "parent": "special-stops",
+   "added": "2026-12-11",
+   "match": [
+    "quiz/special-stops"
+   ]
+  },
+  {
+   "id": "special-stops.listen",
+   "name": "Special Stops Read Along",
+   "short": "Read Along",
+   "kind": "activity",
+   "parent": "special-stops",
+   "added": "2026-12-11",
+   "match": [
+    "listen/special-stops"
+   ]
+  },
+  {
+   "id": "parking-safety-laws",
+   "name": "Parking and Safety Laws",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/parking-safety-laws",
+    "fix/parking-safety-laws",
+    "sheet/parking-safety-laws"
+   ]
+  },
+  {
+   "id": "parking-safety-laws.quiz",
+   "name": "Parking and Safety Laws Quiz",
+   "short": "Quiz",
+   "kind": "activity",
+   "parent": "parking-safety-laws",
+   "added": "2026-12-11",
+   "match": [
+    "quiz/parking-safety-laws"
+   ]
+  },
+  {
+   "id": "parking-safety-laws.listen",
+   "name": "Parking and Safety Laws Read Along",
+   "short": "Read Along",
+   "kind": "activity",
+   "parent": "parking-safety-laws",
+   "added": "2026-12-11",
+   "match": [
+    "listen/parking-safety-laws"
+   ]
+  },
+  {
+   "id": "sharing-the-road",
+   "name": "Sharing the Road",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/sharing-the-road",
+    "fix/sharing-the-road",
+    "sheet/sharing-the-road"
+   ]
+  },
+  {
+   "id": "sharing-the-road.quiz",
+   "name": "Sharing the Road Quiz",
+   "short": "Quiz",
+   "kind": "activity",
+   "parent": "sharing-the-road",
+   "added": "2026-12-11",
+   "match": [
+    "quiz/sharing-the-road"
+   ]
+  },
+  {
+   "id": "sharing-the-road.listen",
+   "name": "Sharing the Road Read Along",
+   "short": "Read Along",
+   "kind": "activity",
+   "parent": "sharing-the-road",
+   "added": "2026-12-11",
+   "match": [
+    "listen/sharing-the-road"
+   ]
+  },
+  {
+   "id": "dui",
+   "name": "Driving Under the Influence",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/dui",
+    "fix/dui",
+    "sheet/dui"
+   ]
+  },
+  {
+   "id": "dui.quiz",
+   "name": "Driving Under the Influence Quiz",
+   "short": "Quiz",
+   "kind": "activity",
+   "parent": "dui",
+   "added": "2026-12-11",
+   "match": [
+    "quiz/dui"
+   ]
+  },
+  {
+   "id": "dui.listen",
+   "name": "Driving Under the Influence Read Along",
+   "short": "Read Along",
+   "kind": "activity",
+   "parent": "dui",
+   "added": "2026-12-11",
+   "match": [
+    "listen/dui"
+   ]
+  },
+  {
+   "id": "crashes-violations",
+   "name": "Crashes and Tickets",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/crashes-violations",
+    "fix/crashes-violations",
+    "sheet/crashes-violations"
+   ]
+  },
+  {
+   "id": "crashes-violations.quiz",
+   "name": "Crashes and Tickets Quiz",
+   "short": "Quiz",
+   "kind": "activity",
+   "parent": "crashes-violations",
+   "added": "2026-12-11",
+   "match": [
+    "quiz/crashes-violations"
+   ]
+  },
+  {
+   "id": "crashes-violations.listen",
+   "name": "Crashes and Tickets Read Along",
+   "short": "Read Along",
+   "kind": "activity",
+   "parent": "crashes-violations",
+   "added": "2026-12-11",
+   "match": [
+    "listen/crashes-violations"
+   ]
+  },
+  {
+   "id": "losing-your-license",
+   "name": "Losing Your License",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/losing-your-license",
+    "fix/losing-your-license",
+    "sheet/losing-your-license"
+   ]
+  },
+  {
+   "id": "losing-your-license.quiz",
+   "name": "Losing Your License Quiz",
+   "short": "Quiz",
+   "kind": "activity",
+   "parent": "losing-your-license",
+   "added": "2026-12-11",
+   "match": [
+    "quiz/losing-your-license"
+   ]
+  },
+  {
+   "id": "losing-your-license.listen",
+   "name": "Losing Your License Read Along",
+   "short": "Read Along",
+   "kind": "activity",
+   "parent": "losing-your-license",
+   "added": "2026-12-11",
+   "match": [
+    "listen/losing-your-license"
+   ]
+  },
+  {
+   "id": "signs",
+   "name": "Road Signs",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/signs",
+    "fix/signs",
+    "sheet/signs"
+   ]
+  },
+  {
+   "id": "signs.quiz",
+   "name": "Road Signs Quiz",
+   "short": "Quiz",
+   "kind": "activity",
+   "parent": "signs",
+   "added": "2026-12-11",
+   "match": [
+    "quiz/signs"
+   ]
+  },
+  {
+   "id": "signs.listen",
+   "name": "Road Signs Read Along",
+   "short": "Read Along",
+   "kind": "activity",
+   "parent": "signs",
+   "added": "2026-12-11",
+   "match": [
+    "listen/signs"
+   ]
+  },
+  {
+   "id": "signals-markings",
+   "name": "Signals and Road Lines",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/signals-markings",
+    "fix/signals-markings",
+    "sheet/signals-markings"
+   ]
+  },
+  {
+   "id": "signals-markings.quiz",
+   "name": "Signals and Road Lines Quiz",
+   "short": "Quiz",
+   "kind": "activity",
+   "parent": "signals-markings",
+   "added": "2026-12-11",
+   "match": [
+    "quiz/signals-markings"
+   ]
+  },
+  {
+   "id": "signals-markings.listen",
+   "name": "Signals and Road Lines Read Along",
+   "short": "Read Along",
+   "kind": "activity",
+   "parent": "signals-markings",
+   "added": "2026-12-11",
+   "match": [
+    "listen/signals-markings"
+   ]
+  },
+  {
+   "id": "safe-driving",
+   "name": "Safe Driving Skills",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/safe-driving",
+    "fix/safe-driving",
+    "sheet/safe-driving"
+   ]
+  },
+  {
+   "id": "safe-driving.quiz",
+   "name": "Safe Driving Skills Quiz",
+   "short": "Quiz",
+   "kind": "activity",
+   "parent": "safe-driving",
+   "added": "2026-12-11",
+   "match": [
+    "quiz/safe-driving"
+   ]
+  },
+  {
+   "id": "safe-driving.listen",
+   "name": "Safe Driving Skills Read Along",
+   "short": "Read Along",
+   "kind": "activity",
+   "parent": "safe-driving",
+   "added": "2026-12-11",
+   "match": [
+    "listen/safe-driving"
+   ]
+  },
+  {
+   "id": "equipment",
+   "name": "Your Car's Equipment",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/equipment",
+    "fix/equipment",
+    "sheet/equipment"
+   ]
+  },
+  {
+   "id": "equipment.quiz",
+   "name": "Your Car's Equipment Quiz",
+   "short": "Quiz",
+   "kind": "activity",
+   "parent": "equipment",
+   "added": "2026-12-11",
+   "match": [
+    "quiz/equipment"
+   ]
+  },
+  {
+   "id": "equipment.listen",
+   "name": "Your Car's Equipment Read Along",
+   "short": "Read Along",
+   "kind": "activity",
+   "parent": "equipment",
+   "added": "2026-12-11",
+   "match": [
+    "listen/equipment"
+   ]
+  },
+  {
+   "id": "owning-a-vehicle",
+   "name": "Owning a Vehicle",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/owning-a-vehicle",
+    "fix/owning-a-vehicle",
+    "sheet/owning-a-vehicle"
+   ]
+  },
+  {
+   "id": "owning-a-vehicle.quiz",
+   "name": "Owning a Vehicle Quiz",
+   "short": "Quiz",
+   "kind": "activity",
+   "parent": "owning-a-vehicle",
+   "added": "2026-12-11",
+   "match": [
+    "quiz/owning-a-vehicle"
+   ]
+  },
+  {
+   "id": "owning-a-vehicle.listen",
+   "name": "Owning a Vehicle Read Along",
+   "short": "Read Along",
+   "kind": "activity",
+   "parent": "owning-a-vehicle",
+   "added": "2026-12-11",
+   "match": [
+    "listen/owning-a-vehicle"
+   ]
+  },
+  {
+   "id": "games",
+   "name": "Games page",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "games"
+   ]
+  },
+  {
+   "id": "test",
+   "name": "Practice test",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "test"
+   ]
+  },
+  {
+   "id": "review",
+   "name": "Smart review",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "review"
+   ]
+  },
+  {
+   "id": "daily",
+   "name": "Today’s 5 (daily)",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "daily"
+   ]
+  },
+  {
+   "id": "listen",
+   "name": "Read Along (all conversations)",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "listen$"
+   ]
+  },
+  {
+   "id": "numbers",
+   "name": "Must-know numbers",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "numbers"
+   ]
+  },
+  {
+   "id": "shapes",
+   "name": "Sign shapes & colors",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "shapes"
+   ]
+  },
+  {
+   "id": "signlib",
+   "name": "All the signs",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "signs"
+   ]
+  },
+  {
+   "id": "sheet",
+   "name": "Cheat sheets",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "sheet"
+   ]
+  },
+  {
+   "id": "teen",
+   "name": "Teen driver rules",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "teen"
+   ]
+  },
+  {
+   "id": "log",
+   "name": "Practice driving log",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "log"
+   ]
+  },
+  {
+   "id": "bring",
+   "name": "What to bring",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "bring"
+   ]
+  },
+  {
+   "id": "ready",
+   "name": "My certificate",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "ready"
+   ]
+  },
+  {
+   "id": "classgames",
+   "name": "Class games (join and run)",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "join",
+    "class"
+   ]
+  },
+  {
+   "id": "final",
+   "name": "Final Challenge",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "final"
+   ]
+  },
+  {
+   "id": "arcade",
+   "name": "Arcade games: Drag Strip, Mystery Cones",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "drag",
+    "cones"
+   ]
+  },
+  {
+   "id": "games.road",
+   "name": "On the road games",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "wheel",
+    "mirror",
+    "hazard",
+    "follow",
+    "round",
+    "night",
+    "hand",
+    "parallel",
+    "moves",
+    "reverse",
+    "turns",
+    "control",
+    "size",
+    "sos"
+   ]
+  },
+  {
+   "id": "games.signs",
+   "name": "Signs and rules games",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "spot",
+    "match",
+    "road",
+    "limit",
+    "who",
+    "park",
+    "bus",
+    "truck",
+    "detective"
+   ]
+  },
+  {
+   "id": "games.laws",
+   "name": "Laws and paperwork games",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "crash",
+    "next",
+    "car",
+    "pulled",
+    "mistake",
+    "tonight",
+    "buy",
+    "visit"
+   ]
+  }
+ ]
+}

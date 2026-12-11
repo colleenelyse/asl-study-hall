@@ -1,0 +1,700 @@
+{
+ "site": "anatomy",
+ "name": "A&P Muscles",
+ "note": "Teacher Portal feature list (2026-12-11). Ids are permanent: never rename or reuse one; add new ones with today's date as added.",
+ "features": [
+  {
+   "id": "u1",
+   "name": "Naming muscles",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "s/name"
+   ]
+  },
+  {
+   "id": "u1.clue",
+   "name": "Naming muscles: Which clue is it?",
+   "short": "Which clue is it?",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "a/name/clue"
+   ]
+  },
+  {
+   "id": "u1.mean",
+   "name": "Naming muscles: What does it mean?",
+   "short": "What does it mean?",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "a/name/mean"
+   ]
+  },
+  {
+   "id": "u1.decode",
+   "name": "Naming muscles: Decode the name",
+   "short": "Decode the name",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "a/name/decode"
+   ]
+  },
+  {
+   "id": "u1.build",
+   "name": "Naming muscles: Name that muscle",
+   "short": "Name that muscle",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "a/name/build"
+   ]
+  },
+  {
+   "id": "u1.sheet",
+   "name": "Naming muscles: Word-part decoder sheet",
+   "short": "Word-part decoder sheet",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "sheet"
+   ]
+  },
+  {
+   "id": "u1.cards",
+   "name": "Naming muscles: Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "cards/parts"
+   ]
+  },
+  {
+   "id": "u2",
+   "name": "Major muscles",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "s/major"
+   ]
+  },
+  {
+   "id": "u2.find",
+   "name": "Major muscles: Find it on the body",
+   "short": "Find it on the body",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "a/major/find"
+   ]
+  },
+  {
+   "id": "u2.nameit",
+   "name": "Major muscles: Name the yellow muscle",
+   "short": "Name the yellow muscle",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "a/major/nameit"
+   ]
+  },
+  {
+   "id": "u2.spell",
+   "name": "Major muscles: Type the name",
+   "short": "Type the name",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "a/major/spell"
+   ]
+  },
+  {
+   "id": "u2.does",
+   "name": "Major muscles: What does it do?",
+   "short": "What does it do?",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "a/major/does"
+   ]
+  },
+  {
+   "id": "u2.oi",
+   "name": "Major muscles: Origin and insertion",
+   "short": "Origin and insertion",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "a/major/oi"
+   ]
+  },
+  {
+   "id": "u2.anti",
+   "name": "Major muscles: Opposite muscles",
+   "short": "Opposite muscles",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "a/major/anti"
+   ]
+  },
+  {
+   "id": "u2.teams",
+   "name": "Major muscles: Teams and movements",
+   "short": "Teams and movements",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "a/major/teams"
+   ]
+  },
+  {
+   "id": "u2.moves",
+   "name": "Major muscles: Name the movement",
+   "short": "Name the movement",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "a/major/moves"
+   ]
+  },
+  {
+   "id": "u2.match",
+   "name": "Major muscles: Match it",
+   "short": "Match it",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "a/major/match"
+   ]
+  },
+  {
+   "id": "u2.regions",
+   "name": "Major muscles: Muscles by body region",
+   "short": "Muscles by body region",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "regions",
+    "reg"
+   ]
+  },
+  {
+   "id": "u2.movepics",
+   "name": "Major muscles: See every movement",
+   "short": "See every movement",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "moves"
+   ]
+  },
+  {
+   "id": "u2.explore",
+   "name": "Major muscles: Explore the body",
+   "short": "Explore the body",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "x/body"
+   ]
+  },
+  {
+   "id": "u2.cards",
+   "name": "Major muscles: Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "cards/muscles",
+    "cards/oi",
+    "cards/major"
+   ]
+  },
+  {
+   "id": "u3",
+   "name": "Muscle structure",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "s/layers"
+   ]
+  },
+  {
+   "id": "u3.label",
+   "name": "Muscle structure: Label the layers",
+   "short": "Label the layers",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-11",
+   "match": [
+    "a/layers/label"
+   ]
+  },
+  {
+   "id": "u3.spell",
+   "name": "Muscle structure: Type the layer names",
+   "short": "Type the layer names",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-11",
+   "match": [
+    "a/layers/spell"
+   ]
+  },
+  {
+   "id": "u3.labfib",
+   "name": "Muscle structure: Label inside a fiber",
+   "short": "Label inside a fiber",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-11",
+   "match": [
+    "a/layers/labfib"
+   ]
+  },
+  {
+   "id": "u3.tissue",
+   "name": "Muscle structure: Name the tissue",
+   "short": "Name the tissue",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-11",
+   "match": [
+    "a/layers/tissue"
+   ]
+  },
+  {
+   "id": "u3.quiz",
+   "name": "Muscle structure: Structure quiz",
+   "short": "Structure quiz",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-11",
+   "match": [
+    "a/layers/quiz"
+   ]
+  },
+  {
+   "id": "u3.match",
+   "name": "Muscle structure: Match it",
+   "short": "Match it",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-11",
+   "match": [
+    "a/layers/match"
+   ]
+  },
+  {
+   "id": "u3.explore",
+   "name": "Muscle structure: Explore the layers and tissues",
+   "short": "Explore the layers and tissues",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-11",
+   "match": [
+    "x/layers",
+    "x/fiber",
+    "tissues"
+   ]
+  },
+  {
+   "id": "u3.cards",
+   "name": "Muscle structure: Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-11",
+   "match": [
+    "cards/layers"
+   ]
+  },
+  {
+   "id": "u4",
+   "name": "The sarcomere",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "s/sarc"
+   ]
+  },
+  {
+   "id": "u4.label",
+   "name": "The sarcomere: Label the sarcomere",
+   "short": "Label the sarcomere",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "a/sarc/label"
+   ]
+  },
+  {
+   "id": "u4.labp",
+   "name": "The sarcomere: Label the sarcomere picture",
+   "short": "Label the sarcomere picture",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "a/sarc/labp"
+   ]
+  },
+  {
+   "id": "u4.spell",
+   "name": "The sarcomere: Type the sarcomere parts",
+   "short": "Type the sarcomere parts",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "a/sarc/spell"
+   ]
+  },
+  {
+   "id": "u4.quiz",
+   "name": "The sarcomere: Sarcomere quiz",
+   "short": "Sarcomere quiz",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "a/sarc/quiz"
+   ]
+  },
+  {
+   "id": "u4.match",
+   "name": "The sarcomere: Match it",
+   "short": "Match it",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "a/sarc/match"
+   ]
+  },
+  {
+   "id": "u4.explore",
+   "name": "The sarcomere: Explore the sarcomere",
+   "short": "Explore the sarcomere",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "x/sarc",
+    "x/sarcp"
+   ]
+  },
+  {
+   "id": "u4.cards",
+   "name": "The sarcomere: Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "cards/sarc"
+   ]
+  },
+  {
+   "id": "u5",
+   "name": "Sliding filament",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "s/slide"
+   ]
+  },
+  {
+   "id": "u5.contract",
+   "name": "Sliding filament: Put contraction in order",
+   "short": "Put contraction in order",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-11",
+   "match": [
+    "a/slide/contract"
+   ]
+  },
+  {
+   "id": "u5.cycle",
+   "name": "Sliding filament: Put the crossbridge cycle in order",
+   "short": "Put the crossbridge cycle in order",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-11",
+   "match": [
+    "a/slide/cycle"
+   ]
+  },
+  {
+   "id": "u5.relax",
+   "name": "Sliding filament: Put relaxing in order",
+   "short": "Put relaxing in order",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-11",
+   "match": [
+    "a/slide/relax"
+   ]
+  },
+  {
+   "id": "u5.labnmj",
+   "name": "Sliding filament: Label the nerve–muscle meeting",
+   "short": "Label the nerve–muscle meeting",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-11",
+   "match": [
+    "a/slide/labnmj"
+   ]
+  },
+  {
+   "id": "u5.labmu",
+   "name": "Sliding filament: Label the motor unit",
+   "short": "Label the motor unit",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-11",
+   "match": [
+    "a/slide/labmu"
+   ]
+  },
+  {
+   "id": "u5.labxb",
+   "name": "Sliding filament: Label the crossbridge close-up",
+   "short": "Label the crossbridge close-up",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-11",
+   "match": [
+    "a/slide/labxb"
+   ]
+  },
+  {
+   "id": "u5.spell",
+   "name": "Sliding filament: Type the part names",
+   "short": "Type the part names",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-11",
+   "match": [
+    "a/slide/spell"
+   ]
+  },
+  {
+   "id": "u5.quiz",
+   "name": "Sliding filament: Sliding filament quiz",
+   "short": "Sliding filament quiz",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-11",
+   "match": [
+    "a/slide/quiz"
+   ]
+  },
+  {
+   "id": "u5.match",
+   "name": "Sliding filament: Match it",
+   "short": "Match it",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-11",
+   "match": [
+    "a/slide/match"
+   ]
+  },
+  {
+   "id": "u5.explore",
+   "name": "Sliding filament: Explore the nerve, motor unit, and crossbridge",
+   "short": "Explore the nerve, motor unit, and crossbridge",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-11",
+   "match": [
+    "x/nmj",
+    "x/mu",
+    "x/xb"
+   ]
+  },
+  {
+   "id": "u5.cards",
+   "name": "Sliding filament: Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-11",
+   "match": [
+    "cards/slide"
+   ]
+  },
+  {
+   "id": "u6",
+   "name": "Energy and muscle responses",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "s/energy"
+   ]
+  },
+  {
+   "id": "u6.quiz",
+   "name": "Energy and muscle responses: Energy and responses quiz",
+   "short": "Energy and responses quiz",
+   "kind": "activity",
+   "parent": "u6",
+   "added": "2026-12-11",
+   "match": [
+    "a/energy/quiz"
+   ]
+  },
+  {
+   "id": "u6.match",
+   "name": "Energy and muscle responses: Match it",
+   "short": "Match it",
+   "kind": "activity",
+   "parent": "u6",
+   "added": "2026-12-11",
+   "match": [
+    "a/energy/match"
+   ]
+  },
+  {
+   "id": "u6.life",
+   "name": "Energy and muscle responses: Picture it",
+   "short": "Picture it",
+   "kind": "activity",
+   "parent": "u6",
+   "added": "2026-12-11",
+   "match": [
+    "a/energy/life"
+   ]
+  },
+  {
+   "id": "u6.myo",
+   "name": "Energy and muscle responses: Myogram lab",
+   "short": "Myogram lab",
+   "kind": "activity",
+   "parent": "u6",
+   "added": "2026-12-11",
+   "match": [
+    "myo"
+   ]
+  },
+  {
+   "id": "u6.cards",
+   "name": "Energy and muscle responses: Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "u6",
+   "added": "2026-12-11",
+   "match": [
+    "cards/energy"
+   ]
+  },
+  {
+   "id": "guide",
+   "name": "Study guide",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "guide"
+   ]
+  },
+  {
+   "id": "cards",
+   "name": "Flashcards (all decks)",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "cards$"
+   ]
+  },
+  {
+   "id": "tricks",
+   "name": "Memory tricks",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "tricks"
+   ]
+  },
+  {
+   "id": "warm",
+   "name": "Daily warm-up",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "warm"
+   ]
+  },
+  {
+   "id": "review",
+   "name": "Review my mistakes",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "review"
+   ]
+  },
+  {
+   "id": "test",
+   "name": "Practice test",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "test"
+   ]
+  },
+  {
+   "id": "exam",
+   "name": "Test conditions",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "exam"
+   ]
+  },
+  {
+   "id": "write",
+   "name": "Short answers",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "write"
+   ]
+  },
+  {
+   "id": "print",
+   "name": "Paper test",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "print"
+   ]
+  }
+ ]
+}
