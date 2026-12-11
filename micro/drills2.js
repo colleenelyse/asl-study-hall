@@ -420,6 +420,27 @@
   /* ===================== Compare these: sort statements between two side-by-side ideas ===================== */
   // [unit, topic, A, B, [[statement, 'A'|'B'|'both'|'none', why]]]
   var CMP = [
+    [1, '1.2', 'Market economy', 'Command economy', [
+      ['Prices are set by supply and demand.', 'A', 'In a market economy, buyers and sellers set prices. In a command economy, the government sets them.'],
+      ['The government decides what goods to produce and how much.', 'B', 'Central planners answer “what to produce” in a command economy.'],
+      ['It must answer: what to produce, how to produce it, and who gets it.', 'both', 'Scarcity forces every economic system to answer the three basic questions.'],
+      ['Private individuals own most businesses and property.', 'A', 'Private property is a key feature of a market economy.'],
+      ['The profit motive pushes firms to make what buyers want.', 'A', 'In a market economy, profit signals where resources should go.'],
+      ['Shortages and surpluses are common because prices do not adjust.', 'B', 'When planners set prices, they do not move to clear the market, so shortages and surpluses pile up.'],
+      ['Scarcity no longer exists.', 'none', 'No economic system gets rid of scarcity: wants are unlimited and resources are limited in every system.'],
+      ['Most of the economy is owned and run by the state.', 'B', 'State ownership of resources is the defining feature of a command economy.'],
+      ['Most real countries, including the United States, mix this system with the other one.', 'both', 'Real economies are mixed: mostly market with some government, or mostly command with some markets.'] ]],
+    [2, '2.9', 'Importing country (world price BELOW the home price)', 'Exporting country (world price ABOVE the home price)', [
+      ['The price at home moves to the world price.', 'both', 'With free trade, the home price matches the world price whether the country imports or exports.'],
+      ['Home buyers pay a lower price than before trade.', 'A', 'The world price is lower, so buyers gain.'],
+      ['Home sellers get a higher price than before trade.', 'B', 'The world price is higher, so sellers gain.'],
+      ['Consumer surplus rises.', 'A', 'A lower price means more consumer surplus.'],
+      ['Producer surplus rises.', 'B', 'A higher price means more producer surplus.'],
+      ['Total surplus at home rises compared with no trade.', 'both', 'Either way, the winners gain more than the losers lose, so total surplus rises.'],
+      ['Home producers make less than home buyers buy; the gap is imported.', 'A', 'At a low world price, quantity demanded is greater than quantity supplied at home.'],
+      ['Home producers make more than home buyers buy; the extra is exported.', 'B', 'At a high world price, quantity supplied is greater than quantity demanded at home.'],
+      ['A tariff would raise the price at home.', 'A', 'A tariff is a tax on imports, so it only matters for an importing country.'],
+      ['Both buyers and sellers at home are better off.', 'none', 'Trade always creates a group that loses: sellers in an importing country, buyers in an exporting country.'] ]],
     [4, '4.4', 'Perfect competition (long run)', 'Monopolistic competition (long run)', [
       ['Firms earn zero economic profit.', 'both', 'In both, easy entry and exit push economic profit to zero in the long run.'],
       ['Price equals the lowest point of ATC.', 'A', 'Only perfect competition ends at min ATC. In monopolistic competition, demand touches ATC on its downward-sloping part.'],
@@ -505,7 +526,60 @@
   MI.drillOrder.splice(MI.drillOrder.indexOf('spend'), 0, 'margin');
   if (MI.drill.explain) MI.drillOrder.splice(MI.drillOrder.indexOf('inspect') + 1, 0, 'explain');
   /* drag skills: each drag question is tagged (it.dk) so My progress can show how each graph skill is going */
+  /* ===================== Draw it on paper: AP free responses are drawn by hand. Draw, then compare with the model graph and a grader's checklist ===================== */
+  // [topic, graph id, prompt, [checklist items a grader looks for]]
+  var DRAW = [
+    ['1.3', 'ppc', 'Draw a PPC with increasing opportunity cost. Mark a point that is efficient, one that is inefficient, and one that is unattainable.', ['Axes labeled with the two goods', 'The curve is bowed OUT from the origin (increasing opportunity cost)', 'Efficient point ON the curve; inefficient point INSIDE it', 'Unattainable point OUTSIDE the curve']],
+    ['1.3', 'ppc-out', 'Draw a PPC that shows economic growth (for example, more workers or better technology for both goods).', ['Axes labeled with the two goods', 'The original curve labeled PPC1', 'A new curve farther from the origin labeled PPC2', 'An arrow showing the outward shift']],
+    ['2.3', 'elasticity', 'Draw a relatively ELASTIC demand curve and a relatively INELASTIC demand curve (two small graphs are fine). Show what a price cut does to quantity on each.', ['Axes labeled Price and Quantity', 'The elastic curve is flatter, and a price cut makes quantity jump a lot', 'The inelastic curve is steeper, and a price cut changes quantity only a little', 'Each curve is labeled (for example, D elastic and D inelastic)']],
+    ['2.3', 'elasticity-extremes', 'Draw a perfectly inelastic demand curve and a perfectly elastic demand curve (two small graphs are fine).', ['Perfectly inelastic = a VERTICAL line', 'Perfectly elastic = a HORIZONTAL line', 'Axes labeled Price and Quantity on each', 'Each curve is labeled']],
+    ['2.4', 'pes', 'Show why the price of pumpkins jumps more in the short run than in the long run when demand rises. Draw a short-run and a long-run supply curve.', ['Short-run supply is steeper; long-run supply is flatter', 'Demand shifts right (D1 to D2)', 'The new price is higher with short-run supply than with long-run supply', 'Curves and prices labeled']],
+    ['2.6', 'sd-surplus-areas', 'Draw a market in equilibrium and shade consumer surplus and producer surplus.', ['Downward demand and upward supply, both labeled', 'Equilibrium price (Pe) and quantity (Qe) marked on the axes', 'Consumer surplus: below demand, above the price, out to Qe', 'Producer surplus: above supply, below the price, out to Qe']],
+    ['2.8', 'sd-tax', 'Draw the effect of a per-unit tax on sellers. Show the price buyers pay, the price sellers keep, tax revenue, and deadweight loss.', ['Supply shifts up (left) by the amount of the tax', 'Pb (buyers pay) is above the old price; Ps (sellers keep) is below it', 'Tax revenue = the rectangle between Pb and Ps out to the new quantity', 'Deadweight loss = the triangle between the new and old quantities']],
+    ['2.8', 'sd-ceiling', 'Draw a binding price ceiling and show the shortage and the deadweight loss.', ['The ceiling line is BELOW the equilibrium price', 'Quantity supplied and quantity demanded at the ceiling are labeled', 'The shortage is the gap between them', 'Deadweight loss = the triangle between the quantity sold and the equilibrium quantity']],
+    ['3.1', 'tp-mp', 'Draw total product on one graph and marginal product and average product below it.', ['TP rises, first faster, then slower (diminishing returns)', 'MP rises, then falls', 'MP crosses AP at the HIGHEST point of AP', 'TP is at its maximum where MP = 0']],
+    ['3.2', 'costs', 'Draw the short-run cost curves: MC, ATC, and AVC.', ['MC is a check-mark (U) shape', 'MC crosses AVC and ATC at their LOWEST points', 'ATC is above AVC, and the gap (AFC) shrinks as output grows', 'Axes labeled Cost and Quantity; every curve labeled']],
+    ['3.3', 'lratc', 'Draw a long-run average total cost curve and label economies of scale, constant returns, and diseconomies of scale.', ['A U-shaped LRATC curve', 'Economies of scale where LRATC falls', 'Constant returns where it is flat', 'Diseconomies of scale where it rises']],
+    ['3.5', 'pc-profit', 'Draw side-by-side graphs of a perfectly competitive market and one firm earning an economic profit.', ['Market: supply and demand set the price', 'Firm: a horizontal line at that price, labeled P = MR = D = AR', 'Firm produces where MR = MC', 'Price is above ATC at that quantity; profit is the shaded rectangle between P and ATC']],
+    ['4.2', 'monopoly', 'Draw a profit-maximizing monopoly. Show the price, quantity, profit, and deadweight loss.', ['MR is below demand (and steeper)', 'Quantity where MR = MC', 'Price read UP from that quantity to the demand curve', 'Profit rectangle (P above ATC) and deadweight loss triangle toward where D meets MC']],
+    ['4.3', 'price-disc', 'Draw a monopoly that practices perfect price discrimination.', ['MR is the same line as demand', 'Quantity where demand (= MR) meets MC', 'No consumer surplus', 'No deadweight loss']],
+    ['4.4', 'monop-comp-lr', 'Draw a monopolistically competitive firm in long-run equilibrium.', ['Downward demand with MR below it', 'Quantity where MR = MC', 'Demand is TANGENT to ATC at that quantity (zero economic profit)', 'That quantity is left of the lowest point of ATC (excess capacity), and P > MC']],
+    ['5.3', 'labor-pc', 'Draw side-by-side graphs of a competitive labor market and one firm that hires workers.', ['Market: labor supply and demand set the wage (W*)', 'Firm: a horizontal line at W*, labeled W = MRC (= S)', 'Firm’s labor demand is MRP (downward)', 'Firm hires where MRP = MRC']],
+    ['5.4', 'min-wage', 'Draw a labor market with a binding minimum wage and show unemployment.', ['The minimum wage is ABOVE the equilibrium wage', 'Jobs offered (quantity demanded) read from labor demand', 'Workers who want jobs (quantity supplied) read from labor supply', 'Unemployment = the gap between them']],
+    ['6.2', 'ext-neg', 'Draw a market with a negative externality. Show the market quantity, the socially optimal quantity, and the deadweight loss.', ['MSC is above MPC (supply)', 'Market quantity where demand meets MPC', 'Optimal quantity where demand (MSB) meets MSC, smaller than the market quantity', 'Deadweight loss triangle between MSC and demand, from the optimal to the market quantity']]
+  ];
+  function drawRender(el, it, done, opts) {
+    var test = opts && opts.test;
+    el.innerHTML = '<div class="qtxt">✏️ ' + esc(it.pr) + ' ' + MI.ui.sayBtn(it.pr) + '</div><p class="small">Get out paper and a pencil. On the AP exam you draw graphs by hand, and points come from correct labels. Label both axes and every curve.</p>' +
+      '<div class="actions"><button class="btn primary" id="drshow">I drew it: show me the answer</button></div><div id="drans"></div><div class="fb"></div>';
+    el.querySelector('#drshow').onclick = function () {
+      this.remove();
+      el.querySelector('#drans').innerHTML = '<div class="small" style="margin-top:6px">📊 A correct graph:</div><div class="gwrap small-g">' + MI.g(it.gid) + '</div>' +
+        '<div style="margin-top:10px;font-weight:800">Tick each thing your drawing has:</div>' +
+        it.ck.map(function (c, i) { return '<label class="drck" style="display:flex;gap:10px;align-items:flex-start;margin:8px 0;cursor:pointer"><input type="checkbox" data-i="' + i + '" style="width:22px;height:22px;flex:0 0 auto"><span>' + esc(c) + '</span></label>'; }).join('') +
+        '<div class="actions"><button class="btn primary" id="drchk">Done checking</button></div>';
+      el.querySelector('#drchk').onclick = function () {
+        var boxes = [].slice.call(el.querySelectorAll('.drck input')), miss = boxes.filter(function (b) { return !b.checked; }).map(function (b) { return it.ck[+b.dataset.i]; });
+        boxes.forEach(function (b) { b.disabled = true; }); this.remove();
+        var ok = !miss.length, c = { t: ok ? 'Everything on the checklist' : (it.ck.length - miss.length) + ' of ' + it.ck.length + ' checklist items', ok: ok, why: '' };
+        if (!test) el.querySelector('.fb').innerHTML = '<div class="msg ' + (ok ? 'good' : 'bad') + '">' + (ok ? '✅ <b>Full marks on your own check.</b> Graders give points for exactly these labels and features.' : '❌ <b>Fix these next time:</b><ul style="margin:6px 0 0 18px">' + miss.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul>') + '</div>';
+        done(ok, c);
+      };
+    };
+  }
+  MI.drill.draw = {
+    name: 'Draw it on paper', icon: '✏️', blurb: 'Draw a must-know graph by hand, then check it against a correct graph and a grader’s checklist.',
+    make: function (u, n) {
+      return shuffle(DRAW.filter(function (x) { return !u || +x[0].split('.')[0] === u; })).slice(0, n).map(function (x) {
+        return { u: +x[0].split('.')[0], t: x[0], render: drawRender, gid: x[1], pr: x[2], ck: x[3], dk: 'draw', q: '✏️ ' + esc(x[2]), ch: [{ t: 'Everything on the checklist', ok: true, why: x[3].join('. ') + '.' }] };
+      });
+    },
+    count: function (u) { return DRAW.filter(function (x) { return !u || +x[0].split('.')[0] === u; }).length; }
+  };
+  MI.drillOrder.splice(MI.drillOrder.indexOf('move') + 1, 0, 'draw');
+
   MI.dragSkills = [
+    { k: 'draw', name: 'Drawing graphs by hand (self-check)', href: '#drill/draw' },
     { k: 'margin', name: 'Deciding at the margin (and ignoring sunk costs)', href: '#drill/margin/1' },
     { k: 'compare', name: 'Comparing two ideas side by side', href: '#drill/compare' },
     { k: 'nameit', name: 'Naming ideas from real-life clues', href: '#drill/nameit' },
