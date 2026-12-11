@@ -5,11 +5,12 @@
 <style>
 /* 2026-12-11 Teacher Portal, step 2 of the plan Colleen approved: sign-in only. Site controls and Send Colleen a note come next.
    Same look as asl.cool/admin (dev/UNIVERSAL-DESIGN.md: one main action, three button levels, 44px targets). */
-:root{--bg:#F6F2EA;--card:#fff;--ink:#1B1E3C;--muted:#555C7E;--line:#E3D9CC;--pri:#2F6BFF;--pri-ink:#1F4FCC;--bad:#C7362E;--warn-bg:#FFF6D6;--warn-line:#E8C34A}
+:root{--bg:#0E1130;--card:#191C42;--card2:#20244E;--ink:#ECEEFF;--muted:#B4B9E0;--line:#283170;--pri:#2F6BFF;--pri-ink:#8FB0FF;--bad:#FF8A80;--warn-bg:#3A3212;--warn-line:#FFC83D;color-scheme:dark}
+/* 2026-12-11 Colleen: dark background, the asl.cool home page colors (#0E1130 etc.) */
 *{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.5 Nunito,system-ui,sans-serif}
 h1{font:600 30px Fredoka,system-ui,sans-serif;margin:0}h2{font:600 24px Fredoka,system-ui,sans-serif;margin:0 0 8px}p{margin:0 0 8px}
 :focus-visible{outline:3px solid var(--pri);outline-offset:2px}a{color:var(--pri-ink)}
-header{display:flex;align-items:center;gap:16px;padding:12px 24px;border-bottom:1px solid var(--line);background:var(--card)}header img{height:40px;width:auto}header .sp{flex:1}
+header{display:flex;align-items:center;gap:16px;padding:12px 24px;border-bottom:1px solid var(--line);background:var(--card)}header img{height:40px;width:auto;background:#fff;border-radius:10px;padding:2px 6px}header .sp{flex:1}
 main{max-width:760px;margin:0 auto;padding:32px 16px 64px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;margin:0 0 16px}
 .hint{color:var(--muted);font-size:15px}.msg{font-weight:800;min-height:24px;margin-top:12px}.bad{color:var(--bad)}
@@ -17,15 +18,25 @@ main{max-width:760px;margin:0 auto;padding:32px 16px 64px}
 .heads h2{font-size:22px;margin:0 0 4px}
 button{font:inherit;font-weight:800;cursor:pointer;min-height:44px;border-radius:12px;padding:8px 18px}
 .btn3{background:none;border:0;color:var(--pri-ink);text-decoration:underline;text-underline-offset:3px;padding:8px 10px}
-.pill{display:inline-block;font-size:13px;font-weight:800;padding:1px 10px;border-radius:999px;background:#FFF1C9;color:#7A5A00;vertical-align:middle}
+.pill{display:inline-block;font-size:13px;font-weight:800;padding:1px 10px;border-radius:999px;background:#FFC83D;color:#1B1E3C;vertical-align:middle}
 .who{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #gbtn{min-height:44px;margin-top:16px}
+.btn2{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid #3A4590;color:var(--ink);text-decoration:none;font-weight:800;background:transparent}.btn2:hover{border-color:#8FB0FF}
+.btn3.danger{color:var(--bad)}.check input{width:22px;height:22px;min-height:0;flex:none;margin-top:2px}
+.sitebtn{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card2);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:12px 16px;margin:8px 0;min-height:56px;font-weight:800}
+.sitebtn:hover:not(:disabled){border-color:#8FB0FF}.sitebtn:disabled{opacity:.6;cursor:default}.sitebtn small{font-weight:700;color:var(--muted)}
+.grp h3{margin:20px 0 4px;font:600 20px Fredoka,system-ui,sans-serif}.frow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}
+.frow .fn{flex:1 1 220px;min-width:0}.frow.kid .fn{padding-left:24px}.frow.unit .fn{font-weight:800}.frow select{width:auto;min-width:170px}.frow input[type=date]{width:auto}
+.chip{display:inline-block;font-size:13px;font-weight:800;padding:1px 10px;border-radius:999px;margin-left:8px;vertical-align:middle}.c-on{background:#7EE2A8;color:#0B3B22}.c-off{background:#5A5F86;color:#fff}.c-date{background:#8FB0FF;color:#0E1130}.c-wait{background:#FFC83D;color:#1B1E3C}
+.hrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--line);font-size:15px}.hrow .when{color:var(--muted)}.hrow.undone .what{text-decoration:line-through;color:var(--muted)}
 label{display:block;font-weight:800;margin:16px 0 4px;font-size:15px}.opt{font-weight:600;color:var(--muted)}
-input,select,textarea{font:inherit;width:100%;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-height:44px}textarea{resize:vertical}
-.btn1{background:var(--pri);color:#fff;border:2px solid var(--pri)}.btn1:hover{background:var(--pri-ink)}.btn1:disabled{opacity:.5}.row{display:flex;gap:8px;align-items:center;margin-top:12px}
-.good{color:#14804D}.rq{border-top:1px solid var(--line);padding:12px 0}.rq:first-child{border-top:0;padding-top:0}.rq .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:15px;color:var(--muted)}
-.rq .txt{margin:4px 0 0;white-space:pre-wrap}.rq .reply{margin:8px 0 0;padding:8px 12px;background:#F1F5FF;border-radius:10px;font-size:15px}
-.st{display:inline-block;font-size:13px;font-weight:800;padding:1px 10px;border-radius:999px}.st-new{background:#EFE8DC;color:#1B1E3C}.st-planned{background:#FFF1C9;color:#7A5A00}.st-done{background:#DDF3E6;color:#0F6B3F}.st-wontdo{background:#ECECF1;color:#4A4E66}
+input,select,textarea{font:inherit;width:100%;padding:9px 12px;border:1.5px solid #3A4590;border-radius:10px;background:#0E1130;color:var(--ink);min-height:44px}input::placeholder,textarea::placeholder{color:#8C92C4}textarea{resize:vertical}
+label.check{display:flex;gap:10px;align-items:flex-start;font-weight:700;margin:16px 0 0;font-size:16px}
+.btn1{background:var(--pri);color:#fff;border:2px solid var(--pri)}.btn1:hover{background:#1F4FCC;border-color:#1F4FCC}.btn1:disabled{opacity:.5}.row{display:flex;gap:8px;align-items:center;margin-top:12px}
+.good{color:#7EE2A8}.rq{border-top:1px solid var(--line);padding:12px 0}.rq:first-child{border-top:0;padding-top:0}.rq .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:15px;color:var(--muted)}
+.clr{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}.clr summary{cursor:pointer;font-weight:800;color:var(--muted);min-height:44px;display:flex;align-items:center}.clr .rq{opacity:.8}
+.rq .txt{margin:4px 0 0;white-space:pre-wrap}.rq .reply{margin:8px 0 0;padding:8px 12px;background:var(--card2);border-left:3px solid var(--pri);border-radius:10px;font-size:15px}
+.st{display:inline-block;font-size:13px;font-weight:800;padding:1px 10px;border-radius:999px}.st-new{background:#ECEEFF;color:#1B1E3C}.st-planned{background:#FFC83D;color:#1B1E3C}.st-done{background:#7EE2A8;color:#0B3B22}.st-wontdo{background:#5A5F86;color:#fff}
 
 @media (max-width:600px){header{padding:8px 16px}main{padding:16px 12px 48px}.card{padding:16px}}
 </style></head>
@@ -46,13 +57,27 @@ input,select,textarea{font:inherit;width:100%;padding:9px 12px;border:1.5px soli
     <section class="heads" role="note">
       <h2>Heads up: changes here affect everyone</h2>
       <p>Every student in your course sees these settings, including students of your co-teachers. Please check with your team before you change anything.</p>
+      <p style="margin-top:8px">If you need a separate site for your sections only, use <a href="#note" id="seplink">Send Colleen a note</a>.</p>
     </section>
     <section class="card">
       <div class="who"><span>Signed in as <b id="name"></b> (<span id="email"></span>)</span><button type="button" class="btn3" id="signout">Sign out</button></div>
     </section>
-    <section class="card">
-      <h2>Your study sites <span class="pill">Coming soon</span></h2>
-      <p>Soon you’ll be able to choose which units and activities your students see on each study site, and when new ones open.</p>
+    <section class="card" id="sites">
+      <h2>Your study sites</h2>
+      <p>Choose what students see on each site, and when new parts open.</p>
+      <div id="sitelist"><p class="hint">Loading…</p></div>
+    </section>
+    <section class="card" id="siteed" hidden>
+      <div class="row" style="margin-top:0;flex-wrap:wrap"><button type="button" class="btn3" id="sback" style="padding-left:0">← All sites</button></div>
+      <h2 id="sname"></h2>
+      <div class="row" style="flex-wrap:wrap;margin-top:4px"><a class="btn2" id="sopen" target="_blank" rel="noopener">Open the site ↗</a><a class="btn2" id="sstudent" target="_blank" rel="noopener">See it as a student ↗</a></div>
+      <p class="hint" style="margin-top:12px">Changes save right away and students see them the next time they open or reload the site. You can undo any change below.</p>
+      <label class="check"><input type="checkbox" id="sauto"> Show new things automatically <span class="opt">(otherwise new parts Colleen adds wait for you or a co-teacher to turn them on)</span></label>
+      <div id="sgroups"></div>
+      <h3 style="margin:24px 0 8px">History</h3>
+      <div id="shist"></div>
+      <div class="row" style="margin-top:16px"><button type="button" class="btn3 danger" id="sreset" style="padding-left:0">Put everything back to how Colleen set it</button></div>
+      <p class="msg" id="smsg" aria-live="polite"></p>
     </section>
     <section class="card" id="note">
       <h2>Send Colleen a note</h2>
@@ -69,7 +94,9 @@ input,select,textarea{font:inherit;width:100%;padding:9px 12px;border:1.5px soli
     </section>
     <section class="card">
       <h2>My requests</h2>
+      <p class="hint" style="margin-top:0">Clear a note once you’ve seen it, or leave it here. If Colleen updates a cleared note, it comes back.</p>
       <div id="mine"><p class="hint">Loading…</p></div>
+      <div id="cleared"></div>
     </section>
   </div>
 </main>
@@ -79,7 +106,7 @@ input,select,textarea{font:inherit;width:100%;padding:9px 12px;border:1.5px soli
   const $ = s => document.querySelector(s);
   function show(t) {
     $('#loading').hidden = true; $('#out').hidden = !!t; $('#in').hidden = !t;
-    if (t) { $('#name').textContent = t.name; $('#email').textContent = t.email; fillForm(); loadMine(); } else drawButton();
+    if (t) { $('#name').textContent = t.name; $('#email').textContent = t.email; fillForm(); loadMine(); loadSites(); fromHash(); } else drawButton();
   }
   async function signedIn(resp) {
     $('#m').textContent = 'Signing you in…';
@@ -113,10 +140,20 @@ input,select,textarea{font:inherit;width:100%;padding:9px 12px;border:1.5px soli
   async function loadMine() {
     let list = []; try { list = (await (await fetch('/teach/api/requests', { cache: 'no-store' })).json()).requests || []; } catch (e) { $('#mine').innerHTML = '<p class="hint">Couldn’t load your notes. Reload the page to try again.</p>'; return; }
     pending = pending.filter(p => !list.some(r => r.id === p.id)); list = pending.concat(list);
-    $('#mine').innerHTML = list.length ? list.map(r => `<div class="rq"><div class="top"><span class="st st-${esc(r.status)}">${esc(STATUS[r.status] || r.status)}</span><span>${esc(lab(OPTS.types, r.type))}</span>·<span>${esc(lab(OPTS.sites, r.site).replace(/ \(.*\)$/, ''))}</span>·<span>${new Date(r.t).toLocaleDateString([], { month: 'short', day: 'numeric' })}</span></div>
-      ${r.where ? `<p class="hint" style="margin:4px 0 0">Where: ${esc(r.where)}</p>` : ''}<p class="txt">${esc(r.text)}</p>${r.reply ? `<p class="reply"><b>Colleen:</b> ${esc(r.reply)}</p>` : ''}</div>`).join('')
-      : '<p class="hint">Nothing yet. Notes you send show up here with what’s happening with them.</p>';
+    const shown = list.filter(r => !r.hid), gone = list.filter(r => r.hid);
+    const card = (r, back) => `<div class="rq"><div class="top"><span class="st st-${esc(r.status)}">${esc(STATUS[r.status] || r.status)}</span><span>${esc(lab(OPTS.types, r.type))}</span>·<span>${esc(lab(OPTS.sites, r.site).replace(/ \(.*\)$/, ''))}</span>·<span>${new Date(r.t).toLocaleDateString([], { month: 'short', day: 'numeric' })}</span></div>
+      ${r.where ? `<p class="hint" style="margin:4px 0 0">Where: ${esc(r.where)}</p>` : ''}<p class="txt">${esc(r.text)}</p>${r.reply ? `<p class="reply"><b>Colleen:</b> ${esc(r.reply)}</p>` : ''}${r.t && !r.local ? `<button type="button" class="btn3" style="padding-left:0" data-clr="${esc(r.id)}" data-hide="${back ? '' : '1'}" aria-label="${back ? 'Put back' : 'Clear'} this note">${back ? 'Put back' : 'Clear'}</button>` : ''}</div>`;
+    $('#mine').innerHTML = shown.length ? shown.map(r => card(r)).join('')
+      : `<p class="hint">${gone.length ? 'All clear!' : 'Nothing yet.'} Notes you send show up here with what’s happening with them.</p>`;
+    $('#cleared').innerHTML = gone.length ? `<details class="clr"><summary>Cleared notes (${gone.length})</summary>${gone.map(r => card(r, 1)).join('')}</details>` : '';
   }
+  async function clearNote(e) {
+    const b = e.target.closest('[data-clr]'); if (!b) return; b.disabled = true;
+    try { const r = await fetch('/teach/api/requests', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: b.dataset.clr, hide: !!b.dataset.hide }) });
+      if (r.status === 401) { show(null); return; } if (!r.ok) throw 0; loadMine(); } catch (x) { b.disabled = false; b.textContent = 'Didn’t work. Try again'; }
+  }
+  $('#mine').addEventListener('click', clearNote); $('#cleared').addEventListener('click', clearNote);
+  $('#seplink').onclick = () => { $('#ntype').value = 'separate'; setTimeout(() => $('#ntext').focus(), 0); };
   $('#nf').onsubmit = async e => {
     e.preventDefault(); const m = $('#nm'); m.className = 'msg'; m.textContent = 'Sending…'; $('#nsend').disabled = true;
     const body = { type: $('#ntype').value, site: $('#nsite').value, where: $('#nwhere').value, text: $('#ntext').value, page: new URLSearchParams(location.search).get('page') || '' };
@@ -129,6 +166,60 @@ input,select,textarea{font:inherit;width:100%;padding:9px 12px;border:1.5px soli
     } catch (err) { m.className = 'msg bad'; m.textContent = err.message; }
     $('#nsend').disabled = false;
   };
+
+  /* ---------- Step 4: site controls ---------- */
+  let SITE = null;
+  const niceDay = d => { const [y, m, dd] = d.split('-').map(Number); return new Date(y, m - 1, dd).toLocaleDateString([], { month: 'short', day: 'numeric' }); };
+  async function loadSites() {
+    try { const d = await (await fetch('/teach/api/site', { cache: 'no-store' })).json();
+      $('#sitelist').innerHTML = d.sites.map(x => `<button type="button" class="sitebtn" data-site="${esc(x.site)}" ${x.managed ? '' : 'disabled'}><span>${esc(x.name)}</span><small>${x.managed ? 'Choose what students see →' : 'Coming soon'}</small></button>`).join('');
+    } catch (e) { $('#sitelist').innerHTML = '<p class="hint">Couldn’t load the sites. Reload the page to try again.</p>'; }
+  }
+  $('#sitelist').addEventListener('click', e => { const b = e.target.closest('[data-site]'); if (b && !b.disabled) location.hash = 'site=' + b.dataset.site; });
+  $('#sback').onclick = () => { location.hash = ''; };
+  function fromHash() { const m = /site=([a-z]+)/.exec(location.hash); if (m && !$('#in').hidden) openSite(m[1]); else { $('#siteed').hidden = true; $('#sites').hidden = false; if (location.hash === '#note') $('#note').scrollIntoView(); } }
+  window.addEventListener('hashchange', fromHash);
+  async function siteCall(site, body) {
+    const r = await fetch('/teach/api/site?site=' + encodeURIComponent(site), body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' }), d = await r.json();
+    if (r.status === 401) { show(null); throw new Error('Please sign in again.'); } if (!r.ok) throw new Error(d.error || 'That didn’t save. Please try again.'); return d;
+  }
+  async function openSite(site) {
+    $('#sites').hidden = true; $('#siteed').hidden = false; $('#sname').textContent = 'Loading…'; $('#sgroups').innerHTML = ''; $('#shist').innerHTML = '';
+    try { SITE = await siteCall(site); drawSite(); window.scrollTo(0, 0); } catch (e) { $('#smsg').className = 'msg bad'; $('#smsg').textContent = e.message; }
+  }
+  function chip(f, e) {
+    if (e.inh) { const p = SITE.features.find(x => x.id === e.inh); return `<span class="chip c-off">Hidden (${esc(p ? p.short || p.name.split(':')[0] : 'its unit')} is off)</span>`; }
+    if (e.s === 'waiting') return '<span class="chip c-wait">New, waiting for you</span>';
+    if (e.s === 'off') return '<span class="chip c-off">Hidden from students</span>';
+    if (e.s === 'date') return e.open ? `<span class="chip c-on">Open since ${esc(niceDay(e.d))}</span>` : `<span class="chip c-date">Opens ${esc(niceDay(e.d))}</span>`;
+    return '<span class="chip c-on">Students see it</span>';
+  }
+  function frow(f) {
+    const e = SITE.eff[f.id], v = e.s === 'default' ? 'on' : e.s;
+    return `<div class="frow ${f.parent ? 'kid' : f.kind === 'unit' ? 'unit' : ''}" data-id="${esc(f.id)}"><span class="fn">${esc(f.parent ? f.short || f.name : f.name)}${chip(f, e)}</span>
+      <select data-fs aria-label="Who sees ${esc(f.name)}">${v === 'waiting' ? '<option value="waiting" selected disabled>New: choose…</option>' : ''}<option value="on" ${v === 'on' ? 'selected' : ''}>On</option><option value="off" ${v === 'off' ? 'selected' : ''}>Off</option><option value="date" ${v === 'date' ? 'selected' : ''}>On from a date…</option></select>
+      ${v === 'date' ? `<input type="date" data-fd value="${esc(e.d)}" aria-label="Date ${esc(f.name)} opens">` : ''}</div>`;
+  }
+  function drawSite() {
+    const S = SITE; $('#sname').textContent = S.name; $('#sopen').href = '/' + S.site + '/'; $('#sstudent').href = '/' + S.site + '/?student=1'; $('#sauto').checked = S.auto;
+    const units = S.features.filter(f => f.kind === 'unit'), secs = S.features.filter(f => f.kind === 'section');
+    $('#sgroups').innerHTML = (units.length ? '<div class="grp"><h3>Units</h3>' + units.map(u => frow(u) + S.features.filter(k => k.parent === u.id).map(frow).join('')).join('') + '</div>' : '')
+      + (secs.length ? '<div class="grp"><h3>Whole course</h3>' + secs.map(frow).join('') + '</div>' : '');
+    $('#shist').innerHTML = S.hist.length ? S.hist.map(h => `<div class="hrow${h.undone ? ' undone' : ''}"><span class="when">${new Date(h.t).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</span><span class="what"><b>${esc(h.n)}</b> ${esc(h.txt)}</span>${!h.undone && h.act !== 'undo' ? `<button type="button" class="btn3" data-undo="${esc(h.k)}">Undo</button>` : h.undone ? '<span class="when">(undone)</span>' : ''}</div>`).join('')
+      : '<p class="hint">No changes yet. Everything shows the way Colleen set it up.</p>';
+  }
+  async function siteSave(body, okText) {
+    const m = $('#smsg'); m.className = 'msg'; m.textContent = 'Saving…';
+    try { SITE = await siteCall(SITE.site, body); drawSite(); m.className = 'msg good'; m.textContent = okText || 'Saved.'; } catch (e) { m.className = 'msg bad'; m.textContent = e.message; drawSite(); }
+  }
+  $('#sgroups').addEventListener('change', e => { const row = e.target.closest('.frow'); if (!row) return; const id = row.dataset.id;
+    if (e.target.hasAttribute('data-fs')) { const v = e.target.value;
+      if (v === 'date') { row.querySelector('[data-fd]') || e.target.insertAdjacentHTML('afterend', '<input type="date" data-fd aria-label="Date it opens">'); const d = row.querySelector('[data-fd]'); d.focus(); if (d.showPicker) try { d.showPicker(); } catch (x) {} return; }
+      siteSave({ set: { id, s: v } }); }
+    if (e.target.hasAttribute('data-fd') && e.target.value) siteSave({ set: { id, s: 'date', d: e.target.value } }); });
+  $('#shist').addEventListener('click', e => { const b = e.target.closest('[data-undo]'); if (b) siteSave({ undo: b.dataset.undo }, 'Undone.'); });
+  $('#sauto').onchange = () => siteSave({ auto: $('#sauto').checked });
+  $('#sreset').onclick = () => { if (confirm('Put everything on ' + SITE.name + ' back to how Colleen set it? Your co-teachers’ changes are undone too. (You can undo this below.)')) siteSave({ reset: true }, 'Everything is back to how Colleen set it.'); };
   $('#signout').onclick = async () => { await fetch('/teach/api/signout', { method: 'POST' }).catch(() => {}); if (window.google && google.accounts) google.accounts.id.disableAutoSelect(); show(null); };
   fetch('/teach/api/me', { cache: 'no-store' }).then(r => r.json()).then(d => { OPTS = { types: d.types || [], sites: d.sites || [] }; show(d.teacher); }).catch(() => show(null));
   const s = document.createElement('script'); s.src = 'https:' + '//accounts.google.com/gsi/client'; s.async = true;
