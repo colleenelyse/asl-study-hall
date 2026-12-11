@@ -177,6 +177,12 @@ table.g tr:hover td,table.g tr:hover th.rowh{background:#F4F7FF}
       <h2>Requests</h2>
       <p class="lead">Notes teachers send from asl.cool/teach. Changes here save right away (no need for the Save bar). Teachers see the status and your note under My requests.</p>
       <p class="hint" id="rqmail"></p>
+      <details class="box" id="tmbox" style="margin:0 0 16px"><summary id="tmsum" style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">✉️ Emails to teachers</summary>
+        <div id="tmon" hidden><p>Connected. Tick <b>Also email them</b> on a note and its teacher gets an email from your school Gmail when you save.</p>
+          <button type="button" class="btn3 danger" id="tmoff" style="padding-left:0">Disconnect</button></div>
+        <div id="tmsetup"><p>Connect your school Google script (“ASL.cool Teacher Emails”) so teachers can get an email when you answer them. Paste its <b>Web app URL</b>:</p>
+          <div class="row"><input type="url" id="tmurl" placeholder="https://script.google.com/…/exec" style="flex:1;min-width:240px" aria-label="Web app URL"><button type="button" class="btn1" id="tmgo">Connect and email me a test</button></div></div>
+        <p class="hint" id="tmmsg" aria-live="polite"></p></details>
       <div class="tools-top" id="rqfilters" role="group" aria-label="Show"></div>
       <div class="row" style="margin:0 0 12px"><button type="button" class="btn1" id="rqcopy">Copy for Claude</button><span class="hint" id="rqcopymsg">Tick notes to copy just those; otherwise it copies every note shown.</span></div>
       <div class="list" id="rqlist"><p class="empty">Loading…</p></div>
@@ -416,6 +422,13 @@ table.g tr:hover td,table.g tr:hover th.rowh{background:#F4F7FF}
   const RSTAT = [['new', 'New'], ['planned', 'Planned'], ['done', 'Done'], ['wontdo', 'Won’t do']];
   let rq = null, rqTypes = [], rqSites = [], rqFilter = 'open'; const rqSel = new Set();
   const rlab = (list, k) => (list.find(x => x[0] === k) || [k, k])[1].replace(/ \(asl\.cool\/.*\)$/, '');      // site names drop their address; types keep their explanation
+  let rqTM = false;
+  function drawTM() { $('#tmon').hidden = !rqTM; $('#tmsetup').hidden = rqTM; $('#tmsum').textContent = '✉️ Emails to teachers: ' + (rqTM ? 'connected' : 'not set up'); }
+  $('#tmgo').onclick = async () => { const m = $('#tmmsg'); m.textContent = 'Connecting… (this takes a few seconds)'; $('#tmgo').disabled = true;
+    try { await rqCall({ action: 'mailer', url: $('#tmurl').value }); rqTM = true; drawTM(); drawRequests(); m.textContent = 'Connected! Check your school inbox for the test email.'; } catch (e) { m.textContent = e.message; }
+    $('#tmgo').disabled = false; };
+  $('#tmoff').onclick = async () => { if (!confirm('Disconnect emails to teachers? You can connect again any time.')) return;
+    try { await rqCall({ action: 'mailer', off: true }); rqTM = false; drawTM(); drawRequests(); $('#tmmsg').textContent = 'Disconnected.'; } catch (e) { $('#tmmsg').textContent = e.message; } };
   async function rqCall(body) {
     const r = await fetch('/admin/requests', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ proof: tob64(await pbkdf2(curPw, b64(state.vsalt), ITER)) }, body)) }), d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(d.error || 'That didn’t work. Try again.'); return d;
@@ -423,6 +436,7 @@ table.g tr:hover td,table.g tr:hover th.rowh{background:#F4F7FF}
   async function loadRequests() {
     $('#rqlist').innerHTML = '<p class="empty">Loading…</p>';
     try { const d = await rqCall({ action: 'list' }); rq = d.requests; rqTypes = d.types; rqSites = d.sites;
+      rqTM = !!d.teacherMail; drawTM();
       $('#rqmail').innerHTML = d.mail ? '✉️ New notes are also emailed to you.' : '✉️ <b>Email alerts are off</b> until Cloudflare email is set up. Notes are still saved here.';
       drawRequests(); } catch (e) { $('#rqlist').innerHTML = '<p class="empty bad">' + esc(e.message) + '</p>'; }
   }
@@ -439,15 +453,17 @@ table.g tr:hover td,table.g tr:hover th.rowh{background:#F4F7FF}
           <p class="txt">${esc(r.text)}</p>
           <div class="ctl"><div><label for="rs-${esc(r.id)}" style="margin-top:0">Status</label><select id="rs-${esc(r.id)}" data-rstatus>${RSTAT.map(([k, l]) => `<option value="${k}" ${r.status === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
             <div><label for="rr-${esc(r.id)}" style="margin-top:0">Your note to ${esc(String(r.name).split(' ')[0])} <span class="hint">(they see it under My requests)</span></label><textarea id="rr-${esc(r.id)}" data-rreply maxlength="1000" rows="2">${esc(r.reply || '')}</textarea></div></div>
-          <div class="row" style="margin-top:8px"><button type="button" class="btn2 sm" data-rsave>Save this note</button><span class="hint" data-rmsg></span><span style="flex:1"></span><button type="button" class="btn3 danger" data-rdel>Delete</button></div>
+          <div class="row" style="margin-top:8px">${rqTM ? `<label class="tick" style="display:inline-flex;gap:8px;align-items:center;margin:0;font-weight:700"><input type="checkbox" data-remail ${localStorage.rqEmail === '1' ? 'checked' : ''} style="width:20px;height:20px;min-height:0"> Also email ${esc(String(r.name).split(' ')[0])}</label>` : ''}<button type="button" class="btn2 sm" data-rsave>Save this note</button>${r.mailed ? `<span class="hint">Last emailed ${new Date(r.mailed).toLocaleDateString([], { month: 'short', day: 'numeric' })}</span>` : ''}<span class="hint" data-rmsg></span><span style="flex:1"></span><button type="button" class="btn3 danger" data-rdel>Delete</button></div>
         </span></div></div>`).join('') || `<p class="empty">${(rq || []).length ? 'Nothing here. Try another filter above.' : 'No notes from teachers yet.'}</p>`;
   }
   $('#rqfilters').addEventListener('click', e => { const b = e.target.closest('[data-rf]'); if (b) { rqFilter = b.dataset.rf; drawRequests(); } });
   $('#rqlist').addEventListener('change', e => { const box = e.target.closest('.rq'); if (box && e.target.hasAttribute('data-rsel')) { e.target.checked ? rqSel.add(box.dataset.id) : rqSel.delete(box.dataset.id); } });
   $('#rqlist').addEventListener('click', async e => { const box = e.target.closest('.rq'); if (!box) return; const r = rq.find(x => x.id === box.dataset.id), msg = box.querySelector('[data-rmsg]');
     if (e.target.hasAttribute('data-rsave')) { e.target.disabled = true; msg.textContent = 'Saving…';
-      try { const d = await rqCall({ action: 'update', id: r.id, status: box.querySelector('[data-rstatus]').value, reply: box.querySelector('[data-rreply]').value }); Object.assign(r, d.request); drawRequests();
-        const b2 = $(`#rqlist .rq[data-id="${r.id}"] [data-rmsg]`); if (b2) b2.textContent = 'Saved.'; else $('#rqcopymsg').textContent = 'Saved. It moved to ' + rlab(RSTAT, r.status) + '.'; }
+      const em = box.querySelector('[data-remail]'), mail = !!(em && em.checked); if (em) localStorage.rqEmail = mail ? '1' : '0';
+      try { const d = await rqCall({ action: 'update', id: r.id, status: box.querySelector('[data-rstatus]').value, reply: box.querySelector('[data-rreply]').value, email: mail }); Object.assign(r, d.request); drawRequests();
+        const said = !mail ? 'Saved.' : d.emailed === 'sent' ? 'Saved and emailed ' + String(r.name).split(' ')[0] + '.' : 'Saved, but the email didn’t send (' + String(d.emailed).replace(/^failed: /, '') + ').';
+        const b2 = $(`#rqlist .rq[data-id="${r.id}"] [data-rmsg]`); if (b2) b2.textContent = said; else $('#rqcopymsg').textContent = said + ' It moved to ' + rlab(RSTAT, r.status) + '.'; }
       catch (err) { msg.textContent = err.message; e.target.disabled = false; } }
     if (e.target.hasAttribute('data-rdel') && confirm('Delete this note from ' + r.name + '? It disappears from their My requests too, and can’t be brought back.')) {
       try { await rqCall({ action: 'delete', id: r.id }); rq = rq.filter(x => x !== r); rqSel.delete(r.id); drawRequests(); } catch (err) { msg.textContent = err.message; } } });

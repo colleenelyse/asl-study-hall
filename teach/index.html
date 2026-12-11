@@ -31,6 +31,8 @@ button{font:inherit;font-weight:800;cursor:pointer;min-height:44px;border-radius
 .hrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--line);font-size:15px}.hrow .when{color:var(--muted)}.hrow.undone .what{text-decoration:line-through;color:var(--muted)}
 label{display:block;font-weight:800;margin:16px 0 4px;font-size:15px}.opt{font-weight:600;color:var(--muted)}
 input,select,textarea{font:inherit;width:100%;padding:9px 12px;border:1.5px solid #3A4590;border-radius:10px;background:#0E1130;color:var(--ink);min-height:44px}input::placeholder,textarea::placeholder{color:#8C92C4}textarea{resize:vertical}
+#ssave{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:16px -24px 0;padding:12px 24px;background:var(--card);border-top:2px solid var(--line);box-shadow:0 -6px 16px rgba(0,0,0,.25)}
+#ssave.dirty{border-top-color:#FFC83D}#ssave.dirty #scount{color:#FFC83D;font-weight:800}#ssavebtn:disabled{opacity:.5;cursor:default}
 label.check{display:flex;gap:10px;align-items:flex-start;font-weight:700;margin:16px 0 0;font-size:16px}
 .btn1{background:var(--pri);color:#fff;border:2px solid var(--pri)}.btn1:hover{background:#1F4FCC;border-color:#1F4FCC}.btn1:disabled{opacity:.5}.row{display:flex;gap:8px;align-items:center;margin-top:12px}
 .good{color:#7EE2A8}.rq{border-top:1px solid var(--line);padding:12px 0}.rq:first-child{border-top:0;padding-top:0}.rq .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:15px;color:var(--muted)}
@@ -71,13 +73,15 @@ label.check{display:flex;gap:10px;align-items:flex-start;font-weight:700;margin:
       <div class="row" style="margin-top:0;flex-wrap:wrap"><button type="button" class="btn3" id="sback" style="padding-left:0">← All sites</button></div>
       <h2 id="sname"></h2>
       <div class="row" style="flex-wrap:wrap;margin-top:4px"><a class="btn2" id="sopen" target="_blank" rel="noopener">Open the site ↗</a><a class="btn2" id="sstudent" target="_blank" rel="noopener">See it as a student ↗</a></div>
-      <p class="hint" style="margin-top:12px">Changes save right away and students see them the next time they open or reload the site. You can undo any change below.</p>
-      <label class="check"><input type="checkbox" id="sauto"> Show new things automatically <span class="opt">(otherwise new parts Colleen adds wait for you or a co-teacher to turn them on)</span></label>
+      <p class="hint" style="margin-top:12px">Make your changes, then press <b>Save changes</b> at the bottom. Students see them the next time they open or reload the site. You can undo any saved change under History.</p>
+      <label class="check"><input type="checkbox" id="sauto"><span>Show new things automatically <span class="opt">(otherwise new parts Colleen adds wait for you or a co-teacher to turn them on)</span></span></label>
       <div id="sgroups"></div>
+      <div class="savebar" id="ssave"><span id="scount">No changes yet</span><span style="flex:1"></span><button type="button" class="btn3" id="sdiscard" hidden>Discard</button><button type="button" class="btn1" id="ssavebtn" disabled>Save changes</button></div>
       <h3 style="margin:24px 0 8px">History</h3>
       <div id="shist"></div>
       <div class="row" style="margin-top:16px"><button type="button" class="btn3 danger" id="sreset" style="padding-left:0">Put everything back to how Colleen set it</button></div>
       <p class="msg" id="smsg" aria-live="polite"></p>
+      <div class="row" style="margin-top:8px"><button type="button" class="btn2" id="sback2">← Back to all sites</button></div>
     </section>
     <section class="card" id="note">
       <h2>Send Colleen a note</h2>
@@ -176,7 +180,8 @@ label.check{display:flex;gap:10px;align-items:flex-start;font-weight:700;margin:
     } catch (e) { $('#sitelist').innerHTML = '<p class="hint">Couldn’t load the sites. Reload the page to try again.</p>'; }
   }
   $('#sitelist').addEventListener('click', e => { const b = e.target.closest('[data-site]'); if (b && !b.disabled) location.hash = 'site=' + b.dataset.site; });
-  $('#sback').onclick = () => { location.hash = ''; };
+  $('#sback2').onclick = () => $('#sback').click();
+  $('#sback').onclick = () => { if (dirtyN() && !confirm('You have changes that aren’t saved. Leave without saving them?')) return; DRAFT = {}; DAUTO = null; location.hash = ''; };
   function fromHash() { const m = /site=([a-z]+)/.exec(location.hash); if (m && !$('#in').hidden) openSite(m[1]); else { $('#siteed').hidden = true; $('#sites').hidden = false; if (location.hash === '#note') $('#note').scrollIntoView(); } }
   window.addEventListener('hashchange', fromHash);
   async function siteCall(site, body) {
@@ -184,6 +189,7 @@ label.check{display:flex;gap:10px;align-items:flex-start;font-weight:700;margin:
     if (r.status === 401) { show(null); throw new Error('Please sign in again.'); } if (!r.ok) throw new Error(d.error || 'That didn’t save. Please try again.'); return d;
   }
   async function openSite(site) {
+    DRAFT = {}; DAUTO = null; $('#smsg').textContent = '';
     $('#sites').hidden = true; $('#siteed').hidden = false; $('#sname').textContent = 'Loading…'; $('#sgroups').innerHTML = ''; $('#shist').innerHTML = '';
     try { SITE = await siteCall(site); drawSite(); window.scrollTo(0, 0); } catch (e) { $('#smsg').className = 'msg bad'; $('#smsg').textContent = e.message; }
   }
@@ -194,14 +200,18 @@ label.check{display:flex;gap:10px;align-items:flex-start;font-weight:700;margin:
     if (e.s === 'date') return e.open ? `<span class="chip c-on">Open since ${esc(niceDay(e.d))}</span>` : `<span class="chip c-date">Opens ${esc(niceDay(e.d))}</span>`;
     return '<span class="chip c-on">Students see it</span>';
   }
+  let DRAFT = {}, DAUTO = null;
+  const dirtyN = () => Object.keys(DRAFT).length + (DAUTO === null ? 0 : 1);
+  function showDirty() { const n = dirtyN(); $('#ssave').classList.toggle('dirty', n > 0); $('#scount').textContent = n ? n + (n === 1 ? ' change' : ' changes') + ' not saved yet' : 'No changes yet';
+    $('#ssavebtn').disabled = !n; $('#sdiscard').hidden = !n; }
   function frow(f) {
-    const e = SITE.eff[f.id], v = e.s === 'default' ? 'on' : e.s;
-    return `<div class="frow ${f.parent ? 'kid' : f.kind === 'unit' ? 'unit' : ''}" data-id="${esc(f.id)}"><span class="fn">${esc(f.parent ? f.short || f.name : f.name)}${chip(f, e)}</span>
+    const e0 = SITE.eff[f.id], dr = DRAFT[f.id], e = dr ? Object.assign({}, e0, { s: dr.s, d: dr.d || '' }) : e0, v = e.s === 'default' ? 'on' : e.s;
+    return `<div class="frow ${f.parent ? 'kid' : f.kind === 'unit' ? 'unit' : ''}" data-id="${esc(f.id)}"><span class="fn">${esc(f.parent ? f.short || f.name : f.name)}${dr ? '<span class="chip c-wait">Not saved yet</span>' : chip(f, e)}</span>
       <select data-fs aria-label="Who sees ${esc(f.name)}">${v === 'waiting' ? '<option value="waiting" selected disabled>New: choose…</option>' : ''}<option value="on" ${v === 'on' ? 'selected' : ''}>On</option><option value="off" ${v === 'off' ? 'selected' : ''}>Off</option><option value="date" ${v === 'date' ? 'selected' : ''}>On from a date…</option></select>
       ${v === 'date' ? `<input type="date" data-fd value="${esc(e.d)}" aria-label="Date ${esc(f.name)} opens">` : ''}</div>`;
   }
   function drawSite() {
-    const S = SITE; $('#sname').textContent = S.name; $('#sopen').href = '/' + S.site + '/'; $('#sstudent').href = '/' + S.site + '/?student=1'; $('#sauto').checked = S.auto;
+    const S = SITE; $('#sname').textContent = S.name; $('#sopen').href = '/' + S.site + '/'; $('#sstudent').href = '/' + S.site + '/?student=1'; $('#sauto').checked = DAUTO === null ? S.auto : DAUTO; showDirty();
     const units = S.features.filter(f => f.kind === 'unit'), secs = S.features.filter(f => f.kind === 'section');
     $('#sgroups').innerHTML = (units.length ? '<div class="grp"><h3>Units</h3>' + units.map(u => frow(u) + S.features.filter(k => k.parent === u.id).map(frow).join('')).join('') + '</div>' : '')
       + (secs.length ? '<div class="grp"><h3>Whole course</h3>' + secs.map(frow).join('') + '</div>' : '');
@@ -210,16 +220,26 @@ label.check{display:flex;gap:10px;align-items:flex-start;font-weight:700;margin:
   }
   async function siteSave(body, okText) {
     const m = $('#smsg'); m.className = 'msg'; m.textContent = 'Saving…';
-    try { SITE = await siteCall(SITE.site, body); drawSite(); m.className = 'msg good'; m.textContent = okText || 'Saved.'; } catch (e) { m.className = 'msg bad'; m.textContent = e.message; drawSite(); }
+    try { SITE = await siteCall(SITE.site, body); drawSite(); m.className = 'msg good'; m.textContent = okText || 'Saved.'; return true; } catch (e) { m.className = 'msg bad'; m.textContent = e.message; drawSite(); return false; }
+  }
+  function draft(id, s, d) {      // remember the choice; Save sends them all together
+    const o = SITE.o[id] || null, same = o ? (o.s === s && (s !== 'date' || o.d === d)) : s === 'on' && SITE.eff[id].s === 'default';
+    if (same) delete DRAFT[id]; else DRAFT[id] = { id, s, d };
+    drawSite();
   }
   $('#sgroups').addEventListener('change', e => { const row = e.target.closest('.frow'); if (!row) return; const id = row.dataset.id;
     if (e.target.hasAttribute('data-fs')) { const v = e.target.value;
       if (v === 'date') { row.querySelector('[data-fd]') || e.target.insertAdjacentHTML('afterend', '<input type="date" data-fd aria-label="Date it opens">'); const d = row.querySelector('[data-fd]'); d.focus(); if (d.showPicker) try { d.showPicker(); } catch (x) {} return; }
-      siteSave({ set: { id, s: v } }); }
-    if (e.target.hasAttribute('data-fd') && e.target.value) siteSave({ set: { id, s: 'date', d: e.target.value } }); });
-  $('#shist').addEventListener('click', e => { const b = e.target.closest('[data-undo]'); if (b) siteSave({ undo: b.dataset.undo }, 'Undone.'); });
-  $('#sauto').onchange = () => siteSave({ auto: $('#sauto').checked });
-  $('#sreset').onclick = () => { if (confirm('Put everything on ' + SITE.name + ' back to how Colleen set it? Your co-teachers’ changes are undone too. (You can undo this below.)')) siteSave({ reset: true }, 'Everything is back to how Colleen set it.'); };
+      draft(id, v); }
+    if (e.target.hasAttribute('data-fd') && e.target.value) draft(id, 'date', e.target.value); });
+  $('#ssavebtn').onclick = async () => { const body = { sets: Object.values(DRAFT) }; if (DAUTO !== null) body.auto = DAUTO;
+    if (!body.sets.length) { delete body.sets; body.auto = DAUTO; }
+    const d0 = DRAFT, a0 = DAUTO; DRAFT = {}; DAUTO = null; const ok = await siteSave(body, 'Saved. Students see it the next time they open or reload the site.'); if (!ok) { DRAFT = d0; DAUTO = a0; drawSite(); } };
+  $('#sdiscard').onclick = () => { DRAFT = {}; DAUTO = null; drawSite(); $('#smsg').textContent = 'Changes discarded.'; };
+  window.addEventListener('beforeunload', e => { if (dirtyN()) { e.preventDefault(); e.returnValue = ''; } });
+  $('#shist').addEventListener('click', e => { const b = e.target.closest('[data-undo]'); if (b && dirtyN()) { $('#smsg').className = 'msg bad'; $('#smsg').textContent = 'Save or discard your changes first.'; return; } if (b) siteSave({ undo: b.dataset.undo }, 'Undone.'); });
+  $('#sauto').onchange = () => { const v = $('#sauto').checked; DAUTO = v === SITE.auto ? null : v; showDirty(); };
+  $('#sreset').onclick = () => { if (dirtyN()) { $('#smsg').className = 'msg bad'; $('#smsg').textContent = 'Save or discard your changes first.'; return; } if (confirm('Put everything on ' + SITE.name + ' back to how Colleen set it? Your co-teachers’ changes are undone too. (You can undo this below.)')) siteSave({ reset: true }, 'Everything is back to how Colleen set it.'); };
   $('#signout').onclick = async () => { await fetch('/teach/api/signout', { method: 'POST' }).catch(() => {}); if (window.google && google.accounts) google.accounts.id.disableAutoSelect(); show(null); };
   fetch('/teach/api/me', { cache: 'no-store' }).then(r => r.json()).then(d => { OPTS = { types: d.types || [], sites: d.sites || [] }; show(d.teacher); }).catch(() => show(null));
   const s = document.createElement('script'); s.src = 'https:' + '//accounts.google.com/gsi/client'; s.async = true;
