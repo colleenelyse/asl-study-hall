@@ -170,6 +170,12 @@
       way('#/cards', 'cards', 'Flashcards', 'Vocabulary, theorems, and postulates') +
       way('#/vocab', 'book', 'Vocabulary and Theorems', 'Look up any word or theorem') +
       (Object.keys(GEO.labs || {}).length ? way('#/labs', 'lab', 'Hands-on Labs', 'Drag, slide, and explore the geometry') : '') + '</div>';
+    /* 2026-12-11 Colleen: a note for teachers pointing to the Figure Maker (teacher tool for test and worksheet figures) */
+    h += '<section class="card tnote" aria-label="For teachers"><div class="tn-ic" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M6 40L20 10l22 30z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M14 40a8 8 0 0 0-3-6" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="20" cy="10" r="3.5" fill="currentColor"/><circle cx="6" cy="40" r="3.5" fill="currentColor"/><circle cx="42" cy="40" r="3.5" fill="currentColor"/></svg></div>' +
+      '<div class="ntxt"><div class="label">For teachers</div><b class="tn-h">Make your own test and worksheet figures</b>' +
+      '<p>The <b>Geometry Figure Maker</b> draws clean figures for quizzes, tests, worksheets, and slides: triangles with tick marks, parallel lines and transversals, angles, circles, coordinate planes, 3D solids, and more. Pick your unit and it shows only the tools that unit needs, or start from a ready-made figure.</p>' +
+      '<p class="tn-how">Click <b>Copy picture</b> and paste it straight into Google Docs, Canvas, or Word, or download a see-through PNG. Free, no sign-in, and your figures stay in your browser.</p></div>' +
+      '<a class="k-btn k-primary" href="/geometry/maker" target="_blank" rel="noopener">Try the Figure Maker</a></section>';
     h += '<p class="foot">Your progress is saved in this browser only. No sign-in, and nothing is sent anywhere.</p>';
     page(h);
   }
@@ -223,6 +229,13 @@
       return '<li>' + b + '</li>';
     }).join('') + '</ul></div>';
     if (L.tips && L.tips.length) h += L.tips.map(function (t) { return '<div class="tip"><b>Tip:</b> ' + t + '</div>'; }).join('');
+    /* 2026-12-11 real-world photos (photos.js) */
+    ((GEO.photos || {})[id] || []).forEach(function (ph) {
+      h += '<figure class="card real"><img src="img/real/' + ph.src + '.jpg" alt="' + esc(ph.alt) + '" loading="lazy" width="1000" height="667">' +
+        '<figcaption><div class="label">' + I('lab') + ' See it in real life</div><p>' + ph.cap + '</p>' +
+        '<div class="rq"><b>Think about it:</b> ' + ph.q + '</div>' +
+        '<button class="k-btn k-secondary" type="button" data-rshow>Show the answer</button><div class="ra" hidden><b>Answer:</b> ' + ph.a + '</div></figcaption></figure>';
+    });
     h += '<h3 class="sec">' + I('example') + ' Worked Example' + (L.ex.length > 1 ? 's' : '') + '</h3><p class="mute" style="margin-top:-4px">Try it yourself first, then show one step at a time.</p>';
     L.ex.forEach(function (e, j) {
       h += '<div class="ex" data-ex="' + j + '"><div class="label">Example ' + (j + 1) + ' of ' + L.ex.length + '</div><div class="row" style="align-items:flex-start;gap:16px">' +
@@ -236,6 +249,7 @@
       '<a class="k-btn k-tertiary" href="#/u/' + n + '" data-read>Return to Unit</a></div></div></article>';
     page(h, 'Lesson ' + id);
     app.querySelectorAll('[data-read]').forEach(function (a) { a.addEventListener('click', function () { store.read[id] = 1; save(); }); });
+    app.querySelectorAll('[data-rshow]').forEach(function (b) { b.addEventListener('click', function () { var a = b.nextElementSibling; a.hidden = !a.hidden; b.textContent = a.hidden ? 'Show the answer' : 'Hide the answer'; }); });
     app.querySelectorAll('.ex').forEach(function (ex) {
       var steps = ex.querySelectorAll('.steps li'), ans = ex.querySelector('.answer'), b1 = ex.querySelector('[data-step]'), b2 = ex.querySelector('[data-all]'), k = 0;
       function upd() { if (k >= steps.length) { ans.hidden = false; b1.hidden = true; b2.hidden = true; } else b1.textContent = 'Show Step ' + (k + 1) + ' of ' + steps.length; }

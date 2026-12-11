@@ -26,6 +26,22 @@ header{background:#0c0d1f;border-bottom:4px solid;border-image:linear-gradient(9
 .hbtn:hover{border-color:var(--k-accent);background:var(--k-accent-soft)}
 @media (max-width:600px){.home img{width:38px;height:38px}.home h1{font-size:19px}.home .sub{font-size:12px}.hbtn span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
 main{max-width:1100px;margin:0 auto;padding:16px}
+.real{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start;padding:14px;margin:16px 0}
+.real img{width:100%;height:auto;border-radius:10px;display:block}
+.real figcaption p{margin:6px 0 10px;line-height:1.55}
+.real .label{display:flex;align-items:center;gap:6px}.real .label svg{width:18px;height:18px}
+.real .rq{border-left:4px solid var(--uc,var(--k-accent));padding:4px 12px;margin:0 0 10px;line-height:1.5}
+.real .ra{margin-top:10px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--k-ok,#3ecf8e) 14%,transparent);line-height:1.5}
+@media (max-width:760px){.real{grid-template-columns:1fr}}
+.card.tnote{margin-top:28px}
+.tnote{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:24px;border:2px dashed color-mix(in srgb,var(--k-accent) 55%,transparent);background:color-mix(in srgb,var(--k-accent) 7%,var(--k-surface))}
+.tnote .tn-ic{width:64px;height:64px;border-radius:14px;display:grid;place-items:center;color:var(--k-accent);background:color-mix(in srgb,var(--k-accent) 18%,transparent);flex:none}
+.tnote .tn-ic svg{width:42px;height:42px}
+.tnote .ntxt{flex:1 1 320px}
+.tnote .tn-h{font-size:19px;display:block}
+.tnote p{margin:6px 0 0;line-height:1.5}
+.tnote .tn-how{color:var(--k-mute);font-size:15px}
+.tnote .k-btn{flex:none}
 .card{background:var(--k-surface);border:1px solid var(--k-line);border-radius:var(--k-radius);padding:16px;margin:0 0 16px}
 h2{font-size:var(--k-t-title);margin:0 0 8px;line-height:1.2}
 h3{font-size:var(--k-t-head);margin:0 0 8px;line-height:1.25}
@@ -205,6 +221,7 @@ table.dt th{background:var(--k-surface2)}
 <script src="sims-b.js?v=1"></script>
 <script src="sims-c.js?v=1"></script>
 <script src="proof.js?v=1"></script>
-<script src="app.js?v=3"></script>
+<script src="photos.js?v=1"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

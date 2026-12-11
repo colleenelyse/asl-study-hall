@@ -1,0 +1,38 @@
+/* asl.cool/geometry: real-world photos (Colleen's batch 1, 2026-12-11).
+   Each lesson id gets a "See it in real life" box: photo, what to notice, and a Think About It question with a hidden answer. */
+window.GEO = window.GEO || {};
+GEO.photos = {
+  '1.1': [{ src: 'cardboard-box', alt: 'A closed cardboard box on a gray floor.',
+    cap: 'A box is full of the three building blocks of geometry. Each <b>corner</b> is a point, each <b>edge</b> is part of a line, and each flat <b>face</b> is part of a plane.',
+    q: 'How many faces does the box have? How many corners?', a: '6 faces (6 planes) and 8 corners (8 points). It also has 12 edges.' }],
+  '1.4': [{ src: 'rectangular-garden', alt: 'A rectangular vegetable garden with a wooden fence around it.',
+    cap: 'The <b>fence</b> goes around the outside, so its length is the <b>perimeter</b>. The <b>soil</b> inside is the <b>area</b>.',
+    q: 'The garden is 12 feet long and 8 feet wide. How much fence goes around it? How much ground is there to plant?', a: 'Fence (perimeter): 12 + 8 + 12 + 8 = 40 feet. Ground (area): 12 × 8 = 96 square feet.' }],
+  '1.5': [{ src: 'pizza-slice', alt: 'A pizza cut into 8 equal slices with one slice pulled out.',
+    cap: 'All the slices meet at the center, so together they make a full turn: <b>360°</b>. Each slice has an angle at its tip.',
+    q: 'The pizza is cut into 8 equal slices. What is the angle at the tip of one slice? Is it acute, right, or obtuse?', a: '360° ÷ 8 = 45°. That is an acute angle (less than 90°).' }],
+  '1.6': [{ src: 'street-intersection', alt: 'Two streets crossing, seen from straight above.',
+    cap: 'Two straight streets cross like two lines. The angles straight across from each other are <b>vertical angles</b>, and angles side by side along one street are a <b>linear pair</b>.',
+    q: 'Suppose one corner of the crossing measures 90°. What do the other three corners measure?', a: 'All 90°. The vertical angle across from it is 90°, and each angle next to it makes a linear pair: 180° − 90° = 90°. The streets are perpendicular.' }],
+  '2.3': [{ src: 'trapezoid-table', alt: 'A wooden table photographed from the front at an angle, so the far edge looks shorter.',
+    cap: 'In this photo the tabletop <b>looks</b> like a trapezoid: the back edge looks shorter than the front. The real tabletop is a <b>rectangle</b>. The back edge only looks short because it is farther away.',
+    q: 'Can you say the back edge is shorter just because it looks shorter in the picture?', a: 'No. Just like a diagram, a photo can fool you. You can only use what is marked or given (equal marks, right-angle boxes, or stated lengths), not how it looks.' }],
+  '3.1': [{ src: 'cardboard-box', alt: 'A closed cardboard box on a gray floor.',
+    cap: 'Look at the edges of the box. Some edges are <b>parallel</b> (same direction, never meet), some are <b>perpendicular</b> (meet at a right angle), and some are <b>skew</b>: they do not meet, but they are not parallel either, because they are not in the same plane.',
+    q: 'Pick the top front edge. Name an edge that is skew to it.', a: 'Any edge that does not touch it and goes a different direction, like a bottom edge on the left or right side (running front to back). The top and bottom faces are also parallel planes.' }],
+  '3.2': [{ src: 'railroad-tracks', alt: 'Railroad tracks running straight into the distance with wooden ties across them.',
+    cap: 'The two rails are <b>parallel lines</b>, and each wooden tie crossing them is a <b>transversal</b>. The rails seem to meet far away, but that is only perspective. They stay the same distance apart the whole way.',
+    q: 'A tie crosses the rails at a right angle. What are the other seven angles at the two crossings?', a: 'All 90°. When a transversal is perpendicular to one of two parallel lines, it is perpendicular to the other too, so every angle is a right angle.' }],
+  '3.5': [{ src: 'wheelchair-ramp', alt: 'A concrete wheelchair ramp with metal handrails leading up to a building door.',
+    cap: 'The <b>slope</b> of a ramp is rise over run. Ramps that people use with wheelchairs are built to be gentle: the usual rule is no steeper than <b>1 inch up for every 12 inches across</b>.',
+    q: 'A ramp rises 2 feet over a run of 24 feet. What is its slope? Does it meet the 1-to-12 rule?', a: 'Slope = rise ÷ run = 2 ÷ 24 = 1/12. Yes, it meets the rule exactly.' }],
+  '4.6': [{ src: 'flagpole-person-shadow', alt: 'A person standing in a field near a flagpole. Both cast shadows on the grass.',
+    cap: 'At the same moment, the sun hits the person and the flagpole at the same angle. Each makes a right triangle with its shadow, and the two triangles are <b>similar</b>, so their sides are proportional.',
+    q: 'The person is 6 feet tall with a 4-foot shadow. The flagpole’s shadow is 20 feet. How tall is the flagpole?', a: '6/4 = h/20, so h = 30. The flagpole is 30 feet tall.' }],
+  '5.1': [{ src: 'ladder-wall', alt: 'A ladder leaning against the side of a house on a lawn.',
+    cap: 'The wall, the ground, and the ladder make a <b>right triangle</b>. The wall meets the ground at 90°, so the other two angles must add up to 90°.',
+    q: 'The ladder makes a 75° angle with the ground. What angle does it make with the wall?', a: '180° − 90° − 75° = 15°.' }],
+  '6.1': [{ src: 'diamond-kite', alt: 'A red and blue diamond kite held up in a park, with two crossed sticks.',
+    cap: 'A kite has two crossed sticks. The long stick crosses the short stick at a right angle and cuts it exactly in half, so the long stick is the <b>perpendicular bisector</b> of the short stick.',
+    q: 'Every point on a perpendicular bisector is the same distance from both ends of the segment. What does that tell you about the kite’s sides?', a: 'The top point is the same distance from both ends of the short stick, so the two top sides are equal. The same is true for the two bottom sides.' }]
+};

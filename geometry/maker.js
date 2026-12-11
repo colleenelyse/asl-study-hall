@@ -264,6 +264,18 @@ function labelPos(it, adj) {
   var nb = adj[it.id] || [], s = { x: 0, y: 0 }, first = null;
   nb.forEach(function (q) { if (P[q]) { var u = unit(sub(P[q], p)); if (!first) first = u; s = add2(s, u); } });
   if (it.on && BY[it.on] && P[BY[it.on].c]) { var uc = unit(sub(P[BY[it.on].c], p)); s = add2(s, mul(uc, 1.5)); if (!first) first = uc; }
+  /* a point where lines cross: put the letter in the widest open gap between them */
+  if (it.dep && it.dep.t === 'int') {
+    var an = [];
+    ['a', 'b', 'c', 'd'].forEach(function (k) { var q = P[it.dep[k]]; if (q && dist(q, p) > 1) { an.push(Math.atan2(q.y - p.y, q.x - p.x)); an.push(Math.atan2(p.y - q.y, p.x - q.x)); } });
+    nb.forEach(function (q) { if (P[q]) an.push(Math.atan2(P[q].y - p.y, P[q].x - p.x)); });
+    if (an.length) {
+      an.sort(function (x, y) { return x - y; });
+      var best = -1, mid = 0;
+      for (var i = 0; i < an.length; i++) { var a0 = an[i], a1 = i + 1 < an.length ? an[i + 1] : an[0] + 2 * Math.PI; if (a1 - a0 > best) { best = a1 - a0; mid = (a0 + a1) / 2; } }
+      return { x: p.x + Math.cos(mid) * off * 1.15, y: p.y + Math.sin(mid) * off * 1.15 };
+    }
+  }
   var d, tip = null;
   /* the far end of a ray or line has an arrowhead past it: put the letter beside the point, not on the arrow */
   fig.items.forEach(function (o) { if (!tip && o.t === 'seg' && (o.kind === 'ray' || o.kind === 'line') && (o.b === it.id || (o.kind === 'line' && o.a === it.id)) && P[o.a] && P[o.b]) tip = o; });
@@ -1215,6 +1227,9 @@ function build(kind) {
       q1 = mkPt(0, 0, { dep: { t: 'off', base: base, a: ln[0], b: ln[1], rot: -90, len: 1.5 }, hidden: true, label: '' });
       out = [addItem('seg', { a: f, b: q1, kind: 'line' }), addItem('ang', { a: ln[1], v: f, b: base, mark: 'box' }), f];
     }
+  } else if (kind === 'int') {
+    var pr = crossPair(); if (!pr) return toast(selOf('seg').length >= 2 ? 'Those two are parallel, so they never cross.' : 'Select two lines or segments first (click one, then Shift-click the other).');
+    snap(); m = mkPt(0, 0, { dep: { t: 'int', a: pr[0].a, b: pr[0].b, c: pr[1].a, d: pr[1].b }, label: nextLabel() }); out = [m];
   } else if (kind === 'tangent') {
     var cs = selOf('circ'), p0 = selOf('pt');
     if (!cs.length || !p0.length) return toast('Select a circle and a point (on the circle, or outside it).');
@@ -1241,12 +1256,12 @@ var UNIT_OPTS = [
   ['rt', 'Right triangles'], ['circ', 'Circles'], ['vol', 'Area and volume (3D)']
 ];
 var UNIT_ITEMS = {
-  '1': ['ray', 'line', 'ang', 'mid', 'comp', 'circ', 'perpbis', 'anglebis', 'plane', 'nline', 'poly', 'tri', 'quad'],
-  '2': ['ray', 'line', 'ang', 'mid', 'anglebis', 'perp', 'par', 'tri', 'nline'],
-  '3': ['ray', 'line', 'ang', 'par', 'perp', 'plane', 'comp'],
+  '1': ['ray', 'line', 'ang', 'int', 'mid', 'comp', 'circ', 'perpbis', 'anglebis', 'plane', 'nline', 'poly', 'tri', 'quad'],
+  '2': ['ray', 'line', 'ang', 'int', 'mid', 'anglebis', 'perp', 'par', 'tri', 'nline'],
+  '3': ['ray', 'line', 'ang', 'int', 'par', 'perp', 'plane', 'comp'],
   '4': ['plane', 'tri', 'quad', 'poly', 'rpoly', 'line', 'vec', 'ang'],
   '5': ['tri', 'quad', 'poly', 'ang', 'mid', 'anglebis', 'alt', 'plane'],
-  '6': ['tri', 'ang', 'perpbis', 'anglebis', 'median', 'alt', 'mid', 'circ', 'comp', 'plane'],
+  '6': ['tri', 'ang', 'int', 'perpbis', 'anglebis', 'median', 'alt', 'mid', 'circ', 'comp', 'plane'],
   'rt': ['tri', 'ang', 'poly', 'alt', 'plane'],
   'circ': ['circ', 'chord', 'secant', 'arc', 'sector', 'tangent', 'ang', 'tri', 'poly', 'rpoly'],
   'vol': ['solid', 'net', 'poly', 'rpoly', 'quad', 'tri', 'circ', 'sector']
@@ -1267,17 +1282,26 @@ var BUILDS = {
   mid: ['Midpoint', 'a segment, or two points'], perpbis: ['Perpendicular bisector', 'a segment, or two points'],
   anglebis: ['Angle bisector', 'an angle, or 3 points'], alt: ['Altitude', 'a corner and the opposite side'],
   median: ['Median', 'a corner and the opposite side'], par: ['Parallel line', 'a point and a line'],
-  perp: ['Perpendicular line', 'a point and a line'], tangent: ['Tangent', 'a circle and a point']
+  perp: ['Perpendicular line', 'a point and a line'], tangent: ['Tangent', 'a circle and a point'],
+  int: ['Where they cross', 'two lines or segments (Shift-click)']
 };
 var CATS = [
-  { id: 'lines', n: 'Lines and angles', ic: 'line', items: ['ray', 'line', 'vec', 'ang', 'par', 'perp', 'anglebis', 'mid'] },
+  { id: 'lines', n: 'Lines and angles', ic: 'line', items: ['ray', 'line', 'vec', 'ang', 'int', 'par', 'perp', 'anglebis', 'mid'] },
   { id: 'tri', n: 'Triangles', ic: 'tri', items: ['tri', 'poly', 'alt', 'median', 'perpbis', 'anglebis', 'mid'] },
   { id: 'poly', n: 'Polygons', ic: 'quad', items: ['quad', 'poly', 'rpoly'] },
   { id: 'graph', n: 'Graphs and number lines', ic: 'plane', items: ['plane', 'nline', 'vec'] },
   { id: 'circ', n: 'Circles', ic: 'circ', items: ['circ', 'chord', 'secant', 'arc', 'sector', 'tangent'] },
   { id: 'solid', n: '3D solids and nets', ic: 'solid', items: ['solid', 'net'] },
-  { id: 'cons', n: 'Constructions', ic: 'comp', items: ['comp', 'mid', 'perpbis', 'anglebis', 'par', 'perp', 'alt', 'median', 'tangent'] }
+  { id: 'cons', n: 'Constructions', ic: 'comp', items: ['comp', 'mid', 'perpbis', 'anglebis', 'par', 'perp', 'alt', 'median', 'tangent', 'int'] }
 ];
+function crossPair() {
+  var segs = selOf('seg'); if (segs.length < 2) return null;
+  var s1 = BY[segs[0]], s2 = BY[segs[1]], A = P[s1.a], B = P[s1.b], C = P[s2.a], D = P[s2.b];
+  if (!A || !B || !C || !D) return null;
+  var den = (B.x - A.x) * (D.y - C.y) - (B.y - A.y) * (D.x - C.x);
+  if (Math.abs(den) < 1e-6 * dist(A, B) * dist(C, D)) return null;
+  return [s1, s2];
+}
 function canBuild(k) {
   if (!sel.length) return false;
   var segs = selOf('seg'), pts = selOf('pt');
@@ -1286,6 +1310,7 @@ function canBuild(k) {
   if (k === 'alt' || k === 'median') return !!vertexAndBase();
   if (k === 'par' || k === 'perp') return (segs.length > 0 && pts.length > 0) || pts.length === 3;
   if (k === 'tangent') return selOf('circ').length > 0 && pts.length > 0;
+  if (k === 'int') return crossPair() !== null;
   return false;
 }
 function unitHas(id) { return ui.unit === 'all' || (UNIT_ITEMS[ui.unit] || []).indexOf(id) >= 0; }
