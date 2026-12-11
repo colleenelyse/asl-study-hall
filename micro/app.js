@@ -696,6 +696,64 @@
       '<p class="small">From the asl.cool AP Micro Review. Practice only; scores are kept on this device.</p></div>');
     var rn = document.getElementById('rname'); rn.oninput = function () { store.name = rn.value.slice(0, 60); save(); };
   }
+  /* 2026-12-11 Am I ready? Exam readiness from real practice only (no invented mastery %, no AP score guess).
+     Status per unit: Not started / In progress (under 20 answers) / Needs more practice / Mastered
+     (20+ answers, 80%+ right, 80%+ of the unit's topics tried, and 70%+ on the AP-level challenge when the unit has one). */
+  function readyUnit(u) {
+    var tl = [0, 0], tops = topics(u), tried = 0, weak = [];
+    tops.forEach(function (t) { var v = store.tally['t' + u + '|' + t]; if (!v) return; tl[0] += v[0]; tl[1] += v[1]; if (v[1] >= 3) { tried++; if (v[0] / v[1] < 0.7) weak.push({ t: t, pct: Math.round(100 * v[0] / v[1]), n: v[1] }); } });
+    var n = tl[1], pct = n ? Math.round(100 * tl[0] / n) : null, hasHard = U(u).q.some(function (x) { return x.lvl === 2; }), hard = store.best['u' + u + 'h'];
+    var cover = tops.length ? tried / tops.length : 0, st, why = [];
+    if (!n) st = 'none';
+    else if (n < 20) { st = 'prog'; why.push('Answer at least 20 questions in this unit so the check means something (' + n + ' so far).'); }
+    else {
+      if (pct < 80) why.push('Get to 80% right (now ' + pct + '%).');
+      if (cover < 0.8) why.push('Practice more of the topics: ' + tried + ' of ' + tops.length + ' tried at least 3 times.');
+      if (hasHard && (hard == null || hard < 70)) why.push(hard == null ? 'Take the AP-level challenge and score 70% or more.' : 'Score 70% or more on the AP-level challenge (best so far ' + hard + '%).');
+      st = why.length ? 'need' : 'done';
+    }
+    weak.sort(function (a, b) { return a.pct - b.pct; });
+    return { u: u, n: n, r: tl[0], pct: pct, st: st, why: why, weak: weak, tried: tried, tops: tops.length, hard: hard, hasHard: hasHard };
+  }
+  var RST = { none: ['Not started', '#8b91b8', '⚪'], prog: ['In progress', '#4ab0f5', '🔵'], need: ['Needs more practice', '#f5c537', '🟡'], done: ['Mastered', '#3ecf8e', '🟢'] };
+  function readyPage() {
+    var rs = [1, 2, 3, 4, 5, 6].map(readyUnit), mast = rs.filter(function (r) { return r.st === 'done'; });
+    var wDone = mast.reduce(function (a, r) { return a + UNITS[r.u].wt; }, 0), wAll = [1, 2, 3, 4, 5, 6].reduce(function (a, u) { return a + UNITS[u].wt; }, 0);
+    var gs = graphStats(), ds = dragStats(), fp = [0, 0];
+    Object.keys(store.frq).forEach(function (k) { var v = store.frq[k]; if (v && v[1]) { fp[0] += v[0]; fp[1] += v[1]; } });
+    var dr = store.tally['k-draw'];
+    /* next steps: heavier units that need the most work first */
+    var rank = { none: 2, prog: 2, need: 1.5, done: 0 }, steps = [];
+    rs.filter(function (r) { return r.st !== 'done'; }).sort(function (a, b) { return rank[b.st] * UNITS[b.u].wt - rank[a.st] * UNITS[a.u].wt; }).forEach(function (r) {
+      if (steps.length >= 3) return;
+      var m = UNITS[r.u];
+      if (r.st === 'none' || r.st === 'prog') steps.push(['#quiz/' + r.u, m.emoji + ' Unit ' + r.u + ': ' + m.name, r.st === 'none' ? 'Start with a quick quiz. This unit is ' + m.w + ' of the exam.' : 'Keep going: answer ' + (20 - r.n) + ' more questions here.']);
+      else if (r.weak.length) steps.push(['#quiz/' + r.u + '/t/' + r.weak[0].t, m.emoji + ' ' + esc(topicName(r.u, r.weak[0].t)), 'Your weakest topic in Unit ' + r.u + ': ' + r.weak[0].pct + '% right in ' + r.weak[0].n + ' tries.']);
+      else if (r.hasHard && (r.hard == null || r.hard < 70)) steps.push(['#quiz/' + r.u + '/hard', m.emoji + ' Unit ' + r.u + ' AP-level challenge', r.why[r.why.length - 1]]);
+      else steps.push(['#u/' + r.u, m.emoji + ' Unit ' + r.u + ': ' + m.name, r.why[0] || 'Keep practicing.']);
+    });
+    if (steps.length < 3 && !fp[1]) steps.push(['#frq', '✍️ Free response', 'One-third of the AP exam is free response. Try one and score it with the rubric.']);
+    if (steps.length < 3 && (!dr || dr[1] < 3)) steps.push(['#drill/draw', '✏️ Draw it on paper', 'Practice drawing the must-know graphs by hand.']);
+    if (steps.length < 3 && gs.weak.length) steps.push(['#graph/' + gs.weak[0].id, '📊 ' + esc(MI.graphNames[gs.weak[0].id]), 'Your weakest graph: ' + gs.weak[0].pct + '% right in ' + gs.weak[0].n + ' tries.']);
+    function skill(name, got, of, unit, href) { return '<div class="prow"><span>' + name + '</span><span>' + (of ? got + ' of ' + of + ' ' + unit + ' (' + Math.round(100 * got / of) + '%)' : '<a href="' + href + '">Not started</a>') + '</span></div>'; }
+    var intro = 'This page uses only your own practice on this device. It is not an AP score prediction. A unit is Mastered when you have answered at least 20 of its questions, got 80% or more right, tried most of its topics, and scored 70% or more on its AP-level challenge.';
+    page(['#progress', 'My progress'],
+      '<div class="ptitle"><h2>🎯 Am I ready?</h2><div class="lead">' + intro + ' ' + sayBtn(intro) + '</div></div>' +
+      '<div class="card"><div class="rgrid"><div><b>' + mast.length + ' of 6</b> units mastered</div><div><b>' + Math.round(100 * wDone / wAll) + '%</b> of the exam’s weight is in units you have mastered</div></div>' +
+      (steps.length ? '<h3>Your next steps</h3>' + steps.map(function (x, i) { return '<a class="act" href="' + x[0] + '"><span class="ai">' + (i + 1) + '</span><span><div class="an">' + x[1] + '</div><div class="ap">' + x[2] + '</div></span></a>'; }).join('') : '<div class="msg good">🎉 Every unit is Mastered. Keep it fresh with the Daily 10 and a timed mock AP exam.</div>') + '</div>' +
+      '<div class="card"><h3 style="margin-top:0">Unit by unit</h3>' + rs.map(function (r) {
+        var m = UNITS[r.u], s = RST[r.st];
+        return '<div class="prow"><span>' + m.emoji + ' Unit ' + r.u + ': ' + m.name + ' <span class="small">(' + m.w + ')</span></span><span style="color:' + s[1] + ';font-weight:800;white-space:nowrap">' + s[2] + ' ' + s[0] + '</span></div>' +
+          '<div class="small" style="margin:-4px 0 12px">' + (r.n ? r.r + ' of ' + r.n + ' right · ' + r.tried + ' of ' + r.tops + ' topics tried' + (r.hasHard ? ' · AP-level best ' + (r.hard != null ? r.hard + '%' : 'not taken') : '') : 'No questions answered yet.') +
+          (r.why.length ? '<br>To master it: ' + r.why.join(' ') : '') + (r.weak.length ? '<br>Topics that need review: ' + r.weak.slice(0, 3).map(function (w) { return '<a href="#quiz/' + r.u + '/t/' + w.t + '">' + w.t + '</a> (' + w.pct + '%)'; }).join(', ') : '') + '</div>';
+      }).join('') + '</div>' +
+      '<div class="card"><h3 style="margin-top:0">Exam skills</h3><p class="small">The AP exam is 60 multiple-choice questions (two-thirds of the score) and 3 free-response questions (one-third), and both lean on graphs.</p>' +
+      skill('❓ Multiple choice', rs.reduce(function (a, r) { return a + r.r; }, 0), rs.reduce(function (a, r) { return a + r.n; }, 0), 'right', '#daily') +
+      skill('📊 Reading graphs', gs.r, gs.n, 'right', '#gchal') +
+      skill('✋ Working the graphs', ds.r, ds.n, 'right', '#drill/move') +
+      skill('✍️ Free response', fp[0], fp[1], 'points', '#frq') +
+      '<div class="actions"><a class="btn primary" href="' + (steps[0] ? steps[0][0] : '#mock') + '">' + (steps[0] ? 'Start my next step' : 'Take a mock AP exam') + '</a><a class="btn ghost" href="#progress">My progress</a></div></div>');
+  }
   function progressPage() {
     var rows = [1, 2, 3, 4, 5, 6].map(function (u) {
       var m = UNITS[u], all = U(u).q.length, seen = 0, missed = 0;
@@ -708,7 +766,7 @@
     var labs = MI.labOrder.filter(function (id) { return store.tally['lab-' + id]; }).map(function (id) { var t = store.tally['lab-' + id]; return '<li>' + MI.labs[id].icon + ' ' + MI.labs[id].name + ': ' + t[0] + ' of ' + t[1] + ' right</li>'; }).join('');
     var frqs = Object.keys(store.frq).length;
     page(['#', 'Home'], '<div class="card"><h2>📊 My progress</h2>' + rows + (function () { var tk = trickiest(5); return '<h3>🧩 My trickiest topics</h3>' + (tk.length ? trickyList(tk, true) : '<p class="small">Answer more questions and your trickiest topics show up here.</p>'); })() + '<h3>Mock AP exam</h3><p>' + ((store.mockHist || []).length ? store.mockHist.map(function (h) { return h.d + ': estimated ' + h.ap + ' (multiple choice ' + h.mcq + '%, free response ' + h.fr + '%)'; }).join('<br>') : 'Not taken yet.') + '</p><h3>Practice final</h3><p>' + (store.best.final != null ? 'Best: ' + store.best.final + '%' : 'Not taken yet.') + '</p><h3>Daily 10</h3><p>' + (store.best.daily != null ? 'Best: ' + store.best.daily + '%. Longest streak: ' + ((store.daily || {}).best || 0) + ' days.' : 'Not tried yet.') + '</p><h3>Final-review drills</h3><ul>' + MI.drillOrder.map(function (id) { var d = MI.drill[id]; return '<li>' + d.icon + ' ' + d.name + ': ' + (store.best['d-' + id] != null ? 'best ' + store.best['d-' + id] + '% (all units)' : 'not tried yet') + '</li>'; }).join('') + '</ul>' + (function () { var gs = graphStats(); return '<h3>🎯 Graph predictions</h3><p>' + (gs.n ? gs.r + ' of ' + gs.n + ' right (' + gs.pct + '%).' : 'Not tried yet. Try the <a href="#gchal/0/' + Date.now() + '">🎲 Graph challenge</a>.') + '</p>' + (gs.weak.length ? '<p class="small">Graphs to try again:</p>' + graphWeakList(gs, true) : ''); })() + (function () { var ds = dragStats(); return '<h3>🖐️ Hands-on skills (graphs, shopping, explaining)</h3>' + (ds.n ? '<p>' + ds.r + ' of ' + ds.n + ' right (' + ds.pct + '%). 🔁 means it needs more practice (under 80%).</p>' + dragList(ds, true) : '<p>Not tried yet. Try the <a href="#drill/workout">🖐️ Graph workout</a>.</p>'); })() + '<h3>Free-response</h3><p>' + frqs + ' question' + (frqs === 1 ? '' : 's') + ' practiced.</p>' + (labs ? '<h3>Lab challenges</h3><ul>' + labs + '</ul>' : '') +
-      '<div class="actions"><a class="btn primary" href="#report">📋 Printable report</a><button class="btn ghost" id="wipe">Start fresh (erase my progress)</button></div></div>');
+      '<div class="actions"><a class="btn primary" href="#ready">🎯 Am I ready?</a><a class="btn ghost" href="#report">📋 Printable report</a><button class="btn ghost" id="wipe">Start fresh (erase my progress)</button></div></div>');
     document.getElementById('wipe').onclick = function () { if (confirm('Erase all your scores and saved mistakes on this device?')) { store = { best: {}, bank: {}, cards: {}, frq: {}, tally: {}, seen: {}, daily: {} }; save(); progressPage(); } };
   }
 
@@ -739,6 +797,7 @@
       if (p[0] === 'guide') return p[1] ? guidePage(+p[1]) : guidesPage();
       if (p[0] === 'progress') return progressPage();
       if (p[0] === 'report') return reportPage();
+      if (p[0] === 'ready') return readyPage();
       if (p[0] === 'pod') return podPage();
       if (p[0] === 'lab') return labPage(p[1]);
       home();
