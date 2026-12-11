@@ -170,9 +170,26 @@
     h += '<div class="label sec">More Ways to Study</div><div class="ways">' +
       way('#/cards', 'cards', 'Flashcards', 'Vocabulary, rules, and formulas') +
       way('#/vocab', 'book', 'Vocabulary and Rules', 'Look up any word, rule, or formula') +
-      (Object.keys(GEO.labs || {}).length ? way('#/labs', 'lab', 'Hands-on Labs', 'Move sliders and watch the graph change') : '') + '</div>';
+      (Object.keys(GEO.labs || {}).length ? way('#/labs', 'lab', 'Hands-on Labs', 'Move sliders and watch the graph change') : '') +
+      (stepsFor().length ? way('#/steps', 'example', 'Step-by-Step Solving', 'Watch a solution, then choose each step yourself') : '') + '</div>';
+    h += gamesBox();
     h += '<p class="foot">Your progress is saved in this browser only. No sign-in, and nothing is sent anywhere.</p>';
     page(h);
+  }
+  // 👥 Class games + solo games (2026-12-11): class.js loads only when someone opens them. Teacher Portal: section "games", one switch per game.
+  function gameOn(id) { return !window.ASLF || window.ASLF.show(id) !== false; }
+  function gamesBox() {
+    if (!gameOn('games')) return '';
+    return '<div class="label sec">Games</div><div class="ways">' +
+      way('#/solo', 'game', 'Play Solo', 'Seven algebra games, at your own pace') +
+      way('#/join', 'game', 'Join a Class Game', 'Your teacher puts a game on the board; join with the code') +
+      way('#/class', 'game', 'Run a Class Game', 'For teachers: put a game on the projector') + '</div>';
+  }
+  function classGames(which) {
+    function go() { if (window.ALG2GAMES) window.ALG2GAMES[which](app); else page('<div class="card">The class games could not load. Check the internet and try again.</div>', 'Games'); }
+    if (window.ALG2GAMES) return go();
+    app.innerHTML = '<div class="card">Loading the games…</div>';
+    var sc = document.createElement('script'); sc.src = 'class.js?v=1'; sc.onload = go; sc.onerror = go; document.body.appendChild(sc);
   }
   function way(href, icon, b, small) { return '<a class="way" href="' + href + '"><span class="wi">' + I(icon) + '</span><span><b>' + b + '</b><small>' + small + '</small></span></a>'; }
 
@@ -197,6 +214,8 @@
       way('#/missed/' + n, 'review', 'Practice Missed Questions', nm ? nm + ' waiting from this unit' : 'None waiting right now') + '</div>';
     var labs = labsFor(n);
     if (labs.length) h += '<h3 class="sec">' + I('lab') + ' Explore</h3><div class="grp">' + labs.map(function (id) { return way('#/lab/' + id, 'lab', GEO.labs[id].name, GEO.labs[id].blurb); }).join('') + '</div>';
+    var sks = stepsFor(n);
+    if (sks.length) h += '<h3 class="sec">' + I('example') + ' Step by Step</h3><div class="grp">' + sks.map(function (id) { var k = GEO.steps[id]; return way('#/steps/' + id, 'example', k.name, k.blurb); }).join('') + '</div>';
     h += '<h3 class="sec">' + I('test') + ' Test</h3><div class="grp">' + way('#/test/' + n, 'test', 'Unit ' + n + ' Practice Test', '20 questions. See your answers at the end.' + (best != null ? ' Best: ' + best + '%' : '')) + '</div>';
     if (U(n).traps.length) h += '<details class="more sec"><summary>Common mistakes in this unit (' + U(n).traps.length + ')</summary>' + U(n).traps.map(function (t) { return '<div class="trap"><b>' + t[0] + '</b>' + t[1] + ' ' + spk(t[0] + '. ' + t[1]) + '</div>'; }).join('') + '</details>';
     page(h, 'Unit ' + n);
@@ -225,6 +244,7 @@
         '<ol class="steps">' + e.steps.map(function (s, k) { return '<li' + (k ? ' hidden' : ' hidden') + '>' + s + '</li>'; }).join('') + '</ol><div class="answer" hidden>Answer: ' + e.a + '</div>' +
         '<div class="row" style="margin-top:8px"><button class="k-btn k-secondary" type="button" data-step>Show Step 1</button><button class="k-btn k-tertiary" type="button" data-all>Show All Steps</button></div></div></div></div>';
     });
+    stepsFor(n).filter(function (k) { return GEO.steps[k].lesson === id; }).forEach(function (k) { h += '<div class="sec">' + way('#/steps/' + k, 'example', 'Step by step: ' + GEO.steps[k].name, 'Watch a worked solution, then choose each step yourself') + '</div>'; });
     labsFor(n).filter(function (k) { return GEO.labs[k].lesson === id; }).forEach(function (k) { h += '<div class="sec">' + way('#/lab/' + k, 'lab', 'Try it: ' + GEO.labs[k].name, GEO.labs[k].blurb) + '</div>'; });
     h += '<div class="k-next sec"><p class="k-why">Ready? Practice ' + id + ' with hints and step-by-step answers.</p><div class="row"><a class="k-btn k-primary" href="#/p/' + id + '" data-read>' + I('practice') + ' Practice This Lesson</a>' +
       (nextL ? '<a class="k-btn k-secondary" href="#/l/' + nextL.id + '" data-read>Next Lesson: ' + esc(nextL.h) + '</a>' : '<a class="k-btn k-secondary" href="#/test/' + n + '" data-read>Unit ' + n + ' Practice Test</a>') +
@@ -272,7 +292,7 @@
         '<div class="spkrow">' + spk(it.q + '. ' + ch.map(function (c, i) { return 'ABCD'[i] + '. ' + c.t; }).join('. '), 'Read Aloud') + '</div>' +
         '<div role="group" aria-labelledby="qtext">' + ch.map(function (c, i) { return '<button class="k-opt" type="button" data-i="' + i + '" aria-pressed="false"><span class="k-l">' + 'ABCD'[i] + '</span><span>' + c.t + '</span><span class="k-mark"></span></button>'; }).join('') + '</div>' +
         '<div id="hint"></div><div id="fb"></div></div></div>' +
-        '<div class="k-actions">' + (o.test ? '' : (it.h ? '<button class="k-btn k-secondary" id="hintB" type="button">Show Hint</button>' : '')) + '<span class="k-grow"></span>' +
+        '<div class="k-actions">' + (o.test ? '' : (it.h ? '<button class="k-btn k-secondary" id="hintB" type="button">Show Hint</button>' : '') + stepsBtn(it.t)) + '<span class="k-grow"></span>' +
         '<button class="k-btn k-primary" id="go" type="button" disabled>' + (o.test ? (st.i + 1 < total ? 'Next Question' : 'Finish Test') : 'Check Answer') + '</button></div></div>';
       page(h, o.title);
       var opts = app.querySelectorAll('.k-opt'), goB = document.getElementById('go'), fbEl = document.getElementById('fb');
@@ -496,11 +516,31 @@
     L.render(document.getElementById('labbox'));
   }
 
+  /* ================= STEP BY STEP (2026-12-11): steps.js; Show Me, then My Turn (choose each step) ================= */
+  function stepOn(id) { var k = GEO.steps && GEO.steps[id]; return !!k && uOpen(k.u) && unitOpen('steps') && unitOpen('u' + k.u + '.steps.' + id); }
+  function stepsFor(n) { return (GEO.stepsOrder || []).filter(function (id) { return stepOn(id) && (n == null || GEO.steps[id].u === n); }); }
+  function stepsBtn(t) { var id = GEO.stepsLesson && GEO.stepsLesson[t]; return id && stepOn(id) ? '<a class="k-btn k-secondary" href="#/steps/' + id + '" target="_blank" rel="noopener" title="Opens in a new tab, so you keep your place">' + I('example') + ' Step by Step</a>' : ''; }
+  function stepsPage() {
+    var h = back('#/', 'All Units') + '<h2>' + I('example') + ' Step-by-Step Solving</h2><p class="lead">First watch a problem solved one step at a time, with what each step does and why. Then it’s your turn: choose each next step yourself. Many problems can be solved in more than one order, and any order that works counts.</p>';
+    ALLU.forEach(function (n) { var ids = stepsFor(n); if (!ids.length) return; h += '<h3 class="sec" style="color:' + uc(n) + '">Unit ' + n + ': ' + UNITS[n].name + '</h3><div class="ways">' + ids.map(function (id) { var k = GEO.steps[id]; return way('#/steps/' + id, 'example', k.name + ' <small style="display:inline">· ' + k.lesson + '</small>', k.blurb); }).join('') + '</div>'; });
+    page(h, 'Step by Step');
+  }
+  function stepPage(id) {
+    if (!stepOn(id)) return stepsPage();
+    var k = GEO.steps[id];
+    spot.save({ href: '#/steps/' + id, label: 'Step by Step: ' + k.name, where: 'Unit ' + k.u + ' · Lesson ' + k.lesson, u: k.u });
+    page('<div class="k-bar"><a class="k-btn k-tertiary" href="#/u/' + k.u + '">← Return to Unit</a><span class="k-name">Unit ' + k.u + ' · <b>Step by Step</b></span></div><h2>' + esc(k.name) + '</h2><p class="lead">' + esc(k.blurb) + '</p><div id="stbox"></div>' +
+      '<div class="k-next"><p class="k-why">Recommended next: try real questions on your own.</p><div class="row">' + btn('#/p/' + k.lesson, 'Practice ' + k.lesson, 'primary', 'practice') + btn('#/l/' + k.lesson, 'Lesson ' + k.lesson) + btn('#/steps', 'All Step-by-Step', 'tertiary') + '</div></div>', k.name);
+    GEO.stepsRender(document.getElementById('stbox'), id, 'show');
+  }
+
   /* ================= ROUTER ================= */
   document.getElementById('vocabBtn').innerHTML = I('book') + '<span>Vocabulary</span>';
   function route(fresh) {
     var p = (location.hash || '#/').replace(/^#\/?/, '').split('/');
     if (fresh !== true && store.cur && !/^(p|test|missed|daily|freview|pfinal)$/.test(p[0])) { /* left an activity: keep its saved spot */ }
+    var p0 = p[0].replace(/\?.*/, '');
+    if (p0 === 'class' || p0 === 'join' || p0 === 'solo') return classGames(p0 === 'join' ? 'join' : p0 === 'solo' ? 'solo' : 'host');
     switch (p[0]) {
       case 'u': return unitPage(+p[1]);
       case 'l': return lessonPage(p[1]);
@@ -515,6 +555,7 @@
       case 'vocab': return vocabPage();
       case 'labs': return labsPage();
       case 'lab': return labPage(p[1]);
+      case 'steps': return p[1] ? stepPage(p[1]) : stepsPage();
       default: return home();
     }
   }
