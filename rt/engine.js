@@ -9,7 +9,7 @@ import { SpreadsheetApp, CacheService, PropertiesService, LockService, Session, 
  * then choose ASL Study > Set up or repair this sheet.
  */
 
-var VERSION = '4.547';
+var VERSION = '4.548';
 /* What this edition includes. The trial edition leaves out Sign of the Day (an ASL feature) and the A to Z letters:
    students pick any avatar from the teacher's avatar folder, or upload their own picture for the teacher to approve.
    The code for both stays, so Colleen's own build and the older tests can still switch them on. */
@@ -318,7 +318,7 @@ function api_micTest(auth, dataUrl, mime) {
   return { name: name, folder: folder.getName(), url: f.getUrl() };
 }
 /** A student's Say It session, sent by the student from the Say It page (through the ASL Study tab that opened it), only when the teacher has
-    turned on Students can send me their Say It recording. One file per session, in ASL Study recordings > the student's class, named with the date
+    turned on Students can send me their Say It recording. One file per session, in ASL Study recordings > the school year (4.548: 2026–27) > the student's class, named with the date
     and time first so files sort in order, then the student's name: 2026-10-14 10-32 - Maria Lopez - Say It - Unit 3.webm. The words and how each went
     are in the file's description in Drive. */
 function api_sayitSave(auth, dataUrl, mime, unit, list) {
@@ -336,8 +336,9 @@ function api_sayitSave(auth, dataUrl, mime, unit, list) {
   var type = (m[1] || str_(mime) || 'audio/webm').split(';')[0];
   var ext = /mp4|m4a|aac/.test(type) ? 'm4a' : /mpeg|mp3/.test(type) ? 'mp3' : /ogg/.test(type) ? 'ogg' : /wav/.test(type) ? 'wav' : 'webm';
   var clean = function (x) { return String(x || '').replace(/[\\\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ').trim().slice(0, 80); };
-  var folder = recFolder_();
-  if (cls) { var it = folder.getFoldersByName(clean(cls)); folder = it.hasNext() ? it.next() : folder.createFolder(clean(cls)); }
+  var folder = recFolder_(), sub = function (nm) { var it = folder.getFoldersByName(nm); folder = it.hasNext() ? it.next() : folder.createFolder(nm); };
+  sub(schoolYearLabel_());      // 4.548: class names repeat every year, so each year has its own folder (older files stay where they are)
+  if (cls) sub(clean(cls));
   var name = Utilities.formatDate(new Date(), tz_(), 'yyyy-MM-dd HH-mm') + ' - ' + clean(who) + ' - Say It' + (unit ? ' - ' + clean(unit) : '') + '.' + ext;
   var f = folder.createFile(Utilities.newBlob(bytes, type, name));
   var mark = { 2: 'Great', 1: 'Close', 0: 'Not quite' };
@@ -517,7 +518,7 @@ var SHOP_HEAD = ['ID', 'Type', 'Name', 'Description', 'Price', 'Rarity', 'Min le
   'Weekly stock per class', 'Limit per student per month', 'Active', 'Value'];
 var BACKDROP_COL = 12, BACKDROP_HEAD = 'Backdrop image';   // optional extra column on the Shop tab: a Drive file ID for a theme's background picture
 var LEDGER_HEAD = ['When', 'Batch', 'Email', 'Name', 'Class', 'Kind', 'Amount', 'Reason', 'Status', 'Reversed when'];
-var REDEEM_HEAD = ['When', 'Email', 'Name', 'Class', 'Item ID', 'Item', 'Price', 'Status', 'Notes'];
+var REDEEM_HEAD = ['When', 'Email', 'Name', 'Class', 'Item ID', 'Item', 'Price', 'Status', 'Notes', 'School year'];      // School year (4.548): written by redeemAdd_
 /* 4.227 Pawtopia Creators: every character a student designs (Prize Counter: Design and Name a Pawtopia Character), who made it and when.
    Teacher-only (names never go into the game). Never cleared, not even by Start a new school year, so each design stays credited for the classes after. */
 var CREATORS_TAB = 'Pawtopia Creators', CREATORS_HEAD = ['Requested', 'Character', 'Description', 'Inspired by', 'Pictures', 'Created by', 'Class', 'School year', 'Status', 'In the game as', 'Request row', 'Rarity', 'Email'];      // Email: so the creator gets their character the day it is in the game
@@ -533,6 +534,47 @@ function designPics_(pics, label) {
 }
 function creatorName_(name) { var w = str_(name).replace(/\./g, '').split(/\s+/).filter(String); return w.length > 1 ? w[0] + ' ' + w[w.length - 1].charAt(0).toUpperCase() + '.' : (w[0] || ''); }      // 4.228 the Creators tab shows First L.
 function schoolYearLabel_(d) { var m = /^(\d{4})-(\d\d)/.exec(d || dayStr_()), y = +m[1], start = +m[2] >= 8 ? y : y - 1; return start + '\u2013' + String(start + 1).slice(2); }      // August starts a new school year: 2026–27
+/* 4.548 (Colleen 2026-12-10: "the current students will be ASL 1 and ASL 2, School year 2026-27. i want to save all classes this way"): every tab that
+   keeps something a student made or turned in has a School year column at its end, next to the class name (class names repeat every year).
+   New rows fill it; Set up or repair fills blank cells from the row's own date (yearsRepair_), never overwriting one. */
+var YEAR_FILL = '2026–27';      // YEAR_FILL: rows from before 4.548 that have no date
+/** The school year of a date cell (a Date, or text like 2025-10-03 or 10/3/2025), or '' when it is not a date. */
+function yearOf_(v) {
+  var s = cellDay_(v); if (!/^\d{4}-\d\d/.test(s)) s = textDay_(s.replace(/\s+\d{1,2}:\d\d.*$/, ''), 0);
+  return /^\d{4}-\d\d/.test(s) ? schoolYearLabel_(s) : '';
+}
+/** Adds rows to the Redemptions tab; each gets this school year in its last column (writers give the first 9 columns). */
+function redeemAdd_(sh, rows) {
+  var n = REDEEM_HEAD.length, yr = schoolYearLabel_();
+  rows = rows.map(function (r) { r = r.slice(0, n - 1); while (r.length < n - 1) r.push(''); r.push(yr); return r; });
+  if (sh.getMaxColumns() < n) sh.insertColumnsAfter(sh.getMaxColumns(), n - sh.getMaxColumns());
+  if (rows.length) sh.getRange(sh.getLastRow() + 1, 1, rows.length, n).setValues(rows);
+}
+/** Fills blank School year cells on one tab from each row's date (dateIdx, 0-based; -1 = none), one read and one write. only(row): which rows count. */
+function fillYears_(sh, head, dateIdx, only) {
+  if (!sh) return 0;
+  ensureHead_(sh, head);
+  var last = sh.getLastRow(), yc = head.length; if (last < 2) return 0;
+  var rows = sh.getRange(2, 1, last - 1, Math.max(yc, dateIdx + 1)).getValues(), n = 0;
+  var col = rows.map(function (r) {
+    if (str_(r[yc - 1]) !== '') return [r[yc - 1]];
+    if (!r.some(function (x, i) { return i !== yc - 1 && str_(x) !== ''; }) || (only && !only(r))) return [''];
+    n++; return [(dateIdx >= 0 && yearOf_(r[dateIdx])) || YEAR_FILL];
+  });
+  if (n) sh.getRange(2, yc, col.length, 1).setValues(col);
+  return n;
+}
+/** Set up or repair: adds the School year heading to each of these tabs that exists (never makes a tab) and fills the blank years. */
+function yearsRepair_() {
+  return lock_(function () {
+    var ss = ss_(), n = 0;
+    [[TABS.redeem, REDEEM_HEAD, 0], [CS_TAB, CS_HEAD, 8], [FB_TAB, FB_HEAD, 1], [REPORT_TAB, REPORT_HEAD, 0], [CV_SCRIPTS_TAB, CV_SCRIPTS_HEAD, -1, function (r) { return str_(r[12]) !== ''; }],
+      [CV_REC_TAB, CV_REC_HEAD, 12], [CV_ANS_TAB, CV_ANS_HEAD, 15], [CV_AT_TAB, CV_AT_HEAD, 6], [EXA_TAB, EXA_HEAD, 7], [TABS.pics, PICS_HEAD, 3]].forEach(function (t) {
+      try { n += fillYears_(ss.getSheetByName(t[0]), t[1], t[2], t[3]); } catch (e) {}
+    });
+    return n;
+  });
+}
 function creatorStatus_(reqRow, status) { var sh = creatorsSheet_(); rows_(sh, 2, CREATORS_HEAD.length).forEach(function (r, i) { if (num_(r[10]) === reqRow && str_(r[9]) === '') sh.getRange(i + 2, 9).setValue(status); }); }
 // one row each time a student gives Tickets toward a class reward. Status: Open (counting), Unlocked (goal reached), Done (teacher delivered)
 var POOL_HEAD = ['When', 'Email', 'Name', 'Class', 'Item ID', 'Item', 'Tickets', 'Status'];
@@ -1374,7 +1416,7 @@ function wsClassReward_(st, cls, wk, size, days) {
   if (unlocked) {
     var classOf = poolClassOf_(st);
     rows_(psh, 2, POOL_HEAD.length).forEach(function (x, i) { if (str_(x[4]) === best.it.id && str_(x[7]) === 'Open' && classOf(x[1], x[2], x[3]) === cls) psh.getRange(i + 2, 8).setValue('Unlocked'); });
-    ss_().getSheetByName(TABS.redeem).appendRow([new Date(), '', 'Whole class', cls, best.it.id, best.it.name, best.it.price, 'Unlocked', '']);
+    redeemAdd_(ss_().getSheetByName(TABS.redeem), [[new Date(), '', 'Whole class', cls, best.it.id, best.it.name, best.it.price, 'Unlocked', '']]);
     if (st.settings.tixMail) classRewardMail_(st, cls, best.it, 'The Sign of the Day class goal');      /* 4.391 */
   }
   return gave;
@@ -3068,7 +3110,7 @@ function api_buy(auth, itemId, design) {
     // a new character goes straight on
     if (item.type === 'char') { var mm = /^ch:([^|]+)\|(.+)$/.exec(item.id), eq = o.Equipped || {}; eq.ch = eq.ch || {}; eq.ch[mm[1]] = mm[2]; eq.av = letterPos_(st, mm[1]); o.Equipped = eq; }
     writeStu_(sh, o);
-    if (item.type === 'reward') rsh.appendRow([new Date(), id.key, o.Name, o.Class, item.id, item.name, item.price, item.kind === 'acad' ? 'Requested' : 'Available', note]);
+    if (item.type === 'reward') redeemAdd_(rsh, [[new Date(), id.key, o.Name, o.Class, item.id, item.name, item.price, item.kind === 'acad' ? 'Requested' : 'Available', note]]);
     if (item.id === 'a-pawpet') creatorsSheet_().appendRow([new Date(), nm, desc, insp, picLinks.join('\n'), creatorName_(o.Name), o.Class, schoolYearLabel_(), 'Waiting for approval', '', rsh.getLastRow(), rar, id.key]);
     cacheDrop_('boards');
     return { me: publicMe_(o, st), redemptions: myRedemptions_(id.key) };
@@ -3252,7 +3294,7 @@ function api_give(auth, itemId, amount) {
     psh.appendRow([new Date(), id.key, o.Name, cls, item.id, item.name, gave, unlocked ? 'Unlocked' : 'Open']);
     if (unlocked) {
       mine.forEach(function (r) { psh.getRange(r, 8).setValue('Unlocked'); });
-      ss_().getSheetByName(TABS.redeem).appendRow([new Date(), '', 'Whole class', cls, item.id, item.name, item.price, 'Unlocked', '']);
+      redeemAdd_(ss_().getSheetByName(TABS.redeem), [[new Date(), '', 'Whole class', cls, item.id, item.name, item.price, 'Unlocked', '']]);
     }
     return { me: publicMe_(o, st), pool: poolState_(st, cls), redemptions: myRedemptions_(id.key), gave: gave, unlocked: unlocked, _cls: cls, _by: o.Name };
   });
@@ -3501,7 +3543,7 @@ function liveAward_(g) {
       var nth = place[key] === 1 ? '1st' : place[key] === 2 ? '2nd' : place[key] === 3 ? '3rd' : place[key] + 'th';
       log.push([new Date(), key, o.Name, o.Class, 'gc', p[1] + ' (game character)', 0, 'Gift', 'new: ' + (g.teams ? 'Your team won the class game' : 'You finished ' + nth + ' in the class game') + ', so ' + p[1] + ' joins your collection!']);
     });
-    if (log.length) { var rsh = ss_().getSheetByName(TABS.redeem); rsh.getRange(rsh.getLastRow() + 1, 1, log.length, REDEEM_HEAD.length).setValues(log); giftFlag_(log.map(function (r) { return r[1]; })); }
+    if (log.length) { var rsh = ss_().getSheetByName(TABS.redeem); redeemAdd_(rsh, log); giftFlag_(log.map(function (r) { return r[1]; })); }
     return out;
   });
 }
@@ -4021,7 +4063,7 @@ function liveBonusPay_(g) {
       writeStu_(sh, o);
       hist.push([when, key, o.Name, o.Class, 'lbonus', got.replace(/^[^\w\d]+ /, '') + ': ' + gname + ' winner bonus', 0, 'Gift', 'new: 🏆 You won ' + gname + '! Your winner bonus: ' + got.replace(/^[^\w\d]+ /, '') + '.']); });
     if (led.length) { var lsh = ledgerSheet_(); lsh.getRange(lsh.getLastRow() + 1, 1, led.length, LEDGER_HEAD.length).setValues(led); }
-    if (hist.length) { var rsh = ss_().getSheetByName(TABS.redeem); rsh.getRange(rsh.getLastRow() + 1, 1, hist.length, REDEEM_HEAD.length).setValues(hist); giftFlag_(Object.keys(want)); }
+    if (hist.length) { var rsh = ss_().getSheetByName(TABS.redeem); redeemAdd_(rsh, hist); giftFlag_(Object.keys(want)); }
     cacheDrop_('boards');
     return out;
   });
@@ -4318,7 +4360,7 @@ function api_mobSolo(auth, won) {
     o.Bests.mobSolo = today; o.Wallet += MOB.stuBonus; writeStu_(sh, o);
     var when = new Date(), lsh = ledgerSheet_();
     lsh.getRange(lsh.getLastRow() + 1, 1, 1, LEDGER_HEAD.length).setValues([[when, 'mobsolo-' + today, id.key, o.Name, o.Class, 'Tickets', MOB.stuBonus, '1 vs. The Mob (solo): win', '', '']]);
-    var rsh = ss_().getSheetByName(TABS.redeem); rsh.getRange(rsh.getLastRow() + 1, 1, 1, REDEEM_HEAD.length).setValues([[when, id.key, o.Name, o.Class, 'mob', MOB.stuBonus + ' ' + st.settings.cur + ': 1 vs. The Mob solo win', 0, 'Award', 'Solo']]);
+    var rsh = ss_().getSheetByName(TABS.redeem); redeemAdd_(rsh, [[when, id.key, o.Name, o.Class, 'mob', MOB.stuBonus + ' ' + st.settings.cur + ': 1 vs. The Mob solo win', 0, 'Award', 'Solo']]);
     cacheDrop_('boards');
     return { bonus: MOB.stuBonus, wallet: o.Wallet };
   });
@@ -4346,7 +4388,7 @@ function mobPay_(m) {
     led.push([when, batch, key, o.Name, o.Class, 'Tickets', amt, why, '', '']);
     hist.push([when, key, o.Name, o.Class, 'mob', amt + ' ' + st.settings.cur + ': ' + why, 0, 'Award', 'Game ' + m.id]);
   });
-  if (led.length) { var lsh = ledgerSheet_(); lsh.getRange(lsh.getLastRow() + 1, 1, led.length, LEDGER_HEAD.length).setValues(led); var rsh = ss_().getSheetByName(TABS.redeem); rsh.getRange(rsh.getLastRow() + 1, 1, hist.length, REDEEM_HEAD.length).setValues(hist); }
+  if (led.length) { var lsh = ledgerSheet_(); lsh.getRange(lsh.getLastRow() + 1, 1, led.length, LEDGER_HEAD.length).setValues(led); var rsh = ss_().getSheetByName(TABS.redeem); redeemAdd_(rsh, hist); }
   m.paid = n;
   cacheDrop_('boards');
 }
@@ -4673,7 +4715,7 @@ function api_gift(auth, emails, gift, note) {
       writeStu_(sh, o); given++;
       log.push([new Date(), key, o.Name, o.Class, gchar ? 'gc' : item ? item.id : gift.kind, label, 0, 'Gift', 'new' + (note ? ': ' + note : '')]);
     });
-    if (log.length) { var rsh = ss_().getSheetByName(TABS.redeem); rsh.getRange(rsh.getLastRow() + 1, 1, log.length, REDEEM_HEAD.length).setValues(log); giftFlag_(log.map(function (r) { return r[1]; })); }
+    if (log.length) { var rsh = ss_().getSheetByName(TABS.redeem); redeemAdd_(rsh, log); giftFlag_(log.map(function (r) { return r[1]; })); }
     cacheDrop_('boards');
     return { given: given, had: had, label: label, roster: api_roster(auth) };
   });
@@ -5697,6 +5739,7 @@ function setupSheet() {
 
   if (TRIAL.fs) { ensureFsTab_(); ensureFsFamTab_(); ensureTrickyTabs_(); ensurePronounTabs_(); ensureFsStatsTab_(); cacheDrop_('fsLists'); }      // 3.70: the fingerspelling word bank; 3.81: the everyday words; 3.78: each student's fingerspelling totals
 
+  yearsRepair_();                                                     // 4.548: School year on every tab of student work; blank years filled from each row's date
   cacheDrop_('static'); cacheDrop_('boards');
   backupsOn_();                                                       // 3.69: weekly backups switch themselves on here
   onOpen();
@@ -8301,10 +8344,10 @@ function createUnitTab_(name, course, folder) {
    avatar folder as "Ava R - Sparkle.jpg" (or, if the app cannot add files to that folder, on the Student Pictures tab). Until the
    teacher approves it, only the student sees it. While they wear it, the avatar they had is free for a classmate to pick. */
 var AV_FLAT_HEAD = ['Avatar name', 'Picture (Drive file or link)', 'Show to students'];
-var PICS_HEAD = ['Email', 'Name', 'Class', 'Submitted', 'Status', 'Picture', 'Avatar name'];          // Picture: a Drive file in the avatar folder, or the picture itself
+var PICS_HEAD = ['Email', 'Name', 'Class', 'Submitted', 'Status', 'Picture', 'Avatar name', 'School year'];          // School year: 4.548. Picture: a Drive file in the avatar folder, or the picture itself
 var PIC_MAX = 45000;                                                   // characters; one cell holds 50,000
 function ensurePicsTab_() {
-  var t = ensureTab_(TABS.pics, PICS_HEAD, [220, 160, 160, 150, 120, 200, 160]);
+  var t = ensureTab_(TABS.pics, PICS_HEAD, [220, 160, 160, 150, 120, 200, 160, 100]);
   ensureHead_(t.sheet, PICS_HEAD);
   return t.sheet;
 }
@@ -8383,7 +8426,7 @@ function api_picUpload(auth, data, avName) {
     var o = readStu_(stu, srow), p = picRow_(id.key), ext = /^data:image\/png/.test(data) ? '.png' : /^data:image\/webp/.test(data) ? '.webp' : '.jpg';
     var stored = picToFolder_(data, str_(o.Name || 'Student') + ' - ' + avName + ext) || data;          // in the avatar folder, or on this tab when that is not possible
     if (p) trashPic_(p.data);                                          // a new picture replaces the old one
-    var row = [id.key, o.Name, o.Class, new Date(), 'Waiting', stored, avName];
+    var row = [id.key, o.Name, o.Class, new Date(), 'Waiting', stored, avName, schoolYearLabel_()];
     if (p) sh.getRange(p.row, 1, 1, PICS_HEAD.length).setValues([row]); else sh.getRange(Math.max(sh.getLastRow(), 1) + 1, 1, 1, PICS_HEAD.length).setValues([row]);
     var eq = o.Equipped || {}; eq.pic = 1; if (eq.ch && st.avatars[0]) delete eq.ch[st.avatars[0].l]; o.Equipped = eq; writeStu_(stu, o);     // the avatar they had is free again
     CacheService.getScriptCache().remove('pic:' + id.key); cacheDrop_('boards');
@@ -8532,7 +8575,7 @@ function api_gifMiss(auth, gid) {
 }
 
 /* 4.73 (Colleen): students can flag a sign that looks wrong; reports go to the Sign Reports tab, and the teacher's dashboard badge counts the ones not yet fixed */
-var REPORT_TAB = 'Sign Reports', REPORT_HEAD = ['When', 'Student', 'Class', 'Unit', 'Word', 'Card ID', 'GIF', 'What is wrong', 'Note', 'Fixed?'];
+var REPORT_TAB = 'Sign Reports', REPORT_HEAD = ['When', 'Student', 'Class', 'Unit', 'Word', 'Card ID', 'GIF', 'What is wrong', 'Note', 'Fixed?', 'School year'];      // School year: 4.548
 var REPORT_WHY = { gif: 'The GIF shows a different sign', word: 'The English word is wrong or misspelled', load: 'The GIF does not load', other: 'Something else' };
 function api_reportSign(auth, cardId, why, note, gif) {
   var id = who_(auth); if (!id) throw new Error('Sign in first.');
@@ -8541,8 +8584,8 @@ function api_reportSign(auth, cardId, why, note, gif) {
   var cache = CacheService.getScriptCache(), key = 'rep:' + id.key + ':' + dayStr_(), n = Number(cache.get(key) || 0);
   if (n >= 15) return { ok: false, why: 'That is plenty of reports for today. Thank you!' };
   var name = '', cls = ''; try { var sh = stuSheet_(), row = findRow_(sh, id.key); if (row) { var o = readStu_(sh, row); name = str_(o.Name); cls = str_(o.Class); } } catch (e) {}
-  lock_(function () { var t = ensureTab_(REPORT_TAB, REPORT_HEAD, [150, 170, 140, 120, 160, 110, 200, 260, 260, 80]);
-    t.sheet.appendRow([new Date(), name || String(id.key), cls, str_(c[1]), str_(c[3]), str_(c[0]), str_(gif || c[5]), REPORT_WHY[why], str_(note).slice(0, 300), '']); });
+  lock_(function () { var t = ensureTab_(REPORT_TAB, REPORT_HEAD, [150, 170, 140, 120, 160, 110, 200, 260, 260, 80, 100]);
+    t.sheet.appendRow([new Date(), name || String(id.key), cls, str_(c[1]), str_(c[3]), str_(c[0]), str_(gif || c[5]), REPORT_WHY[why], str_(note).slice(0, 300), '', schoolYearLabel_()]); });
   cache.put(key, String(n + 1), 21600);
   return { ok: true };
 }
@@ -8911,7 +8954,7 @@ function api_clawGrab(auth, play, x, z) {
       got = { kind: tix ? 'tickets' : 'tokens', amount: amt, name: amt + ' ' + (tix ? S.cur : S.tok) }; label = got.name;
     }
     writeStu_(sh, o);
-    var rsh = ss_().getSheetByName(TABS.redeem); if (rsh) rsh.getRange(rsh.getLastRow() + 1, 1, 1, REDEEM_HEAD.length).setValues([[new Date(), id.key, o.Name, o.Class, 'claw', label, 0, 'Lucky Claw', p.rarity]]);
+    var rsh = ss_().getSheetByName(TABS.redeem); if (rsh) redeemAdd_(rsh, [[new Date(), id.key, o.Name, o.Class, 'claw', label, 0, 'Lucky Claw', p.rarity]]);
     cacheDrop_('boards');
     return { win: true, at: near.j, rarity: p.rarity, prize: got, tickets: o.Wallet, tokens: o.Tokens };
   });
@@ -9097,7 +9140,7 @@ function seaCaptainBonus_(g) {
   var o = readStu_(sh, row), when = new Date(), team = TEAM_NAMES[seaColors_(sea)[t]] || '';
   o.Wallet = num_(o.Wallet) + amt; writeStu_(sh, o);
   var lsh = ledgerSheet_(); lsh.getRange(lsh.getLastRow() + 1, 1, 1, LEDGER_HEAD.length).setValues([[when, 'seacap-' + g.id, key, o.Name, o.Class, 'Tickets', amt, 'Sea Battle: captain of the winning team', '', ''].slice(0, LEDGER_HEAD.length)]);
-  var rsh = ss_().getSheetByName(TABS.redeem); rsh.getRange(rsh.getLastRow() + 1, 1, 1, REDEEM_HEAD.length).setValues([[when, key, o.Name, o.Class, 'seacap', amt + ' ' + st.settings.cur, 0, 'Gift', 'new: ⚓ Captain\u2019s bonus! You led the ' + team + ' team to victory in Sea Battle.'].slice(0, REDEEM_HEAD.length)]);
+  var rsh = ss_().getSheetByName(TABS.redeem); redeemAdd_(rsh, [[when, key, o.Name, o.Class, 'seacap', amt + ' ' + st.settings.cur, 0, 'Gift', 'new: ⚓ Captain\u2019s bonus! You led the ' + team + ' team to victory in Sea Battle.'].slice(0, REDEEM_HEAD.length)]);
   cacheDrop_('boards');
   return [o.Name, amt, team];
 }
@@ -9650,7 +9693,7 @@ function trainPay_(g) {
     var o = stuObj_(H, v, i + 2); o.Tokens = num_(o.Tokens) + amt; writeStu_(sh, o); paid.push(str_(o.Name).split(' ')[0]);
     led.push([when, batch, key, o.Name, o.Class, 'Tokens', amt, 'Wagon West: the winning wagon', '', '']);
     hist.push([when, key, o.Name, o.Class, 'train', amt + ' ' + st.settings.tok + ': Wagon West, the winning wagon', 0, 'Gift', 'new: 🐂 Your wagon (' + team + ') won Wagon West! +' + amt + ' ' + st.settings.tok + '.']); });
-  if (led.length) { var lsh = ledgerSheet_(); lsh.getRange(lsh.getLastRow() + 1, 1, led.length, LEDGER_HEAD.length).setValues(led); var rsh = ss_().getSheetByName(TABS.redeem); rsh.getRange(rsh.getLastRow() + 1, 1, hist.length, REDEEM_HEAD.length).setValues(hist); giftFlag_(Object.keys(want)); }
+  if (led.length) { var lsh = ledgerSheet_(); lsh.getRange(lsh.getLastRow() + 1, 1, led.length, LEDGER_HEAD.length).setValues(led); var rsh = ss_().getSheetByName(TABS.redeem); redeemAdd_(rsh, hist); giftFlag_(Object.keys(want)); }
   cacheDrop_('boards');
   return { team: lead[3], amt: amt, names: paid };
 }
@@ -9783,7 +9826,7 @@ function wallPay_(g) {
     var o = stuObj_(H, v, i + 2); o.Tokens = num_(o.Tokens) + amt; writeStu_(sh, o); paid.push(str_(o.Name).split(' ')[0]);
     led.push([when, batch, key, o.Name, o.Class, 'Tokens', amt, 'Logo Wall: the winning team', '', '']);
     hist.push([when, key, o.Name, o.Class, 'wall', amt + ' ' + st.settings.tok + ': Logo Wall, the winning team', 0, 'Gift', 'new: 🧱 Your team (' + team + ') won Logo Wall! +' + amt + ' ' + st.settings.tok + '.']); });
-  if (led.length) { var lsh = ledgerSheet_(); lsh.getRange(lsh.getLastRow() + 1, 1, led.length, LEDGER_HEAD.length).setValues(led); var rsh = ss_().getSheetByName(TABS.redeem); rsh.getRange(rsh.getLastRow() + 1, 1, hist.length, REDEEM_HEAD.length).setValues(hist); giftFlag_(Object.keys(want)); }
+  if (led.length) { var lsh = ledgerSheet_(); lsh.getRange(lsh.getLastRow() + 1, 1, led.length, LEDGER_HEAD.length).setValues(led); var rsh = ss_().getSheetByName(TABS.redeem); redeemAdd_(rsh, hist); giftFlag_(Object.keys(want)); }
   cacheDrop_('boards');
   return { teams: win, amt: amt, names: paid };
 }
@@ -10924,7 +10967,7 @@ function asstPay_(g) {
     var o = stuObj_(H, v, i + 2); o.Tokens = num_(o.Tokens) + amt; writeStu_(sh, o); paid.push(str_(o.Name).split(' ')[0]);
     led.push([when, batch, key, o.Name, o.Class, 'Tokens', amt, 'The Assistants: the winning team', '', '']);
     hist.push([when, key, o.Name, o.Class, 'asst', amt + ' ' + st.settings.tok + ': The Assistants, the winning team', 0, 'Gift', 'new: 📅 Your team (' + team + ') won The Assistants! +' + amt + ' ' + st.settings.tok + '.']); });
-  if (led.length) { var lsh = ledgerSheet_(); lsh.getRange(lsh.getLastRow() + 1, 1, led.length, LEDGER_HEAD.length).setValues(led); var rsh = ss_().getSheetByName(TABS.redeem); rsh.getRange(rsh.getLastRow() + 1, 1, hist.length, REDEEM_HEAD.length).setValues(hist); giftFlag_(Object.keys(want)); }
+  if (led.length) { var lsh = ledgerSheet_(); lsh.getRange(lsh.getLastRow() + 1, 1, led.length, LEDGER_HEAD.length).setValues(led); var rsh = ss_().getSheetByName(TABS.redeem); redeemAdd_(rsh, hist); giftFlag_(Object.keys(want)); }
   cacheDrop_('boards');
   return { teams: win, amt: amt, names: paid };
 }
@@ -11097,7 +11140,7 @@ function spinPay_(g) {
     var o = stuObj_(H, v, i + 2); o.Tokens = num_(o.Tokens) + amt; writeStu_(sh, o); paid.push(str_(o.Name).split(' ')[0]);
     led.push([when, batch, key, o.Name, o.Class, 'Tokens', amt, 'Spin & Spell: the winning team', '', '']);
     hist.push([when, key, o.Name, o.Class, 'spin', amt + ' ' + st.settings.tok + ': Spin & Spell, the winning team', 0, 'Gift', 'new: 🎡 Your team (' + team + ') won Spin & Spell! +' + amt + ' ' + st.settings.tok + '.']); });
-  if (led.length) { var lsh = ledgerSheet_(); lsh.getRange(lsh.getLastRow() + 1, 1, led.length, LEDGER_HEAD.length).setValues(led); var rsh = ss_().getSheetByName(TABS.redeem); rsh.getRange(rsh.getLastRow() + 1, 1, hist.length, REDEEM_HEAD.length).setValues(hist); giftFlag_(Object.keys(want)); }
+  if (led.length) { var lsh = ledgerSheet_(); lsh.getRange(lsh.getLastRow() + 1, 1, led.length, LEDGER_HEAD.length).setValues(led); var rsh = ss_().getSheetByName(TABS.redeem); redeemAdd_(rsh, hist); giftFlag_(Object.keys(want)); }
   cacheDrop_('boards');
   return { teams: win, amt: amt, names: paid };
 }
@@ -11408,7 +11451,7 @@ function whosPay_(g) {
     var o = stuObj_(H, v, i + 2); o.Tokens = num_(o.Tokens) + tk; writeStu_(sh, o); paid.push(str_(o.Name).split(' ')[0]);
     led.push([when, batch, key, o.Name, o.Class, 'Tokens', tk, 'Who\'s Who: ' + want[key] + (want[key] === 1 ? ' round' : ' rounds') + ' won', '', '']);
     hist.push([when, key, o.Name, o.Class, 'whos', tk + ' ' + st.settings.tok + ': Who\'s Who, ' + want[key] + (want[key] === 1 ? ' round' : ' rounds') + ' won', 0, 'Gift', 'new: 🕵️ You won ' + want[key] + (want[key] === 1 ? ' round' : ' rounds') + ' of Who\'s Who! +' + tk + ' ' + st.settings.tok + '.']); });
-  if (led.length) { var lsh = ledgerSheet_(); lsh.getRange(lsh.getLastRow() + 1, 1, led.length, LEDGER_HEAD.length).setValues(led); var rsh = ss_().getSheetByName(TABS.redeem); rsh.getRange(rsh.getLastRow() + 1, 1, hist.length, REDEEM_HEAD.length).setValues(hist); giftFlag_(Object.keys(want)); }
+  if (led.length) { var lsh = ledgerSheet_(); lsh.getRange(lsh.getLastRow() + 1, 1, led.length, LEDGER_HEAD.length).setValues(led); var rsh = ss_().getSheetByName(TABS.redeem); redeemAdd_(rsh, hist); giftFlag_(Object.keys(want)); }
   cacheDrop_('boards');
   return { amt: amt, names: paid, n: led.length }; }
 /** Solo (Games): a fresh board built to her rules, with what each person looks like and which questions are true about them, and the question list. */
@@ -12921,9 +12964,11 @@ function api_todoSeen(auth, ids) {
    (Script Properties csSecret; asl.cool keeps its SHA-256 from the first send). Sent: the set, the student's short name ("Ava R") and class name, never the email.
    The student plays it at asl.cool/whoami/?set=<ID> (a long random ID). App settings switch: 'mysets'. ───── */
 var CS_TAB = 'Card Sets';
-var CS_HEAD = ['ID', 'Email', 'Name', 'Class', 'Set name', 'Emoji', 'Cards', 'Pictures', 'Made', 'Changed', 'Sent to the game'];
+var CS_HEAD = ['ID', 'Email', 'Name', 'Class', 'Set name', 'Emoji', 'Cards', 'Pictures', 'Made', 'Changed', 'Sent to the game', 'School year'];      // School year (4.548): the year it was made; an edit keeps it
 var CS_MAX_SETS = 20, CS_MIN = 5, CS_MAX = 300, CS_URL = 'https:' + '/' + '/asl.cool/whoami/set';
-function csTab_() { return ss_().getSheetByName(CS_TAB) || ensureTab_(CS_TAB, CS_HEAD, [250, 190, 120, 140, 180, 60, 420, 300, 140, 140, 140]).sheet; }
+function csTab_() { return ss_().getSheetByName(CS_TAB) || ensureTab_(CS_TAB, CS_HEAD, [250, 190, 120, 140, 180, 60, 420, 300, 140, 140, 140, 100]).sheet; }
+/** 4.548 a set's school year: its School year cell, else the year of its Made date, else this year. */
+function csYear_(r) { return str_(r && r[11]) || yearOf_(r && r[8]) || schoolYearLabel_(); }
 function csRows_() { var sh = ss_().getSheetByName(CS_TAB); return sh ? rows_(sh, 2, CS_HEAD.length) : []; }
 function csParse_(x, d) { try { var v = JSON.parse(str_(x) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
 function csPublic_(r) { return { id: str_(r[0]), name: str_(r[4]), emoji: str_(r[5]), words: csParse_(r[6], []), imgs: csParse_(r[7], {}), at: isDate_(r[9]) ? r[9].getTime() : 0, sent: !!str_(r[10]) }; }
@@ -12958,15 +13003,15 @@ function csMine_(key) { return csRows_().filter(function (r) { return str_(r[1])
 function api_csMine(auth) { var me = csWho_(auth); return wire_({ sets: csMine_(me.key), max: CS_MAX_SETS, min: CS_MIN, most: CS_MAX }); }
 function api_csSave(auth, p) {
   var me = csWho_(auth), c = csClean_(p), want = str_(p && p.id).replace(/[^a-z0-9]/gi, '');
-  var id = lock_(function () {
+  var yr = '', id = lock_(function () {
     var sh = csTab_(), rows = rows_(sh, 2, 2), now = new Date(), at = -1, mine = 0;
     rows.forEach(function (r, i) { if (str_(r[1]).toLowerCase() === me.key) { mine++; if (want && str_(r[0]) === want) at = i; } });
-    if (at >= 0) { sh.getRange(at + 2, 3, 1, 8).setValues([[me.name, me.cls, c.name, c.emoji, c.cj, c.ij, sh.getRange(at + 2, 9).getValue(), now]]); return want; }
+    if (at >= 0) { yr = csYear_(sh.getRange(at + 2, 1, 1, CS_HEAD.length).getValues()[0]); sh.getRange(at + 2, 3, 1, 8).setValues([[me.name, me.cls, c.name, c.emoji, c.cj, c.ij, sh.getRange(at + 2, 9).getValue(), now]]); return want; }      // an edit keeps the year it was made (School year is not rewritten)
     if (mine >= CS_MAX_SETS) throw new Error('You have ' + CS_MAX_SETS + ' sets. Delete one to make another.');
     var nid = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '').slice(0, 32);
-    sh.appendRow([nid, me.key, me.name, me.cls, c.name, c.emoji, c.cj, c.ij, now, now, '']); return nid;
+    yr = schoolYearLabel_(); sh.appendRow([nid, me.key, me.name, me.cls, c.name, c.emoji, c.cj, c.ij, now, now, '', yr]); return nid;
   });
-  var ok = csSend_({ id: id, name: c.name, emoji: c.emoji, words: c.words, imgs: c.imgs, by: fbShort_(me.name), cls: me.cls });
+  var ok = csSend_({ id: id, name: c.name, emoji: c.emoji, words: c.words, imgs: c.imgs, by: fbShort_(me.name), cls: me.cls, yr: yr });
   csMark_(id, ok);
   return wire_({ id: id, sent: ok, sets: csMine_(me.key) });
 }
@@ -12974,7 +13019,8 @@ function csMark_(id, ok) { try { var sh = csTab_(), rows = rows_(sh, 2, 1); for 
 /** Send a saved set again (when asl.cool did not answer the first time). */
 function api_csResend(auth, id) {
   var me = csWho_(auth); id = str_(id); var x = csMine_(me.key).filter(function (s) { return s.id === id; })[0]; if (!x) throw new Error('That set is gone.');
-  var ok = csSend_({ id: id, name: x.name, emoji: x.emoji, words: x.words, imgs: x.imgs, by: fbShort_(me.name), cls: me.cls }); csMark_(id, ok);
+  var yr = csYear_(csRows_().filter(function (r) { return str_(r[0]) === id; })[0]);
+  var ok = csSend_({ id: id, name: x.name, emoji: x.emoji, words: x.words, imgs: x.imgs, by: fbShort_(me.name), cls: me.cls, yr: yr }); csMark_(id, ok);
   if (!ok) throw new Error('The game isn’t answering. Try again in a minute.');
   return wire_({ sent: true, sets: csMine_(me.key) });
 }
