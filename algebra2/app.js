@@ -91,6 +91,7 @@
       .replace(/\b([A-Z])([A-Z])([A-Z])?([A-Z])?\b/g, function (m) { return /^(II|IV|VI|OK|USA|ASL|AM|PM|UND|GCF|FOIL|LCD)$/.test(m) ? m : m.split('').join(' '); })
       .replace(/\s+/g, ' ').trim();
   }
+  if (window.KEXPL) KEXPL.read = plain;
   function say(text, btn) {
     if (!window.speechSynthesis) { alert('Read Aloud is not available in this browser.'); return; }
     if (speechSynthesis.speaking && talking === btn) { stopTalk(); return; }
@@ -124,6 +125,7 @@
   function page(html, title) {
     stopTalk(); FIGS = [];
     app.innerHTML = html; symFix(app); window.scrollTo(0, 0);
+    if (window.KEXPL) { KEXPL.wire(app); KEXPL.drawIn(app, '.zoom svg'); }      // 2026-12-12 animated steps + figures that draw themselves in
     document.title = (title ? title + ' · ' : '') + 'Algebra 2 Practice · asl.cool';
     var h = app.querySelector('h2'); if (h) { h.setAttribute('tabindex', '-1'); }
   }
@@ -318,8 +320,9 @@
     L.ex.forEach(function (e, j) {
       h += '<div class="ex" data-ex="' + j + '"><div class="label">Example ' + (j + 1) + ' of ' + L.ex.length + '</div><div class="row" style="align-items:flex-start;gap:16px">' +
         (e.f ? '<div class="figbox">' + fig(e.f) + '</div>' : '') + '<div style="flex:1 1 260px"><div class="exq">' + e.q + '</div>' + spk(e.q + '. ' + e.steps.join('. ') + '. Answer: ' + e.a, 'Read Aloud') +
+        (window.KEXPL ? KEXPL.html({ steps: e.steps, answer: e.a, title: 'Show the Steps' }) + '</div></div></div>' :
         '<ol class="steps">' + e.steps.map(function (s, k) { return '<li' + (k ? ' hidden' : ' hidden') + '>' + s + '</li>'; }).join('') + '</ol><div class="answer" hidden>Answer: ' + e.a + '</div>' +
-        '<div class="row" style="margin-top:8px"><button class="k-btn k-secondary" type="button" data-step>Show Step 1</button><button class="k-btn k-tertiary" type="button" data-all>Show All Steps</button></div></div></div></div>';
+        '<div class="row" style="margin-top:8px"><button class="k-btn k-secondary" type="button" data-step>Show Step 1</button><button class="k-btn k-tertiary" type="button" data-all>Show All Steps</button></div></div></div></div>');
     });
     stepsFor(n).filter(function (k) { return GEO.steps[k].lesson === id; }).forEach(function (k) { h += '<div class="sec">' + way('#/steps/' + k, 'example', 'Step by step: ' + GEO.steps[k].name, 'Watch a worked solution, then choose each step yourself') + '</div>'; });
     labsFor(n).filter(function (k) { return GEO.labs[k].lesson === id; }).forEach(function (k) { h += '<div class="sec">' + way('#/lab/' + k, 'lab', 'Try it: ' + GEO.labs[k].name, GEO.labs[k].blurb) + '</div>'; });
@@ -328,7 +331,9 @@
       '<a class="k-btn k-tertiary" href="#/u/' + n + '" data-read>Return to Unit</a></div></div></article>';
     page(h, 'Lesson ' + id);
     app.querySelectorAll('[data-read]').forEach(function (a) { a.addEventListener('click', function () { store.read[id] = 1; save(); }); });
+    if (window.KEXPL) KEXPL.wire(app);
     app.querySelectorAll('.ex').forEach(function (ex) {
+      if (!ex.querySelector('[data-step]')) return;
       var steps = ex.querySelectorAll('.steps li'), ans = ex.querySelector('.answer'), b1 = ex.querySelector('[data-step]'), b2 = ex.querySelector('[data-all]'), k = 0;
       function upd() { if (k >= steps.length) { ans.hidden = false; b1.hidden = true; b2.hidden = true; } else b1.textContent = 'Show Step ' + (k + 1) + ' of ' + steps.length; }
       b1.onclick = function () { if (k < steps.length) { steps[k].hidden = false; k++; } upd(); if (window.KIT) KIT.announce(steps[k - 1].textContent); };
@@ -395,12 +400,13 @@
             if (ch[i].ok) { x.classList.add('k-right'); x.querySelector('.k-mark').textContent = '✓ Correct answer'; }
             else if (i === pick) { x.classList.add('k-wrong'); x.querySelector('.k-mark').textContent = '✗ Your answer'; }
           });
-          var steps = it.sol.length ? '<details' + (c.ok ? '' : ' open') + '><summary>Show the Steps</summary><ol class="steps">' + it.sol.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol></details>' : '';
+          var steps = !it.sol.length ? '' : window.KEXPL ? (c.ok ? '<details class="kxd"><summary>🎬 Watch It Worked Out</summary>' + KEXPL.html({ steps: it.sol, answer: right.t }) + '</details>' : KEXPL.html({ steps: it.sol, answer: right.t, mine: { t: c.t }, auto: true }))      // 2026-12-12 animated steps; after a mistake they play by themselves
+            : '<details' + (c.ok ? '' : ' open') + '><summary>Show the Steps</summary><ol class="steps">' + it.sol.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol></details>';
           var fb;
           if (c.ok) fb = '<div class="k-fb k-ok"><p class="k-head">✓ Correct!</p><p class="k-line">' + c.why + '</p>' + spk(c.why, 'Read Aloud') + steps + '</div>';
           else fb = '<div class="k-fb k-no"><p class="k-head">✗ Not quite.</p><p class="k-line"><b>You picked ' + 'ABCD'[pick] + ': ' + c.t + '.</b> ' + c.why + '</p>' +
             '<p class="k-line"><b>The correct answer is ' + 'ABCD'[ch.indexOf(right)] + ': ' + right.t + '.</b> ' + right.why + '</p>' + spk('You picked ' + plain(c.t) + '. ' + plain(c.why) + '. The correct answer is ' + plain(right.t) + '. ' + plain(right.why), 'Read Aloud') + steps + '</div>';
-          fbEl.innerHTML = fb; symFix(fbEl);
+          fbEl.innerHTML = fb; symFix(fbEl); if (window.KEXPL) { KEXPL.wire(fbEl); var dd = fbEl.querySelector('details.kxd'); if (dd) dd.addEventListener('toggle', function () { if (dd.open) { var b = dd.querySelector('[data-kxa="again"]'); if (b) b.click(); } }); }
           var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
           setTimeout(function () { var r = fbEl.getBoundingClientRect(), bar = app.querySelector('.k-actions'), bh = bar ? bar.offsetHeight : 0; if (r.top > innerHeight - bh - 120) window.scrollBy({ top: Math.min(r.top - 120, r.bottom - innerHeight + bh + 16), behavior: rm ? 'auto' : 'smooth' }); }, 30);
           if (hb && hb.parentNode) hb.remove();
@@ -440,7 +446,7 @@
       return '<li class="' + (x.ok ? 'ok' : 'no') + '"><details' + (x.ok ? '' : (o.test ? ' open' : '')) + '><summary>' + (x.ok ? '✓' : '✗') + ' Question ' + (i + 1) + ' · ' + esc(lname(it.t)) + '</summary>' +
         (it.f ? fig(it.f) : '') + '<p>' + it.q + '</p>' + (x.ok ? '<p><b>Your answer: ' + right.t + '</b> ✓ ' + right.why + '</p>' :
           '<p><b>You picked: ' + x.pick + '</b> ✗ ' + (mine ? mine.why : '') + '</p><p><b>Correct answer: ' + right.t + '</b> ' + right.why + '</p>') +
-        (it.sol.length ? '<ol class="steps">' + it.sol.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>' : '') + '</details></li>';
+        (it.sol.length ? (window.KEXPL ? KEXPL.html({ steps: it.sol, answer: right.t, mine: x.ok ? null : { t: x.pick } }) : '<ol class="steps">' + it.sol.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>') : '') + '</details></li>';
     }).join('') + '</ul>';
   }
   function recommend(o, nWrong, total) {

@@ -114,6 +114,16 @@
       };
     });
   }
+  /* 2026-12-12 mistakes come back on their own: a miss is saved (store.bank, as before) AND scheduled to come back in the Daily 10 in 2 days (store.due).
+     The first right answer clears it from Review my mistakes and schedules one more check 4 days later; the second right answer retires it. */
+  function dayPlus(n) { var d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function markQ(key, ok) {
+    var due = store.due || (store.due = {}), d = due[key];
+    if (!ok) { store.bank[key] = (store.bank[key] || 0) + 1; due[key] = { n: 0, d: dayPlus(2) }; }
+    else { delete store.bank[key]; if (d) { if (d.n >= 1) delete due[key]; else { d.n = 1; d.d = dayPlus(4); } } }
+    store.seen[key] = 1;
+  }
+  function dueNow() { var due = store.due || {}, t = dayPlus(0); return Object.keys(due).filter(function (k) { return due[k].d <= t && unitOpen('u' + k.split(':')[0]); }).sort(function (a, b) { return due[a].d < due[b].d ? -1 : 1; }); }
   function tally(k, ok) { var t = store.tally[k] || [0, 0]; t[1]++; if (ok) t[0]++; store.tally[k] = t; save(); }
   MI.predictTally = function (id, ok) { tally('g-' + id, ok); };
   /* graph predictions (Try it › Predict first, Graph challenge): totals and the graphs to try again */
@@ -161,13 +171,13 @@
     }
     function show() {
       var it = items[i];
-      page(o.back, '<div class="card">' + head() + '<div>' + (it.u && !it.basic ? '<span class="tag">Unit ' + it.u + (it.t ? ' · ' + esc(it.t) : '') + '</span>' : '') + (it.lvl === 2 ? '<span class="tag hard">AP level</span>' : '') + '</div><div id="q"></div><div class="actions" id="nx"></div></div>');
+      page(o.back, '<div class="card">' + head() + '<div>' + (it.u && !it.basic ? '<span class="tag">Unit ' + it.u + (it.t ? ' · ' + esc(it.t) : '') + '</span>' : '') + (it.back ? '<span class="tag" style="background:#f2b84b;color:#231a00">🔁 Back for another try</span>' : '') + (it.lvl === 2 ? '<span class="tag hard">AP level</span>' : '') + '</div><div id="q"></div><div class="actions" id="nx"></div></div>');
       if (o.minutes) tick();
       (it.render || mc)(document.getElementById('q'), it, function (ok, c) {
         if (ok) right++;
         log.push({ it: it, ok: ok, picked: c });
         if (it.dk) tally('k-' + it.dk, ok);
-        if (it.key) { if (ok) delete store.bank[it.key]; else store.bank[it.key] = (store.bank[it.key] || 0) + 1; store.seen[it.key] = 1; if (it.t) tally('t' + it.u + '|' + it.t, ok); else save(); }
+        if (it.key) { markQ(it.key, ok); if (it.t) tally('t' + it.u + '|' + it.t, ok); else save(); }
         var last = i === items.length - 1;
         if (o.test) { if (last) finish(); else { i++; show(); } return; }
         var sim = !ok && it.key ? similar(it, items) : null;
@@ -176,7 +186,7 @@
           this.remove();
           var box = document.getElementById('simq');
           box.innerHTML = '<div class="card inner"><div class="small">Bonus question on the same idea (it doesn’t change your score)</div><div id="simin"></div></div>';
-          mc(document.getElementById('simin'), sim, function (ok2) { if (ok2) delete store.bank[sim.key]; else store.bank[sim.key] = (store.bank[sim.key] || 0) + 1; store.seen[sim.key] = 1; save(); });
+          mc(document.getElementById('simin'), sim, function (ok2) { markQ(sim.key, ok2); save(); });
           box.scrollIntoView({ behavior: 'smooth', block: 'start' });
         };
         document.getElementById('go').onclick = function () { stopTalk(); if (last) finish(); else { i++; show(); } };
@@ -264,7 +274,7 @@
     function uIcon(u) { return '<b style="display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;background:' + UNITS[u].color + ';color:#0d0f20;font-size:22px">' + u + '</b>'; }
     function units(hrefOf) { return open.map(function (u) { var b = unitBest(u); return { key: 'u' + u, href: hrefOf(u), icon: uIcon(u), label: esc(UNITS[u].name), sub: UNITS[u].w + ' of the AP exam' + (b != null ? ' · Best ' + b + '%' : '') }; }); }
     function D(id, sub) { var d = MI.drill[id]; return d ? { href: '#drill/' + id, icon: d.icon, name: esc(d.name), sub: sub || '', best: store.best['d-' + id] } : null; }
-    var daily = { href: '#daily', icon: '📅', name: 'Daily 10', sub: (store.daily || {}).d === today() ? '✅ Done today' + (streak() ? ' · 🔥 ' + streak() + '-day streak' : '') : '10 quick questions on your weak spots' };
+    var nDue = dueNow().length, daily = { href: '#daily', icon: '📅', name: 'Daily 10', sub: nDue && (store.daily || {}).d !== today() ? '🔁 ' + nDue + (nDue === 1 ? ' missed question is' : ' missed questions are') + ' back today' : (store.daily || {}).d === today() ? '✅ Done today' + (streak() ? ' · 🔥 ' + streak() + '-day streak' : '') : '10 quick questions on your weak spots' };
     var review = { href: '#review', icon: '🔁', name: 'Review my mistakes', sub: bank ? bank + ' questions to fix' : 'Questions you miss come here' };
     var gchal = { href: '#gchal/0/' + Date.now(), icon: '🎲', name: 'Graph challenge', sub: 'Predict what a what-if does to a graph' };
     /* every drill sits in one group; a drill added later (not named here) lands in "Words and explaining" so nothing is dropped */
@@ -341,7 +351,7 @@
       '<div class="card hero"><h2>Get ready for the final 🎓</h2><p class="lead">All 6 units of AP Microeconomics. Read the notes, play with the graphs, practice, and then take a practice final. Every wrong answer tells you why. ' + sayBtn('Get ready for the final. All 6 units of AP Microeconomics. Read the notes, play with the graphs, practice, and then take a practice final. Every wrong answer tells you why.') + '</p></div>' +
       todayCard() + '<a class="review" href="' + ns[0] + '"><span class="big">' + ns[1] + '</span><span><small>▶ Do this next</small><b>' + esc(ns[2]) + '</b>' + esc(ns[3]) + '</span></a>' +
       ((store.daily || {}).d === today() ? '<div class="card" style="padding:12px 16px">✅ Daily 10 done today. 🔥 ' + streak() + '-day streak. <a href="#daily">Do another</a></div>'
-        : '<a class="review" href="#daily" style="background:linear-gradient(135deg,#1f8a5b,#2f8fd6)"><span class="big">📅</span><span><small>' + (streak() ? '🔥 ' + streak() + '-day streak' : 'Start a streak') + '</small><b>Daily 10</b>10 quick questions aimed at your weak spots and saved mistakes.</span></a>') +
+        : '<a class="review" href="#daily" style="background:linear-gradient(135deg,#1f8a5b,#2f8fd6)"><span class="big">📅</span><span><small>' + (streak() ? '🔥 ' + streak() + '-day streak' : 'Start a streak') + '</small><b>Daily 10</b>' + (dueNow().length ? '🔁 ' + dueNow().length + ' missed question' + (dueNow().length === 1 ? ' is' : 's are') + ' back today, plus your weak spots.' : '10 quick questions aimed at your weak spots and saved mistakes.') + '</span></a>') +
       '<div class="sem">Final exam review</div>' +
       '<div class="card"><div class="actions" style="margin-top:0">' +
       '<a class="btn primary" href="#final">🎓 Practice final</a><a class="btn primary" href="#mock">🏁 Mock AP exam</a>' + MI.drillOrder.map(function (id) { var d = MI.drill[id]; return '<a class="btn" href="#drill/' + id + '">' + d.icon + ' ' + d.name + (store.best['d-' + id] != null ? ' · ' + store.best['d-' + id] + '%' : '') + '</a>'; }).join('') + '<a class="btn" href="#frq">✍️ Free-response practice</a><a class="btn" href="#grade">🧑‍🏫 Grade this answer</a><a class="btn" href="#examday">🌅 Exam day tips</a><a class="btn" href="#graphs">📊 The must-know graphs</a><a class="btn" href="#gchal/0/' + Date.now() + '">🎲 Graph challenge</a><a class="btn" href="#sheet">📄 Cheat sheet</a><a class="btn" href="#guide">📘 Study guides</a>' + (podEps().length ? '<a class="btn" href="#pod">🎧 Podcast</a>' : '') + '' +
@@ -439,7 +449,7 @@
       var it = pool[Math.floor(Math.random() * pool.length)];
       c.innerHTML = '<div class="card inner"></div>';
       mc(c.firstChild, it, function (ok) {
-        if (it.key) { if (ok) delete store.bank[it.key]; else store.bank[it.key] = (store.bank[it.key] || 0) + 1; store.seen[it.key] = 1; save(); }
+        if (it.key) { markQ(it.key, ok); save(); }
         var nb = document.createElement('div'); nb.className = 'actions'; nb.innerHTML = '<button class="btn">🧠 Another one</button>'; c.firstChild.appendChild(nb);
         nb.firstChild.onclick = function () { stopTalk(); checkOne(c); };
       });
@@ -595,7 +605,10 @@
   function dailyItems() {
     var units = [1, 2, 3, 4, 5, 6].filter(ready).sort(function (a, b) { var x = unitBest(a), y = unitBest(b); return (x == null ? -1 : x) - (y == null ? -1 : y); });
     var weak = units.slice(0, 2), out = [];
-    pickN(Object.keys(store.bank).filter(function (k) { return unitOpen('u' + k.split(':')[0]); }), 3).forEach(function (k) { var p = k.split(':'), it = item(+p[0], +p[1]); if (it) out.push(it); });
+    /* due-today comebacks first (up to 4, oldest first), then saved mistakes, so there are at least 3 mistake questions when there are any */
+    var take = dueNow().slice(0, 4), have = {}; take.forEach(function (k) { have[k] = 1; });
+    pickN(Object.keys(store.bank).filter(function (k) { return !have[k] && unitOpen('u' + k.split(':')[0]); }), Math.max(0, 3 - take.length)).forEach(function (k) { take.push(k); });
+    take.forEach(function (k) { var p = k.split(':'), it = item(+p[0], +p[1]); if (it) { if (store.due && store.due[k]) it.back = 1; out.push(it); } });
     var used = {}; out.forEach(function (x) { used[x.key] = 1; });
     var pool = shuffle(unitItems(weak[0]).concat(unitItems(weak[1] || weak[0]))).filter(function (x) { return !used[x.key]; });
     out = out.concat(pool.slice(0, 7 - out.length));
