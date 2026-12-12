@@ -1440,11 +1440,21 @@
   }
 
   // ---------- 2026-12-11 shared study tools (kit/present.js, kit/printtest.js); the Arcade here is solo.js ----------
+  var KIT_ES = {      // 2026-12-11 Colleen: the kit tools in Spanish when the course is in Spanish (plain Spanish for teens)
+    present: { title: 'Presentar las tarjetas', none: 'Todavía no hay tarjetas aquí.', ret: 'Volver a', prev: '‹ Atrás', prevL: 'Tarjeta anterior', flip: 'Voltear ↻', next: 'Siguiente ›', nextL: 'Tarjeta siguiente', shuffle: '🔀 Mezclar',
+      first: 'Mostrar primero el {side}', read: '🔊 Leer en voz alta', readL: 'Leer en voz alta', full: '⛶ Pantalla completa', move: 'moverse', flipK: 'voltear', fullK: 'pantalla completa', space: 'Espacio', card: 'Tarjeta {n} de {t}',
+      hint: 'Haz clic o presiona Espacio para voltearla', hintBack: 'Haz clic o presiona Espacio para voltearla otra vez', aria: '{side}: {text}. Tarjeta {n} de {t}. Presiona para voltearla.', front: 'Frente', back: 'Reverso' },
+    print: { head: '🖨️ Imprimir un examen de práctica', none: 'Todavía no hay preguntas para imprimir aquí', noneT: ' (o tu maestro todavía no las abrió)', ret: 'Volver a', intro: 'Elige qué poner en el examen. Cada vez salen <b>preguntas nuevas</b>, con las respuestas en una hoja aparte al final.',
+      which: '¿Qué {ws}?', all: 'Elegir todas', clear: 'Borrar', nq: '{n} preguntas', howMany: '¿Cuántas preguntas?', keyH: 'Respuestas', keyOn: 'Poner las respuestas en una hoja aparte', whyOn: 'Explicar cada respuesta', make: 'Hacer el examen',
+      fewer: 'Estas {ws} tienen {t} preguntas, así que el examen tendrá {t}.', from: '{n} preguntas de {t} en total.', pickOne: 'Elige al menos una {w}.', every: 'Todas las {ws}', name: 'Nombre:', date: 'Fecha:', score: 'Puntos:',
+      inst: '{n} preguntas. Rellena el círculo junto a la mejor respuesta.', keyLast: ' Las respuestas están en la última hoja.', keyLasts: ' Las respuestas están en las últimas hojas.', keyTitle: 'Respuestas: {title}',
+      ready: 'Tus {n} preguntas están listas. Revísalas abajo y luego imprime. Para guardarlo como PDF, elige <b>Guardar como PDF</b> en la ventana de impresión.', print: '🖨️ Imprimir', fresh: '🔀 Preguntas nuevas', edit: 'Cambiar lo que elegiste' }
+  };
   function kitTool(which) {
     var es = D.lang === 'es', back = ['#/', es ? 'Curso' : 'Course'];
-    if (which === 'present') return KPRES.mount(main, { title: es ? 'Palabras de manejo' : 'Driving words', back: back, readAloud: true, labels: es ? ['Palabra', 'Significado'] : ['Word', 'Meaning'],
+    if (which === 'present') return KPRES.mount(main, { title: es ? 'Palabras de manejo' : 'Driving words', back: back, readAloud: true, labels: es ? ['Palabra', 'Significado'] : ['Word', 'Meaning'], lang: es ? 'es-US' : 'en-US', strings: es ? KIT_ES.present : null,
       cards: GL.map(function (g) { return [esc((es ? g.es : g.en)[0]), esc(es ? g.def_es : g.def) + (g.ex ? '<br><br><i>' + (es ? 'Ejemplo: ' : 'Example: ') + esc(es ? g.ex_es : g.ex) + '</i>' : '')]; }) });
-    KPRINT.mount(main, { title: es ? 'Examen de práctica del permiso de Illinois' : 'Illinois permit practice test', back: back, count: 35, counts: [10, 20, 35, 50],
+    KPRINT.mount(main, { title: es ? 'Examen de práctica del permiso de Illinois' : 'Illinois permit practice test', back: back, count: 35, counts: [10, 20, 35, 50], strings: es ? KIT_ES.print : null, unitWord: es ? 'Unidad' : 'Unit', unitWords: es ? 'Unidades' : 'Units',
       units: D.units.filter(function (u) { return unitOpen(u.id); }).map(function (u) { return { id: u.id, name: u.icon + ' ' + u.title,
         items: D.bank.filter(function (q) { return q.unit === u.id && qOpen(q.id); }).map(function (q) { return { q: esc(q.q), c: q.choices.map(esc), a: q.answer, why: esc(q.why || '') + (q.page ? ' (' + (es ? 'pág. ' : 'page ') + esc(q.page) + ')' : ''), pic: q.sign ? signHtml(q.sign) : '', keep: q.choices.length === 2 && /^(true|verdadero)$/i.test(q.choices[0]) }; }) }; }) });
   }

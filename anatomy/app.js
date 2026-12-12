@@ -1320,14 +1320,14 @@
       out.push({ q: it.q + (it.sub ? '<div style="font-size:.8em;font-weight:500;opacity:.85;margin-top:4px">' + it.sub + '</div>' : ''), c: it.ch.map(function (c) { return c.t; }), a: r, whys: it.ch.map(function (c) { return c.why || ''; }), pic: pid ? diagram(pid) : '' }); }); });
     return out;
   }
-  function arcadeTiles(post) { return window.KARC ? [{ href: '#arcade/drag' + post, icon: '🏎️', name: 'Drag Strip', sub: 'Race 3 cars: right answers drive you forward' }, { href: '#arcade/cones' + post, icon: '🎁', name: 'Mystery Cones', sub: 'Lift a traffic cone after every right answer' }] : []; }
+  function arcadeTiles(post) { return window.KARC ? [{ href: '#arcade/drag' + post, icon: KARC.tile('pulse', 'drag').icon, name: KARC.tile('pulse', 'drag').name, sub: KARC.tile('pulse', 'drag').sub }, { href: '#arcade/cones' + post, icon: KARC.tile('pulse', 'cones').icon, name: KARC.tile('pulse', 'cones').name, sub: KARC.tile('pulse', 'cones').sub }] : []; }
   function kitTool(p) {
     stopTalk();
     var arcade = p[0] === 'arcade', id = arcade ? p[2] : p[1], sc = arcade && id ? SEC[id] : !arcade && DECKS[id] ? SEC[DECKSEC[id]] : null;
     if (id && (!sc || !secOpen(sc) || (!arcade && kOff('#cards/' + id)))) return page(['#', 'Home'], '<div class="card"><h2>Not open yet</h2><p class="lead">Your teacher hasn’t opened this yet.</p></div>');
     var back = sc ? ['#s/' + sc.id, sc.name] : ['#', 'Home'];
     page(null, '<div id="kit-tool"></div>'); var el = document.getElementById('kit-tool');
-    if (arcade && window.KARC) return KARC.mount(el, { game: p[1], title: sc ? 'Unit ' + sc.num + ': ' + sc.name : 'Every open unit', back: back, readAloud: true, other: '#arcade/' + (p[1] === 'cones' ? 'drag' : 'cones') + (sc ? '/' + sc.id : ''),
+    if (arcade && window.KARC) return KARC.mount(el, { theme: 'pulse', game: p[1], title: sc ? 'Unit ' + sc.num + ': ' + sc.name : 'Every open unit', back: back, readAloud: true, other: '#arcade/' + (p[1] === 'cones' ? 'drag' : 'cones') + (sc ? '/' + sc.id : ''),
       items: (sc ? [sc] : openSecs()).reduce(function (a, x) { return a.concat(kItems(x)); }, []) });
     if (!arcade && window.KPRES && sc) return KPRES.mount(el, { title: DECKS[id][0] + ' flashcards', back: back, readAloud: true, labels: ['Term', 'Meaning'], cards: DECKS[id][1]().filter(function (c) { return !qo(c[0]); }) });
     return home();

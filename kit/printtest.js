@@ -5,7 +5,8 @@
      o.units   [{ id, name, items: [{ q, c: [choices], a: right index, why, pic: image URL or html (optional), keep: true = don't shuffle choices }] }]
      o.back    ['#final', 'Final review']  where Return goes
      o.counts  question counts to offer (default [10, 20, 30, 40, 50]); o.count = the starting pick (default 20)
-     o.unitWord  'Unit' (what to call a part, e.g. 'Section')
+     o.unitWord  'Unit' (what to call a part, e.g. 'Section'); o.unitWords = its plural (default unitWord + 's')
+     o.strings   (2026-12-11) words in another language: { key: text } for any key of S0 in mount ({n}, {t}, {w}, {ws}, {title} are filled in)
    The teacher (or student) picks the units and the number of questions. Choices are shuffled every time ("All of the above" stays last).
    Nothing is saved or sent anywhere. */
 (function () {
@@ -68,24 +69,32 @@
 
   function mount(el, o) {
     css(); o = o || {};
+    var S0 = { head: '🖨️ Print a practice test', none: 'There are no questions to print here yet', noneT: ' (or your teacher hasn’t opened them)', ret: 'Return to', intro: 'Pick what to put on it. You get <b>new questions every time</b>, with the answer key on its own page at the end.',
+      which: 'Which {ws}?', all: 'Pick all', clear: 'Clear', nq: '{n} questions', howMany: 'How many questions?', keyH: 'Answer key', keyOn: 'Add the answer key on a separate page', whyOn: 'Explain each answer in the key', make: 'Make the test',
+      fewer: 'These {ws} have {t} questions, so the test will have {t}.', from: '{n} questions from {t} in all.', pickOne: 'Pick at least one {w}.', every: 'Every {w}', name: 'Name:', date: 'Date:', score: 'Score:',
+      inst: '{n} questions. Fill in the circle next to the best answer.', keyLast: ' The answer key is on the last page.', keyLasts: ' The answer key is on the last pages.', keyTitle: 'Answer key: {title}',
+      ready: '{n} questions are ready. Check them below, then print. To save a PDF, choose <b>Save as PDF</b> in the print window.', print: '🖨️ Print', fresh: '🔀 New questions', edit: 'Change the choices' };
+    var SS = o.strings || {};      // 2026-12-11: other languages (dmv in Spanish)
+    function S(k, v) { var t = SS[k] != null ? SS[k] : S0[k]; for (var x in (v || {})) t = t.split('{' + x + '}').join(v[x]); return t; }
     var back = o.back || ['#', 'Home'], word = o.unitWord || 'Unit', units = (o.units || []).filter(function (u) { return u && u.items && u.items.filter(ok).length; });
     var counts = o.counts || [10, 20, 30, 40, 50], title = o.title || 'Practice test';
-    var ret = '<a class="kt-btn ter" href="' + esc(back[0]) + '">← Return to ' + esc(back[1]) + '</a>';
-    if (!units.length) { el.innerHTML = '<div class="kt"><div class="kt-card"><h2>🖨️ Print a practice test</h2><p>There are no questions to print here yet' + (window.ASLF ? ' (or your teacher hasn’t opened them)' : '') + '.</p>' + ret + '</div></div>'; return; }
+    var wv = { w: word.toLowerCase(), ws: (o.unitWords || word + 's').toLowerCase() };
+    var ret = '<a class="kt-btn ter" href="' + esc(back[0]) + '">← ' + S('ret') + ' ' + esc(back[1]) + '</a>';
+    if (!units.length) { el.innerHTML = '<div class="kt"><div class="kt-card"><h2>' + S('head') + '</h2><p>' + S('none') + (window.ASLF ? S('noneT') : '') + '.</p>' + ret + '</div></div>'; return; }
     var st = { on: units.map(function () { return true; }), n: o.count || 20, key: true, why: true };
     function total() { return units.reduce(function (t, u, i) { return t + (st.on[i] ? u.items.filter(ok).length : 0); }, 0); }
     function form() {
-      el.innerHTML = '<div class="kt"><div class="kt-card"><h2>🖨️ Print a practice test</h2><p>Pick what to put on it. You get <b>new questions every time</b>, with the answer key on its own page at the end.</p>' +
-        '<fieldset><legend>Which ' + esc(word.toLowerCase()) + 's?</legend><div class="kt-row" style="margin:0 0 8px"><button type="button" class="kt-link" id="kt-all">Pick all</button><button type="button" class="kt-link" id="kt-none">Clear</button></div><div class="kt-units">' +
-        units.map(function (u, i) { return '<label><input type="checkbox" data-u="' + i + '"' + (st.on[i] ? ' checked' : '') + '><span>' + esc(u.name) + '</span><small>' + u.items.filter(ok).length + ' questions</small></label>'; }).join('') + '</div></fieldset>' +
-        '<fieldset><legend>How many questions?</legend><div class="kt-counts">' + counts.map(function (c) { return '<label><input type="radio" name="kt-n" value="' + c + '"' + (c === st.n ? ' checked' : '') + '>' + c + '</label>'; }).join('') + '</div></fieldset>' +
-        '<fieldset><legend>Answer key</legend><label class="kt-opt" style="max-width:520px"><input type="checkbox" id="kt-key"' + (st.key ? ' checked' : '') + '><span>Add the answer key on a separate page</span></label>' +
-        '<label class="kt-opt" style="max-width:520px;margin-top:8px"><input type="checkbox" id="kt-why"' + (st.why ? ' checked' : '') + '><span>Explain each answer in the key</span></label></fieldset>' +
-        '<p class="kt-mute" id="kt-sum" aria-live="polite"></p><div class="kt-row"><button type="button" class="kt-btn pri" id="kt-make">Make the test</button>' + ret + '</div></div></div>';
+      el.innerHTML = '<div class="kt"><div class="kt-card"><h2>' + S('head') + '</h2><p>' + S('intro') + '</p>' +
+        '<fieldset><legend>' + esc(S('which', wv)) + '</legend><div class="kt-row" style="margin:0 0 8px"><button type="button" class="kt-link" id="kt-all">' + S('all') + '</button><button type="button" class="kt-link" id="kt-none">' + S('clear') + '</button></div><div class="kt-units">' +
+        units.map(function (u, i) { return '<label><input type="checkbox" data-u="' + i + '"' + (st.on[i] ? ' checked' : '') + '><span>' + esc(u.name) + '</span><small>' + S('nq', { n: u.items.filter(ok).length }) + '</small></label>'; }).join('') + '</div></fieldset>' +
+        '<fieldset><legend>' + S('howMany') + '</legend><div class="kt-counts">' + counts.map(function (c) { return '<label><input type="radio" name="kt-n" value="' + c + '"' + (c === st.n ? ' checked' : '') + '>' + c + '</label>'; }).join('') + '</div></fieldset>' +
+        '<fieldset><legend>' + S('keyH') + '</legend><label class="kt-opt" style="max-width:520px"><input type="checkbox" id="kt-key"' + (st.key ? ' checked' : '') + '><span>' + S('keyOn') + '</span></label>' +
+        '<label class="kt-opt" style="max-width:520px;margin-top:8px"><input type="checkbox" id="kt-why"' + (st.why ? ' checked' : '') + '><span>' + S('whyOn') + '</span></label></fieldset>' +
+        '<p class="kt-mute" id="kt-sum" aria-live="polite"></p><div class="kt-row"><button type="button" class="kt-btn pri" id="kt-make">' + S('make') + '</button>' + ret + '</div></div></div>';
       function sum() {
         var t = total(), s = el.querySelector('#kt-sum');
         s.className = t ? 'kt-mute' : 'kt-err';
-        s.textContent = t ? (t < st.n ? 'These ' + word.toLowerCase() + 's have ' + t + ' questions, so the test will have ' + t + '.' : st.n + ' questions from ' + t + ' in all.') : 'Pick at least one ' + word.toLowerCase() + '.';
+        s.textContent = t ? (t < st.n ? S('fewer', { ws: wv.ws, t: t }) : S('from', { n: st.n, t: t })) : S('pickOne', wv);
         el.querySelector('#kt-make').disabled = !t;
       }
       [].forEach.call(el.querySelectorAll('[data-u]'), function (c) { c.onchange = function () { st.on[+c.getAttribute('data-u')] = c.checked; sum(); }; });
@@ -99,24 +108,24 @@
     }
     function paper(qs) {
       var picked = units.filter(function (u, i) { return st.on[i]; }).map(function (u) { return u.name; });
-      var sub = picked.length === units.length ? 'Every ' + word.toLowerCase() : picked.join(' · ');
+      var sub = picked.length === units.length ? S('every', wv) : picked.join(' · ');
       var test = '<h1>' + esc(title) + '</h1><div style="font:14px system-ui,sans-serif;color:#333">' + esc(sub) + '</div>' +
-        '<div class="kt-lines"><span>Name: <i></i></span><span>Date: <i class="s"></i></span><span>Score: <i class="x"></i> / ' + qs.length + '</span></div>' +
-        '<p class="kt-inst">' + qs.length + ' questions. Fill in the circle next to the best answer.' + (st.key ? ' The answer key is on the last page' + (qs.length > 30 ? 's' : '') + '.' : '') + '</p>' +
+        '<div class="kt-lines"><span>' + S('name') + ' <i></i></span><span>' + S('date') + ' <i class="s"></i></span><span>' + S('score') + ' <i class="x"></i> / ' + qs.length + '</span></div>' +
+        '<p class="kt-inst">' + S('inst', { n: qs.length }) + (st.key ? S(qs.length > 30 ? 'keyLasts' : 'keyLast') : '') + '</p>' +
         qs.map(function (q, k) {
           return '<div class="kt-q"><div class="kt-qt"><span class="kt-qn">' + (k + 1) + '.</span><div>' + q.q + '</div></div>' +
             (q.pic ? '<div class="kt-pic">' + (/^\s*</.test(q.pic) ? q.pic : '<img src="' + esc(q.pic) + '" alt="">') + '</div>' : '') +
             '<ul>' + q.c.map(function (c, j) { return '<li><i></i><b>' + LET[j] + '.</b> <span>' + c + '</span></li>'; }).join('') + '</ul></div>';
         }).join('');
-      var key = st.key ? '<div class="kt-key"><h2>Answer key: ' + esc(title) + '</h2><p class="kt-inst">' + esc(sub) + '</p>' + qs.map(function (q, k) {
+      var key = st.key ? '<div class="kt-key"><h2>' + S('keyTitle', { title: esc(title) }) + '</h2><p class="kt-inst">' + esc(sub) + '</p>' + qs.map(function (q, k) {
         return '<div class="kt-kr"><b>' + (k + 1) + '. ' + LET[q.a] + '</b> (' + esc(plain(q.c[q.a])) + ')' + (st.why && q.why ? '<div class="w">' + esc(plain(q.why)) + '</div>' : '') + '</div>';
       }).join('') + '</div>' : '';
       return '<div class="kt-paper">' + test + key + '</div>';
     }
     function show() {
       var qs = build(units.filter(function (u, i) { return st.on[i]; }), st.n), html = paper(qs);
-      el.innerHTML = '<div class="kt"><div class="kt-card"><h2>🖨️ ' + esc(title) + '</h2><p>' + qs.length + ' questions are ready. Check them below, then print. To save a PDF, choose <b>Save as PDF</b> in the print window.</p>' +
-        '<div class="kt-row"><button type="button" class="kt-btn pri" id="kt-print-btn">🖨️ Print</button><button type="button" class="kt-btn" id="kt-new">🔀 New questions</button><button type="button" class="kt-btn" id="kt-edit">Change the choices</button>' + ret + '</div></div>' + html + '</div>';
+      el.innerHTML = '<div class="kt"><div class="kt-card"><h2>🖨️ ' + esc(title) + '</h2><p>' + S('ready', { n: qs.length }) + '</p>' +
+        '<div class="kt-row"><button type="button" class="kt-btn pri" id="kt-print-btn">' + S('print') + '</button><button type="button" class="kt-btn" id="kt-new">' + S('fresh') + '</button><button type="button" class="kt-btn" id="kt-edit">' + S('edit') + '</button>' + ret + '</div></div>' + html + '</div>';
       el.querySelector('#kt-print-btn').onclick = function () { doPrint(html); };
       el.querySelector('#kt-new').onclick = show;
       el.querySelector('#kt-edit').onclick = form;

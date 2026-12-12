@@ -1769,13 +1769,13 @@
         c: [it[1]].concat(it[3].map(function (w) { return w[0]; })).map(esc), a: 0, why: it[2], whys: [it[2]].concat(it[3].map(function (w) { return w[1]; })) }); }); });
     return out;
   }
-  function arcadeTiles(post) { return window.KARC ? [{ href: '#arcade/drag' + post, icon: '🏎️', name: 'Drag Strip', sub: 'Race 3 cars: right answers drive you forward' }, { href: '#arcade/cones' + post, icon: '🎁', name: 'Mystery Cones', sub: 'Lift a traffic cone after every right answer' }] : []; }
+  function arcadeTiles(post) { return window.KARC ? [{ href: '#arcade/drag' + post, icon: KARC.tile('write', 'drag').icon, name: KARC.tile('write', 'drag').name, sub: KARC.tile('write', 'drag').sub }, { href: '#arcade/cones' + post, icon: KARC.tile('write', 'cones').icon, name: KARC.tile('write', 'cones').name, sub: KARC.tile('write', 'cones').sub }] : []; }
   function kitTool(h) {
     var arcade = h[0] === 'arcade', id = arcade ? h[2] : h[1], s = id ? skill(id) : null;
     if (id && (!s || !skillOpen(s))) return page(['#', 'All skills'], '<div class="card" style="text-align:center"><h2>Not open yet</h2><p class="lead">Your teacher hasn’t opened this skill yet.</p></div>');
     var back = s ? ['#s/' + s.id, 'Skill ' + s.num] : ['#', 'All skills'];
     page(null, '<div id="kit-tool"></div>'); var el = document.getElementById('kit-tool');
-    if (arcade && window.KARC) return KARC.mount(el, { game: h[1], title: s ? 'Skill ' + s.num + ': ' + s.name : 'Skills 5–8', back: back, readAloud: true, other: '#arcade/' + (h[1] === 'cones' ? 'drag' : 'cones') + (s ? '/' + s.id : ''),
+    if (arcade && window.KARC) return KARC.mount(el, { theme: 'write', game: h[1], title: s ? 'Skill ' + s.num + ': ' + s.name : 'Skills 5–8', back: back, readAloud: true, other: '#arcade/' + (h[1] === 'cones' ? 'drag' : 'cones') + (s ? '/' + s.id : ''),
       items: (s ? [s] : openSkills().filter(function (x) { return typeof x.num === 'number'; })).reduce(function (a, x) { return a.concat(kItems(x)); }, []) });
     if (!arcade && window.KPRES && s && !kOff('#cards/' + s.id)) return KPRES.mount(el, { title: 'Skill ' + s.num + ' rule cards: ' + s.name, back: back, readAloud: true, labels: ['Question', 'Answer'],
       cards: CARDS.filter(function (c) { return c[0] === s.id && !qo(c[1]); }).map(function (c) { return [c[1], c[2] + (c[3] ? '<br><span style="display:block;font-size:.7em;font-weight:500;opacity:.85;margin-top:.6em">Example: ' + c[3] + '</span>' : '')]; }) });

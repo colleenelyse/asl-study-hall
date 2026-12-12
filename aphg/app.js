@@ -550,12 +550,12 @@
   /* ---------- 2026-12-11 shared study tools (kit/arcade.js, kit/present.js, kit/printtest.js): this site's questions and cards in the kit's common format.
      Closed units and hidden questions stay out (ready, unitItems); the Teacher Portal's arcade / present / printtest switches guard the routes. ---------- */
   function kItem(it) { return { q: it.q, c: it.ch.map(function (c) { return c.t; }), a: 0, whys: it.ch.map(function (c) { return c.why; }), pic: it.s && HG.g ? HG.g(it.s) : '' }; }      // right answer first here; the kit shuffles
-  function arcadeTiles(pre, post) { return window.KARC ? [{ href: pre + 'drag' + post, icon: '🏎️', name: 'Drag Strip', sub: 'Race 3 cars: right answers drive you forward' }, { href: pre + 'cones' + post, icon: '🎁', name: 'Mystery Cones', sub: 'Lift a traffic cone after every right answer' }] : []; }
+  function arcadeTiles(pre, post) { return window.KARC ? [{ href: pre + 'drag' + post, icon: KARC.tile('map', 'drag').icon, name: KARC.tile('map', 'drag').name, sub: KARC.tile('map', 'drag').sub }, { href: pre + 'cones' + post, icon: KARC.tile('map', 'cones').icon, name: KARC.tile('map', 'cones').name, sub: KARC.tile('map', 'cones').sub }] : []; }
   function kitTool(p) {
     var u = +p[p[0] === 'arcade' ? 2 : 1] || 0, units = ALL.filter(ready), back = u ? ['#u/' + u, 'Unit ' + u] : ['#', 'Home'], F = window.ASLF;
     if (u && units.indexOf(u) < 0) return page(['#', 'Home'], '<div class="card">That unit isn’t open yet.</div>');
     page(null, '<div id="kit-tool"></div>'); var el = document.getElementById('kit-tool');
-    if (p[0] === 'arcade' && window.KARC) return KARC.mount(el, { game: p[1], title: u ? 'Unit ' + u + ': ' + UNITS[u].name : 'Every open unit', back: back, readAloud: true, other: '#arcade/' + (p[1] === 'cones' ? 'drag' : 'cones') + (u ? '/' + u : ''),
+    if (p[0] === 'arcade' && window.KARC) return KARC.mount(el, { theme: 'map', game: p[1], title: u ? 'Unit ' + u + ': ' + UNITS[u].name : 'Every open unit', back: back, readAloud: true, other: '#arcade/' + (p[1] === 'cones' ? 'drag' : 'cones') + (u ? '/' + u : ''),
       items: [].concat.apply([], (u ? [u] : units).map(function (n) { return unitItems(n); })).map(kItem) });
     if (p[0] === 'present' && window.KPRES && u) return F && F.hit && !(F.teacher && !F.preview) && F.hit('#cards/' + u) ? page(back, '<div class="card">Your teacher hasn’t opened these flashcards yet.</div>') :
       KPRES.mount(el, { title: 'Unit ' + u + ' flashcards', back: back, readAloud: true, labels: ['Term', 'Definition'], cards: U(u).cards.filter(function (c) { return !qo(c[0]); }) });

@@ -6,6 +6,7 @@
      o.back      ['#u/3', 'Unit 3']  where Return goes
      o.labels    ['Term', 'Definition'] (optional names for the two sides)
      o.readAloud true = show a 🔊 Read Aloud button (the browser's own voice)
+     o.strings   (2026-12-11) words in another language: { key: text } for any key of S0 in mount; o.lang 'es-US' etc. for the read-aloud voice
    Keys: ← → move, space flips, Home / End jump, F = full screen. Nothing is saved or sent anywhere. */
 (function () {
   'use strict';
@@ -15,7 +16,9 @@
   var voice = null;
   function pv() { if (!window.speechSynthesis) return; var vs = speechSynthesis.getVoices().filter(function (v) { return /^en[-_]US/i.test(v.lang); }); voice = vs.filter(function (v) { return /Samantha|Google US English|Aria|Jenny|Natural/i.test(v.name); })[0] || vs[0] || null; }
   if (window.speechSynthesis) { pv(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', pv); }
-  function say(t) { if (!window.speechSynthesis) return; if (speechSynthesis.speaking) { speechSynthesis.cancel(); return; } var u = new SpeechSynthesisUtterance(t); if (voice) u.voice = voice; u.rate = 0.92; speechSynthesis.speak(u); }
+  function say(t, lang) { if (!window.speechSynthesis) return; if (speechSynthesis.speaking) { speechSynthesis.cancel(); return; } var u = new SpeechSynthesisUtterance(t), v = voice;
+    if (lang && !/^en/i.test(lang)) { u.lang = lang; v = speechSynthesis.getVoices().filter(function (x) { return x.lang.slice(0, 2).toLowerCase() === lang.slice(0, 2).toLowerCase(); })[0] || null; }
+    if (v) u.voice = v; u.rate = 0.92; speechSynthesis.speak(u); }
 
   var CSS = '' +
     '.kp{--kp-card:var(--k-surface,var(--card,#1b1e3a));--kp-card2:var(--k-surface2,var(--card2,var(--bg2,#232749)));--kp-ink:var(--k-ink,var(--ink,#eef0fa));--kp-mute:var(--k-mute,var(--mute,#a4aaca));--kp-line:var(--k-line,var(--line,#353a62));' +
@@ -42,25 +45,30 @@
 
   function mount(el, o) {
     css(); o = o || {};
-    var all = (o.cards || []).filter(function (c) { return c && c[0] != null && c[1] != null; }), back = o.back || ['#', 'Home'], lab = o.labels || ['Front', 'Back'];
-    if (!all.length) { el.innerHTML = '<div class="kp"><h2>🖥️ Present the cards</h2><p>There are no cards here yet.</p><a class="kp-btn ter" href="' + esc(back[0]) + '">← Return to ' + esc(back[1]) + '</a></div>'; return; }
+    var S0 = { title: 'Present the cards', none: 'There are no cards here yet.', ret: 'Return to', prev: '‹ Back', prevL: 'Previous card', flip: 'Flip ↻', next: 'Next ›', nextL: 'Next card', shuffle: '🔀 Shuffle', first: 'Show {side} first',
+      read: '🔊 Read Aloud', readL: 'Read aloud', full: '⛶ Full screen', move: 'move', flipK: 'flip', fullK: 'full screen', space: 'Space', card: 'Card {n} of {t}', hint: 'Click or press Space to flip', hintBack: 'Click or press Space to flip back',
+      aria: '{side}: {text}. Card {n} of {t}. Press to flip.', front: 'Front', back: 'Back' };
+    var SS = o.strings || {};      // 2026-12-11: other languages (dmv in Spanish)
+    function S(k, v) { var t = SS[k] != null ? SS[k] : S0[k]; for (var x in (v || {})) t = t.split('{' + x + '}').join(v[x]); return t; }
+    var all = (o.cards || []).filter(function (c) { return c && c[0] != null && c[1] != null; }), back = o.back || ['#', 'Home'], lab = o.labels || [S('front'), S('back')];
+    if (!all.length) { el.innerHTML = '<div class="kp"><h2>🖥️ ' + S('title') + '</h2><p>' + S('none') + '</p><a class="kp-btn ter" href="' + esc(back[0]) + '">← ' + S('ret') + ' ' + esc(back[1]) + '</a></div>'; return; }
     var cards = all.slice(), n = 0, flipped = false, backFirst = false, shuf = false;
-    el.innerHTML = '<div class="kp" tabindex="-1"><div class="kp-top"><h2>🖥️ ' + esc(o.title || 'Present the cards') + '</h2><span class="kp-n" aria-live="polite"></span></div><div class="kp-bar" aria-hidden="true"><i></i></div>' +
+    el.innerHTML = '<div class="kp" tabindex="-1"><div class="kp-top"><h2>🖥️ ' + esc(o.title || S('title')) + '</h2><span class="kp-n" aria-live="polite"></span></div><div class="kp-bar" aria-hidden="true"><i></i></div>' +
       '<div class="kp-stage"><button type="button" class="kp-card" aria-describedby="kp-hint"></button></div>' +
-      '<div class="kp-row"><button type="button" class="kp-btn" data-k="prev" aria-label="Previous card">‹ Back</button><button type="button" class="kp-btn pri" data-k="flip">Flip ↻</button><button type="button" class="kp-btn" data-k="next" aria-label="Next card">Next ›</button></div>' +
-      '<div class="kp-row"><button type="button" class="kp-btn" data-k="shuf" aria-pressed="false">🔀 Shuffle</button><button type="button" class="kp-btn" data-k="side" aria-pressed="false">Show ' + esc(lab[1].toLowerCase()) + ' first</button>' +
-      (o.readAloud && window.speechSynthesis ? '<button type="button" class="kp-btn" data-k="say" aria-label="Read aloud">🔊 Read Aloud</button>' : '') +
-      (document.fullscreenEnabled ? '<button type="button" class="kp-btn" data-k="full">⛶ Full screen</button>' : '') + '</div>' +
-      '<p class="kp-keys" id="kp-hint"><kbd>←</kbd> <kbd>→</kbd> move · <kbd>Space</kbd> flip' + (document.fullscreenEnabled ? ' · <kbd>F</kbd> full screen' : '') + '</p>' +
-      '<div class="kp-row kp-ret"><a class="kp-btn ter" href="' + esc(back[0]) + '">← Return to ' + esc(back[1]) + '</a></div></div>';
+      '<div class="kp-row"><button type="button" class="kp-btn" data-k="prev" aria-label="' + S('prevL') + '">' + S('prev') + '</button><button type="button" class="kp-btn pri" data-k="flip">' + S('flip') + '</button><button type="button" class="kp-btn" data-k="next" aria-label="' + S('nextL') + '">' + S('next') + '</button></div>' +
+      '<div class="kp-row"><button type="button" class="kp-btn" data-k="shuf" aria-pressed="false">' + S('shuffle') + '</button><button type="button" class="kp-btn" data-k="side" aria-pressed="false">' + esc(S('first', { side: lab[1].toLowerCase() })) + '</button>' +
+      (o.readAloud && window.speechSynthesis ? '<button type="button" class="kp-btn" data-k="say" aria-label="' + S('readL') + '">' + S('read') + '</button>' : '') +
+      (document.fullscreenEnabled ? '<button type="button" class="kp-btn" data-k="full">' + S('full') + '</button>' : '') + '</div>' +
+      '<p class="kp-keys" id="kp-hint"><kbd>←</kbd> <kbd>→</kbd> ' + S('move') + ' · <kbd>' + S('space') + '</kbd> ' + S('flipK') + (document.fullscreenEnabled ? ' · <kbd>F</kbd> ' + S('fullK') : '') + '</p>' +
+      '<div class="kp-row kp-ret"><a class="kp-btn ter" href="' + esc(back[0]) + '">← ' + S('ret') + ' ' + esc(back[1]) + '</a></div></div>';
     var root = el.querySelector('.kp'), card = el.querySelector('.kp-card');
     function size(t) { var L = plain(t).length; return L > 160 ? ' l' : L > 60 ? ' m' : ''; }
     function draw() {
       var c = cards[n], showBack = flipped !== backFirst, t = showBack ? c[1] : c[0];
       card.classList.toggle('back', showBack);
-      card.innerHTML = '<span class="kp-side">' + esc(showBack ? lab[1] : lab[0]) + '</span><span class="kp-txt' + size(t) + '">' + t + '</span><span class="kp-hint">' + (flipped ? 'Click or press Space to flip back' : 'Click or press Space to flip') + '</span>';
-      card.setAttribute('aria-label', (showBack ? lab[1] : lab[0]) + ': ' + plain(t) + '. Card ' + (n + 1) + ' of ' + cards.length + '. Press to flip.');
-      el.querySelector('.kp-n').textContent = 'Card ' + (n + 1) + ' of ' + cards.length;
+      card.innerHTML = '<span class="kp-side">' + esc(showBack ? lab[1] : lab[0]) + '</span><span class="kp-txt' + size(t) + '">' + t + '</span><span class="kp-hint">' + S(flipped ? 'hintBack' : 'hint') + '</span>';
+      card.setAttribute('aria-label', S('aria', { side: showBack ? lab[1] : lab[0], text: plain(t), n: n + 1, t: cards.length }));
+      el.querySelector('.kp-n').textContent = S('card', { n: n + 1, t: cards.length });
       el.querySelector('.kp-bar i').style.width = ((n + 1) / cards.length * 100) + '%';
       el.querySelector('[data-k=prev]').disabled = n === 0; el.querySelector('[data-k=next]').disabled = n >= cards.length - 1;
     }
@@ -73,7 +81,7 @@
     el.querySelector('[data-k=flip]').onclick = flip;
     el.querySelector('[data-k=shuf]').onclick = function () { shuf = !shuf; this.setAttribute('aria-pressed', String(shuf)); cards = shuf ? shuffle(all) : all.slice(); n = 0; flipped = false; draw(); };
     el.querySelector('[data-k=side]').onclick = function () { backFirst = !backFirst; this.setAttribute('aria-pressed', String(backFirst)); flipped = false; draw(); };
-    var sb = el.querySelector('[data-k=say]'); if (sb) sb.onclick = function () { var c = cards[n]; say(plain(flipped !== backFirst ? c[1] : c[0])); };
+    var sb = el.querySelector('[data-k=say]'); if (sb) sb.onclick = function () { var c = cards[n]; say(plain(flipped !== backFirst ? c[1] : c[0]), o.lang); };
     var fb = el.querySelector('[data-k=full]'); if (fb) fb.onclick = full;
     function key(e) {
       if (!root.isConnected) { document.removeEventListener('keydown', key); if (document.fullscreenElement === root) document.exitFullscreen(); return; }

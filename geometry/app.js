@@ -580,13 +580,13 @@
   function kitOn(id, g) { return !!window[g] && unitOpen(id); }
   function kFig(f) { try { return f ? GEO.fig(f) : ''; } catch (e) { return ''; } }
   function kItem(it) { return { q: it.q, c: it.ch.map(function (c) { return c.t; }), a: 0, whys: it.ch.map(function (c) { return c.why; }), pic: kFig(it.f) }; }      // right answer first here; the kit shuffles
-  function arcadeTiles(post) { return kitOn('arcade', 'KARC') ? [{ href: '#/arcade/drag' + post, icon: '🏎️', name: 'Drag Strip', sub: 'Race 3 cars: right answers drive you forward' }, { href: '#/arcade/cones' + post, icon: '🎁', name: 'Mystery Cones', sub: 'Lift a traffic cone after every right answer' }] : []; }
+  function arcadeTiles(post) { return kitOn('arcade', 'KARC') ? [{ href: '#/arcade/drag' + post, icon: KARC.tile('plane', 'drag').icon, name: KARC.tile('plane', 'drag').name, sub: KARC.tile('plane', 'drag').sub }, { href: '#/arcade/cones' + post, icon: KARC.tile('plane', 'cones').icon, name: KARC.tile('plane', 'cones').name, sub: KARC.tile('plane', 'cones').sub }] : []; }
   function kitTool(p) {
     var u = +p[p[0] === 'arcade' ? 2 : 1] || 0, units = ALLU.filter(ready).filter(uOpen), bk = u ? ['#/u/' + u, 'Unit ' + u] : ['#/', 'All Units'];
     if (u && units.indexOf(u) < 0) return home();
-    page('<div id="kit-tool"></div>', p[0] === 'arcade' ? (p[1] === 'cones' ? 'Mystery Cones' : 'Drag Strip') : p[0] === 'present' ? 'Present the cards' : 'Print a practice test');
+    page('<div id="kit-tool"></div>', p[0] === 'arcade' ? (window.KARC ? KARC.tile('plane', p[1]).name : 'Arcade') : p[0] === 'present' ? 'Present the cards' : 'Print a practice test');
     var el = document.getElementById('kit-tool');
-    if (p[0] === 'arcade' && kitOn('arcade', 'KARC')) return KARC.mount(el, { game: p[1], title: u ? 'Unit ' + u + ': ' + UNITS[u].name : 'Every open unit', back: bk, readAloud: true, other: '#/arcade/' + (p[1] === 'cones' ? 'drag' : 'cones') + (u ? '/' + u : ''),
+    if (p[0] === 'arcade' && kitOn('arcade', 'KARC')) return KARC.mount(el, { theme: 'plane', game: p[1], title: u ? 'Unit ' + u + ': ' + UNITS[u].name : 'Every open unit', back: bk, readAloud: true, other: '#/arcade/' + (p[1] === 'cones' ? 'drag' : 'cones') + (u ? '/' + u : ''),
       items: qOf(function (x) { return !u || x.u === u; }).map(kItem) });
     if (p[0] === 'present' && kitOn('present', 'KPRES') && u) return KPRES.mount(el, { title: 'Unit ' + u + ' flashcards', back: bk, readAloud: true, labels: ['Term', 'Meaning'],
       cards: U(u).cards.filter(function (c) { return !qo(c[0]); }).map(function (c) { return [c[0] + (c[2] ? '<div>' + kFig(c[2]) + '</div>' : ''), c[1]]; }) });

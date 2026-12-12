@@ -2048,14 +2048,14 @@
     var q = fromRow(row, uid), w = q.choices.map(function (c) { return esc(c.why || ''); });
     return { q: q.q, c: q.choices.map(function (c) { return esc(c.t); }), a: q.ans, why: esc(q.why || ''), whys: w, pic: q.pic || '', keep: !!q.keep };
   }
-  function arcadeTiles(post) { return window.KARC ? [{ href: '#arcade/drag' + post, icon: '🏎️', name: 'Drag Strip', sub: 'Race 3 cars: right answers drive you forward' }, { href: '#arcade/cones' + post, icon: '🎁', name: 'Mystery Cones', sub: 'Lift a traffic cone after every right answer' }] : []; }
+  function arcadeTiles(post) { return window.KARC ? [{ href: '#arcade/drag' + post, icon: KARC.tile('shop', 'drag').icon, name: KARC.tile('shop', 'drag').name, sub: KARC.tile('shop', 'drag').sub }, { href: '#arcade/cones' + post, icon: KARC.tile('shop', 'cones').icon, name: KARC.tile('shop', 'cones').name, sub: KARC.tile('shop', 'cones').sub }] : []; }
   function kitTool(p) {
     var arcade = p[0] === 'arcade', id = arcade ? p[2] : p[1], u = id ? unit(id) : null;
     if (id && (!u || !unitOpen(id))) return page('Not open yet', '', ['#', 'Home'], '<div class="card">' + NONE_OPEN + '</div>');
     var back = u ? ['#u/' + id, 'Unit ' + u.n] : ['#play', 'Games & simulators'];
     app.innerHTML = '<div id="kit-tool"></div>'; window.scrollTo(0, 0);
     var el = document.getElementById('kit-tool');
-    if (arcade && window.KARC) return KARC.mount(el, { game: p[1], title: u ? 'Unit ' + u.n + ': ' + u.name : 'Every open unit', back: back, readAloud: true, other: '#arcade/' + (p[1] === 'cones' ? 'drag' : 'cones') + (u ? '/' + id : ''),
+    if (arcade && window.KARC) return KARC.mount(el, { theme: 'shop', game: p[1], title: u ? 'Unit ' + u.n + ': ' + u.name : 'Every open unit', back: back, readAloud: true, other: '#arcade/' + (p[1] === 'cones' ? 'drag' : 'cones') + (u ? '/' + id : ''),
       items: (u ? [u] : openUnits()).reduce(function (a, x) { return a.concat(bankRows(x).map(function (r) { return kItem(r, x.id); }).filter(Boolean)); }, []) });
     if (!arcade && window.KPRES && u && !linkOff('#cards/' + id)) return KPRES.mount(el, { title: 'Unit ' + u.n + ' flashcards: ' + u.name, back: back, readAloud: true, labels: ['Term', 'Answer'], cards: u.cards.filter(function (c) { return !qOff(c[0]); }) });
     return home();
