@@ -555,6 +555,31 @@
     } }]
   };
 
+  // 2026-12-12: a flagger with a STOP / SLOW paddle (handbook: stop for a handheld STOP sign until the flagger signals it is safe to go).
+  S['flagger'] = {
+    title: 'A flagger with a STOP paddle',
+    parts: [{ label: '', make: function () {
+      var A = new Car('A', 'blue', lanePath([[190, 345], [190, 196], 'stop', [190, 176], [190, 150, 150, 112], [150, -60], 'end']), 0);
+      A.go('stop', 'out', 46).until(8.6).go('end', 'in', 30);
+      var B = new Car('B', 'red', lanePath([[150, -60], [150, 345], 'end']), 3.2, { hide: true }); B.go('end', '', 70);
+      var F = new Car('f', 'white', lanePath([[221, 150], [221, 149], 'end']), 0, { art: 'road-construction-worker', w: 17, h: 27, label: '', plain: true });
+      var g = '<rect width="300" height="300" fill="' + GRASS + '"/><rect x="130" y="0" width="80" height="300" fill="' + ROAD + '"/>' + wline(170, 0, 170, 300, YEL, 2) + wline(131, 0, 131, 300) + wline(209, 0, 209, 300);
+      for (var i = 0; i <= 5; i++) g += pic('traffic-cone', 203 - i * 6 - 6, 128 - i * 12 - 7.5, 12, 15);   // taper closes your lane after the flagger
+      for (var y2 = 56; y2 > -10; y2 -= 20) g += pic('traffic-cone', 167, y2 - 7.5, 12, 15);
+      g += '<rect x="178" y="0" width="30" height="56" fill="#7a5a3a" opacity=".6"/>' + sign(250, 250, ['FLAGGER', 'AHEAD'], '#ff8a1a');
+      var paddle = '<g class="pdl" transform="translate(236,128)"><line x1="0" y1="10" x2="0" y2="34" stroke="#444" stroke-width="2"/>' +
+        '<g class="pS"><polygon points="' + oct(0, 0, 11) + '" fill="#c8102e" stroke="#fff" stroke-width="1.5"/><text y="3.5" text-anchor="middle" font-family="Arial" font-weight="900" font-size="7" fill="#fff">STOP</text></g>' +
+        '<g class="pW" opacity="0"><polygon points="0,-12 12,0 0,12 -12,0" fill="#ff8a1a" stroke="#111" stroke-width="1.2"/><text y="3" text-anchor="middle" font-family="Arial" font-weight="900" font-size="6.5" fill="#111">SLOW</text></g></g>';
+      return { under: g, over: paddle, cars: [A, B, F], end: 13, hud: hudBox('spd', 8, 8, 92), tick: function (svg, t) {
+        var slow = t >= 8.2; svg.querySelector('.pS').setAttribute('opacity', slow ? 0 : 1); svg.querySelector('.pW').setAttribute('opacity', slow ? 1 : 0);
+        hudSet(svg, 'spd', 'A: ' + Math.round(speedOf(A, t) * 0.81) + ' mph'); }, cap: [
+        [0, 'A flagger ahead is holding up a <b>STOP</b> paddle.'],
+        [1.4, '<b>A</b> slows down and <b>stops</b> before the flagger, just like at a stop sign.'],
+        [3.4, 'Only one lane is open. Traffic from the other way goes first, so <b>A</b> waits.'],
+        [8.2, 'The paddle turns to <b>SLOW</b>. Now <b>A</b> may go, slowly and carefully, through the open lane.']] };
+    } }]
+  };
+
   S['school-zone'] = {
     title: 'School zone and crossing guard',
     parts: [{ label: '', make: function () {

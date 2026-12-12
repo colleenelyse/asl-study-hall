@@ -933,5 +933,32 @@
     round();
   }
 
-  window.DRILLS3 = { safe55: function (m) { css(); safe55(m); }, sos: function (m) { css(); sos(m); }, size: function (m) { css(); size(m); }, control: function (m) { css(); control(m); }, turns: function (m) { css(); turns(m); }, reverse: function (m) { css(); reverse(m); }, moves: function (m) { css(); moves(m); }, parallel: function (m) { css(); parallel(m); }, bus: function (m) { css(); bus(m); }, truck: function (m) { css(); truck(m); }, next: function (m) { css(); next(m); }, car: function (m) { css(); carCheck(m); }, buy: function (m) { css(); buy(m); }, visit: function (m) { css(); visit(m); }, tonight: function (m) { css(); tonight(m); }, pulled: function (m) { css(); pulled(m); }, mistake: function (m) { css(); spotMistake(m); }, detective: function (m) { css(); detective(m); }, moments: MOMENTS, pairs: PAIRS };
+  // ===================== 👀 Road Ahead (2026-12-12, Colleen's driver's-seat scenes in anim/ahead) =====================
+  // Picture -> choose -> short why + an animated view from above of the right move (anim.js scenes). Add scenes here as new pictures arrive.
+  var AH = 'anim/ahead/';
+  var AQS = [
+    ['move-over-shoulder', 'A police car is stopped on the shoulder with its lights flashing. The lane to your left is open.', ['Slow down, and move into the left lane if it is safe.', 'Keep going at the same speed in your lane.', 'Stop in your lane until the police car leaves.'], 'Scott’s Law: when an emergency vehicle is stopped with its lights flashing, slow down and change to a lane away from it if you safely can. If you can’t move over, slow down even more.', ['special-stops', 1], 'move-over', 'The view from the driver’s seat on a highway. A police car with flashing lights is stopped on the right shoulder behind another car.'],
+    ['work-zone-flagger', 'A road worker ahead is holding up a STOP paddle.', ['Stop, and wait until the flagger signals you to go.', 'Slow down and drive past carefully.', 'Go around the flagger on the left.'], 'A flagger’s STOP paddle works like a stop sign. Stop, and wait until the flagger signals that it is safe to go. Then drive slowly past the workers.', ['signs', 9], 'flagger', 'The view from the driver’s seat on a country road. A road worker in a bright vest holds up a STOP paddle. Cones line the road, and a digger works beside it.']];
+  function ahead(main) {
+    var deck = shuffle(AQS), i = 0, right = 0;
+    function round() {
+      if (i >= deck.length) { if (right === deck.length) did('ahead:perfect'); return score(main, '👀', right, deck.length, '🎉 You read the road ahead!', '#/ahead', ['#/detective', '🎫 Ticket Detective']); }
+      var P = deck[i], order = shuffle([0, 1, 2]);
+      frame(main, '👀 Road Ahead', i, deck.length);
+      main.querySelector('#dv').innerHTML = '<img src="' + AH + P[0] + '.jpg" alt="' + esc(P[6]) + '" style="width:100%;max-height:44vh;object-fit:cover;border-radius:12px">';
+      main.querySelector('#dq').innerHTML = '<p>' + esc(P[1]) + '</p><p><b>What should you do?</b></p><div class="opts">' + order.map(function (k) { return '<button class="opt" data-k="' + k + '"><span>' + esc(P[2][k]) + '</span></button>'; }).join('') + '</div><div id="dfb"></div>';
+      main.querySelectorAll('#dq .opt').forEach(function (b) { b.onclick = function () {
+        var ok = b.getAttribute('data-k') === '0'; if (ok) right++;
+        main.querySelectorAll('#dq .opt').forEach(function (x) { x.disabled = true; if (x.getAttribute('data-k') === '0') x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
+        fb(main, ok, '<b>' + (ok ? '✅ Right!' : '❌ The answer is: ' + esc(P[2][0])) + '</b><div>' + esc(P[3]) + '</div>' +
+          (window.ANIM && window.ANIM.has(P[5]) ? '<p style="margin:10px 0 4px"><b>▶ <span>Watch it from above</span></b></p><div class="anim" data-anim="' + P[5] + '"></div>' : '') +
+          (!ok && window.PERMIT_MISS && window.PERMIT_MISS(P[4], P[1] + ' ' + P[2][0] + ' ' + P[3]) ? '<div class="small">🔁 A question about this is now in your Smart review.</div>' : '') + lesson(P[4]));
+        if (window.ANIM) { window.ANIM.mount(main.querySelector('#dfb')); setTimeout(function () { var pb = main.querySelector('#dfb [data-a=play]'); if (pb && !/Pause|Pausa/.test(pb.textContent)) pb.click(); }, 400); }
+        nextBtn(main, i + 1 >= deck.length, function () { i++; round(); window.scrollTo(0, 0); });
+      }; });
+    }
+    round();
+  }
+
+  window.DRILLS3 = { ahead: function (m) { css(); ahead(m); }, safe55: function (m) { css(); safe55(m); }, sos: function (m) { css(); sos(m); }, size: function (m) { css(); size(m); }, control: function (m) { css(); control(m); }, turns: function (m) { css(); turns(m); }, reverse: function (m) { css(); reverse(m); }, moves: function (m) { css(); moves(m); }, parallel: function (m) { css(); parallel(m); }, bus: function (m) { css(); bus(m); }, truck: function (m) { css(); truck(m); }, next: function (m) { css(); next(m); }, car: function (m) { css(); carCheck(m); }, buy: function (m) { css(); buy(m); }, visit: function (m) { css(); visit(m); }, tonight: function (m) { css(); tonight(m); }, pulled: function (m) { css(); pulled(m); }, mistake: function (m) { css(); spotMistake(m); }, detective: function (m) { css(); detective(m); }, moments: MOMENTS, pairs: PAIRS };
 })();
