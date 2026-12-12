@@ -210,6 +210,31 @@ table.dt th{background:var(--k-surface2)}
 .labout{margin-top:12px}.labout ul{padding-left:20px;margin:4px 0}
 .sym{font-family:"Cambria Math","STIX Two Math","Noto Sans Math","Segoe UI Symbol","DejaVu Sans",serif;font-size:1.12em;font-style:normal;line-height:1}
 .foot{color:var(--k-mute);font-size:14px;text-align:center;margin:32px 0 8px}
+/* 2026-12-12 Am I Ready? + Formula and Theorem Sheet */
+.rp-date{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 6px}
+.rp-date input{font:inherit;font-size:17px;min-height:44px;padding:4px 10px;border:2px solid var(--k-line);border-radius:8px}
+.rp-left{font-weight:800;color:var(--k-accent)}
+.rp-meter{display:flex;height:18px;border-radius:999px;overflow:hidden;background:var(--k-line);margin:14px 0 8px}
+.rp-meter i{display:block}.rm-grn{background:#2e9d5b}.rm-yel{background:#e8b923}.rm-red{background:#d9534f}.rm-gray{background:#b9bec7}
+.rp-key{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.rp-list{list-style:none;margin:8px 0;padding:0;display:grid;gap:8px}
+.rp-task{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 12px;border:2px solid var(--k-line);border-radius:10px;background:var(--k-bg)}
+.rp-task .rp-name{flex:1 1 220px}.rp-task small{display:block;color:var(--k-mute);font-size:14px}
+.rp-task .k-status{min-width:118px;text-align:center}
+.rp-day{border:2px solid var(--k-line);border-radius:10px;margin:8px 0;padding:0 12px;background:var(--k-bg)}
+.rp-day>summary{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;cursor:pointer;min-height:44px;align-items:center;font-size:16px}
+.rp-day>summary span{color:var(--k-mute)}.rp-today{border-color:var(--k-accent)}
+.rp-unit>summary{cursor:pointer;min-height:44px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fs-find{font:inherit;font-size:16px;min-height:44px;padding:4px 12px;border:2px solid var(--k-line);border-radius:8px;flex:1 1 240px;max-width:420px}
+.fs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.fs-item{border:2px solid var(--k-line);border-left:6px solid var(--uc);border-radius:10px;padding:10px 12px;background:var(--k-bg);break-inside:avoid}
+.fs-h{display:flex;gap:8px;justify-content:space-between;align-items:baseline;flex-wrap:wrap}
+.fs-tag{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--k-mute)}
+.fs-b{margin:4px 0}.fs-fig .zoom{max-width:220px}.fs-fig svg{max-height:140px;width:auto}
+.fs-foot{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:6px;font-size:15px}
+@media print{header,.k-bar,.noprint,.foot,#scrBtn{display:none!important}:root,html,body{background:#fff!important}.fs-item .dt th,.fs-item .dt td{background:#fff!important;color:#000!important;border-color:#bbb!important}.fs-top .mute{color:#444!important}.card.fs-top{border:0;box-shadow:none;padding:0;background:#fff!important;color:#000!important}.fs-top .lead{display:none}
+ .fs-grid{display:block;columns:2;column-gap:14px}.fs-item{margin:0 0 6px;padding:5px 8px;font-size:10pt;display:inline-block;width:100%}.fs-fig svg{max-height:90px}.zb{display:none}
+ body,#app{background:#fff!important;color:#000!important}.fs-item{background:#fff!important;color:#000!important;border-color:#bbb}.fs-tag{color:#444!important}.fs-unit h3{color:#000}.fs-fig .zoom{background:#12142a!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;border-radius:6px;padding:2px}}
 </style>
 </head>
 <body>
@@ -239,7 +264,7 @@ table.dt th{background:var(--k-surface2)}
 <script src="sims-e.js?v=1"></script>
 <script src="sims-f.js?v=1"></script>
 <script src="proof.js?v=1"></script>
-<script src="photos.js?v=9"></script>
+<script src="photos.js?v=10"></script>
 <script src="../kit/steps-core.js?v=2"></script>
 <script src="steps.js?v=1"></script>
 <script src="../kit/summit-core.js?v=1"></script>
@@ -248,7 +273,7 @@ table.dt th{background:var(--k-surface2)}
 <script src="../kit/present.js?v=2"></script>
 <script src="../kit/printtest.js?v=2"></script>
 <script src="draw.js?v=1"></script>
-<script src="app.js?v=14"></script>
+<script src="app.js?v=15"></script>
 <script src="scratch.js?v=1"></script>
 </body>
 </html>

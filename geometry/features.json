@@ -623,6 +623,25 @@
    ]
   },
   {
+   "id": "ready",
+   "name": "📋 Am I Ready? (lesson colors and a study plan to the final)",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "ready",
+    "check"
+   ]
+  },
+  {
+   "id": "sheet",
+   "name": "📄 Formula and Theorem Sheet",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "sheet"
+   ]
+  },
+  {
    "id": "cards",
    "name": "Flashcards",
    "kind": "section",
