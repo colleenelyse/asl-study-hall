@@ -13,10 +13,11 @@
 
   function emit() { listeners.forEach(function (f) { try { f(state()); } catch (e) {} }); }
   function state() { return { on: items.length > 0, paused: paused, label: items[idx] && items[idx].label || '' }; }
-  function voices() { return syn ? syn.getVoices().filter(function (v) { return /^en/i.test(v.lang); }) : []; }
+  window.KVOICE_SITE_PICKS = true;      // 2026-12-12: kit/voice.js leaves Adulting's own voice setting alone; its ranking picks the default and hides joke voices
+  function voices() { return syn ? (window.KVOICE ? KVOICE.list('en-US') : syn.getVoices().filter(function (v) { return /^en/i.test(v.lang); })) : []; }
   function pickVoice() {
     var vs = voices(); if (!vs.length) return null;
-    return vs.find(function (v) { return v.voiceURI === S.voice; }) || vs.find(function (v) { return /Google US English/.test(v.name); }) || vs.find(function (v) { return /en-US/i.test(v.lang) && v.localService; }) || vs.find(function (v) { return /en-US/i.test(v.lang); }) || vs[0];
+    return vs.find(function (v) { return v.voiceURI === S.voice; }) || (window.KVOICE && KVOICE.pick('en-US')) || vs.find(function (v) { return /Google US English/.test(v.name); }) || vs.find(function (v) { return /en-US/i.test(v.lang) && v.localService; }) || vs.find(function (v) { return /en-US/i.test(v.lang); }) || vs[0];
   }
   function hidden(n) { for (var e = n; e && e !== document.body; e = e.parentElement) { if (e.hasAttribute && (e.hasAttribute('inert') || e.hidden)) return true; var cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden') return true; } return false; }
   // the element's readable text, and where each piece of it came from (for word highlighting)
