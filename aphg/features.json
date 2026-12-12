@@ -570,6 +570,15 @@
    ]
   },
   {
+   "id": "exam",
+   "name": "Full practice AP exam (both sections, estimated AP score)",
+   "kind": "section",
+   "added": "2026-12-12",
+   "match": [
+    "exam"
+   ]
+  },
+  {
    "id": "sg",
    "name": "Final study guide terms",
    "kind": "section",

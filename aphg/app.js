@@ -3,7 +3,7 @@
   var app = document.getElementById('app');
   HG.labs = HG.labs || {}; HG.labOrder = HG.labOrder || []; HG.drill = HG.drill || {}; HG.drillOrder = HG.drillOrder || [];
   var KEY = 'aslcool-aphg-v1';
-  var store = { best: {}, bank: {}, cards: {}, frq: {}, tally: {}, seen: {}, daily: {} };
+  var store = { best: {}, bank: {}, cards: {}, frq: {}, tally: {}, seen: {}, daily: {}, exam: {}, frqtxt: {} };
   try { var sv = JSON.parse(localStorage.getItem(KEY)); if (sv) for (var k in store) if (sv[k]) store[k] = sv[k]; } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
 
@@ -140,6 +140,7 @@
     }
     function finish(timeUp) {
       clearInterval(timerId);
+      if (o.hold) { o.hold({ right: right, total: items.length, log: log, timeUp: !!timeUp }); return; }   // 2026-12-12: the practice AP exam takes over after Section I (exam.js)
       var done = log.length, score = Math.round(right / items.length * 100);
       if (o.key) { if (store.best[o.key] == null || score > store.best[o.key]) store.best[o.key] = score; save(); }
       var byU = {};
@@ -196,7 +197,7 @@
     var low = null; for (var v = 1; v <= 4; v++) if (ready(v) && unitBest(v) < 80 && (!low || unitBest(v) < unitBest(low))) low = v;
     if (low) return ['#u/' + low, UNITS[low].emoji, 'Bring Unit ' + low + ' up to 80%', 'Your best so far: ' + unitBest(low) + '%. Try the quiz again.'];
     if (store.best.sem1 == null) return ['#final/sem1', '🎓', 'Take the Semester 1 practice final', 'Units 1 to 4, built like your class final.'];
-    if (!Object.keys(store.frq).length) return ['#frq', '✍️', 'Try a free-response question', 'Write your answer on paper, then check it.'];
+    if (!Object.keys(store.frq).length) return ['#frq', '✍️', 'Try a free-response question', 'Type your answer, then score it with the checklist.'];
     return ['#final/sem1', '🎓', 'Beat your practice final score (' + store.best.sem1 + '%)', 'Try test mode with the timer: 60 questions in 60 minutes.'];
   }
   /* 2026-12-12 home chooser (kit/path.js, same pattern as apgov): one question at a time, built from her class's Canvas course
@@ -246,11 +247,12 @@
           { href: '#final/ap', icon: '🏁', name: 'AP practice final', sub: 'All 7 units, weighted like the AP exam', best: store.best.final },
           HG.drillOrder.length ? { href: '#drills', icon: '⚡', name: 'Drills', sub: 'Sort, order, match, crunch, and explain' } : null, daily, review].filter(Boolean) },
         { key: 'write', icon: '✍️', label: 'The free-response part', sub: 'Three 7-part questions on the AP exam', title: 'Free-response practice', items: [
-          { href: '#frq', icon: '✍️', name: 'Free-response practice', sub: 'Write on paper, then check' },
+          { href: '#frq', icon: '✍️', name: 'Free-response practice', sub: 'Type each part, then score it point by point' },
           HG.drill.explain ? { href: '#drill/explain', icon: HG.drill.explain.icon, name: esc(HG.drill.explain.name), sub: 'Claim, because, and a real example' } : null,
           HG.drill.order ? { href: '#drill/order', icon: HG.drill.order.icon, name: esc(HG.drill.order.name), sub: 'Cause-and-effect steps in order' } : null].filter(Boolean) },
         { key: 'test', icon: '📝', label: 'Test myself', sub: 'Score at the end', title: 'Test yourself', items: [
-          { href: '#final/ap', icon: '⏱️', name: 'AP practice final', sub: 'Pick Test mode and the timer', best: store.best.final },
+          { href: '#exam', icon: '🏁', name: 'Full practice AP exam', sub: 'Both sections, timed, with an estimated AP score (1–5)' },
+          { href: '#final/ap', icon: '⏱️', name: 'AP practice final', sub: 'Multiple choice only: pick Test mode and the timer', best: store.best.final },
           window.KPRINT ? { href: '#printtest', icon: '🖨️', name: 'Print a practice test', sub: 'On paper, with an answer key' } : null].filter(Boolean) }
       ] } },
       { key: 'play', icon: '🎮', label: 'I just want to play a game', sub: 'Solo, or with your class', next: { q: 'Who is playing?', opts: [
@@ -286,7 +288,7 @@
         : '<a class="review" href="#daily" style="background:linear-gradient(135deg,#1f8a5b,#2f8fd6)"><span class="big">📅</span><span><small>' + (streak() ? '🔥 ' + streak() + '-day streak' : 'Start a streak') + '</small><b>Daily 10</b>10 quick questions aimed at your weak spots and saved mistakes.</span></a>') +
       '<div class="sem">Final exam review</div>' +
       '<div class="card"><div class="actions" style="margin-top:0">' +
-      '<a class="btn primary" href="#final/sem1">🎓 Practice final</a>' + ((HG.SG || []).length ? '<a class="btn" href="#sg">📋 Study guide terms</a>' : '') + (HG.drillOrder.length ? '<a class="btn" href="#drills">⚡ Drills</a>' : '') + (HG.labOrder.length ? '<a class="btn" href="#labs">🧪 Labs</a>' : '') + '<a class="btn" href="#frq">✍️ Free-response practice</a><a class="btn" href="#graphs">🗺️ Models and diagrams</a><a class="btn" href="#sheet">📄 Cheat sheet</a>' +
+      '<a class="btn primary" href="#final/sem1">🎓 Practice final</a>' + ((HG.SG || []).length ? '<a class="btn" href="#sg">📋 Study guide terms</a>' : '') + (HG.drillOrder.length ? '<a class="btn" href="#drills">⚡ Drills</a>' : '') + (HG.labOrder.length ? '<a class="btn" href="#labs">🧪 Labs</a>' : '') + '<a class="btn" href="#exam">🏁 Practice AP exam</a><a class="btn" href="#frq">✍️ Free-response practice</a><a class="btn" href="#graphs">🗺️ Models and diagrams</a><a class="btn" href="#sheet">📄 Cheat sheet</a>' +
       '<a class="btn" href="#cards/all">🃏 All flashcards</a>' + (window.KPRINT ? '<a class="btn" href="#printtest">🖨️ Print a practice test</a>' : '') + arcadeTiles('#arcade/', '').map(function (x) { return '<a class="btn" href="' + x.href + '">' + x.icon + ' ' + x.name + '</a>'; }).join('') + '<a class="btn" href="#review">🔁 Review my mistakes' + (bank ? ' (' + bank + ')' : '') + '</a><a class="btn" href="#progress">📊 My progress</a></div></div>' +
       '<div class="sem">Semester 1 units (on your final)</div><div class="utiles">' + tiles + '</div><div class="sem">Semester 2 units (spring)</div><div class="utiles">' + tiles2 + '</div>' +
       gamesCard() +
@@ -506,35 +508,10 @@
         return '<a class="act" href="#frq/' + u + '/' + i + '"><span class="ai">✍️</span><span><div class="an">' + esc(x.title) + '</div><div class="ap">' + x.parts.length + ' parts</div></span>' + (s ? '<span class="lt">' + s[0] + '/' + s[1] + '</span>' : '') + '</a>';
       }).join('') + '</div>';
     });
-    var intro = 'The AP exam has 3 free-response questions in 75 minutes, each worth 7 points (parts A through G). Question 1 has no stimulus, question 2 has one (a map, chart, or picture), and question 3 has two. Graders give a point for each part you answer correctly, using the task verb: identify, describe, explain, or compare. Write your answer on paper first, then check yourself against the model answer.';
+    var intro = 'The AP exam has 3 free-response questions in 75 minutes, each worth 7 points (parts A through G). Question 1 has no stimulus, question 2 has one (a map, chart, or picture), and question 3 has two. Graders give a point for each part you answer correctly, using the task verb: identify, describe, explain, or compare. Type your answer to each part (or write it on paper), then check it against the model answer and tick the scoring checklist: you earn the point only when every box is ticked.';
     page(only ? ['#u/' + only, 'Unit ' + only] : ['#', 'Home'], '<div class="card"><h2>✍️ Free-response practice</h2><p class="lead">' + intro + ' ' + sayBtn(intro) + '</p>' +
       '<p class="small">Task verbs: <b>Identify</b> = name it. <b>Describe</b> = give details of what it is or how it looks. <b>Explain</b> = say why or how, with cause and effect. <b>Compare</b> = say how two things are alike or different. Always name a real example when a part asks for one.</p></div>' + (out || '<div class="card">Coming soon.</div>'));  }
-  function frqPage(u, i) {
-    var f = U(u).frq[i]; if (!f) return frqList();
-    var k = 0, got = [];
-    function show() {
-      var done = f.parts.slice(0, k).map(function (p, j) { return '<div class="frqpart"><b>' + p.q + '</b><div class="model">' + p.a + '<div class="pts">' + (got[j] ? '✅ You got this point.' : '🔁 Not yet: review this one.') + '</div></div></div>'; }).join('');
-      var cur = f.parts[k];
-      var body = '<div class="card"><h2>' + esc(f.title) + '</h2><div class="qtxt" style="font-weight:500">' + f.setup + ' ' + sayBtn(f.setup) + '</div>' + (f.s ? dia(f.s) : '') + done;
-      if (cur) {
-        body += '<div class="frqpart"><b>' + cur.q + '</b> ' + sayBtn(cur.q) + '<p class="small">Answer on paper first. Then:</p><div class="actions"><button class="btn primary" id="show">Show the model answer</button></div><div id="ans"></div></div>';
-      } else {
-        var s = got.filter(Boolean).length; store.frq[u + ':' + i] = [s, f.parts.length]; save();
-        body += (f.g ? '<h3>The model</h3>' + dia(f.g) : '') + '<div class="msg ' + (s === f.parts.length ? 'good' : 'info') + '">You earned ' + s + ' of ' + f.parts.length + ' points. ' + (s === f.parts.length ? '🌟 Full marks!' : 'Look at the parts marked “Not yet,” then try another question.') + '</div>' +
-          '<div class="actions"><a class="btn primary" href="#frq">More free-response</a><a class="btn" href="#u/' + u + '">Unit ' + u + '</a></div>';
-      }
-      page(['#frq', 'Free-response'], body + '</div>');
-      var b = document.getElementById('show');
-      if (b) b.onclick = function () {
-        document.getElementById('ans').innerHTML = '<div class="model">' + cur.a + ' ' + sayBtn(cur.a) + '<div class="pts">To earn the point: ' + cur.pts + '</div></div>' + (f.g && k === 0 ? '' : '') +
-          '<p><b>Did your answer earn the point?</b></p><div class="actions"><button class="btn primary" id="y">✅ Yes</button><button class="btn" id="n">🔁 Not yet</button></div>';
-        b.remove();
-        document.getElementById('y').onclick = function () { got[k] = true; k++; show(); };
-        document.getElementById('n').onclick = function () { got[k] = false; k++; show(); };
-      };
-    }
-    show();
-  }
+  function frqPage(u, i) { return HG.frqPractice(u, i); }   // 2026-12-12: type, check, and score each part with a checklist (exam.js)
 
   /* ---------- graphs ---------- */
   function graphsPage() {
@@ -662,6 +639,7 @@
       if (p[0] === 'arcade' || p[0] === 'present' || p[0] === 'printtest') return kitTool(p);
       if (p[0] === 'quiz') return quizRoute(+p[1], p[2], p[3]);
       if (p[0] === 'final') return finalPage(p[1]);
+      if (p[0] === 'exam') return HG.examPage();
       if (p[0] === 'sg') return sgPage(p[1] ? +p[1] : 0);
       if (p[0] === 'sgquiz') { var su = +p[1] || 0; return runQuiz({ title: 'Study guide terms' + (su ? ': Unit ' + su : ''), key: 'sg' + su, back: ['#sg' + (su ? '/' + su : ''), 'Study guide terms'], items: sgItems(su, 10), remake: function () { return sgItems(su, 10); } }); }
       if (p[0] === 'sgcards') return sgCards(+p[1] || 0);
@@ -680,6 +658,7 @@
       home();
     } catch (e) { console.error(e); page(['#', 'Home'], '<div class="card">Something went wrong on this page. <a href="#">Go home</a></div>'); }
   }
+  HG.core = { page: page, dia: dia, esc: esc, sayBtn: sayBtn, stopTalk: stopTalk, shuffle: shuffle, store: function () { return store; }, save: save, U: U, UNITS: UNITS, ready: ready, unitOpen: unitOpen, weighted: weighted, runQuiz: runQuiz, item: item, confetti: confetti, CLOSED_MSG: CLOSED_MSG };   // for exam.js
   window.addEventListener('hashchange', route);
   route();
 })();
