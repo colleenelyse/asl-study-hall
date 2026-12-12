@@ -851,6 +851,15 @@
    ]
   },
   {
+   "id": "draw",
+   "name": "✏️ Draw on it (mark up the real-life pictures with a stylus)",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "draw-on-picture"
+   ]
+  },
+  {
    "id": "games",
    "name": "Games (class games and solo games)",
    "kind": "section",

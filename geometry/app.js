@@ -239,7 +239,8 @@
     if (!PF || PF.show('photos')) ((GEO.photos || {})[id] || []).forEach(function (ph) {
       var hasC = !!(GEO.cartoons || {})[ph.src], cart = ph.only === 'cartoon' || (hasC && PSTY === 'cartoon');
       h += '<figure class="card real"><div class="rpic"><img src="img/' + (cart ? 'cartoon/' : 'real/') + ph.src + '.jpg" alt="' + esc(ph.alt) + '" loading="lazy" data-src="' + esc(ph.src) + '">' +
-        (hasC && ph.only !== 'cartoon' ? '<div class="rsw" role="group" aria-label="Picture style"><button type="button" data-psty="photo" aria-pressed="' + !cart + '">Photo</button><button type="button" data-psty="cartoon" aria-pressed="' + cart + '">Cartoon</button></div>' : '') + '</div>' +
+        (hasC && ph.only !== 'cartoon' ? '<div class="rsw" role="group" aria-label="Picture style"><button type="button" data-psty="photo" aria-pressed="' + !cart + '">Photo</button><button type="button" data-psty="cartoon" aria-pressed="' + cart + '">Cartoon</button></div>' : '') +
+        (window.GEODRAW && (!PF || PF.show('draw')) ? '<button type="button" class="k-btn k-secondary rdraw" data-rdraw>✏️ <span>Draw on it</span></button>' + (PF && PF.mark ? PF.mark('draw') : '') : '') + '</div>' +
         '<figcaption><div class="label">' + I('lab') + ' See it in real life' + (PF && PF.mark ? PF.mark('photos') : '') + '</div><p>' + ph.cap + '</p>' +
         '<div class="rq"><b>Think about it:</b> ' + ph.q + '</div>' +
         '<button class="k-btn k-secondary" type="button" data-rshow>Show the answer</button><div class="ra" hidden><b>Answer:</b> ' + ph.a + '</div></figcaption></figure>';
@@ -264,6 +265,14 @@
         im.src = 'img/' + (v === 'cartoon' ? 'cartoon/' : 'real/') + im.getAttribute('data-src') + '.jpg';
         sw.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x.getAttribute('data-psty') === v)); }); });
       if (window.KIT && KIT.announce) KIT.announce(v === 'cartoon' ? 'Showing cartoons' : 'Showing photos'); }); });
+    app.querySelectorAll('[data-rdraw]').forEach(function (b) {   // Draw on it (draw.js, 2026-12-12)
+      var f = b.closest('.real'), im = f.querySelector('img'), lab = b.querySelector('span');
+      function mark() { lab.textContent = GEODRAW.has(im.getAttribute('src')) ? 'Keep drawing' : 'Draw on it'; }
+      mark(); f.querySelectorAll('[data-psty]').forEach(function (x) { x.addEventListener('click', function () { setTimeout(mark, 0); }); });
+      b.addEventListener('click', function () {
+        var rq = f.querySelector('.rq'), ra = f.querySelector('.ra');
+        GEODRAW.open({ img: im.getAttribute('src'), alt: im.alt, title: 'Lesson ' + id, q: rq ? rq.innerHTML.replace(/^<b>Think about it:<\/b>\s*/, '') : '', a: ra ? ra.innerHTML.replace(/^<b>Answer:<\/b>\s*/, '') : '', onClose: mark });
+      }); });
     app.querySelectorAll('[data-rshow]').forEach(function (b) { b.addEventListener('click', function () { var a = b.nextElementSibling; a.hidden = !a.hidden; b.textContent = a.hidden ? 'Show the answer' : 'Hide the answer'; }); });
     app.querySelectorAll('.ex').forEach(function (ex) {
       var steps = ex.querySelectorAll('.steps li'), ans = ex.querySelector('.answer'), b1 = ex.querySelector('[data-step]'), b2 = ex.querySelector('[data-all]'), k = 0;
