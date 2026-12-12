@@ -1,0 +1,32 @@
+{
+ "name": "AP Government Review",
+ "short_name": "AP Gov",
+ "description": "Study AP U.S. Government and Politics: lessons, practice, simulators, and class games.",
+ "id": "/apgov/",
+ "start_url": "/apgov/",
+ "scope": "/apgov/",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#12142a",
+ "theme_color": "#12142a",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

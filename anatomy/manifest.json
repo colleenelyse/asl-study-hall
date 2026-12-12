@@ -1,0 +1,32 @@
+{
+ "name": "Anatomy and Physiology: Muscles",
+ "short_name": "Anatomy",
+ "description": "Learn the muscles: tap-the-body practice, labs, and practice tests.",
+ "id": "/anatomy/",
+ "start_url": "/anatomy/",
+ "scope": "/anatomy/",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#12142a",
+ "theme_color": "#12142a",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

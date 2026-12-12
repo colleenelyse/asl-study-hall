@@ -1,0 +1,32 @@
+{
+ "name": "English 3 Grammar Practice",
+ "short_name": "Grammar",
+ "description": "Practice English 3 grammar skills with explanations for every answer.",
+ "id": "/grammar/",
+ "start_url": "/grammar/",
+ "scope": "/grammar/",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#12142a",
+ "theme_color": "#12142a",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
