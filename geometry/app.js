@@ -146,7 +146,8 @@
   }
 
   /* ================= HOME ================= */
-  function home() {
+  // the "Continue Learning" / "Start Studying" card (shown above the chooser and on View everything)
+  function nextCard() {
     var s = spot.get(), h = '';
     var avail = ALLU.filter(ready).filter(uOpen);      // Teacher Portal: Start Studying only offers an open unit (2026-12-11)
     var AF = window.ASLF, shut = s && s.href && ((s.u && !uOpen(s.u)) || (AF && AF.hit && !(AF.teacher && !AF.preview) && AF.hit(s.href)));      // Teacher Portal: never offer to continue in a part a teacher closed (2026-12-11)
@@ -156,6 +157,67 @@
       var f0 = U(avail[0]).lessons.filter(function (l) { return !(AF && AF.hit && !(AF.teacher && !AF.preview) && AF.hit('#/l/' + l.id)); })[0] || U(avail[0]).lessons[0];
       h += '<section class="card next" style="--uc:' + uc(avail[0]) + '"><span class="bigic">' + uicon(avail[0], 34) + '</span><div class="ntxt"><div class="label">Start Studying</div><b>Lesson ' + f0.id + ': ' + esc(f0.h) + '</b><span class="where">Short lessons with pictures and worked examples, then practice with hints. Your progress saves on this device.</span></div>' + btn('#/l/' + f0.id, 'Start', 'primary') + '</section>';
     }
+    return h;
+  }
+  /* 2026-12-12 home chooser (kit/path.js, Colleen: "structure it in a branching way and also offer a view all"): one question at a time.
+     No Geometry Canvas material is saved yet (geometry-materials/ has none), so the answers use this site's own units and the Semester 1 final
+     with no dates; rename them to match the class when Canvas access comes. The old full home page is #/all ("View everything"). */
+  function home(path) {
+    if (!window.KPATH) return homeAll();
+    var AF = window.ASLF, open = ALLU.filter(ready).filter(uOpen), nm = missKeys().length;
+    function on(id) { return !AF || AF.show(id) !== false; }
+    function T(href, icon, name, sub, best) { return { href: href, icon: icon, name: name, sub: sub, best: best }; }
+    function ui(n) { return '<span style="color:' + uc(n) + '">' + uicon(n, 34) + '</span>'; }
+    var units = open.map(function (n) {
+      var L = U(n).lessons, rd = L.filter(function (x) { return store.read[x.id]; }).length, best = store.best['t' + n];
+      return { key: 'u' + n, href: '#/u/' + n, icon: ui(n), label: 'Unit ' + n + ': ' + UNITS[n].name, sub: rd + ' of ' + L.length + ' lessons read' + (best != null ? ' · Test best ' + best + '%' : '') };
+    });
+    var lessons = open.map(function (n) {
+      return { key: 'u' + n, icon: ui(n), label: 'Unit ' + n + ': ' + UNITS[n].name, sub: U(n).lessons.length + ' lessons', title: 'Unit ' + n + ' lessons',
+        items: U(n).lessons.map(function (L) { return T('#/l/' + L.id, ui(n), 'Lesson ' + L.id + ': ' + esc(L.h), tstat(L.id).label); }) };
+    });
+    var gOff = AF && AF.show && AF.show('games') === false;
+    var games = [['vault', '🔐', 'Angle Vault'], ['tug', '🪢', 'Angle Pair Tug-of-War'], ['shortcut', '⚖️', 'Shortcut Showdown'], ['land', '🎯', 'Land the Shape'], ['doctor', '🩺', 'Proof Doctor'], ['sticks', '🪵', 'Stick Gamble'], ['climb', '🧗', 'Coordinate Climb']];
+    var solo = (gOff ? [] : games.map(function (g) { return T('#/solo/' + g[0], g[1], g[2], 'Solo game'); }))
+      .concat(summitOn() ? [T('#/summit', '⛰️', 'Summit or Sea Floor', 'Solve for coordinates to climb or dive')] : [], arcadeTiles('').map(function (t) { return T(t.href, t.icon || '🕹️', t.name, t.sub); }));
+    var labs = Object.keys(GEO.labs || {}).length && on('labs'), proof = GEO.labs && GEO.labs.proof && uOpen(GEO.labs.proof.u), steps = stepsFor().length > 0;
+    function clean(list) { return list.filter(Boolean); }
+    var tree = { q: 'What are you getting ready for?', opts: [
+      on('final') || on('pfinal') ? { key: 'final', icon: '🎓', label: 'The Semester 1 final', sub: 'Mixed questions from the units on your final', next: { q: 'How do you want to study for the final?', opts: [
+        { key: 'learn', icon: '📖', label: 'Go over what I need to know', sub: 'Vocabulary, theorems, and worked steps', title: 'Go over what you need to know', items: clean([
+          on('cards') ? T('#/cards', '🃏', 'Flashcards', 'Vocabulary, theorems, and postulates') : null,
+          on('vocab') ? T('#/vocab', '📚', 'Vocabulary and Theorems', 'Look up any word or theorem') : null,
+          steps ? T('#/steps', '🪜', 'Step-by-Step Solving', 'Watch a solution, then choose each step yourself') : null,
+          proof ? T('#/lab/proof', '🧩', 'Proof Builder', 'Drag statements and reasons into two-column proofs') : null,
+          labs ? T('#/labs', '🧪', 'Hands-on Labs', 'Drag, slide, and explore the geometry') : null ]) },
+        { key: 'practice', icon: '✏️', label: 'Practice questions', sub: 'With a hint and the steps after every answer', title: 'Practice questions', items: clean([
+          on('final') ? T('#/final', '✏️', 'Final Review', 'Pick the units on your final. Hint and full steps after each question') : null,
+          on('daily') ? T('#/daily', '📅', 'Daily 10', dailyDone() ? 'Done today ✓ · do another round any time' : '10 questions picked for you, about 5 minutes') : null,
+          on('missed') ? T('#/missed', '🔁', 'Practice Missed Questions' + (nm ? ' (' + nm + ')' : ''), nm ? 'Get each one right twice to clear it' : 'Questions you miss will wait here') : null ]) },
+        { key: 'test', icon: '📝', label: 'Test myself', sub: 'Like the real thing, score at the end', title: 'Test yourself', items: clean([
+          on('final') && on('pfinal') ? T('#/final', '🎓', 'Practice Final', 'Pick your units, then choose Take a Practice Final', store.best.final) : null,
+          kitOn('printtest', 'KPRINT') ? T('#/printtest', '🖨️', 'Print a practice test', 'On paper, with an answer key') : null ].concat(
+          open.map(function (u) { return T('#/test/' + u, ui(u), 'Unit ' + u + ' Practice Test', UNITS[u].name, store.best['t' + u]); }))) }
+      ] } } : null,
+      units.length ? { key: 'unit', icon: '📘', label: 'A unit quiz or test', sub: 'Pick the unit, then learn, practice, or take the practice test', next: { q: 'Which unit?', opts: units } } : null,
+      lessons.length ? { key: 'lesson', icon: '📝', label: 'Today’s lesson or homework', sub: 'Find the lesson from class', next: { q: 'Which unit is it in?', opts: lessons } } : null,
+      solo.length || !gOff ? { key: 'play', icon: '🎮', label: 'I just want to play a game', sub: 'Solo, or with your class', next: { q: 'Who is playing?', opts: [
+        gOff ? null : { key: 'join', href: '#/join', icon: '🙋', label: 'My class', sub: 'Type the code on the board' },
+        solo.length ? { key: 'solo', icon: '🎮', label: 'Just me', sub: solo.length + ' games', title: 'Games to play on your own', items: solo } : null
+      ] } } : null,
+      { key: 'teach', icon: '👩‍🏫', label: 'I’m a teacher', sub: 'Things to put on the board, and the Figure Maker', title: 'For teachers', items: clean([
+        gOff ? null : T('#/class', '📽️', 'Run a class game', 'Students join on their own devices'),
+        labs ? T('#/labs', '🧪', 'Hands-on Labs', 'Simulators to project and drag live') : null,
+        proof ? T('#/lab/proof', '🧩', 'Proof Builder', 'Build a proof together on the board') : null,
+        { href: '/geometry/maker', attrs: ' target="_blank" rel="noopener"', icon: '📐', name: 'Figure Maker ↗', sub: 'Make figures for tests, worksheets, and slides' },
+        kitOn('printtest', 'KPRINT') ? T('#/printtest', '🖨️', 'Print a practice test', 'With an answer key') : null,
+        T('teachers.html', '📄', 'Teacher guide', 'One page: what is on this site') ]) }
+    ] };
+    page(KPATH.render({ base: '#/go', all: '#/all', key: 'geometry', path: path || [], tree: tree, top: nextCard() }) +
+      '<p class="foot">Your progress is saved in this browser only. No sign-in, and nothing is sent anywhere.</p>');
+  }
+  function homeAll() {
+    var h = (window.KPATH ? '<div class="k-bar"><a class="k-btn k-tertiary" href="#/">← Help me choose</a></div>' : '') + nextCard();
     if (!window.ASLF || window.ASLF.show('final')) h += '<section class="card final"><span class="bigic">' + I('test') + '</span><div class="ntxt"><b>Semester 1 Final Review</b><span class="where">Mixed questions from the units on your final, with hints and step-by-step answers.</span></div>' + btn('#/final', 'Start Final Review', 'secondary') + '</section>';
     var nm = missKeys().length;
     h += '<div class="label sec">Recommended Review</div><div class="ways">' +
@@ -628,7 +690,9 @@
       case 'steps': return p[1] ? stepPage(p[1]) : stepsPage();
       case 'summit': return summitPage();
       case 'arcade': case 'present': case 'printtest': return kitTool(p);
-      default: return home();
+      case 'go': return home(p.slice(1));
+      case 'all': return homeAll();
+      default: return home([]);
     }
   }
   window.addEventListener('hashchange', function () { route(); var h = app.querySelector('h2,.k-q'); if (h && location.hash.length > 2) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } });

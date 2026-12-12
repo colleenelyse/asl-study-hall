@@ -146,15 +146,75 @@
     window.scrollTo(0, 0);
   }
 
-  /* ---------- home ---------- */
-  function home() {
+  /* ---------- home: the chooser (2026-12-12, kit/path.js) ----------
+     One question at a time: What are you getting ready for? → How do you want to study? → a short list. The old full home page is #all
+     ("View everything on this site"). Course facts from Canvas 39221: the final (word-bank Part ID at the end), unit tests for Units 1 to 7
+     (Unit 2 = Tools test + Tool Box ID), Units 8 and 9 on the final only. */
+  function home(path) {
+    if (!window.KPATH) return homeAll();
+    var units = openUnits();
+    function T(href, icon, name, sub, b) { return { href: href, icon: icon, name: name, sub: sub, best: b }; }
+    function uOpt(u, sub) { return { key: u.id, href: '#u/' + u.id, icon: '<b style="display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;background:' + u.color + ';color:#0d0f20;font-size:22px">' + u.n + '</b>', label: esc(u.name), sub: sub }; }
+    var fb = best('finaltest'), d = daysLeft(), mc = missCount();
+    var tree = { q: 'What are you getting ready for?', opts: [
+      { key: 'final', icon: '🏁', label: 'The final exam', sub: 'Every unit, then Part ID with a word bank', next: { q: 'How do you want to study for the final?', opts: [
+        { key: 'learn', icon: '📖', label: 'Go over what I need to know', sub: 'The big ideas, your teacher’s answers, and the pictures', title: 'Go over what you need to know', items: [
+          T('#ready', '📊', 'How ready am I?', 'Every unit’s score in one place, and what to study'),
+          T('#class', '📚', 'Your class vs. real cars', 'Where your teacher’s answer is different, side by side'),
+          T('#dash', '🚨', 'Dashboard lights', 'What each light means'),
+          T('#tools', '🔧', 'Tool ID', 'Pictures with a word bank, like the test'),
+          T('#vin', '🔢', 'VIN decoder', 'What each character means'),
+          T('#tirecode', '🛞', 'Tire code reader', 'Read P215/65R15 and the DOT date'),
+          T('#oilgrade', '🛢️', 'What does 5W-30 mean?', 'Oil grades, thicker and thinner')] },
+        { key: 'practice', icon: '✏️', label: 'Practice questions', sub: 'See if you are right, and why, after every answer', title: 'Practice questions', items: [
+          T('#study', '🎯', 'Study what I need most', 'About 12 questions picked for you' + (mc ? ' · ' + mc + ' to try again' : '')),
+          T('#final/practice', '💬', 'Practice mode', '30 mixed questions, answers as you go', best('final')),
+          T('#final/quick', '⚡', 'Quick review', '10 questions, about 5 minutes', best('quick')),
+          T('#final/safety', '🦺', 'Safety challenge', '12 questions about staying safe', best('safetyc')),
+          T('#partid', '🔎', 'Part ID round', 'Name the part from a word bank'),
+          T('#class/quiz', '📚', 'Answer it your class’s way', 'A drill on your teacher’s answers')] },
+        { key: 'test', icon: '📝', label: 'Test myself', sub: 'Like the real thing: your score at the end', title: 'Test yourself', items: [
+          T('#final/test', '📝', 'Test mode: like the real final', '40 questions from every unit, then 10 Part ID', fb),
+          T('#print', '🖨️', 'Print a practice test', 'On paper, with an answer key'),
+          T('#sim/mystery', '🕵️', 'Mystery car: the final challenge', 'Inspect a car, find its 3 problems', best('sim:mystery'))] },
+        { key: 'hands', href: '#play', icon: '🎮', label: 'Hands-on practice', sub: playCount() + ' simulators and activities, sorted by unit' }
+      ] } },
+      { key: 'utest', icon: '📋', label: 'A unit test', sub: 'Units 1 to 7 each have a test', next: { q: 'Which unit test?', opts: units.filter(function (u) { return utestLen(u.id); }).map(function (u) {
+        var b = best('utest:' + u.id); return uOpt(u, esc(u.test) + (b !== undefined ? ' · Best ' + b + '%' : ''));
+      }) } },
+      { key: 'today', icon: '📅', label: 'Today’s class', sub: 'Notes, flashcards, and simulators for the unit you are on', next: { q: 'Which unit are you on?', opts: units.map(function (u) {
+        var b = best('quiz:' + u.id); return uOpt(u, esc(u.test) + (b !== undefined ? ' · Best quiz ' + b + '%' : ''));
+      }) } },
+      { key: 'play', icon: '🎮', label: 'I just want to play a game', sub: 'With your class, or on your own', next: { q: 'Who is playing?', opts: [
+        { key: 'join', href: '#join', icon: '🙋', label: 'My class', sub: 'Type the code on the board' },
+        { key: 'solo', icon: '🎮', label: 'Just me', sub: 'Quiz games and simulators', title: 'Games to play on your own', items: [
+          T('#solo', '🎮', 'Play solo', 'Quiz games at your own pace'),
+          T('#play', '🛠️', 'Games & simulators', playCount() + ' hands-on activities')].concat(arcadeTiles('')) }
+      ] } },
+      { key: 'teach', icon: '👩‍🏫', label: 'I’m a teacher', sub: 'Things to put on the board or print', next: { q: 'What do you need?', opts: [
+        { key: 'class', href: '#classgames', icon: '📽️', label: 'Run a class game', sub: 'Students join on their own devices' },
+        { key: 'sims', href: '#play', icon: '🛠️', label: 'Show a simulator', sub: playCount() + ' to put on the board, sorted by unit' },
+        units.length ? { key: 'present', icon: '🖥️', label: 'Present the flashcards', sub: 'One big card at a time', next: { q: 'Which unit’s cards?', opts: units.map(function (u) { var o = uOpt(u, u.cards.length + ' cards'); o.href = '#present/' + u.id; return o; }) } } : null,
+        { key: 'print', href: '#print', icon: '🖨️', label: 'Print a practice test', sub: 'The final or one unit test, with an answer key' },
+        { key: 'guide', href: 'teachers.html', icon: '📄', label: 'Teacher guide', sub: 'One page: what is on this site' }
+      ] } }
+    ] };
+    var top = (d !== null && d >= 0 ? countdown() : '') +
+      '<a class="review r4" href="#study"><span class="big">🎯</span><div><b>Study what I need most</b>About 12 questions picked for you, from what you missed and your weakest units. About 10 minutes.' + (mc ? ' <span class="pill">' + mc + ' to try again</span>' : '') + '</div></a>';
+    var p = path || [];
+    app.innerHTML = KPATH.render({ base: '#go', all: '#all', key: 'carcare', path: p, tree: tree, top: top }) +
+      (p.length ? '' : (d === null || d < 0 ? countdown() : '') + '<div class="quick"><a href="#ready" class="qk">📊 How ready am I?</a><a href="#progress" class="qk">📤 Send my progress to my teacher</a></div>');
+    wireCountdown();
+    window.scrollTo(0, 0);
+  }
+  function homeAll() {
     var tiles = CC.units.map(function (u) {
       var b = best('quiz:' + u.id);
       return '<a class="utile" href="#u/' + u.id + '" style="--uc:' + u.color + '"><div class="uicon"><span class="un">' + u.n + '</span>' + (CC.unitImg ? '<img class="uimg" src="img/units/unit-' + u.id + '.png" alt="">' : '<span class="ue">' + u.icon + '</span>') + '</div>' +
         '<h3>' + esc(u.name) + '</h3><div class="ut">' + esc(u.test) + '</div>' + (b !== undefined ? '<div class="best">Best quiz: ' + b + '%</div>' : '') + '</a>';
     }).join('');
     var fb = best('finaltest'), fbp = best('final');
-    app.innerHTML =
+    app.innerHTML = (window.KPATH ? '<p style="margin:0 0 10px"><a class="btn" href="#">← Help me choose</a></p>' : '') +
       '<div class="card hero"><img class="cover" src="img/cover.png" alt=""><div class="txt"><h2>Car Care Essentials: study for the final</h2>' +
       '<p class="lead">Short notes, flashcards, quizzes that explain every answer, and hands-on practice for every unit. Tap 🔊 anywhere to hear it read aloud.</p>' + sayBtn('Car Care Essentials: study for the final. Short notes, flashcards, quizzes that explain every answer, and hands-on practice for every unit. Tap the speaker button anywhere to hear it read aloud.', 'Read this') + '</div></div>' +
       '<a class="review r4" href="#study"><span class="big">🎯</span><div><b>Study what I need most</b>One tap: about 12 questions picked for you, from what you missed, your weakest units, and safety. About 10 minutes.' + (missCount() ? ' <span class="pill">' + missCount() + ' to try again</span>' : '') + '</div></a>' +
@@ -229,9 +289,9 @@
     var sv = document.getElementById('exsave');
     if (sv) {
       var inp = document.getElementById('exdate'); inp.min = dayKey();
-      sv.onclick = function () { if (!inp.value) { inp.focus(); return; } store.examDate = inp.value; save(); home(); };
+      sv.onclick = function () { if (!inp.value) { inp.focus(); return; } store.examDate = inp.value; save(); route(); };
     }
-    var ch = document.getElementById('exchange'); if (ch) ch.onclick = function () { delete store.examDate; save(); home(); };
+    var ch = document.getElementById('exchange'); if (ch) ch.onclick = function () { delete store.examDate; save(); route(); };
     [].forEach.call(document.querySelectorAll('.cdtask'), function (a) {
       a.addEventListener('click', function () { var k = dayKey(), t = a.getAttribute('data-t'), prev = (store.planDone && store.planDone[k]) || []; if (prev.indexOf(t) < 0) prev.push(t); store.planDone = {}; store.planDone[k] = prev; save(); });
     });
@@ -759,7 +819,7 @@
       { key: 'quiz', done: best('quiz:' + id) !== undefined, items: main.filter(function (x) { return !linkOff(x.href); }) },
       { key: 'games', items: arcadeTiles('/' + id).filter(function (x) { return !linkOff(x.href); }) }] };      // 2026-12-11 shared Arcade (kit/arcade.js)
     if (sec && !KHUB.has(hub, sec)) sec = '';
-    page('<span class="unum" style="background:' + u.color + '">' + u.n + '</span> ' + esc(u.name), '', sec ? ['#u/' + id, 'Unit ' + u.n + ': ' + u.name] : ['#', 'All units'],
+    page('<span class="unum" style="background:' + u.color + '">' + u.n + '</span> ' + esc(u.name), '', sec ? ['#u/' + id, 'Unit ' + u.n + ': ' + u.name] : ['#', 'Home'],
       '<div class="uhero' + (sec ? ' kh-compact' : '') + '" style="--uc:' + u.color + '">' + (CC.unitImg ? '<img class="uhe" src="img/units/unit-' + u.id + '.png" alt="">' : '<div class="uhe">' + u.icon + '</div>') +
       '<div><div class="uhn">Unit ' + u.n + '</div><div class="uhb">' + esc(u.test) + '</div>' +
       '<div class="upills"><span>📖 ' + u.notes.length + ' lessons</span><span>❓ ' + nq + ' questions</span><span>🎮 ' + sims.length + ' simulator' + (sims.length === 1 ? '' : 's') + '</span>' +
@@ -2107,6 +2167,8 @@
       case 'sim': return simPage(parts[1]);
       case 'play': return playPage(parts[1]);
       case 'arcade': case 'present': return kitTool(parts);
+      case 'go': return home(parts.slice(1));
+      case 'all': return homeAll();
       default: return home();
     }
   }

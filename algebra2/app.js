@@ -147,7 +147,8 @@
   }
 
   /* ================= HOME ================= */
-  function home() {
+  // the "Continue Learning" / "Start Studying" card (shown above the chooser and on View everything)
+  function nextCard() {
     var s = spot.get(), h = '';
     var avail = ALLU.filter(ready).filter(uOpen);      // Teacher Portal: Start Studying only offers an open unit (2026-12-11)
     var AF = window.ASLF, shut = s && s.href && ((s.u && !uOpen(s.u)) || (AF && AF.hit && !(AF.teacher && !AF.preview) && AF.hit(s.href)));      // Teacher Portal: never offer to continue in a part a teacher closed (2026-12-11)
@@ -157,6 +158,74 @@
       var f0 = U(avail[0]).lessons.filter(function (l) { return !(AF && AF.hit && !(AF.teacher && !AF.preview) && AF.hit('#/l/' + l.id)); })[0] || U(avail[0]).lessons[0];
       h += '<section class="card next" style="--uc:' + uc(avail[0]) + '"><span class="bigic">' + uicon(avail[0], 34) + '</span><div class="ntxt"><div class="label">Start Studying</div><b>Lesson ' + f0.id + ': ' + esc(f0.h) + '</b><span class="where">Short lessons with pictures and worked examples, then practice with hints. Your progress saves on this device.</span></div>' + btn('#/l/' + f0.id, 'Start', 'primary') + '</section>';
     }
+    return h;
+  }
+  /* 2026-12-12 home chooser (kit/path.js, Colleen: "structure it in a branching way and also offer a view all"): one question at a time, matched to the
+     Canvas course (Algebra II Prep): the Semester 1 final (50 MC on the Chromebook, Desmos, one note sheet, Dec 16–18; Practice Exam A = Units 1–3,
+     B = Units 4–5), unit quizzes and tests, lessons (notes + DeltaMath homework). The old full home page is #/all ("View everything"). */
+  function home(path) {
+    if (!window.KPATH) return homeAll();
+    var AF = window.ASLF, open = ALLU.filter(ready).filter(uOpen), nm = missKeys().length;
+    function on(id) { return !AF || AF.show(id) !== false; }
+    function T(href, icon, name, sub, best) { return { href: href, icon: icon, name: name, sub: sub, best: best }; }
+    function ui(n) { return '<span style="color:' + uc(n) + '">' + uicon(n, 34) + '</span>'; }
+    function inU(list) { return list.filter(function (n) { return open.indexOf(n) >= 0; }); }
+    function part(key, label, list, n, sub) {
+      var us = inU(list); if (!us.length) return null;
+      var nm2 = us.length > 1 && us[us.length - 1] - us[0] === us.length - 1 ? us[0] + '–' + us[us.length - 1] : us.join(', ');
+      return { key: key, icon: '📋', label: label, sub: sub, title: label, items: [
+        on('final') ? T('#/freview/' + us.join('') + '/20', '✏️', 'Review Unit' + (us.length > 1 ? 's ' : ' ') + nm2 + ' with hints', '20 questions. Hint and full steps after each one') : null,
+        on('pfinal') ? T('#/pfinal/' + us.join('') + '/' + n, '📝', 'Unit' + (us.length > 1 ? 's ' : ' ') + nm2 + ' practice test', n + ' questions, about that part of the final. Answers at the end', store.best['pf' + us.join('') + n]) : null
+      ].concat(us.map(function (u) { return T('#/test/' + u, ui(u), 'Unit ' + u + ' Practice Test', UNITS[u].name + ' · 20 questions', store.best['t' + u]); })) };
+    }
+    var units = open.map(function (n) {
+      var L = U(n).lessons, rd = L.filter(function (x) { return store.read[x.id]; }).length, best = store.best['t' + n];
+      return { key: 'u' + n, href: '#/u/' + n, icon: ui(n), label: 'Unit ' + n + ': ' + UNITS[n].name, sub: rd + ' of ' + L.length + ' lessons read' + (best != null ? ' · Test best ' + best + '%' : '') };
+    });
+    var lessons = open.map(function (n) {
+      return { key: 'u' + n, icon: ui(n), label: 'Unit ' + n + ': ' + UNITS[n].name, sub: U(n).lessons.length + ' lessons', title: 'Unit ' + n + ' lessons',
+        items: U(n).lessons.map(function (L) { return T('#/l/' + L.id, ui(n), 'Lesson ' + L.id + ': ' + esc(L.h), tstat(L.id).label); }) };
+    });
+    var games = [['code', '🔢', 'Crack the Code'], ['tug', '🪢', 'Transformation Tug-of-War'], ['match', '📈', 'Graph Match'], ['launch', '🏀', 'Launch Challenge'], ['doctor', '🩺', 'Error Doctor'], ['zeros', '🎯', 'Zero Hunt'], ['climb', '🧗', 'Exponent Climb']];
+    var solo = (gameOn('games') ? games.map(function (g) { return T('#/solo/' + g[0], g[1], g[2], 'Solo game'); }) : []).concat(arcadeTiles('').map(function (t) { return T(t.href, '🕹️', t.name, t.sub); }));
+    var labs = Object.keys(GEO.labs || {}).length && on('labs'), steps = stepsFor().length > 0;
+    var tree = { q: 'What are you getting ready for?', opts: [
+      on('final') || on('pfinal') ? { key: 'final', icon: '🎓', label: 'The Semester 1 final (Dec 16–18)', sub: '50 multiple-choice questions on your Chromebook. Desmos and one note sheet allowed', next: { q: 'What do you want to work on?', opts: [
+        part('a', 'Practice Exam A: Units 1–3', [1, 2, 3], 28, 'Functions, graphs of quadratics, and solving quadratics'),
+        part('b', 'Practice Exam B: Units 4–5', [4, 5], 22, 'Polynomials, and exponents and roots'),
+        { key: 'all', icon: '🎓', label: 'The whole final', sub: 'All 5 units, set up like the real test', title: 'The whole final', items: [
+          on('pfinal') && open.length === 5 ? T('#/pfinal/12345/50', '🎓', '50-Question Practice Final', 'Same mix as the class review packets. Answers at the end', store.best.final) : null,
+          on('final') ? T('#/final', '✏️', 'Final Review: pick your units', 'Hint and full steps after every question') : null,
+          kitOn('printtest', 'KPRINT') ? T('#/printtest', '🖨️', 'Print a practice test', 'On paper, with an answer key') : null,
+          { href: DESMOS, attrs: ' target="_blank" rel="noopener"', icon: '📈', name: 'Open Desmos ↗', sub: 'Allowed for the whole final. Practice using it' } ] },
+        { key: 'learn', icon: '📖', label: 'Go over what I need to know', sub: 'Rules, formulas, and worked steps', title: 'Go over what you need to know', items: [
+          on('cards') ? T('#/cards', '🃏', 'Flashcards', 'Vocabulary, rules, and formulas') : null,
+          on('vocab') ? T('#/vocab', '📚', 'Vocabulary and Rules', 'Look up any word, rule, or formula') : null,
+          steps ? T('#/steps', '🪜', 'Step-by-Step Solving', 'Watch a solution, then choose each step yourself') : null,
+          labs ? T('#/labs', '🧪', 'Hands-on Labs', 'Move sliders and watch the graph change') : null ] },
+        { key: 'fix', icon: '🔁', label: 'Fix my mistakes', sub: nm ? nm + ' questions waiting' : 'Quick review picked for you', title: 'Fix your mistakes', items: [
+          on('missed') ? T('#/missed', '🔁', 'Practice Missed Questions' + (nm ? ' (' + nm + ')' : ''), nm ? 'Get each one right twice to clear it' : 'Questions you miss will wait here') : null,
+          on('daily') ? T('#/daily', '📅', 'Daily 10', dailyDone() ? 'Done today ✓ · do another round any time' : '10 questions picked for you, about 5 minutes') : null ] }
+      ] } } : null,
+      units.length ? { key: 'unit', icon: '📘', label: 'A unit quiz or test', sub: 'Pick the unit, then learn, practice, or take the practice test', next: { q: 'Which unit?', opts: units } } : null,
+      lessons.length ? { key: 'lesson', icon: '📝', label: 'Today’s lesson or DeltaMath homework', sub: 'Find the lesson from your notes', next: { q: 'Which unit is it in?', opts: lessons } } : null,
+      solo.length || gameOn('games') ? { key: 'play', icon: '🎮', label: 'I just want to play a game', sub: 'Solo, or with your class', next: { q: 'Who is playing?', opts: [
+        gameOn('games') ? { key: 'join', href: '#/join', icon: '🙋', label: 'My class', sub: 'Type the code on the board' } : null,
+        solo.length ? { key: 'solo', icon: '🎮', label: 'Just me', sub: solo.length + ' games', title: 'Games to play on your own', items: solo } : null
+      ] } } : null,
+      { key: 'teach', icon: '👩‍🏫', label: 'I’m a teacher', sub: 'Things to put on the board', title: 'For teachers', items: [
+        gameOn('games') ? T('#/class', '📽️', 'Run a class game', 'Students join on their own devices') : null,
+        labs ? T('#/labs', '🧪', 'Hands-on Labs', 'Sliders and graphs to project') : null,
+        steps ? T('#/steps', '🪜', 'Step-by-Step Solving', 'Show Me walks through a problem on the board') : null,
+        kitOn('printtest', 'KPRINT') ? T('#/printtest', '🖨️', 'Print a practice test', 'With an answer key') : null,
+        T('teachers.html', '📄', 'Teacher guide', 'One page: what is on this site') ] }
+    ] };
+    tree.opts.forEach(function (o) { if (o && o.next) o.next.opts.forEach(function (x) { if (x && x.items) x.items = x.items.filter(Boolean); }); if (o && o.items) o.items = o.items.filter(Boolean); });
+    page(KPATH.render({ base: '#/go', all: '#/all', key: 'algebra2', path: path || [], tree: tree, top: nextCard() }) +
+      '<p class="foot">Your progress is saved in this browser only. No sign-in, and nothing is sent anywhere.</p>');
+  }
+  function homeAll() {
+    var h = (window.KPATH ? '<div class="k-bar"><a class="k-btn k-tertiary" href="#/">← Help me choose</a></div>' : '') + nextCard();
     if (!window.ASLF || window.ASLF.show('final')) h += '<section class="card final"><span class="bigic">' + I('test') + '</span><div class="ntxt"><b>Semester 1 Final Review</b><span class="where">A 50-question practice final like the real one, or review just the units you pick.</span></div>' + btn('#/final', 'Start Final Review', 'secondary') + '</section>';
     var nm = missKeys().length;
     h += '<div class="label sec">Recommended Review</div><div class="ways">' +
@@ -449,7 +518,7 @@
     var full = test && +n === 50 && ALLU.every(function (u) { return units.indexOf(u) >= 0; });
     if (full) { items = []; units.forEach(function (u) { items = items.concat(spread([u], BLUEPRINT[u])); }); items = shuffle(items); }
     else items = spread(units, +n || 20);
-    runQuiz({ id: (test ? 'pf' : 'fr') + us + n, title: test ? 'Practice Final' : 'Final Review', sub: 'Units ' + units.join(', '), items: items, back: ['#/final', 'Final Review'], test: test, kind: test ? 'test' : 'final', bestKey: test ? 'final' : null });
+    runQuiz({ id: (test ? 'pf' : 'fr') + us + n, title: test ? 'Practice Final' : 'Final Review', sub: 'Units ' + units.join(', '), items: items, back: ['#/final', 'Final Review'], test: test, kind: test ? 'test' : 'final', bestKey: test ? (full ? 'final' : 'pf' + us + n) : null });      // 2026-12-12: a Units 1–3 or 4–5 practice test keeps its own best, not the 50-question one
   }
 
   /* ================= FLASHCARDS ================= */
@@ -581,7 +650,9 @@
       case 'lab': return labPage(p[1]);
       case 'steps': return p[1] ? stepPage(p[1]) : stepsPage();
       case 'arcade': case 'present': case 'printtest': return kitTool(p);
-      default: return home();
+      case 'go': return home(p.slice(1));
+      case 'all': return homeAll();
+      default: return home([]);
     }
   }
   window.addEventListener('hashchange', function () { route(); var h = app.querySelector('h2,.k-q'); if (h && location.hash.length > 2) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } });

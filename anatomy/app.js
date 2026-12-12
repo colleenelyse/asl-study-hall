@@ -736,10 +736,89 @@
     return '<a class="nextup" href="' + n.href + '"><span class="big">' + n.icon + '</span><span><small>👉 Do this next</small><b>' + esc(n.t) + '</b><span class="small">' + esc(n.why) + '</span></span></a>';
   }
 
-  function home() {
+  /* 2026-12-12 home chooser (kit/path.js): one question at a time; the old full home page is #all ("View everything on this site").
+     Course facts (Canvas 39373, Unit 4 Muscular): 4.2 Macro (naming, major muscles; no quiz posted) and 4.1 Micro, whose Canvas quizzes are
+     "Layers of muscle and sarcomere" (43 pts) and "Sliding filament theory" (21 pts). */
+  function home(path) {
+    if (!window.KPATH) return homeAll();
+    stopTalk();
+    var nBank = Object.keys(store.bank).length, wd = warmDone(), ws = warmStreak();
+    function L(href, icon, name, sub, b) { return { href: href, icon: icon, name: name, sub: sub, best: b }; }
+    function A(sid, aid, name, sub) {      /* one activity tile; gone when the teacher closed its section */
+      var sc = SEC[sid]; if (!sc || !secOpen(sc)) return null;
+      var a = sc.acts.filter(function (x) { return x.id === aid; })[0]; if (!a) return null;
+      return { href: '#a/' + sid + '/' + aid, icon: a.icon, name: esc(name || a.name), sub: esc(sub || a.p), best: best(sid + ':' + aid) };
+    }
+    function S(sid, href, icon, name, sub) { return secOpen(SEC[sid]) ? L(href, icon, name, sub) : null; }
+    var MACRO = { name: 1, major: 1 };
+    var secs = openSecs().map(function (s) {
+      var bs = s.acts.map(function (a) { return best(s.id + ':' + a.id); }).filter(function (v) { return v !== undefined; });
+      return { key: s.id, href: '#s/' + s.id, icon: '<b style="display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;background:' + s.color + ';color:#0d0f20;font-size:22px">' + s.num + '</b>', label: esc(s.name),
+        sub: (MACRO[s.id] ? '4.2 Macro' : '4.1 Micro') + ' · ' + esc(s.blurb) + (bs.length ? ' · ' + bs.length + ' of ' + s.acts.length + ' tried' : '') };
+    });
+    var solo = [L('#solo', '🎮', 'Play solo', 'Quiz games at your own pace')].concat(arcadeTiles(''));
+    var decks = Object.keys(DECKS).filter(function (k) { return secOpen(SEC[DECKSEC[k]]); });
+    var tree = { q: 'What are you getting ready for?', opts: [
+      secs.length ? { key: 'test', icon: '💪', label: 'The Unit 4 muscle test', sub: 'Macro (naming and major muscles) and Micro (structure to energy)', next: { q: 'How do you want to study for the test?', opts: [
+        { key: 'learn', icon: '📖', label: 'Go over what I need to know', sub: 'Study guide, flashcards, and memory tricks', title: 'Go over what you need to know', items: [
+          L('#guide', '📘', 'Study guide', 'Everything in Unit 4, short, and printable'),
+          S('major', '#regions', '🗺️', 'Muscles by body region', 'One group at a time, the way the slides do'),
+          L('#cards', '🃏', 'Flashcards', 'Muscles, origin and insertion, word parts, and more'),
+          S('name', '#sheet', '📄', 'Word-part decoder sheet', 'Every muscle-name clue on one page'),
+          L('#tricks', '💡', 'Memory tricks', 'Ways to remember the hard ones'),
+          S('layers', '#tissues', '🧫', 'The 3 kinds of muscle tissue', 'Skeletal, cardiac, and smooth')] },
+        { key: 'practice', icon: '✏️', label: 'Practice questions', sub: 'Every wrong answer tells you why', title: 'Practice questions', items: [
+          L('#warm', wd ? '✅' : '☀️', 'Daily warm-up', (wd ? 'Done for today' : '10 questions, about 5 minutes') + (ws ? ' · 🔥 ' + ws + '-day streak' : '')),
+          L('#review', '🔁', 'Review my mistakes', nBank ? nBank + ' saved to practice again' : 'Questions you miss come here'),
+          L('#write', '✍️', 'Short answers', 'Explain it in your own words'),
+          A('major', 'spell', 'Type the muscle name', 'Spell the yellow muscle, like a labeling test'),
+          A('major', 'oi', null, null),
+          A('energy', 'life', null, null)] },
+        { key: 'check', icon: '📝', label: 'Test myself', sub: 'Mixed questions, your score at the end', title: 'Test yourself', items: [
+          L('#test', '📝', 'Practice test', '20 mixed questions from every part', best('test')),
+          L('#exam', '⏱️', 'Test conditions', 'Like the real test: one try, no hints', best('exam')),
+          L('#print', '🖨️', 'Paper test', 'Print it, with an answer key'),
+          L('#progress', '📊', 'My progress', 'What is strong and what needs work')] },
+        { key: 'hands', icon: '🔎', label: 'See it and try it', sub: 'Tap the body, squeeze a sarcomere, watch a myogram', title: 'See it and try it', items: [
+          S('major', '#x/body', '🧍', 'Explore the body', 'Tap any muscle to see what it is'),
+          S('major', '#moves', '🏃', 'See every movement', 'Moving pictures of all 14 movement words'),
+          S('layers', '#x/layers', '🔎', 'Explore the layers', 'Muscle to fascicle to fiber'),
+          S('sarc', '#x/sarc', '🎚️', 'Squeeze the sarcomere', 'Drag the slider and watch what shrinks'),
+          S('slide', '#x/nmj', '🔎', 'Explore the nerve–muscle meeting', 'ACh, end plate, T-tubule'),
+          S('energy', '#myo', '📈', 'Myogram lab', 'Twitch, summation, and tetanus on a live graph')] }
+      ] } } : null,
+      { key: 'quiz', icon: '❓', label: 'A class quiz', sub: 'The 4.1 Micro quizzes on Canvas', next: { q: 'Which quiz?', opts: [
+        { key: 'layers', icon: '🧵', label: 'Layers of muscle and sarcomere', sub: 'Matching and labeling (43 points)', title: 'Layers of muscle and sarcomere', items: [
+          A('layers', 'label'), A('layers', 'labfib'), A('sarc', 'label'), A('sarc', 'labp'),
+          A('layers', 'match', 'Match it: muscle structure'), A('sarc', 'match', 'Match it: the sarcomere'), A('layers', 'quiz'), A('sarc', 'quiz')] },
+        { key: 'slide', icon: '⚡', label: 'Sliding filament theory', sub: 'From nerve signal to powerstroke (21 points)', title: 'Sliding filament theory', items: [
+          A('slide', 'contract'), A('slide', 'cycle'), A('slide', 'relax'), A('slide', 'labnmj'), A('slide', 'labxb'), A('slide', 'match'), A('slide', 'quiz')] }
+      ] } },
+      secs.length ? { key: 'today', icon: '📅', label: 'Today’s lesson', sub: 'Pick the part of Unit 4 you are on', next: { q: 'Which part of Unit 4?', opts: secs } } : null,
+      { key: 'play', icon: '🎮', label: 'I just want to play a game', sub: 'With your class, or on your own', next: { q: 'Who is playing?', opts: [
+        { key: 'join', href: '#join', icon: '🙋', label: 'My class', sub: 'Type the code on the board' },
+        { key: 'solo', icon: '🎮', label: 'Just me', sub: 'Quiz games at your own pace', title: 'Games to play on your own', items: solo }
+      ] } },
+      { key: 'teach', icon: '👩‍🏫', label: 'I’m a teacher', sub: 'Things to put on the board or print', next: { q: 'What do you need?', opts: [
+        { key: 'class', href: '#classgames', icon: '📽️', label: 'Run a class game', sub: 'Students join on their own devices' },
+        { key: 'show', icon: '🔎', label: 'Show a diagram or lab', sub: 'Tap any part on the board', title: 'Diagrams and labs to show', items: [
+          S('major', '#x/body', '🧍', 'The body', 'Tap any muscle'), S('major', '#moves', '🏃', 'Movements', 'All 14 movement words, moving'),
+          S('layers', '#x/layers', '🔎', 'Muscle layers', 'Muscle to myofibril'), S('layers', '#x/fiber', '🔬', 'Inside a fiber', 'SR, T-tubules, triads'),
+          S('sarc', '#x/sarc', '🎚️', 'Squeeze the sarcomere', 'Drag the slider'), S('slide', '#x/nmj', '🔎', 'Nerve–muscle meeting', 'Neuromuscular junction'),
+          S('slide', '#x/xb', '🔎', 'The crossbridge', 'Actin, troponin, myosin'), S('energy', '#myo', '📈', 'Myogram lab', 'Twitch to tetanus')] },
+        window.KPRES && decks.length ? { key: 'present', icon: '🖥️', label: 'Present the flashcards', sub: 'One big card at a time', next: { q: 'Which deck?', opts: decks.map(function (k) { return { key: k, href: '#present/' + k, icon: '🃏', label: esc(DECKS[k][0]), sub: DECKS[k][1]().length + ' cards' }; }) } } : null,
+        { key: 'print', href: '#print', icon: '🖨️', label: 'Print a paper test', sub: 'With an answer key' },
+        { key: 'guide', href: 'teachers.html', icon: '📄', label: 'Teacher guide', sub: 'One page: what is on this site' }
+      ] } }
+    ] };
+    var p = path || [];
+    page(null, KPATH.render({ base: '#go', all: '#all', key: 'anatomy', path: p, tree: tree, top: nextCard() }) +
+      (p.length ? '' : '<div class="quick" style="justify-content:center"><a class="qk" href="#warm">' + (wd ? '✅' : '☀️') + ' Daily warm-up' + (ws ? ' · 🔥 ' + ws : '') + '</a>' + (nBank ? '<a class="qk" href="#review">🔁 Review my mistakes (' + nBank + ')</a>' : '') + '<a class="qk" href="#progress">📊 My progress</a></div>'));
+  }
+  function homeAll() {
     stopTalk();
     var nBank = Object.keys(store.bank).length;
-    var h = '<div class="card hero"><h2>Muscles, made clear 💪</h2><p class="lead">Practice for Unit 4: naming muscles, the major muscles, muscle structure, the sarcomere and the sliding filament theory. Every wrong answer tells you why. Tap 🔊 to hear anything read aloud.</p>' +
+    var h = (window.KPATH ? '<p style="margin:0 0 10px"><a class="btn" href="#">← Help me choose</a></p>' : '') + '<div class="card hero"><h2>Muscles, made clear 💪</h2><p class="lead">Practice for Unit 4: naming muscles, the major muscles, muscle structure, the sarcomere and the sliding filament theory. Every wrong answer tells you why. Tap 🔊 to hear anything read aloud.</p>' +
       '<div class="qgroups">' +
       '<div class="qg"><span class="ql">📖 Learn</span><div class="quick"><a class="qk" href="#guide">📘 Study guide</a><a class="qk" href="#regions">🗺️ Body regions</a><a class="qk" href="#cards">🃏 Flashcards</a><a class="qk" href="#sheet">📄 Decoder sheet</a><a class="qk" href="#tricks">💡 Memory tricks</a></div></div>' +
       '<div class="qg"><span class="ql">🔎 Explore</span><div class="quick"><a class="qk" href="#x/body">🧍 The body</a><a class="qk" href="#moves">🏃 Movements</a><a class="qk" href="#x/sarc">🎚️ Sarcomere</a><a class="qk" href="#myo">📈 Myogram lab</a></div></div>' +
@@ -1357,6 +1436,8 @@
     cleanBank();
     var h = location.hash.replace(/^#\/?/, '');
     var p = h.split('/');
+    if (p[0] === 'go') return home(p.slice(1));
+    if (p[0] === 'all') return homeAll();
     if (p[0] === 'classgames' || p[0] === 'solo' || /^join/.test(p[0])) return classPack(p[0] === 'classgames' ? 'host' : p[0] === 'solo' ? 'solo' : 'join');
     if (p[0] === 's') return secPage(p[1], p[2] || '');
     if (p[0] === 'a') {

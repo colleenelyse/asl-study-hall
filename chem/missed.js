@@ -16,7 +16,7 @@
   function openMiss() { return C.missList().filter(function (x) { return C[x.g.k] && (x.u == null || C.unitOpen(x.u)) && !C.qOff(x.q); }); } /* 2026-12-11: questions a teacher hid are left out */
   function list(stage) {
     var l = openMiss();
-    var h = CSS + '<div class="card"><div class="levelhead"><a class="back" href="#/">↩ All Units</a><h2>🔁 My Missed Questions</h2><span class="blurb">Every problem you missed, saved so you can try the exact same one again. Get it right with no hints, then get one like it right, and it leaves your list.</span></div>';
+    var h = CSS + '<div class="card"><div class="levelhead"><a class="back" href="#/">↩ Home</a><h2>🔁 My Missed Questions</h2><span class="blurb">Every problem you missed, saved so you can try the exact same one again. Get it right with no hints, then get one like it right, and it leaves your list.</span></div>';
     if (!l.length) h += '<div class="msempty"><b>Nothing here yet 🎉</b>When you miss a step in practice or on Test Day, the problem shows up here.</div>';
     else {
       h += '<div class="mstop"><a class="btn primary" href="#/missed/go">🔁 Practice them all (' + l.length + ')</a></div><div class="msl">';

@@ -54,15 +54,62 @@
     window.scrollTo(0, 0);
   }
 
-  /* ---------- home ---------- */
-  function home() {
+  /* ---------- home: 2026-12-12 chooser (kit/path.js), one question at a time; the old full home page is #all ("View everything") ---------- */
+  function home(path) {
+    if (!window.KPATH) return homeAll();
+    var nb = bankList().length, done = dailyDone(), st = streak();
+    function B(k) { var v = best(k); return v === undefined ? undefined : v; }
+    var skills = openSkills().filter(function (s) { return typeof s.num === 'number'; });
+    var units = skills.map(function (s) {
+      var tried = s.acts.filter(function (a) { return best(s.id + ':' + a.id) !== undefined; }).length;
+      return { key: s.id, href: '#s/' + s.id, icon: '<b style="display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;background:' + s.color + ';color:#0d0f20;font-size:22px">' + s.num + '</b>', label: 'Skill ' + s.num + ': ' + esc(s.name), sub: tried + ' of ' + s.acts.length + ' practiced' + (B('mix:' + s.id) !== undefined ? ' · Best ' + B('mix:' + s.id) + '%' : '') };
+    });
+    var solo = [{ href: '#solo', icon: '🎮', name: 'Solo games', sub: '5 games on Skills 5–8' }].concat(arcadeTiles(''));
+    var tree = { q: 'What are you getting ready for?', opts: [
+      { key: 'test', icon: '📝', label: 'The <span style="white-space:nowrap">Skills 5–8</span> test', sub: 'All four skills together', next: { q: 'How do you want to study for the test?', opts: [
+        { key: 'learn', icon: '📖', label: 'Go over the rules', sub: 'Flashcards, the rule sheet, and common traps', title: 'Go over the rules', items: [
+          { href: '#cards', icon: '🃏', name: 'Rule flashcards', sub: CARDS.length + ' cards for Skills 5–8' }, { href: '#sheet', icon: '📄', name: 'Rule sheet', sub: 'Every rule on one page to print' },
+          { href: '#traps', icon: '🪤', name: 'Grammar Traps', sub: TRAPS.length + ' common mistakes' }, { href: '#strategies', icon: '🧠', name: 'Test strategies', sub: '10 smart moves for any question' }] },
+        { key: 'practice', icon: '✏️', label: 'Practice questions', sub: 'Hints, second tries, and the why', title: 'Practice questions', items: [
+          { href: '#mix', icon: '🎯', name: 'Skills 5–8 Test Practice', sub: '20 mixed questions from all four skills', best: B('mix:all') },
+          { href: '#daily', icon: '📅', name: 'Daily practice', sub: done ? '✅ Done today' + (st ? ' · ' + st + '-day streak' : '') : '10 quick questions' + (st ? ' · ' + st + '-day streak' : '') },
+          { href: '#review', icon: '🔁', name: 'Review my mistakes', sub: nb ? nb + ' questions to fix' : 'Questions you miss wait here' },
+          { href: '#writing', icon: '⌨️', name: 'Writing workout', sub: '8 sentences to type, 2 from each skill', best: B('writing') }] },
+        { key: 'self', icon: '📝', label: 'Test myself', sub: 'Like the real test, score at the end', title: 'Test yourself', items: [
+          { href: '#test', icon: '📝', name: 'Practice test', sub: '20 questions, 5 per skill, no hints until the end', best: B('testmode') },
+          { href: '#challenge', icon: '⛰️', name: 'Challenge round', sub: '15 harder questions, no second tries', best: B('challenge') },
+          { href: '#worksheet', icon: '🖨️', name: 'Print a practice worksheet', sub: 'On paper, with an answer key' }] },
+        { key: 'plan', icon: '📅', label: 'Make a countdown plan', sub: 'Type your test date and get a plan for each day', title: 'Your test countdown', items: [], html: testCard() }
+      ] } },
+      units.length ? { key: 'skill', icon: '📘', label: 'One skill', sub: 'Pick the skill, then learn, practice, or quiz', next: { q: 'Which skill?', opts: units } } : null,
+      { key: 'write', icon: '✍️', label: 'A writing assignment', sub: 'A paragraph or essay for class', title: 'Get your writing ready', items: [
+        { href: '#edit', icon: '✅', name: 'Check your writing', sub: '8-step editing checklist' }, { href: '#proof', icon: '🔍', name: 'Proofread it', sub: 'Find the mistakes in a paragraph', best: B('proof') },
+        { href: '#build', icon: '🧱', name: 'Build a paragraph', sub: 'Put the sentences in order', best: B('build') }, { href: '#rw', icon: '📖', name: 'Reading and writing words', sub: 'Main idea, thesis, claim… + quiz' },
+        { href: '#fig', icon: '🎭', name: 'Figurative language', sub: 'Simile, metaphor, idiom… + quiz' }, { href: '#mixups', icon: '🔀', name: 'Mix-ups', sub: 'their/there/they’re… + quiz' }] },
+      { key: 'basics', icon: '🧰', label: 'Brush up on the basics', sub: 'Parts of speech, punctuation, and more', title: 'Brush up on the basics', items: [
+        { href: '#pos', icon: '🧩', name: 'Parts of speech', sub: 'Noun, verb, adverb… + quiz' }, { href: '#punc', icon: '❗', name: 'Punctuation', sub: 'Every mark + quiz' },
+        { href: '#more', icon: '📏', name: 'More grammar rules', sub: 'Verbs, plurals, modifiers… + quiz' }, { href: '#mixups', icon: '🔀', name: 'Mix-ups', sub: 'their/there/they’re… + quiz' }] },
+      { key: 'play', icon: '🎮', label: 'I just want to play a game', sub: 'Solo, or with your class', next: { q: 'Who is playing?', opts: [
+        { key: 'join', href: '#join', icon: '🙋', label: 'My class', sub: 'Type the code on the board' },
+        { key: 'solo', icon: '🎮', label: 'Just me', sub: 'Play at your own pace', title: 'Games to play on your own', items: solo }] } },
+      { key: 'teach', icon: '👩‍🏫', label: 'I’m a teacher', sub: 'Things to put on the board or print', title: 'For teachers', items: [
+        { href: '#classgames', icon: '📽️', name: 'Run a class game', sub: 'Students join on their own devices' }].concat(skills.map(function (s) { return { href: '#present/' + s.id, icon: '🖥️', name: 'Present the cards: Skill ' + s.num, sub: 'One big rule card at a time' }; }),
+        [{ href: '#worksheet', icon: '🖨️', name: 'Print a practice worksheet', sub: 'With an answer key' }, { href: '#sheet', icon: '📄', name: 'Print the rule sheet', sub: 'Every rule on one page' },
+          { href: '#guide', icon: '👪', name: 'For teachers and families', sub: 'How the site teaches, supports, privacy' }, { href: 'teachers.html', icon: '📄', name: 'Teacher guide', sub: 'One page: using this site in class' }]) }
+    ] };
+    var top = nextCard() + (store.testDate ? testCard() : '');
+    page(null, KPATH.render({ base: '#go', all: '#all', key: 'grammar', path: path || [], tree: tree, top: top }) +
+      '<p style="text-align:center;margin:4px 0 0"><a class="small" href="#progress" style="color:inherit">📊 My progress</a> · <a class="small" href="#badges" style="color:inherit">🏅 Achievements</a></p>');
+    testCardWire();
+  }
+  function homeAll() {
     var tiles = GR.skills.map(function (s) {
       var bs = s.acts.map(function (a) { return best(s.id + ':' + a.id); }).filter(function (v) { return v !== undefined; });
       return '<a class="utile" style="--uc:' + s.color + '" href="#s/' + s.id + '"><div class="uicon"><span class="un">' + s.num + '</span><img src="img/s' + s.num + '.svg" alt=""></div>' +
         '<h3>Skill ' + s.num + ': ' + esc(s.name) + '</h3><div class="ut">' + esc(s.blurb) + '</div>' +
         '<div class="best">' + bs.length + ' of ' + s.acts.length + ' practiced' + (function () { var m = s.acts.filter(function (a) { return mastered(s.id + ':' + a.id); }).length; return m ? ' · ' + m + ' mastered' : ''; })() + (best('mix:' + s.id) !== undefined ? ' · mixed best ' + best('mix:' + s.id) + '%' : '') + '</div></a>';
     }).join('');
-    page(null,
+    page(null, (window.KPATH ? '<p style="margin:0 0 10px"><a class="btn" href="#">← Help me choose</a></p>' : '') +
       '<div class="card hero"><h2>English 3 Grammar Practice</h2><p class="lead">Skills 5–8: transitions, pronouns, sentence structure, and appositives with dashes. Read the notes for a skill, then practice. Every wrong answer tells you why. Tap 🔊 to hear anything read aloud.</p>' +
       '<a class="review" href="#mix"><img class="rimg" src="img/test.svg" alt=""><span><b>Skills 5–8 Test Practice</b>20 mixed questions from all four skills' + (best('mix:all') !== undefined ? ' · best ' + best('mix:all') + '%' : '') + '</span></a>' +
       '<a class="testlink" href="#test">📝 <b>Practice test mode:</b> 20 questions, 5 per skill, no hints until the end, like a real test' + (best('testmode') !== undefined ? ' · best ' + best('testmode') + '%' : '') + ' →</a></div>' +
@@ -1801,6 +1848,8 @@
   function route() {
     stopTalk();
     var h = location.hash.replace(/^#\/?/, '').split('/');
+    if (h[0] === 'go') return home(h.slice(1));
+    if (h[0] === 'all') return homeAll();
     if (h[0] === 'classgames' || h[0] === 'solo' || /^join/.test(h[0])) return classPack(h[0] === 'classgames' ? 'host' : h[0] === 'solo' ? 'solo' : 'join');
     if (h[0] === 's' && skill(h[1])) return skillPage(h[1], h[2] || '');
     if (h[0] === 'a') {
@@ -1854,7 +1903,7 @@
       };
       return go2();
     }
-    home();
+    home([]);
   }
   window.addEventListener('hashchange', route);
   applySettings();

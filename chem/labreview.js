@@ -126,7 +126,7 @@
     blurb: 'One real final-exam question from each Semester 1 hands-on lab. Stuck? Tap 🧪 Remember the lab for the everyday version. Miss one? Open that lab and play it again.',
     page: function (stage) {
       var R = null;
-      stage.innerHTML = CSS + '<div class="card lr"><div class="levelhead"><a class="back" href="#/">↩ All Units</a><h2>🧪 Semester 1 Lab Review</h2><span class="blurb">' + this.blurb + '</span></div><div id="lrB"></div></div>';
+      stage.innerHTML = CSS + '<div class="card lr"><div class="levelhead"><a class="back" href="#/">↩ Home</a><h2>🧪 Semester 1 Lab Review</h2><span class="blurb">' + this.blurb + '</span></div><div id="lrB"></div></div>';
       var B = stage.querySelector('#lrB');
       function start() {
         if (!order().length) { B.innerHTML = '<div class="qbox">' + C.NONE_OPEN + '</div>'; return; }

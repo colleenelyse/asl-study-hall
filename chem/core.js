@@ -692,7 +692,7 @@
   var ROUND = 5;
   C.activity = function (stage, a, mode) {
     var solved = 0, starsT = 0, rd = { n: 0, list: [] }, extra = null, back = a.back ? a.back[0] : '#/' + (a.unit ? 'unit/' + a.unit[0] : '');
-    var backTxt = a.back ? a.back[1] : a.unit ? '↩ Return to Unit ' + a.unit[0] : '↩ All Units';
+    var backTxt = a.back ? a.back[1] : a.unit ? '↩ Return to Unit ' + a.unit[0] : '↩ Home';
     stage.innerHTML = '<div class="card"><div class="levelhead"><a class="back" href="' + back + '">' + backTxt + '</a><h2>' + C.ico(C.actType(a.id)) + ' ' + a.title + '</h2><span class="blurb">' + a.blurb + '</span></div>' +
       '<div class="modebar"><button class="mode" data-m="ex">' + C.ico('example') + ' Watch an example</button><button class="mode" data-m="go">' + C.ico('practice') + ' Practice</button><span class="sess" aria-live="polite"></span></div>' + (a.top || '') +
       '<div class="probbox"></div></div>' + (a.ref || '');

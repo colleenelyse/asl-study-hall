@@ -199,7 +199,78 @@
     if (!Object.keys(store.frq).length) return ['#frq', '✍️', 'Try a free-response question', 'Write your answer on paper, then check it.'];
     return ['#final/sem1', '🎓', 'Beat your practice final score (' + store.best.sem1 + '%)', 'Try test mode with the timer: 60 questions in 60 minutes.'];
   }
-  function home() {
+  /* 2026-12-12 home chooser (kit/path.js, same pattern as apgov): one question at a time, built from her class's Canvas course
+     (Semester 1 final Dec 16-18: 60 MC, Units 1-4, no FRQ; each unit: MCQ quiz, FRQ, Prep Quiz of map + vocabulary matching, Learning Checks).
+     The old full home page is homeAll() at #all ("View everything"). */
+  function home(path) {
+    if (!window.KPATH) return homeAll();
+    var ns = nextStep(), bank = Object.keys(store.bank).filter(function (k) { return unitOpen('u' + k.split(':')[0]); }).length, sg = (HG.SG || []).length;
+    var open = ALL.filter(function (u) { return has(u) && unitOpen('u' + u); });
+    function uIcon(u) { return '<b style="display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;background:' + UNITS[u].color + ';color:#0d0f20;font-size:22px">' + u + '</b>'; }
+    function uSub(u) { var b = unitBest(u); return (u <= 4 ? 'Semester 1 · on your final' : 'Semester 2 (spring)') + (b != null ? ' · Best ' + b + '%' : ''); }
+    function units(hrefOf) { return open.map(function (u) { return { key: 'u' + u, href: hrefOf(u), icon: uIcon(u), label: esc(UNITS[u].name), sub: uSub(u) }; }); }
+    var daily = { href: '#daily', icon: '📅', name: 'Daily 10', sub: (store.daily || {}).d === today() ? '✅ Done today' + (streak() ? ' · 🔥 ' + streak() + '-day streak' : '') : '10 quick questions on your weak spots' };
+    var review = { href: '#review', icon: '🔁', name: 'Review my mistakes', sub: bank ? bank + ' questions to fix' : 'Questions you miss come here' };
+    var prep = open.map(function (u) {
+      var hasSG = (HG.SG || []).some(function (x) { return x.u === u; });
+      return { key: 'u' + u, icon: uIcon(u), label: esc(UNITS[u].name), sub: uSub(u), title: 'Unit ' + u + ' vocabulary', items: [].concat(
+        hasSG ? [{ href: '#sg/' + u, icon: '📋', name: 'Study guide terms', sub: 'The terms on your class study guide' }, { href: '#sgcards/' + u, icon: '🃏', name: 'Study guide flashcards', sub: 'Term on the front, meaning on the back' }, { href: '#sgquiz/' + u, icon: '❓', name: 'Study guide term quiz', sub: '10 questions', best: store.best['sg' + u] }] : [],
+        [{ href: '#cards/' + u, icon: '🗂️', name: 'Unit flashcards', sub: U(u).cards.length + ' cards' }, { href: '#drill/match/' + u, icon: '🔗', name: 'Match it', sub: 'Match terms to meanings, 5 at a time', best: store.best['d-match' + u] }]),
+        html: '<p class="small" style="margin:0 2px 14px">This site has the vocabulary part. Practice the map part with your class map list.</p>' };
+    });
+    var solo = [{ href: '#solo', icon: '🎮', name: 'Solo games', sub: 'Pick a game and a unit' }].concat(arcadeTiles('#arcade/', ''));
+    var tree = { q: 'What are you getting ready for?', opts: [
+      { key: 'final', icon: '🎓', label: 'The Semester 1 final', sub: SEM1.dates.replace('December', 'Dec') + ': 60 multiple-choice questions on Units 1–4. No FRQ.', next: { q: 'How do you want to study for the final?', opts: [
+        { key: 'learn', icon: '📖', label: 'Go over what I need to know', sub: 'Study guide terms, cheat sheet, models', title: 'Go over what you need to know', items: [
+          sg ? { href: '#sg', icon: '📋', name: 'Final study guide terms', sub: 'Every term on your class study guide' } : null,
+          { href: '#sheet', icon: '📄', name: 'Cheat sheet', sub: 'Each unit on one page' },
+          { href: '#graphs', icon: '🗺️', name: 'Models and diagrams', sub: 'The models to know, tap to enlarge' },
+          sg ? { href: '#sgcards', icon: '🃏', name: 'Study guide flashcards', sub: 'All 4 units' } : null,
+          { href: '#cards/all', icon: '🗂️', name: 'All flashcards', sub: 'Every unit together' }].filter(Boolean) },
+        { key: 'practice', icon: '✏️', label: 'Practice questions', sub: 'With the why after every answer', title: 'Practice questions', items: [
+          { href: '#final/sem1', icon: '🎓', name: 'Semester 1 practice final', sub: 'Learn mode shows why after each question', best: store.best.sem1 },
+          sg ? { href: '#sgquiz', icon: '📋', name: 'Study guide term quiz', sub: '10 terms from your study guide', best: store.best.sg0 } : null, daily, review].filter(Boolean) },
+        { key: 'test', icon: '📝', label: 'Test myself', sub: 'Like the real final, score at the end', title: 'Test yourself', items: [
+          { href: '#final/sem1', icon: '⏱️', name: 'Semester 1 practice final', sub: 'Pick 60 questions, Test mode, and the timer: 60 minutes, like the real one', best: store.best.sem1 },
+          window.KPRINT ? { href: '#printtest', icon: '🖨️', name: 'Print a practice test', sub: 'On paper, with an answer key' } : null].filter(Boolean) },
+        { key: 'unit', icon: '📘', label: 'One unit at a time', sub: 'Units 1–4: notes, practice, and quizzes', next: { q: 'Which unit?', opts: units(function (u) { return '#u/' + u; }).filter(function (o) { return +o.key.slice(1) <= 4; }) } }
+      ] } },
+      open.length ? { key: 'unit', icon: '📘', label: 'A unit test', sub: 'The unit MCQ or FRQ', next: { q: 'Which unit?', opts: units(function (u) { return '#u/' + u; }) } } : null,
+      open.length ? { key: 'prep', icon: '🔤', label: 'A Prep Quiz', sub: 'Map and vocabulary matching', next: { q: 'Which unit?', opts: prep } } : null,
+      open.length ? { key: 'class', icon: '📖', label: 'Today’s class or a Learning Check', sub: 'Read the lesson, then check yourself', next: { q: 'Which unit are you on?', opts: units(function (u) { return '#u/' + u + '/learn'; }) } } : null,
+      { key: 'ap', icon: '🏁', label: 'The AP exam in May', sub: 'All 7 units: multiple choice and free response', next: { q: 'How do you want to study for the AP exam?', opts: [
+        { key: 'learn', icon: '📖', label: 'Go over what I need to know', sub: 'Cheat sheet, models, labs', title: 'Go over what you need to know', items: [
+          { href: '#sheet', icon: '📄', name: 'Cheat sheet', sub: 'Each unit on one page' }, { href: '#graphs', icon: '🗺️', name: 'Models and diagrams', sub: 'The models to know' },
+          HG.labOrder.length ? { href: '#labs', icon: '🧪', name: 'Hands-on labs', sub: HG.labOrder.length + ' models you can move' } : null, { href: '#cards/all', icon: '🗂️', name: 'All flashcards', sub: 'Every unit together' }].filter(Boolean) },
+        { key: 'practice', icon: '✏️', label: 'Practice questions', sub: 'Drills and practice tests', title: 'Practice questions', items: [
+          { href: '#final/ap', icon: '🏁', name: 'AP practice final', sub: 'All 7 units, weighted like the AP exam', best: store.best.final },
+          HG.drillOrder.length ? { href: '#drills', icon: '⚡', name: 'Drills', sub: 'Sort, order, match, crunch, and explain' } : null, daily, review].filter(Boolean) },
+        { key: 'write', icon: '✍️', label: 'The free-response part', sub: 'Three 7-part questions on the AP exam', title: 'Free-response practice', items: [
+          { href: '#frq', icon: '✍️', name: 'Free-response practice', sub: 'Write on paper, then check' },
+          HG.drill.explain ? { href: '#drill/explain', icon: HG.drill.explain.icon, name: esc(HG.drill.explain.name), sub: 'Claim, because, and a real example' } : null,
+          HG.drill.order ? { href: '#drill/order', icon: HG.drill.order.icon, name: esc(HG.drill.order.name), sub: 'Cause-and-effect steps in order' } : null].filter(Boolean) },
+        { key: 'test', icon: '📝', label: 'Test myself', sub: 'Score at the end', title: 'Test yourself', items: [
+          { href: '#final/ap', icon: '⏱️', name: 'AP practice final', sub: 'Pick Test mode and the timer', best: store.best.final },
+          window.KPRINT ? { href: '#printtest', icon: '🖨️', name: 'Print a practice test', sub: 'On paper, with an answer key' } : null].filter(Boolean) }
+      ] } },
+      { key: 'play', icon: '🎮', label: 'I just want to play a game', sub: 'Solo, or with your class', next: { q: 'Who is playing?', opts: [
+        { key: 'join', href: '#join', icon: '🙋', label: 'My class', sub: 'Type the code on the board' },
+        { key: 'solo', icon: '🎮', label: 'Just me', sub: 'At your own pace', title: 'Games to play on your own', items: solo }
+      ] } },
+      { key: 'teach', icon: '👩‍🏫', label: 'I’m a teacher', sub: 'Things to put on the board', next: { q: 'What do you need?', opts: [
+        { key: 'class', href: '#classgames', icon: '📽️', label: 'Run a class game', sub: 'Students join on their own devices' },
+        HG.labOrder.length ? { key: 'labs', icon: '🧪', label: 'Labs to show', sub: 'Move the models in front of the class', title: 'Hands-on labs', items: HG.labOrder.map(function (id) { var l = HG.labs[id]; return { href: '#lab/' + id, icon: l.icon, name: esc(l.name), sub: 'Unit ' + l.unit }; }) } : null,
+        window.KPRES && open.length ? { key: 'present', icon: '🖥️', label: 'Present the flashcards', sub: 'One big card at a time', title: 'Present the flashcards', items: open.map(function (u) { return { href: '#present/' + u, icon: UNITS[u].emoji, name: 'Unit ' + u, sub: esc(UNITS[u].name) }; }) } : null,
+        { key: 'show', icon: '🗺️', label: 'Models and the cheat sheet', sub: 'Show and explain', title: 'Show and explain', items: [{ href: '#graphs', icon: '🗺️', name: 'Models and diagrams', sub: 'Tap one to enlarge it' }, { href: '#sheet', icon: '📄', name: 'Cheat sheet', sub: 'Each unit on one page' }] },
+        window.KPRINT ? { key: 'print', href: '#printtest', icon: '🖨️', label: 'Print a practice test', sub: 'With an answer key' } : null,
+        { key: 'guide', href: 'teachers.html', icon: '📄', label: 'Teacher guide', sub: 'One page: what is on this site' }
+      ] } }
+    ] };
+    page(null, KPATH.render({ base: '#go', all: '#all', key: 'aphg', path: path || [], tree: tree,
+      top: '<a class="review" href="' + ns[0] + '"><span class="big">' + ns[1] + '</span><span><small>▶ Do this next</small><b>' + esc(ns[2]) + '</b>' + esc(ns[3]) + '</span></a>' }) +
+      '<p style="text-align:center;margin:4px 0 0"><a class="small" href="#progress" style="color:inherit">📊 My progress</a></p>');
+  }
+  function homeAll() {
     var ns = nextStep();
     var tile = function (u) {
       var m = UNITS[u], b = unitBest(u);
@@ -207,7 +278,7 @@
     };
     var tiles = [1, 2, 3, 4].map(tile).join(''), tiles2 = [5, 6, 7].map(tile).join('');
     var bank = Object.keys(store.bank).filter(function (k) { return unitOpen('u' + k.split(':')[0]); }).length;      // closed units' mistakes aren't counted (2026-12-11)
-    page(null,
+    page(null, (window.KPATH ? '<p style="margin:0 0 10px"><a class="btn" href="#">← Help me choose</a></p>' : '') +
       (function () { var t = 'Your Semester 1 final is ' + SEM1.dates + ': 60 multiple-choice questions in 60 minutes over Units 1 to 4 (only the Unit 4 terms on your study guide). Read the notes, learn your study guide terms, practice, and then take the practice final. Every wrong answer tells you why.';
         return '<div class="card hero"><h2>Get ready for the Semester 1 final 🎓</h2><p class="lead">' + t + ' ' + sayBtn(t) + '</p><div class="actions"><a class="btn primary" href="#final/sem1">📝 Semester 1 practice final</a>' + ((HG.SG || []).length ? '<a class="btn" href="#sg">📋 Final study guide terms</a>' : '') + '</div></div>'; })() +
       '<a class="review" href="' + ns[0] + '"><span class="big">' + ns[1] + '</span><span><small>▶ Do this next</small><b>' + esc(ns[2]) + '</b>' + esc(ns[3]) + '</span></a>' +
@@ -584,6 +655,8 @@
     var h = location.hash.replace(/^#\/?/, ''), p = h.split('/');
     try {
       if (!h) return home();
+      if (p[0] === 'go') return home(p.slice(1));
+      if (p[0] === 'all') return homeAll();
       if (p[0] === 'classgames' || p[0] === 'solo' || /^join/.test(p[0])) return classPack(p[0] === 'classgames' ? 'host' : p[0] === 'solo' ? 'solo' : 'join');
       if (p[0] === 'u') return unitPage(+p[1], p[2] || '');
       if (p[0] === 'arcade' || p[0] === 'present' || p[0] === 'printtest') return kitTool(p);

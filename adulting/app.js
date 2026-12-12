@@ -166,7 +166,49 @@
     }).catch(function () { btn.disabled = false; $('#votep .vmsg').textContent = 'That vote didn\'t go through. Check your internet and try again.'; });
   }
 
-  function viewHome() {
+  /* 2026-12-12 home chooser (kit/path.js): one question at a time; the old full home page is #/all ("View everything") */
+  function viewHome(path) {
+    if (!window.KPATH) return viewAll();
+    var f = featured(), tl = f && L[f.s.lesson], w = wordOfWeek(), all = lessons();
+    function plain(x) { var d = document.createElement('div'); d.innerHTML = inline(x || ''); return esc(d.textContent); }
+    function tileOf(l) { var ty = TYPES[l.type] || TYPES['good-to-know']; return { href: '#/l/' + l.id, icon: esc(l.icon || ty[0]), name: esc(l.title) + statusChip(l), sub: plain(l.hook) }; }
+    function life(key, icon, label, sub, cats) {
+      var list = all.filter(function (l) { return l.type !== 'vocab' && (l.categories || []).some(function (c) { return cats.indexOf(c) >= 0; }); });
+      if (!list.length) return null;
+      var items = list.slice(0, 8).map(tileOf);
+      cats.forEach(function (c) { if (CATS[c]) items.push({ href: '#/browse/' + c, icon: esc(CATS[c].icon), name: 'See everything in ' + esc(CATS[c].name), sub: 'Every lesson on this topic' }); });
+      return { key: key, icon: icon, label: label, sub: sub, title: label, items: items };
+    }
+    var events = [
+      life('job', '💼', 'My first job', 'Paychecks, calling in sick, and benefits', ['jobs']),
+      life('money', '💳', 'My own money', 'A debit card, payment apps, saving, and credit', ['money', 'credit']),
+      life('car', '🚗', 'Driving and a car', 'Insurance, crashes, and what to do', ['cars']),
+      life('home', '🏠', 'Taking care of a place', 'Laundry, leaks, power outages, and renting', ['household', 'laundry', 'housing', 'living']),
+      life('health', '🩺', 'Doctor visits and insurance', 'Copays, health insurance, and where to get care', ['health', 'insurance']),
+      life('food', '🛒', 'Cooking and groceries', 'Food labels, safe cooking, and shopping on a budget', ['food', 'grocery']),
+      life('safe', '🎣', 'Staying safe online and off', 'Scams, phishing, and emergencies', ['scams', 'safety']),
+      { key: 'other', href: '#/browse', icon: '🗂️', label: 'Something else', sub: 'See every topic' }].filter(Boolean);
+    var tree = { q: 'What are you getting ready for?', opts: [
+      DB.vote ? { key: 'vote', icon: '🗳️', label: 'Pick next week’s topic', sub: 'Vote once a day until Friday', title: 'Vote for next week', items: [], html: voteHtml() } : null,
+      { key: 'life', icon: '🧭', label: 'Something coming up in my life', sub: 'A job, a car, my own money, and more', next: { q: 'What is coming up?', opts: events } },
+      { key: 'find', href: '#/search', icon: '🔎', label: 'I have a question', sub: 'Search every lesson' },
+      { key: 'explore', icon: '🎲', label: 'Nothing special: just exploring', sub: 'Surprise me, the calendar, and every topic', title: 'Just exploring', items: [
+        { href: '#/surprise', icon: '🎲', name: 'Surprise me', sub: 'Open a random lesson' },
+        w ? { href: '#/l/' + w.id, icon: '📖', name: 'Word of the Week: ' + esc(w.vocab.word), sub: plain(w.vocab.def) } : null,
+        { href: '#/calendar', icon: '📅', name: 'Calendar', sub: 'Every past lesson, day by day' },
+        { href: '#/browse', icon: '🗂️', name: 'Browse by topic', sub: 'Themed weeks and every topic' },
+        { href: '#/saved', icon: '⭐', name: 'Saved', sub: (ME.saved.lessons.length + ME.saved.cards.length) + ' saved' },
+        { href: '#/suggest', icon: '💬', name: 'I wish I knew…', sub: 'Tell us what to teach. No name needed.' }].filter(Boolean) },
+      { key: 'teach', icon: '👩‍🏫', label: 'I’m a teacher', sub: 'Things to put on the board', title: 'For teachers', items: [
+        tl ? { href: '#/l/' + tl.id + '?from=' + f.s.date, icon: esc(tl.icon || '📅'), name: 'Today’s lesson: ' + esc(tl.title), sub: 'Open it on the board' } : null,
+        tl && (tl.cards || []).length ? { href: '#/present/' + tl.id, icon: '🖥️', name: 'Present today’s cards', sub: 'One card at a time, big on the board' } : null,
+        { href: '#/calendar', icon: '📅', name: 'Calendar', sub: 'Pick any past lesson' },
+        { href: 'teachers.html', icon: '📄', name: 'Teacher guide', sub: 'One page: using this site in class' }].filter(Boolean) }
+    ] };
+    var top = tl ? '<a class="panel" href="#/l/' + esc(tl.id) + '?from=' + f.s.date + '" style="display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit;border:2px solid ' + tc(tl.id) + ';margin-bottom:14px"><span style="font-size:36px" aria-hidden="true">' + esc(tl.icon || '📅') + '</span><span style="flex:1"><span class="mute">' + (f.today ? '▶ Today · ' + esc(longDate(TODAY)) : '▶ Latest · ' + esc(longDate(f.s.date))) + '</span><br><b style="font-size:1.15rem">' + esc(tl.title) + '</b><br><span class="mute">' + inline(tl.hook) + '</span></span><span class="kp-fo" aria-hidden="true" style="font-weight:800">Find out →</span></a>' : '';
+    page(KPATH.render({ base: '#/go', all: '#/all', key: 'adulting', path: path || [], tree: tree, top: top }), 'home');
+  }
+  function viewAll() {
     var f = featured(), l = f && L[f.s.lesson], w = wordOfWeek(), h = '';
     if (l) {
       var ty = TYPES[l.type] || TYPES['good-to-know'];
@@ -183,6 +225,7 @@
     } else {
       h += '<section class="panel"><h1>Adulting of the Day</h1><p class="intro">All the things nobody thought to teach you. New lessons are on their way. Search or browse below.</p></section>';
     }
+    if (window.KPATH) h = '<p style="margin:0 0 12px"><a class="btn" href="#/">← Help me choose</a></p>' + h;
     h += voteHtml();
     h += '<section class="panel" id="calp">' + calendarHtml(TODAY.slice(0, 7)) + '</section>';
     h += '<section class="panel"><div class="row" style="margin-bottom:12px"><h2 style="margin:0 auto 0 0">Browse by topic</h2><button class="btn" type="button" data-surprise>🎲 Surprise me</button><a class="btn" href="#/saved">⭐ Saved (' + (ME.saved.lessons.length + ME.saved.cards.length) + ')</a></div>' + catsHtml() + '</section>';
@@ -592,7 +635,10 @@
     else if (h === '#/search') viewSearch(qs.q || '', qs.cat);
     else if (h === '#/saved') viewSaved();
     else if (h === '#/suggest') viewSuggest(qs.q);
-    else viewHome();
+    else if ((m = /^#\/go(?:\/(.*))?$/.exec(h))) viewHome((m[1] || '').split('/'));      // 2026-12-12 home chooser steps
+    else if (h === '#/all') viewAll();
+    else if (h === '#/surprise') { history.replaceState(null, '', location.pathname + location.search + '#/go/explore'); viewHome(['explore']); surprise(); return; }
+    else viewHome([]);
     if (!/^#\/(l|present)\//.test(h) && !/^#\/calendar/.test(h)) window.scrollTo(0, 0);
     if (h !== '#/' && h !== '' && !/^#\/present/.test(h)) { var mn = $('#main'); if (document.activeElement === document.body || !document.activeElement) mn.focus({ preventScroll: true }); }
   }

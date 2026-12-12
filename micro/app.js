@@ -255,14 +255,84 @@
     if (!Object.keys(store.frq).length) return ['#frq', '✍️', 'Try a free-response question', 'Draw the graph on paper, then check it.'];
     return ['#final', '🎓', 'Beat your practice final score (' + store.best.final + '%)', 'Mix it up: try the AP-length test with the timer.'];
   }
-  function home() {
+  /* 2026-12-12 home chooser (kit/path.js, same pattern as apgov). No Canvas course for this class: built from what we know
+     (a semester class with its final on all 6 units, then the AP exam; spring students use it from day one). The old home page is homeAll() at #all. */
+  function home(path) {
+    if (!window.KPATH) return homeAll();
+    var ns = nextStep(), bank = Object.keys(store.bank).filter(function (k) { return unitOpen('u' + k.split(':')[0]); }).length;
+    var open = [1, 2, 3, 4, 5, 6].filter(function (u) { return has(u) && unitOpen('u' + u); });
+    function uIcon(u) { return '<b style="display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;background:' + UNITS[u].color + ';color:#0d0f20;font-size:22px">' + u + '</b>'; }
+    function units(hrefOf) { return open.map(function (u) { var b = unitBest(u); return { key: 'u' + u, href: hrefOf(u), icon: uIcon(u), label: esc(UNITS[u].name), sub: UNITS[u].w + ' of the AP exam' + (b != null ? ' · Best ' + b + '%' : '') }; }); }
+    function D(id, sub) { var d = MI.drill[id]; return d ? { href: '#drill/' + id, icon: d.icon, name: esc(d.name), sub: sub || '', best: store.best['d-' + id] } : null; }
+    var daily = { href: '#daily', icon: '📅', name: 'Daily 10', sub: (store.daily || {}).d === today() ? '✅ Done today' + (streak() ? ' · 🔥 ' + streak() + '-day streak' : '') : '10 quick questions on your weak spots' };
+    var review = { href: '#review', icon: '🔁', name: 'Review my mistakes', sub: bank ? bank + ' questions to fix' : 'Questions you miss come here' };
+    var gchal = { href: '#gchal/0/' + Date.now(), icon: '🎲', name: 'Graph challenge', sub: 'Predict what a what-if does to a graph' };
+    /* every drill sits in one group; a drill added later (not named here) lands in "Words and explaining" so nothing is dropped */
+    var GROUPS = [
+      ['drag', '✋', 'Move the graph yourself', 'Drag curves, dots, and price lines', ['workout', 'ppc', 'move', 'tilt', 'control', 'price', 'mktfirm', 'point']],
+      ['read', '👆', 'Read a graph', 'Tap the area, pick the graph, predict', ['tap', 'area', 'which', 'shift', 'predict', 'inspect']],
+      ['nums', '🔢', 'Numbers and choices', 'Calculations and decisions at the margin', ['crunch', 'esort', 'margin', 'spend']],
+      ['words', '🏷️', 'Words and explaining', 'Vocabulary, cause and effect, explanations', ['nameit', 'compare', 'match', 'chain', 'explain', 'draw']]
+    ], named = {};
+    GROUPS.forEach(function (g) { g[4].forEach(function (id) { named[id] = 1; }); });
+    MI.drillOrder.forEach(function (id) { if (!named[id]) GROUPS[3][4].push(id); });
+    var drills = { q: 'What kind of drill?', opts: GROUPS.map(function (g) {
+      return { key: g[0], icon: g[1], label: g[2], sub: g[3], title: g[2], items: g[4].map(function (id) { var d = MI.drill[id]; return d ? D(id, d.blurb.split(/[.:]/)[0]) : null; }).filter(Boolean).concat(g[0] === 'read' ? [gchal] : []) };
+    }) };
+    var pods = podEps().length;
+    var solo = [{ href: '#solo', icon: '🎮', name: 'Solo games', sub: 'Pick a game and a unit' }].concat(arcadeTiles('#arcade/', ''));
+    var tree = { q: 'What are you getting ready for?', opts: [
+      { key: 'final', icon: '🎓', label: 'The final exam', sub: 'All 6 units', next: { q: 'How do you want to study for the final?', opts: [
+        { key: 'learn', icon: '📖', label: 'Go over what I need to know', sub: 'Cheat sheet, study guides, graphs', title: 'Go over what you need to know', items: [
+          { href: '#sheet', icon: '📄', name: 'Cheat sheet', sub: 'Each unit on one page' }, { href: '#guide', icon: '📘', name: 'Study guides', sub: 'Printable, one per unit' },
+          { href: '#graphs', icon: '📊', name: 'The must-know graphs', sub: 'Every graph, with Try it' }, { href: '#cards/all', icon: '🃏', name: 'All flashcards', sub: 'Every unit together' },
+          pods ? { href: '#pod', icon: '🎧', name: 'Everyday Econ podcast', sub: pods + ' episodes' } : null,
+          { href: '#plan', icon: '🗓️', name: 'My study plan', sub: 'A day-by-day plan to your test date' }].filter(Boolean) },
+        { key: 'practice', icon: '✏️', label: 'Practice questions', sub: 'With the why after every answer', title: 'Practice questions', items: [
+          { href: '#final', icon: '🎓', name: 'Practice final', sub: 'Learn mode shows why after each question', best: store.best.final }, daily, review,
+          D('crunch', 'New numbers every time'), D('which', 'Read an event, pick the graph'), D('shift', 'Which curve moves, and which way')].filter(Boolean) },
+        { key: 'drills', icon: '⚡', label: 'Graphs and drills', sub: MI.drillOrder.length + ' drills, one skill at a time', next: drills },
+        { key: 'write', icon: '✍️', label: 'The free-response part', sub: 'Draw the graph, explain the why', title: 'Free-response practice', items: [
+          { href: '#frq', icon: '✍️', name: 'Free-response practice', sub: 'Draw on paper, then check' }, D('explain', 'What happens, why, and the rule'), D('chain', 'Cause and effect in order'), D('draw', 'Draw a graph by hand, then check it')].filter(Boolean) },
+        { key: 'test', icon: '📝', label: 'Test myself', sub: 'Score at the end', title: 'Test yourself', items: [
+          { href: '#final', icon: '⏱️', name: 'Practice final (test mode)', sub: 'Pick Test mode on the next page', best: store.best.final },
+          { href: '#ready', icon: '🎯', name: 'Am I ready?', sub: 'See which units you have mastered' },
+          window.KPRINT ? { href: '#printtest', icon: '🖨️', name: 'Print a practice test', sub: 'On paper, with an answer key' } : null].filter(Boolean) }
+      ] } },
+      open.length ? { key: 'unit', icon: '📘', label: 'A unit test', sub: 'Pick the unit, then learn, practice, or quiz', next: { q: 'Which unit?', opts: units(function (u) { return '#u/' + u; }) } } : null,
+      open.length ? { key: 'class', icon: '📖', label: 'Today’s class or homework', sub: 'Read the lesson, then check yourself', next: { q: 'Which unit are you on?', opts: units(function (u) { return '#u/' + u + '/learn'; }) } } : null,
+      { key: 'ap', icon: '🏁', label: 'The AP exam in May', sub: '60 multiple choice, then 3 free response', title: 'Get ready for the AP exam', items: [
+        { href: '#mock', icon: '🏁', name: 'Mock AP exam', sub: 'Both sections, timed like the real one' },
+        { href: '#final', icon: '🎓', name: 'Practice final', sub: 'All 6 units, weighted like the AP exam', best: store.best.final },
+        { href: '#frq', icon: '✍️', name: 'Free-response practice', sub: 'Draw on paper, then check' },
+        { href: '#ready', icon: '🎯', name: 'Am I ready?', sub: 'Which units you have mastered' },
+        { href: '#plan', icon: '🗓️', name: 'My study plan', sub: 'A day-by-day plan to exam day' },
+        { href: '#sheet', icon: '📄', name: 'Cheat sheet', sub: 'Each unit on one page' }] },
+      { key: 'play', icon: '🎮', label: 'I just want to play a game', sub: 'Solo, or with your class', next: { q: 'Who is playing?', opts: [
+        { key: 'join', href: '#join', icon: '🙋', label: 'My class', sub: 'Type the code on the board' },
+        { key: 'solo', icon: '🎮', label: 'Just me', sub: 'At your own pace', title: 'Games to play on your own', items: solo }
+      ] } },
+      { key: 'teach', icon: '👩‍🏫', label: 'I’m a teacher', sub: 'Things to put on the board', next: { q: 'What do you need?', opts: [
+        { key: 'class', href: '#classgames', icon: '📽️', label: 'Run a class game', sub: 'Students join on their own devices' },
+        { key: 'labs', icon: '🧪', label: 'Labs to show', sub: 'Move the numbers in front of the class', title: 'Hands-on labs', items: MI.labOrder.map(function (id) { var l = MI.labs[id]; return { href: '#lab/' + id, icon: l.icon, name: esc(l.name), sub: 'Unit ' + l.unit }; }) },
+        { key: 'graphs', icon: '📊', label: 'Graphs to show', sub: 'Every graph has Try it buttons', title: 'Graphs to show', items: [{ href: '#graphs', icon: '📊', name: 'The must-know graphs', sub: 'Pick one, then use Try it' }, gchal] },
+        window.KPRES && open.length ? { key: 'present', icon: '🖥️', label: 'Present the flashcards', sub: 'One big card at a time', title: 'Present the flashcards', items: open.map(function (u) { return { href: '#present/' + u, icon: UNITS[u].emoji, name: 'Unit ' + u, sub: esc(UNITS[u].name) }; }) } : null,
+        window.KPRINT ? { key: 'print', href: '#printtest', icon: '🖨️', label: 'Print a practice test', sub: 'With an answer key' } : null,
+        { key: 'guide', href: 'teachers.html', icon: '📄', label: 'Teacher guide', sub: 'One page: what is on this site' }
+      ] } }
+    ] };
+    page(null, KPATH.render({ base: '#go', all: '#all', key: 'micro', path: path || [], tree: tree,
+      top: '<a class="review" href="' + ns[0] + '"><span class="big">' + ns[1] + '</span><span><small>▶ Do this next</small><b>' + esc(ns[2]) + '</b>' + esc(ns[3]) + '</span></a>' }) +
+      '<p style="text-align:center;margin:4px 0 0"><a class="small" href="#progress" style="color:inherit">📊 My progress</a></p>');
+  }
+  function homeAll() {
     var ns = nextStep();
     var tiles = [1, 2, 3, 4, 5, 6].map(function (u) {
       var m = UNITS[u], b = unitBest(u);
       return '<a class="utile" href="#u/' + u + '" style="--uc:' + m.color + '"><div class="upic"><img src="img/u' + u + '.jpg?v=1" alt="" loading="lazy"><span class="un">' + u + '</span></div><h3>' + m.name + '</h3><div class="ut">' + m.w + ' of the AP exam</div>' + (b != null ? '<div class="best">Best: ' + b + '%</div>' : has(u) ? '' : '<div class="ut">Coming soon</div>') + '</a>';
     }).join('');
     var bank = Object.keys(store.bank).filter(function (k) { return unitOpen('u' + k.split(':')[0]); }).length;      // closed units' mistakes aren't counted (2026-12-11)
-    page(null,
+    page(null, (window.KPATH ? '<p style="margin:0 0 10px"><a class="btn" href="#">← Help me choose</a></p>' : '') +
       '<div class="card hero"><h2>Get ready for the final 🎓</h2><p class="lead">All 6 units of AP Microeconomics. Read the notes, play with the graphs, practice, and then take a practice final. Every wrong answer tells you why. ' + sayBtn('Get ready for the final. All 6 units of AP Microeconomics. Read the notes, play with the graphs, practice, and then take a practice final. Every wrong answer tells you why.') + '</p></div>' +
       '<a class="review" href="' + ns[0] + '"><span class="big">' + ns[1] + '</span><span><small>▶ Do this next</small><b>' + esc(ns[2]) + '</b>' + esc(ns[3]) + '</span></a>' +
       ((store.daily || {}).d === today() ? '<div class="card" style="padding:12px 16px">✅ Daily 10 done today. 🔥 ' + streak() + '-day streak. <a href="#daily">Do another</a></div>'
@@ -896,6 +966,8 @@
     var h = location.hash.replace(/^#\/?/, ''), p = h.split('/');
     try {
       if (!h) return home();
+      if (p[0] === 'go') return home(p.slice(1));
+      if (p[0] === 'all') return homeAll();
       if (p[0] === 'classgames' || p[0] === 'solo' || /^join/.test(p[0])) return classPack(p[0] === 'classgames' ? 'host' : p[0] === 'solo' ? 'solo' : 'join');
       if (p[0] === 'u') return unitPage(+p[1], p[2] || '');
       if (p[0] === 'arcade' || p[0] === 'present' || p[0] === 'printtest') return kitTool(p);

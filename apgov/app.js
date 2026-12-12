@@ -205,14 +205,42 @@
     var soon = up.slice(0, 2).map(function (x) { return '<a class="qk" href="#ra/' + x.a.id + '">' + x.a.icon + ' ' + x.a.name.replace(/ \(\d cases\)/, '') + ': ' + dNice(x.n.s) + '</a>'; }).join('');
     return '<a class="review" href="#ra" style="background:linear-gradient(135deg,#2f8fd6,#3ecf8e)"><span class="big">📅</span><span><small>▶ Your class</small><b>Rolling Assessments</b>' + (up.length ? 'Coming up next. Tap to study.' : 'Third tries: final exam days.') + '</span></a>' + (soon ? '<div class="quick" style="margin:-4px 0 12px">' + soon + '</div>' : '');
   }
-  function home() {
+  /* 2026-12-12 home chooser (kit/path.js): one question at a time; the old full home page is #all ("View everything") */
+  function home(path) {
+    if (!window.KPATH) return homeAll();
+    var ns = nextStep(), bank = bankKeys().length;
+    function L(id, href, icon, name, sub, best) { return on(id) ? { href: href, icon: icon, name: name + mk(id), sub: sub, best: best } : null; }
+    var units = ALL.filter(function (u) { return on('u' + u); }).map(function (u) { var m = UNITS[u], b = unitBest(u); return { key: 'u' + u, href: '#u/' + u, icon: '<b style="display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;background:' + m.color + ';color:#0d0f20;font-size:22px">' + u + '</b>', label: esc(m.name), sub: m.w + ' of the AP exam' + (b != null ? ' · Best ' + b + '%' : '') }; });
+    var raSoon = '';
+    if (GV.ra && on('ra')) { var up = GV.ra.list.map(function (a) { var n = raNext(a); return n ? { a: a, n: n } : null; }).filter(Boolean).sort(function (x, y) { return dParse(x.n.s) - dParse(y.n.s); })[0]; if (up) raSoon = 'Next: ' + esc(up.a.name.replace(/ \(\d cases\)/, '')) + ', ' + dNice(up.n.s); }
+    var solo = on('solo') ? SOLO_GAMES.map(function (x) { return { href: '#solo/' + x[0], icon: x[1], name: x[2] }; }).concat(arcadeTiles('#arcade/', '')) : [];
+    var tree = { q: 'What are you getting ready for?', opts: [
+      GV.ra && on('ra') ? { key: 'ra', href: '#ra', icon: '📅', label: 'A Rolling Assessment', sub: raSoon || 'The cases and documents quizzes in class' } : null,
+      units.length ? { key: 'unit', icon: '📘', label: 'A unit test', sub: 'Pick the unit, then learn, practice, or quiz', next: { q: 'Which unit?', opts: units } } : null,
+      { key: 'final', icon: '🎓', label: 'The final exam', sub: 'All 5 units, cases, and documents', next: { q: 'How do you want to study for the final?', opts: [
+        { key: 'learn', icon: '📖', label: 'Go over what I need to know', sub: 'Cheat sheet, cases, documents, diagrams', title: 'Go over what you need to know', items: [L('sheet', '#sheet', '📄', 'Cheat sheet', 'Every unit on one page'), L('cases', '#cases', '⚖️', 'Required cases', 'All 14 Supreme Court cases'), L('docs', '#docs', '📜', 'Required documents', 'All 13 founding documents'), L('graphs', '#graphs', '📊', 'Diagrams', 'The pictures to know'), L('cardsall', '#cards/all', '🃏', 'All flashcards', 'Every unit together')] },
+        { key: 'practice', icon: '✏️', label: 'Practice questions', sub: 'With the why after every answer', title: 'Practice questions', items: [L('final', '#final', '🎓', 'Practice final', 'Learn mode shows why after each question', store.best.final), L('stim', '#stim', '📊', 'Charts, maps & cartoons', 'AP-style questions with a picture'), L('review', '#review', '🔁', 'Review my mistakes', bank ? bank + ' questions to fix' : 'Questions you missed come here')] },
+        { key: 'write', icon: '✍️', label: 'The writing part', sub: 'Free response and the argument essay', title: 'The writing part', items: [L('frq', '#frq', '✍️', 'Free-response practice', 'Scored with the AP rubric'), L('essay', '#essay', '🗣️', 'Argument Essay builder', 'Plan and write it step by step')] },
+        { key: 'test', icon: '📝', label: 'Test myself', sub: 'Like the real thing, score at the end', title: 'Test yourself', items: [L('mock', '#mock', '📝', 'Full mock exam', 'AP length, with the timer'), L('final', '#final', '🎓', 'Practice final (test mode)', 'Pick Test mode on the next page', store.best.final), L('printtest', '#printtest', '🖨️', 'Print a practice test', 'On paper, with an answer key')] }
+      ] } },
+      on('class') || solo.length ? { key: 'play', icon: '🎮', label: 'I just want to play a game', sub: 'Solo, or with your class', next: { q: 'Who is playing?', opts: [
+        on('class') ? { key: 'join', href: '#join', icon: '🙋', label: 'My class', sub: 'Type the code on the board' } : null,
+        solo.length ? { key: 'solo', icon: '🎮', label: 'Just me', sub: solo.length + ' games', title: 'Games to play on your own', items: solo } : null
+      ] } } : null,
+      { key: 'teach', icon: '👩‍🏫', label: 'I’m a teacher', sub: 'Things to put on the board', title: 'For teachers', items: [L('class', '#class', '📽️', 'Run a class game', 'Students join on their own devices'), L('graphs', '#graphs', '📊', 'Diagrams', 'Show and explain'), L('printtest', '#printtest', '🖨️', 'Print a practice test', 'With an answer key'), { href: 'teachers.html', icon: '📄', name: 'Teacher guide', sub: 'One page: what is on this site' }].concat(GV.labOrder.map(function (id) { var l = GV.labs[id]; return { href: '#lab/' + id, icon: l.icon, name: esc(l.name), sub: 'Hands-on lab' }; })) }
+    ] };
+    page(null, KPATH.render({ base: '#go', all: '#all', key: 'apgov', path: path || [], tree: tree,
+      top: '<a class="review" href="' + ns[0] + '"><span class="big">' + ns[1] + '</span><span><small>▶ Do this next</small><b>' + esc(ns[2]) + '</b>' + esc(ns[3]) + '</span></a>' }) +
+      '<p style="text-align:center;margin:4px 0 0"><a class="small" href="#progress" style="color:inherit">📊 My progress</a></p>');
+  }
+  function homeAll() {
     var ns = nextStep();
     var tiles = ALL.filter(function (u) { return on('u' + u); }).map(function (u) {
       var m = UNITS[u], b = unitBest(u);
       return '<a class="utile" href="#u/' + u + '" style="--uc:' + m.color + '"><div class="upic"><img src="img/u' + u + '.jpg?v=1" alt="" loading="lazy"><span class="un">' + u + '</span></div><h3>' + m.name + '</h3>' + mk('u' + u) + '<div class="ut">' + m.w + ' of the AP exam</div>' + (b != null ? '<div class="best">Best: ' + b + '%</div>' : ready(u) ? '' : '<div class="ut">Coming soon</div>') + '</a>';
     }).join('');
     var bank = bankKeys().length;
-    page(null,
+    page(null, (window.KPATH ? '<p style="margin:0 0 10px"><a class="btn" href="#">← Help me choose</a></p>' : '') +
       '<div class="card hero hpic"><img class="hpimg" src="img/overview.jpg?v=1" alt=""><div><h2>Get ready for the final 🎓</h2><p class="lead">All 5 units of AP U.S. Government and Politics, plus the 14 required Supreme Court cases and the 13 required documents. Read the notes, practice, and then take a practice final. Every wrong answer tells you why. ' + sayBtn('Get ready for the final. All 5 units of AP U.S. Government and Politics, plus the 14 required Supreme Court cases and the 13 required documents. Read the notes, practice, and then take a practice final. Every wrong answer tells you why.') + '</p></div></div>' +
       raCard() + '<a class="review" href="' + ns[0] + '"><span class="big">' + ns[1] + '</span><span><small>▶ Do this next</small><b>' + esc(ns[2]) + '</b>' + esc(ns[3]) + '</span></a>' +
       '<div class="sem">Final exam review</div>' +
@@ -735,6 +763,8 @@
     var h = location.hash.replace(/^#\/?/, ''), p = h.split('/');
     try {
       if (!h) return home();
+      if (p[0] === 'go') return home(p.slice(1));
+      if (p[0] === 'all') return homeAll();
       if (F && (p[0] === 'solo' ? !on('solo') : (p[0] === 'class' || /^join/.test(p[0])) && !on('class'))) return page(['#', 'Home'], F.closed);      // Teacher Portal switches (2026-12-11)
       if (p[0] === 'class' || p[0] === 'solo' || /^join/.test(p[0])) return classGames(/^join/.test(p[0]) ? 'join' : p[0] === 'solo' ? 'solo' : 'host');
       var gid = { final: 'final', review: 'review', graphs: 'graphs', graph: 'graphs', sheet: 'sheet', ra: 'ra', cases: 'cases', case: 'cases', docs: 'docs', doc: 'docs', u: 'u' + p[1],

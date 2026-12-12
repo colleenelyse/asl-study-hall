@@ -154,7 +154,8 @@
   }
 
   /* ================= HOME ================= */
-  function home() {
+  /* the Continue Learning / Start Studying card (shared by the chooser and View everything) */
+  function startCard() {
     var s = spot.get(), h = '';
     var avail = ALLU.filter(ready);
     if (s && s.href) {
@@ -163,6 +164,43 @@
       var f0 = U(avail[0]).lessons[0];
       h += '<section class="card next" style="--uc:' + uc(avail[0]) + '"><span class="bigic">' + uicon(avail[0], 34) + '</span><div class="ntxt"><div class="label">Start Studying</div><b>Lesson ' + f0.id + ': ' + esc(f0.h) + '</b><span class="where">Short lessons with pictures and worked examples, then practice with hints. Your progress saves on this device.</span></div>' + btn('#/l/' + f0.id, 'Start', 'primary') + '</section>';
     }
+    return h;
+  }
+  /* 2026-12-12 home chooser (kit/path.js): one question at a time; the old full home page is #/all ("View everything") */
+  function home(path) {
+    if (!window.KPATH) return homeAll();
+    var F = window.ASLF, nm = missKeys().length, units = ALLU.filter(ready).filter(uOpen);
+    function T(href, icon, name, sub, best) { return { href: href, icon: I(icon), name: name, sub: sub, best: best }; }
+    function show(id) { return !F || F.show(id); }
+    function uOpts(post, sub) { return units.map(function (n) { return { key: 'u' + n, href: '#/' + post + n, icon: '<span style="color:' + uc(n) + '">' + uicon(n, 34) + '</span>', label: 'Unit ' + n + ': ' + UNITS[n].name, sub: sub(n) }; }); }
+    var hasLabs = Object.keys(FS.labs || {}).length, cases = (FS.cases || []).length && show('cases');
+    var tree = { q: 'What are you getting ready for?', opts: [
+      units.length && show('final') ? { key: 'final', icon: '🎓', label: 'The Semester 1 final', sub: '25 multiple-choice questions from all 4 units', next: { q: 'How do you want to study for the final?', opts: [
+        { key: 'learn', icon: I('book'), label: 'Go over what I need to know', sub: 'Lessons, words, and the real cases', title: 'Go over what you need to know', items: units.map(function (n) { return { href: '#/u/' + n, icon: '<span style="color:' + uc(n) + '">' + uicon(n, 26) + '</span>', name: 'Unit ' + n + ': ' + UNITS[n].name, sub: 'Short lessons with pictures' }; }).concat([T('#/vocab', 'book', 'Vocabulary and Rules', 'Look up any word, rule, or formula'), T('#/cards', 'cards', 'Flashcards', 'Vocabulary, rules, and numbers to know'), cases ? T('#/cases', 'book', 'Case Studies', 'The real cases from class') : null]) },
+        { key: 'practice', icon: I('practice'), label: 'Practice questions', sub: 'A hint and the steps after every question', title: 'Practice questions', items: [T('#/final', 'test', 'Semester 1 Final Review', 'Pick the units and how many questions'), T('#/daily', 'review', 'Daily 10', dailyDone() ? 'Done today ✓ · do another round any time' : '10 questions picked for you'), T('#/missed', 'review', 'Practice Missed Questions' + (nm ? ' (' + nm + ')' : ''), nm ? 'Get each one right twice to clear it' : 'Questions you miss will wait here')] },
+        { key: 'test', icon: I('test'), label: 'Test myself', sub: 'Like the real final, score at the end', title: 'Test yourself', items: [units.length === ALLU.length ? T('#/pfinal/1234/25', 'test', '25-Question Practice Final', 'Set up like the real test', store.best.final) : null].concat(units.map(function (n) { return T('#/test/' + n, 'test', 'Unit ' + n + ' Practice Test', '20 questions on ' + UNITS[n].name, store.best['t' + n]); }), [kitOn('printtest', 'KPRINT') ? T('#/printtest', 'test', 'Print a practice test', 'On paper, with an answer key') : null]) }
+      ] } } : null,
+      units.length ? { key: 'unit', icon: I('book'), label: 'A unit exam or lab practical', sub: 'Pick the unit, then learn, practice, or test', next: { q: 'Which unit?', opts: uOpts('u/', function (n) { var L = U(n).lessons, rd = L.filter(function (x) { return store.read[x.id]; }).length; return rd + ' of ' + L.length + ' lessons read'; }) } } : null,
+      units.length ? { key: 'quiz', icon: I('practice'), label: 'A quiz or a Kahoot review', sub: 'Quick mixed practice on one unit', next: { q: 'Which unit?', opts: uOpts('p/', function () { return '12 mixed questions, with hints'; }) } } : null,
+      { key: 'class', icon: I('review'), label: 'Something from class', sub: 'Look up a word, flashcards, a case', title: 'Something from class', items: [T('#/vocab', 'book', 'Vocabulary and Rules', 'Look up any word, rule, or formula'), T('#/cards', 'cards', 'Flashcards', 'Vocabulary, rules, and numbers to know'), cases ? T('#/cases', 'book', 'Case Studies', 'The real cases from class, and the evidence that mattered') : null, T('#/daily', 'review', 'Daily 10', dailyDone() ? 'Done today ✓ · do another round any time' : '10 questions picked for you, about 5 minutes'), T('#/missed', 'review', 'Practice Missed Questions' + (nm ? ' (' + nm + ')' : ''), nm ? 'Get each one right twice to clear it' : 'Questions you miss will wait here'), hasLabs ? T('#/labs', 'lab', 'Hands-on Labs', 'Try the tools and see what changes') : null] },
+      { key: 'play', icon: I('game'), label: 'I just want to play a game', sub: 'Solo, or with your class', next: { q: 'Who is playing?', opts: [
+        { key: 'join', href: '#/join', icon: '🙋', label: 'My class', sub: 'Type the code on the board' },
+        { key: 'solo', icon: I('game'), label: 'Just me', sub: 'Games on your units', title: 'Games to play on your own', items: [T('#/solo', 'game', 'Play Solo', '5 games on your units, at your own pace')].concat(arcadeTiles('').map(function (t) { return T(t.href, 'game', t.name, t.sub + ' (every open unit)'); })) }
+      ] } },
+      { key: 'teach', icon: '👩‍🏫', label: 'I’m a teacher', sub: 'Things to put on the board', next: { q: 'What do you want to do?', opts: [
+        { key: 'game', href: '#/classgames', icon: I('game'), label: 'Run a class game', sub: 'Students join on their own devices' },
+        units.length && kitOn('present', 'KPRES') ? { key: 'cards', icon: I('cards'), label: 'Present a unit’s cards', sub: 'One big card at a time', next: { q: 'Which unit’s cards?', opts: uOpts('present/', function (n) { return U(n).cards.length + ' cards'; }) } } : null,
+        kitOn('printtest', 'KPRINT') ? { key: 'print', href: '#/printtest', icon: '🖨️', label: 'Print a practice test', sub: 'New questions each time, with an answer key' } : null,
+        cases ? { key: 'cases', href: '#/cases', icon: I('book'), label: 'Show a case study', sub: 'The real cases from class' } : null,
+        hasLabs ? { key: 'labs', href: '#/labs', icon: I('lab'), label: 'Show a hands-on lab', sub: 'Try the tools together' } : null,
+        { key: 'guide', href: 'teachers.html', icon: '📄', label: 'Teacher guide', sub: 'One page: what is on this site' }
+      ] } }
+    ] };
+    page(KPATH.render({ base: '#/go', all: '#/all', key: 'forensics', path: path || [], tree: tree, top: startCard() }) +
+      '<p class="foot">Your progress is saved in this browser only. No sign-in, and nothing is sent anywhere.</p>');
+  }
+  function homeAll() {
+    var h = (window.KPATH ? '<p style="margin:0 0 12px"><a class="k-btn k-secondary" href="#/">← Help me choose</a></p>' : '') + startCard();
     if (!window.ASLF || window.ASLF.show('final')) h += '<section class="card final"><span class="bigic">' + I('test') + '</span><div class="ntxt"><b>Semester 1 Final Review</b><span class="where">A 25-question practice final like the real one, or review just the units you pick.</span></div>' + btn('#/final', 'Start Final Review', 'secondary') + '</section>';
     var nm = missKeys().length;
     h += '<div class="label sec">Recommended Review</div><div class="ways">' +
@@ -192,7 +230,7 @@
     var L = U(n).lessons, rd = L.filter(function (x) { return store.read[x.id]; }).length;
     var prac = L.filter(function (x) { return (store.tq[x.id] || []).length >= 4; }).length, best = store.best['t' + n];
     var nx = firstOpenLesson(n), nm = missKeys(n).length;
-    var h = back('#/', 'All Units') + '<div class="uhead" style="--uc:' + uc(n) + '"><span class="bigic">' + uicon(n, 40) + '</span><div><div class="label" style="margin:0">Unit ' + n + '</div><h2>' + u.name + '</h2></div></div>' +
+    var h = back('#/', 'Home') + '<div class="uhead" style="--uc:' + uc(n) + '"><span class="bigic">' + uicon(n, 40) + '</span><div><div class="label" style="margin:0">Unit ' + n + '</div><h2>' + u.name + '</h2></div></div>' +
       '<p class="lead">' + u.blurb + '</p><div class="uprog" style="margin:-8px 0 16px"><span>' + rd + ' of ' + L.length + ' lessons read</span><span>' + prac + ' of ' + L.length + ' lessons practiced</span>' + (best != null ? '<span>Unit test best: ' + best + '%</span>' : '') + '</div>';
     if (nx) h += '<div class="k-next" style="--k-accent:' + uc(n) + '"><p class="k-why">Recommended next: ' + esc(nx.why) + '</p><div class="row"><a class="k-btn k-primary" href="' + nx.href + '">' + esc(nx.label) + '</a><span>' + esc(nx.name) + '</span></div></div>';
     else h += '<div class="k-next"><p class="k-why">You finished every lesson and the unit test. Keep it fresh with mixed practice or move on to the next unit.</p><div class="row">' + btn('#/p/' + n, 'Mixed Practice', 'primary', 'practice') + (ready(n + 1) ? btn('#/u/' + (n + 1), 'Go to Unit ' + (n + 1)) : '') + '</div></div>';
@@ -344,7 +382,7 @@
         (wrong.length ? ' ' + wrong.length + ' question' + (wrong.length > 1 ? 's' : '') + ' went to Practice Missed Questions.' : '') + '</p>' +
         '<div class="k-next"><p class="k-why">Recommended next: ' + esc(nx.why) + '</p><a class="k-btn k-primary" href="' + nx.href + '">' + esc(nx.label) + '</a></div>' +
         '<div class="k-more">' + (wrong.length && nx.href.indexOf('#/missed') !== 0 ? btn('#/missed' + (o.u ? '/' + o.u : ''), 'Practice Missed Questions') : '') + '<button class="k-btn k-secondary" id="again" type="button">Try Again</button>' +
-        (o.u ? btn('#/u/' + o.u, 'Return to Unit') : '') + btn('#/', 'All Units', 'tertiary') + '</div></div>';
+        (o.u ? btn('#/u/' + o.u, 'Return to Unit') : '') + btn('#/', 'Home', 'tertiary') + '</div></div>';
       h += '<h3 class="sec">Review Answers</h3><ul class="rlist">' + st.log.map(function (x, i) {
         var it = Q[x.k]; if (!it) return '';
         var right = it.ch.filter(function (c) { return c.ok; })[0], mine = it.ch.filter(function (c) { return c.t === x.pick; })[0];
@@ -398,8 +436,8 @@
   function testRoute(u) { runQuiz({ id: 't' + u, title: 'Unit ' + u + ' Practice Test', sub: 'Unit ' + u, u: u, items: spread([u], 20), back: ['#/u/' + u, 'Return to Unit'], test: true, kind: 'test', bestKey: 't' + u }); }
   function missedRoute(u) {
     var keys = missKeys(u ? +u : 0);
-    if (!keys.length) { page(back(u ? '#/u/' + u : '#/', u ? 'Return to Unit' : 'All Units') + '<div class="card"><h2>Practice Missed Questions</h2><p>Nothing waiting' + (u ? ' in Unit ' + u : '') + '. When you miss a question anywhere on the site, it lands here. Get it right twice and it clears.</p><div class="row">' + btn('#/daily', 'Daily 10', 'primary', 'review') + btn(u ? '#/u/' + u : '#/', u ? 'Return to Unit' : 'All Units') + '</div></div>', 'Missed questions'); return; }
-    runQuiz({ id: 'm' + (u || ''), title: 'Practice Missed Questions', sub: u ? 'Unit ' + u : 'All units', u: u ? +u : 0, items: shuffle(keys.map(function (k) { return Q[k]; })).slice(0, 15), back: [u ? '#/u/' + u : '#/', u ? 'Return to Unit' : 'All Units'], kind: 'missed' });
+    if (!keys.length) { page(back(u ? '#/u/' + u : '#/', u ? 'Return to Unit' : 'Home') + '<div class="card"><h2>Practice Missed Questions</h2><p>Nothing waiting' + (u ? ' in Unit ' + u : '') + '. When you miss a question anywhere on the site, it lands here. Get it right twice and it clears.</p><div class="row">' + btn('#/daily', 'Daily 10', 'primary', 'review') + btn(u ? '#/u/' + u : '#/', u ? 'Return to Unit' : 'Home') + '</div></div>', 'Missed questions'); return; }
+    runQuiz({ id: 'm' + (u || ''), title: 'Practice Missed Questions', sub: u ? 'Unit ' + u : 'All units', u: u ? +u : 0, items: shuffle(keys.map(function (k) { return Q[k]; })).slice(0, 15), back: [u ? '#/u/' + u : '#/', u ? 'Return to Unit' : 'Home'], kind: 'missed' });
   }
   function dstr(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function today() { return dstr(new Date()); }
@@ -415,15 +453,15 @@
     add(qOf(function (q) { return weak.indexOf(q.t) >= 0; }), 3);
     add(qOf(function (q) { return studied.indexOf(q.t) >= 0; }), 10 - out.length);
     if (out.length < 10) add(qOf(function (q) { return q.u === ALLU.filter(ready).filter(uOpen)[0]; }), 10 - out.length);
-    runQuiz({ id: 'd' + today(), title: 'Daily 10', sub: 'Review', items: shuffle(out), back: ['#/', 'All Units'], kind: 'daily' });
+    runQuiz({ id: 'd' + today(), title: 'Daily 10', sub: 'Review', items: shuffle(out), back: ['#/', 'Home'], kind: 'daily' });
   }
 
   /* ================= FINAL ================= */
   function finalPage() {
     var avail = ALLU.filter(ready).filter(uOpen), sel = store.finalU || avail.slice();
-    if (!avail.length) { page(back('#/', 'All Units') + '<div class="card"><h2>Semester 1 Final Review</h2><p>Your teacher hasn\'t opened any units for this yet.</p></div>', 'Final Review'); return; }
+    if (!avail.length) { page(back('#/', 'Home') + '<div class="card"><h2>Semester 1 Final Review</h2><p>Your teacher hasn\'t opened any units for this yet.</p></div>', 'Final Review'); return; }
     var full = ALLU.every(function (n) { return avail.indexOf(n) >= 0; });
-    var h = back('#/', 'All Units') + '<div class="card"><h2>' + I('test') + ' Semester 1 Final Review</h2>' +
+    var h = back('#/', 'Home') + '<div class="card"><h2>' + I('test') + ' Semester 1 Final Review</h2>' +
       '<div class="goal">Your Forensic Science final: <b>25 multiple-choice questions</b>, worth the same as one unit test. The week before, your team works a crime scene in class, and <b>you may use everything you write down that week</b> on the final. Take good notes!</div>' +
       (full ? '<div class="k-next"><p class="k-why">The Practice Final is set up like the real test: 25 questions from all four units (' + ALLU.map(function (n) { return 'Unit ' + n + ': ' + BLUEPRINT[n]; }).join(', ') + '). Answers are saved for the end.</p><div class="row"><a class="k-btn k-primary" href="#/pfinal/1234/25">Take the 25-Question Practice Final</a></div>' +
         (store.best.final != null ? '<p class="mute" style="margin:8px 0 0">Practice Final best: ' + store.best.final + '%</p>' : '') + '</div>' : '') +
@@ -455,7 +493,7 @@
     if (!all.length) return home();
     var deck = shuffle(all.filter(function (c) { return !store.cards[c.key]; })); if (!deck.length) deck = shuffle(all);
     var i = 0, again = [];
-    var bk = u ? ['#/u/' + u, 'Return to Unit'] : ['#/', 'All Units'];
+    var bk = u ? ['#/u/' + u, 'Return to Unit'] : ['#/', 'Home'];
     spot.save({ href: location.hash, label: 'Flashcards' + (u ? ': Unit ' + u : ''), where: all.length + ' cards', u: u ? +u : 1 });
     function show() {
       if (i >= deck.length) return done();
@@ -492,7 +530,7 @@
 
   /* ================= VOCABULARY ================= */
   function vocabPage() {
-    var h = back('#/', 'All Units') + '<h2>' + I('book') + ' Vocabulary and Rules</h2><p class="lead">Every flashcard in one place. Type to search.</p><input class="search" id="vs" type="search" placeholder="Search, for example: livor" aria-label="Search vocabulary and rules">';
+    var h = back('#/', 'Home') + '<h2>' + I('book') + ' Vocabulary and Rules</h2><p class="lead">Every flashcard in one place. Type to search.</p><input class="search" id="vs" type="search" placeholder="Search, for example: livor" aria-label="Search vocabulary and rules">';
     ALLU.filter(ready).filter(uOpen).forEach(function (n) {
       h += '<h3 class="sec" style="color:' + uc(n) + '">Unit ' + n + ': ' + UNITS[n].name + '</h3><div class="vgrid">' + U(n).cards.map(function (c) {
         return '<div class="vcard" style="--uc:' + uc(n) + '" data-s="' + esc(plain(c[0] + ' ' + c[1]).toLowerCase()) + '"><b>' + c[0] + '</b>' + c[1] + (c[2] ? fig(c[2]) : '') + '</div>';
@@ -506,7 +544,7 @@
   /* ================= LABS ================= */
   function labsFor(n) { return Object.keys(FS.labs || {}).filter(function (k) { return FS.labs[k].u === n && ready(n); }); }
   function labsPage() {
-    var h = back('#/', 'All Units') + '<h2>' + I('lab') + ' Hands-on Labs</h2><p class="lead">Change the graph with sliders and buttons. Watch what changes and what stays the same.</p><div class="ways">' +
+    var h = back('#/', 'Home') + '<h2>' + I('lab') + ' Hands-on Labs</h2><p class="lead">Change the graph with sliders and buttons. Watch what changes and what stays the same.</p><div class="ways">' +
       Object.keys(FS.labs).filter(function (k) { return uOpen(FS.labs[k].u); }).map(function (k) { var L = FS.labs[k]; return way('#/lab/' + k, 'lab', L.name + ' <small style="display:inline">· Unit ' + L.u + '</small>', L.blurb); }).join('') + '</div>';
     page(h, 'Labs');
   }
@@ -522,7 +560,7 @@
   function caseOpen(c) { return uOpen(c.u) && (!window.ASLF || window.ASLF.show('case.' + c.id)); }
   function creditsPage() {
     var ids = Object.keys(FS.photos || {});
-    var h = back('#/', 'All Units') + '<h2>Photo credits</h2><p class="lead">The photos on this site are free to share under the licenses below. Most come from Wikimedia Commons. Tap a name to see the original.</p>' +
+    var h = back('#/', 'Home') + '<h2>Photo credits</h2><p class="lead">The photos on this site are free to share under the licenses below. Most come from Wikimedia Commons. Tap a name to see the original.</p>' +
       '<div class="card"><ul class="credl">' + ids.map(function (id) { var p = FS.photos[id];
         return '<li><img src="' + esc(p.src) + '" alt="" loading="lazy"><span><a href="' + esc(p.page) + '" target="_blank" rel="noopener">' + (p.cap ? FS.capHtml(p.cap) : esc(p.alt)) + '</a><br><small>' + esc(p.by) + ' · ' + esc(p.lic) + '</small></span></li>'; }).join('') + '</ul>' +
       (ids.length ? '' : '<p>No photos yet.</p>') + '</div>';
@@ -530,7 +568,7 @@
   }
   function casesPage() {
     var list = (FS.cases || []).filter(caseOpen);
-    var h = back('#/', 'All Units') + '<h2>' + I('book') + ' Case Studies</h2><p class="lead">The real cases from your class. Each page shows what happened, the evidence that mattered, and the science behind it. Then practice with a few questions.</p>';
+    var h = back('#/', 'Home') + '<h2>' + I('book') + ' Case Studies</h2><p class="lead">The real cases from your class. Each page shows what happened, the evidence that mattered, and the science behind it. Then practice with a few questions.</p>';
     ALLU.forEach(function (n) {
       var cs = list.filter(function (c) { return c.u === n; }); if (!cs.length) return;
       h += '<h3 class="sec" style="color:' + uc(n) + '">Unit ' + n + ': ' + UNITS[n].name + '</h3><div class="ways">' + cs.map(function (c) { return way('#/case/' + c.id, 'book', esc(c.name) + ' <small style="display:inline">· ' + esc(c.year || '') + '</small>', esc(c.short)); }).join('') + '</div>';
@@ -572,7 +610,7 @@
   function kQs(u) { return qOf(function (x) { return !x.cs && (!u || x.u === u); }).map(kItem); }      // unit questions (case-study questions stay on their case pages, like the final)
   function arcadeTiles(post) { return kitOn('arcade', 'KARC') ? [{ href: '#/arcade/drag' + post, name: KARC.tile('case', 'drag').name, sub: KARC.tile('case', 'drag').sub }, { href: '#/arcade/cones' + post, name: KARC.tile('case', 'cones').name, sub: KARC.tile('case', 'cones').sub }] : []; }
   function kitTool(p) {
-    var u = +p[p[0] === 'arcade' ? 2 : 1] || 0, units = ALLU.filter(ready).filter(uOpen), bk = u ? ['#/u/' + u, 'Unit ' + u] : ['#/', 'All Units'];
+    var u = +p[p[0] === 'arcade' ? 2 : 1] || 0, units = ALLU.filter(ready).filter(uOpen), bk = u ? ['#/u/' + u, 'Unit ' + u] : ['#/', 'Home'];
     if (u && units.indexOf(u) < 0) return home();
     page('<div id="kit-tool"></div>', p[0] === 'arcade' ? (window.KARC ? KARC.tile('case', p[1]).name : 'Arcade') : p[0] === 'present' ? 'Present the cards' : 'Print a practice test');
     var el = document.getElementById('kit-tool');
@@ -595,7 +633,7 @@
     if (window.CLASSPACK) return CLASSPACK.open(app, mode, cfg);
     app.innerHTML = '<div class="card">Loading the games…</div>';
     var sc = document.createElement('script'); sc.src = '../kit/classpack.js?v=2';
-    sc.onload = function () { CLASSPACK.open(app, mode, cfg); }; sc.onerror = function () { app.innerHTML = '<div class="card">The games could not load. Check the internet and try again. <a href="#/">All Units</a></div>'; };
+    sc.onload = function () { CLASSPACK.open(app, mode, cfg); }; sc.onerror = function () { app.innerHTML = '<div class="card">The games could not load. Check the internet and try again. <a href="#/">Home</a></div>'; };
     document.body.appendChild(sc);
   }
   function route(fresh) {
@@ -621,7 +659,9 @@
       case 'labs': return labsPage();
       case 'lab': return labPage(p[1]);
       case 'arcade': case 'present': case 'printtest': return kitTool(p);
-      default: return home();
+      case 'go': return home(p.slice(1));
+      case 'all': return homeAll();
+      default: return home([]);
     }
   }
   window.addEventListener('hashchange', function () { route(); var h = app.querySelector('h2,.k-q'); if (h && location.hash.length > 2) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } });

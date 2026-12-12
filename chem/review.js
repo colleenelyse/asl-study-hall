@@ -92,7 +92,7 @@
     };
     R.mapPage = function (stage) {
       var all = R.list(), cnt = { new: 0, red: 0, yellow: 0, green: 0 }; all.forEach(function (s) { cnt[R.level(s[1])]++; });
-      var h = CSS + '<div class="card"><div class="levelhead"><a class="back" href="#/">↩ All Units</a><h2>' + C.ico('review') + ' ' + cfg.title + '</h2><span class="blurb">' + all.length + ' skills from Units ' + cfg.units[0] + '–' + cfg.units[cfg.units.length - 1] + '. Every problem you finish, here or anywhere on the site, colors in your map, so you can see what to study next.' + (C.track() === 'prep' ? ' (Chem Prep: the ⚡ Accel skills are hidden.)' : '') + '</span></div>' +
+      var h = CSS + '<div class="card"><div class="levelhead"><a class="back" href="#/">↩ Home</a><h2>' + C.ico('review') + ' ' + cfg.title + '</h2><span class="blurb">' + all.length + ' skills from Units ' + cfg.units[0] + '–' + cfg.units[cfg.units.length - 1] + '. Every problem you finish, here or anywhere on the site, colors in your map, so you can see what to study next.' + (C.track() === 'prep' ? ' (Chem Prep: the ⚡ Accel skills are hidden.)' : '') + '</span></div>' +
         '<div class="frbtns"><a class="btn primary" href="#/' + cfg.route + '/go/mix">' + C.ico('review') + ' Mixed review</a>' + R.missedBtn() + '</div>' +
         '<div class="frleg">' + ['green', 'yellow', 'red', 'new'].map(function (l) { return '<span>' + DOT[l] + ' ' + COL[l][2] + ': <b>' + cnt[l] + '</b></span>'; }).join('') + '</div><div class="frmap">';
       cfg.units.forEach(function (u) {
@@ -114,7 +114,7 @@
     };
     R.practice = function (stage, how, sid, u) {
       var cur = null, retry = 0, lastStars = 3, one = sid && R.by(sid);
-      if (!one && !R.list(u).length) { stage.innerHTML = '<div class="card"><div class="levelhead"><a class="back" href="#/">↩ All Units</a><h2>' + C.ico('review') + ' ' + cfg.title + '</h2></div><p>' + C.NONE_OPEN + '</p></div>'; return; }
+      if (!one && !R.list(u).length) { stage.innerHTML = '<div class="card"><div class="levelhead"><a class="back" href="#/">↩ Home</a><h2>' + C.ico('review') + ' ' + cfg.title + '</h2></div><p>' + C.NONE_OPEN + '</p></div>'; return; }
       function choose() {
         if (one) return one;
         if (cur && lastStars < 3 && retry < 2) { retry++; return cur; }

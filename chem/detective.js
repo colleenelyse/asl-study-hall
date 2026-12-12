@@ -514,7 +514,7 @@
   }
 
   C.ACT_DETECT = {
-    id: 'detect', title: 'Chemistry Detective', icon: '🔎', back: ['#/', '↩ All Units'],
+    id: 'detect', title: 'Chemistry Detective', icon: '🔎', back: ['#/', '↩ Home'],
     blurb: 'Someone in class worked a problem, and one line is where it goes wrong. Find the line, name the mistake, and fix the answer.',
     nextLabel: 'Next case →',
     top: '',
@@ -571,7 +571,7 @@
   /* #/detect or #/detect/6 (a unit's case file) */
   C.detectPage = function (stage, u) {
     if (u) { var s = load(); s.unit = UNITS_WITH.indexOf(+u) >= 0 ? String(+u) : 'any'; save(s); }
-    if (!recipesFor('any').length) { stage.innerHTML = '<div class="card"><div class="levelhead"><a class="back" href="#/">↩ All Units</a><h2>🔎 Chemistry Detective</h2></div><p>' + C.NONE_OPEN + '</p></div>'; return; }
+    if (!recipesFor('any').length) { stage.innerHTML = '<div class="card"><div class="levelhead"><a class="back" href="#/">↩ Home</a><h2>🔎 Chemistry Detective</h2></div><p>' + C.NONE_OPEN + '</p></div>'; return; }
     C.activity(stage, C.ACT_DETECT);
   };
 })();

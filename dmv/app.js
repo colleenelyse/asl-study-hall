@@ -330,8 +330,68 @@
     main.innerHTML = '<div class="card"><h2>🎮 Games</h2><p class="small mute" style="margin-top:0">Practice by playing. ✅ = you got a perfect game (' + done + ' of ' + all + '). Every answer comes from the Rules of the Road.</p>' + h + '<div class="row" style="margin-top:12px"><a class="btn" href="#/badges">🎖️ My badges</a><a class="btn" href="#/">🏠 Course</a></div></div>';
   }
 
-  // ---------- home ----------
-  function home() {
+  // ---------- home: 2026-12-12 chooser (kit/path.js), one question at a time; the old full home page is #/all ("View everything") ----------
+  // Every new line of text here has a Spanish version at the end of ui-es.js.
+  function home(path) {
+    if (!window.KPATH) return homeAll();
+    var es = D.lang === 'es', rc = reviewCount(), st = dailyStreak(), doneToday = S.daily.last === today(), r = readiness();
+    function G(href) { var g = GAMES.filter(function (x) { return x[0] === href; })[0]; return g ? { href: g[0], icon: g[1], name: esc(g[2]) + (g[5] && S.badge.did[g[5]] ? ' ✅' : ''), sub: esc(g[3]) } : null; }
+    function sec(name) { return GAMES.filter(function (g) { return g[4] === name; }).map(function (g) { return G(g[0]); }); }
+    var units = D.units.filter(function (u) { return unitOpen(u.id); }).map(function (u) {
+      var b = (S.units[u.id] || {}).best, stt = ustate(u.id);
+      return { key: u.id, href: '#/u/' + u.id, icon: esc(u.icon || '📘'), label: esc(u.title), sub: stt === 'done' ? '✅ Mastered' : stt === 'learn' ? 'Started' : 'Not started yet', best: b };
+    });
+    units.forEach(function (o) { if (o.best != null) o.sub += ' · Best quiz: ' + o.best + '%'; delete o.best; });
+    var tree = { q: 'What are you getting ready for?', opts: [
+      units.length ? { key: 'unit', icon: '📘', label: 'A unit quiz', sub: 'Pick the unit: lesson, quiz, and games', next: { q: 'Which unit?', opts: units } } : null,
+      { key: 'test', icon: '📝', label: 'A big test on all the units', sub: 'Signs, laws, and safe driving', next: { q: 'How do you want to study?', opts: [
+        { key: 'learn', icon: '📖', label: 'Go over what I need to know', sub: 'Cheat sheets, signs, and numbers', title: 'Go over what you need to know', items: [
+          { href: '#/sheet', icon: '📄', name: 'Cheat sheets', sub: 'One printable page per unit, plus the night before' },
+          { href: '#/signs', icon: '🛑', name: 'All the signs', sub: 'Every sign in the handbook, with what it means' },
+          { href: '#/shapes', icon: '🔷', name: 'Sign shapes & colors', sub: 'Learn these first: a sign’s shape tells you a lot' },
+          { href: '#/numbers', icon: '🔢', name: 'Must-know numbers', sub: 'Feet, ages, hours and limits people forget' },
+          { href: '#/words', icon: '📘', name: 'Driving words', sub: 'Plain-word meanings of handbook words, with examples' },
+          pods().length ? { href: '#/listen', icon: '💬', name: 'Read Along', sub: 'Two hosts talk through each unit: a conversation to read' } : null].filter(Boolean) },
+        { key: 'practice', icon: '✏️', label: 'Practice questions', sub: 'See why after every answer', title: 'Practice questions', items: [
+          { href: '#/daily', icon: '🔥', name: 'Daily 5', sub: doneToday ? '✅ Done for today' : 'Five quick questions a day, picked from what you need most.' },
+          { href: '#/review', icon: '🔁', name: 'Smart review', sub: rc ? rc + ' questions due' : 'Questions you missed come back until you know them' },
+          { href: '#/mistake', icon: '🕵️', name: 'Spot the Mistake', sub: 'Find where Jordan breaks the rules on a drive' },
+          { href: '#/detective', icon: '🎫', name: 'Ticket Detective', sub: 'Two drivers, one rule: who did it right?' }] },
+        { key: 'self', icon: '📝', label: 'Test myself', sub: 'Score at the end, like the real thing', title: 'Test yourself', html: '<p class="small mute" style="margin:-4px 2px 12px">Ready to test: ' + r.pct + '%</p>', items: [
+          { href: '#/test', icon: '📝', name: 'Practice test', sub: '35 questions, in the official workbook’s format' },
+          { href: '#/final', icon: '🏁', name: 'Final Challenge', sub: '2 rounds from 15 games: 30 in a row' },
+          { href: '#/printtest', icon: '🖨️', name: 'Print a practice test', sub: 'Pick units; new questions each time, answer key on its own page' },
+          { href: '#/ready', icon: '🏅', name: 'My certificate', sub: r.ready ? 'You earned it!' : 'Unlocks when you’re ready' }] }
+      ] } },
+      { key: 'drive', icon: '🚗', label: 'Safer driving', sub: 'Apply the rules and make safer driving decisions.', next: { q: 'What do you want to work on?', opts: [
+        { key: 'road', icon: '🛣️', label: 'On the road', sub: 'Mirrors, turns, parking, and emergencies', title: 'On the road', items: sec('On the road') },
+        { key: 'signs', icon: '🛑', label: 'Signs and rules', sub: 'Signs, right of way, buses, and trucks', title: 'Signs and rules', items: sec('Signs and rules') },
+        { key: 'laws', icon: '⚖️', label: 'Laws and paperwork', sub: 'Crashes, tickets, and getting pulled over', title: 'Laws and paperwork', items: sec('Laws and paperwork') }
+      ] } },
+      { key: 'license', icon: '🪪', label: 'My next license step', sub: 'Teen rules, driving log, and what to bring', title: 'Your next license step', items: [
+        { href: '#/teen', icon: '🧑‍🎓', name: 'Teen driver rules', sub: 'What you can and can’t do with a permit' },
+        { href: '#/log', icon: '🗒️', name: 'Practice driving log', sub: 'Track your hours and print it for a parent' },
+        { href: '#/bring', icon: '🎒', name: 'What to bring', sub: 'Checklist for your Secretary of State visit' },
+        G('#/visit'), G('#/tonight'),
+        { href: 'rules-of-the-road-2026.pdf', attrs: ' download="Illinois Rules of the Road 2026.pdf" target="_blank" rel="noopener"', icon: '📕', name: 'Rules of the Road book', sub: es ? 'Descarga el manual oficial 2026 (PDF). Solo está en inglés en línea: pregunta en una oficina de la Secretaría de Estado si tienen una copia en español.' : 'Download the official 2026 handbook (PDF)' }].filter(Boolean) },
+      { key: 'play', icon: '🎮', label: 'I just want to play a game', sub: 'Solo, or with your class', next: { q: 'Who is playing?', opts: [
+        { key: 'join', href: '#/join', icon: '🙋', label: 'My class', sub: 'Type the code on the board' },
+        { key: 'solo', icon: '🎮', label: 'Just me', sub: 'Arcade games and the Final Challenge', title: 'Games to play on your own', items: sec('Arcade').concat([G('#/final'), G('#/mistake'), G('#/who'), { href: '#/games', icon: '🗂️', name: 'All the games by topic', sub: GAMES.length + ' games' }]).filter(Boolean) }
+      ] } },
+      { key: 'teach', icon: '👩‍🏫', label: 'I’m a teacher', sub: 'Things to put on the board or print', title: 'For teachers', items: [
+        { href: '#/class', icon: '📽️', name: 'Run a class game', sub: 'Students join on their own devices' },
+        G('#/wheel'), G('#/hazard'), G('#/parallel'),
+        window.KPRES && GL.length && (!window.ASLF || window.ASLF.show('present')) ? { href: '#/present', icon: '🖥️', name: 'Present the driving words', sub: 'For class: one big card at a time on the board' } : null,
+        window.KPRINT && (!window.ASLF || window.ASLF.show('printtest')) ? { href: '#/printtest', icon: '🖨️', name: 'Print a practice test', sub: 'Pick units; new questions each time, answer key on its own page' } : null,
+        { href: '#/sheet', icon: '📄', name: 'Cheat sheets', sub: 'One printable page per unit, plus the night before' },
+        { href: 'teachers.html', icon: '📄', name: 'Teacher guide', sub: 'One page: what is on this site' }].filter(Boolean) }
+    ] };
+    var cont = S.lastUnit && U[S.lastUnit] && unitOpen(S.lastUnit) && ustate(S.lastUnit) !== 'done' ? U[S.lastUnit] : null, cu = cont && S.units[cont.id] || {};
+    var top = cont ? '<a class="card" href="#/u/' + cont.id + (cu.at > 0 && !cu.read ? '/' + cu.at : '') + '" style="display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit;border:2px solid var(--green,#3ecf8e)"><span style="font-size:34px" aria-hidden="true">' + esc(cont.icon || '📘') + '</span><span style="flex:1"><span class="small mute">▶ Pick up where you left off</span><br><b style="font-size:18px">' + esc(cont.title) + '</b></span><span aria-hidden="true" style="font-weight:800">➜</span></a>' : '';
+    main.innerHTML = KPATH.render({ base: '#/go', all: '#/all', key: 'dmv', path: path || [], tree: tree, top: top }) +
+      '<p style="text-align:center;margin:4px 0 0"><a class="small" href="#/progress" style="color:inherit">🖨️ My progress report</a> · <a class="small" href="#/badges" style="color:inherit">🎖️ My badges</a>' + (standalone ? '' : ' · <a class="small" href="#/install" style="color:inherit">📲 Put it on your home screen</a>') + '</p>';
+  }
+  function homeAll() {
     var r = readiness(), rc = reviewCount(), firstOpen = (S.lastUnit && U[S.lastUnit] && ustate(S.lastUnit) !== 'done' ? U[S.lastUnit] : null) || (D.units.filter(function (u) { return ustate(u.id) === 'learn'; })[0] || D.units.filter(function (u) { return ustate(u.id) === 'new'; })[0] || {}).id;      // one recommended unit
     var unitsCard = '<div class="card"><h2>📚 Learn it: one unit at a time</h2><p class="small mute" style="margin-top:0">Each unit is a short lesson (about 5 minutes) with a quick check, then a quiz. Go in any order.</p><div class="grid">' +
       (D.units.length ? D.units.map(function (u, ui) {
@@ -384,10 +444,10 @@
     var DOOR = { permit: ['📚', '🚦', '🎉', '🔥', '🎯', '🪪', '🎮', '👥'], driver: ['🎮', '👥', '🔥', '📚', '🎯', '🚦', '🎉', '🪪'] };
     var bar = '<div class="doors" role="tablist">' + [['permit', '📝', 'Permit Practice', 'Learn the rules and prepare for your written test.'], ['driver', '🚗', 'Driver Practice', 'Apply the rules and make safer driving decisions.']].map(function (d) {
       return '<button role="tab" aria-selected="' + (door === d[0]) + '" class="door' + (door === d[0] ? ' on' : '') + '" data-door="' + d[0] + '"><b>' + d[1] + ' ' + d[2] + '</b><span>' + d[3] + '</span></button>'; }).join('') + '</div>';
-    main.innerHTML = bar + h;
+    main.innerHTML = (window.KPATH ? '<p style="margin:0 0 10px"><a class="btn" href="#/">← Help me choose</a></p>' : '') + bar + h;
     var cards = [].slice.call(main.children).filter(function (c) { return c.classList.contains('card'); }), rank = function (c) { var t = (c.querySelector('h2') || {}).textContent || '', i = DOOR[door].findIndex(function (e) { return t.indexOf(e) === 0; }); return i < 0 ? 99 : i; };
     cards.map(function (c, i) { return [rank(c), i, c]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).forEach(function (x) { main.appendChild(x[2]); });
-    main.querySelectorAll('[data-door]').forEach(function (b) { b.onclick = function () { try { localStorage.setItem(KEY + '-door', b.getAttribute('data-door')); } catch (e) {} home(); window.scrollTo(0, 0); }; });
+    main.querySelectorAll('[data-door]').forEach(function (b) { b.onclick = function () { try { localStorage.setItem(KEY + '-door', b.getAttribute('data-door')); } catch (e) {} homeAll(); window.scrollTo(0, 0); }; });
   }
 
   // ---------- one question (used by checks, quizzes, review and the test) ----------
@@ -1397,7 +1457,7 @@
   function podLoad(cb) { lazy(POD_JS, function () { POD = window.PERMIT_POD || POD; cb(); }); }
   setTimeout(function () { podLoad(function () { if (pods().length && /^#?\/?$/.test(location.hash)) home(); }); }, 2500);
   var POD = window.PERMIT_POD || { episodes: [] }, PREVIEW = /[?&]preview=1/.test(location.search), podNow = null;
-  function pods() { return (POD.episodes || []).filter(function (e) { return (e.status === 'approved' && e.audio) || PREVIEW || (e.lines && e.lines.length); }); }      // 2026-12-10: transcripts show now as Read Along; audio joins later
+  function pods() { return (POD.episodes || []).filter(function (e) { return (e.status === 'approved' && e.audio) || PREVIEW; }); }      // 2026-12-12 Colleen: no podcast or Read Along until she finishes editing the scripts (?preview=1 still shows drafts)
   function podLines(e) { var x = D.lang === 'es' && (D.pod_es || {})[e.unit]; return x && x.lines && x.lines.length === e.lines.length ? x : { title: e.title, summary: e.summary, lines: e.lines }; }
   function pod(uid) { return pods().filter(function (e) { return e.unit === uid; })[0]; }
   function podEp(e) { return { id: e.unit, title: 'Episode ' + e.episode + ': ' + e.title, sub: e.summary, audio: e.audio, minutes: e.minutes, draft: e.status !== 'approved', hosts: POD.hosts, lines: e.lines }; }
@@ -1464,6 +1524,8 @@
     if (podNow) { podNow.stop(); podNow = null; }
     if (h !== '#/final') window.CHAL.on = false;
     document.getElementById('homeBtn').style.visibility = (h === '' || h === '#/' || h === '#') ? 'hidden' : 'visible';
+    if ((m = /^#\/go(?:\/(.*))?$/.exec(h))) { home((m[1] || '').split('/')); window.scrollTo(0, 0); return; }      // 2026-12-12 home chooser steps
+    if (h === '#/all') { homeAll(); window.scrollTo(0, 0); return; }
     if ((m = /^#\/u\/([\w-]+)\/(\d+)$/.exec(h))) return lesson(m[1], +m[2]);
     if ((m = /^#\/u\/([\w-]+)(?:\/([a-z]+))?\/?$/.exec(h))) { unitHub(m[1], m[2] || ''); var uh = h, hadPod = !!pod(m[1]); if (!hadPod) podLoad(function () { if (location.hash.replace(/\?.*$/, '') === uh && pod(m[1])) unitHub(m[1], m[2] || ''); }); return; }      // 2026-12-11 unit hub (kit/hub.js)
     if ((m = /^#\/listen(?:\/([\w-]+))?/.exec(h))) return podLoad(function () { if (location.hash.replace(/\?.*$/, '') === h) listen(m[1]); });
