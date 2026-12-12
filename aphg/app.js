@@ -238,6 +238,7 @@
       ] } },
       open.length ? { key: 'unit', icon: '📘', label: 'A unit test', sub: 'The unit MCQ or FRQ', next: { q: 'Which unit?', opts: units(function (u) { return '#u/' + u; }) } } : null,
       open.length ? { key: 'prep', icon: '🔤', label: 'A Prep Quiz', sub: 'Map and vocabulary matching', next: { q: 'Which unit?', opts: prep } } : null,
+      open.length ? { key: 'writing', icon: '✍️', label: 'FRQs and DBQs for class', sub: 'Practice the writing skills, one step at a time', href: '#write' } : null,
       open.length ? { key: 'class', icon: '📖', label: 'Today’s class or a Learning Check', sub: 'Read the lesson, then check yourself', next: { q: 'Which unit are you on?', opts: units(function (u) { return '#u/' + u + '/learn'; }) } } : null,
       { key: 'ap', icon: '🏁', label: 'The AP exam in May', sub: 'All 7 units: multiple choice and free response', next: { q: 'How do you want to study for the AP exam?', opts: [
         { key: 'learn', icon: '📖', label: 'Go over what I need to know', sub: 'Cheat sheet, models, labs', title: 'Go over what you need to know', items: [
@@ -248,6 +249,8 @@
           HG.drillOrder.length ? { href: '#drills', icon: '⚡', name: 'Drills', sub: 'Sort, order, match, crunch, and explain' } : null, daily, review].filter(Boolean) },
         { key: 'write', icon: '✍️', label: 'The free-response part', sub: 'Three 7-part questions on the AP exam', title: 'Free-response practice', items: [
           { href: '#frq', icon: '✍️', name: 'Free-response practice', sub: 'Type each part, then score it point by point' },
+          { href: '#write', icon: '🧑‍⚖️', name: 'FRQ skills: Grade It, Fix It, Match the verb', sub: '5-minute practices on what earns a point' },
+          { href: '#dbq', icon: '📜', name: 'DBQ workshop', sub: 'One step at a time, then a timed DBQ' },
           HG.drill.explain ? { href: '#drill/explain', icon: HG.drill.explain.icon, name: esc(HG.drill.explain.name), sub: 'Claim, because, and a real example' } : null,
           HG.drill.order ? { href: '#drill/order', icon: HG.drill.order.icon, name: esc(HG.drill.order.name), sub: 'Cause-and-effect steps in order' } : null].filter(Boolean) },
         { key: 'test', icon: '📝', label: 'Test myself', sub: 'Score at the end', title: 'Test yourself', items: [
@@ -288,7 +291,7 @@
         : '<a class="review" href="#daily" style="background:linear-gradient(135deg,#1f8a5b,#2f8fd6)"><span class="big">📅</span><span><small>' + (streak() ? '🔥 ' + streak() + '-day streak' : 'Start a streak') + '</small><b>Daily 10</b>10 quick questions aimed at your weak spots and saved mistakes.</span></a>') +
       '<div class="sem">Final exam review</div>' +
       '<div class="card"><div class="actions" style="margin-top:0">' +
-      '<a class="btn primary" href="#final/sem1">🎓 Practice final</a>' + ((HG.SG || []).length ? '<a class="btn" href="#sg">📋 Study guide terms</a>' : '') + (HG.drillOrder.length ? '<a class="btn" href="#drills">⚡ Drills</a>' : '') + (HG.labOrder.length ? '<a class="btn" href="#labs">🧪 Labs</a>' : '') + '<a class="btn" href="#exam">🏁 Practice AP exam</a><a class="btn" href="#frq">✍️ Free-response practice</a><a class="btn" href="#graphs">🗺️ Models and diagrams</a><a class="btn" href="#sheet">📄 Cheat sheet</a>' +
+      '<a class="btn primary" href="#final/sem1">🎓 Practice final</a>' + ((HG.SG || []).length ? '<a class="btn" href="#sg">📋 Study guide terms</a>' : '') + (HG.drillOrder.length ? '<a class="btn" href="#drills">⚡ Drills</a>' : '') + (HG.labOrder.length ? '<a class="btn" href="#labs">🧪 Labs</a>' : '') + '<a class="btn" href="#exam">🏁 Practice AP exam</a><a class="btn" href="#write">✍️ FRQ and DBQ practice</a><a class="btn" href="#frq">✍️ Free-response practice</a><a class="btn" href="#graphs">🗺️ Models and diagrams</a><a class="btn" href="#sheet">📄 Cheat sheet</a>' +
       '<a class="btn" href="#cards/all">🃏 All flashcards</a>' + (window.KPRINT ? '<a class="btn" href="#printtest">🖨️ Print a practice test</a>' : '') + arcadeTiles('#arcade/', '').map(function (x) { return '<a class="btn" href="' + x.href + '">' + x.icon + ' ' + x.name + '</a>'; }).join('') + '<a class="btn" href="#review">🔁 Review my mistakes' + (bank ? ' (' + bank + ')' : '') + '</a><a class="btn" href="#progress">📊 My progress</a></div></div>' +
       '<div class="sem">Semester 1 units (on your final)</div><div class="utiles">' + tiles + '</div><div class="sem">Semester 2 units (spring)</div><div class="utiles">' + tiles2 + '</div>' +
       gamesCard() +
@@ -382,7 +385,7 @@
     document.addEventListener('keydown', key);
     ov.querySelectorAll('[data-z]').forEach(function (b) { b.onclick = function () { setZ(z + 0.5 * +b.dataset.z); }; });
     ov.querySelector('[data-x]').onclick = close;
-    ov.querySelector('a').onclick = close;
+    var zl = ov.querySelector('a'); if (zl) zl.onclick = close;   // no “How to read it” link for q- pictures (2026-12-12 fix)
     ov.querySelector('.zarea').onclick = function (e) { if (e.target === this) close(); };
   }
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.zoomable'); if (b && !e.target.closest('.say')) { e.preventDefault(); openZoom(b.dataset.dia); } });
@@ -589,6 +592,8 @@
     pool.forEach(function (x) { if (out.length < 8 && !have[x.key]) { have[x.key] = 1; out.push(x); } });
     var ds = HG.drillOrder.filter(function (id) { return !HG.drill[id].noDaily; });
     shuffle(ds).slice(0, 2).forEach(function (id) { var us = SEM1.units.filter(function (k) { return unitOpen('u' + k) && HG.drill[id].count(k); }); if (!us.length) return; var m = HG.drill[id].make(us[Math.floor(Math.random() * us.length)], 1); if (m && m[0]) out.push(m[0]); });
+    var wg = HG.wrDaily ? HG.wrDaily(SEM1.units.filter(ready)) : null;      // one Grade It item (2026-12-12)
+    out = shuffle(out); if (wg) { out = out.slice(0, 9); out.push(wg); }
     return shuffle(out).slice(0, 10);
   }
   function dailyPage() {
@@ -640,6 +645,7 @@
       if (p[0] === 'quiz') return quizRoute(+p[1], p[2], p[3]);
       if (p[0] === 'final') return finalPage(p[1]);
       if (p[0] === 'exam') return HG.examPage();
+      if (p[0] === 'write' || p[0] === 'dbq') return HG.writeRoute(p);   // 2026-12-12 writing practice (writing.js)
       if (p[0] === 'sg') return sgPage(p[1] ? +p[1] : 0);
       if (p[0] === 'sgquiz') { var su = +p[1] || 0; return runQuiz({ title: 'Study guide terms' + (su ? ': Unit ' + su : ''), key: 'sg' + su, back: ['#sg' + (su ? '/' + su : ''), 'Study guide terms'], items: sgItems(su, 10), remake: function () { return sgItems(su, 10); } }); }
       if (p[0] === 'sgcards') return sgCards(+p[1] || 0);

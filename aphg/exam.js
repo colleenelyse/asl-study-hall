@@ -55,6 +55,8 @@
   }
   var VERBS = '<p class="small">Task verbs: <b>Identify</b> = name it. <b>Define</b> = say what it means. <b>Describe</b> = give details. <b>Explain</b> = say why or how, with cause and effect. <b>Compare</b> = say how two things are alike or different.</p>';
 
+  HG.frqKit = { checks: checks, hints: hints, partBox: partBox, wireBox: wireBox, boxMarks: boxMarks, earned: earned, verb: verb, VERBS: VERBS };   // shared with writing.js
+
   /* ---------- free-response practice: type, check, tick (replaces "write on paper, then Yes / Not yet") ---------- */
   HG.frqPractice = function (u, i) {
     var c = C(), st = c.store(), f = c.U(u).frq[i];

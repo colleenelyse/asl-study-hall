@@ -628,6 +628,24 @@
    ]
   },
   {
+   "id": "write",
+   "name": "FRQ skills: Grade It, Fix It, Match the verb",
+   "kind": "section",
+   "added": "2026-12-12",
+   "match": [
+    "write"
+   ]
+  },
+  {
+   "id": "dbq",
+   "name": "DBQ workshop",
+   "kind": "section",
+   "added": "2026-12-12",
+   "match": [
+    "dbq"
+   ]
+  },
+  {
    "id": "graphs",
    "name": "Models and diagrams",
    "kind": "section",
