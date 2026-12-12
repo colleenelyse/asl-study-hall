@@ -197,14 +197,14 @@
         M.push(ok('Square the binomial: (' + xh(h) + ')² = ' + poly([1, -2 * h, h * h]), { st: 1, a: a, h: h, k: k }, 'Use the pattern (x − h)² = x² − 2hx + h²: the middle term is 2 × x × ' + mn(-h) + ' = ' + mn(-2 * h) + 'x, and the last term is ' + par(-h) + '² = ' + h * h + '.', 'sq'));
         M.push(ok('Write (' + xh(h) + ')² as (' + xh(h) + ')(' + xh(h) + ')', { st: 5, a: a, h: h, k: k }, 'A square means a binomial times itself. Writing it out twice gets it ready to FOIL.', 'foil'));
         M.push(no('Square each part: (' + xh(h) + ')² = x² + ' + h * h, 'Squaring a binomial has a MIDDLE term: (' + xh(h) + ')(' + xh(h) + ') = x² ' + (h > 0 ? '− ' : '+ ') + Math.abs(2 * h) + 'x + ' + h * h + '. Don’t forget it.'));
-        if (a !== 1) M.push(no('Multiply ' + a + ' into (' + xh(h) + ') first, then square', 'Exponents come before multiplying (order of operations). Square the binomial first, then multiply by ' + a + '.'));
+        if (a !== 1) M.push(no('Multiply ' + mn(a) + ' into (' + xh(h) + ') first, then square', 'Exponents come before multiplying (order of operations). Square the binomial first, then multiply by ' + mn(a) + '.'));
       } else if (s.st === 5) {
         M.push(ok('FOIL: multiply the two binomials', { st: 1, a: a, h: h, k: k }, 'First x·x = x², Outer + Inner ' + mn(-h) + 'x + ' + par(-h) + 'x = ' + mn(-2 * h) + 'x, Last ' + par(-h) + ' × ' + par(-h) + ' = ' + h * h + '.', 'sq'));
         M.push(no('Multiply just the firsts and the lasts', 'That skips the Outer and Inner terms, which make the middle term ' + mn(-2 * h) + 'x.'));
       } else if (s.st === 1) {
-        if (a !== 1) M.push(ok('Distribute the ' + a + ' to every term in the parentheses', { st: 2, a: a, h: h, k: k }, a + ' × x² = ' + coef(a, 'x²') + ', ' + a + ' × ' + par(-2 * h) + 'x = ' + mn(-2 * a * h) + 'x, ' + a + ' × ' + h * h + ' = ' + mn(a * h * h) + '. The ' + mn(k) + ' is outside, so it is not multiplied.', 'dist', null, true));
+        if (a !== 1) M.push(ok('Distribute the ' + mn(a) + ' to every term in the parentheses', { st: 2, a: a, h: h, k: k }, mn(a) + ' × x² = ' + coef(a, 'x²') + ', ' + mn(a) + ' × ' + par(-2 * h) + 'x = ' + mn(-2 * a * h) + 'x, ' + mn(a) + ' × ' + h * h + ' = ' + mn(a * h * h) + '. The ' + mn(k) + ' is outside, so it is not multiplied.', 'dist', null, true));
         else M.push(ok('Combine the numbers: ' + h * h + plusK(k), { st: 3, a: a, h: h, k: k }, h * h + plusK(k) + ' = ' + mn(h * h + k) + '. Now it is in standard form.', 'comb'));
-        M.push(no('Add the ' + mn(k) + ' inside the parentheses', 'The ' + mn(k) + ' is outside the parentheses' + (a !== 1 ? ' and does not get multiplied by ' + a + '. Distribute first, then combine.' : '. You can add it to the number, but not to the x terms.')));
+        M.push(no('Add the ' + mn(k) + ' inside the parentheses', 'The ' + mn(k) + ' is outside the parentheses' + (a !== 1 ? ' and does not get multiplied by ' + mn(a) + '. Distribute first, then combine.' : '. You can add it to the number, but not to the x terms.')));
       } else if (s.st === 2) {
         M.push(ok('Combine the numbers: ' + mn(a * h * h) + plusK(k), { st: 3, a: a, h: h, k: k }, mn(a * h * h) + plusK(k) + ' = ' + mn(a * h * h + k) + '. Now it is in standard form.', 'comb'));
         M.push(no('Combine ' + mn(-2 * a * h) + 'x and ' + mn(a * h * h), 'Only like terms combine: an x term and a plain number are different kinds of terms.'));
@@ -237,7 +237,7 @@
   /* =====================================================================================================
      1.4 COMPOSITE FUNCTIONS: f(g(k)), inside first or build f(g(x)) first
      ===================================================================================================== */
-  S.comp = { id: 'comp', name: 'Composite Functions', u: 1, lesson: '1.4', blurb: 'Inside first, or build f(g(x)) first: both work.', goal: '',
+  S.comp = { id: 'comp', name: 'Composite Functions', u: 1, lesson: '1.4', blurb: 'Inside first, or build f(g(x)) first: both work.', goal: '', noStart: true,
     gen: function () { return { st: 0, m: pick([2, 3, -2, 4]), b: nz(-6, 6), c: nz(-5, 5), k: nz(-3, 3) }; },
     pref: ['in', 'plug'],
     view: function (s) { var m = s.m, b = s.b, c = s.c, k = s.k, g = k * k + c, F = 'f(x) = ' + poly([m, b]) + ', g(x) = ' + poly([1, 0, c]) + '. Find f(g(' + mn(k) + ')).';
@@ -249,9 +249,9 @@
         M.push(ok('Build f(g(x)) first: put g(x) in for x in f', o(2), 'Everywhere f has x, write (' + poly([1, 0, c]) + '). This works too, and gives a rule you could reuse.', 'build'));
         M.push(no('Find f(' + mn(k) + ') first', 'f(g(' + mn(k) + ')) works from the inside out: g gets ' + mn(k) + ' first, then f gets g’s answer.'));
         M.push(no('Multiply f(' + mn(k) + ') × g(' + mn(k) + ')', 'f(g(x)) is not multiplying. It means: put g’s output into f.')); }
-      else if (s.st === 1) M.push(ok('Plug ' + mn(g) + ' into f', o(4), 'f(' + mn(g) + ') = ' + m + '(' + mn(g) + ')' + plusK(b) + ' = ' + mn(m * g) + plusK(b) + ' = ' + mn(m * g + b) + '.', 'plug'));
-      else if (s.st === 2) { M.push(ok('Distribute and combine', o(3), m + ' × x² = ' + coef(m, 'x²') + ', ' + m + ' × ' + par(c) + ' = ' + mn(m * c) + ', then ' + mn(m * c) + plusK(b) + ' = ' + mn(m * c + b) + '.', 'build', null, true));
-        M.push(ok('Plug in x = ' + mn(k) + ' now', o(4), m + '((' + mn(k) + ')²' + plusK(c) + ')' + plusK(b) + ' = ' + m + '(' + mn(g) + ')' + plusK(b) + ' = ' + mn(m * g + b) + '.', 'plug')); }
+      else if (s.st === 1) M.push(ok('Plug ' + mn(g) + ' into f', o(4), 'f(' + mn(g) + ') = ' + mn(m) + '(' + mn(g) + ')' + plusK(b) + ' = ' + mn(m * g) + plusK(b) + ' = ' + mn(m * g + b) + '.', 'plug'));
+      else if (s.st === 2) { M.push(ok('Distribute and combine', o(3), mn(m) + ' × x² = ' + coef(m, 'x²') + ', ' + mn(m) + ' × ' + par(c) + ' = ' + mn(m * c) + ', then ' + mn(m * c) + plusK(b) + ' = ' + mn(m * c + b) + '.', 'build', null, true));
+        M.push(ok('Plug in x = ' + mn(k) + ' now', o(4), mn(m) + '((' + mn(k) + ')²' + plusK(c) + ')' + plusK(b) + ' = ' + mn(m) + '(' + mn(g) + ')' + plusK(b) + ' = ' + mn(m * g + b) + '.', 'plug')); }
       else if (s.st === 3) M.push(ok('Plug in x = ' + mn(k), o(4), mn(m) + '(' + mn(k) + ')²' + plusK(m * c + b) + ' = ' + mn(m * k * k) + plusK(m * c + b) + ' = ' + mn(m * g + b) + '.', 'plug'));
       return M; },
     done: function (s) { return s.st === 4; } };

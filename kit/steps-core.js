@@ -119,7 +119,7 @@
     function show() {
       path = path || showPath(sk, s0); var shown = 0, last = 0;
       function paint() {
-        var h = '<div class="stp">' + head('show') + workHTML(sk, s0, path.slice(0, shown), shown === path.length, null, last) +
+        var h = '<div class="stp">' + head('show') + (shown || !sk.noStart ? workHTML(sk, s0, path.slice(0, shown), shown === path.length, null, last) : '') +
           (shown < path.length ? '<div class="row"><button class="k-btn k-primary" id="stnext">Next Step</button><button class="k-btn k-secondary" id="stall">Show All Steps</button><span class="mute">' + shown + ' of ' + path.length + ' steps</span></div>'
           : '<div class="k-next"><p class="k-why">Done in ' + path.length + ' steps. Now you choose the steps: some problems can be solved in more than one order.</p><div class="row"><button class="k-btn k-primary" id="stgo">Try One: My Turn</button><button class="k-btn k-secondary" id="stagain">Show Me Another</button></div></div>') + '</div>';
         el.innerHTML = h; wire(); after();
