@@ -1,5 +1,5 @@
 /* asl.cool student kit: Present the cards (2026-12-11). One big flashcard at a time, for the projector in class.
-   First built for Adulting (#/present); this is the shared version every site can use.
+   The shared version every site can use.
    KPRES.mount(el, o)
      o.cards     [[front, back], ...]  (html allowed)
      o.title     e.g. 'Unit 3 flashcards'

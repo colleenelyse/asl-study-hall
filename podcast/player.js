@@ -1,4 +1,4 @@
-/* asl.cool shared podcast player (2026-12-08, first used by the permit course at /dmv; made to reuse in Adulting, chem, etc.)
+/* asl.cool shared podcast player (2026-12-08, first used by the permit course at /dmv; made to reuse on other sites)
    Use:  <script src="../podcast/player.js"></script>
          Podcast.mount(element, episode, { key: 'aslcool-permit-pod', safety: 'drive', vars: { '--card2': 'var(--bg2)' } });
    opts.vars = CSS variables for this page's look (--card, --card2, --line, --ink, --mute, --purple = accent, --pod-playink = text on the play button).

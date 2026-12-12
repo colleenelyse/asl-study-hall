@@ -11,7 +11,7 @@
       while the page still gets one start and one end event;
    4. adds a small "🗣️ Reading voice" button above the "For teachers" line, where a student can try the good voices and keep one
       (saved on this device only).
-   A site that has its own voice setting (Adulting) sets window.KVOICE_SITE_PICKS = true and uses KVOICE.pick() itself.
+   A site that has its own voice setting sets window.KVOICE_SITE_PICKS = true and uses KVOICE.pick() itself.
    KVOICE.pick(lang) → best SpeechSynthesisVoice or null.   KVOICE.list(lang) → good voices, best first.   KVOICE.open() → the picker. */
 (function () {
   var syn = window.speechSynthesis; if (!syn || window.KVOICE) return;
