@@ -3,7 +3,7 @@
   var app = document.getElementById('app');
   var KEY = 'aslcool-micro-v1';
   var store = { best: {}, bank: {}, cards: {}, frq: {}, tally: {}, seen: {}, daily: {} };
-  try { var sv = JSON.parse(localStorage.getItem(KEY)); if (sv) for (var k in store) if (sv[k]) store[k] = sv[k]; } catch (e) {}
+  try { var sv = JSON.parse(localStorage.getItem(KEY)); if (sv) for (var k in sv) if (sv[k] != null) store[k] = sv[k]; } catch (e) {}   // 2026-12-11: keep every saved key (plan, name, mockHist were dropped on reload)
   function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
 
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -770,10 +770,91 @@
     var labs = MI.labOrder.filter(function (id) { return store.tally['lab-' + id]; }).map(function (id) { var t = store.tally['lab-' + id]; return '<li>' + MI.labs[id].icon + ' ' + MI.labs[id].name + ': ' + t[0] + ' of ' + t[1] + ' right</li>'; }).join('');
     var frqs = Object.keys(store.frq).length;
     page(['#', 'Home'], '<div class="card"><h2>📊 My progress</h2>' + rows + (function () { var tk = trickiest(5); return '<h3>🧩 My trickiest topics</h3>' + (tk.length ? trickyList(tk, true) : '<p class="small">Answer more questions and your trickiest topics show up here.</p>'); })() + '<h3>Mock AP exam</h3><p>' + ((store.mockHist || []).length ? store.mockHist.map(function (h) { return h.d + ': estimated ' + h.ap + ' (multiple choice ' + h.mcq + '%, free response ' + h.fr + '%)'; }).join('<br>') : 'Not taken yet.') + '</p><h3>Practice final</h3><p>' + (store.best.final != null ? 'Best: ' + store.best.final + '%' : 'Not taken yet.') + '</p><h3>Daily 10</h3><p>' + (store.best.daily != null ? 'Best: ' + store.best.daily + '%. Longest streak: ' + ((store.daily || {}).best || 0) + ' days.' : 'Not tried yet.') + '</p><h3>Final-review drills</h3><ul>' + MI.drillOrder.map(function (id) { var d = MI.drill[id]; return '<li>' + d.icon + ' ' + d.name + ': ' + (store.best['d-' + id] != null ? 'best ' + store.best['d-' + id] + '% (all units)' : 'not tried yet') + '</li>'; }).join('') + '</ul>' + (function () { var gs = graphStats(); return '<h3>🎯 Graph predictions</h3><p>' + (gs.n ? gs.r + ' of ' + gs.n + ' right (' + gs.pct + '%).' : 'Not tried yet. Try the <a href="#gchal/0/' + Date.now() + '">🎲 Graph challenge</a>.') + '</p>' + (gs.weak.length ? '<p class="small">Graphs to try again:</p>' + graphWeakList(gs, true) : ''); })() + (function () { var ds = dragStats(); return '<h3>🖐️ Hands-on skills (graphs, shopping, explaining)</h3>' + (ds.n ? '<p>' + ds.r + ' of ' + ds.n + ' right (' + ds.pct + '%). 🔁 means it needs more practice (under 80%).</p>' + dragList(ds, true) : '<p>Not tried yet. Try the <a href="#drill/workout">🖐️ Graph workout</a>.</p>'); })() + '<h3>Free-response</h3><p>' + frqs + ' question' + (frqs === 1 ? '' : 's') + ' practiced.</p>' + (labs ? '<h3>Lab challenges</h3><ul>' + labs + '</ul>' : '') +
-      '<div class="actions"><a class="btn primary" href="#ready">🎯 Am I ready?</a><a class="btn ghost" href="#report">📋 Printable report</a><button class="btn ghost" id="wipe">Start fresh (erase my progress)</button></div></div>');
+      '<div class="actions"><a class="btn primary" href="#ready">🎯 Am I ready?</a><a class="btn primary" href="#plan">🗓️ My study plan</a><a class="btn ghost" href="#report">📋 Printable report</a><button class="btn ghost" id="wipe">Start fresh (erase my progress)</button></div></div>');
     document.getElementById('wipe').onclick = function () { if (confirm('Erase all your scores and saved mistakes on this device?')) { store = { best: {}, bank: {}, cards: {}, frq: {}, tally: {}, seen: {}, daily: {} }; save(); progressPage(); } };
   }
 
+  /* 2026-12-11 My study plan (#plan): pick the exam date and minutes a day; a day-by-day list of 15-minute tasks,
+     weighted by each unit's share of the exam and its Am I ready? status. Saved on this device (store.plan). Closed units are left out. */
+  function dkey(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function dparse(k) { var p = k.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function makePlan(exam, mins) {
+    var start = new Date(); start.setHours(0, 0, 0, 0);
+    var end = dparse(exam), days = [];
+    for (var d = new Date(start); d < end && days.length < 21; d.setDate(d.getDate() + 1)) days.push(dkey(d));
+    if (!days.length) return null;
+    var per = Math.max(1, Math.round(mins / 15)), F = { none: 1, prog: 0.85, need: 0.65, done: 0.25 };
+    var open = [1, 2, 3, 4, 5, 6].filter(function (u) { return unitOpen('u' + u); });
+    if (!open.length) return null;
+    var rs = {}; open.forEach(function (u) { rs[u] = readyUnit(u); });
+    /* each unit's queue of tasks, best first */
+    var q = {};
+    open.forEach(function (u) {
+      var r = rs[u], m = UNITS[u], L = [];
+      if (r.st === 'none') L.push(['#u/' + u + '/learn', '📖 Read the Unit ' + u + ' lessons you have not read yet']);
+      L.push(['#quiz/' + u, '❓ Unit ' + u + ' quick quiz (10 questions)']);
+      r.weak.slice(0, 2).forEach(function (w) { L.push(['#quiz/' + u + '/t/' + w.t, '🧩 Fix a weak topic: ' + esc(topicName(u, w.t))]); });
+      if (r.hasHard) L.push(['#quiz/' + u + '/hard', '🔥 Unit ' + u + ' AP-level challenge']);
+      if (MI.drill.draw && MI.drill.draw.count(u)) L.push(['#drill/draw/' + u, '✏️ Draw the Unit ' + u + ' graphs on paper']);
+      if ((U(u).frq || []).length) L.push(['#frq/' + u, '✍️ One Unit ' + u + ' free-response question']);
+      L.push(['#u/' + u + '/practice', '🎯 A Unit ' + u + ' practice drill of your choice']);
+      L.push(['#quiz/' + u, '❓ Unit ' + u + ' quick quiz again: aim for 80%+']);
+      q[u] = { L: L, i: 0, w: m.wt * F[r.st], used: 0 };
+    });
+    var tail = [];   // the last two days: review, then a full practice test
+    if (days.length >= 3) tail = [[['#review', '🔁 Review my mistakes'], ['#sheet', '📄 Cheat sheet: write it out from memory, then check']], [[mins >= 60 ? '#mock' : '#final', mins >= 60 ? '🏁 Mock AP exam (timed)' : '🎓 Practice final (all 6 units)'], ['#ready', '🎯 Check Am I ready?']]];
+    var plain = days.length - tail.length, out = [];
+    for (var di = 0; di < days.length; di++) {
+      var tasks = [];
+      if (di >= plain) tasks = tail[di - plain].slice();
+      else {
+        if (per >= 2) tasks.push(['#daily', '📅 Daily 10 (warm-up)']);
+        while (tasks.length < per) {
+          /* the unit furthest behind its fair share of the exam weight goes next */
+          var best = null; open.forEach(function (u) { var x = q[u]; if (!x.w) return; var sc = x.used / x.w; if (!best || sc < q[best].used / q[best].w) best = u; });
+          var x = q[best], t = x.L[Math.min(x.i, x.L.length - 1)]; x.i++; x.used++;
+          if (tasks.some(function (z) { return z[1] === t[1]; })) t = ['#u/' + best + '/practice', '🎯 Another Unit ' + best + ' drill'];
+          tasks.push(t);
+        }
+      }
+      out.push({ d: days[di], t: tasks });
+    }
+    return { exam: exam, mins: mins, made: dkey(new Date()), days: out, done: {} };
+  }
+  function planPage() {
+    var pl = store.plan, today = dkey(new Date());
+    var nd = new Date(); nd.setDate(nd.getDate() + 7); var defExam = (pl && pl.exam) || dkey(nd);
+    var form = '<div class="card"><h3 style="margin-top:0">' + (pl ? 'Change my plan' : 'Make my plan') + '</h3>' +
+      '<label class="small" for="pexam">My exam date</label><br><input type="date" id="pexam" value="' + defExam + '" min="' + today + '" style="font-size:16px;padding:8px;border-radius:10px;margin:4px 0 10px">' +
+      '<div class="small">Time I can study each day</div><div class="modebar" id="pmins">' + [15, 30, 45, 60].map(function (m) { return '<button class="mode' + (((pl && pl.mins) || 30) === m ? ' on' : '') + '" data-m="' + m + '">' + m + ' minutes</button>'; }).join('') + '</div>' +
+      '<div class="actions"><button class="btn primary" id="pmake">' + (pl ? 'Make a new plan' : 'Make my plan') + '</button></div><div id="pmsg"></div>' +
+      (pl ? '<p class="small">A new plan uses your latest practice, so it moves time to the units you need most. Your ticks on the old plan are cleared.</p>' : '') + '</div>';
+    var body = '';
+    if (pl) {
+      var n = 0, dn = 0; pl.days.forEach(function (d, i) { d.t.forEach(function (t, j) { n++; if (pl.done[i + '-' + j]) dn++; }); });
+      var left = Math.round((dparse(pl.exam) - dparse(today)) / 864e5);
+      body = '<div class="card"><div class="rgrid"><div><b>' + (left > 0 ? left + (left === 1 ? ' day' : ' days') : 'Exam day') + '</b> ' + (left > 0 ? 'until your exam' : '') + '</div><div><b>' + dn + ' of ' + n + '</b> tasks done</div></div>' +
+        '<div class="pbar" style="--uc:#3ecf8e;margin-top:10px"><i style="width:' + (n ? Math.round(100 * dn / n) : 0) + '%"></i></div></div>' +
+        pl.days.map(function (d, i) {
+          var dt = dparse(d.d), isT = d.d === today, past = d.d < today, all = d.t.every(function (t, j) { return pl.done[i + '-' + j]; });
+          var head = (isT ? '⭐ Today · ' : '') + dt.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }) + (all ? ' ✅' : '');
+          return '<details class="card pday"' + (isT || (!past && i === 0) ? ' open' : '') + ' style="padding:12px 16px' + (isT ? ';border:2px solid var(--purple)' : '') + '"><summary style="font-weight:800;cursor:pointer">' + head + ' <span class="small">(' + d.t.length + ' tasks, about ' + d.t.length * 15 + ' minutes)</span></summary>' +
+            d.t.map(function (t, j) { var k = i + '-' + j, on = !!pl.done[k]; return '<div style="display:flex;gap:10px;align-items:center;margin:8px 0"><input type="checkbox" class="ptick" data-k="' + k + '"' + (on ? ' checked' : '') + ' aria-label="Done: ' + esc(t[1].replace(/<[^>]+>/g, '')) + '" style="width:22px;height:22px;flex:0 0 auto"><a href="' + t[0] + '"' + (on ? ' style="opacity:.6;text-decoration:line-through"' : '') + '>' + t[1] + '</a></div>'; }).join('') + '</details>';
+        }).join('');
+    }
+    var intro = 'Pick your exam date and how much time you have each day. You get a day-by-day list of 15-minute tasks. Units that are a bigger part of the exam, and units you have practiced least, get more time. Tick each task when you finish it.';
+    page(['#progress', 'My progress'], '<div class="ptitle"><h2>🗓️ My study plan</h2><div class="lead">' + intro + ' ' + sayBtn(intro) + '</div></div>' + body + form);
+    var mins = (pl && pl.mins) || 30;
+    app.querySelectorAll('#pmins .mode').forEach(function (b) { b.onclick = function () { app.querySelectorAll('#pmins .mode').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); mins = +b.dataset.m; }; });
+    document.getElementById('pmake').onclick = function () {
+      var ex = document.getElementById('pexam').value;
+      if (!ex || ex <= today) { document.getElementById('pmsg').innerHTML = '<div class="msg bad">Pick an exam date after today.</div>'; return; }
+      var np = makePlan(ex, mins);
+      if (!np) { document.getElementById('pmsg').innerHTML = '<div class="msg bad">' + CLOSED_MSG + '</div>'; return; }
+      store.plan = np; save(); planPage(); scrollTo(0, 0);
+    };
+    app.querySelectorAll('.ptick').forEach(function (c) { c.onchange = function () { if (c.checked) store.plan.done[c.dataset.k] = 1; else delete store.plan.done[c.dataset.k]; save(); var a = c.nextElementSibling; a.style.opacity = c.checked ? '.6' : ''; a.style.textDecoration = c.checked ? 'line-through' : ''; }; });
+  }
   function labPage(id) {
     var l = MI.labs[id]; if (!l) return home();
     page(['#u/' + l.unit, 'Unit ' + l.unit], '<div class="ptitle"><h2>' + l.icon + ' ' + l.name + '</h2><div class="lead">' + l.blurb + ' ' + sayBtn(l.name + '. ' + l.blurb) + '</div></div><div class="card" id="lab"></div>');
@@ -802,6 +883,7 @@
       if (p[0] === 'progress') return progressPage();
       if (p[0] === 'report') return reportPage();
       if (p[0] === 'ready') return readyPage();
+      if (p[0] === 'plan') return planPage();
       if (p[0] === 'pod') return podPage();
       if (p[0] === 'lab') return labPage(p[1]);
       home();
