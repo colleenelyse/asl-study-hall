@@ -164,6 +164,7 @@
       '<a class="review r2" href="#partid"><span class="big">🔎</span><div><b>Part ID round</b>Name the part from a word bank, like the last section of the final.</div></a>' +
       '<div class="quick"><a href="#ready" class="qk">📊 How ready am I?</a><a href="#progress" class="qk">📤 Send my progress to my teacher</a><a href="#vin" class="qk">🔢 VIN decoder</a><a href="#tirecode" class="qk">🛞 Tire code reader</a><a href="#oilgrade" class="qk">🛢️ What does 5W-30 mean?</a><a href="#dash" class="qk">🚨 Dashboard lights</a><a href="#bench" class="qk">🧰 Workbench</a><a href="#tools" class="qk">🔧 Tool ID</a></div>' +
       '<div class="sem">Units</div><div class="utiles">' + tiles + '</div>' +
+      gamesCard() +
       '<p class="note">Made for studying, not by the class. Where the class slides say something confusing or wrong, the notes point it out in <i>italics</i>. Your scores stay on this device only.</p>';
     wireCountdown();
     window.scrollTo(0, 0);
@@ -745,7 +746,7 @@
     var shown = {};
     var talkTop = 'Unit ' + u.n + ': ' + u.name + '. ' + u.test + '. ' + u.notes.length + ' lessons, ' + nq + ' questions, ' + sims.length + ' simulators.' + (utestLen(id) ? ' Unit test best: ' + (ut === undefined ? 'not tried yet.' : ut + ' percent.') : '') + ' ' + nread + ' of ' + u.notes.length + ' lessons read.';
     var hub = { base: '#u/' + id, sections: [
-      { key: 'sim', items: simT.filter(function (x) { return !linkOff(x.href); }) },
+      { key: 'sim', title: 'For class', blurb: 'Put it on the board: class games and simulators.', items: [{ href: '#classgames', icon: '👥', name: 'Class games', sub: 'Everyone plays on their own device; the board shows the game' }].concat(simT).filter(function (x) { return !linkOff(x.href); }) },
       { key: 'learn', note: nread + ' of ' + u.notes.length + ' lessons read', done: nread >= u.notes.length, items: learnT.filter(function (x) { return !linkOff(x.href); }),
         html: (strip.length ? '<div class="sem">📷 Pictures in this unit (tap one to enlarge)</div><div class="mstrip">' + strip.join('') + '</div>' : '') +
           '<div class="sem">📖 Lessons</div><p class="small lhint">Tap a <span class="term demo">dotted word</span> to see what it means. Tap a picture to enlarge it.</p>' +
@@ -2062,9 +2063,27 @@
   }
 
   /* ---------- router ---------- */
+  /* 👥 Class games + 🎮 solo games (2026-12-11): the shared pack ../kit/classpack.js (5 games on this site's quiz questions), loaded the first time.
+     #classgames = the projector, #join = students join with a code, #solo = play alone. Teacher Portal ids: classgames, sologames.
+     (#class is already "Your class vs. real cars", so the projector is #classgames.) Mark-all-that-apply rows are left out. */
+  function gamesCard() { return '<div class="sem">Games</div><div class="card"><p class="small" style="margin-top:0">Play solo any time, at your own pace. Or play together in class: your teacher puts a game on the board, and you join with a code.</p><div class="actions" style="margin-top:0"><a class="btn primary" href="#join">🙋 Join a class game</a><a class="btn" href="#solo">🎮 Play solo</a><a class="btn ghost" href="#classgames">📽️ Run a class game (teachers)</a></div></div>'; }
+  function classPack(mode) {
+    var cfg = { site: 'carcare', name: 'Car Care Essentials', url: 'asl.cool/carcare',
+      units: CC.units.filter(function (u) { return unitOpen(u.id); }).map(function (u) { return { id: u.id, name: 'Unit ' + u.n + ': ' + u.name }; }),
+      bank: function (ids) { var out = []; CC.units.forEach(function (u) { if (ids.indexOf(u.id) < 0) return;
+        bankRows(u).forEach(function (r) { if (!Array.isArray(r) && !r.tf && !r.mc) return; var q = fromBank(r, u.id);
+          out.push({ q: (q.type === 'tf' ? '<b>True or false?</b> ' : '') + q.q, c: q.choices.map(function (c) { return esc(c.t); }), a: q.ans, w: q.choices.map(function (c, k) { return k === q.ans ? q.why : c.why || ''; }), why: q.why, unit: u.id, keep: q.keep || q.type === 'tf' ? 1 : 0, fig: q.pic || '' }); }); });
+        return out; } };
+    if (window.CLASSPACK) return CLASSPACK.open(app, mode, cfg);
+    app.innerHTML = '<div class="card">Loading the games…</div>';
+    var sc = document.createElement('script'); sc.src = '../kit/classpack.js?v=2';
+    sc.onload = function () { CLASSPACK.open(app, mode, cfg); }; sc.onerror = function () { app.innerHTML = '<div class="card">The games could not load. Check the internet and try again. <a href="#">Home</a></div>'; };
+    document.body.appendChild(sc);
+  }
   function route() {
     stopTalk();
     var h = location.hash.replace(/^#/, ''), parts = h.split('/');
+    if (parts[0] === 'classgames' || parts[0] === 'solo' || /^join/.test(parts[0])) return classPack(parts[0] === 'classgames' ? 'host' : parts[0] === 'solo' ? 'solo' : 'join');
     switch (parts[0]) {
       case 'u': return unitPage(parts[1], parts[2] || '');
       case 'cards': return cards(parts[1]);

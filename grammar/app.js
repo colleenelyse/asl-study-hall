@@ -66,7 +66,7 @@
       '<div class="card hero"><h2>English 3 Grammar Practice</h2><p class="lead">Skills 5–8: transitions, pronouns, sentence structure, and appositives with dashes. Read the notes for a skill, then practice. Every wrong answer tells you why. Tap 🔊 to hear anything read aloud.</p>' +
       '<a class="review" href="#mix"><img class="rimg" src="img/test.svg" alt=""><span><b>Skills 5–8 Test Practice</b>20 mixed questions from all four skills' + (best('mix:all') !== undefined ? ' · best ' + best('mix:all') + '%' : '') + '</span></a>' +
       '<a class="testlink" href="#test">📝 <b>Practice test mode:</b> 20 questions, 5 per skill, no hints until the end, like a real test' + (best('testmode') !== undefined ? ' · best ' + best('testmode') + '%' : '') + ' →</a></div>' +
-      testCard() + nextCard() + navRow() + trickCard() + '<div class="utiles">' + tiles + '</div>' + toolbox());
+      testCard() + nextCard() + navRow() + trickCard() + '<div class="utiles">' + tiles + '</div>' + gamesCard() + toolbox());
     testCardWire();
   }
 
@@ -91,8 +91,9 @@
       (window.KPRES && !kOff('#cards/' + s.id) ? '<a class="act" href="#present/' + s.id + '"><span class="ai" aria-hidden="true">🖥️</span><span><span class="an">Present the cards: Skill ' + s.num + '</span><br><span class="ap">For class: one big rule card at a time on the board</span></span></a>' : '');
     var tried = s.acts.filter(function (a) { return best(s.id + ':' + a.id) !== undefined; }).length;
     /* 2026-12-11 unit hub (kit/hub.js): a skill page is a chooser (Learn · Practice · Quiz); each opens its own page (#s/trans/learn).
-       Grammar has no simulators or games per skill, so those sections are left out. Links keep their old hrefs, so the Teacher Portal switches still hide them. */
+       Grammar has no simulators per skill; "For class" holds the class games tile (2026-12-11). Links keep their old hrefs, so the Teacher Portal switches still hide them. */
     var hub = { base: '#s/' + s.id, backLabel: 'Return to Skill', sections: [
+      { key: 'sim', title: 'For class', blurb: 'Put a class game on the board: everyone answers on their own device.', items: [{ href: '#classgames', icon: '👥', name: 'Class games', sub: 'Everyone plays on their own device; the board shows the game' }] },
       { key: 'learn', blurb: 'The rules with examples. Tap 🔊 to hear any part.', note: s.notes.length + ' parts', done: tried > 0, html: '<div class="card">' + notes + '</div>' },
       { key: 'practice', blurb: 'One rule at a time. Every wrong answer tells you why.', note: (s.acts.length + 1) + ' activities · ' + tried + ' of ' + s.acts.length + ' practiced', done: tried >= s.acts.length, html: '<div class="card">' + acts + '</div>' },
       { key: 'quiz', blurb: 'Mixed questions from the whole skill. See your score.', note: mb !== undefined ? 'Best ' + mb + '%' : 'Not taken yet', done: mb !== undefined, html: '<div class="card">' + mix + '</div>' },
@@ -1781,9 +1782,26 @@
       cards: CARDS.filter(function (c) { return c[0] === s.id && !qo(c[1]); }).map(function (c) { return [c[1], c[2] + (c[3] ? '<br><span style="display:block;font-size:.7em;font-weight:500;opacity:.85;margin-top:.6em">Example: ' + c[3] + '</span>' : '')]; }) });
     return page(['#', 'All skills'], '<div class="card">This tool could not load. Check the internet and try again.</div>');
   }
+  /* 👥 Class games + 🎮 solo games (2026-12-11): the shared pack ../kit/classpack.js (5 games on the Skills 5-8 multiple-choice practice), loaded the first time.
+     #classgames = the projector, #join = students join with a code, #solo = play alone. Teacher Portal ids: classgames, sologames. */
+  function gamesCard() { return '<div class="sem">Games</div><div class="card"><p class="small" style="margin-top:0">Play solo any time, at your own pace. Or play together in class: your teacher puts a game on the board, and you join with a code.</p><div class="actions" style="margin-top:0"><a class="btn primary" href="#join">🙋 Join a class game</a><a class="btn" href="#solo">🎮 Play solo</a><a class="btn ghost" href="#classgames">📽️ Run a class game (teachers)</a></div></div>'; }
+  function classPack(mode) {
+    var cfg = { site: 'grammar', name: 'English 3 Grammar', url: 'asl.cool/grammar',
+      units: GR.skills.filter(function (s) { return typeof s.num === 'number' && skillOpen(s); }).map(function (s) { return { id: s.id, name: 'Skill ' + s.num + ': ' + s.name }; }),
+      bank: function (ids) { var out = []; GR.skills.forEach(function (s) { if (ids.indexOf(s.id) < 0) return; s.acts.forEach(function (a) { if (a.type !== 'mc' || a.cimg) return; its(s, a).forEach(function (it) {
+        var qt = esc(it[0]); if (a.hl) qt = qt.replace(/\[([^\]]+)\]/, '<b>“$1”</b>');
+        var pre = (it[4] ? '<div style="font-size:.78em;font-weight:400;margin-bottom:6px">' + esc(it[4]) + '</div>' : '') + (a.prompt && !/^Which/.test(it[0]) ? '<div style="font-size:.8em;opacity:.85">' + esc(a.prompt) + '</div>' : '');
+        out.push({ q: pre + qt, c: [esc(it[1])].concat(it[3].map(function (w) { return esc(w[0]); })), a: 0, w: [it[2]].concat(it[3].map(function (w) { return w[1]; })), why: it[2], unit: s.id }); }); }); }); return out; } };
+    if (window.CLASSPACK) return CLASSPACK.open(app, mode, cfg);
+    app.innerHTML = '<div class="card">Loading the games…</div>';
+    var sc = document.createElement('script'); sc.src = '../kit/classpack.js?v=2';
+    sc.onload = function () { CLASSPACK.open(app, mode, cfg); }; sc.onerror = function () { app.innerHTML = '<div class="card">The games could not load. Check the internet and try again. <a href="#">Home</a></div>'; };
+    document.body.appendChild(sc);
+  }
   function route() {
     stopTalk();
     var h = location.hash.replace(/^#\/?/, '').split('/');
+    if (h[0] === 'classgames' || h[0] === 'solo' || /^join/.test(h[0])) return classPack(h[0] === 'classgames' ? 'host' : h[0] === 'solo' ? 'solo' : 'join');
     if (h[0] === 's' && skill(h[1])) return skillPage(h[1], h[2] || '');
     if (h[0] === 'a') {
       var s = skill(h[1]), a = s && act(s, h[2]);

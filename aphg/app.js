@@ -216,6 +216,7 @@
       '<a class="btn primary" href="#final/sem1">🎓 Practice final</a>' + ((HG.SG || []).length ? '<a class="btn" href="#sg">📋 Study guide terms</a>' : '') + (HG.drillOrder.length ? '<a class="btn" href="#drills">⚡ Drills</a>' : '') + (HG.labOrder.length ? '<a class="btn" href="#labs">🧪 Labs</a>' : '') + '<a class="btn" href="#frq">✍️ Free-response practice</a><a class="btn" href="#graphs">🗺️ Models and diagrams</a><a class="btn" href="#sheet">📄 Cheat sheet</a>' +
       '<a class="btn" href="#cards/all">🃏 All flashcards</a>' + (window.KPRINT ? '<a class="btn" href="#printtest">🖨️ Print a practice test</a>' : '') + arcadeTiles('#arcade/', '').map(function (x) { return '<a class="btn" href="' + x.href + '">' + x.icon + ' ' + x.name + '</a>'; }).join('') + '<a class="btn" href="#review">🔁 Review my mistakes' + (bank ? ' (' + bank + ')' : '') + '</a><a class="btn" href="#progress">📊 My progress</a></div></div>' +
       '<div class="sem">Semester 1 units (on your final)</div><div class="utiles">' + tiles + '</div><div class="sem">Semester 2 units (spring)</div><div class="utiles">' + tiles2 + '</div>' +
+      gamesCard() +
       (HG.labOrder.length ? '<div class="sem">Hands-on labs</div><div class="card"><div class="quick">' + HG.labOrder.map(function (id) { var l = HG.labs[id]; return '<a class="qk" href="#lab/' + id + '">' + l.icon + ' ' + l.name + '</a>'; }).join('') + '</div></div>' : ''));
   }
 
@@ -254,8 +255,8 @@
     var traps = (d.traps || []).map(function (t) { return '<div class="trapc"><div class="trx">❌ ' + t[0] + '</div><div class="trf">✅ ' + t[1] + '</div>' + sayBtn(t[0] + '. ' + t[1]) + '</div>'; }).join('');
     /* 2026-12-11 unit hub (kit/hub.js): Simulators for class first (labs + models to show), then Learn · Practice · Quiz, each on its own page (#u/3/learn) */
     var hub = { base: '#u/' + u, sections: [
-      { key: 'sim',
-        items: [].concat(labs.map(function (id) { var l = HG.labs[id]; return { href: '#lab/' + id, icon: l.icon, name: esc(l.name), sub: 'Hands-on lab' }; }),
+      { key: 'sim', title: 'For class', blurb: 'Put it on the board: class games, labs, and models.',
+        items: [].concat([{ href: '#classgames', icon: '👥', name: 'Class games', sub: 'Everyone plays on their own device; the board shows the game' }], labs.map(function (id) { var l = HG.labs[id]; return { href: '#lab/' + id, icon: l.icon, name: esc(l.name), sub: 'Hands-on lab' }; }),
           gr.map(function (g) { return { href: '#graph/' + g, icon: '🗺️', name: esc(HG.graphNames[g] || g), sub: 'Model to show and explain' }; })) },
       { key: 'learn', note: nread + ' of ' + d.notes.length + ' lessons read', done: nread >= d.notes.length,
         items: (HG.SG || []).some(function (x) { return x.u === u; }) ? [{ href: '#sg/' + u, icon: '📋', name: 'Study guide terms', sub: 'Your final’s term list' }] : [],
@@ -562,11 +563,25 @@
     if (p[0] === 'printtest' && window.KPRINT) return KPRINT.mount(el, { title: 'AP Human Geography practice test', back: ['#', 'Home'], units: units.map(function (n) { return { id: n, name: 'Unit ' + n + ': ' + UNITS[n].name, items: unitItems(n).map(kItem) }; }) });
     page(['#', 'Home'], '<div class="card">This tool could not load. Check the internet and try again.</div>');
   }
+  /* 👥 Class games + 🎮 solo games (2026-12-11): the shared pack ../kit/classpack.js (5 games on this site's questions), loaded the first time.
+     #classgames = the projector, #join = students join with a code, #solo = play alone. Teacher Portal ids: classgames, sologames. */
+  function gamesCard() { return '<div class="sem">Games</div><div class="card"><p class="small" style="margin-top:0">Play solo any time, at your own pace. Or play together in class: your teacher puts a game on the board, and you join with a code.</p><div class="actions" style="margin-top:0"><a class="btn primary" href="#join">🙋 Join a class game</a><a class="btn" href="#solo">🎮 Play solo</a><a class="btn ghost" href="#classgames">📽️ Run a class game (teachers)</a></div></div>'; }
+  function classPack(mode) {
+    var cfg = { site: 'aphg', name: 'AP Human Geography', url: 'asl.cool/aphg',
+      units: ALL.filter(function (u) { return has(u) && unitOpen('u' + u); }).map(function (u) { return { id: String(u), name: 'Unit ' + u + ': ' + UNITS[u].name }; }),
+      bank: function (ids) { var out = []; ids.forEach(function (u) { U(+u).q.forEach(function (x) { if (x.c && x.c.length === 4) out.push({ q: x.q, c: x.c, a: 0, w: x.w, unit: u, fig: x.s ? dia(x.s) : '' }); }); }); return out; } };
+    if (window.CLASSPACK) return CLASSPACK.open(app, mode, cfg);
+    app.innerHTML = '<div class="card">Loading the games…</div>';
+    var sc = document.createElement('script'); sc.src = '../kit/classpack.js?v=2';
+    sc.onload = function () { CLASSPACK.open(app, mode, cfg); }; sc.onerror = function () { app.innerHTML = '<div class="card">The games could not load. Check the internet and try again. <a href="#">Home</a></div>'; };
+    document.body.appendChild(sc);
+  }
   function route() {
     stopTalk(); clearInterval(timerId);
     var h = location.hash.replace(/^#\/?/, ''), p = h.split('/');
     try {
       if (!h) return home();
+      if (p[0] === 'classgames' || p[0] === 'solo' || /^join/.test(p[0])) return classPack(p[0] === 'classgames' ? 'host' : p[0] === 'solo' ? 'solo' : 'join');
       if (p[0] === 'u') return unitPage(+p[1], p[2] || '');
       if (p[0] === 'arcade' || p[0] === 'present' || p[0] === 'printtest') return kitTool(p);
       if (p[0] === 'quiz') return quizRoute(+p[1], p[2], p[3]);

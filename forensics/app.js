@@ -174,6 +174,7 @@
       return '<a class="utile" style="--uc:' + uc(n) + '" href="#/u/' + n + '"><span class="bigic">' + uicon(n, 34) + '</span><div><div class="un">Unit ' + n + '</div><h3>' + u.name + '</h3><p>' + u.blurb + '</p>' +
         '<span class="k-status ' + (rd === L.length && L.length ? 'k-done' : rd ? 'k-going' : 'k-new') + '">' + rd + ' of ' + L.length + ' lessons read</span>' + (best != null ? ' <span class="k-status k-done">Test best: ' + best + '%</span>' : '') + '</div></a>';
     }).join('') + '</div>';
+    h += '<div class="label sec">Games</div><div class="ways">' + way('#/join', 'game', 'Join a Class Game', 'Your teacher puts a game on the board. Join with the code.') + way('#/solo', 'game', 'Play Solo', '5 games on your units, at your own pace') + way('#/classgames', 'game', 'Run a Class Game', 'For teachers: put a game on the projector') + '</div>';
     h += '<div class="label sec">More Ways to Study</div><div class="ways">' +
       way('#/cards', 'cards', 'Flashcards', 'Vocabulary, rules, and numbers to know') +
       way('#/vocab', 'book', 'Vocabulary and Rules', 'Look up any word, rule, or formula') +
@@ -209,6 +210,7 @@
     if (labs.length) h += '<h3 class="sec">' + I('lab') + ' Explore</h3><div class="grp">' + labs.map(function (id) { return way('#/lab/' + id, 'lab', FS.labs[id].name, FS.labs[id].blurb); }).join('') + '</div>';
     var arc = arcadeTiles('/' + n);      // 2026-12-11 shared Arcade (kit/arcade.js)
     if (arc.length) h += '<h3 class="sec">' + I('game') + ' Games</h3><div class="grp">' + arc.map(function (t) { return way(t.href, 'game', t.name, t.sub); }).join('') + '</div>';
+    h += '<h3 class="sec">' + I('game') + ' Play</h3><div class="grp">' + way('#/classgames', 'game', 'Class Games', 'On the board in class: everyone answers on their own device') + way('#/solo', 'game', 'Solo Games', 'The same games, just for you') + '</div>';
     h += '<h3 class="sec">' + I('test') + ' Test</h3><div class="grp">' + way('#/test/' + n, 'test', 'Unit ' + n + ' Practice Test', '20 questions. See your answers at the end.' + (best != null ? ' Best: ' + best + '%' : '')) + '</div>';
     var ucs = (FS.cases || []).filter(function (c) { return c.u === n; });
     if (ucs.length) h += '<h3 class="sec">' + I('book') + ' Case Studies</h3><div class="grp">' + ucs.map(function (c) { return way('#/case/' + c.id, 'book', esc(c.name), esc(c.short)); }).join('') + '</div>';
@@ -583,9 +585,23 @@
 
   /* ================= ROUTER ================= */
   document.getElementById('vocabBtn').innerHTML = I('book') + '<span>Vocabulary</span>';
+  /* 👥 Class games + 🎮 solo games (2026-12-11): the shared pack ../kit/classpack.js (5 games on this site's unit questions), loaded the first time.
+     #/classgames = the projector, #/join = students join with a code, #/solo = play alone. Teacher Portal ids: classgames, sologames.
+     A question's figure shows on the projector; student devices say "look at the board". */
+  function classPack(mode) {
+    var cfg = { site: 'forensics', name: 'Forensic Science', url: 'asl.cool/forensics', r: { home: '#/', host: '#/classgames', join: '#/join', solo: '#/solo' },
+      units: ALLU.filter(function (n) { return ready(n) && uOpen(n); }).map(function (n) { return { id: String(n), name: 'Unit ' + n + ': ' + UNITS[n].name }; }),
+      bank: function (ids) { var out = []; ids.forEach(function (n) { U(+n).q.forEach(function (x) { if (x.c && x.c.length >= 2 && !qo(x.q)) out.push({ q: x.q, c: x.c, a: 0, w: x.w, unit: n, fig: x.f ? fig(x.f) : '' }); }); }); return out; } };
+    if (window.CLASSPACK) return CLASSPACK.open(app, mode, cfg);
+    app.innerHTML = '<div class="card">Loading the games…</div>';
+    var sc = document.createElement('script'); sc.src = '../kit/classpack.js?v=2';
+    sc.onload = function () { CLASSPACK.open(app, mode, cfg); }; sc.onerror = function () { app.innerHTML = '<div class="card">The games could not load. Check the internet and try again. <a href="#/">All Units</a></div>'; };
+    document.body.appendChild(sc);
+  }
   function route(fresh) {
     var p = (location.hash || '#/').replace(/^#\/?/, '').split('/');
     if (fresh !== true && store.cur && !/^(p|test|missed|daily|freview|pfinal)$/.test(p[0])) { /* left an activity: keep its saved spot */ }
+    if (p[0] === 'classgames' || p[0] === 'solo' || /^join/.test(p[0])) return classPack(p[0] === 'classgames' ? 'host' : p[0] === 'solo' ? 'solo' : 'join');
     switch (p[0]) {
       case 'u': return unitPage(+p[1]);
       case 'l': return lessonPage(p[1]);

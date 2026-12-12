@@ -553,6 +553,25 @@
    "match": [
     "printtest"
    ]
+  },
+  {
+   "id": "classgames",
+   "name": "Class games (students join with a code)",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "classgames",
+    "join"
+   ]
+  },
+  {
+   "id": "sologames",
+   "name": "Solo games",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "solo"
+   ]
   }
  ]
 }

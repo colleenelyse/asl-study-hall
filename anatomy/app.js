@@ -754,6 +754,7 @@
       return '<a class="utile" style="--uc:' + s.color + '" href="#s/' + s.id + '"><div class="uicon"><img class="uimg" src="img/tile-' + s.id + '.jpg" alt=""><span class="un">' + s.num + '</span></div><h3>' + esc(s.name) + '</h3><div class="ut">' + esc(s.blurb) + '</div>' +
         (bs.length ? '<div class="best">' + bs.length + ' of ' + s.acts.length + ' tried · best avg ' + Math.round(bs.reduce(function (a, b) { return a + b; }, 0) / bs.length) + '%</div>' : '') + '</a>';
     }).join('') + '<a class="utile" style="--uc:#ff9f43" href="#test"><div class="uicon">📝</div><h3>Practice test</h3><div class="ut">20 mixed questions from every part</div>' + (best('test') !== undefined ? '<div class="best">Best ' + best('test') + '%</div>' : '') + '</a></div>';
+    h += gamesCard();
     page(null, h);
   }
 
@@ -786,7 +787,7 @@
     var pracLinks = links.filter(function (l) { return /^#cards\//.test(l[0]); }).concat(decks);
     var nDone = function (list) { return list.filter(function (a) { return best(s.id + ':' + a.id) !== undefined; }).length; };
     var hub = { base: '#s/' + s.id, sections: [
-      { key: 'sim', blurb: 'Tap any part to see what it is. Put one on the board in class.', items: links.filter(function (l) { return SIMLINK.test(l[0]); }).map(linkTile) },
+      { key: 'sim', title: 'For class', blurb: 'Put it on the board: class games, and diagrams where you tap any part to see what it is.', items: [{ href: '#classgames', icon: '👥', name: 'Class games', sub: 'Everyone plays on their own device; the board shows the game' }].concat(links.filter(function (l) { return SIMLINK.test(l[0]); }).map(linkTile)) },
       { key: 'learn', blurb: 'Notes with pictures. Tap 🔊 to hear any part.', note: (notes.length + (id === 'name' ? AN.clues.length : 0)) + ' topics', done: tried > 0,
         items: links.filter(function (l) { return !SIMLINK.test(l[0]) && !/^#cards\//.test(l[0]); }).map(linkTile),
         html: '<div class="card">' + h + '</div>' },
@@ -1332,10 +1333,31 @@
     if (!arcade && window.KPRES && sc) return KPRES.mount(el, { title: DECKS[id][0] + ' flashcards', back: back, readAloud: true, labels: ['Term', 'Meaning'], cards: DECKS[id][1]().filter(function (c) { return !qo(c[0]); }) });
     return home();
   }
+  /* 👥 Class games + 🎮 solo games (2026-12-11): the shared pack ../kit/classpack.js (5 games on this site's multiple-choice items), loaded the first time.
+     #classgames = the projector, #join = students join with a code, #solo = play alone. Teacher Portal ids: classgames, sologames.
+     Items that need a picture show it on the projector (with the part lit up); student devices say "look at the board". */
+  function gamesCard() { return '<div class="sem">Games</div><div class="card"><p class="small" style="margin-top:0">Play solo any time, at your own pace. Or play together in class: your teacher puts a game on the board, and you join with a code.</p><div class="actions" style="margin-top:0"><a class="btn primary" href="#join">🙋 Join a class game</a><a class="btn" href="#solo">🎮 Play solo</a><a class="btn ghost" href="#classgames">📽️ Run a class game (teachers)</a></div></div>'; }
+  function classPack(mode) {
+    function lit(html, p) { return p ? html.replace(new RegExp('class="hot([^"]*)" data-p="' + p + '"', 'g'), 'class="hot$1 hl" data-p="' + p + '"') : html; }
+    var cfg = { site: 'anatomy', name: 'Anatomy: Muscles', url: 'asl.cool/anatomy',
+      units: SECTIONS.filter(function (s) { return unitOpen('u' + s.num); }).map(function (s) { return { id: s.id, name: s.num + '. ' + s.name }; }),
+      bank: function (ids) { var out = [], seen = {}; SECTIONS.forEach(function (s) { if (ids.indexOf(s.id) < 0) return; s.acts.forEach(function (a) { if (!a.gen) return; a.gen().forEach(function (id) {
+        if (seen[id] || qo(qText(id))) return; seen[id] = 1; var it; try { it = makeItem(id); } catch (e) { return; }
+        if (!it || it.type !== 'mc' || !it.ch || it.ch.length < 2) return;
+        var right = 0; it.ch.forEach(function (c, k) { if (c.ok) right = k; });
+        var fig = it.picBefore ? lit(diagram(it.pic), it.hl) : it.picTop ? diagram(it.picTop) : '';
+        out.push({ id: id, q: it.q + (it.sub ? '<div style="font-size:.75em;font-weight:400">' + esc(it.sub) + '</div>' : ''), c: it.ch.map(function (c) { return esc(c.t); }), a: right, w: it.ch.map(function (c) { return c.why || ''; }), unit: s.id, fig: fig }); }); }); }); return out; } };
+    if (window.CLASSPACK) return CLASSPACK.open(app, mode, cfg);
+    app.innerHTML = '<div class="card">Loading the games…</div>';
+    var sc = document.createElement('script'); sc.src = '../kit/classpack.js?v=2';
+    sc.onload = function () { CLASSPACK.open(app, mode, cfg); }; sc.onerror = function () { app.innerHTML = '<div class="card">The games could not load. Check the internet and try again. <a href="#">Home</a></div>'; };
+    document.body.appendChild(sc);
+  }
   function route() {
     cleanBank();
     var h = location.hash.replace(/^#\/?/, '');
     var p = h.split('/');
+    if (p[0] === 'classgames' || p[0] === 'solo' || /^join/.test(p[0])) return classPack(p[0] === 'classgames' ? 'host' : p[0] === 'solo' ? 'solo' : 'join');
     if (p[0] === 's') return secPage(p[1], p[2] || '');
     if (p[0] === 'a') {
       var s = SEC[p[1]]; if (!s) return home();
