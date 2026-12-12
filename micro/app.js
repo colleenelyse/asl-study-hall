@@ -108,8 +108,12 @@
           fb = '<div class="msg bad">❌ <b>Not quite.</b> ' + c.why + ' ' + sayBtn(c.why) +
             '<div class="rightans">✅ <b>' + (it.thumbs ? 'Graph ' + 'ABCDEF'[ch.indexOf(right)] + ' (green)' : right.t) + '</b>: ' + rw(right.why) + ' ' + sayBtn(rw(right.why)) + '</div></div>';
         }
-        if (it.g) fb += '<div class="small" style="margin-top:10px">📊 The graph for this idea:</div><div class="gwrap small-g">' + MI.g(it.g) + '</div>';
+        /* 2026-12-12 animated walkthrough: plays after a mistake; a button after a right answer. The static graph stays for questions without one. */
+        var xl = MI.explain && !it.noX ? MI.explain.forItem(it) : null;
+        if (xl) fb += '<div class="xslot">' + (c.ok ? '<button class="btn ghost xopen" type="button">🎬 Watch it step by step</button>' : '') + '</div>';
+        else if (it.g) fb += '<div class="small" style="margin-top:10px">📊 The graph for this idea:</div><div class="gwrap small-g">' + MI.g(it.g) + '</div>';
         el.querySelector('.fb').innerHTML = fb;
+        if (xl) { var xs = el.querySelector('.fb .xslot'); if (c.ok) xs.firstChild.onclick = function () { MI.explain.mount(xs, xl); }; else MI.explain.mount(xs, xl, { lead: 'See the idea:' }); }
         done(c.ok, c);
       };
     });
@@ -395,6 +399,7 @@
     var read = store.seen['n' + u + ':' + i], pic = TOPIC_PICS.indexOf(num) >= 0;
     var body = (ideas.length ? '<div class="ideas">' + ideas.map(function (x) { return '<div class="idea">' + x + '</div>'; }).join('') + '</div>' : '') +
       (n.g ? dia(n.g, 'big') + '<a class="small glink" href="#graph/' + n.g + '">🎛️ Play with this graph</a>' : '') +
+      (MI.explain && MI.explain.has(num) ? '<div class="xslot" data-t="' + num + '"><button class="btn primary xopen" type="button">🎬 Watch it step by step</button></div>' : '') +
       (terms.length ? '<div class="kgrid">' + terms.map(function (t, k) { return '<div class="tcard" style="--uc:' + color + '"><div class="tt">' + t.t + (t.alt ? ' <span class="talt">(' + t.alt + ')</span>' : '') + '</div><div class="tb">' + t.rest + '</div></div>'; }).join('') + '</div>' : '') +
       teacher.map(function (x) { return '<div class="kteach">📚 ' + x + '</div>'; }).join('') +
       '<div class="checkme" data-u="' + u + '" data-t="' + num + '"><button class="btn">🧠 Check yourself: one quick question on ' + num + '</button></div>' +
@@ -1057,6 +1062,7 @@
     sc.onload = function () { CLASSPACK.open(app, mode, cfg); }; sc.onerror = function () { app.innerHTML = '<div class="card">The games could not load. Check the internet and try again. <a href="#">Home</a></div>'; };
     document.body.appendChild(sc);
   }
+  app.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.xslot[data-t] .xopen'); if (!b || !MI.explain) return; var sl = b.parentNode; MI.explain.mount(sl, sl.dataset.t); });
   function route() {
     stopTalk(); clearInterval(timerId);
     var h = location.hash.replace(/^#\/?/, ''), p = h.split('/');
