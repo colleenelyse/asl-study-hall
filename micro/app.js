@@ -161,7 +161,7 @@
     }
     function show() {
       var it = items[i];
-      page(o.back, '<div class="card">' + head() + '<div>' + (it.u ? '<span class="tag">Unit ' + it.u + (it.t ? ' · ' + esc(it.t) : '') + '</span>' : '') + (it.lvl === 2 ? '<span class="tag hard">AP level</span>' : '') + '</div><div id="q"></div><div class="actions" id="nx"></div></div>');
+      page(o.back, '<div class="card">' + head() + '<div>' + (it.u && !it.basic ? '<span class="tag">Unit ' + it.u + (it.t ? ' · ' + esc(it.t) : '') + '</span>' : '') + (it.lvl === 2 ? '<span class="tag hard">AP level</span>' : '') + '</div><div id="q"></div><div class="actions" id="nx"></div></div>');
       if (o.minutes) tick();
       (it.render || mc)(document.getElementById('q'), it, function (ok, c) {
         if (ok) right++;
@@ -187,7 +187,7 @@
       var done = log.length, score = Math.round(right / items.length * 100);
       if (o.key) { if (store.best[o.key] == null || score > store.best[o.key]) store.best[o.key] = score; save(); }
       var byU = {};
-      log.forEach(function (l) { var b = byU[l.it.u] || (byU[l.it.u] = [0, 0]); b[1]++; if (l.ok) b[0]++; });
+      log.forEach(function (l) { if (l.it.basic) return; var b = byU[l.it.u] || (byU[l.it.u] = [0, 0]); b[1]++; if (l.ok) b[0]++; });
       var misses = log.filter(function (l) { return !l.ok; });
       var units = Object.keys(byU);
       page(o.back, '<div class="card score"><div class="small">' + esc(o.title) + (timeUp ? ' · ⏱ time’s up' : '') + '</div><div class="big">' + score + '%</div><div>' + right + ' of ' + items.length + ' right' + (done < items.length ? ' (' + (items.length - done) + ' not answered)' : '') + '</div>' +
@@ -293,10 +293,11 @@
           D('crunch', 'New numbers every time'), D('which', 'Read an event, pick the graph'), D('shift', 'Which curve moves, and which way')].filter(Boolean) },
         { key: 'drills', icon: '⚡', label: 'Graphs and drills', sub: MI.drillOrder.length + ' drills, one skill at a time', next: drills },
         { key: 'write', icon: '✍️', label: 'The free-response part', sub: 'Draw the graph, explain the why', title: 'Free-response practice', items: [
-          { href: '#frq', icon: '✍️', name: 'Free-response practice', sub: 'Draw on paper, then check' }, D('explain', 'What happens, why, and the rule'), D('chain', 'Cause and effect in order'), D('draw', 'Draw a graph by hand, then check it')].filter(Boolean) },
+          { href: '#frq', icon: '✍️', name: 'Free-response practice', sub: 'Draw on paper, then check' }, D('explain', 'What happens, why, and the rule'), D('chain', 'Cause and effect in order'), D('draw', 'Draw a graph by hand, then check it'), D('verbs', 'Identify, explain, calculate: what each asks'), { href: '#grade', icon: '🧑‍🏫', name: 'Grade this answer', sub: 'Score a student answer like a grader' }].filter(Boolean) },
         { key: 'test', icon: '📝', label: 'Test myself', sub: 'Score at the end', title: 'Test yourself', items: [
           { href: '#final', icon: '⏱️', name: 'Practice final (test mode)', sub: 'Pick Test mode on the next page', best: store.best.final },
           { href: '#ready', icon: '🎯', name: 'Am I ready?', sub: 'See which units you have mastered' },
+          { href: '#examday', icon: '🌅', name: 'Exam day tips', sub: 'Pacing, tricky questions, the night before' },
           window.KPRINT ? { href: '#printtest', icon: '🖨️', name: 'Print a practice test', sub: 'On paper, with an answer key' } : null].filter(Boolean) }
       ] } },
       open.length ? { key: 'unit', icon: '📘', label: 'A unit test', sub: 'Pick the unit, then learn, practice, or quiz', next: { q: 'Which unit?', opts: units(function (u) { return '#u/' + u; }) } } : null,
@@ -307,7 +308,10 @@
         { href: '#frq', icon: '✍️', name: 'Free-response practice', sub: 'Draw on paper, then check' },
         { href: '#ready', icon: '🎯', name: 'Am I ready?', sub: 'Which units you have mastered' },
         { href: '#plan', icon: '🗓️', name: 'My study plan', sub: 'A day-by-day plan to exam day' },
-        { href: '#sheet', icon: '📄', name: 'Cheat sheet', sub: 'Each unit on one page' }] },
+        { href: '#sheet', icon: '📄', name: 'Cheat sheet', sub: 'Each unit on one page' },
+        { href: '#drill/verbs', icon: '🔤', name: 'Task words', sub: 'What each free-response task word asks for' },
+        { href: '#grade', icon: '🧑‍🏫', name: 'Grade this answer', sub: 'Score student answers like an AP reader' },
+        { href: '#examday', icon: '🌅', name: 'Exam day tips', sub: 'Pacing and test-taking for the real thing' }] },
       { key: 'play', icon: '🎮', label: 'I just want to play a game', sub: 'Solo, or with your class', next: { q: 'Who is playing?', opts: [
         { key: 'join', href: '#join', icon: '🙋', label: 'My class', sub: 'Type the code on the board' },
         { key: 'solo', icon: '🎮', label: 'Just me', sub: 'At your own pace', title: 'Games to play on your own', items: solo }
@@ -322,8 +326,9 @@
       ] } }
     ] };
     page(null, KPATH.render({ base: '#go', all: '#all', key: 'micro', path: path || [], tree: tree,
-      top: '<a class="review" href="' + ns[0] + '"><span class="big">' + ns[1] + '</span><span><small>▶ Do this next</small><b>' + esc(ns[2]) + '</b>' + esc(ns[3]) + '</span></a>' }) +
+      top: todayCard() + '<a class="review" href="' + ns[0] + '"><span class="big">' + ns[1] + '</span><span><small>▶ Do this next</small><b>' + esc(ns[2]) + '</b>' + esc(ns[3]) + '</span></a>' }) +
       '<p style="text-align:center;margin:4px 0 0"><a class="small" href="#progress" style="color:inherit">📊 My progress</a></p>');
+    wireToday();
   }
   function homeAll() {
     var ns = nextStep();
@@ -334,16 +339,17 @@
     var bank = Object.keys(store.bank).filter(function (k) { return unitOpen('u' + k.split(':')[0]); }).length;      // closed units' mistakes aren't counted (2026-12-11)
     page(null, (window.KPATH ? '<p style="margin:0 0 10px"><a class="btn" href="#">← Help me choose</a></p>' : '') +
       '<div class="card hero"><h2>Get ready for the final 🎓</h2><p class="lead">All 6 units of AP Microeconomics. Read the notes, play with the graphs, practice, and then take a practice final. Every wrong answer tells you why. ' + sayBtn('Get ready for the final. All 6 units of AP Microeconomics. Read the notes, play with the graphs, practice, and then take a practice final. Every wrong answer tells you why.') + '</p></div>' +
-      '<a class="review" href="' + ns[0] + '"><span class="big">' + ns[1] + '</span><span><small>▶ Do this next</small><b>' + esc(ns[2]) + '</b>' + esc(ns[3]) + '</span></a>' +
+      todayCard() + '<a class="review" href="' + ns[0] + '"><span class="big">' + ns[1] + '</span><span><small>▶ Do this next</small><b>' + esc(ns[2]) + '</b>' + esc(ns[3]) + '</span></a>' +
       ((store.daily || {}).d === today() ? '<div class="card" style="padding:12px 16px">✅ Daily 10 done today. 🔥 ' + streak() + '-day streak. <a href="#daily">Do another</a></div>'
         : '<a class="review" href="#daily" style="background:linear-gradient(135deg,#1f8a5b,#2f8fd6)"><span class="big">📅</span><span><small>' + (streak() ? '🔥 ' + streak() + '-day streak' : 'Start a streak') + '</small><b>Daily 10</b>10 quick questions aimed at your weak spots and saved mistakes.</span></a>') +
       '<div class="sem">Final exam review</div>' +
       '<div class="card"><div class="actions" style="margin-top:0">' +
-      '<a class="btn primary" href="#final">🎓 Practice final</a><a class="btn primary" href="#mock">🏁 Mock AP exam</a>' + MI.drillOrder.map(function (id) { var d = MI.drill[id]; return '<a class="btn" href="#drill/' + id + '">' + d.icon + ' ' + d.name + (store.best['d-' + id] != null ? ' · ' + store.best['d-' + id] + '%' : '') + '</a>'; }).join('') + '<a class="btn" href="#frq">✍️ Free-response practice</a><a class="btn" href="#graphs">📊 The must-know graphs</a><a class="btn" href="#gchal/0/' + Date.now() + '">🎲 Graph challenge</a><a class="btn" href="#sheet">📄 Cheat sheet</a><a class="btn" href="#guide">📘 Study guides</a>' + (podEps().length ? '<a class="btn" href="#pod">🎧 Podcast</a>' : '') + '' +
+      '<a class="btn primary" href="#final">🎓 Practice final</a><a class="btn primary" href="#mock">🏁 Mock AP exam</a>' + MI.drillOrder.map(function (id) { var d = MI.drill[id]; return '<a class="btn" href="#drill/' + id + '">' + d.icon + ' ' + d.name + (store.best['d-' + id] != null ? ' · ' + store.best['d-' + id] + '%' : '') + '</a>'; }).join('') + '<a class="btn" href="#frq">✍️ Free-response practice</a><a class="btn" href="#grade">🧑‍🏫 Grade this answer</a><a class="btn" href="#examday">🌅 Exam day tips</a><a class="btn" href="#graphs">📊 The must-know graphs</a><a class="btn" href="#gchal/0/' + Date.now() + '">🎲 Graph challenge</a><a class="btn" href="#sheet">📄 Cheat sheet</a><a class="btn" href="#guide">📘 Study guides</a>' + (podEps().length ? '<a class="btn" href="#pod">🎧 Podcast</a>' : '') + '' +
       '<a class="btn" href="#cards/all">🃏 All flashcards</a>' + (window.KPRINT ? '<a class="btn" href="#printtest">🖨️ Print a practice test</a>' : '') + arcadeTiles('#arcade/', '').map(function (x) { return '<a class="btn" href="' + x.href + '">' + x.icon + ' ' + x.name + '</a>'; }).join('') + '<a class="btn" href="#review">🔁 Review my mistakes' + (bank ? ' (' + bank + ')' : '') + '</a><a class="btn" href="#progress">📊 My progress</a></div></div>' +
       '<div class="sem">Units</div><div class="utiles">' + tiles + '</div>' +
       gamesCard() +
       '<div class="sem">Hands-on labs</div><div class="card"><div class="quick">' + MI.labOrder.map(function (id) { var l = MI.labs[id]; return '<a class="qk" href="#lab/' + id + '">' + l.icon + ' ' + l.name + '</a>'; }).join('') + '</div></div>');
+    wireToday();
   }
 
   /* ---------- Everyday Econ podcast (Colleen 2026-12-09; shared player ../podcast/player.js, episodes in podcast.js).
@@ -652,7 +658,7 @@
       }).join('') + '</div>';
     });
     page(only ? ['#u/' + only, 'Unit ' + only] : ['#', 'Home'], '<div class="card"><h2>✍️ Free-response practice</h2><p class="lead">The AP exam has 3 free-response questions (one long, two short). Graders give a point for each correct, labeled piece. Work on paper first: draw the graph and write your answer. Then check yourself against the model answer. ' + sayBtn('The AP exam has 3 free-response questions. Graders give a point for each correct, labeled piece. Work on paper first: draw the graph and write your answer. Then check yourself against the model answer.') + '</p>' +
-      '<p class="small">Graph checklist: label both axes, label every curve, mark equilibrium values with dashed lines to the axes, and use arrows for shifts.</p></div>' + (out || '<div class="card">Coming soon.</div>'));
+      '<p class="small">Graph checklist: label both axes, label every curve, mark equilibrium values with dashed lines to the axes, and use arrows for shifts.</p><div class="actions"><a class="btn" href="#drill/verbs' + (only ? '/' + only : '') + '">🔤 Task words drill</a><a class="btn" href="#grade">🧑‍🏫 Grade this answer</a><a class="btn ghost" href="#examday">🌅 Exam day tips</a></div></div>' + (out || '<div class="card">Coming soon.</div>'));
   }
   function frqPage(u, i) {
     var f = U(u).frq[i]; if (!f) return frqList();
@@ -932,6 +938,78 @@
     };
     app.querySelectorAll('.ptick').forEach(function (c) { c.onchange = function () { if (c.checked) store.plan.done[c.dataset.k] = 1; else delete store.plan.done[c.dataset.k]; save(); var a = c.nextElementSibling; a.style.opacity = c.checked ? '.6' : ''; a.style.textDecoration = c.checked ? 'line-through' : ''; }; });
   }
+  /* 2026-12-12 Today card: today's tasks from My study plan, ticked right on the home page (same ticks as #plan). '' with no plan or no day today. */
+  function todayCard() {
+    var pl = store.plan; if (!pl || !pl.days) return '';
+    var t = today(), i = -1; pl.days.forEach(function (d, k) { if (d.d === t) i = k; });
+    if (i < 0) return '';
+    var d = pl.days[i], left = d.t.filter(function (x, j) { return !pl.done[i + '-' + j]; }).length;
+    return '<div class="card" id="today" style="border:2px solid var(--purple);padding:14px 16px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><b style="font-size:1.1em">⭐ Today’s study plan</b><a class="small" href="#plan">Open my plan</a></div>' +
+      '<div class="small" id="tleft" style="margin-top:2px">' + (left ? left + ' of ' + d.t.length + ' tasks left today' : '✅ All of today’s tasks are done. Nice work!') + '</div>' +
+      d.t.map(function (x, j) { var k = i + '-' + j, on = !!pl.done[k]; return '<div style="display:flex;gap:10px;align-items:center;margin:8px 0"><input type="checkbox" class="ttick" data-k="' + k + '"' + (on ? ' checked' : '') + ' aria-label="Done: ' + esc(plain(x[1])) + '" style="width:22px;height:22px;flex:0 0 auto"><a href="' + x[0] + '"' + (on ? ' style="opacity:.6;text-decoration:line-through"' : '') + '>' + x[1] + '</a></div>'; }).join('') + '</div>';
+  }
+  function wireToday() {
+    app.querySelectorAll('.ttick').forEach(function (c) { c.onchange = function () {
+      if (c.checked) store.plan.done[c.dataset.k] = 1; else delete store.plan.done[c.dataset.k]; save();
+      var a = c.nextElementSibling; a.style.opacity = c.checked ? '.6' : ''; a.style.textDecoration = c.checked ? 'line-through' : '';
+      var all = app.querySelectorAll('.ttick'), n = [].filter.call(all, function (x) { return !x.checked; }).length;
+      document.getElementById('tleft').textContent = n ? n + ' of ' + all.length + ' tasks left today' : '✅ All of today’s tasks are done. Nice work!';
+    }; });
+  }
+
+  /* 2026-12-12 Grade this answer (#grade, #grade/N): score a made-up student's free response point by point, then compare with a grader. Samples in finalprep.js (MI.grade). */
+  function gradeList() { return (MI.grade || []).map(function (g, i) { g.i = i; return g; }).filter(function (g) { return unitOpen('u' + g.u); }).sort(function (a, b) { return a.u - b.u || a.i - b.i; }); }
+  function gradePage(n) {
+    var L = gradeList(); if (!L.length) return page(['#frq', 'Free response'], '<div class="card">' + CLOSED_MSG + '</div>');
+    store.gradeDone = store.gradeDone || {};
+    if (isNaN(n)) {
+      var intro = 'Score made-up student answers the way an AP reader would. For each rubric point, decide: did this answer earn it? Then see how a grader scored it, and why. It is one of the fastest ways to learn what graders want.';
+      return page(['#frq', 'Free response'], '<div class="ptitle"><h2>🧑‍🏫 Grade this answer</h2><div class="lead">' + intro + ' ' + sayBtn(intro) + '</div></div><div class="card">' +
+        L.map(function (g) { var r = store.gradeDone[g.i]; return '<a class="btn" style="display:flex;justify-content:space-between;margin:6px 0" href="#grade/' + g.i + '"><span>' + UNITS[g.u].emoji + ' Unit ' + g.u + ': ' + esc(g.title) + '</span><span class="small">' + (r ? 'Matched ' + r[0] + ' of ' + r[1] : 'Not started') + '</span></a>'; }).join('') + '</div>');
+    }
+    var g = MI.grade[n]; if (!g || !unitOpen('u' + g.u)) return gradePage(NaN);
+    var pos = L.indexOf(g), nx = L[(pos + 1) % L.length], pick = {};
+    page(['#grade', 'Grade this answer'], '<div class="ptitle"><h2>🧑‍🏫 ' + esc(g.title) + '</h2><div class="small">Unit ' + g.u + ' · Sample ' + (pos + 1) + ' of ' + L.length + '</div></div>' +
+      '<div class="card"><h3 style="margin-top:0">The question ' + sayBtn(g.q) + '</h3><p>' + g.q + '</p></div>' +
+      '<div class="card" style="border-left:5px solid #f2b84b"><h3 style="margin-top:0">A student’s answer ' + sayBtn(g.a) + '</h3><p style="font-family:Georgia,serif;font-size:1.06em">' + g.a + '</p></div>' +
+      '<div class="card"><h3 style="margin-top:0">The rubric: did the answer earn each point?</h3>' + g.pts.map(function (p, j) {
+        return '<div class="gpt" data-j="' + j + '" style="border-top:1px solid rgba(255,255,255,.12);padding:10px 0"><div><b>Point ' + (j + 1) + ':</b> ' + esc(p[0]) + '</div><div class="modebar" style="margin-top:6px"><button class="mode" data-v="1">✅ Earned</button><button class="mode" data-v="0">❌ Not earned</button></div><div class="gres"></div></div>';
+      }).join('') + '<div class="actions"><button class="btn primary" id="gcheck" disabled>Check my grading</button></div><div id="gsum"></div></div>');
+    var chk = document.getElementById('gcheck');
+    app.querySelectorAll('.gpt').forEach(function (row) { row.querySelectorAll('.mode').forEach(function (b) { b.onclick = function () {
+      if (chk.dataset.done) return;
+      row.querySelectorAll('.mode').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); pick[row.dataset.j] = +b.dataset.v;
+      chk.disabled = Object.keys(pick).length < g.pts.length;
+    }; }); });
+    chk.onclick = function () {
+      chk.dataset.done = 1; chk.style.display = 'none'; var m = 0;
+      g.pts.forEach(function (p, j) {
+        var ok = pick[j] === p[1]; if (ok) m++; tally('k-grade', ok);
+        app.querySelector('.gpt[data-j="' + j + '"] .gres').innerHTML = '<div class="msg ' + (ok ? 'good' : 'bad') + '" style="margin-top:8px">' + (ok ? 'You matched the grader. ' : 'A grader would mark this ' + (p[1] ? 'EARNED. ' : 'NOT earned. ') ) + esc(p[2]) + '</div>';
+      });
+      var prev = store.gradeDone[g.i]; if (!prev || m >= prev[0]) store.gradeDone[g.i] = [m, g.pts.length]; save();
+      var earned = g.pts.filter(function (p) { return p[1]; }).length;
+      document.getElementById('gsum').innerHTML = '<div class="score" style="margin-top:12px"><p><b>You graded ' + m + ' of ' + g.pts.length + ' points the way a grader would.</b> This answer scored ' + earned + ' out of ' + g.pts.length + '.</p>' +
+        '<p class="small">Remember: each point is graded on its own, so one wrong part does not sink the rest. Write something for every part.</p></div>' +
+        '<div class="actions"><a class="btn primary" href="#grade/' + nx.i + '">Next answer to grade</a><a class="btn" href="#drill/verbs">🔤 Task words drill</a><a class="btn ghost" href="#grade">All answers to grade</a></div>';
+    };
+  }
+
+  /* 2026-12-12 Exam-day page (#examday): pacing, multiple-choice and free-response tips, a graph-label checklist, and a night-before checklist (ticks saved). */
+  function examDayPage() {
+    store.edc = store.edc || {};
+    function sec(icon, h, list) { var txt = h + '. ' + list.join(' '); return '<div class="card"><h3 style="margin-top:0">' + icon + ' ' + h + ' ' + sayBtn(txt) + '</h3><ul style="margin:0;padding-left:20px;line-height:1.55">' + list.map(function (x) { return '<li style="margin:5px 0">' + x + '</li>'; }).join('') + '</ul></div>'; }
+    var NIGHT = ['Look over the cheat sheet once. No brand-new topics tonight.', 'Pack: two sharpened pencils, an eraser, a pen, and a water bottle. Ask your teacher if a calculator is allowed.', 'Lay out your clothes and set two alarms.', 'Get a full night of sleep. Sleep helps you remember more than late-night cramming does.', 'In the morning, eat breakfast and do a Daily 10 as a warm-up.'];
+    var intro = 'Tips for the test itself: how to pace yourself, how to beat tricky multiple-choice questions, and how to earn every point on the free response.';
+    page(['#', 'Home'], '<div class="ptitle"><h2>🌅 Exam day</h2><div class="lead">' + intro + ' ' + sayBtn(intro) + '</div></div>' +
+      sec('⏱️', 'Pace yourself', ['<b>Your class final:</b> before you start, count the questions and check the clock. Plan to be halfway done at the halfway time.', '<b>The AP exam:</b> 60 multiple-choice questions in 70 minutes is a little over 1 minute each. Then 3 free-response questions in 60 minutes: about 25 minutes for the long one and 17 minutes for each short one.', 'Stuck for more than a minute? Mark it, skip it, and come back at the end.', 'Save the last 5 minutes to check that you answered every question.']) +
+      sec('🔘', 'Multiple choice', ['Read the question, then answer it in your head <b>before</b> you look at the choices.', 'Cross out choices you know are wrong. Two left? Pick the one that uses the right rule.', 'Watch for <b>NOT</b>, <b>EXCEPT</b>, and <b>LEAST</b>. Circle them.', 'For a graph question, sketch the graph in the margin. A 10-second sketch beats guessing.', 'Ask: is this the whole market or one firm? Does the price of the good itself change (a move along the curve), or something else (a shift)?', 'On the AP exam a wrong answer costs nothing, so answer every question.', 'Change an answer only when you find a real reason.']) +
+      sec('✍️', 'Free response', ['Label each part: (a), (b), (c). Answer in the same order.', 'Know the task word. Identify = just the answer. Explain = the answer plus the because. Calculate = show the math. <a href="#drill/verbs">Practice task words</a>', 'Explain answers follow one pattern: what happens, because of the economic reason.', 'Use the numbers and labels from the question (like $15 or Q₂), not made-up ones.', 'If you get one part wrong, keep going. Each point is graded on its own, and later parts are often graded using your earlier answer.', 'Never leave a part blank. A short attempt can earn a point; a blank never does.', 'Cross out mistakes with one line instead of erasing a good graph.']) +
+      sec('📈', 'Every graph needs', ['Both axes labeled (for example, Price and Quantity, or Wage and Quantity of labor)', 'Every curve labeled (D, S, MC, MR, ATC, MRP …)', 'The starting point marked: P₁ and Q₁ on the axes, with dotted lines from the curves', 'A shift shown with a new labeled curve (S₂) and an arrow', 'The new result marked: P₂ and Q₂', 'Shaded areas labeled (profit, deadweight loss, consumer surplus)']) +
+      '<div class="card"><h3 style="margin-top:0">🌙 The night before ' + sayBtn('The night before. ' + NIGHT.join(' ')) + '</h3>' + NIGHT.map(function (x, j) { return '<label style="display:flex;gap:10px;align-items:flex-start;margin:8px 0;cursor:pointer"><input type="checkbox" class="etick" data-k="' + j + '"' + (store.edc[j] ? ' checked' : '') + ' style="width:22px;height:22px;flex:0 0 auto;margin-top:1px"><span>' + x + '</span></label>'; }).join('') + '</div>' +
+      '<div class="card"><h3 style="margin-top:0">Last practice before the test</h3><div class="actions" style="margin-top:0"><a class="btn primary" href="#sheet">📄 Cheat sheet</a><a class="btn" href="#drill/verbs">🔤 Task words</a><a class="btn" href="#grade">🧑‍🏫 Grade this answer</a><a class="btn" href="#review">🔁 Review my mistakes</a><a class="btn" href="#final">🎓 Practice final</a><a class="btn" href="#mock">🏁 Mock AP exam</a></div></div>');
+    app.querySelectorAll('.etick').forEach(function (c) { c.onchange = function () { if (c.checked) store.edc[c.dataset.k] = 1; else delete store.edc[c.dataset.k]; save(); }; });
+  }
   function labPage(id) {
     var l = MI.labs[id]; if (!l) return home();
     page(['#u/' + l.unit, 'Unit ' + l.unit], '<div class="ptitle"><h2>' + l.icon + ' ' + l.name + '</h2><div class="lead">' + l.blurb + ' ' + sayBtn(l.name + '. ' + l.blurb) + '</div></div><div class="card" id="lab"></div>');
@@ -993,6 +1071,8 @@
       if (p[0] === 'report') return reportPage();
       if (p[0] === 'ready') return readyPage();
       if (p[0] === 'plan') return planPage();
+      if (p[0] === 'grade') return gradePage(p[1] == null || p[1] === '' ? NaN : +p[1]);
+      if (p[0] === 'examday') return examDayPage();
       if (p[0] === 'pod') return podPage();
       if (p[0] === 'lab') return labPage(p[1]);
       home();
