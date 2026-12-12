@@ -743,7 +743,7 @@
     function go() { if (window.GOVGAMES) window.GOVGAMES[which](app); else page(['#', 'Home'], '<div class="card">The class games could not load. Check the internet and try again.</div>'); }
     if (window.GOVGAMES) return go();
     app.innerHTML = '<div class="card">Loading the class games…</div>';
-    var files = ['cg-data.js?v=3', 'cg-data2.js?v=2', 'class.js?v=6'], k = 0;
+    var files = ['cg-data.js?v=3', 'cg-data2.js?v=2', 'class.js?v=7'], k = 0;
     (function next() { if (k >= files.length) return go(); var sc = document.createElement('script'); sc.src = files[k++]; sc.onload = next; sc.onerror = go; document.body.appendChild(sc); })();
   }
   GV.ui.runQuiz = runQuiz; GV.ui.page = page; GV.ui.dia = dia; GV.ui.st = function () { return store; }; GV.ui.save = save; GV.ui.units = UNITS; GV.ui.on = on; GV.ui.confetti = confetti; GV.ui.U = U; GV.ui.weighted = weighted; GV.ui.fromKey = fromKey; GV.ui.unitItems = unitItems; GV.ui.ready = ready; GV.ui.bankKeys = bankKeys;      // for exam.js (2026-12-11)

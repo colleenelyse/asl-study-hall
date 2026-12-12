@@ -489,6 +489,7 @@
     return html;
   }
   GAMES.lines = { title: 'Draw the Lines', icon: '🗺️', rounds: 6, secs: 90, roundsOpts: [4, 6], group: 'sim',
+    more: '<p class="small">🗺️ <b>Try it on a real-style map:</b> <a href="https://www.nytimes.com/interactive/2025/us/politics/congressional-gerrymandering-redistricting-game.html" target="_blank" rel="noopener">the New York Times redistricting game</a> lets you draw congressional districts and see who wins. (Outside site from The New York Times. You may need your school’s Times account; it opens in a new tab.)</p>',
     blurb: 'Everyone draws congressional districts on their device. Make a fair map, then gerrymander one. Learn packing and cracking by doing it.',
     how: ['The board shows a small state: 20 voters, 🟣 Purple and 🟠 Orange (made-up parties).', 'On your device, split it into 4 districts of exactly 5 voters each. Pick a district number, then tap voters. Every district must be connected.', 'A district goes to the party with 3 or more of its 5 voters. Each round has a goal: a fair map, or a map rigged for one party.', 'A legal map earns partial credit; a legal map that meets the goal earns full credit.'],
     deck: function (n) { return range(Math.min(n, C2().lines.length)).map(function (i) { return { i: i }; }); },
@@ -813,7 +814,7 @@
     [].forEach.call(main.querySelectorAll('[data-g]'), function (b) { b.onclick = function () {
       [].forEach.call(main.querySelectorAll('[data-g]'), function (x) { x.classList.toggle('on', x === b); });
       var id = b.getAttribute('data-g'), g = GAMES[id], box = main.querySelector('#cgset'), ro = g.roundsOpts || [4, 6, 8, 10, 12].concat([g.rounds]).filter(function (v, k, a) { return a.indexOf(v) === k; }).sort(function (x, y) { return x - y; });
-      box.innerHTML = '<div class="card cgset" style="margin-top:14px;background:var(--card2)"><h3>' + g.icon + ' ' + esc(g.title) + '</h3><ol>' + g.how.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' +
+      box.innerHTML = '<div class="card cgset" style="margin-top:14px;background:var(--card2)"><h3>' + g.icon + ' ' + esc(g.title) + '</h3><ol>' + g.how.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' + (g.more || '') +
         '<div class="row">' + (g.teams ? '<span>👥 ' + g.teams + ' teams</span>' : '<label>Teams: <select id="cgnt">' + [2, 3, 4, 5, 6].map(function (n) { return '<option' + (n === 4 ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label>') +
         '<label>Rounds: <select id="cgnr">' + ro.map(function (n) { return '<option' + (n === g.rounds ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label>' +
         '<label>Seconds to answer: <select id="cgns">' + [15, 20, 25, 30, 35, 40, 45, 50, 60, 90].concat([g.secs]).filter(function (v, k, a) { return a.indexOf(v) === k; }).sort(function (x, y) { return x - y; }).map(function (n) { return '<option' + (n === g.secs ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label>' +
@@ -1035,7 +1036,7 @@
     var g = GAMES[gid], ro = g.roundsOpts || [5, g.rounds, 10].filter(function (v, k, a) { return a.indexOf(v) === k; }).sort(function (x, y) { return x - y; });
     var intro = function () {
       main.innerHTML = '<div class="crumbs"><a class="back" href="#solo">← Solo games</a></div><div class="card cgp" style="max-width:820px;margin:0 auto"><h2>' + g.icon + ' ' + esc(g.title) + ' <span class="small">solo</span></h2><p>' + esc(g.blurb) + '</p>' +
-        (SOLO_NOTE[gid] ? '<div class="fb">🎮 <b>Solo:</b> ' + esc(SOLO_NOTE[gid]) + '</div>' : '') + '<h3>How to play</h3><ol>' + g.how.map(function (x) { return '<li>' + esc(x.replace(/ on your device/gi, '').replace(/your team’s|your team's/gi, 'your').replace(/your team/gi, 'you')) + '</li>'; }).join('') + '</ol>' +
+        (SOLO_NOTE[gid] ? '<div class="fb">🎮 <b>Solo:</b> ' + esc(SOLO_NOTE[gid]) + '</div>' : '') + '<h3>How to play</h3><ol>' + g.how.map(function (x) { return '<li>' + esc(x.replace(/ on your device/gi, '').replace(/your team’s|your team's/gi, 'your').replace(/your team/gi, 'you')) + '</li>'; }).join('') + '</ol>' + (g.more || '') +
         '<div class="cgrow"><h4>How many rounds?</h4><div class="cgseg" id="soro">' + ro.map(function (n) { return '<button data-n="' + n + '"' + (n === g.rounds ? ' class="on"' : '') + '>' + n + '</button>'; }).join('') + '</div></div>' +
         (best[gid] ? '<p>⭐ Your best: <b>' + best[gid].s + '</b> (' + best[gid].p + '% right)</p>' : '') + '<button class="btn primary" id="sogo" style="font-size:20px;width:100%">▶ Start</button></div>';
       var n = g.rounds; [].forEach.call(main.querySelectorAll('#soro [data-n]'), function (b) { b.onclick = function () { n = +b.getAttribute('data-n'); [].forEach.call(main.querySelectorAll('#soro [data-n]'), function (x) { x.classList.toggle('on', x === b); }); }; });
