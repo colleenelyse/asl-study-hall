@@ -179,8 +179,10 @@
     var out = [];
     avail.forEach(function (u) {
       var all = unitItems(u, function (x) { return inScope(u, x, scope); }), lv2 = shuffle(all.filter(function (x) { return x.lvl === 2; })), lv1 = shuffle(all.filter(function (x) { return x.lvl !== 2; }));
-      var want = counts[u], h = Math.min(lv2.length, Math.ceil(want * 0.5));
-      out = out.concat(lv2.slice(0, h), lv1.slice(0, want - h));
+      var want = counts[u], pics = shuffle(all.filter(function (x) { return x.s; })).slice(0, Math.round(want * 0.25)), got = {};      // 2026-12-12: about 1 in 4 starts from a map, chart, or table (stim.js), like the AP exam
+      pics.forEach(function (x) { got[x.key] = 1; }); lv2 = lv2.filter(function (x) { return !got[x.key]; }); lv1 = lv1.filter(function (x) { return !got[x.key]; });
+      var rest = want - pics.length, h = Math.min(lv2.length, Math.ceil(rest * 0.5));
+      out = out.concat(pics, lv2.slice(0, h), lv1.slice(0, rest - h));
     });
     return out; // in unit order, like a real exam that moves through topics
   }
@@ -233,7 +235,7 @@
       var t = termOf(x); if (t && t.rest.length > 8) terms.push(t); else ideas.push(x);
     });
     var read = store.seen['n' + u + ':' + i];
-    var pic = TOPIC_PICS.indexOf(num) >= 0 ? 'img/t' + num + '.jpg?v=2' : '';
+    var pic = TOPIC_PICS.indexOf(num) >= 0 ? 'img/t' + num + '.jpg?v=3' : '';
     var body = (pic ? '<img class="lpic" src="' + pic + '" alt="" loading="lazy">' : '') + (ideas.length ? '<div class="ideas">' + ideas.map(function (x) { return '<div class="idea">' + x + '</div>'; }).join('') + '</div>' : '') +
       (n.g ? dia(n.g, 'big') : '') +
       (terms.length ? '<div class="tgrid">' + terms.map(function (t, k) { return '<div class="tcard" style="--uc:' + color + '"><div class="tt">' + t.t + (t.alt ? ' <span class="talt">(' + t.alt + ')</span>' : '') + '</div><div class="tb">' + t.rest + '</div></div>'; }).join('') + '</div>' : '') +
@@ -297,7 +299,7 @@
   /* ---------- tap any diagram to enlarge: full screen, zoom buttons, pinch or scroll to pan ---------- */
   function openZoom(id) {
     var z = 1, ov = document.createElement('div'); ov.className = 'zoomov';
-    ov.innerHTML = '<div class="zbar"><b>' + esc(HG.graphNames[id] || '') + '</b><span><button class="btn" data-z="-1" aria-label="Zoom out">−</button><button class="btn" data-z="1" aria-label="Zoom in">＋</button><a class="btn" href="#graph/' + id + '">How to read it</a><button class="btn primary" data-x aria-label="Close">✕ Close</button></span></div><div class="zarea"><div class="zin">' + HG.g(id) + '</div></div>';
+    ov.innerHTML = '<div class="zbar"><b>' + esc(HG.graphNames[id] || '') + '</b><span><button class="btn" data-z="-1" aria-label="Zoom out">−</button><button class="btn" data-z="1" aria-label="Zoom in">＋</button>' + (HG.graphUnit[id] ? '<a class="btn" href="#graph/' + id + '">How to read it</a>' : '') + '<button class="btn primary" data-x aria-label="Close">✕ Close</button></span></div><div class="zarea"><div class="zin">' + HG.g(id) + '</div></div>';
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     var zin = ov.querySelector('.zin');
     function setZ(v) { z = Math.max(1, Math.min(4, v)); zin.style.width = (z * 100) + '%'; }
@@ -535,6 +537,7 @@
     var weak = SEM1.units.filter(ready).sort(function (a, b) { return (unitBest(a) == null ? -1 : unitBest(a)) - (unitBest(b) == null ? -1 : unitBest(b)); }).slice(0, 3);
     var have = {}; out.forEach(function (x) { have[x.key] = 1; });
     var pool = shuffle([].concat.apply([], weak.map(function (u) { return unitItems(u); })).concat(shuffle([].concat.apply([], SEM1.units.filter(ready).map(function (u) { return unitItems(u, function (x) { return inScope(u, x, 'sem1'); }); }))).slice(0, 20)));
+    shuffle(pool.filter(function (x) { return x.s; })).slice(0, 2).forEach(function (x) { if (out.length < 8 && !have[x.key]) { have[x.key] = 1; out.push(x); } });      // 2 picture questions (2026-12-12)
     pool.forEach(function (x) { if (out.length < 8 && !have[x.key]) { have[x.key] = 1; out.push(x); } });
     var ds = HG.drillOrder.filter(function (id) { return !HG.drill[id].noDaily; });
     shuffle(ds).slice(0, 2).forEach(function (id) { var us = SEM1.units.filter(function (k) { return unitOpen('u' + k) && HG.drill[id].count(k); }); if (!us.length) return; var m = HG.drill[id].make(us[Math.floor(Math.random() * us.length)], 1); if (m && m[0]) out.push(m[0]); });
