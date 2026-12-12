@@ -849,6 +849,94 @@
    "match": [
     "scratch-paper"
    ]
+  },
+  {
+   "id": "games",
+   "name": "Games (class games and solo games)",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "class",
+    "join",
+    "solo"
+   ]
+  },
+  {
+   "id": "games.vault",
+   "name": "Game: Angle Vault",
+   "short": "Angle Vault",
+   "kind": "activity",
+   "parent": "games",
+   "added": "2026-12-11",
+   "match": [
+    "solo/vault"
+   ]
+  },
+  {
+   "id": "games.tug",
+   "name": "Game: Angle Tug",
+   "short": "Angle Tug",
+   "kind": "activity",
+   "parent": "games",
+   "added": "2026-12-11",
+   "match": [
+    "solo/tug"
+   ]
+  },
+  {
+   "id": "games.shortcut",
+   "name": "Game: Shortcut Showdown",
+   "short": "Shortcut Showdown",
+   "kind": "activity",
+   "parent": "games",
+   "added": "2026-12-11",
+   "match": [
+    "solo/shortcut"
+   ]
+  },
+  {
+   "id": "games.land",
+   "name": "Game: Landing Zone",
+   "short": "Landing Zone",
+   "kind": "activity",
+   "parent": "games",
+   "added": "2026-12-11",
+   "match": [
+    "solo/land"
+   ]
+  },
+  {
+   "id": "games.doctor",
+   "name": "Game: Proof Doctor",
+   "short": "Proof Doctor",
+   "kind": "activity",
+   "parent": "games",
+   "added": "2026-12-11",
+   "match": [
+    "solo/doctor"
+   ]
+  },
+  {
+   "id": "games.sticks",
+   "name": "Game: Stick Gamble",
+   "short": "Stick Gamble",
+   "kind": "activity",
+   "parent": "games",
+   "added": "2026-12-11",
+   "match": [
+    "solo/sticks"
+   ]
+  },
+  {
+   "id": "games.climb",
+   "name": "Game: Coordinate Climb",
+   "short": "Coordinate Climb",
+   "kind": "activity",
+   "parent": "games",
+   "added": "2026-12-11",
+   "match": [
+    "solo/climb"
+   ]
   }
  ]
 }

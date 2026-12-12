@@ -190,8 +190,8 @@ GEO.U[6] = {
           steps: ['Two pairs of sides are congruent (5 and 4).', 'The third sides: DF = 8 is longer than AC = 6.', 'By the Converse of the Hinge Theorem, the angle across from the longer side is bigger.'],
           a: 'm∠B < m∠E' },
         { q: 'AB = DE and BC = EF. In △ABC, m∠B = 80° and AC = 11. In △DEF, m∠E = (2x + 20)° and DF = 9. What must be true about x?',
-          steps: ['DF = 9 is shorter than AC = 11.', 'So the included angle in △DEF is smaller: 2x + 20 < 80.', 'Subtract 20: 2x < 60. Divide by 2: x < 30.'],
-          a: 'x < 30' }
+          steps: ['DF = 9 is shorter than AC = 11.', 'So the included angle in △DEF is smaller: 2x + 20 < 80.', 'Subtract 20: 2x < 60. Divide by 2: x < 30.', 'An angle must also be more than 0°: 2x + 20 > 0, so x > −10.'],
+          a: '−10 < x < 30' }
       ],
       tips: ['Bigger angle ↔ longer third side, but only when the other two sides match.', 'Hinge: angle → side. Converse: side → angle.'] }
   ],

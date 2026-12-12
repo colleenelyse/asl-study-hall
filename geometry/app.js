@@ -172,6 +172,7 @@
       way('#/vocab', 'book', 'Vocabulary and Theorems', 'Look up any word or theorem') +
       (Object.keys(GEO.labs || {}).length ? way('#/labs', 'lab', 'Hands-on Labs', 'Drag, slide, and explore the geometry') : '') +
       (stepsFor().length ? way('#/steps', 'example', 'Step-by-Step Solving', 'Watch a solution, then choose each step yourself') : '') + '</div>';
+    h += gamesBox();
     /* 2026-12-11 Colleen: a note for teachers pointing to the Figure Maker (teacher tool for test and worksheet figures) */
     h += '<section class="card tnote" aria-label="For teachers"><div class="tn-ic" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M6 40L20 10l22 30z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M14 40a8 8 0 0 0-3-6" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="20" cy="10" r="3.5" fill="currentColor"/><circle cx="6" cy="40" r="3.5" fill="currentColor"/><circle cx="42" cy="40" r="3.5" fill="currentColor"/></svg></div>' +
       '<div class="ntxt"><div class="label">For teachers</div><b class="tn-h">Make your own test and worksheet figures</b>' +
@@ -233,8 +234,11 @@
     if (L.tips && L.tips.length) h += L.tips.map(function (t) { return '<div class="tip"><b>Tip:</b> ' + t + '</div>'; }).join('');
     /* 2026-12-11 real-world photos (photos.js) */
     var PF = window.ASLF;      // Teacher Portal switch 'photos' (2026-12-11): students skip the photos when a teacher turns them off; teachers see them tagged
+    var PSTY = picStyle();      // Photo / Cartoon switch (2026-12-11, Colleen: "keep the cartoon options"); remembered on this device
     if (!PF || PF.show('photos')) ((GEO.photos || {})[id] || []).forEach(function (ph) {
-      h += '<figure class="card real"><img src="img/real/' + ph.src + '.jpg" alt="' + esc(ph.alt) + '" loading="lazy" width="1000" height="667">' +
+      var hasC = !!(GEO.cartoons || {})[ph.src], cart = ph.only === 'cartoon' || (hasC && PSTY === 'cartoon');
+      h += '<figure class="card real"><div class="rpic"><img src="img/' + (cart ? 'cartoon/' : 'real/') + ph.src + '.jpg" alt="' + esc(ph.alt) + '" loading="lazy" data-src="' + esc(ph.src) + '">' +
+        (hasC && ph.only !== 'cartoon' ? '<div class="rsw" role="group" aria-label="Picture style"><button type="button" data-psty="photo" aria-pressed="' + !cart + '">Photo</button><button type="button" data-psty="cartoon" aria-pressed="' + cart + '">Cartoon</button></div>' : '') + '</div>' +
         '<figcaption><div class="label">' + I('lab') + ' See it in real life' + (PF && PF.mark ? PF.mark('photos') : '') + '</div><p>' + ph.cap + '</p>' +
         '<div class="rq"><b>Think about it:</b> ' + ph.q + '</div>' +
         '<button class="k-btn k-secondary" type="button" data-rshow>Show the answer</button><div class="ra" hidden><b>Answer:</b> ' + ph.a + '</div></figcaption></figure>';
@@ -253,6 +257,12 @@
       '<a class="k-btn k-tertiary" href="#/u/' + n + '" data-read>Return to Unit</a></div></div></article>';
     page(h, 'Lesson ' + id);
     app.querySelectorAll('[data-read]').forEach(function (a) { a.addEventListener('click', function () { store.read[id] = 1; save(); }); });
+    app.querySelectorAll('[data-psty]').forEach(function (b) { b.addEventListener('click', function () {
+      var v = b.getAttribute('data-psty'); picStyle(v);
+      app.querySelectorAll('.real').forEach(function (f) { var sw = f.querySelector('.rsw'), im = f.querySelector('img'); if (!sw) return;
+        im.src = 'img/' + (v === 'cartoon' ? 'cartoon/' : 'real/') + im.getAttribute('data-src') + '.jpg';
+        sw.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x.getAttribute('data-psty') === v)); }); });
+      if (window.KIT && KIT.announce) KIT.announce(v === 'cartoon' ? 'Showing cartoons' : 'Showing photos'); }); });
     app.querySelectorAll('[data-rshow]').forEach(function (b) { b.addEventListener('click', function () { var a = b.nextElementSibling; a.hidden = !a.hidden; b.textContent = a.hidden ? 'Show the answer' : 'Hide the answer'; }); });
     app.querySelectorAll('.ex').forEach(function (ex) {
       var steps = ex.querySelectorAll('.steps li'), ans = ex.querySelector('.answer'), b1 = ex.querySelector('[data-step]'), b2 = ex.querySelector('[data-all]'), k = 0;
@@ -537,6 +547,22 @@
     GEO.stepsRender(document.getElementById('stbox'), id, 'show');
   }
 
+  /* ================= GAMES (2026-12-11, Colleen: "build all seven"): class.js loads only when someone opens them. Teacher Portal: section "games", one switch per game ================= */
+  function gamesBox() {
+    if (window.ASLF && window.ASLF.show && window.ASLF.show('games') === false) return '';
+    return '<div class="label sec">Games</div><div class="ways">' +
+      way('#/solo', 'game', 'Play Solo', 'Seven geometry games, at your own pace') +
+      way('#/join', 'game', 'Join a Class Game', 'Your teacher puts a game on the board; join with the code') +
+      way('#/class', 'game', 'Run a Class Game', 'For teachers: put a game on the projector') + '</div>';
+  }
+  function classGames(which) {
+    function go() { if (window.GEOGAMES) window.GEOGAMES[which](app); else page('<div class="card">The games could not load. Check the internet and try again.</div>', 'Games'); }
+    if (window.GEOGAMES) return go();
+    app.innerHTML = '<div class="card">Loading the games…</div>';
+    var sc = document.createElement('script'); sc.src = 'class.js?v=1'; sc.onload = go; sc.onerror = go; document.body.appendChild(sc);
+  }
+  function picStyle(v) { var K = 'aslcool-geometry-picstyle'; try { if (v) localStorage.setItem(K, v); return localStorage.getItem(K) || 'photo'; } catch (e) { return v || 'photo'; } }
+
   /* ================= ROUTER ================= */
   document.getElementById('vocabBtn').innerHTML = I('book') + '<span>Vocabulary</span>';
   function route(fresh) {
@@ -556,6 +582,9 @@
       case 'vocab': return vocabPage();
       case 'labs': return labsPage();
       case 'lab': return labPage(p[1]);
+      case 'class': return classGames('host');
+      case 'join': return classGames('join');
+      case 'solo': return classGames('solo');
       case 'steps': return p[1] ? stepPage(p[1]) : stepsPage();
       default: return home();
     }

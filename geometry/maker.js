@@ -60,9 +60,10 @@ var DEFAULTS = {
   nline: { x: 0, y: 0, min: -5, max: 5, step: 1, every: 1 },
   solid: { kind: 'prism', x: 0, y: 0, w: 4, h: 2.5, d: 3, l1: 'l', l2: 'w', l3: 'h', hid: true, dash: 'solid' },
   net: { kind: 'cube', x: 0, y: 0, a: 2, b: 3, c: 1.5, labels: true, fill: 'none', dash: 'solid' },
-  comp: { span: 60, dash: 'solid' }
+  comp: { span: 60, dash: 'solid' },
+  pic: { img: '', name: '', x: 0, y: 0, w: 12, ar: 0.667, op: 1, lock: false }
 };
-var TYPE_NAMES = { pt: 'Point', seg: 'Segment', poly: 'Polygon', circ: 'Circle', arc: 'Arc', ang: 'Angle', txt: 'Text', plane: 'Coordinate plane', nline: 'Number line', solid: '3D solid', net: 'Net', comp: 'Compass arc' };
+var TYPE_NAMES = { pt: 'Point', seg: 'Segment', poly: 'Polygon', circ: 'Circle', arc: 'Arc', ang: 'Angle', txt: 'Text', plane: 'Coordinate plane', nline: 'Number line', solid: '3D solid', net: 'Net', comp: 'Compass arc', pic: 'Picture' };
 
 function nid() { return 'i' + (fig.nid++); }
 function addItem(t, props) {
@@ -222,6 +223,7 @@ function text(x, y, s, o) {
   if (o.bold) st += ' font-weight="bold"';
   var cls = o.cls ? ' class="' + o.cls + '"' : '';
   var dp = o.part ? ' data-part="' + o.part + '"' : '';
+  if (R && R.halo) st += ' stroke="' + (o.col === '#ffffff' || o.col === '#f2f2f2' ? '#000000' : '#ffffff') + '" stroke-width="' + r2(Math.max(3, (o.size || fig.set.lsize) * 0.22)) + '" stroke-linejoin="round" paint-order="stroke"';
   return '<text x="' + r2(x) + '" y="' + r2(y) + '" dy="0.35em" text-anchor="' + (o.anchor || 'middle') + '" font-family="' + fam + '" font-size="' + r2(o.size || fig.set.lsize) + '" fill="' + o.col + '"' + st + cls + dp + '>' + esc(s) + '</text>';
 }
 function arrowHead(e, u, w, col) {
@@ -605,11 +607,19 @@ function rPointLabel(it, adj) {
   var t = text(lp.x, lp.y, s, { col: col, italic: fig.set.font === 'serif', part: R.exp ? '' : 'lab', cls: R.exp ? '' : 'lab' });
   return R.exp ? t : '<g data-id="' + it.id + '">' + t + '</g>';
 }
-var RENDER = { seg: rSeg, poly: rPoly, circ: rCirc, arc: rArc, ang: rAng, txt: rTxt, comp: rComp, plane: rPlane, nline: rNline, solid: rSolid, net: rNet };
+function rPic(it) {
+  if (!it.img) return '';
+  var W = it.w * U, H = W * it.ar, x = it.x - W / 2, y = it.y - H / 2;
+  var body = '<image href="' + it.img + '" x="' + r2(x) + '" y="' + r2(y) + '" width="' + r2(W) + '" height="' + r2(H) + '" preserveAspectRatio="none"' + (it.op < 1 ? ' opacity="' + it.op + '"' : '') + '/>';
+  if (R.exp) return body;
+  if (it.lock) return '<g data-id="' + it.id + '" pointer-events="none">' + body + '</g>';
+  return g(it, body + (R.sel[it.id] ? '<rect x="' + r2(x) + '" y="' + r2(y) + '" width="' + r2(W) + '" height="' + r2(H) + '" fill="none" stroke="#0f9488" stroke-width="2" stroke-dasharray="6 4"/>' : ''), hitRect(x, y, W, H));
+}
+var RENDER = { pic: rPic, seg: rSeg, poly: rPoly, circ: rCirc, arc: rArc, ang: rAng, txt: rTxt, comp: rComp, plane: rPlane, nline: rNline, solid: rSolid, net: rNet };
 
 /* o: {exp:true for export, inkOver:color, sel:{}} -> {defs, body} */
 function renderFig(o) {
-  R = { exp: !!o.exp, inkOver: o.inkOver || null, sel: o.sel || {}, defs: {} };
+  R = { exp: !!o.exp, inkOver: o.inkOver || null, sel: o.sel || {}, defs: {}, halo: fig.items.some(function (x) { return x.t === 'pic' && x.img; }) && fig.set.halo !== false };
   resolveAll();
   var adj = adjacency(), body = '', pts = '', labs = '';
   fig.items.forEach(function (it) {
@@ -929,6 +939,7 @@ var ICONS = {
   solid: '<path d="M4 9h11v11H4zM4 9l5-5h11l-5 5M20 4v11l-5 5" stroke="currentColor" stroke-width="1.8" fill="none"/>',
   net: '<path d="M8 3h5v5H8zM3 8h5v5H3zM8 8h5v5H8zM13 8h5v5h-5zM18 8h3v5h-3M8 13h5v5H8z" stroke="currentColor" stroke-width="1.6" fill="none"/>',
   build: '<path d="M4 20L20 4M12 4v16M4 12h16" stroke="currentColor" stroke-width="1.6" fill="none"/>',
+  pic: '<rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.8" fill="none"/><circle cx="9" cy="10" r="1.8" fill="currentColor"/><path d="M4 18l5-5 3 3 3-4 5 6" stroke="currentColor" stroke-width="1.6" fill="none"/>',
   xf: '<path d="M4 18l4-9 4 9zM20 18l-4-9-4 9" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M12 3v18" stroke="currentColor" stroke-dasharray="2 2"/>'
 };
 function icon(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[k] || '') + '</svg>'; }
@@ -1345,6 +1356,7 @@ function buildTools(force) {
       h += '</div></details>';
     }
   }
+  h += '<details class="cat" data-cat="pics"' + (ui.cat === 'pics' ? ' open' : '') + '><summary>' + icon('pic') + '<span>Pictures</span><b>1</b></summary><div class="grid"><button type="button" class="tb" data-addpic="1">' + icon('pic') + '<span>Add a picture</span></button></div><p class="mute tip">Put a photo (yours or ours) behind your drawing, then draw and label on it.</p></details>';
   var shown = 0;
   CATS.forEach(function (c) {
     var items = c.items.filter(unitHas);
@@ -1383,6 +1395,71 @@ function railToggle(e) {
     Array.prototype.forEach.call(document.querySelectorAll('#tools details.cat'), function (o) { if (o !== d && o.open) o.open = false; });
   } else if (ui.cat === d.getAttribute('data-cat')) ui.cat = '';
   railSig = ''; saveStore();
+}
+
+
+/* ---------------- pictures: draw and label on a photo or drawing ---------------- */
+var PICS = [
+  ['img/real/ladder-wall.jpg', 'Ladder against a wall'], ['img/real/wheelchair-ramp.jpg', 'Wheelchair ramp'], ['img/real/flagpole-person-shadow.jpg', 'Flagpole and shadows'],
+  ['img/real/railroad-tracks.jpg', 'Railroad tracks'], ['img/real/street-intersection.jpg', 'Street crossing (from above)'], ['img/real/pizza-slice.jpg', 'Pizza slices'],
+  ['img/real/rectangular-garden.jpg', 'Fenced garden'], ['img/real/cardboard-box.jpg', 'Cardboard box'], ['img/real/diamond-kite.jpg', 'Kite'], ['img/real/trapezoid-table.jpg', 'Table seen at an angle'],
+  ['img/real/rectangular-table.jpg', 'Table from straight above'], ['img/real/railroad-tracks-overhead.jpg', 'Railroad tracks from above'], ['img/real/suspension-bridge.jpg', 'Suspension bridge'],
+  ['img/real/building-cross-braces.jpg', 'Building with X braces'], ['img/real/honeycomb.jpg', 'Honeycomb'], ['img/real/spiral-seashell.jpg', 'Spiral seashell'],
+  ['img/real/seashell-spiral-alt.jpg', 'Seashell (spiral facing you)'], ['img/real/bicycle-wheel.jpg', 'Bicycle wheel'], ['img/real/hexagonal-tiles.jpg', 'Hexagon floor tiles'],
+  ['img/real/roof-truss.jpg', 'Roof truss'], ['img/real/railroad-tracks-perspective-alt.jpg', 'Railroad tracks (another view)'], ['img/real/rectangular-table-overhead.jpg', 'Table from above (another view)'],
+  ['img/real/broken-tree.jpg', 'Broken tree'], ['img/real/flagpole-rope.jpg', 'Flagpole with a rope'], ['img/real/tree-person-shadow.jpg', 'Tree, person, and shadows'],
+  ['img/real/ladder-wall-v2.jpg', 'Ladder against a wall (another view)'], ['img/real/flagpole-person-shadow-v2.jpg', 'Flagpole and shadows (another view)'], ['img/real/wheelchair-ramp-v2.jpg', 'Wheelchair ramp (another view)'],
+  ['img/cartoon/pizza-slice.jpg', 'Cartoon: Pizza'], ['img/cartoon/cardboard-box.jpg', 'Cartoon: Cardboard box'], ['img/cartoon/rectangular-garden.jpg', 'Cartoon: Garden'], ['img/cartoon/street-intersection.jpg', 'Cartoon: Street crossing'], ['img/cartoon/railroad-tracks.jpg', 'Cartoon: Railroad tracks'], ['img/cartoon/wheelchair-ramp.jpg', 'Cartoon: Wheelchair ramp'], ['img/cartoon/flagpole-person-shadow.jpg', 'Cartoon: Flagpole and shadows'], ['img/cartoon/ladder-wall.jpg', 'Cartoon: Ladder against a wall'], ['img/cartoon/diamond-kite.jpg', 'Cartoon: Kite'], ['img/cartoon/bicycle-wheel.jpg', 'Cartoon: Bicycle wheel'], ['img/cartoon/broken-tree.jpg', 'Cartoon: Broken tree'], ['img/cartoon/ferris-wheel.jpg', 'Cartoon: Ferris wheel'], ['img/cartoon/running-track.jpg', 'Cartoon: Running track'], ['img/cartoon/soda-can.jpg', 'Cartoon: Soda can'], ['img/cartoon/telephone-pole-wire.jpg', 'Cartoon: Telephone pole and wire'], ['img/cartoon/triangular-tent.jpg', 'Cartoon: Tent'], ['img/cartoon/tree-person-shadow.jpg', 'Cartoon: Tree and shadows'], ['img/cartoon/ladder-wall-alternate.jpg', 'Cartoon: Ladder (another view)'], ['img/cartoon/flying-kite.jpg', 'Cartoon: Flying a kite'], ['img/cartoon/hot-air-balloon.jpg', 'Cartoon: Hot air balloon'], ['img/cartoon/pizza-single-slice.jpg', 'Cartoon: Pizza slice'], ['img/cartoon/swimming-pool-deck.jpg', 'Cartoon: Pool and deck'], ['img/cartoon/triangular-sign-brace.jpg', 'Cartoon: Sign with a brace']
+];
+function openPics() {
+  var h = '<p class="mute">Pick a picture to draw and label on, or use your own. It goes behind your drawing. Your own pictures stay in this browser; nothing is uploaded.</p>';
+  h += '<div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px"><button type="button" class="k-btn k-primary" data-pic="upload">Use my own picture…</button></div>';
+  h += '<h3 style="margin:6px 0 8px">Real-life photos</h3><div class="tgal">';
+  PICS.forEach(function (p, i) { h += '<button type="button" class="tcard" data-pic="' + i + '"><span class="th"><img src="' + p[0] + '" alt="" style="max-width:100%;max-height:126px;object-fit:cover"></span>' + esc(p[1]) + '</button>'; });
+  openModal('Add a picture', h + '</div>');
+}
+function shrinkImage(src, cb, keepPng) {
+  var im = new Image();
+  im.onload = function () {
+    var max = 1400, k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+    var ctx = c.getContext('2d'); ctx.drawImage(im, 0, 0, c.width, c.height);
+    var url;
+    try { url = keepPng ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', 0.82); if (keepPng && url.length > 900000) url = c.toDataURL('image/jpeg', 0.82); }
+    catch (e) { cb(null); return; }
+    cb(url, c.height / c.width);
+  };
+  im.onerror = function () { cb(null); };
+  im.src = src;
+}
+function placePic(url, ar, name) {
+  if (!url) return toast('That picture could not be opened. Try a JPG or PNG.');
+  snap();
+  var s = stageSize(), wu = Math.max(4, Math.min(30, (s.w - 120) / view.z / U)), hu = wu * ar, maxH = (s.h - 140) / view.z / U;
+  if (hu > maxH) wu = maxH / ar;
+  var c = viewCenter(), id = addItem('pic', { img: url, ar: ar, w: Math.round(wu * 2) / 2, x: c.x, y: c.y, name: name || '' });
+  fig.items.splice(fig.items.length - 1, 1); fig.items.unshift(BY[id]);
+  if (!fig.name && name) fig.name = name;
+  sel = [id]; closeModal(); setTool('select'); renderStage(); buildPanel();
+  toast('Picture added. Size and fade it on the right, then lock it and start drawing.', 4200);
+}
+function picFromLibrary(i, fresh) {
+  var p = PICS[i]; if (!p) return;
+  shrinkImage(p[0], function (url, ar) {
+    if (fresh) { snap(); var st = fig.set; fig = blankFig(); fig.set = st; fig.set.nts = false; sel = []; idx(); }
+    placePic(url, ar, p[1]);
+  });
+}
+function picUpload() {
+  var inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/' + '*';
+  inp.onchange = function () {
+    var f = inp.files && inp.files[0]; if (!f) return;
+    if (!/^image\//.test(f.type)) return toast('Please pick a picture file (JPG or PNG).');
+    var rd = new FileReader();
+    rd.onload = function () { shrinkImage(rd.result, function (url, ar) { placePic(url, ar, f.name.replace(/\.[a-z0-9]+$/i, '')); }, /png|gif|webp/i.test(f.type)); };
+    rd.readAsDataURL(f);
+  };
+  inp.click();
 }
 
 /* ---------------- transformations ---------------- */
@@ -1586,6 +1663,7 @@ function actionsBlock() {
 function figSettings() {
   var s = fig.set, h = '<h2>Figure settings</h2><p class="mute">Nothing selected. Click part of your drawing to change just that part. These settings are for the whole picture.</p>';
   h += fRow('Name', inText('name', fig.name, 'Untitled figure', 'data-fig'));
+  fig.items.forEach(function (it) { if (it.t === 'pic' && it.lock) h += '<div class="btns"><button type="button" class="k-btn k-secondary" data-unlock="' + it.id + '" title="' + esc(it.name || 'Picture') + '">Unlock the picture</button></div>'; });
   h += '<h3>Picture</h3>';
   h += fRow('Style', segBtns('print', [['true', 'Print (black)'], ['false', 'Color']], String(s.print), 'data-s'));
   h += fRow('Preview', segBtns('bg', [['check', 'Clear'], ['white', 'White'], ['dark', 'Dark']], ui.bg, 'data-ui'));
@@ -1605,6 +1683,15 @@ function figSettings() {
   if (ui.unit !== 'vol') h += fRow('Snap angles', segBtns('deg', [[0, 'Off'], [1, '1°'], [5, '5°'], [15, '15°']], s.deg, 'data-s'));
   h += chk('grid', s.grid, 'Show dot grid while editing (never in the picture)', 'data-s');
   h += '<h3>Keyboard</h3><p class="mute">Delete removes · Ctrl+Z undo · Ctrl+Shift+Z redo · Ctrl+D duplicate · arrow keys nudge · Esc stops drawing · V select · P point · S segment · L line · R ray · G polygon · C circle · A angle · T text</p>';
+  return h;
+}
+function picPanel(it) {
+  var h = '<h2>Picture' + (it.name ? ': ' + esc(it.name) : '') + '</h2><p class="mute">Draw and label on top of it with any tool. When it is where you want it, lock it so clicks go to your drawing.</p>';
+  h += chk('lock', it.lock, 'Lock it in place');
+  h += fRow('Size', '<input type="range" min="3" max="40" step="0.5" data-k="w" value="' + it.w + '" style="flex:1">');
+  h += fRow('Fade', segBtns('op', [[1, 'None'], [0.7, 'Some'], [0.45, 'More'], [0.25, 'Faint']], it.op));
+  h += '<p class="mute">Fading the picture makes your lines and letters easier to see.</p>';
+  h += chk('halo', fig.set.halo !== false, 'White outline around letters (easier to read on a photo)', 'data-s');
   return h;
 }
 function ptPanel(it) {
@@ -1757,7 +1844,7 @@ function buildPanel() {
   else if (sel.length === 1) {
     var it = BY[sel[0]];
     if (!it) { sel = []; return buildPanel(); }
-    var fn = { pt: ptPanel, seg: segPanel, poly: polyPanel, circ: circPanel, arc: arcPanel, ang: angPanel, txt: txtPanel, plane: planePanel, nline: nlinePanel, solid: solidPanel, net: netPanel, comp: compPanel }[it.t];
+    var fn = { pic: picPanel, pt: ptPanel, seg: segPanel, poly: polyPanel, circ: circPanel, arc: arcPanel, ang: angPanel, txt: txtPanel, plane: planePanel, nline: nlinePanel, solid: solidPanel, net: netPanel, comp: compPanel }[it.t];
     h = fn(it) + styleBlock(it);
     if (/^(pt|seg|poly|circ|arc)$/.test(it.t)) h += xfBlock();
     h += '<h3>Actions</h3>' + actionsBlock();
@@ -1833,6 +1920,7 @@ function panelClick(e) {
   if (b.getAttribute('data-color')) { snap(); setProp('color', b.getAttribute('data-color')); renderStage(); buildPanel(); return; }
   if (b.getAttribute('data-sym')) { insertSym(b.getAttribute('data-sym')); return; }
   if (b.getAttribute('data-setgo')) { doSet(b.getAttribute('data-setgo')); return; }
+  if (b.getAttribute('data-unlock')) { var pu = BY[b.getAttribute('data-unlock')]; if (pu) { snap(); pu.lock = false; sel = [pu.id]; renderStage(); buildPanel(); } return; }
   var act = b.getAttribute('data-act'); if (!act) return;
   e.preventDefault();
   var it = BY[sel[0]];
@@ -2040,7 +2128,7 @@ function importFile(f) {
 function openHelp() {
   openModal('Help: making and pasting figures', '<div class="help">' +
     '<h3>Make a figure</h3><ol><li>Start from <b>Templates</b>, or pick a tool on the left (Segment, Polygon, Circle…).</li><li>Click the <b>Select</b> arrow, then click any part to change it in the right panel: labels, tick marks, angle marks, shading, exact lengths and angles.</li><li>Drag points to reshape. Drag a letter to move just the label.</li><li>To make an image for a transformation question, select the shape and use <b>Make a transformed copy</b> in the right panel.</li></ol>' +
-    '<h3>Paste into Google Docs</h3><ol><li>Click <b>Copy picture</b> (top right).</li><li>In your Google Doc, click where the picture goes.</li><li>Press <b>Ctrl+V</b> (Cmd+V on a Mac). Drag a corner of the picture to resize it.</li></ol>' +
+    '<h3>Draw on a photo</h3><ol><li>Open <b>Pictures</b> on the left and click <b>Add a picture</b>.</li><li>Pick one of the real-life photos, or <b>Use my own picture</b>.</li><li>Size and fade it on the right, then tick <b>Lock it in place</b>.</li><li>Draw and label on top with any tool. Copy picture and Download include the photo.</li></ol><h3>Paste into Google Docs</h3><ol><li>Click <b>Copy picture</b> (top right).</li><li>In your Google Doc, click where the picture goes.</li><li>Press <b>Ctrl+V</b> (Cmd+V on a Mac). Drag a corner of the picture to resize it.</li></ol>' +
     '<h3>Canvas quiz (New Quizzes or Classic)</h3><ol><li>Click <b>Copy picture</b>, click in the question box, and press <b>Ctrl+V</b>.</li><li>If Canvas will not paste it: click <b>Download › PNG picture</b>, then in the question editor choose the image button (<b>Upload Image</b>) and pick the file from Downloads.</li></ol>' +
     '<h3>Google Forms</h3><ol><li>Forms do not take pasted pictures. Click <b>Download › PNG picture</b>.</li><li>In the question, click the picture icon (<b>Add image</b>) and upload the file.</li></ol>' +
     '<h3>Microsoft Word</h3><ol><li>Click <b>Copy picture</b>, then press <b>Ctrl+V</b> in Word. Or use <b>Insert › Pictures</b> with the downloaded PNG.</li></ol>' +
@@ -2189,6 +2277,7 @@ function init() {
   panel.addEventListener('toggle', function (e) { var d = e.target; if (d.classList && d.classList.contains('sec')) { ui.open[d.getAttribute('data-sec')] = d.open; saveStore(); } }, true);
   $('#tools').addEventListener('click', function (e) {
     var ub = e.target.closest('[data-unit]'); if (ub) { setUnit(ub.getAttribute('data-unit')); return; }
+    if (e.target.closest('[data-addpic]')) { openPics(); return; }
     var tb = e.target.closest('[data-tpl]'); if (tb) { if (fig.items.length && !window.confirm('Replace your drawing with “' + TEMPLATES[+tb.getAttribute('data-tpl')].n + '”? (Undo brings it back.)')) return; useTemplate(+tb.getAttribute('data-tpl')); return; }
     var b = e.target.closest('button'); if (!b) return;
     if (b.getAttribute('data-tool')) setTool(b.getAttribute('data-tool'));
@@ -2221,6 +2310,7 @@ function init() {
   $('#modal').addEventListener('click', function (e) {
     if (e.target.id === 'modal') { closeModal(); return; }
     var b = e.target.closest('button'); if (!b) return;
+    if (b.getAttribute('data-pic')) { var pv = b.getAttribute('data-pic'); if (pv === 'upload') picUpload(); else picFromLibrary(+pv); return; }
     if (b.getAttribute('data-tv')) { tplView.all = b.getAttribute('data-tv') === 'every'; tplView.topic = ''; openTemplates(true); return; }
     if (b.getAttribute('data-tt') != null) { tplView.topic = b.getAttribute('data-tt'); openTemplates(true); return; }
     if (b.getAttribute('data-tpl') != null) useTemplate(+b.getAttribute('data-tpl'));
@@ -2231,7 +2321,9 @@ function init() {
   window.addEventListener('resize', renderStage);
   setTool('select');
   renderStage(); fitView(); buildPanel();
-  if (!fig.items.length) toast('Tip: start from Templates, or pick a tool on the left.', 3500);
+  var qp = /[?&]pic=([a-z0-9-]+)/i.exec(location.search);
+  if (qp) { for (var pi = 0; pi < PICS.length; pi++) if (PICS[pi][0].indexOf('/' + qp[1] + '.') > 0) { picFromLibrary(pi, true); break; } }
+  else if (!fig.items.length) toast('Tip: start from Templates, or pick a tool on the left.', 3500);
 }
 function buildPanelSoon() { clearTimeout(buildPanelSoon.t); buildPanelSoon.t = setTimeout(function () { var a = document.activeElement; if (a && panel.contains(a) && (a.type === 'text' || a.tagName === 'TEXTAREA' || a.type === 'number')) return; buildPanel(); }, 50); }
 
