@@ -901,5 +901,37 @@
     round();
   }
 
-  window.DRILLS3 = { sos: function (m) { css(); sos(m); }, size: function (m) { css(); size(m); }, control: function (m) { css(); control(m); }, turns: function (m) { css(); turns(m); }, reverse: function (m) { css(); reverse(m); }, moves: function (m) { css(); moves(m); }, parallel: function (m) { css(); parallel(m); }, bus: function (m) { css(); bus(m); }, truck: function (m) { css(); truck(m); }, next: function (m) { css(); next(m); }, car: function (m) { css(); carCheck(m); }, buy: function (m) { css(); buy(m); }, visit: function (m) { css(); visit(m); }, tonight: function (m) { css(); tonight(m); }, pulled: function (m) { css(); pulled(m); }, mistake: function (m) { css(); spotMistake(m); }, detective: function (m) { css(); detective(m); }, moments: MOMENTS, pairs: PAIRS };
+  // ===================== ❄️ Is 55 Safe Today? (2026-12-12, Colleen's dmv-scenes-01 pictures in anim/speed) =====================
+  // The same road twice. Handbook: the limit is the most you may drive, and only when conditions are safe (speed-passing-lanes 1, safe-driving 1).
+  var SP = 'anim/speed/';
+  var S55 = [['rural-55-clear', 'A sunny summer day. The road is dry and clear.', 'A two-lane country road on a sunny day, with a barn and corn fields.'],
+    ['rural-55-snow', 'Snow is falling, and the road is covered with snow.', 'The same country road in falling snow, with snow covering the road.']];
+  function safe55(main) {
+    var deck = shuffle(S55), i = 0, right = 0;
+    function round() {
+      if (i >= deck.length) { if (right === deck.length) did('s55:perfect'); return score(main, '❄️', right, deck.length, '🎉 You match your speed to the road!', '#/safe55', ['#/limit', '🎯 What’s the limit?']); }
+      var P = deck[i], snow = P[0].indexOf('snow') >= 0;
+      frame(main, '❄️ Is 55 Safe Today?', i, deck.length);
+      main.querySelector('#dv').innerHTML = '<div style="position:relative"><img src="' + SP + P[0] + '.jpg" alt="' + esc(P[2]) + '" style="width:100%;max-height:46vh;object-fit:cover;border-radius:12px;display:block">' +
+        '<div aria-hidden="true" style="position:absolute;right:4%;top:22%;background:#fff;color:#111;border:2px solid #111;border-radius:6px;padding:3px 8px;text-align:center;font:800 11px/1.05 Arial;box-shadow:0 2px 6px #0007">SPEED<br>LIMIT<br><span style="font-size:26px">55</span><div style="position:absolute;left:50%;top:100%;width:4px;height:60px;margin-left:-2px;background:#777"></div></div></div>';
+      main.querySelector('#dq').innerHTML = '<p>' + esc(P[1]) + ' <span>The speed limit is 55 mph.</span></p><p><b>How fast will you drive?</b></p>' +
+        '<div style="display:flex;align-items:center;gap:12px"><input type="range" id="s55" min="15" max="70" step="5" value="40" style="flex:1;min-height:44px" aria-label="Your speed in mph"><b style="font-size:24px;min-width:4.5em"><span id="s55v">40</span> mph</b></div>' +
+        '<div class="row" style="margin-top:8px"><button class="btn main" id="s55go">✅ <span>Drive at this speed</span></button></div><div id="dfb"></div>';
+      var rg = main.querySelector('#s55'), out = main.querySelector('#s55v');
+      rg.oninput = function () { out.textContent = rg.value; };
+      main.querySelector('#s55go').onclick = function () {
+        var v = +rg.value, ok, why;
+        if (v > 55) { ok = false; why = 'That is over the limit. The speed limit is the most you may ever drive.'; }
+        else if (snow) { ok = v < 55; why = ok ? 'Good. In snow, the speed limit is too fast. Slow down well below it. How slow depends on how bad the road is.' : 'Too fast for snow. The speed limit is the most you may drive, and only when it is safe. In snow, slow down well below it.'; }
+        else { ok = v >= 40; why = ok ? 'Good. On a clear, dry day, driving at or a little below the limit keeps up with traffic safely.' : 'That is much slower than traffic on a clear day. Don’t drive so slowly that you get in the way of normal traffic.'; }
+        if (ok) right++;
+        rg.disabled = true; this.disabled = true;
+        fb(main, ok, '<b>' + (ok ? '✅ Right!' : '❌ Not safe') + '</b><div>' + esc(why) + '</div>' + (!ok && window.PERMIT_MISS && window.PERMIT_MISS(['safe-driving', 1], P[1] + ' ' + why) ? '<div class="small">🔁 A question about this is now in your Smart review.</div>' : '') + lesson(snow ? ['safe-driving', 1] : ['speed-passing-lanes', 1]));
+        nextBtn(main, i + 1 >= deck.length, function () { i++; round(); window.scrollTo(0, 0); });
+      };
+    }
+    round();
+  }
+
+  window.DRILLS3 = { safe55: function (m) { css(); safe55(m); }, sos: function (m) { css(); sos(m); }, size: function (m) { css(); size(m); }, control: function (m) { css(); control(m); }, turns: function (m) { css(); turns(m); }, reverse: function (m) { css(); reverse(m); }, moves: function (m) { css(); moves(m); }, parallel: function (m) { css(); parallel(m); }, bus: function (m) { css(); bus(m); }, truck: function (m) { css(); truck(m); }, next: function (m) { css(); next(m); }, car: function (m) { css(); carCheck(m); }, buy: function (m) { css(); buy(m); }, visit: function (m) { css(); visit(m); }, tonight: function (m) { css(); tonight(m); }, pulled: function (m) { css(); pulled(m); }, mistake: function (m) { css(); spotMistake(m); }, detective: function (m) { css(); detective(m); }, moments: MOMENTS, pairs: PAIRS };
 })();
