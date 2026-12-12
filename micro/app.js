@@ -959,7 +959,7 @@
     var d = pl.days[i], left = d.t.filter(function (x, j) { return !pl.done[i + '-' + j]; }).length;
     return '<div class="card" id="today" style="border:2px solid var(--purple);padding:14px 16px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><b style="font-size:1.1em">⭐ Today’s study plan</b><a class="small" href="#plan">Open my plan</a></div>' +
       '<div class="small" id="tleft" style="margin-top:2px">' + (left ? left + ' of ' + d.t.length + ' tasks left today' : '✅ All of today’s tasks are done. Nice work!') + '</div>' +
-      d.t.map(function (x, j) { var k = i + '-' + j, on = !!pl.done[k]; return '<div style="display:flex;gap:10px;align-items:center;margin:8px 0"><input type="checkbox" class="ttick" data-k="' + k + '"' + (on ? ' checked' : '') + ' aria-label="Done: ' + esc(plain(x[1])) + '" style="width:22px;height:22px;flex:0 0 auto"><a href="' + x[0] + '"' + (on ? ' style="opacity:.6;text-decoration:line-through"' : '') + '>' + x[1] + '</a></div>'; }).join('') + '</div>';
+      d.t.map(function (x, j) { var k = i + '-' + j, on = !!pl.done[k]; return '<div style="display:flex;gap:10px;align-items:center;margin:8px 0"><input type="checkbox" class="ttick" data-k="' + k + '"' + (on ? ' checked' : '') + ' aria-label="Done: ' + esc(plain(x[1])) + '" style="width:22px;height:22px;flex:0 0 auto">' + (planShut(x[0]) ? '<span style="opacity:.6">' + x[1] + ' <span class="small">🔒 Not open yet</span></span>' : '<a href="' + x[0] + '"' + (on ? ' style="opacity:.6;text-decoration:line-through"' : '') + '>' + x[1] + '</a>') + '</div>'; }).join('') + '</div>';
   }
   function wireToday() {
     app.querySelectorAll('.ttick').forEach(function (c) { c.onchange = function () {
