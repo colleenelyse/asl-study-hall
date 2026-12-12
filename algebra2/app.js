@@ -125,7 +125,8 @@
   function page(html, title) {
     stopTalk(); FIGS = [];
     app.innerHTML = html; symFix(app); window.scrollTo(0, 0);
-    if (window.KEXPL) { KEXPL.wire(app); KEXPL.drawIn(app, '.zoom svg'); }      // 2026-12-12 animated steps + figures that draw themselves in
+    if (window.KEXPL) { KEXPL.wire(app); KEXPL.drawIn(app, '.zoom svg'); }
+    if (window.KMOVE) KMOVE.wire(app);      // 2026-12-12 animated steps + figures that draw themselves in
     document.title = (title ? title + ' · ' : '') + 'Algebra 2 Practice · asl.cool';
     var h = app.querySelector('h2'); if (h) { h.setAttribute('tabindex', '-1'); }
   }
@@ -320,7 +321,7 @@
     L.ex.forEach(function (e, j) {
       h += '<div class="ex" data-ex="' + j + '"><div class="label">Example ' + (j + 1) + ' of ' + L.ex.length + '</div><div class="row" style="align-items:flex-start;gap:16px">' +
         (e.f ? '<div class="figbox">' + fig(e.f) + '</div>' : '') + '<div style="flex:1 1 260px"><div class="exq">' + e.q + '</div>' + spk(e.q + '. ' + e.steps.join('. ') + '. Answer: ' + e.a, 'Read Aloud') +
-        (window.KEXPL ? KEXPL.html({ steps: e.steps, answer: e.a, title: 'Show the Steps' }) + '</div></div></div>' :
+        (window.KEXPL ? KEXPL.html({ steps: e.steps, answer: e.a, title: 'Show the Steps' }) + gmove(id, e.q, e.a, false, e.f) + '</div></div></div>' :
         '<ol class="steps">' + e.steps.map(function (s, k) { return '<li' + (k ? ' hidden' : ' hidden') + '>' + s + '</li>'; }).join('') + '</ol><div class="answer" hidden>Answer: ' + e.a + '</div>' +
         '<div class="row" style="margin-top:8px"><button class="k-btn k-secondary" type="button" data-step>Show Step 1</button><button class="k-btn k-tertiary" type="button" data-all>Show All Steps</button></div></div></div></div>');
     });
@@ -403,10 +404,11 @@
           var steps = !it.sol.length ? '' : window.KEXPL ? (c.ok ? '<details class="kxd"><summary>🎬 Watch It Worked Out</summary>' + KEXPL.html({ steps: it.sol, answer: right.t }) + '</details>' : KEXPL.html({ steps: it.sol, answer: right.t, mine: { t: c.t }, auto: true }))      // 2026-12-12 animated steps; after a mistake they play by themselves
             : '<details' + (c.ok ? '' : ' open') + '><summary>Show the Steps</summary><ol class="steps">' + it.sol.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol></details>';
           var fb;
+          steps += gmove(it.t, it.q, right.t, !c.ok, it.f);      // graphs that move: slide, flip, and stretch into the answer
           if (c.ok) fb = '<div class="k-fb k-ok"><p class="k-head">✓ Correct!</p><p class="k-line">' + c.why + '</p>' + spk(c.why, 'Read Aloud') + steps + '</div>';
           else fb = '<div class="k-fb k-no"><p class="k-head">✗ Not quite.</p><p class="k-line"><b>You picked ' + 'ABCD'[pick] + ': ' + c.t + '.</b> ' + c.why + '</p>' +
             '<p class="k-line"><b>The correct answer is ' + 'ABCD'[ch.indexOf(right)] + ': ' + right.t + '.</b> ' + right.why + '</p>' + spk('You picked ' + plain(c.t) + '. ' + plain(c.why) + '. The correct answer is ' + plain(right.t) + '. ' + plain(right.why), 'Read Aloud') + steps + '</div>';
-          fbEl.innerHTML = fb; symFix(fbEl); if (window.KEXPL) { KEXPL.wire(fbEl); var dd = fbEl.querySelector('details.kxd'); if (dd) dd.addEventListener('toggle', function () { if (dd.open) { var b = dd.querySelector('[data-kxa="again"]'); if (b) b.click(); } }); }
+          fbEl.innerHTML = fb; symFix(fbEl); if (window.KMOVE) KMOVE.wire(fbEl); if (window.KEXPL) { KEXPL.wire(fbEl); var dd = fbEl.querySelector('details.kxd'); if (dd) dd.addEventListener('toggle', function () { if (dd.open) { var b = dd.querySelector('[data-kxa="again"]'); if (b) b.click(); } }); }
           var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
           setTimeout(function () { var r = fbEl.getBoundingClientRect(), bar = app.querySelector('.k-actions'), bh = bar ? bar.offsetHeight : 0; if (r.top > innerHeight - bh - 120) window.scrollBy({ top: Math.min(r.top - 120, r.bottom - innerHeight + bh + 16), behavior: rm ? 'auto' : 'smooth' }); }, 30);
           if (hb && hb.parentNode) hb.remove();
@@ -439,6 +441,8 @@
       document.getElementById('again').onclick = function () { store.cur = null; save(); route(true); };
     }
   }
+  var MOVEL = { '1.8': 1, '1.9': 1, '2.1': 1, '2.2': 1, '2.3': 1, '2.4': 1, '2.5': 1 };      // lessons where a graph can move (2026-12-12)
+  function gmove(t, q, a, auto, f) { if (!window.KMOVE || !MOVEL[t]) return ''; var p = KMOVE.find(q, a) || (f ? KMOVE.fromFig(f, q) : null); return p ? KMOVE.html(p, { auto: !!auto }) : ''; }
   function reviewList(st, o) {
     return '<h3 class="sec">Review Answers</h3><ul class="rlist">' + st.log.map(function (x, i) {
       var it = Q[x.k]; if (!it) return '';
@@ -446,7 +450,7 @@
       return '<li class="' + (x.ok ? 'ok' : 'no') + '"><details' + (x.ok ? '' : (o.test ? ' open' : '')) + '><summary>' + (x.ok ? '✓' : '✗') + ' Question ' + (i + 1) + ' · ' + esc(lname(it.t)) + '</summary>' +
         (it.f ? fig(it.f) : '') + '<p>' + it.q + '</p>' + (x.ok ? '<p><b>Your answer: ' + right.t + '</b> ✓ ' + right.why + '</p>' :
           '<p><b>You picked: ' + x.pick + '</b> ✗ ' + (mine ? mine.why : '') + '</p><p><b>Correct answer: ' + right.t + '</b> ' + right.why + '</p>') +
-        (it.sol.length ? (window.KEXPL ? KEXPL.html({ steps: it.sol, answer: right.t, mine: x.ok ? null : { t: x.pick } }) : '<ol class="steps">' + it.sol.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>') : '') + '</details></li>';
+        (it.sol.length ? (window.KEXPL ? KEXPL.html({ steps: it.sol, answer: right.t, mine: x.ok ? null : { t: x.pick } }) : '<ol class="steps">' + it.sol.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>') : '') + gmove(it.t, it.q, right.t, false, it.f) + '</details></li>';
     }).join('') + '</ul>';
   }
   function recommend(o, nWrong, total) {
