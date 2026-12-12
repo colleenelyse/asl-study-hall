@@ -515,7 +515,7 @@ h2 .k-ic,.ughead .k-ic{color:var(--accent)}
 <script src="detective.js?v=153"></script>
 <script src="labhelp.js?v=153"></script>
 <script src="labhelp-data.js?v=153"></script>
-<script src="words.js?v=153"></script>
+<script src="words.js?v=154"></script>
 <script src="glossary.js?v=153"></script>
 <script src="zoom.js?v=153"></script>
 <script src="polycards.js?v=153"></script>
@@ -683,6 +683,9 @@ h2 .k-ic,.ughead .k-ic{color:var(--accent)}
       h += '</div>';
       if (sem === 1) h += '<a class="review r3" href="#/ions"><span class="big">' + C.ico('cards') + '</span><span><b>Polyatomic Ion Flashcards</b>Formula on the front, name on the back. Chem Prep and ⚡ Accel lists</span></a>';
     });
+    h += '<div class="sem">Games</div><p class="note" style="margin:0 0 8px">Play solo any time, at your own pace. Or play together in class: your teacher puts a game on the board, and you join with a code.</p><div class="ways">' +      // 2026-12-11 class games (kit/classpack.js)
+      [['#/join', 'game', 'Join a class game', 'Type the 5-digit code on the board'], ['#/solo', 'game', 'Play solo', 'The same 5 games, on your own'], ['#/classgames', 'game', 'Run a class game', 'For teachers: put it on the projector']]
+        .map(function (w) { return '<a class="way" href="' + w[0] + '"><span class="wic" aria-hidden="true">' + C.ico(w[1]) + '</span><span><b>' + w[2] + '</b><small>' + w[3] + '</small></span></a>'; }).join('') + '</div>';
     h += '<div class="sem">Other ways to study</div><div class="ways">' +
       [['#/labs', 'lab', 'Labs & Games', 'Every hands-on lab and flashcard game'], ['#/review', 'review', 'Semester 1 Final Review', 'Units 1–4, with a progress map'],
        ['#/labreview', 'review', 'Semester 1 Lab Review', 'One final-exam question per lab'], ['#/review2', 'review', 'Semester 2 Review', 'Units 5–11, with a progress map'],
@@ -764,7 +767,7 @@ h2 .k-ic,.ughead .k-ic{color:var(--accent)}
       soon += '</div></section>';
     }
     var hub = { base: '#/unit/' + n, sections: [
-      { key: 'sim', title: 'Hands-on labs · for class', blurb: 'Put one on the board to teach with, or try the chemistry yourself.', items: sims },
+      { key: 'sim', title: 'Hands-on labs · for class', blurb: 'Put one on the board to teach with, play a class game, or try the chemistry yourself.', items: [{ href: '#/classgames', icon: '👥', name: 'Class games', sub: 'Everyone plays on their own device; the board shows the game' }].concat(sims) },
       { key: 'learn', blurb: 'Step by step: watch a worked example, then practice in rounds of 5.', note: nSk ? nMast + ' of ' + nSk + ' skills mastered' : '', done: nSk > 0 && nMast >= nSk,
         html: skills.length ? '<p class="ugsub"><button class="btn glu" data-gl="' + n + '">' + C.ico('book') + ' Unit ' + n + ' words and equations</button></p><div class="acards">' + skills.join('') + '</div>' : '' },
       { key: 'practice', blurb: 'Flashcards, the word quiz, your skill map, and the problems you missed.', items: prac, html: C.unitMap(n) },
@@ -824,10 +827,50 @@ h2 .k-ic,.ughead .k-ic{color:var(--accent)}
     if (!u || !C.unitOpen(n) || !window.KPRES) return home();
     window.KPRES.mount(stage, { title: 'Unit ' + n + ' words', back: ['#/unit/' + n + '/practice', 'Unit ' + n], labels: ['Word', 'Meaning'], readAloud: true, cards: presentCards(n) });
   }
+  /* 👥 Class games + 🎮 solo games (2026-12-11): the shared pack ../kit/classpack.js (5 games), loaded the first time.
+     #/classgames = the projector, #/join = students join with a code, #/solo = play alone. Teacher Portal ids: classgames, sologames.
+     Chem's questions are generated, so the board makes each round's questions once and sends students the same text and numbers.
+     Questions: the Semester 1 Lab Review (fresh numbers, 4 per lab) and the unit's Glossary words (as in the word quiz). */
+  function classPack(mode) {
+    var labU = {}; UNITS.forEach(function (u) { u.acts.forEach(function (a) { if (labU[a[0]] == null) labU[a[0]] = u.n; }); });
+    function glossOf(n) { return C._wq ? C._wq.pool(n) : []; }
+    var cfg = { site: 'chem', name: 'Chem Prep', url: 'asl.cool/chem', r: { home: '#/', host: '#/classgames', join: '#/join', solo: '#/solo' },
+      units: UNITS.filter(function (u) { return C.unitOpen(u.n) && ((C._lr && C._lr.order().some(function (id) { return labU[id] === u.n; })) || glossOf(u.n).length >= 4); })
+        .map(function (u) { return { id: String(u.n), name: 'Unit ' + u.n + ': ' + u.name }; }),
+      bank: function (ids) {
+        var out = [];
+        ids.forEach(function (id) {
+          var n = +id;
+          if (C._lr) C._lr.order().filter(function (lab) { return labU[lab] === n; }).forEach(function (lab) {
+            var L = C._lr.Q[lab];
+            for (var k = 0; k < 4; k++) { var it; try { C.qMark(); it = L[3](); } catch (e) { continue; }
+              var r = -1; it.o.forEach(function (o, j) { if (o.ok) r = j; }); if (r < 0) continue;
+              out.push({ q: '<span style="display:block;font-size:.72em;font-weight:600;opacity:.85;margin-bottom:4px">' + L[0] + ' From the lab: ' + L[1] + '</span>' + it.q,
+                c: it.o.map(function (o) { return o.h; }), a: r, why: it.how + '<div style="margin-top:6px;opacity:.9">' + L[2] + '</div>', unit: id }); }
+          });
+          var P = glossOf(n); if (P.length < 4) return;
+          C.shuffle(P).slice(0, 12).forEach(function (e) {
+            var f = e.eq && !/^[xy] /.test(e.eq) && Math.random() < 0.4 ? C._wq.eqQ : Math.random() < 0.5 ? C._wq.defToWord : C._wq.wordToDef, pr;
+            try { pr = f(e, P); } catch (x) { return; }
+            var st = pr && pr.steps && pr.steps[0]; if (!st || !st.opts) return;
+            var r = -1; st.opts.forEach(function (o, j) { if (o.ok) r = j; }); if (r < 0) return;
+            out.push({ q: '<div style="font-size:.72em;font-weight:600;opacity:.85;margin-bottom:4px">📖 Unit ' + n + ' words</div>' + pr.intro.replace(/<p class="given-line">/g, '<p style="margin:0 0 6px">').replace(/class="final"[^>]*>/, 'style="font-weight:600">').replace(/<p class="labnote">/g, '<p style="margin:6px 0 0;font-size:.85em;font-weight:500">'),
+              c: st.opts.map(function (o) { return o.h; }), a: r, w: st.opts.map(function (o, j) { return j === r ? st.why : (o.fb || ''); }), why: st.why, unit: id });
+          });
+        });
+        return out;
+      } };
+    if (window.CLASSPACK) return CLASSPACK.open(stage, mode, cfg);
+    stage.innerHTML = '<div class="card">Loading the games…</div>';
+    var sc = document.createElement('script'); sc.src = '../kit/classpack.js?v=2';
+    sc.onload = function () { CLASSPACK.open(stage, mode, cfg); }; sc.onerror = function () { stage.innerHTML = '<div class="card">The games could not load. Check the internet and try again. <a href="#/">All Units</a></div>'; };
+    document.body.appendChild(sc);
+  }
   function route() {
     var p = (location.hash.replace(/^#\/?/, '') || '').split('/');
     window.scrollTo(0, 0);
     if (!p[0]) return home();
+    if (p[0] === 'classgames' || p[0] === 'solo' || /^join/.test(p[0])) return classPack(p[0] === 'classgames' ? 'host' : p[0] === 'solo' ? 'solo' : 'join');
     if (p[0] === 'table') { home(); return C.ptOpen(); }
     if (p[0] === 'ions') return C.pageIons(stage);
     if (p[0] === 'elcards') return C.pageElCards(stage);

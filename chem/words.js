@@ -68,6 +68,7 @@
       done: card(e)
     };
   }
+  C._wq = { pool: pool, defToWord: defToWord, wordToDef: wordToDef, eqQ: eqQ };      // 2026-12-11 for the class games (kit/classpack.js)
   C.wordQuiz = function (n, name) {
     var P = pool(n); if (P.length < 4) return null;
     var key = 'aslcool-chem-words', recent = [];
