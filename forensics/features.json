@@ -1,0 +1,531 @@
+{
+ "site": "forensics",
+ "name": "Forensic Science",
+ "note": "Teacher Portal feature list (2026-12-11). Ids are permanent: never rename or reuse one; add new ones with today's date as added.",
+ "features": [
+  {
+   "id": "u1",
+   "name": "Unit 1: Death",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/1",
+    "p/1",
+    "test/1",
+    "cards/1",
+    "missed/1"
+   ]
+  },
+  {
+   "id": "u1.l1.1",
+   "name": "Lesson 1.1: Death: Manner, Cause, and Mechanism",
+   "short": "Lesson 1.1: Death: Manner, Cause, and Mechanism",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "l/1.1",
+    "p/1.1"
+   ]
+  },
+  {
+   "id": "u1.l1.2",
+   "name": "Lesson 1.2: Pallor, Livor, and Rigor Mortis",
+   "short": "Lesson 1.2: Pallor, Livor, and Rigor Mortis",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "l/1.2",
+    "p/1.2"
+   ]
+  },
+  {
+   "id": "u1.l1.3",
+   "name": "Lesson 1.3: Algor Mortis (calculations)",
+   "short": "Lesson 1.3: Algor Mortis (calculations)",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "l/1.3",
+    "p/1.3"
+   ]
+  },
+  {
+   "id": "u1.l1.4",
+   "name": "Lesson 1.4: Decomposition",
+   "short": "Lesson 1.4: Decomposition",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "l/1.4",
+    "p/1.4"
+   ]
+  },
+  {
+   "id": "u1.l1.5",
+   "name": "Lesson 1.5: Forensic Entomology: the Blowfly",
+   "short": "Lesson 1.5: Forensic Entomology: the Blowfly",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "l/1.5",
+    "p/1.5"
+   ]
+  },
+  {
+   "id": "u1.l1.6",
+   "name": "Lesson 1.6: Degree Days and the Date of Death",
+   "short": "Lesson 1.6: Degree Days and the Date of Death",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "l/1.6",
+    "p/1.6"
+   ]
+  },
+  {
+   "id": "case.schiavo",
+   "name": "Case Study: Terri Schiavo",
+   "short": "Case Study: Terri Schiavo",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-11",
+   "match": [
+    "case/schiavo",
+    "caseq/schiavo"
+   ]
+  },
+  {
+   "id": "u2",
+   "name": "Unit 2: Intro to Forensics",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/2",
+    "p/2",
+    "test/2",
+    "cards/2",
+    "missed/2"
+   ]
+  },
+  {
+   "id": "u2.l2.1",
+   "name": "Lesson 2.1: Observation",
+   "short": "Lesson 2.1: Observation",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "l/2.1",
+    "p/2.1"
+   ]
+  },
+  {
+   "id": "u2.l2.2",
+   "name": "Lesson 2.2: Eyewitness Testimony",
+   "short": "Lesson 2.2: Eyewitness Testimony",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "l/2.2",
+    "p/2.2"
+   ]
+  },
+  {
+   "id": "u2.l2.3",
+   "name": "Lesson 2.3: Deductive Reasoning",
+   "short": "Lesson 2.3: Deductive Reasoning",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "l/2.3",
+    "p/2.3"
+   ]
+  },
+  {
+   "id": "u2.l2.4",
+   "name": "Lesson 2.4: The 7 S\u2019s of Crime Scene Investigation",
+   "short": "Lesson 2.4: The 7 S\u2019s of Crime Scene Investigation",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "l/2.4",
+    "p/2.4"
+   ]
+  },
+  {
+   "id": "u2.l2.5",
+   "name": "Lesson 2.5: Collecting and Packaging Evidence",
+   "short": "Lesson 2.5: Collecting and Packaging Evidence",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "l/2.5",
+    "p/2.5"
+   ]
+  },
+  {
+   "id": "u2.l2.6",
+   "name": "Lesson 2.6: Types of Evidence",
+   "short": "Lesson 2.6: Types of Evidence",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "l/2.6",
+    "p/2.6"
+   ]
+  },
+  {
+   "id": "u2.l2.7",
+   "name": "Lesson 2.7: From Crime Scene to Courtroom",
+   "short": "Lesson 2.7: From Crime Scene to Courtroom",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "l/2.7",
+    "p/2.7"
+   ]
+  },
+  {
+   "id": "case.cotton",
+   "name": "Case Study: Ronald Cotton",
+   "short": "Case Study: Ronald Cotton",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "case/cotton",
+    "caseq/cotton"
+   ]
+  },
+  {
+   "id": "case.ramsey",
+   "name": "Case Study: JonBen\u00e9t Ramsey",
+   "short": "Case Study: JonBen\u00e9t Ramsey",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "case/ramsey",
+    "caseq/ramsey"
+   ]
+  },
+  {
+   "id": "case.anthony",
+   "name": "Case Study: Casey Anthony",
+   "short": "Case Study: Casey Anthony",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-11",
+   "match": [
+    "case/anthony",
+    "caseq/anthony"
+   ]
+  },
+  {
+   "id": "u3",
+   "name": "Unit 3: Anthropology",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/3",
+    "p/3",
+    "test/3",
+    "cards/3",
+    "missed/3"
+   ]
+  },
+  {
+   "id": "u3.l3.1",
+   "name": "Lesson 3.1: Bones and the Skeleton",
+   "short": "Lesson 3.1: Bones and the Skeleton",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-11",
+   "match": [
+    "l/3.1",
+    "p/3.1"
+   ]
+  },
+  {
+   "id": "u3.l3.2",
+   "name": "Lesson 3.2: The Skull: Sex and Age",
+   "short": "Lesson 3.2: The Skull: Sex and Age",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-11",
+   "match": [
+    "l/3.2",
+    "p/3.2"
+   ]
+  },
+  {
+   "id": "u3.l3.3",
+   "name": "Lesson 3.3: Estimating Ancestry from the Skull",
+   "short": "Lesson 3.3: Estimating Ancestry from the Skull",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-11",
+   "match": [
+    "l/3.3",
+    "p/3.3"
+   ]
+  },
+  {
+   "id": "u3.l3.4",
+   "name": "Lesson 3.4: The Pelvis",
+   "short": "Lesson 3.4: The Pelvis",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-11",
+   "match": [
+    "l/3.4",
+    "p/3.4"
+   ]
+  },
+  {
+   "id": "u3.l3.5",
+   "name": "Lesson 3.5: Height from Long Bones",
+   "short": "Lesson 3.5: Height from Long Bones",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-11",
+   "match": [
+    "l/3.5",
+    "p/3.5"
+   ]
+  },
+  {
+   "id": "u3.l3.6",
+   "name": "Lesson 3.6: Building a Biological Profile",
+   "short": "Lesson 3.6: Building a Biological Profile",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-11",
+   "match": [
+    "l/3.6",
+    "p/3.6"
+   ]
+  },
+  {
+   "id": "case.gacy",
+   "name": "Case Study: John Wayne Gacy",
+   "short": "Case Study: John Wayne Gacy",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-11",
+   "match": [
+    "case/gacy",
+    "caseq/gacy"
+   ]
+  },
+  {
+   "id": "u4",
+   "name": "Unit 4: Trace Evidence",
+   "kind": "unit",
+   "added": "2026-12-11",
+   "match": [
+    "u/4",
+    "p/4",
+    "test/4",
+    "cards/4",
+    "missed/4"
+   ]
+  },
+  {
+   "id": "u4.l4.1",
+   "name": "Lesson 4.1: Hair Structure",
+   "short": "Lesson 4.1: Hair Structure",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "l/4.1",
+    "p/4.1"
+   ]
+  },
+  {
+   "id": "u4.l4.2",
+   "name": "Lesson 4.2: Analyzing Hair",
+   "short": "Lesson 4.2: Analyzing Hair",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "l/4.2",
+    "p/4.2"
+   ]
+  },
+  {
+   "id": "u4.l4.3",
+   "name": "Lesson 4.3: Fibers: Types and Collection",
+   "short": "Lesson 4.3: Fibers: Types and Collection",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "l/4.3",
+    "p/4.3"
+   ]
+  },
+  {
+   "id": "u4.l4.4",
+   "name": "Lesson 4.4: Analyzing Fibers",
+   "short": "Lesson 4.4: Analyzing Fibers",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "l/4.4",
+    "p/4.4"
+   ]
+  },
+  {
+   "id": "u4.l4.5",
+   "name": "Lesson 4.5: Fingerprint Patterns",
+   "short": "Lesson 4.5: Fingerprint Patterns",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "l/4.5",
+    "p/4.5"
+   ]
+  },
+  {
+   "id": "u4.l4.6",
+   "name": "Lesson 4.6: Minutiae and Matching",
+   "short": "Lesson 4.6: Minutiae and Matching",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "l/4.6",
+    "p/4.6"
+   ]
+  },
+  {
+   "id": "u4.l4.7",
+   "name": "Lesson 4.7: Latent, Patent, and Plastic Prints",
+   "short": "Lesson 4.7: Latent, Patent, and Plastic Prints",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "l/4.7",
+    "p/4.7"
+   ]
+  },
+  {
+   "id": "case.gilgo",
+   "name": "Case Study: Gilgo Beach",
+   "short": "Case Study: Gilgo Beach",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "case/gilgo",
+    "caseq/gilgo"
+   ]
+  },
+  {
+   "id": "case.williams",
+   "name": "Case Study: Wayne Williams",
+   "short": "Case Study: Wayne Williams",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "case/williams",
+    "caseq/williams"
+   ]
+  },
+  {
+   "id": "case.klaas",
+   "name": "Case Study: Polly Klaas",
+   "short": "Case Study: Polly Klaas",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-11",
+   "match": [
+    "case/klaas",
+    "caseq/klaas"
+   ]
+  },
+  {
+   "id": "final",
+   "name": "Final exam review",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "final",
+    "freview"
+   ]
+  },
+  {
+   "id": "pfinal",
+   "name": "Practice final",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "pfinal"
+   ]
+  },
+  {
+   "id": "daily",
+   "name": "Daily 10",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "daily"
+   ]
+  },
+  {
+   "id": "missed",
+   "name": "Review my mistakes",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "missed$"
+   ]
+  },
+  {
+   "id": "cards",
+   "name": "All flashcards",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "cards$"
+   ]
+  },
+  {
+   "id": "cases",
+   "name": "Case Studies page",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "cases"
+   ]
+  },
+  {
+   "id": "vocab",
+   "name": "Vocabulary",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "vocab"
+   ]
+  }
+ ]
+}
