@@ -147,7 +147,7 @@
     M.sec = M.mode === 's1' ? 'res' : 'brk'; M.timeUp1 = !!timeUp; M.i = 0; save();
     // wrong answers go to Review my mistakes, like every other quiz
     var st = ui().st();
-    M.mc.forEach(function (q, i) { var x = itemOf(q); if (!x) return; var ok = M.ans[i] != null && x.ch[M.ans[i]] && x.ch[M.ans[i]].ok; if (ok) delete st.bank[q.k]; else st.bank[q.k] = (st.bank[q.k] || 0) + 1; st.seen[q.k] = 1; });
+    M.mc.forEach(function (q, i) { var x = itemOf(q); if (!x) return; var ok = M.ans[i] != null && x.ch[M.ans[i]] && x.ch[M.ans[i]].ok; if (ok) delete st.bank[q.k]; else st.bank[q.k] = (st.bank[q.k] || 0) + 1; st.seen[q.k] = 1; if (GV.skills) GV.skills.rec(x.it, ok); });
     ui().save();
     render();
   }
@@ -216,6 +216,7 @@
     if (R) {
       s1 = '<div class="card"><h3 style="margin-top:0">🔘 Section I: ' + R.right + ' of ' + R.n + ' right (' + Math.round(R.right / R.n * 100) + '%)' + (M.timeUp1 ? ' · ⏱ time ran out' : '') + '</h3>' +
         Object.keys(R.byU).sort().map(function (u) { var b = R.byU[u], p = b[0] / b[1] * 100; return '<div class="prow"><span>' + UN[u].emoji + ' Unit ' + u + ': ' + UN[u].name + '</span><span>' + b[0] + '/' + b[1] + '</span></div><div class="pbar" style="--uc:' + UN[u].color + '"><i style="width:' + p + '%"></i></div>'; }).join('') +
+        (GV.skills ? GV.skills.rows(M.mc.map(function (q, i) { var x = itemOf(q); return x ? { it: x.it, ok: R.res[i] } : null; }).filter(Boolean)) : '') +
         '<p class="small">With a chart, map, reading, or cartoon: ' + R.stim[0] + ' of ' + R.stim[1] + '. Without: ' + R.plain[0] + ' of ' + R.plain[1] + '. Missed questions were added to 🔁 Review my mistakes.</p>' +
         '<details><summary><b>See every question</b> (green = right, pink = missed)</summary>' + grid(R.res) + '<div id="mkrevs"></div></details></div>';
     }

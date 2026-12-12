@@ -329,6 +329,29 @@ svg.graph{cursor:zoom-in}a svg.graph,.choice svg.graph{cursor:pointer}
 .numgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .numt{display:flex;flex-direction:column;gap:6px;padding:6px;background:var(--card2);border:1px solid var(--line);border-radius:12px;color:var(--ink);text-align:left;cursor:zoom-in;font:inherit}
 .numt img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block}.numt span{font-size:13.5px;line-height:1.35}.numt b{color:#ffe49a;font-size:15px}
+.review.daily10{margin-bottom:12px;padding-top:10px;padding-bottom:10px}.review.daily10 .big{font-size:28px}
+.d10count{display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,#ff9f43,#f2668b);color:#14102b;border-radius:16px;padding:12px 16px;margin:6px 0 12px}
+.d10count b{font-size:44px;line-height:1;font-weight:900}
+.d10count span{font-weight:700}.d10count .small{font-weight:500;color:#14102b;opacity:.85}
+.d10week{display:flex;gap:5px;margin:8px 0;max-width:400px}
+.d10day{display:grid;place-items:center;flex:1 1 0;min-width:34px;max-width:52px;height:52px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);font-size:18px}
+.d10day b{font-size:12px;opacity:.8}.d10day.on{background:#3ecf8e;color:#0d0f20;border-color:#3ecf8e}.d10day.now{outline:3px solid #f5c537;outline-offset:1px}
+.d10what{padding-left:18px;margin:6px 0}
+.skgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.skcard{border-top:5px solid var(--uc);margin:0}
+.skh{display:flex;gap:10px;align-items:center;margin-bottom:8px}.ski{font-size:30px}.skh>div{flex:1}.skp{font-size:24px;font-weight:900;color:var(--uc)}
+.wchips{flex-wrap:wrap;margin-bottom:12px}
+.wearly{margin:10px 0}.wearly summary{cursor:pointer;font-weight:700}
+.wpart{margin:10px 0}.wans{background:rgba(255,255,255,.05);border-left:4px solid #a685f2;border-radius:8px;padding:10px 12px;margin-top:6px;white-space:pre-wrap}
+.wfocus{border:2px solid #f5c537;border-radius:14px;padding:12px;margin-top:12px}
+.wbox{background:rgba(255,255,255,.04);border-radius:12px;padding:12px;margin:12px 0}.wneed{margin:4px 0}.wck{display:flex;gap:8px;align-items:flex-start;margin:6px 0 0 4px;font-size:15px}
+.wpair{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin:12px 0}
+.wgood{border:2px solid #3ecf8e;border-radius:12px;padding:12px}.wnear{border:2px solid #f2668b;border-radius:12px;padding:12px}
+.wself{margin-top:12px}
+.wtab{width:100%;border-collapse:collapse}.wtab th,.wtab td{text-align:left;padding:8px;border-bottom:1px solid rgba(255,255,255,.12);vertical-align:top}
+.grow{display:grid;grid-template-columns:1fr auto;gap:8px 14px;align-items:center;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.1)}
+.grow .gres{grid-column:1/-1}.gpick{display:flex;gap:6px}.gpick .mode{min-width:48px;min-height:44px;font-size:18px;font-weight:800}
+@media (max-width:600px){.grow{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -355,11 +378,14 @@ svg.graph{cursor:zoom-in}a svg.graph,.choice svg.graph{cursor:pointer}
 <script src="../kit/hub.js?v=3"></script>
 <script src="../kit/path.js?v=1"></script>
 <script src="exam-data.js?v=2"></script>
-<script src="exam.js?v=2"></script>
-<script src="mock.js?v=1"></script>
+<script src="exam.js?v=3"></script>
+<script src="mock.js?v=2"></script>
+<script src="daily.js?v=1"></script>
+<script src="write-data.js?v=1"></script>
+<script src="write.js?v=1"></script>
 <script src="../kit/arcade.js?v=2"></script>
 <script src="../kit/present.js?v=2"></script>
 <script src="../kit/printtest.js?v=2"></script>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

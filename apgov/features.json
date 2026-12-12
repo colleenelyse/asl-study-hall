@@ -278,6 +278,24 @@
    "added": "2026-12-11"
   },
   {
+   "id": "daily",
+   "name": "Daily 10 (10 questions a day, missed questions come back, AP exam countdown)",
+   "kind": "section",
+   "added": "2026-12-12"
+  },
+  {
+   "id": "skills",
+   "name": "My AP skills (scores by AP skill and practice by skill)",
+   "kind": "section",
+   "added": "2026-12-12"
+  },
+  {
+   "id": "write",
+   "name": "Writing practice (writing reps, task-word drill, grade a sample answer)",
+   "kind": "section",
+   "added": "2026-12-12"
+  },
+  {
    "id": "arcade",
    "name": "Arcade: Drag Strip and Mystery Cones (solo games on each unit's questions)",
    "kind": "section",

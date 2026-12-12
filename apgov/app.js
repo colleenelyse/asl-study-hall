@@ -133,13 +133,13 @@
     }
     function show() {
       var it = items[i];
-      page(o.back, '<div class="card">' + head() + '<div>' + (it.tag ? '<span class="tag">' + esc(it.tag) + '</span>' : it.t ? '<span class="tag">Unit ' + it.u + ' · ' + esc(it.t) + '</span>' : '') + (it.lvl === 2 ? '<span class="tag hard">AP level</span>' : '') + '</div><div id="q"></div><div class="actions" id="nx"></div></div>');
+      page(o.back, '<div class="card">' + head() + '<div>' + (it.tag ? '<span class="tag">' + esc(it.tag) + '</span>' : it.t ? '<span class="tag">Unit ' + it.u + ' · ' + esc(it.t) + '</span>' : '') + (it.lvl === 2 ? '<span class="tag hard">AP level</span>' : '') + '</div>' + (o.intro && i === 0 ? o.intro : '') + '<div id="q"></div><div class="actions" id="nx"></div></div>');
       if (o.minutes) tick();
       mc(document.getElementById('q'), it, function (ok, c) {
         if (ok) right++;
         log.push({ it: it, ok: ok, picked: c });
         if (it.key) { if (ok) delete store.bank[it.key]; else store.bank[it.key] = (store.bank[it.key] || 0) + 1; store.seen[it.key] = 1; }
-        save();
+        save(); if (GV.skills) GV.skills.rec(it, ok);      // AP skill tally (daily.js, 2026-12-12)
         var last = i === items.length - 1;
         if (o.test) { if (last) finish(); else { i++; show(); } return; }
         document.getElementById('nx').innerHTML = '<button class="btn primary" id="go">' + (last ? 'See my score →' : 'Next →') + '</button>';
@@ -154,10 +154,12 @@
       log.forEach(function (l) { if (!UNITS[l.it.u]) return; var b = byU[l.it.u] || (byU[l.it.u] = [0, 0]); b[1]++; if (l.ok) b[0]++; });
       var misses = log.filter(function (l) { return !l.ok; });
       var units = Object.keys(byU);
+      var extra = o.onDone ? o.onDone(log, score) || '' : '', skr = GV.skills && (o.skillRows || items.length >= 20) ? GV.skills.rows(log) : '';      // Daily 10 + By AP skill (2026-12-12)
       page(o.back, '<div class="card score"><div class="small">' + esc(o.title) + (timeUp ? ' · ⏱ time’s up' : '') + '</div><div class="big">' + score + '%</div><div>' + right + ' of ' + items.length + ' right' + (done < items.length ? ' (' + (items.length - done) + ' not answered)' : '') + '</div>' +
-        '<p>' + (score >= 90 ? '🌟 Excellent! You are ready for this.' : score >= 70 ? '👍 Solid. Fix the misses below and you’ve got it.' : '💪 Keep going. Read the explanations below, then try again.') + '</p>' +
+        '<p>' + (score >= 90 ? '🌟 Excellent! You are ready for this.' : score >= 70 ? '👍 Solid. Fix the misses below and you’ve got it.' : '💪 Keep going. Read the explanations below, then try again.') + '</p>' + extra +
         (units.length > 1 ? '<div style="text-align:left;max-width:520px;margin:10px auto">' + units.map(function (u) { var b = byU[u], p = b[0] / b[1] * 100; return '<div class="prow"><span>' + UNITS[u].emoji + ' Unit ' + u + '</span><span>' + b[0] + '/' + b[1] + '</span></div><div class="pbar" style="--uc:' + UNITS[u].color + '"><i style="width:' + p + '%"></i></div>'; }).join('') + '</div>' : '') +
-        '<div class="actions" style="justify-content:center"><button class="btn primary" id="again">Try again</button><a class="btn" href="' + o.back[0] + '">Back</a>' + (Object.keys(store.bank).length ? '<a class="btn" href="#review">Review my mistakes</a>' : '') + '</div></div>' +
+        (skr ? '<div style="text-align:left;max-width:520px;margin:10px auto">' + skr + '</div>' : '') +
+        '<div class="actions" style="justify-content:center"><button class="btn primary" id="again">' + esc(o.again || 'Try again') + '</button><a class="btn" href="' + o.back[0] + '">Back</a>' + (Object.keys(store.bank).length ? '<a class="btn" href="#review">Review my mistakes</a>' : '') + '</div></div>' +
         (misses.length ? '<div class="card missed"><h3 class="ch">What you missed</h3>' + misses.map(function (l) {
           var r = l.it.ch.filter(function (x) { return x.ok; })[0];
           return '<div class="mrow"><div class="mq">' + l.it.q + '</div>' + ((l.it.s || l.it.g) ? dia(l.it.s || l.it.g) : '') + '<div class="mw">You picked: ' + l.picked.t + '. ' + l.picked.why + '</div><div class="ma">✅ ' + r.t + '</div><div class="mw">' + r.why + ' ' + sayBtn(r.why) + '</div></div>';
@@ -219,8 +221,8 @@
       units.length ? { key: 'unit', icon: '📘', label: 'A unit test', sub: 'Pick the unit, then learn, practice, or quiz', next: { q: 'Which unit?', opts: units } } : null,
       { key: 'final', icon: '🎓', label: 'The final exam', sub: 'All 5 units, cases, and documents', next: { q: 'How do you want to study for the final?', opts: [
         { key: 'learn', icon: '📖', label: 'Go over what I need to know', sub: 'Cheat sheet, cases, documents, diagrams', title: 'Go over what you need to know', items: [L('sheet', '#sheet', '📄', 'Cheat sheet', 'Every unit on one page'), L('cases', '#cases', '⚖️', 'Required cases', 'All 14 Supreme Court cases'), L('docs', '#docs', '📜', 'Required documents', 'All 13 founding documents'), L('graphs', '#graphs', '📊', 'Diagrams', 'The pictures to know'), L('cardsall', '#cards/all', '🃏', 'All flashcards', 'Every unit together')] },
-        { key: 'practice', icon: '✏️', label: 'Practice questions', sub: 'With the why after every answer', title: 'Practice questions', items: [L('final', '#final', '🎓', 'Practice final', 'Learn mode shows why after each question', store.best.final), L('stim', '#stim', '📊', 'Charts, maps & cartoons', 'AP-style questions with a picture'), L('review', '#review', '🔁', 'Review my mistakes', bank ? bank + ' questions to fix' : 'Questions you missed come here')] },
-        { key: 'write', icon: '✍️', label: 'The writing part', sub: 'Free response and the argument essay', title: 'The writing part', items: [L('frq', '#frq', '✍️', 'Free-response practice', 'Scored with the AP rubric'), L('essay', '#essay', '🗣️', 'Argument Essay builder', 'Plan and write it step by step')] },
+        { key: 'practice', icon: '✏️', label: 'Practice questions', sub: 'With the why after every answer', title: 'Practice questions', items: [L('daily', '#daily', '📅', 'Daily 10', '10 questions a day, mistakes come back'), L('skills', '#skills', '📈', 'My AP skills', 'Practice the skill you miss most'), L('final', '#final', '🎓', 'Practice final', 'Learn mode shows why after each question', store.best.final), L('stim', '#stim', '📊', 'Charts, maps & cartoons', 'AP-style questions with a picture'), L('review', '#review', '🔁', 'Review my mistakes', bank ? bank + ' questions to fix' : 'Questions you missed come here')] },
+        { key: 'write', icon: '✍️', label: 'The writing part', sub: 'Free response and the argument essay', title: 'The writing part', items: [L('write', '#write', '✏️', 'Writing practice', 'Small steps: reps, task words, grade a sample answer'), L('frq', '#frq', '✍️', 'Free-response practice', 'Scored with the AP rubric'), L('essay', '#essay', '🗣️', 'Argument Essay builder', 'Plan and write it step by step')] },
         { key: 'test', icon: '📝', label: 'Test myself', sub: 'Like the real thing, score at the end', title: 'Test yourself', items: [L('mock', '#mock', '📝', 'Full mock exam', 'AP length, with the timer'), L('final', '#final', '🎓', 'Practice final (test mode)', 'Pick Test mode on the next page', store.best.final), L('printtest', '#printtest', '🖨️', 'Print a practice test', 'On paper, with an answer key')] }
       ] } },
       on('class') || solo.length ? { key: 'play', icon: '🎮', label: 'I just want to play a game', sub: 'Solo, or with your class', next: { q: 'Who is playing?', opts: [
@@ -230,7 +232,7 @@
       { key: 'teach', icon: '👩‍🏫', label: 'I’m a teacher', sub: 'Things to put on the board', title: 'For teachers', items: [L('class', '#class', '📽️', 'Run a class game', 'Students join on their own devices'), L('graphs', '#graphs', '📊', 'Diagrams', 'Show and explain'), L('printtest', '#printtest', '🖨️', 'Print a practice test', 'With an answer key'), { href: 'teachers.html', icon: '📄', name: 'Teacher guide', sub: 'One page: what is on this site' }].concat(GV.labOrder.map(function (id) { var l = GV.labs[id]; return { href: '#lab/' + id, icon: l.icon, name: esc(l.name), sub: 'Hands-on lab' }; })) }
     ] };
     page(null, KPATH.render({ base: '#go', all: '#all', key: 'apgov', path: path || [], tree: tree,
-      top: '<a class="review" href="' + ns[0] + '"><span class="big">' + ns[1] + '</span><span><small>▶ Do this next</small><b>' + esc(ns[2]) + '</b>' + esc(ns[3]) + '</span></a>' }) +
+      top: (GV.skills ? GV.skills.card() : '') + '<a class="review" href="' + ns[0] + '"><span class="big">' + ns[1] + '</span><span><small>▶ Do this next</small><b>' + esc(ns[2]) + '</b>' + esc(ns[3]) + '</span></a>' }) +
       '<p style="text-align:center;margin:4px 0 0"><a class="small" href="#progress" style="color:inherit">📊 My progress</a></p>');
   }
   function homeAll() {
@@ -242,10 +244,10 @@
     var bank = bankKeys().length;
     page(null, (window.KPATH ? '<p style="margin:0 0 10px"><a class="btn" href="#">← Help me choose</a></p>' : '') +
       '<div class="card hero hpic"><img class="hpimg" src="img/overview.jpg?v=1" alt=""><div><h2>Get ready for the final 🎓</h2><p class="lead">All 5 units of AP U.S. Government and Politics, plus the 14 required Supreme Court cases and the 13 required documents. Read the notes, practice, and then take a practice final. Every wrong answer tells you why. ' + sayBtn('Get ready for the final. All 5 units of AP U.S. Government and Politics, plus the 14 required Supreme Court cases and the 13 required documents. Read the notes, practice, and then take a practice final. Every wrong answer tells you why.') + '</p></div></div>' +
-      raCard() + '<a class="review" href="' + ns[0] + '"><span class="big">' + ns[1] + '</span><span><small>▶ Do this next</small><b>' + esc(ns[2]) + '</b>' + esc(ns[3]) + '</span></a>' +
+      (GV.skills ? GV.skills.card() : '') + raCard() + '<a class="review" href="' + ns[0] + '"><span class="big">' + ns[1] + '</span><span><small>▶ Do this next</small><b>' + esc(ns[2]) + '</b>' + esc(ns[3]) + '</span></a>' +
       '<div class="sem">Final exam review</div>' +
       '<div class="card"><div class="actions" style="margin-top:0">' +
-      [['final', '#final', '🎓 Practice final', 1], ['mock', '#mock', '📝 Full mock exam', 1], ['frq', '#frq', '✍️ Free-response practice'], ['stim', '#stim', '📊 Charts, maps & cartoons'], ['essay', '#essay', '🗣️ Argument Essay builder'], ['cases', '#cases', '⚖️ Required cases'], ['docs', '#docs', '📜 Required documents'], ['graphs', '#graphs', '📊 Diagrams'], ['sheet', '#sheet', '📄 Cheat sheet'],
+      [['daily', '#daily', '📅 Daily 10', 1], ['skills', '#skills', '📈 My AP skills'], ['final', '#final', '🎓 Practice final', 1], ['mock', '#mock', '📝 Full mock exam', 1], ['write', '#write', '✏️ Writing practice'], ['frq', '#frq', '✍️ Free-response practice'], ['stim', '#stim', '📊 Charts, maps & cartoons'], ['essay', '#essay', '🗣️ Argument Essay builder'], ['cases', '#cases', '⚖️ Required cases'], ['docs', '#docs', '📜 Required documents'], ['graphs', '#graphs', '📊 Diagrams'], ['sheet', '#sheet', '📄 Cheat sheet'],
         ['cardsall', '#cards/all', '🃏 All flashcards'], ['printtest', '#printtest', '🖨️ Print a practice test'], ['review', '#review', '🔁 Review my mistakes' + (bank ? ' (' + bank + ')' : '')]].filter(function (x) { return on(x[0]); })
         .map(function (x) { return '<a class="btn' + (x[3] ? ' primary' : '') + (F && !F.open(x[0]) ? ' aslf-dim' : '') + '" href="' + x[1] + '">' + x[2] + '</a>'; }).join('') +
       '<a class="btn" href="#progress">📊 My progress</a></div></div>' +
@@ -473,7 +475,7 @@
     var labs = GV.labOrder.filter(function (id) { return store.tally['lab-' + id]; }).map(function (id) { var t = store.tally['lab-' + id]; return '<li>' + GV.labs[id].icon + ' ' + GV.labs[id].name + ': ' + t[0] + ' of ' + t[1] + ' right</li>'; }).join('');
     var frqs = Object.keys(store.frq).length;
     page(['#', 'Home'], '<div class="card"><h2>📊 My progress</h2>' + rows + '<h3>Practice final</h3><p>' + (store.best.final != null ? 'Best: ' + store.best.final + '%' : 'Not taken yet.') + '</p><h3>Free-response</h3><p>' + frqs + ' question' + (frqs === 1 ? '' : 's') + ' practiced.</p>' + (labs ? '<h3>Lab challenges</h3><ul>' + labs + '</ul>' : '') +
-      '<div class="actions"><button class="btn ghost" id="wipe">Start fresh (erase my progress)</button></div></div>');
+      '<div class="actions">' + (GV.skills && on('skills') ? '<a class="btn" href="#skills">📈 My AP skills</a>' : '') + '<button class="btn ghost" id="wipe">Start fresh (erase my progress)</button></div></div>');
     document.getElementById('wipe').onclick = function () { if (confirm('Erase all your scores and saved mistakes on this device?')) { store = { best: {}, bank: {}, cards: {}, frq: {}, tally: {}, seen: {} }; save(); progressPage(); } };
   }
 
@@ -744,7 +746,7 @@
     var files = ['cg-data.js?v=3', 'cg-data2.js?v=2', 'class.js?v=6'], k = 0;
     (function next() { if (k >= files.length) return go(); var sc = document.createElement('script'); sc.src = files[k++]; sc.onload = next; sc.onerror = go; document.body.appendChild(sc); })();
   }
-  GV.ui.runQuiz = runQuiz; GV.ui.page = page; GV.ui.dia = dia; GV.ui.st = function () { return store; }; GV.ui.save = save; GV.ui.units = UNITS; GV.ui.on = on; GV.ui.confetti = confetti; GV.ui.U = U; GV.ui.weighted = weighted; GV.ui.fromKey = fromKey;      // for exam.js (2026-12-11)
+  GV.ui.runQuiz = runQuiz; GV.ui.page = page; GV.ui.dia = dia; GV.ui.st = function () { return store; }; GV.ui.save = save; GV.ui.units = UNITS; GV.ui.on = on; GV.ui.confetti = confetti; GV.ui.U = U; GV.ui.weighted = weighted; GV.ui.fromKey = fromKey; GV.ui.unitItems = unitItems; GV.ui.ready = ready; GV.ui.bankKeys = bankKeys;      // for exam.js (2026-12-11)
   /* ---------- 2026-12-11 shared study tools (kit/arcade.js, kit/present.js, kit/printtest.js): this site's questions and cards in the kit's common format ---------- */
   function kItem(it) { return { q: it.q, c: it.ch.map(function (c) { return c.t; }), a: 0, whys: it.ch.map(function (c) { return c.why; }), pic: it.s && GV.g ? GV.g(it.s) : '' }; }      // right answer first here; the kit shuffles
   function arcadeTiles(pre, post) { return on('arcade') && window.KARC ? [{ href: pre + 'drag' + post, icon: KARC.tile('capitol', 'drag').icon, name: KARC.tile('capitol', 'drag').name + mk('arcade'), sub: KARC.tile('capitol', 'drag').sub }, { href: pre + 'cones' + post, icon: KARC.tile('capitol', 'cones').icon, name: KARC.tile('capitol', 'cones').name + mk('arcade'), sub: KARC.tile('capitol', 'cones').sub }] : []; }
@@ -768,7 +770,7 @@
       if (F && (p[0] === 'solo' ? !on('solo') : (p[0] === 'class' || /^join/.test(p[0])) && !on('class'))) return page(['#', 'Home'], F.closed);      // Teacher Portal switches (2026-12-11)
       if (p[0] === 'class' || p[0] === 'solo' || /^join/.test(p[0])) return classGames(/^join/.test(p[0]) ? 'join' : p[0] === 'solo' ? 'solo' : 'host');
       var gid = { final: 'final', review: 'review', graphs: 'graphs', graph: 'graphs', sheet: 'sheet', ra: 'ra', cases: 'cases', case: 'cases', docs: 'docs', doc: 'docs', u: 'u' + p[1],
-        quiz: 'u' + p[1] + (p[2] === 'hard' ? '.hard' : '.quiz'), arcade: 'arcade', present: 'present', printtest: 'printtest', cards: !p[1] || p[1] === 'all' ? 'cardsall' : 'u' + p[1] + '.cards', frq: p[1] ? 'u' + p[1] + '.frq' : 'frq', stim: 'stim', essay: 'essay', mock: 'mock' }[p[0]];
+        quiz: 'u' + p[1] + (p[2] === 'hard' ? '.hard' : '.quiz'), arcade: 'arcade', present: 'present', printtest: 'printtest', cards: !p[1] || p[1] === 'all' ? 'cardsall' : 'u' + p[1] + '.cards', frq: p[1] ? 'u' + p[1] + '.frq' : 'frq', stim: 'stim', essay: 'essay', mock: 'mock', daily: 'daily', skills: 'skills', write: 'write' }[p[0]];
       if (F && gid && !on(gid)) return page(['#', 'Home'], F.closed);      // a student following an old link to something that's off
       if (p[0] === 'u') return unitPage(+p[1], p[2] || '');
       if (p[0] === 'arcade' || p[0] === 'present' || p[0] === 'printtest') return kitTool(p);
@@ -778,6 +780,9 @@
       if (p[0] === 'cards') return cardsPage(p[1] || 'all');
       if (p[0] === 'frq') return p.length >= 3 ? (GV.exam ? GV.exam.frq(+p[1], +p[2]) : frqPage(+p[1], +p[2])) : frqList(p[1] ? +p[1] : 0);
       if (p[0] === 'mock' && GV.mock) return GV.mock.route(p);
+      if (p[0] === 'daily' && GV.skills) return GV.skills.page();      // Daily 10 + AP skills (daily.js, 2026-12-12)
+      if (p[0] === 'skills' && GV.skills) return GV.skills.skillsPage(p);
+      if (p[0] === 'write' && GV.write) return GV.write.route(p);      // Writing practice (write.js, 2026-12-12)
       if (p[0] === 'stim' && GV.exam) return GV.exam.stim(p);
       if (p[0] === 'essay' && GV.exam) return GV.exam.essay(p);
       if (p[0] === 'graphs') return graphsPage();

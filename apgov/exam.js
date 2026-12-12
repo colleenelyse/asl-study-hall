@@ -448,5 +448,5 @@
     render();
   }
 
-  GV.exam = { item: item, count: count, stimItems: function (n) { ensure(); return pickSets(function () { return true; }, n); }, rubric: RUBRIC, kinds: KIND, stim: stim, frq: frq, essay: function (p) { return p[1] ? essay(p) : essayList(); }, ensure: ensure };
+  GV.exam = { verbOf: verbOf, checksFor: checksFor, quick: quick, verbs: VERB, item: item, count: count, stimItems: function (n) { ensure(); return pickSets(function () { return true; }, n); }, rubric: RUBRIC, kinds: KIND, stim: stim, frq: frq, essay: function (p) { return p[1] ? essay(p) : essayList(); }, ensure: ensure };
 })();
