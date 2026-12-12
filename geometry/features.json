@@ -642,6 +642,15 @@
    ]
   },
   {
+   "id": "anim",
+   "name": "▶ Animated explanations (Watch it / Watch why moving pictures; Lesson 3.2 first)",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "anim-explain"
+   ]
+  },
+  {
    "id": "cards",
    "name": "Flashcards",
    "kind": "section",

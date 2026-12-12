@@ -296,7 +296,7 @@
       '<div class="goal">' + L.goal + '</div><div class="spkrow">' + spk(L.h + '. ' + L.goal + '. ' + L.b.map(function (b) { return typeof b === 'object' ? b.t : b; }).join('. '), 'Read Aloud') + '</div>';
     if (L.f) h += '<div style="margin:0 0 16px">' + fig(L.f) + '</div>';
     h += '<div class="card"><ul class="bul">' + L.b.map(function (b) {
-      if (typeof b === 'object') return '<li class="wf"><div class="bt">' + b.t + '</div>' + (b.f ? '<div class="figbox">' + fig(b.f) + '</div>' : '') + '</li>';
+      if (typeof b === 'object') return '<li class="wf"><div class="bt">' + b.t + '</div>' + (b.f ? gaBox(id, b.f) || '<div class="figbox">' + fig(b.f) + '</div>' : '') + '</li>';
       return '<li>' + b + '</li>';
     }).join('') + '</ul></div>';
     if (L.tips && L.tips.length) h += L.tips.map(function (t) { return '<div class="tip"><b>Tip:</b> ' + t + '</div>'; }).join('');
@@ -315,7 +315,7 @@
     h += '<h3 class="sec">' + I('example') + ' Worked Example' + (L.ex.length > 1 ? 's' : '') + '</h3><p class="mute" style="margin-top:-4px">Try it yourself first, then show one step at a time.</p>';
     L.ex.forEach(function (e, j) {
       h += '<div class="ex" data-ex="' + j + '"><div class="label">Example ' + (j + 1) + ' of ' + L.ex.length + '</div><div class="row" style="align-items:flex-start;gap:16px">' +
-        (e.f ? '<div class="figbox">' + fig(e.f) + '</div>' : '') + '<div style="flex:1 1 260px"><div class="exq">' + e.q + '</div>' + spk(e.q + '. ' + e.steps.join('. ') + '. Answer: ' + e.a, 'Read Aloud') +
+        (e.f ? gaBox(id, e.f) || '<div class="figbox">' + fig(e.f) + '</div>' : '') + '<div style="flex:1 1 260px"><div class="exq">' + e.q + '</div>' + spk(e.q + '. ' + e.steps.join('. ') + '. Answer: ' + e.a, 'Read Aloud') +
         '<ol class="steps">' + e.steps.map(function (s, k) { return '<li' + (k ? ' hidden' : ' hidden') + '>' + s + '</li>'; }).join('') + '</ol><div class="answer" hidden>Answer: ' + e.a + '</div>' +
         '<div class="row" style="margin-top:8px"><button class="k-btn k-secondary" type="button" data-step>Show Step 1</button><button class="k-btn k-tertiary" type="button" data-all>Show All Steps</button></div></div></div></div>';
     });
@@ -324,7 +324,7 @@
     h += '<div class="k-next sec"><p class="k-why">Ready? Practice ' + id + ' with hints and step-by-step answers.</p><div class="row"><a class="k-btn k-primary" href="#/p/' + id + '" data-read>' + I('practice') + ' Practice This Lesson</a>' +
       (nextL ? '<a class="k-btn k-secondary" href="#/l/' + nextL.id + '" data-read>Next Lesson: ' + esc(nextL.h) + '</a>' : '<a class="k-btn k-secondary" href="#/test/' + n + '" data-read>Unit ' + n + ' Practice Test</a>') +
       '<a class="k-btn k-tertiary" href="#/u/' + n + '" data-read>Return to Unit</a></div></div></article>';
-    page(h, 'Lesson ' + id);
+    page(h, 'Lesson ' + id); gaInit();
     app.querySelectorAll('[data-read]').forEach(function (a) { a.addEventListener('click', function () { store.read[id] = 1; save(); }); });
     app.querySelectorAll('[data-psty]').forEach(function (b) { b.addEventListener('click', function () {
       var v = b.getAttribute('data-psty'); picStyle(v);
@@ -414,6 +414,12 @@
           else fb = '<div class="k-fb k-no"><p class="k-head">✗ Not quite.</p><p class="k-line"><b>You picked ' + 'ABCD'[pick] + ': ' + c.t + '.</b> ' + c.why + '</p>' +
             '<p class="k-line"><b>The correct answer is ' + 'ABCD'[ch.indexOf(right)] + ': ' + right.t + '.</b> ' + right.why + '</p>' + spk('You picked ' + plain(c.t) + '. ' + plain(c.why) + '. The correct answer is ' + plain(right.t) + '. ' + plain(right.why), 'Read Aloud') + steps + '</div>';
           fbEl.innerHTML = fb; symFix(fbEl);
+          if (animOn(it.t, it.f)) {      // animated why (anim.js): plays right away after a miss; a button after a right answer
+            var gw = document.createElement('div'), fbx = fbEl.querySelector('.k-fb');
+            gw.className = 'ga-wrap'; fbx.insertBefore(gw, fbx.querySelector('details'));
+            if (c.ok) { gw.innerHTML = '<button class="k-btn k-secondary" type="button">▶ Watch why</button>'; gw.firstChild.onclick = function () { GEO.anim.player(gw, it.f, { title: '▶ Watch why' }); }; }
+            else GEO.anim.player(gw, it.f, { title: '▶ Watch why' });
+          }
           var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
           setTimeout(function () { var r = fbEl.getBoundingClientRect(), bar = app.querySelector('.k-actions'), bh = bar ? bar.offsetHeight : 0; if (r.top > innerHeight - bh - 120) window.scrollBy({ top: Math.min(r.top - 120, r.bottom - innerHeight + bh + 16), behavior: rm ? 'auto' : 'smooth' }); }, 30);
           if (hb && hb.parentNode) hb.remove();
@@ -816,6 +822,12 @@
   }
 
   /* ================= 2026-12-11 shared study tools (kit/arcade.js, kit/present.js, kit/printtest.js): this site's questions and cards in the kit's common format ================= */
+  /* animated explanations (anim.js, 2026-12-12): sample lesson first, more lessons as Colleen approves them */
+  var ANIM_L = { '3.2': 1 };
+  function animOn(t, f) { return !!(window.GEO && GEO.anim && ANIM_L[t] && on2('anim') && GEO.anim.can(f)); }
+  var GA = [];
+  function gaBox(t, f, cls) { if (!animOn(t, f)) return null; return '<div class="' + (cls || 'figbox') + ' gabox" data-ga="' + (GA.push(f) - 1) + '"></div>'; }
+  function gaInit(root) { (root || app).querySelectorAll('[data-ga]').forEach(function (el) { var f = GA[+el.getAttribute('data-ga')]; el.removeAttribute('data-ga'); if (f) GEO.anim.player(el, f, { title: '▶ Watch it' }); }); }
   function on2(id) { return !window.ASLF || window.ASLF.show(id) !== false; }      // Teacher Portal switch for a whole page (ready, sheet)
   function kitOn(id, g) { return !!window[g] && unitOpen(id); }
   function kFig(f) { try { return f ? GEO.fig(f) : ''; } catch (e) { return ''; } }

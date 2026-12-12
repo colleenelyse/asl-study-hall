@@ -34,6 +34,7 @@
     f.alt = o.alt || ('Two horizontal lines' + (ln ? ', ' + ln[0] + ' on top and ' + ln[1] + ' below,' : '') + (par ? ' marked parallel with arrows,' : '') +
       ' crossed by a slanted line' + (ln ? ' ' + ln[2] : '') + ' that goes up to the ' + (lean > 0 ? 'right' : 'left') + '. ' +
       (said.length ? 'Marked: ' + said.join('; ') + '.' : ''));
+    f.tv = { th: o.th || 60, lean: lean, gap: G, a: a, ln: ln || false, par: par };      // for the animated explanations (anim.js, 2026-12-12)
     if (o.x) for (k in o.x) f[k] = o.x[k];
     return f;
   }

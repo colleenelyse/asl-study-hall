@@ -235,6 +235,19 @@ table.dt th{background:var(--k-surface2)}
 @media print{header,.k-bar,.noprint,.foot,#scrBtn{display:none!important}:root,html,body{background:#fff!important}.fs-item .dt th,.fs-item .dt td{background:#fff!important;color:#000!important;border-color:#bbb!important}.fs-top .mute{color:#444!important}.card.fs-top{border:0;box-shadow:none;padding:0;background:#fff!important;color:#000!important}.fs-top .lead{display:none}
  .fs-grid{display:block;columns:2;column-gap:14px}.fs-item{margin:0 0 6px;padding:5px 8px;font-size:10pt;display:inline-block;width:100%}.fs-fig svg{max-height:90px}.zb{display:none}
  body,#app{background:#fff!important;color:#000!important}.fs-item{background:#fff!important;color:#000!important;border-color:#bbb}.fs-tag{color:#444!important}.fs-unit h3{color:#000}.fs-fig .zoom{background:#12142a!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;border-radius:6px;padding:2px}}
+/* 2026-12-12 animated explanations (anim.js) */
+.ga{color:var(--k-ink);background:var(--k-bg);border:2px solid var(--k-line);border-radius:12px;padding:10px;max-width:520px}
+.figbox.gabox{flex:1 1 340px;max-width:520px}
+.ga-title{font-weight:800;font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:var(--k-accent);margin:0 0 4px}
+.ga-svg{display:block;width:100%;height:auto;max-height:300px}
+.ga-cap{margin:8px 0;font-size:16px;line-height:1.45;min-height:3em}
+.ga-rule{display:block;margin-top:6px;padding:6px 10px;border-radius:8px;background:var(--k-accent-soft);font-weight:700}
+.ga-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ga-n{color:var(--k-mute);font-size:14px;font-weight:700;flex:1 1 auto}
+.ga-glow{animation:gaGlow 1.1s ease-in-out 3}@keyframes gaGlow{50%{opacity:.85}}
+.ga-sweep{stroke-dasharray:1;stroke-dashoffset:1;animation:gaSweep 1.3s ease forwards}@keyframes gaSweep{to{stroke-dashoffset:0}}
+.ga-still .ga-glow,.ga-still .ga-sweep{animation:none;stroke-dashoffset:0}
+.k-fb .ga-wrap{margin:10px 0}
+@media (prefers-reduced-motion:reduce){.ga-glow,.ga-sweep{animation:none!important;stroke-dashoffset:0}}
 </style>
 </head>
 <body>
@@ -251,7 +264,7 @@ table.dt th{background:var(--k-surface2)}
 <script src="fig.js?v=1"></script>
 <script src="u1.js?v=1"></script>
 <script src="u2.js?v=1"></script>
-<script src="u3.js?v=1"></script>
+<script src="u3.js?v=2"></script>
 <script src="u4.js?v=1"></script>
 <script src="u5.js?v=1"></script>
 <script src="u6.js?v=2"></script>
@@ -264,7 +277,8 @@ table.dt th{background:var(--k-surface2)}
 <script src="sims-e.js?v=1"></script>
 <script src="sims-f.js?v=1"></script>
 <script src="proof.js?v=1"></script>
-<script src="photos.js?v=10"></script>
+<script src="anim.js?v=1"></script>
+<script src="photos.js?v=11"></script>
 <script src="../kit/steps-core.js?v=2"></script>
 <script src="steps.js?v=1"></script>
 <script src="../kit/summit-core.js?v=1"></script>
@@ -273,7 +287,7 @@ table.dt th{background:var(--k-surface2)}
 <script src="../kit/present.js?v=2"></script>
 <script src="../kit/printtest.js?v=2"></script>
 <script src="draw.js?v=1"></script>
-<script src="app.js?v=15"></script>
+<script src="app.js?v=16"></script>
 <script src="scratch.js?v=1"></script>
 </body>
 </html>
