@@ -270,7 +270,7 @@
       '<div class="sem">Final exam review</div>' +
       '<div class="card"><div class="actions" style="margin-top:0">' +
       '<a class="btn primary" href="#final">🎓 Practice final</a><a class="btn primary" href="#mock">🏁 Mock AP exam</a>' + MI.drillOrder.map(function (id) { var d = MI.drill[id]; return '<a class="btn" href="#drill/' + id + '">' + d.icon + ' ' + d.name + (store.best['d-' + id] != null ? ' · ' + store.best['d-' + id] + '%' : '') + '</a>'; }).join('') + '<a class="btn" href="#frq">✍️ Free-response practice</a><a class="btn" href="#graphs">📊 The must-know graphs</a><a class="btn" href="#gchal/0/' + Date.now() + '">🎲 Graph challenge</a><a class="btn" href="#sheet">📄 Cheat sheet</a><a class="btn" href="#guide">📘 Study guides</a>' + (podEps().length ? '<a class="btn" href="#pod">🎧 Podcast</a>' : '') + '' +
-      '<a class="btn" href="#cards/all">🃏 All flashcards</a><a class="btn" href="#review">🔁 Review my mistakes' + (bank ? ' (' + bank + ')' : '') + '</a><a class="btn" href="#progress">📊 My progress</a></div></div>' +
+      '<a class="btn" href="#cards/all">🃏 All flashcards</a>' + (window.KPRINT ? '<a class="btn" href="#printtest">🖨️ Print a practice test</a>' : '') + arcadeTiles('#arcade/', '').map(function (x) { return '<a class="btn" href="' + x.href + '">' + x.icon + ' ' + x.name + '</a>'; }).join('') + '<a class="btn" href="#review">🔁 Review my mistakes' + (bank ? ' (' + bank + ')' : '') + '</a><a class="btn" href="#progress">📊 My progress</a></div></div>' +
       '<div class="sem">Units</div><div class="utiles">' + tiles + '</div>' +
       '<div class="sem">Hands-on labs</div><div class="card"><div class="quick">' + MI.labOrder.map(function (id) { var l = MI.labs[id]; return '<a class="qk" href="#lab/' + id + '">' + l.icon + ' ' + l.name + '</a>'; }).join('') + '</div></div>');
   }
@@ -339,14 +339,15 @@
           '<div class="sem">📖 Lessons</div><div class="tnav">' + d.notes.map(function (n, i) { var num = (/^(\d+\.\d+)/.exec(n.h) || [])[1] || (i + 1); return '<button class="chipbtn' + (store.seen['n' + u + ':' + i] ? ' on' : '') + '" data-go="' + i + '" title="' + esc(n.h) + '">' + num + '</button>'; }).join('') + '</div>' +
           d.notes.map(function (n, i) { return lessonCard(u, n, i, m.color); }).join('') },
       { key: 'practice', done: false,
-        items: [].concat([{ href: '#cards/' + u, icon: '🃏', name: 'Flashcards', sub: d.cards.length + ' cards' }],
+        items: [].concat([{ href: '#cards/' + u, icon: '🃏', name: 'Flashcards', sub: d.cards.length + ' cards' }], window.KPRES ? [{ href: '#present/' + u, icon: '🖥️', name: 'Present the cards', sub: 'For class: one big card at a time on the board' }] : [],
           ds.map(function (id) { var dd = MI.drill[id]; return { href: '#drill/' + id + '/' + u, icon: dd.icon, name: esc(dd.name), sub: dd.blurb, best: store.best['d-' + id + u] }; }),
           gr.some(MI.tryit.canPredict) ? [{ href: '#gchal/' + u + '/' + Date.now(), icon: '🎲', name: 'Graph challenge', sub: 'Predict, then watch it move' }] : []),
         html: traps ? '<div class="sem">⚠️ Common traps: the mistake and the fix</div><div class="trapgrid">' + traps + '</div>' : '' },
       { key: 'quiz', done: unitBest(u) != null,
         items: [].concat([{ href: '#quiz/' + u, icon: '❓', name: 'Quick quiz', sub: '10 from the whole unit', best: store.best['u' + u] }],
           hard ? [{ href: '#quiz/' + u + '/hard', icon: '🔥', name: 'AP-level challenge', sub: '10 harder questions', best: store.best['u' + u + 'h'] }] : [],
-          d.frq && d.frq.length ? [{ href: '#frq/' + u, icon: '✍️', name: 'Free response', sub: d.frq.length + ' AP-style questions' }] : []) }
+          d.frq && d.frq.length ? [{ href: '#frq/' + u, icon: '✍️', name: 'Free response', sub: d.frq.length + ' AP-style questions' }] : []) },
+      { key: 'games', items: arcadeTiles('#arcade/', '/' + u) }      // 2026-12-11 shared Arcade (kit/arcade.js)
     ] };
     hub.sections[0].items.length > 6 && (hub.simCap = 4); if (sec && !KHUB.has(hub, sec)) sec = '';
     page(sec ? ['#u/' + u, 'Unit ' + u] : ['#', 'Home'],
@@ -861,12 +862,28 @@
     l.render(document.getElementById('lab'));
   }
 
+  /* ---------- 2026-12-11 shared study tools (kit/arcade.js, kit/present.js, kit/printtest.js): this site's questions and cards in the kit's common format.
+     Closed units and hidden questions stay out (ready, unitItems); the Teacher Portal's arcade / present / printtest switches guard the routes. ---------- */
+  function kItem(it) { return { q: it.q, c: it.ch.map(function (c) { return c.t; }), a: 0, whys: it.ch.map(function (c) { return c.why; }), pic: '' }; }      // right answer first here; the kit shuffles
+  function arcadeTiles(pre, post) { return window.KARC ? [{ href: pre + 'drag' + post, icon: '🏎️', name: 'Drag Strip', sub: 'Race 3 cars: right answers drive you forward' }, { href: pre + 'cones' + post, icon: '🎁', name: 'Mystery Cones', sub: 'Lift a traffic cone after every right answer' }] : []; }
+  function kitTool(p) {
+    var u = +p[p[0] === 'arcade' ? 2 : 1] || 0, units = [1, 2, 3, 4, 5, 6].filter(ready), back = u ? ['#u/' + u, 'Unit ' + u] : ['#', 'Home'], F = window.ASLF;
+    if (u && units.indexOf(u) < 0) return page(['#', 'Home'], '<div class="card">That unit isn’t open yet.</div>');
+    page(null, '<div id="kit-tool"></div>'); var el = document.getElementById('kit-tool');
+    if (p[0] === 'arcade' && window.KARC) return KARC.mount(el, { game: p[1], title: u ? 'Unit ' + u + ': ' + UNITS[u].name : 'Every open unit', back: back, readAloud: true, other: '#arcade/' + (p[1] === 'cones' ? 'drag' : 'cones') + (u ? '/' + u : ''),
+      items: [].concat.apply([], (u ? [u] : units).map(function (n) { return unitItems(n); })).map(kItem) });
+    if (p[0] === 'present' && window.KPRES && u) return F && F.hit && !(F.teacher && !F.preview) && F.hit('#cards/' + u) ? page(back, '<div class="card">Your teacher hasn’t opened these flashcards yet.</div>') :
+      KPRES.mount(el, { title: 'Unit ' + u + ' flashcards', back: back, readAloud: true, labels: ['Term', 'Definition'], cards: U(u).cards.filter(function (c) { return !qo(c[0]); }) });
+    if (p[0] === 'printtest' && window.KPRINT) return KPRINT.mount(el, { title: 'AP Microeconomics practice test', back: ['#', 'Home'], units: units.map(function (n) { return { id: n, name: 'Unit ' + n + ': ' + UNITS[n].name, items: unitItems(n).map(kItem) }; }) });
+    page(['#', 'Home'], '<div class="card">This tool could not load. Check the internet and try again.</div>');
+  }
   function route() {
     stopTalk(); clearInterval(timerId);
     var h = location.hash.replace(/^#\/?/, ''), p = h.split('/');
     try {
       if (!h) return home();
       if (p[0] === 'u') return unitPage(+p[1], p[2] || '');
+      if (p[0] === 'arcade' || p[0] === 'present' || p[0] === 'printtest') return kitTool(p);
       if (p[0] === 'quiz') return quizRoute(+p[1], p[2], p[3]);
       if (p[0] === 'final') return finalPage();
       if (p[0] === 'mock') return mockPage();

@@ -791,9 +791,10 @@
         items: links.filter(function (l) { return !SIMLINK.test(l[0]) && !/^#cards\//.test(l[0]); }).map(linkTile),
         html: '<div class="card">' + h + '</div>' },
       { key: 'practice', blurb: 'Labeling, sorting, matching, and flashcards. Every wrong answer tells you why.', note: pracActs.length + pracLinks.length + ' activities · ' + nDone(pracActs) + ' of ' + pracActs.length + ' tried',
-        done: nDone(pracActs) >= pracActs.length, items: pracActs.map(actTile).concat(pracLinks.map(linkTile)) },
+        done: nDone(pracActs) >= pracActs.length, items: pracActs.map(actTile).concat(pracLinks.map(linkTile), window.KPRES ? pracLinks.filter(function (l) { return DECKS[l[0].split('/')[1]] && !kOff(l[0]); }).map(function (l) { var k = l[0].split('/')[1]; return { href: '#present/' + k, icon: '🖥️', name: 'Present the cards: ' + esc(DECKS[k][0]), sub: 'For class: one big card at a time on the board' }; }) : []) },
       { key: 'quiz', note: quizActs.length === 1 ? (best(s.id + ':' + quizActs[0].id) !== undefined ? 'Best ' + best(s.id + ':' + quizActs[0].id) + '%' : '1 quiz') : quizActs.length + ' quizzes',
-        done: quizActs.length > 0 && nDone(quizActs) >= quizActs.length, items: quizActs.map(actTile) }
+        done: quizActs.length > 0 && nDone(quizActs) >= quizActs.length, items: quizActs.map(actTile) },
+      { key: 'games', items: arcadeTiles('/' + s.id).filter(function (x) { return !kOff(x.href); }) }      // 2026-12-11 shared Arcade (kit/arcade.js)
     ] };
     if (sec && !KHUB.has(hub, sec)) sec = '';
     page(sec ? ['#s/' + s.id, s.name] : ['#', 'Home'],
@@ -1308,6 +1309,29 @@
     Object.keys(store.bank).forEach(function (id) { var ok = false; try { ok = !!makeItem(id); } catch (e) {} if (!ok) { delete store.bank[id]; ch = true; } });
     if (ch) save();
   }
+  /* ---------- 2026-12-11 shared study tools (kit/arcade.js, kit/present.js): this site's multiple-choice questions and flashcard decks in the kit's common format ---------- */
+  function kOff(h) { var F = window.ASLF; return !!(F && F.hit && !(F.teacher && !F.preview) && F.hit(h)); }
+  function kItems(sc) {      // every multiple-choice question in the section's activities (hidden ones stay out); skip ones that need a highlighted part on a picture
+    var out = [], seen = {};
+    sc.acts.forEach(function (a) { if (a.gen) a.gen().filter(qOK).forEach(function (id) { if (seen[id]) return; seen[id] = 1; var it; try { it = makeItem(id); } catch (e) { return; }
+      if (!it || it.type !== 'mc' || !it.ch || it.ch.length < 2) return; var pid = it.picBefore ? it.pic : it.picTop;
+      if (pid && it.hl) return; if (it.picTop && it.picTop.indexOf('move') === 0) return;
+      var r = 0; it.ch.forEach(function (c, k) { if (c.ok) r = k; });
+      out.push({ q: it.q + (it.sub ? '<div style="font-size:.8em;font-weight:500;opacity:.85;margin-top:4px">' + it.sub + '</div>' : ''), c: it.ch.map(function (c) { return c.t; }), a: r, whys: it.ch.map(function (c) { return c.why || ''; }), pic: pid ? diagram(pid) : '' }); }); });
+    return out;
+  }
+  function arcadeTiles(post) { return window.KARC ? [{ href: '#arcade/drag' + post, icon: '🏎️', name: 'Drag Strip', sub: 'Race 3 cars: right answers drive you forward' }, { href: '#arcade/cones' + post, icon: '🎁', name: 'Mystery Cones', sub: 'Lift a traffic cone after every right answer' }] : []; }
+  function kitTool(p) {
+    stopTalk();
+    var arcade = p[0] === 'arcade', id = arcade ? p[2] : p[1], sc = arcade && id ? SEC[id] : !arcade && DECKS[id] ? SEC[DECKSEC[id]] : null;
+    if (id && (!sc || !secOpen(sc) || (!arcade && kOff('#cards/' + id)))) return page(['#', 'Home'], '<div class="card"><h2>Not open yet</h2><p class="lead">Your teacher hasn’t opened this yet.</p></div>');
+    var back = sc ? ['#s/' + sc.id, sc.name] : ['#', 'Home'];
+    page(null, '<div id="kit-tool"></div>'); var el = document.getElementById('kit-tool');
+    if (arcade && window.KARC) return KARC.mount(el, { game: p[1], title: sc ? 'Unit ' + sc.num + ': ' + sc.name : 'Every open unit', back: back, readAloud: true, other: '#arcade/' + (p[1] === 'cones' ? 'drag' : 'cones') + (sc ? '/' + sc.id : ''),
+      items: (sc ? [sc] : openSecs()).reduce(function (a, x) { return a.concat(kItems(x)); }, []) });
+    if (!arcade && window.KPRES && sc) return KPRES.mount(el, { title: DECKS[id][0] + ' flashcards', back: back, readAloud: true, labels: ['Term', 'Meaning'], cards: DECKS[id][1]().filter(function (c) { return !qo(c[0]); }) });
+    return home();
+  }
   function route() {
     cleanBank();
     var h = location.hash.replace(/^#\/?/, '');
@@ -1323,6 +1347,7 @@
     if (p[0] === 'sheet') return sheet();
     if (p[0] === 'guide') return guide();
     if (p[0] === 'cards') return cards(p[1]);
+    if (p[0] === 'arcade' || p[0] === 'present') return kitTool(p);
     if (p[0] === 'regions') return regionsPage();
     if (p[0] === 'reg') return regionPage(p[1]);
     if (p[0] === 'moves') return movesPage();

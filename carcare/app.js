@@ -498,8 +498,9 @@
     }
     var list = all.filter(function (x) { return !uf || x.u === uf; });
     var sims = list.filter(function (x) { return x.k === 'sim'; }), acts = list.filter(function (x) { return x.k !== 'sim'; });
+    var arc = arcadeTiles(uf ? '/' + uf : '').filter(function (x) { return !linkOff(x.href); });
     page('🎮 Games &amp; simulators', 'Every hands-on activity in one place. Tap a unit to see just that unit.', ['#', 'Home'],
-      chips + (sims.length ? '<div class="sem">Hands-on simulators (' + sims.length + ')</div><div class="ptiles">' + sims.map(tile).join('') + '</div>' : '') +
+      chips + (arc.length ? '<div class="sem">Arcade: race and play with ' + (uf ? 'this unit’s' : 'every unit’s') + ' quiz questions</div><div class="ptiles">' + arc.map(function (x) { return '<a class="ptile" href="' + x.href + '"><span class="si">' + x.icon + '</span><b>' + x.name + '</b><span class="ps">' + x.sub + '</span></a>'; }).join('') + '</div>' : '') + (sims.length ? '<div class="sem">Hands-on simulators (' + sims.length + ')</div><div class="ptiles">' + sims.map(tile).join('') + '</div>' : '') +
       (acts.length ? '<div class="sem">More practice: parts, order, sort and readers (' + acts.length + ')</div><div class="ptiles">' + acts.map(tile).join('') + '</div>' : ''));
   }
 
@@ -730,7 +731,7 @@
     CC.diagrams.filter(function (d) { return d.unit === id; }).forEach(function (d) { more.push(['#parts/' + d.id, d.steps ? '🔌' : (d.photoOnly ? '📷' : '🔎'), (d.steps ? '' : 'Parts: ') + d.title, d.steps ? 'Tap where each clamp goes, in order' : 'Explore, name it, find it', best('parts:' + d.id)]); });
     CC.orders.filter(function (o) { return o.unit === id; }).forEach(function (o) { more.push(['#order/' + o.id, '🔢', 'In order: ' + o.title, o.steps.length + ' steps', best('order:' + o.id)]); });
     CC.sorts.filter(function (s) { return s.unit === id; }).forEach(function (s) { more.push(['#sort/' + s.id, '🗂️', 'Sort it: ' + s.title, s.items.length + ' items', best('sort:' + s.id)]); });
-    var moreT = [it('#cards/' + id, '🃏', 'Flashcards', u.cards.length + ' cards')].concat(more.map(function (a) { return it(a[0], a[1], a[2], a[3], a[4]); }));
+    var moreT = [it('#cards/' + id, '🃏', 'Flashcards', u.cards.length + ' cards')].concat(window.KPRES && !linkOff('#cards/' + id) ? [it('#present/' + id, '🖥️', 'Present the cards', 'For class: one big card at a time on the board')] : [], more.map(function (a) { return it(a[0], a[1], a[2], a[3], a[4]); }));
     /* the picture strip: every photo used in this unit's lessons, then her other photo diagrams for this unit */
     var strip = [], seenSrc = {};
     function addP(p) { if (p && !seenSrc[p.src]) { seenSrc[p.src] = 1; strip.push(zoomPic('<img src="' + p.src + '" alt="" loading="lazy">', p.title, p.alt, 'mthumb') ); } }
@@ -754,7 +755,8 @@
         html: (traps.length ? '<div class="sem">⚠️ Common mistakes: the mistake and the fix</div><div class="trapgrid">' + traps.map(function (r) {
         return '<div class="trapc"><div class="trx"><span class="cpl">❌ The mistake</span>' + esc(r.tf) + '</div><div class="trf"><span class="cpl">✅ The fix</span>' + esc(r.fix) + (r.why ? ' ' + esc(r.why) : '') + '</div>' + sayBtn('The mistake: ' + r.tf + ' The fix: ' + r.fix + ' ' + (r.why || ''), 'Read') + '</div>';
       }).join('') + '</div>' : '') },
-      { key: 'quiz', done: best('quiz:' + id) !== undefined, items: main.filter(function (x) { return !linkOff(x.href); }) }] };
+      { key: 'quiz', done: best('quiz:' + id) !== undefined, items: main.filter(function (x) { return !linkOff(x.href); }) },
+      { key: 'games', items: arcadeTiles('/' + id).filter(function (x) { return !linkOff(x.href); }) }] };      // 2026-12-11 shared Arcade (kit/arcade.js)
     if (sec && !KHUB.has(hub, sec)) sec = '';
     page('<span class="unum" style="background:' + u.color + '">' + u.n + '</span> ' + esc(u.name), '', sec ? ['#u/' + id, 'Unit ' + u.n + ': ' + u.name] : ['#', 'All units'],
       '<div class="uhero' + (sec ? ' kh-compact' : '') + '" style="--uc:' + u.color + '">' + (CC.unitImg ? '<img class="uhe" src="img/units/unit-' + u.id + '.png" alt="">' : '<div class="uhe">' + u.icon + '</div>') +
@@ -2040,6 +2042,25 @@
     check(); setTimeout(function () { check(); ready = true; }, 600);
   }
 
+  /* ---------- 2026-12-11 shared study tools (kit/arcade.js, kit/present.js): this course's questions and cards in the kit's common format ---------- */
+  function kItem(row, uid) {      // multiple-choice rows only (true/false, mark-all and grouped rows stay in the course's own quizzes)
+    if (!Array.isArray(row) && (!row.mc || row.grp)) return null;
+    var q = fromRow(row, uid), w = q.choices.map(function (c) { return esc(c.why || ''); });
+    return { q: q.q, c: q.choices.map(function (c) { return esc(c.t); }), a: q.ans, why: esc(q.why || ''), whys: w, pic: q.pic || '', keep: !!q.keep };
+  }
+  function arcadeTiles(post) { return window.KARC ? [{ href: '#arcade/drag' + post, icon: '🏎️', name: 'Drag Strip', sub: 'Race 3 cars: right answers drive you forward' }, { href: '#arcade/cones' + post, icon: '🎁', name: 'Mystery Cones', sub: 'Lift a traffic cone after every right answer' }] : []; }
+  function kitTool(p) {
+    var arcade = p[0] === 'arcade', id = arcade ? p[2] : p[1], u = id ? unit(id) : null;
+    if (id && (!u || !unitOpen(id))) return page('Not open yet', '', ['#', 'Home'], '<div class="card">' + NONE_OPEN + '</div>');
+    var back = u ? ['#u/' + id, 'Unit ' + u.n] : ['#play', 'Games & simulators'];
+    app.innerHTML = '<div id="kit-tool"></div>'; window.scrollTo(0, 0);
+    var el = document.getElementById('kit-tool');
+    if (arcade && window.KARC) return KARC.mount(el, { game: p[1], title: u ? 'Unit ' + u.n + ': ' + u.name : 'Every open unit', back: back, readAloud: true, other: '#arcade/' + (p[1] === 'cones' ? 'drag' : 'cones') + (u ? '/' + id : ''),
+      items: (u ? [u] : openUnits()).reduce(function (a, x) { return a.concat(bankRows(x).map(function (r) { return kItem(r, x.id); }).filter(Boolean)); }, []) });
+    if (!arcade && window.KPRES && u && !linkOff('#cards/' + id)) return KPRES.mount(el, { title: 'Unit ' + u.n + ' flashcards: ' + u.name, back: back, readAloud: true, labels: ['Term', 'Answer'], cards: u.cards.filter(function (c) { return !qOff(c[0]); }) });
+    return home();
+  }
+
   /* ---------- router ---------- */
   function route() {
     stopTalk();
@@ -2066,6 +2087,7 @@
       case 'dash': return dashPage();
       case 'sim': return simPage(parts[1]);
       case 'play': return playPage(parts[1]);
+      case 'arcade': case 'present': return kitTool(parts);
       default: return home();
     }
   }

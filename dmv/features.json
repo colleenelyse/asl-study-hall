@@ -698,6 +698,24 @@
     "buy",
     "visit"
    ]
+  },
+  {
+   "id": "present",
+   "name": "Present the driving words (one big card at a time, for class)",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "present"
+   ]
+  },
+  {
+   "id": "printtest",
+   "name": "Print a practice test",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "printtest"
+   ]
   }
  ]
 }

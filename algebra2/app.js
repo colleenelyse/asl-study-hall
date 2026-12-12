@@ -184,7 +184,8 @@
     return '<div class="label sec">Games</div><div class="ways">' +
       way('#/solo', 'game', 'Play Solo', 'Seven algebra games, at your own pace') +
       way('#/join', 'game', 'Join a Class Game', 'Your teacher puts a game on the board; join with the code') +
-      way('#/class', 'game', 'Run a Class Game', 'For teachers: put a game on the projector') + '</div>';
+      way('#/class', 'game', 'Run a Class Game', 'For teachers: put a game on the projector') +
+      arcadeTiles('').map(function (t) { return way(t.href, 'game', t.name, t.sub + ' (every open unit)'); }).join('') + '</div>';      // 2026-12-11 shared Arcade
   }
   function classGames(which) {
     function go() { if (window.ALG2GAMES) window.ALG2GAMES[which](app); else page('<div class="card">The class games could not load. Check the internet and try again.</div>', 'Games'); }
@@ -212,11 +213,14 @@
     h += '<h3 class="sec">' + I('practice') + ' Practice and Review</h3><div class="grp">' +
       way('#/p/' + n, 'practice', 'Mixed Practice', '12 questions from the whole unit') +
       way('#/cards/' + n, 'cards', 'Flashcards', U(n).cards.length + ' cards for Unit ' + n) +
+      (kitOn('present', 'KPRES') ? way('#/present/' + n, 'cards', 'Present the cards', 'For class: one big card at a time on the board') : '') +
       way('#/missed/' + n, 'review', 'Practice Missed Questions', nm ? nm + ' waiting from this unit' : 'None waiting right now') + '</div>';
     var labs = labsFor(n);
     if (labs.length) h += '<h3 class="sec">' + I('lab') + ' Explore</h3><div class="grp">' + labs.map(function (id) { return way('#/lab/' + id, 'lab', GEO.labs[id].name, GEO.labs[id].blurb); }).join('') + '</div>';
     var sks = stepsFor(n);
     if (sks.length) h += '<h3 class="sec">' + I('example') + ' Step by Step</h3><div class="grp">' + sks.map(function (id) { var k = GEO.steps[id]; return way('#/steps/' + id, 'example', k.name, k.blurb); }).join('') + '</div>';
+    var arc = arcadeTiles('/' + n);      // 2026-12-11 shared Arcade (kit/arcade.js)
+    if (arc.length) h += '<h3 class="sec">' + I('game') + ' Games</h3><div class="grp">' + arc.map(function (t) { return way(t.href, 'game', t.name, t.sub); }).join('') + '</div>';
     h += '<h3 class="sec">' + I('test') + ' Test</h3><div class="grp">' + way('#/test/' + n, 'test', 'Unit ' + n + ' Practice Test', '20 questions. See your answers at the end.' + (best != null ? ' Best: ' + best + '%' : '')) + '</div>';
     if (U(n).traps.length) h += '<details class="more sec"><summary>Common mistakes in this unit (' + U(n).traps.length + ')</summary>' + U(n).traps.map(function (t) { return '<div class="trap"><b>' + t[0] + '</b>' + t[1] + ' ' + spk(t[0] + '. ' + t[1]) + '</div>'; }).join('') + '</details>';
     page(h, 'Unit ' + n);
@@ -430,7 +434,8 @@
       '<h3 class="sec">Or review just some units</h3><p class="mute">Final Review shows a hint and the full steps after every question.</p>' +
       '<div class="label">Units to review</div><div class="chk" id="uset">' + avail.map(function (n) { return '<label><input type="checkbox" value="' + n + '"' + (sel.indexOf(n) >= 0 ? ' checked' : '') + '> Unit ' + n + ': ' + UNITS[n].name + '</label>'; }).join('') + '</div>' +
       '<div class="label sec" style="margin-top:24px">How many questions?</div><div class="chk" id="nset">' + [10, 20, 30].map(function (k) { return '<label><input type="radio" name="n" value="' + k + '"' + (k === 20 ? ' checked' : '') + '> ' + k + ' questions</label>'; }).join('') + '</div>' +
-      '<div class="row" style="margin-top:16px"><button class="k-btn k-secondary" id="fr" type="button">Start Final Review</button></div></div>';
+      '<div class="row" style="margin-top:16px"><button class="k-btn k-secondary" id="fr" type="button">Start Final Review</button></div>' +
+      (kitOn('printtest', 'KPRINT') ? '<h3 class="sec">On paper</h3><p>' + btn('#/printtest', '🖨️ Print a practice test', 'secondary') + ' <span class="mute">Pick units and length; new questions each time, answer key on its own page.</span></p>' : '') + '</div>';
     page(h, 'Final Review');
     document.getElementById('fr').onclick = function () {
       var us = [].map.call(app.querySelectorAll('#uset input:checked'), function (i) { return +i.value; });
@@ -535,6 +540,24 @@
     GEO.stepsRender(document.getElementById('stbox'), id, 'show');
   }
 
+  /* ================= 2026-12-11 shared study tools (kit/arcade.js, kit/present.js, kit/printtest.js): this site's questions and cards in the kit's common format ================= */
+  function kitOn(id, g) { return !!window[g] && unitOpen(id); }
+  function kFig(f) { try { return f ? GEO.fig(f) : ''; } catch (e) { return ''; } }
+  function kItem(it) { return { q: it.q, c: it.ch.map(function (c) { return c.t; }), a: 0, whys: it.ch.map(function (c) { return c.why; }), pic: kFig(it.f) }; }      // right answer first here; the kit shuffles
+  function arcadeTiles(post) { return kitOn('arcade', 'KARC') ? [{ href: '#/arcade/drag' + post, name: 'Drag Strip', sub: 'Race 3 cars: right answers drive you forward' }, { href: '#/arcade/cones' + post, name: 'Mystery Cones', sub: 'Lift a traffic cone after every right answer' }] : []; }
+  function kitTool(p) {
+    var u = +p[p[0] === 'arcade' ? 2 : 1] || 0, units = ALLU.filter(ready).filter(uOpen), bk = u ? ['#/u/' + u, 'Unit ' + u] : ['#/', 'All Units'];
+    if (u && units.indexOf(u) < 0) return home();
+    page('<div id="kit-tool"></div>', p[0] === 'arcade' ? (p[1] === 'cones' ? 'Mystery Cones' : 'Drag Strip') : p[0] === 'present' ? 'Present the cards' : 'Print a practice test');
+    var el = document.getElementById('kit-tool');
+    if (p[0] === 'arcade' && kitOn('arcade', 'KARC')) return KARC.mount(el, { game: p[1], title: u ? 'Unit ' + u + ': ' + UNITS[u].name : 'Every open unit', back: bk, readAloud: true, other: '#/arcade/' + (p[1] === 'cones' ? 'drag' : 'cones') + (u ? '/' + u : ''),
+      items: qOf(function (x) { return !u || x.u === u; }).map(kItem) });
+    if (p[0] === 'present' && kitOn('present', 'KPRES') && u) return KPRES.mount(el, { title: 'Unit ' + u + ' flashcards', back: bk, readAloud: true, labels: ['Term', 'Meaning'],
+      cards: U(u).cards.filter(function (c) { return !qo(c[0]); }).map(function (c) { return [c[0] + (c[2] ? '<div>' + kFig(c[2]) + '</div>' : ''), c[1]]; }) });
+    if (p[0] === 'printtest' && kitOn('printtest', 'KPRINT')) return KPRINT.mount(el, { title: 'Algebra 2 practice test', back: ['#/final', 'Final Review'], units: units.map(function (n) { return { id: n, name: 'Unit ' + n + ': ' + UNITS[n].name, items: qOf(function (x) { return x.u === n; }).map(kItem) }; }) });
+    home();
+  }
+
   /* ================= ROUTER ================= */
   document.getElementById('vocabBtn').innerHTML = I('book') + '<span>Vocabulary</span>';
   function route(fresh) {
@@ -557,6 +580,7 @@
       case 'labs': return labsPage();
       case 'lab': return labPage(p[1]);
       case 'steps': return p[1] ? stepPage(p[1]) : stepsPage();
+      case 'arcade': case 'present': case 'printtest': return kitTool(p);
       default: return home();
     }
   }

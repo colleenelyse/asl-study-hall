@@ -430,6 +430,7 @@ h2 .k-ic,.ughead .k-ic{color:var(--accent)}
 <p class="for-teachers" style="text-align:center;margin:12px 16px 28px;font-size:15px;color:inherit;opacity:.9"><a href="teachers.html" style="color:inherit;text-decoration:underline">For teachers: a one-page guide to using this site in class</a></p>
 <script src="../kit/icons.js?v=153"></script>
 <script src="../kit/hub.js?v=3"></script>
+<script src="../kit/present.js?v=1"></script>
 <script src="core.js?v=153"></script>
 <script src="say.js?v=153"></script>
 <script src="a11y.js?v=153"></script>
@@ -748,6 +749,7 @@ h2 .k-ic,.ughead .k-ic{color:var(--accent)}
         '<a class="btn primary" href="#/' + a[0] + '">' + (p ? 'Continue' : 'Start') + ' →</a></div>');
     });
     prac.unshift({ href: '#/words/' + u.n, icon: C.ico('cards'), name: 'Unit ' + u.n + ' word quiz', sub: 'The words and equations for this unit' });
+    if (window.KPRES && presentCards(u.n).length) prac.splice(1, 0, { href: '#/present/' + u.n, icon: '🖥️', name: 'Present the cards', sub: 'For class: this unit’s words, one big card at a time on the board' });      // 2026-12-11 shared kit/present.js
     if (u.n === 4 || u.n === 7 || u.n === 9) prac.push({ href: '#/ions', icon: C.ico('cards'), name: 'Polyatomic ion flashcards', sub: 'Formula on the front, name on the back' });
     var nMissU = C.missList().filter(function (x) { return x.u === n; }).length;
     prac.push({ href: '#/missed', icon: C.ico('review'), name: 'My Missed Questions', sub: nMissU ? nMissU + ' from this unit: try them again until you get them right twice' : 'None yet. Problems you miss are saved here, so you can try them again.' });
@@ -814,6 +816,14 @@ h2 .k-ic,.ughead .k-ic{color:var(--accent)}
     return { plain: [C.ACT_MATTER, C.ACT_ISOTOPE, C.ACT_CLASSIFY, C.ACT_TRENDS, C.ACT_NAMES, C.ACT_LEWIS, C.ACT_POLARITY, C.ACT_IMF, C.ACT_BONDS, C.ACT_RXTYPES, C.ACT_PREDICT].filter(C.actOpen),
       acc: [C.ACT_AVGMASS, C.ACT_ECONFIG, C.ACT_ECONFIG, C.ACT_COULOMB, C.ACT_LEWIS, C.ACT_PREDICT, C.ACT_POLARITY, C.ACT_IMF, C.ACT_TRENDS, C.ACT_BONDS, C.ACT_NAMES].filter(C.actOpen) };
   }
+  /* 2026-12-11 Present the cards (kit/present.js): the unit's glossary words, one big card at a time for class. Same words as the word quiz (Accel words only on the Accel track). */
+  function presentCards(n) { return (C.GLOSSARY || []).filter(function (e) { return e.u.indexOf(n) >= 0 && (!e.a || C.track() !== 'prep') && !C.qOff(e.t); })
+    .map(function (e) { return [C.esc(e.t), C.esc(e.d) + (e.eq ? '<br><br><b>' + C.esc(e.eq) + '</b>' : '')]; }); }
+  function presentPage(n) {
+    var u = UNITS.filter(function (x) { return x.n === n; })[0];
+    if (!u || !C.unitOpen(n) || !window.KPRES) return home();
+    window.KPRES.mount(stage, { title: 'Unit ' + n + ' words', back: ['#/unit/' + n + '/practice', 'Unit ' + n], labels: ['Word', 'Meaning'], readAloud: true, cards: presentCards(n) });
+  }
   function route() {
     var p = (location.hash.replace(/^#\/?/, '') || '').split('/');
     window.scrollTo(0, 0);
@@ -825,6 +835,7 @@ h2 .k-ic,.ughead .k-ic{color:var(--accent)}
     if (p[0] === 'balance') return C.pageBalance(stage, p[1], p[2] == null ? null : parseInt(p[2], 10));
     if (p[0] === 'labs') return labsPage();
     if (p[0] === 'unit') return unitPage(parseInt(p[1], 10), p[2] || '');
+    if (p[0] === 'present') return presentPage(parseInt(p[1], 10));
     if (p[0] === 'review') return C.pageReview(stage, p);
     if (p[0] === 'review2') return C.pageReview2(stage, p);
     if (p[0] === 'testday') return C.pageTestDay(stage);

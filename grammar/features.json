@@ -552,6 +552,24 @@
    "match": [
     "badges"
    ]
+  },
+  {
+   "id": "arcade",
+   "name": "Arcade: Drag Strip and Mystery Cones (solo games on each skill's questions)",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "arcade"
+   ]
+  },
+  {
+   "id": "present",
+   "name": "Present the cards (one big rule card at a time, for class)",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "present"
+   ]
   }
  ]
 }

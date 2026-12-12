@@ -201,10 +201,11 @@
         }).join('') + '</ul>' },
       { key: 'practice', note: prac + ' of ' + L.length + ' lessons practiced', done: prac >= L.length,
         items: [{ href: '#/p/' + n, icon: I('practice'), name: 'Mixed Practice', sub: '12 questions from the whole unit' },
-          { href: '#/cards/' + n, icon: I('cards'), name: 'Flashcards', sub: U(n).cards.length + ' cards for Unit ' + n },
-          { href: '#/missed/' + n, icon: I('review'), name: 'Practice Missed Questions', sub: nm ? nm + ' waiting from this unit' : 'None waiting right now' }].concat(summitOn() && (n === 1 || n === 4) ? [{ href: '#/summit', icon: I('game'), name: 'Summit or Sea Floor (game)', sub: n === 1 ? 'Midpoints lead you up the mountain' : 'Transformations lead you up the mountain' }] : []).concat(stepsFor(n).map(function (id) { var k = GEO.steps[id]; return { href: '#/steps/' + id, icon: I('example'), name: 'Step by Step: ' + esc(k.name), sub: k.blurb }; })),
+          { href: '#/cards/' + n, icon: I('cards'), name: 'Flashcards', sub: U(n).cards.length + ' cards for Unit ' + n }].concat(kitOn('present', 'KPRES') ? [{ href: '#/present/' + n, icon: '🖥️', name: 'Present the cards', sub: 'For class: one big card at a time on the board' }] : []).concat([
+          { href: '#/missed/' + n, icon: I('review'), name: 'Practice Missed Questions', sub: nm ? nm + ' waiting from this unit' : 'None waiting right now' }].concat(summitOn() && (n === 1 || n === 4) ? [{ href: '#/summit', icon: I('game'), name: 'Summit or Sea Floor (game)', sub: n === 1 ? 'Midpoints lead you up the mountain' : 'Transformations lead you up the mountain' }] : []).concat(stepsFor(n).map(function (id) { var k = GEO.steps[id]; return { href: '#/steps/' + id, icon: I('example'), name: 'Step by Step: ' + esc(k.name), sub: k.blurb }; }))),
         html: U(n).traps.length ? '<details class="more sec"><summary>Common mistakes in this unit (' + U(n).traps.length + ')</summary>' + U(n).traps.map(function (t) { return '<div class="trap"><b>' + t[0] + '</b>' + t[1] + ' ' + spk(t[0] + '. ' + t[1]) + '</div>'; }).join('') + '</details>' : '' },
-      { key: 'quiz', done: best != null, items: [{ href: '#/test/' + n, icon: I('test'), name: 'Unit ' + n + ' Practice Test', sub: '20 questions. See your answers at the end.', best: best }] }
+      { key: 'quiz', done: best != null, items: [{ href: '#/test/' + n, icon: I('test'), name: 'Unit ' + n + ' Practice Test', sub: '20 questions. See your answers at the end.', best: best }] },
+      { key: 'games', items: arcadeTiles('/' + n) }      // 2026-12-11 shared Arcade (kit/arcade.js)
     ] };
     if (labs.length > 6) hub.simCap = 4;
     if (sec && !KHUB.has(hub, sec)) sec = '';
@@ -438,7 +439,8 @@
       '<div class="label">Units on my final</div><div class="chk" id="uset">' + avail.map(function (n) { return '<label><input type="checkbox" value="' + n + '"' + (sel.indexOf(n) >= 0 ? ' checked' : '') + '> Unit ' + n + ': ' + UNITS[n].name + '</label>'; }).join('') + '</div>' +
       '<div class="label sec" style="margin-top:24px">How many questions?</div><div class="chk" id="nset">' + [20, 30, 40].map(function (k) { return '<label><input type="radio" name="n" value="' + k + '"' + (k === 30 ? ' checked' : '') + '> ' + k + ' questions</label>'; }).join('') + '</div>' +
       '<div class="k-next" style="margin-top:24px"><p class="k-why">Final Review shows a hint and the full steps after every question. Practice Final saves the answers for the end, like the real test.</p><div class="row"><button class="k-btn k-primary" id="fr" type="button">Start Final Review</button><button class="k-btn k-secondary" id="pf" type="button">Take a Practice Final</button></div></div>' +
-      (store.best.final != null ? '<p class="mute">Practice Final best: ' + store.best.final + '%</p>' : '') + '</div>';
+      (store.best.final != null ? '<p class="mute">Practice Final best: ' + store.best.final + '%</p>' : '') +
+      (kitOn('printtest', 'KPRINT') ? '<p style="margin-top:16px">' + btn('#/printtest', '🖨️ Print a practice test', 'secondary') + ' <span class="mute">Paper test with an answer key, new questions each time.</span></p>' : '') + '</div>';
     page(h, 'Final Review');
     function go(test) {
       var us = [].map.call(app.querySelectorAll('#uset input:checked'), function (i) { return +i.value; });
@@ -551,6 +553,7 @@
   function gamesBox() {
     var off = window.ASLF && window.ASLF.show && window.ASLF.show('games') === false;
     var sm = summitOn() ? way('#/summit', 'game', 'Summit or Sea Floor', 'Solve for coordinates to climb a mountain or dive a trench') : '';
+    sm += arcadeTiles('').map(function (t) { return way(t.href, 'game', t.name, t.sub + ' (every open unit)'); }).join('');      // 2026-12-11 shared Arcade
     if (off && !sm) return '';
     return '<div class="label sec">Games</div><div class="ways">' + (off ? '' :
       way('#/solo', 'game', 'Play Solo', 'Seven geometry games, at your own pace') +
@@ -571,6 +574,24 @@
     spot.save({ href: '#/summit', label: 'Summit or Sea Floor', where: 'Coordinate climbing game', u: 1 });
     page(back('#/', 'All Units') + '<h2>' + I('game') + ' Summit or Sea Floor</h2><div id="smtbox"></div>', 'Summit or Sea Floor');
     window.SUMMIT.mount(document.getElementById('smtbox'), { pack: GEO.summitPack, key: 'aslcool-geometry-summit-v1' });
+  }
+
+  /* ================= 2026-12-11 shared study tools (kit/arcade.js, kit/present.js, kit/printtest.js): this site's questions and cards in the kit's common format ================= */
+  function kitOn(id, g) { return !!window[g] && unitOpen(id); }
+  function kFig(f) { try { return f ? GEO.fig(f) : ''; } catch (e) { return ''; } }
+  function kItem(it) { return { q: it.q, c: it.ch.map(function (c) { return c.t; }), a: 0, whys: it.ch.map(function (c) { return c.why; }), pic: kFig(it.f) }; }      // right answer first here; the kit shuffles
+  function arcadeTiles(post) { return kitOn('arcade', 'KARC') ? [{ href: '#/arcade/drag' + post, icon: '🏎️', name: 'Drag Strip', sub: 'Race 3 cars: right answers drive you forward' }, { href: '#/arcade/cones' + post, icon: '🎁', name: 'Mystery Cones', sub: 'Lift a traffic cone after every right answer' }] : []; }
+  function kitTool(p) {
+    var u = +p[p[0] === 'arcade' ? 2 : 1] || 0, units = ALLU.filter(ready).filter(uOpen), bk = u ? ['#/u/' + u, 'Unit ' + u] : ['#/', 'All Units'];
+    if (u && units.indexOf(u) < 0) return home();
+    page('<div id="kit-tool"></div>', p[0] === 'arcade' ? (p[1] === 'cones' ? 'Mystery Cones' : 'Drag Strip') : p[0] === 'present' ? 'Present the cards' : 'Print a practice test');
+    var el = document.getElementById('kit-tool');
+    if (p[0] === 'arcade' && kitOn('arcade', 'KARC')) return KARC.mount(el, { game: p[1], title: u ? 'Unit ' + u + ': ' + UNITS[u].name : 'Every open unit', back: bk, readAloud: true, other: '#/arcade/' + (p[1] === 'cones' ? 'drag' : 'cones') + (u ? '/' + u : ''),
+      items: qOf(function (x) { return !u || x.u === u; }).map(kItem) });
+    if (p[0] === 'present' && kitOn('present', 'KPRES') && u) return KPRES.mount(el, { title: 'Unit ' + u + ' flashcards', back: bk, readAloud: true, labels: ['Term', 'Meaning'],
+      cards: U(u).cards.filter(function (c) { return !qo(c[0]); }).map(function (c) { return [c[0] + (c[2] ? '<div>' + kFig(c[2]) + '</div>' : ''), c[1]]; }) });
+    if (p[0] === 'printtest' && kitOn('printtest', 'KPRINT')) return KPRINT.mount(el, { title: 'Geometry practice test', back: ['#/final', 'Final Review'], units: units.map(function (n) { return { id: n, name: 'Unit ' + n + ': ' + UNITS[n].name, items: qOf(function (x) { return x.u === n; }).map(kItem) }; }) });
+    home();
   }
 
   /* ================= ROUTER ================= */
@@ -597,6 +618,7 @@
       case 'solo': return classGames('solo');
       case 'steps': return p[1] ? stepPage(p[1]) : stepsPage();
       case 'summit': return summitPage();
+      case 'arcade': case 'present': case 'printtest': return kitTool(p);
       default: return home();
     }
   }

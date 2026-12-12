@@ -218,11 +218,11 @@
       '<div class="sem">Final exam review</div>' +
       '<div class="card"><div class="actions" style="margin-top:0">' +
       [['final', '#final', '🎓 Practice final', 1], ['mock', '#mock', '📝 Full mock exam', 1], ['frq', '#frq', '✍️ Free-response practice'], ['stim', '#stim', '📊 Charts, maps & cartoons'], ['essay', '#essay', '🗣️ Argument Essay builder'], ['cases', '#cases', '⚖️ Required cases'], ['docs', '#docs', '📜 Required documents'], ['graphs', '#graphs', '📊 Diagrams'], ['sheet', '#sheet', '📄 Cheat sheet'],
-        ['cardsall', '#cards/all', '🃏 All flashcards'], ['review', '#review', '🔁 Review my mistakes' + (bank ? ' (' + bank + ')' : '')]].filter(function (x) { return on(x[0]); })
+        ['cardsall', '#cards/all', '🃏 All flashcards'], ['printtest', '#printtest', '🖨️ Print a practice test'], ['review', '#review', '🔁 Review my mistakes' + (bank ? ' (' + bank + ')' : '')]].filter(function (x) { return on(x[0]); })
         .map(function (x) { return '<a class="btn' + (x[3] ? ' primary' : '') + (F && !F.open(x[0]) ? ' aslf-dim' : '') + '" href="' + x[1] + '">' + x[2] + '</a>'; }).join('') +
       '<a class="btn" href="#progress">📊 My progress</a></div></div>' +
       (on('class') || on('solo') ? '<div class="card cgentry"><div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><div style="flex:1;min-width:220px"><b style="font-size:18px">🎮 Games</b><div class="small">Play solo any time, at your own pace. Or play together in class: your teacher puts a game on the board, and you join with a code.</div></div>' + (on('class') ? '<a class="btn primary' + (F && !F.open('class') ? ' aslf-dim' : '') + '" href="#join">🙋 Join a class game</a><a class="btn" href="#class">📽️ Run a class game (teachers)</a>' : '') + '</div>' +
-        (on('solo') ? '<div class="sem" style="margin-top:12px">🎮 Play solo' + (F && !F.open('solo') ? F.mark('solo') : '') + '</div><div class="quick' + (F && !F.open('solo') ? ' aslf-dim' : '') + '">' + SOLO_GAMES.map(function (x) { return '<a class="qk" href="#solo/' + x[0] + '">' + x[1] + ' ' + x[2] + '</a>'; }).join('') + '<a class="qk" href="#solo">🎮 All solo games</a></div>' : '') + '</div>' : '') +
+        (on('solo') ? '<div class="sem" style="margin-top:12px">🎮 Play solo' + (F && !F.open('solo') ? F.mark('solo') : '') + '</div><div class="quick' + (F && !F.open('solo') ? ' aslf-dim' : '') + '">' + SOLO_GAMES.map(function (x) { return '<a class="qk" href="#solo/' + x[0] + '">' + x[1] + ' ' + x[2] + '</a>'; }).join('') + arcadeTiles('#arcade/', '').map(function (x) { return '<a class="qk" href="' + x.href + '">' + x.icon + ' ' + x.name + '</a>'; }).join('') + '<a class="qk" href="#solo">🎮 All solo games</a></div>' : '') + '</div>' : '') +
       '<div class="sem">Units</div><div class="utiles">' + tiles + '</div>' +
       (GV.labOrder.length ? '<div class="sem">Hands-on labs</div><div class="card"><div class="quick">' + GV.labOrder.map(function (id) { var l = GV.labs[id]; return '<a class="qk" href="#lab/' + id + '">' + l.icon + ' ' + l.name + '</a>'; }).join('') + '</div></div>' : ''));
   }
@@ -277,13 +277,14 @@
           '<div class="sem">📖 Lessons</div><div class="tnav">' + d.notes.map(function (n, i) { var num = (/^(\d+\.\d+)/.exec(n.h) || [])[1] || (i + 1); return '<button class="chipbtn' + (store.seen['n' + u + ':' + i] ? ' on' : '') + '" data-go="' + i + '" title="' + esc(n.h) + '">' + num + '</button>'; }).join('') + '</div>' +
           d.notes.map(function (n, i) { return lessonCard(u, n, i, m.color); }).join('') },
       { key: 'practice', done: false,
-        items: on('u' + u + '.cards') ? [{ href: '#cards/' + u, icon: '🃏', name: 'Flashcards' + mk('u' + u + '.cards'), sub: d.cards.length + ' cards' }] : [],
+        items: on('u' + u + '.cards') ? [{ href: '#cards/' + u, icon: '🃏', name: 'Flashcards' + mk('u' + u + '.cards'), sub: d.cards.length + ' cards' }].concat(on('present') && window.KPRES ? [{ href: '#present/' + u, icon: '🖥️', name: 'Present the cards' + mk('present'), sub: 'For class: one big card at a time on the board' }] : []) : [],
         html: traps ? '<div class="sem">⚠️ Common traps: the mistake and the fix</div><div class="trapgrid">' + traps + '</div>' : '' },
       { key: 'quiz', done: unitBest(u) != null,
         items: [].concat(on('u' + u + '.quiz') ? [{ href: '#quiz/' + u, icon: '❓', name: 'Quick quiz' + mk('u' + u + '.quiz'), sub: '10 from the whole unit', best: store.best['u' + u] }] : [],
           hard && on('u' + u + '.hard') ? [{ href: '#quiz/' + u + '/hard', icon: '🔥', name: 'AP-level challenge' + mk('u' + u + '.hard'), sub: '10 harder questions', best: store.best['u' + u + 'h'] }] : [],
           GV.exam && on('stim') && GV.exam.count(u) ? [{ href: '#stim/u/' + u, icon: '📊', name: 'Charts, maps & cartoons' + mk('stim'), sub: GV.exam.count(u) + ' AP-style questions with a stimulus', best: store.best['stim-u' + u] }] : [],
           d.frq && d.frq.length && on('u' + u + '.frq') ? [{ href: '#frq/' + u, icon: '✍️', name: 'Free response' + mk('u' + u + '.frq'), sub: d.frq.length + ' AP-style questions, scored with the AP rubric' }] : []) },
+      { key: 'games', items: arcadeTiles('#arcade/', '/' + u) },      // 2026-12-11 shared Arcade (kit/arcade.js)
     ] };
     hub.sections[0].items.length > 6 && (hub.simCap = 4); if (sec && !KHUB.has(hub, sec)) sec = '';
     page(sec ? ['#u/' + u, 'Unit ' + u] : ['#', 'Home'],
@@ -716,6 +717,19 @@
     (function next() { if (k >= files.length) return go(); var sc = document.createElement('script'); sc.src = files[k++]; sc.onload = next; sc.onerror = go; document.body.appendChild(sc); })();
   }
   GV.ui.runQuiz = runQuiz; GV.ui.page = page; GV.ui.dia = dia; GV.ui.st = function () { return store; }; GV.ui.save = save; GV.ui.units = UNITS; GV.ui.on = on; GV.ui.confetti = confetti; GV.ui.U = U; GV.ui.weighted = weighted; GV.ui.fromKey = fromKey;      // for exam.js (2026-12-11)
+  /* ---------- 2026-12-11 shared study tools (kit/arcade.js, kit/present.js, kit/printtest.js): this site's questions and cards in the kit's common format ---------- */
+  function kItem(it) { return { q: it.q, c: it.ch.map(function (c) { return c.t; }), a: 0, whys: it.ch.map(function (c) { return c.why; }), pic: it.s && GV.g ? GV.g(it.s) : '' }; }      // right answer first here; the kit shuffles
+  function arcadeTiles(pre, post) { return on('arcade') && window.KARC ? [{ href: pre + 'drag' + post, icon: '🏎️', name: 'Drag Strip' + mk('arcade'), sub: 'Race 3 cars: right answers drive you forward' }, { href: pre + 'cones' + post, icon: '🎁', name: 'Mystery Cones' + mk('arcade'), sub: 'Lift a traffic cone after every right answer' }] : []; }
+  function kitTool(p) {
+    var u = +p[p[0] === 'arcade' ? 2 : 1] || 0, units = ALL.filter(ready), back = u ? ['#u/' + u, 'Unit ' + u] : ['#', 'Home'];
+    if (u && units.indexOf(u) < 0) return page(['#', 'Home'], F && F.closed ? F.closed : '<div class="card">That unit isn’t open yet.</div>');
+    page(null, '<div id="kit-tool"></div>'); var el = document.getElementById('kit-tool');
+    if (p[0] === 'arcade' && window.KARC) return KARC.mount(el, { game: p[1], title: u ? 'Unit ' + u + ': ' + UNITS[u].name : 'Every open unit', back: back, readAloud: true, other: '#arcade/' + (p[1] === 'cones' ? 'drag' : 'cones') + (u ? '/' + u : ''),
+      items: [].concat.apply([], (u ? [u] : units).map(function (n) { return unitItems(n); })).map(kItem) });
+    if (p[0] === 'present' && window.KPRES && u) return on('u' + u + '.cards') ? KPRES.mount(el, { title: 'Unit ' + u + ' flashcards', back: back, readAloud: true, labels: ['Term', 'Definition'], cards: U(u).cards.filter(function (c) { return !qo(c[0]); }) }) : page(back, F.closed);
+    if (p[0] === 'printtest' && window.KPRINT) return KPRINT.mount(el, { title: 'AP Government practice test', back: ['#', 'Home'], units: units.map(function (n) { return { id: n, name: 'Unit ' + n + ': ' + UNITS[n].name, items: unitItems(n).map(kItem) }; }) });
+    page(['#', 'Home'], '<div class="card">This tool could not load. Check the internet and try again.</div>');
+  }
   function route() {
     stopTalk(); clearInterval(timerId);
     var h = location.hash.replace(/^#\/?/, ''), p = h.split('/');
@@ -724,9 +738,10 @@
       if (F && (p[0] === 'solo' ? !on('solo') : (p[0] === 'class' || /^join/.test(p[0])) && !on('class'))) return page(['#', 'Home'], F.closed);      // Teacher Portal switches (2026-12-11)
       if (p[0] === 'class' || p[0] === 'solo' || /^join/.test(p[0])) return classGames(/^join/.test(p[0]) ? 'join' : p[0] === 'solo' ? 'solo' : 'host');
       var gid = { final: 'final', review: 'review', graphs: 'graphs', graph: 'graphs', sheet: 'sheet', ra: 'ra', cases: 'cases', case: 'cases', docs: 'docs', doc: 'docs', u: 'u' + p[1],
-        quiz: 'u' + p[1] + (p[2] === 'hard' ? '.hard' : '.quiz'), cards: !p[1] || p[1] === 'all' ? 'cardsall' : 'u' + p[1] + '.cards', frq: p[1] ? 'u' + p[1] + '.frq' : 'frq', stim: 'stim', essay: 'essay', mock: 'mock' }[p[0]];
+        quiz: 'u' + p[1] + (p[2] === 'hard' ? '.hard' : '.quiz'), arcade: 'arcade', present: 'present', printtest: 'printtest', cards: !p[1] || p[1] === 'all' ? 'cardsall' : 'u' + p[1] + '.cards', frq: p[1] ? 'u' + p[1] + '.frq' : 'frq', stim: 'stim', essay: 'essay', mock: 'mock' }[p[0]];
       if (F && gid && !on(gid)) return page(['#', 'Home'], F.closed);      // a student following an old link to something that's off
       if (p[0] === 'u') return unitPage(+p[1], p[2] || '');
+      if (p[0] === 'arcade' || p[0] === 'present' || p[0] === 'printtest') return kitTool(p);
       if (p[0] === 'quiz') return quizRoute(+p[1], p[2], p[3]);
       if (p[0] === 'final') return finalPage();
       if (p[0] === 'review') return reviewPage();

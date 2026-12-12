@@ -87,14 +87,16 @@
     }).join('');
     var mb = best('mix:' + s.id);
     var mix = '<a class="act mixact" href="#mix/' + s.id + '"><span class="ai">' + ico('nv-mixed-review', 'aiimg') + '</span><span><span class="an">Mixed practice: Skill ' + s.num + '</span><br><span class="ap">15 questions from every Practice activity</span></span>' + (mb !== undefined ? '<span class="lt">' + mb + '%</span>' : '') + '</a>';
-    acts += '<a class="act" href="#cards/' + s.id + '"><span class="ai">' + ico('s-sticky', 'aiimg') + '</span><span><span class="an">Rule flashcards: Skill ' + s.num + '</span><br><span class="ap">Quick review of the rules, one card at a time</span></span></a>';
+    acts += '<a class="act" href="#cards/' + s.id + '"><span class="ai">' + ico('s-sticky', 'aiimg') + '</span><span><span class="an">Rule flashcards: Skill ' + s.num + '</span><br><span class="ap">Quick review of the rules, one card at a time</span></span></a>' +
+      (window.KPRES && !kOff('#cards/' + s.id) ? '<a class="act" href="#present/' + s.id + '"><span class="ai" aria-hidden="true">🖥️</span><span><span class="an">Present the cards: Skill ' + s.num + '</span><br><span class="ap">For class: one big rule card at a time on the board</span></span></a>' : '');
     var tried = s.acts.filter(function (a) { return best(s.id + ':' + a.id) !== undefined; }).length;
     /* 2026-12-11 unit hub (kit/hub.js): a skill page is a chooser (Learn · Practice · Quiz); each opens its own page (#s/trans/learn).
        Grammar has no simulators or games per skill, so those sections are left out. Links keep their old hrefs, so the Teacher Portal switches still hide them. */
     var hub = { base: '#s/' + s.id, backLabel: 'Return to Skill', sections: [
       { key: 'learn', blurb: 'The rules with examples. Tap 🔊 to hear any part.', note: s.notes.length + ' parts', done: tried > 0, html: '<div class="card">' + notes + '</div>' },
       { key: 'practice', blurb: 'One rule at a time. Every wrong answer tells you why.', note: (s.acts.length + 1) + ' activities · ' + tried + ' of ' + s.acts.length + ' practiced', done: tried >= s.acts.length, html: '<div class="card">' + acts + '</div>' },
-      { key: 'quiz', blurb: 'Mixed questions from the whole skill. See your score.', note: mb !== undefined ? 'Best ' + mb + '%' : 'Not taken yet', done: mb !== undefined, html: '<div class="card">' + mix + '</div>' }
+      { key: 'quiz', blurb: 'Mixed questions from the whole skill. See your score.', note: mb !== undefined ? 'Best ' + mb + '%' : 'Not taken yet', done: mb !== undefined, html: '<div class="card">' + mix + '</div>' },
+      { key: 'games', items: arcadeTiles('/' + s.id).filter(function (x) { return !kOff(x.href); }) }      // 2026-12-11 shared Arcade (kit/arcade.js)
     ] };
     if (sec && !KHUB.has(hub, sec)) sec = '';
     page(sec ? ['#s/' + s.id, 'Skill ' + s.num + ': ' + s.name] : ['#', 'All skills'],
@@ -1757,6 +1759,28 @@
   });
 
   /* ---------- router ---------- */
+  /* ---------- 2026-12-11 shared study tools (kit/arcade.js, kit/present.js): this site's multiple-choice items and rule cards in the kit's common format ---------- */
+  function kOff(h) { var F = window.ASLF; return !!(F && F.hit && !(F.teacher && !F.preview) && F.hit(h)); }
+  function kItems(s) {      // the same multiple-choice items the worksheet uses (no picture choices, no reading passages); hidden questions stay out
+    var out = []; s.acts.forEach(function (a) { if (a.type === 'mc' && !a.cimg) its(s, a).forEach(function (it) { if (it[4]) return;
+      var qt = it[0].replace(/^Which is (correct|punctuated correctly)\?$/, 'Which sentence is punctuated correctly?'), qh = blanked(qt);
+      if (a.hl) qh = qh.replace(/\[([^\]]+)\]/, '<mark class="hl">$1</mark>');
+      out.push({ q: (a.prompt && !/^Which/.test(qt) ? '<span style="display:block;font-size:.8em;font-weight:600;opacity:.8;margin-bottom:4px">' + esc(a.prompt) + '</span>' : '') + qh,
+        c: [it[1]].concat(it[3].map(function (w) { return w[0]; })).map(esc), a: 0, why: it[2], whys: [it[2]].concat(it[3].map(function (w) { return w[1]; })) }); }); });
+    return out;
+  }
+  function arcadeTiles(post) { return window.KARC ? [{ href: '#arcade/drag' + post, icon: '🏎️', name: 'Drag Strip', sub: 'Race 3 cars: right answers drive you forward' }, { href: '#arcade/cones' + post, icon: '🎁', name: 'Mystery Cones', sub: 'Lift a traffic cone after every right answer' }] : []; }
+  function kitTool(h) {
+    var arcade = h[0] === 'arcade', id = arcade ? h[2] : h[1], s = id ? skill(id) : null;
+    if (id && (!s || !skillOpen(s))) return page(['#', 'All skills'], '<div class="card" style="text-align:center"><h2>Not open yet</h2><p class="lead">Your teacher hasn’t opened this skill yet.</p></div>');
+    var back = s ? ['#s/' + s.id, 'Skill ' + s.num] : ['#', 'All skills'];
+    page(null, '<div id="kit-tool"></div>'); var el = document.getElementById('kit-tool');
+    if (arcade && window.KARC) return KARC.mount(el, { game: h[1], title: s ? 'Skill ' + s.num + ': ' + s.name : 'Skills 5–8', back: back, readAloud: true, other: '#arcade/' + (h[1] === 'cones' ? 'drag' : 'cones') + (s ? '/' + s.id : ''),
+      items: (s ? [s] : openSkills().filter(function (x) { return typeof x.num === 'number'; })).reduce(function (a, x) { return a.concat(kItems(x)); }, []) });
+    if (!arcade && window.KPRES && s && !kOff('#cards/' + s.id)) return KPRES.mount(el, { title: 'Skill ' + s.num + ' rule cards: ' + s.name, back: back, readAloud: true, labels: ['Question', 'Answer'],
+      cards: CARDS.filter(function (c) { return c[0] === s.id && !qo(c[1]); }).map(function (c) { return [c[1], c[2] + (c[3] ? '<br><span style="display:block;font-size:.7em;font-weight:500;opacity:.85;margin-top:.6em">Example: ' + c[3] + '</span>' : '')]; }) });
+    return page(['#', 'All skills'], '<div class="card">This tool could not load. Check the internet and try again.</div>');
+  }
   function route() {
     stopTalk();
     var h = location.hash.replace(/^#\/?/, '').split('/');
@@ -1765,6 +1789,7 @@
       var s = skill(h[1]), a = s && act(s, h[2]);
       if (a) { var go = function () { run(actQuestions(s, a), { title: 'Skill ' + s.num + ' · ' + a.title, key: s.id + ':' + a.id, back: ['#s/' + s.id, 'Skill ' + s.num + ': ' + s.name], again: go }); }; return go(); }
     }
+    if (h[0] === 'arcade' || h[0] === 'present') return kitTool(h);
     if (h[0] === 'traps') return trapsPage();
     if (h[0] === 'pos') return posPage();
     if (h[0] === 'punc') return puncPage();

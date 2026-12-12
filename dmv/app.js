@@ -366,6 +366,8 @@
       T('#/badges', '🎖️', 'My badges', BADGES.filter(function (b) { return S.badge.got[b[0]]; }).length + ' of ' + BADGES.length + ' earned') +
       T('#/signs', '🛑', 'All the signs', 'Every sign in the handbook, with what it means') +
       T('#/words', '📘', 'Driving words', 'Plain-word meanings of handbook words, with examples') +
+      (window.KPRES && GL.length && (!window.ASLF || window.ASLF.show('present')) ? T('#/present', '🖥️', 'Present the driving words', 'For class: one big card at a time on the board') : '') +
+      (window.KPRINT && (!window.ASLF || window.ASLF.show('printtest')) ? T('#/printtest', '🖨️', 'Print a practice test', 'Pick units; new questions each time, answer key on its own page') : '') +
       '</div></div>';
     h += '<div class="card"><h2>🪪 Getting your permit</h2><div class="tools">' +
       T('#/teen', '🧑‍🎓', 'Teen driver rules', 'What you can and can’t do with a permit') +
@@ -1437,6 +1439,15 @@
     return h + '</div><p class="small mute">' + (es ? 'Un guion escrito con el contenido del curso. Siempre revisa las reglas en la lección y el manual.' : 'A written script based on this course’s lessons. Always check the rules in the lesson and the handbook.') + '</p></div>';
   }
 
+  // ---------- 2026-12-11 shared study tools (kit/present.js, kit/printtest.js); the Arcade here is solo.js ----------
+  function kitTool(which) {
+    var es = D.lang === 'es', back = ['#/', es ? 'Curso' : 'Course'];
+    if (which === 'present') return KPRES.mount(main, { title: es ? 'Palabras de manejo' : 'Driving words', back: back, readAloud: true, labels: es ? ['Palabra', 'Significado'] : ['Word', 'Meaning'],
+      cards: GL.map(function (g) { return [esc((es ? g.es : g.en)[0]), esc(es ? g.def_es : g.def) + (g.ex ? '<br><br><i>' + (es ? 'Ejemplo: ' : 'Example: ') + esc(es ? g.ex_es : g.ex) + '</i>' : '')]; }) });
+    KPRINT.mount(main, { title: es ? 'Examen de práctica del permiso de Illinois' : 'Illinois permit practice test', back: back, count: 35, counts: [10, 20, 35, 50],
+      units: D.units.filter(function (u) { return unitOpen(u.id); }).map(function (u) { return { id: u.id, name: u.icon + ' ' + u.title,
+        items: D.bank.filter(function (q) { return q.unit === u.id && qOpen(q.id); }).map(function (q) { return { q: esc(q.q), c: q.choices.map(esc), a: q.answer, why: esc(q.why || '') + (q.page ? ' (' + (es ? 'pág. ' : 'page ') + esc(q.page) + ')' : ''), pic: q.sign ? signHtml(q.sign) : '', keep: q.choices.length === 2 && /^(true|verdadero)$/i.test(q.choices[0]) }; }) }; }) });
+  }
   // ---------- router ----------
   function route() {
     var h = location.hash.replace(/\?.*$/, ''), m;
@@ -1449,6 +1460,7 @@
     if ((m = /^#\/quiz\/([\w-]+)/.exec(h))) return quiz(m[1]);
     if ((m = /^#\/fix\/([\w-]+)/.exec(h))) return U[m[1]] ? fixUnit(m[1]) : home();
     if ((m = /^#\/sheet(?:\/([\w-]+))?$/.exec(h))) return sheets(m[1]);
+    if ((h === '#/present' && window.KPRES) || (h === '#/printtest' && window.KPRINT)) { kitTool(h.slice(2)); window.scrollTo(0, 0); return; }
     var pages = { '#/words': wordList, '#/test': test, '#/review': review, '#/missed': missed, '#/daily': daily, '#/numbers': numbers, '#/shapes': shapes, '#/who': who, '#/limit': limitGame, '#/road': roadGame, '#/range': function () { if (window.RANGE) window.RANGE.play(main); else home(); }, '#/mirror': function () { if (window.MIRROR) window.MIRROR.play(main); else home(); }, '#/wheel': function () { if (window.WHEEL) window.WHEEL.play(main); else home(); }, '#/signs': signLib, '#/teen': teen, '#/log': logPage, '#/bring': bring, '#/ready': ready, '#/badges': badgesPage, '#/games': gamesPage, '#/search': function () { lookup(decodeURIComponent((location.hash.split('?')[1] || '').replace(/\+/g, ' '))); }, '#/install': function () { installPage(); }, '#/class': function () { lazy(['class.js'], function () { if (location.hash.indexOf('#/class') === 0) window.CLASSGAMES ? window.CLASSGAMES.host(main) : home(); }); }, '#/join': function () { lazy(['class.js'], function () { if (location.hash.indexOf('#/join') === 0) window.CLASSGAMES ? window.CLASSGAMES.join(main) : home(); }); }, '#/drag': function () { window.SOLO ? window.SOLO.drag(main) : home(); }, '#/cones': function () { window.SOLO ? window.SOLO.cones(main) : home(); }, '#/mistake': function () { window.DRILLS3 ? window.DRILLS3.mistake(main) : home(); }, '#/reverse': function () { window.DRILLS3 ? window.DRILLS3.reverse(main) : home(); }, '#/turns': function () { window.DRILLS3 ? window.DRILLS3.turns(main) : home(); }, '#/control': function () { window.DRILLS3 ? window.DRILLS3.control(main) : home(); }, '#/size': function () { window.DRILLS3 ? window.DRILLS3.size(main) : home(); }, '#/sos': function () { window.DRILLS3 ? window.DRILLS3.sos(main) : home(); }, '#/moves': function () { window.DRILLS3 ? window.DRILLS3.moves(main) : home(); }, '#/parallel': function () { window.DRILLS3 ? window.DRILLS3.parallel(main) : home(); }, '#/detective': function () { window.DRILLS3 ? window.DRILLS3.detective(main) : home(); }, '#/pulled': function () { window.DRILLS3 ? window.DRILLS3.pulled(main) : home(); }, '#/match': signMatch, '#/spot': signSpot, '#/progress': progressPage, '#/tonight': function () { window.DRILLS3 ? window.DRILLS3.tonight(main) : home(); }, '#/final': finalGame, '#/visit': function () { window.DRILLS3 ? window.DRILLS3.visit(main) : home(); }, '#/buy': function () { window.DRILLS3 ? window.DRILLS3.buy(main) : home(); }, '#/hazard': function () { window.DRILLS ? window.DRILLS.hunt(main) : home(); }, '#/follow': function () { window.DRILLS ? window.DRILLS.follow(main) : home(); }, '#/hand': function () { window.DRILLS ? window.DRILLS.hand(main) : home(); }, '#/park': function () { window.DRILLS2 ? window.DRILLS2.park(main) : home(); }, '#/round': function () { window.DRILLS2 ? window.DRILLS2.round(main) : home(); }, '#/crash': function () { window.DRILLS2 ? window.DRILLS2.crash(main) : home(); }, '#/night': function () { window.DRILLS2 ? window.DRILLS2.night(main) : home(); }, '#/bus': function () { window.DRILLS3 ? window.DRILLS3.bus(main) : home(); }, '#/truck': function () { window.DRILLS3 ? window.DRILLS3.truck(main) : home(); }, '#/next': function () { window.DRILLS3 ? window.DRILLS3.next(main) : home(); }, '#/car': function () { window.DRILLS3 ? window.DRILLS3.car(main) : home(); } };
     (pages[h] || home)(); window.scrollTo(0, 0);
   }

@@ -926,6 +926,15 @@
    "match": [
     "words"
    ]
+  },
+  {
+   "id": "present",
+   "name": "Present the cards (one big flashcard at a time, for class)",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "present"
+   ]
   }
  ]
 }
