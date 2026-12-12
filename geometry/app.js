@@ -202,7 +202,7 @@
       { key: 'practice', note: prac + ' of ' + L.length + ' lessons practiced', done: prac >= L.length,
         items: [{ href: '#/p/' + n, icon: I('practice'), name: 'Mixed Practice', sub: '12 questions from the whole unit' },
           { href: '#/cards/' + n, icon: I('cards'), name: 'Flashcards', sub: U(n).cards.length + ' cards for Unit ' + n },
-          { href: '#/missed/' + n, icon: I('review'), name: 'Practice Missed Questions', sub: nm ? nm + ' waiting from this unit' : 'None waiting right now' }].concat(stepsFor(n).map(function (id) { var k = GEO.steps[id]; return { href: '#/steps/' + id, icon: I('example'), name: 'Step by Step: ' + esc(k.name), sub: k.blurb }; })),
+          { href: '#/missed/' + n, icon: I('review'), name: 'Practice Missed Questions', sub: nm ? nm + ' waiting from this unit' : 'None waiting right now' }].concat(summitOn() && (n === 1 || n === 4) ? [{ href: '#/summit', icon: I('game'), name: 'Summit or Sea Floor (game)', sub: n === 1 ? 'Midpoints lead you up the mountain' : 'Transformations lead you up the mountain' }] : []).concat(stepsFor(n).map(function (id) { var k = GEO.steps[id]; return { href: '#/steps/' + id, icon: I('example'), name: 'Step by Step: ' + esc(k.name), sub: k.blurb }; })),
         html: U(n).traps.length ? '<details class="more sec"><summary>Common mistakes in this unit (' + U(n).traps.length + ')</summary>' + U(n).traps.map(function (t) { return '<div class="trap"><b>' + t[0] + '</b>' + t[1] + ' ' + spk(t[0] + '. ' + t[1]) + '</div>'; }).join('') + '</details>' : '' },
       { key: 'quiz', done: best != null, items: [{ href: '#/test/' + n, icon: I('test'), name: 'Unit ' + n + ' Practice Test', sub: '20 questions. See your answers at the end.', best: best }] }
     ] };
@@ -549,11 +549,13 @@
 
   /* ================= GAMES (2026-12-11, Colleen: "build all seven"): class.js loads only when someone opens them. Teacher Portal: section "games", one switch per game ================= */
   function gamesBox() {
-    if (window.ASLF && window.ASLF.show && window.ASLF.show('games') === false) return '';
-    return '<div class="label sec">Games</div><div class="ways">' +
+    var off = window.ASLF && window.ASLF.show && window.ASLF.show('games') === false;
+    var sm = summitOn() ? way('#/summit', 'game', 'Summit or Sea Floor', 'Solve for coordinates to climb a mountain or dive a trench') : '';
+    if (off && !sm) return '';
+    return '<div class="label sec">Games</div><div class="ways">' + (off ? '' :
       way('#/solo', 'game', 'Play Solo', 'Seven geometry games, at your own pace') +
       way('#/join', 'game', 'Join a Class Game', 'Your teacher puts a game on the board; join with the code') +
-      way('#/class', 'game', 'Run a Class Game', 'For teachers: put a game on the projector') + '</div>';
+      way('#/class', 'game', 'Run a Class Game', 'For teachers: put a game on the projector')) + sm + '</div>';
   }
   function classGames(which) {
     function go() { if (window.GEOGAMES) window.GEOGAMES[which](app); else page('<div class="card">The games could not load. Check the internet and try again.</div>', 'Games'); }
@@ -562,6 +564,14 @@
     var sc = document.createElement('script'); sc.src = 'class.js?v=1'; sc.onload = go; sc.onerror = go; document.body.appendChild(sc);
   }
   function picStyle(v) { var K = 'aslcool-geometry-picstyle'; try { if (v) localStorage.setItem(K, v); return localStorage.getItem(K) || 'photo'; } catch (e) { return v || 'photo'; } }
+  /* ================= SUMMIT OR SEA FLOOR (2026-12-11, Colleen's idea): kit/summit-core.js + summit-pack.js ================= */
+  function summitOn() { return !!(window.SUMMIT && GEO.summitPack) && unitOpen('summit'); }
+  function summitPage() {
+    if (!summitOn()) return home();
+    spot.save({ href: '#/summit', label: 'Summit or Sea Floor', where: 'Coordinate climbing game', u: 1 });
+    page(back('#/', 'All Units') + '<h2>' + I('game') + ' Summit or Sea Floor</h2><div id="smtbox"></div>', 'Summit or Sea Floor');
+    window.SUMMIT.mount(document.getElementById('smtbox'), { pack: GEO.summitPack, key: 'aslcool-geometry-summit-v1' });
+  }
 
   /* ================= ROUTER ================= */
   document.getElementById('vocabBtn').innerHTML = I('book') + '<span>Vocabulary</span>';
@@ -586,6 +596,7 @@
       case 'join': return classGames('join');
       case 'solo': return classGames('solo');
       case 'steps': return p[1] ? stepPage(p[1]) : stepsPage();
+      case 'summit': return summitPage();
       default: return home();
     }
   }

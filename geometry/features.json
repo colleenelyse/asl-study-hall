@@ -936,6 +936,15 @@
    "added": "2026-12-11",
    "match": [
     "solo/climb"
+    ]
+  },
+  {
+   "id": "summit",
+   "name": "Summit or Sea Floor (coordinate climbing game)",
+   "kind": "section",
+   "added": "2026-12-11",
+   "match": [
+    "summit"
    ]
   }
  ]
