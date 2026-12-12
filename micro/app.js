@@ -850,6 +850,8 @@
      weighted by each unit's share of the exam and its Am I ready? status. Saved on this device (store.plan). Closed units are left out. */
   function dkey(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function dparse(k) { var p = k.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  /* Teacher Portal: a task whose page is closed (or in a closed unit) is left out of a new plan, and shows as Not open yet on a saved one. Teachers see everything. */
+  function planShut(h) { var F = window.ASLF; if (!F || (F.teacher && !F.preview)) return false; var m = /^#(?:u|quiz|frq|guide|drill\/[^\/]+)\/(\d)/.exec(h); return !!((F.hit && F.hit(h)) || (m && !unitOpen('u' + m[1]))); }
   function makePlan(exam, mins) {
     var start = new Date(); start.setHours(0, 0, 0, 0);
     var end = dparse(exam), days = [];
@@ -871,16 +873,19 @@
       if ((U(u).frq || []).length) L.push(['#frq/' + u, '✍️ One Unit ' + u + ' free-response question']);
       L.push(['#u/' + u + '/practice', '🎯 A Unit ' + u + ' practice drill of your choice']);
       L.push(['#quiz/' + u, '❓ Unit ' + u + ' quick quiz again: aim for 80%+']);
-      q[u] = { L: L, i: 0, w: m.wt * F[r.st], used: 0 };
+      L = L.filter(function (t) { return !planShut(t[0]); });
+      q[u] = { L: L, i: 0, w: L.length ? m.wt * F[r.st] : 0, used: 0 };
     });
     var tail = [];   // the last two days: review, then a full practice test
     if (days.length >= 3) tail = [[['#review', '🔁 Review my mistakes'], ['#sheet', '📄 Cheat sheet: write it out from memory, then check']], [[mins >= 60 ? '#mock' : '#final', mins >= 60 ? '🏁 Mock AP exam (timed)' : '🎓 Practice final (all 6 units)'], ['#ready', '🎯 Check Am I ready?']]];
+    tail = tail.map(function (d) { var k = d.filter(function (t) { return !planShut(t[0]); }); return k.length ? k : [['#ready', '🎯 Check Am I ready?']]; });
+    if (!open.some(function (u) { return q[u].w; })) return null;
     var plain = days.length - tail.length, out = [];
     for (var di = 0; di < days.length; di++) {
       var tasks = [];
       if (di >= plain) tasks = tail[di - plain].slice();
       else {
-        if (per >= 2) tasks.push(['#daily', '📅 Daily 10 (warm-up)']);
+        if (per >= 2 && !planShut('#daily')) tasks.push(['#daily', '📅 Daily 10 (warm-up)']);
         while (tasks.length < per) {
           /* the unit furthest behind its fair share of the exam weight goes next */
           var best = null; open.forEach(function (u) { var x = q[u]; if (!x.w) return; var sc = x.used / x.w; if (!best || sc < q[best].used / q[best].w) best = u; });
@@ -911,7 +916,7 @@
           var dt = dparse(d.d), isT = d.d === today, past = d.d < today, all = d.t.every(function (t, j) { return pl.done[i + '-' + j]; });
           var head = (isT ? '⭐ Today · ' : '') + dt.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }) + (all ? ' ✅' : '');
           return '<details class="card pday"' + (isT || (!past && i === 0) ? ' open' : '') + ' style="padding:12px 16px' + (isT ? ';border:2px solid var(--purple)' : '') + '"><summary style="font-weight:800;cursor:pointer">' + head + ' <span class="small">(' + d.t.length + ' tasks, about ' + d.t.length * 15 + ' minutes)</span></summary>' +
-            d.t.map(function (t, j) { var k = i + '-' + j, on = !!pl.done[k]; return '<div style="display:flex;gap:10px;align-items:center;margin:8px 0"><input type="checkbox" class="ptick" data-k="' + k + '"' + (on ? ' checked' : '') + ' aria-label="Done: ' + esc(t[1].replace(/<[^>]+>/g, '')) + '" style="width:22px;height:22px;flex:0 0 auto"><a href="' + t[0] + '"' + (on ? ' style="opacity:.6;text-decoration:line-through"' : '') + '>' + t[1] + '</a></div>'; }).join('') + '</details>';
+            d.t.map(function (t, j) { var k = i + '-' + j, on = !!pl.done[k]; return '<div style="display:flex;gap:10px;align-items:center;margin:8px 0"><input type="checkbox" class="ptick" data-k="' + k + '"' + (on ? ' checked' : '') + ' aria-label="Done: ' + esc(t[1].replace(/<[^>]+>/g, '')) + '" style="width:22px;height:22px;flex:0 0 auto">' + (planShut(t[0]) ? '<span style="opacity:.6">' + t[1] + ' <span class="small">🔒 Not open yet</span></span>' : '<a href="' + t[0] + '"' + (on ? ' style="opacity:.6;text-decoration:line-through"' : '') + '>' + t[1] + '</a>') + '</div>'; }).join('') + '</details>';
         }).join('');
     }
     var intro = 'Pick your exam date and how much time you have each day. You get a day-by-day list of 15-minute tasks. Units that are a bigger part of the exam, and units you have practiced least, get more time. Tick each task when you finish it.';
