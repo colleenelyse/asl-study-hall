@@ -4,7 +4,7 @@
 (function () {
   var app = document.getElementById('app');
   var KEY = 'aslcool-algebra2-v1';
-  var store = { read: {}, tq: {}, miss: {}, best: {}, cards: {}, daily: {}, cur: null, finalU: null };
+  var store = { read: {}, tq: {}, miss: {}, best: {}, cards: {}, daily: {}, cur: null, finalU: null, plan: null, planU: null };
   try { var sv = JSON.parse(localStorage.getItem(KEY)); if (sv) for (var k in store) if (sv[k] != null) store[k] = sv[k]; } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
   var spot = window.KIT ? KIT.spot('algebra2') : { save: function () {}, get: function () { return null; } };
@@ -58,6 +58,7 @@
   /* ---------- progress (this browser only) ---------- */
   function rec(it, ok) {
     var t = store.tq[it.t] || []; t.push(ok ? 1 : 0); if (t.length > 12) t = t.slice(-12); store.tq[it.t] = t;
+    var pi = store.plan && store.plan.items[it.t]; if (pi && !pi.ok) { pi.r = (pi.r || []).concat(ok ? 1 : 0).slice(-10); }      // study list (Where Should I Start?)
     if (!ok) store.miss[it.key] = 0;
     else if (store.miss[it.key] != null) { store.miss[it.key]++; if (store.miss[it.key] >= 2) delete store.miss[it.key]; }
     save();
@@ -191,6 +192,7 @@
     var labs = Object.keys(GEO.labs || {}).length && on('labs'), steps = stepsFor().length > 0;
     var tree = { q: 'What are you getting ready for?', opts: [
       on('final') || on('pfinal') ? { key: 'final', icon: '🎓', label: 'The Semester 1 final (Dec 16–18)', sub: '50 multiple-choice questions on your Chromebook. Desmos and one note sheet allowed', next: { q: 'What do you want to work on?', opts: [
+        on('check') ? (function () { var nl = planLeft(); return { key: 'check', href: '#/check', icon: '🧭', label: nl >= 0 ? 'My study list' : 'Where should I start?', sub: nl > 0 ? nl + ' lesson' + (nl > 1 ? 's' : '') + ' left to work on' : nl === 0 ? 'All done. Take the check again any time' : 'One question per lesson. You get a list of what to study first' }; })() : null,
         part('a', 'Practice Exam A: Units 1–3', [1, 2, 3], 28, 'Functions, graphs of quadratics, and solving quadratics'),
         part('b', 'Practice Exam B: Units 4–5', [4, 5], 22, 'Polynomials, and exponents and roots'),
         { key: 'all', icon: '🎓', label: 'The whole final', sub: 'All 5 units, set up like the real test', title: 'The whole final', items: [
@@ -228,7 +230,8 @@
     var h = (window.KPATH ? '<div class="k-bar"><a class="k-btn k-tertiary" href="#/">← Help me choose</a></div>' : '') + nextCard();
     if (!window.ASLF || window.ASLF.show('final')) h += '<section class="card final"><span class="bigic">' + I('test') + '</span><div class="ntxt"><b>Semester 1 Final Review</b><span class="where">A 50-question practice final like the real one, or review just the units you pick.</span></div>' + btn('#/final', 'Start Final Review', 'secondary') + '</section>';
     var nm = missKeys().length;
-    h += '<div class="label sec">Recommended Review</div><div class="ways">' +
+    var nl = planLeft();
+    h += '<div class="label sec">Recommended Review</div><div class="ways">' + (unitOpen('check') ? way('#/check', 'review', nl >= 0 ? 'My Study List' : 'Where Should I Start?', nl > 0 ? nl + ' lesson' + (nl > 1 ? 's' : '') + ' left to work on' : nl === 0 ? 'All done. Take the check again any time' : 'One question per lesson, then a list of what to study first') : '') +
       way('#/daily', 'review', 'Daily 10', dailyDone() ? 'Done today ✓ · do another round any time' : '10 questions picked for you, about 5 minutes') +
       way('#/missed', 'review', 'Practice Missed Questions' + (nm ? ' (' + nm + ')' : ''), nm ? 'Get each one right twice to clear it' : 'Questions you miss will wait here') + '</div>';
     h += '<div class="label sec">Units</div><div class="units">' + ALLU.map(function (n) {
@@ -416,6 +419,7 @@
       if (o.bestKey) { if (store.best[o.bestKey] == null || pc > store.best[o.bestKey]) store.best[o.bestKey] = pc; }
       if (o.kind === 'daily') { var d = today(), dl = store.daily || {}; if (dl.d !== d) { dl.streak = dl.d === yesterday() ? (dl.streak || 0) + 1 : 1; dl.d = d; } store.daily = dl; }
       save();
+      if (o.kind === 'check') { makePlan(st, o.units); return planPage(st); }
       var wrong = st.log.filter(function (x) { return !x.ok; });
       var nx = recommend(o, wrong.length, total);
       var h = '<div class="k-bar"><a class="k-btn k-tertiary" href="' + o.back[0] + '">← ' + esc(o.back[1]) + '</a><span class="k-name">' + esc(o.sub || '') + ' · <b>' + esc(o.title) + '</b></span><span class="k-prog">Finished</span></div>' +
@@ -424,17 +428,20 @@
         '<div class="k-next"><p class="k-why">Recommended next: ' + esc(nx.why) + '</p><a class="k-btn k-primary" href="' + nx.href + '">' + esc(nx.label) + '</a></div>' +
         '<div class="k-more">' + (wrong.length && nx.href.indexOf('#/missed') !== 0 ? btn('#/missed' + (o.u ? '/' + o.u : ''), 'Practice Missed Questions') : '') + '<button class="k-btn k-secondary" id="again" type="button">Try Again</button>' +
         (o.u ? btn('#/u/' + o.u, 'Return to Unit') : '') + btn('#/', 'All Units', 'tertiary') + '</div></div>';
-      h += '<h3 class="sec">Review Answers</h3><ul class="rlist">' + st.log.map(function (x, i) {
-        var it = Q[x.k]; if (!it) return '';
-        var right = it.ch.filter(function (c) { return c.ok; })[0], mine = it.ch.filter(function (c) { return c.t === x.pick; })[0];
-        return '<li class="' + (x.ok ? 'ok' : 'no') + '"><details' + (x.ok ? '' : (o.test ? ' open' : '')) + '><summary>' + (x.ok ? '✓' : '✗') + ' Question ' + (i + 1) + ' · ' + esc(lname(it.t)) + '</summary>' +
-          (it.f ? fig(it.f) : '') + '<p>' + it.q + '</p>' + (x.ok ? '<p><b>Your answer: ' + right.t + '</b> ✓ ' + right.why + '</p>' :
-            '<p><b>You picked: ' + x.pick + '</b> ✗ ' + (mine ? mine.why : '') + '</p><p><b>Correct answer: ' + right.t + '</b> ' + right.why + '</p>') +
-          (it.sol.length ? '<ol class="steps">' + it.sol.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>' : '') + '</details></li>';
-      }).join('') + '</ul>';
+      h += reviewList(st, o);
       page(h, o.title + ' results');
       document.getElementById('again').onclick = function () { store.cur = null; save(); route(true); };
     }
+  }
+  function reviewList(st, o) {
+    return '<h3 class="sec">Review Answers</h3><ul class="rlist">' + st.log.map(function (x, i) {
+      var it = Q[x.k]; if (!it) return '';
+      var right = it.ch.filter(function (c) { return c.ok; })[0], mine = it.ch.filter(function (c) { return c.t === x.pick; })[0];
+      return '<li class="' + (x.ok ? 'ok' : 'no') + '"><details' + (x.ok ? '' : (o.test ? ' open' : '')) + '><summary>' + (x.ok ? '✓' : '✗') + ' Question ' + (i + 1) + ' · ' + esc(lname(it.t)) + '</summary>' +
+        (it.f ? fig(it.f) : '') + '<p>' + it.q + '</p>' + (x.ok ? '<p><b>Your answer: ' + right.t + '</b> ✓ ' + right.why + '</p>' :
+          '<p><b>You picked: ' + x.pick + '</b> ✗ ' + (mine ? mine.why : '') + '</p><p><b>Correct answer: ' + right.t + '</b> ' + right.why + '</p>') +
+        (it.sol.length ? '<ol class="steps">' + it.sol.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>' : '') + '</details></li>';
+    }).join('') + '</ul>';
   }
   function recommend(o, nWrong, total) {
     var u = o.u, low = nWrong / (total || 1) > 0.3;
@@ -490,6 +497,69 @@
     if (out.length < 10) add(qOf(function (q) { return q.u === ALLU.filter(ready).filter(uOpen)[0]; }), 10 - out.length);
     runQuiz({ id: 'd' + today(), title: 'Daily 10', sub: 'Review', items: shuffle(out), back: ['#/', 'All Units'], kind: 'daily' });
   }
+
+  /* ================= 2026-12-12 WHERE SHOULD I START? (Colleen: "make this site most useful for students in exam prep")
+     One question from each lesson of the units picked, answers at the end, then a study list: the lessons missed come first, each with
+     Lesson, Practice, and Step by Step. A lesson clears from the list after 4 of its last 5 practice answers are right. Saved in this browser only. ================= */
+  function lessonShut(id) { var AF = window.ASLF; return !!(AF && AF.hit && !(AF.teacher && !AF.preview) && (AF.hit('#/p/' + id) || AF.hit('#/l/' + id))); }
+  function planLeft() { var p = store.plan; if (!p) return -1; return Object.keys(p.items).filter(function (id) { return LESS[id] && uOpen(LESS[id].u) && !p.items[id].ok && !planDone(p.items[id]); }).length; }
+  function planDone(pi) { var r = pi.r || [], l5 = r.slice(-5); return l5.length >= 5 && l5.reduce(function (a, b) { return a + b; }, 0) >= 4; }
+  function checkPage(arg) {
+    var avail = ALLU.filter(ready).filter(uOpen);
+    if (!avail.length) return home();
+    if (store.plan && arg !== 'new') return planPage(null);
+    var sel = store.planU || avail.slice();
+    function nLess(us) { return us.reduce(function (a, n) { return a + U(n).lessons.filter(function (L) { return !lessonShut(L.id); }).length; }, 0); }
+    var h = back('#/', 'All Units') + '<div class="card"><h2>🧭 Where Should I Start?</h2>' +
+      '<p class="lead">Answer <b>one question from each lesson</b>. You see the answers at the end, along with a <b>study list</b>: the lessons to work on first, with a button to practice each one.</p>' +
+      '<ul class="mute" style="margin:6px 0 14px;padding-left:1.2em;line-height:1.6"><li>About 1 minute per question. You can stop and come back.</li><li>Desmos and scratch paper are fine, like on the real final.</li><li>This is a quick look, not a grade. A lucky guess can hide a weak spot, so take a practice test after you study.</li></ul>' +
+      '<div class="label">Units to check</div><div class="chk" id="cset">' + avail.map(function (n) { return '<label><input type="checkbox" value="' + n + '"' + (sel.indexOf(n) >= 0 ? ' checked' : '') + '> <span>Unit ' + n + ': ' + UNITS[n].name + ' <span class="mute" style="white-space:nowrap">(' + nLess([n]) + ' questions)</span></span></label>'; }).join('') + '</div>' +
+      '<div class="row" style="margin-top:16px"><button class="k-btn k-primary" id="cgo" type="button">Start the Check</button>' + (store.plan ? btn('#/check', 'Back to My Study List', 'secondary') : btn('#/', 'All Units', 'tertiary')) + '</div></div>';
+    page(h, 'Where Should I Start?');
+    document.getElementById('cgo').onclick = function () {
+      var us = [].map.call(app.querySelectorAll('#cset input:checked'), function (i) { return +i.value; });
+      if (!us.length) { alert('Pick at least one unit.'); return; }
+      store.planU = us; save(); location.hash = '#/checkrun/' + us.join('');
+    };
+  }
+  function checkRun(us) {
+    var units = String(us || '').split('').map(Number).filter(ready).filter(uOpen), items = [];
+    if (!units.length) return checkPage('new');
+    units.forEach(function (n) { U(n).lessons.forEach(function (L) {
+      if (lessonShut(L.id)) return;
+      var pool = qOf(function (q) { return q.t === L.id; }), easy = pool.filter(function (q) { return q.lvl === 1; });
+      var q = shuffle(easy.length ? easy : pool)[0]; if (q) items.push(q);
+    }); });
+    runQuiz({ id: 'ck' + units.join(''), title: 'Where Should I Start?', sub: 'Units ' + units.join(', '), units: units, items: items, back: ['#/', 'All Units'], test: true, kind: 'check' });      // lesson order, so it feels like a walk through the course
+  }
+  function makePlan(st, units) {
+    var items = {};
+    st.log.forEach(function (x) { var it = Q[x.k]; if (it) items[it.t] = { ok: !!x.ok, r: [] }; });
+    store.plan = { d: today(), us: units, items: items }; save();
+  }
+  function planPage(st) {
+    var p = store.plan; if (!p) return checkPage('new');
+    var ids = ORDER.filter(function (id) { return p.items[id] && LESS[id] && uOpen(LESS[id].u); });
+    var miss = ids.filter(function (id) { return !p.items[id].ok; }), good = ids.filter(function (id) { return p.items[id].ok; });
+    var left = miss.filter(function (id) { return !planDone(p.items[id]); }), first = left[0];
+    function st8(id) { var pi = p.items[id], r = pi.r || []; if (planDone(pi)) return '<span class="k-status k-done">✓ Done</span>'; if (!r.length) return '<span class="k-status k-new">○ Not started</span>'; var l5 = r.slice(-5); return '<span class="k-status k-going">◐ ' + l5.reduce(function (a, b) { return a + b; }, 0) + ' of last ' + l5.length + ' right</span>'; }
+    function row(id) { var x = LESS[id], sid = GEO.stepsLesson && GEO.stepsLesson[id];
+      return '<li class="plan-row' + (planDone(p.items[id]) ? ' done' : '') + '" style="--uc:' + uc(x.u) + '"><div class="plan-t"><b>Lesson ' + id + ': ' + esc(x.L.h) + '</b> ' + st8(id) + '</div><div class="row">' +
+        btn('#/p/' + id, 'Practice ' + id, planDone(p.items[id]) ? 'secondary' : 'primary', 'practice') + btn('#/l/' + id, 'Lesson ' + id) + (sid && stepOn(sid) ? btn('#/steps/' + sid, 'Step by Step', 'tertiary') : '') + '</div></li>'; }
+    var h = (st ? '<div class="k-bar"><a class="k-btn k-tertiary" href="#/">← All Units</a><span class="k-name">Units ' + p.us.join(', ') + ' · <b>Where Should I Start?</b></span><span class="k-prog">Finished</span></div>' : back('#/', 'All Units')) +
+      '<div class="card k-results"><h2 class="k-score">' + (st ? st.right + ' of ' + st.keys.length + ' correct' : '🧭 My Study List') + '</h2>' +
+      '<p class="k-sub">' + (!miss.length ? 'You got a question right in every lesson you checked. Nice work.' : left.length ? left.length + ' lesson' + (left.length > 1 ? 's' : '') + ' to work on' + (left.length < miss.length ? ' (' + (miss.length - left.length) + ' done)' : '') + '. A lesson is done when you get 4 of its last 5 practice questions right.' : 'Every lesson on your list is done. Great work.') + '</p>' +
+      '<div class="k-next"><p class="k-why">Recommended next: ' + (first ? 'practice Lesson ' + first + ', ' + esc(LESS[first].L.h) + '.' : 'see how you do on a test like the real final.') + '</p>' +
+      (first ? btn('#/p/' + first, 'Practice ' + first, 'primary', 'practice') : btn(p.us.length === 5 && open5() ? '#/pfinal/12345/50' : '#/pfinal/' + p.us.join('') + '/' + Math.max(10, Math.min(50, p.us.reduce(function (a, n) { return a + BLUEPRINT[n]; }, 0))), 'Take a Practice Test', 'primary')) + '</div>' +
+      '<div class="k-more"><a class="k-btn k-secondary" href="#/check/new">Take the Check Again</a>' + btn('#/', 'All Units', 'tertiary') + '</div></div>';
+    if (miss.length) h += '<h3 class="sec">Study these first</h3><ul class="plan">' + miss.map(row).join('') + '</ul>';
+    if (good.length) h += '<details class="card plan-good"' + (miss.length ? '' : ' open') + '><summary><b>These looked good (' + good.length + ')</b></summary><p class="mute">One right answer each. Keep them fresh with the Daily 10.</p><ul class="plan-ok">' + good.map(function (id) { return '<li><a href="#/l/' + id + '">Lesson ' + id + ': ' + esc(LESS[id].L.h) + '</a></li>'; }).join('') + '</ul></details>';
+    h += '<p class="mute" style="margin-top:14px">Checked ' + p.d + '. Saved in this browser only.</p>';
+    if (st) h += reviewList(st, { test: true });
+    page(h, 'My Study List');
+    if (st && history.replaceState) history.replaceState(null, '', '#/check');      // a reload shows the list instead of starting a new check
+  }
+  function open5() { return ALLU.every(function (n) { return ready(n) && uOpen(n); }); }
 
   /* ================= FINAL ================= */
   function finalPage() {
@@ -641,6 +711,8 @@
       case 'test': return testRoute(+p[1]);
       case 'missed': return missedRoute(p[1]);
       case 'daily': return dailyRoute();
+      case 'check': return checkPage(p[1]);
+      case 'checkrun': return checkRun(p[1]);
       case 'final': return finalPage();
       case 'freview': return finalRun(false, p[1], p[2]);
       case 'pfinal': return finalRun(true, p[1], p[2]);

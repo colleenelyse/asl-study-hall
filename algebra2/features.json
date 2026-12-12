@@ -640,6 +640,15 @@
    ]
   },
   {
+   "id": "check",
+   "name": "Where Should I Start? (one question per lesson, then a study list)",
+   "kind": "section",
+   "added": "2026-12-12",
+   "match": [
+    "check"
+   ]
+  },
+  {
    "id": "cards",
    "name": "All flashcards",
    "kind": "section",
