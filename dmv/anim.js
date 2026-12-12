@@ -962,7 +962,7 @@
   function mount(box) {
     var sc = S[box.getAttribute('data-anim')]; if (!sc || box.getAttribute('data-on')) return;
     box.setAttribute('data-on', '1');
-    var part = 0, data, svg, world, cars, t = 0, last = 0, playing = false, raf = 0, end = 0;
+    var part = Math.max(0, Math.min(sc.parts.length - 1, +(box.getAttribute('data-part') || 0) || 0)), data, svg, world, cars, t = 0, last = 0, playing = false, raf = 0, end = 0;   // data-part: open on that part
     box.innerHTML = (sc.parts.length > 1 ? '<div class="atabs">' + sc.parts.map(function (p, i) { return '<button class="btn sm" data-p="' + i + '">' + p.label + '</button>'; }).join('') + '</div>' : '') +
       '<div class="astage"></div><div class="acap" role="status"></div>' +
       '<div class="actl"><button class="btn sm main" data-a="play">▶ Play</button><button class="btn sm" data-a="again">↺ Watch again</button></div>';
@@ -1029,5 +1029,7 @@
     if (dbg) { var dp = /[?&]animp=([0-9])/.exec(location.search); if (dp && sc.parts[+dp[1]]) { part = +dp[1]; build(); } t = Math.min(end, +dbg[1]); draw(); return; }
     if (!reduce) play();
   }
-  window.ANIM = { has: function (n) { return !!S[n]; }, mount: function (root) { [].forEach.call((root || document).querySelectorAll('[data-anim]'), mount); }, scenes: S, ART: ART };
+  // 2026-12-12: quiz questions whose explanation has an animation here (checked one by one). 'scene:2' opens on that part.
+  var FORQ = {"spl-8":"bicyclist","b34":"car-door","share-10":"car-door","a61":"center-turn-lane","a50":"crosswalk","a51":"crosswalk","a28":"emergency","tf-c4-5":"emergency","ss-5":"emergency","a37":"school-bus","b1":"following","b3":"following","tf-c11-3":"following","tf-c11-4":"following","safe-1":"following","safe-2":"following","a44":"four-way-stop","a45":"four-way-stop","a46":"four-way-stop","row-1":"four-way-stop","row-2":"four-way-stop","a33":"funeral","tf-c4-22":"funeral","ss-14":"funeral","a68":"lane-change","tf-c4-9":"lane-change","spl-14":"lane-change","a47":"left-turn","row-4":"left-turn","b35":"motorcycle","tf-c5-2":"motorcycle","share-6":"motorcycle","a30":"move-over","ss-3":"move-over","ss-4":"move-over","a29":"move-over","b38":"no-zones","b39":"no-zones","share-11":"no-zones","a87":"parallel-park","psl-3":"parallel-park","tf-c4-1":"passing","spl-6":"passing","spl-7":"passing","psl-13":"pulled-over","a39":"railroad","a42":"railroad","a43":"railroad","b28":"railroad","tf-c4-26":"railroad","tf-c4-27":"railroad","tf-c4-28":"railroad","ss-10":"railroad","ss-13":"railroad","a72":"right-on-red","tf-c4-2":"right-on-red","tf-c4-8":"right-on-red","sm-3":"right-on-red","a66":"roundabout","a67":"roundabout","row-10":"roundabout","row-11":"roundabout","a34":"school-bus","a35":"school-bus:1","tf-c4-4":"school-bus","ss-7":"school-bus","ss-8":"school-bus:1","a27":"school-zone","ss-6":"school-zone","b41":"slow-moving","a40":"stuck-tracks","b27":"stuck-tracks","ss-12":"stuck-tracks","a49":"t-intersection","tf-c4-10":"t-intersection","row-6":"t-intersection","row-7":"t-intersection","b8":"weather","b6":"weather:1","tf-c11-2":"weather:1","safe-4":"weather:1","ss-1":"work-zone","ss-2":"work-zone"};
+  window.ANIM = { has: function (n) { return !!S[n]; }, mount: function (root) { [].forEach.call((root || document).querySelectorAll('[data-anim]'), mount); }, scenes: S, ART: ART, forQ: FORQ };
 })();

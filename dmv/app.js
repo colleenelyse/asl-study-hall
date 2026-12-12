@@ -477,10 +477,25 @@
       var ok = pick === q.answer;
       h += '<div class="k-fb ' + (ok ? 'k-ok' : 'k-no') + '"><div class="k-head">' + (ok ? '✅ Right!' : '❌ Not quite.') + '</div>' +
         (ok ? '' : (pick != null ? '<div class="k-line">You picked: ' + esc(q.choices[pick]) + '</div>' : '') + '<div class="k-line"><b>The answer is: ' + esc(q.choices[q.answer]) + '</b></div>') +
-        (q.why ? '<div class="k-line">' + esc(q.why) + '</div>' : '') +
+        (q.why ? '<div class="k-line">' + esc(q.why) + '</div>' : '') + qAnim(q, ok) +
         (q.source && q.source !== 'handbook' ? srcBox(q) : q.quote ? '<div class="src">📖 ' + pageRef(q) + ': ' + quoteHtml(q) + '</div>' : q.page ? '<div class="src">📖 ' + pageRef(q) + '</div>' : '') + '</div>';
     }
     return h;
+  }
+
+  // 2026-12-12 (Colleen: explanations as visual and animated as possible): a question whose lesson has an animation shows it with the answer.
+  // Missed: it plays right away. Right: one tap opens it. The list of questions is ANIM.forQ in anim.js.
+  function qAnim(q, ok) {
+    var m = window.ANIM && window.ANIM.forQ && window.ANIM.forQ[q.id]; if (!m) return '';
+    var p = m.split(':'); if (!window.ANIM.has(p[0])) return '';
+    var box = '<div class="anim" data-' + (ok ? 'later' : 'anim') + '="' + p[0] + '" data-part="' + (p[1] || 0) + '"></div>';
+    return ok ? '<details class="qanim" style="margin-top:8px"><summary style="cursor:pointer;font-weight:700">▶ <span>See it animated</span></summary>' + box + '</details>'
+      : '<div class="k-line" style="margin-top:8px"><b>▶ <span>Watch how it works</span></b></div>' + box;
+  }
+  function qAnimMount(root) {
+    if (!window.ANIM || !root) return;
+    window.ANIM.mount(root);
+    [].forEach.call(root.querySelectorAll('details.qanim'), function (d) { d.addEventListener('toggle', function () { var b = d.querySelector('[data-later]'); if (d.open && b) { b.setAttribute('data-anim', b.getAttribute('data-later')); b.removeAttribute('data-later'); window.ANIM.mount(d); } }); });
   }
 
   // A run of questions. mode: 'check' | 'quiz' | 'review' | 'test'
@@ -505,6 +520,7 @@
         '<div class="k-actions"><span class="k-grow"></span>' +
         (feedback ? (shown ? '<button class="k-btn k-primary" id="next">' + (last ? 'Review Answers' : 'Next Question') + ' <span aria-hidden="true">➜</span></button>' : '') :
           '<button class="k-btn k-primary" id="next"' + (picks[i] == null ? ' disabled' : '') + '>' + (last ? 'Finish Test' : 'Next Question') + ' <span aria-hidden="true">➜</span></button>') + '</div></div>';
+      if (shown) qAnimMount(main.querySelector('.k-fb'));
       main.querySelectorAll('.k-opt').forEach(function (b) {
         b.onclick = function () {
           var ci = +b.getAttribute('data-ci'); picks[i] = ci;
