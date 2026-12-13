@@ -1014,6 +1014,15 @@
    ]
   },
   {
+   "id": "photos",
+   "name": "See it in real life (a real photo or cartoon in each lesson, with a Think About It question)",
+   "kind": "section",
+   "added": "2026-12-13",
+   "match": [
+    "photos"
+   ]
+  },
+  {
    "id": "word",
    "name": "Word Problems (real-life questions from every unit)",
    "kind": "section",

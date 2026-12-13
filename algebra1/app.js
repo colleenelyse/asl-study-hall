@@ -132,7 +132,7 @@
 
   function page(html, title) {
     stopTalk(); FIGS = [];
-    app.innerHTML = html; symFix(app); window.scrollTo(0, 0);
+    app.innerHTML = withBan(html, title); symFix(app); window.scrollTo(0, 0);
     if (window.KEXPL) { KEXPL.wire(app); KEXPL.drawIn(app, '.zoom svg'); }
     if (window.KMOVE) KMOVE.wire(app);      // 2026-12-12 animated steps + figures that draw themselves in
     document.title = (title ? title + ' · ' : '') + 'Algebra 1 Practice · asl.cool';
@@ -235,7 +235,13 @@
       '<p class="foot">Your progress is saved in this browser only. No sign-in, and nothing is sent anywhere.</p>');
   }
   /* course banner (Colleen's picture batch 1, 2026-12-13): top of the home pages only; decorative, so empty alt */
-  function banner() { return '<img class="a1-banner" src="img/site/course-banner.jpg" alt="" width="1536" height="512">'; }
+  function banner(f) { return '<img class="a1-banner" src="img/site/' + (f || 'course-banner') + '.jpg" alt="" width="1536" height="512">'; }
+  var PAGEBAN = { 'Final Review': 'banner-final', 'Word Problems': 'banner-word-problems', 'Labs': 'banner-labs', 'Step by Step': 'banner-steps' };      // her batch 7 (2026-12-13)
+  function withBan(html, title) {      // the page banner goes right under the back link
+    var f = PAGEBAN[title]; if (!f) return html;
+    var k = html.indexOf('<div class="k-bar">') === 0 ? html.indexOf('</div>') + 6 : 0;
+    return html.slice(0, k) + banner(f) + html.slice(k);
+  }
   function homeAll() {
     var h = (window.KPATH ? '<div class="k-bar"><a class="k-btn k-tertiary" href="#/">← Help me choose</a></div>' : '') + banner() + nextCard();
     if (!window.ASLF || window.ASLF.show('final')) h += '<section class="card final"><span class="bigic">' + I('test') + '</span><div class="ntxt"><b>Final Review</b><span class="where">A 50-question practice final from the units you pick, or review with hints.</span></div>' + btn('#/final', 'Start Final Review', 'secondary') + '</section>';
@@ -273,7 +279,7 @@
   function gameOn(id) { return !window.ASLF || window.ASLF.show(id) !== false; }
   function gamesBox() {
     if (!gameOn('games')) return '';
-    return '<div class="label sec">Games</div><div class="ways">' +
+    return '<div class="label sec">Games</div>' + banner('banner-games') + '<div class="ways">' +
       way('#/solo', 'game', 'Play Solo', 'Seven Algebra 1 games, at your own pace') +
       way('#/join', 'game', 'Join a Class Game', 'Your teacher puts a game on the board; join with the code') +
       way('#/class', 'game', 'Run a Class Game', 'For teachers: put a game on the projector') +
@@ -326,6 +332,32 @@
   }
 
   /* ================= LESSON ================= */
+  /* ---------- "See it in real life" boxes (2026-12-13; the same boxes as Geometry). GEO.photos[lesson] in photos.js; a box shows once its picture
+     is listed in GEO.photoHave (real/ and/or cartoon/). Photo / Cartoon switch when both exist, remembered on this device. Teacher Portal id 'photos'. ---------- */
+  function picStyle(v) { var K = 'aslcool-algebra1-picstyle'; try { if (v) localStorage.setItem(K, v); return localStorage.getItem(K) || 'photo'; } catch (e) { return v || 'photo'; } }
+  function realBoxes(id) {
+    var PF = window.ASLF, HV = GEO.photoHave || { real: {}, cartoon: {} }, sty = picStyle(), h = '';
+    if (PF && PF.show('photos') === false) return '';
+    ((GEO.photos || {})[id] || []).forEach(function (ph) {
+      var hr = !!HV.real[ph.src], hc = !!HV.cartoon[ph.src]; if (!hr && !hc) return;
+      var cart = hc && (!hr || sty === 'cartoon');
+      h += '<figure class="card real"><div class="rpic"><img src="img/' + (cart ? 'cartoon/' : 'real/') + ph.src + '.jpg" alt="' + esc(ph.alt) + '" loading="lazy" data-src="' + esc(ph.src) + '">' +
+        (hr && hc ? '<div class="rsw" role="group" aria-label="Picture style"><button type="button" data-psty="photo" aria-pressed="' + !cart + '">Photo</button><button type="button" data-psty="cartoon" aria-pressed="' + cart + '">Cartoon</button></div>' : '') + '</div>' +
+        '<figcaption><div class="label">' + I('lab') + ' See it in real life' + (PF && PF.mark ? PF.mark('photos') : '') + '</div><p>' + ph.cap + '</p>' +
+        '<div class="rq"><b>Think about it:</b> ' + ph.q + '</div>' + spk(plain(ph.cap) + ' Think about it: ' + plain(ph.q), 'Read Aloud') +
+        '<button class="k-btn k-secondary" type="button" data-rshow>Show the Answer</button><div class="ra" hidden><b>Answer:</b> ' + ph.a + '</div></figcaption></figure>';
+    });
+    return h;
+  }
+  function realWire() {
+    app.querySelectorAll('[data-rshow]').forEach(function (b) { b.addEventListener('click', function () { var a = b.nextElementSibling; a.hidden = !a.hidden; b.textContent = a.hidden ? 'Show the Answer' : 'Hide the Answer'; if (!a.hidden && window.KIT && KIT.announce) KIT.announce(a.textContent); }); });
+    app.querySelectorAll('[data-psty]').forEach(function (b) { b.addEventListener('click', function () {
+      var v = b.getAttribute('data-psty'); picStyle(v);
+      app.querySelectorAll('.real').forEach(function (f) { var sw = f.querySelector('.rsw'), im = f.querySelector('img'); if (!sw) return;
+        im.src = 'img/' + (v === 'cartoon' ? 'cartoon/' : 'real/') + im.getAttribute('data-src') + '.jpg';
+        sw.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x.getAttribute('data-psty') === v)); }); });
+      if (window.KIT && KIT.announce) KIT.announce(v === 'cartoon' ? 'Showing cartoons' : 'Showing photos'); }); });
+  }
   function lessonPage(id) {
     var x = LESS[id]; if (!x) return home();
     var n = x.u, L = x.L, list = U(n).lessons, i = x.i, nextL = list[i + 1];
@@ -341,6 +373,7 @@
     if (L.tips && L.tips.length) h += L.tips.map(function (t) { return '<div class="tip"><b>Tip:</b> ' + t + '</div>'; }).join('');
     if (L.tc && L.tc.length) h += '<div class="tcbox"><div class="label">📚 In your class</div><ul>' + L.tc.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>' + spk('In your class. ' + L.tc.join('. '), 'Read Aloud') + '</div>';
     if (L.dz) h += '<div class="dzbox"><div class="label">Check it in Desmos</div><p>' + L.dz + '</p><a class="k-btn k-secondary" href="' + DESMOS + '" target="_blank" rel="noopener">Open Desmos</a></div>';
+    h += realBoxes(id);      // "See it in real life" (photos.js, 2026-12-13): only pictures that have arrived
     h += '<h3 class="sec">' + I('example') + ' Worked Example' + (L.ex.length > 1 ? 's' : '') + '</h3><p class="mute" style="margin-top:-4px">Try it yourself first, then show one step at a time.</p>';
     L.ex.forEach(function (e, j) {
       h += '<div class="ex" data-ex="' + j + '"><div class="label">Example ' + (j + 1) + ' of ' + L.ex.length + '</div><div class="row" style="align-items:flex-start;gap:16px">' +
@@ -357,6 +390,7 @@
       (nextL ? '<a class="k-btn k-secondary" href="#/l/' + nextL.id + '" data-read>Next Lesson: ' + esc(nextL.h) + '</a>' : '<a class="k-btn k-secondary" href="#/test/' + n + '" data-read>Unit ' + n + ' Practice Test</a>') +
       '<a class="k-btn k-tertiary" href="#/u/' + n + '" data-read>Return to Unit</a></div></div></article>';
     page(h, 'Lesson ' + id);
+    realWire(id);
     app.querySelectorAll('[data-read]').forEach(function (a) { a.addEventListener('click', function () { store.read[id] = 1; save(); }); });
     if (window.KEXPL) KEXPL.wire(app);
     app.querySelectorAll('.ex').forEach(function (ex) {
