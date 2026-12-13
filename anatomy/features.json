@@ -3855,6 +3855,28 @@
    "match": [
     "x/pelviscompare"
    ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skelmap.l-skeletonback",
+   "name": "Unit 3 · Axial vs. appendicular, and bone markings: Label: The whole skeleton (back)",
+   "short": "Label: The whole skeleton (back)",
+   "kind": "activity",
+   "parent": "c.skelmap",
+   "match": [
+    "a/skelmap/l-skeletonback"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skelmap.x-skeletonback",
+   "name": "Unit 3 · Axial vs. appendicular, and bone markings: Explore: The whole skeleton (back)",
+   "short": "Explore: The whole skeleton (back)",
+   "kind": "activity",
+   "parent": "c.skelmap",
+   "match": [
+    "x/skeletonback"
+   ]
   }
  ]
 }

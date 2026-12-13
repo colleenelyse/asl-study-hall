@@ -193,9 +193,166 @@ AN.addUnit({
        "appendicular: tarsals, metatarsals, and phalanges"
       ]
      }
+    },
+    "skeletonback": {
+     "img": "img/c/skeleton-back.jpg",
+     "w": 665,
+     "h": 1400,
+     "name": "The whole skeleton (back)",
+     "spots": [
+      [
+       "ribs",
+       "M215,330 L300,300 L355,300 L445,330 L455,420 L430,500 L370,505 L330,520 L290,505 L225,495 L205,420 Z"
+      ],
+      [
+       "hip",
+       "M213,570 L290,560 L300,640 L330,720 L300,735 L270,710 L240,680 L212,620 Z M453,570 L376,560 L366,640 L336,720 L366,735 L396,710 L426,680 L454,620 Z"
+      ],
+      [
+       "skull",
+       "M270,60 L300,38 L355,38 L388,70 L392,130 L375,180 L330,195 L285,180 L266,130 Z"
+      ],
+      [
+       "column",
+       "M312,182 L346,182 L352,300 L352,450 L345,560 L312,560 L305,450 L305,300 Z"
+      ],
+      [
+       "sacrum",
+       "M300,575 L360,575 L352,650 L330,700 L308,650 Z"
+      ],
+      [
+       "scapula",
+       "M195,270 L285,262 L278,330 L250,385 L205,300 Z M471,270 L381,262 L388,330 L416,385 L461,300 Z"
+      ],
+      [
+       "humerus",
+       "M160,280 L195,285 L180,400 L160,500 L150,520 L120,520 L125,490 L140,400 Z M506,280 L471,285 L486,400 L506,500 L516,520 L546,520 L541,490 L526,400 Z"
+      ],
+      [
+       "forearm",
+       "M110,520 L150,520 L140,600 L115,690 L80,695 L90,600 Z M556,520 L516,520 L526,600 L551,690 L586,695 L576,600 Z"
+      ],
+      [
+       "hand",
+       "M40,700 L115,690 L125,780 L105,840 L60,830 L35,770 Z M626,700 L551,690 L541,780 L561,840 L606,830 L631,770 Z"
+      ],
+      [
+       "femur",
+       "M200,690 L250,668 L285,690 L275,760 L285,930 L300,975 L225,975 L225,930 L235,760 L212,730 Z M466,690 L416,668 L381,690 L391,760 L381,930 L366,975 L441,975 L441,930 L431,760 L454,730 Z"
+      ],
+      [
+       "leg",
+       "M215,985 L300,985 L290,1100 L285,1270 L265,1285 L240,1285 L225,1100 Z M451,985 L366,985 L376,1100 L381,1270 L401,1285 L426,1285 L441,1100 Z"
+      ],
+      [
+       "foot",
+       "M180,1285 L290,1270 L300,1335 L260,1340 L180,1320 Z M486,1285 L376,1270 L366,1335 L406,1340 L486,1320 Z"
+      ]
+     ],
+     "parts": {
+      "skull": [
+       "skull",
+       "axial: from the back you see the occipital and parietal bones"
+      ],
+      "column": [
+       "vertebral column",
+       "axial: the spinous processes run down the middle of the back"
+      ],
+      "ribs": [
+       "ribs",
+       "axial: part of the bony thorax; they attach to the thoracic vertebrae in back"
+      ],
+      "sacrum": [
+       "sacrum",
+       "axial: fused vertebrae at the back of the pelvis"
+      ],
+      "scapula": [
+       "scapula",
+       "appendicular: the shoulder blade, part of the pectoral girdle"
+      ],
+      "hip": [
+       "hip bone (coxa)",
+       "appendicular: ilium, ischium, and pubis fused; part of the pelvic girdle"
+      ],
+      "humerus": [
+       "humerus",
+       "appendicular: the one bone of the arm"
+      ],
+      "forearm": [
+       "radius and ulna",
+       "appendicular: the two bones of the forearm"
+      ],
+      "hand": [
+       "hand",
+       "appendicular: carpals, metacarpals, and phalanges"
+      ],
+      "femur": [
+       "femur",
+       "appendicular: the one bone of the thigh"
+      ],
+      "leg": [
+       "tibia and fibula",
+       "appendicular: the two bones of the leg"
+      ],
+      "foot": [
+       "foot",
+       "appendicular: the calcaneus (heel bone) shows from the back"
+      ]
+     }
     }
    },
    "q": [
+    {
+     "q": "From the back, name the highlighted bone.",
+     "c": [
+      "scapula",
+      "clavicle",
+      "sternum",
+      "hip bone"
+     ],
+     "w": [
+      "Right. The shoulder blade, part of the pectoral girdle (appendicular).",
+      "The clavicle is the collarbone in front.",
+      "The sternum is in the front of the chest.",
+      "The hip bones are lower, part of the pelvic girdle."
+     ],
+     "pic": "skeletonback",
+     "hl": "scapula"
+    },
+    {
+     "q": "From the back, the highlighted bone is part of which division?",
+     "c": [
+      "axial: it is the sacrum",
+      "appendicular: it is a hip bone",
+      "axial: it is a rib",
+      "appendicular: it is the femur"
+     ],
+     "w": [
+      "Right. The sacrum is fused vertebrae, so it belongs to the axial skeleton even though it sits in the pelvis.",
+      "The hip bones are beside it; the sacrum is in the middle.",
+      "The ribs are higher, around the chest.",
+      "The femur is the thigh bone below the pelvis."
+     ],
+     "pic": "skeletonback",
+     "hl": "sacrum"
+    },
+    {
+     "q": "From the back, name the highlighted part.",
+     "c": [
+      "vertebral column",
+      "ribs",
+      "sacrum",
+      "sternum"
+     ],
+     "w": [
+      "Right. The vertebral column runs down the middle of the back (axial).",
+      "The ribs curve out to the sides.",
+      "The sacrum is the triangle at the bottom, in the pelvis.",
+      "The sternum is in the front; you can’t see it from the back."
+     ],
+     "pic": "skeletonback",
+     "hl": "column"
+    },
     {
      "q": "How many bones are in the axial skeleton?",
      "c": [
@@ -2334,29 +2491,29 @@ AN.addUnit({
     },
     "vertebrae": {
      "img": "img/c/vertebrae.jpg",
-     "w": 1400,
-     "h": 290,
+     "w": 1017,
+     "h": 264,
      "name": "One vertebra from each region (left to right: cervical, thoracic, lumbar)",
      "spots": [
       [
        "cervical",
-       "M175,40 L187,46 L192,72 L210,95 L242,116 L280,124 L292,141 L315,150 L320,160 L301,175 L300,190 L294,197 L286,200 L248,198 L219,211 L190,233 L170,235 L157,231 L131,211 L104,199 L81,197 L62,200 L54,197 L48,191 L47,174 L32,166 L28,157 L32,150 L57,141 L66,132 L73,116 L106,117 L142,95 L160,72 L164,48 L175,40 Z"
+       "M167,29 L179,35 L184,61 L202,84 L234,105 L272,113 L284,130 L307,139 L312,149 L293,164 L292,179 L286,186 L278,189 L240,187 L211,200 L182,222 L162,224 L149,220 L123,200 L96,188 L73,186 L54,189 L46,186 L40,180 L39,163 L24,155 L20,146 L24,139 L49,130 L58,121 L65,105 L98,106 L134,84 L152,61 L156,37 L167,29 Z"
       ],
       [
        "thoracic",
-       "M686,32 L694,32 L701,39 L704,79 L712,93 L725,105 L761,116 L801,112 L818,119 L828,128 L827,136 L817,142 L758,161 L745,178 L744,197 L727,232 L710,248 L691,253 L675,251 L653,234 L638,207 L633,177 L622,162 L611,156 L593,154 L549,133 L553,123 L577,111 L622,115 L653,106 L668,92 L675,79 L675,47 L686,32 Z"
+       "M490,21 L498,21 L505,28 L508,68 L516,82 L529,94 L565,105 L605,101 L622,108 L632,117 L631,125 L621,131 L562,150 L549,167 L548,186 L531,221 L514,237 L495,242 L479,240 L457,223 L442,196 L437,166 L426,151 L415,145 L397,143 L353,122 L357,112 L381,100 L426,104 L457,95 L472,81 L479,68 L479,36 L490,21 Z"
       ],
       [
        "lumbar",
-       "M1212,31 L1224,38 L1228,65 L1243,83 L1260,85 L1279,57 L1291,55 L1303,67 L1301,95 L1304,99 L1321,107 L1362,111 L1374,123 L1372,131 L1365,136 L1325,137 L1312,141 L1299,152 L1304,178 L1303,197 L1296,215 L1282,231 L1250,247 L1214,251 L1192,250 L1165,243 L1145,232 L1134,221 L1122,194 L1122,176 L1128,154 L1118,143 L1094,135 L1062,136 L1052,128 L1052,120 L1060,112 L1105,107 L1119,101 L1126,94 L1123,70 L1133,56 L1149,58 L1164,84 L1175,86 L1185,82 L1198,65 L1202,38 L1212,31 Z"
+       "M834,20 L846,27 L850,54 L865,72 L882,74 L901,46 L913,44 L925,56 L923,84 L926,88 L943,96 L984,100 L996,112 L994,120 L987,125 L947,126 L934,130 L921,141 L926,167 L925,186 L918,204 L904,220 L872,236 L836,240 L814,239 L787,232 L767,221 L756,210 L744,183 L744,165 L750,143 L740,132 L716,124 L684,125 L674,117 L674,109 L682,101 L727,96 L741,90 L748,83 L745,59 L755,45 L771,47 L786,73 L797,75 L807,71 L820,54 L824,27 L834,20 Z"
       ],
       [
        "tforamen",
-       "M102,162 L100,170 L95,177 L87,181 L79,181 L71,177 L66,170 L64,162 L66,154 L71,147 L79,143 L87,143 L95,147 L100,154 Z M286,162 L284,170 L279,177 L271,181 L263,181 L255,177 L250,170 L248,162 L250,154 L255,147 L263,143 L271,143 L279,147 L284,154 Z"
+       "M94,151 L92,159 L87,166 L79,170 L71,170 L63,166 L58,159 L56,151 L58,143 L63,136 L71,132 L79,132 L87,136 L92,143 Z M278,151 L276,159 L271,166 L263,170 L255,170 L247,166 L242,159 L240,151 L242,143 L247,136 L255,132 L263,132 L271,136 L276,143 Z"
       ],
       [
        "facet",
-       "M604,129 L601,136 L594,142 L583,146 L571,146 L560,142 L553,136 L550,129 L553,122 L560,116 L571,112 L583,112 L594,116 L601,122 Z M827,129 L824,136 L817,142 L806,146 L794,146 L783,142 L776,136 L773,129 L776,122 L783,116 L794,112 L806,112 L817,116 L824,122 Z"
+       "M408,118 L405,125 L398,131 L387,135 L375,135 L364,131 L357,125 L354,118 L357,111 L364,105 L375,101 L387,101 L398,105 L405,111 Z M631,118 L628,125 L621,131 L610,135 L598,135 L587,131 L580,125 L577,118 L580,111 L587,105 L598,101 L610,101 L621,105 L628,111 Z"
       ]
      ],
      "parts": {
