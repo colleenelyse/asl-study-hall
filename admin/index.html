@@ -184,6 +184,13 @@ table.g tr:hover td,table.g tr:hover th.rowh{background:#F4F7FF}
         <div id="tmsetup"><p>Connect your school Google script (“ASL.cool Teacher Emails”) so teachers can get an email when you answer them. Paste its <b>Web app URL</b>:</p>
           <div class="row"><input type="url" id="tmurl" placeholder="https://script.google.com/…/exec" style="flex:1;min-width:240px" aria-label="Web app URL"><button type="button" class="btn1" id="tmgo">Connect and email me a test</button></div></div>
         <p class="hint" id="tmmsg" aria-live="polite"></p></details>
+      <details class="box" id="bdbox" style="margin:0 0 16px"><summary id="bdsum" style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">🤖 Claude, the site builder</summary>
+        <p>Claude checks teachers’ change requests in the cloud (every hour on school days, every 3 hours on weekends), asks questions, and makes previews. Teachers tap <b>Make it live</b> on small and medium changes. Big ones come to you.</p>
+        <label class="tick" style="display:flex;gap:10px;align-items:center;font-weight:700"><input type="checkbox" id="bdfirst" style="width:22px;height:22px;min-height:0"> I approve every change before it goes live <span class="hint">(your plan: on for the first two weeks)</span></label>
+        <p id="bdstate" class="hint"></p>
+        <div class="row"><button type="button" class="btn2" id="bdkey">Make a builder key</button><button type="button" class="btn3 danger" id="bdoff" hidden>Turn the key off</button></div>
+        <div id="bdshow" hidden><p><b>Copy this key now. It is shown only once.</b> Paste it into the cloud task’s settings as <code>ASLCOOL_BUILDER_KEY</code>. Making a new key turns the old one off.</p><input id="bdval" readonly style="width:100%;font-family:monospace" aria-label="Builder key"></div>
+        <p class="hint" id="bdmsg" aria-live="polite"></p></details>
       <div class="tools-top" id="rqfilters" role="group" aria-label="Show"></div>
       <div class="row" style="margin:0 0 12px"><button type="button" class="btn1" id="rqcopy">Copy for Claude</button><span class="hint" id="rqcopymsg">Tick notes to copy just those; otherwise it copies every note shown.</span></div>
       <div class="list" id="rqlist"><p class="empty">Loading…</p></div>
@@ -437,8 +444,8 @@ table.g tr:hover td,table.g tr:hover th.rowh{background:#F4F7FF}
 
 
   /* ---------- Requests (2026-12-11, Teacher Portal step 3): teachers' notes; saved at once through /admin/requests with her password proof ---------- */
-  const RSTAT = [['new', 'New'], ['question', 'Question for teacher'], ['building', 'Building'], ['preview', 'Preview ready'], ['live', 'Live'], ['colleen', 'Big: yours to decide'], ['planned', 'Planned'], ['done', 'Done'], ['wontdo', 'Won’t do']];      // 2026-12-12 Request a change statuses
-  const ROPEN = ['new', 'question', 'building', 'preview', 'colleen', 'planned'], RKIND = { fix: 'Fix a mistake', word: 'Clearer wording / look', add: 'Add questions or an activity', big: 'Something bigger' }, RSRC = { textbook: 'Textbook', canvas: 'Canvas course', test: 'Their own test or quiz', other: 'Another source', unsure: 'Not sure' }, RWHO = { teacher: 'Teacher', colleen: 'You', builder: 'Claude (builder)' };
+  const RSTAT = [['new', 'New'], ['question', 'Question for teacher'], ['building', 'Building'], ['preview', 'Preview ready'], ['waiting', 'Waiting for your OK'], ['approved', 'Going live'], ['live', 'Live'], ['undo', 'Being undone'], ['undone', 'Undone'], ['colleen', 'Big: yours to decide'], ['planned', 'Planned'], ['done', 'Done'], ['wontdo', 'Won’t do']];      // 2026-12-12 Request a change statuses
+  const ROPEN = ['new', 'question', 'building', 'preview', 'waiting', 'approved', 'undo', 'colleen', 'planned'], RKIND = { fix: 'Fix a mistake', word: 'Clearer wording / look', add: 'Add questions or an activity', big: 'Something bigger' }, RSRC = { textbook: 'Textbook', canvas: 'Canvas course', test: 'Their own test or quiz', other: 'Another source', unsure: 'Not sure' }, RWHO = { teacher: 'Teacher', colleen: 'You', builder: 'Claude (builder)' };
   let rq = null, rqTypes = [], rqSites = [], rqFilter = 'open'; const rqSel = new Set();
   const rlab = (list, k) => (list.find(x => x[0] === k) || [k, k])[1].replace(/ \(asl\.cool\/.*\)$/, '');      // site names drop their address; types keep their explanation
   let rqTM = false;
@@ -467,14 +474,23 @@ table.g tr:hover td,table.g tr:hover th.rowh{background:#F4F7FF}
   async function loadRequests() {
     $('#rqlist').innerHTML = '<p class="empty">Loading…</p>';
     try { const d = await rqCall({ action: 'list' }); rq = d.requests; rqTypes = d.types; rqSites = d.sites;
-      rqTM = !!d.teacherMail; drawTM();
+      rqTM = !!d.teacherMail; drawTM(); drawBD(d.builder);
       $('#rqmail').innerHTML = d.mail ? '✉️ New notes are also emailed to you.' : '✉️ <b>Email alerts are off</b> until Cloudflare email is set up. Notes are still saved here.';
       drawRequests(); } catch (e) { $('#rqlist').innerHTML = '<p class="empty bad">' + esc(e.message) + '</p>'; }
   }
+  /* 2026-12-12 step 3: the builder box (approve-first switch, key made here and shown once) */
+  function drawBD(b) { b = b || {}; $('#bdfirst').checked = b.approveFirst !== false; $('#bdoff').hidden = !b.hasKey;
+    $('#bdsum').textContent = '🤖 Claude, the site builder: ' + (!b.hasKey ? 'not set up' : b.lastCheck && Date.now() - Date.parse(b.lastCheck) < 6 * 36e5 ? 'running' : 'waiting for its first check');
+    $('#bdstate').textContent = b.hasKey ? 'Key made ' + new Date(b.keyAt).toLocaleDateString() + '. ' + (b.lastCheck ? 'Last check: ' + new Date(b.lastCheck).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + '.' : 'It hasn’t checked yet.') : 'No key yet. Make one when you set up the cloud task.'; }
+  $('#bdfirst').onchange = async () => { $('#bdmsg').textContent = 'Saving…'; try { const d = await rqCall({ action: 'builder', approveFirst: $('#bdfirst').checked }); drawBD(d.builder); $('#bdmsg').textContent = 'Saved.'; } catch (e) { $('#bdmsg').textContent = e.message; } };
+  $('#bdkey').onclick = async () => { if ($('#bdoff').hidden === false && !confirm('Make a new key? The old key stops working, so paste the new one into the cloud task.')) return;
+    try { const d = await rqCall({ action: 'builder', newKey: true }); drawBD(d.builder); $('#bdshow').hidden = false; $('#bdval').value = d.key; $('#bdval').select(); $('#bdmsg').textContent = ''; } catch (e) { $('#bdmsg').textContent = e.message; } };
+  $('#bdoff').onclick = async () => { if (!confirm('Turn the key off? Claude stops checking requests until you make a new one.')) return;
+    try { const d = await rqCall({ action: 'builder', offKey: true }); drawBD(d.builder); $('#bdshow').hidden = true; $('#bdmsg').textContent = 'Turned off.'; } catch (e) { $('#bdmsg').textContent = e.message; } };
   const rqShown = () => (rq || []).filter(r => rqFilter === 'all' || (rqFilter === 'open' ? ROPEN.indexOf(r.status) >= 0 : r.status === rqFilter));
   function drawRequests() {
     const n = k => (rq || []).filter(r => k === 'all' || (k === 'open' ? ROPEN.indexOf(r.status) >= 0 : r.status === k)).length;
-    $('#n-requests').textContent = (n('new') + n('colleen')) || '';
+    $('#n-requests').textContent = (n('new') + n('colleen') + n('waiting')) || '';
     $('#rqfilters').innerHTML = [['open', 'Open'], ...RSTAT, ['all', 'All']].map(([k, l]) => `<button type="button" class="btn2 sm fbtn" data-rf="${k}" aria-pressed="${rqFilter === k}">${l} (${n(k)})</button>`).join('');
     const list = rqShown();
     $('#rqlist').innerHTML = list.map(r => `<div class="item rq" data-id="${esc(r.id)}"><div class="sum">
@@ -485,6 +501,8 @@ table.g tr:hover td,table.g tr:hover th.rowh{background:#F4F7FF}
           <p class="txt">${esc(r.text)}</p>
           ${r.thread && r.thread.length ? `<div class="rthr">${r.thread.map(m => `<p class="txt" style="border-left:3px solid ${m.from === 'teacher' ? '#FFC83D' : m.from === 'builder' ? '#2e9d63' : '#2F6BFF'};padding-left:8px;margin:6px 0"><span class="meta" style="display:block">${esc(RWHO[m.from] || m.from)} · ${new Date(m.t).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</span>${esc(m.text)}</p>`).join('')}</div>` : ''}
           ${r.change ? `<div><label for="rp-${esc(r.id)}" style="margin-top:6px">Preview link <span class="hint">(the teacher sees an Open the preview button)</span></label><input id="rp-${esc(r.id)}" data-rprev maxlength="400" placeholder="https://…" value="${esc(r.preview || '')}"></div>` : ''}
+          ${r.status === 'waiting' ? `<div class="row" style="margin:8px 0"><button type="button" class="btn1" data-rappr>Approve: make it live</button><span class="hint">${esc(String(r.okBy || r.name).split(' ')[0])} checked the preview and wants it live.</span></div>` : ''}
+          ${r.status === 'live' && r.change ? `<div class="row" style="margin:8px 0"><button type="button" class="btn2" data-rundo>Undo this change</button><span class="hint">Claude takes it back off the site at its next check.</span></div>` : ''}
           <div class="ctl"><div><label for="rs-${esc(r.id)}" style="margin-top:0">Status</label><select id="rs-${esc(r.id)}" data-rstatus>${RSTAT.map(([k, l]) => `<option value="${k}" ${r.status === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
             <div><label for="rr-${esc(r.id)}" style="margin-top:0">Your note to ${esc(String(r.name).split(' ')[0])} <span class="hint">(they see it under My requests)</span></label><textarea id="rr-${esc(r.id)}" data-rreply maxlength="1000" rows="2">${esc(r.reply || '')}</textarea></div></div>
           <div class="row" style="margin-top:8px">${rqTM ? `<label class="tick" style="display:inline-flex;gap:8px;align-items:center;margin:0;font-weight:700"><input type="checkbox" data-remail ${localStorage.rqEmail === '1' ? 'checked' : ''} style="width:20px;height:20px;min-height:0"> Also email ${esc(String(r.name).split(' ')[0])}</label>` : ''}<button type="button" class="btn2 sm" data-rsave>Save this note</button>${r.mailed ? `<span class="hint">Last emailed ${new Date(r.mailed).toLocaleDateString([], { month: 'short', day: 'numeric' })}</span>` : ''}<span class="hint" data-rmsg></span><span style="flex:1"></span><button type="button" class="btn3 danger" data-rdel>Delete</button></div>
@@ -493,6 +511,8 @@ table.g tr:hover td,table.g tr:hover th.rowh{background:#F4F7FF}
   $('#rqfilters').addEventListener('click', e => { const b = e.target.closest('[data-rf]'); if (b) { rqFilter = b.dataset.rf; drawRequests(); } });
   $('#rqlist').addEventListener('change', e => { const box = e.target.closest('.rq'); if (box && e.target.hasAttribute('data-rsel')) { e.target.checked ? rqSel.add(box.dataset.id) : rqSel.delete(box.dataset.id); } });
   $('#rqlist').addEventListener('click', async e => { const box = e.target.closest('.rq'); if (!box) return; const r = rq.find(x => x.id === box.dataset.id), msg = box.querySelector('[data-rmsg]');
+    if (e.target.hasAttribute('data-rappr') || (e.target.hasAttribute('data-rundo') && confirm('Undo this change? Claude takes it off the site at its next check, and the teacher sees it was undone.'))) { e.target.disabled = true; msg.textContent = 'Saving…';
+      try { const d = await rqCall({ action: e.target.hasAttribute('data-rappr') ? 'approve' : 'undo', id: r.id }); Object.assign(r, d.request); drawRequests(); } catch (err) { msg.textContent = err.message; e.target.disabled = false; } return; }
     if (e.target.hasAttribute('data-rsave')) { e.target.disabled = true; msg.textContent = 'Saving…';
       const em = box.querySelector('[data-remail]'), mail = !!(em && em.checked); if (em) localStorage.rqEmail = mail ? '1' : '0';
       try { const d = await rqCall({ action: 'update', id: r.id, status: box.querySelector('[data-rstatus]').value, reply: box.querySelector('[data-rreply]').value, email: mail, preview: box.querySelector('[data-rprev]') ? box.querySelector('[data-rprev]').value : undefined }); Object.assign(r, d.request); drawRequests();

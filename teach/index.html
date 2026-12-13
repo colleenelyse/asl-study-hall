@@ -178,7 +178,7 @@ label.check{display:flex;gap:10px;align-items:flex-start;font-weight:700;margin:
     google.accounts.id.initialize({ client_id: CLIENT_ID, callback: signedIn, hd: 'd204.lths.net', ux_mode: 'popup', auto_select: false });
     google.accounts.id.renderButton($('#gbtn'), { theme: 'filled_blue', size: 'large', text: 'signin_with', shape: 'pill' });
   }
-  const STATUS = { new: 'Received', question: 'A question for you', building: 'Being built', preview: 'Preview ready', live: 'Live on the site', colleen: 'With Colleen', planned: 'Planned', done: 'Done', wontdo: 'Not planned' };
+  const STATUS = { new: 'Received', question: 'A question for you', building: 'Being built', preview: 'Preview ready', waiting: 'Waiting for Colleen’s OK', approved: 'Going live soon', live: 'Live on the site', undo: 'Being undone', undone: 'Undone', colleen: 'With Colleen', planned: 'Planned', done: 'Done', wontdo: 'Not planned' };
   let OPTS = { types: [], sites: [], kinds: [], sources: [] };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const lab = (list, k) => (list.find(x => x[0] === k) || [k, k])[1];
@@ -202,28 +202,35 @@ label.check{display:flex;gap:10px;align-items:flex-start;font-weight:700;margin:
     const card = (r, back) => `<div class="rq"><div class="top"><span class="st st-${esc(r.status)}">${esc(STATUS[r.status] || r.status)}</span><span>${r.change || r.type === 'change' && r.local ? 'Change request' : esc(lab(OPTS.types, r.type))}</span>·<span>${esc(lab(OPTS.sites, r.site).replace(/ \(.*\)$/, ''))}</span>·<span>${new Date(r.t).toLocaleDateString([], { month: 'short', day: 'numeric' })}</span></div>
       ${r.where ? `<p class="hint" style="margin:4px 0 0">Where: ${esc(r.where)}</p>` : ''}<p class="txt">${esc(r.text)}</p>${r.thread && r.thread.length ? thr(r) : r.reply ? `<p class="reply"><b>Colleen:</b> ${esc(r.reply)}</p>` : ''}
       ${r.preview ? `<a class="btn2 prevlink" href="${esc(r.preview)}" target="_blank" rel="noopener">Open the preview ↗</a>` : ''}
-      ${r.change && !back && ['live', 'done', 'wontdo'].indexOf(r.status) < 0 ? `<form class="sayf" data-say="${esc(r.id)}"><label for="say-${esc(r.id)}">${r.status === 'question' ? 'Your answer' : 'Add a message'}</label><textarea id="say-${esc(r.id)}" maxlength="2000" rows="2"${r.status === 'question' ? ' required' : ''}></textarea><div class="row" style="margin-top:6px"><button type="submit" class="btn2">Send</button><span class="hint" data-saym></span></div></form>` : ''}${r.t && !r.local ? `<button type="button" class="btn3" style="padding-left:0" data-clr="${esc(r.id)}" data-hide="${back ? '' : '1'}" aria-label="${back ? 'Put back' : 'Clear'} this note">${back ? 'Put back' : 'Clear'}</button>` : ''}</div>`;
+      ${r.change && !back && r.status === 'preview' && r.size !== 'big' ? `<div class="row" style="margin-top:8px;flex-wrap:wrap" data-ok="${esc(r.id)}"><button type="button" class="btn1" data-live>Looks right: make it live</button><span class="hint">or tell us what to change below, then tap <b>Change this</b>.</span></div>` : ''}
+      ${r.change && !back && ['live', 'done', 'wontdo', 'undone', 'approved', 'undo'].indexOf(r.status) < 0 ? `<form class="sayf" data-say="${esc(r.id)}"${r.status === 'preview' ? ' data-again' : ''}><label for="say-${esc(r.id)}">${r.status === 'question' ? 'Your answer' : 'Add a message'}</label><textarea id="say-${esc(r.id)}" maxlength="2000" rows="2"${r.status === 'question' ? ' required' : ''}></textarea><div class="row" style="margin-top:6px"><button type="submit" class="btn2">${r.status === 'preview' ? 'Change this' : 'Send'}</button><span class="hint" data-saym></span></div></form>` : ''}${r.t && !r.local ? `<button type="button" class="btn3" style="padding-left:0" data-clr="${esc(r.id)}" data-hide="${back ? '' : '1'}" aria-label="${back ? 'Put back' : 'Clear'} this note">${back ? 'Put back' : 'Clear'}</button>` : ''}</div>`;
     $('#mine').innerHTML = shown.length ? shown.map(r => card(r)).join('')
       : `<p class="hint">${gone.length ? 'All clear!' : 'Nothing yet.'} Notes you send show up here with what’s happening with them.</p>`;
     $('#cleared').innerHTML = gone.length ? `<details class="clr"><summary>Cleared notes (${gone.length})</summary>${gone.map(r => card(r, 1)).join('')}</details>` : '';
   }
   const WHO = { teacher: 'You', colleen: 'Colleen', builder: 'Claude (the site builder)' };
   function thr(r) { return '<div class="thr">' + r.thread.map(m => `<div class="say from-${esc(m.from)}"><b>${esc(WHO[m.from] || m.name || '')} · ${new Date(m.t).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</b>${esc(m.text)}</div>`).join('') + '</div>'; }
+  $('#mine').addEventListener('click', async e => { const b = e.target.closest('[data-live]'); if (!b) return; const box = b.closest('[data-ok]'), m = box.querySelector('.hint');      // 2026-12-12 step 3
+    b.disabled = true; m.textContent = 'Saving…';
+    try { const r = await fetch('/teach/api/requests', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: box.dataset.ok, act: 'live' }) }), d = await r.json();
+      if (r.status === 401) { show(null); return; } if (!r.ok) throw new Error(d.error || 'That didn’t save. Please try again.'); loadMine(); }
+    catch (x) { m.textContent = x.message; b.disabled = false; } });
   $('#mine').addEventListener('submit', async e => { const f = e.target.closest('[data-say]'); if (!f) return; e.preventDefault();
     const t = f.querySelector('textarea'), m = f.querySelector('[data-saym]'), b = f.querySelector('button'); if (t.value.trim().length < 2) { m.textContent = 'Write a few words first.'; return; }
     b.disabled = true; m.textContent = 'Sending…';
-    try { const r = await fetch('/teach/api/requests', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: f.dataset.say, say: t.value }) }), d = await r.json();
+    try { const r = await fetch('/teach/api/requests', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(f.hasAttribute('data-again') ? { id: f.dataset.say, act: 'again', say: t.value } : { id: f.dataset.say, say: t.value }) }), d = await r.json();
       if (r.status === 401) { show(null); return; } if (!r.ok) throw new Error(d.error || 'That didn’t send. Please try again.'); loadMine(); }
     catch (x) { m.textContent = x.message; b.disabled = false; } });
   /* 2026-12-12 Request a change: the guided form, a review card, then Send it */
   /* 2026-12-12 Colleen: "make sure it's clear what timeline their requests are on" (no paid AI chat, so nothing is answered instantly; the cloud builder checks
-     every hour on school days and every 3 hours on weekends). BUILDER_ON = false until the cloud builder starts: until then Colleen reads them herself. */
-  const BUILDER_ON = false;
-  const TIMELINE = BUILDER_ON
+     every hour on school days and every 3 hours on weekends). BUILDER_ON comes from /teach/api/me (builderOn: the builder has checked in the last 6 hours); until then Colleen reads them herself. */
+  let BUILDER_ON = false, TIMELINE = '', TIMESHORT = '';
+  function setTimes() { TIMELINE = BUILDER_ON
     ? '<b>When you’ll hear back:</b> Claude, the site builder, checks for new requests <b>every hour on school days</b> and <b>every 3 hours on weekends</b>. Nothing is answered instantly. Expect a first reply, a question, or a preview <b>within about an hour</b> on a school day (up to 3 hours on a weekend). Each answer you give waits for the next check too. A small fix is usually ready to preview at the next check; bigger changes can take a day or two. During the first two weeks, Colleen also looks at every change before it goes live, which can add a day.'
     : '<b>When you’ll hear back:</b> right now Colleen reads each request herself, usually within a school day. Soon, Claude, the site builder, will check for new requests <b>every hour on school days</b> and <b>every 3 hours on weekends</b>, and reply, ask a question, or send a preview at each check. Nothing is answered instantly.';
-  const TIMESHORT = BUILDER_ON ? 'Claude checks for new requests every hour on school days and every 3 hours on weekends, so expect a first reply within about an hour on a school day.' : 'Colleen reads each request herself for now, usually within a school day.';
-  $('#ctime').innerHTML = TIMELINE; $('#mytime').textContent = 'Change requests: ' + TIMESHORT + ' Answers you send here wait for the next check too.';
+  TIMESHORT = BUILDER_ON ? 'Claude checks for new requests every hour on school days and every 3 hours on weekends, so expect a first reply within about an hour on a school day.' : 'Colleen reads each request herself for now, usually within a school day.';
+  $('#ctime').innerHTML = TIMELINE; $('#mytime').textContent = 'Change requests: ' + TIMESHORT + ' Answers you send here wait for the next check too.'; }
+  setTimes();
   let cDraft = null;
   const cKind = () => (document.querySelector('input[name=ckind]:checked') || {}).value || '';
   $('#ckinds').addEventListener('change', () => { $('#cteamwrap').hidden = cKind() === 'fix'; });
@@ -371,7 +378,7 @@ label.check{display:flex;gap:10px;align-items:flex-start;font-weight:700;margin:
   $('#sclosed').onclick = () => semester({ semester: 'closed' }, 'Close every unit on ' + SITE.name + '? Students won’t see any unit until a teacher turns it on. This changes it for your co-teachers’ students too. (You can undo this under History.)', 'New semester: every unit is closed. Turn units on (or give them dates) as you teach them.');
   $('#sreset').onclick = () => semester({ reset: true }, 'Open everything on ' + SITE.name + '? Every unit and section goes back to how Colleen set it, and your co-teachers’ changes are undone too. (You can undo this under History.)', 'Everything is open again.');
   $('#signout').onclick = async () => { await fetch('/teach/api/signout', { method: 'POST' }).catch(() => {}); if (window.google && google.accounts) google.accounts.id.disableAutoSelect(); show(null); };
-  fetch('/teach/api/me', { cache: 'no-store' }).then(r => r.json()).then(d => { OPTS = { types: d.types || [], sites: d.sites || [], kinds: d.kinds || [], sources: d.sources || [] }; show(d.teacher); }).catch(() => show(null));
+  fetch('/teach/api/me', { cache: 'no-store' }).then(r => r.json()).then(d => { OPTS = { types: d.types || [], sites: d.sites || [], kinds: d.kinds || [], sources: d.sources || [] }; BUILDER_ON = !!d.builderOn; setTimes(); show(d.teacher); }).catch(() => show(null));
   const s = document.createElement('script'); s.src = 'https:' + '//accounts.google.com/gsi/client'; s.async = true;
   s.onerror = () => { $('#m').textContent = 'Google sign-in couldn’t load. Check the internet connection, then reload the page.'; }; document.head.appendChild(s);
 })();
