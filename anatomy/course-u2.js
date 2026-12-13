@@ -889,8 +889,23 @@ AN.addUnit({
             diam: ['D: diameter', 'bigger than a pencil eraser (about 6 mm)'],
             evolve: ['E: evolving (elevation)', 'the mole changes or grows; your notes say elevation: raised and bumpy']
           }
+        },
+        molecheck: {
+          img: 'img/c/mole-check.jpg', w: 1400, h: 875, name: 'Normal moles and warning-sign moles on five skin tones',
+          spots: [
+            ['normal', 'M9,57 L1391,57 L1391,416 L9,416 Z'],
+            ['warn', 'M9,459 L1391,459 L1391,818 L9,818 Z']
+          ],
+          parts: {
+            normal: ['normal moles', 'round, one even color, smooth edges, small, and not changing'],
+            warn: ['moles with melanoma warning signs', 'uneven shape, jagged border, more than one color, bigger, or changing: see a doctor (ABCDE)']
+          }
         } },
       q: [
+        { q: 'The glowing row shows moles with uneven shapes, jagged edges, several colors, and large sizes. What are they?', c: ['moles with melanoma warning signs (ABCDE)', 'normal, harmless moles', 'basal cell carcinoma', 'second-degree burns'], pic: 'molecheck', hl: 'warn',
+          w: ['Right. Asymmetry, border, color, and diameter are the ABCDE warning signs of melanoma, on every skin tone.', 'Normal moles are round, one even color, with smooth edges.', 'Basal cell carcinoma is a shiny, pearly bump, not a dark, uneven mole.', 'A burn is damage from heat, chemicals, electricity, or radiation, not a mole.'] },
+        { q: 'The glowing row shows round, small moles that are one even color with smooth edges. What are they?', c: ['normal moles', 'moles with melanoma warning signs', 'malignant melanoma', 'squamous cell carcinoma'], pic: 'molecheck', hl: 'normal',
+          w: ['Right. Round, even color, smooth border, and small: none of the ABCDE warning signs.', 'Warning-sign moles are uneven, jagged, multicolored, or large.', 'Melanoma shows the ABCDE warning signs; these moles show none.', 'Squamous cell carcinoma is a rough, scaly, crusty patch.'] },
         { q: 'A worker spills acid on his arm, and the skin is damaged. What caused this burn?', c: ['a chemical', 'heat', 'electricity', 'UV radiation'],
           w: ['Right. Acids are chemicals, one of the four causes of burns.', 'Heat (fire) is a cause of burns, but this burn came from acid.', 'Electricity is a cause of burns, but this burn came from acid.', 'UV radiation causes sunburn, not acid burns.'] },
         { q: 'A burn patient loses lots of fluid through the burned skin. What is the FIRST treatment?', c: ['replace the lost fluids', 'skin grafts', 'protect from infection', 'apply ice'],
@@ -958,6 +973,7 @@ AN.addUnit({
         ['ABCDE rule', 'asymmetry, border, color, diameter, elevation (or evolving): melanoma warning signs']
       ],
       life: [
+        ['molecheck', 'img/c/mole-check.jpg', 1400, 875, '<b>Normal or a warning sign?</b> Top row: normal moles (round, one even color, smooth edges, small). Bottom row: moles with the <b>ABCDE</b> warning signs. Melanoma can happen on any skin tone, so check every skin tone the same way.'],
         ['abcde', 'img/c/abcde.jpg', 1400, 875, 'The <b>ABCDE</b> warning signs on five skin tones: <b>A</b>symmetry, <b>B</b>order, <b>C</b>olor, <b>D</b>iameter (bigger than a pencil eraser), and <b>E</b>. Your notes say E = <b>elevation</b>; this picture shows E = <b>evolving</b> (growing and changing).']
       ]
     }
