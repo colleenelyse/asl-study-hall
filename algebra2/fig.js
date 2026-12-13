@@ -284,6 +284,22 @@
       return best || [0, -1];
     }
 
+    // 2026-12-12 mistake replays: interval bands along an axis. band: [{ ax: 'x'|'y', lo, hi, lc, hc, col, off }] (lo/hi may be ±Infinity; lc/hc = closed ends)
+    arr(spec.band).forEach(function (b, bi) {
+      var isX = b.ax !== 'y', col = b.col || '#6fdc8c', off = b.off || 0;
+      var base = isX ? ((y0 <= 0 && y1 >= 0) ? Y(0) : H - 6) : ((x0 <= 0 && x1 >= 0) ? X(0) : 6);
+      var lo = Math.max(b.lo, isX ? x0 : y0), hi = Math.min(b.hi, isX ? x1 : y1);
+      if (!(hi >= lo)) return;
+      var P = function (v) { return isX ? [X(v), base + off] : [base + off, Y(v)]; }, a1 = P(lo), a2 = P(hi), d = 'animation:kbandin .7s ease-out ' + (0.2 + bi * 0.6) + 's both';
+      over.push('<g style="' + d + '"><line x1="' + n2(a1[0]) + '" y1="' + n2(a1[1]) + '" x2="' + n2(a2[0]) + '" y2="' + n2(a2[1]) + '" stroke="' + col + '" stroke-width="7" stroke-linecap="round" opacity=".9"/>');
+      [[b.lo, b.lc, a1, -1], [b.hi, b.hc, a2, 1]].forEach(function (e) {
+        if (!isFinite(e[0])) { var t = e[2]; over.push('<polygon points="' + (isX ? n2(t[0] + 12 * e[3]) + ',' + n2(t[1]) + ' ' + n2(t[0]) + ',' + n2(t[1] - 7) + ' ' + n2(t[0]) + ',' + n2(t[1] + 7) : n2(t[0]) + ',' + n2(t[1] - 12 * e[3]) + ' ' + n2(t[0] - 7) + ',' + n2(t[1]) + ' ' + n2(t[0] + 7) + ',' + n2(t[1])) + '" fill="' + col + '"/>'); return; }
+        if (b.guide) over.push(isX ? '<line x1="' + n2(e[2][0]) + '" y1="0" x2="' + n2(e[2][0]) + '" y2="' + n2(H) + '" stroke="' + col + '" stroke-width="1.5" stroke-dasharray="5 5" opacity=".55"/>' : '<line x1="0" y1="' + n2(e[2][1]) + '" x2="' + n2(W) + '" y2="' + n2(e[2][1]) + '" stroke="' + col + '" stroke-width="1.5" stroke-dasharray="5 5" opacity=".55"/>');
+        over.push('<circle cx="' + n2(e[2][0]) + '" cy="' + n2(e[2][1]) + '" r="6.5" fill="' + (e[1] ? col : '#12142a') + '" stroke="' + col + '" stroke-width="3"/>');
+      });
+      over.push('</g>');
+    });
+    if (spec.band) fdefs.push('<style>@keyframes kbandin{from{opacity:0}to{opacity:1}}@media (prefers-reduced-motion:reduce){g{animation:none!important}}</style>');
     var alt = spec.alt ? esc(spec.alt) : 'Graph';
     var defs = '<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="' + INK + '"/></marker>' +
       '<marker id="ga" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="' + AXIS + '"/></marker>' + fdefs.join('') + '</defs>';

@@ -471,10 +471,46 @@
     if (!pr || !pw || KMOVE.same(pr, pw)) return null;
     return KMOVE.html(pr, { auto: true, mine: pw, title: 'Your Graph vs. the Right Graph' });
   }
+  /* interval answers (domain, range, increasing, decreasing) drawn as bands on the question's own graph: green ✓ right, pink ✗ yours */
+  function ivParse(seg) {
+    var t = String(seg).replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/[−–]/g, '-').replace(/,\s*or\s.*$/i, '').trim(), out = [], m, N = function (v) { return /∞/.test(v) ? (v.charAt(0) === '-' ? -Infinity : Infinity) : +v; };
+    if (/all real numbers/i.test(t)) return [{ lo: -Infinity, hi: Infinity, lc: false, hc: false }];
+    var re = /([\[(])\s*(-?∞|-?\d+(?:\.\d+)?)\s*,\s*(-?∞|-?\d+(?:\.\d+)?)\s*([\])])/g;
+    while ((m = re.exec(t))) { var lo = N(m[2]), hi = N(m[3]); if (!(lo < hi) || (!isFinite(lo) && m[1] === '[') || (!isFinite(hi) && m[4] === ']')) return null; out.push({ lo: lo, hi: hi, lc: m[1] === '[', hc: m[4] === ']' }); }
+    if (out.length) return out;
+    if ((m = t.match(/(-?\d+(?:\.\d+)?)\s*(<|≤)\s*[xy]\s*(<|≤)\s*(-?\d+(?:\.\d+)?)/))) return +m[1] < +m[4] ? [{ lo: +m[1], hi: +m[4], lc: m[2] === '≤', hc: m[3] === '≤' }] : null;
+    if ((m = t.match(/[xy]\s*(<|≤|>|≥)\s*(-?\d+(?:\.\d+)?)/))) { var v = +m[2]; return /[<≤]/.test(m[1]) ? [{ lo: -Infinity, hi: v, lc: false, hc: m[1] === '≤' }] : [{ lo: v, hi: Infinity, lc: m[1] === '≥', hc: false }]; }
+    return null;
+  }
+  function bandReplay(it, pick, right) {
+    var q = String(it.q).replace(/<[^>]+>/g, '');
+    if (!it.f || !it.f.grid || !/domain|range|increasing|decreasing/i.test(q)) return '';
+    var Rs = String(right).split(';'), Ps = String(pick).split(';'); if (Rs.length !== Ps.length) return '';
+    var bands = [], rows = [], any = false, kinds = [];
+    function kind(seg) { var t = String(seg).replace(/<[^>]+>/g, ''); return /range/i.test(t) ? 'range' : /domain/i.test(t) ? 'domain' : /decreas/i.test(t) ? 'decreasing' : /increas/i.test(t) ? 'increasing' : /^\s*y\s*[<>≤≥]/.test(t) ? 'range' : (q.match(/domain|range|increasing|decreasing/i) || ['domain'])[0].toLowerCase(); }
+    var show = function (x) { return String(x).replace(/^\s*(Domain|Range)\s*:?\s*/i, '').replace(/^\s*(decreasing|increasing)\s*(for)?\s*/i, '').trim(); };
+    for (var i = 0; i < Rs.length; i++) {
+      var k = kind(Rs[i]), r = ivParse(show(Rs[i])), p = ivParse(show(Ps[i])); if (!r) return '';
+      var same = p && JSON.stringify(p) === JSON.stringify(r); if (!p && show(Ps[i]) === show(Rs[i])) same = true;
+      var ax = k === 'range' ? 'y' : 'x'; kinds.push(k);
+      r.forEach(function (b) { bands.push({ ax: ax, lo: b.lo, hi: b.hi, lc: b.lc, hc: b.hc, col: '#6fdc8c', off: -10, guide: true }); });
+      if (!same) { if (!p) return ''; any = true; p.forEach(function (b) { bands.push({ ax: ax, lo: b.lo, hi: b.hi, lc: b.lc, hc: b.hc, col: '#ff7b8f', off: 10 }); }); }
+      rows.push('<div class="kmx-row ' + (same ? 'ok' : 'no') + '" style="animation-delay:' + (0.6 + i * 0.6) + 's"><b><span class="kmx-tag">' + k.charAt(0).toUpperCase() + k.slice(1) + (ax === 'y' ? ' · up the y-axis' : ' · along the x-axis') + '</span>✓ ' + show(Rs[i]) + '</b><span class="kmx-math"></span><span class="kmx-res">' + (same ? '✓ yours matches' : '✗ yours: ' + show(Ps[i])) + '</span></div>');
+    }
+    if (!any) return '';
+    var spec = JSON.parse(JSON.stringify(it.f)); spec.band = bands; spec.alt = 'The graph with the right interval in green and your interval in pink.';
+    var svg; try { svg = GEO.fig(spec); } catch (e) { return ''; }
+    var brackets = Rs.every(function (x, j) { var a = ivParse(show(x)), b = ivParse(show(Ps[j])); return a && b && a.length === b.length && a.every(function (u, n) { return u.lo === b[n].lo && u.hi === b[n].hi; }); });
+    if (window.KMIST) KMIST.css();
+    return '<div class="kmx" role="region" aria-label="Read it off the graph"><h4>📏 Read It Off the Graph</h4><p class="kmx-sub">Green ✓ is the right answer, pink ✗ is yours, drawn right on the axis. ' +
+      (brackets ? 'The numbers match, so look at the ends: a filled dot means included, so use [ ]; an open circle means not included, so use ( ).' : kinds.indexOf('range') >= 0 && kinds.indexOf('domain') >= 0 ? 'Domain runs along the x-axis; range runs up the y-axis.' : kinds.indexOf('range') >= 0 && kinds.length > 1 ? 'Range runs up the y-axis. Increasing and decreasing are x-values: read them along the x-axis.' : kinds[0] === 'range' ? 'Range is how LOW to how HIGH the graph goes: read it up the y-axis.' : kinds[0] === 'domain' ? 'Domain is how far LEFT to how far RIGHT the graph goes: read it along the x-axis.' : 'Increasing and decreasing are x-values: follow the graph left to right and mark where it goes up or down.') + '</p>' +
+      '<div style="max-width:440px">' + svg + '</div>' + rows.join('') + '</div>';
+  }
   function mistake(it, pick, right) {
     var h = '';
     if (window.KMIST && /^\s*Solve/i.test(String(it.q).replace(/<[^>]+>/g, ''))) h += KMIST.solve(it.q, right, pick);
     var g = graphReplay(it, pick, right); if (g) return { h: h + g, graph: true };
+    if (!h) h += bandReplay(it, pick, right);
     if (!h) h += ptReplay(it, pick, right);
     return { h: h, graph: false };
   }
