@@ -428,7 +428,8 @@ table.g tr:hover td,table.g tr:hover th.rowh{background:#F4F7FF}
 
 
   /* ---------- Requests (2026-12-11, Teacher Portal step 3): teachers' notes; saved at once through /admin/requests with her password proof ---------- */
-  const RSTAT = [['new', 'New'], ['planned', 'Planned'], ['done', 'Done'], ['wontdo', 'Won’t do']];
+  const RSTAT = [['new', 'New'], ['question', 'Question for teacher'], ['building', 'Building'], ['preview', 'Preview ready'], ['live', 'Live'], ['colleen', 'Big: yours to decide'], ['planned', 'Planned'], ['done', 'Done'], ['wontdo', 'Won’t do']];      // 2026-12-12 Request a change statuses
+  const ROPEN = ['new', 'question', 'building', 'preview', 'colleen', 'planned'], RKIND = { fix: 'Fix a mistake', word: 'Clearer wording / look', add: 'Add questions or an activity', big: 'Something bigger' }, RSRC = { textbook: 'Textbook', canvas: 'Canvas course', test: 'Their own test or quiz', other: 'Another source', unsure: 'Not sure' }, RWHO = { teacher: 'Teacher', colleen: 'You', builder: 'Claude (builder)' };
   let rq = null, rqTypes = [], rqSites = [], rqFilter = 'open'; const rqSel = new Set();
   const rlab = (list, k) => (list.find(x => x[0] === k) || [k, k])[1].replace(/ \(asl\.cool\/.*\)$/, '');      // site names drop their address; types keep their explanation
   let rqTM = false;
@@ -461,17 +462,20 @@ table.g tr:hover td,table.g tr:hover th.rowh{background:#F4F7FF}
       $('#rqmail').innerHTML = d.mail ? '✉️ New notes are also emailed to you.' : '✉️ <b>Email alerts are off</b> until Cloudflare email is set up. Notes are still saved here.';
       drawRequests(); } catch (e) { $('#rqlist').innerHTML = '<p class="empty bad">' + esc(e.message) + '</p>'; }
   }
-  const rqShown = () => (rq || []).filter(r => rqFilter === 'all' || (rqFilter === 'open' ? (r.status === 'new' || r.status === 'planned') : r.status === rqFilter));
+  const rqShown = () => (rq || []).filter(r => rqFilter === 'all' || (rqFilter === 'open' ? ROPEN.indexOf(r.status) >= 0 : r.status === rqFilter));
   function drawRequests() {
-    const n = k => (rq || []).filter(r => k === 'all' || (k === 'open' ? r.status === 'new' || r.status === 'planned' : r.status === k)).length;
-    $('#n-requests').textContent = n('new') || '';
+    const n = k => (rq || []).filter(r => k === 'all' || (k === 'open' ? ROPEN.indexOf(r.status) >= 0 : r.status === k)).length;
+    $('#n-requests').textContent = (n('new') + n('colleen')) || '';
     $('#rqfilters').innerHTML = [['open', 'Open'], ...RSTAT, ['all', 'All']].map(([k, l]) => `<button type="button" class="btn2 sm fbtn" data-rf="${k}" aria-pressed="${rqFilter === k}">${l} (${n(k)})</button>`).join('');
     const list = rqShown();
     $('#rqlist').innerHTML = list.map(r => `<div class="item rq" data-id="${esc(r.id)}"><div class="sum">
         <input type="checkbox" class="sel" data-rsel ${rqSel.has(r.id) ? 'checked' : ''} aria-label="Pick this note for Copy for Claude">
         <span class="tt" style="white-space:normal"><span class="meta"><span class="pill ${r.status === 'done' ? 'on' : r.status === 'planned' ? 'wait' : r.status === 'wontdo' ? '' : 'off'}">${esc(rlab(RSTAT, r.status))}</span> ${esc(rlab(rqTypes, r.type))} · <b>${esc(rlab(rqSites, r.site))}</b> · ${new Date(r.t).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })} · ${esc(r.name)} <a href="mailto:${esc(r.email)}">${esc(r.email)}</a></span>
           ${r.where ? `<span class="meta" style="display:block">Where: ${esc(r.where)}</span>` : ''}${r.page ? `<span class="meta" style="display:block">Page: ${esc(r.page)}</span>` : ''}
+          ${r.change ? `<span class="meta" style="display:block"><b>Request a change</b> · ${esc(RKIND[r.change.kind] || r.change.kind)} · size: <b>${esc(r.size || '?')}</b> · source: ${esc(RSRC[r.change.source] || r.change.source)}${r.change.srcText ? ' (' + esc(r.change.srcText) + ')' : ''}${r.change.team ? ' · checked with their team' : ''}</span>` : ''}
           <p class="txt">${esc(r.text)}</p>
+          ${r.thread && r.thread.length ? `<div class="rthr">${r.thread.map(m => `<p class="txt" style="border-left:3px solid ${m.from === 'teacher' ? '#FFC83D' : m.from === 'builder' ? '#2e9d63' : '#2F6BFF'};padding-left:8px;margin:6px 0"><span class="meta" style="display:block">${esc(RWHO[m.from] || m.from)} · ${new Date(m.t).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</span>${esc(m.text)}</p>`).join('')}</div>` : ''}
+          ${r.change ? `<div><label for="rp-${esc(r.id)}" style="margin-top:6px">Preview link <span class="hint">(the teacher sees an Open the preview button)</span></label><input id="rp-${esc(r.id)}" data-rprev maxlength="400" placeholder="https://…" value="${esc(r.preview || '')}"></div>` : ''}
           <div class="ctl"><div><label for="rs-${esc(r.id)}" style="margin-top:0">Status</label><select id="rs-${esc(r.id)}" data-rstatus>${RSTAT.map(([k, l]) => `<option value="${k}" ${r.status === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
             <div><label for="rr-${esc(r.id)}" style="margin-top:0">Your note to ${esc(String(r.name).split(' ')[0])} <span class="hint">(they see it under My requests)</span></label><textarea id="rr-${esc(r.id)}" data-rreply maxlength="1000" rows="2">${esc(r.reply || '')}</textarea></div></div>
           <div class="row" style="margin-top:8px">${rqTM ? `<label class="tick" style="display:inline-flex;gap:8px;align-items:center;margin:0;font-weight:700"><input type="checkbox" data-remail ${localStorage.rqEmail === '1' ? 'checked' : ''} style="width:20px;height:20px;min-height:0"> Also email ${esc(String(r.name).split(' ')[0])}</label>` : ''}<button type="button" class="btn2 sm" data-rsave>Save this note</button>${r.mailed ? `<span class="hint">Last emailed ${new Date(r.mailed).toLocaleDateString([], { month: 'short', day: 'numeric' })}</span>` : ''}<span class="hint" data-rmsg></span><span style="flex:1"></span><button type="button" class="btn3 danger" data-rdel>Delete</button></div>
@@ -482,7 +486,7 @@ table.g tr:hover td,table.g tr:hover th.rowh{background:#F4F7FF}
   $('#rqlist').addEventListener('click', async e => { const box = e.target.closest('.rq'); if (!box) return; const r = rq.find(x => x.id === box.dataset.id), msg = box.querySelector('[data-rmsg]');
     if (e.target.hasAttribute('data-rsave')) { e.target.disabled = true; msg.textContent = 'Saving…';
       const em = box.querySelector('[data-remail]'), mail = !!(em && em.checked); if (em) localStorage.rqEmail = mail ? '1' : '0';
-      try { const d = await rqCall({ action: 'update', id: r.id, status: box.querySelector('[data-rstatus]').value, reply: box.querySelector('[data-rreply]').value, email: mail }); Object.assign(r, d.request); drawRequests();
+      try { const d = await rqCall({ action: 'update', id: r.id, status: box.querySelector('[data-rstatus]').value, reply: box.querySelector('[data-rreply]').value, email: mail, preview: box.querySelector('[data-rprev]') ? box.querySelector('[data-rprev]').value : undefined }); Object.assign(r, d.request); drawRequests();
         const said = !mail ? 'Saved.' : d.emailed === 'sent' ? 'Saved and emailed ' + String(r.name).split(' ')[0] + '.' : 'Saved, but the email didn’t send (' + String(d.emailed).replace(/^failed: /, '') + ').';
         const b2 = $(`#rqlist .rq[data-id="${r.id}"] [data-rmsg]`); if (b2) b2.textContent = said; else $('#rqcopymsg').textContent = said + ' It moved to ' + rlab(RSTAT, r.status) + '.'; }
       catch (err) { msg.textContent = err.message; e.target.disabled = false; } }
@@ -526,7 +530,8 @@ table.g tr:hover td,table.g tr:hover th.rowh{background:#F4F7FF}
       'Group notes that are about the same thing. Nothing goes live until I say "make it live".', '',
       ...list.map((r, i) => [(i + 1) + '. [' + rlab(rqTypes, r.type) + '] ' + rlab(rqSites, r.site) + ' (asl.cool/' + (r.site === 'other' ? '…' : r.site) + ')',
         r.where ? '   Where: ' + r.where : '', r.page ? '   Page: ' + r.page : '', '   From: ' + String(r.name).split(' ')[0] + ', a teacher, on ' + r.t.slice(0, 10) + ' (note ' + r.id + ', status: ' + rlab(RSTAT, r.status) + ')',
-        '   "' + r.text.replace(/\s*\n\s*/g, ' / ') + '"'].filter(Boolean).join('\n'))].join('\n');
+        '   "' + r.text.replace(/\s*\n\s*/g, ' / ') + '"', r.change ? '   Kind: ' + (RKIND[r.change.kind] || r.change.kind) + ', size ' + (r.size || '?') + '. Read asl-study-hall-site/_private/briefs/_ALL.md and the ' + r.site + ' brief first.' : '',
+        ...(r.thread || []).map(m => '   ' + (RWHO[m.from] || m.from) + ': "' + m.text.replace(/\s*\n\s*/g, ' / ') + '"')].filter(Boolean).join('\n'))].join('\n');
     navigator.clipboard.writeText(text).then(() => { $('#rqcopymsg').textContent = 'Copied ' + plural(list.length, 'note') + '. Paste it into Claude.'; }, () => prompt('Copy this for Claude:', text));
   };
   /* 2026-11-01 (Colleen): her quick links are on the home page too. New ones arrive here (only after her password), ticked for every
@@ -559,7 +564,7 @@ table.g tr:hover td,table.g tr:hover th.rowh{background:#F4F7FF}
       if (added) { $('#added').innerHTML = `<div class="notice">${added}</div>`; touch(); }
       go(location.hash.slice(1) || 'buttons', false);
       if (location.hash !== '#contact') ccCall({ action: 'list' }).then(d => { cc = d.notes; ccKinds = d.kinds || {}; $('#n-contact').textContent = cc.filter(x => !x.done).length || ''; }).catch(() => {});
-      if (location.hash !== '#requests') rqCall({ action: 'list' }).then(d => { rq = d.requests; rqTypes = d.types; rqSites = d.sites; $('#n-requests').textContent = rq.filter(r => r.status === 'new').length || ''; }).catch(() => {});
+      if (location.hash !== '#requests') rqCall({ action: 'list' }).then(d => { rq = d.requests; rqTypes = d.types; rqSites = d.sites; $('#n-requests').textContent = rq.filter(r => r.status === 'new' || r.status === 'colleen').length || ''; }).catch(() => {});
     } catch (err) { $('#m1').textContent = err.message === 'nolock' ? 'Could not reach asl.cool. Check the internet connection.' : "That's not the current password."; }
   };
   $('#chpw').onclick = () => { $('#pwbox').hidden = false; $('#chpw').hidden = true; $('#new1').value = $('#new2').value = ''; $('#new1').focus(); };
