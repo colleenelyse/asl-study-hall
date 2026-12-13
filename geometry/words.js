@@ -158,10 +158,20 @@
       function finish(ok, head, body) {
         done = true;
         if (ok) { right++; st = load(); st[p.id] = 1; save(st); }
-        fb.innerHTML = '<div class="k-fb ' + (ok ? 'k-ok' : 'k-no') + '" role="status"><div class="k-head">' + head + '</div>' + body + '</div>';
+        fb.innerHTML = '<div class="k-fb ' + (ok ? 'k-ok' : 'k-no') + '" role="status"><div class="k-head">' + head + '</div>' + body + movieBox(ok) + '</div>';
+        playMovie();
         if (inp) inp.disabled = true;
         goB.textContent = i + 1 < items.length ? 'Next Question' : 'See Results';
         goB.focus();
+      }
+      function movieBox(ok) {      // 2026-12-12 moving-picture solution (words-anim.js): open after a mistake, folded after a right answer
+        if (!(GEO.wordMovies && GEO.wordMovies[p.id] && GEO.anim) || (window.ASLF && window.ASLF.show('anim') === false)) return '';
+        return '<details class="wp-mv"' + (ok ? '' : ' open') + '><summary>▶ Watch why</summary><div class="ga-wrap" id="wpmv"></div></details>';
+      }
+      function playMovie() {
+        var el = $('wpmv'); if (!el) return;
+        var d = el.parentNode, go = function () { if (!el.firstChild) GEO.anim.player(el, { wp: p.id }, { title: 'Watch why' }); };
+        if (d.open) go(); else d.addEventListener('toggle', go);
       }
       var whyHtml = '<div class="k-line"><b>Answer:</b> ' + h.esc(p.ans) + '</div><div class="k-line">' + h.esc(p.why) + '</div>';
       goB.onclick = function () {
