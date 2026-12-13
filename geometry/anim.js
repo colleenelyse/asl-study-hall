@@ -271,7 +271,7 @@
     if (fr.draw) h += fr.draw(fr.move && !fr.done ? T : 1);      // scene-specific drawing (anim2.js); T animates when fr.move
     return h + (g.dots ? g.dots() : '') + '</svg>';
   }
-  function plainCap(html) { return String(html).replace(/<[^>]+>/g, ' ').replace(/∠/g, 'angle ').replace(/∥/g, ' is parallel to ').replace(/≅/g, ' is congruent to ').replace(/≠/g, ' is not equal to ').replace(/°/g, ' degrees').replace(/−/g, ' minus ').replace(/\s+/g, ' ').replace(/ ([.,:)])/g, '$1').trim(); }
+  function plainCap(html) { return String(html).replace(/<[^>]+>/g, ' ').replace(/&lt;/g, ' is less than ').replace(/&gt;/g, ' is greater than ').replace(/&amp;/g, ' and ').replace(/∠/g, 'angle ').replace(/∥/g, ' is parallel to ').replace(/≅/g, ' is congruent to ').replace(/≠/g, ' is not equal to ').replace(/°/g, ' degrees').replace(/−/g, ' minus ').replace(/\s+/g, ' ').replace(/ ([.,:)])/g, '$1').trim(); }
 
   var SCENES = [];      // more scenes register here (anim2.js): function (f, pair, q, H) → movie or null
   function movie(f, pair, q) {

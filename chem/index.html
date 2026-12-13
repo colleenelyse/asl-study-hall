@@ -904,7 +904,7 @@ h2 .k-ic,.ughead .k-ic{color:var(--accent)}
     var cfg = { site: 'chem', name: 'Chem Prep', url: 'asl.cool/chem', r: { home: '#/', host: '#/classgames', join: '#/join', solo: '#/solo' },
       units: UNITS.filter(function (u) { return C.unitOpen(u.n) && ((C._lr && C._lr.order().some(function (id) { return labU[id] === u.n; })) || glossOf(u.n).length >= 4); })
         .map(function (u) { return { id: String(u.n), name: 'Unit ' + u.n + ': ' + u.name }; }),
-      games: function (api) { return window.CHEM_BALLOON ? window.CHEM_BALLOON(api) : {}; },
+      games: function (api) { return window.CHEM_BALLOON && C.unitOpen(1) && C.unitOpen('u1.gases') ? window.CHEM_BALLOON(api) : {}; },      // Balloon Drop is all gas laws: left out while a teacher has Unit 1 or Gas Laws closed
       bank: function (ids) {
         var out = [];
         ids.forEach(function (id) {

@@ -189,7 +189,7 @@
       };
       if (!ASK && eq === 'eq' && /measure|angle/i.test(clean(q))) ASK = k1;
       var sc = Rs ? solveCap(Ls, Rs, ASK, nameOf, valOf) : null;
-      if (sc && (!ASK || /both|each/i.test(clean(q))) && eq !== 'eq') { var xx2 = solveX(Ls, Rs), p1 = plug(L1, xx2), p2 = plug(L2, xx2); if (p1 && p2) sc += ' Then ' + nm(k1) + ' = ' + p1 + '° and ' + nm(k2) + ' = ' + p2 + '°.'; }
+      if (sc && (!ASK || /both|each/i.test(clean(q))) && eq !== 'eq') { var xx2 = solveX(Ls, Rs), p1 = plug(L1, xx2), p2 = plug(L2, xx2); if (p1 && p2) sc += ' Then ' + nm(k1) + ' = ' + p1.replace(/= ([^=]+)$/, '= <b>$1°</b>') + ' and ' + nm(k2) + ' = ' + p2.replace(/= ([^=]+)$/, '= <b>$1°</b>') + '.'; }
       if (sc) cap = sc;
     }
     var end = {}; for (var x in show) end[x] = show[x];
@@ -460,6 +460,7 @@
     } else if (nA === 3 && nS === 0) { name = 'AAA'; valid = false; why = 'AAA is not a shortcut: same angles make the same SHAPE, but one triangle can be bigger (similar, not congruent).'; }
     else if (nS === 2 && nA === 0) { name = 'SS'; valid = false; why = 'Two sides are not enough. We need a third part.'; }
     else if (nS === 1 && nA === 1) { name = 'SA'; valid = false; why = 'Two parts are not enough. We need three.'; }
+    else if (nS === 0 && nA === 2) { name = 'AA'; valid = false; why = 'Two matching angles alone do not prove congruence: the triangles could be different sizes.'; }
     else { name = parts.map(function (p) { return p.t; }).join(''); }
     // order the letters the way they sit around the triangle
     parts.sort(function (a, b) { return a.i - b.i; });

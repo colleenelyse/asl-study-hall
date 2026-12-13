@@ -845,7 +845,7 @@
 
   /* ================= 2026-12-11 shared study tools (kit/arcade.js, kit/present.js, kit/printtest.js): this site's questions and cards in the kit's common format ================= */
   /* animated explanations (anim.js, 2026-12-12): sample lesson first, more lessons as Colleen approves them */
-  var ANIM_L = { '1.4': 1, '5.8': 1, '6.1': 1, '6.2': 1, '6.3': 1, '6.4': 1, '1.2': 1, '1.3': 1, '1.5': 1, '1.6': 1, '2.5': 1, '2.6': 1, '3.1': 1, '3.2': 1, '3.3': 1, '4.1': 1, '4.2': 1, '4.3': 1, '4.4': 1, '4.5': 1, '5.1': 1, '5.3': 1, '5.4': 1, '5.5': 1, '5.6': 1 };
+  var ANIM_L = { '3.4': 1, '3.5': 1, '3.6': 1, '4.6': 1, '5.2': 1, '6.5': 1, '6.6': 1, '1.4': 1, '5.8': 1, '6.1': 1, '6.2': 1, '6.3': 1, '6.4': 1, '1.2': 1, '1.3': 1, '1.5': 1, '1.6': 1, '2.5': 1, '2.6': 1, '3.1': 1, '3.2': 1, '3.3': 1, '4.1': 1, '4.2': 1, '4.3': 1, '4.4': 1, '4.5': 1, '5.1': 1, '5.3': 1, '5.4': 1, '5.5': 1, '5.6': 1 };
   // the two angles a question or sentence is about: ∠2 and ∠6 (used when the figure numbers all 8 angles)
   function pairOf(text) { var m = String(text || '').replace(/<[^>]+>/g, '').match(/∠\s*\d/g) || [], u = []; m.forEach(function (x) { var d = +x.replace(/\D/g, ''); if (u.indexOf(d) < 0) u.push(d); }); return u.length === 2 ? u : null; }
   function animOn(t, f, pair, q) { return !!(window.GEO && GEO.anim && ANIM_L[t] && on2('anim') && GEO.anim.can(f, pair, q)); }
