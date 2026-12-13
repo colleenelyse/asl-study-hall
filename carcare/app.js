@@ -998,13 +998,21 @@
     var P = q.choices.map(function (c, k) { var p = v.indexOf(k) >= 0; return c.ok && !p ? ['miss', c] : !c.ok && p ? ['extra', c] : null; }).filter(Boolean);
     return {
       html: P.length ? '<ul class="mlist">' + P.map(function (x) { return '<li>' + (x[0] === 'miss' ? '➕ You missed <b>' + esc(x[1].t) + '</b>: ' : '✗ <b>' + esc(x[1].t) + '</b> doesn’t belong: ') + esc(x[1].why) + '</li>'; }).join('') + '</ul>' : '',
-      talk: P.map(function (x) { return (x[0] === 'miss' ? 'You missed: ' + x[1].t + '. ' : x[1].t + ' does not belong. ') + x[1].why; }).join(' ')
+      talk: P.map(function (x) { return (x[0] === 'miss' ? 'You missed: ' + x[1].t + '. ' : x[1].t + ' does not belong. ') + x[1].why; }).join(' '),
+      list: P
     };
   }
   /* animated explanations (2026-12-12, explain.js): the "Show me" button for a missed question, matched on the question + its right answer.
      ptext, not plain: plain() rewrites P215/65R15, 5W-30, 2/32 inch and VIN for the voice, and the matches need the printed text. */
   function exFor(q) { return CC.ex ? CC.ex.find(ptext(q.q) + ' ' + ansText(q) + ' ' + (q.fix || ''), q.unit) : null; }
-  function exHtml(q) { var e = exFor(q); return e ? '<div class="exrow">' + CC.ex.btn(e.id) + '</div>' : ''; }
+  /* v = her wrong pick (multiple choice): the Show me button then opens with her pick and the right part marked, where it marks cleanly */
+  function exHtml(q, v) {
+    var e = exFor(q); if (!e) return '';
+    var ctx = !q.type && v !== undefined && v !== q.ans && q.choices[v] ? { pick: q.choices[v].t, right: q.choices[q.ans].t, q: ptext(q.q) } : null;
+    return '<div class="exrow">' + CC.ex.btn(e.id, false, false, ctx) + '</div>';
+  }
+  /* mistake replays (2026-12-13, replay.js): her own pick next to the right one, the difference highlighted, a gauge for number questions */
+  function replay(q, v, pr) { return CC.replay && v !== undefined && v !== null ? CC.replay.html(q, v, pr ? { probs: pr.list } : null) : ''; }
   function fixHtml(q) { return q.fix ? '<div class="fix">🔎 ' + esc(q.fix) + '</div>' : ''; }
   function feedback(q, v) {
     var ok = isRight(q, v), html, talk, good = ansText(q);
@@ -1013,9 +1021,9 @@
         html = '<div class="msg good"><b>✓ Right! It’s ' + good.toLowerCase() + '.</b>' + fixHtml(q) + ' ' + q.why + '</div>';
         talk = 'Right! It is ' + good + '. ' + (q.fix ? q.fix + ' ' : '') + q.why;
       } else {
-        var but = q.ans === 1 ? 'one part of that sentence is wrong.' : 'every part of that sentence is right.';
-        html = '<div class="msg bad"><div><b>✗ Not quite.</b> You picked <b>' + esc(pickText(q, v)) + '</b>, but ' + but + '</div>' + fixHtml(q) +
-          '<div class="rightans"><b>✓ The answer is ' + good + '.</b> ' + q.why + '</div>' + exHtml(q) + '</div>';
+        var but = q.ans === 1 ? 'one part of that sentence is wrong.' : 'every part of that sentence is right.', rp = replay(q, v);
+        html = '<div class="msg bad"><div><b>✗ Not quite.</b> You picked <b>' + esc(pickText(q, v)) + '</b>, but ' + but + '</div>' +
+          (rp || fixHtml(q) + '<div class="rightans"><b>✓ The answer is ' + good + '.</b> ' + q.why + '</div>') + exHtml(q, v) + '</div>';
         talk = 'Not quite. You picked ' + pickText(q, v) + ', but ' + but + ' ' + (q.fix ? q.fix + ' ' : '') + 'The answer is ' + good + '. ' + q.why;
       }
     } else if (q.type === 'multi') {
@@ -1024,18 +1032,19 @@
         html = '<div class="msg good"><b>✓ Right! You marked all ' + n + ' and nothing extra.</b> ' + q.why + '</div>';
         talk = 'Right! You marked all ' + n + ' and nothing extra. ' + q.why;
       } else {
-        var pr = multiProbs(q, v);
-        html = '<div class="msg bad"><div><b>✗ Not quite.</b> To get it right, mark every right answer and nothing else.</div>' + pr.html +
-          '<div class="rightans"><b>✓ The ' + n + ' right answers: ' + esc(good) + '.</b> ' + q.why + '</div>' + exHtml(q) + '</div>';
+        var pr = multiProbs(q, v), rpm = replay(q, v, pr);
+        html = '<div class="msg bad"><div><b>✗ Not quite.</b> To get it right, mark every right answer and nothing else.</div>' + (rpm || pr.html) +
+          '<div class="rightans"><b>✓ The ' + n + ' right answers: ' + esc(good) + '.</b> ' + q.why + '</div>' + exHtml(q, v) + '</div>';
         talk = 'Not quite. ' + pr.talk + ' The ' + n + ' right answers are: ' + good + '. ' + q.why;
       }
     } else if (ok) {
       html = '<div class="msg good"><b>✓ Right!</b> ' + q.why + '</div>';
       talk = 'Right! ' + q.why;
     } else {
-      var picked = q.choices[v];
-      html = '<div class="msg bad"><div><b>✗ Not quite.</b> You picked <b>' + esc(picked.t) + '</b>: ' + (picked.why || 'that isn’t it.') + '</div>' +
-        '<div class="rightans"><b>✓ The answer is ' + esc(good) + '.</b> ' + q.why + '</div>' + exHtml(q) + '</div>';
+      var picked = q.choices[v], rpc = replay(q, v);
+      html = '<div class="msg bad">' + (rpc ? '<div><b>✗ Not quite.</b> You picked <b>' + esc(picked.t) + '</b>. The answer is <b>' + esc(good) + '</b>.</div>' + rpc :
+        '<div><b>✗ Not quite.</b> You picked <b>' + esc(picked.t) + '</b>: ' + (picked.why || 'that isn’t it.') + '</div>' +
+        '<div class="rightans"><b>✓ The answer is ' + esc(good) + '.</b> ' + q.why + '</div>') + exHtml(q, v) + '</div>';
       talk = 'Not quite. You picked ' + picked.t + '. ' + (picked.why || '') + ' The answer is ' + good + '. ' + q.why;
     }
     return { ok: ok, html: html, talk: talk };
@@ -1046,17 +1055,19 @@
     var why = '<div class="mw">' + (pair && pairOf(q.why) ? ideaHtml(q.why) : q.why) + '</div>';
     if (q.type === 'multi') {
       var pr = multiProbs(q, v);
-      body = (v ? '<div class="mx">✗ You marked: <b>' + esc(pickText(q, v)) + '</b></div>' + pr.html : '') + '<div class="ma">✓ ' + esc(ansText(q)) + '</div>' + why;
+      body = (v ? '<div class="mx">✗ You marked: <b>' + esc(pickText(q, v)) + '</b></div>' + (replay(q, v, pr) || pr.html) : '') + '<div class="ma">✓ ' + esc(ansText(q)) + '</div>' + why;
       t += 'Mark all that apply. ' + (v ? 'You marked: ' + pickText(q, v) + '. ' + pr.talk + ' ' : '') + 'The right answers are: ' + ansText(q) + '. ' + plain(q.why);
     } else if (q.type === 'tf') {
-      body = (v !== undefined ? '<div class="mx">✗ You picked <b>' + esc(pickText(q, v)) + '</b></div>' : '') + fixHtml(q) + '<div class="ma">✓ ' + ansText(q) + '</div>' + why;
+      var rt = replay(q, v);
+      body = rt ? rt : (v !== undefined ? '<div class="mx">✗ You picked <b>' + esc(pickText(q, v)) + '</b></div>' : '') + fixHtml(q) + '<div class="ma">✓ ' + ansText(q) + '</div>' + why;
       t += (v !== undefined ? 'You picked ' + pickText(q, v) + '. ' : '') + 'The answer is ' + ansText(q) + '. ' + (q.fix ? q.fix + ' ' : '') + plain(q.why);
     } else {
       var pc = v === undefined ? null : q.choices[v];
-      body = (pc ? '<div class="mx">✗ You picked <b>' + esc(pc.t) + '</b>' + (pc.why ? ': ' + esc(pc.why) : '') + '</div>' : '') + '<div class="ma">✓ ' + esc(ansText(q)) + '</div>' + why;
+      var rc = pc ? replay(q, v) : '';
+      body = rc ? rc : (pc ? '<div class="mx">✗ You picked <b>' + esc(pc.t) + '</b>' + (pc.why ? ': ' + esc(pc.why) : '') + '</div>' : '') + '<div class="ma">✓ ' + esc(ansText(q)) + '</div>' + why;
       t += (pc ? 'You picked ' + pc.t + '. ' + (pc.why || '') + ' ' : '') + 'The answer is ' + ansText(q) + '. ' + plain(q.why);
     }
-    return { body: body + exHtml(q), t: t };
+    return { body: body + exHtml(q, v), t: t };
   }
   function missRow(q, v, n) {
     var m = missParts(q, v, n);

@@ -7,7 +7,9 @@
      art()   the SVG inside. It is drawn as the LAST frame; each moving part carries class "a" and its own --a (an animation
              shorthand) and only moves while the svg has class "ex-on". So with reduced motion the student sees the last frame,
              fully labeled, and nothing moves. Never put a transform attribute on an element with class "a" (wrap it in a g).
-     draw(box) plays it once inside box, then shows "Play again".
+     draw(box, ctx) plays it once inside box, then shows "Play again". ctx (optional, 2026-12-13) = { pick, right, q } from a wrong
+             answer: where the explainer has spots and key() names one part for each answer, her pick gets a pink ✗ box and the
+             right part a green ✓ box (CC.ex.marks(id, ctx) says if it applies). With no ctx, nothing changes.
    CC.ex.find(text, unit) → the explainer for a question, or null.  CC.ex.btn(id, chip) → the "Show me" button html.
    CC.ex.forLesson(unit, title) → the explainer for a lesson section, or null.  Buttons work by one click handler (no autoplay).
    Facts follow the site's own notes (data1.js, data2.js, finalstyle.js) and the class answers ("For your class"). */
@@ -26,6 +28,8 @@ window.CC = window.CC || {};
     '.exbox .exagain{min-height:44px;border:2px solid #8d94c8;background:transparent;color:#eef0fa;border-radius:10px;padding:6px 14px;font-weight:800;font-size:16px}' +
     '.exbox .exagain:hover{background:rgba(141,148,200,.18)}' +
     '.exbox .exstill{font-size:14px;color:#c9cede;margin:6px 0 0}' +
+    '.exbox .exmk{margin:8px 0 2px;font-size:16px;line-height:1.5;font-weight:700}.exbox .exmy{color:#ff9aab}.exbox .exmr{color:#8ce8a6}' +
+    '.exbox.exbig .exmk{display:none}' +
     '.exbox .exbigbtn{display:none}' +
     '.exbox.exbig{position:fixed;inset:0;z-index:2000;margin:0!important;border:0;border-radius:0;padding:0;background:#0e1124;display:flex;align-items:center;justify-content:center}' +
     '.exbox.exbig .exh,.exbox.exbig .excap,.exbox.exbig .exstill{display:none}' +
@@ -56,6 +60,11 @@ window.CC = window.CC || {};
     '@keyframes exShuttle{0%,100%{transform:none}50%{transform:translateX(var(--dx,12px))}}' +
     '@keyframes exSweep{0%{transform:none}25%{transform:rotate(var(--r,6deg))}75%{transform:rotate(calc(var(--r,6deg) * -1))}100%{transform:none}}' +
     '@keyframes exJack{0%{transform:translateY(26px)}45%{transform:translateY(-10px)}75%{transform:translateY(-10px)}100%{transform:none}}' +
+    '@keyframes exDip{0%{transform:translateY(var(--dy,40px))}22%{transform:none}50%{transform:none}66%{transform:translateY(var(--dy,40px))}80%{transform:translateY(var(--dy,40px))}100%{transform:none}}' +
+    '@keyframes exWipe{0%{opacity:0;transform:translateY(-30px)}12%{opacity:1;transform:translateY(-30px)}50%{opacity:1;transform:translateY(30px)}88%{opacity:1;transform:translateY(-20px)}100%{opacity:0;transform:translateY(-20px)}}' +
+    '@keyframes exDrip{0%{opacity:1;transform:translateY(var(--dy,-50px))}80%{opacity:1;transform:none}100%{opacity:0;transform:none}}' +
+    '@keyframes exBob{0%,100%{transform:none}50%{transform:translateY(var(--dy,12px))}}' +
+    '@keyframes exPass{0%{opacity:0;transform:translateX(calc(var(--dx,200px) * -1))}12%{opacity:1}88%{opacity:1}100%{opacity:0;transform:translateX(var(--dx,200px))}}' +
     '@media (prefers-reduced-motion:reduce){.ex-on .a{animation:none!important}}';
   function css() { if (document.getElementById('excss')) return; var s = document.createElement('style'); s.id = 'excss'; s.textContent = CSS; document.head.appendChild(s); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -511,22 +520,610 @@ window.CC = window.CC || {};
       return s;
     } });
 
+  /* ---------- second set (2026-12-13): the topics with the most questions left without an animation ---------- */
+
+  /* 15. Tailpipe smoke colors (data1.js "Tailpipe smoke") */
+  X.push({ id: 'smoke', title: 'What the tailpipe smoke color means', units: ['road'], dur: 5.0, w: 640, h: 330,
+    match: /smoke|exhaust|tailpipe|white wisps|running rich|spoiled pancakes|burning (oil|coolant)/i,
+    skip: /kit\b|lift|hoist/i,
+    lesson: /Tailpipe smoke/i,
+    cap: 'Blue-gray smoke means the engine is burning oil (worn rings or valve seals). Thick white smoke that smells sweet means it is burning coolant, often from a blown head gasket. Black smoke means too much fuel (running rich). Thin white wisps on a cold morning that go away are just water vapor, which is normal.',
+    art: function () {
+      var s = '', C = [
+        ['Blue-gray', 'Burning OIL', 'worn rings or', 'valve seals', '#9db0d8', [[-12, -16, 12], [-28, -40, 15], [-16, -68, 18], [-40, -88, 19], [-22, -114, 16]]],
+        ['Thick white, sweet', 'Burning COOLANT', 'often a blown', 'head gasket', '#f4f6fc', [[-12, -16, 15], [-30, -40, 20], [-14, -70, 23], [-44, -90, 24], [-20, -118, 21], [-52, -124, 16]]],
+        ['Black', 'Too much FUEL', 'running rich', '', '#b8bfd0', [[-12, -16, 12], [-28, -40, 15], [-16, -68, 18], [-40, -88, 19], [-22, -114, 16]]],
+        ['Thin white wisps', 'Normal', 'water vapor on a cold', 'morning; goes away', '#5fe0a0', null]];
+      C.forEach(function (c, i) {
+        var x0 = 14 + 156 * i, ox = x0 + 78, oy = 178, t = 0.3 + i * 1.1;
+        s += '<rect x="' + x0 + '" y="14" width="150" height="196" rx="10" fill="#2a3156"/>';
+        if (c[5]) c[5].forEach(function (p, k) {
+          var fill = i === 2 ? '#15161c" stroke="#5a5f78" stroke-width="2' : c[4] + '" opacity="' + (i === 0 ? 0.9 : 0.95);
+          s += '<g' + A('exMove', 1.0, t + k * 0.12, { v: '--dx:' + (-p[0]) + 'px;--dy:' + (-p[1]) + 'px' }) + '><circle cx="' + (ox + p[0]) + '" cy="' + (oy + p[1]) + '" r="' + p[2] + '" fill="' + fill + '"' + A('exPop', 1.0, t + k * 0.12) + '/></g>';
+        });
+        else [0, 14, 28].forEach(function (d, k) {
+          s += g(A('exFade', 0.15, t + k * 0.2), drawPath('M' + (ox - 2) + ' ' + (oy - 2) + ' c -10 -10, 6 -22, ' + (-6 - d / 3) + ' -34 s 6 -24, ' + (-8 - d) + ' -40', '#e9ecf8', 3, 1.0, t + k * 0.2).replace('<path ', '<path opacity=".6" '));
+        });
+        s += '<path d="M' + (x0 + 112) + ' 122 H' + (x0 + 150) + ' V200 H' + (x0 + 104) + ' V150 Q' + (x0 + 104) + ' 126 ' + (x0 + 112) + ' 122 Z" fill="#a685f2"/>';
+        s += '<circle cx="' + (x0 + 134) + '" cy="190" r="16" fill="#23253a" stroke="#4a5080" stroke-width="3"/>';
+        s += '<rect x="' + (ox - 2) + '" y="174" width="30" height="9" rx="2" fill="' + STEEL + '"/><ellipse cx="' + (ox - 2) + '" cy="178.5" rx="3" ry="5" fill="#15161c"/>';
+        s += g(A('exPop', 0.45, t + 0.6), tx(x0 + 75, 234, c[0], { a: 'middle', s: 14, f: c[4], w: 800 }) + tx(x0 + 75, 258, c[1], { a: 'middle', s: 17, w: 900, f: i === 3 ? '#5fe0a0' : INK }) +
+          tx(x0 + 75, 280, c[2], { a: 'middle', s: 13, f: MUTE }) + (c[3] ? tx(x0 + 75, 298, c[3], { a: 'middle', s: 13, f: MUTE }) : ''));
+      });
+      s += g(A('exFade', 0.5, 4.5), tx(320, 324, 'The color tells you what is burning.', { a: 'middle', s: 14, f: YEL, w: 800 }));
+      return s;
+    } });
+
+  /* 16. No crank vs. cranks but won't start (data1.js "Won't start") */
+  X.push({ id: 'nostart', title: 'No crank vs. cranks but won’t start', units: ['road'], dur: 5.0, w: 620, h: 330,
+    match: /won.?t (start|crank)|no.?crank|no-start|\bcranks?\b|clicking|clamp|battery (terminal|connection|failure)|terminals are loose|wood screw|starter/i,
+    skip: null,
+    lesson: /Won.t start/i,
+    cap: 'No crank: you turn the key and hear a click or nothing at all. That is usually a dead battery, loose or corroded battery cables, or a bad starter. Cranks but won’t start: the engine turns over, so the battery is working, but there is usually no fuel or no spark. A loose battery clamp can stop a car from cranking: clean the post and clamp, then tighten it.',
+    art: function () {
+      var s = '<line x1="310" y1="14" x2="310" y2="316" stroke="#353a62" stroke-width="2"/>';
+      function key(x, y, t) {
+        return '<g' + A('exRot', 0.5, t, { v: '--r:-70deg;--tb:view-box;--o:' + x + 'px ' + y + 'px' }) + '><circle cx="' + x + '" cy="' + y + '" r="13" fill="' + YEL + '"/><circle cx="' + x + '" cy="' + y + '" r="4" fill="#0e1124"/>' +
+          '<path d="M' + (x + 12) + ' ' + (y - 4) + ' H' + (x + 46) + ' V' + (y + 4) + ' H' + (x + 42) + ' V' + (y + 9) + ' H' + (x + 36) + ' V' + (y + 4) + ' H' + (x + 30) + ' V' + (y + 9) + ' H' + (x + 24) + ' V' + (y + 4) + ' H' + (x + 12) + ' Z" fill="' + YEL + '"/></g>';
+      }
+      s += tx(155, 32, 'NO CRANK', { a: 'middle', s: 19, w: 900, f: '#ff8fab' }) + tx(465, 32, 'CRANKS, but won’t start', { a: 'middle', s: 19, w: 900, f: '#ffc23d' });
+      /* left: key, a click, a loose clamp on the battery */
+      s += key(44, 76, 0.3);
+      s += '<g opacity="1"' + A('exFlash', 0.9, 0.9) + '>' + tx(106, 82, 'click…', { s: 18, f: YEL, w: 900 }) + '</g>';
+      s += '<rect x="120" y="128" width="140" height="72" rx="8" fill="#2f3350" stroke="#6b72a8" stroke-width="2"/>' + tx(190, 172, 'battery', { a: 'middle', s: 14, f: MUTE });
+      s += '<rect x="138" y="116" width="18" height="12" fill="' + LITE + '"/><rect x="224" y="116" width="18" height="12" fill="' + LITE + '"/>';
+      s += tx(147, 150, '+', { a: 'middle', s: 20, f: '#ff6b6b', w: 900 }) + tx(233, 150, '−', { a: 'middle', s: 20, w: 900 });
+      s += '<path d="M232 112 C 232 92, 270 92, 290 100" fill="none" stroke="#15171f" stroke-width="6"/><rect x="222" y="108" width="22" height="9" rx="2" fill="#2b2d3a" stroke="#9aa0b8"/>';
+      s += '<path d="M138 104 C 120 92, 100 104, 84 116" fill="none" stroke="#ff4b4b" stroke-width="6"/>';
+      s += g(A('exShuttle', 0.3, 1.0, { n: 5, e: 'ease-in-out', v: '--dx:5px' }), '<rect x="134" y="104" width="26" height="10" rx="2" fill="#ff4b4b" stroke="#ffb3b3" stroke-width="1.5"/>');
+      s += g(A('exPop', 0.45, 1.3), '<line x1="122" y1="102" x2="100" y2="128" stroke="#a4aaca" stroke-width="1.5" stroke-dasharray="3 3"/>' + tx(20, 146, 'Loose clamp', { s: 14, f: YEL, w: 800 }));
+      s += g(A('exIn', 0.4, 1.6), tx(20, 232, 'Click, or nothing at all:', { s: 15, w: 800 }));
+      s += g(A('exIn', 0.4, 1.8), tx(28, 256, '• Dead battery', { s: 15 }));
+      s += g(A('exIn', 0.4, 2.0), tx(28, 278, '• Loose or corroded cables', { s: 15 }));
+      s += g(A('exIn', 0.4, 2.2), tx(28, 300, '• Bad starter', { s: 15 }));
+      /* right: the engine turns over, but no fuel or no spark */
+      s += key(350, 76, 2.4);
+      var pul = '<circle cx="465" cy="128" r="38" fill="#2c3260" stroke="' + STEEL + '" stroke-width="5"/><circle cx="465" cy="128" r="9" fill="' + STEEL + '"/>';
+      for (var k = 0; k < 4; k++) { var an = k * Math.PI / 4; pul += '<line x1="' + (465 + 10 * Math.cos(an)).toFixed(1) + '" y1="' + (128 + 10 * Math.sin(an)).toFixed(1) + '" x2="' + (465 + 33 * Math.cos(an)).toFixed(1) + '" y2="' + (128 + 33 * Math.sin(an)).toFixed(1) + '" stroke="' + STEEL + '" stroke-width="4"/>'; pul += '<line x1="' + (465 - 10 * Math.cos(an)).toFixed(1) + '" y1="' + (128 - 10 * Math.sin(an)).toFixed(1) + '" x2="' + (465 - 33 * Math.cos(an)).toFixed(1) + '" y2="' + (128 - 33 * Math.sin(an)).toFixed(1) + '" stroke="' + STEEL + '" stroke-width="4"/>'; }
+      pul += '<circle cx="465" cy="96" r="5" fill="' + YEL + '"/>';
+      s += g(A('exSpin', 0.55, 2.7, { n: 3, e: 'linear' }), pul);
+      s += g(A('exFade', 0.4, 2.7), tx(530, 120, 'rrr-rrr', { s: 15, f: MUTE, w: 800 }) + tx(530, 140, 'rrr-rrr', { s: 15, f: MUTE, w: 800 }));
+      var drop = '<path d="M410 186 C 424 202, 424 218, 410 218 C 396 218, 396 202, 410 186 Z" fill="#ffc94a"/>';
+      var bolt = '<polygon points="526,184 508,206 520,206 512,224 534,198 522,198 530,184" fill="#ffe14d"/>';
+      s += drop + bolt;
+      s += g(A('exPop', 0.4, 3.5), '<circle cx="410" cy="204" r="24" fill="none" stroke="#ff5a6e" stroke-width="4"/><line x1="393" y1="187" x2="427" y2="221" stroke="#ff5a6e" stroke-width="4"/>');
+      s += g(A('exPop', 0.4, 3.8), '<circle cx="521" cy="204" r="24" fill="none" stroke="#ff5a6e" stroke-width="4"/><line x1="504" y1="187" x2="538" y2="221" stroke="#ff5a6e" stroke-width="4"/>');
+      s += tx(410, 246, 'no fuel?', { a: 'middle', s: 14, f: MUTE }) + tx(521, 246, 'no spark?', { a: 'middle', s: 14, f: MUTE });
+      s += g(A('exPop', 0.45, 4.1), tx(465, 278, 'Usually no fuel or no spark', { a: 'middle', s: 16, f: YEL, w: 800 }) + tx(465, 300, 'The battery works: it cranks.', { a: 'middle', s: 14, f: MUTE }));
+      s += g(A('exFade', 0.5, 4.5), tx(20, 324, 'Loose clamp? Clean the post and clamp, then tighten it.', { s: 14, f: '#5fe0a0', w: 800 }));
+      return s;
+    } });
+
+  /* 17. Floating vs. fixed calipers (data2.js "Two kinds of calipers") */
+  X.push({ id: 'caliper', title: 'Floating (sliding) vs. fixed calipers', units: ['brakes'], dur: 4.6, w: 620, h: 330,
+    match: /(fixed|floating|sliding)\b.{0,40}caliper|caliper.{0,60}(fixed|floating|sliding|slides?\b|pins?\b)|pistons? on (both|one) sides?|types of calipers|kinds? of calipers?|fixed or sliding/i,
+    skip: /pulls?\b|one side when/i,
+    lesson: /calipers/i,
+    cap: 'A floating (sliding) caliper has its piston or pistons on the inside only. The piston pushes the inner pad, and the caliper slides on its pins to pull the outer pad in. Most regular cars use these. A fixed caliper is bolted solid and has pistons on both sides of the rotor. Look at where the pistons are, not how many.',
+    art: function () {
+      var s = '<line x1="310" y1="14" x2="310" y2="316" stroke="#353a62" stroke-width="2"/>';
+      var BODY = '#6f5fb8', EDGE = '#b9a8f5', PAD = '#a67c52', BACK = '#5a6080';
+      function inner(dx) { return '<rect x="' + (104 + dx) + '" y="116" width="22" height="48" rx="3" fill="#e9ecf8" stroke="#1b1d2a" stroke-width="1.5"/><rect x="' + (126 + dx) + '" y="100" width="6" height="80" fill="' + BACK + '"/><rect x="' + (132 + dx) + '" y="100" width="16" height="80" rx="2" fill="' + PAD + '"/>'; }
+      function outerPad(dx) { return '<rect x="' + (162 + dx) + '" y="100" width="16" height="80" rx="2" fill="' + PAD + '"/><rect x="' + (178 + dx) + '" y="100" width="6" height="80" fill="' + BACK + '"/>'; }
+      function body(dx) { return '<path d="M' + (100 + dx) + ' 64 H' + (206 + dx) + ' V200 H' + (186 + dx) + ' V82 H' + (120 + dx) + ' V200 H' + (100 + dx) + ' Z" fill="' + BODY + '" stroke="' + EDGE + '" stroke-width="2"/>'; }
+      s += tx(155, 30, 'Floating (sliding)', { a: 'middle', s: 19, w: 800 }) + tx(465, 30, 'Fixed', { a: 'middle', s: 19, w: 800 });
+      /* floating: the pins it slides on, the rotor, the piston side, then the body that slides */
+      s += '<rect x="84" y="44" width="10" height="16" fill="#3a3f5c"/><rect x="216" y="44" width="10" height="16" fill="#3a3f5c"/><line x1="90" y1="52" x2="220" y2="52" stroke="' + LITE + '" stroke-width="4"/>';
+      s += g(A('exMove', 0.6, 1.2, { v: '--dx:10px' }), body(0) + outerPad(0) + '<rect x="110" y="46" width="14" height="20" rx="2" fill="' + BODY + '" stroke="' + EDGE + '" stroke-width="1.5"/><rect x="182" y="46" width="14" height="20" rx="2" fill="' + BODY + '" stroke="' + EDGE + '" stroke-width="1.5"/>');
+      s += '<rect x="148" y="76" width="14" height="164" rx="3" fill="#b8bfd0"/>';
+      s += g(A('exMove', 0.5, 0.5, { v: '--dx:-10px' }), inner(0));
+      s += g(A('exFade', 0.4, 0.9), arrow(100, 222, 138, 222, YEL, 4));
+      s += g(A('exFade', 0.4, 1.6), arrow(212, 222, 172, 222, YEL, 4));
+      s += tx(86, 146, 'inside', { a: 'end', s: 12, f: MUTE }) + tx(222, 146, 'outside', { s: 12, f: MUTE }) + tx(115, 110, 'piston', { a: 'middle', s: 11, f: INK });
+      s += g(A('exPop', 0.45, 1.9), tx(155, 254, 'Pistons on the INSIDE only', { a: 'middle', s: 15, f: YEL, w: 800 }) + tx(155, 274, 'It slides on pins to pull the', { a: 'middle', s: 13, f: MUTE }) + tx(155, 292, 'outer pad in. Most cars.', { a: 'middle', s: 13, f: MUTE }));
+      /* fixed: pistons on both sides, bolted solid */
+      s += body(310) + '<rect x="458" y="76" width="14" height="164" rx="3" fill="#b8bfd0"/>';
+      s += g(A('exMove', 0.5, 2.5, { v: '--dx:-10px' }), inner(310));
+      s += g(A('exMove', 0.5, 2.5, { v: '--dx:10px' }), outerPad(310) + '<rect x="494" y="116" width="22" height="48" rx="3" fill="#e9ecf8" stroke="#1b1d2a" stroke-width="1.5"/>');
+      [[420, 188], [506, 188]].forEach(function (p) { s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="6" fill="' + LITE + '"/><path d="M' + (p[0] - 3) + ' ' + p[1] + ' H' + (p[0] + 3) + ' M' + p[0] + ' ' + (p[1] - 3) + ' V' + (p[1] + 3) + '" stroke="#3a3f5c" stroke-width="2"/>'; });
+      s += g(A('exFade', 0.4, 2.9), arrow(410, 222, 448, 222, YEL, 4) + arrow(522, 222, 482, 222, YEL, 4));
+      s += tx(396, 146, 'inside', { a: 'end', s: 12, f: MUTE }) + tx(532, 146, 'outside', { s: 12, f: MUTE }) + tx(425, 110, 'piston', { a: 'middle', s: 11, f: INK }) + tx(505, 110, 'piston', { a: 'middle', s: 11, f: INK });
+      s += g(A('exPop', 0.45, 3.3), tx(465, 254, 'Pistons on BOTH sides', { a: 'middle', s: 15, f: YEL, w: 800 }) + tx(465, 274, 'Bolted solid: it does not move.', { a: 'middle', s: 13, f: MUTE }) + tx(465, 292, 'Stronger; performance cars.', { a: 'middle', s: 13, f: MUTE }));
+      s += g(A('exFade', 0.5, 3.9), tx(310, 322, 'Look at WHERE the pistons are, not how many.', { a: 'middle', s: 15, w: 800 }));
+      return s;
+    } });
+
+  /* 18. How thin is too thin + why the fluid level drops (data2.js "How thin is too thin", "The path, pedal to wheel", "Symptoms") */
+  X.push({ id: 'padwear', title: 'Pads wear thin: the squeal and the fluid level', units: ['brakes'], dur: 5.0, w: 640, h: 340,
+    match: /1\/8|1\/16|3\/32|lining|squeal|wear indicator|squealer|grinding|how thin|friction material|(fluid|level).{0,40}(drop|low)|low (fluid|level)|worn-out (pads|brakes)|calipers hold more/i,
+    skip: /DOT ?\d|mix/i,
+    lesson: /How thin|Symptoms/i,
+    cap: 'For your class: disc pads need at least 1/8 inch of lining, and drum shoes need at least 1/16 inch. When pads get low, a small metal squealer tab rubs the rotor and squeals. Grinding means the pads are worn down to metal. As pads wear, the caliper pistons sit farther out and hold more fluid, so the reservoir level slowly drops. A fast drop means a leak.',
+    art: function () {
+      var s = '<line x1="335" y1="14" x2="335" y2="326" stroke="#353a62" stroke-width="2"/>', T = 0.4, D = 2.6;
+      s += tx(165, 28, 'The pad wears thin', { a: 'middle', s: 17, w: 800 }) + tx(490, 28, 'Why the fluid level drops', { a: 'middle', s: 17, w: 800 });
+      /* caliper bore (cut open), fluid behind the piston, rotor */
+      s += '<rect x="36" y="108" width="76" height="74" rx="4" fill="#2c2f55" stroke="#b9a8f5" stroke-width="2"/>';
+      s += '<rect x="40" y="122" width="30" height="46" fill="' + FLUID + '" opacity=".9"' + A('exScaleX', D, T, { e: 'linear', v: '--sx:0.02;--o:left center' }) + '/>';
+      s += '<rect x="220" y="60" width="16" height="174" rx="3" fill="#b8bfd0"/>' + tx(244, 76, 'rotor', { s: 12, f: MUTE });
+      /* lining shrinks against the rotor while the piston, backing plate and squealer tab move out with it */
+      s += '<rect x="208" y="82" width="12" height="126" rx="2" fill="#a67c52"' + A('exScaleX', D, T, { e: 'linear', v: '--sx:3.333;--o:right center' }) + '/>';
+      s += g(A('exMove', D, T, { e: 'linear', v: '--dx:-28px' }), '<rect x="70" y="122" width="128" height="46" rx="3" fill="' + LITE + '"/><rect x="198" y="82" width="10" height="126" fill="#5a6080"/><path d="M203 208 V224 H219" fill="none" stroke="#e9ecf8" stroke-width="3" stroke-linejoin="round"/>');
+      s += tx(200, 74, 'pad', { a: 'middle', s: 12, f: MUTE });
+      s += '<g opacity="1"' + A('exFlash', 1.0, 3.0) + '>' + tx(240, 236, 'SQUEAL!', { s: 16, f: YEL, w: 900 }) + '</g>';
+      s += g(A('exPop', 0.45, 3.2), tx(20, 254, 'The metal squealer tab rubs the rotor:', { s: 14 }) + tx(20, 274, 'that squeal means the pads are low.', { s: 14 }));
+      s += g(A('exPop', 0.45, 3.7), tx(20, 302, 'Class: pads need at least 1/8 inch.', { s: 15, f: YEL, w: 800 }) + tx(20, 322, 'Grinding = worn down to metal.', { s: 14, f: '#ff8fab', w: 800 }));
+      /* reservoir: the level drops while the pistons move out */
+      s += '<rect x="450" y="40" width="40" height="10" rx="3" fill="#6b72a8"/><rect x="420" y="50" width="100" height="120" rx="8" fill="rgba(255,201,74,.10)" stroke="' + LITE + '" stroke-width="2"/>';
+      s += '<rect x="423" y="96" width="94" height="71" rx="5" fill="' + FLUID + '" opacity=".85"' + A('exScaleY', D, T, { e: 'linear', v: '--sy:1.37;--o:center bottom' }) + '/>';
+      s += '<path d="M420 72 H436 M420 124 H436" stroke="' + INK + '" stroke-width="2"/>' + tx(528, 77, 'MAX', { s: 13, f: MUTE }) + tx(528, 129, 'MIN', { s: 13, f: MUTE });
+      s += lab(360, 204, 1, 'Pads wear thinner', 0.6);
+      s += lab(360, 234, 2, 'Pistons sit farther out', 1.4);
+      s += lab(360, 264, 3, 'Calipers hold more fluid', 2.2);
+      s += lab(360, 294, 4, 'Reservoir level slowly drops', 3.0);
+      s += g(A('exFade', 0.5, 4.2), tx(360, 326, 'A FAST drop means a leak.', { s: 15, f: '#ff8fab', w: 800 }));
+      return s;
+    } });
+
+  /* 19. DOT 3, 4, 5: what mixes (data2.js "Brake fluid") */
+  X.push({ id: 'dotfluid', title: 'Brake fluid: DOT 3, DOT 4, DOT 5', units: ['brakes'], dur: 4.6, w: 620, h: 352,
+    match: /DOT ?[345]|hygroscopic|silicone|glycol|type of (brake )?fluid/i,
+    skip: null,
+    lesson: /^Brake fluid/i,
+    cap: 'DOT 3 and DOT 4 are glycol-based and soak up water from the air (hygroscopic). They can be mixed, but the mix boils at a lower temperature than pure DOT 4. DOT 5 is silicone-based and purple, and it never mixes with the others. For your class: DOT 3 is what most brake systems use. On a real car: many newer cars call for DOT 4, so check the reservoir cap or the owner’s manual.',
+    art: function () {
+      var s = '', AMB = '#f2d98a', PUR = '#a685f2';
+      function bottle(x, y, name, col, sub) {
+        return '<rect x="' + (x + 16) + '" y="' + (y - 6) + '" width="32" height="12" rx="3" fill="' + (col === PUR ? '#7d5fd0' : '#e8b73a') + '"/><rect x="' + (x + 20) + '" y="' + (y + 4) + '" width="24" height="14" fill="#3a3f5c"/>' +
+          '<rect x="' + x + '" y="' + (y + 16) + '" width="64" height="84" rx="8" fill="rgba(255,255,255,.07)" stroke="' + LITE + '" stroke-width="2"/><rect x="' + (x + 3) + '" y="' + (y + 40) + '" width="58" height="57" rx="5" fill="' + col + '" opacity=".85"/>' +
+          '<rect x="' + (x + 5) + '" y="' + (y + 50) + '" width="54" height="24" rx="3" fill="#f4f4f8"/>' + tx(x + 32, y + 67, name, { a: 'middle', s: name.length > 5 ? 12 : 14, w: 900, f: '#1b1d2a' }) +
+          tx(x + 32, y + 118, sub, { a: 'middle', s: 12, f: MUTE });
+      }
+      function beaker(x, y) { return '<path d="M' + x + ' ' + (y + 18) + ' V' + (y + 98) + ' Q' + x + ' ' + (y + 106) + ' ' + (x + 8) + ' ' + (y + 106) + ' H' + (x + 62) + ' Q' + (x + 70) + ' ' + (y + 106) + ' ' + (x + 70) + ' ' + (y + 98) + ' V' + (y + 18) + '" fill="none" stroke="' + LITE + '" stroke-width="3"/>'; }
+      /* row 1: 3 + 4 = OK */
+      var y = 22;
+      s += g(A('exIn', 0.4, 0.2), bottle(24, y, 'DOT 3', AMB, 'glycol'));
+      s += tx(108, y + 66, '+', { a: 'middle', s: 28, w: 900, f: MUTE });
+      s += g(A('exIn', 0.4, 0.4), bottle(128, y, 'DOT 4', AMB, 'glycol, boils higher'));
+      s += tx(216, y + 66, '=', { a: 'middle', s: 28, w: 900, f: MUTE });
+      s += '<rect x="239" y="' + (y + 50) + '" width="64" height="75" rx="5" fill="' + AMB + '" opacity=".85"' + A('exScaleY', 0.9, 0.9, { v: '--sy:0.02;--o:center bottom' }) + '/>' + beaker(236, y + 22);
+      s += g(A('exPop', 0.45, 1.8), tx(330, y + 44, '✓ OK to mix', { s: 21, f: '#5fe0a0', w: 900 }) + tx(330, y + 70, 'But the mix boils lower', { s: 15 }) + tx(330, y + 90, 'than pure DOT 4.', { s: 15 }));
+      /* row 2: 5 + anything = no */
+      y = 176;
+      s += g(A('exIn', 0.4, 2.4), bottle(24, y, 'DOT 5', PUR, 'silicone, purple'));
+      s += tx(108, y + 66, '+', { a: 'middle', s: 28, w: 900, f: MUTE });
+      s += g(A('exIn', 0.4, 2.6), bottle(128, y, 'DOT 3/4', AMB, 'glycol'));
+      s += tx(216, y + 66, '=', { a: 'middle', s: 28, w: 900, f: MUTE });
+      /* two separate blobs that stay apart (the notes don't say which one floats, so neither sits on top) */
+      s += g(A('exPop', 0.5, 3.0), '<ellipse cx="251" cy="' + (y + 96) + '" rx="13" ry="16" fill="' + PUR + '"/>' + tx(251, y + 101, '5', { a: 'middle', s: 13, w: 900, f: '#1b1d2a' }));
+      s += g(A('exPop', 0.5, 3.15), '<ellipse cx="291" cy="' + (y + 96) + '" rx="13" ry="16" fill="' + AMB + '"/>' + tx(291, y + 100, '3/4', { a: 'middle', s: 10, w: 900, f: '#1b1d2a' }));
+      s += g(A('exFade', 0.4, 3.2), tx(271, y + 102, '≠', { a: 'middle', s: 18, w: 900, f: INK }));
+      s += beaker(236, y + 22);
+      s += g(A('exPop', 0.45, 3.4), '<circle cx="306" cy="' + (y + 40) + '" r="13" fill="#ff5a6e"/><path d="M300 ' + (y + 34) + ' L312 ' + (y + 46) + ' M312 ' + (y + 34) + ' L300 ' + (y + 46) + '" stroke="#2a0610" stroke-width="3.5" stroke-linecap="round"/>');
+      s += g(A('exPop', 0.45, 3.5), tx(330, y + 44, '✗ Never mix DOT 5', { s: 21, f: '#ff8fab', w: 900 }) + tx(330, y + 70, 'with DOT 3 or DOT 4.', { s: 15 }) + tx(330, y + 90, 'They don’t blend.', { s: 15 }));
+      s += g(A('exFade', 0.5, 4.0), tx(310, 320, 'DOT 3 and 4 soak up water from the air (hygroscopic). DOT 5 doesn’t.', { a: 'middle', s: 14 }) +
+        tx(310, 342, 'Class: most systems use DOT 3. Real car: many newer cars call for DOT 4 (check the cap).', { a: 'middle', s: 13, f: MUTE }));
+      return s;
+    } });
+
+  /* 20. Door sticker vs. emissions sticker (data1.js "Stickers", data2.js "Tire pressure") */
+  X.push({ id: 'stickers', title: 'Door sticker vs. emissions sticker', units: ['vin', 'tires'], dur: 4.8, w: 640, h: 340,
+    match: /door (jamb )?sticker|door jamb|door frame|emissions|VECI|GVWR|ULEV|\bLEV\b|B pillar|built|build date|production date|paint color|vacuum hoses|engine size|engine family/i,
+    skip: /VIN\b.{0,30}marked|rims/i,
+    lesson: /^Stickers/i,
+    cap: 'The door sticker is on the driver’s door jamb (the B pillar). Its two most-used facts are the tire pressure and the date the car was built, and it also has the GVWR (the most the car may weigh loaded) and the paint code. Fill tires to its pressure, not to the MAX PRESS on the tire. The emissions (VECI) sticker is under the hood. It tells you the engine size and the emissions rating (LEV, ULEV, or SULEV). Never peel either one off.',
+    art: function () {
+      var s = '', DK = '#1b1d2a';
+      function row(x, y, a, b, hl, t) {
+        return (hl ? '<rect x="' + (x - 4) + '" y="' + (y - 15) + '" width="270" height="21" rx="3" fill="rgba(245,197,55,.6)"' + A('exFade', 0.4, t) + '/>' : '') +
+          tx(x, y, a, { s: 12, f: '#555b75', w: 800 }) + tx(x + 128, y, b, { s: 14, f: DK, w: 900, m: 1 });
+      }
+      /* left scene: open driver's door, sticker on the B pillar */
+      s += '<polygon points="30,24 104,32 104,104 30,112" fill="#a685f2" opacity=".85"/><rect x="116" y="18" width="20" height="96" fill="#3a3f5c"/><rect x="119" y="50" width="14" height="24" rx="1" fill="#e9ecf8"/>';
+      s += g(A('exPop', 0.45, 0.3), '<circle cx="126" cy="62" r="22" fill="none" stroke="' + YEL + '" stroke-width="4"/>');
+      s += g(A('exFade', 0.4, 0.4), tx(160, 54, 'Driver’s door jamb', { s: 15, w: 800 }) + tx(160, 74, '(the B pillar)', { s: 13, f: MUTE }));
+      s += g(A('exGrow', 0.6, 0.7, { v: '--k:.08;--tb:view-box;--o:126px 62px' }),
+        '<rect x="18" y="124" width="290" height="190" rx="8" fill="#f4f4f8"/>' + tx(163, 144, 'DOOR STICKER (TIRE AND LOADING)', { a: 'middle', s: 11, f: DK, w: 900 }) +
+        row(30, 170, 'MFD', '10/21', 1, 1.3) + row(30, 194, 'GVWR', '4,520 LB', 0, 0) + row(30, 218, 'TIRE', 'P215/65R16', 0, 0) + row(30, 242, 'COLD PRESSURE', '35 PSI', 1, 1.6) + row(30, 266, 'PAINT', 'NH731P', 0, 0) +
+        tx(163, 286, 'Most used: the tire pressure + the date built', { a: 'middle', s: 12, f: '#7a5200', w: 800 }) + tx(163, 304, 'Fill to THIS number, not the tire’s MAX PRESS.', { a: 'middle', s: 12, f: DK }));
+      /* right scene: hood up, label on the radiator support */
+      s += '<polygon points="402,18 538,18 560,66 380,66" fill="#8c6fe0" opacity=".9"/><rect x="380" y="66" width="180" height="44" rx="6" fill="#a685f2"/><rect x="398" y="84" width="144" height="18" rx="3" fill="#2b2e40"/><rect x="446" y="70" width="48" height="12" rx="1" fill="#e9ecf8"/>';
+      s += g(A('exPop', 0.45, 2.3), '<circle cx="470" cy="76" r="22" fill="none" stroke="' + YEL + '" stroke-width="4"/>');
+      s += g(A('exFade', 0.4, 2.4), tx(572, 54, 'Under', { s: 15, w: 800 }) + tx(572, 74, 'the hood', { s: 15, w: 800 }));
+      var vac = '<rect x="520" y="226" width="20" height="14" rx="2" fill="none" stroke="#555b75" stroke-width="2"/><rect x="572" y="214" width="22" height="16" rx="2" fill="none" stroke="#555b75" stroke-width="2"/><circle cx="560" cy="256" r="8" fill="none" stroke="#555b75" stroke-width="2"/><path d="M540 233 H556 V222 H572 M560 248 V240 H540 M583 230 V256 H568" fill="none" stroke="#555b75" stroke-width="2"/>';
+      s += g(A('exGrow', 0.6, 2.7, { v: '--k:.08;--tb:view-box;--o:470px 76px' }),
+        '<rect x="332" y="124" width="290" height="190" rx="8" fill="#f4f4f8"/>' + tx(477, 144, 'VEHICLE EMISSION CONTROL INFORMATION', { a: 'middle', s: 10, f: DK, w: 900 }) +
+        row(344, 170, 'ENGINE SIZE', '2.4L', 1, 3.3) + '<rect x="340" y="179" width="270" height="21" rx="3" fill="rgba(245,197,55,.6)"' + A('exFade', 0.4, 3.6) + '/>' + tx(344, 194, 'RATING', { s: 12, f: '#555b75', w: 800 }) + tx(472, 194, 'ULEV', { s: 14, f: DK, w: 900, m: 1 }) +
+        tx(344, 218, 'ENGINE FAMILY', { s: 12, f: '#555b75', w: 800 }) + tx(344, 236, 'KHNXV02.4KMC', { s: 12, f: DK, w: 800, m: 1 }) + vac + tx(560, 278, 'vacuum hoses', { a: 'middle', s: 10, f: '#555b75' }) +
+        tx(344, 266, 'Engine size: to buy', { s: 12, f: '#7a5200', w: 800 }) + tx(344, 282, 'the right parts', { s: 12, f: '#7a5200', w: 800 }) + tx(344, 304, 'ULEV = ultra-low emission vehicle', { s: 12, f: DK }));
+      s += g(A('exFade', 0.5, 4.2), tx(320, 334, 'Never peel either sticker off.', { a: 'middle', s: 14, f: YEL, w: 800 }));
+      return s;
+    } });
+
+  /* 21. Leak and fluid colors (data1.js "Fluid colors", "Leak colors") */
+  X.push({ id: 'fluids', title: 'What color is that fluid?', units: ['vin', 'road'], dur: 5.4, w: 640, h: 330,
+    match: /puddle|drip|leak|colou?r|ethylene glycol|Dex-?Cool|antifreeze|white rag|smells? sweet|sweet smell/i,
+    skip: /50|mixed|smoke|tailpipe|exhaust|light bulb/i,
+    lesson: /Fluid colors|Leak colors/i,
+    cap: 'Brown or black is oil. Red is transmission or power steering fluid. Green or orange that smells sweet is coolant (antifreeze; most is ethylene glycol). Blue is washer fluid. Clear and slick is brake fluid, which is serious. Clear water under the front on a hot day is just A/C water, which is normal. For your class: coolant is green, or orange/pink for extended-life coolant like Dex-Cool. On a real car: coolant comes in many colors, so read the jug or the owner’s manual.',
+    art: function () {
+      var s = '';
+      s += '<path d="M40 122 V98 Q42 80 70 78 L170 74 L232 40 Q242 34 258 34 H420 Q440 34 452 44 L502 74 L582 80 Q600 84 600 102 V122 Z" fill="#a685f2" stroke="#d6c8ff" stroke-width="2"/>';
+      s += '<path d="M246 46 L198 72 H330 V46 Z M342 46 V72 H486 L444 48 Q438 46 428 46 Z" fill="#1b1e3a"/>';
+      [128, 512].forEach(function (x) { s += '<circle cx="' + x + '" cy="124" r="24" fill="#23253a" stroke="#4a5080" stroke-width="3"/><circle cx="' + x + '" cy="124" r="10" fill="' + STEEL + '"/>'; });
+      s += '<line x1="0" y1="150" x2="640" y2="150" stroke="#4a5080" stroke-width="3"/>';
+      var P = [
+        ['Brown/black', 'Oil', '', '#3b2a1a', '#8a6a4a', '#c79a6a'],
+        ['Red', 'Transmission', 'or power steering', '#d8344a', '#ff8a99', '#ff8a99'],
+        ['Green/orange', 'Coolant', 'smells sweet', '#3ecf6e', '#9af0b8', '#7fe0a0'],
+        ['Blue', 'Washer fluid', '', '#3d8bff', '#9cc6ff', '#7cb8ff'],
+        ['Clear, slick', 'Brake fluid', 'serious!', 'rgba(240,226,160,.35)', '#e9e0a8', '#e9e0a8'],
+        ['Clear water', 'A/C drip', 'normal', 'rgba(160,210,255,.22)', '#a8d4ff', '#a8d4ff']];
+      P.forEach(function (p, i) {
+        var x = 80 + 96 * i, t = 0.3 + i * 0.75, xd = x;
+        s += '<path d="M' + xd + ' 176 C ' + (xd + 6) + ' 184, ' + (xd + 6) + ' 190, ' + xd + ' 190 C ' + (xd - 6) + ' 190, ' + (xd - 6) + ' 184, ' + xd + ' 176 Z" fill="' + (i > 3 ? p[4] : p[3]) + '" opacity="0"' + A('exDrip', 0.6, t, { e: 'ease-in', v: '--dy:-52px' }) + '/>';
+        s += '<ellipse cx="' + x + '" cy="186" rx="40" ry="9" fill="' + p[3] + '" stroke="' + p[4] + '" stroke-width="2"' + A('exScaleX', 0.5, t + 0.5, { v: '--sx:0.05' }) + '/>';
+        if (i === 2) s += '<path d="M' + x + ' 177 A40 9 0 0 1 ' + x + ' 195 Z" fill="#ff9a3d"' + A('exScaleX', 0.5, t + 0.5, { v: '--sx:0.05;--tb:view-box;--o:' + x + 'px 186px' }) + '/>';
+        s += g(A('exPop', 0.4, t + 0.6), tx(x, 220, p[0], { a: 'middle', s: 13, f: p[5], w: 800 }) + tx(x, 242, p[1], { a: 'middle', s: 15, w: 900 }) + (p[2] ? tx(x, 260, p[2], { a: 'middle', s: 11, f: i === 4 ? '#ff8fab' : i === 5 ? '#5fe0a0' : MUTE, w: i > 3 ? 800 : 700 }) : ''));
+      });
+      s += g(A('exFade', 0.5, 4.8), tx(320, 296, 'Class: coolant (antifreeze, ethylene glycol) is green, or orange/pink (Dex-Cool).', { a: 'middle', s: 14, f: YEL, w: 800 }) +
+        tx(320, 318, 'Real car: coolant comes in many colors, so read the jug.', { a: 'middle', s: 13, f: MUTE }));
+      return s;
+    } });
+
+  /* 22. Checking the oil (data1.js "Checking the oil", "Under-hood checks"; the dipstick in pics.js) */
+  X.push({ id: 'dipstick', title: 'Checking the oil with the dipstick', units: ['oil', 'vin'], dur: 5.0, w: 640, h: 340,
+    match: /dipstick|ADD mark|add and full|full and low|oil level|how much oil|level ground|check(ing)? the (engine )?oil|nothing; the oil/i,
+    skip: /transmission/i,
+    lesson: /Checking the oil|Under-hood/i,
+    cap: 'Park on level ground with the engine off, and wait a few minutes so the oil drains back. Pull the dipstick out, wipe it, push it all the way back in, then pull it out and read it. The space between the ADD and FULL marks is about 1 quart. At ADD, add about 1 quart and check again. Halfway between, about half a quart. At FULL, add nothing.',
+    art: function () {
+      var s = '';
+      /* the dipstick (drawn pulled out); it starts pushed in, comes out, gets wiped, goes back in, comes out to be read */
+      var stick = '<circle cx="130" cy="16" r="12" fill="none" stroke="#ffd34d" stroke-width="5"/><line x1="130" y1="28" x2="130" y2="140" stroke="' + LITE + '" stroke-width="3"/>' +
+        '<rect x="128" y="60" width="4" height="80" fill="' + FLUID + '" opacity="0"' + A('exOut', 0.4, 1.5) + '/>' +
+        '<rect x="127.5" y="116" width="5" height="24" fill="' + FLUID + '"' + A('exFade', 0.4, 4.0) + '/>' +
+        '<rect x="116" y="70" width="28" height="30" rx="5" fill="#e9ecf8" opacity="0"' + A('exWipe', 1.0, 1.2) + '/>';
+      s += g(A('exDip', 3.6, 0.4, { e: 'ease-in-out', v: '--dy:110px' }), stick);
+      s += '<rect x="126" y="140" width="8" height="64" fill="' + STEEL + '"/><rect x="30" y="200" width="200" height="110" rx="12" fill="#232749" stroke="#4a5080" stroke-width="3"/>' + tx(130, 262, 'engine', { a: 'middle', s: 14, f: MUTE });
+      s += '<line x1="20" y1="314" x2="240" y2="314" stroke="#4a5080" stroke-width="3"/>' + tx(130, 328, 'level ground', { a: 'middle', s: 12, f: MUTE });
+      s += lab(260, 28, 1, 'Level ground, engine off, wait a few minutes', 0.2);
+      s += lab(260, 56, 2, 'Pull it out and wipe it', 1.2);
+      s += lab(260, 84, 3, 'Push it all the way back in', 2.5);
+      s += lab(260, 112, 4, 'Pull it out and read it', 3.8);
+      /* the tip, up close */
+      s += g(A('exFade', 0.4, 3.9), '<path d="M136 118 L262 196 M136 140 L262 222" stroke="#a4aaca" stroke-width="1.5" stroke-dasharray="3 4"/>');
+      var tip = '<path d="M262 198 H592 Q606 209 592 220 H262 Z" fill="' + LITE + '"/>';
+      for (var x = 424; x < 540; x += 10) tip += '<line x1="' + x + '" y1="220" x2="' + (x + 10) + '" y2="198" stroke="#7a80a0" stroke-width="1.5"/>';
+      tip += '<circle cx="420" cy="209" r="5" fill="#5a6080"/><circle cx="540" cy="209" r="5" fill="#5a6080"/>';
+      s += tip + '<path d="M540 198 H592 Q606 209 592 220 H540 Z" fill="' + FLUID + '" opacity=".9"' + A('exScaleX', 0.5, 4.1, { v: '--sx:0.02;--o:right center' }) + '/>';
+      s += tx(420, 188, 'FULL', { a: 'middle', s: 15, w: 900 }) + tx(540, 188, 'ADD', { a: 'middle', s: 15, w: 900 }) + tx(600, 188, 'tip', { a: 'middle', s: 12, f: MUTE });
+      s += g(A('exPop', 0.45, 4.3), '<path d="M420 228 V236 H540 V228 M480 236 V242" fill="none" stroke="' + YEL + '" stroke-width="2.5"/>' + tx(480, 260, 'about 1 quart', { a: 'middle', s: 16, f: YEL, w: 800 }) + tx(480, 280, 'halfway = about ½ quart', { a: 'middle', s: 13, f: MUTE }));
+      s += g(A('exFade', 0.5, 4.6), tx(262, 306, 'At ADD: add about 1 quart, then check again.', { s: 15, w: 800 }) + tx(262, 326, 'At FULL: add nothing.', { s: 14, f: MUTE }));
+      return s;
+    } });
+
+  /* 23. The API donut (data1.js "API and the donut") */
+  X.push({ id: 'donut', title: 'Reading the API donut', units: ['oil'], dur: 4.8, w: 640, h: 330,
+    match: /donut|\bAPI\b|American Petroleum|\bSAE\b|Society of Automotive|\b(S[NP]|C[GK])\b|certified/i,
+    skip: null,
+    lesson: /API|donut/i,
+    cap: 'The donut is the API symbol on the back of the oil bottle. The top shows the API service rating, like SP: S is for gas engines, C is for diesel, and the second letter is the version (SP is newer than SN). The center shows the SAE viscosity, like 5W-30. The bottom says Resource Conserving if the oil helps save fuel. For your class: S = Spark and C = Compression. The API itself says S = Service and C = Commercial. No donut means it isn’t certified, so don’t buy it.',
+    art: function () {
+      var s = '', cx = 160, cy = 160, DK = '#1b1d2a';
+      s += '<circle cx="' + cx + '" cy="' + cy + '" r="120" fill="#ffffff" stroke="' + DK + '" stroke-width="3"/><circle cx="' + cx + '" cy="' + cy + '" r="64" fill="#ffffff" stroke="' + DK + '" stroke-width="3"/>';
+      s += '<path d="' + band(cx, cy, 64, 120, 8, 172) + '" fill="rgba(242,102,139,.4)"' + A('exFade', 0.4, 0.4) + '/>';
+      s += '<circle cx="' + cx + '" cy="' + cy + '" r="62" fill="rgba(245,197,55,.45)"' + A('exFade', 0.4, 1.8) + '/>';
+      s += '<path d="' + band(cx, cy, 64, 120, 188, 352) + '" fill="rgba(62,207,142,.4)"' + A('exFade', 0.4, 3.0) + '/>';
+      s += '<path d="M40 160 H96 M224 160 H280" stroke="' + DK + '" stroke-width="3"/>';
+      s += tx(cx, 84, 'API SERVICE SP', { a: 'middle', s: 16, w: 900, f: DK });
+      s += tx(cx, 150, 'SAE', { a: 'middle', s: 18, w: 900, f: DK }) + tx(cx, 182, '5W-30', { a: 'middle', s: 26, w: 900, f: DK });
+      s += tx(cx, 236, 'RESOURCE', { a: 'middle', s: 13, w: 900, f: DK }) + tx(cx, 254, 'CONSERVING', { a: 'middle', s: 13, w: 900, f: DK });
+      s += tx(cx, 306, 'SAE = Society of Automotive Engineers', { a: 'middle', s: 12, f: MUTE });
+      s += g(A('exIn', 0.45, 0.4), tx(306, 40, 'TOP: API service rating', { s: 17, w: 900, f: '#f2668b' }) + tx(306, 62, 'S = gas engines, C = diesel', { s: 15 }) +
+        tx(306, 82, 'Second letter = version: SP is newer than SN', { s: 13, f: MUTE }));
+      s += g(A('exIn', 0.45, 0.9), tx(306, 104, 'Class: S = Spark, C = Compression', { s: 13, f: YEL, w: 800 }) + tx(306, 122, 'The API says: S = Service, C = Commercial', { s: 13, f: MUTE }));
+      s += g(A('exIn', 0.45, 1.8), tx(306, 160, 'CENTER: SAE viscosity', { s: 17, w: 900, f: YEL }) + tx(306, 182, 'like 5W-30', { s: 15 }));
+      s += g(A('exIn', 0.45, 3.0), tx(306, 220, 'BOTTOM: Resource Conserving', { s: 17, w: 900, f: '#3ecf8e' }) + tx(306, 242, 'it helps save fuel', { s: 15 }));
+      s += g(A('exPop', 0.45, 3.9), tx(306, 284, 'No donut? Not certified. Don’t buy it.', { s: 15, f: '#ff8fab', w: 800 }));
+      s += g(A('exFade', 0.5, 4.2), tx(306, 308, 'API = American Petroleum Institute', { s: 13, f: MUTE }));
+      return s;
+    } });
+
+  /* 24. What oil does (data1.js "What oil does", "Additives, synthetic, sludge") */
+  X.push({ id: 'oiljobs', title: 'What oil does inside the engine', units: ['oil'], dur: 5.0, w: 640, h: 340,
+    match: /jobs? (of|engine|motor)|job of motor oil|thin film|from touching|\bcools?\b|clean|carries dirt|seal|additive|detergent|dispersant|anti-?foam|\brust\b|corrosion|sludge|break(s)? down|wear(s)? out|gets dirty/i,
+    skip: /funnel|filter wrench/i,
+    lesson: /What oil does|Additives/i,
+    cap: 'Oil makes a thin film that keeps metal parts from touching, which cuts friction, wear, and heat. It also cools parts the coolant can’t reach, carries dirt to the filter, seals the piston rings against the cylinder, and protects against rust. Its additives (like detergents, anti-foam, and rust inhibitors) wear out and the oil gets dirty, so you change it. Skip it and you get sludge. Bottled “miracle” additives rarely help and can hurt.',
+    art: function () {
+      var s = '';
+      /* cylinder walls, cut open */
+      s += '<rect x="56" y="24" width="22" height="270" fill="' + STEEL + '"/><rect x="222" y="24" width="22" height="270" fill="' + STEEL + '"/>';
+      s += '<rect x="78" y="24" width="4" height="270" fill="' + FLUID + '"' + A('exFade', 0.4, 0.6) + '/><rect x="218" y="24" width="4" height="270" fill="' + FLUID + '"' + A('exFade', 0.4, 0.6) + '/>';
+      /* the piston moves up and down; rings press on the film */
+      var pis = '<rect x="84" y="96" width="132" height="96" rx="6" fill="#9aa0bd"/>' +
+        '<rect x="82" y="106" width="136" height="5" fill="#d8dcea"/><rect x="82" y="118" width="136" height="5" fill="#d8dcea"/><rect x="82" y="130" width="136" height="5" fill="#d8dcea"/>' +
+        '<g' + A('exFade', 0.4, 3.0) + '><rect x="78" y="103" width="8" height="35" rx="2" fill="none" stroke="' + YEL + '" stroke-width="2.5"/><rect x="214" y="103" width="8" height="35" rx="2" fill="none" stroke="' + YEL + '" stroke-width="2.5"/></g>' +
+        '<circle cx="150" cy="166" r="11" fill="#5a6080"/><rect x="140" y="166" width="20" height="130" rx="6" fill="#7a80a0"/>' +
+        g(A('exFade', 0.4, 1.4), arrow(100, 158, 86, 180, '#ff8a5b', 3) + arrow(200, 158, 214, 180, '#ff8a5b', 3));
+      s += g(A('exBob', 1.0, 0.3, { n: 4, e: 'ease-in-out', v: '--dy:-16px' }), pis);
+      /* dirt rides the oil down to the filter */
+      [[80, 210], [220, 236], [80, 262]].forEach(function (p, i) { s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="4" fill="#2a1d10" stroke="#8a6a4a"' + A('exMove', 0.9, 2.2 + i * 0.15, { v: '--dy:-80px' }) + '/>'; });
+      s += g(A('exFade', 0.4, 2.5), arrow(150, 300, 150, 330, YEL, 3) + tx(162, 324, 'dirt to the filter', { s: 13, f: YEL }));
+      s += lab(270, 36, 1, 'Lubricates: a thin film keeps metal apart', 0.6);
+      s += lab(270, 80, 2, 'Cools parts the coolant can’t reach', 1.4);
+      s += lab(270, 124, 3, 'Cleans: carries dirt to the filter', 2.2);
+      s += lab(270, 168, 4, 'Seals the rings against the cylinder', 3.0);
+      s += lab(270, 212, 5, 'Protects against rust and corrosion', 3.6);
+      s += g(A('exFade', 0.5, 4.2), tx(270, 266, 'Old oil: dirty, and its additives are worn out.', { s: 15, f: YEL, w: 800 }) + tx(270, 288, 'Change it, or it turns to sludge.', { s: 15, f: YEL, w: 800 }) +
+        tx(270, 314, '“Miracle” additives rarely help and can hurt.', { s: 13, f: MUTE }));
+      return s;
+    } });
+
+  /* 25. Oil change: the drain plug and the filter (data1.js "Changing the oil (the order)") */
+  X.push({ id: 'oilchange', title: 'Oil change: the drain plug and the filter', units: ['oil'], dur: 5.2, w: 640, h: 350,
+    match: /drain (plug|bolt)|oil filter|new filter|old filter|filter wrench|strap wrench|gasket|J-swipe|last thread|3\/4 turn|half a grunt|snug|drain pan/i,
+    skip: /how often|miles|severe|big deal|why should you/i,
+    lesson: /Changing the oil/i,
+    cap: 'Start with the oil barely warm, lift the car safely, and put the drain pan under the plug. On the last threads, push the plug in; when it comes free, pull it away fast with a sideways J-swipe. Put it back with a new washer, good and snug (for your class: about half a grunt; on a real car: the torque number in the service manual). Check that the old gasket came off with the old filter, oil the new gasket, spin the filter on by hand until it touches, then turn it 1/2 to 3/4 more. In your class lab, clear the old filters out of the drain pan, then set yours in it to drain. Add oil at the fill cap, check for leaks and the dipstick, and recycle the old oil.',
+    art: function () {
+      var s = '<line x1="316" y1="14" x2="316" y2="222" stroke="#353a62" stroke-width="2"/>';
+      /* oil pan, drain plug, drain pan */
+      s += '<path d="M24 30 H290 V82 Q290 100 272 100 H42 Q24 100 24 82 Z" fill="#2f3560" stroke="#4a5080" stroke-width="3"/><path d="M28 54 H286 V80 Q286 96 270 96 H44 Q28 96 28 80 Z" fill="#e0a21a"/>' + tx(40, 48, 'oil pan', { s: 12, f: MUTE });
+      s += '<path d="M90 194 H210 L200 228 H100 Z" fill="#3a3f5c" stroke="' + LITE + '" stroke-width="2"/>';
+      s += '<rect x="103" y="210" width="94" height="16" fill="#e0a21a"' + A('exScaleY', 1.0, 2.3, { v: '--sy:0.02;--o:center bottom' }) + '/>';
+      s += drawPath('M150 101 C 150 130, 152 160, 152 198', FLUID, 9, 0.4, 2.0, { e: 'ease-in' });
+      var plug = '<rect x="-7" y="0" width="14" height="12" fill="' + LITE + '"/><path d="M-7 3 H7 M-7 7 H7" stroke="#8d94a8" stroke-width="1.5"/><rect x="-13" y="12" width="26" height="12" rx="2" fill="' + STEEL + '"/>';
+      s += '<g transform="translate(84 152)">' + g(A('exMove', 0.6, 1.6, { e: 'ease-in-out', v: '--dx:66px;--dy:-54px' }), g(A('exMove', 0.8, 0.5, { v: '--dy:-10px' }), plug)) + '</g>';
+      s += g(A('exFade', 0.3, 0.9), arrow(176, 132, 162, 112, YEL, 3) + tx(180, 140, 'push in on the', { s: 12, f: YEL }) + tx(180, 155, 'last threads', { s: 12, f: YEL }));
+      s += drawPath('M150 116 C 150 146, 128 164, 104 160', YEL, 3, 0.4, 1.6) + g(A('exFade', 0.2, 2.0), '<polygon points="98,160 110,153 110,167" fill="' + YEL + '"/>');
+      s += g(A('exPop', 0.45, 1.9), tx(16, 136, 'J-swipe', { s: 15, f: YEL, w: 900 }) + tx(16, 154, 'away fast', { s: 13, f: YEL }));
+      s += g(A('exFade', 0.4, 2.7), tx(222, 184, 'Class: good and', { s: 12, f: INK, w: 800 }) + tx(222, 200, 'snug, “half a grunt”', { s: 12, f: INK, w: 800 }) + tx(222, 216, 'Real car: torque spec', { s: 12, f: MUTE }));
+      /* oil filter */
+      s += '<rect x="380" y="30" width="150" height="22" rx="3" fill="#232749" stroke="#4a5080" stroke-width="2"/>' + tx(455, 24, 'engine', { a: 'middle', s: 12, f: MUTE }) + '<rect x="447" y="52" width="16" height="10" fill="' + STEEL + '"/>';
+      function filter(x, y) {
+        var f = '<rect x="' + x + '" y="' + (y + 6) + '" width="80" height="104" rx="10" fill="#4ab0f5"/><rect x="' + (x + 8) + '" y="' + y + '" width="64" height="7" rx="3" fill="#1b1d2a"/>';
+        for (var k = 0; k < 7; k++) f += '<line x1="' + (x + 6) + '" y1="' + (y + 84 + k * 3) + '" x2="' + (x + 74) + '" y2="' + (y + 84 + k * 3) + '" stroke="#2f7fc4" stroke-width="1.5"/>';
+        return f + tx(x + 40, y + 52, 'FILTER', { a: 'middle', s: 13, w: 900, f: '#0b2540' });
+      }
+      s += g(A('exMove', 0.8, 2.6, { e: 'ease-in', v: '--dy:-120px' }), '<g opacity="0"' + A('exOut', 0.8, 2.6) + '>' + filter(415, 182) + '</g>');
+      s += g(A('exPop', 0.45, 3.2), tx(540, 70, '✓ old gasket', { s: 13, f: '#5fe0a0', w: 800 }) + tx(540, 86, 'not stuck on', { s: 13, f: '#5fe0a0' }) + tx(540, 102, 'the engine', { s: 13, f: '#5fe0a0' }));
+      var nf = filter(415, 62) + '<rect x="423" y="62" width="64" height="7" rx="3" fill="none" stroke="' + FLUID + '" stroke-width="2.5"' + A('exFade', 0.3, 3.4) + '/>';
+      s += g(A('exMove', 0.7, 3.6, { e: 'ease-out', v: '--dy:120px' }), g(A('exFade', 0.25, 3.6), nf));
+      s += drawPath('M411 132 A 44 13 0 0 0 499 132', YEL, 4, 0.7, 4.4) + g(A('exFade', 0.2, 5.0), '<polygon points="506,128 494,124 498,138" fill="' + YEL + '"/>');
+      s += g(A('exPop', 0.45, 4.6), tx(540, 140, 'by hand until it', { s: 13 }) + tx(540, 156, 'touches, then', { s: 13 }) + tx(540, 178, '½ to ¾ turn', { s: 15, f: YEL, w: 900 }) + tx(540, 196, 'more', { s: 15, f: YEL, w: 900 }));
+      /* the steps, in order */
+      s += lab(14, 248, 1, 'Drain pan under the plug', 0.3, { s: 14 });
+      s += lab(14, 276, 2, 'Last threads: push the plug in', 0.9, { s: 14 });
+      s += lab(14, 304, 3, 'Pull it away fast: J-swipe', 1.6, { s: 14 });
+      s += lab(14, 332, 4, 'Plug back in: good and snug', 2.6, { s: 14 });
+      s += lab(330, 248, 5, 'Old filter off (stuck? strap wrench)', 2.6, { s: 14 });
+      s += lab(330, 276, 6, 'Old gasket not stuck on the engine', 3.2, { s: 14 });
+      s += lab(330, 304, 7, 'Oil the new gasket, spin it on by hand', 3.5, { s: 14 });
+      s += lab(330, 332, 8, 'Gasket touches, then ½ to ¾ turn more', 4.5, { s: 14 });
+      return s;
+    } });
+
+  /* 26. Four wrenches and how each grips (data1.js "Wrenches") */
+  X.push({ id: 'wrenches', title: 'Wrenches: how each one grips', units: ['tools'], dur: 5.0, w: 640, h: 340,
+    match: /open-?end|box-?end|combination|flare-?nut|line wrench|which wrench|are wrenches|with a wrench|move a wrench|push a wrench|toward you/i,
+    skip: null,
+    lesson: /^Wrenches/i,
+    cap: 'An open-end wrench has a U-shaped opening that slides onto a nut from the side. A box-end wrench is a closed ring that grips all the way around, so it is less likely to slip. A combination wrench has an open end and a box end of the same size. A line (flare-nut) wrench is a box with a slot, so it fits over a brake line and grips the soft fitting without rounding it. Pull a wrench toward you; don’t push it.',
+    art: function () {
+      var s = '', BG = '#0e1124', Y0 = 100;
+      function hexPts(cx, cy, r) { var p = []; for (var k = 0; k < 6; k++) { var a = (90 + 60 * k) * Math.PI / 180; p.push([(cx + r * Math.cos(a)).toFixed(1), (cy - r * Math.sin(a)).toFixed(1)]); } return pts(p); }
+      function nut(cx, cy, r, o) { o = o || ''; return '<polygon points="' + hexPts(cx, cy, r) + '" fill="#d6dae8" stroke="#5a6080" stroke-width="2"' + o + '/>'; }
+      function star(cx, cy, ro, ri) { var p = []; for (var k = 0; k < 24; k++) { var a = (90 + 15 * k) * Math.PI / 180, r = k % 2 ? ri : ro; p.push([(cx + r * Math.cos(a)).toFixed(1), (cy - r * Math.sin(a)).toFixed(1)]); } return '<polygon points="' + pts(p) + '" fill="' + BG + '"/>'; }
+      function label(cx, t, a, b, c) { return g(A('exPop', 0.45, t), tx(cx, 252, a, { a: 'middle', s: 16, w: 900 }) + tx(cx, 274, b, { a: 'middle', s: 13 }) + tx(cx, 292, c, { a: 'middle', s: 13, f: MUTE })); }
+      /* 1. open-end: slides on from the side */
+      var c1 = 82;
+      s += g(A('exMove', 0.7, 0.4, { v: '--dy:70px' }), '<circle cx="' + c1 + '" cy="' + (Y0 + 8) + '" r="30" fill="' + STEEL + '"/><rect x="' + (c1 - 16) + '" y="' + (Y0 - 30) + '" width="32" height="' + 48 + '" fill="' + BG + '"/><rect x="' + (c1 - 9) + '" y="' + (Y0 + 30) + '" width="18" height="100" rx="5" fill="' + STEEL + '"/>');
+      s += nut(c1, Y0, 18) + '<circle cx="' + c1 + '" cy="' + Y0 + '" r="7" fill="' + STEEL + '"/>';
+      s += label(c1, 1.0, 'Open-end', 'U-shaped opening', 'slides on from the side');
+      /* 2. box-end: drops over the nut, grips all the way around */
+      var c2 = 240;
+      s += g(A('exGrow', 0.6, 1.4, { v: '--k:1.6' }), g(A('exFade', 0.4, 1.4), '<circle cx="' + c2 + '" cy="' + Y0 + '" r="30" fill="' + STEEL + '"/><rect x="' + (c2 - 9) + '" y="' + (Y0 + 24) + '" width="18" height="106" rx="5" fill="' + STEEL + '"/>' + star(c2, Y0, 19.4, 16.6)));
+      s += nut(c2, Y0, 18) + '<circle cx="' + c2 + '" cy="' + Y0 + '" r="7" fill="' + STEEL + '"/>';
+      s += label(c2, 2.0, 'Box-end', 'Closed ring: grips', 'all the way around');
+      /* 3. combination: open on one end, box on the other, same size */
+      var c3 = 398;
+      s += g(A('exPop', 0.5, 2.4), '<rect x="' + (c3 - 7) + '' + '" y="84" width="14" height="96" rx="5" fill="' + STEEL + '"/><circle cx="' + c3 + '" cy="68" r="22" fill="' + STEEL + '"/><rect x="' + (c3 - 12) + '" y="38" width="24" height="32" fill="' + BG + '"/>' +
+        '<circle cx="' + c3 + '" cy="198" r="22" fill="' + STEEL + '"/>' + star(c3, 198, 14.5, 12.4) +
+        '<text x="' + c3 + '" y="136" font-size="12" font-weight="900" fill="#1b1d2a" text-anchor="middle" transform="rotate(-90 ' + c3 + ' 132)">13 mm</text>');
+      s += g(A('exPop', 0.4, 2.9), tx(c3 + 30, 60, '13', { s: 15, f: YEL, w: 900 }) + tx(c3 + 30, 204, '13', { s: 15, f: YEL, w: 900 }));
+      s += label(c3, 3.0, 'Combination', 'Open + box ends,', 'the same size');
+      /* 4. line (flare-nut): the slot slips over the brake line, then it slides onto the fitting */
+      var c4 = 556;
+      s += g(A('exMove', 0.8, 3.2, { v: '--dy:62px' }), '<circle cx="' + c4 + '" cy="' + Y0 + '" r="30" fill="' + STEEL + '"/><rect x="' + (c4 - 9) + '" y="' + (Y0 + 26) + '" width="18" height="104" rx="5" fill="' + STEEL + '"/><polygon points="' + hexPts(c4, Y0, 19.5) + '" fill="' + BG + '"/><rect x="' + (c4 - 8) + '" y="' + (Y0 - 40) + '" width="16" height="40" fill="' + BG + '"/>');
+      s += nut(c4, Y0, 18, ' fill-opacity="0" stroke-dasharray="4 3"') + nut(c4, Y0, 18, A('exFade', 0.4, 4.0));
+      s += '<circle cx="' + c4 + '" cy="' + Y0 + '" r="6" fill="#b8bfd0" stroke="#5a6080" stroke-width="2"/><circle cx="' + c4 + '" cy="' + Y0 + '" r="2.5" fill="#3a3f5c"/>';
+      s += g(A('exFade', 0.4, 3.0), tx(c4 + 12, 56, 'brake', { s: 12, f: MUTE }) + tx(c4 + 12, 70, 'line', { s: 12, f: MUTE }) + '<line x1="' + (c4 + 10) + '" y1="74" x2="' + (c4 + 4) + '" y2="94" stroke="#a4aaca" stroke-width="1.5" stroke-dasharray="3 3"/>');
+      s += label(c4, 4.1, 'Line (flare-nut)', 'Slot slips over the line,', 'grips the soft fitting');
+      s += g(A('exPop', 0.45, 4.5), tx(320, 322, 'Pull a wrench toward you; don’t push it.', { a: 'middle', s: 16, f: YEL, w: 800 }));
+      return s;
+    } });
+
+  /* 27. Wash, clay, polish, wax (data2.js "The order", "Washing", "Clay bar", "Polish (buffing) vs. wax") */
+  X.push({ id: 'paintcare', title: 'Paint care: wash, clay, polish, wax', units: ['detail'], dur: 5.6, w: 640, h: 340,
+    match: /order|clay|polish|\bwax|compound|buffer|polisher|two-?bucket|bucket|dish soap|abrasive|corrects|protects|wash a car|take something off the paint/i,
+    skip: /headlight|interior|engine bay|microfiber|sandpaper|fabric softener/i,
+    lesson: /^The order|^Washing|Clay bar|Polish/i,
+    cap: 'The order is wash, clay, polish, wax. Wash in the shade from the top down, with car soap (not dish soap, which strips wax) and two buckets: soapy water and plain rinse water for the mitt. The clay bar, with clay lubricant, pulls out stuck stuff like tree sap, rail dust, and overspray; if you drop it, throw it away. Polish takes off a tiny bit of clear coat to remove swirls: polish corrects. Wax adds a layer that shines and repels water: wax protects. A dual-action (DA) polisher is safer for beginners than a rotary.',
+    art: function () {
+      var s = '', ST = [['Wash', 'two buckets, car soap', 0.4], ['Clay', 'pulls out stuck stuff', 1.6], ['Polish', 'corrects: cuts swirls', 2.8], ['Wax', 'protects: adds a layer', 4.0]];
+      ST.forEach(function (w, k) {
+        var x = 14 + 156 * k;
+        s += '<rect x="' + x + '" y="12" width="146" height="56" rx="10" fill="#1b1e3a" stroke="#4a5080" stroke-width="2"/>';
+        s += g(A('exPop', 0.4, w[2]), '<rect x="' + x + '" y="12" width="146" height="56" rx="10" fill="rgba(245,197,55,.16)" stroke="' + YEL + '" stroke-width="3"/>');
+        s += bd(x + 20, 34, k + 1) + tx(x + 38, 40, w[0], { s: 18, w: 900 }) + tx(x + 10, 60, w[1], { s: 12, f: MUTE });
+      });
+      /* the paint, magnified: metal, primer, color coat, clear coat */
+      s += '<rect x="30" y="240" width="580" height="14" fill="#5a6080"/><rect x="30" y="228" width="580" height="12" fill="#8d94a8"/><rect x="30" y="196" width="580" height="32" fill="#c2334f"/>';
+      var top = [[30, 160]], sc = [200, 222, 380, 402, 470];
+      sc.forEach(function (x) { top.push([x - 5, 160], [x, 167], [x + 5, 160]); });
+      top.push([610, 160], [610, 196], [30, 196]);
+      s += '<polygon points="' + pts(top) + '" fill="rgba(200,225,255,.32)" stroke="#cfe3ff" stroke-width="1.5" opacity="0"' + A('exOut', 0.6, 3.0) + '/>';
+      s += '<rect x="30" y="168" width="580" height="28" fill="rgba(200,225,255,.32)" stroke="#cfe3ff" stroke-width="1.5"' + A('exFade', 0.6, 3.0) + '/>';
+      s += tx(40, 190, 'clear coat', { s: 12, f: '#cfe3ff', w: 800 }) + tx(40, 216, 'color coat', { s: 12, f: '#ffd6dd', w: 800 }) + tx(40, 238, 'primer', { s: 10, f: '#1b1d2a', w: 800 }) + tx(40, 251, 'metal', { s: 10, f: '#e9ecf8', w: 800 });
+      /* loose dirt (wash), stuck-on bits (clay) */
+      [[120, 9], [260, 7], [330, 10], [520, 8]].forEach(function (d) { s += '<ellipse cx="' + d[0] + '" cy="' + (160 - d[1] * 0.6) + '" rx="' + d[1] + '" ry="' + (d[1] * 0.6) + '" fill="#8a6a4a" opacity="0"' + A('exOut', 0.5, 0.9) + '/>'; });
+      s += '<path d="M160 160 q 6 -14 14 -2 q 4 6 -2 8 Z" fill="#d79a2b" opacity="0"' + A('exOut', 0.5, 2.1) + '/>';
+      [[300, 160], [306, 158], [440, 160], [560, 159]].forEach(function (d) { s += '<polygon points="' + (d[0] - 3) + ',' + d[1] + ' ' + d[0] + ',' + (d[1] - 7) + ' ' + (d[0] + 3) + ',' + d[1] + ' ' + d[0] + ',' + (d[1] + 4) + '" fill="#2a2d3a" stroke="#9aa0b8" stroke-width="1" opacity="0"' + A('exOut', 0.5, 2.1) + '/>'; });
+      [[250, 157], [256, 159], [500, 157]].forEach(function (d) { s += '<circle cx="' + d[0] + '" cy="' + d[1] + '" r="2.5" fill="#f4f4f8" opacity="0"' + A('exOut', 0.5, 2.1) + '/>'; });
+      /* the tool for each step passes over the paint */
+      var TOOLS = ['<rect x="286" y="118" width="68" height="34" rx="14" fill="#5fb8ff" stroke="#bfe2ff" stroke-width="2"/>',
+        '<rect x="294" y="128" width="52" height="24" rx="9" fill="#5fd3c0" stroke="#bff3ea" stroke-width="2"/>',
+        '<rect x="312" y="110" width="16" height="22" fill="#3a3f5c"/><ellipse cx="320" cy="142" rx="44" ry="12" fill="#ffcf5a" stroke="#fff0b8" stroke-width="2"/>',
+        '<ellipse cx="320" cy="146" rx="32" ry="10" fill="#e9ecf8" stroke="#ffffff" stroke-width="2"/>'];
+      TOOLS.forEach(function (t, k) { s += '<g opacity="0"' + A('exPass', 1.1, ST[k][2], { e: 'linear', v: '--dx:230px' }) + '>' + t + '</g>'; });
+      s += g(A('exFade', 0.3, 2.9), tx(470, 112, 'removes a tiny bit', { a: 'middle', s: 12, f: MUTE }) + tx(470, 126, 'of clear coat', { a: 'middle', s: 12, f: MUTE }));
+      /* wax layer and water beads */
+      s += '<rect x="30" y="162" width="580" height="6" fill="#fff2b0" opacity=".85"' + A('exScaleX', 1.0, 4.1, { e: 'linear', v: '--sx:0;--o:left center' }) + '/>';
+      [90, 180, 270, 360, 450, 540].forEach(function (x, i) { s += '<circle cx="' + x + '" cy="154" r="7" fill="rgba(124,200,255,.85)" stroke="#d6eeff" stroke-width="1.5"' + A('exPop', 0.4, 4.9 + i * 0.08) + '/>'; });
+      s += g(A('exFade', 0.5, 4.9), tx(320, 286, 'Polish corrects (it cuts). Wax protects (it adds a layer).', { a: 'middle', s: 15, f: YEL, w: 800 }));
+      s += tx(320, 308, 'Beginners: a DA (dual-action) polisher is safer. A rotary cuts fast and can burn paint.', { a: 'middle', s: 13, f: MUTE }) +
+        tx(320, 328, 'Wash: two buckets, car soap (not dish soap). Clay: use clay lube; dropped it? Toss it.', { a: 'middle', s: 13, f: MUTE });
+      return s;
+    } });
+
+  /* 28. Price words (data2.js "Price words", "Money and the market") */
+  X.push({ id: 'prices', title: 'Invoice, fair price, MSRP, and fees', units: ['usedcar'], dur: 4.6, w: 620, h: 330,
+    match: /MSRP|invoice|fair (purchase )?price|sticker price|\btax|fees?\b|registration|on top of|aim to pay|prices line up|LOWEST/i,
+    skip: /salvage|rebuilt|flood|supply|demand|more buyers|private seller|title isn/i,
+    lesson: /Price words|Money and the market/i,
+    cap: 'Invoice is about what the dealer paid the maker for the car. The fair purchase price is what people in your area are actually paying (from sites like Kelley Blue Book or Edmunds), so aim for it. MSRP (Manufacturer’s Suggested Retail Price) is the sticker price, usually the highest. Usually: invoice, then fair purchase price, then MSRP. Sales tax, title, and registration fees are added on top of the price.',
+    art: function () {
+      var s = '', BASE = 270;
+      s += '<line x1="20" y1="' + BASE + '" x2="600" y2="' + BASE + '" stroke="#4a5080" stroke-width="3"/>';
+      var B = [[90, 140, '#4ab0f5', 'Invoice', 'what the dealer paid', 'lowest', MUTE, 0.3], [250, 170, '#5fe0a0', 'Fair purchase price', 'what people near you pay', '★ Aim here', YEL, 1.1], [410, 210, '#f2668b', 'MSRP', 'the sticker price', 'usually highest', MUTE, 1.9]];
+      B.forEach(function (b) {
+        s += '<rect x="' + (b[0] - 50) + '" y="' + (BASE - b[1]) + '" width="100" height="' + b[1] + '" rx="4" fill="' + b[2] + '" opacity=".85"' + A('exScaleY', 0.7, b[7], { v: '--sy:0;--o:center bottom' }) + '/>';
+        s += g(A('exPop', 0.4, b[7] + 0.5), tx(b[0], BASE - b[1] - 10, b[5], { a: 'middle', s: 14, f: b[6], w: 900 }) + tx(b[0], BASE + 22, b[3], { a: 'middle', s: 15, w: 800 }) + tx(b[0], BASE + 40, b[4], { a: 'middle', s: 12, f: MUTE }));
+      });
+      s += g(A('exFade', 0.4, 2.6), tx(310, 30, 'Usually: invoice < fair purchase price < MSRP', { a: 'middle', s: 16, w: 800 }));
+      /* what you pay: the price plus tax and fees */
+      s += g(A('exFade', 0.4, 2.9), '<line x1="300" y1="100" x2="500" y2="100" stroke="#5fe0a0" stroke-width="2" stroke-dasharray="5 4"/><rect x="510" y="100" width="80" height="170" rx="4" fill="#5fe0a0" opacity=".85"/>');
+      [['sales tax', '#ffc23d', 84, 3.2], ['title', '#ff9a5b', 68, 3.5], ['registration', '#ff7a9a', 52, 3.8]].forEach(function (f) {
+        s += g(A('exMove', 0.4, f[3], { v: '--dy:-30px' }), g(A('exFade', 0.3, f[3]), '<rect x="510" y="' + f[2] + '" width="80" height="16" fill="' + f[1] + '" stroke="#0e1124" stroke-width="1"/>' + tx(550, f[2] + 12, f[0], { a: 'middle', s: 10, f: '#1b1d2a', w: 900 })));
+      });
+      s += g(A('exPop', 0.4, 4.1), tx(550, BASE + 22, 'What you pay', { a: 'middle', s: 15, w: 800, f: YEL }) + tx(550, BASE + 40, 'price + tax + fees', { a: 'middle', s: 12, f: MUTE }));
+      return s;
+    } });
+
+  /* ---------- mistake marks (2026-12-13): when Show me opens from a wrong answer, the part she picked gets a pink ✗ box and the
+     right part a green ✓ box, with one line on the difference. Only where a choice names exactly one part of the drawing.
+     e.key(choiceText, ctx) → a spot name or null; e.spots[name] = [x, y, w, h, what that part is]. ctx = { pick, right, q }. ---------- */
+  function one(text, rules) {
+    var hit = null;
+    for (var i = 0; i < rules.length; i++) if (rules[i][1].test(text)) { if (hit && hit !== rules[i][0]) return null; hit = rules[i][0]; }
+    return hit;
+  }
+  var MK = {
+    tirecode: {
+      spots: { P: [100, 24, 44, 58, 'P = passenger car (LT = light truck)'], width: [140, 24, 92, 58, 'the width in millimeters'], aspect: [254, 24, 68, 58, 'the aspect ratio: sidewall height as a % of the width'],
+        R: [318, 24, 44, 58, 'R = radial construction'], rim: [358, 24, 68, 58, 'the rim (wheel) diameter in inches'], speed: [436, 24, 44, 58, 'the speed rating letter'], load: [476, 24, 68, 58, 'the load index'] },
+      key: function (t, ctx) {
+        var m = /\b(P|LT)?(\d{3})\/(\d{2})\s?R(\d{2})(?:\s?([A-Z])(\d{2,3})|\s?(\d{2,3})([A-Z]))?\b/.exec(ctx.q || ''), tok = {};
+        if (m) { if (m[1]) tok[m[1]] = 'P'; tok[m[2]] = 'width'; tok[m[3]] = 'aspect'; tok.R = 'R'; tok[m[4]] = 'rim'; if (m[5]) { tok[m[5]] = 'speed'; tok[m[6]] = 'load'; } if (m[7]) { tok[m[7]] = 'load'; tok[m[8]] = 'speed'; } }
+        var b = /^([A-Z]{1,2}|\d{2,3})(\s+(inch|inches|mm|cm|mph|km\/h))?$/.exec(t.trim());
+        if (b) return tok[b[1]] || null;
+        if (!/^the\b|^rim$|^rating\b/i.test(t.trim())) return null;
+        return one(t, [['aspect', /aspect|sidewall/i], ['width', /\bwidth\b/i], ['R', /radial/i], ['rim', /\brim\b|wheel/i], ['load', /\bload\b|weight/i], ['speed', /speed/i]]);
+      } },
+    dash: {
+      spots: { oil: [61, 52, 88, 60, 'the oil pressure light (red)', 'r'], temp: [61, 112, 88, 60, 'the engine temperature light (red)', 'r'], battery: [61, 172, 88, 60, 'the charging system (battery) light (red)', 'r'],
+        checkengine: [256, 52, 88, 60, 'the check engine light (yellow)', 'r'], fuel: [256, 112, 88, 60, 'the low fuel light (yellow)', 'r'],
+        red: [16, 22, 178, 280, 'red: something serious, stop soon and safely'], yellow: [211, 22, 178, 280, 'yellow: check soon'], green: [406, 22, 178, 280, 'green or blue: just information'] },
+      key: function (t, ctx) {
+        var q = ctx.q || '';
+        if (/what does (this|the [\w-]+) (dashboard )?light (mean|represent)|what does this light represent/i.test(q))
+          return one(t, [['oil', /\boil\b/i], ['temp', /coolant|temperature/i], ['battery', /charg|battery/i], ['checkengine', /check engine/i], ['fuel', /fuel|\bgas\b/i]]);
+        if (/\b(red|yellow|amber|green|blue)\b[^?]*\blight\b/i.test(q)) return one(t, [['red', /serious|stop soon/i], ['yellow', /check (it )?soon/i], ['green', /information/i]]);
+        return null;
+      } },
+    jump: {
+      spots: { s1: [48, 96, 64, 56, 'step 1: red on the dead battery’s +'], s2: [410, 96, 64, 56, 'step 2: red on the good battery’s +'], s3: [500, 96, 72, 56, 'step 3: black on the good battery’s −'],
+        s4: [200, 232, 104, 72, 'step 4, the last one: black on bare metal of the dead car, away from the battery'], dneg: [160, 126, 42, 34, 'the dead battery’s − post: no clamp goes there'] },
+      key: function (t) {
+        if (/\bthen\b|,/.test(t)) return null;
+        if (/bare metal|engine block|chassis|ground|frame/i.test(t)) return 's4';
+        var dead = /\bdead\b/i.test(t), good = /\bgood\b/i.test(t), pos = /positive|\(\+\)|\bred\b/i.test(t), neg = /negative|−|\bblack\b/i.test(t);
+        if (dead === good || pos === neg) return null;
+        return dead ? (pos ? 's1' : 'dneg') : (pos ? 's2' : 's3');
+      } },
+    wrenches: {
+      spots: { open: [6, 26, 152, 274, 'open-end: a U-shaped opening that slides on from the side'], box: [164, 26, 152, 274, 'box-end: a closed ring that grips all the way around'],
+        combo: [322, 26, 152, 274, 'combination: an open end and a box end, the same size'], line: [480, 26, 152, 274, 'line (flare-nut): a box with a slot for the brake line'] },
+      key: function (t) {
+        if (/combination|open.{0,6}end.{0,40}box|box.{0,6}end.{0,40}open/i.test(t)) return 'combo';
+        return one(t, [['line', /line \(|flare|slot/i], ['box', /box-?end|closed ring|^two box ends/i], ['open', /open-?end|U-shaped|^two open ends/i]]);
+      } },
+    smoke: {
+      spots: { oil: [14, 14, 150, 292, 'blue-gray smoke = burning oil'], coolant: [170, 14, 150, 292, 'thick white, sweet smoke = burning coolant'], fuel: [326, 14, 150, 292, 'black smoke = too much fuel (running rich)'], normal: [482, 14, 150, 292, 'thin white wisps on a cold morning = normal water vapor'] },
+      key: function (t) { return one(t, [['oil', /\boil\b/i], ['coolant', /coolant|antifreeze|head gasket/i], ['fuel', /fuel|rich/i], ['normal', /normal|water vapor/i]]); } },
+    fluids: {
+      spots: { oil: [34, 166, 92, 102, 'brown or black = oil'], trans: [130, 166, 92, 102, 'red = transmission (or power steering) fluid'], coolant: [226, 166, 92, 102, 'green or orange, smells sweet = coolant'],
+        washer: [322, 166, 92, 102, 'blue = washer fluid'], brake: [418, 166, 92, 102, 'clear and slick = brake fluid'] },
+      key: function (t) {
+        var k = one(t, [['trans', /transmission|\bATF\b|power steering/i], ['washer', /washer/i], ['coolant', /coolant|antifreeze|ethylene/i], ['oil', /engine oil|motor oil|^oil$/i], ['brake', /brake fluid|for stopping/i]]);
+        if (k) return k;
+        if (/^(bright )?(red|blue|green|orange|brown|black|amber)( to (brown|black))?$/i.test(t.trim())) return one(t, [['trans', /red/i], ['washer', /blue/i], ['coolant', /green|orange/i], ['oil', /brown|black|amber/i]]);
+        return null;
+      } },
+    discdrum: {
+      spots: { pads: [104, 94, 88, 92, 'pads: they squeeze the rotor (disc brakes)'], caliper: [94, 58, 118, 148, 'the caliper: it squeezes the pads onto the rotor (disc brakes)'], rotor: [142, 84, 26, 184, 'the rotor: the disc the pads squeeze'],
+        shoes: [342, 57, 216, 216, 'shoes: they push out into the drum (drum brakes)'], wcyl: [414, 66, 72, 72, 'the wheel cylinder: it pushes the shoes out (drum brakes)'],
+        disc: [8, 14, 296, 296, 'disc brakes: a caliper squeezes pads on a rotor'], drum: [316, 14, 296, 296, 'drum brakes: shoes push out into a drum'] },
+      key: function (t) {
+        if (/^disc( brakes?)?$/i.test(t.trim())) return 'disc';
+        if (/^drum( brakes?)?$/i.test(t.trim())) return 'drum';
+        return one(t, [['wcyl', /wheel cylinder/i], ['caliper', /caliper/i], ['pads', /\bpads?\b/i], ['shoes', /\bshoes?\b/i], ['rotor', /rotor/i]]);
+      } },
+    dotfluid: {
+      spots: { d3: [18, 10, 76, 132, 'DOT 3: glycol-based'], d4: [122, 10, 76, 132, 'DOT 4: glycol-based, boils higher'], d5: [18, 164, 76, 132, 'DOT 5: silicone-based; it never mixes with DOT 3 or 4', 'b'] },
+      key: function (t) { var m = /^DOT ([345])(?![.\d])/.exec(t.trim()); return m ? 'd' + m[1] : null; } }
+  };
+  X.forEach(function (e) { if (MK[e.id]) { e.spots = MK[e.id].spots; e.key = MK[e.id].key; } });
+  /* the two spots for a wrong answer, or null when the match isn't clean */
+  function markFor(e, ctx) {
+    if (!e || !e.key || !ctx || !ctx.pick || !ctx.right) return null;
+    var kp = e.key(String(ctx.pick), ctx), kr = e.key(String(ctx.right), ctx);
+    if (!kp || !kr || kp === kr || !e.spots[kp] || !e.spots[kr]) return null;
+    return { kp: kp, kr: kr, p: e.spots[kp], r: e.spots[kr] };
+  }
+  function markSvg(e, M) {
+    function box(sp, ok, delay) {
+      var c = ok ? '#6fdc8c' : '#ff7b8f', t = ok ? '✓ Right' : '✗ Your pick', bw = ok ? 74 : 104, bx = Math.max(4, Math.min(e.w - bw - 4, sp[0])), by;
+      if (sp[5] === 'r') { bx = sp[0] + sp[2] + 3; by = sp[1] + sp[3] / 2 - 11; }      /* small stacked spots: the badge goes to the right */
+      else if (sp[1] >= 28 && sp[5] !== 'b') by = sp[1] - 26; else if (sp[1] + sp[3] + 26 <= e.h) by = sp[1] + sp[3] + 2; else by = sp[1] + 4;
+      return g(A('exPop', 0.45, delay), '<rect x="' + sp[0] + '" y="' + sp[1] + '" width="' + sp[2] + '" height="' + sp[3] + '" rx="9" fill="' + c + '" fill-opacity=".13" stroke="' + c + '" stroke-width="4"' + (ok ? '' : ' stroke-dasharray="9 5"') + '/>' +
+        '<rect x="' + bx + '" y="' + by + '" width="' + bw + '" height="22" rx="6" fill="' + c + '"/>' + tx(bx + bw / 2, by + 16, t, { a: 'middle', s: 14, w: 900, f: ok ? '#06240f' : '#2a0610' }));
+    }
+    return box(M.p, false, e.dur + 0.1) + box(M.r, true, e.dur + 0.5);
+  }
+  function markLine(M) { return '✗ Your pick points to ' + M.p[4] + '. ✓ The answer is ' + M.r[4] + '.'; }
+
   /* ---------- the player ---------- */
   function byId(id) { for (var i = 0; i < X.length; i++) if (X[i].id === id) return X[i]; return null; }
   function sayHtml(text) {
     if (CC.sayBtn) return CC.sayBtn(text, 'Read aloud');
     return '<button class="say" type="button" data-say="' + esc(text) + '" aria-label="Read aloud">🔊 <span>Read aloud</span></button>';
   }
-  function svgOf(e) {
-    return '<svg viewBox="0 0 ' + e.w + ' ' + e.h + '" role="img" aria-label="' + esc(e.title + '. ' + e.cap) + '" style="max-width:calc(min(56vh,360px) * ' + (e.w / e.h).toFixed(3) + ');--bigw:min(94vh,calc(94vw * ' + (e.w / e.h).toFixed(3) + '))" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">' +
-      '<rect width="' + e.w + '" height="' + e.h + '" rx="12" fill="#0e1124"/>' + e.art() + '</svg>';
+  function svgOf(e, M) {
+    return '<svg viewBox="0 0 ' + e.w + ' ' + e.h + '" role="img" aria-label="' + esc(e.title + '. ' + e.cap + (M ? ' ' + markLine(M) : '')) + '" style="max-width:calc(min(56vh,360px) * ' + (e.w / e.h).toFixed(3) + ');--bigw:min(94vh,calc(94vw * ' + (e.w / e.h).toFixed(3) + '))" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">' +
+      '<rect width="' + e.w + '" height="' + e.h + '" rx="12" fill="#0e1124"/>' + e.art() + (M ? markSvg(e, M) : '') + '</svg>';
   }
-  /* plays explainer e inside box (builds the player if box is empty). stillOnly = the last frame, nothing moves. */
-  function play(box, e, stillOnly) {
+  /* plays explainer e inside box (builds the player if box is empty). stillOnly = the last frame, nothing moves.
+     ctx (optional) = { pick, right, q } from a wrong answer: her pick and the right part get marked, when the match is clean. */
+  function play(box, e, stillOnly, ctx) {
     css();
+    var M = ctx ? markFor(e, ctx) : null;
     if (!box.querySelector('.exstage')) {
-      box.innerHTML = '<div class="exh">▶ ' + esc(e.title) + '</div><div class="exstage"></div><p class="excap">' + esc(e.cap) + '</p>' +
-        '<div class="exctl">' + sayHtml(e.title + '. ' + e.cap) + '<button type="button" class="exagain" hidden>↻ Play again</button>' +
+      box.innerHTML = '<div class="exh">▶ ' + esc(e.title) + '</div><div class="exstage"></div>' +
+        (M ? '<p class="exmk"><span class="exmy">✗ Your pick points to ' + esc(M.p[4]) + '.</span> <span class="exmr">✓ The answer is ' + esc(M.r[4]) + '.</span></p>' : '') + '<p class="excap">' + esc(e.cap) + '</p>' +
+        '<div class="exctl">' + sayHtml((M ? markLine(M) + ' ' : '') + e.title + '. ' + e.cap) + '<button type="button" class="exagain" hidden>↻ Play again</button>' +
         '<button type="button" class="exagain exbigbtn" aria-pressed="false">🔍 Make it bigger</button></div>' +
         (stillOnly ? '<p class="exstill">Your device is set to show less motion, so this is the last frame of the animation, with every label.</p>' : '');
     }
@@ -534,23 +1131,29 @@ window.CC = window.CC || {};
     /* phones: the bigger view turns the drawing sideways to fill the screen */
     big.onclick = function () { var on = box.classList.toggle('exbig'); big.setAttribute('aria-pressed', on); big.textContent = on ? '✕ Close the big view' : '🔍 Make it bigger'; big.focus(); };
     if (box._exT) clearTimeout(box._exT);
-    stage.innerHTML = svgOf(e);
+    stage.innerHTML = svgOf(e, M);
     if (stillOnly) { again.hidden = true; return; }
     stage.firstChild.classList.add('ex-on');
     again.hidden = true;
-    again.onclick = function () { play(box, e, false); };
+    again.onclick = function () { play(box, e, false, ctx); };
     box._exT = setTimeout(function () { again.hidden = false; }, Math.round(e.dur * 1000) + 300);
   }
-  X.forEach(function (e) { e.draw = function (box) { play(box, e, still()); }; });
+  X.forEach(function (e) { e.draw = function (box, ctx) { play(box, e, still(), ctx || null); }; });
 
   /* chip = the smaller lesson-card look; bare = no title after "Show me" (the gallery card already has it as its heading) */
-  function btn(id, chip, bare) {
+  /* ctx (optional) = { pick, right, q } from a wrong answer: the button opens the animation with her pick marked, if it marks cleanly */
+  function btn(id, chip, bare, ctx) {
     var e = byId(id); if (!e) return '';
-    return '<button type="button" class="exbtn' + (chip ? ' exchip' : '') + '" data-ex="' + e.id + '" aria-expanded="false"' + (bare ? ' aria-label="Show me: ' + esc(e.title) + '"' : '') + '>' +
-      '▶ Show me' + (bare ? '' : '<span class="exn">: ' + esc(e.title) + '</span>') + '</button>';
+    var M = ctx ? markFor(e, ctx) : null;
+    return '<button type="button" class="exbtn' + (chip ? ' exchip' : '') + '" data-ex="' + e.id + '" aria-expanded="false"' + (bare ? ' aria-label="Show me: ' + esc(e.title) + '"' : '') +
+      (M ? ' data-pick="' + esc(ctx.pick) + '" data-right="' + esc(ctx.right) + '" data-q="' + esc(ctx.q || '') + '"' : '') + '>' +
+      '▶ Show me' + (bare ? '' : '<span class="exn">: ' + esc(e.title) + (M ? ' (your pick marked)' : '') + '</span>') + '</button>';
   }
-  /* which explainer wins when two match (the gallery keeps the order above) */
-  var FIRST = ['heat', 'discdrum', 'brakepath', 'oilpath', 'oilgrade', 'penny', 'wear', 'tirecode', 'jump', 'lugstar', 'jack', 'pass', 'vin', 'dash'];
+  function marks(id, ctx) { var e = byId(id); return e ? markFor(e, ctx) : null; }
+  /* which explainer wins when two match (the gallery keeps the order above). The second set comes after the first, so a question
+     the first set already explained keeps its animation. */
+  var FIRST = ['heat', 'discdrum', 'brakepath', 'oilpath', 'oilgrade', 'penny', 'wear', 'tirecode', 'jump', 'lugstar', 'jack', 'pass', 'vin', 'dash',
+    'smoke', 'nostart', 'caliper', 'padwear', 'dotfluid', 'stickers', 'fluids', 'dipstick', 'donut', 'oiljobs', 'oilchange', 'wrenches', 'paintcare', 'prices'];
   function find(text, unit) {
     text = String(text || '');
     for (var i = 0; i < FIRST.length; i++) {
@@ -579,11 +1182,11 @@ window.CC = window.CC || {};
     box = document.createElement('div'); box.className = 'exbox'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', e.title + ' animation');
     b.insertAdjacentElement('afterend', box);
     b.setAttribute('aria-expanded', 'true'); b.firstChild.nodeValue = '✕ Hide';
-    e.draw(box);
+    e.draw(box, b.hasAttribute('data-pick') ? { pick: b.getAttribute('data-pick'), right: b.getAttribute('data-right'), q: b.getAttribute('data-q') } : null);
     box.scrollIntoView({ behavior: still() ? 'auto' : 'smooth', block: 'nearest' });
   });
 
   if (document.head) css();      // the Show me buttons need their look before any animation plays
   CC.explainers = X;
-  CC.ex = { find: find, btn: btn, forLesson: forLesson, byId: byId, play: play, css: css };
+  CC.ex = { find: find, btn: btn, forLesson: forLesson, byId: byId, play: play, css: css, marks: marks };
 })();
