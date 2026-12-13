@@ -7,7 +7,10 @@
    app.js calls GEO.words.list(h) and GEO.words.run(h, key) with its helpers h = { page, esc, spk, back, I, uc, lname, unitName, saveSpot }. */
 (function () {
   var KEY = 'aslcool-geometry-words-v1';
-  var P = GEO.wordProblems || [];
+  var ALL = GEO.wordProblems || [];
+  // Teacher Portal (2026-12-12): leave out problems whose unit or lesson a teacher closed; teachers (not previewing) see all. Next-semester problems (no lesson) always show.
+  function okP(p) { var F = window.ASLF; if (!p.les || !F || (F.teacher && !F.preview)) return true; return F.show('u' + unitOf(p.les)) !== false && !(F.hit && F.hit('#/l/' + p.les)); }
+  function vis() { return ALL.filter(okP); }
   var NEXT = { '6': 'Special Quadrilaterals', '9A': 'Right Triangles', '9B': 'Right Triangle Trigonometry', '10': 'Circles', '12': 'Surface Area and Volume' };
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
   function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
@@ -15,7 +18,7 @@
 
   /* groups: site units 1–6 (by matching lesson), then next-semester topics */
   function groups() {
-    var g = [], i, n;
+    var P = vis(), g = [], i, n;
     for (n = 1; n <= 6; n++) {
       var a = P.filter(function (p) { return unitOf(p.les) === n; });
       if (a.length) g.push({ key: 'u' + n, n: n, items: a });
@@ -26,16 +29,17 @@
   }
   function gTitle(g, h) { return g.n ? 'Unit ' + g.n + ': ' + h.unitName(g.n) : (NEXT[g.next] || g.items[0].but); }
   function itemsFor(key) {
+    var P = vis();
     if (/^\d+\.\d+$/.test(key)) return { title: 'Lesson ' + key, items: P.filter(function (p) { return p.les === key; }), les: key };
     var gs = groups();
     for (var i = 0; i < gs.length; i++) if (gs[i].key === key) return { g: gs[i], items: gs[i].items, nextG: gs[i + 1] };
     for (i = 0; i < P.length; i++) if (P[i].id === key) return { items: [P[i]] };
     return null;
   }
-  function forLesson(id) { return P.filter(function (p) { return p.les === id; }).length; }
+  function forLesson(id) { return vis().filter(function (p) { return p.les === id; }).length; }
 
   function list(h) {
-    var st = load(), gs = groups(), done = 0;
+    var P = vis(), st = load(), gs = groups(), done = 0;
     P.forEach(function (p) { if (st[p.id]) done++; });
     var html = h.back('#/', 'All Units') + '<h2>🏙️ Real-World Word Problems</h2>' +
       '<p class="mute">Each problem starts with a picture from everyday life. Switch to the <b>diagram</b> for the exact measurements. ' +
@@ -213,5 +217,6 @@
       '.wp-in:focus{outline:3px solid var(--k-accent);outline-offset:1px}';
     document.head.appendChild(css);
   }
-  GEO.words = { list: list, run: run, forLesson: forLesson, count: P.length };
+  GEO.words = { list: list, run: run, forLesson: forLesson };
+  Object.defineProperty(GEO.words, 'count', { get: function () { return vis().length; } });
 })();
