@@ -506,11 +506,75 @@
       (brackets ? 'The numbers match, so look at the ends: a filled dot means included, so use [ ]; an open circle means not included, so use ( ).' : kinds.indexOf('range') >= 0 && kinds.indexOf('domain') >= 0 ? 'Domain runs along the x-axis; range runs up the y-axis.' : kinds.indexOf('range') >= 0 && kinds.length > 1 ? 'Range runs up the y-axis. Increasing and decreasing are x-values: read them along the x-axis.' : kinds[0] === 'range' ? 'Range is how LOW to how HIGH the graph goes: read it up the y-axis.' : kinds[0] === 'domain' ? 'Domain is how far LEFT to how far RIGHT the graph goes: read it along the x-axis.' : 'Increasing and decreasing are x-values: follow the graph left to right and mark where it goes up or down.') + '</p>' +
       '<div style="max-width:440px">' + svg + '</div>' + rows.join('') + '</div>';
   }
+  /* word problems with a flight path (ball, rocket, fountain, profit): every time/distance answer is a line up to the curve, every height a line across. green ✓ right, pink ✗ yours */
+  function pathVals(txt, q, horiz) {
+    var t = String(txt).replace(/<[^>]+>/g, '').replace(/[−–]/g, '-'), out = [], m, re = /(\$)?(-?\d+(?:\.\d+)?)\s*(feet|foot|ft|meters?|m|seconds?|s)?\b(\s*(?:high|away))?/g;
+    if (/≈|≤|≥|:/.test(t)) return null;
+    while ((m = re.exec(t))) {
+      var v = +m[2], u = m[3] || '', ax;
+      if (m[1]) ax = /price|charge/i.test(String(q).split(/[.!]\s/).pop()) ? 'x' : 'y';
+      else if (/^s/.test(u)) ax = 'x';
+      else if (/^(f|m)/.test(u)) ax = (/away/.test(m[4] || '') || /lands\s+$/.test(t.slice(Math.max(0, m.index - 7), m.index))) ? 'x' : 'y';
+      else return null;
+      out.push({ v: v, ax: ax, u: m[1] ? '$' : u, s: m[0].trim() });
+    }
+    return out.length ? out : null;
+  }
+  function niceStep(r) { var e = Math.pow(10, Math.floor(Math.log(r / 8) / Math.LN10)), f = r / 8 / e; return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * e; }
+  function pathReplay(it, pick, right) {
+    var q = String(it.q).replace(/<sup>2<\/sup>/g, '²').replace(/<[^>]+>/g, '').replace(/[−–]/g, '-'), spec, F;
+    if (it.f && it.f.fn && it.f.grid) {
+      F = [].concat(it.f.fn)[0]; if (!F || typeof F.e !== 'string' || !/second|feet|meter|height|distance|time/i.test((it.f.ax || []).join(' '))) return '';
+      spec = JSON.parse(JSON.stringify(it.f));
+    } else {
+      var em = q.match(/([hP])\(([tx])\)\s*=\s*([-\d.\s+tx²]+?)(?:,|\s+in\s|\s+dollars|\.\s)/); if (!em) return '';
+      var v = em[2], ex = em[3].replace(/\s+/g, '').replace(new RegExp('([\\d.]+)' + v + '²', 'g'), '$1*x*x').replace(new RegExp(v + '²', 'g'), 'x*x').replace(new RegExp('([\\d.]+)' + v, 'g'), '$1*x').replace(new RegExp('-' + v, 'g'), '-x');
+      var cs = ex.match(/^(-?[\d.]+)\*x\*x([+-][\d.]+)\*x([+-][\d.]+)?$/); if (!cs) return '';
+      var A = +cs[1], B = +cs[2], C = +(cs[3] || 0); if (A >= 0) return '';
+      var tv = -B / (2 * A), hv = C - B * B / (4 * A), dis = B * B - 4 * A * C, r2 = (-B - Math.sqrt(dis)) / (2 * A), r1 = (-B + Math.sqrt(dis)) / (2 * A), lo = 0, hi = em[1] === 'P' ? 2 * tv : Math.max(r1, r2);
+      F = { e: ex, c: 'a', d: [lo, hi], l: 'none', r: 'none' };
+      var xr = hi - Math.min(0, lo), ymn = Math.min(0, C);
+      spec = { grid: [Math.min(0, lo) - xr * 0.06, hi + xr * 0.1, ymn - (hv - ymn) * 0.08, hv + (hv - ymn) * 0.2], step: [niceStep(xr), niceStep(hv - ymn)], ax: em[1] === 'P' ? ['price ($)', 'profit ($)'] : ['t (seconds)', 'h (' + (/meter/.test(q) ? 'meters' : 'feet') + ')'], fn: [F] };
+    }
+    var R = pathVals(right, q), P = pathVals(pick, q); if (!R || !P) return '';
+    var key = function (o) { return o.ax + ':' + (Math.round(o.v * 1000) / 1000); }, rk = R.map(key), pk = P.map(key);
+    if (rk.slice().sort().join() === pk.slice().sort().join()) return '';
+    var g = spec.grid, inG = function (o) { return o.ax === 'x' ? o.v >= g[0] && o.v <= g[1] : o.v >= g[2] && o.v <= g[3]; };
+    var f = GEO.fnOf(F.e), unitOf = function (o) { return o.u === '$' ? '$' : ''; }, num = function (n) { n = Math.round(n * 100) / 100; return n < 0 ? '−' + (-n) : String(n); };
+    var hU = /meter|\bm\b/.test(q + right) ? ' m' : ' ft', tU = (it.f && /distance/i.test((it.f.ax || []).join(''))) ? hU : ' s', money = /\$/.test(right);
+    var say = function (o) { return o.u === '$' ? '$' + num(o.v) : num(o.v) + (o.ax === 'x' ? tU : hU); };
+    var ask = q.split(/[.!]\s/).pop(), mk = [], notes = [], swapped = R.length === P.length && R.every(function (o) { return P.some(function (p) { return p.v === o.v && p.ax !== o.ax; }); });
+    R.forEach(function (o, i) { mk.push({ ax: o.ax, v: o.v, col: '#6fdc8c', lbl: '✓ ' + say(o), e: F.e, d: F.d, n: i }); });
+    P.forEach(function (o, i) {
+      if (rk.indexOf(key(o)) >= 0) return;
+      if (!inG(o)) { notes.push('✗ ' + say(o) + ' is off this graph: ' + (o.ax === 'x' ? 'the curve only runs from ' + say({ v: F.d[0], ax: 'x', u: unitOf(o) }) + ' to ' + say({ v: F.d[1], ax: 'x', u: unitOf(o) }) + '.' : 'the curve never gets that ' + (o.v > 0 ? 'high' : 'low') + '.')); return; }
+      mk.push({ ax: o.ax, v: o.v, col: '#ff7b8f', lbl: '✗ ' + say(o), e: F.e, d: F.d, n: R.length + i, right: true });
+      var hs = function (x) { var y = f(Math.min(F.d[1], Math.max(F.d[0], x))); y = Math.abs(y - Math.round(y)) < 0.02 ? Math.round(y) : y; return money ? 'the profit is ' + (y < 0 ? '−$' + num(-y) : '$' + num(y)) : 'it is ' + num(Math.max(0, y)) + hU + ' high'; }, rx = R.filter(function (r) { return r.ax === 'x'; }).sort(function (u, w) { return Math.abs(u.v - o.v) - Math.abs(w.v - o.v); })[0];
+      var tol = (F.d[1] - F.d[0]) * 0.005 + 0.006, at = function (x) { return (tU === ' s' || money ? 'At ' : 'At ') + say(x) + (tU === ' s' || money ? '' : ' across'); }, gnd = function (x) { return Math.abs(f(Math.min(F.d[1], Math.max(F.d[0], x)))) < 0.1; };
+      if (o.ax === 'x' && o.v < F.d[0] - tol) notes.push('✗ ' + say(o) + ' is before the start' + (money ? '.' : ': time can\'t be negative here.'));
+      else if (o.ax === 'x' && o.v > F.d[1] + tol) notes.push('✗ ' + say(o) + ' is past the end of the curve' + (money ? '.' : ': it has already landed.'));
+      else if (o.ax === 'x' && !money && rx && gnd(o.v) && gnd(rx.v)) notes.push('✗ ' + at(o) + ' it is on the ground too, but that is where it starts. It lands at the other end: ' + say(rx) + '.');
+      else if (o.ax === 'x') notes.push('✗ ' + at(o) + ' ' + hs(o.v) + (rx ? '; ' + at(rx).toLowerCase() + ' ' + hs(rx.v) : '') + '.');
+      else if (o.ax === 'y') { var top = -Infinity; for (var k = 0; k <= 200; k++) top = Math.max(top, f(F.d[0] + (F.d[1] - F.d[0]) * k / 200)); notes.push(Math.abs(o.v - top) < 0.05 ? '✗ ' + say(o) + ' is the very top of the curve, not what this question asks for.' : o.v === 0 ? '✗ ' + say(o) + ' is ground level, not what this question asks for.' : o.v > top + 0.01 ? '✗ The curve never reaches ' + say(o) + '. Its highest point is ' + (money ? '$' + num(top) : num(top) + hU) + '.' : '✗ The pink line across marks ' + say(o) + ': the dots show where the curve is that high.'); }
+    });
+    R.forEach(function (o) { if (pk.indexOf(key(o)) < 0 && P.some(function (p) { return p.ax === o.ax; }) && pk.every(function (k) { return rk.indexOf(k) >= 0; })) notes.push('✗ You left out ' + say(o) + (R.filter(function (r) { return r.ax === 'x'; }).length > 1 ? ': the curve is that high twice, once on the way up and once on the way down.' : '.')); });
+    var tip = /maximum|highest|how high does|most profit|gets? .*high/i.test(ask) ? 'The top of the curve answers this: its x is WHEN (or at what price), its y is HOW HIGH (or how much).' :
+      /hit the ground|land|in the air/i.test(ask) ? 'It lands where the curve comes back down to the bottom axis: height 0.' :
+      /how high is the (roof|balcony|wall)/i.test(ask) ? 'The start is where the curve begins, at time 0: the y-intercept.' :
+      /after \d|when is|at what times/i.test(ask) ? 'A height goes up the side; a time goes across the bottom. Follow the line to the curve.' : 'Times and distances go across the bottom; heights go up the side.';
+    if (swapped) tip = 'Your numbers are right, but switched: ' + tip;
+    spec.mk = mk; spec.alt = 'The path with the right answer marked in green and your answer in pink.';
+    var svg; try { svg = GEO.fig(spec); } catch (e) { return ''; }
+    if (window.KMIST) KMIST.css();
+    return '<div class="kmx" role="region" aria-label="Find it on the path"><h4>🎯 Find It on the Path</h4><p class="kmx-sub">Green ✓ is the right answer, pink ✗ is yours. ' + tip + '</p><div style="max-width:440px">' + svg + '</div>' +
+      notes.map(function (n, i) { return '<div class="kmx-row no" style="animation-delay:' + (1 + i * 0.5) + 's"><b>' + n + '</b></div>'; }).join('') + '</div>';
+  }
   function mistake(it, pick, right) {
     var h = '';
     if (window.KMIST && /^\s*Solve/i.test(String(it.q).replace(/<[^>]+>/g, ''))) h += KMIST.solve(it.q, right, pick);
     var g = graphReplay(it, pick, right); if (g) return { h: h + g, graph: true };
     if (!h) h += bandReplay(it, pick, right);
+    if (!h) h += pathReplay(it, pick, right);
     if (!h) h += ptReplay(it, pick, right);
     return { h: h, graph: false };
   }

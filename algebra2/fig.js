@@ -299,7 +299,29 @@
       });
       over.push('</g>');
     });
-    if (spec.band) fdefs.push('<style>@keyframes kbandin{from{opacity:0}to{opacity:1}}@media (prefers-reduced-motion:reduce){g{animation:none!important}}</style>');
+    // 2026-12-12 mistake replays: marker lines. mk: [{ ax: 'x'|'y', v, col, lbl, e: curve expr, d: [lo, hi] curve domain, n: order }]
+    arr(spec.mk).forEach(function (m, mi) {
+      var col = m.col || '#6fdc8c', f = m.e ? GEO.fnOf(m.e) : null, dl = 'animation:kbandin .7s ease-out ' + (0.2 + (m.n == null ? mi : m.n) * 0.6) + 's both', g = [];
+      var base = (y0 <= 0 && y1 >= 0) ? Y(0) : H;
+      if (m.ax === 'x') {
+        if (m.v < x0 || m.v > x1) return;
+        var xx = X(m.v), yv = f ? f(m.v) : null, top = (yv != null && isFinite(yv) && yv >= y0 && yv <= y1) ? Y(yv) : 0;
+        g.push('<line x1="' + n2(xx) + '" y1="' + n2(base) + '" x2="' + n2(xx) + '" y2="' + n2(top) + '" stroke="' + col + '" stroke-width="2.5" stroke-dasharray="6 4"/>');
+        g.push('<circle cx="' + n2(xx) + '" cy="' + n2(base) + '" r="5" fill="' + col + '"/>');
+        if (top) g.push('<circle cx="' + n2(xx) + '" cy="' + n2(top) + '" r="7" fill="' + col + '" stroke="#12142a" stroke-width="2"/>');
+        if (m.lbl) g.push(txt(Math.max(30, Math.min(W - 30, xx)), top ? (m.right ? (top > 26 ? top - 13 : top + 24) : (top < H - 30 && base - top > 34 ? top + 25 : top - 13)) : 16, m.lbl, col, 13, 'middle', true));
+      } else {
+        if (m.v < y0 || m.v > y1) return;
+        var yy = Y(m.v);
+        g.push('<line x1="0" y1="' + n2(yy) + '" x2="' + n2(W) + '" y2="' + n2(yy) + '" stroke="' + col + '" stroke-width="2.5" stroke-dasharray="6 4"/>');
+        if (f) { var dd = m.d || [x0, x1], st = (dd[1] - dd[0]) / 400, pv = f(dd[0]) - m.v;
+          for (var t = dd[0] + st; t <= dd[1] + 1e-9; t += st) { var cv = f(t) - m.v; if (Math.abs(cv) < 1e-9 || pv * cv < 0) g.push('<circle cx="' + n2(X(t)) + '" cy="' + n2(yy) + '" r="7" fill="' + col + '" stroke="#12142a" stroke-width="2"/>'); pv = cv; }
+          if (Math.abs(f(dd[0]) - m.v) < 1e-9) g.push('<circle cx="' + n2(X(dd[0])) + '" cy="' + n2(yy) + '" r="7" fill="' + col + '" stroke="#12142a" stroke-width="2"/>'); }
+        if (m.lbl) g.push(txt(m.right ? W - 6 : 6, yy > 22 ? yy - 7 : yy + 18, m.lbl, col, 13, m.right ? 'end' : 'start', true));
+      }
+      over.push('<g style="' + dl + '">' + g.join('') + '</g>');
+    });
+    if (spec.band || spec.mk) fdefs.push('<style>@keyframes kbandin{from{opacity:0}to{opacity:1}}@media (prefers-reduced-motion:reduce){g{animation:none!important}}</style>');
     var alt = spec.alt ? esc(spec.alt) : 'Graph';
     var defs = '<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="' + INK + '"/></marker>' +
       '<marker id="ga" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="' + AXIS + '"/></marker>' + fdefs.join('') + '</defs>';
