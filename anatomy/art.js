@@ -222,6 +222,11 @@
     c.spots.forEach(function (sp) { s += '<g class="hot mus" data-p="' + sp[0] + '"><path d="' + sp[1] + '" fill-rule="evenodd"/></g>'; });
     return s + '</svg>';
   }
+  /* 2026-12-12 whole course: units 1, 2, 3, 3.2 (course-u*.js) add their own photo diagrams and See-it pictures */
+  A.photoKeys = ['layers', 'fiber', 'nmj', 'xb', 'mu', 'sarcp'];
+  A.addPhoto = function (k, c) { PH[k] = c; A[k] = function () { return photo(k); }; A.parts[k] = c.parts; A.photoKeys.push(k); };
+  A.photoName = function (k) { return PH[k] ? PH[k].name : ''; };
+  A.addLife = function (k, img, w, h) { LIFE[k] = [w, h, img]; };
   A.layers = function () { return photo('layers'); };
   A.fiber = function () { return photo('fiber'); };
   A.nmj = function () { return photo('nmj'); };
@@ -229,7 +234,7 @@
   A.mu = function () { return photo('mu'); };
   A.sarcp = function () { return photo('sarcp'); };
   var LIFE = { 'isotonic-isometric': [1000, 625], 'slow-fast-twitch': [1000, 625], 'hypertrophy-atrophy': [1000, 625], 'oxygen-debt': [768, 800], 'antagonists': [768, 800], 'muscle-origin-insertion': [1000, 625], 'agonist-antagonist': [1000, 641], 'muscle-bone-attachment': [1000, 625], 'tendon-vs-ligament': [1000, 625], 'motor-unit-recruitment': [760, 760], 'muscle-fatigue-recovery': [760, 760], 'atp': [1000, 422], 'mitochondrion': [1000, 422], 'calcium-release': [1000, 422], 'creatine-phosphate': [1000, 202], 'aerobic-respiration': [1000, 202], 'anaerobic-glycolysis': [1000, 247] };
-  A.life = function (k) { var d = LIFE[k]; return '<svg class="dia cu life" viewBox="0 0 ' + d[0] + ' ' + d[1] + '" role="img" aria-label="Real-life example"><image href="img/life-' + k + '.jpg" x="0" y="0" width="' + d[0] + '" height="' + d[1] + '"/></svg>'; };
+  A.life = function (k) { var d = LIFE[k]; return '<svg class="dia cu life" viewBox="0 0 ' + d[0] + ' ' + d[1] + '" role="img" aria-label="Real-life example"><image href="' + (d[2] || 'img/life-' + k + '.jpg') + '" x="0" y="0" width="' + d[0] + '" height="' + d[1] + '"/></svg>'; };
   A.tissue = function (k) { return '<svg class="dia cu tis" viewBox="0 0 700 700" role="img" aria-label="Muscle tissue under a microscope"><image href="img/tissue-' + k + '.jpg" x="0" y="0" width="700" height="700"/></svg>'; };
 
   /* ---------- crossbridge close-up ---------- */

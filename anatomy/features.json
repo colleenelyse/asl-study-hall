@@ -1,6 +1,6 @@
 {
  "site": "anatomy",
- "name": "A&P Muscles",
+ "name": "Human Anatomy & Physiology",
  "note": "Teacher Portal feature list (2026-12-11). Ids are permanent: never rename or reuse one; add new ones with today's date as added.",
  "features": [
   {
@@ -731,6 +731,3041 @@
    "added": "2026-12-11",
    "match": [
     "solo"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "final",
+   "name": "Practice final (every unit, scored by unit)",
+   "kind": "section",
+   "match": [
+    "final"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "practical",
+   "name": "Lab practical (picture stations)",
+   "kind": "section",
+   "match": [
+    "practical"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "mixups",
+   "name": "Don’t mix these up",
+   "kind": "section",
+   "match": [
+    "mix"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "plan",
+   "name": "Study plan to test day",
+   "kind": "section",
+   "match": [
+    "plan"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "packets",
+   "name": "Printable unit packets",
+   "kind": "section",
+   "match": [
+    "packet"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.apintro",
+   "name": "Unit 1 · What A&P is and what life needs",
+   "kind": "unit",
+   "match": [
+    "s/apintro"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.apintro.quiz",
+   "name": "Unit 1 · What A&P is and what life needs: Quiz",
+   "short": "Quiz",
+   "kind": "activity",
+   "parent": "c.apintro",
+   "match": [
+    "a/apintro/quiz"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.apintro.words",
+   "name": "Unit 1 · What A&P is and what life needs: Key words",
+   "short": "Key words",
+   "kind": "activity",
+   "parent": "c.apintro",
+   "match": [
+    "a/apintro/words"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.apintro.cards",
+   "name": "Unit 1 · What A&P is and what life needs: Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "c.apintro",
+   "match": [
+    "cards/apintro",
+    "present/apintro"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.apintro.match",
+   "name": "Unit 1 · What A&P is and what life needs: Match it",
+   "short": "Match it",
+   "kind": "activity",
+   "parent": "c.apintro",
+   "match": [
+    "a/apintro/match"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.levels",
+   "name": "Unit 1 · Levels of organization and organ systems",
+   "kind": "unit",
+   "match": [
+    "s/levels"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.levels.l-levels",
+   "name": "Unit 1 · Levels of organization and organ systems: Label: Levels of organization",
+   "short": "Label: Levels of organization",
+   "kind": "activity",
+   "parent": "c.levels",
+   "match": [
+    "a/levels/l-levels"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.levels.x-levels",
+   "name": "Unit 1 · Levels of organization and organ systems: Explore: Levels of organization",
+   "short": "Explore: Levels of organization",
+   "kind": "activity",
+   "parent": "c.levels",
+   "match": [
+    "x/levels"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.levels.l-organs",
+   "name": "Unit 1 · Levels of organization and organ systems: Label: Organs of the abdomen",
+   "short": "Label: Organs of the abdomen",
+   "kind": "activity",
+   "parent": "c.levels",
+   "match": [
+    "a/levels/l-organs"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.levels.x-organs",
+   "name": "Unit 1 · Levels of organization and organ systems: Explore: Organs of the abdomen",
+   "short": "Explore: Organs of the abdomen",
+   "kind": "activity",
+   "parent": "c.levels",
+   "match": [
+    "x/organs"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.levels.type",
+   "name": "Unit 1 · Levels of organization and organ systems: Type the names",
+   "short": "Type the names",
+   "kind": "activity",
+   "parent": "c.levels",
+   "match": [
+    "a/levels/type"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.levels.quiz",
+   "name": "Unit 1 · Levels of organization and organ systems: Quiz",
+   "short": "Quiz",
+   "kind": "activity",
+   "parent": "c.levels",
+   "match": [
+    "a/levels/quiz"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.levels.words",
+   "name": "Unit 1 · Levels of organization and organ systems: Key words",
+   "short": "Key words",
+   "kind": "activity",
+   "parent": "c.levels",
+   "match": [
+    "a/levels/words"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.levels.cards",
+   "name": "Unit 1 · Levels of organization and organ systems: Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "c.levels",
+   "match": [
+    "cards/levels",
+    "present/levels"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.levels.match",
+   "name": "Unit 1 · Levels of organization and organ systems: Match it",
+   "short": "Match it",
+   "kind": "activity",
+   "parent": "c.levels",
+   "match": [
+    "a/levels/match"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.orient",
+   "name": "Unit 1 · Directions, planes, and sections",
+   "kind": "unit",
+   "match": [
+    "s/orient"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.orient.l-planes",
+   "name": "Unit 1 · Directions, planes, and sections: Label: Body planes",
+   "short": "Label: Body planes",
+   "kind": "activity",
+   "parent": "c.orient",
+   "match": [
+    "a/orient/l-planes"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.orient.x-planes",
+   "name": "Unit 1 · Directions, planes, and sections: Explore: Body planes",
+   "short": "Explore: Body planes",
+   "kind": "activity",
+   "parent": "c.orient",
+   "match": [
+    "x/planes"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.orient.l-sections",
+   "name": "Unit 1 · Directions, planes, and sections: Label: Sections of a tube",
+   "short": "Label: Sections of a tube",
+   "kind": "activity",
+   "parent": "c.orient",
+   "match": [
+    "a/orient/l-sections"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.orient.x-sections",
+   "name": "Unit 1 · Directions, planes, and sections: Explore: Sections of a tube",
+   "short": "Explore: Sections of a tube",
+   "kind": "activity",
+   "parent": "c.orient",
+   "match": [
+    "x/sections"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.orient.type",
+   "name": "Unit 1 · Directions, planes, and sections: Type the names",
+   "short": "Type the names",
+   "kind": "activity",
+   "parent": "c.orient",
+   "match": [
+    "a/orient/type"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.orient.quiz",
+   "name": "Unit 1 · Directions, planes, and sections: Quiz",
+   "short": "Quiz",
+   "kind": "activity",
+   "parent": "c.orient",
+   "match": [
+    "a/orient/quiz"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.orient.words",
+   "name": "Unit 1 · Directions, planes, and sections: Key words",
+   "short": "Key words",
+   "kind": "activity",
+   "parent": "c.orient",
+   "match": [
+    "a/orient/words"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.orient.cards",
+   "name": "Unit 1 · Directions, planes, and sections: Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "c.orient",
+   "match": [
+    "cards/orient",
+    "present/orient"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.orient.match",
+   "name": "Unit 1 · Directions, planes, and sections: Match it",
+   "short": "Match it",
+   "kind": "activity",
+   "parent": "c.orient",
+   "match": [
+    "a/orient/match"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.orient.mix",
+   "name": "Unit 1 · Directions, planes, and sections: Don’t mix these up",
+   "short": "Don’t mix these up",
+   "kind": "activity",
+   "parent": "c.orient",
+   "match": [
+    "a/orient/mix"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.regions",
+   "name": "Unit 1 · Body regions (landmarks)",
+   "kind": "unit",
+   "match": [
+    "s/regions"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.regions.l-bodyfront",
+   "name": "Unit 1 · Body regions (landmarks): Label: Body regions: front",
+   "short": "Label: Body regions: front",
+   "kind": "activity",
+   "parent": "c.regions",
+   "match": [
+    "a/regions/l-bodyfront"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.regions.x-bodyfront",
+   "name": "Unit 1 · Body regions (landmarks): Explore: Body regions: front",
+   "short": "Explore: Body regions: front",
+   "kind": "activity",
+   "parent": "c.regions",
+   "match": [
+    "x/bodyfront"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.regions.l-bodyback",
+   "name": "Unit 1 · Body regions (landmarks): Label: Body regions: back",
+   "short": "Label: Body regions: back",
+   "kind": "activity",
+   "parent": "c.regions",
+   "match": [
+    "a/regions/l-bodyback"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.regions.x-bodyback",
+   "name": "Unit 1 · Body regions (landmarks): Explore: Body regions: back",
+   "short": "Explore: Body regions: back",
+   "kind": "activity",
+   "parent": "c.regions",
+   "match": [
+    "x/bodyback"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.regions.l-head",
+   "name": "Unit 1 · Body regions (landmarks): Label: Head and neck regions",
+   "short": "Label: Head and neck regions",
+   "kind": "activity",
+   "parent": "c.regions",
+   "match": [
+    "a/regions/l-head"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.regions.x-head",
+   "name": "Unit 1 · Body regions (landmarks): Explore: Head and neck regions",
+   "short": "Explore: Head and neck regions",
+   "kind": "activity",
+   "parent": "c.regions",
+   "match": [
+    "x/head"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.regions.l-limbs",
+   "name": "Unit 1 · Body regions (landmarks): Label: Arm and knee regions",
+   "short": "Label: Arm and knee regions",
+   "kind": "activity",
+   "parent": "c.regions",
+   "match": [
+    "a/regions/l-limbs"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.regions.x-limbs",
+   "name": "Unit 1 · Body regions (landmarks): Explore: Arm and knee regions",
+   "short": "Explore: Arm and knee regions",
+   "kind": "activity",
+   "parent": "c.regions",
+   "match": [
+    "x/limbs"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.regions.type",
+   "name": "Unit 1 · Body regions (landmarks): Type the names",
+   "short": "Type the names",
+   "kind": "activity",
+   "parent": "c.regions",
+   "match": [
+    "a/regions/type"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.regions.quiz",
+   "name": "Unit 1 · Body regions (landmarks): Quiz",
+   "short": "Quiz",
+   "kind": "activity",
+   "parent": "c.regions",
+   "match": [
+    "a/regions/quiz"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.regions.words",
+   "name": "Unit 1 · Body regions (landmarks): Key words",
+   "short": "Key words",
+   "kind": "activity",
+   "parent": "c.regions",
+   "match": [
+    "a/regions/words"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.regions.cards",
+   "name": "Unit 1 · Body regions (landmarks): Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "c.regions",
+   "match": [
+    "cards/regions",
+    "present/regions"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.regions.match",
+   "name": "Unit 1 · Body regions (landmarks): Match it",
+   "short": "Match it",
+   "kind": "activity",
+   "parent": "c.regions",
+   "match": [
+    "a/regions/match"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.cavity",
+   "name": "Unit 1 · Cavities, membranes, and the abdomen map",
+   "kind": "unit",
+   "match": [
+    "s/cavity"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.cavity.l-cavfront",
+   "name": "Unit 1 · Cavities, membranes, and the abdomen map: Label: Ventral cavities: front view",
+   "short": "Label: Ventral cavities: front view",
+   "kind": "activity",
+   "parent": "c.cavity",
+   "match": [
+    "a/cavity/l-cavfront"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.cavity.x-cavfront",
+   "name": "Unit 1 · Cavities, membranes, and the abdomen map: Explore: Ventral cavities: front view",
+   "short": "Explore: Ventral cavities: front view",
+   "kind": "activity",
+   "parent": "c.cavity",
+   "match": [
+    "x/cavfront"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.cavity.l-cavside",
+   "name": "Unit 1 · Cavities, membranes, and the abdomen map: Label: Body cavities: side view",
+   "short": "Label: Body cavities: side view",
+   "kind": "activity",
+   "parent": "c.cavity",
+   "match": [
+    "a/cavity/l-cavside"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.cavity.x-cavside",
+   "name": "Unit 1 · Cavities, membranes, and the abdomen map: Explore: Body cavities: side view",
+   "short": "Explore: Body cavities: side view",
+   "kind": "activity",
+   "parent": "c.cavity",
+   "match": [
+    "x/cavside"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.cavity.l-quads",
+   "name": "Unit 1 · Cavities, membranes, and the abdomen map: Label: Abdominopelvic quadrants",
+   "short": "Label: Abdominopelvic quadrants",
+   "kind": "activity",
+   "parent": "c.cavity",
+   "match": [
+    "a/cavity/l-quads"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.cavity.x-quads",
+   "name": "Unit 1 · Cavities, membranes, and the abdomen map: Explore: Abdominopelvic quadrants",
+   "short": "Explore: Abdominopelvic quadrants",
+   "kind": "activity",
+   "parent": "c.cavity",
+   "match": [
+    "x/quads"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.cavity.l-nine",
+   "name": "Unit 1 · Cavities, membranes, and the abdomen map: Label: Nine abdominopelvic regions",
+   "short": "Label: Nine abdominopelvic regions",
+   "kind": "activity",
+   "parent": "c.cavity",
+   "match": [
+    "a/cavity/l-nine"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.cavity.x-nine",
+   "name": "Unit 1 · Cavities, membranes, and the abdomen map: Explore: Nine abdominopelvic regions",
+   "short": "Explore: Nine abdominopelvic regions",
+   "kind": "activity",
+   "parent": "c.cavity",
+   "match": [
+    "x/nine"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.cavity.type",
+   "name": "Unit 1 · Cavities, membranes, and the abdomen map: Type the names",
+   "short": "Type the names",
+   "kind": "activity",
+   "parent": "c.cavity",
+   "match": [
+    "a/cavity/type"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.cavity.quiz",
+   "name": "Unit 1 · Cavities, membranes, and the abdomen map: Quiz",
+   "short": "Quiz",
+   "kind": "activity",
+   "parent": "c.cavity",
+   "match": [
+    "a/cavity/quiz"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.cavity.words",
+   "name": "Unit 1 · Cavities, membranes, and the abdomen map: Key words",
+   "short": "Key words",
+   "kind": "activity",
+   "parent": "c.cavity",
+   "match": [
+    "a/cavity/words"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.cavity.cards",
+   "name": "Unit 1 · Cavities, membranes, and the abdomen map: Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "c.cavity",
+   "match": [
+    "cards/cavity",
+    "present/cavity"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.cavity.match",
+   "name": "Unit 1 · Cavities, membranes, and the abdomen map: Match it",
+   "short": "Match it",
+   "kind": "activity",
+   "parent": "c.cavity",
+   "match": [
+    "a/cavity/match"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.cavity.mix",
+   "name": "Unit 1 · Cavities, membranes, and the abdomen map: Don’t mix these up",
+   "short": "Don’t mix these up",
+   "kind": "activity",
+   "parent": "c.cavity",
+   "match": [
+    "a/cavity/mix"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.homeo",
+   "name": "Unit 1 · Homeostasis and feedback",
+   "kind": "unit",
+   "match": [
+    "s/homeo"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.homeo.quiz",
+   "name": "Unit 1 · Homeostasis and feedback: Quiz",
+   "short": "Quiz",
+   "kind": "activity",
+   "parent": "c.homeo",
+   "match": [
+    "a/homeo/quiz"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.homeo.words",
+   "name": "Unit 1 · Homeostasis and feedback: Key words",
+   "short": "Key words",
+   "kind": "activity",
+   "parent": "c.homeo",
+   "match": [
+    "a/homeo/words"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.homeo.cards",
+   "name": "Unit 1 · Homeostasis and feedback: Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "c.homeo",
+   "match": [
+    "cards/homeo",
+    "present/homeo"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.homeo.match",
+   "name": "Unit 1 · Homeostasis and feedback: Match it",
+   "short": "Match it",
+   "kind": "activity",
+   "parent": "c.homeo",
+   "match": [
+    "a/homeo/match"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.homeo.mix",
+   "name": "Unit 1 · Homeostasis and feedback: Don’t mix these up",
+   "short": "Don’t mix these up",
+   "kind": "activity",
+   "parent": "c.homeo",
+   "match": [
+    "a/homeo/mix"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skinfunc",
+   "name": "Unit 2 · Skin layers and functions",
+   "kind": "unit",
+   "match": [
+    "s/skinfunc"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skinfunc.l-skinblock",
+   "name": "Unit 2 · Skin layers and functions: Label: Skin block (cross-section)",
+   "short": "Label: Skin block (cross-section)",
+   "kind": "activity",
+   "parent": "c.skinfunc",
+   "match": [
+    "a/skinfunc/l-skinblock"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skinfunc.x-skinblock",
+   "name": "Unit 2 · Skin layers and functions: Explore: Skin block (cross-section)",
+   "short": "Explore: Skin block (cross-section)",
+   "kind": "activity",
+   "parent": "c.skinfunc",
+   "match": [
+    "x/skinblock"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skinfunc.type",
+   "name": "Unit 2 · Skin layers and functions: Type the names",
+   "short": "Type the names",
+   "kind": "activity",
+   "parent": "c.skinfunc",
+   "match": [
+    "a/skinfunc/type"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skinfunc.quiz",
+   "name": "Unit 2 · Skin layers and functions: Quiz",
+   "short": "Quiz",
+   "kind": "activity",
+   "parent": "c.skinfunc",
+   "match": [
+    "a/skinfunc/quiz"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skinfunc.words",
+   "name": "Unit 2 · Skin layers and functions: Key words",
+   "short": "Key words",
+   "kind": "activity",
+   "parent": "c.skinfunc",
+   "match": [
+    "a/skinfunc/words"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skinfunc.cards",
+   "name": "Unit 2 · Skin layers and functions: Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "c.skinfunc",
+   "match": [
+    "cards/skinfunc",
+    "present/skinfunc"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skinfunc.match",
+   "name": "Unit 2 · Skin layers and functions: Match it",
+   "short": "Match it",
+   "kind": "activity",
+   "parent": "c.skinfunc",
+   "match": [
+    "a/skinfunc/match"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skinfunc.mix",
+   "name": "Unit 2 · Skin layers and functions: Don’t mix these up",
+   "short": "Don’t mix these up",
+   "kind": "activity",
+   "parent": "c.skinfunc",
+   "match": [
+    "a/skinfunc/mix"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.strata",
+   "name": "Unit 2 · Epidermis, dermis, and hypodermis",
+   "kind": "unit",
+   "match": [
+    "s/strata"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.strata.l-epidermis",
+   "name": "Unit 2 · Epidermis, dermis, and hypodermis: Label: The 5 layers of the epidermis (thick skin)",
+   "short": "Label: The 5 layers of the epidermis (thick skin)",
+   "kind": "activity",
+   "parent": "c.strata",
+   "match": [
+    "a/strata/l-epidermis"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.strata.x-epidermis",
+   "name": "Unit 2 · Epidermis, dermis, and hypodermis: Explore: The 5 layers of the epidermis (thick skin)",
+   "short": "Explore: The 5 layers of the epidermis (thick skin)",
+   "kind": "activity",
+   "parent": "c.strata",
+   "match": [
+    "x/epidermis"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.strata.type",
+   "name": "Unit 2 · Epidermis, dermis, and hypodermis: Type the names",
+   "short": "Type the names",
+   "kind": "activity",
+   "parent": "c.strata",
+   "match": [
+    "a/strata/type"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.strata.quiz",
+   "name": "Unit 2 · Epidermis, dermis, and hypodermis: Quiz",
+   "short": "Quiz",
+   "kind": "activity",
+   "parent": "c.strata",
+   "match": [
+    "a/strata/quiz"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.strata.words",
+   "name": "Unit 2 · Epidermis, dermis, and hypodermis: Key words",
+   "short": "Key words",
+   "kind": "activity",
+   "parent": "c.strata",
+   "match": [
+    "a/strata/words"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.strata.cards",
+   "name": "Unit 2 · Epidermis, dermis, and hypodermis: Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "c.strata",
+   "match": [
+    "cards/strata",
+    "present/strata"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.strata.match",
+   "name": "Unit 2 · Epidermis, dermis, and hypodermis: Match it",
+   "short": "Match it",
+   "kind": "activity",
+   "parent": "c.strata",
+   "match": [
+    "a/strata/match"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.strata.mix",
+   "name": "Unit 2 · Epidermis, dermis, and hypodermis: Don’t mix these up",
+   "short": "Don’t mix these up",
+   "kind": "activity",
+   "parent": "c.strata",
+   "match": [
+    "a/strata/mix"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skincolor",
+   "name": "Unit 2 · Skin color",
+   "kind": "unit",
+   "match": [
+    "s/skincolor"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skincolor.l-colorslight",
+   "name": "Unit 2 · Skin color: Label: Skin color changes (light skin)",
+   "short": "Label: Skin color changes (light skin)",
+   "kind": "activity",
+   "parent": "c.skincolor",
+   "match": [
+    "a/skincolor/l-colorslight"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skincolor.x-colorslight",
+   "name": "Unit 2 · Skin color: Explore: Skin color changes (light skin)",
+   "short": "Explore: Skin color changes (light skin)",
+   "kind": "activity",
+   "parent": "c.skincolor",
+   "match": [
+    "x/colorslight"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skincolor.l-colorsdeep",
+   "name": "Unit 2 · Skin color: Label: Skin color changes (deep skin)",
+   "short": "Label: Skin color changes (deep skin)",
+   "kind": "activity",
+   "parent": "c.skincolor",
+   "match": [
+    "a/skincolor/l-colorsdeep"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skincolor.x-colorsdeep",
+   "name": "Unit 2 · Skin color: Explore: Skin color changes (deep skin)",
+   "short": "Explore: Skin color changes (deep skin)",
+   "kind": "activity",
+   "parent": "c.skincolor",
+   "match": [
+    "x/colorsdeep"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skincolor.type",
+   "name": "Unit 2 · Skin color: Type the names",
+   "short": "Type the names",
+   "kind": "activity",
+   "parent": "c.skincolor",
+   "match": [
+    "a/skincolor/type"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skincolor.quiz",
+   "name": "Unit 2 · Skin color: Quiz",
+   "short": "Quiz",
+   "kind": "activity",
+   "parent": "c.skincolor",
+   "match": [
+    "a/skincolor/quiz"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skincolor.words",
+   "name": "Unit 2 · Skin color: Key words",
+   "short": "Key words",
+   "kind": "activity",
+   "parent": "c.skincolor",
+   "match": [
+    "a/skincolor/words"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skincolor.cards",
+   "name": "Unit 2 · Skin color: Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "c.skincolor",
+   "match": [
+    "cards/skincolor",
+    "present/skincolor"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skincolor.match",
+   "name": "Unit 2 · Skin color: Match it",
+   "short": "Match it",
+   "kind": "activity",
+   "parent": "c.skincolor",
+   "match": [
+    "a/skincolor/match"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.hairnail",
+   "name": "Unit 2 · Hair, nails, and glands",
+   "kind": "unit",
+   "match": [
+    "s/hairnail"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.hairnail.l-hairfollicle",
+   "name": "Unit 2 · Hair, nails, and glands: Label: Hair follicle",
+   "short": "Label: Hair follicle",
+   "kind": "activity",
+   "parent": "c.hairnail",
+   "match": [
+    "a/hairnail/l-hairfollicle"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.hairnail.x-hairfollicle",
+   "name": "Unit 2 · Hair, nails, and glands: Explore: Hair follicle",
+   "short": "Explore: Hair follicle",
+   "kind": "activity",
+   "parent": "c.hairnail",
+   "match": [
+    "x/hairfollicle"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.hairnail.l-haircross",
+   "name": "Unit 2 · Hair, nails, and glands: Label: Inside a hair (opened and cut across)",
+   "short": "Label: Inside a hair (opened and cut across)",
+   "kind": "activity",
+   "parent": "c.hairnail",
+   "match": [
+    "a/hairnail/l-haircross"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.hairnail.x-haircross",
+   "name": "Unit 2 · Hair, nails, and glands: Explore: Inside a hair (opened and cut across)",
+   "short": "Explore: Inside a hair (opened and cut across)",
+   "kind": "activity",
+   "parent": "c.hairnail",
+   "match": [
+    "x/haircross"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.hairnail.l-nail",
+   "name": "Unit 2 · Hair, nails, and glands: Label: The nail (top view and cut lengthwise)",
+   "short": "Label: The nail (top view and cut lengthwise)",
+   "kind": "activity",
+   "parent": "c.hairnail",
+   "match": [
+    "a/hairnail/l-nail"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.hairnail.x-nail",
+   "name": "Unit 2 · Hair, nails, and glands: Explore: The nail (top view and cut lengthwise)",
+   "short": "Explore: The nail (top view and cut lengthwise)",
+   "kind": "activity",
+   "parent": "c.hairnail",
+   "match": [
+    "x/nail"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.hairnail.l-sweatgland",
+   "name": "Unit 2 · Hair, nails, and glands: Label: Eccrine sweat gland",
+   "short": "Label: Eccrine sweat gland",
+   "kind": "activity",
+   "parent": "c.hairnail",
+   "match": [
+    "a/hairnail/l-sweatgland"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.hairnail.x-sweatgland",
+   "name": "Unit 2 · Hair, nails, and glands: Explore: Eccrine sweat gland",
+   "short": "Explore: Eccrine sweat gland",
+   "kind": "activity",
+   "parent": "c.hairnail",
+   "match": [
+    "x/sweatgland"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.hairnail.type",
+   "name": "Unit 2 · Hair, nails, and glands: Type the names",
+   "short": "Type the names",
+   "kind": "activity",
+   "parent": "c.hairnail",
+   "match": [
+    "a/hairnail/type"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.hairnail.quiz",
+   "name": "Unit 2 · Hair, nails, and glands: Quiz",
+   "short": "Quiz",
+   "kind": "activity",
+   "parent": "c.hairnail",
+   "match": [
+    "a/hairnail/quiz"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.hairnail.words",
+   "name": "Unit 2 · Hair, nails, and glands: Key words",
+   "short": "Key words",
+   "kind": "activity",
+   "parent": "c.hairnail",
+   "match": [
+    "a/hairnail/words"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.hairnail.cards",
+   "name": "Unit 2 · Hair, nails, and glands: Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "c.hairnail",
+   "match": [
+    "cards/hairnail",
+    "present/hairnail"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.hairnail.match",
+   "name": "Unit 2 · Hair, nails, and glands: Match it",
+   "short": "Match it",
+   "kind": "activity",
+   "parent": "c.hairnail",
+   "match": [
+    "a/hairnail/match"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.hairnail.mix",
+   "name": "Unit 2 · Hair, nails, and glands: Don’t mix these up",
+   "short": "Don’t mix these up",
+   "kind": "activity",
+   "parent": "c.hairnail",
+   "match": [
+    "a/hairnail/mix"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skinpath",
+   "name": "Unit 2 · Skin conditions",
+   "kind": "unit",
+   "match": [
+    "s/skinpath"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skinpath.l-conditions",
+   "name": "Unit 2 · Skin conditions: Label: Skin conditions",
+   "short": "Label: Skin conditions",
+   "kind": "activity",
+   "parent": "c.skinpath",
+   "match": [
+    "a/skinpath/l-conditions"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skinpath.x-conditions",
+   "name": "Unit 2 · Skin conditions: Explore: Skin conditions",
+   "short": "Explore: Skin conditions",
+   "kind": "activity",
+   "parent": "c.skinpath",
+   "match": [
+    "x/conditions"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skinpath.type",
+   "name": "Unit 2 · Skin conditions: Type the names",
+   "short": "Type the names",
+   "kind": "activity",
+   "parent": "c.skinpath",
+   "match": [
+    "a/skinpath/type"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skinpath.quiz",
+   "name": "Unit 2 · Skin conditions: Quiz",
+   "short": "Quiz",
+   "kind": "activity",
+   "parent": "c.skinpath",
+   "match": [
+    "a/skinpath/quiz"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skinpath.words",
+   "name": "Unit 2 · Skin conditions: Key words",
+   "short": "Key words",
+   "kind": "activity",
+   "parent": "c.skinpath",
+   "match": [
+    "a/skinpath/words"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skinpath.cards",
+   "name": "Unit 2 · Skin conditions: Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "c.skinpath",
+   "match": [
+    "cards/skinpath",
+    "present/skinpath"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skinpath.match",
+   "name": "Unit 2 · Skin conditions: Match it",
+   "short": "Match it",
+   "kind": "activity",
+   "parent": "c.skinpath",
+   "match": [
+    "a/skinpath/match"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skinpath.mix",
+   "name": "Unit 2 · Skin conditions: Don’t mix these up",
+   "short": "Don’t mix these up",
+   "kind": "activity",
+   "parent": "c.skinpath",
+   "match": [
+    "a/skinpath/mix"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.burncancer",
+   "name": "Unit 2 · Burns and skin cancer",
+   "kind": "unit",
+   "match": [
+    "s/burncancer"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.burncancer.l-burns",
+   "name": "Unit 2 · Burns and skin cancer: Label: Burns: first, second, and third degree",
+   "short": "Label: Burns: first, second, and third degree",
+   "kind": "activity",
+   "parent": "c.burncancer",
+   "match": [
+    "a/burncancer/l-burns"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.burncancer.x-burns",
+   "name": "Unit 2 · Burns and skin cancer: Explore: Burns: first, second, and third degree",
+   "short": "Explore: Burns: first, second, and third degree",
+   "kind": "activity",
+   "parent": "c.burncancer",
+   "match": [
+    "x/burns"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.burncancer.l-cancerblock",
+   "name": "Unit 2 · Burns and skin cancer: Label: The 3 skin cancers (cut view)",
+   "short": "Label: The 3 skin cancers (cut view)",
+   "kind": "activity",
+   "parent": "c.burncancer",
+   "match": [
+    "a/burncancer/l-cancerblock"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.burncancer.x-cancerblock",
+   "name": "Unit 2 · Burns and skin cancer: Explore: The 3 skin cancers (cut view)",
+   "short": "Explore: The 3 skin cancers (cut view)",
+   "kind": "activity",
+   "parent": "c.burncancer",
+   "match": [
+    "x/cancerblock"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.burncancer.l-cancersurface",
+   "name": "Unit 2 · Burns and skin cancer: Label: The 3 skin cancers (on the skin)",
+   "short": "Label: The 3 skin cancers (on the skin)",
+   "kind": "activity",
+   "parent": "c.burncancer",
+   "match": [
+    "a/burncancer/l-cancersurface"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.burncancer.x-cancersurface",
+   "name": "Unit 2 · Burns and skin cancer: Explore: The 3 skin cancers (on the skin)",
+   "short": "Explore: The 3 skin cancers (on the skin)",
+   "kind": "activity",
+   "parent": "c.burncancer",
+   "match": [
+    "x/cancersurface"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.burncancer.l-abcde",
+   "name": "Unit 2 · Burns and skin cancer: Label: ABCDE warning signs of melanoma",
+   "short": "Label: ABCDE warning signs of melanoma",
+   "kind": "activity",
+   "parent": "c.burncancer",
+   "match": [
+    "a/burncancer/l-abcde"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.burncancer.x-abcde",
+   "name": "Unit 2 · Burns and skin cancer: Explore: ABCDE warning signs of melanoma",
+   "short": "Explore: ABCDE warning signs of melanoma",
+   "kind": "activity",
+   "parent": "c.burncancer",
+   "match": [
+    "x/abcde"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.burncancer.type",
+   "name": "Unit 2 · Burns and skin cancer: Type the names",
+   "short": "Type the names",
+   "kind": "activity",
+   "parent": "c.burncancer",
+   "match": [
+    "a/burncancer/type"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.burncancer.quiz",
+   "name": "Unit 2 · Burns and skin cancer: Quiz",
+   "short": "Quiz",
+   "kind": "activity",
+   "parent": "c.burncancer",
+   "match": [
+    "a/burncancer/quiz"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.burncancer.words",
+   "name": "Unit 2 · Burns and skin cancer: Key words",
+   "short": "Key words",
+   "kind": "activity",
+   "parent": "c.burncancer",
+   "match": [
+    "a/burncancer/words"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.burncancer.cards",
+   "name": "Unit 2 · Burns and skin cancer: Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "c.burncancer",
+   "match": [
+    "cards/burncancer",
+    "present/burncancer"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.burncancer.match",
+   "name": "Unit 2 · Burns and skin cancer: Match it",
+   "short": "Match it",
+   "kind": "activity",
+   "parent": "c.burncancer",
+   "match": [
+    "a/burncancer/match"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.burncancer.mix",
+   "name": "Unit 2 · Burns and skin cancer: Don’t mix these up",
+   "short": "Don’t mix these up",
+   "kind": "activity",
+   "parent": "c.burncancer",
+   "match": [
+    "a/burncancer/mix"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skelmap",
+   "name": "Unit 3 · Axial vs. appendicular, and bone markings",
+   "kind": "unit",
+   "match": [
+    "s/skelmap"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skelmap.l-skeleton",
+   "name": "Unit 3 · Axial vs. appendicular, and bone markings: Label: The whole skeleton (front)",
+   "short": "Label: The whole skeleton (front)",
+   "kind": "activity",
+   "parent": "c.skelmap",
+   "match": [
+    "a/skelmap/l-skeleton"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skelmap.x-skeleton",
+   "name": "Unit 3 · Axial vs. appendicular, and bone markings: Explore: The whole skeleton (front)",
+   "short": "Explore: The whole skeleton (front)",
+   "kind": "activity",
+   "parent": "c.skelmap",
+   "match": [
+    "x/skeleton"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skelmap.type",
+   "name": "Unit 3 · Axial vs. appendicular, and bone markings: Type the names",
+   "short": "Type the names",
+   "kind": "activity",
+   "parent": "c.skelmap",
+   "match": [
+    "a/skelmap/type"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skelmap.quiz",
+   "name": "Unit 3 · Axial vs. appendicular, and bone markings: Quiz",
+   "short": "Quiz",
+   "kind": "activity",
+   "parent": "c.skelmap",
+   "match": [
+    "a/skelmap/quiz"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skelmap.words",
+   "name": "Unit 3 · Axial vs. appendicular, and bone markings: Key words",
+   "short": "Key words",
+   "kind": "activity",
+   "parent": "c.skelmap",
+   "match": [
+    "a/skelmap/words"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skelmap.cards",
+   "name": "Unit 3 · Axial vs. appendicular, and bone markings: Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "c.skelmap",
+   "match": [
+    "cards/skelmap",
+    "present/skelmap"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skelmap.match",
+   "name": "Unit 3 · Axial vs. appendicular, and bone markings: Match it",
+   "short": "Match it",
+   "kind": "activity",
+   "parent": "c.skelmap",
+   "match": [
+    "a/skelmap/match"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skelmap.mix",
+   "name": "Unit 3 · Axial vs. appendicular, and bone markings: Don’t mix these up",
+   "short": "Don’t mix these up",
+   "kind": "activity",
+   "parent": "c.skelmap",
+   "match": [
+    "a/skelmap/mix"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skull",
+   "name": "Unit 3 · The skull: cranial and facial bones",
+   "kind": "unit",
+   "match": [
+    "s/skull"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skull.l-skullfront",
+   "name": "Unit 3 · The skull: cranial and facial bones: Label: Skull, front view",
+   "short": "Label: Skull, front view",
+   "kind": "activity",
+   "parent": "c.skull",
+   "match": [
+    "a/skull/l-skullfront"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skull.x-skullfront",
+   "name": "Unit 3 · The skull: cranial and facial bones: Explore: Skull, front view",
+   "short": "Explore: Skull, front view",
+   "kind": "activity",
+   "parent": "c.skull",
+   "match": [
+    "x/skullfront"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skull.l-skullside",
+   "name": "Unit 3 · The skull: cranial and facial bones: Label: Skull, side view",
+   "short": "Label: Skull, side view",
+   "kind": "activity",
+   "parent": "c.skull",
+   "match": [
+    "a/skull/l-skullside"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skull.x-skullside",
+   "name": "Unit 3 · The skull: cranial and facial bones: Explore: Skull, side view",
+   "short": "Explore: Skull, side view",
+   "kind": "activity",
+   "parent": "c.skull",
+   "match": [
+    "x/skullside"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skull.l-skulltop",
+   "name": "Unit 3 · The skull: cranial and facial bones: Label: Skull, top view (face at the top)",
+   "short": "Label: Skull, top view (face at the top)",
+   "kind": "activity",
+   "parent": "c.skull",
+   "match": [
+    "a/skull/l-skulltop"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skull.x-skulltop",
+   "name": "Unit 3 · The skull: cranial and facial bones: Explore: Skull, top view (face at the top)",
+   "short": "Explore: Skull, top view (face at the top)",
+   "kind": "activity",
+   "parent": "c.skull",
+   "match": [
+    "x/skulltop"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skull.l-skullbottom",
+   "name": "Unit 3 · The skull: cranial and facial bones: Label: Skull, bottom view (teeth at the top)",
+   "short": "Label: Skull, bottom view (teeth at the top)",
+   "kind": "activity",
+   "parent": "c.skull",
+   "match": [
+    "a/skull/l-skullbottom"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skull.x-skullbottom",
+   "name": "Unit 3 · The skull: cranial and facial bones: Explore: Skull, bottom view (teeth at the top)",
+   "short": "Explore: Skull, bottom view (teeth at the top)",
+   "kind": "activity",
+   "parent": "c.skull",
+   "match": [
+    "x/skullbottom"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skull.type",
+   "name": "Unit 3 · The skull: cranial and facial bones: Type the names",
+   "short": "Type the names",
+   "kind": "activity",
+   "parent": "c.skull",
+   "match": [
+    "a/skull/type"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skull.quiz",
+   "name": "Unit 3 · The skull: cranial and facial bones: Quiz",
+   "short": "Quiz",
+   "kind": "activity",
+   "parent": "c.skull",
+   "match": [
+    "a/skull/quiz"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skull.words",
+   "name": "Unit 3 · The skull: cranial and facial bones: Key words",
+   "short": "Key words",
+   "kind": "activity",
+   "parent": "c.skull",
+   "match": [
+    "a/skull/words"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skull.cards",
+   "name": "Unit 3 · The skull: cranial and facial bones: Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "c.skull",
+   "match": [
+    "cards/skull",
+    "present/skull"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skull.match",
+   "name": "Unit 3 · The skull: cranial and facial bones: Match it",
+   "short": "Match it",
+   "kind": "activity",
+   "parent": "c.skull",
+   "match": [
+    "a/skull/match"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skull.mix",
+   "name": "Unit 3 · The skull: cranial and facial bones: Don’t mix these up",
+   "short": "Don’t mix these up",
+   "kind": "activity",
+   "parent": "c.skull",
+   "match": [
+    "a/skull/mix"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skullin",
+   "name": "Unit 3 · Skull floor, sinuses, fontanels, and the hyoid",
+   "kind": "unit",
+   "match": [
+    "s/skullin"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skullin.l-skullfloor",
+   "name": "Unit 3 · Skull floor, sinuses, fontanels, and the hyoid: Label: Floor of the skull, looking down (face at the top)",
+   "short": "Label: Floor of the skull, looking down (face at the top)",
+   "kind": "activity",
+   "parent": "c.skullin",
+   "match": [
+    "a/skullin/l-skullfloor"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skullin.x-skullfloor",
+   "name": "Unit 3 · Skull floor, sinuses, fontanels, and the hyoid: Explore: Floor of the skull, looking down (face at the top)",
+   "short": "Explore: Floor of the skull, looking down (face at the top)",
+   "kind": "activity",
+   "parent": "c.skullin",
+   "match": [
+    "x/skullfloor"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skullin.l-sinuses",
+   "name": "Unit 3 · Skull floor, sinuses, fontanels, and the hyoid: Label: Paranasal sinuses (front view)",
+   "short": "Label: Paranasal sinuses (front view)",
+   "kind": "activity",
+   "parent": "c.skullin",
+   "match": [
+    "a/skullin/l-sinuses"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skullin.x-sinuses",
+   "name": "Unit 3 · Skull floor, sinuses, fontanels, and the hyoid: Explore: Paranasal sinuses (front view)",
+   "short": "Explore: Paranasal sinuses (front view)",
+   "kind": "activity",
+   "parent": "c.skullin",
+   "match": [
+    "x/sinuses"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skullin.l-babyskull",
+   "name": "Unit 3 · Skull floor, sinuses, fontanels, and the hyoid: Label: Newborn skull: top view and side view",
+   "short": "Label: Newborn skull: top view and side view",
+   "kind": "activity",
+   "parent": "c.skullin",
+   "match": [
+    "a/skullin/l-babyskull"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skullin.x-babyskull",
+   "name": "Unit 3 · Skull floor, sinuses, fontanels, and the hyoid: Explore: Newborn skull: top view and side view",
+   "short": "Explore: Newborn skull: top view and side view",
+   "kind": "activity",
+   "parent": "c.skullin",
+   "match": [
+    "x/babyskull"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skullin.l-hyoid",
+   "name": "Unit 3 · Skull floor, sinuses, fontanels, and the hyoid: Label: The hyoid bone in the neck",
+   "short": "Label: The hyoid bone in the neck",
+   "kind": "activity",
+   "parent": "c.skullin",
+   "match": [
+    "a/skullin/l-hyoid"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skullin.x-hyoid",
+   "name": "Unit 3 · Skull floor, sinuses, fontanels, and the hyoid: Explore: The hyoid bone in the neck",
+   "short": "Explore: The hyoid bone in the neck",
+   "kind": "activity",
+   "parent": "c.skullin",
+   "match": [
+    "x/hyoid"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skullin.type",
+   "name": "Unit 3 · Skull floor, sinuses, fontanels, and the hyoid: Type the names",
+   "short": "Type the names",
+   "kind": "activity",
+   "parent": "c.skullin",
+   "match": [
+    "a/skullin/type"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skullin.quiz",
+   "name": "Unit 3 · Skull floor, sinuses, fontanels, and the hyoid: Quiz",
+   "short": "Quiz",
+   "kind": "activity",
+   "parent": "c.skullin",
+   "match": [
+    "a/skullin/quiz"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skullin.words",
+   "name": "Unit 3 · Skull floor, sinuses, fontanels, and the hyoid: Key words",
+   "short": "Key words",
+   "kind": "activity",
+   "parent": "c.skullin",
+   "match": [
+    "a/skullin/words"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skullin.cards",
+   "name": "Unit 3 · Skull floor, sinuses, fontanels, and the hyoid: Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "c.skullin",
+   "match": [
+    "cards/skullin",
+    "present/skullin"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.skullin.match",
+   "name": "Unit 3 · Skull floor, sinuses, fontanels, and the hyoid: Match it",
+   "short": "Match it",
+   "kind": "activity",
+   "parent": "c.skullin",
+   "match": [
+    "a/skullin/match"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.spine",
+   "name": "Unit 3 · The vertebral column and the bony thorax",
+   "kind": "unit",
+   "match": [
+    "s/spine"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.spine.l-spineside",
+   "name": "Unit 3 · The vertebral column and the bony thorax: Label: Vertebral column, side view (front is on the left)",
+   "short": "Label: Vertebral column, side view (front is on the left)",
+   "kind": "activity",
+   "parent": "c.spine",
+   "match": [
+    "a/spine/l-spineside"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.spine.x-spineside",
+   "name": "Unit 3 · The vertebral column and the bony thorax: Explore: Vertebral column, side view (front is on the left)",
+   "short": "Explore: Vertebral column, side view (front is on the left)",
+   "kind": "activity",
+   "parent": "c.spine",
+   "match": [
+    "x/spineside"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.spine.l-vertebra",
+   "name": "Unit 3 · The vertebral column and the bony thorax: Label: A vertebra seen from above (front is at the bottom)",
+   "short": "Label: A vertebra seen from above (front is at the bottom)",
+   "kind": "activity",
+   "parent": "c.spine",
+   "match": [
+    "a/spine/l-vertebra"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.spine.x-vertebra",
+   "name": "Unit 3 · The vertebral column and the bony thorax: Explore: A vertebra seen from above (front is at the bottom)",
+   "short": "Explore: A vertebra seen from above (front is at the bottom)",
+   "kind": "activity",
+   "parent": "c.spine",
+   "match": [
+    "x/vertebra"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.spine.l-atlasaxis",
+   "name": "Unit 3 · The vertebral column and the bony thorax: Label: Atlas (C1) and axis (C2): apart on the left, together on the right",
+   "short": "Label: Atlas (C1) and axis (C2): apart on the left, together on the right",
+   "kind": "activity",
+   "parent": "c.spine",
+   "match": [
+    "a/spine/l-atlasaxis"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.spine.x-atlasaxis",
+   "name": "Unit 3 · The vertebral column and the bony thorax: Explore: Atlas (C1) and axis (C2): apart on the left, together on the right",
+   "short": "Explore: Atlas (C1) and axis (C2): apart on the left, together on the right",
+   "kind": "activity",
+   "parent": "c.spine",
+   "match": [
+    "x/atlasaxis"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.spine.l-thorax",
+   "name": "Unit 3 · The vertebral column and the bony thorax: Label: The bony thorax (front view)",
+   "short": "Label: The bony thorax (front view)",
+   "kind": "activity",
+   "parent": "c.spine",
+   "match": [
+    "a/spine/l-thorax"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.spine.x-thorax",
+   "name": "Unit 3 · The vertebral column and the bony thorax: Explore: The bony thorax (front view)",
+   "short": "Explore: The bony thorax (front view)",
+   "kind": "activity",
+   "parent": "c.spine",
+   "match": [
+    "x/thorax"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.spine.l-vertebrae",
+   "name": "Unit 3 · The vertebral column and the bony thorax: Label: One vertebra from each region (left to right: cervical, thoracic, lumbar)",
+   "short": "Label: One vertebra from each region (left to right: cervical, thoracic, lumbar)",
+   "kind": "activity",
+   "parent": "c.spine",
+   "match": [
+    "a/spine/l-vertebrae"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.spine.x-vertebrae",
+   "name": "Unit 3 · The vertebral column and the bony thorax: Explore: One vertebra from each region (left to right: cervical, thoracic, lumbar)",
+   "short": "Explore: One vertebra from each region (left to right: cervical, thoracic, lumbar)",
+   "kind": "activity",
+   "parent": "c.spine",
+   "match": [
+    "x/vertebrae"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.spine.l-spinecurves",
+   "name": "Unit 3 · The vertebral column and the bony thorax: Label: Spine shapes: normal (side view), scoliosis (back view), kyphosis (side view)",
+   "short": "Label: Spine shapes: normal (side view), scoliosis (back view), kyphosis (side view)",
+   "kind": "activity",
+   "parent": "c.spine",
+   "match": [
+    "a/spine/l-spinecurves"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.spine.x-spinecurves",
+   "name": "Unit 3 · The vertebral column and the bony thorax: Explore: Spine shapes: normal (side view), scoliosis (back view), kyphosis (side view)",
+   "short": "Explore: Spine shapes: normal (side view), scoliosis (back view), kyphosis (side view)",
+   "kind": "activity",
+   "parent": "c.spine",
+   "match": [
+    "x/spinecurves"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.spine.type",
+   "name": "Unit 3 · The vertebral column and the bony thorax: Type the names",
+   "short": "Type the names",
+   "kind": "activity",
+   "parent": "c.spine",
+   "match": [
+    "a/spine/type"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.spine.quiz",
+   "name": "Unit 3 · The vertebral column and the bony thorax: Quiz",
+   "short": "Quiz",
+   "kind": "activity",
+   "parent": "c.spine",
+   "match": [
+    "a/spine/quiz"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.spine.words",
+   "name": "Unit 3 · The vertebral column and the bony thorax: Key words",
+   "short": "Key words",
+   "kind": "activity",
+   "parent": "c.spine",
+   "match": [
+    "a/spine/words"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.spine.cards",
+   "name": "Unit 3 · The vertebral column and the bony thorax: Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "c.spine",
+   "match": [
+    "cards/spine",
+    "present/spine"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.spine.match",
+   "name": "Unit 3 · The vertebral column and the bony thorax: Match it",
+   "short": "Match it",
+   "kind": "activity",
+   "parent": "c.spine",
+   "match": [
+    "a/spine/match"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.spine.mix",
+   "name": "Unit 3 · The vertebral column and the bony thorax: Don’t mix these up",
+   "short": "Don’t mix these up",
+   "kind": "activity",
+   "parent": "c.spine",
+   "match": [
+    "a/spine/mix"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.armbones",
+   "name": "Unit 3 · The shoulder, arm, and hand",
+   "kind": "unit",
+   "match": [
+    "s/armbones"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.armbones.l-scapula",
+   "name": "Unit 3 · The shoulder, arm, and hand: Label: Clavicle and scapula: front view (left) and back view (right)",
+   "short": "Label: Clavicle and scapula: front view (left) and back view (right)",
+   "kind": "activity",
+   "parent": "c.armbones",
+   "match": [
+    "a/armbones/l-scapula"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.armbones.x-scapula",
+   "name": "Unit 3 · The shoulder, arm, and hand: Explore: Clavicle and scapula: front view (left) and back view (right)",
+   "short": "Explore: Clavicle and scapula: front view (left) and back view (right)",
+   "kind": "activity",
+   "parent": "c.armbones",
+   "match": [
+    "x/scapula"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.armbones.l-humerus",
+   "name": "Unit 3 · The shoulder, arm, and hand: Label: Humerus: front view (left) and back view (right)",
+   "short": "Label: Humerus: front view (left) and back view (right)",
+   "kind": "activity",
+   "parent": "c.armbones",
+   "match": [
+    "a/armbones/l-humerus"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.armbones.x-humerus",
+   "name": "Unit 3 · The shoulder, arm, and hand: Explore: Humerus: front view (left) and back view (right)",
+   "short": "Explore: Humerus: front view (left) and back view (right)",
+   "kind": "activity",
+   "parent": "c.armbones",
+   "match": [
+    "x/humerus"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.armbones.l-radiusulna",
+   "name": "Unit 3 · The shoulder, arm, and hand: Label: Radius and ulna: front view (left) and back view (right)",
+   "short": "Label: Radius and ulna: front view (left) and back view (right)",
+   "kind": "activity",
+   "parent": "c.armbones",
+   "match": [
+    "a/armbones/l-radiusulna"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.armbones.x-radiusulna",
+   "name": "Unit 3 · The shoulder, arm, and hand: Explore: Radius and ulna: front view (left) and back view (right)",
+   "short": "Explore: Radius and ulna: front view (left) and back view (right)",
+   "kind": "activity",
+   "parent": "c.armbones",
+   "match": [
+    "x/radiusulna"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.armbones.l-hand",
+   "name": "Unit 3 · The shoulder, arm, and hand: Label: Bones of the hand and wrist",
+   "short": "Label: Bones of the hand and wrist",
+   "kind": "activity",
+   "parent": "c.armbones",
+   "match": [
+    "a/armbones/l-hand"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.armbones.x-hand",
+   "name": "Unit 3 · The shoulder, arm, and hand: Explore: Bones of the hand and wrist",
+   "short": "Explore: Bones of the hand and wrist",
+   "kind": "activity",
+   "parent": "c.armbones",
+   "match": [
+    "x/hand"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.armbones.type",
+   "name": "Unit 3 · The shoulder, arm, and hand: Type the names",
+   "short": "Type the names",
+   "kind": "activity",
+   "parent": "c.armbones",
+   "match": [
+    "a/armbones/type"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.armbones.quiz",
+   "name": "Unit 3 · The shoulder, arm, and hand: Quiz",
+   "short": "Quiz",
+   "kind": "activity",
+   "parent": "c.armbones",
+   "match": [
+    "a/armbones/quiz"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.armbones.words",
+   "name": "Unit 3 · The shoulder, arm, and hand: Key words",
+   "short": "Key words",
+   "kind": "activity",
+   "parent": "c.armbones",
+   "match": [
+    "a/armbones/words"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.armbones.cards",
+   "name": "Unit 3 · The shoulder, arm, and hand: Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "c.armbones",
+   "match": [
+    "cards/armbones",
+    "present/armbones"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.armbones.match",
+   "name": "Unit 3 · The shoulder, arm, and hand: Match it",
+   "short": "Match it",
+   "kind": "activity",
+   "parent": "c.armbones",
+   "match": [
+    "a/armbones/match"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.armbones.mix",
+   "name": "Unit 3 · The shoulder, arm, and hand: Don’t mix these up",
+   "short": "Don’t mix these up",
+   "kind": "activity",
+   "parent": "c.armbones",
+   "match": [
+    "a/armbones/mix"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.legbones",
+   "name": "Unit 3 · The pelvis, leg, and foot",
+   "kind": "unit",
+   "match": [
+    "s/legbones"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.legbones.l-pelvis",
+   "name": "Unit 3 · The pelvis, leg, and foot: Label: The pelvis (front view)",
+   "short": "Label: The pelvis (front view)",
+   "kind": "activity",
+   "parent": "c.legbones",
+   "match": [
+    "a/legbones/l-pelvis"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.legbones.x-pelvis",
+   "name": "Unit 3 · The pelvis, leg, and foot: Explore: The pelvis (front view)",
+   "short": "Explore: The pelvis (front view)",
+   "kind": "activity",
+   "parent": "c.legbones",
+   "match": [
+    "x/pelvis"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.legbones.l-femur",
+   "name": "Unit 3 · The pelvis, leg, and foot: Label: Femur (left) and patella (middle)",
+   "short": "Label: Femur (left) and patella (middle)",
+   "kind": "activity",
+   "parent": "c.legbones",
+   "match": [
+    "a/legbones/l-femur"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.legbones.x-femur",
+   "name": "Unit 3 · The pelvis, leg, and foot: Explore: Femur (left) and patella (middle)",
+   "short": "Explore: Femur (left) and patella (middle)",
+   "kind": "activity",
+   "parent": "c.legbones",
+   "match": [
+    "x/femur"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.legbones.l-tibia",
+   "name": "Unit 3 · The pelvis, leg, and foot: Label: Tibia and fibula (front view)",
+   "short": "Label: Tibia and fibula (front view)",
+   "kind": "activity",
+   "parent": "c.legbones",
+   "match": [
+    "a/legbones/l-tibia"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.legbones.x-tibia",
+   "name": "Unit 3 · The pelvis, leg, and foot: Explore: Tibia and fibula (front view)",
+   "short": "Explore: Tibia and fibula (front view)",
+   "kind": "activity",
+   "parent": "c.legbones",
+   "match": [
+    "x/tibia"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.legbones.l-foot",
+   "name": "Unit 3 · The pelvis, leg, and foot: Label: Bones of the foot (seen from above)",
+   "short": "Label: Bones of the foot (seen from above)",
+   "kind": "activity",
+   "parent": "c.legbones",
+   "match": [
+    "a/legbones/l-foot"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.legbones.x-foot",
+   "name": "Unit 3 · The pelvis, leg, and foot: Explore: Bones of the foot (seen from above)",
+   "short": "Explore: Bones of the foot (seen from above)",
+   "kind": "activity",
+   "parent": "c.legbones",
+   "match": [
+    "x/foot"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.legbones.l-hipside",
+   "name": "Unit 3 · The pelvis, leg, and foot: Label: One hip bone, side view (front is on the right)",
+   "short": "Label: One hip bone, side view (front is on the right)",
+   "kind": "activity",
+   "parent": "c.legbones",
+   "match": [
+    "a/legbones/l-hipside"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.legbones.x-hipside",
+   "name": "Unit 3 · The pelvis, leg, and foot: Explore: One hip bone, side view (front is on the right)",
+   "short": "Explore: One hip bone, side view (front is on the right)",
+   "kind": "activity",
+   "parent": "c.legbones",
+   "match": [
+    "x/hipside"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.legbones.type",
+   "name": "Unit 3 · The pelvis, leg, and foot: Type the names",
+   "short": "Type the names",
+   "kind": "activity",
+   "parent": "c.legbones",
+   "match": [
+    "a/legbones/type"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.legbones.quiz",
+   "name": "Unit 3 · The pelvis, leg, and foot: Quiz",
+   "short": "Quiz",
+   "kind": "activity",
+   "parent": "c.legbones",
+   "match": [
+    "a/legbones/quiz"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.legbones.words",
+   "name": "Unit 3 · The pelvis, leg, and foot: Key words",
+   "short": "Key words",
+   "kind": "activity",
+   "parent": "c.legbones",
+   "match": [
+    "a/legbones/words"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.legbones.cards",
+   "name": "Unit 3 · The pelvis, leg, and foot: Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "c.legbones",
+   "match": [
+    "cards/legbones",
+    "present/legbones"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.legbones.match",
+   "name": "Unit 3 · The pelvis, leg, and foot: Match it",
+   "short": "Match it",
+   "kind": "activity",
+   "parent": "c.legbones",
+   "match": [
+    "a/legbones/match"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.legbones.mix",
+   "name": "Unit 3 · The pelvis, leg, and foot: Don’t mix these up",
+   "short": "Don’t mix these up",
+   "kind": "activity",
+   "parent": "c.legbones",
+   "match": [
+    "a/legbones/mix"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.bonefunc",
+   "name": "Unit 3.2 · What bones do and their shapes",
+   "kind": "unit",
+   "match": [
+    "s/bonefunc"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.bonefunc.l-boneshapes",
+   "name": "Unit 3.2 · What bones do and their shapes: Label: Five bone shapes",
+   "short": "Label: Five bone shapes",
+   "kind": "activity",
+   "parent": "c.bonefunc",
+   "match": [
+    "a/bonefunc/l-boneshapes"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.bonefunc.x-boneshapes",
+   "name": "Unit 3.2 · What bones do and their shapes: Explore: Five bone shapes",
+   "short": "Explore: Five bone shapes",
+   "kind": "activity",
+   "parent": "c.bonefunc",
+   "match": [
+    "x/boneshapes"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.bonefunc.type",
+   "name": "Unit 3.2 · What bones do and their shapes: Type the names",
+   "short": "Type the names",
+   "kind": "activity",
+   "parent": "c.bonefunc",
+   "match": [
+    "a/bonefunc/type"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.bonefunc.quiz",
+   "name": "Unit 3.2 · What bones do and their shapes: Quiz",
+   "short": "Quiz",
+   "kind": "activity",
+   "parent": "c.bonefunc",
+   "match": [
+    "a/bonefunc/quiz"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.bonefunc.words",
+   "name": "Unit 3.2 · What bones do and their shapes: Key words",
+   "short": "Key words",
+   "kind": "activity",
+   "parent": "c.bonefunc",
+   "match": [
+    "a/bonefunc/words"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.bonefunc.cards",
+   "name": "Unit 3.2 · What bones do and their shapes: Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "c.bonefunc",
+   "match": [
+    "cards/bonefunc",
+    "present/bonefunc"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.bonefunc.match",
+   "name": "Unit 3.2 · What bones do and their shapes: Match it",
+   "short": "Match it",
+   "kind": "activity",
+   "parent": "c.bonefunc",
+   "match": [
+    "a/bonefunc/match"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.bonefunc.mix",
+   "name": "Unit 3.2 · What bones do and their shapes: Don’t mix these up",
+   "short": "Don’t mix these up",
+   "kind": "activity",
+   "parent": "c.bonefunc",
+   "match": [
+    "a/bonefunc/mix"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.bonestruct",
+   "name": "Unit 3.2 · Parts of a long bone",
+   "kind": "unit",
+   "match": [
+    "s/bonestruct"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.bonestruct.l-longbone",
+   "name": "Unit 3.2 · Parts of a long bone: Label: Long bone: regions",
+   "short": "Label: Long bone: regions",
+   "kind": "activity",
+   "parent": "c.bonestruct",
+   "match": [
+    "a/bonestruct/l-longbone"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.bonestruct.x-longbone",
+   "name": "Unit 3.2 · Parts of a long bone: Explore: Long bone: regions",
+   "short": "Explore: Long bone: regions",
+   "kind": "activity",
+   "parent": "c.bonestruct",
+   "match": [
+    "x/longbone"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.bonestruct.l-longtissue",
+   "name": "Unit 3.2 · Parts of a long bone: Label: Long bone: tissues and marrow",
+   "short": "Label: Long bone: tissues and marrow",
+   "kind": "activity",
+   "parent": "c.bonestruct",
+   "match": [
+    "a/bonestruct/l-longtissue"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.bonestruct.x-longtissue",
+   "name": "Unit 3.2 · Parts of a long bone: Explore: Long bone: tissues and marrow",
+   "short": "Explore: Long bone: tissues and marrow",
+   "kind": "activity",
+   "parent": "c.bonestruct",
+   "match": [
+    "x/longtissue"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.bonestruct.type",
+   "name": "Unit 3.2 · Parts of a long bone: Type the names",
+   "short": "Type the names",
+   "kind": "activity",
+   "parent": "c.bonestruct",
+   "match": [
+    "a/bonestruct/type"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.bonestruct.quiz",
+   "name": "Unit 3.2 · Parts of a long bone: Quiz",
+   "short": "Quiz",
+   "kind": "activity",
+   "parent": "c.bonestruct",
+   "match": [
+    "a/bonestruct/quiz"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.bonestruct.words",
+   "name": "Unit 3.2 · Parts of a long bone: Key words",
+   "short": "Key words",
+   "kind": "activity",
+   "parent": "c.bonestruct",
+   "match": [
+    "a/bonestruct/words"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.bonestruct.cards",
+   "name": "Unit 3.2 · Parts of a long bone: Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "c.bonestruct",
+   "match": [
+    "cards/bonestruct",
+    "present/bonestruct"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.bonestruct.match",
+   "name": "Unit 3.2 · Parts of a long bone: Match it",
+   "short": "Match it",
+   "kind": "activity",
+   "parent": "c.bonestruct",
+   "match": [
+    "a/bonestruct/match"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.bonestruct.mix",
+   "name": "Unit 3.2 · Parts of a long bone: Don’t mix these up",
+   "short": "Don’t mix these up",
+   "kind": "activity",
+   "parent": "c.bonestruct",
+   "match": [
+    "a/bonestruct/mix"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.boneosteon",
+   "name": "Unit 3.2 · Inside compact bone: the osteon",
+   "kind": "unit",
+   "match": [
+    "s/boneosteon"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.boneosteon.l-osteonblock",
+   "name": "Unit 3.2 · Inside compact bone: the osteon: Label: Compact bone up close",
+   "short": "Label: Compact bone up close",
+   "kind": "activity",
+   "parent": "c.boneosteon",
+   "match": [
+    "a/boneosteon/l-osteonblock"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.boneosteon.x-osteonblock",
+   "name": "Unit 3.2 · Inside compact bone: the osteon: Explore: Compact bone up close",
+   "short": "Explore: Compact bone up close",
+   "kind": "activity",
+   "parent": "c.boneosteon",
+   "match": [
+    "x/osteonblock"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.boneosteon.type",
+   "name": "Unit 3.2 · Inside compact bone: the osteon: Type the names",
+   "short": "Type the names",
+   "kind": "activity",
+   "parent": "c.boneosteon",
+   "match": [
+    "a/boneosteon/type"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.boneosteon.quiz",
+   "name": "Unit 3.2 · Inside compact bone: the osteon: Quiz",
+   "short": "Quiz",
+   "kind": "activity",
+   "parent": "c.boneosteon",
+   "match": [
+    "a/boneosteon/quiz"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.boneosteon.words",
+   "name": "Unit 3.2 · Inside compact bone: the osteon: Key words",
+   "short": "Key words",
+   "kind": "activity",
+   "parent": "c.boneosteon",
+   "match": [
+    "a/boneosteon/words"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.boneosteon.cards",
+   "name": "Unit 3.2 · Inside compact bone: the osteon: Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "c.boneosteon",
+   "match": [
+    "cards/boneosteon",
+    "present/boneosteon"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.boneosteon.match",
+   "name": "Unit 3.2 · Inside compact bone: the osteon: Match it",
+   "short": "Match it",
+   "kind": "activity",
+   "parent": "c.boneosteon",
+   "match": [
+    "a/boneosteon/match"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.bonecells",
+   "name": "Unit 3.2 · Bone cells and bone chemistry",
+   "kind": "unit",
+   "match": [
+    "s/bonecells"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.bonecells.l-bonecellpic",
+   "name": "Unit 3.2 · Bone cells and bone chemistry: Label: Three bone cells",
+   "short": "Label: Three bone cells",
+   "kind": "activity",
+   "parent": "c.bonecells",
+   "match": [
+    "a/bonecells/l-bonecellpic"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.bonecells.x-bonecellpic",
+   "name": "Unit 3.2 · Bone cells and bone chemistry: Explore: Three bone cells",
+   "short": "Explore: Three bone cells",
+   "kind": "activity",
+   "parent": "c.bonecells",
+   "match": [
+    "x/bonecellpic"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.bonecells.type",
+   "name": "Unit 3.2 · Bone cells and bone chemistry: Type the names",
+   "short": "Type the names",
+   "kind": "activity",
+   "parent": "c.bonecells",
+   "match": [
+    "a/bonecells/type"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.bonecells.quiz",
+   "name": "Unit 3.2 · Bone cells and bone chemistry: Quiz",
+   "short": "Quiz",
+   "kind": "activity",
+   "parent": "c.bonecells",
+   "match": [
+    "a/bonecells/quiz"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.bonecells.words",
+   "name": "Unit 3.2 · Bone cells and bone chemistry: Key words",
+   "short": "Key words",
+   "kind": "activity",
+   "parent": "c.bonecells",
+   "match": [
+    "a/bonecells/words"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.bonecells.cards",
+   "name": "Unit 3.2 · Bone cells and bone chemistry: Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "c.bonecells",
+   "match": [
+    "cards/bonecells",
+    "present/bonecells"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.bonecells.match",
+   "name": "Unit 3.2 · Bone cells and bone chemistry: Match it",
+   "short": "Match it",
+   "kind": "activity",
+   "parent": "c.bonecells",
+   "match": [
+    "a/bonecells/match"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.bonecells.mix",
+   "name": "Unit 3.2 · Bone cells and bone chemistry: Don’t mix these up",
+   "short": "Don’t mix these up",
+   "kind": "activity",
+   "parent": "c.bonecells",
+   "match": [
+    "a/bonecells/mix"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.bonegrow",
+   "name": "Unit 3.2 · Bone growth, remodeling, and calcium",
+   "kind": "unit",
+   "match": [
+    "s/bonegrow"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.bonegrow.l-growthplate",
+   "name": "Unit 3.2 · Bone growth, remodeling, and calcium: Label: Growth plate: child vs. adult",
+   "short": "Label: Growth plate: child vs. adult",
+   "kind": "activity",
+   "parent": "c.bonegrow",
+   "match": [
+    "a/bonegrow/l-growthplate"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.bonegrow.x-growthplate",
+   "name": "Unit 3.2 · Bone growth, remodeling, and calcium: Explore: Growth plate: child vs. adult",
+   "short": "Explore: Growth plate: child vs. adult",
+   "kind": "activity",
+   "parent": "c.bonegrow",
+   "match": [
+    "x/growthplate"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.bonegrow.type",
+   "name": "Unit 3.2 · Bone growth, remodeling, and calcium: Type the names",
+   "short": "Type the names",
+   "kind": "activity",
+   "parent": "c.bonegrow",
+   "match": [
+    "a/bonegrow/type"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.bonegrow.quiz",
+   "name": "Unit 3.2 · Bone growth, remodeling, and calcium: Quiz",
+   "short": "Quiz",
+   "kind": "activity",
+   "parent": "c.bonegrow",
+   "match": [
+    "a/bonegrow/quiz"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.bonegrow.words",
+   "name": "Unit 3.2 · Bone growth, remodeling, and calcium: Key words",
+   "short": "Key words",
+   "kind": "activity",
+   "parent": "c.bonegrow",
+   "match": [
+    "a/bonegrow/words"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.bonegrow.cards",
+   "name": "Unit 3.2 · Bone growth, remodeling, and calcium: Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "c.bonegrow",
+   "match": [
+    "cards/bonegrow",
+    "present/bonegrow"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.bonegrow.match",
+   "name": "Unit 3.2 · Bone growth, remodeling, and calcium: Match it",
+   "short": "Match it",
+   "kind": "activity",
+   "parent": "c.bonegrow",
+   "match": [
+    "a/bonegrow/match"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.bonegrow.mix",
+   "name": "Unit 3.2 · Bone growth, remodeling, and calcium: Don’t mix these up",
+   "short": "Don’t mix these up",
+   "kind": "activity",
+   "parent": "c.bonegrow",
+   "match": [
+    "a/bonegrow/mix"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.bonebreak",
+   "name": "Unit 3.2 · Fractures and repair",
+   "kind": "unit",
+   "match": [
+    "s/bonebreak"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.bonebreak.l-fracturetypes",
+   "name": "Unit 3.2 · Fractures and repair: Label: Kinds of fractures",
+   "short": "Label: Kinds of fractures",
+   "kind": "activity",
+   "parent": "c.bonebreak",
+   "match": [
+    "a/bonebreak/l-fracturetypes"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.bonebreak.x-fracturetypes",
+   "name": "Unit 3.2 · Fractures and repair: Explore: Kinds of fractures",
+   "short": "Explore: Kinds of fractures",
+   "kind": "activity",
+   "parent": "c.bonebreak",
+   "match": [
+    "x/fracturetypes"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.bonebreak.l-fracturerepair",
+   "name": "Unit 3.2 · Fractures and repair: Label: Four steps of fracture repair",
+   "short": "Label: Four steps of fracture repair",
+   "kind": "activity",
+   "parent": "c.bonebreak",
+   "match": [
+    "a/bonebreak/l-fracturerepair"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.bonebreak.x-fracturerepair",
+   "name": "Unit 3.2 · Fractures and repair: Explore: Four steps of fracture repair",
+   "short": "Explore: Four steps of fracture repair",
+   "kind": "activity",
+   "parent": "c.bonebreak",
+   "match": [
+    "x/fracturerepair"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.bonebreak.type",
+   "name": "Unit 3.2 · Fractures and repair: Type the names",
+   "short": "Type the names",
+   "kind": "activity",
+   "parent": "c.bonebreak",
+   "match": [
+    "a/bonebreak/type"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.bonebreak.quiz",
+   "name": "Unit 3.2 · Fractures and repair: Quiz",
+   "short": "Quiz",
+   "kind": "activity",
+   "parent": "c.bonebreak",
+   "match": [
+    "a/bonebreak/quiz"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.bonebreak.words",
+   "name": "Unit 3.2 · Fractures and repair: Key words",
+   "short": "Key words",
+   "kind": "activity",
+   "parent": "c.bonebreak",
+   "match": [
+    "a/bonebreak/words"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.bonebreak.cards",
+   "name": "Unit 3.2 · Fractures and repair: Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "c.bonebreak",
+   "match": [
+    "cards/bonebreak",
+    "present/bonebreak"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.bonebreak.match",
+   "name": "Unit 3.2 · Fractures and repair: Match it",
+   "short": "Match it",
+   "kind": "activity",
+   "parent": "c.bonebreak",
+   "match": [
+    "a/bonebreak/match"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.bonebreak.mix",
+   "name": "Unit 3.2 · Fractures and repair: Don’t mix these up",
+   "short": "Don’t mix these up",
+   "kind": "activity",
+   "parent": "c.bonebreak",
+   "match": [
+    "a/bonebreak/mix"
    ]
   }
  ]

@@ -646,3 +646,53 @@ AN.conceptTricks = [
   ['Prime mover', 'Prime = first: the main muscle doing the job.'],
   ['Antagonist', 'In a story, the antagonist works against the hero. The antagonist muscle does the opposite move.']
 ];
+
+/* 2026-12-12 "Don't mix these up" pairs for Unit 4 (the other units keep theirs in course-u*.js). Format: see course.js / app.js MIX. */
+AN.mixups4 = [
+  { id: 'oi', sec: 'major', title: 'Origin vs insertion', a: ['origin', 'the attachment on the bone that stays still'], b: ['insertion', 'the attachment on the bone that moves'],
+    trick: '<b>I</b>nsertion = <b>I</b> move. When the muscle contracts, the insertion is pulled toward the origin.',
+    q: [
+      { q: 'Which attachment of a muscle is on the bone that stays still?', c: ['origin', 'insertion', 'tendon sheath', 'belly'],
+        w: ['The origin is the fixed (immovable) end.', 'The insertion is on the bone that MOVES.', 'A tendon sheath wraps a tendon; it is not an attachment point.', 'The belly is the thick middle of the muscle.'] },
+      { q: 'When a muscle contracts, what happens?', c: ['The insertion is pulled toward the origin.', 'The origin is pulled toward the insertion.', 'Both ends push apart.', 'The muscle pushes the bone away.'],
+        w: ['Muscles only pull, and the end on the moving bone (insertion) comes toward the fixed end (origin).', 'Backwards: the origin stays still.', 'Muscles never push. They only pull.', 'Muscles never push. They only pull.'] },
+      { q: 'The biceps brachii attaches at the scapula and at the radius. The forearm is what moves. Where is the insertion?', c: ['on the radius (forearm)', 'on the scapula', 'on the humerus', 'on the clavicle'],
+        w: ['The forearm moves, so the radial tuberosity is the insertion.', 'The scapula stays still, so that is the origin.', 'The biceps does not insert on the humerus.', 'The biceps does not attach to the clavicle.'] },
+      { q: 'The gastrocnemius goes from the condyles of the femur to the calcaneus. Pointing the toes moves the foot. Which is the origin?', c: ['the condyles of the femur', 'the calcaneus', 'the tibia', 'the toes'],
+        w: ['The femur stays still while the foot moves, so the femur end is the origin.', 'The calcaneus (heel) moves, so it is the insertion.', 'The gastrocnemius is not anchored on the tibia in your notes.', 'The gastrocnemius does not attach to the toes.'] }
+    ] },
+  { id: 'team', sec: 'major', title: 'Prime mover vs synergist vs antagonist', a: ['prime mover', 'the muscle mainly responsible for a movement'], b: ['antagonist / synergist', 'antagonist does the opposite; synergist helps'],
+    trick: '<b>Syn</b>ergist = <b>sym</b>pathetic helper. <b>Anti</b>-gonist = <b>anti</b> (against). Bending the elbow: biceps = prime mover, brachialis = synergist, triceps = antagonist.',
+    q: [
+      { q: 'Bending the elbow: which muscle is the prime mover?', c: ['biceps brachii', 'triceps brachii', 'brachialis', 'deltoid'],
+        w: ['The biceps brachii does most of the work bending the elbow.', 'The triceps does the opposite (extends), so it is the antagonist.', 'The brachialis helps, so it is a synergist.', 'The deltoid lifts the arm out to the side.'] },
+      { q: 'Bending the elbow: which muscle is the synergist?', c: ['brachialis', 'biceps brachii', 'triceps brachii', 'latissimus dorsi'],
+        w: ['The brachialis helps the biceps, so it is a synergist.', 'The biceps is the prime mover.', 'The triceps works against the movement: the antagonist.', 'The latissimus dorsi moves the arm at the shoulder, not the elbow.'] },
+      { q: 'What does an antagonist do?', c: ['does the opposite movement of the prime mover', 'helps the prime mover', 'holds a bone steady so the prime mover can work', 'starts every movement'],
+        w: ['Anti = against. It does the opposite movement, and relaxes while the prime mover works.', 'That is a synergist.', 'That is a fixator.', 'That is not a muscle role.'] },
+      { q: 'The serratus anterior and pectoralis minor hold the scapula steady. What are they called?', c: ['fixators', 'antagonists', 'prime movers', 'insertions'],
+        w: ['Muscles that hold a bone steady are fixators.', 'Antagonists do the opposite movement.', 'Prime movers do most of a movement.', 'An insertion is an attachment, not a muscle role.'] }
+    ] },
+  { id: 'actmyo', sec: 'sarc', title: 'Actin vs myosin', a: ['actin', 'the thin filament'], b: ['myosin', 'the thick filament with heads'],
+    trick: '<b>A</b>ctin is <b>a</b> thin line; <b>my</b>osin is <b>mi</b>ghty thick, with heads that grab and pull.',
+    q: [
+      { q: 'Which filament is thick and has heads (crossbridges)?', c: ['myosin', 'actin', 'tropomyosin', 'troponin'],
+        w: ['Myosin is the thick filament; its heads form crossbridges.', 'Actin is the thin filament.', 'Tropomyosin is a thread that covers actin’s binding sites.', 'Troponin is a small protein on the thin filament that binds calcium.'] },
+      { q: 'Which filament is anchored to the Z disc?', c: ['actin (thin)', 'myosin (thick)', 'titin', 'the sarcolemma'],
+        w: ['Thin actin filaments are anchored at the Z discs.', 'Thick myosin is held at the M line in the middle.', 'Your notes anchor the thin filaments to the Z disc; titin is not in them.', 'The sarcolemma is the cell membrane.'] },
+      { q: 'Which band is made of ONLY thin (actin) filaments?', c: ['I band', 'A band', 'H zone', 'M line'],
+        w: ['The I band is light: thin filaments only.', 'The A band is the whole length of the thick filaments (dark).', 'The H zone is the middle of the A band with thick filaments only.', 'The M line holds the thick filaments together in the middle.'] },
+      { q: 'During contraction, which band stays the SAME length?', c: ['A band', 'I band', 'H zone', 'the whole sarcomere'],
+        w: ['The A band is the length of the thick filaments, and filaments never shorten.', 'The I band shrinks as thin filaments slide in.', 'The H zone shrinks and can disappear.', 'The sarcomere shortens: that is contraction.'] }
+    ] },
+  { id: 'tonic', sec: 'energy', title: 'Isotonic vs isometric', a: ['isotonic', 'the muscle shortens and something moves'], b: ['isometric', 'tension rises but the length stays the same'],
+    trick: 'Iso<b>metric</b> = same <b>meter</b> (same length). Iso<b>tonic</b> = the muscle <b>moves</b> a load.',
+    q: [
+      { q: 'Holding a plank for 30 seconds is which kind of contraction?', c: ['isometric', 'isotonic', 'a single twitch', 'summation'],
+        w: ['Lots of tension, but the muscles do not change length: isometric.', 'Isotonic means the muscle shortens and the body part moves.', 'A twitch is one quick contraction from one stimulus.', 'Summation is twitches adding up, shown on a myogram.'] },
+      { q: 'A biceps curl is which kind of contraction?', c: ['isotonic', 'isometric', 'complete tetanus', 'muscle tone'],
+        w: ['The muscle shortens and the forearm moves: isotonic.', 'Isometric means no change in length.', 'Tetanus is about how fast the stimuli come, not about movement.', 'Tone is the slight steady contraction that keeps posture.'] },
+      { q: 'Pushing against a wall that does not move is…', c: ['isometric', 'isotonic', 'atrophy', 'an oxygen debt'],
+        w: ['The wall does not move, so the muscles stay the same length: isometric.', 'Nothing moves, so it is not isotonic.', 'Atrophy is muscle shrinking from not being used.', 'Oxygen debt is the extra oxygen needed after hard exercise.'] }
+    ] }
+];

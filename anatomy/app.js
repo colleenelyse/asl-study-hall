@@ -3,7 +3,7 @@
   var app = document.getElementById('app');
   var KEY = 'aslcool-anatomy-v1';
   var store = { best: {}, bank: {} };
-  try { var sv = JSON.parse(localStorage.getItem(KEY)); if (sv) { store.best = sv.best || {}; store.bank = sv.bank || {}; store.warm = sv.warm || null; store.answered = sv.answered || 0; store.wrote = sv.wrote || {}; } } catch (e) {}
+  try { var sv = JSON.parse(localStorage.getItem(KEY)); if (sv) { store.best = sv.best || {}; store.bank = sv.bank || {}; store.warm = sv.warm || null; store.answered = sv.answered || 0; store.wrote = sv.wrote || {}; store.last = sv.last || null; store.plan = sv.plan || null; store.finalSet = sv.finalSet || null; store.pracSet = sv.pracSet || null; } } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
   function best(k) { return store.best[k]; }
 
@@ -120,7 +120,7 @@
       '</div><div class="actions"><a class="btn primary" href="#a/layers/tissue">🧫 Quiz me: name the tissue</a></div></div>');
   }
   function picFor(id) { var c = AN.art.cuOf[id]; return c && Math.random() < 0.5 ? 'cu-' + c[Math.floor(Math.random() * c.length)] : 'body-' + bodyView(id); }
-  function isBodyPic(p) { return p.indexOf('body') === 0 || p.indexOf('cu-') === 0 || ['layers', 'fiber', 'nmj', 'xb', 'mu', 'sarcp'].indexOf(p) >= 0; }
+  function isBodyPic(p) { return p.indexOf('body') === 0 || p.indexOf('cu-') === 0 || AN.art.photoKeys.indexOf(p) >= 0; }
   function onPic(m) { return !m.deep || m.view.indexOf('d') >= 0; }
   var VIEWNAME = { f: 'Front', b: 'Back', d: 'Deep front' };
 
@@ -222,11 +222,62 @@
       ],
       links: [['#myo', '📈', 'Myogram lab', 'Twitch, summation, tetanus and recruitment on a live graph']] }
   ];
+
+  /* ---------- 2026-12-12 the whole course ----------
+     Colleen: "now that we're building the whole class, it should just be the course name." Units 1, 2, 3, and 3.2 come from course-u*.js
+     (AN.addUnit); Unit 4 Muscular System is the six sections above. Each new section gets: Learn notes, a Label activity for every picture,
+     Type the names, a quiz, Key words, Match it, flashcards, Explore pictures, See-it cards, and its "Don't mix these up" pairs.
+     Teacher Portal ids for new sections are 'c.<section id>' (features.json); the six muscle sections keep u1-u6. */
+  var UNITS = [], UNIT = {}, MIX = [], MIXI = {}, PICSEC = {};
+  var NEWSECS = [];
+  (function () {
+    SECTIONS.forEach(function (s) { s.unit = 'u4'; });
+    var order = { u1: 1, u2: 2, u3: 3, u32: 4 };
+    (AN.units || []).slice().sort(function (a, b) { return (order[a.id] || 9) - (order[b.id] || 9); }).forEach(function (u) {
+      var U = { id: u.id, num: u.num, name: u.name, color: u.color, emoji: u.emoji, tile: u.tile, blurb: u.blurb, secs: [] };
+      (u.sections || []).forEach(function (s, i) {
+        AN.notes[s.id] = s.notes || [];
+        AN.q[s.id] = (s.q || []).map(function (q) { var c = {}; for (var k in q) c[k] = q[k]; if (c.pic) c.before = true; return c; });      /* unit pictures show BEFORE the answer, with the part lit */
+        (s.vocab || []).forEach(function (v) { AN.vocab.push([v[0], v[1], s.id]); });
+        var pk = Object.keys(s.pics || {});
+        pk.forEach(function (k) { AN.art.addPhoto(k, s.pics[k]); PICSEC[k] = s.id; });
+        (s.life || []).forEach(function (l) { AN.art.addLife(l[0], l[1], l[2], l[3]); LIFECARDS.push([s.id, l[0], l[4]]); });
+        var acts = [];
+        pk.forEach(function (k) { var parts = Object.keys(s.pics[k].parts); acts.push({ id: 'l-' + k, icon: '👆', name: 'Label: ' + s.pics[k].name, p: 'Tap the part we name', n: Math.min(10, parts.length), gen: function () { return ids('lab:' + k + ':', parts); } }); });
+        if (pk.length) acts.push({ id: 'type', icon: '⌨️', name: 'Type the names', p: 'Spell the glowing part, like a lab practical', n: 10, gen: function () { var o = []; pk.forEach(function (k) { o = o.concat(ids('spl:' + k + ':', Object.keys(s.pics[k].parts))); }); return o; } });
+        if (AN.q[s.id].length) acts.push({ id: 'quiz', icon: '❓', name: 'Quiz: ' + s.name, p: AN.q[s.id].length + ' questions. Every wrong answer tells you why', n: 10, gen: function () { return ids('q:' + s.id + ':', range(AN.q[s.id].length)); } });
+        var nv = (s.vocab || []).length;
+        if (nv >= 4) acts.push({ id: 'words', icon: '🔤', name: 'Key words', p: 'Word → what it means', n: 10, gen: function () { return vocIds(s.id); } });
+        if (nv >= 6) acts.push({ id: 'match', icon: '🔗', name: 'Match it', p: 'Match words to their meanings', match: s.id });
+        var sec = { id: s.id, num: i + 1, unit: u.id, fid: 'c.' + s.id, name: s.name, color: s.color || u.color, emoji: s.emoji || u.emoji, blurb: s.blurb || '', acts: acts,
+          links: pk.map(function (k) { return ['#x/' + k, '🔎', 'Explore: ' + s.pics[k].name, 'Tap any part to see what it is']; }) };
+        NEWSECS.push(sec); U.secs.push(sec);
+      });
+      (u.mixups || []).forEach(function (m) { m.unit = u.id; MIX.push(m); });
+      (u.write || []).forEach(function (w) { AN.write.push(w); });
+      UNITS.push(U);
+    });
+    (AN.mixups4 || []).forEach(function (m) { m.unit = 'u4'; MIX.push(m); });
+    UNITS.push({ id: 'u4', num: '4', name: 'Muscular System', color: '#f2668b', emoji: '💪', tile: 'img/tile-major.jpg', blurb: 'Naming muscles, the major muscles, muscle structure, the sarcomere, sliding filament, and energy.', secs: SECTIONS.slice() });
+    SECTIONS = NEWSECS.concat(SECTIONS);
+    UNITS.forEach(function (u) { UNIT[u.id] = u; });
+    MIX.forEach(function (m) { MIXI[m.id] = m; });
+    SECTIONS.forEach(function (s) {      /* each section's mix-up pairs become one more activity */
+      var mine = MIX.filter(function (m) { return m.sec === s.id; }); if (!mine.length) return;
+      var mi = -1; s.acts.forEach(function (a, k) { if (a.match) mi = k; });
+      var act = { id: 'mix', icon: '⚖️', name: 'Don’t mix these up', p: mine.map(function (m) { return m.title; }).join(' · '), n: 10, gen: function () { var o = []; mine.forEach(function (m) { m.q.forEach(function (q, j) { o.push('mx:' + m.id + ':' + j); }); }); return o; } };
+      if (mi >= 0) s.acts.splice(mi, 0, act); else s.acts.push(act);
+    });
+  })();
+  function unitOf(sc) { return sc ? UNIT[sc.unit] : null; }
+  function uName(u) { return 'Unit ' + u.num + ': ' + u.name; }
   var SEC = {}; SECTIONS.forEach(function (s) { SEC[s.id] = s; });
   function unitOpen(id) { return !window.ASLF || window.ASLF.show(id); }      // 2026-12-11 Teacher Portal: closed units stay out of mixed practice
-  function secOpen(sc) { return !sc || unitOpen('u' + sc.num); }      /* section num 1-6 = features.json u1-u6 */
+  function secOpen(sc) { return !sc || unitOpen(sc.fid || 'u' + sc.num); }      /* muscle section num 1-6 = features.json u1-u6; new sections c.<id> */
+  function unitIsOpen(u) { return u && u.secs.some(secOpen); }
+  function openUnits() { return UNITS.filter(unitIsOpen); }
   function openSecs() { return SECTIONS.filter(secOpen); }
-  function idKey(id) { var b = String(id).split(':'); return /^(q|lab|spl)$/.test(b[0]) ? b[0] + ':' + b[1] : b[0]; }
+  function idKey(id) { var b = String(id).split(':'); return /^(q|lab|spl|mx)$/.test(b[0]) ? b[0] + ':' + b[1] : b[0]; }
   var KEYSEC = {}; SECTIONS.forEach(function (sc) { sc.acts.forEach(function (a) { if (a.gen) a.gen().forEach(function (id) { if (!KEYSEC[idKey(id)]) KEYSEC[idKey(id)] = sc.id; }); }); });
   function itemOpen(id) {      /* which section a question id comes from (saved mistakes, warm-up); unknown ids stay open */
     var b = String(id).split(':'), sid = b[0] === 'voc' ? (AN.vocab[+b[1]] || [])[2] : KEYSEC[idKey(id)];
@@ -239,10 +290,10 @@
     if (!window.ASLF || !(window.ASLF.qOff || window.ASLF.qBtn)) return '';
     function txt(x) { var it = null; try { it = makeItem0(x); } catch (e) {} return it ? String(it.q || it.ask || '') : ''; }
     if (!QCOUNT) { QCOUNT = {}; SECTIONS.forEach(function (sc) { sc.acts.forEach(function (a) { if (a.gen) a.gen().forEach(function (x) { var t = txt(x); QCOUNT[t] = (QCOUNT[t] || 0) + 1; }); }); }); }
-    var t = txt(id); return QCOUNT[t] === 1 || /^(q|life):/.test(id) ? t : '';      /* written bank questions: same words = same question */
+    var t = txt(id); return QCOUNT[t] === 1 || /^(q|life|mx):/.test(id) ? t : '';      /* written bank questions: same words = same question */
   }
   function qOK(id) { return !qo(qText(id)); }
-  function qUnit(id) { var sc = SEC[KEYSEC[idKey(id)]]; return sc ? 'Unit ' + sc.num : ''; }
+  function qUnit(id) { var sc = SEC[KEYSEC[idKey(id)]]; return sc ? 'Unit ' + unitOf(sc).num + ' · ' + sc.name : ''; }
 
   /* ---------- item factory ---------- */
   function others(list, notIdx, n, filter) {
@@ -298,6 +349,7 @@
 
   function makeItem(id) {
     var it = makeItem0(id); if (!it || it.trickDone) return it;
+    var isc = SEC[KEYSEC[idKey(id)]]; if (isc && isc.unit !== 'u4') { it.trickDone = true; return it; }      /* muscle memory tricks only on Unit 4 items */
     var mid = null;
     if (it.target && MUS[it.target]) mid = it.target; else if (it.hl && MUS[it.hl]) mid = it.hl;
     else id.split(':').slice(1).forEach(function (b) { if (!mid && MUS[b]) mid = b; });
@@ -387,8 +439,14 @@
     }
     if (kind === 'q') {
       var qq = AN.q[bits[1]][+bits[2]];
-      return { id: id, type: 'mc', q: qq.q, pic: qq.pic, hl: qq.hl, picTop: qq.top,
+      return { id: id, type: 'mc', q: qq.q, pic: qq.pic, hl: qq.hl, picTop: qq.top, picBefore: !!(qq.before && qq.pic),
         ch: qq.c.map(function (t, j) { return { t: t, ok: j === 0, why: qq.w[j] }; }) };
+    }
+    if (kind === 'mx') {      /* "Don't mix these up" (2026-12-12): the pair's memory trick comes with every answer */
+      var mxp = MIXI[bits[1]], mq = mxp && mxp.q[+bits[2]]; if (!mq) return null;
+      var tk = '<div class="trick">💡 ' + mxp.trick + '</div>';
+      return { id: id, type: 'mc', q: mq.q, pic: mq.pic, hl: mq.hl, picTop: mq.top, picBefore: !!mq.pic, trickDone: true, sub: mxp.title,
+        ch: mq.c.map(function (t, j) { return { t: t, ok: j === 0, why: (mq.w[j] || '') + (j === 0 ? tk : '') }; }) };
     }
     if (kind === 'oi') {
       var mo = MUS[bits[1]], which = bits[2], wname = which === 'o' ? 'origin' : 'insertion', right = mo[which];
@@ -476,11 +534,11 @@
   function bankDel(id) { if (store.bank[id]) { delete store.bank[id]; save(); } }
 
   function renderItem() {
-    stopTalk(); zoomNow = 'all';
+    stopTalk(); stopTimer(); zoomNow = 'all';
     var it = makeItem(R.list[R.i]); R.item = it; R.tries = 0; R.done = false; R.wrongTaps = {};
     var qbt = qb(qText(R.list[R.i]), qUnit(R.list[R.i]));      /* teacher's Hide button (2026-12-11) */
     var pct = Math.round(R.i / R.list.length * 100);
-    var h = '<div class="card"><div class="qtop"><span>' + esc(R.title) + '</span><span>' + (R.i + 1) + ' of ' + R.list.length + '</span></div><div class="bar"><i style="width:' + pct + '%"></i></div>';
+    var h = '<div class="card"><div class="qtop"><span>' + esc(R.title) + '</span><span>' + (R.station ? 'Station ' : '') + (R.i + 1) + ' of ' + R.list.length + '</span></div><div class="bar"><i style="width:' + pct + '%"></i></div>';
     if (it.type === 'mc') {
       R.order = shuffle(it.ch);
       h += '<div class="qq">' + it.q + ' ' + sayBtn(it.q + '. ' + R.order.map(function (c, k) { return 'ABCD'[k] + '. ' + c.t; }).join('. ')) + '</div>' + qbt;
@@ -530,7 +588,8 @@
     var last = R.i === R.list.length - 1;
     document.getElementById('nx').innerHTML = '<button class="btn primary" id="nextb">' + (last ? 'See my score' : 'Next →') + '</button>';
     var nb = document.getElementById('nextb'); nb.focus({ preventScroll: true });
-    nb.onclick = function () { if (last) scorePage(); else { R.i++; renderItem(); } };
+    nb.onclick = function () { if (last) scorePage(); else { R.i++; renderItem(); if (R.timer) startTimer(); } };
+    if (R.timer) { stopTimer(); setTimeout(function () { if (R && R.done && document.getElementById('nextb') === nb) nb.click(); }, 900); }      /* timed practical: move on by itself */
   }
   function picHtml(it) {
     if (!it.pic || it.picBefore) return '';
@@ -631,7 +690,7 @@
   }
 
   function scorePage() {
-    stopTalk();
+    stopTalk(); stopTimer();
     var pct = Math.round(R.score / R.list.length * 100);
     if (R.key) { if (best(R.key) === undefined || pct > best(R.key)) store.best[R.key] = pct; save(); }
     var warmNote = '';
@@ -639,7 +698,8 @@
     var msg = pct === 100 ? 'Perfect! 🎉' : pct >= 90 ? 'Awesome work!' : pct >= 70 ? 'Getting there!' : 'Keep practicing. Every miss is saved for review.';
     var missed = R.results.filter(function (r) { return !r.ok; });
     var h = '<div class="card score">' + (R.strict ? '<div class="small">⏱️ Test conditions</div>' : '') + '<div class="big">' + pct + '%</div><div>' + R.score + ' of ' + R.list.length + ' right' + (R.strict ? '' : ' on the first try') + '</div><h2 style="margin-top:8px">' + msg + '</h2>' + warmNote +
-      '<div class="actions" style="justify-content:center"><button class="btn primary" id="again">Go again</button>' + (missed.length ? '<button class="btn" id="pm">Practice the ' + missed.length + ' I missed</button>' : '') + '<a class="btn ghost" href="' + R.back[0] + '">Back</a></div></div>';
+      '<div class="actions" style="justify-content:center">' + (missed.length ? '<button class="btn primary" id="pm">Practice the ' + missed.length + ' I missed</button><button class="btn" id="again">Try again</button>' : '<button class="btn primary" id="again">Try again</button>') + '<a class="btn ghost" href="' + R.back[0] + '">' + (/^#s\//.test(R.back[0]) ? 'Return to topic' : /^#u\//.test(R.back[0]) ? 'Return to unit' : 'Back') + '</a></div></div>';
+    if (R.byUnit) h += byUnitHtml();
     if (missed.length) {
       h += '<div class="card missed"><h3 class="ch">What to remember</h3>' + missed.map(function (r) {
         var it = r.item, ans, why;
@@ -664,6 +724,7 @@
   }
 
   function runAct(sec, act) {
+    store.last = { h: '#a/' + sec.id + '/' + act.id, t: act.name, s: 'Unit ' + unitOf(sec).num + ' · ' + sec.name }; save();      /* Continue learning (home) */
     var list = shuffle(act.gen()).filter(qOK).slice(0, act.n);
     var back = ['#s/' + sec.id, sec.name];
     startRun(list, sec.id + ':' + act.id, act.name, back);
@@ -740,7 +801,7 @@
      Course facts (Canvas 39373, Unit 4 Muscular): 4.2 Macro (naming, major muscles; no quiz posted) and 4.1 Micro, whose Canvas quizzes are
      "Layers of muscle and sarcomere" (43 pts) and "Sliding filament theory" (21 pts). */
   function home(path) {
-    if (!window.KPATH) return homeAll();
+    if (!window.KPATH) return courseHome();
     stopTalk();
     var nBank = Object.keys(store.bank).length, wd = warmDone(), ws = warmStreak();
     function L(href, icon, name, sub, b) { return { href: href, icon: icon, name: name, sub: sub, best: b }; }
@@ -751,14 +812,28 @@
     }
     function S(sid, href, icon, name, sub) { return secOpen(SEC[sid]) ? L(href, icon, name, sub) : null; }
     var MACRO = { name: 1, major: 1 };
-    var secs = openSecs().map(function (s) {
+    var secs = openSecs().filter(function (s) { return s.unit === 'u4'; }).map(function (s) {
       var bs = s.acts.map(function (a) { return best(s.id + ':' + a.id); }).filter(function (v) { return v !== undefined; });
       return { key: s.id, href: '#s/' + s.id, icon: '<b style="display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;background:' + s.color + ';color:#0d0f20;font-size:22px">' + s.num + '</b>', label: esc(s.name),
         sub: (MACRO[s.id] ? '4.2 Macro' : '4.1 Micro') + ' · ' + esc(s.blurb) + (bs.length ? ' · ' + bs.length + ' of ' + s.acts.length + ' tried' : '') };
     });
     var solo = [L('#solo', '🎮', 'Play solo', 'Quiz games at your own pace')].concat(arcadeTiles(''));
     var decks = Object.keys(DECKS).filter(function (k) { return secOpen(SEC[DECKSEC[k]]); });
+    function unitBranch(u) {      /* the same four ways to study, for any of Units 1-3.2 */
+      var ss = u.secs.filter(secOpen), acts = [], pics = [], quizzes = [];
+      ss.forEach(function (sc) { sc.acts.forEach(function (a) { var t = { href: '#a/' + sc.id + '/' + a.id, icon: a.icon, name: esc(a.name), sub: esc(sc.name), best: best(sc.id + ':' + a.id) }; if (a.id === 'quiz') quizzes.push(t); else acts.push(t); }); (sc.links || []).forEach(function (l) { pics.push(L(l[0], l[1], l[2].replace(/^Explore: /, ''), sc.name)); }); });
+      return { q: 'How do you want to study Unit ' + u.num + '?', opts: [
+        { key: 'learn', icon: '📖', label: 'Go over what I need to know', sub: 'Notes, study guide, and flashcards', title: 'Go over Unit ' + u.num, items: ss.map(function (sc) { return L('#s/' + sc.id + '/learn', sc.emoji, sc.name, 'Notes with pictures'); }).concat([L('#guide/' + u.id, '📘', 'Study guide', 'The whole unit on one page'), L('#packet/' + u.id, '🖨️', 'Printable packet', 'Blank diagrams to label, with a key')]) },
+        { key: 'practice', icon: '✏️', label: 'Practice', sub: 'Label it, type the names, key words, mix-ups', title: 'Practice Unit ' + u.num, items: acts },
+        { key: 'check', icon: '📝', label: 'Test myself', sub: 'Quizzes, the unit test, and a lab practical', title: 'Test yourself on Unit ' + u.num, items: quizzes.concat([L('#test/' + u.id, '📝', 'Unit ' + u.num + ' practice test', '20 mixed questions', best('test:' + u.id)), L('#exam/' + u.id, '⏱️', 'Test conditions', 'One try, no hints'), pics.length ? L('#practical/' + u.id, '🔬', 'Lab practical', 'Stations with a timer') : null]) },
+        pics.length ? { key: 'hands', icon: '🔎', label: 'Explore the pictures', sub: 'Tap any part to see what it is', title: 'Unit ' + u.num + ' pictures', items: pics } : null
+      ] };
+    }
+    var unitOpts = openUnits().filter(function (u) { return u.id !== 'u4'; }).map(function (u) { return { key: u.id, icon: u.emoji, label: 'Unit ' + u.num + ': ' + u.name, sub: u.blurb, next: unitBranch(u) }; });
+    var finalItems = [L('#final', '🎓', 'Practice final', 'Every unit mixed, with a score for each unit', best('final')), L('#practical', '🔬', 'Lab practical', 'Picture stations, timed or untimed', best('practical')), L('#mix', '⚖️', 'Don’t mix these up', 'Look-alike pairs, with memory tricks'), L('#plan', '📅', 'My study plan', 'Days to the test, weakest unit first'), L('#review', '🔁', 'Practice missed questions', nBank ? nBank + ' saved' : 'Questions you miss come here'), L('#progress', '📊', 'My progress', 'Unit by unit')];
     var tree = { q: 'What are you getting ready for?', opts: [
+      { key: 'final', icon: '🎓', label: 'The final exam', sub: 'Every unit: practice final, lab practical, study plan', title: 'Get ready for the final', items: finalItems },
+      unitOpts.length ? { key: 'unit', icon: '📚', label: 'A unit test', sub: 'Pick the unit', next: { q: 'Which unit?', opts: unitOpts.concat(secs.length ? [{ key: 'test', icon: '💪', label: 'Unit 4: Muscular System', sub: 'Macro (naming and major muscles) and Micro (structure to energy)', next: null }] : []) } } : null,
       secs.length ? { key: 'test', icon: '💪', label: 'The Unit 4 muscle test', sub: 'Macro (naming and major muscles) and Micro (structure to energy)', next: { q: 'How do you want to study for the test?', opts: [
         { key: 'learn', icon: '📖', label: 'Go over what I need to know', sub: 'Study guide, flashcards, and memory tricks', title: 'Go over what you need to know', items: [
           L('#guide', '📘', 'Study guide', 'Everything in Unit 4, short, and printable'),
@@ -794,7 +869,7 @@
         { key: 'slide', icon: '⚡', label: 'Sliding filament theory', sub: 'From nerve signal to powerstroke (21 points)', title: 'Sliding filament theory', items: [
           A('slide', 'contract'), A('slide', 'cycle'), A('slide', 'relax'), A('slide', 'labnmj'), A('slide', 'labxb'), A('slide', 'match'), A('slide', 'quiz')] }
       ] } },
-      secs.length ? { key: 'today', icon: '📅', label: 'Today’s lesson', sub: 'Pick the part of Unit 4 you are on', next: { q: 'Which part of Unit 4?', opts: secs } } : null,
+      { key: 'today', icon: '📅', label: 'Today’s lesson', sub: 'Pick the unit and the part you are on', next: { q: 'Which unit are you on?', opts: openUnits().map(function (u) { return { key: u.id, icon: u.emoji, label: esc(uName(u)), sub: esc(u.blurb), next: { q: 'Which part of Unit ' + u.num + '?', opts: u.id === 'u4' ? secs : u.secs.filter(secOpen).map(function (sc) { return { key: sc.id, href: '#s/' + sc.id, icon: sc.emoji, label: esc(sc.name), sub: esc(sc.blurb) }; }) } }; }) } },
       { key: 'play', icon: '🎮', label: 'I just want to play a game', sub: 'With your class, or on your own', next: { q: 'Who is playing?', opts: [
         { key: 'join', href: '#join', icon: '🙋', label: 'My class', sub: 'Type the code on the board' },
         { key: 'solo', icon: '🎮', label: 'Just me', sub: 'Quiz games at your own pace', title: 'Games to play on your own', items: solo }
@@ -805,36 +880,257 @@
           S('major', '#x/body', '🧍', 'The body', 'Tap any muscle'), S('major', '#moves', '🏃', 'Movements', 'All 14 movement words, moving'),
           S('layers', '#x/layers', '🔎', 'Muscle layers', 'Muscle to myofibril'), S('layers', '#x/fiber', '🔬', 'Inside a fiber', 'SR, T-tubules, triads'),
           S('sarc', '#x/sarc', '🎚️', 'Squeeze the sarcomere', 'Drag the slider'), S('slide', '#x/nmj', '🔎', 'Nerve–muscle meeting', 'Neuromuscular junction'),
-          S('slide', '#x/xb', '🔎', 'The crossbridge', 'Actin, troponin, myosin'), S('energy', '#myo', '📈', 'Myogram lab', 'Twitch to tetanus')] },
+          S('slide', '#x/xb', '🔎', 'The crossbridge', 'Actin, troponin, myosin'), S('energy', '#myo', '📈', 'Myogram lab', 'Twitch to tetanus')].concat(NEWSECS.filter(secOpen).reduce(function (o, sc) { return o.concat((sc.links || []).map(function (l) { return L(l[0], l[1], l[2].replace(/^Explore: /, ''), 'Unit ' + unitOf(sc).num + ' · ' + sc.name); })); }, [])) },
+        { key: 'packets', href: '#packet', icon: '🖨️', label: 'Print unit packets', sub: 'Blank diagrams, notes, and a key' },
         window.KPRES && decks.length ? { key: 'present', icon: '🖥️', label: 'Present the flashcards', sub: 'One big card at a time', next: { q: 'Which deck?', opts: decks.map(function (k) { return { key: k, href: '#present/' + k, icon: '🃏', label: esc(DECKS[k][0]), sub: DECKS[k][1]().length + ' cards' }; }) } } : null,
         { key: 'print', href: '#print', icon: '🖨️', label: 'Print a paper test', sub: 'With an answer key' },
         { key: 'guide', href: 'teachers.html', icon: '📄', label: 'Teacher guide', sub: 'One page: what is on this site' }
       ] } }
     ] };
+    var mt = tree.opts.filter(function (o) { return o && o.key === 'test'; })[0], uo = tree.opts.filter(function (o) { return o && o.key === 'unit'; })[0];
+    if (uo) uo.next.opts = uo.next.opts.filter(function (o) { if (o.key === 'test') o.next = mt ? mt.next : null; return o.next; });
     var p = path || [];
     page(null, KPATH.render({ base: '#go', all: '#all', key: 'anatomy', path: p, tree: tree, top: nextCard() }) +
-      (p.length ? '' : '<div class="quick" style="justify-content:center"><a class="qk" href="#warm">' + (wd ? '✅' : '☀️') + ' Daily warm-up' + (ws ? ' · 🔥 ' + ws : '') + '</a>' + (nBank ? '<a class="qk" href="#review">🔁 Review my mistakes (' + nBank + ')</a>' : '') + '<a class="qk" href="#progress">📊 My progress</a></div>'));
+      (p.length ? '' : '<div class="quick" style="justify-content:center"><a class="qk" href="#warm">' + (wd ? '✅' : '☀️') + ' Daily warm-up' + (ws ? ' · 🔥 ' + ws : '') + '</a>' + (nBank ? '<a class="qk" href="#review">🔁 Practice missed questions (' + nBank + ')</a>' : '') + planChip() + '<a class="qk" href="#progress">📊 My progress</a></div><div class="sem">Course units</div>' + unitTiles()));
   }
-  function homeAll() {
+  /* ---------- 2026-12-12 whole-course pages: unit page, course home, practice final, lab practical, mix-ups, study plan, unit packets ---------- */
+  function secStats(sc) { var bs = sc.acts.map(function (a) { return best(sc.id + ':' + a.id); }).filter(function (v) { return v !== undefined; }); return { tried: bs.length, total: sc.acts.length, avg: bs.length ? Math.round(bs.reduce(function (a, b) { return a + b; }, 0) / bs.length) : null }; }
+  function unitStats(u) {
+    var tried = 0, total = 0, sum = 0;
+    u.secs.filter(secOpen).forEach(function (sc) { sc.acts.forEach(function (a) { var b = best(sc.id + ':' + a.id); total++; if (b !== undefined) { tried++; sum += b; } }); });
+    return { tried: tried, total: total, avg: tried ? Math.round(sum / tried) : null, score: total ? Math.round(sum / total) : 0 };      /* score: untried count as 0 (for "weakest unit") */
+  }
+  function pbar(p) { return '<div class="pbar"><i style="width:' + (p || 0) + '%;background:' + (p >= 80 ? 'var(--good)' : p >= 60 ? 'var(--yellow)' : 'var(--bad)') + '"></i></div>'; }
+  function unitNext(u) {
+    var all = []; u.secs.filter(secOpen).forEach(function (sc) { sc.acts.forEach(function (a) { all.push({ s: sc, a: a, b: best(sc.id + ':' + a.id) }); }); });
+    var fresh = all.filter(function (x) { return x.b === undefined; })[0];
+    if (fresh) return { href: '#a/' + fresh.s.id + '/' + fresh.a.id, icon: fresh.a.icon, t: fresh.a.name, why: 'Next new activity in ' + fresh.s.name + '.' };
+    var low = all.filter(function (x) { return x.b < 80; }).sort(function (x, y) { return x.b - y.b; })[0];
+    if (low) return { href: '#a/' + low.s.id + '/' + low.a.id, icon: low.a.icon, t: low.a.name, why: 'Your lowest score in this unit (' + low.b + '%). Get it to 80%.' };
+    return { href: '#test/' + u.id, icon: '📝', t: 'Unit ' + u.num + ' practice test', why: 'Every activity is at 80% or more. Now mix it all together.' };
+  }
+  function unitPage(uid) {
     stopTalk();
-    var nBank = Object.keys(store.bank).length;
-    var h = (window.KPATH ? '<p style="margin:0 0 10px"><a class="btn" href="#">← Help me choose</a></p>' : '') + '<div class="card hero"><h2>Muscles, made clear 💪</h2><p class="lead">Practice for Unit 4: naming muscles, the major muscles, muscle structure, the sarcomere and the sliding filament theory. Every wrong answer tells you why. Tap 🔊 to hear anything read aloud.</p>' +
-      '<div class="qgroups">' +
-      '<div class="qg"><span class="ql">📖 Learn</span><div class="quick"><a class="qk" href="#guide">📘 Study guide</a><a class="qk" href="#regions">🗺️ Body regions</a><a class="qk" href="#cards">🃏 Flashcards</a><a class="qk" href="#sheet">📄 Decoder sheet</a><a class="qk" href="#tricks">💡 Memory tricks</a></div></div>' +
-      '<div class="qg"><span class="ql">🔎 Explore</span><div class="quick"><a class="qk" href="#x/body">🧍 The body</a><a class="qk" href="#moves">🏃 Movements</a><a class="qk" href="#x/sarc">🎚️ Sarcomere</a><a class="qk" href="#myo">📈 Myogram lab</a></div></div>' +
-      '<div class="qg"><span class="ql">✅ Check yourself</span><div class="quick"><a class="qk" href="#test">📝 Practice test</a><a class="qk" href="#exam">⏱️ Test conditions</a><a class="qk" href="#write">✍️ Short answers</a><a class="qk" href="#print">🖨️ Paper test</a><a class="qk" href="#progress">📊 My progress</a></div></div>' +
-      '</div></div>';
-    var wd = warmDone(), ws = warmStreak();
-    h += '<a class="warm' + (wd ? ' done' : '') + '" href="#warm"><span class="big">' + (wd ? '✅' : '☀️') + '</span><span><b>Daily warm-up</b>' + (wd ? 'Done for today. See you tomorrow!' : '10 questions, about 5 minutes') + (ws ? ' · 🔥 ' + ws + '-day streak' : '') + '</span></a>';
+    var u = UNIT[uid]; if (!u || !unitIsOpen(u)) return home();
+    var st = unitStats(u), n = unitNext(u), secs = u.secs.filter(secOpen);
+    var pics = []; secs.forEach(function (sc) { (sc.links || []).forEach(function (l) { if (/^#x\//.test(l[0])) pics.push(l); }); });
+    if (u.id === 'u4') pics = [['#x/body', '🧍', 'Explore the body', ''], ['#moves', '🏃', 'See every movement', ''], ['#regions', '🗺️', 'Muscles by body region', ''], ['#x/layers', '🔎', 'Explore the layers', ''], ['#x/sarc', '🎚️', 'Squeeze the sarcomere', ''], ['#myo', '📈', 'Myogram lab', '']].filter(function (l) { return !kOff(l[0]); });
+    var nMix = MIX.filter(function (m) { return m.unit === u.id && secOpen(SEC[m.sec]); }).length;
+    var h = '<div class="card ptitle uhead" style="border-color:' + u.color + '">' + (u.tile ? '<img class="uhimg" src="' + u.tile + '" alt="">' : '') + '<div><h2>' + u.emoji + ' Unit ' + esc(u.num) + ': ' + esc(u.name) + '</h2><div class="lead" style="margin-bottom:6px">' + esc(u.blurb) + '</div>' +
+      '<div class="small">' + st.tried + ' of ' + st.total + ' activities tried' + (st.avg !== null ? ' · average ' + st.avg + '%' : '') + '</div>' + pbar(st.total ? Math.round(st.tried / st.total * 100) : 0) + '</div></div>';
+    h += '<a class="nextup" href="' + n.href + '"><span class="big">' + n.icon + '</span><span><small>👉 Do this next</small><b>' + esc(n.t) + '</b><span class="small">' + esc(n.why) + '</span></span></a>';
+    h += '<div class="sem">Topics</div><div class="utiles">' + secs.map(function (sc) {
+      var ss = secStats(sc);
+      return '<a class="utile" style="--uc:' + sc.color + '" href="#s/' + sc.id + '"><div class="uicon">' + (u.id === 'u4' ? '<img class="uimg" src="img/tile-' + sc.id + '.jpg" alt="">' : '<span style="font-size:34px">' + sc.emoji + '</span>') + '<span class="un">' + sc.num + '</span></div><h3>' + esc(sc.name) + '</h3><div class="ut">' + esc(sc.blurb) + '</div>' +
+        (ss.tried ? '<div class="best">' + (ss.tried >= ss.total ? '✅ ' : '') + ss.tried + ' of ' + ss.total + ' tried · best avg ' + ss.avg + '%</div>' : '') + '</a>';
+    }).join('') + '</div>';
+    h += '<div class="sem">Check yourself</div><div class="card"><div class="quick" style="margin:0">' +
+      '<a class="qk" href="#test/' + u.id + '">📝 Unit ' + u.num + ' practice test' + (best('test:' + u.id) !== undefined ? ' (best ' + best('test:' + u.id) + '%)' : '') + '</a>' +
+      '<a class="qk" href="#exam/' + u.id + '">⏱️ Test conditions</a>' +
+      (pics.length && u.id !== 'u4' ? '<a class="qk" href="#practical/' + u.id + '">🔬 Lab practical</a>' : '') +
+      (nMix ? '<a class="qk" href="#mix/u/' + u.id + '">⚖️ Don’t mix these up (' + nMix + ')</a>' : '') + '</div></div>';
+    h += '<div class="sem">Study</div><div class="card"><div class="quick" style="margin:0"><a class="qk" href="#guide/' + u.id + '">📘 Study guide</a><a class="qk" href="#packet/' + u.id + '">🖨️ Printable packet</a>' +
+      Object.keys(DECKS).filter(function (k) { return SEC[DECKSEC[k]] && SEC[DECKSEC[k]].unit === u.id && secOpen(SEC[DECKSEC[k]]) && !kOff('#cards/' + k); }).map(function (k) { return '<a class="qk" href="#cards/' + k + '">🃏 ' + esc(DECKS[k][0].replace(/ \(Unit [^)]*\)$/, '')) + '</a>'; }).join('') +
+      (u.id === 'u4' ? '<a class="qk" href="#sheet">📄 Word-part decoder sheet</a><a class="qk" href="#tricks">💡 Memory tricks</a>' : '') + '</div></div>';
+    if (pics.length) h += '<div class="sem">Explore the pictures</div><div class="card"><div class="quick" style="margin:0">' + pics.map(function (l) { return '<a class="qk" href="' + l[0] + '">' + l[1] + ' ' + esc(l[2].replace(/^Explore: /, '')) + '</a>'; }).join('') + '</div></div>';
+    page(['#', 'All units'], h);
+  }
+  function unitTiles() {
+    return '<div class="utiles">' + openUnits().map(function (u) {
+      var st = unitStats(u);
+      return '<a class="utile" style="--uc:' + u.color + '" href="#u/' + u.id + '"><div class="uicon">' + (u.tile ? '<img class="uimg" src="' + u.tile + '" alt="">' : u.emoji) + '<span class="un">' + esc(u.num) + '</span></div><h3>' + esc(u.name) + '</h3><div class="ut">' + esc(u.blurb) + '</div>' +
+        (st.tried ? '<div class="best">' + st.tried + ' of ' + st.total + ' tried · avg ' + st.avg + '%</div>' : '<div class="best">' + u.secs.filter(secOpen).length + ' topics</div>') + '</a>';
+    }).join('') + '</div>';
+  }
+  function planChip() { var d = planDays(); return d === null ? '' : '<a class="qk" href="#plan">📅 ' + (d > 1 ? d + ' days to your test' : d === 1 ? 'Test tomorrow!' : d === 0 ? 'Test today. You’ve got this!' : 'Set your next test date') + '</a>'; }
+  function courseHome() {
+    stopTalk();
+    var nBank = Object.keys(store.bank).filter(itemOpen).length, wd = warmDone(), ws = warmStreak();
+    var h = (window.KPATH ? '<p style="margin:0 0 10px"><a class="btn" href="#">← Help me choose</a></p>' : '');
+    if (store.last && store.last.h) h += '<a class="nextup" href="' + store.last.h + '"><span class="big">▶️</span><span><small>Continue learning</small><b>' + esc(store.last.t) + '</b><span class="small">' + esc(store.last.s || '') + '</span></span></a>';
     h += nextCard();
-    if (nBank) h += '<a class="review" href="#review"><span class="big">🔁</span><span><b>Review my mistakes</b>' + nBank + ' saved to practice again</span></a>';
-    h += '<div class="sem">Unit 4 · Muscular System</div><div class="utiles">' + SECTIONS.map(function (s) {
-      var bs = s.acts.map(function (a) { return best(s.id + ':' + a.id); }).filter(function (v) { return v !== undefined; });
-      return '<a class="utile" style="--uc:' + s.color + '" href="#s/' + s.id + '"><div class="uicon"><img class="uimg" src="img/tile-' + s.id + '.jpg" alt=""><span class="un">' + s.num + '</span></div><h3>' + esc(s.name) + '</h3><div class="ut">' + esc(s.blurb) + '</div>' +
-        (bs.length ? '<div class="best">' + bs.length + ' of ' + s.acts.length + ' tried · best avg ' + Math.round(bs.reduce(function (a, b) { return a + b; }, 0) / bs.length) + '%</div>' : '') + '</a>';
-    }).join('') + '<a class="utile" style="--uc:#ff9f43" href="#test"><div class="uicon">📝</div><h3>Practice test</h3><div class="ut">20 mixed questions from every part</div>' + (best('test') !== undefined ? '<div class="best">Best ' + best('test') + '%</div>' : '') + '</a></div>';
+    h += '<div class="quick" style="justify-content:center"><a class="qk" href="#warm">' + (wd ? '✅' : '☀️') + ' Daily warm-up' + (ws ? ' · 🔥 ' + ws : '') + '</a>' + (nBank ? '<a class="qk" href="#review">🔁 Practice missed questions (' + nBank + ')</a>' : '') + (planChip() || '<a class="qk" href="#plan">📅 Make a study plan</a>') + '<a class="qk" href="#progress">📊 My progress</a></div>';
+    h += '<div class="sem">Course units</div>' + unitTiles();
+    h += '<div class="sem">Get ready for a test</div><div class="card"><div class="quick" style="margin:0">' +
+      '<a class="qk" href="#final">🎓 Practice final' + (best('final') !== undefined ? ' (best ' + best('final') + '%)' : '') + '</a><a class="qk" href="#practical">🔬 Lab practical</a><a class="qk" href="#mix">⚖️ Don’t mix these up</a>' +
+      '<a class="qk" href="#plan">📅 Study plan</a><a class="qk" href="#test">📝 Practice test (all units)</a><a class="qk" href="#exam">⏱️ Test conditions</a><a class="qk" href="#write">✍️ Short answers</a><a class="qk" href="#print">🖨️ Paper test</a></div></div>';
+    h += '<div class="sem">Study</div><div class="card"><div class="quick" style="margin:0"><a class="qk" href="#guide">📘 Study guides</a><a class="qk" href="#packet">🖨️ Printable unit packets</a><a class="qk" href="#cards">🃏 Flashcards</a><a class="qk" href="#tricks">💡 Memory tricks</a></div></div>';
     h += gamesCard();
     page(null, h);
+  }
+
+  /* practice final: cumulative, the student picks the length and the units; the score comes back broken down by unit */
+  function finalPage() {
+    stopTalk();
+    var us = openUnits(), pf = store.finalSet || {};
+    var h = '<div class="card"><h2>🎓 Practice final</h2><p class="lead">Questions from every unit you pick, mixed together like a cumulative final. At the end you see your score for each unit, so you know what to study.</p>' +
+      '<div class="gsub">Units</div><div class="fchecks">' + us.map(function (u) { return '<label class="wpt on"><input type="checkbox" class="fu" value="' + u.id + '"' + (pf.u && pf.u.indexOf(u.id) < 0 ? '' : ' checked') + '> <span>' + u.emoji + ' ' + esc(uName(u)) + '</span></label>'; }).join('') + '</div>' +
+      '<div class="gsub">How many questions?</div><div class="tabs wrap" id="fn">' + [25, 50, 75, 100].map(function (n) { return '<button class="mode' + ((pf.n || 50) === n ? ' on' : '') + '" data-n="' + n + '">' + n + '</button>'; }).join('') + '</div>' +
+      '<label class="small" style="display:block;margin-top:10px"><input type="checkbox" id="fstrict"' + (pf.strict === false ? '' : ' checked') + '> Test conditions: one try per question, no hints, see how you did at the end</label>' +
+      '<label class="small" style="display:block;margin-top:6px"><input type="checkbox" id="fpics"' + (pf.pics === false ? '' : ' checked') + '> Include picture questions (label it, type the name)</label>' +
+      '<div class="actions"><button class="btn primary" id="go">Start</button></div><div id="fmsg"></div></div>';
+    page(['#', 'Home'], h);
+    var n = pf.n || 50;
+    app.querySelectorAll('#fn [data-n]').forEach(function (b) { b.onclick = function () { n = +b.getAttribute('data-n'); app.querySelectorAll('#fn [data-n]').forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
+    document.getElementById('go').onclick = function () {
+      var pick = [].slice.call(app.querySelectorAll('.fu')).filter(function (c) { return c.checked; }).map(function (c) { return c.value; });
+      if (!pick.length) { document.getElementById('fmsg').innerHTML = '<div class="msg bad">Pick at least one unit.</div>'; return; }
+      var strict = document.getElementById('fstrict').checked, pics = document.getElementById('fpics').checked;
+      store.finalSet = { u: pick, n: n, strict: strict, pics: pics }; save();
+      var list = finalList(pick, n, pics);
+      startRun(list, 'final', 'Practice final', ['#final', 'Practice final'], strict); R.byUnit = true; R.again = finalPage;
+    };
+  }
+  function finalList(uids, n, pics) {
+    var per = {}, list = [], seen = {};
+    uids.forEach(function (id, i) { per[id] = Math.floor(n / uids.length) + (i < n % uids.length ? 1 : 0); });
+    uids.forEach(function (uid) {
+      var groups = allIds().filter(function (g) { return SEC[g.s].unit === uid; }).map(function (g) { return { s: g.s, list: g.list.filter(function (id) { return pics || !/^(lab|spl|find|nameit|spell):/.test(id); }) }; }).filter(function (g) { return g.list.length; });
+      groups = shuffle(groups); var k = 0, got = 0;
+      while (got < per[uid] && k < 4000 && groups.length) { var g = groups[k % groups.length], id = g.list.pop(); k++; if (id && !seen[id]) { var ok = false; try { ok = !!makeItem(id); } catch (e) {} if (ok) { seen[id] = 1; list.push(id); got++; } } if (groups.every(function (x) { return !x.list.length; })) break; }
+    });
+    return shuffle(list);
+  }
+  function unitOfItem(id) { var sc = SEC[String(id).indexOf('voc:') === 0 ? (AN.vocab[+String(id).split(':')[1]] || [])[2] : KEYSEC[idKey(id)]]; return sc ? UNIT[sc.unit] : null; }
+  function byUnitHtml() {
+    var t = {}; R.results.forEach(function (r) { var u = unitOfItem(r.item.id); if (!u) return; t[u.id] = t[u.id] || { u: u, n: 0, ok: 0 }; t[u.id].n++; if (r.ok) t[u.id].ok++; });
+    var rows = UNITS.filter(function (u) { return t[u.id]; }).map(function (u) { var x = t[u.id], p = Math.round(x.ok / x.n * 100); x.p = p; return x; });
+    if (!rows.length) return '';
+    var low = rows.slice().sort(function (a, b) { return a.p - b.p; })[0];
+    return '<div class="card"><h3 class="ch">Your score by unit</h3><table class="prog">' + rows.map(function (x) { return '<tr><td><a href="#u/' + x.u.id + '">' + x.u.emoji + ' ' + esc(uName(x.u)) + '</a></td><td class="pcell">' + pbar(x.p) + '<b>' + x.p + '%</b> <span class="small">(' + x.ok + ' of ' + x.n + ')</span></td></tr>'; }).join('') + '</table>' +
+      (rows.length > 1 && low.p < 80 ? '<div class="actions"><a class="btn primary" href="#u/' + low.u.id + '">Study Unit ' + esc(low.u.num) + ' next (your lowest)</a></div>' : '') + '</div>';
+  }
+
+  /* lab practical: stations with one part glowing on each picture; type its name. Timed (like a real practical) or untimed */
+  function practicalPage(uid) {
+    stopTalk();
+    var us = openUnits().filter(function (u) { return u.id !== 'u4' && u.secs.some(function (sc) { return secOpen(sc) && sc.acts.some(function (a) { return a.id === 'type'; }); }); });
+    var musOk = secOpen(SEC.major) || secOpen(SEC.layers) || secOpen(SEC.sarc) || secOpen(SEC.slide);
+    var pp = store.pracSet || {};
+    var h = '<div class="card"><h2>🔬 Lab practical</h2><p class="lead">Like a real lab practical: you move from station to station. Each station shows a picture with one part glowing. Type its name. Spelling close counts as close; you see how you did at the end.</p>' +
+      '<div class="gsub">Which pictures?</div><div class="fchecks">' + us.map(function (u) { return '<label class="wpt on"><input type="checkbox" class="pu" value="' + u.id + '"' + ((uid ? uid === u.id : !(pp.u && pp.u.indexOf(u.id) < 0)) ? ' checked' : '') + '> <span>' + u.emoji + ' ' + esc(uName(u)) + '</span></label>'; }).join('') +
+      (musOk ? '<label class="wpt on"><input type="checkbox" class="pu" value="u4"' + ((uid ? uid === 'u4' : !(pp.u && pp.u.indexOf('u4') < 0)) ? ' checked' : '') + '> <span>💪 Unit 4: Muscular System</span></label>' : '') + '</div>' +
+      '<div class="gsub">Stations</div><div class="tabs wrap" id="pn">' + [10, 20, 30].map(function (n) { return '<button class="mode' + ((pp.n || 20) === n ? ' on' : '') + '" data-n="' + n + '">' + n + '</button>'; }).join('') + '</div>' +
+      '<div class="gsub">Time at each station</div><div class="tabs wrap" id="pt">' + [[0, 'No timer'], [60, '60 seconds'], [45, '45 seconds'], [30, '30 seconds']].map(function (t) { return '<button class="mode' + ((pp.t === undefined ? 60 : pp.t) === t[0] ? ' on' : '') + '" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
+      '<p class="small">With a timer, your answer is saved when time runs out and you move to the next station, like in class.</p><div class="actions"><button class="btn primary" id="go">Start</button></div><div id="fmsg"></div></div>';
+    page(uid ? ['#u/' + uid, uName(UNIT[uid])] : ['#', 'Home'], h);
+    var n = pp.n || 20, t = pp.t === undefined ? 60 : pp.t;
+    app.querySelectorAll('#pn [data-n]').forEach(function (b) { b.onclick = function () { n = +b.getAttribute('data-n'); app.querySelectorAll('#pn [data-n]').forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
+    app.querySelectorAll('#pt [data-t]').forEach(function (b) { b.onclick = function () { t = +b.getAttribute('data-t'); app.querySelectorAll('#pt [data-t]').forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
+    document.getElementById('go').onclick = function () {
+      var pick = [].slice.call(app.querySelectorAll('.pu')).filter(function (c) { return c.checked; }).map(function (c) { return c.value; });
+      if (!pick.length) { document.getElementById('fmsg').innerHTML = '<div class="msg bad">Pick at least one unit.</div>'; return; }
+      store.pracSet = { u: pick, n: n, t: t }; save();
+      var pool = [];
+      SECTIONS.filter(function (sc) { return secOpen(sc) && pick.indexOf(sc.unit) >= 0; }).forEach(function (sc) { sc.acts.forEach(function (a) { if (a.gen && (a.id === 'type' || a.id === 'spell')) pool = pool.concat(a.gen()); }); });
+      var byPic = {}; pool.filter(qOK).forEach(function (id) { var b = id.split(':'), k = b[0] === 'spell' ? 'body' : b[1]; (byPic[k] = byPic[k] || []).push(id); });
+      var keys = shuffle(Object.keys(byPic)), list = [];
+      keys.forEach(function (k) { byPic[k] = shuffle(byPic[k]); });
+      for (var i = 0; list.length < n && i < 500; i++) { var arr = byPic[keys[i % keys.length]]; if (arr && arr.length) list.push(arr.pop()); if (keys.every(function (k) { return !byPic[k].length; })) break; }      /* spread over the pictures */
+      if (!list.length) { document.getElementById('fmsg').innerHTML = '<div class="msg bad">No pictures are open for these units yet.</div>'; return; }
+      startRun(shuffle(list), 'practical', 'Lab practical', ['#practical', 'Lab practical'], true); R.timer = t; R.station = true; R.byUnit = pick.length > 1; R.again = function () { practicalPage(uid); };
+      renderItem(); if (t) startTimer();
+    };
+  }
+  var TIMER = null;
+  function stopTimer() { if (TIMER) { clearInterval(TIMER); TIMER = null; } }
+  function startTimer() {
+    stopTimer(); if (!R || !R.timer || R.done) return;
+    var left = R.timer, el = document.querySelector('.qtop span:last-child'); if (!el) return;
+    var tb = document.createElement('span'); tb.className = 'ptimer'; tb.setAttribute('role', 'timer'); el.parentNode.insertBefore(tb, el);
+    function tick() { tb.textContent = '⏱️ ' + left + 's'; tb.classList.toggle('low', left <= 10); if (left <= 0) { stopTimer(); if (!R.done) { var tin = document.getElementById('tin'); answerType(tin && tin.value.trim() ? tin.value : null); } } left--; }
+    tick(); TIMER = setInterval(tick, 1000);
+  }
+
+  /* don't mix these up: every pair side by side with its memory trick, and a drill */
+  function mixPage(p) {
+    stopTalk();
+    var uf = p[1] === 'u' ? UNIT[p[2]] : null, one = p[1] && p[1] !== 'u' ? MIXI[p[1]] : null;
+    var open = MIX.filter(function (m) { return secOpen(SEC[m.sec]) && (!uf || m.unit === uf.id); });
+    function drillIds(ms) { var o = []; ms.forEach(function (m) { m.q.forEach(function (q, j) { o.push('mx:' + m.id + ':' + j); }); }); return o; }
+    if (one) { if (!secOpen(SEC[one.sec])) return mixPage([]); startRun(shuffle(drillIds([one])), 'mix:' + one.id, one.title, ['#mix', 'Don’t mix these up']); R.again = function () { mixPage(p); }; return; }
+    var h = '<div class="card"><h2>⚖️ Don’t mix these up' + (uf ? ': Unit ' + esc(uf.num) : '') + '</h2><p class="lead">Pairs that look or sound alike, side by side, each with a memory trick. Then drill them until you never mix them up.</p>' +
+      (open.length ? '<div class="actions" style="margin-top:0"><button class="btn primary" id="all">Drill ' + (uf ? 'this unit’s pairs' : 'all of them') + ', mixed</button></div>' : '<p>Nothing open yet.</p>') + '</div>';
+    openUnits().forEach(function (u) {
+      var ms = open.filter(function (m) { return m.unit === u.id; }); if (!ms.length) return;
+      h += '<div class="sem">' + u.emoji + ' ' + esc(uName(u)) + '</div>' + ms.map(function (m) {
+        var b = best('mix:' + m.id);
+        return '<div class="card mixcard"><h3 class="ch">' + esc(m.title) + (b !== undefined ? ' <span class="lt">Best ' + b + '%</span>' : '') + '</h3><div class="mixrow"><div><b>' + esc(m.a[0]) + '</b><div class="small">' + esc(m.a[1]) + '</div></div><div class="vs">vs</div><div><b>' + esc(m.b[0]) + '</b><div class="small">' + esc(m.b[1]) + '</div></div></div>' +
+          '<div class="trick">💡 ' + m.trick + ' ' + sayBtn(m.title + '. ' + m.a[0] + ': ' + m.a[1] + '. ' + m.b[0] + ': ' + m.b[1] + '. Trick: ' + m.trick) + '</div><div class="actions"><a class="btn" href="#mix/' + m.id + '">Drill this pair (' + m.q.length + ')</a></div></div>';
+      }).join('');
+    });
+    page(uf ? ['#u/' + uf.id, uName(uf)] : ['#', 'Home'], h);
+    var al = document.getElementById('all'); if (al) al.onclick = function () { startRun(shuffle(drillIds(open)).slice(0, 12), uf ? 'mix:u:' + uf.id : 'mix', 'Don’t mix these up', ['#mix' + (uf ? '/u/' + uf.id : ''), 'Don’t mix these up']); R.byUnit = !uf; R.again = function () { mixPage(p); }; };
+  }
+
+  /* study plan to test day: the student types the test date; the plan spreads the units over the days left, weakest first, and ends with the final */
+  function planDays() { if (!store.plan || !store.plan.date) return null; var a = store.plan.date.split('-'), t = new Date(+a[0], +a[1] - 1, +a[2]), n = new Date(); n = new Date(n.getFullYear(), n.getMonth(), n.getDate()); return Math.round((t - n) / 864e5); }
+  function planPage() {
+    stopTalk();
+    var pl = store.plan || {}, d = planDays();
+    var h = '<div class="card"><h2>📅 My study plan</h2><p class="lead">Type the date of your test. The plan spreads your units over the days you have left, starting with your weakest, and saves a final review for the end. Saved on this device only.</p>' +
+      '<form id="pf" class="typeform" style="flex-wrap:wrap"><label class="small" for="pd" style="width:100%">Test date</label><input type="date" id="pd" class="typein" style="max-width:220px" value="' + esc(pl.date || '') + '"><button class="btn primary" type="submit">Make my plan</button></form>' +
+      '<div class="gsub">What is on the test?</div><div class="fchecks">' + openUnits().map(function (u) { return '<label class="wpt on"><input type="checkbox" class="plu" value="' + u.id + '"' + (pl.u && pl.u.indexOf(u.id) < 0 ? '' : ' checked') + '> <span>' + u.emoji + ' ' + esc(uName(u)) + '</span></label>'; }).join('') + '</div></div><div id="plan"></div>';
+    page(['#', 'Home'], h);
+    function draw() {
+      var box = document.getElementById('plan'); d = planDays(); pl = store.plan || {};
+      if (d === null) { box.innerHTML = ''; return; }
+      if (d < 0) { box.innerHTML = '<div class="card"><p class="lead">That date has passed. Type the date of your next test.</p></div>'; return; }
+      var us = openUnits().filter(function (u) { return !pl.u || pl.u.indexOf(u.id) >= 0; }).map(function (u) { return { u: u, s: unitStats(u).score }; }).sort(function (a, b) { return a.s - b.s; });
+      if (!us.length) { box.innerHTML = '<div class="card"><p>Pick at least one unit.</p></div>'; return; }
+      var days = [], n = Math.min(d, 30), studyDays = Math.max(0, n - (n >= 3 ? 2 : n >= 1 ? 1 : 0));
+      for (var i = 0; i < studyDays; i++) days.push({ type: 'unit', u: us[i % us.length].u });
+      if (n >= 3) days.push({ type: 'mix' });
+      if (n >= 1) days.push({ type: 'final' });
+      days.push({ type: 'test' });
+      var start = new Date(); start = new Date(start.getFullYear(), start.getMonth(), start.getDate() + (d > 30 ? d - 30 : 0));
+      function day(k) { var x = new Date(start.getFullYear(), start.getMonth(), start.getDate() + k); return x.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); }
+      var out = '<div class="card"><h3 class="ch">' + (d === 0 ? 'Your test is today. Quick review below. You’ve got this!' : d + ' day' + (d === 1 ? '' : 's') + ' to go') + '</h3>' + (d > 30 ? '<p class="small">Your test is more than a month away. Here are the last 30 days; until then, a daily warm-up keeps it fresh.</p>' : '') +
+        '<p class="small">Weakest first: ' + us.map(function (x) { return 'Unit ' + esc(x.u.num); }).join(', ') + '. Do the ☀️ daily warm-up every day too (5 minutes).</p><ol class="plan">';
+      days.forEach(function (x, k) {
+        var t = '';
+        if (x.type === 'unit') { var nu = unitNext(x.u); t = '<b>' + x.u.emoji + ' ' + esc(uName(x.u)) + '</b><div class="small"><a href="#guide/' + x.u.id + '">Read the study guide</a> · <a href="' + nu.href + '">' + esc(nu.t) + '</a> · <a href="#test/' + x.u.id + '">Unit practice test</a></div>'; }
+        else if (x.type === 'mix') t = '<b>⚖️ Mix-ups and mistakes</b><div class="small"><a href="#mix">Don’t mix these up</a> · <a href="#review">Practice missed questions</a> · <a href="#practical">Lab practical</a></div>';
+        else if (x.type === 'final') t = '<b>🎓 Practice final</b><div class="small"><a href="#final">Take the practice final</a>, then study your lowest unit</div>';
+        else t = '<b>📝 Test day</b><div class="small">Quick warm-up, then go show what you know.</div>';
+        out += '<li><span class="pday">' + day(k) + '</span><div>' + t + '</div></li>';
+      });
+      box.innerHTML = out + '</ol></div>';
+    }
+    document.getElementById('pf').onsubmit = function (e) { e.preventDefault(); var v = document.getElementById('pd').value; store.plan = { date: v, u: [].slice.call(app.querySelectorAll('.plu')).filter(function (c) { return c.checked; }).map(function (c) { return c.value; }) }; save(); draw(); };
+    app.querySelectorAll('.plu').forEach(function (c) { c.onchange = function () { if (store.plan) { store.plan.u = [].slice.call(app.querySelectorAll('.plu')).filter(function (x) { return x.checked; }).map(function (x) { return x.value; }); save(); draw(); } }; });
+    draw();
+  }
+
+  /* printable unit packet: blank diagrams (numbered, with answer lines), then the study guide, then the answer key */
+  function packetPage(uid) {
+    stopTalk();
+    var U = UNIT[uid];
+    if (!U) { page(['#', 'Home'], '<div class="card"><h2>🖨️ Printable unit packets</h2><p class="lead">Blank diagrams to label, the unit notes, the key words, and an answer key. Print one per unit.</p>' + openUnits().map(function (u) { return '<a class="act" href="#packet/' + u.id + '"><span class="ai">' + u.emoji + '</span><span><div class="an">' + esc(uName(u)) + '</div><div class="ap">' + esc(u.blurb) + '</div></span></a>'; }).join('') + '</div>'); return; }
+    var pics = []; U.secs.filter(secOpen).forEach(function (sc) { (sc.links || []).forEach(function (l) { var m = /^#x\/(.+)$/.exec(l[0]); if (m && AN.art.photoKeys.indexOf(m[1]) >= 0) pics.push(m[1]); }); });
+    var key = [];
+    var dia = pics.map(function (k, pi) {
+      var parts = AN.art.parts[k], ks = Object.keys(parts);
+      key.push({ name: AN.art.photoName(k), list: ks.map(function (pk) { return parts[pk][0]; }) });
+      return '<div class="pkpage"><h3 class="gh">' + (pi + 1) + '. ' + esc(AN.art.photoName(k)) + '</h3><div class="pkpic" data-k="' + k + '">' + diagram(k, { labels: false }) + '</div><ol class="pklines">' + ks.map(function () { return '<li>______________________</li>'; }).join('') + '</ol>' +
+        '<div class="small">Word bank: ' + shuffle(ks.map(function (pk) { return esc(plainName(parts[pk][0])); })).join(' · ') + '</div></div>';
+    }).join('');
+    var h = '<div class="card noprint"><h2>🖨️ ' + esc(uName(U)) + ': unit packet</h2><p class="lead">' + (pics.length ? pics.length + ' blank diagrams to label, then ' : '') + 'the study guide and an answer key.</p><label class="small"><input type="checkbox" id="pkw" checked> Include the word banks</label> <label class="small"><input type="checkbox" id="pkk" checked> Include the answer key</label><div class="actions"><button class="btn primary" onclick="window.print()">🖨️ Print</button></div></div>' +
+      '<div class="paper"><div class="phead"><b>' + esc(uName(U)) + '</b><span>Name ______________________ &nbsp; Date __________</span></div>' + dia + '<div class="guide pkguide"><h3 class="gh">Study guide</h3>' + guideBody(U) + '</div></div>' +
+      (pics.length ? '<div class="paper pkey" id="pkey"><div class="phead"><b>Answer key</b><span>' + esc(uName(U)) + '</span></div>' + key.map(function (x, i) { return '<div class="gsub">' + (i + 1) + '. ' + esc(x.name) + '</div><ol>' + x.list.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ol>'; }).join('') + '</div>' : '');
+    page(['#u/' + U.id, uName(U)], h);
+    app.querySelectorAll('.pkpic').forEach(function (d) {      /* numbered pins on each part */
+      var svg = d.querySelector('svg'); if (!svg) return; var vb = svg.viewBox.baseVal, r = Math.max(vb.width, vb.height) / 55;
+      d.querySelectorAll('.hot').forEach(function (g, i) {
+        try { var b = g.getBBox(), cx = b.x + b.width / 2, cy = b.y + b.height / 2;
+          var ns = 'http:' + '//www.w3.org/2000/svg', c = document.createElementNS(ns, 'circle'), t = document.createElementNS(ns, 'text');
+          c.setAttribute('cx', cx); c.setAttribute('cy', cy); c.setAttribute('r', r); c.setAttribute('class', 'pkpin');
+          t.setAttribute('x', cx); t.setAttribute('y', cy + r * 0.38); t.setAttribute('font-size', r * 1.1); t.setAttribute('text-anchor', 'middle'); t.setAttribute('class', 'pknum'); t.textContent = i + 1;
+          svg.appendChild(c); svg.appendChild(t); } catch (e) {}
+      });
+    });
+    document.getElementById('pkw').onchange = function () { app.querySelectorAll('.pkpage .small').forEach(function (x) { x.style.display = this.checked ? '' : 'none'; }, this); };
+    var kk = document.getElementById('pkk'); kk.onchange = function () { var k = document.getElementById('pkey'); if (k) k.classList.toggle('nokey', !kk.checked); };
   }
 
   function secPage(id, sec) {
@@ -877,16 +1173,18 @@
       { key: 'games', items: arcadeTiles('/' + s.id).filter(function (x) { return !kOff(x.href); }) }      // 2026-12-11 shared Arcade (kit/arcade.js)
     ] };
     if (sec && !KHUB.has(hub, sec)) sec = '';
-    page(sec ? ['#s/' + s.id, s.name] : ['#', 'Home'],
+    var su = unitOf(s);
+    page(sec ? ['#s/' + s.id, s.name] : ['#u/' + su.id, 'Unit ' + su.num + ': ' + su.name],
       '<div class="card ptitle" style="border-color:' + s.color + (sec ? ';padding:10px 16px' : '') + '"><h2>' + s.emoji + ' ' + esc(s.name) + '</h2>' + (sec ? '' : '<div class="lead" style="margin-bottom:0">' + esc(s.blurb) + '</div>') + '</div>' +
       '<div class="kh" style="--uc:' + s.color + '">' + (sec ? KHUB.section(hub, sec) : KHUB.chooser(hub)) + '</div>');
   }
 
   function explore(dia) {
     stopTalk();
-    var parts = AN.art.parts[dia === 'body' ? 'body' : dia];
-    var back = { body: ['#s/major', 'Major muscles'], layers: ['#s/layers', 'Muscle structure'], fiber: ['#s/layers', 'Muscle structure'], mu: ['#s/slide', 'Sliding filament'], sarcp: ['#s/sarc', 'The sarcomere'], sarc: ['#s/sarc', 'The sarcomere'], nmj: ['#s/slide', 'Sliding filament'], xb: ['#s/slide', 'Sliding filament'] }[dia] || ['#', 'Home'];
-    var title = { body: 'Explore the body', layers: 'Explore the layers', fiber: 'Inside one muscle fiber', mu: 'Explore a motor unit', sarcp: 'The sarcomere, up close', sarc: 'Squeeze the sarcomere', nmj: 'Explore the nerve–muscle meeting', xb: 'Explore the crossbridge' }[dia];
+    var parts = AN.art.parts[dia === 'body' ? 'body' : dia]; if (!parts) return home();
+    var psec = SEC[PICSEC[dia]];
+    var back = psec ? ['#s/' + psec.id, psec.name] : { body: ['#s/major', 'Major muscles'], layers: ['#s/layers', 'Muscle structure'], fiber: ['#s/layers', 'Muscle structure'], mu: ['#s/slide', 'Sliding filament'], sarcp: ['#s/sarc', 'The sarcomere'], sarc: ['#s/sarc', 'The sarcomere'], nmj: ['#s/slide', 'Sliding filament'], xb: ['#s/slide', 'Sliding filament'] }[dia] || ['#', 'Home'];
+    var title = psec ? 'Explore: ' + AN.art.photoName(dia) : { body: 'Explore the body', layers: 'Explore the layers', fiber: 'Inside one muscle fiber', mu: 'Explore a motor unit', sarcp: 'The sarcomere, up close', sarc: 'Squeeze the sarcomere', nmj: 'Explore the nerve–muscle meeting', xb: 'Explore the crossbridge' }[dia];
     var h = '<div class="card"><h2>' + title + '</h2><p class="lead">Tap any part to see what it is.' + (dia === 'sarc' ? ' Drag the slider to contract the sarcomere.' : '') + '</p>';
     var view = 'f';
     if (dia === 'body') {
@@ -948,12 +1246,19 @@
     page(['#s/name', 'Naming muscles'], h);
   }
 
-  function guide() {
+  function guide(uid) {
     stopTalk();
-    var h = '<div class="card guide"><div class="actions noprint" style="margin-top:0"><button class="btn primary" onclick="window.print()">🖨️ Print</button><a class="btn ghost" href="#sheet">📄 Word-part decoder sheet</a></div>' +
-      '<h2>Unit 4 Muscular System: study guide</h2><p class="lead">Everything on this site on one page. Read it, then practice what feels shaky.</p>';
-    openSecs().forEach(function (s) {
-      h += '<h3 class="gh" style="color:' + s.color + '">' + s.emoji + ' ' + s.num + '. ' + esc(s.name) + '</h3>';
+    var U = UNIT[uid];
+    if (!U) { page(['#', 'Home'], '<div class="card"><h2>📘 Study guides</h2><p class="lead">One printable page per unit: the notes, the key words, and the memory tricks.</p>' + openUnits().map(function (u) { return '<a class="act" href="#guide/' + u.id + '"><span class="ai">' + u.emoji + '</span><span><div class="an">' + esc(uName(u)) + '</div><div class="ap">' + esc(u.blurb) + '</div></span></a>'; }).join('') + '</div>'); return; }
+    var h = '<div class="card guide"><div class="actions noprint" style="margin-top:0"><button class="btn primary" onclick="window.print()">🖨️ Print</button>' + (U.id === 'u4' ? '<a class="btn ghost" href="#sheet">📄 Word-part decoder sheet</a>' : '') + '<a class="btn ghost" href="#packet/' + U.id + '">🖨️ Unit packet with blank diagrams</a></div>' +
+      '<h2>' + esc(uName(U)) + ': study guide</h2><p class="lead">The whole unit on one page. Read it, then practice what feels shaky.</p>';
+    h += guideBody(U);
+    page(['#u/' + U.id, uName(U)], h + '</div>');
+  }
+  function guideBody(U) {
+    var h = '';
+    U.secs.filter(secOpen).forEach(function (s) {
+      h += '<h3 class="gh" style="color:' + s.color + '">' + s.emoji + ' ' + esc(s.name) + '</h3>';
       if (s.id === 'name') h += '<ul>' + AN.clues.map(function (c) { return '<li><b>' + esc(c.name) + '</b> tells ' + esc(c.tell) + '. ' + AN.parts.filter(function (p) { return p[1] === c.id; }).slice(0, 5).map(function (p) { return '<i>' + esc(p[0]) + '</i> = ' + esc(p[2]); }).join('; ') + '</li>'; }).join('') + '</ul>';
       (AN.notes[s.id] || []).forEach(function (n) { h += '<div class="gsub">' + esc(n.h) + '</div><ul>' + n.b.map(function (b) { return '<li>' + b + '</li>'; }).join('') + '</ul>'; });
       if (s.id === 'major') {
@@ -970,9 +1275,10 @@
       var voc = AN.vocab.filter(function (v) { return v[2] === s.id; });
       if (voc.length) h += '<div class="gsub">Key words</div><table class="sheet gtab">' + voc.map(function (v) { return '<tr><td><b>' + esc(v[0]) + '</b></td><td>' + esc(v[1]) + '</td></tr>'; }).join('') + '</table>';
     });
-    h += '<h3 class="gh" style="color:#f5c537">💡 Memory tricks</h3><table class="sheet gtab">' + AN.conceptTricks.map(function (t) { return '<tr><td><b>' + esc(t[0]) + '</b></td><td>' + t[1] + '</td></tr>'; }).join('') + '</table>';
-    h += '</div>';
-    page(['#', 'Home'], h);
+    var mx = MIX.filter(function (m) { return m.unit === U.id && secOpen(SEC[m.sec]); });
+    var tricks = (U.id === 'u4' ? AN.conceptTricks : []).map(function (t) { return [esc(t[0]), t[1]]; }).concat(mx.map(function (m) { return [esc(m.title), m.trick]; }));
+    if (tricks.length) h += '<h3 class="gh" style="color:#f5c537">💡 Memory tricks</h3><table class="sheet gtab">' + tricks.map(function (t) { return '<tr><td><b>' + t[0] + '</b></td><td>' + t[1] + '</td></tr>'; }).join('') + '</table>';
+    return h;
   }
 
   function allIds() {
@@ -980,12 +1286,12 @@
     openSecs().forEach(function (s) { s.acts.forEach(function (a) { if (a.gen) out.push({ s: s.id, list: shuffle(a.gen().filter(qOK)) }); }); });
     return out;
   }
-  function exam() {
-    stopTalk();
-    page(['#', 'Home'], '<div class="card"><h2>⏱️ Test conditions</h2><p class="lead">Practice like it is the real test.</p><ul><li><b>20 questions</b> from the whole unit.</li><li><b>One try</b> per question, no hints.</li><li>You will <b>not</b> see if you are right until the end.</li><li>At the end, every miss shows your answer, the right answer and why.</li></ul><p class="small">🔊 Read-aloud still works.</p><div class="actions"><button class="btn primary" id="go">Start the test</button><a class="btn ghost" href="#test">Use the regular practice test instead</a></div></div>');
-    document.getElementById('go').onclick = function () { startRun(testList(), 'exam', 'Test conditions', ['#', 'Home'], true); R.again = exam; };
+  function exam(uid) {
+    stopTalk(); var U = UNIT[uid];
+    page(U ? ['#u/' + U.id, uName(U)] : ['#', 'Home'], '<div class="card"><h2>⏱️ Test conditions' + (U ? ': Unit ' + U.num : '') + '</h2><p class="lead">Practice like it is the real test.</p><ul><li><b>20 questions</b> from ' + (U ? esc(uName(U)) : 'every open unit') + '.</li><li><b>One try</b> per question, no hints.</li><li>You will <b>not</b> see if you are right until the end.</li><li>At the end, every miss shows your answer, the right answer and why.</li></ul><p class="small">🔊 Read-aloud still works.</p><div class="actions"><button class="btn primary" id="go">Start</button><a class="btn ghost" href="#test' + (U ? '/' + U.id : '') + '">Use the regular practice test instead</a></div></div>');
+    document.getElementById('go').onclick = function () { startRun(testList(uid), U ? 'exam:' + U.id : 'exam', 'Test conditions', U ? ['#u/' + U.id, uName(U)] : ['#', 'Home'], true); R.again = function () { exam(uid); }; };
   }
-  function test() { startRun(testList(), 'test', 'Practice test', ['#', 'Home']); R.again = test; }
+  function test(uid) { var U = UNIT[uid]; startRun(testList(uid), U ? 'test:' + U.id : 'test', U ? 'Unit ' + U.num + ' practice test' : 'Practice test', U ? ['#u/' + U.id, uName(U)] : ['#', 'Home']); R.again = function () { test(uid); }; }
 
   /* ---------- short-answer practice ---------- */
   if (!store.wrote) store.wrote = {};
@@ -1002,7 +1308,7 @@
     var WR = openWrites(), idx = -1; WR.forEach(function (w, i) { if (w.id === id) idx = i; }); if (idx < 0) return writeList();
     var w = WR[idx], sc = secOf(w.sec), next = WR[(idx + 1) % WR.length];
     var h = '<div class="card"><div class="qtop"><span>✍️ Short answer</span><span>' + (idx + 1) + ' of ' + WR.length + '</span></div>' +
-      '<div class="small" style="color:' + sc.color + '">' + sc.emoji + ' ' + esc(sc.name) + '</div><div class="qq">' + esc(w.q) + ' ' + sayBtn(w.q) + '</div>' + qb(w.q, 'Unit ' + sc.num + ' short answer') +
+      '<div class="small" style="color:' + sc.color + '">' + sc.emoji + ' ' + esc(sc.name) + '</div><div class="qq">' + esc(w.q) + ' ' + sayBtn(w.q) + '</div>' + qb(w.q, 'Unit ' + unitOf(sc).num + ' short answer') +
       '<textarea id="wtxt" class="wtxt" rows="7" placeholder="Write your answer here, in full sentences."></textarea>' +
       '<div class="actions"><button class="btn primary" id="wchk">Check my answer</button><button class="btn ghost" id="wskip">I\'m stuck: show the key points</button></div><div id="wres"></div></div>';
     page(['#write', 'Short answers'], h);
@@ -1041,7 +1347,8 @@
     stopTalk();
     var h = '<div class="card"><h2>💡 Memory tricks</h2><p class="lead">Quick hooks for the hard parts. The same tricks pop up when you miss a question.</p><h3 class="ch">Big ideas</h3><table class="sheet gtab">' +
       AN.conceptTricks.map(function (t) { return '<tr><td><b>' + esc(t[0]) + '</b></td><td>' + t[1] + '</td></tr>'; }).join('') + '</table>';
-    AN.regions.forEach(function (r) {
+    openUnits().forEach(function (u) { var mx = MIX.filter(function (m) { return m.unit === u.id && secOpen(SEC[m.sec]); }); if (mx.length) h += '<h3 class="ch">' + u.emoji + ' ' + esc(uName(u)) + ': don\u2019t mix these up</h3><table class="sheet gtab">' + mx.map(function (m) { return '<tr><td><b>' + esc(m.title) + '</b></td><td>' + m.trick + '</td></tr>'; }).join('') + '</table>'; });
+    if (secOpen(SEC.major)) AN.regions.forEach(function (r) {
       h += '<h3 class="ch">' + r[2] + ' ' + esc(r[1]) + '</h3><table class="sheet gtab">' + r[3].map(function (id) { return '<tr><td><b>' + esc(MUS[id].name) + '</b></td><td>' + esc(AN.tricks[id] || '') + '</td></tr>'; }).join('') + '</table>';
     });
     page(['#', 'Home'], h + '</div>');
@@ -1080,10 +1387,10 @@
       }
       return h + '</div></div>';
     });
-    var h = '<div class="card noprint"><h2>🖨️ Paper practice test</h2><p class="lead">20 new questions from the whole unit, ready to print. The answer key prints on its own page at the end, so you can check your work after.</p>' +
+    var h = '<div class="card noprint"><h2>🖨️ Paper practice test</h2><p class="lead">20 new questions from every open unit, ready to print. The answer key prints on its own page at the end, so you can check your work after.</p>' +
       '<label class="small"><input type="checkbox" id="pk" checked> Include the answer key</label><div class="actions"><button class="btn primary" id="pp">🖨️ Print</button><button class="btn" id="pn">🔄 New questions</button></div><p class="small">Tip: pictures use color (the asked part is yellow), so a color printer works best. Questions where you tap a picture stay online only.</p></div>' +
-      '<div class="paper"><div class="phead"><b>Muscular System: Practice Test</b><span>Name ______________________ &nbsp; Date __________</span></div>' + qs.join('') + '</div>' +
-      '<div class="paper pkey" id="pkey"><div class="phead"><b>Answer key</b><span>Muscular System: Practice Test</span></div><ol class="klist">' + key.map(function (k) { return '<li><b>' + k.a + '</b><div class="kw">' + (k.w || '') + '</div></li>'; }).join('') + '</ol></div>';
+      '<div class="paper"><div class="phead"><b>Human Anatomy &amp; Physiology: Practice Test</b><span>Name ______________________ &nbsp; Date __________</span></div>' + qs.join('') + '</div>' +
+      '<div class="paper pkey" id="pkey"><div class="phead"><b>Answer key</b><span>Human Anatomy &amp; Physiology: Practice Test</span></div><ol class="klist">' + key.map(function (k) { return '<li><b>' + k.a + '</b><div class="kw">' + (k.w || '') + '</div></li>'; }).join('') + '</ol></div>';
     page(['#', 'Home'], h);
     app.querySelectorAll('.ppic[data-hl]').forEach(function (d) {
       var p = d.getAttribute('data-hl'); if (!p) return; hlParts(d, p, d.getAttribute('data-cls') || 'hl');
@@ -1132,7 +1439,7 @@
     var st = warmStreak();
     page(['#', 'Home'], '<div class="card"><h2>☀️ Daily warm-up</h2><p class="lead">10 quick questions, about 5 minutes. A little every day sticks better than a lot the night before.</p><ul>' +
       (w.misses ? '<li><b>' + w.misses + '</b> question' + (w.misses === 1 ? '' : 's') + ' you missed before</li>' : '') +
-      '<li>Extra practice in <b>' + esc(w.weak.join(' and ')) + '</b> (your lowest or least-practiced areas)</li><li>The rest mixed from the whole unit</li></ul>' +
+      '<li>Extra practice in <b>' + esc(w.weak.join(' and ')) + '</b> (your lowest or least-practiced areas)</li><li>The rest mixed from every open unit</li></ul>' +
       (warmDone() ? '<p class="small">✅ You already did today\'s warm-up. Another round is fine too.</p>' : '') +
       (st ? '<p class="small">🔥 ' + st + '-day streak' + (warmDone() ? '' : '. Keep it going!') + '</p>' : '') +
       '<div class="actions"><button class="btn primary" id="go">Start</button></div></div>');
@@ -1143,17 +1450,19 @@
     if (!w || w.last !== t) { var streak = (w && w.last === dayBefore(t)) ? w.streak + 1 : 1; store.warm = { last: t, streak: streak, days: ((w && w.days) || 0) + 1 }; save(); return true; }
     return false;
   }
-  function testList() {
-    var groups = allIds(), list = [], seen = {};
-    // 20: lean on naming muscles (8), then the rest
+  function testList(uid, n) {
+    n = n || 20;
+    var U = UNIT[uid], groups = allIds().filter(function (g) { return !U || SEC[g.s].unit === U.id; }), list = [], seen = {};
+    // Unit 4: lean on naming muscles, then the rest. Other units (and the whole course): spread evenly over the sections
     var want = { name: 6, major: 5, layers: 2, sarc: 3, slide: 2, energy: 2 };
+    if (uid !== 'u4') { want = {}; var ss = {}; groups.forEach(function (g) { ss[g.s] = 1; }); var sk = shuffle(Object.keys(ss)); sk.forEach(function (k, i) { want[k] = Math.floor(n / sk.length) + (i < n % sk.length ? 1 : 0); }); }
     Object.keys(want).forEach(function (sid) {
       var g = shuffle(groups.filter(function (x) { return x.s === sid; }));
       if (!g.length) return;      /* closed unit (2026-12-11) */
       var n = 0, k = 0;
       while (n < want[sid] && k < 200) { var grp = g[k % g.length]; var id = grp.list.pop(); k++; if (id && !seen[id]) { seen[id] = 1; list.push(id); n++; } }
     });
-    for (var f = 0; list.length < 20 && groups.length && f < 400; f++) { var fid = groups[f % groups.length].list.pop(); if (fid && !seen[fid]) { seen[fid] = 1; list.push(fid); } }      /* units closed: fill to 20 from the open ones */
+    for (var f = 0; list.length < n && groups.length && f < 400; f++) { var fid = groups[f % groups.length].list.pop(); if (fid && !seen[fid]) { seen[fid] = 1; list.push(fid); } }      /* units closed: fill to 20 from the open ones */
     return shuffle(list);
   }
   function review() {
@@ -1216,6 +1525,7 @@
     energy: ['Energy and responses words', function () { return vocDeck('energy'); }]
   };
   var DECKSEC = { parts: 'name', muscles: 'major', oi: 'major', major: 'major', layers: 'layers', sarc: 'sarc', slide: 'slide', energy: 'energy' };
+  NEWSECS.forEach(function (sc) { if (AN.vocab.filter(function (v) { return v[2] === sc.id; }).length >= 4) { DECKS[sc.id] = [sc.name + ' (Unit ' + unitOf(sc).num + ')', function () { return vocDeck(sc.id); }]; DECKSEC[sc.id] = sc.id; } });
   function vocDeck(sec) { return AN.vocab.filter(function (v) { return v[2] === sec; }).map(function (v) { return [v[0], cap(v[1]) + '.']; }); }
   function cards(deck) {
     stopTalk();
@@ -1320,7 +1630,8 @@
   function progressPage() {
     stopTalk();
     var rows = '', weak = [];
-    SECTIONS.forEach(function (s) {
+    openUnits().forEach(function (u) { var us = unitStats(u); rows += '<tr class="unithead"><td><a href="#u/' + u.id + '">' + u.emoji + ' ' + esc(uName(u)) + '</a><div class="small">' + us.tried + ' of ' + us.total + ' tried</div></td><td class="pcell">' + (us.avg === null ? '<span class="small">not started</span>' : pbar(us.avg) + '<b>' + us.avg + '%</b>') + '</td></tr>';
+    u.secs.filter(secOpen).forEach(function (s) {
       rows += '<tr class="sechead"><td colspan="2" style="color:' + s.color + '">' + s.emoji + ' ' + esc(s.name) + '</td></tr>';
       s.acts.forEach(function (a) {
         var b = best(s.id + ':' + a.id);
@@ -1328,14 +1639,15 @@
         rows += '<tr><td><a href="#a/' + s.id + '/' + a.id + '">' + a.icon + ' ' + esc(a.name) + '</a></td><td class="pcell">' + (b === undefined ? '<span class="small">not tried</span>' : '<div class="pbar"><i style="width:' + b + '%;background:' + (b >= 80 ? 'var(--good)' : b >= 60 ? 'var(--yellow)' : 'var(--bad)') + '"></i></div><b>' + b + '%</b>') + '</td></tr>';
       });
     });
-    rows += '<tr class="sechead"><td colspan="2" style="color:#f5c537">🗺️ Body regions</td></tr>';
+    if (u.id === 'u4' && secOpen(SEC.major)) { rows += '<tr class="sechead"><td colspan="2" style="color:#f5c537">🗺️ Body regions</td></tr>';
     AN.regions.forEach(function (r) {
       var b = best('reg:' + r[0]);
       rows += '<tr><td><a href="#reg/' + r[0] + '">' + r[2] + ' ' + esc(r[1]) + '</a></td><td class="pcell">' + (b === undefined ? '<span class="small">not tried</span>' : '<div class="pbar"><i style="width:' + b + '%;background:' + (b >= 80 ? 'var(--good)' : b >= 60 ? 'var(--yellow)' : 'var(--bad)') + '"></i></div><b>' + b + '%</b>') + '</td></tr>';
+    }); }
     });
     var nBank = Object.keys(store.bank).length;
-    var h = '<div class="card"><h2>📊 My progress</h2><p class="lead">Your best first-try score on each activity. Green is 80% or more. Saved on this device only.</p>' +
-      '<div class="quick"><button class="qk" id="weak">💪 Practice my weak spots</button>' + (nBank ? '<a class="qk" href="#review">🔁 Review ' + nBank + (nBank === 1 ? ' mistake' : ' mistakes') + '</a>' : '') + '<a class="qk" href="#test">📝 Practice test' + (best('test') !== undefined ? ' (best ' + best('test') + '%)' : '') + '</a><button class="qk" id="share">📋 Send my progress</button></div><div id="sharebox"></div>' +
+    var h = '<div class="card"><h2>📊 My progress</h2><p class="lead">Your best first-try score on each activity, unit by unit. Green is 80% or more. Saved on this device only.</p>' +
+      '<div class="quick"><button class="qk" id="weak">💪 Practice my weak spots</button>' + (nBank ? '<a class="qk" href="#review">🔁 Review ' + nBank + (nBank === 1 ? ' mistake' : ' mistakes') + '</a>' : '') + '<a class="qk" href="#final">🎓 Practice final' + (best('final') !== undefined ? ' (best ' + best('final') + '%)' : '') + '</a><button class="qk" id="share">📋 Send my progress</button></div><div id="sharebox"></div>' +
       nextCard() + '<table class="prog">' + rows + '</table></div>';
     page(['#', 'Home'], h);
     document.getElementById('weak').onclick = function () {
@@ -1363,17 +1675,23 @@
   }
   function progressText() {
     var d = new Date(), L = [];
-    L.push('Muscle Study progress (asl.cool/anatomy), ' + d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) + ' ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }));
+    L.push('Human Anatomy & Physiology progress (asl.cool/anatomy), ' + d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) + ' ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }));
     L.push('');
-    L.push('Practice test best: ' + (best('test') === undefined ? 'not tried' : best('test') + '%'));
+    L.push('Practice final best: ' + (best('final') === undefined ? 'not tried' : best('final') + '%'));
+    L.push('Lab practical best: ' + (best('practical') === undefined ? 'not tried' : best('practical') + '%'));
+    L.push('Practice test (all units) best: ' + (best('test') === undefined ? 'not tried' : best('test') + '%'));
     L.push('Test conditions best: ' + (best('exam') === undefined ? 'not tried' : best('exam') + '%'));
     var st = warmStreak(); L.push('Daily warm-up: ' + (store.warm ? (st ? st + '-day streak, ' : 'no streak right now, ') + store.warm.days + ' day' + (store.warm.days === 1 ? '' : 's') + ' in all' : 'not tried'));
     L.push('Questions answered: ' + (store.answered || 0));
     var wk = Object.keys(store.wrote || {}); L.push('Short answers: ' + (wk.length ? wk.length + ' of ' + AN.write.length + ' tried, average ' + Math.round(wk.reduce(function (t, k) { return t + store.wrote[k]; }, 0) / wk.length) + '% of key points' : 'not tried'));
     L.push('Saved mistakes to review: ' + Object.keys(store.bank).length);
+    if (store.plan && store.plan.date && planDays() !== null && planDays() >= 0) L.push('Next test: ' + store.plan.date + ' (' + planDays() + ' days away)');
+    L.push('');
+    L.push('By unit (average of the activities tried):');
+    openUnits().forEach(function (u) { var us = unitStats(u), t = best('test:' + u.id); L.push('  ' + uName(u) + ': ' + (us.avg === null ? 'not started' : us.avg + '%, ' + us.tried + ' of ' + us.total + ' activities tried') + (t !== undefined ? '; unit practice test best ' + t + '%' : '')); });
     var strong = [], work = [], none = 0;
-    SECTIONS.forEach(function (sc) { sc.acts.forEach(function (a) { var b = best(sc.id + ':' + a.id); var nm = sc.name + ' > ' + a.name; if (b === undefined) none++; else if (b >= 80) strong.push(nm + ' ' + b + '%'); else work.push({ t: nm + ' ' + b + '%', b: b }); }); });
-    AN.regions.forEach(function (r) { var b = best('reg:' + r[0]); var nm = 'Body region > ' + r[1]; if (b === undefined) none++; else if (b >= 80) strong.push(nm + ' ' + b + '%'); else work.push({ t: nm + ' ' + b + '%', b: b }); });
+    SECTIONS.filter(secOpen).forEach(function (sc) { sc.acts.forEach(function (a) { var b = best(sc.id + ':' + a.id); var nm = 'Unit ' + unitOf(sc).num + ' > ' + sc.name + ' > ' + a.name; if (b === undefined) none++; else if (b >= 80) strong.push(nm + ' ' + b + '%'); else work.push({ t: nm + ' ' + b + '%', b: b }); }); });
+    if (secOpen(SEC.major)) AN.regions.forEach(function (r) { var b = best('reg:' + r[0]); var nm = 'Unit 4 > Body region > ' + r[1]; if (b === undefined) none++; else if (b >= 80) strong.push(nm + ' ' + b + '%'); else work.push({ t: nm + ' ' + b + '%', b: b }); });
     work.sort(function (x, y) { return x.b - y.b; });
     L.push('');
     L.push('Needs work (under 80%):' + (work.length ? '' : ' none'));
@@ -1407,7 +1725,7 @@
     if (id && (!sc || !secOpen(sc) || (!arcade && kOff('#cards/' + id)))) return page(['#', 'Home'], '<div class="card"><h2>Not open yet</h2><p class="lead">Your teacher hasn’t opened this yet.</p></div>');
     var back = sc ? ['#s/' + sc.id, sc.name] : ['#', 'Home'];
     page(null, '<div id="kit-tool"></div>'); var el = document.getElementById('kit-tool');
-    if (arcade && window.KARC) return KARC.mount(el, { theme: 'pulse', game: p[1], title: sc ? 'Unit ' + sc.num + ': ' + sc.name : 'Every open unit', back: back, readAloud: true, other: '#arcade/' + (p[1] === 'cones' ? 'drag' : 'cones') + (sc ? '/' + sc.id : ''),
+    if (arcade && window.KARC) return KARC.mount(el, { theme: 'pulse', game: p[1], title: sc ? 'Unit ' + unitOf(sc).num + ': ' + sc.name : 'Every open unit', back: back, readAloud: true, other: '#arcade/' + (p[1] === 'cones' ? 'drag' : 'cones') + (sc ? '/' + sc.id : ''),
       items: (sc ? [sc] : openSecs()).reduce(function (a, x) { return a.concat(kItems(x)); }, []) });
     if (!arcade && window.KPRES && sc) return KPRES.mount(el, { title: DECKS[id][0] + ' flashcards', back: back, readAloud: true, labels: ['Term', 'Meaning'], cards: DECKS[id][1]().filter(function (c) { return !qo(c[0]); }) });
     return home();
@@ -1418,8 +1736,8 @@
   function gamesCard() { return '<div class="sem">Games</div><div class="card"><p class="small" style="margin-top:0">Play solo any time, at your own pace. Or play together in class: your teacher puts a game on the board, and you join with a code.</p><div class="actions" style="margin-top:0"><a class="btn primary" href="#join">🙋 Join a class game</a><a class="btn" href="#solo">🎮 Play solo</a><a class="btn ghost" href="#classgames">📽️ Run a class game (teachers)</a></div></div>'; }
   function classPack(mode) {
     function lit(html, p) { return p ? html.replace(new RegExp('class="hot([^"]*)" data-p="' + p + '"', 'g'), 'class="hot$1 hl" data-p="' + p + '"') : html; }
-    var cfg = { site: 'anatomy', name: 'Anatomy: Muscles', url: 'asl.cool/anatomy',
-      units: SECTIONS.filter(function (s) { return unitOpen('u' + s.num); }).map(function (s) { return { id: s.id, name: s.num + '. ' + s.name }; }),
+    var cfg = { site: 'anatomy', name: 'Human Anatomy & Physiology', url: 'asl.cool/anatomy',
+      units: SECTIONS.filter(secOpen).map(function (s) { return { id: s.id, name: 'Unit ' + unitOf(s).num + ' · ' + s.name }; }),
       bank: function (ids) { var out = [], seen = {}; SECTIONS.forEach(function (s) { if (ids.indexOf(s.id) < 0) return; s.acts.forEach(function (a) { if (!a.gen) return; a.gen().forEach(function (id) {
         if (seen[id] || qo(qText(id))) return; seen[id] = 1; var it; try { it = makeItem(id); } catch (e) { return; }
         if (!it || it.type !== 'mc' || !it.ch || it.ch.length < 2) return;
@@ -1437,7 +1755,13 @@
     var h = location.hash.replace(/^#\/?/, '');
     var p = h.split('/');
     if (p[0] === 'go') return home(p.slice(1));
-    if (p[0] === 'all') return homeAll();
+    if (p[0] === 'all') return courseHome();
+    if (p[0] === 'u') return unitPage(p[1]);
+    if (p[0] === 'final') return finalPage();
+    if (p[0] === 'practical') return practicalPage(p[1]);
+    if (p[0] === 'mix') return mixPage(p);
+    if (p[0] === 'plan') return planPage();
+    if (p[0] === 'packet') return packetPage(p[1]);
     if (p[0] === 'classgames' || p[0] === 'solo' || /^join/.test(p[0])) return classPack(p[0] === 'classgames' ? 'host' : p[0] === 'solo' ? 'solo' : 'join');
     if (p[0] === 's') return secPage(p[1], p[2] || '');
     if (p[0] === 'a') {
@@ -1448,7 +1772,7 @@
     if (p[0] === 'x') return explore(p[1]);
     if (p[0] === 'tissues') return tissuesPage();
     if (p[0] === 'sheet') return sheet();
-    if (p[0] === 'guide') return guide();
+    if (p[0] === 'guide') return guide(p[1]);
     if (p[0] === 'cards') return cards(p[1]);
     if (p[0] === 'arcade' || p[0] === 'present') return kitTool(p);
     if (p[0] === 'regions') return regionsPage();
@@ -1456,8 +1780,8 @@
     if (p[0] === 'moves') return movesPage();
     if (p[0] === 'myo') return myoLab();
     if (p[0] === 'progress') return progressPage();
-    if (p[0] === 'test') return test();
-    if (p[0] === 'exam') return exam();
+    if (p[0] === 'test') return test(p[1]);
+    if (p[0] === 'exam') return exam(p[1]);
     if (p[0] === 'warm') return warmup();
     if (p[0] === 'print') return printTest();
     if (p[0] === 'write') return p[1] ? writeOne(p[1]) : writeList();
