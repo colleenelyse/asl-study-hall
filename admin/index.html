@@ -200,6 +200,7 @@ table.g tr:hover td,table.g tr:hover th.rowh{background:#F4F7FF}
       <h2>Contact notes</h2>
       <p class="lead">Notes people send from the “💬 Contact the creator” box at the bottom of the study sites. Each one is also emailed to your school address. They are kept here for 1 year. Thank-yous have their own tab: Thanks.</p>
       <div class="tools-top" id="ccfilters" role="group" aria-label="Show"></div>
+      <div class="row" style="margin:0 0 12px"><button type="button" class="btn1" id="cccopy">Copy for Claude</button><span class="hint" id="cccopymsg" aria-live="polite">Tick notes to copy just those; otherwise it copies every note shown. Emails and names are left out.</span></div>
       <div class="list" id="cclist"><p class="empty">Loading…</p></div>
     </section>
 
@@ -522,14 +523,28 @@ table.g tr:hover td,table.g tr:hover th.rowh{background:#F4F7FF}
     if (e.target.hasAttribute('data-rdel') && confirm('Delete this note from ' + r.name + '? It disappears from their My requests too, and can’t be brought back.')) {
       try { await rqCall({ action: 'delete', id: r.id }); rq = rq.filter(x => x !== r); rqSel.delete(r.id); drawRequests(); } catch (err) { msg.textContent = err.message; } } });
   /* ---------- Contact notes (2026-12-12): the saved "Contact the creator" notes (contact-worker.js), through /admin/contact with her password proof ---------- */
-  let cc = null, ccKinds = {}, ccFilter = 'new';
+  let cc = null, ccKinds = {}, ccFilter = 'new', ccTM = false; const ccSel = new Set();
+  /* 2026-12-12 answer from admin: sent from her school Gmail (the Requests page's connected script), only when she clicks Send */
+  const day1 = t => new Date(t).toLocaleDateString([], { month: 'short', day: 'numeric' });
+  const ccAnswer = x => !x.reply ? '' : `${(x.answers || []).map(a => `<div class="meta" style="display:block;margin-top:6px">↩️ You answered ${day1(a.t)}: <span style="white-space:pre-wrap">${esc(a.text)}</span></div>`).join('')}
+    <details class="ccans" style="margin-top:8px"><summary style="cursor:pointer;font-weight:700;min-height:32px">✉️ ${(x.answers || []).length ? 'Answer again' : 'Write an answer'}</summary>
+      ${ccTM ? `<label for="ca-${esc(x.id)}" style="margin-top:6px">Your answer to ${esc(x.reply)} <span class="hint">(sent from your school Gmail; their note is quoted below it)</span></label><textarea id="ca-${esc(x.id)}" data-atext maxlength="5000" rows="4"></textarea>
+      <div class="row" style="margin-top:6px"><button type="button" class="btn1 sm" data-asend>Send from my school Gmail</button><span class="hint" data-amsg aria-live="polite"></span></div>`
+      : `<p class="hint">To answer from here, first connect your school Gmail: <a href="#requests">Requests</a> › ✉️ Emails to teachers (one time). Or use the email link above.</p>`}</details>`;
+  async function ccSend(e, x, redraw) { const box = e.target.closest('.rq'), ta = box.querySelector('[data-atext]'), msg = box.querySelector('[data-amsg]');
+    if (ta.value.trim().length < 2) { msg.textContent = 'Write your answer first.'; ta.focus(); return; }
+    if (!confirm('Send this answer to ' + x.reply + ' from your school Gmail?')) return;
+    e.target.disabled = true; msg.textContent = 'Sending…';
+    try { const d = await ccCall({ action: 'reply', id: x.id, text: ta.value }); Object.assign(x, d.note); redraw();
+      const m2 = $(`.rq[data-id="${x.id}"] .meta`); if (m2) m2.insertAdjacentHTML('beforeend', ' · <b>Sent ✓</b>'); }
+    catch (err) { msg.textContent = err.message; e.target.disabled = false; } }
   async function ccCall(body) {
     const r = await fetch('/admin/contact', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ proof: tob64(await pbkdf2(curPw, b64(state.vsalt), ITER)) }, body)) }), d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(d.error || 'That didn’t work. Try again.'); return d;
   }
   async function loadContact() {
     $('#cclist').innerHTML = '<p class="empty">Loading…</p>';
-    try { const d = await ccCall({ action: 'list' }); cc = d.notes; ccKinds = d.kinds || {}; drawContact(); drawThanks(); } catch (e) { $('#cclist').innerHTML = '<p class="empty bad">' + esc(e.message) + '</p>'; }
+    try { const d = await ccCall({ action: 'list' }); cc = d.notes; ccKinds = d.kinds || {}; ccTM = !!d.teacherMail; drawContact(); drawThanks(); } catch (e) { $('#cclist').innerHTML = '<p class="empty bad">' + esc(e.message) + '</p>'; }
   }
   const ccOnly = () => (cc || []).filter(x => x.kind !== 'thanks');      // 2026-12-12 thanks have their own tab
   function drawContact() {
@@ -537,11 +552,13 @@ table.g tr:hover td,table.g tr:hover th.rowh{background:#F4F7FF}
     $('#n-contact').textContent = n('new') || '';
     $('#ccfilters').innerHTML = [['new', 'New'], ['done', 'Handled'], ['all', 'All']].map(([k, l]) => `<button type="button" class="btn2 sm fbtn" data-cf="${k}" aria-pressed="${ccFilter === k}">${l} (${n(k)})</button>`).join('');
     const list = ccOnly().filter(x => ccFilter === 'all' || (ccFilter === 'done' ? x.done : !x.done));
-    $('#cclist').innerHTML = list.map(x => `<div class="item rq ccn" data-id="${esc(x.id)}"><div class="sum"><span class="tt" style="white-space:normal">
+    $('#cclist').innerHTML = list.map(x => `<div class="item rq ccn" data-id="${esc(x.id)}"><div class="sum">
+        <input type="checkbox" class="sel" data-csel ${ccSel.has(x.id) ? 'checked' : ''} aria-label="Pick this note for Copy for Claude"><span class="tt" style="white-space:normal">
         <span class="meta"><span class="pill ${x.done ? 'on' : 'off'}">${x.done ? 'Handled' : 'New'}</span> ${esc(ccKinds[x.kind] || x.kind)} · <b>${esc(x.site || 'a site')}</b> · ${new Date(x.at).toLocaleString([], { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })}</span>
         ${x.page ? `<span class="meta" style="display:block">Page: ${esc(x.page)}</span>` : ''}
         <p class="txt" style="white-space:pre-wrap">${esc(x.text)}</p>
         <span class="meta" style="display:block">${x.reply ? `Wants an answer: <a href="mailto:${esc(x.reply)}?subject=${encodeURIComponent('Re: your note on ' + (x.site || 'asl.cool'))}">${esc(x.reply)}</a>` : 'No email left, so there is no way to answer.'}${/^failed/.test(x.mail || '') ? ' · <b>The email to you didn’t send</b>, so this is the only copy.' : ''}</span>
+        ${ccAnswer(x)}
         <div class="row" style="margin-top:8px"><button type="button" class="btn2 sm" data-cdone>${x.done ? 'Mark as new' : 'Mark as handled'}</button><span class="hint" data-cmsg></span><span style="flex:1"></span><button type="button" class="btn3 danger" data-cdel>Delete</button></div>
       </span></div></div>`).join('') || `<p class="empty">${ccOnly().length ? 'Nothing here. Try another filter above.' : 'No notes yet.'}</p>`;
   }
@@ -561,18 +578,33 @@ table.g tr:hover td,table.g tr:hover th.rowh{background:#F4F7FF}
         <span class="meta" style="display:block">From: <b>${x.name ? esc(x.name) : 'no name given'}</b>${x.page ? ' · Page: ' + esc(x.page) : ''}</span>
         <p class="txt" style="white-space:pre-wrap">${x.text ? esc(x.text) : '<i>No comment, just a thank you.</i>'}</p>
         <span class="meta" style="display:block">${x.reply ? `Email: <a href="mailto:${esc(x.reply)}?subject=${encodeURIComponent('Thank you for your note about ' + (x.site || 'asl.cool'))}">${esc(x.reply)}</a>` : 'No email given.'}</span>
+        ${ccAnswer(x)}
         <div class="row" style="margin-top:8px"><button type="button" class="btn2 sm" data-tdone>${x.done ? 'Mark as new' : 'Mark as read'}</button><span class="hint" data-tmsg></span><span style="flex:1"></span><button type="button" class="btn3 danger" data-tdel>Delete</button></div>
       </span></div></div>`).join('') || `<p class="empty">${all.length ? 'Nothing here. Try another choice above.' : 'No thank-yous yet.'}</p>`;
   }
   $('#tyfilters').addEventListener('click', e => { const b = e.target.closest('[data-tf]'); if (b) { tyFilter = b.dataset.tf; drawThanks(); } });
   $('#tyclasses').addEventListener('click', e => { const b = e.target.closest('[data-tc]'); if (b) { tyClass = b.dataset.tc; drawThanks(); } });
   $('#tylist').addEventListener('click', async e => { const box = e.target.closest('.tyn'); if (!box) return; const x = cc.find(y => y.id === box.dataset.id), msg = box.querySelector('[data-tmsg]');
+    if (e.target.hasAttribute('data-asend')) return ccSend(e, x, drawThanks);
     if (e.target.hasAttribute('data-tdone')) { e.target.disabled = true; msg.textContent = 'Saving…';
       try { const d = await ccCall({ action: 'update', id: x.id, done: !x.done }); Object.assign(x, d.note); drawThanks(); } catch (err) { msg.textContent = err.message; e.target.disabled = false; } }
     if (e.target.hasAttribute('data-tdel') && confirm('Delete this thank-you? It can’t be brought back. (The email copy in your inbox stays.)')) {
       try { await ccCall({ action: 'delete', id: x.id }); cc = cc.filter(y => y !== x); drawThanks(); } catch (err) { msg.textContent = err.message; } } });
   $('#ccfilters').addEventListener('click', e => { const b = e.target.closest('[data-cf]'); if (b) { ccFilter = b.dataset.cf; drawContact(); } });
+  $('#cclist').addEventListener('change', e => { const box = e.target.closest('.ccn'); if (box && e.target.hasAttribute('data-csel')) { e.target.checked ? ccSel.add(box.dataset.id) : ccSel.delete(box.dataset.id); } });
+  /* 2026-12-12 Copy for Claude on Contact notes (like Requests): the picked notes, or every note shown; no emails or names */
+  $('#cccopy').onclick = () => {
+    const shown = ccOnly().filter(x => ccFilter === 'all' || (ccFilter === 'done' ? x.done : !x.done)), picked = ccOnly().filter(x => ccSel.has(x.id)), list = picked.length ? picked : shown;
+    if (!list.length) { $('#cccopymsg').textContent = 'There are no notes to copy here.'; return; }
+    const text = ['Notes from the “Contact the creator” box on my asl.cool study sites (' + list.length + '). Read CLAUDE.md and dev/UNIVERSAL-DESIGN.md first.',
+      'For each one: find the site files, check whether the note is right (never guess at content: tell me if a fact or answer needs checking), and say what you would change before changing it.',
+      'Questions and comments may need no change at all: then just say so. Group notes that are about the same thing. Nothing goes live until I say "make it live".', '',
+      ...list.map((x, i) => [(i + 1) + '. [' + (ccKinds[x.kind] || x.kind) + '] ' + (x.site || 'a site') + (x.page ? ' (page: asl.cool' + x.page + ')' : ''),
+        '   Sent ' + new Date(x.at).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' }) + (x.done ? ' (handled)' : ''), '   "' + String(x.text || '').replace(/\s*\n\s*/g, ' / ') + '"'].join('\n'))].join('\n');
+    navigator.clipboard.writeText(text).then(() => { $('#cccopymsg').textContent = 'Copied ' + plural(list.length, 'note') + '. Paste it into Claude.'; }, () => prompt('Copy this for Claude:', text));
+  };
   $('#cclist').addEventListener('click', async e => { const box = e.target.closest('.ccn'); if (!box) return; const x = cc.find(y => y.id === box.dataset.id), msg = box.querySelector('[data-cmsg]');
+    if (e.target.hasAttribute('data-asend')) return ccSend(e, x, drawContact);
     if (e.target.hasAttribute('data-cdone')) { e.target.disabled = true; msg.textContent = 'Saving…';
       try { const d = await ccCall({ action: 'update', id: x.id, done: !x.done }); Object.assign(x, d.note); drawContact(); } catch (err) { msg.textContent = err.message; e.target.disabled = false; } }
     if (e.target.hasAttribute('data-cdel') && confirm('Delete this note? It can’t be brought back. (The email copy in your inbox stays.)')) {
@@ -619,7 +651,7 @@ table.g tr:hover td,table.g tr:hover th.rowh{background:#F4F7FF}
       $('#m1').textContent = ''; $('#step1').hidden = true; $('#step2').hidden = false; draw(); drawShares(); drawClasses(); drawProducts();
       if (added) { $('#added').innerHTML = `<div class="notice">${added}</div>`; touch(); }
       go(location.hash.slice(1) || 'buttons', false);
-      if (location.hash !== '#contact' && location.hash !== '#thanks') ccCall({ action: 'list' }).then(d => { cc = d.notes; ccKinds = d.kinds || {}; $('#n-contact').textContent = cc.filter(x => !x.done && x.kind !== 'thanks').length || ''; $('#n-thanks').textContent = cc.filter(x => !x.done && x.kind === 'thanks').length || ''; }).catch(() => {});
+      if (location.hash !== '#contact' && location.hash !== '#thanks') ccCall({ action: 'list' }).then(d => { cc = d.notes; ccKinds = d.kinds || {}; ccTM = !!d.teacherMail; $('#n-contact').textContent = cc.filter(x => !x.done && x.kind !== 'thanks').length || ''; $('#n-thanks').textContent = cc.filter(x => !x.done && x.kind === 'thanks').length || ''; }).catch(() => {});
       if (location.hash !== '#requests') rqCall({ action: 'list' }).then(d => { rq = d.requests; rqTypes = d.types; rqSites = d.sites; $('#n-requests').textContent = rq.filter(r => r.status === 'new' || r.status === 'colleen').length || ''; }).catch(() => {});
     } catch (err) { $('#m1').textContent = err.message === 'nolock' ? 'Could not reach asl.cool. Check the internet connection.' : "That's not the current password."; }
   };
