@@ -508,7 +508,7 @@ FS.U[2] = {
       c: ['A close-up photo; the rulers show the true size of the shoe print', 'An overall photo; the rulers show where the room is', 'A mid-range photo; the rulers show what is near the print', 'A close-up photo; the rulers are the evidence numbers'],
       w: ['Right. The print fills the frame (close-up), and a scale lets the lab measure it later.', 'An overall photo shows the whole scene and its surroundings, not one print.', 'A mid-range photo shows the evidence together with what is near it, like a doorway.', 'It is a close-up, but rulers are a scale for size. Numbered evidence markers are different.'],
       h: 'How much of the frame does the print fill?', sol: ['One item filling the frame = close-up.', 'Rulers = scale, so the size can be measured.'], lvl: 1 },
-    { t: '2.4', q: 'At a crash scene, deputies set up this tripod tool to measure the exact position of each car and piece of debris. Which of the 7 S’s does this help with most?',
+    { t: '2.4', q: 'At a crash scene, investigators set up this tripod tool to measure the exact position of each car and piece of debris. Which of the 7 S’s does this help with most?',
       f: { d: 'photo', p: 'u2-total-station', cap: false },
       c: ['Sketch the scene', 'See the scene', 'Separate the witnesses', 'Secure the evidence'],
       w: ['Right. Exact measurements are what make the sketch accurate and drawn to scale.', 'See the scene is taking photographs. This tool measures positions.', 'Separating witnesses has nothing to do with measuring.', 'Secure the evidence is packaging and the chain of custody.'],

@@ -52,17 +52,17 @@ FS.photos['u1-larva-sem'] = { src: 'img/u1/screwworm-larva-mouth-hooks.jpg',
   cap: 'The front end of a screwworm maggot (a blowfly) under a scanning electron microscope. You can see the two curved mouth hooks and the rings of tiny spines that help it crawl.',
   by: 'CSIRO Entomology', lic: 'CC BY 3.0', page: U1W + 'CSIRO_ScienceImage_52_Screw_Worm_Fly_Larvae_Through_Electron_Microscope.jpg' };
 
-FS.photos['u1-me-office'] = { src: 'img/u1/medical-examiner-office.jpg',
-  alt: 'A tall stone office building with a glass entrance. Letters on the wall read Office of Chief Medical Examiner. A black SUV with a medical examiner seal is parked in front.',
-  cap: 'The Office of Chief Medical Examiner of the City of New York. Medical examiners investigate deaths and record the cause and manner of death.',
+FS.photos['u1-me-office'] = { made: 'made', src: 'img/u1/made/medical-examiner.jpg',
+  alt: 'A doctor in a white coat, glasses, a mask, and blue gloves sits at an office desk filling in a long printed form. Framed diplomas and an empty X-ray light box hang on the wall behind her.',
+  cap: 'A medical examiner (a doctor who investigates deaths) fills in a death certificate, recording the cause and manner of death.',
   by: 'Ajay Suresh', lic: 'CC BY 2.0', page: U1W + 'Office_of_Chief_Medical_Examiner_of_the_City_of_New_York_(OCME)_(51709672338).jpg' };
 
-FS.photos['u1-weather-shelter'] = { src: 'img/u1/weather-shelter.jpg',
-  alt: 'A white wooden box with slatted sides on tall metal legs, standing on grass at a weather station.',
-  cap: 'A weather station shelter in New Jersey. The slatted white box keeps thermometers in the shade so they record the true air temperature, including each day’s high and low.',
+FS.photos['u1-weather-shelter'] = { made: 'made', src: 'img/u1/made/weather-shelter.jpg',
+  alt: 'A white wooden box with slatted sides on tall metal legs stands on grass at a fenced weather station, beside a metal rain gauge and a pole with a wind vane.',
+  cap: 'A weather station shelter. The slatted white box keeps thermometers in the shade so they record the true air temperature, including each day’s high and low.',
   by: 'Famartin', lic: 'CC BY-SA 4.0', page: U1W + '2024-04-26_14_44_48_A_Cotton_Region_Shelter_at_the_weather_station_at_the_Rutgers_Gardens_in_North_Brunswick_Township,_Middlesex_County,_New_Jersey.jpg' };
 
-FS.photos['u1-weather-reading'] = { src: 'img/u1/weather-data-reading.jpg',
-  alt: 'A man in a winter jacket and backpack stands in the snow beside an open white weather shelter, holding a metal rain gauge tube.',
-  cap: 'A worker at Mount Rainier National Park collects data at a weather station. Records like these give investigators the daily highs and lows they need for degree days.',
+FS.photos['u1-weather-reading'] = { made: 'made', src: 'img/u1/made/weather-reading.jpg',
+  alt: 'A man in a green fleece jacket with a long braid stands at an open white slatted weather shelter, writing on a clipboard. Inside the shelter are an upright thermometer and two long thermometers lying almost flat.',
+  cap: 'A weather observer reads the thermometers that record the high and the low inside the shelter. Records like these give investigators the daily highs and lows they need for degree days.',
   by: 'Curt Jacquot, National Park Service', lic: 'CC BY 2.0', page: U1W + 'Gathering_Weather_Data_1_(11917508165).jpg' };
