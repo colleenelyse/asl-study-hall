@@ -273,7 +273,7 @@ window.CC = window.CC || {};
   X.push({ id: 'wear', title: 'Tire wear patterns', units: ['tires'], dur: 5.2, w: 640, h: 290,
     match: /wear (on|along|down|in|pattern)|worn (on|down|in|along|out on)|edges?\b|\bcenter\b|middle|cupp|scallop|feather|over-?inflat|under-?inflat/i,
     skip: /bead|drop center|\brim\b|sipe|siping|tread does|jobs/i,
-    lesson: /Wear patterns|Tire pressure/i,
+    lesson: /Wear patterns/i,
     cap: 'Worn down the middle means too much air (over-inflated). Worn on both edges means too little air (under-inflated). Worn on one edge means an alignment problem. Cupping (scalloped dips) means worn shocks or a balance problem.',
     art: function () {
       var s = tx(320, 30, 'Tread, cut across. The worn-away rubber fades out.', { a: 'middle', s: 15, f: MUTE });
@@ -1012,6 +1012,605 @@ window.CC = window.CC || {};
       return s;
     } });
 
+  /* ---------- third set (2026-12-13): safety, tires, tools, used cars, and detailing questions still without an animation ---------- */
+  function hexP(cx, cy, r, a0) { var p = []; for (var k = 0; k < 6; k++) { var a = ((a0 || 0) + 60 * k) * Math.PI / 180; p.push([(cx + r * Math.cos(a)).toFixed(1), (cy - r * Math.sin(a)).toFixed(1)]); } return pts(p); }
+  function panel(x, y, w, h, col) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="10" fill="#1b1e3a" stroke="' + (col || '#353a62') + '" stroke-width="2"/>'; }
+  function flame(cx, base, k, col) {
+    function P(dx, dy) { return (cx + dx * k).toFixed(1) + ' ' + (base - dy * k).toFixed(1); }
+    return '<path d="M' + P(0, 0) + ' C' + P(-18, 4) + ', ' + P(-16, 30) + ', ' + P(-2, 50) + ' C' + P(0, 34) + ', ' + P(10, 32) + ', ' + P(10, 24) + ' C' + P(20, 30) + ', ' + P(18, 6) + ', ' + P(0, 0) + ' Z" fill="' + (col || '#ff7a2e') + '"/>';
+  }
+  function fire(cx, base, k, t) {
+    return g(A('exPop', 0.5, t, { v: '--o:center bottom' }), flame(cx - 10 * k, base, k * 0.8) + flame(cx + 12 * k, base, k * 0.75) + flame(cx, base, k) + flame(cx, base, k * 0.55, '#ffd23d'));
+  }
+  function check(x, y, ok) {
+    return ok ? '<circle cx="' + x + '" cy="' + y + '" r="11" fill="#5fe0a0"/><path d="M' + (x - 5) + ' ' + y + ' l3.5 4 l6.5 -8" fill="none" stroke="#06240f" stroke-width="3" stroke-linecap="round"/>'
+      : '<circle cx="' + x + '" cy="' + y + '" r="11" fill="#ff5a6e"/><path d="M' + (x - 4.5) + ' ' + (y - 4.5) + ' l9 9 M' + (x + 4.5) + ' ' + (y - 4.5) + ' l-9 9" stroke="#2a0610" stroke-width="3" stroke-linecap="round"/>';
+  }
+  function glove(x, y, col, k) {
+    k = k || 1;
+    var f = '';
+    for (var i = 0; i < 4; i++) f += '<rect x="' + (i * 9) + '" y="' + (i === 0 || i === 3 ? 6 : 0) + '" width="8" height="24" rx="4" fill="' + col + '"/>';
+    return '<g transform="translate(' + x + ' ' + y + ') scale(' + k + ')">' + f + '<rect x="0" y="16" width="35" height="30" rx="9" fill="' + col + '"/><ellipse cx="-3" cy="30" rx="5" ry="10" transform="rotate(-30 -3 30)" fill="' + col + '"/><rect x="2" y="44" width="31" height="12" rx="3" fill="' + col + '" stroke="#0e1124" stroke-opacity=".4"/></g>';
+  }
+
+  /* 29. Who makes which rules (data1.js "The safety groups") */
+  X.push({ id: 'groups', title: 'Who makes which rules: OSHA, EPA, and the SDS', units: ['safety'], dur: 4.8, w: 640, h: 340,
+    match: /\bOSHA\b|\bEPA\b|M?SDS\b|data sheet|first aid (steps|for)|dangers and first aid/i,
+    skip: /Z87|glasses/i,
+    lesson: /safety groups/i,
+    cap: 'OSHA (Occupational Safety and Health Administration) makes the rules that keep workers safe on the job. The EPA (Environmental Protection Agency) protects the environment: how shops store and get rid of oil, coolant, batteries, and other waste. The SDS (Safety Data Sheet, once called the MSDS) comes with every chemical and tells you its dangers, how to handle it, and the first aid. ANSI Z87.1 is the safety-glasses standard: real safety glasses have Z87 on the frame.',
+    art: function () {
+      var s = tx(320, 30, 'Who makes which rules?', { a: 'middle', s: 18, w: 800 });
+      var L = [['OSHA', '#4ab0f5', 'Workers’ safety', 'on the job', ['Worker safety', 'Safety at work']],
+        ['EPA', '#5fe0a0', 'The environment', 'shop waste', ['Used oil', 'Old coolant', 'Batteries', 'Other waste']],
+        ['SDS (MSDS)', '#f5c537', 'One chemical', 'its own sheet', ['Its dangers', 'How to handle it', 'First aid']],
+        ['ANSI Z87.1', '#ff9a5b', 'Safety glasses', 'the standard', ['Z87 on the frame']]];
+      L.forEach(function (l, i) {
+        var x0 = 14 + 156 * i, t = 0.5 + i * 0.95;
+        s += '<rect x="' + x0 + '" y="56" width="150" height="248" rx="10" fill="#1b1e3a" stroke="' + l[1] + '" stroke-width="2"/>';
+        s += '<rect x="' + x0 + '" y="56" width="150" height="58" rx="10" fill="' + l[1] + '" fill-opacity=".2"/>';
+        s += tx(x0 + 75, 78, l[0], { a: 'middle', s: 19, w: 900, f: l[1] }) + tx(x0 + 75, 95, l[2], { a: 'middle', s: 12, w: 800 }) + tx(x0 + 75, 109, l[3], { a: 'middle', s: 12, f: MUTE });
+        l[4].forEach(function (c, k) {
+          var y = 126 + 38 * k, cx = x0 + 75;
+          s += '<g' + A('exMove', 0.6, t + k * 0.18, { v: '--dx:' + (320 - cx) + 'px;--dy:' + (24 - y) + 'px', e: 'cubic-bezier(.3,.7,.4,1)' }) + '>' + g(A('exFade', 0.2, t + k * 0.18),
+            '<rect x="' + (x0 + 10) + '" y="' + y + '" width="130" height="30" rx="8" fill="' + l[1] + '" fill-opacity=".18" stroke="' + l[1] + '" stroke-width="2"/>' + tx(cx, y + 20, c, { a: 'middle', s: 14 })) + '</g>';
+        });
+      });
+      /* OSHA: a worker in a hard hat */
+      s += g(A('exPop', 0.45, 0.9), '<circle cx="89" cy="238" r="14" fill="#c68642"/><path d="M73 236 Q74 218 89 217 Q104 218 105 236 Z" fill="' + YEL + '"/><rect x="70" y="234" width="38" height="5" rx="2" fill="' + YEL + '"/><path d="M66 292 Q68 258 89 256 Q110 258 112 292 Z" fill="#3d6fb8"/>');
+      /* SDS: the sheet */
+      s += g(A('exPop', 0.45, 2.9), '<rect x="370" y="240" width="44" height="54" rx="3" fill="#f4f4f8"/>' + tx(392, 254, 'SDS', { a: 'middle', s: 11, f: '#1b1d2a', w: 900 }) + '<path d="M377 262 H407 M377 270 H407 M377 278 H400 M377 286 H404" stroke="#8d94a8" stroke-width="2"/>');
+      /* ANSI: safety glasses with Z87 on the frame */
+      s += g(A('exPop', 0.45, 3.6), '<path d="M498 186 H602" stroke="#2b2d3a" stroke-width="4"/><rect x="500" y="178" width="44" height="30" rx="10" fill="rgba(180,220,255,.35)" stroke="#e9ecf8" stroke-width="3"/><rect x="556" y="178" width="44" height="30" rx="10" fill="rgba(180,220,255,.35)" stroke="#e9ecf8" stroke-width="3"/><path d="M544 186 Q550 180 556 186" fill="none" stroke="#e9ecf8" stroke-width="3"/>' +
+        '<rect x="530" y="214" width="40" height="18" rx="4" fill="#ff9a5b"/>' + tx(550, 228, 'Z87', { a: 'middle', s: 13, f: '#1b1d2a', w: 900, m: 1 }) + '<line x1="550" y1="214" x2="550" y2="200" stroke="#ff9a5b" stroke-width="2"/>');
+      s += g(A('exFade', 0.5, 4.3), tx(320, 328, 'SDS = Safety Data Sheet (the older name is MSDS). Every chemical comes with one.', { a: 'middle', s: 14, f: YEL, w: 800 }));
+      return s;
+    } });
+
+  /* 30. PPE (data1.js "Protect yourself (PPE)") */
+  X.push({ id: 'ppe', title: 'PPE: what to wear in the shop', units: ['safety'], dur: 5.0, w: 640, h: 360,
+    match: /\bPPE\b|safety glasses|Z87|gloves?\b|nitrile|latex|jewel|rings and watches|face shield|grinder|bump cap|steel-?toe|hearing|decibel|\bdB\b/i,
+    skip: /class [ABCD]|catches fire|\bfire\b/i,
+    lesson: /\bPPE\b/i,
+    cap: 'PPE means personal protective equipment. Safety glasses are the most important PPE: wear them the whole time, and look for Z87 on the frame. To grind, put a face shield over your safety glasses. Nitrile gloves hold up to gas, oil, and solvents; latex swells and weakens. Wear steel-toed shoes, and a bump cap under a car. Wear hearing protection when you have to raise your voice. For your class: about 90 decibels. In real shops: NIOSH recommends it starting at 85 decibels. Take off rings and watches: they can catch on moving parts and carry electricity. No headphones.',
+    art: function () {
+      var s = '', SK = '#8d5524', SH = '#3d6fb8', cx = 140;
+      /* the figure (front view) */
+      s += '<rect x="114" y="236" width="24" height="76" fill="#2e3550"/><rect x="142" y="236" width="24" height="76" fill="#2e3550"/>';
+      s += '<ellipse cx="124" cy="316" rx="22" ry="10" fill="#3a2a1e"/><ellipse cx="156" cy="316" rx="22" ry="10" fill="#3a2a1e"/>';
+      s += g(A('exPop', 0.45, 3.6), '<ellipse cx="122" cy="318" rx="13" ry="6.5" fill="' + STEEL + '" stroke="#e9ecf8" stroke-width="1.5"/><ellipse cx="158" cy="318" rx="13" ry="6.5" fill="' + STEEL + '" stroke="#e9ecf8" stroke-width="1.5"/>');
+      s += '<line x1="106" y1="140" x2="84" y2="230" stroke="' + SH + '" stroke-width="18" stroke-linecap="round"/><line x1="174" y1="140" x2="196" y2="230" stroke="' + SH + '" stroke-width="18" stroke-linecap="round"/>';
+      s += '<path d="M102 134 Q140 120 178 134 L174 242 H106 Z" fill="' + SH + '"/><rect x="132" y="112" width="16" height="16" fill="' + SK + '"/>';
+      s += '<circle cx="82" cy="242" r="11" fill="' + SK + '"/><circle cx="198" cy="242" r="11" fill="' + SK + '"/>';
+      /* rings and watches come off first */
+      s += '<rect x="76" y="222" width="14" height="8" rx="2" fill="#e0b84a" opacity="0"' + A('exOut', 0.6, 0.3) + '/><circle cx="203" cy="250" r="3.5" fill="none" stroke="#e0b84a" stroke-width="2.5" opacity="0"' + A('exOut', 0.6, 0.3) + '/>';
+      /* nitrile gloves */
+      s += g(A('exPop', 0.45, 3.0), '<circle cx="82" cy="242" r="12.5" fill="#5b7cfa"/><rect x="74" y="222" width="16" height="10" rx="3" fill="#5b7cfa"/><circle cx="198" cy="242" r="12.5" fill="#5b7cfa"/><rect x="190" y="222" width="16" height="10" rx="3" fill="#5b7cfa"/>');
+      s += '<circle cx="' + cx + '" cy="92" r="26" fill="' + SK + '"/><path d="M114 88 Q116 62 140 62 Q164 62 166 88 Q158 74 140 74 Q122 74 114 88 Z" fill="#1b1410"/>';
+      s += '<circle cx="131" cy="92" r="2.5" fill="#1b1410"/><circle cx="149" cy="92" r="2.5" fill="#1b1410"/><path d="M132 106 Q140 111 148 106" fill="none" stroke="#1b1410" stroke-width="2" stroke-linecap="round"/>';
+      /* safety glasses + the Z87 close-up */
+      s += g(A('exPop', 0.45, 0.6), '<rect x="121" y="84" width="17" height="14" rx="4" fill="rgba(180,220,255,.4)" stroke="#e9ecf8" stroke-width="2.5"/><rect x="142" y="84" width="17" height="14" rx="4" fill="rgba(180,220,255,.4)" stroke="#e9ecf8" stroke-width="2.5"/><path d="M138 88 H142 M121 88 H114 M159 88 H166" stroke="#e9ecf8" stroke-width="2.5"/>');
+      s += g(A('exPop', 0.45, 1.0), '<line x1="72" y1="78" x2="121" y2="88" stroke="#a4aaca" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="44" cy="70" r="30" fill="#0e1124" stroke="' + YEL + '" stroke-width="3"/><path d="M18 66 H70" stroke="#e9ecf8" stroke-width="14"/>' + tx(44, 70, 'Z87+', { a: 'middle', s: 11, f: '#1b1d2a', w: 900, m: 1 }) + tx(44, 88, 'on the frame', { a: 'middle', s: 9, f: MUTE }));
+      /* hearing protection and the bump cap */
+      s += g(A('exPop', 0.45, 2.5), '<path d="M112 92 Q114 52 140 50 Q166 52 168 92" fill="none" stroke="#e8354b" stroke-width="4"/><rect x="104" y="82" width="12" height="22" rx="5" fill="#e8354b"/><rect x="164" y="82" width="12" height="22" rx="5" fill="#e8354b"/>');
+      s += g(A('exMove', 0.5, 2.0, { v: '--dy:-30px' }), g(A('exFade', 0.3, 2.0), '<path d="M114 80 Q115 56 140 55 Q165 56 166 80 Z" fill="' + YEL + '" stroke="#fff0b0" stroke-width="1.5"/><path d="M110 80 H176 Q178 84 172 84 H110 Z" fill="#e0a21a"/>'));
+      /* the list */
+      var R = [['Safety glasses (Z87 frame): the #1 PPE', 0.6], ['To grind: a face shield OVER the glasses', 1.4], ['Nitrile gloves for gas, oil, and solvents', 3.0], ['Steel-toed shoes', 3.6], ['A bump cap when you work under a car', 2.0], ['Hearing protection: class, about 90 dB', 2.5], ['No rings, watches, or headphones', 0.3]];
+      R.forEach(function (r, k) { s += lab(312, 44 + 31 * k, k + 1, r[0], r[1], { s: 14 }); });
+      /* to grind: a face shield over safety glasses */
+      s += g(A('exFade', 0.5, 1.4), panel(300, 262, 162, 92) + '<circle cx="334" cy="310" r="20" fill="#f1c27d"/><path d="M314 304 Q318 286 334 286 Q348 286 352 300 Q340 296 330 298 Q320 300 314 304 Z" fill="#6b3e1e"/>' +
+        '<path d="M340 304 H354" stroke="#e9ecf8" stroke-width="3"/><circle cx="345" cy="308" r="2" fill="#1b1410"/>' +
+        '<path d="M330 284 H350 Q366 300 362 336 L352 340" fill="rgba(200,230,255,.28)" stroke="#cfe6ff" stroke-width="2"/>' +
+        tx(372, 296, 'To grind:', { s: 13, w: 800 }) + tx(372, 314, 'face shield', { s: 13 }) + tx(372, 330, 'OVER glasses', { s: 13, f: YEL, w: 800 }));
+      /* gloves: nitrile holds up, latex swells */
+      s += g(A('exFade', 0.5, 3.0), panel(470, 262, 162, 92) + glove(484, 280, '#5b7cfa', 0.9) + glove(556, 276, '#f1e3b8', 1.05) + check(522, 286, true) + check(602, 286, false) +
+        tx(500, 348, 'Nitrile', { a: 'middle', s: 12, w: 800 }) + tx(582, 348, 'Latex swells', { a: 'middle', s: 12, w: 800, f: '#ff8fab' }));
+      return s;
+    } });
+
+  /* 31. Fire classes (data1.js "Fire") */
+  X.push({ id: 'fireclass', title: 'Fire classes A, B, C, and D', units: ['safety'], dur: 5.4, w: 640, h: 362,
+    match: /[Cc]lass [ABCD]\b|[Oo]ily rags|any fire extinguisher on any fire|fight (it|a fire) yourself|grab the extinguisher|OK to fight/,
+    skip: null,
+    lesson: null,
+    cap: 'Class A: ordinary things that leave Ash, like wood, paper, and cloth. Class B: flammable liquids like gas, oil, and paint (think Barrel). Class C: electrical fires (think Current). Class D: burning metals like magnesium. An ABC extinguisher works on A, B, and C fires, and it is the most common one in a shop. Before you fight a fire, yell to warn others and pull the alarm, and only fight a small fire with a clear exit behind you. Oily rags go in a closed metal can, because a pile of them can catch fire by itself.',
+    art: function () {
+      var s = '', C = [['A', '#2fae5a', 'Ordinary stuff', 'wood, paper, cloth', 'A = Ash'], ['B', '#d8344a', 'Flammable liquids', 'gas, oil, paint', 'B = Barrel'],
+        ['C', '#3d7be0', 'Electrical', 'frayed cords, wiring', 'C = Current'], ['D', '#f5c537', 'Burning metals', 'like magnesium', 'D = Dynamite metal']];
+      C.forEach(function (c, i) {
+        var x0 = 14 + 156 * i, cx = x0 + 75, t = 0.3 + i * 0.9, sym = '';
+        s += panel(x0, 14, 150, 222);
+        /* the burning item */
+        if (i === 0) s += '<g transform="rotate(-14 ' + cx + ' 150)"><rect x="' + (cx - 40) + '" y="144" width="80" height="14" rx="6" fill="#8a5a2b"/></g><g transform="rotate(14 ' + cx + ' 150)"><rect x="' + (cx - 40) + '" y="144" width="80" height="14" rx="6" fill="#a06a35"/></g><rect x="' + (cx + 18) + '" y="128" width="22" height="26" fill="#f4f4f8" transform="rotate(12 ' + (cx + 29) + ' 141)"/>';
+        if (i === 1) s += '<rect x="' + (cx - 44) + '" y="120" width="30" height="36" rx="4" fill="#d8344a"/><path d="M' + (cx - 16) + ' 124 l12 -10 l4 4 l-12 10 Z" fill="#a4aaca"/><ellipse cx="' + (cx + 10) + '" cy="158" rx="42" ry="6" fill="#6b5a2a"/>';
+        if (i === 2) s += '<rect x="' + (cx - 46) + '" y="126" width="22" height="28" rx="4" fill="#e9ecf8"/><rect x="' + (cx - 42) + '" y="116" width="4" height="12" fill="' + STEEL + '"/><rect x="' + (cx - 32) + '" y="116" width="4" height="12" fill="' + STEEL + '"/><path d="M' + (cx - 24) + ' 146 C ' + cx + ' 150, ' + (cx + 10) + ' 160, ' + (cx + 44) + ' 156" fill="none" stroke="#2b2d3a" stroke-width="6"/><path d="M' + (cx - 2) + ' 152 l4 -6 l3 7 l4 -6" fill="none" stroke="#e8a060" stroke-width="2"/>';
+        if (i === 3) s += '<path d="M' + (cx - 40) + ' 158 L' + (cx - 28) + ' 146 L' + (cx - 14) + ' 152 L' + cx + ' 140 L' + (cx + 16) + ' 150 L' + (cx + 30) + ' 144 L' + (cx + 42) + ' 158 Z" fill="#b8bfd0" stroke="#e9ecf8" stroke-width="1.5"/>';
+        s += fire(i === 1 ? cx + 10 : cx, 156, i === 3 ? 0.9 : 1.05, t);
+        if (i === 3) s += g(A('exFade', 0.4, t + 0.2), flame(cx, 156, 0.6, '#ffffff'));
+        /* its symbol pops in: green triangle, red square, blue circle, yellow star */
+        if (i === 0) sym = '<polygon points="' + cx + ',26 ' + (cx - 30) + ',80 ' + (cx + 30) + ',80" fill="' + c[1] + '"/>';
+        if (i === 1) sym = '<rect x="' + (cx - 26) + '" y="28" width="52" height="52" rx="3" fill="' + c[1] + '"/>';
+        if (i === 2) sym = '<circle cx="' + cx + '" cy="54" r="27" fill="' + c[1] + '"/>';
+        if (i === 3) { var sp = []; for (var k = 0; k < 10; k++) { var a = (90 + 36 * k) * Math.PI / 180, r = k % 2 ? 13 : 31; sp.push([(cx + r * Math.cos(a)).toFixed(1), (56 - r * Math.sin(a)).toFixed(1)]); } sym = '<polygon points="' + pts(sp) + '" fill="' + c[1] + '"/>'; }
+        s += g(A('exGrow', 0.5, t + 0.5, { v: '--k:.2' }), g(A('exFade', 0.3, t + 0.5), sym + tx(cx, i === 0 ? 74 : 64, c[0], { a: 'middle', s: i === 0 ? 24 : 28, w: 900, f: i === 3 ? '#1b1d2a' : '#ffffff' })));
+        s += g(A('exPop', 0.45, t + 0.6), tx(cx, 188, c[2], { a: 'middle', s: 15, w: 900, f: c[1] === '#3d7be0' ? '#7cb0ff' : c[1] === '#d8344a' ? '#ff8a99' : c[1] }) + tx(cx, 206, c[3], { a: 'middle', s: 13 }) + tx(cx, 226, c[4], { a: 'middle', s: 13, f: MUTE, w: 800 }));
+      });
+      /* the ABC extinguisher covers A, B, and C */
+      s += g(A('exIn', 0.5, 3.9), '<rect x="34" y="252" width="16" height="12" fill="#3a3f5c"/><rect x="24" y="262" width="36" height="88" rx="14" fill="#e8354b" stroke="#ff8a99" stroke-width="2"/><rect x="27" y="290" width="30" height="24" rx="3" fill="#f4f4f8"/>' + tx(42, 307, 'ABC', { a: 'middle', s: 11, f: '#1b1d2a', w: 900 }));
+      s += drawPath('M20 244 V250 H470 V244', YEL, 3, 0.6, 4.0);
+      s += g(A('exPop', 0.45, 4.3), tx(76, 272, 'ABC extinguisher: A, B, and C fires', { s: 15, f: YEL, w: 800 }) + tx(76, 290, 'the most common kind in a shop', { s: 13 }) + tx(76, 308, 'Burning metal (D): a special Class D extinguisher', { s: 13, f: MUTE }));
+      s += g(A('exFade', 0.5, 4.8), tx(76, 334, 'First yell and pull the alarm. Fight only a small fire,', { s: 13, f: '#ff8fab', w: 800 }) + tx(76, 352, 'about trash-can size, with a clear exit behind you.', { s: 13, f: '#ff8fab', w: 800 }));
+      /* oily rags: a closed metal can */
+      s += panel(474, 248, 152, 108);
+      s += '<rect x="490" y="282" width="40" height="52" rx="4" fill="' + STEEL + '" stroke="#e9ecf8" stroke-width="1.5"/><path d="M496 296 H524 M496 308 H524 M496 320 H524" stroke="#5a6080" stroke-width="2"/>';
+      s += g(A('exMove', 0.5, 4.6, { v: '--dy:-16px' }), '<rect x="486" y="274" width="48" height="9" rx="3" fill="#b8bfd0"/><rect x="502" y="268" width="16" height="7" rx="2" fill="#b8bfd0"/>');
+      s += tx(540, 272, 'Oily rags:', { s: 13, w: 800 }) + tx(540, 288, 'closed', { s: 13 }) + tx(540, 304, 'metal can', { s: 13 }) + tx(540, 322, 'A pile can', { s: 12, f: MUTE }) + tx(540, 336, 'catch fire', { s: 12, f: MUTE }) + tx(540, 350, 'by itself', { s: 12, f: MUTE });
+      return s;
+    } });
+
+  /* 32. Gases and splashes (data1.js "Toxic gases and chemicals") */
+  X.push({ id: 'toxic', title: 'CO, battery gas, eye wash, and shop air', units: ['safety'], dur: 5.0, w: 640, h: 360,
+    match: /carbon monoxide|exhaust hose|hydrogen|eye ?wash|in (your|his) eyes?|compressed air|30 psi|sulfuric/i,
+    skip: null,
+    lesson: /Toxic gases/i,
+    cap: 'Carbon monoxide (CO) comes from engine exhaust. You can’t see it or smell it, and it can kill, so always hook an exhaust hose to the tailpipe when a car runs inside. Batteries give off hydrogen gas, which can explode from a spark, and battery acid is sulfuric acid. If a chemical gets in your eyes, use the eye wash station and keep flushing for at least 15 minutes, eyelids open, while someone else tells the teacher. Compressed air for cleaning must be turned down below 30 psi, with safety glasses on, and never pointed at anyone or at your skin.',
+    art: function () {
+      var s = '';
+      s += panel(10, 10, 310, 166, '#ff8fab') + panel(320, 10, 310, 166, YEL) + panel(10, 184, 310, 166, '#7cc8ff') + panel(320, 184, 310, 166, '#5fe0a0');
+      /* 1. CO: the exhaust hose takes it outside */
+      s += tx(24, 34, 'Carbon monoxide (CO)', { s: 16, w: 800, f: '#ff8fab' });
+      s += '<path d="M24 120 V92 Q26 74 48 72 L96 70 L112 86 V120 Z" fill="#a685f2" stroke="#d6c8ff" stroke-width="2"/><circle cx="62" cy="122" r="14" fill="#23253a" stroke="#4a5080" stroke-width="3"/>';
+      s += '<rect x="104" y="110" width="20" height="8" rx="2" fill="' + STEEL + '"/>';
+      s += '<rect x="290" y="40" width="22" height="96" fill="#3a3f5c"/>' + tx(300, 152, 'wall', { a: 'middle', s: 11, f: MUTE });
+      var hose = 'M124 114 C 170 114, 170 60, 214 58 H300';
+      s += '<path d="' + hose + '" fill="none" stroke="#6b72a8" stroke-width="13" stroke-linecap="round"/><path d="' + hose + '" fill="none" stroke="#2b2d3a" stroke-width="8"/>';
+      s += '<path d="' + hose + '" fill="none" stroke="#b8bfd0" stroke-width="3" stroke-dasharray="4 10"' + A('exFlow', 0.5, 0.4, { n: 7, e: 'linear', v: '--fl:14' }) + '/>';
+      s += g(A('exPop', 0.4, 0.5), tx(214, 48, 'to outside →', { a: 'middle', s: 12, f: MUTE }));
+      s += g(A('exFade', 0.4, 1.0), tx(24, 150, 'Can’t see it or smell it. It can kill.', { s: 13 }) + tx(24, 168, 'Hook an exhaust hose to the tailpipe.', { s: 13, f: YEL, w: 800 }));
+      /* 2. hydrogen: no sparks */
+      s += tx(334, 34, 'Battery: hydrogen gas', { s: 16, w: 800, f: YEL });
+      s += '<rect x="344" y="74" width="110" height="60" rx="6" fill="#2f3350" stroke="#6b72a8" stroke-width="2"/><rect x="358" y="64" width="16" height="10" fill="' + LITE + '"/><rect x="424" y="64" width="16" height="10" fill="' + LITE + '"/>' + tx(399, 112, 'battery', { a: 'middle', s: 12, f: MUTE });
+      [[372, 0.3], [392, 0.7], [412, 0.5], [432, 0.9]].forEach(function (b) { s += '<circle cx="' + b[0] + '" cy="52" r="4" fill="none" stroke="#cfe6ff" stroke-width="2"' + A('exMove', 1.0, b[1], { n: 3, e: 'ease-out', v: '--dy:14px' }) + '/>'; });
+      s += tx(470, 56, 'H₂', { s: 16, f: '#cfe6ff', w: 900 });
+      s += g(A('exPop', 0.45, 1.6), '<polygon points="540,60 546,76 562,70 550,84 566,90 548,94 554,110 540,98 530,112 528,94 512,98 524,86 510,74 528,76 526,60" fill="#ffe14d"/><circle cx="538" cy="86" r="34" fill="none" stroke="#ff5a6e" stroke-width="5"/><line x1="514" y1="62" x2="562" y2="110" stroke="#ff5a6e" stroke-width="5"/>');
+      s += g(A('exFade', 0.4, 1.9), tx(334, 152, 'A spark can make it explode. No sparks.', { s: 13 }) + tx(334, 170, 'Battery acid is sulfuric acid.', { s: 13, f: MUTE }));
+      /* 3. eye wash: at least 15 minutes */
+      s += tx(24, 208, 'Chemical in your eyes', { s: 16, w: 800, f: '#7cc8ff' });
+      s += '<ellipse cx="90" cy="290" rx="58" ry="12" fill="#3d7be0" opacity=".5"/><path d="M32 288 Q90 318 148 288" fill="#2b2e40" stroke="#6b72a8" stroke-width="2"/><rect x="84" y="298" width="12" height="12" fill="#6b72a8"/>';
+      s += '<rect x="64" y="270" width="8" height="16" rx="2" fill="#5fe0a0"/><rect x="108" y="270" width="8" height="16" rx="2" fill="#5fe0a0"/>';
+      s += drawPath('M68 270 Q70 238 80 236', '#7cc8ff', 4, 0.5, 2.3) + drawPath('M112 270 Q110 238 100 236', '#7cc8ff', 4, 0.5, 2.3);
+      s += '<circle cx="230" cy="262" r="30" fill="#0e1124" stroke="#e9ecf8" stroke-width="3"/><rect x="224" y="226" width="12" height="7" rx="2" fill="#e9ecf8"/>';
+      s += '<path d="M230 262 L230 238 A24 24 0 1 1 229.9 238 Z" fill="#7cc8ff" opacity=".35"' + A('exFade', 1.2, 2.5) + '/>';
+      s += '<g' + A('exSpin', 1.6, 2.5, { e: 'linear', v: '--tb:view-box;--o:230px 262px' }) + '><line x1="230" y1="262" x2="230" y2="240" stroke="' + YEL + '" stroke-width="3" stroke-linecap="round"/></g>';
+      s += g(A('exPop', 0.4, 3.0), tx(270, 266, '15', { s: 22, w: 900, f: YEL }) + tx(270, 282, 'minutes', { s: 11, f: MUTE }));
+      s += g(A('exFade', 0.4, 3.1), tx(24, 326, 'Eye wash: flush at least 15 minutes,', { s: 13, f: YEL, w: 800 }) + tx(24, 344, 'eyelids open. Someone tells the teacher.', { s: 13 }));
+      /* 4. compressed air: below 30 psi */
+      s += tx(334, 208, 'Compressed air', { s: 16, w: 800, f: '#5fe0a0' });
+      var GX = 396, GY = 282, GR = 46;
+      function gp(v, r) { var th = (-120 + 2 * v) * Math.PI / 180; return (GX + r * Math.sin(th)).toFixed(1) + ' ' + (GY - r * Math.cos(th)).toFixed(1); }
+      s += '<circle cx="' + GX + '" cy="' + GY + '" r="' + (GR + 6) + '" fill="#0e1124" stroke="#e9ecf8" stroke-width="2"/>';
+      s += '<path d="M' + gp(0, GR) + ' A' + GR + ' ' + GR + ' 0 0 1 ' + gp(30, GR) + '" fill="none" stroke="#5fe0a0" stroke-width="7"/><path d="M' + gp(30, GR) + ' A' + GR + ' ' + GR + ' 0 0 1 ' + gp(120, GR) + '" fill="none" stroke="#ff5a6e" stroke-width="7"/>';
+      [0, 30, 60, 90, 120].forEach(function (v) { var p = gp(v, GR - 16).split(' '); s += tx(+p[0], +p[1] + 4, String(v), { a: 'middle', s: 10, f: v === 30 ? YEL : MUTE, w: v === 30 ? 900 : 700 }); });
+      s += tx(GX, GY + 30, 'psi', { a: 'middle', s: 10, f: MUTE });
+      s += '<g transform="rotate(-70 ' + GX + ' ' + GY + ')">' + g(A('exRot', 1.2, 3.4, { v: '--r:150deg;--tb:view-box;--o:' + GX + 'px ' + GY + 'px', e: 'ease-in-out' }), '<line x1="' + GX + '" y1="' + GY + '" x2="' + GX + '" y2="' + (GY - GR + 6) + '" stroke="' + YEL + '" stroke-width="3" stroke-linecap="round"/>') + '</g><circle cx="' + GX + '" cy="' + GY + '" r="5" fill="' + YEL + '"/>';
+      s += g(A('exFade', 0.4, 4.4), tx(462, 246, 'Below 30 psi,', { s: 14, f: YEL, w: 800 }) + tx(462, 266, 'safety glasses on,', { s: 13 }) + tx(462, 284, 'never at anyone', { s: 13 }) + tx(462, 302, 'or at your skin.', { s: 13 }));
+      return s;
+    } });
+
+  /* 33. UTQG (data2.js "UTQG ratings") */
+  X.push({ id: 'utqg', title: 'UTQG: treadwear, traction, and temperature', units: ['tires'], dur: 5.0, w: 640, h: 350,
+    match: /UTQG|treadwear|traction (grade|rating|test)/i,
+    skip: null,
+    lesson: /UTQG/i,
+    cap: 'UTQG (Uniform Tire Quality Grading) is for comparing tires. Treadwear is a number like 400: higher lasts longer, but it is not miles or months. A low number like 60 wears out fast compared with other tires; on the government test, a 200 lasts about twice as long as a 100. Traction (AA, A, B, C) is stopping straight ahead on wet pavement: AA is best, and A is very good. It does not measure cornering or snow. Temperature (A, B, C) is how well the tire handles heat, and A is best.',
+    art: function () {
+      var s = '<rect x="14" y="14" width="612" height="54" rx="12" fill="#2b2e40" stroke="#4a5080" stroke-width="2"/>';
+      var T = [[22, 190, 'TREADWEAR 400', '#5fe0a0', 0.3], [226, 190, 'TRACTION A', '#4ab0f5', 1.8], [430, 190, 'TEMPERATURE A', '#ff9a5b', 3.4]];
+      T.forEach(function (b, i) {
+        s += g(A('exPop', 0.4, b[4]), '<rect x="' + b[0] + '" y="22" width="' + b[1] + '" height="38" rx="8" fill="' + b[3] + '" fill-opacity=".2" stroke="' + b[3] + '" stroke-width="3"/>');
+        s += tx(b[0] + b[1] / 2, 48, b[2], { a: 'middle', s: 18, w: 900, m: 1 });
+        s += panel(14 + 212 * i, 82, 200, 222, b[3]);
+      });
+      /* treadwear: compared with 100 */
+      s += tx(114, 106, 'Treadwear', { a: 'middle', s: 17, w: 900, f: '#5fe0a0' });
+      [[60, '#ff8fab', 'wears fast'], [100, '#a4aaca', 'baseline'], [200, '#5fe0a0', '≈ 2× a 100'], [400, '#5fe0a0', '']].forEach(function (b, k) {
+        var y = 122 + 30 * k, w = b[0] * 0.36;
+        s += tx(56, y + 15, String(b[0]), { a: 'end', s: 14, w: 900, f: b[1], m: 1 });
+        s += '<rect x="62" y="' + y + '" width="' + w + '" height="18" rx="4" fill="' + b[1] + '"' + A('exScaleX', 0.7, 0.5 + k * 0.25, { v: '--sx:0;--o:left center' }) + '/>';
+        if (b[2]) s += g(A('exFade', 0.3, 0.9 + k * 0.25), tx(68 + w, y + 14, b[2], { s: 11, f: MUTE }));
+      });
+      s += g(A('exFade', 0.4, 1.4), tx(114, 260, 'Higher lasts longer.', { a: 'middle', s: 13, w: 800 }) + tx(114, 278, 'For comparing only:', { a: 'middle', s: 13 }) + tx(114, 296, 'NOT miles or months.', { a: 'middle', s: 13, f: YEL, w: 800 }));
+      /* traction: stopping straight on wet pavement */
+      s += tx(326, 106, 'Traction', { a: 'middle', s: 17, w: 900, f: '#4ab0f5' });
+      [['AA', 70], ['A', 92], ['B', 114], ['C', 136]].forEach(function (b, k) {
+        var y = 122 + 30 * k;
+        s += tx(256, y + 15, b[0], { a: 'end', s: 14, w: 900, m: 1, f: k < 2 ? '#7cc8ff' : MUTE });
+        s += '<rect x="262" y="' + y + '" width="140" height="20" rx="4" fill="#163050"/><path d="M266 ' + (y + 14) + ' q6 -4 12 0 t12 0 M300 ' + (y + 8) + ' q6 -4 12 0 t12 0" fill="none" stroke="#4ab0f5" stroke-width="1.5" opacity=".7"/>';
+        s += '<g' + A('exMove', 0.9, 2.0 + k * 0.12, { v: '--dx:' + (-b[1]) + 'px', e: 'cubic-bezier(.2,.7,.3,1)' }) + '><rect x="' + (256 + b[1]) + '" y="' + (y + 4) + '" width="18" height="12" rx="3" fill="#a685f2"/></g>';
+        s += '<line x1="' + (276 + b[1]) + '" y1="' + (y - 2) + '" x2="' + (276 + b[1]) + '" y2="' + (y + 22) + '" stroke="' + YEL + '" stroke-width="2"' + A('exFade', 0.3, 2.9) + '/>';
+      });
+      s += g(A('exFade', 0.4, 3.0), tx(326, 250, 'AA is best. A = very good.', { a: 'middle', s: 13, w: 800 }) + tx(326, 268, 'Stopping straight ahead', { a: 'middle', s: 13 }) + tx(326, 284, 'on WET pavement.', { a: 'middle', s: 13, f: '#7cc8ff', w: 800 }) + tx(326, 300, 'Not cornering, not snow.', { a: 'middle', s: 12, f: MUTE }));
+      /* temperature: handles heat */
+      s += tx(538, 106, 'Temperature', { a: 'middle', s: 17, w: 900, f: '#ff9a5b' });
+      [['A', 150, '#ff9a5b'], ['B', 110, '#c98a5e'], ['C', 70, '#8d7a70']].forEach(function (b, k) {
+        var y = 126 + 34 * k;
+        s += tx(462, y + 16, b[0], { a: 'end', s: 15, w: 900, m: 1, f: b[2] });
+        s += '<rect x="468" y="' + y + '" width="' + b[1] + '" height="20" rx="4" fill="' + b[2] + '"' + A('exScaleX', 0.7, 3.6 + k * 0.2, { v: '--sx:0;--o:left center' }) + '/>';
+      });
+      [0, 1, 2].forEach(function (k) { s += '<path d="M' + (566 + 22 * k) + ' 240 q-6 -8 0 -16 t0 -16" fill="none" stroke="#ff9a5b" stroke-width="2.5"' + A('exBob', 0.8, 3.8, { n: 2, v: '--dy:-5px' }) + '/>'; });
+      s += g(A('exFade', 0.4, 4.2), tx(538, 266, 'How well it handles heat.', { a: 'middle', s: 13 }) + tx(538, 286, 'A is best.', { a: 'middle', s: 13, w: 800, f: '#ff9a5b' }));
+      s += g(A('exFade', 0.5, 4.5), tx(320, 332, 'UTQG = Uniform Tire Quality Grading, for comparing tires.', { a: 'middle', s: 14, f: YEL, w: 800 }));
+      return s;
+    } });
+
+  /* 34. Tire pressure (data2.js "Tire pressure", "Why tires and tread") */
+  X.push({ id: 'pressure', title: 'Tire pressure: door sticker, cold, not MAX PRESS', units: ['tires'], dur: 5.2, w: 640, h: 350,
+    match: /tire pressure|MAX PRESS|\b51 ?psi|reads 51|tires? (are )?cold|last (the )?longest|last as long|last longer|door-sticker pressure|recommended pressure/i,
+    skip: /TPMS|light comes on|September/i,
+    lesson: /Tire pressure/i,
+    cap: 'Fill tires to the pressure on the door jamb sticker (or in the owner’s manual). The MAX PRESS number on the sidewall is the most air the tire can hold (where it carries its biggest load), not what you fill to. Check pressure when the tires are cold, before you drive: driving warms the air, and the reading goes up. Too little air and the edges carry the car; too much and only the middle does. At the right pressure the whole tread meets the road, which is the single most important thing for making tires last.',
+    art: function () {
+      var s = '', DK = '#1b1d2a';
+      /* door sticker vs. the sidewall */
+      s += g(A('exPop', 0.45, 0.3), '<rect x="20" y="18" width="270" height="94" rx="8" fill="#f4f4f8"/>' + tx(32, 38, 'DOOR STICKER', { s: 11, f: '#555b75', w: 900 }) + tx(32, 64, 'COLD PRESSURE', { s: 13, f: DK, w: 800 }) + tx(32, 96, '35 PSI', { s: 30, f: DK, w: 900, m: 1 }) + check(204, 60, true) + tx(220, 65, 'Fill to', { s: 13, f: '#0a6a32', w: 900 }) + tx(220, 82, 'THIS', { s: 13, f: '#0a6a32', w: 900 }));
+      s += g(A('exPop', 0.45, 1.2), '<rect x="20" y="124" width="270" height="56" rx="12" fill="#2b2e40" stroke="#4a5080" stroke-width="2"/>' + tx(155, 159, 'MAX PRESS 51 PSI', { a: 'middle', s: 20, w: 900, m: 1, f: '#d6dae8' }));
+      s += g(A('exFade', 0.4, 1.6), tx(20, 202, 'Sidewall: the MOST air it can hold', { s: 13, w: 800 }) + tx(20, 220, '(its biggest load). NOT what you fill to.', { s: 13, f: '#ff8fab', w: 800 }));
+      /* check it cold */
+      function therm(x, hot, t) {
+        var h = hot ? 70 : 24;
+        return '<rect x="' + x + '" y="64" width="14" height="86" rx="7" fill="#0e1124" stroke="' + LITE + '" stroke-width="2"/><circle cx="' + (x + 7) + '" cy="154" r="11" fill="' + (hot ? '#ff6a3d' : '#4ab0f5') + '"/>' +
+          '<rect x="' + (x + 3) + '" y="' + (150 - h) + '" width="8" height="' + h + '" rx="4" fill="' + (hot ? '#ff6a3d' : '#4ab0f5') + '"' + (hot ? A('exScaleY', 1.0, t, { v: '--sy:.34;--o:center bottom' }) : '') + '/>';
+      }
+      s += panel(316, 16, 150, 210, '#4ab0f5') + panel(476, 16, 150, 210, '#ff9a5b');
+      s += tx(391, 40, 'COLD', { a: 'middle', s: 16, w: 900, f: '#7cc8ff' }) + tx(551, 40, 'After driving', { a: 'middle', s: 15, w: 900, f: '#ffa25e' });
+      s += therm(336, false) + therm(496, true, 2.2);
+      s += g(A('exPop', 0.4, 1.9), tx(410, 108, '35', { a: 'middle', s: 26, w: 900, m: 1 }) + tx(410, 126, 'PSI', { a: 'middle', s: 11, f: MUTE }) + check(410, 150, true));
+      s += g(A('exPop', 0.4, 3.0), tx(570, 108, '38', { a: 'middle', s: 26, w: 900, m: 1, f: '#ffa25e' }) + tx(570, 126, 'PSI', { a: 'middle', s: 11, f: MUTE }) + check(570, 150, false));
+      s += g(A('exFade', 0.4, 2.0), tx(391, 192, 'Check before', { a: 'middle', s: 13, w: 800 }) + tx(391, 210, 'you drive', { a: 'middle', s: 13, w: 800 }));
+      s += g(A('exFade', 0.4, 3.1), tx(551, 192, 'Warm air reads', { a: 'middle', s: 13 }) + tx(551, 210, 'high (example)', { a: 'middle', s: 13, f: MUTE }));
+      /* contact patches */
+      var P = [['Too low', 'edges carry it', '#7cc8ff'], ['Right', 'lasts the longest', '#5fe0a0'], ['Too high', 'only the middle', '#ff8fab']];
+      P.forEach(function (p, i) {
+        var cx = 114 + 212 * i, t = 3.6 + i * 0.4, tire;
+        if (i === 0) tire = '<path d="M' + (cx - 56) + ' 290 Q' + (cx - 64) + ' 262 ' + (cx - 44) + ' 246 H' + (cx + 44) + ' Q' + (cx + 64) + ' 262 ' + (cx + 56) + ' 290 Q' + cx + ' 280 ' + (cx - 56) + ' 290 Z" fill="#3a3f5c" stroke="#8d94c8" stroke-width="2"/>';
+        if (i === 1) tire = '<rect x="' + (cx - 50) + '" y="244" width="100" height="46" rx="12" fill="#3a3f5c" stroke="#8d94c8" stroke-width="2"/>';
+        if (i === 2) tire = '<path d="M' + (cx - 44) + ' 244 H' + (cx + 44) + ' Q' + (cx + 50) + ' 270 ' + (cx + 20) + ' 290 H' + (cx - 20) + ' Q' + (cx - 50) + ' 270 ' + (cx - 44) + ' 244 Z" fill="#3a3f5c" stroke="#8d94c8" stroke-width="2"/>';
+        s += '<line x1="' + (cx - 90) + '" y1="291" x2="' + (cx + 90) + '" y2="291" stroke="#4a5080" stroke-width="3"/>' + tire;
+        var bars = i === 0 ? [[cx - 58, 22], [cx + 36, 22]] : i === 1 ? [[cx - 50, 100]] : [[cx - 20, 40]];
+        bars.forEach(function (b) { s += '<rect x="' + b[0] + '" y="291" width="' + b[1] + '" height="6" rx="2" fill="' + YEL + '"' + A('exScaleX', 0.4, t, { v: '--sx:0' }) + '/>'; });
+        s += g(A('exPop', 0.4, t + 0.2), tx(cx, 318, p[0], { a: 'middle', s: 15, w: 900, f: p[2] }) + tx(cx, 336, p[1], { a: 'middle', s: 13 }));
+      });
+      return s;
+    } });
+
+  /* 35. Tread: grooves, sipes, voids (data2.js "Why tires and tread", "Tread") */
+  X.push({ id: 'tread', title: 'What tread does: grooves, sipes, and voids', units: ['tires'], dur: 5.0, w: 640, h: 340,
+    match: /\bsip(e|es|ing)\b|siping|voids?\b|hydroplan|tread (feature|do)|why is there tread|jobs.{0,20}tread|tread.{0,20}jobs|two jobs|why are tires on|biting edges|helps most on ice/i,
+    skip: null,
+    lesson: /Why tires and tread/i,
+    cap: 'Tires do two jobs: they grip the road (friction) and soak up bumps. The tread helps them grip. Its grooves channel water out from under the tire; without room for the water, the tire hydroplanes: it rides up on the water and loses grip. Sipes are many tiny slits in the tread blocks that add biting edges for grip on ice (they are not the wide grooves). The voids, the open spaces, let mud and snow clear out so the tread doesn’t pack full.',
+    art: function () {
+      var s = tx(320, 26, 'Tires grip the road and soak up bumps. Tread helps them grip.', { a: 'middle', s: 15, w: 800 });
+      /* the tread, seen from the road */
+      var X0 = 30, X1 = 180, Y0 = 44, Y1 = 306;
+      s += '<rect x="' + X0 + '" y="' + Y0 + '" width="' + (X1 - X0) + '" height="' + (Y1 - Y0) + '" rx="8" fill="#3a3f5c" stroke="#8d94c8" stroke-width="2"/>';
+      s += '<rect x="72" y="' + Y0 + '" width="12" height="' + (Y1 - Y0) + '" fill="#0e1124"/><rect x="126" y="' + Y0 + '" width="12" height="' + (Y1 - Y0) + '" fill="#0e1124"/>';
+      var sip = '';
+      for (var y = Y0 + 22; y < Y1 - 8; y += 52) {
+        s += '<polygon points="' + X0 + ',' + (y + 6) + ' 72,' + y + ' 72,' + (y + 9) + ' ' + X0 + ',' + (y + 15) + '" fill="#0e1124"/><polygon points="138,' + y + ' ' + X1 + ',' + (y + 6) + ' ' + X1 + ',' + (y + 15) + ' 138,' + (y + 9) + '" fill="#0e1124"/>';
+        [[38, 64], [92, 118], [146, 172]].forEach(function (r) { sip += '<path d="M' + r[0] + ' ' + (y + 30) + ' l5 -3 l5 3 l5 -3 l5 3 l5 -3' + (r[1] - r[0] > 25 ? ' l1 1' : '') + '" fill="none" stroke="#0e1124" stroke-width="1.8"/>'; });
+      }
+      s += sip;
+      s += g(A('exFlash', 0.9, 2.0), sip.replace(/#0e1124/g, YEL));
+      s += '<rect x="72" y="218" width="12" height="7" fill="#8d94a8"/>';
+      /* water runs out the grooves */
+      s += '<path d="M78 ' + Y0 + ' V' + Y1 + ' M132 ' + Y0 + ' V' + Y1 + '" stroke="#4ab0f5" stroke-width="4" stroke-dasharray="8 8"' + A('exFlow', 0.4, 0.4, { n: 4, e: 'linear', v: '--fl:16' }) + '/>';
+      /* snow clears out of the voids */
+      [[44, Y0 + 30, -26], [160, Y0 + 82, 26], [50, Y0 + 134, -26], [164, Y0 + 186, 26]].forEach(function (v, k) {
+        s += '<circle cx="' + v[0] + '" cy="' + v[1] + '" r="5" fill="#f4f6fc" opacity="0"' + A('exOut', 0.2, 3.4 + k * 0.1) + '/>';
+        s += '<g opacity="0"' + A('exPass', 0.8, 3.0 + k * 0.1, { v: '--dx:' + v[2] + 'px' }) + '><circle cx="' + v[0] + '" cy="' + v[1] + '" r="5" fill="#f4f6fc"/></g>';
+      });
+      var L = [[200, 70, 1, 'Grooves', 'carry water out', 0.4, [186, 66, 138, 70]], [200, 140, 2, 'Sipes: tiny slits', 'bite into ice', 2.0, [186, 136, 174, 108]], [200, 210, 3, 'Voids: mud and', 'snow clear out', 3.0, [186, 206, 180, 99]], [200, 270, 4, 'Wear bar', '(at 2/32 inch)', 0.4, [186, 266, 84, 222]]];
+      L.forEach(function (l) { s += g(A('exPop', 0.45, l[5]), '<line x1="' + l[6][0] + '" y1="' + l[6][1] + '" x2="' + l[6][2] + '" y2="' + l[6][3] + '" stroke="#a4aaca" stroke-width="1.5" stroke-dasharray="3 3"/>' + bd(l[0], l[1], l[2]) + tx(l[0] + 18, l[1] + 5, l[3], { s: 14, w: 800 }) + tx(l[0] + 18, l[1] + 23, l[4], { s: 13, f: MUTE })); });
+      /* side view: grip vs. hydroplaning */
+      s += panel(360, 44, 266, 126, '#5fe0a0') + panel(360, 180, 266, 150, '#ff8fab');
+      s += tx(374, 66, 'Water goes out the grooves', { s: 14, w: 800, f: '#5fe0a0' }) + tx(374, 84, 'the tire grips', { s: 13 });
+      s += '<rect x="370" y="152" width="246" height="6" fill="#163050"/><line x1="370" y1="158" x2="616" y2="158" stroke="#4a5080" stroke-width="3"/>';
+      s += '<circle cx="520" cy="114" r="38" fill="#23253a" stroke="#4a5080" stroke-width="4"/><circle cx="520" cy="114" r="16" fill="' + STEEL + '"/>';
+      [0, 1, 2].forEach(function (k) { s += '<path d="M' + (480 - 8 * k) + ' 150 q-16 -12 -30 -' + (10 + 6 * k) + '" fill="none" stroke="#7cc8ff" stroke-width="3" stroke-linecap="round"' + A('exFade', 0.3, 0.8 + k * 0.15) + '/>'; });
+      s += tx(374, 202, 'Too much water, not enough tread:', { s: 13, w: 800 }) + tx(374, 222, 'HYDROPLANING', { s: 16, w: 900, f: '#ff8fab' });
+      s += tx(374, 242, 'It rides on the water', { s: 13 }) + tx(374, 260, 'and loses grip.', { s: 13 });
+      s += '<line x1="370" y1="318" x2="616" y2="318" stroke="#4a5080" stroke-width="3"/>';
+      s += '<path d="M600 316 H370 L370 304 Q420 304 470 312 L520 300 Q560 306 600 304 Z" fill="#3d7be0" opacity=".75"' + A('exScaleY', 0.6, 1.6, { v: '--sy:0;--o:center bottom' }) + '/>';
+      s += g(A('exMove', 0.6, 1.8, { v: '--dy:12px' }), '<circle cx="540" cy="258" r="38" fill="#23253a" stroke="#4a5080" stroke-width="4"/><circle cx="540" cy="258" r="16" fill="' + STEEL + '"/>');
+      s += g(A('exPop', 0.4, 2.3), arrow(586, 286, 586, 302, '#ff8fab', 2.5) + tx(592, 284, 'gap', { s: 11, f: '#ff8fab', w: 800 }));
+      return s;
+    } });
+
+  /* 36. Sockets (data1.js "Sockets") */
+  X.push({ id: 'sockets', title: 'Sockets: 6-point vs. 12-point, SAE vs. metric', units: ['tools'], dur: 5.0, w: 640, h: 344,
+    match: /\d+-point|SAE (wrench|size|and metric|is)|metric|\d+ ?mm socket|impact sockets?|sockets? go on an impact|round(s|ing)? off|round off/i,
+    skip: null,
+    lesson: /^Sockets/i,
+    cap: 'A 6-point socket grips the flat sides of a bolt, so it grips better and rounds off fewer bolts than a 12-point socket, which grips near the corners. SAE sizes are fractions of an inch, like 1/2 inch and 9/16 inch. Metric sizes are millimeters, like 10 mm and 19 mm. An impact gun needs impact sockets: black, with thicker walls, and marked “impact.”',
+    art: function () {
+      var s = '', BG = '#0e1124';
+      function dbl(cx, cy, ro, ri) { var p = []; for (var k = 0; k < 24; k++) { var a = (15 * k) * Math.PI / 180, r = k % 2 ? ri : ro; p.push([(cx + r * Math.cos(a)).toFixed(1), (cy - r * Math.sin(a)).toFixed(1)]); } return pts(p); }
+      [[164, '6-point', 'Grips the flat sides', 'better grip, rounds off fewer bolts', '#5fe0a0'], [476, '12-point', 'Grips near the corners', 'more likely to round a bolt off', '#ff8fab']].forEach(function (c, i) {
+        var cx = c[0], cy = 100, t = 0.4 + i * 1.6;
+        s += panel(cx - 150, 14, 300, 176, c[4]);
+        s += tx(cx, 40, c[1], { a: 'middle', s: 20, w: 900, f: c[4] });
+        var sock = '<circle cx="' + cx + '" cy="' + cy + '" r="52" fill="#b8bfd0" stroke="#e9ecf8" stroke-width="2"/>' + (i ? '<polygon points="' + dbl(cx, cy, 44, 39.5) + '" fill="' + BG + '"/>' : '<polygon points="' + hexP(cx, cy, 41.5, 0) + '" fill="' + BG + '"/>');
+        if (!i) {
+          /* the bolt turns with the socket */
+          s += '<g transform="rotate(-30 ' + cx + ' ' + cy + ')">' + g(A('exRot', 1.0, t, { v: '--r:30deg;--tb:view-box;--o:' + cx + 'px ' + cy + 'px', e: 'ease-in-out' }), sock + '<polygon points="' + hexP(cx, cy, 38, 0) + '" fill="#6b7088" stroke="#d6dae8" stroke-width="2"/>') + '</g>';
+          s += g(A('exFade', 0.3, t + 0.9), tx(cx, cy + 5, 'turns', { a: 'middle', s: 13, w: 900, f: '#d6f5e2' }));
+        } else {
+          /* the socket slips; the bolt's corners get rounded */
+          s += '<g transform="rotate(-30 ' + cx + ' ' + cy + ')">' + g(A('exRot', 1.0, t, { v: '--r:30deg;--tb:view-box;--o:' + cx + 'px ' + cy + 'px', e: 'ease-in-out' }), sock) + '</g>';
+          var rp = []; for (var k = 0; k < 6; k++) { [-19.9, 19.9].forEach(function (d) { var a = (30 + 60 * k + d) * Math.PI / 180; rp.push([(cx + 35 * Math.cos(a)).toFixed(1), (cy - 35 * Math.sin(a)).toFixed(1)]); }); }
+          s += '<polygon points="' + hexP(cx, cy, 38, 0) + '" fill="#6b7088" stroke="#d6dae8" stroke-width="2" opacity="0"' + A('exOut', 0.6, t + 0.6) + '/>';
+          s += '<polygon points="' + pts(rp) + '" fill="#6b7088" stroke="#ff8fab" stroke-width="2" stroke-dasharray="4 3"' + A('exFade', 0.6, t + 0.6) + '/>';
+          s += g(A('exFade', 0.3, t + 0.9), tx(cx, cy + 5, 'slips', { a: 'middle', s: 13, w: 900, f: '#ffd6dd' }));
+        }
+        s += g(A('exPop', 0.45, t + 0.8), tx(cx, 170, c[2], { a: 'middle', s: 15, w: 800 }) + tx(cx, 186, c[3], { a: 'middle', s: 12, f: MUTE }));
+      });
+      /* SAE vs. metric */
+      function sockSide(x, y, col, wall, lab1) {
+        return '<rect x="' + x + '" y="' + y + '" width="44" height="62" rx="5" fill="' + col + '" stroke="#e9ecf8" stroke-opacity=".5" stroke-width="1.5"/><rect x="' + (x + wall) + '" y="' + y + '" width="' + (44 - 2 * wall) + '" height="8" fill="' + BG + '"/>' +
+          (lab1 ? tx(x + 22, y + 40, lab1, { a: 'middle', s: 12, w: 900, f: col === '#1f2128' ? '#e9ecf8' : '#1b1d2a', m: 1 }) : '');
+      }
+      s += panel(14, 200, 148, 134, '#4ab0f5') + panel(166, 200, 148, 134, '#a685f2');
+      s += tx(88, 222, 'SAE', { a: 'middle', s: 17, w: 900, f: '#7cc8ff' }) + tx(240, 222, 'Metric', { a: 'middle', s: 17, w: 900, f: '#c4adff' });
+      s += g(A('exPop', 0.4, 3.0), sockSide(36, 232, '#c9cede', 5, '1/2"') + sockSide(94, 232, '#c9cede', 5, '9/16"'));
+      s += g(A('exPop', 0.4, 3.3), sockSide(188, 232, '#c9cede', 5, '10mm') + sockSide(246, 232, '#c9cede', 5, '19mm'));
+      s += tx(88, 314, 'fractions of', { a: 'middle', s: 13 }) + tx(88, 330, 'an inch', { a: 'middle', s: 13 }) + tx(240, 322, 'millimeters', { a: 'middle', s: 13 });
+      /* impact vs. chrome */
+      s += panel(326, 200, 148, 134, '#5fe0a0') + panel(478, 200, 148, 134, '#ff8fab');
+      s += tx(400, 222, 'Impact socket', { a: 'middle', s: 15, w: 900, f: '#5fe0a0' }) + tx(552, 222, 'Chrome socket', { a: 'middle', s: 15, w: 900, f: '#ff8fab' });
+      s += g(A('exPop', 0.4, 3.8), '<circle cx="400" cy="264" r="28" fill="#1f2128" stroke="#5a5f78" stroke-width="2"/><polygon points="' + hexP(400, 264, 15, 0) + '" fill="' + BG + '"/>' + tx(400, 308, 'black, thick walls', { a: 'middle', s: 12 }) + tx(400, 324, 'for the impact gun', { a: 'middle', s: 12, f: YEL, w: 800 }));
+      s += g(A('exPop', 0.4, 4.2), '<circle cx="552" cy="264" r="28" fill="#dfe3ee" stroke="#ffffff" stroke-width="2"/><polygon points="' + hexP(552, 264, 23, 0) + '" fill="' + BG + '"/>' + tx(552, 308, 'shiny, thin walls', { a: 'middle', s: 12 }) + tx(552, 324, 'hand tools only', { a: 'middle', s: 12, f: MUTE }));
+      return s;
+    } });
+
+  /* 37. Which tool turns it (data1.js "Sockets"; data2.js "Rotation and repair") */
+  X.push({ id: 'turners', title: 'Breaker bar, ratchet, impact gun, torque wrench', units: ['tools', 'tires'], dur: 5.4, w: 640, h: 352,
+    match: /torque (wrench|stick|bar)|breaker bar|ratchet|universal joint|swivel|impact gun|exact spec|set number|final tightening|stretch studs|lug nuts go (back )?on|wheels back on/i,
+    skip: /impact sockets|black, thick|star pattern|\bpressure\b/i,
+    lesson: null,
+    cap: 'A breaker bar is a long handle with no ratchet, for breaking very tight bolts loose. A ratchet clicks, so you can turn a bolt without taking the tool off; an extension reaches farther, and a universal joint (swivel) lets the socket turn at an angle. An impact gun is fast; a torque stick on it limits how tight it can make a lug nut, but it does not set an exact number. A torque wrench tightens to an exact number, like 100 ft-lb. For your class: lug nuts go on with the impact gun on low (level 2), then the torque stick. On a real car: finish with a torque wrench in a star pattern. Full power can stretch studs and warp rotors.',
+    art: function () {
+      var s = '';
+      [['Breaker bar', 'breaks tight bolts loose', '#ff9a5b'], ['Ratchet', 'turns, stays on', '#4ab0f5'], ['Impact gun', '+ torque stick: LIMITS', '#a685f2'], ['Torque wrench', 'an EXACT number', '#5fe0a0']].forEach(function (c, i) {
+        var x0 = 14 + 156 * i;
+        s += panel(x0, 14, 150, 252, c[2]) + tx(x0 + 75, 38, c[0], { a: 'middle', s: 16, w: 900, f: c[2] }) + tx(x0 + 75, 56, c[1], { a: 'middle', s: 12, w: 800 });
+      });
+      function nut(cx, cy) { return '<polygon points="' + hexP(cx, cy, 13, 0) + '" fill="#d6dae8" stroke="#5a6080" stroke-width="2"/>'; }
+      /* 1. breaker bar: long handle turns the stuck nut loose (counterclockwise) */
+      s += '<g transform="rotate(-40 89 170)">' + g(A('exRot', 1.0, 0.4, { v: '--r:40deg;--tb:view-box;--o:89px 170px' }), '<rect x="85" y="74" width="8" height="96" rx="3" fill="' + LITE + '"/><circle cx="89" cy="170" r="17" fill="' + STEEL + '"/><rect x="83" y="70" width="12" height="18" rx="4" fill="#3a3f5c"/>') + '</g>' + nut(89, 170);
+      s += g(A('exFade', 0.4, 1.3), '<path d="M128 196 A44 44 0 0 1 60 208" fill="none" stroke="' + YEL + '" stroke-width="3"/>' + tx(89, 236, 'loosen ↺', { a: 'middle', s: 13, f: YEL, w: 800 }));
+      s += tx(89, 256, 'long handle, no ratchet', { a: 'middle', s: 11, f: MUTE });
+      /* 2. ratchet + extension + universal joint */
+      s += '<g' + A('exSweep', 0.5, 1.4, { n: 3, e: 'ease-in-out', v: '--r:12deg;--tb:view-box;--o:245px 92px' }) + '><rect x="241" y="92" width="8" height="64" rx="3" fill="' + LITE + '"/><circle cx="245" cy="88" r="13" fill="' + STEEL + '"/><circle cx="245" cy="88" r="5" fill="#5a6080"/></g>';
+      s += g(A('exFlash', 1.4, 1.4), tx(276, 92, 'click', { s: 12, f: YEL, w: 900 }) + tx(276, 108, 'click', { s: 12, f: YEL, w: 900 }));
+      s += '<rect x="196" y="176" width="64" height="8" rx="2" fill="' + LITE + '"/><rect x="190" y="174" width="8" height="12" fill="' + STEEL + '"/><rect x="258" y="174" width="8" height="12" fill="' + STEEL + '"/>' + tx(245, 202, 'Extension: reaches', { a: 'middle', s: 11, w: 800 }) + tx(245, 214, 'farther', { a: 'middle', s: 11, f: MUTE });
+      s += '<rect x="206" y="224" width="26" height="8" rx="2" fill="' + LITE + '"/><circle cx="236" cy="228" r="6" fill="' + STEEL + '"/><g transform="rotate(30 236 228)"><rect x="240" y="224" width="26" height="8" rx="2" fill="' + LITE + '"/></g>' + tx(245, 256, 'U-joint: turns at an angle', { a: 'middle', s: 10, w: 800 });
+      /* 3. impact gun with a torque stick */
+      s += '<path d="M352 84 H418 Q426 84 426 92 V112 Q426 120 418 120 H392 L384 164 H362 L368 120 H352 Z" fill="#3a3f5c" stroke="#8d94c8" stroke-width="2"/><rect x="362" y="148" width="22" height="16" rx="3" fill="#5a6080"/>';
+      s += '<rect x="426" y="96" width="10" height="12" fill="' + STEEL + '"/>';
+      s += '<g' + A('exShuttle', 0.25, 1.0, { n: 6, e: 'linear', v: '--dx:2px' }) + '><rect x="436" y="97" width="12" height="10" fill="#a685f2"/><rect x="448" y="99" width="12" height="6" fill="#a685f2"/><rect x="448" y="99" width="12" height="6" fill="' + YEL + '" opacity=".6"/></g>';
+      s += g(A('exPop', 0.4, 2.4), '<line x1="452" y1="112" x2="440" y2="134" stroke="#a4aaca" stroke-width="1.5" stroke-dasharray="3 3"/>' + tx(392, 186, 'Torque stick:', { a: 'middle', s: 12, w: 800, f: YEL }) + tx(392, 202, 'limits how tight,', { a: 'middle', s: 12 }) + tx(392, 218, 'not an exact number', { a: 'middle', s: 12 }));
+      s += tx(392, 242, 'Class: on LOW (level 2)', { a: 'middle', s: 11, w: 800 }) + tx(392, 258, 'Full power can stretch studs', { a: 'middle', s: 10, f: MUTE });
+      /* 4. torque wrench: clicks at the set number */
+      s += '<g transform="rotate(-20 548 170)"><rect x="544" y="70" width="10" height="100" rx="3" fill="' + LITE + '"/><rect x="540" y="96" width="18" height="44" rx="3" fill="#2b2e40" stroke="#5fe0a0" stroke-width="1.5"/>' + '<path d="M543 104 H551 M543 112 H548 M543 120 H551 M543 128 H548" stroke="#5fe0a0" stroke-width="1.5"/>' + '<circle cx="549" cy="170" r="14" fill="' + STEEL + '"/></g>' + nut(549, 170);
+      s += g(A('exPop', 0.4, 3.6), '<rect x="584" y="96" width="38" height="30" rx="5" fill="#0e1124" stroke="#5fe0a0" stroke-width="2"/>' + tx(603, 110, '100', { a: 'middle', s: 12, w: 900, f: '#5fe0a0', m: 1 }) + tx(603, 122, 'ft-lb', { a: 'middle', s: 9, f: MUTE }));
+      s += g(A('exGrow', 0.4, 4.0, { v: '--k:1.8' }), g(A('exFade', 0.3, 4.0), tx(560, 214, 'click!', { a: 'middle', s: 18, w: 900, f: YEL })));
+      s += tx(546, 240, 'sets the exact torque', { a: 'middle', s: 11, w: 800 }) + tx(546, 256, 'the last step, real car', { a: 'middle', s: 11, f: MUTE });
+      /* lug nuts */
+      s += g(A('exFade', 0.5, 4.5), tx(320, 290, 'Lug nuts, for your class: impact gun on low (level 2), then the torque stick.', { a: 'middle', s: 14, f: YEL, w: 800 }) +
+        tx(320, 312, 'On a real car: snug them in a star pattern, then finish with a torque wrench.', { a: 'middle', s: 13 }) +
+        tx(320, 334, 'Never run them on with the impact gun at full power: it can stretch studs and warp rotors.', { a: 'middle', s: 13, f: MUTE }));
+      return s;
+    } });
+
+  /* 38. Screwdrivers, pliers, hammers (data1.js "Screwdrivers, pliers, hammers") */
+  X.push({ id: 'handtools', title: 'Screwdriver tips, pliers, and hammers', units: ['tools'], dur: 5.0, w: 640, h: 360,
+    match: /torx|phillips|slotted|screwdriver|pliers|vise-?grip|needle-nose|dead-?blow|ball-?peen|hammer|diagonal cutters/i,
+    skip: null,
+    lesson: /Screwdrivers/i,
+    cap: 'Screwdriver tips: flat (slotted), Phillips (a cross), and Torx (a six-point star). Pliers: slip-joint pliers have two jaw sizes, needle-nose pliers have long thin jaws for small parts, locking pliers (Vise-Grips) clamp down and stay locked, and diagonal cutters (dikes) cut wire and zip ties. Hammers: a ball-peen hammer has a flat face and a round ball end. A dead-blow hammer is filled with shot, so it doesn’t bounce back.',
+    art: function () {
+      var s = '', BG = '#0e1124';
+      s += tx(18, 30, 'Screwdriver tips', { s: 15, w: 900, f: YEL });
+      var tips = [['Flat (slotted)', '<rect x="-20" y="-4" width="40" height="8" rx="1" fill="' + LITE + '"/>'],
+        ['Phillips', '<rect x="-20" y="-4" width="40" height="8" rx="1" fill="' + LITE + '"/><rect x="-4" y="-20" width="8" height="40" rx="1" fill="' + LITE + '"/>'],
+        ['Torx', '<polygon points="' + (function () { var p = []; for (var k = 0; k < 12; k++) { var a = (90 + 30 * k) * Math.PI / 180, r = k % 2 ? 10 : 20; p.push([(r * Math.cos(a)).toFixed(1), (-r * Math.sin(a)).toFixed(1)]); } return pts(p); })() + '" fill="' + LITE + '"/>']];
+      tips.forEach(function (t, i) {
+        var cx = 200 + 170 * i;
+        s += '<circle cx="' + cx + '" cy="54" r="26" fill="#2b2e40" stroke="#4a5080" stroke-width="2"/>';
+        s += '<g transform="translate(' + cx + ' 54) scale(.85)">' + g(A('exPop', 0.4, 0.3 + i * 0.4), t[1]) + '</g>';
+        s += tx(cx, 98, t[0] + (i === 1 ? ' (a cross)' : i === 2 ? ' (six-point star)' : ''), { a: 'middle', s: 13, w: 800 });
+      });
+      s += '<line x1="14" y1="108" x2="626" y2="108" stroke="#353a62" stroke-width="2"/>';
+      s += tx(18, 126, 'Pliers', { s: 15, w: 900, f: YEL });
+      /* pliers: jaws up, handles down; pivot at (cx, 172) */
+      function handles(cx) { return '<path d="M' + (cx - 5) + ' 172 Q' + (cx - 14) + ' 196 ' + (cx - 18) + ' 222 M' + (cx + 5) + ' 172 Q' + (cx + 14) + ' 196 ' + (cx + 18) + ' 222" fill="none" stroke="#e8354b" stroke-width="7" stroke-linecap="round"/><circle cx="' + cx + '" cy="172" r="5" fill="' + LITE + '"/>'; }
+      var P = [['Slip-joint', 'two jaw sizes', function (cx) { return '<path d="M' + (cx - 9) + ' 172 L' + (cx - 10) + ' 146 L' + (cx - 1) + ' 142 L' + (cx - 1) + ' 172 Z M' + (cx + 9) + ' 172 L' + (cx + 10) + ' 146 L' + (cx + 1) + ' 142 L' + (cx + 1) + ' 172 Z" fill="' + STEEL + '"/><ellipse cx="' + cx + '" cy="174" rx="4" ry="8" fill="none" stroke="' + BG + '" stroke-width="2"/>'; }],
+        ['Needle-nose', 'long, thin jaws', function (cx) { return '<path d="M' + (cx - 8) + ' 172 L' + (cx - 1) + ' 128 L' + (cx - 1) + ' 172 Z M' + (cx + 8) + ' 172 L' + (cx + 1) + ' 128 L' + (cx + 1) + ' 172 Z" fill="' + STEEL + '"/>'; }],
+        ['Locking (Vise-Grips)', 'clamp and stay locked', function (cx) { return '<path d="M' + (cx - 10) + ' 172 Q' + (cx - 14) + ' 152 ' + (cx - 2) + ' 142 L' + (cx - 1) + ' 172 Z M' + (cx + 10) + ' 172 Q' + (cx + 14) + ' 152 ' + (cx + 2) + ' 142 L' + (cx + 1) + ' 172 Z" fill="' + STEEL + '"/><rect x="' + (cx + 16) + '" y="214" width="6" height="14" rx="2" fill="' + LITE + '" transform="rotate(-20 ' + (cx + 19) + ' 221)"/>'; }],
+        ['Diagonal cutters', 'cut wire, zip ties', function (cx) { return '<path d="M' + (cx - 10) + ' 172 L' + (cx - 8) + ' 152 L' + (cx + 1) + ' 150 L' + (cx - 1) + ' 172 Z M' + (cx + 10) + ' 172 L' + (cx + 10) + ' 154 L' + (cx + 1) + ' 150 L' + (cx + 1) + ' 172 Z" fill="' + STEEL + '"/>'; }]];
+      P.forEach(function (p, i) {
+        var cx = 92 + 152 * i, t = 1.4 + i * 0.4;
+        s += g(A('exPop', 0.4, t), p[2](cx) + handles(cx));
+        if (i === 2) s += g(A('exPop', 0.4, t + 0.5), '<rect x="' + (cx - 30) + '" y="176" width="16" height="13" rx="2" fill="' + YEL + '"/><path d="M' + (cx - 27) + ' 176 V171 A5 5 0 0 1 ' + (cx - 17) + ' 171 V176" fill="none" stroke="' + YEL + '" stroke-width="2.5"/>');
+        if (i === 3) s += '<line x1="' + (cx - 30) + '" y1="150" x2="' + (cx + 30) + '" y2="150" stroke="#e0a21a" stroke-width="2"/>';
+        s += g(A('exFade', 0.4, t + 0.2), tx(cx, 244, p[0], { a: 'middle', s: 14, w: 800 }) + tx(cx, 260, p[1], { a: 'middle', s: 12, f: MUTE }));
+      });
+      s += '<line x1="14" y1="270" x2="626" y2="270" stroke="#353a62" stroke-width="2"/>';
+      s += tx(18, 292, 'Hammers', { s: 15, w: 900, f: YEL });
+      /* ball-peen bounces; dead-blow doesn't */
+      s += '<line x1="120" y1="342" x2="300" y2="342" stroke="#4a5080" stroke-width="3"/><line x1="400" y1="342" x2="580" y2="342" stroke="#4a5080" stroke-width="3"/>';
+      s += '<g' + A('exBob', 0.5, 3.3, { n: 2, e: 'ease-out', v: '--dy:-16px' }) + '><rect x="150" y="306" width="54" height="16" rx="3" fill="' + STEEL + '"/><circle cx="210" cy="314" r="10" fill="' + STEEL + '"/><rect x="172" y="322" width="8" height="20" fill="#a67c52"/></g>';
+      s += tx(236, 300, 'Ball-peen', { s: 14, w: 800 }) + tx(236, 316, 'flat face + round ball', { s: 12, f: MUTE }) + g(A('exFade', 0.3, 3.4), tx(236, 334, 'bounces back', { s: 12, f: '#ff8fab', w: 800 }));
+      s += '<rect x="430" y="314" width="64" height="26" rx="8" fill="#e8354b"/><rect x="456" y="296" width="12" height="18" rx="2" fill="#e8354b"/>';
+      [[440, 330], [450, 334], [462, 330], [474, 334], [484, 330], [446, 322], [470, 324]].forEach(function (d, k) { s += '<circle cx="' + d[0] + '" cy="' + d[1] + '" r="3" fill="#ffd6dd"' + A('exMove', 0.4, 3.9, { v: '--dy:-6px' }) + '/>'; });
+      s += tx(508, 300, 'Dead-blow', { s: 14, w: 800 }) + tx(508, 316, 'filled with shot', { s: 12, f: MUTE }) + g(A('exFade', 0.3, 4.2), tx(508, 334, 'no bounce', { s: 12, f: '#5fe0a0', w: 800 }));
+      return s;
+    } });
+
+  /* 39. Titles (data2.js "Titles", "Where to buy, how to sell") */
+  X.push({ id: 'titles', title: 'Car titles: clean, salvage, and rebuilt', units: ['usedcar'], dur: 5.2, w: 640, h: 352,
+    match: /\btitle\b|salvage|rebuilt|total loss|bill of sale/i,
+    skip: /title isn|seller.?s name|sales tax|title fee|registration|title,? and|history report/i,
+    lesson: /^Titles/i,
+    cap: 'A clean title means the car was never declared a total loss. A salvage title means an insurance company declared it a total loss, after a wreck, a flood, or a fire. A rebuilt title means a salvage car was repaired and passed inspection to drive again: it is cheaper, but harder to insure, resell, or trust. When you sell a car, sign the title over to the buyer and write a bill of sale.',
+    art: function () {
+      var s = '', DK = '#1b1d2a';
+      function card(x) {
+        return '<rect x="' + x + '" y="106" width="170" height="160" rx="6" fill="#f4f4f8"/><rect x="' + (x + 6) + '" y="112" width="158" height="148" rx="4" fill="none" stroke="#9aa0bd" stroke-width="1.5"/>' +
+          tx(x + 85, 132, 'CERTIFICATE OF TITLE', { a: 'middle', s: 10, f: DK, w: 900 }) +
+          '<path d="M' + (x + 52) + ' 168 V160 Q' + (x + 53) + ' 152 ' + (x + 62) + ' 151 L' + (x + 74) + ' 150 L' + (x + 84) + ' 141 H' + (x + 104) + ' L' + (x + 114) + ' 150 L' + (x + 122) + ' 152 Q' + (x + 128) + ' 154 ' + (x + 128) + ' 160 V168 Z" fill="#8d94a8"/>' +
+          '<circle cx="' + (x + 68) + '" cy="168" r="5" fill="' + DK + '"/><circle cx="' + (x + 112) + '" cy="168" r="5" fill="' + DK + '"/>' +
+          '<path d="M' + (x + 18) + ' 188 H' + (x + 152) + ' M' + (x + 18) + ' 200 H' + (x + 130) + ' M' + (x + 18) + ' 244 H' + (x + 90) + '" stroke="#c9cede" stroke-width="3"/>';
+      }
+      function stamp(x, word, col, t) {
+        var cx = x + 85, cy = 222;
+        return '<g transform="rotate(-12 ' + cx + ' ' + cy + ')">' + g(A('exGrow', 0.35, t, { v: '--k:2.4', e: 'cubic-bezier(.5,0,.8,.4)' }), g(A('exFade', 0.15, t),
+          '<rect x="' + (cx - 66) + '" y="' + (cy - 20) + '" width="132" height="40" rx="6" fill="' + col + '" fill-opacity=".12" stroke="' + col + '" stroke-width="4"/>' + tx(cx, cy + 10, word, { a: 'middle', s: 26, w: 900, f: col, m: 1 }))) + '</g>';
+      }
+      var C = [[20, 'CLEAN', '#1f9a52', 0.4, 'Clean', 'never a total loss'], [235, 'SALVAGE', '#d8344a', 2.1, 'Salvage', 'declared a total loss'], [450, 'REBUILT', '#d9822b', 3.8, 'Rebuilt', 'fixed + passed inspection']];
+      C.forEach(function (c) { s += card(c[0]) + stamp(c[0], c[1], c[2], c[3]) + g(A('exPop', 0.4, c[3] + 0.3), tx(c[0] + 85, 288, c[4], { a: 'middle', s: 16, w: 900, f: c[2] === '#1f9a52' ? '#5fe0a0' : c[2] === '#d8344a' ? '#ff8a99' : '#ffb36b' }) + tx(c[0] + 85, 306, c[5], { a: 'middle', s: 13 })); });
+      s += arrow(194, 186, 230, 186, '#a4aaca', 3) + arrow(409, 186, 445, 186, '#a4aaca', 3);
+      /* what happens between the cards */
+      s += g(A('exFade', 0.4, 0.4), tx(105, 50, 'Never declared', { a: 'middle', s: 13, f: MUTE }) + tx(105, 68, 'a total loss', { a: 'middle', s: 13, f: MUTE }));
+      s += g(A('exIn', 0.4, 1.1), '<path d="M268 74 l10 -18 l6 10 l8 -14 l6 22 Z" fill="#b8bfd0"/>' + tx(283, 92, 'wreck', { a: 'middle', s: 11, f: MUTE }));
+      s += g(A('exIn', 0.4, 1.3), '<path d="M306 70 q8 -8 16 0 t16 0 t16 0 M306 80 q8 -8 16 0 t16 0 t16 0" fill="none" stroke="#4ab0f5" stroke-width="3"/>' + tx(330, 92, 'flood', { a: 'middle', s: 11, f: MUTE }));
+      s += g(A('exIn', 0.4, 1.5), flame(380, 80, 0.6) + flame(380, 80, 0.35, '#ffd23d') + tx(380, 92, 'fire', { a: 'middle', s: 11, f: MUTE }));
+      s += g(A('exPop', 0.4, 1.8), tx(320, 34, 'Insurance company:', { a: 'middle', s: 13, w: 800 }) + tx(320, 50, '“TOTAL LOSS”', { a: 'middle', s: 14, w: 900, f: '#ff8a99' }));
+      s += g(A('exPop', 0.4, 3.0), '<path d="M500 44 l14 14 l-4 4 l-14 -14 Z M494 38 a8 8 0 1 0 10 10 l-4 -4 l-4 2 l-2 -4 l2 -4 Z" fill="' + LITE + '"/>' + check(560, 52, true) + tx(535, 82, 'Repaired, then', { a: 'middle', s: 13, w: 800 }) + tx(535, 98, 'passed inspection', { a: 'middle', s: 13, w: 800 }));
+      s += g(A('exFade', 0.5, 4.4), tx(535, 324, 'cheaper, harder to insure,', { a: 'middle', s: 12, f: MUTE }) + tx(535, 338, 'resell, or trust', { a: 'middle', s: 12, f: MUTE }));
+      s += g(A('exFade', 0.5, 4.6), tx(220, 332, 'Selling? Sign the title over and write a bill of sale.', { a: 'middle', s: 13, f: YEL, w: 800 }));
+      return s;
+    } });
+
+  /* 40. Used-car red flags and the history report (data2.js "What to look for", "Red flags") */
+  X.push({ id: 'redflags', title: 'Used-car check: red flags and the history report', units: ['usedcar'], dur: 5.4, w: 640, h: 360,
+    match: /red flags?|flood|musty|panels|paint that doesn|history report|\bVIN\b|mechanic|walk away|one-owner|brand (known|is always)|always terrible|actual car|inspection/i,
+    skip: /salvage|rebuilt|title means|private seller|safe public/i,
+    lesson: /Red flags|What to look for/i,
+    cap: 'Walk around the car. Paint that doesn’t match and uneven gaps between panels mean it was in an accident and repaired. A musty smell, mud or water lines under the carpet, and rust in odd places mean flood damage. Warning lights, smoke, or milky, light-brown oil (coolant in the oil) are red flags too. So is a seller who won’t let a mechanic look at the car, whose name isn’t on the title, or whose price is too good to be true: walk away. Before you buy, run the VIN through a vehicle history report (accidents, past owners, title problems, mileage), ask for the records, and get a mechanic’s inspection. A one-owner car with records is a gem.',
+    art: function () {
+      var s = '';
+      /* the car, side view */
+      s += '<path d="M40 150 V124 Q42 104 70 100 L160 94 L220 54 Q232 46 250 46 H400 Q420 46 434 58 L486 94 L570 102 Q598 106 600 128 V150 Z" fill="#a685f2" stroke="#d6c8ff" stroke-width="2"/>';
+      s += '<path d="M232 60 L190 92 H318 V60 Z M330 60 V92 H462 L424 62 Q418 60 408 60 Z" fill="#1b1e3a"/>';
+      s += '<path d="M190 96 H318 V148 H196 Z" fill="#c4adff"' + A('exFade', 0.4, 0.6) + '/>';
+      s += '<path d="M324 94 L328 148" stroke="#0e1124" stroke-width="2"/><path d="M318 94 L318 148" stroke="#0e1124" stroke-width="1.5"/>';
+      s += '<path d="M330 94 L338 148" stroke="#0e1124" stroke-width="5"' + A('exFade', 0.4, 1.2) + '/>';
+      [130, 510].forEach(function (x) { s += '<circle cx="' + x + '" cy="152" r="26" fill="#23253a" stroke="#4a5080" stroke-width="3"/><circle cx="' + x + '" cy="152" r="11" fill="' + STEEL + '"/>'; });
+      s += '<line x1="20" y1="178" x2="620" y2="178" stroke="#4a5080" stroke-width="3"/>';
+      s += '<path d="M200 136 H470" stroke="#4ab0f5" stroke-width="2.5" stroke-dasharray="6 4"' + A('exScaleX', 0.6, 2.0, { v: '--sx:0;--o:left center' }) + '/>';
+      s += '<circle cx="470" cy="130" r="4" fill="#b5652e"' + A('exPop', 0.3, 2.2) + '/><circle cx="480" cy="140" r="3" fill="#b5652e"' + A('exPop', 0.3, 2.3) + '/>';
+      [0, 1].forEach(function (k) { s += '<path d="M' + (360 + 24 * k) + ' 56 q-6 -8 0 -16 t0 -16" fill="none" stroke="#9db0a0" stroke-width="2.5"' + A('exFade', 0.4, 2.1 + k * 0.1) + '/>'; });
+      /* flags */
+      function flag(x, y, n, a, b, t) { return g(A('exPop', 0.45, t), bd(x, y, n, '#ff8fab') + tx(x + 18, y + 5, a, { s: 13, w: 800 }) + (b ? tx(x + 18, y + 21, b, { s: 12, f: '#ff8fab', w: 800 }) : '')); }
+      s += flag(150, 22, 1, 'Paint doesn’t match,', 'uneven gaps: an accident', 0.8);
+      s += flag(400, 22, 2, 'Musty smell, mud, water', 'line, odd rust: a flood', 2.2);
+      s += '<line x1="200" y1="44" x2="250" y2="110" stroke="#a4aaca" stroke-width="1.5" stroke-dasharray="3 3"' + A('exFade', 0.3, 0.8) + '/>';
+      s += '<line x1="440" y1="44" x2="420" y2="132" stroke="#a4aaca" stroke-width="1.5" stroke-dasharray="3 3"' + A('exFade', 0.3, 2.2) + '/>';
+      /* under the hood and on the dash */
+      s += g(A('exPop', 0.45, 3.0), '<rect x="24" y="190" width="10" height="44" rx="3" fill="' + STEEL + '"/><path d="M29 234 Q22 244 29 250 Q36 244 29 234 Z" fill="#d9b98a"/>' + bd(52, 204, 3, '#ff8fab') + tx(70, 209, 'Milky, light-brown oil', { s: 13, w: 800 }) + tx(70, 225, '(coolant in the oil)', { s: 12, f: '#ff8fab', w: 800 }) +
+        bd(52, 248, 4, '#ff8fab') + tx(70, 253, 'Warning lights, smoke', { s: 13, w: 800 }));
+      /* the seller */
+      s += g(A('exFade', 0.5, 3.6), panel(14, 270, 300, 84, '#ff8fab') + tx(26, 290, 'Seller red flags: walk away', { s: 14, w: 900, f: '#ff8fab' }) + tx(26, 308, '• won’t let a mechanic look at it', { s: 12 }) + tx(26, 324, '• the title isn’t in the seller’s name', { s: 12 }) + tx(26, 340, '• the price is too good to be true', { s: 12 }));
+      /* the history report */
+      s += panel(326, 192, 300, 162, '#5fe0a0');
+      s += tx(340, 214, 'Before you buy:', { s: 14, w: 900, f: '#5fe0a0' }) + tx(340, 232, 'run the VIN through a', { s: 13 }) + tx(340, 248, 'vehicle history report', { s: 13, w: 800, f: YEL });
+      s += '<rect x="510" y="204" width="104" height="22" rx="4" fill="#0e1124" stroke="#5fe0a0"/>' + tx(562, 220, '1HGCM82633A…', { a: 'middle', s: 10, m: 1, w: 800 });
+      ['Reported accidents', 'Past owners', 'Title problems', 'Mileage readings'].forEach(function (r, k) { s += g(A('exIn', 0.35, 4.0 + k * 0.2), check(350, 268 + 18 * k, true).replace(/r="11"/, 'r="7"').replace(/stroke-width="3"/, 'stroke-width="2"') + tx(364, 273 + 18 * k, r, { s: 12 })); });
+      s += g(A('exFade', 0.4, 4.9), tx(490, 280, 'Also: records', { s: 12, w: 800 }) + tx(490, 296, 'and a mechanic’s', { s: 12 }) + tx(490, 312, 'inspection.', { s: 12 }) + tx(490, 334, 'One owner +', { s: 12, f: YEL, w: 800 }) + tx(490, 348, 'records = a gem', { s: 12, f: YEL, w: 800 }));
+      return s;
+    } });
+
+  /* 41. Headlight restoration (data2.js "Headlight restoration") */
+  X.push({ id: 'headlight', title: 'Headlight restoration, step by step', units: ['detail'], dur: 5.6, w: 640, h: 340,
+    match: /headlight|sandpaper|grit|UV sealant|wet-?sand/i,
+    skip: null,
+    lesson: /Headlight/i,
+    cap: 'Cloudy, yellow headlights are oxidized plastic. Tape off the paint around the light. Wet-sand from coarse to fine grit, for example 800, then 1500, then 3000: a higher number is finer. Polish it until it is clear. Finish with a UV sealant or clear coat, or it will yellow again quickly.',
+    art: function () {
+      var s = '';
+      var T = [['Tape off', 'the paint', 0.3, '#c9a86a'], ['Wet-sand', '800 (coarse)', 1.0, '#7cc8ff'], ['Wet-sand', '1500', 1.8, '#7cc8ff'], ['Wet-sand', '3000 (fine)', 2.6, '#7cc8ff'], ['Polish', 'until clear', 3.4, '#5fe0a0'], ['UV sealant', 'or clear coat', 4.3, '#ff9a5b']];
+      /* the headlight */
+      var lens = 'M210 40 H430 Q456 40 456 66 V130 Q456 160 424 164 L236 172 Q206 172 204 142 V66 Q204 40 210 40 Z';
+      s += '<path d="' + lens + '" fill="#2a3a5c" stroke="#8d94c8" stroke-width="3"/>';
+      s += '<circle cx="290" cy="104" r="40" fill="#e9eef8" opacity=".9"/><circle cx="290" cy="104" r="20" fill="#ffffff"/><circle cx="384" cy="104" r="30" fill="#c9d6ea" opacity=".9"/><circle cx="384" cy="104" r="14" fill="#ffffff"/>';
+      /* tape around it */
+      s += g(A('exFade', 0.4, 0.3), '<path d="' + lens + '" fill="none" stroke="#c9a86a" stroke-width="10" stroke-opacity=".8"/>' + '<path d="' + lens + '" fill="none" stroke="#2a3a5c" stroke-width="3"/>');
+      /* yellow haze, sanded away step by step */
+      [[1.4, '.38'], [2.2, '.3'], [3.0, '.22'], [3.8, '.25']].forEach(function (h) { s += '<path d="' + lens + '" fill="#d9b860" fill-opacity="' + h[1] + '" opacity="0"' + A('exOut', 0.4, h[0]) + '/>'; });
+      /* the sanding block and water */
+      s += '<g opacity="0"' + A('exPass', 2.4, 1.0, { e: 'linear', v: '--dx:110px' }) + '><rect x="306" y="80" width="48" height="34" rx="5" fill="#3d5a99" stroke="#9cc6ff" stroke-width="2"/><circle cx="300" cy="126" r="3" fill="#7cc8ff"/><circle cx="360" cy="70" r="3" fill="#7cc8ff"/></g>';
+      /* polish shine, then the UV coat */
+      s += '<g opacity="0"' + A('exPass', 0.9, 3.4, { e: 'linear', v: '--dx:130px' }) + '><polygon points="318,40 344,40 318,170 292,170" fill="#ffffff" opacity=".5"/></g>';
+      s += '<path d="' + lens + '" fill="none" stroke="#ff9a5b" stroke-width="4"' + A('exFade', 0.5, 4.4) + '/>';
+      s += g(A('exPop', 0.45, 4.5), '<path d="M486 60 L510 50 L534 60 V86 Q534 106 510 116 Q486 106 486 86 Z" fill="#ff9a5b"/>' + tx(510, 92, 'UV', { a: 'middle', s: 16, w: 900, f: '#1b1d2a' }) + tx(510, 134, 'stops it from', { a: 'middle', s: 12, f: MUTE }) + tx(510, 148, 'yellowing again', { a: 'middle', s: 12, f: MUTE }));
+      s += g(A('exFade', 0.4, 0.2), tx(130, 72, 'Cloudy, yellow', { a: 'middle', s: 13, w: 800, f: '#e0c070' }) + tx(130, 90, '= oxidized plastic', { a: 'middle', s: 12, f: MUTE }));
+      /* the steps */
+      T.forEach(function (t, k) {
+        var x = 14 + 102 * k;
+        s += '<rect x="' + x + '" y="196" width="96" height="72" rx="10" fill="#1b1e3a" stroke="#4a5080" stroke-width="2"/>';
+        s += g(A('exPop', 0.4, t[2]), '<rect x="' + x + '" y="196" width="96" height="72" rx="10" fill="' + t[3] + '" fill-opacity=".16" stroke="' + t[3] + '" stroke-width="3"/>');
+        s += bd(x + 18, 214, k + 1) + tx(x + 48, 240, t[0], { a: 'middle', s: 14, w: 900 }) + tx(x + 48, 258, t[1], { a: 'middle', s: 12, f: MUTE });
+      });
+      s += g(A('exFade', 0.4, 2.8), arrow(124, 286, 418, 286, '#7cc8ff', 3) + tx(270, 306, 'Coarse → fine. A higher number is finer.', { a: 'middle', s: 14, w: 800, f: '#7cc8ff' }));
+      s += g(A('exFade', 0.5, 4.8), tx(320, 330, 'Skip the UV sealant and it yellows again quickly.', { a: 'middle', s: 14, f: YEL, w: 800 }));
+      return s;
+    } });
+
+  /* 42. Interior and engine bay (data2.js "Interior", "Engine bay", "Washing" microfiber) */
+  X.push({ id: 'interior', title: 'Interior top to bottom, and the engine bay', units: ['detail'], dur: 5.4, w: 640, h: 372,
+    match: /interior|top to bottom|bottom to (the )?top|tornador|floor mats|clean (the )?LAST|engine bay|fuse box|microfiber|fabric softener/i,
+    skip: /headlight/i,
+    lesson: /^Interior|Engine bay/i,
+    cap: 'Inside the car: take out the trash and floor mats first. Then work from the top to the bottom: the headliner and dash before the seats and carpet. Vacuum, then clean surfaces; a Tornador is an air-powered gun that whips cleaner into seats and carpet, and an extractor shampoos the carpet. Do the glass last, with microfiber. For the engine bay: the engine should be cool, cover electrical parts like the fuse box with plastic, and rinse with low pressure, not a pressure washer. Wash microfiber towels separately, with no fabric softener, because it coats the fibers.',
+    art: function () {
+      var s = '';
+      /* the cabin, cut away (front of the car to the right) */
+      s += '<path d="M60 236 V128 Q60 66 120 60 H250 L320 132 V236 Z" fill="#1b1e3a" stroke="#8d94c8" stroke-width="3"/>';
+      s += '<path d="M80 70 Q96 63 120 64 H248 L256 74 H76 Z" fill="#6b72a8"/>';
+      s += '<path d="M252 64 L318 132" stroke="#7cc8ff" stroke-width="6" stroke-opacity=".7"/>';
+      s += '<path d="M270 132 H318 V156 H262 Z" fill="#5a6080"/>';
+      s += '<path d="M200 214 V140 Q202 124 216 124 H226 Q236 124 234 140 L230 196 H252 V214 Z" fill="#8a5a3b"/><path d="M84 214 V150 Q86 134 100 134 H110 Q118 134 118 148 L114 196 H150 V214 Z" fill="#8a5a3b"/>';
+      s += '<rect x="62" y="214" width="256" height="20" fill="#3a3f5c"/>';
+      /* 1: trash and mats come out */
+      s += g(A('exMove', 0.7, 0.4, { v: '--dx:120px' }), '<rect x="14" y="214" width="40" height="8" rx="2" fill="#2b2d3a" stroke="#8d94a8"/><path d="M20 196 Q22 186 30 186 Q38 186 40 196 L42 212 H18 Z" fill="#5a6080"/>');
+      /* highlights in order, top to bottom */
+      s += '<path d="M80 70 Q96 63 120 64 H248 L256 74 H76 Z" fill="' + YEL + '" opacity="0"' + A('exFlash', 0.8, 1.2) + '/>';
+      s += '<path d="M270 132 H318 V156 H262 Z" fill="' + YEL + '" opacity="0"' + A('exFlash', 0.8, 1.4) + '/>';
+      s += '<g opacity="0"' + A('exFlash', 0.8, 2.2) + '><path d="M200 214 V140 Q202 124 216 124 H226 Q236 124 234 140 L230 196 H252 V214 Z" fill="' + YEL + '"/><path d="M84 214 V150 Q86 134 100 134 H110 Q118 134 118 148 L114 196 H150 V214 Z" fill="' + YEL + '"/></g>';
+      s += '<rect x="62" y="214" width="256" height="20" fill="' + YEL + '" opacity="0"' + A('exFlash', 0.8, 3.0) + '/>';
+      s += '<path d="M252 64 L318 132" stroke="' + YEL + '" stroke-width="6" opacity="0"' + A('exFlash', 0.8, 3.8) + '/>';
+      s += '<g' + A('exSpin', 0.8, 2.2, { n: 1, e: 'linear', v: '--tb:view-box;--o:176px 170px' }) + '><path d="M166 170 a10 10 0 1 1 10 10" fill="none" stroke="#7cc8ff" stroke-width="2.5"/></g>';
+      s += g(A('exFade', 0.4, 1.0), arrow(340, 74, 340, 228, YEL, 3) + tx(340, 252, 'top to', { a: 'middle', s: 12, w: 800, f: YEL }) + tx(340, 266, 'bottom', { a: 'middle', s: 12, w: 800, f: YEL }));
+      /* the steps */
+      var R = [['Trash and floor mats out first', 0.4], ['Headliner and dash (the top)', 1.2], ['Seats: a Tornador (air gun)', 2.2], ['Carpet: vacuum; an extractor', 3.0], ['Glass LAST, with microfiber', 3.8]];
+      R.forEach(function (r, k) { s += lab(386, 70 + 38 * k, k + 1, r[0], r[1], { s: 14 }); });
+      /* the engine bay */
+      s += '<line x1="14" y1="280" x2="626" y2="280" stroke="#353a62" stroke-width="2"/>';
+      s += tx(18, 304, 'Engine bay', { s: 16, w: 900, f: YEL });
+      s += '<rect x="130" y="290" width="12" height="48" rx="6" fill="#0e1124" stroke="' + LITE + '" stroke-width="2"/><circle cx="136" cy="340" r="9" fill="#4ab0f5"/><rect x="133" y="318" width="6" height="20" rx="3" fill="#4ab0f5"' + A('exScaleY', 0.8, 4.2, { v: '--sy:2.4;--o:center bottom' }) + '/>';
+      s += g(A('exFade', 0.4, 4.2), tx(156, 312, 'Cool,', { s: 13, w: 800 }) + tx(156, 328, 'not hot', { s: 13 }));
+      s += '<rect x="250" y="300" width="44" height="30" rx="3" fill="#2b2d3a" stroke="#8d94a8"/>' + tx(272, 320, 'fuses', { a: 'middle', s: 10, f: MUTE });
+      s += '<path d="M244 296 Q272 284 300 296 V336 H244 Z" fill="rgba(220,235,255,.3)" stroke="#e9ecf8" stroke-width="1.5"' + A('exMove', 0.5, 4.5, { v: '--dy:-20px' }) + '/>';
+      s += g(A('exFade', 0.4, 4.5), tx(310, 312, 'Cover the fuse box', { s: 13, w: 800 }) + tx(310, 328, 'and electrical parts', { s: 13 }));
+      [0, 1, 2, 3].forEach(function (k) { s += '<line x1="' + (474 + 6 * k) + '" y1="296" x2="' + (470 + 6 * k) + '" y2="326" stroke="#7cc8ff" stroke-width="2" stroke-dasharray="4 4"' + A('exFlow', 0.4, 4.8, { n: 2, e: 'linear', v: '--fl:8' }) + '/>'; });
+      s += '<rect x="466" y="290" width="30" height="6" rx="3" fill="' + LITE + '"/>';
+      s += g(A('exFade', 0.4, 4.8), tx(506, 312, 'Rinse: low', { s: 13, w: 800 }) + tx(506, 328, 'pressure only', { s: 13 }));
+      s += g(A('exFade', 0.5, 5.0), tx(320, 362, 'Microfiber: wash it by itself, no fabric softener (it coats the fibers).', { a: 'middle', s: 13, f: MUTE }));
+      return s;
+    } });
+
   /* ---------- mistake marks (2026-12-13): when Show me opens from a wrong answer, the part she picked gets a pink ✗ box and the
      right part a green ✓ box, with one line on the difference. Only where a choice names exactly one part of the drawing.
      e.key(choiceText, ctx) → a spot name or null; e.spots[name] = [x, y, w, h, what that part is]. ctx = { pick, right, q }. ---------- */
@@ -1085,6 +1684,94 @@ window.CC = window.CC || {};
       spots: { d3: [18, 10, 76, 132, 'DOT 3: glycol-based'], d4: [122, 10, 76, 132, 'DOT 4: glycol-based, boils higher'], d5: [18, 164, 76, 132, 'DOT 5: silicone-based; it never mixes with DOT 3 or 4', 'b'] },
       key: function (t) { var m = /^DOT ([345])(?![.\d])/.exec(t.trim()); return m ? 'd' + m[1] : null; } }
   };
+  /* third set marks (2026-12-13) */
+  MK.groups = {
+    spots: { osha: [14, 56, 150, 248, 'OSHA: the rules that keep workers safe'], epa: [170, 56, 150, 248, 'the EPA: the environment, like how shops get rid of waste'],
+      sds: [326, 56, 150, 248, 'the SDS (MSDS): one chemical’s dangers, handling, and first aid'], ansi: [482, 56, 150, 248, 'ANSI Z87.1: the safety-glasses standard'] },
+    key: function (t) { return one(t, [['osha', /\bOSHA\b|workers? (getting hurt|safe)/i], ['epa', /\bEPA\b|environment/i], ['sds', /M?SDS\b|data sheet/i], ['ansi', /\bANSI\b|Z87/i]]); } };
+  MK.ppe = {
+    spots: { glasses: [300, 29, 334, 30, 'safety glasses: the most important PPE', 'l'], shield: [300, 60, 334, 30, 'a face shield: it goes OVER safety glasses to grind', 'l'],
+      gloves: [300, 91, 334, 30, 'nitrile gloves: they hold up to gas and oil', 'l'], shoes: [300, 122, 334, 30, 'steel-toed shoes: they protect your feet', 'l'],
+      cap: [300, 153, 334, 30, 'a bump cap: it protects your head under a car', 'l'], ears: [300, 184, 334, 30, 'hearing protection: for loud work', 'l'],
+      latex: [550, 266, 78, 84, 'latex gloves: they swell and weaken in gas or oil'] },
+    key: function (t) {
+      return one(t.trim(), [['glasses', /^safety glasses$/i], ['shield', /face shield/i], ['gloves', /^gloves$|^nitrile( gloves)?$/i], ['latex', /^latex( gloves)?$/i], ['shoes', /steel-?toe/i], ['cap', /bump cap/i], ['ears', /ear ?plugs|ear ?muffs/i]]);
+    } };
+  MK.fireclass = {
+    spots: { A: [14, 14, 150, 222, 'Class A: ordinary stuff that leaves ash'], B: [170, 14, 150, 222, 'Class B: flammable liquids like gas, oil, and paint'],
+      C: [326, 14, 150, 222, 'Class C: electrical fires'], D: [482, 14, 150, 222, 'Class D: burning metals'] },
+    key: function (t, ctx) {
+      if (!/class of fire|[Cc]lass [ABCD]\b/.test(ctx.q || '')) return null;
+      var m = /^Class ([ABCD])$/.exec(t.trim()); if (m) return m[1];
+      return one(t, [['A', /\bash\b|wood|paper|cloth|ordinary/i], ['B', /flammable liquid|\bgas\b|\boil\b|paint/i], ['C', /electric/i], ['D', /metal|magnesium/i]]);
+    } };
+  MK.toxic = {
+    spots: { co: [10, 10, 310, 166, 'carbon monoxide: from engine exhaust'], h2: [320, 10, 310, 166, 'hydrogen: the gas a battery gives off'] },
+    key: function (t) { return one(t.trim(), [['h2', /^hydrogen/i], ['co', /^carbon monoxide/i]]); } };
+  MK.utqg = {
+    spots: { treadwear: [14, 82, 200, 222, 'treadwear: how long it lasts compared with other tires'], traction: [226, 82, 200, 222, 'traction: stopping straight ahead on wet pavement'],
+      temp: [438, 82, 200, 222, 'temperature: how well it handles heat'] },
+    key: function (t) { return one(t, [['traction', /\bwet\b|stopping/i], ['temp', /\bheat\b|\bhot\b|cooler|temperature/i], ['treadwear', /\blasts?\b|\blife\b|treadwear/i]]); } };
+  MK.pressure = {
+    spots: { sticker: [16, 14, 278, 102, 'the door sticker pressure: what you fill to'], max: [16, 120, 278, 108, 'the sidewall MAX PRESS: the most air it can hold'],
+      cold: [316, 16, 150, 210, 'a cold check, before you drive'], hot: [476, 16, 150, 210, 'a check after driving: warm air reads high'],
+      low: [14, 236, 200, 108, 'too little air: the edges carry it'], high: [438, 236, 200, 108, 'too much air: only the middle carries it'] },
+    key: function (t) {
+      return one(t, [['sticker', /door|sticker|recommended/i], ['cold', /^when the tires are cold|^cold\b/i], ['hot', /after (a long )?driv/i], ['low', /^running them a little low/i], ['high', /^over-?inflate/i]]);
+    } };
+  MK.tread = {
+    spots: { grooves: [186, 52, 166, 46, 'the grooves: they carry water out', 'l'], sipes: [186, 122, 166, 46, 'sipes: tiny slits that bite into ice', 'l'],
+      voids: [186, 192, 166, 46, 'the voids: open spaces that let mud and snow clear out', 'l'], bars: [186, 252, 166, 46, 'wear bars: they show the tread is worn out', 'l'],
+      hydro: [360, 180, 266, 150, 'hydroplaning: the tire rides on water'] },
+    key: function (t) {
+      return one(t, [['sipes', /\bsip(e|es|ing)\b|tiny slits|^slits/i], ['grooves', /wide channels|grooves? cut around|let rain out|carry rain/i], ['voids', /\bvoids?\b|open spaces/i], ['bars', /raised bars|wear bars?/i], ['hydro', /rides on (the )?water|hydroplan/i]]);
+    } };
+  MK.sockets = {
+    spots: { six: [14, 14, 300, 176, 'a 6-point socket: it grips the flat sides'], twelve: [326, 14, 300, 176, 'a 12-point socket: it grips near the corners'],
+      sae: [14, 200, 148, 134, 'SAE: sizes in fractions of an inch'], metric: [166, 200, 148, 134, 'metric: sizes in millimeters'],
+      impact: [326, 200, 148, 134, 'impact sockets: black, thick walls, for the impact gun'], chrome: [478, 200, 148, 134, 'chrome sockets: for hand tools'] },
+    key: function (t) { return one(t.trim(), [['six', /^6-point$/i], ['twelve', /^12-point$/i], ['sae', /^SAE$/], ['metric', /^metric$/i], ['impact', /^impact sockets/i], ['chrome', /chrome/i]]); } };
+  MK.turners = {
+    spots: { breaker: [14, 14, 150, 252, 'a breaker bar: it breaks tight bolts loose'], ratchet: [170, 62, 150, 92, 'a ratchet: it turns a bolt without coming off', 'r'],
+      ext: [170, 166, 150, 52, 'an extension: it reaches farther'], ujoint: [170, 218, 150, 48, 'a universal joint: it turns a socket at an angle', 'b'],
+      impact: [326, 62, 150, 112, 'the impact gun: fast, for lug nuts'], stick: [326, 174, 150, 92, 'the torque stick: it limits how tight the impact gun goes'],
+      twrench: [482, 14, 150, 252, 'the torque wrench: it tightens to an exact number'] },
+    key: function (t) {
+      if (/\bthen\b|;/.test(t)) return null;
+      return one(t, [['twrench', /torque wrench|exact (spec|number)|set number|final tighten|measures? (exactly )?(how tight|torque)/i], ['breaker', /breaker bar|breaking? (very |really )?tight|breaking loose/i],
+        ['ratchet', /^ratchet$|without taking the tool off/i], ['ext', /extension|reach(es)? farther/i], ['ujoint', /universal|swivel|at an angle/i],
+        ['impact', /^impact gun$|lug nuts fast/i], ['stick', /over-tighten/i]]);
+    } };
+  MK.handtools = {
+    spots: { flat: [140, 24, 120, 82, 'a flat (slotted) tip'], phillips: [290, 24, 160, 82, 'a Phillips tip: a cross'], torx: [456, 24, 168, 82, 'a Torx tip: a six-point star'],
+      slip: [20, 132, 144, 134, 'slip-joint pliers: two jaw sizes'], needle: [172, 132, 144, 134, 'needle-nose pliers: long, thin jaws'], locking: [324, 132, 144, 134, 'locking pliers (Vise-Grips): they clamp and stay locked'],
+      dikes: [476, 132, 144, 134, 'diagonal cutters: they cut wire'], ballpeen: [140, 284, 220, 70, 'a ball-peen hammer: a flat face and a round ball'], deadblow: [420, 284, 206, 70, 'a dead-blow hammer: filled with shot, so it doesn’t bounce'] },
+    key: function (t) {
+      return one(t, [['torx', /torx|six-point star/i], ['phillips', /phillips|^a cross$/i], ['flat', /^flat|slotted|flat blade/i], ['locking', /locking|vise-?grip/i], ['needle', /needle/i], ['slip', /slip-?joint/i], ['dikes', /diagonal|dikes/i],
+        ['deadblow', /dead-?blow|filled with shot/i], ['ballpeen', /ball-?peen|round ball/i]]);
+    } };
+  MK.titles = {
+    spots: { clean: [16, 102, 178, 168, 'a clean title: never declared a total loss'], salvage: [231, 102, 178, 168, 'a salvage title: an insurance company declared it a total loss'],
+      rebuilt: [446, 102, 178, 168, 'a rebuilt title: a salvage car that was repaired and passed inspection'] },
+    key: function (t) { return one(t, [['salvage', /total loss/i], ['rebuilt', /passed (a )?(safety )?inspection/i], ['clean', /best kind of title|never (been )?declared/i]]); } };
+  MK.redflags = {
+    spots: { accident: [140, 10, 240, 144, 'paint that doesn’t match and uneven gaps: a past accident'], flood: [390, 10, 240, 160, 'a musty smell, mud, and water lines: flood damage'],
+      seller: [14, 270, 300, 84, 'a seller who won’t let a mechanic look: a red flag'], report: [326, 192, 300, 162, 'the vehicle history report, run on the VIN'] },
+    key: function (t) {
+      return one(t, [['accident', /accident/i], ['flood', /flood/i], ['seller', /won.?t let a mechanic/i], ['report', /history report|^the VIN$/i]]);
+    } };
+  MK.headlight = {
+    spots: { tape: [14, 196, 96, 72, 'step 1: tape off the paint'], s800: [116, 196, 96, 72, 'step 2: wet-sand with 800, the coarsest'], s1500: [218, 196, 96, 72, 'step 3: wet-sand with 1500'],
+      s3000: [320, 196, 96, 72, 'step 4: wet-sand with 3000, the finest'], polish: [422, 196, 96, 72, 'step 5: polish until clear'], uv: [524, 196, 96, 72, 'step 6, the last: a UV sealant or clear coat'] },
+    key: function (t) {
+      return one(t, [['tape', /tape/i], ['s800', /\b800\b|coarsest|lowest number|roughest/i], ['s1500', /\b1500\b/], ['s3000', /\b3000\b|finest|highest number/i], ['polish', /polish/i], ['uv', /\bUV\b|sealant|clear coat/i]]);
+    } };
+  MK.interior = {
+    spots: { trash: [374, 55, 256, 30, 'step 1: trash and floor mats out first', 'l'], top: [374, 93, 256, 30, 'step 2: the headliner and dash (work top to bottom)', 'l'],
+      seats: [374, 131, 256, 30, 'step 3: the seats', 'l'], carpet: [374, 169, 256, 30, 'step 4: the carpet', 'l'], glass: [374, 207, 256, 30, 'step 5, the last: the glass, with microfiber', 'l'] },
+    key: function (t) {
+      return one(t, [['trash', /trash|floor mats/i], ['top', /dash|headliner|^top to bottom$/i], ['carpet', /carpet/i], ['glass', /glass|windows?/i]]);
+    } };
   X.forEach(function (e) { if (MK[e.id]) { e.spots = MK[e.id].spots; e.key = MK[e.id].key; } });
   /* the two spots for a wrong answer, or null when the match isn't clean */
   function markFor(e, ctx) {
@@ -1097,6 +1784,7 @@ window.CC = window.CC || {};
     function box(sp, ok, delay) {
       var c = ok ? '#6fdc8c' : '#ff7b8f', t = ok ? '✓ Right' : '✗ Your pick', bw = ok ? 74 : 104, bx = Math.max(4, Math.min(e.w - bw - 4, sp[0])), by;
       if (sp[5] === 'r') { bx = sp[0] + sp[2] + 3; by = sp[1] + sp[3] / 2 - 11; }      /* small stacked spots: the badge goes to the right */
+      else if (sp[5] === 'l') { bx = Math.max(4, sp[0] - bw - 3); by = sp[1] + sp[3] / 2 - 11; }      /* list rows: the badge goes to the left */
       else if (sp[1] >= 28 && sp[5] !== 'b') by = sp[1] - 26; else if (sp[1] + sp[3] + 26 <= e.h) by = sp[1] + sp[3] + 2; else by = sp[1] + 4;
       return g(A('exPop', 0.45, delay), '<rect x="' + sp[0] + '" y="' + sp[1] + '" width="' + sp[2] + '" height="' + sp[3] + '" rx="9" fill="' + c + '" fill-opacity=".13" stroke="' + c + '" stroke-width="4"' + (ok ? '' : ' stroke-dasharray="9 5"') + '/>' +
         '<rect x="' + bx + '" y="' + by + '" width="' + bw + '" height="22" rx="6" fill="' + c + '"/>' + tx(bx + bw / 2, by + 16, t, { a: 'middle', s: 14, w: 900, f: ok ? '#06240f' : '#2a0610' }));
@@ -1150,10 +1838,11 @@ window.CC = window.CC || {};
       '▶ Show me' + (bare ? '' : '<span class="exn">: ' + esc(e.title) + (M ? ' (your pick marked)' : '') + '</span>') + '</button>';
   }
   function marks(id, ctx) { var e = byId(id); return e ? markFor(e, ctx) : null; }
-  /* which explainer wins when two match (the gallery keeps the order above). The second set comes after the first, so a question
-     the first set already explained keeps its animation. */
+  /* which explainer wins when two match (the gallery keeps the order above). The second and third sets come after the first, so a question
+     an earlier set already explained keeps its animation. */
   var FIRST = ['heat', 'discdrum', 'brakepath', 'oilpath', 'oilgrade', 'penny', 'wear', 'tirecode', 'jump', 'lugstar', 'jack', 'pass', 'vin', 'dash',
-    'smoke', 'nostart', 'caliper', 'padwear', 'dotfluid', 'stickers', 'fluids', 'dipstick', 'donut', 'oiljobs', 'oilchange', 'wrenches', 'paintcare', 'prices'];
+    'smoke', 'nostart', 'caliper', 'padwear', 'dotfluid', 'stickers', 'fluids', 'dipstick', 'donut', 'oiljobs', 'oilchange', 'wrenches', 'paintcare', 'prices',
+    'groups', 'ppe', 'fireclass', 'toxic', 'utqg', 'pressure', 'tread', 'sockets', 'turners', 'handtools', 'titles', 'redflags', 'headlight', 'interior'];
   function find(text, unit) {
     text = String(text || '');
     for (var i = 0; i < FIRST.length; i++) {
