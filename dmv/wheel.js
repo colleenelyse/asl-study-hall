@@ -5,7 +5,7 @@
    Pictures: Colleen's game pieces (anim/view = windshield scenes, anim/dash = controls). Plan: dev/permit/behind-the-wheel-plan.md */
 (function () {
   'use strict';
-  var V = 'anim/view/', H = 'anim/view/hazards/', DS = 'anim/dash/';
+  var V = 'anim/view/', H = 'anim/view/hazards/', DS = 'anim/dash/', CP = 'anim/view/cockpit/';
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function lesson(u, n) {                                         // page number and title from the course data
@@ -173,7 +173,7 @@
       '.btw .shield img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.btw .shield .pc{position:absolute;height:auto;inset:auto}' +
       '.btw .glow{position:absolute;inset:0;pointer-events:none}.btw .mir{position:absolute;left:36%;top:2%;width:28%;aspect-ratio:3/1;border-radius:10px;overflow:hidden;border:3px solid #222;background:linear-gradient(#9fb6c9,#5d7489)}' +
       '.btw .mir img{position:absolute;left:30%;top:8%;width:40%;height:auto}.btw .hud{position:absolute;left:3%;top:4%;background:#000b;color:#fff;font-weight:800;padding:6px 10px;border-radius:9px;font-size:15px}' +
-      '.btw .wwyd{position:absolute;right:3%;top:4%;background:var(--purple);color:#140c2e;font-weight:900;padding:6px 12px;border-radius:999px;font-size:15px}.btw .tapnow{background:var(--warnbg);color:var(--warnink);border-radius:10px;padding:8px 12px;font-weight:700;margin:0 0 4px}.btw .howto li{margin:6px 0}.btw .cab{position:relative;width:100%;aspect-ratio:1200/960;border-radius:14px;overflow:hidden;background:#24272e;user-select:none}.btw .cab .shield{position:absolute;left:0;top:0;width:100%;height:60%;aspect-ratio:auto;border-radius:0}.btw .cab .shield>img:first-child{object-position:50% 30%}.btw #bsvg,.btw .cp{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.btw .rvm{position:absolute;left:40.2%;top:4.6%;width:19.7%;height:7.5%;object-fit:contain}.btw .cab .ind{position:absolute;left:22%;top:56.6%;width:25%;margin:0;gap:3%;pointer-events:none}.btw .cab .ind img{width:13%;height:auto}.btw .hs{position:absolute;inset:0}.btw .spot{position:absolute;border:2px dashed rgba(255,255,255,.35);background:rgba(166,133,242,.08);border-radius:12px;color:#fff;font:700 12px/1.15 Arial;display:flex;align-items:flex-end;justify-content:center;padding:3px;cursor:pointer;text-shadow:0 1px 3px #000}.btw .spot:hover{border-color:var(--purple);background:rgba(166,133,242,.25)}.btw .spot span{background:rgba(0,0,0,.55);border-radius:8px;padding:2px 6px}.btw .spot small{font-weight:400;font-size:11px}.btw .spot.hint{outline:3px solid var(--yellow)}.btw .pop{display:none;position:absolute;z-index:3;background:var(--card);border:2px solid var(--purple);border-radius:12px;padding:8px;font-size:13px;color:var(--ink)}.btw .pop.open{display:block}.btw .pop .r{display:flex;gap:4px;margin:4px 0 6px;flex-wrap:wrap}.btw .pop .btn.on{background:var(--purple);color:#140c2e}.btw .sit{font-size:18px;font-weight:700;margin:10px 2px}.btw .dash{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin-top:8px}' +
+      '.btw .wwyd{position:absolute;right:3%;top:4%;background:var(--purple);color:#140c2e;font-weight:900;padding:6px 12px;border-radius:999px;font-size:15px}.btw .tapnow{background:var(--warnbg);color:var(--warnink);border-radius:10px;padding:8px 12px;font-weight:700;margin:0 0 4px}.btw .howto li{margin:6px 0}.btw .cabw{overflow-x:auto;border-radius:14px;-webkit-overflow-scrolling:touch}.btw .swipe{display:none;font-size:14px;color:var(--mute);margin:0 0 4px}@media (max-width:700px){.btw .cab{min-width:660px}.btw .swipe{display:block}}.btw .cab{position:relative;width:100%;aspect-ratio:3/2;border-radius:14px;overflow:hidden;background:#24272e;user-select:none}.btw .cab .shield{position:absolute;left:0;top:0;width:100%;height:43%;aspect-ratio:auto;border-radius:0}.btw .cab .cpimg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.btw .cab .mbk{position:absolute;border-radius:40%;background:linear-gradient(#a9c3d8 0 45%,#59616e 45%)}.btw .cab .peds{position:absolute;left:27%;top:85.5%;width:21%;height:13.5%;background:#14161bdd;border-radius:10px;pointer-events:none}.btw .cab .peds img{position:absolute;inset:4% 3%;width:94%;height:92%;object-fit:contain;transition:transform .15s}.btw .cab .peds img.pb{clip-path:inset(0 52% 0 0)}.btw .cab .peds img.pg{clip-path:inset(0 0 0 60%)}.btw .cab .peds img.dn{transform:translateY(5%) scale(.97)}.btw .cab .shield>img:first-child{object-position:50% 30%}.btw #bsvg,.btw .cp{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.btw .rvm{position:absolute;left:52.6%;top:12.2%;width:18.6%;height:7.2%;object-fit:contain}.btw .cab .ind{position:absolute;left:28.5%;top:39.6%;width:20%;margin:0;gap:3%;pointer-events:none}.btw .cab .ind img{width:12%;height:auto;filter:drop-shadow(0 0 2px #000)}.btw .hs{position:absolute;inset:0}.btw .spot{position:absolute;border:2px dashed rgba(255,255,255,.35);background:rgba(166,133,242,.08);border-radius:12px;color:#fff;font:700 12px/1.15 Arial;display:flex;align-items:flex-end;justify-content:center;padding:3px;cursor:pointer;text-shadow:0 1px 3px #000}.btw .spot:hover{border-color:var(--purple);background:rgba(166,133,242,.25)}.btw .spot span{background:rgba(0,0,0,.55);border-radius:8px;padding:2px 6px}.btw .spot small{font-weight:400;font-size:11px}.btw .spot.hint{outline:3px solid var(--yellow)}.btw .pop{display:none;position:absolute;z-index:3;background:var(--card);border:2px solid var(--purple);border-radius:12px;padding:8px;font-size:13px;color:var(--ink)}.btw .pop.open{display:block}.btw .pop .r{display:flex;gap:4px;margin:4px 0 6px;flex-wrap:wrap}.btw .pop .btn.on{background:var(--purple);color:#140c2e}.btw .sit{font-size:18px;font-weight:700;margin:10px 2px}.btw .dash{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin-top:8px}' +
       '.btw .ct{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:6px;text-align:center;color:var(--ink);font-weight:700;font-size:13px}' +
       '.btw .ct.wide{grid-column:span 2}.btw .ct img{height:58px;width:auto;display:block;margin:2px auto 4px}.btw .ct .r{display:flex;gap:4px;justify-content:center}.btw .ct button{min-width:36px;padding:6px 8px}' +
       '.btw button.ct{cursor:pointer}.btw .ct.on{border-color:var(--green);background:var(--goodbg)}.btw .ct.hint,.btw button.hint{outline:3px solid var(--yellow);outline-offset:2px;animation:btwp 1s infinite}' +
@@ -206,16 +206,19 @@
       var ref = lesson(R.ref[0], R.ref[1]), night = R.night;
       main.innerHTML = '<div class="card btw" id="kread"><div class="top"><span>🚘 Behind the Wheel · ' + (k + 1) + ' of ' + deck.length + '</span><button class="k-spk noprint" aria-label="Read aloud" data-say="kread">🔊 <span>Read Aloud</span></button></div>' +
         '<div class="sit">' + esc(text) + '</div><div class="tapnow">👇 What do you do? Tap the controls in the car, then tap <b>Done</b>.</div>' +
-        '<div class="cab">' +
+        '<p class="swipe">↔ <span>Swipe sideways to see the whole car.</span></p><div class="cabw"><div class="cab">' +
         '<div class="shield' + (R.shake ? ' shake' : '') + '"><img id="bscn" src="' + V + scene + '.jpg" alt=""' + (R.top ? ' style="object-position:50% 0%"' : '') + '>' + (R.over || []).map(function (o) { return '<img src="' + V + 'overlays-' + o + '.png" alt="">'; }).join('') +
         (R.pieces || []).map(function (p) { return '<img class="pc" src="' + H + p[0] + '.png" alt="" style="left:' + p[1] + '%;top:' + p[2] + '%;width:' + p[3] + '%">'; }).join('') +
         '<div class="glow" id="bgl"></div><img id="bwp" src="' + V + 'wipers-wiper-00.png" alt="" style="opacity:0">' +
         (R.dist ? '<div class="hud" id="bds"></div>' : '') + '</div>' +
-        '<div id="bsvg"></div>' +
+        '<div class="mbk" style="left:52%;top:11.8%;width:19.6%;height:7.8%;border-radius:12px"></div><div class="mbk" style="left:2.6%;top:30.5%;width:12.6%;height:10.8%"></div><div class="mbk" style="left:90.6%;top:30.5%;width:9%;height:10%"></div>' +
         (R.mirror ? '<img class="rvm" src="' + H + R.mirror + '.png" alt="Police car with flashing lights in the rearview mirror">' : '') +
-        '<div class="ind" id="bind"></div><div class="hs" id="bdash"></div></div>' +
+        '<img class="cpimg" src="' + CP + 'cockpit-driver-seat.png.webp" alt="">' +            // Colleen's driver's-seat picture (batch 3, 12/12): the glass is see-through
+        '<div class="peds"><img class="pb" src="' + CP + 'cockpit-pedals.png" alt=""><img class="pg" src="' + CP + 'cockpit-pedals.png" alt=""></div>' +
+        '<div id="bsvg"></div>' +
+        '<div class="ind" id="bind"></div><div class="hs" id="bdash"></div></div></div>' +
         '<div class="row" style="margin-top:12px"><button class="btn" id="bhint">💡 Show me</button><span class="grow"></span><button class="btn main" id="bdone">Done ✓</button></div>' +
-        '<p class="small mute">📖 <a href="' + ref.href + '">' + esc(ref.title) + '</a> ' + esc(ref.page) + ' · The car is a stand-in drawing until the real picture arrives.</p></div>';
+        '<p class="small mute">📖 <a href="' + ref.href + '">' + esc(ref.title) + '</a> ' + esc(ref.page) + '</p></div>';
       var dash = main.querySelector('#bdash'), wp = main.querySelector('#bwp'), frame = 0, dir = 1, pause = 0, pop = '';
       timers.push(setInterval(function () {                       // wipers and blinkers
         if (!document.body.contains(wp)) { stop(); return; }
@@ -233,46 +236,44 @@
         (function flip() { if (!document.body.contains(scn)) return; fon = !fon; scn.src = pics[fon ? 0 : 1]; timers.push(setTimeout(flip, fon ? 600 : 500)); })();
       }
       function log(x) { L.push(x); }
-      // tap spots, in the 1200 x 960 drawing: [x, y, w, h]
-      function spot(x, y, w, h, act, key, label, extra) { return '<button class="spot" style="left:' + (x / 12) + '%;top:' + (y / 9.6) + '%;width:' + (w / 12) + '%;height:' + (h / 9.6) + '%"' + (act ? ' data-a="' + act + '"' : '') + ' data-k="' + key + '"' + (extra || '') + ' aria-label="' + esc(label.replace(/<[^>]+>/g, '')) + '"><span>' + label + '</span></button>'; }
+      // tap spots, in percent of the driver's-seat picture: [x, y, w, h]
+      function spot(x, y, w, h, act, key, label, extra) { return '<button class="spot" style="left:' + x + '%;top:' + y + '%;width:' + w + '%;height:' + h + '%"' + (act ? ' data-a="' + act + '"' : '') + ' data-k="' + key + '"' + (extra || '') + ' aria-label="' + esc(label.replace(/<[^>]+>/g, '')) + '"><span>' + label + '</span></button>'; }
       function b(act, txt, aria, on) { return '<button class="btn sm' + (on ? ' on' : '') + '" data-a="' + act + '" aria-label="' + esc(aria || txt) + '">' + txt + '</button>'; }
       function cap(x) { return x === 'parking' ? 'Park' : x === 'intermittent' ? 'Int' : x[0].toUpperCase() + x.slice(1); }
-      function cockpit() {                                        // stand-in drawing of the driver's seat (Colleen's picture replaces it later)
-        var w = st.wheel * 45, gp = st.flashGas, bp = st.flashBrake, G = '';
-        G += '<path d="M0,0 H1200 V36 Q600,26 0,36Z" fill="#15171b"/><path d="M0,0 L110,36 L40,556 L0,556Z" fill="#1d2026"/><path d="M1200,0 L1090,36 L1160,556 L1200,556Z" fill="#1d2026"/>';
-        if (!R.top) G += '<rect x="470" y="34" width="260" height="92" rx="22" fill="#2a2d33"/><rect x="482" y="44" width="236" height="72" rx="16" fill="#8fa6b8"/>';   // R.top: overhead signals, so no mirror in the way
-        G += '<rect x="18" y="392" width="146" height="96" rx="22" fill="#2a2d33"/><rect x="28" y="402" width="126" height="76" rx="16" fill="#8fa6b8"/><rect x="1036" y="392" width="146" height="96" rx="22" fill="#2a2d33"/><rect x="1046" y="402" width="126" height="76" rx="16" fill="#8fa6b8"/>';
-        G += '<path d="M0,546 Q600,500 1200,546 V960 H0Z" fill="#24272e"/><path d="M0,546 Q600,500 1200,546" stroke="#3a3e47" stroke-width="6" fill="none"/>';
-        G += '<rect x="250" y="540" width="300" height="106" rx="40" fill="#0b0d11" stroke="#333842" stroke-width="4"/><text x="400" y="622" text-anchor="middle" font-family="Arial" font-size="50" font-weight="800" fill="#e8f1ff">' + st.speed + '<tspan font-size="20" fill="#8fa6b8"> mph</tspan></text>';
-        G += '<rect x="630" y="542" width="140" height="92" rx="14" fill="#1a1c21"/><polygon id="bhz" points="700,560 732,614 668,614" fill="#7a1d1d" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><rect x="630" y="646" width="140" height="66" rx="10" fill="#101216"/>';
-        G += '<path d="M790,700 L1200,700 V960 H760Z" fill="#1b1d22"/><rect x="812" y="728" width="96" height="212" rx="18" fill="#101216" stroke="#3a3e47" stroke-width="3"/>';
-        ['P', 'R', 'N', 'D'].forEach(function (g, j) { var y = 758 + j * 50; G += (st.gear === g ? '<circle cx="860" cy="' + y + '" r="21" fill="#f5c537"/>' : '') + '<text x="860" y="' + (y + 9) + '" text-anchor="middle" font-family="Arial" font-size="26" font-weight="900" fill="' + (st.gear === g ? '#140c2e' : '#8fa6b8') + '">' + g + '</text>'; });
-        G += '<circle cx="965" cy="765" r="34" fill="#101216" stroke="' + (st.pb ? '#f2668b' : '#3a3e47') + '" stroke-width="6"/><text x="965" y="774" text-anchor="middle" font-family="Arial" font-size="24" font-weight="900" fill="' + (st.pb ? '#f2668b' : '#8fa6b8') + '">(P)</text>';
-        G += '<circle cx="1075" cy="855" r="62" fill="#0d0f12" stroke="#3a3e47" stroke-width="4"/><rect x="1048" y="800" width="54" height="96" rx="9" fill="#111" stroke="#666" stroke-width="3" transform="rotate(12 1075 848)"/>' + (R.ring && !st.answered ? '<rect x="1054" y="808" width="42" height="80" rx="6" fill="#4ab0f5" transform="rotate(12 1075 848)"/>' : '');
-        G += '<rect x="606" y="810" width="186" height="146" rx="12" fill="#111317"/><rect x="622" y="' + (bp ? 852 : 838) + '" width="82" height="96" rx="10" fill="' + (bp ? '#5a5f6b' : '#3a3e47') + '"/><rect x="720" y="' + (gp ? 836 : 822) + '" width="56" height="118" rx="10" fill="' + (gp ? '#5a5f6b' : '#3a3e47') + '"/>';
-        G += '<path d="M0,556 L72,556 L72,960 L0,960Z" fill="' + (st.door ? '#6a3a3a' : '#1d2026') + '"/><rect x="16" y="625" width="40" height="70" rx="12" fill="#3a3e47"/>';
-        G += '<rect x="92" y="868" width="96" height="62" rx="12" fill="' + (st.belt ? '#2c6b4f' : '#5a2230') + '"/><text x="140" y="908" text-anchor="middle" font-family="Arial" font-size="22" font-weight="900" fill="#fff">' + (st.belt ? '🔒' : 'OPEN') + '</text>';
-        G += '<line x1="290" y1="728" x2="150" y2="668" stroke="#2f333b" stroke-width="20" stroke-linecap="round"/><line x1="510" y1="728" x2="640" y2="682" stroke="#2f333b" stroke-width="20" stroke-linecap="round"/>';
-        G += '<g transform="rotate(' + w + ' 400 820)"><circle cx="400" cy="820" r="175" fill="none" stroke="#121418" stroke-width="40"/><circle cx="400" cy="820" r="175" fill="none" stroke="#2f333b" stroke-width="5"/><path d="M225,820 H575 M400,820 V995" stroke="#121418" stroke-width="32"/><circle cx="400" cy="820" r="58" fill="#1a1c21" stroke="#2f333b" stroke-width="6"/><circle cx="400" cy="645" r="10" fill="#f5c537"/></g>';
-        return '<svg class="cp" viewBox="0 0 1200 960" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + G + '</svg>';
+      function cockpit() {                                        // states drawn over Colleen's picture, in its 1536 x 1024 pixels
+        var G = '', GX = { P: [985, 815], R: [992, 839], N: [999, 862], D: [1008, 884] }, T = function (x) { var E = window.PERMIT_UI_ES; return E && E[x] || x; };   // SVG text is not translated by the page, so look it up here
+        G += '<text x="507" y="508" text-anchor="middle" font-family="Arial" font-size="44" font-weight="800" fill="#e8f1ff">' + st.speed + '</text><text x="507" y="534" text-anchor="middle" font-family="Arial" font-size="17" font-weight="700" fill="#8fa6b8">' + T('mph') + '</text>';
+        G += '<circle cx="' + GX[st.gear][0] + '" cy="' + GX[st.gear][1] + '" r="15" fill="none" stroke="#f5c537" stroke-width="5"/>';
+        G += '<circle id="bhz" cx="1018" cy="445" r="25" fill="transparent"/>';
+        if (st.pb) G += '<circle cx="1083" cy="958" r="32" fill="none" stroke="#f2668b" stroke-width="6"/>';
+        if (R.ring && !st.answered) G += '<rect x="1153" y="732" width="96" height="152" rx="16" fill="#4ab0f5" opacity=".75" transform="rotate(6 1201 808)"/>';
+        if (st.door) G += '<path d="M0,500 L230,470 L250,1024 L0,1024Z" fill="#c0392b" opacity=".35"/>';
+        G += '<rect x="282" y="868" width="108" height="34" rx="9" fill="' + (st.belt ? '#2c6b4f' : '#7a1d2e') + '" opacity=".92"/><text x="336" y="892" text-anchor="middle" font-family="Arial" font-size="19" font-weight="900" fill="#fff">' + T(st.belt ? 'Buckled' : 'Unbuckled') + '</text>';
+        if (st.wheel) { var L2 = st.wheel < 0, n = Math.abs(st.wheel), cx = 614, cy = 620, r = 300, a0 = -90, a1 = a0 + (L2 ? -1 : 1) * 40 * n, rad = function (d) { return d * Math.PI / 180; };
+          var x0 = cx + r * Math.cos(rad(a0)), y0 = cy + r * Math.sin(rad(a0)), x1 = cx + r * Math.cos(rad(a1)), y1 = cy + r * Math.sin(rad(a1));
+          G += '<path d="M' + x0.toFixed(0) + ',' + y0.toFixed(0) + ' A' + r + ',' + r + ' 0 0 ' + (L2 ? 0 : 1) + ' ' + x1.toFixed(0) + ',' + y1.toFixed(0) + '" fill="none" stroke="#f5c537" stroke-width="12" stroke-linecap="round"/>' +
+            '<circle cx="' + x1.toFixed(0) + '" cy="' + y1.toFixed(0) + '" r="16" fill="#f5c537"/><text x="614" y="292" text-anchor="middle" font-family="Arial" font-size="26" font-weight="900" fill="#f5c537" stroke="#000" stroke-width="5" paint-order="stroke">' + T((L2 ? '◀ Wheel turned left' : 'Wheel turned right ▶') + (n > 1 ? ' (all the way)' : '')) + '</text>'; }
+        var pe = main.querySelectorAll('.peds img'); if (pe.length) { pe[0].classList.toggle('dn', !!st.flashBrake); pe[1].classList.toggle('dn', !!st.flashGas); }
+        return '<svg class="cp" viewBox="0 0 1536 1024" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + G + '</svg>';
       }
       function draw() {
         main.querySelector('#bsvg').innerHTML = cockpit();
         var ring = R.ring && !st.answered;
         dash.innerHTML =
-          spot(0, 150, 96, 200, 'lookL', 'look', '👀<br>Look left') + spot(1104, 150, 96, 200, 'lookR', 'look', '👀<br>Look right') +
-          spot(90, 610, 160, 96, '', 'sig lights', 'Signal &amp; lights<br><small>' + (st.sig === 'L' ? '◀ left · ' : st.sig === 'R' ? 'right ▶ · ' : '') + 'lights ' + cap(st.lights).toLowerCase() + '</small>', ' data-pop="pl"') +
-          spot(560, 650, 130, 80, '', 'wipers', 'Wipers<br><small>' + cap(st.wipers).toLowerCase() + '</small>', ' data-pop="pr"') +
-          spot(652, 542, 96, 90, 'haz', 'haz', 'Hazards') +
-          spot(210, 700, 190, 250, 'wheelL', 'wheel', '◀ Steer') + spot(400, 700, 190, 250, 'wheelR', 'wheel', 'Steer ▶') +
-          ['P', 'R', 'N', 'D'].map(function (g, j) { return spot(815, 733 + j * 50, 90, 50, 'gear' + g, 'gear', g); }).join('') +
-          spot(922, 722, 86, 86, 'pb', 'pb', 'Parking<br>brake') +
-          spot(1010, 786, 130, 140, 'phone', 'phone', ring ? '<b class="ring">📱 Ringing!</b>' : 'Phone') +
-          spot(618, 830, 92, 125, 'brake', 'brake', 'Brake') + spot(714, 814, 70, 140, 'gas', 'gas', 'Gas') +
-          spot(86, 860, 110, 80, 'belt', 'belt', 'Seat belt') + spot(0, 600, 74, 120, 'door', 'door', 'Door') +
+          spot(0, 8, 6.5, 20, 'lookL', 'look', '👀<br>Look left') + spot(93.5, 4, 6.5, 22, 'lookR', 'look', '👀<br>Look right') +
+          spot(16.5, 47, 12.5, 8, '', 'sig lights', 'Signal &amp; lights<br><small>' + (st.sig === 'L' ? '◀ left · ' : st.sig === 'R' ? 'right ▶ · ' : '') + 'lights ' + cap(st.lights).toLowerCase() + '</small>', ' data-pop="pl"') +
+          spot(49, 47, 10.5, 8, '', 'wipers', 'Wipers<br><small>' + cap(st.wipers).toLowerCase() + '</small>', ' data-pop="pr"') +
+          spot(63.6, 40.2, 5.4, 7.4, 'haz', 'haz', 'Hazards') +
+          spot(22, 61, 18, 22, 'wheelL', 'wheel', '◀ Steer') + spot(40, 61, 18, 22, 'wheelR', 'wheel', 'Steer ▶') +
+          spot(61.5, 76.5, 6.8, 12, '', 'gear', 'Gear<br><small>' + st.gear + '</small>', ' data-pop="pg"') +
+          spot(67.2, 89.4, 6.6, 8.4, 'pb', 'pb', 'Parking brake') +
+          spot(74.5, 71, 7.5, 16, 'phone', 'phone', ring ? '<b class="ring">📱 Ringing!</b>' : 'Phone') +
+          spot(27.5, 86, 10.5, 13, 'brake', 'brake', 'Brake') + spot(38.5, 86, 9, 13, 'gas', 'gas', 'Gas') +
+          spot(17.5, 85.5, 9, 8.5, 'belt', 'belt', 'Seat belt') + spot(7.5, 52, 8, 10, 'door', 'door', 'Door') +
           '<div class="pop' + (pop === 'pl' ? ' open' : '') + '" style="left:6%;top:44%"><b>Turn signal</b><div class="r">' + b('sigL', '◀ Left', 'Left turn signal', st.sig === 'L') + b('sigR', 'Right ▶', 'Right turn signal', st.sig === 'R') + '</div><b>Headlights</b><div class="r">' + LIGHTS.map(function (x) { return b('l-' + x, cap(x), 'Headlights ' + x, st.lights === x); }).join('') + '</div></div>' +
-          '<div class="pop' + (pop === 'pr' ? ' open' : '') + '" style="left:40%;top:48%"><b>Wipers</b><div class="r">' + WIPERS.map(function (x) { return b('w-' + x, cap(x), 'Wipers ' + x, st.wipers === x); }).join('') + '</div></div>';
-        if (hinted) R.hint.forEach(function (h) { var key = h.replace(/[LR]$/, '').replace(/^l-.*/, 'lights').replace(/^w-.*/, 'wipers'); var bt = dash.querySelector('[data-a="' + h + '"]'); if (bt) bt.classList.add('hint'); dash.querySelectorAll('[data-k~="' + key + '"]' + (bt ? ':not([data-a])' : '')).forEach(function (el) { el.classList.add('hint'); }); });   // the exact spot, plus the pop-up that holds it
+          '<div class="pop' + (pop === 'pr' ? ' open' : '') + '" style="left:40%;top:48%"><b>Wipers</b><div class="r">' + WIPERS.map(function (x) { return b('w-' + x, cap(x), 'Wipers ' + x, st.wipers === x); }).join('') + '</div></div>' +
+          '<div class="pop' + (pop === 'pg' ? ' open' : '') + '" style="left:50%;top:60%"><b>Gear</b><div class="r">' + ['P', 'R', 'N', 'D'].map(function (g) { return b('gear' + g, g, { P: 'Park', R: 'Reverse', N: 'Neutral', D: 'Drive' }[g], st.gear === g); }).join('') + '</div></div>';
+        if (hinted) R.hint.forEach(function (h) { var key = h.replace(/^gear.*/, 'gear').replace(/[LR]$/, '').replace(/^l-.*/, 'lights').replace(/^w-.*/, 'wipers'); var bt = dash.querySelector('[data-a="' + h + '"]'); if (bt) bt.classList.add('hint'); dash.querySelectorAll('[data-k~="' + key + '"]' + (bt ? ':not([data-a])' : '')).forEach(function (el) { el.classList.add('hint'); }); });   // the exact spot, plus the pop-up that holds it
         var g = main.querySelector('#bgl'), lit = R.deadLights ? 'off' : st.lights, glow = '';
         if (night) glow = lit === 'high' ? 'radial-gradient(ellipse 55% 60% at 50% 75%,rgba(255,240,200,.35),transparent 70%)' : lit === 'low' ? 'radial-gradient(ellipse 45% 30% at 50% 85%,rgba(255,240,200,.3),transparent 70%)' : 'rgba(0,0,0,.45)';
         if (R.id === 'fog' && st.lights === 'high') glow = 'radial-gradient(ellipse 70% 60% at 50% 60%,rgba(255,255,255,.55),transparent 75%)';
@@ -284,12 +285,12 @@
         var el = main.querySelector('#bind'); if (!el) return;
         var on = function (n, v) { return '<img src="' + DS + 'dashboard-' + n + '-' + (v ? 'on' : 'off') + '.png" alt="">'; };
         el.innerHTML = on('left-indicator', (st.sig === 'L' || st.haz) && blink) + on('low-beam', st.lights === 'low' && !R.deadLights) + on('high-beam', st.lights === 'high' && !R.deadLights) + on('seat-belt', !st.belt) + on('parking-brake', st.pb) + on('right-indicator', (st.sig === 'R' || st.haz) && blink);
-        var hz = main.querySelector('#bhz'); if (hz) hz.setAttribute('fill', st.haz && blink ? '#ff3b3b' : '#7a1d1d');
+        var hz = main.querySelector('#bhz'); if (hz) hz.setAttribute('fill', st.haz && blink ? 'rgba(255,59,59,.85)' : 'transparent');
       }
       dash.onclick = function (e) {
         var bt = e.target.closest('button'); if (!bt) return; var a = bt.getAttribute('data-a'), pp = bt.getAttribute('data-pop');
         if (pp) { pop = pop === pp ? '' : pp; draw(); return; }
-        if (a && /^(sig|l-|w-)/.test(a)) pop = '';
+        if (a && /^(sig|l-|w-|gear)/.test(a)) pop = '';
         if (a === 'gas') { st.gasN++; log('gas'); if (R.dist) { st.dist = Math.max(0, st.dist - 100); } else if (!R.stuck && !R.shake) st.speed = Math.min(80, st.speed + 5); st.flashGas = 1; setTimeout(function () { st.flashGas = 0; draw(); }, 250); }
         if (a === 'brake') { st.brakeN++; log('brake'); if (!R.noBrakes && !R.dist && !(R.stuck && st.gear !== 'N')) st.speed = Math.max(0, st.speed - 5); st.flashBrake = 1; setTimeout(function () { st.flashBrake = 0; draw(); }, 250); }
         if (a === 'wheelL' || a === 'wheelR') { st.wheel = Math.max(-2, Math.min(2, st.wheel + (a === 'wheelL' ? -1 : 1))); log('wheel:' + st.wheel); }

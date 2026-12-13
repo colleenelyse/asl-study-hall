@@ -1043,7 +1043,97 @@
     if (dbg) { var dp = /[?&]animp=([0-9])/.exec(location.search); if (dp && sc.parts[+dp[1]]) { part = +dp[1]; build(); } t = Math.min(end, +dbg[1]); draw(); return; }
     if (!reduce) play();
   }
+
+  // ---------- 2026-12-12 (Colleen: explanations as visual and animated as possible): lessons that had no picture ----------
+  function hiwayG() { return '<rect width="300" height="300" fill="' + GRASS + '"/><rect x="210" y="0" width="34" height="300" fill="#8d8473"/><rect x="130" y="0" width="80" height="300" fill="' + ROAD + '"/>' +
+    wline(131, 0, 131, 300, YEL, 2) + dashes(170, 0, 170, 300).replace(YEL, WHT) + wline(209, 0, 209, 300); }
+  S['blowout'] = {
+    title: 'A tire blows out',
+    parts: [{ label: '', make: function () {
+      var A = new Car('A', 'blue', lanePath([[170, 345], [170, 250], 'pop', [165, 234], [175, 218], [166, 202], [173, 186], [170, 170], [170, 140, 201, 100], [201, 60], 'stop']), 0);
+      A.go('pop', '', 72).go('stop', 'out', 66);
+      var tP = A.when(A.path.m.pop), tS = A.t();
+      A.sig = [['R', tP + 1.3, tS], ['L', tS, 1e9], ['R', tS, 1e9]];
+      return { road: 'straight', cars: [A], end: tS + 2.2, hud: hudBox('spd', 8, 8, 84) + hudBox('msg', 98, 8, 178), tick: function (svg, t) {
+        hudSet(svg, 'spd', 'A: ' + Math.round(speedOf(A, t) * 0.81) + ' mph');
+        hudSet(svg, 'msg', t >= tP && t < tP + 1.3 ? '💥 BANG! A tire blew out' : t >= tP + 1.3 && t < tS ? 'Ease off gas · no hard braking' : t >= tS ? '⚠️ Flashers on' : '');
+      }, cap: [
+        [0, '<b>A</b> is driving along at a normal speed.'],
+        [tP, '<b>Bang!</b> A tire bursts. The car shakes and pulls to one side.'],
+        [tP + 1.3, '<b>Do not brake suddenly.</b> <b>A</b> eases off the gas and holds the wheel firmly.'],
+        [tS - 1.6, '<b>A</b> slows down little by little and pulls off the road.'],
+        [tS, 'Off the road and stopped, with the flashers on.']] };
+    } }]
+  };
+  S['stranded'] = {
+    title: 'If your car breaks down',
+    parts: [
+      { label: 'Busy highway', make: function () {
+        var A = new Car('A', 'blue', lanePath([[190, 345], [190, 250], 'trouble', [190, 205, 226, 160], [226, 120], 'stop']), 0);
+        A.go('trouble', '', 60).go('stop', 'out', 50); var tS = A.t();
+        A.sig = [['R', 0.5, tS], ['L', tS, 1e9], ['R', tS, 1e9]];
+        var B = new Car('B', 'red', lanePath([[190, 360], [190, -60], 'end']), tS + 0.3); B.go('end', '', 95);
+        var C2 = new Car('C', 'yellow', lanePath([[150, 360], [150, -60], 'end']), tS + 1.1); C2.go('end', '', 105);
+        return { under: hiwayG(), cars: [A, B, C2], end: tS + 5, hud: hudBox('msg', 8, 8, 230), tick: function (svg, t) {
+          hudSet(svg, 'msg', t < 0.5 ? '⚠️ Engine trouble' : t >= tS + 0.8 ? '📞 Call 911 · stay in, seat belt on' : '');
+        }, cap: [
+          [0, '<b>A</b>’s engine starts to fail on a busy, fast highway.'],
+          [0.5, '<b>A</b> signals and pulls as far onto the <b>right shoulder</b> as it can.'],
+          [tS, 'Stopped. <b>Hazard lights</b> on. Call <b>911</b>.'],
+          [tS + 1.6, 'Traffic is fast and close, so <b>stay in the car</b> with your seat belt on until help comes.']] };
+      } },
+      { label: 'Quiet road', make: function () {
+        var A = new Car('A', 'blue', lanePath([[170, 345], [170, 250], 'trouble', [170, 215, 201, 175], [201, 140], 'stop']), 0);
+        A.go('trouble', '', 50).go('stop', 'out', 42); var tS = A.t();
+        A.sig = [['R', 0.5, tS], ['L', tS, 1e9], ['R', tS, 1e9]];
+        var P = new Car('p', 'white', lanePath([[214, 138], [262, 168], [262, 200], 'out']), tS + 1.4, { art: 'pedestrian-green', w: 13, h: 22, label: '', plain: true, hide: true });
+        P.go('out', '', 16);
+        var rail = wline(250, 60, 250, 230, '#c8ccd4', 3);
+        return { road: 'straight', under: rail, cars: [A, P], end: tS + 6, cap: [
+          [0, '<b>A</b> breaks down on a quiet road.'],
+          [0.5, '<b>A</b> signals and pulls far onto the <b>right shoulder</b>.'],
+          [tS, 'Stopped. <b>Hazard lights</b> on. Call <b>911</b>.'],
+          [tS + 1.4, 'If it is safe, get out on the side <b>away from traffic</b> and move away from the car, like behind a guard rail.']] };
+      } }]
+  };
+  S['motorcycle-left'] = {
+    title: 'Look for motorcycles before you turn left',
+    parts: [{ label: '', make: function () {
+      var A = new Car('A', 'red', cross('south', 'left'), 0), B = new Car('B', 'blue', cross('north', 'straight'), 0.9);
+      var M = new Car('M', 'white', cross('north', 'straight'), 2.3, { art: 'motorcyclist-with-helmet', w: 15, h: 28, label: 'M' });
+      B.go('end'); M.go('end');
+      A.signal('L', 0).go('enter', 'out').until(Math.max(A.t() + 0.5, M.when(M.path.m.enter + 60))); var tA = A.t(); A.go('end', 'in');
+      return { road: 'cross', lights: true, cars: [A, B, M], cap: [
+        [0, 'The light is <b>green</b>. <b>A</b> wants to turn <b>left</b>.'],
+        [1.0, '<b>B</b> is coming. Right behind it is a <b>motorcycle</b> (<b>M</b>). It is small and easy to miss.'],
+        [2.6, 'The most common motorcycle crash: a car <b>turns left in front of</b> one. <b>A</b> keeps looking and waits.'],
+        [tA, '<b>M</b> is through. Now <b>A</b> turns.']] };
+    } }]
+  };
+  S['reaction'] = {
+    title: 'Alcohol slows your reaction time',
+    parts: [{ label: '', make: function () {
+      var v = 80, tBall = 1.2;
+      var A = new Car('A', 'blue', lanePath([[150, 345], [150, 345 - v * (tBall + 0.6)], 'see', [150, 150], 'stop']), 0);
+      A.go('see', '', v).go('stop', 'out', v);
+      var B = new Car('B', 'red', lanePath([[190, 345], [190, 345 - v * (tBall + 1.4)], 'see', [190, 345 - v * (tBall + 1.4) - 51], 'stop', [190, 0], 'end']), 0);
+      B.go('see', '', v).go('stop', 'out', v);
+      var tA = A.when(A.path.m.see), tB = B.when(B.path.m.see), tBs = B.when(B.path.m.stop);
+      var balls = [150, 190].map(function (x, i) { return new Car('o' + i, 'white', lanePath([[x, 112], [x, 111], 'sit']), tBall, { art: 'ball-in-road', w: 14, h: 14, label: '', plain: true, hide: true }); });
+      var g = '<rect width="300" height="300" fill="' + GRASS + '"/><rect x="130" y="0" width="80" height="300" fill="' + ROAD + '"/>' + wline(131, 0, 131, 300) + dashes(170, 0, 170, 300).replace(YEL, WHT) + wline(209, 0, 209, 300);
+      return { under: g, cars: [A, B].concat(balls), end: tBs + 3, hud: hudBox('ra', 8, 8, 118) + hudBox('rb', 174, 8, 118), tick: function (svg, t) {
+        hudSet(svg, 'ra', t >= tA ? 'A reacts: brakes' : '', '#9be7ff'); hudSet(svg, 'rb', t >= tB ? 'B reacts: brakes' : t >= tA ? 'B: still going…' : '', '#ffb3b3');
+      }, cap: [
+        [0, 'Same car, same speed. <b>A</b> is sober. <b>B</b> has been drinking.'],
+        [tBall, 'A ball rolls into the road!'],
+        [tA, '<b>A</b> sees it and brakes in time.'],
+        [tA + 0.4, 'Alcohol <b>slows reaction time</b>. <b>B</b> is still going.'],
+        [tB, '<b>B</b> brakes much later, and it is too late to stop before the ball.'],
+        [tBs + 0.6, 'Alcohol affects your driving even below the legal limit. Only <b>time</b> removes it.']] };
+    } }]
+  };
+
   // 2026-12-12: quiz questions whose explanation has an animation here (checked one by one). 'scene:2' opens on that part.
-  var FORQ = {"spl-8":"bicyclist","b34":"car-door","share-10":"car-door","a61":"center-turn-lane","a50":"crosswalk","a51":"crosswalk","a28":"emergency","tf-c4-5":"emergency","ss-5":"emergency","a37":"school-bus","b1":"following","b3":"following","tf-c11-3":"following","tf-c11-4":"following","safe-1":"following","safe-2":"following","a44":"four-way-stop","a45":"four-way-stop","a46":"four-way-stop","row-1":"four-way-stop","row-2":"four-way-stop","a33":"funeral","tf-c4-22":"funeral","ss-14":"funeral","a68":"lane-change","tf-c4-9":"lane-change","spl-14":"lane-change","a47":"left-turn","row-4":"left-turn","b35":"motorcycle","tf-c5-2":"motorcycle","share-6":"motorcycle","a30":"move-over","ss-3":"move-over","ss-4":"move-over","a29":"move-over","b38":"no-zones","b39":"no-zones","share-11":"no-zones","a87":"parallel-park","psl-3":"parallel-park","tf-c4-1":"passing","spl-6":"passing","spl-7":"passing","psl-13":"pulled-over","a39":"railroad","a42":"railroad","a43":"railroad","b28":"railroad","tf-c4-26":"railroad","tf-c4-27":"railroad","tf-c4-28":"railroad","ss-10":"railroad","ss-13":"railroad","a72":"right-on-red","tf-c4-2":"right-on-red","tf-c4-8":"right-on-red","sm-3":"right-on-red","a66":"roundabout","a67":"roundabout","row-10":"roundabout","row-11":"roundabout","a34":"school-bus","a35":"school-bus:1","tf-c4-4":"school-bus","ss-7":"school-bus","ss-8":"school-bus:1","a27":"school-zone","ss-6":"school-zone","b41":"slow-moving","a40":"stuck-tracks","b27":"stuck-tracks","ss-12":"stuck-tracks","a49":"t-intersection","tf-c4-10":"t-intersection","row-6":"t-intersection","row-7":"t-intersection","b8":"weather","b6":"weather:1","tf-c11-2":"weather:1","safe-4":"weather:1","ss-1":"work-zone","ss-2":"work-zone"};
+  var FORQ = {"spl-8":"bicyclist","b34":"car-door","share-10":"car-door","a61":"center-turn-lane","a50":"crosswalk","a51":"crosswalk","a28":"emergency","tf-c4-5":"emergency","ss-5":"emergency","a37":"school-bus","b1":"following","b3":"following","tf-c11-3":"following","tf-c11-4":"following","safe-1":"following","safe-2":"following","a44":"four-way-stop","a45":"four-way-stop","a46":"four-way-stop","row-1":"four-way-stop","row-2":"four-way-stop","a33":"funeral","tf-c4-22":"funeral","ss-14":"funeral","a68":"lane-change","tf-c4-9":"lane-change","spl-14":"lane-change","a47":"left-turn","row-4":"left-turn","b35":"motorcycle","tf-c5-2":"motorcycle","share-6":"motorcycle","a30":"move-over","ss-3":"move-over","ss-4":"move-over","a29":"move-over","b38":"no-zones","b39":"no-zones","share-11":"no-zones","a87":"parallel-park","psl-3":"parallel-park","tf-c4-1":"passing","spl-6":"passing","spl-7":"passing","psl-13":"pulled-over","a39":"railroad","a42":"railroad","a43":"railroad","b28":"railroad","tf-c4-26":"railroad","tf-c4-27":"railroad","tf-c4-28":"railroad","ss-10":"railroad","ss-13":"railroad","a72":"right-on-red","tf-c4-2":"right-on-red","tf-c4-8":"right-on-red","sm-3":"right-on-red","a66":"roundabout","a67":"roundabout","row-10":"roundabout","row-11":"roundabout","a34":"school-bus","a35":"school-bus:1","tf-c4-4":"school-bus","ss-7":"school-bus","ss-8":"school-bus:1","a27":"school-zone","ss-6":"school-zone","b41":"slow-moving","a40":"stuck-tracks","b27":"stuck-tracks","ss-12":"stuck-tracks","a49":"t-intersection","tf-c4-10":"t-intersection","row-6":"t-intersection","row-7":"t-intersection","b8":"weather","b6":"weather:1","tf-c11-2":"weather:1","safe-4":"weather:1","ss-1":"work-zone","ss-2":"work-zone","b20":"blowout","b21":"blowout","tf-c11-8":"blowout","safe-13":"blowout","b26":"stranded","b37":"motorcycle-left","share-4":"motorcycle-left"};
   window.ANIM = { has: function (n) { return !!S[n]; }, mount: function (root) { [].forEach.call((root || document).querySelectorAll('[data-anim]'), mount); }, scenes: S, ART: ART, forQ: FORQ };
 })();
