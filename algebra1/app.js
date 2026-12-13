@@ -289,7 +289,11 @@
   function way(href, icon, b, small) { return '<a class="way" href="' + href + '"><span class="wi">' + I(icon) + '</span><span><b>' + b + '</b><small>' + small + '</small></span></a>'; }
 
   /* ================= UNIT ================= */
-  var UPIC = { 1: ['unit1-equations.jpg', 'An equation is a balance: both sides weigh the same. Keep it level until x is alone.'] };      // unit cover pictures (Colleen's batches, 2026-12-13), decorative
+  var UPIC = { 1: ['unit1-equations.jpg', 'An equation is a balance: both sides weigh the same. Keep it level until x is alone.'],
+    2: ['unit2-inequalities.jpg', '“You must be at least this tall” is an inequality: many heights work, not just one.'],
+    3: ['unit3-functions.jpg', 'A vending machine is a function: each button (input) gives exactly one snack (output).'],
+    4: ['unit4-linear.jpg', 'A ramp has a slope: it rises the same amount for every step forward.'],
+    5: ['unit5-systems.jpg', 'Two straight roads cross at one point. That point is on BOTH roads: the solution of a system.'] };      // unit cover pictures (Colleen's batches, 2026-12-13), decorative
   function unitPage(n) {
     var u = UNITS[n]; if (!u || !ready(n)) return home();
     var L = U(n).lessons, rd = L.filter(function (x) { return store.read[x.id]; }).length;
