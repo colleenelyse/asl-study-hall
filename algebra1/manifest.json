@@ -1,0 +1,32 @@
+{
+ "name": "Algebra 1 Practice",
+ "short_name": "Algebra 1",
+ "description": "Practice Algebra 1 with labs, step-by-step solving, and class games.",
+ "id": "/algebra1/",
+ "start_url": "/algebra1/",
+ "scope": "/algebra1/",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#12142a",
+ "theme_color": "#12142a",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

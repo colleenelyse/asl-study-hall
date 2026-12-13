@@ -1,0 +1,1422 @@
+{
+ "site": "algebra1",
+ "name": "Algebra 1",
+ "note": "Teacher Portal feature list (2026-12-12). Ids are permanent: never rename or reuse one; add new ones with today's date as added.",
+ "features": [
+  {
+   "id": "u1",
+   "name": "Unit 1: Expressions and Equations",
+   "kind": "unit",
+   "added": "2026-12-12",
+   "match": [
+    "u/1",
+    "p/1",
+    "cards/1",
+    "missed/1",
+    "wordp/1"
+   ]
+  },
+  {
+   "id": "u1.l1.1",
+   "name": "Lesson 1.1: Order of Operations and Evaluating Expressions",
+   "short": "Lesson 1.1: Order of Operations and Evaluating Expressions",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-12",
+   "match": [
+    "l/1.1",
+    "p/1.1",
+    "wordp/l1.1"
+   ]
+  },
+  {
+   "id": "u1.l1.2",
+   "name": "Lesson 1.2: Combining Like Terms and the Distributive Property",
+   "short": "Lesson 1.2: Combining Like Terms and the Distributive Property",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-12",
+   "match": [
+    "l/1.2",
+    "p/1.2",
+    "wordp/l1.2"
+   ]
+  },
+  {
+   "id": "u1.l1.3",
+   "name": "Lesson 1.3: Solving One- and Two-Step Equations",
+   "short": "Lesson 1.3: Solving One- and Two-Step Equations",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-12",
+   "match": [
+    "l/1.3",
+    "p/1.3",
+    "wordp/l1.3"
+   ]
+  },
+  {
+   "id": "u1.l1.4",
+   "name": "Lesson 1.4: Solving Multi-Step Equations",
+   "short": "Lesson 1.4: Solving Multi-Step Equations",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-12",
+   "match": [
+    "l/1.4",
+    "p/1.4",
+    "wordp/l1.4"
+   ]
+  },
+  {
+   "id": "u1.l1.5",
+   "name": "Lesson 1.5: Variables on Both Sides",
+   "short": "Lesson 1.5: Variables on Both Sides",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-12",
+   "match": [
+    "l/1.5",
+    "p/1.5",
+    "wordp/l1.5"
+   ]
+  },
+  {
+   "id": "u1.l1.6",
+   "name": "Lesson 1.6: Literal Equations and Formulas",
+   "short": "Lesson 1.6: Literal Equations and Formulas",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-12",
+   "match": [
+    "l/1.6",
+    "p/1.6",
+    "wordp/l1.6"
+   ]
+  },
+  {
+   "id": "u1.l1.7",
+   "name": "Lesson 1.7: Writing Equations from Word Problems",
+   "short": "Lesson 1.7: Writing Equations from Word Problems",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-12",
+   "match": [
+    "l/1.7",
+    "p/1.7",
+    "wordp/l1.7"
+   ]
+  },
+  {
+   "id": "u1.lab.balance",
+   "name": "Balance Scale (lab)",
+   "short": "Balance Scale",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-12",
+   "match": [
+    "lab/balance"
+   ]
+  },
+  {
+   "id": "u1.test",
+   "name": "Unit 1 Practice Test",
+   "short": "Unit 1 Practice Test",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-12",
+   "match": [
+    "test/1"
+   ]
+  },
+  {
+   "id": "u2",
+   "name": "Unit 2: Inequalities and Absolute Value",
+   "kind": "unit",
+   "added": "2026-12-12",
+   "match": [
+    "u/2",
+    "p/2",
+    "cards/2",
+    "missed/2",
+    "wordp/2"
+   ]
+  },
+  {
+   "id": "u2.l2.1",
+   "name": "Lesson 2.1: Writing and Graphing Inequalities",
+   "short": "Lesson 2.1: Writing and Graphing Inequalities",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-12",
+   "match": [
+    "l/2.1",
+    "p/2.1",
+    "wordp/l2.1"
+   ]
+  },
+  {
+   "id": "u2.l2.2",
+   "name": "Lesson 2.2: Solving One- and Two-Step Inequalities",
+   "short": "Lesson 2.2: Solving One- and Two-Step Inequalities",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-12",
+   "match": [
+    "l/2.2",
+    "p/2.2",
+    "wordp/l2.2"
+   ]
+  },
+  {
+   "id": "u2.l2.3",
+   "name": "Lesson 2.3: Solving Multi-Step Inequalities",
+   "short": "Lesson 2.3: Solving Multi-Step Inequalities",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-12",
+   "match": [
+    "l/2.3",
+    "p/2.3",
+    "wordp/l2.3"
+   ]
+  },
+  {
+   "id": "u2.l2.4",
+   "name": "Lesson 2.4: Compound Inequalities",
+   "short": "Lesson 2.4: Compound Inequalities",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-12",
+   "match": [
+    "l/2.4",
+    "p/2.4",
+    "wordp/l2.4"
+   ]
+  },
+  {
+   "id": "u2.l2.5",
+   "name": "Lesson 2.5: Absolute Value Equations",
+   "short": "Lesson 2.5: Absolute Value Equations",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-12",
+   "match": [
+    "l/2.5",
+    "p/2.5",
+    "wordp/l2.5"
+   ]
+  },
+  {
+   "id": "u2.l2.6",
+   "name": "Lesson 2.6: Inequality Word Problems",
+   "short": "Lesson 2.6: Inequality Word Problems",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-12",
+   "match": [
+    "l/2.6",
+    "p/2.6",
+    "wordp/l2.6"
+   ]
+  },
+  {
+   "id": "u2.lab.flip",
+   "name": "Inequality Flip (lab)",
+   "short": "Inequality Flip",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-12",
+   "match": [
+    "lab/flip"
+   ]
+  },
+  {
+   "id": "u2.test",
+   "name": "Unit 2 Practice Test",
+   "short": "Unit 2 Practice Test",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-12",
+   "match": [
+    "test/2"
+   ]
+  },
+  {
+   "id": "u3",
+   "name": "Unit 3: Functions",
+   "kind": "unit",
+   "added": "2026-12-12",
+   "match": [
+    "u/3",
+    "p/3",
+    "cards/3",
+    "missed/3",
+    "wordp/3"
+   ]
+  },
+  {
+   "id": "u3.l3.1",
+   "name": "Lesson 3.1: Relations and Functions",
+   "short": "Lesson 3.1: Relations and Functions",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-12",
+   "match": [
+    "l/3.1",
+    "p/3.1",
+    "wordp/l3.1"
+   ]
+  },
+  {
+   "id": "u3.l3.2",
+   "name": "Lesson 3.2: Function Notation",
+   "short": "Lesson 3.2: Function Notation",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-12",
+   "match": [
+    "l/3.2",
+    "p/3.2",
+    "wordp/l3.2"
+   ]
+  },
+  {
+   "id": "u3.l3.3",
+   "name": "Lesson 3.3: Domain and Range",
+   "short": "Lesson 3.3: Domain and Range",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-12",
+   "match": [
+    "l/3.3",
+    "p/3.3",
+    "wordp/l3.3"
+   ]
+  },
+  {
+   "id": "u3.l3.4",
+   "name": "Lesson 3.4: Reading Graphs of Functions",
+   "short": "Lesson 3.4: Reading Graphs of Functions",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-12",
+   "match": [
+    "l/3.4",
+    "p/3.4",
+    "wordp/l3.4"
+   ]
+  },
+  {
+   "id": "u3.l3.5",
+   "name": "Lesson 3.5: Arithmetic Sequences",
+   "short": "Lesson 3.5: Arithmetic Sequences",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-12",
+   "match": [
+    "l/3.5",
+    "p/3.5",
+    "wordp/l3.5"
+   ]
+  },
+  {
+   "id": "u3.lab.sequence",
+   "name": "Arithmetic Sequence Builder (lab)",
+   "short": "Arithmetic Sequence Builder",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-12",
+   "match": [
+    "lab/sequence"
+   ]
+  },
+  {
+   "id": "u3.test",
+   "name": "Unit 3 Practice Test",
+   "short": "Unit 3 Practice Test",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-12",
+   "match": [
+    "test/3"
+   ]
+  },
+  {
+   "id": "u4",
+   "name": "Unit 4: Linear Functions",
+   "kind": "unit",
+   "added": "2026-12-12",
+   "match": [
+    "u/4",
+    "p/4",
+    "cards/4",
+    "missed/4",
+    "wordp/4"
+   ]
+  },
+  {
+   "id": "u4.l4.1",
+   "name": "Lesson 4.1: Slope and Rate of Change",
+   "short": "Lesson 4.1: Slope and Rate of Change",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-12",
+   "match": [
+    "l/4.1",
+    "p/4.1",
+    "wordp/l4.1"
+   ]
+  },
+  {
+   "id": "u4.l4.2",
+   "name": "Lesson 4.2: Slope-Intercept Form",
+   "short": "Lesson 4.2: Slope-Intercept Form",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-12",
+   "match": [
+    "l/4.2",
+    "p/4.2",
+    "wordp/l4.2"
+   ]
+  },
+  {
+   "id": "u4.l4.3",
+   "name": "Lesson 4.3: Point-Slope Form",
+   "short": "Lesson 4.3: Point-Slope Form",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-12",
+   "match": [
+    "l/4.3",
+    "p/4.3",
+    "wordp/l4.3"
+   ]
+  },
+  {
+   "id": "u4.l4.4",
+   "name": "Lesson 4.4: Standard Form and Intercepts",
+   "short": "Lesson 4.4: Standard Form and Intercepts",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-12",
+   "match": [
+    "l/4.4",
+    "p/4.4",
+    "wordp/l4.4"
+   ]
+  },
+  {
+   "id": "u4.l4.5",
+   "name": "Lesson 4.5: Parallel and Perpendicular Lines",
+   "short": "Lesson 4.5: Parallel and Perpendicular Lines",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-12",
+   "match": [
+    "l/4.5",
+    "p/4.5",
+    "wordp/l4.5"
+   ]
+  },
+  {
+   "id": "u4.l4.6",
+   "name": "Lesson 4.6: Writing Linear Models from Word Problems",
+   "short": "Lesson 4.6: Writing Linear Models from Word Problems",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-12",
+   "match": [
+    "l/4.6",
+    "p/4.6",
+    "wordp/l4.6"
+   ]
+  },
+  {
+   "id": "u4.l4.7",
+   "name": "Lesson 4.7: Scatter Plots and Lines of Fit",
+   "short": "Lesson 4.7: Scatter Plots and Lines of Fit",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-12",
+   "match": [
+    "l/4.7",
+    "p/4.7",
+    "wordp/l4.7"
+   ]
+  },
+  {
+   "id": "u4.lab.slope",
+   "name": "Slope Explorer (lab)",
+   "short": "Slope Explorer",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-12",
+   "match": [
+    "lab/slope"
+   ]
+  },
+  {
+   "id": "u4.lab.slopeint",
+   "name": "Slope-Intercept Lab (lab)",
+   "short": "Slope-Intercept Lab",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-12",
+   "match": [
+    "lab/slopeint"
+   ]
+  },
+  {
+   "id": "u4.test",
+   "name": "Unit 4 Practice Test",
+   "short": "Unit 4 Practice Test",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-12",
+   "match": [
+    "test/4"
+   ]
+  },
+  {
+   "id": "u5",
+   "name": "Unit 5: Systems of Equations and Inequalities",
+   "kind": "unit",
+   "added": "2026-12-12",
+   "match": [
+    "u/5",
+    "p/5",
+    "cards/5",
+    "missed/5",
+    "wordp/5"
+   ]
+  },
+  {
+   "id": "u5.l5.1",
+   "name": "Lesson 5.1: Solving Systems by Graphing",
+   "short": "Lesson 5.1: Solving Systems by Graphing",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-12",
+   "match": [
+    "l/5.1",
+    "p/5.1",
+    "wordp/l5.1"
+   ]
+  },
+  {
+   "id": "u5.l5.2",
+   "name": "Lesson 5.2: Solving by Substitution",
+   "short": "Lesson 5.2: Solving by Substitution",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-12",
+   "match": [
+    "l/5.2",
+    "p/5.2",
+    "wordp/l5.2"
+   ]
+  },
+  {
+   "id": "u5.l5.3",
+   "name": "Lesson 5.3: Solving by Elimination",
+   "short": "Lesson 5.3: Solving by Elimination",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-12",
+   "match": [
+    "l/5.3",
+    "p/5.3",
+    "wordp/l5.3"
+   ]
+  },
+  {
+   "id": "u5.l5.4",
+   "name": "Lesson 5.4: Special Systems (no solution, infinitely many)",
+   "short": "Lesson 5.4: Special Systems (no solution, infinitely many)",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-12",
+   "match": [
+    "l/5.4",
+    "p/5.4",
+    "wordp/l5.4"
+   ]
+  },
+  {
+   "id": "u5.l5.5",
+   "name": "Lesson 5.5: Systems Word Problems",
+   "short": "Lesson 5.5: Systems Word Problems",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-12",
+   "match": [
+    "l/5.5",
+    "p/5.5",
+    "wordp/l5.5"
+   ]
+  },
+  {
+   "id": "u5.l5.6",
+   "name": "Lesson 5.6: Linear Inequalities and Systems of Inequalities",
+   "short": "Lesson 5.6: Linear Inequalities and Systems of Inequalities",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-12",
+   "match": [
+    "l/5.6",
+    "p/5.6",
+    "wordp/l5.6"
+   ]
+  },
+  {
+   "id": "u5.lab.systems",
+   "name": "Systems of Equations Lab (lab)",
+   "short": "Systems of Equations Lab",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-12",
+   "match": [
+    "lab/systems"
+   ]
+  },
+  {
+   "id": "u5.lab.shade",
+   "name": "Inequality Shading Lab (lab)",
+   "short": "Inequality Shading Lab",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-12",
+   "match": [
+    "lab/shade"
+   ]
+  },
+  {
+   "id": "u5.test",
+   "name": "Unit 5 Practice Test",
+   "short": "Unit 5 Practice Test",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-12",
+   "match": [
+    "test/5"
+   ]
+  },
+  {
+   "id": "u6",
+   "name": "Unit 6: Exponents and Exponential Functions",
+   "kind": "unit",
+   "added": "2026-12-12",
+   "match": [
+    "u/6",
+    "p/6",
+    "cards/6",
+    "missed/6",
+    "wordp/6"
+   ]
+  },
+  {
+   "id": "u6.l6.1",
+   "name": "Lesson 6.1: Exponent Rules (product, quotient, power)",
+   "short": "Lesson 6.1: Exponent Rules (product, quotient, power)",
+   "kind": "activity",
+   "parent": "u6",
+   "added": "2026-12-12",
+   "match": [
+    "l/6.1",
+    "p/6.1",
+    "wordp/l6.1"
+   ]
+  },
+  {
+   "id": "u6.l6.2",
+   "name": "Lesson 6.2: Zero and Negative Exponents",
+   "short": "Lesson 6.2: Zero and Negative Exponents",
+   "kind": "activity",
+   "parent": "u6",
+   "added": "2026-12-12",
+   "match": [
+    "l/6.2",
+    "p/6.2",
+    "wordp/l6.2"
+   ]
+  },
+  {
+   "id": "u6.l6.3",
+   "name": "Lesson 6.3: Scientific Notation",
+   "short": "Lesson 6.3: Scientific Notation",
+   "kind": "activity",
+   "parent": "u6",
+   "added": "2026-12-12",
+   "match": [
+    "l/6.3",
+    "p/6.3",
+    "wordp/l6.3"
+   ]
+  },
+  {
+   "id": "u6.l6.4",
+   "name": "Lesson 6.4: Exponential Functions",
+   "short": "Lesson 6.4: Exponential Functions",
+   "kind": "activity",
+   "parent": "u6",
+   "added": "2026-12-12",
+   "match": [
+    "l/6.4",
+    "p/6.4",
+    "wordp/l6.4"
+   ]
+  },
+  {
+   "id": "u6.l6.5",
+   "name": "Lesson 6.5: Exponential Growth and Decay",
+   "short": "Lesson 6.5: Exponential Growth and Decay",
+   "kind": "activity",
+   "parent": "u6",
+   "added": "2026-12-12",
+   "match": [
+    "l/6.5",
+    "p/6.5",
+    "wordp/l6.5"
+   ]
+  },
+  {
+   "id": "u6.lab.growth",
+   "name": "Growth and Decay Lab (lab)",
+   "short": "Growth and Decay Lab",
+   "kind": "activity",
+   "parent": "u6",
+   "added": "2026-12-12",
+   "match": [
+    "lab/growth"
+   ]
+  },
+  {
+   "id": "u6.test",
+   "name": "Unit 6 Practice Test",
+   "short": "Unit 6 Practice Test",
+   "kind": "activity",
+   "parent": "u6",
+   "added": "2026-12-12",
+   "match": [
+    "test/6"
+   ]
+  },
+  {
+   "id": "u7",
+   "name": "Unit 7: Polynomials and Factoring",
+   "kind": "unit",
+   "added": "2026-12-12",
+   "match": [
+    "u/7",
+    "p/7",
+    "cards/7",
+    "missed/7",
+    "wordp/7"
+   ]
+  },
+  {
+   "id": "u7.l7.1",
+   "name": "Lesson 7.1: Adding and Subtracting Polynomials",
+   "short": "Lesson 7.1: Adding and Subtracting Polynomials",
+   "kind": "activity",
+   "parent": "u7",
+   "added": "2026-12-12",
+   "match": [
+    "l/7.1",
+    "p/7.1",
+    "wordp/l7.1"
+   ]
+  },
+  {
+   "id": "u7.l7.2",
+   "name": "Lesson 7.2: Multiplying Polynomials",
+   "short": "Lesson 7.2: Multiplying Polynomials",
+   "kind": "activity",
+   "parent": "u7",
+   "added": "2026-12-12",
+   "match": [
+    "l/7.2",
+    "p/7.2",
+    "wordp/l7.2"
+   ]
+  },
+  {
+   "id": "u7.l7.3",
+   "name": "Lesson 7.3: Special Products",
+   "short": "Lesson 7.3: Special Products",
+   "kind": "activity",
+   "parent": "u7",
+   "added": "2026-12-12",
+   "match": [
+    "l/7.3",
+    "p/7.3",
+    "wordp/l7.3"
+   ]
+  },
+  {
+   "id": "u7.l7.4",
+   "name": "Lesson 7.4: Factoring Out the GCF",
+   "short": "Lesson 7.4: Factoring Out the GCF",
+   "kind": "activity",
+   "parent": "u7",
+   "added": "2026-12-12",
+   "match": [
+    "l/7.4",
+    "p/7.4",
+    "wordp/l7.4"
+   ]
+  },
+  {
+   "id": "u7.l7.5",
+   "name": "Lesson 7.5: Factoring x² + bx + c",
+   "short": "Lesson 7.5: Factoring x² + bx + c",
+   "kind": "activity",
+   "parent": "u7",
+   "added": "2026-12-12",
+   "match": [
+    "l/7.5",
+    "p/7.5",
+    "wordp/l7.5"
+   ]
+  },
+  {
+   "id": "u7.l7.6",
+   "name": "Lesson 7.6: Factoring ax² + bx + c and Special Cases",
+   "short": "Lesson 7.6: Factoring ax² + bx + c and Special Cases",
+   "kind": "activity",
+   "parent": "u7",
+   "added": "2026-12-12",
+   "match": [
+    "l/7.6",
+    "p/7.6",
+    "wordp/l7.6"
+   ]
+  },
+  {
+   "id": "u7.lab.area",
+   "name": "Area Model for (x + a)(x + b) (lab)",
+   "short": "Area Model for (x + a)(x + b)",
+   "kind": "activity",
+   "parent": "u7",
+   "added": "2026-12-12",
+   "match": [
+    "lab/area"
+   ]
+  },
+  {
+   "id": "u7.test",
+   "name": "Unit 7 Practice Test",
+   "short": "Unit 7 Practice Test",
+   "kind": "activity",
+   "parent": "u7",
+   "added": "2026-12-12",
+   "match": [
+    "test/7"
+   ]
+  },
+  {
+   "id": "u8",
+   "name": "Unit 8: Quadratic Functions and Equations",
+   "kind": "unit",
+   "added": "2026-12-12",
+   "match": [
+    "u/8",
+    "p/8",
+    "cards/8",
+    "missed/8",
+    "wordp/8"
+   ]
+  },
+  {
+   "id": "u8.l8.1",
+   "name": "Lesson 8.1: Graphing y = ax² and Key Features",
+   "short": "Lesson 8.1: Graphing y = ax² and Key Features",
+   "kind": "activity",
+   "parent": "u8",
+   "added": "2026-12-12",
+   "match": [
+    "l/8.1",
+    "p/8.1",
+    "wordp/l8.1"
+   ]
+  },
+  {
+   "id": "u8.l8.2",
+   "name": "Lesson 8.2: Graphing y = ax² + bx + c",
+   "short": "Lesson 8.2: Graphing y = ax² + bx + c",
+   "kind": "activity",
+   "parent": "u8",
+   "added": "2026-12-12",
+   "match": [
+    "l/8.2",
+    "p/8.2",
+    "wordp/l8.2"
+   ]
+  },
+  {
+   "id": "u8.l8.3",
+   "name": "Lesson 8.3: Solving Quadratics by Graphing and Factoring",
+   "short": "Lesson 8.3: Solving Quadratics by Graphing and Factoring",
+   "kind": "activity",
+   "parent": "u8",
+   "added": "2026-12-12",
+   "match": [
+    "l/8.3",
+    "p/8.3",
+    "wordp/l8.3"
+   ]
+  },
+  {
+   "id": "u8.l8.4",
+   "name": "Lesson 8.4: Solving by Square Roots",
+   "short": "Lesson 8.4: Solving by Square Roots",
+   "kind": "activity",
+   "parent": "u8",
+   "added": "2026-12-12",
+   "match": [
+    "l/8.4",
+    "p/8.4",
+    "wordp/l8.4"
+   ]
+  },
+  {
+   "id": "u8.l8.5",
+   "name": "Lesson 8.5: The Quadratic Formula",
+   "short": "Lesson 8.5: The Quadratic Formula",
+   "kind": "activity",
+   "parent": "u8",
+   "added": "2026-12-12",
+   "match": [
+    "l/8.5",
+    "p/8.5",
+    "wordp/l8.5"
+   ]
+  },
+  {
+   "id": "u8.l8.6",
+   "name": "Lesson 8.6: Comparing Linear, Exponential, and Quadratic Models",
+   "short": "Lesson 8.6: Comparing Linear, Exponential, and Quadratic Models",
+   "kind": "activity",
+   "parent": "u8",
+   "added": "2026-12-12",
+   "match": [
+    "l/8.6",
+    "p/8.6",
+    "wordp/l8.6"
+   ]
+  },
+  {
+   "id": "u8.lab.parabola",
+   "name": "Parabola Lab (lab)",
+   "short": "Parabola Lab",
+   "kind": "activity",
+   "parent": "u8",
+   "added": "2026-12-12",
+   "match": [
+    "lab/parabola"
+   ]
+  },
+  {
+   "id": "u8.lab.formula",
+   "name": "Discriminant and Quadratic Formula Lab (lab)",
+   "short": "Discriminant and Quadratic Formula Lab",
+   "kind": "activity",
+   "parent": "u8",
+   "added": "2026-12-12",
+   "match": [
+    "lab/formula"
+   ]
+  },
+  {
+   "id": "u8.test",
+   "name": "Unit 8 Practice Test",
+   "short": "Unit 8 Practice Test",
+   "kind": "activity",
+   "parent": "u8",
+   "added": "2026-12-12",
+   "match": [
+    "test/8"
+   ]
+  },
+  {
+   "id": "final",
+   "name": "Final exam review",
+   "kind": "section",
+   "added": "2026-12-12",
+   "match": [
+    "final",
+    "freview"
+   ]
+  },
+  {
+   "id": "pfinal",
+   "name": "Practice final",
+   "kind": "section",
+   "added": "2026-12-12",
+   "match": [
+    "pfinal"
+   ]
+  },
+  {
+   "id": "daily",
+   "name": "Daily 10",
+   "kind": "section",
+   "added": "2026-12-12",
+   "match": [
+    "daily"
+   ]
+  },
+  {
+   "id": "missed",
+   "name": "Review my mistakes",
+   "kind": "section",
+   "added": "2026-12-12",
+   "match": [
+    "missed$"
+   ]
+  },
+  {
+   "id": "check",
+   "name": "Where Should I Start? (one question per lesson, then a study list)",
+   "kind": "section",
+   "added": "2026-12-12",
+   "match": [
+    "check"
+   ]
+  },
+  {
+   "id": "cards",
+   "name": "All flashcards",
+   "kind": "section",
+   "added": "2026-12-12",
+   "match": [
+    "cards$"
+   ]
+  },
+  {
+   "id": "labs",
+   "name": "Labs page",
+   "kind": "section",
+   "added": "2026-12-12",
+   "match": [
+    "labs"
+   ]
+  },
+  {
+   "id": "vocab",
+   "name": "Vocabulary",
+   "kind": "section",
+   "added": "2026-12-12",
+   "match": [
+    "vocab"
+   ]
+  },
+  {
+   "id": "word",
+   "name": "Word Problems (real-life questions from every unit)",
+   "kind": "section",
+   "added": "2026-12-12",
+   "match": [
+    "word",
+    "wordp"
+   ]
+  },
+  {
+   "id": "summit",
+   "name": "Summit or Sea Floor (solve-and-climb game)",
+   "kind": "section",
+   "added": "2026-12-12",
+   "match": [
+    "summit"
+   ]
+  },
+  {
+   "id": "games",
+   "name": "Games (class games and solo games)",
+   "kind": "section",
+   "added": "2026-12-12",
+   "match": [
+    "class",
+    "join",
+    "solo"
+   ]
+  },
+  {
+   "id": "games.code",
+   "name": "Game: Crack the Code",
+   "short": "Crack the Code",
+   "kind": "activity",
+   "parent": "games",
+   "added": "2026-12-12",
+   "match": [
+    "solo/code"
+   ]
+  },
+  {
+   "id": "games.tug",
+   "name": "Game: Slope Tug-of-War",
+   "short": "Slope Tug-of-War",
+   "kind": "activity",
+   "parent": "games",
+   "added": "2026-12-12",
+   "match": [
+    "solo/tug"
+   ]
+  },
+  {
+   "id": "games.match",
+   "name": "Game: Graph Match",
+   "short": "Graph Match",
+   "kind": "activity",
+   "parent": "games",
+   "added": "2026-12-12",
+   "match": [
+    "solo/match"
+   ]
+  },
+  {
+   "id": "games.cross",
+   "name": "Game: Where Do They Cross?",
+   "short": "Where Do They Cross?",
+   "kind": "activity",
+   "parent": "games",
+   "added": "2026-12-12",
+   "match": [
+    "solo/cross"
+   ]
+  },
+  {
+   "id": "games.doctor",
+   "name": "Game: Error Doctor",
+   "short": "Error Doctor",
+   "kind": "activity",
+   "parent": "games",
+   "added": "2026-12-12",
+   "match": [
+    "solo/doctor"
+   ]
+  },
+  {
+   "id": "games.climb",
+   "name": "Game: Exponent Climb",
+   "short": "Exponent Climb",
+   "kind": "activity",
+   "parent": "games",
+   "added": "2026-12-12",
+   "match": [
+    "solo/climb"
+   ]
+  },
+  {
+   "id": "games.launch",
+   "name": "Game: Launch Challenge",
+   "short": "Launch Challenge",
+   "kind": "activity",
+   "parent": "games",
+   "added": "2026-12-12",
+   "match": [
+    "solo/launch"
+   ]
+  },
+  {
+   "id": "steps",
+   "name": "Step-by-Step Solving (all)",
+   "kind": "section",
+   "added": "2026-12-12",
+   "match": [
+    "steps$"
+   ]
+  },
+  {
+   "id": "u1.steps.two",
+   "name": "Unit 1 Step by Step: One- and Two-Step Equations",
+   "short": "One- and Two-Step Equations",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-12",
+   "match": [
+    "steps/two"
+   ]
+  },
+  {
+   "id": "u1.steps.multi",
+   "name": "Unit 1 Step by Step: Multi-Step Equations",
+   "short": "Multi-Step Equations",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-12",
+   "match": [
+    "steps/multi"
+   ]
+  },
+  {
+   "id": "u1.steps.both",
+   "name": "Unit 1 Step by Step: Variables on Both Sides",
+   "short": "Variables on Both Sides",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-12",
+   "match": [
+    "steps/both"
+   ]
+  },
+  {
+   "id": "u1.steps.literal",
+   "name": "Unit 1 Step by Step: Solve a Formula for a Letter",
+   "short": "Solve a Formula for a Letter",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-12",
+   "match": [
+    "steps/literal"
+   ]
+  },
+  {
+   "id": "u2.steps.ineq",
+   "name": "Unit 2 Step by Step: Solve an Inequality",
+   "short": "Solve an Inequality",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-12",
+   "match": [
+    "steps/ineq"
+   ]
+  },
+  {
+   "id": "u2.steps.ineq2",
+   "name": "Unit 2 Step by Step: Multi-Step Inequalities",
+   "short": "Multi-Step Inequalities",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-12",
+   "match": [
+    "steps/ineq2"
+   ]
+  },
+  {
+   "id": "u2.steps.absval",
+   "name": "Unit 2 Step by Step: Absolute Value Equations",
+   "short": "Absolute Value Equations",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-12",
+   "match": [
+    "steps/absval"
+   ]
+  },
+  {
+   "id": "u4.steps.slope",
+   "name": "Unit 4 Step by Step: Slope from Two Points",
+   "short": "Slope from Two Points",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-12",
+   "match": [
+    "steps/slope"
+   ]
+  },
+  {
+   "id": "u4.steps.pslope",
+   "name": "Unit 4 Step by Step: Point-Slope to Slope-Intercept",
+   "short": "Point-Slope to Slope-Intercept",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-12",
+   "match": [
+    "steps/pslope"
+   ]
+  },
+  {
+   "id": "u4.steps.stdform",
+   "name": "Unit 4 Step by Step: Standard Form to Slope-Intercept",
+   "short": "Standard Form to Slope-Intercept",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-12",
+   "match": [
+    "steps/stdform"
+   ]
+  },
+  {
+   "id": "u5.steps.subst",
+   "name": "Unit 5 Step by Step: Solve a System by Substitution",
+   "short": "Solve a System by Substitution",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-12",
+   "match": [
+    "steps/subst"
+   ]
+  },
+  {
+   "id": "u5.steps.elim",
+   "name": "Unit 5 Step by Step: Solve a System by Elimination",
+   "short": "Solve a System by Elimination",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-12",
+   "match": [
+    "steps/elim"
+   ]
+  },
+  {
+   "id": "u6.steps.expo",
+   "name": "Unit 6 Step by Step: Simplify with Exponent Rules",
+   "short": "Simplify with Exponent Rules",
+   "kind": "activity",
+   "parent": "u6",
+   "added": "2026-12-12",
+   "match": [
+    "steps/expo"
+   ]
+  },
+  {
+   "id": "u7.steps.binom",
+   "name": "Unit 7 Step by Step: Multiply Two Binomials",
+   "short": "Multiply Two Binomials",
+   "kind": "activity",
+   "parent": "u7",
+   "added": "2026-12-12",
+   "match": [
+    "steps/binom"
+   ]
+  },
+  {
+   "id": "u7.steps.gcfx",
+   "name": "Unit 7 Step by Step: Factor Out the GCF",
+   "short": "Factor Out the GCF",
+   "kind": "activity",
+   "parent": "u7",
+   "added": "2026-12-12",
+   "match": [
+    "steps/gcfx"
+   ]
+  },
+  {
+   "id": "u7.steps.fact1x",
+   "name": "Unit 7 Step by Step: Factor x² + bx + c",
+   "short": "Factor x² + bx + c",
+   "kind": "activity",
+   "parent": "u7",
+   "added": "2026-12-12",
+   "match": [
+    "steps/fact1x"
+   ]
+  },
+  {
+   "id": "u7.steps.splitx",
+   "name": "Unit 7 Step by Step: Factor ax² + bx + c",
+   "short": "Factor ax² + bx + c",
+   "kind": "activity",
+   "parent": "u7",
+   "added": "2026-12-12",
+   "match": [
+    "steps/splitx"
+   ]
+  },
+  {
+   "id": "u8.steps.factor1",
+   "name": "Unit 8 Step by Step: Solve by Factoring",
+   "short": "Solve by Factoring",
+   "kind": "activity",
+   "parent": "u8",
+   "added": "2026-12-12",
+   "match": [
+    "steps/factor1"
+   ]
+  },
+  {
+   "id": "u8.steps.gcf",
+   "name": "Unit 8 Step by Step: Factor Out the GCF, Then Solve",
+   "short": "Factor Out the GCF, Then Solve",
+   "kind": "activity",
+   "parent": "u8",
+   "added": "2026-12-12",
+   "match": [
+    "steps/gcf"
+   ]
+  },
+  {
+   "id": "u8.steps.split",
+   "name": "Unit 8 Step by Step: Solve by Factoring When a Is Not 1",
+   "short": "Solve by Factoring When a Is Not 1",
+   "kind": "activity",
+   "parent": "u8",
+   "added": "2026-12-12",
+   "match": [
+    "steps/split"
+   ]
+  },
+  {
+   "id": "u8.steps.sqrt",
+   "name": "Unit 8 Step by Step: The Square Root Method",
+   "short": "The Square Root Method",
+   "kind": "activity",
+   "parent": "u8",
+   "added": "2026-12-12",
+   "match": [
+    "steps/sqrt"
+   ]
+  },
+  {
+   "id": "u8.steps.formula",
+   "name": "Unit 8 Step by Step: The Quadratic Formula",
+   "short": "The Quadratic Formula",
+   "kind": "activity",
+   "parent": "u8",
+   "added": "2026-12-12",
+   "match": [
+    "steps/formula"
+   ]
+  },
+  {
+   "id": "u8.steps.best",
+   "name": "Unit 8 Step by Step: Choose the Best Method",
+   "short": "Choose the Best Method",
+   "kind": "activity",
+   "parent": "u8",
+   "added": "2026-12-12",
+   "match": [
+    "steps/best"
+   ]
+  },
+  {
+   "id": "scratch",
+   "name": "✏️ Scratch Paper (write on the screen)",
+   "kind": "section",
+   "added": "2026-12-12",
+   "match": [
+    "scratch-paper"
+   ]
+  },
+  {
+   "id": "arcade",
+   "name": "Arcade: Drag Strip and Mystery Cones (solo games on each unit's questions)",
+   "kind": "section",
+   "added": "2026-12-12",
+   "match": [
+    "arcade"
+   ]
+  },
+  {
+   "id": "present",
+   "name": "Present the cards (one big flashcard at a time, for class)",
+   "kind": "section",
+   "added": "2026-12-12",
+   "match": [
+    "present"
+   ]
+  },
+  {
+   "id": "printtest",
+   "name": "Print a practice test",
+   "kind": "section",
+   "added": "2026-12-12",
+   "match": [
+    "printtest"
+   ]
+  }
+ ]
+}
