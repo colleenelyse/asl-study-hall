@@ -507,7 +507,7 @@ table.g tr:hover td,table.g tr:hover th.rowh{background:#F4F7FF}
     $('#n-contact').textContent = n('new') || '';
     $('#ccfilters').innerHTML = [['new', 'New'], ['done', 'Handled'], ['all', 'All']].map(([k, l]) => `<button type="button" class="btn2 sm fbtn" data-cf="${k}" aria-pressed="${ccFilter === k}">${l} (${n(k)})</button>`).join('');
     const list = (cc || []).filter(x => ccFilter === 'all' || (ccFilter === 'done' ? x.done : !x.done));
-    $('#cclist').innerHTML = list.map(x => `<div class="item ccn" data-id="${esc(x.id)}"><div class="sum"><span class="tt" style="white-space:normal">
+    $('#cclist').innerHTML = list.map(x => `<div class="item rq ccn" data-id="${esc(x.id)}"><div class="sum"><span class="tt" style="white-space:normal">
         <span class="meta"><span class="pill ${x.done ? 'on' : 'off'}">${x.done ? 'Handled' : 'New'}</span> ${esc(ccKinds[x.kind] || x.kind)} · <b>${esc(x.site || 'a site')}</b> · ${new Date(x.at).toLocaleString([], { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })}</span>
         ${x.page ? `<span class="meta" style="display:block">Page: ${esc(x.page)}</span>` : ''}
         <p class="txt" style="white-space:pre-wrap">${esc(x.text)}</p>
