@@ -106,6 +106,8 @@
           b.classList.add('wrong');
           fb = '<div class="msg bad">❌ <b>Not quite.</b> ' + c.why + ' ' + sayBtn(c.why) +
             '<div class="rightans">✅ <b>' + right.t + '</b>: ' + right.why + ' ' + sayBtn(right.why) + '</div></div>';
+          var rp = GV.replay ? GV.replay(it, c, right) : '';      // mistake replay (replay.js, 2026-12-12); folded when a diagram already shows
+          if (rp) fb += it.g ? '<details class="gvrpd"><summary>🔎 Where your answer went wrong</summary>' + rp + '</details>' : rp;
         }
         if (it.g) fb += '<div class="small" style="margin-top:10px">📊 The diagram for this idea:</div>' + bigPic(it.g) + '';
         el.querySelector('.fb').innerHTML = fb;
@@ -162,7 +164,7 @@
         '<div class="actions" style="justify-content:center"><button class="btn primary" id="again">' + esc(o.again || 'Try again') + '</button><a class="btn" href="' + o.back[0] + '">Back</a>' + (Object.keys(store.bank).length ? '<a class="btn" href="#review">Review my mistakes</a>' : '') + '</div></div>' +
         (misses.length ? '<div class="card missed"><h3 class="ch">What you missed</h3>' + misses.map(function (l) {
           var r = l.it.ch.filter(function (x) { return x.ok; })[0];
-          return '<div class="mrow"><div class="mq">' + l.it.q + '</div>' + ((l.it.s || l.it.g) ? dia(l.it.s || l.it.g) : '') + '<div class="mw">You picked: ' + l.picked.t + '. ' + l.picked.why + '</div><div class="ma">✅ ' + r.t + '</div><div class="mw">' + r.why + ' ' + sayBtn(r.why) + '</div></div>';
+          return '<div class="mrow"><div class="mq">' + l.it.q + '</div>' + ((l.it.s || l.it.g) ? dia(l.it.s || l.it.g) : '') + '<div class="mw">You picked: ' + l.picked.t + '. ' + l.picked.why + '</div><div class="ma">✅ ' + r.t + '</div><div class="mw">' + r.why + ' ' + sayBtn(r.why) + '</div>' + (function () { var rp = GV.replay ? GV.replay(l.it, l.picked, r) : ''; return rp ? '<details class="gvrpd"><summary>🔎 Where your answer went wrong</summary>' + rp + '</details>' : ''; })() + '</div>';
         }).join('') + '</div>' : ''));
       if (score >= 90) confetti();
       document.getElementById('again').onclick = function () { o.items = o.remake ? o.remake() : shuffle(items); runQuiz(o); };
