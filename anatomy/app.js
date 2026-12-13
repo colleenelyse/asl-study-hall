@@ -250,7 +250,7 @@
         if (nv >= 4) acts.push({ id: 'words', icon: '🔤', name: 'Key words', p: 'Word → what it means', n: 10, gen: function () { return vocIds(s.id); } });
         if (nv >= 6) acts.push({ id: 'match', icon: '🔗', name: 'Match it', p: 'Match words to their meanings', match: s.id });
         var sec = { id: s.id, num: i + 1, unit: u.id, fid: 'c.' + s.id, name: s.name, color: s.color || u.color, emoji: s.emoji || u.emoji, blurb: s.blurb || '', acts: acts,
-          links: pk.map(function (k) { return ['#x/' + k, '🔎', 'Explore: ' + s.pics[k].name, 'Tap any part to see what it is']; }) };
+          links: pk.map(function (k) { return ['#x/' + k, '🔎', 'Explore: ' + s.pics[k].name, 'Tap any part to see what it is']; }).concat(Object.keys(AN.labs || {}).filter(function (id) { return AN.labs[id].sec === s.id; }).map(function (id) { var lb = AN.labs[id]; return ['#lab/' + id, lb.emoji, lb.name, lb.sub]; })) };
         NEWSECS.push(sec); U.secs.push(sec);
       });
       (u.mixups || []).forEach(function (m) { m.unit = u.id; MIX.push(m); });
@@ -927,7 +927,7 @@
     stopTalk();
     var u = UNIT[uid]; if (!u || !unitIsOpen(u)) return home();
     var st = unitStats(u), n = unitNext(u), secs = u.secs.filter(secOpen);
-    var pics = []; secs.forEach(function (sc) { (sc.links || []).forEach(function (l) { if (/^#x\//.test(l[0])) pics.push(l); }); });
+    var pics = []; secs.forEach(function (sc) { (sc.links || []).forEach(function (l) { if (/^#(x|lab)\//.test(l[0]) && !kOff(l[0])) pics.push(l); }); });
     if (u.id === 'u4') pics = [['#x/body', '🧍', 'Explore the body', ''], ['#moves', '🏃', 'See every movement', ''], ['#regions', '🗺️', 'Muscles by body region', ''], ['#x/layers', '🔎', 'Explore the layers', ''], ['#x/sarc', '🎚️', 'Squeeze the sarcomere', ''], ['#myo', '📈', 'Myogram lab', '']].filter(function (l) { return !kOff(l[0]); });
     var nMix = MIX.filter(function (m) { return m.unit === u.id && secOpen(SEC[m.sec]); }).length;
     var h = '<div class="card ptitle uhead" style="border-color:' + u.color + '">' + (u.tile ? '<img class="uhimg" src="' + u.tile + '" alt="">' : '') + '<div><h2>' + u.emoji + ' Unit ' + esc(u.num) + ': ' + esc(u.name) + '</h2><div class="lead" style="margin-bottom:6px">' + esc(u.blurb) + '</div>' +
@@ -1168,7 +1168,7 @@
        each on its own page (#s/major/learn). Every old link keeps its href, so the Teacher Portal switches (features.json "match") still hide them. */
     function linkTile(l) { return { href: l[0], icon: l[1], name: esc(l[2]), sub: esc(l[3]) }; }
     function actTile(a) { return { href: '#a/' + s.id + '/' + a.id, icon: a.icon, name: esc(a.name), sub: esc(a.p), best: best(s.id + ':' + a.id) }; }
-    var SIMLINK = /^#(x\/|myo$|moves$)/, links = s.links || [];
+    var SIMLINK = /^#(x\/|lab\/|myo$|moves$)/, links = s.links || [];
     var quizActs = s.acts.filter(function (a) { return a.id === 'quiz' || a.id === 'life'; }), pracActs = s.acts.filter(function (a) { return quizActs.indexOf(a) < 0; });
     var tried = s.acts.filter(function (a) { return best(s.id + ':' + a.id) !== undefined; }).length;
     var have = links.map(function (l) { return l[0]; });
@@ -1613,6 +1613,16 @@
       '</div><div class="actions"><a class="btn primary" href="#a/major/moves">🎯 Quiz me on movements</a></div></div>');
   }
 
+  /* ---------- 2026-12-12 hands-on labs for the new units (labs.js) ---------- */
+  function labPage(id) {
+    stopTalk();
+    var lb = AN.labs && AN.labs[id], sc = lb && SEC[lb.sec];
+    if (!lb || !sc || !secOpen(sc) || kOff('#lab/' + id)) return home();
+    page(['#s/' + sc.id, sc.name], '<div class="card lab"><h2>' + lb.emoji + ' ' + esc(lb.name) + '</h2><p class="lead">' + lb.lead + '</p><div id="labhost"></div>' +
+      '<div class="actions"><a class="btn primary" href="#a/' + sc.id + '/quiz">🎯 Quiz: ' + esc(sc.name) + '</a><a class="btn" href="#s/' + sc.id + '">Return to topic</a></div></div>');
+    lb.run(document.getElementById('labhost'), { say: sayBtn, esc: esc });
+  }
+
   /* ---------- myogram lab ---------- */
   var MYO = {
     below: ['Below threshold', 'The stimulus is too weak (below the <b>threshold stimulus</b>), so the fiber does not contract at all. Remember "all or nothing."'],
@@ -1793,6 +1803,7 @@
     if (p[0] === 'reg') return regionPage(p[1]);
     if (p[0] === 'moves') return movesPage();
     if (p[0] === 'myo') return myoLab();
+    if (p[0] === 'lab') return labPage(p[1]);
     if (p[0] === 'progress') return progressPage();
     if (p[0] === 'test') return test(p[1]);
     if (p[0] === 'exam') return exam(p[1]);

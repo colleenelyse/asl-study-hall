@@ -221,6 +221,18 @@ ol.pklines{columns:2;font-size:16px;line-height:2.1;margin:8px 0}.pkguide{break-
 #app .diawrap svg.photo,#app .feedpic svg.photo{max-height:max(320px,calc(100vh - 250px));width:100%}
 @media print{#app .diawrap svg.photo{max-height:none}}
 @media (min-width:900px){#app .qsplit:has(svg.photo){grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}#app .qsplit .diawrap svg.photo{max-height:calc(100vh - 230px)}}
+.lab .labctl{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 6px}.lab .labrow{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}.lab .labmain{flex:3 1 300px;min-width:0}.lab .labside{flex:1 1 120px;max-width:170px;margin:auto}.lab .labside.wide{flex:2 1 240px;min-width:0;max-width:none;margin:0}
+.labsvg{width:100%;height:auto;display:block}.labsvg .lt{fill:#eef0fa;font:700 17px system-ui,sans-serif}.labsvg .ls{fill:#c9cfee;font:600 13px system-ui,sans-serif}
+.labsvg .lbox rect{fill:#22274a;stroke:#5b648f;stroke-width:3;transition:all .4s}.labsvg .lbox.done rect{stroke:#3ecf8e}.labsvg .lbox.on rect{fill:#3b3170;stroke:#f5c537;stroke-width:5}.labsvg .lbox .ls{fill:#f5c537}
+.labsvg .lar{opacity:.45;transition:opacity .4s}.labsvg .lar.on{opacity:1;stroke:#f5c537}
+.lab .therm{max-height:300px}.lab .vbar{width:46px;height:240px;margin:6px auto;border:3px solid #5b648f;border-radius:12px;display:flex;align-items:flex-end;overflow:hidden;background:#1d2140}.lab .vbar i{display:block;width:100%;background:#f2668b;transition:height .8s}.lab .ls2{text-align:center;font-size:14px}
+.labsvg.nines .zone{cursor:pointer;stroke:#8fa0d8;stroke-width:2}.labsvg.nines .zone:hover,.labsvg.nines .zone:focus{stroke:#f5c537;stroke-width:4;outline:none}
+.lab .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:14px;margin-top:6px}.lab .legend i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:5px;vertical-align:-2px;border:1px solid #8fa0d8}
+.lab .cases{display:flex;flex-direction:column;gap:6px;margin:6px 0 10px}.lab .btn.sm{padding:7px 10px;font-size:14px;text-align:left;min-height:36px}.lab .ntab{border-collapse:collapse;margin:8px 0;width:100%}.lab .ntab td,.lab .ntab th{border-bottom:1px solid #3a4170;padding:5px 6px;text-align:left}
+.lab .crit{padding:10px 12px;border-radius:10px;margin:8px 0}.lab .crit.bad{background:rgba(242,102,139,.18);border:1px solid #f2668b}.lab .crit.ok{background:rgba(62,207,142,.14);border:1px solid #3ecf8e}.lab .tnote{background:rgba(245,197,55,.12);border:1px solid #f5c537;border-radius:10px;padding:8px 10px}
+.labsvg .org{opacity:.45;transition:opacity .5s}.labsvg .org.on{opacity:1}.labsvg .hormone{fill:#f5c537}
+.labsvg .cadot.up{animation:caup 1.6s ease-in-out infinite}.labsvg .cadot.down{animation:cadown 1.6s ease-in-out infinite}@keyframes caup{0%{transform:translate(0,0);opacity:1}100%{transform:translate(-60px,-40px);opacity:0}}@keyframes cadown{0%{transform:translate(-60px,-30px);opacity:0}100%{transform:translate(0,0);opacity:1}}
+@media (prefers-reduced-motion:reduce){.labsvg .cadot{animation:none}}
 </style>
 </head>
 <body>
@@ -243,7 +255,8 @@ ol.pklines{columns:2;font-size:16px;line-height:2.1;margin:8px 0}.pkguide{break-
 <script src="../kit/arcade.js?v=2"></script>
 <script src="../kit/present.js?v=2"></script>
 <script src="../kit/mistake.js?v=3"></script>
-<script src="app.js?v=8"></script>
+<script src="labs.js?v=1"></script>
+<script src="app.js?v=9"></script>
 <script>try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) {}</script>
 <script src="../kit/contact.js?v=1" data-site="Human Anatomy &amp; Physiology" data-into="body" defer></script>
 </body>

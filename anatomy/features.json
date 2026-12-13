@@ -3767,6 +3767,72 @@
    "match": [
     "a/bonebreak/mix"
    ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.homeo.lab-feedback",
+   "name": "Unit 1 · Homeostasis and feedback: Feedback loop lab",
+   "short": "Feedback loop lab",
+   "kind": "activity",
+   "parent": "c.homeo",
+   "match": [
+    "lab/feedback"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.burncancer.l-molecheck",
+   "name": "Unit 2 · Burns and skin cancer: Label: Normal moles and warning-sign moles on five skin tones",
+   "short": "Label: Normal moles and warning-sign moles on five skin tones",
+   "kind": "activity",
+   "parent": "c.burncancer",
+   "match": [
+    "a/burncancer/l-molecheck"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.burncancer.x-molecheck",
+   "name": "Unit 2 · Burns and skin cancer: Explore: Normal moles and warning-sign moles on five skin tones",
+   "short": "Explore: Normal moles and warning-sign moles on five skin tones",
+   "kind": "activity",
+   "parent": "c.burncancer",
+   "match": [
+    "x/molecheck"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.burncancer.lab-nines",
+   "name": "Unit 2 · Burns and skin cancer: Rule of nines lab",
+   "short": "Rule of nines lab",
+   "kind": "activity",
+   "parent": "c.burncancer",
+   "match": [
+    "lab/nines"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.burncancer.lab-burndepth",
+   "name": "Unit 2 · Burns and skin cancer: How deep is the burn?",
+   "short": "How deep is the burn?",
+   "kind": "activity",
+   "parent": "c.burncancer",
+   "match": [
+    "lab/burndepth"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.bonegrow.lab-calcium",
+   "name": "Unit 3.2 · Bone growth, remodeling, and calcium: Calcium balance lab",
+   "short": "Calcium balance lab",
+   "kind": "activity",
+   "parent": "c.bonegrow",
+   "match": [
+    "lab/calcium"
+   ]
   }
  ]
 }
