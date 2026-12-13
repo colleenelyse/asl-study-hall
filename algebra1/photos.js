@@ -1,6 +1,6 @@
 /* asl.cool/algebra1: "See it in real life" boxes (2026-12-13, from the picture list Colleen is making in chat:
    ASL port/algebra1-materials/Algebra 1 picture list.html, Part 2).
-   GEO.photos[lesson] = [{ src, alt, cap, q, a, ov }]. ov = numbers the site writes ON the picture: [x %, y %, text, size (% of picture width, default 2.4), 'plain' = no label box, for screens].
+   GEO.photos[lesson] = [{ src, alt, cap, q, a, ov }]. ov = numbers the site writes ON the picture: [x %, y %, text, size (% of picture width, default 2.4), 'plain' = no label box (for blank signs and screens), 'white' = white text, no box (for dark or colored strips)].
    Colleen's style rule (2026-12-13): one style per picture, chosen for the activity (realistic people and places, clean illustrations for
    instruments and overhead plans), with blank surfaces so the site can fill in changing numbers. A box shows only once its picture has arrived:
    GEO.photoHave.real / .cartoon list the files that are on the site (img/real/<src>.jpg, img/cartoon/<src>.jpg).
@@ -9,7 +9,8 @@ window.GEO = window.GEO || {};
 GEO.photoHave = {
   real: { 'movie-snack-counter': 1, 'gym-signup-desk': 1, 'outdoor-thermometer': 1,      // batch 8
     'movie-snack-counter-overlay': 1, 'gym-signup-desk-overlay': 1, 'rectangular-lawn': 1, 'table-measurement': 1,      // batch 9
-    'art-club-tshirts': 1, 'grocery-bags-same': 1, 'rideshare-phone': 1, 'square-garden-bed': 1 },      // batch 10 (sneaker-savings-jar rejected: brand logo)
+    'art-club-tshirts': 1, 'grocery-bags-same': 1, 'rideshare-phone': 1, 'square-garden-bed': 1,
+    'bake-sale-table': 1, 'concert-tickets': 1, 'phone-repair-bench': 1, 'two-bike-shops': 1, 'two-candles': 1, 'two-phones-plans': 1 },      // batch 11      // batch 10 (sneaker-savings-jar rejected: brand logo)
   cartoon: { 'outdoor-thermometer': 1 }      // batch 9 (clean dial)
 };
 GEO.photos = {
@@ -50,23 +51,29 @@ GEO.photos = {
       cap: 'A square has 4 equal sides, so its perimeter is 4s. Jordan\'s square bed has a perimeter of 36 feet: <b>4s = 36</b>.',
       q: 'How long is one side?', a: 'Divide both sides by 4: <b>s = 9 feet</b>.' }],
   '1.4': [
-    { src: 'concert-tickets', alt: 'Three concert tickets fanned out on a table beside a phone.',
+    { src: 'concert-tickets', alt: 'A concert ticket board: ticket price x, service fee $6 per ticket, 3 tickets total $105.',
+      ov: [[35.7, 36, 'Ticket price', 3, 'plain'], [74, 36, 'x', 4, 'plain'], [35.7, 60, 'Fee (each ticket)', 3, 'plain'], [74, 60, '$6', 4, 'plain'], [35.7, 84, '3 tickets in all', 3, 'plain'], [74, 84, '$105', 4, 'plain']],
       cap: 'Each ticket costs x dollars plus a $6 fee, and Sofia buys 3: <b>3(x + 6) = 105</b>. The fee is added to EACH ticket, so it goes inside the parentheses.',
       q: 'What is the ticket price before the fee?', a: '3(x + 6) = 105 → x + 6 = 35 → <b>x = $29</b>. (Or distribute: 3x + 18 = 105 → 3x = 87 → x = 29.)' },
-    { src: 'bake-sale-table', alt: 'A school bake sale table with a tray of cookies and a bigger tray of brownies.',
+    { src: 'bake-sale-table', alt: 'A bake sale table with price cards: cookies $2, brownies $3, cupcakes $2.50, rice treats $1.50.',
+      ov: [[50, 24.6, 'Bake Sale!', 4.4, 'plain'], [48.9, 62, '$2', 2.6, 'plain'], [23.6, 83, '$3', 2.6, 'plain'], [20.7, 52.5, '$2.50', 2.2, 'plain'], [78.9, 52.5, '$2.50', 2.2, 'plain'], [76.9, 82.4, '$1.50', 2.6, 'plain']],
       cap: 'Cookies are $2 and brownies are $3. They sold 10 more brownies than cookies and made $130. If c is cookies, brownies are c + 10: <b>2c + 3(c + 10) = 130</b>.',
       q: 'How many cookies and brownies did they sell?', a: '2c + 3c + 30 = 130 → 5c = 100 → c = 20. <b>20 cookies and 30 brownies</b>. Check: 40 + 90 = 130 ✓.' },
-    { src: 'phone-repair-bench', alt: 'A phone repair counter with an opened phone, tiny screwdrivers, and a new screen.',
+    { src: 'phone-repair-bench', alt: 'A phone repair counter with a cracked phone and a price board: parts $40, labor $25 an hour, coupon minus $15.',
+      ov: [[50.3, 25, 'Screen Repair', 3.4, 'plain'], [50.3, 38, 'Parts: $40', 2.8, 'plain'], [50.3, 49, 'Labor: $25 an hour', 2.6, 'plain'], [50.3, 60, 'Coupon: −$15', 2.8, 'plain']],
       cap: 'Parts cost $40, labor is $25 an hour, and DeShawn used a $15 coupon. He paid $100: <b>40 + 25h − 15 = 100</b>. Combine like terms first.',
       q: 'How many hours of labor?', a: '25h + 25 = 100 → 25h = 75 → <b>h = 3 hours</b>.' }],
   '1.5': [
-    { src: 'two-candles', alt: 'Two lit candles side by side, one tall and thin, one short and wide.',
+    { src: 'two-candles', alt: 'Two lit candles. Candle A: 20 cm tall, burns 2 cm an hour. Candle B: 14 cm tall, burns 1 cm an hour.',
+      ov: [[32.7, 43.5, 'A: 20 cm', 2.4, 'plain'], [32.7, 50.5, '−2 cm an hour', 1.8, 'plain'], [66, 60, 'B: 14 cm', 2.4, 'plain'], [66, 67, '−1 cm an hour', 1.8, 'plain']],
       cap: 'Candle A is 20 cm and burns 2 cm an hour. Candle B is 14 cm and burns 1 cm an hour. They are the same height when <b>20 − 2h = 14 − h</b>: x is on both sides.',
       q: 'After how many hours are they the same height? How tall?', a: 'Add 2h to both sides: 20 = 14 + h, so <b>h = 6 hours</b>. Both are 8 cm tall (20 − 12 = 8 and 14 − 6 = 8).' },
-    { src: 'two-bike-shops', alt: 'Two bike rental shops side by side on a boardwalk.',
+    { src: 'two-bike-shops', alt: 'Two bike rental shops side by side. Shop A: $10 plus $6 an hour. Shop B: $18 plus $4 an hour.',
+      ov: [[25.7, 36, 'Shop A: $10', 3.2, 'plain'], [25.7, 46, '+ $6 an hour', 2.8, 'plain'], [75.4, 36, 'Shop B: $18', 3.2, 'plain'], [75.4, 46, '+ $4 an hour', 2.8, 'plain']],
       cap: 'Shop A charges $10 plus $6 an hour. Shop B charges $18 plus $4 an hour. They cost the same when <b>10 + 6h = 18 + 4h</b>.',
       q: 'For how many hours do they cost the same? Which shop is cheaper for a long ride?', a: '2h = 8, so <b>h = 4 hours</b> ($34 at both). For longer rides Shop B is cheaper, because it adds less each hour.' },
-    { src: 'two-phones-plans', alt: 'Two phones on a table, each showing a data-usage ring.',
+    { src: 'two-phones-plans', alt: 'Two phone plan signs. Plan A: $20 a month plus $4 per GB. Plan B: $35 a month plus $1 per GB.',
+      ov: [[32.1, 18.6, 'Plan A', 3.2, 'white'], [70.3, 18.6, 'Plan B', 3.2, 'white'], [32.1, 42, '$20 a month', 3, 'plain'], [32.1, 53, '+ $4 per GB', 2.8, 'plain'], [70.3, 42, '$35 a month', 3, 'plain'], [70.3, 53, '+ $1 per GB', 2.8, 'plain']],
       cap: 'Plan A is $20 a month plus $4 per GB. Plan B is $35 plus $1 per GB. <b>20 + 4g = 35 + g</b> finds when they cost the same.',
       q: 'At how many GB do they cost the same?', a: 'Take g off both sides: 20 + 3g = 35 → 3g = 15 → <b>g = 5 GB</b> ($40 each).' }],
   '1.6': [
