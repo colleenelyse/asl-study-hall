@@ -116,6 +116,7 @@ table.g tr:hover td,table.g tr:hover th.rowh{background:#F4F7FF}
     <button type="button" data-go="teachers">Teachers</button>
     <button type="button" data-go="requests">Requests <span class="n" id="n-requests"></span></button>
     <button type="button" data-go="contact">Contact notes <span class="n" id="n-contact"></span></button>
+    <button type="button" data-go="thanks">Thanks <span class="n" id="n-thanks"></span></button>
     <div class="grp">Account</div>
     <button type="button" data-go="me">Your password</button>
   </nav>
@@ -190,9 +191,17 @@ table.g tr:hover td,table.g tr:hover th.rowh{background:#F4F7FF}
 
     <section data-sec="contact" hidden>
       <h2>Contact notes</h2>
-      <p class="lead">Notes people send from the “💬 Contact the creator” box at the bottom of the study sites. Each one is also emailed to your school address. They are kept here for 1 year.</p>
+      <p class="lead">Notes people send from the “💬 Contact the creator” box at the bottom of the study sites. Each one is also emailed to your school address. They are kept here for 1 year. Thank-yous have their own tab: Thanks.</p>
       <div class="tools-top" id="ccfilters" role="group" aria-label="Show"></div>
       <div class="list" id="cclist"><p class="empty">Loading…</p></div>
+    </section>
+
+    <section data-sec="thanks" hidden>
+      <h2>Thanks</h2>
+      <p class="lead">Thank-yous people send with “💛 Say thanks” (or the Thanks choice in “💬 Contact the creator”) at the bottom of the study sites. A comment, a first name, and an email are all optional. Each one is also emailed to you, and they are kept here for good.</p>
+      <div class="tools-top" id="tyfilters" role="group" aria-label="Show"></div>
+      <div class="tools-top" id="tyclasses" role="group" aria-label="Class"></div>
+      <div class="list" id="tylist"><p class="empty">Loading…</p></div>
     </section>
 
     <section data-sec="me" hidden>
@@ -252,7 +261,7 @@ table.g tr:hover td,table.g tr:hover th.rowh{background:#F4F7FF}
     $$('nav.side [data-go]').forEach(b => { if (b.dataset.go === name) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     if (name === 'grid') drawGrid();
     if (name === 'requests' && curPw) loadRequests();
-    if (name === 'contact' && curPw) loadContact();
+    if ((name === 'contact' || name === 'thanks') && curPw) loadContact();
     if (name === 'teachers' && curPw) loadTeachers();
     if (location.hash.slice(1) !== name) history.replaceState(null, '', '#' + name);
     if (focus !== false) { window.scrollTo(0, 0); $('#main').focus({ preventScroll: true }); }
@@ -500,21 +509,48 @@ table.g tr:hover td,table.g tr:hover th.rowh{background:#F4F7FF}
   }
   async function loadContact() {
     $('#cclist').innerHTML = '<p class="empty">Loading…</p>';
-    try { const d = await ccCall({ action: 'list' }); cc = d.notes; ccKinds = d.kinds || {}; drawContact(); } catch (e) { $('#cclist').innerHTML = '<p class="empty bad">' + esc(e.message) + '</p>'; }
+    try { const d = await ccCall({ action: 'list' }); cc = d.notes; ccKinds = d.kinds || {}; drawContact(); drawThanks(); } catch (e) { $('#cclist').innerHTML = '<p class="empty bad">' + esc(e.message) + '</p>'; }
   }
+  const ccOnly = () => (cc || []).filter(x => x.kind !== 'thanks');      // 2026-12-12 thanks have their own tab
   function drawContact() {
-    const n = k => (cc || []).filter(x => k === 'all' || (k === 'done' ? x.done : !x.done)).length;
+    const n = k => ccOnly().filter(x => k === 'all' || (k === 'done' ? x.done : !x.done)).length;
     $('#n-contact').textContent = n('new') || '';
     $('#ccfilters').innerHTML = [['new', 'New'], ['done', 'Handled'], ['all', 'All']].map(([k, l]) => `<button type="button" class="btn2 sm fbtn" data-cf="${k}" aria-pressed="${ccFilter === k}">${l} (${n(k)})</button>`).join('');
-    const list = (cc || []).filter(x => ccFilter === 'all' || (ccFilter === 'done' ? x.done : !x.done));
+    const list = ccOnly().filter(x => ccFilter === 'all' || (ccFilter === 'done' ? x.done : !x.done));
     $('#cclist').innerHTML = list.map(x => `<div class="item rq ccn" data-id="${esc(x.id)}"><div class="sum"><span class="tt" style="white-space:normal">
         <span class="meta"><span class="pill ${x.done ? 'on' : 'off'}">${x.done ? 'Handled' : 'New'}</span> ${esc(ccKinds[x.kind] || x.kind)} · <b>${esc(x.site || 'a site')}</b> · ${new Date(x.at).toLocaleString([], { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })}</span>
         ${x.page ? `<span class="meta" style="display:block">Page: ${esc(x.page)}</span>` : ''}
         <p class="txt" style="white-space:pre-wrap">${esc(x.text)}</p>
         <span class="meta" style="display:block">${x.reply ? `Wants an answer: <a href="mailto:${esc(x.reply)}?subject=${encodeURIComponent('Re: your note on ' + (x.site || 'asl.cool'))}">${esc(x.reply)}</a>` : 'No email left, so there is no way to answer.'}${/^failed/.test(x.mail || '') ? ' · <b>The email to you didn’t send</b>, so this is the only copy.' : ''}</span>
         <div class="row" style="margin-top:8px"><button type="button" class="btn2 sm" data-cdone>${x.done ? 'Mark as new' : 'Mark as handled'}</button><span class="hint" data-cmsg></span><span style="flex:1"></span><button type="button" class="btn3 danger" data-cdel>Delete</button></div>
-      </span></div></div>`).join('') || `<p class="empty">${(cc || []).length ? 'Nothing here. Try another filter above.' : 'No notes yet.'}</p>`;
+      </span></div></div>`).join('') || `<p class="empty">${ccOnly().length ? 'Nothing here. Try another filter above.' : 'No notes yet.'}</p>`;
   }
+  /* ---------- Thanks (2026-12-12): Colleen "a menu tab on the left for thanks that collects thank yous … which class … a comment, a first name and or an email" ---------- */
+  let tyFilter = 'all', tyClass = '';
+  const tyAll = () => (cc || []).filter(x => x.kind === 'thanks');
+  function drawThanks() {
+    const all = tyAll(), byState = k => all.filter(x => k === 'all' || (k === 'done' ? x.done : !x.done));
+    $('#n-thanks').textContent = byState('new').length || '';
+    $('#tyfilters').innerHTML = [['all', 'All'], ['new', 'New'], ['done', 'Read']].map(([k, l]) => `<button type="button" class="btn2 sm fbtn" data-tf="${k}" aria-pressed="${tyFilter === k}">${l} (${byState(k).length})</button>`).join('');
+    const classes = [...new Set(all.map(x => x.site || 'a site'))].sort((a, b) => a.localeCompare(b, 'en', { numeric: true, sensitivity: 'base' }));
+    if (tyClass && classes.indexOf(tyClass) < 0) tyClass = '';
+    $('#tyclasses').innerHTML = classes.length > 1 ? [['', 'Every class', all.length]].concat(classes.map(c => [c, c, all.filter(x => (x.site || 'a site') === c).length])).map(([k, l, n]) => `<button type="button" class="btn2 sm fbtn" data-tc="${esc(k)}" aria-pressed="${tyClass === k}">${esc(l)} (${n})</button>`).join('') : '';
+    const list = byState(tyFilter).filter(x => !tyClass || (x.site || 'a site') === tyClass);
+    $('#tylist').innerHTML = list.map(x => `<div class="item rq tyn" data-id="${esc(x.id)}"><div class="sum"><span class="tt" style="white-space:normal">
+        <span class="meta"><span class="pill ${x.done ? 'on' : 'off'}">${x.done ? 'Read' : 'New'}</span> 💛 <b>${esc(x.site || 'a site')}</b> · ${new Date(x.at).toLocaleString([], { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })}</span>
+        <span class="meta" style="display:block">From: <b>${x.name ? esc(x.name) : 'no name given'}</b>${x.page ? ' · Page: ' + esc(x.page) : ''}</span>
+        <p class="txt" style="white-space:pre-wrap">${x.text ? esc(x.text) : '<i>No comment, just a thank you.</i>'}</p>
+        <span class="meta" style="display:block">${x.reply ? `Email: <a href="mailto:${esc(x.reply)}?subject=${encodeURIComponent('Thank you for your note about ' + (x.site || 'asl.cool'))}">${esc(x.reply)}</a>` : 'No email given.'}</span>
+        <div class="row" style="margin-top:8px"><button type="button" class="btn2 sm" data-tdone>${x.done ? 'Mark as new' : 'Mark as read'}</button><span class="hint" data-tmsg></span><span style="flex:1"></span><button type="button" class="btn3 danger" data-tdel>Delete</button></div>
+      </span></div></div>`).join('') || `<p class="empty">${all.length ? 'Nothing here. Try another choice above.' : 'No thank-yous yet.'}</p>`;
+  }
+  $('#tyfilters').addEventListener('click', e => { const b = e.target.closest('[data-tf]'); if (b) { tyFilter = b.dataset.tf; drawThanks(); } });
+  $('#tyclasses').addEventListener('click', e => { const b = e.target.closest('[data-tc]'); if (b) { tyClass = b.dataset.tc; drawThanks(); } });
+  $('#tylist').addEventListener('click', async e => { const box = e.target.closest('.tyn'); if (!box) return; const x = cc.find(y => y.id === box.dataset.id), msg = box.querySelector('[data-tmsg]');
+    if (e.target.hasAttribute('data-tdone')) { e.target.disabled = true; msg.textContent = 'Saving…';
+      try { const d = await ccCall({ action: 'update', id: x.id, done: !x.done }); Object.assign(x, d.note); drawThanks(); } catch (err) { msg.textContent = err.message; e.target.disabled = false; } }
+    if (e.target.hasAttribute('data-tdel') && confirm('Delete this thank-you? It can’t be brought back. (The email copy in your inbox stays.)')) {
+      try { await ccCall({ action: 'delete', id: x.id }); cc = cc.filter(y => y !== x); drawThanks(); } catch (err) { msg.textContent = err.message; } } });
   $('#ccfilters').addEventListener('click', e => { const b = e.target.closest('[data-cf]'); if (b) { ccFilter = b.dataset.cf; drawContact(); } });
   $('#cclist').addEventListener('click', async e => { const box = e.target.closest('.ccn'); if (!box) return; const x = cc.find(y => y.id === box.dataset.id), msg = box.querySelector('[data-cmsg]');
     if (e.target.hasAttribute('data-cdone')) { e.target.disabled = true; msg.textContent = 'Saving…';
@@ -563,7 +599,7 @@ table.g tr:hover td,table.g tr:hover th.rowh{background:#F4F7FF}
       $('#m1').textContent = ''; $('#step1').hidden = true; $('#step2').hidden = false; draw(); drawShares(); drawClasses(); drawProducts();
       if (added) { $('#added').innerHTML = `<div class="notice">${added}</div>`; touch(); }
       go(location.hash.slice(1) || 'buttons', false);
-      if (location.hash !== '#contact') ccCall({ action: 'list' }).then(d => { cc = d.notes; ccKinds = d.kinds || {}; $('#n-contact').textContent = cc.filter(x => !x.done).length || ''; }).catch(() => {});
+      if (location.hash !== '#contact' && location.hash !== '#thanks') ccCall({ action: 'list' }).then(d => { cc = d.notes; ccKinds = d.kinds || {}; $('#n-contact').textContent = cc.filter(x => !x.done && x.kind !== 'thanks').length || ''; $('#n-thanks').textContent = cc.filter(x => !x.done && x.kind === 'thanks').length || ''; }).catch(() => {});
       if (location.hash !== '#requests') rqCall({ action: 'list' }).then(d => { rq = d.requests; rqTypes = d.types; rqSites = d.sites; $('#n-requests').textContent = rq.filter(r => r.status === 'new' || r.status === 'colleen').length || ''; }).catch(() => {});
     } catch (err) { $('#m1').textContent = err.message === 'nolock' ? 'Could not reach asl.cool. Check the internet connection.' : "That's not the current password."; }
   };
