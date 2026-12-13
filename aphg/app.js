@@ -312,7 +312,7 @@
       var t = termOf(x); if (t && t.rest.length > 8) terms.push(t); else ideas.push(x);
     });
     var read = store.seen['n' + u + ':' + i];
-    var pic = TOPIC_PICS.indexOf(num) >= 0 ? 'img/t' + num + '.jpg?v=4' : '';
+    var pic = TOPIC_PICS.indexOf(num) >= 0 ? 'img/t' + num + '.jpg?v=' + (['2.3', '3.4', '5.2'].indexOf(num) >= 0 ? 5 : 4) : '';
     var body = (pic ? '<img class="lpic" src="' + pic + '" alt="" loading="lazy">' : '') + (ideas.length ? '<div class="ideas">' + ideas.map(function (x) { return '<div class="idea">' + x + '</div>'; }).join('') + '</div>' : '') +
       (n.g ? dia(n.g, 'big') : '') +
       (terms.length ? '<div class="tgrid">' + terms.map(function (t, k) { return '<div class="tcard" style="--uc:' + color + '"><div class="tt">' + t.t + (t.alt ? ' <span class="talt">(' + t.alt + ')</span>' : '') + '</div><div class="tb">' + t.rest + '</div></div>'; }).join('') + '</div>' : '') +
