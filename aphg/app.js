@@ -311,7 +311,11 @@
   var MODEL_PICS = {
     '6.4': [['central-place-theory', 'Central place theory: one large city (center) is surrounded by more towns and many more villages, each serving a hexagon-shaped market area. Bigger places offer more goods and services and have a larger range and threshold.']],
     '6.5': [['hoyt-sector-model', 'Hoyt sector model: wedges grow outward from the CBD along transportation lines. Industry and low-income housing follow the railroads, and high-income housing grows in its own wedge away from industry.'],
-      ['multiple-nuclei-model', 'Harris-Ullman multiple nuclei model: the city has several centers (nodes), such as the CBD, an airport, a university, a shopping mall, and an industrial port, each with its own activities and neighborhoods around it.']]
+      ['multiple-nuclei-model', 'Harris-Ullman multiple nuclei model: the city has several centers (nodes), such as the CBD, an airport, a university, a shopping mall, and an industrial port, each with its own activities and neighborhoods around it.'],
+      ['galactic-city-model', 'Galactic city (peripheral) model: a central city is surrounded by suburbs and a beltway, with edge cities of offices, shopping malls, and industry along the highways.'],
+      ['latin-american-city-model', 'Latin American city model (Griffin-Ford): a commercial spine runs out from the CBD with wealthy homes on both sides; neighborhoods get poorer farther out, with squatter settlements (periférico) at the edge.'],
+      ['african-city-model', 'African city model (de Blij): many cities have three CBDs: a modern one, a colonial one, and a traditional open-air market. Around them are ethnic and mixed neighborhoods, informal settlements, factories, and new satellite townships.'],
+      ['southeast-asian-city-model', 'Southeast Asian city model (McGee): the old colonial port is the focal point, with a government zone, a Western commercial zone, and an "alien" commercial zone such as a Chinatown. Market gardens, squatter areas, new suburbs, and industrial parks surround it.']]
   };
   function modelPics(num) {
     return (MODEL_PICS[num] || []).map(function (m) { return '<figure class="mpic"><a href="img/m-' + m[0] + '.jpg?v=1" target="_blank" rel="noopener"><img src="img/m-' + m[0] + '.jpg?v=1" alt="' + esc(m[1]) + '" loading="lazy"></a><figcaption>' + m[1] + ' ' + sayBtn(m[1]) + '</figcaption></figure>'; }).join('');
