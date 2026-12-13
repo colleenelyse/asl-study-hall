@@ -34,3 +34,26 @@ export async function contactRoute(req, env) {
   await env.LOCKS.put('ccn:' + id, JSON.stringify(item), { expirationTtl: 365 * 86400 });
   return json({ ok: true });
 }
+
+/* 2026-12-12 Colleen: "add the saved notes list to admin". asl.cool/admin > Contact notes, called by worker.js /admin/contact after her password proof.
+   list: every saved note (ccn:), newest first. update: mark handled or not. delete: remove it. Notes still disappear by themselves after 1 year. */
+const expOf = id => Math.floor(parseInt(String(id).split('-')[0], 36) / 1000) + 365 * 86400;
+export async function contactAdmin(env, b) {
+  if (b.action === 'list') {
+    const keys = []; let cursor;
+    do { const l = await env.LOCKS.list({ prefix: 'ccn:', cursor }); keys.push(...l.keys.map(k => k.name)); cursor = l.list_complete ? null : l.cursor; } while (cursor && keys.length < 2000);
+    keys.sort().reverse();
+    const notes = (await Promise.all(keys.slice(0, 500).map(async k => { const v = await env.LOCKS.get(k, 'json'); return v ? Object.assign({ id: k.slice(4) }, v) : null; }))).filter(Boolean);
+    return json({ notes, kinds: KINDS });
+  }
+  const id = String(b.id || '').replace(/[^\w-]/g, '').slice(0, 40), v = id && await env.LOCKS.get('ccn:' + id, 'json');
+  if (!v) return json({ error: 'That note isn’t there any more.' }, 404);
+  if (b.action === 'update') {
+    v.done = !!b.done;
+    const exp = expOf(id), now = Math.floor(Date.now() / 1000);
+    await env.LOCKS.put('ccn:' + id, JSON.stringify(v), exp > now + 60 ? { expiration: exp } : { expirationTtl: 86400 });
+    return json({ ok: true, note: Object.assign({ id }, v) });
+  }
+  if (b.action === 'delete') { await env.LOCKS.delete('ccn:' + id); return json({ ok: true }); }
+  return json({ error: 'Unknown action' }, 400);
+}

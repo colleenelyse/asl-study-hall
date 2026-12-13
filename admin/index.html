@@ -115,6 +115,7 @@ table.g tr:hover td,table.g tr:hover th.rowh{background:#F4F7FF}
     <div class="grp">Study sites</div>
     <button type="button" data-go="teachers">Teachers</button>
     <button type="button" data-go="requests">Requests <span class="n" id="n-requests"></span></button>
+    <button type="button" data-go="contact">Contact notes <span class="n" id="n-contact"></span></button>
     <div class="grp">Account</div>
     <button type="button" data-go="me">Your password</button>
   </nav>
@@ -187,6 +188,13 @@ table.g tr:hover td,table.g tr:hover th.rowh{background:#F4F7FF}
       <div class="list" id="rqlist"><p class="empty">Loading…</p></div>
     </section>
 
+    <section data-sec="contact" hidden>
+      <h2>Contact notes</h2>
+      <p class="lead">Notes people send from the “💬 Contact the creator” box at the bottom of the study sites. Each one is also emailed to your school address. They are kept here for 1 year.</p>
+      <div class="tools-top" id="ccfilters" role="group" aria-label="Show"></div>
+      <div class="list" id="cclist"><p class="empty">Loading…</p></div>
+    </section>
+
     <section data-sec="me" hidden>
       <h2>Your password</h2>
       <p class="lead">Saving keeps your current password unless you change it here.</p>
@@ -244,6 +252,7 @@ table.g tr:hover td,table.g tr:hover th.rowh{background:#F4F7FF}
     $$('nav.side [data-go]').forEach(b => { if (b.dataset.go === name) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     if (name === 'grid') drawGrid();
     if (name === 'requests' && curPw) loadRequests();
+    if (name === 'contact' && curPw) loadContact();
     if (name === 'teachers' && curPw) loadTeachers();
     if (location.hash.slice(1) !== name) history.replaceState(null, '', '#' + name);
     if (focus !== false) { window.scrollTo(0, 0); $('#main').focus({ preventScroll: true }); }
@@ -479,6 +488,35 @@ table.g tr:hover td,table.g tr:hover th.rowh{background:#F4F7FF}
       catch (err) { msg.textContent = err.message; e.target.disabled = false; } }
     if (e.target.hasAttribute('data-rdel') && confirm('Delete this note from ' + r.name + '? It disappears from their My requests too, and can’t be brought back.')) {
       try { await rqCall({ action: 'delete', id: r.id }); rq = rq.filter(x => x !== r); rqSel.delete(r.id); drawRequests(); } catch (err) { msg.textContent = err.message; } } });
+  /* ---------- Contact notes (2026-12-12): the saved "Contact the creator" notes (contact-worker.js), through /admin/contact with her password proof ---------- */
+  let cc = null, ccKinds = {}, ccFilter = 'new';
+  async function ccCall(body) {
+    const r = await fetch('/admin/contact', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ proof: tob64(await pbkdf2(curPw, b64(state.vsalt), ITER)) }, body)) }), d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || 'That didn’t work. Try again.'); return d;
+  }
+  async function loadContact() {
+    $('#cclist').innerHTML = '<p class="empty">Loading…</p>';
+    try { const d = await ccCall({ action: 'list' }); cc = d.notes; ccKinds = d.kinds || {}; drawContact(); } catch (e) { $('#cclist').innerHTML = '<p class="empty bad">' + esc(e.message) + '</p>'; }
+  }
+  function drawContact() {
+    const n = k => (cc || []).filter(x => k === 'all' || (k === 'done' ? x.done : !x.done)).length;
+    $('#n-contact').textContent = n('new') || '';
+    $('#ccfilters').innerHTML = [['new', 'New'], ['done', 'Handled'], ['all', 'All']].map(([k, l]) => `<button type="button" class="btn2 sm fbtn" data-cf="${k}" aria-pressed="${ccFilter === k}">${l} (${n(k)})</button>`).join('');
+    const list = (cc || []).filter(x => ccFilter === 'all' || (ccFilter === 'done' ? x.done : !x.done));
+    $('#cclist').innerHTML = list.map(x => `<div class="item ccn" data-id="${esc(x.id)}"><div class="sum"><span class="tt" style="white-space:normal">
+        <span class="meta"><span class="pill ${x.done ? 'on' : 'off'}">${x.done ? 'Handled' : 'New'}</span> ${esc(ccKinds[x.kind] || x.kind)} · <b>${esc(x.site || 'a site')}</b> · ${new Date(x.at).toLocaleString([], { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })}</span>
+        ${x.page ? `<span class="meta" style="display:block">Page: ${esc(x.page)}</span>` : ''}
+        <p class="txt" style="white-space:pre-wrap">${esc(x.text)}</p>
+        <span class="meta" style="display:block">${x.reply ? `Wants an answer: <a href="mailto:${esc(x.reply)}?subject=${encodeURIComponent('Re: your note on ' + (x.site || 'asl.cool'))}">${esc(x.reply)}</a>` : 'No email left, so there is no way to answer.'}${/^failed/.test(x.mail || '') ? ' · <b>The email to you didn’t send</b>, so this is the only copy.' : ''}</span>
+        <div class="row" style="margin-top:8px"><button type="button" class="btn2 sm" data-cdone>${x.done ? 'Mark as new' : 'Mark as handled'}</button><span class="hint" data-cmsg></span><span style="flex:1"></span><button type="button" class="btn3 danger" data-cdel>Delete</button></div>
+      </span></div></div>`).join('') || `<p class="empty">${(cc || []).length ? 'Nothing here. Try another filter above.' : 'No notes yet.'}</p>`;
+  }
+  $('#ccfilters').addEventListener('click', e => { const b = e.target.closest('[data-cf]'); if (b) { ccFilter = b.dataset.cf; drawContact(); } });
+  $('#cclist').addEventListener('click', async e => { const box = e.target.closest('.ccn'); if (!box) return; const x = cc.find(y => y.id === box.dataset.id), msg = box.querySelector('[data-cmsg]');
+    if (e.target.hasAttribute('data-cdone')) { e.target.disabled = true; msg.textContent = 'Saving…';
+      try { const d = await ccCall({ action: 'update', id: x.id, done: !x.done }); Object.assign(x, d.note); drawContact(); } catch (err) { msg.textContent = err.message; e.target.disabled = false; } }
+    if (e.target.hasAttribute('data-cdel') && confirm('Delete this note? It can’t be brought back. (The email copy in your inbox stays.)')) {
+      try { await ccCall({ action: 'delete', id: x.id }); cc = cc.filter(y => y !== x); drawContact(); } catch (err) { msg.textContent = err.message; } } });
   /* Copy for Claude (ChatGPT's idea, approved in the combined plan): the picked notes, or every note shown, as a prompt; no teacher emails */
   $('#rqcopy').onclick = () => {
     const picked = (rq || []).filter(r => rqSel.has(r.id)), list = picked.length ? picked : rqShown();
@@ -520,6 +558,7 @@ table.g tr:hover td,table.g tr:hover th.rowh{background:#F4F7FF}
       $('#m1').textContent = ''; $('#step1').hidden = true; $('#step2').hidden = false; draw(); drawShares(); drawClasses(); drawProducts();
       if (added) { $('#added').innerHTML = `<div class="notice">${added}</div>`; touch(); }
       go(location.hash.slice(1) || 'buttons', false);
+      if (location.hash !== '#contact') ccCall({ action: 'list' }).then(d => { cc = d.notes; ccKinds = d.kinds || {}; $('#n-contact').textContent = cc.filter(x => !x.done).length || ''; }).catch(() => {});
       if (location.hash !== '#requests') rqCall({ action: 'list' }).then(d => { rq = d.requests; rqTypes = d.types; rqSites = d.sites; $('#n-requests').textContent = rq.filter(r => r.status === 'new').length || ''; }).catch(() => {});
     } catch (err) { $('#m1').textContent = err.message === 'nolock' ? 'Could not reach asl.cool. Check the internet connection.' : "That's not the current password."; }
   };
