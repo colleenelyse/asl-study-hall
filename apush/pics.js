@@ -1953,6 +1953,18 @@ US.pics = {
 "lic": "Public domain.",
 "page": "https:\/\/commons.wikimedia.org/wiki/File%3AGeorge_Catlin_-_Os-ce-o-l%C3%A1%2C_The_Black_Drink%2C_a_Warrior_of_Great_Distinction_-_1985.66.301_-_Smithsonian_American_Art_Museum.jpg"
 },
+"P4-41": {
+"id": "P4-41",
+"u": 4,
+"t": "4.9",
+"role": "lesson",
+"cap": "Asher B. Durand painted Kindred Spirits in 1849 to honor his friend Thomas Cole, who had died the year before. It shows Cole and poet William Cullen Bryant in the Catskills, a key image of the Hudson River School's love of American nature.",
+"alt": "A painting of two men standing on a rock ledge above a deep wooded gorge with a waterfall and distant mountains.",
+"cred": "Kindred Spirits, Asher B. Durand, 1849. Held by Crystal Bridges Museum of American Art.",
+"src": "img/p/P4-41.jpg?v=1",
+"lic": "Public domain.",
+"page": "https:\/\/commons.wikimedia.org/wiki/File%3AAsher_B._Durand_-_Kindred_Spirits_-_2010.106_-_Crystal_Bridges_Museum_of_American_Art.jpg"
+},
 "P4-42": {
 "id": "P4-42",
 "u": 4,
@@ -2671,6 +2683,18 @@ US.pics = {
 "lic": "Public domain.",
 "page": "https:\/\/commons.wikimedia.org/wiki/File%3AGrant%2BLee.jpg"
 },
+"P5-34": {
+"id": "P5-34",
+"u": 5,
+"t": "5.8",
+"role": "lesson",
+"cap": "Crew members of the ironclad USS Monitor relax on deck on the James River in July 1862. Ironclads were new naval technology, and Black men served in the Union Navy, including on the Monitor.",
+"alt": "Sailors sit and stand on the flat iron deck of the Monitor, next to its round gun turret.",
+"cred": "Sailors relaxing on deck of U.S.S. Monitor, James F. Gibson, July 1862. Held by the Library of Congress.",
+"src": "img/p/P5-34.jpg?v=1",
+"lic": "Public domain.",
+"page": "https:\/\/commons.wikimedia.org/wiki/File%3AJames_River%2C_Va._Sailors_relaxing_on_deck_of_U.S.S._Monitor_LOC_cwpb.01062.jpg"
+},
 "P5-35": {
 "id": "P5-35",
 "u": 5,
@@ -2853,6 +2877,18 @@ US.pics = {
 "src": "img/p/P5-52.jpg?v=1",
 "lic": "Public domain.",
 "page": "https:\/\/commons.wikimedia.org/wiki/File%3AThe_Union_as_it_was_The_lost_cause%2C_worse_than_slavery_-_-_Th._Nast._LCCN2001696840.jpg"
+},
+"P5-53": {
+"id": "P5-53",
+"u": 5,
+"t": "5.12",
+"role": "lesson",
+"cap": "People who had escaped slavery to Union lines, photographed at Cumberland Landing, Virginia, on May 14, 1862. The army called them \"contrabands\"; they freed themselves years before the 13th Amendment.",
+"alt": "A group of Black men, women, and children sit and stand in front of a wooden farmhouse.",
+"cred": "Cumberland Landing, Va. Group of contrabands at Foller's house, James F. Gibson, May 14, 1862. Held by the Library of Congress.",
+"src": "img/p/P5-53.jpg?v=1",
+"lic": "Public domain.",
+"page": "https:\/\/commons.wikimedia.org/wiki/File%3ACumberland_Landing%2C_Va._Group_of_%27contrabands%27_at_Foller%27s_house_LOC_cwpb.01005.jpg"
 },
 "P5-54": {
 "id": "P5-54",
@@ -3037,6 +3073,18 @@ US.pics = {
 "src": "img/p/P6-19.jpg?v=1",
 "lic": "Public domain.",
 "page": "https:\/\/commons.wikimedia.org/wiki/File%3ADrawing_for_an_Electric_Lamp_-_NARA_-_595450.jpg"
+},
+"P6-20": {
+"id": "P6-20",
+"u": 6,
+"t": "6.5",
+"role": "lesson",
+"cap": "This is Alexander Graham Bell's patent drawing for the telephone, granted on March 7, 1876. The telephone made fast communication possible for businesses and, later, for homes.",
+"alt": "A hand-drawn patent diagram showing the parts of Alexander Graham Bell's telephone.",
+"cred": "Alexander Graham Bell's Telephone Patent Drawing, patent no. 174,465, March 7, 1876. Held by the National Archives.",
+"src": "img/p/P6-20.jpg?v=1",
+"lic": "Public domain.",
+"page": "https:\/\/commons.wikimedia.org/wiki/File%3AAlexander_Graham_Bell%27s_Telephone_Patent_Drawing_and_Oath_-_NARA_-_302052_%28page_2%29.jpg"
 },
 "P6-21": {
 "id": "P6-21",
@@ -3457,6 +3505,18 @@ US.pics = {
 "src": "img/p/P6-41.jpg?v=1",
 "lic": "Public domain.",
 "page": "https:\/\/commons.wikimedia.org/wiki/File%3AOn_the_beach_at_Coney_Island%2C_New_York%2C_1902.jpg"
+},
+"P6-22": {
+"id": "P6-22",
+"u": 6,
+"t": "6.5",
+"role": "lesson",
+"cap": "This 1896 advertisement sold the Caligraph, one of several typewriters on the market in the 1890s. (It stands in for a photo of an office worker.) Typewriters opened new office jobs to young women, who made up most typists by 1900.",
+"alt": "An 1896 advertisement for the Caligraph typewriter, with a picture of the machine and sales text.",
+"cred": "Advertisement for the Caligraph typewriter, American Writing Machine Company, 1896. Public domain, via Wikimedia Commons.",
+"src": "img/p/P6-22.jpg?v=1",
+"lic": "Public domain.",
+"page": "https:\/\/commons.wikimedia.org/wiki/File%3ACaligraph_typewriter_ad_1896.jpg"
 },
 "P7-BAN": {
 "id": "P7-BAN",
@@ -4338,6 +4398,18 @@ US.pics = {
 "src": "img/p/P8-04.jpg?v=1",
 "lic": "Public domain.",
 "page": "https:\/\/commons.wikimedia.org/wiki/File%3AC-54_landing_at_Tempelhof.jpg"
+},
+"P8-05": {
+"id": "P8-05",
+"u": 8,
+"t": "8.2",
+"role": "lesson",
+"cap": "This 1950 poster was made for a contest run by the Economic Cooperation Administration, the U.S. agency that ran the Marshall Plan. The windmill sails are the flags of the countries that received aid, showing that Europe would recover by working together with American help.",
+"alt": "A poster of a windmill whose sails are the flags of Western European countries, with the words \"Whatever the weather we only reach welfare together.\"",
+"cred": "\"Whatever the weather we only reach welfare together,\" E. Spreekmeester, Economic Cooperation Administration, 1950. Held by the George C. Marshall Foundation.",
+"src": "img/p/P8-05.jpg?v=1",
+"lic": "Public domain.",
+"page": "https:\/\/commons.wikimedia.org/wiki/File%3AMarshall_Plan_poster.JPG"
 },
 "P8-06": {
 "id": "P8-06",
@@ -5389,5 +5461,20 @@ US.pics = {
 "src": "img/p/X7-HC4.jpg?v=1",
 "lic": "Public domain.",
 "page": "https:\/\/commons.wikimedia.org/wiki/File%3AOhrdruf_Corpses_Eisenhower.jpg"
+},
+"X7-WM1": {
+"id": "X7-WM1",
+"u": 7,
+"t": "7.6",
+"role": "lesson",
+"cap": "Women repairing a car engine in Los Angeles, about 1915 to 1920. In these years, and especially during World War I, more women took jobs men had usually done, from auto repair to factory work. Their war work helped win support for the 19th Amendment (1920). The original black-and-white photograph is shown beside the colorized one.",
+"alt": "A colorized photograph of three women in work coats repairing a car engine on a workbench, using wrenches on the engine block",
+"cred": "Colorized by AI for asl.cool from the original photograph \"Auto repairs, Los Angeles\" (Bain News Service), Library of Congress.",
+"src": "img/p/X7-WM1.jpg?v=1",
+"lic": "Colorized by AI. The colors are a guess, and some small details changed. The original is shown beside it.",
+"orig": "img/p/X7-WM1-o.jpg?v=1",
+"ocred": "Original: \"Auto repairs, Los Angeles,\" Bain News Service, Library of Congress Prints and Photographs Division (ggbain 26024), no known restrictions.",
+"ctag": "🎨 Colorized by AI",
+"page": "https:\/\/www.loc.gov/pictures/search/?q=ggbain.26024"
 }
 };
