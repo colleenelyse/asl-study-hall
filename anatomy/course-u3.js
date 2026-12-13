@@ -3915,41 +3915,41 @@ AN.addUnit({
     },
     "tibia": {
      "img": "img/c/tibia-fibula.jpg",
-     "w": 414,
+     "w": 875,
      "h": 1400,
      "name": "Tibia and fibula (front view)",
      "spots": [
       [
        "tibia",
-       "M76,47 L175,29 L373,47 L383,111 L315,198 L280,268 L262,466 L262,933 L280,1283 L338,1318 L350,1388 L280,1394 L175,1394 L157,1329 L187,1283 L192,933 L192,466 L175,268 L140,198 L79,117 Z"
+       "M302,48 L455,26 L612,61 L617,96 L595,192 L542,289 L516,438 L499,700 L494,962 L516,1138 L547,1225 L560,1312 L538,1391 L503,1374 L472,1339 L411,1356 L368,1339 L354,1269 L368,1164 L385,962 L385,700 L376,438 L359,262 L302,175 L293,105 Z"
       ],
       [
        "fibula",
-       "M52,175 L82,134 L117,140 L126,233 L134,350 L146,700 L169,1166 L177,1294 L175,1376 L152,1397 L117,1388 L111,1294 L122,1166 L99,700 L87,350 L70,268 Z"
+       "M262,149 L284,122 L324,127 L350,153 L354,210 L337,262 L346,438 L359,700 L368,962 L363,1225 L354,1312 L341,1391 L302,1396 L280,1321 L293,1225 L319,962 L315,700 L302,438 L280,262 L262,210 Z"
       ],
       [
        "lateralcondyle",
-       "M79,52 L216,37 L222,128 L140,175 L79,117 Z"
+       "M298,44 L455,31 L455,122 L359,131 L296,114 Z"
       ],
       [
        "medialcondyle",
-       "M222,37 L373,47 L383,111 L315,175 L222,128 Z"
+       "M490,31 L612,52 L617,96 L595,149 L490,131 Z"
       ],
       [
        "tuberosity",
-       "M208,204 L265,204 L253,282 L219,282 Z"
+       "M438,131 L490,122 L512,175 L503,245 L464,289 L442,245 L429,175 Z"
       ],
       [
        "fibhead",
-       "M52,175 L82,134 L117,140 L126,233 L70,251 Z"
+       "M262,149 L284,122 L324,127 L354,158 L354,219 L332,236 L289,232 L262,206 Z"
       ],
       [
        "medialmal",
-       "M292,1294 L338,1312 L356,1364 L332,1397 L297,1394 L286,1341 Z"
+       "M503,1260 L551,1260 L562,1321 L542,1391 L508,1382 L490,1330 Z"
       ],
       [
        "lateralmal",
-       "M111,1306 L175,1306 L177,1376 L152,1397 L117,1388 Z"
+       "M289,1260 L354,1260 L359,1339 L337,1396 L302,1396 L278,1330 Z"
       ]
      ],
      "parts": {
@@ -3984,6 +3984,32 @@ AN.addUnit({
       "lateralmal": [
        "lateral malleolus",
        "outer ankle bump at the bottom of the fibula"
+      ]
+     }
+    },
+    "pelviscompare": {
+     "img": "img/c/pelvis-compare.jpg",
+     "w": 1400,
+     "h": 700,
+     "name": "Female and male pelvis (front view)",
+     "spots": [
+      [
+       "female",
+       "M26,52 L700,52 L700,682 L26,682 Z"
+      ],
+      [
+       "male",
+       "M761,26 L1374,26 L1374,691 L761,691 Z"
+      ]
+     ],
+     "parts": {
+      "female": [
+       "female pelvis",
+       "wider and roomier; pubic arch wider than 90 degrees; lighter, thinner bones"
+      ],
+      "male": [
+       "male pelvis",
+       "narrower and more funnel-shaped; pubic arch narrower; heavier bones"
       ]
      }
     },
@@ -4328,6 +4354,40 @@ AN.addUnit({
       "The talus is in the ankle.",
       "The distal phalanges are the tips of the toes."
      ]
+    },
+    {
+     "q": "Which pelvis is highlighted: female or male?",
+     "c": [
+      "female: wider, roomier, and the pubic arch is wider than 90 degrees",
+      "male: narrower and more funnel-shaped",
+      "female: heavier and thicker bones",
+      "male: the pubic arch is wider than 90 degrees"
+     ],
+     "w": [
+      "Right. A wide, roomy pelvis with a wide pubic arch is female.",
+      "The male pelvis is the narrow, funnel-shaped one. This one is wide and roomy.",
+      "Female hip bones are LIGHTER and thinner.",
+      "A pubic arch wider than 90 degrees is a FEMALE trait."
+     ],
+     "pic": "pelviscompare",
+     "hl": "female"
+    },
+    {
+     "q": "Which pelvis is highlighted: female or male?",
+     "c": [
+      "male: narrower, more funnel-shaped, with a narrower pubic arch",
+      "female: wider and roomier",
+      "male: the pelvic cavity is wider in every direction",
+      "female: the pubic arch is narrower than 90 degrees"
+     ],
+     "w": [
+      "Right. The narrow, funnel-shaped pelvis with a narrow pubic arch is male.",
+      "The female pelvis is the wider, roomier one. This one is narrower.",
+      "The FEMALE pelvic cavity is the wider one.",
+      "The female pubic arch is WIDER than 90 degrees."
+     ],
+     "pic": "pelviscompare",
+     "hl": "male"
     },
     {
      "q": "Name the highlighted opening in the pelvis.",

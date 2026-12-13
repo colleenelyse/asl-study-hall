@@ -3833,6 +3833,28 @@
    "match": [
     "lab/calcium"
    ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.legbones.l-pelviscompare",
+   "name": "Unit 3 · The pelvis, leg, and foot: Label: Female and male pelvis (front view)",
+   "short": "Label: Female and male pelvis (front view)",
+   "kind": "activity",
+   "parent": "c.legbones",
+   "match": [
+    "a/legbones/l-pelviscompare"
+   ]
+  },
+  {
+   "added": "2026-12-12",
+   "id": "c.legbones.x-pelviscompare",
+   "name": "Unit 3 · The pelvis, leg, and foot: Explore: Female and male pelvis (front view)",
+   "short": "Explore: Female and male pelvis (front view)",
+   "kind": "activity",
+   "parent": "c.legbones",
+   "match": [
+    "x/pelviscompare"
+   ]
   }
  ]
 }
