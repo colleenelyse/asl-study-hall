@@ -7,7 +7,7 @@
   function words(s) { return String(s || '').trim().split(/\s+/).filter(Boolean).length; }
 
   /* ---------- the scoring checklist (shared by practice and the exam) ---------- */
-  function verb(q) { var m = txt(q).match(/^\s*\([A-G]\)\s*([A-Za-z]+)/); return m ? m[1].toLowerCase() : ''; }
+  function verb(q) { var t = txt(q).replace(/^\s*\([A-G]\)\s*/, ''), m = t.match(/\b(identify|define|describe|explain|compare|name|state)\b/i); return m ? m[1].toLowerCase() : ''; }
   function asksExample(p) { return /\bexample\b/i.test(txt(p.q)) && !/example/i.test(p.pts); }
   function checks(p) {
     var list = String(p.pts).replace(/\.\s*$/, '').split(/\s+AND\s+/).map(function (s) { return cap(/^that /i.test(s) ? 'says ' + s : s) + '.'; });
@@ -18,6 +18,20 @@
     if (asksExample(p)) list.push('I named a <b>real, specific</b> place or case.');
     return list;
   }
+  /* Her class's FRQ guide (APHG Survival Guide, 2026-12-12): stricter than AP scoring; shown beside it, not counted toward the AP point. */
+  function pkind(p) { var q = txt(p.q), v = verb(p.q); if (/degree/i.test(q)) return 'degree'; if (/limitation|limited/i.test(q)) return 'limitation'; return v; }
+  var CLASS = {
+    identify: ['I wrote one <b>complete sentence</b> that restates the question.'],
+    name: ['I wrote one <b>complete sentence</b> that restates the question.'],
+    state: ['I wrote one <b>complete sentence</b> that restates the question.'],
+    define: ['I gave a clear, <b>specific definition</b>.', 'I gave an <b>example</b>.'],
+    describe: ['I gave <b>2–3 characteristics</b> or details.'],
+    compare: ['I addressed or defined <b>both</b> things.', 'I explained how they are <b>similar and/or different</b>.'],
+    explain: ['I used <b>“because”</b> or <b>“due to.”</b>', 'I defined any <b>new vocabulary</b> from the prompt.', 'I gave a <b>real-world example</b> (or used evidence from the stimulus).', 'I <b>closed the loop</b>: I used my example to explain the process.'],
+    degree: ['I <b>started with a degree</b> (high, low, moderate, significant).', 'I gave a <b>real-world example</b> (or used evidence from the stimulus).', 'I justified the degree with <b>“because.”</b>'],
+    limitation: ['I stated the limitation and named the <b>chart, map, model, or data</b>.', 'I explained what it leaves out <b>and how it could be improved</b>.', 'I connected it to a <b>real-world example</b>.']
+  };
+  function classList(p) { return CLASS[pkind(p)] || []; }
   function hints(p, typed) {
     if (!typed || !typed.trim()) return [];
     var v = verb(p.q), out = [], n = words(typed);
@@ -27,6 +41,10 @@
       out.push('This is short for ' + (v === 'explain' ? 'an' : 'a') + ' “' + v + '” question. Graders look for a full sentence or two.');
     if (asksExample(p) && !/[a-z,;:]\s+[A-Z][a-z]/.test(typed) && !/^\s*[A-Z][a-z]+\s+[A-Z]/.test(typed))
       out.push('A real example usually names a place, like a country or a city.');
+    var kd = pkind(p);
+    if ((kd === 'identify' || kd === 'name' || kd === 'state') && n < 5) out.push('That can earn the AP point, but your class FRQ guide asks for one complete sentence that restates the question.');
+    if ((kd === 'explain' || kd === 'degree') && n >= 8 && !/[a-z,;:]\s+[A-Z][a-z]/.test(typed) && !/^\s*[A-Z][a-z]+\s+[A-Z]/.test(typed)) out.push('Your class FRQ guide asks for a real-world example in explain answers (or evidence from the stimulus, when there is one).');
+    if (kd === 'degree' && !/\b(high|low|moderate|significant|large|great|small|limited|partial|some|little)\b/i.test(typed)) out.push('Start with a degree: “to a high degree,” “to a moderate degree,” or “to a low degree.”');
     if (v === 'compare' && !/\b(both|while|whereas|but|unlike|like|than|similar|differ|same)\b/i.test(typed))
       out.push('Compare answers need a word like “both,” “while,” “but,” or “unlike” to connect the two things.');
     return out;
@@ -39,7 +57,8 @@
       '<div class="model"><b>Model answer:</b> ' + p.a + ' ' + c.sayBtn(p.a) + '</div>' +
       '<div class="chk" data-box="' + id + '"><div class="small" style="margin-bottom:4px"><b>Scoring checklist.</b> Tick every box your answer meets. All boxes = 1 point.</div>' +
       cs.map(function (t, j) { return '<label class="ck"><input type="checkbox" data-j="' + j + '"' + (marks && marks[j] ? ' checked' : '') + '> <span>' + t + '</span></label>'; }).join('') +
-      '<div class="ptline" id="pl-' + id + '"></div></div>';
+      '<div class="ptline" id="pl-' + id + '"></div></div>' +
+      (classList(p).length ? '<div class="chk classg"><div class="small" style="margin-bottom:4px"><b>Your class FRQ guide also asks</b> (your teacher grades class FRQs this way):</div>' + classList(p).map(function (t) { return '<label class="ck"><input type="checkbox"> <span>' + t + '</span></label>'; }).join('') + '</div>' : '');
   }
   function boxMarks(id) { var b = document.querySelector('[data-box="' + id + '"]'); return b ? [].map.call(b.querySelectorAll('input'), function (x) { return x.checked; }) : []; }
   function earned(m) { return m.length > 0 && m.every(Boolean); }
@@ -53,14 +72,19 @@
     }
     b.addEventListener('change', upd); upd();
   }
-  var VERBS = '<p class="small">Task verbs: <b>Identify</b> = name it. <b>Define</b> = say what it means. <b>Describe</b> = give details. <b>Explain</b> = say why or how, with cause and effect. <b>Compare</b> = say how two things are alike or different.</p>';
+  var VERBS = '<p class="small">Task verbs, from your class FRQ guide: <b>Identify</b> = state it in one complete sentence. <b>Define</b> = a specific meaning plus an example. <b>Describe</b> = 2–3 characteristics. <b>Compare</b> = both things, alike and/or different. <b>Explain</b> = how and why with “because,” a real-world example, and close the loop. <b>Explain the degree</b> = start with high, moderate, or low, then justify. <b>Limitations</b> = what the map, chart, or model leaves out and how to improve it.</p>';
+  /* class summative FRQs are scaled to 30 points (APHG Survival Guide) */
+  var SCALE = { 4: [18, 20, 23, 26, 30], 5: [15, 18, 21, 24, 27, 30], 6: [15, 20, 22, 24, 26, 28, 30], 7: [15, 18.5, 20.5, 22.5, 24.5, 26.5, 28, 30] };
+  function scaled(got, n) { return SCALE[n] ? SCALE[n][got] : null; }
 
-  HG.frqKit = { checks: checks, hints: hints, partBox: partBox, wireBox: wireBox, boxMarks: boxMarks, earned: earned, verb: verb, VERBS: VERBS };   // shared with writing.js
+  HG.frqKit = { scaled: scaled, classList: classList, checks: checks, hints: hints, partBox: partBox, wireBox: wireBox, boxMarks: boxMarks, earned: earned, verb: verb, VERBS: VERBS };   // shared with writing.js
 
   /* ---------- free-response practice: type, check, tick (replaces "write on paper, then Yes / Not yet") ---------- */
-  HG.frqPractice = function (u, i) {
-    var c = C(), st = c.store(), f = c.U(u).frq[i];
-    if (!f) { location.hash = '#frq'; return; }
+  HG.frqPractice = function (u, i, lim) {
+    var c = C(), st = c.store(), f0 = c.U(u).frq[i];
+    if (!f0) { location.hash = '#frq'; return; }
+    lim = +lim >= 4 && +lim < f0.parts.length ? +lim : 0;      // 4, 5, or 6 = only the first parts, like early class FRQs
+    var f = { title: f0.title, setup: f0.setup, s: f0.s, g: f0.g, parts: lim ? f0.parts.slice(0, lim) : f0.parts };
     st.frqtxt = st.frqtxt || {};
     var k = 0, got = [], back = ['#frq', 'Free-response'];
     function key(j) { return u + ':' + i + ':' + j; }
@@ -71,17 +95,19 @@
       }).join('');
       var cur = f.parts[k];
       var body = '<div class="card"><div class="qtop"><span>' + c.esc(f.title) + '</span><span>' + (cur ? 'Part ' + (k + 1) + ' of ' + f.parts.length : 'Done') + '</span></div><div class="bar"><i style="width:' + (k / f.parts.length * 100) + '%"></i></div>' +
+        (k === 0 ? '<div class="modebar" style="margin:6px 0">' + [0, 4, 5, 6].map(function (n) { return '<a class="mode' + (n === lim ? ' on' : '') + '" style="text-decoration:none" href="#frq/' + u + '/' + i + '/' + (n || 'all') + '">' + (n ? 'Parts A–' + 'ABCDEFG'.charAt(n - 1) : 'All 7 parts (AP)') + '</a>'; }).join('') + '</div><p class="small" style="margin-top:0">Class FRQs start with 4 parts and build to 7 by the end of the year.</p>' : '') +
         '<details class="setupbox"' + (k === 0 ? ' open' : '') + '><summary>The question and stimulus</summary><div class="qtxt" style="font-weight:500">' + f.setup + ' ' + c.sayBtn(f.setup) + '</div>' + (f.s ? c.dia(f.s) : '') + '</details>' + done;
       if (cur) {
         body += '<div class="frqpart"><b>' + cur.q + '</b> ' + c.sayBtn(cur.q) +
           '<textarea class="frqta" id="ta" rows="4" placeholder="Type your answer here, or write it on paper.">' + c.esc(st.frqtxt[key(k)] || '') + '</textarea>' +
           '<div class="actions"><button class="btn primary" id="chk">Check my answer</button></div><div id="ans"></div></div>';
       } else {
-        var s = got.filter(Boolean).length; st.frq[u + ':' + i] = [s, f.parts.length]; c.save();
+        var s = got.filter(Boolean).length; if (!lim) st.frq[u + ':' + i] = [s, f.parts.length]; c.save();
+        var sc = scaled(s, f.parts.length);
         var miss = f.parts.map(function (p, j) { return got[j] ? null : verb(p.q); }).filter(Boolean), ex = miss.filter(function (v) { return v === 'explain'; }).length;
         body += (f.g ? '<h3>The model</h3>' + c.dia(f.g) : '') + '<div class="msg ' + (s === f.parts.length ? 'good' : 'info') + '">You earned ' + s + ' of ' + f.parts.length + ' points. ' +
-          (s === f.parts.length ? '🌟 Full marks!' : ex >= 2 ? 'Most of your missed points were “explain” parts. Next time, add a “because” to every explain answer.' : 'Open the parts marked “not yet” above to compare, then try another question.') + '</div>' +
-          '<div class="actions"><a class="btn primary" href="#frq">More free-response</a><a class="btn" href="#frq/' + u + '/' + i + '/' + Date.now() + '">Try this one again</a><a class="btn" href="#u/' + u + '">Unit ' + u + '</a></div>';
+          (sc != null ? 'On a class summative FRQ, that would post as <b>' + sc + ' out of 30</b>. ' : '') + (s === f.parts.length ? '🌟 Full marks!' : ex >= 2 ? 'Most of your missed points were “explain” parts. Next time, add a “because” to every explain answer.' : 'Open the parts marked “not yet” above to compare, then try another question.') + '</div>' +
+          '<div class="actions"><a class="btn primary" href="#frq">More free-response</a><a class="btn" href="#frq/' + u + '/' + i + '/' + (lim || 'all') + '/' + Date.now() + '">Try this one again</a><a class="btn" href="#u/' + u + '">Unit ' + u + '</a></div>';
       }
       c.page(back, body + '</div>');
       var ta = document.getElementById('ta');

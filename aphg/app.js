@@ -513,8 +513,8 @@
     });
     var intro = 'The AP exam has 3 free-response questions in 75 minutes, each worth 7 points (parts A through G). Question 1 has no stimulus, question 2 has one (a map, chart, or picture), and question 3 has two. Graders give a point for each part you answer correctly, using the task verb: identify, describe, explain, or compare. Type your answer to each part (or write it on paper), then check it against the model answer and tick the scoring checklist: you earn the point only when every box is ticked.';
     page(only ? ['#u/' + only, 'Unit ' + only] : ['#', 'Home'], '<div class="card"><h2>✍️ Free-response practice</h2><p class="lead">' + intro + ' ' + sayBtn(intro) + '</p>' +
-      '<p class="small">Task verbs: <b>Identify</b> = name it. <b>Describe</b> = give details of what it is or how it looks. <b>Explain</b> = say why or how, with cause and effect. <b>Compare</b> = say how two things are alike or different. Always name a real example when a part asks for one.</p></div>' + (out || '<div class="card">Coming soon.</div>'));  }
-  function frqPage(u, i) { return HG.frqPractice(u, i); }   // 2026-12-12: type, check, and score each part with a checklist (exam.js)
+      HG.frqKit.VERBS + '<p class="small">Your class FRQs start with 4 parts (A–D) and build to 7 (A–G). Each question here lets you practice just parts A–D, A–E, or A–F, and shows what your score would post as out of 30.</p></div>' + (out || '<div class="card">Coming soon.</div>'));  }
+  function frqPage(u, i, n) { return HG.frqPractice(u, i, n); }   // 2026-12-12: type, check, and score each part with a checklist (exam.js)
 
   /* ---------- graphs ---------- */
   function graphsPage() {
@@ -651,7 +651,7 @@
       if (p[0] === 'sgcards') return sgCards(+p[1] || 0);
       if (p[0] === 'review') return reviewPage();
       if (p[0] === 'cards') return cardsPage(p[1] || 'all');
-      if (p[0] === 'frq') return p.length >= 3 ? frqPage(+p[1], +p[2]) : frqList(p[1] ? +p[1] : 0);
+      if (p[0] === 'frq') return p.length >= 3 ? frqPage(+p[1], +p[2], p[3]) : frqList(p[1] ? +p[1] : 0);
       if (p[0] === 'graphs') return graphsPage();
       if (p[0] === 'graph') return graphPage(p[1]);
       if (p[0] === 'sheet') return sheetPage();

@@ -15,10 +15,11 @@
   /* ---------- Grade It: is this a point? ---------- */
   function gradeItem(u, g) {
     var c = C();
+    var shortId = g.ok && /^(identify|name|state)$/.test(K().verb(g.q)) && g.a.trim().split(/\s+/).length < 5, why = g.why + (shortId ? ' (On the AP exam a few words are enough. Your class FRQ guide asks for one complete sentence that restates the question.)' : '');
     return { u: u, t: frqTitle(u, g.f), hid: 'wr:' + g.a.slice(0, 40),
       q: '<b>' + g.q + '</b><div class="yours"><b>A student wrote:</b> ' + g.a + '</div><div class="small">To earn the point: ' + g.pts + '</div><div style="margin-top:6px">Does this answer earn the point?</div>',
       mq: '<b>' + g.q + '</b><div class="yours"><b>A student wrote:</b> ' + g.a + '</div>',
-      ch: [{ t: 'Yes, it earns the point', ok: g.ok, why: g.ok ? g.why : 'This answer doesn’t earn the point.' },
+      ch: [{ t: 'Yes, it earns the point', ok: g.ok, why: g.ok ? why : 'This answer doesn’t earn the point.' },
            { t: 'No, it doesn’t earn the point', ok: !g.ok, why: g.ok ? 'This answer does earn the point.' : g.why }] };
   }
   function gradeItems(u, n) {
@@ -40,7 +41,7 @@
         if (Math.random() < 0.5) {
           var w = ['identify', 'describe', 'explain'][Math.floor(Math.random() * 3)];
           out.push({ u: k, t: v.about, q: 'Read this answer about <b>' + v.about + '</b>:<div class="yours">' + v.a[w] + '</div>What does this answer do?',
-            ch: ['identify', 'describe', 'explain'].map(function (x) { return { t: VL[x], ok: x === w, why: x === w ? 'This answer ' + VD[w] + '.' + (w === 'explain' ? ' Look for the “because” or “so” that links a cause to an effect.' : w === 'describe' ? ' It tells what it is like, but not why it happens.' : ' It names the idea and stops.') : 'An answer that ' + x + 's would ' + VD[x] + '. This one doesn’t do that.' }; }) });
+            ch: ['identify', 'describe', 'explain'].map(function (x) { return { t: VL[x], ok: x === w, why: x === w ? 'This answer ' + VD[w] + '.' + (w === 'explain' ? ' Look for the “because” or “so” that links a cause to an effect.' : w === 'describe' ? ' It tells what it is like, but not why it happens.' : ' It names the idea and stops. (In class, write identify answers as one complete sentence.)') : 'An answer that ' + x + 's would ' + VD[x] + '. This one doesn’t do that.' }; }) });
         } else {
           out.push({ u: k, t: v.about, q: '<b>' + v.q.explain + '</b><br>Which answer earns the point?',
             ch: ['explain', 'describe', 'identify'].map(function (x) { return { t: v.a[x], ok: x === 'explain', why: x === 'explain' ? 'This one explains: it says why or how, with a clear cause and effect.' : x === 'describe' ? 'This one only describes. An explain question needs the why or how (a “because” or “so”).' : 'This one only names the idea. An explain question needs the why or how.' }; }) });
