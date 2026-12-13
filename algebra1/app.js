@@ -341,7 +341,8 @@
     ((GEO.photos || {})[id] || []).forEach(function (ph) {
       var hr = !!HV.real[ph.src], hc = !!HV.cartoon[ph.src]; if (!hr && !hc) return;
       var cart = hc && (!hr || sty === 'cartoon');
-      h += '<figure class="card real"><div class="rpic"><img src="img/' + (cart ? 'cartoon/' : 'real/') + ph.src + '.jpg" alt="' + esc(ph.alt) + '" loading="lazy" data-src="' + esc(ph.src) + '">' +
+      var ov = (ph.ov || []).map(function (o) { return '<span class="rov" style="left:' + o[0] + '%;top:' + o[1] + '%;--s:' + (o[3] || 2.4) + '">' + esc(o[2]) + '</span>'; }).join('');
+      h += '<figure class="card real"><div class="rpic"><div class="rimg"><img src="img/' + (cart ? 'cartoon/' : 'real/') + ph.src + '.jpg" alt="' + esc(ph.alt) + '" loading="lazy" data-src="' + esc(ph.src) + '">' + (ov ? '<div aria-hidden="true">' + ov + '</div>' : '') + '</div>' +
         (hr && hc ? '<div class="rsw" role="group" aria-label="Picture style"><button type="button" data-psty="photo" aria-pressed="' + !cart + '">Photo</button><button type="button" data-psty="cartoon" aria-pressed="' + cart + '">Cartoon</button></div>' : '') + '</div>' +
         '<figcaption><div class="label">' + I('lab') + ' See it in real life' + (PF && PF.mark ? PF.mark('photos') : '') + '</div><p>' + ph.cap + '</p>' +
         '<div class="rq"><b>Think about it:</b> ' + ph.q + '</div>' + spk(plain(ph.cap) + ' Think about it: ' + plain(ph.q), 'Read Aloud') +

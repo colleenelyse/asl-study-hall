@@ -1,21 +1,33 @@
 /* asl.cool/algebra1: "See it in real life" boxes (2026-12-13, from the picture list Colleen is making in chat:
    ASL port/algebra1-materials/Algebra 1 picture list.html, Part 2).
-   GEO.photos[lesson] = [{ src, alt, cap, q, a }]. A box shows only once its picture has arrived:
+   GEO.photos[lesson] = [{ src, alt, cap, q, a, ov }]. ov = numbers the site writes ON the picture: [x %, y %, text, size (% of picture width, default 2.4)].
+   Colleen's style rule (2026-12-13): one style per picture, chosen for the activity (realistic people and places, clean illustrations for
+   instruments and overhead plans), with blank surfaces so the site can fill in changing numbers. A box shows only once its picture has arrived:
    GEO.photoHave.real / .cartoon list the files that are on the site (img/real/<src>.jpg, img/cartoon/<src>.jpg).
    When a new zip comes in: copy the files, then add their names to photoHave. All numbers here match the site's own word problems. */
 window.GEO = window.GEO || {};
-GEO.photoHave = { real: {}, cartoon: {} };
+GEO.photoHave = {
+  real: { 'movie-snack-counter': 1, 'gym-signup-desk': 1, 'outdoor-thermometer': 1,      // batch 8
+    'movie-snack-counter-overlay': 1, 'gym-signup-desk-overlay': 1, 'rectangular-lawn': 1, 'table-measurement': 1 },      // batch 9
+  cartoon: { 'outdoor-thermometer': 1 }      // batch 9 (clean dial)
+};
 GEO.photos = {
   '1.1': [
-    { src: 'movie-snack-counter', alt: 'A movie theater snack counter with three tickets and two tubs of popcorn being paid for.',
+    { src: 'movie-snack-counter', alt: 'A movie theater snack counter: three tickets marked $11 each and two tubs of popcorn marked $6 each.',
+      ov: [[40.6, 82.5, '$11'], [48.4, 82.5, '$11'], [56.4, 82.5, '$11'], [44.7, 66, '$6'], [60.2, 66, '$6']],
       cap: 'Jordan buys <b>3 tickets</b> at $11 each and <b>2 popcorns</b> at $6 each. The total is 3 · 11 + 2 · 6. Order of operations says <b>multiply first</b>, then add, which is exactly how a cashier adds it up.',
       q: 'What is the total? What would you get if you went left to right instead (3 · 11 = 33, + 2 = 35, · 6)?', a: '3 · 11 + 2 · 6 = 33 + 12 = <b>$45</b>. Left to right gives 210, which makes no sense for 5 items. Multiplying first keeps each item with its own price.' },
-    { src: 'gym-signup-desk', alt: 'A teen signing up at a gym front desk, with treadmills and weights behind.',
+    { src: 'gym-signup-desk', alt: 'A teen signing up at a gym front desk. A sign on the desk says $15 to join and $20 a month.',
+      ov: [[86, 56, '$15 to join', 2.1], [86, 72.5, '$20 a month', 2.1]],
       cap: 'A gym charges a $15 sign-up fee plus $20 a month: <b>C = 15 + 20m</b>. To evaluate, put the number of months in for m.',
       q: 'How much do 6 months cost?', a: 'C = 15 + 20(6) = 15 + 120 = <b>$135</b>. Multiply 20 · 6 first, then add the fee.' },
     { src: 'outdoor-thermometer', alt: 'A round outdoor thermometer on a frosty window frame, with snow outside.',
       cap: 'The formula <b>F = 9C ÷ 5 + 32</b> changes Celsius to Fahrenheit. Put the Celsius number in for C and follow the order of operations.',
-      q: 'It is −10°C outside. What is that in °F?', a: 'F = 9(−10) ÷ 5 + 32 = −90 ÷ 5 + 32 = −18 + 32 = <b>14°F</b>.' }],
+      q: 'It is −10°C outside. What is that in °F?', a: 'F = 9(−10) ÷ 5 + 32 = −90 ÷ 5 + 32 = −18 + 32 = <b>14°F</b>.' },
+    { src: 'movie-snack-counter-overlay', alt: 'A movie theater snack counter with a menu board: popcorn $6, drinks $5, candy $4.',
+      ov: [[21.6, 21, 'Popcorn $6', 3.2], [50.6, 21, 'Drinks $5', 3.2], [78, 21, 'Candy $4', 3.2]],
+      cap: 'A snack order is an expression. For 2 popcorns, 3 drinks, and 1 candy, the cost is <b>2 · 6 + 3 · 5 + 1 · 4</b>. Each item\'s count is multiplied by its own price, then everything is added.',
+      q: 'What does that order cost? Why must you multiply before adding?', a: '12 + 15 + 4 = <b>$31</b>. Each count goes with its own price; adding first would mix up which price goes with which item.' }],
   '1.2': [
     { src: 'art-club-tshirts', alt: 'Teens at a school art club table folding stacks of T-shirts.',
       cap: 'The club sells shirts for $12 each, each shirt costs $5 to make, and they paid a $40 setup fee. Profit for x shirts is 12x − 5x − 40. <b>12x and −5x are like terms</b>, so they combine.',
@@ -62,7 +74,15 @@ GEO.photos = {
       q: 'Fatima has 50 feet of fence and wants the run 15 feet long. How wide can it be?', a: '50 = 2(15) + 2w → 50 = 30 + 2w → 2w = 20 → <b>w = 10 feet</b>.' },
     { src: 'circular-track', alt: 'A circular running path around a park pond seen from above, with one runner.',
       cap: 'The distance around a circle is <b>C = 2πr</b>. Solve for r by dividing both sides by 2π: r = C ÷ (2π).',
-      q: 'The track is 62.8 meters around. Use π ≈ 3.14 to find the radius.', a: 'r = 62.8 ÷ (2 · 3.14) = 62.8 ÷ 6.28 = <b>10 meters</b>.' }],
+      q: 'The track is 62.8 meters around. Use π ≈ 3.14 to find the radius.', a: 'r = 62.8 ÷ (2 · 3.14) = 62.8 ÷ 6.28 = <b>10 meters</b>.' },
+    { src: 'rectangular-lawn', alt: 'A rectangular lawn seen from straight above, 24 feet long, with an unknown width w, edged by mulch and bushes.',
+      ov: [[50, 19, 'length = 24 ft', 2.6], [17, 49, 'w = ?', 2.6]],
+      cap: 'Edging goes around the whole lawn, so it is the <b>perimeter</b>: P = 2l + 2w. Solve the formula for w first: <b>w = (P − 2l) ÷ 2</b>. Then any lawn is quick.',
+      q: 'This lawn takes 80 feet of edging. How wide is it?', a: 'w = (80 − 2 · 24) ÷ 2 = 32 ÷ 2 = <b>16 feet</b>. Check: 2(24) + 2(16) = 80 ✓.' },
+    { src: 'table-measurement', alt: 'A student measuring the length of a classroom table with a tape measure: 40 inches.',
+      ov: [[53, 72, '40 in', 2.6]],
+      cap: 'Area of a rectangle: <b>A = lw</b>. If you know the area and one side, solve for the other: <b>w = A ÷ l</b>.',
+      q: 'The tabletop has an area of 1,200 square inches, and she measures the length: 40 inches. How wide is it?', a: 'w = 1,200 ÷ 40 = <b>30 inches</b>.' }],
   '1.7': [
     { src: 'pizza-toppings', alt: 'A large pizza with four toppings in clear sections.',
       cap: 'A large pizza is $10 plus $2 for each topping. Liam paid $18. In words: base price + 2 × toppings = total, so <b>10 + 2t = 18</b>.',
@@ -72,7 +92,11 @@ GEO.photos = {
       q: 'After how many hours will the battery be at 20%?', a: '100 − 8h = 20 → 8h = 80 → <b>h = 10 hours</b>.' },
     { src: 'field-trip-fundraiser', alt: 'Students selling candy bars from a box at a school entrance table.',
       cap: 'The class has $120, sells candy bars for $2 each, and needs $300: <b>120 + 2c = 300</b>.',
-      q: 'How many candy bars must they sell?', a: '2c = 180, so <b>c = 90 candy bars</b>.' }],
+      q: 'How many candy bars must they sell?', a: '2c = 180, so <b>c = 90 candy bars</b>.' },
+    { src: 'gym-signup-desk-overlay', alt: 'A gym front desk with a sign: $25 to join, $15 a month. A teen talks with the worker.',
+      ov: [[52.9, 18, '$25 to join', 3.4], [52.9, 31, '$15 a month', 3.4]],
+      cap: 'Jordan\'s gym charges $25 to join and $15 a month. He has paid $130 so far. Turn the words into an equation: <b>25 + 15m = 130</b> (the fee once, plus $15 for each month).',
+      q: 'How many months has he been a member?', a: '15m = 105, so <b>m = 7 months</b>.' }],
   '2.1': [
     { src: 'elevator-capacity', alt: 'Inside a school elevator with a metal capacity plate on the wall.',
       cap: 'The elevator can carry <b>no more than</b> 2,000 pounds: w ≤ 2000. "No more than" means at most, so 2,000 itself is OK: <b>closed dot</b>.',
