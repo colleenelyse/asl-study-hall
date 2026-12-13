@@ -148,7 +148,7 @@ window.CC = window.CC || {};
 
   /* 2. Disc vs. drum (pads squeeze; shoes push out) */
   X.push({ id: 'discdrum', title: 'Disc brakes vs. drum brakes', units: ['brakes'], dur: 3.8, w: 620, h: 320,
-    match: /drum|brake shoes?|\bshoes\b|wheel cylinder|pads? (with|on|go with) discs?|squeezes? the rotor|friction material/i,
+    match: /drum|brake shoes?|\bshoes\b|wheel cylinder|pads? (with|on|go with) discs?|squeezes? the rotor|friction material|parts of a disc brake|disc called/i,
     skip: /1\/8|1\/16|3\/32|thick|lining left|minimum|ABS|how much/i,
     lesson: /^(Disc|Drum) brakes/i,
     cap: 'Disc brakes: the caliper squeezes two pads against the rotor. Drum brakes: the wheel cylinder pushes two shoes out against the inside of the drum. Pads go with discs, shoes go with drums.',
@@ -206,10 +206,10 @@ window.CC = window.CC || {};
 
   /* 4. The oil's path (data1.js "The oiling system (the path)") */
   X.push({ id: 'oilpath', title: 'The path oil takes', units: ['oil'], dur: 4.4, w: 620, h: 340,
-    match: /pickup|oil pump|passages?|galler|distribution system|bypass|path|oil pan.{0,40}(pump|filter)|order.{0,30}oil|sucks/i,
+    match: /pickup|oil pump|passages?|galler|distribution system|bypass|path|oil pan.{0,40}(pump|filter)|order.{0,30}oil|sucks|funnel/i,
     skip: /drain plug|change the oil|dipstick/i,
     lesson: /oiling system|path/i,
-    cap: 'Oil goes from the pan, up the pickup tube, through the pump, through the filter, into the passages to the moving parts, and then drains back to the pan. The pump comes before the filter.',
+    cap: 'Oil goes from the pan, up the pickup tube, through the pump, through the filter, into the passages to the moving parts, and then drains back to the pan. The pump comes before the filter. A funnel is a tool you pour with, not part of the oiling system.',
     art: function () {
       var s = '';
       s += '<rect x="140" y="40" width="300" height="222" rx="18" fill="#232749" stroke="#4a5080" stroke-width="3"/>';
@@ -322,7 +322,7 @@ window.CC = window.CC || {};
 
   /* 8. The tire code (finalstyle.js: Tire size P305/30R24 W88) */
   X.push({ id: 'tirecode', title: 'Reading a tire size: P305/30R24 W88', units: ['tires'], dur: 5.0, w: 640, h: 330,
-    match: /P\d{3}\/\d{2}\s?R\d{2}|section width|aspect ratio|rim (size|diameter)|load (index|rating)|speed (rating|letter)|\bLT\b|sidewall (code|numbers)|radial construction/i, skip: null,
+    match: /P\d{3}\/\d{2}\s?R\d{2}|section width|aspect ratio|rim (size|diameter)|load (index|rating)|speed (rating|letter)|\bLT\b|sidewall (code|numbers)|radial construction|the P at the start|in the code \d{2,3}[A-Z]\b/i, skip: null,
     lesson: /sidewall/i,
     cap: 'P305/30R24 W88: P = passenger car, 305 = width in millimeters, 30 = the sidewall is 30% as tall as the tire is wide, R = radial, 24 = fits a 24-inch rim, W = speed rating (168 mph), 88 = load index.',
     art: function () {
@@ -461,7 +461,7 @@ window.CC = window.CC || {};
 
   /* 13. Where the VIN is + 17 characters (data1.js "The VIN", "What each VIN character means") */
   X.push({ id: 'vin', title: 'The VIN: where it is and its 17 characters', units: ['vin'], dur: 5.0, w: 640, h: 330,
-    match: /\bVIN\b|17 characters|vehicle identification|check digit|model year|assembly plant|serial number|WMI/i,
+    match: /\bVIN\b|17 characters|vehicle identification|check digit|model year|assembly plant|serial number|WMI|engine code/i,
     skip: /marked|\brims?\b|wheels/i,
     lesson: /VIN/i,
     cap: 'Find the VIN on the dash at the bottom of the windshield (driver’s side) and on the driver’s door jamb sticker. It has 17 characters and never uses I, O, or Q. 1 to 3 = maker and country, 8 = engine, 9 = check digit, 10 = model year, 11 = plant, 12 to 17 = serial number.',
@@ -602,7 +602,7 @@ window.CC = window.CC || {};
   /* 17. Floating vs. fixed calipers (data2.js "Two kinds of calipers") */
   X.push({ id: 'caliper', title: 'Floating (sliding) vs. fixed calipers', units: ['brakes'], dur: 4.6, w: 620, h: 330,
     match: /(fixed|floating|sliding)\b.{0,40}caliper|caliper.{0,60}(fixed|floating|sliding|slides?\b|pins?\b)|pistons? on (both|one) sides?|types of calipers|kinds? of calipers?|fixed or sliding/i,
-    skip: /pulls?\b|one side when/i,
+    skip: /pulls? to one side|one side when/i,
     lesson: /calipers/i,
     cap: 'A floating (sliding) caliper has its piston or pistons on the inside only. The piston pushes the inner pad, and the caliper slides on its pins to pull the outer pad in. Most regular cars use these. A fixed caliper is bolted solid and has pistons on both sides of the rotor. Look at where the pistons are, not how many.',
     art: function () {
@@ -775,7 +775,7 @@ window.CC = window.CC || {};
   X.push({ id: 'dipstick', title: 'Checking the oil with the dipstick', units: ['oil', 'vin'], dur: 5.0, w: 640, h: 340,
     match: /dipstick|ADD mark|add and full|full and low|oil level|how much oil|level ground|check(ing)? the (engine )?oil|nothing; the oil/i,
     skip: /transmission/i,
-    lesson: /Checking the oil|Under-hood/i,
+    lesson: /Checking the oil/i,
     cap: 'Park on level ground with the engine off, and wait a few minutes so the oil drains back. Pull the dipstick out, wipe it, push it all the way back in, then pull it out and read it. The space between the ADD and FULL marks is about 1 quart. At ADD, add about 1 quart and check again. Halfway between, about half a quart. At FULL, add nothing.',
     art: function () {
       var s = '';
@@ -863,7 +863,7 @@ window.CC = window.CC || {};
 
   /* 25. Oil change: the drain plug and the filter (data1.js "Changing the oil (the order)") */
   X.push({ id: 'oilchange', title: 'Oil change: the drain plug and the filter', units: ['oil'], dur: 5.2, w: 640, h: 350,
-    match: /drain (plug|bolt)|oil filter|new filter|old filter|filter wrench|strap wrench|gasket|J-swipe|last thread|3\/4 turn|half a grunt|snug|drain pan/i,
+    match: /drain (plug|bolt)|oil filter|new filter|old filter|filter wrench|strap wrench|gasket|J-swipe|last thread|3\/4 turn|half a grunt|snug|drain pan|down your arm|plug comes out|temperature for the oil|barely warm/i,
     skip: /how often|miles|severe|big deal|why should you/i,
     lesson: /Changing the oil/i,
     cap: 'Start with the oil barely warm, lift the car safely, and put the drain pan under the plug. On the last threads, push the plug in; when it comes free, pull it away fast with a sideways J-swipe. Put it back with a new washer, good and snug (for your class: about half a grunt; on a real car: the torque number in the service manual). Check that the old gasket came off with the old filter, oil the new gasket, spin the filter on by hand until it touches, then turn it 1/2 to 3/4 more. In your class lab, clear the old filters out of the drain pan, then set yours in it to drain. Add oil at the fill cap, check for leaks and the dipstick, and recycle the old oil.',
@@ -992,7 +992,7 @@ window.CC = window.CC || {};
   X.push({ id: 'prices', title: 'Invoice, fair price, MSRP, and fees', units: ['usedcar'], dur: 4.6, w: 620, h: 330,
     match: /MSRP|invoice|fair (purchase )?price|sticker price|\btax|fees?\b|registration|on top of|aim to pay|prices line up|LOWEST/i,
     skip: /salvage|rebuilt|flood|supply|demand|more buyers|private seller|title isn/i,
-    lesson: /Price words|Money and the market/i,
+    lesson: /Price words/i,
     cap: 'Invoice is about what the dealer paid the maker for the car. The fair purchase price is what people in your area are actually paying (from sites like Kelley Blue Book or Edmunds), so aim for it. MSRP (Manufacturer’s Suggested Retail Price) is the sticker price, usually the highest. Usually: invoice, then fair purchase price, then MSRP. Sales tax, title, and registration fees are added on top of the price.',
     art: function () {
       var s = '', BASE = 270;
@@ -1611,6 +1611,559 @@ window.CC = window.CC || {};
       return s;
     } });
 
+  /* ---------- fourth set (2026-12-14): the last big groups of questions without an animation ---------- */
+  var SKIN = ['#8d5524', '#f1c27d', '#c68642', '#5c3a21', '#e0ac69', '#a8703f'];
+  /* a simple person (head and shoulders), feet at x, y */
+  function person(x, y, skin, shirt, k) {
+    k = k || 1;
+    return '<g transform="translate(' + x + ' ' + y + ') scale(' + k + ')"><circle cx="0" cy="-30" r="9" fill="' + skin + '"/><path d="M-13 0 Q-12 -18 0 -19 Q12 -18 13 0 Z" fill="' + shirt + '"/></g>';
+  }
+  /* a small car seen from the side, about 56 x 24, top left at x, y */
+  function miniCar(x, y, col) {
+    return '<g transform="translate(' + x + ' ' + y + ')"><path d="M0 18 V10 Q1 4 8 4 L14 4 L20 -4 H36 L42 4 H50 Q56 5 56 12 V18 Z" fill="' + (col || '#a685f2') + '"/><path d="M21 -1 L17 4 H27 V-1 Z M30 -1 V4 H40 L36 -1 Z" fill="#1b1e3a"/>' +
+      '<circle cx="13" cy="18" r="5" fill="#23253a" stroke="#4a5080" stroke-width="1.5"/><circle cx="43" cy="18" r="5" fill="#23253a" stroke="#4a5080" stroke-width="1.5"/></g>';
+  }
+  /* a line clipped to a rectangle (for the tire cords) */
+  function clipLine(x1, y1, x2, y2, rx, ry, rw, rh, col, w) {
+    var dx = x2 - x1, dy = y2 - y1, p = [-dx, dx, -dy, dy], q = [x1 - rx, rx + rw - x1, y1 - ry, ry + rh - y1], u0 = 0, u1 = 1;
+    for (var i = 0; i < 4; i++) {
+      if (p[i] === 0) { if (q[i] < 0) return ''; continue; }
+      var u = q[i] / p[i];
+      if (p[i] < 0) { if (u > u1) return ''; if (u > u0) u0 = u; } else { if (u < u0) return ''; if (u < u1) u1 = u; }
+    }
+    return '<line x1="' + (x1 + u0 * dx).toFixed(1) + '" y1="' + (y1 + u0 * dy).toFixed(1) + '" x2="' + (x1 + u1 * dx).toFixed(1) + '" y2="' + (y1 + u1 * dy).toFixed(1) + '" stroke="' + col + '" stroke-width="' + (w || 2) + '"/>';
+  }
+  /* the side-view car of the jack explainer, as a string (60..568 wide, 96..256 tall) */
+  var SIDECAR = '<path d="M60 200 V170 Q62 150 90 148 L190 144 L250 104 Q262 96 280 96 H400 Q420 96 434 108 L480 144 L540 150 Q566 154 568 176 V200 Z" fill="#a685f2" stroke="#d6c8ff" stroke-width="2"/>' +
+    '<path d="M262 110 L232 142 H330 V110 Z M342 110 V142 H462 L428 112 Q420 108 410 110 Z" fill="#1b1e3a"/>' +
+    '<circle cx="150" cy="226" r="30" fill="#23253a" stroke="#4a5080" stroke-width="3"/><circle cx="150" cy="226" r="13" fill="' + STEEL + '"/>' +
+    '<circle cx="470" cy="226" r="30" fill="#23253a" stroke="#4a5080" stroke-width="3"/><circle cx="470" cy="226" r="13" fill="' + STEEL + '"/>';
+
+  /* 43. Under the hood (data1.js "Under-hood checks"; the hood-* photos in pics.js) */
+  X.push({ id: 'underhood', title: 'Under the hood: find each part', units: ['vin', 'oil', 'road', 'brakes'], dur: 5.2, w: 640, h: 360,
+    match: /yellow ring|the image is\?|\bbattery\b|drive \(accessory\) belt|drive\/accessory belt|serpentine|loose or worn belt|coolant \(radiator\) hoses|coolant hoses?|radiator hose|radiator cap|50% antifreeze|50\/50|left side|oil fill cap|this spot|brake fluid reservoir (usually|on most)|parts can you see|left and right on a car/i,
+    skip: /\blevel\b|dipstick|transmission|overheat/i,
+    lesson: /Under-hood/i,
+    cap: 'Standing at the front bumper looking in: the battery has a + and a − post. The drive (accessory) belt is flat and ribbed and loops around pulleys; a loose or worn one squeals. The coolant hoses are thick, round tubes between the engine and the radiator. Never open a hot radiator cap: the coolant is under pressure and can spray and burn you. Coolant is mixed 50/50 antifreeze and water. New oil goes in at the oil fill cap; the dipstick only checks the level. The brake fluid reservoir sits on the master cylinder, by the firewall on the driver’s side. The washer tank has a blue cap. Left and right mean as if you sit in the driver’s seat, so the left side is the driver’s side.',
+    art: function () {
+      var s = '';
+      s += tx(18, 24, 'Passenger side', { s: 13, f: MUTE });
+      s += g(A('exPop', 0.45, 4.4), tx(420, 24, 'Driver’s side = the car’s LEFT', { a: 'end', s: 13, f: YEL, w: 800 }));
+      s += '<rect x="14" y="34" width="408" height="290" rx="16" fill="#141833" stroke="#353a62" stroke-width="2"/>';
+      s += tx(218, 50, 'firewall (by the windshield)', { a: 'middle', s: 12, f: MUTE });
+      s += tx(218, 346, 'front bumper: you stand here, looking in', { a: 'middle', s: 12, f: MUTE });
+      /* the engine */
+      s += '<rect x="132" y="96" width="168" height="120" rx="10" fill="#232749" stroke="#4a5080" stroke-width="2"/>' + tx(216, 204, 'engine', { a: 'middle', s: 12, f: MUTE });
+      /* the radiator across the front, hoses, belt */
+      s += '<rect x="110" y="288" width="220" height="24" rx="3" fill="#3a3f5c" stroke="#6b72a8" stroke-width="2"/>';
+      for (var k = 0; k < 21; k++) s += '<line x1="' + (118 + 10 * k) + '" y1="291" x2="' + (118 + 10 * k) + '" y2="309" stroke="#5a6080" stroke-width="1.5"/>';
+      var P = [
+        [0.3, 72, 140, '<rect x="26" y="110" width="80" height="52" rx="5" fill="#2f3350" stroke="#6b72a8" stroke-width="2"/><rect x="38" y="102" width="14" height="8" fill="#e8354b"/><rect x="80" y="102" width="14" height="8" fill="' + LITE + '"/>' + tx(45, 128, '+', { a: 'middle', s: 16, f: '#ff6b6b', w: 900 }) + tx(87, 128, '−', { a: 'middle', s: 16, w: 900 })],
+        [0.75, 126, 258, '<path d="M147 240 A13 13 0 0 1 160 227 L270 224 A14 14 0 0 1 284 238 A14 14 0 0 1 270 252 L214 261 L160 253 A13 13 0 0 1 147 240 Z" fill="none" stroke="#15171f" stroke-width="6" stroke-linejoin="round"/>' +
+          '<circle cx="160" cy="240" r="11" fill="' + STEEL + '"/><circle cx="214" cy="252" r="7" fill="' + STEEL + '"/><circle cx="270" cy="238" r="12" fill="' + STEEL + '"/><circle cx="160" cy="240" r="3" fill="#3a3f5c"/><circle cx="270" cy="238" r="3" fill="#3a3f5c"/>'],
+        [1.2, 352, 272, '<path d="M296 200 C 336 206, 342 252, 316 288" fill="none" stroke="#15171f" stroke-width="11" stroke-linecap="round"/><path d="M296 200 C 336 206, 342 252, 316 288" fill="none" stroke="#2b2d3a" stroke-width="6"/>' +
+          '<path d="M136 200 C 108 214, 108 258, 128 288" fill="none" stroke="#15171f" stroke-width="11" stroke-linecap="round"/><path d="M136 200 C 108 214, 108 258, 128 288" fill="none" stroke="#2b2d3a" stroke-width="6"/>'],
+        [1.65, 248, 282, '<circle cx="220" cy="282" r="9" fill="' + LITE + '" stroke="#1b1d2a" stroke-width="2"/><circle cx="220" cy="282" r="3" fill="#5a6080"/>'],
+        [2.1, 384, 184, '<rect x="360" y="152" width="48" height="56" rx="8" fill="rgba(255,140,190,.30)" stroke="#ff9ac4" stroke-width="2"/><rect x="363" y="176" width="42" height="29" rx="5" fill="#ff8fbf" opacity=".7"/><circle cx="384" cy="150" r="6" fill="#e9ecf8"/>'],
+        [2.55, 172, 160, '<circle cx="172" cy="124" r="13" fill="#2b2d3a" stroke="#ffd34d" stroke-width="2.5"/>' + tx(172, 128, 'OIL', { a: 'middle', s: 9, f: '#ffd34d', w: 900 })],
+        [3.0, 250, 160, '<line x1="272" y1="134" x2="272" y2="164" stroke="#ffd34d" stroke-width="3"/><circle cx="272" cy="126" r="8" fill="none" stroke="#ffd34d" stroke-width="4"/>'],
+        [3.45, 334, 62, '<rect x="352" y="74" width="52" height="16" rx="3" fill="' + STEEL + '"/><rect x="358" y="52" width="40" height="22" rx="4" fill="rgba(255,201,74,.35)" stroke="' + LITE + '" stroke-width="2"/><rect x="370" y="44" width="16" height="8" rx="2" fill="#ffd34d"/><path d="M378 90 V104 H340" fill="none" stroke="' + STEEL + '" stroke-width="3"/>'],
+        [3.9, 61, 270, '<rect x="26" y="236" width="70" height="56" rx="8" fill="rgba(124,184,255,.22)" stroke="#7cb8ff" stroke-width="2"/><rect x="29" y="258" width="64" height="31" rx="5" fill="#3d8bff" opacity=".55"/><circle cx="44" cy="234" r="8" fill="#3d8bff"/>']];
+      var L = [['Battery', '+ and − posts'], ['Drive (accessory) belt', 'flat, ribbed; loose = squeal'], ['Coolant hoses', 'thick, round: engine ↔ radiator'], ['Radiator cap', 'NEVER open it hot: it sprays'],
+        ['Coolant overflow tank', 'mix: 50/50 antifreeze + water'], ['Oil fill cap', 'pour new oil in here'], ['Oil dipstick', 'often yellow: checks the level'], ['Brake fluid reservoir', 'on the master cylinder'], ['Washer fluid tank', 'blue cap']];
+      P.forEach(function (p, i) {
+        s += g(A('exPop', 0.45, p[0]), p[3] + bd(p[1], p[2], i + 1));
+        var y = 48 + 32 * i;
+        s += g(A('exIn', 0.4, p[0]), bd(440, y - 5, i + 1) + tx(456, y, L[i][0], { s: 13, w: 800 }) + tx(456, y + 14, L[i][1], { s: 11, f: i === 3 ? '#ff8fab' : MUTE }));
+      });
+      return s;
+    } });
+
+  /* 44. Reading the brake fluid level (pics.js brake-low, brake-ok, brake-over; data2.js "The path, pedal to wheel") */
+  X.push({ id: 'brakelevel', title: 'Reading the brake fluid level: MIN and MAX', units: ['vin', 'brakes'], dur: 4.6, w: 620, h: 330,
+    match: /brake fluid level|level in the brake fluid|MIN (and|line)|MAX line|over-?fill/i,
+    skip: null,
+    lesson: null,
+    cap: 'Read the brake fluid through the clear plastic of the reservoir, without opening it: an open cap lets in moist air, and brake fluid soaks up water. Between MIN and MAX is just right. Below MIN is low, which can mean worn pads or a leak: add the DOT fluid named on the cap and have the brakes checked. Above MAX is over-full: it can overflow when it warms up, and brake fluid eats paint.',
+    art: function () {
+      var s = '';
+      s += g(A('exFade', 0.4, 0.2), '<ellipse cx="166" cy="24" rx="14" ry="8" fill="none" stroke="' + INK + '" stroke-width="2.5"/><circle cx="166" cy="24" r="4" fill="' + INK + '"/>' + tx(188, 29, 'Look through the clear plastic. Don’t open it.', { s: 15, w: 800 }));
+      var T = [[110, 178, 'LOW', '#ff8fab', 'below the MIN line', 'worn pads or a leak:', 'add the DOT fluid on the cap', 0.6],
+        [310, 126, 'JUST RIGHT', '#5fe0a0', 'between MIN and MAX', 'nothing to add', '', 1.8],
+        [510, 76, 'OVER-FULL', YEL, 'above the MAX line', 'can overflow when warm;', 'brake fluid eats paint', 3.0]];
+      T.forEach(function (p) {
+        var cx = p[0], t = p[7];
+        s += '<rect x="' + (cx - 20) + '" y="46" width="40" height="14" rx="3" fill="#ffd34d"/>';
+        s += '<rect x="' + (cx - 60) + '" y="60" width="120" height="150" rx="12" fill="rgba(255,255,255,.06)" stroke="' + LITE + '" stroke-width="2"/>';
+        s += '<rect x="' + (cx - 57) + '" y="' + p[1] + '" width="114" height="' + (207 - p[1]) + '" rx="8" fill="' + FLUID + '" opacity=".8"' + A('exScaleY', 1.0, t, { v: '--sy:0;--o:center bottom' }) + '/>';
+        s += '<path d="M' + (cx - 60) + ' 92 H' + (cx + 20) + ' M' + (cx - 60) + ' 160 H' + (cx + 20) + '" stroke="' + INK + '" stroke-width="2" stroke-dasharray="6 4"/>';
+        s += tx(cx + 54, 96, 'MAX', { a: 'end', s: 12, w: 900 }) + tx(cx + 54, 164, 'MIN', { a: 'end', s: 12, w: 900 });
+        s += g(A('exPop', 0.45, t + 0.7), tx(cx, 236, p[2], { a: 'middle', s: 17, w: 900, f: p[3] }) + tx(cx, 256, p[4], { a: 'middle', s: 13, w: 800 }) +
+          tx(cx, 276, p[5], { a: 'middle', s: 12, f: MUTE }) + (p[6] ? tx(cx, 292, p[6], { a: 'middle', s: 12, f: MUTE }) : ''));
+      });
+      s += g(A('exFade', 0.5, 4.1), tx(310, 320, 'An open cap lets in moist air, and brake fluid soaks up water.', { a: 'middle', s: 13, f: MUTE }));
+      return s;
+    } });
+
+  /* 45. A hard stop (data2.js "Disc brakes": front 80%; "The path": proportioning valve; "How brakes stop a car" and "Types of brake systems": skids and ABS) */
+  X.push({ id: 'hardstop', title: 'A hard stop: front brakes, skids, and ABS', units: ['brakes'], dur: 5.2, w: 640, h: 350,
+    match: /80%|20%|front brakes do|rear (wheels|brakes) do|how much of the (stopping|braking)|proportioning|\bABS\b|skid|breaks friction|lose grip|stops (the car )?(the )?fastest|front and the rear/i,
+    skip: null,
+    lesson: null,
+    cap: 'When you brake, the car’s weight shifts forward, so the front brakes do about 80% of the stopping and the rears about 20%. That is why the fronts are almost always disc brakes. The proportioning valve sends less pressure to the rear, so the back wheels don’t lock first. The fastest stop is a tire braking hard, just short of skidding. A locked, skidding tire stops slower and can’t steer. ABS keeps the tires near that point for you: the pedal buzzes or pulses, so keep a steady, firm foot on it and steer. Don’t pump the pedal; pumping is for cars without ABS.',
+    art: function () {
+      var s = '';
+      /* the car dips its nose */
+      s += '<line x1="20" y1="129" x2="300" y2="129" stroke="#4a5080" stroke-width="3"/>';
+      s += '<g transform="rotate(2.5 150 126)">' + g(A('exRot', 0.6, 0.3, { v: '--r:-2.5deg;--tb:view-box;--o:150px 126px' }), '<g transform="translate(14 13) scale(.46)">' + SIDECAR + '</g>') + '</g>';
+      s += g(A('exFade', 0.4, 0.8), arrow(120, 38, 236, 38, YEL, 4) + tx(178, 28, 'weight shifts forward', { a: 'middle', s: 13, f: YEL, w: 800 }));
+      s += tx(298, 148, 'front →', { a: 'end', s: 12, f: MUTE });
+      /* the two bars */
+      s += tx(330, 58, 'Front', { s: 15, w: 800 }) + '<rect x="400" y="42" width="210" height="20" rx="6" fill="#2a2f55"/>';
+      s += '<rect x="400" y="42" width="168" height="20" rx="6" fill="#4ab0f5"' + A('exScaleX', 0.8, 0.9, { v: '--sx:0;--o:left center' }) + '/>' + g(A('exFade', 0.3, 1.6), tx(574, 58, '80%', { s: 16, w: 900 }));
+      s += tx(330, 112, 'Rear', { s: 15, w: 800 }) + '<rect x="400" y="96" width="210" height="20" rx="6" fill="#2a2f55"/>';
+      s += '<rect x="400" y="96" width="42" height="20" rx="6" fill="#a685f2"' + A('exScaleX', 0.8, 0.9, { v: '--sx:0;--o:left center' }) + '/>' + g(A('exFade', 0.3, 1.6), tx(450, 112, '20%', { s: 16, w: 900 }));
+      s += tx(330, 30, 'Share of the stopping', { s: 13, f: MUTE });
+      s += g(A('exFade', 0.4, 1.8), tx(330, 140, 'So the fronts are almost always disc.', { s: 13, w: 800 }) + tx(330, 158, 'Proportioning valve: less to the rear,', { s: 12, f: MUTE }) + tx(330, 173, 'so the back wheels don’t lock first.', { s: 12, f: MUTE }));
+      /* three panels: skid, just short of a skid, ABS */
+      function tire(cx, cy) {
+        var t = '<circle cx="' + cx + '" cy="' + cy + '" r="24" fill="#23253a" stroke="#4a5080" stroke-width="3"/><circle cx="' + cx + '" cy="' + cy + '" r="10" fill="' + STEEL + '"/>';
+        for (var k = 0; k < 6; k++) { var a = k * Math.PI / 3; t += '<line x1="' + (cx + 11 * Math.cos(a)).toFixed(1) + '" y1="' + (cy + 11 * Math.sin(a)).toFixed(1) + '" x2="' + (cx + 22 * Math.cos(a)).toFixed(1) + '" y2="' + (cy + 22 * Math.sin(a)).toFixed(1) + '" stroke="#5a6080" stroke-width="2"/>'; }
+        return t;
+      }
+      var X0 = [14, 222, 430];
+      X0.forEach(function (x0) { s += panel(x0, 184, 200, 158); });
+      /* 1. locked */
+      s += '<line x1="24" y1="284" x2="204" y2="284" stroke="#4a5080" stroke-width="2"/>';
+      s += drawPath('M40 282 H96', '#05060c', 6, 0.9, 2.2);
+      s += g(A('exMove', 0.9, 2.2, { v: '--dx:-50px', e: 'ease-out' }), tire(110, 258));
+      s += tx(26, 206, 'Locked and skidding', { s: 14, w: 900, f: '#ff8fab' }) + g(A('exPop', 0.4, 3.0), check(196, 226, false));
+      s += tx(26, 314, 'Stops slower', { s: 13 }) + tx(26, 332, 'and can’t steer', { s: 13 });
+      /* 2. just short of a skid */
+      s += '<line x1="232" y1="284" x2="412" y2="284" stroke="#4a5080" stroke-width="2"/>';
+      s += g(A('exMove', 0.9, 2.2, { v: '--dx:-50px', e: 'ease-out' }), g(A('exSpin', 0.9, 2.2, { e: 'ease-out' }), tire(318, 258)));
+      s += tx(234, 206, 'Just short of a skid', { s: 14, w: 900, f: '#5fe0a0' }) + g(A('exPop', 0.4, 3.2), check(404, 226, true));
+      s += tx(234, 314, 'The most grip:', { s: 13 }) + tx(234, 332, 'the fastest stop', { s: 13, w: 800 });
+      /* 3. ABS */
+      s += tx(442, 206, 'ABS keeps it there', { s: 14, w: 900, f: YEL }) + tx(442, 224, 'The pedal buzzes or pulses.', { s: 12, f: MUTE });
+      s += g(A('exBob', 0.14, 3.4, { n: 10, e: 'linear', v: '--dy:3px' }), '<line x1="600" y1="232" x2="590" y2="262" stroke="' + LITE + '" stroke-width="5" stroke-linecap="round"/><rect x="572" y="258" width="34" height="10" rx="3" fill="' + STEEL + '"/>');
+      s += g(A('exPop', 0.4, 3.6), tx(442, 290, '✓ Keep a steady foot; steer', { s: 12, w: 800, f: '#5fe0a0' }));
+      s += g(A('exPop', 0.4, 4.0), tx(442, 312, '✗ Don’t pump the pedal', { s: 12, w: 800, f: '#ff8fab' }) + tx(442, 328, 'pumping is for no-ABS cars', { s: 11, f: MUTE }));
+      return s;
+    } });
+
+  /* 46. What the brake pedal tells you (data2.js "Symptoms") */
+  X.push({ id: 'brakesym', title: 'What the brake pedal is telling you', units: ['brakes'], dur: 5.0, w: 640, h: 330,
+    match: /\bsoft\b|sinks?\b|spongy|puls(e|es|ing|ation)|warped|uneven rotor|pulls? to one side/i,
+    skip: /\bABS\b/,
+    lesson: null,
+    cap: 'A soft pedal that sinks toward the floor means air in the lines, low fluid, or a leak: air squeezes, but fluid doesn’t. A pulsing pedal means warped (uneven) rotors: the pads grab and let go as the rotor spins. If the car pulls to one side when you brake, a caliper on one side is stuck or leaking, so that side grabs harder. Squeal or grinding is the pads. A buzzing pedal in a hard stop is ABS, which is normal.',
+    art: function () {
+      var s = '', X0 = [14, 222, 430];
+      X0.forEach(function (x0) { s += panel(x0, 14, 200, 268); });
+      /* 1. soft, sinking pedal */
+      var a = 14;
+      s += tx(a + 100, 40, 'Soft, sinking pedal', { a: 'middle', s: 15, w: 900, f: '#ff8fab' });
+      s += '<line x1="' + (a + 30) + '" y1="186" x2="' + (a + 170) + '" y2="186" stroke="#4a5080" stroke-width="3"/>' + tx(a + 168, 180, 'floor', { a: 'end', s: 11, f: MUTE });
+      s += '<path d="M' + (a + 66) + ' 112 H' + (a + 134) + '" stroke="#a4aaca" stroke-width="1.5" stroke-dasharray="4 4"/>' + tx(a + 140, 116, 'normal', { s: 11, f: MUTE });
+      s += '<rect x="' + (a + 96) + '" y="56" width="8" height="116" fill="' + LITE + '"' + A('exScaleY', 1.0, 0.4, { v: '--sy:.4;--o:center top', e: 'ease-in' }) + '/>';
+      s += '<rect x="' + (a + 76) + '" y="170" width="48" height="12" rx="3" fill="' + STEEL + '"' + A('exMove', 1.0, 0.4, { v: '--dy:-70px', e: 'ease-in' }) + '/>';
+      s += g(A('exPop', 0.4, 1.4), tx(a + 30, 166, 'sinks!', { s: 13, w: 900, f: '#ff8fab' }));
+      s += '<rect x="' + (a + 20) + '" y="198" width="160" height="10" rx="3" fill="' + FLUID + '" opacity=".85"/>';
+      [60, 110, 150].forEach(function (x, i) { s += '<circle cx="' + (a + x) + '" cy="203" r="4" fill="#ffffff"' + A('exPop', 0.4, 0.6 + i * 0.2) + '/>'; });
+      s += tx(a + 100, 228, 'Air in the lines,', { a: 'middle', s: 14, w: 900 }) + tx(a + 100, 246, 'low fluid, or a leak', { a: 'middle', s: 14, w: 900 }) + tx(a + 100, 268, 'Air squeezes; fluid doesn’t.', { a: 'middle', s: 12, f: MUTE });
+      /* 2. pulsing pedal */
+      var b = 222, rd = '';
+      s += tx(b + 100, 40, 'Pulsing pedal', { a: 'middle', s: 15, w: 900, f: YEL });
+      for (var k = 0; k <= 72; k++) { var an = k * 5 * Math.PI / 180, r = 46 + 4 * Math.sin(an * 3); rd += (k ? 'L' : 'M') + (b + 72 + r * Math.cos(an)).toFixed(1) + ' ' + (120 + r * Math.sin(an)).toFixed(1); }
+      s += g(A('exSpin', 0.8, 0.6, { n: 4, e: 'linear', v: '--tb:view-box;--o:' + (b + 72) + 'px 120px' }), '<path d="' + rd + 'Z" fill="#b8bfd0" stroke="#e9ecf8" stroke-width="2"/><circle cx="' + (b + 72) + '" cy="120" r="16" fill="#5a6080"/><circle cx="' + (b + 72) + '" cy="96" r="4" fill="#5a6080"/>');
+      s += g(A('exBob', 0.16, 0.6, { n: 18, e: 'linear', v: '--dy:5px' }), '<line x1="' + (b + 170) + '" y1="70" x2="' + (b + 166) + '" y2="150" stroke="' + LITE + '" stroke-width="5" stroke-linecap="round"/><rect x="' + (b + 148) + '" y="146" width="36" height="11" rx="3" fill="' + STEEL + '"/>');
+      s += tx(b + 72, 186, 'uneven rotor', { a: 'middle', s: 11, f: MUTE });
+      s += tx(b + 100, 228, 'Warped (uneven)', { a: 'middle', s: 14, w: 900 }) + tx(b + 100, 246, 'rotors', { a: 'middle', s: 14, w: 900 }) + tx(b + 100, 268, 'The pads grab and let go.', { a: 'middle', s: 12, f: MUTE });
+      /* 3. pulls to one side */
+      var c = 430, cx = c + 100;
+      s += tx(cx, 40, 'Pulls to one side', { a: 'middle', s: 15, w: 900, f: '#7cc8ff' });
+      s += drawPath('M' + cx + ' 204 C ' + cx + ' 160, ' + (cx - 6) + ' 120, ' + (cx - 40) + ' 70', '#7cc8ff', 2.5, 1.0, 2.6);
+      var car = '<rect x="' + (cx - 20) + '" y="96" width="40" height="76" rx="10" fill="#a685f2"/><rect x="' + (cx - 14) + '" y="108" width="28" height="16" rx="3" fill="#1b1e3a"/>' +
+        '<rect x="' + (cx - 28) + '" y="104" width="8" height="18" rx="2" fill="#23253a"/><rect x="' + (cx + 20) + '" y="104" width="8" height="18" rx="2" fill="#23253a"/>' +
+        '<rect x="' + (cx - 28) + '" y="146" width="8" height="18" rx="2" fill="#23253a"/><rect x="' + (cx + 20) + '" y="146" width="8" height="18" rx="2" fill="#23253a"/>' +
+        '<rect x="' + (cx - 33) + '" y="106" width="6" height="12" rx="2" fill="#ff5a6e"' + A('exFlash', 1.0, 2.8) + '/>';
+      s += '<g transform="rotate(-16 ' + cx + ' 134)">' + g(A('exRot', 1.0, 2.6, { v: '--r:16deg;--tb:view-box;--o:' + cx + 'px 134px', e: 'ease-in-out' }), car) + '</g>';
+      s += g(A('exPop', 0.4, 3.4), tx(c + 14, 92, 'stuck', { s: 11, f: '#ff8fab', w: 800 }));
+      s += tx(cx, 228, 'A stuck or leaking', { a: 'middle', s: 14, w: 900 }) + tx(cx, 246, 'caliper on one side', { a: 'middle', s: 14, w: 900 }) + tx(cx, 268, 'That side grabs harder.', { a: 'middle', s: 12, f: MUTE });
+      s += g(A('exFade', 0.5, 4.2), tx(320, 310, 'Squeal or grinding = the pads. A buzzing pedal in a hard stop = ABS, which is normal.', { a: 'middle', s: 13, f: MUTE }));
+      return s;
+    } });
+
+  /* 47. Kinds of brake systems (data2.js "How brakes stop a car", "The path, pedal to wheel", "Types of brake systems") */
+  X.push({ id: 'brakehist', title: 'Rods, hydraulics, air brakes, and the parking brake', units: ['brakes'], dur: 5.0, w: 640, h: 350,
+    match: /\brods?\b|levers?\b|pneumatic|compressed air|air brakes|\bsemi|flexible hose|steel line|parking|emergency\) brake|mechanical cable/i,
+    skip: null,
+    lesson: /Types of brake systems/i,
+    cap: 'The first brakes used rods and levers. The parts rusted and stuck, bent, flexed, and stretched, and it was hard to make the push change direction. Hydraulics fixed all of that: brake fluid can’t be squeezed, so the push goes through steel lines along the body and a flexible rubber hose at each wheel, so the wheel can move and steer. Big semi trucks use air brakes (pneumatics: compressed air). For your class: the parking (emergency) brake is mechanical: a cable, so it works even if the hydraulics fail. On a real car: many newer cars have an electronic parking brake, a button with a small motor at each rear brake.',
+    art: function () {
+      var s = '', C = [['Rods and levers', 'the first brakes', MUTE], ['Hydraulics', 'cars: brake fluid', '#4ab0f5'], ['Air brakes', 'big semi trucks', '#5fe0a0'], ['Parking brake', 'the emergency brake', YEL]];
+      C.forEach(function (c, i) {
+        var x0 = 14 + 156 * i, t = 0.3 + i * 1.1;
+        s += panel(x0, 14, 150, 296, i ? c[2] : '#353a62');
+        s += g(A('exPop', 0.45, t), tx(x0 + 75, 40, c[0], { a: 'middle', s: 15, w: 900, f: c[2] === MUTE ? INK : c[2] }) + tx(x0 + 75, 58, c[1], { a: 'middle', s: 12, f: MUTE }));
+      });
+      /* 1. rods: they rust, stick, and bend */
+      var a = 14;
+      s += '<line x1="' + (a + 24) + '" y1="76" x2="' + (a + 32) + '" y2="150" stroke="' + LITE + '" stroke-width="5" stroke-linecap="round"/><rect x="' + (a + 18) + '" y="146" width="26" height="9" rx="2" fill="' + STEEL + '"/>';
+      s += '<path d="M' + (a + 30) + ' 112 H' + (a + 84) + ' L' + (a + 98) + ' 126 L' + (a + 112) + ' 118" fill="none" stroke="' + STEEL + '" stroke-width="4" stroke-linejoin="round"/><circle cx="' + (a + 84) + '" cy="112" r="4" fill="' + LITE + '"/>';
+      s += '<circle cx="' + (a + 124) + '" cy="132" r="16" fill="none" stroke="' + STEEL + '" stroke-width="5"/><line x1="' + (a + 112) + '" y1="118" x2="' + (a + 118) + '" y2="122" stroke="' + STEEL + '" stroke-width="4"/>';
+      [[48, 112], [66, 111], [92, 122], [104, 121], [118, 142]].forEach(function (p, k) { s += '<circle cx="' + (a + p[0]) + '" cy="' + p[1] + '" r="3.5" fill="#b5652e"' + A('exPop', 0.3, 0.6 + k * 0.12) + '/>'; });
+      s += g(A('exPop', 0.4, 1.2), check(a + 130, 84, false));
+      s += g(A('exIn', 0.4, 0.8), tx(a + 10, 196, 'Rusted and stuck', { s: 12 }) + tx(a + 10, 216, 'Bent, flexed,', { s: 12 }) + tx(a + 10, 232, 'and stretched', { s: 12 }) + tx(a + 10, 252, 'Hard to make the', { s: 12 }) + tx(a + 10, 268, 'push turn corners', { s: 12 }));
+      /* 2. hydraulics: steel line, then a rubber hose at the wheel */
+      var b = 170;
+      s += '<rect x="' + (b + 10) + '" y="82" width="34" height="18" rx="3" fill="' + STEEL + '"/>' + '<path d="M' + (b + 44) + ' 91 H' + (b + 92) + '" stroke="' + STEEL + '" stroke-width="5"/>';
+      s += drawPath('M' + (b + 44) + ' 91 H' + (b + 92), FLUID, 2.5, 0.6, 1.5);
+      s += g(A('exSweep', 0.9, 2.0, { n: 2, e: 'ease-in-out', v: '--r:8deg;--tb:view-box;--o:' + (b + 92) + 'px 91px' }), '<path d="M' + (b + 92) + ' 91 C ' + (b + 108) + ' 91, ' + (b + 110) + ' 114, ' + (b + 120) + ' 120" fill="none" stroke="#2b2d3a" stroke-width="7" stroke-linecap="round"/>' +
+        '<circle cx="' + (b + 124) + '" cy="136" r="18" fill="#23253a" stroke="#4a5080" stroke-width="3"/><circle cx="' + (b + 124) + '" cy="136" r="7" fill="' + STEEL + '"/>');
+      s += tx(b + 66, 80, 'steel line', { a: 'middle', s: 10, f: MUTE }) + tx(b + 82, 168, 'rubber hose', { a: 'middle', s: 10, f: MUTE });
+      s += g(A('exIn', 0.4, 1.9), tx(b + 10, 196, 'Fluid can’t be', { s: 12 }) + tx(b + 10, 212, 'squeezed.', { s: 12 }) + tx(b + 10, 232, 'Steel lines on', { s: 12 }) + tx(b + 10, 248, 'the body; a rubber', { s: 12 }) +
+        tx(b + 10, 264, 'hose at each wheel,', { s: 12 }) + tx(b + 10, 280, 'so it can move', { s: 12, w: 800 }) + tx(b + 10, 296, 'and steer', { s: 12, w: 800 }));
+      /* 3. air brakes */
+      var c = 326;
+      s += '<rect x="' + (c + 10) + '" y="80" width="80" height="44" rx="3" fill="#3a3f5c"/><path d="M' + (c + 92) + ' 124 V96 Q' + (c + 92) + ' 90 ' + (c + 98) + ' 90 H' + (c + 118) + ' L' + (c + 132) + ' 106 V124 Z" fill="#4ab0a0"/><path d="M' + (c + 100) + ' 95 H' + (c + 116) + ' L' + (c + 126) + ' 106 H' + (c + 100) + ' Z" fill="#1b1e3a"/>';
+      [[28, 128], [72, 128], [118, 128]].forEach(function (w) { s += '<circle cx="' + (c + w[0]) + '" cy="' + w[1] + '" r="9" fill="#23253a" stroke="#4a5080" stroke-width="2"/>'; });
+      s += '<rect x="' + (c + 36) + '" y="146" width="60" height="16" rx="8" fill="#5fe0a0"/>' + tx(c + 66, 158, 'AIR', { a: 'middle', s: 10, w: 900, f: '#06240f' });
+      s += '<path d="M' + (c + 36) + ' 154 H' + (c + 28) + ' V138 M' + (c + 96) + ' 154 H' + (c + 118) + ' V138" fill="none" stroke="#5fe0a0" stroke-width="2.5" stroke-dasharray="4 4"' + A('exFlow', 0.4, 2.6, { n: 5, e: 'linear', v: '--fl:8' }) + '/>';
+      s += g(A('exIn', 0.4, 3.0), tx(c + 10, 196, 'Pneumatics:', { s: 12, w: 800 }) + tx(c + 10, 212, 'compressed air', { s: 12 }) + tx(c + 10, 228, 'applies the brakes.', { s: 12 }) + tx(c + 10, 252, 'Cars use fluid', { s: 12, f: MUTE }) + tx(c + 10, 268, '(hydraulics).', { s: 12, f: MUTE }));
+      /* 4. parking brake: a lever and a cable */
+      var d = 482;
+      s += '<g transform="rotate(-28 ' + (d + 30) + ' 140)">' + g(A('exRot', 0.6, 3.6, { v: '--r:28deg;--tb:view-box;--o:' + (d + 30) + 'px 140px' }), '<line x1="' + (d + 30) + '" y1="140" x2="' + (d + 30) + '" y2="86" stroke="' + LITE + '" stroke-width="6" stroke-linecap="round"/><rect x="' + (d + 24) + '" y="80" width="12" height="20" rx="4" fill="#2b2d3a"/>') + '</g>';
+      s += '<circle cx="' + (d + 30) + '" cy="140" r="5" fill="' + STEEL + '"/><circle cx="' + (d + 122) + '" cy="126" r="18" fill="none" stroke="' + STEEL + '" stroke-width="5"/>';
+      s += drawPath('M' + (d + 34) + ' 142 C ' + (d + 70) + ' 158, ' + (d + 100) + ' 158, ' + (d + 116) + ' 138', LITE, 2.5, 0.6, 3.8);
+      s += tx(d + 80, 168, 'cable', { a: 'middle', s: 10, f: MUTE });
+      s += g(A('exIn', 0.4, 4.1), tx(d + 10, 196, 'Class: mechanical,', { s: 12, f: YEL, w: 800 }) + tx(d + 10, 212, 'a cable. It works', { s: 12 }) + tx(d + 10, 228, 'even if the', { s: 12 }) + tx(d + 10, 244, 'hydraulics fail.', { s: 12 }) +
+        tx(d + 10, 266, 'Real car: many newer', { s: 11, f: MUTE }) + tx(d + 10, 280, 'cars use a button and', { s: 11, f: MUTE }) + tx(d + 10, 294, 'a motor at each rear.', { s: 11, f: MUTE }));
+      s += g(A('exFade', 0.5, 4.5), tx(320, 334, 'Hydraulics fixed the rod problems. Semis use air; the parking brake uses a cable.', { a: 'middle', s: 14, f: YEL, w: 800 }));
+      return s;
+    } });
+
+  /* 48. Tire rotation patterns (data2.js "Rotation and repair") */
+  X.push({ id: 'rotation', title: 'Tire rotation patterns', units: ['tires'], dur: 5.0, w: 640, h: 330,
+    match: /rotat(e|ed|ion)|directional|(two|2) new tires/i,
+    skip: null,
+    lesson: null,
+    cap: 'Rotate tires so they wear evenly. Front-wheel drive: the fronts go straight back, and the rears cross to the front. Rear-wheel drive or 4WD: the rears go straight forward, and the fronts cross to the back. Directional tires go front to back on the same side only, so they keep rolling the same way. If you buy only two new tires, put them on the rear: better grip in back keeps the car from spinning out in the wet. Your slides say rotate about every 10,000 miles; many owner’s manuals say every 5,000 to 7,500.',
+    art: function () {
+      var s = '', GR = '#5fe0a0', CR = YEL;
+      var C = [['Front-wheel drive', 'Fronts: straight back', 'Rears: cross forward'], ['Rear-wheel or 4WD', 'Rears: straight forward', 'Fronts: cross back'], ['Directional tires', 'Front to back,', 'same side only'], ['Only 2 new tires?', 'They go on the REAR,', 'so the back won’t spin']];
+      C.forEach(function (c, i) {
+        var x0 = 14 + 156 * i, t = 0.3 + i * 1.1, newT = i === 3;
+        s += panel(x0, 14, 150, 268);
+        s += tx(x0 + 75, 36, 'FRONT ↑', { a: 'middle', s: 11, f: MUTE, w: 800 });
+        s += '<rect x="' + (x0 + 50) + '" y="54" width="50" height="120" rx="14" fill="#2a2f55" stroke="#4a5080" stroke-width="2"/>';
+        [[34, 66], [102, 66], [34, 134], [102, 134]].forEach(function (p, k) {
+          var nw = newT && k > 1;
+          s += '<rect x="' + (x0 + p[0]) + '" y="' + p[1] + '" width="14" height="28" rx="3" fill="' + (newT ? (nw ? '#23253a' : '#5a5f78') : '#23253a') + '" stroke="' + (nw ? GR : '#4a5080') + '" stroke-width="2"' + (nw ? A('exMove', 0.6, t + 0.2, { v: '--dy:40px' }) : '') + '/>';
+        });
+        var LF = [x0 + 41, 80], RF = [x0 + 109, 80], LR = [x0 + 41, 148], RR = [x0 + 109, 148];
+        if (i === 0) s += g(A('exFade', 0.4, t + 0.2), arrow(x0 + 24, 84, x0 + 24, 144, GR, 3) + arrow(x0 + 126, 84, x0 + 126, 144, GR, 3)) +
+          g(A('exFade', 0.4, t + 0.6), arrow(LR[0] + 8, LR[1] - 8, RF[0] - 8, RF[1] + 8, CR, 3) + arrow(RR[0] - 8, RR[1] - 8, LF[0] + 8, LF[1] + 8, CR, 3));
+        if (i === 1) s += g(A('exFade', 0.4, t + 0.2), arrow(x0 + 24, 144, x0 + 24, 84, GR, 3) + arrow(x0 + 126, 144, x0 + 126, 84, GR, 3)) +
+          g(A('exFade', 0.4, t + 0.6), arrow(LF[0] + 8, LF[1] + 8, RR[0] - 8, RR[1] - 8, CR, 3) + arrow(RF[0] - 8, RF[1] + 8, LR[0] + 8, LR[1] - 8, CR, 3));
+        if (i === 2) s += g(A('exFade', 0.4, t + 0.3), arrow(x0 + 24, 100, x0 + 24, 144, GR, 3) + arrow(x0 + 24, 128, x0 + 24, 84, GR, 3) + arrow(x0 + 126, 100, x0 + 126, 144, GR, 3) + arrow(x0 + 126, 128, x0 + 126, 84, GR, 3)) +
+          g(A('exFade', 0.4, t + 0.3), tx(x0 + 75, 194, 'arrows on the sidewall', { a: 'middle', s: 10, f: MUTE }));
+        if (newT) s += g(A('exPop', 0.4, t + 0.8), tx(x0 + 75, 194, 'NEW tires in back', { a: 'middle', s: 11, f: GR, w: 800 }) + check(x0 + 134, 152, true));
+        s += g(A('exPop', 0.45, t + 0.7), tx(x0 + 75, 218, c[0], { a: 'middle', s: 13, w: 900 }) + tx(x0 + 75, 240, c[1], { a: 'middle', s: 12, f: newT ? GR : INK, w: newT ? 800 : 700 }) + tx(x0 + 75, 258, c[2], { a: 'middle', s: 12 }));
+      });
+      s += g(A('exFade', 0.5, 4.6), tx(320, 304, 'Rotate tires so they wear evenly.', { a: 'middle', s: 14, f: YEL, w: 800 }) + tx(320, 322, 'Your slides: about every 10,000 miles. Many owner’s manuals: every 5,000–7,500.', { a: 'middle', s: 13, f: MUTE }));
+      return s;
+    } });
+
+  /* 49. The DOT date code (data2.js "Reading the sidewall": the last 4 digits) */
+  X.push({ id: 'dotdate', title: 'The DOT code: the week and year it was made', units: ['tires'], dur: 4.2, w: 620, h: 310,
+    match: /DOT code/i,
+    skip: null,
+    lesson: null,
+    cap: 'The last 4 digits of the DOT code on the sidewall tell when the tire was made: the week first, then the year. 4523 means the 45th week of 2023 (early November). It is a week number, not a month and day, and it is when the tire was made, not sold. Tires get old even when they sit unused, so watch out for tires over about 5 to 6 years old.',
+    art: function () {
+      var s = '', BL = '#4ab0f5';
+      s += '<rect x="20" y="22" width="580" height="78" rx="14" fill="#23253a" stroke="#4a5080" stroke-width="2"/>' + tx(32, 40, 'tire sidewall', { s: 11, f: MUTE });
+      s += tx(44, 78, 'DOT U2LL LMLR', { s: 30, w: 900, f: '#8d94a8', m: 1 });
+      s += '<text x="448" y="78" font-size="30" font-weight="900" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace"><tspan fill="' + BL + '">45</tspan><tspan fill="' + YEL + '">23</tspan></text>';
+      s += g(A('exPop', 0.45, 0.5), '<rect x="398" y="44" width="100" height="46" rx="8" fill="none" stroke="' + INK + '" stroke-width="3"/>' + tx(448, 116, 'the last 4 digits', { a: 'middle', s: 12, f: MUTE }));
+      s += g(A('exFade', 0.4, 1.1), arrow(430, 122, 230, 146, BL, 3) + arrow(470, 122, 400, 146, YEL, 3));
+      s += g(A('exPop', 0.5, 1.4), '<rect x="160" y="150" width="140" height="70" rx="12" fill="rgba(74,176,245,.16)" stroke="' + BL + '" stroke-width="3"/>' + tx(230, 202, '45', { a: 'middle', s: 46, w: 900, m: 1, f: BL }) + tx(230, 240, 'the 45th WEEK', { a: 'middle', s: 15, w: 900, f: BL }));
+      s += g(A('exPop', 0.5, 2.2), '<rect x="330" y="150" width="140" height="70" rx="12" fill="rgba(245,197,55,.16)" stroke="' + YEL + '" stroke-width="3"/>' + tx(400, 202, '23', { a: 'middle', s: 46, w: 900, m: 1, f: YEL }) + tx(400, 240, 'the YEAR 2023', { a: 'middle', s: 15, w: 900, f: YEL }));
+      s += g(A('exFade', 0.5, 3.0), tx(310, 268, 'Made in the 45th week of 2023 (early November): MADE, not sold.', { a: 'middle', s: 15, w: 800 }) +
+        tx(310, 292, 'A week number, not a month and day. Watch out for tires over about 5–6 years old.', { a: 'middle', s: 13, f: MUTE }));
+      return s;
+    } });
+
+  /* 50. How tires and wheels are built (data2.js "How tires are built", "Rotation and repair": sidewall repairs) */
+  X.push({ id: 'tirebuild', title: 'Bias vs. radial, the safety bead, and steel wheels', units: ['tires'], dur: 5.4, w: 640, h: 360,
+    match: /\bbias\b|safety (bead|hump)|drop center|steel (wheels|rims)|stamped|sidewall.{0,40}(repair|fix|plug)|(repair|fix|plug).{0,40}sidewall/i,
+    skip: null,
+    lesson: /How tires are built/i,
+    cap: 'Bias-ply tires (old) have cords that cross at an angle. Radial tires (today) have cords that run straight across, with steel belts under the tread. Never mix bias-ply and radial tires on the same car: they grip and steer differently. On the rim, the safety bead (safety hump) keeps the tire’s bead on its seat, so it doesn’t fall into the drop center if the tire goes flat. Repairs are for the tread only, a hole up to 1/4 inch. Never repair the sidewall: it flexes too much. Steel wheels are stamped steel pieces welded together; alloy wheels are cast or forged.',
+    art: function () {
+      var s = '', COR = '#d08a52', COR2 = '#e9b77a', k;
+      /* left: how the cords run */
+      s += tx(160, 28, 'How the cords run', { a: 'middle', s: 15, w: 800 });
+      s += '<rect x="26" y="40" width="120" height="96" rx="6" fill="#2b2e40"/><rect x="166" y="40" width="120" height="96" rx="6" fill="#2b2e40"/>';
+      var bias1 = '', bias2 = '', rad = '', belt = '';
+      for (k = -8; k < 14; k++) { bias1 += clipLine(26 + k * 12, 40, 26 + k * 12 + 68, 136, 26, 40, 120, 96, COR, 2.5); bias2 += clipLine(26 + k * 12 + 68, 40, 26 + k * 12, 136, 26, 40, 120, 96, COR2, 2.5); }
+      for (k = 0; k < 8; k++) rad += '<line x1="166" y1="' + (46 + k * 12) + '" x2="286" y2="' + (46 + k * 12) + '" stroke="' + COR + '" stroke-width="2.5"/>';
+      for (k = -12; k < 14; k++) belt += clipLine(176 + k * 9, 52, 176 + k * 9 + 26, 124, 176, 52, 100, 72, '#d6dae8', 1.5);
+      s += g(A('exFade', 0.5, 0.4), bias1) + g(A('exFade', 0.5, 0.8), bias2);
+      s += g(A('exFade', 0.5, 1.4), rad) + g(A('exFade', 0.5, 2.0), '<rect x="176" y="52" width="100" height="72" rx="4" fill="rgba(141,148,168,.35)" stroke="#d6dae8" stroke-width="1.5"/>' + belt);
+      s += tx(86, 156, 'Bias-ply (old)', { a: 'middle', s: 14, w: 900 }) + tx(86, 172, 'cords cross at an angle', { a: 'middle', s: 11, f: MUTE });
+      s += tx(226, 156, 'Radial (today)', { a: 'middle', s: 14, w: 900 }) + tx(226, 172, 'cords straight across,', { a: 'middle', s: 11, f: MUTE }) + tx(226, 186, 'steel belts under the tread', { a: 'middle', s: 11, f: MUTE });
+      s += g(A('exPop', 0.45, 2.4), tx(160, 216, '✗ Never mix bias-ply and', { a: 'middle', s: 14, w: 900, f: '#ff8fab' }) + tx(160, 234, 'radial tires on one car.', { a: 'middle', s: 14, w: 900, f: '#ff8fab' }) + tx(160, 252, 'They grip and steer differently.', { a: 'middle', s: 12, f: MUTE }));
+      /* steel wheels: two stamped pieces, welded */
+      s += tx(20, 298, 'Steel wheels: stamped steel', { s: 13, w: 800 }) + tx(20, 314, 'pieces, welded together.', { s: 13 }) + tx(20, 334, 'Alloy wheels: cast or forged.', { s: 12, f: MUTE });
+      s += '<circle cx="262" cy="314" r="26" fill="none" stroke="' + STEEL + '" stroke-width="7"/>';
+      s += g(A('exMove', 0.6, 3.0, { v: '--dx:-40px' }), '<circle cx="262" cy="314" r="17" fill="#6b7088" stroke="' + LITE + '" stroke-width="2"/><circle cx="262" cy="314" r="5" fill="#2b2d3a"/>');
+      s += '<g opacity="1"' + A('exFlash', 0.8, 3.6) + '><polygon points="286,292 290,302 300,298 293,306 302,312 291,312 293,322 286,314 280,322 280,312 270,312 279,306 272,298 282,302" fill="#ffe14d"/></g>';
+      /* right: the tire on the rim, cut open */
+      s += '<line x1="316" y1="14" x2="316" y2="346" stroke="#353a62" stroke-width="2"/>';
+      s += tx(478, 28, 'Tire on the rim, cut open', { a: 'middle', s: 15, w: 800 });
+      s += '<path d="M366 226 C 336 180, 338 112, 392 88 H548 C 602 112, 604 180, 574 226" fill="none" stroke="#3a3f5c" stroke-width="16" stroke-linecap="round"/>';
+      s += '<rect x="392" y="70" width="156" height="20" rx="4" fill="#2b2e40"/>';
+      for (k = 0; k < 6; k++) s += '<rect x="' + (404 + k * 24) + '" y="70" width="6" height="10" fill="#0e1124"/>';
+      s += '<path d="M400 102 H540" stroke="#d6dae8" stroke-width="3" stroke-dasharray="6 3"/>';
+      s += '<path d="M352 194 V232 H392 Q399 220 406 232 H424 L436 266 H504 L516 232 H534 Q541 220 548 232 H588 V194" fill="none" stroke="' + STEEL + '" stroke-width="7" stroke-linejoin="round"/>';
+      s += '<circle cx="574" cy="226" r="7" fill="' + LITE + '" stroke="#1b1d2a" stroke-width="1.5"/>';
+      s += g(A('exShuttle', 0.7, 3.2, { n: 2, e: 'ease-in-out', v: '--dx:24px' }), '<circle cx="366" cy="226" r="7" fill="' + LITE + '" stroke="#1b1d2a" stroke-width="1.5"/>');
+      s += g(A('exPop', 0.4, 0.6), tx(470, 62, 'Tread', { a: 'middle', s: 13, w: 800 }) + tx(470, 120, 'steel belts', { a: 'middle', s: 11, f: MUTE }));
+      s += g(A('exPop', 0.4, 1.0), tx(372, 160, 'Sidewall', { s: 12, w: 800 }));
+      s += g(A('exPop', 0.4, 1.4), tx(340, 254, 'Bead', { s: 12, w: 800 }) + tx(470, 258, 'Drop center', { a: 'middle', s: 11, f: MUTE }));
+      s += g(A('exPop', 0.4, 2.8), '<line x1="541" y1="226" x2="556" y2="244" stroke="#a4aaca" stroke-width="1.5" stroke-dasharray="3 3"/>' + tx(538, 258, 'Safety hump', { s: 12, w: 800, f: YEL }));
+      s += g(A('exFade', 0.5, 4.2), tx(330, 294, 'Flat? The safety hump keeps the bead', { s: 13, f: YEL, w: 800 }) + tx(330, 310, 'on its seat, out of the drop center.', { s: 13, f: YEL, w: 800 }) +
+        tx(330, 332, 'Repairs: the tread only, up to 1/4 inch.', { s: 12 }) + tx(330, 348, 'Never the sidewall: it flexes too much.', { s: 12, f: '#ff8fab', w: 800 }));
+      return s;
+    } });
+
+  /* 51. The tire balancer (data2.js "In the lab", finalstyle.js "In your LTHS lab"; data1.js "Other roadside problems": shaking) */
+  X.push({ id: 'balancer', title: 'The tire balancer: the arm, the calipers, and the weights', units: ['tires', 'road'], dur: 5.4, w: 640, h: 340,
+    match: /balanc|pull-?out arm|width calipers|alligator/i,
+    skip: null,
+    lesson: /In the lab/i,
+    cap: 'On the balancer: take off the old weights, center the wheel with the right cone, and measure. The pull-out arm measures how far the rim sits from the machine (and on many machines, the rim size). For your class: the rim width is measured with the balancer’s width calipers, the jaw-shaped gauge with numbers, and then you type it in. On a real car: some newer machines measure the width by themselves. Spin it, add weights where it shows, and spin again until it reads 0 and 0. A tire out of balance makes the car shake, more as the speed goes up.',
+    art: function () {
+      var s = '';
+      /* machine and screen */
+      s += '<rect x="24" y="130" width="126" height="170" rx="8" fill="#3a3f5c" stroke="#6b72a8" stroke-width="2"/><line x1="10" y1="302" x2="360" y2="302" stroke="#4a5080" stroke-width="3"/>';
+      s += '<rect x="34" y="140" width="106" height="44" rx="5" fill="#0e1124" stroke="' + LITE + '" stroke-width="1.5"/>';
+      s += '<g opacity="0"' + A('exOut', 0.3, 4.4) + '>' + tx(60, 168, '0.50', { a: 'middle', s: 15, w: 900, m: 1, f: '#ff8fab' }) + tx(114, 168, '0.25', { a: 'middle', s: 15, w: 900, m: 1, f: '#ff8fab' }) + '</g>';
+      s += g(A('exFade', 0.3, 4.4), tx(60, 168, '0.00', { a: 'middle', s: 15, w: 900, m: 1, f: '#5fe0a0' }) + tx(114, 168, '0.00', { a: 'middle', s: 15, w: 900, m: 1, f: '#5fe0a0' }));
+      /* shaft, cone, wheel (seen from its edge) */
+      s += '<rect x="150" y="176" width="200" height="10" fill="' + STEEL + '"/><polygon points="270,170 288,162 288,200 270,192" fill="#6b72a8"/>';
+      s += '<rect x="276" y="70" width="76" height="222" rx="24" fill="#23253a" stroke="#4a5080" stroke-width="2"/><rect x="288" y="112" width="52" height="138" rx="4" fill="' + STEEL + '"/>';
+      s += '<line x1="314" y1="74" x2="314" y2="288" stroke="#3a3f5c" stroke-width="4" stroke-dasharray="10 10"' + A('exFlow', 0.25, 2.8, { n: 4, e: 'linear', v: '--fl:20' }) + '/>';
+      s += g(A('exPop', 0.4, 3.8), '<rect x="286" y="104" width="8" height="10" rx="2" fill="#e9ecf8"/><rect x="334" y="250" width="8" height="10" rx="2" fill="#e9ecf8"/>');
+      /* 1. the pull-out arm */
+      s += '<rect x="150" y="232" width="138" height="8" rx="3" fill="#ffd34d"' + A('exScaleX', 0.7, 1.0, { v: '--sx:.08;--o:left center' }) + '/>';
+      s += g(A('exFade', 0.3, 1.6), arrow(160, 252, 286, 252, '#ffd34d', 2) + arrow(276, 252, 152, 252, '#ffd34d', 2));
+      s += g(A('exPop', 0.4, 1.6), tx(156, 270, '1 Pull-out arm', { s: 13, w: 800, f: '#ffd34d' }) + tx(156, 285, 'how far the rim sits', { s: 11 }) + tx(156, 298, 'from the machine', { s: 11 }));
+      /* 2. the width calipers (jaws on the rim's two edges) */
+      s += '<rect x="270" y="44" width="88" height="10" rx="3" fill="#2b2d3a" stroke="' + LITE + '" stroke-width="1.5"/>';
+      for (var k = 0; k < 9; k++) s += '<line x1="' + (276 + k * 10) + '" y1="45" x2="' + (276 + k * 10) + '" y2="' + (k % 2 ? 49 : 52) + '" stroke="' + LITE + '" stroke-width="1"/>';
+      s += g(A('exMove', 0.6, 2.0, { v: '--dx:-14px' }), '<path d="M282 54 V108 L288 112 V54 Z" fill="#2b2d3a" stroke="' + LITE + '" stroke-width="1.5"/>');
+      s += g(A('exMove', 0.6, 2.0, { v: '--dx:14px' }), '<path d="M346 54 V108 L340 112 V54 Z" fill="#2b2d3a" stroke="' + LITE + '" stroke-width="1.5"/>');
+      s += g(A('exPop', 0.4, 2.4), tx(30, 60, '2 Width calipers', { s: 13, w: 800, f: '#7cc8ff' }) + tx(30, 76, 'measure the rim width,', { s: 11 }) + tx(30, 90, 'then you type it in', { s: 11 }) + '<line x1="160" y1="66" x2="266" y2="56" stroke="#a4aaca" stroke-width="1.5" stroke-dasharray="3 3"/>');
+      /* the steps */
+      var ST = [['Old weights off', 0.3], ['Center it with the right cone', 0.6], ['Measure: arm and calipers', 1.0], ['Spin it', 2.8], ['Add weights where it shows', 3.8], ['Re-spin until it reads 0 and 0', 4.4]];
+      ST.forEach(function (p, i) { s += lab(372, 40 + 30 * i, i + 1, p[0], p[1], { s: 13 }); });
+      s += g(A('exFade', 0.5, 4.6), tx(372, 228, 'Class: measure the rim WIDTH', { s: 14, f: YEL, w: 800 }) + tx(372, 246, 'with the width calipers.', { s: 14, f: YEL, w: 800 }) +
+        tx(372, 266, 'Some newer machines measure', { s: 12, f: MUTE }) + tx(372, 281, 'the width by themselves.', { s: 12, f: MUTE }) +
+        tx(372, 308, 'Out of balance? The car shakes,', { s: 13 }) + tx(372, 325, 'more as the speed goes up.', { s: 13 }));
+      return s;
+    } });
+
+  /* 52. The market and where to buy (data2.js "Money and the market", "Where to buy, how to sell") */
+  X.push({ id: 'market', title: 'Supply and demand, and dealer vs. private seller', units: ['usedcar'], dur: 5.4, w: 640, h: 352,
+    match: /supply|demand|more buyers|more cars (for sale )?than|buyers than|pricier|keeps? its value|private seller|safe public place|meet someone/i,
+    skip: null,
+    lesson: /Money and the market|Where to buy/i,
+    cap: 'Supply and demand: more buyers than cars means prices go up. Lots of cars and few buyers means prices go down. Used cars often cost more in a big city because more people want to buy (more demand). Models known for reliability keep their value best. A dealer usually costs more but has more paperwork and protection, sometimes a warranty or certified pre-owned. A private seller is often cheaper and knows the car’s history, but sells it “as is,” with no warranty. Selling your car? Meet the buyer in a safe public place.',
+    art: function () {
+      var s = '', SH = ['#3d6fb8', '#d8344a', '#2fae5a', '#a685f2'];
+      s += tx(166, 26, 'Supply and demand', { a: 'middle', s: 16, w: 800 });
+      /* more buyers than cars */
+      [36, 62, 88, 114].forEach(function (x, i) { s += g(A('exPop', 0.35, 0.3 + i * 0.15), person(x, 116, SKIN[i], SH[i], 0.95)); });
+      s += miniCar(150, 94, '#a685f2');
+      s += '<circle cx="250" cy="96" r="16" fill="#2fae5a"/>' + tx(250, 102, '$', { a: 'middle', s: 17, w: 900, f: '#06240f' });
+      s += g(A('exMove', 0.7, 1.0, { v: '--dy:26px' }), arrow(288, 116, 288, 70, '#5fe0a0', 5));
+      s += g(A('exPop', 0.4, 1.4), tx(166, 146, 'More buyers than cars: prices go UP', { a: 'middle', s: 13, w: 800, f: '#5fe0a0' }));
+      /* more cars than buyers */
+      [24, 84, 144].forEach(function (x, i) { s += g(A('exPop', 0.35, 1.9 + i * 0.15), miniCar(x, 196, ['#4ab0f5', '#f5c537', '#ff9a5b'][i])); });
+      s += g(A('exPop', 0.35, 2.4), person(222, 220, SKIN[4], SH[1], 0.95));
+      s += '<circle cx="256" cy="200" r="16" fill="#2fae5a"/>' + tx(256, 206, '$', { a: 'middle', s: 17, w: 900, f: '#06240f' });
+      s += g(A('exMove', 0.7, 2.6, { v: '--dy:-26px' }), arrow(292, 178, 292, 224, '#ff8fab', 5));
+      s += g(A('exPop', 0.4, 3.0), tx(166, 248, 'More cars than buyers: prices go DOWN', { a: 'middle', s: 13, w: 800, f: '#ff8fab' }));
+      s += g(A('exFade', 0.5, 3.4), tx(20, 278, 'Big city: more people want to buy', { s: 13 }) + tx(20, 295, '(more demand), so prices are higher.', { s: 13 }) + tx(20, 320, 'Reliable models keep their value best.', { s: 13, f: YEL, w: 800 }));
+      /* dealer or private seller */
+      s += '<line x1="322" y1="14" x2="322" y2="338" stroke="#353a62" stroke-width="2"/>';
+      s += tx(480, 26, 'Dealer or private seller?', { a: 'middle', s: 16, w: 800 });
+      s += panel(334, 40, 142, 204, '#4ab0f5') + panel(484, 40, 142, 204, '#5fe0a0');
+      s += '<rect x="372" y="62" width="66" height="34" fill="#2a3f6b" stroke="#4ab0f5" stroke-width="2"/><polygon points="366,62 405,48 444,62" fill="#4ab0f5"/><rect x="398" y="78" width="14" height="18" fill="#0e1124"/>';
+      s += person(555, 98, SKIN[2], '#2fae5a', 1.1) + '<circle cx="580" cy="80" r="5" fill="none" stroke="#ffd34d" stroke-width="2.5"/><line x1="585" y1="80" x2="598" y2="80" stroke="#ffd34d" stroke-width="2.5"/>';
+      var D = [['Dealer', '#4ab0f5', ['Usually costs more', 'More paperwork', 'and protection', 'Sometimes a warranty', 'or certified pre-owned'], 405, 3.6], ['Private seller', '#5fe0a0', ['Often cheaper', 'Knows the car’s', 'history', 'No warranty:', 'sold “as is”'], 555, 4.1]];
+      D.forEach(function (d) {
+        s += g(A('exPop', 0.45, d[4]), tx(d[3], 122, d[0], { a: 'middle', s: 15, w: 900, f: d[1] }) + d[2].map(function (l, i) { return tx(d[3], 144 + i * 19, l, { a: 'middle', s: 11 }); }).join(''));
+      });
+      s += g(A('exFade', 0.5, 4.6), panel(334, 254, 292, 86) + tx(346, 278, 'Selling your car?', { s: 14, w: 800 }) + tx(346, 298, 'Meet in a safe public', { s: 13 }) + tx(346, 316, 'place, with people around.', { s: 13 }) +
+        person(560, 330, SKIN[3], '#ff9a5b', 1) + person(596, 330, SKIN[1], '#3d6fb8', 1));
+      return s;
+    } });
+
+  /* 53. Roadside problems (data1.js "Other roadside problems", "Emergency kit", "Flat tire and lifting": stuck in snow) */
+  X.push({ id: 'roadside', title: 'Roadside: the top 3, overheating, bulbs, and the kit', units: ['road'], dur: 5.4, w: 640, h: 360,
+    match: /roadside problems|overheat|heater|brake light bulb|bulb housing|emergency kit|stuck on (the )?(ice|snow)|kitty litter/i,
+    skip: null,
+    lesson: /Other roadside|Emergency kit/i,
+    cap: 'For your class: the three most common roadside problems are a tire blowout, an overheated engine, and running out of gas. On a real car: AAA says its most common calls are dead batteries, flat tires, and lockouts. Overheating: pull over, turn the A/C off and the heat on full to pull heat from the engine, and never open the radiator cap. Brake light bulb: twist the socket to unlock it and pull the bulb straight out. For your class: about a half turn. On a real car: most unlock with about a quarter turn. Keep an emergency kit, with kitty litter or sand for grip on snow or ice. Never carry a gas can inside the car.',
+    art: function () {
+      var s = '';
+      s += panel(10, 10, 310, 166, '#ff8fab') + panel(320, 10, 310, 166, YEL) + panel(10, 184, 310, 166, '#7cc8ff') + panel(320, 184, 310, 166, '#5fe0a0');
+      /* 1. the class top 3 */
+      s += tx(24, 34, 'For your class: the top 3', { s: 15, w: 800, f: '#ff8fab' });
+      s += g(A('exPop', 0.4, 0.3), '<circle cx="60" cy="82" r="26" fill="#23253a" stroke="#4a5080" stroke-width="4"/><circle cx="60" cy="82" r="11" fill="' + STEEL + '"/><path d="M78 62 L88 54 M84 72 L96 70 M80 52 L82 42" stroke="#ffe14d" stroke-width="3" stroke-linecap="round"/><path d="M74 64 L80 70 L76 76" fill="none" stroke="#0e1124" stroke-width="4"/>');
+      s += g(A('exPop', 0.4, 0.6), '<rect x="156" y="58" width="12" height="44" rx="6" fill="#0e1124" stroke="' + LITE + '" stroke-width="2"/><circle cx="162" cy="104" r="9" fill="#ff6a3d"/><rect x="159" y="66" width="6" height="36" rx="3" fill="#ff6a3d"/>' +
+        '<path d="M182 92 q-6 -8 0 -16 t0 -16 M194 92 q-6 -8 0 -16 t0 -16" fill="none" stroke="#e9ecf8" stroke-width="2.5"/>');
+      s += g(A('exPop', 0.4, 0.9), '<path d="M236 100 A30 30 0 0 1 296 100" fill="none" stroke="' + LITE + '" stroke-width="4"/>' + tx(238, 114, 'E', { a: 'middle', s: 12, w: 900, f: '#ff8fab' }) + tx(294, 114, 'F', { a: 'middle', s: 12, w: 900 }) +
+        '<g transform="rotate(-70 266 100)">' + g(A('exRot', 0.8, 0.9, { v: '--r:120deg;--tb:view-box;--o:266px 100px', e: 'ease-in-out' }), '<line x1="266" y1="100" x2="266" y2="76" stroke="#ff5a6e" stroke-width="3" stroke-linecap="round"/>') + '</g><circle cx="266" cy="100" r="4" fill="#ff5a6e"/>');
+      s += tx(60, 130, 'Blowout', { a: 'middle', s: 13, w: 800 }) + tx(170, 130, 'Overheating', { a: 'middle', s: 13, w: 800 }) + tx(266, 130, 'Out of gas', { a: 'middle', s: 13, w: 800 });
+      s += tx(24, 152, 'Real car: AAA’s top calls are dead', { s: 11, f: MUTE }) + tx(24, 166, 'batteries, flat tires, and lockouts.', { s: 11, f: MUTE });
+      /* 2. overheating */
+      s += tx(334, 34, 'Overheating', { s: 15, w: 800, f: YEL });
+      s += lab(334, 60, 1, 'Pull over safely', 1.4, { s: 14 });
+      s += lab(334, 90, 2, 'A/C OFF, heat ON full', 1.8, { s: 14 });
+      s += g(A('exFade', 0.4, 1.8), tx(352, 106, 'the heater pulls heat from the engine', { s: 11, f: MUTE }));
+      s += lab(334, 134, 3, 'Never open the radiator cap', 2.4, { s: 14, f: '#ff8fab' });
+      s += g(A('exFade', 0.4, 2.4), tx(352, 150, 'hot coolant sprays and burns', { s: 11, f: MUTE }));
+      s += '<circle cx="594" cy="54" r="22" fill="#0e1124" stroke="' + LITE + '" stroke-width="2"/><path d="M578 66 A20 20 0 0 1 594 34" fill="none" stroke="#4ab0f5" stroke-width="4"/><path d="M594 34 A20 20 0 0 1 610 66" fill="none" stroke="#ff6a3d" stroke-width="4"/>';
+      s += '<g transform="rotate(50 594 54)">' + g(A('exRot', 0.8, 1.8, { v: '--r:-100deg;--tb:view-box;--o:594px 54px', e: 'ease-in-out' }), '<line x1="594" y1="54" x2="594" y2="38" stroke="' + YEL + '" stroke-width="3" stroke-linecap="round"/>') + '</g>' + tx(594, 90, 'HEAT', { a: 'middle', s: 10, w: 900, f: '#ff8a5b' });
+      /* 3. brake light bulb */
+      s += tx(24, 208, 'Brake light bulb', { s: 15, w: 800, f: '#7cc8ff' });
+      s += '<rect x="24" y="224" width="46" height="84" rx="8" fill="#a8263a" stroke="#ff8a99" stroke-width="2"/>';
+      s += g(A('exMove', 0.5, 3.4, { v: '--dx:-24px' }), g(A('exRot', 0.6, 2.8, { v: '--r:-90deg' }), '<circle cx="100" cy="266" r="14" fill="#2b2d3a" stroke="' + LITE + '" stroke-width="2"/><rect x="85" y="262" width="30" height="8" rx="2" fill="#5a6080"/>') + '<path d="M78 266 C 70 256, 70 276, 78 266" fill="#fff6b0"/>');
+      s += g(A('exFade', 0.3, 2.8), '<path d="M100 238 A28 28 0 0 1 128 266" fill="none" stroke="' + YEL + '" stroke-width="2.5"/><polygon points="128,266 122,256 134,258" fill="' + YEL + '"/>');
+      s += tx(140, 236, 'Twist the socket to', { s: 13 }) + tx(140, 253, 'unlock it, then pull', { s: 13 }) + tx(140, 270, 'the bulb straight out.', { s: 13 });
+      s += g(A('exPop', 0.4, 3.6), tx(140, 298, 'Class: about a half turn.', { s: 12, f: YEL, w: 800 }) + tx(140, 316, 'Real car: most unlock with', { s: 11, f: MUTE }) + tx(140, 330, 'about a quarter turn.', { s: 11, f: MUTE }));
+      /* 4. the kit */
+      s += tx(334, 208, 'Emergency kit', { s: 15, w: 800, f: '#5fe0a0' });
+      var K1 = ['Jumper cables or box', 'Flashlight', 'Reflective triangles', 'First-aid kit', 'Gloves'], K2 = ['Tire gauge', 'Water and a blanket', 'Charger, ice scraper', 'Basic tools', 'Kitty litter or sand'];
+      K1.forEach(function (l, i) { s += g(A('exIn', 0.3, 3.8 + i * 0.1), tx(334, 230 + i * 16, '• ' + l, { s: 12 })); });
+      K2.forEach(function (l, i) { s += g(A('exIn', 0.3, 4.3 + i * 0.1), tx(480, 230 + i * 16, '• ' + l, { s: 12, w: i === 4 ? 800 : 700, f: i === 4 ? YEL : INK })); });
+      s += g(A('exFade', 0.4, 4.9), tx(334, 314, 'Stuck on snow or ice? Kitty litter or sand', { s: 11, f: YEL }) + tx(334, 328, 'under the drive wheels for grip.', { s: 11, f: YEL }) + tx(334, 344, 'Never carry a gas can inside the car.', { s: 11, f: '#ff8fab', w: 800 }));
+      return s;
+    } });
+
+  /* 54. The shop lift and shop rules (data1.js "Lifting a car safely", "Shop rules", "Flat tire and lifting": damage from the wrong spot) */
+  X.push({ id: 'shoplift', title: 'The shop lift and the shop rules', units: ['safety', 'road'], dur: 5.4, w: 640, h: 360,
+    match: /onto the locks|on the lift|hood open|prop rod|strut|into or out of the shop|honk|three-prong|lift something heavy|tastes sweet|wrong spot|rocker panel|hoisting/i,
+    skip: null,
+    lesson: /Shop rules/i,
+    cap: 'On a shop lift: lift only at the car’s lift points, raise it a little and check that it is steady, then go up. Lower it onto the locks before anyone works under it: the locks hold it even if the lift loses pressure. Lifting at the wrong spot can damage the rocker panels, the exhaust, and tires or body panels. Prop the hood with its own prop rod or strut. Before you drive a car in or out, tell the teacher, honk, and pump the brakes. Cords need grounded three-prong plugs, get taped down in walkways, and get replaced if cut. Lift with your legs, keep the load close, don’t twist, and push heavy things instead of pulling. Antifreeze tastes sweet but is poisonous to people and pets: clean up spills right away.',
+    art: function () {
+      var s = '';
+      /* posts with lock teeth */
+      s += '<line x1="10" y1="298" x2="326" y2="298" stroke="#4a5080" stroke-width="3"/>';
+      s += '<rect x="22" y="62" width="18" height="236" fill="#e8354b"/><rect x="290" y="62" width="18" height="236" fill="#e8354b"/>';
+      for (var k = 0; k < 15; k++) s += '<line x1="40" y1="' + (96 + 13 * k) + '" x2="46" y2="' + (96 + 13 * k) + '" stroke="#ffb3b3" stroke-width="2"/>';
+      /* the car, lift arms, and lock latch rise together, then settle onto the locks */
+      var up = '<path d="M40 162 H126 M290 162 H194" stroke="' + STEEL + '" stroke-width="7" stroke-linecap="round"/>' + '<g transform="translate(25 70) scale(.45)">' + SIDECAR + '</g>' +
+        '<rect x="112" y="155" width="22" height="7" rx="2" fill="#ffd34d"/><rect x="188" y="155" width="22" height="7" rx="2" fill="#ffd34d"/>' +
+        '<polygon points="40,166 52,162 40,158" fill="#ffd34d"/>' +
+        '<line x1="236" y1="128" x2="270" y2="98" stroke="#a685f2" stroke-width="7" stroke-linecap="round"/><line x1="264" y1="136" x2="264" y2="104" stroke="' + YEL + '" stroke-width="3"/>';
+      s += g(A('exJack', 3.0, 0.3, { e: 'ease-in-out' }), up);
+      s += '<g opacity="1"' + A('exFlash', 0.8, 3.3) + '>' + tx(50, 262, 'click: on the locks', { s: 12, f: YEL, w: 900 }) + '</g>';
+      s += g(A('exPop', 0.4, 3.6), '<line x1="122" y1="166" x2="130" y2="200" stroke="#a4aaca" stroke-width="1.5" stroke-dasharray="3 3"/><line x1="198" y1="166" x2="160" y2="200" stroke="#a4aaca" stroke-width="1.5" stroke-dasharray="3 3"/>' + tx(108, 214, 'Lift points', { s: 12, w: 800 }) + tx(108, 228, '(pinch welds)', { s: 11, f: MUTE }));
+      s += g(A('exPop', 0.4, 3.9), tx(222, 86, 'Prop rod', { s: 12, w: 800, f: YEL }));
+      s += g(A('exFade', 0.5, 4.3), tx(14, 320, 'Lift only at the lift points. The wrong spot', { s: 12, f: '#ff8fab' }) + tx(14, 336, 'can damage rocker panels, the exhaust,', { s: 12, f: '#ff8fab' }) + tx(14, 352, 'and tires or body panels.', { s: 12, f: '#ff8fab' }));
+      /* the rules */
+      s += '<line x1="334" y1="14" x2="334" y2="346" stroke="#353a62" stroke-width="2"/>';
+      var R = [['Raise a little, check it’s steady,', 'then go all the way up.', 0.4], ['Lower it onto the LOCKS', 'before anyone goes under it.', 1.0], ['Prop the hood with its own', 'prop rod or strut. No sticks.', 1.6],
+        ['Moving a car in or out: tell the', 'teacher, honk, pump the brakes.', 2.2], ['Cords: grounded 3-prong plugs,', 'taped down; replace cut ones.', 2.8], ['Lift with your legs, load close,', 'no twisting; push, don’t pull.', 3.4], ['Antifreeze tastes sweet, but it', 'is poison. Clean up spills.', 4.0]];
+      R.forEach(function (r, i) {
+        var y = 34 + 45 * i;
+        s += lab(344, y, i + 1, r[0], r[2], { s: 13, f: i === 1 ? YEL : INK }) + g(A('exFade', 0.4, r[2]), tx(362, y + 17, r[1], { s: 12, f: MUTE }));
+      });
+      return s;
+    } });
+
+  /* 55. How often to change the oil, and why do it yourself (data1.js "How often", "Why change it yourself", "Changing the oil": recycle) */
+  X.push({ id: 'oilwhen', title: 'How often to change the oil, and why do it yourself', units: ['oil'], dur: 5.4, w: 640, h: 350,
+    match: /how often|\bmiles\b|severe|owner.s manual|which oil should|kind of oil|recycle|used motor oil|change (your|my) own|why should you|big deal|reasons to change/i,
+    skip: /drain plug|filter|dipstick/i,
+    lesson: /How often|Why change/i,
+    cap: 'Old carbureted cars needed fresh oil about every 3,000 miles. For your class: a modern, fuel-injected engine needs a change every 3,000 to 5,000 miles (about 4,000). On a real car: many owner’s manuals say 5,000 to 7,500 miles, or to follow the car’s oil-life monitor. Severe driving means change it sooner: lots of short trips, lots of idling, dusty roads, and towing. The owner’s manual tells you which oil to use (it is often on the fill cap too). Recycle used oil at a shop, a parts store, or a gas station. Your teacher’s reasons to do it yourself: quick-lube workers don’t need a mechanic’s license, they are paid to work fast, and you get a regular look under your car. It is easy, it saves money over time, and your teacher calls it the single most important maintenance job.',
+    art: function () {
+      var s = '', X0 = 220, SC = 0.038;
+      function mx(m) { return X0 + m * SC; }
+      s += tx(20, 26, 'How often? Miles between oil changes', { s: 15, w: 800 });
+      s += tx(20, 54, 'Old carbureted cars', { s: 12, f: MUTE }) + tx(20, 76, 'Class: fuel-injected', { s: 12, w: 800, f: YEL }) + tx(20, 98, 'Real car: many manuals', { s: 12, f: MUTE });
+      s += g(A('exPop', 0.4, 0.4), '<rect x="' + (mx(3000) - 4) + '" y="42" width="8" height="16" rx="2" fill="' + MUTE + '"/>' + tx(mx(3000) + 10, 55, 'about 3,000', { s: 11, f: MUTE }));
+      s += '<rect x="' + mx(3000) + '" y="64" width="' + (2000 * SC) + '" height="16" rx="4" fill="' + YEL + '"' + A('exScaleX', 0.6, 1.0, { v: '--sx:0;--o:left center' }) + '/>' + g(A('exFade', 0.3, 1.5), tx(mx(4000), 76, '3,000–5,000', { a: 'middle', s: 10, w: 900, f: '#2a1f00' }));
+      s += '<rect x="' + mx(5000) + '" y="86" width="' + (2500 * SC) + '" height="16" rx="4" fill="#6b72a8"' + A('exScaleX', 0.6, 1.8, { v: '--sx:0;--o:left center' }) + '/>' + g(A('exFade', 0.3, 2.3), tx(mx(6250), 98, '5,000–7,500', { a: 'middle', s: 11, w: 900 }) + tx(mx(7500) + 8, 98, 'or oil-life monitor', { s: 11, f: MUTE }));
+      s += '<line x1="' + X0 + '" y1="112" x2="' + mx(10000) + '" y2="112" stroke="#4a5080" stroke-width="2"/>';
+      [[0, '0'], [2500, '2,500'], [5000, '5,000'], [7500, '7,500'], [10000, '10,000']].forEach(function (m) { s += '<line x1="' + mx(m[0]) + '" y1="108" x2="' + mx(m[0]) + '" y2="116" stroke="#4a5080" stroke-width="2"/>' + tx(mx(m[0]), 130, m[1], { a: 'middle', s: 10, f: MUTE }); });
+      s += g(A('exMove', 1.0, 1.0, { v: '--dx:-' + (4000 * SC).toFixed(0) + 'px', e: 'ease-out' }), '<circle cx="' + mx(4000) + '" cy="112" r="6" fill="' + YEL + '" stroke="#0e1124" stroke-width="2"/>');
+      /* severe driving */
+      s += tx(20, 160, 'Severe driving = change it sooner', { s: 14, w: 800 });
+      var SV = ['Short trips', 'Lots of idling', 'Dusty roads', 'Towing'];
+      SV.forEach(function (l, i) {
+        var x0 = 20 + 152 * i, t = 2.6 + i * 0.3, ic = '';
+        s += panel(x0, 170, 142, 66);
+        if (i === 0) ic = '<path d="M' + (x0 + 14) + ' 196 L' + (x0 + 26) + ' 186 L' + (x0 + 38) + ' 196 V208 H' + (x0 + 14) + ' Z" fill="#6b72a8"/><path d="M' + (x0 + 44) + ' 200 H' + (x0 + 80) + '" stroke="' + YEL + '" stroke-width="2.5" stroke-dasharray="4 4"/><rect x="' + (x0 + 86) + '" y="186" width="30" height="22" fill="#3d6fb8"/>';
+        if (i === 1) ic = miniCar(x0 + 40, 188, '#a685f2') + '<circle cx="' + (x0 + 30) + '" cy="200" r="5" fill="#b8bfd0" opacity=".7"/><circle cx="' + (x0 + 20) + '" cy="194" r="6" fill="#b8bfd0" opacity=".5"/>';
+        if (i === 2) ic = miniCar(x0 + 62, 188, '#a685f2') + '<circle cx="' + (x0 + 48) + '" cy="204" r="7" fill="#c8a06a" opacity=".6"/><circle cx="' + (x0 + 34) + '" cy="198" r="9" fill="#c8a06a" opacity=".5"/><circle cx="' + (x0 + 20) + '" cy="204" r="7" fill="#c8a06a" opacity=".4"/>';
+        if (i === 3) ic = miniCar(x0 + 78, 188, '#a685f2') + '<rect x="' + (x0 + 16) + '" y="190" width="50" height="16" rx="2" fill="#6b7088"/><line x1="' + (x0 + 66) + '" y1="202" x2="' + (x0 + 78) + '" y2="202" stroke="' + LITE + '" stroke-width="2"/><circle cx="' + (x0 + 40) + '" cy="208" r="5" fill="#23253a"/>';
+        s += g(A('exPop', 0.4, t), ic + tx(x0 + 71, 228, l, { a: 'middle', s: 12, w: 800 }));
+      });
+      /* bottom panels */
+      s += g(A('exFade', 0.5, 3.9), panel(14, 248, 300, 96) + tx(26, 270, 'Which oil? The owner’s manual says', { s: 13, w: 800 }) + tx(26, 286, '(often on the oil fill cap too).', { s: 12, f: MUTE }) +
+        tx(26, 310, 'Used oil: recycle it at a shop,', { s: 13, w: 800, f: '#5fe0a0' }) + tx(26, 326, 'a parts store, or a gas station.', { s: 12 }) + tx(26, 340, 'Never dump it.', { s: 12, f: '#ff8fab' }));
+      s += g(A('exFade', 0.5, 4.5), panel(326, 248, 300, 96) + tx(338, 270, 'Why do it yourself? (your teacher)', { s: 13, w: 800, f: YEL }) + tx(338, 288, '• Quick-lube workers: no license needed', { s: 12 }) +
+        tx(338, 304, '• They are paid to work fast', { s: 12 }) + tx(338, 320, '• You get a regular look under your car', { s: 12 }) + tx(338, 338, 'Easy, saves money: the #1 maintenance job.', { s: 12, f: MUTE }));
+      return s;
+    } });
+
+  /* 56. Shop equipment (data1.js "Shop equipment"; the tool photos in pics.js) */
+  X.push({ id: 'shopgear', title: 'Shop equipment: what each one does', units: ['tools'], dur: 5.0, w: 640, h: 352,
+    match: /multimeter|volts|filter wrench|oil filter off|tight oil filter|jack stand|holding the car up|tools? (check|measure)|creeper|drain pan|depth gauge|pressure gauge/i,
+    skip: null,
+    lesson: /Shop equipment/i,
+    cap: 'A floor jack only lifts; a jack stand holds the car up. A creeper is the rolling board you lie on under a car. An oil filter wrench takes the old filter off (the new one goes on by hand). A drain pan catches the oil. A tire pressure gauge measures the air, and a tread depth gauge measures the tread, so both check tires. A multimeter measures volts, ohms, and amps. Gauges and meters measure; pliers, pry bars, and wrenches do the work.',
+    art: function () {
+      var s = '', C = [['Floor jack', 'lifts the car'], ['Jack stand', 'holds it up'], ['Creeper', 'roll under the car'], ['Oil filter wrench', 'takes the old one OFF'],
+        ['Drain pan', 'catches the oil'], ['Tire pressure gauge', 'measures the air'], ['Tread depth gauge', 'measures the tread'], ['Multimeter', 'volts, ohms, and amps']];
+      C.forEach(function (c, i) {
+        var x0 = 14 + 156 * (i % 4), y0 = 14 + 150 * Math.floor(i / 4), t = 0.3 + i * 0.5, d = '';
+        s += panel(x0, y0, 150, 142);
+        if (i === 0) d = '<g' + A('exPump', 0.5, t, { n: 3, e: 'ease-in-out', v: '--r:-12deg;--tb:view-box;--o:' + (x0 + 34) + 'px ' + (y0 + 78) + 'px' }) + '><line x1="' + (x0 + 34) + '" y1="' + (y0 + 78) + '" x2="' + (x0 + 12) + '" y2="' + (y0 + 30) + '" stroke="' + LITE + '" stroke-width="4" stroke-linecap="round"/></g>' +
+          '<rect x="' + (x0 + 92) + '" y="' + (y0 + 50) + '" width="8" height="28" fill="' + STEEL + '"/><rect x="' + (x0 + 86) + '" y="' + (y0 + 46) + '" width="20" height="6" rx="2" fill="' + LITE + '"/>' +
+          '<path d="M' + (x0 + 30) + ' ' + (y0 + 76) + ' H' + (x0 + 112) + ' L' + (x0 + 120) + ' ' + (y0 + 86) + ' H' + (x0 + 24) + ' Z" fill="#e8354b"/><circle cx="' + (x0 + 32) + '" cy="' + (y0 + 89) + '" r="5" fill="' + LITE + '"/><circle cx="' + (x0 + 110) + '" cy="' + (y0 + 89) + '" r="5" fill="' + LITE + '"/>';
+        if (i === 1) d = '<rect x="' + (x0 + 64) + '" y="' + (y0 + 28) + '" width="22" height="7" rx="2" fill="#ffd34d"/><rect x="' + (x0 + 71) + '" y="' + (y0 + 35) + '" width="8" height="34" fill="#ffd34d"/><path d="M' + (x0 + 75) + ' ' + (y0 + 64) + ' L' + (x0 + 48) + ' ' + (y0 + 94) + ' M' + (x0 + 75) + ' ' + (y0 + 64) + ' L' + (x0 + 102) + ' ' + (y0 + 94) + ' M' + (x0 + 75) + ' ' + (y0 + 64) + ' V' + (y0 + 94) + '" stroke="#ffd34d" stroke-width="5" stroke-linecap="round"/>';
+        if (i === 2) d = g(A('exShuttle', 0.6, t, { n: 2, e: 'ease-in-out', v: '--dx:12px' }), '<rect x="' + (x0 + 18) + '" y="' + (y0 + 60) + '" width="112" height="12" rx="6" fill="#3d6fb8"/><rect x="' + (x0 + 18) + '" y="' + (y0 + 52) + '" width="24" height="9" rx="3" fill="#2a4f8f"/>' +
+          [30, 62, 94, 120].map(function (w) { return '<circle cx="' + (x0 + w) + '" cy="' + (y0 + 78) + '" r="5" fill="#2b2d3a" stroke="' + LITE + '" stroke-width="1.5"/>'; }).join(''));
+        if (i === 3) d = '<rect x="' + (x0 + 50) + '" y="' + (y0 + 28) + '" width="46" height="60" rx="8" fill="#4ab0f5"/>' + g(A('exRot', 0.6, t, { v: '--r:22deg;--tb:view-box;--o:' + (x0 + 73) + 'px ' + (y0 + 58) + 'px' }), '<rect x="' + (x0 + 46) + '" y="' + (y0 + 52) + '" width="54" height="10" rx="3" fill="' + STEEL + '"/><rect x="' + (x0 + 98) + '" y="' + (y0 + 53) + '" width="40" height="8" rx="3" fill="#2b2d3a"/>');
+        if (i === 4) d = '<path d="M' + (x0 + 20) + ' ' + (y0 + 60) + ' H' + (x0 + 130) + ' L' + (x0 + 118) + ' ' + (y0 + 88) + ' H' + (x0 + 32) + ' Z" fill="#3a3f5c" stroke="' + LITE + '" stroke-width="2"/>' +
+          '<rect x="' + (x0 + 30) + '" y="' + (y0 + 70) + '" width="90" height="15" fill="#e0a21a"' + A('exScaleY', 0.9, t, { v: '--sy:.1;--o:center bottom' }) + '/>' + '<line x1="' + (x0 + 75) + '" y1="' + (y0 + 20) + '" x2="' + (x0 + 75) + '" y2="' + (y0 + 66) + '" stroke="' + FLUID + '" stroke-width="5" stroke-dasharray="8 6"' + A('exFlow', 0.3, t, { n: 3, e: 'linear', v: '--fl:14' }) + '/>';
+        if (i === 5) d = '<rect x="' + (x0 + 20) + '" y="' + (y0 + 50) + '" width="14" height="20" rx="3" fill="#5a6080"/><rect x="' + (x0 + 32) + '" y="' + (y0 + 53) + '" width="72" height="14" rx="6" fill="' + STEEL + '"/>' +
+          '<rect x="' + (x0 + 104) + '" y="' + (y0 + 56) + '" width="32" height="8" fill="#f4f4f8"' + A('exScaleX', 0.7, t, { v: '--sx:0;--o:left center' }) + '/>' + tx(x0 + 120, y0 + 82, '35 psi', { a: 'middle', s: 10, f: MUTE });
+        if (i === 6) d = '<rect x="' + (x0 + 20) + '" y="' + (y0 + 70) + '' + '" width="50" height="22" fill="#2b2e40"/><rect x="' + (x0 + 84) + '" y="' + (y0 + 70) + '" width="46" height="22" fill="#2b2e40"/>' +
+          '<rect x="' + (x0 + 58) + '" y="' + (y0 + 26) + '" width="38" height="28" rx="4" fill="' + STEEL + '"/>' + tx(x0 + 77, y0 + 45, '6/32', { a: 'middle', s: 11, w: 900, f: '#1b1d2a' }) +
+          '<rect x="' + (x0 + 75) + '" y="' + (y0 + 54) + '" width="4" height="36" fill="' + LITE + '"' + A('exScaleY', 0.6, t, { v: '--sy:0;--o:center top' }) + '/>';
+        if (i === 7) d = '<rect x="' + (x0 + 46) + '" y="' + (y0 + 18) + '" width="58" height="74" rx="8" fill="#f5c537"/><rect x="' + (x0 + 52) + '" y="' + (y0 + 24) + '" width="46" height="18" rx="2" fill="#0e1124"/>' + tx(x0 + 75, y0 + 37, '12.6 V', { a: 'middle', s: 11, w: 900, f: '#5fe0a0', m: 1 }) +
+          '<circle cx="' + (x0 + 75) + '" cy="' + (y0 + 66) + '" r="12" fill="#2b2d3a"/>' + g(A('exRot', 0.6, t, { v: '--r:-90deg;--tb:view-box;--o:' + (x0 + 75) + 'px ' + (y0 + 66) + 'px' }), '<line x1="' + (x0 + 75) + '" y1="' + (y0 + 66) + '" x2="' + (x0 + 75) + '" y2="' + (y0 + 56) + '" stroke="#f4f4f8" stroke-width="3" stroke-linecap="round"/>') +
+          '<path d="M' + (x0 + 56) + ' ' + (y0 + 92) + ' C ' + (x0 + 50) + ' ' + (y0 + 100) + ', ' + (x0 + 30) + ' ' + (y0 + 96) + ', ' + (x0 + 24) + ' ' + (y0 + 84) + '" fill="none" stroke="#e8354b" stroke-width="2.5"/><path d="M' + (x0 + 94) + ' ' + (y0 + 92) + ' C ' + (x0 + 100) + ' ' + (y0 + 100) + ', ' + (x0 + 120) + ' ' + (y0 + 96) + ', ' + (x0 + 126) + ' ' + (y0 + 84) + '" fill="none" stroke="#15171f" stroke-width="2.5"/>';
+        s += g(A('exPop', 0.4, t), d);
+        s += tx(x0 + 75, y0 + 114, c[0], { a: 'middle', s: c[0].length > 15 ? 12 : 14, w: 900 }) + tx(x0 + 75, y0 + 132, c[1], { a: 'middle', s: 12, f: MUTE });
+        if (i >= 5) s += g(A('exPop', 0.4, 4.3), '<rect x="' + (x0 + 78) + '" y="' + (y0 + 6) + '" width="66" height="16" rx="8" fill="' + YEL + '"/>' + tx(x0 + 111, y0 + 18, 'MEASURES', { a: 'middle', s: 10, w: 900, f: '#2a1f00' }));
+      });
+      s += g(A('exFade', 0.5, 4.6), tx(320, 340, 'Gauges and meters measure. The jack lifts; the stand holds. New oil filters go on by hand.', { a: 'middle', s: 13, f: MUTE }));
+      return s;
+    } });
+
   /* ---------- mistake marks (2026-12-13): when Show me opens from a wrong answer, the part she picked gets a pink ✗ box and the
      right part a green ✓ box, with one line on the difference. Only where a choice names exactly one part of the drawing.
      e.key(choiceText, ctx) → a spot name or null; e.spots[name] = [x, y, w, h, what that part is]. ctx = { pick, right, q }. ---------- */
@@ -1772,6 +2325,69 @@ window.CC = window.CC || {};
     key: function (t) {
       return one(t, [['trash', /trash|floor mats/i], ['top', /dash|headliner|^top to bottom$/i], ['carpet', /carpet/i], ['glass', /glass|windows?/i]]);
     } };
+  /* fourth set marks (2026-12-14) */
+  MK.underhood = {
+    spots: { battery: [20, 96, 92, 72, 'the battery: a box with + and − posts'], belt: [142, 218, 148, 50, 'the drive (accessory) belt: flat and ribbed, around pulleys'],
+      hose: [298, 192, 50, 100, 'a coolant hose: a thick, round tube from the engine to the radiator'], radcap: [206, 268, 30, 28, 'the radiator cap: coolant, and never open it hot'],
+      overflow: [352, 138, 64, 76, 'the coolant overflow tank, near the radiator'], oilcap: [154, 106, 36, 36, 'the oil fill cap: new oil goes in here'],
+      dipstick: [260, 112, 26, 56, 'the oil dipstick: it only checks the level'], brakeres: [346, 38, 64, 58, 'the brake fluid reservoir, on the master cylinder', 'b'],
+      washer: [20, 222, 84, 76, 'the windshield washer tank (blue cap)'], passenger: [14, 8, 110, 24, 'the passenger side: the car’s right'], driver: [196, 8, 228, 24, 'the driver’s side: the car’s left'] },
+    key: function (t, ctx) {
+      t = t.trim();
+      if (/left side/i.test(ctx.q || '')) return one(t, [['driver', /driver/i], ['passenger', /passenger|your left when you face/i]]);
+      return one(t, [['battery', /^(the )?battery$/i], ['belt', /belt/i], ['hose', /^coolant hoses?\b|^a coolant hose|radiator hose/i], ['radcap', /^the radiator$|radiator cap/i],
+        ['overflow', /overflow|next to the radiator/i], ['oilcap', /oil fill cap|^oil cap/i], ['dipstick', /dipstick/i], ['brakeres', /brake fluid (reservoir|cap)|master cylinder/i], ['washer', /washer (fluid )?tank|washer cap/i]]);
+    } };
+  MK.brakelevel = {
+    spots: { low: [44, 40, 132, 262, 'low: the fluid is below the MIN line'], ok: [244, 40, 132, 262, 'just right: between MIN and MAX'], over: [444, 40, 132, 262, 'over-full: the fluid is above the MAX line'] },
+    key: function (t) { return one(t, [['low', /\blow\b|below the MIN/i], ['ok', /just right|between MIN and MAX/i], ['over', /over-?full|over-?filled|above the MAX/i]]); } };
+  MK.hardstop = {
+    spots: { front: [396, 38, 230, 28, 'the front brakes: about 80% of the stopping'], rear: [396, 92, 230, 28, 'the rear brakes: about 20% of the stopping'],
+      skid: [14, 184, 200, 158, 'a locked, skidding tire: it stops slower and can’t steer'], grip: [222, 184, 200, 158, 'braking hard, just short of a skid: the fastest stop'],
+      abs: [430, 184, 200, 158, 'ABS: it pulses the brakes so the wheels don’t lock'], steady: [434, 276, 192, 20, 'a steady, firm foot on the pedal with ABS'], pump: [434, 298, 192, 36, 'pumping the pedal: only for cars without ABS'] },
+    key: function (t) {
+      return one(t.trim(), [['front', /^80%$/], ['rear', /^20%$/], ['grip', /just (short of|before)/i], ['skid', /locked|lose grip|losing grip/i], ['steady', /steady/i], ['pump', /^pump/i], ['abs', /keeps the wheels from locking|pedal vibrates/i]]);
+    } };
+  MK.brakesym = {
+    spots: { soft: [14, 14, 200, 268, 'a soft, sinking pedal: air in the lines, low fluid, or a leak'], pulse: [222, 14, 200, 268, 'a pulsing pedal: warped (uneven) rotors'], pull: [430, 14, 200, 268, 'pulling to one side: a stuck or leaking caliper'] },
+    key: function (t) { return one(t, [['pull', /stuck|caliper|one side/i], ['pulse', /warp|uneven rotor/i], ['soft', /air in|fluid leak|low (brake )?fluid/i]]); } };
+  MK.brakehist = {
+    spots: { rods: [14, 14, 150, 296, 'rods and levers: the first brakes'], hyd: [170, 14, 150, 296, 'hydraulics: brake fluid, what cars use'], air: [326, 14, 150, 296, 'air brakes (pneumatics): what semi trucks use'], cable: [482, 14, 150, 296, 'a mechanical cable: the parking brake (class answer)'] },
+    key: function (t) { return one(t, [['rods', /\brods?\b|levers?/i], ['hyd', /^hydraulics$|brake fluid/i], ['air', /compressed air|pneumatic|air brakes/i], ['cable', /cable/i]]); } };
+  MK.rotation = {
+    spots: { fwd: [14, 14, 150, 268, 'front-wheel drive: the fronts go straight back'], rwd: [170, 14, 150, 268, 'rear-wheel drive or 4WD: there the fronts cross to the back'],
+      front: [510, 60, 94, 40, 'the front of the car'], rear: [510, 128, 94, 40, 'the rear: the two new tires go here'] },
+    key: function (t, ctx) {
+      var q = ctx.q || ''; t = t.trim();
+      if (/(two|2) new tires/i.test(q)) return one(t, [['front', /^on the front/i], ['rear', /^on the rear/i]]);
+      if (/front-wheel-drive/i.test(q)) return one(t, [['fwd', /straight back/i], ['rwd', /cross to the opposite rear/i]]);
+      return null;
+    } };
+  MK.tirebuild = {
+    spots: { tread: [388, 64, 164, 30, 'the tread: plugs go here only, a hole up to 1/4 inch'], sidewall: [330, 96, 50, 130, 'the sidewall: it flexes, so it is never repaired'] },
+    key: function (t, ctx) { if (!/sidewall/i.test(ctx.q || '')) return null; return one(t, [['sidewall', /never repair the sidewall/i], ['tread', /same as the tread/i]]); } };
+  MK.balancer = {
+    spots: { arm: [148, 226, 144, 76, 'the pull-out arm: how far the rim sits from the machine'], calipers: [26, 42, 330, 72, 'the width calipers: they measure the rim width'],
+      display: [30, 136, 116, 52, 'the screen: it shows the weights after the spin'], auto: [366, 252, 264, 34, 'some newer machines measure width by themselves (not your lab)'] },
+    key: function (t) { return one(t, [['calipers', /calipers|alligator|jaw|^the rim.s width$/i], ['arm', /pull-?out arm|arm that pulls out|far the rim sits/i], ['display', /weight to add/i], ['auto', /automatically|by itself|by themselves/i]]); } };
+  MK.market = {
+    spots: { up: [16, 40, 300, 114, 'more buyers than cars: prices go up'], down: [16, 168, 300, 88, 'more cars than buyers: prices go down'],
+      dealer: [334, 40, 142, 204, 'a dealer: sometimes a warranty, usually costs more'], private: [484, 40, 142, 204, 'a private seller: often cheaper, sold “as is”'] },
+    key: function (t) { return one(t.trim(), [['up', /^go up|more demand|more people want/i], ['down', /^go down|^drop|more supply|more people are selling/i], ['private', /^it.s often cheaper/i], ['dealer', /just like at a dealer/i]]); } };
+  MK.roadside = {
+    spots: { heat: [328, 72, 296, 40, 'A/C off and the heat on full: it pulls heat from the engine'], cap: [328, 116, 296, 40, 'the radiator cap: never open it when hot'] },
+    key: function (t) { return one(t, [['heat', /heat(er)? on full/i], ['cap', /radiator cap/i]]); } };
+  MK.oilwhen = {
+    spots: { old: [16, 38, 330, 22, 'about 3,000 miles: the old rule for carbureted cars'], cls: [16, 60, 400, 22, 'the class number: every 3,000–5,000 miles (about 4,000)'] },
+    key: function (t, ctx) { if (!/how often/i.test(ctx.q || '')) return null; return one(t.trim(), [['cls', /3,000\s?(–|-|to)\s?5,000/i], ['old', /^3,000 miles or 3 months/i]]); } };
+  MK.shopgear = {
+    spots: { jack: [14, 14, 150, 142, 'a floor jack: it only lifts'], stand: [170, 14, 150, 142, 'a jack stand: it holds the car up'], creeper: [326, 14, 150, 142, 'a creeper: the board you lie on'],
+      filter: [482, 14, 150, 142, 'an oil filter wrench: it takes the old filter off'], pan: [14, 164, 150, 142, 'a drain pan: it catches the oil'], pressure: [170, 164, 150, 142, 'a tire pressure gauge: it measures the air'],
+      tread: [326, 164, 150, 142, 'a tread depth gauge: it measures the tread'], meter: [482, 164, 150, 142, 'a multimeter: volts, ohms, and amps'] },
+    key: function (t) {
+      return one(t.trim(), [['jack', /^floor jack$|^lifting the car/i], ['stand', /^jack stand$|^holding the car up/i], ['creeper', /^creeper$|^rolling under/i], ['filter', /oil filter/i], ['pan', /^drain pan/i],
+        ['pressure', /^(a )?tire pressure( gauge)?$/i], ['tread', /^(a )?tread depth( gauge)?$/i], ['meter', /^(a )?multimeter$|^volts, ohms/i]]);
+    } };
   X.forEach(function (e) { if (MK[e.id]) { e.spots = MK[e.id].spots; e.key = MK[e.id].key; } });
   /* the two spots for a wrong answer, or null when the match isn't clean */
   function markFor(e, ctx) {
@@ -1838,11 +2454,12 @@ window.CC = window.CC || {};
       '▶ Show me' + (bare ? '' : '<span class="exn">: ' + esc(e.title) + (M ? ' (your pick marked)' : '') + '</span>') + '</button>';
   }
   function marks(id, ctx) { var e = byId(id); return e ? markFor(e, ctx) : null; }
-  /* which explainer wins when two match (the gallery keeps the order above). The second and third sets come after the first, so a question
+  /* which explainer wins when two match (the gallery keeps the order above). The second, third, and fourth sets come after the first, so a question
      an earlier set already explained keeps its animation. */
   var FIRST = ['heat', 'discdrum', 'brakepath', 'oilpath', 'oilgrade', 'penny', 'wear', 'tirecode', 'jump', 'lugstar', 'jack', 'pass', 'vin', 'dash',
     'smoke', 'nostart', 'caliper', 'padwear', 'dotfluid', 'stickers', 'fluids', 'dipstick', 'donut', 'oiljobs', 'oilchange', 'wrenches', 'paintcare', 'prices',
-    'groups', 'ppe', 'fireclass', 'toxic', 'utqg', 'pressure', 'tread', 'sockets', 'turners', 'handtools', 'titles', 'redflags', 'headlight', 'interior'];
+    'groups', 'ppe', 'fireclass', 'toxic', 'utqg', 'pressure', 'tread', 'sockets', 'turners', 'handtools', 'titles', 'redflags', 'headlight', 'interior',
+    'brakelevel', 'underhood', 'hardstop', 'brakesym', 'brakehist', 'rotation', 'dotdate', 'tirebuild', 'balancer', 'market', 'roadside', 'shoplift', 'oilwhen', 'shopgear'];
   function find(text, unit) {
     text = String(text || '');
     for (var i = 0; i < FIRST.length; i++) {

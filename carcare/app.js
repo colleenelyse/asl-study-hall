@@ -179,7 +179,7 @@
           T('#final/test', '📝', 'Test mode: like the real final', '40 questions from every unit, then 10 Part ID', fb),
           T('#print', '🖨️', 'Print a practice test', 'On paper, with an answer key'),
           T('#sim/mystery', '🕵️', 'Mystery car: the final challenge', 'Inspect a car, find its 3 problems', best('sim:mystery'))] },
-        { key: 'hands', href: '#play', icon: '🎮', label: 'Hands-on practice', sub: playCount() + ' simulators and activities, sorted by unit' }
+        { key: 'hands', href: '#play', icon: '🎮', label: 'Hands-on practice', sub: playCount() + ' simulators and activities, by unit or by part of the car' }
       ] } },
       { key: 'utest', icon: '📋', label: 'A unit test', sub: 'Units 1 to 7 each have a test', next: { q: 'Which unit test?', opts: units.filter(function (u) { return utestLen(u.id); }).map(function (u) {
         var b = best('utest:' + u.id); return uOpt(u, esc(u.test) + (b !== undefined ? ' · Best ' + b + '%' : ''));
@@ -195,7 +195,7 @@
       ] } },
       { key: 'teach', icon: '👩‍🏫', label: 'I’m a teacher', sub: 'Things to put on the board or print', next: { q: 'What do you need?', opts: [
         { key: 'class', href: '#classgames', icon: '📽️', label: 'Run a class game', sub: 'Students join on their own devices' },
-        { key: 'sims', href: '#play', icon: '🛠️', label: 'Show a simulator', sub: playCount() + ' to put on the board, sorted by unit' },
+        { key: 'sims', href: '#play', icon: '🛠️', label: 'Show a simulator', sub: playCount() + ' to put on the board, by unit or by part of the car' },
         units.length ? { key: 'present', icon: '🖥️', label: 'Present the flashcards', sub: 'One big card at a time', next: { q: 'Which unit’s cards?', opts: units.map(function (u) { var o = uOpt(u, u.cards.length + ' cards'); o.href = '#present/' + u.id; return o; }) } } : null,
         { key: 'print', href: '#print', icon: '🖨️', label: 'Print a practice test', sub: 'The final or one unit test, with an answer key' },
         { key: 'guide', href: 'teachers.html', icon: '📄', label: 'Teacher guide', sub: 'One page: what is on this site' }
@@ -564,24 +564,128 @@
     return L.filter(function (x) { return unit(x.u); });
   }
   function playCount() { return playItems().length; }
+  /* 2026-12-12 grouped page. Two views: #play/units (one section per unit) and #play/parts (one section per part of the car).
+     #play shows the view the student picked last (store.playView, default units); #play/<unit id> still shows just that unit.
+     PLAY_PART: every activity's href (without #) → its part-of-car group. Anything new that is not in this list goes to its
+     unit's group (PART_OF_UNIT), so nothing ever disappears. */
+  var PLAY_GROUPS = [
+    ['shop', '🦺', 'Shop safety', '#f2668b', 'Fire, lifts, jacks, safety gear, and shop rules.'],
+    ['tools', '🔧', 'Hand tools', '#f5c537', 'Wrenches, sockets, screwdrivers, the torque wrench, and naming tools.'],
+    ['engine', '🛢️', 'Engine & oil', '#e0a21a', 'Checking and changing the oil, oil grades, and tailpipe smoke.'],
+    ['cool', '🌡️', 'Cooling & fluids', '#4ab0f5', 'Coolant, fluid caps, leaks, and overheating.'],
+    ['elec', '🔋', 'Battery & electrical', '#3ecf8e', 'Jump-starts, fuses, the multimeter, lights, and the starting system.'],
+    ['brakes', '🛑', 'Brakes', '#a685f2', 'Pads, rotors, calipers, brake fluid, and brake problems.'],
+    ['tires', '🛞', 'Wheels & tires', '#5fc6e8', 'Air, tread, flats, rotation, and the tire code.'],
+    ['inside', '🚗', 'Inside & dashboard', '#ff9f5a', 'Behind the wheel and what the warning lights mean.'],
+    ['body', '✨', 'Body, paint & detailing', '#f58bd0', 'Wash, polish, paint, headlights, and the inside.'],
+    ['whole', '🔎', 'The whole car', '#9fb4ff', 'The emergency kit, test drives, stickers, and checks that cover many parts.'],
+    ['buy', '💵', 'Buying & selling', '#7ee0a0', 'The VIN, used-car checks, prices, and selling your car.']
+  ];
+  var PART_OF_UNIT = { safety: 'shop', tools: 'tools', vin: 'whole', oil: 'engine', road: 'whole', brakes: 'brakes', tires: 'tires', usedcar: 'buy', detail: 'body' };
+  var PLAY_PART = {
+    /* simulators */
+    'sim/fire': 'shop', 'sim/lift': 'shop', 'sim/raise': 'shop', 'sim/hazards': 'shop', 'sim/ppe': 'shop', 'sim/shoprules': 'shop', 'sim/sds': 'shop',
+    'sim/torque': 'tools', 'sim/toolbox': 'tools', 'sim/socket': 'tools', 'sim/screwdriver': 'tools', 'sim/boltfix': 'tools', 'sim/wrench': 'tools',
+    'sim/checkoil': 'engine', 'sim/oilchange': 'engine', 'sim/viscosity': 'engine', 'sim/oilpath': 'engine', 'sim/exhaust': 'engine',
+    'sim/overheat': 'cool', 'sim/fluids': 'cool', 'sim/leak': 'cool', 'sim/coolant': 'cool', 'sim/coolpath': 'cool',
+    'sim/jump': 'elec', 'sim/jumppack': 'elec', 'sim/nostart': 'elec', 'sim/charging': 'elec', 'sim/fusebox': 'elec', 'sim/meter': 'elec', 'sim/wipers': 'elec',
+    'sim/brakefluid': 'brakes', 'sim/brakeheat': 'brakes', 'sim/brakebuild': 'brakes', 'sim/braketypes': 'brakes', 'sim/brakedoc': 'brakes', 'sim/measure': 'brakes',
+    'sim/flat': 'tires', 'sim/air': 'tires', 'sim/tirerepair': 'tires', 'sim/tread': 'tires', 'sim/rotate': 'tires', 'sim/buildtire': 'tires', 'sim/sidewall': 'tires',
+    'sim/cockpit': 'inside', 'sim/dashemerg': 'inside',
+    'sim/headlight': 'body', 'sim/detailcar': 'body', 'sim/interior': 'body', 'sim/paintfix': 'body',
+    'sim/kit': 'whole', 'sim/testdrive': 'whole', 'sim/stickers': 'whole', 'sim/mystery': 'whole',
+    'sim/vindetective': 'buy', 'sim/usedcar': 'buy', 'sim/carbuy': 'buy', 'sim/market': 'buy', 'sim/sellcar': 'buy',
+    /* readers and tool practice */
+    'vin': 'buy', 'tirecode': 'tires', 'oilgrade': 'engine', 'dash': 'inside', 'bench': 'tools', 'tools': 'tools',
+    /* parts pictures */
+    'parts/hood': 'whole', 'parts/under': 'whole', 'parts/disc': 'brakes', 'parts/drum': 'brakes', 'parts/bsys': 'brakes', 'parts/oil': 'engine',
+    'parts/tire': 'tires', 'parts/tire2': 'tires', 'parts/sidewall': 'tires', 'parts/sticker': 'tires', 'parts/caps': 'cool', 'parts/jump': 'elec',
+    /* in order */
+    'order/pass': 'shop', 'order/lift': 'shop', 'order/jump': 'elec', 'order/flat': 'tires', 'order/rotate': 'tires', 'order/plug': 'tires',
+    'order/checkoil': 'engine', 'order/oilchange': 'engine', 'order/oilpath': 'engine', 'order/brakepath': 'brakes', 'order/detailorder': 'body', 'order/headlight': 'body',
+    /* sort it */
+    'sort/fireclass': 'shop', 'sort/agencies': 'shop', 'sort/smoke': 'engine', 'sort/dashcolor': 'inside', 'sort/leaks': 'cool', 'sort/wear': 'tires',
+    'sort/brakefluid': 'brakes', 'sort/calipers': 'brakes', 'sort/polishwax': 'body', 'sort/title': 'buy', 'sort/sticker': 'whole'
+  };
+  function playPart(x) { return PLAY_PART[x.h.slice(1)] || PART_OF_UNIT[x.u] || 'whole'; }
   function playPage(f) {
     var all = playItems(), uf = f && unit(f) ? f : '';
-    var chips = '<div class="pfilter"><a class="qk' + (uf ? '' : ' on') + '" href="#play">All (' + all.length + ')</a>' + CC.units.map(function (u) {
-      var n = all.filter(function (x) { return x.u === u.id; }).length;
-      return n ? '<a class="qk' + (uf === u.id ? ' on' : '') + '" href="#play/' + u.id + '" style="--uc:' + u.color + '"><span class="pdot"></span>' + u.n + '. ' + esc(u.name) + ' (' + n + ')</a>' : '';
-    }).join('') + '</div>';
-    function tile(x) {
-      var u = unit(x.u);
-      return '<a class="ptile" href="' + x.h + '" style="--uc:' + u.color + '"><span class="si">' + x.i + '</span><b>' + esc(x.t) + '</b>' +
+    var view = f === 'parts' || f === 'units' ? f : (store.playView === 'parts' ? 'parts' : 'units');
+    if (f === 'parts' || f === 'units') { store.playView = f; save(); }
+    var here = '#play' + (f ? '/' + f : '');
+    var unitN = {};
+    CC.units.forEach(function (u) { unitN[u.id] = u.n; });
+    function tile(x, showUnit) {
+      var u = unit(x.u), m = x.k === 'sim' && simMastered(x.h.slice(5));
+      return '<a class="ptile" href="' + x.h + '" style="--uc:' + u.color + '"><span class="si" aria-hidden="true">' + x.i + '</span><b>' + esc(x.t) + '</b>' +
         (x.s ? '<span class="ps">' + esc(x.s) + '</span>' : '') + (x.b !== undefined ? '<span class="best">Best: ' + x.b + '%</span>' : '') +
-        '<span class="pu">From Unit ' + u.n + ': ' + esc(u.name) + '</span></a>';
+        (m ? '<span class="pmast">🎯 Mastered</span>' : '') +
+        (showUnit ? '<span class="pu">From Unit ' + u.n + ': ' + esc(u.name) + '</span>' : '') + '</a>';
     }
-    var list = all.filter(function (x) { return !uf || x.u === uf; });
-    var sims = list.filter(function (x) { return x.k === 'sim'; }), acts = list.filter(function (x) { return x.k !== 'sim'; });
+    function byUnit(a, b) { return unitN[a.u] - unitN[b.u]; }
+    function stableSort(L, cmp) { return L.map(function (x, i) { return [x, i]; }).sort(function (a, b) { return cmp(a[0], b[0]) || a[1] - b[1]; }).map(function (p) { return p[0]; }); }
+    /* one section: sims first, then the other practice */
+    function section(id, color, head, note, items, showUnit, blurb) {
+      var sims = items.filter(function (x) { return x.k === 'sim'; }), acts = items.filter(function (x) { return x.k !== 'sim'; });
+      return '<section class="pgrp" id="pg-' + id + '" aria-labelledby="pgh-' + id + '" style="--gc:' + color + '">' +
+        '<div class="pgh"><h3 id="pgh-' + id + '" tabindex="-1">' + head + '</h3><span class="pgn">' + note + '</span>' +
+        (uf ? '' : '<a class="ptop" href="' + here + '" data-top="1">↑ Top</a>') + '</div>' +
+        (blurb ? '<p class="pgb">' + blurb + '</p>' : '') +
+        (sims.length ? '<div class="psub">Simulators (' + sims.length + ')</div><div class="ptiles">' + sims.map(function (x) { return tile(x, showUnit); }).join('') + '</div>' : '') +
+        (acts.length ? '<div class="psub">More practice: parts, in order, sort it, and readers (' + acts.length + ')</div><div class="ptiles">' + acts.map(function (x) { return tile(x, showUnit); }).join('') + '</div>' : '') +
+        '</section>';
+    }
+    function count(n) { return n + (n === 1 ? ' activity' : ' activities'); }
+    var secs = [];   /* [id, label for Jump to and read-aloud, html] */
+    if (uf || view === 'units') {
+      CC.units.forEach(function (u) {
+        if (uf && u.id !== uf) return;
+        var items = all.filter(function (x) { return x.u === u.id; });
+        if (!items.length) return;
+        secs.push([u.id, u.n + '. ' + u.name, section(u.id, u.color, '<a href="#u/' + u.id + '"><span aria-hidden="true">' + u.icon + '</span> Unit ' + u.n + ': ' + esc(u.name) + ' <span class="pgo" aria-hidden="true">›</span></a>', count(items.length), items, false), u.icon, items.length]);
+      });
+    } else {
+      var grp = {};
+      all.forEach(function (x) { var g = playPart(x); (grp[g] = grp[g] || []).push(x); });
+      PLAY_GROUPS.forEach(function (g) {
+        var items = grp[g[0]];
+        if (!items || !items.length) return;
+        items = stableSort(items, function (a, b) { return (a.k === 'sim' ? 0 : 1) - (b.k === 'sim' ? 0 : 1) || byUnit(a, b); });
+        secs.push([g[0], g[2], section(g[0], g[3], '<span aria-hidden="true">' + g[1] + '</span> ' + esc(g[2]), count(items.length), items, true, esc(g[4])), g[1], items.length]);
+      });
+    }
     var arc = arcadeTiles(uf ? '/' + uf : '').filter(function (x) { return !linkOff(x.href); });
-    page('🎮 Games &amp; simulators', 'Every hands-on activity in one place. Tap a unit to see just that unit.', ['#', 'Home'],
-      chips + (arc.length ? '<div class="sem">Arcade: race and play with ' + (uf ? 'this unit’s' : 'every unit’s') + ' quiz questions</div><div class="ptiles">' + arc.map(function (x) { return '<a class="ptile" href="' + x.href + '"><span class="si">' + x.icon + '</span><b>' + x.name + '</b><span class="ps">' + x.sub + '</span></a>'; }).join('') + '</div>' : '') + (sims.length ? '<div class="sem">Hands-on simulators (' + sims.length + ')</div><div class="ptiles">' + sims.map(tile).join('') + '</div>' : '') +
-      (acts.length ? '<div class="sem">More practice: parts, order, sort and readers (' + acts.length + ')</div><div class="ptiles">' + acts.map(tile).join('') + '</div>' : ''));
+    var arcHtml = arc.length ? '<section class="pgrp parc" id="pg-arcade" aria-labelledby="pgh-arcade" style="--gc:#a685f2"><div class="pgh"><h3 id="pgh-arcade" tabindex="-1"><span aria-hidden="true">🕹️</span> Arcade</h3><span class="pgn">' + count(arc.length) + '</span>' +
+      (uf ? '' : '<a class="ptop" href="' + here + '" data-top="1">↑ Top</a>') + '</div><p class="pgb">Race and play with ' + (uf ? 'this unit’s' : 'every unit’s') + ' quiz questions.</p><div class="ptiles">' +
+      arc.map(function (x) { return '<a class="ptile" href="' + x.href + '"><span class="si" aria-hidden="true">' + x.icon + '</span><b>' + x.name + '</b><span class="ps">' + x.sub + '</span></a>'; }).join('') + '</div></section>' : '';
+    var total = all.filter(function (x) { return !uf || x.u === uf; }).length;
+    var u0 = uf ? unit(uf) : null;
+    var talk = 'Games and simulators. ' + (uf ? 'Unit ' + u0.n + ', ' + u0.name + ': ' + total + ' activities.' :
+      total + ' activities, grouped by ' + (view === 'parts' ? 'part of the car' : 'unit') + '. ' + secs.length + ' groups: ' + secs.map(function (s) { return s[1] + ', ' + s[4]; }).join('. ') + '.') + (arc.length ? ' Then the Arcade.' : '');
+    var top;
+    if (uf) {
+      top = '<div class="ptop1"><a class="btn ghost" href="#play">🎮 See every unit</a>' + sayBtn(talk, 'Read Aloud') + '</div>';
+    } else {
+      top = '<div class="ptop1"><div class="pview" role="group" aria-label="Group the activities">' +
+        '<a class="mode' + (view === 'units' ? ' on" aria-current="page' : '') + '" href="#play/units">📚 By unit</a>' +
+        '<a class="mode' + (view === 'parts' ? ' on" aria-current="page' : '') + '" href="#play/parts">🚗 By part of the car</a></div>' + sayBtn(talk, 'Read Aloud') + '</div>' +
+        '<nav class="pjumps" aria-label="Jump to a group"><span class="pjl">Jump to:</span>' + secs.map(function (s) {
+          return '<a class="pjump" href="' + here + '" data-to="' + s[0] + '"><span aria-hidden="true">' + s[3] + '</span> ' + esc(s[1]) + ' <span class="pjn">' + s[4] + '</span></a>';
+        }).join('') + (arc.length ? '<a class="pjump" href="' + here + '" data-to="arcade"><span aria-hidden="true">🕹️</span> Arcade <span class="pjn">' + arc.length + '</span></a>' : '') + '</nav>';
+    }
+    var sub = uf ? 'Every hands-on activity for Unit ' + u0.n + '.' : 'Every hands-on activity in one place, grouped by ' + (view === 'parts' ? 'part of the car. Each one says which unit it practices.' : 'unit. Tap a unit’s name to open that unit.');
+    page('🎮 Games &amp; simulators' + (uf ? ': Unit ' + u0.n : ''), sub, uf ? ['#u/' + uf, 'Unit ' + u0.n + ': ' + u0.name] : ['#', 'Home'],
+      '<div id="ptopbar">' + top + '</div>' + secs.map(function (s) { return s[2]; }).join('') + arcHtml);
+    /* Jump to and ↑ Top: the router uses the hash, so these scroll and move focus instead of changing it */
+    [].forEach.call(app.querySelectorAll('.pjump,.ptop'), function (a) {
+      a.onclick = function (e) {
+        e.preventDefault();
+        var to = a.getAttribute('data-to'), h = to ? document.getElementById('pgh-' + to) : null;
+        var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (h) { h.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); h.focus({ preventScroll: true }); }
+        else { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); var first = app.querySelector('.pview .on') || app.querySelector('.pjump'); if (first) first.focus({ preventScroll: true }); }
+      };
+    });
   }
 
   /* ---------- tap to enlarge (2026-12-10, the same design as the AP sites) ----------
