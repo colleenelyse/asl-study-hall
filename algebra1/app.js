@@ -338,7 +338,7 @@
     L.ex.forEach(function (e, j) {
       h += '<div class="ex" data-ex="' + j + '"><div class="label">Example ' + (j + 1) + ' of ' + L.ex.length + '</div><div class="row" style="align-items:flex-start;gap:16px">' +
         (e.f ? '<div class="figbox">' + fig(e.f) + '</div>' : '') + '<div style="flex:1 1 260px"><div class="exq">' + e.q + '</div>' + spk(e.q + '. ' + e.steps.join('. ') + '. Answer: ' + e.a, 'Read Aloud') +
-        (window.KEXPL ? KEXPL.html({ steps: e.steps, answer: e.a, title: 'Show the Steps' }) + gmove(id, e.q, e.a, false, e.f) + '</div></div></div>' :
+        (window.KEXPL ? KEXPL.html({ steps: e.steps, answer: e.a, title: 'Show the Steps' }) + gmove(id, e.q, e.a, false, e.f) + exBal(e) + '</div></div></div>' :
         '<ol class="steps">' + e.steps.map(function (s, k) { return '<li' + (k ? ' hidden' : ' hidden') + '>' + s + '</li>'; }).join('') + '</ol><div class="answer" hidden>Answer: ' + e.a + '</div>' +
         '<div class="row" style="margin-top:8px"><button class="k-btn k-secondary" type="button" data-step>Show Step 1</button><button class="k-btn k-tertiary" type="button" data-all>Show All Steps</button></div></div></div></div>');
     });
@@ -647,8 +647,11 @@
       '<p class="kmx-sub"><b style="color:#f2668b">✗ Yours: ' + disp(pick) + '</b></p>' + nl(Y0, 'c', 'Your answer on a number line.') +
       notes.map(function (n, i) { return '<div class="kmx-row no" style="animation-delay:' + (1 + i * 0.5) + 's"><b>' + n + '</b></div>'; }).join('') + '</div>';
   }
+  function balOn() { return !!(GEO.bal && unitOpen('balance')); }      // ⚖️ Watch It Balance (balance.js, 2026-12-12); Teacher Portal id 'balance'
+  function exBal(e) { if (!balOn()) return ''; var m = /x\s*=\s*(−?-?\d+(?:\/\d+)?)/.exec(String(e.a).replace(/<[^>]+>/g, '')); return m ? GEO.bal.html(e.q, 'x = ' + m[1], null, 'Check It on the Scale') : ''; }
   function mistake(it, pick, right) {
     var h = '';
+    var bl = balOn() ? GEO.bal.html(it.q, right, pick) : ''; if (bl) return { h: bl, graph: false };
     var ln = lineReplay(it, pick, right); if (ln) return { h: ln, graph: true };
     var iq = ineqReplay(it, pick, right); if (iq) return { h: iq, graph: true };
     if (window.KMIST && /^\s*Solve/i.test(String(it.q).replace(/<[^>]+>/g, ''))) h += KMIST.solve(it.q, right, pick);
