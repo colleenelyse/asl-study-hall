@@ -479,6 +479,7 @@ h2 .k-ic,.ughead .k-ic{color:var(--accent)}
 <script src="walk-u567.js?v=1"></script>
 <script src="walk-u811.js?v=1"></script>
 <script src="balloon.js?v=1"></script>
+<script src="halflife.js?v=1"></script>
 <script src="gaslab.js?v=153"></script>
 <script src="heatlab.js?v=153"></script>
 <script src="halflab.js?v=153"></script>
@@ -709,7 +710,7 @@ h2 .k-ic,.ughead .k-ic{color:var(--accent)}
       ] } },
       { key: 'play', icon: C.ico('game'), label: 'I just want to play a game', sub: 'Solo, or with your class', next: { q: 'Who is playing?', opts: [
         { key: 'join', href: '#/join', icon: '🙋', label: 'My class', sub: 'Type the 5-digit code on the board' },
-        { key: 'solo', icon: C.ico('game'), label: 'Just me', sub: 'Games, labs, and flashcards', title: 'Games to play on your own', items: [T('#/solo', 'game', 'Play solo', 'The 6 class games, including 🎈 Balloon Drop'), T('#/detect', 'game', 'Chemistry Detective', 'Find the mistake in someone’s work'), T('#/labs', 'lab', 'Labs & Games', 'Every hands-on lab and flashcard game'), T('#/ions', 'cards', 'Polyatomic Ion Flashcards', 'Plus a word builder for naming')] }
+        { key: 'solo', icon: C.ico('game'), label: 'Just me', sub: 'Games, labs, and flashcards', title: 'Games to play on your own', items: [T('#/solo', 'game', 'Play solo', 'The class games, including 🎈 Balloon Drop and ☢️ Half-Life'), T('#/detect', 'game', 'Chemistry Detective', 'Find the mistake in someone’s work'), T('#/labs', 'lab', 'Labs & Games', 'Every hands-on lab and flashcard game'), T('#/ions', 'cards', 'Polyatomic Ion Flashcards', 'Plus a word builder for naming')] }
       ] } },
       { key: 'teach', icon: '👩‍🏫', label: 'I’m a teacher', sub: 'Things to put on the board', next: { q: 'What do you want to do?', opts: [
         { key: 'game', href: '#/classgames', icon: C.ico('game'), label: 'Run a class game', sub: 'Students join on their own devices' },
@@ -752,7 +753,7 @@ h2 .k-ic,.ughead .k-ic{color:var(--accent)}
       if (sem === 1) h += '<a class="review r3" href="#/ions"><span class="big">' + C.ico('cards') + '</span><span><b>Polyatomic Ion Flashcards</b>Formula on the front, name on the back. Chem Prep and ⚡ Accel lists</span></a>';
     });
     h += '<div class="sem">Games</div><p class="note" style="margin:0 0 8px">Play solo any time, at your own pace. Or play together in class: your teacher puts a game on the board, and you join with a code.</p><div class="ways">' +      // 2026-12-11 class games (kit/classpack.js)
-      [['#/join', 'game', 'Join a class game', 'Type the 5-digit code on the board'], ['#/solo', 'game', 'Play solo', 'The same 6 games, on your own'], ['#/classgames', 'game', 'Run a class game', 'For teachers: put it on the projector']]
+      [['#/join', 'game', 'Join a class game', 'Type the 5-digit code on the board'], ['#/solo', 'game', 'Play solo', 'The same games, on your own'], ['#/classgames', 'game', 'Run a class game', 'For teachers: put it on the projector']]
         .map(function (w) { return '<a class="way" href="' + w[0] + '"><span class="wic" aria-hidden="true">' + C.ico(w[1]) + '</span><span><b>' + w[2] + '</b><small>' + w[3] + '</small></span></a>'; }).join('') + '</div>';
     h += '<div class="sem">Other ways to study</div><div class="ways">' +
       [['#/labs', 'lab', 'Labs & Games', 'Every hands-on lab and flashcard game'], ['#/review', 'review', 'Semester 1 Final Review', 'Units 1–4, with a progress map'],
@@ -904,7 +905,12 @@ h2 .k-ic,.ughead .k-ic{color:var(--accent)}
     var cfg = { site: 'chem', name: 'Chem Prep', url: 'asl.cool/chem', r: { home: '#/', host: '#/classgames', join: '#/join', solo: '#/solo' },
       units: UNITS.filter(function (u) { return C.unitOpen(u.n) && ((C._lr && C._lr.order().some(function (id) { return labU[id] === u.n; })) || glossOf(u.n).length >= 4); })
         .map(function (u) { return { id: String(u.n), name: 'Unit ' + u.n + ': ' + u.name }; }),
-      games: function (api) { return window.CHEM_BALLOON && C.unitOpen(1) && C.unitOpen('u1.gases') ? window.CHEM_BALLOON(api) : {}; },      // Balloon Drop is all gas laws: left out while a teacher has Unit 1 or Gas Laws closed
+      games: function (api) {      // chem's own games, each only while its unit and activity are open (Teacher Portal)
+        var g = {}, add = function (o) { Object.keys(o || {}).forEach(function (k) { g[k] = o[k]; }); };
+        if (window.CHEM_BALLOON && C.unitOpen(1) && C.unitOpen('u1.gases')) add(window.CHEM_BALLOON(api));
+        if (window.CHEM_HALF && C.unitOpen(3) && C.unitOpen('u3.nuclear')) add(window.CHEM_HALF(api));
+        return g;
+      },
       bank: function (ids) {
         var out = [];
         ids.forEach(function (id) {
