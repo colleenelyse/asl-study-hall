@@ -215,6 +215,7 @@
     var prep = open.map(function (u) {
       var hasSG = (HG.SG || []).some(function (x) { return x.u === u; });
       return { key: 'u' + u, icon: uIcon(u), label: esc(UNITS[u].name), sub: uSub(u), title: 'Unit ' + u + ' vocabulary', items: [].concat(
+        HG.VDEF && HG.VDEF.u[u] ? [{ href: '#vlist/' + u, icon: '📒', name: 'Class vocabulary list', sub: 'Every term on your class list: definition, significance, example' }, { href: '#vmatch/' + u, icon: '🔗', name: 'Prep Quiz matching', sub: 'Match terms to definitions, like the quiz', best: store.best['vm' + u] }] : [],
         hasSG ? [{ href: '#sg/' + u, icon: '📋', name: 'Study guide terms', sub: 'The terms on your class study guide' }, { href: '#sgcards/' + u, icon: '🃏', name: 'Study guide flashcards', sub: 'Term on the front, meaning on the back' }, { href: '#sgquiz/' + u, icon: '❓', name: 'Study guide term quiz', sub: '10 questions', best: store.best['sg' + u] }] : [],
         [{ href: '#cards/' + u, icon: '🗂️', name: 'Unit flashcards', sub: U(u).cards.length + ' cards' }, { href: '#drill/match/' + u, icon: '🔗', name: 'Match it', sub: 'Match terms to meanings, 5 at a time', best: store.best['d-match' + u] }]),
         html: '<p class="small" style="margin:0 2px 14px">This site has the vocabulary part. Practice the map part with your class map list.</p>' };
@@ -291,7 +292,7 @@
         : '<a class="review" href="#daily" style="background:linear-gradient(135deg,#1f8a5b,#2f8fd6)"><span class="big">📅</span><span><small>' + (streak() ? '🔥 ' + streak() + '-day streak' : 'Start a streak') + '</small><b>Daily 10</b>10 quick questions aimed at your weak spots and saved mistakes.</span></a>') +
       '<div class="sem">Final exam review</div>' +
       '<div class="card"><div class="actions" style="margin-top:0">' +
-      '<a class="btn primary" href="#final/sem1">🎓 Practice final</a>' + ((HG.SG || []).length ? '<a class="btn" href="#sg">📋 Study guide terms</a>' : '') + (HG.drillOrder.length ? '<a class="btn" href="#drills">⚡ Drills</a>' : '') + (HG.labOrder.length ? '<a class="btn" href="#labs">🧪 Labs</a>' : '') + '<a class="btn" href="#exam">🏁 Practice AP exam</a><a class="btn" href="#write">✍️ FRQ and DBQ practice</a><a class="btn" href="#frq">✍️ Free-response practice</a><a class="btn" href="#graphs">🗺️ Models and diagrams</a><a class="btn" href="#sheet">📄 Cheat sheet</a>' +
+      '<a class="btn primary" href="#final/sem1">🎓 Practice final</a>' + ((HG.SG || []).length ? '<a class="btn" href="#sg">📋 Study guide terms</a>' : '') + (HG.drillOrder.length ? '<a class="btn" href="#drills">⚡ Drills</a>' : '') + (HG.labOrder.length ? '<a class="btn" href="#labs">🧪 Labs</a>' : '') + '<a class="btn" href="#exam">🏁 Practice AP exam</a><a class="btn" href="#write">✍️ FRQ and DBQ practice</a><a class="btn" href="#vlist/1">📒 Class vocabulary lists</a><a class="btn" href="#frq">✍️ Free-response practice</a><a class="btn" href="#graphs">🗺️ Models and diagrams</a><a class="btn" href="#sheet">📄 Cheat sheet</a>' +
       '<a class="btn" href="#cards/all">🃏 All flashcards</a>' + (window.KPRINT ? '<a class="btn" href="#printtest">🖨️ Print a practice test</a>' : '') + arcadeTiles('#arcade/', '').map(function (x) { return '<a class="btn" href="' + x.href + '">' + x.icon + ' ' + x.name + '</a>'; }).join('') + '<a class="btn" href="#review">🔁 Review my mistakes' + (bank ? ' (' + bank + ')' : '') + '</a><a class="btn" href="#progress">📊 My progress</a></div></div>' +
       '<div class="sem">Semester 1 units (on your final)</div><div class="utiles">' + tiles + '</div><div class="sem">Semester 2 units (spring)</div><div class="utiles">' + tiles2 + '</div>' +
       gamesCard() +
@@ -645,7 +646,9 @@
       if (p[0] === 'quiz') return quizRoute(+p[1], p[2], p[3]);
       if (p[0] === 'final') return finalPage(p[1]);
       if (p[0] === 'exam') return HG.examPage();
-      if (p[0] === 'write' || p[0] === 'dbq') return HG.writeRoute(p);   // 2026-12-12 writing practice (writing.js)
+      if (p[0] === 'write' || p[0] === 'dbq') return HG.writeRoute(p);
+      if (/^v(list|cards|match|quiz|link)$/.test(p[0])) return HG.vocabRoute(p);   // 2026-12-12 class vocabulary lists (vocabpage.js)
+      if (p[0] === 'espen' || p[0] === 'context') return HG.espenRoute(p);   // 2026-12-12 writing practice (writing.js)
       if (p[0] === 'sg') return sgPage(p[1] ? +p[1] : 0);
       if (p[0] === 'sgquiz') { var su = +p[1] || 0; return runQuiz({ title: 'Study guide terms' + (su ? ': Unit ' + su : ''), key: 'sg' + su, back: ['#sg' + (su ? '/' + su : ''), 'Study guide terms'], items: sgItems(su, 10), remake: function () { return sgItems(su, 10); } }); }
       if (p[0] === 'sgcards') return sgCards(+p[1] || 0);

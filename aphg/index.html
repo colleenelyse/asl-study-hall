@@ -205,6 +205,9 @@ table.pay td.nash{background:var(--goodbg);outline:3px solid var(--good)}
 .hint{background:rgba(245,197,55,.12);border:2px solid var(--yellow);color:#fde9a8;border-radius:12px;padding:8px 12px;margin:8px 0;font-size:15px}
 .chk{background:var(--card2);border:2px solid var(--purple);border-radius:12px;padding:10px 14px;margin:8px 0}
 .ck{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer;font-size:16px}.ck input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--green)}
+.vmatch{display:grid;grid-template-columns:1fr 2fr;gap:10px}.vmatch>div{display:flex;flex-direction:column;gap:6px}.vm-t,.vm-d{text-align:left;border:2px solid var(--line);background:var(--card2);color:var(--ink);border-radius:10px;padding:8px 10px;font-size:15px}.vm-t{font-weight:800}.vm-t.on{border-color:var(--yellow)}.vm-t.ok,.vm-d.ok{border-color:var(--good);background:var(--goodbg);opacity:.75}.vm-d.no{border-color:var(--bad);background:var(--badbg)}
+@media (max-width:600px){.vmatch{grid-template-columns:1fr}}
+.vthree{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.v3{flex:1;min-width:140px;background:var(--card2);border:2px solid var(--purple);border-radius:12px;padding:12px;font-weight:800;font-size:18px;text-align:center;display:flex;flex-direction:column;gap:4px}
 .classg{border-color:var(--blue);background:rgba(74,176,245,.08)}
 .ptline{margin-top:6px;font-weight:800;color:var(--mute)}.ptline.good{color:var(--goodink)}
 .qtxt{overflow-x:auto}
@@ -310,8 +313,12 @@ details.frqpart summary{cursor:pointer}.lt.ok{color:var(--goodink)}.lt.no{color:
 <script src="../kit/present.js?v=2"></script>
 <script src="../kit/printtest.js?v=2"></script>
 <script src="exam.js?v=3"></script>
-<script src="writing.js?v=2"></script>
+<script src="writing.js?v=3"></script>
 <script src="wrdata.js?v=1"></script>
-<script src="app.js?v=12"></script>
+<script src="vocab.js?v=1"></script>
+<script src="vocabpage.js?v=1"></script>
+<script src="vdefs.js?v=1"></script>
+<script src="espen.js?v=1"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>

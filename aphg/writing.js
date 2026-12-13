@@ -95,8 +95,9 @@
       tile('#write/verb/0', '🎯', 'Match the verb', 'Identify, describe, or explain? Learn what each one asks for.', s.best.wverb0) +
       tile('#frq', '✍️', 'Write a whole FRQ', 'Type all 7 parts, then score each with the checklist.') +
       tile('#exam', '🏁', 'Full practice AP exam', 'Both sections, timed, with an estimated AP score.') +
+      tile('#espen', '🧭', 'ESPeN', 'Sort effects: Economic, Social, Political, eNvironmental.', s.best.espen) +
       '<div class="chips" style="margin-top:10px"><span class="small">Just one unit:</span> ' + us.map(function (u) { return '<a class="chipbtn" href="#write/grade/' + u + '">Grade It: Unit ' + u + '</a>'; }).join(' ') + '</div></div>' +
-      '<div class="sem">DBQ workshop</div><div class="card">' + dbqTiles() + '<p class="small"><a href="#dbq">How DBQs are scored →</a></p></div>');
+      '<div class="sem">DBQ workshop</div><div class="card">' + dbqTiles() + '<p class="small"><a href="#dbq">How DBQs are scored →</a> · <a href="#context">🕰️ Background: world events and empires (for contextualization)</a></p></div>');
   }
   function dbqTiles() {
     var s = st();

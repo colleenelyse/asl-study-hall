@@ -646,6 +646,37 @@
    ]
   },
   {
+   "id": "vocab",
+   "name": "Class vocabulary lists (definition, significance, example; Prep Quiz matching)",
+   "kind": "section",
+   "added": "2026-12-12",
+   "match": [
+    "vlist",
+    "vcards",
+    "vmatch",
+    "vquiz",
+    "vlink"
+   ]
+  },
+  {
+   "id": "espen",
+   "name": "ESPeN sorting drill",
+   "kind": "section",
+   "added": "2026-12-12",
+   "match": [
+    "espen"
+   ]
+  },
+  {
+   "id": "context",
+   "name": "Background: world events and empires",
+   "kind": "section",
+   "added": "2026-12-12",
+   "match": [
+    "context"
+   ]
+  },
+  {
    "id": "graphs",
    "name": "Models and diagrams",
    "kind": "section",
