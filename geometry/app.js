@@ -358,6 +358,21 @@
 
   /* ================= QUIZ RUNNER ================= */
   // o: { id, title, sub, items, back:[href,label], test, u, kind }
+  /* 2026-12-12 mistake replays (kit/mistake.js, same as Algebra 2): "Put x back in" for find questions, "Where your answer lands" for points.
+     When the moving picture (.ga-wrap) already plays, the rows fold into a closed box under it and points are skipped: one picture at a time. */
+  function gmistH(it, pick, rt, anim) {
+    if (!window.KMIST || !pick) return '';
+    var h = KMIST.parts(it.q, it.sol, rt, pick);
+    if (!h && !anim) { var why = (it.ch.filter(function (c) { return c.t === pick; })[0] || {}).why || ''; h = KMIST.points(it.f, rt, pick, /swap|switch|x and y/i.test(why) ? 'A point is (x, y): across first, then up or down.' : ''); }
+    if (h && anim) h = /kmx-pt/.test(h) ? '' : '<details class="kxd kmx-fold"><summary>🧩 Which piece is your number?</summary>' + h.replace(/<div class="kmx-bar"[\s\S]*?<\/div><div class="kmx-whole"[^>]*>[^<]*<\/div>/, '') + '</details>';
+    return h;
+  }
+  function gmist(fbEl, it, pick, rt) {
+    var fbx = fbEl.querySelector('.k-fb'); if (!fbx) return;
+    var anim = fbx.querySelector('.ga-wrap'), h = gmistH(it, pick, rt, !!anim); if (!h) return;
+    var d = document.createElement('div'); d.innerHTML = h;
+    if (anim) anim.parentNode.insertBefore(d, anim.nextSibling); else fbx.insertBefore(d, fbx.querySelector('.kx, details'));
+  }
   function runQuiz(o) {
     if (!o.items.length) { page(back(o.back[0], o.back[1]) + '<div class="card"><h2>' + esc(o.title) + '</h2><p>There are no questions here right now.</p>' + btn(o.back[0], o.back[1], 'primary') + '</div>'); return; }
     var c = store.cur;
@@ -426,6 +441,7 @@
             if (c.ok) { gw.innerHTML = '<button class="k-btn k-secondary" type="button">▶ Watch why</button>'; gw.firstChild.onclick = function () { GEO.anim.player(gw, it.f, { title: '▶ Watch why', pair: gpair }); }; }
             else GEO.anim.player(gw, it.f, { title: '▶ Watch why', pair: gpair });
           }
+          if (!c.ok) gmist(fbEl, it, c.o, right.t);      // mistake replay (after the moving picture, so they never stack)
           var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
           setTimeout(function () { var r = fbEl.getBoundingClientRect(), bar = app.querySelector('.k-actions'), bh = bar ? bar.offsetHeight : 0; if (r.top > innerHeight - bh - 120) window.scrollBy({ top: Math.min(r.top - 120, r.bottom - innerHeight + bh + 16), behavior: rm ? 'auto' : 'smooth' }); }, 30);
           if (hb && hb.parentNode) hb.remove();
@@ -457,7 +473,7 @@
         var right = it.ch.filter(function (c) { return c.ok; })[0], mine = it.ch.filter(function (c) { return c.t === x.pick; })[0];
         return '<li class="' + (x.ok ? 'ok' : 'no') + '"><details' + (x.ok ? '' : (o.test ? ' open' : '')) + '><summary>' + (x.ok ? '✓' : '✗') + ' Question ' + (i + 1) + ' · ' + esc(lname(it.t)) + '</summary>' +
           (it.f ? fig(it.f) : '') + '<p>' + it.q + '</p>' + (x.ok ? '<p><b>Your answer: ' + right.t + '</b> ✓ ' + right.why + '</p>' :
-            '<p><b>You picked: ' + x.pick + '</b> ✗ ' + (mine ? mine.why : '') + '</p><p><b>Correct answer: ' + right.t + '</b> ' + right.why + '</p>') +
+            '<p><b>You picked: ' + x.pick + '</b> ✗ ' + (mine ? mine.why : '') + '</p><p><b>Correct answer: ' + right.t + '</b> ' + right.why + '</p>' + gmistH(it, x.pick, right.t, false)) +
           (it.sol.length ? '<ol class="steps">' + it.sol.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>' : '') + '</details></li>';
       }).join('') + '</ul>';
       page(h, o.title + ' results');

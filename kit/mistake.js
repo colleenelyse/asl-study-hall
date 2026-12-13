@@ -25,7 +25,7 @@
     '@media (prefers-reduced-motion:reduce){.kmx-row,.kmx-diff li{animation:none;opacity:1}}';
   function css() { if (document.getElementById('kmxcss')) return; var s = document.createElement('style'); s.id = 'kmxcss'; s.textContent = CSS; document.head.appendChild(s); }
 
-  function plain(t) { return String(t || '').replace(/<sup>2<\/sup>/g, '²').replace(/<sup>3<\/sup>/g, '³').replace(/<sup>(\d)<\/sup>/g, '^$1').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>'); }
+  function plain(t) { return String(t || '').replace(/[\u2060\u200b]/g, '').replace(/<sup>2<\/sup>/g, '²').replace(/<sup>3<\/sup>/g, '³').replace(/<sup>(\d)<\/sup>/g, '^$1').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>'); }
   function fmt(v) { var r = Math.round(v * 1000) / 1000; if (Math.abs(r - Math.round(r)) < 1e-9) r = Math.round(r); return String(r).replace('-', '−'); }
   /* the x-values in an answer: 'x = −2 and x = −7', 'x = ±9', 'x = 1/2 or x = −5', 'x = 7 only' (no √ or i: those stay with the steps) */
   function xs(t) {
@@ -145,7 +145,7 @@
     var yours = '';
     if (target === 'x' && !mineIs && rel) {
       var bad = relText(function (it) { return /x/.test(it.e) ? it.f(P) : it.v; });
-      if (/✗$/.test(bad)) yours = '<div class="kmx-row no" style="animation-delay:' + (0.4 + (k++) * 0.8) + 's"><b><span class="kmx-tag">✗ Try your answer, x = ' + fmt(P) + '</span>' +
+      if (/✗$/.test(bad)) yours = '<div class="kmx-row no kmx-try" style="animation-delay:' + (0.4 + (k++) * 0.8) + 's"><b><span class="kmx-tag">✗ Try your answer, x = ' + fmt(P) + '</span>' +
         vals.filter(function (it) { return /x/.test(it.e); }).map(function (it) { return it.n + ' = ' + put2(it.e, P) + ' = ' + u(it.f(P)); }).join(' and ') + '</b><span class="kmx-math">' + bad.replace(/ ✗$/, '') + '</span><span class="kmx-res">✗ Breaks the rule</span></div>';
     }
     // segment pieces as a bar
@@ -158,12 +158,14 @@
         '<div class="kmx-whole" style="border-color:' + col(whole) + '">' + whole.n + ' = ' + fmt(whole.v) + '</div>';
     }
     css();
+    if (yours) note = note.replace(/ Watch (the steps below\.|what your x does to the rule:)$/, ' Watch what your x does to the rule below.');
     var asked = target === 'x' ? 'x' : target.n;
     return '<div class="kmx" role="region" aria-label="Put x back in"><h4>🧩 Put x = ' + fmt(xv) + ' Back In</h4><p class="kmx-sub">The question asks for <b>' + asked + '</b>. ' +
       (mineIs ? 'Your ' + ux(P) + ' is <b>' + (mineIs === 'x' ? 'x itself' : mineIs.n) + '</b>' + (mineIs === 'x' ? ': plug it back in to finish.' : '.') : note) + '</p>' + bar + rows.join('') + yours +
       (chk ? '<p class="kmx-chk" style="animation-delay:' + (0.4 + k * 0.8) + 's">Check: ' + chk + '</p>' : '') + '</div>';
   }
-  CSS += '.kmx-bar{display:flex;gap:3px;margin:6px 0 4px;height:38px}.kmx-bar span{display:flex;align-items:center;justify-content:center;border-radius:8px;color:#12142a;font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;transform-origin:left;animation:kmxgrow .6s ease-out both}' +
+  CSS += '.kmx-try{grid-template-columns:1fr auto}.kmx-try .kmx-math{grid-column:1/-1;grid-row:2}' +
+    '.kmx-bar{display:flex;gap:3px;margin:6px 0 4px;height:38px}.kmx-bar span{display:flex;align-items:center;justify-content:center;border-radius:8px;color:#12142a;font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;transform-origin:left;animation:kmxgrow .6s ease-out both}' +
     '.kmx-whole{border:2px solid;border-top:none;border-radius:0 0 10px 10px;height:14px;margin:0 2px 18px;position:relative;text-align:center;font-weight:800;font-size:15px}.kmx-whole{line-height:44px}' +
     '.kmx-row b .v{color:#ffe49a}.kmx-chk{margin:10px 0 0;font-weight:800;color:var(--k-good,#6fdc8c);opacity:0;animation:kmxin .5s ease-out forwards}' +
     '@keyframes kmxgrow{from{transform:scaleX(0)}to{transform:none}}@media (prefers-reduced-motion:reduce){.kmx-bar span,.kmx-chk{animation:none;opacity:1}}';
