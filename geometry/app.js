@@ -190,6 +190,7 @@
           on('sheet') ? T('#/sheet', '📄', 'Formula and Theorem Sheet', 'Every formula and theorem on one page, ready to print') : null,
           on('cards') ? T('#/cards', '🃏', 'Flashcards', 'Vocabulary, theorems, and postulates') : null,
           on('vocab') ? T('#/vocab', '📚', 'Vocabulary and Theorems', 'Look up any word or theorem') : null,
+          on('word') && GEO.words ? T('#/word', '🏙️', 'Real-World Word Problems', GEO.words.count + ' problems with pictures, diagrams, and hints') : null,
           steps ? T('#/steps', '🪜', 'Step-by-Step Solving', 'Watch a solution, then choose each step yourself') : null,
           proof ? T('#/lab/proof', '🧩', 'Proof Builder', 'Drag statements and reasons into two-column proofs') : null,
           labs ? T('#/labs', '🧪', 'Hands-on Labs', 'Drag, slide, and explore the geometry') : null ]) },
@@ -227,6 +228,7 @@
     h += '<div class="label sec">Recommended Review</div><div class="ways">' +
       (on2('ready') ? way('#/ready', 'test', 'Am I Ready?', 'Every lesson gets a color, then a day-by-day plan to your final') : '') +
       (on2('sheet') ? way('#/sheet', 'book', 'Formula and Theorem Sheet', 'Every formula and theorem on one page') : '') +
+      (on2('word') && GEO.words ? way('#/word', 'lab', 'Real-World Word Problems', 'Everyday pictures with a diagram, a hint, and the full explanation') : '') +
       way('#/daily', 'review', 'Daily 10', dailyDone() ? 'Done today ✓ · do another round any time' : '10 questions picked for you, about 5 minutes') +
       way('#/missed', 'review', 'Practice Missed Questions' + (nm ? ' (' + nm + ')' : ''), nm ? 'Get each one right twice to clear it' : 'Questions you miss will wait here') + '</div>';
     h += '<div class="label sec">Units</div><div class="units">' + ALLU.map(function (n) {
@@ -322,6 +324,7 @@
         '<div class="row" style="margin-top:8px"><button class="k-btn k-secondary" type="button" data-step>Show Step 1</button><button class="k-btn k-tertiary" type="button" data-all>Show All Steps</button></div></div></div></div>');
     });
     stepsFor(n).filter(function (k) { return GEO.steps[k].lesson === id || GEO.stepsLesson[id] === k; }).forEach(function (k) { h += '<div class="sec">' + way('#/steps/' + k, 'example', 'Step by step: ' + GEO.steps[k].name, 'Watch a worked solution, then choose each step yourself') + '</div>'; });
+    if (GEO.words && on2('word') && GEO.words.forLesson(id)) { var wn = GEO.words.forLesson(id); h += '<div class="sec">' + way('#/word/' + id, 'lab', 'Real-world word problem' + (wn > 1 ? 's' : '') + ' (' + wn + ')', 'Everyday pictures with a diagram, a hint, and the full explanation') + '</div>'; }
     labsFor(n).filter(function (k) { return GEO.labs[k].lesson === id; }).forEach(function (k) { h += '<div class="sec">' + way('#/lab/' + k, 'lab', 'Try it: ' + GEO.labs[k].name, GEO.labs[k].blurb) + '</div>'; });
     h += '<div class="k-next sec"><p class="k-why">Ready? Practice ' + id + ' with hints and step-by-step answers.</p><div class="row"><a class="k-btn k-primary" href="#/p/' + id + '" data-read>' + I('practice') + ' Practice This Lesson</a>' +
       (nextL ? '<a class="k-btn k-secondary" href="#/l/' + nextL.id + '" data-read>Next Lesson: ' + esc(nextL.h) + '</a>' : '<a class="k-btn k-secondary" href="#/test/' + n + '" data-read>Unit ' + n + ' Practice Test</a>') +
@@ -835,6 +838,7 @@
   }
   function picStyle(v) { var K = 'aslcool-geometry-picstyle'; try { if (v) localStorage.setItem(K, v); return localStorage.getItem(K) || 'photo'; } catch (e) { return v || 'photo'; } }
   /* ================= SUMMIT OR SEA FLOOR (2026-12-11, Colleen's idea): kit/summit-core.js + summit-pack.js ================= */
+  function wordH() { return { page: page, esc: esc, spk: spk, back: back, I: I, uc: uc, lname: lname, unitName: function (n) { return UNITS[n].name; }, saveSpot: function (o) { spot.save(o); } }; }      // 2026-12-12 Real-World Word Problems (words.js)
   function summitOn() { return !!(window.SUMMIT && GEO.summitPack) && unitOpen('summit'); }
   function summitPage() {
     if (!summitOn()) return home();
@@ -897,6 +901,7 @@
       case 'solo': return classGames('solo');
       case 'steps': return p[1] ? stepPage(p[1]) : stepsPage();
       case 'summit': return summitPage();
+      case 'word': return GEO.words && on2('word') ? (p[1] ? GEO.words.run(wordH(), p[1]) : GEO.words.list(wordH())) : home();
       case 'arcade': case 'present': case 'printtest': return kitTool(p);
       case 'go': return home(p.slice(1));
       case 'all': return homeAll();
