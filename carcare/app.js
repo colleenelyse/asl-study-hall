@@ -59,6 +59,7 @@
   }
   function mark(b) { if (speakingBtn) speakingBtn.classList.remove('on'); speakingBtn = b; if (b) b.classList.add('on'); }
   function sayBtn(text, label) { return '<button class="say" type="button" data-say="' + esc(text) + '" aria-label="Read aloud">🔊' + (label ? ' <span>' + label + '</span>' : '') + '</button>'; }
+  CC.sayBtn = sayBtn;      // explain.js builds its read-aloud buttons with this
   document.addEventListener('click', function (e) { var b = e.target.closest('.say'); if (b) { e.preventDefault(); e.stopPropagation(); say(b.getAttribute('data-say'), b); } }, true);
   function stopTalk() { if (window.speechSynthesis) speechSynthesis.cancel(); mark(null); }
 
@@ -160,6 +161,7 @@
       { key: 'final', icon: '🏁', label: 'The final exam', sub: 'Every unit, then Part ID with a word bank', next: { q: 'How do you want to study for the final?', opts: [
         { key: 'learn', icon: '📖', label: 'Go over what I need to know', sub: 'The big ideas, your teacher’s answers, and the pictures', title: 'Go over what you need to know', items: [
           T('#ready', '📊', 'How ready am I?', 'Every unit’s score in one place, and what to study'),
+          T('#explain', '▶️', 'See it move', 'Short animations: brakes, oil, tires, jump-starting, and more'),
           T('#class', '📚', 'Your class vs. real cars', 'Where your teacher’s answer is different, side by side'),
           T('#dash', '🚨', 'Dashboard lights', 'What each light means'),
           T('#tools', '🔧', 'Tool ID', 'Pictures with a word bank, like the test'),
@@ -203,7 +205,7 @@
       '<a class="review r4" href="#study"><span class="big">🎯</span><div><b>Study what I need most</b>About 12 questions picked for you, from what you missed and your weakest units. About 10 minutes.' + (mc ? ' <span class="pill">' + mc + ' to try again</span>' : '') + '</div></a>';
     var p = path || [];
     app.innerHTML = KPATH.render({ base: '#go', all: '#all', key: 'carcare', path: p, tree: tree, top: top }) +
-      (p.length ? '' : (d === null || d < 0 ? countdown() : '') + '<div class="quick"><a href="#ready" class="qk">📊 How ready am I?</a><a href="#progress" class="qk">📤 Send my progress to my teacher</a></div>');
+      (p.length ? '' : (d === null || d < 0 ? countdown() : '') + '<div class="quick"><a href="#ready" class="qk">📊 How ready am I?</a><a href="#explain" class="qk">▶ See it move</a><a href="#progress" class="qk">📤 Send my progress to my teacher</a></div>');
     wireCountdown();
     window.scrollTo(0, 0);
   }
@@ -222,12 +224,29 @@
       '<a class="review" href="#final"><span class="big">🏁</span><div><b>Final Exam Review</b>A 50-question test like the real final, or practice with answers as you go.' + (fb !== undefined ? ' Your best test: ' + fb + '%.' : fbp !== undefined ? ' Your best practice: ' + fbp + '%.' : '') + '</div></a>' +
       '<a class="review r3" href="#play"><span class="big">🎮</span><div><b>Games &amp; simulators</b>' + playCount() + ' hands-on activities: jump-start a car, change a flat, fix the brakes and more. Each one says which unit it practices.</div></a>' +
       '<a class="review r2" href="#partid"><span class="big">🔎</span><div><b>Part ID round</b>Name the part from a word bank, like the last section of the final.</div></a>' +
-      '<div class="quick"><a href="#ready" class="qk">📊 How ready am I?</a><a href="#progress" class="qk">📤 Send my progress to my teacher</a><a href="#vin" class="qk">🔢 VIN decoder</a><a href="#tirecode" class="qk">🛞 Tire code reader</a><a href="#oilgrade" class="qk">🛢️ What does 5W-30 mean?</a><a href="#dash" class="qk">🚨 Dashboard lights</a><a href="#bench" class="qk">🧰 Workbench</a><a href="#tools" class="qk">🔧 Tool ID</a></div>' +
+      '<div class="quick"><a href="#ready" class="qk">📊 How ready am I?</a><a href="#progress" class="qk">📤 Send my progress to my teacher</a><a href="#explain" class="qk">▶ See it move</a><a href="#vin" class="qk">🔢 VIN decoder</a><a href="#tirecode" class="qk">🛞 Tire code reader</a><a href="#oilgrade" class="qk">🛢️ What does 5W-30 mean?</a><a href="#dash" class="qk">🚨 Dashboard lights</a><a href="#bench" class="qk">🧰 Workbench</a><a href="#tools" class="qk">🔧 Tool ID</a></div>' +
       '<div class="sem">Units</div><div class="utiles">' + tiles + '</div>' +
       gamesCard() +
       '<p class="note">Made for studying, not by the class. Where the class slides say something confusing or wrong, the notes point it out in <i>italics</i>. Your scores stay on this device only.</p>';
     wireCountdown();
     window.scrollTo(0, 0);
+  }
+
+  /* ---------- #explain (2026-12-12): every animated explanation in one gallery, by unit. Nothing plays until she taps Show me. ---------- */
+  function explainPage() {
+    if (!CC.explainers) return home();
+    var order = {}; CC.units.forEach(function (u) { order[u.id] = u.n; });
+    var list = CC.explainers.filter(function (e) { return e.units.some(function (id) { return unitOpen(id); }); });
+    list.sort(function (a, b) { return (order[a.units[0]] || 99) - (order[b.units[0]] || 99); });
+    var cardsHtml = list.map(function (e) {
+      var U = unit(e.units[0]);
+      return '<div class="excard">' + (U ? '<a class="exu" href="#u/' + U.id + '/learn" style="background:' + U.color + '">Unit ' + U.n + ': ' + esc(U.name) + '</a>' : '') +
+        '<h3>' + esc(e.title) + '</h3><p>' + esc(e.cap) + '</p>' + CC.ex.btn(e.id, false, true) + '</div>';
+    }).join('');
+    page('▶ See it move', 'Short animations of the ideas that show up most on the tests. Tap ▶ Show me to watch one; tap 🔊 to hear it.', ['#', 'Home'],
+      '<div class="exgal">' + cardsHtml + '</div>' +
+      '<div class="actions"><a class="btn primary" href="#study">🎯 Study what I need most</a><a class="btn" href="#ready">📊 How ready am I?</a><a class="btn ghost" href="#">Home</a></div>');
+    CC.ex.css();
   }
 
   /* ---------- how ready am I? (2026-12-09): every unit's quiz, last test, and simulators in one place ---------- */
@@ -763,10 +782,11 @@
       (terms.length ? '<div class="sem">🔑 Key terms</div><div class="kgrid">' + terms.map(function (k) { var g = CC.glossary[k]; return '<div class="kcard"><div class="kt">' + esc(g[0]) + '</div><div class="kd">' + esc(g[1]) + '</div>' + sayBtn(g[0] + '. ' + g[1]) + '</div>'; }).join('') + '</div>' : '') +
       '<div class="checkme"><button type="button" class="btn">🧠 Check yourself: one quick question</button></div>' +
       '<div class="actions"><button type="button" class="btn ghost markread" data-k="' + key + '" aria-pressed="' + !!read + '">' + (read ? '✅ Read' : '☐ Mark as read') + '</button></div>';
-    var meta = sec[1].length + ' idea' + (sec[1].length === 1 ? '' : 's') + (terms.length ? ' · ' + terms.length + ' key term' + (terms.length === 1 ? '' : 's') : '') + (pics.photos.length || pics.tools.length || pics.dash ? ' · 📷 pictures' : '');
+    var ex = CC.ex && CC.ex.forLesson(u.id, sec[0]);      // the animated explanation for this section, if one fits (explain.js)
+    var meta = sec[1].length + ' idea' + (sec[1].length === 1 ? '' : 's') + (ex ? ' · ▶ animation' : '') + (terms.length ? ' · ' + terms.length + ' key term' + (terms.length === 1 ? '' : 's') : '') + (pics.photos.length || pics.tools.length || pics.dash ? ' · 📷 pictures' : '');
     return '<details class="lcard" id="les-' + i + '" style="--uc:' + u.color + '"' + (i === 0 ? ' open' : '') + '><summary><span class="lnum">' + (i + 1) + '</span><span class="ltitle">' + esc(sec[0]) +
       '<span class="lmeta">' + meta + '</span></span>' + (read ? '<span class="lread">✅</span>' : '') + '</summary>' +
-      '<div class="lbody">' + sayBtn(sec[0] + '. ' + sec[1].join(' '), 'Read this lesson') + body + '</div></details>';
+      '<div class="lbody">' + sayBtn(sec[0] + '. ' + sec[1].join(' '), 'Read this lesson') + (ex ? '<div class="exrow">' + CC.ex.btn(ex.id, true) + '</div>' : '') + body + '</div></details>';
   }
   /* 2026-12-11 unit hub (kit/hub.js): #u/oil shows the unit header + the chooser (Simulators for class first, then
      Learn · Practice · Quiz); #u/oil/learn etc. shows one section. Simulators + the interactive readers (VIN decoder, tire code
@@ -981,6 +1001,10 @@
       talk: P.map(function (x) { return (x[0] === 'miss' ? 'You missed: ' + x[1].t + '. ' : x[1].t + ' does not belong. ') + x[1].why; }).join(' ')
     };
   }
+  /* animated explanations (2026-12-12, explain.js): the "Show me" button for a missed question, matched on the question + its right answer.
+     ptext, not plain: plain() rewrites P215/65R15, 5W-30, 2/32 inch and VIN for the voice, and the matches need the printed text. */
+  function exFor(q) { return CC.ex ? CC.ex.find(ptext(q.q) + ' ' + ansText(q) + ' ' + (q.fix || ''), q.unit) : null; }
+  function exHtml(q) { var e = exFor(q); return e ? '<div class="exrow">' + CC.ex.btn(e.id) + '</div>' : ''; }
   function fixHtml(q) { return q.fix ? '<div class="fix">🔎 ' + esc(q.fix) + '</div>' : ''; }
   function feedback(q, v) {
     var ok = isRight(q, v), html, talk, good = ansText(q);
@@ -991,7 +1015,7 @@
       } else {
         var but = q.ans === 1 ? 'one part of that sentence is wrong.' : 'every part of that sentence is right.';
         html = '<div class="msg bad"><div><b>✗ Not quite.</b> You picked <b>' + esc(pickText(q, v)) + '</b>, but ' + but + '</div>' + fixHtml(q) +
-          '<div class="rightans"><b>✓ The answer is ' + good + '.</b> ' + q.why + '</div></div>';
+          '<div class="rightans"><b>✓ The answer is ' + good + '.</b> ' + q.why + '</div>' + exHtml(q) + '</div>';
         talk = 'Not quite. You picked ' + pickText(q, v) + ', but ' + but + ' ' + (q.fix ? q.fix + ' ' : '') + 'The answer is ' + good + '. ' + q.why;
       }
     } else if (q.type === 'multi') {
@@ -1002,7 +1026,7 @@
       } else {
         var pr = multiProbs(q, v);
         html = '<div class="msg bad"><div><b>✗ Not quite.</b> To get it right, mark every right answer and nothing else.</div>' + pr.html +
-          '<div class="rightans"><b>✓ The ' + n + ' right answers: ' + esc(good) + '.</b> ' + q.why + '</div></div>';
+          '<div class="rightans"><b>✓ The ' + n + ' right answers: ' + esc(good) + '.</b> ' + q.why + '</div>' + exHtml(q) + '</div>';
         talk = 'Not quite. ' + pr.talk + ' The ' + n + ' right answers are: ' + good + '. ' + q.why;
       }
     } else if (ok) {
@@ -1011,7 +1035,7 @@
     } else {
       var picked = q.choices[v];
       html = '<div class="msg bad"><div><b>✗ Not quite.</b> You picked <b>' + esc(picked.t) + '</b>: ' + (picked.why || 'that isn’t it.') + '</div>' +
-        '<div class="rightans"><b>✓ The answer is ' + esc(good) + '.</b> ' + q.why + '</div></div>';
+        '<div class="rightans"><b>✓ The answer is ' + esc(good) + '.</b> ' + q.why + '</div>' + exHtml(q) + '</div>';
       talk = 'Not quite. You picked ' + picked.t + '. ' + (picked.why || '') + ' The answer is ' + good + '. ' + q.why;
     }
     return { ok: ok, html: html, talk: talk };
@@ -1032,7 +1056,7 @@
       body = (pc ? '<div class="mx">✗ You picked <b>' + esc(pc.t) + '</b>' + (pc.why ? ': ' + esc(pc.why) : '') + '</div>' : '') + '<div class="ma">✓ ' + esc(ansText(q)) + '</div>' + why;
       t += (pc ? 'You picked ' + pc.t + '. ' + (pc.why || '') + ' ' : '') + 'The answer is ' + ansText(q) + '. ' + plain(q.why);
     }
-    return { body: body, t: t };
+    return { body: body + exHtml(q), t: t };
   }
   function missRow(q, v, n) {
     var m = missParts(q, v, n);
@@ -2164,6 +2188,7 @@
       case 'tools': return toolsPage();
       case 'bench': return benchPage();
       case 'dash': return dashPage();
+      case 'explain': return explainPage();
       case 'sim': return simPage(parts[1]);
       case 'play': return playPage(parts[1]);
       case 'arcade': case 'present': return kitTool(parts);
