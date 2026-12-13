@@ -194,6 +194,7 @@
     tri.forEach(function (v) { var g = get(v); out.ang[v] = g ? g : { k: key(v), t: null }; if (!g && f.rt && JSON.stringify(f.rt).indexOf(v) >= 0) out.ang[v].t = '90°'; });
     if (ext) { var ek = null; for (var k2 in lab) if (k2.indexOf(ext.D) >= 0) ek = k2; if (!ek || ek.charAt(1) !== ext.V) return null; out.extK = ek; out.extT = lab[ek]; }
     else { var nl = tri.filter(function (v) { return out.ang[v].t; }).length; if (nl < 2) return null; }
+    if (f.tick && tri.some(function (v) { return !out.ang[v].t || out.ang[v].t === '?'; })) return null;      // isosceles: the matching base angle is the lesson, not a mystery '?'
     return out;
   }
   function triMovie(f) {
@@ -267,16 +268,22 @@
       if (gh.how.c && !gh.done) h += '<circle cx="' + f1(gh.how.c[0]) + '" cy="' + f1(gh.how.c[1]) + '" r="5" fill="' + CH + '"/>';
       h += '<g class="ga-ghost"><path d="' + sector(a1, 30) + '" fill="' + col + '" opacity=".75" stroke="' + col + '" stroke-width="2"/>' + seg(a1.V, along(a1.V, a1.d1, 62), 4, col) + seg(a1.V, along(a1.V, a1.d2, 62), 4, col) + '</g>' + txt(labPos(a1, lb.length > 4 ? 56 : 44), lb, col);
     });
-    return h + g.dots() + '</svg>';
+    if (fr.draw) h += fr.draw(fr.move && !fr.done ? T : 1);      // scene-specific drawing (anim2.js); T animates when fr.move
+    return h + (g.dots ? g.dots() : '') + '</svg>';
   }
   function plainCap(html) { return String(html).replace(/<[^>]+>/g, ' ').replace(/∠/g, 'angle ').replace(/∥/g, ' is parallel to ').replace(/≅/g, ' is congruent to ').replace(/≠/g, ' is not equal to ').replace(/°/g, ' degrees').replace(/−/g, ' minus ').replace(/\s+/g, ' ').replace(/ ([.,:)])/g, '$1').trim(); }
 
-  function movie(f, pair) { if (!f) return null; if (f.tv) return f.tv.par === false || tvPair(f.tv, pair) ? tvMovie(f, pair) : null; return triMovie(f); }
+  var SCENES = [];      // more scenes register here (anim2.js): function (f, pair, q, H) → movie or null
+  function movie(f, pair, q) {
+    if (!f) return null; if (f.tv) return f.tv.par === false || tvPair(f.tv, pair) ? tvMovie(f, pair) : null;
+    for (var i = 0; i < SCENES.length; i++) { var m = SCENES[i](f, pair, q, H); if (m) return m; }
+    return triMovie(f);
+  }
 
   /* ---------- the player ---------- */
   function player(el, f, opts) {
     opts = opts || {};
-    var mv = movie(f, opts.pair); if (!mv) return null;
+    var mv = movie(f, opts.pair, opts.q); if (!mv) return null;
     var g = mv.g, F = mv.frames, i = 0, raf = 0;
     el.classList.add('ga');
     el.innerHTML = (opts.title ? '<div class="ga-title">' + opts.title + '</div>' : '') + '<div class="ga-pic" role="img"></div><p class="ga-cap" aria-live="polite"></p>' +
@@ -284,7 +291,7 @@
       '<button type="button" class="k-spk ga-say">🔊 <span>Read</span></button><button type="button" class="k-btn k-primary ga-next">Next ▶</button></div>';
     var pic = el.querySelector('.ga-pic'), cap = el.querySelector('.ga-cap'), nb = el.querySelector('.ga-next'), bb = el.querySelector('.ga-back'), n = el.querySelector('.ga-n'), say = el.querySelector('.ga-say');
     function draw(t) { pic.innerHTML = svgFrame(g, F[i], t); }
-    function moving(fr) { return (fr.ghost && !fr.ghost.done) || (fr.ghosts || []).some(function (x) { return !x.done; }); }
+    function moving(fr) { return (fr.move && !fr.done) || (fr.ghost && !fr.ghost.done) || (fr.ghosts || []).some(function (x) { return !x.done; }); }
     function go(k, animate) {
       cancelAnimationFrame(raf); i = k; var fr = F[i];
       cap.innerHTML = fr.cap.replace(/([∠∥≅])/g, '<span class="sym">$1</span>'); say.setAttribute('data-say', plainCap(fr.cap));
@@ -292,7 +299,7 @@
       n.textContent = 'Step ' + (i + 1) + ' of ' + F.length;
       bb.disabled = i === 0; nb.innerHTML = i === F.length - 1 ? '↺ Watch Again' : 'Next ▶';
       if (moving(fr) && animate && !RM) {
-        var t0 = null, dur = 1500;
+        var t0 = null, dur = fr.dur || 1500;
         var step = function (ts) { if (t0 == null) t0 = ts; var p = Math.min(1, (ts - t0) / dur), e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; draw(e); if (p < 1) raf = requestAnimationFrame(step); };
         draw(0); raf = requestAnimationFrame(step);
       } else draw(1);
@@ -304,9 +311,13 @@
     return { go: go, frames: F };
   }
 
+  var H = { A3: A3, sector: sector, labPos: labPos, txt: txt, seg: seg, along: along, rotPt: rotPt, rotDir: rotDir, unit: unit, sub: sub, moved: moved, done: done, isNum: isNum, num: num, esc: esc, f1: f1, halfOf: halfOf,
+    C: { G: CG, U: CU, H: CH, S: CS, P: CP, INK: INK, MUTE: MUTE, LINE: LINE, BG: BG } };
   GEO.anim = {
-    can: function (f, pair) { try { return !!movie(f, pair); } catch (e) { return false; } },
+    can: function (f, pair, q) { try { return !!movie(f, pair, q); } catch (e) { return false; } },
     player: player,
+    scene: function (fn) { SCENES.push(fn); },
+    H: H,
     _movie: movie
   };
 })();
