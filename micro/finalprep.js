@@ -127,7 +127,7 @@
     V.forEach(function (x) {
       if (x[0] && ((u && x[0] !== u) || !open(x[0]))) return;
       out.push({ u: x[0] || u || 1, t: x[1], q: '🔤 <span style="display:inline-block;background:#8a5ee8;color:#fff;border-radius:8px;padding:2px 9px;font-weight:800;font-size:.9em">' + esc(x[2]) + '</span><div style="margin-top:8px">' + x[3] + '</div>',
-        ch: x[4].map(function (c) { return { t: c[0], ok: !!c[1], why: (c[1] ? 'Right. ' : 'Not quite. ') + c[2] }; }), dk: 'verbs', basic: !x[0] });
+        ch: x[4].map(function (c) { return { t: c[0], ok: !!c[1], why: (c[1] ? 'Right. ' : 'Not quite. ') + c[2] }; }), dk: 'verbs', basic: !x[0], noX: 1 });
     });
     return out;
   }

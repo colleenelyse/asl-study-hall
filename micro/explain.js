@@ -282,6 +282,27 @@ window.MI = window.MI || {};
     'sd-surplus-areas': 'surplus', sd: 'shiftd', elasticity: 'ped', ppc: 'ppc', 'ppc-out': 'ppc', 'pc-profit': 'pc', 'pc-loss': 'shutdown', monopoly: 'monopoly', 'ext-neg': 'negext', 'ext-pos': 'posext', lorenz: 'lorenz', 'labor-pc': 'mrp',
     'pc-shutdown': 'shutdown', 'elasticity-extremes': 'ped', pes: 'pes', 'tp-mp': 'tp', costs: 'costs', lratc: 'lrc', 'monop-comp-sr': 'moncomp', 'monop-comp-lr': 'moncomp', 'price-disc': 'pdisc', 'labor-shift': 'derived', monopsony: 'monopsony', 'min-wage': 'floor' };
   /* a question about negative or positive externalities, ceilings or floors, gets the matching picture even without a graph id */
+  /* drills (2026-12-12): their items carry their own fields instead of a topic */
+  var GID = { 'sd-s-up': 'shifts', 'sd-d-down': 'shiftd', 'pc-lr': 'pc', 'pc-profit': 'pc', 'pc-loss': 'shutdown', 'pc-supply': 'shutdown', 'natural-monopoly': 'monopoly', 'sd-export': 'world', 'sd-surplus-areas': 'surplus', sd: 'surplus', elasticity: 'ped',
+    'ppc-out': 'ppc', 'ppc-line': 'compadv', 'ppc-onegood': 'ppc', ppc: 'ppc', 'labor-pc': 'mrp', 'min-wage': 'floor' };
+  var SC = { mono: 'monopoly', ext: 'negext', ceiling: 'ceiling', tax: 'tax', firm: 'pc', tariff: 'world', free: 'surplus', monopsony: 'monopsony', pcprofit: 'pc', pcloss: 'shutdown', mclr: 'moncomp', cvcost: 'costs', costs: 'costs', cvfirm: 'pc' };
+  var PK = { mpsy: 'monopsony', mono: 'monopoly', neg: 'negext', pos: 'posext' };
+  function drillScene(it) {
+    if (it.gid) return GID[it.gid] || BYG[it.gid] || null;
+    if (it.d != null && it.s != null && (it.d || it.s)) return /\(labor\)/.test(it.mk || '') ? 'derived' : it.d ? 'shiftd' : 'shifts';
+    if (it.kind === 'ends' || it.kind === 'dot') return 'ppc';
+    if (/^(e|i|pe|pi)$/.test(it.a || '') && it.ev) return 'ped';
+    if (it.z) return 'shutdown';
+    if (it.sc && SC[it.sc]) return SC[it.sc];
+    if (it.k === 'c' && it.ev) return 'ceiling';
+    if (it.k === 'f' && it.ev) return 'floor';
+    if (it.k && PK[it.k]) return PK[it.k];
+    if (it.dir && it.ev) return 'pc';
+    if (it.si != null) return 'mu';
+    if (it.x && it.x.kind) return it.x.kind === 'c' || it.x.kind === 'i' ? 'otherel' : 'ped';
+    if (it.ev) return byWords({ q: it.ev });
+    return null;
+  }
   function byWords(it) { var q = String(it.q || '').toLowerCase();
     if (/positive externalit|external benefit|spillover benefit|vaccin|flu shot/.test(q)) return 'posext';
     if (/negative externalit|pollut|external cost|spillover cost/.test(q)) return 'negext';
@@ -357,7 +378,8 @@ window.MI = window.MI || {};
     has: function (t) { return !!TOPIC[t]; },
     /* the walkthrough list for a question: its graph first, then words in the question, then its topic */
     forItem: function (it) {
-      var first = (it.g && BYG[it.g]) || byWords(it), list = (TOPIC[it.t] || []).slice();
+      if (it.pairs) return null;   /* matching rounds mix many ideas */
+      var first = drillScene(it) || (it.g && BYG[it.g]) || byWords(it), list = (TOPIC[it.t] || []).slice();
       if (first) list = [first].concat(list.filter(function (x) { return x !== first; }));
       return list.length ? list : null;
     },

@@ -184,6 +184,12 @@
         if (it.key) { markQ(it.key, ok); if (it.t) tally('t' + it.u + '|' + it.t, ok); else save(); }
         var last = i === items.length - 1;
         if (o.test) { if (last) finish(); else { i++; show(); } return; }
+        if (it.render && !it.noX && MI.explain) {   /* hands-on drills: the matching walkthrough under their own feedback (2026-12-12) */
+          var xl = MI.explain.forItem(it), qd = document.getElementById('q');
+          if (xl && qd) { var xs = document.createElement('div'); xs.className = 'xslot'; qd.appendChild(xs);
+            if (ok) { xs.innerHTML = '<button class="btn ghost xopen" type="button">🎬 Watch it step by step</button>'; xs.firstChild.onclick = function () { MI.explain.mount(xs, xl); }; }
+            else MI.explain.mount(xs, xl, { lead: 'See the idea:' }); }
+        }
         var sim = !ok && it.key ? similar(it, items) : null;
         document.getElementById('nx').innerHTML = (sim ? '<button class="btn" id="simb">🔁 Try a similar one (bonus)</button>' : '') + '<button class="btn primary" id="go">' + (last ? 'See my score →' : 'Next →') + '</button><div id="simq" style="width:100%"></div>';
         if (sim) document.getElementById('simb').onclick = function () {
