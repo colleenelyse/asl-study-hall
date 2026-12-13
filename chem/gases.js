@@ -242,14 +242,14 @@
     dir = dir || C.pick(['toL', 'toL', 'toMol', 'gToL']);
     var g = C.pick(GASES), M = C.molarMass(g[0]), steps = [], intro, ans, unit, n;
     if (dir === 'toMol') { var L = C.pick([11.2, 44.8, 67.2, 5.6, 33.6, 89.6, 2.24]); n = L / 22.4; ans = n; unit = 'mol'; intro = 'How many <b>moles</b> of ' + g[1] + ' are in <b>' + L + ' L</b> at STP?';
-      steps.push({ type: 'num', label: 'Moles:', q: 'At STP, 1 mol of any gas = 22.4 L. ' + L + ' L ÷ 22.4 L/mol = ?', unit: 'mol', ans: n, tol: 0.01, hint: 'Liters → moles: divide by 22.4.', fb: function (v) { return v > L ? 'You multiplied. Liters → moles: divide by 22.4.' : ''; }, why: L + ' ÷ 22.4 = <b>' + r3(n) + ' mol</b>' }); }
+      steps.push({ type: 'num', label: 'Moles:', q: 'At STP, 1 mol of any gas = 22.4 L. ' + L + ' L ÷ 22.4 L/mol = ?', unit: 'mol', ans: n, tol: 0.01, hint: 'Liters → moles: divide by 22.4.', fb: function (v) { return v > L ? 'You multiplied. Liters → moles: divide by 22.4.' + (window.Chem.umix ? window.Chem.umix({ n: L, u: 'L', top: [22.4, 'L'], bot: [1, 'mol'], want: 'mol', flip: true }) : '') : ''; }, why: L + ' ÷ 22.4 = <b>' + r3(n) + ' mol</b>' }); }
     else {
       n = C.pick([0.25, 0.5, 1.5, 2, 3, 0.1, 4]);
       var gr = Math.round(n * M * 10) / 10; if (dir === 'gToL') n = gr / M;
       ans = n * 22.4; unit = 'L';
       intro = 'What volume do <b>' + (dir === 'gToL' ? gr + ' g' : n + ' mol') + '</b> of ' + g[1] + ' (' + C.fmt(g[0]) + ') take up at STP?';
       if (dir === 'gToL') steps.push({ type: 'num', label: 'Moles:', q: 'Change ' + gr + ' g to moles (molar mass ' + M.toFixed(2) + ' g/mol).', unit: 'mol', ans: n, tol: Math.max(0.005, n * 0.015), hint: 'Grams → moles: divide. ' + gr + ' ÷ ' + M.toFixed(2) + '.', why: gr + ' ÷ ' + M.toFixed(2) + ' = <b>' + r3(n) + ' mol</b>' });
-      steps.push({ type: 'num', label: 'Liters:', q: 'At STP, 1 mol of any gas = 22.4 L. ' + r3(n) + ' mol × 22.4 L/mol = ?', unit: 'L', ans: ans, tol: Math.max(0.05, ans * 0.015), hint: 'Moles → liters: multiply by 22.4.', fb: function (v) { return v < n ? 'You divided. Moles → liters: multiply by 22.4.' : ''; }, why: r3(n) + ' × 22.4 = <b>' + r3(ans) + ' L</b>' });
+      steps.push({ type: 'num', label: 'Liters:', q: 'At STP, 1 mol of any gas = 22.4 L. ' + r3(n) + ' mol × 22.4 L/mol = ?', unit: 'L', ans: ans, tol: Math.max(0.05, ans * 0.015), hint: 'Moles → liters: multiply by 22.4.', fb: function (v) { return v < n ? 'You divided. Moles → liters: multiply by 22.4.' + (window.Chem.umix ? window.Chem.umix({ n: r3(n), u: 'mol', top: [1, 'mol'], bot: [22.4, 'L'], want: 'L', flip: true }) : '') : ''; }, why: r3(n) + ' × 22.4 = <b>' + r3(ans) + ' L</b>' });
     }
     steps.unshift({ type: 'choice', label: 'STP:', q: 'What does <b>STP</b> (standard temperature and pressure) mean?', cols: 1,
       opts: C.opts('0 °C (273 K) and 1 atm', [{ h: '25 °C (room temperature) and 1 atm', fb: 'Room temperature is not standard. STP is the freezing point of water.' }, { h: '0 °C and 0 atm', fb: 'Standard pressure is normal air pressure at sea level: 1 atm.' }, { h: '100 °C and 1 atm', fb: 'That is boiling water. STP uses freezing: 0 °C.' }]),

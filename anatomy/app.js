@@ -595,7 +595,21 @@
     if (!it.pic || it.picBefore) return '';
     return '<div class="feedpic' + (isBodyPic(it.pic) ? ' diawrap bodyw' : '') + '" id="fpic">' + diagram(it.pic) + '</div>';
   }
-  function afterPic(it) { var fp = document.getElementById('fpic'); if (fp && it.hl) hlParts(fp, it.hl); }
+  function afterPic(it) { var fp = document.getElementById('fpic'); if (fp && it.hl) hlParts(fp, it.hl); var mp = document.getElementById('mpic'); if (mp) { hlParts(mp, mp.getAttribute('data-mine'), 'wrong'); if (it.hl) hlParts(mp, it.hl); } }
+  /* 2026-12-12 mistake replay (same idea as Algebra 2 and Geometry): on a wrong muscle pick, the same body view with the muscle YOU picked
+     glowing pink next to the yellow one the question is about. It never names the right answer, so the second try still counts. */
+  function minePic(it, c) {
+    if (!it.hl || !MUS[it.hl] || !c) return '';
+    var mm = AN.muscles.filter(function (x) { return x.name === c.t || x.does === c.t; })[0];
+    if (!mm || mm.id === it.hl || !onPic(mm)) return '';
+    var pic = it.pic && it.pic.indexOf('body') === 0 && MUS[it.hl].view.indexOf(it.pic.slice(-1)) >= 0 && mm.view.indexOf(it.pic.slice(-1)) >= 0 ? it.pic : null;
+    if (!pic && it.pic && it.pic.indexOf('cu-') === 0 && AN.art.cuHas(it.pic.slice(3), mm.id)) pic = it.pic;
+    if (!pic) { var v = bodyView(it.hl); if (mm.view.indexOf(v) >= 0) pic = 'body-' + v; }
+    if (!pic) return '';
+    if (window.KMIST) KMIST.css();
+    return '<div class="kmx" role="region" aria-label="Where your pick is"><h4>📍 Where Your Pick Is</h4><p class="kmx-sub"><b style="color:#ff8fb1">Pink</b> is the ' + esc(mm.name) + ', the muscle you picked. <b style="color:#ffe14d">Yellow</b> is the muscle this question is about. Compare where they sit.</p>' +
+      '<div class="feedpic diawrap bodyw" id="mpic" data-mine="' + mm.id + '">' + diagram(pic) + '</div></div>';
+  }
 
   function strictAnswer(ok, given, btn) {
     R.tries = 1;
@@ -618,12 +632,12 @@
     } else {
       btn.classList.add('wrong'); btn.disabled = true;
       if (R.tries === 1) {
-        feedback(false, '❌ Not quite. ' + c.why + '<div class="rightans">Try again: one more chance.</div>');
+        feedback(false, '❌ Not quite. ' + c.why + '<div class="rightans">Try again: one more chance.</div>', minePic(it, c)); afterPic(it);
       } else {
         var rk = R.order.indexOf(R.order.filter(function (x) { return x.ok; })[0]);
         app.querySelectorAll('.choice').forEach(function (b, j) { b.disabled = true; if (j === rk) b.classList.add('right'); else if (!b.classList.contains('wrong')) b.classList.add('dim'); });
         var r = R.order[rk];
-        feedback(false, '❌ ' + c.why + '<div class="rightans">✅ The answer is <b>' + esc(r.t) + '</b>. ' + r.why + '</div>', picHtml(it));
+        feedback(false, '❌ ' + c.why + '<div class="rightans">✅ The answer is <b>' + esc(r.t) + '</b>. ' + r.why + '</div>', minePic(it, c) + picHtml(it));
         afterPic(it); finishItem(false);
       }
     }

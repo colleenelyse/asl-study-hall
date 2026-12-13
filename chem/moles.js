@@ -122,10 +122,10 @@
     else { mol = g || C.pick([0.25, 0.5, 1.5, 2, 2.5, 3, 0.2, 0.75, 4]); grams = mol * M; }
     var steps = [mmStep(f)];
     if (toMol) steps.push({ type: 'num', label: 'Moles:', q: grams + ' g ÷ ' + f2(M) + ' g/mol = ? <br><small>Grams to moles: <b>divide</b> by the molar mass.</small>', unit: 'mol', ans: mol, tol: tolOf(mol),
-      hint: 'Grams → moles: divide. ' + grams + ' ÷ ' + f2(M) + '.', fb: function (v) { return Math.abs(v - grams * M) < tolOf(grams * M) * 3 ? 'You multiplied. Going from grams to moles, divide by the molar mass.' : ''; },
+      hint: 'Grams → moles: divide. ' + grams + ' ÷ ' + f2(M) + '.', fb: function (v) { return Math.abs(v - grams * M) < tolOf(grams * M) * 3 ? 'You multiplied. Going from grams to moles, divide by the molar mass.' + (window.Chem.umix ? window.Chem.umix({ n: grams, u: 'g', top: [f2(M), 'g'], bot: [1, 'mol'], want: 'mol', flip: true }) : '') : ''; },
       why: grams + ' g × (1 mol / ' + f2(M) + ' g) = <b>' + sig(mol) + ' mol</b>. The grams cancel.' });
     else steps.push({ type: 'num', label: 'Grams:', q: mol + ' mol × ' + f2(M) + ' g/mol = ? <br><small>Moles to grams: <b>multiply</b> by the molar mass.</small>', unit: 'g', ans: grams, tol: tolOf(grams),
-      hint: 'Moles → grams: multiply. ' + mol + ' × ' + f2(M) + '.', fb: function (v) { return Math.abs(v - mol / M) < tolOf(mol / M) * 3 ? 'You divided. Going from moles to grams, multiply by the molar mass.' : ''; },
+      hint: 'Moles → grams: multiply. ' + mol + ' × ' + f2(M) + '.', fb: function (v) { return Math.abs(v - mol / M) < tolOf(mol / M) * 3 ? 'You divided. Going from moles to grams, multiply by the molar mass.' + (window.Chem.umix ? window.Chem.umix({ n: mol, u: 'mol', top: [1, 'mol'], bot: [f2(M), 'g'], want: 'g', flip: true }) : '') : ''; },
       why: mol + ' mol × (' + f2(M) + ' g / 1 mol) = <b>' + sig(grams) + ' g</b>. The moles cancel.' });
     return {
       intro: '<p class="given-line">' + (toMol ? 'How many <b>moles</b> are in <b>' + grams + ' g</b> of ' + C.fmt(f) + ' (' + nameOf(f) + ')?' : 'What is the mass of <b>' + mol + ' mol</b> of ' + C.fmt(f) + ' (' + nameOf(f) + ')?') + '</p>' + bridge(toMol ? 'g' : 'mol'),

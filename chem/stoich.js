@@ -61,7 +61,7 @@
       steps: [ratioStep(e, a, b),
         { type: 'num', label: 'Moles of ' + C.fmt(e.comps[b].f) + ':', q: n + ' mol ' + F(e, a) + ' × (' + e.answer[b] + ' mol ' + F(e, b) + ' / ' + e.answer[a] + ' mol ' + F(e, a) + ') = ?', unit: 'mol', ans: ans, tol: tolOf(ans),
           hint: 'Multiply by the ratio with what you WANT on top: ' + n + ' × ' + e.answer[b] + ' ÷ ' + e.answer[a] + '.',
-          fb: function (v) { return Math.abs(v - n * e.answer[a] / e.answer[b]) < tolOf(ans) ? 'The ratio is upside down. Put what you want (' + e.comps[b].f + ') on top.' : ''; },
+          fb: function (v) { return Math.abs(v - n * e.answer[a] / e.answer[b]) < tolOf(ans) ? 'The ratio is upside down. Put what you want (' + e.comps[b].f + ') on top.' + (window.Chem.umix ? window.Chem.umix({ n: n, u: 'mol ' + C.fmt(e.comps[a].f), top: [e.answer[a], 'mol ' + C.fmt(e.comps[a].f)], bot: [e.answer[b], 'mol ' + C.fmt(e.comps[b].f)], want: 'mol ' + C.fmt(e.comps[b].f), flip: true }) : '') : ''; },
           why: n + ' × ' + e.answer[b] + ' ÷ ' + e.answer[a] + ' = <b>' + C.fmtNum(ans) + ' mol</b>. The mol ' + F(e, a) + ' cancels.' }],
       done: '<div class="final">' + C.fmtNum(ans) + ' mol ' + F(e, b) + '</div>' + batchPic(e, a, b, n)
     };
