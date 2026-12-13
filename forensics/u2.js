@@ -110,13 +110,14 @@ FS.U[2] = {
       b: [
         { t: 'Investigators wear <b>gloves</b> (changed often), masks, and shoe covers so they do not add their own DNA, hair, or fingerprints. At many scenes they wear a full protective suit.', f: { d: 'photo', p: 'u2-suit-marker' } },
         { t: 'Every item goes in its <b>own</b> package. This prevents <b>cross-contamination</b> (evidence rubbing off onto other evidence).', f: { d: 'photo', p: 'u2-markers-packaging' } },
-        'Your teacher’s matches: <b>liquid blood</b> → <b>glass vial</b>; <b>drugs</b> (pills, powder) → <b>plastic baggie</b>; <b>gun</b> → <b>padded locked box</b>.',
+        { t: 'Your teacher’s matches: <b>liquid blood</b> → <b>glass vial</b>; <b>drugs</b> (pills, powder) → <b>plastic baggie</b>; <b>gun</b> → <b>padded locked box</b>.', f: { d: 'photo', p: 'u2-containers' } },
         'More matches: <b>arson ash</b> (fire debris) → <b>sealed metal paint can</b>; <b>t-shirt</b> (clothing) → <b>paper bag</b>; <b>hair</b> (and fibers) → <b>bindle</b> (a folded paper packet).',
         'Why paper for clothing? Paper <b>breathes</b>. Plastic traps moisture, mold grows, and the mold can ruin blood and DNA. Wet clothing is air-dried first.',
         'Why a metal can for arson ash? It seals tight, so the fumes of an <b>accelerant</b> (a fuel like gasoline used to start a fire) cannot escape before the lab tests them.',
         'Why a padded locked box for a gun? It keeps the gun still (protecting prints), safe, and locked so nobody can tamper with it.',
-        'Small trace evidence is picked up with tweezers, tape, or a special vacuum. Investigators also collect <b>known samples</b> (comparison samples), like carpet fibers from the room, to compare later.',
-        { t: 'Each package is <b>labeled</b> (case number, item number, what it is, where it was found, date and time, and who collected it) and sealed with evidence tape, with the collector’s <b>initials and date across the seal</b>.', f: { d: 'photo', p: 'u2-label-bag' } }
+        { t: 'Small trace evidence is picked up with tweezers, tape, or a special vacuum, and hair and fibers go into a <b>bindle</b>. Investigators also collect <b>known samples</b> (comparison samples), like carpet fibers from the room, to compare later.', f: { d: 'photo', p: 'u2-bindle' } },
+        { t: 'Each package is <b>labeled</b> (case number, item number, what it is, where it was found, date and time, and who collected it) and sealed with evidence tape, with the collector’s <b>initials and date across the seal</b>.', f: { d: 'photo', p: 'u2-label-bag' } },
+        { t: 'The initials and date cross <b>both edges</b> of the tape. If anyone opens the package, the writing breaks and no longer lines up, so tampering shows.', f: { d: 'photo', p: 'u2-seal' } }
       ],
       ex: [
         { q: 'At one scene, Investigator Marcus collects a damp t-shirt with blood on it, a bag of pills, and two hairs. How should he package each one?',
@@ -492,7 +493,7 @@ FS.U[2] = {
       c: ['Secure the scene', 'Secure the evidence', 'Scan the scene', 'Separate the witnesses'],
       w: ['Right. Taping off the area and logging who goes in is step 1, Secure the scene.', 'Secure the evidence is the LAST step: packaging, sealing, and chain of custody.', 'Scan the scene is walking the edges to plan, after the scene is already secured.', 'Separating witnesses keeps people from blending stories; it is not about tape.'],
       h: 'There are two Secures. Which one comes first?', sol: ['Tape + a log of who enters = keeping the scene unchanged.', 'That is step 1, Secure the scene.'], lvl: 1 },
-    { t: '2.4', q: 'These officers walk side by side in one row down a taped-off street, looking at the ground. Which search pattern are they using?',
+    { t: '2.4', q: 'These searchers walk side by side in one row across a taped-off field, looking at the ground. Which search pattern are they using?',
       f: { d: 'photo', p: 'u2-line-search', cap: false },
       c: ['Line (strip) search', 'Grid search', 'Spiral search', 'Wheel (ray) search'],
       w: ['Right. Searchers walking shoulder to shoulder in straight, parallel paths is a line search.', 'A grid search needs a SECOND pass at right angles to the first. One row going one way is a line search.', 'A spiral search is one searcher circling toward or away from the center.', 'A wheel search goes straight out from a center point like spokes.'],

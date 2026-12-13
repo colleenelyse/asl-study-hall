@@ -560,9 +560,10 @@
   function caseOpen(c) { return uOpen(c.u) && (!window.ASLF || window.ASLF.show('case.' + c.id)); }
   function creditsPage() {
     var ids = Object.keys(FS.photos || {});
-    var h = back('#/', 'Home') + '<h2>Photo credits</h2><p class="lead">The photos on this site are free to share under the licenses below. Most come from Wikimedia Commons. Tap a name to see the original.</p>' +
+    var h = back('#/', 'Home') + '<h2>Photo credits</h2><p class="lead">The photos on this site are free to share under the licenses below. Most come from Wikimedia Commons. Some pictures were made for asl.cool; each one links to the real photo it is based on or replaces. Tap a name to see the original.</p>' +
       '<div class="card"><ul class="credl">' + ids.map(function (id) { var p = FS.photos[id];
-        return '<li><img src="' + esc(p.src) + '" alt="" loading="lazy"><span><a href="' + esc(p.page) + '" target="_blank" rel="noopener">' + (p.cap ? FS.capHtml(p.cap) : esc(p.alt)) + '</a><br><small>' + esc(p.by) + ' · ' + esc(p.lic) + '</small></span></li>'; }).join('') + '</ul>' +
+        var t = p.cap ? FS.capHtml(p.cap) : esc(p.alt);
+        return '<li><img src="' + esc(p.src) + '" alt="" loading="lazy"><span>' + (p.made || !p.page ? t : '<a href="' + esc(p.page) + '" target="_blank" rel="noopener">' + t + '</a>') + '<br><small>' + FS.credit(p) + '</small></span></li>'; }).join('') + '</ul>' +
       (ids.length ? '' : '<p>No photos yet.</p>') + '</div>';
     page(h, 'Photo credits');
   }

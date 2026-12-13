@@ -709,7 +709,15 @@
     var ph = FS.photos[f.p]; if (!ph) return '';
     var box = f.box ? '<span class="pbox" style="left:' + f.box[0] + '%;top:' + f.box[1] + '%;width:' + f.box[2] + '%;height:' + f.box[3] + '%"></span>' : '';
     return '<span class="fphoto"><span class="pimg"><img src="' + esc(ph.src) + '" alt="' + esc(f.alt || ph.alt) + '" loading="lazy">' + box + '</span>' +
-      '<span class="pcap">' + (f.cap === false ? '' : FS.capHtml(ph.cap) + ' ') + '<span class="pcr">Photo: ' + esc(ph.by) + ', ' + esc(ph.lic) + '</span></span></span>';
+      '<span class="pcap">' + (f.cap === false ? '' : FS.capHtml(ph.cap) + ' ') + '<span class="pcr">' + FS.credit(ph) + '</span></span></span>';
+  };
+  // 2026-12-12 (Colleen): remakes say "Picture made for asl.cool" (no AI label) with a link to the real photo; old scenes say "colorized".
+  FS.credit = function (ph) {
+    var real = ph.page ? ' · <a href="' + esc(ph.page) + '" target="_blank" rel="noopener">' + (ph.made === 'colorized' ? 'See the original' : 'See the real photo') + '</a>' : '';
+    if (ph.made === 'colorized') return 'Colorized for asl.cool from a photo by ' + esc(ph.by) + ', ' + esc(ph.lic) + real;
+    if (ph.made === 'based') return 'Picture made for asl.cool, based on a photo by ' + esc(ph.by) + real;
+    if (ph.made) return 'Picture made for asl.cool' + real;
+    return 'Photo: ' + esc(ph.by) + ', ' + esc(ph.lic);
   };
   FS.diaIds = Object.keys(D);
   FS.dia = function (f) {
