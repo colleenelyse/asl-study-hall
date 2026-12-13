@@ -231,11 +231,13 @@
         T('teachers.html', '📄', 'Teacher guide', 'One page: what is on this site') ] }
     ] };
     tree.opts = tree.opts.filter(Boolean); tree.opts.forEach(function (o) { if (o && o.next) { o.next.opts = o.next.opts.filter(Boolean); o.next.opts.forEach(function (x) { if (x && x.items) x.items = x.items.filter(Boolean); }); } if (o && o.items) o.items = o.items.filter(Boolean); });
-    page(KPATH.render({ base: '#/go', all: '#/all', key: 'algebra1', path: path || [], tree: tree, top: nextCard() }) +
+    page(KPATH.render({ base: '#/go', all: '#/all', key: 'algebra1', path: path || [], tree: tree, top: ((path || []).length ? '' : banner()) + nextCard() }) +
       '<p class="foot">Your progress is saved in this browser only. No sign-in, and nothing is sent anywhere.</p>');
   }
+  /* course banner (Colleen's picture batch 1, 2026-12-13): top of the home pages only; decorative, so empty alt */
+  function banner() { return '<img class="a1-banner" src="img/site/course-banner.jpg" alt="" width="1536" height="512">'; }
   function homeAll() {
-    var h = (window.KPATH ? '<div class="k-bar"><a class="k-btn k-tertiary" href="#/">← Help me choose</a></div>' : '') + nextCard();
+    var h = (window.KPATH ? '<div class="k-bar"><a class="k-btn k-tertiary" href="#/">← Help me choose</a></div>' : '') + banner() + nextCard();
     if (!window.ASLF || window.ASLF.show('final')) h += '<section class="card final"><span class="bigic">' + I('test') + '</span><div class="ntxt"><b>Final Review</b><span class="where">A 50-question practice final from the units you pick, or review with hints.</span></div>' + btn('#/final', 'Start Final Review', 'secondary') + '</section>';
     var nm = missKeys().length;
     var nl = planLeft();
