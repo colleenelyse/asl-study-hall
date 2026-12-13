@@ -98,7 +98,9 @@
           fb = '<div class="msg bad">❌ <b>Not quite.</b> ' + c.why + ' ' + sayBtn(c.why) +
             '<div class="rightans">✅ <b>' + right.t + '</b>: ' + right.why + ' ' + sayBtn(right.why) + '</div></div>';
         }
-        if (it.g) fb += '<div class="small" style="margin-top:10px">🗺️ The model for this idea:</div>' + dia(it.g);
+        var rp = !c.ok && HG.replay ? HG.replay(it, c, right) : '';   // 2026-12-12 mistake replay (replay.js): your pick vs the right answer on the model
+        fb += rp;
+        if (it.g) fb += rp ? '<details class="nsec" style="margin-top:10px"><summary>🗺️ See the full model</summary><div class="nbody">' + dia(it.g) + '</div></details>' : '<div class="small" style="margin-top:10px">🗺️ The model for this idea:</div>' + dia(it.g);
         el.querySelector('.fb').innerHTML = fb;
         done(c.ok, c);
       };
@@ -152,8 +154,9 @@
         (units.length > 1 ? '<div style="text-align:left;max-width:520px;margin:10px auto">' + units.map(function (u) { var b = byU[u], p = b[0] / b[1] * 100; return '<div class="prow"><span>' + UNITS[u].emoji + ' Unit ' + u + '</span><span>' + b[0] + '/' + b[1] + '</span></div><div class="pbar" style="--uc:' + UNITS[u].color + '"><i style="width:' + p + '%"></i></div>'; }).join('') + '</div>' : '') +
         '<div class="actions" style="justify-content:center"><button class="btn primary" id="again">Try again</button><a class="btn" href="' + o.back[0] + '">Back</a>' + (Object.keys(store.bank).length ? '<a class="btn" href="#review">Review my mistakes</a>' : '') + '</div></div>' +
         (misses.length ? '<div class="card missed"><h3 class="ch">What you missed</h3>' + misses.map(function (l) {
-          var r = l.it.ch.filter(function (x) { return x.ok; })[0] || { t: '', why: '' };
-          return '<div class="mrow"><div class="mq">' + (l.it.mq || l.it.q) + '</div>' + ((l.it.s || l.it.g) ? dia(l.it.s || l.it.g) : '') + '<div class="mw">You picked: ' + l.picked.t + '. ' + l.picked.why + '</div><div class="ma">✅ ' + r.t + '</div><div class="mw">' + r.why + ' ' + sayBtn(r.why) + '</div></div>';
+          var r = l.it.ch.filter(function (x) { return x.ok; })[0] || { t: '', why: '' }, fig = (l.it.s || l.it.g) ? dia(l.it.s || l.it.g) : '', rp = HG.replay ? HG.replay(l.it, l.picked, r) : '';
+          if (rp && fig) rp = '<details class="nsec"><summary>🔎 See your pick on the model</summary><div class="nbody">' + rp + '</div></details>';   // never stack a second picture under one already shown
+          return '<div class="mrow"><div class="mq">' + (l.it.mq || l.it.q) + '</div>' + fig + '<div class="mw">You picked: ' + l.picked.t + '. ' + l.picked.why + '</div><div class="ma">✅ ' + r.t + '</div><div class="mw">' + r.why + ' ' + sayBtn(r.why) + '</div>' + rp + '</div>';
         }).join('') + '</div>' : ''));
       if (score >= 90) confetti();
       if (o.onFinish) o.onFinish(score);
@@ -312,7 +315,7 @@
       var t = termOf(x); if (t && t.rest.length > 8) terms.push(t); else ideas.push(x);
     });
     var read = store.seen['n' + u + ':' + i];
-    var pic = TOPIC_PICS.indexOf(num) >= 0 ? 'img/t' + num + '.jpg?v=' + (['2.3', '3.4', '5.2'].indexOf(num) >= 0 ? 5 : 4) : '';
+    var pic = TOPIC_PICS.indexOf(num) >= 0 ? 'img/t' + num + '.jpg?v=' + (['2.3', '5.2'].indexOf(num) >= 0 ? 6 : num === '3.4' ? 5 : 4) : '';
     var body = (pic ? '<img class="lpic" src="' + pic + '" alt="" loading="lazy">' : '') + (ideas.length ? '<div class="ideas">' + ideas.map(function (x) { return '<div class="idea">' + x + '</div>'; }).join('') + '</div>' : '') +
       (n.g ? dia(n.g, 'big') : '') +
       (terms.length ? '<div class="tgrid">' + terms.map(function (t, k) { return '<div class="tcard" style="--uc:' + color + '"><div class="tt">' + t.t + (t.alt ? ' <span class="talt">(' + t.alt + ')</span>' : '') + '</div><div class="tb">' + t.rest + '</div></div>'; }).join('') + '</div>' : '') +

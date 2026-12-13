@@ -237,7 +237,7 @@
     var missHtml = (mc.miss || []).map(function (m) {
       var p = String(m.k).split(':'), it = c.item(+p[0], +p[1]); if (!it) return '';
       var r = it.ch.filter(function (x) { return x.ok; })[0];
-      return '<div class="mrow"><div class="mq">' + it.q + '</div>' + (it.s ? c.dia(it.s) : '') + (m.p ? '<div class="mw">You picked: ' + m.p + '</div>' : '<div class="mw">Not answered.</div>') + '<div class="ma">✅ ' + r.t + '</div><div class="mw">' + r.why + '</div></div>';
+      return '<div class="mrow"><div class="mq">' + it.q + '</div>' + (it.s ? c.dia(it.s) : '') + (m.p ? '<div class="mw">You picked: ' + m.p + '</div>' : '<div class="mw">Not answered.</div>') + '<div class="ma">✅ ' + r.t + '</div><div class="mw">' + r.why + '</div>' + (function () { var rp = m.p && HG.replay ? HG.replay(it, { t: m.p }, r) : ''; return rp && it.s ? '<details class="nsec"><summary>🔎 See your pick on the model</summary><div class="nbody">' + rp + '</div></details>' : rp; })() + '</div>';
     }).join('');
     c.page(['#', 'Home'], '<div class="card score"><div class="small">Practice AP exam' + (cu.scope === 'sem1' ? ' · Units 1–4' : '') + '</div><div class="small" style="margin-top:8px">Estimated AP score</div><div class="big apsc s' + est + '">' + est + '</div><div><b>' + words5[est] + '</b></div>' +
       '<div class="exrow"><div><div class="small">Section I: multiple choice</div><b>' + mc.right + ' of ' + mc.total + '</b> (' + Math.round(mc.right / mc.total * 100) + '%)</div><div><div class="small">Section II: free response</div><b>' + fp + ' of ' + fn + '</b> points</div><div><div class="small">Combined (50% each)</div><b>' + comp + '%</b></div></div>' +
