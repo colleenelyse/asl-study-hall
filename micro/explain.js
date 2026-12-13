@@ -350,7 +350,7 @@ window.MI = window.MI || {};
     var cur = list[0], k = 0, timer = null;
     function render(onlyNew) {
       var d = S[cur], last = k === d.steps.length - 1;
-      el.innerHTML = '<div class="xpl"><h4>🎬 ' + (opts.lead ? esc(opts.lead) + ' ' : '') + esc(d.title) + '</h4>' +
+      el.innerHTML = '<div class="xpl"><h4>🎬 ' + (opts.lead && !/^Worked out/.test(d.title) ? esc(opts.lead) + ' ' : '') + esc(d.title) + '</h4>' +
         (list.length > 1 ? '<div class="xchips">' + list.map(function (id) { return '<button class="chipbtn' + (id === cur ? ' on' : '') + '" data-x="' + id + '">' + esc(S[id].title) + '</button>'; }).join('') + '</div>' : '') +
         '<div class="gwrap">' + draw(d, k, onlyNew) + '</div><div class="xcap" aria-live="polite">' + esc(d.steps[k].cap) + ' ' + say(d.steps[k].cap) + '</div>' +
         '<div class="xbar"><button class="btn" data-a="back"' + (k ? '' : ' disabled') + '>◀ Back</button>' +
@@ -379,10 +379,14 @@ window.MI = window.MI || {};
     /* the walkthrough list for a question: its graph first, then words in the question, then its topic */
     forItem: function (it) {
       if (it.pairs) return null;   /* matching rounds mix many ideas */
+      var wk = it.ws && MI.explain.work ? MI.explain.work(it.ws) : null;
       var first = drillScene(it) || (it.g && BYG[it.g]) || byWords(it), list = (TOPIC[it.t] || []).slice();
       if (first) list = [first].concat(list.filter(function (x) { return x !== first; }));
+      if (wk) list = [wk].concat(list.filter(function (x) { return x !== wk; })).slice(0, 3);
       return list.length ? list : null;
     },
+    add: function (id, d) { S[id] = d; return id; },
+    kit: { rect: rect, hl: hl, hr: hr, nline: nline, zone: zone, C: C, F: F, GOOD: GOOD, WARN: WARN, BAD: BAD, WHITE: WHITE },
     mount: function (el, t, opts) { var list = Array.isArray(t) ? t : TOPIC[t]; if (list && list.length) mount(el, list, opts); }
   };
 })();

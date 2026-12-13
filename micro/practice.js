@@ -312,10 +312,12 @@
   };
 
   /* ===================== Number crunch ===================== */
-  function item(u, q, right, wrongs, whyRight, whyWrongs) { return { u: u, q: q, ch: [{ t: right, ok: true, why: whyRight }].concat(wrongs.map(function (w, i) { return { t: w, why: whyWrongs[i] }; })) }; }
+  var WS = null;   /* the numbers of the question being built, for its worked solution (worked.js) */
+  function item(u, q, right, wrongs, whyRight, whyWrongs) { var ws = WS; WS = null; return { u: u, ws: ws || undefined, q: q, ch: [{ t: right, ok: true, why: whyRight }].concat(wrongs.map(function (w, i) { return { t: w, why: whyWrongs[i] }; })) }; }
   var GEN = [
     [1, function () { // opportunity cost from a PPC table
       var x1 = rint(2, 8) * 2, dx = rint(1, 3) * 2, y1 = rint(30, 60), per = rint(2, 5), y2 = y1 - dx * per;
+      WS = { k: 'ppc', x1: x1, dx: dx, y1: y1, y2: y2, per: per };
       return item(1, 'An economy can make <b>' + x1 + ' pizzas and ' + y1 + ' robots</b>, or <b>' + (x1 + dx) + ' pizzas and ' + y2 + ' robots</b>. Moving between these points, what is the opportunity cost of ONE more pizza?',
         per + ' robots', [r2(1 / per) + ' robots', (dx * per) + ' robots', dx + ' pizzas'],
         'Robots given up ÷ pizzas gained = (' + y1 + ' − ' + y2 + ') ÷ ' + dx + ' = ' + per + ' robots per pizza.',
@@ -325,6 +327,7 @@
       var pa = rint(2, 5), pb = rint(2, 6), ra = rint(3, 9), rb = rint(3, 9); if (ra === rb) return null;
       var ma = ra * pa, mb = rb * pb, best = ra > rb ? 'Tacos' : 'Smoothies';
       if (ma === mb || (ma > mb) === (ra > rb)) return null; // the bigger-MU good must be the WRONG pick, so the trap choice is clearly wrong
+      WS = { k: 'perdollar', pa: pa, pb: pb, ma: ma, mb: mb, ra: ra, rb: rb, best: best };
       return item(1, 'Next taco: MU = <b>' + ma + '</b> utils, price <b>$' + pa + '</b>. Next smoothie: MU = <b>' + mb + '</b> utils, price <b>$' + pb + '</b>. To get the most total utility, which should Jordan buy next?',
         best, [best === 'Tacos' ? 'Smoothies' : 'Tacos', 'Whichever has the bigger MU', 'It doesn’t matter'],
         'Compare MU per dollar: tacos ' + ma + ' ÷ ' + pa + ' = ' + ra + ', smoothies ' + mb + ' ÷ ' + pb + ' = ' + rb + '. Buy the one with more utility per dollar: ' + best.toLowerCase() + '.',
@@ -339,6 +342,7 @@
       var w1 = r2(1 / e), w2 = r2(simple), w3 = r2(Math.abs(q2 - q1) / Math.abs(p2 - p1));
       var lab = function (x) { return x > 1.0001 ? 'elastic' : x < 0.9999 ? 'inelastic' : 'unit elastic'; };
       if (r2(e) === w2 || r2(e) === w1 || w1 === w2 || w3 === r2(e)) return null;
+      WS = { k: 'elas', p1: p1, p2: p2, q1: q1, q2: q2, e: e, kind: kind };
       return item(2, 'When the price rises from <b>$' + p1 + '</b> to <b>$' + p2 + '</b>, quantity demanded falls from <b>' + q1 + '</b> to <b>' + q2 + '</b>. Using the midpoint method, what is the price elasticity of demand?',
         r2(e) + ' (' + kind + ')', [w1 + ' (' + lab(w1) + ')', w2 + ' (' + lab(w2) + ')', w3 + ' (' + lab(w3) + ')'],
         '%ΔQ = ' + (q2 - q1) + ' ÷ ' + ((q1 + q2) / 2) + ' = ' + r2((q2 - q1) / ((q1 + q2) / 2) * 100) + '%. %ΔP = ' + (p2 - p1) + ' ÷ ' + ((p1 + p2) / 2) + ' = ' + r2((p2 - p1) / ((p1 + p2) / 2) * 100) + '%. Elasticity = ' + r2(e) + ', so demand is ' + kind + '.',
@@ -349,6 +353,7 @@
       var cs = Qe * (a - Pe) / 2, ps = Qe * (Pe - b) / 2, askCS = Math.random() < 0.5;
       var right = askCS ? cs : ps, other = askCS ? ps : cs;
       if (right === other || right * 2 === other) return null;
+      WS = { k: 'surplus', a: a, b: b, Pe: Pe, Qe: Qe, cs: askCS };
       return item(2, 'Demand meets the price axis at <b>$' + a + '</b> and supply meets it at <b>$' + b + '</b> (straight lines). Equilibrium price is <b>$' + Pe + '</b> and quantity is <b>' + Qe + '</b>. What is <b>' + (askCS ? 'consumer' : 'producer') + ' surplus</b>?',
         money(right), [money(right * 2), money(other), money(Pe * Qe / 2)],
         (askCS ? 'Consumer surplus = ½ × ' + Qe + ' × ($' + a + ' − $' + Pe + ')' : 'Producer surplus = ½ × ' + Qe + ' × ($' + Pe + ' − $' + b + ')') + ' = ' + money(right) + '. It is a triangle, so use ½ × base × height.',
@@ -358,6 +363,7 @@
       var t = rint(2, 6), Qe = rint(6, 12) * 10, Qt = Qe - rint(1, 4) * 10, askRev = Math.random() < 0.5;
       var rev = t * Qt, dwl = t * (Qe - Qt) / 2;
       if (rev === dwl) return null;
+      WS = { k: 'tax', t: t, Qe: Qe, Qt: Qt, rev: askRev };
       return askRev ? item(2, 'A <b>$' + t + '</b> per-unit tax cuts the quantity sold from <b>' + Qe + '</b> to <b>' + Qt + '</b>. How much tax revenue does the government collect?',
         money(rev), [money(t * Qe), money(dwl), money(t * (Qe - Qt))],
         'Tax revenue = tax × the quantity that still sells = $' + t + ' × ' + Qt + ' = ' + money(rev) + '.',
@@ -373,6 +379,7 @@
       var eq = -1; prices.forEach(function (p, i) { if (qd[i] === qs[i]) eq = i; }); if (eq < 2 || qd.some(function (x) { return x < 0; })) return null;
       var ci = rint(0, eq - 1), c = prices[ci], sh = qd[ci] - qs[ci];
       var tbl = '<table class="dt"><tr><th>Price</th>' + prices.map(function (p) { return '<td>$' + p + '</td>'; }).join('') + '</tr><tr><th>Qd</th>' + qd.map(function (x) { return '<td>' + x + '</td>'; }).join('') + '</tr><tr><th>Qs</th>' + qs.map(function (x) { return '<td>' + x + '</td>'; }).join('') + '</tr></table>';
+      WS = { k: 'shortage', prices: prices, qd: qd, qs: qs, eq: eq, ci: ci };
       return item(2, tbl + 'The government sets a price ceiling of <b>$' + c + '</b>. What happens?',
         'A shortage of ' + sh, ['A surplus of ' + sh, 'Nothing: the ceiling is not binding', 'A shortage of ' + qd[ci]],
         'Equilibrium is $' + prices[eq] + ' (Qd = Qs = ' + qd[eq] + '). The ceiling is below it, so it binds: Qd ' + qd[ci] + ' − Qs ' + qs[ci] + ' = a shortage of ' + sh + '.',
@@ -381,6 +388,7 @@
     [2, function () { // income elasticity
       var inc = pick([10, 20, 25]), qc = pick([5, 15, 30, -10, -20, -5]), e = r2(qc / inc), good = e > 0 ? 'normal' : 'inferior';
       if (Math.abs(e) === 1) return null;
+      WS = { k: 'incel', inc: inc, qc: qc };
       return item(2, 'Incomes rise by <b>' + inc + '%</b> and the quantity demanded of a good changes by <b>' + (qc > 0 ? '+' : '') + qc + '%</b>. What is the income elasticity, and what kind of good is it?',
         e + ', a' + (good === 'inferior' ? 'n' : '') + ' ' + good + ' good', [(-e) + ', a' + (good === 'inferior' ? '' : 'n') + ' ' + (good === 'normal' ? 'inferior' : 'normal') + ' good', r2(inc / qc) + ', a' + (good === 'inferior' ? 'n' : '') + ' ' + good + ' good', e + ', a substitute'],
         'Income elasticity = %ΔQ ÷ %Δincome = ' + qc + '% ÷ ' + inc + '% = ' + e + '. ' + (e > 0 ? 'Positive → normal good.' : 'Negative → inferior good.'),
@@ -388,6 +396,7 @@
     }],
     [3, function () { // profit from P, Q, ATC
       var P = rint(8, 30), Q = rint(2, 12) * 10, atc = P + pick([-6, -4, -3, -2, 2, 3, 5]), pf = (P - atc) * Q;
+      WS = { k: 'profit', P: P, Q: Q, atc: atc };
       return item(3, 'A firm sells <b>' + Q + '</b> units at <b>$' + P + '</b> each. At that output its ATC is <b>$' + atc + '</b>. What is its economic profit (or loss)?',
         money(pf), [money(P * Q), money(-pf), money(P - atc)],
         'Profit = (P − ATC) × Q = ($' + P + ' − $' + atc + ') × ' + Q + ' = ' + money(pf) + (pf < 0 ? ' (a loss).' : '.'),
@@ -395,6 +404,7 @@
     }],
     [3, function () { // MC from TC
       var q = rint(3, 8), tc1 = rint(20, 80) * 5, mc = rint(4, 20) * 2, tc2 = tc1 + mc;
+      WS = { k: 'mc', q: q, tc1: tc1, tc2: tc2, mc: mc };
       return item(3, 'Total cost is <b>$' + tc1 + '</b> at ' + q + ' units and <b>$' + tc2 + '</b> at ' + (q + 1) + ' units. What is the marginal cost of unit ' + (q + 1) + '?',
         '$' + mc, [money(tc2 / (q + 1)), '$' + tc2, money(tc1 / q)],
         'MC = change in total cost = $' + tc2 + ' − $' + tc1 + ' = $' + mc + '.',
@@ -402,6 +412,7 @@
     }],
     [3, function () { // fixed cost from ATC and AVC
       var Q = rint(2, 10) * 10, avc = rint(5, 20), afc = rint(2, 8), atc = avc + afc;
+      WS = { k: 'fc', Q: Q, avc: avc, afc: afc, atc: atc };
       return item(3, 'At <b>' + Q + '</b> units, ATC is <b>$' + atc + '</b> and AVC is <b>$' + avc + '</b>. What is the firm’s total fixed cost?',
         money(afc * Q), ['$' + afc, money(atc * Q), money(avc * Q)],
         'AFC = ATC − AVC = $' + afc + '. Total fixed cost = AFC × Q = $' + afc + ' × ' + Q + ' = ' + money(afc * Q) + '.',
@@ -410,6 +421,7 @@
     [3, function () { // economic vs accounting profit
       var rev = rint(8, 20) * 10000, exp = rint(3, 7) * 10000, imp = rint(2, 6) * 10000; if (exp + imp === rev) return null;
       var askEcon = Math.random() < 0.6, econ = rev - exp - imp, acct = rev - exp;
+      WS = { k: 'econ', rev: rev, exp: exp, imp: imp, econ: askEcon };
       return item(3, 'Sam’s bakery takes in <b>' + money(rev) + '</b> a year. Explicit costs (flour, rent, wages) are <b>' + money(exp) + '</b>. Sam gave up a <b>' + money(imp) + '</b> salary to run it. What is Sam’s <b>' + (askEcon ? 'economic' : 'accounting') + ' profit</b>?',
         money(askEcon ? econ : acct), [money(askEcon ? acct : econ), money(rev - imp), money(rev)],
         askEcon ? 'Economic profit subtracts BOTH explicit and implicit costs: ' + money(rev) + ' − ' + money(exp) + ' − ' + money(imp) + ' = ' + money(econ) + '.' : 'Accounting profit subtracts only explicit costs: ' + money(rev) + ' − ' + money(exp) + ' = ' + money(acct) + '.',
@@ -418,6 +430,7 @@
     [4, function () { // MR from a price table
       var q = rint(2, 6), p1 = rint(10, 20) * 2, drop = rint(1, 3) * 2, p2 = p1 - drop, mr = p2 * (q + 1) - p1 * q;
       if (mr === p2 || mr === -drop) return null;
+      WS = { k: 'mr', q: q, p1: p1, p2: p2, mr: mr };
       return item(4, 'A monopoly can sell <b>' + q + '</b> units at <b>$' + p1 + '</b> each, or <b>' + (q + 1) + '</b> units at <b>$' + p2 + '</b> each. What is the marginal revenue of unit ' + (q + 1) + '?',
         money(mr), ['$' + p2, money(p2 * (q + 1)), '−$' + drop],
         'TR goes from $' + p1 + ' × ' + q + ' = $' + p1 * q + ' to $' + p2 + ' × ' + (q + 1) + ' = $' + p2 * (q + 1) + '. MR = ' + money(mr) + '. MR is LESS than the price, because the monopoly lowers the price on every unit to sell one more.',
@@ -428,6 +441,7 @@
       var P = rint(2, 8), mp = tp[n] - tp[n - 1], mrp = mp * P;
       if (mrp === tp[n] * P || mp === P) return null;
       var tbl = '<table class="dt"><tr><th>Workers</th>' + tp.map(function (x, i) { return '<td>' + i + '</td>'; }).join('') + '</tr><tr><th>Total output</th>' + tp.map(function (x) { return '<td>' + x + '</td>'; }).join('') + '</tr></table>';
+      WS = { k: 'mrp', n: n, tp: tp, P: P };
       return item(5, tbl + 'The firm sells its output for <b>$' + P + '</b> each in a perfectly competitive market. What is the marginal revenue product (MRP) of worker ' + n + '?',
         '$' + mrp, ['$' + tp[n] * P, '$' + mp, money(tp[n] * P / n)],
         'MP of worker ' + n + ' = ' + tp[n] + ' − ' + tp[n - 1] + ' = ' + mp + '. MRP = MP × P = ' + mp + ' × $' + P + ' = $' + mrp + '.',
@@ -437,6 +451,7 @@
       var pl = rint(10, 25), pk = rint(10, 40), rl = rint(2, 6), rk = rint(2, 6); if (rl === rk) return null;
       var mpl = rl * pl, mpk = rk * pk, more = rl > rk ? 'labor' : 'capital';
       if (mpl === mpk || (mpl > mpk) === (rl > rk)) return null; // bigger MP must point the wrong way
+      WS = { k: 'perdollar', least: 1, la: 'Workers', lb: 'Machines', unit: 'units', pa: pl, pb: pk, ma: mpl, mb: mpk, ra: rl, rb: rk, best: 'more ' + more };
       return item(5, 'The last worker adds <b>' + mpl + '</b> units (wage <b>$' + pl + '</b>). The last machine adds <b>' + mpk + '</b> units (rental <b>$' + pk + '</b>). To make the same output at the lowest cost, the firm should use…',
         'more ' + more + ' and less ' + (more === 'labor' ? 'capital' : 'labor'), ['more ' + (more === 'labor' ? 'capital' : 'labor') + ' and less ' + more, 'more of whichever has the bigger MP', 'no change: it is already at least cost'],
         'Compare MP per dollar: labor ' + mpl + ' ÷ ' + pl + ' = ' + rl + ', capital ' + mpk + ' ÷ ' + pk + ' = ' + rk + '. Shift toward ' + more + ', which gives more output per dollar, until MPL ÷ PL = MPK ÷ PK.',
@@ -444,6 +459,7 @@
     }],
     [6, function () { // externality DWL
       var mec = rint(2, 8), qm = rint(6, 12) * 10, qo = qm - rint(1, 4) * 10, dwl = mec * (qm - qo) / 2;
+      WS = { k: 'extdwl', mec: mec, qm: qm, qo: qo };
       return item(6, 'A factory’s pollution causes <b>$' + mec + '</b> of harm per unit (a constant marginal external cost). The market makes <b>' + qm + '</b> units, but the socially optimal amount is <b>' + qo + '</b>. With straight lines, what is the deadweight loss?',
         money(dwl), [money(mec * (qm - qo)), money(mec * qm), money(mec * qo / 2)],
         'DWL = ½ × marginal external cost × the extra units = ½ × $' + mec + ' × ' + (qm - qo) + ' = ' + money(dwl) + '.',
@@ -453,6 +469,7 @@
       var i1 = 20000, i2 = 80000, r1 = pick([5, 10, 15, 20]), kind = pick(['progressive', 'regressive', 'proportional']);
       var r2v = kind === 'progressive' ? r1 + pick([5, 10]) : kind === 'regressive' ? r1 - pick([2, 4]) : r1;
       var t1 = i1 * r1 / 100, t2 = i2 * r2v / 100;
+      WS = { k: 'taxtype', i1: i1, i2: i2, r1: r1, r2: r2v, t1: t1, t2: t2, kind: kind };
       return item(6, 'Ana earns <b>' + money(i1) + '</b> and pays <b>' + money(t1) + '</b> in tax. Ben earns <b>' + money(i2) + '</b> and pays <b>' + money(t2) + '</b>. This tax is…',
         kind, ['progressive', 'regressive', 'proportional'].filter(function (k) { return k !== kind; }).concat(['a lump-sum tax']),
         'Compare the PERCENT of income: Ana pays ' + r1 + '%, Ben pays ' + r2v + '%. ' + (kind === 'progressive' ? 'Higher earners pay a bigger share → progressive.' : kind === 'regressive' ? 'Higher earners pay a SMALLER share → regressive (even though Ben pays more dollars).' : 'Same share for both → proportional.'),
