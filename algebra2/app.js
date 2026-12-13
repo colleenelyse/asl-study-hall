@@ -569,12 +569,97 @@
     return '<div class="kmx" role="region" aria-label="Find it on the path"><h4>🎯 Find It on the Path</h4><p class="kmx-sub">Green ✓ is the right answer, pink ✗ is yours. ' + tip + '</p><div style="max-width:440px">' + svg + '</div>' +
       notes.map(function (n, i) { return '<div class="kmx-row no" style="animation-delay:' + (1 + i * 0.5) + 's"><b>' + n + '</b></div>'; }).join('') + '</div>';
   }
+  /* read a value off the question's own graph: f(a), solve f(x) = c, zeros and factors, max/min, "f(a) = b" statements. green ✓ right, pink ✗ yours */
+  function rdNums(t) {
+    t = String(t).replace(/<[^>]+>/g, '').replace(/[−–]/g, '-').trim();
+    if (/UND|none|no solution|√|\di\b|\bi\b|^\s*y\s*=|\(\s*-?\d+\s*,/i.test(t)) return null;
+    if (t.replace(/\b(x|and|only|or)\b|[\s\d.,±=\/-]/g, '')) return null;
+    var out = [], re = /(±)?(-?\d+(?:\.\d+)?)(?:\/(\d+))?/g, m;
+    while ((m = re.exec(t))) { var v = +m[2] / (m[3] ? +m[3] : 1); out.push(v); if (m[1]) out.push(-v); }
+    return out.length ? out : null;
+  }
+  function rdClaim(t) { // "f(3) = 2", "(x − 4) is a factor of f(x)", "x = 1 is a solution of f(x) = 0" → [a, b]
+    t = String(t).replace(/<[^>]+>/g, '').replace(/[−–]/g, '-'); var m;
+    if ((m = t.match(/^\s*f\((-?\d+(?:\.\d+)?)\)\s*=\s*(-?\d+(?:\.\d+)?)\s*$/))) return [+m[1], +m[2]];
+    if ((m = t.match(/^\s*\(x\s*([+-])\s*(\d+(?:\.\d+)?)\)\s*is a factor/))) return [m[1] === '-' ? +m[2] : -m[2], 0, 'factor'];
+    if ((m = t.match(/^\s*x\s*=\s*(-?\d+(?:\.\d+)?)\s*is a solution of f\(x\)\s*=\s*0/))) return [+m[1], 0];
+    return null;
+  }
+  function traceReplay(it, pick, right) {
+    if (!it.f || !it.f.grid || !it.f.fn) return '';
+    var fns = [].concat(it.f.fn); if (fns.length > 2 || typeof fns[0].e !== 'string') return '';
+    var c2 = fns.length === 2 ? (/^\s*-?\d+(\.\d+)?\s*$/.test(fns[1].e) ? +fns[1].e : NaN) : null; if (c2 !== null && isNaN(c2)) return '';
+    var F = fns[0], f = GEO.fnOf(F.e), g = it.f.grid, q = String(it.q).replace(/<sup>(\d)<\/sup>/g, '^$1').replace(/<[^>]+>/g, '').replace(/[−–]/g, '-');
+    var num = function (n) { n = Math.round(n * 100) / 100; return n < 0 ? '−' + (-n) : String(n); }, fv = function (x) { var y = f(x); return Math.abs(y - Math.round(y)) < 0.01 ? Math.round(y) : y; };
+    var inX = function (x) { return x >= g[0] && x <= g[1]; }, inY = function (y) { return y >= g[2] && y <= g[3]; };
+    var xsAt = function (c) { var out = [], n = 800, st = (g[1] - g[0]) / n, px = g[0], pv = f(px) - c; for (var i = 1; i <= n; i++) { var x = g[0] + i * st, v = f(x) - c; if (isFinite(v) && isFinite(pv) && (v === 0 || pv * v < 0)) { var r = v === 0 ? x : px - pv * (x - px) / (v - pv); r = Math.abs(r - Math.round(r)) < 0.02 ? Math.round(r) : Math.round(r * 100) / 100; if (out.indexOf(r) < 0) out.push(r); } px = x; pv = v; } return out; };
+    var mk = [], notes = [], tip = '', G = '#6fdc8c', P = '#ff7b8f', E = F.e, D = F.d, m;
+    var vx = function (x, col, lbl, n, rt) { mk.push({ ax: 'x', v: x, col: col, lbl: lbl, e: E, d: D, n: n, right: rt }); }, hy = function (y, col, lbl, n, rt) { mk.push({ ax: 'y', v: y, col: col, lbl: lbl, e: E, d: D, n: n, right: rt }); };
+    var cR = rdClaim(right), cP = rdClaim(pick);
+    if ((m = q.match(/(?:Evaluate|What is|Find)\s+f\((-?\d+(?:\.\d+)?)\)/)) || /What is c\?/.test(q)) {
+      var a = m ? +m[1] : 0, R = rdNums(right), Pn = rdNums(pick); if (!R || R.length !== 1 || !Pn || !inX(a)) return '';
+      vx(a, G, '✓ f(' + num(a) + ') = ' + num(R[0]), 0);
+      if (Pn.length > 1) { hy(a, P, '✗ height ' + num(a), 1, true); notes.push(!m ? '✗ ' + Pn.map(num).join(' and ') + ' are where the graph crosses the x-axis. c is where it crosses the y-axis: ' + num(R[0]) + '.' : '✗ ' + Pn.map(num).join(' and ') + ' are the x-values where the graph is at height ' + num(a) + '. f(' + num(a) + ') asks the other way: start at x = ' + num(a) + ' on the bottom, go to the graph, and read the height: ' + num(R[0]) + '.'); }
+      else { var pv = Pn[0];
+        if (inY(pv)) hy(pv, P, '✗ ' + num(pv), 1, true);
+        var xs = xsAt(pv).filter(inX);
+        notes.push(pv === a ? '✗ ' + num(pv) + ' is the input. The answer is the output: the height of the graph at x = ' + num(a) + ', which is ' + num(R[0]) + '.' : !xs.length ? '✗ The graph never gets to a height of ' + num(pv) + ' on this picture.' : '✗ The graph is at height ' + num(pv) + ' when x = ' + xs.map(num).join(' and ') + ', not when x = ' + num(a) + '.'); }
+      tip = m ? 'f(' + num(a) + ') means: go to x = ' + num(a) + ', then straight up or down to the graph. The height there is the answer.' : 'c is the y-intercept: the height where the graph crosses the y-axis (x = 0).';
+    } else if (cR && cP) {
+      if (!inX(cR[0]) || !inX(cP[0])) return '';
+      vx(cR[0], G, '✓ f(' + num(cR[0]) + ') = ' + num(cR[1]), 0);
+      if (cP[0] !== cR[0]) vx(cP[0], P, '✗ f(' + num(cP[0]) + ') = ' + num(fv(cP[0])), 1, true);
+      notes.push('✗ ' + (cP[2] === 'factor' ? 'That factor means a zero at x = ' + num(cP[0]) + '. ' : '') + 'At x = ' + num(cP[0]) + ' the graph is at ' + num(fv(cP[0])) + ', not ' + num(cP[1]) + '.');
+      tip = 'Check a claim like f(a) = b by going to x = a and reading the height of the graph.';
+    } else if (/factor/i.test(q)) {
+      var fz = function (t) { var mm = String(t).replace(/[−–]/g, '-').match(/^\s*\(x\s*([+-])\s*(\d+(?:\.\d+)?)\)\s*$/); return mm ? (mm[1] === '-' ? +mm[2] : -mm[2]) : null; };
+      var zr = fz(right), zp = fz(pick); if (zr === null || zp === null || !inX(zr)) return '';
+      hy(0, G, '', 0); vx(zr, G, '✓ x = ' + num(zr), 0);
+      if (inX(zp)) { vx(zp, P, '✗ x = ' + num(zp), 1, true); notes.push('✗ ' + pick.replace(/<[^>]+>/g, '') + ' means a zero at x = ' + num(zp) + '. At x = ' + num(zp) + ' the graph is at ' + num(fv(zp)) + ', not 0.'); }
+      else notes.push('✗ ' + pick.replace(/<[^>]+>/g, '') + ' means a zero at x = ' + num(zp) + ', which is off this graph.');
+      tip = '(x − r) is a factor when the graph crosses the x-axis at x = r. Watch the sign: (x − 5) goes with x = 5, and (x + 5) goes with x = −5.';
+    } else if (/maximum|minimum/i.test(q) && !/where|when|interval/i.test(q)) {
+      var R1 = rdNums(right), P1 = rdNums(pick); if (!R1 || R1.length !== 1 || !P1 || P1.length !== 1) return '';
+      var wr = (String(right).match(/maximum|minimum/i) || [''])[0].toLowerCase(), wp = (String(pick).match(/maximum|minimum/i) || [''])[0].toLowerCase();
+      var mx = /maximum/i.test(wr || q), ex = mx ? -Infinity : Infinity, exX = 0;
+      for (var i = 0; i <= 800; i++) { var x = g[0] + (g[1] - g[0]) * i / 800, y = f(x); if (!isFinite(y)) continue; if (mx ? y > ex : y < ex) { ex = y; exX = x; } }
+      exX = Math.round(exX * 100) / 100;
+      hy(R1[0], G, '✓ ' + num(R1[0]), 0); vx(exX, G, '', 0);
+      if (P1[0] !== R1[0] && inY(P1[0])) hy(P1[0], P, '✗ ' + num(P1[0]), 1, true);
+      notes.push(wr && wp && wr !== wp ? '✗ The graph ' + (mx ? 'opens down, so its turning point is the highest point: a maximum.' : 'opens up, so its turning point is the lowest point: a minimum.') :
+        Math.abs(P1[0] - exX) < 0.01 ? '✗ ' + num(P1[0]) + ' is the x of the ' + (mx ? 'top' : 'bottom') + ' point. The ' + (mx ? 'maximum' : 'minimum') + ' VALUE is its y: ' + num(R1[0]) + '.' :
+        (mx ? P1[0] < R1[0] : P1[0] > R1[0]) ? '✗ The graph goes ' + (mx ? 'higher' : 'lower') + ' than ' + num(P1[0]) + '.' : '✗ The graph never gets ' + (mx ? 'as high as ' : 'as low as ') + num(P1[0]) + '.');
+      tip = 'The ' + (mx ? 'maximum' : 'minimum') + ' value is a height: read the y of the ' + (mx ? 'highest' : 'lowest') + ' point.';
+    } else {
+      var c = null;
+      if ((m = q.match(/f\(x\)\s*=\s*(-?\d+(?:\.\d+)?)/)) && /solve|x-value|where/i.test(q)) c = +m[1];
+      else if (c2 !== null && /solve|solution/i.test(q)) c = c2;
+      else if (/=\s*0\b|x-intercepts|zeros/i.test(q) && !/how many|imaginary|degree|multiplic/i.test(q)) c = 0;
+      if (c === null) return '';
+      var Rs = rdNums(right), Ps = rdNums(pick); if (!Rs || !Ps) return '';
+      var has = function (L, v) { return L.some(function (w) { return Math.abs(w - v) < 0.011; }); };
+      if (Rs.length === Ps.length && Rs.every(function (v) { return has(Ps, v); })) return '';
+      if (Ps.some(function (v) { return !has(Rs, v) && inX(v) && Math.abs(f(v) - c) < 0.05; })) return '';
+      hy(c, G, c ? '✓ y = ' + num(c) : '', 0);
+      Rs.forEach(function (v) { if (inX(v)) vx(v, G, '✓ ' + num(v), 0); });
+      Ps.forEach(function (v, k) { if (has(Rs, v)) return; if (!inX(v)) { notes.push('✗ x = ' + num(v) + ' is off this graph.'); return; } vx(v, P, '✗ ' + num(v), 1 + k, true); notes.push('✗ At x = ' + num(v) + ' the graph is at ' + num(fv(v)) + ', not ' + num(c) + '.'); });
+      Rs.forEach(function (v) { if (!has(Ps, v) && Ps.every(function (w) { return has(Rs, w); })) notes.push('✗ You left out x = ' + num(v) + ': the graph is at ' + num(c) + ' there too.'); });
+      tip = c === 0 ? 'The solutions of “= 0” are where the graph crosses the x-axis.' : 'Draw the line y = ' + num(c) + ' across. Every place it meets the graph is a solution: read the x there.';
+    }
+    if (!mk.length || !notes.length) return '';
+    var spec = JSON.parse(JSON.stringify(it.f)); spec.mk = mk; spec.alt = 'The graph with the right reading marked in green and your answer in pink.';
+    var svg; try { svg = GEO.fig(spec); } catch (e) { return ''; }
+    if (window.KMIST) KMIST.css();
+    return '<div class="kmx" role="region" aria-label="Trace it on the graph"><h4>🔍 Trace It on the Graph</h4><p class="kmx-sub">Green ✓ is the right reading, pink ✗ is yours. ' + tip + '</p><div style="max-width:440px">' + svg + '</div>' +
+      notes.map(function (n, i) { return '<div class="kmx-row no" style="animation-delay:' + (1 + i * 0.5) + 's"><b>' + n + '</b></div>'; }).join('') + '</div>';
+  }
   function mistake(it, pick, right) {
     var h = '';
     if (window.KMIST && /^\s*Solve/i.test(String(it.q).replace(/<[^>]+>/g, ''))) h += KMIST.solve(it.q, right, pick);
     var g = graphReplay(it, pick, right); if (g) return { h: h + g, graph: true };
     if (!h) h += bandReplay(it, pick, right);
     if (!h) h += pathReplay(it, pick, right);
+    if (!h) h += traceReplay(it, pick, right);
     if (!h) h += ptReplay(it, pick, right);
     return { h: h, graph: false };
   }
