@@ -332,7 +332,7 @@ window.MI = window.MI || {};
     '.xpl .pvn path[fill="none"]:not([stroke-dasharray]){stroke-dasharray:1;stroke-dashoffset:1;animation:pvdraw 1.1s ease-out forwards;animation-delay:var(--d,0s)}' +
     '.xpl .pvn path[stroke-dasharray],.xpl .pvn path[fill]:not([fill="none"]),.xpl .pvn circle,.xpl .pvn text{opacity:0;animation:pvfade .6s ease-out forwards;animation-delay:calc(var(--d,0s) + .45s)}' +
     '@keyframes pvdraw{to{stroke-dashoffset:0}}@keyframes pvfade{to{opacity:1}}' +
-    '@media (prefers-reduced-motion:reduce){.xpl .pvn *{animation:none!important;stroke-dashoffset:0!important;opacity:1!important}}';
+    '@media (prefers-reduced-motion:reduce){.xpl .pvn *{animation:none!important;stroke-dashoffset:0!important;opacity:1!important}}.xprog{height:8px;border-radius:6px;background:rgba(255,255,255,.1);margin:6px 0 10px;overflow:hidden}.xprog i{display:block;height:100%;background:#a685f2;transition:width .4s}.xreel .xcap{min-height:4.5em}';
   function css() { if (!document.getElementById('xplcss')) { var st = document.createElement('style'); st.id = 'xplcss'; st.textContent = CSS; document.head.appendChild(st); } }
   function draw(d, k, onlyNew) {
     var p = MI.Plot({ w: 460, h: 340, xmax: d.xmax, ymax: d.ymax, mr: d.mr });
@@ -373,7 +373,60 @@ window.MI = window.MI || {};
     }
     render(true);
   }
+  /* ---------- 2026-12-12 night-before review: a unit's walkthroughs back to back, like a short video ----------
+     reel(el, list, opts{ title, onDone(el) }): plays every step of every scene in order; reads each caption aloud when 🔊 is on
+     (saved on this device as 'micro-reel-voice'), waiting for the voice to finish before moving on. */
+  function speakable(t) { return String(t).replace(/→/g, ', then ').replace(/÷/g, ' divided by ').replace(/×/g, ' times ').replace(/−/g, ' minus ').replace(/½/g, 'one half')
+    .replace(/\bMR\b/g, 'M R').replace(/\bMC\b/g, 'M C').replace(/\bATC\b/g, 'A T C').replace(/\bAVC\b/g, 'A V C').replace(/\bAFC\b/g, 'A F C').replace(/\bMRP\b/g, 'M R P').replace(/\bMCL\b/g, 'M C L')
+    .replace(/\bDWL\b/g, 'deadweight loss').replace(/\bPPC\b/g, 'P P C').replace(/\bMSB\b/g, 'M S B').replace(/\bMSC\b/g, 'M S C').replace(/\bMPC\b/g, 'M P C').replace(/\bMB\b/g, 'M B').replace(/\bMP\b/g, 'M P').replace(/\bTP\b/g, 'T P')
+    .replace(/\bLRATC\b/g, 'long-run average total cost').replace(/\bSRATC\b/g, 'short-run average total cost').replace(/E₁/g, 'E 1').replace(/E₂/g, 'E 2').replace(/D₂/g, 'D 2').replace(/D₁/g, 'D 1'); }
+  function reel(el, list, opts) {
+    css(); opts = opts || {};
+    var si = 0, k = 0, playing = true, timer = null, gen = 0, syn = window.speechSynthesis;
+    var voice = syn ? localStorage.getItem('micro-reel-voice') !== 'off' : false;
+    var total = list.reduce(function (n, id) { return n + S[id].steps.length; }, 0);
+    function done() { var n = 0; for (var i = 0; i < si; i++) n += S[list[i]].steps.length; return n + k + 1; }
+    function hush() { gen++; if (timer) clearTimeout(timer); timer = null; if (syn) syn.cancel(); }
+    function render(onlyNew) {
+      var d = S[list[si]], cap = d.steps[k].cap, pct = Math.round(done() / total * 100);
+      el.innerHTML = '<div class="xpl xreel"><div class="small">' + esc(opts.title || 'Review') + ' · walkthrough ' + (si + 1) + ' of ' + list.length + '</div><h4>🎬 ' + esc(d.title) + '</h4>' +
+        '<div class="xprog" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100" aria-label="How much of the review is done"><i style="width:' + pct + '%"></i></div>' +
+        '<div class="gwrap">' + draw(d, k, onlyNew) + '</div><div class="xcap" aria-live="polite">' + esc(cap) + '</div>' +
+        '<div class="xbar"><button class="btn" data-r="back"' + (si || k ? '' : ' disabled') + '>◀ Back</button>' +
+        '<button class="btn primary" data-r="play">' + (playing ? '⏸ Pause' : '▶ Play') + '</button>' +
+        '<button class="btn" data-r="next">Next step ▶</button>' +
+        (si < list.length - 1 ? '<button class="btn ghost" data-r="skip">⏭ Next walkthrough</button>' : '') +
+        (syn ? '<button class="btn ghost" data-r="voice" aria-pressed="' + voice + '">' + (voice ? '🔊 Reading aloud' : '🔇 Reading off') + '</button>' : '') + '</div></div>';
+      el.querySelectorAll('[data-r]').forEach(function (b) { b.onclick = function () {
+        var a = b.dataset.r;
+        if (a === 'play') { playing = !playing; hush(); render(false); if (playing) run(); }
+        else if (a === 'next') { hush(); advance(); }
+        else if (a === 'back') { hush(); if (k) k--; else if (si) { si--; k = S[list[si]].steps.length - 1; } render(false); if (playing) run(); }
+        else if (a === 'skip') { hush(); si++; k = 0; render(false); if (playing) run(); }
+        else if (a === 'voice') { voice = !voice; localStorage.setItem('micro-reel-voice', voice ? 'on' : 'off'); hush(); render(false); if (playing) run(); }
+      }; });
+    }
+    function advance() {
+      if (k < S[list[si]].steps.length - 1) k++;
+      else if (si < list.length - 1) { si++; k = 0; }
+      else { playing = false; hush(); if (opts.onDone) opts.onDone(el); return; }
+      render(true); if (playing) run();
+    }
+    function run() {
+      var my = ++gen, cap = S[list[si]].steps[k].cap, wait = 2600 + cap.length * 45, last = k === S[list[si]].steps.length - 1;
+      var next = function (ms) { timer = setTimeout(function () { if (my !== gen || !el.isConnected) return; advance(); }, ms); };
+      if (voice && syn) {
+        var u = new SpeechSynthesisUtterance(speakable(cap)); u.lang = 'en-US'; u.rate = 0.95;
+        var fired = false, go = function () { if (fired || my !== gen) return; fired = true; next(last ? 1800 : 900); };
+        u.onend = go; u.onerror = go; syn.speak(u);
+        timer = setTimeout(function () { if (my === gen && !fired) { fired = true; advance(); } }, wait + 9000);   /* if a voice never says it ended */
+      } else next(last ? wait + 1200 : wait);
+    }
+    render(true); run();
+    return { stop: hush };
+  }
   MI.explain = {
+    reel: reel,
     scenes: S, topics: TOPIC,
     has: function (t) { return !!TOPIC[t]; },
     /* the walkthrough list for a question: its graph first, then words in the question, then its topic */

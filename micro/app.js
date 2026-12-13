@@ -319,6 +319,7 @@
         { key: 'test', icon: '📝', label: 'Test myself', sub: 'Score at the end', title: 'Test yourself', items: [
           { href: '#final', icon: '⏱️', name: 'Practice final (test mode)', sub: 'Pick Test mode on the next page', best: store.best.final },
           { href: '#ready', icon: '🎯', name: 'Am I ready?', sub: 'See which units you have mastered' },
+          { href: '#reel', icon: '🍿', name: 'Night-before review', sub: 'Watch a unit’s walkthroughs back to back, read aloud' },
           { href: '#examday', icon: '🌅', name: 'Exam day tips', sub: 'Pacing, tricky questions, the night before' },
           window.KPRINT ? { href: '#printtest', icon: '🖨️', name: 'Print a practice test', sub: 'On paper, with an answer key' } : null].filter(Boolean) }
       ] } },
@@ -333,6 +334,7 @@
         { href: '#sheet', icon: '📄', name: 'Cheat sheet', sub: 'Each unit on one page' },
         { href: '#drill/verbs', icon: '🔤', name: 'Task words', sub: 'What each free-response task word asks for' },
         { href: '#grade', icon: '🧑‍🏫', name: 'Grade this answer', sub: 'Score student answers like an AP reader' },
+        { href: '#reel', icon: '🍿', name: 'Night-before review', sub: 'Each unit’s walkthroughs back to back' },
         { href: '#examday', icon: '🌅', name: 'Exam day tips', sub: 'Pacing and test-taking for the real thing' }] },
       { key: 'play', icon: '🎮', label: 'I just want to play a game', sub: 'Solo, or with your class', next: { q: 'Who is playing?', opts: [
         { key: 'join', href: '#join', icon: '🙋', label: 'My class', sub: 'Type the code on the board' },
@@ -366,7 +368,7 @@
         : '<a class="review" href="#daily" style="background:linear-gradient(135deg,#1f8a5b,#2f8fd6)"><span class="big">📅</span><span><small>' + (streak() ? '🔥 ' + streak() + '-day streak' : 'Start a streak') + '</small><b>Daily 10</b>' + (dueNow().length ? '🔁 ' + dueNow().length + ' missed question' + (dueNow().length === 1 ? ' is' : 's are') + ' back today, plus your weak spots.' : '10 quick questions aimed at your weak spots and saved mistakes.') + '</span></a>') +
       '<div class="sem">Final exam review</div>' +
       '<div class="card"><div class="actions" style="margin-top:0">' +
-      '<a class="btn primary" href="#final">🎓 Practice final</a><a class="btn primary" href="#mock">🏁 Mock AP exam</a>' + MI.drillOrder.map(function (id) { var d = MI.drill[id]; return '<a class="btn" href="#drill/' + id + '">' + d.icon + ' ' + d.name + (store.best['d-' + id] != null ? ' · ' + store.best['d-' + id] + '%' : '') + '</a>'; }).join('') + '<a class="btn" href="#frq">✍️ Free-response practice</a><a class="btn" href="#grade">🧑‍🏫 Grade this answer</a><a class="btn" href="#examday">🌅 Exam day tips</a><a class="btn" href="#graphs">📊 The must-know graphs</a><a class="btn" href="#gchal/0/' + Date.now() + '">🎲 Graph challenge</a><a class="btn" href="#sheet">📄 Cheat sheet</a><a class="btn" href="#guide">📘 Study guides</a>' + (podEps().length ? '<a class="btn" href="#pod">🎧 Podcast</a>' : '') + '' +
+      '<a class="btn primary" href="#final">🎓 Practice final</a><a class="btn primary" href="#mock">🏁 Mock AP exam</a>' + MI.drillOrder.map(function (id) { var d = MI.drill[id]; return '<a class="btn" href="#drill/' + id + '">' + d.icon + ' ' + d.name + (store.best['d-' + id] != null ? ' · ' + store.best['d-' + id] + '%' : '') + '</a>'; }).join('') + '<a class="btn" href="#frq">✍️ Free-response practice</a><a class="btn" href="#grade">🧑‍🏫 Grade this answer</a><a class="btn" href="#reel">🍿 Night-before review</a><a class="btn" href="#examday">🌅 Exam day tips</a><a class="btn" href="#graphs">📊 The must-know graphs</a><a class="btn" href="#gchal/0/' + Date.now() + '">🎲 Graph challenge</a><a class="btn" href="#sheet">📄 Cheat sheet</a><a class="btn" href="#guide">📘 Study guides</a>' + (podEps().length ? '<a class="btn" href="#pod">🎧 Podcast</a>' : '') + '' +
       '<a class="btn" href="#cards/all">🃏 All flashcards</a>' + (window.KPRINT ? '<a class="btn" href="#printtest">🖨️ Print a practice test</a>' : '') + arcadeTiles('#arcade/', '').map(function (x) { return '<a class="btn" href="' + x.href + '">' + x.icon + ' ' + x.name + '</a>'; }).join('') + '<a class="btn" href="#review">🔁 Review my mistakes' + (bank ? ' (' + bank + ')' : '') + '</a><a class="btn" href="#progress">📊 My progress</a></div></div>' +
       '<div class="sem">Units</div><div class="utiles">' + tiles + '</div>' +
       gamesCard() +
@@ -433,7 +435,7 @@
         items: [].concat([{ href: '#classgames', icon: '👥', name: 'Class games', sub: 'Everyone plays on their own device; the board shows the game' }], labs.map(function (id) { var l = MI.labs[id]; return { href: '#lab/' + id, icon: l.icon, name: esc(l.name), sub: 'Hands-on lab' }; }),
           live.map(function (g) { return { href: '#graph/' + g, icon: '🎛️', name: esc(MI.graphNames[g] || g), sub: 'Graph you can move' }; })) },
       { key: 'learn', note: nread + ' of ' + d.notes.length + ' lessons read', done: nread >= d.notes.length,
-        items: [{ href: '#guide/' + u, icon: '📘', name: 'Printable study guide', sub: 'Notes, traps, graphs, terms' }],
+        items: [{ href: '#guide/' + u, icon: '📘', name: 'Printable study guide', sub: 'Notes, traps, graphs, terms' }].concat(reelList(u).length ? [{ href: '#reel/' + u, icon: '🍿', name: 'Watch the whole unit', sub: reelList(u).length + ' walkthroughs back to back, read aloud' }] : []),
         html: (pods.length ? '<div class="card"><h3 class="ch">🎧 Listen first</h3>' + podSlots(pods) + '</div>' : '') +
           (gr.length ? '<div class="sem">📊 Graphs</div><div class="mstrip">' + gr.map(function (g) { return '<button class="mthumb zoomable" data-dia="' + g + '">' + MI.g(g) + '<span>' + esc(MI.graphNames[g]) + '</span></button>'; }).join('') + '</div>' : '') +
           '<div class="sem">📖 Lessons</div><div class="tnav">' + d.notes.map(function (n, i) { var num = (/^(\d+\.\d+)/.exec(n.h) || [])[1] || (i + 1); return '<button class="chipbtn' + (store.seen['n' + u + ':' + i] ? ' on' : '') + '" data-go="' + i + '" title="' + esc(n.h) + '">' + num + '</button>'; }).join('') + '</div>' +
@@ -1021,6 +1023,35 @@
     };
   }
 
+  /* 2026-12-12 Night-before review (#reel, #reel/N): every walkthrough in a unit, back to back like a short video, read aloud (explain.js reel) */
+  var reelNow = null;
+  window.addEventListener('hashchange', function () { if (reelNow) { reelNow.stop(); reelNow = null; } });
+  function reelList(u) {
+    var T = MI.explain ? MI.explain.topics : {}, out = [];
+    Object.keys(T).filter(function (t) { return t.split('.')[0] === String(u); }).sort(function (a, b) { return +a.split('.')[1] - +b.split('.')[1]; })
+      .forEach(function (t) { T[t].forEach(function (id) { if (out.indexOf(id) < 0) out.push(id); }); });
+    return out;
+  }
+  function reelMins(list) { var c = 0; list.forEach(function (id) { MI.explain.scenes[id].steps.forEach(function (st) { c += 3.2 + st.cap.length * 0.06; }); }); return Math.max(1, Math.round(c / 60)); }
+  function reelPage(u) {
+    if (!MI.explain || !MI.explain.reel) return home();
+    var open = [1, 2, 3, 4, 5, 6].filter(function (n) { return unitOpen('u' + n) && reelList(n).length; });
+    if (!u || open.indexOf(u) < 0) {
+      if (!open.length) return page(['#', 'Home'], '<div class="card">' + CLOSED_MSG + '</div>');
+      return page(['#', 'Home'], '<div class="card"><h2>🍿 Night-before review</h2><p>Pick a unit. Every walkthrough in it plays back to back, like a short video, and each step is read aloud. Pause, go back, or skip any time.</p>' +
+        '<div class="actions" style="flex-direction:column;align-items:stretch">' + open.map(function (n) { var L = reelList(n); return '<a class="btn' + (n === open[0] ? ' primary' : '') + '" href="#reel/' + n + '">Unit ' + n + ': ' + esc(UNITS[n].name) + ' · ' + L.length + ' walkthroughs, about ' + reelMins(L) + ' min</a>'; }).join('') + '</div></div>');
+    }
+    var list = reelList(u), title = 'Unit ' + u + ' review', nextU = open.filter(function (n) { return n > u; })[0];
+    page(['#reel', 'Night-before review'], '<div class="card"><h2>🍿 Unit ' + u + ': ' + esc(UNITS[u].name) + '</h2><p class="small">' + list.length + ' walkthroughs, about ' + reelMins(list) + ' minutes. Each step is read aloud; tap 🔊 to turn it off.</p><div id="reelbox"><div class="actions"><button class="btn primary" id="reelgo">▶ Start the review</button></div></div></div>');
+    document.getElementById('reelgo').onclick = function () {
+      reelNow = MI.explain.reel(document.getElementById('reelbox'), list, { title: title, onDone: function (el) {
+        reelNow = null;
+        el.innerHTML = '<div class="msg good">🎉 <b>That’s all of Unit ' + u + '.</b> Now check yourself while it’s fresh.</div><div class="actions"><a class="btn primary" href="#quiz/' + u + '">❓ Quick quiz: Unit ' + u + '</a>' +
+          (nextU ? '<a class="btn" href="#reel/' + nextU + '">🍿 Next: Unit ' + nextU + ' review</a>' : '') + '<button class="btn" id="reelagain">↺ Watch again</button><a class="btn" href="#u/' + u + '">Return to Unit</a></div>';
+        document.getElementById('reelagain').onclick = function () { reelPage(u); document.getElementById('reelgo').click(); };
+      } });
+    };
+  }
   /* 2026-12-12 Exam-day page (#examday): pacing, multiple-choice and free-response tips, a graph-label checklist, and a night-before checklist (ticks saved). */
   function examDayPage() {
     store.edc = store.edc || {};
@@ -1100,6 +1131,7 @@
       if (p[0] === 'plan') return planPage();
       if (p[0] === 'grade') return gradePage(p[1] == null || p[1] === '' ? NaN : +p[1]);
       if (p[0] === 'examday') return examDayPage();
+      if (p[0] === 'reel') return reelPage(+p[1] || 0);
       if (p[0] === 'pod') return podPage();
       if (p[0] === 'lab') return labPage(p[1]);
       home();
