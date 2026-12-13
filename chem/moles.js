@@ -475,7 +475,7 @@
     blurb: 'Find molar mass from the periodic table, change grams ⇄ moles, and find molarity.',
     top: '<div class="chips" id="moMode">' + [['mix', 'Mixed'], ['mole', 'What is a mole?'], ['mm', 'Molar mass'], ['gm', 'Grams ⇄ moles'], ['m', 'Molarity'], ['make', 'Make a solution'], ['pct', '⚡ Percent composition'], ['emp', '⚡ Empirical formula']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return EX[exN++ % EX.length](); },
-    make: function () { var m = mode === 'mix' ? C.pick(['mole', 'mm', 'gm', 'gm', 'm', 'make']) : mode; return m === 'mole' ? moleProb() : m === 'make' ? makeProb() : m === 'pct' ? pctProb() : m === 'emp' ? empProb() : m === 'mm' ? mmProb() : m === 'gm' ? gmProb() : mProb(); },
+    make: function () { var m = mode === 'mix' ? C.pick(['mole', 'mm', 'gm', 'gm', 'm', 'make']) : mode; return C.tw(m === 'mole' ? moleProb() : m === 'make' ? makeProb() : m === 'pct' ? pctProb() : m === 'emp' ? empProb() : m === 'mm' ? mmProb() : m === 'gm' ? gmProb() : mProb(), m); },
     accelMake: function () { return Math.random() < 0.4 ? pctProb() : empProb(); },
     mount: function (stage) {
       var b = stage.querySelector('#moMode'); if (!b) return;

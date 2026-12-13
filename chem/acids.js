@@ -209,7 +209,7 @@
     blurb: 'Acid or base, strong vs. weak and concentrated vs. dilute, neutralization and titration.',
     top: '<div class="chips" id="abMode">' + [['mix', 'Mixed'], ['ab', 'Acid or base?'], ['sw', 'Strong or weak'], ['neut', 'Neutralization'], ['tit', 'Titration'], ['conj', '⚡ Conjugate pairs']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return EX[exN++ % EX.length](); },
-    make: function () { var m = mode === 'mix' ? C.pick(['ab', 'ab', 'sw', 'neut', 'neut', 'tit']) : mode; return m === 'ab' ? (Math.random() < 0.5 ? propProb() : formProb()) : m === 'sw' ? swProb() : m === 'neut' ? neutProb() : m === 'conj' ? conjProb() : titProb(); },
+    make: function () { var m = mode === 'mix' ? C.pick(['ab', 'ab', 'sw', 'neut', 'neut', 'tit']) : mode; return C.tw(m === 'ab' ? (Math.random() < 0.5 ? propProb() : formProb()) : m === 'sw' ? swProb() : m === 'neut' ? neutProb() : m === 'conj' ? conjProb() : titProb(), m); },
     accelMake: function () { return conjProb(); },
     mount: function (stage) {
       var b = stage.querySelector('#abMode'); if (!b) return;

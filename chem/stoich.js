@@ -423,7 +423,7 @@
     blurb: 'Mole ratios, the grams → moles → moles → grams bridge, percent yield, and endothermic or exothermic.',
     top: '<div class="chips" id="stMode">' + [['mix', 'Mixed'], ['mol', 'Mole to mole'], ['gg', 'Grams to grams'], ['py', 'Percent yield'], ['th', 'Endo or exo'], ['heat', 'Heat (kJ)'], ['lim', '⚡ Limiting reactant']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return EX[exN++ % EX.length](); },
-    make: function () { var m = mode === 'mix' ? C.pick(['mol', 'gg', 'gg', 'py', 'th', 'heat']) : mode; return m === 'lim' ? limProb() : m === 'heat' ? heatProb() : m === 'mol' ? molProb() : m === 'gg' ? ggProb() : m === 'py' ? (Math.random() < 0.45 ? pyFullProb() : pyProb()) : thProb(); },
+    make: function () { var m = mode === 'mix' ? C.pick(['mol', 'gg', 'gg', 'py', 'th', 'heat']) : mode; return C.tw(m === 'lim' ? limProb() : m === 'heat' ? heatProb() : m === 'mol' ? molProb() : m === 'gg' ? ggProb() : m === 'py' ? (Math.random() < 0.45 ? pyFullProb() : pyProb()) : thProb(), m); },
     accelMake: function () { return limProb(); },
     mount: function (stage) {
       var b = stage.querySelector('#stMode'); if (!b) return;

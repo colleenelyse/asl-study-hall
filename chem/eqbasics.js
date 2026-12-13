@@ -167,7 +167,7 @@
     blurb: 'Count atoms, check if mass is conserved, read the symbols, and turn word equations into formula equations.',
     top: '<div class="chips" id="ebMode">' + [['mix', 'Mixed'], ['count', 'Count atoms'], ['bal', 'Balanced or not?'], ['sym', 'Symbols'], ['word', 'Word equations']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return EX[exN++ % EX.length](); },
-    make: function () { var m = mode === 'mix' ? C.pick(['count', 'count', 'bal', 'bal', 'sym', 'word', 'word']) : mode; return m === 'count' ? countProb() : m === 'bal' ? balProb() : m === 'sym' ? symProb() : wordProb(); },
+    make: function () { var m = mode === 'mix' ? C.pick(['count', 'count', 'bal', 'bal', 'sym', 'word', 'word']) : mode; return C.tw(m === 'count' ? countProb() : m === 'bal' ? balProb() : m === 'sym' ? symProb() : wordProb(), m); },
     mount: function (stage) {
       var b = stage.querySelector('#ebMode'); if (!b) return;
       b.querySelectorAll('.chipbtn').forEach(function (x) { x.onclick = function () { mode = x.dataset.v; try { localStorage.setItem(MODE_KEY, mode); } catch (e) {} b.querySelectorAll('.chipbtn').forEach(function (y) { y.classList.toggle('on', y === x); }); C.ACT_EQBASICS.rerun(); }; });

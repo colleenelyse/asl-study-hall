@@ -142,7 +142,7 @@
     id: 'separate', title: 'Separating Mixtures', icon: '🧲', unit: [5], blurb: 'Magnet, filtration, evaporation or distillation? Pick the technique, then plan a three-step separation.',
     top: '<div class="chips" id="spMode">' + [['mix', 'Mixed'], ['one', 'Pick the technique'], ['multi', 'Put steps in order']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return EX[exN++ % EX.length](); },
-    make: function () { var m = mode === 'mix' ? C.pick(['one', 'one', 'one', 'multi']) : mode; return m === 'one' ? oneProb(C.pick(ONE)) : multiProb(C.pick(MULTI)); },
+    make: function () { var m = mode === 'mix' ? C.pick(['one', 'one', 'one', 'multi']) : mode; return C.tw(m === 'one' ? oneProb(C.pick(ONE)) : multiProb(C.pick(MULTI)), m); },
     mount: function (stage) {
       var b = stage.querySelector('#spMode'); if (!b) return;
       b.querySelectorAll('.chipbtn').forEach(function (x) { x.onclick = function () { mode = x.dataset.v; try { localStorage.setItem(MODE_KEY, mode); } catch (e) {} b.querySelectorAll('.chipbtn').forEach(function (y) { y.classList.toggle('on', y === x); }); C.ACT_SEPARATE.rerun(); }; });

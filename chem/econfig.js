@@ -183,7 +183,7 @@
   }
   function flameProb(f) {
     f = f || C.pick(FLAME); var e = C.ptBy[f[0]];
-    return { intro: '<p class="given-line">A salt is held in a flame and the flame turns <b>' + f[1] + '</b>.</p><div class="art center">' + flame(f[2]) + '</div>', steps: [
+    return { _walk: 'flame', intro: '<p class="given-line">A salt is held in a flame and the flame turns <b>' + f[1] + '</b>.</p><div class="art center">' + flame(f[2]) + '</div>', steps: [
       { type: 'choice', label: 'Metal:', q: 'Which metal is in the salt?', cols: 4, opts: C.opts(f[0], C.shuffle(FLAME.filter(function (x) { return x !== f && x[3] !== f[3]; })).slice(0, 3).map(function (x) { return { h: x[0], fb: x[0] + ' burns ' + x[1] + '.' }; })),
         hint: 'Li crimson red, Na yellow-orange, K lilac, Ca orange-red, Sr deep red, Ba pale green, Cu blue-green.', why: '<b>' + e.n + '</b> gives a ' + f[1] + ' flame. The metal ion makes the color, not the other part of the salt.' }
     ], done: '<div class="final">' + e.n + ' (' + f[0] + '): ' + f[1] + '</div>' };
@@ -220,7 +220,7 @@
     sym = sym || C.pick(['Li', 'Na', 'K']); var e = C.ptBy[sym], sh = C.shellsOf(e.z), ex = sh.slice(); ex[ex.length - 1]--; ex.push(1);
     var nN = Math.round(parseFloat(e.m)) - e.z, f = FLAME.filter(function (x) { return x[0] === sym; })[0];
     var pic = function (s, lab) { return '<figure>' + C.bohr(e.z, nN, s, 150, sym, { outer: true }) + '<figcaption>' + lab + '</figcaption></figure>'; };
-    return { intro: '<p class="given-line">Why does <b>' + e.n + '</b> make a ' + f[1] + ' flame? Follow its outer electron.</p><div class="art center valrow">' + pic(sh, 'Ground state (normal)') + '</div>', steps: [
+    return { _walk: 'flame', intro: '<p class="given-line">Why does <b>' + e.n + '</b> make a ' + f[1] + ' flame? Follow its outer electron.</p><div class="art center valrow">' + pic(sh, 'Ground state (normal)') + '</div>', steps: [
       { type: 'choice', label: 'Heat:', q: 'The flame gives the outer electron energy. Where does it go?', cols: 1, art: '<div class="valrow">' + pic(ex, 'Excited state') + '</div>',
         opts: C.opts('It jumps out to a higher ring (energy level)', [{ h: 'It leaves the atom for good', fb: 'It only absorbs a little energy: enough to jump up, not to escape.' }, { h: 'It falls into the nucleus', fb: 'Energy moves it AWAY from the nucleus.' }]),
         hint: 'Absorbing energy moves an electron to a higher energy level, farther out.', why: 'It absorbs energy and jumps to a <b>higher energy level</b>: the <b>excited state</b>.' },
@@ -235,7 +235,7 @@
   function colorProb() {
     var p = C.shuffle(FLAME.filter(function (x, i, a) { return a.findIndex(function (y) { return y[3] === x[3]; }) === i; })).slice(0, 2), a = p[0], b = p[1];
     var hi = RAINBOW.indexOf(a[3]) > RAINBOW.indexOf(b[3]) ? a : b, lo = hi === a ? b : a;
-    return { intro: '<p class="given-line">' + C.ptBy[a[0]].n + ' makes a <b>' + a[1] + '</b> flame. ' + C.ptBy[b[0]].n + ' makes a <b>' + b[1] + '</b> flame. Whose electrons make the <b>bigger drop</b>?</p><div class="art center valrow"><figure>' + flame(a[2]) + '<figcaption>' + a[0] + '</figcaption></figure><figure>' + flame(b[2]) + '<figcaption>' + b[0] + '</figcaption></figure></div>' +
+    return { _walk: 'flame', intro: '<p class="given-line">' + C.ptBy[a[0]].n + ' makes a <b>' + a[1] + '</b> flame. ' + C.ptBy[b[0]].n + ' makes a <b>' + b[1] + '</b> flame. Whose electrons make the <b>bigger drop</b>?</p><div class="art center valrow"><figure>' + flame(a[2]) + '<figcaption>' + a[0] + '</figcaption></figure><figure>' + flame(b[2]) + '<figcaption>' + b[0] + '</figcaption></figure></div>' +
       '<div class="rainbow">' + RAINBOW.map(function (c) { return '<span>' + c + '</span>'; }).join('') + '</div><p class="labnote" style="text-align:center">less energy ← → more energy</p>', steps: [
       { type: 'choice', label: 'More energy:', q: 'Which color of light carries <b>more energy</b>?', cols: 2, opts: C.opts(hi[3], [{ h: lo[3], fb: 'Red is the lowest energy. Violet is the highest. Find both on the rainbow.' }]),
         hint: 'Red → orange → yellow → green → blue → violet: energy goes UP.', why: hi[3] + ' is farther toward violet → <b>more energy</b>.' },

@@ -124,8 +124,8 @@
     top: '<div class="chips" id="mtMode">' + [['mix', 'Mixed'], ['draw', 'Particle drawings'], ['word', 'Everyday things']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return EX[exN++ % EX.length](); },
     make: function () {
-      if (mode === 'word' || (mode === 'mix' && Math.random() < 0.4)) return wordProb(C.pick(THINGS));
-      return drawProb(C.pick(['el', 'el', 'cmp', 'cmp', 'homo', 'hetero']));
+      if (mode === 'word' || (mode === 'mix' && Math.random() < 0.4)) return C.tw(wordProb(C.pick(THINGS)), 'word');
+      return C.tw(drawProb(C.pick(['el', 'el', 'cmp', 'cmp', 'homo', 'hetero'])), 'draw');
     },
     mount: function (stage) {
       var b = stage.querySelector('#mtMode'); if (!b) return;

@@ -445,7 +445,7 @@
     blurb: 'Single replacement with the activity series, double replacement with the solubility rules. Or no reaction! Accel (⚡): synthesis, decomposition and combustion, with states.',
     top: '<div class="chips" id="prMode">' + [['mix', 'Mixed'], ['sr', 'Single replacement'], ['dr', 'Double replacement'], ['syn', '⚡ Synthesis'], ['dec', '⚡ Decomposition'], ['comb', '⚡ Combustion'], ['all', '⚡ All five']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return ['syn', 'dec', 'comb', 'all'].indexOf(mode) >= 0 ? EXA[exA++ % EXA.length]() : EX[exN++ % EX.length](); },
-    make: function () { var m = mode === 'mix' ? C.pick(['sr', 'dr']) : mode === 'all' ? C.pick(['sr', 'dr', 'syn', 'dec', 'comb']) : mode; return m === 'syn' ? synth() : m === 'dec' ? decomp() : m === 'comb' ? comb() : m === 'dr' ? dr() : Math.random() < 0.25 ? srHalogen() : srMetal(); },
+    make: function () { var m = mode === 'mix' ? C.pick(['sr', 'dr']) : mode === 'all' ? C.pick(['sr', 'dr', 'syn', 'dec', 'comb']) : mode; return C.tw(m === 'syn' ? synth() : m === 'dec' ? decomp() : m === 'comb' ? comb() : m === 'dr' ? dr() : Math.random() < 0.25 ? srHalogen() : srMetal(), m); },
     mount: function (stage) {
       var b = stage.querySelector('#prMode'); if (!b) return;
       b.querySelectorAll('.chipbtn').forEach(function (x) { x.onclick = function () { mode = x.dataset.v; try { localStorage.setItem(MODE_KEY, mode); } catch (e) {} b.querySelectorAll('.chipbtn').forEach(function (y) { y.classList.toggle('on', y === x); }); C.ACT_PREDICT.rerun(); }; });

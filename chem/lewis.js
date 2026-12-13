@@ -276,8 +276,8 @@
     id: 'lewis', title: 'Lewis Structures & Shapes', icon: '🔗', unit: [6], blurb: 'Count electrons, draw the Lewis structure, then find the shape and polarity.',
     top: '<div class="chips" id="lwMode">' + [['oct', 'Octet (up to 4 groups)'], ['exp', '⚡ Expanded octets (5–6 groups)'], ['both', 'Both']].map(function (m) { return '<button class="chipbtn' + (m[0] === lmode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { if (lmode === 'exp') return expProb(EXP[[2, 10, 3][exN++ % 3]]); var f = EX[exN++ % EX.length]; return prob(MOLS.filter(function (m) { return m[0] === f; })[0]); },
-    make: function () { var m = lmode === 'both' ? C.pick(['oct', 'oct', 'exp']) : lmode; return m === 'exp' ? expProb() : prob(C.pick(MOLS)); },
-    accelMake: function () { return expProb(); },
+    make: function () { var m = lmode === 'both' ? C.pick(['oct', 'oct', 'exp']) : lmode; return C.tw(m === 'exp' ? expProb() : prob(C.pick(MOLS)), m === 'exp' ? 'exp' : 'oct'); },
+    accelMake: function () { return C.tw(expProb(), 'exp'); },
     mount: function (stage) {
       var b = stage.querySelector('#lwMode'); if (!b) return;
       b.querySelectorAll('.chipbtn').forEach(function (x) { x.onclick = function () { lmode = x.dataset.v; try { localStorage.setItem(LMODE_KEY, lmode); } catch (y) {} b.querySelectorAll('.chipbtn').forEach(function (y) { y.classList.toggle('on', y === x); }); C.ACT_LEWIS.rerun(); }; });

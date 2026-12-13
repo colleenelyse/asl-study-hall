@@ -261,7 +261,7 @@
     example: function () { return EX[exN++ % EX.length](); },
     make: function () {
       var m = mode === 'mix' ? C.pick(['chg', 'chg', 'prop', 'pic']) : mode;
-      return m === 'chg' ? changeProb(C.pick(CHANGES)) : m === 'prop' ? propProb(C.pick(PROPS)) : picProb(C.pick(PICS));
+      return C.tw(m === 'chg' ? changeProb(C.pick(CHANGES)) : m === 'prop' ? propProb(C.pick(PROPS)) : picProb(C.pick(PICS)), m);
     },
     mount: function (stage) {
       var b = stage.querySelector('#pcMode'); if (!b) return;

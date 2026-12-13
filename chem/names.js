@@ -230,12 +230,12 @@
     function () { return covalent('toN', false, ['P', 1, 'Cl', 5]); }];
   C.ACT_NAMES = {
     id: 'names', title: 'Formula & Name Builder', icon: '🧪', unit: [6, 7], blurb: 'Ionic and covalent compounds: name → formula and formula → name.',
-    accelMake: function () { return ionic(Math.random() < 0.5 ? 'toF' : 'toN', false, true); },
+    accelMake: function () { return C.tw(ionic(Math.random() < 0.5 ? 'toF' : 'toN', false, true), 'acc'); },
     top: '<div class="chips" id="nmMode">' + [['mix', 'Mixed (tell ionic from covalent)'], ['ion', 'Ionic only (4.1)'], ['cov', 'Covalent only (3.1)'], ['acc', '⚡ More ions: -ite, acetate, chlorate, Mn, Cr']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return EXAMPLES[exN++ % EXAMPLES.length](); },
     make: function () {
       var dir = Math.random() < 0.5 ? 'toF' : 'toN', mixed = mode === 'mix', ionicOne = mode === 'ion' || mode === 'acc' || (mode === 'mix' && Math.random() < 0.6);
-      return ionicOne ? ionic(dir, mixed, mode === 'acc') : covalent(dir, mixed);
+      return ionicOne ? C.tw(ionic(dir, mixed, mode === 'acc'), mode === 'acc' ? 'acc' : 'ion') : C.tw(covalent(dir, mixed), 'cov');
     },
     mount: function (stage) {
       var box = stage.querySelector('#nmMode'); if (!box) return;

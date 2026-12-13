@@ -18,6 +18,8 @@
        units: [{ id: '1', name: 'Unit 1: Thinking Geographically' }, ...],         // the units the teacher can pick
        bank: function (unitIds) { return [ { q, c: [choices], a: rightIndex, why, w: [why for each choice] (optional), unit, id (optional: a stable id; needed when the bank builds choices at random), fig (optional html: drawn on the board AND on each student device from that device's own copy of the bank; only a short key goes through the room), keep (optional: do not shuffle) } ] }
      });
+   A site may add its own games: cfg.games = function (api) { return { id: { ...a game below..., bank: function () { return items; }, qfrom: 'Questions: ...', soloNote: '...' } }; }
+   (bank: the game's own questions instead of cfg.bank, and no unit picker; api: TEAMS, teamChip, tn, vote, pct, range, shuffle, pick, esc, plain, calm).
    Choices are always shuffled (the right one is often stored first). "All of the above"-style choices stay at the end.
    Questions a teacher hid in the Teacher Portal (window.ASLF.hq) stay out of the games, even on the teacher's own screen. */
 (function () {
@@ -174,13 +176,13 @@
     var w = x.w && x.w.length === n ? ord.map(function (k) { return strip(x.w[k] || ''); }) : null;
     return { q: x.q, c: ord.map(function (k) { return x.c[k]; }), a: ord.indexOf(x.a || 0), why: strip(x.why != null ? x.why : (x.w ? x.w[x.a || 0] : '')), w: w, unit: x.unit, fig: x.fig || '', fk: x.fig ? ikey(x) : '' };
   }
-  function pool(units) {
-    var out = [];
-    try { out = (CFG.bank(units) || []).filter(function (x) { return x && x.q && x.c && x.c.length >= 2 && x.c.length <= 6 && !hidden(x.q); }); } catch (e) { console.error(e); }
+  function pool(units, gid) {      // gid: a site's own game may bring its own questions (g.bank)
+    var out = [], g = gid && GAMES[gid], src = g && g.bank ? g.bank : CFG.bank;
+    try { out = (src(units) || []).filter(function (x) { return x && x.q && x.c && x.c.length >= 2 && x.c.length <= 6 && !hidden(x.q); }); } catch (e) { console.error(e); }
     return out;
   }
   function deal(gid, units, n) {
-    var g = GAMES[gid], all = shuffle(pool(units)), seen = {}, out = [];
+    var g = GAMES[gid], all = shuffle(pool(units, gid)), seen = {}, out = [];
     all.forEach(function (x) { var k = plain(x.q) + '|' + plain(x.c[x.a || 0]); if (out.length < n && !seen[k]) { seen[k] = 1; out.push(x); } });
     return out.map(function (x, i) { var it = prep(x); if (g.deal) g.deal(it, i, out.length); return it; });
   }
@@ -390,10 +392,10 @@
     return fold ? '<details class="cprowbox"><summary style="cursor:pointer;min-height:32px"><b>Questions from:</b> <span id="' + prefix + 'n" role="status"></span> <span class="cpsm">(change)</span></summary>' + box + '</details>'
       : '<h4 style="margin:10px 0 4px">Which units?</h4>' + box;
   }
-  function wireUnits(box, prefix, onChange) {
+  function wireUnits(box, prefix, onChange, gid) {
     function sel() { var c = box.querySelectorAll('#' + prefix + 'u input'); if (!c.length) return (CFG.units || []).map(function (x) { return x.id; }); return [].filter.call(c, function (x) { return x.checked; }).map(function (x) { return x.value; }); }
-    function upd() { var s = sel(), n = pool(s).length, el = box.querySelector('#' + prefix + 'n'), U = (CFG.units || []).length;
-      if (el) el.textContent = (U > 1 ? (s.length === U ? 'all ' + U + ' units, ' : s.length + ' of ' + U + ' units, ') : '') + n + ' question' + (n === 1 ? '' : 's') + ' to play from'; if (onChange) onChange(n); }
+    function upd() { var s = sel(), n = pool(s, gid).length, el = box.querySelector('#' + prefix + 'n'), U = (CFG.units || []).length;
+      if (el) el.textContent = (U > 1 && !(gid && GAMES[gid] && GAMES[gid].bank) ? (s.length === U ? 'all ' + U + ' units, ' : s.length + ' of ' + U + ' units, ') : '') + n + ' question' + (n === 1 ? '' : 's') + ' to play from'; if (onChange) onChange(n); }
     [].forEach.call(box.querySelectorAll('#' + prefix + 'u input'), function (x) { x.onchange = upd; });
     [].forEach.call(box.querySelectorAll('[data-all]'), function (b) { b.onclick = function () { [].forEach.call(box.querySelectorAll('#' + prefix + 'u input'), function (x) { x.checked = b.getAttribute('data-all') === '1'; }); upd(); }; });
     upd(); return sel;
@@ -411,13 +413,13 @@
     [].forEach.call(main.querySelectorAll('[data-g]'), function (b) { b.onclick = function () {
       [].forEach.call(main.querySelectorAll('[data-g]'), function (x) { x.setAttribute('aria-pressed', x === b); });
       var id = b.getAttribute('data-g'), g = GAMES[id], box = main.querySelector('#cpset');
-      box.innerHTML = '<div class="cpbox cpset" style="margin-top:14px;background:var(--cpc2)"><h3 style="margin-top:0">' + g.icon + ' ' + esc(g.title) + '</h3><ol>' + g.how.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' + unitPick('cph') +
+      box.innerHTML = '<div class="cpbox cpset" style="margin-top:14px;background:var(--cpc2)"><h3 style="margin-top:0">' + g.icon + ' ' + esc(g.title) + '</h3><ol>' + g.how.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' + (g.bank ? '<p class="cpsm">' + esc(g.qfrom || '') + ' <span id="cphn" role="status"></span></p>' : unitPick('cph')) +
         '<div class="cprow" style="margin-top:8px"><label>Teams: <select id="cpnt">' + [2, 3, 4, 5, 6].map(function (n) { return '<option' + (n === 4 ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label>' +
         '<label>Rounds: <select id="cpnr">' + [5, 6, 8, 10, 12, 15].map(function (n) { return '<option' + (n === g.rounds ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label>' +
         '<label>Time to answer: <select id="cpns">' + [[20, '20 seconds'], [30, '30 seconds'], [35, '35 seconds'], [40, '40 seconds'], [45, '45 seconds'], [60, '1 minute'], [90, '90 seconds'], [0, 'No timer (I show the answer)']].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === g.secs ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>' +
         '<span class="cpgrow"></span><button class="cpbtn pri" id="cpmake">Open the game ➜</button></div><div id="cperr" class="cpsm" role="status"></div></div>';
-      var mk = box.querySelector('#cpmake'), sel = wireUnits(box, 'cph', function (n) { mk.disabled = n < 3; });
-      mk.onclick = function () { var nr = +box.querySelector('#cpnr').value || g.rounds, units = sel(), avail = pool(units).length;
+      var mk = box.querySelector('#cpmake'), sel = wireUnits(box, 'cph', function (n) { mk.disabled = n < 3; }, id);
+      mk.onclick = function () { var nr = +box.querySelector('#cpnr').value || g.rounds, units = sel(), avail = pool(units, id).length;
         if (avail < 3) { box.querySelector('#cperr').textContent = 'Pick at least one unit with questions.'; return; }
         this.disabled = true; make(main, id, +box.querySelector('#cpnt').value, Math.min(nr, avail), +box.querySelector('#cpns').value, units, box.querySelector('#cperr'), this); };
       box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -623,13 +625,13 @@
     }
     var g = GAMES[gid], G, cur, sel;
     function intro() {
-      main.innerHTML = '<div class="cpw cpp" style="max-width:820px">' + back(CFG.r.solo, 'Solo games') + '<div class="cpbox"><h2>' + g.icon + ' ' + esc(g.title) + ' <span class="cpsm">solo</span></h2><p>' + esc(SOLO_NOTE[gid]) + '</p><h3>How to play</h3><ol>' + g.solo.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' +
-        unitPick('cps', true) + '<div class="cprowbox"><h4>How many rounds?</h4><div class="cpseg" id="soro">' + [5, 10, 15].map(function (n) { return '<button type="button" data-n="' + n + '" aria-pressed="' + (n === 10) + '">' + n + '</button>'; }).join('') + '</div></div>' +
+      main.innerHTML = '<div class="cpw cpp" style="max-width:820px">' + back(CFG.r.solo, 'Solo games') + '<div class="cpbox"><h2>' + g.icon + ' ' + esc(g.title) + ' <span class="cpsm">solo</span></h2><p>' + esc(SOLO_NOTE[gid] || g.soloNote || '') + '</p><h3>How to play</h3><ol>' + g.solo.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' +
+        (g.bank ? '<p class="cpsm">' + esc(g.qfrom || '') + ' <span id="cpsn" role="status"></span></p>' : unitPick('cps', true)) + '<div class="cprowbox"><h4>How many rounds?</h4><div class="cpseg" id="soro">' + [5, 10, 15].map(function (n) { return '<button type="button" data-n="' + n + '" aria-pressed="' + (n === 10) + '">' + n + '</button>'; }).join('') + '</div></div>' +
         (best[gid] ? '<p>⭐ Your best: <b>' + best[gid].s + '</b> (' + best[gid].p + '% right)</p>' : '') + '<button class="cpbtn pri" id="sogo" style="font-size:20px;width:100%;margin-top:12px">▶ Start</button><div id="soerr" class="cpsm" role="status"></div></div></div>';
       var n = 10, go = main.querySelector('#sogo');
-      sel = wireUnits(main, 'cps', function (k) { go.disabled = k < 3; });
+      sel = wireUnits(main, 'cps', function (k) { go.disabled = k < 3; }, gid);
       [].forEach.call(main.querySelectorAll('#soro [data-n]'), function (b) { b.onclick = function () { n = +b.getAttribute('data-n'); [].forEach.call(main.querySelectorAll('#soro [data-n]'), function (x) { x.setAttribute('aria-pressed', x === b); }); }; });
-      go.onclick = function () { var units = sel(), avail = pool(units).length; if (avail < 3) { main.querySelector('#soerr').textContent = 'Pick at least one unit with questions.'; return; } start(units, Math.min(n, avail)); };
+      go.onclick = function () { var units = sel(), avail = pool(units, gid).length; if (avail < 3) { main.querySelector('#soerr').textContent = 'Pick at least one unit with questions.'; return; } start(units, Math.min(n, avail)); };
     }
     function start(units, n) { G = { gid: gid, solo: 1, deck: deal(gid, units, n), i: 0, score: [0], teamOf: { me: 0 }, nt: 1, right: 0 }; if (g.init) g.init(G); ask(); }
     function frame(inner) {
@@ -680,6 +682,10 @@
   window.CLASSPACK = {
     open: function (main, mode, cfg) {
       CFG = cfg; CFG.main = main; CFG.r = CFG.r || {}; ['home', 'host', 'join', 'solo'].forEach(function (k) { if (CFG.r[k] == null) CFG.r[k] = { home: '#', host: '#classgames', join: '#join', solo: '#solo' }[k]; });
+      if (typeof cfg.games === 'function' && !cfg._reg) {      // a site's own games: cfg.games(api) -> { id: game }, added after the shared ones
+        cfg._reg = 1; var mine = cfg.games({ TEAMS: TEAMS, teamChip: teamChip, tn: tn, vote: vote, pct: pct, range: range, shuffle: shuffle, pick: pick, esc: esc, plain: plain, calm: function () { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || document.documentElement.classList.contains('still'); } }) || {};
+        Object.keys(mine).forEach(function (id) { GAMES[id] = mine[id]; if (ORDER.indexOf(id) < 0) ORDER.push(id); });
+      }
       if (!LEFT) { LEFT = true; window.addEventListener('hashchange', leave); }
       try { window.scrollTo(0, 0); } catch (e) {}
       if (mode === 'join') return join(main);

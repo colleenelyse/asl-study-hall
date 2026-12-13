@@ -263,8 +263,8 @@
     example: function () { return EX[exN++ % EX.length](); },
     make: function () {
       var m = mode === 'mix' ? C.pick(['curve', 'curve', 'dil']) : mode;
-      if (m === 'dil') return dilProb();
-      var r = Math.random(); return r < 0.25 ? readProb() : r < 0.55 ? satProb() : r < 0.75 ? moreProb() : r < 0.93 ? coolProb() : gasProb();
+      if (m === 'dil') return C.tw(dilProb(), 'dil');
+      var r = Math.random(); return C.tw(r < 0.25 ? readProb() : r < 0.55 ? satProb() : r < 0.75 ? moreProb() : r < 0.93 ? coolProb() : gasProb(), 'curve');
     },
     mount: function (stage) {
       var b = stage.querySelector('#scMode'); if (!b) return;

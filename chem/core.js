@@ -52,6 +52,8 @@
   C.ico = function (type, label) { return window.KICON ? window.KICON(type, label) : ''; };
   /* page titles that still start with an emoji (labs, games, review pages): swap it for the type icon */
   var EMO = /^\s*(?:\p{Extended_Pictographic}|[\u2600-\u27BF])(?:\uFE0F|\u200D(?:\p{Extended_Pictographic}|[\u2600-\u27BF])\uFE0F?)*\s*/u;
+  /* walkthroughs: a problem maker can say which kind of problem it made (C.tw(p, 'ion')), so the matching movie plays */
+  C.tw = function (p, m) { if (p && typeof p === 'object' && m) p._walk = m; return p; };
   C.noEmo = function (s) { return String(s || '').replace(EMO, ''); };
   var EMO_T = { '🧪': 'lab', '🃏': 'cards', '🎮': 'game', '🎯': 'review', '🔁': 'review', '📝': 'test', '📖': 'book', '🔎': 'game' };
   C.iconHeads = function (root, id) {
@@ -471,7 +473,10 @@
     function mathLinks(ids) { var N = { msci: '🔢 Scientific notation', msig: '🎯 Sig figs', mrearr: '🔀 Rearranging formulas', mdim: '⛓️ Unit chains', mtemp: '🌡️ °C ↔ K', mgraph: '📈 Reading graphs' }; return '<span class="mathhelp">🧮 Math help: ' + ids.map(function (id) { return '<a href="#/' + id + '">' + N[id] + '</a>'; }).join(' · ') + '</span>'; }
     function miss() { if (!missed) { missed = true; if (o.onMiss) o.onMiss(); } }
     var qa = prob._q && prob._gen && C[prob._gen.k], ql = prob._ql || (qa ? (qa.unit ? 'Unit ' + qa.unit[0] + ' ' : '') + (qa.title || '') : '');
-    box.innerHTML = '<div class="prob-intro">' + prob.intro + '</div>' + (prob._q ? C.qBtn(prob._q, ql) : '') + '<ol class="done-steps"></ol><div class="cur-step"></div><div class="prob-end"></div>';
+    var wid = C.walk ? C.walk.idOf(prob) : '', wseen = false;
+    box.innerHTML = '<div class="prob-intro">' + prob.intro + '</div>' + (prob._q ? C.qBtn(prob._q, ql) : '') + (wid && !o.test && !o.example ? '<div class="wklearn"><button class="btn small" data-wl>' + (C.ico ? C.ico('example') : '') + ' Learn It First: Watch It Step by Step</button></div>' : '') + '<ol class="done-steps"></ol><div class="cur-step"></div><div class="prob-end"></div>';
+    var wlb = box.querySelector('[data-wl]');
+    if (wlb) wlb.onclick = function () { var w = wlb.parentNode; w.innerHTML = C.walk.html(wid, { auto: true, title: 'Learn It First' }); C.walk.wire(w); wseen = true; };
     var doneEl = box.querySelector('.done-steps'), cur = box.querySelector('.cur-step'), end = box.querySelector('.prob-end');
     function answerHtml(s) { if (s.show) return s.show; if (s.type === 'num') return fmtNum(s.ans) + (s.unit ? ' ' + s.unit : ''); var r = s.opts.filter(function (x) { return x.ok; })[0]; return r ? r.h : ''; }
     function addDone(s, how) {
@@ -539,6 +544,10 @@
         var lead = picked != null ? (pickedHtml(picked) ? '<b>You picked “' + pickedHtml(picked).replace(/[.!?]$/, '') + '.”</b> ' : '<b>You picked that one.</b> ') : typed != null ? '<b>You typed ' + C.esc(typed) + (s.unit ? ' ' + s.unit : '') + '.</b> ' : '';
         var why = t || (lead ? 'That isn’t it yet.' : 'Not quite.');
         fb.innerHTML = lead + why + (lead ? ' <b>Try again.</b>' : '') + ' <span class="howtip">Stuck? Press <b>? Show me how</b> below.</span>' + (s.type === 'num' && o.math && o.math.length ? mathLinks(o.math) : '');
+        if (wid) {
+          if (!wseen) { wseen = true; fb.insertAdjacentHTML('beforeend', C.walk.html(wid, { auto: true, title: 'Watch One Like It', note: 'Different numbers, same idea. Then try yours again.' })); C.walk.wire(fb); }
+          else { fb.insertAdjacentHTML('beforeend', '<div class="wkbtn"><button class="btn small" data-wa>' + (C.ico ? C.ico('example') : '') + ' Watch One Like It</button></div>'); var wa = fb.querySelector('[data-wa]'); wa.onclick = function () { var w = wa.parentNode; w.innerHTML = C.walk.html(wid, { auto: true, title: 'Watch One Like It' }); C.walk.wire(w); }; }
+        }
         var hb = cur.querySelector('[data-how]'); if (hb) { hb.classList.remove('glow'); void hb.offsetWidth; hb.classList.add('glow'); }
         card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
       }
@@ -610,6 +619,7 @@
       var d = typeof prob.done === 'function' ? prob.done(stars) : (prob.done || '');
       end.innerHTML = '<div class="msg show win">' + (o.example ? (o.walk ? '<b>That’s how you solve it.</b> Now try one on your own. ' : '<b>That’s the whole example.</b> ') : '<b>' + C.pick(['Great work!', 'You got it!', 'Nice job!', 'Solid!', 'Well done!']) + '</b> ' + C.starRow(stars)) + (d ? '<div class="donebox">' + d + '</div>' : '') +
         '</div><div class="actions"><button class="btn good" data-next>' + ((typeof o.nextLabel === 'function' ? o.nextLabel(stars) : o.nextLabel) || (o.example ? 'Now you try →' : 'Next Question →')) + '</button></div>';
+      if (wid) { end.insertAdjacentHTML('beforeend', '<div class="wkbtn"><button class="btn small" data-wf>' + (C.ico ? C.ico('example') : '') + ' Watch It Step by Step</button></div>'); var wf = end.querySelector('[data-wf]'); wf.onclick = function () { var w = wf.parentNode; w.innerHTML = C.walk.html(wid, { auto: true }); C.walk.wire(w); }; }
       end.querySelector('[data-next]').onclick = function () { if (o.onNext) o.onNext(); };
       if (!o.example && stars === 3) C.confetti();
       if (o.onDone) o.onDone(stars);

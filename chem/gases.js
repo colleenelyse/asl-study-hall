@@ -158,7 +158,7 @@
       hint: 'P and V change (T same) → P₁V₁ = P₂V₂. V and T → V₁/T₁ = V₂/T₂. P and T → P₁/T₁ = P₂/T₂. All three → combined.', why: '<b>' + eq + '</b>' });
     steps.push({ type: 'num', label: 'Answer:', q: 'Solve for the new value.', unit: unit, ans: ans, tol: Math.max(0.02, ans * 0.015),
       fb: function (v) { return law !== 'boyle' && Math.abs(v - ans) > ans * 0.2 ? 'Did you use kelvin (not °C)?' : ''; }, hint: show + '.', why: show + ' = <b>' + C.fmtNum(Math.round(ans * 100) / 100) + ' ' + unit + '</b>' });
-    return { intro: '<p class="given-line">' + intro + '</p><div class="art center">' + pics + '</div>', steps: steps,
+    return { _walk: law, intro: '<p class="given-line">' + intro + '</p><div class="art center">' + pics + '</div>', steps: steps,
       done: '<div class="final">' + C.fmtNum(Math.round(ans * 100) / 100) + ' ' + unit + '</div><p class="labnote">Check: does the answer make sense with the picture? (Hotter → bigger or more pressure. More pressure → smaller.)</p>' + chg };
   }
   /* ---------- ⚡ ideal gas law and STP (Accel) ---------- */

@@ -422,6 +422,7 @@ h2 .k-ic,.ughead .k-ic{color:var(--accent)}
 .gl-uhead{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--uc)}
 .uicon.pic{box-shadow:none}
 @media (max-width:600px){.prob-intro,.step-card .q,.given-line{font-size:20px}}
+.wklearn{margin:8px 0 4px}.wkbtn{margin-top:8px}.fb .wk{margin-top:12px}
 </style>
 </head>
 <body>
@@ -433,44 +434,51 @@ h2 .k-ic,.ughead .k-ic{color:var(--accent)}
 <script src="../kit/hub.js?v=3"></script>
 <script src="../kit/path.js?v=1"></script>
 <script src="../kit/present.js?v=2"></script>
-<script src="core.js?v=155"></script>
+<script src="core.js?v=156"></script>
 <script src="umix.js?v=1"></script>
 <script src="say.js?v=153"></script>
 <script src="a11y.js?v=153"></script>
 <script src="balance.js?v=153"></script>
 <script src="isotope.js?v=153"></script>
-<script src="names.js?v=153"></script>
-<script src="matter.js?v=153"></script>
+<script src="names.js?v=156"></script>
+<script src="matter.js?v=156"></script>
 <script src="density.js?v=153"></script>
 <script src="ptable.js?v=153"></script>
-<script src="physchem.js?v=153"></script>
+<script src="physchem.js?v=156"></script>
 <script src="ionmaker.js?v=153"></script>
 <script src="trends.js?v=153"></script>
-<script src="bonds.js?v=153"></script>
-<script src="lewis.js?v=153"></script>
-<script src="separate.js?v=153"></script>
+<script src="bonds.js?v=156"></script>
+<script src="lewis.js?v=156"></script>
+<script src="separate.js?v=156"></script>
 <script src="classify.js?v=153"></script>
-<script src="polarity.js?v=153"></script>
-<script src="imf.js?v=153"></script>
+<script src="polarity.js?v=156"></script>
+<script src="imf.js?v=156"></script>
 <script src="rxtypes.js?v=153"></script>
-<script src="predict.js?v=153"></script>
-<script src="moles.js?v=156"></script>
-<script src="solbasics.js?v=153"></script>
-<script src="solcurves.js?v=153"></script>
-<script src="stoich.js?v=156"></script>
-<script src="acids.js?v=153"></script>
-<script src="ph.js?v=153"></script>
-<script src="gases.js?v=156"></script>
-<script src="econfig.js?v=153"></script>
+<script src="predict.js?v=156"></script>
+<script src="moles.js?v=157"></script>
+<script src="solbasics.js?v=156"></script>
+<script src="solcurves.js?v=156"></script>
+<script src="stoich.js?v=157"></script>
+<script src="acids.js?v=156"></script>
+<script src="ph.js?v=156"></script>
+<script src="gases.js?v=157"></script>
+<script src="econfig.js?v=156"></script>
 <script src="coulomb.js?v=153"></script>
 <script src="avgmass.js?v=153"></script>
-<script src="eqbasics.js?v=153"></script>
+<script src="eqbasics.js?v=156"></script>
 <script src="heat.js?v=153"></script>
 <script src="heatcurve.js?v=153"></script>
 <script src="nuclear.js?v=153"></script>
 <script src="calorimetry.js?v=153"></script>
 <script src="states.js?v=153"></script>
 <script src="review.js?v=155"></script>
+<script src="walk.js?v=1"></script>
+<script src="walk-u1.js?v=1"></script>
+<script src="walk-u2.js?v=1"></script>
+<script src="walk-u34.js?v=1"></script>
+<script src="walk-u567.js?v=1"></script>
+<script src="walk-u811.js?v=1"></script>
+<script src="balloon.js?v=1"></script>
 <script src="gaslab.js?v=153"></script>
 <script src="heatlab.js?v=153"></script>
 <script src="halflab.js?v=153"></script>
@@ -701,7 +709,7 @@ h2 .k-ic,.ughead .k-ic{color:var(--accent)}
       ] } },
       { key: 'play', icon: C.ico('game'), label: 'I just want to play a game', sub: 'Solo, or with your class', next: { q: 'Who is playing?', opts: [
         { key: 'join', href: '#/join', icon: '🙋', label: 'My class', sub: 'Type the 5-digit code on the board' },
-        { key: 'solo', icon: C.ico('game'), label: 'Just me', sub: 'Games, labs, and flashcards', title: 'Games to play on your own', items: [T('#/solo', 'game', 'Play solo', 'The 5 class games, on your own'), T('#/detect', 'game', 'Chemistry Detective', 'Find the mistake in someone’s work'), T('#/labs', 'lab', 'Labs & Games', 'Every hands-on lab and flashcard game'), T('#/ions', 'cards', 'Polyatomic Ion Flashcards', 'Plus a word builder for naming')] }
+        { key: 'solo', icon: C.ico('game'), label: 'Just me', sub: 'Games, labs, and flashcards', title: 'Games to play on your own', items: [T('#/solo', 'game', 'Play solo', 'The 6 class games, including 🎈 Balloon Drop'), T('#/detect', 'game', 'Chemistry Detective', 'Find the mistake in someone’s work'), T('#/labs', 'lab', 'Labs & Games', 'Every hands-on lab and flashcard game'), T('#/ions', 'cards', 'Polyatomic Ion Flashcards', 'Plus a word builder for naming')] }
       ] } },
       { key: 'teach', icon: '👩‍🏫', label: 'I’m a teacher', sub: 'Things to put on the board', next: { q: 'What do you want to do?', opts: [
         { key: 'game', href: '#/classgames', icon: C.ico('game'), label: 'Run a class game', sub: 'Students join on their own devices' },
@@ -744,7 +752,7 @@ h2 .k-ic,.ughead .k-ic{color:var(--accent)}
       if (sem === 1) h += '<a class="review r3" href="#/ions"><span class="big">' + C.ico('cards') + '</span><span><b>Polyatomic Ion Flashcards</b>Formula on the front, name on the back. Chem Prep and ⚡ Accel lists</span></a>';
     });
     h += '<div class="sem">Games</div><p class="note" style="margin:0 0 8px">Play solo any time, at your own pace. Or play together in class: your teacher puts a game on the board, and you join with a code.</p><div class="ways">' +      // 2026-12-11 class games (kit/classpack.js)
-      [['#/join', 'game', 'Join a class game', 'Type the 5-digit code on the board'], ['#/solo', 'game', 'Play solo', 'The same 5 games, on your own'], ['#/classgames', 'game', 'Run a class game', 'For teachers: put it on the projector']]
+      [['#/join', 'game', 'Join a class game', 'Type the 5-digit code on the board'], ['#/solo', 'game', 'Play solo', 'The same 6 games, on your own'], ['#/classgames', 'game', 'Run a class game', 'For teachers: put it on the projector']]
         .map(function (w) { return '<a class="way" href="' + w[0] + '"><span class="wic" aria-hidden="true">' + C.ico(w[1]) + '</span><span><b>' + w[2] + '</b><small>' + w[3] + '</small></span></a>'; }).join('') + '</div>';
     h += '<div class="sem">Other ways to study</div><div class="ways">' +
       [['#/labs', 'lab', 'Labs & Games', 'Every hands-on lab and flashcard game'], ['#/review', 'review', 'Semester 1 Final Review', 'Units 1–4, with a progress map'],
@@ -886,7 +894,7 @@ h2 .k-ic,.ughead .k-ic{color:var(--accent)}
     if (!u || !C.unitOpen(n) || !window.KPRES) return home();
     window.KPRES.mount(stage, { title: 'Unit ' + n + ' words', back: ['#/unit/' + n + '/practice', 'Unit ' + n], labels: ['Word', 'Meaning'], readAloud: true, cards: presentCards(n) });
   }
-  /* 👥 Class games + 🎮 solo games (2026-12-11): the shared pack ../kit/classpack.js (5 games), loaded the first time.
+  /* 👥 Class games + 🎮 solo games (2026-12-11): the shared pack ../kit/classpack.js (5 games) + chem's own 🎈 Balloon Drop (balloon.js, through cfg.games), loaded the first time.
      #/classgames = the projector, #/join = students join with a code, #/solo = play alone. Teacher Portal ids: classgames, sologames.
      Chem's questions are generated, so the board makes each round's questions once and sends students the same text and numbers.
      Questions: the Semester 1 Lab Review (fresh numbers, 4 per lab) and the unit's Glossary words (as in the word quiz). */
@@ -896,6 +904,7 @@ h2 .k-ic,.ughead .k-ic{color:var(--accent)}
     var cfg = { site: 'chem', name: 'Chem Prep', url: 'asl.cool/chem', r: { home: '#/', host: '#/classgames', join: '#/join', solo: '#/solo' },
       units: UNITS.filter(function (u) { return C.unitOpen(u.n) && ((C._lr && C._lr.order().some(function (id) { return labU[id] === u.n; })) || glossOf(u.n).length >= 4); })
         .map(function (u) { return { id: String(u.n), name: 'Unit ' + u.n + ': ' + u.name }; }),
+      games: function (api) { return window.CHEM_BALLOON ? window.CHEM_BALLOON(api) : {}; },
       bank: function (ids) {
         var out = [];
         ids.forEach(function (id) {
@@ -921,7 +930,7 @@ h2 .k-ic,.ughead .k-ic{color:var(--accent)}
       } };
     if (window.CLASSPACK) return CLASSPACK.open(stage, mode, cfg);
     stage.innerHTML = '<div class="card">Loading the games…</div>';
-    var sc = document.createElement('script'); sc.src = '../kit/classpack.js?v=2';
+    var sc = document.createElement('script'); sc.src = '../kit/classpack.js?v=3';
     sc.onload = function () { CLASSPACK.open(stage, mode, cfg); }; sc.onerror = function () { stage.innerHTML = '<div class="card">The games could not load. Check the internet and try again. <a href="#/">Home</a></div>'; };
     document.body.appendChild(sc);
   }

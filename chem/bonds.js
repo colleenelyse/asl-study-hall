@@ -236,13 +236,13 @@
   var exN = 0, EX = [function () { return formulaProb(SUBS[0]); }, function () { return labProb('c'); }, function () { return picProb('m'); }];
   C.ACT_BONDS = {
     id: 'bonds', title: 'Bond Type Detective', icon: '🔍', unit: [7], blurb: 'Ionic, covalent or metallic? Decide from the formula, from lab clues, or from a particle picture.',
-    accelMake: function () { return C.pick(MODELQ)(); },
+    accelMake: function () { return C.tw(C.pick(MODELQ)(), 'model'); },
     top: '<div class="chips" id="bdMode">' + [['mix', 'Mixed'], ['f', 'From the formula'], ['lab', 'Lab clues'], ['pic', 'Particle pictures'], ['model', '⚡ Explain with the model']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return mode === 'model' ? MODELQ[exN++ % MODELQ.length]() : EX[exN++ % EX.length](); },
     make: function () {
       var m = mode === 'mix' ? C.pick(['f', 'f', 'lab', 'pic']) : mode, k = C.pick(['i', 'c', 'm']);
-      if (m === 'model') return C.pick(MODELQ)();
-      return m === 'f' ? formulaProb(C.pick(SUBS.filter(function (s) { return s[2] === k; }))) : m === 'lab' ? labProb(k) : picProb(k);
+      if (m === 'model') return C.tw(C.pick(MODELQ)(), 'model');
+      return C.tw(m === 'f' ? formulaProb(C.pick(SUBS.filter(function (s) { return s[2] === k; }))) : m === 'lab' ? labProb(k) : picProb(k), m);
     },
     mount: function (stage) {
       var b = stage.querySelector('#bdMode'); if (!b) return;

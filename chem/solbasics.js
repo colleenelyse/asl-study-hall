@@ -308,7 +308,7 @@
     blurb: 'Solute or solvent, like dissolves like, and strong, weak or nonelectrolytes.',
     top: '<div class="chips" id="sbMode">' + [['mix', 'Mixed'], ['ss', 'Solute & solvent'], ['like', 'Like dissolves like'], ['el', 'Electrolytes'], ['dis', 'Dissolving equation'], ['fast', 'Dissolve faster']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return EX[exN++ % EX.length](); },
-    make: function () { var m = mode === 'mix' ? C.pick(['ss', 'like', 'like', 'el', 'el', 'dis', 'dis', 'fast']) : mode; return m === 'ss' ? ssProb() : m === 'like' ? likeProb() : m === 'el' ? elProb() : m === 'dis' ? disProb() : m === 'chrom' ? chromProb() : fastProb(); },
+    make: function () { var m = mode === 'mix' ? C.pick(['ss', 'like', 'like', 'el', 'el', 'dis', 'dis', 'fast']) : mode; return C.tw(m === 'ss' ? ssProb() : m === 'like' ? likeProb() : m === 'el' ? elProb() : m === 'dis' ? disProb() : m === 'chrom' ? chromProb() : fastProb(), m); },
     mount: function (stage) {
       var b = stage.querySelector('#sbMode'); if (!b) return;
       b.querySelectorAll('.chipbtn').forEach(function (x) { x.onclick = function () { mode = x.dataset.v; try { localStorage.setItem(MODE_KEY, mode); } catch (e) {} b.querySelectorAll('.chipbtn').forEach(function (y) { y.classList.toggle('on', y === x); }); C.ACT_SOLBASICS.rerun(); }; });

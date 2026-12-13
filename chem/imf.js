@@ -258,11 +258,11 @@
   var exN = 0, EX = [function () { return classProb('H2O'); }, function () { return classProb('CO2'); }, function () { return classProb('CH2O'); }, function () { return compareProb(['NH3', 'CH4'], 0); }, function () { return compareProb(['I2', 'F2'], 1); }];
   C.ACT_IMF = {
     id: 'imf', title: 'Intermolecular Forces', icon: '💧', unit: [6],
-    accelMake: function () { return Math.random() < 0.6 ? liqProb() : conceptProb(); },
+    accelMake: function () { return Math.random() < 0.6 ? C.tw(liqProb(), 'liq') : C.tw(conceptProb(), 'stick'); },
     blurb: 'Find the strongest force between molecules, then predict boiling point, evaporation and surface tension.',
     top: '<div class="chips" id="imMode">' + [['mix', 'Mixed'], ['class', 'Name the force'], ['compare', 'Compare two'], ['liq', '⚡ Liquids'], ['stick', '⚡ Cohesion & adhesion']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return mode === 'liq' ? liqProb() : mode === 'stick' ? conceptProb(CONCEPTS[exN++ % CONCEPTS.length]) : EX[exN++ % EX.length](); },
-    make: function () { var m = mode === 'mix' ? C.pick(['class', 'compare']) : mode; return m === 'liq' ? liqProb() : m === 'stick' ? conceptProb() : m === 'compare' ? compareProb() : classProb(); },
+    make: function () { var m = mode === 'mix' ? C.pick(['class', 'compare']) : mode; return C.tw(m === 'liq' ? liqProb() : m === 'stick' ? conceptProb() : m === 'compare' ? compareProb() : classProb(), m === 'liq' || m === 'stick' || m === 'compare' ? m : 'class'); },
     mount: function (stage) {
       var b = stage.querySelector('#imMode'); if (!b) return;
       b.querySelectorAll('.chipbtn').forEach(function (x) { x.onclick = function () { mode = x.dataset.v; try { localStorage.setItem(MODE_KEY, mode); } catch (e) {} b.querySelectorAll('.chipbtn').forEach(function (y) { y.classList.toggle('on', y === x); }); C.ACT_IMF.rerun(); }; });

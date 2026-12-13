@@ -158,7 +158,7 @@
     blurb: 'pH from [H⁺], pOH from [OH⁻], pH + pOH = 14, back to [H⁺], and the pH scale.',
     top: '<div class="chips" id="phMode">' + [['mix', 'Mixed'], ['h', 'From [H⁺]'], ['oh', 'From [OH⁻]'], ['back', 'pH → [H⁺]'], ['cmp', 'pH scale']].map(function (m) { return '<button class="chipbtn' + (m[0] === mode ? ' on' : '') + '" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>',
     example: function () { return EX[exN++ % EX.length](); },
-    make: function () { var m = mode === 'mix' ? C.pick(['h', 'h', 'oh', 'back', 'cmp']) : mode; return m === 'h' ? fromH() : m === 'oh' ? fromOH() : m === 'back' ? toH() : cmpProb(); },
+    make: function () { var m = mode === 'mix' ? C.pick(['h', 'h', 'oh', 'back', 'cmp']) : mode; return C.tw(m === 'h' ? fromH() : m === 'oh' ? fromOH() : m === 'back' ? toH() : cmpProb(), m); },
     mount: function (stage) {
       var b = stage.querySelector('#phMode'); if (!b) return;
       b.querySelectorAll('.chipbtn').forEach(function (x) { x.onclick = function () { mode = x.dataset.v; try { localStorage.setItem(MODE_KEY, mode); } catch (e) {} b.querySelectorAll('.chipbtn').forEach(function (y) { y.classList.toggle('on', y === x); }); C.ACT_PH.rerun(); }; });
