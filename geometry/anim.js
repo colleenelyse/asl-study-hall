@@ -316,7 +316,7 @@
   GEO.anim = {
     can: function (f, pair, q) { try { return !!movie(f, pair, q); } catch (e) { return false; } },
     player: player,
-    scene: function (fn) { SCENES.push(fn); },
+    scene: function (fn, first) { if (first) SCENES.unshift(fn); else SCENES.push(fn); },
     H: H,
     _movie: movie
   };

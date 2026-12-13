@@ -42,7 +42,7 @@
   function plug(t, x) {      // '(4x + 8)°', 16 → '4(16) + 8 = 72'
     var v = lin(t); if (!v) return null; var r = fmt(v[0] * x + v[1]);
     if (!v[0]) return String(r);
-    var head = (v[0] === 1 ? '' : v[0] === -1 ? '−' : neg(v[0])) + '(' + neg(x) + ')';
+    var head = v[0] === 1 ? (x < 0 ? '(' + neg(x) + ')' : String(x)) : (v[0] === -1 ? '−' : neg(v[0])) + '(' + neg(x) + ')';
     return head + (v[1] ? (v[1] < 0 ? ' − ' + -v[1] : ' + ' + v[1]) : '') + ' = ' + neg(r);
   }
   function asks(q) { var t = clean(q).replace(/⁠/g, ''); var m = t.match(/[Ff]ind (?:the value of )?(?:m∠|∠)?\s*([A-Z]{2,3}|x)\b/); return m ? m[1] : null; }
@@ -53,7 +53,8 @@
   }
   function solveCap(L, Rr, ask, nameOf, valOf) {      // 'Solve: … so x = 16. Then ∠ABD = 4(16) + 8 = 72°.'
     var x = solveX(L, Rr); if (x == null) return null;
-    var c = 'Solve: ' + L.map(clean).join(' + ') + ' = ' + Rr.map(clean).join(' + ') + ', so <b>x = ' + neg(fmt(x)) + '</b>.';
+    var side = function (arr) { arr = arr.map(clean); return arr.length === 2 && arr[0] === arr[1] ? (/^\d*x$|^\d+$/.test(arr[0].replace(/°/g, '')) ? '2 · ' + arr[0] : '2(' + arr[0].replace(/^\((.*)\)(°?)$/, '$1') + ')') : arr.join(' + '); };
+    var c = 'Solve: ' + side(L) + ' = ' + side(Rr) + ', so <b>x = ' + neg(fmt(x)) + '</b>.';
     if (ask && ask !== 'x') { var t = valOf(ask); if (t) { var pz = plug(t, x); if (pz) { var unit2 = nameOf(ask).charAt(0) === '∠' ? '°' : ''; c += ' Then ' + nameOf(ask) + ' = ' + pz.replace(/= ([^=]+)$/, '= <b>$1' + unit2 + '</b>') + '.'; } } }
     return c;
   }
@@ -76,6 +77,8 @@
     var ang = f.ang.filter(function (a) { return a[0] && a[0].length === 3; });
     if (!ang.length || ang.length > 3) return null;
     var V = ang[0][0].charAt(1); if (ang.some(function (a) { return a[0].charAt(1) !== V; })) return null;
+    var nmz = function (x) { return typeof x === 'string' ? x : x[0]; };
+    f = { P: f.P, l: (f.l || []).map(nmz), r: (f.r || []).map(nmz), s: (f.s || []).map(nmz), hide: f.hide, ang: f.ang, rt: f.rt };      // entries can be [name, color]
     var P = f.P, pts = []; for (var k in P) pts.push(P[k]);
     var F = fit(pts, 1.6, 470, 300), Q = {}; for (k in P) Q[k] = F.X(P[k]);
     var hide = f.hide || '';
@@ -283,11 +286,18 @@
     return { W: W, H: Hh, X: X, base: base, sc: sc };
   }
   function gridSeg(f, mid, qt) {
-    var names = Object.keys(f.P || {}); if (names.length !== 2 || f.poly) return null;
+    var names = Object.keys(f.P || {}).filter(function (n) { return n.charAt(0) !== '_'; }), extra = '';
+    if (names.length !== 2 || f.poly) {      // a shape on the grid: only 'Find AC' style questions, one side at a time
+      var fm = !mid && qt.match(/^find ([a-z])([a-z])\.?$/); if (!fm) return null;
+      var n1 = fm[1].toUpperCase(), n2 = fm[2].toUpperCase(); if (!f.P[n1] || !f.P[n2]) return null;
+      (f.poly || []).forEach(function (pl) { var k = pl[0].split(''); k.forEach(function (v, i) { extra += '|' + v + k[(i + 1) % k.length]; }); });
+      names = [n1, n2];
+    }
     if (!mid && !/find [a-z]{2}\b|distance|length|how long|how far/.test(qt)) return null;
     var A = names[0], B = names[1], a = f.P[A], b = f.P[B], G = gridDraw(f), pa = G.X(a), pb = G.X(b), corner = G.X([b[0], a[1]]);
     var g = { W: G.W, H: G.H, A: function () { return null; } };
-    g.base = function () { return G.base() + seg(pa, pb, 3, C.LINE) + dot0(pa, C.G) + dot0(pb, C.U) + label([pa[0], pa[1] - 12], A + '(' + neg(a[0]) + ', ' + neg(a[1]) + ')', C.G, 14) + label([pb[0], pb[1] - 12], B + '(' + neg(b[0]) + ', ' + neg(b[1]) + ')', C.U, 14); };
+    var faint = function () { var h = ''; extra.split('|').forEach(function (e) { if (e.length === 2 && f.P[e.charAt(0)] && f.P[e.charAt(1)]) h += seg(G.X(f.P[e.charAt(0)]), G.X(f.P[e.charAt(1)]), 2, C.MUTE) + label(lerp(G.X(f.P[e.charAt(0)]), G.X(f.P[e.charAt(1)]), 0), e.charAt(0), C.MUTE, 13); }); return h; };
+    g.base = function () { return G.base() + faint() + seg(pa, pb, 3, C.LINE) + dot0(pa, C.G) + dot0(pb, C.U) + label([pa[0], pa[1] - 12], A + '(' + neg(a[0]) + ', ' + neg(a[1]) + ')', C.G, 14) + label([pb[0], pb[1] - 12], B + '(' + neg(b[0]) + ', ' + neg(b[1]) + ')', C.U, 14); };
     var dx = b[0] - a[0], dy = b[1] - a[1], Fr = [];
     var legs = function (t1, t2) { var h = ''; var e1 = lerp(pa, corner, Math.min(1, t1)); h += seg(pa, e1, 5, C.H); if (t1 >= 1) h += label([(pa[0] + corner[0]) / 2, pa[1] + (dy >= 0 ? 22 : -10)], 'run ' + Math.abs(dx), C.H, 14); if (t2 > 0) { var e2 = lerp(corner, pb, Math.min(1, t2)); h += seg(corner, e2, 5, C.P); if (t2 >= 1) h += label([corner[0] + (dx >= 0 ? 34 : -34), (corner[1] + pb[1]) / 2], 'rise ' + Math.abs(dy), C.P, 14); } return h; };
     if (!mid) {
@@ -494,6 +504,7 @@
     return { g: g, frames: Fr };
   }
 
+  GEO.anim.K = { lin: lin, hasX: hasX, solveX: solveX, solveCap: solveCap, plug: plug, given: given, asks: asks, fit: fit, gridDraw: gridDraw, label: label, dot0: dot0, clean: clean, fmt: fmt, neg: neg, paren: paren, lerp: lerp, ease: ease, deg: deg, dot: dot };      // shared with anim3.js
   GEO.anim.scene(transScene);
   GEO.anim.scene(congScene);
   GEO.anim.scene(segScene);
