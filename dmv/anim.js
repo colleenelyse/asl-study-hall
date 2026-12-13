@@ -421,6 +421,20 @@
           [A.when(A.path.m.stop) - 0.3, 'Drivers going <b>both ways</b> come to a <b>complete stop</b> and yield.'],
           [3.4, 'Always yield to a person with a disability, like this person with a white cane.'],
           [tA, 'The person is across. Now the cars may go.']] };
+      } },
+      { label: 'Unmarked crosswalk', make: function () {             // 2026-12-12 Road Ahead: a corner with no painted lines (handbook p. 27)
+        var P = new Car('p', 'white', lanePath([[96, 201], [206, 201], 'end']), 1.2, { art: 'pedestrian-green', w: 13, h: 26, label: '', plain: true });
+        P.go('end', '', 20);
+        var done = P.when(P.path.len - 4);
+        var A = new Car('A', 'blue', cross('south', 'straight', { stopY: 238 }), 0);
+        A.go('stop', 'out').until(done + 0.2); var tA = A.t(); A.go('end', 'in');
+        var ramp = function (x) { return '<rect x="' + x + '" y="194" width="12" height="14" rx="2" fill="#c98b6b" stroke="#fff" stroke-width="1" opacity=".9"/>'; };
+        var under = ramp(97) + ramp(191) + '<rect x="110" y="194" width="80" height="14" fill="none" stroke="#ffd84a" stroke-width="1.5" stroke-dasharray="4 4" class="ucw" opacity="0"/>';
+        return { road: 'cross', under: under, cars: [A, P], tick: function (svg, t) { var u = svg.querySelector('.ucw'); if (u) u.setAttribute('opacity', t > 0.6 && t < done ? 0.9 : 0); }, cap: [
+          [0, 'A quiet corner: <b>no painted lines</b> and no signals.'],
+          [0.6, 'The corner is still a crosswalk. It is called an <b>unmarked crosswalk</b> (the dotted box shows where it is).'],
+          [A.when(A.path.m.stop) - 0.3, 'A person is crossing on <b>A</b>’s side of the road, so <b>A</b> stops and yields.'],
+          [tA, 'The person is across. Now <b>A</b> may go.']] };
       } }]
   };
 

@@ -560,10 +560,10 @@
           var q = x.q;
           return '<div style="border-top:1px solid var(--line);padding:12px 0">' + (q.sign ? '<div class="qsign" style="justify-content:flex-start">' + signHtml(q.sign).replace('<svg', '<svg style="width:90px;height:90px"') + '</div>' : '') +
             '<b>' + esc(q.q) + '</b><div class="fb no" style="margin-top:6px">' + (x.p != null ? 'You picked: ' + esc(q.choices[x.p]) + '<br>' : '') + '<b>Answer: ' + esc(q.choices[q.answer]) + '</b>' + (q.why ? '<div>' + esc(q.why) + '</div>' : '') +
-            (q.page ? '<div class="src">📖 ' + pageRef(q) + (q.quote ? ': ' + quoteHtml(q) : '') + '</div>' : '') + '</div></div>';
+            qAnim(q, true) + (q.page ? '<div class="src">📖 ' + pageRef(q) + (q.quote ? ': ' + quoteHtml(q) : '') + '</div>' : '') + '</div></div>';
         }).join('') + '</div>';
     }
-    main.innerHTML = h; window.scrollTo(0, 0);
+    main.innerHTML = h; qAnimMount(main); window.scrollTo(0, 0);   // review list: animations open with a tap (qAnim)
   }
 
   // ---------- lessons ----------
