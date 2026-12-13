@@ -82,8 +82,8 @@
   function mc(el, it, done, opts) {
     opts = opts || {};
     var ch = shuffle(it.ch);
-    el.innerHTML = (it.s ? dia(it.s) : '') + '<div class="qtxt">' + it.q + ' ' + sayBtn(it.q + '. ' + ch.map(function (c, i) { return 'ABCD'[i] + '. ' + c.t; }).join('. ')) + '</div>' + (it.key || it.hid ? qb(it.hid || it.q, it.hid ? 'Unit ' + it.u + ' study guide term' : 'Unit ' + it.u) : '') +
-      '<div class="choices">' + ch.map(function (c, i) { return '<button class="choice" data-i="' + i + '"><b>' + 'ABCD'[i] + '</b><span>' + c.t + '</span></button>'; }).join('') + '</div><div class="fb"></div>';
+    el.innerHTML = (it.s ? dia(it.s) : '') + '<div class="qtxt">' + it.q + ' ' + sayBtn(it.q + '. ' + ch.map(function (c, i) { return 'ABCDE'[i] + '. ' + c.t; }).join('. ')) + '</div>' + (it.key || it.hid ? qb(it.hid || it.q, it.hid ? 'Unit ' + it.u + ' study guide term' : 'Unit ' + it.u) : '') +
+      '<div class="choices">' + ch.map(function (c, i) { return '<button class="choice" data-i="' + i + '"><b>' + 'ABCDE'[i] + '</b><span>' + c.t + '</span></button>'; }).join('') + '</div><div class="fb"></div>';
     var btns = el.querySelectorAll('.choice');
     btns.forEach(function (b) {
       b.onclick = function () {
@@ -626,7 +626,7 @@
   function classPack(mode) {
     var cfg = { site: 'aphg', name: 'AP Human Geography', url: 'asl.cool/aphg',
       units: ALL.filter(function (u) { return has(u) && unitOpen('u' + u); }).map(function (u) { return { id: String(u), name: 'Unit ' + u + ': ' + UNITS[u].name }; }),
-      bank: function (ids) { var out = []; ids.forEach(function (u) { U(+u).q.forEach(function (x) { if (x.c && x.c.length === 4) out.push({ q: x.q, c: x.c, a: 0, w: x.w, unit: u, fig: x.s ? dia(x.s) : '' }); }); }); return out; } };
+      bank: function (ids) { var out = []; ids.forEach(function (u) { U(+u).q.forEach(function (x) { if (x.c && x.c.length >= 4) out.push({ q: x.q, c: x.c, a: 0, w: x.w, unit: u, fig: x.s ? dia(x.s) : '' }); }); }); return out; } };
     if (window.CLASSPACK) return CLASSPACK.open(app, mode, cfg);
     app.innerHTML = '<div class="card">Loading the games…</div>';
     var sc = document.createElement('script'); sc.src = '../kit/classpack.js?v=2';

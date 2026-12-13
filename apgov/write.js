@@ -1,11 +1,12 @@
 /* asl.cool/apgov: Writing practice (2026-12-12): #write hub, #write/rep (writing reps: one FRQ part at a time), #write/verbs (task-word drill),
    #write/grade and #write/grade/<id> (grade a sample answer with the AP rubric).
+   Added later 2026-12-12: #write/fix (fix a near-miss answer), #write/arg (Argument Essay drills from GV.ESSAYS), #write/scotus (SCOTUS comparison drills, GV.WRITE.scotus).
    Reps reuse the site's free-response questions (GV.U[u].frq) and exam.js helpers (quick checks, point checklists, task verbs); near-miss answers,
    the drill, and the samples are in write-data.js. Progress stays on this device (localStorage aslcool-apgov-write). Nothing typed leaves the device. */
 (function () {
   var WK = 'aslcool-apgov-write';
   var W; try { W = JSON.parse(localStorage.getItem(WK)) || {}; } catch (e) { W = {}; }
-  W.reps = W.reps || {}; W.days = W.days || {}; W.graded = W.graded || {};
+  W.reps = W.reps || {}; W.days = W.days || {}; W.graded = W.graded || {}; W.fix = W.fix || {};
   function save() { try { localStorage.setItem(WK, JSON.stringify(W)); } catch (e) {} }
   function ui() { return GV.ui; }
   function esc(s) { return ui().esc(s); }
@@ -44,7 +45,11 @@
       '<div class="sem">Small steps (5 minutes or less)</div><div class="ptiles">' +
       tile('#write/rep', '✏️', 'Writing reps', 'One part of a free-response question. Write 1–3 sentences, then check it.', s.n ? s.n + ' done' + (repsToday() ? ' · ' + repsToday() + ' today' : '') : '') +
       tile('#write/verbs', '🔤', 'Task-word drill', 'Identify, describe, explain, conclude: pick the answer that earns the point.', '') +
+      tile('#write/fix', '🩹', 'Fix this answer', 'A real-looking answer that just misses the point. Rewrite it so it earns the point.', Object.keys(W.fix).length ? Object.keys(W.fix).length + ' fixed' : '') +
       tile('#write/grade', '🧑‍⚖️', 'Grade a sample answer', 'Score a student’s answer with the AP rubric, then see how a reader scored it.', s.graded ? s.graded + ' of ' + GV.WRITE.samples.length + ' graded' : '') + '</div>' +
+      '<div class="sem">Drills for one question type</div><div class="ptiles">' +
+      tile('#write/arg', '🗣️', 'Argument Essay drills', 'Pick the defensible claim, the evidence that supports it, and the best answer to the other side.', '') +
+      tile('#write/scotus', '⚖️', 'SCOTUS comparison drills', GV.WRITE.scotus.length + ' cases not on the required list, each paired with a required case. Name the clause and explain the outcome.', '') + '</div>' +
       '<div class="sem">Whole questions</div><div class="ptiles">' +
       (U.on('frq') ? tile('#frq', '📋', 'Full free-response questions', 'All four AP types, scored with the AP rubric.', '') : '') +
       (U.on('essay') ? tile('#essay', '🗣️', 'Argument Essay builder', 'Build the essay step by step with sentence starters.', '') : '') +
@@ -173,9 +178,107 @@
     };
   }
 
+  /* ---------- fix this answer (near-miss answers from write-data.js) ---------- */
+  function fixPage(p) {
+    var U = ui(), list = allParts('mix').filter(function (x) { return GV.WRITE.near[x.u + ':' + x.i + ':' + x.k]; });
+    if (!list.length) { U.page(['#write', 'Writing practice'], '<div class="card">No free-response questions are open right now.</div>'); return; }
+    var r = null;
+    if (p[2]) r = list.filter(function (x) { return x.u + ':' + x.i + ':' + x.k === p[2]; })[0];
+    if (!r) { var fresh = list.filter(function (x) { return !W.fix[x.u + ':' + x.i + ':' + x.k]; }), pool = fresh.length ? fresh : list; r = pool[Math.floor(Math.random() * pool.length)]; if (pool.length > 1 && r.u + ':' + r.i + ':' + r.k === lastFix) r = pool[(pool.indexOf(r) + 1) % pool.length]; }
+    var f = r.f, part = f.parts[r.k], key = r.u + ':' + r.i + ':' + r.k, near = GV.WRITE.near[key], K = KIND[f.kind]; lastFix = key;
+    U.page(['#write', 'Writing practice'], '<div class="ptitle"><h2>🩹 Fix this answer</h2><div class="lead">This answer is close, but an AP reader would not give it the point. Change it so it earns the point. Keep what works.</div></div>' +
+      '<div class="card"><div class="small">' + K.join(' ') + ' · Unit ' + r.u + ' · ' + esc(f.title) + '</div>' + (f.s ? U.dia(f.s, 'big') : '') +
+      '<details class="wearly"' + (f.s ? '' : ' open') + '><summary>The question’s scenario</summary><div class="qtxt" style="font-weight:500">' + f.setup + ' ' + U.sayBtn(strip(f.setup)) + '</div></details>' +
+      '<div class="fpart wfocus"><b>' + part.q + '</b> ' + U.sayBtn(strip(part.q)) + verbTip(part.q) +
+      '<div class="wnear" style="margin:8px 0"><div class="sem" style="margin:0 0 4px">A student wrote</div>“' + near[0] + '” ' + U.sayBtn(near[0]) + '</div>' +
+      '<label class="small" for="wta"><b>Your fixed answer</b> (start from theirs or write your own)</label><textarea id="wta"></textarea><div class="wc" id="wwc"></div></div>' +
+      '<div class="actions"><button class="btn primary" id="wcheck">Check my fix</button><button class="btn" id="wskip">Different answer</button></div><div id="wfb"></div></div>');
+    var ta = document.getElementById('wta'); ta.value = near[0].replace(/<[^>]+>/g, '');
+    ta.oninput = function () { var n = (ta.value.match(/\S+/g) || []).length; document.getElementById('wwc').textContent = n ? n + ' word' + (n === 1 ? '' : 's') : ''; }; ta.oninput();
+    document.getElementById('wskip').onclick = function () { fixPage(['write', 'fix']); };
+    document.getElementById('wcheck').onclick = function () {
+      var txt = ta.value, verb = GV.exam && GV.exam.verbOf ? GV.exam.verbOf(part.q) : null, same = txt.replace(/\s+/g, ' ').trim() === ta.defaultValue.replace(/\s+/g, ' ').trim() || txt.replace(/\s+/g, ' ').trim() === near[0].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+      if (same) { document.getElementById('wfb').innerHTML = '<div class="msg info">You haven’t changed it yet. What is missing? Read the task word above, then add it.</div>'; return; }
+      document.getElementById('wcheck').disabled = true; ta.readOnly = true;
+      document.getElementById('wfb').innerHTML = (GV.exam && GV.exam.quick ? GV.exam.quick(txt, part, verb) : '') +
+        '<div class="wnear"><div class="sem" style="margin:0 0 4px">Why the original missed</div>' + near[1] + ' ' + U.sayBtn(strip(near[1])) + '</div>' +
+        '<div class="wgood" style="margin-top:10px"><div class="sem" style="margin:0 0 4px">✅ One answer that earns the point</div>' + part.a + ' ' + U.sayBtn(strip(part.a)) + '</div>' +
+        '<div class="wself"><b>Be honest: does your fix earn the point now?</b><div class="actions" style="margin-top:6px"><button class="btn primary" data-got="1">✅ Yes, it’s fixed</button><button class="btn" data-got="0">Not yet</button></div></div>';
+      [].forEach.call(document.querySelectorAll('.wself [data-got]'), function (b) {
+        b.onclick = function () {
+          var got = +b.dataset.got; if (got) W.fix[key] = 1; save();
+          document.querySelector('.wself').innerHTML = '<div class="msg ' + (got ? 'good' : 'info') + '">' + (got ? '🎉 Fixed. You just turned 0 points into 1.' : '👍 Compare your fix with the answer above, then try again.') + '</div><div class="actions"><button class="btn primary" id="wnext">Next answer to fix →</button>' + (got ? '' : '<button class="btn" id="wagain">Try this one again</button>') + '<a class="btn" href="#write">Writing practice</a></div>';
+          document.getElementById('wnext').onclick = function () { fixPage(['write', 'fix']); };
+          var ag = document.getElementById('wagain'); if (ag) ag.onclick = function () { fixPage(['write', 'fix', key]); };
+        };
+      });
+      document.getElementById('wfb').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+  }
+  var lastFix = null;
+
+  /* ---------- Argument Essay drills (built from the essay prompts in exam-data.js) ---------- */
+  function lc(t) { return t.charAt(0).toLowerCase() + t.slice(1); }
+  function docName(id) { var d = (GV.docs || []).filter(function (x) { return x.id === id; })[0]; return d ? d.name : id; }
+  function argItems() {
+    var U = ui(), out = [];
+    (GV.ESSAYS || []).filter(function (e) { return !e.u || U.ready(e.u); }).forEach(function (e) {
+      e.sides.forEach(function (sd, si) {
+        var ot = e.sides[1 - si], head = '<div class="small" style="margin-bottom:6px"><b>Prompt:</b> ' + esc(e.prompt) + '</div>';
+        out.push({ tag: 'Claim', q: head + 'Which sentence is a <b>defensible claim</b> that sets up a line of reasoning?', ch: [
+          { t: sd.pos + ', because ' + sd.because + '.', ok: true, why: 'It takes one side and gives a reason, so the reader knows where the essay is going.' },
+          { t: 'There are good arguments on both sides of this question, and people disagree.', ok: false, why: 'This doesn’t take a side. A claim has to pick one position.' },
+          { t: 'This essay will discuss ' + lc(e.title.replace(/\?$/, '')) + '.', ok: false, why: 'This only restates the topic. It doesn’t say which side you’re on or why.' },
+          { t: sd.pos + '.', ok: false, why: 'It takes a side, but with no reason it doesn’t set up a line of reasoning. Add a “because.”' }] });
+        var d0 = sd.docs[0], od = ot.docs.filter(function (d) { return ot.ev[d]; })[0];
+        out.push({ tag: 'Evidence', q: head + '<b>Claim:</b> ' + esc(sd.pos) + '.<br>Which evidence <b>best supports this claim</b>?', ch: [
+          { t: sd.ev[d0] + ' (' + docName(d0) + ')', ok: true, why: 'It is specific, from a listed document, and it backs up this side.' },
+          { t: ot.ev[od] + ' (' + docName(od) + ')', ok: false, why: 'This is accurate, but it supports the other side (' + lc(ot.pos) + '). Save it for your rebuttal.' },
+          { t: 'The ' + docName(d0) + ' is a very important document in American history.', ok: false, why: 'This names a document but says nothing from it. Evidence needs a specific idea or detail.' },
+          { t: 'Most people agree with this claim, so it must be true.', ok: false, why: 'Popularity isn’t evidence. Use a document or a real example.' }] });
+        out.push({ tag: 'Rebuttal', q: head + '<b>Claim:</b> ' + esc(sd.pos) + '.<br>Which sentence <b>responds to an opposing view</b> and earns the point?', ch: [
+          { t: 'Some argue that ' + lc(ot.pos) + ', because ' + ot.because + '. However, that misses the bigger point: ' + sd.because + '.', ok: true, why: 'It states the other side fairly, then explains why your claim still holds (refute, concede, or rebut).' },
+          { t: 'Some people think that ' + lc(ot.pos) + '.', ok: false, why: 'It names the other view but never answers it. You have to respond to it.' },
+          { t: 'People who disagree just haven’t done their research.', ok: false, why: 'This attacks the people, not their reasoning. Readers want you to answer the argument.' },
+          { t: 'Some argue that ' + lc(ot.pos) + ', and they might be right.', ok: false, why: 'This gives up your claim. A concession has to end by showing why your side is still stronger.' }] });
+      });
+    });
+    return out;
+  }
+  function argDrill() {
+    var U = ui();
+    function items() { var all = U.shuffle(argItems()), by = { Claim: [], Evidence: [], Rebuttal: [] }; all.forEach(function (x) { by[x.tag].push(x); }); return by.Claim.slice(0, 3).concat(by.Evidence.slice(0, 4), by.Rebuttal.slice(0, 3)).map(function (x) { return { tag: x.tag, q: x.q, ch: U.shuffle(x.ch) }; }); }
+    U.runQuiz({ title: 'Argument Essay drills', back: ['#write', 'Writing practice'], items: items(), remake: items,
+      intro: '<div class="msg info" style="margin-bottom:10px">The Argument Essay is worth 6 points: 1 for a claim, up to 3 for evidence, 1 for reasoning, and 1 for responding to the other side. These questions practice the claim, the evidence, and the response. The prompts are the same ones as in the <a href="#essay">essay builder</a>.</div>' });
+  }
+
+  /* ---------- SCOTUS comparison drills (GV.WRITE.scotus) ---------- */
+  function caseName(id) { var c = (GV.cases || []).filter(function (x) { return x.id === id; })[0]; return c ? '<i>' + esc(c.name) + '</i> (' + c.year + ')' : id; }
+  function noRight(t) { return String(t).replace(/^Right\.\s*/, ''); }
+  function scotusItems() {
+    var U = ui(), out = [];
+    GV.WRITE.scotus.forEach(function (c) {
+      var head = '<div class="wcase"><div class="sem" style="margin:0 0 4px">Non-required case: <i>' + esc(c.name) + '</i> (' + c.year + ')</div>' + esc(c.facts) + '</div>', req = caseName(c.req);
+      out.push({ tag: 'SCOTUS · Part A', q: head + 'Which clause or constitutional principle do <i>' + esc(c.name) + '</i> and ' + req + ' have in common?', ch: c.clause.map(function (t, j) { return { t: t, ok: j === 0, why: j === 0 ? 'Name it this clearly in Part A.' : 'That isn’t what the two cases share. The shared one is ' + lc(c.clause[0]) + '.' }; }) });
+      out.push({ tag: 'SCOTUS · Part B', q: head + 'The outcomes of <i>' + esc(c.name) + '</i> and ' + req + ' are ' + (c.same ? '<b>alike</b>' : '<b>different</b>') + '. Which explanation earns the Part B point?', ch: c.why.map(function (t, j) { return { t: t, ok: j === 0, why: noRight(c.whys[j]) + (j === 0 ? ' <span class="small"><b>A full-credit Part B:</b> ' + esc(c.model) + '</span>' : '') }; }) });
+    });
+    return out;
+  }
+  function scotusDrill() {
+    var U = ui();
+    function items() { var c = U.shuffle(GV.WRITE.scotus.slice()).slice(0, 5).map(function (x) { return x.id; }), all = scotusItems(), out = [];
+      c.forEach(function (id) { all.forEach(function (it) { if (it.q.indexOf(GV.WRITE.scotus.filter(function (x) { return x.id === id; })[0].facts.slice(0, 40)) >= 0) out.push({ tag: it.tag, q: it.q, ch: U.shuffle(it.ch) }); }); });
+      return out; }
+    U.runQuiz({ title: 'SCOTUS comparison drills', back: ['#write', 'Writing practice'], items: items(), remake: items,
+      intro: '<div class="msg info" style="margin-bottom:10px">On the exam you read about a case you haven’t studied and compare it with a required case. Each case here gets two questions: the shared clause (Part A) and why the outcomes are alike or different (Part B). Review the <a href="#cases">required cases</a> first if you need to.</div>' });
+  }
+
   function route(p) {
     if (p[1] === 'rep') return repPage(p);
     if (p[1] === 'verbs') return verbs();
+    if (p[1] === 'fix') return fixPage(p);
+    if (p[1] === 'arg') return argDrill();
+    if (p[1] === 'scotus') return scotusDrill();
     if (p[1] === 'grade') return p[2] ? grade(p[2]) : gradeList();
     hub();
   }

@@ -157,7 +157,7 @@
     c.page(['#', 'Home'], '<div class="card setup"><h2>🏁 Practice AP exam</h2><p class="lead">' + lead + ' ' + c.sayBtn(lead) + '</p>' +
       '<h3>Which units?</h3><div class="modebar" id="sc"><button class="mode on" data-v="ap">All 7 units (the real exam)</button><button class="mode" data-v="sem1">Units 1–4 only (what you’ve learned so far)</button></div>' +
       '<h3>Time</h3><div class="modebar" id="tt">' + TIMES.map(function (t, j) { return '<button class="mode' + (j === 0 ? ' on' : '') + '" data-v="' + t.v + '">' + t.t + '</button>'; }).join('') + '</div>' +
-      '<p class="small">Pick extra time if you get it on tests. It takes about 2½ hours at standard time, so start when you have time to finish. Your free-response answers save as you type.</p>' +
+      '<p class="small">Section I has 4 choices (A–D) per question, like the real AP exam. Practice everywhere else has 5 (A–E), like your class quizzes. Pick extra time if you get it on tests. It takes about 2½ hours at standard time, so start when you have time to finish. Your free-response answers save as you type.</p>' +
       '<div class="actions"><button class="btn primary" id="go">Start Section I →</button></div>' +
       (hist.length ? '<h3>Your past exams</h3>' + hist.map(function (h) { return '<div class="prow"><span>' + h.d + (h.scope === 'sem1' ? ' · Units 1–4' : '') + '</span><span>MC ' + h.mc + ' · FRQ ' + h.frq + '/' + h.fn + ' · <b>about a ' + h.est + '</b></span></div>'; }).join('') : '') + '</div>');
     var o = { scope: 'ap', mult: 1 };
@@ -166,6 +166,7 @@
     });
     document.getElementById('go').onclick = function () {
       var items = c.weighted(60, o.scope), fq = pickFrqs(o.scope);
+      items.forEach(function (it) { if (it && it.ch) it.ch = it.ch.slice(0, 4); });   // 2026-12-12: the real AP exam has 4 choices (A–D); class practice elsewhere has 5 (mc5.js adds the fifth last)
       if (!items.length) { c.page(BACK, '<div class="card">' + c.CLOSED_MSG + '</div>'); return; }
       ex.cur = { scope: o.scope, mult: o.mult, frqs: fq, ans: {}, marks: {}, stage: 'mc' }; c.save();
       c.runQuiz({ title: 'Section I: Multiple choice', back: BACK, test: true, minutes: o.mult ? Math.round(60 * o.mult) : 0, items: items,
