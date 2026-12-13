@@ -328,14 +328,14 @@
       .sort(function (a, b) { return ((a.warn ? 2 : 0) + (a.link ? 1 : 0)) - ((b.warn ? 2 : 0) + (b.link ? 1 : 0)); });
   }
   function warnChips(w) { return (w || []).map(function (x) { return '<span class="cwchip">Shows: ' + esc(x) + '</span>'; }).join(''); }
-  function picCredit(p) { return '<span class="pcred">' + esc(p.cred || '') + (p.lic ? ' ' + esc(p.lic) : '') + (p.page ? ' <a href="' + esc(p.page) + '" target="_blank" rel="noopener">Source ↗</a>' : '') + '</span>'; }
+  function picCredit(p) { return '<span class="pcred">' + esc(p.cred || '') + (p.lic ? ' ' + esc(p.lic) : '') + (p.ocred ? ' ' + esc(p.ocred) : '') + (p.page ? ' <a href="' + esc(p.page) + '" target="_blank" rel="noopener">Source ↗</a>' : '') + '</span>'; }
   function picFig(p) {
     if (p.link) return '<div class="pfig plink"><div class="plinkb"><div class="plt">🖼️ ' + esc(p.title || '') + '</div>' + (p.warn ? '<div>' + warnChips(p.warn) + '</div>' : '') +
       '<p>' + esc(p.cap) + '</p><a class="btn" href="' + esc(p.link) + '" target="_blank" rel="noopener">See it at ' + esc(p.at || 'its owner’s site') + ' ↗</a>' +
       '<div class="pcred">This picture is still under copyright, so you see it on its owner’s site.</div></div></div>';
     var img = '<button class="pzoom" data-pid="' + esc(p.id) + '" aria-label="Enlarge: ' + esc(p.alt) + '"><img src="' + esc(p.src) + '" alt="' + esc(p.alt) + '" loading="lazy"><span class="zbadge">🔍</span></button>';
     var cap = '<figcaption>' + esc(p.cap) + ' ' + picCredit(p) + '</figcaption>';
-    if (p.orig) img = '<div class="pcolor"><div>' + img + '<span class="ptag">🎨 Colorized</span></div><div><button class="pzoom" data-pid="' + esc(p.id) + '-o" aria-label="Enlarge the original black-and-white photo"><img src="' + esc(p.orig) + '" alt="The original black-and-white photograph" loading="lazy"><span class="zbadge">🔍</span></button><span class="ptag">📷 Original</span></div></div>';
+    if (p.orig) img = '<div class="pcolor"><div>' + img + '<span class="ptag">' + esc(p.ctag || '🎨 Colorized') + '</span></div><div><button class="pzoom" data-pid="' + esc(p.id) + '-o" aria-label="Enlarge the original black-and-white photo"><img src="' + esc(p.orig) + '" alt="The original black-and-white photograph" loading="lazy"><span class="zbadge">🔍</span></button><span class="ptag">📷 Original</span></div></div>';
     if (!p.warn || !p.warn.length) return '<figure class="pfig">' + img + cap + '</figure>';
     return '<figure class="pfig pwarn"><div class="cwbox"><div class="cwl">⚠️ Content warning</div><div>' + warnChips(p.warn) + '</div><p>' + esc(p.wtext || '') + '</p>' +
       sayBtn('Content warning. ' + (p.wtext || '')) + '<button class="btn cwshow" type="button">Show the picture</button></div><div class="cwpic" hidden>' + img + cap + '</div></figure>';

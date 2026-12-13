@@ -1,0 +1,622 @@
+{
+ "site": "apush",
+ "name": "AP U.S. History",
+ "note": "Teacher Portal feature list (2026-12-12). Ids are permanent: never rename or reuse one; add new ones with today's date as added.",
+ "features": [
+  {
+   "id": "u1",
+   "name": "Period 1: 1491–1607",
+   "kind": "unit",
+   "added": "2026-12-12",
+   "match": [
+    "u/1",
+    "quiz/1/t"
+   ]
+  },
+  {
+   "id": "u1.quiz",
+   "name": "Period 1 Quick quiz",
+   "short": "Quick quiz",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-12",
+   "match": [
+    "quiz/1$"
+   ]
+  },
+  {
+   "id": "u1.hard",
+   "name": "Period 1 AP-level challenge",
+   "short": "AP-level challenge",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-12",
+   "match": [
+    "quiz/1/hard"
+   ]
+  },
+  {
+   "id": "u1.cards",
+   "name": "Period 1 Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-12",
+   "match": [
+    "cards/1"
+   ]
+  },
+  {
+   "id": "u1.frq",
+   "name": "Period 1 Short answer (SAQ)",
+   "short": "Short answer",
+   "kind": "activity",
+   "parent": "u1",
+   "added": "2026-12-12",
+   "match": [
+    "frq/1"
+   ]
+  },
+  {
+   "id": "u2",
+   "name": "Period 2: 1607–1754",
+   "kind": "unit",
+   "added": "2026-12-12",
+   "match": [
+    "u/2",
+    "quiz/2/t"
+   ]
+  },
+  {
+   "id": "u2.quiz",
+   "name": "Period 2 Quick quiz",
+   "short": "Quick quiz",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-12",
+   "match": [
+    "quiz/2$"
+   ]
+  },
+  {
+   "id": "u2.hard",
+   "name": "Period 2 AP-level challenge",
+   "short": "AP-level challenge",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-12",
+   "match": [
+    "quiz/2/hard"
+   ]
+  },
+  {
+   "id": "u2.cards",
+   "name": "Period 2 Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-12",
+   "match": [
+    "cards/2"
+   ]
+  },
+  {
+   "id": "u2.frq",
+   "name": "Period 2 Short answer (SAQ)",
+   "short": "Short answer",
+   "kind": "activity",
+   "parent": "u2",
+   "added": "2026-12-12",
+   "match": [
+    "frq/2"
+   ]
+  },
+  {
+   "id": "u3",
+   "name": "Period 3: 1754–1800",
+   "kind": "unit",
+   "added": "2026-12-12",
+   "match": [
+    "u/3",
+    "quiz/3/t"
+   ]
+  },
+  {
+   "id": "u3.quiz",
+   "name": "Period 3 Quick quiz",
+   "short": "Quick quiz",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-12",
+   "match": [
+    "quiz/3$"
+   ]
+  },
+  {
+   "id": "u3.hard",
+   "name": "Period 3 AP-level challenge",
+   "short": "AP-level challenge",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-12",
+   "match": [
+    "quiz/3/hard"
+   ]
+  },
+  {
+   "id": "u3.cards",
+   "name": "Period 3 Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-12",
+   "match": [
+    "cards/3"
+   ]
+  },
+  {
+   "id": "u3.frq",
+   "name": "Period 3 Short answer (SAQ)",
+   "short": "Short answer",
+   "kind": "activity",
+   "parent": "u3",
+   "added": "2026-12-12",
+   "match": [
+    "frq/3"
+   ]
+  },
+  {
+   "id": "u4",
+   "name": "Period 4: 1800–1848",
+   "kind": "unit",
+   "added": "2026-12-12",
+   "match": [
+    "u/4",
+    "quiz/4/t"
+   ]
+  },
+  {
+   "id": "u4.quiz",
+   "name": "Period 4 Quick quiz",
+   "short": "Quick quiz",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-12",
+   "match": [
+    "quiz/4$"
+   ]
+  },
+  {
+   "id": "u4.hard",
+   "name": "Period 4 AP-level challenge",
+   "short": "AP-level challenge",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-12",
+   "match": [
+    "quiz/4/hard"
+   ]
+  },
+  {
+   "id": "u4.cards",
+   "name": "Period 4 Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-12",
+   "match": [
+    "cards/4"
+   ]
+  },
+  {
+   "id": "u4.frq",
+   "name": "Period 4 Short answer (SAQ)",
+   "short": "Short answer",
+   "kind": "activity",
+   "parent": "u4",
+   "added": "2026-12-12",
+   "match": [
+    "frq/4"
+   ]
+  },
+  {
+   "id": "u5",
+   "name": "Period 5: 1844–1877",
+   "kind": "unit",
+   "added": "2026-12-12",
+   "match": [
+    "u/5",
+    "quiz/5/t"
+   ]
+  },
+  {
+   "id": "u5.quiz",
+   "name": "Period 5 Quick quiz",
+   "short": "Quick quiz",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-12",
+   "match": [
+    "quiz/5$"
+   ]
+  },
+  {
+   "id": "u5.hard",
+   "name": "Period 5 AP-level challenge",
+   "short": "AP-level challenge",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-12",
+   "match": [
+    "quiz/5/hard"
+   ]
+  },
+  {
+   "id": "u5.cards",
+   "name": "Period 5 Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-12",
+   "match": [
+    "cards/5"
+   ]
+  },
+  {
+   "id": "u5.frq",
+   "name": "Period 5 Short answer (SAQ)",
+   "short": "Short answer",
+   "kind": "activity",
+   "parent": "u5",
+   "added": "2026-12-12",
+   "match": [
+    "frq/5"
+   ]
+  },
+  {
+   "id": "u6",
+   "name": "Period 6: 1865–1898",
+   "kind": "unit",
+   "added": "2026-12-12",
+   "match": [
+    "u/6",
+    "quiz/6/t"
+   ]
+  },
+  {
+   "id": "u6.quiz",
+   "name": "Period 6 Quick quiz",
+   "short": "Quick quiz",
+   "kind": "activity",
+   "parent": "u6",
+   "added": "2026-12-12",
+   "match": [
+    "quiz/6$"
+   ]
+  },
+  {
+   "id": "u6.hard",
+   "name": "Period 6 AP-level challenge",
+   "short": "AP-level challenge",
+   "kind": "activity",
+   "parent": "u6",
+   "added": "2026-12-12",
+   "match": [
+    "quiz/6/hard"
+   ]
+  },
+  {
+   "id": "u6.cards",
+   "name": "Period 6 Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "u6",
+   "added": "2026-12-12",
+   "match": [
+    "cards/6"
+   ]
+  },
+  {
+   "id": "u6.frq",
+   "name": "Period 6 Short answer (SAQ)",
+   "short": "Short answer",
+   "kind": "activity",
+   "parent": "u6",
+   "added": "2026-12-12",
+   "match": [
+    "frq/6"
+   ]
+  },
+  {
+   "id": "u7",
+   "name": "Period 7: 1890–1945",
+   "kind": "unit",
+   "added": "2026-12-12",
+   "match": [
+    "u/7",
+    "quiz/7/t"
+   ]
+  },
+  {
+   "id": "u7.quiz",
+   "name": "Period 7 Quick quiz",
+   "short": "Quick quiz",
+   "kind": "activity",
+   "parent": "u7",
+   "added": "2026-12-12",
+   "match": [
+    "quiz/7$"
+   ]
+  },
+  {
+   "id": "u7.hard",
+   "name": "Period 7 AP-level challenge",
+   "short": "AP-level challenge",
+   "kind": "activity",
+   "parent": "u7",
+   "added": "2026-12-12",
+   "match": [
+    "quiz/7/hard"
+   ]
+  },
+  {
+   "id": "u7.cards",
+   "name": "Period 7 Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "u7",
+   "added": "2026-12-12",
+   "match": [
+    "cards/7"
+   ]
+  },
+  {
+   "id": "u7.frq",
+   "name": "Period 7 Short answer (SAQ)",
+   "short": "Short answer",
+   "kind": "activity",
+   "parent": "u7",
+   "added": "2026-12-12",
+   "match": [
+    "frq/7"
+   ]
+  },
+  {
+   "id": "u8",
+   "name": "Period 8: 1945–1980",
+   "kind": "unit",
+   "added": "2026-12-12",
+   "match": [
+    "u/8",
+    "quiz/8/t"
+   ]
+  },
+  {
+   "id": "u8.quiz",
+   "name": "Period 8 Quick quiz",
+   "short": "Quick quiz",
+   "kind": "activity",
+   "parent": "u8",
+   "added": "2026-12-12",
+   "match": [
+    "quiz/8$"
+   ]
+  },
+  {
+   "id": "u8.hard",
+   "name": "Period 8 AP-level challenge",
+   "short": "AP-level challenge",
+   "kind": "activity",
+   "parent": "u8",
+   "added": "2026-12-12",
+   "match": [
+    "quiz/8/hard"
+   ]
+  },
+  {
+   "id": "u8.cards",
+   "name": "Period 8 Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "u8",
+   "added": "2026-12-12",
+   "match": [
+    "cards/8"
+   ]
+  },
+  {
+   "id": "u8.frq",
+   "name": "Period 8 Short answer (SAQ)",
+   "short": "Short answer",
+   "kind": "activity",
+   "parent": "u8",
+   "added": "2026-12-12",
+   "match": [
+    "frq/8"
+   ]
+  },
+  {
+   "id": "u9",
+   "name": "Period 9: 1980–Present",
+   "kind": "unit",
+   "added": "2026-12-12",
+   "match": [
+    "u/9",
+    "quiz/9/t"
+   ]
+  },
+  {
+   "id": "u9.quiz",
+   "name": "Period 9 Quick quiz",
+   "short": "Quick quiz",
+   "kind": "activity",
+   "parent": "u9",
+   "added": "2026-12-12",
+   "match": [
+    "quiz/9$"
+   ]
+  },
+  {
+   "id": "u9.hard",
+   "name": "Period 9 AP-level challenge",
+   "short": "AP-level challenge",
+   "kind": "activity",
+   "parent": "u9",
+   "added": "2026-12-12",
+   "match": [
+    "quiz/9/hard"
+   ]
+  },
+  {
+   "id": "u9.cards",
+   "name": "Period 9 Flashcards",
+   "short": "Flashcards",
+   "kind": "activity",
+   "parent": "u9",
+   "added": "2026-12-12",
+   "match": [
+    "cards/9"
+   ]
+  },
+  {
+   "id": "u9.frq",
+   "name": "Period 9 Short answer (SAQ)",
+   "short": "Short answer",
+   "kind": "activity",
+   "parent": "u9",
+   "added": "2026-12-12",
+   "match": [
+    "frq/9"
+   ]
+  },
+  {
+   "id": "final",
+   "name": "Semester practice final (students pick the periods)",
+   "kind": "section",
+   "added": "2026-12-12",
+   "match": [
+    "final$",
+    "final/sem1"
+   ]
+  },
+  {
+   "id": "final-ap",
+   "name": "Whole-course practice final",
+   "kind": "section",
+   "added": "2026-12-12",
+   "match": [
+    "final/ap"
+   ]
+  },
+  {
+   "id": "exam",
+   "name": "Practice Section I (55 multiple choice + 3 short answer)",
+   "kind": "section",
+   "added": "2026-12-12",
+   "match": [
+    "exam"
+   ]
+  },
+  {
+   "id": "daily",
+   "name": "Daily 10",
+   "kind": "section",
+   "added": "2026-12-12",
+   "match": [
+    "daily"
+   ]
+  },
+  {
+   "id": "frq",
+   "name": "Short-answer practice",
+   "kind": "section",
+   "added": "2026-12-12",
+   "match": [
+    "frq$"
+   ]
+  },
+  {
+   "id": "graphs",
+   "name": "Timelines for each period",
+   "kind": "section",
+   "added": "2026-12-12",
+   "match": [
+    "graphs",
+    "graph"
+   ]
+  },
+  {
+   "id": "sheet",
+   "name": "Key dates sheet",
+   "kind": "section",
+   "added": "2026-12-12",
+   "match": [
+    "sheet"
+   ]
+  },
+  {
+   "id": "cards",
+   "name": "All flashcards",
+   "kind": "section",
+   "added": "2026-12-12",
+   "match": [
+    "cards/all"
+   ]
+  },
+  {
+   "id": "review",
+   "name": "Review my mistakes",
+   "kind": "section",
+   "added": "2026-12-12",
+   "match": [
+    "review"
+   ]
+  },
+  {
+   "id": "arcade",
+   "name": "Arcade (solo games on each period’s questions)",
+   "kind": "section",
+   "added": "2026-12-12",
+   "match": [
+    "arcade"
+   ]
+  },
+  {
+   "id": "present",
+   "name": "Present the cards (one big flashcard at a time, for class)",
+   "kind": "section",
+   "added": "2026-12-12",
+   "match": [
+    "present"
+   ]
+  },
+  {
+   "id": "printtest",
+   "name": "Print a practice test",
+   "kind": "section",
+   "added": "2026-12-12",
+   "match": [
+    "printtest"
+   ]
+  },
+  {
+   "id": "classgames",
+   "name": "Class games (students join with a code)",
+   "kind": "section",
+   "added": "2026-12-12",
+   "match": [
+    "classgames",
+    "join"
+   ]
+  },
+  {
+   "id": "sologames",
+   "name": "Solo games",
+   "kind": "section",
+   "added": "2026-12-12",
+   "match": [
+    "solo"
+   ]
+  }
+ ]
+}

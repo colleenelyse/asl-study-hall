@@ -1220,6 +1220,18 @@ US.pics = {
 "lic": "Public domain.",
 "page": "https:\/\/commons.wikimedia.org/wiki/File%3AThe_federal_pillars_LCCN2004676796.jpg"
 },
+"P3-36": {
+"id": "P3-36",
+"u": 3,
+"t": "3.8",
+"role": "lesson",
+"cap": "The Federalist collected 85 essays by Alexander Hamilton, James Madison, and John Jay that urged New York to ratify the Constitution. Writing as \"Publius,\" they explained how the new government would protect liberty.",
+"alt": "The printed title page of The Federalist, volume one, New York, 1788.",
+"cred": "The Federalist: A Collection of Essays, volume 1, title page, New York, 1788.",
+"src": "img/p/P3-36.jpg?v=1",
+"lic": "Public domain.",
+"page": "https:\/\/commons.wikimedia.org/wiki/File%3AThe_Federalist_%281st_ed%2C_1788%2C_vol_I%2C_title_page%29.jpg"
+},
 "P3-37": {
 "id": "P3-37",
 "u": 3,
@@ -1351,6 +1363,18 @@ US.pics = {
 "src": "img/p/P3-47.jpg?v=1",
 "lic": "Public domain.",
 "page": "https:\/\/commons.wikimedia.org/wiki/File%3AC_W_Peale_-_The_Artist_in_His_Museum.jpg"
+},
+"P3-48": {
+"id": "P3-48",
+"u": 3,
+"t": "3.11",
+"role": "lesson",
+"cap": "Noah Webster's blue-backed speller, first printed in 1783, taught generations of American children to read. He wanted American spelling, like color instead of colour, to set the new nation apart from Britain. This copy is from 1804.",
+"alt": "The printed title page of Noah Webster's American Spelling Book.",
+"cred": "The American Spelling Book, Noah Webster, title page of an 1804 Philadelphia edition. Held by the Library of Congress.",
+"src": "img/p/P3-48.jpg?v=1",
+"lic": "Public domain.",
+"page": "https:\/\/commons.wikimedia.org/wiki/File%3ATitle_page-_American_Spelling_Book%2C_by_Noah_Webster%2C_Philadelphia%2C_1804_LCCN2006680049.jpg"
 },
 "P3-49": {
 "id": "P3-49",
@@ -1632,6 +1656,18 @@ US.pics = {
 "src": "img/p/P4-10.jpg?v=1",
 "lic": "Public domain.",
 "page": "https:\/\/commons.wikimedia.org/wiki/File%3AThe_Hartford_Convention_or_Leap_no_leap_-_Wm._Charles%2C_Sc._LCCN2002708988.jpg"
+},
+"P4-11": {
+"id": "P4-11",
+"u": 4,
+"t": "4.3",
+"role": "lesson",
+"cap": "George P. A. Healy painted this scene years after Daniel Webster's 1830 speech answering Senator Robert Hayne of South Carolina. Webster attacked nullification and ended with \"Liberty and Union, now and forever, one and inseparable!\"",
+"alt": "A huge painting of the crowded U.S. Senate chamber, with Daniel Webster standing and speaking while senators and visitors listen.",
+"cred": "Webster Replying to Senator Hayne, George P. A. Healy, finished 1851. Held by the City of Boston, Faneuil Hall.",
+"src": "img/p/P4-11.jpg?v=1",
+"lic": "Public domain.",
+"page": "https:\/\/commons.wikimedia.org/wiki/File%3AWebster%27s_Reply_to_Hayne.jpg"
 },
 "P4-13": {
 "id": "P4-13",
@@ -3001,6 +3037,21 @@ US.pics = {
 "src": "img/p/P6-19.jpg?v=1",
 "lic": "Public domain.",
 "page": "https:\/\/commons.wikimedia.org/wiki/File%3ADrawing_for_an_Electric_Lamp_-_NARA_-_595450.jpg"
+},
+"P6-21": {
+"id": "P6-21",
+"u": 6,
+"t": "6.5",
+"role": "lesson",
+"cap": "The Brooklyn Bridge under construction, about 1877 to 1881. Workers first strung steel-wire cables and a temporary footbridge between the two stone towers. When it opened in 1883 it was the longest suspension bridge in the world, a symbol of the new industrial city. The original black-and-white stereograph card is shown beside the colorized one.",
+"alt": "A colorized stereograph of the Brooklyn Bridge under construction: one tall stone tower with pointed arches rises from the East River, with the temporary wooden footbridge and the first cables stretching toward it and the city skyline behind",
+"cred": "Colorized by AI for asl.cool from the original stereograph (\"Brooklyn Bridge,\" Popular Series, American Views), Library of Congress.",
+"src": "img/p/P6-21.jpg?v=1",
+"lic": "Colorized by AI. The colors are a guess, and some small details changed. The original is shown beside it.",
+"orig": "img/p/P6-21-o.jpg?v=1",
+"ocred": "Original: \"Brooklyn Bridge\" stereograph, Library of Congress Prints and Photographs Division, no known restrictions.",
+"ctag": "🎨 Colorized by AI",
+"page": "https:\/\/www.loc.gov/pictures/item/2017648960/"
 },
 "P6-26": {
 "id": "P6-26",
