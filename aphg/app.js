@@ -307,6 +307,15 @@
   function termOf(x) { var m = /^\s*<b>([^<]{2,70})<\/b>\s*(?:\(([^)]{1,60})\))?\s*[:—–-]?\s*/.exec(x); return m ? { t: m[1], rest: x.slice(m[0].length), alt: m[2] } : null; }
   function boldTerms(list) { var out = []; list.forEach(function (x) { var re = /<b>([^<]{2,40})<\/b>/g, m; while ((m = re.exec(x))) { var t = m[1].replace(/[:.]$/, ''); if (out.indexOf(t) < 0 && !/^(NOT|ONE|ALL|BOTH|LESS|MORE|NO|YES)$/.test(t)) out.push(t); } }); return out; }
   var TOPIC_PICS = ['1.1', '1.2', '1.3', '1.4', '1.5', '1.6', '1.7', '2.1', '2.2', '2.3', '2.4', '2.5', '2.6', '2.7', '2.8', '2.9', '2.10', '2.11', '2.12', '3.1', '3.2', '3.3', '3.4', '3.5', '3.6', '3.7', '3.8', '4.1', '4.2', '4.3', '4.4', '4.5', '4.6', '4.7', '4.8', '4.9', '4.10', '5.1', '5.2', '5.3', '5.4', '5.5', '5.6', '5.7', '5.8', '5.9', '5.10', '5.11', '5.12', '6.1', '6.2', '6.3', '6.4', '6.5', '6.6', '6.7', '6.8', '6.9', '6.10', '6.11', '7.1', '7.2', '7.3', '7.4', '7.5', '7.6', '7.7', '7.8'];   // topic pictures in img/t<num>.jpg (2026-12-11)
+  /* 2026-12-12: her model pictures inside the lesson (tap to open full size) */
+  var MODEL_PICS = {
+    '6.4': [['central-place-theory', 'Central place theory: one large city (center) is surrounded by more towns and many more villages, each serving a hexagon-shaped market area. Bigger places offer more goods and services and have a larger range and threshold.']],
+    '6.5': [['hoyt-sector-model', 'Hoyt sector model: wedges grow outward from the CBD along transportation lines. Industry and low-income housing follow the railroads, and high-income housing grows in its own wedge away from industry.'],
+      ['multiple-nuclei-model', 'Harris-Ullman multiple nuclei model: the city has several centers (nodes), such as the CBD, an airport, a university, a shopping mall, and an industrial port, each with its own activities and neighborhoods around it.']]
+  };
+  function modelPics(num) {
+    return (MODEL_PICS[num] || []).map(function (m) { return '<figure class="mpic"><a href="img/m-' + m[0] + '.jpg?v=1" target="_blank" rel="noopener"><img src="img/m-' + m[0] + '.jpg?v=1" alt="' + esc(m[1]) + '" loading="lazy"></a><figcaption>' + m[1] + ' ' + sayBtn(m[1]) + '</figcaption></figure>'; }).join('');
+  }
   function lessonCard(u, n, i, color) {
     var num = (/^(\d+\.\d+)/.exec(n.h) || [])[1] || '', title = n.h.replace(/^\d+\.\d+\s*/, '');
     var terms = [], ideas = [], teacher = [];
@@ -317,6 +326,7 @@
     var read = store.seen['n' + u + ':' + i];
     var pic = TOPIC_PICS.indexOf(num) >= 0 ? 'img/t' + num + '.jpg?v=' + (['2.3', '5.2'].indexOf(num) >= 0 ? 6 : num === '3.4' ? 5 : 4) : '';
     var body = (pic ? '<img class="lpic" src="' + pic + '" alt="" loading="lazy">' : '') + (ideas.length ? '<div class="ideas">' + ideas.map(function (x) { return '<div class="idea">' + x + '</div>'; }).join('') + '</div>' : '') +
+      modelPics(num) +
       (n.g ? dia(n.g, 'big') : '') +
       (terms.length ? '<div class="tgrid">' + terms.map(function (t, k) { return '<div class="tcard" style="--uc:' + color + '"><div class="tt">' + t.t + (t.alt ? ' <span class="talt">(' + t.alt + ')</span>' : '') + '</div><div class="tb">' + t.rest + '</div></div>'; }).join('') + '</div>' : '') +
       teacher.map(function (x) { return '<div class="tnote">📚 ' + x + '</div>'; }).join('') +

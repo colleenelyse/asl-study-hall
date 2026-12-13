@@ -108,6 +108,7 @@
           fb = '<div class="msg bad">❌ <b>Not quite.</b> ' + c.why + ' ' + sayBtn(c.why) +
             '<div class="rightans">✅ <b>' + (it.thumbs ? 'Graph ' + 'ABCDEF'[ch.indexOf(right)] + ' (green)' : right.t) + '</b>: ' + rw(right.why) + ' ' + sayBtn(rw(right.why)) + '</div></div>';
         }
+        if (!c.ok && MI.replay) fb += '<div class="rplslot">' + MI.replay(it, it.ch.indexOf(c) - 1) + '</div>';   /* 2026-12-12 mistake replay: your pick vs the right one */
         /* 2026-12-12 animated walkthrough: plays after a mistake; a button after a right answer. The static graph stays for questions without one. */
         var xl = MI.explain && !it.noX ? MI.explain.forItem(it) : null;
         if (xl) fb += '<div class="xslot">' + (c.ok ? '<button class="btn ghost xopen" type="button">🎬 Watch it step by step</button>' : '') + '</div>';
@@ -186,6 +187,7 @@
         if (o.test) { if (last) finish(); else { i++; show(); } return; }
         if (it.render && !it.noX && MI.explain) {   /* hands-on drills: the matching walkthrough under their own feedback (2026-12-12) */
           var xl = MI.explain.forItem(it), qd = document.getElementById('q');
+          if (!ok && qd && MI.replayShift) { var rp = MI.replayShift(it, c); if (rp) { var rd = document.createElement('div'); rd.className = 'rplslot'; rd.innerHTML = rp; qd.appendChild(rd); } }
           if (xl && qd) { var xs = document.createElement('div'); xs.className = 'xslot'; qd.appendChild(xs);
             if (ok) { xs.innerHTML = '<button class="btn ghost xopen" type="button">🎬 Watch it step by step</button>'; xs.firstChild.onclick = function () { MI.explain.mount(xs, xl); }; }
             else MI.explain.mount(xs, xl, { lead: 'See the idea:' }); }
