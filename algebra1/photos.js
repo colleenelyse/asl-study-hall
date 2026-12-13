@@ -1,6 +1,6 @@
 /* asl.cool/algebra1: "See it in real life" boxes (2026-12-13, from the picture list Colleen is making in chat:
    ASL port/algebra1-materials/Algebra 1 picture list.html, Part 2).
-   GEO.photos[lesson] = [{ src, alt, cap, q, a, ov }]. ov = numbers the site writes ON the picture: [x %, y %, text, size (% of picture width, default 2.4)].
+   GEO.photos[lesson] = [{ src, alt, cap, q, a, ov }]. ov = numbers the site writes ON the picture: [x %, y %, text, size (% of picture width, default 2.4), 'plain' = no label box, for screens].
    Colleen's style rule (2026-12-13): one style per picture, chosen for the activity (realistic people and places, clean illustrations for
    instruments and overhead plans), with blank surfaces so the site can fill in changing numbers. A box shows only once its picture has arrived:
    GEO.photoHave.real / .cartoon list the files that are on the site (img/real/<src>.jpg, img/cartoon/<src>.jpg).
@@ -8,7 +8,8 @@
 window.GEO = window.GEO || {};
 GEO.photoHave = {
   real: { 'movie-snack-counter': 1, 'gym-signup-desk': 1, 'outdoor-thermometer': 1,      // batch 8
-    'movie-snack-counter-overlay': 1, 'gym-signup-desk-overlay': 1, 'rectangular-lawn': 1, 'table-measurement': 1 },      // batch 9
+    'movie-snack-counter-overlay': 1, 'gym-signup-desk-overlay': 1, 'rectangular-lawn': 1, 'table-measurement': 1,      // batch 9
+    'art-club-tshirts': 1, 'grocery-bags-same': 1, 'rideshare-phone': 1, 'square-garden-bed': 1 },      // batch 10 (sneaker-savings-jar rejected: brand logo)
   cartoon: { 'outdoor-thermometer': 1 }      // batch 9 (clean dial)
 };
 GEO.photos = {
@@ -29,7 +30,8 @@ GEO.photos = {
       cap: 'A snack order is an expression. For 2 popcorns, 3 drinks, and 1 candy, the cost is <b>2 · 6 + 3 · 5 + 1 · 4</b>. Each item\'s count is multiplied by its own price, then everything is added.',
       q: 'What does that order cost? Why must you multiply before adding?', a: '12 + 15 + 4 = <b>$31</b>. Each count goes with its own price; adding first would mix up which price goes with which item.' }],
   '1.2': [
-    { src: 'art-club-tshirts', alt: 'Teens at a school art club table folding stacks of T-shirts.',
+    { src: 'art-club-tshirts', alt: 'A rack of art club T-shirts in three colors, each with a $12 tag, under a sign that says Art Club Shirts.',
+      ov: [[49.7, 12.8, 'Art Club Shirts', 3.2], [21.1, 49.5, '$12', 2.4], [51.7, 49.5, '$12', 2.4], [80.7, 49.5, '$12', 2.4]],
       cap: 'The club sells shirts for $12 each, each shirt costs $5 to make, and they paid a $40 setup fee. Profit for x shirts is 12x − 5x − 40. <b>12x and −5x are like terms</b>, so they combine.',
       q: 'Simplify 12x − 5x − 40. What does the 7 mean?', a: '<b>7x − 40</b>. The club keeps $7 on every shirt (12 − 5), and they start $40 behind.' },
     { src: 'grocery-bags-same', alt: 'Three identical grocery bags, each with two apples and one loaf of bread.',
@@ -39,10 +41,12 @@ GEO.photos = {
     { src: 'sneaker-savings-jar', alt: 'A jar of saved money on a dresser next to a box of new sneakers.',
       cap: 'Mateo has $36 and saves $12 a week for $96 sneakers: <b>12w + 36 = 96</b>. Undo in reverse order: take away the 36 first, then divide by 12.',
       q: 'How many weeks does he need?', a: '12w + 36 = 96 → 12w = 60 → <b>w = 5 weeks</b>. Check: 12 · 5 + 36 = 96 ✓.' },
-    { src: 'rideshare-phone', alt: 'A teen in the back seat of a car looking at a route map on a phone.',
+    { src: 'rideshare-phone', alt: 'A hand holding a phone on a city street. The screen shows a ride receipt: $3 to start, $2 a mile, total $19.',
+      ov: [[50, 32, 'Your ride', 2.6, 'plain'], [50, 44, '$3 to start', 2.2, 'plain'], [50, 52, '+ $2 a mile', 2.2, 'plain'], [50, 64, 'Total $19', 3.2, 'plain']],
       cap: 'A rideshare costs $3 to start plus $2 a mile. Maya paid $19: <b>2m + 3 = 19</b>.',
       q: 'How many miles was the ride?', a: '2m + 3 = 19 → 2m = 16 → <b>m = 8 miles</b>.' },
-    { src: 'square-garden-bed', alt: 'A square raised garden bed with young plants.',
+    { src: 'square-garden-bed', alt: 'A square raised garden bed seen from straight above, labeled perimeter 36 feet and side s.',
+      ov: [[13.5, 50, 's = ?', 2.6], [87, 50, 'P = 36 ft', 2.4]],
       cap: 'A square has 4 equal sides, so its perimeter is 4s. Jordan\'s square bed has a perimeter of 36 feet: <b>4s = 36</b>.',
       q: 'How long is one side?', a: 'Divide both sides by 4: <b>s = 9 feet</b>.' }],
   '1.4': [
