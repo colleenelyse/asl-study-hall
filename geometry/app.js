@@ -76,6 +76,7 @@
   var voice = null, talking = null;
   function pickVoice() { if (!window.speechSynthesis) return; var vs = speechSynthesis.getVoices().filter(function (v) { return /^en[-_]US/i.test(v.lang); }); voice = vs.filter(function (v) { return /Samantha|Google US English|Aria|Jenny|Natural/i.test(v.name); })[0] || vs[0] || null; }
   if (window.speechSynthesis) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+  if (window.KEXPL) KEXPL.read = function (h) { return plain(h); };      // shared step player reads with this site's math words
   function plain(html) {
     var d = document.createElement('div');
     d.innerHTML = String(html).replace(/<br\s*\/?>/gi, '. ').replace(/<\/(li|div|p|tr|h3)>/gi, '. ').replace(/<\/t[dh]>/gi, ', ')
@@ -296,7 +297,7 @@
       '<div class="goal">' + L.goal + '</div><div class="spkrow">' + spk(L.h + '. ' + L.goal + '. ' + L.b.map(function (b) { return typeof b === 'object' ? b.t : b; }).join('. '), 'Read Aloud') + '</div>';
     if (L.f) h += '<div style="margin:0 0 16px">' + fig(L.f) + '</div>';
     h += '<div class="card"><ul class="bul">' + L.b.map(function (b) {
-      if (typeof b === 'object') return '<li class="wf"><div class="bt">' + b.t + '</div>' + (b.f ? gaBox(id, b.f) || '<div class="figbox">' + fig(b.f) + '</div>' : '') + '</li>';
+      if (typeof b === 'object') return '<li class="wf"><div class="bt">' + b.t + '</div>' + (b.f ? gaBox(id, b.f, 0, pairOf(b.t)) || '<div class="figbox">' + fig(b.f) + '</div>' : '') + '</li>';
       return '<li>' + b + '</li>';
     }).join('') + '</ul></div>';
     if (L.tips && L.tips.length) h += L.tips.map(function (t) { return '<div class="tip"><b>Tip:</b> ' + t + '</div>'; }).join('');
@@ -315,16 +316,17 @@
     h += '<h3 class="sec">' + I('example') + ' Worked Example' + (L.ex.length > 1 ? 's' : '') + '</h3><p class="mute" style="margin-top:-4px">Try it yourself first, then show one step at a time.</p>';
     L.ex.forEach(function (e, j) {
       h += '<div class="ex" data-ex="' + j + '"><div class="label">Example ' + (j + 1) + ' of ' + L.ex.length + '</div><div class="row" style="align-items:flex-start;gap:16px">' +
-        (e.f ? gaBox(id, e.f) || '<div class="figbox">' + fig(e.f) + '</div>' : '') + '<div style="flex:1 1 260px"><div class="exq">' + e.q + '</div>' + spk(e.q + '. ' + e.steps.join('. ') + '. Answer: ' + e.a, 'Read Aloud') +
+        (e.f ? gaBox(id, e.f, 0, pairOf(e.q)) || '<div class="figbox">' + fig(e.f) + '</div>' : '') + '<div style="flex:1 1 260px"><div class="exq">' + e.q + '</div>' + spk(e.q + '. ' + e.steps.join('. ') + '. Answer: ' + e.a, 'Read Aloud') +
+        (window.KEXPL ? KEXPL.html({ steps: e.steps, answer: e.a, title: 'Show the Steps' }) + '</div></div></div>' :      // 2026-12-12 shared animated steps (kit/explain.js)
         '<ol class="steps">' + e.steps.map(function (s, k) { return '<li' + (k ? ' hidden' : ' hidden') + '>' + s + '</li>'; }).join('') + '</ol><div class="answer" hidden>Answer: ' + e.a + '</div>' +
-        '<div class="row" style="margin-top:8px"><button class="k-btn k-secondary" type="button" data-step>Show Step 1</button><button class="k-btn k-tertiary" type="button" data-all>Show All Steps</button></div></div></div></div>';
+        '<div class="row" style="margin-top:8px"><button class="k-btn k-secondary" type="button" data-step>Show Step 1</button><button class="k-btn k-tertiary" type="button" data-all>Show All Steps</button></div></div></div></div>');
     });
     stepsFor(n).filter(function (k) { return GEO.steps[k].lesson === id || GEO.stepsLesson[id] === k; }).forEach(function (k) { h += '<div class="sec">' + way('#/steps/' + k, 'example', 'Step by step: ' + GEO.steps[k].name, 'Watch a worked solution, then choose each step yourself') + '</div>'; });
     labsFor(n).filter(function (k) { return GEO.labs[k].lesson === id; }).forEach(function (k) { h += '<div class="sec">' + way('#/lab/' + k, 'lab', 'Try it: ' + GEO.labs[k].name, GEO.labs[k].blurb) + '</div>'; });
     h += '<div class="k-next sec"><p class="k-why">Ready? Practice ' + id + ' with hints and step-by-step answers.</p><div class="row"><a class="k-btn k-primary" href="#/p/' + id + '" data-read>' + I('practice') + ' Practice This Lesson</a>' +
       (nextL ? '<a class="k-btn k-secondary" href="#/l/' + nextL.id + '" data-read>Next Lesson: ' + esc(nextL.h) + '</a>' : '<a class="k-btn k-secondary" href="#/test/' + n + '" data-read>Unit ' + n + ' Practice Test</a>') +
       '<a class="k-btn k-tertiary" href="#/u/' + n + '" data-read>Return to Unit</a></div></div></article>';
-    page(h, 'Lesson ' + id); gaInit();
+    page(h, 'Lesson ' + id); gaInit(); if (window.KEXPL) KEXPL.wire(app);
     app.querySelectorAll('[data-read]').forEach(function (a) { a.addEventListener('click', function () { store.read[id] = 1; save(); }); });
     app.querySelectorAll('[data-psty]').forEach(function (b) { b.addEventListener('click', function () {
       var v = b.getAttribute('data-psty'); picStyle(v);
@@ -408,17 +410,20 @@
             if (ch[i].ok) { x.classList.add('k-right'); x.querySelector('.k-mark').textContent = '✓ Correct answer'; }
             else if (i === pick) { x.classList.add('k-wrong'); x.querySelector('.k-mark').textContent = '✗ Your answer'; }
           });
-          var steps = it.sol.length ? '<details' + (c.ok ? '' : ' open') + '><summary>Show the Steps</summary><ol class="steps">' + it.sol.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol></details>' : '';
+          var steps = !it.sol.length ? '' : window.KEXPL ? (c.ok ? '<details class="kxd"><summary>🎬 Watch It Worked Out</summary>' + KEXPL.html({ steps: it.sol, answer: right.t }) + '</details>' : KEXPL.html({ steps: it.sol, answer: right.t, mine: { t: c.t }, auto: true }))      // 2026-12-12 shared animated steps (kit/explain.js, same as Algebra 2): after a mistake they play by themselves
+            : '<details' + (c.ok ? '' : ' open') + '><summary>Show the Steps</summary><ol class="steps">' + it.sol.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol></details>';
           var fb;
           if (c.ok) fb = '<div class="k-fb k-ok"><p class="k-head">✓ Correct!</p><p class="k-line">' + c.why + '</p>' + spk(c.why, 'Read Aloud') + steps + '</div>';
           else fb = '<div class="k-fb k-no"><p class="k-head">✗ Not quite.</p><p class="k-line"><b>You picked ' + 'ABCD'[pick] + ': ' + c.t + '.</b> ' + c.why + '</p>' +
             '<p class="k-line"><b>The correct answer is ' + 'ABCD'[ch.indexOf(right)] + ': ' + right.t + '.</b> ' + right.why + '</p>' + spk('You picked ' + plain(c.t) + '. ' + plain(c.why) + '. The correct answer is ' + plain(right.t) + '. ' + plain(right.why), 'Read Aloud') + steps + '</div>';
           fbEl.innerHTML = fb; symFix(fbEl);
-          if (animOn(it.t, it.f)) {      // animated why (anim.js): plays right away after a miss; a button after a right answer
+          if (window.KEXPL) { KEXPL.wire(fbEl); var dd = fbEl.querySelector('details.kxd'); if (dd) dd.addEventListener('toggle', function () { if (dd.open) { var b = dd.querySelector('[data-kxa="again"]'); if (b) b.click(); } }); }
+          var gpair = pairOf(it.q + ' ' + right.t);
+          if (animOn(it.t, it.f, gpair)) {      // animated why (anim.js): plays right away after a miss; a button after a right answer
             var gw = document.createElement('div'), fbx = fbEl.querySelector('.k-fb');
-            gw.className = 'ga-wrap'; fbx.insertBefore(gw, fbx.querySelector('details'));
-            if (c.ok) { gw.innerHTML = '<button class="k-btn k-secondary" type="button">▶ Watch why</button>'; gw.firstChild.onclick = function () { GEO.anim.player(gw, it.f, { title: '▶ Watch why' }); }; }
-            else GEO.anim.player(gw, it.f, { title: '▶ Watch why' });
+            gw.className = 'ga-wrap'; fbx.insertBefore(gw, fbx.querySelector('.kx, details'));
+            if (c.ok) { gw.innerHTML = '<button class="k-btn k-secondary" type="button">▶ Watch why</button>'; gw.firstChild.onclick = function () { GEO.anim.player(gw, it.f, { title: '▶ Watch why', pair: gpair }); }; }
+            else GEO.anim.player(gw, it.f, { title: '▶ Watch why', pair: gpair });
           }
           var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
           setTimeout(function () { var r = fbEl.getBoundingClientRect(), bar = app.querySelector('.k-actions'), bh = bar ? bar.offsetHeight : 0; if (r.top > innerHeight - bh - 120) window.scrollBy({ top: Math.min(r.top - 120, r.bottom - innerHeight + bh + 16), behavior: rm ? 'auto' : 'smooth' }); }, 30);
@@ -823,11 +828,13 @@
 
   /* ================= 2026-12-11 shared study tools (kit/arcade.js, kit/present.js, kit/printtest.js): this site's questions and cards in the kit's common format ================= */
   /* animated explanations (anim.js, 2026-12-12): sample lesson first, more lessons as Colleen approves them */
-  var ANIM_L = { '3.2': 1 };
-  function animOn(t, f) { return !!(window.GEO && GEO.anim && ANIM_L[t] && on2('anim') && GEO.anim.can(f)); }
+  var ANIM_L = { '3.1': 1, '3.2': 1, '3.3': 1, '5.1': 1 };
+  // the two angles a question or sentence is about: ∠2 and ∠6 (used when the figure numbers all 8 angles)
+  function pairOf(text) { var m = String(text || '').replace(/<[^>]+>/g, '').match(/∠\s*\d/g) || [], u = []; m.forEach(function (x) { var d = +x.replace(/\D/g, ''); if (u.indexOf(d) < 0) u.push(d); }); return u.length === 2 ? u : null; }
+  function animOn(t, f, pair) { return !!(window.GEO && GEO.anim && ANIM_L[t] && on2('anim') && GEO.anim.can(f, pair)); }
   var GA = [];
-  function gaBox(t, f, cls) { if (!animOn(t, f)) return null; return '<div class="' + (cls || 'figbox') + ' gabox" data-ga="' + (GA.push(f) - 1) + '"></div>'; }
-  function gaInit(root) { (root || app).querySelectorAll('[data-ga]').forEach(function (el) { var f = GA[+el.getAttribute('data-ga')]; el.removeAttribute('data-ga'); if (f) GEO.anim.player(el, f, { title: '▶ Watch it' }); }); }
+  function gaBox(t, f, cls, pair) { if (!animOn(t, f, pair)) return null; return '<div class="' + (cls || 'figbox') + ' gabox" data-ga="' + (GA.push({ f: f, pair: pair }) - 1) + '"></div>'; }
+  function gaInit(root) { (root || app).querySelectorAll('[data-ga]').forEach(function (el) { var o = GA[+el.getAttribute('data-ga')]; el.removeAttribute('data-ga'); if (o) GEO.anim.player(el, o.f, { title: '▶ Watch it', pair: o.pair }); }); }
   function on2(id) { return !window.ASLF || window.ASLF.show(id) !== false; }      // Teacher Portal switch for a whole page (ready, sheet)
   function kitOn(id, g) { return !!window[g] && unitOpen(id); }
   function kFig(f) { try { return f ? GEO.fig(f) : ''; } catch (e) { return ''; } }

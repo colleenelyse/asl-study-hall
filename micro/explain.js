@@ -14,6 +14,12 @@ window.MI = window.MI || {};
   function hl(p, y, col, lab) { p.line(0, y, 9.6, y, col, lab, { w: 2.6, lx: -4, ly: -6, anchor: 'end' }); }
   function hr(p, y, col, lab, xm) { p.line(0, y, xm || 10, y, col, '', { w: 2.6 }); p.text((xm || 10) + 0.15, y - 0.12, lab, col, 'start', 12.5); }
   function rect(p, x1, y1, x2, y2, fill, lab) { p.area([[x1, y1], [x2, y1], [x2, y2], [x1, y2]], fill, lab, (x1 + x2) / 2, (y1 + y2) / 2 - 0.15); }
+  function nline(p, y, title) { p.line(0.6, y, 9.4, y, C.ax, '', { w: 2.2 }); [-2, -1, 0, 1, 2].forEach(function (v) { var x = 5 + 1.4 * v; p.line(x, y - 0.18, x, y + 0.18, C.ax, '', { w: 2 }); p.text(x, y - 0.75, String(v), C.txt, 'middle', 11.5); }); p.text(0.6, y + 1.35, title, WHITE, 'start', 13.5); }
+  function zone(p, y, a, b, col, lab, ex) { var x1 = 5 + 1.4 * Math.max(a, -3), x2 = 5 + 1.4 * Math.min(b, 3); p.line(x1 + 0.06, y, x2 - 0.06, y, col, '', { w: 6 }); p.text((x1 + x2) / 2, y + 0.45, lab, col, 'middle', 12); p.text((x1 + x2) / 2, y - 1.35, ex, col, 'middle', 11); }
+  function col(p, x, head, lines, c) { rect(p, x - 1.15, 1, x + 1.15, 8.6, 'rgba(255,255,255,.05)'); p.path([[x - 1.15, 1], [x + 1.15, 1], [x + 1.15, 8.6], [x - 1.15, 8.6], [x - 1.15, 1]], c, '', { w: 2 }); head.forEach(function (h, i) { p.text(x, 7.8 - i * 0.62, h, c, 'middle', 11.5); }); lines.forEach(function (l, i) { p.text(x, 5.9 - i * 0.85, l, i === lines.length - 1 ? WARN : WHITE, 'middle', 11.5); }); }
+  function cell(p, x, y, name, ex, c) { p.text(x, y + 0.3, name, c, 'middle', 14); p.text(x, y - 0.6, 'e.g. ' + ex, WHITE, 'middle', 12); }
+  function lrA(q) { return 3 + 0.12 * (q - 5) * (q - 5); }
+  function sratc(p, c) { p.fn(function (q) { return lrA(c) + 1.0 * (q - c) * (q - c); }, c - 1.35, c + 1.35, C.atc, c === 2 ? 'SRATC' : '', { w: 2.4, lx: -20, ly: -8 }); }
   function ppcF(r1, r2) { return function (x) { return x >= r1 ? 0 : r2 * Math.sqrt(1 - x * x / (r1 * r1)); }; }
 
   var S = {
@@ -159,6 +165,106 @@ window.MI = window.MI || {};
       { cap: 'The 6th shot is worth more to society than it costs, but it is never made. That lost value is deadweight loss.', draw: function (p) { p.area([[5, 5], [6, 6], [5, 7]], F.dwl, '', 0, 0); p.text(4.1, 6.1, 'DWL', WHITE, 'end', 11.5); } },
       { cap: 'The fix: a $2 per-shot subsidy lowers the cost, so people get the best amount, 6.', draw: function (p) { p.text(0.4, 9.3, 'Subsidy = outside benefit', WARN, 'start', 12.5); } }
     ] },
+    /* ---------- 2026-12-12 second batch: the rest of the topics ---------- */
+    scarcity: { title: 'Scarcity', noAxes: true, steps: [
+      { cap: 'People’s wants have no end, but the resources to meet them are limited.', draw: function (p) { rect(p, 0.6, 0.9, 2.2, 9.2, 'rgba(74,176,245,.7)'); rect(p, 2.8, 0.9, 4.4, 4, 'rgba(242,102,139,.7)'); p.text(1.4, 0.3, 'Wants', C.d, 'middle', 13); p.text(3.6, 0.3, 'Resources', C.s, 'middle', 13); p.arrow(1.4, 9.2, 1.4, 9.9, C.d); } },
+      { cap: 'The gap between them is scarcity. Every person, business, and country faces it.', draw: function (p) { p.arrow(4.75, 4.1, 4.75, 9.1, WARN); p.text(5.05, 6.6, 'Scarcity: the gap', WARN, 'start', 14); } },
+      { cap: 'The resources are the four factors of production: land, labor, capital, and entrepreneurship.', draw: function (p) { [['Land: natural resources', 4.6], ['Labor: people’s work', 3.7], ['Capital: tools and machines', 2.8], ['Entrepreneurship: ideas and risk', 1.9]].forEach(function (x) { p.text(5.2, x[1], x[0], WHITE, 'start', 12.5); }); } },
+      { cap: 'Because of scarcity, every choice gives something up. The next-best thing you give up is the opportunity cost.', draw: function (p) { p.text(5.05, 8.6, 'Choose one thing →', GOOD, 'start', 13); p.text(5.05, 7.9, 'give up the next best', GOOD, 'start', 13); } }
+    ] },
+    flow: { title: 'The circular flow', noAxes: true, steps: [
+      { cap: 'Two groups trade with each other: households (people) and firms (businesses).', draw: function (p) { rect(p, 0.4, 3.6, 3.4, 6.4, 'rgba(74,176,245,.25)', 'Households'); rect(p, 6.6, 3.6, 9.6, 6.4, 'rgba(242,102,139,.25)', 'Firms'); } },
+      { cap: 'In the product market, firms sell goods and services, and households pay for them.', draw: function (p) { p.path([[8.1, 6.5], [8.1, 9.1], [2.2, 9.1]], GOOD, '', { w: 2.6 }); p.arrow(1.9, 9.1, 1.9, 6.6, GOOD); p.text(5, 9.35, 'Goods and services', GOOD, 'middle', 12); p.path([[2.7, 6.5], [2.7, 7.9], [7.3, 7.9]], WARN, '', { w: 2.6 }); p.arrow(7.3, 7.9, 7.3, 6.6, WARN); p.text(5, 7.45, '$ Spending', WARN, 'middle', 12); p.text(5, 8.45, 'PRODUCT MARKET', WHITE, 'middle', 12.5); } },
+      { cap: 'In the factor market, households sell land, labor, and capital, and firms pay wages, rent, interest, and profit.', draw: function (p) { p.path([[1.9, 3.5], [1.9, 0.9], [7.8, 0.9]], C.d, '', { w: 2.6 }); p.arrow(8.1, 0.9, 8.1, 3.4, C.d); p.text(5, 0.45, 'Land, labor, capital', C.d, 'middle', 12); p.path([[7.3, 3.5], [7.3, 2.1], [2.7, 2.1]], WARN, '', { w: 2.6 }); p.arrow(2.7, 2.1, 2.7, 3.4, WARN); p.text(5, 2.35, '$ Income', WARN, 'middle', 12); p.text(5, 1.4, 'FACTOR MARKET', WHITE, 'middle', 12.5); } },
+      { cap: 'In a market economy, buyers and sellers make these choices through prices. In a command economy, the government decides what to make, how, and for whom.', draw: function () {} }
+    ] },
+    costben: { title: 'Thinking at the margin', y: 'Value of each extra hour', x: 'Hour of studying', xmax: 6, ymax: 11, steps: [
+      { cap: 'Each extra hour of studying helps, but a little less each time: the marginal benefit (MB) falls: 10, 8, 6, 4, 2.', draw: function (p) { [10, 8, 6, 4, 2].forEach(function (h, i) { rect(p, i + 0.6, 0, i + 0.98, h, 'rgba(62,207,142,.75)', String(h)); }); p.text(5.2, 10.2, '■ MB', GOOD, 'start', 12.5); } },
+      { cap: 'Each extra hour also costs more (you give up more sleep and fun): the marginal cost (MC) rises: 3, 4, 5, 6, 7.', draw: function (p) { [3, 4, 5, 6, 7].forEach(function (h, i) { rect(p, i + 1.02, 0, i + 1.4, h, 'rgba(242,102,139,.75)', String(h)); }); p.text(5.2, 9.3, '■ MC', C.s, 'start', 12.5); } },
+      { cap: 'Hours 1, 2, and 3 are worth it: MB is bigger than MC.', draw: function (p) { [1, 2, 3].forEach(function (k) { p.text(k, 10.6, '✓', GOOD, 'middle', 16); }); } },
+      { cap: 'Hour 4 is not: MB (4) is less than MC (6). Stop at 3 hours, the last hour where MB ≥ MC.', draw: function (p) { p.text(4, 10.6, '✗', BAD, 'middle', 16); p.vguide(3.5, 10, 'Stop here', WARN); } },
+      { cap: 'Sunk costs, money or time already spent that you cannot get back, do not change this choice. Only what comes next counts.', draw: function () {} }
+    ] },
+    pes: { title: 'Elasticity of supply: short run vs. long run', y: 'Price', x: 'Quantity', steps: [
+      { cap: 'In the short run, sellers cannot build or hire much more, so supply is steep (inelastic).', draw: function (p) { Dl(p, 0, 'D₁'); p.line(2.6, 0.2, 7.4, 9.8, C.s, 'S short run', { w: 3, lx: -40, ly: -6 }); p.dot(5, 5, '', WHITE); } },
+      { cap: 'Demand increases: D₁ shifts to D₂.', draw: function (p) { Dl(p, 2, 'D₂', { col: GOOD }); p.arrow(3.2, 6.8, 5, 6.8, GOOD); } },
+      { cap: 'With steep short-run supply, the price jumps a lot (to about $6.33) and quantity barely moves.', draw: function (p) { p.dot(5.67, 6.33, '', C.s); p.hguide(5.67, 6.33, '$6.33', C.s); } },
+      { cap: 'In the long run, sellers can build more and new sellers can join, so supply is flatter (more elastic).', draw: function (p) { p.line(0, 3, 10, 7, C.avc, 'S long run', { w: 3, dash: true, lx: -70, ly: 22 }); } },
+      { cap: 'With long-run supply, the same demand increase raises the price less (about $5.57) and the quantity more.', draw: function (p) { p.dot(6.43, 5.57, '', C.avc); p.hguide(6.43, 5.57, '$5.57', C.avc); } }
+    ] },
+    otherel: { title: 'Income and cross-price elasticity', noAxes: true, steps: [
+      { cap: 'Income elasticity = % change in quantity ÷ % change in income. Its sign tells you what kind of good it is.', draw: function (p) { nline(p, 7, 'Income elasticity'); } },
+      { cap: 'Below 0 = inferior (buy less as income rises). 0 to 1 = normal necessity. Above 1 = luxury.', draw: function (p) { zone(p, 7, -3, 0, BAD, 'Inferior', 'bus rides'); zone(p, 7, 0, 1, WARN, 'Necessity', 'milk'); zone(p, 7, 1, 3, GOOD, 'Luxury', 'cruises'); } },
+      { cap: 'Cross-price elasticity = % change in quantity of one good ÷ % change in price of another.', draw: function (p) { nline(p, 2.6, 'Cross-price elasticity'); } },
+      { cap: 'Positive = substitutes (coffee gets pricier, people buy more tea). Negative = complements (buns get pricier, people buy fewer hot dogs).', draw: function (p) { zone(p, 2.6, -3, 0, C.mr, 'Complements', 'hot dogs + buns'); zone(p, 2.6, 0, 3, C.d, 'Substitutes', 'coffee + tea'); } },
+      { cap: 'Example: income rises 10% and cruise trips rise 25%. 25 ÷ 10 = 2.5, above 1, so cruises are a luxury.', draw: function (p) { p.dot(5 + 1.4 * 2.5, 7, '2.5', WHITE, -8, -26); } }
+    ] },
+    tp: { title: 'Diminishing marginal returns', y: 'Total meals per hour', x: 'Cooks in one kitchen', xmax: 7, ymax: 54, steps: [
+      { cap: 'One kitchen, more and more cooks. Total product (TP) is all the meals they make together.', draw: function (p) { var T = [0, 10, 24, 36, 44, 48, 48]; p.path(T.map(function (y, x) { return [x, y]; }), C.d, 'TP', { w: 3, lx: 6, ly: 4 }); T.forEach(function (y, x) { p.dot(x, y, '', C.d); }); } },
+      { cap: 'Marginal product (MP) is what one more cook adds. The 2nd cook adds more than the 1st (+14 vs. +10): they can split the jobs.', draw: function (p) { p.text(0.3, 7, '+10', GOOD, 'middle', 12.5); p.text(1.3, 19.5, '+14', GOOD, 'middle', 12.5); } },
+      { cap: 'Then each new cook adds less: +12, +8, +4. The cooks are not worse; they crowd the same stove. That is diminishing marginal returns.', draw: function (p) { p.text(2.3, 33, '+12', WARN, 'middle', 12.5); p.text(3.3, 43, '+8', WARN, 'middle', 12.5); p.text(4.3, 49, '+4', BAD, 'middle', 12.5); } },
+      { cap: 'The 6th cook adds nothing (MP = 0), so TP is at its highest. It happens in the short run, when at least one input (the kitchen) is fixed.', draw: function (p) { p.text(5.5, 51.5, '+0', BAD, 'middle', 12.5); p.dot(6, 48, 'TP peaks', WHITE, -30, 20); } }
+    ] },
+    costs: { title: 'Short-run cost curves', y: 'Cost per unit', x: 'Quantity', steps: [
+      { cap: 'Average fixed cost (AFC) always falls: the same rent is spread over more and more units.', draw: function (p) { p.fn(K.AFC, 1.05, 9.8, C.afc, 'AFC', { w: 3, lx: 4, ly: 4 }); } },
+      { cap: 'Average variable cost (AVC) falls at first, then rises because of diminishing returns: a U shape.', draw: function (p) { p.fn(K.AVC, 0.5, 9.8, C.avc, 'AVC', { w: 3, lx: 4, ly: 8 }); } },
+      { cap: 'Average total cost (ATC) = AVC + AFC. The gap between ATC and AVC is AFC, so it shrinks as quantity grows.', draw: function (p) { p.fn(K.ATC, 1.3, 9.8, C.atc, 'ATC', { w: 3, lx: 4, ly: -4 }); p.line(8, K.AVC(8), 8, K.ATC(8), WHITE, '', { w: 2 }); p.text(8.15, (K.AVC(8) + K.ATC(8)) / 2 - 0.1, '= AFC', WHITE, 'start', 11.5); } },
+      { cap: 'Marginal cost (MC) is shaped like a check mark. It crosses AVC and ATC at their lowest points.', draw: function (p) { p.fn(K.MC, 1, 9.6, C.mc, 'MC', { w: 3 }); p.dot(6, K.AVC(6), '', WHITE); p.dot(K.minATCq, K.minATC, '', WHITE); } },
+      { cap: 'Why: if the next unit costs less than the average, it pulls the average down. If it costs more, it pulls the average up.', draw: function () {} }
+    ] },
+    lrc: { title: 'Long-run costs and economies of scale', y: 'Average cost', x: 'Quantity (size of the business)', steps: [
+      { cap: 'A small shop has its own short-run average cost curve (SRATC).', draw: function (p) { sratc(p, 2); } },
+      { cap: 'Bigger buildings and more machines give new short-run curves. In the long run, a firm can pick any size.', draw: function (p) { sratc(p, 5); sratc(p, 8); } },
+      { cap: 'The long-run average total cost curve (LRATC) traces the lowest cost for each quantity.', draw: function (p) { p.fn(lrA, 0.8, 9.5, WHITE, 'LRATC', { w: 3.2, lx: 6, ly: 10 }); } },
+      { cap: 'Falling LRATC = economies of scale (bulk buying, special jobs). Flat = constant returns to scale. Rising = diseconomies of scale (too big to manage well).', draw: function (p) { p.text(1.6, 8.6, 'Economies', GOOD, 'middle', 12.5); p.text(5, 1.9, 'Constant', WARN, 'middle', 12.5); p.text(8.4, 8.6, 'Diseconomies', BAD, 'middle', 12.5); } }
+    ] },
+    profit: { title: 'Accounting vs. economic profit', y: 'Thousands of dollars per year', x: '', xmax: 10, ymax: 112, steps: [
+      { cap: 'A bakery owner takes in $100,000 in revenue in a year.', draw: function (p) { rect(p, 0.6, 0, 2.4, 100, 'rgba(166,133,242,.75)', '$100k'); p.text(1.5, 104, 'Revenue', C.avc, 'middle', 12.5); } },
+      { cap: 'Explicit costs are the bills she pays: $60,000 for flour, rent, and workers. Accounting profit = $100k − $60k = $40k.', draw: function (p) { rect(p, 3.3, 0, 5.1, 60, 'rgba(242,102,139,.75)', 'Explicit $60k'); rect(p, 6, 0, 7.8, 40, 'rgba(62,207,142,.4)', ''); p.text(7.95, 22, 'Accounting', GOOD, 'start', 11.5); p.text(7.95, 15, 'profit $40k', GOOD, 'start', 11.5); } },
+      { cap: 'Implicit costs are opportunity costs: she gave up a $30,000 job to run the bakery. They count too.', draw: function (p) { rect(p, 3.3, 60, 5.1, 90, 'rgba(245,197,55,.75)', 'Implicit $30k'); p.text(4.2, 94, 'Costs', C.s, 'middle', 12.5); } },
+      { cap: 'Economic profit = revenue − explicit − implicit costs = $10k: the top slice of her accounting profit. She earns $10k more than in her next-best job.', draw: function (p) { rect(p, 6, 0, 7.8, 30, 'rgba(245,197,55,.55)', 'Implicit'); rect(p, 6, 30, 7.8, 40, 'rgba(62,207,142,.95)', ''); p.text(7.95, 41, 'Economic', WHITE, 'start', 11.5); p.text(7.95, 34, 'profit $10k', WHITE, 'start', 11.5); } },
+      { cap: 'Economic profit of zero is called normal profit: she earns exactly what she could elsewhere, so staying is still worth it.', draw: function () {} }
+    ] },
+    structures: { title: 'The four market structures', noAxes: true, steps: [
+      { cap: 'Markets range from many small sellers to just one.', draw: function (p) { p.arrow(5, 9.5, 9.7, 9.5, WHITE); p.arrow(5, 9.5, 0.3, 9.5, WHITE); p.text(5, 9.8, 'more sellers ← → fewer sellers', WHITE, 'middle', 12); } },
+      { cap: 'Perfect competition: many firms, identical products, no control over price (price takers). Example: wheat farms.', draw: function (p) { col(p, 1.25, ['Perfect', 'competition'], ['Many firms', 'Same product', 'Price taker', 'Wheat'], GOOD); } },
+      { cap: 'Monopolistic competition: many firms, products a bit different, some control over price. Example: pizza places.', draw: function (p) { col(p, 3.75, ['Monopolistic', 'competition'], ['Many firms', 'Different', 'products', 'Pizza shops'], C.d); } },
+      { cap: 'Oligopoly: a few big firms that watch each other closely. Example: airlines.', draw: function (p) { col(p, 6.25, ['Oligopoly'], ['A few firms', 'Watch each', 'other', 'Airlines'], WARN); } },
+      { cap: 'Monopoly: one firm, no close substitutes, and high barriers that keep others out. Example: the local water company.', draw: function (p) { col(p, 8.75, ['Monopoly'], ['One firm', 'No close', 'substitutes', 'Local water'], BAD); } }
+    ] },
+    pdisc: { title: 'Price discrimination', y: 'Price', x: 'Quantity', steps: [
+      { cap: 'A monopoly with one price makes 4 units and charges $6. Buyers keep some consumer surplus (blue), and deadweight loss is lost (yellow).', draw: function (p) { p.line(0, 10, 9.6, 0.4, C.d, 'D', { w: 3, lx: 4, ly: 4 }); p.line(0, 10, 5, 0, C.mr, 'MR', { w: 3, lx: 4, ly: -2 }); hl(p, 2, C.mc, 'MC = $2'); p.area([[0, 10], [4, 6], [0, 6]], F.cs, 'CS', 1.2, 7); p.area([[4, 6], [8, 2], [4, 2]], F.dwl, 'DWL', 5.2, 3.2); p.dot(4, 6, '$6', WHITE); } },
+      { cap: 'Perfect price discrimination: charge each buyer the most they will pay. Selling one more no longer cuts the price for others, so MR = demand.', draw: function (p) { p.text(4.6, 8.9, 'MR = D now', C.d, 'start', 13); } },
+      { cap: 'So the firm makes 8 units, where demand meets MC: the efficient amount. No deadweight loss.', draw: function (p) { p.dot(8, 2, '', GOOD); p.vguide(8, 2, 'Q = 8', GOOD); } },
+      { cap: 'But every bit of surplus becomes the firm’s profit (green). Consumer surplus falls to zero. Student and senior discounts are milder versions of this.', draw: function (p) { p.area([[0, 10], [8, 2], [0, 2]], '#1f6b4f', 'All profit', 2.4, 4.6); p.line(0, 10, 8, 2, C.d, '', { w: 3 }); } }
+    ] },
+    moncomp: { title: 'Monopolistic competition: short run to long run', y: 'Price and cost', x: 'Quantity', steps: [
+      { cap: 'A pizza place’s marginal cost (MC) and average total cost (ATC).', draw: function (p) { p.fn(K.MC, 1, 9.6, C.mc, 'MC', { w: 3 }); p.fn(K.ATC, 1.3, 9.8, C.atc, 'ATC', { w: 3, lx: 4, ly: -4 }); } },
+      { cap: 'Its pizza is a little different from everyone else’s, so its demand slopes down, with MR below it.', draw: function (p) { p.line(0, 9, 9.6, 1.32, C.d, 'D₁', { w: 3, lx: 4, ly: 4 }); p.line(0, 9, 5.6, 0.04, C.mr, 'MR₁', { w: 2.6, lx: 4, ly: -2 }); } },
+      { cap: 'Short run: it makes about 4.8 pizzas where MR = MC and charges $5.19, above ATC ($4.65). Economic profit (green).', draw: function (p) { rect(p, 0, 4.65, 4.77, 5.19, F.profit, ''); p.dot(4.77, 5.19, '$5.19', WHITE, 8, -6); p.text(2.4, 5.45, 'Profit', GOOD, 'middle', 11.5); } },
+      { cap: 'Profit attracts new pizza places. Each one takes some customers, so this shop’s demand shifts left (D₂).', draw: function (p) { p.line(0, 8.44, 9.6, 0.76, GOOD, 'D₂', { w: 3, dash: true, lx: -26, ly: 16 }); p.arrow(6.4, 4.4, 5.6, 3.8, GOOD); } },
+      { cap: 'Long run: demand just touches ATC, so P = ATC ($4.85) and economic profit is zero. It makes less than the lowest-cost amount: excess capacity.', draw: function (p) { p.dot(4.49, 4.85, '', GOOD); p.vguide(4.49, 4.85, 'P = ATC', GOOD); p.dot(K.minATCq, K.minATC, '', WHITE); p.brace(4.49, K.minATCq, 1.3, 'Excess capacity', WARN); } }
+    ] },
+    derived: { title: 'Derived demand for workers', y: 'Wage', x: 'Number of bakers', steps: [
+      { cap: 'The market for bakers: demand for bakers (their MRP) and the supply of bakers. The wage settles at $5.', draw: function (p) { Dl(p, 0, 'D = MRP'); Sl(p, 0, 'S'); p.dot(5, 5, '', WHITE); p.guide(5, 5, '', 'W₁'); } },
+      { cap: 'Bakeries hire bakers only because people buy bread. That is derived demand.', draw: function (p) { p.text(3.4, 9.5, 'Bread demand → baker demand', WARN, 'start', 12.5); } },
+      { cap: 'More people buy bread, so bread’s price rises. Each baker’s MRP (MP × price) rises, and demand for bakers shifts right.', draw: function (p) { Dl(p, 2, 'D₂', { col: GOOD }); p.arrow(3.4, 6.6, 5.2, 6.6, GOOD); } },
+      { cap: 'New equilibrium: a higher wage ($6) and more bakers hired. Workers getting more productive would do the same thing.', draw: function (p) { p.dot(6, 6, '', GOOD); p.guide(6, 6, '', 'W₂', GOOD); } }
+    ] },
+    monopsony: { title: 'Monopsony: the only employer', y: 'Wage', x: 'Workers', steps: [
+      { cap: 'Workers’ MRP (demand for labor) and the supply of workers. With many employers, the wage would be $6 with 5 workers.', draw: function (p) { p.line(0, 10, 9.6, 2.32, C.d, 'MRP', { w: 3, lx: 4, ly: 4 }); p.line(0, 2, 9.6, 9.68, C.s, 'S', { w: 3, lx: 4, ly: 4 }); p.dot(5, 6, 'Competitive', WHITE, 8, 16); } },
+      { cap: 'A monopsony is the only employer in town. To hire one more worker it must raise the wage for everyone, so its marginal cost of labor (MCL) is above supply.', draw: function (p) { p.line(0, 2, 5, 10, C.mc, 'MCL', { w: 3, lx: 4, ly: 4 }); } },
+      { cap: 'It hires where MRP = MCL: about 3.3 workers.', draw: function (p) { p.dot(3.33, 7.33, 'MRP = MCL', WHITE, 10, -18); p.vguide(3.33, 7.33, 'Hire 3.3', WHITE); } },
+      { cap: 'Then it pays only the wage on the supply curve: about $4.67. Fewer workers and a lower wage than a competitive market.', draw: function (p) { p.dot(3.33, 4.67, '', BAD); p.hguide(3.33, 4.67, '$4.67', BAD); } }
+    ] },
+    pubgoods: { title: 'Public goods and the free rider', noAxes: true, steps: [
+      { cap: 'Two questions sort every good. Rival: does my use leave less for you? Excludable: can people who do not pay be kept out?', draw: function (p) {
+        p.path([[2, 9], [10, 9], [10, 1], [2, 1], [2, 9]], C.ax, '', { w: 1.6 }); p.line(6, 9, 6, 1, C.ax, '', { w: 1.6 }); p.line(2, 5, 10, 5, C.ax, '', { w: 1.6 });
+        p.text(4, 9.45, 'Rival', WHITE, 'middle', 13); p.text(8, 9.45, 'Not rival', WHITE, 'middle', 13); p.text(1.9, 7, 'Excludable', WHITE, 'end', 12.5); p.text(1.9, 3, 'Not excludable', WHITE, 'end', 12.5); } },
+      { cap: 'Private goods are rival and excludable: a slice of pizza. Markets handle these well.', draw: function (p) { cell(p, 4, 7, 'Private good', 'pizza slice', C.d); } },
+      { cap: 'Club goods: excludable but not rival, like a streaming service. Common resources: rival but not excludable, like fish in the ocean (easy to overuse).', draw: function (p) { cell(p, 8, 7, 'Club good', 'streaming', C.avc); cell(p, 4, 3, 'Common resource', 'ocean fish', WARN); } },
+      { cap: 'Public goods are neither: national defense, a fireworks show. People can enjoy them without paying (free riders), so markets make too little. Government often provides them.', draw: function (p) { cell(p, 8, 3, 'Public good', 'fireworks show', GOOD); } }
+    ] },
     lorenz: { title: 'The Lorenz curve and inequality', y: 'Share of all income (%)', x: 'Share of people, poorest first (%)', steps: [
       { cap: 'Line people up from poorest to richest. If income were shared equally, the poorest 50% would get 50%: the line of equality.', draw: function (p) { p.line(0, 0, 10, 10, WHITE, 'Equality', { w: 2.4, dash: true, lx: -70, ly: -6 }); } },
       { cap: 'Real incomes bend below that line: here the poorest 40% earn only 15% of the income. That curve is the Lorenz curve.', draw: function (p) { p.path([[0, 0], [2, 0.5], [4, 1.5], [6, 3], [8, 5.5], [10, 10]], C.d, 'Lorenz', { w: 3, labAt: 4, lx: 6, ly: 14 }); p.dot(4, 1.5, '40% → 15%', C.d, 8, 18); } },
@@ -169,9 +275,12 @@ window.MI = window.MI || {};
   /* which walkthroughs go with each topic (first = default), and which go with a question's graph id */
   var TOPIC = { '1.3': ['ppc'], '1.4': ['compadv'], '1.6': ['mu'], '2.1': ['demand'], '2.2': ['supply'], '2.3': ['ped'], '2.6': ['surplus'], '2.7': ['shiftd', 'shifts'],
     '2.8': ['ceiling', 'floor', 'tax'], '2.9': ['world'], '3.5': ['pc'], '3.6': ['shutdown', 'pc'], '3.7': ['pc', 'shutdown'], '4.2': ['monopoly'], '4.5': ['game'],
-    '5.2': ['mrp'], '5.3': ['mrp'], '6.1': ['negext', 'posext'], '6.2': ['negext', 'posext'], '6.4': ['tax', 'negext'], '6.5': ['lorenz'] };
+    '5.2': ['derived', 'mrp'], '5.3': ['mrp'], '6.1': ['negext', 'posext'], '6.2': ['negext', 'posext'], '6.4': ['tax', 'negext'], '6.5': ['lorenz'],
+    '1.1': ['scarcity'], '1.2': ['flow'], '1.5': ['costben'], '2.4': ['pes'], '2.5': ['otherel'], '3.1': ['tp'], '3.2': ['costs'], '3.3': ['lrc'], '3.4': ['profit'],
+    '4.1': ['structures'], '4.3': ['pdisc'], '4.4': ['moncomp'], '5.1': ['derived', 'mrp'], '5.4': ['monopsony'], '6.3': ['pubgoods'] };
   var BYG = { 'sd-d-up': 'shiftd', 'sd-d-down': 'demand', 'sd-s-up': 'supply', 'sd-s-down': 'shifts', 'sd-ceiling': 'ceiling', 'sd-floor': 'floor', 'sd-tax': 'tax', 'sd-world': 'world', 'sd-tariff': 'world',
-    'sd-surplus-areas': 'surplus', sd: 'shiftd', elasticity: 'ped', ppc: 'ppc', 'ppc-out': 'ppc', 'pc-profit': 'pc', 'pc-loss': 'shutdown', monopoly: 'monopoly', 'neg-ext': 'negext', 'pos-ext': 'posext', lorenz: 'lorenz', mrp: 'mrp' };
+    'sd-surplus-areas': 'surplus', sd: 'shiftd', elasticity: 'ped', ppc: 'ppc', 'ppc-out': 'ppc', 'pc-profit': 'pc', 'pc-loss': 'shutdown', monopoly: 'monopoly', 'ext-neg': 'negext', 'ext-pos': 'posext', lorenz: 'lorenz', 'labor-pc': 'mrp',
+    'pc-shutdown': 'shutdown', 'elasticity-extremes': 'ped', pes: 'pes', 'tp-mp': 'tp', costs: 'costs', lratc: 'lrc', 'monop-comp-sr': 'moncomp', 'monop-comp-lr': 'moncomp', 'price-disc': 'pdisc', 'labor-shift': 'derived', monopsony: 'monopsony', 'min-wage': 'floor' };
   /* a question about negative or positive externalities, ceilings or floors, gets the matching picture even without a graph id */
   function byWords(it) { var q = String(it.q || '').toLowerCase();
     if (/positive externalit|external benefit|spillover benefit|vaccin|flu shot/.test(q)) return 'posext';
@@ -182,6 +291,16 @@ window.MI = window.MI || {};
     if (/per-unit tax|excise tax|\btax on sellers/.test(q)) return 'tax';
     if (/shut ?down|average variable cost|\bavc\b/.test(q)) return 'shutdown';
     if (/dominant strategy|nash|payoff/.test(q)) return 'game';
+    if (/monopsony/.test(q)) return 'monopsony';
+    if (/public good|free.rider|nonrival|non-rival|nonexcludable|common resource/.test(q)) return 'pubgoods';
+    if (/price discriminat/.test(q)) return 'pdisc';
+    if (/monopolistic/.test(q)) return 'moncomp';
+    if (/economies of scale|diseconomies|long-run average/.test(q)) return 'lrc';
+    if (/implicit cost|economic profit|accounting profit|normal profit/.test(q)) return 'profit';
+    if (/income elasticit|cross-price|inferior good|luxury/.test(q)) return 'otherel';
+    if (/diminishing marginal returns|marginal product|total product/.test(q)) return 'tp';
+    if (/sunk cost/.test(q)) return 'costben';
+    if (/derived demand/.test(q)) return 'derived';
     return null; }
 
   var CSS = '.xpl{background:#0f1126;border:2px solid #3a3f78;border-radius:14px;padding:10px 12px 12px;margin-top:12px}' +
