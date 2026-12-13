@@ -9,7 +9,7 @@
    KMOVE.find(text, more) → spec or null      reads an equation out of a question (vertex, intercept, or standard form; |x| or x²)
      spec = { fam: 'abs' | 'sq', a, h, k, pts: ['yint', 'sym', 'xint'] }
    KMOVE.fromFig(fig, text) → spec or null   the same, from a figure's one curve (fig.fn[0].e, like '-(x - 1)*(x - 1) + 9')
-   KMOVE.html(spec, o) → html     o.auto: plays when it scrolls into view    o.title
+   KMOVE.html(spec, o) → html     o.auto: plays when it scrolls into view    o.title    o.mine: the student's wrong graph (a spec): drawn in red at the end, with a move-by-move difference list
    KMOVE.wire(root)               starts every graph inside root
    Nothing is saved or sent anywhere. Reduced motion: the finished graph and the list of moves, nothing moves. */
 (function () {
@@ -26,6 +26,7 @@
     '.km-eq .on{color:#ffe49a}' +
     '.km-list{margin:8px 0 0;padding-left:1.3em;line-height:1.7;color:var(--k-mute,#a4aaca)}.km-list li.on{color:var(--k-ink,#eef0fa);font-weight:800}.km-list li.done{color:var(--k-ink,#eef0fa)}' +
     '.km-key{display:flex;flex-wrap:wrap;gap:12px;font-size:14px;color:var(--k-mute,#a4aaca);margin-top:6px}.km-key i{display:inline-block;width:22px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}' +
+    '.km-diff{margin-top:10px}@keyframes kmfade{from{opacity:0}to{opacity:1}}' +
     '@media (max-width:640px){.km-body{grid-template-columns:1fr}.km-top h4{flex-basis:100%}.km-top button{padding:4px 10px;font-size:14px}}';
   function css() { if (document.getElementById('kmcss')) return; var s = document.createElement('style'); s.id = 'kmcss'; s.textContent = CSS; document.head.appendChild(s); }
   function still() { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
@@ -43,7 +44,7 @@
   /* ---------- reading an equation out of a question ---------- */
   function norm(t) {
     return String(t || '').replace(/<sup>2<\/sup>/g, '²').replace(/<sup>3<\/sup>/g, '³').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ')
-      .replace(/[−–]/g, '-').replace(/\s+/g, '');
+      .replace(/[−–]/g, '-').replace(/([A-Za-z])\s+(?=(?:y|[fgh]\(x\))\s*=)/g, '$1;').replace(/\s+/g, '');      // keep a break before "y =" so "to get y =" still reads
   }
   function num(s, dflt) {
     if (s == null || s === '' ) return dflt;
@@ -121,7 +122,7 @@
   function view(p) {
     var x0 = Math.min(-5, Math.floor(p.h) - 5), x1 = Math.max(5, Math.ceil(p.h) + 5), lo = Math.min(0, p.k), hi = Math.max(0, p.k);
     var y0 = p.a > 0 ? lo - 2 : lo - 7, y1 = hi + 7;
-    (p.extra || []).forEach(function (q) { x0 = Math.min(x0, q[0] - 1); x1 = Math.max(x1, q[0] + 1); y0 = Math.min(y0, q[1] - 1); y1 = Math.max(y1, q[1] + 1); });
+    (p.extra || []).concat(p.vpts || []).forEach(function (q) { x0 = Math.min(x0, q[0] - 1); x1 = Math.max(x1, q[0] + 1); y0 = Math.min(y0, q[1] - 1); y1 = Math.max(y1, q[1] + 1); });
     return [x0, x1, Math.floor(y0), Math.ceil(y1)];
   }
   function f(fam, c, x) { var u = x - c.h; return c.a * (fam === 'abs' ? Math.abs(u) : u * u) + c.k; }
@@ -146,14 +147,23 @@
   }
   function plain(h) { return String(h).replace(/<[^>]+>/g, ''); }
 
+  /* how the student's graph differs from the right one, move by move */
+  function diff(p, w) {
+    function d(q) { var A = Math.abs(q.a); return { a: Math.abs(A - 1) < 1e-9 ? 'no stretch or shrink' : (A > 1 ? 'stretch by ' : 'shrink by ') + frac(A), r: q.a < 0 ? 'flipped upside down' : 'not flipped', h: q.h ? (q.h > 0 ? 'right ' : 'left ') + frac(Math.abs(q.h)) : 'no left or right move', k: q.k ? (q.k > 0 ? 'up ' : 'down ') + frac(Math.abs(q.k)) : 'no up or down move' }; }
+    var R = d(p), Y = d(w), out = [];
+    ['a', 'r', 'h', 'k'].forEach(function (key) { if (R[key] !== Y[key]) out.push('<li><span class="y">✗ Yours: ' + Y[key] + '</span> → <span class="r">✓ Right: ' + R[key] + '</span></li>'); });
+    if (p.fam !== w.fam) out.unshift('<li><span class="y">✗ Yours is ' + (w.fam === 'abs' ? 'a V (absolute value)' : 'a parabola') + '</span> → <span class="r">✓ Right: ' + (p.fam === 'abs' ? 'a V' : 'a parabola') + '</span></li>');
+    return '<ul class="kmx-diff">' + out.join('') + '</ul>';
+  }
   function html(p, o) {
-    if (!p) return ''; css(); o = o || {};
+    if (!p) return ''; css(); if (window.KMIST) KMIST.css(); o = o || {};
     var M = moves(p), id = S.push({ p: p, o: o, M: M }) - 1;
     return '<div class="km" data-km="' + id + '" role="region" aria-label="' + (o.title || 'Watch the Graph Move') + '"><div class="km-top"><h4>📈 ' + (o.title || 'Watch the Graph Move') + '</h4>' +
       '<button type="button" class="km-main" data-kma="go">▶ Play</button><button type="button" data-kma="again">↺ Replay</button><button type="button" data-kma="end">Show the End</button></div>' +
       '<div class="km-body"><div class="km-fig"></div><div><div class="km-cap" aria-live="polite"></div><div class="km-eq"></div>' +
       '<ol class="km-list">' + M.slice(1, -1).map(function (m) { return '<li>' + m.cap + '</li>'; }).join('') + '</ol>' +
-      '<div class="km-key"><span><i style="border-color:#a4aaca;border-top-style:dashed"></i>parent graph</span><span><i style="border-color:#4fd1c5"></i>your graph</span></div></div></div></div>';
+      (o.mine ? '<div class="km-diff" hidden><b>Your answer vs. the right one</b>' + diff(p, o.mine) + '</div>' : '') +
+      '<div class="km-key"><span><i style="border-color:#a4aaca;border-top-style:dashed"></i>parent graph</span><span><i style="border-color:#4fd1c5"></i>' + (o.mine ? 'right answer' : 'your graph') + '</span>' + (o.mine ? '<span><i style="border-color:#ff7b8f;border-top-style:dashed"></i>your answer</span>' : '') + '</div></div></div></div>';
   }
   function wire(root) {
     [].forEach.call((root || document).querySelectorAll('.km[data-km]:not([data-on])'), function (box) {
@@ -166,18 +176,24 @@
         if (t === 'sym' && p.h) extra.push([2 * p.h, y0, pt(2 * p.h, y0)]);
         if (t === 'xint' && p.fam === 'sq' && -p.k / p.a >= 0) { var r = Math.sqrt(-p.k / p.a); if (Math.abs(r * 2 - Math.round(r * 2)) < 1e-9) { extra.push([p.h - r, 0, pt(p.h - r, 0)]); if (r) extra.push([p.h + r, 0, pt(p.h + r, 0)]); } }
       });
+      if (o.mine) p.vpts = [[o.mine.h, o.mine.k]];
       p.extra = extra.filter(function (q, i) { return extra.findIndex(function (z) { return z[0] === q[0] && z[1] === q[1]; }) === i; });
       var V = view(p), id = +box.getAttribute('data-km'), G = svg(p, V, id);
       box.querySelector('.km-fig').innerHTML = G.html;
-      var cP = box.querySelector('.km-c'), vG = box.querySelector('.km-v'), ptsG = box.querySelector('.km-pts'), cap = box.querySelector('.km-cap'), eq = box.querySelector('.km-eq'), lis = box.querySelectorAll('.km-list li');
+      var diffEl = box.querySelector('.km-diff'), cP = box.querySelector('.km-c'), vG = box.querySelector('.km-v'), ptsG = box.querySelector('.km-pts'), cap = box.querySelector('.km-cap'), eq = box.querySelector('.km-eq'), lis = box.querySelectorAll('.km-list li');
       var bGo = box.querySelector('[data-kma="go"]'), cur = { a: 1, h: 0, k: 0 }, shown = { a: 1, h: 0, k: 0 }, step = 0, playing = false, raf = 0, tmr = 0;
       function draw(hot) {
         cP.setAttribute('d', curve(p.fam, cur, V, G.X, G.Y));
         vG.setAttribute('transform', 'translate(' + G.X(cur.h).toFixed(1) + ' ' + G.Y(cur.k).toFixed(1) + ')');
         eq.innerHTML = eqHTML(p, shown, hot);      // the equation jumps to the move's end value: never a decimal in between
       }
-      function label(x, y, t, col) { var X = G.X(x), Y = G.Y(y), right = X < W - 120; return '<circle cx="' + X + '" cy="' + Y + '" r="6" fill="' + col + '" stroke="#12142a" stroke-width="2"/><text x="' + (X + (right ? 10 : -10)) + '" y="' + (Y - 10) + '" font-size="15" font-weight="800" fill="#fff" stroke="#12142a" stroke-width="4" paint-order="stroke" text-anchor="' + (right ? 'start' : 'end') + '">' + t + '</text>'; }
-      function finish() { ptsG.innerHTML = label(p.h, p.k, pt(p.h, p.k), '#f5c537') + p.extra.map(function (q) { return label(q[0], q[1], q[2], '#ff8fb1'); }).join(''); }
+      function label(x, y, t, col, side, low) { var X = G.X(x), Y = G.Y(y), right = side ? side === 'r' : X < W - 120; if (low) Y += 30; return '<circle cx="' + X + '" cy="' + (low ? Y - 30 : Y) + '" r="6" fill="' + col + '" stroke="#12142a" stroke-width="2"/><text x="' + (X + (right ? 10 : -10)) + '" y="' + (Y - 10) + '" font-size="15" font-weight="800" fill="#fff" stroke="#12142a" stroke-width="4" paint-order="stroke" text-anchor="' + (right ? 'start' : 'end') + '">' + t + '</text>'; }
+      function finish() {
+        var mr = o.mine && o.mine.h >= p.h, near = o.mine && Math.abs(G.Y(o.mine.k) - G.Y(p.k)) < 34;      // the two vertex labels go on opposite sides, one lower if they would touch
+        var mine = o.mine ? '<path d="' + curve(o.mine.fam, o.mine, V, G.X, G.Y) + '" fill="none" stroke="#ff7b8f" stroke-width="3.5" stroke-dasharray="10 6" clip-path="url(#kmc' + id + ')" style="animation:kmfade .6s ease-out both"/>' + label(o.mine.h, o.mine.k, '✗ yours ' + pt(o.mine.h, o.mine.k), '#ff7b8f', mr ? 'r' : 'l', near) : '';
+        ptsG.innerHTML = mine + label(p.h, p.k, (o.mine ? '✓ ' : '') + pt(p.h, p.k), '#f5c537', o.mine ? (mr ? 'l' : 'r') : null) + p.extra.map(function (q) { return label(q[0], q[1], q[2], '#ff8fb1'); }).join('');
+        if (o.mine && diffEl) diffEl.hidden = false;
+      }
       function setCap(m) { cap.innerHTML = m.cap + '<small>' + m.why + '</small>'; }
       function marks() { [].forEach.call(lis, function (li, i) { li.classList.toggle('on', i === step - 1); li.classList.toggle('done', i < step - 1); }); }
       function go(i) {      // run move i (tween), then wait, then the next
@@ -206,5 +222,17 @@
       }
     });
   }
-  window.KMOVE = { find: find, fromFig: fromFig, html: html, wire: wire };
+  /* an answer written in words ('reflection, vertical stretch of 2, left 1, down 4') as a graph of the given family */
+  function fromWords(t, fam) {
+    var s = norm(t).toLowerCase(); if (!/left|right|up|down|reflect|stretch|shrink/.test(s)) return null;
+    if (/[a-z]\(x\)|y=/.test(s)) return null;
+    var a = 1, h = 0, k = 0, m;
+    if ((m = s.match(/stretch(?:of|by)?\(?(\d+(?:\/\d+)?)/))) a *= num(m[1], 1);
+    if ((m = s.match(/shrink(?:of|by)?\(?(\d+(?:\/\d+)?)/))) a *= num(m[1], 1);
+    if (/reflect/.test(s)) a = -a;
+    if ((m = s.match(/right(\d+)/))) h += +m[1]; if ((m = s.match(/left(\d+)/))) h -= +m[1];
+    if ((m = s.match(/up(\d+)/))) k += +m[1]; if ((m = s.match(/down(\d+)/))) k -= +m[1];
+    return a ? { fam: fam, a: a, h: h, k: k } : null;
+  }
+  window.KMOVE = { find: find, fromFig: fromFig, fromWords: fromWords, same: same, html: html, wire: wire };
 })();

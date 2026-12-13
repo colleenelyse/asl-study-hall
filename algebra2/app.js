@@ -404,11 +404,12 @@
           var steps = !it.sol.length ? '' : window.KEXPL ? (c.ok ? '<details class="kxd"><summary>🎬 Watch It Worked Out</summary>' + KEXPL.html({ steps: it.sol, answer: right.t }) + '</details>' : KEXPL.html({ steps: it.sol, answer: right.t, mine: { t: c.t }, auto: true }))      // 2026-12-12 animated steps; after a mistake they play by themselves
             : '<details' + (c.ok ? '' : ' open') + '><summary>Show the Steps</summary><ol class="steps">' + it.sol.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol></details>';
           var fb;
-          steps += gmove(it.t, it.q, right.t, !c.ok, it.f);      // graphs that move: slide, flip, and stretch into the answer
+          var mx = c.ok ? { h: '', graph: false } : mistake(it, c.o, right.t);
+          steps = mx.h + steps + (mx.graph ? '' : gmove(it.t, it.q, right.t, !c.ok, it.f));      // mistake replay first, then the steps, then the moving graph
           if (c.ok) fb = '<div class="k-fb k-ok"><p class="k-head">✓ Correct!</p><p class="k-line">' + c.why + '</p>' + spk(c.why, 'Read Aloud') + steps + '</div>';
           else fb = '<div class="k-fb k-no"><p class="k-head">✗ Not quite.</p><p class="k-line"><b>You picked ' + 'ABCD'[pick] + ': ' + c.t + '.</b> ' + c.why + '</p>' +
             '<p class="k-line"><b>The correct answer is ' + 'ABCD'[ch.indexOf(right)] + ': ' + right.t + '.</b> ' + right.why + '</p>' + spk('You picked ' + plain(c.t) + '. ' + plain(c.why) + '. The correct answer is ' + plain(right.t) + '. ' + plain(right.why), 'Read Aloud') + steps + '</div>';
-          fbEl.innerHTML = fb; symFix(fbEl); if (window.KMOVE) KMOVE.wire(fbEl); if (window.KEXPL) { KEXPL.wire(fbEl); var dd = fbEl.querySelector('details.kxd'); if (dd) dd.addEventListener('toggle', function () { if (dd.open) { var b = dd.querySelector('[data-kxa="again"]'); if (b) b.click(); } }); }
+          fbEl.innerHTML = fb; symFix(fbEl); if (window.KMOVE) KMOVE.wire(fbEl); if (window.KEXPL) { KEXPL.wire(fbEl); KEXPL.drawIn(fbEl, '.kmx-pt svg'); var dd = fbEl.querySelector('details.kxd'); if (dd) dd.addEventListener('toggle', function () { if (dd.open) { var b = dd.querySelector('[data-kxa="again"]'); if (b) b.click(); } }); }
           var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
           setTimeout(function () { var r = fbEl.getBoundingClientRect(), bar = app.querySelector('.k-actions'), bh = bar ? bar.offsetHeight : 0; if (r.top > innerHeight - bh - 120) window.scrollBy({ top: Math.min(r.top - 120, r.bottom - innerHeight + bh + 16), behavior: rm ? 'auto' : 'smooth' }); }, 30);
           if (hb && hb.parentNode) hb.remove();
@@ -443,6 +444,40 @@
   }
   var MOVEL = { '1.8': 1, '1.9': 1, '2.1': 1, '2.2': 1, '2.3': 1, '2.4': 1, '2.5': 1 };      // lessons where a graph can move (2026-12-12)
   function gmove(t, q, a, auto, f) { if (!window.KMOVE || !MOVEL[t]) return ''; var p = KMOVE.find(q, a) || (f ? KMOVE.fromFig(f, q) : null); return p ? KMOVE.html(p, { auto: !!auto }) : ''; }
+  /* 2026-12-12 mistake replays: show the wrong answer itself. Plug it back in (Solve questions), draw the wrong graph next to the right one,
+     or put the wrong point on the grid beside the right one. The normal moving graph steps aside when the comparison graph shows. */
+  function ptsIn(t) { var out = [], re = /\((−?-?\d+(?:\.\d+)?),\s*(−?-?\d+(?:\.\d+)?)\)/g, m, s = String(t).replace(/<[^>]+>/g, ''); while ((m = re.exec(s))) out.push([+m[1].replace('−', '-'), +m[2].replace('−', '-')]); return out; }
+  function ptReplay(it, pick, right) {
+    if (/domain|range|interval|increasing|decreasing|AOS only/i.test(it.q)) return '';
+    var R = ptsIn(right), Y = ptsIn(pick); if (!R.length || !Y.length) return '';
+    var far = function (p) { return Math.abs(p[0]) > 15 || Math.abs(p[1]) > 15; };
+    if (R.some(far) || Y.some(far)) return '';
+    var wrong = Y.filter(function (q) { return !R.some(function (p) { return p[0] === q[0] && p[1] === q[1]; }); }); if (!wrong.length) return '';
+    var fp = function (p) { return '(' + String(p[0]).replace('-', '−') + ', ' + String(p[1]).replace('-', '−') + ')'; }, spec;
+    if (it.f && it.f.grid) spec = JSON.parse(JSON.stringify(it.f));
+    else { var all = R.concat(Y).concat([[0, 0]]), xs = all.map(function (p) { return p[0]; }), ys = all.map(function (p) { return p[1]; }); spec = { grid: [Math.min.apply(null, xs) - 2, Math.max.apply(null, xs) + 2, Math.min.apply(null, ys) - 2, Math.max.apply(null, ys) + 2] }; }
+    var g = spec.grid, inside = function (p) { return p[0] >= g[0] && p[0] <= g[1] && p[1] >= g[2] && p[1] <= g[3]; };
+    if (!R.concat(wrong).every(inside)) return '';
+    spec.pt = [].concat(spec.pt || []).concat(R.map(function (p) { return [p[0], p[1], 'closed', '✓ ' + fp(p), 'f', 'ne']; })).concat(wrong.map(function (p) { return [p[0], p[1], 'closed', '✗ ' + fp(p), 'c', 'sw']; }));
+    spec.alt = 'The right point' + (R.length > 1 ? 's' : '') + ' in green, your point' + (wrong.length > 1 ? 's' : '') + ' in pink.';
+    var svg; try { svg = GEO.fig(spec); } catch (e) { return ''; }
+    if (window.KMIST) KMIST.css();
+    return '<div class="kmx kmx-pt" role="region" aria-label="Where your answer lands"><h4>📍 Where Your Answer Lands</h4><p class="kmx-sub">Green ✓ is the right answer. Pink ✗ is yours.' + (/swap|switch/i.test(it.ch.filter(function (c) { return c.t === pick; }).map(function (c) { return c.why; })[0] || '') ? ' A point is (x, y): across first, then up or down.' : '') + '</p><div style="max-width:420px">' + svg + '</div></div>';
+  }
+  function graphReplay(it, pick, right) {
+    if (!window.KMOVE) return null;
+    var pr = KMOVE.find(right), pw = pr && KMOVE.find(pick);
+    if (!(pr && pw)) { var tq = KMOVE.find(it.q); if (tq && KMOVE.fromWords(right, tq.fam) && KMOVE.same(KMOVE.fromWords(right, tq.fam), tq)) { pr = tq; pw = KMOVE.fromWords(pick, tq.fam); } }
+    if (!pr || !pw || KMOVE.same(pr, pw)) return null;
+    return KMOVE.html(pr, { auto: true, mine: pw, title: 'Your Graph vs. the Right Graph' });
+  }
+  function mistake(it, pick, right) {
+    var h = '';
+    if (window.KMIST && /^\s*Solve/i.test(String(it.q).replace(/<[^>]+>/g, ''))) h += KMIST.solve(it.q, right, pick);
+    var g = graphReplay(it, pick, right); if (g) return { h: h + g, graph: true };
+    if (!h) h += ptReplay(it, pick, right);
+    return { h: h, graph: false };
+  }
   function reviewList(st, o) {
     return '<h3 class="sec">Review Answers</h3><ul class="rlist">' + st.log.map(function (x, i) {
       var it = Q[x.k]; if (!it) return '';
@@ -450,7 +485,7 @@
       return '<li class="' + (x.ok ? 'ok' : 'no') + '"><details' + (x.ok ? '' : (o.test ? ' open' : '')) + '><summary>' + (x.ok ? '✓' : '✗') + ' Question ' + (i + 1) + ' · ' + esc(lname(it.t)) + '</summary>' +
         (it.f ? fig(it.f) : '') + '<p>' + it.q + '</p>' + (x.ok ? '<p><b>Your answer: ' + right.t + '</b> ✓ ' + right.why + '</p>' :
           '<p><b>You picked: ' + x.pick + '</b> ✗ ' + (mine ? mine.why : '') + '</p><p><b>Correct answer: ' + right.t + '</b> ' + right.why + '</p>') +
-        (it.sol.length ? (window.KEXPL ? KEXPL.html({ steps: it.sol, answer: right.t, mine: x.ok ? null : { t: x.pick } }) : '<ol class="steps">' + it.sol.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>') : '') + gmove(it.t, it.q, right.t, false, it.f) + '</details></li>';
+        (function () { var mx = x.ok ? { h: '', graph: false } : mistake(it, x.pick, right.t); return mx.h + (it.sol.length ? (window.KEXPL ? KEXPL.html({ steps: it.sol, answer: right.t, mine: x.ok ? null : { t: x.pick } }) : '<ol class="steps">' + it.sol.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>') : '') + (mx.graph ? '' : gmove(it.t, it.q, right.t, false, it.f)); })() + '</details></li>';
     }).join('') + '</ul>';
   }
   function recommend(o, nWrong, total) {
