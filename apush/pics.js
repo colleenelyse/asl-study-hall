@@ -1669,6 +1669,18 @@ US.pics = {
 "lic": "Public domain.",
 "page": "https:\/\/commons.wikimedia.org/wiki/File%3AWebster%27s_Reply_to_Hayne.jpg"
 },
+"P4-12": {
+"id": "P4-12",
+"u": 4,
+"t": "4.3",
+"role": "lesson",
+"cap": "Mathew Brady photographed Henry Clay in 1849, near the end of his life. Clay pushed the \"American System\" of a national bank, tariffs, and roads and canals, and helped make the Missouri Compromise and the Compromise of 1850.",
+"alt": "A black-and-white photograph of an older Henry Clay with long gray hair, a high collar, and a dark coat.",
+"cred": "Henry Clay, Mathew Brady, 1849. Held by the Beinecke Rare Book and Manuscript Library, Yale University.",
+"src": "img/p/P4-12.jpg?v=1",
+"lic": "Public domain.",
+"page": "https:\/\/commons.wikimedia.org/wiki/File%3AHenry_Clay_by_Mathew_Brady_1849.jpg"
+},
 "P4-13": {
 "id": "P4-13",
 "u": 4,
@@ -2101,6 +2113,18 @@ US.pics = {
 "lic": "Public domain.",
 "page": "https:\/\/commons.wikimedia.org/wiki/File%3AThe_Liberator_15_December_1854.jpg"
 },
+"P4-52": {
+"id": "P4-52",
+"u": 4,
+"t": "4.11",
+"role": "lesson",
+"cap": "This image was used by antislavery women in the 1830s, including the Anti-Slavery Convention of American Women in 1837. It asked white women to see enslaved women as sisters, and the antislavery movement helped spark the women's rights movement.",
+"alt": "A woodcut of an enslaved woman in chains kneeling with her hands clasped, with the words \"Am I Not A Woman And A Sister?\"",
+"cred": "Am I Not a Woman and a Sister?, woodcut, 1837, artist unknown.",
+"src": "img/p/P4-52.jpg?v=1",
+"lic": "Public domain.",
+"page": "https:\/\/commons.wikimedia.org/wiki/File%3AAm_I_Not_A_Woman_And_A_Sister.jpg"
+},
 "P4-53": {
 "id": "P4-53",
 "u": 4,
@@ -2290,6 +2314,18 @@ US.pics = {
 "lic": "Public domain.",
 "page": "https:\/\/commons.wikimedia.org/wiki/File%3ASamuel_J._Miller_-_Frederick_Douglass_-_Google_Art_Project.jpg"
 },
+"P5-08": {
+"id": "P5-08",
+"u": 5,
+"t": "5.2",
+"role": "lesson",
+"cap": "Families on an overland trail in the 1840s or 1850s. Oxen, not horses, pulled most wagons, and most people walked the 2,000 miles. A few free Black families made the trip too. In 1844 George Washington Bush, a free Black farmer, traveled to Oregon with his white friends the Simmons family, but Oregon’s laws banned Black settlers, so they settled north of the Columbia River instead. This is a recreation, not a photograph.",
+"alt": "A recreated wagon train on a dusty western trail: oxen pull canvas-covered wagons while a Black family and a white family walk side by side with their children, and more wagons stretch back toward the mountains",
+"cred": "Recreation made for asl.cool, based on emigrant diaries, surviving wagons, and 1850s drawings of the Oregon and California Trails.",
+"src": "img/p/P5-08.jpg?v=1",
+"lic": "Recreation, not a photograph.",
+"page": "https:\/\/www.nps.gov/oreg/learn/historyculture/index.htm"
+},
 "P5-BAN": {
 "id": "P5-BAN",
 "u": 5,
@@ -2301,6 +2337,18 @@ US.pics = {
 "src": "img/p/P5-BAN.jpg?v=1",
 "lic": "Public domain.",
 "page": "https:\/\/commons.wikimedia.org/wiki/File%3AAmerican_Progress_%28John_Gast_painting%29.jpg"
+},
+"P5-TILE": {
+"id": "P5-TILE",
+"u": 5,
+"t": null,
+"role": "tile",
+"cap": "Company E of the 4th U.S. Colored Infantry at Fort Lincoln, which guarded Washington, D.C., during the Civil War. About 180,000 Black men served in the Union army.",
+"alt": "A long line of Black soldiers in Union uniforms stands at attention with rifles in front of a fort.",
+"cred": "Company E, 4th U.S. Colored Infantry, at Fort Lincoln, William Morris Smith, between 1863 and 1866. Held by the Library of Congress.",
+"src": "img/p/P5-TILE.jpg?v=1",
+"lic": "Public domain.",
+"page": "https:\/\/commons.wikimedia.org/wiki/File%3ADistrict_of_Columbia._Company_E%2C_4th_U.S._Colored_Infantry%2C_at_Fort_Lincoln_LOC_cwpb.04294.jpg"
 },
 "P5-01": {
 "id": "P5-01",
@@ -2437,6 +2485,18 @@ US.pics = {
 "src": "img/p/P5-12.jpg?v=1",
 "lic": "Public domain.",
 "page": "https:\/\/commons.wikimedia.org/wiki/File%3ADisturnell_Mapa_de_los_Estados_Unidos_de_Mejico_1847_UTA.jpg"
+},
+"P5-13": {
+"id": "P5-13",
+"u": 5,
+"t": "5.3",
+"role": "lesson",
+"cap": "Mariano Guadalupe Vallejo was a Californio leader under Mexico who became an American citizen and a California state senator. Like many Californios, he lost much of his land after 1848.",
+"alt": "A studio portrait of an older man with white side-whiskers wearing a dark suit.",
+"cred": "Mariano Guadalupe Vallejo, photograph by I. W. Taber, about 1880. Via Calisphere.",
+"src": "img/p/P5-13.jpg?v=1",
+"lic": "Public domain.",
+"page": "https:\/\/commons.wikimedia.org/wiki/File%3AMariano_Guadalupe_Vallejo.jpg"
 },
 "P5-14": {
 "id": "P5-14",
@@ -2707,6 +2767,18 @@ US.pics = {
 "lic": "Public domain.",
 "page": "https:\/\/commons.wikimedia.org/wiki/File%3AAtlanta%2C_Georgia._Sherman%27s_men_destroying_railroad_LOC_cwpb.03394.jpg"
 },
+"P5-36": {
+"id": "P5-36",
+"u": 5,
+"t": "5.8",
+"role": "lesson",
+"cap": "Robert E. Lee surrendered to Ulysses S. Grant in the parlor of this house at Appomattox Court House, Virginia, on April 9, 1865. Timothy O'Sullivan photographed it that month.",
+"alt": "A two-story brick house with a wide front porch and steps.",
+"cred": "Appomattox Court House, Va. McLean house, Timothy H. O'Sullivan, April 1865. Held by the Library of Congress.",
+"src": "img/p/P5-36.jpg?v=1",
+"lic": "Public domain.",
+"page": "https:\/\/commons.wikimedia.org/wiki/File%3AAppomattox_Court_House%2C_Va._McLean_house_LOC_cwpb.03957.jpg"
+},
 "P5-38": {
 "id": "P5-38",
 "u": 5,
@@ -2831,6 +2903,18 @@ US.pics = {
 "lic": "Public domain.",
 "page": "https:\/\/commons.wikimedia.org/wiki/File%3AAdmission_ticket_to_the_impeachment_trial_of_Andrew_Johnson_%281%29.png"
 },
+"P5-48": {
+"id": "P5-48",
+"u": 5,
+"t": "5.11",
+"role": "lesson",
+"cap": "A depositor's record from the New York branch of the Freedman's Savings Bank, March 4, 1872. When the bank failed in 1874, thousands of Black families lost the savings they had worked for.",
+"alt": "A handwritten bank form with columns of information about a depositor and a signature.",
+"cred": "Depositor record of Anna Augusta Kershaw, Freedman's Savings and Trust Company, New York branch, March 4, 1872. Via Wikimedia Commons.",
+"src": "img/p/P5-48.jpg?v=1",
+"lic": "Public domain.",
+"page": "https:\/\/commons.wikimedia.org/wiki/File%3AAnna_Augusta_Kershaw_%281841-1931%29_bank_account_at_the_U.S._Freedmen_Bank_in_New_York_City_from_March_4%2C_1872.jpg"
+},
 "P5-49": {
 "id": "P5-49",
 "u": 5,
@@ -2847,6 +2931,18 @@ US.pics = {
 "src": "img/p/P5-49.jpg?v=1",
 "lic": "Public domain.",
 "page": "https:\/\/commons.wikimedia.org/wiki/File%3AVisit_of_the_Ku-Klux_-_drawn_by_Frank_Bellew._LCCN2001695506.jpg"
+},
+"P5-50": {
+"id": "P5-50",
+"u": 5,
+"t": "5.11",
+"role": "lesson",
+"cap": "A labor agreement dated August 28, 1865, from Freedmen's Bureau records. Contracts like this set the terms for freedpeople's work, and sharecropping arrangements often trapped families in debt.",
+"alt": "A handwritten labor agreement on an old sheet of paper, with names and terms.",
+"cred": "Agreement of Labor for Truss B. Hall, August 28, 1865. Held by the National Archives.",
+"src": "img/p/P5-50.jpg?v=1",
+"lic": "Public domain.",
+"page": "https:\/\/commons.wikimedia.org/wiki/File%3AAgreement_of_Labor_for_Truss_B._Hall_-_NARA_-_595055.jpg"
 },
 "P5-51": {
 "id": "P5-51",
@@ -3014,6 +3110,18 @@ US.pics = {
 "lic": "Public domain.",
 "page": "https:\/\/commons.wikimedia.org/wiki/File%3ASitting_Bull_-_D.F._Barry%2C_photographer%2C_Bismarck%2C_D.T._LCCN94506170.jpg"
 },
+"P6-10": {
+"id": "P6-10",
+"u": 6,
+"t": "6.3",
+"role": "lesson",
+"cap": "Red Horse, a Minneconjou Lakota who fought at the Little Bighorn in 1876, made a set of drawings of the battle in 1881. His pictures tell the story from the Lakota side, not from the side of Custer's army.",
+"alt": "A colored drawing of U.S. cavalry soldiers on horseback, drawn by a Lakota artist in a flat, pictographic style.",
+"cred": "Red Horse drawing of cavalry troops at Little Bighorn, from Red Horse pictographic account of the Battle of the Little Bighorn, 1881. Held by the National Anthropological Archives, Smithsonian Institution.",
+"src": "img/p/P6-10.jpg?v=1",
+"lic": "Public domain.",
+"page": "https:\/\/commons.wikimedia.org/wiki/File%3ARed_Horse_pictographic_account_of_the_Battle_of_the_Little_Bighorn%2C_1881._0400.png"
+},
 "P6-11": {
 "id": "P6-11",
 "u": 6,
@@ -3037,6 +3145,30 @@ US.pics = {
 "src": "img/p/P6-13.jpg?v=1",
 "lic": "Public domain.",
 "page": "https:\/\/commons.wikimedia.org/wiki/File%3AThis_photograph_depicts_a_sod_house_in_Nicodemus%2C_Graham_County._Nicodemus_was_settled_by_freed_people_during_the_post-Civil_War_%28f30b3d80-548b-4b3e-b8f9-a570999e5364%29.jpg"
+},
+"P6-14": {
+"id": "P6-14",
+"u": 6,
+"t": "6.3",
+"role": "lesson",
+"cap": "De Lancey Gill photographed Chief Joseph (Hinmatóowyalahtq̓it) of the Nez Perce (Nimiipuu) in 1900. In 1877 he led his people on a long flight toward Canada before the U.S. Army forced them to surrender.",
+"alt": "A portrait of Chief Joseph of the Nez Perce, an older man with braided hair, wearing a beaded necklace.",
+"cred": "Chief Joseph, Nez Percé, De Lancey Gill, 1900. Held by the Library of Congress.",
+"src": "img/p/P6-14.jpg?v=1",
+"lic": "Public domain.",
+"page": "https:\/\/commons.wikimedia.org/wiki/File%3AChief_Joseph%2C_Nez_Perc%C3%A9_LCCN2002719520.jpg"
+},
+"P6-15": {
+"id": "P6-15",
+"u": 6,
+"t": "6.4",
+"role": "lesson",
+"cap": "Frances Benjamin Johnston photographed Booker T. Washington about 1895, the year of his Atlanta Exposition speech. Washington led the Tuskegee Institute and urged Black Southerners to focus on job training and economic progress instead of demanding equal rights right away.",
+"alt": "Booker T. Washington, a Black man in a dark suit and tie, seated for a portrait.",
+"cred": "Booker T. Washington, half-length portrait, seated, Frances Benjamin Johnston, about 1895. Held by the Library of Congress.",
+"src": "img/p/P6-15.jpg?v=1",
+"lic": "Public domain.",
+"page": "https:\/\/commons.wikimedia.org/wiki/File%3ABooker_T._Washington%2C_half-length_portrait%2C_seated_LCCN2010645746.jpg"
 },
 "P6-16": {
 "id": "P6-16",
@@ -4363,6 +4495,18 @@ US.pics = {
 "lic": "Public domain.",
 "page": "https:\/\/commons.wikimedia.org/wiki/File%3AMarch_on_Washington_-_Reflecting_Pool.jpg"
 },
+"P8-01": {
+"id": "P8-01",
+"u": 8,
+"t": "8.1",
+"role": "lesson",
+"cap": "On March 12, 1947, President Truman asked Congress for $400 million in aid to Greece and Turkey. The speech, later called the Truman Doctrine, promised to help free peoples resist communism and launched the policy of containment.",
+"alt": "President Truman speaks at a podium in front of a packed joint session of Congress.",
+"cred": "President Harry S. Truman addressing a joint session of Congress, March 12, 1947. Held by the Harry S. Truman Library and Museum.",
+"src": "img/p/P8-01.jpg?v=1",
+"lic": "Public domain.",
+"page": "https:\/\/commons.wikimedia.org/wiki/File%3ASpecial_Message_to_Congress_on_Greece_and_Turkey_The_Truman_Doctrine.jpg"
+},
 "P8-02": {
 "id": "P8-02",
 "u": 8,
@@ -4983,6 +5127,18 @@ US.pics = {
 "src": "img/p/P8-59.jpg?v=1",
 "lic": "Public domain.",
 "page": "https:\/\/commons.wikimedia.org/wiki/File%3APhyllis_Schafly.jpg"
+},
+"P8-60": {
+"id": "P8-60",
+"u": 8,
+"t": "8.14",
+"role": "lesson",
+"cap": "Supporters of the Equal Rights Amendment march from the governor's mansion to the state capitol in Tallahassee, Florida, in 1975. Activists pushed state legislatures to ratify the ERA, but it fell short of the 38 states needed.",
+"alt": "A crowd of ERA supporters marches down a street in Tallahassee, Florida.",
+"cred": "ERA march from the Governor's mansion to the capitol, Tallahassee, Donn Dughi, 1975. Held by the State Library and Archives of Florida.",
+"src": "img/p/P8-60.jpg?v=1",
+"lic": "Public domain.",
+"page": "https:\/\/commons.wikimedia.org/wiki/File%3AERA_March_from_Governor%27s_mansion_dnd0212.jpg"
 },
 "P8-61": {
 "id": "P8-61",
