@@ -617,6 +617,24 @@
    "match": [
     "solo"
    ]
+  },
+  {
+   "id": "dbq",
+   "name": "DBQ workshop (document-based question: steps, timed DBQ, rubric)",
+   "kind": "section",
+   "added": "2026-12-12",
+   "match": [
+    "dbq"
+   ]
+  },
+  {
+   "id": "leq",
+   "name": "LEQ builder (long essay question: steps, timed LEQ, rubric)",
+   "kind": "section",
+   "added": "2026-12-12",
+   "match": [
+    "leq"
+   ]
   }
  ]
 }

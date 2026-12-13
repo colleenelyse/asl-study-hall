@@ -257,6 +257,7 @@
         { key: 'practice', icon: '✏️', label: 'Practice questions', sub: 'With the why after every answer', title: 'Practice questions', items: [
           { href: '#final/sem1', icon: '🎓', name: 'Semester practice final', sub: 'Learn mode shows why after each question', best: store.best.sem1 }, daily, review,
           { href: '#frq', icon: '✍️', name: 'Short-answer practice', sub: 'Source-based, like the new AP exam' }] },
+        { key: 'essays', icon: '📜', label: 'Essays (DBQ and LEQ)', sub: 'If your final has an essay', title: 'Essay practice', items: [window.ASLF && !window.ASLF.show('dbq') ? null : { href: '#dbq', icon: '📜', name: 'DBQ workshop', sub: 'Step by step, then a timed DBQ with the rubric' }, window.ASLF && !window.ASLF.show('leq') ? null : { href: '#leq', icon: '🧭', name: 'LEQ builder', sub: 'Step by step, then a timed LEQ with the rubric' }].filter(Boolean) },
         { key: 'test', icon: '📝', label: 'Test myself', sub: 'Score at the end', title: 'Test yourself', items: [
           { href: '#final/sem1', icon: '⏱️', name: 'Semester practice final', sub: 'Pick Test mode and the timer', best: store.best.sem1 },
           window.KPRINT ? { href: '#printtest', icon: '🖨️', name: 'Print a practice test', sub: 'On paper, with an answer key' } : null].filter(Boolean) },
@@ -270,8 +271,8 @@
           { href: '#cards/all', icon: '🗂️', name: 'All flashcards', sub: 'Every period together' }] },
         { key: 'practice', icon: '✏️', label: 'Practice questions', sub: 'Source-based, like the real exam', title: 'Practice questions', items: [
           { href: '#final/ap', icon: '🏁', name: 'AP practice final', sub: 'All 9 periods, weighted like the AP exam', best: store.best.final }, daily, review] },
-        { key: 'write', icon: '✍️', label: 'The short-answer part', sub: '3 questions, each with a source', title: 'Short-answer practice', items: [
-          { href: '#frq', icon: '✍️', name: 'Short-answer practice', sub: 'Type each part, then score it with the checklist' }] },
+        { key: 'write', icon: '✍️', label: 'The writing part', sub: 'Short answer, the DBQ, and the LEQ', title: 'The writing part', items: [
+          { href: '#frq', icon: '✍️', name: 'Short-answer practice', sub: 'Type each part, then score it with the checklist' }, window.ASLF && !window.ASLF.show('dbq') ? null : { href: '#dbq', icon: '📜', name: 'DBQ workshop', sub: 'Step by step, then a timed DBQ with the rubric' }, window.ASLF && !window.ASLF.show('leq') ? null : { href: '#leq', icon: '🧭', name: 'LEQ builder', sub: 'Step by step, then a timed LEQ with the rubric' }].filter(Boolean) },
         { key: 'test', icon: '📝', label: 'Test myself', sub: 'Timed, score at the end', title: 'Test yourself', items: [
           { href: '#exam', icon: '🏁', name: 'Practice Section I', sub: '55 multiple choice + 3 short answer, timed like May 2027' },
           { href: '#final/ap', icon: '⏱️', name: 'AP practice final', sub: 'Multiple choice only: pick Test mode and the timer', best: store.best.final },
@@ -308,7 +309,7 @@
         : '<a class="review" href="#daily" style="background:linear-gradient(135deg,#1f8a5b,#2f8fd6)"><span class="big">📅</span><span><small>' + (streak() ? '🔥 ' + streak() + '-day streak' : 'Start a streak') + '</small><b>Daily 10</b>10 quick questions aimed at your weak spots and saved mistakes.</span></a>') +
       '<div class="sem">Review and practice</div>' +
       '<div class="card"><div class="actions" style="margin-top:0">' +
-      '<a class="btn primary" href="#final/sem1">🎓 Semester practice final</a><a class="btn" href="#final/ap">🏁 AP practice final</a><a class="btn" href="#exam">⏱️ Practice Section I</a><a class="btn" href="#frq">✍️ Short-answer practice</a><a class="btn" href="#graphs">🗺️ Timelines</a><a class="btn" href="#sheet">📅 Key dates sheet</a>' +
+      '<a class="btn primary" href="#final/sem1">🎓 Semester practice final</a><a class="btn" href="#final/ap">🏁 AP practice final</a><a class="btn" href="#exam">⏱️ Practice Section I</a><a class="btn" href="#frq">✍️ Short-answer practice</a>' + (window.ASLF && !window.ASLF.show('dbq') && !window.ASLF.show('leq') ? '' : '<a class="btn" href="#essays">📜 Essays: DBQ and LEQ</a>') + '<a class="btn" href="#graphs">🗺️ Timelines</a><a class="btn" href="#sheet">📅 Key dates sheet</a>' +
       '<a class="btn" href="#cards/all">🃏 All flashcards</a>' + (window.KPRINT ? '<a class="btn" href="#printtest">🖨️ Print a practice test</a>' : '') + arcadeTiles('#arcade/', '').map(function (x) { return '<a class="btn" href="' + x.href + '">' + x.icon + ' ' + x.name + '</a>'; }).join('') + '<a class="btn" href="#review">🔁 Review my mistakes' + (bank ? ' (' + bank + ')' : '') + '</a><a class="btn" href="#progress">📊 My progress</a></div></div>' +
       '<div class="sem">The nine periods</div><div class="utiles">' + ALL.map(tile).join('') + '</div>' +
       gamesCard());
@@ -720,6 +721,7 @@
       if (p[0] === 'drills') return drillsPage();
       if (p[0] === 'drill') return drillRoute(p[1], p[2] ? +p[2] : 0);
       if (p[0] === 'daily') return dailyPage();
+      if ((p[0] === 'essays' || p[0] === 'dbq' || p[0] === 'leq') && US.essayRoute) return US.essayRoute(p);      // 2026-12-12 Section II practice (essays.js)
       home();
     } catch (e) { console.error(e); page(['#', 'Home'], '<div class="card">Something went wrong on this page. <a href="#">Go home</a></div>'); }
   }
