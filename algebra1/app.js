@@ -289,13 +289,14 @@
   function way(href, icon, b, small) { return '<a class="way" href="' + href + '"><span class="wi">' + I(icon) + '</span><span><b>' + b + '</b><small>' + small + '</small></span></a>'; }
 
   /* ================= UNIT ================= */
+  var UPIC = { 1: ['unit1-equations.jpg', 'An equation is a balance: both sides weigh the same. Keep it level until x is alone.'] };      // unit cover pictures (Colleen's batches, 2026-12-13), decorative
   function unitPage(n) {
     var u = UNITS[n]; if (!u || !ready(n)) return home();
     var L = U(n).lessons, rd = L.filter(function (x) { return store.read[x.id]; }).length;
     var prac = L.filter(function (x) { return (store.tq[x.id] || []).length >= 4; }).length, best = store.best['t' + n];
     var nx = firstOpenLesson(n), nm = missKeys(n).length;
     var h = back('#/', 'All Units') + '<div class="uhead" style="--uc:' + uc(n) + '"><span class="bigic">' + uicon(n, 40) + '</span><div><div class="label" style="margin:0">Unit ' + n + '</div><h2>' + u.name + '</h2></div></div>' +
-      '<p class="lead">' + u.blurb + '</p><div class="uprog" style="margin:-8px 0 16px"><span>' + rd + ' of ' + L.length + ' lessons read</span><span>' + prac + ' of ' + L.length + ' lessons practiced</span>' + (best != null ? '<span>Unit test best: ' + best + '%</span>' : '') + '</div>';
+      (UPIC[n] ? '<div class="a1-uintro"><p class="lead">' + u.blurb + '</p><figure><img src="img/site/' + UPIC[n][0] + '" alt="" width="1024" height="660"><figcaption>' + UPIC[n][1] + '</figcaption></figure></div>' : '<p class="lead">' + u.blurb + '</p>') + '<div class="uprog" style="margin:-8px 0 16px"><span>' + rd + ' of ' + L.length + ' lessons read</span><span>' + prac + ' of ' + L.length + ' lessons practiced</span>' + (best != null ? '<span>Unit test best: ' + best + '%</span>' : '') + '</div>';
     if (nx) h += '<div class="k-next" style="--k-accent:' + uc(n) + '"><p class="k-why">Recommended next: ' + esc(nx.why) + '</p><div class="row"><a class="k-btn k-primary" href="' + nx.href + '">' + esc(nx.label) + '</a><span>' + esc(nx.name) + '</span></div></div>';
     else h += '<div class="k-next"><p class="k-why">You finished every lesson and the unit test. Keep it fresh with mixed practice or move on to the next unit.</p><div class="row">' + btn('#/p/' + n, 'Mixed Practice', 'primary', 'practice') + (ready(n + 1) ? btn('#/u/' + (n + 1), 'Go to Unit ' + (n + 1)) : '') + '</div></div>';
     h += '<h3 class="sec">' + I('book') + ' Learn</h3><ul class="list" style="--uc:' + uc(n) + '">' + L.map(function (x) {
