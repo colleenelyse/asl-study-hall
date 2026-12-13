@@ -26,6 +26,9 @@ button{font:inherit;font-weight:800;cursor:pointer;min-height:44px;border-radius
 .sitebtn{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card2);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:12px 16px;margin:8px 0;min-height:56px;font-weight:800}
 .sitebtn:hover:not(:disabled){border-color:#8FB0FF}.sitebtn:disabled{opacity:.6;cursor:default}.sitebtn small{font-weight:700;color:var(--muted)}
 .grp h3{margin:20px 0 4px;font:600 20px Fredoka,system-ui,sans-serif}.frow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}
+.ugrp{margin:18px 0 2px;font:700 16px Nunito,system-ui,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.ktog{display:inline-flex;align-items:center;gap:6px;min-height:40px;margin:0 0 6px 24px;padding:4px 10px;border:0;border-radius:10px;background:transparent;color:var(--mute);font:700 15px Nunito,system-ui,sans-serif;cursor:pointer}.ktog:hover{color:var(--ink);text-decoration:underline}.ktog:focus-visible{outline:3px solid #FFC83D;outline-offset:2px}
+.sfind{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0 0}.sfind input{flex:1 1 260px;max-width:420px}
 .frow .fn{flex:1 1 220px;min-width:0}.frow.kid .fn{padding-left:24px}.frow.unit .fn{font-weight:800}.frow select{width:auto;min-width:170px}.frow input[type=date]{width:auto}
 .chip{display:inline-block;font-size:13px;font-weight:800;padding:1px 10px;border-radius:999px;margin-left:8px;vertical-align:middle}.c-on{background:#7EE2A8;color:#0B3B22}.c-off{background:#5A5F86;color:#fff}.c-date{background:#8FB0FF;color:#0E1130}.c-wait{background:#FFC83D;color:#1B1E3C}
 .hrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--line);font-size:15px}.hrow .when{color:var(--muted)}.hrow.undone .what{text-decoration:line-through;color:var(--muted)}
@@ -80,7 +83,7 @@ label.check{display:flex;gap:10px;align-items:flex-start;font-weight:700;margin:
       <div class="row" style="flex-wrap:wrap"><a class="btn2" href="/geometry/maker.html" target="_blank" rel="noopener">📐 Geometry Figure Maker ↗</a></div>
       <p class="hint" style="margin-top:6px">Draw figures for tests and worksheets, then download a see-through PNG or copy the picture.</p>
       <h3 style="margin:16px 0 6px">One-page guides for teachers (print or share)</h3>
-      <div class="row" style="flex-wrap:wrap;gap:8px"><a class="btn3" href="/algebra2/teachers.html">Algebra 2</a><a class="btn3" href="/anatomy/teachers.html">A&amp;P: Muscles</a><a class="btn3" href="/apgov/teachers.html">AP Government</a><a class="btn3" href="/aphg/teachers.html">AP Human Geography</a><a class="btn3" href="/micro/teachers.html">AP Microeconomics</a><a class="btn3" href="/carcare/teachers.html">Car Care</a><a class="btn3" href="/chem/teachers.html">Chemistry</a><a class="btn3" href="/grammar/teachers.html">English 3 Grammar</a><a class="btn3" href="/forensics/teachers.html">Forensic Science</a><a class="btn3" href="/geometry/teachers.html">Geometry</a><a class="btn3" href="/dmv/teachers.html">Illinois Permit</a></div>
+      <div class="row" style="flex-wrap:wrap;gap:8px"><a class="btn3" href="/algebra2/teachers.html">Algebra 2</a><a class="btn3" href="/anatomy/teachers.html">Anatomy &amp; Physiology</a><a class="btn3" href="/apgov/teachers.html">AP Government</a><a class="btn3" href="/aphg/teachers.html">AP Human Geography</a><a class="btn3" href="/micro/teachers.html">AP Microeconomics</a><a class="btn3" href="/carcare/teachers.html">Car Care</a><a class="btn3" href="/chem/teachers.html">Chemistry</a><a class="btn3" href="/grammar/teachers.html">English 3 Grammar</a><a class="btn3" href="/forensics/teachers.html">Forensic Science</a><a class="btn3" href="/geometry/teachers.html">Geometry</a><a class="btn3" href="/dmv/teachers.html">Illinois Permit</a></div>
     </section>
     <section class="card" id="siteed" hidden>
       <div class="row" style="margin-top:0;flex-wrap:wrap"><button type="button" class="btn3" id="sback" style="padding-left:0">← All sites</button></div>
@@ -89,6 +92,7 @@ label.check{display:flex;gap:10px;align-items:flex-start;font-weight:700;margin:
       <div class="row" style="flex-wrap:wrap;margin-top:4px"><a class="btn2" id="sopen" target="_blank" rel="noopener">Open the site ↗</a><a class="btn2" id="sstudent" target="_blank" rel="noopener">See it as a student ↗</a></div>
       <p class="hint" style="margin-top:12px">Make your changes, then press <b>Save changes</b> at the bottom. Students see them the next time they open or reload the site. You can undo any saved change under History.</p>
       <label class="check"><input type="checkbox" id="sauto"><span>Show new things automatically <span class="opt">(otherwise new parts Colleen adds wait for you or a co-teacher to turn them on)</span></span></label>
+      <div class="sfind" id="sfindrow" hidden><label for="sfind"><b>Find a part</b></label><input type="search" id="sfind" placeholder="Type part of a name, like skull or quiz" autocomplete="off"></div>
       <div id="sgroups"></div>
       <div class="savebar" id="ssave"><span id="scount">No changes yet</span><span style="flex:1"></span><button type="button" class="btn3" id="sdiscard" hidden>Discard</button><button type="button" class="btn1" id="ssavebtn" disabled>Save changes</button></div>
       <h3 style="margin:24px 0 4px">Hidden questions</h3>
@@ -286,7 +290,7 @@ label.check{display:flex;gap:10px;align-items:flex-start;font-weight:700;margin:
     if (r.status === 401) { show(null); throw new Error('Please sign in again.'); } if (!r.ok) throw new Error(d.error || 'That didn’t save. Please try again.'); return d;
   }
   async function openSite(site) {
-    DRAFT = {}; DAUTO = null; $('#smsg').textContent = '';
+    DRAFT = {}; DAUTO = null; $('#smsg').textContent = ''; OPENK.clear(); FIND = ''; $('#sfind').value = '';
     $('#sites').hidden = true; $('#siteed').hidden = false; $('#sname').textContent = 'Loading…'; $('#sgroups').innerHTML = ''; $('#shist').innerHTML = '';
     try { SITE = await siteCall(site); drawSite(); window.scrollTo(0, 0); } catch (e) { $('#smsg').className = 'msg bad'; $('#smsg').textContent = e.message; }
   }
@@ -307,11 +311,29 @@ label.check{display:flex;gap:10px;align-items:flex-start;font-weight:700;margin:
       <select data-fs aria-label="Who sees ${esc(f.name)}">${v === 'waiting' ? '<option value="waiting" selected disabled>New: choose…</option>' : ''}<option value="on" ${v === 'on' ? 'selected' : ''}>On</option><option value="off" ${v === 'off' ? 'selected' : ''}>Off</option><option value="date" ${v === 'date' ? 'selected' : ''}>On from a date…</option></select>
       ${v === 'date' ? `<input type="date" data-fd value="${esc(e.d)}" aria-label="Date ${esc(f.name)} opens">` : ''}</div>`;
   }
+  /* 2026-12-12: long lists (Anatomy has 300+ parts) fold each unit's parts under a Show button, group units by their "Unit 1 ·" name, and have a Find box. */
+  const OPENK = new Set(); let FIND = '';
+  const fmatch = f => !FIND || (f.name + ' ' + (f.short || '')).toLowerCase().indexOf(FIND) >= 0;
+  function ownOff(k) { const d = DRAFT[k.id], e = d ? d : SITE.eff[k.id] || {}; return e.s === 'off' || e.s === 'waiting' || (e.s === 'date' && !(d ? d.d <= new Date().toISOString().slice(0, 10) : e.open)); }
+  function unitBlock(u, kids) {
+    const um = fmatch(u), shown = um ? kids : kids.filter(fmatch);
+    if (FIND && !um && !shown.length) return '';
+    if (!kids.length) return frow(u);
+    if (kids.length < 4 && !FIND) return frow(u) + kids.map(frow).join('');
+    const open = !!FIND || OPENK.has(u.id) || kids.some(k => DRAFT[k.id]), wt = kids.filter(k => (SITE.eff[k.id] || {}).s === 'waiting' && !DRAFT[k.id]).length, off = kids.filter(ownOff).length - wt;
+    const note = [off ? off + ' hidden' : '', wt ? wt + ' new, waiting' : ''].filter(Boolean).join(' · ');
+    return frow(u) + `<button type="button" class="ktog" data-ktog="${esc(u.id)}" aria-expanded="${open}">${open ? '▾ Hide' : '▸ Show'} its ${kids.length} parts${note ? ' (' + note + ')' : ''}</button><div class="kids"${open ? '' : ' hidden'}>${shown.map(frow).join('')}</div>`;
+  }
   function drawSite() {
     const S = SITE; $('#sname').textContent = S.name; $('#slocked').hidden = !S.locked; $('#sopen').href = '/' + S.site + '/'; $('#sstudent').href = '/' + S.site + '/?student=1'; $('#sauto').checked = DAUTO === null ? S.auto : DAUTO; showDirty();
     const units = S.features.filter(f => f.kind === 'unit'), secs = S.features.filter(f => f.kind === 'section');
-    $('#sgroups').innerHTML = (units.length ? '<div class="grp"><h3>Units</h3>' + units.map(u => frow(u) + S.features.filter(k => k.parent === u.id).map(frow).join('')).join('') + '</div>' : '')
-      + (secs.length ? '<div class="grp"><h3>Whole course</h3>' + secs.map(frow).join('') + '</div>' : '');
+    $('#sfindrow').hidden = S.features.length < 40;
+    let last = ''; const ublocks = units.map(u => { const b = unitBlock(u, S.features.filter(k => k.parent === u.id)); if (!b) return '';
+      const m = /^(Unit [^·:]+?)\s*[·:]/.exec(u.name), g = m ? m[1] : ''; const h = g && g !== last && units.filter(x => x.name.indexOf(g + ' ') === 0 || x.name.indexOf(g + '·') === 0).length > 1 ? '<h4 class="ugrp">' + esc(g) + '</h4>' : ''; if (h) last = g; return h + b; }).join('');
+    const sblocks = secs.filter(fmatch).map(frow).join('');
+    $('#sgroups').innerHTML = (ublocks ? '<div class="grp"><h3>Units</h3>' + ublocks + '</div>' : '')
+      + (sblocks ? '<div class="grp"><h3>Whole course</h3>' + sblocks + '</div>' : '')
+      + (FIND && !ublocks && !sblocks ? '<p class="hint">No parts match “' + esc(FIND) + '”.</p>' : '');
     $('#shq').innerHTML = S.q && S.q.length ? S.q.map(q => `<div class="hrow"><span class="what" style="flex:1 1 260px">“${esc(q.txt)}”<br><span class="when">${q.u ? esc(q.u) + ' · ' : ''}hidden by ${esc(q.n)}, ${new Date(q.t).toLocaleDateString([], { month: 'short', day: 'numeric' })}</span></span><button type="button" class="btn3" data-showq="${esc(q.id)}">Show again</button></div>`).join('')
       + (S.q.length > 1 ? '<div class="row" style="margin-top:8px"><button type="button" class="btn3" id="sallq" style="padding-left:0">Show all ' + S.q.length + ' again</button></div>' : '')
       : '<p class="hint">No hidden questions.</p>';
@@ -327,6 +349,9 @@ label.check{display:flex;gap:10px;align-items:flex-start;font-weight:700;margin:
     if (same) delete DRAFT[id]; else DRAFT[id] = { id, s, d };
     drawSite();
   }
+  $('#sgroups').addEventListener('click', e => { const b = e.target.closest('[data-ktog]'); if (!b) return; const id = b.dataset.ktog, k = b.nextElementSibling, open = k.hidden;
+    if (open) OPENK.add(id); else OPENK.delete(id); k.hidden = !open; b.setAttribute('aria-expanded', open); b.textContent = b.textContent.replace(/^. (Hide|Show)/, open ? '▾ Hide' : '▸ Show'); });
+  $('#sfind').addEventListener('input', e => { FIND = e.target.value.trim().toLowerCase(); drawSite(); });
   $('#sgroups').addEventListener('change', e => { const row = e.target.closest('.frow'); if (!row) return; const id = row.dataset.id;
     if (e.target.hasAttribute('data-fs')) { const v = e.target.value;
       if (v === 'date') { row.querySelector('[data-fd]') || e.target.insertAdjacentHTML('afterend', '<input type="date" data-fd aria-label="Date it opens">'); const d = row.querySelector('[data-fd]'); d.focus(); if (d.showPicker) try { d.showPicker(); } catch (x) {} return; }
