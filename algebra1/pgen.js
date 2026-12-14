@@ -123,6 +123,13 @@
   scene('carry-on-bag', 'real/carry-on-bag.jpg', 'A blue carry-on suitcase next to a metal bag sizer with a blank blue sign at an airport.', { sign: ['b', 58, 19.5, 21.5, 13, 'w'], plate: ['b', 58.5, 35.5, 20.5, 10] }, null, 'The handle is pulled up.');
   scene('school-vans', 'real/school-vans.jpg', 'Three white passenger vans parked in front of a brick school.', { card: ['p', 70, 75, 46, 3.4] }, null, '3 vans');
   scene('lawn-mowing', 'real/lawn-mowing.jpg', 'A teen in safety glasses pushes a red lawn mower across a big green lawn.', { card: ['p', 72, 55, 44, 3.4] });
+  scene('school-lockers', 'real/school-lockers.jpg', 'A row of blue, yellow, red, and green school lockers numbered 101 to 110.', { card: ['p', 83, 93, 32, 3.2] }, null, 'Lockers 101 to 110');
+  scene('vending-machine-broken', 'real/vending-machine-broken.jpg', 'A vending machine full of snacks and drinks against a tiled wall.', { card: ['p', 86, 40, 26, 3.2] });
+  scene('smoothie-shop-job', 'real/smoothie-shop-job.jpg', 'A smoothie shop counter with four smoothies, blenders, fruit, and a chalkboard menu.', { card: ['p', 76, 73, 40, 3.4] });
+  scene('function-machine', 'real/function-machine.jpg', 'A toy function machine: an input card on the left conveyor, a rule window on the machine, and an output card on the right.',
+    { inp: ['b', 12.3, 49.5, 12.5, 17], rule: ['b', 35, 37, 28, 11.5], out: ['b', 74.7, 49.5, 12.5, 17] });
+  scene('car-wash-fundraiser', 'real/car-wash-fundraiser.jpg', 'A school car wash fundraiser with soapy cars, buckets, a hose, and a blank sign.', { sign: ['b', 5.5, 37, 19.5, 42] });
+  scene('movie-tickets-four', 'real/movie-tickets-four.jpg', 'A movie theater snack counter with two tickets on the counter and a blank sign in a stand.', { stand: ['p', 80, 86, 34, 3.4] }, null, '2 tickets shown');
   scene('sneaker-savings-jar', 'real/sneaker-savings-jar.jpg', 'A sneaker beside a savings jar with a blank label.', {}, null, '');      // waiting for a remake without the brand mark (12/13)
   SC['sneaker-savings-jar'].missing = true;
 
@@ -1454,6 +1461,257 @@
     return { v: { t: t, p: p, b: b, g: g }, q: 'Each lawn takes ' + t + ' minutes and earns ' + M(p) + '. The teen has ' + b + ' minutes and wants at least ' + M(g) + '. How many lawns work?', ov: { card: [t + ' min · ' + M(p) + ' a lawn', b + ' min · goal ' + M(g)] },
       a: A, why: 'Money: ' + p + 'n ≥ ' + g + ' → n ≥ ' + lo + '. Time: ' + t + 'n ≤ ' + b + ' → n ≤ ' + hi + '. ' + A + '.', w: w,
       h: 'One inequality for money, one for time.', sol: ['Money: n ≥ ' + rnd(g / p, 2) + ' → ' + lo + '.', 'Time: n ≤ ' + rnd(b / t, 2) + ' → ' + hi + '.', A + '.'] };
+  });
+
+  /* ================= BANK 06 (batch 17): lockers, vending, smoothie job, function machine, car wash, movie tickets ================= */
+  function fnCh(yes, rs) { return yes ? ['Yes: each input has exactly one output', rs] : ['No: one input has two outputs', rs]; }
+  var FNW = { y1: ['No: one input has two outputs', 'Check: does any ONE input go to two outputs?'], y2: ['No: two inputs share an output', 'Sharing an output is allowed. Only one input with two outputs breaks a function.'], y3: ['Yes, but only if every output is different', 'Outputs may repeat in a function.'], n1: ['Yes: each input has exactly one output', 'One input goes to two outputs here.'], n2: ['Yes: two outputs are fine', 'A function gives each input only ONE output.'], n3: ['No: two inputs share an output', 'Sharing is not the problem. The problem is one input with two outputs.'] };
+  T('b17-k01', ['school-lockers'], '3.1', 1, function (r) {
+    var n = r.i(3, 10);
+    return { v: { n: n }, q: n + ' students each get exactly one locker, and no two share. Is student → locker a function?', ov: { card: n + ' students · 1 locker each' },
+      a: 'Yes: each input has exactly one output', why: 'Each student (input) has exactly one locker (output). That is a function.', w: [FNW.y1, FNW.y2, FNW.y3],
+      h: 'Does any student have two lockers?', sol: ['Input: a student. Output: a locker.', 'Every student has exactly one locker.', 'So it is a function.'] };
+  });
+  T('b17-k02', ['school-lockers'], '3.1', 1, function (r) {
+    var a = r.i(101, 104), b = r.i(106, 110);
+    return { v: { a: a, b: b }, q: 'One student is assigned BOTH locker ' + a + ' and locker ' + b + '. Is student → locker a function?', ov: { card: 'One student: ' + a + ' and ' + b },
+      a: 'No: one input has two outputs', why: 'One student (input) goes to two lockers (outputs). A function allows only one output per input.', w: [FNW.n1, FNW.n2, FNW.n3],
+      h: 'Look for an input with two outputs.', sol: ['Input: the student.', 'Outputs: ' + a + ' and ' + b + '.', 'Two outputs for one input: not a function.'] };
+  });
+  T('b17-k03', ['school-lockers'], '3.1', 2, function (r) {
+    var n = r.i(3, 10);
+    return { v: { n: n }, q: n + ' students each have one locker, but two of them share the same locker. Is student → locker still a function?', ov: { card: n + ' students · 2 share a locker' },
+      a: 'Yes: each input has exactly one output', why: 'Each student still has exactly one locker. Two inputs sharing an output is allowed.', w: [FNW.y1, FNW.y2, FNW.y3],
+      h: 'Does any ONE student have two lockers?', sol: ['Every student has one locker.', 'Two students sharing a locker is two inputs with the same output: allowed.', 'It is a function.'] };
+  });
+  T('b17-k04', ['school-lockers'], '3.3', 1, function (r) {
+    var n = r.i(3, 9);
+    return { v: { n: n }, q: 'The lockers are numbered 101 to 110. The first ' + n + ' are assigned. Which locker numbers are assigned?', ov: { card: 'First ' + n + ' assigned' },
+      a: '101 through ' + (100 + n), why: 'Start at 101 and count ' + n + ' lockers: 101 to ' + (100 + n) + '.',
+      w: [['101 through ' + (101 + n), 'That is ' + (n + 1) + ' lockers.'], ['100 through ' + (100 + n), 'The first locker is 101.'], ['101 through 110', 'Only the first ' + n + ' are assigned.']],
+      h: 'Count ' + n + ' lockers starting at 101.', sol: ['First: 101.', 'Last: 100 + ' + n + ' = ' + (100 + n) + '.', '101 through ' + (100 + n) + '.'] };
+  });
+  T('b17-k05', ['school-lockers'], '3.2', 1, function (r) {
+    var n = r.i(3, 10);
+    return { v: { n: n }, q: 'Student 1 gets locker 101, student 2 gets 102, and so on. So L(s) = 100 + s. What is L(' + n + ')?', ov: { card: 'L(s) = 100 + s' },
+      a: String(100 + n), why: 'L(' + n + ') = 100 + ' + n + ' = ' + (100 + n) + '.',
+      w: [[String(101 + n), 'Plug in: 100 + ' + n + '.'], [String(100 * n), 'Add ' + n + '; do not multiply.'], [String(99 + n), 'L(1) = 101, so L(' + n + ') = 100 + ' + n + '.']],
+      h: 'Replace s with ' + n + '.', sol: ['L(' + n + ') = 100 + ' + n + '.', '= ' + (100 + n) + '.'] };
+  });
+  T('b17-k06', ['school-lockers'], '3.5', 1, function (r) {
+    var n = r.i(3, 10);
+    return { v: { n: n }, q: 'Start at locker 101 and count ' + n + ' lockers in a row, counting 101 as the first. What number is the last locker?', ov: { card: 'Count ' + n + ' lockers' },
+      a: String(100 + n), why: 'The k-th locker is 100 + k. The ' + n + 'th is ' + (100 + n) + '.',
+      w: [[String(101 + n), '101 is the first one, so stop at 100 + ' + n + '.'], [String(99 + n), 'That is ' + (n - 1) + ' lockers.'], [String(110), 'Count only ' + n + '.']],
+      h: 'Locker k is 100 + k.', sol: ['1st: 101, 2nd: 102, …', n + 'th: 100 + ' + n + ' = ' + (100 + n) + '.'] };
+  });
+  T('b17-m01', ['vending-machine-broken'], '3.1', 1, function (r) {
+    var n = r.i(3, 10);
+    return { v: { n: n }, q: 'A machine has ' + n + ' buttons. Each button always gives one certain snack. Is button → snack a function?', ov: { card: n + ' buttons · 1 snack each' },
+      a: 'Yes: each input has exactly one output', why: 'Every button (input) always gives the same one snack (output).', w: [FNW.y1, FNW.y2, FNW.y3],
+      h: 'Can one button give two different snacks?', sol: ['Input: button. Output: snack.', 'Each button gives one snack every time.', 'Function.'] };
+  });
+  T('b17-m02', ['vending-machine-broken'], '3.1', 1, function (r) {
+    var A = r.p(['A1', 'B2', 'C3', 'D4']);
+    return { v: { A: A }, q: 'Imagine button ' + A + ' sometimes gives chips and sometimes gives cookies. Is button → snack a function?', ov: { card: 'Button ' + A + ': chips OR cookies?' },
+      a: 'No: one input has two outputs', why: 'Button ' + A + ' (one input) can give two different snacks (outputs). Not a function.', w: [FNW.n1, FNW.n2, FNW.n3],
+      h: 'Does one button give two different results?', sol: ['Input ' + A + ' → chips.', 'Input ' + A + ' → cookies.', 'One input, two outputs: not a function.'] };
+  });
+  T('b17-m03', ['vending-machine-broken'], '3.1', 2, function (r) {
+    var A = r.p(['D1', 'D2', 'D3']), B = r.p(['D5', 'D6', 'D7']);
+    return { v: { A: A }, q: 'Buttons ' + A + ' and ' + B + ' both give the same bottle of water. Every button gives one snack. Is button → snack a function?', ov: { card: A + ' and ' + B + ': water' },
+      a: 'Yes: each input has exactly one output', why: 'Two buttons sharing an output is fine. Each button still gives one item.', w: [FNW.y1, FNW.y2, FNW.y3],
+      h: 'Is the problem two INPUTS with one output, or one input with two outputs?', sol: ['Each button gives one item.', 'Two inputs with the same output is allowed.', 'Function.'] };
+  });
+  T('b17-m04', ['vending-machine-broken'], '3.2', 1, function (r) {
+    var p = r.p([1.25, 1.5, 1.75, 2, 2.5]), n = r.i(2, 6);
+    return { v: { p: p, n: n }, q: 'A snack costs ' + M(p) + '. C(n) = ' + p + 'n is the cost of n snacks. Find C(' + n + ').', ov: { card: 'Snacks ' + M(p) + ' each' },
+      a: M(p * n), why: 'C(' + n + ') = ' + p + ' × ' + n + ' = ' + M(p * n) + '.',
+      w: [[M(p + n), 'Multiply; do not add.'], [M(p * (n - 1)), 'That is ' + (n - 1) + ' snacks.'], [M(p * n + p), 'That is ' + (n + 1) + ' snacks.']],
+      h: 'Replace n with ' + n + '.', sol: ['C(' + n + ') = ' + p + '(' + n + ').', '= ' + M(p * n) + '.'] };
+  });
+  T('b17-m05', ['vending-machine-broken'], '3.3', 1, function (r) {
+    var n = r.i(3, 10);
+    return { v: { n: n }, q: 'There are ' + n + ' bags of one snack left. What is the domain for the number of bags you could buy?', ov: { card: n + ' bags left' },
+      a: 'Whole numbers 0 through ' + n, why: 'You can buy 0, 1, 2, … up to ' + n + ' bags. Never a part of a bag, never more than ' + n + '.',
+      w: [['All numbers from 0 to ' + n, 'You cannot buy part of a bag: whole numbers only.'], ['Whole numbers 1 through ' + n, 'Buying 0 bags is possible.'], ['Whole numbers 0 and up', 'Only ' + n + ' are left.']],
+      h: 'Smallest? Largest? Whole or parts?', sol: ['Smallest: 0. Largest: ' + n + '.', 'Only whole bags.', 'Domain: 0, 1, …, ' + n + '.'] };
+  });
+  T('b17-m06', ['vending-machine-broken'], '2.2', 1, function (r) {
+    var b = r.p([5, 7, 10, 12]), p = r.p([1.25, 1.5, 1.75, 2.5]), n = Math.floor(b / p + 1e-9); if (Math.abs(b / p - Math.round(b / p)) < 1e-9) return null;
+    return { v: { b: b, p: p }, q: 'You have ' + M(b) + '. Drinks are ' + M(p) + ' each. What is the most drinks you can buy?', ov: { card: ['You have ' + M(b), 'Drinks ' + M(p)] },
+      a: n + ' drinks', why: p + 'n ≤ ' + b + ' → n ≤ ' + rnd(b / p, 2) + '. Round down: ' + n + '.',
+      w: [[(n + 1) + ' drinks', 'That costs ' + M(p * (n + 1)) + '.'], [rnd(b / p, 2) + ' drinks', 'Whole drinks only.'], [Math.floor(b - p) + ' drinks', 'Divide; do not subtract.']],
+      h: 'Write ' + p + 'n ≤ ' + b + '.', sol: [p + 'n ≤ ' + b + '.', 'n ≤ ' + rnd(b / p, 2) + '.', 'Round down: ' + n + '.'] };
+  });
+  T('b17-w01', ['smoothie-shop-job'], '3.2', 1, function (r) {
+    var rt = r.p([12, 13, 14, 15, 16, 18]), h = r.p([2, 3, 4, 5, 6, 8]);
+    return { v: { r: rt, h: h }, q: 'A smoothie shop job pays ' + M(rt) + ' an hour, so P(h) = ' + rt + 'h. Find P(' + h + ').', ov: { card: 'Pay: ' + M(rt) + ' an hour' },
+      a: M(rt * h), why: 'P(' + h + ') = ' + rt + ' × ' + h + ' = ' + M(rt * h) + '.',
+      w: [[M(rt + h), 'Multiply.'], [M(rt * (h + 1)), 'That is ' + (h + 1) + ' hours.'], [M(rt * h / 2), 'Use all ' + h + ' hours.']],
+      h: 'Replace h with ' + h + '.', sol: ['P(' + h + ') = ' + rt + '(' + h + ') = ' + M(rt * h) + '.'] };
+  });
+  T('b17-w02', ['smoothie-shop-job'], '4.1', 1, function (r) {
+    var rt = r.p([12, 13, 14, 15, 16, 18]), h = r.p([3, 4, 5, 6, 8]);
+    return { v: { r: rt }, q: 'A worker earns ' + M(rt) + ' an hour. On a graph of pay (y) against hours (x), what is the slope?', ov: { card: 'Pay: ' + M(rt) + ' an hour' },
+      a: rt + ' dollars per hour', why: 'Each extra hour adds ' + M(rt) + ': slope = ' + rt + '.',
+      w: [[rt * h + ' dollars per hour', 'That is the pay for ' + h + ' hours, not the rate.'], [rnd(1 / rt, 3) + ' dollars per hour', 'Pay ÷ hours, not hours ÷ pay.'], ['0 dollars per hour', 'Pay goes up each hour.']],
+      h: 'How much does pay go up each hour?', sol: ['Each hour adds ' + M(rt) + '.', 'Slope = ' + rt + '.'] };
+  });
+  T('b17-w03', ['smoothie-shop-job'], '1.3', 1, function (r) {
+    var rt = r.p([12, 13, 14, 15, 16, 18]), h = r.p([2, 3, 4, 5, 6, 8]), tot = rt * h;
+    return { v: { r: rt, h: h }, q: 'A worker earns ' + M(rt) + ' an hour and was paid ' + M(tot) + '. How many hours did they work?', ov: { card: ['Pay: ' + M(rt) + ' an hour', 'Paid: ' + M(tot)] },
+      a: h + ' hours', why: rt + 'h = ' + tot + ' → h = ' + tot + ' ÷ ' + rt + ' = ' + h + '.',
+      w: [[(tot - rt) + ' hours', 'Divide; do not subtract.'], [rt * tot + ' hours', 'Divide; do not multiply.'], [(h + 1) + ' hours', 'Check: ' + rt + ' × ' + (h + 1) + ' = ' + rt * (h + 1) + '.']],
+      h: 'Solve ' + rt + 'h = ' + tot + '.', sol: [rt + 'h = ' + tot + '.', 'h = ' + tot + ' ÷ ' + rt + ' = ' + h + '.'] };
+  });
+  T('b17-w04', ['smoothie-shop-job'], '4.2', 1, function (r) {
+    var rt = r.p([12, 13, 14, 15, 16, 18]), t = r.p([5, 10, 15, 20]);
+    return { v: { r: rt, t: t }, q: 'A worker earns ' + M(rt) + ' an hour plus ' + M(t) + ' in tips for the whole shift. Which function gives earnings for h hours?', ov: { card: [M(rt) + ' an hour', '+ ' + M(t) + ' tips a shift'] },
+      a: 'P(h) = ' + rt + 'h + ' + t, why: 'The hourly part grows with h: ' + rt + 'h. Tips are a one-time ' + t + '.',
+      w: [['P(h) = ' + t + 'h + ' + rt, 'Tips are per shift, not per hour.'], ['P(h) = ' + (rt + t) + 'h', 'Tips are not paid every hour.'], ['P(h) = ' + rt + 'h − ' + t, 'Tips add to pay.']],
+      h: 'Rate × hours + one-time amount.', sol: ['Hourly: ' + rt + 'h.', 'Tips: + ' + t + '.', 'P(h) = ' + rt + 'h + ' + t + '.'] };
+  });
+  T('b17-w05', ['smoothie-shop-job'], '2.2', 1, function (r) {
+    var rt = r.p([12, 13, 14, 15, 16, 18]), g = r.p([50, 75, 100, 120, 150]), n = Math.ceil(g / rt); if (g % rt === 0) return null;
+    return { v: { r: rt, g: g }, q: 'A worker earns ' + M(rt) + ' an hour. What is the fewest whole hours to earn at least ' + M(g) + '?', ov: { card: ['Pay: ' + M(rt) + ' an hour', 'Goal: ' + M(g)] },
+      a: n + ' hours', why: rt + 'h ≥ ' + g + ' → h ≥ ' + rnd(g / rt, 2) + '. Round up: ' + n + '.',
+      w: [[(n - 1) + ' hours', 'That earns only ' + M(rt * (n - 1)) + '.'], [rnd(g / rt, 2) + ' hours', 'Whole hours: round up.'], [(g - rt) + ' hours', 'Divide; do not subtract.']],
+      h: 'Write ' + rt + 'h ≥ ' + g + '.', sol: [rt + 'h ≥ ' + g + '.', 'h ≥ ' + rnd(g / rt, 2) + '.', 'Round up: ' + n + ' hours.'] };
+  });
+  T('b17-w06', ['smoothie-shop-job'], '5.1', 2, function (r) {
+    var a = r.p([12, 13, 14]), b = r.p([16, 17, 18]), bo = r.p([12, 18, 24]), x = rnd(bo / (b - a), 2);
+    return { v: { a: a, b: b, bo: bo }, q: 'Job A pays ' + M(a) + ' an hour plus a ' + M(bo) + ' bonus each shift. Job B pays ' + M(b) + ' an hour. After how many hours in a shift do they pay the same?', ov: { card: ['A: ' + M(a) + '/hr + ' + M(bo), 'B: ' + M(b) + '/hr'] },
+      a: x + ' hours', why: a + 'h + ' + bo + ' = ' + b + 'h → ' + bo + ' = ' + (b - a) + 'h → h = ' + x + '.',
+      w: [[rnd(bo / (a + b), 2) + ' hours', 'Subtract the rates: ' + b + ' − ' + a + '.'], [rnd(bo / a, 2) + ' hours', 'Set both jobs equal first.'], [(b - a) + ' hours', 'That is the difference in rates. Divide the bonus by it.']],
+      h: 'Set ' + a + 'h + ' + bo + ' = ' + b + 'h.', sol: [a + 'h + ' + bo + ' = ' + b + 'h.', 'Subtract ' + a + 'h: ' + bo + ' = ' + (b - a) + 'h.', 'h = ' + bo + ' ÷ ' + (b - a) + ' = ' + x + '.'] };
+  });
+  function lin2(a, b) { return a + 'x ' + (b < 0 ? '− ' + (-b) : '+ ' + b); }
+  T('b17-f01', ['function-machine'], '3.2', 1, function (r) {
+    var a = r.i(2, 5), b = r.p([-5, -4, -3, -2, 2, 3, 4, 5]), x = r.p([-3, -2, -1, 0, 2, 3, 4, 5]), y = a * x + b;
+    return { v: { a: a, b: b, x: x }, q: 'The machine\'s rule is f(x) = ' + lin2(a, b) + '. Find f(' + N(x) + ').', ov: { inp: N(x), rule: 'f(x) = ' + lin2(a, b), out: '?' },
+      a: N(y), why: 'f(' + N(x) + ') = ' + a + '(' + N(x) + ') ' + (b < 0 ? '− ' + (-b) : '+ ' + b) + ' = ' + N(a * x) + (b < 0 ? ' − ' + (-b) : ' + ' + b) + ' = ' + N(y) + '.',
+      w: [[N(a * x - b), 'Watch the sign of ' + N(b) + '.'], [N(a * (x + b)), 'Multiply first, then add.'], [N(a + x + b), 'Multiply ' + a + ' by ' + N(x) + '.'], [N(-y), 'Check the signs.']],
+      h: 'Put ' + N(x) + ' in for x.', sol: ['f(' + N(x) + ') = ' + a + '(' + N(x) + ') ' + (b < 0 ? '− ' + (-b) : '+ ' + b) + '.', '= ' + N(a * x) + (b < 0 ? ' − ' + (-b) : ' + ' + b) + ' = ' + N(y) + '.'] };
+  });
+  T('b17-f02', ['function-machine'], '1.3', 1, function (r) {
+    var a = r.i(2, 5), b = r.p([-5, -4, -3, -2, 2, 3, 4, 5]), x = r.p([-3, -2, -1, 0, 2, 3, 4, 5]), y = a * x + b;
+    return { v: { a: a, b: b, x: x }, q: 'The rule is f(x) = ' + lin2(a, b) + '. The machine put out ' + N(y) + '. What went in?', ov: { inp: '?', rule: 'f(x) = ' + lin2(a, b), out: N(y) },
+      a: 'x = ' + N(x), why: lin2(a, b) + ' = ' + N(y) + ' → ' + a + 'x = ' + N(y - b) + ' → x = ' + N(x) + '.',
+      w: [['x = ' + N(a * y + b), 'That runs the machine forward. Work backward.'], ['x = ' + N(rnd((y + b) / a, 2)), (b < 0 ? 'Add ' + (-b) : 'Subtract ' + b) + ' to undo it.'], ['x = ' + N(y - b), 'Then divide by ' + a + '.']],
+      h: 'Undo the steps in reverse order.', sol: [lin2(a, b) + ' = ' + N(y) + '.', (b < 0 ? 'Add ' + (-b) : 'Subtract ' + b) + ': ' + a + 'x = ' + N(y - b) + '.', 'Divide by ' + a + ': x = ' + N(x) + '.'] };
+  });
+  T('b17-f03', ['function-machine'], '3.2', 1, function (r) {
+    var x = r.p([-5, -4, -3, -2, -1, 2, 3, 4, 5, 6]);
+    return { v: { x: x }, q: 'This machine squares its input: f(x) = x². Find f(' + N(x) + ').', ov: { inp: N(x), rule: 'f(x) = x²', out: '?' },
+      a: String(x * x), why: '(' + N(x) + ')² = ' + N(x) + ' × ' + N(x) + ' = ' + x * x + '.' + (x < 0 ? ' A negative times a negative is positive.' : ''),
+      w: [[N(-x * x), 'A square is never negative: (' + N(x) + ')(' + N(x) + ') is positive.'], [N(2 * x), 'Squaring is x × x, not 2 × x.'], [String(x * x + 1), 'Check: ' + N(x) + ' × ' + N(x) + '.']],
+      h: 'Multiply the input by itself.', sol: ['f(' + N(x) + ') = (' + N(x) + ')².', '= ' + x * x + '.'] };
+  });
+  T('b17-f04', ['function-machine'], '3.1', 2, function (r) {
+    var x = r.i(1, 6);
+    return { v: { x: x }, q: 'The squaring machine gets ' + x + ' and then −' + x + '. Both come out as ' + x * x + '. Is it still a function?', ov: { inp: x + ', −' + x, rule: 'f(x) = x²', out: String(x * x) },
+      a: 'Yes: each input has exactly one output', why: 'Two inputs share the output ' + x * x + '. That is allowed. Each input still has one output.', w: [FNW.y1, FNW.y2, FNW.y3],
+      h: 'Does any ONE input give two outputs?', sol: [x + ' → ' + x * x + '.', '−' + x + ' → ' + x * x + '.', 'Two inputs, one output each: function.'] };
+  });
+  T('b17-f05', ['function-machine'], '3.3', 1, function (r) {
+    var a = r.i(2, 5), b = r.p([-5, -4, -3, -2, 2, 3, 4, 5]), R = [b, a + b, 2 * a + b, 3 * a + b].map(N).join(', ');
+    return { v: { a: a, b: b }, q: 'The rule is f(x) = ' + lin2(a, b) + '. The inputs are 0, 1, 2, and 3. What is the range?', ov: { inp: '0, 1, 2, 3', rule: 'f(x) = ' + lin2(a, b), out: '?' },
+      a: '{' + R + '}', why: 'f(0) = ' + N(b) + ', f(1) = ' + N(a + b) + ', f(2) = ' + N(2 * a + b) + ', f(3) = ' + N(3 * a + b) + '. The range is the set of outputs.',
+      w: [['{0, 1, 2, 3}', 'That is the domain (inputs).'], ['{' + [0, a, 2 * a, 3 * a].map(N).join(', ') + '}', 'Remember the ' + N(b) + '.'], ['{' + [a + b, 2 * a + b, 3 * a + b, 4 * a + b].map(N).join(', ') + '}', 'Start with input 0.']],
+      h: 'Find each output.', sol: ['f(0) = ' + N(b) + '.', 'f(1) = ' + N(a + b) + ', f(2) = ' + N(2 * a + b) + ', f(3) = ' + N(3 * a + b) + '.', 'Range: {' + R + '}.'] };
+  });
+  T('b17-f06', ['function-machine'], '4.2', 1, function (r) {
+    var a = r.i(2, 5), b = r.p([-5, -4, -3, -2, 2, 3, 4, 5]);
+    return { v: { a: a, b: b }, q: 'The rule is f(x) = ' + lin2(a, b) + '. What comes out when 0 goes in? (This is the y-intercept.)', ov: { inp: '0', rule: 'f(x) = ' + lin2(a, b), out: '?' },
+      a: N(b), why: 'f(0) = ' + a + '(0) ' + (b < 0 ? '− ' + (-b) : '+ ' + b) + ' = ' + N(b) + '.',
+      w: [[String(a), 'That is the slope.'], ['0', a + '(0) is 0, but the ' + N(b) + ' is still added.'], [N(a + b), 'That is f(1).']],
+      h: 'Put 0 in for x.', sol: ['f(0) = ' + a + '(0) ' + (b < 0 ? '− ' + (-b) : '+ ' + b) + '.', '= ' + N(b) + '.'] };
+  });
+  function cwS(p) { return ['Car Wash', M(p) + ' a car']; }
+  T('b17-c01', ['car-wash-fundraiser'], '3.3', 1, function (r) {
+    var n = r.p([10, 15, 20, 25, 30]), p = r.p([6, 8, 10, 12]);
+    return { v: { n: n }, q: 'The club can wash at most ' + n + ' cars today. What is the domain for the number of cars washed?', ov: { sign: ['Car Wash', 'Up to ' + n + ' cars'] },
+      a: 'Whole numbers 0 through ' + n, why: 'Cars washed: 0, 1, 2, … up to ' + n + '. No part-cars.',
+      w: [['All numbers from 0 to ' + n, 'Only whole cars.'], ['Whole numbers 1 through ' + n, '0 cars is possible.'], ['Whole numbers 0 and up', 'At most ' + n + '.']],
+      h: 'Smallest? Largest? Whole?', sol: ['Smallest: 0. Largest: ' + n + '.', 'Whole numbers.'] };
+  });
+  T('b17-c02', ['car-wash-fundraiser'], '3.3', 2, function (r) {
+    var n = r.p([10, 15, 20, 25, 30]), p = r.p([6, 8, 10, 12]);
+    return { v: { n: n, p: p }, q: 'A wash is ' + M(p) + ', and at most ' + n + ' cars can be washed. Which describes the possible money raised (the range)?', ov: { sign: cwS(p).concat(['Up to ' + n + ' cars']) },
+      a: 'Multiples of ' + p + ' from $0 to ' + M(p * n), why: 'Money = ' + p + ' × cars, with 0 to ' + n + ' cars: $0, ' + M(p) + ', ' + M(2 * p) + ', … ' + M(p * n) + '.',
+      w: [['Any amount from $0 to ' + M(p * n), 'Only whole cars, so only multiples of ' + p + '.'], ['Whole numbers 0 through ' + n, 'That is the domain (cars).'], ['Multiples of ' + p + ' from ' + M(p) + ' to ' + M(p * n), '0 cars → $0 is possible.']],
+      h: 'Range = outputs: money for 0, 1, 2, … ' + n + ' cars.', sol: ['R(c) = ' + p + 'c.', 'c = 0 to ' + n + '.', 'Range: $0, ' + M(p) + ', …, ' + M(p * n) + '.'] };
+  });
+  T('b17-c03', ['car-wash-fundraiser'], '3.2', 1, function (r) {
+    var n = r.p([5, 10, 15, 20, 25, 30]), p = r.p([6, 8, 10, 12]);
+    return { v: { n: n, p: p }, q: 'A wash is ' + M(p) + ', so R(c) = ' + p + 'c. Find R(' + n + ').', ov: { sign: cwS(p) },
+      a: M(p * n), why: 'R(' + n + ') = ' + p + ' × ' + n + ' = ' + M(p * n) + '.',
+      w: [[M(p + n), 'Multiply.'], [M(p * (n - 1)), 'That is ' + (n - 1) + ' cars.'], [M(p * n * 2), 'Check: ' + p + ' × ' + n + '.']],
+      h: 'Replace c with ' + n + '.', sol: ['R(' + n + ') = ' + p + '(' + n + ') = ' + M(p * n) + '.'] };
+  });
+  T('b17-c04', ['car-wash-fundraiser'], '4.2', 1, function (r) {
+    var p = r.p([6, 8, 10, 12]), c = r.p([20, 30, 40, 50]);
+    return { v: { p: p, c: c }, q: 'Supplies cost ' + M(c) + '. Each wash brings in ' + M(p) + '. Which function gives profit for x cars?', ov: { sign: cwS(p) },
+      a: 'P(x) = ' + p + 'x − ' + c, why: 'Money in: ' + p + 'x. Subtract supplies once: − ' + c + '.',
+      w: [['P(x) = ' + c + 'x − ' + p, 'Supplies are paid once.'], ['P(x) = ' + p + 'x + ' + c, 'Supplies are a cost: subtract.'], ['P(x) = ' + (p - c) + 'x', 'Supplies are not paid per car.']],
+      h: 'Money in − cost.', sol: ['Money in: ' + p + 'x.', 'Profit: ' + p + 'x − ' + c + '.'] };
+  });
+  T('b17-c05', ['car-wash-fundraiser'], '2.2', 1, function (r) {
+    var p = r.p([6, 8, 10, 12]), c = r.p([20, 30, 40, 50]), n = Math.ceil(c / p); if (c % p === 0) return null;
+    return { v: { p: p, c: c }, q: 'Supplies cost ' + M(c) + ', and each wash brings in ' + M(p) + '. What is the fewest cars to wash to not lose money?', ov: { sign: cwS(p) },
+      a: n + ' cars', why: p + 'x ≥ ' + c + ' → x ≥ ' + rnd(c / p, 2) + '. Round up: ' + n + '.',
+      w: [[(n - 1) + ' cars', 'That brings in ' + M(p * (n - 1)) + ', less than ' + M(c) + '.'], [rnd(c / p, 2) + ' cars', 'Whole cars: round up.'], [(c - p) + ' cars', 'Divide; do not subtract.']],
+      h: 'Write ' + p + 'x ≥ ' + c + '.', sol: [p + 'x ≥ ' + c + '.', 'x ≥ ' + rnd(c / p, 2) + '.', 'Round up: ' + n + ' cars.'] };
+  });
+  T('b17-c06', ['car-wash-fundraiser'], '2.3', 2, function (r) {
+    var p = r.p([6, 8, 10, 12]), c = r.p([20, 30, 40, 50]), g = r.p([60, 80, 100, 150]), n = Math.ceil((g + c) / p); if ((g + c) % p === 0) return null;
+    return { v: { p: p, c: c, g: g }, q: 'Supplies cost ' + M(c) + ', and each wash brings in ' + M(p) + '. How many cars for at least ' + M(g) + ' profit?', ov: { sign: cwS(p).concat(['Goal ' + M(g)]) },
+      a: n + ' cars', why: p + 'x − ' + c + ' ≥ ' + g + ' → x ≥ ' + rnd((g + c) / p, 2) + '. Round up: ' + n + '.',
+      w: [[Math.ceil(g / p) + ' cars', 'Pay back the ' + M(c) + ' supplies too.'], [(n - 1) + ' cars', 'You rounded down.'], [Math.ceil((g - c) / p) + ' cars', 'Add the supply cost to the goal.']],
+      h: 'Profit = ' + p + 'x − ' + c + '.', sol: [p + 'x − ' + c + ' ≥ ' + g + '.', p + 'x ≥ ' + (g + c) + '.', 'x ≥ ' + rnd((g + c) / p, 2) + ': ' + n + ' cars.'] };
+  });
+  T('b17-t01', ['movie-tickets-four'], '3.3', 1, function (r) {
+    var p = r.p([8, 10, 12, 14]);
+    return { v: { p: p }, q: 'The theater sells at most 4 tickets per order. What is the domain for the number of tickets in an order?', ov: { stand: ['Movie tickets', 'Limit 4 per order'] },
+      a: '{0, 1, 2, 3, 4}', why: 'Tickets are whole, from 0 up to the limit of 4.',
+      w: [['{1, 2, 3, 4}', 'Ordering 0 tickets is possible (no purchase).'], ['All numbers from 0 to 4', 'No part-tickets.'], ['{0, 1, 2}', 'The picture shows 2 tickets, but the limit is 4.']],
+      h: 'Whole numbers up to the limit.', sol: ['Smallest: 0. Largest: 4.', '{0, 1, 2, 3, 4}.'] };
+  });
+  T('b17-t02', ['movie-tickets-four'], '3.3', 1, function (r) {
+    var p = r.p([8, 10, 12, 14]), R = [0, p, 2 * p, 3 * p, 4 * p].map(M).join(', ');
+    return { v: { p: p }, q: 'Tickets are ' + M(p) + ' each, at most 4 per order. What totals are possible (before fees)?', ov: { stand: ['Tickets ' + M(p), 'Limit 4 per order'] },
+      a: R, why: 'C(n) = ' + p + 'n for n = 0, 1, 2, 3, 4.',
+      w: [[[p, 2 * p, 3 * p, 4 * p].map(M).join(', '), 'An order of 0 costs $0.'], ['0, 1, 2, 3, 4', 'Those are ticket counts (domain), not costs.'], [[0, p, 2 * p].map(M).join(', '), 'Up to 4 tickets.']],
+      h: 'Find the cost for each number of tickets.', sol: ['C(0) = 0, C(1) = ' + p + ', … C(4) = ' + 4 * p + '.', 'Range: ' + R + '.'] };
+  });
+  T('b17-t03', ['movie-tickets-four'], '3.2', 1, function (r) {
+    var p = r.p([8, 10, 12, 14]), n = r.i(1, 4);
+    return { v: { p: p, n: n }, q: 'Tickets are ' + M(p) + ' each, so C(n) = ' + p + 'n. Find C(' + n + ').', ov: { stand: 'Tickets ' + M(p) },
+      a: M(p * n), why: 'C(' + n + ') = ' + p + ' × ' + n + ' = ' + M(p * n) + '.',
+      w: [[M(p + n), 'Multiply.'], [M(p * (n + 1)), 'That is ' + (n + 1) + ' tickets.'], [M(p * 2), n === 2 ? 'Check: ' + p + ' × 2.' : 'Use n = ' + n + ', not the 2 tickets in the picture.']],
+      h: 'Replace n with ' + n + '.', sol: ['C(' + n + ') = ' + p + '(' + n + ') = ' + M(p * n) + '.'] };
+  });
+  T('b17-t04', ['movie-tickets-four'], '1.1', 1, function (r) {
+    var p = r.p([8, 10, 12, 14]), f = r.p([1, 2, 3]);
+    return { v: { p: p, f: f }, q: 'The 2 tickets in the picture each cost ' + M(p) + ' plus a ' + M(f) + ' fee. Find the total: 2(' + p + ' + ' + f + ').', ov: { stand: ['Tickets ' + M(p), M(f) + ' fee each'] },
+      a: M(2 * (p + f)), why: 'Parentheses first: ' + p + ' + ' + f + ' = ' + (p + f) + '. Then 2 × ' + (p + f) + ' = ' + M(2 * (p + f)) + '.',
+      w: [[M(2 * p + f), 'The fee is on EACH ticket: 2(' + p + ' + ' + f + ').'], [M(p + f), 'That is one ticket.'], [M(2 * p * f), 'Add the fee; do not multiply.']],
+      h: 'Parentheses first.', sol: [p + ' + ' + f + ' = ' + (p + f) + '.', '2 × ' + (p + f) + ' = ' + M(2 * (p + f)) + '.'] };
+  });
+  T('b17-t05', ['movie-tickets-four'], '2.2', 2, function (r) {
+    var p = r.p([8, 10, 12, 14]), b = r.p([15, 25, 35, 45, 60]), k = Math.floor(b / p), n = Math.min(4, k); if (b % p === 0 || k < 1) return null;
+    return { v: { p: p, b: b }, q: 'Tickets are ' + M(p) + ' each, with a limit of 4 per order. You have ' + M(b) + '. What is the most tickets you can buy?', ov: { stand: ['Tickets ' + M(p), 'Limit 4 per order'] },
+      a: n + ' tickets', why: p + 'n ≤ ' + b + ' → n ≤ ' + rnd(b / p, 2) + ', so ' + k + ' by money' + (k > 4 ? ', but the limit is 4.' : '.'),
+      w: [[(k > 4 ? k : k + 1) + ' tickets', k > 4 ? 'The theater limit is 4.' : 'That costs ' + M(p * (k + 1)) + '.'], [rnd(b / p, 2) + ' tickets', 'Whole tickets.'], [(n === 2 ? 3 : 2) + ' tickets', 'Check both the money and the limit.']],
+      h: 'Two limits: money and 4 per order.', sol: ['Money: n ≤ ' + rnd(b / p, 2) + ' → ' + k + '.', 'Rule: n ≤ 4.', 'Both: ' + n + ' tickets.'] };
+  });
+  T('b17-t06', ['movie-tickets-four'], '4.2', 1, function (r) {
+    var p = r.p([8, 10, 12, 14]), f = r.p([1, 2, 3]);
+    return { v: { p: p, f: f }, q: 'Tickets are ' + M(p) + ' each, plus ONE ' + M(f) + ' fee per order. Orders are 1 to 4 tickets. Which function fits?', ov: { stand: ['Tickets ' + M(p), M(f) + ' fee per order'] },
+      a: 'C(n) = ' + p + 'n + ' + f + ', n = 1, 2, 3, 4', why: 'Each ticket adds ' + p + '; the fee is added once. Orders have 1 to 4 tickets.',
+      w: [['C(n) = ' + (p + f) + 'n, n = 1, 2, 3, 4', 'The fee is per order, not per ticket.'], ['C(n) = ' + f + 'n + ' + p + ', n = 1, 2, 3, 4', 'The ticket price goes with n.'], ['C(n) = ' + p + 'n + ' + f + ', n ≥ 0', 'At most 4, at least 1.']],
+      h: 'Per-ticket × n + one-time fee.', sol: ['Tickets: ' + p + 'n.', 'Fee: + ' + f + ' once.', 'C(n) = ' + p + 'n + ' + f + ', for n = 1 to 4.'] };
   });
 
   /* ================= ENGINE ================= */
