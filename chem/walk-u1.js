@@ -403,7 +403,7 @@
       return '<path d="M80 250 L' + dX(10) + ' ' + dY(27) + '" stroke="' + K.bad + '" stroke-width="3.5" fill="none"' + (now ? ' class="w-tr"' : '') + '/>' + W.t(dX(10) + 8, dY(27) + 6, 'A', { size: 18, c: K.bad, a: 'start' });
     } },
     { cap: 'Pick a point on the line. At <b>6 cm³</b>, go up to the line, then left: the mass is <b>16.2 g</b>.', svg: function (now) {
-      return '<g' + (now ? ' class="w-tr"' : '') + '><path d="M' + dX(6) + ' 250 L' + dX(6) + ' ' + dY(16.2) + ' L80 ' + dY(16.2) + '" fill="none" stroke="' + K.yellow + '" stroke-width="2.5"/></g>' +
+      return '<g' + (now ? ' class="w-in"' : '') + '><path d="M' + dX(6) + ' 250 L' + dX(6) + ' ' + dY(16.2) + ' L80 ' + dY(16.2) + '" fill="none" stroke="' + K.yellow + '" stroke-width="2.5" stroke-dasharray="7 5"/></g>' +
         '<circle cx="' + dX(6) + '" cy="' + dY(16.2) + '" r="7" fill="' + K.yellow + '"' + (now ? ' class="w-pop" style="animation-delay:1.2s"' : '') + '/>' +
         '<g' + (now ? ' class="w-in" style="animation-delay:1.2s"' : '') + '>' + W.t(530, 70, '6 cm³ → 16.2 g', { size: 20, c: K.yellow }) + '</g>';
     } },

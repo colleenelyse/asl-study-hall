@@ -473,13 +473,14 @@ h2 .k-ic,.ughead .k-ic{color:var(--accent)}
 <script src="states.js?v=153"></script>
 <script src="review.js?v=155"></script>
 <script src="walk.js?v=1"></script>
-<script src="walk-u1.js?v=1"></script>
+<script src="walk-u1.js?v=2"></script>
 <script src="walk-u2.js?v=1"></script>
 <script src="walk-u34.js?v=1"></script>
 <script src="walk-u567.js?v=1"></script>
 <script src="walk-u811.js?v=1"></script>
 <script src="balloon.js?v=1"></script>
 <script src="halflife.js?v=1"></script>
+<script src="dropbydrop.js?v=1"></script>
 <script src="gaslab.js?v=153"></script>
 <script src="heatlab.js?v=153"></script>
 <script src="halflab.js?v=153"></script>
@@ -909,6 +910,7 @@ h2 .k-ic,.ughead .k-ic{color:var(--accent)}
         var g = {}, add = function (o) { Object.keys(o || {}).forEach(function (k) { g[k] = o[k]; }); };
         if (window.CHEM_BALLOON && C.unitOpen(1) && C.unitOpen('u1.gases')) add(window.CHEM_BALLOON(api));
         if (window.CHEM_HALF && C.unitOpen(3) && C.unitOpen('u3.nuclear')) add(window.CHEM_HALF(api));
+        if (window.CHEM_DROP && C.unitOpen(11) && C.unitOpen('u11.acids')) add(window.CHEM_DROP(api));
         return g;
       },
       bank: function (ids) {
