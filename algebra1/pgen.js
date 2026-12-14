@@ -154,6 +154,10 @@
   scene('dimes-quarters', 'real/dimes-quarters.jpg', 'Three quarters and four dimes on a wooden table next to a blank white card.', { card: ['b', 60, 18, 25, 48] }, null, '3 quarters, 4 dimes');
   scene('two-pools-draining', 'real/two-pools-draining.jpg', 'Two backyard pools side by side, each with a hose and a blank sign above.', { A: ['b', 8, 7, 33, 13], B: ['b', 59, 7, 33, 13] });
   scene('two-taxis', 'real/two-taxis.jpg', 'A yellow taxi and a white taxi at an airport curb, each behind a blank sign.', { L: ['b', 12, 37, 22, 44], R: ['b', 71, 36, 19.5, 44] });
+  scene('storage-cube', 'real/storage-cube.jpg', 'A dark blue cube-shaped storage bin on a classroom desk, with arrows along its height, width, and depth.', { h: ['p', 24, 44.6, 12, 3.2], w: ['p', 46, 82.2, 12, 3.2], d: ['p', 77.5, 73.3, 12, 3.2], card: ['p', 78, 8, 40, 3.2] });
+  scene('computer-chip', 'real/computer-chip.jpg', 'A tiny computer chip resting on a fingertip.', { card: ['p', 72, 82, 44, 3.4] });
+  scene('sun-earth', 'real/sun-earth.jpg', 'The Sun on the left and a small Earth on the right, in space.', { card: ['p', 72, 85, 44, 3.4] }, null, 'Not to scale.');
+  scene('red-blood-cells', 'real/red-blood-cells.jpg', 'Many round red blood cells seen under a microscope, with one larger purple-stained white blood cell.', { card: ['p', 50, 90, 46, 3.4] });
   scene('sneaker-savings-jar', 'real/sneaker-savings-jar.jpg', 'A sneaker beside a savings jar with a blank label.', {}, null, '');      // waiting for a remake without the brand mark (12/13)
   SC['sneaker-savings-jar'].missing = true;
 
@@ -3142,6 +3146,183 @@
       a: n + ' batches', why: Q + ' ÷ ' + T0 + ' ≈ ' + rnd(Q / T0, 2) + '. Round up: ' + n + '.',
       w: [[(n - 1) + ' batches', 'That makes only ' + T0 * (n - 1) + ' quarts.'], [rnd(Q / T0, 2) + ' batches', 'Whole batches only.'], [Q * T0 + ' batches', 'Divide.']],
       h: 'Divide, round UP.', sol: [Q + ' ÷ ' + T0 + ' ≈ ' + rnd(Q / T0, 2) + '.', n + ' batches.'] };
+  });
+
+  /* ================= BANK 13 (batch 24): storage cube, chip, sun & Earth, blood cells (exponents, scientific notation) ================= */
+  function sup(n) { return String(n).replace('-', '−').split('').map(function (ch) { return '⁰¹²³⁴⁵⁶⁷⁸⁹'['0123456789'.indexOf(ch)] || (ch === '−' ? '⁻' : ch); }).join(''); }
+  function sci(m, e) { while (m >= 10) { m /= 10; e++; } while (m < 1) { m *= 10; e--; } return rnd(m, 4) + ' × 10' + sup(e); }
+  function pw(b, e) { return b + sup(e); }
+  function dec(m, e) { var neg = e < 0, k = Math.abs(e), s = String(m), dp = s.indexOf('.'), dg = s.replace('.', ''), ip = dp < 0 ? s.length : dp;
+    var pos = neg ? ip - k : ip + k, out; if (pos <= 0) out = '0.' + new Array(1 - pos).join('0') + dg; else if (pos >= dg.length) out = dg + new Array(pos - dg.length + 1).join('0'); else out = dg.slice(0, pos) + '.' + dg.slice(pos);
+    out = out.replace(/^0+(\d)/, '$1'); if (out.indexOf('.') < 0 && out.length > 3) out = (+out).toLocaleString('en-US'); return out; }
+  function cubeOv(t) { return { h: t, w: t, d: t }; }
+  T('b24-k1', ['storage-cube'], '6.1', 1, function (r) {
+    var k = r.i(2, 5), e = pw(2, k);
+    return { v: { k: k }, q: 'A cube has edges of ' + e + ' inches. Write its volume as a single power of 2.', ov: cubeOv(e + ' in'),
+      a: pw(2, 3 * k) + ' in³', why: '(' + e + ')³ = 2' + sup(k + '·3') + ' = ' + pw(2, 3 * k) + '. Power of a power: multiply exponents.',
+      w: [[pw(2, k + 3) + ' in³', 'Power of a power: multiply, do not add.'], [pw(6, k) + ' in³', 'Cube the edge: (' + e + ')³.'], [pw(2, k * k * k) + ' in³', 'Multiply the exponent by 3; do not cube it.']],
+      h: 'V = s³.', sol: ['V = (' + e + ')³.', 'Multiply exponents: ' + k + ' × 3 = ' + 3 * k + '.', pw(2, 3 * k) + ' in³.'] };
+  });
+  T('b24-k2', ['storage-cube'], '6.1', 1, function (r) {
+    var s = r.i(6, 15);
+    return { v: { s: s }, q: 'A cube storage bin has edges of ' + s + ' inches. What is its volume?', ov: cubeOv(s + ' in'), note: 'A model; real bins are not perfect cubes.',
+      a: (s * s * s).toLocaleString('en-US') + ' in³', why: s + '³ = ' + s + ' × ' + s + ' × ' + s + ' = ' + s * s * s + '.',
+      w: [[3 * s + ' in³', 's³ means s × s × s, not 3 × s.'], [s * s + ' in³', 'That is one face (area).'], [(6 * s * s).toLocaleString('en-US') + ' in³', 'That is the surface area.']],
+      h: 'V = s³.', sol: [s + ' × ' + s + ' = ' + s * s + '.', '× ' + s + ' = ' + s * s * s + ' in³.'] };
+  });
+  T('b24-k3', ['storage-cube'], '6.1', 1, function (r) {
+    var k = r.i(2, 5);
+    return { v: { k: k }, q: 'Every edge of a cube is multiplied by ' + k + '. By what factor does the volume grow?', ov: { h: '× ' + k, w: '× ' + k, d: '× ' + k },
+      a: '× ' + k * k * k, why: '(' + k + 's)³ = ' + k + '³s³ = ' + k * k * k + 's³.',
+      w: [['× ' + k, 'Each of the 3 dimensions grows by ' + k + '.'], ['× ' + 3 * k, k + '³ means ' + k + ' × ' + k + ' × ' + k + '.'], ['× ' + k * k, 'That is the factor for area.']],
+      h: '(ks)³ = k³s³.', sol: ['(' + k + 's)³ = ' + k + '³ · s³.', k + '³ = ' + k * k * k + '.'] };
+  });
+  T('b24-k4', ['storage-cube'], '6.1', 1, function (r) {
+    var a = r.i(3, 8), b = r.i(9, 12);
+    return { v: { a: a, b: b }, q: 'A warehouse has ' + pw(2, a) + ' bins, each holding ' + pw(2, b) + ' cubic inches. Write the total volume as a power of 2.', ov: { h: 's', w: 's', d: 's', card: [pw(2, a) + ' bins', pw(2, b) + ' in³ each'] },
+      a: pw(2, a + b) + ' in³', why: pw(2, a) + ' · ' + pw(2, b) + ' = 2' + sup(a + '+' + b) + ' = ' + pw(2, a + b) + '. Same base: add exponents.',
+      w: [[pw(2, a * b) + ' in³', 'Multiplying powers: add the exponents.'], [pw(4, a + b) + ' in³', 'The base stays 2.'], [pw(2, b - a) + ' in³', 'Multiply, so add (do not subtract).']],
+      h: 'Product rule.', sol: [pw(2, a) + ' · ' + pw(2, b) + '.', 'Add: ' + a + ' + ' + b + ' = ' + (a + b) + '.', pw(2, a + b) + '.'] };
+  });
+  T('b24-k5', ['storage-cube'], '6.1', 1, function (r) {
+    var a = r.i(8, 12), b = r.i(2, 5);
+    return { v: { a: a, b: b }, q: 'A shipment of ' + pw(2, a) + ' bins is split evenly among ' + pw(2, b) + ' classrooms. How many bins per classroom (as a power of 2)?', ov: { h: 's', w: 's', d: 's', card: [pw(2, a) + ' bins', pw(2, b) + ' rooms'] },
+      a: pw(2, a - b), why: pw(2, a) + ' ÷ ' + pw(2, b) + ' = 2' + sup(a + '−' + b) + ' = ' + pw(2, a - b) + '.',
+      w: [[pw(2, a + b), 'Dividing powers: subtract exponents.'], [pw(1, a - b), 'The base stays 2.'], [pw(2, a * b), 'Subtract the exponents.']],
+      h: 'Quotient rule.', sol: ['Subtract: ' + a + ' − ' + b + ' = ' + (a - b) + '.', pw(2, a - b) + ' bins.'] };
+  });
+  T('b24-k6', ['storage-cube'], '6.2', 1, function (r) {
+    var k = r.i(3, 7);
+    return { v: { k: k }, q: 'A stack of ' + pw(3, k) + ' bins is split into ' + pw(3, k) + ' equal groups. How many bins per group? Write ' + pw(3, k) + ' ÷ ' + pw(3, k) + ' as a power, then evaluate.', ov: { h: 's', w: 's', d: 's', card: [pw(3, k) + ' bins', pw(3, k) + ' groups'] },
+      a: '3⁰ = 1', why: '3' + sup(k + '−' + k) + ' = 3⁰ = 1. Any nonzero number to the 0 power is 1.',
+      w: [['3⁰ = 0', 'A zero exponent gives 1, not 0.'], ['3⁰ = 3', 'Anything (not 0) to the 0 power is 1.'], [pw(3, 2 * k) + ' = ' + Math.pow(3, 2 * k).toLocaleString('en-US'), 'Divide: subtract exponents.']],
+      h: 'Subtract exponents.', sol: ['3' + sup(k + '−' + k) + ' = 3⁰.', '3⁰ = 1.'] };
+  });
+  T('b24-c1', ['computer-chip'], '6.2', 1, function (r) {
+    var k = r.i(3, 9);
+    return { v: { k: k }, q: 'A chip feature is ' + pw(10, -k) + ' meters wide. Write this as a fraction of a meter.', ov: { card: pw(10, -k) + ' m' }, note: 'Not the real size of this chip.',
+      a: '1/' + Math.pow(10, k).toLocaleString('en-US') + ' m', why: pw(10, -k) + ' = 1/' + pw(10, k) + ' = 1/' + Math.pow(10, k).toLocaleString('en-US') + '.',
+      w: [['−' + Math.pow(10, k).toLocaleString('en-US') + ' m', 'A negative exponent is not a negative number.'], ['1/' + Math.pow(10, k - 1).toLocaleString('en-US') + ' m', pw(10, k) + ' has ' + k + ' zeros.'], ['1/' + 10 * k + ' m', pw(10, k) + ' is not 10 × ' + k + '.']],
+      h: 'a⁻ⁿ = 1/aⁿ.', sol: [pw(10, -k) + ' = 1/' + pw(10, k) + '.', '= 1/' + Math.pow(10, k).toLocaleString('en-US') + '.'] };
+  });
+  T('b24-c2', ['computer-chip'], '6.3', 1, function (r) {
+    var c = r.p([1.5, 2.5, 3.2, 4.5, 7, 9]), k = r.i(5, 7);
+    return { v: { c: c, k: k }, q: 'A chip feature measures ' + c + ' × ' + pw(10, -k) + ' meters. Write it as a decimal.', ov: { card: c + ' × ' + pw(10, -k) + ' m' }, note: 'Made-up size.',
+      a: dec(c, -k) + ' m', why: 'Move the decimal point ' + k + ' places left.',
+      w: [[dec(c, -(k - 1)) + ' m', 'Move ' + k + ' places, not ' + (k - 1) + '.'], [dec(c, -(k + 1)) + ' m', 'Move exactly ' + k + ' places.'], [dec(c, k) + ' m', 'A negative exponent moves LEFT (a small number).']],
+      h: 'Negative exponent → small number.', sol: [c + ' → move ' + k + ' places left.', dec(c, -k) + ' m.'] };
+  });
+  T('b24-c3', ['computer-chip'], '6.3', 2, function (r) {
+    var c = r.i(2, 9), n = r.i(2, 9);
+    return { v: { c: c, n: n }, q: 'Each chip has ' + c + ' million (' + c + ' × 10⁶) parts. A factory makes ' + n + ' thousand (' + n + ' × 10³) chips. How many parts in all, in scientific notation?', ov: { card: [c + ' × 10⁶ parts each', n + ' × 10³ chips'] }, note: 'Made-up numbers.',
+      a: sci(c * n, 9), why: '(' + c + ' × ' + n + ') × 10' + sup('6+3') + ' = ' + c * n + ' × 10⁹ = ' + sci(c * n, 9) + '.',
+      w: [[sci(c * n, 18), 'Multiplying powers of 10: add exponents (6 + 3).'], [sci(c + n, 9), 'Multiply ' + c + ' × ' + n + '.'], [sci(c * n, 8), 'Check the exponent after moving the decimal.']],
+      h: 'Multiply the numbers, add the exponents.', sol: [c + ' × ' + n + ' = ' + c * n + '.', '10⁶ × 10³ = 10⁹.', sci(c * n, 9) + '.'] };
+  });
+  T('b24-c4', ['computer-chip'], '6.1', 1, function (r) {
+    var a = r.i(8, 10), b = r.i(2, 4);
+    return { v: { a: a, b: b }, q: 'A chip has ' + pw(10, a) + ' parts split into ' + pw(10, b) + ' equal blocks. How many parts per block?', ov: { card: [pw(10, a) + ' parts', pw(10, b) + ' blocks'] }, note: 'Made-up numbers.',
+      a: pw(10, a - b), why: pw(10, a) + ' ÷ ' + pw(10, b) + ' = ' + pw(10, a - b) + '.',
+      w: [[pw(10, a + b), 'Dividing: subtract exponents.'], [pw(10, a * b), 'Subtract the exponents.'], [pw(1, a - b), 'The base stays 10.']],
+      h: 'Quotient rule.', sol: [a + ' − ' + b + ' = ' + (a - b) + '.', pw(10, a - b) + '.'] };
+  });
+  T('b24-c5', ['computer-chip'], '6.2', 2, function (r) {
+    var a = r.i(3, 6), b = r.i(7, 9);
+    return { v: { a: a, b: b }, q: 'One feature is ' + pw(10, -a) + ' m wide and another is ' + pw(10, -b) + ' m wide. How many times wider is the first?', ov: { card: ['A: ' + pw(10, -a) + ' m', 'B: ' + pw(10, -b) + ' m'] }, note: 'Made-up sizes.',
+      a: pw(10, b - a) + ' times', why: pw(10, -a) + ' ÷ ' + pw(10, -b) + ' = 10' + sup('−' + a + '+' + b) + ' = ' + pw(10, b - a) + '.',
+      w: [[pw(10, a - b) + ' times', 'The first is the BIGGER one: the exponent is positive.'], [pw(10, a + b) + ' times', 'Subtract: −' + a + ' − (−' + b + ').'], [(b - a) + ' times', 'Each step in the exponent is ×10.']],
+      h: 'Divide: subtract exponents.', sol: ['−' + a + ' − (−' + b + ') = ' + (b - a) + '.', pw(10, b - a) + ' times.'] };
+  });
+  T('b24-c6', ['computer-chip'], '6.3', 2, function (r) {
+    var c = r.p([2, 3, 4, 5, 1.5, 6]);
+    return { v: { c: c }, q: 'A square chip is ' + c + ' × 10⁻³ m on each side. What is its area in square meters?', ov: { card: c + ' × 10⁻³ m per side' }, note: 'Made-up size.',
+      a: sci(c * c, -6) + ' m²', why: '(' + c + ' × 10⁻³)² = ' + c * c + ' × 10⁻⁶ = ' + sci(c * c, -6) + '.',
+      w: [[sci(2 * c, -3) + ' m²', 'Square: multiply ' + c + ' × ' + c + ', not 2 × ' + c + '.'], [sci(c * c, -9) + ' m²', '(10⁻³)² = 10⁻⁶: multiply exponents.'], [sci(c * c, -3) + ' m²', 'Square the power of 10 too.']],
+      h: 'Square both parts.', sol: [c + '² = ' + c * c + '.', '(10⁻³)² = 10⁻⁶.', sci(c * c, -6) + ' m².'] };
+  });
+  var SUNN = 'Not to scale.';
+  T('b24-e1', ['sun-earth'], '6.3', 1, function (r) {
+    return { v: {}, q: 'The average Earth–Sun distance is about 149,600,000 km. Write it in scientific notation.', ov: { card: '149,600,000 km' }, note: SUNN,
+      a: '1.496 × 10⁸ km', why: 'Move the decimal 8 places left: 1.496 × 10⁸.',
+      w: [['1.496 × 10⁷ km', 'Count: 8 places.'], ['14.96 × 10⁷ km', 'The first number must be from 1 to less than 10.'], ['1.496 × 10⁻⁸ km', 'A big number has a positive exponent.']],
+      h: 'Number between 1 and 10, times a power of 10.', sol: ['149,600,000 → 1.496.', 'Moved 8 places: 10⁸.'] };
+  });
+  T('b24-e2', ['sun-earth'], '6.3', 1, function (r) {
+    var n = r.i(2, 9);
+    return { v: { n: n }, q: 'Using 1.5 × 10⁸ km for one Earth–Sun trip, how far are ' + n + ' one-way trips?', ov: { card: '1.5 × 10⁸ km one way' }, note: SUNN,
+      a: sci(1.5 * n, 8) + ' km', why: n + ' × 1.5 = ' + 1.5 * n + ', so ' + 1.5 * n + ' × 10⁸ = ' + sci(1.5 * n, 8) + '.',
+      w: [[sci(1.5, 8 * n) + ' km', 'Multiply 1.5 by ' + n + '; the power of 10 stays.'], [sci(1.5 * n, 8 + n) + ' km', 'Only 1.5 is multiplied by ' + n + '.'], [sci(1.5 + n, 8) + ' km', 'Multiply, do not add.']],
+      h: 'Multiply the 1.5 part.', sol: [n + ' × 1.5 = ' + 1.5 * n + '.', sci(1.5 * n, 8) + ' km.'] };
+  });
+  T('b24-e3', ['sun-earth'], '6.3', 2, function (r) {
+    var mn = r.i(0, 1);
+    return { v: { mn: mn }, q: 'Light travels about 3 × 10⁵ km per second. The Sun is about 1.5 × 10⁸ km away. About how long does sunlight take to reach Earth' + (mn ? ', in minutes (nearest tenth)?' : ', in seconds?'), ov: { card: ['Light: 3 × 10⁵ km/s', 'Distance: 1.5 × 10⁸ km'] }, note: SUNN,
+      a: mn ? '8.3 minutes' : '500 seconds', why: '1.5 × 10⁸ ÷ 3 × 10⁵ = 0.5 × 10³ = 500 s' + (mn ? ' ÷ 60 ≈ 8.3 min.' : '.'),
+      w: mn ? [['500 minutes', '500 is seconds; divide by 60.'], ['50 minutes', '0.5 × 10³ = 500 seconds.'], ['0.5 minutes', '0.5 × 10³, not 0.5.']] : [['5,000 seconds', '0.5 × 10³ = 500.'], ['50 seconds', '10⁸ ÷ 10⁵ = 10³.'], ['4.5 × 10¹³ seconds', 'Time = distance ÷ speed; divide.']],
+      h: 'Time = distance ÷ speed.', sol: ['1.5 ÷ 3 = 0.5.', '10⁸ ÷ 10⁵ = 10³.', '500 s' + (mn ? ' ≈ 8.3 min.' : '.')] };
+  });
+  T('b24-e4', ['sun-earth'], '6.3', 1, function (r) {
+    return { v: {}, q: 'Write 1.5 × 10⁸ km (the Earth–Sun distance) in meters. (1 km = 10³ m)', ov: { card: '1.5 × 10⁸ km' }, note: SUNN,
+      a: '1.5 × 10¹¹ m', why: '1.5 × 10⁸ × 10³ = 1.5 × 10¹¹.',
+      w: [['1.5 × 10⁵ m', 'Meters are smaller, so the number gets bigger.'], ['1.5 × 10²⁴ m', 'Multiply powers: add exponents (8 + 3).'], ['4.5 × 10⁸ m', 'Multiply by 10³, not by 3.']],
+      h: 'km → m: × 10³.', sol: ['1.5 × 10⁸ × 10³.', '= 1.5 × 10¹¹ m.'] };
+  });
+  T('b24-e5', ['sun-earth'], '6.3', 1, function (r) {
+    var c = r.p([2, 3, 5, 6, 7.5]);
+    return { v: { c: c }, q: 'A make-believe probe travels ' + c + ' × 10⁶ km. About how many times that is the Earth–Sun distance, 1.5 × 10⁸ km?', ov: { card: ['Probe: ' + c + ' × 10⁶ km', 'Sun: 1.5 × 10⁸ km'] }, note: SUNN,
+      a: 150 / c + ' times', why: '(1.5 ÷ ' + c + ') × 10² = ' + 150 / c + '.',
+      w: [[rnd(1.5 / c, 3) + ' times', 'Include 10⁸ ÷ 10⁶ = 10².'], [rnd(15000 / c, 1) + ' times', '10⁸ ÷ 10⁶ = 10², not 10⁴.'], [rnd(c / 1.5, 3) + ' times', 'Divide the Sun distance by the probe distance.']],
+      h: 'Divide the numbers; subtract exponents.', sol: ['1.5 ÷ ' + c + ' = ' + rnd(1.5 / c, 3) + '.', '× 10² = ' + 150 / c + '.'] };
+  });
+  T('b24-e6', ['sun-earth'], '6.3', 1, function (r) {
+    var t = r.p([2, 3, 4, 5, 20, 40, 60]);
+    return { v: { t: t }, q: 'A signal travels 3 × 10⁵ km each second for ' + t + ' seconds. How far does it go, in scientific notation?', ov: { card: ['3 × 10⁵ km/s', t + ' s'] }, note: SUNN,
+      a: sci(3 * t, 5) + ' km', why: '3 × ' + t + ' = ' + 3 * t + ' → ' + 3 * t + ' × 10⁵ = ' + sci(3 * t, 5) + '.',
+      w: [[sci(3, 5 * t) + ' km', 'Multiply the 3 part by ' + t + '.'], [sci(3 * t, 4) + ' km', 'Moving the decimal left RAISES the exponent.'], [sci(3 + t, 5) + ' km', 'Multiply, do not add.']],
+      h: 'd = rate × time.', sol: ['3 × ' + t + ' = ' + 3 * t + '.', sci(3 * t, 5) + ' km.'] };
+  });
+  var RBC = 'Illustration; not a measured slide.';
+  T('b24-b1', ['red-blood-cells'], '6.3', 1, function (r) {
+    var c = r.p([6, 7, 7.5, 8]);
+    return { v: { c: c }, q: 'A red blood cell is about ' + c + ' micrometers across (1 micrometer = 10⁻⁶ m). Write the width in meters in scientific notation.', ov: { card: c + ' micrometers' }, note: RBC,
+      a: sci(c, -6) + ' m', why: c + ' micrometers = ' + c + ' × 10⁻⁶ m.',
+      w: [[sci(c, 6) + ' m', 'A cell is tiny: the exponent is negative.'], [sci(c, -3) + ' m', 'Micro = 10⁻⁶ (milli is 10⁻³).'], [sci(c, -9) + ' m', 'Micro = 10⁻⁶ (nano is 10⁻⁹).']],
+      h: 'Micro = 10⁻⁶.', sol: [c + ' × 10⁻⁶ m.'] };
+  });
+  T('b24-b2', ['red-blood-cells'], '6.3', 1, function (r) {
+    var c = r.p([6.5, 7, 7.5, 8, 8.5]);
+    return { v: { c: c }, q: 'A cell is about ' + c + ' × 10⁻⁶ m across. Write this as a decimal.', ov: { card: c + ' × 10⁻⁶ m' }, note: RBC,
+      a: dec(c, -6) + ' m', why: 'Move the decimal 6 places left.',
+      w: [[dec(c, -5) + ' m', 'Move 6 places.'], [dec(c, -7) + ' m', 'Move exactly 6 places.'], [dec(c, 6) + ' m', 'Negative exponent → small number.']],
+      h: 'Move left 6 places.', sol: [dec(c, -6) + ' m.'] };
+  });
+  T('b24-b3', ['red-blood-cells'], '6.3', 2, function (r) {
+    var n = r.p([100, 250, 500, 1000, 2000, 5000]);
+    return { v: { n: n }, q: 'In a simple model, ' + n.toLocaleString('en-US') + ' cells, each 8 × 10⁻⁶ m wide, line up edge to edge. How long is the line?', ov: { card: [n.toLocaleString('en-US') + ' cells', '8 × 10⁻⁶ m each'] }, note: RBC,
+      a: sci(8 * n, -6) + ' m', why: n + ' × 8 = ' + 8 * n + ' → ' + 8 * n + ' × 10⁻⁶ = ' + sci(8 * n, -6) + '.',
+      w: [[sci(8 * n, -5) + ' m', 'Recheck the exponent.'], [sci(8, -6 * n) + ' m', 'Multiply the 8, not the exponent.'], [sci(8 * n, 6) + ' m', 'The exponent stays negative.']],
+      h: 'Multiply, then rewrite.', sol: [n + ' × 8 = ' + 8 * n + '.', sci(8 * n, -6) + ' m.'] };
+  });
+  T('b24-b4', ['red-blood-cells'], '6.3', 1, function (r) {
+    var c = r.i(2, 9), k = r.i(2, 4);
+    return { v: { c: c, k: k }, q: 'A made-up sample has ' + c + ' × 10⁶ cells. It is split into ' + pw(10, k) + ' equal parts. How many cells per part?', ov: { card: [c + ' × 10⁶ cells', pw(10, k) + ' parts'] }, note: RBC,
+      a: c + ' × ' + pw(10, 6 - k), why: '10⁶ ÷ ' + pw(10, k) + ' = ' + pw(10, 6 - k) + '.',
+      w: [[c + ' × ' + pw(10, 6 + k), 'Dividing: subtract exponents.'], [c + ' × ' + pw(10, 6 * k), 'Subtract, do not multiply.'], [rnd(c / k, 2) + ' × 10⁶', 'Divide by ' + pw(10, k) + ', not by ' + k + '.']],
+      h: 'Quotient rule.', sol: ['6 − ' + k + ' = ' + (6 - k) + '.', c + ' × ' + pw(10, 6 - k) + '.'] };
+  });
+  T('b24-b5', ['red-blood-cells'], '6.3', 1, function (r) {
+    var m = r.p([100, 400, 1000, 1500]);
+    return { v: { m: m }, q: 'A cell 8 × 10⁻⁶ m wide is viewed at ' + m.toLocaleString('en-US') + ' times magnification. How wide does it look, in meters?', ov: { card: ['8 × 10⁻⁶ m', '× ' + m.toLocaleString('en-US')] }, note: RBC,
+      a: sci(8 * m, -6) + ' m', why: '8 × ' + m + ' = ' + 8 * m + ' → ' + sci(8 * m, -6) + '.',
+      w: [[sci(8, -6 * m) + ' m', 'Multiply the 8 part.'], [sci(8 / m, -6) + ' m', 'Magnifying makes it bigger.'], [sci(8 * m, -5) + ' m', 'Recheck the exponent.']],
+      h: 'Multiply by ' + m + '.', sol: ['8 × ' + m + ' = ' + 8 * m + '.', sci(8 * m, -6) + ' m.'] };
+  });
+  T('b24-b6', ['red-blood-cells'], '6.2', 2, function (r) {
+    var k = r.i(2, 5);
+    return { v: { k: k }, q: 'An object is ' + pw(10, -k) + ' m across. A cell is about ' + pw(10, -6) + ' m. How many times larger is the object?', ov: { card: ['Object ' + pw(10, -k) + ' m', 'Cell ' + pw(10, -6) + ' m'] }, note: RBC,
+      a: pw(10, 6 - k) + ' times', why: pw(10, -k) + ' ÷ 10⁻⁶ = 10' + sup('−' + k + '+6') + ' = ' + pw(10, 6 - k) + '.',
+      w: [[pw(10, k - 6) + ' times', 'The object is larger: positive exponent.'], [pw(10, 6 + k) + ' times', 'Subtract: −' + k + ' − (−6).'], [(6 - k) + ' times', 'Each step is ×10.']],
+      h: 'Divide: subtract exponents.', sol: ['−' + k + ' − (−6) = ' + (6 - k) + '.', pw(10, 6 - k) + '.'] };
   });
 
   /* ================= ENGINE ================= */
