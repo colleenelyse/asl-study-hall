@@ -146,6 +146,8 @@
   scene('city-grid-map', 'real/city-grid-map.jpg', 'An aerial view of city blocks on a street grid with a small park.', { card: ['p', 82, 93, 34, 3.4] });
   scene('soccer-field-lines', 'real/soccer-field-lines.jpg', 'An aerial view of a soccer field with its white lines.', { card: ['p', 50, 95, 50, 3.4] });
   scene('weather-morning', 'real/weather-morning.jpg', 'A frosty field at sunrise, seen past a post with a blank temperature panel.', { temp: ['b', 25, 30, 12.5, 28], card: ['p', 70, 88, 40, 3.4] }, null, 'Thermometer scale removed; temperatures are in the labels.');
+  scene('two-runners-track', 'real/two-runners-track.jpg', 'Two teens run on a track: one in gray behind, one in blue ahead.', { gray: ['p', 20, 30, 24, 3.2], blue: ['p', 70, 30, 30, 3.2] }, null, 'Blue is ahead.');
+  scene('two-savings-jars', 'real/two-savings-jars.jpg', 'Two glass savings jars with bills and coins, one labeled with a piggy bank picture and one with a beach picture.', { left: ['p', 31, 93, 30, 3.2], right: ['p', 67, 93, 30, 3.2] });
   scene('sneaker-savings-jar', 'real/sneaker-savings-jar.jpg', 'A sneaker beside a savings jar with a blank label.', {}, null, '');      // waiting for a remake without the brand mark (12/13)
   SC['sneaker-savings-jar'].missing = true;
 
@@ -2473,6 +2475,266 @@
       a: x + ' treats', why: F + ' + ' + a + 'n = ' + b + 'n → ' + F + ' = ' + rnd(b - a, 2) + 'n → n = ' + x + '.',
       w: [[rnd(F / b, 2) + ' treats', 'Set the two costs equal first.'], [F + ' treats', 'Divide by the difference in price, ' + M(b - a) + '.'], [rnd(F / (a + b), 2) + ' treats', 'Subtract the prices, do not add.']],
       h: 'Set the costs equal.', sol: [F + ' + ' + a + 'n = ' + b + 'n.', F + ' = ' + rnd(b - a, 2) + 'n.', 'n = ' + x + '.'] };
+  });
+
+  /* ================= BANK 10 (batch 21): runners, savings jars; study/cafe/pool/movie banks on earlier pictures ================= */
+  var SIM = 'Made-up (simulated) data.';
+  T('b21-h1', ['school-lockers'], '4.7', 1, function (r) {
+    var b = r.p([48, 52, 56, 60]), m = r.p([4, 5, 6, 7]), h = r.i(1, 6);
+    return { v: { b: b, m: m, h: h }, q: 'In made-up class data, a line of fit for test score S after h hours of study is S = ' + b + ' + ' + m + 'h. Predict the score for ' + h + ' hours.', ov: { card: 'S = ' + b + ' + ' + m + 'h' }, note: SIM,
+      a: String(b + m * h), why: b + ' + ' + m + '(' + h + ') = ' + (b + m * h) + '.',
+      w: [[String((b + m) * h), 'Multiply ' + m + ' × ' + h + ' first.'], [String(b + m + h), 'Multiply ' + m + ' by ' + h + '.'], [String(b + m * (h - 1)), 'That is ' + (h - 1) + ' hours.']],
+      h: 'Replace h with ' + h + '.', sol: [m + ' × ' + h + ' = ' + m * h + '.', b + ' + ' + m * h + ' = ' + (b + m * h) + '.'] };
+  });
+  T('b21-h2', ['school-lockers'], '4.7', 1, function (r) {
+    var b = r.p([48, 52, 56, 60]), m = r.p([4, 5, 6, 7]);
+    return { v: { b: b, m: m }, q: 'A line of fit is S = ' + b + ' + ' + m + 'h (score S, study hours h). What does the slope, ' + m + ', mean?', ov: { card: 'S = ' + b + ' + ' + m + 'h' }, note: SIM,
+      a: 'Each extra hour goes with about ' + m + ' more points', why: 'Slope = change in score per hour of study.',
+      w: [['A student who studies 0 hours scores ' + m, 'That would be the intercept, ' + b + '.'], ['Studying ' + m + ' hours gives ' + b + ' points', 'The slope is a rate per hour.'], ['Each extra point takes ' + m + ' more hours', 'It is points per hour, not hours per point.']],
+      h: 'Slope = rate.', sol: ['Slope ' + m + ' = points per hour.', 'About ' + m + ' more points for each extra hour.'] };
+  });
+  T('b21-h3', ['school-lockers'], '4.7', 1, function (r) {
+    var b = r.p([48, 52, 56, 60]), m = r.p([4, 5, 6]), h = r.i(2, 6), e = r.p([-4, -3, -2, 2, 3, 4]), act = b + m * h + e;
+    return { v: { b: b, m: m, h: h, act: act, e: e }, q: 'The line of fit S = ' + b + ' + ' + m + 'h predicts scores. A student who studied ' + h + ' hours scored ' + act + '. What is the residual (actual − predicted)?', ov: { card: ['S = ' + b + ' + ' + m + 'h', h + ' hr: scored ' + act] }, note: SIM,
+      a: N(e), why: 'Predicted: ' + (b + m * h) + '. Residual: ' + act + ' − ' + (b + m * h) + ' = ' + N(e) + '.',
+      w: [[N(-e), 'Actual − predicted, in that order.'], [String(b + m * h), 'That is the prediction.'], ['0', 'The actual score is not on the line.']],
+      h: 'Find the prediction first.', sol: ['Predicted: ' + b + ' + ' + m + '(' + h + ') = ' + (b + m * h) + '.', 'Residual: ' + act + ' − ' + (b + m * h) + ' = ' + N(e) + '.'] };
+  });
+  T('b21-h4', ['school-lockers'], '4.7', 1, function (r) {
+    var b = r.p([48, 52, 56, 60]), m = r.p([4, 5, 6]), h = r.i(2, 7), t = b + m * h;
+    return { v: { b: b, m: m, h: h }, q: 'Using S = ' + b + ' + ' + m + 'h, how many study hours predict a score of ' + t + '?', ov: { card: 'S = ' + b + ' + ' + m + 'h' }, note: SIM,
+      a: h + ' hours', why: t + ' = ' + b + ' + ' + m + 'h → ' + m + 'h = ' + (t - b) + ' → h = ' + h + '.',
+      w: [[rnd(t / m, 1) + ' hours', 'Subtract ' + b + ' first.'], [(t - b) + ' hours', 'Then divide by ' + m + '.'], [rnd((t + b) / m, 1) + ' hours', 'Subtract ' + b + '; do not add.']],
+      h: 'Solve for h.', sol: [m + 'h = ' + t + ' − ' + b + ' = ' + (t - b) + '.', 'h = ' + h + '.'] };
+  });
+  T('b21-h5', ['school-lockers'], '4.7', 1, function (r) {
+    var b = r.p([55, 60, 65]), m = r.p([4, 5, 6]), up = r.i(0, 2), s = up === 2 ? [b + 3 * m, b + 2 * m, b + m - 1, b] : up === 1 ? [b, b + m, b + 2 * m - 1, b + 3 * m] : [b + 1, b - 2, b + 2, b];
+    var A = up === 1 ? 'Positive' : up === 2 ? 'Negative' : 'No clear association';
+    return { v: { up: up }, q: 'Made-up data: study hours 1, 2, 3, 4 and scores ' + s.join(', ') + '. What is the association?', ov: { card: ['Hours 1, 2, 3, 4', 'Scores ' + s.join(', ')] }, note: SIM,
+      a: A, why: up === 1 ? 'Scores go up as hours go up.' : up === 2 ? 'Scores go down as hours go up.' : 'Scores bounce up and down with no pattern.',
+      w: ['Positive', 'Negative', 'No clear association', 'It proves studying causes the change'].filter(function (x) { return x !== A; }).map(function (x) { return [x, 'Look at how the scores move as hours go up.']; }),
+      h: 'As hours go up, what do scores do?', sol: ['Scores: ' + s.join(', ') + '.', A + '.'] };
+  });
+  T('b21-h6', ['school-lockers'], '4.7', 2, function (r) {
+    var f = r.p(['how much sleep they got', 'what they already knew', 'how well they were taught']);
+    return { v: { f: f }, q: 'In a made-up class, students who study longer tend to score higher. Does that prove studying alone caused the higher scores?', ov: { card: 'More study ↔ higher scores' }, note: SIM,
+      a: 'No: another factor, like ' + f + ', could matter', why: 'Correlation shows the two go together. It does not prove one causes the other.',
+      w: [['Yes: the pattern proves it', 'A pattern alone does not prove cause.'], ['Yes, if the correlation is strong', 'Even a strong correlation is not proof of cause.'], ['No: there is no association at all', 'There IS an association; it just is not proof.']],
+      h: 'Correlation vs. causation.', sol: ['They are associated.', 'Other factors could explain it.', 'Not proof of cause.'] };
+  });
+  T('b21-x1', ['weather-morning'], '4.7', 1, function (r) {
+    var b = r.p([120, 140, 160]), m = r.p([1, 2, 3]), t = r.p([15, 20, 25, 30, 35]);
+    return { v: { b: b, m: m, t: t }, q: 'A café near this field uses a made-up model C = ' + b + ' − ' + m + 'T for hot chocolate cups sold at T°F. Predict sales at ' + t + '°F.', ov: { temp: [t + '°F'], card: 'C = ' + b + ' − ' + m + 'T' }, note: SIM,
+      a: (b - m * t) + ' cups', why: b + ' − ' + m + '(' + t + ') = ' + (b - m * t) + '.',
+      w: [[(b + m * t) + ' cups', 'Subtract: warmer days sell fewer.'], [(b - m) * t + ' cups', 'Multiply ' + m + ' × ' + t + ' first.'], [(b - t) + ' cups', 'Multiply ' + t + ' by ' + m + '.']],
+      h: 'Replace T with ' + t + '.', sol: [m + ' × ' + t + ' = ' + m * t + '.', b + ' − ' + m * t + ' = ' + (b - m * t) + '.'] };
+  });
+  T('b21-x2', ['weather-morning'], '4.7', 1, function (r) {
+    var b = r.p([120, 140, 160]), m = r.p([2, 3]);
+    return { v: { b: b, m: m }, q: 'The model C = ' + b + ' − ' + m + 'T predicts hot chocolate cups sold at T°F. What does the slope mean?', ov: { card: 'C = ' + b + ' − ' + m + 'T' }, note: SIM,
+      a: 'About ' + m + ' fewer cups for each 1°F warmer', why: 'Slope −' + m + ': each degree up, sales go down ' + m + '.',
+      w: [['About ' + m + ' more cups for each 1°F warmer', 'The slope is negative.'], ['About ' + b + ' cups at 0°F', 'That is the intercept.'], ['Each cup raises the temperature ' + m + '°F', 'Temperature is the input.']],
+      h: 'Sign and size of the slope.', sol: ['Slope: −' + m + ' cups per °F.', m + ' fewer cups per degree warmer.'] };
+  });
+  T('b21-x3', ['weather-morning'], '4.7', 1, function (r) {
+    var b = r.p([120, 140, 160]), m = r.p([2, 3]), d = r.p([5, 10, 15]);
+    return { v: { m: m, d: d }, q: 'Using C = ' + b + ' − ' + m + 'T, how many fewer cups are predicted when it is ' + d + '°F warmer?', ov: { card: 'C = ' + b + ' − ' + m + 'T' }, note: SIM,
+      a: m * d + ' fewer cups', why: 'Slope × change: ' + m + ' × ' + d + ' = ' + m * d + '.',
+      w: [[d + ' fewer cups', 'Each degree is ' + m + ' cups.'], [(b - m * d) + ' fewer cups', 'That is a prediction, not the change.'], [m + ' fewer cups', 'That is for 1°F.']],
+      h: 'Rate × change.', sol: [m + ' × ' + d + ' = ' + m * d + '.'] };
+  });
+  T('b21-x4', ['weather-morning'], '4.7', 1, function (r) {
+    var b = r.p([120, 140, 160]), m = r.p([2, 3, 4]), t = r.p([15, 20, 25, 30]), c = b - m * t;
+    return { v: { b: b, m: m, t: t }, q: 'The model C = ' + b + ' − ' + m + 'T predicts ' + c + ' cups. What temperature T does that match?', ov: { card: 'C = ' + b + ' − ' + m + 'T' }, note: SIM,
+      a: t + '°F', why: c + ' = ' + b + ' − ' + m + 'T → ' + m + 'T = ' + (b - c) + ' → T = ' + t + '.',
+      w: [[rnd(c / m, 1) + '°F', 'Subtract from ' + b + ' first.'], [(b - c) + '°F', 'Divide by ' + m + '.'], [rnd((b + c) / m, 1) + '°F', b + ' − ' + c + ', not plus.']],
+      h: 'Solve for T.', sol: [m + 'T = ' + b + ' − ' + c + ' = ' + (b - c) + '.', 'T = ' + t + '°F.'] };
+  });
+  T('b21-x5', ['weather-morning'], '4.7', 1, function (r) {
+    var b = r.p([120, 140, 160]), m = r.p([2, 3]), t = r.p([20, 25, 30]), e = r.p([-6, -5, -3, 3, 4, 6]), p = b - m * t, a = p + e;
+    return { v: { b: b, m: m, t: t, a: a, e: e }, q: 'At ' + t + '°F the model C = ' + b + ' − ' + m + 'T predicts sales. The café actually sold ' + a + ' cups. What is the residual?', ov: { temp: [t + '°F'], card: ['C = ' + b + ' − ' + m + 'T', 'Sold ' + a] }, note: SIM,
+      a: N(e), why: 'Predicted ' + p + '. Residual: ' + a + ' − ' + p + ' = ' + N(e) + '.',
+      w: [[N(-e), 'Actual − predicted.'], [String(p), 'That is the prediction.'], [String(a), 'Subtract the prediction.']],
+      h: 'Actual − predicted.', sol: ['Predicted: ' + p + '.', a + ' − ' + p + ' = ' + N(e) + '.'] };
+  });
+  T('b21-x6', ['weather-morning'], '4.7', 2, function (r) {
+    var b = r.p([120, 140, 160]), m = r.p([1, 2]), hot = r.p([90, 100]);
+    return { v: { hot: hot }, q: 'The model C = ' + b + ' − ' + m + 'T was made from winter days between 20°F and 40°F. Should it be trusted at ' + hot + '°F?', ov: { card: ['C = ' + b + ' − ' + m + 'T', 'Data: 20°F to 40°F'] }, note: SIM,
+      a: 'No: ' + hot + '°F is far outside the data', why: 'Predicting far outside the data (extrapolating) is not reliable.',
+      w: [['Yes: any line works for any input', 'Lines can fail outside the data.'], ['Yes, because the answer is positive', 'A number can come out and still be wrong.'], ['No: lines never make predictions', 'Inside the data range, predictions are reasonable.']],
+      h: 'Is ' + hot + ' inside 20 to 40?', sol: ['Data: 20°F to 40°F.', hot + '°F is outside.', 'Do not trust it there.'] };
+  });
+  T('b21-i1', ['smoothie-shop-job'], '4.7', 2, function (r) {
+    var w = r.p(['smoothie sales', 'sunscreen sales', 'fan sales']);
+    return { v: { w: w }, q: 'On hotter days, both ' + w + ' and town pool visits go up. Does this prove ' + w + ' cause more swimming?', ov: { card: 'Hot days: both go up' },
+      a: 'No: hot weather could cause both', why: 'A third factor (heat) can drive both. Correlation is not causation.',
+      w: [['Yes: they rise together', 'Rising together is not proof of cause.'], ['Yes, if the data are real', 'Even real data do not prove cause.'], ['No: they are not related', 'They ARE related, just not as cause and effect.']],
+      h: 'Is there a third factor?', sol: ['Both go up on hot days.', 'Heat could cause both.', 'Not proof of cause.'] };
+  });
+  T('b21-i2', ['smoothie-shop-job'], '4.7', 1, function (r) {
+    var b = r.p([30, 40, 50]), m = r.p([3, 4, 5]), t = r.p([72, 75, 80, 84, 88, 90]);
+    return { v: { b: b, m: m, t: t }, q: 'A made-up model for pool visitors is P = ' + b + ' + ' + m + '(T − 70), for 70°F to 90°F. Predict visitors at ' + t + '°F.', ov: { card: 'P = ' + b + ' + ' + m + '(T − 70)' }, note: SIM,
+      a: (b + m * (t - 70)) + ' visitors', why: b + ' + ' + m + '(' + t + ' − 70) = ' + b + ' + ' + m + '(' + (t - 70) + ') = ' + (b + m * (t - 70)) + '.',
+      w: [[(b + m * t - 70) + ' visitors', 'Multiply ' + m + ' by (' + t + ' − 70).'], [(b + m * t) + ' visitors', 'Subtract 70 first.'], [(b + m) * (t - 70) + ' visitors', 'Multiply ' + m + ' × ' + (t - 70) + ', then add ' + b + '.']],
+      h: 'Parentheses first.', sol: [t + ' − 70 = ' + (t - 70) + '.', m + ' × ' + (t - 70) + ' = ' + m * (t - 70) + '.', b + ' + ' + m * (t - 70) + ' = ' + (b + m * (t - 70)) + '.'] };
+  });
+  T('b21-i3', ['smoothie-shop-job'], '1.1', 1, function (r) {
+    var p = r.p([4, 5, 6]), n = r.p([15, 25, 40, 60]);
+    return { v: { p: p, n: n }, q: 'Smoothies sell for ' + M(p) + ' each. How much money do ' + n + ' smoothies bring in?', ov: { card: 'Smoothies ' + M(p) },
+      a: M(p * n), why: p + ' × ' + n + ' = ' + M(p * n) + '.',
+      w: [[M(p + n), 'Multiply.'], [M(p * (n - 1)), 'That is ' + (n - 1) + '.'], [M(p * n * 2), 'Check: ' + p + ' × ' + n + '.']],
+      h: 'Price × number.', sol: [p + ' × ' + n + ' = ' + M(p * n) + '.'] };
+  });
+  T('b21-i4', ['smoothie-shop-job'], '2.2', 1, function (r) {
+    var p = r.p([4, 5, 6]), b = r.p([19, 27, 35, 50]), n = Math.floor(b / p); if (b % p === 0) return null;
+    return { v: { p: p, b: b }, q: 'A group has ' + M(b) + ' for ' + M(p) + ' smoothies. What is the most they can buy?', ov: { card: ['Smoothies ' + M(p), 'Group has ' + M(b)] },
+      a: n + ' smoothies', why: p + 'n ≤ ' + b + ' → n ≤ ' + rnd(b / p, 2) + '. Round down: ' + n + '.',
+      w: [[(n + 1) + ' smoothies', 'That costs ' + M(p * (n + 1)) + '.'], [rnd(b / p, 2) + ' smoothies', 'Whole smoothies only.'], [(b - p) + ' smoothies', 'Divide.']],
+      h: 'Divide and round down.', sol: [b + ' ÷ ' + p + ' ≈ ' + rnd(b / p, 2) + '.', 'Round down: ' + n + '.'] };
+  });
+  T('b21-i5', ['smoothie-shop-job'], '4.7', 2, function (r) {
+    var p = r.p([4, 6, 8]), c = r.p([2, 3, 4]); if (p === c) return null;
+    return { v: { p: p, c: c }, q: 'In a made-up model, each 1°F warmer adds ' + p + ' pool visitors and ' + c + ' smoothie sales. About how many extra smoothies go with each extra visitor?', ov: { card: ['+' + p + ' visitors per °F', '+' + c + ' smoothies per °F'] }, note: SIM,
+      a: fr(c, p) + ' smoothie', why: c + ' ÷ ' + p + ' = ' + fr(c, p) + ' smoothie per visitor.',
+      w: [[fr(p, c) + ' smoothie', 'Smoothies ÷ visitors.'], [(c + p) + ' smoothie', 'Divide the rates.'], [(p - c) + ' smoothie', 'Divide; do not subtract.']],
+      h: 'Smoothies per °F ÷ visitors per °F.', sol: [c + ' ÷ ' + p + ' = ' + fr(c, p) + '.'] };
+  });
+  T('b21-i6', ['smoothie-shop-job'], '4.7', 1, function (r) {
+    var a = r.p([15, 20, 25]), m = r.p([3, 4, 5]), dn = r.i(0, 1), s = dn ? [a + 3 * m, a + 2 * m, a + m, a] : [a, a + m, a + 2 * m, a + 3 * m], A = dn ? 'Negative' : 'Positive';
+    return { v: { dn: dn }, q: 'At 70, 75, 80, and 85°F, made-up smoothie sales are ' + s.join(', ') + '. What is the association?', ov: { card: ['70, 75, 80, 85°F', 'Sales ' + s.join(', ')] }, note: SIM,
+      a: A, why: dn ? 'Sales go down as temperature goes up.' : 'Sales go up as temperature goes up.',
+      w: [[dn ? 'Positive' : 'Negative', 'Look at the direction as °F goes up.'], ['No clear association', 'The sales change steadily.'], ['Heat causes sales: proven', 'Correlation does not prove cause.']],
+      h: 'As °F goes up, what do sales do?', sol: ['Sales: ' + s.join(', ') + '.', A + '.'] };
+  });
+  function runC(g, s, f) { return { gray: f ? ['Gray', f + ' m/s'] : ['Gray'], blue: ['Blue', (g ? g + ' m ahead · ' : '') + s + ' m/s'] }; }
+  T('b21-r1', ['two-runners-track'], '5.1', 1, function (r) {
+    var g = r.p([10, 12, 15, 20, 24]), s = r.p([3, 4, 5]), k = r.p([1, 2]), f = s + k; if (g % k) return null;
+    return { v: { g: g, k: k }, q: 'Blue starts ' + g + ' m ahead and runs ' + s + ' m/s. Gray starts at the line and runs ' + f + ' m/s. After how many seconds does gray catch blue?', ov: runC(g, s, f), note: 'Not to scale.',
+      a: g / k + ' seconds', why: f + 't = ' + g + ' + ' + s + 't → ' + k + 't = ' + g + ' → t = ' + g / k + '.',
+      w: [[rnd(g / f, 2) + ' seconds', 'Gray only gains ' + k + ' m/s on blue.'], [rnd(g / s, 2) + ' seconds', 'Use the difference in speeds.'], [g * k + ' seconds', 'Divide ' + g + ' by ' + k + '.']],
+      h: 'Gray gains ' + k + ' m each second.', sol: [f + 't = ' + g + ' + ' + s + 't.', k + 't = ' + g + '.', 't = ' + g / k + ' s.'] };
+  });
+  T('b21-r2', ['two-runners-track'], '5.1', 2, function (r) {
+    var g = r.p([10, 12, 15, 20]), s = r.p([3, 4, 5]), k = r.p([1, 2]), f = s + k; if (g % k) return null; var t = g / k;
+    return { v: { g: g, k: k, f: f }, q: 'Blue starts ' + g + ' m ahead at ' + s + ' m/s; gray starts at the line at ' + f + ' m/s. How far from the start line do they meet?', ov: runC(g, s, f), note: 'Not to scale.',
+      a: f * t + ' m', why: 'They meet at t = ' + t + ' s. Gray: ' + f + ' × ' + t + ' = ' + f * t + ' m.',
+      w: [[t + ' m', 'That is the time in seconds.'], [s * t + ' m', 'Blue started ' + g + ' m ahead: ' + g + ' + ' + s * t + '.'], [(f * t + g) + ' m', 'Gray started at 0.']],
+      h: 'Find the time, then the distance.', sol: ['t = ' + g + ' ÷ ' + k + ' = ' + t + '.', f + ' × ' + t + ' = ' + f * t + ' m.'] };
+  });
+  T('b21-r3', ['two-runners-track'], '5.1', 1, function (r) {
+    var g = r.p([10, 15, 20]), s = r.p([3, 4, 5]), f = s + r.p([1, 2]);
+    return { v: { g: g, s: s, f: f }, q: 'Blue starts ' + g + ' m ahead at ' + s + ' m/s; gray starts at the line at ' + f + ' m/s. Which pair gives their distances d after t seconds?', ov: runC(g, s, f), note: 'Not to scale.',
+      a: 'Blue: d = ' + g + ' + ' + s + 't; Gray: d = ' + f + 't', why: 'Blue starts at ' + g + '; gray starts at 0. Speed is the slope.',
+      w: [['Blue: d = ' + s + 't; Gray: d = ' + g + ' + ' + f + 't', 'Blue has the head start.'], ['Blue: d = ' + g + 't + ' + s + '; Gray: d = ' + f + 't', 'Speed goes with t.'], ['Blue: d = ' + g + ' + ' + f + 't; Gray: d = ' + s + 't', 'Blue runs ' + s + ' m/s.']],
+      h: 'Start + speed × t.', sol: ['Blue: ' + g + ' + ' + s + 't.', 'Gray: ' + f + 't.'] };
+  });
+  T('b21-r4', ['two-runners-track'], '5.1', 1, function (r) {
+    var g = r.p([10, 15, 20]), s = r.p([3, 4]), k = r.p([1, 2]), f = s + k, t = r.p([2, 4, 6]), d = g - k * t; if (d <= 0) return null;
+    return { v: { g: g, k: k, t: t }, q: 'Blue starts ' + g + ' m ahead at ' + s + ' m/s; gray runs ' + f + ' m/s from the line. After ' + t + ' seconds, how far ahead is blue?', ov: runC(g, s, f), note: 'Not to scale.',
+      a: d + ' m', why: 'Blue: ' + g + ' + ' + s * t + ' = ' + (g + s * t) + '. Gray: ' + f * t + '. Gap: ' + d + '.',
+      w: [[g + ' m', 'Gray has been gaining ' + k + ' m each second.'], [(g + k * t) + ' m', 'Gray is faster: the gap shrinks.'], [(g + s * t) + ' m', 'That is how far blue is from the start.']],
+      h: 'Blue − gray.', sol: ['Blue: ' + (g + s * t) + ' m.', 'Gray: ' + f * t + ' m.', 'Gap: ' + d + ' m.'] };
+  });
+  T('b21-r5', ['two-runners-track'], '5.4', 1, function (r) {
+    var g = r.p([10, 15, 20]), s = r.p([3, 4, 5]);
+    return { v: { g: g, s: s }, q: 'Blue starts ' + g + ' m ahead. Both runners go ' + s + ' m/s. Will gray ever catch blue?', ov: runC(g, s, s), note: 'Not to scale.',
+      a: 'No: same speed, so the gap stays ' + g + ' m', why: 'Same slope, different starts: parallel lines never meet. No solution.',
+      w: [['Yes, after ' + rnd(g / s, 2) + ' seconds', 'Gray never gains: same speed.'], ['Yes, right away', 'Blue started ahead.'], ['They are always together', 'They start ' + g + ' m apart.']],
+      h: 'Does gray gain any ground?', sol: ['Same speed: same slope.', 'Gap stays ' + g + ' m.', 'Never catches.'] };
+  });
+  T('b21-r6', ['two-runners-track'], '5.1', 2, function (r) {
+    var g = r.p([12, 18, 24]), s = r.p([3, 4]), t = r.p([6, 8, 12]), k = g / t, f = s + k; if ((k * 4) % 1) return null;
+    return { v: { g: g, s: s, t: t }, q: 'Blue starts ' + g + ' m ahead at ' + s + ' m/s. Gray starts at the line and catches blue after ' + t + ' seconds. How fast is gray?', ov: runC(g, s, 0), note: 'Not to scale.',
+      a: f + ' m/s', why: 'Gray gains ' + g + ' m in ' + t + ' s: ' + k + ' m/s faster. ' + s + ' + ' + k + ' = ' + f + '.',
+      w: [[k + ' m/s', 'That is how much FASTER gray is.'], [rnd(g / t + s * 2, 2) + ' m/s', 'Add the gain to ' + s + ' once.'], [rnd((g + s) / t, 2) + ' m/s', 'Gray covers ' + g + ' + ' + s * t + ' m in ' + t + ' s.']],
+      h: 'Gray runs blue\'s distance in ' + t + ' s.', sol: ['Blue at t = ' + t + ': ' + g + ' + ' + s * t + ' = ' + (g + s * t) + ' m.', 'Gray: ' + (g + s * t) + ' ÷ ' + t + ' = ' + f + ' m/s.'] };
+  });
+  function jarC(a, s, b, rr) { return { left: ['Start ' + M(a), '+' + M(s) + ' a week'], right: ['Start ' + M(b), '+' + M(rr) + ' a week'] }; }
+  function jarV(r) { var a = r.p([10, 20, 30]), gap = r.p([20, 30, 40, 60]), rr = r.p([5, 10]), k = r.p([5, 10]); return { a: a, b: a + gap, rr: rr, s: rr + k, k: k, gap: gap }; }
+  T('b21-j1', ['two-savings-jars'], '5.1', 1, function (r) {
+    var J = jarV(r); if (J.gap % J.k) return null;
+    return { v: J, q: 'The left jar starts with ' + M(J.a) + ' and adds ' + M(J.s) + ' a week. The right jar starts with ' + M(J.b) + ' and adds ' + M(J.rr) + ' a week. After how many weeks are they equal?', ov: jarC(J.a, J.s, J.b, J.rr),
+      a: J.gap / J.k + ' weeks', why: J.a + ' + ' + J.s + 'w = ' + J.b + ' + ' + J.rr + 'w → ' + J.k + 'w = ' + J.gap + ' → w = ' + J.gap / J.k + '.',
+      w: [[rnd(J.gap / J.s, 2) + ' weeks', 'The left jar gains only ' + M(J.k) + ' a week on the right.'], [J.gap + ' weeks', 'Divide by ' + J.k + '.'], [rnd((J.a + J.b) / (J.s + J.rr), 2) + ' weeks', 'Set the two balances equal.']],
+      h: 'Set the balances equal.', sol: [J.a + ' + ' + J.s + 'w = ' + J.b + ' + ' + J.rr + 'w.', J.k + 'w = ' + J.gap + '.', 'w = ' + J.gap / J.k + '.'] };
+  });
+  T('b21-j2', ['two-savings-jars'], '5.1', 2, function (r) {
+    var J = jarV(r); if (J.gap % J.k) return null; var w = J.gap / J.k, E = J.a + J.s * w;
+    return { v: J, q: 'Left jar: ' + M(J.a) + ' + ' + M(J.s) + ' a week. Right jar: ' + M(J.b) + ' + ' + M(J.rr) + ' a week. When they are equal, how much is in each?', ov: jarC(J.a, J.s, J.b, J.rr),
+      a: M(E), why: 'Equal after ' + w + ' weeks: ' + J.a + ' + ' + J.s + '(' + w + ') = ' + M(E) + '.',
+      w: [[M(w), 'That is the number of weeks.'], [M(2 * E), 'That is both jars together.'], [M(J.b + J.s * w), 'The right jar adds ' + M(J.rr) + ', not ' + M(J.s) + '.']],
+      h: 'Find the week, then the balance.', sol: ['w = ' + J.gap + ' ÷ ' + J.k + ' = ' + w + '.', J.a + ' + ' + J.s + ' × ' + w + ' = ' + M(E) + '.'] };
+  });
+  T('b21-j3', ['two-savings-jars'], '5.1', 1, function (r) {
+    var J = jarV(r);
+    return { v: J, q: 'Left jar: starts ' + M(J.a) + ', adds ' + M(J.s) + ' a week. Right jar: starts ' + M(J.b) + ', adds ' + M(J.rr) + ' a week. Which pair gives the balances after w weeks?', ov: jarC(J.a, J.s, J.b, J.rr),
+      a: 'L = ' + J.a + ' + ' + J.s + 'w; R = ' + J.b + ' + ' + J.rr + 'w', why: 'Start + weekly amount × weeks, for each jar.',
+      w: [['L = ' + J.s + ' + ' + J.a + 'w; R = ' + J.rr + ' + ' + J.b + 'w', 'The weekly amount goes with w.'], ['L = ' + J.a + ' + ' + J.rr + 'w; R = ' + J.b + ' + ' + J.s + 'w', 'Left adds ' + M(J.s) + '.'], ['L = ' + (J.a + J.s) + 'w; R = ' + (J.b + J.rr) + 'w', 'The start is added once.']],
+      h: 'Start + rate × w.', sol: ['L = ' + J.a + ' + ' + J.s + 'w.', 'R = ' + J.b + ' + ' + J.rr + 'w.'] };
+  });
+  T('b21-j4', ['two-savings-jars'], '2.2', 1, function (r) {
+    var J = jarV(r), G = r.p([100, 150, 200]), n = Math.ceil((G - J.a) / J.s); if ((G - J.a) % J.s === 0) return null;
+    return { v: { a: J.a, s: J.s, G: G }, q: 'The left jar starts with ' + M(J.a) + ' and adds ' + M(J.s) + ' a week. How many full weeks until it has at least ' + M(G) + '?', ov: { left: ['Start ' + M(J.a), '+' + M(J.s) + ' a week'], right: 'Goal ' + M(G) },
+      a: n + ' weeks', why: J.a + ' + ' + J.s + 'w ≥ ' + G + ' → w ≥ ' + rnd((G - J.a) / J.s, 2) + '. Round up: ' + n + '.',
+      w: [[(n - 1) + ' weeks', 'That is only ' + M(J.a + J.s * (n - 1)) + '.'], [Math.ceil(G / J.s) + ' weeks', 'It already has ' + M(J.a) + '.'], [rnd((G - J.a) / J.s, 2) + ' weeks', 'Full weeks: round up.']],
+      h: 'Start + weekly × w ≥ goal.', sol: [J.s + 'w ≥ ' + (G - J.a) + '.', 'w ≥ ' + rnd((G - J.a) / J.s, 2) + '.', 'Round up: ' + n + '.'] };
+  });
+  T('b21-j5', ['two-savings-jars'], '5.4', 1, function (r) {
+    var J = jarV(r);
+    return { v: J, q: 'The left jar starts with ' + M(J.a) + ' and the right with ' + M(J.b) + '. Both add ' + M(J.rr) + ' a week. Will they ever be equal?', ov: jarC(J.a, J.rr, J.b, J.rr),
+      a: 'No: the right jar stays ' + M(J.gap) + ' ahead', why: 'Same rate (parallel lines), different starts: no solution.',
+      w: [['Yes, after ' + rnd(J.gap / J.rr, 2) + ' weeks', 'The gap never shrinks.'], ['Yes, they are always equal', 'They start ' + M(J.gap) + ' apart.'], ['No: the left jar pulls ahead', 'Same rate: the gap stays the same.']],
+      h: 'Does the gap change?', sol: ['Same weekly amount.', 'Gap stays ' + M(J.gap) + '.', 'Never equal.'] };
+  });
+  T('b21-j6', ['two-savings-jars'], '1.1', 1, function (r) {
+    var J = jarV(r), w = r.p([2, 4, 6, 8]), T0 = J.a + J.b + (J.s + J.rr) * w;
+    return { v: { a: J.a, b: J.b, s: J.s, rr: J.rr, w: w }, q: 'Left jar: ' + M(J.a) + ' + ' + M(J.s) + ' a week. Right jar: ' + M(J.b) + ' + ' + M(J.rr) + ' a week. How much is in both jars together after ' + w + ' weeks?', ov: jarC(J.a, J.s, J.b, J.rr),
+      a: M(T0), why: 'Left: ' + M(J.a + J.s * w) + '. Right: ' + M(J.b + J.rr * w) + '. Together: ' + M(T0) + '.',
+      w: [[M((J.s + J.rr) * w), 'Add the starting amounts too.'], [M(J.a + J.b + (J.s + J.rr)), 'That is after 1 week.'], [M(J.a + J.s * w), 'That is just the left jar.']],
+      h: 'Find each jar, then add.', sol: ['Left: ' + J.a + ' + ' + J.s + '(' + w + ') = ' + (J.a + J.s * w) + '.', 'Right: ' + J.b + ' + ' + J.rr + '(' + w + ') = ' + (J.b + J.rr * w) + '.', 'Total: ' + M(T0) + '.'] };
+  });
+  function mvC(A, S, C) { var o = []; if (A) o.push('Adult ' + M(A)); if (S) o.push('Student ' + M(S)); if (C) o.push('Child ' + M(C)); return o; }
+  T('b21-m1', ['movie-tickets-four'], '1.1', 1, function (r) {
+    var A = r.p([11, 12, 13]), S = r.p([8, 9]), C = r.p([6, 7]), a = r.i(1, 3), s = r.i(1, 3), c = r.i(1, 4);
+    return { v: { A: A, S: S, C: C, a: a, s: s, c: c }, q: 'Movie tickets: adult ' + M(A) + ', student ' + M(S) + ', child ' + M(C) + '. A group buys ' + a + ' adult, ' + s + ' student, and ' + c + ' child tickets. What is the total?', ov: { stand: mvC(A, S, C) },
+      a: M(A * a + S * s + C * c), why: A + '(' + a + ') + ' + S + '(' + s + ') + ' + C + '(' + c + ') = ' + M(A * a + S * s + C * c) + '.',
+      w: [[M((A + S + C) * (a + s + c)), 'Multiply each price by its own count.'], [M(A * c + S * s + C * a), 'Adult price goes with adults.'], [M(A + S + C), 'That is one of each.']],
+      h: 'Price × count for each, then add.', sol: [A * a + ' + ' + S * s + ' + ' + C * c + '.', '= ' + M(A * a + S * s + C * c) + '.'] };
+  });
+  T('b21-m2', ['movie-tickets-four'], '5.2', 2, function (r) {
+    var A = r.p([11, 12, 13]), C = r.p([6, 7]), a = r.i(2, 6), c = r.i(2, 7), n = a + c, R = A * a + C * c;
+    return { v: { A: A, C: C, a: a, n: n, R: R }, q: 'A group (not the one pictured) buys ' + n + ' adult and child tickets for ' + M(R) + '. Adults are ' + M(A) + ' and children ' + M(C) + '. How many adults?', ov: { stand: mvC(A, 0, C) },
+      a: a + ' adults (' + c + ' children)', why: 'a + c = ' + n + ' → c = ' + n + ' − a. ' + A + 'a + ' + C + '(' + n + ' − a) = ' + R + ' → ' + (A - C) + 'a = ' + (R - C * n) + ' → a = ' + a + '.',
+      w: [[c + ' adults (' + a + ' children)', 'Check: ' + A + '(' + c + ') + ' + C + '(' + a + ') = ' + (A * c + C * a) + '.'], [rnd(R / A, 1) + ' adults (0 children)', 'There are ' + n + ' tickets.'], [(a + 1) + ' adults (' + (c - 1) + ' children)', 'Check the money: ' + M(A * (a + 1) + C * (c - 1)) + '.']],
+      h: 'Substitute c = ' + n + ' − a.', sol: [A + 'a + ' + C + '(' + n + ' − a) = ' + R + '.', (A - C) + 'a + ' + C * n + ' = ' + R + '.', 'a = ' + a + ', c = ' + c + '.'] };
+  });
+  T('b21-m3', ['movie-tickets-four'], '5.2', 2, function (r) {
+    var A = r.p([11, 12, 13]), S = r.p([8, 9]), a = r.i(2, 6), s = r.i(2, 7), n = a + s, R = A * a + S * s;
+    return { v: { A: A, S: S, a: a, n: n, R: R }, q: 'Another group buys ' + n + ' adult and student tickets for ' + M(R) + '. Adults are ' + M(A) + ' and students ' + M(S) + '. How many of each?', ov: { stand: mvC(A, S, 0) },
+      a: a + ' adults and ' + s + ' students', why: 'a + s = ' + n + ', ' + A + 'a + ' + S + 's = ' + R + '. Substitute: ' + (A - S) + 'a = ' + (R - S * n) + ' → a = ' + a + '.',
+      w: [[s + ' adults and ' + a + ' students', 'Check the money.'], [(a - 1) + ' adults and ' + (s + 1) + ' students', 'That costs ' + M(A * (a - 1) + S * (s + 1)) + '.'], [n + ' adults and 0 students', 'That costs ' + M(A * n) + '.']],
+      h: 'Two equations: count and money.', sol: ['s = ' + n + ' − a.', A + 'a + ' + S + '(' + n + ' − a) = ' + R + '.', 'a = ' + a + ', s = ' + s + '.'] };
+  });
+  T('b21-m4', ['movie-tickets-four'], '2.2', 1, function (r) {
+    var A = r.p([11, 12, 13]), C = r.p([6, 7]), a = r.i(1, 3), B = r.p([50, 60, 75]), n = Math.floor((B - A * a) / C); if ((B - A * a) % C === 0 || n < 1) return null;
+    return { v: { A: A, C: C, a: a, B: B }, q: 'A family buys ' + a + ' adult ticket' + (a > 1 ? 's' : '') + ' at ' + M(A) + ' and has ' + M(B) + ' in all. How many ' + M(C) + ' child tickets can they add?', ov: { stand: mvC(A, 0, C).concat(['Budget ' + M(B)]) },
+      a: n + ' child tickets', why: (B - A * a) + ' ÷ ' + C + ' ≈ ' + rnd((B - A * a) / C, 2) + '. Round down: ' + n + '.',
+      w: [[(n + 1) + ' child tickets', 'That costs ' + M(A * a + C * (n + 1)) + '.'], [Math.floor(B / C) + ' child tickets', 'Pay for the adults first.'], [rnd((B - A * a) / C, 2) + ' child tickets', 'Whole tickets.']],
+      h: 'Adults first.', sol: ['Left: ' + B + ' − ' + A * a + ' = ' + (B - A * a) + '.', '÷ ' + C + ' → ' + n + '.'] };
+  });
+  T('b21-m5', ['movie-tickets-four'], '1.1', 1, function (r) {
+    var A = r.p([11, 12, 13]), S = r.p([8, 9]), n = r.p([5, 10, 15, 20]);
+    return { v: { A: A, S: S, n: n }, q: 'Adults pay ' + M(A) + ' and students ' + M(S) + '. If ' + n + ' adult tickets sell instead of ' + n + ' student tickets, how much more money comes in?', ov: { stand: mvC(A, S, 0) },
+      a: M((A - S) * n), why: '(' + A + ' − ' + S + ') × ' + n + ' = ' + M((A - S) * n) + '.',
+      w: [[M(A * n), 'That is all the adult money. Find the extra.'], [M(A - S), 'That is for one ticket.'], [M((A + S) * n), 'Subtract the prices.']],
+      h: 'Extra per ticket × tickets.', sol: [A + ' − ' + S + ' = ' + (A - S) + '.', (A - S) + ' × ' + n + ' = ' + M((A - S) * n) + '.'] };
+  });
+  T('b21-m6', ['movie-tickets-four'], '5.5', 2, function (r) {
+    var A = r.p([11, 12, 13]), C = r.p([6, 7]), n = r.p([4, 5, 6]), a = r.i(1, n - 1), R = A * a + C * (n - a);
+    return { v: { A: A, C: C, n: n, a: a }, q: 'A family buys ' + n + ' tickets (adults ' + M(A) + ', children ' + M(C) + ') and pays ' + M(R) + '. Which system fits, with x adults and y children?', ov: { stand: mvC(A, 0, C) },
+      a: 'x + y = ' + n + ' and ' + A + 'x + ' + C + 'y = ' + R, why: 'One equation counts tickets, one counts money.',
+      w: [['x + y = ' + R + ' and ' + A + 'x + ' + C + 'y = ' + n, 'Tickets total ' + n + '; money totals ' + R + '.'], ['x + y = ' + n + ' and ' + C + 'x + ' + A + 'y = ' + R, 'x is adults: ' + A + 'x.'], [A + 'x = ' + C + 'y and x + y = ' + n, 'The money adds to ' + R + '.']],
+      h: 'Count equation + money equation.', sol: ['Tickets: x + y = ' + n + '.', 'Money: ' + A + 'x + ' + C + 'y = ' + R + '.'] };
   });
 
   /* ================= ENGINE ================= */
